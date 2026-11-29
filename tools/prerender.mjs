@@ -192,33 +192,64 @@ const sections = [["Related formalizations",zeta.related_formalizations], ["Auto
 const zetaSpec = proof.packages.zeta23;
 const metaUrl = zetaSpec.url + "/blob/" + zetaSpec.commit + "/" + zetaSpec.repositoryFolder + "formalization.yaml";
 const sourceDescription = '<p>From the authors’ <a href="' + escape(metaUrl) + '">pinned project description</a>.</p>';
+const proofLayout = (head, lead, rail, tail) =>
+  '<div class="proof-page">' +
+  '<div class="proof-head">' + head + '</div>' +
+  (lead ? '<div class="proof-lead">' + lead + '</div>' : '') +
+  (rail ? '<div class="proof-rail">' + rail + '</div>' : '') +
+  (tail ? '<div class="proof-tail">' + tail + '</div>' : '') +
+  '</div>';
+
 await page("/proofs/zeta23/",info.name,info.description,
-  '<h1>' + escape(info.name) + '</h1>' + sourceDescription + '<p>' + escape(info.description) + '</p>' +
-  '<p>Authors: ' + escape(info.authors.join(", ")) + ' · <a href="/LICENSES/' + escape(info.license) + '.txt">' + escape(info.license) + '</a></p>' +
-  citations(zeta.sources) + sections.map(([label,data]) => "<section><h2>" + label + "</h2>" + metadataValue(data) + "</section>").join("") +
-  sourceTerms("zeta23") + proofReferences(zetaProof) + "<section><h2>Modules</h2><p>This proof has no declaration index or theorem-use data yet. Each module welcomes an independent description under CC BY 4.0.</p>" + wantedLink("zeta23") + moduleGroups(zetaProof.modules,"zeta23") + "</section>", {attrs:'data-static-page="true"'});
+  proofLayout(
+    '<h1>' + escape(info.name) + '</h1>' + sourceDescription,
+    '<p>' + escape(info.description) + '</p>',
+    '<p>Authors: ' + escape(info.authors.join(", ")) + ' · <a href="/LICENSES/' + escape(info.license) + '.txt">' + escape(info.license) + '</a></p>' +
+    citations(zeta.sources) + sections.map(([label,data]) => "<section><h2>" + label + "</h2>" + metadataValue(data) + "</section>").join("") +
+    sourceTerms("zeta23") + proofReferences(zetaProof),
+    "<section><h2>Modules</h2><p>This proof has no declaration index or theorem-use data yet. Each module welcomes an independent description under CC BY 4.0.</p>" + wantedLink("zeta23") + moduleGroups(zetaProof.modules,"zeta23") + "</section>",
+  ), {attrs:'data-static-page="true"'});
 await page("/proofs/riemann-hypothesis/","Riemann Hypothesis","Source, modules and final declarations of the pinned RH proof.",
-  "<h1>Riemann Hypothesis</h1><p>" + formalization(proof) + "</p>" + wantedLink("riemann-hypothesis") + proofReferences(proof) + otherVersions(proof.otherVersions) + "<h2>Modules</h2>" + sampleLinks(samples.filter(s => s.type === "module"),true)
-  + "<h2>Declarations</h2>" + sampleLinks(samples.filter(s => s.type === "declaration"),true), {attrs:'data-static-page="true"'});
+  proofLayout(
+    "<h1>Riemann Hypothesis</h1><p>" + formalization(proof) + "</p>",
+    "",
+    wantedLink("riemann-hypothesis") + proofReferences(proof) + otherVersions(proof.otherVersions),
+    "<h2>Modules</h2>" + sampleLinks(samples.filter(s => s.type === "module"),true) +
+    "<h2>Declarations</h2>" + sampleLinks(samples.filter(s => s.type === "declaration"),true),
+  ), {attrs:'data-static-page="true"'});
 for (const details of catalogue.filter(p => p.openingHTML)) {
   const {package:pkg, root, title, openingHTML, credit, creditSource, modules} = details;
-  await page("/proofs/" + pkg + "/", title, "Pinned source documentation and modules for " + pkg + ".",
-    '<p>Opening of the <a href="' + escape(root + "README.md") + '">pinned project README</a>, reproduced verbatim.</p>' +
-    openingHTML + '<p>Source documentation credited to <a href="' + escape(creditSource) + '">' + escape(credit) +
+  const headingEnd = openingHTML.indexOf("</h1>");
+  const openingHead = headingEnd >= 0 ? openingHTML.slice(0, headingEnd + 5) : "";
+  const openingBody = headingEnd >= 0 ? openingHTML.slice(headingEnd + 5) : openingHTML;
+  const attribution = '<p>Source documentation credited to <a href="' + escape(creditSource) + '">' + escape(credit) +
     '</a> · <a href="/LICENSES/Apache-2.0.txt">Apache-2.0</a></p>' +
     (details.noticeText ? '<p>' + escape(details.noticeText) + ' <a href="' + escape(root + "NOTICE") + '">Source NOTICE</a></p>' : '') +
-    sourceTerms(pkg) + proofMaterials(details) + proofReferences(details) + otherVersions(details.otherVersions) + '<section><h2>Modules</h2><p>This proof has no declaration index or theorem-use data yet. Each module welcomes an independent description under CC BY 4.0.</p>' + wantedLink(pkg) + (catalogue.some(p => p.comparisonSource === pkg) ? compareLink(pkg) : '') + moduleGroups(modules,pkg) + '</section>', {attrs:'data-static-page="true"'});
+    sourceTerms(pkg);
+  const materials = proofMaterials(details);
+  const references = proofReferences(details) + otherVersions(details.otherVersions);
+  await page("/proofs/" + pkg + "/", title, "Pinned source documentation and modules for " + pkg + ".",
+    proofLayout(
+      '<p>Opening of the <a href="' + escape(root + "README.md") + '">pinned project README</a>, reproduced verbatim.</p>' + openingHead,
+      materials ? openingBody + attribution + materials : openingBody,
+      materials ? references : attribution + references,
+      '<section><h2>Modules</h2><p>This proof has no declaration index or theorem-use data yet. Each module welcomes an independent description under CC BY 4.0.</p>' + wantedLink(pkg) + (catalogue.some(p => p.comparisonSource === pkg) ? compareLink(pkg) : '') + moduleGroups(modules,pkg) + '</section>',
+    ), {attrs:'data-static-page="true"'});
 }
 for (const sourceKey of new Set(catalogue.filter(p => p.material).map(p => p.sourceKey))) {
   const results = catalogue.filter(p => p.sourceKey === sourceKey);
   const source = proof.packages[sourceKey];
   const entry = results[0];
   await page('/proofs/' + sourceKey + '/', sourceKey, 'Catalogued proofs in this source.',
-    '<h1>' + escape(sourceKey) + '</h1><p>Repository: <a href="' + escape(source.url) + '">' + escape(source.url) +
-    '</a> · Pin: <a href="' + escape(source.url + '/tree/' + source.commit) + '">' + escape(source.commit) +
-    '</a> · <a href="' + escape(source.sourceTerms.LICENSE) + '">' + escape(source.license) +
-    '</a></p><p>Writer: <a href="' + escape(entry.creditSource) + '">' + escape(entry.credit) + '</a></p><ul>' + results.map(p => '<li><a href="/proofs/' + escape(p.package) +
-    '/">' + p.titleHTML + '</a></li>').join('') + '</ul>', {attrs:'data-static-page="true"'});
+    proofLayout(
+      '<h1>' + escape(sourceKey) + '</h1>',
+      "",
+      '<p>Repository: <a href="' + escape(source.url) + '">' + escape(source.url) +
+      '</a> · Pin: <a href="' + escape(source.url + '/tree/' + source.commit) + '">' + escape(source.commit) +
+      '</a> · <a href="' + escape(source.sourceTerms.LICENSE) + '">' + escape(source.license) +
+      '</a></p><p>Writer: <a href="' + escape(entry.creditSource) + '">' + escape(entry.credit) + '</a></p>',
+      '<ul>' + results.map(p => '<li><a href="/proofs/' + escape(p.package) + '/">' + p.titleHTML + '</a></li>').join('') + '</ul>',
+    ), {attrs:'data-static-page="true"'});
 }
 for (const p of catalogue.filter(p => p.material)) {
   const other = catalogue.find(q => q.package === p.comparisonSource);
@@ -239,13 +270,15 @@ for (const p of catalogue.filter(p => p.material)) {
     escape(paper + 'references.tex#L87-L88') + '">Reference</a> · <a href="/proofs/eth/">ETH proof</a></p>' : '';
   const roleLink = (label, path) => '<p>' + label + ': <a href="' + escape(route('module',path,p.sourceKey)) + '">' + identifier(path) + '</a></p>';
   await page('/proofs/' + p.package + '/', p.title, p.title,
-    '<h1>' + p.titleHTML + '</h1><p>Formalization: <a href="' + escape(p.creditSource) + '">' + escape(p.credit) +
-    '</a> · <a href="/proofs/' + p.sourceKey + '/">' + p.sourceKey + '</a></p>' + sourceTerms(p.sourceKey) + adaptation +
-    roleLink('Root',p.root) + roleLink('Statement module',p.statement) + roleLink('Solution module',p.solution) + statement +
-    material('Comparator configuration', 'config.json',root + p.statement.replace(/\.lean$/, '.json')) +
-    material(p.family ? 'Family scope note · Euclidean tensor geometry and its applications to complexity and combinatorics' : 'Scope note','scope.md',root + p.scope) +
-    proofReferences(p) + (other ? compareLink(other.package) : "") + wantedLink(p.sourceKey) +
-    '<section><h2>Modules (' + p.moduleCount + ')</h2>' + moduleGroups(p.modules,p.sourceKey) + '</section>', {attrs:'data-static-page="true"'});
+    proofLayout(
+      '<h1>' + p.titleHTML + '</h1><p>Formalization: <a href="' + escape(p.creditSource) + '">' + escape(p.credit) +
+      '</a> · <a href="/proofs/' + p.sourceKey + '/">' + p.sourceKey + '</a></p>' + sourceTerms(p.sourceKey) + adaptation,
+      roleLink('Root',p.root) + roleLink('Statement module',p.statement) + roleLink('Solution module',p.solution) + statement +
+      material('Comparator configuration', 'config.json',root + p.statement.replace(/\.lean$/, '.json')) +
+      material(p.family ? 'Family scope note · Euclidean tensor geometry and its applications to complexity and combinatorics' : 'Scope note','scope.md',root + p.scope),
+      proofReferences(p) + (other ? compareLink(other.package) : "") + wantedLink(p.sourceKey),
+      '<section><h2>Modules (' + p.moduleCount + ')</h2>' + moduleGroups(p.modules,p.sourceKey) + '</section>',
+    ), {attrs:'data-static-page="true"'});
   if (!other) continue;
   const otherLink = other.root + p.comparisonFile;
   const topic = other.package === 'eth' ? 'Exponential Time Hypothesis' : 'VP and VNP';

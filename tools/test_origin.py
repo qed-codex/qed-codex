@@ -165,7 +165,8 @@ class OriginTests(unittest.TestCase):
                     VALUES(1,'owner','Upstream','other-author',2,'Apache-2.0','proof','[]','https://example.org',
                            'Imported example','Imported example','Copyright Example')""")
                 populate_board(db)
-                db.executemany("INSERT INTO summary VALUES(?,?)",[("informalizations",3),("most_wanted",0)])
+                self.assertEqual(list(db.execute("SELECT rank,module FROM most_wanted")), [(1,2)])
+                db.executemany("INSERT INTO summary VALUES(?,?)",[("informalizations",3),("most_wanted",1)])
                 content = {name:row_digest([col[0] for col in cursor.description],cursor)
                            for name,_,cursor in ordered_tables(db)}
             manifest = {"databaseSha256":hashlib.sha256(dbpath.read_bytes()).hexdigest(),"tableContent":content}

@@ -45,10 +45,12 @@ jobs:
           python-version: '3.14.4'
       - name: Determine contribution scope
         id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           python -m venv .venv
           .venv/bin/python -m pip install -r requirements.txt
-          scope=$(.venv/bin/python tools/check_informalization_pr.py --scope --base "$BASE_SHA" --head "$HEAD_SHA" --author "$PR_AUTHOR")
+          scope=$(.venv/bin/python tools/check_informalization_pr.py --scope --base "$BASE_SHA" --head "$HEAD_SHA" --author "$PR_AUTHOR" --event "$GITHUB_EVENT_PATH")
           echo "type=$scope" >> "$GITHUB_OUTPUT"
       - name: Build the trusted proof database
         if: steps.scope.outputs.type == 'informalization'
@@ -76,11 +78,12 @@ jobs:
       - name: Validate PR informalizations under the authenticated author's handle
         if: steps.scope.outputs.type == 'informalization'
         env:
+          GH_TOKEN: ${{ github.token }}
           IS_MAINTAINER: ${{ steps.role.outputs.maintainer }}
         run: |
           args=()
           if [ "$IS_MAINTAINER" = true ]; then args+=(--maintainer); fi
-          .venv/bin/python tools/check_informalization_pr.py "${args[@]}" --database build/informalizations-base.sqlite3 --base "$BASE_SHA" --head "$HEAD_SHA" --author "$PR_AUTHOR"
+          .venv/bin/python tools/check_informalization_pr.py "${args[@]}" --database build/informalizations-base.sqlite3 --base "$BASE_SHA" --head "$HEAD_SHA" --author "$PR_AUTHOR" --event "$GITHUB_EVENT_PATH"
 
   report:
     needs: informalization

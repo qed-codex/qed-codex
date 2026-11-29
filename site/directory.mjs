@@ -6,7 +6,7 @@ import {
   escape,
   modulePage,
   wantedPage,
-  newInformalization, writerSlug,
+  writerSlug,
   route,
   recordMetadata,
 } from "./record.mjs";
@@ -158,7 +158,7 @@ async function openRecord() {
     if (main.dataset.sampleSelector && samples.some(s => s.type === type && s.package === pkg && s.value === value)) {
       // Only sample permalinks need the pre-rendered sample bodies.
       await import(main.dataset.sampleSelector).catch(() => {});
-      if (main.dataset.ready === "true") return showSource();
+      if (main.dataset.ready === "true") { void showSource(); return; }
     }
     if (!Object.hasOwn(proof.packages, pkg)) {
       main.textContent = "Unknown package.";
@@ -211,51 +211,36 @@ async function openRecord() {
       document.querySelector('link[rel="canonical"]')?.remove();
     }
   }
-  await showSource();
+  void showSource();
 }
-function checkContribution(form) {
-  const fields = form.elements;
-  const third = fields.origin.value === "other-author";
-  form.querySelector(".third-party").hidden = !third;
-  for (const field of form.querySelectorAll(".third-party input, .third-party select, .third-party textarea")) field.disabled = !third;
-  if (form.dataset.certification !== fields.origin.value) {
-    fields.rights.checked = false;
-    form.dataset.certification = fields.origin.value;
-    form.querySelector(".certify span").textContent = third
-      ? "This text is published under the licence I selected, and I have copied its notices exactly."
-      : "I have the right to submit this under CC BY 4.0.";
-  }
-  fields.source.required = third;
-  const writer = fields.writer.value;
-  const slug = writerSlug(writer);
-  fields.writer.setCustomValidity(writer && (!slug || writer !== writer.trim() ||
-    /[\p{C}\p{Zl}\p{Zp}]/u.test(writer) || new TextEncoder().encode(slug).length > 210)
-    ? "Enter a writer name that can be used in a file name." : "");
-  for (const field of [fields.source, fields.license_source]) {
-    let valid = true;
-    if (third && field.value) {
-      try {
-        const url = new URL(field.value);
-        valid = ["https:","http:"].includes(url.protocol) && !url.username && !url.password && !/\s/.test(field.value);
-      } catch { valid = false; }
-    }
-    field.setCustomValidity(valid ? "" : "Enter an absolute HTTP or HTTPS address.");
-  }
-  form.querySelector("button").disabled = !form.checkValidity();
-}
-for (const type of ["input","change"]) main.addEventListener(type,event => {
-  const form = event.target.closest("form.contribute");
-  if (form) checkContribution(form);
-});
-main.addEventListener("submit", event => {
-  const form = event.target.closest("form.contribute");
+function mountContribution() {
+  const form = main.querySelector("form.contribute");
   if (!form) return;
-  event.preventDefault();
-  checkContribution(form);
-  if (!form.reportValidity()) return;
-  location.assign(newInformalization(form.dataset.path,Object.fromEntries(new FormData(form)),form.dataset.commit,form.dataset.repo,form.dataset.package,form.dataset.indexed === "true"));
-});
+  let mounting;
+  function activate() {
+    return mounting ??= import("./submission/editor.mjs").then(({mount}) => mount(form, writerSlug))
+      .catch(() => {
+        mounting = undefined;
+        form.querySelector("[role=status]").textContent = "The editor could not be loaded. Try again.";
+      });
+  }
+  function engage() {
+    activate().then(() => form.dispatchEvent(new Event("preview-warmup")));
+  }
+  form.addEventListener("pointerdown", engage, {once:true});
+  form.addEventListener("focusin", engage, {once:true});
+  // A fast click can arrive before the editor import finishes.
+  form.addEventListener("click", event => {
+    const control = event.target.closest("button, [data-change]");
+    if (!control || form.dataset.mounted) return;
+    event.preventDefault();
+    activate().then(() => { if (form.dataset.mounted) control.click(); });
+  }, true);
+  let signedIn;
+  try { signedIn = sessionStorage.getItem("qed-signed-in"); } catch {}
+  if (signedIn || location.hash.startsWith("#contribute")) void activate();
 
+}
 const search = document.querySelector(".search-box");
 if (search) {
   const warmSearch = () => prime().catch(() => {});
@@ -357,8 +342,13 @@ if (search) {
     if (entry?.matches("article.informalization, article.informalization h3")) entry.scrollIntoView();
   }
   window.addEventListener("hashchange", scrollToEntry);
-  openRecord().then(scrollToEntry).catch(() => {
+  openRecord().then(() => {
+    mountContribution();
+    scrollToEntry();
+  }).catch(() => {
     main.textContent =
       "This record could not be opened. Reload the page to try again.";
   });
 }
+
+if (main.dataset.staticPage) mountContribution();

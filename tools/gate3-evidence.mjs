@@ -183,22 +183,13 @@ async function exercise(browser) {
     await page.getByRole("link", {name:sample.file,exact:true}).click();
     await page.getByRole("heading", {name:"OverIx.lean",exact:true}).waitFor();
 
-    // Intercept GitHub navigation locally. The test neither creates a file nor opens an issue.
-    const editor = page.waitForRequest(r => r.url().startsWith(ledger + "/new/main?"));
-    await context.route(ledger + "/new/main?*", route => route.fulfill({contentType:"text/html", body:"<title>Local editor destination check</title>"}));
-    assert(await page.getByRole("button",{name:"Add an informalization"}).isDisabled());
-    await page.getByLabel("GitHub handle").fill("fixture-handle");
-    await page.getByLabel("Writer (person or model)").fill("Fixture Writer");
-    await page.getByLabel("Origin",{exact:true}).selectOption("wrote");
-    assert(await page.getByRole("button",{name:"Add an informalization"}).isDisabled());
-    await page.getByRole("checkbox",{name:"I have the right to submit this under CC BY 4.0."}).check();
-    await page.getByRole("button",{name:"Add an informalization"}).click();
-    const params = new URL((await editor).url()).searchParams;
-    assert.equal(params.get("filename"), "packages/riemann-hypothesis/informalizations/" + sample.file + "/fixture-handle--fixture-writer.md");
-    const front = params.get("value");
-    for (const expected of [sample.file, "fixture-handle", "writer: \"Fixture Writer\"", "origin: wrote", "declarations: []", "CC-BY-4.0", proof.source_commit]) {
-      assert(front.includes(expected));
-    }
+    const form = page.locator("form#contribute");
+    assert.equal(await form.locator('input[name="handle"],a[href*="/new/main"]').count(),0);
+    const signIn = new URL(await form.getByRole("link",{name:"Sign in with GitHub to submit"}).getAttribute("href"),page.url());
+    assert.equal(signIn.pathname,"/api/login");
+    assert.equal(signIn.searchParams.get("p"),sample.file);
+    await form.getByLabel("Markdown").fill("A local draft.");
+    assert(await form.getByRole("button",{name:"Submit informalization"}).isDisabled());
 
     const sourceSlices = [];
     for (const declaration of samples.filter(s => s.type === "declaration")) {

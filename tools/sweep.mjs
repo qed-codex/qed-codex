@@ -154,7 +154,7 @@ function measureForm(form) {
     checkboxHeight: checkbox.height,
     centerDelta: Math.abs(checkbox.top + checkbox.height / 2 - firstLine.top - firstLine.height / 2),
     originBelowLabel: select.top >= originLabel.bottom,
-    fieldWidths: [select.width, form.elements.handle.offsetWidth, form.elements.writer.offsetWidth],
+    fieldWidths: [select.width, form.elements.writer.offsetWidth],
     theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light",
   };
 }

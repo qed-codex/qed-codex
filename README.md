@@ -10,7 +10,7 @@ QED Codex presents natural-language accounts of machine-written proofs. Read hum
 
 Each informalization occupies one row in the `informalizations` table with its `writer`, submitting `author`, `license` and `source_url`. The directory presents outside work absent from that table as a credited link. Andrew O’Desky’s statements appear with his permission and are excluded from the Parquet and SQLite mirrors. [Capture and comparison](reports/permission-statements/README.md)
 
-To contribute, open a module and choose **Add an informalization**. To challenge a fact or interpretation, choose **Flag a problem** and link to the relevant evidence. The most-wanted board lists RH-used project modules by spine rank and cut, and zeta23 modules awaiting an informalization. The unmatched statements page lists catalogue entries awaiting a module link. You can query the underlying SQLite database from the SQL console. [Contributor guide](CONTRIBUTING.md) · [Board and console screenshots](reports/gate-4/report.md#most-wanted-informalizations) · [Module and declaration screenshots](reports/gate-3/report.md)
+To contribute, write and preview your note on a module page, sign in with GitHub, and choose **Submit informalization**. To challenge a fact or interpretation, choose **Flag a problem** and link to the relevant evidence. The most-wanted board lists RH-used project modules by spine rank and cut, and zeta23 modules awaiting an informalization. The unmatched statements page lists catalogue entries awaiting a module link. You can query the underlying SQLite database from the SQL console. [Contributor guide](CONTRIBUTING.md) · [Board and console screenshots](reports/gate-4/report.md#most-wanted-informalizations) · [Module and declaration screenshots](reports/gate-3/report.md)
 
 The [build manifest](reports/public-tree/manifest.json) records the default package size and file count. The reproduction block adds `app.mjs` and `probe.html` with `--preview-probe`. The browser can display the sample records before opening SQLite. The search page loads the WASM engine and the compressed interior B-tree bundle at idle. Other pages load them on the first database query. Queries read immutable gzip pieces of four 32,768-byte SQLite pages. The browser reuses the interior bundle and SQLite engine through immutable, content-addressed URLs. Modules containing only imported source notes are read from SQLite. For individual page files, pass `--pages-per-piece 1` to `tools/package.py`. [Database-page browser results](reports/database-source-notes/review.md) · [Outside sources and documentation links](reports/outside-sources/README.md) · [Compiler and schema](reports/compiler/gate-2.md) · [Isolation checks](reports/isolation/report.md) · [Hosted query measurements](reports/hosted/report.md)
 
@@ -31,6 +31,15 @@ python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python tools/sqlite-runtime.py 3.46.1
 npm ci
+# Prepare the self-hosted Python renderer once for both package variants.
+python3 -m venv .venv/renderer
+.venv/renderer/bin/pip install 'pyodide-build[resolve]==0.39.4'
+(
+  export PATH="$PWD/.venv/renderer/bin:$PATH"
+  pyodide xbuildenv install 314.0.8
+  rustup toolchain install 1.93.0 --profile minimal --target wasm32-unknown-emscripten
+  python tools/prepare_submission_preview.py inputs/submission-runtime
+)
 mkdir -p inputs/shore
 git clone https://github.com/qed-codex/riemann-hypothesis-rosetta.git inputs/analysis
 git -C inputs/analysis checkout --detach d41bfe7e03a311b8340cbfcebbb3c5fc62ff3dd1
@@ -51,7 +60,7 @@ npx playwright install --with-deps chromium firefox webkit
 WRANGLER_SEND_METRICS=false npx wrangler pages dev build/preview --ip 127.0.0.1 --port 18741 --inspector-port 19841
 ```
 
-Open `http://127.0.0.1:18741/`. In another terminal, run the browser measurements below. The harness measures HTTP traffic through a local counting proxy and validates every result against native SQLite. The static package contains no backend. Use a fresh output directory for each packaging run.
+Open `http://127.0.0.1:18741/`. In another terminal, run the browser measurements below. The harness measures HTTP traffic through a local counting proxy and validates every result against native SQLite. Pages invokes the packaged Function only for GitHub sign-in, its callback and submission. Focusing or pressing inside the contribution form starts its browser preview worker. The worker prepares Markdown and math while the contributor types. Use a fresh output directory for each packaging run.
 
 ```bash
 node tools/gate3-evidence.mjs http://127.0.0.1:18741 inputs/fixtures.json inputs/gate4-fixture-evidence fixtures
@@ -74,6 +83,10 @@ Deploy after the command exits with zero failures in Chromium, Firefox and WebKi
 To refresh the statement ledger before launch, run `LC_ALL=C .venv/bin/python tools/refresh_statements.py` after preparing the pinned inputs above. It saves the official Lean map with its hash and UTC time, joins its names to the pinned project declarations, checks compiled constants for unmatched pages, and verifies the outside destinations. Normal builds replay the committed ledger and receipt. [Refresh and offline replay](reports/package-fixes/report.md#reproduce)
 
 The reproduction uses the frozen dispute snapshot. By default the compiler reads open GitHub issues that a maintainer has labelled `dispute`. A missing, malformed or unknown path is skipped and its issue number and reason are recorded in the build log and manifest. A frozen snapshot with an invalid issue fails validation. To capture a fresh replay input under an authenticated, read-only GitHub session, run `.venv/bin/python tools/disputes.py inputs/open-disputes.json` with `GH_TOKEN` set and pass that file with `--disputes`. [Snapshot](proofs/rh/disputes.json)
+
+The submission Function uses `ORIGIN`, `CLIENT_ID`, `CLIENT_SECRET`, `INSTALLATION_ID`, the numeric `REPO_ID` and GraphQL `REPO_NODE_ID`. Supply `APP_PKCS8` as base64url-encoded PKCS#8 DER and `COOKIE_KEY` as 32 random bytes encoded with base64url. Keep both and the client secret in secret bindings. For a preview deployment against a private repository, set `ORIGIN` to the preview origin and `ALLOWED_USER_IDS` to a comma-separated list of numeric GitHub user IDs. An empty or malformed allowlist blocks submissions. The wildcard opens submissions only at the configured production origin with its matching public repository. The target repository needs the delegated-author checker on its base branch before accepting a trial submission. After submission, the module page links to the new PR. Ledger files up to 32 KiB use one request. Larger files prepare an immutable blob first, then submit a signed, five-minute receipt bound to the contributor, repository, ledger path and PR description. Admission stays locked until GitHub lists the new PR. A maintainer reviews and merges each PR manually.
+
+Run `QED_CHECK_CPU=1 node tools/test-submission.mjs` on an idle Linux host with the build dependencies installed to check warm handler-thread CPU for a 255,000-byte note. This local measurement excludes simulated GitHub wait time. Cloudflare reports billed CPU for live invocations.
 
 The preview build includes a noindex database test page. For production, pass `--production` to `tools/package.py` to read the registered origin from `site-settings.json`. This omits the test page and enables canonical links, social preview images and `/sitemap.xml`. [Page checks](reports/staging-review/report.md)
 

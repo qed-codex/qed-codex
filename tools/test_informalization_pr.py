@@ -8,9 +8,14 @@ import os
 import subprocess
 import sys
 import tempfile
+import base64
+import hashlib
+import unittest
+from copy import deepcopy
+from unittest.mock import patch
 from pathlib import Path
 
-from check_informalization_pr import PUBLIC_MAX_BYTES, PUBLIC_MAX_DECLARATIONS
+from check_informalization_pr import PUBLIC_MAX_BYTES, PUBLIC_MAX_DECLARATIONS, InvalidInformalization, SUBMISSIONS_BOT_ID, check_delegated_path, contribution, event_author
 
 import yaml
 
@@ -30,6 +35,121 @@ def note(**overrides):
                 source_commit=PIN, writer="Fixture", origin="wrote", license="CC-BY-4.0")
     data.update(overrides)
     return "---\n" + yaml.safe_dump(data) + "---\n\nLocal fixture.\n"
+
+
+class DelegatedAuthorTests(unittest.TestCase):
+    def setUp(self):
+        self.folder = tempfile.TemporaryDirectory()
+        self.addCleanup(self.folder.cleanup)
+        self.repo = Path(self.folder.name)
+        self.login = "dial481"
+        self.uid = 248182468
+        env = dict(os.environ, GIT_AUTHOR_NAME=self.login, GIT_COMMITTER_NAME=self.login,
+                   GIT_AUTHOR_EMAIL=f"{self.uid}+{self.login}@users.noreply.github.com",
+                   GIT_COMMITTER_EMAIL=f"{self.uid}+{self.login}@users.noreply.github.com")
+        def git(*args):
+            return subprocess.check_output(["git", "-C", self.repo, *args], env=env, text=True).strip()
+        self.git = git
+        git("init", "-q")
+        git("commit", "-qm", "Base", "--allow-empty")
+        self.base = git("rev-parse", "HEAD")
+        self.path = f"packages/pkg/informalizations/src/Main.lean/{self.login}--writer.md"
+        target = self.repo / self.path
+        target.parent.mkdir(parents=True)
+        target.write_text("A local fixture.\n")
+        git("add", self.path)
+        git("commit", "-qm", "Submit note")
+        self.head = git("rev-parse", "HEAD")
+        self.opener = "qed-codex-submissions[bot]"
+        key = base64.urlsafe_b64encode(hashlib.sha256(b"pkg/src/Main.lean").digest()).decode().rstrip("=")
+        self.ref = f"contrib/{self.login}/{self.uid}/{key}/writer--8910a099-caae-44ea-ace6-f9ea42cc93bc/{self.head}"
+        self.event = {"repository":{"id":1}, "pull_request":{
+            "user":{"id":SUBMISSIONS_BOT_ID, "type":"Bot", "login":self.opener},
+            "head":{"sha":self.head, "repo":{"id":1}, "ref":self.ref},
+            "base":{"sha":self.base, "repo":{"id":1}, "ref":"main"}}}
+        self.account = {"id":self.uid, "login":self.login, "type":"User"}
+
+    def check(self, event=None, account=None):
+        def lookup(uid):
+            self.assertEqual(uid, self.uid)
+            return self.account if account is None else account
+        return event_author(self.repo, self.base, self.head, self.opener,
+                            self.event if event is None else event, lookup)
+
+    def test_verified_identity(self):
+        author, delegated = self.check()
+        self.assertTrue(delegated)
+        self.assertEqual(author, self.login)
+        notes = contribution(self.repo, self.base, self.head, author)
+        check_delegated_path(self.ref, author, notes)
+
+    def test_branch_binds_account_path_and_original_head(self):
+        ref = self.ref
+        notes = [(self.path, "src/Main.lean", self.head)]
+        check_delegated_path(ref, self.login, notes)
+        for path, module in [(self.path.replace("/pkg/", "/other/"), "src/Main.lean"),
+                             (self.path, "src/Other.lean"), (self.path.replace("--writer", "--other"), "src/Main.lean"),
+                             (self.path.replace(self.login, "another"), "src/Main.lean")]:
+            with self.subTest(path=path, module=module), self.assertRaises(InvalidInformalization):
+                check_delegated_path(ref, self.login, [(path, module, self.head)])
+        for invalid in [[], notes * 2, [(self.path, "src/Main.lean", None)]]:
+            with self.assertRaises(InvalidInformalization):
+                check_delegated_path(ref, self.login, invalid)
+        for invalid in [ref.replace(self.login, "another"), ref.replace(self.head, self.base), ref.replace("8910a099", "invalid")]:
+            event = deepcopy(self.event)
+            event["pull_request"]["head"]["ref"] = invalid
+            with self.assertRaises(InvalidInformalization):
+                self.check(event)
+
+    def test_id_and_login_must_both_match(self):
+        for change in [dict(id=1), dict(login="different"), dict(type="Bot")]:
+            with self.subTest(change=change), self.assertRaises(InvalidInformalization):
+                self.check(account=self.account | change)
+
+    def test_lookup_uses_the_branch_id_before_comparing_commit_headers(self):
+        event = deepcopy(self.event)
+        event["pull_request"]["head"]["ref"] = self.ref.replace(f"/{self.uid}/", "/123/")
+        def lookup(account_id):
+            self.assertEqual(account_id, 123)
+            return {"type": "User", "id": 123, "login": self.login}
+        with self.assertRaisesRegex(InvalidInformalization, "sole Git author"):
+            event_author(self.repo, self.base, self.head, self.opener, event, lookup)
+
+    def test_event_is_trusted_anchor(self):
+        for key, field, value in [("head","repo",{"id":2}), ("head","ref","topic"), ("head","sha",self.base),
+                                  ("base","ref","topic"), ("base","sha",self.head), ("user","id",43),
+                                  ("user","type","User"), ("head","ref","contrib/1/module/writer")]:
+            event = deepcopy(self.event)
+            event["pull_request"][key][field] = value
+            with self.subTest(key=key, field=field), self.assertRaises(InvalidInformalization):
+                self.check(event)
+
+    def test_normal_contributor_does_not_delegate(self):
+        self.event["pull_request"]["head"]["ref"] = "notes"
+        self.event["pull_request"]["user"].update(type="User", login=self.login, id=self.uid)
+        self.opener = self.login
+        self.assertEqual(self.check(), (self.login, False))
+
+    def test_reject_second_commit(self):
+        self.git("commit", "-qm", "Second", "--allow-empty")
+        self.head = self.event["pull_request"]["head"]["sha"] = self.git("rev-parse", "HEAD")
+        self.event["pull_request"]["head"]["ref"] = self.ref.rsplit("/", 1)[0] + "/" + self.head
+        with self.assertRaisesRegex(InvalidInformalization, "exactly one"):
+            self.check()
+
+    def test_reject_authorship_or_trailers(self):
+        from check_informalization_pr import git as read_git
+        good = f"{self.uid}+{self.login}@users.noreply.github.com"
+        for name, email, msg in [(self.login, good, "Note\n\nSigned-off-by: fixture\n"),
+                                 (self.login, good.replace("+", "-"), "Note"),
+                                 (self.login, good.replace("github.com","example.org"), "Note"),
+                                 ("different", good, "Note")]:
+            def read(repo, *args):
+                if "--format=%an%x00%ae%x00%B" in args:
+                    return "\0".join([name,email,msg]).encode()
+                return read_git(repo, *args)
+            with self.subTest(email=email, name=name), patch("check_informalization_pr.git", read), self.assertRaises(InvalidInformalization):
+                self.check()
 
 
 def exercise(database):
