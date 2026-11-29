@@ -127,7 +127,8 @@ def registered_proofs(db, packages):
             item["modules"] = [dict(row) for row in db.execute("""
                 SELECT m.path,
                     EXISTS(SELECT 1 FROM informalizations WHERE module=m.id AND entry_type='source-documentation') AS documented,
-                    EXISTS(SELECT 1 FROM informalizations WHERE module=m.id AND entry_type='informalization') AS contributed
+                    EXISTS(SELECT 1 FROM informalizations WHERE module=m.id AND entry_type='informalization'
+                           AND license!='with-permission') AS contributed
                 FROM modules m WHERE m.package=? ORDER BY m.path""", (package,))]
         catalogue.append(item)
     return catalogue

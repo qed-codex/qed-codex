@@ -41,6 +41,15 @@ jobs:
           .venv/bin/python -m unittest discover -s tools -p 'test_*.py'
           node tools/test-license-byline.mjs
           node tools/test-startup-assets.mjs
+          node --test tools/test-submission.mjs
+      - name: Prepare the same-origin browser renderer
+        run: |
+          python -m venv .venv/renderer
+          .venv/renderer/bin/pip install 'pyodide-build[resolve]==0.39.4'
+          export PATH="$PWD/.venv/renderer/bin:$PATH"
+          pyodide xbuildenv install 314.0.8
+          rustup toolchain install 1.93.0 --profile minimal --target wasm32-unknown-emscripten
+          python tools/prepare_submission_preview.py inputs/submission-runtime
       - name: Fetch the analysis revision and kernel tables
         run: |
           mkdir -p inputs/shore inputs/analysis
@@ -102,6 +111,7 @@ jobs:
           printf '%s\n' '{"repoId":"fixture","category":"General","categoryId":"fixture"}' > inputs/discussion-fixture.json
           .venv/bin/python tools/package.py build/rh.sqlite3 build/discussion-preview --discussion inputs/discussion-fixture.json
           bash tools/test-packaged-site.sh build/preview build/discussion-preview build/rh.sqlite3 inputs/fixtures.json
+          node tools/test-submission-form.mjs build/preview
       - name: Retain the verified build manifest
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

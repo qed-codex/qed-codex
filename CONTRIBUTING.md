@@ -1,6 +1,6 @@
 # Contribute an informalization
 
-Enter your GitHub handle and the writer’s credited name on a module page, choose the origin and certify the rights for that origin. **Add an informalization** opens GitHub’s editor. Keep the prefilled source commit and module path and cite the pinned lines. List the declarations discussed when the source has a declaration index. For a source without one, leave `declarations: []` empty.
+On the module page, enter the writer’s credited name, choose the origin, and write the Markdown. Cite the pinned source lines and list the declarations discussed when the package has a declaration index. **Preview** renders your note and mathematics in the browser. **Sign in with GitHub to submit** identifies the submitter and returns you to your draft. Check the rights statement and choose **Submit informalization** to open a PR for human review. During the trial, only the configured accounts can submit through the App.
 
 Choose `wrote` if you wrote the text and name yourself, `generated` if you generated it and name the model, or `other-author` for previously published text, naming the actual writer and giving the source.
 

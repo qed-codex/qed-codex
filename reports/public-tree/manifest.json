@@ -1,17 +1,17 @@
 {
-  "databaseSha256": "1a5a05fc056f6eacbf935d9d02c83739c6ce6e97527aa7a17303b0055bdb358d",
+  "databaseSha256": "c6668389294e4b698c7b24fa58fa96d1505497134cccf340c261977d606ffc85",
   "sqliteVersion": "3.46.1",
   "pageBytes": 32768,
-  "pages": 15429,
+  "pages": 15432,
   "pagesPerPiece": 4,
   "pieceFiles": 3858,
-  "databaseBytes": 505577472,
+  "databaseBytes": 505675776,
   "interiorPages": 44,
   "interiorBytes": 1441792,
-  "interiorGzipBytes": 288739,
-  "deployFiles": 7611,
-  "deployBytes": 231983447,
-  "treeSha256": "bb43fbb5f158c843053abf188e8e9dc0d2a2c1776d96474a08345c7ceb51a8ed",
+  "interiorGzipBytes": 288754,
+  "deployFiles": 7884,
+  "deployBytes": 256928827,
+  "treeSha256": "6ef9874115e0497d79673597b531fb5e160756c1d37c37335025da949df49e67",
   "counts": {
     "declarations": 1063284,
     "declarations_in_five_cones": 804912,
@@ -21,7 +21,7 @@
     "informalizations": 2218,
     "links": 3392,
     "modules": 193333,
-    "most_wanted": 153397,
+    "most_wanted": 155558,
     "shortnames": 1256617,
     "source_documentation": 9025,
     "trace": 641100,
@@ -117,8 +117,8 @@
         "rank",
         "module"
       ],
-      "rows": 153397,
-      "sha256": "f9412ec84b5ef68c31daeb792a37a3a17baf1b453de1a5a1d43a3eef8a4c917c"
+      "rows": 155558,
+      "sha256": "f4498e5951f92d1a0ff724f9882f184f73b0363550ec950c60e9dbb4e110a658"
     },
     "names": {
       "columns": [
@@ -195,7 +195,7 @@
         "value"
       ],
       "rows": 13,
-      "sha256": "54bb95fff35534825ac5bb5cc16e816eeb23dfe8f983c9b23903520ce6dec249"
+      "sha256": "db721d9564ac0bc73bc9ad9e8aee8a072630280185a88311cd96298299dff5be"
     },
     "trace": {
       "columns": [
@@ -216,8 +216,8 @@
         "rank",
         "module"
       ],
-      "rows": 153397,
-      "sha256": "c6d6ec453621cc369573457d18c9d954ba6a5632bb02334c8e3b8f69713fa9ea"
+      "rows": 155558,
+      "sha256": "bcc98e9840ecbc81daeb67bb989c6122a1a42a2a90e127a54d9e6d939ebfaf91"
     }
   },
   "plans": {

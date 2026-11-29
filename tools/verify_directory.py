@@ -103,7 +103,9 @@ def verify(database, site, *, database_source_docs=True):
         eligible = {modules[mid] for mid in static_ids}
         actual = list(db.execute("SELECT rank,module FROM most_wanted ORDER BY rank"))
         wanted = list(db.execute("SELECT id,cut,path,spine_rank FROM modules WHERE project=1 AND ((mask & 1) != 0 OR mask IS NULL)"))
-        wanted = sorted((r for r in wanted if r[0] not in informalizations),
+        contributed = {mid for mid, in db.execute("""SELECT DISTINCT module FROM informalizations
+            WHERE entry_type='informalization' AND license!='with-permission'""")}
+        wanted = sorted((r for r in wanted if r[0] not in contributed),
                         key=lambda r: (r[3] is None, r[3] or 0, r[1] is None, -(r[1] or 0), r[2]))
         assert actual == [(rank, row[0]) for rank, row in enumerate(wanted, 1)]
         unmatched = unlinked_cards(url for (url,) in db.execute("SELECT DISTINCT url FROM links"))

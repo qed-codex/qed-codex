@@ -1,16 +1,19 @@
 """Write immutable SQLite page assets and a packed interior-page bundle."""
 
 import argparse
+import base64
 import gzip
 import hashlib
 import json
 import shutil
 import sqlite3
+import subprocess
 import tempfile
 import time
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from source_registry import directory_proof
 from trail_pieces import NODES_PER_PIECE, write_trails
 from prerender import render
 from math_font import verify_math_font
@@ -35,6 +38,32 @@ def origin(value):
     return value.rstrip("/")
 
 
+def package_submissions(stage, dbfile):
+    runtime = Path("inputs/submission-runtime")
+    if not (runtime / "pyodide-lock.json").is_file():
+        raise ValueError("Prepare inputs/submission-runtime with tools/prepare_submission_preview.py first")
+    target = stage / "submission"
+    shutil.copytree(runtime, target / "runtime")
+    shutil.copyfile("tools/informalizations.py", target / "informalizations.py")
+    # Workers check one small static shard. Only real package/module/revision triples can match.
+    packages = directory_proof()["packages"]
+    sources = {key: {field: value for field, value in package.items()
+                     if field in ("url", "commit", "repositoryFolder")} for key, package in packages.items()}
+    (target / "sources.json").write_text(json.dumps(sources, separators=(",", ":")))
+    shards = [[] for _ in range(256)]
+    with sqlite3.connect(dbfile.resolve().as_uri() + "?mode=ro", uri=True) as db:
+        for pkg, module in db.execute("SELECT package,path FROM modules"):
+            entry = json.dumps([pkg, module, packages[pkg]["commit"]], ensure_ascii=False, separators=(",", ":"))
+            digest = hashlib.sha256(entry.encode()).digest()
+            shards[digest[0]].append(base64.urlsafe_b64encode(digest).decode().rstrip("="))
+    directory = target / "modules"
+    directory.mkdir()
+    for index, entries in enumerate(shards):
+        (directory / f"{index}.txt").write_text("\n" + "\n".join(sorted(entries)) + "\n")
+    subprocess.run(["node_modules/.bin/esbuild", "submissions/worker.mjs", "--bundle", "--format=esm",
+                    "--minify", f"--outfile={stage / '_worker.js'}"], check=True)
+
+
 def package(dbfile, out, discussion=None, base_url=None, preview_probe=False, *, pages_per_piece=DEFAULT_PAGES_PER_PIECE, database_source_docs=True):
     if pages_per_piece not in (1, 2, 4, 8):
         raise ValueError("Expected 1, 2, 4 or 8 SQLite pages per piece")
@@ -57,6 +86,7 @@ def package(dbfile, out, discussion=None, base_url=None, preview_probe=False, *,
     with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
         stage = Path(tmp) / "assets"
         shutil.copytree("site", stage)
+        package_submissions(stage, dbfile)
         shutil.copytree("LICENSES", stage / "LICENSES")
         for source in sorted(Path("packages").glob("*/LICENSE")):
             terms = stage / "LICENSES" / source.parent.name

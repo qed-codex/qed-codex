@@ -30,9 +30,9 @@ function segments(text) {
 }
 export const identifier = value => '<span class="identifier">' + segments(escape(value)) + '</span>';
 const code = value => "<code>" + identifier(value) + "</code>";
-function heading(name, namespace) {
+function heading(name, namespace, cls = "") {
   const parent = namespace ? '<p class="namespace">' + identifier(namespace) + '</p>' : '';
-  return '<article class="record">' + parent + '<h1>' + code(name) + '</h1>';
+  return '<article class="record' + (cls ? ' ' + cls : '') + '">' + parent + '<h1>' + code(name) + '</h1>';
 }
 const pathPart = (p) => p.split("/").map(encodeURIComponent).join("/");
 export function route(type, value, pkg) {
@@ -136,10 +136,11 @@ function problemLink(path, pkg, repo) {
 export const writerSlug = name => name.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu,"-").replace(/^-|-$/g,"");
 const entryId = row => "informalization-" + row.author + "--" + writerSlug(row.writer);
 function contribution(path, pkg, proof) {
-  return '<p>Open a prefilled file on GitHub. New descriptions use CC BY 4.0.</p>' +
-    '<form class="contribute" data-path="' + escape(path) + '" data-commit="' + escape(proof.packages[pkg].commit) +
-    '" data-package="' + escape(pkg) + '" data-indexed="' + Boolean(proof.packages[pkg].hasDeclarationIndex) + '" data-repo="' + escape(proof.repository) + '">' +
-    '<label>GitHub handle <input name="handle" required maxlength="39" pattern="[A-Za-z0-9]+(&#45;[A-Za-z0-9]+)*"></label>' +
+  const indexed = proof.packages[pkg].hasDeclarationIndex;
+  const login = "/api/login?" + new URLSearchParams({pkg, p:path});
+  return '<form id="contribute" class="contribute" method="post" action="/api/submit" data-path="' + escape(path) +
+    '" data-commit="' + escape(proof.packages[pkg].commit) + '" data-package="' + escape(pkg) +
+    '" data-repo="' + escape(proof.repository) + '">' +
     '<label>Writer (person or model) <input name="writer" required></label>' +
     '<label>Origin <select name="origin" aria-label="Origin" required><option value="">Choose an origin</option><option value="wrote">I wrote it</option><option value="generated">I generated it with this model</option><option value="other-author">It is another author’s work</option></select></label>' +
     '<div class="third-party" hidden><label>Original source URL <input type="url" name="source" disabled></label>' +
@@ -151,26 +152,15 @@ function contribution(path, pkg, proof) {
     '<label>Changes made to the text, or “none” <textarea name="changes" required disabled></textarea></label>' +
     '<p class="import-suggestion">For a whole proof or many files, use ' +
     link(proof.repository + "/issues/new?template=suggest-import.yml", "Suggest an import") + '.</p></div>' +
+    '<label class="note-body">Markdown<textarea name="markdown" required rows="8"></textarea></label>' +
+    (indexed ? '<label class="note-body">Declarations discussed (one qualified Lean name per line)<textarea name="declarations" rows="2"></textarea></label>' : '') +
     '<label class="certify"><input type="checkbox" name="rights" required><span>I have the right to submit this under CC BY 4.0.</span></label>' +
-    '<button type="submit" disabled>Add an informalization</button></form>';
-}
-export function newInformalization(path, fields, commit, ledger, pkg, indexed) {
-  const {handle, writer, origin} = fields;
-  const metadata = [
-    "module: " + JSON.stringify(path), indexed ? "declarations: []" : "declarations: [] # This source has no declaration index. Leave this list empty.", "author: " + JSON.stringify(handle),
-    "writer: " + JSON.stringify(writer), "origin: " + origin,
-    ...(origin === "other-author" ? [] : ["kind: " + (origin === "wrote" ? "human" : "ai")]),
-    "source_commit: " + JSON.stringify(commit), "license: " + (origin === "other-author" ? fields.license : "CC-BY-4.0"),
-  ];
-  if (origin === "other-author") {
-    for (const key of ["source", "license_source", "copyright", "notice", "changes"]) {
-      metadata.push(key + ": " + JSON.stringify(fields[key]));
-    }
-  }
-  return ledger + "/new/main?" + new URLSearchParams({
-    filename: "packages/" + pkg + "/informalizations/" + path + "/" + handle + "--" + writerSlug(writer) + ".md",
-    value: "---\n" + metadata.join("\n") + "\n---\n\n",
-  });
+    '<div class="submission-actions"><button type="button" data-preview>Preview</button> ' +
+    '<button type="button" data-login>Sign in with GitHub to submit</button>' +
+    '<button type="submit" data-submit hidden disabled>Submit informalization</button></div>' +
+    '<p class="submission-identity" hidden><span data-identity></span> · <a data-change href="' + escape(login) + '">Change account</a></p>' +
+    '<p role="status" aria-live="polite"></p><article class="informalization" data-preview-output></article></form>' +
+    '<noscript><p>' + link(proof.repository + '/blob/main/CONTRIBUTING.md', 'Submit a Markdown file on GitHub') + '</p></noscript>';
 }
 export function outsideLabel(row) {
   if (row.label?.trim()) return row.label;
@@ -195,7 +185,7 @@ function proofMemberships(rows, pkg, hasSourceNotes) {
     if (role !== "uses") roles.get(id).labels.push(role + " module");
   }
   if (!roles.size || (!hasSourceNotes && roles.size === 1 && roles.get(pkg)?.labels.length === 0)) return "";
-  return "<p>Proofs: " + [...roles].map(([id, {title, labels}]) =>
+  return '<p class="proof-memberships">Proofs: ' + [...roles].map(([id, {title, labels}]) =>
     link("/proofs/" + id + "/", title) + (labels.length ? " (" + labels.join(", ") + ")" : "")
   ).join(" · ") + "</p>";
 }
@@ -210,7 +200,7 @@ export function modulePage(proof, data) {
   }] : data.links;
   const sourceNotes = data.informalizations.filter(r => r.entry_type === "source-documentation");
   const contributions = data.informalizations.filter(r => r.entry_type !== "source-documentation");
-  const badge = status(contributions, data.disputes);
+  const badge = status(data.informalizations.filter(r => r.entry_type === "informalization" && r.license !== "with-permission"), data.disputes);
   const measured = proof.packages[f.package].hasTheoremUse !== false;
   const facts = !measured ? [] : [
     ["Import rank", f.import_rank],
@@ -254,7 +244,7 @@ export function modulePage(proof, data) {
     )
     .join("");
   return (
-    heading(title("module", f.path), f.path.replace(/^src\//, "").split("/").slice(0, -1).join(".")) +
+    heading(title("module", f.path), f.path.replace(/^src\//, "").split("/").slice(0, -1).join("."), "module-record") +
     '<p class="path">' +
     link(source(proof, f.package, f.path), f.path, identifier) + " · " + link(route("module", f.path, f.package), "Module permalink") + " · " + formalization(proof, f.package) +
     "</p>" +
@@ -272,15 +262,17 @@ export function modulePage(proof, data) {
     "</div>" +
     (measured ? kernelCredit(proof) : "") +
     (badge
-      ? '<span class="status">' + badge + "</span>"
-      : "<p>" + contributions.length + " informalizations · comparison pending</p>") +
+      ? '<div class="record-status"><span class="status">' + badge + "</span></div>"
+      : '<p class="status-note">' + contributions.length + " informalizations · comparison pending</p>") +
+    '<div class="record-reading">' +
     (sourceNotes.length ? section("From the source", articles(sourceNotes)) : "") +
     section(
       "Informalizations",
       (articles(contributions) || "<p>No contributed informalization for this module.</p>") +
       (!measured ? "<p>Add an independent description under CC BY 4.0.</p>" : "") + contribution(f.path, f.package, proof),
     ) +
-    section("Declarations", moduleDeclarations(data.members, f.package, proof.packages[f.package].hasDeclarationIndex)) +
+    '</div><div class="record-aside">' +
+    section("Declarations", '<div data-module-declarations>' + moduleDeclarations(data.members, f.package, proof.packages[f.package].hasDeclarationIndex) + "</div>") +
     section("Elsewhere",outsideLinks(links)) +
     section(
       "Open disputes",
@@ -289,7 +281,7 @@ export function modulePage(proof, data) {
         "No open disputes.",
       ) + problemLink(f.path, f.package, proof.repository),
     ) +
-    section("Discussion", "<p>Discussion opens at launch</p>") +
+    '</div><section class="record-discussion"><h2>Discussion</h2><p>Discussion opens at launch</p></section>' +
     "</article>"
   );
 }
@@ -366,7 +358,7 @@ export function declarationPage(proof, data) {
     : "Source file";
   const src = source(proof, d.package, d.path, d.start, d.end);
   return (
-    heading(title("declaration", d.name), d.name.split(".").slice(0, -1).join(".")) +
+    heading(title("declaration", d.name), d.name.split(".").slice(0, -1).join("."), "declaration-record") +
     '<p class="path">' +
     escape(d.kind) +
     " · " +
@@ -378,6 +370,7 @@ export function declarationPage(proof, data) {
     chips(d.kernel_mask) + link("/about/#glossary","Badge guide") +
     "</div>" +
     kernelCredit(proof) +
+    '<div class="record-reading">' +
     section(
       "Lean source",
       "<p>" +
@@ -394,8 +387,10 @@ export function declarationPage(proof, data) {
           : ""),
     ) +
     '<div data-decl-part="trail">' + (data.sites ? trailSection(proof, d, data) : '<p>Loading trail…</p>') + '</div>' +
+    '</div><div class="record-aside">' +
     '<div data-decl-part="outside">' + (data.outside ? outsideSection(data.outside) : '') + '</div>' +
     '<div data-decl-part="siblings">' + (data.peers ? siblingSection(d, data) : '<p>Loading declarations…</p>') + '</div>' +
+    '</div>' +
     "</article>"
   );
 }
@@ -406,12 +401,12 @@ export function wantedPage(proof, rows, start, total, pkg = "") {
   const previous = start > 1 ? link(board + Math.max(1, start - 50), "Previous") : "";
   const next = rows.length > 50 ? link(board + (start + 50), "Next") : "";
   const rh = !pkg || pkg === "riemann-hypothesis";
-  return '<h1>Most-wanted informalizations' + (pkg ? ' · ' + escape(pkg) : '') + '</h1><p>Modules awaiting an informalization. Modules with source documentation still welcome an independent informalization.</p>' +
+  return '<h1>Most-wanted informalizations' + (pkg ? ' · ' + escape(pkg) : '') + '</h1><div class="wanted-meta"><p>Modules awaiting an informalization. Modules with source documentation still welcome an independent informalization.</p>' +
     (rh ? '<p>The RH list covers modules used by the Riemann Hypothesis. Modules with a spine rank appear in rank order, followed by the remaining modules in descending order of cut.</p>' + kernelCredit(proof) : '') +
-    (page.length ? '<p>Showing ' + start + '–' + page.at(-1).rank + ' of ' + total.toLocaleString("en-US") + '</p>' +
+    (page.length ? '<p>Showing ' + start + '–' + page.at(-1).rank + ' of ' + total.toLocaleString("en-US") + '</p></div>' +
       '<ol class="record-list" start="' + start + '">' + page.map(row =>
         '<li><div>' + link(route("module",row.path,row.package),row.path,identifier) + '<div class="board-badges">' +
         (row.spine_rank == null ? "" : ' <span class="chip">Spine · ' + row.spine_rank + '</span>') +
-        ' <span class="chip">Cut · ' + (row.cut ?? "unmeasured") + '</span></div></div></li>').join("") + '</ol>' : '<p>No modules on this page.</p>') +
+        ' <span class="chip">Cut · ' + (row.cut ?? "unmeasured") + '</span></div></div></li>').join("") + '</ol>' : '<p>No modules on this page.</p></div>') +
     '<nav aria-label="Board pages">' + [previous, next].filter(Boolean).join(" · ") + '</nav>';
 }

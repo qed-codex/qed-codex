@@ -2,8 +2,10 @@
 from source_registry import directory_proof
 
 import argparse
+import base64
 import hashlib
 import json
+import os
 import re
 import sqlite3
 import subprocess
@@ -12,6 +14,7 @@ import unicodedata
 from pathlib import Path, PurePosixPath
 from typing import NamedTuple
 from urllib.parse import quote, urlsplit
+from urllib.request import Request, urlopen
 
 import yaml
 
@@ -21,6 +24,12 @@ from informalizations import render_informalization
 PUBLIC_MAX_BYTES = 256_000
 PUBLIC_MAX_DECLARATIONS = 64
 MAX_RENDERED_BYTES = 1_000_000
+SUBMISSIONS_BOT_ID = 362350473
+UUID4 = r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+SUBMISSION_REF = re.compile(
+    rf"contrib/(?P<handle>[A-Za-z0-9-]{{1,39}})/(?P<uid>[1-9][0-9]*)/(?P<module>[A-Za-z0-9_-]{{43}})/"
+    rf"(?P<writer>[^/]+)--{UUID4}/(?P<head>[0-9a-f]{{40}})"
+)
 
 
 class InvalidInformalization(ValueError):
@@ -60,6 +69,64 @@ def note_key(author, writer):
 
 def git(repo, *args):
     return subprocess.check_output(["git", "--literal-pathspecs", "-C", repo, *args])
+
+
+def github_account(account_id):
+    # GitHub's read-only users endpoint also works for public accounts without a token.
+    headers = {"Accept": "application/vnd.github+json"}
+    if os.environ.get("GH_TOKEN"):
+        headers["Authorization"] = "Bearer " + os.environ["GH_TOKEN"]
+    with urlopen(Request(f"https://api.github.com/user/{account_id}", headers=headers), timeout=10) as response:
+        return json.load(response)
+
+
+def event_author(repo, base, head, author, event, lookup=github_account):
+    pr = event["pull_request"]
+    user = pr["user"]
+    if (pr["base"]["sha"], pr["head"]["sha"], user["login"]) != (base, head, author):
+        raise InvalidInformalization("event does not describe the checked revisions and opener")
+    ref = pr["head"]["ref"]
+    if user["id"] != SUBMISSIONS_BOT_ID:
+        if ref.startswith("contrib/"):
+            raise InvalidInformalization("contrib branches require the pinned submission bot")
+        return author, False
+    branch = SUBMISSION_REF.fullmatch(ref)
+    if not (user["type"] == "Bot" and branch and branch["head"] == head
+            and pr["head"]["repo"]["id"] == pr["base"]["repo"]["id"] == event["repository"]["id"]
+            and pr["base"]["ref"] == "main"):
+        raise InvalidInformalization("delegated PR must come from a repository contribution branch")
+    if not all(re.fullmatch(r"[0-9a-f]{40}", rev) for rev in (base, head)):
+        raise InvalidInformalization("invalid Git revision")
+    parents = git(repo, "show", "-s", "--format=%P", head).decode().split()
+    if len(parents) != 1 or parents != git(repo, "merge-base", "--all", base, head).decode().split():
+        raise InvalidInformalization("delegated PR must have exactly one non-merge commit")
+    headers = git(repo, "cat-file", "commit", head).split(b"\n\n", 1)[0].splitlines()
+    if sum(line.startswith(b"author ") for line in headers) != 1:
+        raise InvalidInformalization("expected exactly one Git author")
+    name, email, message = git(repo, "show", "-s", "--format=%an%x00%ae%x00%B", head).decode().split("\0", 2)
+    trailers = subprocess.run(["git", "interpret-trailers", "--parse"], input=message, text=True,
+                              capture_output=True, check=True).stdout
+    account_id = int(branch["uid"])
+    account = lookup(account_id)
+    login = account.get("login")
+    if (account.get("type") != "User" or account.get("id") != account_id
+            or login != branch["handle"] or not HANDLE.fullmatch(login)):
+        raise InvalidInformalization("GitHub account does not match the contribution branch")
+    if trailers or name != login or email != f"{account_id}+{login}@users.noreply.github.com":
+        raise InvalidInformalization("expected the branch contributor as sole Git author with zero trailers")
+    return login, True
+
+
+def check_delegated_path(ref, author, notes):
+    if not notes or len(notes) != 1 or notes[0][2] is None:
+        raise InvalidInformalization("expected one added or modified contributor note")
+    path, module, _ = notes[0]
+    parts = PurePosixPath(path).parts
+    key = hashlib.sha256(f"{parts[1]}/{module}".encode()).digest()
+    module_key = base64.urlsafe_b64encode(key).decode().rstrip("=")
+    branch = SUBMISSION_REF.fullmatch(ref)
+    if module_key != branch["module"] or parts[-1] != f"{author}--{branch['writer']}.md":
+        raise InvalidInformalization("contribution branch does not match the ledger path")
 
 
 def contribution(repo, base, head, author):
@@ -290,21 +357,29 @@ def main():
     cli.add_argument("--base", required=True)
     cli.add_argument("--head", required=True)
     cli.add_argument("--author", required=True)
+    cli.add_argument("--event", type=Path, help="Trusted pull_request_target event payload")
     cli.add_argument("--maintainer", action="store_true", help="Trusted base verified the PR submitter has a maintainer role")
     mode = cli.add_mutually_exclusive_group(required=True)
     mode.add_argument("--scope", action="store_true", help="print informalization or code for CI routing")
     mode.add_argument("--database", type=Path, help="SQLite file compiled from the trusted base")
     args = cli.parse_args()
     try:
-        notes = contribution(args.repo, args.base, args.head, args.author)
+        author, delegated = args.author, False
+        if args.event:
+            event = json.loads(args.event.read_text())
+            author, delegated = event_author(args.repo, args.base, args.head, author,
+                                             event)
+        notes = contribution(args.repo, args.base, args.head, author)
+        if delegated:
+            check_delegated_path(event["pull_request"]["head"]["ref"], author, notes)
         if args.scope:
             print("code" if notes is None else "informalization")
         elif notes is None:
             print("No informalization changes.")
         else:
-            validate(args.repo, args.base, args.head, args.author, notes, args.database, maintainer=args.maintainer)
+            validate(args.repo, args.base, args.head, author, notes, args.database, maintainer=args.maintainer and not delegated)
             print(f"Informalization contribution accepted. Validated {len(notes)} added or modified files.")
-    except (ValueError, yaml.YAMLError, UnicodeError, sqlite3.Error, subprocess.CalledProcessError) as e:
+    except (KeyError, TypeError, OSError, ValueError, yaml.YAMLError, UnicodeError, sqlite3.Error, subprocess.CalledProcessError) as e:
         print("Informalization check failed:", e, file=sys.stderr)
         return 1
     return 0

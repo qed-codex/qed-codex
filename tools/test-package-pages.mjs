@@ -2,14 +2,13 @@ import {readDirectoryProof} from "./read-directory-proof.mjs";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
 import {chromium,firefox,webkit} from "playwright";
-import {modulePage, newInformalization, route} from "../site/record.mjs";
+import {modulePage, route} from "../site/record.mjs";
 
 const origin = new URL(process.argv[2]);
 assert(["localhost","127.0.0.1"].includes(origin.hostname));
 const proof = readDirectoryProof();
 proof.repository = "https://github.com/qed-codex/qed-codex";
 const path = "src/A & B.lean";
-const fields = {handle:"example",writer:"Example writer",origin:"wrote"};
 for (const pkg of Object.keys(proof.packages)) {
   const item = {facts:[{path,package:pkg,mask:null}], members:[],informalizations:[],links:[],disputes:[]};
   const html = modulePage(proof,item);
@@ -23,10 +22,15 @@ for (const pkg of Object.keys(proof.packages)) {
   assert(html.includes(encodeURIComponent(pkg+":"+path).replaceAll("%20","+")));
   const permalink = new URL(route("module",path,pkg),origin);
   assert.equal(permalink.searchParams.get("p"),path);
-  const editor = new URL(newInformalization(path,fields,proof.packages[pkg].commit,proof.repository,pkg,proof.packages[pkg].hasDeclarationIndex));
-  assert.equal(editor.searchParams.get("value").includes("Leave this list empty"), !proof.packages[pkg].hasDeclarationIndex);
-  assert.equal(editor.searchParams.get("filename"),"packages/"+pkg+"/informalizations/"+path+"/example--example-writer.md");
-  assert(editor.searchParams.get("value").includes(proof.packages[pkg].commit));
+  assert(html.includes('id="contribute"'));
+  assert(html.includes('data-submit hidden disabled'));
+  assert(html.includes('data-module-declarations'));
+  assert(html.indexOf("data-preview") < html.indexOf("data-login"));
+  assert(html.indexOf("data-login") < html.indexOf("data-change"));
+  assert(html.includes('href="/api/login?pkg='+pkg+'&amp;p='+encodeURIComponent(path).replaceAll("%20","+")+'"'));
+  assert.equal(html.includes('name="declarations"'),Boolean(proof.packages[pkg].hasDeclarationIndex));
+  assert(html.includes('data-commit="'+proof.packages[pkg].commit+'"'));
+  assert(!html.includes('/new/main') && !html.includes('name="handle"'));
   // Proof membership and the displayed proof label do not enter the record identity.
   assert.equal(modulePage({...proof,title:"Another proof"},item),html);
 }
@@ -38,6 +42,10 @@ for (const [engine,launcher] of Object.entries({chromium,firefox,webkit})) {
     await page.goto(new URL(route("module",zeta,"mathlib"),origin).href);
     const docs=page.getByRole("link",{name:"Mathlib documentation (current version)",exact:true});
     await docs.waitFor();
+    const form=page.locator("#contribute");
+    assert(await form.getByRole("button",{name:"Sign in with GitHub to submit"}).isVisible());
+    assert(await form.locator("[data-submit]").isHidden());
+    assert.equal(await form.locator("[name=declarations]").count(),0);
     assert.equal(await docs.count(),1);
     assert.equal(await docs.getAttribute("href"),"https://leanprover-community.github.io/mathlib4_docs/Mathlib/NumberTheory/LSeries/RiemannZeta.html");
     await page.goto(new URL(route("module","MathlibTest/DefEqAbuse.lean","mathlib"),origin).href);

@@ -8,12 +8,14 @@ proof.repository = "https://github.com/qed-codex/qed-codex";
 const data = {facts:[{path:"src/Main.lean",package:"riemann-hypothesis"}],links:[],members:[],disputes:[]};
 for (const license of ["CC-BY-4.0","with-permission","Apache-2.0","MIT","CC0-1.0"]) {
   const copyright = ["MIT","Apache-2.0"].includes(license) ? "Copyright Example & collaborators" : null;
-  data.informalizations = [{writer:"Example",author:"dial481",kind:null,license,copyright,source_url:"https://example.org/original",
+  data.informalizations = [{writer:"Example",author:"dial481",kind:null,entry_type:"informalization",license,copyright,source_url:"https://example.org/original",
     declarations_json:"[]",agrees_with_json:"{}",informalization_html:"<p>Body.</p>"}];
   const html = modulePage(proof,data);
   const byline = html.match(/<article class="informalization"[^>]*><p class="meta">([\s\S]*?)<\/p>/)[1];
-  if (license === "with-permission") assert.match(byline,/href="https:\/\/example.org\/original">Used with permission of Example/);
-  else assert.ok(byline.includes('href="/LICENSES/'+license+'.txt"'));
+  if (license === "with-permission") {
+    assert.match(byline,/href="https:\/\/example.org\/original">Used with permission of Example/);
+    assert.match(html,/class="status">no informalization</);
+  } else assert.ok(byline.includes('href="/LICENSES/'+license+'.txt"'));
   if (copyright) assert.ok(byline.includes("Copyright Example &amp; collaborators"));
 }
 console.log("Five entry license bylines passed.");
@@ -27,6 +29,10 @@ assert.ok(alone.indexOf("Source writer") < alone.indexOf(">Informalizations<"));
 const mixed = modulePage(proof,{...data, informalizations:[source, entry]});
 assert.match(mixed,/class="status">one informalization</);
 assert.ok(mixed.indexOf(">Informalizations<") < mixed.indexOf("<strong>Example</strong>"));
+
+const statement = {...entry, kind:"human", license:"with-permission"};
+const withStatement = modulePage(proof,{...data, informalizations:[statement, entry]});
+assert.match(withStatement,/class="status">one informalization</);
 
 const block = "  Alpha.Beta_a/b\n\n\t<code> & </pre>\n";
 const fenced = "<pre><code>" + escape(block) + "</code></pre>";

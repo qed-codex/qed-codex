@@ -8,7 +8,7 @@ Follow [CONTRIBUTING.md](CONTRIBUTING.md) for the submission and licensing rules
 
 1. Pick a module from the [most-wanted list](https://qedcodex.org/wanted/), or open `/wanted/` on a local preview.
 2. Open the module’s source at the package commit in [proof.yml](proofs/rh/proof.yml). Read the declarations and any definitions needed to state their hypotheses and conclusions.
-3. Write one Markdown file at `packages/<package>/informalizations/<module-path>/<handle>--<writer-slug>.md`. The module page’s **Add an informalization** form prefills this path. Keep the full original module path, including `.lean`.
+3. Write one Markdown file at `packages/<package>/informalizations/<module-path>/<handle>--<writer-slug>.md`. The module page’s submission form derives this path from the signed-in handle and the writer’s credited name. Keep the full original module path, including `.lean`.
 4. Cite pinned source lines for the mathematical claims. Use links of the form `https://github.com/<owner>/<repo>/blob/<source_commit>/<module-path>#L<start>-L<end>`. Cite any dependency at its own package revision.
 5. Open one pull request per module. Edit your submission alone and leave other entries to their submitters.
 
@@ -58,7 +58,7 @@ Every rule below describes the repository as it is. If a rule and the code disag
 
 ### What is where
 
-- `site/` is the viewer: static files, plain ES modules and CSS, no framework and no backend. The browser reads the SQLite database over HTTP in gzip pieces.
+- `site/` is the viewer: static files, plain ES modules and CSS. The three auth and submission endpoints in `submissions/` are the only Pages Function routes. The browser reads the SQLite database over HTTP in gzip pieces.
 - `tools/` holds the build (`build.py`, `package.py`), the verifiers (`verify.py`, `verify_directory.py`), the contribution checker and the tests.
 - `proofs/<proof>/` holds one proof's pins and links. `packages/<package>/informalizations/` is the ledger, one Markdown file per entry.
 - `reports/` holds recorded measurements that the README links to. They stay. Do not commit new screenshots, raw browser logs or other binary files unless a maintainer asks for them.
