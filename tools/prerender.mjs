@@ -61,7 +61,7 @@ const projectLinks = catalogue.map(p =>
 ).join("");
 const number = n => n.toLocaleString("en-US");
 const home = `<div class="home-intro"><h1>Search the proofs</h1><p>QED Codex presents informalizations of machine-written proofs by people and autoinformalizations by AI, side by side.</p>
-<p>${number(totals.proofs)} proofs · ${number(totals.files)} Lean files · ${number(totals.declarations)} declarations · ${number(totals.statements)} statements by Andrew O’Desky · ${number(totals.contributed)} contributed informalizations</p></div>
+<p>${number(totals.proofs)} proofs · ${number(totals.files)} Lean files · ${number(totals.declarations)} declarations · <a href="/about/#sources">${number(totals.statements)} statements reused with permission</a> · ${number(totals.contributed)} contributed informalizations</p></div>
 <form class="search-box" role="search"><label for="term">Lean name or module path</label><input id="term" type="search" autocomplete="off" placeholder="e.g. anyGeometry">
 <button type="submit">Search everywhere</button></form><div id="matches" aria-live="polite"></div>
 <nav aria-labelledby="proofs-heading"><h2 id="proofs-heading">Proofs</h2><ul class="proof-list">${projectLinks}</ul><a href="/proofs/">All proofs</a></nav>
@@ -77,7 +77,7 @@ const indexHeaders = [
   ["Modules", true],
   ["Modules with source notes", true],
   ["Contributed informalizations", true],
-  ["Statements by Andrew O’Desky", true],
+  ["Reused statements", true],
   ["Verification records", false],
 ];
 const indexRows = proofRows.map(({id, source, modules, documented, contributed}) => {
@@ -106,7 +106,8 @@ const indexHead = `<th scope="col">Proof</th>` + indexHeaders.map(([label, numer
   `<th scope="col"${numeric ? ' class="proof-count"' : ""}>${escape(label)}</th>`).join("");
 await page("/proofs/", "All proofs", "Registered proofs, pinned sources and contributions.",
   `<h1 id="index-title">All proofs</h1><div class="proof-index">
-  <table aria-labelledby="index-title"><thead><tr>${indexHead}</tr></thead><tbody>${indexRows}</tbody></table></div>`,
+  <table aria-labelledby="index-title"><thead><tr>${indexHead}</tr></thead><tbody>${indexRows}</tbody></table></div>
+  <p class="credit">Reused statements are reproduced with permission from <a href="https://andrewodesky.com/rh/">Andrew O’Desky’s Statements of the Lean RH project</a>; he is not a contributor to QED Codex.</p>`,
   {attrs:'data-static-page="true"'});
 
 // Render source metadata as data. URLs are links and all other values are escaped text.
@@ -335,7 +336,7 @@ for (const kind of ["theorem", "definition"]) {
 const definitions = unmatched.filter(c => c.kind === "definition").length;
 const groupDescription = definitions && definitions === unmatched.length ? `All ${definitions} are definition pages.` : "";
 await page("/unmatched/", "Unmatched statements", "Statements and definitions awaiting a link to an original Lean module.",
-  `<h1>Unmatched statements</h1><p>${unmatched.length} entries from Andrew O’Desky’s <a href="https://andrewodesky.com/rh/">Statements of the Lean RH project</a> have no module link. ${groupDescription}</p>` +
+  `<h1>Unmatched statements</h1><p>${unmatched.length} entries from Andrew O’Desky’s <a href="https://andrewodesky.com/rh/">Statements of the Lean RH project</a> (reproduced with permission; author not affiliated with QED Codex) have no module link. ${groupDescription}</p>` +
   '<p><a href="' + ledger + '/blob/main/CONTRIBUTING.md#propose-an-outside-link">Propose a module link</a></p>' + lists.join(""), {attrs:'data-static-page="true"'});
 await page("/sql/", "SQL console", "Run read-only SQLite queries against the proof directory in your browser.",
   await readFile("tools/templates/console.html", "utf8") + kernelCredit(proof), {script:"/console.mjs", style:"/sql/console.css"});
@@ -343,7 +344,7 @@ if (previewProbe) await page("/probe.html", "Database test page", "Preview test 
   await readFile("tools/templates/probe.html", "utf8") + kernelCredit(proof), {script:"/app.mjs", noindex:true, indexable:false});
 const importRows = imports.map(row => `<tr><th scope="row">${escape(row.import)}</th><td><a href="${escape(row.source)}">Source</a></td><td>${escape(row.pin)}</td><td>${escape(row.license)}</td><td><code>${escape(row.replay)}</code></td><td>${escape(row.entries)}</td></tr>`).join("");
 await page("/sources/", "Sources and licences", "Pinned imports, their licences and replay commands.",
-  `<h1>Sources and licences</h1><p>New text written or generated for QED Codex is CC BY 4.0. Previously published text shows its source licence. Imported text keeps its own licence, shown beside it. Code is MIT.</p><div class="import-register"><table><caption>Register of imported entries</caption><thead><tr><th>Import</th><th>Source</th><th>Pin</th><th>Licence</th><th>Replay from the captured input</th><th>Entries</th></tr></thead><tbody>${importRows}</tbody></table></div>`, {attrs:'data-static-page="true"'});
+  `<h1>Sources and licences</h1><p>New text written or generated for QED Codex is CC BY 4.0. Previously published text shows its source licence. Imported text keeps its own licence or permission terms, shown beside it; original authors of imported works are not contributors to QED Codex. Code is MIT.</p><div class="import-register"><table><caption>Register of imported entries</caption><thead><tr><th>Import</th><th>Source</th><th>Pin</th><th>Licence</th><th>Replay from the captured input</th><th>Entries</th></tr></thead><tbody>${importRows}</tbody></table></div>`, {attrs:'data-static-page="true"'});
 await page("/about/", "About QED Codex", "Sources, licenses, contribution guidelines and definitions for the proof directory.",
   (await readFile("tools/templates/about.html","utf8")).replaceAll("{{repository}}",ledger)
     .replaceAll("{{email}}",escape(settings.contact_email)).replace("{{formalization}}",formalization(proof))

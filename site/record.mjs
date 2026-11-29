@@ -199,8 +199,9 @@ export function modulePage(proof, data) {
     label: docs.label, author: docs.author,
   }] : data.links;
   const sourceNotes = data.informalizations.filter(r => r.entry_type === "source-documentation");
-  const contributions = data.informalizations.filter(r => r.entry_type !== "source-documentation");
-  const badge = status(data.informalizations.filter(r => r.entry_type === "informalization" && r.license !== "with-permission"), data.disputes);
+  const permittedNotes = data.informalizations.filter(r => r.entry_type !== "source-documentation" && r.license === "with-permission");
+  const contributions = data.informalizations.filter(r => r.entry_type !== "source-documentation" && r.license !== "with-permission");
+  const badge = status(contributions.filter(r => r.entry_type === "informalization"), data.disputes);
   const measured = proof.packages[f.package].hasTheoremUse !== false;
   const facts = !measured ? [] : [
     ["Import rank", f.import_rank],
@@ -220,12 +221,14 @@ export function modulePage(proof, data) {
     .map(
       (r) =>
         '<article class="informalization" id="' + escape(entryId(r)) + '"><p class="meta">' +
-        '<strong>' + escape(r.writer) + '</strong>' + (r.kind ? ' · ' + escape(r.kind) : '') + ' · submitted by ' +
-        link("https://github.com/" + encodeURIComponent(r.author),"@" + r.author) +
-        (r.kind === "ai-reviewed-by-human" ? " (human reviewer)" : "") + " · " +
         (r.license === "with-permission"
-          ? link(r.source_url,"Used with permission of " + r.writer)
-          : link((r.entry_type === "source-documentation" && sourceTerms.LICENSE) || "/LICENSES/" + encodeURIComponent(r.license) + ".txt", r.license === "CC-BY-4.0" ? "CC BY 4.0" : r.license) +
+          ? 'Reused with permission from ' + link(r.source_url, r.writer) +
+            ' · imported by ' + link("https://github.com/" + encodeURIComponent(r.author), "@" + r.author) +
+            ' · author not affiliated with QED Codex'
+          : '<strong>' + escape(r.writer) + '</strong>' + (r.kind ? ' · ' + escape(r.kind) : '') + ' · submitted by ' +
+            link("https://github.com/" + encodeURIComponent(r.author),"@" + r.author) +
+            (r.kind === "ai-reviewed-by-human" ? " (human reviewer)" : "") + " · " +
+            link((r.entry_type === "source-documentation" && sourceTerms.LICENSE) || "/LICENSES/" + encodeURIComponent(r.license) + ".txt", r.license === "CC-BY-4.0" ? "CC BY 4.0" : r.license) +
             (r.entry_type === "source-documentation" && sourceTerms.NOTICE ? " · " + link(sourceTerms.NOTICE, "NOTICE") : "") +
             (r.entry_type === "source-documentation" && sourceTerms["ATTRIBUTION.md"] ? " · " + link(sourceTerms["ATTRIBUTION.md"], "ATTRIBUTION.md") : "") +
             ((r.copyright === "" || (r.license_source && r.copyright === "none in the source")) ? (r.entry_type === "source-documentation" ? " · no copyright line in this file" : " · no copyright line in the source") : r.copyright ? " · " + escape(r.copyright) : "") +
@@ -266,6 +269,7 @@ export function modulePage(proof, data) {
       : '<p class="status-note">' + contributions.length + " informalizations · comparison pending</p>") +
     '<div class="record-reading">' +
     (sourceNotes.length ? section("From the source", articles(sourceNotes)) : "") +
+    (permittedNotes.length ? section("Reused with permission", articles(permittedNotes)) : "") +
     section(
       "Informalizations",
       (articles(contributions) || "<p>No contributed informalization for this module.</p>") +

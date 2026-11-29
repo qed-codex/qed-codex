@@ -13,7 +13,10 @@ for (const license of ["CC-BY-4.0","with-permission","Apache-2.0","MIT","CC0-1.0
   const html = modulePage(proof,data);
   const byline = html.match(/<article class="informalization"[^>]*><p class="meta">([\s\S]*?)<\/p>/)[1];
   if (license === "with-permission") {
-    assert.match(byline,/href="https:\/\/example.org\/original">Used with permission of Example/);
+    assert.match(byline,/Reused with permission from <a href="https:\/\/example\.org\/original">Example<\/a>/);
+    assert.match(byline,/imported by <a href="https:\/\/github\.com\/dial481">@dial481<\/a>/);
+    assert.match(byline,/author not affiliated with QED Codex/);
+    assert.ok(!byline.includes("submitted by"));
     assert.match(html,/class="status">no informalization</);
   } else assert.ok(byline.includes('href="/LICENSES/'+license+'.txt"'));
   if (copyright) assert.ok(byline.includes("Copyright Example &amp; collaborators"));
@@ -30,9 +33,11 @@ const mixed = modulePage(proof,{...data, informalizations:[source, entry]});
 assert.match(mixed,/class="status">one informalization</);
 assert.ok(mixed.indexOf(">Informalizations<") < mixed.indexOf("<strong>Example</strong>"));
 
-const statement = {...entry, kind:"human", license:"with-permission"};
+const statement = {...entry, writer:"Permission writer", kind:"human", license:"with-permission"};
 const withStatement = modulePage(proof,{...data, informalizations:[statement, entry]});
 assert.match(withStatement,/class="status">one informalization</);
+assert.ok(withStatement.indexOf("<h2>Reused with permission</h2>") < withStatement.indexOf("Permission writer"));
+assert.ok(withStatement.indexOf("Permission writer") < withStatement.indexOf("<h2>Informalizations</h2>"));
 
 const block = "  Alpha.Beta_a/b\n\n\t<code> & </pre>\n";
 const fenced = "<pre><code>" + escape(block) + "</code></pre>";
