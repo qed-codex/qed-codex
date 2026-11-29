@@ -12,7 +12,12 @@ for (const [engine,driver] of Object.entries({chromium,firefox,webkit})) {
       page.on("request",r => { if (/github\.com\/[^/]+\/[^/]+\/new\//.test(r.url())) outside.push(r.url()); });
       await page.route("**/api/login?session=1", r=>r.fulfill({json:{login:"fixture-reader"}}));
       await page.goto(new URL("/sample/riemann-hypothesis/rowsrc/",base).href);
-      const permanent = page.getByRole("link",{name:"Permalink",exact:true});
+      const permSection = page.locator("section").filter({has:page.getByRole("heading",{name:"Reused with permission",exact:true})});
+      const permEntry = new URL(await permSection.getByRole("link",{name:"Permalink",exact:true}).first().getAttribute("href"),base);
+      assert.equal(permEntry.hash,"#informalization-dial481--andrew-o-desky");
+      assert.equal(await page.locator(permEntry.hash).locator(".meta strong").count(),0);
+      const contribSection = page.locator("section").filter({has:page.getByRole("heading",{name:"Informalizations",exact:true})});
+      const permanent = contribSection.getByRole("link",{name:"Permalink",exact:true});
       const entry = new URL(await permanent.first().getAttribute("href"),base);
       assert.equal(entry.hash,"#informalization-dial481--codex-gpt-6-2-astra");
       await page.goto(entry.href);
