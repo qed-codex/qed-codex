@@ -175,6 +175,14 @@ function moduleDeclarations(rows, pkg, indexed) {
   return list(items.slice(0,cap),empty) + (items.length > cap
     ? '<details><summary>Show all ' + items.length + ' declarations</summary>' + list(items.slice(cap),"") + '</details>' : "");
 }
+function roundtripBadge(raw) {
+  if (!raw) return "";
+  const rt = JSON.parse(raw);
+  const parts = [`${rt.verified}/${rt.total} verified`];
+  if (rt.undecided) parts.push(`${rt.undecided} undecided`);
+  if (rt.wrong) parts.push(`${rt.wrong} wrong`);
+  return ` · Dragoman round-trip (${parts.join(", ")} · reader ${escape(rt.reformalizer)} · rebuild ${escape(rt.rebuild_sha256.slice(0, 12))})`;
+}
 function outsideLinks(rows) {
   return list(rows.map(l => link(l.url,outsideLabel(l)) + " · " + escape(l.author)), "No linked explanations.");
 }
@@ -233,6 +241,7 @@ export function modulePage(proof, data) {
             (r.entry_type === "source-documentation" && sourceTerms["ATTRIBUTION.md"] ? " · " + link(sourceTerms["ATTRIBUTION.md"], "ATTRIBUTION.md") : "") +
             ((r.copyright === "" || (r.license_source && r.copyright === "none in the source")) ? (r.entry_type === "source-documentation" ? " · no copyright line in this file" : " · no copyright line in the source") : r.copyright ? " · " + escape(r.copyright) : "") +
             (r.source_url ? " · " + link(r.source_url,"Source") : "") +
+            roundtripBadge(r.roundtrip_json) +
             (r.license_source ? " · " + link(r.license_source,"licence stated at") + " · Changes: " + escape(r.changes) : "")) +
         " · " + link(route("module", f.path, f.package) + "#" + encodeURIComponent(entryId(r)), "Permalink") +
         "</p>" + (r.notice ? '<details><summary>NOTICE</summary><pre>' + escape(r.notice) + '</pre></details>' : "") +

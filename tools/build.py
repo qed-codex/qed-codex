@@ -234,8 +234,8 @@ def populate(repo, release, working, issue_data):
             db.executemany("INSERT INTO note_headings(module,name,lookup,anchor) VALUES(?,?,?,?)",
                            ((mid, *heading) for heading in headings))
         db.execute(
-            """INSERT INTO informalizations(module,author,kind,writer,origin,submitted_order,license,source_commit,declarations_json,source_url,body,informalization_html,agrees_with_json,copyright,entry_type,license_source,notice,changes)
-               VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+            """INSERT INTO informalizations(module,author,kind,writer,origin,submitted_order,license,source_commit,declarations_json,source_url,body,informalization_html,agrees_with_json,roundtrip_json,copyright,entry_type,license_source,notice,changes)
+               VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             (
                 mid,
                 meta["author"],
@@ -250,6 +250,7 @@ def populate(repo, release, working, issue_data):
                 body.strip(),
                 fragment,
                 agreement_json(note, meta.get("agrees_with", {}), ledger_hashes),
+                json.dumps(meta["roundtrip"], ensure_ascii=False, sort_keys=True, separators=(",", ":")) if "roundtrip" in meta else None,
                 "" if meta.get("copyright_status") == "absent" else meta.get("copyright"),
                 meta.get("entry_type", "informalization"),
                 meta.get("license_source"), meta.get("notice"), meta.get("changes"),

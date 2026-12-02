@@ -59,3 +59,11 @@ assert.match(publishedPage,/no copyright line in the source/);
 assert.match(publishedPage,/href="https:\/\/example.org\/terms">licence stated at</);
 assert.match(publishedPage,/Changes: Excerpted\./);
 assert.ok(publishedPage.includes("<details><summary>NOTICE</summary><pre>&lt;original&gt;\nSecond line</pre></details>"));
+
+const rtEntry = {...entry, origin:"dragoman-roundtrip", kind:"ai", roundtrip_json:JSON.stringify({
+  grader_revision:"4193f440a716e6c6", rebuild_sha256:"a".repeat(64),
+  reformalizer:"deepseek/deepseek-v4.1-flash-1017", verified:2, undecided:1, wrong:0, total:3,
+})};
+const rtHtml = modulePage(proof, {...data, informalizations:[rtEntry]});
+assert.match(rtHtml, /Dragoman round-trip \(2\/3 verified, 1 undecided · reader deepseek\/deepseek-v4\.1-flash-1017 · rebuild aaaaaaaaaaaa\)/);
+console.log("Dragoman round-trip 3A byline passed.");

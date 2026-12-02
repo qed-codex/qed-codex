@@ -19,10 +19,11 @@ CREATE TABLE trace (
 CREATE TABLE informalizations (
   id INTEGER PRIMARY KEY, module INTEGER NOT NULL REFERENCES modules, author TEXT NOT NULL,
   writer TEXT NOT NULL, kind TEXT CHECK (kind IN ('human','ai','ai-reviewed-by-human')),
-  origin TEXT NOT NULL CHECK (origin IN ('wrote','generated','other-author')), submitted_order INTEGER NOT NULL,
+  origin TEXT NOT NULL CHECK (origin IN ('wrote','generated','other-author','dragoman-roundtrip')), submitted_order INTEGER NOT NULL,
   license TEXT NOT NULL CHECK (license IN ('CC-BY-4.0','with-permission','Apache-2.0','MIT','CC0-1.0')), source_commit TEXT NOT NULL,
   declarations_json TEXT NOT NULL, source_url TEXT, body TEXT NOT NULL, informalization_html TEXT NOT NULL,
   agrees_with_json TEXT NOT NULL DEFAULT '{}',
+  roundtrip_json TEXT,
   copyright TEXT, license_source TEXT, notice TEXT, changes TEXT,
   entry_type TEXT NOT NULL DEFAULT 'informalization' CHECK (entry_type IN ('informalization','source-documentation')),
   CHECK (entry_type!='source-documentation' OR origin='other-author'),
@@ -31,7 +32,8 @@ CREATE TABLE informalizations (
   CHECK (origin='other-author' OR license='CC-BY-4.0'),
   CHECK (origin!='other-author' OR source_url IS NOT NULL),
   CHECK (origin='other-author' OR (origin='wrote' AND kind IS 'human') OR
-         (origin='generated' AND kind IS NOT NULL AND kind IN ('ai','ai-reviewed-by-human'))),
+         (origin IN ('generated','dragoman-roundtrip') AND kind IS NOT NULL AND kind IN ('ai','ai-reviewed-by-human'))),
+  CHECK (roundtrip_json IS NULL OR origin='dragoman-roundtrip'),
   UNIQUE(module,author,writer)
 );
 CREATE TABLE links (module INTEGER NOT NULL REFERENCES modules, author TEXT NOT NULL, url TEXT NOT NULL, label TEXT NOT NULL,
