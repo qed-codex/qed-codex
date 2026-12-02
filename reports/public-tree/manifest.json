@@ -1,17 +1,17 @@
 {
-  "databaseSha256": "d267d767a0127be7cf8f0b4ad7ebaaad548a2adb481d955a60843af61dc962ed",
+  "databaseSha256": "bb80ab0b14e40c389bbc245d97b7292283aa1ffa954930acfbf5cb34f8e2cc51",
   "sqliteVersion": "3.46.1",
   "pageBytes": 32768,
-  "pages": 15433,
+  "pages": 15459,
   "pagesPerPiece": 4,
-  "pieceFiles": 3859,
-  "databaseBytes": 505708544,
+  "pieceFiles": 3865,
+  "databaseBytes": 506560512,
   "interiorPages": 44,
   "interiorBytes": 1441792,
-  "interiorGzipBytes": 288776,
-  "deployFiles": 7885,
-  "deployBytes": 257192645,
-  "treeSha256": "4668416a9abe4f47a1ab1ddbc30d55eb6a435b23d6ec193ea4647b988f4b9124",
+  "interiorGzipBytes": 291586,
+  "deployFiles": 9298,
+  "deployBytes": 272677069,
+  "treeSha256": "db2456484f8545fa196a1e065d9d69b24020ebbafd074d4d993ac03b08d6d7e5",
   "counts": {
     "declarations": 1063284,
     "declarations_in_five_cones": 804912,
@@ -19,7 +19,7 @@
     "fts_declaration_offset": 193333,
     "imports": 925310,
     "informalizations": 2219,
-    "links": 3392,
+    "links": 4852,
     "modules": 193333,
     "most_wanted": 155557,
     "shortnames": 1256617,
@@ -75,6 +75,7 @@
         "body",
         "informalization_html",
         "agrees_with_json",
+        "roundtrip_json",
         "copyright",
         "license_source",
         "notice",
@@ -82,7 +83,7 @@
         "entry_type"
       ],
       "rows": 11244,
-      "sha256": "03fdc30bd57284cd5391c4d85efdd6a53161a5c8f180f75e00838ec146bf10f4"
+      "sha256": "647e2ef3a727e5b17393a35495c93129c4cd6525e0bbd659735b83b7eb6e5730"
     },
     "links": {
       "columns": [
@@ -92,8 +93,8 @@
         "label",
         "declaration"
       ],
-      "rows": 3392,
-      "sha256": "d13a28daf4f2973f4fd7bc08b8f53d2a5590a8061f95330296bf3cb8afabaab0"
+      "rows": 4852,
+      "sha256": "9fab740f7578783026f4438b925f3acd3effa4e034361fecd00e02256be57696"
     },
     "modules": {
       "columns": [
@@ -195,7 +196,7 @@
         "value"
       ],
       "rows": 13,
-      "sha256": "33e18c71481cf233af5d7bcddd7bf53638c0c16f5c72064907d405b886701193"
+      "sha256": "e7ca513872f7cf73b89551380a30e36f5e22a5b8717167695d6bfc0d36952e63"
     },
     "trace": {
       "columns": [
@@ -407,9 +408,9 @@
   },
   "outsideLinks": {
     "startedUTC": "2026-11-25T06:13:11+00:00",
-    "finishedUTC": "2026-11-26T20:07:19+00:00",
-    "urlSetSha256": "67ce3609eb2a948bbbb1c3a1a9731599343debad5bc5b6b544857512461099a9",
-    "checkedURLs": 2143,
+    "finishedUTC": "2026-12-02T09:12:06+00:00",
+    "urlSetSha256": "a90c21d5bbbf75c01ef4f9fe9e054a9aabb48b7827122e7c60e7f26c613a2daa",
+    "checkedURLs": 3603,
     "dead": [],
     "unverified": [
       {
