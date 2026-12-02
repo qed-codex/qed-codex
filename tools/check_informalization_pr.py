@@ -45,7 +45,7 @@ class UniqueKeys(yaml.SafeLoader):
 
 
 REQUIRED = {"module", "declarations", "author", "source_commit", "license", "writer", "origin"}
-OPTIONAL = {"kind", "source", "agrees_with", "copyright", "copyright_status", "entry_type", "license_source", "notice", "changes"}
+OPTIONAL = {"kind", "source", "agrees_with", "copyright", "copyright_status", "entry_type", "license_source", "notice", "changes", "roundtrip"}
 IMPORT_LICENSES = {"with-permission", "Apache-2.0", "MIT", "CC0-1.0"}
 INFORMALIZATION_PATH = re.compile(r"^(?:proofs|packages)/[^/]+/informalizations(?:/|$)")
 HANDLE = re.compile(r"[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*")
@@ -199,7 +199,7 @@ def note_parts(content, *, maintainer, import_config=None):
         raise InvalidInformalization("front matter must be a mapping")
     if REQUIRED - meta.keys() or meta.keys() - (REQUIRED | OPTIONAL):
         raise InvalidInformalization("front matter has missing or unknown fields")
-    for key in (REQUIRED | OPTIONAL) - {"declarations", "agrees_with"}:
+    for key in (REQUIRED | OPTIONAL) - {"declarations", "agrees_with", "roundtrip"}:
         if key in meta and (not isinstance(meta[key], str) or (key != "notice" and not meta[key].strip())):
             raise InvalidInformalization(f"{key} must be a nonempty string")
     names = meta["declarations"]
@@ -209,10 +209,25 @@ def note_parts(content, *, maintainer, import_config=None):
         raise InvalidInformalization("declarations must be a list of nonempty Lean names")
     note_key(meta["author"], meta["writer"])
     origin = meta["origin"]
-    if origin not in {"wrote", "generated", "other-author"}:
+    if origin not in {"wrote", "generated", "other-author", "dragoman-roundtrip"}:
         raise InvalidInformalization("invalid origin")
-    kind = meta.get("kind", {"wrote": "human", "generated": "ai"}.get(origin))
+    if origin == "dragoman-roundtrip" and not maintainer:
+        raise InvalidInformalization("dragoman-roundtrip entries must be imported by a maintainer")
+    if ("roundtrip" in meta) != (origin == "dragoman-roundtrip"):
+        raise InvalidInformalization("roundtrip metadata requires origin dragoman-roundtrip")
+    if "roundtrip" in meta:
+        rt = meta["roundtrip"]
+        req_rt = {"grader_revision", "rebuild_sha256", "reformalizer", "total", "undecided", "verified", "wrong"}
+        if not isinstance(rt, dict) or set(rt.keys()) != req_rt:
+            raise InvalidInformalization("invalid roundtrip metadata fields")
+        if (not all(isinstance(rt[k], str) and rt[k].strip() for k in ("grader_revision", "reformalizer"))
+                or not isinstance(rt["rebuild_sha256"], str) or not re.fullmatch(r"[0-9a-f]{64}", rt["rebuild_sha256"])
+                or not all(isinstance(rt[k], int) and not isinstance(rt[k], bool) and rt[k] >= 0 for k in ("total", "undecided", "verified", "wrong"))
+                or rt["verified"] + rt["undecided"] + rt["wrong"] != rt["total"]):
+            raise InvalidInformalization("invalid roundtrip counts or digests")
+    kind = meta.get("kind", {"wrote": "human", "generated": "ai", "dragoman-roundtrip": "ai"}.get(origin))
     allowed = {"wrote": {"human"}, "generated": {"ai", "ai-reviewed-by-human"},
+               "dragoman-roundtrip": {"ai", "ai-reviewed-by-human"},
                "other-author": {None, "human", "ai", "ai-reviewed-by-human"}}
     if "entry_type" in meta and not (
             maintainer and origin == "other-author" and meta["entry_type"] == "source-documentation"):
@@ -304,7 +319,7 @@ def validate(repo, base, head, author, notes, database, *, maintainer=False):
                 if previous.startswith(b"100644 blob "):
                     previous_oid = previous.partition(b"\t")[0].split()[-1].decode("ascii")
                     previous_meta, _ = note_parts(git(repo, "cat-file", "blob", previous_oid), maintainer=True, import_config=cfg)
-                    if previous_meta["license"] == "with-permission" or previous_meta.get("entry_type") == "source-documentation":
+                    if previous_meta["license"] == "with-permission" or previous_meta.get("entry_type") == "source-documentation" or previous_meta.get("origin") == "dragoman-roundtrip":
                         raise InvalidInformalization("a maintainer must edit an imported record")
             if oid is None:
                 continue

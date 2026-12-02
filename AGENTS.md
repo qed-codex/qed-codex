@@ -87,7 +87,7 @@ Every rule below describes the repository as it is. If a rule and the code disag
 12. **Agreement never blocks an author.** An `agrees_with` reference that no longer matches is dropped when the database is built. It does not stop another author from changing or removing their own entry.
 13. **Pages fit a phone.** No page scrolls sideways at 440, 390 or 320 CSS pixels.
 14. **Plain words.** No promotional language on the site or in the repository.
-15. **No credit to the tools that worked on this repository.** Do not name an AI model, assistant, tool or vendor as an author, designer or reviewer of this repository's code, pages or documents. That covers `tools/`, `site/`, comments, commit messages and git trailers such as `Co-Authored-By`. A model is named in two places only: as the `writer` of a ledger entry, and where the source of a proof or of an imported text credits it.
+15. **No credit to the tools that worked on this repository.** Do not name an AI model, assistant, tool or vendor as an author, designer or reviewer of this repository's code, pages or documents. That covers `tools/`, `site/`, comments, commit messages and git trailers such as `Co-Authored-By`. Models are named only as the `writer` or `roundtrip.reformalizer` of a ledger entry, as example published model identifiers in the submission rules, and where the source of a proof or of an imported text credits one.
 16. **One change is one commit on `main`.** It arrives through a pull request with both required checks green. No force push.
 
 ### When a request conflicts with these rules
