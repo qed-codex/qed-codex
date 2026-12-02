@@ -65,3 +65,13 @@ def write_agent_files(db, stage, proof, settings, samples, module_pages, base_ur
         guide.format(**proof, ledger_revision=revision, contact=settings["contact_email"], sample_links=sample_links, proof_links=proof_links),
         encoding="utf-8",
     )
+    join_guide = Path("tools/templates/join.txt").read_text(encoding="utf-8")
+    (stage / "join.txt").write_text(
+        join_guide.format(
+            **proof,
+            site_root=site_root,
+            contact=settings["contact_email"],
+            proof_links=proof_links,
+        ),
+        encoding="utf-8",
+    )

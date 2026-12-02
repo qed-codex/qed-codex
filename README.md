@@ -60,7 +60,7 @@ npx playwright install --with-deps chromium firefox webkit
 WRANGLER_SEND_METRICS=false npx wrangler pages dev build/preview --ip 127.0.0.1 --port 18741 --inspector-port 19841
 ```
 
-Open `http://127.0.0.1:18741/`. In another terminal, run the browser measurements below. The harness measures HTTP traffic through a local counting proxy and validates every result against native SQLite. Pages invokes the packaged Function only for GitHub sign-in, its callback and submission. Focusing or pressing inside the contribution form starts its browser preview worker. The worker prepares Markdown and math while the contributor types. Use a fresh output directory for each packaging run.
+Open `http://127.0.0.1:18741/`. In another terminal, run the browser measurements below. The harness measures HTTP traffic through a local counting proxy and validates every result against native SQLite. Pages invokes the packaged Function only for GitHub sign-in, its callback, submission and the informalization desk. Focusing or pressing inside the contribution form starts its browser preview worker. The worker prepares Markdown and math while the contributor types. Use a fresh output directory for each packaging run.
 
 ```bash
 node tools/gate3-evidence.mjs http://127.0.0.1:18741 inputs/fixtures.json inputs/gate4-fixture-evidence fixtures

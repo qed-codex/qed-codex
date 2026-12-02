@@ -1,1 +1,1 @@
-{"version":1,"include":["/api/login","/api/callback","/api/submit"],"exclude":[]}
+{"version":1,"include":["/api/login","/api/callback","/api/submit","/desk/next","/desk/submit"],"exclude":[]}

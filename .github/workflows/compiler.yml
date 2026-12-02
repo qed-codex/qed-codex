@@ -42,6 +42,7 @@ jobs:
           node tools/test-license-byline.mjs
           node tools/test-startup-assets.mjs
           node --test tools/test-submission.mjs
+          node --test tools/test-desk.mjs
       - name: Prepare the same-origin browser renderer
         run: |
           python -m venv .venv/renderer

@@ -1,6 +1,7 @@
 import settings from "../site-settings.json" with {type:"json"};
 import {login, callback, readCookie, Rejection} from "./auth.mjs";
 import {noteFrom, submitNote, finishNote} from "./submission.mjs";
+import {handleDeskNext, handleDeskSubmit} from "./desk.mjs";
 
 async function readBody(request, limit) {
   if (request.headers.has("Content-Encoding")) throw new Rejection(415, "Expected an uncompressed request.");
@@ -48,6 +49,14 @@ export async function dispatch(request, env, send = fetch, context) {
       return await login(env, request);
     }
     if (url.pathname === "/api/callback" && request.method === "GET") return await callback(request, env, send);
+    if (url.pathname === "/desk/next") {
+      if (request.method !== "POST") throw new Rejection(405, "Unexpected method.");
+      return await handleDeskNext(request, env, readBody, readObject, send);
+    }
+    if (url.pathname === "/desk/submit") {
+      if (request.method !== "POST") throw new Rejection(405, "Unexpected method.");
+      return await handleDeskSubmit(request, env, readBody, readObject, send);
+    }
     if (url.pathname !== "/api/submit" || request.method !== "POST") throw new Rejection(405, "Unexpected method.");
     if (request.headers.get("Origin") !== env.ORIGIN || request.headers.get("Sec-Fetch-Site") !== "same-origin") {
       throw new Rejection(403, "Submission must come from this page.");
