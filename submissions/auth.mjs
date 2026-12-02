@@ -2,7 +2,12 @@ const utf8 = new TextEncoder();
 const now = () => Math.floor(Date.now() / 1000);
 
 export function base64url(bytes) {
-  return btoa(String.fromCharCode(...new Uint8Array(bytes))).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+  const arr = new Uint8Array(bytes);
+  let bin = "";
+  for (let i = 0; i < arr.length; i += 8192) {
+    bin += String.fromCharCode(...arr.subarray(i, i + 8192));
+  }
+  return btoa(bin).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
 }
 
 function decode(value) {
