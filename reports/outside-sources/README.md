@@ -18,6 +18,10 @@ We found 167 occurrences ending in `.lean` with 133 distinct spellings. Another 
 
 The narrower count of 45 distinct file references reproduces for filenames written inside `\texttt{…}`. Of those, 38 spellings have a unique literal path suffix. Reading their local context gives 46 different modules across those occurrences. This differs from the preliminary count of 42 modules. The complete join also covers `\path{…}`, path fragments split for typesetting, and the paper's directory lists. It uses declaration ownership, named uses in pinned source or an explicit directory to resolve duplicate basenames. Standalone identifiers outside file citations do not establish a link.
 
+## Soumya Sharma
+
+The source is *RH Lean Explorer* (`riemannhypothesissolved.com`), licensed under CC BY 4.0 and built against the original archive at `40e56bab`. Its 16 core cluster files cover 1,460 project modules, each anchored on a static cluster reading page. Every cited module resolves in the original inventory and every HTML fragment resolves on its destination page. [Explorer](https://riemannhypothesissolved.com/alpoge/) · [Joined file table](soumya.tsv)
+
 ## Localized references
 
 The OverIx module links to Jenny Lorraine Nielsen’s paper, Frank Chu’s question, Harry Tong’s compiled dependency findings and the Rosetta audit by dial481. The Main module links to Andrew Sutherland’s verification files. All five links are credited at module level. The full ledger check reported zero dead URLs and two unverified destinations. PhilArchive returned 403, and the generic checker could not resolve the GitHub fragment for Tong. The heading “Exact witness paths” is present in the pinned Markdown. The Chu and Tong labels reproduce their source headings. A Chromium visit to Nielsen’s PhilArchive record returned a 403 challenge, so its existing label is retained. The Rosetta link points to the published audit at `5f0eda0`. [Pinned report](https://raw.githubusercontent.com/harrytong/rh-verification/16b88c701bd7abddd93d49a9896cd4daab41f680/stage1/code/RH_critics_dependency_findings.md)
