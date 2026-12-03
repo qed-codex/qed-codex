@@ -1,29 +1,29 @@
 {
-  "databaseSha256": "bb80ab0b14e40c389bbc245d97b7292283aa1ffa954930acfbf5cb34f8e2cc51",
+  "databaseSha256": "dcaa9e55b0e37e67999d277a4c21e098b845a15e27a8950b27f63d4271466d08",
   "sqliteVersion": "3.46.1",
   "pageBytes": 32768,
-  "pages": 15459,
+  "pages": 15637,
   "pagesPerPiece": 4,
-  "pieceFiles": 3865,
-  "databaseBytes": 506560512,
+  "pieceFiles": 3910,
+  "databaseBytes": 512393216,
   "interiorPages": 44,
   "interiorBytes": 1441792,
-  "interiorGzipBytes": 291586,
-  "deployFiles": 9298,
-  "deployBytes": 272677069,
-  "treeSha256": "db2456484f8545fa196a1e065d9d69b24020ebbafd074d4d993ac03b08d6d7e5",
+  "interiorGzipBytes": 291719,
+  "deployFiles": 9358,
+  "deployBytes": 279171686,
+  "treeSha256": "bc43b261ab31929ebeeca3b5e1f6bdbef3eb510b29822cb08cefbfe13373e9c7",
   "counts": {
     "declarations": 1063284,
     "declarations_in_five_cones": 804912,
     "disputes": 0,
-    "fts_declaration_offset": 193333,
+    "fts_declaration_offset": 193349,
     "imports": 925310,
-    "informalizations": 2219,
+    "informalizations": 2293,
     "links": 4852,
-    "modules": 193333,
-    "most_wanted": 155557,
-    "shortnames": 1256617,
-    "source_documentation": 9025,
+    "modules": 193349,
+    "most_wanted": 155502,
+    "shortnames": 1256633,
+    "source_documentation": 9039,
     "trace": 641100,
     "unmatched_statements": 17
   },
@@ -82,8 +82,8 @@
         "changes",
         "entry_type"
       ],
-      "rows": 11244,
-      "sha256": "647e2ef3a727e5b17393a35495c93129c4cd6525e0bbd659735b83b7eb6e5730"
+      "rows": 11332,
+      "sha256": "5c86184eb7cd65a5cdf15fee360cad863f58c75bd5067e2a3f9aa6d2856dc693"
     },
     "links": {
       "columns": [
@@ -110,24 +110,24 @@
         "spine_rank",
         "package"
       ],
-      "rows": 193333,
-      "sha256": "92bfa42f9aa9f799ec5bebe3b4871f68a2060f844bfcf6d2c2be8ac008178659"
+      "rows": 193349,
+      "sha256": "5b2ba794693e9fdb7f9d6482d4fb8514f707caeabdf14be13943b11dae97bc81"
     },
     "most_wanted": {
       "columns": [
         "rank",
         "module"
       ],
-      "rows": 155557,
-      "sha256": "cab4e06bbf006eab0bb1d0cd11d5640cececef814ffa130a655227eecb9191e0"
+      "rows": 155502,
+      "sha256": "a14a7dca5a37eb29a6ae7e90c77692765fb89279780c89305a624c4ac726998b"
     },
     "names": {
       "columns": [
         "term",
         "doc"
       ],
-      "rows": 7703168,
-      "sha256": "f831bc9845b4e4af4ea991045d7dd9432f2ebbdda306cec028dde0f4c093b578"
+      "rows": 7703555,
+      "sha256": "b8a86bd1e9a7419c3e0e30caf3ee8097d87d9d0c83b477a4fc208809ebdf308e"
     },
     "note_headings": {
       "columns": [
@@ -137,16 +137,16 @@
         "lookup",
         "anchor"
       ],
-      "rows": 78467,
-      "sha256": "d0b068d31601cf72f18039cda8e89c093e850f5d157d4aa390a2bf47e87bac39"
+      "rows": 78623,
+      "sha256": "d3e159b6e52e589dfb4397cf700600496c35792c86a986d6291e9f9e03e48874"
     },
     "proof_modules": {
       "columns": [
         "proof",
         "module"
       ],
-      "rows": 184477,
-      "sha256": "0cb75727902dd0c20350fff096ce69182a42b57a3e134ef83bec3dc33a4f14cd"
+      "rows": 184493,
+      "sha256": "2a5dbb915f4efdf197c243c005d903081394bb27a7fc20430d0e37b0ea398e57"
     },
     "proof_names": {
       "columns": [
@@ -154,8 +154,8 @@
         "proof",
         "name"
       ],
-      "rows": 16,
-      "sha256": "405cd7bfafc9af6166eadb1c322b1b2f5e4d627fde6af261d92407a4b3f6efe2"
+      "rows": 22,
+      "sha256": "25c6bb4a8f1fe0fc9095a8c4d76ef4ea509c51f08c4f3020904a98e6b5d32483"
     },
     "proof_roles": {
       "columns": [
@@ -163,8 +163,8 @@
         "proof",
         "role"
       ],
-      "rows": 23,
-      "sha256": "49f9883e5a12a23b488790586a87d39bea48c2ac944fd52b67e3bac059e4b7d2"
+      "rows": 26,
+      "sha256": "db995d234efcc6a9e351a2e22abb51e333f4be4c5e4b871edd87fdfafe5c50f2"
     },
     "proofs": {
       "columns": [
@@ -176,8 +176,8 @@
         "solution_module",
         "title"
       ],
-      "rows": 9,
-      "sha256": "976da6d7e2adf9b4963983afb05c48723f647fbe892075a524896b4477717f13"
+      "rows": 10,
+      "sha256": "ceb05eb43d0d965f1cc4077c2ea7fd8dc218f2b2aae9023a5f289c018e06930a"
     },
     "shortnames": {
       "columns": [
@@ -187,8 +187,8 @@
         "ref",
         "package"
       ],
-      "rows": 1256617,
-      "sha256": "5abc2f9ff1c9ef4fcee98d2fde9e3538f6855e73c5e06bf5b95de607b35ee7ff"
+      "rows": 1256633,
+      "sha256": "3407a384ad937f17d37467c6480819ed0a0390f03ab4368e2e9c1bae973a02e3"
     },
     "summary": {
       "columns": [
@@ -196,7 +196,7 @@
         "value"
       ],
       "rows": 13,
-      "sha256": "e7ca513872f7cf73b89551380a30e36f5e22a5b8717167695d6bfc0d36952e63"
+      "sha256": "acf83c4ad3d971f65e229025037e676555c25b5e2dc51fbd296c2499c482f8c8"
     },
     "trace": {
       "columns": [
@@ -217,8 +217,8 @@
         "rank",
         "module"
       ],
-      "rows": 155557,
-      "sha256": "d908528b9030b4756c776474b14ca37c6fd07191de1a835bf4c95b5a5b5e0c2d"
+      "rows": 155502,
+      "sha256": "a44f5528567b98ff7f5de21ef0eb06103ca5e3e5f339ad6d032b41db58b5715e"
     }
   },
   "plans": {
