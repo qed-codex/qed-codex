@@ -245,15 +245,20 @@ try {
           const paths=db.prepare("SELECT path FROM modules WHERE package=? ORDER BY path");
           for (const pkg of Object.keys(packages.proof.packages)) {
             const key=packages.staticModules.find(key=>key.startsWith(pkg+"/"));
-            const doc=await (await ctx.request.get(origin+"/m/records/"+key+"/")).text();
-            const spine=await page.evaluate(html=>new DOMParser().parseFromString(html,"text/html").querySelector("form.contribute").dataset.path,doc);
+            const targets=[];
+            if (key) {
+              const doc=await (await ctx.request.get(origin+"/m/records/"+key+"/")).text();
+              const spine=await page.evaluate(html=>new DOMParser().parseFromString(html,"text/html").querySelector("form.contribute").dataset.path,doc);
+              targets.push(spine);
+            }
             let dynamic;
             for (const {path} of paths.iterate(pkg)) {
-              const key=pkg+"/"+createHash("sha256").update(path).digest("hex").slice(0,16);
-              if (!staticKeys.has(key) && !samples.some(s=>s.package===pkg && s.value===path)) {dynamic=path; break;}
+              const dkey=pkg+"/"+createHash("sha256").update(path).digest("hex").slice(0,16);
+              if (!staticKeys.has(dkey) && !samples.some(s=>s.package===pkg && s.value===path)) {dynamic=path; break;}
             }
             assert.ok(dynamic,pkg);
-            for (const path of [spine,dynamic]) {
+            targets.push(dynamic);
+            for (const path of targets) {
               const draft="Draft for "+pkg+"/"+path;
               await page.evaluate(({pkg,path,draft})=>sessionStorage.setItem("qed-draft:"+pkg+"/"+path,JSON.stringify({body:draft})),{pkg,path,draft});
               await page.goto(origin+"/m/?"+new URLSearchParams({pkg,p:path})+"#contribute=dial481");

@@ -1,0 +1,16 @@
+Challenge.lean
+Minimal.lean
+Minimal/Blocks.lean
+Minimal/Construction.lean
+Minimal/Lemma1.lean
+Minimal/Lemma2.lean
+Minimal/Lemma2Reach.lean
+Minimal/Lemma2Setup.lean
+Minimal/Lemma2Split.lean
+Minimal/Limit.lean
+Minimal/Main.lean
+Minimal/Slots.lean
+Minimal/Tower.lean
+Solution.lean
+Statement.lean
+scripts/PrintAxioms.lean
