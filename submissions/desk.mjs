@@ -7,6 +7,7 @@ const MIN_ACCOUNT_BYTES = 500;
 const MAX_ACCOUNT_BYTES = 131072;
 const MAX_SUBMIT_ENVELOPE_BYTES = MAX_ACCOUNT_BYTES + 65536;
 const INLINE_DECL_CHAR_CAP = 1800;
+const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 const PLACEHOLDER_MODELS = new Set([
   "ai", "llm", "model", "unknown", "none", "auto", "default", "assistant",
@@ -221,4 +222,53 @@ export async function handleDeskSubmit(request, env, readBody, readObject, send)
     account_markdown: normalizedMarkdown,
   });
   return Response.json(result, {status: 202});
+}
+
+export async function handleDeskStatus(request, env, submissionId, send = fetch) {
+  if (typeof submissionId !== "string" || !UUID_V4.test(submissionId)) {
+    throw new Rejection(400, "Invalid submission_id.");
+  }
+  if (!env.DESK_BACKEND_URL || !env.DESK_ORIGIN_SECRET) {
+    throw new Rejection(503, "Verification desk is not configured.");
+  }
+  const backend = env.DESK_BACKEND_URL.replace(/\/+$/, "");
+  let response;
+  try {
+    response = await send(backend + "/internal/status", {
+      method: "POST",
+      redirect: "manual",
+      headers: {
+        Authorization: "Bearer " + env.DESK_ORIGIN_SECRET,
+        Accept: "application/json",
+        "Content-Type": "application/json",
+        "User-Agent": "qed-desk-edge",
+      },
+      body: JSON.stringify({submission_id: submissionId}),
+    });
+  } catch {
+    throw new Rejection(503, "Desk verification worker unavailable.");
+  }
+  if (response.status === 404) {
+    return Response.json({error: "Unknown submission_id."}, {status: 404, headers: {"Cache-Control": "no-store"}});
+  }
+  if (response.status !== 200) {
+    throw new Rejection(503, "Desk verification worker unavailable.");
+  }
+  let body = null;
+  try {
+    body = await response.json();
+  } catch {
+    body = null;
+  }
+  if (!body || typeof body !== "object" || Array.isArray(body) || typeof body.status !== "string") {
+    throw new Rejection(503, "Invalid response from desk worker.");
+  }
+  const out = {
+    submission_id: typeof body.submission_id === "string" ? body.submission_id : submissionId,
+    status: body.status,
+  };
+  for (const key of ["package", "module", "queue_depth", "verified", "outcomes", "rebuild_sha256", "error"]) {
+    if (body[key] !== undefined && body[key] !== null) out[key] = body[key];
+  }
+  return Response.json(out, {status: 200, headers: {"Cache-Control": "no-store"}});
 }

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
 import test from "node:test";
 import {base64url, digest, signClaim} from "../submissions/auth.mjs";
 import {dispatch} from "../submissions/endpoint.mjs";
@@ -244,4 +245,195 @@ test("rejects malformed UTF-8 on /desk/next with 400 and keeps lease_token under
   );
   assert.equal(subRes.status, 202);
   assert.equal(forwarded, true);
+});
+
+test("exposes GET /desk/status/<id> with UUIDv4 validation, route inclusion, and sanitized public fields", async () => {
+  const routes = JSON.parse(readFileSync("site/_routes.json", "utf8"));
+  for (const pattern of ["/desk/next", "/desk/submit", "/desk/status/*"]) {
+    assert.ok(routes.include.includes(pattern), `missing ${pattern} in site/_routes.json`);
+  }
+
+  const validId = "8910a099-caae-44ea-ace6-f9ea42cc93bc";
+
+  // 405 on non-GET without calling backend
+  let backendCalls = 0;
+  const postRes = await dispatch(
+    deskReq(`/desk/status/${validId}`, {}, "203.0.113.10", "POST"),
+    env,
+    async () => {
+      backendCalls++;
+      return Response.json({});
+    }
+  );
+  assert.equal(postRes.status, 405);
+  assert.equal(backendCalls, 0);
+
+  // 400 on bad UUIDs, empty segment, extra slash, or query string without calling backend
+  const badPaths = [
+    "/desk/status/",
+    "/desk/status/not-a-uuid",
+    `/desk/status/${validId.toUpperCase()}`,
+    "/desk/status/8910a099-caae-14ea-ace6-f9ea42cc93bc", // UUIDv1, not v4
+    "/desk/status/8910a099-caae-44ea-0ce6-f9ea42cc93bc", // invalid variant nibble
+    `/desk/status/${validId}/extra`,
+    `/desk/status/${validId}?wait=1`,
+  ];
+  for (const badPath of badPaths) {
+    const res = await dispatch(new Request(env.ORIGIN + badPath, {method: "GET"}), env, async () => {
+      backendCalls++;
+      return Response.json({});
+    });
+    assert.equal(res.status, 400, `expected 400 for ${badPath}`);
+  }
+  assert.equal(backendCalls, 0);
+
+  // 200 queued, running, complete (with sanitization of internal fields)
+  const fixtures = [
+    {
+      upstream: {
+        submission_id: validId,
+        status: "queued",
+        module: samplePack.module,
+        queue_depth: 3,
+        verified: null,
+        ip_hash: "internal-secret-hash",
+        lease_id: "lease-internal",
+      },
+      expected: {
+        submission_id: validId,
+        status: "queued",
+        module: samplePack.module,
+        queue_depth: 3,
+      },
+    },
+    {
+      upstream: {
+        submission_id: validId,
+        status: "running",
+        module: samplePack.module,
+        queue_depth: 0,
+        internal_worker: "worker-1",
+      },
+      expected: {
+        submission_id: validId,
+        status: "running",
+        module: samplePack.module,
+        queue_depth: 0,
+      },
+    },
+    {
+      upstream: {
+        submission_id: validId,
+        status: "complete",
+        module: samplePack.module,
+        queue_depth: 0,
+        verified: true,
+        outcomes: {correct: 1, not_decided: 0, wrong: 0, total: 1},
+        rebuild_sha256: "b".repeat(64),
+        account_markdown: "do-not-echo",
+      },
+      expected: {
+        submission_id: validId,
+        status: "complete",
+        module: samplePack.module,
+        queue_depth: 0,
+        verified: true,
+        outcomes: {correct: 1, not_decided: 0, wrong: 0, total: 1},
+        rebuild_sha256: "b".repeat(64),
+      },
+    },
+    {
+      upstream: {
+        submission_id: validId,
+        status: "complete",
+        module: samplePack.module,
+        queue_depth: 0,
+        verified: false,
+        outcomes: {correct: 2, not_decided: 1, wrong: 0, total: 3},
+        rebuild_sha256: "a".repeat(64),
+        account_markdown: "do-not-echo",
+      },
+      expected: {
+        submission_id: validId,
+        status: "complete",
+        module: samplePack.module,
+        queue_depth: 0,
+        verified: false,
+        outcomes: {correct: 2, not_decided: 1, wrong: 0, total: 3},
+        rebuild_sha256: "a".repeat(64),
+      },
+    },
+    {
+      upstream: {
+        submission_id: validId,
+        status: "failed",
+        module: samplePack.module,
+        queue_depth: 0,
+        error: "Reformalizer timed out.",
+      },
+      expected: {
+        submission_id: validId,
+        status: "failed",
+        module: samplePack.module,
+        queue_depth: 0,
+        error: "Reformalizer timed out.",
+      },
+    },
+  ];
+
+  for (const {upstream, expected} of fixtures) {
+    const res = await dispatch(new Request(`${env.ORIGIN}/desk/status/${validId}`, {method: "GET"}), env, async (url, opts) => {
+      backendCalls++;
+      assert.equal(url, "https://desk.internal.example/internal/status");
+      assert.equal(opts.method, "POST");
+      assert.equal(opts.headers.Authorization, "Bearer secret-origin-token");
+      assert.equal(opts.headers["Content-Type"], "application/json");
+      assert.deepEqual(JSON.parse(opts.body), {submission_id: validId});
+      return Response.json(upstream, {status: 200});
+    });
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get("Cache-Control"), "no-store");
+    assert.deepEqual(await res.json(), expected);
+  }
+  assert.equal(backendCalls, fixtures.length);
+
+  // 404 unknown submission_id
+  const notFoundRes = await dispatch(
+    new Request(`${env.ORIGIN}/desk/status/${validId}`, {method: "GET"}),
+    env,
+    async () => Response.json({error: "not found"}, {status: 404})
+  );
+  assert.equal(notFoundRes.status, 404);
+  assert.deepEqual(await notFoundRes.json(), {error: "Unknown submission_id."});
+
+  // 503 when desk env is unconfigured
+  for (const missingEnv of [{...env, DESK_BACKEND_URL: ""}, {...env, DESK_ORIGIN_SECRET: ""}]) {
+    const unconfRes = await dispatch(new Request(`${env.ORIGIN}/desk/status/${validId}`, {method: "GET"}), missingEnv);
+    assert.equal(unconfRes.status, 503);
+    assert.deepEqual(await unconfRes.json(), {error: "Verification desk is not configured."});
+  }
+
+  // 503 on unexpected upstream status, invalid JSON body, or network failure
+  const bad502 = await dispatch(
+    new Request(`${env.ORIGIN}/desk/status/${validId}`, {method: "GET"}),
+    env,
+    async () => new Response("bad gateway", {status: 502})
+  );
+  assert.equal(bad502.status, 503);
+
+  const badJson = await dispatch(
+    new Request(`${env.ORIGIN}/desk/status/${validId}`, {method: "GET"}),
+    env,
+    async () => Response.json(["not-an-object"], {status: 200})
+  );
+  assert.equal(badJson.status, 503);
+
+  const netErr = await dispatch(
+    new Request(`${env.ORIGIN}/desk/status/${validId}`, {method: "GET"}),
+    env,
+    async () => {
+      throw new TypeError("fetch failed");
+    }
+  );
+  assert.equal(netErr.status, 503);
 });
