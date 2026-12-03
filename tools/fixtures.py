@@ -7,6 +7,15 @@ import sqlite3
 from pathlib import Path
 
 ANCHOR = "UpperTheory.Gal.Int.galoisLocalGlobalStrong_recParameter"
+_NUMBERED_PARAMETER = re.compile(r"\?([1-9][0-9]*)")
+
+
+def bind_numbered(sql, values):
+    """Rewrite SQLite ?N positional placeholders to :N named bindings for Python sqlite3."""
+    return (
+        _NUMBERED_PARAMETER.sub(r":\1", sql),
+        {str(index): value for index, value in enumerate(values, 1)},
+    )
 
 
 def parameters(kind, value, fts_offset, package="riemann-hypothesis", source_root=None):
@@ -40,7 +49,7 @@ def fixtures(path):
 
         def run(kind, value):
             results = {
-                k: [dict(r) for r in db.execute(sql, parameters(kind, value, offset))]
+                k: [dict(r) for r in db.execute(*bind_numbered(sql, parameters(kind, value, offset)))]
                 for k, sql in statements[kind].items()
             }
             if not any(results.values()):
