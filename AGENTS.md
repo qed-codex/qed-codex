@@ -58,7 +58,7 @@ Every rule below describes the repository as it is. If a rule and the code disag
 
 ### What is where
 
-- `site/` is the viewer: static files, plain ES modules and CSS. The five auth, submission and desk endpoints in `submissions/` are the only Pages Function routes. The browser reads the SQLite database over HTTP in gzip pieces.
+- `site/` is the viewer: static files, plain ES modules and CSS. The six auth, submission and desk endpoints in `submissions/` are the only Pages Function routes. The browser reads the SQLite database over HTTP in gzip pieces.
 - `tools/` holds the build (`build.py`, `package.py`), the verifiers (`verify.py`, `verify_directory.py`), the contribution checker and the tests.
 - `proofs/<proof>/` holds one proof's pins and links. `packages/<package>/informalizations/` is the ledger, one Markdown file per entry.
 - `reports/` holds recorded measurements that the README links to. They stay. Do not commit new screenshots, raw browser logs or other binary files unless a maintainer asks for them.

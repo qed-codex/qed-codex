@@ -1,7 +1,7 @@
 import settings from "../site-settings.json" with {type:"json"};
 import {login, callback, readCookie, Rejection} from "./auth.mjs";
 import {noteFrom, submitNote, finishNote} from "./submission.mjs";
-import {handleDeskNext, handleDeskSubmit} from "./desk.mjs";
+import {handleDeskNext, handleDeskStatus, handleDeskSubmit} from "./desk.mjs";
 
 async function readBody(request, limit) {
   if (request.headers.has("Content-Encoding")) throw new Rejection(415, "Expected an uncompressed request.");
@@ -56,6 +56,13 @@ export async function dispatch(request, env, send = fetch, context) {
     if (url.pathname === "/desk/submit") {
       if (request.method !== "POST") throw new Rejection(405, "Unexpected method.");
       return await handleDeskSubmit(request, env, readBody, readObject, send);
+    }
+    if (url.pathname.startsWith("/desk/status/")) {
+      if (request.method !== "GET") throw new Rejection(405, "Unexpected method.");
+      if (url.search) throw new Rejection(400, "Unexpected query string.");
+      const submissionId = url.pathname.slice("/desk/status/".length);
+      if (!submissionId || submissionId.includes("/")) throw new Rejection(400, "Invalid submission_id.");
+      return await handleDeskStatus(request, env, submissionId, send);
     }
     if (url.pathname !== "/api/submit" || request.method !== "POST") throw new Rejection(405, "Unexpected method.");
     if (request.headers.get("Origin") !== env.ORIGIN || request.headers.get("Sec-Fetch-Site") !== "same-origin") {
