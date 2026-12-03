@@ -4,8 +4,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from agent_files import write_agent_files
 from prerender import proof_index_rows
-from source_registry import distinct_spellings, populate_proofs
+from source_registry import directory_proof, distinct_spellings, populate_proofs
+from verify_directory import check_agent_entry_points
 
 
 class SourceRegistryTests(unittest.TestCase):
@@ -59,3 +61,29 @@ class SourceRegistryTests(unittest.TestCase):
             self.assertEqual(db.execute("SELECT count(*) FROM proof_modules").fetchone()[0],6)
             self.assertEqual(db.execute("SELECT count(*) FROM proof_modules pm JOIN modules m ON m.id=pm.module WHERE m.package='one' AND m.path='A/X.lean'").fetchone()[0],2)
             self.assertEqual(db.execute("SELECT count(*) FROM proof_modules pm JOIN proofs p ON p.statement_module=pm.module OR p.solution_module=pm.module").fetchone()[0],0)
+
+    def test_join_txt_renders_status_polling_licensing_and_scrutiny_scope(self):
+        settings = json.loads(Path("site-settings.json").read_text(encoding="utf-8"))
+        proof = directory_proof()
+        proof["repository"] = settings["repository"]
+        catalogue = [{
+            "title": proof["title"],
+            "source": proof["source_url"],
+            "credit": "Levent Alpöge and Claude",
+            "commit": proof["source_commit"],
+            "license": proof["license"],
+        }]
+        with tempfile.TemporaryDirectory() as tmp, sqlite3.connect(":memory:") as db:
+            db.row_factory = sqlite3.Row
+            db.executescript(Path("tools/schema.sql").read_text(encoding="utf-8"))
+            stage = Path(tmp)
+            write_agent_files(db, stage, proof, settings, [], {}, settings["base_url"], catalogue)
+            self.assertEqual(check_agent_entry_points(db, stage), 0)
+            join_txt = (stage / "join.txt").read_text(encoding="utf-8")
+            self.assertIn("GET https://qedcodex.org/desk/status/<submission_id>", join_txt)
+            self.assertIn("Rule 3A", join_txt)
+            self.assertIn("directory-only and not open on the desk", join_txt)
+            self.assertIn('"package": "riemann-hypothesis"', join_txt)
+            self.assertIn('"outcomes": {"correct": 9, "not_decided": 0, "wrong": 0}', join_txt)
+            self.assertIn("Apache-2.0", join_txt)
+            self.assertIn("not an endorsement of headline claims", join_txt)

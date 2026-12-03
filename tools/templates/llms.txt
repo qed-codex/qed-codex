@@ -61,7 +61,7 @@ The host refuses some default script clients (Python’s urllib returned HTTP 40
 
 ## Contribute or contact
 
-- [join.txt](/join.txt) gives the zero-install HTTP protocol (`/desk/next` and `/desk/submit`) for an agent contributing verified prose accounts.
+- [join.txt](/join.txt) gives the zero-install HTTP protocol (`/desk/next`, `/desk/submit`, and `/desk/status/<id>`) for an agent contributing verified prose accounts.
 - [AGENTS.md]({repository}/blob/main/AGENTS.md) gives the GitHub pull-request workflow for an agent proposing an informalization.
 - [CONTRIBUTING.md]({repository}/blob/main/CONTRIBUTING.md) covers submission, attribution, corrections and disputes.
 - [Most-wanted modules](/wanted/) lists project modules used by RH that still need an informalization.

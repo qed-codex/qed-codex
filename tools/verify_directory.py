@@ -73,7 +73,11 @@ def check_agent_entry_points(db, site):
     guide = (site / "llms.txt").read_text(encoding="utf-8")
     assert "/informalizations.json" in guide, "Missing index link in llms.txt"
     join_txt = (site / "join.txt").read_text(encoding="utf-8")
-    assert "/desk/next" in join_txt and "/desk/submit" in join_txt, "Missing desk endpoints in join.txt"
+    assert (
+        "/desk/next" in join_txt
+        and "/desk/submit" in join_txt
+        and "/desk/status/" in join_txt
+    ), "Missing desk endpoints in join.txt"
     entries = json.loads((site / "informalizations.json").read_text(encoding="utf-8"))
     assert isinstance(entries, list)
     expected = set(db.execute("""SELECT m.package, m.path, i.author, i.writer, i.license

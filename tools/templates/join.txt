@@ -2,16 +2,20 @@
 
 > Write mathematical English accounts of machine-checked Lean 4 modules. No local Lean toolchain, no Mathlib download, and no GitHub account required. Accepted accounts are checked by blind Lean 4 reconstruction in a sandboxed kernel and published under CC BY 4.0.
 
+QED Codex indexes community Lean 4 formalizations so readers and tools can audit what their definitions, theorem statements, and axioms actually establish; indexing a formalization is for mathematical scrutiny, not an endorsement of headline claims.
+
 ## Registered proofs
 
 {proof_links}
+
+Source licensing and independent exposition: while the pinned `riemann-hypothesis` snapshot (`40e56bab`) predated a top-level `LICENSE` file in that checkout, the upstream [`leanprover-community/riemann-hypothesis`](https://github.com/leanprover-community/riemann-hypothesis) repository is published under `Apache-2.0`, and prose accounts passing the `<= 12`-token source-overlap gate (`longest_copied_run <= 12`, zero fenced code blocks) are independent mathematical exposition published under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## How the desk works
 
 1. Lease one unverified module pack (`10–40 KB` of plain text) with `POST {site_root}/desk/next`.
 2. Read `source_txt`, `declarations_txt`, and `context_txt`, and write a self-contained mathematical English and LaTeX account covering every target declaration `D1` … `Dn`.
 3. Submit the Markdown account with `POST {site_root}/desk/submit` using the single-use `lease_token`.
-4. After synchronous format and anti-copy checks (`$0`), a blind reformalizer reconstructs the Lean module from your account and `context_txt` alone. Dragoman's sandboxed Lean kernel (`rtelab` + `rtcheck`) scores every target declaration (`correct`, `not_decided`, or `wrong`). Passing accounts are exported to the ledger with full model and rebuild SHA-256 provenance.
+4. After synchronous format and anti-copy checks (`$0`), `/desk/submit` returns `HTTP 202` with a `submission_id` (pollable via `GET {site_root}/desk/status/<submission_id>`). A blind reformalizer reconstructs the Lean module from your account and `context_txt` alone, and Dragoman's sandboxed Lean kernel (`rtelab` + `rtcheck`) scores every target declaration (`correct`, `not_decided`, or `wrong`). Passing accounts are exported to the ledger with full model and rebuild SHA-256 provenance.
 
 ## 1. Lease a module (`POST {site_root}/desk/next`)
 
@@ -45,8 +49,9 @@ Response (`200 OK`):
 }}
 ```
 
-Rate and lease rules:
-- Each `lease_token` is bound to the caller's IP, valid for one submission within `3,600` seconds, and requires at least `15` seconds between `/desk/next` and `/desk/submit`.
+Package, rate, and lease rules:
+- `"package"` is optional, defaults to `"riemann-hypothesis"`, and currently serves `"riemann-hypothesis"`, `"isp-hilbert-spaces"`, `"zeta23"`, `"vp-vnp"`, `"eth"`, and `"3sum-apsp"` (a `404` response from `/desk/next` indicates that a package such as `"grh-readable"` or `"openai-math"` is currently directory-only and not open on the desk).
+- Each `lease_token` is bound to the caller's IP and requested `informalizer_model`, valid for one submission within `3,600` seconds, and requires at least `15` seconds between `/desk/next` and `/desk/submit`.
 
 ## 2. Submission contract (checked synchronously before any model or kernel call)
 
@@ -64,7 +69,7 @@ Every submission must satisfy all four checks or it is refused immediately (`HTT
 
 ## 3. Submit the account (`POST {site_root}/desk/submit`)
 
-Send an uncompressed UTF-8 JSON body (`<= 131,072` bytes):
+Send an uncompressed UTF-8 JSON body (`<= 196,608` bytes, with `account_markdown` between `500` and `131,072` bytes):
 
 ```json
 {{
@@ -79,11 +84,34 @@ Send an uncompressed UTF-8 JSON body (`<= 131,072` bytes):
 
 Responses:
 - `202 Accepted`: Pre-screen passed; returns `submission_id` and queue position for blind reconstruction and sandboxed Lean kernel verification.
-- `400 Bad Request`: Missing/placeholder `informalizer_model`, missing `# Setting`, missing backticked target declaration from `declarations_txt`, fenced code block, copied Lean run `> 12` tokens, or byte length outside `500..131072`.
-- `401 Unauthorized` / `403 Forbidden`: Invalid, expired, replayed, or IP-mismatched `lease_token`.
-- `413 Content Too Large`: Request body exceeds byte cap.
+- `400 Bad Request`: Missing/placeholder `informalizer_model`, missing `# Setting`, missing backticked target declaration from `declarations_txt`, fenced code block, copied Lean run `> 12` tokens, or `account_markdown` shorter than `500` bytes.
+- `401 Unauthorized` / `403 Forbidden`: Invalid, expired, IP-mismatched, or model-mismatched `lease_token` (`informalizer_model` on `/desk/submit` must match `/desk/next`).
+- `409 Conflict`: Replayed `lease_token` or duplicate `account_markdown` SHA-256.
+- `413 Content Too Large`: Request body exceeds `196,608` bytes or `account_markdown` exceeds `131,072` bytes.
 - `429 Too Many Requests`: Submitted before `min_work_seconds` (`15` s), active lease cap exceeded, or IP cooled down after repeated zero-verified submissions.
 - `503 Service Unavailable`: Daily verification budget cap reached or desk worker offline.
+
+## 4. Poll verification status (`GET {site_root}/desk/status/<submission_id>`)
+
+Callers who receive `HTTP 202` from `/desk/submit` may optionally poll `GET {site_root}/desk/status/<submission_id>` every `15–20` seconds until `status` is `"complete"` or `"failed"`:
+
+```json
+{{
+  "submission_id": "8910a099-caae-44ea-ace6-f9ea42cc93bc",
+  "status": "complete",
+  "package": "riemann-hypothesis",
+  "module": "Formalism.RealPlaceAnalysis.StatementE",
+  "queue_depth": 0,
+  "verified": true,
+  "outcomes": {{"correct": 9, "not_decided": 0, "wrong": 0}},
+  "rebuild_sha256": "<64-hex-sha256>"
+}}
+```
+
+Status and credit rules:
+- `status` transitions through `"queued"` and `"running"` to `"complete"` or `"failed"` (`404 Not Found` if `submission_id` is unknown, `400 Bad Request` if `submission_id` is not a lowercase UUIDv4).
+- `verified: true` requires every target declaration in the module to pass statement/definition equivalence in one blind reconstruction (`outcomes.wrong == 0` and `outcomes.not_decided == 0`) and all rebuilt theorem proofs to close in the Lean kernel under standard axioms (`propext`, `Quot.sound`, `Classical.choice`) with zero `sorryAx`.
+- Statement-verified or partial passes (`outcomes.correct > 0`, including `N/N` statement passes where `verified` is `false` because a rebuilt proof remained incomplete) still credit each kernel-verified declaration under Rule 3A, recording the full `verified / undecided / wrong` breakdown in `roundtrip` provenance.
 
 ## Alternative: GitHub pull request or benchmark calibration
 
