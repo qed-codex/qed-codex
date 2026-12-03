@@ -91,11 +91,58 @@ def render_math(text, display):
         raise ValueError(f"cannot render formula `{formula}` ({reason})") from error
 
 
+_OPERATORNAME_CMD = re.compile(r"(?<!\\)((?:\\\\)*)(\\operatorname(?:withlimits|\*)?)(?![a-zA-Z])")
+
+
+def rewrite_compound_operators(text):
+    """Rewrite \\operatorname{...} with non-letter content so latex2mathml omits empty <mo/>."""
+    parts = []
+    pos = 0
+    while True:
+        match = _OPERATORNAME_CMD.search(text, pos)
+        if not match:
+            parts.append(text[pos:])
+            break
+        parts.append(text[pos:match.start()])
+        parts.append(match.group(1))
+        idx = match.end()
+        while idx < len(text) and text[idx].isspace():
+            idx += 1
+        if idx < len(text) and text[idx] == "{":
+            depth = 1
+            end = idx + 1
+            while end < len(text) and depth > 0:
+                if text[end] == "\\" and end + 1 < len(text):
+                    end += 2
+                    continue
+                if text[end] == "{":
+                    depth += 1
+                elif text[end] == "}":
+                    depth -= 1
+                end += 1
+            if depth == 0:
+                inner = rewrite_compound_operators(text[idx + 1:end - 1])
+                if not re.fullmatch(r"[A-Za-z]+", inner):
+                    parts.append(r"\mathop{\mathrm{" + inner + "}}")
+                else:
+                    parts.append(match.group(2) + "{" + inner + "}")
+                pos = end
+                continue
+        parts.append(match.group(2))
+        pos = match.end()
+    return "".join(parts)
+
+
 def convert_math(text, display):
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    # Control-space (\<newline>) and line-break \\<newline> can emit literal '\\\n' tokens
+    # unless normalized to a trailing space.
+    text = re.sub(r"\\[ \t]*\n", r"\\ ", text)
     # The tokenizer accepts a braced operator name. TeX also accepts a single
     # letter as its argument, e.g. the norm operator in \operatorname N.
-    text = re.sub(r"(?<!\\)(\\operatorname(?:withlimits|\*)?)(?![a-zA-Z])\s*([A-Za-z])",
+    text = re.sub(r"(?<!\\)((?:\\\\)*\\operatorname(?:withlimits|\*)?)(?![a-zA-Z])\s*([A-Za-z])",
                   r"\1{\2}", text)
+    text = rewrite_compound_operators(text)
     tree = MathConverter(display=display).convert_to_element(text)
     for elem in tree.iter():
         if elem.tag == "merror":

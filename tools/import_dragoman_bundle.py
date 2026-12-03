@@ -3,12 +3,115 @@
 import argparse
 import hashlib
 import json
+import re
 import sqlite3
 import sys
 from pathlib import Path
+from unittest.mock import patch
 
-from check_informalization_pr import note_key, read_note
+import informalizations
+import math_scan
+from check_informalization_pr import InvalidInformalization, note_key, read_note
 from source_registry import directory_proof
+
+
+_SINGLE_LINE_CODE = re.compile(r"`+[^`\n]+?`+")
+_TOKEN = re.compile(
+    r"(?P<code>`+[^`\n]+?`+)"
+    r"|(?:\\\\)+"
+    r"|(?<!\\)\$\$(?P<dd>(?:\\\\|\\.|[^\\$])*?)\$\$"
+    r"|\\\[(?P<br>(?:\\\\|\\.|[^\\])*?)\\\]"
+    r"|\\\((?P<pr>(?:\\\\|\\.|[^\\])*?)\\\)",
+    re.S,
+)
+
+
+def _clean_math_backticks(inner: str) -> str:
+    """Convert backticked Lean identifiers inside math delimiters into TeX text/roman spans."""
+    inner = re.sub(r"\\text\{`([^`\n]+)`\}", lambda m: r"\text{" + m.group(1) + "}", inner)
+    return re.sub(
+        r"`([^`\n]+)`",
+        lambda m: r"\mathrm{" + re.sub(r"(?<!\\)_", r"\\_", m.group(1)) + "}",
+        inner,
+    )
+
+
+def normalize_dragoman_markdown(text: str) -> str:
+    """Normalize Dragoman account headings and LaTeX math delimiters for Mistune."""
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    lines = text.split("\n")
+    for idx, line in enumerate(lines):
+        if line.strip():
+            if re.match(r"^(?:#{2,6}\s+Setting|Setting\.?)\s*$", line):
+                lines[idx] = "# Setting"
+            else:
+                lead = re.match(r"^Setting\.\s+(\S.*)$", line)
+                if lead:
+                    lines[idx] = "# Setting\n\n" + lead.group(1)
+            break
+    text = "\n".join(lines)
+
+    def _replace_token(match):
+        if match.group("code") is not None:
+            return match.group("code")
+        if match.group("dd") is not None:
+            inner = match.group("dd")
+            if "\n" in inner:
+                return "\n\n$$\n" + inner.strip() + "\n$$\n\n"
+            return match.group(0)
+        if match.group("br") is not None:
+            inner = _clean_math_backticks(match.group("br")).strip()
+            return "\n\n$$\n" + inner + "\n$$\n\n"
+        if match.group("pr") is not None:
+            inner = _clean_math_backticks(match.group("pr"))
+            inner = re.sub(r"\s*\n\s*", " ", inner.strip())
+            return "$" + inner + "$"
+        return match.group(0)
+
+    normalized = _TOKEN.sub(_replace_token, text)
+    return re.sub(r"\n{3,}", "\n\n", normalized)
+
+
+def _validate_rendered_note(full_note, rel_note):
+    """Run read_note plus strict MathML and unrendered-delimiter checks."""
+    expressions = []
+    orig_render_math = informalizations.render_math
+
+    def capture(tex, display):
+        expressions.append(tex)
+        return orig_render_math(tex, display)
+
+    with patch.object(informalizations, "render_math", capture):
+        rendered = read_note(full_note, maintainer=True, path=Path("packages") / rel_note)
+
+    stripped_md = _SINGLE_LINE_CODE.sub("", rendered.body)
+    stripped_md = re.sub(r"(?<!\\)\$\$(?:\\\\|\\.|[^\\$])*?\$\$", "", stripped_md, flags=re.S)
+    stripped_md = re.sub(r"(?<!\\)\$(?:\\\\|\\.|[^\\$\n])+?(?<!\\)\$", "", stripped_md)
+    for delim in (r"\(", r"\)", r"\[", r"\]"):
+        if delim in stripped_md:
+            raise ValueError(f"Unrendered LaTeX delimiter {delim!r} remains in Markdown")
+
+    prose_no_code = re.sub(r"<code\b[^>]*>.*?</code>", "", rendered.html, flags=re.S)
+    prose_no_math = re.sub(r"<math\b[^>]*>.*?</math>", "", prose_no_code, flags=re.S)
+    if r"\(" in prose_no_math or r"\[" in prose_no_math:
+        raise ValueError("Unrendered LaTeX delimiters remain outside <code> tags")
+    raw_tex = re.search(r"\\[A-Za-z]+", prose_no_math)
+    if raw_tex:
+        raise ValueError(f"Unrendered TeX command {raw_tex.group(0)!r} remains in HTML prose")
+
+    formulas = math_scan.FORMULA.findall(rendered.html)
+    if len(formulas) != len(expressions):
+        raise ValueError(f"Rendered formula count mismatch ({len(formulas)} vs {len(expressions)})")
+    for markup, tex in zip(formulas, expressions, strict=True):
+        if "`" in markup:
+            raise ValueError("Unescaped backtick inside rendered MathML")
+        issues, nulls = math_scan.inspect(markup)
+        wanted = re.findall(r"\\(left|right)\s*\.", tex)
+        directions = ["prefix" if x == "left" else "postfix" for x in wanted]
+        if nulls != directions:
+            issues = [*issues, ("null-delimiter", "does not match source")]
+        if issues:
+            raise ValueError(f"MathML audit failed: {issues}")
 
 
 def resolve_module_path(mod_name, spec, known_paths):
@@ -64,7 +167,7 @@ def import_bundle(bundle_dir, *, package, database, out_packages_dir, author="di
         if only_fully_verified and not rec.get("module_verified"):
             skipped.append({"module": rec["module"], "reason": "not_fully_verified"})
             continue
-        if counts["total"] > 0 and counts["verified"] == 0:
+        if counts["total"] <= 0 or counts["verified"] <= 0:
             skipped.append({"module": rec["module"], "reason": "zero_verified_declarations"})
             continue
 
@@ -112,12 +215,16 @@ def import_bundle(bundle_dir, *, package, database, out_packages_dir, author="di
         for k, v in meta.items():
             front_lines.append(f"{k}: {json.dumps(v, ensure_ascii=False, sort_keys=True)}")
         front_lines.append("---")
-        body_text = md_bytes.decode("utf-8").strip() + "\n"
+        body_text = normalize_dragoman_markdown(md_bytes.decode("utf-8")).strip() + "\n"
         full_note = ("\n".join(front_lines) + "\n\n" + body_text).encode("utf-8")
 
         rel_note = Path(package) / "informalizations" / mod_path / (note_key(author, writer) + ".md")
-        # Validate note structure and MathML rendering before writing to disk
-        read_note(full_note, maintainer=True, path=Path("packages") / rel_note)
+        # Validate note structure, MathML rendering, and delimiter completeness before writing
+        try:
+            _validate_rendered_note(full_note, rel_note)
+        except (InvalidInformalization, ValueError):
+            skipped.append({"module": rec["module"], "reason": "mathml_or_note_validation_failed"})
+            continue
 
         dest = out_packages_dir / rel_note
         dest.parent.mkdir(parents=True, exist_ok=True)
