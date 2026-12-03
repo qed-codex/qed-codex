@@ -36,6 +36,7 @@
     "eth",
     "vp-vnp",
     "3sum-apsp",
+    "isp-hilbert-spaces",
     "openai-math",
     "mathlib",
     "grh-readable"

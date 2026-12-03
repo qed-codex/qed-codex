@@ -1,0 +1,36 @@
+{
+  "package": "isp-hilbert-spaces",
+  "readmeOpening": "packages/isp-hilbert-spaces/readme-opening.md",
+  "readmeSHA256": "1a16b9dbc77494ffd82272ee3e8b3e42f162a0c86c074621e099fbd103b9cbbd",
+  "openingSHA256": "874365f5d900b34902b4eab66cdff6e4c85bcc86170652e7ddf260a952dde17e",
+  "writer": "Claude (Anthropic)",
+  "creditSource": "https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/isp-hilbert-spaces/README.md",
+  "verificationRecords": [
+    {
+      "title": "Lean proof",
+      "who": "isp-hilbert-spaces project",
+      "address": "https://github.com/anthropics/formal-math/blob/6bb031d7ecd6f25331359cd20e5d4333f389da9b/isp-hilbert-spaces/README.md#lean-proof"
+    }
+  ],
+  "noticeText": "Short proofs in Minimal/Lemma2Split.lean, Minimal/Slots.lean, Minimal/Lemma1.lean, Minimal/Limit.lean, and Minimal/Main.lean track Mathlib proofs by Jeremy Avigad, Leonardo de Moura, Mario Carneiro, Patrick Massot, Johannes Hölzl, Kim Morrison, Scott Carnahan, and Heather Macbeth (Apache-2.0).",
+  "root": "Solution.lean",
+  "statement": "Challenge.lean",
+  "solution": "Solution.lean",
+  "additionalRoles": {
+    "statement": [
+      "Statement.lean"
+    ]
+  },
+  "declarations": [
+    "Solution.onL2",
+    "Solution.not_ISP",
+    "Solution.hilbert_space_form"
+  ],
+  "comparator": {
+    "file": "proofs/isp-hilbert-spaces/source/comparator.json",
+    "sourceDirs": {
+      "statement": "",
+      "solution": ""
+    }
+  }
+}

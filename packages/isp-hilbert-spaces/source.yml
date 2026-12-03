@@ -1,0 +1,12 @@
+{
+  "url": "https://github.com/anthropics/formal-math",
+  "commit": "6bb031d7ecd6f25331359cd20e5d4333f389da9b",
+  "repositoryFolder": "isp-hilbert-spaces/",
+  "sourceRoot": "",
+  "credit": "isp-hilbert-spaces source",
+  "hasDeclarationIndex": false,
+  "hasTheoremUse": false,
+  "moduleList": "packages/isp-hilbert-spaces/modules.txt",
+  "proofFile": "proofs/isp-hilbert-spaces/proof.yml",
+  "license": "Apache-2.0"
+}

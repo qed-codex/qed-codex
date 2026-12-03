@@ -1,0 +1,15 @@
+{
+  "package": "isp-hilbert-spaces",
+  "repository": "https://github.com/anthropics/formal-math",
+  "commit": "6bb031d7ecd6f25331359cd20e5d4333f389da9b",
+  "folder": "isp-hilbert-spaces",
+  "archiveSha256": "848bc19afa1c7fcb1121abaab8ded2121610f060358999a30c2776a726fb0db6",
+  "submitter": "dial481",
+  "authors": [
+    "Claude (Anthropic)"
+  ],
+  "license": "Apache-2.0",
+  "models": [
+    "Claude (Anthropic)"
+  ]
+}
