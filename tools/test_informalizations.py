@@ -81,6 +81,19 @@ class InformalizationTests(unittest.TestCase):
         self.assertIn("++", "".join(tree.itertext()))
         self.assertIsNotNone(tree.find(".//mrow/mo[.='+']/../mspace"))
 
+    def test_compound_operatorname_and_multiline_math_pass_math_scan(self):
+        cases = [
+            r"$\operatorname{Measure.haarScalarFactor}(J)$",
+            r"$\operatorname{foo\_bar}(x) + \operatorname*{foo\_{1}}(y) + \operatornamewithlimits{SL\_2}(R)$",
+            "$$\n\\begin{aligned}\na &= b \\\\\nc &= d\n\\end{aligned}\n$$",
+            "$$\ng \\in \\left\\{ x \\mid \\operatorname{IsUnit}(x) \\ \\land\\\n x = 1 \\right\\}\n$$",
+        ]
+        for md in cases:
+            with self.subTest(md=md):
+                html = render_informalization(md, self.source)
+                markup = FORMULA.search(html)[0]
+                self.assertEqual(inspect(markup), ([], []))
+
     def test_binomial_is_one_operand_and_delimiters_are_glyphs(self):
         tex = r"\left.\bigl\{\binom{n}{k}^{-1}\bigr\}\bigl\|x\bigr\|\backslash\right."
         markup = FORMULA.search(render_informalization(f"${tex}$", self.source))[0]

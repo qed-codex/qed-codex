@@ -225,6 +225,8 @@ def note_parts(content, *, maintainer, import_config=None):
                 or not all(isinstance(rt[k], int) and not isinstance(rt[k], bool) and rt[k] >= 0 for k in ("total", "undecided", "verified", "wrong"))
                 or rt["verified"] + rt["undecided"] + rt["wrong"] != rt["total"]):
             raise InvalidInformalization("invalid roundtrip counts or digests")
+        if rt["total"] < 1 or rt["verified"] < 1:
+            raise InvalidInformalization("roundtrip entry must verify at least one declaration")
     kind = meta.get("kind", {"wrote": "human", "generated": "ai", "dragoman-roundtrip": "ai"}.get(origin))
     allowed = {"wrote": {"human"}, "generated": {"ai", "ai-reviewed-by-human"},
                "dragoman-roundtrip": {"ai", "ai-reviewed-by-human"},
