@@ -13,7 +13,7 @@ from pathlib import Path
 
 from agent_files import write_agent_files
 from informalizations import render_informalization
-from fixtures import parameters
+from fixtures import bind_numbered, parameters
 from statement_links import unlinked_cards
 
 
@@ -160,7 +160,7 @@ def render(database, stage, base_url=None, preview_probe=False, *, database_sour
             for group in groups:
                 args = parameters(group, value, offset, package, proof["packages"][package]["sourceRoot"] if package else None)
                 for key, sql in queries[group].items():
-                    result[key] = [dict(r) for r in db.execute(sql, args)]
+                    result[key] = [dict(r) for r in db.execute(*bind_numbered(sql, args))]
             return result
 
         for sample in samples:

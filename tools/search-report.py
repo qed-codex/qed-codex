@@ -7,7 +7,7 @@ import statistics
 import sys
 from pathlib import Path
 
-from fixtures import parameters
+from fixtures import bind_numbered, parameters
 
 
 def load(path):
@@ -24,8 +24,8 @@ def native_report(database, sample):
         offset, = db.execute("SELECT value FROM summary WHERE metric='fts_declaration_offset'").fetchone()
         for term in terms:
             args = parameters("search", term, offset)
-            first = db.execute(queries["search"]["matches"], args).fetchone()[0]
-            total, = db.execute(queries["searchCount"]["totals"], args).fetchone()
+            first = db.execute(*bind_numbered(queries["search"]["matches"], args)).fetchone()[0]
+            total, = db.execute(*bind_numbered(queries["searchCount"]["totals"], args)).fetchone()
             rank = ""
             for index, (ref,) in enumerate(db.execute("SELECT rowid FROM names WHERE names MATCH ? ORDER BY rowid LIMIT 20", args[:1]), 1):
                 if ref > 1 << 40:

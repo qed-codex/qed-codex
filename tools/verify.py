@@ -11,7 +11,7 @@ from pathlib import Path
 
 from disputes import manifest_fields
 from check_links import directory_urls, verify_receipt
-from fixtures import parameters
+from fixtures import bind_numbered, parameters
 from tables import ordered_tables, row_digest
 
 
@@ -22,8 +22,10 @@ def query_plans(db, groups, offset):
             ops = [
                 r[3]
                 for r in db.execute(
-                    "EXPLAIN QUERY PLAN " + sql,
-                    parameters(kind, "RowSrc", offset),
+                    *bind_numbered(
+                        "EXPLAIN QUERY PLAN " + sql,
+                        parameters(kind, "RowSrc", offset),
+                    )
                 )
             ]
             # The FTS index and the bounded result/recursive work queues have SCAN labels.
