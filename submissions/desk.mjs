@@ -90,8 +90,66 @@ function ensureBackend(env) {
   return env.DESK_BACKEND_URL.replace(/\/+$/, "");
 }
 
+function parseIpv4Octets(text) {
+  const parts = text.split(".");
+  if (parts.length !== 4) return null;
+  const octets = [];
+  for (const part of parts) {
+    if (!/^\d{1,3}$/.test(part)) return null;
+    if (part.length > 1 && part.startsWith("0")) return null;
+    const value = Number(part);
+    if (value < 0 || value > 255) return null;
+    octets.push(value);
+  }
+  return octets;
+}
+
+export function bucketClientIp(rawIp) {
+  const cleaned = String(rawIp || "127.0.0.1").trim().split("%")[0].toLowerCase();
+  if (!cleaned.includes(":")) return cleaned;
+
+  let ip = cleaned;
+  const lastColon = ip.lastIndexOf(":");
+  const tail = ip.slice(lastColon + 1);
+  if (tail.includes(".")) {
+    const octets = parseIpv4Octets(tail);
+    if (!octets) return cleaned;
+    const hi = ((octets[0] << 8) | octets[1]).toString(16);
+    const lo = ((octets[2] << 8) | octets[3]).toString(16);
+    ip = ip.slice(0, lastColon + 1) + `${hi}:${lo}`;
+  }
+
+  const halves = ip.split("::");
+  if (halves.length > 2) return cleaned;
+  let groups;
+  if (halves.length === 2) {
+    const left = halves[0] === "" ? [] : halves[0].split(":");
+    const right = halves[1] === "" ? [] : halves[1].split(":");
+    const missing = 8 - left.length - right.length;
+    if (missing < 1) return cleaned;
+    groups = [...left, ...Array(missing).fill("0"), ...right];
+  } else {
+    groups = ip.split(":");
+    if (groups.length !== 8) return cleaned;
+  }
+
+  const hextets = [];
+  for (const group of groups) {
+    if (!/^[0-9a-f]{1,4}$/.test(group)) return cleaned;
+    hextets.push(parseInt(group, 16));
+  }
+
+  // Normalize IPv4-mapped IPv6 (::ffff:a.b.c.d) to its canonical IPv4 address so IPv4 clients
+  // do not collapse into one shared ::/64 bucket or bypass IPv4 rate limits.
+  if (hextets[0] === 0 && hextets[1] === 0 && hextets[2] === 0 && hextets[3] === 0 && hextets[4] === 0 && hextets[5] === 0xffff) {
+    return `${hextets[6] >> 8}.${hextets[6] & 0xff}.${hextets[7] >> 8}.${hextets[7] & 0xff}`;
+  }
+
+  return hextets.slice(0, 4).map(h => h.toString(16).padStart(4, "0")).join(":") + "::/64";
+}
+
 async function clientIpHash(request) {
-  const ip = (request.headers.get("CF-Connecting-IP") || "127.0.0.1").trim();
+  const ip = bucketClientIp(request.headers.get("CF-Connecting-IP") || "127.0.0.1");
   return digest("desk-ip:" + ip);
 }
 

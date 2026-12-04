@@ -13,6 +13,7 @@ import time
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from agent_files import resolve_ledger_revision, verify_ledger_revision_pushed
 from source_registry import directory_proof
 from trail_pieces import NODES_PER_PIECE, write_trails
 from prerender import render
@@ -64,9 +65,32 @@ def package_submissions(stage, dbfile):
                     "--minify", f"--outfile={stage / '_worker.js'}"], check=True)
 
 
-def package(dbfile, out, discussion=None, base_url=None, preview_probe=False, *, pages_per_piece=DEFAULT_PAGES_PER_PIECE, database_source_docs=True):
+def build_headers(loader="", widget_css="", preview_probe=False):
+    text = (
+        "/*\n"
+        "  Strict-Transport-Security: max-age=31536000; includeSubDomains\n"
+        "  X-Content-Type-Options: nosniff\n"
+        "  Referrer-Policy: strict-origin-when-cross-origin\n"
+        f"  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'{loader}; style-src 'self'{widget_css}; "
+        "worker-src 'self'; connect-src 'self' https://raw.githubusercontent.com; frame-src https://giscus.app; "
+        "img-src 'self'; font-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'\n"
+        "/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n"
+        "/vendor/*\n  Cache-Control: public, max-age=31536000, immutable\n"
+        "/db/*\n  Cache-Control: public, max-age=31536000, immutable, no-transform\n  Content-Type: application/gzip\n"
+    )
+    if preview_probe:
+        for path in ("/probe", "/probe.html"):
+            text += f"{path}\n  X-Robots-Tag: noindex\n"
+    return text
+
+
+def package(dbfile, out, discussion=None, base_url=None, preview_probe=False, *, pages_per_piece=DEFAULT_PAGES_PER_PIECE, database_source_docs=True, allow_unpushed_ledger_commit=False):
     if pages_per_piece not in (1, 2, 4, 8):
         raise ValueError("Expected 1, 2, 4 or 8 SQLite pages per piece")
+    if base_url and not allow_unpushed_ledger_commit:
+        settings = json.loads(Path("site-settings.json").read_text(encoding="utf-8"))
+        revision, drafts = resolve_ledger_revision()
+        verify_ledger_revision_pushed(revision, settings["repository"], drafts)
     start = time.monotonic()
     with sqlite3.connect(f"{dbfile.resolve().as_uri()}?mode=ro", uri=True) as db:
         if db.execute("PRAGMA page_size").fetchone()[0] != PAGE:
@@ -160,7 +184,9 @@ def package(dbfile, out, discussion=None, base_url=None, preview_probe=False, *,
             (stage / "app.mjs").unlink()  # The probe client has no production caller.
         if base_url:
             shutil.copyfile("assets/qed-codex-logo.png", stage / "qed-codex-logo.png")
-        render(dbfile, stage, base_url, preview_probe, database_source_docs=database_source_docs)
+        render(dbfile, stage, base_url, preview_probe,
+               database_source_docs=database_source_docs,
+               allow_unpushed_ledger_commit=allow_unpushed_ledger_commit)
         print("Packaged math font:", json.dumps(verify_math_font(stage), sort_keys=True))
         loader = ""
         widget_css = ""
@@ -175,19 +201,7 @@ def package(dbfile, out, discussion=None, base_url=None, preview_probe=False, *,
                 entry.write('\nimport("/discussion.mjs").catch(() => {});\n')
             loader = " https://giscus.app"
             widget_css = " https://giscus.app/default.css"
-        (stage / "_headers").write_text(
-            "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n"
-            f"  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'{loader}; style-src 'self'{widget_css}; "
-            "worker-src 'self'; connect-src 'self' https://raw.githubusercontent.com; frame-src https://giscus.app; "
-            "img-src 'self'; font-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'\n"
-            "/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n"
-            "/vendor/*\n  Cache-Control: public, max-age=31536000, immutable\n"
-            "/db/*\n  Cache-Control: public, max-age=31536000, immutable, no-transform\n  Content-Type: application/gzip\n"
-        )
-        if preview_probe:
-            with (stage / "_headers").open("a") as headers:
-                for path in ("/probe", "/probe.html"):
-                    headers.write(f"{path}\n  X-Robots-Tag: noindex\n")
+        (stage / "_headers").write_text(build_headers(loader=loader, widget_css=widget_css, preview_probe=preview_probe))
         files = [p for p in stage.rglob("*") if p.is_file()]
         if len(files) >= 20000:
             raise ValueError(f"Deployment has {len(files)} files")
@@ -220,8 +234,11 @@ if __name__ == "__main__":
                      help="Read modules with only source documentation from SQLite")
     cli.add_argument("--pages-per-piece", type=int, choices=[1, 2, 4, 8], default=DEFAULT_PAGES_PER_PIECE,
                      help="Number of contiguous SQLite pages in each stored gzip file")
+    cli.add_argument("--allow-unpushed-ledger-commit", action="store_true",
+                     help="Allow production packaging when the pinned packages/ commit is not yet on the public remote")
     a = cli.parse_args()
     if a.production:
         a.base_url = origin(json.loads(Path("site-settings.json").read_text())["base_url"])
     package(a.database, a.out, a.discussion, a.base_url, a.preview_probe,
-            pages_per_piece=a.pages_per_piece, database_source_docs=a.database_source_docs)
+            pages_per_piece=a.pages_per_piece, database_source_docs=a.database_source_docs,
+            allow_unpushed_ledger_commit=a.allow_unpushed_ledger_commit)

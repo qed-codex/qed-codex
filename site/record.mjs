@@ -180,7 +180,7 @@ function roundtripBadge(raw) {
   const rt = JSON.parse(raw);
   const parts = [`${rt.verified}/${rt.total} verified`];
   if (rt.undecided) parts.push(`${rt.undecided} undecided`);
-  if (rt.wrong) parts.push(`${rt.wrong} wrong`);
+  if (rt.wrong) parts.push(`${rt.wrong} not rebuilt`);
   return ` · Dragoman round-trip (${parts.join(", ")} · reader ${escape(rt.reformalizer)} · rebuild ${escape(rt.rebuild_sha256.slice(0, 12))})`;
 }
 function outsideLinks(rows) {

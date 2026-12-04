@@ -10,18 +10,93 @@ from urllib.parse import quote, urlsplit
 from check_informalization_pr import note_key
 
 
-def write_agent_files(db, stage, proof, settings, samples, module_pages, base_url, catalogue):
-    repository = settings["repository"].rstrip("/")
-    ledger = Path("packages")
+def _normalize_git_url(url):
+    text = url.strip().rstrip("/")
+    if text.endswith(".git"):
+        text = text[:-4]
+    if text.startswith("git@") and ":" in text:
+        host, path = text[4:].split(":", 1)
+        return f"{host.lower()}/{path.lstrip('/')}"
+    parsed = urlsplit(text)
+    if parsed.hostname:
+        return f"{parsed.hostname.lower()}/{parsed.path.lstrip('/')}"
+    return text.lower()
+
+
+def resolve_ledger_revision(ledger=Path("packages"), *, cwd=None):
     # A change to a template or report does not change the raw Markdown addresses.
     revision = subprocess.check_output(
-        ["git", "log", "-1", "--format=%H", "--", ledger], text=True
+        ["git", "log", "-1", "--format=%H", "--", ledger], text=True, cwd=cwd
     ).strip()
     status = subprocess.check_output([
         "git", "status", "--porcelain=v1", "-z", "--no-renames", "--untracked-files=all",
         "--", ledger,
-    ])
+    ], cwd=cwd)
     drafts = {os.fsdecode(record[3:]) for record in status.split(b"\0") if record}
+    return revision, drafts
+
+
+def _ref_exists(ref, *, cwd=None):
+    return subprocess.run(
+        ["git", "rev-parse", "--verify", "--quiet", ref],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        cwd=cwd,
+    ).returncode == 0
+
+
+def verify_ledger_revision_pushed(revision, repository, drafts=(), *, cwd=None):
+    if not revision:
+        raise ValueError("Could not resolve a committed ledger revision for packages/.")
+    if drafts:
+        listed = ", ".join(sorted(drafts))
+        raise ValueError(
+            f"Production packaging requires committed, pushed ledger files; uncommitted changes under packages/: {listed}. "
+            "Pass --allow-unpushed-ledger-commit for local rehearsal."
+        )
+    target = _normalize_git_url(repository)
+    remotes = subprocess.check_output(["git", "remote", "-v"], text=True, cwd=cwd)
+    matching_remotes = []
+    for line in remotes.splitlines():
+        parts = line.split()
+        if len(parts) >= 3 and parts[2] == "(fetch)" and _normalize_git_url(parts[1]) == target:
+            if parts[0] not in matching_remotes:
+                matching_remotes.append(parts[0])
+
+    candidate_refs = [f"refs/remotes/{name}/main" for name in matching_remotes if _ref_exists(f"refs/remotes/{name}/main", cwd=cwd)]
+    if not candidate_refs:
+        for fallback in ("refs/remotes/public/main", "refs/remotes/origin/public-main"):
+            if _ref_exists(fallback, cwd=cwd):
+                candidate_refs.append(fallback)
+                break
+    if not candidate_refs:
+        raise ValueError(
+            f"Cannot verify that pinned ledger commit {revision} is pushed: no public remote ref "
+            "(public/main or origin/public-main) exists locally. Fetch the public remote or pass "
+            "--allow-unpushed-ledger-commit for local rehearsal."
+        )
+    for ref in candidate_refs:
+        result = subprocess.run(
+            ["git", "merge-base", "--is-ancestor", revision, ref],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            cwd=cwd,
+        )
+        if result.returncode == 0:
+            return ref
+    raise ValueError(
+        f"Pinned ledger commit {revision} is not pushed to {', '.join(candidate_refs)}. "
+        "Push the ledger commit to the public repository before production packaging, "
+        "or pass --allow-unpushed-ledger-commit for local rehearsal."
+    )
+
+
+def write_agent_files(db, stage, proof, settings, samples, module_pages, base_url, catalogue, *, require_pushed=False):
+    repository = settings["repository"].rstrip("/")
+    ledger = Path("packages")
+    revision, drafts = resolve_ledger_revision(ledger)
+    if require_pushed:
+        verify_ledger_revision_pushed(revision, repository, drafts)
     raw_root = "https://raw.githubusercontent.com" + urlsplit(repository).path
     site_root = (base_url or settings["base_url"]).rstrip("/")
     entries = []
