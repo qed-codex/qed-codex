@@ -1,0 +1,116 @@
+---
+module: "src/Formalism/LatticeTheta/LatticeThetaProofs/CovolumeDual.lean"
+declarations: ["Formalism.H.covolDual_vol_fd"]
+author: "dial481"
+writer: "deepseek/deepseek-v4.1-flash-1017"
+origin: "dragoman-roundtrip"
+kind: "ai"
+source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
+license: "CC-BY-4.0"
+roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "bc08bde047520c5821a9ab6546a516aab8d2f8a05c42ee44eca1d6e3edce8ea3", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 3, "undecided": 0, "verified": 1, "wrong": 2}
+---
+
+# Setting
+
+This module lies in the namespace `Formalism.H`, inside a `noncomputable section`. It opens `MeasureTheory` and `Matrix`, and opens the scoped notation `RealInnerProductSpace` for the real inner product notation.
+
+The ambient type is a universe-polymorphic type $V$ equipped with the following assumptions, in order:
+
+- $V$ is a normed additive commutative group;
+- $V$ is a real inner product space over $\mathbb R$;
+- $V$ has a measurable space structure;
+- this measurable space is a Borel space;
+- $V$ is finite-dimensional over $\mathbb R$.
+
+Thus $V$ is a finite-dimensional real inner product space with a compatible Borel measurable structure. The type $V$ is allowed to live in any universe; it is not restricted to `Type`.
+
+The bilinear form `innerₗ V` is the real inner product regarded as a bilinear form, sending a pair $(x,y)$ to $\langle x,y\rangle_{\mathbb R}$. The notation `volume` denotes the canonical volume measure on $V$, and `volume.real` denotes its real-valued version, obtained by applying the measure and then converting the extended nonnegative real value to a real number.
+
+There are no definitions, structures, or classes in this module; the declarations are three lemmas/theorems.
+
+## D1. `Formalism.H.covolDual_nondegenerate`
+
+For the ambient real inner product space $V$, the bilinear form `innerₗ V` is nondegenerate. Explicitly, both kernels of the bilinear form are trivial:
+
+- for every $m\in V$, if $\langle m,y\rangle=0$ for all $y\in V$, then $m=0$;
+- for every $m\in V$, if $\langle x,m\rangle=0$ for all $x\in V$, then $m=0$.
+
+This is exactly the assertion that `(innerₗ V).Nondegenerate` holds.
+
+The proof constructs the two nondegeneracy components. In each component, one introduces an element $m$ and the hypothesis that all pairings of $m$ with elements on the appropriate side vanish. Applying that hypothesis to $m$ itself gives $\langle m,m\rangle=0$. By positive definiteness of the real inner product, this simplifies to $m=0$. No earlier declarations from this module are used.
+
+## D2. `Formalism.H.covolDual_det_mul`
+
+Let $V$ be as in the Setting. Let $\iota$ be a finite type with decidable equality. Let $o$ be an orthonormal basis of $V$ indexed by $\iota$ over $\mathbb R$, and let $e$ be any $\mathbb R$-basis of $V$ indexed by $\iota$.
+
+Let $e^{*}$ be the dual basis of $e$ with respect to the nondegenerate bilinear form `innerₗ V`, using the nondegeneracy result D1. This is the basis characterized by
+
+$$
+\langle e_i^{*}, e_j\rangle = \delta_{ij}.
+$$
+
+For a family $f$ indexed by $\iota$, write $\det_o(f)$ for the determinant of the coordinate matrix of $f$ in the basis $o$. Equivalently, $\det_o(f)$ is the result of applying `o.toBasis.det` to $f$.
+
+Then the theorem states
+
+$$
+\det_o(e^{*})\cdot \det_o(e)=1.
+$$
+
+More formally, the first determinant is that of
+`LinearMap.BilinForm.dualBasis (innerₗ V) covolDual_nondegenerate e`
+relative to `o.toBasis`, and the second is that of `e` relative to `o.toBasis`.
+
+The proof proceeds as follows. First rewrite both `Module.Basis.det` expressions as determinants of coordinate matrices relative to $o$. Let
+
+$$
+P = \text{coordinate matrix of } e \text{ in } o,
+\qquad
+Q = \text{coordinate matrix of } e^{*} \text{ in } o.
+$$
+
+The goal becomes
+
+$$
+\det(Q)\det(P)=1.
+$$
+
+The proof shows the matrix identity
+
+$$
+Q^{T}P=I.
+$$
+
+For the $(i,j)$-entry, the left-hand side is
+
+$$
+\sum_k Q_{k i}P_{k j}.
+$$
+
+Using the expansion formula in the orthonormal basis $o$, this sum is identified with
+
+$$
+\langle e_i^{*}, e_j\rangle.
+$$
+
+By the defining property of the dual basis, this inner product is $1$ when $i=j$ and $0$ otherwise. Hence $Q^{T}P=I$. Taking determinants gives
+
+$$
+\det(Q^{T})\det(P)=\det(I)=1.
+$$
+
+Since $\det(Q^{T})=\det(Q)$, this yields $\det(Q)\det(P)=1$, which is the desired statement. The proof uses D1 for the nondegeneracy of `innerₗ V`, and uses the orthonormal expansion formula and the defining property of the dual basis.
+
+## D3. `Formalism.H.covolDual_vol_fd`
+
+Let $V$ be as in the Setting. Let $\iota$ be a finite type. Let $o$ be an orthonormal basis of $V$ indexed by $\iota$ over $\mathbb R$.
+
+Let `ZSpan.fundamentalDomain o.toBasis` be the fundamental domain associated to the $\mathbb Z$-span of the basis `o.toBasis`; equivalently, it is the half-open parallelepiped fundamental domain for the lattice generated by this basis. The theorem states that its real volume is $1$:
+
+$$
+\operatorname{volume.real}\bigl(\operatorname{ZSpan.fundamentalDomain}(o.toBasis)\bigr)=1.
+$$
+
+Here `volume.real` is the real-valued volume obtained from the canonical volume measure on $V$.
+
+The proof first unfolds `measureReal_def`, reducing the goal to showing that the extended nonnegative measure of the fundamental domain is $1$, after converting to a real number. Next it uses `ZSpan.fundamentalDomain_ae_parallelepiped o.toBasis volume`, which says that the fundamental domain and the parallelepiped spanned by the basis are almost everywhere equal with respect to `volume`. By `MeasureTheory.measure_congr`, they therefore have the same measure. The volume of the parallelepiped of the orthonormal basis $o$ is then computed by `OrthonormalBasis.volume_parallelepiped` to be $1$. Finally, converting the extended nonnegative real value $1$ to a real number gives $1$. No earlier declarations from this module are used.
