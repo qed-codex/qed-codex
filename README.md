@@ -2,7 +2,7 @@
 
 <img src="assets/qed-codex-logo.png" alt="QED Codex logo" width="160" align="right">
 
-Site address: to be filled at launch.
+Site address: https://qedcodex.org
 
 Independent project. Not affiliated with any AI vendor.
 

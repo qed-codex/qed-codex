@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import test from "node:test";
 import {base64url, digest, signClaim} from "../submissions/auth.mjs";
+import {bucketClientIp} from "../submissions/desk.mjs";
 import {dispatch} from "../submissions/endpoint.mjs";
 
 const env = {
@@ -436,4 +437,91 @@ test("exposes GET /desk/status/<id> with UUIDv4 validation, route inclusion, and
     }
   );
   assert.equal(netErr.status, 503);
+});
+
+test("buckets IPv6 client IPs by /64 prefix while keeping IPv4 and IPv4-mapped IPv6 canonical", async () => {
+  // IPv4 preserved as-is
+  assert.equal(bucketClientIp("203.0.113.10"), "203.0.113.10");
+  assert.equal(bucketClientIp(" 198.51.100.7 "), "198.51.100.7");
+
+  // Full 8-hextet and compressed IPv6 in the same /64 collapse to one bucket
+  assert.equal(
+    bucketClientIp("2001:0db8:85a3:0000:0000:8a2e:0370:7334"),
+    "2001:0db8:85a3:0000::/64"
+  );
+  assert.equal(
+    bucketClientIp("2001:db8:85a3::8a2e:370:7334"),
+    "2001:0db8:85a3:0000::/64"
+  );
+  assert.equal(
+    bucketClientIp("2001:DB8:85A3::1%eth0"),
+    "2001:0db8:85a3:0000::/64"
+  );
+  assert.equal(bucketClientIp("::1"), "0000:0000:0000:0000::/64");
+  assert.equal(bucketClientIp("2606:4700:4700::1111"), "2606:4700:4700:0000::/64");
+
+  // Distinct /64 prefixes produce distinct buckets
+  assert.notEqual(
+    bucketClientIp("2001:db8:85a3:0::1"),
+    bucketClientIp("2001:db8:85a3:1::1")
+  );
+
+  // IPv4-mapped IPv6 normalizes to canonical IPv4 (does not collapse into 0000::/64)
+  assert.equal(bucketClientIp("::ffff:203.0.113.10"), "203.0.113.10");
+  assert.equal(bucketClientIp("::FFFF:203.0.113.10"), "203.0.113.10");
+  assert.equal(bucketClientIp("0:0:0:0:0:ffff:cb00:710a"), "203.0.113.10");
+
+  // End-to-end: /desk/next and /desk/submit share ip_hash within the same /64,
+  // and reject a different /64 with 403.
+  const seenIpHashes = [];
+  const leaseRes = await dispatch(
+    deskReq("/desk/next", {informalizer_model: "claude-opus-5-5"}, "2001:db8:abcd:0012::1"),
+    env,
+    async (_url, opts) => {
+      seenIpHashes.push(JSON.parse(opts.body).ip_hash);
+      return Response.json(samplePack);
+    }
+  );
+  assert.equal(leaseRes.status, 200);
+  const expectedBucketHash = await digest("desk-ip:2001:0db8:abcd:0012::/64");
+  assert.equal(seenIpHashes[0], expectedBucketHash);
+
+  const maturedIpv6Token = await signClaim(env, "desk-lease", {
+    jti: "lease-v6",
+    ip: expectedBucketHash,
+    pkg: samplePack.package,
+    mod: samplePack.module,
+    pin: samplePack.source_commit,
+    decls: samplePack.declarations,
+    iat: Math.floor(Date.now() / 1000) - 20,
+  }, 3600);
+
+  // Different host interface ID in the same /64 -> accepted (202)
+  const sameSlash64Res = await dispatch(
+    deskReq("/desk/submit", {
+      lease_token: maturedIpv6Token,
+      informalizer_model: "claude-opus-5-5",
+      rights_cc_by_4_0: true,
+      account_markdown: validProse,
+    }, "2001:0db8:abcd:12:dead:beef:cafe:9999"),
+    env,
+    async (_url, opts) => {
+      assert.equal(JSON.parse(opts.body).ip_hash, expectedBucketHash);
+      return Response.json({submission_id: "sub-v6"}, {status: 202});
+    }
+  );
+  assert.equal(sameSlash64Res.status, 202);
+
+  // Different /64 -> rejected (403)
+  const diffSlash64Res = await dispatch(
+    deskReq("/desk/submit", {
+      lease_token: maturedIpv6Token,
+      informalizer_model: "claude-opus-5-5",
+      rights_cc_by_4_0: true,
+      account_markdown: validProse,
+    }, "2001:db8:abcd:0013::1"),
+    env,
+    async () => Response.json({submission_id: "should-not-run"}, {status: 202})
+  );
+  assert.equal(diffSlash64Res.status, 403);
 });

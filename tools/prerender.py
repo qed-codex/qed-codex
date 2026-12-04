@@ -134,7 +134,7 @@ def registered_proofs(db, packages):
     return catalogue
 
 
-def render(database, stage, base_url=None, preview_probe=False, *, database_source_docs=True):
+def render(database, stage, base_url=None, preview_probe=False, *, database_source_docs=True, allow_unpushed_ledger_commit=False):
     proof = directory_proof()
     settings = json.loads(Path("site-settings.json").read_text())
     proof["repository"] = settings["repository"]
@@ -206,7 +206,10 @@ def render(database, stage, base_url=None, preview_probe=False, *, database_sour
         totals = dict(proofs=len(proof_rows), files=counts["modules"], declarations=counts["declarations"],
                       contributed=contributed, statements=statements)
         board = record("wanted", 1)["modules"]
-        write_agent_files(db, stage, proof, settings, samples, module_pages, base_url, catalogue)
+        write_agent_files(
+            db, stage, proof, settings, samples, module_pages, base_url, catalogue,
+            require_pushed=bool(base_url) and not allow_unpushed_ledger_commit,
+        )
     with Path("imports.tsv").open(encoding="utf-8", newline="") as ledger:
         imports = list(csv.DictReader(ledger, delimiter="\t"))
     config = {"proof": proof, "samples": samples,

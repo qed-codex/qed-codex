@@ -66,4 +66,12 @@ const rtEntry = {...entry, origin:"dragoman-roundtrip", kind:"ai", roundtrip_jso
 })};
 const rtHtml = modulePage(proof, {...data, informalizations:[rtEntry]});
 assert.match(rtHtml, /Dragoman round-trip \(2\/3 verified, 1 undecided · reader deepseek\/deepseek-v4\.1-flash-1017 · rebuild aaaaaaaaaaaa\)/);
+
+const rtNotRebuiltEntry = {...entry, origin:"dragoman-roundtrip", kind:"ai", roundtrip_json:JSON.stringify({
+  grader_revision:"4193f440a716e6c6", rebuild_sha256:"b".repeat(64),
+  reformalizer:"deepseek/deepseek-v4.1-flash-1017", verified:2, undecided:0, wrong:1, total:3,
+})};
+const rtNotRebuiltHtml = modulePage(proof, {...data, informalizations:[rtNotRebuiltEntry]});
+assert.match(rtNotRebuiltHtml, /Dragoman round-trip \(2\/3 verified, 1 not rebuilt · reader deepseek\/deepseek-v4\.1-flash-1017 · rebuild bbbbbbbbbbbb\)/);
+assert.ok(!rtNotRebuiltHtml.includes("1 wrong"));
 console.log("Dragoman round-trip 3A byline passed.");
