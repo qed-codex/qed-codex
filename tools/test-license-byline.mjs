@@ -1,7 +1,7 @@
 import {readDirectoryProof} from "./read-directory-proof.mjs";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {escape, modulePage} from "../site/record.mjs";
+import {escape, modulePage, wantedPage} from "../site/record.mjs";
 
 const proof = readDirectoryProof();
 proof.repository = "https://github.com/qed-codex/qed-codex";
@@ -75,3 +75,20 @@ const rtNotRebuiltHtml = modulePage(proof, {...data, informalizations:[rtNotRebu
 assert.match(rtNotRebuiltHtml, /Dragoman round-trip \(2\/3 verified, 1 not rebuilt · reader deepseek\/deepseek-v4\.1-flash-1017 · rebuild bbbbbbbbbbbb\)/);
 assert.ok(!rtNotRebuiltHtml.includes("1 wrong"));
 console.log("Dragoman round-trip 3A byline passed.");
+
+const highDensityHtml = modulePage(proof, {...data, informalizations:[{...entry, prose_density:94}]});
+assert.match(highDensityHtml, /Prose density: 94%/);
+assert.ok(!highDensityHtml.includes("identifier-heavy"));
+
+const lowDensityHtml = modulePage(proof, {...data, informalizations:[{...entry, prose_density:76}]});
+assert.match(lowDensityHtml, /Prose density: 76% \(identifier-heavy\)/);
+
+const noDensityHtml = modulePage(proof, {...data, informalizations:[{...entry, prose_density:null}]});
+assert.ok(!noDensityHtml.includes("Prose density:"));
+console.log("Prose density byline passed.");
+
+const wantedDefault = wantedPage(proof, [{rank:1, package:"riemann-hypothesis", path:"src/Main.lean", cut:10, spine_rank:1}], 1, 1);
+assert.ok(wantedDefault.includes("Mathlib library modules are excluded; Most Wanted ranks proof-specific modules only."));
+const wantedPkg = wantedPage(proof, [{rank:1, package:"zeta23", path:"Zeta23/Main.lean", cut:null, spine_rank:null}], 1, 1, "zeta23");
+assert.ok(wantedPkg.includes("Mathlib library modules are excluded; Most Wanted ranks proof-specific modules only."));
+console.log("Most Wanted disclaimer passed.");

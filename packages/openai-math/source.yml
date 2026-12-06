@@ -1,6 +1,9 @@
 {
   "url": "https://github.com/openai/math",
-  "commit": "3344da59991ed94f9ba711217b29c1d760badfa6",
+  "commit": "231fff3d84657fd4e36282e32c099d048bbe6b68",
+  "previousCommits": [
+    "3344da59991ed94f9ba711217b29c1d760badfa6"
+  ],
   "repositoryFolder": "lean/",
   "sourceRoot": "",
   "credit": "OpenAI math repository",
@@ -12,6 +15,7 @@
   "proofFiles": [
     "proofs/openai-math/SubexponentialSAT/proof.yml",
     "proofs/openai-math/VPVNP/proof.yml",
-    "proofs/openai-math/MatrixExponent/proof.yml"
+    "proofs/openai-math/MatrixExponent/proof.yml",
+    "proofs/openai-math/SmoothPoincare/proof.yml"
   ]
 }
