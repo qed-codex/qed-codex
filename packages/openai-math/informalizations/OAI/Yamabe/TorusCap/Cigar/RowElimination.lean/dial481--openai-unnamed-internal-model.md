@@ -1,0 +1,47 @@
+---
+{
+  "module": "OAI/Yamabe/TorusCap/Cigar/RowElimination.lean",
+  "declarations": [],
+  "author": "dial481",
+  "writer": "OpenAI (unnamed internal model)",
+  "origin": "other-author",
+  "entry_type": "source-documentation",
+  "license": "Apache-2.0",
+  "copyright_status": "absent",
+  "source": "https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/TorusCap/Cigar/RowElimination.lean",
+  "source_commit": "231fff3d84657fd4e36282e32c099d048bbe6b68",
+  "kind": "ai"
+}
+---
+
+Documentation comments extracted from this file at [231fff3](https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/TorusCap/Cigar/RowElimination.lean). Any heading that names a declaration was added by QED Codex. The text is otherwise unchanged.
+
+
+# KernelElimination cap elimination
+
+We first show isolation modulo Dirichlet gauge. Then we show the decoupled
+product is an acyclic extension, yielding degree equality.
+
+
+ ## Isolation 
+
+### `locally_orbit`
+
+ Isolation modulo Dirichlet gauge from local invertibility of two augmented problems.
+Here `o` parametrizes a piece of the gauge orbit. 
+
+ ## Inserting a cap
+
+The gauge map extends by the chosen homomorphism ψ. The configuration map
+adds the reference solution z; the equation map adds zeros.
+
+
+ ## The additional gauge 
+
+### `mem`
+
+ Lie algebra membership in coordinates. 
+
+ ## The additional equation 
+
+ ## Orbit correspondence and degree 

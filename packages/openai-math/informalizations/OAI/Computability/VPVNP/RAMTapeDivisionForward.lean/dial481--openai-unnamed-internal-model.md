@@ -8,13 +8,13 @@
   "entry_type": "source-documentation",
   "license": "Apache-2.0",
   "copyright_status": "absent",
-  "source": "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Computability/VPVNP/RAMTapeDivisionForward.lean",
-  "source_commit": "3344da59991ed94f9ba711217b29c1d760badfa6",
+  "source": "https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Computability/VPVNP/RAMTapeDivisionForward.lean",
+  "source_commit": "231fff3d84657fd4e36282e32c099d048bbe6b68",
   "kind": "ai"
 }
 ---
 
-Documentation comments extracted from this file at [3344da5](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Computability/VPVNP/RAMTapeDivisionForward.lean). Any heading that names a declaration was added by QED Codex. The text is otherwise unchanged.
+Documentation comments extracted from this file at [231fff3](https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Computability/VPVNP/RAMTapeDivisionForward.lean). Any heading that names a declaration was added by QED Codex. The text is otherwise unchanged.
 
 
 # Forward scan of a restoring division step

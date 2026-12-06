@@ -8,13 +8,13 @@
   "entry_type": "source-documentation",
   "license": "Apache-2.0",
   "copyright_status": "absent",
-  "source": "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Computability/VPVNP/ParseOracleFlags.lean",
-  "source_commit": "3344da59991ed94f9ba711217b29c1d760badfa6",
+  "source": "https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Computability/VPVNP/ParseOracleFlags.lean",
+  "source_commit": "231fff3d84657fd4e36282e32c099d048bbe6b68",
   "kind": "ai"
 }
 ---
 
-Documentation comments extracted from this file at [3344da5](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Computability/VPVNP/ParseOracleFlags.lean). Any heading that names a declaration was added by QED Codex. The text is otherwise unchanged.
+Documentation comments extracted from this file at [231fff3](https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Computability/VPVNP/ParseOracleFlags.lean). Any heading that names a declaration was added by QED Codex. The text is otherwise unchanged.
 
 
 # A fixed flag table for the integer label coefficient oracle
@@ -36,7 +36,7 @@ of event tags work for every word `x` and every nominated exponent vector.
 
  At each coordinate the tally is the number of selected flags carrying that tag. 
 
-### `ParseEvent.grammarLabel`
+### `ParseEvent.grammarLabel?`
 
  Production label of an event in the finite rectangular table. A binary event
 outside the degree or split range has no label. 

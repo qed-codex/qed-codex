@@ -1,0 +1,30 @@
+---
+{
+  "module": "OAI/Yamabe/MomentMap/Calibration.lean",
+  "declarations": [],
+  "author": "dial481",
+  "writer": "OpenAI (unnamed internal model)",
+  "origin": "other-author",
+  "entry_type": "source-documentation",
+  "license": "Apache-2.0",
+  "copyright_status": "absent",
+  "source": "https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/MomentMap/Calibration.lean",
+  "source_commit": "231fff3d84657fd4e36282e32c099d048bbe6b68",
+  "kind": "ai"
+}
+---
+
+Documentation comments extracted from this file at [231fff3](https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Yamabe/MomentMap/Calibration.lean). Any heading that names a declaration was added by QED Codex. The text is otherwise unchanged.
+
+
+# Moment constraints in the companion calibration lemma
+
+This module encodes the moment constraints m_H = n = 0 from the
+companion paper. It proves invariance of the constraints and of the
+squared B-moment under the special unitary basis changes used below.
+
+
+### `value`
+
+ Complex-linear coefficients against the diagonal, raising and lowering
+basis (as opposed to the orthonormal Hermitian basis). 

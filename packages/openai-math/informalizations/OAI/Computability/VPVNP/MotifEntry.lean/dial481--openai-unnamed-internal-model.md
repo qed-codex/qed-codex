@@ -8,13 +8,13 @@
   "entry_type": "source-documentation",
   "license": "Apache-2.0",
   "copyright_status": "absent",
-  "source": "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Computability/VPVNP/MotifEntry.lean",
-  "source_commit": "3344da59991ed94f9ba711217b29c1d760badfa6",
+  "source": "https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Computability/VPVNP/MotifEntry.lean",
+  "source_commit": "231fff3d84657fd4e36282e32c099d048bbe6b68",
   "kind": "ai"
 }
 ---
 
-Documentation comments extracted from this file at [3344da5](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Computability/VPVNP/MotifEntry.lean). Any heading that names a declaration was added by QED Codex. The text is otherwise unchanged.
+Documentation comments extracted from this file at [231fff3](https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/OAI/Computability/VPVNP/MotifEntry.lean). Any heading that names a declaration was added by QED Codex. The text is otherwise unchanged.
 
 
 # Reading the entries of a grouped motif map
@@ -89,7 +89,7 @@ the position increment, low-bit conversion, doubling, and addition.
 
  Check a party's source and target ports, testing one copy at a time. 
 
-### `selectors`
+### `selectors?`
 
  Decode the anchor sequence, checking each tag against the fixed selector
 table. Once decoded, the array can be indexed when computing payload offsets. 

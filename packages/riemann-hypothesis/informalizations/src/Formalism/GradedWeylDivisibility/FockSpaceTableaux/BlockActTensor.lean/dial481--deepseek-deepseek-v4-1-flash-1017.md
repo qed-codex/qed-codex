@@ -1,0 +1,171 @@
+---
+module: "src/Formalism/GradedWeylDivisibility/FockSpaceTableaux/BlockActTensor.lean"
+declarations: ["Formalism.GradedWeylDivisibility.ldtensor_blockAct_comp", "Formalism.GradedWeylDivisibility.ldtensor_blockAct_blockEmb", "Formalism.GradedWeylDivisibility.block_action_tensor"]
+author: "dial481"
+writer: "deepseek/deepseek-v4.1-flash-1017"
+origin: "dragoman-roundtrip"
+kind: "ai"
+source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
+license: "CC-BY-4.0"
+roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "b05d604ef83efe5b4c07e1f5ac9f8732aa5605fe38b9e41e8e19ccc9b2715f91", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 3, "undecided": 0, "verified": 3, "wrong": 0}
+---
+
+# Setting
+
+The module lies in the namespace `Formalism.GradedWeylDivisibility` and in a `noncomputable section`; it opens `MvPolynomial`. There are no section variables, typeclass assumptions, or notation declared once for all. Each theorem quantifies its own parameters.
+
+In D1 and D2, `K` and `S` are universe-polymorphic types, `k` and `n` are natural numbers, and `K` is assumed to be a commutative ring. In D3, the proposition `BlockActTensor` quantifies `R`, `K`, and `S` as types in `Type` (that is, Type 0), not in arbitrary universes; `R` and `K` are commutative rings, `K` is an `R`-algebra, and `S` is a finite type.
+
+## D1. `Formalism.GradedWeylDivisibility.ldtensor_blockAct_comp`
+
+Let `K` be a commutative ring, let `S` be a type, let `k` and `n` be natural numbers, let
+
+$$
+g : S \to \operatorname{Matrix}(\operatorname{Fin} k,\operatorname{Fin} k,K),
+$$
+
+and let $s\in S$. The explicit parameters are `K`, `g`, and `s`; the parameters `S`, `k`, and `n` are implicit. The theorem states the equality of `K`-algebra homomorphisms
+
+$$
+\operatorname{blockAct}_K(g)\circ \operatorname{blockEmb}_K(s)
+=
+\operatorname{blockEmb}_K(s)\circ \operatorname{rowAct}_K(g(s))
+$$
+
+from
+
+$$
+K[X_{i,j}\mid i\in \operatorname{Fin} k,\ j\in \operatorname{Fin} n]
+$$
+
+to
+
+$$
+K[X_{s,i,j}\mid s\in S,\ i\in \operatorname{Fin} k,\ j\in \operatorname{Fin} n].
+$$
+
+Here composition on the left means applying the right-hand map first.
+
+The proof uses `MvPolynomial.algHom_ext`: it suffices to check equality on polynomial variables. For a variable indexed by $v=(i,j)\in \operatorname{Fin} k\times \operatorname{Fin} n$, the left-hand side first sends it by `blockEmb` to the variable indexed by $(s,(i,j))$, and then applies `blockAct`, giving
+
+$$
+\sum_{b\in \operatorname{Fin} k} g(s)_{i,b}\, X_{(s,(b,j))}.
+$$
+
+The right-hand side first applies `rowAct` with matrix $g(s)$, giving
+
+$$
+\sum_{b\in \operatorname{Fin} k} g(s)_{i,b}\, X_{(b,j)},
+$$
+
+and then `blockEmb` sends this to the same sum
+
+$$
+\sum_{b\in \operatorname{Fin} k} g(s)_{i,b}\, X_{(s,(b,j))}.
+$$
+
+The proof unfolds the definitions of `blockEmb`, `blockAct`, and `rowAct`, uses that sums are preserved, and uses that constants are preserved under renaming.
+
+## D2. `Formalism.GradedWeylDivisibility.ldtensor_blockAct_blockEmb`
+
+Let `K` be a commutative ring, let `S` be a type, let `k` and `n` be natural numbers, let
+
+$$
+g : S \to \operatorname{Matrix}(\operatorname{Fin} k,\operatorname{Fin} k,K),
+$$
+
+let $s\in S$, and let
+
+$$
+F\in K[X_{i,j}\mid i\in \operatorname{Fin} k,\ j\in \operatorname{Fin} n].
+$$
+
+The explicit parameters are `K`, `g`, `s`, and `F`; the parameters `S`, `k`, and `n` are implicit. The theorem states the pointwise equality
+
+$$
+\operatorname{blockAct}_K(g)\bigl(\operatorname{blockEmb}_K(s)(F)\bigr)
+=
+\operatorname{blockEmb}_K(s)\bigl(\operatorname{rowAct}_K(g(s))(F)\bigr).
+$$
+
+The proof applies the equality of algebra homomorphisms from D1 to the polynomial $F$, using `AlgHom.congr_fun`.
+
+## D3. `Formalism.GradedWeylDivisibility.block_action_tensor`
+
+The theorem `block_action_tensor` has no explicit parameters. It asserts the proposition `BlockActTensor`.
+
+Unfolding `BlockActTensor`, the statement is as follows. For all types $R,K$ in `Type` (Type 0) with commutative ring structures, for every $R$-algebra structure on $K$, for every finite type $S$, for all natural numbers $k,n$, and for every
+
+$$
+g : S \to \operatorname{Matrix}(\operatorname{Fin} k,\operatorname{Fin} k,K),
+$$
+
+the following two assertions hold.
+
+1. For every $s\in S$ and every
+
+$$
+F\in K[X_{i,j}\mid i\in \operatorname{Fin} k,\ j\in \operatorname{Fin} n],
+$$
+
+one has
+
+$$
+\operatorname{blockAct}_K(g)\bigl(\operatorname{blockEmb}_K(s)(F)\bigr)
+=
+\operatorname{blockEmb}_K(s)\bigl(\operatorname{rowAct}_K(g(s))(F)\bigr).
+$$
+
+2. For every pair of families
+
+$$
+M,M' : S \to \operatorname{Submodule}_R\bigl(K[X_{i,j}\mid i\in \operatorname{Fin} k,\ j\in \operatorname{Fin} n]\bigr),
+$$
+
+if for every $s\in S$ and every $F\in M_s$ one has
+
+$$
+\operatorname{rowAct}_K(g(s))(F)\in M'_s,
+$$
+
+then for every
+
+$$
+P\in \operatorname{tensorLat}_{R,K}(M)
+$$
+
+one has
+
+$$
+\operatorname{blockAct}_K(g)(P)\in \operatorname{tensorLat}_{R,K}(M').
+$$
+
+Here `tensorLat` is the submodule generated by finite products of block embeddings, as in the reference material.
+
+The proof introduces $R,K,S,k,n,g$ and constructs the conjunction. The first component is proved for each $s$ and $F$ directly from D2.
+
+For the second component, fix families $M,M'$ and assume pointwise that `rowAct` with $g(s)$ maps $M_s$ into $M'_s$. One proves by `Submodule.span_induction` that every element of `tensorLat` for $M$ is mapped by `blockAct` into `tensorLat` for $M'$.
+
+- Generator case: a generator of `tensorLat` for $M$ has the form
+  
+
+$$
+\prod_{s\in S} \operatorname{blockEmb}_K(s)(F_s),
+$$
+
+  where $F_s\in M_s$ for all $s$. Applying `blockAct` distributes over the finite product. By D2, each factor becomes
+  
+
+$$
+\operatorname{blockEmb}_K(s)\bigl(\operatorname{rowAct}_K(g(s))(F_s)\bigr).
+$$
+
+  Since $\operatorname{rowAct}_K(g(s))(F_s)\in M'_s$, the resulting product is a generator of `tensorLat` for $M'$, hence lies in its span.
+
+- Zero case: `blockAct` sends zero to zero, and zero lies in every submodule.
+
+- Addition case: `blockAct` is additive, and `tensorLat` for $M'$ is closed under addition.
+
+- Scalar multiplication case: for a scalar $a\in R$, one rewrites $a\cdot x$ using the image of $a$ in $K$, uses that `blockAct` is $K$-linear to move this scalar through, rewrites back to $a\cdot \operatorname{blockAct}(x)$, and applies closure of `tensorLat` for $M'$ under scalar multiplication together with the induction hypothesis.
+
+Thus both components of `BlockActTensor` hold.
