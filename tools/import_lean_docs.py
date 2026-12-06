@@ -18,10 +18,10 @@ from check_informalization_pr import note_key, read_note
 # Skip ordinary comments, line comments, quoted literals and escaped identifiers.
 MARK = re.compile(r'/-|--|"(?:\\.|[^"\\])*"|«[^»]*»|\'(?:\\.|[^\'\\\n])\'', re.S)
 NEST = re.compile(r"/-|-/")
-IDENT = r"(?:«[^»]+»|[^\W\d][\w'₀-₉.]*)(?:\.«[^»]+»)*"
+IDENT = r"(?:«[^»]+»|[^\W\d][\w'₀-₉?!.]*)(?:\.«[^»]+»)*"
 CMD = re.compile(
     r"(?:(?:private|protected|local|noncomputable|partial|unsafe|public|nonrec|scoped)\s+)*"
-    r"(?:theorem|lemma|def|abbrev|instance|structure|class|inductive|axiom|opaque|alias)\s+("
+    r"(?:theorem|lemma|def|irreducible_def|abbrev|instance|structure|class|inductive|axiom|opaque|alias|simproc_decl|register_simp_attr)\s+("
     + IDENT
     + r")"
 )
@@ -29,7 +29,7 @@ NOTATION = re.compile(
     r"(?:local\s+|scoped\s+)?(?:notation|syntax|macro)\s*\(name\s*:=\s*(" + IDENT + r")\)"
 )
 STRUCT = re.compile(
-    r"^([ \t]*)(?:@\[[^]\n]+\][ \t]*)*(?:(?:private|protected)\s+)?(?:structure|class|inductive)\s+(" + IDENT + r")",
+    r"^([ \t]*)(?:@\[[^]\n]+\][ \t]*)*(?:(?:private|protected|public)\s+)?(?:structure|class|inductive)\s+(" + IDENT + r")",
     re.M,
 )
 FIELD = re.compile(r"(?:protected\s+)?(?:[({\[]\s*)?(" + IDENT + r")\s*(?=:(?!=)|[({\[⦃])")
@@ -125,13 +125,17 @@ def scan(source):
                 if len(signature) == 2:
                     notes.append((" ".join(signature[0].split()), text))
                     continue
-            macro = re.match(r'(?:local\s+|scoped\s+)?macro\s+"([^"\n]+)"', code[offset:limit])
+            macro = re.match(r'(?:local\s+|scoped\s+)?(?:macro|syntax|elab)\s+&?"([^"\n]+)"', code[offset:limit])
             if macro:
                 notes.append((macro[1].strip(), text))
                 continue
-            infix = re.match(r'(?:infix[lr]?|prefix|postfix):\d+\s+"([^"\n]+)"\s*=>', code[offset:limit])
+            infix = re.match(r'(?:local\s+|scoped\s+)?(?:infix[lr]?|prefix|postfix):\d+\s+"([^"\n]+)"\s*=>', code[offset:limit])
             if infix:
                 notes.append((infix[1].strip(), text))
+                continue
+            notation = re.match(r'(?:local\s+|scoped\s+)?notation(?::\d+)?\s+[^"\n]*"([^"\n]+)"', code[offset:limit])
+            if notation:
+                notes.append((notation[1].strip(), text))
                 continue
             # Fields and constructors belong to the closest enclosing type.
             constructor = re.match(r"\|\s*(" + IDENT + r")", code[offset:limit])

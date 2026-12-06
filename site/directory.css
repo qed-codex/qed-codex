@@ -307,6 +307,26 @@ main[data-board] .record-list li > div > a { display: block; max-width: 100%; ov
 
 .import-register { max-width: 100%; overflow-x: auto; }
 .import-register code { overflow-wrap: anywhere; }
+.ablation-table { max-width: 100%; overflow-x: auto; margin-top: 1rem; }
+.ablation-table table { width: 100%; border-collapse: collapse; font-size: .9rem; line-height: 1.4; }
+.ablation-table thead th {
+  padding: .5rem .45rem;
+  color: var(--muted);
+  font: 600 .85rem/1.35 var(--sans);
+  text-align: start;
+  vertical-align: bottom;
+  border-bottom: 2px solid var(--rule);
+  white-space: nowrap;
+}
+.ablation-table tbody :is(th, td) {
+  padding: .45rem;
+  text-align: start;
+  vertical-align: top;
+  border-bottom: 1px solid var(--rule);
+}
+.ablation-table tbody th { font-weight: 600; }
+.ablation-table .num { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ablation-table code { overflow-wrap: anywhere; }
 
 .informalization pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .proof-comparison { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
@@ -356,7 +376,7 @@ main[data-board] .record-list li > div > a { display: block; max-width: 100%; ov
     align-items: baseline;
     gap: .5rem 1.5rem;
   }
-  main:not([data-board], :has(.proof-index, .proof-comparison, .module-record, .declaration-record, .proof-page, .home-intro, .about-page, .import-register)) > * {
+  main:not([data-board], :has(.proof-index, .proof-comparison, .module-record, .declaration-record, .proof-page, .home-intro, .about-page, .import-register, .ablation-table)) > * {
     max-inline-size: min(72rch, 47rem);
   }
   .proof-index :is(th, td):first-child { padding-inline-start: 0; }

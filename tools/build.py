@@ -19,6 +19,7 @@ from submission_order import submission_order
 from check_informalization_pr import InvalidInformalization, note_key, read_note
 from informalizations import agreement_json
 from note_headings import index_headings
+from prose_density import compute_prose_density
 from statement_links import DECLS_SHA, unlinked_cards
 from urllib.parse import urlsplit
 from seed import PROOF, rows, verify_version
@@ -219,12 +220,13 @@ def populate(repo, release, working, issue_data):
                                          import_config=import_configs.get(package))
         mid = package_paths[package, meta["module"]]
         source_commit = packages[package]["commit"]
+        allowed_commits = {source_commit, *packages[package].get("previousCommits", ())}
         folder = old_root if note.is_relative_to(old_root) else root / package / "informalizations"
         author_path = folder / meta["module"] / (note_key(meta["author"], meta["writer"]) + ".md")
         names = meta["declarations"]
         if (
             note != author_path
-            or meta["source_commit"] != source_commit
+            or meta["source_commit"] not in allowed_commits
             or not isinstance(names, list)
             or not all((mid, n) in ids for n in names)
         ):
@@ -233,9 +235,15 @@ def populate(repo, release, working, issue_data):
             fragment, headings = index_headings(body, fragment, note.stem)
             db.executemany("INSERT INTO note_headings(module,name,lookup,anchor) VALUES(?,?,?,?)",
                            ((mid, *heading) for heading in headings))
+        entry_type = meta.get("entry_type", "informalization")
+        density = (
+            compute_prose_density(body, names)
+            if entry_type == "informalization" and meta["license"] != "with-permission"
+            else None
+        )
         db.execute(
-            """INSERT INTO informalizations(module,author,kind,writer,origin,submitted_order,license,source_commit,declarations_json,source_url,body,informalization_html,agrees_with_json,roundtrip_json,copyright,entry_type,license_source,notice,changes)
-               VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+            """INSERT INTO informalizations(module,author,kind,writer,origin,submitted_order,license,source_commit,declarations_json,source_url,body,informalization_html,agrees_with_json,roundtrip_json,prose_density,copyright,entry_type,license_source,notice,changes)
+               VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             (
                 mid,
                 meta["author"],
@@ -244,15 +252,16 @@ def populate(repo, release, working, issue_data):
                 meta["origin"],
                 order[note.as_posix()],
                 meta["license"],
-                source_commit,
+                meta["source_commit"],
                 json.dumps(names, ensure_ascii=False, separators=(",", ":")),
                 meta.get("source"),
                 body.strip(),
                 fragment,
                 agreement_json(note, meta.get("agrees_with", {}), ledger_hashes),
                 json.dumps(meta["roundtrip"], ensure_ascii=False, sort_keys=True, separators=(",", ":")) if "roundtrip" in meta else None,
+                density,
                 "" if meta.get("copyright_status") == "absent" else meta.get("copyright"),
-                meta.get("entry_type", "informalization"),
+                entry_type,
                 meta.get("license_source"), meta.get("notice"), meta.get("changes"),
             ),
         )

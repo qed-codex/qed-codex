@@ -17,6 +17,57 @@ from fixtures import bind_numbered, parameters
 from statement_links import unlinked_cards
 
 
+FEATURED_SPINE_MODULES = [
+    "src/ReciprocityTheory/ReductiveGroups/ArithmeticGeometry/BirationalGeometry/ToroidalCompactification/UniformisationConclusion.lean",
+    "src/ReciprocityTheory/ReductiveGroups/ArithmeticGeometry/BirationalGeometry/ToroidalCompactification/IsLieBasis.lean",
+    "src/Formalism/LocalToGlobal/BesselHermitianTheta/DefsReal.lean",
+    "src/Development/AbelianVarietyTheory/Definitions/TwistedInnerProducts/IsSubquotientDetRepParInd.lean",
+    "src/Formalism/SharpRestriction/CuspSpanNormBounds/FractionFieldToGenericStalkAlgebraMapEq.lean",
+]
+
+
+def load_ablation_report():
+    folder = Path("reports/ablation-50")
+    data = json.loads((folder / "results_50.json").read_text(encoding="utf-8"))
+    by_key = {}
+    for module, conditions in data["results"].items():
+        key = (module.rsplit(".", 1)[-1], conditions["A"]["targets_total"])
+        by_key[key] = module
+    rows = []
+    for line in (folder / "README.md").read_text(encoding="utf-8").splitlines():
+        match = re.match(
+            r"^\|\s*(\d+)\s*\|\s*`([^`]+)`\s*\|\s*(\w+)\s*\|\s*(\d+)\s*\|\s*(\d+)\s*\|\s*`([^`]+)`\s*\|",
+            line,
+        )
+        if not match:
+            continue
+        index, short, tier, rank, targets, partner = (
+            int(match[1]), match[2], match[3], int(match[4]), int(match[5]), match[6],
+        )
+        module = by_key[(short, targets)]
+        entry = data["results"][module]
+        rows.append({
+            "index": index,
+            "module": module,
+            "short": short,
+            "path": "src/" + module.replace(".", "/") + ".lean",
+            "tier": tier,
+            "rank": rank,
+            "targets": targets,
+            "partner": partner,
+            "A": entry["A"],
+            "B": entry["B"],
+            "C": entry["C"],
+        })
+    return {
+        "meta": data["meta"],
+        "updated_utc": data["updated_utc"],
+        "aggregates": data["aggregates"],
+        "rows": rows,
+        "source_url": "https://github.com/qed-codex/dragoman-bench/tree/main/results/ablation-50",
+    }
+
+
 def proof_index_rows(db):
     # Aggregate entries per module first. A shared module counts once for each proof that uses it.
     return [dict(row) for row in db.execute("""
@@ -222,5 +273,6 @@ def render(database, stage, base_url=None, preview_probe=False, *, database_sour
         part for part in env.get("LD_LIBRARY_PATH", "").split(os.pathsep)
         if part and not Path(part).resolve().is_relative_to(runtimes)
     )
+    ablation = load_ablation_report()
     subprocess.run(["node", "tools/prerender.mjs", str(stage)], check=True, text=True, env=env,
-                   input=json.dumps({**config, "catalogue": catalogue, "proofRows": proof_rows, "totals": totals, "settings": settings, "baseURL": base_url, "previewProbe": preview_probe, "imports": imports, "records": records, "extra": extra, "board": board, "unmatched": unmatched}, ensure_ascii=False))
+                   input=json.dumps({**config, "catalogue": catalogue, "proofRows": proof_rows, "totals": totals, "settings": settings, "baseURL": base_url, "previewProbe": preview_probe, "imports": imports, "records": records, "extra": extra, "board": board, "unmatched": unmatched, "ablation": ablation, "featuredSpine": FEATURED_SPINE_MODULES}, ensure_ascii=False))

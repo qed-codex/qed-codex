@@ -1,18 +1,23 @@
 {
   "package": "openai-math",
   "repository": "https://github.com/openai/math",
-  "commit": "3344da59991ed94f9ba711217b29c1d760badfa6",
+  "commit": "231fff3d84657fd4e36282e32c099d048bbe6b68",
+  "previousCommits": [
+    "3344da59991ed94f9ba711217b29c1d760badfa6"
+  ],
   "folder": "lean",
   "roots": [
     "OAI/Algorithms/SubexponentialSAT/SqrtLogSpace/Final.lean",
     "OAI/Computability/VPVNP/ClassSeparation.lean",
-    "OAI/LinearAlgebra/SpectralBooks/ExactExponent.lean"
+    "OAI/LinearAlgebra/SpectralBooks/ExactExponent.lean",
+    "OAI/Geometry/SmoothPoincare.lean"
   ],
   "extraModules": [
     "ComparatorChallenges/VPVNP.lean",
     "ComparatorChallenges/SubexponentialSAT.lean",
     "OAI/Algorithms/SubexponentialSAT/Main.lean",
-    "ComparatorChallenges/MatrixExponent.lean"
+    "ComparatorChallenges/MatrixExponent.lean",
+    "ComparatorChallenges/SmoothPoincare.lean"
   ],
   "submitter": "dial481",
   "authors": [
@@ -31,5 +36,5 @@
       "Note from QED Codex: the notes below name results of Kirill Khoruzhii. [Lemmata entry (CC BY 4.0)](https://github.com/ZIB-IOL/lemmata/blob/a2dd430f283febd755a6ee6932d0b0fdabfb330c/docs/crossing-decomposition/index.md)"
     ]
   },
-  "archiveSha256": "ac15ef219228bb8e2e2331eb0231d7d36f6e9ec6066bf14d36027e480158e1be"
+  "archiveSha256": "583d1554a06e5ee59b22fdd3dd1b5ef7794ac99ea9c8ba19780dc7e7d1462082"
 }

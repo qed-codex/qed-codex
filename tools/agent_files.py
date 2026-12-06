@@ -102,7 +102,7 @@ def write_agent_files(db, stage, proof, settings, samples, module_pages, base_ur
     entries = []
     for row in db.execute("""
         SELECT m.package, m.path AS module, i.writer, i.kind, i.origin, i.author,
-               i.license, i.copyright, i.license_source, i.notice, i.changes, i.source_commit, i.declarations_json, i.roundtrip_json
+               i.license, i.copyright, i.license_source, i.notice, i.changes, i.source_commit, i.declarations_json, i.roundtrip_json, i.prose_density
         FROM informalizations AS i JOIN modules AS m ON i.module = m.id
         WHERE i.entry_type='informalization'
         ORDER BY m.package, m.path, i.submitted_order, i.author, i.writer
@@ -115,6 +115,8 @@ def write_agent_files(db, stage, proof, settings, samples, module_pages, base_ur
         rt_raw = entry.pop("roundtrip_json", None)
         if rt_raw:
             entry["roundtrip"] = json.loads(rt_raw)
+        if entry.get("prose_density") is None:
+            entry.pop("prose_density", None)
         entry["page"] = site_root + module_pages[package, module] + "#informalization-" + quote(key)
         if entry["license"] != "with-permission":
             # An uncommitted local draft has a prospective main address until it lands.

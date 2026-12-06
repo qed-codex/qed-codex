@@ -1,0 +1,25 @@
+{
+  "id": "openai-math/SmoothPoincare",
+  "title": "The smooth Poincaré conjecture fails in dimension four",
+  "artifacts": "proofs/openai-math/SmoothPoincare/source",
+  "declaration": "OAI.Geometry.SmoothPoincare.smooth_dimension_four_false",
+  "root": "OAI/Geometry/SmoothPoincare.lean",
+  "statement": "ComparatorChallenges/SmoothPoincare.lean",
+  "solution": "OAI/Geometry/SmoothPoincare.lean",
+  "scope": "docs/381.md",
+  "family": true,
+  "familyTitle": "Exotic four-spheres and the smooth Poincaré conjecture",
+  "members": "proofs/openai-math/SmoothPoincare/modules.txt",
+  "verificationRecords": [
+    {
+      "title": "Comparator challenges (PR #7 notes Lean and Comparator were not run during PR preparation)",
+      "who": "OpenAI",
+      "address": "https://github.com/openai/math/blob/231fff3d84657fd4e36282e32c099d048bbe6b68/lean/ComparatorChallenges/README.md"
+    }
+  ],
+  "assetHashes": {
+    "config.json": "bf2f83528425d6c2919d3ac4679e009a8bea0f13a29d701456c86acda8fee922",
+    "scope.md": "9eb15c9142145f468c8cb1c55a0bc488ce0315aac3bacda8e0bc0d06045350f9",
+    "statement.lean": "4d225bf90f2a537dea6251463f1545e423ca1bb40525828a15451dc45a2a8822"
+  }
+}

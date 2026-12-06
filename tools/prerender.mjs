@@ -9,7 +9,7 @@ import {
 process.stdin.setEncoding("utf8");
 let input = "";
 for await (const chunk of process.stdin) input += chunk;
-const { proof, imports, catalogue, proofRows, totals, samples, records, extra, board, wantedCount, unmatched, settings, baseURL, previewProbe } = JSON.parse(input);
+const { proof, imports, catalogue, proofRows, totals, samples, records, extra, board, wantedCount, unmatched, settings, baseURL, previewProbe, ablation, featuredSpine = [] } = JSON.parse(input);
 const out = process.argv[2];
 const sitemap = [];
 
@@ -60,14 +60,18 @@ const projectLinks = catalogue.map(p =>
   `<li><a href="/proofs/${escape(p.package)}/">${p.titleHTML}</a><span>Formalization: <a href="${escape(p.creditSource)}">${escape(p.listCredit ?? p.credit)}</a> · ${p.moduleCount.toLocaleString("en-US")} modules</span></li>`
 ).join("");
 const number = n => n.toLocaleString("en-US");
+const featuredLinks = '<ul class="sample-links">' + featuredSpine.map(path =>
+  `<li><a href="${escape(route("module", path, "riemann-hypothesis"))}"><code>${identifier(title("module", path))}</code></a></li>`
+).join("") + "</ul>";
 const home = `<div class="home-intro"><h1>Search the proofs</h1><p>QED Codex presents informalizations of machine-written proofs by people and autoinformalizations by AI, side by side.</p>
 <p>${number(totals.proofs)} proofs · ${number(totals.files)} Lean files · ${number(totals.declarations)} declarations · <a href="/about/#sources">${number(totals.statements)} statements reused with permission</a> · ${number(totals.contributed)} contributed informalizations</p></div>
 <form class="search-box" role="search"><label for="term">Lean name or module path</label><input id="term" type="search" autocomplete="off" placeholder="e.g. anyGeometry">
 <button type="submit">Search everywhere</button></form><div id="matches" aria-live="polite"></div>
 <nav aria-labelledby="proofs-heading"><h2 id="proofs-heading">Proofs</h2><ul class="proof-list">${projectLinks}</ul><a href="/proofs/">All proofs</a></nav>
+<section><h2>Featured spine modules</h2><p>High-centrality modules on the Riemann Hypothesis proof spine with full or partial round-trip verified informalizations.</p>${featuredLinks}</section>
 <section><h2>Example modules from the Riemann Hypothesis proof</h2>${sampleLinks(samples.filter(s => s.type === "module"))}</section>
 <section><h2>Example declarations from the Riemann Hypothesis proof</h2>${sampleLinks(samples.filter(s => s.type === "declaration"))}</section>
-<nav class="directory-tools"><a href="/wanted/">Most-wanted informalizations</a> · <a href="/sql/">SQL console</a> · <a href="/unmatched/">Unmatched statements</a> · <a href="/llms.txt">Guide for AI agents</a></nav>`;
+<nav class="directory-tools"><a href="/wanted/">Most-wanted informalizations</a> · <a href="/ablation/">50-module ablation</a> · <a href="/sql/">SQL console</a> · <a href="/unmatched/">Unmatched statements</a> · <a href="/llms.txt">Guide for AI agents</a></nav>`;
 await page("/", "Search the proofs", "Browse registered Lean proofs or search for a module or declaration.", home);
 const proofsById = new Map(catalogue.map(p => [p.package, p]));
 const indexHeaders = [
@@ -276,7 +280,7 @@ for (const p of catalogue.filter(p => p.material)) {
       '</a> · <a href="/proofs/' + p.sourceKey + '/">' + p.sourceKey + '</a></p>' + sourceTerms(p.sourceKey) + adaptation,
       roleLink('Root',p.root) + roleLink('Statement module',p.statement) + roleLink('Solution module',p.solution) + statement +
       material('Comparator configuration', 'config.json',root + p.statement.replace(/\.lean$/, '.json')) +
-      material(p.family ? 'Family scope note · Euclidean tensor geometry and its applications to complexity and combinatorics' : 'Scope note','scope.md',root + p.scope),
+      material(p.familyTitle ? 'Family scope note · ' + p.familyTitle : p.family ? 'Family scope note · Euclidean tensor geometry and its applications to complexity and combinatorics' : 'Scope note','scope.md',root + p.scope),
       proofReferences(p) + (other ? compareLink(other.package) : "") + wantedLink(p.sourceKey),
       '<section><h2>Modules (' + p.moduleCount + ')</h2>' + moduleGroups(p.modules,p.sourceKey) + '</section>',
     ), {attrs:'data-static-page="true"'});
@@ -349,6 +353,45 @@ await page("/about/", "About QED Codex", "Sources, licenses, contribution guidel
   (await readFile("tools/templates/about.html","utf8")).replaceAll("{{repository}}",ledger)
     .replaceAll("{{email}}",escape(settings.contact_email)).replace("{{formalization}}",formalization(proof))
     .replace("{{kernel}}",kernelCredit(proof)), {attrs:'data-static-page="true"'});
+if (ablation) {
+  const { meta, updated_utc: updatedUtc, aggregates, rows, source_url: sourceUrl } = ablation;
+  const { A, B, C } = aggregates.conditions;
+  const gapB = aggregates.gap_A_minus_B;
+  const gapC = aggregates.gap_A_minus_C;
+  const pct = v => Number(v).toFixed(2) + "%";
+  const signedPct = v => (Number(v) >= 0 ? "+" : "") + Number(v).toFixed(2) + "%";
+  const aggRows = [
+    ["Completed modules", `${A.completed}/50`, `${B.completed}/50`, `${C.completed}/50`, "—", "—"],
+    ["Mean statement%", pct(A.mean_statement_pct), pct(B.mean_statement_pct), pct(C.mean_statement_pct), signedPct(gapB.mean_statement_pct), signedPct(gapC.mean_statement_pct)],
+    ["Median statement%", pct(A.median_statement_pct), pct(B.median_statement_pct), pct(C.median_statement_pct), signedPct(gapB.median_statement_pct), signedPct(gapC.median_statement_pct)],
+    ["Mean kernel%", pct(A.mean_kernel_pct), pct(B.mean_kernel_pct), pct(C.mean_kernel_pct), signedPct(gapB.mean_kernel_pct), signedPct(gapC.mean_kernel_pct)],
+    ["Median kernel%", pct(A.median_kernel_pct), pct(B.median_kernel_pct), pct(C.median_kernel_pct), signedPct(gapB.median_kernel_pct), signedPct(gapC.median_kernel_pct)],
+    ["Mean full%", pct(A.mean_full_pct), pct(B.mean_full_pct), pct(C.mean_full_pct), signedPct(gapB.mean_full_pct), signedPct(gapC.mean_full_pct)],
+    ["Median full%", pct(A.median_full_pct), pct(B.median_full_pct), pct(C.median_full_pct), signedPct(gapB.median_full_pct), signedPct(gapC.median_full_pct)],
+    ["Module verified rate", pct(A.verified_rate_pct), pct(B.verified_rate_pct), pct(C.verified_rate_pct), signedPct(gapB.verified_rate_pct), signedPct(gapC.verified_rate_pct)],
+    ["Declaration correct%", pct(A.decl_correct_pct), pct(B.decl_correct_pct), pct(C.decl_correct_pct), signedPct(gapB.decl_correct_pct), signedPct(gapC.decl_correct_pct)],
+    ["Verified modules", `${A.verified_count}/50`, `${B.verified_count}/50`, `${C.verified_count}/50`, "—", "—"],
+  ].map(([label, a, b, c, gb, gc]) =>
+    `<tr><th scope="row">${escape(label)}</th><td class="num">${escape(a)}</td><td class="num">${escape(b)}</td><td class="num">${escape(c)}</td><td class="num">${escape(gb)}</td><td class="num">${escape(gc)}</td></tr>`
+  ).join("");
+  const roundHalfEven = v => {
+    const n = Number(v);
+    const f = Math.floor(n);
+    const d = n - f;
+    if (Math.abs(d - 0.5) < 1e-12) return f % 2 === 0 ? f : f + 1;
+    return Math.round(n);
+  };
+  const cell = entry => `${roundHalfEven(entry.statement_pct)}/${roundHalfEven(entry.kernel_pct)}/${roundHalfEven(entry.full_pct)} (${entry.verified ? "PASS" : "fail"})`;
+  const moduleRows = rows.map(r =>
+    `<tr><td class="num">${r.index}</td><th scope="row"><a href="${escape(route("module", r.path, "riemann-hypothesis"))}"><code>${escape(r.short)}</code></a></th><td>${escape(r.tier)}</td><td class="num">${number(r.rank)}</td><td class="num">${number(r.targets)}</td><td><code>${escape(r.partner)}</code></td><td class="num">${escape(cell(r.A))}</td><td class="num">${escape(cell(r.B))}</td><td class="num">${escape(cell(r.C))}</td></tr>`
+  ).join("");
+  const ablationBody = `<h1>50-Module A/B/C Round-Trip Ablation</h1>
+<p>Controlled evaluation of blind Lean 4 reconstruction on 50 modules from the pinned Riemann Hypothesis proof (<code>${escape(meta.project_commit.slice(0, 12))}</code>), comparing a real mathematical account (A), no account (B), and a mismatched account from another module (C).</p>
+<p>Reformalizer: <code>${escape(meta.model)}</code> · Grader revision: <code>${escape(meta.grader_revision)}</code> · Updated: <time datetime="${escape(updatedUtc)}">${escape(updatedUtc)}</time> · <a href="${escape(sourceUrl)}">Raw results in dragoman-bench</a></p>
+<section><h2>Aggregate comparison</h2><div class="ablation-table"><table><thead><tr><th scope="col">Metric</th><th scope="col" class="num">A (Real)</th><th scope="col" class="num">B (No Account)</th><th scope="col" class="num">C (Wrong Account)</th><th scope="col" class="num">Gap A − B</th><th scope="col" class="num">Gap A − C</th></tr></thead><tbody>${aggRows}</tbody></table></div></section>
+<section><h2>Per-module results (stmt% / kernel% / full%)</h2><div class="ablation-table"><table><thead><tr><th scope="col" class="num">#</th><th scope="col">Module</th><th scope="col">Tier</th><th scope="col" class="num">Rank</th><th scope="col" class="num">Targets</th><th scope="col">Wrong partner (C)</th><th scope="col" class="num">A (Real)</th><th scope="col" class="num">B (No Account)</th><th scope="col" class="num">C (Wrong Account)</th></tr></thead><tbody>${moduleRows}</tbody></table></div></section>`;
+  await page("/ablation/", "50-Module A/B/C Ablation", "Aggregate and per-module round-trip reconstruction scores across real, missing, and mismatched accounts.", ablationBody, {attrs:'data-static-page="true"'});
+}
 await page("/404.html","Page not found","This address has no directory page.",
   '<h1>Page not found</h1><p><a href="/">Search the directory</a></p>', {attrs:'data-static-page="true"', noindex:true,indexable:false});
 if (baseURL) {

@@ -251,10 +251,12 @@ def note_parts(content, *, maintainer, import_config=None):
             raise InvalidInformalization("published text requires " + ", ".join(sorted(missing)))
     if "copyright_status" in meta:
         cfg = import_config or {}
+        allowed_commits = {cfg.get("commit"), *(cfg.get("previousCommits", ()) if maintainer else ())} - {None}
+        matched_commit = meta["source_commit"] if meta["source_commit"] in allowed_commits else None
         if not (maintainer and meta["copyright_status"] == cfg.get("copyrightStatus") == "absent"
                 and "copyright" not in meta and meta.get("entry_type") == "source-documentation"
-                and meta["license"] == cfg.get("license") and meta["source_commit"] == cfg.get("commit")
-                and meta.get("source") == f"{cfg['repository']}/blob/{cfg['commit']}/{cfg['folder']}/{quote(meta['module'])}"):
+                and meta["license"] == cfg.get("license") and matched_commit is not None
+                and meta.get("source") == f"{cfg['repository']}/blob/{matched_commit}/{cfg['folder']}/{quote(meta['module'])}"):
             raise InvalidInformalization("missing copyright must be confirmed by the pinned source import")
     elif meta["license"] in {"Apache-2.0", "MIT"} and "copyright" not in meta:
         raise InvalidInformalization("this import requires its original copyright line")

@@ -24,6 +24,7 @@ CREATE TABLE informalizations (
   declarations_json TEXT NOT NULL, source_url TEXT, body TEXT NOT NULL, informalization_html TEXT NOT NULL,
   agrees_with_json TEXT NOT NULL DEFAULT '{}',
   roundtrip_json TEXT,
+  prose_density INTEGER CHECK (prose_density IS NULL OR (prose_density >= 0 AND prose_density <= 100)),
   copyright TEXT, license_source TEXT, notice TEXT, changes TEXT,
   entry_type TEXT NOT NULL DEFAULT 'informalization' CHECK (entry_type IN ('informalization','source-documentation')),
   CHECK (entry_type!='source-documentation' OR origin='other-author'),
