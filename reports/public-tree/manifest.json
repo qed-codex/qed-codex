@@ -1,29 +1,29 @@
 {
-  "databaseSha256": "f5e7ffe3703e2e50281b25f46029cabd30ae6c37c61846115d13882e048e8673",
+  "databaseSha256": "a0ee8742e382a49c043923cd1e910814376da769a043210b4383c6b680149bd6",
   "sqliteVersion": "3.46.1",
   "pageBytes": 32768,
-  "pages": 16114,
+  "pages": 16557,
   "pagesPerPiece": 4,
-  "pieceFiles": 4029,
-  "databaseBytes": 528023552,
+  "pieceFiles": 4140,
+  "databaseBytes": 542539776,
   "interiorPages": 44,
   "interiorBytes": 1441792,
-  "interiorGzipBytes": 293071,
-  "deployFiles": 9669,
-  "deployBytes": 298506158,
-  "treeSha256": "cbec8c92cfc643378af4376b80c75a2d99bad5b040958a24fd57b58bff240e10",
+  "interiorGzipBytes": 295410,
+  "deployFiles": 9941,
+  "deployBytes": 311002759,
+  "treeSha256": "5d8a52e7424eddcdd1f04e8b3a4ad0d30681dec3ba3d7de076d8487421474338",
   "counts": {
     "declarations": 1063284,
     "declarations_in_five_cones": 804912,
     "disputes": 0,
-    "fts_declaration_offset": 193349,
+    "fts_declaration_offset": 195895,
     "imports": 925310,
-    "informalizations": 2584,
+    "informalizations": 2752,
     "links": 4852,
-    "modules": 193349,
-    "most_wanted": 155258,
-    "shortnames": 1256633,
-    "source_documentation": 9039,
+    "modules": 195895,
+    "most_wanted": 157643,
+    "shortnames": 1259179,
+    "source_documentation": 11423,
     "trace": 641100,
     "unmatched_statements": 17
   },
@@ -76,14 +76,15 @@
         "informalization_html",
         "agrees_with_json",
         "roundtrip_json",
+        "prose_density",
         "copyright",
         "license_source",
         "notice",
         "changes",
         "entry_type"
       ],
-      "rows": 11623,
-      "sha256": "0cb67fccb060c4bcfc9daf17a6ff32e7ed38a9de7429114a4e07e27aef966311"
+      "rows": 14175,
+      "sha256": "628ae2438b2f52d6f61fbcfb015ff56bdf690da920977c5f8adc27229a189708"
     },
     "links": {
       "columns": [
@@ -110,24 +111,24 @@
         "spine_rank",
         "package"
       ],
-      "rows": 193349,
-      "sha256": "5b2ba794693e9fdb7f9d6482d4fb8514f707caeabdf14be13943b11dae97bc81"
+      "rows": 195895,
+      "sha256": "7c16194ad783b1545cfbf2f7a207cd9b94ac384e44bfdca207ab69f1c039221d"
     },
     "most_wanted": {
       "columns": [
         "rank",
         "module"
       ],
-      "rows": 155258,
-      "sha256": "a70f45478caea24f81abc324be3df47c27b7660915470f660397d74b3083694e"
+      "rows": 157643,
+      "sha256": "6a2b8753a7faeda8d4ffd235e6ec99e292faeaa504ef23131922da4ac3ac467b"
     },
     "names": {
       "columns": [
         "term",
         "doc"
       ],
-      "rows": 7703555,
-      "sha256": "b8a86bd1e9a7419c3e0e30caf3ee8097d87d9d0c83b477a4fc208809ebdf308e"
+      "rows": 7724450,
+      "sha256": "241db16c573386dd6ca012e74829c8cef3bdc887f23923e6b683696f86fbd7bb"
     },
     "note_headings": {
       "columns": [
@@ -137,16 +138,16 @@
         "lookup",
         "anchor"
       ],
-      "rows": 78623,
-      "sha256": "d3e159b6e52e589dfb4397cf700600496c35792c86a986d6291e9f9e03e48874"
+      "rows": 83573,
+      "sha256": "3695e59bf7e502763c8ff9c3ab7327d837e478216ecd80100c0044687de869ce"
     },
     "proof_modules": {
       "columns": [
         "proof",
         "module"
       ],
-      "rows": 184493,
-      "sha256": "2a5dbb915f4efdf197c243c005d903081394bb27a7fc20430d0e37b0ea398e57"
+      "rows": 187038,
+      "sha256": "b6ba644bd0ce515b70f44d14106907c1f480892b5866814f56452ed45e6a9841"
     },
     "proof_names": {
       "columns": [
@@ -154,8 +155,8 @@
         "proof",
         "name"
       ],
-      "rows": 22,
-      "sha256": "25c6bb4a8f1fe0fc9095a8c4d76ef4ea509c51f08c4f3020904a98e6b5d32483"
+      "rows": 24,
+      "sha256": "22ccb49d930e694328e373bf262e3335334710158ffabf30693ed6e407faaa83"
     },
     "proof_roles": {
       "columns": [
@@ -163,8 +164,8 @@
         "proof",
         "role"
       ],
-      "rows": 26,
-      "sha256": "db995d234efcc6a9e351a2e22abb51e333f4be4c5e4b871edd87fdfafe5c50f2"
+      "rows": 28,
+      "sha256": "aefb58399bbdeb5a855779a015826e4078169d4d34415689aee6b4b91305926a"
     },
     "proofs": {
       "columns": [
@@ -176,8 +177,8 @@
         "solution_module",
         "title"
       ],
-      "rows": 10,
-      "sha256": "ceb05eb43d0d965f1cc4077c2ea7fd8dc218f2b2aae9023a5f289c018e06930a"
+      "rows": 11,
+      "sha256": "ac0a4f72fa3f296a0e012ae064bd86ef95ff76ea4b2b7931147bab4ff3233dfb"
     },
     "shortnames": {
       "columns": [
@@ -187,8 +188,8 @@
         "ref",
         "package"
       ],
-      "rows": 1256633,
-      "sha256": "3407a384ad937f17d37467c6480819ed0a0390f03ab4368e2e9c1bae973a02e3"
+      "rows": 1259179,
+      "sha256": "185d0c9d41d311b4a5edcce8e17cc43ae47638c8800e16236c8d94b57a501d11"
     },
     "summary": {
       "columns": [
@@ -196,7 +197,7 @@
         "value"
       ],
       "rows": 13,
-      "sha256": "8cb41705fd4fc2c13495acd681021d671a7f14c6ff4a8d6f9e013c593125b88b"
+      "sha256": "900ccb714855aa46c031787f984709e13b809257c400f575ce02f7ae5c17f1e4"
     },
     "trace": {
       "columns": [
@@ -217,8 +218,8 @@
         "rank",
         "module"
       ],
-      "rows": 155258,
-      "sha256": "f0651850589e58e604b99501fc10eedd4d94e87e9e7d41c78f705e2ac93bc685"
+      "rows": 157643,
+      "sha256": "9ddb8cb6be1825b409c78eeb4051996c8f19aef8bf8dd9b0e7640aa616907e70"
     }
   },
   "plans": {
