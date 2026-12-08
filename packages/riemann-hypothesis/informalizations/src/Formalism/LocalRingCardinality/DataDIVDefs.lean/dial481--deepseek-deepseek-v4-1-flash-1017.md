@@ -1,0 +1,428 @@
+---
+module: "src/Formalism/LocalRingCardinality/DataDIVDefs.lean"
+declarations: ["Formalism.BasicNotions.DV.MramL", "Formalism.BasicNotions.DV.ur", "Formalism.BasicNotions.DV.RRDef", "Formalism.BasicNotions.DV.InertK", "Formalism.BasicNotions.DV.meanE", "Formalism.BasicNotions.DV.wSz", "Formalism.BasicNotions.DV.SZbP"]
+author: "dial481"
+writer: "deepseek/deepseek-v4.1-flash-1017"
+origin: "dragoman-roundtrip"
+kind: "ai"
+source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
+license: "CC-BY-4.0"
+roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "4559a6d41762cb355a64119aba857c93f3063daa7aa7d71df54fc4cf4b99be99", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 18, "undecided": 5, "verified": 7, "wrong": 6}
+---
+
+# Setting
+
+The module is a noncomputable section. All declarations below live in the namespace `Formalism.BasicNotions.DV`. The file opens `Formalism.BasicNotions`, `NumberField`, and `IsDedekindDomain`. I write `𝓞 K` for the ring of integers of a number field `K`, and `HeightOneSpectrum (𝓞 K)` for the height-one spectrum of that ring.
+
+For a `D7` object `D`, I use the abbreviations
+
+$$
+LL=D.what_2.LL,\quad Word=D.what_2.Word,\quad Tau=D.what_2.Tau,
+$$
+
+$$
+k=D.R.k,\quad m=D.R.m,\quad t=D.R.t,\quad f=D.R.f,\quad N(j)=D.R.N\,j,
+$$
+
+and
+
+$$
+T_u=(D.mem\ u).A.T.
+$$
+
+All sums over `Finset.range n` are written as $\sum_{i=0}^{n-1}$. All definitions are noncomputable.
+
+The only declarations with new implicit type parameters are D6–D8: there $K$ and $V$ are types in `Type` (universe $0$), with the indicated field, number-field, additive-group, and module assumptions.
+
+## D1. `Formalism.BasicNotions.DV.MramL`
+
+Parameters: `D : D7` (explicit) and `u : D.what₂.Word` (explicit). The definition returns a submodule of $(D.div.Nu\ u).V$ over $\mathfrak O_{LL}=\mathfrak O(D.what_2.LL)$.
+
+`MramL D u` is the preimage, under the restricted-scalars version of the linear map `D.nuIn u`, of the lattice $L$ of the level-zero Hermitian lattice $(D.fm\ u).lat\ 0$. Thus
+
+$$
+MramL(D,u)
+  =
+  \{\, x \in (D.div.Nu\ u).V \mid D.nuIn(u)(x)\in ((D.fm\ u).lat\ 0).L \,\},
+$$
+
+with scalar restriction from $LL$ to $\mathfrak O_{LL}$.
+
+## D2. `Formalism.BasicNotions.DV.ur`
+
+Parameters: `D : D7` (explicit), `w : D.what₂.places.Pl` (explicit), and `y : ℝ` (explicit). The definition returns a real number:
+
+$$
+ur(D,w,y) = (\operatorname{ramIdx} w)\,y,
+$$
+
+where $\operatorname{ramIdx} w$ is viewed as a real number.
+
+## D3. `Formalism.BasicNotions.DV.Iu`
+
+Parameters: `D : D7` (explicit), `L : SizeData₂ D` (explicit), and `u : D.what₂.Word` (explicit). The definition returns a fractional ideal
+
+$$
+Iu(D,L,u)\in \operatorname{FracId}(\mathfrak O_{LL},LL),
+$$
+
+where fractional ideals are taken with respect to the nonzero divisors of $\mathfrak O_{LL}$.
+
+It is the finite product over $w\in L.supp$ of the prime ideal $(D.plEq\ w).asIdeal$, regarded as a fractional ideal, raised to the integer exponent
+
+$$
+-\left\lfloor ur(D,w,L.sg(u,w)) \right\rfloor .
+$$
+
+Thus
+
+$$
+Iu(D,L,u)
+  =
+  \prod_{w\in L.supp}
+  \bigl((D.plEq\ w).asIdeal\bigr)^{
+    -\lfloor ur(D,w,L.sg(u,w))\rfloor
+  }.
+$$
+
+## D4. `Formalism.BasicNotions.DV.NprimeDef`
+
+Parameters: `D : D7` (explicit) and `L : SizeData₂ D` (explicit). The definition is a proposition.
+
+`NprimeDef D L` says: for every word $u$,
+
+$$
+(D.div.Nu\ u).L
+  =
+  \operatorname{span}_{\mathfrak O_{LL}}
+  \left\{
+    a\cdot y
+    \;\middle|\;
+    a\in Iu(D,L,u),\;
+    y\in L.NuLat(u)
+  \right\}.
+$$
+
+Here $a$ is viewed as an element of $LL$, $y$ lies in the submodule $L.NuLat(u)$ of $(D.div.Nu\ u).V$, and the span is taken inside $(D.div.Nu\ u).V$ over $\mathfrak O_{LL}$.
+
+## D5. `Formalism.BasicNotions.DV.RRDef`
+
+Parameter: `D : D7` (explicit). The definition is a proposition.
+
+`RRDef D` says: for every $x\in D.div.RR.V$,
+
+$$
+x\in D.div.RR.L
+$$
+
+if and only if for every place $w:D.what_2.places.Pl$, there exists $d\in \mathfrak O_{LL}$ such that
+
+$$
+d\notin (D.plEq\ w).asIdeal
+$$
+
+and
+
+$$
+d\cdot x
+  \in
+  \operatorname{span}_{\mathfrak O_{LL}}
+  \left\{
+    y\in D.div.RR.V
+    \;\middle|\;
+    D.jEE(y)\in D.what_2.RRset(D.what_2.muAt\ w)
+  \right\}.
+$$
+
+The span is taken inside $D.div.RR.V$ over $\mathfrak O_{LL}$.
+
+## D6. `Formalism.BasicNotions.DV.LocLe`
+
+Parameters: implicit types $K$ and $V$, both in `Type` (universe $0$); implicit assumptions `[Field K]`, `[NumberField K]`, `[AddCommGroup V]`, and `[Module (𝓞 K) V]`. Explicit parameters are
+
+$$
+w:\operatorname{HeightOneSpectrum}(\mathfrak O_K),\quad
+  k:\mathbb N,\quad
+  A,B:\operatorname{Submodule}_{\mathfrak O_K}(V).
+$$
+
+The definition returns a proposition.
+
+`LocLe w k A B` says: for every $x\in A$, there exists $s\in \mathfrak O_K$ such that
+
+$$
+s\notin w.asIdeal
+  \quad\text{and}\quad
+  s\cdot x\in (w.asIdeal^k)\cdot B.
+$$
+
+Here $w.asIdeal^k$ is the $k$-th power of the prime ideal $w.asIdeal$, and $(w.asIdeal^k)\cdot B$ is the submodule of $V$ generated by products $a\cdot y$ with $a\in w.asIdeal^k$ and $y\in B$.
+
+## D7. `Formalism.BasicNotions.DV.LocEq`
+
+Parameters are the same as in D6: implicit $K,V$ in `Type` with `[Field K]`, `[NumberField K]`, `[AddCommGroup V]`, `[Module (𝓞 K) V]`; explicit $w$, $A$, and $B$. The definition returns a proposition.
+
+`LocEq w A B` is the conjunction
+
+$$
+LocLe(w,0,A,B)\ \land\ LocLe(w,0,B,A).
+$$
+
+Thus it expresses equality of $A$ and $B$ after localization at the prime $w.asIdeal$, up to the local comparison relation `LocLe`.
+
+## D8. `Formalism.BasicNotions.DV.lenLoc`
+
+Parameters are the same as in D6 and D7: implicit $K,V$ in `Type` with the field, number-field, additive-group, and module assumptions; explicit $w$, $A$, and $B$. The definition returns an extended natural number in $\mathbb N_\infty$.
+
+`lenLoc w A B` is the length of the localization at $w.asIdeal$ of the quotient
+
+$$
+B/(A\cap B),
+$$
+
+where $A\cap B$ is represented as the preimage of $A$ under the inclusion $B\hookrightarrow V$. More explicitly, one localizes this quotient by the complement of the prime ideal $w.asIdeal$, views it as a module over the local ring $\operatorname{Localization.AtPrime}(w.asIdeal)$, and takes the module length. The result is allowed to be infinite.
+
+## D9. `Formalism.BasicNotions.DV.InertK`
+
+Parameters: `D : D7` (explicit) and `p : ℕ` (explicit). The definition returns a proposition:
+
+$$
+InertK(D,p)
+  \iff
+  D.host.cls(p)=\mathsf{signal}
+  \ \lor\
+  D.host.cls(p)=\mathsf{inertClass}.
+$$
+
+Here `D.host.cls p` is the prime class of $p$ assigned by the host.
+
+## D10. `Formalism.BasicNotions.DV.NuDef`
+
+Parameters: `D : D7` (explicit) and `L : SizeData₂ D` (explicit). The definition returns a proposition, a conjunction of three conditions.
+
+1. For every word $u$ and every place $w$, if
+   
+
+$$
+D.what_2.places.resChar(w)\neq T_u,
+$$
+
+   then
+   
+
+$$
+LocLe(D.plEq\ w,0,L.NuLat(u),MramL(D,u)).
+$$
+
+2. For every word $u$ and every place $w$, if
+   
+
+$$
+D.what_2.places.resChar(w)\neq T_u
+$$
+
+   and, in addition,
+   
+
+$$
+D.what_2.places.resChar(w)\in L.drop
+     \quad\text{or}\quad
+     \neg InertK(D,D.what_2.places.resChar(w)),
+$$
+
+   then
+   
+
+$$
+LocEq(D.plEq\ w,L.NuLat(u),MramL(D,u)).
+$$
+
+3. For every word $u$, every place $w$, and every natural number $l$, if
+   
+
+$$
+lenLoc(D.plEq\ w,L.NuLat(u),MramL(D,u))=l
+$$
+
+   in $\mathbb N_\infty$, then, as real numbers,
+   
+
+$$
+l
+     =
+     (L.lenMN(u,w))\cdot (D.what_2.places.ramIdx(w)).
+$$
+
+   Here $L.lenMN(u,w)$ is a rational number coerced to $\mathbb R$.
+
+## D11. `Formalism.BasicNotions.DV.meanE`
+
+Parameters: `D : D7` (explicit) and
+
+$$
+g:(D.what_2.LL\to+* \mathbb C)\to \mathbb R
+$$
+
+(explicit). The definition returns a real number:
+
+$$
+meanE(D,g)
+  =
+  \frac{\sum_{\sigma:D.what_2.LL\to+*\mathbb C} g(\sigma)}
+       {[D.what_2.LL:\mathbb Q]}.
+$$
+
+Thus it is the average of $g$ over all complex embeddings of $D.what_2.LL$, divided by the degree of the number field.
+
+## D12. `Formalism.BasicNotions.DV.wSz`
+
+Parameters: `D : D7` (explicit), `j : ℕ` (explicit), and `ρ : D.what₂.Tau` (explicit). The definition returns a real number:
+
+$$
+wSz(D,j,\rho)
+  =
+  \begin{cases}
+    \bigl((D.hc\ \rho).e_{j-1}\bigr) & \text{if }1\le j\le m,\\[2mm]
+    0 & \text{otherwise}.
+  \end{cases}
+$$
+
+Here $(D.hc\ \rho).e$ is the rational-valued field $e:\operatorname{Fin} m\to\mathbb Q$ of the parameter $D.hc\ \rho$, and the value is coerced to $\mathbb R$.
+
+## D13. `Formalism.BasicNotions.DV.srcPar`
+
+Parameters: `D : D7` (explicit), `u : D.what₂.Word` (explicit), `τ : D.what₂.Tau` (explicit), and `i : ℕ` (explicit). The definition returns a rational number.
+
+If $i<k$, then
+
+$$
+srcPar(D,u,\tau,i)
+  =
+  (D.hcW(u,\tau)).u_i.
+$$
+
+Otherwise, write
+
+$$
+q=\frac{i-k}{t+1},\qquad r=(i-k)\bmod (t+1),
+$$
+
+using natural-number subtraction, division, and remainder. If $q<m$, then
+
+$$
+srcPar(D,u,\tau,i)
+  =
+  -(D.hcW(u,\tau)).e_q
+  +
+  \frac{t+2-2(r+1)}{2}.
+$$
+
+If $q\ge m$, then $srcPar(D,u,\tau,i)=0$.
+
+## D14. `Formalism.BasicNotions.DV.nuRow`
+
+Parameters: `D : D7` (explicit), `u : D.what₂.Word` (explicit), `j : ℕ` (explicit), `τ : D.what₂.Tau` (explicit), and `i : ℕ` (explicit). The definition returns a real number:
+
+$$
+nuRow(D,u,j,\tau,i)
+  =
+  srcPar(D,u,\tau,i)
+  +
+  wSz(D,j,\tau)
+  -
+  \frac{N(j-1)+N(j)-1-2i}{2}.
+$$
+
+Here $N(j-1)$ uses natural-number subtraction, and all quantities in the final expression are viewed as real numbers.
+
+## D15. `Formalism.BasicNotions.DV.kerPlace`
+
+Parameters: `D : D7` (explicit), `L : SizeData₂ D` (explicit), `u : D.what₂.Word` (explicit), `j : ℕ` (explicit), and `τ : D.what₂.Tau` (explicit). The definition returns a real number:
+
+$$
+kerPlace(D,L,u,j,\tau)
+  =
+  \sum_{i=0}^{N(j-1)-1} phF(nuRow(D,u,j,\tau,i))
+  -
+  \left(
+    \sum_{i=0}^{N(j-1)-1} nuRow(D,u,j,\tau,i)
+  \right)
+  \cdot L.logOm.
+$$
+
+Here $phF(y)=y\log y-y$, and $L.logOm$ is the real field of the `SizeData₂` object $L$.
+
+## D16. `Formalism.BasicNotions.DV.SZbK`
+
+Parameters: `D : D7` (explicit), `L : SizeData₂ D` (explicit), `C : ℝ` (explicit), `u : D.what₂.Word` (explicit), and `j : ℕ` (explicit). The definition returns a real number:
+
+$$
+\begin{aligned}
+  SZbK(D,L,C,u,j)
+  &=
+  \sum_{\rho:D.what_2.Tau} kerPlace(D,L,u,j,\rho) \\
+  &\quad
+  +
+  C\,(D.R.f)\,(N(m))^2
+  \left(L.La+(D.host.d)^C\right) \\
+  &\quad
+  +
+  C\,(D.R.f)\,(m)^3\,(N(m))^2\,L.sc.L.
+\end{aligned}
+$$
+
+All natural and integer quantities are coerced to real numbers. The exponent $(D.host.d)^C$ is a real power.
+
+## D17. `Formalism.BasicNotions.DV.SZbP`
+
+Parameters: `D : D7` (explicit), `L : SizeData₂ D` (explicit), `C : ℝ` (explicit), and `u : D.what₂.Word` (explicit). The definition returns a real number:
+
+$$
+\begin{aligned}
+  SZbP(D,L,C,u)
+  &=
+  -\sum_{t:D.host.TT}
+    (L.aT(t))\log(T_u) \\
+  &\quad
+  +
+  C
+  \Big(
+    (D.host.TT.card)\,L.sc.b'\,N(m) \\
+  &\qquad
+    +(D.R.f)\bigl(m\,L.etaSz+L.Sc\bigr)N(m)
+    +(D.R.f)\,(N(m))^2
+  \Big)
+  \,L.La.
+\end{aligned}
+$$
+
+Here $T_u=(D.mem\ u).A.T$ is viewed as a real number, $L.aT(t)$ is an integer coerced to $\mathbb R$, and the logarithm is the real logarithm.
+
+## D18. `Formalism.BasicNotions.DV.hExpl`
+
+Parameters: `D : D7` (explicit), `L : SizeData₂ D` (explicit), `X : DivX D` (explicit), `C : ℝ` (explicit), and `u : D.what₂.Word` (explicit). The definition returns a real number:
+
+$$
+\begin{aligned}
+  hExpl(D,L,X,C,u)
+  &=
+  SZbP(D,L,C,u)
+  +
+  \sum_{j\in \operatorname{lifts}(D)} SZbK(D,L,C,u,j) \\
+  &\quad
+  -
+  meanE\left(D,\;
+    e\mapsto
+    \inf_{\sigma:\operatorname{Fin} D.what_2.Drows}
+      \sum_{j\in \operatorname{lifts}(D)}
+        X.logLam\bigl(j,D.what_2.ft(\sigma),e\bigr)
+  \right) \\
+  &\quad
+  -
+  meanE\left(D,\;
+    e\mapsto \log(X.kapR(e))
+  \right).
+\end{aligned}
+$$
+
+Here $\operatorname{lifts}(D)=\{1,2,\dots,m\}$, $D.what_2.ft$ maps the finite row index $\sigma$ to an element of $D.what_2.FT$, and the infimum is taken over the finite type $\operatorname{Fin} D.what_2.Drows$. The final logarithm is the real logarithm of the positive real number $X.kapR(e)$.

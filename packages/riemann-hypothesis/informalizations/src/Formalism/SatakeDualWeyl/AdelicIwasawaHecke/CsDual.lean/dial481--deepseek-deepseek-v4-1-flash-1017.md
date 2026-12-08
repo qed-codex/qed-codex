@@ -1,0 +1,507 @@
+---
+module: "src/Formalism/SatakeDualWeyl/AdelicIwasawaHecke/CsDual.lean"
+declarations: ["Formalism.UG.P.csDual_hform_add_left", "Formalism.UG.P.csDual_hform_zero_left", "Formalism.UG.P.csDual_hform_smul_left", "Formalism.UG.P.csDual_sig_incl", "Formalism.UG.P.csDual_sig_C", "Formalism.UG.P.csDual_sig_mem", "Formalism.UG.P.csDual_int_coe", "Formalism.UG.P.dual_lattice_bound_holds"]
+author: "dial481"
+writer: "deepseek/deepseek-v4.1-flash-1017"
+origin: "dragoman-roundtrip"
+kind: "ai"
+source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
+license: "CC-BY-4.0"
+roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "5e57c254dd800f2a6008fa9ee524bf2b212a71e1323628e50ddbaf89f8ee80de", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 11, "undecided": 2, "verified": 8, "wrong": 1}
+---
+
+# Setting
+
+The module is a `noncomputable section`. It lives in the namespace `Formalism.UG.P` and opens `Formalism.UG`; it also uses the ambient opens `Matrix`, `TensorProduct`, `NumberField`, and `IsDedekindDomain`. All type variables mentioned below are Lean types in `Type`, not universe-polymorphic.
+
+For the adelic sections, fix number fields $F$ and $E$ with an algebra structure $F \to E$, and a finite decidable index type $n$. Write
+
+$$
+\mathcal A=E\otimes_F \operatorname{FiniteAdeleRing}(\mathcal O_F,F),
+$$
+
+where $\mathcal O_F$ denotes the ring of integers of $F$. Put
+
+$$
+\mathcal S=\operatorname{tensInt}\bigl(\operatorname{FiniteAdeleRing}(\mathcal O_F,F)\bigr)(\operatorname{intOE}E)(\operatorname{intAd}F),
+$$
+
+a subring of $\mathcal A$, and let
+
+$$
+\iota=\operatorname{inclE}_{F,E,\operatorname{FiniteAdeleRing}(\mathcal O_F,F)}
+\colon E\to \mathcal A
+$$
+
+be the inclusion $a\mapsto a\otimes 1$. These notations are local to the adelic parts of the module. The notation `hform`, `sigR`, `levelafC`, `globLat`, `latS`, `UPts`, and `cT` is used as defined in the reference material.
+
+---
+
+## D1. `Formalism.UG.P.csDual_hform_add_left`
+
+Let $A$ be a commutative ring in `Type`, let $n$ be a finite type, let $\tau\colon A\to A$ be a ring homomorphism, let $J$ be an $n\times n$ matrix over $A$, and let $u,v,y\colon n\to A$. Then
+
+$$
+\operatorname{hform}\tau J (u+v)\, y
+=
+\operatorname{hform}\tau J u\, y+\operatorname{hform}\tau J v\, y.
+$$
+
+Here $u+v$ is pointwise addition of vectors.
+
+Proof: unfold the definition of `hform`, use additivity of $\tau$, distributivity of multiplication over addition, and the fact that finite sums split additively.
+
+---
+
+## D2. `Formalism.UG.P.csDual_hform_zero_left`
+
+Let $A$ be a commutative ring in `Type`, let $n$ be finite, let $\tau\colon A\to A$ be a ring homomorphism, let $J$ be an $n\times n$ matrix over $A$, and let $y\colon n\to A$. Then
+
+$$
+\operatorname{hform}\tau J 0\, y=0,
+$$
+
+where $0$ is the zero vector $n\to A$.
+
+Proof: unfold `hform`; the left vector is zero, so each summand is zero.
+
+---
+
+## D3. `Formalism.UG.P.csDual_hform_smul_left`
+
+Let $A$ be a commutative ring in `Type`, let $n$ be finite, let $\tau\colon A\to A$ be a ring homomorphism, let $J$ be an $n\times n$ matrix over $A$, let $a\in A$, and let $u,y\colon n\to A$. Then
+
+$$
+\operatorname{hform}\tau J (a\cdot u)\, y
+=
+\tau(a)\operatorname{hform}\tau J u\, y,
+$$
+
+where $a\cdot u$ is pointwise scalar multiplication of the vector $u$ by $a$.
+
+Proof: unfold `hform`, use multiplicativity $\tau(a u_i)=\tau(a)\tau(u_i)$, factor $\tau(a)$ out of each inner sum, and then factor it out of the finite sum.
+
+---
+
+## D4. `Formalism.UG.P.csDual_sig_incl`
+
+In the adelic setting above, let $\sigma\colon E\to_{\mathbb Q} E$ be an $F$-algebra homomorphism, and let $a\in E$. Then
+
+$$
+\operatorname{sigR}\sigma\bigl(\operatorname{FiniteAdeleRing}(\mathcal O_F,F)\bigr)(\iota(a))
+=
+\iota(\sigma(a)).
+$$
+
+Proof: `sigR σ R` acts on a tensor by applying $\sigma$ to the first factor and the identity to the second factor, while $\iota(a)=a\otimes 1$. Hence the left side is $\sigma(a)\otimes 1$, which is exactly $\iota(\sigma(a))$.
+
+---
+
+## D5. `Formalism.UG.P.csDual_sig_C`
+
+In the adelic setting, let $\sigma\colon E\to_{\mathbb Q}E$ be an $F$-algebra homomorphism, and let $c\in\mathcal O_F$. Then
+
+$$
+\operatorname{sigR}\sigma\bigl(\operatorname{FiniteAdeleRing}(\mathcal O_F,F)\bigr)
+\bigl(\operatorname{levelafC}E c\bigr)
+=
+\operatorname{levelafC}E c.
+$$
+
+Proof: by definition,
+
+$$
+\operatorname{levelafC}E c
+=
+1_E\otimes \operatorname{algebraMap}(\mathcal O_F,\operatorname{FiniteAdeleRing}(\mathcal O_F,F))\,c.
+$$
+
+The map `sigR σ` sends $x\otimes y$ to $\sigma(x)\otimes y$. Since $\sigma(1)=1$ and the second tensor factor is unchanged, the tensor is fixed.
+
+---
+
+## D6. `Formalism.UG.P.csDual_sig_mem`
+
+In the adelic setting, let $\sigma\colon E\to_{\mathbb Q}E$ be an $F$-algebra homomorphism. If $s\in\mathcal S$, then
+
+$$
+\operatorname{sigR}\sigma\bigl(\operatorname{FiniteAdeleRing}(\mathcal O_F,F)\bigr)(s)\in\mathcal S.
+$$
+
+In other words, `sigR σ` preserves the subring $\mathcal S$.
+
+Proof: $\mathcal S$ is the subring generated by two kinds of elements:
+
+$$
+x\otimes 1 \quad (x\in \operatorname{intOE}E),
+\qquad
+1\otimes y \quad (y\in \operatorname{intAd}F).
+$$
+
+One proves that `sigR σ` maps each generating set into $\mathcal S$ and then uses that $\mathcal S$ is a subring. For a generator $x\otimes 1$ with $x\in\operatorname{intOE}E$, the element $x$ is integral over $\mathbb Z$; since $\sigma$ is a ring homomorphism and $E$ is a number field, $\sigma(x)$ is again integral over $\mathbb Z$, hence lies in $\operatorname{intOE}E$. Thus
+
+$$
+\operatorname{sigR}\sigma(x\otimes 1)=\sigma(x)\otimes 1\in\mathcal S.
+$$
+
+For a generator $1\otimes y$, the map `sigR σ` fixes the second tensor factor, so
+
+$$
+\operatorname{sigR}\sigma(1\otimes y)=1\otimes y\in\mathcal S.
+$$
+
+Since these generators lie in the preimage of $\mathcal S$ under `sigR σ`, the whole closure $\mathcal S$ does as well.
+
+---
+
+## D7. `Formalism.UG.P.csDual_hform_incl`
+
+In the adelic setting, let $\sigma\colon E\to_{\mathbb Q}E$ be an $F$-algebra homomorphism, let $J$ be an $n\times n$ matrix over $E$, and let $y,x\colon n\to E$. Then
+
+$$
+\operatorname{hform}
+\bigl(\operatorname{sigR}\sigma(\operatorname{FiniteAdeleRing}(\mathcal O_F,F))\bigr)
+\bigl(J.\mathrm{map}\,\iota\bigr)
+(\iota\circ y)
+(\iota\circ x)
+=
+\iota\bigl(\operatorname{hform}\sigma J y x\bigr),
+$$
+
+where $(\iota\circ y)_i=\iota(y_i)$ and similarly for $x$.
+
+Proof: expand `hform`. By D4, `sigR σ (ι(y_i)) = ι(σ(y_i))`. Since $\iota$ is a ring homomorphism, each summand becomes the image under $\iota$ of the corresponding summand in $\operatorname{hform}\sigma J y x$. Summing gives the claimed identity.
+
+---
+
+## D8. `Formalism.UG.P.csDual_span`
+
+In the adelic setting, let $\sigma\colon E\to_{\mathbb Q}E$ be an $F$-algebra homomorphism, let $J$ be an $n\times n$ matrix over $E$, let $M$ be a submodule of $n\to E$ over $\mathcal O_E$, and let $x\colon n\to E$. Assume
+
+$$
+\forall y\in M,\qquad
+\operatorname{hform}\sigma J y x
+\in
+\operatorname{range}\bigl(\operatorname{algebraMap}(\mathcal O_E,E)\bigr).
+$$
+
+Let $u\colon n\to\mathcal A$. If
+
+$$
+u\in
+\operatorname{span}_{\mathcal S}
+\bigl(\{\,i\mapsto \iota(y_i)\mid y\in M\,\}\bigr),
+$$
+
+then
+
+$$
+\operatorname{hform}
+\bigl(\operatorname{sigR}\sigma(\operatorname{FiniteAdeleRing}(\mathcal O_F,F))\bigr)
+\bigl(J.\mathrm{map}\,\iota\bigr)
+u
+(\iota\circ x)
+\in\mathcal S.
+$$
+
+Proof: proceed by induction on the span over $\mathcal S$.
+
+- For a generator $i\mapsto\iota(y_i)$ with $y\in M$, use D7 to rewrite the expression as
+  
+
+$$
+\iota\bigl(\operatorname{hform}\sigma J y x\bigr).
+$$
+
+  By the hypothesis, $\operatorname{hform}\sigma J y x$ is in the range of $\mathcal O_E\to E$, so its $\iota$-image lies in the generating set $x\otimes 1$ used to define $\mathcal S$.
+
+- For the zero vector, use D2 and the fact that $0\in\mathcal S$.
+
+- For a sum $u+v$, use D1 and closure of $\mathcal S$ under addition.
+
+- For a scalar multiple $a\cdot u$ with $a\in\mathcal S$, use D3 to write the value as
+  
+
+$$
+\bigl(\operatorname{sigR}\sigma(a)\bigr)\,
+  \operatorname{hform}
+  \bigl(\operatorname{sigR}\sigma\bigr)(J.\mathrm{map}\,\iota)u(\iota\circ x).
+$$
+
+  By D6, $\operatorname{sigR}\sigma(a)\in\mathcal S$, and by the induction hypothesis the second factor is in $\mathcal S$. Their product is therefore in $\mathcal S$.
+
+---
+
+## D9. `Formalism.UG.P.csDual_expand`
+
+In the adelic setting, let $M$ be an $n\times n$ matrix over $E$, let $v\colon n\to\mathcal A$, let $a,b\in\mathcal A$, and let $k\in n$. Then
+
+$$
+a\,b\,\bigl((M.\mathrm{map}\,\iota)\ast v\bigr)_k
+=
+\sum_{i\in n}
+\bigl(b\,\iota(M_{k i})\bigr)\,(a\,v_i),
+$$
+
+where $(M.\mathrm{map}\,\iota)\ast v$ is the matrix-vector product with entries
+
+$$
+\bigl((M.\mathrm{map}\,\iota)\ast v\bigr)_k
+=
+\sum_i \iota(M_{k i})\,v_i.
+$$
+
+Proof: expand the matrix-vector product and the dot product. The left side becomes a finite sum of terms
+
+$$
+a\,b\,\iota(M_{k i})\,v_i.
+$$
+
+Using commutativity and associativity in $\mathcal A$, this is rearranged as
+
+$$
+(b\,\iota(M_{k i}))\,(a\,v_i),
+$$
+
+and the sum is unchanged.
+
+---
+
+## D10. `Formalism.UG.P.csDual_int_coe`
+
+In the adelic setting, let $d\in\mathcal O_F$. Then
+
+$$
+\operatorname{IsIntegral}_{\mathbb Z}
+\bigl(\operatorname{algebraMap}(\mathcal O_F,E)(d)\bigr).
+$$
+
+That is, the image of any algebraic integer of $F$ under the structure map $F\to E$ is integral over $\mathbb Z$.
+
+Proof: $d\in\mathcal O_F$ is integral over $\mathbb Z$ by definition of the ring of integers of a number field. The algebra map $\mathcal O_F\to E$ is a ring homomorphism, and integrality is preserved under ring homomorphisms. Hence $\operatorname{algebraMap}(\mathcal O_F,E)(d)$ is integral over $\mathbb Z$.
+
+---
+
+## D11. `Formalism.UG.P.dual_lattice_bound_holds`
+
+Assume the proposition `Formalism.UG.CS.SpanRecover`. Then the proposition `Formalism.UG.CS.DualBound` holds. Explicitly, `DualBound` says the following.
+
+Let $F,E$ be number fields with an algebra structure $F\to E$, let $n$ be finite and decidable, let $\sigma\colon E\to_{\mathbb Q}E$ be an $F$-algebra homomorphism, let $J$ be an $n\times n$ matrix over $E$, and let $\Lambda$ be a submodule of $n\to E$ over $\mathcal O_E$. Assume:
+
+1. $J.\det$ is a unit in $E$;
+2. $\Lambda$ is finite as an $\mathcal O_E$-module;
+3. $\operatorname{span}_E(\Lambda)=\top$ inside $n\to E$.
+
+Then there exists $e\in\mathcal O_E$ with $e\neq 0$ such that for every
+
+$$
+g\in \operatorname{UPts}\sigma J\bigl(\operatorname{FiniteAdeleRing}(\mathcal O_F,F)\bigr)
+$$
+
+and every $x\colon n\to E$, if
+
+$$
+\forall y\in\operatorname{globLat}g\Lambda,\qquad
+\operatorname{hform}\sigma J y x
+\in
+\operatorname{range}\bigl(\operatorname{algebraMap}(\mathcal O_E,E)\bigr),
+$$
+
+then
+
+$$
+\operatorname{algebraMap}(\mathcal O_E,E)(e)\cdot x
+\in
+\operatorname{globLat}g\Lambda.
+$$
+
+Proof: Assume `SpanRecover`. Fix the data $F,E,n,\sigma,J,\Lambda$ and the three hypotheses above.
+
+1. Apply `adelstabL_lower` to $\Lambda$ and the spanning hypothesis. This produces $c\in\mathcal O_F$ with $c\neq 0$ such that for every vector $v\colon n\to\mathcal A$ whose coordinates all lie in $\mathcal S$, the vector
+   
+
+$$
+i\mapsto \operatorname{levelafC}E c\cdot v_i
+$$
+
+   lies in
+   
+
+$$
+\operatorname{latS}_{F,\operatorname{FiniteAdeleRing}(\mathcal O_F,F),\mathcal S}(\Lambda).
+$$
+
+2. Apply `adelstabL_den` to the finite family of entries $(J^{-1})_{ij}$. This gives a nonzero integer $m$ such that every product
+   
+
+$$
+m\,(J^{-1})_{ij}
+$$
+
+   is integral over $\mathbb Z$.
+
+3. Define
+   
+
+$$
+e=\bigl\langle \operatorname{algebraMap}(\mathcal O_F,E)(c\cdot c)\cdot m,\ h_{\mathrm{int}}\bigr\rangle
+   \in\mathcal O_E,
+$$
+
+   where $h_{\mathrm{int}}$ is the proof that the displayed element of $E$ is integral over $\mathbb Z$. Integrality follows from D10 applied to $c\cdot c$, multiplied by the integrality of the integer $m$ viewed in $E$. The element $e$ is nonzero: $\operatorname{algebraMap}(\mathcal O_F,E)(c\cdot c)\neq 0$ by `adelstab_algebraMap_ne_zero` and $c\neq 0$, and $m\neq 0$.
+
+4. Now fix $g\in\operatorname{UPts}\sigma J(\operatorname{FiniteAdeleRing}(\mathcal O_F,F))$ and $x\colon n\to E$ satisfying the dual condition. Put
+   
+
+$$
+z=g^{-1}\cdot \iota(x),
+$$
+
+   where $\iota(x)$ means the vector $i\mapsto \iota(x_i)$. We must prove
+   
+
+$$
+g^{-1}\cdot \iota(e\cdot x)\in
+   \operatorname{latS}_{F,\operatorname{FiniteAdeleRing}(\mathcal O_F,F),\mathcal S}(\Lambda).
+$$
+
+5. First show that for every $w$ in that same `latS`,
+   
+
+$$
+\operatorname{hform}
+   \bigl(\operatorname{sigR}\sigma(\operatorname{FiniteAdeleRing}(\mathcal O_F,F))\bigr)
+   (J.\mathrm{map}\,\iota)
+   w\,z
+   \in\mathcal S.
+$$
+
+   Indeed, `SpanRecover` identifies $g w$ as an element of the $\mathcal S$-span of the $\iota$-image of `globLat g Λ`. Applying D8 with $M=\operatorname{globLat}g\Lambda$ and the dual condition on $x$ gives
+   
+
+$$
+\operatorname{hform}
+   \bigl(\operatorname{sigR}\sigma\bigr)
+   (J.\mathrm{map}\,\iota)
+   (g w)\,(\iota\circ x)
+   \in\mathcal S.
+$$
+
+   Using the defining relation $g\in\operatorname{UPts}\sigma J$, namely
+   
+
+$$
+\operatorname{cT}(\operatorname{sigR}\sigma)(g)
+   \,(J.\mathrm{map}\,\iota)\,g
+   =
+   J.\mathrm{map}\,\iota,
+$$
+
+   together with the identity `hform_mulVec`, this becomes
+   
+
+$$
+\operatorname{hform}
+   \bigl(\operatorname{sigR}\sigma\bigr)
+   (J.\mathrm{map}\,\iota)
+   w\,z
+   \in\mathcal S.
+$$
+
+6. Next, apply the lower bound from step 1 to the vector $v_i=\delta_{i}$ (the $i$-th standard basis vector, whose entries are $1$ or $0$ and hence lie in $\mathcal S$). Using `sf_single`, D5, and D3, this gives
+   
+
+$$
+\operatorname{levelafC}E c\cdot
+   \bigl((J.\mathrm{map}\,\iota)\ast z\bigr)_i
+   \in\mathcal S
+$$
+
+   for every $i\in n$.
+
+7. The matrix $J^{-1}$ satisfies
+   
+
+$$
+(J^{-1}.\mathrm{map}\,\iota)\,(J.\mathrm{map}\,\iota)=1,
+$$
+
+   using $J.\det$ being a unit. Hence
+   
+
+$$
+(J^{-1}.\mathrm{map}\,\iota)\ast
+   \bigl((J.\mathrm{map}\,\iota)\ast z\bigr)
+   =
+   z.
+$$
+
+   Apply D9 with $M=J^{-1}$, $v=(J.\mathrm{map}\,\iota)\ast z$, $a=\operatorname{levelafC}E c$, and $b=\iota(m)$. For each $k\in n$, this expresses
+   
+
+$$
+\operatorname{levelafC}E c\cdot \iota(m)\cdot z_k
+$$
+
+   as a finite sum of terms
+   
+
+$$
+\bigl(\iota(m\,(J^{-1})_{k i})\bigr)\,
+   \bigl(\operatorname{levelafC}E c\cdot
+   ((J.\mathrm{map}\,\iota)\ast z)_i\bigr).
+$$
+
+   The first factor is in $\mathcal S$ by `adelstabL_incl_int`, since $m(J^{-1})_{k i}$ is integral over $\mathbb Z$. The second factor is in $\mathcal S$ by step 6. Thus
+   
+
+$$
+\operatorname{levelafC}E c\cdot \iota(m)\cdot z_k
+   \in\mathcal S
+$$
+
+   for every $k$.
+
+8. Apply the lower bound from step 1 once more, now to the vector whose $k$-th coordinate is
+   
+
+$$
+\operatorname{levelafC}E c\cdot \iota(m)\cdot z_k.
+$$
+
+   This gives
+   
+
+$$
+\operatorname{levelafC}E c\cdot
+   \bigl(\operatorname{levelafC}E c\cdot \iota(m)\cdot z\bigr)
+   \in
+   \operatorname{latS}_{F,\operatorname{FiniteAdeleRing}(\mathcal O_F,F),\mathcal S}(\Lambda).
+$$
+
+   By `adelstab_incl_C`,
+   
+
+$$
+\operatorname{levelafC}E c
+   =
+   \iota\bigl(\operatorname{algebraMap}(\mathcal O_F,E)(c)\bigr).
+$$
+
+   Therefore the vector above is exactly
+   
+
+$$
+g^{-1}\cdot \iota(e\cdot x),
+$$
+
+   because $e$ is the element of $\mathcal O_E$ corresponding to $c\cdot c\cdot m$ in $E$. Hence
+   
+
+$$
+\operatorname{algebraMap}(\mathcal O_E,E)(e)\cdot x
+   \in
+   \operatorname{globLat}g\Lambda.
+$$
+
+   This proves `DualBound` from `SpanRecover`.
