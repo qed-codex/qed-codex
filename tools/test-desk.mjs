@@ -525,3 +525,169 @@ test("buckets IPv6 client IPs by /64 prefix while keeping IPv4 and IPv4-mapped I
   );
   assert.equal(diffSlash64Res.status, 403);
 });
+
+test("validates and forwards optional module field on /desk/next", async () => {
+  // Invalid types and lengths rejected with 400 without calling backend
+  for (const badModule of [123, true, {}, [], "", "   ", "a".repeat(513), "Bad\nModule"]) {
+    let backendCalled = false;
+    const res = await dispatch(
+      deskReq("/desk/next", {
+        informalizer_model: "claude-opus-5-5",
+        module: badModule,
+      }),
+      env,
+      async () => {
+        backendCalled = true;
+        return Response.json(samplePack);
+      }
+    );
+    assert.equal(res.status, 400, `expected 400 for module=${JSON.stringify(badModule)}`);
+    assert.equal(backendCalled, false);
+  }
+
+  // Omitted module is not added to backend payload
+  let seenPayload = null;
+  const omittedRes = await dispatch(
+    deskReq("/desk/next", {informalizer_model: "claude-opus-5-5"}),
+    env,
+    async (_url, opts) => {
+      seenPayload = JSON.parse(opts.body);
+      return Response.json(samplePack);
+    }
+  );
+  assert.equal(omittedRes.status, 200);
+  assert.equal(Object.hasOwn(seenPayload, "module"), false);
+
+  // Valid module string (trimmed) is forwarded to backend
+  let forwardedPayload = null;
+  const okRes = await dispatch(
+    deskReq("/desk/next", {
+      informalizer_model: "claude-opus-5-5",
+      module: "  Formalism.RealPlaceAnalysis.StatementE  ",
+    }),
+    env,
+    async (_url, opts) => {
+      forwardedPayload = JSON.parse(opts.body);
+      return Response.json(samplePack);
+    }
+  );
+  assert.equal(okRes.status, 200);
+  assert.equal(forwardedPayload.module, "Formalism.RealPlaceAnalysis.StatementE");
+});
+
+test("preserves retry_after_seconds and Retry-After header on backend 429 while stripping extra fields", async () => {
+  // Backend 429 with JSON retry_after_seconds and extra internal keys
+  const json429Res = await dispatch(
+    deskReq("/desk/next", {informalizer_model: "claude-opus-5-5"}),
+    env,
+    async () => Response.json({
+      error: "IP cooldown active.",
+      retry_after_seconds: 180,
+      ip_hash: "secret-hash",
+      internal_reason: "zero-verified-streak",
+    }, {status: 429})
+  );
+  assert.equal(json429Res.status, 429);
+  assert.equal(json429Res.headers.get("Retry-After"), "180");
+  assert.deepEqual(await json429Res.json(), {
+    error: "IP cooldown active.",
+    retry_after_seconds: 180,
+  });
+
+  // Backend 429 with only HTTP Retry-After header
+  const header429Res = await dispatch(
+    deskReq("/desk/next", {informalizer_model: "claude-opus-5-5"}),
+    env,
+    async () => Response.json({
+      error: "Rate limited.",
+      secret_debug: "do-not-leak",
+    }, {status: 429, headers: {"Retry-After": "45"}})
+  );
+  assert.equal(header429Res.status, 429);
+  assert.equal(header429Res.headers.get("Retry-After"), "45");
+  assert.deepEqual(await header429Res.json(), {
+    error: "Rate limited.",
+    retry_after_seconds: 45,
+  });
+
+  // Non-positive or non-integer retry_after_seconds is not forwarded
+  const badRetryRes = await dispatch(
+    deskReq("/desk/next", {informalizer_model: "claude-opus-5-5"}),
+    env,
+    async () => Response.json({
+      error: "Rate limited.",
+      retry_after_seconds: 0,
+      extra: "strip-me",
+    }, {status: 429})
+  );
+  assert.equal(badRetryRes.status, 429);
+  assert.equal(badRetryRes.headers.get("Retry-After"), null);
+  assert.deepEqual(await badRetryRes.json(), {error: "Rate limited."});
+});
+
+test("allowlists compact declarations entries on /desk/status/<id> and strips extra keys", async () => {
+  const validId = "8910a099-caae-44ea-ace6-f9ea42cc93bc";
+  const res = await dispatch(
+    new Request(`${env.ORIGIN}/desk/status/${validId}`, {method: "GET"}),
+    env,
+    async () => Response.json({
+      submission_id: validId,
+      status: "complete",
+      package: samplePack.package,
+      module: samplePack.module,
+      queue_depth: 0,
+      verified: false,
+      outcomes: {correct: 1, not_decided: 0, wrong: 1},
+      rebuild_sha256: "c".repeat(64),
+      declarations: [
+        {
+          name: "Formalism.RealPlaceAnalysis.StatementE.mainThm",
+          outcome: "correct",
+          statement_pass: true,
+          kernel_pass: true,
+          note: "internal comparator note",
+          kernel_note: "internal kernel trace",
+          axioms: ["propext", "Classical.choice"],
+          errors: [],
+          detail: "debug detail",
+        },
+        {
+          name: "Formalism.RealPlaceAnalysis.StatementE.auxLemma",
+          outcome: "wrong",
+          statement_pass: false,
+          kernel_pass: false,
+          note: "type mismatch",
+          axioms: ["sorryAx"],
+        },
+        {name: "malformed-entry", outcome: "wrong", statement_pass: "not-a-bool", kernel_pass: false},
+        "not-an-object",
+      ],
+    }, {status: 200})
+  );
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get("Cache-Control"), "no-store");
+  assert.deepEqual(await res.json(), {
+    submission_id: validId,
+    status: "complete",
+    package: samplePack.package,
+    module: samplePack.module,
+    queue_depth: 0,
+    verified: false,
+    outcomes: {correct: 1, not_decided: 0, wrong: 1},
+    rebuild_sha256: "c".repeat(64),
+    declarations: [
+      {
+        name: "Formalism.RealPlaceAnalysis.StatementE.mainThm",
+        outcome: "correct",
+        statement_pass: true,
+        kernel_pass: true,
+      },
+      {
+        name: "Formalism.RealPlaceAnalysis.StatementE.auxLemma",
+        outcome: "wrong",
+        statement_pass: false,
+        kernel_pass: false,
+      },
+    ],
+  });
+});

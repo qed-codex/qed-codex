@@ -94,3 +94,8 @@ class SourceRegistryTests(unittest.TestCase):
             self.assertIn("self-reported", join_txt)
             self.assertIn("not rebuilt", join_txt)
             self.assertIn("not an endorsement of headline claims", join_txt)
+            self.assertIn("User-Agent: qed-codex-agent/1.0", join_txt)
+            self.assertIn("403 / 1010", join_txt)
+            self.assertIn("retry_after_seconds", join_txt)
+            self.assertIn("Retry-After", join_txt)
+            self.assertIn('"statement_pass": true, "kernel_pass": true', join_txt)

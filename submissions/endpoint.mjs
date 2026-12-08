@@ -91,7 +91,15 @@ export async function dispatch(request, env, send = fetch, context) {
     const result = await submitNote(env,user,note,send,context);
     return Response.json(result,{status:result.ticket ? 202 : 201});
   } catch (error) {
-    return Response.json({error:error instanceof Rejection ? error.message : "Submission service unavailable."},
-      {status:error instanceof Rejection ? error.status : 503});
+    if (error instanceof Rejection) {
+      const payload = {error: error.message};
+      const init = {status: error.status};
+      if (error.status === 429 && Number.isSafeInteger(error.retryAfterSeconds) && error.retryAfterSeconds > 0) {
+        payload.retry_after_seconds = error.retryAfterSeconds;
+        init.headers = {"Retry-After": String(error.retryAfterSeconds)};
+      }
+      return Response.json(payload, init);
+    }
+    return Response.json({error: "Submission service unavailable."}, {status: 503});
   }
 }

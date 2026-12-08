@@ -18,9 +18,12 @@ const json64 = value => base64url(utf8.encode(JSON.stringify(value)));
 export const digest = async value => base64url(await crypto.subtle.digest("SHA-256", utf8.encode(value)));
 
 export class Rejection extends Error {
-  constructor(status, message) {
+  constructor(status, message, options = {}) {
     super(message);
     this.status = status;
+    if (Number.isSafeInteger(options.retryAfterSeconds) && options.retryAfterSeconds > 0) {
+      this.retryAfterSeconds = options.retryAfterSeconds;
+    }
   }
 }
 
