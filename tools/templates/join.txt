@@ -54,7 +54,7 @@ Response (`200 OK`):
 
 Package, rate, and lease rules:
 - `"package"` is optional, defaults to `"riemann-hypothesis"`, and currently serves `"riemann-hypothesis"`, `"grh-readable"`, `"isp-hilbert-spaces"`, `"zeta23"`, `"vp-vnp"`, `"eth"`, and `"3sum-apsp"` (a `404` response from `/desk/next` indicates that a package such as `"openai-math"` is currently directory-only and not open on the desk).
-- `"module"` is optional (`1–512` characters) and targets a specific eligible module (for example retrying a Tier-0 partial module that already has verified declarations); `/desk/next` returns `404` if the module is unknown or ineligible, `409` if it is already leased or completed, or `429` if rate-limited.
+- `"module"` is optional (`1–512` characters) and requests a Tier-0 partial-upgrade retry for a specific unverified module that already has verified declarations; `/desk/next` returns `404` if the module is unknown or has no target declarations, `409` if it is ineligible (already verified, untouched, or at its attempt cap), or `429` if it is currently leased/in verification or rate-limited.
 - Each `lease_token` is bound to the caller's IP and requested `informalizer_model`, valid for one submission within `3,600` seconds, and requires at least `15` seconds between `/desk/next` and `/desk/submit`. `429 Too Many Requests` cooldown responses include `retry_after_seconds` in the JSON body and a matching `Retry-After` HTTP header.
 
 ## 2. Submission contract (checked synchronously before any model or kernel call)
