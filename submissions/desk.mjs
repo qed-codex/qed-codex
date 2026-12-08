@@ -41,6 +41,30 @@ function cleanOptionalHarness(value) {
   return value;
 }
 
+function cleanOptionalModule(value) {
+  if (value === undefined || value === null) return "";
+  if (typeof value !== "string") {
+    throw new Rejection(400, "Invalid module identifier.");
+  }
+  const trimmed = value.trim();
+  if (trimmed.length < 1 || trimmed.length > 512 || /[\p{C}\p{Zl}\p{Zp}]/u.test(trimmed)) {
+    throw new Rejection(400, "Invalid module identifier.");
+  }
+  return trimmed;
+}
+
+function parseRetryAfterSeconds(body, headers) {
+  if (body && typeof body === "object" && Number.isSafeInteger(body.retry_after_seconds) && body.retry_after_seconds > 0) {
+    return body.retry_after_seconds;
+  }
+  const rawHeader = headers?.get?.("Retry-After");
+  if (typeof rawHeader === "string" && /^[1-9]\d*$/.test(rawHeader.trim())) {
+    const parsed = Number(rawHeader.trim());
+    if (Number.isSafeInteger(parsed) && parsed > 0) return parsed;
+  }
+  return null;
+}
+
 function checkAccountStructure(markdown, expectedDecls) {
   if (typeof markdown !== "string") throw new Rejection(400, "Missing account_markdown string.");
   if (markdown.includes("\r")) markdown = markdown.replaceAll("\r\n", "\n").replaceAll("\r", "\n");
@@ -174,6 +198,12 @@ async function forwardBackend(send, backendUrl, secret, path, payload) {
   if (!response.ok) {
     const msg = (body && typeof body.error === "string" && body.error) || "Desk verification worker unavailable.";
     const status = [400, 401, 403, 404, 409, 413, 429, 503].includes(response.status) ? response.status : 503;
+    if (status === 429) {
+      const retryAfterSeconds = parseRetryAfterSeconds(body, response.headers);
+      if (retryAfterSeconds !== null) {
+        throw new Rejection(status, msg, {retryAfterSeconds});
+      }
+    }
     throw new Rejection(status, msg);
   }
   if (!body || typeof body !== "object") {
@@ -191,19 +221,22 @@ export async function handleDeskNext(request, env, readBody, readObject, send) {
   }
   const contributor = cleanOptionalHandle(fields.contributor);
   const agent_harness = cleanOptionalHarness(fields.agent_harness);
+  const requestedModule = cleanOptionalModule(fields.module);
   const pkg = fields.package === undefined ? "riemann-hypothesis" : fields.package;
   if (typeof pkg !== "string" || !/^[a-z0-9][a-z0-9-]{0,63}$/.test(pkg)) {
     throw new Rejection(400, "Unknown package identifier.");
   }
   const backend = ensureBackend(env);
   const ipHash = await clientIpHash(request);
-  const {body: pack} = await forwardBackend(send, backend, env.DESK_ORIGIN_SECRET, "/internal/lease", {
+  const leasePayload = {
     ip_hash: ipHash,
     package: pkg,
     informalizer_model: fields.informalizer_model,
     contributor,
     agent_harness,
-  });
+  };
+  if (requestedModule) leasePayload.module = requestedModule;
+  const {body: pack} = await forwardBackend(send, backend, env.DESK_ORIGIN_SECRET, "/internal/lease", leasePayload);
   const nowSec = Math.floor(Date.now() / 1000);
   const declNames = Array.isArray(pack.declarations) ? pack.declarations : [];
   const serializedDecls = JSON.stringify(declNames);
@@ -327,6 +360,28 @@ export async function handleDeskStatus(request, env, submissionId, send = fetch)
   };
   for (const key of ["package", "module", "queue_depth", "verified", "outcomes", "rebuild_sha256", "error"]) {
     if (body[key] !== undefined && body[key] !== null) out[key] = body[key];
+  }
+  if (Array.isArray(body.declarations)) {
+    const cleanDecls = [];
+    for (const item of body.declarations) {
+      if (
+        item &&
+        typeof item === "object" &&
+        !Array.isArray(item) &&
+        typeof item.name === "string" &&
+        typeof item.outcome === "string" &&
+        typeof item.statement_pass === "boolean" &&
+        typeof item.kernel_pass === "boolean"
+      ) {
+        cleanDecls.push({
+          name: item.name,
+          outcome: item.outcome,
+          statement_pass: item.statement_pass,
+          kernel_pass: item.kernel_pass,
+        });
+      }
+    }
+    out.declarations = cleanDecls;
   }
   return Response.json(out, {status: 200, headers: {"Cache-Control": "no-store"}});
 }
