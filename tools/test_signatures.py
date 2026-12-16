@@ -222,8 +222,17 @@ class SignatureBuildTests(unittest.TestCase):
                 ).fetchall()
                 self.assertEqual(head_rows[0][-1], "theorem Demo.thm1 : True")
 
+                db.execute(
+                    "INSERT INTO signatures(module,name,signature) VALUES(1,'Demo.thm1','theorem Demo.thm1 : True')"
+                )
+                sig_rows = db.execute(
+                    *bind_numbered(queries["module"]["signatures"], mod_args)
+                ).fetchall()
+                self.assertEqual(sig_rows, [("Demo.thm1", "theorem Demo.thm1 : True")])
+
                 plans = query_plans(db, queries, 0)
                 self.assertIn("module.members", plans)
+                self.assertIn("module.signatures", plans)
                 self.assertIn("declaration.declarations", plans)
                 self.assertIn("declarationHead.declarations", plans)
 

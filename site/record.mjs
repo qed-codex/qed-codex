@@ -311,7 +311,7 @@ export function modulePage(proof, data) {
     ["Spine rank", f.spine_rank],
   ];
   const sourceTerms = proof.packages[f.package].sourceTerms || {};
-  const sigIndex = buildSignatureIndex(data.members);
+  const sigIndex = buildSignatureIndex([...(data.members || []), ...(data.signatures || [])]);
   const articles = (entries) => entries
     .map(
       (r) =>

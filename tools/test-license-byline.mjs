@@ -170,4 +170,12 @@ const modNoSig = modulePage(proof, {
   informalizations: [sigNote],
 });
 assert.ok(!modNoSig.includes("lean-signature"));
+
+const grhSigHtml = modulePage(proof, {
+  ...grhData,
+  members: [],
+  signatures: [{name: "New.prod_euler_factor_ne_zero", signature: "theorem New.prod_euler_factor_ne_zero : True"}],
+  informalizations: [{...entry, informalization_html: "<h2>D1. <code>New.prod_euler_factor_ne_zero</code></h2><p>Body.</p>"}],
+});
+assert.ok(grhSigHtml.includes('</h2><details class="lean-signature"><summary>Lean signature</summary><pre><code>theorem New.prod_euler_factor_ne_zero : True</code></pre></details><p>Body.</p>'));
 console.log("Lean signature rendering passed.");

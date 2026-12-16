@@ -53,10 +53,10 @@ private def formatSignature (env : Environment) (declName : Name) : IO (Option S
   }
   let state : Core.State := { env := env }
   let action : MetaM String := do
-    let fmt ← ppExpr ci.type
+    let fmt ← PrettyPrinter.ppExpr ci.type
     return fmt.pretty
   match ← (action.run'.run ctx state).toIO' with
-  | .ok typeStr =>
+  | .ok (typeStr, _) =>
     let header := s!"{constKind ci} {declName}{formatLevelParams ci.levelParams} :"
     return some s!"{header} {typeStr}"
   | .error _ =>
@@ -73,26 +73,58 @@ private structure BatchManifest where
   deriving FromJson
 
 private def parseName (s : String) : Name :=
-  (s.splitOn ".").foldl (fun acc part => Name.str acc part) Name.anonymous
+  (s.splitOn ".").foldl
+    (fun acc part =>
+      match part.toNat? with
+      | some n => Name.num acc n
+      | none => Name.str acc part)
+    Name.anonymous
 
-def main (args : List String) : IO Unit := do
+private def isUserDecl (env : Environment) (name : Name) (ci : ConstantInfo) : Bool :=
+  if name.isInternal || isPrivateName name || isAuxRecursor env name || isNoConfusion env name then
+    false
+  else
+    match ci with
+    | .ctorInfo _ | .recInfo _ | .quotInfo _ => false
+    | _ =>
+      match name with
+      | .str _ s =>
+        !(s.startsWith "_" || s == "mk" || s == "ctorIdx" || s == "sizeOf_spec" || s == "inj" || s == "injEq")
+      | _ => false
+
+private def discoveredModuleDecls (env : Environment) (modName : Name) : Array Name := Id.run do
+  let some modIdx := env.getModuleIdx? modName | return #[]
+  let some modData := env.header.moduleData[modIdx.toNat]? | return #[]
+  let mut out : Array Name := #[]
+  for name in modData.constNames do
+    if let some ci := env.find? name then
+      if isUserDecl env name ci then
+        out := out.push name
+  return out.qsort (fun a b => a.toString < b.toString)
+
+unsafe def main (args : List String) : IO Unit := do
   let some manifestPath := args.head?
     | throw <| IO.userError "Usage: extract_signatures.lean <manifest.json>"
   let raw ← IO.FS.readFile manifestPath
   let json ← IO.ofExcept (Json.parse raw)
   let manifest ← IO.ofExcept (fromJson? (α := BatchManifest) json)
   initSearchPath (← findSysroot)
+  enableInitializersExecution
   let imports := manifest.modules.map fun m => { module := parseName m.lean_module : Import }
   if imports.isEmpty then
     return
-  let env ← importModules imports {} (trustLevel := 1024)
+  let env ← importModules imports {} (trustLevel := 1024) (loadExts := true)
   for modEntry in manifest.modules do
-    for declStr in modEntry.declarations do
-      let declName := parseName declStr
+    let declNames : Array Name :=
+      if modEntry.declarations.isEmpty then
+        discoveredModuleDecls env (parseName modEntry.lean_module)
+      else
+        modEntry.declarations.map parseName
+    for declName in declNames do
       if let some sig ← formatSignature env declName then
         let obj := Json.mkObj [
           ("module", Json.str modEntry.module),
-          ("name", Json.str declStr),
+          ("name", Json.str declName.toString),
           ("signature", Json.str sig)
         ]
         IO.println obj.compress
@@ -230,8 +262,9 @@ def extract_batch(
             check=False,
         )
         if proc.returncode != 0:
+            err = (proc.stderr.strip() + "\n" + proc.stdout.strip()).strip()
             raise RuntimeError(
-                f"Lean signature extraction failed (exit {proc.returncode}): {proc.stderr.strip()}"
+                f"Lean signature extraction failed (exit {proc.returncode}): {err}"
             )
         results: list[dict[str, str]] = []
         for raw in proc.stdout.splitlines():
@@ -250,6 +283,26 @@ def extract_batch(
         return results
 
 
+def load_module_list(path: Path) -> dict[str, list[str]]:
+    """Load newline-separated module paths (empty declaration list = discover all user decls)."""
+    mods: dict[str, list[str]] = {}
+    with path.open(encoding="utf-8") as handle:
+        for raw in handle:
+            line = raw.strip()
+            if not line or line.startswith("#"):
+                continue
+            mods[line] = []
+    return dict(sorted(mods.items()))
+
+
+def has_compiled_olean(lean_root: Path, lean_mod: str) -> bool:
+    lib_dir = lean_root / ".lake" / "build" / "lib" / "lean"
+    if not lib_dir.is_dir():
+        return True
+    olean = lib_dir / (lean_mod.replace(".", "/") + ".olean")
+    return olean.is_file()
+
+
 def extract_signatures(
     lean_root: Path,
     targets_by_module: dict[str, list[str]],
@@ -258,19 +311,39 @@ def extract_signatures(
     batch_size: int = 25,
     lake: str = "lake",
     timeout: int = 300,
+    discover_all: bool = False,
 ) -> list[dict[str, str]]:
     """Extract signatures for all target modules in batches."""
     if batch_size < 1:
         raise ValueError("batch_size must be at least 1")
-    ordered_items = [
-        (mod_path, module_path_to_lean_name(mod_path, source_root), sorted(set(decls)))
-        for mod_path, decls in sorted(targets_by_module.items())
-        if decls
-    ]
+    ordered_items: list[tuple[str, str, list[str]]] = []
+    skipped: list[str] = []
+    for mod_path, decls in sorted(targets_by_module.items()):
+        if not discover_all and not decls:
+            continue
+        lean_mod = module_path_to_lean_name(mod_path, source_root)
+        if not has_compiled_olean(lean_root, lean_mod):
+            skipped.append(mod_path)
+            continue
+        ordered_items.append((mod_path, lean_mod, sorted(set(decls))))
+    if skipped:
+        print(
+            f"Skipped {len(skipped)} module(s) without compiled .olean: {', '.join(skipped[:5])}"
+            + (" ..." if len(skipped) > 5 else ""),
+            file=sys.stderr,
+        )
     all_records: list[dict[str, str]] = []
-    for start in range(0, len(ordered_items), batch_size):
+    total_batches = (len(ordered_items) + batch_size - 1) // batch_size
+    for idx, start in enumerate(range(0, len(ordered_items), batch_size), 1):
         batch = ordered_items[start : start + batch_size]
-        all_records.extend(extract_batch(lean_root, batch, lake=lake, timeout=timeout))
+        batch_recs = extract_batch(lean_root, batch, lake=lake, timeout=timeout)
+        all_records.extend(batch_recs)
+        if total_batches > 1 and (idx == 1 or idx % 10 == 0 or idx == total_batches):
+            print(
+                f"Batch {idx}/{total_batches}: +{len(batch_recs)} (total {len(all_records)})",
+                file=sys.stderr,
+                flush=True,
+            )
     return all_records
 
 
@@ -293,6 +366,11 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         help="Path to a JSONL or TSV file of target (module, name) pairs.",
     )
+    source_group.add_argument(
+        "--module-list",
+        type=Path,
+        help="Path to a newline-separated module list (discovers all user declarations per module).",
+    )
     parser.add_argument(
         "--package",
         default="riemann-hypothesis",
@@ -308,6 +386,11 @@ def build_parser() -> argparse.ArgumentParser:
         action="append",
         dest="modules",
         help="Optional module path filter (may be repeated).",
+    )
+    parser.add_argument(
+        "--modules-file",
+        type=Path,
+        help="Optional newline-separated file of module paths to filter to.",
     )
     parser.add_argument(
         "--decl",
@@ -343,14 +426,25 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    module_filter: list[str] | None = list(args.modules) if args.modules else None
+    if args.modules_file is not None:
+        file_mods = list(load_module_list(args.modules_file).keys())
+        module_filter = (module_filter or []) + file_mods
+    discover_all = False
     if args.db is not None:
         targets = load_targets_from_db(
-            args.db, args.package, modules=args.modules, decls=args.decls
+            args.db, args.package, modules=module_filter, decls=args.decls
         )
+    elif args.module_list is not None:
+        discover_all = True
+        targets = load_module_list(args.module_list)
+        if module_filter:
+            allowed_mods = set(module_filter)
+            targets = {m: ds for m, ds in targets.items() if m in allowed_mods}
     else:
         targets = load_targets_from_file(args.targets)
-        if args.modules:
-            allowed_mods = set(args.modules)
+        if module_filter:
+            allowed_mods = set(module_filter)
             targets = {m: ds for m, ds in targets.items() if m in allowed_mods}
         if args.decls:
             allowed_decls = set(args.decls)
@@ -366,6 +460,7 @@ def main(argv: list[str] | None = None) -> int:
         batch_size=args.batch_size,
         lake=args.lake,
         timeout=args.timeout,
+        discover_all=discover_all,
     )
     count = write_signatures_jsonl(records, args.out)
     print(f"Wrote {count} signatures to {args.out}", file=sys.stderr)

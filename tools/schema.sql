@@ -12,6 +12,10 @@ CREATE TABLE declarations (
   start INTEGER, end INTEGER, kind TEXT NOT NULL, kernel_mask INTEGER NOT NULL, package TEXT NOT NULL,
   signature TEXT
 );
+CREATE TABLE signatures (
+  module INTEGER NOT NULL REFERENCES modules, name TEXT NOT NULL, signature TEXT NOT NULL,
+  PRIMARY KEY (module, name)
+) WITHOUT ROWID;
 CREATE TABLE trace (
   id INTEGER PRIMARY KEY, module INTEGER NOT NULL REFERENCES modules, line INTEGER NOT NULL,
   declaration INTEGER REFERENCES declarations, source_name TEXT, parent INTEGER REFERENCES trace,
