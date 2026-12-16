@@ -65,15 +65,17 @@ const rtEntry = {...entry, origin:"dragoman-roundtrip", kind:"ai", roundtrip_jso
   reformalizer:"deepseek/deepseek-v4.1-flash-1017", verified:2, undecided:1, wrong:0, total:3,
 })};
 const rtHtml = modulePage(proof, {...data, informalizations:[rtEntry]});
-assert.match(rtHtml, /Dragoman round-trip \(2\/3 verified, 1 undecided · reader deepseek\/deepseek-v4\.1-flash-1017 · rebuild aaaaaaaaaaaa\)/);
+assert.match(rtHtml, /Dragoman round-trip \(2\/3 rebuilt, 1 undecided · reader deepseek\/deepseek-v4\.1-flash-1017 · rebuild aaaaaaaaaaaa\)/);
+assert.ok(!rtHtml.includes("roundtrip-notice"));
 
 const rtNotRebuiltEntry = {...entry, origin:"dragoman-roundtrip", kind:"ai", roundtrip_json:JSON.stringify({
   grader_revision:"4193f440a716e6c6", rebuild_sha256:"b".repeat(64),
   reformalizer:"deepseek/deepseek-v4.1-flash-1017", verified:2, undecided:0, wrong:1, total:3,
 })};
 const rtNotRebuiltHtml = modulePage(proof, {...data, informalizations:[rtNotRebuiltEntry]});
-assert.match(rtNotRebuiltHtml, /Dragoman round-trip \(2\/3 verified, 1 not rebuilt · reader deepseek\/deepseek-v4\.1-flash-1017 · rebuild bbbbbbbbbbbb\)/);
+assert.match(rtNotRebuiltHtml, /Dragoman round-trip \(2\/3 rebuilt, 1 not rebuilt · reader deepseek\/deepseek-v4\.1-flash-1017 · rebuild bbbbbbbbbbbb\)/);
 assert.ok(!rtNotRebuiltHtml.includes("1 wrong"));
+assert.ok(rtNotRebuiltHtml.includes('<p class="roundtrip-notice">We asked an AI to rebuild these statements in Lean from this text, and some attempts failed. That doesn&#39;t necessarily mean the text is wrong.</p>'));
 console.log("Dragoman round-trip 3A byline passed.");
 
 const highDensityHtml = modulePage(proof, {...data, informalizations:[{...entry, prose_density:94}]});

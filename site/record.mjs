@@ -185,10 +185,16 @@ function proseDensityBadge(density) {
 function roundtripBadge(raw) {
   if (!raw) return "";
   const rt = JSON.parse(raw);
-  const parts = [`${rt.verified}/${rt.total} verified`];
+  const parts = [`${rt.verified}/${rt.total} rebuilt`];
   if (rt.undecided) parts.push(`${rt.undecided} undecided`);
   if (rt.wrong) parts.push(`${rt.wrong} not rebuilt`);
   return ` · Dragoman round-trip (${parts.join(", ")} · reader ${escape(rt.reformalizer)} · rebuild ${escape(rt.rebuild_sha256.slice(0, 12))})`;
+}
+function roundtripWrongNotice(raw) {
+  if (!raw) return "";
+  const rt = JSON.parse(raw);
+  if (!rt.wrong) return "";
+  return '<p class="roundtrip-notice">We asked an AI to rebuild these statements in Lean from this text, and some attempts failed. That doesn&#39;t necessarily mean the text is wrong.</p>';
 }
 function outsideLinks(rows) {
   return list(rows.map(l => link(l.url,outsideLabel(l)) + " · " + escape(l.author)), "No linked explanations.");
@@ -252,7 +258,7 @@ export function modulePage(proof, data) {
             proseDensityBadge(r.prose_density) +
             (r.license_source ? " · " + link(r.license_source,"licence stated at") + " · Changes: " + escape(r.changes) : "")) +
         " · " + link(route("module", f.path, f.package) + "#" + encodeURIComponent(entryId(r)), "Permalink") +
-        "</p>" + (r.notice ? '<details><summary>NOTICE</summary><pre>' + escape(r.notice) + '</pre></details>' : "") +
+        "</p>" + roundtripWrongNotice(r.roundtrip_json) + (r.notice ? '<details><summary>NOTICE</summary><pre>' + escape(r.notice) + '</pre></details>' : "") +
         JSON.parse(r.declarations_json)
           .map((n) => link(route("declaration", n, f.package), n, identifier))
           .join(" · ") +
