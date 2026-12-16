@@ -232,6 +232,14 @@ def populate(repo, release, working, issue_data):
             )
 
     db.executemany("INSERT INTO declarations VALUES(?,?,?,?,?,?,?,?,?)", declaration_rows())
+    db.executemany(
+        "INSERT INTO signatures(module,name,signature) VALUES(?,?,?)",
+        (
+            (package_paths[pkg, mod_path], name, sig)
+            for (pkg, mod_path, name), sig in sorted(signatures.items())
+            if (pkg, mod_path) in package_paths
+        ),
+    )
     masks.clear()
     seen = {}
 
