@@ -168,8 +168,75 @@ export function outsideLabel(row) {
   return url.host + url.pathname + url.search + url.hash;
 }
 
+function signatureBlock(signature, open = false) {
+  if (!signature) return "";
+  return (
+    '<details' +
+    (open ? ' open' : '') +
+    ' class="lean-signature"><summary>' +
+    (open ? "Lean signature (kernel-elaborated)" : "Lean signature") +
+    "</summary><pre><code>" +
+    escape(signature) +
+    "</code></pre></details>"
+  );
+}
+function decodeBasicEntities(text) {
+  return String(text).replace(
+    /&(?:amp|lt|gt|quot|#39);/g,
+    (entity) =>
+      ({ "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'" })[
+        entity
+      ],
+  );
+}
+function buildSignatureIndex(members = []) {
+  const exact = new Map();
+  const suffixCounts = new Map();
+  const suffixSig = new Map();
+  for (const row of members) {
+    if (!row?.name) continue;
+    const parts = row.name.split(".");
+    if (row.signature) exact.set(row.name, row.signature);
+    for (let i = 1; i < parts.length; i++) {
+      const suffix = parts.slice(i).join(".");
+      suffixCounts.set(suffix, (suffixCounts.get(suffix) || 0) + 1);
+      if (row.signature) suffixSig.set(suffix, row.signature);
+    }
+  }
+  return {
+    hasAny: exact.size > 0,
+    lookup(rawName) {
+      const name = rawName.trim();
+      if (!name) return null;
+      if (exact.has(name)) return exact.get(name);
+      if (suffixCounts.get(name) === 1 && suffixSig.has(name))
+        return suffixSig.get(name);
+      return null;
+    },
+  };
+}
+function injectHeadingSignatures(html, sigIndex) {
+  if (!sigIndex || !sigIndex.hasAny) return html;
+  return html.replace(/<(h[23])\b[^>]*>[\s\S]*?<\/\1>/gi, (headingHtml) => {
+    const codeMatches = [...headingHtml.matchAll(/<code(?:\s[^>]*)?>([^<>]+)<\/code>/gi)];
+    if (!codeMatches.length) return headingHtml;
+    const seen = new Set();
+    let injected = "";
+    for (const match of codeMatches) {
+      const sig = sigIndex.lookup(decodeBasicEntities(match[1]));
+      if (sig && !seen.has(sig)) {
+        seen.add(sig);
+        injected += signatureBlock(sig, false);
+      }
+    }
+    return injected ? headingHtml + injected : headingHtml;
+  });
+}
+
 function moduleDeclarations(rows, pkg, indexed) {
-  const items = rows.map(r => link(route("declaration",r.name,pkg),r.name,identifier));
+  const items = rows.map(
+    (r) => link(route("declaration", r.name, pkg), r.name, identifier) + signatureBlock(r.signature, false),
+  );
   const cap = 12;
   const empty = indexed ? "No indexed declarations." : "This package has no declaration index yet.";
   return list(items.slice(0,cap),empty) + (items.length > cap
@@ -244,6 +311,7 @@ export function modulePage(proof, data) {
     ["Spine rank", f.spine_rank],
   ];
   const sourceTerms = proof.packages[f.package].sourceTerms || {};
+  const sigIndex = buildSignatureIndex(data.members);
   const articles = (entries) => entries
     .map(
       (r) =>
@@ -268,7 +336,8 @@ export function modulePage(proof, data) {
         JSON.parse(r.declarations_json)
           .map((n) => link(route("declaration", n, f.package), n, identifier))
           .join(" · ") +
-        r.informalization_html.replace(/<pre>[\s\S]*?<\/pre>|<code>([^<>]*)<\/code>/g, (markup, inline) =>
+        injectHeadingSignatures(r.informalization_html, sigIndex)
+          .replace(/<pre>[\s\S]*?<\/pre>|<code>([^<>]*)<\/code>/g, (markup, inline) =>
           inline === undefined ? markup : '<code class="identifier">' + segments(inline) + '</code>')
           .replace(/<math display="(inline|block)">[\s\S]*?<\/math>/g, (math, display) =>
             '<span class="formula-' + display + '">' + math + '</span>') +
@@ -392,6 +461,7 @@ export function declarationPage(proof, data) {
   const src = source(proof, d.package, d.path, d.start, d.end);
   return (
     heading(title("declaration", d.name), d.name.split(".").slice(0, -1).join("."), "declaration-record") +
+    signatureBlock(d.signature, true) +
     '<p class="path">' +
     escape(d.kind) +
     " · " +

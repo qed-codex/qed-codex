@@ -1,7 +1,7 @@
 import {readDirectoryProof} from "./read-directory-proof.mjs";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {escape, modulePage, wantedPage} from "../site/record.mjs";
+import {declarationPage, escape, modulePage, wantedPage} from "../site/record.mjs";
 
 const proof = readDirectoryProof();
 proof.repository = "https://github.com/qed-codex/qed-codex";
@@ -111,3 +111,63 @@ assert.ok(wantedDefault.includes("Mathlib library modules are excluded; Most Wan
 const wantedPkg = wantedPage(proof, [{rank:1, package:"zeta23", path:"Zeta23/Main.lean", cut:null, spine_rank:null}], 1, 1, "zeta23");
 assert.ok(wantedPkg.includes("Mathlib library modules are excluded; Most Wanted ranks proof-specific modules only."));
 console.log("Most Wanted disclaimer passed.");
+
+const declBase = {
+  package: "riemann-hypothesis",
+  name: "RH.Demo.mainTheorem",
+  path: "src/Demo.lean",
+  start: 10,
+  end: 20,
+  kind: "theorem",
+  kernel_mask: 1,
+  signature: "theorem RH.Demo.mainTheorem : ∀ x : ℝ, 0 < x → x > 0",
+};
+const declWithSig = declarationPage(proof, {declarations: [declBase], sites: [], peers: [], outside: []});
+const expectedDeclBlock =
+  '<details open class="lean-signature"><summary>Lean signature (kernel-elaborated)</summary>' +
+  "<pre><code>theorem RH.Demo.mainTheorem : ∀ x : ℝ, 0 &lt; x → x &gt; 0</code></pre></details>";
+assert.ok(declWithSig.includes("</h1>" + expectedDeclBlock + '<p class="path">'));
+
+const declNoSig = declarationPage(proof, {declarations: [{...declBase, signature: null}], sites: [], peers: [], outside: []});
+assert.ok(!declNoSig.includes("lean-signature"));
+
+const sigMembers = [
+  {name: "RH.Demo.mainTheorem", signature: "theorem RH.Demo.mainTheorem : True"},
+  {name: "RH.Demo.Alpha.shared", signature: "lemma RH.Demo.Alpha.shared : 1 < 2"},
+  {name: "RH.Demo.Beta.shared", signature: null},
+  {name: "RH.Demo.noSig", signature: null},
+];
+const sigNote = {
+  ...entry,
+  declarations_json: JSON.stringify(sigMembers.map(m => m.name)),
+  informalization_html:
+    "<h2>Overview of <code>RH.Demo.mainTheorem</code></h2><p>Full name match.</p>" +
+    "<h3>Short suffix <code>mainTheorem</code></h3><p>Unique suffix match.</p>" +
+    "<h3>Ambiguous <code>shared</code></h3><p>Must not inject.</p>" +
+    "<h3>Disambiguated <code>Alpha.shared</code></h3><p>Unique two-part suffix.</p>" +
+    "<h3>Missing <code>noSig</code></h3><p>Null signature must not inject.</p>",
+};
+const modWithSig = modulePage(proof, {...data, members: sigMembers, informalizations: [sigNote]});
+const expectedMainModBlock =
+  '<details class="lean-signature"><summary>Lean signature</summary>' +
+  "<pre><code>theorem RH.Demo.mainTheorem : True</code></pre></details>";
+const expectedAlphaModBlock =
+  '<details class="lean-signature"><summary>Lean signature</summary>' +
+  "<pre><code>lemma RH.Demo.Alpha.shared : 1 &lt; 2</code></pre></details>";
+assert.ok(modWithSig.includes("</h2>" + expectedMainModBlock + "<p>Full name match.</p>"));
+assert.ok(modWithSig.includes("</h3>" + expectedMainModBlock + "<p>Unique suffix match.</p>"));
+assert.ok(modWithSig.includes("</h3><p>Must not inject.</p>"));
+assert.ok(modWithSig.includes("</h3>" + expectedAlphaModBlock + "<p>Unique two-part suffix.</p>"));
+assert.ok(modWithSig.includes("</h3><p>Null signature must not inject.</p>"));
+const declListHtml = modWithSig.match(/data-module-declarations>([\s\S]*?)<\/div>/)[1];
+assert.ok(declListHtml.includes(expectedMainModBlock));
+assert.ok(declListHtml.includes(expectedAlphaModBlock));
+assert.equal((declListHtml.match(/class="lean-signature"/g) || []).length, 2);
+
+const modNoSig = modulePage(proof, {
+  ...data,
+  members: sigMembers.map(m => ({...m, signature: null})),
+  informalizations: [sigNote],
+});
+assert.ok(!modNoSig.includes("lean-signature"));
+console.log("Lean signature rendering passed.");

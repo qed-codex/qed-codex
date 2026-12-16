@@ -230,6 +230,26 @@ li + li { margin-top: .15rem; }
 .actions > a { background: var(--paper); color: var(--accent); border-color: var(--rule); }
 summary { cursor: pointer; }
 summary::marker { color: var(--accent); }
+.lean-signature {
+  margin: .65rem 0 1rem;
+  min-width: 0;
+}
+.lean-signature > summary {
+  color: var(--muted);
+  font: 600 .875rem/1.45 var(--sans);
+}
+.lean-signature > pre {
+  margin: .35rem 0 0;
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+.module-record .record-aside .lean-signature {
+  margin: .25rem 0 .4rem;
+}
+.module-record .record-aside .lean-signature > pre {
+  font-size: .8125rem;
+  padding: .55rem .7rem;
+}
 
 @media (max-width: 32rem) {
   .masthead { padding-block: 1rem .85rem; }
@@ -577,15 +597,16 @@ main[data-board] .record-list li > div > a { display: block; max-width: 100%; ov
   .declaration-record {
     display: grid;
     grid-template-columns: minmax(0, var(--measure)) minmax(19rem, 1fr);
-    grid-template-rows: repeat(5, auto) minmax(0, 1fr);
+    grid-template-rows: repeat(6, auto) minmax(0, 1fr);
     column-gap: var(--rail-gap);
     align-items: start;
   }
   .declaration-record > .namespace { grid-column: 1 / -1; grid-row: 1; }
   .declaration-record > h1 { grid-column: 1 / -1; grid-row: 2; }
+  .declaration-record > .lean-signature { grid-column: 1 / -1; grid-row: 3; min-width: 0; }
   .declaration-record > .path {
     grid-column: 1 / -1;
-    grid-row: 3;
+    grid-row: 4;
     padding-bottom: 1.25rem;
     margin-bottom: 1.5rem;
     border-bottom: 1px solid var(--rule);
@@ -594,7 +615,7 @@ main[data-board] .record-list li > div > a { display: block; max-width: 100%; ov
   .declaration-record > .record-reading {
     display: block;
     grid-column: 1;
-    grid-row: 4 / 7;
+    grid-row: 5 / 8;
     min-width: 0;
   }
   .declaration-record > .record-reading > section:first-child {
@@ -627,7 +648,7 @@ main[data-board] .record-list li > div > a { display: block; max-width: 100%; ov
   }
   .declaration-record > .facts.kernel {
     display: flex;
-    grid-row: 4;
+    grid-row: 5;
     padding-top: 1.15rem;
     padding-bottom: .45rem;
     border-top: 1px solid var(--rule);
@@ -635,12 +656,12 @@ main[data-board] .record-list li > div > a { display: block; max-width: 100%; ov
   }
   .declaration-record > .facts .chip { background: var(--paper); }
   .declaration-record > .credit {
-    grid-row: 5;
+    grid-row: 6;
     padding-top: .15rem;
     padding-bottom: 1rem;
   }
   .declaration-record > .record-aside {
-    grid-row: 6;
+    grid-row: 7;
     padding-bottom: 1.15rem;
     border-bottom: 1px solid var(--rule);
     border-radius: 0 0 .35rem .35rem;
