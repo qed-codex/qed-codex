@@ -3,11 +3,10 @@ module: "src/Lib/CM/Integrality/IntegralSections.lean"
 declarations: []
 author: "dial481"
 writer: "claude-sonnet-5-5"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "72fead102f663d5c7a407964a13dc0cf9d977207"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "b85ced665225d4ab598ea1811c3314bd98af6f61d9045f5982762458ce9c05af", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 37, "undecided": 8, "verified": 21, "wrong": 8}
 ---
 
 # Setting

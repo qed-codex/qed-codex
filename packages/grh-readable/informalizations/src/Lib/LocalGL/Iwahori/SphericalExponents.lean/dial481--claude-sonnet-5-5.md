@@ -3,11 +3,10 @@ module: "src/Lib/LocalGL/Iwahori/SphericalExponents.lean"
 declarations: []
 author: "dial481"
 writer: "claude-sonnet-5-5"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "72fead102f663d5c7a407964a13dc0cf9d977207"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "302d5df41f567fddec6364f3a72757f627ac03c3f851c9d790e2c0800435b700", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 11, "undecided": 6, "verified": 2, "wrong": 3}
 ---
 
 # Account of the module (namespace `New`)

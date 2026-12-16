@@ -3,11 +3,10 @@ module: "src/Lib/DiscreteSeries/Character/OpenOrbitIntegral.lean"
 declarations: []
 author: "dial481"
 writer: "claude-sonnet-5-5"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "72fead102f663d5c7a407964a13dc0cf9d977207"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "ce0e84aee381ad3d29f1dc72c5687cd78e4cb7130b5357554f55999a32723206", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 21, "undecided": 11, "verified": 9, "wrong": 1}
 ---
 
 # Setting

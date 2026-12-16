@@ -3,11 +3,10 @@ module: "src/Lib/General/Analysis/GaussianIntegral.lean"
 declarations: []
 author: "dial481"
 writer: "claude-sonnet-5-5"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "72fead102f663d5c7a407964a13dc0cf9d977207"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "6c2b90d088d12666650af7ec7c907f10b08d94ff5bf653141eed7505b04044c2", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 18, "undecided": 5, "verified": 6, "wrong": 7}
 ---
 
 # Account of the module

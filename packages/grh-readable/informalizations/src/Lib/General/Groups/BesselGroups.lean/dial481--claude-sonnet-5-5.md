@@ -3,11 +3,10 @@ module: "src/Lib/General/Groups/BesselGroups.lean"
 declarations: []
 author: "dial481"
 writer: "claude-sonnet-5-5"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "72fead102f663d5c7a407964a13dc0cf9d977207"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "a6dd320489ef8d74e29d2c4b8db9d3c6e0420b4b99e7b9d436297f661329ded2", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 41, "undecided": 19, "verified": 18, "wrong": 4}
 ---
 
 # Account of the module (namespace `New`)
