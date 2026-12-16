@@ -238,17 +238,21 @@ summary::marker { color: var(--accent); }
   color: var(--muted);
   font: 600 .875rem/1.45 var(--sans);
 }
-.lean-signature > pre {
+.lean-signature > pre,
+.informalization .lean-signature > pre {
   margin: .35rem 0 0;
   max-inline-size: 100%;
   overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: normal;
+  word-break: normal;
 }
-.module-record .record-aside .lean-signature {
-  margin: .25rem 0 .4rem;
+.lean-signature pre code {
+  overflow-wrap: normal;
+  word-break: normal;
 }
-.module-record .record-aside .lean-signature > pre {
-  font-size: .8125rem;
-  padding: .55rem .7rem;
+.record-aside > section:has(> [data-module-declarations]:empty) {
+  display: none;
 }
 
 @media (max-width: 32rem) {
@@ -569,7 +573,8 @@ main[data-board] .record-list li > div > a { display: block; max-width: 100%; ov
     padding-top: 1rem;
     border-top: 1px solid var(--rule);
   }
-  .module-record > .record-aside > section:first-child {
+  .module-record > .record-aside > section:first-child,
+  .module-record > .record-aside > section:has(> [data-module-declarations]:empty) + section {
     margin-top: 0;
   }
   .module-record > .record-aside h2 { font-size: 1.15rem; }

@@ -168,6 +168,20 @@ export function outsideLabel(row) {
   return url.host + url.pathname + url.search + url.hash;
 }
 
+function shortenSignatureName(signature) {
+  return String(signature).replace(
+    /^((?:(?:protected|private|noncomputable|unsafe|partial)\s+)*(?:theorem|lemma|def|abbrev|structure|class|inductive|opaque|axiom|instance|constant)\s+)([^\s:({[]+)/,
+    (_, prefix, fullName) => {
+      const universeIdx = fullName.indexOf(".{");
+      const base = universeIdx === -1 ? fullName : fullName.slice(0, universeIdx);
+      const suffix = universeIdx === -1 ? "" : fullName.slice(universeIdx);
+      return prefix + base.split(".").at(-1) + suffix;
+    },
+  );
+}
+function formatSignatureHtml(signature) {
+  return escape(shortenSignatureName(signature)).replace(/([._])/g, "$1<wbr>");
+}
 function signatureBlock(signature, open = false) {
   if (!signature) return "";
   return (
@@ -176,7 +190,7 @@ function signatureBlock(signature, open = false) {
     ' class="lean-signature"><summary>' +
     (open ? "Lean signature (kernel-elaborated)" : "Lean signature") +
     "</summary><pre><code>" +
-    escape(signature) +
+    formatSignatureHtml(signature) +
     "</code></pre></details>"
   );
 }
@@ -235,9 +249,10 @@ function injectHeadingSignatures(html, sigIndex) {
 
 function moduleDeclarations(rows, pkg, indexed) {
   const items = rows.map(
-    (r) => link(route("declaration", r.name, pkg), r.name, identifier) + signatureBlock(r.signature, false),
+    (r) => link(route("declaration", r.name, pkg), r.name, identifier),
   );
   const cap = 12;
+  if (!items.length && pkg === "grh-readable") return "";
   const empty = indexed ? "No indexed declarations." : "This package has no declaration index yet.";
   return list(items.slice(0,cap),empty) + (items.length > cap
     ? '<details><summary>Show all ' + items.length + ' declarations</summary>' + list(items.slice(cap),"") + '</details>' : "");
@@ -265,7 +280,7 @@ function roundtripWrongNotice(raw) {
 }
 function entryNotice(pkg, r) {
   if (pkg === "riemann-hypothesis" && r.writer === "deepseek/deepseek-v4.1-flash-1017") {
-    return '<p class="roundtrip-notice">An AI wrote this explanation. We checked 100 pages like this one at random, and 20 had an error, usually in a proof step. Check anything important against the Lean source.</p>';
+    return '<p class="roundtrip-notice">An AI wrote this explanation. We checked 100 pages like this one at random, and 20 had an error, usually in a proof step. Check anything important against the Lean signature under each heading, or the Lean source.</p>';
   }
   return roundtripWrongNotice(r.roundtrip_json);
 }
