@@ -3,11 +3,10 @@ module: "src/Lib/DiscreteSeries/Bessel/UnipotentHaarMeasure.lean"
 declarations: []
 author: "dial481"
 writer: "claude-sonnet-5-5"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "72fead102f663d5c7a407964a13dc0cf9d977207"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "f7a8553f190d5d54f4060ecd744801334e52bb634b21eed1887513f7f9229196", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 49, "undecided": 15, "verified": 15, "wrong": 19}
 ---
 
 # Setting

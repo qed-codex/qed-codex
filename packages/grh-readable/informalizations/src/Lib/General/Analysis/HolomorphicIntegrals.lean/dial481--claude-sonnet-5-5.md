@@ -3,11 +3,10 @@ module: "src/Lib/General/Analysis/HolomorphicIntegrals.lean"
 declarations: []
 author: "dial481"
 writer: "claude-sonnet-5-5"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "72fead102f663d5c7a407964a13dc0cf9d977207"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "6a1a7789dd0554265b25f1e96e660b9a11de44dfcbc4e84e55e94da62b13b6cd", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 32, "undecided": 15, "verified": 5, "wrong": 12}
 ---
 
 # Account of the module

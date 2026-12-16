@@ -3,11 +3,10 @@ module: "src/Lib/DiscreteSeries/CuspKernel.lean"
 declarations: []
 author: "dial481"
 writer: "claude-sonnet-5-5"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "72fead102f663d5c7a407964a13dc0cf9d977207"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "befa1287ee10d1def2994ff3c1467a92ea29b7bd101bdb6cd78637b5b6444fd6", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 14, "undecided": 1, "verified": 1, "wrong": 12}
 ---
 
 # Setting

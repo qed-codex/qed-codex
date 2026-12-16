@@ -3,11 +3,10 @@ module: "src/Lib/Shimura/Uniformisation/HolomorphicFamilies.lean"
 declarations: []
 author: "dial481"
 writer: "claude-sonnet-5-5"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "72fead102f663d5c7a407964a13dc0cf9d977207"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "ea8617732cb6da707a035b358b9d4c3078e6ad9f0323899f300ea506fa744310", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 51, "undecided": 13, "verified": 2, "wrong": 36}
 ---
 
 # Account of the module (namespace `New`)

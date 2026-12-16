@@ -3,11 +3,10 @@ module: "src/Lib/ClassField/GreenbergWiles/SelmerLevels.lean"
 declarations: []
 author: "dial481"
 writer: "claude-sonnet-5-5"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "72fead102f663d5c7a407964a13dc0cf9d977207"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "c90bb21c371ee4c4f2e01f8a8d16d4f047d24f3e49ebd1acf5c205310fd8db81", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 26, "undecided": 10, "verified": 3, "wrong": 13}
 ---
 
 # Setting

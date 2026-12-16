@@ -3,11 +3,10 @@ module: "src/Lib/PadicComparison/HodgeTate/GaloisWeight.lean"
 declarations: []
 author: "dial481"
 writer: "claude-sonnet-5-5"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "72fead102f663d5c7a407964a13dc0cf9d977207"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "7445c9b3f94999fbad6c167f93b631f1088925b4772e06a464e9a42df31738aa", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 8, "undecided": 4, "verified": 2, "wrong": 2}
 ---
 
 # Setting

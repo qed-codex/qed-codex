@@ -3,11 +3,10 @@ module: "src/Lib/DiscreteSeries/Character/MultiplicityOrbitalIntegral.lean"
 declarations: []
 author: "dial481"
 writer: "claude-sonnet-5-5"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "72fead102f663d5c7a407964a13dc0cf9d977207"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "aa5f16617190fe0df42102680f30c1fdf98ef4dc8365de20a7b6d782d2861241", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 35, "undecided": 10, "verified": 4, "wrong": 21}
 ---
 
 # Account of the module

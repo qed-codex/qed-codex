@@ -3,11 +3,10 @@ module: "src/Lib/DiscreteSeries/Holomorphic/ModelFunction.lean"
 declarations: []
 author: "dial481"
 writer: "claude-sonnet-5-5"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "72fead102f663d5c7a407964a13dc0cf9d977207"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "1d4bf7612ad2b2e6b24f1f170e0520ebc7722306879fb0759c8b32a42cba79d3", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 25, "undecided": 11, "verified": 9, "wrong": 5}
 ---
 
 # Account of the module (namespace `New`)

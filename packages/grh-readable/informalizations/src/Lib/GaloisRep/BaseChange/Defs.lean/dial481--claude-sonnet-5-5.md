@@ -3,11 +3,10 @@ module: "src/Lib/GaloisRep/BaseChange/Defs.lean"
 declarations: []
 author: "dial481"
 writer: "claude-sonnet-5-5"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "72fead102f663d5c7a407964a13dc0cf9d977207"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "3cb4d1759e9c0ca7a616ad9dc992e0cc27ce399821c5d18d6de4744a0b4190c2", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 17, "undecided": 8, "verified": 7, "wrong": 2}
 ---
 
 # Setting
