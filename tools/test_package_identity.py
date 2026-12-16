@@ -17,7 +17,7 @@ class PackageIdentity(unittest.TestCase):
             for i, package in enumerate(("one", "two"), 1):
                 db.execute("INSERT INTO modules(id,path,package,project,mask,trace_reached) VALUES(?,?,?,?,?,?)",
                            (i, "A.lean", package, 1, 1, 1))
-                db.execute("INSERT INTO declarations VALUES(?,?,?,?,?,?,?,?)", (i,i,"X.same",1,1,"def",1,package))
+                db.execute("INSERT INTO declarations VALUES(?,?,?,?,?,?,?,?,NULL)", (i,i,"X.same",1,1,"def",1,package))
                 db.executemany("INSERT INTO shortnames VALUES(?,?,?,?,?)",
                                [("a","A","module",i,package),("same","X.same","declaration",i,package)])
                 db.execute("INSERT INTO links VALUES(?,?,?,?,?)", (i,package,"https://example.org/"+package,package,"X.same"))
@@ -49,7 +49,7 @@ class PackageIdentity(unittest.TestCase):
             db.execute("INSERT INTO modules(id,path,package,project,mask,trace_reached) VALUES(1,'Mathlib/A.lean','mathlib',0,0,0)")
             names = ("Left.x", "Right.x", "_private.Mathlib.A.0.Hidden.x")
             for i, name in enumerate(names, 1):
-                db.execute("INSERT INTO declarations VALUES(?,1,?,1,1,'def',0,'mathlib')", (i,name))
+                db.execute("INSERT INTO declarations VALUES(?,1,?,1,1,'def',0,'mathlib',NULL)", (i,name))
                 db.execute("INSERT INTO shortnames VALUES('x',?,'declaration',?,'mathlib')", (name,i))
                 args = parameters("declaration",name,0,"mathlib")
                 rows = db.execute(*bind_numbered(queries["declaration"]["declarations"],args)).fetchall()

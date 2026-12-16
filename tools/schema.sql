@@ -9,7 +9,8 @@ CREATE TABLE imports (
 ) WITHOUT ROWID;
 CREATE TABLE declarations (
   id INTEGER PRIMARY KEY, module INTEGER NOT NULL REFERENCES modules, name TEXT NOT NULL,
-  start INTEGER, end INTEGER, kind TEXT NOT NULL, kernel_mask INTEGER NOT NULL, package TEXT NOT NULL
+  start INTEGER, end INTEGER, kind TEXT NOT NULL, kernel_mask INTEGER NOT NULL, package TEXT NOT NULL,
+  signature TEXT
 );
 CREATE TABLE trace (
   id INTEGER PRIMARY KEY, module INTEGER NOT NULL REFERENCES modules, line INTEGER NOT NULL,

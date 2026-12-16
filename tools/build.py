@@ -51,6 +51,51 @@ def csv_rows(path):
         yield from csv.DictReader(f)
 
 
+def load_signatures(packages_root=Path("packages")):
+    """Load optional packages/<pkg>/signatures.jsonl files keyed by (package, module_path, name)."""
+    signatures = {}
+    if not packages_root.is_dir():
+        return signatures
+    for sig_file in sorted(packages_root.glob("*/signatures.jsonl")):
+        pkg = sig_file.parent.name
+        with sig_file.open(encoding="utf-8") as handle:
+            for lineno, raw in enumerate(handle, 1):
+                line = raw.strip()
+                if not line:
+                    continue
+                row = json.loads(line)
+                module = row.get("module")
+                name = row.get("name")
+                signature = row.get("signature")
+                if (
+                    not isinstance(module, str) or not module
+                    or not isinstance(name, str) or not name
+                    or not isinstance(signature, str) or not signature.strip()
+                ):
+                    raise ValueError(f"Invalid signature entry at {sig_file}:{lineno}")
+                key = (pkg, module, name)
+                if key in signatures:
+                    raise ValueError(f"Duplicate signature entry for {key} in {sig_file}:{lineno}")
+                signatures[key] = signature
+    return signatures
+
+
+def apply_signatures(db, signatures):
+    """Populate declarations.signature for matching (package, module_path, name) rows."""
+    if not signatures:
+        return 0
+    updates = []
+    for decl_id, pkg, mod_path, name in db.execute(
+        "SELECT d.id, d.package, m.path, d.name FROM declarations d JOIN modules m ON m.id = d.module"
+    ):
+        sig = signatures.get((pkg, mod_path, name))
+        if sig is not None:
+            updates.append((sig, decl_id))
+    if updates:
+        db.executemany("UPDATE declarations SET signature=? WHERE id=?", updates)
+    return len(updates)
+
+
 def link_rows(path_ids, ledger, declarations=()):
     for r in rows(ledger):
         path, url = r["module"], r["url"]
@@ -160,6 +205,7 @@ def populate(repo, release, working, issue_data):
     del graph
     ids = {}
     verified_used = 0
+    signatures = load_signatures(Path("packages"))
 
     def declaration_rows():
         nonlocal verified_used
@@ -173,6 +219,7 @@ def populate(repo, release, working, issue_data):
             if bool(mask) != (r["in_cone"] == "true"):
                 raise ValueError(f"Original kernel mask mismatch for {name}")
             verified_used += bool(mask)
+            pkg = owners[mid]
             yield (
                 i,
                 mid,
@@ -180,10 +227,11 @@ def populate(repo, release, working, issue_data):
                 int(r["start_line"]) if r["start_line"] else None,
                 int(r["end_line"]) if r["end_line"] else None,
                 r["kind"],
-                mask, owners[mid],
+                mask, pkg,
+                signatures.get((pkg, r["file"], name)),
             )
 
-    db.executemany("INSERT INTO declarations VALUES(?,?,?,?,?,?,?,?)", declaration_rows())
+    db.executemany("INSERT INTO declarations VALUES(?,?,?,?,?,?,?,?,?)", declaration_rows())
     masks.clear()
     seen = {}
 
