@@ -1,27 +1,27 @@
 {
-  "databaseSha256": "0daacf78dae2d01a910432d79f0162e358525b8aa0aa9bf8a0afa51598ff4dc0",
+  "databaseSha256": "91271b1900d08e9c9865a6b3935fbc5b9e92676adc6d0e35acea74809965e9ed",
   "sqliteVersion": "3.46.1",
   "pageBytes": 32768,
-  "pages": 17645,
+  "pages": 17732,
   "pagesPerPiece": 4,
-  "pieceFiles": 4412,
-  "databaseBytes": 578191360,
+  "pieceFiles": 4433,
+  "databaseBytes": 581042176,
   "interiorPages": 44,
   "interiorBytes": 1441792,
-  "interiorGzipBytes": 297375,
-  "deployFiles": 10635,
-  "deployBytes": 357324858,
-  "treeSha256": "01833ce8f24e7e55a9a4b568e663c847669d8b13ff932984b4502a84d2e357ae",
+  "interiorGzipBytes": 297343,
+  "deployFiles": 10679,
+  "deployBytes": 361308664,
+  "treeSha256": "040a350ff2cdc9c54d9646b8a6679246abca3394e822a9262104d0bda19f8c37",
   "counts": {
     "declarations": 1063284,
     "declarations_in_five_cones": 804912,
     "disputes": 0,
     "fts_declaration_offset": 195895,
     "imports": 925310,
-    "informalizations": 3238,
+    "informalizations": 3261,
     "links": 4852,
     "modules": 195895,
-    "most_wanted": 157232,
+    "most_wanted": 157209,
     "shortnames": 1259179,
     "source_documentation": 11423,
     "trace": 641100,
@@ -83,8 +83,8 @@
         "changes",
         "entry_type"
       ],
-      "rows": 14661,
-      "sha256": "820ad3ff74084f824261b4f8f02052d210e9765830095e95cd78b0717d815e66"
+      "rows": 14684,
+      "sha256": "a9170416af7b36621de9526a5d1f5351d92720a80c5de9e90d265d4d05516ec5"
     },
     "links": {
       "columns": [
@@ -119,8 +119,8 @@
         "rank",
         "module"
       ],
-      "rows": 157232,
-      "sha256": "b157f9799b914d58b099026d051673ff9553825b22ac9d7467400bfdde74c19e"
+      "rows": 157209,
+      "sha256": "a39d6a3c0b60210777566466d4e9d4192bf8c8e53b71f30e65920238dce6533e"
     },
     "names": {
       "columns": [
@@ -197,7 +197,7 @@
         "value"
       ],
       "rows": 13,
-      "sha256": "360250de8a315c6b660f5d9d7ef87129eacf0b05b5dd38a047c7250e0bc1b709"
+      "sha256": "b992e2bddf42e971bd8a77769b08a09ed6315085ae5ce110cbab90be770a75ea"
     },
     "trace": {
       "columns": [
@@ -218,8 +218,8 @@
         "rank",
         "module"
       ],
-      "rows": 157232,
-      "sha256": "1f1e3b40e814dd32de147d3a97ba5ca9d04d63ae451e669c9c6eaae226722246"
+      "rows": 157209,
+      "sha256": "70fcce38edb93b6e9669655eb34c14920cbd1feccfc2a0cec1f891fd5e257cfd"
     }
   },
   "plans": {
