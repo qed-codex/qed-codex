@@ -76,6 +76,23 @@ const rtNotRebuiltHtml = modulePage(proof, {...data, informalizations:[rtNotRebu
 assert.match(rtNotRebuiltHtml, /Dragoman round-trip \(2\/3 rebuilt, 1 not rebuilt · reader deepseek\/deepseek-v4\.1-flash-1017 · rebuild bbbbbbbbbbbb\)/);
 assert.ok(!rtNotRebuiltHtml.includes("1 wrong"));
 assert.ok(rtNotRebuiltHtml.includes('<p class="roundtrip-notice">We asked an AI to rebuild these statements in Lean from this text, and some attempts failed. That doesn&#39;t necessarily mean the text is wrong.</p>'));
+assert.ok(!rtNotRebuiltHtml.includes("We checked 100 pages like this one at random"));
+
+const deepseekNotice = '<p class="roundtrip-notice">An AI wrote this explanation. We checked 100 pages like this one at random, and 20 had an error, usually in a proof step. Check anything important against the Lean source.</p>';
+const deepseekRhZeroWrong = {...rtEntry, writer:"deepseek/deepseek-v4.1-flash-1017"};
+const deepseekRhZeroWrongHtml = modulePage(proof, {...data, informalizations:[deepseekRhZeroWrong]});
+assert.ok(deepseekRhZeroWrongHtml.includes(deepseekNotice));
+assert.ok(!deepseekRhZeroWrongHtml.includes("We asked an AI to rebuild"));
+
+const deepseekRhWithWrong = {...rtNotRebuiltEntry, writer:"deepseek/deepseek-v4.1-flash-1017"};
+const deepseekRhWithWrongHtml = modulePage(proof, {...data, informalizations:[deepseekRhWithWrong]});
+assert.ok(deepseekRhWithWrongHtml.includes(deepseekNotice));
+assert.ok(!deepseekRhWithWrongHtml.includes("We asked an AI to rebuild"));
+
+const grhData = {...data, facts:[{path:"src/Main.lean",package:"grh-readable"}]};
+const grhWrongHtml = modulePage(proof, {...grhData, informalizations:[{...rtNotRebuiltEntry, writer:"deepseek/deepseek-v4.1-flash-1017"}]});
+assert.ok(grhWrongHtml.includes('<p class="roundtrip-notice">We asked an AI to rebuild these statements in Lean from this text, and some attempts failed. That doesn&#39;t necessarily mean the text is wrong.</p>'));
+assert.ok(!grhWrongHtml.includes("We checked 100 pages like this one at random"));
 console.log("Dragoman round-trip 3A byline passed.");
 
 const highDensityHtml = modulePage(proof, {...data, informalizations:[{...entry, prose_density:94}]});

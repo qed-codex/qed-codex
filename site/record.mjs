@@ -196,6 +196,12 @@ function roundtripWrongNotice(raw) {
   if (!rt.wrong) return "";
   return '<p class="roundtrip-notice">We asked an AI to rebuild these statements in Lean from this text, and some attempts failed. That doesn&#39;t necessarily mean the text is wrong.</p>';
 }
+function entryNotice(pkg, r) {
+  if (pkg === "riemann-hypothesis" && r.writer === "deepseek/deepseek-v4.1-flash-1017") {
+    return '<p class="roundtrip-notice">An AI wrote this explanation. We checked 100 pages like this one at random, and 20 had an error, usually in a proof step. Check anything important against the Lean source.</p>';
+  }
+  return roundtripWrongNotice(r.roundtrip_json);
+}
 function outsideLinks(rows) {
   return list(rows.map(l => link(l.url,outsideLabel(l)) + " · " + escape(l.author)), "No linked explanations.");
 }
@@ -258,7 +264,7 @@ export function modulePage(proof, data) {
             proseDensityBadge(r.prose_density) +
             (r.license_source ? " · " + link(r.license_source,"licence stated at") + " · Changes: " + escape(r.changes) : "")) +
         " · " + link(route("module", f.path, f.package) + "#" + encodeURIComponent(entryId(r)), "Permalink") +
-        "</p>" + roundtripWrongNotice(r.roundtrip_json) + (r.notice ? '<details><summary>NOTICE</summary><pre>' + escape(r.notice) + '</pre></details>' : "") +
+        "</p>" + entryNotice(f.package, r) + (r.notice ? '<details><summary>NOTICE</summary><pre>' + escape(r.notice) + '</pre></details>' : "") +
         JSON.parse(r.declarations_json)
           .map((n) => link(route("declaration", n, f.package), n, identifier))
           .join(" · ") +
