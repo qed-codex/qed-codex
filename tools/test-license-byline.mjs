@@ -78,7 +78,7 @@ assert.ok(!rtNotRebuiltHtml.includes("1 wrong"));
 assert.ok(rtNotRebuiltHtml.includes('<p class="roundtrip-notice">We asked an AI to rebuild these statements in Lean from this text, and some attempts failed. That doesn&#39;t necessarily mean the text is wrong.</p>'));
 assert.ok(!rtNotRebuiltHtml.includes("We checked 100 pages like this one at random"));
 
-const deepseekNotice = '<p class="roundtrip-notice">An AI wrote this explanation. We checked 100 pages like this one at random, and 20 had an error, usually in a proof step. Check anything important against the Lean source.</p>';
+const deepseekNotice = '<p class="roundtrip-notice">An AI wrote this explanation. We checked 100 pages like this one at random, and 20 had an error, usually in a proof step. Check anything important against the Lean signature under each heading, or the Lean source.</p>';
 const deepseekRhZeroWrong = {...rtEntry, writer:"deepseek/deepseek-v4.1-flash-1017"};
 const deepseekRhZeroWrongHtml = modulePage(proof, {...data, informalizations:[deepseekRhZeroWrong]});
 assert.ok(deepseekRhZeroWrongHtml.includes(deepseekNotice));
@@ -125,7 +125,7 @@ const declBase = {
 const declWithSig = declarationPage(proof, {declarations: [declBase], sites: [], peers: [], outside: []});
 const expectedDeclBlock =
   '<details open class="lean-signature"><summary>Lean signature (kernel-elaborated)</summary>' +
-  "<pre><code>theorem RH.Demo.mainTheorem : ∀ x : ℝ, 0 &lt; x → x &gt; 0</code></pre></details>";
+  "<pre><code>theorem mainTheorem : ∀ x : ℝ, 0 &lt; x → x &gt; 0</code></pre></details>";
 assert.ok(declWithSig.includes("</h1>" + expectedDeclBlock + '<p class="path">'));
 
 const declNoSig = declarationPage(proof, {declarations: [{...declBase, signature: null}], sites: [], peers: [], outside: []});
@@ -133,7 +133,7 @@ assert.ok(!declNoSig.includes("lean-signature"));
 
 const sigMembers = [
   {name: "RH.Demo.mainTheorem", signature: "theorem RH.Demo.mainTheorem : True"},
-  {name: "RH.Demo.Alpha.shared", signature: "lemma RH.Demo.Alpha.shared : 1 < 2"},
+  {name: "RH.Demo.Alpha.shared", signature: "lemma RH.Demo.Alpha.shared : Foo.bar_baz < 2"},
   {name: "RH.Demo.Beta.shared", signature: null},
   {name: "RH.Demo.noSig", signature: null},
 ];
@@ -150,19 +150,17 @@ const sigNote = {
 const modWithSig = modulePage(proof, {...data, members: sigMembers, informalizations: [sigNote]});
 const expectedMainModBlock =
   '<details class="lean-signature"><summary>Lean signature</summary>' +
-  "<pre><code>theorem RH.Demo.mainTheorem : True</code></pre></details>";
+  "<pre><code>theorem mainTheorem : True</code></pre></details>";
 const expectedAlphaModBlock =
   '<details class="lean-signature"><summary>Lean signature</summary>' +
-  "<pre><code>lemma RH.Demo.Alpha.shared : 1 &lt; 2</code></pre></details>";
+  "<pre><code>lemma shared : Foo.<wbr>bar_<wbr>baz &lt; 2</code></pre></details>";
 assert.ok(modWithSig.includes("</h2>" + expectedMainModBlock + "<p>Full name match.</p>"));
 assert.ok(modWithSig.includes("</h3>" + expectedMainModBlock + "<p>Unique suffix match.</p>"));
 assert.ok(modWithSig.includes("</h3><p>Must not inject.</p>"));
 assert.ok(modWithSig.includes("</h3>" + expectedAlphaModBlock + "<p>Unique two-part suffix.</p>"));
 assert.ok(modWithSig.includes("</h3><p>Null signature must not inject.</p>"));
 const declListHtml = modWithSig.match(/data-module-declarations>([\s\S]*?)<\/div>/)[1];
-assert.ok(declListHtml.includes(expectedMainModBlock));
-assert.ok(declListHtml.includes(expectedAlphaModBlock));
-assert.equal((declListHtml.match(/class="lean-signature"/g) || []).length, 2);
+assert.ok(!declListHtml.includes("lean-signature"));
 
 const modNoSig = modulePage(proof, {
   ...data,
@@ -177,5 +175,6 @@ const grhSigHtml = modulePage(proof, {
   signatures: [{name: "New.prod_euler_factor_ne_zero", signature: "theorem New.prod_euler_factor_ne_zero : True"}],
   informalizations: [{...entry, informalization_html: "<h2>D1. <code>New.prod_euler_factor_ne_zero</code></h2><p>Body.</p>"}],
 });
-assert.ok(grhSigHtml.includes('</h2><details class="lean-signature"><summary>Lean signature</summary><pre><code>theorem New.prod_euler_factor_ne_zero : True</code></pre></details><p>Body.</p>'));
+assert.ok(grhSigHtml.includes('</h2><details class="lean-signature"><summary>Lean signature</summary><pre><code>theorem prod_<wbr>euler_<wbr>factor_<wbr>ne_<wbr>zero : True</code></pre></details><p>Body.</p>'));
+assert.ok(!grhSigHtml.includes("This package has no declaration index yet."));
 console.log("Lean signature rendering passed.");
