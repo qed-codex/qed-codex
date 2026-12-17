@@ -82,6 +82,7 @@ assert.ok(!rtNotRebuiltHtml.includes("another AI checked it against the Lean sou
 const deepseekOldHeadingNotice = '<p class="roundtrip-notice">An AI wrote this explanation. We had AI check 200 pages like this one, and it found errors in at least 1 in 5. Check anything important against the Lean signature under each heading, or the Lean source.</p>';
 const deepseekOldModuleNotice = '<p class="roundtrip-notice">An AI wrote this explanation. We had AI check 200 pages like this one, and it found errors in at least 1 in 5. Check anything important against the Lean signatures listed on this page.</p>';
 const deepseekOldNoSigNotice = '<p class="roundtrip-notice">An AI wrote this explanation. We had AI check 200 pages like this one, and it found errors in at least 1 in 5. Check anything important against the Lean source.</p>';
+const deepseekV3MarkerNotice = '<p class="roundtrip-notice">An AI wrote this explanation, and another AI checked it against the Lean source. It can still be wrong. Check anything important against the Lean signature above each statement.</p>';
 const deepseekV3ModuleNotice = '<p class="roundtrip-notice">An AI wrote this explanation, and another AI checked it against the Lean source. It can still be wrong. Check anything important against the Lean signatures listed on this page.</p>';
 const deepseekV3NoSigNotice = '<p class="roundtrip-notice">An AI wrote this explanation, and another AI checked it against the Lean source. It can still be wrong. Check anything important against the Lean source.</p>';
 
@@ -95,6 +96,22 @@ assert.ok(deepseekRhV3WithSigsHtml.includes(deepseekV3ModuleNotice));
 assert.ok(deepseekRhV3WithSigsHtml.includes('<details class="lean-signature lean-signature-module"><summary>Lean signatures in this module</summary><pre><code>theorem firstDecl : True</code></pre><pre><code>lemma secondDecl : 1 = 1</code></pre></details>'));
 assert.ok(!deepseekRhV3WithSigsHtml.includes(deepseekOldHeadingNotice));
 assert.ok(!deepseekRhV3WithSigsHtml.includes("We asked an AI to rebuild"));
+
+const deepseekRhV3Markers = {
+  ...deepseekRhV3,
+  informalization_html:
+    '<p>Intro.</p><span data-lean-decl="RH.Demo.firstDecl"></span><p>First statement.</p>' +
+    '<p><span data-lean-decl="secondDecl"></span></p><p>Second statement.</p>' +
+    '<span data-lean-decl="RH.Demo.missingDecl"></span>' +
+    '<h2>Heading with <code>RH.Demo.firstDecl</code></h2><p>Should not inject heading sig.</p>',
+};
+const deepseekRhV3MarkersHtml = modulePage(proof, {...data, members: rhSigMembers, informalizations:[deepseekRhV3Markers]});
+assert.ok(deepseekRhV3MarkersHtml.includes(deepseekV3MarkerNotice));
+assert.ok(deepseekRhV3MarkersHtml.includes('<p>Intro.</p><details class="lean-signature"><summary>Lean signature</summary><pre><code>theorem firstDecl : True</code></pre></details><p>First statement.</p>'));
+assert.ok(deepseekRhV3MarkersHtml.includes('<details class="lean-signature"><summary>Lean signature</summary><pre><code>lemma secondDecl : 1 = 1</code></pre></details><p>Second statement.</p>'));
+assert.ok(!deepseekRhV3MarkersHtml.includes('data-lean-decl'));
+assert.ok(!deepseekRhV3MarkersHtml.includes('Lean signatures in this module'));
+assert.ok(!deepseekRhV3MarkersHtml.includes('</h2><details class="lean-signature">'));
 
 const deepseekRhV3NoSigHtml = modulePage(proof, {...data, informalizations:[deepseekRhV3]});
 assert.ok(deepseekRhV3NoSigHtml.includes(deepseekV3NoSigNotice));
