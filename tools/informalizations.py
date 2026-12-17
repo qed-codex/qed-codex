@@ -198,6 +198,49 @@ ATTRIBUTES = {
 _LEAN_DECL_MARKER = re.compile(r'(?m)^<!--\s*lean:\s*([^\s<>"&]+)\s*-->[ \t]*\r?$')
 
 
+def extract_lean_markers(body):
+    """Return declaration names from standalone <!-- lean: ... --> markers in order."""
+    return _LEAN_DECL_MARKER.findall(body)
+
+
+def missing_signature_markers(body, expected_declarations):
+    """Return sorted signature declarations missing from a marker-annotated informalization."""
+    markers = extract_lean_markers(body)
+    if not markers:
+        return []
+    expected = set(expected_declarations)
+    if not expected:
+        return []
+    suffix_counts = {}
+    suffix_target = {}
+    for name in expected:
+        parts = name.split(".")
+        for idx in range(1, len(parts)):
+            suffix = ".".join(parts[idx:])
+            suffix_counts[suffix] = suffix_counts.get(suffix, 0) + 1
+            suffix_target[suffix] = name
+    covered = set()
+    for raw in markers:
+        name = raw.strip()
+        if name in expected:
+            covered.add(name)
+        elif suffix_counts.get(name) == 1:
+            covered.add(suffix_target[name])
+    return sorted(expected - covered)
+
+
+def check_marker_completeness(body, expected_declarations, *, module, note=None):
+    """Raise ValueError if a marker-annotated page omits any declaration in signatures.jsonl."""
+    missing = missing_signature_markers(body, expected_declarations)
+    if missing:
+        location = f"{note} ({module})" if note else module
+        listed = ", ".join(missing)
+        raise ValueError(
+            f"Incomplete <!-- lean: ... --> markers in {location}: "
+            f"missing {len(missing)} declaration(s) from signatures.jsonl: {listed}"
+        )
+
+
 def render_informalization(body, source_url):
     """Resolve Markdown links where the informalization was written, then sanitize its HTML."""
     source = urlsplit(source_url)

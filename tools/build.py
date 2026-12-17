@@ -17,7 +17,7 @@ import disputes
 from mirror_projection import populate_board
 from submission_order import submission_order
 from check_informalization_pr import InvalidInformalization, note_key, read_note
-from informalizations import agreement_json
+from informalizations import agreement_json, check_marker_completeness
 from note_headings import index_headings
 from prose_density import compute_prose_density
 from statement_links import DECLS_SHA, unlinked_cards
@@ -206,6 +206,9 @@ def populate(repo, release, working, issue_data):
     ids = {}
     verified_used = 0
     signatures = load_signatures(Path("packages"))
+    signatures_by_module = defaultdict(list)
+    for pkg, mod_path, name in signatures:
+        signatures_by_module[(pkg, mod_path)].append(name)
 
     def declaration_rows():
         nonlocal verified_used
@@ -287,6 +290,12 @@ def populate(repo, release, working, issue_data):
             or not all((mid, n) in ids for n in names)
         ):
             raise ValueError(f"Invalid informalization {note}")
+        check_marker_completeness(
+            body,
+            signatures_by_module.get((package, meta["module"]), ()),
+            module=meta["module"],
+            note=note,
+        )
         if meta.get("entry_type") == "source-documentation":
             fragment, headings = index_headings(body, fragment, note.stem)
             db.executemany("INSERT INTO note_headings(module,name,lookup,anchor) VALUES(?,?,?,?)",

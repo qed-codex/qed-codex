@@ -9,7 +9,12 @@ from math_scan import FORMULA, inspect, ledger_records, scan
 
 import yaml
 
-from informalizations import agreement_json, render_informalization
+from informalizations import (
+    agreement_json,
+    check_marker_completeness,
+    missing_signature_markers,
+    render_informalization,
+)
 
 
 class Fragment(HTMLParser):
@@ -57,6 +62,58 @@ class InformalizationTests(unittest.TestCase):
         self.assertIn('<span data-lean-decl="RH.Demo.evalₐ_ρ₂"></span>', html)
         self.assertNotIn('<span data-lean-decl="Injected.raw">', html)
         self.assertIn("&lt;span data-lean-decl=", html)
+
+    def test_marker_completeness_passes_when_all_signatures_covered(self):
+        expected = [
+            "RH.Demo.Struct",
+            "RH.Demo.firstDecl",
+            "RH.Demo.eq_zero_of_neg_eq",
+        ]
+        body = (
+            "Intro.\n\n"
+            "<!-- lean: RH.Demo.Struct -->\n"
+            "**Definition 1.** Structure.\n\n"
+            "<!-- lean: RH.Demo.Struct.field -->\n"
+            "Extra structure-field projection marker.\n\n"
+            "<!-- lean: firstDecl -->\n"
+            "**Theorem 1.** First result.\n\n"
+            "<!-- lean: RH.Demo.eq_zero_of_neg_eq -->\n"
+            "**Theorem 2.** Equality lemma.\n"
+        )
+        self.assertEqual(missing_signature_markers(body, expected), [])
+        check_marker_completeness(body, expected, module="src/Demo.lean")
+        # Pages without any <!-- lean: ... --> markers are exempt.
+        check_marker_completeness("Plain prose without markers.\n", expected, module="src/Demo.lean")
+
+    def test_marker_completeness_fails_when_signature_declaration_missing(self):
+        expected = [
+            "RH.Demo.firstDecl",
+            "RH.Demo.eq_zero_of_neg_eq",
+        ]
+        body = (
+            "Intro.\n\n"
+            "<!-- lean: RH.Demo.firstDecl -->\n"
+            "**Theorem 1.** Statement.\n"
+        )
+        self.assertEqual(
+            missing_signature_markers(body, expected),
+            ["RH.Demo.eq_zero_of_neg_eq"],
+        )
+        with self.assertRaises(ValueError) as ctx:
+            check_marker_completeness(
+                body,
+                expected,
+                module="src/Demo.lean",
+                note="packages/riemann-hypothesis/informalizations/src/Demo.lean/author--writer.md",
+            )
+        message = str(ctx.exception)
+        self.assertIn("src/Demo.lean", message)
+        self.assertIn("RH.Demo.eq_zero_of_neg_eq", message)
+
+    def test_marker_completeness_rejects_ambiguous_suffix(self):
+        expected = ["RH.A.eq_zero", "RH.B.eq_zero"]
+        body = "<!-- lean: eq_zero -->\n**Theorem 1.** Ambiguous suffix.\n"
+        self.assertEqual(missing_signature_markers(body, expected), expected)
 
     def test_raw_markup_is_text_and_markup_attributes_are_limited(self):
         text = (
