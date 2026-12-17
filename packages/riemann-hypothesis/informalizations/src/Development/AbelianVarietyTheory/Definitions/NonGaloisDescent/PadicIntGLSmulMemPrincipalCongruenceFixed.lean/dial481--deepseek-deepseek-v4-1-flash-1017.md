@@ -367,6 +367,11 @@ $$
 
 The class-function property follows because determinants are invariant under conjugation. The inner-product identity follows because $D_\chi(y)D_\chi(y^{-1})=\chi(\det y)\chi(\det(y^{-1}))=1$ for every $y\in G_1$, so the average over the finite group $G_1$ is $1$.
 
+<!-- lean: GlobalTheory.GLp.Model.eq_of_ip -->
+**Lemma (orthogonality of irreducible characters).** Let $G$ be a finite group and let $\alpha,\beta:G\to\mathbb C$ be irreducible characters of $G$. If $\langle \alpha,\beta\rangle\ne 0$, where $\langle\alpha,\beta\rangle=\frac{1}{|G|}\sum_{y\in G}\alpha(y)\beta(y^{-1})$, then $\alpha=\beta$.
+
+Indeed, write $\alpha$ and $\beta$ as the characters of simple finite-dimensional complex representations $A$ and $B$ of $G$. By character orthonormality, $\langle \alpha,\beta\rangle$ equals $1$ if $A\cong B$ and $0$ otherwise. Since $\langle \alpha,\beta\rangle\ne 0$, the representations $A$ and $B$ are isomorphic, and hence their characters coincide: $\alpha=\beta$.
+
 For $d\ge1$, $x,z\in E$, define
 
 $$

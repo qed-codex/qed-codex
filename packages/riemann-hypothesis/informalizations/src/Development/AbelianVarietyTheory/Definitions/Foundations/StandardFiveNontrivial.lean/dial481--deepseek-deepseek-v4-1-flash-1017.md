@@ -113,6 +113,7 @@ $$
 (a*b)^\dagger=b^\dagger*a^\dagger.
 $$
 
+<!-- lean: GlobalTheory.BadShare.Basic.eq_zero_of_conv_adj -->
 *Lemma.* If $a*a^\dagger=0$, then $a=0$.
 
 Indeed, evaluating at the identity gives

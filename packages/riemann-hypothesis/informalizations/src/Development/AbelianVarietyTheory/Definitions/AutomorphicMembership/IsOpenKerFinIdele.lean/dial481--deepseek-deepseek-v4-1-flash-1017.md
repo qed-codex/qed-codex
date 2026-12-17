@@ -15,6 +15,7 @@ The main result is the openness of the kernel of a continuous multiplicative cha
 
 ## 1. Openness of the kernel on finite ideles
 
+<!-- lean: GlobalTheory.CuspRep.eq_one_of_pow_near -->
 **Auxiliary Lemma 1 (power-near-one).** Let $z\in\mathbb C$. If
 
 $$

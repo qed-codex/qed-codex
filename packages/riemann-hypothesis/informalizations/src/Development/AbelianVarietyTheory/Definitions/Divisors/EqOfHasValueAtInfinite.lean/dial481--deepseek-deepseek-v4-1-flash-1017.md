@@ -66,7 +66,8 @@ If moreover $w\neq 0$, then for every $m\in\mathbb{Z}$, $R^m$ has value $w^m$ at
 <!-- lean: GlobalTheory.LGrp.HasValueAt.multiset_prod -->
 **Lemma (multiset products).** Let $\mathcal{M}$ be a finite multiset of indices, and for each index $i$ let $R_i$ be a rational function and $w_i\in\mathbb{C}$. If each $R_i$ has value $w_i$ at $\alpha$, then the product $\prod_{i\in\mathcal{M}}R_i$ has value $\prod_{i\in\mathcal{M}}w_i$ at $\alpha$.
 
-**Helper fact (equality from infinitely many common values).** Let $E\subseteq\mathbb{C}$ be an infinite set. Suppose that for every $\alpha\in E$ there is a complex number $w_\alpha$ such that both $R$ and $R'$ have value $w_\alpha$ at $\alpha$. Then $R=R'$. Indeed, $R-R'$ has infinitely many zeros, so its numerator is the zero polynomial, and hence $R-R'=0$.
+<!-- lean: GlobalTheory.LGrp.eq_of_hasValueAt_infinite -->
+**Helper fact (equality from infinitely many common values).** Let $E\subseteq\mathbb{C}$ be an infinite set. Suppose that for every $\alpha\in E$ there is a complex number $w_\alpha$ such that both $R$ and $R'$ have value $w_\alpha$ at $\alpha$. Then $R=R'$. Indeed, for each $\alpha\in E$, the difference $R-R'$ has value $0$ at $\alpha$, meaning its denominator does not vanish at $\alpha$ while its evaluation is $0$, so its numerator vanishes at $\alpha$. Thus the numerator of $R-R'$ has infinitely many roots, hence is the zero polynomial, and therefore $R-R'=0$.
 
 ## 2. Eventual rational representation along an exponential curve
 

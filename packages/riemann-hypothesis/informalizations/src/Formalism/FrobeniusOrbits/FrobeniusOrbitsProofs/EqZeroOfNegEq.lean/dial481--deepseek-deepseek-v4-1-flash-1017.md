@@ -246,6 +246,17 @@ $$
 \gcd(v,n)=\gcd(v\bmod n,n)=\gcd(1,n)=1.
 $$
 
+<!-- lean: Formalism.FrobeniusOrbits.Cond.eq_zero_of_neg_eq -->
+**Theorem 23a.** Let $K$ be a field of characteristic zero, and let $g\in K$. If
+
+$$
+-g=g,
+$$
+
+then $g=0$.
+
+Indeed, $-g=g$ rearranges to $2g=0$ in $K$. Since $K$ is a field of characteristic zero, $2\neq 0$ in $K$, so $g=0$.
+
 <!-- lean: Formalism.FrobeniusOrbits.Cond.dvd_of_sq -->
 **Theorem 24.** Let $p$ be prime with $p\equiv 3\pmod 4$. Let $m$ be positive, and let $y\in C_m$ satisfy
 

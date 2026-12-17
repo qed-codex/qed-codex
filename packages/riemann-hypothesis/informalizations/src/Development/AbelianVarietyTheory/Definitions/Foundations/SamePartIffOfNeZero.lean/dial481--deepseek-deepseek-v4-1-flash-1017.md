@@ -39,6 +39,7 @@ We write $x\sim_\ell y$ when $\pi_\ell(x)=\pi_\ell(y)$.
 
 Indeed, if $\pi_\ell(z)=z^{\ell^s\rho}$ with $\ell^s\rho\equiv1\pmod w$, then for $k\ge s$ the exponent difference $\ell^k(\ell^s\rho-1)$ is divisible both by $\ell^s$ and by $w$, hence by $o$; this proves the first assertion. The second follows because $w\ell^s\rho$ is a multiple of $o=\ell^s w$.
 
+<!-- lean: GlobalTheory.BadShare.eq_of_pow_eq -->
 *Lemma 1.2* (cancellation). Let $L$ be nonzero and coprime to $\ell$. If $z^L=w^L=1$ and $z^{\ell^k}=w^{\ell^k}$, then $z=w$.
 
 Since $\ell^k$ is invertible modulo $L$, choose $\rho$ with $\ell^k\rho\equiv1\pmod L$. Using $z^L=w^L=1$ to reduce exponents modulo $L$, we get

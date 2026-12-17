@@ -157,7 +157,10 @@ $$
 v(z)\le v(c).
 $$
 
-In words, $\psi$ is trivial on the ball $B_z$ exactly when $z$ lies in $B_c$. In particular, $\psi$ is trivial on $B_c$, and the conductor records the largest ball on which $\psi$ is trivial.
+In words, $\psi$ is trivial on the ball $B_z$ exactly when $z$ lies in $B_c$. In particular, the conductor records the largest ball on which $\psi$ is trivial.
+
+<!-- lean: GlobalTheory.SplitWeil.HasConductor.eq_one -->
+If $\psi$ has conductor $c$ and $y\in B_c$, then $\psi(y)=1$. Indeed, applying the conductor condition to $z=c$ and using $v(c)\le v(c)$ shows that $\psi$ is trivial on $B_c$.
 
 <!-- lean: GlobalTheory.SplitWeil.HasConductor.ne_one -->
 If $\psi$ has conductor $c$, then $\psi$ is not the trivial character. Indeed, choose $r\in k^\times$ with $v(r)<1$, which exists because the valuation is nontrivial. If $\psi$ were identically $1$, applying the conductor condition to $r^{-1}c$ would force $v(r^{-1}c)\le v(c)$, hence $v(r)^{-1}\le1$, contradicting $v(r)<1$.

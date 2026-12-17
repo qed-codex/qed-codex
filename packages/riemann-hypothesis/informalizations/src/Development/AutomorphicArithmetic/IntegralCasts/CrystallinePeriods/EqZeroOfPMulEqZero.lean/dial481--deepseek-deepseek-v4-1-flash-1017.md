@@ -193,10 +193,20 @@ where $a$ is viewed in $A_{\mathrm{cris}}$ through the natural embedding.
 
 *Proof.* By surjectivity of $\operatorname{ev}_n$, choose $a\in A_{\mathrm{cris}}^0$ with $\operatorname{ev}_n(x)=\operatorname{ev}_n(a)$. Then $\operatorname{ev}_n(x-a)=0$, so Theorem 11 gives $x-a=p^n y$ for some $y\in A_{\mathrm{cris}}$. $\square$
 
+<!-- lean: Reformulated.AutPerF.Acris.eq_zero_of_forall_dvd -->
+**Theorem 13a (Separatedness with respect to powers of $p$).** If $x\in A_{\mathrm{cris}}$ satisfies $p^n\mid x$ for every $n\ge 0$, then $x=0$.
+
+*Proof.* By Theorem 11, the hypothesis $p^n\mid x$ gives $\operatorname{ev}_n(x)=0=\operatorname{ev}_n(0)$ for every $n\ge 0$. Since elements of the adic completion $A_{\mathrm{cris}}$ are determined by their reductions $\operatorname{ev}_n$, it follows that $x=0$. $\square$
+
 <!-- lean: Reformulated.AutPerF.Acris.isAdicComplete -->
 **Theorem 14 (Adic completeness of $A_{\mathrm{cris}}$).** The ring $A_{\mathrm{cris}}$ is complete for the $p$-adic topology.
 
 *Proof.* $A_{\mathrm{cris}}$ is by construction the adic completion of $A_{\mathrm{cris}}^0$ with respect to $(p)$, and an adic completion is complete for the corresponding adic topology. $\square$
+
+<!-- lean: Reformulated.AutPerF.Acris.eq_zero_of_p_mul_eq_zero -->
+**Theorem 14a ($p$-torsion-freeness in $A_{\mathrm{cris}}$).** If $x\in A_{\mathrm{cris}}$ satisfies $p x=0$, then $x=0$.
+
+*Proof.* It suffices to show $\operatorname{ev}_n(x)=0$ for every $n\ge 0$. Fix $n\ge 0$ and lift $\operatorname{ev}_{n+1}(x)\in A_{\mathrm{cris}}^0/(p^{n+1})$ to an element $a\in A_{\mathrm{cris}}^0$. Applying $\operatorname{ev}_{n+1}$ to $p x=0$ shows that $p a\in (p)^{n+1}$, so by Lemma 7 there exists $b\in A_{\mathrm{cris}}^0$ with $p a=p^{n+1}b=p(p^n b)$. By Lemma 6, $a=p^n b$, hence $a\in (p)^n$. Using Theorem 10 to project $\operatorname{ev}_{n+1}(x)=a+(p^{n+1})$ to $A_{\mathrm{cris}}^0/(p^n)$ therefore gives $\operatorname{ev}_n(x)=0$. Since this holds for every $n\ge 0$, we conclude $x=0$. $\square$
 
 <!-- lean: Reformulated.AutPerF.Acris.p_mul_cancel -->
 **Theorem 15 (Cancellation by $p$ in $A_{\mathrm{cris}}$).** If $x,y\in A_{\mathrm{cris}}$ satisfy $p x=p y$, then $x=y$.
