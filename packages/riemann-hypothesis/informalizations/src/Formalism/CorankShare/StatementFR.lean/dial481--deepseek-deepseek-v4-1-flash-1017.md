@@ -1,273 +1,114 @@
 ---
 module: "src/Formalism/CorankShare/StatementFR.lean"
-declarations: ["Formalism.CorankShareLayerCake.FR.CorankShare", "Formalism.CorankShareLayerCake.FR.LayerCake", "Formalism.CorankShareLayerCake.FR.FrameLast"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "2c29a6f10bffd704f403f5553151cefa64581c66709b5c4f7b13d298f5d35643", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 7, "undecided": 3, "verified": 3, "wrong": 1}
 ---
 
-# Setting
+# Mathematical Exposition
 
-This module is a noncomputable section in the namespace `Formalism.CorankShareLayerCake.FR`. It opens `Finset`, `Module`, and `LinearMap`. There are no ambient variables shared by all declarations; each declaration introduces its own variables and typeclass assumptions.
+This module works over finite-dimensional complex inner product spaces. The central quantitative statement is the frame/corank estimate, which bounds the codimension in a target Hilbert space of the span of images of large subspaces under a family of nearly isometric maps. The module also records a scalar share estimate, a layer-cake integration inequality, and a final averaged tail estimate, together with the Hilbert–Schmidt and quadratic-operator definitions used to state them. This module only defines these operators and formulates the four propositions; no proofs are given here. All dimensions below are complex dimensions.
 
-In D1–D3, the type parameters are universe-polymorphic (`Type*`). In D5, the quantified types $\iota$, $V_i$, and $H$ are in `Type` (universe 0), not arbitrary universes. In D4, D6, and D7, the only types involved are $\mathbb N$, $\mathbb R$, and the finite index types $\mathrm{Fin}(R)$, $\mathrm{Fin}(D)$, which lie in `Type`.
-
-Throughout, $\operatorname{finrank}_{\mathbb C}$ denotes complex dimension, $\operatorname{tr}$ denotes the $\mathbb C$-linear trace, $\operatorname{adj}$ denotes the Hilbert adjoint, $\sqrt{\phantom{x}}$ denotes real square root, and $\log$ denotes the natural logarithm. Cardinalities of finite sets are coerced to real numbers when they occur in real inequalities. The finite set `univ` means the full finite index set, and `filter` means the subset satisfying the stated inequality. The measure used for interval integration is Lebesgue measure.
-
-All seven declarations are definitions. D4–D7 define propositions.
-
----
-
-## D1. `Formalism.CorankShareLayerCake.FR.hs2`
-
-Let $E$ and $F$ be types in arbitrary universes. Assume $E$ and $F$ are normed additive commutative groups, inner product spaces over $\mathbb C$, and finite-dimensional over $\mathbb C$. The type parameters $E,F$ are implicit; the typeclass assumptions are instance-implicit.
-
-For the explicit $\mathbb C$-linear map
+<!-- lean: Formalism.CorankShareLayerCake.FR.hs2 -->
+**Definition 1 (Squared Hilbert–Schmidt functional).** Let $E$ and $F$ be finite-dimensional complex inner product spaces, and let $A:E\to F$ be complex-linear with adjoint $A^*:F\to E$. Define
 
 $$
-A : E \to_{\mathbb C} F,
+\operatorname{hs}(A)=\operatorname{Re}\operatorname{tr}_E(A^*A).
 $$
 
-`hs2 A` is the real number
+Here $\operatorname{tr}_E$ is the trace on $E$. This is the square of the Hilbert–Schmidt norm of $A$; in particular it is a nonnegative real number, since $A^*A$ is self-adjoint and positive semidefinite.
+
+<!-- lean: Formalism.CorankShareLayerCake.FR.frK -->
+**Definition 2 (Source quadratic operator).** Let $P$ and $S$ be finite-dimensional complex inner product spaces, let $C:P\to S$ be complex-linear, and let $c\in\mathbb R$. Define $K_c(C):P\to P$ by
 
 $$
-\operatorname{Re}\operatorname{tr}_{E}\bigl(\operatorname{adj}(A)\circ A\bigr).
+K_c(C)=c\,C^*C.
 $$
 
-Here $\operatorname{adj}(A) : F \to_{\mathbb C} E$ is the Hilbert adjoint of $A$, and $\operatorname{adj}(A)\circ A$ is an endomorphism of $E$. The trace is taken over $\mathbb C$, and then its real part is taken.
+The scalar $c$ is real and is viewed as a complex scalar in the multiplication. If $c>0$, then $K_c(C)$ is positive semidefinite.
 
----
-
-## D2. `Formalism.CorankShareLayerCake.FR.frK`
-
-Let $V$ and $H$ be types in arbitrary universes. Assume $V$ and $H$ are normed additive commutative groups, inner product spaces over $\mathbb C$, and finite-dimensional over $\mathbb C$. The type parameters $V,H$ are implicit; the typeclass assumptions are instance-implicit.
-
-For explicit parameters $c:\mathbb R$ and
+<!-- lean: Formalism.CorankShareLayerCake.FR.frQ -->
+**Definition 3 (Target quadratic operator).** Let $J$ be a finite index set. For each $j\in J$, let $U_j$ be a finite-dimensional complex inner product space, let $W$ be a finite-dimensional complex inner product space, let $D_j:U_j\to W$ be complex-linear, and let $\mu_j\in\mathbb R$. Define $Q_\mu(D):W\to W$ by
 
 $$
-B : V \to_{\mathbb C} H,
+Q_\mu(D)=\sum_{j\in J}\mu_j D_jD_j^*.
 $$
 
-`frK c B` is the $\mathbb C$-linear endomorphism
+Each $D_jD_j^*$ is a self-adjoint operator on $W$. If all $\mu_j$ are positive, then $Q_\mu(D)$ is positive semidefinite.
+
+<!-- lean: Formalism.CorankShareLayerCake.FR.CorankShare -->
+**Definition 4 (Corank-share estimate).** Let $r\in\mathbb N$, let $a_j\in\mathbb R$ for $j=1,\dots,r$, and let $\sigma,\upsilon,\theta\in\mathbb R$. Assume $\upsilon>0$, $\theta\ge0$, $\sum_j a_j\ge r\sigma$, and $a_j\le\sigma+\upsilon$ for every $j$. The corank-share proposition asserts
 
 $$
-V \to_{\mathbb C} V
+\#\{j:a_j<\sigma-\theta\}\le r\,\frac{\upsilon}{\upsilon+\theta}.
 $$
 
-defined by
+The elementary content is that if $k$ of the $a_j$ lie below $\sigma-\theta$, then the sum of all $a_j$ is at most $r(\sigma+\upsilon)-k(\upsilon+\theta)$. Since the sum is at least $r\sigma$, this gives $k(\upsilon+\theta)\le r\upsilon$. The denominator is positive because $\upsilon>0$ and $\theta\ge0$.
+
+<!-- lean: Formalism.CorankShareLayerCake.FR.FrameLA -->
+**Definition 5 (Frame/corank estimate).** Let $I$ be a finite index set. For each $i\in I$, let $V_i$ and $H$ be finite-dimensional complex inner product spaces, with $H$ common to all $i$. Let $B_i:V_i\to H$ be complex-linear, let $\lambda_i\in\mathbb R$ satisfy $\lambda_i>0$, and let $N_i\le V_i$ be a complex subspace. Let $e,\eta,\varepsilon\in\mathbb R$. Put $K_i=K_{\lambda_i}(B_i):V_i\to V_i$, where $K$ is as in Definition 2, and let $Q_\lambda(B):H\to H$ be the operator from Definition 3 with index set $I$, weights $\lambda_i$, and maps $B_i$. Assume:
+
+1. $\sum_{i\in I}\dim V_i>0$.
+2. $\sum_{i\in I}\operatorname{hs}\bigl(K_i-\mathrm{id}_{V_i}\bigr)\le e\sum_{i\in I}\dim V_i$.
+3. $0\le e\le 1/4$.
+4. The trace-concentration hypothesis holds, equivalently written without a denominator as
 
 $$
-(c)_{\mathbb C}\cdot \bigl(\operatorname{adj}(B)\circ B\bigr).
+(\dim H)\operatorname{Re}\operatorname{tr}_H\bigl(Q_\lambda(B)^2\bigr)
+\le (1+\eta)\bigl(\operatorname{Re}\operatorname{tr}_H Q_\lambda(B)\bigr)^2,
 $$
 
-Here $c$ is regarded as a complex scalar, and the scalar multiplication is on the space of $\mathbb C$-linear endomorphisms of $V$. No positivity or other condition on $c$ is imposed.
+where $Q_\lambda(B)^2$ denotes the composition of $Q_\lambda(B)$ with itself.
+5. $\sum_{i\in I}(\dim V_i-\dim N_i)\le \varepsilon\sum_{i\in I}\dim V_i$.
 
----
-
-## D3. `Formalism.CorankShareLayerCake.FR.frQ`
-
-Let $\iota$ be a type in an arbitrary universe with a finite type structure. Let $V$ be a family of types over $\iota$, each in an arbitrary universe, and assume that for every $i:\iota$, the type $V_i$ is a normed additive commutative group, an inner product space over $\mathbb C$, and finite-dimensional over $\mathbb C$. Let $H$ be a type in an arbitrary universe, also a normed additive commutative group, an inner product space over $\mathbb C$, and finite-dimensional over $\mathbb C$.
-
-The type parameter $\iota$ and the family $V$ are implicit; the typeclass assumptions are instance-implicit. The parameters
+The frame/corank proposition asserts
 
 $$
-c : \iota \to \mathbb R,
-\qquad
-B : \prod_{i:\iota} (V_i \to_{\mathbb C} H)
+\dim\left(\left(\sum_{i\in I}B_i(N_i)\right)^\perp\right)
+\le (2\eta+4\varepsilon+4\sqrt e)\dim H.
 $$
 
-are explicit.
+Here $\sum_{i\in I}B_i(N_i)$ is the span of the images of the subspaces $N_i$ in $H$, and the orthogonal complement is taken in $H$.
 
-`frQ c B` is the $\mathbb C$-linear endomorphism
-
-$$
-H \to_{\mathbb C} H
-$$
-
-defined by the finite sum
+<!-- lean: Formalism.CorankShareLayerCake.FR.LayerCake -->
+**Definition 6 (Layer-cake inequality).** Let $n\in\mathbb N$ with $n>0$, let $y_j\in\mathbb R$ for $j=1,\dots,n$, let $b,M\in\mathbb R$, and let $w:\mathbb R\to\mathbb R$. Assume $M\ge0$, $y_j\ge b-M$ for every $j$, the function $\rho\mapsto\min(1,w(\rho))$ is Lebesgue interval-integrable on $[0,M]$, and for every $\rho\in[0,M]$,
 
 $$
-\sum_{i:\iota} (c_i)_{\mathbb C}\cdot
-\bigl(B_i\circ \operatorname{adj}(B_i)\bigr).
+\frac{\#\{j:y_j<b-\rho\}}{n}\le w(\rho).
 $$
 
-Each term maps $H$ to $V_i$ via $\operatorname{adj}(B_i)$, then back to $H$ via $B_i$. No positivity or other condition on the family $c$ is imposed.
-
----
-
-## D4. `Formalism.CorankShareLayerCake.FR.CorankShare`
-
-`CorankShare` is the proposition stating the following.
-
-For every natural number $R$, every function $x:\mathrm{Fin}(R)\to\mathbb R$, and every $s,u,\tau:\mathbb R$, if
-
-1. $0<u$,
-2. $0\le \tau$,
-3. $R\cdot s \le \sum_{j\in \mathrm{Fin}(R)} x_j$, where $R$ is viewed as a real number,
-4. $x_j\le s+u$ for every $j\in \mathrm{Fin}(R)$,
-
-then
+The layer-cake proposition asserts
 
 $$
-\left|\{\,j\in \mathrm{Fin}(R) : x_j < s-\tau\,\}\right|_{\mathbb R}
-\le
-R\cdot \frac{u}{u+\tau}.
+b-\int_0^M\min(1,w(\rho))\,d\rho\le \frac1n\sum_{j=1}^n y_j.
 $$
 
-Here the left-hand side is the cardinality of the indicated finite subset, coerced to a real number, and $R$ on the right-hand side is again viewed as a real number. The inequality inside the filtered set is strict: $x_j<s-\tau$.
+This is the integrated form of the pointwise tail-count bound. The hypothesis $y_j\ge b-M$ ensures that the interval of integration is long enough for the layer-cake representation of each $b-y_j$, and the cap $\min(1,w)$ reflects that a fraction of indices is at most $1$.
 
----
-
-## D5. `Formalism.CorankShareLayerCake.FR.FrameLA`
-
-`FrameLA` is the proposition stating the following.
-
-For every type $\iota$ in `Type` with a finite type structure, every family of types $V:\iota\to\texttt{Type}$ in `Type`, every type $H$ in `Type`, assume that each $V_i$ is a normed additive commutative group, an inner product space over $\mathbb C$, and finite-dimensional over $\mathbb C$, and that $H$ is a normed additive commutative group, an inner product space over $\mathbb C$, and finite-dimensional over $\mathbb C$.
-
-Let
+<!-- lean: Formalism.CorankShareLayerCake.FR.FrameLast -->
+**Definition 7 (Final averaged tail estimate).** Let $p\in\mathbb N$ with $p>0$, let $z_j\in\mathbb R$ for $j=1,\dots,p$, and let $\alpha,\beta,\Lambda,\kappa,\Xi,\nu,\zeta\in\mathbb R$. Assume
 
 $$
-B_i : V_i \to_{\mathbb C} H
+\Lambda\ge0,\qquad \kappa>0,\qquad \Xi\ge0,\qquad \nu\ge0,\qquad \zeta\ge0,
 $$
 
-be $\mathbb C$-linear maps for each $i:\iota$, let $c:\iota\to\mathbb R$, let $N_i$ be a complex submodule of $V_i$ for each $i$, and let $e,\eta,\varepsilon:\mathbb R$.
-
-If the following hypotheses hold, in order:
-
-1. $0<c_i$ for every $i:\iota$;
-2. $\displaystyle 0<\sum_{i:\iota}\operatorname{finrank}_{\mathbb C}(V_i)$, where the sum is a natural-number sum;
-3. 
+and $z_j\ge\alpha-\beta-\Xi$ for every $j$. Assume moreover that for every $\omega\in[0,\Xi]$,
 
 $$
-\sum_{i:\iota}
-   \operatorname{hs2}\!\left(\operatorname{frK}(c_i)(B_i)-\operatorname{id}_{V_i}\right)
-   \le
-   e\cdot \sum_{i:\iota} \bigl(\operatorname{finrank}_{\mathbb C}(V_i):\mathbb R\bigr);
+\frac{\#\{j:z_j<\alpha-\omega-\beta-\Lambda\}}{p}
+\le 2\nu+4\frac{\kappa}{\kappa+\omega}+4\sqrt{\zeta}.
 $$
 
-4. $0\le e$;
-5. $e\le \frac14$;
-6. 
+The final averaged tail estimate asserts
 
 $$
-\operatorname{Re}\operatorname{tr}_{H}\!\left(
-     \operatorname{frQ}(c,B)\circ \operatorname{frQ}(c,B)
-   \right)
-   \le
-   \frac{(1+\eta)\left(\operatorname{Re}\operatorname{tr}_{H}(\operatorname{frQ}(c,B))\right)^2}
-        {\bigl(\operatorname{finrank}_{\mathbb C}(H):\mathbb R\bigr)};
+\alpha-\beta-\Lambda-\kappa\left(1+8\log\left(1+\frac{\Xi}{\kappa}\right)\right)
+-(4\nu+8\sqrt{\zeta})\Xi
+\le \frac1p\sum_{j=1}^p z_j,
 $$
 
-7. 
-
-$$
-\sum_{i:\iota}
-   \left(
-     \bigl(\operatorname{finrank}_{\mathbb C}(V_i):\mathbb R\bigr)
-     -
-     \bigl(\operatorname{finrank}_{\mathbb C}(N_i):\mathbb R\bigr)
-   \right)
-   \le
-   \varepsilon\cdot
-   \sum_{i:\iota}\bigl(\operatorname{finrank}_{\mathbb C}(V_i):\mathbb R\bigr);
-$$
-
-then
-
-$$
-\left(
-\operatorname{finrank}_{\mathbb C}\!\left(
-\left(\bigvee_{i:\iota} (N_i).\mathrm{map}(B_i)\right)^{\perp}
-\right)
-:\mathbb R
-\right)
-\le
-\bigl(2\eta+4\varepsilon+4\sqrt e\bigr)\,
-\bigl(\operatorname{finrank}_{\mathbb C}(H):\mathbb R\bigr).
-$$
-
-Here the supremum $\bigvee_i$ is taken in the lattice of complex submodules of $H$; $(N_i).\mathrm{map}(B_i)$ is the image of $N_i$ under $B_i$; the orthogonal complement is taken inside $H$. All finranks used in arithmetic are coerced to real numbers. The variables $\iota,V,H,B,c,N,e,\eta,\varepsilon$ are bound explicitly in the universal statement, with the typeclass assumptions instance-implicit. No additional positivity hypothesis on $\operatorname{finrank}_{\mathbb C}(H)$ is included.
-
----
-
-## D6. `Formalism.CorankShareLayerCake.FR.LayerCake`
-
-`LayerCake` is the proposition stating the following.
-
-For every natural number $D$, every function $x:\mathrm{Fin}(D)\to\mathbb R$, every $a,H:\mathbb R$, and every function $w:\mathbb R\to\mathbb R$, if
-
-1. $0<D$ as a natural number,
-2. $0\le H$,
-3. $a-H\le x_j$ for every $j\in\mathrm{Fin}(D)$,
-4. the function $\tau\mapsto \min(1,w(\tau))$ is interval-integrable with respect to Lebesgue measure on the interval $[0,H]$,
-5. for every $\tau\in[0,H]$,
-   
-
-$$
-\left|\{\,j\in\mathrm{Fin}(D): x_j<a-\tau\,\}\right|_{\mathbb R}
-   \le w(\tau)\cdot D,
-$$
-
-   where the left-hand side is a cardinality coerced to $\mathbb R$ and $D$ on the right-hand side is coerced to $\mathbb R$,
-
-then
-
-$$
-a-\int_{0}^{H}\min(1,w(\tau))\,d\tau
-\le
-\frac{\sum_{j\in\mathrm{Fin}(D)} x_j}{D},
-$$
-
-where $D$ in the denominator is coerced to $\mathbb R$. The integral is the interval integral from $0$ to $H$.
-
----
-
-## D7. `Formalism.CorankShareLayerCake.FR.FrameLast`
-
-`FrameLast` is the proposition stating the following.
-
-For every natural number $D$, every function $x:\mathrm{Fin}(D)\to\mathbb R$, and every
-
-$$
-s,h,L,u,H,\eta,e:\mathbb R,
-$$
-
-if
-
-1. $0<D$ as a natural number,
-2. $0\le L$,
-3. $0<u$,
-4. $0\le H$,
-5. $0\le \eta$,
-6. $0\le e$,
-7. $s-h-H\le x_j$ for every $j\in\mathrm{Fin}(D)$,
-8. for every $\tau\in[0,H]$,
-   
-
-$$
-\left|\{\,j\in\mathrm{Fin}(D): x_j<s-\tau-h-L\,\}\right|_{\mathbb R}
-   \le
-   \left(
-     2\eta+4\frac{u}{u+\tau}+4\sqrt e
-   \right)\cdot D,
-$$
-
-   where the cardinality on the left is coerced to $\mathbb R$ and $D$ on the right is coerced to $\mathbb R$,
-
-then
-
-$$
-s-h-L
--
-u\left(1+8\log\left(1+\frac{H}{u}\right)\right)
--
-\bigl(4\eta+8\sqrt e\bigr)H
-\le
-\frac{\sum_{j\in\mathrm{Fin}(D)} x_j}{D},
-$$
-
-where $D$ in the denominator is coerced to $\mathbb R$, $\sqrt{\phantom{x}}$ is the real square root, and $\log$ is the natural logarithm. The inequality inside the filtered set is strict: $x_j<s-\tau-h-L$.
+where $\log$ is the natural logarithm. The conclusion is a lower bound for the average of the $z_j$. The tail-count hypothesis is uniform over the interval $[0,\Xi]$, and the estimate records the resulting logarithmic loss in $\Xi/\kappa$ together with linear losses in $\nu$ and $\sqrt{\zeta}$.

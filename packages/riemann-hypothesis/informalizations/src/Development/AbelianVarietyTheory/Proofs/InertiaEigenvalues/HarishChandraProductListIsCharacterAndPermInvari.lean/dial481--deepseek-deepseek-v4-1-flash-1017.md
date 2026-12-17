@@ -1,199 +1,169 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/InertiaEigenvalues/HarishChandraProductListIsCharacterAndPermInvari.lean"
-declarations: ["GlobalTheory.GLqPerm.isChar_one", "GlobalTheory.GLqPerm.isClass_of_isChar", "GlobalTheory.GLqPerm.isChar_hcL", "GlobalTheory.GLqPerm.degL_perm", "GlobalTheory.GLqPerm.hcL_perm", "GlobalTheory.gl_list_product_perm_char"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "d5b5db8343383a24ea37fa389d3a99ea95a87a0a38a23e552ef7b6cb8f3408dc", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 8, "undecided": 2, "verified": 6, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module works with complex-valued functions and lists of such functions on the groups $G_g(n)=\mathrm{GL}_n(\mathbb Z/g\mathbb Z)$ denoted in the reference material by `Gn g n`. The relevant function-space predicates `IsChar`, `IsClass`, and the Harish-Chandra induction operations `hc`, `hcL`, `degL` are those of the reference material. Lists occurring below are lists of elements of `Pc g`; for an element $p$, write its first component as $d_p\in\mathbb N$ and its second component as the complex-valued function $\chi_p$.
+This module establishes that the Harish-Chandra product attached to a list of character packets on general linear groups over a prime field is again a character at the total degree of the list, and that this product is invariant under permutation of the list. The central idea is to prove the character property by induction on the list using the Harish-Chandra induction character-restriction decomposition, and to prove permutation invariance by induction on the permutation, with adjacent swaps handled by the associativity and commutativity of the Harish-Chandra exterior product for class functions.
 
-The module opens the namespaces `GlobalTheory.GLq`, `Formalism.MainNotions.ArithmeticCylinders`, and `Polynomial`, and opens the scoped namespace `Classical`. The first two declarations are in the namespace `GlobalTheory.GLqPerm` and concern an arbitrary group $G$. After D2 the module fixes an implicit natural number $g$ together with the instance assumption `[Fact g.Prime]`; this ambient assumption applies to D3–D7. D8 is stated outside the `GlobalTheory.GLqPerm` namespace, with the prime assumption and all arguments explicit. The generic group in D1 and D2 is a type in `Type` with a group structure, not an arbitrary universe. All listed declarations are theorems; no new noncomputable definitions are introduced.
+Throughout, a character of a group $H$ means the trace function of a finite-dimensional complex representation $\rho:H\to \mathrm{GL}(V)$, namely $x\mapsto \operatorname{tr}(\rho(x))$. A class function on $H$ is a function $\chi:H\to\mathbb C$ satisfying $\chi(yxy^{-1})=\chi(x)$ for all $x,y\in H$.
 
----
+Fix a prime $g$. Put $\mathbb F_g=\mathbb Z/g\mathbb Z$ and, for $n\in\mathbb N$,
+$$G_g(n)=\mathrm{GL}_n(\mathbb F_g).$$
+A packet is a pair $(d,\phi)$ with $d\in\mathbb N$ and $\phi:G_g(d)\to\mathbb C$. Let $\mathcal P_g$ denote the type of such packets. For a list $L$ of packets, define its degree by
+$$\deg(L)=\sum_{(d,\phi)\in L} d.$$
+For natural numbers $a,b$, functions $\phi:G_g(a)\to\mathbb C$ and $\psi:G_g(b)\to\mathbb C$, and $n\in\mathbb N$, let
+$$\operatorname{HC}_g(a,b;\phi,\psi;n)$$
+denote the complex-valued function on $G_g(n)$ obtained by applying the Harish-Chandra induction construction to the pointwise product $(x,y)\mapsto \phi(x)\psi(y)$ on $G_g(a)\times G_g(b)$.
 
-## D1. `GlobalTheory.GLqPerm.isChar_one`
-
-For any type $G$ in `Type` with a group structure, the constant function on $G$ with value $1\in\mathbb C$ satisfies `IsChar`:
-
-$$
-\operatorname{IsChar}\bigl(G\to\mathbb C,\ x\mapsto 1\bigr).
-$$
-
-Proof: choose the finite-dimensional complex representation of $G$ obtained from the trivial representation of $G$ on $\mathbb C$. Its character at any $x\in G$ is the trace of the identity linear map on the one-dimensional complex space $\mathbb C$, which is $1$. Thus the trivial representation witnesses the required `IsChar` statement.
-
----
-
-## D2. `GlobalTheory.GLqPerm.isClass_of_isChar`
-
-Let $G$ be a type in `Type` with a group structure, let $\chi:G\to\mathbb C$, and assume $h:\operatorname{IsChar}(\chi)$. Then
+The list product $\mathcal H_L(n)$ is defined recursively as follows. For the empty list $\varnothing$, $\mathcal H_{\varnothing}(n)$ is the constant function $\mathbf 1$ on $G_g(n)$. If $L$ is obtained by prepending a packet $(d,\phi)$ to a tail $M$, then for every $n$ and every $u\in G_g(n)$,
 
 $$
-\operatorname{IsClass}(\chi),
+\mathcal H_L(n)(u)
+=\operatorname{HC}_g(d,\deg(M);\phi,\mathcal H_M(\deg(M));n)(u).
 $$
 
-i.e.
+Thus the head packet is paired with the already formed product of the tail, evaluated at the tail degree.
+
+We first record the basic character and class-function facts.
+
+<!-- lean: GlobalTheory.GLqPerm.isChar_one -->
+**Lemma 1 (The constant function one is a character).** For any group $H$, the constant function $\chi(x)=1$ is a character of $H$.
+
+Indeed, the one-dimensional trivial representation has character identically $1$, since the trace of the identity on a one-dimensional complex space is $1$.
+
+<!-- lean: GlobalTheory.GLqPerm.isClass_of_isChar -->
+**Lemma 2 (Characters are class functions).** For any group $H$, every character $\chi$ of $H$ is a class function.
+
+If $\chi$ is the character of a finite-dimensional complex representation $\rho$ on $V$, then for $x,y\in H$,
 
 $$
-\forall x\,y:G,\quad \chi(yxy^{-1})=\chi(x).
+\chi(yxy^{-1})
+=\operatorname{tr}\bigl(\rho(y)\rho(x)\rho(y)^{-1}\bigr)
+=\operatorname{tr}\bigl(\rho(x)\bigr)
+=\chi(x),
 $$
 
-Proof: from $h$, obtain a finite-dimensional complex representation $V$ whose character equals $\chi$. For arbitrary $x,y:G$, rewrite both sides using the equality between the character of $V$ and $\chi$. The desired identity becomes invariance of the character of $V$ under conjugation by $y$, which is supplied by `FDRep.char_conj`.
+using the cyclic invariance of trace and the invertibility of $\rho(y)$.
 
----
+Next, for the fixed prime $g$, we have the following formal properties of degrees and Harish-Chandra products.
 
-## D3. `GlobalTheory.GLqPerm.isChar_hcL`
+<!-- lean: GlobalTheory.GLqPerm.degL_perm -->
+**Lemma 3 (Degree is invariant under permutation).** If $L$ and $L'$ are lists of packets with $L\sim L'$, meaning that $L'$ is a permutation of $L$, then
+$$\deg(L)=\deg(L').$$
+This follows because permutation of the list only rearranges the summands in the sum of first components.
 
-Let $g$ be a natural number with `[Fact g.Prime]`. Let $L$ be a list of elements of `Pc g`. Assume
-
-$$
-\forall p\in L,\quad \operatorname{IsChar}(\chi_p),
-$$
-
-where $\chi_p$ is the second component of $p$. Then
+<!-- lean: GlobalTheory.GLqPerm.hc_congr_mid -->
+**Lemma 4 (Congruence in the middle degree).** Let $a,n,m,m'\in\mathbb N$, let $\phi:G_g(a)\to\mathbb C$, and let $\{F_m\}_{m\in\mathbb N}$ be a family of functions $F_m:G_g(m)\to\mathbb C$. If $m=m'$, then
 
 $$
-\operatorname{IsChar}\bigl(\operatorname{hcL}(L,\operatorname{degL} L)\bigr).
+\operatorname{HC}_g(a,m;\phi,F_m;n)
+=\operatorname{HC}_g(a,m';\phi,F_{m'};n).
 $$
 
-Here `hcL L (degL L)` is the Harish-Chandra product associated to the list $L$ at degree `degL L`.
+This is immediate by substituting the equality $m=m'$.
 
-Proof: proceed by induction on the list $L$.
-
-- For the empty list, `hcL [] (degL [])` is the constant function $1$, and D1, `isChar_one`, shows that it is a character.
-
-- For a cons $p::L$, let $d_p$ be the first component of $p$ and $\chi_p$ its second component. The definitional recursion for `hcL` gives
-  
+<!-- lean: GlobalTheory.GLqPerm.hc_congr_left -->
+**Lemma 5 (Congruence in the left degree).** Let $c,n,m,m'\in\mathbb N$, let $\psi:G_g(c)\to\mathbb C$, and let $\{F_m\}_{m\in\mathbb N}$ be a family of functions $F_m:G_g(m)\to\mathbb C$. If $m=m'$, then
 
 $$
-\operatorname{hcL}(p::L,\operatorname{degL}(p::L))
-  =
-  \operatorname{hc}\bigl(d_p,\operatorname{degL}L,\chi_p,
-  \operatorname{hcL}(L,\operatorname{degL}L),\operatorname{degL}(p::L)\bigr).
+\operatorname{HC}_g(m,c;F_m,\psi;n)
+=\operatorname{HC}_g(m',c;F_{m'},\psi;n).
 $$
 
-  Also $\operatorname{degL}(p::L)=d_p+\operatorname{degL}L$. The induction hypothesis applied to the tail $L$, using the restriction of the hypothesis on all entries of $p::L$, shows that `hcL L (degL L)` is a character. The hypothesis on $p$ shows that $\chi_p$ is a character. The first conjunct of
-  `GlobalTheory.T.harishChandra_induction_character_restriction_decomp`
-  with $a=d_p$, $b=\operatorname{degL}L$, and $n=\operatorname{degL}(p::L)$, together with the equality $n=a+b$, then gives that the Harish-Chandra induction of these two characters is again a character.
+Again this follows by substituting $m=m'$.
 
----
+The first substantial result is the character property of the list product.
 
-## D4. `GlobalTheory.GLqPerm.degL_perm`
+<!-- lean: GlobalTheory.GLqPerm.isChar_hcL -->
+**Theorem 6 (The list product of character packets is a character).** Let $L$ be a list of packets. Assume that for every packet $(d,\phi)$ occurring in $L$, the function $\phi$ is a character of $G_g(d)$. Then
+$$\mathcal H_L(\deg(L))$$
+is a character of $G_g(\deg(L))$.
 
-Let $g$ be as in the ambient prime assumption, and let $L,L'$ be lists of elements of `Pc g`. If $h:L$ is a permutation of $L'$, then
-
-$$
-\operatorname{degL} L=\operatorname{degL} L'.
-$$
-
-Proof: by definition, `degL` maps each entry $p$ to its first component $d_p$ and sums the resulting natural numbers. The permutation $h$ maps to a permutation of the corresponding lists of natural numbers. The sum of a list of natural numbers is unchanged under permutation, giving the equality.
-
----
-
-## D5. `GlobalTheory.GLqPerm.hc_congr_mid`
-
-Let $g$ be as in the ambient prime assumption. For natural numbers $a,n,m,m'$, a function $\alpha:\mathrm{Gn g a} \to\mathbb C$, and a family $F$ assigning to every natural number $m$ a function `Gn g m` $\to\mathbb C$, if $m=m'$, then
+The proof is by induction on the list. For the empty list, $\mathcal H_{\varnothing}(\deg(\varnothing))=\mathbf 1$, which is a character by Lemma 1. For the induction step, write $L$ as the result of prepending a packet $(d,\phi)$ to a tail $M$. By the induction hypothesis, $\mathcal H_M(\deg(M))$ is a character. By hypothesis, $\phi$ is a character. Also
+$$\deg(L)=d+\deg(M).$$
+The Harish-Chandra induction character-restriction decomposition says that for a prime $g$, if $a,b,n\in\mathbb N$ with $n=a+b$, and if $\phi$ and $\psi$ are characters of $G_g(a)$ and $G_g(b)$ respectively, then $\operatorname{HC}_g(a,b;\phi,\psi;n)$ is a character of $G_g(n)$. Applying this with $a=d$, $b=\deg(M)$, and $n=\deg(L)$ shows that
 
 $$
-\operatorname{hc}(a,m,\alpha,F_m,n)
+\mathcal H_L(\deg(L))
+=\operatorname{HC}_g(d,\deg(M);\phi,\mathcal H_M(\deg(M));\deg(L))
+$$
+
+is a character. This completes the induction. The primality of $g$ is used here to make $\mathbb F_g$ a field and to apply the Harish-Chandra character-restriction decomposition.
+
+We now turn to permutation invariance. We use the following standard identities for the Harish-Chandra exterior product. For a prime $g$, natural numbers $a,b,c,n$, and class functions $\phi:G_g(a)\to\mathbb C$, $\psi:G_g(b)\to\mathbb C$, $\theta:G_g(c)\to\mathbb C$, the Harish-Chandra product is associative:
+
+$$
+\operatorname{HC}_g(a,b+c;\phi,\operatorname{HC}_g(b,c;\psi,\theta;b+c);n)
 =
-\operatorname{hc}(a,m',\alpha,F_{m'},n).
+\operatorname{HC}_g(a+b,c;\operatorname{HC}_g(a,b;\phi,\psi;a+b),\theta;n)
 $$
 
-Proof: substituting the equality $m=m'$ makes both sides syntactically the same, so the result is reflexivity. No earlier module theorem is used.
-
----
-
-## D6. `GlobalTheory.GLqPerm.hc_congr_left`
-
-Let $g$ be as in the ambient prime assumption. For natural numbers $c,n,m,m'$, a function $\gamma:\mathrm{Gn g c} \to\mathbb C$, and a family $F$ assigning to every natural number $m$ a function `Gn g m` $\to\mathbb C$, if $m=m'$, then
+whenever $n=a+b+c$, and commutative at total degree:
 
 $$
-\operatorname{hc}(m,c,F_m,\gamma,n)
+\operatorname{HC}_g(a,b;\phi,\psi;n)
 =
-\operatorname{hc}(m',c,F_{m'},\gamma,n).
+\operatorname{HC}_g(b,a;\psi,\phi;n)
 $$
 
-Proof: substituting the equality $m=m'$ makes both sides identical, so the result is reflexivity. No earlier module theorem is used.
+whenever $n=a+b$. These are the associativity and commutativity identities for the Harish-Chandra exterior product; they require the three functions to be class functions.
 
----
+<!-- lean: GlobalTheory.GLqPerm.hcL_perm -->
+**Theorem 7 (The list product is invariant under permutation).** Let $L$ and $L'$ be lists of packets with $L\sim L'$. Assume that every packet in $L$ has character second component. Then for every $n\in\mathbb N$ with $n=\deg(L)$,
+$$\mathcal H_L(n)=\mathcal H_{L'}(n).$$
 
-## D7. `GlobalTheory.GLqPerm.hcL_perm`
+The proof is by induction on the permutation relation.
 
-Let $g$ be as in the ambient prime assumption. Let $L,L'$ be lists of elements of `Pc g`, and assume $h:L$ is a permutation of $L'$. Assume also that every second component occurring in $L$ is a character:
+For the empty list, both sides are the empty product, hence equal.
 
-$$
-\forall p\in L,\quad \operatorname{IsChar}(\chi_p).
-$$
+Suppose the permutation is obtained by keeping the same head. Thus $L$ is obtained by prepending a packet $(d,\phi)$ to a tail $M$, and $L'$ is obtained by prepending the same packet $(d,\phi)$ to a tail $N$, where $M\sim N$. By the induction hypothesis applied to $M\sim N$ at degree $\deg(M)$, and using the fact that $\deg(M)=\deg(N)$ by Lemma 3, the two tail products agree at the relevant degree. Lemma 4, the congruence in the middle degree, then identifies the two nested Harish-Chandra products. Hence $\mathcal H_L(n)=\mathcal H_{L'}(n)$.
 
-Then for every natural number $n$ with $n=\operatorname{degL}L$,
-
-$$
-\operatorname{hcL}(L,n)=\operatorname{hcL}(L',n).
-$$
-
-No character assumption on $L'$ is required.
-
-Proof: proceed by induction on the permutation $h$.
-
-- Identity case: $L=L'$, and the two sides are identical.
-
-- Cons case: suppose the permutation is obtained by prefixing the same entry $p$ to a permutation between tails $L_1$ and $L_2$. Rewrite both sides using the recursion `hcL_cons`. Apply the induction hypothesis to the tails, with the character hypothesis restricted to the tail. This reduces the desired equality to a comparison of two `hc` expressions with the same left factor and with middle degrees $\operatorname{degL}L_1$ and $\operatorname{degL}L_2$. D4 gives $\operatorname{degL}L_1=\operatorname{degL}L_2$, and D5, `hc_congr_mid`, then finishes the comparison.
-
-- Swap case: suppose the permutation swaps two adjacent entries $x$ and $y$ in front of a tail $T$. Write $x=(a,\alpha)$, $y=(b,\beta)$, put $c=\operatorname{degL}T$, and put $\gamma=\operatorname{hcL}(T,c)$. The character hypothesis gives that $\alpha$ and $\beta$ are characters, so D2 shows they are class functions. D3 applied to the tail, followed by D2, shows that $\gamma$ is a class function. Rewrite both sides using `hcL_cons`, so that the two sides are nested `hc` expressions involving $\alpha,\beta,\gamma$. Use D5 to adjust the middle degrees so that the outer factors have the needed degrees. Then apply
-  `GlobalTheory.T.harishChandraInductionExteriorProduct_assoc_comm`
-  to the triples $(b,a,c)$ with characters $(\beta,\alpha,\gamma)$ and $(a,b,c)$ with characters $(\alpha,\beta,\gamma)$. Its associativity clause reassociates both sides, and its commutativity clause swaps the two adjacent Harish-Chandra inductions. Finally D6, `hc_congr_left`, together with commutativity of addition, reconciles the remaining middle-degree parameters.
-
-- Transitivity case: suppose $L$ is a permutation of an intermediate list $M$, and $M$ is a permutation of $L'$. Apply the induction hypothesis for the first permutation to obtain
-  
+The nontrivial case is an adjacent swap. Write
 
 $$
-\operatorname{hcL}(L,n)=\operatorname{hcL}(M,n),
+L=(a,\phi)::(b,\psi)::M,
+\qquad
+L'=(b,\psi)::(a,\phi)::M,
 $$
 
-  using the given character hypothesis on $L$. Membership in $M$ follows from membership in $L$ via the first permutation. The degree equality needed for the second permutation follows from D4, `degL_perm`, applied to the first permutation. Then apply the induction hypothesis for the second permutation to obtain
-  
+and put $d=\deg(M)$ and $\eta=\mathcal H_M(d)$. By the hypothesis on $L$, both $\phi$ and $\psi$ are characters. By Theorem 6 applied to the tail $M$, the function $\eta$ is also a character. Hence by Lemma 2, the functions $\phi,\psi,\eta$ are class functions. Since $n=\deg(L)=a+b+d$, the associativity identity for the Harish-Chandra exterior product rewrites the nested product for $L$ as
 
 $$
-\operatorname{hcL}(M,n)=\operatorname{hcL}(L',n),
+\operatorname{HC}_g(a+b,d;\operatorname{HC}_g(a,b;\phi,\psi;a+b),\eta;n),
 $$
 
-  and combine the two equalities.
-
----
-
-## D8. `GlobalTheory.gl_list_product_perm_char`
-
-For every natural number $g$ with `[Fact g.Prime]`, every pair of lists $L,L'$ of elements of `Pc g`, and every natural number $n$, if
+and the nested product for $L'$ as
 
 $$
-n=\operatorname{degL}L
+\operatorname{HC}_g(b+a,d;\operatorname{HC}_g(b,a;\psi,\phi;b+a),\eta;n).
 $$
 
-and
+The commutativity identity gives
 
 $$
-\forall p\in L,\quad \operatorname{IsChar}(\chi_p),
+\operatorname{HC}_g(a,b;\phi,\psi;a+b)
+=
+\operatorname{HC}_g(b,a;\psi,\phi;b+a),
 $$
 
-then the following conjunction holds:
+using $a+b=b+a$. Lemma 5, the congruence in the left degree, then identifies the two outer products. Thus $\mathcal H_L(n)=\mathcal H_{L'}(n)$ for the adjacent swap.
 
-$$
-\operatorname{IsChar}\bigl(\operatorname{hcL}(L,n)\bigr)
-$$
+Finally, if the permutation is a composition of two permutations, the result follows by chaining the equalities. The degree condition for the second step is ensured by Lemma 3. This proves the theorem.
 
-and
+Combining the character and permutation results gives the main theorem.
 
-$$
-L\text{ is a permutation of }L'
-\;\Longrightarrow\;
-\operatorname{hcL}(L,n)=\operatorname{hcL}(L',n).
-$$
+<!-- lean: GlobalTheory.gl_list_product_perm_char -->
+**Theorem 8 (Main theorem: character and permutation invariance).** Let $g$ be prime, let $L$ and $L'$ be lists of packets, and let $n\in\mathbb N$ satisfy $n=\deg(L)$. Assume that every packet in $L$ has character second component. Then
+$$\mathcal H_L(n)$$
+is a character of $G_g(n)$, and if $L\sim L'$, then
+$$\mathcal H_L(n)=\mathcal H_{L'}(n).$$
 
-Proof: first substitute the equality $n=\operatorname{degL}L$. The first component of the conclusion is then exactly D3, `isChar_hcL`, applied to $L$ and the given character hypothesis. For the second component, if $L$ is a permutation of $L'$, apply D7, `hcL_perm`, with the same character hypothesis, the natural number $\operatorname{degL}L$, and the reflexive equality $\operatorname{degL}L=\operatorname{degL}L$. This gives the required equality after the substitution.
+The first assertion is Theorem 6 evaluated at $n=\deg(L)$. The second assertion is Theorem 7 evaluated at $n=\deg(L)$. This is the product-list character and permutation-invariance theorem for Harish-Chandra products over the prime field $\mathbb F_g$.

@@ -1,96 +1,188 @@
 ---
 module: "src/Formalism/CMTypeGalois/CMTypeFrobenius/KroneckerMeaning.lean"
-declarations: ["Formalism.Q3.kron_odd", "Formalism.Q3.kroneckerMeaning", "Formalism.Q3.sgn_one", "Formalism.Q3.cc_not_mem"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "6ba0755e81f6fa6c6f9da3abc993498a3fd20beb159efd490cb85399ed06d561", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 4, "undecided": 0, "verified": 4, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module works in the namespace `Formalism.Q3` and has `open ZMod`. It introduces no section variables, no global typeclass assumptions, and no notation. All four listed declarations are theorems.
+The main result is the Kronecker meaning of the quadratic character attached to a prime $q\equiv 3\pmod 4$: for odd primes $p\neq q$ it agrees with the Jacobi symbol $\left(\frac{-q}{p}\right)$, it takes value $1$ at $2$ exactly when $q\equiv 7\pmod 8$, and it takes value $-1$ at $-1$. The odd-prime comparison is proved from Jacobi quadratic reciprocity; the remaining two assertions are the standard evaluations of the Jacobi symbol at $2$ and at $-1$. Two additional elementary facts about a two-valued sign map and about a subgroup of $\{\pm1\}^3$ are also established.
 
-The types appearing are the natural numbers, the integers, the unit group $\mathbb Z^\times$, `Fin 3`, and `Gal3`, where `Gal3` is the type of functions `Fin 3 → ℤˣ`. No declaration has an explicit universe parameter; these types lie in `Type`. The names `Gal3`, `cc`, `sgn`, `chiQ`, `KroneckerMeaning`, and `jacobiSym` are used as defined in the reference material; this module does not restate their definitions. None of the declarations is noncomputable.
+Throughout, for an integer $m$ and a positive odd integer $n$, write $\left(\frac{m}{n}\right)$ for the Jacobi symbol.
 
----
-
-## D1. `Formalism.Q3.kron_odd`
-
-For natural numbers $q$ and $p$, assume $q \bmod 4 = 3$, $p$ is prime, and $p \ne 2$. Then
+<!-- lean: Formalism.Q3.kron_odd -->
+**Lemma 1 (Odd reciprocity for Jacobi symbols).** Let $p,q$ be natural numbers with $q\equiv 3\pmod 4$. If $p$ is prime and $p\neq 2$, then
 
 $$
-\operatorname{jacobiSym}(p,q)=\operatorname{jacobiSym}(-q,p),
+\left(\frac{p}{q}\right)=\left(\frac{-q}{p}\right).
 $$
 
-i.e. the Jacobi symbol of the integer $p$ modulo $q$ equals the Jacobi symbol of the integer $-q$ modulo $p$.
-
-The proof first derives that $p$ is odd from primality and $p\ne2$, and that $q$ is odd from $q\bmod4=3$. It rewrites the right-hand side using `jacobiSym.neg` with the oddness of $p$. It then invokes quadratic reciprocity in the form `jacobiSym.quadratic_reciprocity_if` for the two odd moduli $p$ and $q$. Splitting on $p \bmod 4$ via `Nat.odd_mod_four_iff`, it treats the cases $p\equiv1\pmod4$ and $p\equiv3\pmod4$. In the first case it uses `χ₄_nat_one_mod_four`, and in the second `χ₄_nat_three_mod_four`; in both cases it combines this with the reciprocity equality and simplifies using the relevant residue condition, including $q\bmod4=3$ in the second case.
-
----
-
-## D2. `Formalism.Q3.kroneckerMeaning`
-
-The theorem has no hypotheses and proves the proposition `KroneckerMeaning`. Expanded, this says: for every natural number $q$, if $q$ is prime and $q\bmod4=3$, then all three of the following hold.
-
-1. For every natural number $p$, if $p$ is prime, $p\ne2$, and $p\ne q$, then
-   
+**Proof.** Since $p$ is prime and $p\neq 2$, the prime $p$ is odd. Since $q\equiv 3\pmod 4$, the integer $q$ is also odd and positive. For the odd denominator $p$, the negative-numerator identity for the Jacobi symbol gives
 
 $$
-\operatorname{chiQ}(q,p)=\operatorname{jacobiSym}(-q,p).
+\left(\frac{-q}{p}\right)
+=
+\left(\frac{-1}{p}\right)\left(\frac{q}{p}\right).
+$$
+
+For odd $p$,
+
+$$
+\left(\frac{-1}{p}\right)=(-1)^{(p-1)/2}=\chi_4(p),
+$$
+
+where $\chi_4(p)=1$ if $p\equiv 1\pmod 4$ and $\chi_4(p)=-1$ if $p\equiv 3\pmod 4$.
+
+By Jacobi quadratic reciprocity, for odd positive $p,q$,
+
+$$
+\left(\frac{p}{q}\right)
+=
+\left(\frac{q}{p}\right)(-1)^{((p-1)/2)((q-1)/2)}.
+$$
+
+Because $q\equiv 3\pmod 4$, the integer $(q-1)/2$ is odd. Hence
+
+$$
+(-1)^{((p-1)/2)((q-1)/2)}
+=
+(-1)^{(p-1)/2}
+=
+\chi_4(p).
+$$
+
+Therefore
+
+$$
+\left(\frac{p}{q}\right)
+=
+\chi_4(p)\left(\frac{q}{p}\right)
+=
+\left(\frac{-q}{p}\right).
+$$
+
+This proves the lemma.
+
+<!-- lean: Formalism.Q3.kroneckerMeaning -->
+**Theorem 2 (Kronecker meaning).** Let $q$ be a prime natural number with $q\equiv 3\pmod 4$. For an integer $n$, define
+
+$$
+\chi_q(n)=\left(\frac{n}{q}\right).
+$$
+
+Then:
+
+1. For every prime $p$ with $p\neq 2$ and $p\neq q$,
+
+$$
+\chi_q(p)=\left(\frac{-q}{p}\right).
 $$
 
 2. One has
-   
 
 $$
-\operatorname{chiQ}(q,2)=1
-   \quad\Longleftrightarrow\quad
-   q\bmod8=7.
+\chi_q(2)=1
+\quad\Longleftrightarrow\quad
+q\equiv 7\pmod 8.
 $$
 
 3. One has
-   
 
 $$
-\operatorname{chiQ}(q,-1)=-1.
+\chi_q(-1)=-1.
 $$
 
-The proof introduces $q$, its primality, and the congruence $q\bmod4=3$, and derives that $q$ is odd. For the first part it applies the previous theorem `kron_odd`, ignoring the extra assumption $p\ne q$. For the second part it unfolds `chiQ`, rewrites using `jacobiSym.at_two` and `χ₈_nat_eq_if_mod_eight`, simplifies the first conditional using $q\bmod4=3$, and splits on whether $q\bmod8=7$. For the third part it unfolds `chiQ`, rewrites with `jacobiSym.at_neg_one` and `χ₄_nat_three_mod_four`, obtaining $-1$.
+**Proof.** Since $q\equiv 3\pmod 4$, the prime $q$ is odd.
 
----
-
-## D3. `Formalism.Q3.sgn_one`
-
-The theorem states
+For the first assertion, let $p$ be prime with $p\neq 2$ and $p\neq q$. The hypotheses of Lemma 1 are satisfied by $q\equiv 3\pmod 4$, $p$ prime, and $p\neq 2$. Thus
 
 $$
-\operatorname{sgn}(1)=1,
+\chi_q(p)
+=
+\left(\frac{p}{q}\right)
+=
+\left(\frac{-q}{p}\right).
 $$
 
-where `sgn` is the reference function $\mathbb Z \to \mathbb Z^\times$ sending $z$ to $1$ if $z=1$ and to $-1$ otherwise.
-
-The proof unfolds the definition of `sgn`; since the integer $1$ satisfies the condition $z=1$, the defining if-expression takes the value $1$.
-
----
-
-## D4. `Formalism.Q3.cc_not_mem`
-
-Let $a,b:\mathrm{Gal}_3$, let $j:\mathrm{Fin}\,3$, and assume
+For the second assertion, the standard evaluation of the Jacobi symbol at $2$ says that for odd positive $q$,
 
 $$
-a(j)=1,\qquad b(j)=1.
+\left(\frac{2}{q}\right)=1
+\quad\Longleftrightarrow\quad
+q\equiv 1 \text{ or } 7 \pmod 8.
 $$
 
-Then
+Since $q\equiv 3\pmod 4$, the residue of $q$ modulo $8$ is either $3$ or $7$. Among these, only $7$ is congruent to $1$ or $7$ modulo $8$. Hence
 
 $$
-\mathrm{cc}\notin \operatorname{Subgroup.closure}(\{a,b\}),
+\chi_q(2)=\left(\frac{2}{q}\right)=1
+\quad\Longleftrightarrow\quad
+q\equiv 7\pmod 8.
 $$
 
-where $\mathrm{cc}:\mathrm{Gal}_3$ is the constant function with value $-1$, and the closure is taken inside the multiplicative group $\mathrm{Gal}_3$.
+For the third assertion, the standard evaluation of the Jacobi symbol at $-1$ says that for odd positive $q$,
 
-The proof argues by contradiction. It considers the evaluation monoid homomorphism at coordinate $j$ from $\mathrm{Gal}_3$ to $\mathbb Z^\times$. Since both generators $a$ and $b$ have $j$-th coordinate $1$, they lie in the kernel of this homomorphism; hence the whole subgroup generated by $\{a,b\}$ lies in that kernel. If $\mathrm{cc}$ belonged to the generated subgroup, it would also lie in the kernel, so its $j$-th coordinate would equal $1$. But the $j$-th coordinate of $\mathrm{cc}$ is $-1$, and $-1\ne1$ in $\mathbb Z^\times$, giving the contradiction.
+$$
+\left(\frac{-1}{q}\right)=(-1)^{(q-1)/2}.
+$$
+
+Since $q\equiv 3\pmod 4$, the exponent $(q-1)/2$ is odd, so
+
+$$
+\chi_q(-1)=\left(\frac{-1}{q}\right)=-1.
+$$
+
+This proves all three assertions.
+
+<!-- lean: Formalism.Q3.sgn_one -->
+**Lemma 3 (The sign map at $1$).** Define a map $\sigma:\mathbb Z\to \mathbb Z^\times$ by
+
+$$
+\sigma(z)=
+\begin{cases}
+1, & z=1,\\
+-1, & z\neq 1.
+\end{cases}
+$$
+
+Then $\sigma(1)=1$.
+
+**Proof.** By the definition of $\sigma$, the first case applies at $z=1$, so $\sigma(1)=1$.
+
+<!-- lean: Formalism.Q3.cc_not_mem -->
+**Lemma 4 (The constant $-1$ vector is not generated).** Let
+
+$$
+G=\{\pm1\}^3
+$$
+
+be the group of functions from the three-element set $\{0,1,2\}$ to the units $\{\pm1\}$ of the integers, with pointwise multiplication. Let $c\in G$ be the constant function $c=(-1,-1,-1)$. For any $u,v\in G$ and any index $j\in\{0,1,2\}$, if
+
+$$
+u_j=1
+\qquad\text{and}\qquad
+v_j=1,
+$$
+
+then $c$ is not an element of the subgroup generated by $u$ and $v$.
+
+**Proof.** Evaluation at the index $j$,
+
+$$
+\operatorname{ev}_j:G\to\{\pm1\},
+\qquad
+w\mapsto w_j,
+$$
+
+is a group homomorphism. Its kernel consists exactly of those elements of $G$ whose $j$-th coordinate is $1$. Since $u_j=1$ and $v_j=1$, both $u$ and $v$ lie in the kernel of $\operatorname{ev}_j$. Hence the subgroup generated by $u$ and $v$ is contained in that kernel. But
+
+$$
+c_j=-1\neq 1,
+$$
+
+so $c$ does not lie in the kernel of $\operatorname{ev}_j$. Therefore $c$ cannot lie in the subgroup generated by $u$ and $v$. This proves the lemma.

@@ -1,539 +1,426 @@
 ---
 module: "src/Formalism/FormalGroupWitt/ShiftSOneLetter.lean"
-declarations: ["Formalism.FG.shiftLogS", "Formalism.FG.ShiftSOne", "Formalism.FG.ShiftSFunEq", "Formalism.FG.ShiftSGroup", "Formalism.FG.ShiftSHeight", "Formalism.FG.ShiftSTeich", "Formalism.FG.ShiftSTeichWitt", "Formalism.FG.GaussLogShiftS", "Formalism.FG.GaussExpShiftS"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "0ae5dd038d15a7be317bc1b864d2c9091e1f95e5ff12893ce64a72964f2539a9", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 13, "undecided": 4, "verified": 9, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-This module is in a `noncomputable` section. It uses universes $u$ and $v$, namespace `Formalism.FG`, and opens `PowerSeries`, `Formalism.G`, and `Formalism.LT`. Thus names such as `shiftLog`, `shiftMat`, `IsIdMod2`, `IntegralMv`, `FunctionalEquationSetting`, `HasGauss`, and `gauss` are used unqualified in the source.
+The module introduces a sign-twisted shifted logarithm and states (as propositions, without proofs in this file) a sequence of structural assertions about it. The central object is a family of formal power series $S_{l,\varepsilon,m,j}$, indexed by $j\in \mathbb{Z}/m\mathbb{Z}$, obtained from the earlier shifted logarithm by replacing the prime-like parameter $l$ with $\varepsilon l$, where $\varepsilon=\pm 1$. The module then states: an untwisting identity when $\varepsilon=1$; a one-variable specialization; a functional equation relating $S$ to a Frobenius-scaled and expanded copy of itself; the existence of a commutative formal group law whose logarithm is $S$; height and Teichmüller congruence properties of endomorphisms of that formal group; Gauss-norm and inverse Gauss-norm estimates; and two linear-algebra bridge statements that convert matrices into coordinate changes between the multi-variable series $S$ and the one-letter series $L$.
 
-Throughout, $K$ is a type in universe $u$ when it appears, and $\iota$ is a type in universe $v$ when it appears; these are universe-polymorphic parameters, not restricted to `Type 0`. For an index type $I$, $MvPowerSeries(I,K)$ denotes multivariate formal power series with coefficients in $K$. We write $X_i$ for the $i$-th variable, $C(a)$ for the constant series with coefficient $a$, $\operatorname{coeff}_n(F)$ for the coefficient of exponent vector $n$, and $\operatorname{constantCoeff}(F)$ for the constant coefficient. For an exponent vector $n$, $\deg n$ is its total degree, and $\operatorname{single}(i,d)$ is the exponent vector with value $d$ at $i$ and $0$ elsewhere. For a family $h$, $\operatorname{subst}_h$ denotes substitution using the family $h$. All definitions below are noncomputable. No structures, classes, theorems, or instances are declared; every declaration is a definition, some defining a proposition.
+Throughout, $K$ denotes a field, $R$ a commutative ring, $m$ a natural modulus, and $\mathbb{Z}/m\mathbb{Z}$ the residue class ring. For an exponent vector $\alpha$ on a variable set, write $|\alpha|$ for its total degree, and let $\mathbf{u}_i$ denote the exponent vector with a single $1$ in coordinate $i$. For a scalar $a$, let $C(a)$ denote the constant power series $a$. For a family $u=(u_i)$ of series in variables indexed by $J$, and a series $G$ in variables indexed by $I$, write $G(u)$ for the series obtained by substituting $u_i$ for the variable $X_i$.
 
----
-
-## D1. `Formalism.FG.shiftLogS`
-
-This defines, for $K$ a field in universe $u$, natural numbers $l,m$, an integer $\varepsilon$, and $j\in \mathbb Z/m\mathbb Z$, a multivariate power series
+<!-- lean: Formalism.FG.shiftLogS -->
+**Definition (The sign-twisted shifted logarithm).** Let $K$ be a field, $l\in \mathbb{N}$, $\varepsilon\in \mathbb{Z}$, $m\in \mathbb{N}$, and $j\in \mathbb{Z}/m\mathbb{Z}$. The series
 
 $$
-\operatorname{shiftLogS}(K,l,\varepsilon,m,j)\in MvPowerSeries(\mathbb Z/m\mathbb Z,K).
+S_{l,\varepsilon,m,j}\in K[[X_i:i\in\mathbb{Z}/m\mathbb{Z}]]
 $$
 
-Its explicit parameters are $K$, $l$, $\varepsilon$, $m$, and $j$. The field structure on $K$ is an implicit instance.
-
-For an exponent vector $n:\mathbb Z/m\mathbb Z\to_0\mathbb N$, the coefficient is
+is defined coefficientwise as follows. For every exponent vector $\alpha$,
 
 $$
-(\operatorname{shiftLogS}(K,l,\varepsilon,m,j))(n)
+(S_{l,\varepsilon,m,j})_\alpha
 =
-\sum_{e=0}^{\deg n}
+\sum_{t=0}^{|\alpha|}
+\mathbf{1}_{\alpha=(l^2)^t\mathbf{u}_{j-t}}\,
+\big((\varepsilon l)^t\big)^{-1},
+$$
+
+where the scalar $(\varepsilon l)^t$ is computed in $K$, and $j-t$ is taken in $\mathbb{Z}/m\mathbb{Z}$.
+
+<!-- lean: Formalism.FG.ltLogS -->
+**Definition (The one-letter logarithm).** Let $K$ be a field, $l\in \mathbb{N}$, $\varepsilon\in \mathbb{Z}$, let $I$ be an index set, and let $r\in I$. The series
+
+$$
+L_{l,\varepsilon,r}\in K[[X_i:i\in I]]
+$$
+
+is defined coefficientwise by
+
+$$
+(L_{l,\varepsilon,r})_\alpha
+=
+\sum_{t=0}^{|\alpha|}
+\mathbf{1}_{\alpha=(l^2)^t\mathbf{u}_r}\,
+\big((\varepsilon l)^t\big)^{-1}.
+$$
+
+Thus $L_{l,\varepsilon,r}$ is the one-variable series concentrated on the single letter $r$.
+
+The earlier shifted logarithm is the series
+
+$$
+T_{l,m,j}\in K[[X_i:i\in\mathbb{Z}/m\mathbb{Z}]]
+$$
+
+with coefficient
+
+$$
+(T_{l,m,j})_\alpha
+=
+\sum_{t=0}^{|\alpha|}
+\mathbf{1}_{\alpha=(l^2)^t\mathbf{u}_{j-t}}\,
+(l^t)^{-1}.
+$$
+
+The first comparison statement says that the twisted series reduces to this earlier series when $\varepsilon=1$.
+
+<!-- lean: Formalism.FG.ShiftSOne -->
+**Definition (Untwisting at $\varepsilon=1$).** This proposition asserts that for every field $K$, every $l,m\in\mathbb{N}$, and every $j\in\mathbb{Z}/m\mathbb{Z}$,
+
+$$
+S_{l,1,m,j}=T_{l,m,j}.
+$$
+
+<!-- lean: Formalism.FG.ShiftSOneLetter -->
+**Definition (One-letter specialization).** This proposition asserts that for every field $K$, every $l\in\mathbb{N}$, and every $\varepsilon\in\mathbb{Z}$, the series $S_{l,\varepsilon,1,0}$ in the single variable indexed by $\mathbb{Z}/1\mathbb{Z}$ is equal to the one-letter series $L_{l,\varepsilon,0}$.
+
+We next recall the notion of identity modulo the square. A family $f=(f_i)$ of formal power series in variables indexed by $I$ is identity modulo the square if each $f_i$ has zero constant term, and the coefficient of the linear monomial $X_k$ in $f_i$ is $1$ when $k=i$ and $0$ otherwise.
+
+For the functional equation, define the shift matrix
+
+$$
+D_{j,k}=
 \begin{cases}
-\big((\varepsilon_K\cdot l_K)^e\big)^{-1},&
-n=\operatorname{single}\big(j-e,\,(l^2)^e\big),\\
-0,&\text{otherwise}.
+1,& k=j-1,\\
+0,& k\neq j-1,
 \end{cases}
+\qquad j,k\in\mathbb{Z}/m\mathbb{Z}.
 $$
 
-Here $\varepsilon_K$ is the integer $\varepsilon$ cast to $K$, $l_K$ is $l$ cast to $K$, $j-e\in\mathbb Z/m\mathbb Z$, and the inverse is taken in $K$.
+Also, for a nonzero natural number $Q$, let $E_Q$ denote the substitution endomorphism $X_i\mapsto X_i^Q$ on multivariate power series.
 
----
+<!-- lean: Formalism.FG.ShiftSFunEq -->
+**Definition (Functional equation for the shifted logarithm).** This proposition asserts that for every field $K$ of characteristic zero, prime $l$, $\varepsilon=\pm 1$, $m>0$, and ring homomorphism $\sigma:K\to K$, the family $S=(S_{l,\varepsilon,m,j})_{j\in\mathbb{Z}/m\mathbb{Z}}$ satisfies the following two properties.
 
-## D2. `Formalism.FG.ltLogS`
-
-This defines, for $K$ a field in universe $u$, $l:\mathbb N$, $\varepsilon:\mathbb Z$, an index type $\iota$ in universe $v$ with decidable equality, and $r:\iota$, a multivariate power series
-
-$$
-\operatorname{ltLogS}(K,l,\varepsilon,r)\in MvPowerSeries(\iota,K).
-$$
-
-The explicit parameters are $K$, $l$, $\varepsilon$, and $r$. The index type $\iota$ and its decidable equality instance are implicit.
-
-For an exponent vector $n:\iota\to_0\mathbb N$, the coefficient is
+First, $S$ is identity modulo the square. Second, for every $j\in\mathbb{Z}/m\mathbb{Z}$,
 
 $$
-(\operatorname{ltLogS}(K,l,\varepsilon,r))(n)
-=
-\sum_{e=0}^{\deg n}
-\begin{cases}
-\big((\varepsilon_K\cdot l_K)^e\big)^{-1},&
-n=\operatorname{single}\big(r,\,(l^2)^e\big),\\
-0,&\text{otherwise}.
-\end{cases}
-$$
-
-Again $\varepsilon_K$ and $l_K$ are the casts of $\varepsilon$ and $l$ to $K$.
-
----
-
-## D3. `Formalism.FG.ShiftSOne`
-
-This is the proposition asserting that, for every field $K$ in universe $u$ and every $l,m:\mathbb N$,
-
-$$
-\operatorname{shiftLogS}(K,l,1,m)
-=
-\operatorname{shiftLog}(K,l,m),
-$$
-
-where $1$ is the integer $\varepsilon=1$. Both sides are families indexed by $\mathbb Z/m\mathbb Z$ with values in $MvPowerSeries(\mathbb Z/m\mathbb Z,K)$. There are no explicit term parameters; all quantifiers are inside the proposition. The definition has universe parameter $u$.
-
----
-
-## D4. `Formalism.FG.ShiftSOneLetter`
-
-This is the proposition asserting that, for every field $K$ in universe $u$, every $l:\mathbb N$, and every $\varepsilon:\mathbb Z$,
-
-$$
-\operatorname{shiftLogS}(K,l,\varepsilon,1,0)
-=
-\operatorname{ltLogS}(K,l,\varepsilon,(0:\mathbb Z/1\mathbb Z)).
-$$
-
-The left side has $m=1$ and $j=0\in\mathbb Z/1\mathbb Z$; the right side uses the index type $\mathbb Z/1\mathbb Z$ and $r=0$. The equality is in $MvPowerSeries(\mathbb Z/1\mathbb Z,K)$. There are no explicit term parameters. The definition has universe parameter $u$.
-
----
-
-## D5. `Formalism.FG.ShiftSFunEq`
-
-This is the proposition with the following quantified data, in order:
-
-- a field $K$ in universe $u$, with characteristic zero;
-- $l:\mathbb N$ and a proof $hl:l$ is prime;
-- $\varepsilon:\mathbb Z$;
-- a hypothesis $\varepsilon=1$ or $\varepsilon=-1$;
-- $m:\mathbb N$ with $m\ne0$;
-- a ring homomorphism $\sigma:K\to K$.
-
-It asserts two things. First,
-
-$$
-\operatorname{IsIdMod2}\big(\operatorname{shiftLogS}(K,l,\varepsilon,m)\big).
-$$
-
-Second, for every $j\in\mathbb Z/m\mathbb Z$,
-
-$$
-\begin{aligned}
-&\operatorname{shiftLogS}(K,l,\varepsilon,m,j)
+S_{l,\varepsilon,m,j}
 -
-(l_K)^{-1}
-\sum_{k\in\mathbb Z/m\mathbb Z}
-\big(\varepsilon_K\cdot \operatorname{shiftMat}(K,m,j,k)\big)
-\bullet
-\operatorname{expand}_{l^2}\!\Big(
-\operatorname{map}_{\sigma}\big(\operatorname{shiftLogS}(K,l,\varepsilon,m,k)\big)
-\Big)\\
-&\qquad = X_j .
-\end{aligned}
+l^{-1}\sum_{k\in\mathbb{Z}/m\mathbb{Z}}
+\varepsilon D_{j,k}\,
+E_{l^2}\big(\sigma(S_{l,\varepsilon,m,k})\big)
+=
+X_j.
 $$
 
-Here $\operatorname{shiftMat}$ is from the reference material, $\operatorname{map}_\sigma$ is coefficientwise application of $\sigma$, and $\operatorname{expand}_{l^2}$ is the expansion operator with the required proof $l^2\ne0$, supplied by primality of $l$. The scalar $\bullet$ is scalar multiplication on formal power series. The sum is over the finite type $\mathbb Z/m\mathbb Z$. The definition has universe parameter $u$ and no explicit term parameters.
-
----
-
-## D6. `Formalism.FG.ShiftSGroup`
-
-This is the proposition asserting that, for every natural number $l$ with $l$ prime, every integer $\varepsilon$ satisfying $\varepsilon=1$ or $\varepsilon=-1$, and every $m:\mathbb N$ with $m\ne0$, there exists a family
+Equivalently, since $D_{j,k}$ is supported at $k=j-1$,
 
 $$
-F:\mathbb Z/m\mathbb Z\to MvPowerSeries(\mathrm{Fin}\,2\times \mathbb Z/m\mathbb Z,\mathbb Z_[l])
+S_{l,\varepsilon,m,j}
+-
+\frac{\varepsilon}{l}\,
+E_{l^2}\big(\sigma(S_{l,\varepsilon,m,j-1})\big)
+=
+X_j.
 $$
 
-such that
+Here $\sigma(S_{l,\varepsilon,m,k})$ means applying $\sigma$ coefficientwise, and $E_{l^2}$ substitutes $X_i\mapsto X_i^{l^2}$.
+
+We now recall the formal-group notions used below. Let $F=(F_i)_{i\in I}$ be a family of formal power series in two copies of the variables, written $x_i$ and $y_i$. Thus $F_i\in R[[x_i,y_i:i\in I]]$. The family $F$ is a formal group law if each $F_i$ has zero constant term, the linear part of $F_i$ is $x_i+y_i$, the identities $F_i(x,0)=x_i$ and $F_i(0,y)=y_i$ hold, and associativity
 
 $$
-\operatorname{IsFGL}(F)
-\land
-\operatorname{IsCommV}(F)
-\land
-\operatorname{IsLogV}\!\left(
-\big(\operatorname{map}_{\operatorname{PadicInt.Coe.ringHom}}(F_i)\big)_i,\,
-\operatorname{shiftLogS}(\mathbb Q_[l],l,\varepsilon,m)
-\right).
+F_i(F(x,y),z)=F_i(x,F(y,z))
 $$
 
-The first argument of `IsLogV` is the family obtained from $F$ by mapping coefficients from $\mathbb Z_[l]$ to $\mathbb Q_[l]$ via `PadicInt.Coe.ringHom`. This definition has no universe parameters and no explicit term parameters; all quantification is inside the proposition.
+holds for all $i$. It is commutative if $F_i(x,y)=F_i(y,x)$ for all $i$.
 
----
-
-## D7. `Formalism.FG.ShiftSHeight`
-
-This is the proposition with quantified data, in order:
-
-- $l:\mathbb N$ with $l$ prime;
-- a hypothesis $l\ne 2$;
-- $\varepsilon:\mathbb Z$;
-- a hypothesis $\varepsilon=1$ or $\varepsilon=-1$;
-- $m:\mathbb N$ with $m\ne0$;
-- a family
-  
+Given a family $F=(F_i)_{i\in I}$ of series in the two-copy variables $x_i,y_i$ and a family $f=(f_i)_{i\in I}$ of series in the variables $x_i$, one says that $f$ is a logarithm for $F$ if each $F_i$ has zero constant term, $f$ is identity modulo the square, and
 
 $$
-F:\mathbb Z/m\mathbb Z\to MvPowerSeries(\mathrm{Fin}\,2\times \mathbb Z/m\mathbb Z,\mathbb Z_[l]);
+f_i(F(x,y))=f_i(x)+f_i(y)
 $$
 
-- a hypothesis
-  
+for all $i$. Here $f_i(x)$ and $f_i(y)$ mean the images of $f_i$ under the two embeddings of the variable set into the two-copy variable set.
+
+Given two families $F$ and $G$ of series in the two-copy variables, a family $e=(e_i)$ with zero constant terms is a homomorphism $F\to G$ if
 
 $$
-\operatorname{IsLogV}\!\left(
-  \big(\operatorname{map}_{\operatorname{PadicInt.Coe.ringHom}}(F_i)\big)_i,\,
-  \operatorname{shiftLogS}(\mathbb Q_[l],l,\varepsilon,m)
-  \right).
+e_i(F(x,y))=G_i(e(x),e(y))
 $$
 
-It asserts the existence of a family
+for all $i$. For such a family $e$, its $n$-fold iterate $e^{\circ n}$ is defined by taking $e^{\circ 0}$ to be the identity family $X_i$, and then composing $e$ with itself $n$ times under substitution.
+
+<!-- lean: Formalism.FG.ShiftSGroup -->
+**Definition (Formal group law with logarithm $S$).** This proposition asserts that for every prime $l$, $\varepsilon=\pm 1$, and $m>0$, there exists a commutative formal group law
 
 $$
-e:\mathbb Z/m\mathbb Z\to MvPowerSeries(\mathbb Z/m\mathbb Z,\mathbb Z_[l])
+F=(F_i)_{i\in\mathbb{Z}/m\mathbb{Z}},
+\qquad
+F_i\in \mathbb{Z}_l[[x_i,y_i:i\in\mathbb{Z}/m\mathbb{Z}]],
 $$
 
-such that:
-
-1. $\operatorname{IsHomV}(F,F,e)$.
-2. For every $j\in\mathbb Z/m\mathbb Z$,
-   
+such that, after base change from $\mathbb{Z}_l$ to $\mathbb{Q}_l$, the family
 
 $$
-\operatorname{subst}_{\operatorname{map}_{\operatorname{PadicInt.Coe.ringHom}}\circ e}
-   \big(\operatorname{shiftLogS}(\mathbb Q_[l],l,\varepsilon,m,j)\big)
-   =
-   l_{\mathbb Q_[l]}\bullet
-   \operatorname{shiftLogS}(\mathbb Q_[l],l,\varepsilon,m,j).
+S=(S_{l,\varepsilon,m,j})_{j\in\mathbb{Z}/m\mathbb{Z}}
 $$
 
-3. For every $j\in\mathbb Z/m\mathbb Z$ and every exponent vector $n:\mathbb Z/m\mathbb Z\to_0\mathbb N$,
-   
+over $\mathbb{Q}_l$ is a logarithm for $F$.
+
+<!-- lean: Formalism.FG.ShiftSHeight -->
+**Definition (Height-type endomorphism and congruences).** This proposition asserts that for every odd prime $l$, $\varepsilon=\pm 1$, $m>0$, and family
 
 $$
-l_{\mathbb Z_[l]}
-   \mid
-   \operatorname{coeff}_n\!\left(
-   e_j
-   -
-   C(\varepsilon_{\mathbb Z_[l]})\,X_{j-1}^{\,l^2}
-   \right).
+F=(F_i)_{i\in\mathbb{Z}/m\mathbb{Z}},
+\qquad
+F_i\in \mathbb{Z}_l[[x_i,y_i:i\in\mathbb{Z}/m\mathbb{Z}]],
 $$
 
-4. For every $j\in\mathbb Z/m\mathbb Z$ and every exponent vector $n:\mathbb Z/m\mathbb Z\to_0\mathbb N$,
-   
+whose base change to $\mathbb{Q}_l$ has logarithm $S=(S_{l,\varepsilon,m,j})$, there exists an endomorphism
 
 $$
-l_{\mathbb Z_[l]}
-   \mid
-   \operatorname{coeff}_n\!\left(
-   \operatorname{iterV}(e,m)_j
-   -
-   C\big((\varepsilon_{\mathbb Z_[l]})^m\big)\,X_j^{\,l^{2m}}
-   \right).
+e=(e_j)_{j\in\mathbb{Z}/m\mathbb{Z}},
+\qquad
+e_j\in \mathbb{Z}_l[[X_i:i\in\mathbb{Z}/m\mathbb{Z}]],
 $$
 
-Here $\operatorname{iterV}$ is from the reference material, and divisibility is in $\mathbb Z_[l]$. This definition has no universe parameters and no explicit term parameters.
+of $F$ such that:
 
----
-
-## D8. `Formalism.FG.ShiftSTeich`
-
-This is the proposition with quantified data, in order:
-
-- $l:\mathbb N$ with $l$ prime;
-- $\varepsilon:\mathbb Z$;
-- a hypothesis $\varepsilon=1$ or $\varepsilon=-1$;
-- $m:\mathbb N$ with $m\ne0$;
-- a family
-  
+1. after base change to $\mathbb{Q}_l$, the induced action on the logarithm is multiplication by $l$:
 
 $$
-F:\mathbb Z/m\mathbb Z\to MvPowerSeries(\mathrm{Fin}\,2\times \mathbb Z/m\mathbb Z,\mathbb Z_[l]);
+S_{l,\varepsilon,m,j}(e)=l\,S_{l,\varepsilon,m,j}
 $$
 
-- a hypothesis
-  
+for every $j$;
+
+2. for every $j$ and every exponent vector $\alpha$,
 
 $$
-\operatorname{IsLogV}\!\left(
-  \big(\operatorname{map}_{\operatorname{PadicInt.Coe.ringHom}}(F_i)\big)_i,\,
-  \operatorname{shiftLogS}(\mathbb Q_[l],l,\varepsilon,m)
-  \right);
+e_j\equiv \varepsilon X_{j-1}^{\,l^2}\pmod l;
 $$
 
-- a commutative ring $R$ in universe $u$, with $R$ an integral domain and characteristic zero;
-- a ring homomorphism $\varphi:\mathbb Z_[l]\to R$;
-- an element $w:R$;
-- a hypothesis $w^{(l^2)^m}=w$.
-
-It asserts
+more precisely, the coefficient of every monomial in
 
 $$
-\operatorname{IsHomV}\!\left(
-\big(\operatorname{map}_{\varphi}(F_i)\big)_i,\,
-\big(\operatorname{map}_{\varphi}(F_i)\big)_i,\,
-\big(C(w^{(l^2)^{j.\mathrm{val}}})\,X_j\big)_j
-\right),
+e_j-C(\varepsilon)X_{j-1}^{\,l^2}
 $$
 
-where $j.\mathrm{val}$ is the natural representative of $j\in\mathbb Z/m\mathbb Z$. This definition has universe parameter $u$ and no explicit term parameters.
+is divisible by $l$ in $\mathbb{Z}_l$;
 
----
-
-## D9. `Formalism.FG.ShiftSTeichWitt`
-
-This is the proposition with quantified data, in order:
-
-- $l:\mathbb N$ with $l$ prime;
-- $\varepsilon:\mathbb Z$;
-- a hypothesis $\varepsilon=1$ or $\varepsilon=-1$;
-- $m:\mathbb N$ with $m\ne0$;
-- a family
-  
+3. the $m$-th iterate of $e$ satisfies, for every $j$ and every exponent vector $\alpha$,
 
 $$
-F:\mathbb Z/m\mathbb Z\to MvPowerSeries(\mathrm{Fin}\,2\times \mathbb Z/m\mathbb Z,\mathbb Z_[l]);
+e^{\circ m}_j\equiv \varepsilon^m X_j^{\,l^{2m}}\pmod l;
 $$
 
-- a hypothesis
-  
+again, all coefficients of
 
 $$
-\operatorname{IsLogV}\!\left(
-  \big(\operatorname{map}_{\operatorname{PadicInt.Coe.ringHom}}(F_i)\big)_i,\,
-  \operatorname{shiftLogS}(\mathbb Q_[l],l,\varepsilon,m)
-  \right).
+e^{\circ m}_j-C(\varepsilon^m)X_j^{\,l^{2m}}
 $$
 
-It asserts the existence of
+are divisible by $l$ in $\mathbb{Z}_l$.
+
+<!-- lean: Formalism.FG.ShiftSTeich -->
+**Definition (Teichmüller endomorphisms over integral domains).** This proposition asserts that for every prime $l$, $\varepsilon=\pm 1$, $m>0$, family $F$ over $\mathbb{Z}_l$ having logarithm $S$ after base change to $\mathbb{Q}_l$, commutative integral domain $R$ of characteristic zero, ring homomorphism $\varphi:\mathbb{Z}_l\to R$, and element $w\in R$ satisfying
 
 $$
-\zeta:\operatorname{WittVector}\big(l,\operatorname{AlgebraicClosure}(\mathbb Z/l\mathbb Z)\big)
+w^{(l^2)^m}=w,
 $$
 
-such that
+the family
 
 $$
-\operatorname{IsPrimitiveRoot}(\zeta,l^{2m}-1)
+e^{(w)}_j=w^{(l^2)^{j_{\mathrm{val}}}}X_j,
+\qquad j\in\mathbb{Z}/m\mathbb{Z},
 $$
 
-and
+where $j_{\mathrm{val}}\in\{0,\dots,m-1\}$ is the representative of $j$, is an endomorphism of the base-changed formal group $F\otimes_\varphi R$.
+
+<!-- lean: Formalism.FG.ShiftSTeichWitt -->
+**Definition (Teichmüller endomorphism over Witt vectors).** Let $W_l(\overline{\mathbb{F}}_l)$ be the ring of $l$-typical Witt vectors over the algebraic closure of $\mathbb{F}_l$, and let
 
 $$
-\operatorname{IsHomV}\!\left(
-\big(\operatorname{map}_{\operatorname{zlToW}(l)}(F_i)\big)_i,\,
-\big(\operatorname{map}_{\operatorname{zlToW}(l)}(F_i)\big)_i,\,
-\big(C(\zeta^{(l^2)^{j.\mathrm{val}}})\,X_j\big)_j
-\right).
+\iota_l:\mathbb{Z}_l\longrightarrow W_l(\overline{\mathbb{F}}_l)
 $$
 
-Here `zlToW` is from the reference material, and $j.\mathrm{val}$ is the natural representative of $j\in\mathbb Z/m\mathbb Z$. This definition has no universe parameters and no explicit term parameters.
-
----
-
-## D10. `Formalism.FG.GaussLogShiftS`
-
-This is the proposition with quantified data, in order:
-
-- a normed field $K$ in universe $u$, with an ultrametric norm and characteristic zero;
-- $l:\mathbb N$;
-- a hypothesis $l$ is prime;
-- a hypothesis $\|l_K\|<1$;
-- $\varepsilon:\mathbb Z$;
-- a hypothesis $\varepsilon=1$ or $\varepsilon=-1$;
-- $m:\mathbb N$ with $m\ne0$;
-- $c:\mathbb R$;
-- a hypothesis $0<c$;
-- a hypothesis $c^{l^2-1}\le \|l_K\|$;
-- $j\in\mathbb Z/m\mathbb Z$.
-
-It asserts
+be the canonical map obtained from the Witt-vector equivalence $\mathbb{Z}_l\simeq W_l(\mathbb{F}_l)$ followed by extension of scalars to $\overline{\mathbb{F}}_l$. This proposition asserts that for every prime $l$, $\varepsilon=\pm 1$, $m>0$, and family $F$ over $\mathbb{Z}_l$ having logarithm $S$ after base change to $\mathbb{Q}_l$, there exists a primitive root of unity
 
 $$
-\operatorname{HasGauss}\big(c,\operatorname{shiftLogS}(K,l,\varepsilon,m,j)\big)
-\land
-\operatorname{gauss}\big(c,\operatorname{shiftLogS}(K,l,\varepsilon,m,j)\big)=c.
+\zeta\in W_l(\overline{\mathbb{F}}_l)
 $$
 
-The predicates `HasGauss` and `gauss` are from the reference material. This definition has universe parameter $u$ and no explicit term parameters.
-
----
-
-## D11. `Formalism.FG.GaussExpShiftS`
-
-This is the proposition with quantified data, in order:
-
-- a normed field $K$ in universe $u$, with an ultrametric norm and characteristic zero;
-- $l:\mathbb N$;
-- a hypothesis $l$ is prime;
-- a hypothesis $\|l_K\|<1$;
-- $\varepsilon:\mathbb Z$;
-- a hypothesis $\varepsilon=1$ or $\varepsilon=-1$;
-- $m:\mathbb N$ with $m\ne0$;
-- $c:\mathbb R$;
-- a hypothesis $0<c$;
-- a hypothesis $c^{l^2-1}\le \|l_K\|$;
-- a family $g:\mathbb Z/m\mathbb Z\to MvPowerSeries(\mathbb Z/m\mathbb Z,K)$;
-- a hypothesis $\operatorname{constantCoeff}(g_j)=0$ for every $j$;
-- a hypothesis
-  
+of order $l^{2m}-1$ such that the family
 
 $$
-\operatorname{subst}_g\big(\operatorname{shiftLogS}(K,l,\varepsilon,m,j)\big)=X_j
+e^{(\zeta)}_j=\zeta^{(l^2)^{j_{\mathrm{val}}}}X_j,
+\qquad j\in\mathbb{Z}/m\mathbb{Z},
 $$
 
-  for every $j$.
+is an endomorphism of the formal group $F$ after base change along $\iota_l$.
 
-It asserts that for every $j\in\mathbb Z/m\mathbb Z$,
-
-$$
-\operatorname{HasGauss}(c,g_j)
-\land
-\operatorname{gauss}(c,g_j)=c.
-$$
-
-This definition has universe parameter $u$ and no explicit term parameters.
-
----
-
-## D12. `Formalism.FG.BridgeLT`
-
-This is the proposition with quantified data, in order:
-
-- a normed field $K$ in universe $u$, with an ultrametric norm and characteristic zero;
-- $l:\mathbb N$;
-- a ring homomorphism $\tau:K\to K$;
-- a hypothesis $\operatorname{FunctionalEquationSetting}(K,l,l^2,\tau)$;
-- $\varepsilon:\mathbb Z$;
-- a hypothesis $\varepsilon=1$ or $\varepsilon=-1$;
-- $m:\mathbb N$ with $m\ne0$;
-- an index type $\iota$ in universe $v$, with finitely many elements and decidable equality;
-- a matrix $M:\mathbb Z/m\mathbb Z\to\iota\to K$;
-- a hypothesis $\|M_{j,r}\|\le 1$ for all $j,r$;
-- a hypothesis $\tau(M_{j,r})=M_{j+1,r}$ for all $j,r$, with $j+1\in\mathbb Z/m\mathbb Z$.
-
-It asserts the existence of a family
+For the Gauss-norm statements, let $K$ be a non-Archimedean normed field. For $c>0$ and a multivariate power series $G$, define the weighted Gauss norm
 
 $$
-h:\mathbb Z/m\mathbb Z\to MvPowerSeries(\iota,K)
+\operatorname{gauss}_c(G)
+=
+\sup_{\alpha}\big(\lVert G_\alpha\rVert\,c^{|\alpha|}\big).
+$$
+
+The series $G$ has finite Gauss norm at radius $c$ if the set of weighted coefficient norms $\{\lVert G_\alpha\rVert\,c^{|\alpha|}\}$ is bounded above.
+
+<!-- lean: Formalism.FG.GaussLogShiftS -->
+**Definition (Gauss norm of the shifted logarithm).** This proposition asserts that for every non-Archimedean normed field $K$ of characteristic zero, prime $l$ with $\lVert l\rVert<1$, $\varepsilon=\pm 1$, $m>0$, and $c>0$ satisfying
+
+$$
+c^{l^2-1}\le \lVert l\rVert,
+$$
+
+for every $j\in\mathbb{Z}/m\mathbb{Z}$ the series $S_{l,\varepsilon,m,j}$ has finite Gauss norm at radius $c$ and
+
+$$
+\operatorname{gauss}_c(S_{l,\varepsilon,m,j})=c.
+$$
+
+<!-- lean: Formalism.FG.GaussExpShiftS -->
+**Definition (Gauss norm of the inverse series).** This proposition asserts that under the same hypotheses on $K,l,\varepsilon,m,c$, if
+
+$$
+g=(g_j)_{j\in\mathbb{Z}/m\mathbb{Z}},
+\qquad
+g_j\in K[[X_i:i\in\mathbb{Z}/m\mathbb{Z}]],
+$$
+
+is a family with zero constant terms satisfying
+
+$$
+S_{l,\varepsilon,m,j}(g)=X_j
+$$
+
+for every $j$ (so $g$ is a compositional inverse family to $S$), then for every $j$ the series $g_j$ has finite Gauss norm at radius $c$ and
+
+$$
+\operatorname{gauss}_c(g_j)=c.
+$$
+
+Finally, we recall the functional-equation setting and integrality. A tuple $(K,l,l^2,\tau)$ is in the functional-equation setting if $l$ is prime, $l^2$ is a positive power of $l$, $\lVert l\rVert<1$, and $\tau:K\to K$ is a ring endomorphism satisfying $\lVert \tau(a)-a^{l^2}\rVert\le \lVert l\rVert$ for all $a\in K$ with $\lVert a\rVert\le 1$ (an $l^2$-Frobenius lift modulo $l$). A multivariate power series $G$ over a non-Archimedean normed field is integral if every coefficient has norm at most $1$.
+
+<!-- lean: Formalism.FG.BridgeLT -->
+**Definition (Bridge from matrix data to a coordinate change).** This proposition asserts that for every non-Archimedean normed field $K$ of characteristic zero, prime $l$, ring endomorphism $\tau:K\to K$ such that $(K,l,l^2,\tau)$ is in the functional-equation setting, $\varepsilon=\pm 1$, $m>0$, finite index set $I$, and matrix
+
+$$
+M=(M_{j,r})_{j\in\mathbb{Z}/m\mathbb{Z},\,r\in I},
+\qquad M_{j,r}\in K,
+$$
+
+satisfying
+
+$$
+\lVert M_{j,r}\rVert\le 1
+\quad\text{and}\quad
+\tau(M_{j,r})=M_{j+1,r}
+$$
+
+for all $j,r$, there exists a family
+
+$$
+h=(h_j)_{j\in\mathbb{Z}/m\mathbb{Z}},
+\qquad
+h_j\in K[[X_r:r\in I]],
 $$
 
 such that:
 
-1. $\operatorname{constantCoeff}(h_j)=0$ for every $j$.
-2. $\operatorname{IntegralMv}(h_j)$ for every $j$.
-3. For every $j$ and $r$,
-   
+1. each $h_j$ has zero constant term;
+
+2. each $h_j$ is integral, meaning every coefficient has norm at most $1$;
+
+3. the first-order coefficient of $h_j$ in the variable $X_r$ is $M_{j,r}$:
 
 $$
-\operatorname{coeff}_{\operatorname{single}(r,1)}(h_j)=M_{j,r}.
+\operatorname{coeff}_{X_r}(h_j)=M_{j,r};
 $$
 
-4. For every $j$,
-   
+4. for every $j$,
 
 $$
-\operatorname{subst}_h\big(\operatorname{shiftLogS}(K,l,\varepsilon,m,j)\big)
-   =
-   \sum_{r\in\iota} C(M_{j,r})\,\operatorname{ltLogS}(K,l,\varepsilon,r).
+S_{l,\varepsilon,m,j}(h)
+=
+\sum_{r\in I} M_{j,r}\,L_{l,\varepsilon,r}.
 $$
 
-The sum over $\iota$ is finite. This definition has universe parameters $u,v$ and no explicit term parameters.
-
----
-
-## D13. `Formalism.FG.BridgeLTIso`
-
-This is the proposition with quantified data, in order:
-
-- a normed field $K$ in universe $u$, with an ultrametric norm and characteristic zero;
-- $l:\mathbb N$;
-- a ring homomorphism $\tau:K\to K$;
-- a hypothesis $\operatorname{FunctionalEquationSetting}(K,l,l^2,\tau)$;
-- $\varepsilon:\mathbb Z$;
-- a hypothesis $\varepsilon=1$ or $\varepsilon=-1$;
-- $m:\mathbb N$ with $m\ne0$;
-- an index type $\iota$ in universe $v$, with finitely many elements and decidable equality;
-- matrices $M:\mathbb Z/m\mathbb Z\to\iota\to K$ and $N:\iota\to\mathbb Z/m\mathbb Z\to K$;
-- a hypothesis $\|M_{j,r}\|\le 1$ for all $j,r$;
-- a hypothesis $\|N_{r,j}\|\le 1$ for all $r,j$;
-- a hypothesis $\tau(M_{j,r})=M_{j+1,r}$ for all $j,r$;
-- a hypothesis
-  
+<!-- lean: Formalism.FG.BridgeLTIso -->
+**Definition (Bridge for mutually inverse matrices).** This proposition asserts that under the same ambient hypotheses, if
 
 $$
-\sum_{r\in\iota} M_{j,r}N_{r,k}
-  =
-  \begin{cases}
-  1,&j=k,\\
-  0,&j\ne k,
-  \end{cases}
+M=(M_{j,r})_{j\in\mathbb{Z}/m\mathbb{Z},\,r\in I},
+\qquad
+N=(N_{r,j})_{r\in I,\,j\in\mathbb{Z}/m\mathbb{Z}}
 $$
 
-  for all $j,k\in\mathbb Z/m\mathbb Z$;
-- a hypothesis
-  
+are matrices over $K$ satisfying
 
 $$
-\sum_{j\in\mathbb Z/m\mathbb Z} N_{r,j}M_{j,s}
-  =
-  \begin{cases}
-  1,&r=s,\\
-  0,&r\ne s,
-  \end{cases}
+\lVert M_{j,r}\rVert\le 1,
+\qquad
+\lVert N_{r,j}\rVert\le 1,
 $$
 
-  for all $r,s\in\iota$;
-- a family $h:\mathbb Z/m\mathbb Z\to MvPowerSeries(\iota,K)$;
-- a hypothesis $\operatorname{constantCoeff}(h_j)=0$ for every $j$;
-- a hypothesis
-  
-
 $$
-\operatorname{subst}_h\big(\operatorname{shiftLogS}(K,l,\varepsilon,m,j)\big)
-  =
-  \sum_{r\in\iota} C(M_{j,r})\,\operatorname{ltLogS}(K,l,\varepsilon,r)
+\tau(M_{j,r})=M_{j+1,r},
 $$
 
-  for every $j$.
-
-It asserts the existence of a family
+and the two inverse matrix identities
 
 $$
-h':\iota\to MvPowerSeries(\mathbb Z/m\mathbb Z,K)
+\sum_{r\in I} M_{j,r}N_{r,k}=\delta_{j,k},
+\qquad
+\sum_{j\in\mathbb{Z}/m\mathbb{Z}} N_{r,j}M_{j,s}=\delta_{r,s},
+$$
+
+and if
+
+$$
+h=(h_j)_{j\in\mathbb{Z}/m\mathbb{Z}},
+\qquad
+h_j\in K[[X_r:r\in I]],
+$$
+
+is a family with zero constant terms satisfying
+
+$$
+S_{l,\varepsilon,m,j}(h)
+=
+\sum_{r\in I} M_{j,r}\,L_{l,\varepsilon,r}
+$$
+
+for every $j$, then there exists a family
+
+$$
+h'=(h'_r)_{r\in I},
+\qquad
+h'_r\in K[[X_j:j\in\mathbb{Z}/m\mathbb{Z}]],
 $$
 
 such that:
 
-1. $\operatorname{constantCoeff}(h'_r)=0$ for every $r$.
-2. $\operatorname{IntegralMv}(h'_r)$ for every $r$.
-3. For every $r$,
-   
+1. each $h'_r$ has zero constant term;
+
+2. each $h'_r$ is integral;
+
+3. for every $r$,
 
 $$
-\operatorname{subst}_{h'}\big(\operatorname{ltLogS}(K,l,\varepsilon,r)\big)
-   =
-   \sum_{j\in\mathbb Z/m\mathbb Z} C(N_{r,j})\,\operatorname{shiftLogS}(K,l,\varepsilon,m,j).
+L_{l,\varepsilon,r}(h')
+=
+\sum_{j\in\mathbb{Z}/m\mathbb{Z}} N_{r,j}\,S_{l,\varepsilon,m,j};
 $$
 
-4. For every $j$,
-   
+4. the two families $h$ and $h'$ are compositional inverses:
 
 $$
-\operatorname{subst}_{h'}(h_j)=X_j,
+h_j(h')=X_j
+\quad\text{for all }j,
+\qquad
+h'_r(h)=X_r
+\quad\text{for all }r.
 $$
-
-   where $X_j$ is the $j$-th variable in $MvPowerSeries(\mathbb Z/m\mathbb Z,K)$.
-5. For every $r$,
-   
-
-$$
-\operatorname{subst}_h(h'_r)=X_r,
-$$
-
-   where $X_r$ is the $r$-th variable in $MvPowerSeries(\iota,K)$.
-
-The sums over $\iota$ and over $\mathbb Z/m\mathbb Z$ are finite. This definition has universe parameters $u,v$ and no explicit term parameters.

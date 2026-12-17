@@ -1,82 +1,99 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/CharacterTheory/IrreducibleCharacterLinearOrInducedAbelianByPrim.lean"
-declarations: ["GlobalTheory.BI.weightStabiliser", "GlobalTheory.BI.nontrivial_of_isIrreducible"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "633775452ffabfc7c3bfa3ec6f8db575eb6abb2fd7eb2341520619725eefb1e7", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 3, "undecided": 0, "verified": 2, "wrong": 1}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module works inside the namespace `GlobalTheory.BI` and opens that same namespace. All ambient types mentioned in the declarations are ordinary types in Lean’s `Type`, not propositions or higher sorts. No declaration is marked noncomputable. The notation $L^\times$ denotes the group of units of a field $L$. The subgroup $B$ of a group $G$ is regarded as a group in its own right, and elements of $B$ are coerced to elements of $G$ whenever written in a product in $G$. The character predicates used are the reference notions `GlobalTheory.BI.IsChar` and `GlobalTheory.BI.IsIrrChar`, and the induction operation is `GlobalTheory.BI.ind`.
+The main result is a linear-or-induced dichotomy for irreducible characters of finite groups that are abelian by a prime-power group. The central idea is to use the stabilizer of a weight character on any normal subgroup whose image under the representation is commutative: either this stabilizer is proper and the character is induced from it, or it is the whole group, in which case that normal subgroup acts by scalars and a group-theoretic commutation criterion forces the whole representation to have commutative image. Algebraic closure then supplies a common eigenvector, and irreducibility forces the representation to be one-dimensional.
 
-## D1. `GlobalTheory.BI.weightStabiliser`
+Let $L$ be a field and $G$ a group. A class function $\chi:G\to L$ is a character over $L$ if there are $n\ge 0$ and a representation $\rho:G\to \mathrm{GL}_n(L)$ such that $\chi(g)=\operatorname{tr}\rho(g)$ for all $g\in G$. It is an irreducible character if such a representation can be chosen irreducible. A linear character is a homomorphism $\alpha:G\to L^\times$, regarded as a function $G\to L$.
 
-Let $L$ be a field and $G$ a group. The parameters are a subgroup $B\le G$, a proof $h_B$ that $B$ is normal in $G$, and a group homomorphism
+A finite group $G$ satisfies the abelian-by-prime-power condition if there are a prime $p$ and a normal abelian subgroup $A\triangleleft G$ such that for every $g\in G$ there is an integer $r\ge 0$ with $g^{p^r}\in A$. Equivalently, since $G$ is finite, the quotient $G/A$ is a $p$-group.
 
-$$
-\lambda : B \to L^\times.
-$$
-
-Here $L$ and $G$ are implicit parameters, while $B$, $h_B$, and $\lambda$ are explicit.
-
-The definition constructs a subgroup of $G$, denoted `weightStabiliser B hB lam`. Its carrier is the set of all $g\in G$ such that for every $b,b'\in B$, if
+For a finite subgroup $S\le G$ and a function $\psi:S\to L$, extend $\psi$ by zero outside $S$, and define the induced class function by
 
 $$
-b' = g^{-1} b g
+\operatorname{Ind}_S^G\psi(g)
+=
+\frac{1}{|S|}\sum_{x\in G}\dot\psi(x^{-1}gx),
 $$
 
-as elements of $G$, then
+where $\dot\psi$ denotes the zero extension. The factor $|S|$ is inverted in $L$; in the main theorem $L$ has characteristic zero, so this is legitimate.
+
+<!-- lean: GlobalTheory.BI.weightStabiliser -->
+Let $B\triangleleft G$ be a normal subgroup and let $\mu:B\to L^\times$ be a multiplicative character. The weight stabilizer of $\mu$ is
 
 $$
-\lambda(b') = \lambda(b).
+\operatorname{Stab}_G(\mu)
+=
+\{g\in G:\mu(g^{-1}bg)=\mu(b)\text{ for all }b\in B\}.
 $$
 
-The subgroup laws are proved as follows. The identity element satisfies the condition because $b'=b$ forces equality of $\lambda(b')$ and $\lambda(b)$. For multiplication, suppose $g$ and $h$ satisfy the condition. Given $b,b'\in B$ with $b'=(gh)^{-1}b(gh)=h^{-1}(g^{-1}bg)h$, normality of $B$ gives $g^{-1}bg\in B$. The condition for $g$ gives $\lambda(g^{-1}bg)=\lambda(b)$, and then the condition for $h$ gives $\lambda(b')=\lambda(g^{-1}bg)$, so $\lambda(b')=\lambda(b)$. For inverses, if $g$ satisfies the condition and $b'=g b g^{-1}$, then equivalently $b=g^{-1}b'g$; applying the condition for $g$ to the pair $(b',b)$ gives $\lambda(b)=\lambda(b')$, hence $\lambda(b')=\lambda(b)$.
-
-## D2. `GlobalTheory.BI.nontrivial_of_isIrreducible`
-
-Let $L$ be a field, $G$ a group, and $V$ an additive commutative group with an $L$-module structure. Let
+Because $B$ is normal, the conjugate $g^{-1}bg$ again lies in $B$, so this condition is meaningful. This set is a subgroup of $G$: the identity clearly stabilizes $\mu$; if $g,h$ stabilize $\mu$, then
 
 $$
-\rho : G \to \operatorname{End}_L(V)
+(gh)^{-1}b(gh)=h^{-1}(g^{-1}bg)h,
 $$
 
-be a representation of $G$ on $V$. The theorem states that if $\rho$ is irreducible, then $V$ is nontrivial:
+and normality of $B$ together with the stabilizing properties of $g$ and $h$ shows that the value of $\mu$ is unchanged; finally, if $g$ stabilizes $\mu$, then applying the defining relation to $c=gbg^{-1}\in B$ shows that $g^{-1}$ also stabilizes $\mu$.
+
+<!-- lean: GlobalTheory.BI.nontrivial_of_isIrreducible -->
+We also use the elementary fact that an irreducible representation $\rho$ on an $L$-vector space $V$ has nontrivial (nonzero) underlying space. Indeed, irreducibility means that the lattice of subrepresentations of $\rho$ is simple and in particular nontrivial, so there exist two distinct subrepresentations $x\neq y$. If $V$ were a subsingleton, it would have only one submodule, forcing $x$ and $y$ to have the same underlying submodule and hence $x=y$, a contradiction.
+
+<!-- lean: GlobalTheory.BI.irrChar_linear_or_induced -->
+Now let $L$ be a field of characteristic $0$ which is algebraically closed, let $G$ be a finite group satisfying the abelian-by-prime-power condition, and let $\chi:G\to L$ be an irreducible character. Then either there exists a linear character $\alpha:G\to L^\times$ such that
 
 $$
-\rho.\mathrm{IsIrreducible} \implies \mathrm{Nontrivial}(V).
+\chi(g)=\alpha(g)\qquad(g\in G),
 $$
 
-The parameters $L,G,V$ are implicit; $\rho$ and the irreducibility hypothesis are explicit.
-
-The proof argues by contradiction. If $V$ were not nontrivial, then it would be a subsingleton, using the equivalence between not being nontrivial and being a subsingleton. On the other hand, the irreducibility hypothesis supplies a nontriviality witness: two elements $x,y\in V$ with $x\ne y$. The subsingleton property forces all elements of $V$ to be equal; using `Subrepresentation.toSubmodule_injective` together with `Subsingleton.elim`, this gives $x=y$, contradicting $x\ne y$.
-
-## D3. `GlobalTheory.BI.irrChar_linear_or_induced`
-
-Let $L$ be a field with characteristic zero and algebraically closed. Let $G$ be a finite group, and let $\chi:G\to L$ be a function. Assume that $G$ satisfies `GlobalTheory.BI.AbByP`, and that $\chi$ is an irreducible $L$-character in the sense of `GlobalTheory.BI.IsIrrChar L L`. Then exactly the following disjunction holds:
+or there exist a proper subgroup $T<G$ and a character $\psi:T\to L$ such that
 
 $$
-\begin{aligned}
-&\bigl(\exists \lambda:G\to L^\times \text{ a group homomorphism},\ \forall g\in G,\ \chi(g)=\lambda(g)\bigr)\\
-&\quad\lor\\
-&\bigl(\exists T\le G,\ T\ne G,\ \exists \psi:T\to L,\ 
-\operatorname{IsChar}_{L,L}(\psi)\ \text{and}\ \chi=\operatorname{ind}_T(\psi)\bigr).
-\end{aligned}
+\chi=\operatorname{Ind}_T^G\psi.
 $$
 
-Here $\operatorname{ind}_T(\psi)$ is the induced function $G\to L$ given by `GlobalTheory.BI.ind T ψ`, and $T\ne G$ means that $T$ is a proper subgroup (not the top subgroup). The left alternative says that $\chi$ is a linear character, i.e. the value of a multiplicative homomorphism to $L^\times$. The right alternative says that $\chi$ is induced from a character on a proper subgroup.
+For the proof, choose an irreducible finite-dimensional representation $\rho$ of $G$ over $L$ whose character is $\chi$. If $\chi$ is already induced from a proper subgroup by some character, the second alternative holds. Assume therefore that no such proper induced expression exists. We will show that $\chi$ is linear.
 
-The proof proceeds as follows. From the hypothesis `GlobalTheory.BI.IsIrrChar L L χ`, choose an integer $n$, an irreducible representation $\rho:G\to \operatorname{End}_L(L^n)$, and the identification $\chi(g)=\rho.\mathrm{character}(g)$ for all $g$. Applying `GlobalTheory.BI.nontrivial_of_isIrreducible` to $\rho$ gives that $L^n$ is nontrivial.
+First we prove that the operators $\rho(a)$ and $\rho(b)$ commute for all $a,b\in G$. By the abelian-by-prime-power commutation criterion, it suffices to show that for every normal subgroup $B\triangleleft G$ whose image $\rho(B)$ is commutative (meaning $\rho(a)\rho(b)=\rho(b)\rho(a)$ for all $a,b\in B$), every operator $\rho(b)$ with $b\in B$ commutes with $\rho(g)$ for all $g\in G$. Let $B\triangleleft G$ be such a normal subgroup. Since $G$ is finite, $B$ is finite, and the operators $\rho(b)$ for $b\in B$ commute with one another by hypothesis. Since $L$ is algebraically closed and the underlying space is nontrivial, these commuting operators have a common eigenvector $v\neq 0$: there is a multiplicative character $\beta:B\to L^\times$ such that
 
-The proof then splits on whether there exists a proper subgroup $T$ and a character $\psi:T\to L$ with $\chi=\operatorname{ind}_T(\psi)$. If so, the right alternative is immediate. Otherwise one proves the left alternative.
+$$
+\rho(b)v=\beta(b)v\qquad(b\in B).
+$$
 
-First, apply `GlobalTheory.T.idempotent_eq_one_and_character_eq_of_isIrreducible` to $\rho$. This yields two facts: every nonzero idempotent endomorphism of $L^n$ that commutes with all $\rho(g)$ is the identity, and every nonzero eigenvector for a multiplicative character $\lambda:G\to L^\times$ has character equal to $\lambda$.
+Let $T=\operatorname{Stab}_G(\beta)$. The standard imprimitivity construction for the weight $\beta$ produces a nonzero idempotent projection $e$ whose image is the $\beta$-isotypic part and whose stabilizer is $T$; applying the induced-character formula to this projection gives a character $\psi:T\to L$ with
 
-Next one proves that all endomorphisms $\rho(a)$ and $\rho(b)$ commute. This is done by applying `GlobalTheory.T.commute_image_abelianByPrimePower_of_normal_central` with $M=\operatorname{End}_L(L^n)$ and $\varphi=\rho$. Its hypothesis is checked for an arbitrary normal subgroup $B\le G$ whose image under $\rho$ is commutative. Applying `GlobalTheory.T.exists_character_eigenvector_of_commuting_representation` to the restricted representation on $B$ gives a multiplicative character $\lambda:B\to L^\times$ and a nonzero eigenvector $v$. Applying `GlobalTheory.T.exists_weight_idempotent_of_eigenvector` with $T$ taken to be `GlobalTheory.BI.weightStabiliser B hB λ` gives a nonzero idempotent $e$, with the required eigenvector identities for $B$, commutation with elements of $T$, and vanishing $e\rho(g)e=0$ for $g\notin T$. The defining condition for $T$ is exactly the carrier condition of the weight stabiliser, so the hypothesis of the weight-idempotent theorem holds by reflexivity. Then `GlobalTheory.T.character_eq_induced_of_imprimitivity_system` produces a character $\psi:T\to L$ with $\rho.\mathrm{character}=\operatorname{ind}_T(\psi)$. If $T$ were proper, this would contradict the assumption that no proper induced character equals $\chi$; hence $T=G$. Therefore $e$ commutes with every $\rho(g)$, so the idempotent-rigidity statement gives $e=1$. From the eigenvalue identity for $e=1$, one obtains $\rho(b)=\lambda(b)\cdot 1$ for every $b\in B$. Hence each $\rho(b)$ commutes with every $\rho(g)$, completing the verification needed for the normal-central theorem. Thus all $\rho(a)$ commute.
+$$
+\chi=\operatorname{Ind}_T^G\psi.
+$$
 
-Finally, applying `GlobalTheory.T.exists_character_eigenvector_of_commuting_representation` to $\rho$ itself gives a multiplicative character $\lambda:G\to L^\times$ and a nonzero vector $v$ with $\rho(g)v=\lambda(g)v$ for all $g$. The character-eigenvector part of `GlobalTheory.T.idempotent_eq_one_and_character_eq_of_isIrreducible` then gives $\rho.\mathrm{character}(g)=\lambda(g)$ for all $g$. Since $\chi=\rho.\mathrm{character}$, this gives the linear-character alternative.
+Here characteristic $0$ is used to invert $|T|$ in the induced-character formula. If $T$ were proper, this would contradict the assumption that $\chi$ is not induced from a proper subgroup. Hence $T=G$.
+
+Therefore the projection $e$ commutes with every $\rho(g)$. Its image is a nonzero invariant subspace. By irreducibility of $\rho$, that image is the whole representation space, and since $e$ is an idempotent, this forces $e=1$. The weight relation for $e$ gives $\rho(b)e=\beta(b)e$ for every $b\in B$; with $e=1$, this becomes
+
+$$
+\rho(b)=\beta(b)\operatorname{id}.
+$$
+
+Thus every element of $B$ acts by a scalar operator, so $\rho(b)$ commutes with every $\rho(g)$. Since $B$ was an arbitrary normal subgroup with commutative image under $\rho$, the abelian-by-prime-power commutation criterion now implies that $\rho(a)\rho(b)=\rho(b)\rho(a)$ for all $a,b\in G$.
+
+Now the finite commuting family of operators $\rho(g)$, $g\in G$, has a common eigenvector $w\neq 0$ over the algebraically closed field $L$. Thus there is a multiplicative character $\gamma:G\to L^\times$ with
+
+$$
+\rho(g)w=\gamma(g)w\qquad(g\in G).
+$$
+
+The line $Lw$ is a nonzero invariant subspace. By irreducibility, the whole representation space is $Lw$. Hence each $\rho(g)$ is scalar multiplication by $\gamma(g)$, and therefore
+
+$$
+\chi(g)=\operatorname{tr}\rho(g)=\gamma(g)
+$$
+
+for all $g\in G$. Thus $\chi$ is a linear character. This proves the dichotomy.

@@ -13,7 +13,7 @@ license: "CC-BY-4.0"
 
 ## Overview
 
-The module develops three facts inside a Harder–Narasimhan formalism for submodules of a module over a ring, mapped additively into a finite-dimensional real inner product space. The main theorem is a step-construction theorem: from six hypotheses—degree supermodularity, a minimum/maximum-slope characterization, a ratio-maximality principle, a finite-supremum property, saturation realizability, and basic saturation facts—one obtains the four defining properties of the imported Harder–Narasimhan step `hnStep ρ L θ`.
+The module develops two facts inside a Harder–Narasimhan formalism for submodules of a module over a ring, mapped additively into a finite-dimensional real inner product space. The main theorem is a step-construction theorem: from six hypotheses—degree supermodularity, a minimum/maximum-slope characterization, a ratio-maximality principle, a finite-supremum property, saturation realizability, and basic saturation facts—one obtains the four defining properties of the imported Harder–Narasimhan step `hnStep ρ L θ`.
 
 The central idea is to fix a real slope threshold \(\theta\) and study the auxiliary function
 \[
@@ -21,19 +21,19 @@ g_\theta(N)=d_\rho(N)-\theta\,r_\rho(N),
 \]
 where \(d_\rho(N)\) is the degree of the image lattice of \(N\) and \(r_\rho(N)\) is the imported rank. The degree-supermodularity hypothesis makes \(g_\theta\) supermodular on submodules inside \(L\). The slope-characterization hypothesis identifies the condition \(\theta\le m^-_\rho(N)\) with \(g_\theta\)-maximality of \(N\). A finite-supremum property reduces a supremum over all such submodules to a finite supremum, and saturation plus ratio maximality force the resulting supremum to be saturated and to have strictly smaller \(g_\theta\)-value on every proper extension.
 
-The other two declarations are elementary structural facts: inclusion of submodules is preserved by taking image lattices, and degree is invariant under equality of the additive map and the submodule.
+The other declaration is the elementary monotonicity lemma that inclusion of submodules is preserved by taking image lattices.
 
 ## Setting and notation
 
 Let \(R\) be a ring, let \(V\) be an \(R\)-module, and let \(E\) be a real inner product space, finite-dimensional in the lattice statements. Let \(\rho:V\to E\) be an additive homomorphism.
 
-For a submodule \(N\le V\), let \(z_\rho(N)\) denote the image of \(N\) under \(\rho\), regarded as an integer submodule of \(E\). Let
+For a submodule \(N\le V\), let \(z_\rho(N)\) denote the image of \(N\) under \(\rho\), regarded as an integer submodule of \(E\). For a discrete \(\mathbb Z\)-submodule \(I\le E\), its rank \(\operatorname{rk}_{\mathrm F}(I)\) is its \(\mathbb Z\)-rank, its degree \(\operatorname{deg}_{\mathrm F}(I)=-\log\operatorname{covol}(I)\) (where \(\operatorname{covol}(I)=\sqrt{\det G}\) is the square root of the Gram determinant of a \(\mathbb Z\)-basis of \(I\)), and its slope is \(\operatorname{slope}_{\mathrm F}(I)=\operatorname{deg}_{\mathrm F}(I)/\operatorname{rk}_{\mathrm F}(I)\). Let
 \[
 d_\rho(N)=\operatorname{deg}_{\mathrm F}(z_\rho(N)),\qquad
 r_\rho(N)=\operatorname{rk}_{\mathrm F}(z_\rho(N)),\qquad
 s_\rho(N)=\operatorname{slope}_{\mathrm F}(z_\rho(N))
 \]
-be the degree (`deg ρ N`), rank (`rk ρ N`), and slope (`slope ρ N`) of the image lattice \(z_\rho(N)\). The predicate `IsLat ρ L` means that \(\rho\) is injective on \(L\) and \(z_\rho(L)\) is discrete in \(E\), and `IsSat ρ L N` means \(N\le L\) and \(z_\rho(N)\) is saturated in \(z_\rho(L)\). The maximal and minimal slopes are defined by
+be the degree (`deg ρ N`), rank (`rk ρ N`), and slope (`slope ρ N`) of the image lattice \(z_\rho(N)\). The predicate `IsLat ρ L` means that \(\rho\) is injective on \(L\) and \(z_\rho(L)\) is discrete in \(E\). The saturation of \(I\le J\) is \(\operatorname{satur}(J,I)=J\cap\mathbb R I\), and `IsSat ρ L N` means \(N\le L\) and \(z_\rho(N)\) is saturated in \(z_\rho(L)\), i.e. \(z_\rho(L)\cap\mathbb R z_\rho(N)=z_\rho(N)\). The maximal and minimal slopes are defined by
 \[
 m^+_\rho(L)=\texttt{muMax}\,\rho\,L=\sup\{s_\rho(N): N\le L,\ N\ne 0\},
 \]
@@ -45,11 +45,11 @@ and the Harder–Narasimhan step `hnStep ρ L θ` is defined as the supremum
 \operatorname{hnStep}_\rho(L,\theta)=\bigvee\{N\le L : N\ne 0,\ \theta\le m^-_\rho(N)\}.
 \]
 
-Rank is integer-valued and is regarded as real in products with \(\theta\). The imported quotient of image lattices will be written
+Rank is integer-valued and is regarded as real in products with \(\theta\). The quotient of image lattices is
 \[
 Q_\rho(L,S)=\operatorname{quot}(z_\rho(L),z_\rho(S)),
 \]
-where \(\operatorname{quot}\) is `Formalism.F.quot`.
+obtained by orthogonally projecting \(z_\rho(L)\) onto the orthogonal complement of \(\mathbb R z_\rho(S)\) in \(E\).
 
 ## Image-lattice monotonicity
 
@@ -61,15 +61,6 @@ z_\rho(A)\le z_\rho(B).
 **Proof.** If \(x\in z_\rho(A)\), then \(x=\rho(y)\) for some \(y\in A\). Since \(A\le B\), we have \(y\in B\), hence \(x=\rho(y)\in z_\rho(B)\). Thus \(z_\rho(A)\subseteq z_\rho(B)\). \(\square\)
 
 This lemma is used later to supply the inclusion \(z_\rho(F)\le z_\rho(L)\) when applying the saturation properties to a submodule \(F\le L\).
-
-## Degree congruence
-
-**Lemma.** Let \(R\) be a ring, \(V\) an \(R\)-module, and \(E\) a finite-dimensional real inner product space. For additive homomorphisms \(\rho,\rho':V\to E\) and submodules \(N,N'\le V\), if \(\rho=\rho'\) and \(N=N'\), then
-\[
-d_\rho(N)=d_{\rho'}(N').
-\]
-
-**Proof.** Substitute the equal maps and equal submodules. \(\square\)
 
 ## The six hypotheses
 

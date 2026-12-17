@@ -1,39 +1,39 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/CharacterTheory/IsCharacterOverSubfieldAbelianByPrimePowerStatement.lean"
-declarations: ["GlobalTheory.T.isCharacterOverSubfield_abelianByPrimePower"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "9109b992b9196fc067ac02b551b10ec577aeeb29c4b26f7967788c02eeba51af", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module opens the namespace `GlobalTheory.BI`, so unqualified names such as `IsChar` and `AbByP` refer to declarations in that namespace. The single theorem is placed in the root namespace under `GlobalTheory.T`. The file sets `maxHeartbeats` to `1000000` for the theorem.
+The main result is a character-descent theorem for finite abelian-by-prime-power groups. It says that if a character of such a group is realized over a large algebraically closed field of characteristic zero, then it is already realized over any characteristic-zero subfield that contains a primitive root of unity of an order annihilating the group. The proof is a direct application of the general abelian-by-prime-power character-descent criterion.
 
-No ambient variables or assumptions are declared outside the theorem. All parameters are bound by the theorem itself. The types `K`, `L`, and `G` are all in `Type` (the default universe, not a higher universe). The typeclass assumptions `[Field K]`, `[Field L]`, `[Algebra K L]`, `[CharZero K]`, `[CharZero L]`, `[IsAlgClosed L]`, `[Group G]`, and `[Finite G]` are typeclass arguments. The remaining binders `K`, `L`, `m`, `ζ`, `G`, `χ` and the arrow hypotheses are explicit.
+Throughout, let $\sigma:K\to L$ denote the field homomorphism making $L$ a $K$-algebra.
 
-## D1. `GlobalTheory.T.isCharacterOverSubfield_abelianByPrimePower`
+A function $\chi:G\to L$ is a **character over $L$** if there exist a natural number $n$ and a finite-dimensional representation $\rho:G\to \operatorname{GL}_n(L)$ such that
 
-For all types `K` and `L` with `Field K`, `Field L`, `Algebra K L`, `CharZero K`, `CharZero L`, and `IsAlgClosed L`, for every natural number `m` and every `ζ : K`, if
+$$
+\chi(g)=\operatorname{tr}(\rho(g))
+$$
 
-- `m ≠ 0`, and
-- `ζ` is a primitive `m`-th root of unity,
+for every $g\in G$. It is a **character over $K$ relative to $\sigma$** if there exist a natural number $r$ and a representation $\varrho:G\to \operatorname{GL}_r(K)$ such that
 
-then for every type `G` with `Group G` and `Finite G`, if
+$$
+\chi(g)=\sigma(\operatorname{tr}(\varrho(g)))
+$$
 
-- every `g : G` satisfies `g ^ m = 1`, and
-- `GlobalTheory.BI.AbByP G` holds,
+for every $g\in G$.
 
-then for every function `χ : G → L`, the hypothesis that `χ` is a character over `L` with values in `L`, namely
+A group $G$ is **abelian-by-prime-power** if there are a prime $p$ and a normal abelian subgroup $A\triangleleft G$ such that for every $g\in G$ there is an integer $k\ge 0$ with $g^{p^k}\in A$. Equivalently, when $G$ is finite, the quotient $G/A$ is a $p$-group.
 
-`GlobalTheory.BI.IsChar L L χ`,
+*Lemma (abelian-by-prime-power character descent).* Let $K$ and $L$ be fields of characteristic zero, with $L$ algebraically closed and with a $K$-algebra structure $\sigma:K\to L$. Let $m$ be a nonzero natural number and let $\zeta\in K$ be a primitive $m$-th root of unity. Let $G$ be a finite group such that $g^m=1$ for every $g\in G$. If $G$ is abelian-by-prime-power, then every character over $L$ is a character over $K$ relative to $\sigma$.
 
-implies the conclusion that `χ` is a character over `K` with values in `L`, namely
+<!-- lean: GlobalTheory.T.isCharacterOverSubfield_abelianByPrimePower -->
+**Theorem.** Under the same hypotheses — $K$ and $L$ characteristic zero, $L$ algebraically closed, $L$ a $K$-algebra via $\sigma$, $m\neq 0$, $\zeta\in K$ a primitive $m$-th root of unity, $G$ finite with $g^m=1$ for all $g\in G$, and $G$ abelian-by-prime-power — every function $\chi:G\to L$ that is a character over $L$ is a character over $K$ relative to $\sigma$.
 
-`GlobalTheory.BI.IsChar K L χ`.
-
-The proof is a direct application of the previously available theorem `GlobalTheory.BI.isChar_of_abByP`. The parameters and hypotheses of the present theorem are matched exactly with those of `isChar_of_abByP`; no additional lemmas, constructions, or transformations are used. Thus the theorem is a wrapper restating `isChar_of_abByP` under the name `GlobalTheory.T.isCharacterOverSubfield_abelianByPrimePower`.
+**Proof.** The descent lemma above applies exactly to the stated data. Its hypotheses are the characteristic-zero assumptions on $K$ and $L$, the algebraic closedness of $L$, the $K$-algebra structure $\sigma$, the nonzero order $m$, the primitivity of $\zeta$, the finiteness of $G$, the exponent condition $g^m=1$, and the abelian-by-prime-power condition. All of these are assumed. The lemma therefore gives a finite-dimensional representation $\varrho$ of $G$ over $K$ whose trace, after applying $\sigma$, equals $\chi$. Hence $\chi$ is a character over $K$.

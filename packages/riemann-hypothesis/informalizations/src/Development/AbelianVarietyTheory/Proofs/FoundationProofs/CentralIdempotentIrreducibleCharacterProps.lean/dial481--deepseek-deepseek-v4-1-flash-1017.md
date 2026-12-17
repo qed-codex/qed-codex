@@ -1,357 +1,517 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/FoundationProofs/CentralIdempotentIrreducibleCharacterProps.lean"
-declarations: ["GlobalTheory.BadShare.ZCalc.character_inv", "GlobalTheory.BadShare.ZCalc.op_zc", "GlobalTheory.BadShare.ZCalc.conv_zc_of_scalar", "GlobalTheory.BadShare.ZCalc.op_conv_eq", "GlobalTheory.BadShare.ZCalc.rk_eq_trace", "GlobalTheory.BadShare.ZCalc.zc_calc"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "473c1893acfae39adbae7a335da3a653d89a5534aab37be7d8ccd02ebba49d35", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 6, "undecided": 0, "verified": 6, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-This module is a noncomputable section. It opens `Polynomial`, `Classical`, and `GlobalTheory.BadShare`, and works inside the namespace `GlobalTheory.BadShare.ZCalc`.
+## Overview
 
-For D1–D5 there is an ambient implicit type $G$ in `Type` with a group structure and a `Fintype` instance, so $G$ is a finite group. The complex field is denoted $\mathbb C$. A term $V : \mathrm{FDRep}\,\mathbb C\,G$ is a finite-dimensional complex representation of $G$; its character is written $\chi_V$, corresponding to `V.character`. Its representation homomorphism is written $\rho_V$, corresponding to `V.ρ`. The notation $|G|$ means the complex cast of `Fintype.card G`.
+This module develops the elementary algebra of the character idempotents attached to finite-dimensional complex representations of a finite group. The central objects are the convolution algebra of complex-valued functions on the group and the operators obtained by summing a function against a representation. The main results are:
 
-The reference definitions `conv`, `op`, `rk`, `IsProj`, and `zc` are used with their meanings from the supplied reference material, as are `PI.CharIdem.charIdem`, `PI.CharIdem.act`, and `PI.CharIdemW.Scalar`. The complex conjugate is `starRingEnd ℂ`.
+- the inverse-character formula $\chi_V(g^{-1})=\overline{\chi_V(g)}$;
+- the identity $T_\rho(a\star b)=T_\rho(a)T_\rho(b)$, identifying convolution with composition of the corresponding operators;
+- a rank–trace formula for convolution-idempotent functions;
+- the identification of the character idempotent with its group-algebra action;
+- the projection, centrality, orthogonality, and trace-evaluation properties of the idempotent attached to an irreducible representation.
 
----
-
-## D1. `GlobalTheory.BadShare.ZCalc.character_inv`
-
-Let $G$ be a finite group, let $V$ be a finite-dimensional complex representation of $G$, and let $t\in G$. Then
-
-$$
-\chi_V(t^{-1}) = \overline{\chi_V(t)}.
-$$
-
-Proof. Choose a finite $\mathbb C$-basis $b$ of $V$. For every $s\in G$, the character value $\chi_V(s)$ is the trace of the matrix of $\rho_V(s)$ in the basis $b$. Put $B$ equal to the matrix of $\rho_V(t)$, $C$ equal to the matrix of $\rho_V(t^{-1})$, and $N=|G|$. Since $t^{|G|}=1$, one has $B^{|G|}=1$. Since $t^{-1}t=1$, one has $C B=1$. Also $|G|\ne 0$. Applying `Formalism.L2.DIV.trace_inv_of_pow_eq_one` gives
+The guiding idea is that for an irreducible complex representation $V$, the function
 
 $$
-\operatorname{tr}(C)=\overline{\operatorname{tr}(B)}.
+Z_{\chi_V}(g)=\frac{\dim V}{|G|}\chi_V(g^{-1})
 $$
 
-Substituting the trace descriptions of the character values gives the stated equality.
+behaves like a central idempotent in the convolution algebra, selecting the $V$-isotypic component.
 
----
+## Notation and basic definitions
 
-## D2. `GlobalTheory.BadShare.ZCalc.op_zc`
-
-Let $G$ be a finite group and let $V,W$ be finite-dimensional complex representations of $G$. Then, as endomorphisms of the underlying space of $W$,
+Let $G$ be a finite group. For a complex representation $\rho$ of $G$ on a complex vector space $M$, and for a function $a:G\to\mathbb C$, define
 
 $$
-\operatorname{op}_W(\operatorname{zc}(\chi_V))
-=
-\operatorname{act}_W(\operatorname{charIdem}(V)).
+T_\rho(a)=\sum_{g\in G} a(g)\rho(g)\in \operatorname{End}_{\mathbb C}(M).
 $$
 
-Here the left side is `op W.ρ (zc V.character)` and the right side is `PI.CharIdem.act W (PI.CharIdem.charIdem V)`.
-
-Proof. Apply `PI.CharIdemW.act_charIdem`, which expands
+For a finite-dimensional complex representation $V$, write $\rho_V(g)$ (or simply $V(g)$) for the operator by which $g$ acts on $V$, abbreviate $T_{\rho_V}$ and $\Phi_{\rho_V}$ as $T_V$ and $\Phi_V$, and define its character by
 
 $$
-\operatorname{act}_W(\operatorname{charIdem}(V))
-=
-\sum_{g\in G}
-\left(\frac{\dim_\mathbb C V}{|G|}\chi_V(g^{-1})\right)\rho_W(g).
+\chi_V(g)=\operatorname{tr}(\rho_V(g)).
 $$
 
-On the other hand, expanding the reference definition of `op` and `zc` gives
+Thus $\chi_V(1)=\dim_{\mathbb C}V$.
+
+For a complex-valued function $\eta:G\to\mathbb C$, define
 
 $$
-\operatorname{op}_W(\operatorname{zc}(\chi_V))
-=
-\sum_{g\in G}
-\left(\frac{\chi_V(1)}{|G|}\chi_V(g^{-1})\right)\rho_W(g).
+Z_\eta(g)=\frac{\eta(1)}{|G|}\eta(g^{-1}).
 $$
 
-The library identity `FDRep.char_one` identifies $\chi_V(1)$ with $\dim_\mathbb C V$. Hence the two sums agree termwise.
-
----
-
-## D3. `GlobalTheory.BadShare.ZCalc.conv_zc_of_scalar`
-
-Let $G$ be a finite group, let $\chi:G\to\mathbb C$, let $W$ be a finite-dimensional complex representation of $G$, let $c\in\mathbb C$, and suppose
+In particular, for the character of $V$, set
 
 $$
-\operatorname{op}_W(\operatorname{zc}(\chi)) = c\cdot 1,
+\zeta_V=Z_{\chi_V}.
 $$
 
-where $1$ is the identity endomorphism of $W$. Then for every $x\in G$,
+Define convolution of two functions $a,b:G\to\mathbb C$ by
 
 $$
-\operatorname{conv}(\operatorname{zc}(\chi),\operatorname{zc}(\chi_W))(x)
-=
-c\,\operatorname{zc}(\chi_W)(x).
+(a\star b)(x)=\sum_{y\in G} a(y)b(y^{-1}x).
 $$
 
-Proof. First prove
+For a representation $\rho$ on a finite-dimensional complex vector space $M$, define
 
 $$
-\sum_{y\in G}\operatorname{zc}(\chi)(y)\,\chi_W(yx^{-1})
-=
-c\,\chi_W(x^{-1}).
+\operatorname{rank}_\rho(e)=\dim_{\mathbb C}\operatorname{im}T_\rho(e).
 $$
 
-This is obtained by considering the trace of
+We say that a function $e:G\to\mathbb C$ is a projection if
 
 $$
-\operatorname{op}_W(\operatorname{zc}(\chi))\,\rho_W(x^{-1}).
+e\star e=e
+\qquad\text{and}\qquad
+e(g^{-1})=\overline{e(g)}
+\ \text{for all }g\in G.
 $$
 
-By the hypothesis this trace equals $c\,\chi_W(x^{-1})$. Expanding $\operatorname{op}_W$ as a sum and using linearity of trace gives the displayed sum.
-
-Next, for each $y\in G$, use the defining formula for `zc` and the identity
+For a finite-dimensional complex representation $V$, let $E_V$ be the element of the complex group algebra $\mathbb C[G]$ given by
 
 $$
-\chi_W\bigl((y^{-1}x)^{-1}\bigr)=\chi_W(yx^{-1}),
+E_V=\sum_{g\in G}\frac{\dim V}{|G|}\chi_V(g^{-1})u_g,
 $$
 
-which follows from inverse and commutativity identities for characters. This gives
+where $u_g$ denotes the basis element of $\mathbb C[G]$ corresponding to $g$. For a representation $\sigma$ of $G$ on a complex vector space $N$, let $\Phi_\sigma:\mathbb C[G]\to\operatorname{End}_{\mathbb C}(N)$ be the algebra homomorphism induced by $\sigma$, so that
 
 $$
-\operatorname{zc}(\chi)(y)\,\operatorname{zc}(\chi_W)(y^{-1}x)
-=
-\frac{\chi_W(1)}{|G|}
-\left(
-\operatorname{zc}(\chi)(y)\,\chi_W(yx^{-1})
-\right).
+\Phi_\sigma(E_V)=\sum_{g\in G}\frac{\dim V}{|G|}\chi_V(g^{-1})\sigma(g).
 $$
 
-Summing over $y$ and using the first displayed identity gives
+## Lemma: trace of a finite-order matrix
+
+Let $A\in M_n(\mathbb C)$ and let $N\ge 1$ satisfy $A^N=I$. Then
 
 $$
-\operatorname{conv}(\operatorname{zc}(\chi),\operatorname{zc}(\chi_W))(x)
-=
-\frac{\chi_W(1)}{|G|}\,c\,\chi_W(x^{-1}).
+\operatorname{tr}(A^{-1})=\overline{\operatorname{tr}(A)}.
 $$
 
-Finally rewrite $\operatorname{zc}(\chi_W)(x)=\chi_W(1)/|G|\cdot \chi_W(x^{-1})$, and the result follows.
-
----
-
-## D4. `GlobalTheory.BadShare.ZCalc.op_conv_eq`
-
-Let $G$ be a finite group. Let $M$ be a type in `Type` with an additive commutative group structure and a complex module structure; no finite-dimensionality is assumed. Let $\rho$ be a complex representation of $G$ on $M$, and let $a,b:G\to\mathbb C$. Then
+Indeed, $A$ is diagonalizable over $\mathbb C$ because its minimal polynomial divides $X^N-1$, which has distinct roots. If its eigenvalues are $\omega_1,\dots,\omega_n$, then each satisfies $\omega_i^N=1$, hence $\omega_i^{-1}=\overline{\omega_i}$. The eigenvalues of $A^{-1}$ are $\omega_i^{-1}$, so
 
 $$
-\operatorname{op}_\rho(\operatorname{conv}(a,b))
-=
-\operatorname{op}_\rho(a)\,\operatorname{op}_\rho(b).
+\operatorname{tr}(A^{-1})=\sum_i \omega_i^{-1}
+=\sum_i \overline{\omega_i}
+=\overline{\operatorname{tr}(A)}.
 $$
 
-The product on the right is composition of endomorphisms.
+## Theorem: character at the inverse
 
-Proof. Expand both sides. The left side is
+<!-- lean: GlobalTheory.BadShare.ZCalc.character_inv -->
+Let $V$ be a finite-dimensional complex representation of the finite group $G$. For every $t\in G$,
 
 $$
-\sum_{z\in G}
-\left(\sum_{y\in G} a(y)b(y^{-1}z)\right)\rho(z).
+\chi_V(t^{-1})=\overline{\chi_V(t)}.
 $$
 
-The right side is
+Choose a complex basis of $V$, and let $A_t$ be the matrix of $\rho_V(t)$ in this basis. Since $G$ is finite, $t^{|G|}=1$, hence $A_t^{|G|}=I$. The preceding lemma gives
+
+$$
+\chi_V(t^{-1})
+=\operatorname{tr}(A_{t^{-1}})
+=\operatorname{tr}(A_t^{-1})
+=\overline{\operatorname{tr}(A_t)}
+=\overline{\chi_V(t)}.
+$$
+
+Here finite-dimensionality of $V$ is used to speak about the trace, and finiteness of $G$ is used to ensure that $t$ has finite order dividing $|G|$.
+
+## Lemma: convolution and composition of operators
+
+<!-- lean: GlobalTheory.BadShare.ZCalc.op_conv_eq -->
+Let $\rho$ be a complex representation of $G$ on a complex vector space $M$, not necessarily finite-dimensional. For all functions $a,b:G\to\mathbb C$,
+
+$$
+T_\rho(a\star b)=T_\rho(a)T_\rho(b),
+$$
+
+where the product on the right is composition of endomorphisms, with the second factor applied first.
+
+Indeed,
+
+$$
+T_\rho(a\star b)
+=\sum_{x\in G}\left(\sum_{y\in G}a(y)b(y^{-1}x)\right)\rho(x).
+$$
+
+For each fixed $y$, reindex by $z=y^{-1}x$, so $x=yz$. Since translation is a bijection of $G$,
+
+$$
+T_\rho(a\star b)
+=\sum_{y,z\in G} a(y)b(z)\rho(yz)
+=\sum_{y,z\in G} a(y)b(z)\rho(y)\rho(z).
+$$
+
+Because all sums are finite, this factors as
 
 $$
 \left(\sum_{y\in G}a(y)\rho(y)\right)
-\left(\sum_{w\in G}b(w)\rho(w)\right)
+\left(\sum_{z\in G}b(z)\rho(z)\right)
+=T_\rho(a)T_\rho(b).
+$$
+
+The order matches the convention that $T_\rho(a)T_\rho(b)$ means $T_\rho(a)\circ T_\rho(b)$, so $T_\rho(b)$ is applied first.
+
+## Lemma: trace of an idempotent endomorphism
+
+Let $P$ be an idempotent endomorphism of a finite-dimensional complex vector space $M$. Then
+
+$$
+\operatorname{tr}(P)=\dim_{\mathbb C}\operatorname{im}(P).
+$$
+
+Indeed, $P^2=P$ gives the direct-sum decomposition
+
+$$
+M=\ker(P)\oplus\operatorname{im}(P).
+$$
+
+On $\ker(P)$, the operator $P$ is zero; on $\operatorname{im}(P)$, it is the identity. Therefore its trace is the dimension of its image.
+
+## Theorem: rank–trace formula
+
+<!-- lean: GlobalTheory.BadShare.ZCalc.rk_eq_trace -->
+Let $M$ be a finite-dimensional complex vector space, let $\rho$ be a complex representation of $G$ on $M$, and let $e:G\to\mathbb C$ satisfy $e\star e=e$. Then
+
+$$
+(\operatorname{rank}_\rho(e):\mathbb C)
 =
-\sum_{y,w\in G} a(y)b(w)\,\rho(yw).
+\sum_{\gamma\in G} e(\gamma)\operatorname{tr}(\rho(\gamma)).
 $$
 
-After interchanging sums, for each fixed $y$ reindex the sum over $w$ by the bijection $w\mapsto yw$, equivalently $z=yw$, so that $w=y^{-1}z$. The two expressions become identical.
-
----
-
-## D5. `GlobalTheory.BadShare.ZCalc.rk_eq_trace`
-
-Let $G$ be a finite group, let $M$ be a finite-dimensional complex representation space of $G$, let $\rho$ be a complex representation of $G$ on $M$, and let $e:G\to\mathbb C$. Assume
+By the convolution–composition lemma,
 
 $$
-\operatorname{conv}(e,e)=e.
+T_\rho(e)^2=T_\rho(e\star e)=T_\rho(e).
 $$
 
-Then, as an equality in $\mathbb C$,
+Thus $T_\rho(e)$ is an idempotent endomorphism. By the idempotent trace lemma,
 
 $$
-\operatorname{rk}_\rho(e)
+\operatorname{rank}_\rho(e)
 =
-\sum_{\gamma\in G} e(\gamma)\,\operatorname{trace}_{\mathbb C}\bigl(\rho(\gamma)\bigr).
-$$
-
-Here the natural number $\operatorname{rk}_\rho(e)$ is cast to $\mathbb C$.
-
-Proof. By D4 and the hypothesis,
-
-$$
-\operatorname{op}_\rho(e)
+\dim_{\mathbb C}\operatorname{im}T_\rho(e)
 =
-\operatorname{op}_\rho(\operatorname{conv}(e,e))
+\operatorname{tr}(T_\rho(e)).
+$$
+
+Using linearity of the trace,
+
+$$
+\operatorname{tr}(T_\rho(e))
 =
-\operatorname{op}_\rho(e)\operatorname{op}_\rho(e),
-$$
-
-so $\operatorname{op}_\rho(e)$ is idempotent. For an idempotent endomorphism, its trace equals the dimension of its range, via the library result `LinearMap.IsIdempotentElem.isProj_range`. The definition of `rk` is exactly the complex dimension of the range of $\operatorname{op}_\rho(e)$. Thus
-
-$$
-\operatorname{rk}_\rho(e)
+\operatorname{tr}\left(\sum_{\gamma\in G}e(\gamma)\rho(\gamma)\right)
 =
-\operatorname{trace}_{\mathbb C}\bigl(\operatorname{op}_\rho(e)\bigr).
+\sum_{\gamma\in G}e(\gamma)\operatorname{tr}(\rho(\gamma)).
 $$
 
-Expanding $\operatorname{op}_\rho(e)=\sum_\gamma e(\gamma)\rho(\gamma)$ and using linearity of trace gives
+Finite-dimensionality of $M$ is used both for the rank and for the trace.
+
+## Theorem: identification with the group-algebra idempotent
+
+<!-- lean: GlobalTheory.BadShare.ZCalc.op_zc -->
+Let $V$ and $W$ be finite-dimensional complex representations of $G$. Then
 
 $$
-\operatorname{trace}_{\mathbb C}\bigl(\operatorname{op}_\rho(e)\bigr)
+T_W(Z_{\chi_V})=\Phi_W(E_V).
+$$
+
+Indeed,
+
+$$
+T_W(Z_{\chi_V})
 =
-\sum_\gamma e(\gamma)\operatorname{trace}_{\mathbb C}(\rho(\gamma)).
+\sum_{g\in G}\frac{\chi_V(1)}{|G|}\chi_V(g^{-1})W(g),
 $$
 
-This proves the claim.
+while
 
----
+$$
+\Phi_W(E_V)
+=
+\sum_{g\in G}\frac{\dim V}{|G|}\chi_V(g^{-1})W(g).
+$$
 
-## D6. `GlobalTheory.BadShare.ZCalc.zc_calc`
+Since $\chi_V(1)=\dim V$, the two expressions are equal.
 
-For every type $G$ in `Type` equipped with a group structure and a `Fintype` instance, and for every finite-dimensional complex representation $V$ of $G$ that is simple, the following four statements hold.
+## Lemma: scalar action of the character idempotent
 
-1. The function $\operatorname{zc}(\chi_V)$ satisfies the reference predicate `IsProj`.
+Let $V$ and $W$ be irreducible finite-dimensional complex representations of $G$. Then
+
+$$
+T_W(Z_{\chi_V})=
+\begin{cases}
+I_W, & V\cong W,\\
+0, & V\ncong W.
+\end{cases}
+$$
+
+This is the standard scalar-action lemma for irreducible characters. The element $E_V\in\mathbb C[G]$ is central because its coefficients are constant on conjugacy classes. By Schur’s lemma, a central element of the group algebra acts on the irreducible representation $W$ by a scalar. Taking traces gives
+
+$$
+\lambda\dim W
+=
+\frac{\dim V}{|G|}
+\sum_{g\in G}\chi_V(g^{-1})\chi_W(g),
+$$
+
+where $\lambda$ is that scalar. Character orthogonality gives
+
+$$
+\frac1{|G|}\sum_{g\in G}\chi_V(g^{-1})\chi_W(g)
+=
+\begin{cases}
+1, & V\cong W,\\
+0, & V\ncong W.
+\end{cases}
+$$
+
+Since $W$ is irreducible, $\dim W>0$, and when $V\cong W$ we have $\dim V=\dim W$. Thus $\lambda=1$ when $V\cong W$, and $\lambda=0$ otherwise. Using the preceding identification $T_W(Z_{\chi_V})=\Phi_W(E_V)$, the stated formula follows.
+
+## Theorem: convolution against a scalar action
+
+<!-- lean: GlobalTheory.BadShare.ZCalc.conv_zc_of_scalar -->
+Let $\eta:G\to\mathbb C$, let $W$ be a finite-dimensional complex representation of $G$, and let $c\in\mathbb C$. Suppose
+
+$$
+T_W(Z_\eta)=cI_W.
+$$
+
+Then for every $x\in G$,
+
+$$
+(Z_\eta\star Z_{\chi_W})(x)=c\,Z_{\chi_W}(x).
+$$
+
+Fix $x\in G$. Taking the trace of $T_W(Z_\eta)W(x^{-1})$ gives
+
+$$
+\operatorname{tr}(T_W(Z_\eta)W(x^{-1}))
+=
+c\operatorname{tr}(W(x^{-1}))
+=
+c\chi_W(x^{-1}).
+$$
+
+On the other hand, expanding $T_W(Z_\eta)$,
+
+$$
+T_W(Z_\eta)W(x^{-1})
+=
+\sum_{y\in G}Z_\eta(y)W(y)W(x^{-1})
+=
+\sum_{y\in G}Z_\eta(y)W(yx^{-1}),
+$$
+
+so taking traces yields
+
+$$
+\sum_{y\in G}Z_\eta(y)\chi_W(yx^{-1})
+=
+c\chi_W(x^{-1}).
+$$
+
+Now compute
+
+$$
+(Z_\eta\star Z_{\chi_W})(x)
+=
+\sum_{y\in G}Z_\eta(y)Z_{\chi_W}(y^{-1}x).
+$$
+
+Since
+
+$$
+Z_{\chi_W}(y^{-1}x)
+=
+\frac{\dim W}{|G|}\chi_W((y^{-1}x)^{-1})
+=
+\frac{\dim W}{|G|}\chi_W(x^{-1}y),
+$$
+
+and $\chi_W$ is a class function, $\chi_W(x^{-1}y)=\chi_W(yx^{-1})$. Therefore
+
+$$
+(Z_\eta\star Z_{\chi_W})(x)
+=
+\frac{\dim W}{|G|}
+\sum_{y\in G}Z_\eta(y)\chi_W(yx^{-1})
+=
+\frac{\dim W}{|G|}c\chi_W(x^{-1})
+=
+c\,Z_{\chi_W}(x).
+$$
+
+Finite-dimensionality of $W$ is used here to take traces.
+
+## Theorem: properties of the irreducible character idempotent
+
+<!-- lean: GlobalTheory.BadShare.ZCalc.zc_calc -->
+Let $V$ be an irreducible finite-dimensional complex representation of $G$, and let $\zeta_V=Z_{\chi_V}$. Then:
+
+1. $\zeta_V\star\zeta_V=\zeta_V$, and $\zeta_V(g^{-1})=\overline{\zeta_V(g)}$ for every $g\in G$.
 
 2. For every $a:G\to\mathbb C$,
 
 $$
-\operatorname{conv}(\operatorname{zc}(\chi_V),a)
+\zeta_V\star a=a\star\zeta_V.
+$$
+
+3. If $W$ is irreducible and $\chi_V\neq\chi_W$, then
+
+$$
+\zeta_V\star\zeta_W=0.
+$$
+
+4. For every $e:G\to\mathbb C$ with $e\star e=e$,
+
+$$
+(\zeta_V\star e)(1)
 =
-\operatorname{conv}(a,\operatorname{zc}(\chi_V))
+\frac{\dim V}{|G|}\operatorname{rank}_{\rho_V}(e).
 $$
 
-as functions $G\to\mathbb C$.
+### Proof
 
-3. For every simple finite-dimensional complex representation $W$ of $G$, if
-
-$$
-\chi_V\ne \chi_W,
-$$
-
-then
+By the scalar-action lemma applied to $V$ itself,
 
 $$
-\operatorname{conv}(\operatorname{zc}(\chi_V),\operatorname{zc}(\chi_W))=0
+T_V(\zeta_V)=I_V.
 $$
 
-as the zero function $G\to\mathbb C$.
-
-4. For every $e:G\to\mathbb C$ satisfying $\operatorname{conv}(e,e)=e$,
+Applying the scalar-action convolution theorem with $\eta=\chi_V$, $W=V$, and $c=1$ gives
 
 $$
-\operatorname{conv}(\operatorname{zc}(\chi_V),e)(1)
+\zeta_V\star\zeta_V=\zeta_V.
+$$
+
+Thus the first part of the projection condition holds.
+
+For the conjugation condition, compute
+
+$$
+\zeta_V(g^{-1})
 =
-\frac{\dim_\mathbb C V\cdot \operatorname{rk}_{V}(e)}{|G|}.
-$$
-
-Here $1$ on the left is the identity element of $G$, and the right side is an equality in $\mathbb C$.
-
-Proof. Let $V$ be simple.
-
-For the first part of `IsProj`, namely idempotence of $\operatorname{zc}(\chi_V)$, apply `PI.CharIdemW.scalar` to the pair $(V,V)$. Since $V\cong V$, it gives
-
-$$
-\operatorname{act}_V(\operatorname{charIdem}(V))=1.
-$$
-
-By D2,
-
-$$
-\operatorname{op}_V(\operatorname{zc}(\chi_V))=1.
-$$
-
-Then D3 with $\chi=\chi_V$, $W=V$, and $c=1$ gives
-
-$$
-\operatorname{conv}(\operatorname{zc}(\chi_V),\operatorname{zc}(\chi_V))
+\frac{\chi_V(1)}{|G|}\chi_V(g)
 =
-\operatorname{zc}(\chi_V).
+\frac{\dim V}{|G|}\chi_V(g).
 $$
 
-For the second part of `IsProj`, let $x\in G$. Expanding `zc`, using $\chi_V(1)=\dim_\mathbb C V$ and the fact that this dimension is real, and applying D1 with $t=x^{-1}$, gives
+On the other hand,
 
 $$
-\operatorname{zc}(\chi_V)(x^{-1})
+\overline{\zeta_V(g)}
 =
-\overline{\operatorname{zc}(\chi_V)(x)}.
+\frac{\overline{\chi_V(1)}}{|G|}
+\overline{\chi_V(g^{-1})}.
 $$
 
-Thus `IsProj (zc V.character)` holds.
-
-For the centrality statement, fix $a:G\to\mathbb C$ and $x\in G$. Expand both sides of
+Since $\chi_V(1)=\dim V$ is real and, by the inverse-character formula,
 
 $$
-\operatorname{conv}(\operatorname{zc}(\chi_V),a)(x)
+\overline{\chi_V(g^{-1})}=\chi_V(g),
+$$
+
+we get
+
+$$
+\overline{\zeta_V(g)}
 =
-\operatorname{conv}(a,\operatorname{zc}(\chi_V))(x).
-$$
-
-Reindex the second convolution sum by the bijection $y\mapsto y^{-1}x$. The character factors match because $\chi_V$ is invariant under conjugation: indeed
-
-$$
-\chi_V\bigl(x^{-1}y^{-1}x\bigr)=\chi_V(y^{-1}).
-$$
-
-Hence the two sums are equal termwise.
-
-For the orthogonality statement, let $W$ be simple and assume $\chi_V\ne\chi_W$. Then $V$ and $W$ cannot be isomorphic, since an isomorphism would imply equality of characters. Therefore the isomorphism type $V\cong W$ is empty. Apply the second part of `PI.CharIdemW.scalar` to $V,W$; it gives
-
-$$
-\operatorname{act}_W(\operatorname{charIdem}(V))=0.
-$$
-
-By D2,
-
-$$
-\operatorname{op}_W(\operatorname{zc}(\chi_V))=0.
-$$
-
-Then D3 with $c=0$ gives
-
-$$
-\operatorname{conv}(\operatorname{zc}(\chi_V),\operatorname{zc}(\chi_W))(x)=0
-$$
-
-for every $x\in G$, so the convolution is the zero function.
-
-For the final identity, let $e:G\to\mathbb C$ satisfy $\operatorname{conv}(e,e)=e$. By D5 applied to $V$,
-
-$$
-\operatorname{rk}_V(e)
+\frac{\dim V}{|G|}\chi_V(g)
 =
-\sum_{\gamma\in G} e(\gamma)\operatorname{trace}_{\mathbb C}(\rho_V(\gamma)).
+\zeta_V(g^{-1}).
 $$
 
-Now expand the left side at the identity:
+Hence $\zeta_V$ is a projection.
+
+For centrality, fix $a:G\to\mathbb C$ and $x\in G$. Then
 
 $$
-\operatorname{conv}(\operatorname{zc}(\chi_V),e)(1)
+(\zeta_V\star a)(x)
 =
-\sum_{y\in G}\operatorname{zc}(\chi_V)(y)e(y^{-1}).
+\sum_{y\in G}\zeta_V(y)a(y^{-1}x).
 $$
 
-Reindex this sum by inversion $y\mapsto y^{-1}$. Using $\chi_V(1)=\dim_\mathbb C V$ and the definition of `zc`, one obtains
+Reindex by $z=y^{-1}x$, so $y=xz^{-1}$. This gives
 
 $$
-\operatorname{conv}(\operatorname{zc}(\chi_V),e)(1)
+(\zeta_V\star a)(x)
 =
-\frac{\dim_\mathbb C V}{|G|}
-\sum_{y\in G} e(y)\chi_V(y).
+\sum_{z\in G}\zeta_V(xz^{-1})a(z).
 $$
 
-Finally $\chi_V(y)=\operatorname{trace}_{\mathbb C}(\rho_V(y))$, and substituting the D5 expression for $\operatorname{rk}_V(e)$ yields
+The function $\zeta_V$ is a class function because $\chi_V$ is, and $xz^{-1}$ is conjugate to $z^{-1}x$. Thus
 
 $$
-\operatorname{conv}(\operatorname{zc}(\chi_V),e)(1)
+\zeta_V(xz^{-1})=\zeta_V(z^{-1}x),
+$$
+
+so
+
+$$
+(\zeta_V\star a)(x)
 =
-\frac{\dim_\mathbb C V\cdot \operatorname{rk}_V(e)}{|G|}.
+\sum_{z\in G}a(z)\zeta_V(z^{-1}x)
+=
+(a\star\zeta_V)(x).
 $$
 
-This completes the proof.
+Therefore $\zeta_V\star a=a\star\zeta_V$.
+
+For orthogonality, suppose $W$ is irreducible and $\chi_V\neq\chi_W$. If $V\cong W$, then their characters would be equal, so $V\ncong W$. By the scalar-action lemma,
+
+$$
+T_W(Z_{\chi_V})=0.
+$$
+
+Applying the scalar-action convolution theorem with $c=0$ gives
+
+$$
+\zeta_V\star Z_{\chi_W}=0,
+$$
+
+that is, $\zeta_V\star\zeta_W=0$.
+
+Finally, let $e:G\to\mathbb C$ satisfy $e\star e=e$. By the rank–trace formula applied to $V$,
+
+$$
+\operatorname{rank}_{\rho_V}(e)
+=
+\sum_{\gamma\in G}e(\gamma)\chi_V(\gamma)
+$$
+
+as complex numbers. Now
+
+$$
+(\zeta_V\star e)(1)
+=
+\sum_{y\in G}\zeta_V(y)e(y^{-1})
+=
+\frac{\dim V}{|G|}
+\sum_{y\in G}\chi_V(y^{-1})e(y^{-1}).
+$$
+
+Reindex $y\mapsto y^{-1}$:
+
+$$
+(\zeta_V\star e)(1)
+=
+\frac{\dim V}{|G|}
+\sum_{y\in G}\chi_V(y)e(y)
+=
+\frac{\dim V}{|G|}
+\operatorname{rank}_{\rho_V}(e).
+$$
+
+This completes the proof of all four properties.

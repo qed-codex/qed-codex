@@ -1,92 +1,95 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/InertiaEigenvalues/HarishChandraRestrictionTwoBlockCuspidalEqZero.lean"
-declarations: ["GlobalTheory.GLq.list_sum_posNat", "GlobalTheory.GLq.res_cusp_eq_zero"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "9740fd07688249fe61b88607ba27dff070e4a05890f1e9583e7fcc1728800d33", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 2, "undecided": 0, "verified": 2, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is contained in the namespace `GlobalTheory.GLq`. It opens the namespaces `GlobalTheory.GLq`, `Formalism.MainNotions.ArithmeticCylinders`, and `Polynomial`, and it opens the scoped `Classical` scope. No ambient variables, notation, or assumptions are introduced once for all declarations. The module declares no definitions, structures, classes, or instances; it proves two theorems.
+The main result is a vanishing theorem for two-block restrictions of cuspidal functions on general linear groups over a finite prime field. Its central idea is to apply the Harish-Chandra induction character restriction decomposition, write the restricted function as a finite sum of products of irreducible character components, and use the cusp condition at the identity together with positivity of character degrees to force the decomposition list to be empty. A small auxiliary lemma about sums of positive natural-valued complex numbers supplies the positivity step.
 
-The only universe-sensitive parameter is the type $\iota$ in D1, which is required to lie in `Type` (Lean's `Type 0`), not in an arbitrary universe. All other types in the statements are concrete: natural numbers, the complex numbers $\mathbb C$, and types coming from the reference material.
+<!-- lean: GlobalTheory.GLq.list_sum_posNat -->
+**Lemma 1 (Positive integrality of a sum of positive natural-valued complex numbers).** Let $I$ be an index set, let $\Lambda$ be a finite list of elements of $I$, and let $F:I\to\mathbb C$. Suppose that for every $p$ occurring in $\Lambda$ there is a positive integer $N_p$ such that $F(p)=N_p$ as a complex number. Then there is a natural number $m_0$ such that the sum of $F(p)$ over the entries of $\Lambda$ is $m_0$ as a complex number. Moreover, if $\Lambda$ is nonempty, then $m_0>0$.
 
-For readability, write $\mathrm{Gn}_g(n)$ for the type `GlobalTheory.GLq.Gn g n`, and write $\mathrm{res}_{a,b}(\chi)(x,y)$ for `GlobalTheory.GLq.res a b χ x y`. Natural numbers compared with complex numbers are understood through the canonical coercion $\mathbb N \to \mathbb C$.
+**Proof.** Proceed by induction on the finite list $\Lambda$. If $\Lambda$ is empty, take $m_0=0$; the positivity clause is vacuous. If $\Lambda$ is obtained by adjoining a head element $p$ to a tail $\Lambda'$, choose a positive integer $N$ with $F(p)=N$. The hypothesis restricts to the elements of $\Lambda'$, so by induction there is a natural number $m'$ with the sum over $\Lambda'$ equal to $m'$. Then the sum over $p::\Lambda'$ equals $N+m'$, so we may take $m_0=N+m'$. If the list is nonempty, the head contributes $N>0$, hence $N+m'>0$. This proves the lemma. $\square$
 
-## D1. `GlobalTheory.GLq.list_sum_posNat`
-
-Let $\iota$ be a type in `Type`. Let $L$ be a list of elements of $\iota$, let $f:\iota\to\mathbb C$, and suppose that for every $p\in L$ there exists a natural number $n$ such that $0<n$ and $f(p)=n$ in $\mathbb C$. Then there exists a natural number $m$ such that
-
-$$
-\sum_{p\in L} f(p) = m
-$$
-
-in $\mathbb C$, and moreover, if $L$ is nonempty, then $0<m$.
-
-The parameter $\iota$ is implicit; the parameters $L$, $f$, and the hypothesis on $f$ are explicit.
-
-Proof. The proof is by induction on the list $L$. For the empty list, take $m=0$; the sum over the empty list is $0$, and the implication saying that a nonempty list has positive $m$ is vacuous. For a list of the form $p::L'$, apply the hypothesis on $f$ to the head $p$ to obtain a positive natural number $n$ with $f(p)=n$. Apply the induction hypothesis to the tail $L'$, using the restriction of the hypothesis on $f$ to $L'$, and obtain a natural number $m$ with the tail sum equal to $m$ in $\mathbb C$. Choose $n+m$. The sum over the cons list is then $n+m$, and since $n>0$, the natural number $n+m$ is positive whenever the cons list is nonempty. This proves the claim.
-
-## D2. `GlobalTheory.GLq.res_cusp_eq_zero`
-
-Let $g$ be a natural number with an instance proof that $g$ is prime. Let $d,a\in\mathbb N$, and let $\chi:\mathrm{Gn}_g(d)\to\mathbb C$. Suppose that $\chi$ satisfies `GlobalTheory.GLq.IsCusp χ`, that $0<a$, and that $a<d$. Then for every $x\in \mathrm{Gn}_g(a)$ and every $y\in \mathrm{Gn}_g(d-a)$,
+Fix a prime $g$. For each $n\ge 0$, write
 
 $$
-\mathrm{res}_{a,d-a}(\chi)(x,y)=0.
+G_n=\operatorname{GL}_n(\mathbb F_g).
 $$
 
-The parameters $g,d,a,\chi$ are explicit, the prime hypothesis is an implicit instance, and the assumptions `GlobalTheory.GLq.IsCusp χ`, $0<a$, and $a<d$ are explicit. The final quantifiers over $x$ and $y$ are explicit.
-
-Proof. First unpack the hypothesis `GlobalTheory.GLq.IsCusp χ`. In particular, it gives that $\chi$ is irreducible in the sense of `GlobalTheory.GLq.IsIrr χ`, and it gives the cusp vanishing condition for every positive intermediate parameter. From irreducibility, choose a finite-dimensional complex representation whose character is $\chi$; hence $\chi$ satisfies `GlobalTheory.GLq.IsChar χ`.
-
-Apply `GlobalTheory.T.harishChandra_induction_character_restriction_decomp` with parameters $g$, $a$, $d-a$, and $d$. The required equality $d=a+(d-a)$ follows from $a<d$. The second conclusion of that theorem gives a finite list $L$ of pairs of functions
+For natural numbers $a,b,n$ and a complex-valued function $\chi$ on $G_n$, the two-block restriction $\operatorname{res}_{a,b}\chi$ is the function on $G_a\times G_b$ defined by
 
 $$
-(\alpha,\beta):\mathrm{Gn}_g(a)\to\mathbb C \times \mathrm{Gn}_g(d-a)\to\mathbb C
-$$
-
-such that each $\alpha$ and each $\beta$ is irreducible, and such that for all $x\in\mathrm{Gn}_g(a)$ and $y\in\mathrm{Gn}_g(d-a)$,
-
-$$
-\mathrm{res}_{a,d-a}(\chi)(x,y)
+\operatorname{res}_{a,b}\chi(u,v)
 =
-\sum_{(\alpha,\beta)\in L} \alpha(x)\beta(y).
+g^{-ab}\sum_{w\in G_n}\chi(w),
 $$
 
-For each pair $(\alpha,\beta)\in L$, apply `GlobalTheory.T.groupAlgebraTrace_idempotent_and_irreducible_degree` to the group $\mathrm{Gn}_g(a)$ with the zero element of its group algebra and to the irreducible character $\alpha$. Its second conclusion gives a positive natural number $d_1$ such that $\alpha(1)=d_1$ in $\mathbb C$. Similarly, applying the same theorem to $\mathrm{Gn}_g(d-a)$ and $\beta$ gives a positive natural number $d_2$ such that $\beta(1)=d_2$ in $\mathbb C$. Hence
+where the sum is over those $w$ lying in the standard block upper-triangular parabolic subgroup of type $(a,b)$, with top-left $a\times a$ block $u$ and bottom-right $b\times b$ block $v$; the summand is taken to be $0$ for all other $w$.
+
+A complex-valued function $\chi$ on $G_d$ is called a cusp form (or cuspidal) if $d>0$, $\chi$ is an irreducible character of $G_d$ (the trace of a finite-dimensional irreducible complex representation), and for every natural number $a$ with $0<a<d$ one has
 
 $$
-\alpha(1)\beta(1)=d_1d_2,
+\operatorname{res}_{a,d-a}\chi(1,1)=0,
 $$
 
-a positive natural number regarded as a complex number. Therefore the list $L$, together with the function $(\alpha,\beta)\mapsto \alpha(1)\beta(1)$, satisfies the hypothesis of D1. Applying `GlobalTheory.GLq.list_sum_posNat` gives a natural number $m$ such that
+where $1$ denotes the identity matrices in the two factors.
+
+<!-- lean: GlobalTheory.GLq.res_cusp_eq_zero -->
+**Theorem 1 (Two-block restriction of a cuspidal function vanishes).** Let $g$ be a prime, let $d$ and $a$ be natural numbers, and let $\chi$ be a complex-valued function on $G_d$. If $\chi$ is a cusp form and $0<a<d$, then for every $x\in G_a$ and every $y\in G_{d-a}$,
 
 $$
-\sum_{(\alpha,\beta)\in L} \alpha(1)\beta(1)=m
+\operatorname{res}_{a,d-a}\chi(x,y)=0.
 $$
 
-in $\mathbb C$, and such that $0<m$ whenever $L$ is nonempty.
-
-Now suppose, for contradiction, that $L$ is nonempty. Evaluate the Harish-Chandra decomposition at $x=1$ and $y=1$. The left-hand side is $\mathrm{res}_{a,d-a}(\chi)(1,1)$. By the cusp vanishing condition contained in `GlobalTheory.GLq.IsCusp χ`, applied to the given $a$ with $0<a$ and $a<d$, this value is $0$. The right-hand side is
+**Proof.** The cusp hypothesis gives in particular that $\chi$ is irreducible and that
 
 $$
-\sum_{(\alpha,\beta)\in L} \alpha(1)\beta(1)=m.
+\operatorname{res}_{a,d-a}\chi(1,1)=0,
 $$
 
-Thus $m=0$ as a complex number, hence $m=0$ as a natural number. This contradicts the positivity $0<m$ supplied by D1 for nonempty $L$. Therefore $L$ must be empty.
+because $0<a<d$. The irreducibility part supplies the character hypothesis needed for the Harish-Chandra decomposition. The prime hypothesis makes $G_n=\operatorname{GL}_n(\mathbb F_g)$ a finite group over the field $\mathbb F_g$, so the Harish-Chandra induction character restriction decomposition applies.
 
-Finally, the Harish-Chandra decomposition with $L$ empty gives, for arbitrary $x\in\mathrm{Gn}_g(a)$ and $y\in\mathrm{Gn}_g(d-a)$,
+The Harish-Chandra induction character restriction decomposition states that for a character $\chi$ on $G_d$, and natural numbers $a,b$ with $a+b=d$, the two-block restriction $\operatorname{res}_{a,b}\chi$ is a finite sum of products of irreducible characters on $G_a$ and $G_b$. Applying it with $b=d-a$, we obtain a finite list $\mathcal L$ of pairs $(\phi_P,\psi_P)$, where $\phi_P$ is an irreducible character of $G_a$ and $\psi_P$ is an irreducible character of $G_{d-a}$, such that for all $u\in G_a$ and $v\in G_{d-a}$,
 
 $$
-\mathrm{res}_{a,d-a}(\chi)(x,y)
+\operatorname{res}_{a,d-a}\chi(u,v)
 =
-\sum_{(\alpha,\beta)\in \varnothing} \alpha(x)\beta(y)
-=0.
+\sum_{P\in\mathcal L}\phi_P(u)\psi_P(v).
+\tag{1}
 $$
 
-This is the desired conclusion.
+For each irreducible character, its value at the identity element is the positive integer dimension (degree) of the underlying irreducible representation. Applying this to each component gives positive integers $r_P$ and $s_P$ with
+
+$$
+\phi_P(1)=r_P,\qquad \psi_P(1)=s_P.
+$$
+
+Set $c_P=\phi_P(1)\psi_P(1)=r_Ps_P$. Then each $c_P$ is a positive integer. By Lemma 1 applied to the finite list of complex numbers $c_P$, there is a natural number $M$ such that
+
+$$
+\sum_{P\in\mathcal L}c_P=M,
+$$
+
+and if $\mathcal L$ is nonempty, then $M>0$.
+
+Evaluating (1) at $u=1$ and $v=1$, and using the cusp vanishing at the identity, gives
+
+$$
+0=\operatorname{res}_{a,d-a}\chi(1,1)=\sum_{P\in\mathcal L}c_P=M.
+$$
+
+Thus $M=0$. If $\mathcal L$ were nonempty, Lemma 1 would give $M>0$, a contradiction. Hence $\mathcal L$ is empty. Substituting the empty list into (1) shows that
+
+$$
+\operatorname{res}_{a,d-a}\chi(u,v)=0
+$$
+
+for all $u\in G_a$ and $v\in G_{d-a}$. In particular, for the given $x\in G_a$ and $y\in G_{d-a}$, we have $\operatorname{res}_{a,d-a}\chi(x,y)=0$. This proves the theorem. $\square$

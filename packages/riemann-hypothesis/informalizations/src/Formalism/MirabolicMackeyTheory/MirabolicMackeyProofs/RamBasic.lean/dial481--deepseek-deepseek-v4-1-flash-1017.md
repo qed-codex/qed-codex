@@ -30,8 +30,6 @@ with the natural logarithm. When \(K\) is equipped with a star-ring structure, l
 \mathrm{ellw}(\mathfrak p)=\frac{\chi(\mathfrak p)}{\sqrt{r(\mathfrak p)}}.
 \]
 
-**Lemma (Equality congruence for the ramification exponent).** Let \(K\) be a number field. If \(\mathfrak p=\mathfrak q\) are height-one primes of \(\mathcal O_K\), then \(r(\mathfrak p)=r(\mathfrak q)\). This is immediate from the definition of \(r\).
-
 **Lemma (Residue characteristic is prime).** Let \(K\) be a number field with a star-ring structure. For every height-one prime \(\mathfrak p\), the natural number \(\chi(\mathfrak p)\) is prime. Indeed, \(\mathcal O_K/\mathfrak p\) is a finite field because \(\mathfrak p\) is nonzero and \(\mathcal O_K\) is finite over \(\mathbb Z\). A finite field has nonzero characteristic, and its characteristic is either \(0\) or prime; hence it is prime.
 
 **Lemma (Residue characteristic lies in the prime).** For every height-one prime \(\mathfrak p\), the canonical image of \(\chi(\mathfrak p)\) in \(\mathcal O_K\) belongs to \(\mathfrak p\). In the quotient \(\mathcal O_K/\mathfrak p\), the class of \(\chi(\mathfrak p)\) is zero by the definition of characteristic, so the integer \(\chi(\mathfrak p)\) lies in the ideal.

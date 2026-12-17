@@ -1,143 +1,128 @@
 ---
 module: "src/Formalism/CMTypeGalois/CMTypeFrobenius/TypesA.lean"
-declarations: ["Formalism.Q3.mem_dualTypeG", "Formalism.Q3.key_dual"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "922aa15fb57c4f396420e9ab8c734d945bf320716366c779415ff885a76208b7", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 4, "undecided": 2, "verified": 2, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-All declarations live in the namespace `Formalism.Q3`; the module opens `Finset`. The ambient object is a multiplicative commutative group `G`, with identity written `1`, and an element `c : G`. The type `G` is universe-polymorphic (`Type*`); it is not restricted to `Type`.
-
-The section declares `[CommGroup G]`, `[DecidableEq G]`, and `{c : G}`. However, the individual theorem signatures only retain the assumptions actually used:
-
-- D1 and D3 require only `[CommGroup G]`; `c` is an implicit parameter.
-- D2 and D4 require `[CommGroup G]` and `[DecidableEq G]`, because they mention `dualTypeG`; `c` is again implicit.
-
-No declaration is marked noncomputable. There are no additional definitions or structures in this module; all four declarations are theorems.
-
----
-
-## D1. `Formalism.Q3.cc_mul`
-
-For a commutative group `G`, an implicit element `c : G`, an explicit hypothesis `hc : c * c = 1`, and an explicit element `g : G`, the theorem states
+Let $G$ be a commutative group, with decidable equality so that finite-set operations are available, and let $c\in G$ satisfy $c^2=1$. For a finite subset $\Phi\subseteq G$, say that $\Phi$ is a CM type for $c$ if, for every $x\in G$,
 
 $$
-c * (c * g) = g.
+x\in \Phi \quad\Longleftrightarrow\quad c x\notin \Phi .
 $$
 
-Thus the explicit parameters are `hc` and `g`; the group `G` and the element `c` are implicit.
-
-The proof rewrites the left-hand side using associativity backwards:
+The dual of $\Phi$ relative to $c$ is the finite subset
 
 $$
-c * (c * g) = (c * c) * g,
+D_c(\Phi)=\{1\}\cup\{\,c x : x\in\Phi,\ x\neq 1\,\}.
 $$
 
-then replaces `c * c` by `1` using `hc`, and finally simplifies `1 * g` to `g` using the left identity law.
-
----
-
-## D2. `Formalism.Q3.mem_dualTypeG`
-
-For a commutative group `G` with decidable equality, an implicit element `c : G`, an explicit hypothesis `hc : c * c = 1`, an explicit finite set `Φ : Finset G`, and an explicit element `g : G`, the theorem states
+The main result is the complement identity for CM types: if $\Phi$ is a CM type for $c$, and if $\sigma\in G$ satisfies $\sigma\neq 1$ and $\sigma\neq c$, then
 
 $$
-g \in \mathrm{dualTypeG}(c,\Phi)
-\;\Longleftrightarrow\;
-g = 1 \;\lor\; \bigl(c * g \in \Phi \;\land\; c * g \neq 1\bigr).
+\sigma\in D_c(\Phi) \quad\Longleftrightarrow\quad \sigma\notin \Phi .
 $$
 
-The explicit parameters are `hc`, `Φ`, and `g`. The group `G`, its typeclass assumptions, and `c` are implicit.
+The central idea is that $c$ acts as an involution, so multiplying by $c$ twice returns the original element; the dual set records the image of $\Phi\setminus\{1\}$ under this involution, and the CM-type condition forces membership in the dual to be the complement of membership in $\Phi$ away from the two excluded elements $1$ and $c$.
 
-The proof unfolds `dualTypeG`. Membership in `dualTypeG c Φ` splits into two cases: either the element is `1`, or it is of the form `c * a` where `a` belongs to `Φ.erase 1`, i.e. `a ∈ Φ` and `a ≠ 1`.
-
-- If `g = c * a` with `a ∈ Φ` and `a ≠ 1`, then by D1,
-  
+<!-- lean: Formalism.Q3.cc_mul -->
+**Lemma 1 (Involution action).** Assume $c^2=1$. For every $g\in G$,
 
 $$
-c * g = c * (c * a) = a,
+c(c g)=g.
 $$
 
-  so `c * g ∈ Φ` and `c * g ≠ 1`.
-- Conversely, if `c * g ∈ Φ` and `c * g ≠ 1`, then the element `a = c * g` lies in `Φ.erase 1`. By D1,
-  
+**Proof.** Using associativity, the hypothesis $c^2=1$, and the identity law,
 
 $$
-c * a = c * (c * g) = g,
+c(c g)=(c c)g=1\cdot g=g.
 $$
 
-  so `g` lies in the image part of `dualTypeG c Φ`.
+Thus left multiplication by $c$ is its own inverse. $\square$
 
-The proof uses the membership lemmas for `insert`, `image`, and `erase` in `Finset`, together with D1.
-
----
-
-## D3. `Formalism.Q3.mul_ne_one_iff'`
-
-For a commutative group `G`, an implicit element `c : G`, an explicit hypothesis `hc : c * c = 1`, and an explicit element `g : G`, the theorem states
+<!-- lean: Formalism.Q3.mem_dualTypeG -->
+**Lemma 2 (Membership in the dual).** Assume $c^2=1$. For every finite subset $\Phi\subseteq G$ and every $g\in G$,
 
 $$
-c * g \neq 1 \;\Longleftrightarrow\; g \neq c.
+g\in D_c(\Phi)
+\quad\Longleftrightarrow\quad
+g=1 \ \text{or}\ \bigl(c g\in\Phi\ \text{and}\ c g\neq 1\bigr).
 $$
 
-The explicit parameters are `hc` and `g`.
-
-Proof:
-
-- Forward direction: assume `c * g ≠ 1`. If `g = c`, then `c * g = c * c = 1`, contradicting the assumption.
-- Backward direction: assume `g ≠ c`. Suppose `c * g = 1`. By D1,
-  
+**Proof.** By definition,
 
 $$
-c * (c * g) = g.
+D_c(\Phi)=\{1\}\cup\{\,c x : x\in\Phi,\ x\neq 1\,\}.
 $$
 
-  Substituting `c * g = 1` gives `c * 1 = g`, hence `c = g`, contradicting `g ≠ c`.
-
-The proof uses D1 and the identity law.
-
----
-
-## D4. `Formalism.Q3.key_dual`
-
-For a commutative group `G` with decidable equality, an implicit element `c : G`, an explicit hypothesis `hc : c * c = 1`, an implicit finite set `Φ : Finset G`, an explicit hypothesis
+If $g=1$, then $g\in D_c(\Phi)$ directly. If $g\neq 1$ and $g\in D_c(\Phi)$, then $g$ cannot come from the inserted element $1$, so $g=c x$ for some $x\in\Phi$ with $x\neq 1$. Applying $c$ and using the involution identity $c(c x)=x$ from Lemma 1 gives
 
 $$
-h_\Phi : \mathrm{IsCMTypeG}(c,\Phi),
+c g=c(c x)=x.
 $$
 
-an explicit element `σ : G`, and explicit hypotheses `h1 : σ ≠ 1` and `h2 : σ ≠ c`, the theorem states
+Hence $c g\in\Phi$ and $c g\neq 1$.
+
+Conversely, if $g=1$, then again $g\in D_c(\Phi)$. If instead $c g\in\Phi$ and $c g\neq 1$, take $x=c g$. Then $x\in\Phi$, $x\neq 1$, and by Lemma 1,
 
 $$
-\sigma \in \mathrm{dualTypeG}(c,\Phi)
-\;\Longleftrightarrow\;
-\sigma \notin \Phi.
+c x=c(c g)=g.
 $$
 
-The explicit parameters are `hc`, `hΦ`, `σ`, `h1`, and `h2`. The finite set `Φ` is implicit.
+Thus $g$ belongs to the image part of $D_c(\Phi)$. The involution hypothesis $c^2=1$ is used precisely through Lemma 1. $\square$
 
-The proof uses D2 to rewrite membership in `dualTypeG c Φ` as
-
-$$
-\sigma = 1 \;\lor\; \bigl(c * \sigma \in \Phi \;\land\; c * \sigma \neq 1\bigr).
-$$
-
-The hypothesis `h1 : σ ≠ 1` removes the first disjunct. The defining property of `IsCMTypeG c Φ` at `σ` gives
+<!-- lean: Formalism.Q3.mul_ne_one_iff' -->
+**Lemma 3 (Nonidentity after multiplication).** Assume $c^2=1$. For every $g\in G$,
 
 $$
-\sigma \in \Phi \;\Longleftrightarrow\; c * \sigma \notin \Phi,
+c g\neq 1 \quad\Longleftrightarrow\quad g\neq c.
 $$
 
-and, since finite-set membership is decidable here, this is equivalent to
+**Proof.** Suppose first that $c g\neq 1$. If $g=c$, then $c g=c^2=1$, a contradiction. Hence $g\neq c$.
+
+Conversely, suppose that $g\neq c$. If $c g=1$, then by Lemma 1,
 
 $$
-\sigma \notin \Phi \;\Longleftrightarrow\; c * \sigma \in \Phi.
+g=c(c g)=c\cdot 1=c,
 $$
 
-Finally, D3 together with `h2 : σ ≠ c` gives `c * σ ≠ 1`. Therefore the remaining condition `c * σ ∈ Φ ∧ c * σ ≠ 1` is equivalent to `σ ∉ Φ`. The source proof performs these rewrites with D2, the defining equivalence of `IsCMTypeG`, and D3, then finishes by propositional tautology using `h1`.
+contradicting $g\neq c$. Therefore $c g\neq 1$. The hypothesis $c^2=1$ is used through the involution identity in Lemma 1. $\square$
+
+<!-- lean: Formalism.Q3.key_dual -->
+**Theorem 4 (Key complement identity).** Assume $c^2=1$. Let $\Phi\subseteq G$ be a finite subset that is a CM type for $c$. Let $\sigma\in G$ satisfy $\sigma\neq 1$ and $\sigma\neq c$. Then
+
+$$
+\sigma\in D_c(\Phi) \quad\Longleftrightarrow\quad \sigma\notin \Phi .
+$$
+
+**Proof.** By Lemma 2 and the hypothesis $\sigma\neq 1$, membership $\sigma\in D_c(\Phi)$ is equivalent to
+
+$$
+c\sigma\in\Phi \quad\text{and}\quad c\sigma\neq 1.
+$$
+
+By Lemma 3 and the hypothesis $\sigma\neq c$, the condition $c\sigma\neq 1$ holds. Therefore
+
+$$
+\sigma\in D_c(\Phi) \quad\Longleftrightarrow\quad c\sigma\in\Phi.
+$$
+
+Now apply the CM-type property of $\Phi$ to the element $\sigma$:
+
+$$
+\sigma\in\Phi \quad\Longleftrightarrow\quad c\sigma\notin\Phi.
+$$
+
+Equivalently, $c\sigma\in\Phi$ if and only if $\sigma\notin\Phi$. Indeed, if $c\sigma\in\Phi$, then $\sigma\notin\Phi$, since otherwise the CM-type property would force $c\sigma\notin\Phi$. Conversely, if $\sigma\notin\Phi$, then $c\sigma\in\Phi$, since $c\sigma\notin\Phi$ would force $\sigma\in\Phi$. Combining this equivalence with the preceding characterization of membership in the dual gives
+
+$$
+\sigma\in D_c(\Phi) \quad\Longleftrightarrow\quad \sigma\notin\Phi.
+$$
+
+The proof uses the involution hypothesis $c^2=1$, the CM-type condition for $\Phi$, the exclusion $\sigma\neq 1$, and the exclusion $\sigma\neq c$. $\square$

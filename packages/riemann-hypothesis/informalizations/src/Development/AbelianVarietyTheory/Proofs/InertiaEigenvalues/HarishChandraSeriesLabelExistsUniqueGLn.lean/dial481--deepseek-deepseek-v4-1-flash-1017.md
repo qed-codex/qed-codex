@@ -1,302 +1,260 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/InertiaEigenvalues/HarishChandraSeriesLabelExistsUniqueGLn.lean"
-declarations: ["GlobalTheory.GLq.Label.ip_add_left", "GlobalTheory.GLq.Label.ip_add_right", "GlobalTheory.GLq.Label.ip_sum_sum", "GlobalTheory.GLq.Label.ip_ne_zero_of_common", "GlobalTheory.GLq.Label.isChar_of_isIrr", "GlobalTheory.GLq.Label.cusp_snd", "GlobalTheory.GLq.Label.char_snd", "GlobalTheory.GLq.Label.prod_props", "GlobalTheory.GLq.Label.label_unique", "GlobalTheory.GLq.Label.label_exists", "GlobalTheory.GLq.Label.exists_section"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "d9ebcc977359974a34120bc2e4df310ce4daae3f0883b093c1c1875c723683ae", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 18, "undecided": 3, "verified": 11, "wrong": 4}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is inside the namespace `GlobalTheory.GLq.Label`. It opens `GlobalTheory.GLq`, `Formalism.MainNotions.ArithmeticCylinders`, and `Polynomial`, and uses classical choice. In D1–D6, `G` is an arbitrary type in Lean’s universe `Type` (not universe-polymorphic) with a group structure; D1–D5 also assume `Fintype G`. From D7 onward, `g` is a natural number equipped with the fact that `g` is prime, and this `g` is implicit in the declarations. The only definition marked noncomputable is `lab`. I write `Gn g n` for `GL (Fin n) (ZMod g)`, and for `c : Pc g` I write `c.1` for its natural-number component and `c.2` for its complex-valued function component. All named reference notions such as `ip`, `IsIrr`, `IsChar`, `IsCusp`, `hcL`, `degL`, `IsCuspOf`, `HasLabel`, and `Green` are as in the reference material.
-
-D1. `GlobalTheory.GLq.Label.ip_add_left`
-
-For any type `G` in `Type` with `[Group G]` and `[Fintype G]`, and any functions `a b c : G → ℂ`,
+Let $G$ be a finite group. For complex-valued functions $\alpha,\beta$ on $G$, define the normalized pairing
 
 $$
-\operatorname{ip}(a+b,c)=\operatorname{ip}(a,c)+\operatorname{ip}(b,c).
+\langle \alpha,\beta\rangle_G
+=
+\frac{1}{|G|}\sum_{x\in G}\alpha(x)\beta(x^{-1}).
 $$
 
-Here addition of functions is pointwise. The proof unfolds the definition of `ip`, uses distributivity of multiplication over addition in `ℂ`, and uses additivity of finite sums.
+An irreducible character of $G$ is a function $\chi$ which is the character of a simple finite-dimensional complex representation of $G$; a character is the character of an arbitrary finite-dimensional complex representation. The first part of the module records elementary linearity and orthogonality properties of this pairing.
 
-D2. `GlobalTheory.GLq.Label.ip_add_right`
-
-For any type `G` in `Type` with `[Group G]` and `[Fintype G]`, and any functions `a b c : G → ℂ`,
-
-$$
-\operatorname{ip}(a,b+c)=\operatorname{ip}(a,b)+\operatorname{ip}(a,c).
-$$
-
-The proof is the same as D1, using additivity of finite sums and distributivity.
-
-D3. `GlobalTheory.GLq.Label.ip_irr_sum`
-
-Let `G` be a type in `Type` with `[Group G]` and `[Fintype G]`. Let `χ : G → ℂ` be irreducible, and let `B` be a list of functions `G → ℂ` such that every member of `B` is irreducible. Then there exists a natural number `m` such that
+<!-- lean: GlobalTheory.GLq.Label.ip_add_left -->
+**Theorem 1 (Additivity in the first variable).** For a finite group $G$ and functions $a,b,c:G\to\mathbb C$,
 
 $$
-\operatorname{ip}(\chi,\operatorname{sum} B)=m
+\langle a+b,c\rangle_G=\langle a,c\rangle_G+\langle b,c\rangle_G.
 $$
 
-as a complex number, and
+This follows immediately by expanding the defining sum and using distributivity of multiplication and finite summation.
+
+<!-- lean: GlobalTheory.GLq.Label.ip_add_right -->
+**Theorem 2 (Additivity in the second variable).** For a finite group $G$ and functions $a,b,c:G\to\mathbb C$,
 
 $$
-m\ne 0 \quad\Longleftrightarrow\quad \chi\in B.
+\langle a,b+c\rangle_G=\langle a,b\rangle_G+\langle a,c\rangle_G.
 $$
 
-The proof is by induction on the list `B`. For the empty list, take `m=0`. For a list with head `ρ` and tail `B₀`, apply the induction hypothesis to `B₀` and use the orthogonality relation from `GlobalTheory.T.centralIdempotentOfIrrCharacter_orthogonal_central`: the inner product of two irreducible characters is `1` if they are equal and `0` otherwise. Additivity of `ip` in its second argument gives the required formula for the new list, and the membership equivalence follows by cases on whether `χ=ρ`.
+Again this is the distributive law applied termwise in the defining sum.
 
-D4. `GlobalTheory.GLq.Label.ip_sum_sum`
-
-Let `G` be a type in `Type` with `[Group G]` and `[Fintype G]`. Let `A` and `B` be lists of functions `G → ℂ`, all of whose members are irreducible. Then there exists a natural number `m` such that
-
-$$
-\operatorname{ip}(\operatorname{sum} A,\operatorname{sum} B)=m
-$$
-
-as a complex number, and for every `χ` which belongs both to `A` and to `B`, one has `m ≠ 0`. The proof is by induction on `A`. The empty case takes `m=0`. In the cons case, apply the induction hypothesis to the tail of `A`, and apply D3 to the head character paired against the list `B`. If a common character is the head, its contribution is nonzero by D3; if it lies in the tail, its contribution is nonzero by the induction hypothesis.
-
-D5. `GlobalTheory.GLq.Label.ip_ne_zero_of_common`
-
-Let `G` be a type in `Type` with `[Group G]` and `[Fintype G]`. Let `χ α β : G → ℂ`. Assume `χ` is irreducible, `α` and `β` are characters, and
+<!-- lean: GlobalTheory.GLq.Label.ip_irr_sum -->
+**Theorem 3 (Pairing with a sum of irreducible characters).** Let $G$ be finite, let $\chi$ be an irreducible character of $G$, and let $B$ be a finite list of irreducible characters of $G$. Then there exists a natural number $m$ such that
 
 $$
-\operatorname{ip}(\chi,\alpha)\ne 0,\qquad
-\operatorname{ip}(\chi,\beta)\ne 0.
+\Big\langle \chi,\sum_{\rho\in B}\rho\Big\rangle_G=m,
 $$
 
-Then
+and $m\ne0$ if and only if $\chi$ occurs in the list $B$.
+
+For the proof, use induction on the list $B$. If $B$ is empty, both sides are zero and the assertion is clear. For the inductive step, write $B=\rho::B_0$. The standard orthogonality relation for irreducible characters of a finite group says that $\langle\chi,\rho\rangle_G$ is $1$ when $\chi=\rho$ and $0$ otherwise. By Theorem 2, the pairing with $\rho+B_0$ is the sum of the pairing with $\rho$ and the pairing with $B_0$. The induction hypothesis gives the required integer for $B_0$, and adding the indicator of $\chi=\rho$ preserves the stated nonzero criterion.
+
+<!-- lean: GlobalTheory.GLq.Label.ip_sum_sum -->
+**Theorem 4 (Pairing of two sums of irreducibles).** Let $G$ be finite, and let $A$ and $B$ be finite lists of irreducible characters of $G$. Then there exists a natural number $m$ such that
 
 $$
-\operatorname{ip}(\alpha,\beta)\ne 0.
+\Big\langle \sum_{\rho\in A}\rho,\sum_{\sigma\in B}\sigma\Big\rangle_G=m.
 $$
 
-The proof uses the first part of `GlobalTheory.T.character_decomposition_and_classFunction_expansion` to write `α` and `β` as finite sums of irreducible characters. Applying D3 to `χ` against both lists shows that `χ` occurs in each decomposition. Applying D4 to the two lists of irreducible characters then shows that the inner product of the two sums is a nonzero natural number, hence nonzero as a complex number.
+Moreover, if an irreducible character $\chi$ occurs in both $A$ and $B$, then $m\ne0$.
 
-D6. `GlobalTheory.GLq.Label.isChar_of_isIrr`
+The proof is by induction on $A$. For the empty list the pairing is zero. For $A=\rho::A_0$, Theorem 1 expresses the pairing as the sum of the pairing of $\rho$ with the sum over $B$ and the pairing of the sum over $A_0$ with the sum over $B$. The first term is a natural number by Theorem 3; the second is a natural number by the induction hypothesis. If $\chi$ lies in the head of $A$ and in $B$, Theorem 3 gives a nonzero contribution; if $\chi$ lies in the tail of $A$ and in $B$, the induction hypothesis gives a nonzero contribution.
 
-Let `G` be a type in `Type` with `[Group G]`, and let `χ : G → ℂ`. If `χ` is irreducible, then `χ` is a character. The proof takes a finite-dimensional representation witnessing irreducibility of `χ` and forgets the simplicity condition, retaining only the equality of its character with `χ`.
-
-D7. `GlobalTheory.GLq.Label.lab`
-
-This is a noncomputable definition. Let `g` be a natural number with `[Fact g.Prime]`, let `L : LabelDatum g`, and let `c : Pc g`. Then
+<!-- lean: GlobalTheory.GLq.Label.ip_ne_zero_of_common -->
+**Theorem 5 (Common nonzero pairing).** Let $G$ be finite, let $\chi$ be an irreducible character of $G$, and let $\alpha$ and $\beta$ be characters of $G$. If
 
 $$
-\operatorname{lab}(L,c):(\mathbb Z/g\mathbb Z)[X]
+\langle \chi,\alpha\rangle_G\ne0
+\qquad\text{and}\qquad
+\langle \chi,\beta\rangle_G\ne0,
 $$
 
-is defined as follows: if there exists a polynomial `P` over `ZMod g` such that `IsCuspOf L P c.2`, then `lab L c` is a chosen such polynomial; otherwise `lab L c` is the zero polynomial. No assumption such as `5 ≤ g` is required for the definition itself.
+then $\langle \alpha,\beta\rangle_G\ne0$.
 
-D8. `GlobalTheory.GLq.Label.lab_eq`
+By the standard decomposition theorem for characters of finite groups, every character is a finite sum, with multiplicities, of irreducible characters. Thus $\alpha=\sum_{\rho\in A}\rho$ and $\beta=\sum_{\sigma\in B}\sigma$ for finite lists $A,B$ of irreducible characters. The two nonzero pairings with $\chi$, together with Theorem 3, imply that $\chi$ occurs in both $A$ and $B$. Theorem 4 then gives $\langle \alpha,\beta\rangle_G\ne0$.
 
-Let `g` be prime, let `L : LabelDatum g`, assume `5 ≤ g`, let `c : Pc g`, let `P : (ZMod g)[X]`, and assume
+<!-- lean: GlobalTheory.GLq.Label.isChar_of_isIrr -->
+**Theorem 6 (Irreducible characters are characters).** Every irreducible character of a group is a character. Indeed, an irreducible character is by definition the character of a simple finite-dimensional complex representation, hence in particular the character of a finite-dimensional complex representation.
+
+We now fix a prime $g$ and write $F=\mathbb F_g=\mathbb Z/g\mathbb Z$. For $d\ge0$, write $G_d=\operatorname{GL}_d(F)$. A cusp parameter is a pair $c=(d,\xi)$ where $\xi:G_d\to\mathbb C$; its degree is $d$. For a finite list $\mathcal C$ of cusp parameters, the total degree is the sum of the degrees of its entries.
+
+An irreducible character on $G_d$ is cuspidal if $d>0$, it is irreducible, and its proper two-block Harish-Chandra restrictions vanish at the identity pair $(1,1)$ for every $1\le a<d$. A polynomial $P\in F[X]$ is prime-labelled of degree $d$ if it is monic, irreducible, has nonzero constant coefficient, and has degree $d$.
+
+A label datum $L$ for $g$ consists of a multiplicative homomorphism from the algebraic closure of $F$ to $\mathbb C$ that is injective on nonzero elements, together with compatible elements $\gamma_d$ of order $g^d-1$ satisfying
 
 $$
-\operatorname{IsCuspOf} L P c.2.
+\gamma_{de}^{(g^{de}-1)/(g^d-1)}=\gamma_d
 $$
 
-Then
+for all positive $d,e$. This datum is used to attach cuspidal characters to prime polynomials.
+
+For a prime polynomial $P$ of degree $d$ and a function $\xi:G_d\to\mathbb C$, we say that $P$ is a cusp polynomial for $\xi$ if $P$ is prime-labelled of degree $d$, $\xi$ is cuspidal, and for every root $x$ of $P$ in the chosen algebraic closure, every $y\in G_d$ with irreducible characteristic polynomial, and every root $z$ of the characteristic polynomial of $y$, one has
+
+$$
+\xi(y)=(-1)^{d-1}\sum_{i=0}^{d-1}\Theta_L(d,x)(z^{g^i}),
+$$
+
+where $\Theta_L(d,x)$ is the theta factor determined by the label datum $L$. For a cusp parameter $c=(d,\xi)$, we say that $P$ is a cusp polynomial for $c$ when $P$ is a cusp polynomial for $\xi$.
+
+The property Green is the following. For every prime $g$, every label datum $L$, and every $d>0$, there exists a map $\tau_d:F[X]\to(G_d\to\mathbb C)$ such that:
+
+1. for every prime-labelled $P$ of degree $d$, the polynomial $P$ is a cusp polynomial for the function $\tau_d(P)$, and
+
+$$
+\tau_d(P)(1)=\prod_{i=1}^{d-1}(g^i-1);
+$$
+
+2. $\tau_d$ is injective on prime-labelled polynomials of degree $d$;
+3. every cuspidal character $\chi:G_d\to\mathbb C$ is $\tau_d(P)$ for some prime-labelled $P$ of degree $d$.
+
+Given a finite list $\mathcal Q=((P_1,c_1),\dots,(P_r,c_r))$ of pairs, with $c_i=(d_i,\xi_i)$, let $H_{\mathcal Q}$ be the Harish-Chandra product character on $G_D$, where $D=\sum_i d_i$, recursively attached to the list of cusp parameters $c_1,\dots,c_r$. The empty list gives the constant character $1$; adjoining a cusp parameter uses the imported Harish-Chandra product operation. The resulting character is invariant under permutations of the list.
+
+For $n\ge0$ and a function $\chi:G_n\to\mathbb C$, a polynomial $f\in F[X]$ is a label for $\chi$ if there exists a finite list $\mathcal Q=((P_1,c_1),\dots,(P_r,c_r))$ such that each $P_i$ is a cusp polynomial for $c_i$, the total degree of the cusp parameters is $n$, the product of the $P_i$ is $f$, and
+
+$$
+\langle \chi,H_{\mathcal Q}\rangle_{G_n}\ne0.
+$$
+
+<!-- lean: GlobalTheory.GLq.Label.lab -->
+**Definition 7 (Label polynomial).** Let $L$ be a label datum and let $c=(d,\xi)$ be a cusp parameter. Define the label polynomial $\operatorname{lab}(L,c)$ to be the chosen polynomial $P$ with the property that $P$ is a cusp polynomial for $\xi$, if such a polynomial exists; if no such polynomial exists, define $\operatorname{lab}(L,c)$ to be the zero polynomial.
+
+<!-- lean: GlobalTheory.GLq.Label.lab_eq -->
+**Theorem 8 (Well-definedness of the label polynomial).** Let $g\ge5$, let $L$ be a label datum, let $c=(d,\xi)$ be a cusp parameter, and let $P$ be a cusp polynomial for $\xi$. Then
 
 $$
 \operatorname{lab}(L,c)=P.
 $$
 
-The proof unfolds `lab`, uses the existence supplied by the hypothesis, and then invokes the first uniqueness part of `GlobalTheory.T.cuspidalCharacter_label_unique_GLn` to identify the chosen polynomial with the given polynomial `P`.
+The imported uniqueness theorem for cuspidal characters of $\operatorname{GL}_d(F)$ for $g\ge5$ says that there is at most one prime polynomial of degree $d$ which is a cusp polynomial for a fixed cuspidal character $\xi$. Since both $P$ and the chosen polynomial in Definition 7 satisfy this relation, they coincide. This is the point where the hypothesis $g\ge5$ is used.
 
-D9. `GlobalTheory.GLq.Label.map_fst_eq`
-
-Let `g` be prime, let `L : LabelDatum g`, assume `5 ≤ g`, let `Q` be a list of pairs
-
-$$
-((\mathbb Z/g\mathbb Z)[X]\times Pc g),
-$$
-
-and assume that for every `p ∈ Q`, one has `IsCuspOf L p.1 p.2.2`. Then
+<!-- lean: GlobalTheory.GLq.Label.map_fst_eq -->
+**Theorem 9 (First projections are labels of second projections).** Let $g\ge5$, let $L$ be a label datum, and let $\mathcal Q$ be a finite list of pairs $(P,c)$ such that each $P$ is a cusp polynomial for $c$. Then
 
 $$
-Q.map(\operatorname{fst}) =
-\bigl(Q.map(\operatorname{snd})\bigr).map(\operatorname{lab} L).
-$$
-
-In words, replacing each second component of `Q` by its `lab` polynomial gives exactly the list of first components of `Q`. The proof applies D8 to every member of the list and then uses the congruence property of list maps.
-
-D10. `GlobalTheory.GLq.Label.cusp_snd`
-
-Let `g` be prime, let `L : LabelDatum g`, let `Q` be a list of pairs as in D9, and assume that every `p ∈ Q` satisfies `IsCuspOf L p.1 p.2.2`. Then for every `c ∈ Q.map(Prod.snd)`, the function `c.2` is cuspidal:
-
-$$
-\operatorname{IsCusp}(c.2).
-$$
-
-The proof extracts the pair `p` producing `c` and uses that `IsCuspOf L p.1 p.2.2` contains `IsCusp p.2.2` as one of its components.
-
-D11. `GlobalTheory.GLq.Label.char_snd`
-
-Under the same hypotheses as D10, for every `c ∈ Q.map(Prod.snd)`, the function `c.2` is a character:
-
-$$
-\operatorname{IsChar}(c.2).
-$$
-
-The proof applies D10 to get that `c.2` is cuspidal, hence irreducible by the definition of `IsCusp`, and then applies D6 to convert irreducibility into being a character.
-
-D12. `GlobalTheory.GLq.Label.prod_props`
-
-Let `g` be prime, let `L : LabelDatum g`, let `Q` be a list of pairs as above, and assume every `p ∈ Q` satisfies `IsCuspOf L p.1 p.2.2`. Let
-
-$$
-F=\prod_{p\in Q} p.1
-$$
-
-be the product of the first components. Then
-
-$$
-F\text{ is monic},\qquad
-F.\operatorname{natDegree}=\operatorname{degL}(Q.map(\operatorname{snd})),\qquad
-F.\operatorname{coeff}(0)\ne 0.
-$$
-
-The proof is by induction on `Q`. For the empty list the product is `1`, with degree `0`. In the cons case, the hypothesis `IsCuspOf L p.1 p.2.2` gives, via `IsPrimeLab`, that `p.1` is monic, irreducible, has nonzero constant coefficient, and has `natDegree = p.2.1`. Multiplying by the tail product preserves monicity, adds natural degrees, and multiplies nonzero constant coefficients.
-
-D13. `GlobalTheory.GLq.Label.factors_prod`
-
-Let `g` be prime, let `L : LabelDatum g`, let `Q` be a list of pairs as above, and assume every `p ∈ Q` satisfies `IsCuspOf L p.1 p.2.2`. Then, as a multiset,
-
-$$
-((Q.map(\operatorname{fst})):\operatorname{Multiset}((\mathbb Z/g\mathbb Z)[X]))
+\operatorname{map}(\operatorname{first},\mathcal Q)
 =
-\operatorname{normalizedFactors}\left(\prod_{p\in Q} p.1\right).
+\operatorname{map}\bigl(\operatorname{lab}(L,\cdot),\operatorname{map}(\operatorname{second},\mathcal Q)\bigr).
 $$
 
-The proof uses that every first component is irreducible and monic, coming from `IsPrimeLab`. Therefore the multiset of the factors is the multiset of normalized factors of their product, and monicity implies that each factor is already equal to its normalization.
+In words, the list of first components is obtained by taking the second components, then applying the label polynomial construction, and then forming the resulting list. Indeed, for each pair $(P,c)$ in $\mathcal Q$, Theorem 8 gives $\operatorname{lab}(L,c)=P$. The hypothesis $g\ge5$ is used precisely in Theorem 8.
 
-D14. `GlobalTheory.GLq.Label.label_unique`
+<!-- lean: GlobalTheory.GLq.Label.cusp_snd -->
+**Theorem 10 (Second projections are cuspidal).** Let $L$ be a label datum and let $\mathcal Q$ be a finite list of pairs $(P,c)$ such that each $P$ is a cusp polynomial for $c$. Then every second projection $c$ arising from $\mathcal Q$ is a cusp parameter whose function is cuspidal. This is immediate from the definition of cusp polynomial, which includes the requirement that the function in the cusp parameter be cuspidal.
 
-Let `g` be prime, let `L : LabelDatum g`, assume `5 ≤ g`, let `n : ℕ`, let `χ : Gn g n → ℂ`, assume `χ` is irreducible, and let `f f' : (ZMod g)[X]`. If
+<!-- lean: GlobalTheory.GLq.Label.char_snd -->
+**Theorem 11 (Second projections are characters).** Under the hypotheses of Theorem 10, every second projection $c$ arising from $\mathcal Q$ is a character. Indeed, by Theorem 10 the function in $c$ is cuspidal, hence irreducible, and by Theorem 6 every irreducible character is a character.
 
-$$
-\operatorname{HasLabel} L \chi f
-\quad\text{and}\quad
-\operatorname{HasLabel} L \chi f',
-$$
-
-then
+<!-- lean: GlobalTheory.GLq.Label.prod_props -->
+**Theorem 12 (Basic properties of the product polynomial).** Let $L$ be a label datum and let $\mathcal Q$ be a finite list of pairs $(P,c)$ such that each $P$ is a cusp polynomial for $c$. Then the product of the first components is monic, its degree equals the sum of the degrees of the second components, and its constant coefficient is nonzero:
 
 $$
-f=f'.
-$$
-
-The proof unpacks both labels as lists `Q` and `Q'` of pairs, with cuspidal second components and with the product of the first components equal to `f` and `f'`, respectively. D11 shows that `hcL` applied to the second components of each list is a character. D5 then shows that the inner product of these two `hcL` functions is nonzero. If the two lists of second components were not permutations, the first part of `GlobalTheory.T.characterPairing_harishChandra_cuspidal_mackey` would make this inner product zero, a contradiction; hence the second components are permutations. D9 rewrites each list of first components as the image of the corresponding second components under `lab`, so permuting the second components gives equality of the products. Therefore `f=f'`.
-
-D15. `GlobalTheory.GLq.Label.label_exists`
-
-Let `g` be prime, let `L : LabelDatum g`, assume `5 ≤ g`, assume `Green`, let `n : ℕ`, let `χ : Gn g n → ℂ`, and assume `χ` is irreducible. Then there exists a polynomial `f : (ZMod g)[X]` such that
-
-$$
-\operatorname{HasLabel} L \chi f.
-$$
-
-The proof applies `GlobalTheory.T.exists_cuspidal_list_harishChandra_pairing_ne_zero` to obtain a cuspidal list `C` with `degL C = n` and with nonzero inner product between `χ` and `hcL C n`. For each member `c` of `C`, the Green hypothesis gives a prime-labelled polynomial `P` whose cuspidal character is `c.2`. Using `lab`, one forms a new list of pairs whose second components are exactly `C` and whose first components are the chosen polynomials. The chosen polynomials satisfy `IsCuspOf`, the degree remains `n`, the product of the first components is the desired `f`, and the nonzero inner product condition remains unchanged. Hence `HasLabel L χ f`.
-
-D16. `GlobalTheory.GLq.Label.exists_section`
-
-Let `g` be prime, let `L : LabelDatum g`, and assume `Green`. Then there exists a function
-
-$$
-t:(P:(\mathbb Z/g\mathbb Z)[X])\to (Gn g P.\operatorname{natDegree}\to\mathbb C)
-$$
-
-such that for every polynomial `P` with
-
-$$
-\operatorname{IsPrimeLab}(P.\operatorname{natDegree},P),
-$$
-
-one has
-
-$$
-\operatorname{IsCuspOf} L P (t(P))
-$$
-
-and
-
-$$
-t(P)(1)=\prod_{1\le i<P.\operatorname{natDegree}}((g:\mathbb C)^i-1).
-$$
-
-The proof uses the Green hypothesis for each positive degree `d`: choose its section `τ_d`, and set `t(P)=τ_{P.natDegree}(P)` when `P.natDegree` is positive. For a prime-labelled polynomial `P`, irreducibility implies that `P.natDegree` is positive, so the Green property applies.
-
-D17. `GlobalTheory.GLq.Label.squarefree_series`
-
-Let `g` be prime, let `L : LabelDatum g`, assume `5 ≤ g`, assume `Green`, let `n : ℕ`, and let `f : (ZMod g)[X]`. Assume
-
-$$
-f\text{ is monic},\qquad f.\operatorname{natDegree}=n,\qquad f.\operatorname{coeff}(0)\ne 0,\qquad f\text{ is squarefree}.
-$$
-
-Then there exists a list `Q` of pairs `((ZMod g)[X] × Pc g)` such that:
-1. For every `p ∈ Q`,
-
-$$
-\operatorname{IsCuspOf} L p.1 p.2.2
-$$
-
-and
-
-$$
-p.2.2(1)=\prod_{1\le i<p.2.1}((g:\mathbb C)^i-1).
-$$
-
-2. As a multiset,
-
-$$
-(Q.map(\operatorname{fst}))
+\Bigl(\prod_{(P,c)\in\mathcal Q}P\Bigr)\text{ is monic},\qquad
+\deg\Bigl(\prod_{(P,c)\in\mathcal Q}P\Bigr)
 =
-\operatorname{normalizedFactors}(f).
+\sum_{(P,c)\in\mathcal Q}\deg(c),
+\qquad
+\Bigl(\prod_{(P,c)\in\mathcal Q}P\Bigr)(0)\ne0.
 $$
 
-3. The total degree satisfies
+The proof is by induction on $\mathcal Q$. For the empty list, the product is $1$, with degree $0$ and nonzero constant coefficient. For the inductive step, each first component is prime-labelled, hence monic, irreducible, and has nonzero constant coefficient. The product of monic polynomials is monic, and degrees add because both factors are monic. Constant coefficients multiply, so the product has nonzero constant coefficient. The degree sum is exactly the total degree of the list of second components.
+
+<!-- lean: GlobalTheory.GLq.Label.factors_prod -->
+**Theorem 13 (Normalized factorization of the product).** Under the hypotheses of Theorem 12, the multiset of first components is exactly the normalized factor multiset of their product:
 
 $$
-\operatorname{degL}(Q.map(\operatorname{snd}))=n.
-$$
-
-4. The set of irreducible characters with label `f` is the singleton set consisting of `hcL` applied to the second components of `Q`:
-
-$$
-\{\chi:Gn g n\to\mathbb C\mid \operatorname{IsIrr}\chi\ \text{and}\ \operatorname{HasLabel} L \chi f\}
+\operatorname{multiset}(\operatorname{map}(\operatorname{first},\mathcal Q))
 =
-\{\operatorname{hcL}(Q.map(\operatorname{snd}),n)\}.
+\operatorname{normalizedFactors}\Bigl(\prod_{(P,c)\in\mathcal Q}P\Bigr).
 $$
 
-The proof first applies D16 to get a section `t`. Let `l` be the list of normalized factors of `f`. Every `P` in `l` is shown to satisfy `IsPrimeLab P.natDegree P`: it is irreducible, its normalization is monic, and its constant coefficient is nonzero because otherwise `f` would have zero constant coefficient. Pairing each normalized factor `P` with `s(P)=(P.natDegree,t(P))` gives `Q`. The first property follows from D16. The product of the first components is associated to `f` by the normalized-factor theorem; since both polynomials are monic, they are equal. D12 then gives the degree identity. Squarefreeness makes the normalized factors noduplicate, and D8 makes the map from factors to second components injective, so the second components are also noduplicate. The reference results `GlobalTheory.T.harishChandraProductList_isCharacter_and_perm_invariant` and `GlobalTheory.T.characterPairing_harishChandra_cuspidal_mackey` show that `hcL` of the second components is a character and has self-inner-product `1`; the criterion in `GlobalTheory.T.character_decomposition_and_classFunction_expansion` then gives irreducibility. For the set equality, any other label list for the same `f` has the same normalized factors as multiset. Using `GlobalTheory.T.cuspidalCharacter_label_unique_GLn` together with `Green`, each second component is forced to be `s` of its first component. Hence the second components are a permutation of those from `Q`, and permutation invariance identifies their `hcL` functions. If the irreducible character differed from this `hcL`, orthogonality of irreducible characters would make the required inner product zero, contradicting `HasLabel`; so it must equal `hcL`. Conversely, `hcL` itself is irreducible and has label `f` via `Q`, with self-inner-product `1`.
+Because $g$ is prime, $F[X]$ is a unique factorization domain. Each first component is monic irreducible, and the product has nonzero constant coefficient, hence is nonzero. In a unique factorization domain with monic normalization, the normalized factors of a product of monic irreducibles are exactly those irreducibles counted with multiplicity. This gives the asserted equality of multisets.
 
-D18. `GlobalTheory.GLq.Label.label_main`
+<!-- lean: GlobalTheory.GLq.Label.label_unique -->
+**Theorem 14 (Uniqueness of labels).** Let $g\ge5$, let $L$ be a label datum, let $n\ge0$, and let $\chi:G_n\to\mathbb C$ be an irreducible character. If $f$ and $f'$ are both labels for $\chi$, then $f=f'$.
 
-For every prime `g`, every `L : LabelDatum g`, if `5 ≤ g` and `Green` holds, then for every `n : ℕ` the following three statements hold.
-
-1. For every function `χ : Gn g n → ℂ`, if `χ` is irreducible, then there exists a unique polynomial `f : (ZMod g)[X]` such that
-
-$$
-\operatorname{HasLabel} L \chi f.
-$$
-
-2. For every `χ : Gn g n → ℂ` and every polynomial `f : (ZMod g)[X]`, if
+Choose lists $\mathcal Q$ and $\mathcal Q'$ witnessing that $f$ and $f'$ are labels for $\chi$. Let $H_{\mathcal Q}$ and $H_{\mathcal Q'}$ be their Harish-Chandra product characters on $G_n$. The label conditions give
 
 $$
-\operatorname{HasLabel} L \chi f,
+\langle \chi,H_{\mathcal Q}\rangle_{G_n}\ne0,
+\qquad
+\langle \chi,H_{\mathcal Q'}\rangle_{G_n}\ne0.
 $$
 
-then
+By the imported Harish-Chandra product theorem, these product characters are characters. Since $\chi$ is irreducible, Theorem 5 gives
 
 $$
-f\text{ is monic},\qquad f.\operatorname{natDegree}=n,\qquad f.\operatorname{coeff}(0)\ne 0.
+\langle H_{\mathcal Q},H_{\mathcal Q'}\rangle_{G_n}\ne0.
 $$
 
-3. For every polynomial `f : (ZMod g)[X]`, if `f` is monic, `f.natDegree=n`, `f.coeff(0)≠0`, and `f` is squarefree, then there exists a list `Q` of pairs `((ZMod g)[X] × Pc g)` satisfying exactly the four conclusions of D17: every member of `Q` is a cusp of `L` with the stated identity value, the multiset of first components is the multiset of normalized factors of `f`, the total degree of the second components is `n`, and the set of irreducible characters with label `f` is the singleton set consisting of `hcL` applied to the second components of `Q` at degree `n`.
+The imported Mackey permutation theorem for Harish-Chandra products states that for two lists of cuspidal parameters of the same total degree $n$, if the inner product of their Harish-Chandra product characters is nonzero, then the two lists are permutations of one another. Hence the lists of second projections of $\mathcal Q$ and $\mathcal Q'$ are permutations. By Theorem 9, which uses $g\ge5$, the first components are obtained by applying the label polynomial to the second components. Permuting a list does not change the product, so $f=f'$.
 
-The proof of the first statement uses D15 for existence and D14 for uniqueness. The proof of the second statement unpacks a `HasLabel` witness, applies D12 to the witnessing list to obtain monicity, the degree identity, and nonzero constant coefficient, and combines the degree identity with the degree condition in `HasLabel`. The third statement is exactly D17.
+<!-- lean: GlobalTheory.GLq.Label.label_exists -->
+**Theorem 15 (Existence of labels).** Let $g\ge5$, let $L$ be a label datum, and assume Green. For every $n\ge0$ and every irreducible character $\chi:G_n\to\mathbb C$, there exists a polynomial $f$ which is a label for $\chi$.
+
+The imported existence theorem for Harish-Chandra pairings says that every irreducible character $\chi$ of $G_n$ admits a finite list $C$ of cuspidal parameters of total degree $n$ such that
+
+$$
+\langle \chi,H_C\rangle_{G_n}\ne0.
+$$
+
+Write each $c\in C$ as $c=(d,\xi)$. Since $\xi$ is cuspidal, Green's surjectivity clause gives a prime-labelled polynomial $P$ of degree $d$ with $\xi=\tau_d(P)$. Then Green's first clause shows that $P$ is a cusp polynomial for $\xi$. Consequently the existential condition in the definition of $\operatorname{lab}(L,c)$ is satisfied, and the chosen polynomial $\operatorname{lab}(L,c)$ is itself a cusp polynomial for $\xi$. Form the list $\mathcal Q$ consisting of the pairs $(\operatorname{lab}(L,c),c)$ for $c\in C$. Each first component is a cusp polynomial for its second component, the total degree is $n$, and the second projections are exactly the list $C$. Let $f$ be the product of the first components. The Harish-Chandra product character associated to $\mathcal Q$ is $H_C$, so the pairing with $\chi$ is nonzero. Therefore $f$ is a label for $\chi$. Green is used to attach a prime polynomial to each cuspidal character $\xi$ occurring in $C$.
+
+<!-- lean: GlobalTheory.GLq.Label.exists_section -->
+**Theorem 16 (Global section from Green).** Let $L$ be a label datum and assume Green. Then there exists a choice $t$, assigning to every polynomial $P\in F[X]$ a function $t(P):G_{\deg P}\to\mathbb C$, such that for every prime-labelled polynomial $P$,
+
+$$
+P\text{ is a cusp polynomial for }t(P),
+\qquad
+t(P)(1)=\prod_{i=1}^{\deg P-1}(g^i-1).
+$$
+
+Indeed, Green gives for every positive $d$ a map $\tau_d$ from polynomials to functions on $G_d$ satisfying the cusp-polynomial and identity-value conditions on prime-labelled polynomials. Set $t(P)=\tau_{\deg P}(P)$ when $\deg P>0$, and set $t(P)$ to be the zero function when $\deg P=0$. A prime-labelled polynomial is irreducible, hence nonconstant, so its degree is positive. The required properties follow from Green.
+
+<!-- lean: GlobalTheory.GLq.Label.squarefree_series -->
+**Theorem 17 (Squarefree labels).** Let $g\ge5$, let $L$ be a label datum, assume Green, let $n\ge0$, and let $f\in F[X]$ be monic of degree $n$, with nonzero constant coefficient, and squarefree. Then there exists a finite list $\mathcal Q$ of pairs $(P,c)$ such that:
+
+1. for every $(P,c)\in\mathcal Q$, the polynomial $P$ is a cusp polynomial for $c$, and if $c=(d,\xi)$, then
+
+$$
+\xi(1)=\prod_{i=1}^{d-1}(g^i-1);
+$$
+
+2. the multiset of first components of $\mathcal Q$ equals the normalized factor multiset of $f$;
+3. the total degree of the second components of $\mathcal Q$ is $n$;
+4. the set of irreducible characters $\chi:G_n\to\mathbb C$ satisfying that $f$ is a label for $\chi$ is exactly the singleton consisting of the Harish-Chandra product character $H_{\mathcal Q}$.
+
+For the proof, choose the section $t$ of Theorem 16. Let $l$ be the list of normalized factors of $f$. Since $f$ is monic, $f\ne0$, and the product of the normalized factors of $f$ is $f$; since $f$ is squarefree, $l$ has no repetitions. Each factor $P$ in $l$ is monic and irreducible, and because the constant coefficient of $f$ is nonzero, the constant coefficient of $P$ is nonzero. Hence every $P$ in $l$ is prime-labelled of its own degree. By Theorem 16, $P$ is a cusp polynomial for $t(P)$. Put $\kappa(P)=(\deg P,t(P))$ and let $\mathcal Q$ be the list of pairs $(P,\kappa(P))$ as $P$ ranges over $l$. Then condition 1 follows from Theorem 16, and condition 2 holds by construction. The product of the first components is the product of the normalized factors, hence equals $f$ because both are monic and associated. Theorem 12 then gives
+
+$$
+\deg\Bigl(\prod_{(P,\kappa(P))\in\mathcal Q}P\Bigr)
+=
+\sum_{(P,\kappa(P))\in\mathcal Q}\deg(\kappa(P))
+=
+\deg f=n,
+$$
+
+which is condition 3. Since $f$ is monic, $f\ne0$, and squarefreeness ensures that $l$ has no repetitions. By Theorem 8, using $g\ge5$, the assignment $P\mapsto\kappa(P)$ is injective on $l$, so the second components in $\mathcal Q$ have no repetitions. The imported Harish-Chandra criterion says that a cuspidal list with no repeated entries has self-pairing $1$; the standard character criterion then implies that $H_{\mathcal Q}$ is irreducible.
+
+Now let $\chi:G_n\to\mathbb C$ be irreducible and suppose $f$ is a label for $\chi$. Choose a witnessing list $\mathcal Q'$. Each first component of $\mathcal Q'$ is prime-labelled, and the product of the first components is $f$. By Theorem 13 applied to $\mathcal Q'$, the multiset of first components of $\mathcal Q'$ is the normalized factor multiset of its product, which is $f$; hence it equals the multiset of first components of $\mathcal Q$. For each first component $P$, the cusp parameter paired with $P$ is forced to be $\kappa(P)$ by the imported uniqueness of cuspidal labels, using $g\ge5$ and Green. Therefore the second projections of $\mathcal Q'$ are a permutation of those of $\mathcal Q$. Permutation invariance of Harish-Chandra products gives $H_{\mathcal Q'}=H_{\mathcal Q}$. The label condition yields
+
+$$
+\langle \chi,H_{\mathcal Q}\rangle_{G_n}\ne0.
+$$
+
+If $\chi\ne H_{\mathcal Q}$, orthogonality of distinct irreducible characters would force the pairing to be zero, a contradiction. Hence $\chi=H_{\mathcal Q}$. Conversely, $H_{\mathcal Q}$ is irreducible and $f$ is a label for $H_{\mathcal Q}$ using the list $\mathcal Q$ and the nonzero self-pairing. This proves condition 4.
+
+<!-- lean: GlobalTheory.GLq.Label.label_main -->
+**Theorem 18 (Main theorem: existence and uniqueness of labels).** Let $g$ be prime, let $L$ be a label datum, assume $g\ge5$, and assume Green. For every $n\ge0$:
+
+1. every irreducible character $\chi:G_n\to\mathbb C$ has a unique label $f$;
+2. for every $\chi:G_n\to\mathbb C$ and every polynomial $f$, if $f$ is a label for $\chi$, then $f$ is monic, has degree $n$, and has nonzero constant coefficient;
+3. for every monic polynomial $f\in F[X]$ of degree $n$ with nonzero constant coefficient which is squarefree, there exists a finite list $\mathcal Q$ of pairs $(P,c)$ such that each $P$ is a cusp polynomial for $c$, if $c=(d,\xi)$ then
+
+$$
+\xi(1)=\prod_{i=1}^{d-1}(g^i-1),
+$$
+
+the multiset of first components is the normalized factor multiset of $f$, the total degree of the second components is $n$, and the set of irreducible characters $\chi$ for which $f$ is a label is exactly the singleton consisting of the Harish-Chandra product character $H_{\mathcal Q}$.
+
+Part 1 is the combination of Theorem 15, which gives existence, and Theorem 14, which gives uniqueness; here $g\ge5$, Green, and irreducibility of $\chi$ are used. For part 2, choose a list $\mathcal Q$ witnessing that $f$ is a label for $\chi$. Theorem 12 shows that the product of the first components is monic and has nonzero constant coefficient. The defining condition of a label also gives that the total degree of the second components is $n$, so the degree of the product is $n$; hence $f$ has the stated properties. Part 3 is precisely Theorem 17, with the hypotheses of monicity, degree $n$, nonzero constant coefficient, and squarefreeness used as there.

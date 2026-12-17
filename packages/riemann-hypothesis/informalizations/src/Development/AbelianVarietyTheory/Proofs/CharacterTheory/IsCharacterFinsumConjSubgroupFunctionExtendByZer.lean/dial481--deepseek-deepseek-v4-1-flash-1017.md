@@ -1,279 +1,296 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/CharacterTheory/IsCharacterFinsumConjSubgroupFunctionExtendByZer.lean"
-declarations: ["GlobalTheory.BI.cosetCocycle_mem", "GlobalTheory.BI.cosetCocycle", "GlobalTheory.BI.cosetCocycle_one", "GlobalTheory.BI.cosetCocycle_mul", "GlobalTheory.BI.inv_smul_eq_iff_conj_mem"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "99e618054923a9b7c89c3662212abf66ba584f0913a619273ff99db21ff6cad6", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 7, "undecided": 1, "verified": 5, "wrong": 1}
 ---
 
-# Setting
+# Mathematical Exposition
 
-This module lies in the namespace `GlobalTheory.BI` and in a noncomputable section. All named types occurring below lie in `Type` (not in a higher universe). For D1–D6 there is an implicit ambient group type $G$ in `Type` with group structure, and an explicit subgroup $H \le G$. The quotient $G \sslash H$ is the quotient type of left cosets of $H$ in $G$; no normality of $H$ is assumed. It carries the left action of $G$ by multiplication, so $g \bullet q$ means the coset represented by $g q$. For $q : G \sslash H$, the notation $q.\mathrm{out}$ denotes a chosen representative in $G$ of the coset $q$.
-
-The reference declarations `GlobalTheory.BI.IsChar` and `GlobalTheory.BI.ext0` are used below as in the reference material. The notation $\sum^{f}$ denotes a finite sum; in D7 the quotient is finite because $G$ is finite.
-
-## D1. `GlobalTheory.BI.cosetCocycle_mem` (theorem)
-
-Parameters: $G$ is implicit with `[Group G]`; $H$ is an explicit subgroup of $G$; $g : G$ and $q : G \sslash H$ are explicit.
-
-The theorem states, for every $g : G$ and every coset $q : G \sslash H$,
+Let $G$ be a finite group and let $H\le G$. The main result of this module is the following character-theoretic construction. Suppose $K$ and $L$ are fields, $L$ is a $K$-algebra with structure map $\iota:K\to L$, and $\psi:H\to L$ is a $K$-character of $H$. Then the function on $G$ defined by the finite orbit sum
 
 $$
-q.\mathrm{out}^{-1}\cdot g \cdot (g^{-1}\bullet q).\mathrm{out}\in H.
+\chi(g)=\sum_{q\in G/H} E_H(\psi)\bigl(r(q)^{-1}g\,r(q)\bigr)
 $$
 
-Proof: first show that the class of $g^{-1} q.\mathrm{out}$ equals the class of $(g^{-1}\bullet q).\mathrm{out}$. This follows from the definition of the quotient action and the representative property of `.out`. Applying the quotient equality criterion `QuotientGroup.eq` gives
+is a $K$-character of $G$, where $q$ ranges over the left coset space $G/H$, $r(q)$ is a chosen representative of the coset $q$, and $E_H(\psi):G\to L$ is the extension of $\psi$ by zero off $H$. The central idea is to construct an induced representation of $G$ from a representation of $H$ using a coset cocycle, and then to compute its character by a block-permutation trace formula. The orbit sum is exactly the scalar extension of that induced character.
+
+Throughout, $G/H$ denotes the space of left cosets of $H$, and $G$ acts on $G/H$ by left multiplication. For each coset $q\in G/H$, choose a representative $r(q)\in G$ with $r(q)H=q$.
+
+For a group $\Gamma$, a field $K$, and a finite-dimensional $K$-vector space $V$, a $K$-representation $\rho$ of $\Gamma$ on $V$ is a group homomorphism $\rho:\Gamma\to \operatorname{GL}_K(V)$, and its character is the function $g\mapsto \operatorname{tr}(\rho(g))$. A function $\chi:\Gamma\to L$ is a $K$-character if there exist a natural number $n$ and a $K$-representation $\rho$ of $\Gamma$ on $K^n$ such that
 
 $$
-(g^{-1} q.\mathrm{out})^{-1}(g^{-1}\bullet q).\mathrm{out}\in H,
+\chi(g)=\iota(\operatorname{tr}\rho(g))
 $$
 
-which after associativity and inverse simplification is the required element.
-
-## D2. `GlobalTheory.BI.cosetCocycle` (def)
-
-Parameters: $G$ is implicit with `[Group G]`; $H$ is an explicit subgroup of $G$; $g : G$ and $q : G \sslash H$ are explicit.
-
-For each $g : G$ and $q : G \sslash H$, the definition assigns an element
+for every $g\in\Gamma$. For a subgroup $H\le G$ and a function $\psi:H\to L$, the zero extension $E_H(\psi):G\to L$ is defined by
 
 $$
-\operatorname{cosetCocycle}_H(g,q)\in H
+E_H(\psi)(g)=
+\begin{cases}
+\psi(g), & g\in H,\\
+0, & g\notin H.
+\end{cases}
 $$
 
-whose underlying element of $G$ is
+## The coset cocycle
+
+For $g\in G$ and $q\in G/H$, define
 
 $$
-q.\mathrm{out}^{-1}\cdot g \cdot (g^{-1}\bullet q).\mathrm{out}.
+a(g,q)=r(q)^{-1}g\,r(g^{-1}q).
 $$
 
-The membership in $H$ is supplied by D1. The definition is noncomputable, since it uses chosen coset representatives.
+<!-- lean: GlobalTheory.BI.cosetCocycle_mem -->
+**Lemma.** For every $g\in G$ and $q\in G/H$, the element $a(g,q)$ belongs to $H$.
 
-## D3. `GlobalTheory.BI.cosetCocycle_one` (theorem)
-
-Parameters: $G$ is implicit with `[Group G]`; $H$ is an explicit subgroup of $G$; $q : G \sslash H$ is explicit.
-
-The theorem states that for every $q : G \sslash H$,
+Indeed, the elements $g^{-1}r(q)$ and $r(g^{-1}q)$ represent the same left coset, because
 
 $$
-\operatorname{cosetCocycle}_H(1,q)=1,
+g^{-1}r(q)H=g^{-1}q=r(g^{-1}q)H.
 $$
 
-where the first $1$ is the identity of $G$ and the right-hand $1$ is the identity of $H$.
-
-Proof: use extensionality for elements of the subgroup $H$, reducing to an equality in $G$. Expanding the definition of `cosetCocycle`, the identity action $1^{-1}\bullet q=q$ and multiplication by $1$ reduce the underlying element to $q.\mathrm{out}^{-1}q.\mathrm{out}=1$.
-
-## D4. `GlobalTheory.BI.cosetCocycle_mul` (theorem)
-
-Parameters: $G$ is implicit with `[Group G]`; $H$ is an explicit subgroup of $G$; $a,b : G$ and $q : G \sslash H$ are explicit.
-
-The theorem states that for all $a,b : G$ and $q : G \sslash H$,
+For left cosets, $xH=yH$ is equivalent to $x^{-1}y\in H$. Hence
 
 $$
-\operatorname{cosetCocycle}_H(ab,q)
-=
-\operatorname{cosetCocycle}_H(a,q)\,
-\operatorname{cosetCocycle}_H(b,a^{-1}\bullet q),
+(g^{-1}r(q))^{-1}r(g^{-1}q)=r(q)^{-1}g\,r(g^{-1}q)\in H.
 $$
 
-with multiplication on the right taken in the subgroup $H$.
+Thus $a(g,q)\in H$.
 
-Proof: use extensionality for elements of $H$, reducing to an equality in $G$. Expanding both sides, the middle factor involving the representative of $a^{-1}\bullet q$ cancels. The remaining equality uses $(ab)^{-1}=b^{-1}a^{-1}$ and the compatibility of the left action with multiplication, so that $(ab)^{-1}\bullet q=b^{-1}\bullet(a^{-1}\bullet q)$, followed by associativity.
-
-## D5. `GlobalTheory.BI.inv_smul_eq_iff_conj_mem` (theorem)
-
-Parameters: $G$ is implicit with `[Group G]`; $H$ is an explicit subgroup of $G$; $g : G$ and $q : G \sslash H$ are explicit.
-
-The theorem states, for all $g : G$ and $q : G \sslash H$,
+<!-- lean: GlobalTheory.BI.cosetCocycle -->
+This lemma allows us to define the coset cocycle $c_H(g,q)\in H$ by
 
 $$
-g^{-1}\bullet q=q
+c_H(g,q)=r(q)^{-1}g\,r(g^{-1}q).
+$$
+
+<!-- lean: GlobalTheory.BI.cosetCocycle_one -->
+**Lemma.** For every $q\in G/H$,
+
+$$
+c_H(1,q)=1.
+$$
+
+Indeed, $1^{-1}q=q$, so
+
+$$
+c_H(1,q)=r(q)^{-1}\,1\,r(q)=1.
+$$
+
+<!-- lean: GlobalTheory.BI.cosetCocycle_mul -->
+**Lemma.** For all $a,b\in G$ and $q\in G/H$,
+
+$$
+c_H(ab,q)=c_H(a,q)\,c_H(b,a^{-1}q).
+$$
+
+Using the definition and $(ab)^{-1}q=b^{-1}a^{-1}q$, the left-hand side is
+
+$$
+r(q)^{-1}ab\,r(b^{-1}a^{-1}q).
+$$
+
+The right-hand side is
+
+$$
+r(q)^{-1}a\,r(a^{-1}q)\cdot r(a^{-1}q)^{-1}b\,r(b^{-1}a^{-1}q),
+$$
+
+and the middle terms cancel.
+
+<!-- lean: GlobalTheory.BI.inv_smul_eq_iff_conj_mem -->
+**Lemma.** For every $g\in G$ and $q\in G/H$,
+
+$$
+g^{-1}q=q
 \quad\Longleftrightarrow\quad
-q.\mathrm{out}^{-1}\cdot g\cdot q.\mathrm{out}\in H.
+r(q)^{-1}g\,r(q)\in H.
 $$
 
-Proof: express $g^{-1}\bullet q$ as the class of $g^{-1}q.\mathrm{out}$, and express $q$ as the class of $q.\mathrm{out}$. Equality of these two quotient classes is then translated by the quotient equality criterion into membership of
+Indeed, $g^{-1}q=q$ is equivalent to
 
 $$
-(g^{-1}q.\mathrm{out})^{-1}q.\mathrm{out}
+g^{-1}r(q)H=r(q)H.
+$$
+
+By the left-coset equality criterion, this is equivalent to
+
+$$
+(g^{-1}r(q))^{-1}r(q)=r(q)^{-1}g\,r(q)\in H.
+$$
+
+In particular, when $g^{-1}q=q$, the cocycle value satisfies
+
+$$
+c_H(g,q)=r(q)^{-1}g\,r(q)
+$$
+
+as an element of $H$, because $r(g^{-1}q)=r(q)$.
+
+## A trace formula for block permutations
+
+The proof of the main theorem uses the following auxiliary trace computation.
+
+*Lemma.* Let $X$ be a finite set, let $U$ be a finite-dimensional $K$-vector space, let $\pi:X\to X$ be a map, and for each $x\in X$ let $A_x:U\to U$ be a $K$-linear endomorphism. Define a $K$-linear endomorphism $F$ of the function space $U^X$ by
+
+$$
+(Ff)(x)=A_x\bigl(f(\pi(x))\bigr).
+$$
+
+Then
+
+$$
+\operatorname{tr}(F)
 =
-q.\mathrm{out}^{-1}g\,q.\mathrm{out}
+\sum_{\substack{x\in X\\ \pi(x)=x}}
+\operatorname{tr}(A_x).
 $$
 
-in $H$.
-
-## D6. `GlobalTheory.BI.cosetIndRep` (def)
-
-Parameters: $G$ is implicit with `[Group G]`; $H$ is an explicit subgroup of $G$; $K$ and $W$ are implicit types in `Type`; `[Field K]`, `[AddCommGroup W]`, and `[Module K W]` are implicit typeclass assumptions; $\sigma$ is an explicit representation of $H$ over $K$ on $W$.
-
-The definition constructs a representation
+Indeed, $U^X$ decomposes as the direct sum of the coordinate blocks $U_x$, where $U_x$ consists of functions supported at $x$. For each $x$, let $B_x$ be the operator sending $f$ to the function whose value at $y$ is $A_x(f(\pi(x)))$ if $y=x$, and $0$ otherwise. Then $F=\sum_x B_x$. Let $j_x:U\to U^X$ be the inclusion of the $x$-th coordinate, so that $(j_x u)(y)=u$ if $y=x$ and $0$ otherwise, and let $\varepsilon_y:U^X\to U$ be evaluation at $y$. Then
 
 $$
-\operatorname{cosetIndRep}_H(\sigma)
+B_x=j_x\circ A_x\circ\varepsilon_{\pi(x)},
 $$
 
-of $G$ over $K$ on the function space $G \sslash H \to W$, with pointwise additive group and $K$-module structure.
-
-For $g : G$, the associated linear map sends a function $f : G \sslash H \to W$ to the function whose value at $q : G \sslash H$ is
+where $\varepsilon_{\pi(x)}$ is applied first, then $A_x$, then $j_x$. By cyclic invariance of trace,
 
 $$
-\sigma\!\left(\operatorname{cosetCocycle}_H(g,q)\right)
-\bigl(f(g^{-1}\bullet q)\bigr).
+\operatorname{tr}(B_x)
+=
+\operatorname{tr}\bigl(A_x\circ\varepsilon_{\pi(x)}\circ j_x\bigr).
 $$
 
-Equivalently, at each coset $q$, it applies the linear map $\sigma$ of the cocycle value to the $q$-component after shifting by $g^{-1}$.
+The composite $\varepsilon_{\pi(x)}\circ j_x:U\to U$ is the identity when $\pi(x)=x$, and is zero otherwise. Therefore $\operatorname{tr}(B_x)=\operatorname{tr}(A_x)$ when $\pi(x)=x$, and $\operatorname{tr}(B_x)=0$ otherwise.
 
-The representation laws are checked pointwise:
+## The induced representation
 
-- For the identity of $G$, the value at $q$ is $\sigma(\operatorname{cosetCocycle}_H(1,q))(f(q))=f(q)$, using D3 and the identity law of $\sigma$.
-- For $a,b : G$, the value at $q$ of the action of $ab$ is
-  
-
-$$
-\sigma(\operatorname{cosetCocycle}_H(ab,q))(f((ab)^{-1}\bullet q)).
-$$
-
-  Using D4, this becomes
-  
+<!-- lean: GlobalTheory.BI.cosetIndRep -->
+Let $V$ be a $K$-vector space and let $\sigma$ be a $K$-representation of $H$ on $V$. Define, for each $g\in G$, a linear endomorphism $T_g$ of the function space $V^{G/H}$ by
 
 $$
-\sigma(\operatorname{cosetCocycle}_H(a,q))\Bigl(
-  \sigma(\operatorname{cosetCocycle}_H(b,a^{-1}\bullet q))
-  \bigl(f((ab)^{-1}\bullet q)\bigr)\Bigr),
+(T_g f)(q)=\sigma(c_H(g,q))\bigl(f(g^{-1}q)\bigr).
 $$
 
-  and since $(ab)^{-1}\bullet q=b^{-1}\bullet(a^{-1}\bullet q)$, this is the value of the action of $a$ applied to the action of $b$ on $f$. Thus the multiplication law holds.
-
-No finite-dimensionality assumption on $W$ is used in this definition.
-
-## D7. `GlobalTheory.BI.isChar_finsum_conj_ext0_of_isChar` (theorem)
-
-Parameters: $K,L$ are explicit types in `Type`; `[Field K]`, `[Field L]`, `[Algebra K L]` are implicit typeclass assumptions; $G$ is an explicit type in `Type`; `[Group G]` and `[Finite G]` are implicit typeclass assumptions; $H$ is an explicit subgroup of $G$; $\psi : H \to L$ is explicit. The hypothesis `IsChar K L ψ` is an explicit implication premise.
-
-The theorem states that if $\psi$ is a character over $K,L$, then the function
+Then $T$ is a representation of $G$ on $V^{G/H}$. For $g=1$, the identity $c_H(1,q)=1$ gives
 
 $$
-g \mapsto \sum_{q : G \sslash H}^{f}
-\operatorname{ext0}_H(\psi)\!\left(q.\mathrm{out}^{-1}\cdot g\cdot q.\mathrm{out}\right)
+(T_1f)(q)=\sigma(1)\bigl(f(q)\bigr)=f(q).
 $$
 
-is also a character over $K,L$. More precisely,
+For $a,b\in G$, applying $T_b$ first and then $T_a$, we get
 
 $$
-\operatorname{IsChar}_{K,L}(\psi)
-\implies
-\operatorname{IsChar}_{K,L}\left(
-g \mapsto \sum_{q : G \sslash H}^{f}
-\operatorname{ext0}_H(\psi)(q.\mathrm{out}^{-1}g\,q.\mathrm{out})
-\right).
+(T_a(T_bf))(q)
+=
+\sigma(c_H(a,q))\sigma(c_H(b,a^{-1}q))
+\bigl(f(b^{-1}a^{-1}q)\bigr).
 $$
 
-Here the first `IsChar` is for the group $H$, and the second is for the group $G$. The sum is finite because $G$ is finite.
-
-Proof outline:
-
-1. Unpack $\operatorname{IsChar}_{K,L}(\psi)$: there exist a natural number $n$ and a representation
-   
+Using multiplicativity of $\sigma$ and the cocycle identity
 
 $$
-\sigma : \operatorname{Representation}_K(H,\operatorname{Fin} n \to K)
+c_H(ab,q)=c_H(a,q)c_H(b,a^{-1}q),
 $$
 
-   such that for every $h : H$,
-   
+this becomes
 
 $$
-\psi(h)=\operatorname{algebraMap}_{K,L}\bigl(\operatorname{trace}_K(\sigma(h))\bigr).
+\sigma(c_H(ab,q))\bigl(f((ab)^{-1}q)\bigr)
+=
+(T_{ab}f)(q).
 $$
 
-2. Form the induced representation
-   
+Thus $T_{ab}=T_a\circ T_b$, with $T_b$ applied first.
+
+## The induced character sum
+
+<!-- lean: GlobalTheory.BI.isChar_finsum_conj_ext0_of_isChar -->
+Now let $G$ be finite, let $K,L$ be fields with $L$ a $K$-algebra with structure map $\iota:K\to L$, and let $\psi:H\to L$ be a $K$-character. We prove that
 
 $$
-\tau=\operatorname{cosetIndRep}_H(\sigma)
+\chi(g)=\sum_{q\in G/H} E_H(\psi)\bigl(r(q)^{-1}g\,r(q)\bigr)
 $$
 
-   of $G$ on $G \sslash H \to (\operatorname{Fin} n \to K)$. Since $G$ is finite, the quotient is finite, so this representation space is finite-dimensional over $K$.
+is a $K$-character of $G$.
 
-3. Apply the reference theorem `GlobalTheory.BI.isChar_and_isIrrChar_of_rep` to $\tau$. Only its first component is used: it gives a natural number $m$ and a representation
-   
-
-$$
-\rho : \operatorname{Representation}_K(G,\operatorname{Fin} m \to K)
-$$
-
-   such that for every $g : G$,
-   
+Since $\psi$ is a $K$-character, there exist a natural number $n$ and a $K$-representation $\sigma$ of $H$ on $K^n$ such that
 
 $$
-\operatorname{algebraMap}_{K,L}\bigl(\tau.\mathrm{character}(g)\bigr)
-   =
-   \operatorname{algebraMap}_{K,L}\bigl(\rho.\mathrm{character}(g)\bigr).
+\psi(h)=\iota(\operatorname{tr}\sigma(h))
 $$
 
-4. Compute $\tau.\mathrm{character}(g)$. The linear map $\tau(g)$ on functions $G \sslash H \to (\operatorname{Fin} n \to K)$ is a block permutation map: at coset $q$, it applies the linear map $\sigma(\operatorname{cosetCocycle}_H(g,q))$ to the component at $g^{-1}\bullet q$. An auxiliary trace formula for such block permutation maps says that its trace is the sum, over cosets fixed by $q\mapsto g^{-1}\bullet q$, of the trace of the corresponding block, and is zero on non-fixed cosets. Hence
-   
+for every $h\in H$. Form the induced representation $T$ of $G$ on $V=(K^n)^{G/H}$. Because $G$ is finite, the coset space $G/H$ is finite, so $V$ is finite-dimensional. Hence the scalar extension $g\mapsto \iota(\operatorname{tr}(T_g))$ is a $K$-character of $G$. Thus there exist a natural number $m$ and a $K$-representation $\rho$ of $G$ on $K^m$ such that
 
 $$
-\tau.\mathrm{character}(g)
-   =
-   \sum_{q : G \sslash H}
-   \begin{cases}
-   \operatorname{trace}_K\!\left(\sigma(\operatorname{cosetCocycle}_H(g,q))\right),&
-   g^{-1}\bullet q=q,\\
-   0,& g^{-1}\bullet q\ne q.
-   \end{cases}
+\iota(\operatorname{tr}(T_g))=\iota(\operatorname{tr}\rho(g))
 $$
 
-5. Compare the two sides after applying $\operatorname{algebraMap}_{K,L}$ and distributing over the finite sum. For each $q : G \sslash H$:
+for all $g\in G$.
 
-   - If $g^{-1}\bullet q=q$, then D5 gives
-     
-
-$$
-q.\mathrm{out}^{-1}g\,q.\mathrm{out}\in H.
-$$
-
-     In this case the subgroup element represented by $q.\mathrm{out}^{-1}g\,q.\mathrm{out}$ is exactly $\operatorname{cosetCocycle}_H(g,q)$, because $(g^{-1}\bullet q).\mathrm{out}=q.\mathrm{out}$. Therefore
-     
+It remains to identify $\iota(\operatorname{tr}(T_g))$ with the orbit sum. Fix $g\in G$. For $q\in G/H$, set
 
 $$
-\operatorname{ext0}_H(\psi)(q.\mathrm{out}^{-1}g\,q.\mathrm{out})
-     =
-     \psi(\operatorname{cosetCocycle}_H(g,q)),
+\pi_g(q)=g^{-1}q,
+\qquad
+A_{g,q}=\sigma(c_H(g,q)).
 $$
 
-     which by the choice of $\sigma$ equals
-     
+Then
 
 $$
-\operatorname{algebraMap}_{K,L}\!\left(
-     \operatorname{trace}_K(\sigma(\operatorname{cosetCocycle}_H(g,q)))
-     \right).
+(T_gf)(q)=A_{g,q}\bigl(f(\pi_g(q))\bigr).
 $$
 
-   - If $g^{-1}\bullet q\ne q$, then by the contrapositive of D5,
-     
+Applying the block-permutation trace lemma with $X=G/H$, $U=K^n$, $\pi=\pi_g$, and $A_q=A_{g,q}$, we obtain
 
 $$
-q.\mathrm{out}^{-1}g\,q.\mathrm{out}\notin H.
+\operatorname{tr}(T_g)
+=
+\sum_{\substack{q\in G/H\\ g^{-1}q=q}}
+\operatorname{tr}\bigl(\sigma(c_H(g,q))\bigr).
 $$
 
-     Hence $\operatorname{ext0}_H(\psi)$ vanishes at this element, and the corresponding conditional trace term is also zero.
-
-6. Therefore, for every $g : G$,
-   
+Now compare each term with the zero extension $E_H(\psi)$. If $g^{-1}q=q$, then $r(q)^{-1}g\,r(q)\in H$ by the fixed-coset lemma, and $c_H(g,q)=r(q)^{-1}g\,r(q)$. Hence
 
 $$
-\sum_{q : G \sslash H}^{f}
-   \operatorname{ext0}_H(\psi)(q.\mathrm{out}^{-1}g\,q.\mathrm{out})
-   =
-   \operatorname{algebraMap}_{K,L}\bigl(\tau.\mathrm{character}(g)\bigr)
-   =
-   \operatorname{algebraMap}_{K,L}\bigl(\rho.\mathrm{character}(g)\bigr).
+E_H(\psi)\bigl(r(q)^{-1}g\,r(q)\bigr)
+=
+\psi(c_H(g,q))
+=
+\iota\bigl(\operatorname{tr}\sigma(c_H(g,q))\bigr).
 $$
 
-   Thus the displayed function is indeed a character, witnessed by the representation $\rho$.
+If $g^{-1}q\neq q$, then $r(q)^{-1}g\,r(q)\notin H$, so
+
+$$
+E_H(\psi)\bigl(r(q)^{-1}g\,r(q)\bigr)=0,
+$$
+
+and such $q$ do not occur in the trace sum. Therefore
+
+$$
+\chi(g)
+=
+\sum_{\substack{q\in G/H\\ g^{-1}q=q}}
+\iota\bigl(\operatorname{tr}\sigma(c_H(g,q))\bigr)
+=
+\iota\Bigl(
+\sum_{\substack{q\in G/H\\ g^{-1}q=q}}
+\operatorname{tr}\sigma(c_H(g,q))
+\Bigr)
+=
+\iota\bigl(\operatorname{tr}(T_g)\bigr),
+$$
+
+using additivity of the algebra map $\iota$ and the trace formula. Combining this identity with the choice of $\rho$ gives
+
+$$
+\chi(g)=\iota(\operatorname{tr}\rho(g))
+$$
+
+for all $g\in G$. Thus $\chi$ is a $K$-character of $G$.

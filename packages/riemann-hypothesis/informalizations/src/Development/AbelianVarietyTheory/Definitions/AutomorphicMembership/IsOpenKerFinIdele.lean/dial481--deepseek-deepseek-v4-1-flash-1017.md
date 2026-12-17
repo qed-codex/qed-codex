@@ -1,428 +1,448 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Definitions/AutomorphicMembership/IsOpenKerFinIdele.lean"
-declarations: ["GlobalTheory.CuspRep.eq_one_of_pow_near", "GlobalTheory.CuspRep.isOpen_ker_finIdele", "GlobalTheory.CuspRep.expU", "GlobalTheory.CuspRep.expU_add", "GlobalTheory.CuspRep.expU_zero", "GlobalTheory.CuspRep.unit_ne_zero", "GlobalTheory.CuspRep.expU_log", "GlobalTheory.CuspRep.continuous_expU", "GlobalTheory.CuspRep.exists_bound"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "e1edd01fe228e0cf2d14984ff01965a142c54d5d9df0809d6df991079676c098", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 15, "undecided": 5, "verified": 9, "wrong": 1}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a noncomputable section in the namespace `GlobalTheory.CuspRep`. It uses the usual complex numbers `ℂ`, the unit group `ℂˣ`, the principal complex exponential and logarithm `Complex.exp` and `Complex.log`, and the complex modulus norm. It opens the number-field, Dedekind-domain, and topology namespaces, and uses the `ContDiff` notation.
+The main result is the openness of the kernel of a continuous multiplicative character on the finite idele group of a number field. The central idea is to construct, using the finite-adele topology, a multiplicative neighborhood of the identity so small that every power of each of its elements is mapped close to $1$; an elementary power-near-one lemma then forces the character to be trivial on that neighborhood. The rest of the module gives a local exponential-linear description of continuous characters on finite products of copies of $\mathbb C^\times$, together with smoothness, derivative, and growth consequences.
 
-The first theorem has no ambient type variables. The second theorem takes an explicit type `E : Type` with `[Field E] [NumberField E]`; here `𝓞 E` denotes the ring of integers of `E`, and `FiniteAdeleRing (𝓞 E) E` denotes the finite adele ring of `E`. The type `E` lies in `Type`, not in a higher universe.
+## 1. Openness of the kernel on finite ideles
 
-From D3 onward a type `ι : Type` is in scope. For D3–D11 the declarations do not require a `Fintype ι` assumption: the source explicitly omits it for D4–D7 and D11, and it is not used in the statements of D3, D8–D10. For D12–D15 the type `ι` carries an implicit `[Fintype ι]` assumption, which is used and appears in the statements. The type `ι` lies in `Type`, not in a higher universe.
+**Auxiliary Lemma 1 (power-near-one).** Let $z\in\mathbb C$. If
 
-For a type `ι`, the type `ι → ℂ` is the pointwise ring of complex-valued functions; its unit group consists of functions with no zero coordinate. The norm on `ι → ℂ` in D15 is the finite supremum norm.
-
----
-
-## D1. `GlobalTheory.CuspRep.eq_one_of_pow_near`
-
-Let `z : ℂ` be an implicit parameter. The theorem has one explicit hypothesis:
-
 $$
-h : \forall n \in \mathbb N,\quad \|z^n - 1\| < \frac12.
+|z^n-1|<\frac12
 $$
 
-It concludes `z = 1`.
+for every $n\ge 0$, then $z=1$.
 
-Proof description: Suppose `z ≠ 1`. Put `d = ‖z − 1‖ > 0` and choose a natural number `n` with `n > 1/d`. Let
+**Proof.** Suppose $z\ne 1$, and put $\delta=|z-1|>0$. Choose a positive integer $n$ with $n>1/\delta$. Set
 
 $$
-S = \sum_{k=0}^{n-1} z^k.
+S=1+z+\cdots+z^{n-1}.
 $$
 
-Using the hypothesis for each `k < n`, one proves
+Since $(z-1)S=z^n-1$, the hypothesis gives
 
 $$
-\|S - n\| \le \sum_{k=0}^{n-1} \|z^k - 1\| < \frac n2.
+|S|<\frac{1}{2\delta}.
 $$
 
-The reverse triangle inequality then gives `n/2 ≤ ‖S‖`. On the other hand, the geometric-sum identity says `z^n − 1 = (z − 1) S`. Hence
+On the other hand,
 
 $$
-\|z^n - 1\| = \|z-1\|\,\|S\| \ge d\cdot \frac n2 > \frac12,
+S=n+\sum_{k=0}^{n-1}(z^k-1),
 $$
 
-because `n > 1/d`. This contradicts the hypothesis `h n`, which says `‖z^n − 1‖ < 1/2`.
+so
 
----
+$$
+|S|\ge n-\sum_{k=0}^{n-1}|z^k-1|>n-\frac n2=\frac n2.
+$$
 
-## D2. `GlobalTheory.CuspRep.isOpen_ker_finIdele`
+Because $n>1/\delta$, we have $1/(2\delta)<n/2$, a contradiction. Hence $z=1$. $\square$
 
-Let `E : Type` be an explicit type with `[Field E] [NumberField E]`. Let
+We use the following standard neighborhood basis for the finite adele ring. Let $E$ be a number field, let $A_f$ be its finite adele ring, and let $\mathcal O_f$ be the subring of finite adeles whose local components all lie in the corresponding local integer rings. For every positive integer $m$, the set
 
 $$
-\psi : (\text{FiniteAdeleRing }(\mathfrak O_E,E))^\times \to \mathbb C^\times
+P_m=m\mathcal O_f
 $$
 
-be an explicit group homomorphism, and let `hψ : Continuous ψ` be an explicit hypothesis. The theorem concludes that the set
+is a neighborhood of $0$ in $A_f$. Moreover, for every neighborhood $W$ of $0$ there exists a positive integer $m$ such that $P_m\subseteq W$.
 
+<!-- lean: GlobalTheory.CuspRep.isOpen_ker_finIdele -->
+**Theorem 2 (open kernel).** Let $E$ be a number field and let
+
 $$
-\{u \mid \psi(u)=1\}
+\chi:A_f^\times\longrightarrow \mathbb C^\times
 $$
-
-is open in the unit group of the finite adele ring.
 
-Proof description: First consider
+be a continuous multiplicative character on the finite idele group. Then the kernel
 
 $$
-V = \{u \mid \|\psi(u)-1\| < 1/2\},
+K=\{u\in A_f^\times:\chi(u)=1\}
 $$
 
-which is a neighborhood of `1` by continuity of `ψ`. Using the embedding of the unit group into the product of the finite adele ring and its opposite via `u ↦ (u,u⁻¹)`, one obtains neighborhoods `T₁` and `T₂` of `1` such that if `u ∈ T₁` and `u⁻¹ ∈ T₂`, then `u ∈ V`. Translating `T₁` and `T₂` to neighborhoods of `0` by `b ↦ 1+b` and `b ↦ op(1+b)`, one gets a neighborhood `U` of `0`.
+is open.
 
-Apply `GlobalTheory.AdLat.OpenLat.exists_nsmul_adele` to `U`. This gives a positive natural number `N` such that every integral finite adele `a` satisfies `N • a ∈ U`. Let
+**Proof.** Let
 
 $$
-P = \{c \mid \exists a \text{ integral},\ c = N • a\}.
+V=\{v\in A_f^\times:|\chi(v)-1|<\tfrac12\}.
 $$
 
-By `GlobalTheory.AdLat.OpenLat.nsmul_integral_mem_nhds`, `P` is a neighborhood of `0`. One checks that if `x−1 ∈ P` and `y−1 ∈ P`, then `xy−1 ∈ P`, using integrality under addition and multiplication. Define
+Since $\chi$ is continuous, $V$ is an open neighborhood of $1$. The topology on the unit group $A_f^\times$ is the subspace topology induced by the map $u\mapsto (u,u^{-1})$ into $A_f\times A_f$. Therefore there are neighborhoods $T_1,T_2$ of $1$ in $A_f$ such that
 
 $$
-H = \{u \in (\text{FiniteAdeleRing }(\mathfrak O_E,E))^\times
-      \mid u-1 \in P \text{ and } u^{-1}-1 \in P\}.
+u\in T_1 \quad\text{and}\quad u^{-1}\in T_2
 $$
 
-Then `H` is a submonoid and a neighborhood of `1`. For any `u ∈ H`, every power `u^n` also lies in `H`. Thus `u^n−1 = N•a_n` and `(u^n)^{-1}−1 = N•b_n` for integral `a_n,b_n`. By the choice of `N`, the pair `(u^n,(u^n)^{-1})` lies in `T₁ × T₂`, so
+imply $u\in V$.
 
+Consider the neighborhood of $0$
+
 $$
-\|\psi(u^n)-1\| < 1/2.
+W=\{b\in A_f:1+b\in T_1\}\cap\{b\in A_f:1+b\in T_2\}.
 $$
 
-Since `ψ(u^n) = ψ(u)^n`, D1 applied to `z = ψ(u)` gives `ψ(u)=1`. Hence `H` is a neighborhood of `1` contained in the kernel. The kernel is therefore open, using the standard fact that a subgroup containing a neighborhood of the identity is open (`ψ.ker.isOpen_of_mem_nhds`).
+Choose a positive integer $m$ with $P_m=m\mathcal O_f\subseteq W$. Define
 
----
+$$
+H=\{u\in A_f^\times:u-1\in P_m\ \text{and}\ u^{-1}-1\in P_m\}.
+$$
 
-## D3. `GlobalTheory.CuspRep.expU`
+The set $H$ is a neighborhood of $1$, because the maps $u\mapsto u-1$ and $u\mapsto u^{-1}-1$ are continuous.
 
-Let `ι : Type` be an implicit type parameter. The definition takes an explicit function `z : ι → ℂ` and returns a unit of the pointwise monoid `ι → ℂ`. Its underlying function is
+We claim that $H$ is multiplicatively closed. If $u=1+a$ and $v=1+b$ with $a,b\in P_m$, then
 
 $$
-i \mapsto \exp(z_i).
+uv-1=a+b+ab.
 $$
 
-Its inverse is the unit whose underlying function is
+Since $P_m=m\mathcal O_f$, we have $ab\in m^2\mathcal O_f\subseteq m\mathcal O_f=P_m$, hence $uv-1\in P_m$. Also,
 
 $$
-i \mapsto \exp(-z_i).
+(uv)^{-1}-1=v^{-1}u^{-1}-1.
 $$
 
-The two unit axioms hold coordinatewise because `exp(a) exp(-a) = 1`. The definition is noncomputable.
+Writing $u^{-1}=1+a'$ and $v^{-1}=1+b'$ with $a',b'\in P_m$, the same closure argument gives $(uv)^{-1}-1\in P_m$. Thus $uv\in H$. Also $1\in H$. Therefore every power $u^n$ of an element $u\in H$ again lies in $H$.
 
----
+By the choice of $P_m\subseteq W$, every $u\in H$ satisfies $u\in T_1$ and $u^{-1}\in T_2$, hence $u\in V$. Consequently, for every $u\in H$ and every $n\ge 0$,
 
-## D4. `GlobalTheory.CuspRep.expU_add`
-
-Let `ι : Type` be an implicit type parameter (no `Fintype` assumption). For explicit functions `z z' : ι → ℂ`, the theorem states
-
 $$
-\operatorname{expU}(z+z') = \operatorname{expU}(z)\operatorname{expU}(z')
+|\chi(u)^n-1|=|\chi(u^n)-1|<\frac12.
 $$
 
-in the unit group of `ι → ℂ`.
+Lemma 1 gives $\chi(u)=1$. Thus $H\subseteq K$.
 
-Proof description: Apply `Units.ext` and function extensionality. At each coordinate `i`, the identity reduces to `Complex.exp_add : exp(z_i + z'_i) = exp(z_i) exp(z'_i)`.
+Since $H$ is a neighborhood of $1$, the kernel $K$ is a neighborhood of $1$. The kernel is a subgroup, so for every $k\in K$, the translate $kH$ is a neighborhood of $k$ contained in $K$. Hence $K$ is open. $\square$
 
----
+## 2. Coordinatewise exponential on a product of copies of $\mathbb C$
 
-## D5. `GlobalTheory.CuspRep.expU_zero`
+<!-- lean: GlobalTheory.CuspRep.expU -->
+Let $I$ be any set. Write $\mathbb C^I$ for the product of copies of $\mathbb C$, and $(\mathbb C^I)^\times$ for its group of units under pointwise multiplication. Define
 
-Let `ι : Type` be an implicit type parameter (no `Fintype` assumption). The theorem states
-
 $$
-\operatorname{expU}(0) = 1
+\operatorname{Exp}_I:\mathbb C^I\longrightarrow (\mathbb C^I)^\times
 $$
 
-in `(ι → ℂ)ˣ`, where `0` is the zero function and `1` is the identity unit.
+by
 
-Proof description: Apply `Units.ext` and function extensionality; each coordinate is `Complex.exp_zero`.
+$$
+\operatorname{Exp}_I(z)_i=e^{z_i}\qquad (i\in I),
+$$
 
----
+with inverse coordinate $e^{-z_i}$. Thus $\operatorname{Exp}_I$ is the coordinatewise complex exponential.
 
-## D6. `GlobalTheory.CuspRep.unit_ne_zero`
+The following properties hold for every index set $I$.
 
-Let `ι : Type` be an implicit type parameter (no `Fintype` assumption). For an explicit unit `u : (ι → ℂ)ˣ` and an explicit index `i : ι`, the theorem states
+<!-- lean: GlobalTheory.CuspRep.expU_add -->
+1. $\operatorname{Exp}_I$ is additive into the multiplicative group:
+   
 
 $$
-(u : \iota \to \mathbb C)(i) \ne 0.
+\operatorname{Exp}_I(z+w)=\operatorname{Exp}_I(z)\operatorname{Exp}_I(w).
 $$
 
-Proof description: The unit identity gives `u * u⁻¹ = 1`. Evaluating at coordinate `i` yields
+<!-- lean: GlobalTheory.CuspRep.expU_zero -->
+2. $\operatorname{Exp}_I(0)=1$.
+<!-- lean: GlobalTheory.CuspRep.continuous_expU -->
+3. $\operatorname{Exp}_I$ is continuous.
+<!-- lean: GlobalTheory.CuspRep.unit_ne_zero -->
+4. If $u\in(\mathbb C^I)^\times$, then every coordinate $u_i$ is nonzero.
+<!-- lean: GlobalTheory.CuspRep.expU_log -->
+5. If $\operatorname{Log}$ denotes the principal complex logarithm, then
+   
 
 $$
-(u_i)((u^{-1})_i) = 1.
+\operatorname{Exp}_I\bigl((\operatorname{Log} u_i)_{i\in I}\bigr)=u
 $$
 
-A product equal to `1` has both factors nonzero, so `u_i ≠ 0`.
+   for every $u\in(\mathbb C^I)^\times$.
 
----
+Indeed, additivity and the zero identity are the usual laws of the exponential. Continuity follows from continuity of $z\mapsto e^z$ and $z\mapsto e^{-z}$ in each coordinate. For the nonzero-coordinate statement, $u_i(u^{-1})_i=1$, so $u_i\ne 0$. Finally, $\exp(\operatorname{Log} w)=w$ for every nonzero complex number $w$, which gives the logarithmic inverse identity.
 
-## D7. `GlobalTheory.CuspRep.expU_log`
+## 3. Linearization of continuous characters on finite products
 
-Let `ι : Type` be an implicit type parameter (no `Fintype` assumption). For an explicit unit `u : (ι → ℂ)ˣ`, the theorem states
+Now assume $I$ is finite. Let
 
 $$
-\operatorname{expU}\bigl(i \mapsto \operatorname{Log}(u_i)\bigr) = u,
+\varphi:(\mathbb C^I)^\times\longrightarrow \mathbb C^\times
 $$
 
-where `Log` is the principal complex logarithm `Complex.log`.
+be a continuous multiplicative character.
 
-Proof description: Apply `Units.ext` and function extensionality. At each coordinate `i`, use D6 to know `u_i ≠ 0`, and then apply `Complex.exp_log`.
+<!-- lean: GlobalTheory.CuspRep.exists_lin -->
+**Theorem 3 (linearization).** There exists a continuous real-linear map
 
----
-
-## D8. `GlobalTheory.CuspRep.continuous_expU`
-
-Let `ι : Type` be an implicit type parameter. The theorem states that the function
-
 $$
-\operatorname{expU} : (\iota \to \mathbb C) \to (\iota \to \mathbb C)^\times
+\Lambda:\mathbb C^I\longrightarrow \mathbb C
 $$
 
-is continuous, where the domain has the product topology and the codomain has the subspace topology from the unit group.
+such that for every $z\in\mathbb C^I$,
 
-Proof description: Use `Units.continuous_iff`, which reduces continuity of a unit-valued map to continuity of its underlying function and of its inverse. The underlying function is the coordinatewise exponential, continuous by `continuous_pi` and continuity of `Complex.exp` composed with each projection. The inverse is the coordinatewise exponential of the negative, again continuous by the same argument.
-
----
-
-## D9. `GlobalTheory.CuspRep.exists_lin`
+$$
+\varphi(\operatorname{Exp}_I(z))=\exp(\Lambda z).
+$$
 
-Let `ι : Type` be an implicit type parameter. Let `ψ : (ι → ℂ)ˣ →* ℂˣ` be an explicit group homomorphism, and let `hψ : Continuous ψ` be an explicit hypothesis. The theorem states that there exists a continuous real-linear map
+**Proof.** The complex exponential $\exp:\mathbb C\to\mathbb C^\times$ is a covering map. The map
 
 $$
-L : (\iota \to \mathbb C) \to_L[\mathbb R] \mathbb C
+z\longmapsto \varphi(\operatorname{Exp}_I(z))
 $$
 
-such that for every `z : ι → ℂ`,
+is continuous from the simply connected finite product $\mathbb C^I$ to $\mathbb C^\times$. Hence it has a continuous lift $G:\mathbb C^I\to\mathbb C$ satisfying $G(0)=0$ and
 
 $$
-((\psi(\operatorname{expU}(z)) : \mathbb C^\times) : \mathbb C)
-= \operatorname{Exp}(L(z)).
+\exp(G(z))=\varphi(\operatorname{Exp}_I(z))
 $$
 
-Here `Exp` is the complex exponential.
+for all $z$.
 
-Proof description: Define a continuous map
+We show that $G$ is additive. Fix $x\in\mathbb C^I$. The function
 
 $$
-f : (\iota \to \mathbb C) \to \{w \in \mathbb C \mid w \ne 0\},
-\qquad
-f(z) = \psi(\operatorname{expU}(z)).
+y\longmapsto G(x+y)-G(y)
 $$
 
-It is continuous by D8 and `hψ`, and `f(0)=1` by D5. Since `Complex.exp` is a covering map onto the punctured plane, use `Complex.isCoveringMap_exp.existsUnique_continuousMap_lifts` to obtain a continuous lift `F` with `F(0)=0` and
+is a continuous lift of the constant map with value $\varphi(\operatorname{Exp}_I(x))$. At $y=0$ its value is $G(x)-G(0)=G(x)$, and the constant map $y\mapsto G(x)$ is a continuous lift with the same value at $0$. By uniqueness of lifts on the connected space $\mathbb C^I$, these two lifts coincide. Thus
 
 $$
-\exp(F(z)) = \psi(\operatorname{expU}(z)).
+G(x+y)-G(y)=G(x),
 $$
 
-To prove additivity, fix `x`. The continuous function
+so $G(x+y)=G(x)+G(y)$.
 
-$$
-y \mapsto F(x+y)-F(y)
-$$
+A continuous additive map between real vector spaces is real-linear: it is rational-linear by additivity, and continuity extends rational scalars to real scalars. Therefore $G$ is a continuous real-linear map. Setting $\Lambda=G$ gives the desired identity. $\square$
 
-has exponential equal to
+<!-- lean: GlobalTheory.CuspRep.extZero -->
+**Definition 4 (extension by zero).** For a multiplicative character
 
 $$
-\psi(\operatorname{expU}(x+y))/\psi(\operatorname{expU}(y))
-= \psi(\operatorname{expU}(x))
+\varphi:(\mathbb C^I)^\times\longrightarrow \mathbb C^\times,
 $$
 
-using D4 and multiplicativity of `ψ`. By uniqueness of lifts (`Complex.isCoveringMap_exp.const_of_comp`), this difference is constant in `y`; evaluating at `y=0` gives `F(x+y)-F(y)=F(x)`. Thus `F` is additive. Since `F` is continuous, it gives a continuous real-linear map `L`, and the desired identity holds by construction.
+define $F_\varphi:\mathbb C^I\to\mathbb C$ by
 
----
+$$
+F_\varphi(x)=
+\begin{cases}
+\varphi(x), & x\in(\mathbb C^I)^\times,\\
+0, & \text{otherwise}.
+\end{cases}
+$$
 
-## D10. `GlobalTheory.CuspRep.extZero`
+Here an element of $\mathbb C^I$ is a unit exactly when all its coordinates are nonzero.
 
-Let `ι : Type` be an implicit type parameter. The definition takes an explicit group homomorphism `ψ : (ι → ℂ)ˣ →* ℂˣ` and an explicit function `x : ι → ℂ`, and returns a complex number. It is defined using classical choice as follows:
+<!-- lean: GlobalTheory.CuspRep.extZero_unit -->
+**Proposition 5.** For every $u\in(\mathbb C^I)^\times$,
 
-- If `x` is a unit of the pointwise ring `ι → ℂ` (equivalently, if every coordinate `x_i` is nonzero), then choose a unit `u` with underlying function `x`, and return the complex number underlying `ψ(u)`.
-- If `x` is not a unit, return `0`.
+$$
+F_\varphi(u)=\varphi(u).
+$$
 
-Thus `extZero ψ` is the extension of `ψ` to all functions `ι → ℂ` by zero off the unit group. The definition is noncomputable.
+This is immediate from the definition.
 
----
+<!-- lean: GlobalTheory.CuspRep.extZero_eventually -->
+**Proposition 6 (local formula).** Assume $I$ is finite. Let $\Lambda:\mathbb C^I\to\mathbb C$ be a continuous real-linear map satisfying
 
-## D11. `GlobalTheory.CuspRep.extZero_unit`
+$$
+\varphi(\operatorname{Exp}_I(z))=\exp(\Lambda z)
+$$
 
-Let `ι : Type` be an implicit type parameter (no `Fintype` assumption). For an explicit group homomorphism `ψ : (ι → ℂ)ˣ →* ℂˣ` and an explicit unit `u : (ι → ℂ)ˣ`, the theorem states
+for all $z\in\mathbb C^I$. Then for every $u\in(\mathbb C^I)^\times$, there is a neighborhood $U$ of $u$ such that for every $x\in U$ with all coordinates nonzero,
 
 $$
-\operatorname{extZero}(\psi)(u : \iota \to \mathbb C)
-= ((\psi(u) : \mathbb C^\times) : \mathbb C).
+F_\varphi(x)=\varphi(u)\exp\!\left(\Lambda\bigl((\operatorname{Log}(x_i/u_i))_{i\in I}\bigr)\right).
 $$
 
-Proof description: Unfold `extZero`. Since `u` is a unit, the defining `if` takes the unit branch. The chosen unit has underlying function `u`, so the value is exactly the complex number underlying `ψ(u)`.
+**Proof.** For $x$ sufficiently close to $u$, each coordinate $x_i$ is nonzero. Put
 
----
-
-## D12. `GlobalTheory.CuspRep.extZero_eventually`
+$$
+r_i=\operatorname{Log}(x_i/u_i).
+$$
 
-Let `ι : Type` be an implicit type parameter with an implicit `[Fintype ι]` assumption. Let `ψ : (ι → ℂ)ˣ →* ℂˣ` and `L : (ι → ℂ) →_L[ℝ] ℂ` be implicit parameters. Let
+Then $x_i=u_i e^{r_i}$, so
 
 $$
-hL : \forall z,\quad ((\psi(\operatorname{expU}(z)) : \mathbb C^\times) : \mathbb C)
-= \operatorname{Exp}(L(z))
+x=u\,\operatorname{Exp}_I(r).
 $$
 
-be an explicit hypothesis, and let `u : (ι → ℂ)ˣ` be explicit. The theorem states the eventual equality
+Since $x$ is a unit,
 
 $$
-\operatorname{extZero}(\psi)
-=_{\text{eventually near } (u : \iota \to \mathbb C)}
-\left(x \mapsto ((\psi(u) : \mathbb C^\times) : \mathbb C)\,
-\operatorname{Exp}\!\left(L\!\left(i \mapsto \operatorname{Log}\!\left(\frac{x_i}{u_i}\right)\right)\right)\right).
+F_\varphi(x)=\varphi(x)=\varphi(u)\varphi(\operatorname{Exp}_I(r))
+=\varphi(u)\exp(\Lambda r),
 $$
+
+which is the stated formula. $\square$
 
-The filter is the neighborhood filter of the underlying function `u` in the product topology on `ι → ℂ`.
+<!-- lean: GlobalTheory.CuspRep.contDiffAt_extZero -->
+**Theorem 7 (smoothness at units).** Assume $I$ is finite and $\varphi$ is continuous. Then $F_\varphi$ is $C^\infty$ at every point $u\in(\mathbb C^I)^\times$.
 
-Proof description: Since `ι` is finite and each `u_i` is nonzero by D6, the condition `∀ i, x_i ≠ 0` holds eventually near `u`. For such `x`, define
+**Proof.** By Theorem 3, choose a continuous real-linear $\Lambda$ satisfying the linearization identity. On a neighborhood of $u$, Proposition 6 expresses $F_\varphi(x)$ as the product of the constant $\varphi(u)$ with
 
 $$
-w = u \cdot \operatorname{expU}\!\left(i \mapsto \operatorname{Log}\!\left(\frac{x_i}{u_i}\right)\right).
+\exp\!\left(\Lambda\bigl((\operatorname{Log}(x_i/u_i))_{i\in I}\bigr)\right).
 $$
 
-Using `Complex.exp_log`, the underlying function of `w` is exactly `x`. Then D11 gives
+The map
 
 $$
-\operatorname{extZero}(\psi)(x) = \operatorname{extZero}(\psi)(w)
-= ((\psi(w) : \mathbb C^\times) : \mathbb C).
+x\longmapsto (x_i/u_i)_{i\in I}
 $$
 
-By multiplicativity of `ψ` and the hypothesis `hL`,
+is real-linear, and for $x$ near $u$ each quotient $x_i/u_i$ lies near $1$. The principal logarithm is smooth near $1$, the continuous real-linear map $\Lambda$ is smooth, and the complex exponential is smooth. Therefore the composition
 
 $$
-\psi(w) = \psi(u)\,\psi\!\left(\operatorname{expU}\!\left(i \mapsto \operatorname{Log}\!\left(\frac{x_i}{u_i}\right)\right)\right)
-= \psi(u)\,\operatorname{Exp}\!\left(L\!\left(i \mapsto \operatorname{Log}\!\left(\frac{x_i}{u_i}\right)\right)\right).
+x\longmapsto (x_i/u_i)_{i\in I}
+\longmapsto \bigl(\operatorname{Log}(x_i/u_i)\bigr)_{i\in I}
+\longmapsto \Lambda\bigl((\operatorname{Log}(x_i/u_i))_{i\in I}\bigr)
+\longmapsto \exp\!\left(\Lambda\bigl((\operatorname{Log}(x_i/u_i))_{i\in I}\bigr)\right)
 $$
 
-This is precisely the claimed eventual formula.
+is smooth near $u$. Multiplying by the constant $\varphi(u)$, we conclude that $F_\varphi$ is smooth near $u$. $\square$
 
----
+<!-- lean: GlobalTheory.CuspRep.fderiv_extZero -->
+**Theorem 8 (derivative at the identity).** Assume $I$ is finite. Let $\varphi$ be continuous and let $\Lambda:\mathbb C^I\to\mathbb C$ be a continuous real-linear map satisfying
 
-## D13. `GlobalTheory.CuspRep.contDiffAt_extZero`
-
-Let `ι : Type` be an implicit type parameter with an implicit `[Fintype ι]` assumption. Let `ψ : (ι → ℂ)ˣ →* ℂˣ` be explicit, let `hψ : Continuous ψ` be explicit, and let `u : (ι → ℂ)ˣ` be explicit. The theorem states
-
 $$
-\operatorname{ContDiffAt}_{\mathbb R}^{\infty}
-(\operatorname{extZero}(\psi))\, u.
+\varphi(\operatorname{Exp}_I(z))=\exp(\Lambda z)
 $$
-
-Thus the zero-extension of `ψ` is real infinitely differentiable at the point underlying the unit `u`.
 
-Proof description: Use D9 to choose `L` with the identity `hL`. By D12, near `u` the function `extZero ψ` agrees with
+for all $z\in\mathbb C^I$. Then the real derivative of $F_\varphi$ at the identity vector $\mathbf 1=(1)_{i\in I}$ is
 
 $$
-x \mapsto ((\psi(u) : \mathbb C^\times) : \mathbb C)\,
-\operatorname{Exp}\!\left(L\!\left(i \mapsto \operatorname{Log}\!\left(\frac{x_i}{u_i}\right)\right)\right).
+D F_\varphi(\mathbf 1)=\Lambda.
 $$
 
-Each coordinate quotient `x_i / u_i` is smooth near `u` because `u_i ≠ 0`; the principal logarithm is smooth at `1` (the value of the quotient at `x=u`); the continuous real-linear map `L` is smooth; and the complex exponential is smooth. Hence the right-hand side is `C^∞` at `u`. Transfer this smoothness to `extZero ψ` using eventual equality (`ContDiffAt.congr_of_eventuallyEq`).
+**Proof.** By Theorem 7, $F_\varphi$ is differentiable at $\mathbf 1$. Differentiate the identity
 
----
-
-## D14. `GlobalTheory.CuspRep.fderiv_extZero`
+$$
+F_\varphi(\operatorname{Exp}_I(z))=\exp(\Lambda z)
+$$
 
-Let `ι : Type` be an implicit type parameter with an implicit `[Fintype ι]` assumption. Let `ψ : (ι → ℂ)ˣ →* ℂˣ` and `L : (ι → ℂ) →_L[ℝ] ℂ` be implicit parameters. Let `hψ : Continuous ψ` and
+at $z=0$. The derivative of $\operatorname{Exp}_I$ at $0$ is the identity map on $\mathbb C^I$, so
 
 $$
-hL : \forall z,\quad ((\psi(\operatorname{expU}(z)) : \mathbb C^\times) : \mathbb C)
-= \operatorname{Exp}(L(z))
+D\operatorname{Exp}_I(0)=\operatorname{id}_{\mathbb C^I}.
 $$
 
-be explicit hypotheses. The theorem states
+The derivative of $\exp\circ\Lambda$ at $0$ is
 
 $$
-\operatorname{fderiv}_{\mathbb R}(\operatorname{extZero}(\psi))(1) = L,
+D(\exp\circ\Lambda)(0)=D\exp(0)\circ D\Lambda(0)
+=\operatorname{id}_{\mathbb C}\circ\Lambda
+=\Lambda,
 $$
 
-where `1` denotes the constant function `1` (the identity unit), and the derivative is the real Fréchet derivative.
+because $\Lambda(0)=0$ and the derivative of the scalar exponential at $0$ is multiplication by $1$. Applying the chain rule to $F_\varphi\circ\operatorname{Exp}_I$ gives
 
-Proof description: By D13, `extZero ψ` is differentiable at `1`. Let
-
 $$
-E(z) = (i \mapsto \operatorname{Exp}(z_i)).
+D(F_\varphi\circ\operatorname{Exp}_I)(0)
+=D F_\varphi(\operatorname{Exp}_I(0))\circ D\operatorname{Exp}_I(0)
+=D F_\varphi(\mathbf 1)\circ \operatorname{id}_{\mathbb C^I}
+=D F_\varphi(\mathbf 1).
 $$
 
-At `z=0`, `E` has derivative the identity real-linear map. The composition `extZero ψ ∘ E` has derivative at `0` equal to `fderiv extZero ψ (1)` by the chain rule. On the other hand, D11 and `hL` show
+Since $F_\varphi\circ\operatorname{Exp}_I=\exp\circ\Lambda$, the right-hand derivative is $\Lambda$. Hence
 
 $$
-(\operatorname{extZero}(\psi) \circ E)(z) = \operatorname{Exp}(L(z)).
+D F_\varphi(\mathbf 1)=\Lambda.
 $$
 
-The derivative of `z ↦ Exp(L(z))` at `0` is `L`, since the derivative of `Exp` at `0` is the identity and `L(0)=0`. Uniqueness of the Fréchet derivative gives `fderiv extZero ψ (1) = L`.
+$\square$
 
----
+## 4. Polynomial growth bound
 
-## D15. `GlobalTheory.CuspRep.exists_bound`
+For $x\in\mathbb C^I$ with $I$ finite, write
 
-Let `ι : Type` be an implicit type parameter with an implicit `[Fintype ι]` assumption. Let `ψ : (ι → ℂ)ˣ →* ℂˣ` be explicit and let `hψ : Continuous ψ` be explicit. The theorem states that there exist a real constant `C` and a natural number `N` such that
-
 $$
-0 \le C
+\lVert x\rVert_\infty=\max_{i\in I}|x_i|.
 $$
+
+For a unit $u\in(\mathbb C^I)^\times$, write $\lVert u\rVert_\infty=\lVert (u_i)_{i\in I}\rVert_\infty$ and similarly for $u^{-1}$.
 
-and for every unit `u : (ι → ℂ)ˣ` and every real `B` with `1 ≤ B`, if
+<!-- lean: GlobalTheory.CuspRep.exists_bound -->
+**Theorem 9 (uniform polynomial bound).** Assume $I$ is finite and $\varphi:(\mathbb C^I)^\times\to\mathbb C^\times$ is continuous. Then there exist a real constant $C\ge 0$ and a natural number $N$ such that for every $u\in(\mathbb C^I)^\times$ and every real $B\ge 1$, if
 
 $$
-\|(u : \iota \to \mathbb C)\| \le B
-\quad\text{and}\quad
-\|((u^{-1} : (\iota \to \mathbb C)^\times) : \iota \to \mathbb C)\| \le B,
+\lVert u\rVert_\infty\le B
+\qquad\text{and}\qquad
+\lVert u^{-1}\rVert_\infty\le B,
 $$
 
 then
 
 $$
-\|((\psi(u) : \mathbb C^\times) : \mathbb C)\|
-\le C \cdot B^N.
+|\varphi(u)|\le C B^N.
 $$
 
-Proof description: Use D9 to choose a continuous real-linear map `L` with
+**Proof.** By Theorem 3, choose a continuous real-linear map $\Lambda:\mathbb C^I\to\mathbb C$ with
 
 $$
-\psi(\operatorname{expU}(z)) = \operatorname{Exp}(L(z)).
+\varphi(\operatorname{Exp}_I(z))=\exp(\Lambda z).
 $$
 
-Choose `N ∈ ℕ` with `N ≥ ‖L‖`, and set `C = exp(Nπ)`. For a unit `u` and `B ≥ 1` satisfying the two norm bounds, write
+Let $\lVert\Lambda\rVert$ be its operator norm, and choose $N\in\mathbb N$ with $N\ge \lVert\Lambda\rVert$.
+
+Fix $u\in(\mathbb C^I)^\times$ and $B\ge 1$ satisfying the two bounds. Set
 
 $$
-z_i = \operatorname{Log}(u_i).
+z_i=\operatorname{Log}(u_i).
 $$
 
-By D7, `expU(z) = u`, so `ψ(u) = Exp(L(z))`. The two bounds on `u` and `u⁻¹` imply that each `|u_i|` lies between `1/B` and `B`, while the imaginary part of `Log(u_i)` has absolute value at most `π`. Hence
+Then $u=\operatorname{Exp}_I(z)$, so
 
 $$
-\|z\| \le \pi + \log B.
+|\varphi(u)|=|\exp(\Lambda z)|=e^{\Re(\Lambda z)}
+\le e^{|\Lambda z|}
+\le e^{\lVert\Lambda\rVert\,\lVert z\rVert_\infty}
+\le e^{N\lVert z\rVert_\infty}.
+$$
+
+For each $i$,
+
+$$
+\operatorname{Log}(u_i)=\log|u_i|+i\operatorname{arg}(u_i),
+$$
+
+with $|\operatorname{arg}(u_i)|\le\pi$. From $|u_i|\le B$ and $|u_i^{-1}|\le B$, we get
+
+$$
+\frac1B\le |u_i|\le B.
+$$
+
+Since $B\ge 1$, this implies
+
+$$
+|\log|u_i||\le \log B.
 $$
 
 Therefore
 
 $$
-\operatorname{Re}(L(z))
-\le |L(z)|
-\le \|L\|\,\|z\|
-\le N(\pi + \log B).
+|z_i|\le \pi+\log B,
 $$
 
-Taking exponentials gives
+and hence
 
 $$
-\|\psi(u)\|
-= |\operatorname{Exp}(L(z))|
-= \exp(\operatorname{Re}(L(z)))
-\le \exp(N(\pi+\log B))
-= \exp(N\pi)\,B^N
-= C B^N.
+\lVert z\rVert_\infty\le \pi+\log B.
 $$
 
-This is the claimed bound.
+Consequently,
+
+$$
+|\varphi(u)|\le e^{N(\pi+\log B)}
+=e^{N\pi}B^N.
+$$
+
+Taking $C=e^{N\pi}$ gives the claimed bound. $\square$

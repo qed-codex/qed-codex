@@ -1,153 +1,189 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/FlagMeasures/IsCharTraceOfMul.lean"
-declarations: ["GlobalTheory.GLm.isChar_trace_of_mul", "GlobalTheory.GLm.sum_fibre_one", "GlobalTheory.GLm.isChar_fibre_mean"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "934ce73ef4c031e27584789035a253cff4521ef45e9f60b012e29faf036daf36", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 3, "undecided": 0, "verified": 3, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `GlobalTheory.GLm`. It opens `Polynomial`, `Formalism.MainNotions.ArithmeticCylinders`, `GlobalTheory.GLq`, and `GlobalTheory.GLm`, and uses scoped `Classical` in proofs. The module introduces no new definitions, structures, classes, or instances; the three declarations are theorems.
+This module establishes a basic operation on characters of finite groups: averaging a character of a finite group over the fibres of a surjective homomorphism again produces a character of the target group. The central idea is to form, for each element of the target group, the sum of the representing operators over the corresponding fibre; these sums are multiplicative up to the positive integer cardinality of the kernel, and dividing by that cardinality yields a genuine representation. The two supporting results are a fibre-counting identity and the fact that the trace of any multiplicative family of endomorphisms is a character after restricting to the image of the identity.
 
-All types appearing in the declarations lie in `Type` (Lean’s `Type 0`); there are no universe-polymorphic parameters. The predicate `IsChar` is `GlobalTheory.GLq.IsChar`. The notation `Module.End ℂ V` means the complex-linear endomorphism ring of a complex vector space `V`, with multiplication given by composition. The expression `LinearMap.trace ℂ V` denotes the complex trace of an endomorphism of a finite-dimensional complex vector space `V`.
+A complex-valued function on a group is called a character if it is the trace of a finite-dimensional complex representation of that group.
 
-## D1. `GlobalTheory.GLm.isChar_trace_of_mul`
-
-Let `M` and `V` be types in `Type`. Assume `M` is a group, and assume `V` is an additive commutative group, a complex module, and finite-dimensional over `ℂ`. Let
+*Lemma 1 (trace on an image subspace).* Let $V$ be a finite-dimensional complex vector space, let $W\le V$ be a linear subspace, and let $E:V\to V$ be a linear endomorphism with $E(V)\subseteq W$. Then
 
 $$
-T : M \to \operatorname{End}_{\mathbb C}(V)
+\operatorname{tr}_V(E)=\operatorname{tr}_W(E|_W).
 $$
 
-be a function satisfying
+*Proof.* Choose a basis of $W$ and extend it to a basis of $V$. Since $E(V)\subseteq W$, the matrix of $E$ in this basis has zero bottom rows. Hence its trace is the sum of the diagonal entries of the upper-left block, which is exactly the trace of the restriction $E|_W$. ∎
+
+<!-- lean: GlobalTheory.GLm.isChar_trace_of_mul -->
+**Theorem 2 (trace of a multiplicative family).** Let $G$ be a group, let $Y$ be a finite-dimensional complex vector space, and let $\Theta:G\to\operatorname{End}_{\mathbb C}(Y)$ be a map satisfying
 
 $$
-T(ab)=T(a)\circ T(b)
+\Theta(ab)=\Theta(a)\circ\Theta(b)
 $$
 
-for all `a b : M`. Then
+for all $a,b\in G$. Then the function
 
 $$
-\operatorname{IsChar}\bigl(m \mapsto \operatorname{tr}_{\mathbb C,V}(T(m))\bigr)
+g\longmapsto \operatorname{tr}_Y(\Theta(g))
 $$
 
-holds.
+is a character of $G$.
 
-In the Lean signature, `M` and `V` are implicit parameters, while `T` and its multiplicativity hypothesis are explicit.
-
-Proof description: Let `p` be the range of `T(1)`. First one shows that for every `m : M` and `v : V`, the vector `T(m) v` lies in `p`. Indeed, using multiplicativity with `1` and `m`,
+*Proof.* Let $e$ be the identity of $G$ and put $Z=\operatorname{im}\Theta(e)$. For any $g\in G$ and $y\in Y$,
 
 $$
-T(1)(T(m)v)=T(m)v,
+\Theta(g)y=\Theta(e)\bigl(\Theta(g)y\bigr),
 $$
 
-so `T(m)v` is fixed by `T(1)` and hence belongs to the range of `T(1)`. Thus every `T(m)` maps `V` into `p`.
+because $\Theta(e)\circ\Theta(g)=\Theta(eg)=\Theta(g)$. Hence $\Theta(g)(Y)\subseteq Z$. In particular, $\Theta(g)$ maps $Z$ into $Z$, so the restriction $\Theta(g)|_Z$ is a well-defined endomorphism of $Z$.
 
-Because `V` is finite-dimensional, `p` is finite-dimensional. One defines a representation `ρ` of `M` on `p` by restricting `T(m)` to `p`. The map `ρ` is a representation: `ρ(1)` is the identity on `p` because `T(1)` is idempotent on its range, and `ρ(ab)=ρ(a)ρ(b)` follows from `T(ab)=T(a)T(b)`. This gives a finite-dimensional complex representation of `M`, hence an element of `FDRep ℂ M`.
-
-The character of this representation at `m` is the trace of the restriction of `T(m)` to `p`. Since `p` is invariant under `T(m)` and contains the image of `T(m)`, the trace restriction lemma `LinearMap.trace_restrict_eq_of_forall_mem` gives that this restricted trace equals the trace of `T(m)` on all of `V`. Therefore the constructed representation witnesses that `m ↦ trace(T(m))` is a character.
-
-## D2. `GlobalTheory.GLm.sum_fibre_one`
-
-Let `P` and `M` be types in `Type`. Assume `P` is a finite group and `M` is a group. Let `π : P →* M` be a group homomorphism, let `hπ` be the hypothesis that `π` is surjective, and let `m : M`. Then
+Define $R(g)=\Theta(g)|_Z$. For $z\in Z$, write $z=\Theta(e)y$. Then
 
 $$
-\sum_{x:P} \begin{cases}
-1 & \text{if } \pi(x)=m,\\
-0 & \text{otherwise}
-\end{cases}
+R(e)z=\Theta(e)\Theta(e)y=\Theta(e^2)y=\Theta(e)y=z,
+$$
+
+so $R(e)$ is the identity on $Z$. For $a,b\in G$ and $z\in Z$,
+
+$$
+R(ab)z=\Theta(ab)z=\Theta(a)\bigl(\Theta(b)z\bigr).
+$$
+
+Since $\Theta(b)z\in Z$, this equals $R(a)(R(b)z)$. Thus
+
+$$
+R(ab)=R(a)\circ R(b),
+$$
+
+and $R$ is a finite-dimensional complex representation of $G$ on $Z$. By Lemma 1 applied to $E=\Theta(g)$ and $W=Z$,
+
+$$
+\operatorname{tr}_Y(\Theta(g))=\operatorname{tr}_Z(R(g)).
+$$
+
+Therefore $g\mapsto\operatorname{tr}_Y(\Theta(g))$ is the character of $R$. ∎
+
+<!-- lean: GlobalTheory.GLm.sum_fibre_one -->
+**Lemma 3 (fibre cardinality).** Let $F$ be a finite group, let $H$ be a group, let $p:F\to H$ be a surjective group homomorphism, and let $h\in H$. Put $K=\ker p$. Then
+
+$$
+\sum_{x\in F}\mathbf 1_{p(x)=h}=|K|,
+$$
+
+where the right-hand side is viewed as a complex number.
+
+*Proof.* Choose $x_0\in F$ with $p(x_0)=h$, using surjectivity. Left multiplication by $x_0$ is a bijection $F\to F$. Therefore
+
+$$
+\sum_{x\in F}\mathbf 1_{p(x)=h}
 =
-(\operatorname{Nat.card}(\ker \pi) : \mathbb C).
+\sum_{y\in F}\mathbf 1_{p(x_0y)=h}
+=
+\sum_{y\in F}\mathbf 1_{h\,p(y)=h}.
 $$
 
-Here the sum is over the finite group `P`, the values are complex numbers, and `Nat.card(ker π)` is the natural cardinality of the kernel subgroup, coerced to `ℂ`.
+Since $H$ is a group, $h\,p(y)=h$ if and only if $p(y)=e_H$, where $e_H$ is the identity of $H$. Hence the sum equals the number of $y\in F$ with $p(y)=e_H$, namely $|K|$. ∎
 
-Proof description: Since `π` is surjective, choose `x₀ : P` with `π(x₀)=m`. Reindex the sum by the bijection `x ↦ x₀ x` of `P`. The summand becomes the indicator of the condition `π(x₀ x)=m`. Using multiplicativity, this condition is
-
-$$
-m\,\pi(x)=m.
-$$
-
-By left cancellation in the group `M`, this is equivalent to `π(x)=1`, i.e. to `x ∈ ker π`. Thus the sum counts exactly the kernel elements. The indicator sum is converted to the cardinality of the corresponding subtype using `Finset.sum_boole` and `Fintype.card_subtype`, and then `MonoidHom.mem_ker` identifies this subtype with the kernel. The result is the complex coercion of `Nat.card(ker π)`.
-
-## D3. `GlobalTheory.GLm.isChar_fibre_mean`
-
-For all types `P` and `M` in `Type`, assume `P` is a finite group and `M` is a finite group. Let `π : P →* M` be a group homomorphism and let `χ : P → ℂ` be a function. If `π` is surjective and `χ` satisfies `GlobalTheory.GLq.IsChar`, then the function
+<!-- lean: GlobalTheory.GLm.isChar_fibre_mean -->
+**Theorem 4 (fibre mean of a character).** Let $A$ and $B$ be finite groups, let $q:A\to B$ be a surjective group homomorphism, and let $\psi:A\to\mathbb C$ be a character. Put $L=\ker q$ and $s=|L|$. Then the function
 
 $$
-m \mapsto
-(\operatorname{Nat.card}(\ker \pi) : \mathbb C)^{-1}
-\sum_{x:P}
-\begin{cases}
-\chi(x) & \text{if } \pi(x)=m,\\
-0 & \text{otherwise}
-\end{cases}
+\Phi(b)=\frac{1}{s}\sum_{\substack{x\in A\\ q(x)=b}}\psi(x)
 $$
 
-also satisfies `GlobalTheory.GLq.IsChar`.
+is a character of $B$.
 
-In the Lean statement, `P` and `M` are explicit universally quantified parameters, followed by the group and finite-type instances, then `π` and `χ`, then the hypotheses that `π` is surjective and that `χ` is a character.
-
-Proof description: Unpack the hypothesis `IsChar χ` as a finite-dimensional complex representation `V` of `P` whose character is `χ`; write `ρ(x)` for the endomorphism of `V` attached to `x : P`, so that `trace(ρ(x)) = χ(x)`. Let
+*Proof.* Since $\psi$ is a character, choose a finite-dimensional complex representation $\rho:A\to\operatorname{End}_{\mathbb C}(U)$ with
 
 $$
-N = (\operatorname{Nat.card}(\ker \pi) : \mathbb C).
+\psi(x)=\operatorname{tr}_U(\rho(x))
 $$
 
-Since `P` is finite, the kernel is finite and positive, so `N ≠ 0`.
+for all $x\in A$. Because $A$ is finite, the kernel $L$ is finite and contains the identity, so $s>0$ and $s^{-1}\in\mathbb C$.
 
-Define, for `m : M`, an endomorphism
-
-$$
-S(m)=\sum_{x:P} \begin{cases}
-\rho(x) & \text{if } \pi(x)=m,\\
-0 & \text{otherwise}.
-\end{cases}
-$$
-
-One proves the multiplicativity relation
+For $b\in B$, set
 
 $$
-S(a)S(b)=N\,S(ab)
+X_b=\{x\in A:q(x)=b\}
 $$
 
-for all `a b : M`. To see this, expand the product as a double sum. For a fixed `x` with `π(x)=a`, the inner sum over `y` with `π(y)=b` can be reindexed by `y ↦ x y`; using multiplicativity of `π` and of `ρ`, the condition `π(y)=b` becomes `π(xy)=ab`, and the summand becomes `ρ(xy)`. Thus that inner sum is `S(ab)`. Summing over the `N` elements `x` with `π(x)=a`—the count is given by D2, `sum_fibre_one`—gives `N S(ab)`.
+and define
+
+$$
+S_b=\sum_{x\in X_b}\rho(x)\in\operatorname{End}_{\mathbb C}(U).
+$$
+
+We first prove the multiplicativity identity
+
+$$
+S_a\circ S_b=s\,S_{ab}
+$$
+
+for all $a,b\in B$. Indeed,
+
+$$
+S_a\circ S_b
+=
+\sum_{x\in X_a}\sum_{y\in X_b}\rho(x)\circ\rho(y)
+=
+\sum_{x\in X_a}\sum_{y\in X_b}\rho(xy).
+$$
+
+Fix $x\in X_a$. The map $y\mapsto xy$ is a bijection from $X_b$ to $X_{ab}$: if $y\in X_b$, then $q(xy)=q(x)q(y)=ab$, and conversely $z\in X_{ab}$ has preimage $x^{-1}z$ in $X_b$. Hence the inner sum equals $S_{ab}$. Therefore
+
+$$
+S_a\circ S_b=|X_a|\,S_{ab}.
+$$
+
+By Lemma 3, $|X_a|=s$, so $S_a\circ S_b=s\,S_{ab}$.
 
 Now define
 
 $$
-T(m)=N^{-1}S(m).
+N_b=s^{-1}S_b.
 $$
 
-The relation for `S` implies
+Then
 
 $$
-T(a)T(b)=N^{-1}S(ab)=T(ab),
-$$
-
-so the family `T` is multiplicative. Applying D1, `isChar_trace_of_mul`, to `T` shows that
-
-$$
-m \mapsto \operatorname{trace}(T(m))
-$$
-
-is a character of `M`.
-
-Finally, using linearity of trace,
-
-$$
-\operatorname{trace}(T(m))
+N_a\circ N_b
 =
-N^{-1}\operatorname{trace}(S(m))
+s^{-2}(S_a\circ S_b)
 =
-N^{-1}\sum_{\substack{x:P\\ \pi(x)=m}} \operatorname{trace}(\rho(x))
+s^{-2}(s\,S_{ab})
 =
-N^{-1}\sum_{\substack{x:P\\ \pi(x)=m}} \chi(x).
+s^{-1}S_{ab}
+=
+N_{ab}.
 $$
 
-Thus the trace-character obtained from D1 is exactly the displayed fibre-average function, so that function satisfies `IsChar`.
+Thus $b\mapsto N_b$ is a multiplicative family of endomorphisms of $U$. By Theorem 2 applied to the group $B$, the function
+
+$$
+b\longmapsto \operatorname{tr}_U(N_b)
+$$
+
+is a character of $B$.
+
+Finally, by linearity of the trace,
+
+$$
+\operatorname{tr}_U(N_b)
+=
+s^{-1}\sum_{x\in X_b}\operatorname{tr}_U(\rho(x))
+=
+s^{-1}\sum_{x\in X_b}\psi(x)
+=
+\Phi(b).
+$$
+
+Therefore $\Phi$ is a character of $B$. ∎

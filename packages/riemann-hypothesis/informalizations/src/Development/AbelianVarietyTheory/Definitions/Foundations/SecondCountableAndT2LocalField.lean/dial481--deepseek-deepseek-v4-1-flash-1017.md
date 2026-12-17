@@ -29,7 +29,7 @@ v_p(x)<v_p(y)
 \]
 where \(\lVert\cdot\rVert_p\) is the usual \(p\)-adic norm.
 
-*Proof.* The valuation \(v_p\) is equivalent to the standard multiplicative \(p\)-adic valuation `Padic.mulValuation`. For \(x=0\) or \(y=0\), both inequalities reduce immediately using \(v_p(0)=0\) and \(\lVert0\rVert_p=0\). For nonzero \(x\), write \(x=p^a u\) with \(a\in\mathbb{Z}\) and \(u\in\mathbb{Z}_p^\times\). Then the standard multiplicative valuation and the usual \(p\)-adic norm both equal \(p^{-a}\). The same holds for \(y\). Hence, in the nonzero case, the two strict inequalities are literally the same inequality between powers of \(p\), so they are equivalent. ∎
+*Proof.* The valuation \(v_p\) is equivalent to the standard multiplicative \(p\)-adic valuation. For \(x=0\) or \(y=0\), both inequalities reduce immediately using \(v_p(0)=0\) and \(\lVert0\rVert_p=0\). For nonzero \(x\), write \(x=p^a u\) with \(a\in\mathbb{Z}\) and \(u\in\mathbb{Z}_p^\times\). Then the standard multiplicative valuation and the usual \(p\)-adic norm both equal \(p^{-a}\). The same holds for \(y\). Hence, in the nonzero case, the two strict inequalities are literally the same inequality between powers of \(p\), so they are equivalent. ∎
 
 **Lemma 1.2** (Valuation topology on \(\mathbb{Q}_p\)).: For every prime \(p\), the valuation on \(\mathbb{Q}_p\) defines its topology.
 
@@ -43,7 +43,7 @@ where \(\lVert\cdot\rVert_p\) is the usual \(p\)-adic norm.
 
 **Theorem 2.1** (Second countability and Hausdorffness).: Let \(k\) be a nonarchimedean local field. Then \(k\) is second countable and Hausdorff.
 
-*Proof.* The valuation gives \(k\) the structure of a proper metric space. A proper metric space is second countable. Hausdorffness is part of the topological field structure. ∎
+*Proof.* The valuation gives \(k\) the structure of a proper metric space. Every proper metric space is both second countable and Hausdorff. ∎
 
 **Lemma 2.2** (The valuation ring is open).: Let \(k\) be a nonarchimedean local field. The valuation ring \(\mathcal{O}\) is open in \(k\).
 
@@ -73,10 +73,6 @@ N_k(uw)=N_k(u)N_k(w).
 **Lemma 3.3** (Normalization at the identity).: One has \(N_k(1)=1\).
 
 *Proof.* Scaling by the identity does not change an additive Haar measure. ∎
-
-**Lemma 3.4** (Congruence).: If \(u=u'\) in \(k^\times\), then \(N_k(u)=N_k(u')\).
-
-*Proof.* This is immediate from the fact that \(N_k\) is a function on \(k^\times\). ∎
 
 A measure \(\nu\) on \(k\) is called a unit-volume Haar measure if it is an additive Haar measure and \(\nu(\mathcal{O})=1\).
 
@@ -115,7 +111,7 @@ For a topological space \(X\), let \(\mathcal{S}(X)\) be the complex vector spac
 
 **Lemma 4.1** (Indicator of the valuation ring).: The function \(1_{\mathcal{O}}:k\to\mathbb{C}\) that equals \(1\) on \(\mathcal{O}\) and \(0\) outside \(\mathcal{O}\) belongs to \(\mathcal{S}(k)\).
 
-*Proof.* By Lemmas 2.2 and 2.3, \(\mathcal{O}\) is clopen and compact. The indicator of a clopen set is locally constant, and its support is \(\mathcal{O}\), which is compact. Hence it lies in \(\mathcal{S}(k)\). ∎
+*Proof.* By Lemmas 2.2 and 2.3 and Theorem 2.1, \(\mathcal{O}\) is open and compact in the Hausdorff space \(k\), hence clopen and compact. The indicator of a clopen set is locally constant, and its support is \(\mathcal{O}\), which is compact. Hence it lies in \(\mathcal{S}(k)\). ∎
 
 Let \(I,J\) be finite sets. For a multiplicative character \(\mu:k^\times\to\mathbb{C}^\times\), elements \(g\in GL_I(k)\), \(h\in GL_J(k)\), and a function \(\Phi:k^{J\times I}\to\mathbb{C}\), define the operator \(T_\mu(g,h)\) by
 \[
@@ -170,7 +166,7 @@ T_\mu(g,h)\Phi\in\mathcal{S}(k^{J\times I}).
 
 ## 5. Additive characters and conductors
 
-An additive character is a continuous homomorphism \(\psi:k\to S^1\). For \(c\in k^\times\), say that \(\psi\) has conductor \(c\) if for every \(x\in k\),
+An additive character is a group homomorphism \(\psi:(k,+)\to S^1\) (where \(S^1=\{z\in\mathbb{C}:|z|=1\}\cong\mathbb{R}/\mathbb{Z}\)). For \(c\in k^\times\), say that \(\psi\) has conductor \(c\) if for every \(x\in k\),
 \[
 \bigl(\forall y\in k,\ v(y)\le v(x)\Rightarrow \psi(y)=1\bigr)
 \quad\Longleftrightarrow\quad

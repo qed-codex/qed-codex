@@ -1,46 +1,43 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/InertiaEigenvalues/HarishChandraProductListIsCharacterAndPermInvariStatement.lean"
-declarations: ["GlobalTheory.T.harishChandraProductList_isCharacter_and_perm_invariant"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "7a54f105f3d5910a1960854ac195c378c328bf4f9b733b3c78ff34cc645f06d0", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module has no global section variables. It opens the namespaces `GlobalTheory.GLq`, `Formalism.MainNotions.ArithmeticCylinders`, and `Polynomial`, and it opens the scoped `Classical` notation. The only declaration is a theorem in the namespace `GlobalTheory.T`; no new definitions, structures, or instances are introduced, so there are no computability attributes attached to definitions.
+Let $g$ be a prime number and let $F=\mathbb{Z}/g\mathbb{Z}$, the field with $g$ elements. For each $r\ge 0$, write
+$$G_r=\operatorname{GL}_r(F)$$
+for the general linear group of invertible $r\times r$ matrices over $F$. A datum of dimension $d$ is a pair $(d,\varphi)$ where $d\in\mathbb{N}$ and $\varphi:G_d\to\mathbb{C}$ is a complex-valued function. A function $\varphi:G_d\to\mathbb{C}$ is a **character** if there exists a finite-dimensional complex representation $V$ of $G_d$ such that
+$$\varphi(x)=\operatorname{tr}(x\mid V)$$
+for every $x\in G_d$.
 
-All quantified objects are ordinary types in `Type`: the number $g$ is a natural number, `Pc g` is a type, lists of elements of `Pc g` are types, and the functions involved have codomain $\mathbb C$. The assumption `[Fact g.Prime]` is an implicit typeclass assumption saying that $g$ is prime. The theorem is elaborated with a raised heartbeat limit; this affects only elaboration and has no mathematical content.
-
-## D1. `GlobalTheory.T.harishChandraProductList_isCharacter_and_perm_invariant`
-
-For every natural number $g$, assuming implicitly that $g$ is prime, for every two lists $L$ and $L'$ of elements of `Pc g` and every natural number $n$, the following statement holds.
-
-Assume first that
-
-$$
-n = \operatorname{degL}(L),
-$$
-
-where `degL` is the sum of the first components of the entries of $L$. Assume also that every entry $p$ of $L$ has the property that its second component $p.2$ is a character, i.e.
+For a finite list
+$$L=((d_1,\varphi_1),\dots,(d_s,\varphi_s))$$
+of data, define its degree by
+$$\deg L=d_1+\cdots+d_s.$$
+Using the Harish–Chandra product operation, one recursively defines a list product of the data in $L$. For integers $d,m$ and functions $f:G_d\to\mathbb{C}$, $h:G_m\to\mathbb{C}$, let $H_{d,m}(f,h)_n:G_n\to\mathbb{C}$ denote the Harish–Chandra product of $f$ and $h$, evaluated in ambient dimension $n$. The list product $\operatorname{Prod}(L)_n:G_n\to\mathbb{C}$ is defined by
+$$\operatorname{Prod}(\varnothing)_n=\mathbf{1}_{G_n},$$
+and, for a list with head $(d,\varphi)$ and tail $M$,
 
 $$
-\forall p \in L,\quad \operatorname{IsChar}(p.2).
+\operatorname{Prod}\bigl((d,\varphi)::M\bigr)_n
+=H_{d,\deg M}\bigl(\varphi,\operatorname{Prod}(M)_{\deg M}\bigr)_n.
 $$
 
-Then the conclusion is the conjunction of the following two assertions:
+Thus the product is built from right to left: first the product of the tail is formed at the tail’s total degree, and then it is combined with the head datum by the Harish–Chandra product.
 
-1. $\operatorname{IsChar}\bigl(\operatorname{hcL}(L,n)\bigr)$. Here $\operatorname{hcL}(L,n)$ is the complex-valued function on `Gn g n` obtained by the recursive construction `hcL` applied to the list $L$ and the degree $n$.
-2. If $L$ is a permutation of $L'$, then
+<!-- lean: GlobalTheory.T.harishChandraProductList_isCharacter_and_perm_invariant -->
+The main theorem states the following. Let $g$ be prime, let $L$ and $L'$ be finite lists of data, and let $n$ be a natural number satisfying $n=\deg L$. Assume that every second component of every entry of $L$ is a character. Then:
 
-$$
-\operatorname{hcL}(L,n) = \operatorname{hcL}(L',n),
-$$
+1. $\operatorname{Prod}(L)_n$ is a character of $G_n$;
+2. if $L'$ is a permutation of $L$, then
+$$\operatorname{Prod}(L)_n=\operatorname{Prod}(L')_n$$
+as functions on $G_n$.
 
-as functions on `Gn g n`.
-
-The proof is a direct application of the reference theorem `GlobalTheory.gl_list_product_perm_char`. That theorem has exactly the same quantified parameters, the same hypothesis $n = \operatorname{degL}(L)$, the same hypothesis that every second component in $L$ is a character, and the same conclusion: the character property of `hcL L n` together with invariance of `hcL L n` under permutations of the list. The proof introduces the stated variables and applies this reference theorem, discharging its two hypotheses with the two assumptions given in the statement. No other mathematical argument is used.
+The proof is the list-level form of the Harish–Chandra product theorem. The prime hypothesis is used so that $\mathbb{Z}/g\mathbb{Z}$ is a field and hence each $G_r$ is a finite general linear group over a field. The equality $n=\deg L$ places the recursive product in the ambient group $G_n$ corresponding to the sum of the dimensions of the entries. The character hypothesis on the entries of $L$ is used to propagate the character property through the Harish–Chandra product, giving the first assertion. The same list-product theorem shows that the product at total degree is unchanged under permutation of the list; applying this to the permutation $L'$ of $L$ gives the second assertion.

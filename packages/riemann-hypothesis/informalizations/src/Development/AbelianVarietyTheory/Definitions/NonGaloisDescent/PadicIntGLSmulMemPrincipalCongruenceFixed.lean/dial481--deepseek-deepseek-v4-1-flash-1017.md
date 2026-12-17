@@ -1,863 +1,531 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Definitions/NonGaloisDescent/PadicIntGLSmulMemPrincipalCongruenceFixed.lean"
-declarations: ["GlobalTheory.GLp.Model.red_surjective", "GlobalTheory.GLp.Model.chRep", "GlobalTheory.GLp.Model.chRep_apply", "GlobalTheory.GLp.Model.isIrrRep_chRep", "GlobalTheory.GLp.Model.det_one'", "GlobalTheory.GLp.Model.det_two'", "GlobalTheory.GLp.Model.det_surj_one", "GlobalTheory.GLp.Model.det_blk", "GlobalTheory.GLp.Model.exists_gen", "GlobalTheory.GLp.Model.dch", "GlobalTheory.GLp.Model.isIrr_dch", "GlobalTheory.GLp.Model.eq_of_ip", "GlobalTheory.GLp.Model.theta_eq", "GlobalTheory.GLp.Model.isCuspOf_iff", "GlobalTheory.GLp.Model.isClass_dch", "GlobalTheory.GLp.Model.ip_dch", "GlobalTheory.GLp.Model.eSerC_one", "GlobalTheory.GLp.Model.isCharLab_unique", "GlobalTheory.GLp.Model.isCharLab_exists", "GlobalTheory.GLp.Model.hasLab_monic"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "7bf24ed5acb6429e586184f3eb538a2152947de10e9a60e585cddf952916e659", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 38, "undecided": 17, "verified": 20, "wrong": 1}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a `noncomputable section` in the namespace `GlobalTheory.GLp.Model`. It opens `Polynomial`, `GlobalTheory.GLq`, `GlobalTheory.GLp`, and scoped `Classical`. Throughout, `g` is a natural number assumed prime, and this prime assumption is available via a `Fact` instance. All declarations below live in `GlobalTheory.GLp.Model`.
-
-I use the reference notation:  
-`Gn(g,n) = GL(Fin n, ZMod g)`,  
-`Mt(g,n) = Matrix (Fin n) (Fin n) (ZMod g)`,  
-`ℤ_[g]` and `ℚ_[g]` for the p-adic integers and p-adic rationals at the prime `g`,  
-`Fbar g` for the algebraic closure of `ZMod g` from `Formalism.CyclotomicNorms.Fbar`.  
-The maps `inc g n`, `red g n`, `lift g n`, `fixK1`, `blk`, `actK`, `actTop`, `HasLab`, `IsParVec`, `IsCharLab`, `MapsToInd`, `LabelDatum`, `IsCuspOf`, `eSerC`, `zOf`, `ip`, `dch` etc. are as in the reference material unless defined below.
-
-In the declarations using `V : Type`, `G : Type`, or `R : Type`, those type parameters lie in Lean’s `Type` (universe 0), not in an arbitrary universe. The ambient `V` carries an additive commutative group structure and a complex module structure. All definitions in the module are noncomputable.
-
----
-
-D1. `GlobalTheory.GLp.Model.red_surjective`
-
-Assume `g` is prime and let `n` be a natural number. The reduction map
+Let $p$ be a prime, let $k=\mathbb F_p$, $K=\mathbb Q_p$, and $O=\mathbb Z_p$, and let $E=\overline{k}$ be an algebraic closure. For $n\ge 0$, write
 
 $$
-\operatorname{red}_{g,n} : GL(\mathrm{Fin}\,n,\mathbb Z_{[g]}) \longrightarrow GL(\mathrm{Fin}\,n,\mathbb Z/g\mathbb Z)
+H_n=\operatorname{GL}_n(O),\qquad G_n=\operatorname{GL}_n(k),\qquad \operatorname{GL}_n(K)=\operatorname{GL}_n(\mathbb Q_p).
 $$
 
-is surjective.
-
-Proof: reduction from `ℤ_[g]` to `ZMod g` is surjective. Given a target matrix `x`, choose an entrywise lift `M` using a surjective inverse, so that reduction of `M` is `x`. If `det M` were not a unit, then its reduction mod `g` would lie in the kernel of reduction and would be zero; but the determinant of `x` is a unit. Hence `M` is a unit matrix. The corresponding element of `GL` is a preimage of `x`.
-
----
-
-D2. `GlobalTheory.GLp.Model.mem_principalCongruenceFixedVectors_iff`
-
-Let `n` be a natural number, let `V` be a complex vector space in `Type`, and let
+Let $r_n:H_n\to G_n$ be reduction modulo $p$, and let $i_n:H_n\to \operatorname{GL}_n(K)$ be the natural inclusion. Reduction is surjective, so choose a section $\ell_n:G_n\to H_n$ of $r_n$, and put $S_n=i_n\circ \ell_n$. For a complex representation $\pi$ of $\operatorname{GL}_n(K)$ on a complex vector space $V$, define the principal-congruence fixed space
 
 $$
-\pi : GL(\mathrm{Fin}\,n,\mathbb Q_{[g]}) \to GL(V)
-$$
-
-be a representation. For `v ∈ V`,
-
-$$
-v \in \operatorname{fixK1}(\pi)
-$$
-
-if and only if for every
-
-$$
-k \in GL(\mathrm{Fin}\,n,\mathbb Z_{[g]})
-$$
-
-with `red g n k = 1`, one has
-
-$$
-\pi(\operatorname{inc}_{g,n} k)\,v = v.
-$$
-
-Proof: unfold `fixK1` as the intersection of the kernels of `π(inc k) - 1` over `k` in the kernel of reduction, then use the standard membership and kernel simplifications.
-
----
-
-D3. `GlobalTheory.GLp.Model.lift_red`
-
-Let `π` be as above, let `v ∈ fixK1(π)`, and let
-
-$$
-k \in GL(\mathrm{Fin}\,n,\mathbb Z_{[g]}).
-$$
-
-Then
-
-$$
-\pi\bigl(\operatorname{lift}_{g,n}(\operatorname{red}_{g,n} k)\bigr)v
+V^{\Gamma(1)}
 =
-\pi(\operatorname{inc}_{g,n} k)v.
+\{v\in V:\pi(i_n(h))v=v\text{ for every }h\in\ker r_n\}.
 $$
 
-Proof: use the defining property of the inverse image defining `lift`. More precisely, `lift(red k)` differs from `inc k` by an element in the principal congruence subgroup, and the difference acts trivially on `v` because `v ∈ fixK1(π)`. This uses D2.
+The main themes of the module are: the structure of these fixed spaces, the determinant representations attached to characters of $K^\times$ and $k^\times$, the construction of cuspidal irreducible characters of $G_1=k^\times$ from label data, and the resulting statements about parabolic vectors, maps to induced representations, and the labeling idempotents.
 
----
+## 1. Reduction, fixed vectors, and the section
 
-D4. `GlobalTheory.GLp.Model.padicIntGL_smul_mem_principalCongruenceFixed`
+<!-- lean: GlobalTheory.GLp.Model.red_surjective -->
+**Lemma (surjectivity of reduction).** For every $n$, the reduction map $r_n:H_n\to G_n$ is surjective.
 
-Let `π` be as above, let `v ∈ fixK1(π)`, and let
+Indeed, given $x\in G_n$, lift each matrix entry of $x$ arbitrarily to $O$, obtaining a matrix $M\in M_n(O)$. The reduction of $M$ is $x$. Since the determinant of $x$ is nonzero and $k$ is a field, $\det x$ is a unit; hence $\det M$ is a unit in $O$, so $M\in H_n$. Thus $M$ maps to $x$. The primality of $p$ is used here to make $k$ a field and to ensure that a nonzero residue determinant is a unit.
 
-$$
-k \in GL(\mathrm{Fin}\,n,\mathbb Z_{[g]}).
-$$
-
-Then
+<!-- lean: GlobalTheory.GLp.Model.mem_principalCongruenceFixedVectors_iff -->
+**Lemma (fixed-vector criterion).** For $v\in V$,
 
 $$
-\pi(\operatorname{inc}_{g,n} k)\,v \in \operatorname{fixK1}(\pi).
-$$
-
-Proof: use D2 for both the hypothesis and the goal. If `m` is congruent to `1` modulo `g`, then the conjugate `k^{-1} m k` is also congruent to `1` modulo `g`. Apply the hypothesis to that conjugate and use multiplicativity of `π`.
-
----
-
-D5. `GlobalTheory.GLp.Model.lift_mul`
-
-Let `π` be as above, let `v ∈ fixK1(π)`, and let `x,y ∈ Gn(g,n)`. Then
-
-$$
-\pi\bigl(\operatorname{lift}_{g,n}(xy)\bigr)v
-=
-\pi\bigl(\operatorname{lift}_{g,n}x\bigr)
-\bigl(\pi(\operatorname{lift}_{g,n}y)v\bigr).
-$$
-
-Proof: use D1 to choose `k,m` in `GL(Fin n, ℤ_[g])` reducing to `x,y`. Then apply D3 to rewrite the `lift` actions as `inc` actions. The vector after applying the second lift remains fixed by the first congruence action by D4. Finally use multiplicativity of `π`.
-
----
-
-D6. `GlobalTheory.GLp.Model.isIrrRep_iff`
-
-Let `G` be a group in `Type`, let `V` be a complex vector space in `Type`, and let
-
-$$
-\pi : G \to GL(V)
-$$
-
-be a representation. Then
-
-$$
-\operatorname{IsIrrRep}(\pi)
+v\in V^{\Gamma(1)}
 \iff
-\pi \text{ is irreducible in the Mathlib sense.}
+\pi(i_n(h))v=v\text{ for all }h\in H_n\text{ with }r_n(h)=1.
 $$
 
-Here `IsIrrRep(π)` means that `V` is nontrivial and the only invariant complex submodules are `⊥` and `⊤`; the Mathlib irreducibility is the corresponding irreducibility of the subrepresentation lattice.
+This is immediate from the definition of $V^{\Gamma(1)}$ as an intersection of kernels of the maps $\pi(i_n(h))-1$.
 
-Proof: in the forward direction, any subrepresentation has an underlying invariant submodule, which by hypothesis is `⊥` or `⊤`; hence the subrepresentation itself is bottom or top. In the reverse direction, if `V` were trivial, the bottom and top subrepresentations would coincide, contradicting irreducibility. For an invariant submodule `W`, form the corresponding subrepresentation; irreducibility forces it to be bottom or top, hence `W` is bottom or top.
-
----
-
-D7. `GlobalTheory.GLp.Model.chRep`
-
-Let `G` be a group in `Type` and let
+<!-- lean: GlobalTheory.GLp.Model.lift_red -->
+**Lemma (section formula on fixed vectors).** If $v\in V^{\Gamma(1)}$ and $h\in H_n$, then
 
 $$
-\varphi : G \to \mathbb C^\times
+\pi(S_n(r_n(h)))v=\pi(i_n(h))v.
 $$
 
-be a multiplicative character. The definition `chRep φ` is the one-dimensional complex representation of `G` on `ℂ` whose action at `x ∈ G` is scalar multiplication by `φ(x)`:
+Indeed, $\ell_n(r_n(h))$ and $h$ have the same reduction, so $h^{-1}\ell_n(r_n(h))\in\ker r_n$. Since $v$ is fixed by $\ker r_n$,
 
 $$
-(\operatorname{chRep}\varphi)(x)(v) = \varphi(x)\,v.
-$$
-
-This is a representation of `G` on `ℂ`.
-
----
-
-D8. `GlobalTheory.GLp.Model.chRep_apply`
-
-Let `G` be a group in `Type`, let `φ : G → ℂˣ`, let `x ∈ G`, and let `v ∈ ℂ`. Then
-
-$$
-(\operatorname{chRep}\varphi)(x)(v)=\varphi(x)\,v,
-$$
-
-where `φ(x) ∈ ℂˣ` is coerced to `ℂ`.
-
-Proof: direct simplification from the definition of `chRep`.
-
----
-
-D9. `GlobalTheory.GLp.Model.isIrrRep_chRep`
-
-Let `G` be a group in `Type` and let `φ : G → ℂˣ`. Then
-
-$$
-\operatorname{IsIrrRep}(\operatorname{chRep}\varphi)
-$$
-
-holds.
-
-Proof: the representation space `ℂ` is nontrivial. Any complex submodule of `ℂ` is either `⊥` or `⊤`; hence the invariant-submodule condition is automatic.
-
----
-
-D10. `GlobalTheory.GLp.Model.unitPart`
-
-Assume `g` is prime. The definition `unitPart` is a monoid homomorphism
-
-$$
-\operatorname{unitPart} : \mathbb Q_{[g]}^{\times} \to \mathbb Z_{[g]}^{\times}.
-$$
-
-For a unit `x ∈ ℚ_[g]ˣ`, let `v(x)` be its p-adic valuation. The underlying p-adic integer of `unitPart(x)` is
-
-$$
-x \cdot g^{-v(x)}.
-$$
-
-This element is a p-adic unit, hence an element of `ℤ_[g]ˣ`. The monoid-homomorphism laws are proved using valuation of `1` and multiplicativity of the p-adic valuation.
-
----
-
-D11. `GlobalTheory.GLp.Model.unitPart_unit`
-
-Let `u ∈ ℤ_[g]ˣ`, and regard `u` as a unit of `ℚ_[g]` through the inclusion `ℤ_[g] → ℚ_[g]`. Then
-
-$$
-\operatorname{unitPart}\bigl(\iota(u)\bigr)=u,
-$$
-
-where `ι : ℤ_[g]ˣ → ℚ_[g]ˣ` is the induced map on units.
-
-Proof: a p-adic unit has p-adic valuation `0`. Using the norm formula for the p-adic valuation, the inserted factor `g^{-0}` is `1`, and the formula for `unitPart` reduces to the original unit.
-
----
-
-D12. `GlobalTheory.GLp.Model.tame`
-
-Assume `g` is prime. Given a multiplicative character
-
-$$
-\chi : (\mathbb Z/g\mathbb Z)^\times \to \mathbb C^\times,
-$$
-
-define a multiplicative character
-
-$$
-\operatorname{tame}\chi : \mathbb Q_{[g]}^{\times} \to \mathbb C^\times
-$$
-
-by
-
-$$
-(\operatorname{tame}\chi)(x)
+\pi(S_n(r_n(h)))v
 =
-\chi\bigl(\operatorname{red}(\operatorname{unitPart}(x))\bigr),
-$$
-
-where `red` is the reduction from `ℤ_[g]ˣ` to `(ZMod g)ˣ`.
-
----
-
-D13. `GlobalTheory.GLp.Model.detRep`
-
-Assume `g` is prime. Let `n` be a natural number and let
-
-$$
-\mu : \mathbb Q_{[g]}^{\times} \to \mathbb C^\times
-$$
-
-be a multiplicative character. The definition `detRep n μ` is the representation of
-
-$$
-GL(\mathrm{Fin}\,n,\mathbb Q_{[g]})
-$$
-
-on `ℂ` obtained by composing the determinant with `μ` and then applying `chRep`:
-
-$$
-(\operatorname{detRep} n \mu)(x)(v)
+\pi(i_n(h))\pi\bigl(i_n(h^{-1}\ell_n(r_n(h)))\bigr)v
 =
-\mu(\det x)\,v.
+\pi(i_n(h))v.
 $$
 
----
+<!-- lean: GlobalTheory.GLp.Model.padicIntGL_smul_mem_principalCongruenceFixed -->
+**Lemma (stabilization of fixed vectors).** If $v\in V^{\Gamma(1)}$ and $h\in H_n$, then $\pi(i_n(h))v\in V^{\Gamma(1)}$.
 
-D14. `GlobalTheory.GLp.Model.tame_inc`
-
-Assume `g` is prime. Let
-
-$$
-\chi : (\mathbb Z/g\mathbb Z)^\times \to \mathbb C^\times
-$$
-
-and let `k ∈ GL(Fin n, ℤ_[g])`. Then
+For $m\in\ker r_n$, the conjugate $h^{-1}mh$ also lies in $\ker r_n$. Hence
 
 $$
-(\operatorname{tame}\chi)\bigl(\det(\operatorname{inc}_{g,n}k)\bigr)
+\pi(i_n(m))\pi(i_n(h))v
 =
-\chi\bigl(\det(\operatorname{red}_{g,n}k)\bigr).
-$$
-
-Proof: identify the determinant of `inc k` with the image in `ℚ_[g]ˣ` of `det k`, and the determinant of `red k` with the reduction of `det k` to `(ZMod g)ˣ`. Then apply D11, `unitPart_unit`, which says that `unitPart` is the identity on p-adic units.
-
----
-
-D15. `GlobalTheory.GLp.Model.tame_mem_fixK1`
-
-Assume `g` is prime. Let
-
-$$
-\chi : (\mathbb Z/g\mathbb Z)^\times \to \mathbb C^\times
-$$
-
-and let `v ∈ ℂ`. Then
-
-$$
-v \in \operatorname{fixK1}\bigl(\operatorname{detRep} n (\operatorname{tame}\chi)\bigr).
-$$
-
-Here `n` is the ambient natural number.
-
-Proof: use D2. For `k ∈ GL(Fin n, ℤ_[g])` with `red g n k = 1`, D14 shows that `tame χ (det (inc k)) = χ (det (red k)) = χ(1) = 1`, so the scalar action is trivial.
-
----
-
-D16. `GlobalTheory.GLp.Model.tame_lift`
-
-Assume `g` is prime. Let
-
-$$
-\chi : (\mathbb Z/g\mathbb Z)^\times \to \mathbb C^\times,
-$$
-
-let `x ∈ Gn(g,n)`, and let `v ∈ ℂ`. Then
-
-$$
-\operatorname{detRep} n(\operatorname{tame}\chi)
-\bigl(\operatorname{lift}_{g,n}x\bigr)v
+\pi(i_n(h))\pi(i_n(h^{-1}mh))v
 =
-\chi(\det x)\,v.
+\pi(i_n(h))v.
 $$
 
-Proof: by D1 choose `k ∈ GL(Fin n, ℤ_[g])` with `red g n k = x`. Apply D3 to replace `lift(red k)` by `inc k`; D15 says the vector is fixed under the principal congruence action. Then D14 computes the scalar as `χ(det x)`.
-
----
-
-D17. `GlobalTheory.GLp.Model.det_one'`
-
-Let `R` be a commutative ring in `Type`, and let `y ∈ GL(Fin 1, R)`. Then the underlying ring element of the determinant of `y` is the `(0,0)` entry of the matrix of `y`:
+<!-- lean: GlobalTheory.GLp.Model.lift_mul -->
+**Lemma (multiplicativity of the section on fixed vectors).** If $v\in V^{\Gamma(1)}$ and $x,y\in G_n$, then
 
 $$
-((\det y : R^\times) : R) = y_{00}.
-$$
-
-Proof: use the formula for the determinant of a `1 × 1` matrix.
-
----
-
-D18. `GlobalTheory.GLp.Model.det_two'`
-
-Let `R` be a commutative ring in `Type`, let `y ∈ GL(Fin 2, R)`, and assume that the `(1,0)` entry of the matrix of `y` is zero. Then
-
-$$
-((\det y : R^\times) : R) = y_{00}\, y_{11}.
-$$
-
-Proof: use the determinant formula for a `2 × 2` matrix and the hypothesis `y_{10}=0`.
-
----
-
-D19. `GlobalTheory.GLp.Model.det_surj_one`
-
-Let `R` be a commutative ring in `Type` and let `u ∈ R^\times`. Then there exists `y ∈ GL(Fin 1, R)` such that
-
-$$
-\det y = u.
-$$
-
-Equivalently, the determinant map `GL(Fin 1, R) → R^\times` is surjective.
-
-Proof: take the scalar `1 × 1` matrix with entry `u`.
-
----
-
-D20. `GlobalTheory.GLp.Model.det_blk`
-
-Assume `g` is prime and let `x,y ∈ Gn(g,1)`. Then
-
-$$
-\det(\operatorname{blk} 1\,1\,2\,x\,y)
+\pi(S_n(xy))v
 =
-\det x \cdot \det y.
+\pi(S_n(x))\bigl(\pi(S_n(y))v\bigr).
 $$
 
-Here `blk 1 1 2 x y` is the `2 × 2` block-diagonal matrix with `x` in the first block and `y` in the second block.
-
-Proof: write down the corresponding `2 × 2` matrix `M`. Its determinant is computed by the `2 × 2` determinant formula; using D17 for the `1 × 1` determinants of `x` and `y`, it equals `det x * det y`. Then `M` is a unit matrix, and `blk 1 1 2 x y` is its unit. Compare determinants.
-
----
-
-D21. `GlobalTheory.GLp.Model.isParVec_tame`
-
-Assume `g` is prime. Let
+Choose $h,k\in H_n$ with $r_n(h)=x$ and $r_n(k)=y$. Then $r_n(hk)=xy$. By the section formula and stabilization,
 
 $$
-\chi,\chi' : (\mathbb Z/g\mathbb Z)^\times \to \mathbb C^\times,
-$$
-
-let `v ∈ ℂ`, and assume `v ≠ 0`. Then
-
-$$
-\operatorname{IsParVec}
-\bigl(\operatorname{detRep} 2(\operatorname{tame}\chi)\bigr)
-\,1\,1\,\chi'\,v
-\iff
-\chi' = \chi.
-$$
-
-Proof: forward direction: `IsParVec` gives in particular its third condition, describing the action of block matrices `blk 1 1 2 1 y` for `y ∈ Gn(g,1)`. Using D16, D20, and D19 (surjectivity of determinant on `GL(Fin 1)`), this condition becomes
-
-$$
-\chi'(\det y)\,v = \chi(\det y)\,v
-$$
-
-for all `y`, and cancellation of `v ≠ 0` gives `χ' = χ`.  
-Reverse direction: assume `χ' = χ`. The fixed-vector condition is D15. The unipotent block condition is checked using the fact that a unipotent upper-triangular matrix has determinant `1`. The block condition for `blk 1 1 2 1 y` follows from D16 and D20.
-
----
-
-D22. `GlobalTheory.GLp.Model.mapsToInd_det`
-
-Assume `g` is prime. Let
-
-$$
-\mu,\nu_1,\nu_2 : \mathbb Q_{[g]}^{\times} \to \mathbb C^\times.
-$$
-
-Then
-
-$$
-\operatorname{MapsToInd}
-\bigl(\operatorname{detRep} 2 \mu\bigr)
-\,1\,1\,
-\bigl(\operatorname{detRep} 1 1\bigr)
-\,\nu_1\,\nu_2
-\iff
-\nu_1 = \mu \ \text{and}\ \nu_2 = \mu.
-$$
-
-Proof: forward direction: if a nonzero intertwining map exists, evaluate the required identity at the vector `1`. For arbitrary `a,d ∈ ℚ_[g]ˣ`, use the diagonal matrix
-
-$$
-p = \begin{pmatrix} a & 0 \\ 0 & d \end{pmatrix}.
-$$
-
-The defining property of `MapsToInd` gives
-
-$$
-\mu(a)\mu(d)=\nu_1(a)\nu_2(d).
-$$
-
-Taking `d=1` gives `ν₁ = μ`, and taking `a=1` gives `ν₂ = μ`.  
-Reverse direction: assume `ν₁ = ν₂ = μ`. Use the identity linear map `ℂ → ℂ`. For a block upper-triangular matrix `p` whose lower-left entry is zero, D18 computes
-
-$$
-\det p = \det x \cdot \det y
-$$
-
-for the diagonal blocks `x,y`. The desired intertwining identity then reduces to multiplicativity of `μ` and the definition of `detRep`.
-
----
-
-D23. `GlobalTheory.GLp.Model.exists_gen`
-
-Assume `g` is prime. Let `L` be a label datum. Then there exists a unit
-
-$$
-u \in (\mathbb Z/g\mathbb Z)^\times
-$$
-
-such that
-
-$$
-\operatorname{alg}(u)=L.\mathrm{gen}(1)
-$$
-
-and
-
-$$
-\operatorname{orderOf}(u)=g-1.
-$$
-
-Here `alg : ZMod g → Fbar g` is the natural embedding.
-
-Proof: from the label-datum axiom, `L.gen(1)` has order `g-1`, so it satisfies `x^{g-1}=1` and hence `x^g=x`. Therefore it lies in the prime subfield, so it is the image of some `c ∈ ZMod g`. The element `c` is nonzero. Let `u` be the corresponding unit. The order of `u` is computed using injectivity of the embedding and the already known order of `L.gen(1)`.
-
----
-
-D24. `GlobalTheory.GLp.Model.dch`
-
-Assume `g` is prime. Given a multiplicative character
-
-$$
-\chi : (\mathbb Z/g\mathbb Z)^\times \to \mathbb C^\times,
-$$
-
-define
-
-$$
-\operatorname{dch}\chi : Gn(g,1) \to \mathbb C
-$$
-
-by
-
-$$
-(\operatorname{dch}\chi)(y)=\chi(\det y),
-$$
-
-where `χ(det y) ∈ ℂˣ` is coerced to `ℂ`.
-
----
-
-D25. `GlobalTheory.GLp.Model.isIrr_dch`
-
-Assume `g` is prime. For every
-
-$$
-\chi : (\mathbb Z/g\mathbb Z)^\times \to \mathbb C^\times,
-$$
-
-the function `dch χ` is irreducible in the sense of the reference definition `GlobalTheory.GLq.IsIrr`.
-
-Proof: construct the one-dimensional finite-dimensional representation
-
-$$
-\chi \circ \det
-$$
-
-of `Gn(g,1)` and use D7, D8. Its character is exactly `dch χ`. A one-dimensional character representation is simple; the criterion `FDRep.simple_iff_char_is_norm_one` then gives `IsIrr (dch χ)`.
-
----
-
-D26. `GlobalTheory.GLp.Model.eq_of_ip`
-
-Let `G` be a finite group in `Type`, and let `α,β : G → ℂ`. Assume `α` and `β` are irreducible characters in the sense of `GlobalTheory.GLq.IsIrr`. If
-
-$$
-\operatorname{ip}(\alpha,\beta) \ne 0,
-$$
-
-then
-
-$$
-\alpha = \beta.
-$$
-
-Proof: choose simple finite-dimensional representations whose characters are `α` and `β`. The orthonormality of characters of finite groups says that the inner product is `1` if the two simple representations are isomorphic and `0` otherwise. Since the inner product is nonzero, the representations are isomorphic. Isomorphic representations have equal characters, hence `α = β`.
-
----
-
-D27. `GlobalTheory.GLp.Model.theta_eq`
-
-Assume `g` is prime. Let `L` be a label datum, let
-
-$$
-\chi : (\mathbb Z/g\mathbb Z)^\times \to \mathbb C^\times,
-$$
-
-let `c ∈ ZMod g`, and assume
-
-$$
-\operatorname{IsCharLab}(L,\chi,c).
-$$
-
-Let `y ∈ Gn(g,1)`, and let
-
-$$
-z \in \operatorname{rootsBar}\bigl(\operatorname{charpoly}(y : Mt(g,1))\bigr).
-$$
-
-Then
-
-$$
-(-1)^{1-1}
-\sum_{i \in \mathrm{range}\,1}
-\operatorname{thetaOf}
-\bigl(L,1,\operatorname{alg}(c), z^{g^i}\bigr)
+\pi(S_n(xy))v
 =
-(\operatorname{dch}\chi)(y).
-$$
-
-Since the range is the singleton `{0}`, the left side is equivalently
-
-$$
-\operatorname{thetaOf}\bigl(L,1,\operatorname{alg}(c),z\bigr).
-$$
-
-Proof: the characteristic polynomial of a `1 × 1` matrix is `X - C(y_{00})`, so the root `z` equals the image of `y_{00}`. By D23 choose a primitive unit `u` with `alg(u)=L.gen(1)` and order `g-1`. Every unit of `ZMod g` is a power of `u`; choose `m` with `det y = u^m`. Then `z = L.gen(1)^m` using D17. Also `alg(c)^{g-1}=1` by the first condition of `IsCharLab`. The reference theorem `thetaOf_gen_pow` gives the value of `thetaOf` on powers of `L.gen(1)`, and the second condition of `IsCharLab` identifies `χ(u)` with `L.teich(alg(c))`. This yields the displayed equality.
-
----
-
-D28. `GlobalTheory.GLp.Model.isCuspOf_iff`
-
-Assume `g` is prime. Let `L` be a label datum, let
-
-$$
-\chi : (\mathbb Z/g\mathbb Z)^\times \to \mathbb C^\times,
-$$
-
-let `c ∈ ZMod g`, assume `IsCharLab(L,χ,c)`, and let `τ : Gn(g,1) → ℂ`. Then
-
-$$
-\operatorname{IsCuspOf}
-\bigl(L, X-Cc, \tau\bigr)
-\iff
-\tau = \operatorname{dch}\chi.
-$$
-
-Proof: forward direction: `IsCuspOf` gives its labeling condition. For each `y ∈ Gn(g,1)`, the characteristic polynomial is `X - C(y_{00})`, so its roots are known. Applying the labeling condition and D27 computes `τ(y) = dch χ(y)`.  
-Reverse direction: take `τ = dch χ`. Verify `IsPrimeLab` for `X - C c`: it is monic, irreducible, has nonzero constant term because `c ≠ 0` (from `IsCharLab`), and has degree `1`. Verify `IsCusp` for `dch χ`: it has positive dimension `1`, is irreducible by D25, and there is no intermediate positive dimension smaller than `1`. Finally, the labeling condition follows from D27 and the root computation for `X - C c`.
-
----
-
-D29. `GlobalTheory.GLp.Model.isClass_dch`
-
-Assume `g` is prime. For every
-
-$$
-\chi : (\mathbb Z/g\mathbb Z)^\times \to \mathbb C^\times,
-$$
-
-the function `dch χ` is a class function:
-
-$$
-(\operatorname{dch}\chi)(yxy^{-1})=(\operatorname{dch}\chi)(x)
-$$
-
-for all `x,y ∈ Gn(g,1)`.
-
-Proof: use multiplicativity of the determinant and commutativity of `(ZMod g)ˣ`; the determinant of a conjugate is the same as the determinant of `x`.
-
----
-
-D30. `GlobalTheory.GLp.Model.ip_dch`
-
-Assume `g` is prime. For every
-
-$$
-\chi : (\mathbb Z/g\mathbb Z)^\times \to \mathbb C^\times,
-$$
-
-one has
-
-$$
-\operatorname{ip}(\operatorname{dch}\chi,\operatorname{dch}\chi)=1.
-$$
-
-Proof: unfold the inner product. Each summand is `dch χ(x) * dch χ(x^{-1})`; because `dch χ` is a multiplicative character, this product is `1`. Summing over the group and multiplying by the inverse of the group order gives `1`.
-
----
-
-D31. `GlobalTheory.GLp.Model.eSerC_one`
-
-Assume `g` is prime. Let `L` be a label datum, let
-
-$$
-\chi : (\mathbb Z/g\mathbb Z)^\times \to \mathbb C^\times,
-$$
-
-let `c ∈ ZMod g`, and assume `IsCharLab(L,χ,c)`. Then
-
-$$
-\operatorname{eSerC}(L,1,X-Cc)
+\pi(i_n(hk))v
 =
-\operatorname{zOf}(\operatorname{dch}\chi).
+\pi(i_n(h))\pi(i_n(k))v
+=
+\pi(S_n(x))\pi(S_n(y))v.
 $$
 
-Proof: determine the set
+Thus, on the fixed space, the chosen section behaves multiplicatively.
+
+## 2. One-dimensional representations and determinant representations
+
+<!-- lean: GlobalTheory.GLp.Model.chRep -->
+<!-- lean: GlobalTheory.GLp.Model.chRep_apply -->
+<!-- lean: GlobalTheory.GLp.Model.isIrrRep_chRep -->
+For a group $G$ and a character $\phi:G\to \mathbb C^\times$, let $\mathrm{ch}_\phi$ be the one-dimensional representation on $\mathbb C$ defined by
 
 $$
-\{\tau : Gn(g,1) \to ℂ \mid \operatorname{IsIrr}\tau
-\text{ and } \operatorname{HasLabel}(L,\tau,X-Cc)\}.
+(\mathrm{ch}_\phi(g))(v)=\phi(g)v.
 $$
 
-If `τ` has this property, a label decomposition of `X-Cc` has total degree `1`; hence it has exactly one factor of degree `1`. The polynomial factor must be `X-Cc`, and D28 identifies the corresponding cuspidal character as `dch χ`. The nonzero inner product in the definition of `HasLabel`, together with irreducibility and D26, forces `τ = dch χ`. Conversely, `dch χ` has the required label, using the one-term list with polynomial `X-Cc`, D28, D29, and D30. Thus the defining finite sum for `eSerC` collapses to the singleton `{dch χ}`, giving `zOf (dch χ)`.
-
----
-
-D32. `GlobalTheory.GLp.Model.hasLab_tame`
-
-Assume `g` is prime. Let `L` be a label datum, let
+Its defining formula is
 
 $$
-\chi : (\mathbb Z/g\mathbb Z)^\times \to \mathbb C^\times,
+(\mathrm{ch}_\phi(g))(v)=\phi(g)v.
 $$
 
-let `c ∈ ZMod g`, assume `IsCharLab(L,χ,c)`, and let
+Every such representation is irreducible: the only complex subspaces of $\mathbb C$ are $0$ and $\mathbb C$.
+
+<!-- lean: GlobalTheory.GLp.Model.isIrrRep_iff -->
+For a complex representation $\pi$ of a group $G$ on $V$, the following two conditions are equivalent:
+1. $V\ne 0$ and every $\pi(G)$-invariant complex subspace is either $0$ or $V$;
+2. $\pi$ is irreducible, i.e. it has exactly two subrepresentations.
+
+Subrepresentations correspond to invariant subspaces, so the equivalence is immediate. This is the content of the irreducibility comparison lemma.
+
+<!-- lean: GlobalTheory.GLp.Model.unitPart -->
+<!-- lean: GlobalTheory.GLp.Model.unitPart_unit -->
+For $x\in K^\times$, let $v_p(x)\in\mathbb Z$ be the $p$-adic valuation and define
 
 $$
-\chi' : (\mathbb Z/g\mathbb Z)^\times \to \mathbb C^\times.
+\operatorname{up}(x)=x\,p^{-v_p(x)}.
 $$
 
-Then
+Since $x p^{-v_p(x)}$ has $p$-adic norm $1$, it lies in $O^\times$. The map $\operatorname{up}:K^\times\to O^\times$ is multiplicative because valuations add. If $q\in O^\times$, regarded as an element of $K^\times$, then $v_p(q)=0$, so
 
 $$
-\operatorname{HasLab}
-\bigl(L,\operatorname{detRep} 1(\operatorname{tame}\chi'),X-Cc\bigr)
-\iff
+\operatorname{up}(q)=q.
+$$
+
+<!-- lean: GlobalTheory.GLp.Model.tame -->
+For a character $\chi:k^\times\to \mathbb C^\times$, define the tamely ramified character $T_\chi:K^\times\to \mathbb C^\times$ by
+
+$$
+T_\chi(x)=\chi\bigl(r_1(\operatorname{up}(x))\bigr),
+$$
+
+where $r_1:O^\times\to k^\times$ is reduction modulo $p$.
+
+<!-- lean: GlobalTheory.GLp.Model.tame_inc -->
+**Lemma.** For every $h\in H_n$,
+
+$$
+T_\chi(\det i_n(h))=\chi(\det r_n(h)).
+$$
+
+Indeed, determinant commutes with both $i_n$ and $r_n$. Since $\det h\in O^\times$, applying $\operatorname{up}$ to $\det i_n(h)$ returns $\det h$. Reducing modulo $p$ gives $\det r_n(h)$.
+
+<!-- lean: GlobalTheory.GLp.Model.detRep -->
+For a character $\mu:K^\times\to \mathbb C^\times$, define the determinant representation
+
+$$
+\rho_{n,\mu}=\mathrm{ch}_{\mu\circ\det}
+$$
+
+on $\operatorname{GL}_n(K)$. Thus
+
+$$
+\rho_{n,\mu}(g)v=\mu(\det g)v.
+$$
+
+<!-- lean: GlobalTheory.GLp.Model.tame_mem_fixK1 -->
+**Lemma.** Every vector $v\in \mathbb C$ lies in the principal-congruence fixed space for $\rho_{n,T_\chi}$. Indeed, if $h\in\ker r_n$, then $\det r_n(h)=1$, so the previous lemma gives $T_\chi(\det i_n(h))=1$, and the action is trivial.
+
+<!-- lean: GlobalTheory.GLp.Model.tame_lift -->
+**Lemma.** For every $x\in G_n$ and $v\in\mathbb C$,
+
+$$
+\rho_{n,T_\chi}(S_n(x))v=\chi(\det x)v.
+$$
+
+Choose $h\in H_n$ with $r_n(h)=x$. By the section formula and the previous lemma,
+
+$$
+\rho_{n,T_\chi}(S_n(x))v
+=
+\rho_{n,T_\chi}(i_n(h))v
+=
+T_\chi(\det i_n(h))v
+=
+\chi(\det x)v.
+$$
+
+We will also use the following elementary determinant computations.
+
+<!-- lean: GlobalTheory.GLp.Model.det_one' -->
+<!-- lean: GlobalTheory.GLp.Model.det_two' -->
+<!-- lean: GlobalTheory.GLp.Model.det_surj_one -->
+<!-- lean: GlobalTheory.GLp.Model.det_blk -->
+**Lemma.** For $y\in \operatorname{GL}_1(R)$ over a commutative ring $R$,
+
+$$
+\det y=y_{00}.
+$$
+
+For $y\in \operatorname{GL}_2(R)$ with $y_{10}=0$,
+
+$$
+\det y=y_{00}y_{11}.
+$$
+
+Every unit $u\in R^\times$ is the determinant of the $1\times 1$ scalar matrix $(u)$. Finally, for $x,y\in G_1$,
+
+$$
+\det \mathrm{blk}(1,1,2,x,y)=\det x\det y,
+$$
+
+where $\mathrm{blk}(1,1,2,x,y)$ is the block-diagonal $2\times 2$ matrix with blocks $x$ and $y$. These are the usual determinant formulas for $1\times 1$, triangular $2\times 2$, scalar, and block-diagonal matrices.
+
+## 3. Parabolic vectors and maps to induced representations
+
+For $x\in G_a$ and $y\in G_b$, let $\mathrm{blk}(a,b,n,x,y)\in G_n$ be the matrix with $x$ in the upper-left $a\times a$ block, $y$ in the lower-right $b\times b$ block starting at index $a$, and zeros elsewhere.
+
+Let $\pi$ be a complex representation of $\operatorname{GL}_n(K)$ on $V$. A vector $v\in V$ is called parabolic of type $(a,b)$ with character $\chi:k^\times\to\mathbb C^\times$ if:
+1. $v\in V^{\Gamma(1)}$;
+2. for every $u\in G_n$ lying in the unipotent radical of the standard parabolic of type $(a,b)$, one has $\pi(S_n(u))v=v$;
+3. for every $y\in G_b$,
+
+$$
+\pi(S_n(\mathrm{blk}(a,b,n,1,y)))v=\chi(\det y)v.
+$$
+
+<!-- lean: GlobalTheory.GLp.Model.isParVec_tame -->
+**Theorem (parabolic vectors for determinant representations).** Let $\chi,\chi':k^\times\to\mathbb C^\times$ and let $v\in\mathbb C$ be nonzero. Then $v$ is parabolic of type $(1,1)$ with character $\chi'$ for the representation $\rho_{2,T_\chi}$ if and only if $\chi'=\chi$.
+
+If $v$ is parabolic, then for every $u\in k^\times$, choose $y\in G_1$ with $\det y=u$. The third condition gives
+
+$$
+\rho_{2,T_\chi}(S_2(\mathrm{blk}(1,1,2,1,y)))v=\chi'(u)v.
+$$
+
+On the other hand, the section-action lemma for $\rho_{2,T_\chi}$ gives $\rho_{2,T_\chi}(S_2(\mathrm{blk}(1,1,2,1,y)))v = \chi(\det \mathrm{blk}(1,1,2,1,y))v = \chi(1\cdot\det y)v = \chi(u)v$. Since $v\ne0$, we get $\chi'(u)=\chi(u)$. Conversely, if $\chi'=\chi$, the fixed-vector condition follows from the principal-congruence lemma, the unipotent condition follows because such unipotent matrices have determinant $1$, and the block condition follows from the determinant formula for block-diagonal matrices.
+
+Next, let $\pi$ be a representation of $\operatorname{GL}_n(K)$ on $V$, let $\sigma$ be a representation of $\operatorname{GL}_a(K)$ on $W$, and let $\nu_1,\nu_2:K^\times\to\mathbb C^\times$. We say that $\pi$ maps to the induced representation with parameters $(\nu_1,\nu_2)$ if there exists a nonzero complex-linear map $\Lambda:V\to W$ such that for every $s\in\operatorname{GL}_n(K)$ whose lower-left $(n-a)\times a$ block is zero, with upper-left block $x\in\operatorname{GL}_a(K)$ and lower-right block $y\in\operatorname{GL}_b(K)$, one has
+
+$$
+\Lambda(\pi(s)v)
+=
+\nu_1(\det x)\nu_2(\det y)\,\sigma(x)(\Lambda v)
+$$
+
+for all $v\in V$.
+
+<!-- lean: GlobalTheory.GLp.Model.mapsToInd_det -->
+**Theorem (maps to induced for the two-dimensional determinant representation).** For characters $\mu,\nu_1,\nu_2:K^\times\to\mathbb C^\times$, the representation $\rho_{2,\mu}$ maps to the induced representation with parameters $(\nu_1,\nu_2)$ and trivial target character $\rho_{1,1}$ if and only if
+
+$$
+\nu_1=\mu\quad\text{and}\quad\nu_2=\mu.
+$$
+
+Suppose first that such a nonzero $\Lambda$ exists. Since $\Lambda:\mathbb C\to\mathbb C$ is nonzero, $\Lambda(1)\ne0$. For $a,d\in K^\times$, take
+
+$$
+s=\begin{pmatrix}a&0\\0&d\end{pmatrix},\qquad x=(a),\qquad y=(d).
+$$
+
+The intertwining relation gives
+
+$$
+\mu(a)\mu(d)\Lambda(1)=\nu_1(a)\nu_2(d)\Lambda(1).
+$$
+
+Cancelling $\Lambda(1)$, and then setting $d=1$ and $a=1$, yields $\nu_1(a)=\mu(a)$ and $\nu_2(d)=\mu(d)$. Conversely, if $\nu_1=\nu_2=\mu$, take $\Lambda$ to be the identity map on $\mathbb C$. For an upper-triangular $2\times 2$ matrix with diagonal blocks $x$ and $y$, the determinant is $\det x\det y$, so both sides agree.
+
+<!-- lean: GlobalTheory.GLp.Model.mapsToInd_of_too_large -->
+**Theorem (vacuous maps-to-induced case).** For arbitrary characters $\mu,\mu',\nu_1,\nu_2:K^\times\to\mathbb C^\times$, the representation $\rho_{1,\mu}$ maps to the induced representation with parameters $(\nu_1,\nu_2)$ and target $\rho_{1,\mu'}$. Indeed, here $n=a=b=1$, and the block-extraction condition would force the lower-right $1\times 1$ block of a $1\times 1$ matrix to be zero, contradicting invertibility. Thus the defining condition is vacuous, and the identity map works.
+
+For an element $e=\sum_x c_x[x]$ in the complex group algebra of $G_a$, define
+
+$$
+\operatorname{actTop}(\pi,a,b,e)
+=
+\sum_x c_x\,\pi\bigl(S_n(\mathrm{blk}(a,b,n,x,1))\bigr).
+$$
+
+For the basis element $[x]$, this is simply $\pi(S_n(\mathrm{blk}(a,b,n,x,1)))$.
+
+<!-- lean: GlobalTheory.GLp.Model.actTop_tame -->
+**Theorem (top-block action).** For $\chi:k^\times\to\mathbb C^\times$, $x\in G_1$, and $v\in\mathbb C$,
+
+$$
+\operatorname{actTop}(\rho_{2,T_\chi},1,1,[x])v
+=
+D_\chi(x)v,
+$$
+
+where $D_\chi(x)=\chi(\det x)$. This follows from the determinant formula $\det \mathrm{blk}(1,1,2,x,1)=\det x$ and the formula for the action of $S_2$ on determinant representations.
+
+## 4. Label data, characters of $G_1$, and theta functions
+
+A label datum $L$ consists of a multiplicative map
+
+$$
+\tau_L:E\to\mathbb C
+$$
+
+injective on nonzero elements, together with elements $\gamma_d\in E$ for $d\ge1$ such that
+
+$$
+\operatorname{ord}(\gamma_d)=p^d-1,
+$$
+
+and the compatibility
+
+$$
+\gamma_{de}^{(p^{de}-1)/(p^d-1)}=\gamma_d
+$$
+
+for all $d,e\ge1$.
+
+For a character $\chi:k^\times\to\mathbb C^\times$ and $c\in k$, we say that $(L,\chi,c)$ is a character label if $c\ne0$ and, for every $u\in k^\times$ with $\operatorname{emb}(u)=\gamma_1$, one has
+
+$$
+\chi(u)=\tau_L(\operatorname{emb}(c)),
+$$
+
+where $\operatorname{emb}:k\to E$ is the natural embedding.
+
+<!-- lean: GlobalTheory.GLp.Model.exists_gen -->
+**Lemma.** For every label datum $L$, there exists $\omega\in k^\times$ such that
+
+$$
+\operatorname{emb}(\omega)=\gamma_1
+\quad\text{and}\quad
+\operatorname{ord}(\omega)=p-1.
+$$
+
+Since $\operatorname{ord}(\gamma_1)=p-1$, we have $\gamma_1^{p-1}=1$, hence $\gamma_1^p=\gamma_1$. Thus $\gamma_1$ lies in the fixed field of the $p$-power Frobenius, namely $k$. Choose $\omega\in k^\times$ with $\operatorname{emb}(\omega)=\gamma_1$. Because the embedding is injective on $k^\times$, the order of $\omega$ equals the order of $\gamma_1$, namely $p-1$.
+
+<!-- lean: GlobalTheory.GLp.Model.dch -->
+For $\chi:k^\times\to\mathbb C^\times$, define the function $D_\chi:G_1\to\mathbb C$ by
+
+$$
+D_\chi(y)=\chi(\det y).
+$$
+
+Since $G_1=k^\times$, this is just $\chi$ evaluated at the determinant.
+
+<!-- lean: GlobalTheory.GLp.Model.isIrr_dch -->
+**Lemma.** $D_\chi$ is an irreducible character. Indeed, it is the character of the one-dimensional representation $\mathrm{ch}_{\chi\circ\det}$ of $G_1$, and every one-dimensional representation is irreducible.
+
+<!-- lean: GlobalTheory.GLp.Model.isClass_dch -->
+<!-- lean: GlobalTheory.GLp.Model.ip_dch -->
+**Lemma.** $D_\chi$ is a class function, and
+
+$$
+\langle D_\chi,D_\chi\rangle=1
+$$
+
+with respect to the normalized inner product
+
+$$
+\langle \alpha,\beta\rangle
+=
+\frac1{|G_1|}\sum_{y\in G_1}\alpha(y)\beta(y^{-1}).
+$$
+
+The class-function property follows because determinants are invariant under conjugation. The inner-product identity follows because $D_\chi(y)D_\chi(y^{-1})=\chi(\det y)\chi(\det(y^{-1}))=1$ for every $y\in G_1$, so the average over the finite group $G_1$ is $1$.
+
+For $d\ge1$, $x,z\in E$, define
+
+$$
+\theta_L(d,x,z)=
+\begin{cases}
+\tau_L(x)^m, & \text{if }z=\gamma_d^m\text{ for some }m\in\mathbb N,\\
+0, & \text{otherwise},
+\end{cases}
+$$
+
+where an exponent $m$ witnessing $z=\gamma_d^m$ is chosen in the definition. In the applications below, $x$ is a root of unity, so the value is independent of the choice.
+
+<!-- lean: GlobalTheory.GLp.Model.theta_eq -->
+**Theorem (theta identity).** Let $(L,\chi,c)$ be a character label. For $y\in G_1$ and any root $z\in E$ of the characteristic polynomial of $y$,
+
+$$
+(-1)^{1-1}\sum_{i=0}^{0}\theta_L(1,\operatorname{emb}(c),z^{p^i})
+=
+D_\chi(y).
+$$
+
+For $1\times 1$ matrices, the characteristic polynomial of $y$ is $X-y_{00}$, so $z=\operatorname{emb}(y_{00})$. Choose $\omega\in k^\times$ with $\operatorname{emb}(\omega)=\gamma_1$. Since $\omega$ generates $k^\times$, write $\det y=\omega^m$. Then
+
+$$
+z=\operatorname{emb}(\omega^m)=\gamma_1^m.
+$$
+
+By the character-label condition, $\chi(\omega)=\tau_L(\operatorname{emb}(c))$. Therefore
+
+$$
+D_\chi(y)=\chi(\omega^m)=\tau_L(\operatorname{emb}(c))^m
+=
+\theta_L(1,\operatorname{emb}(c),z).
+$$
+
+The sign and the sum over $i=0$ are trivial.
+
+For a polynomial $P\in k[X]$, let $\operatorname{roots}(P)$ be the multiset of roots of $P$ in $E$. We say that $P$ is a prime label polynomial of degree $d$ if $P$ is monic, irreducible over $k$, of degree $d$, and satisfies $P(0)\ne0$. For $0<a<d$ and a function $\tau:G_d\to\mathbb C$, the parabolic restriction $\operatorname{res}_{a,d-a}(\tau):G_a\times G_{d-a}\to\mathbb C$ is defined by
+
+$$
+\operatorname{res}_{a,d-a}(\tau)(h_1,h_2)
+=
+\frac{1}{p^{a(d-a)}}\sum_{x\in G_d}\tau(x),
+$$
+
+where the sum runs over all block upper-triangular matrices $x\in G_d$ of type $(a,d-a)$ with upper-left $a\times a$ block $h_1$ and lower-right $(d-a)\times(d-a)$ block $h_2$. A function $\tau:G_d\to\mathbb C$ is called cuspidal if $d>0$, $\tau$ is an irreducible character of $G_d$, and $\operatorname{res}_{a,d-a}(\tau)(1,1)=0$ for every $0<a<d$. Finally, $\tau:G_d\to\mathbb C$ is called $L$-cuspidal of type $P$ if $P$ is a prime label polynomial of degree $d$, $\tau$ is cuspidal, and for every root $x\in\operatorname{roots}(P)$, every $y\in G_d$ with irreducible characteristic polynomial, and every root $z\in\operatorname{roots}(\operatorname{charpoly}(y))$, one has
+
+$$
+\tau(y)=(-1)^{d-1}\sum_{i=0}^{d-1}\theta_L(d,x,z^{p^i}).
+$$
+
+<!-- lean: GlobalTheory.GLp.Model.isCuspOf_iff -->
+**Theorem (cuspidal character of type $X-c$).** Let $(L,\chi,c)$ be a character label. For any function $\tau:G_1\to\mathbb C$, $\tau$ is $L$-cuspidal of type $X-c$ if and only if
+
+$$
+\tau=D_\chi.
+$$
+
+For $d=1$, the prime-label condition for $X-c$ is exactly $c\ne0$, which holds by the character-label hypothesis, and the cuspidality condition is automatic. If $\tau$ is $L$-cuspidal, the defining formula with $d=1$ and the theta identity give $\tau(y)=D_\chi(y)$ for every $y$. Conversely, $D_\chi$ satisfies the same formula by the theta identity, and it is irreducible and cuspidal in degree $1$.
+
+## 5. Idempotents and the labeling property
+
+For a finite group $G$ and a class function $\alpha:G\to\mathbb C$, define the central idempotent
+
+$$
+Z(\alpha)=\sum_{s\in G}[s]\,\frac{\alpha(1)}{|G|}\alpha(s^{-1})
+\in \mathbb C[G].
+$$
+
+For a label datum $L$, an integer $n$, and a polynomial $f\in k[X]$, we say that a function $\alpha:G_n\to\mathbb C$ satisfies the label condition for $L$ and $f$ if there exists a finite list of pairs $(P_j,\sigma_j)$ such that each $\sigma_j:G_{d_j}\to\mathbb C$ is $L$-cuspidal of type $P_j$, $\sum_j d_j=n$, $f=\prod_j P_j$, and $\langle \alpha,\operatorname{hcL}(\sigma_1,\dots,\sigma_k)\rangle\ne0$, where $\operatorname{hcL}(\sigma_1,\dots,\sigma_k):G_n\to\mathbb C$ is the iterated Harish-Chandra induction of the $\sigma_j$ to $G_n$. Define
+
+$$
+e_L(n,f)=\sum_{\alpha} Z(\alpha),
+$$
+
+where the sum runs over irreducible characters $\alpha:G_n\to\mathbb C$ satisfying the label condition for $L$ and $f$. For a representation $\pi$ of $\operatorname{GL}_n(K)$ on $V$, we say that $(L,\pi,f)$ has the labeling property if there exists $v\in V^{\Gamma(1)}$ such that
+
+$$
+e_L(n,f)\cdot_\pi v\ne0,
+$$
+
+where the action of $e=\sum_x c_x[x]$ is given by
+
+$$
+e\cdot_\pi v=\sum_x c_x\,\pi(S_n(x))v.
+$$
+
+<!-- lean: GlobalTheory.GLp.Model.eSerC_one -->
+**Theorem (the labeling idempotent in degree one).** If $(L,\chi,c)$ is a character label, then
+
+$$
+e_L(1,X-c)=Z(D_\chi).
+$$
+
+The set of irreducible characters of $G_1$ labeled by $X-c$ is exactly $\{D_\chi\}$. Indeed, if an irreducible character $\alpha$ is labeled by $X-c$ via a list of pairs $(P_j,\sigma_j)$ of degrees $d_j>0$ summing to $1$, then the list has length $1$ with $d_1=1$ and $P_1=X-c$, so $\sigma_1$ is $L$-cuspidal of type $X-c$ and hence $\sigma_1=D_\chi$ by the previous theorem; the iterated Harish-Chandra induction of the single class function $D_\chi$ is $D_\chi$ itself, so $\langle\alpha,D_\chi\rangle\ne0$ forces $\alpha=D_\chi$ by orthogonality of irreducible characters. Conversely, $D_\chi$ is irreducible and is labeled by $X-c$ via the singleton list $[(X-c,D_\chi)]$, since $\langle D_\chi,D_\chi\rangle=1\ne0$. Hence the defining sum for $e_L(1,X-c)$ collapses to the single term $Z(D_\chi)$.
+
+<!-- lean: GlobalTheory.GLp.Model.hasLab_tame -->
+**Theorem (labeling by tame determinant representations).** Let $(L,\chi,c)$ be a character label. For any character $\chi':k^\times\to\mathbb C^\times$, the representation $\rho_{1,T_{\chi'}}$ has the labeling property for $L$ and $X-c$ if and only if
+
+$$
 \chi'=\chi.
 $$
 
-Proof: first compute the action of `eSerC(L,1,X-Cc)` on any vector. By D31 this operator is `zOf(dch χ)`. Using the definition of `actK`, D16 for the lift action, and the coefficient formula for `zOf`, the action on a vector `v` is
+By the previous theorem, $e_L(1,X-c)=Z(D_\chi)$. Acting on $\rho_{1,T_{\chi'}}$, the element $Z(D_\chi)$ acts on $v\in\mathbb C$ by
 
 $$
-\operatorname{ip}(\operatorname{dch}\chi',\operatorname{dch}\chi)\,v.
+\langle D_{\chi'},D_\chi\rangle\,v.
 $$
 
-Forward direction: if `HasLab` holds, there is a nonzero vector in `fixK1` on which this operator is nonzero. Hence the inner product is nonzero. By D26, `dch χ' = dch χ`; evaluating on `GL(Fin 1)` and using D19 gives `χ' = χ`.  
-Reverse direction: if `χ'=χ`, the vector `1` is in the fixed subspace by D15, and its image under the operator is `ip(dch χ,dch χ) = 1` by D30, hence nonzero. Thus `HasLab` holds.
+Since every vector is fixed by the principal congruence subgroup for these determinant representations, the labeling property is equivalent to the inner product being nonzero. By orthogonality of irreducible characters, this happens exactly when $D_{\chi'}=D_\chi$, i.e. when $\chi'=\chi$.
 
----
-
-D33. `GlobalTheory.GLp.Model.isCharLab_unique`
-
-Assume `g` is prime. Let `L` be a label datum, let
+<!-- lean: GlobalTheory.GLp.Model.hasLab_monic -->
+**Theorem (monicity and degree of labeled polynomials).** If $(L,\pi,f)$ has the labeling property for a representation $\pi$ of $\operatorname{GL}_n(K)$, then
 
 $$
-\chi : (\mathbb Z/g\mathbb Z)^\times \to \mathbb C^\times,
+f\text{ is monic},\qquad \deg f=n,\qquad f(0)\ne0.
 $$
 
-and let `c,c' ∈ ZMod g`. If both `IsCharLab(L,χ,c)` and `IsCharLab(L,χ,c')` hold, then
+Indeed, in the label formalism, if any of these three conditions fails, then $e_L(n,f)=0$. Then the action on every fixed vector is zero, contradicting the labeling property.
+
+<!-- lean: GlobalTheory.GLp.Model.isCharLab_unique -->
+**Theorem (uniqueness of the label constant).** If $(L,\chi,c)$ and $(L,\chi,c')$ are both character labels, then $c=c'$. Choose $\omega\in k^\times$ with $\operatorname{emb}(\omega)=\gamma_1$. Both label conditions give
 
 $$
-c=c'.
+\chi(\omega)=\tau_L(\operatorname{emb}(c))
+\quad\text{and}\quad
+\chi(\omega)=\tau_L(\operatorname{emb}(c')).
 $$
 
-Proof: by D23 choose a primitive unit `u` with `alg(u)=L.gen(1)`. The defining condition of `IsCharLab` gives
+Since $c,c'\ne0$, injectivity of $\tau_L$ on nonzero elements and injectivity of the embedding $k\to E$ imply $c=c'$.
+
+<!-- lean: GlobalTheory.GLp.Model.isCharLab_exists -->
+**Theorem (existence of the label constant).** For every label datum $L$ and every character $\chi:k^\times\to\mathbb C^\times$, there exists $c\in k$ such that $(L,\chi,c)$ is a character label. Let $\omega\in k^\times$ satisfy $\operatorname{emb}(\omega)=\gamma_1$ and $\operatorname{ord}(\omega)=p-1$. The map
 
 $$
-\chi(u)=L.\mathrm{teich}(\operatorname{alg}(c))
+U(s)=\tau_L(\operatorname{emb}(s))
 $$
 
-and
+is an injective character of $k^\times$, and $U(\omega)$ is a primitive $(p-1)$-st root of unity. Since $\chi(\omega)$ is also a $(p-1)$-st root of unity, there is $m$ with $\chi(\omega)=U(\omega)^m$. Set $c=\omega^m$. Then $c\ne0$, and for any $s\in k^\times$ with $\operatorname{emb}(s)=\gamma_1$, injectivity gives $s=\omega$, hence
 
 $$
-\chi(u)=L.\mathrm{teich}(\operatorname{alg}(c')).
+\chi(s)=\chi(\omega)=U(\omega)^m=\tau_L(\operatorname{emb}(c)).
 $$
 
-The nonzero assumptions on `c` and `c'` come from `IsCharLab`. Injectivity of `L.teich` then gives `alg(c)=alg(c')`. Finally, injectivity of the embedding `ZMod g → Fbar g` gives `c=c'`.
+Thus $(L,\chi,c)$ is a character label.
 
----
+<!-- lean: GlobalTheory.GLp.Model.hasLab_inhabited -->
+**Theorem (existence of labeled representations).** Let $L_0$ be the canonical label datum. For every character $\chi:k^\times\to\mathbb C^\times$, there exists a polynomial $f\in k[X]$ such that $\rho_{1,T_\chi}$ has the labeling property for $L_0$ and $f$. By the existence theorem, choose $c$ with $(L_0,\chi,c)$ a character label, and take $f=X-c$. The labeling theorem for tame determinant representations then gives the claim.
 
-D34. `GlobalTheory.GLp.Model.isCharLab_exists`
+## 6. Formal compatibility lemmas
 
-Assume `g` is prime. Let `L` be a label datum and let
+The following compatibility statements are used to make the constructions well behaved with respect to equality.
 
-$$
-\chi : (\mathbb Z/g\mathbb Z)^\times \to \mathbb C^\times.
-$$
-
-Then there exists `c ∈ ZMod g` such that
-
-$$
-\operatorname{IsCharLab}(L,\chi,c).
-$$
-
-Proof: by D23 choose a unit `u` with `alg(u)=L.gen(1)` and order `g-1`. Define a multiplicative character on `(ZMod g)^×` by sending a unit `w` to `L.teich(alg(w))`. Its value at `u` is a primitive `(g-1)`-st root of unity. Since `χ(u)` is also a `(g-1)`-st root of unity, it is a power of `L.teich(alg(u))`, say `χ(u) = L.teich(alg(u))^m`. Put `c = u^m`. For any `w` with `alg(w)=L.gen(1)`, injectivity forces `w=u`; hence the defining condition of `IsCharLab` holds. The nonzero condition is automatic since `u` is a unit.
-
----
-
-D35. `GlobalTheory.GLp.Model.hasLab_monic`
-
-Assume `g` is prime. Let `n` be a natural number, let `V` be a complex vector space in `Type`, let `π` be a representation of `GL(Fin n, ℚ_[g])` on `V`, and let `f` be a polynomial over `ZMod g`. If
+- If two finite-dimensional complex representations are equal as representation maps, then their associated finite-dimensional representation objects are equal.
+- For $p$-adic integers, if two elements of norm $1$ are equal, then the $p$-adic units constructed from them are equal.
+- Block-diagonal formation respects equality of the two blocks: if $x=x'$ and $y=y'$, then
 
 $$
-\operatorname{HasLab}(L,\pi,f)
+\mathrm{blk}(a,b,n,x,y)=\mathrm{blk}(a,b,n,x',y').
 $$
 
-holds, then
-
-$$
-f \text{ is monic},\qquad
-f.\mathrm{natDegree}=n,\qquad
-f.\mathrm{coeff}(0)\ne 0.
-$$
-
-Proof: argue by contradiction. If the triple `(f monic, degree n, nonzero constant term)` fails, the reference theorem `eSerC_zero` says `eSerC(L,n,f)=0`. Then `actK π (eSerC(L,n,f)) = 0`. But `HasLab` asserts the existence of a fixed vector on which this operator is nonzero, contradiction.
-
----
-
-D36. `GlobalTheory.GLp.Model.mapsToInd_of_too_large`
-
-Assume `g` is prime. For arbitrary characters
-
-$$
-\mu,\mu',\nu_1,\nu_2 : \mathbb Q_{[g]}^{\times} \to \mathbb C^\times,
-$$
-
-the relation
-
-$$
-\operatorname{MapsToInd}
-\bigl(\operatorname{detRep} 1 \mu\bigr)
-\,1\,1\,
-\bigl(\operatorname{detRep} 1 \mu'\bigr)
-\,\nu_1\,\nu_2
-$$
-
-holds.
-
-Proof: choose the identity linear map `ℂ → ℂ`, which is nonzero. The required identity is vacuous under the hypotheses on the block decomposition, because the second block has size `1` while the first block also has size `1` and the total size is `1`. More concretely, the imposed condition on the lower-right `1 × 1` block forces its entry to be `0`, contradicting that the block is an invertible `GL(Fin 1)` matrix. Thus the defining implication is true.
-
----
-
-D37. `GlobalTheory.GLp.Model.actTop_tame`
-
-Assume `g` is prime. Let
-
-$$
-\chi : (\mathbb Z/g\mathbb Z)^\times \to \mathbb C^\times,
-$$
-
-let `x ∈ Gn(g,1)`, and let `v ∈ ℂ`. Then
-
-$$
-\operatorname{actTop}
-\bigl(\operatorname{detRep} 2(\operatorname{tame}\chi)\bigr)
-\,1\,1\,
-\bigl(\text{the basis element at }x\bigr)
-\,v
-=
-(\operatorname{dch}\chi)(x)\,v.
-$$
-
-Equivalently,
-
-$$
-\operatorname{actTop}
-\bigl(\operatorname{detRep} 2(\operatorname{tame}\chi)\bigr)
-\,1\,1\,
-\operatorname{single}(x,1)\,v
-=
-(\operatorname{dch}\chi)(x)\,v.
-$$
-
-Proof: unfold `actTop` as the finite sum over `Gn(g,1)` of coefficients of `single(x,1)` times the action of `lift (blk 1 1 2 y 1)`. The coefficient is `1` only at `y=x`. Use D16 to compute the lift action and D20 to compute the determinant of the block matrix. The determinant of the `1` in the first block is `1`, and the determinant of `y` contributes `dch χ(y)`.
-
----
-
-D38. `GlobalTheory.GLp.Model.hasLab_inhabited`
-
-Assume `g` is prime. Let
-
-$$
-\chi : (\mathbb Z/g\mathbb Z)^\times \to \mathbb C^\times.
-$$
-
-Then there exists a polynomial `f` over `ZMod g` such that
-
-$$
-\operatorname{HasLab}
-\bigl(\text{the canonical label datum } \texttt{GLq.Model.datum } g,
-\operatorname{detRep} 1(\operatorname{tame}\chi), f\bigr)
-$$
-
-holds.
-
-Proof: use D34, `isCharLab_exists`, applied to the canonical label datum `GLq.Model.datum g` and the character `χ`, to obtain `c` with `IsCharLab(L,χ,c)`. Then D32, `hasLab_tame`, with `χ' = χ` gives
-
-$$
-\operatorname{HasLab}(L,\operatorname{detRep} 1(\operatorname{tame}\chi),X-Cc).
-$$
-
-Thus `f = X-Cc` is a witness.
+These are immediate from the definitions.

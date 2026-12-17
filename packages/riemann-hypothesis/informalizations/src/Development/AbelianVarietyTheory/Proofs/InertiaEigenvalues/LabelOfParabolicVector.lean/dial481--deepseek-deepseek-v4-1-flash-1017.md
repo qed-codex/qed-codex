@@ -287,8 +287,6 @@ XX' & XZ'+ZY'\\
 \]
 which is again in the required block upper-triangular form. \(\square\)
 
-**Lemma (congruence).** The parabolic-over relation is invariant under equality of all three arguments: if \(P=P'\), \(X=X'\), and \(Y=Y'\), then \(P\) is over \((X,Y)\) if and only if \(P'\) is over \((X',Y')\).
-
 ### 2.5 Radical and Levi subgroup
 
 **Definition (unipotent radical).** Let
@@ -350,7 +348,7 @@ is over \((1_r,1_s)\), hence lies in the radical. The two sums therefore coincid
 
 ## 3. Action on a group-algebra basis element
 
-Assume \(g\) is prime. Let \(\pi\) be a complex representation of \(\operatorname{GL}_n(\mathbb{Q}_g)\) on a complex vector space \(V\), where \(\mathbb{Q}_g\) denotes the field of \(g\)-adic numbers. Let \(L:GL_n(\mathbb{F}_g)\to \operatorname{GL}_n(\mathbb{Q}_g)\) be the chosen lift used in the module. For \(E\in\mathbb{C}[GL_n(\mathbb{F}_g)]\), define the complex-linear endomorphism
+Assume \(g\) is prime. Let \(\pi\) be a complex representation of \(\operatorname{GL}_n(\mathbb{Q}_g)\) on a complex vector space \(V\), where \(\mathbb{Q}_g\) denotes the field of \(g\)-adic numbers. Let \(L:GL_n(\mathbb{F}_g)\to \operatorname{GL}_n(\mathbb{Q}_g)\) be the fixed section lifting each invertible matrix over \(\mathbb{F}_g\) to an invertible \(g\)-adic matrix reducing to it modulo \(g\). For \(E\in\mathbb{C}[GL_n(\mathbb{F}_g)]\), define the complex-linear endomorphism
 \[
 A_\pi(E)=\sum_{W\in GL_n(\mathbb{F}_g)} E_W\,\pi(L(W))\in \operatorname{End}_{\mathbb{C}}(V).
 \]

@@ -1,104 +1,119 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/InertiaEigenvalues/MackeyFormulaHarishChandraRestrictionInductionStatement.lean"
-declarations: ["GlobalTheory.T.mackey_formula_harishChandra_restriction_induction"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "5b7224abe9820508896b7a04f89ef95068afc7046a1dd1bfb610e9b0b113d043", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module declares no new definitions, structures, classes, instances, or notation. It contains exactly one theorem, whose full name is placed at the root as `GlobalTheory.T.mackey_formula_harishChandra_restriction_induction`; the surrounding opens do not put it in a namespace.
-
-The module opens the namespaces `GlobalTheory.GLq`, `Formalism.MainNotions.ArithmeticCylinders`, and `Polynomial`, and opens the scoped namespace `Classical`. The theorem is elaborated with a local maximum-heartbeats setting of `1000000`; this affects elaboration only and not the mathematical statement.
-
-All quantified types in the statement lie in `Type`: the natural numbers, the groups $\mathrm{Gn}(g,m)$, and the complex numbers $\mathbb C$. The theorem itself is a proposition. All subtractions on natural numbers are truncated natural-number subtraction.
-
-For fixed $g$ and prime assumption, write
+Let $q$ be a prime, and for each $m\ge 0$ put
 
 $$
-G_m := \mathrm{Gn}(g,m),
+G_m=\mathrm{GL}_m(\mathbb F_q).
 $$
 
-and use the reference declarations `GlobalTheory.GLq.res` and `GlobalTheory.GLq.hcT`. Thus $\operatorname{res}_{a,b}(\chi):G_a\to G_b\to\mathbb C$ for a complex-valued function $\chi$ on some $G_n$, and $\operatorname{hcT}_{a,b}(\Phi,n):G_n\to\mathbb C$ for $\Phi:G_a\to G_b\to\mathbb C$.
+The main result is the Mackey formula for Harish-Chandra restriction and induction: it computes the restriction to the standard Levi subgroup $G_c\times G_d$ of a Harish-Chandra induced function from $G_a\times G_b$, as a finite sum indexed by the possible dimensions of intersections of the two Levi blocks.
 
-## D1. `GlobalTheory.T.mackey_formula_harishChandra_restriction_induction`
+A complex-valued function $f$ on a group is a class function if $f(yxy^{-1})=f(x)$ for all $x,y$.
 
-The theorem takes:
-
-- an explicit natural number $g:\mathbb N$;
-- an implicit instance argument asserting that $g$ is prime;
-- explicit natural numbers $a,b,c,d,n:\mathbb N$;
-- explicit hypotheses $h_{n1}: n=a+b$ and $h_{n2}: n=c+d$;
-- an explicit function
-  
+For $k,l\ge 0$, let $P_{k,l}\subset G_{k+l}$ be the standard parabolic subgroup of block upper triangular matrices
 
 $$
-\Phi : G_a \to G_b \to \mathbb C;
+P_{k,l}=
+\left\{
+\begin{pmatrix} A & B\\ 0 & D\end{pmatrix}
+: A\in G_k,\ D\in G_l,\ B\in \mathbb F_q^{\,k\times l}
+\right\}.
 $$
 
-- explicit hypotheses
-  
+For $x\in P_{k,l}$, write
 
 $$
-h_\Phi^{(1)} : \forall y:G_b,\ \operatorname{IsClass}\bigl(x\mapsto \Phi(x)(y)\bigr)
+\alpha_{k,l}(x)=A\in G_k,\qquad \beta_{k,l}(x)=D\in G_l
 $$
 
-  where the class-function predicate is on $G_a$, and
-  
+for its two diagonal blocks.
+
+For a function $\chi:G_{k+l}\to\mathbb C$, define its normalized restriction
 
 $$
-h_\Phi^{(2)} : \forall x:G_a,\ \operatorname{IsClass}\bigl(y\mapsto \Phi(x)(y)\bigr)
+R_{k,l}(\chi):G_k\times G_l\to\mathbb C
 $$
 
-  where the class-function predicate is on $G_b$;
-- explicit elements $h_1:G_c$ and $h_2:G_d$.
-
-Under these hypotheses, the theorem states
+by
 
 $$
-\operatorname{res}_{c,d}\bigl(\operatorname{hcT}_{a,b}(\Phi,n)\bigr)(h_1,h_2)
+R_{k,l}(\chi)(s,t)
 =
-\sum_{\substack{i\in\mathbb N,\ 0\le i\le a\\ i\le c,\ c-i\le b}}
-\operatorname{hcT}_{i,c-i}(\Psi_i,c)(h_1),
+q^{-kl}
+\sum_{\substack{\zeta\in P_{k,l}\\ \alpha_{k,l}(\zeta)=s,\ \beta_{k,l}(\zeta)=t}}
+\chi(\zeta).
 $$
 
-where the sum is over the finite set
+Thus one averages $\chi$ over the unipotent radical of $P_{k,l}$ after fixing the two diagonal blocks.
+
+For a function $F:G_k\times G_l\to\mathbb C$, define its Harish-Chandra induction
 
 $$
-(\operatorname{range}(a+1))\text{ filtered by } i\le c \text{ and } c-i\le b,
+I_{k,l}(F):G_{k+l}\to\mathbb C
 $$
 
-and the summand $\Psi_i:G_i\to G_{c-i}\to\mathbb C$ is given by
+by
 
 $$
-\Psi_i(y_1,y_3)
+I_{k,l}(F)(g)
 =
-\operatorname{hcT}_{a-i,\,b-(c-i)}(\Theta_{i,y_3},d)(h_2),
+|P_{k,l}|^{-1}
+\sum_{y\in G_{k+l}}
+\mathbf 1_{P_{k,l}}(y^{-1}gy)\,
+F\bigl(\alpha_{k,l}(y^{-1}gy),\beta_{k,l}(y^{-1}gy)\bigr),
 $$
 
-with
+where the indicator is zero when $y^{-1}gy\notin P_{k,l}$.
+
+<!-- lean: GlobalTheory.T.mackey_formula_harishChandra_restriction_induction -->
+**Theorem 1 (Mackey formula for Harish-Chandra restriction and induction).** Let $a,b,c,d,n$ be nonnegative integers with
 
 $$
-\Theta_{i,y_3}:G_{a-i}\to G_{b-(c-i)}\to\mathbb C
+n=a+b=c+d.
 $$
 
-defined by
+Let
 
 $$
-\Theta_{i,y_3}(y_2,y_4)
+\Phi:G_a\times G_b\to\mathbb C
+$$
+
+be a function such that for each $s\in G_b$, the function $\xi\mapsto \Phi(\xi,s)$ is a class function on $G_a$, and for each $t\in G_a$, the function $s\mapsto \Phi(t,s)$ is a class function on $G_b$. Then for every $h_1\in G_c$ and $h_2\in G_d$,
+
+$$
+R_{c,d}\bigl(I_{a,b}(\Phi)\bigr)(h_1,h_2)
 =
-\operatorname{res}_{i,a-i}
-\left(
-x\mapsto
-\operatorname{res}_{c-i,\,b-(c-i)}(\Phi(x),y_3,y_4)
-\right)(y_1,y_2).
+\sum_{i\in I}
+I_{i,c-i}\!\left(
+(u,w)\in G_i\times G_{c-i}
+\mapsto
+I_{a-i,b-c+i}\!\left(
+(v,z)\in G_{a-i}\times G_{b-c+i}
+\mapsto
+R_{i,a-i}\!\left(
+x\in G_a\mapsto R_{c-i,b-c+i}(\Phi(x))(w,z)
+\right)(u,v)
+\right)(h_2)
+\right)(h_1),
 $$
 
-Here $x:G_a$, $y_1:G_i$, $y_3:G_{c-i}$, $y_2:G_{a-i}$, and $y_4:G_{b-(c-i)}$. In the inner occurrence, $\Phi(x):G_b\to\mathbb C$, so $\operatorname{res}_{c-i,b-(c-i)}$ is applied with implicit source size $b$.
+where
 
-This statement is exactly the reference theorem `GlobalTheory.GLq.Mackey.mackey_formula`, with the same parameters and hypotheses. The proof is a direct application of that theorem: it applies `GlobalTheory.GLq.Mackey.mackey_formula` to $g$, the prime instance, $a,b,c,d,n$, the two equalities, $\Phi$, the two class-function hypotheses, and $h_1,h_2$. No other earlier results are used; the `first` tactic tries the explicit and implicit direct applications, and otherwise introduces the arguments and applies the theorem, discharging the hypotheses by assumption.
+$$
+I=\{\,i\in\mathbb Z:0\le i\le a,\ i\le c,\ c-i\le b\,\}.
+$$
+
+Equivalently, $i$ ranges from $\max(0,c-b)$ to $\min(a,c)$.
+
+The proof is the Mackey formula. One decomposes the double cosets of $P_{c,d}$ and $P_{a,b}$ in $G_n$; each double coset is determined by the dimension $i$ of the overlap of the first block of $P_{c,d}$ with the first block of a conjugate of $P_{a,b}$, and the possible dimensions are exactly the set $I$. Summing over the corresponding unipotent radicals produces the normalized restrictions $R_{i,a-i}$ and $R_{c-i,b-c+i}$, while the remaining Levi variables give the two nested Harish-Chandra inductions displayed above. The equalities $n=a+b=c+d$ make all block sizes nonnegative and all ambient dimensions match, and the primality of $q$ makes $\mathbb Z/q\mathbb Z$ the field $\mathbb F_q$. The two class-function hypotheses on $\Phi$ are precisely the hypotheses under which the Mackey formula is applied.

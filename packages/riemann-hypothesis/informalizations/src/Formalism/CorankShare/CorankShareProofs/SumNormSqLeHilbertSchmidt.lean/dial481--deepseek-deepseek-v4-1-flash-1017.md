@@ -1,330 +1,328 @@
 ---
 module: "src/Formalism/CorankShare/CorankShareProofs/SumNormSqLeHilbertSchmidt.lean"
-declarations: ["Formalism.CorankShareLayerCake.FR.Pgsn2pfrla.norm_inner_swap", "Formalism.CorankShareLayerCake.FR.Pgsn2pfrla.sum_adj_eq", "Formalism.CorankShareLayerCake.FR.Pgsn2pfrla.hilbert_schmidt_eq_basis_sum", "Formalism.CorankShareLayerCake.FR.Pgsn2pfrla.hilbert_schmidt_nonneg_alt", "Formalism.CorankShareLayerCake.FR.Pgsn2pfrla.sum_norm_sq_le_hilbert_schmidt", "Formalism.CorankShareLayerCake.FR.Pgsn2pfrla.sum_re_inner_bound", "Formalism.CorankShareLayerCake.FR.Pgsn2pfrla.fam_bound", "Formalism.CorankShareLayerCake.FR.Pgsn2pfrla.re_inner_Q", "Formalism.CorankShareLayerCake.FR.Pgsn2pfrla.Q_symm", "Formalism.CorankShareLayerCake.FR.Pgsn2pfrla.tQ_eq", "Formalism.CorankShareLayerCake.FR.Pgsn2pfrla.trace_frame_sq_eq_sum", "Formalism.CorankShareLayerCake.FR.Pgsn2pfrla.W_upper", "Formalism.CorankShareLayerCake.FR.Pgsn2pfrla.final_real", "Formalism.CorankShareLayerCake.FR.frame_linear_algebra_bound"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "918cab71ee99a08b57bd7545451c8d9613eabb6caea37723d63ca1acdc982006", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 15, "undecided": 0, "verified": 14, "wrong": 1}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in a `noncomputable` section. The outer namespace is `Formalism.CorankShareLayerCake.FR`; declarations D1–D14 lie in the inner namespace `Formalism.CorankShareLayerCake.FR.Pgsn2pfrla`, while D15 lies in the outer namespace. The module opens `Finset`, `Module`, `LinearMap`, and the scoped notation for inner-product spaces. The inner product is denoted $\langle x,y\rangle_{\mathbb C}$, the norm by $\|x\|$, and $\operatorname{Re}$ denotes real part. The adjoint of a complex linear map $A$ is denoted $A^*$.
+This module proves a frame-theoretic linear-algebra bound. The central idea is to combine Hilbert–Schmidt estimates for finite-dimensional complex inner-product spaces with trace identities for a frame operator, then feed the resulting inequalities into a purely real numerical estimate. The main result is that a certain orthogonal-complement dimension is controlled by a linear combination of the frame error, the trace defect, and the overlap defect. The proof is elementary: it uses orthonormal-basis expansions, Bessel’s inequality, Cauchy–Schwarz, cyclic invariance of trace, and adjoint identities.
 
-All vector spaces below are complex inner-product spaces which are normed additive commutative groups and finite-dimensional over $\mathbb C$. For D1–D7 the ambient types $E,F$ are universe-polymorphic; for D8–D12 the finite index type $\iota$, the family $V_i$, and $H$ are universe-polymorphic; for D13 the types $V,H$ are universe-polymorphic. D14 concerns only real numbers. D15 has no ambient variables and proves the proposition `FrameLA`; in that proposition the quantified types are in `Type` (universe $0$), not arbitrary universes. In all inequalities, natural numbers such as `Fintype.card κ` and `finrank` are coerced to real numbers. The notation `stdOrthonormalBasis ℂ X` denotes the standard orthonormal basis of a finite-dimensional complex inner-product space $X$, with its standard finite index.
-
-The reference definitions `hs2`, `frK`, `frQ`, and `FrameLA` are used below as named in the reference material.
-
----
-
-## D1. `Formalism.CorankShareLayerCake.FR.Pgsn2pfrla.norm_inner_swap`
-
-Let $E$ be a finite-dimensional complex inner-product space. For all $x,y\in E$,
+Throughout, all inner-product spaces are finite-dimensional complex Hilbert spaces. For a complex-linear map $T:\mathcal E\to\mathcal F$, we write $T^*:\mathcal F\to\mathcal E$ for its adjoint and define the Hilbert–Schmidt square
 
 $$
-\|\langle x,y\rangle_{\mathbb C}\|=\|\langle y,x\rangle_{\mathbb C}\|.
+\operatorname{HS}(T)=\Re\operatorname{tr}_{\mathcal E}(T^*T).
 $$
 
-The proof is the standard symmetry of the norm of the complex inner product, using `norm_inner_symm`.
+Here $\operatorname{tr}_{\mathcal E}$ denotes trace on $\mathcal E$, and $\Re$ denotes real part. Composition is read from right to left: $T^*T$ means apply $T$ first, then $T^*$.
 
----
-
-## D2. `Formalism.CorankShareLayerCake.FR.Pgsn2pfrla.sum_adj_eq`
-
-Let $E,F$ be finite-dimensional complex inner-product spaces, let $\iota,\kappa$ be finite index types, let $A:E\to F$ be complex linear, let $v$ be an orthonormal basis of $E$ indexed by $\iota$, and let $u$ be an orthonormal basis of $F$ indexed by $\kappa$. Then
+<!-- lean: Formalism.CorankShareLayerCake.FR.Pgsn2pfrla.norm_inner_swap -->
+**Lemma 1 (Symmetry of the inner-product norm).** For $x,y\in\mathcal E$,
 
 $$
-\sum_{n:\kappa}\|A^*(u_n)\|^2
+\lVert\langle x,y\rangle\rVert=\lVert\langle y,x\rangle\rVert.
+$$
+
+*Proof.* Complex conjugation has the same modulus as the original number, so swapping the two arguments of the inner product does not change the norm of the resulting scalar. $\square$
+
+<!-- lean: Formalism.CorankShareLayerCake.FR.Pgsn2pfrla.sum_adj_eq -->
+**Lemma 2 (Equality of Hilbert–Schmidt sums for a map and its adjoint).** Let $A:\mathcal E\to\mathcal F$. Let $(v_i)_{i\in I}$ be an orthonormal basis of $\mathcal E$ and let $(u_j)_{j\in J}$ be an orthonormal basis of $\mathcal F$. Then
+
+$$
+\sum_{j\in J}\lVert A^*u_j\rVert^2
 =
-\sum_{m:\iota}\|A(v_m)\|^2.
+\sum_{i\in I}\lVert A v_i\rVert^2.
 $$
 
-For each $n$, the term $\|A^*(u_n)\|^2$ is expanded in the orthonormal basis $v$:
+*Proof.* For each $j$, expand $A^*u_j$ in the orthonormal basis $(v_i)$. Using the adjoint identity $\langle v_i,A^*u_j\rangle=\langle A v_i,u_j\rangle$ and Lemma 1, we get
 
 $$
-\|A^*(u_n)\|^2=\sum_m \|\langle u_n,A(v_m)\rangle_{\mathbb C}\|^2,
+\lVert A^*u_j\rVert^2
+=
+\sum_{i\in I}\lVert\langle u_j,A v_i\rangle\rVert^2.
 $$
 
-using the adjoint identity and D1. For each $m$,
+Summing over $j$, interchanging the two finite sums, and applying Parseval in $\mathcal F$ to each vector $A v_i$ gives the claim. $\square$
+
+<!-- lean: Formalism.CorankShareLayerCake.FR.Pgsn2pfrla.hilbert_schmidt_eq_basis_sum -->
+**Lemma 3 (Hilbert–Schmidt square from an orthonormal basis).** Let $A:\mathcal E\to\mathcal F$ and let $(v_i)_{i\in I}$ be an orthonormal basis of $\mathcal E$. Then
 
 $$
-\|A(v_m)\|^2=\sum_n \|\langle u_n,A(v_m)\rangle_{\mathbb C}\|^2
+\operatorname{HS}(A)=\sum_{i\in I}\lVert A v_i\rVert^2.
 $$
 
-by expansion in the orthonormal basis $u$. The two finite sums are then interchanged.
-
----
-
-## D3. `Formalism.CorankShareLayerCake.FR.Pgsn2pfrla.hilbert_schmidt_eq_basis_sum`
-
-Let $E,F$ be finite-dimensional complex inner-product spaces, let $A:E\to F$ be complex linear, let $\iota$ be a finite index type, and let $v$ be an orthonormal basis of $E$ indexed by $\iota$. Then
+*Proof.* The trace in an orthonormal basis is the sum of diagonal matrix entries. Thus
 
 $$
-\operatorname{hs2}(A)=\sum_{m:\iota}\|A(v_m)\|^2.
+\operatorname{tr}_{\mathcal E}(A^*A)
+=
+\sum_{i\in I}\langle v_i,A^*A v_i\rangle
+=
+\sum_{i\in I}\langle A v_i,A v_i\rangle.
 $$
 
-The proof uses the trace formula in an orthonormal basis:
+Taking real parts gives $\sum_i\lVert A v_i\rVert^2$. $\square$
+
+<!-- lean: Formalism.CorankShareLayerCake.FR.Pgsn2pfrla.hilbert_schmidt_nonneg_alt -->
+**Lemma 4 (Nonnegativity).** For every $A:\mathcal E\to\mathcal F$,
 
 $$
-\operatorname{tr}(T)=\sum_i \langle v_i,Tv_i\rangle_{\mathbb C}.
+\operatorname{HS}(A)\ge 0.
 $$
 
-Applying this to $T=A^*A$, taking real parts, and using
+*Proof.* Apply Lemma 3 with the standard orthonormal basis of $\mathcal E$. The right-hand side is a finite sum of nonnegative real numbers. $\square$
+
+<!-- lean: Formalism.CorankShareLayerCake.FR.Pgsn2pfrla.sum_norm_sq_le_hilbert_schmidt -->
+**Lemma 5 (Bessel bound for Hilbert–Schmidt).** Let $A:\mathcal E\to\mathcal F$ and let $g:J\to\mathcal E$ be an orthonormal family indexed by a finite set $J$. Then
 
 $$
-\operatorname{Re}\langle v_m,A^*Av_m\rangle_{\mathbb C}
-=\|Av_m\|^2
+\sum_{j\in J}\lVert A g_j\rVert^2\le \operatorname{HS}(A).
 $$
 
-gives the result.
-
----
-
-## D4. `Formalism.CorankShareLayerCake.FR.Pgsn2pfrla.hilbert_schmidt_nonneg_alt`
-
-Let $E,F$ be finite-dimensional complex inner-product spaces and let $A:E\to F$ be complex linear. Then
+*Proof.* Choose the standard orthonormal basis $(u_k)$ of $\mathcal F$ and the standard orthonormal basis $(v_m)$ of $\mathcal E$. For each $j$,
 
 $$
-0\le \operatorname{hs2}(A).
+\lVert A g_j\rVert^2
+=
+\sum_k \lVert\langle g_j,A^*u_k\rangle\rVert^2.
 $$
 
-The proof rewrites $\operatorname{hs2}(A)$ using D3 with the standard orthonormal basis of $E$, and then uses nonnegativity of the finite sum of squared norms.
-
----
-
-## D5. `Formalism.CorankShareLayerCake.FR.Pgsn2pfrla.sum_norm_sq_le_hilbert_schmidt`
-
-Let $E,F$ be finite-dimensional complex inner-product spaces, let $A:E\to F$ be complex linear, let $\kappa$ be a finite index type, and let $g:\kappa\to E$ be an orthonormal family. Then
+Summing over $j$ and interchanging sums gives
 
 $$
-\sum_{l:\kappa}\|A(g_l)\|^2\le \operatorname{hs2}(A).
+\sum_j\lVert A g_j\rVert^2
+=
+\sum_k\sum_j \lVert\langle g_j,A^*u_k\rangle\rVert^2.
 $$
 
-The proof rewrites $\operatorname{hs2}(A)$ using D3 with the standard orthonormal basis of $E$, and rewrites it again using D2 with standard orthonormal bases of $E$ and $F$. Each $\|A(g_l)\|^2$ is expanded in the standard orthonormal basis of $F$. After interchanging finite sums, Bessel’s inequality for the orthonormal family $g$ is applied to each basis vector.
-
----
-
-## D6. `Formalism.CorankShareLayerCake.FR.Pgsn2pfrla.sum_re_inner_bound`
-
-Let $E$ be a finite-dimensional complex inner-product space, let $A:E\to E$ be complex linear, let $\kappa$ be a finite index type, and let $g:\kappa\to E$ be an orthonormal family. Then
+For each fixed $k$, Bessel’s inequality for the orthonormal family $(g_j)$ gives
 
 $$
-\left|\sum_{l:\kappa}\operatorname{Re}\langle g_l,A(g_l)\rangle_{\mathbb C}\right|
+\sum_j \lVert\langle g_j,A^*u_k\rangle\rVert^2
+\le \lVert A^*u_k\rVert^2.
+$$
+
+Summing over $k$ yields
+
+$$
+\sum_j\lVert A g_j\rVert^2 \le \sum_k \lVert A^*u_k\rVert^2.
+$$
+
+By Lemma 2, the right-hand side equals $\sum_m\lVert A v_m\rVert^2$, which is $\operatorname{HS}(A)$ by Lemma 3. $\square$
+
+<!-- lean: Formalism.CorankShareLayerCake.FR.Pgsn2pfrla.sum_re_inner_bound -->
+**Lemma 6 (Real-part sum bound).** Let $S:\mathcal E\to\mathcal E$ and let $g:J\to\mathcal E$ be an orthonormal family indexed by a finite set $J$. Then
+
+$$
+\left|\sum_{j\in J}\Re\langle g_j,S g_j\rangle\right|
 \le
-\sqrt{\operatorname{card}\kappa}\,\sqrt{\operatorname{hs2}(A)}.
+\sqrt{|J|}\,\sqrt{\operatorname{HS}(S)}.
 $$
 
-The proof first bounds each term:
+*Proof.* For each $j$,
 
 $$
-|\operatorname{Re}\langle g_l,A(g_l)\rangle_{\mathbb C}|
-\le \|A(g_l)\|,
+|\Re\langle g_j,S g_j\rangle|
+\le |\langle g_j,S g_j\rangle|
+\le \lVert g_j\rVert\,\lVert S g_j\rVert
+= \lVert S g_j\rVert,
 $$
 
-using the norm inequality for inner products and $\|g_l\|=1$. Hence
+because the family is orthonormal. Hence
 
 $$
-\left|\sum_l \operatorname{Re}\langle g_l,A(g_l)\rangle_{\mathbb C}\right|
-\le \sum_l \|A(g_l)\|.
+\left|\sum_j \Re\langle g_j,S g_j\rangle\right|
+\le \sum_j \lVert S g_j\rVert.
 $$
 
 By Cauchy–Schwarz,
 
 $$
-\left(\sum_l \|A(g_l)\|\right)^2
-\le \operatorname{card}\kappa \sum_l \|A(g_l)\|^2.
+\left(\sum_j \lVert S g_j\rVert\right)^2
+\le |J|\sum_j \lVert S g_j\rVert^2
+\le |J|\operatorname{HS}(S),
 $$
 
-D5 bounds the last sum by $\operatorname{hs2}(A)$, and taking square roots gives the claim.
+where the last inequality is Lemma 5. Taking square roots gives the claim. $\square$
 
----
-
-## D7. `Formalism.CorankShareLayerCake.FR.Pgsn2pfrla.fam_bound`
-
-Let $E,F$ be finite-dimensional complex inner-product spaces, let $c\in\mathbb R$, let $B:E\to F$ be complex linear, let $\kappa$ be a finite index type, and let $g:\kappa\to E$ be an orthonormal family. Then
+For a real scalar $c$ and a linear map $L:\mathcal E\to\mathcal F$, put
 
 $$
-\left|c\sum_{l:\kappa}\|B(g_l)\|^2-\operatorname{card}\kappa\right|
+K_{c,L}=c\,L^*L:\mathcal E\to\mathcal E.
+$$
+
+<!-- lean: Formalism.CorankShareLayerCake.FR.Pgsn2pfrla.fam_bound -->
+**Lemma 7 (Frame error bound).** Let $c\in\mathbb R$, let $L:\mathcal E\to\mathcal F$, and let $g:J\to\mathcal E$ be an orthonormal family indexed by a finite set $J$. Then
+
+$$
+\left|c\sum_{j\in J}\lVert L g_j\rVert^2-|J|\right|
 \le
-\sqrt{\operatorname{card}\kappa}\,
-\sqrt{\operatorname{hs2}\bigl(\operatorname{frK}(c,B)-\operatorname{id}\bigr)}.
+\sqrt{|J|}\,\sqrt{\operatorname{HS}(K_{c,L}-I_{\mathcal E})}.
 $$
 
-For each $l$, using the definition of `frK`, the adjoint identity, and $\|g_l\|=1$, one computes
+*Proof.* For each $j$,
 
 $$
-\operatorname{Re}\left\langle g_l,\bigl(\operatorname{frK}(c,B)-\operatorname{id}\bigr)(g_l)\right\rangle_{\mathbb C}
+\Re\langle g_j,(K_{c,L}-I_{\mathcal E})g_j\rangle
 =
-c\|B(g_l)\|^2-1.
+c\lVert L g_j\rVert^2-1,
 $$
 
-Summing over $l$ gives
+because $K_{c,L}=cL^*L$, $\langle g_j,L^*Lg_j\rangle=\lVert Lg_j\rVert^2$, and $\lVert g_j\rVert=1$. Summing over $j$ gives
 
 $$
-\sum_l \operatorname{Re}\left\langle g_l,\bigl(\operatorname{frK}(c,B)-\operatorname{id}\bigr)(g_l)\right\rangle_{\mathbb C}
+\sum_j \Re\langle g_j,(K_{c,L}-I_{\mathcal E})g_j\rangle
 =
-c\sum_l\|B(g_l)\|^2-\operatorname{card}\kappa.
+c\sum_j\lVert Lg_j\rVert^2-|J|.
 $$
 
-Applying D6 to the endomorphism $\operatorname{frK}(c,B)-\operatorname{id}$ and the orthonormal family $g$ yields the stated absolute-value bound.
+Now apply Lemma 6 to the operator $K_{c,L}-I_{\mathcal E}$. $\square$
 
----
-
-## D8. `Formalism.CorankShareLayerCake.FR.Pgsn2pfrla.re_inner_Q`
-
-Let $\iota$ be a finite index type, let $V_i$ be finite-dimensional complex inner-product spaces, let $H$ be a finite-dimensional complex inner-product space, let $c:\iota\to\mathbb R$, let $B_i:V_i\to H$ be complex linear for each $i$, and let $x\in H$. For $Q=\operatorname{frQ}(c,B)$,
+Now let $I$ be a finite index set. For each $i\in I$, let $V_i$ be a finite-dimensional complex Hilbert space, and let $\mathcal H$ be a finite-dimensional complex Hilbert space. Let $c_i\in\mathbb R$ and let $B_i:V_i\to\mathcal H$ be complex-linear. Define the frame operator $Q_{c,B}:\mathcal H\to\mathcal H$ by
 
 $$
-\operatorname{Re}\langle x,Qx\rangle_{\mathbb C}
+Q_{c,B}(x)=\sum_{i\in I}c_i\,B_i(B_i^*x).
+$$
+
+Equivalently, $Q_{c,B}=\sum_i c_i\,B_iB_i^*$, where $B_iB_i^*$ means apply $B_i^*$ first and then $B_i$.
+
+<!-- lean: Formalism.CorankShareLayerCake.FR.Pgsn2pfrla.re_inner_Q -->
+**Lemma 8 (Real quadratic form of the frame operator).** For every $x\in\mathcal H$,
+
+$$
+\Re\langle x,Q_{c,B}x\rangle
 =
-\sum_i c_i\,\|B_i^*(x)\|^2.
+\sum_{i\in I}c_i\lVert B_i^*x\rVert^2.
 $$
 
-The proof unfolds $Q$ as a finite sum of scalar multiples of $B_i\circ B_i^*$. It expands the inner product with the sum and takes real parts. For each $i$, the adjoint identity gives
+*Proof.* Expand $Q_{c,B}$ and use the adjoint identity
+$\langle x,B_iB_i^*x\rangle=\langle B_i^*x,B_i^*x\rangle$. Taking real parts gives $\lVert B_i^*x\rVert^2$ for each $i$, and the sum is finite. $\square$
+
+<!-- lean: Formalism.CorankShareLayerCake.FR.Pgsn2pfrla.Q_symm -->
+**Lemma 9 (Self-adjointness of the frame operator).** For all $x,y\in\mathcal H$,
 
 $$
-\operatorname{Re}\langle x,B_iB_i^*x\rangle_{\mathbb C}
+\langle Q_{c,B}x,y\rangle=\langle x,Q_{c,B}y\rangle.
+$$
+
+*Proof.* Expand both sides in the sum defining $Q_{c,B}$. The real scalars $c_i$ commute with conjugation, and the adjoint identity for $B_i$ gives the equality term by term. $\square$
+
+<!-- lean: Formalism.CorankShareLayerCake.FR.Pgsn2pfrla.tQ_eq -->
+**Lemma 10 (Trace of the frame operator).** For each $i$, let $(e_{i,m})$ be the standard orthonormal basis of $V_i$. Then
+
+$$
+\Re\operatorname{tr}_{\mathcal H}(Q_{c,B})
 =
-\|B_i^*x\|^2.
+\sum_{i\in I}c_i\sum_m\lVert B_i e_{i,m}\rVert^2.
 $$
 
-Since each $c_i$ is real, its scalar factors come out of the real part.
-
----
-
-## D9. `Formalism.CorankShareLayerCake.FR.Pgsn2pfrla.Q_symm`
-
-With the same data as D8, for all $x,y\in H$,
+*Proof.* By linearity of trace,
 
 $$
-\langle Qx,y\rangle_{\mathbb C}
+\operatorname{tr}_{\mathcal H}(Q_{c,B})
 =
-\langle x,Qy\rangle_{\mathbb C}.
+\sum_i c_i\operatorname{tr}_{\mathcal H}(B_iB_i^*).
 $$
 
-Thus $Q=\operatorname{frQ}(c,B)$ is self-adjoint. The proof expands $Q$ as a sum and uses the inner-product identities for sums and real scalars. For each summand, the adjoint relation for $B_i$ and $B_i^*$ identifies both sides. The scalars $c_i$ are real, so complex conjugation does not change them.
+Cyclic invariance of trace gives
+$\operatorname{tr}_{\mathcal H}(B_iB_i^*)=\operatorname{tr}_{V_i}(B_i^*B_i)$.
+Taking real parts and applying Lemma 3 to $B_i$ with the standard orthonormal basis yields
+$\Re\operatorname{tr}_{V_i}(B_i^*B_i)=\sum_m\lVert B_i e_{i,m}\rVert^2$. $\square$
 
----
-
-## D10. `Formalism.CorankShareLayerCake.FR.Pgsn2pfrla.tQ_eq`
-
-With the same data as D8, for $Q=\operatorname{frQ}(c,B)$,
+<!-- lean: Formalism.CorankShareLayerCake.FR.Pgsn2pfrla.trace_frame_sq_eq_sum -->
+**Lemma 11 (Trace of the square of the frame operator).** Let $(f_n)$ be the standard orthonormal basis of $\mathcal H$. Then
 
 $$
-\operatorname{Re}\operatorname{tr}(Q)
+\Re\operatorname{tr}_{\mathcal H}(Q_{c,B}^2)
 =
-\sum_i c_i \sum_m \|B_i(e_{i,m})\|^2,
+\sum_n\lVert Q_{c,B}f_n\rVert^2.
 $$
 
-where $e_{i,m}$ runs over the standard orthonormal basis of $V_i$. The proof uses linearity of trace and real part to reduce to each summand. For each $i$, cyclicity of trace gives
+*Proof.* By Lemma 9, $Q_{c,B}$ is self-adjoint, so $Q_{c,B}^*Q_{c,B}=Q_{c,B}^2$. The Hilbert–Schmidt formula of Lemma 3 applied to $Q_{c,B}$ with the standard orthonormal basis gives the stated sum. $\square$
+
+<!-- lean: Formalism.CorankShareLayerCake.FR.Pgsn2pfrla.hilbert_schmidt_sub_scalar -->
+**Lemma 12 (Hilbert–Schmidt square after subtracting a scalar).** For every real $\lambda$,
 
 $$
-\operatorname{tr}(B_iB_i^*)=\operatorname{tr}(B_i^*B_i).
-$$
-
-The real trace of $B_i^*B_i$ is $\operatorname{hs2}(B_i)$, and D3 with the standard orthonormal basis of $V_i$ rewrites it as the displayed sum of squared norms.
-
----
-
-## D11. `Formalism.CorankShareLayerCake.FR.Pgsn2pfrla.trace_frame_sq_eq_sum`
-
-With the same data as D8, for $Q=\operatorname{frQ}(c,B)$,
-
-$$
-\operatorname{Re}\operatorname{tr}(Q\circ Q)
+\operatorname{HS}(Q_{c,B}-\lambda I_{\mathcal H})
 =
-\sum_n \|Q(e_n)\|^2,
+\Re\operatorname{tr}_{\mathcal H}(Q_{c,B}^2)
+-2\lambda\,\Re\operatorname{tr}_{\mathcal H}(Q_{c,B})
++\lambda^2\dim_{\mathbb C}\mathcal H.
 $$
 
-where $e_n$ runs over the standard orthonormal basis of $H$. The proof first uses D9 to show that $Q$ is self-adjoint, so $Q=Q^*$. Then D3, applied to the endomorphism $Q$ with the standard orthonormal basis of $H$, gives
+*Proof.* Since $Q_{c,B}$ is self-adjoint by Lemma 9, so is $Q_{c,B}-\lambda I_{\mathcal H}$. Hence
 
 $$
-\operatorname{hs2}(Q)=\sum_n\|Q(e_n)\|^2.
-$$
-
-Unfolding $\operatorname{hs2}(Q)$ gives the real trace of $Q^*\circ Q$, and replacing $Q^*$ by $Q$ yields the real trace of $Q\circ Q$.
-
----
-
-## D12. `Formalism.CorankShareLayerCake.FR.Pgsn2pfrla.hilbert_schmidt_sub_scalar`
-
-With the same data as D8, let $\lambda\in\mathbb R$. For $Q=\operatorname{frQ}(c,B)$,
-
-$$
-\operatorname{hs2}\bigl(Q-\lambda I\bigr)
+(Q_{c,B}-\lambda I_{\mathcal H})^*(Q_{c,B}-\lambda I_{\mathcal H})
 =
-\operatorname{Re}\operatorname{tr}(Q\circ Q)
--2\lambda\,\operatorname{Re}\operatorname{tr}(Q)
-+\lambda^2\,\operatorname{finrank}_{\mathbb C}(H).
+(Q_{c,B}-\lambda I_{\mathcal H})^2.
 $$
 
-Here $\lambda I$ means multiplication by the complex scalar corresponding to the real number $\lambda$. The proof first uses D9 and self-adjointness of the identity to show that $Q-\lambda I$ is self-adjoint. Thus in the definition of $\operatorname{hs2}$ one may replace the adjoint by the map itself. Expanding
+Expanding the square gives
+$Q_{c,B}^2-2\lambda Q_{c,B}+\lambda^2 I_{\mathcal H}$.
+Taking trace and real parts, and using
+$\operatorname{tr}_{\mathcal H}(I_{\mathcal H})=\dim_{\mathbb C}\mathcal H$, yields the formula. $\square$
+
+<!-- lean: Formalism.CorankShareLayerCake.FR.Pgsn2pfrla.W_upper -->
+**Lemma 13 (Orthogonality estimate).** Let $C:V\to\mathcal H$ be complex-linear, let $N\subseteq V$ be a complex subspace, and let $g:J\to\mathcal H$ be an orthonormal family indexed by a finite set $J$. Assume that for every $j\in J$ and every $n\in N$,
 
 $$
-(Q-\lambda I)\circ(Q-\lambda I)
-=
-Q\circ Q-\lambda Q-\lambda Q+\lambda^2 I
+\langle C n,g_j\rangle=0.
 $$
 
-and taking real traces gives the displayed identity, using $\operatorname{tr}(I)=\operatorname{finrank}_{\mathbb C}(H)$.
-
----
-
-## D13. `Formalism.CorankShareLayerCake.FR.Pgsn2pfrla.W_upper`
-
-Let $V,H$ be finite-dimensional complex inner-product spaces, let $B:V\to H$ be complex linear, let $N\subseteq V$ be a complex submodule, let $\kappa$ be a finite index type, and let $g:\kappa\to H$ be an orthonormal family. Assume
+Let $(e_m^\perp)$ be the standard orthonormal basis of the orthogonal complement $N^\perp$. Then
 
 $$
-\langle B(n),g_l\rangle_{\mathbb C}=0
-\qquad
-\text{for all }l\text{ and all }n\in N.
-$$
-
-Then
-
-$$
-\sum_{l:\kappa}\|B^*(g_l)\|^2
+\sum_{j\in J}\lVert C^*g_j\rVert^2
 \le
-\sum_m \|B(e_m)\|^2,
+\sum_m\lVert C e_m^\perp\rVert^2.
 $$
 
-where $e_m$ runs over the standard orthonormal basis of the orthogonal complement $N^\perp\subseteq V$.
-
-The hypothesis implies $B^*(g_l)\in N^\perp$ for every $l$, because for $n\in N$,
+*Proof.* For each $j$, the vector $C^*g_j$ lies in $N^\perp$, because for $n\in N$,
 
 $$
-\langle n,B^*(g_l)\rangle_{\mathbb C}
+\langle n,C^*g_j\rangle=\langle C n,g_j\rangle=0.
+$$
+
+Expanding $\lVert C^*g_j\rVert^2$ in the standard orthonormal basis $(e_m^\perp)$ of $N^\perp$ gives
+
+$$
+\lVert C^*g_j\rVert^2
 =
-\langle B(n),g_l\rangle_{\mathbb C}=0.
+\sum_m \lVert\langle C e_m^\perp,g_j\rangle\rVert^2.
 $$
 
-For each $l$, expand $\|B^*(g_l)\|^2$ in the orthonormal basis of $N^\perp$, using D1 to swap the order of the inner product. After interchanging finite sums, Bessel’s inequality for the orthonormal family $g$ gives the stated bound.
-
----
-
-## D14. `Formalism.CorankShareLayerCake.FR.Pgsn2pfrla.final_real`
-
-Let $D,R,w,e,\varepsilon,\eta,t,X,tW$ be real numbers. Assume
+Summing over $j$ and interchanging sums, Bessel’s inequality for the orthonormal family $(g_j)$ gives, for each $m$,
 
 $$
-D>0,\qquad R>0,\qquad 0\le e,\qquad e\le \frac14,\qquad 0\le \varepsilon,
+\sum_j \lVert\langle C e_m^\perp,g_j\rangle\rVert^2
+\le
+\lVert C e_m^\perp\rVert^2.
 $$
 
-$$
-0\le w,\qquad w\le D,\qquad R(1-\sqrt e)\le t,
-$$
+Summing over $m$ yields the claim. $\square$
+
+<!-- lean: Formalism.CorankShareLayerCake.FR.Pgsn2pfrla.final_real -->
+**Lemma 14 (Real numerical inequality).** Let $D,R,w,e,\varepsilon,\eta,t,X,T_W\in\mathbb R$. Assume
 
 $$
-0\le X,\qquad X\le \frac{\eta t^2}{D},
+D>0,\qquad R>0,\qquad 0\le e\le \frac14,\qquad 0\le\varepsilon,\qquad 0\le w\le D,
 $$
 
 $$
-\frac{t}{D}w-\sqrt w\sqrt X\le tW,
+R(1-\sqrt e)\le t,\qquad 0\le X,\qquad X\le \frac{\eta t^2}{D},
+$$
+
+$$
+\frac{t}{D}w-\sqrt w\,\sqrt X\le T_W,
 \qquad
-tW\le \varepsilon R+R\sqrt{\varepsilon e}.
+T_W\le \varepsilon R+R\sqrt{\varepsilon e}.
 $$
 
 Then
@@ -333,277 +331,277 @@ $$
 w\le (2\eta+4\varepsilon+4\sqrt e)D.
 $$
 
-The proof is purely a real-variable estimate. Set $s=\sqrt e$. From $e\le1/4$ get $0\le s\le1/2$. Then $R(1-s)\le t$ implies $R/2\le t$, so $t>0$. From $X\le\eta t^2/D$, $X\ge0$, $D>0$, and $t>0$, one gets $\eta\ge0$.
+*Proof.* Since $0\le e\le1/4$, we have $0\le\sqrt e\le1/2$. Hence
+$t\ge R(1-\sqrt e)\ge R/2>0$. From $0\le X\le\eta t^2/D$ and $t^2/D>0$, we get $\eta\ge0$.
 
-If $K=2\eta+4\varepsilon+4s\ge1$, then $w\le D\le KD$. Otherwise $K<1$, hence $\varepsilon\le1$ and $\sqrt\varepsilon\le1$. Also $\sqrt{\varepsilon e}=\sqrt\varepsilon\sqrt e$.
-
-The inequality $XD\le\eta t^2$, together with $0\le w$, gives
+If $1\le 2\eta+4\varepsilon+4\sqrt e$, then $w\le D\le(2\eta+4\varepsilon+4\sqrt e)D$. So assume
 
 $$
-\sqrt w\sqrt X D
+2\eta+4\varepsilon+4\sqrt e<1.
+$$
+
+Then $\varepsilon<1/4$, hence $\sqrt\varepsilon\le1$.
+
+If $w\le\eta D$, then $w\le\eta D\le(2\eta+4\varepsilon+4\sqrt e)D$. So assume $w>\eta D$.
+
+From $X\le\eta t^2/D$ we have $XD\le\eta t^2$. Therefore
+
+$$
+4D^2wX\le 4Dw\eta t^2\le t^2(w+\eta D)^2,
+$$
+
+where the last inequality is the identity
+$(w+\eta D)^2-4w\eta D=(w-\eta D)^2\ge0$. Taking square roots gives
+
+$$
+D\sqrt w\,\sqrt X\le \frac{t}{2}(w+\eta D).
+$$
+
+Multiplying the lower bound by $D>0$ gives
+
+$$
+tw-D\sqrt w\,\sqrt X\le D T_W.
+$$
+
+Combining,
+
+$$
+\frac{t}{2}(w-\eta D)
+\le tw-D\sqrt w\,\sqrt X
+\le D T_W
+\le DR(\varepsilon+\sqrt{\varepsilon e}).
+$$
+
+Since $w>\eta D$ and $t\ge R/2$, the left side is at least $\frac{R}{4}(w-\eta D)$. Dividing by $R>0$,
+
+$$
+w-\eta D\le 4D(\varepsilon+\sqrt{\varepsilon e}).
+$$
+
+Because $\varepsilon\le1$, we have $\sqrt{\varepsilon e}\le\sqrt e$. Thus
+
+$$
+w\le \eta D+4\varepsilon D+4\sqrt e\,D
+\le (2\eta+4\varepsilon+4\sqrt e)D,
+$$
+
+using $\eta\ge0$. $\square$
+
+<!-- lean: Formalism.CorankShareLayerCake.FR.frame_linear_algebra_bound -->
+**Theorem 15 (Frame linear-algebra bound).** Let $I$ be a finite index set. For each $i\in I$, let $V_i$ be a finite-dimensional complex Hilbert space, and let $\mathcal H$ be a finite-dimensional complex Hilbert space. Let $B_i:V_i\to\mathcal H$ be complex-linear, let $c_i\in\mathbb R$, and let $N_i\subseteq V_i$ be complex subspaces. Let $e_0,\eta_0,\varepsilon_0\in\mathbb R$. Assume
+
+$$
+c_i>0\quad\text{for all }i,\qquad
+\sum_{i\in I}\dim_{\mathbb C}V_i>0,
+$$
+
+$$
+\sum_{i\in I}\operatorname{HS}\bigl(c_iB_i^*B_i-I_{V_i}\bigr)
 \le
-\frac{t(w+\eta D)}{2},
+e_0\sum_{i\in I}\dim_{\mathbb C}V_i,
+\qquad
+0\le e_0\le \frac14,
 $$
 
-by squaring both sides and using
-
 $$
-4w\eta D\le (w+\eta D)^2.
-$$
-
-Combining the lower and upper bounds on $tW$,
-
-$$
-\frac{t}{D}w-\sqrt w\sqrt X
+\Re\operatorname{tr}_{\mathcal H}(Q_{c,B}^2)
 \le
-\varepsilon R+R\sqrt{\varepsilon e},
+(1+\eta_0)\,
+\frac{\bigl(\Re\operatorname{tr}_{\mathcal H}Q_{c,B}\bigr)^2}
+{\dim_{\mathbb C}\mathcal H},
 $$
 
-multiplying by $D$, and using the preceding estimate yields
+where the right-hand side is $0$ if $\dim_{\mathbb C}\mathcal H=0$, and
 
 $$
-\frac{t(w-\eta D)}{2}
+\sum_{i\in I}\bigl(\dim_{\mathbb C}V_i-\dim_{\mathbb C}N_i\bigr)
 \le
-DR(\varepsilon+\sqrt\varepsilon\sqrt e).
+\varepsilon_0\sum_{i\in I}\dim_{\mathbb C}V_i.
 $$
 
-If $w\le\eta D$, the desired inequality is immediate. If $w>\eta D$, then using $t\ge R/2$ and $w-\eta D>0$ gives
+Let
 
 $$
-R(w-\eta D)
+M=\sum_{i\in I}B_i(N_i)
+$$
+
+be the submodule generated by the images of the subspaces $N_i$. Then
+
+$$
+\dim_{\mathbb C}M^\perp
 \le
-4DR(\varepsilon+\sqrt\varepsilon\sqrt e).
+(2\eta_0+4\varepsilon_0+4\sqrt{e_0})\,\dim_{\mathbb C}\mathcal H.
 $$
 
-Since $R>0$,
+*Proof.* If $\dim_{\mathbb C}\mathcal H=0$, then $M^\perp\subseteq\mathcal H$ has dimension $0$, and the right-hand side is also $0$. So assume $m=\dim_{\mathbb C}\mathcal H>0$.
+
+Write $d_i=\dim_{\mathbb C}V_i$, $d=\sum_i d_i$, and $n_i=\dim_{\mathbb C}N_i$. The hypothesis $d>0$ is given. From
 
 $$
-w-\eta D
+\sum_i(d_i-n_i)\le\varepsilon_0 d
+$$
+
+and $d_i-n_i=\dim_{\mathbb C}N_i^\perp\ge0$, we obtain $\varepsilon_0\ge0$.
+
+Let $Q=Q_{c,B}$ and $T=\Re\operatorname{tr}_{\mathcal H}Q$. For each $i$, let $(e_{i,r})$ be the standard orthonormal basis of $V_i$, and put
+
+$$
+P_i=\sum_r\lVert B_i e_{i,r}\rVert^2,
+\qquad
+\Delta_i=\operatorname{HS}(c_iB_i^*B_i-I_{V_i}).
+$$
+
+By Lemma 7 applied to $c_i$, $B_i$, and $(e_{i,r})$,
+
+$$
+|c_iP_i-d_i|\le \sqrt{d_i}\,\sqrt{\Delta_i}.
+$$
+
+Hence
+
+$$
+c_iP_i\ge d_i-\sqrt{d_i}\,\sqrt{\Delta_i}.
+$$
+
+Summing over $i$ and using Lemma 10,
+
+$$
+T=\sum_i c_iP_i
+\ge
+d-\sum_i\sqrt{d_i}\,\sqrt{\Delta_i}.
+$$
+
+By Cauchy–Schwarz,
+
+$$
+\sum_i\sqrt{d_i}\,\sqrt{\Delta_i}
 \le
-4D(\varepsilon+\sqrt\varepsilon\sqrt e)
+\sqrt{d}\,\sqrt{\sum_i\Delta_i}
 \le
-4D(\varepsilon+\sqrt e),
-$$
-
-using $\sqrt\varepsilon\le1$. Hence
-
-$$
-w\le (\eta+4\varepsilon+4\sqrt e)D
-\le (2\eta+4\varepsilon+4\sqrt e)D.
-$$
-
----
-
-## D15. `Formalism.CorankShareLayerCake.FR.frame_linear_algebra_bound`
-
-The theorem has no additional parameters; its statement is exactly
-
-$$
-\texttt{FrameLA}.
-$$
-
-Thus it proves the proposition `FrameLA` from the reference material.
-
-The proof unfolds `FrameLA`. Let $\iota$ be finite, let $V_i$ and $H$ be finite-dimensional complex inner-product spaces, let $B_i:V_i\to H$ be complex linear, let $c_i\in\mathbb R$, let $N_i\subseteq V_i$ be complex submodules, and let $e,\eta,\varepsilon\in\mathbb R$. Denote
-
-$$
-Q=\operatorname{frQ}(c,B),\qquad
-d=\operatorname{finrank}_{\mathbb C}(H),\qquad
-r_i=\operatorname{finrank}_{\mathbb C}(V_i),
-$$
-
-$$
-W=\bigvee_i B_i(N_i),\qquad
-w=\operatorname{finrank}_{\mathbb C}(W^\perp),\qquad
-R=\sum_i r_i,\qquad
-t=\operatorname{Re}\operatorname{tr}(Q).
-$$
-
-The hypotheses of `FrameLA` are used in the following order.
-
-First, D4 gives
-
-$$
-h_i:=\operatorname{hs2}\bigl(\operatorname{frK}(c_i,B_i)-I\bigr)\ge0
-$$
-
-for every $i$. Also $R>0$ by the hypothesis $0<\sum_i r_i$, and $e\le1/4$ gives $\sqrt e\le1/2$.
-
-For each $i$, apply D7 to $c_i$, $B_i$, and the standard orthonormal basis of $V_i$. The lower side of the resulting absolute-value bound is
-
-$$
-r_i-\sqrt{r_i}\sqrt{h_i}
-\le
-c_i\sum_m \|B_i(e_{i,m})\|^2.
-$$
-
-Summing over $i$ and using D10 identifies the right side with $t$. Hence
-
-$$
-\sum_i r_i-\sum_i\sqrt{r_i}\sqrt{h_i}\le t.
-$$
-
-By Cauchy–Schwarz for the square roots and the hypothesis
-
-$$
-\sum_i h_i\le e\sum_i r_i=eR,
-$$
-
-one gets
-
-$$
-\sum_i\sqrt{r_i}\sqrt{h_i}
-\le
-\sqrt R\sqrt{eR}
+\sqrt{d}\,\sqrt{e_0 d}
 =
-R\sqrt e.
+d\sqrt{e_0}.
 $$
 
-Therefore
+Thus
 
 $$
-R(1-\sqrt e)\le t.
+T\ge d(1-\sqrt{e_0}).
 $$
 
-Next, the dimension formula for orthogonal complements gives
+Let $w_0=\dim_{\mathbb C}M^\perp$, and choose the standard orthonormal basis $(g_j)_{j=1}^{w_0}$ of $M^\perp$. Since $M^\perp\subseteq\mathcal H$, $0\le w_0\le m$. Define
 
 $$
-r_i-\operatorname{finrank}_{\mathbb C}(N_i)
-=
-\operatorname{finrank}_{\mathbb C}(N_i^\perp).
+\Sigma=\sum_{j=1}^{w_0}\Re\langle g_j,Qg_j\rangle.
 $$
 
-Thus the hypothesis on the $N_i$ gives
+For each $i$, the basis vectors $g_j$ are orthogonal to $B_i(N_i)$, because $B_i(N_i)\subseteq M$. By Lemma 13 applied to $C=B_i$ and $N=N_i$,
 
 $$
-\sum_i \operatorname{finrank}_{\mathbb C}(N_i^\perp)
+\sum_j\lVert B_i^*g_j\rVert^2
 \le
-\varepsilon R.
+\sum_r\lVert B_i e_{i,r}^\perp\rVert^2,
 $$
 
-The left side is nonnegative, so $\varepsilon\ge0$.
-
-Let $g$ be the standard orthonormal basis of $W^\perp$, viewed as an orthonormal family in $H$. For every $i$, every $l$, and every $n\in N_i$, one has
+where $(e_{i,r}^\perp)$ is the standard orthonormal basis of $N_i^\perp$. Applying Lemma 7 to $B_i$ and this basis gives
 
 $$
-\langle B_i(n),g_l\rangle_{\mathbb C}=0,
-$$
-
-because $B_i(n)\in W$ and $g_l\in W^\perp$.
-
-Using D8 and interchanging finite sums,
-
-$$
-\sum_l \operatorname{Re}\langle g_l,Qg_l\rangle_{\mathbb C}
-=
-\sum_i c_i\sum_l \|B_i^*(g_l)\|^2.
-$$
-
-For each $i$, D13 bounds $\sum_l\|B_i^*(g_l)\|^2$ by the sum of $\|B_i(e)\|^2$ over the standard orthonormal basis of $N_i^\perp$. Applying D7 to $B_i$ on that orthonormal basis and using $c_i>0$ yields
-
-$$
-c_i\sum_l \|B_i^*(g_l)\|^2
+c_i\sum_r\lVert B_i e_{i,r}^\perp\rVert^2
 \le
-\operatorname{finrank}_{\mathbb C}(N_i^\perp)
+(d_i-n_i)+\sqrt{d_i-n_i}\,\sqrt{\Delta_i}.
+$$
+
+Multiplying the inequality from Lemma 13 by $c_i>0$ and using the last display, then summing over $i$ and applying Lemma 8, yields
+
+$$
+\Sigma
+\le
+\sum_i(d_i-n_i)
 +
-\sqrt{\operatorname{finrank}_{\mathbb C}(N_i^\perp)}
-\sqrt{h_i}.
+\sum_i\sqrt{d_i-n_i}\,\sqrt{\Delta_i}.
 $$
 
-Summing over $i$, using
+By Cauchy–Schwarz and the overlap hypothesis,
 
 $$
-\sum_i \operatorname{finrank}_{\mathbb C}(N_i^\perp)\le\varepsilon R
-$$
-
-and Cauchy–Schwarz again,
-
-$$
-\sum_i
-\sqrt{\operatorname{finrank}_{\mathbb C}(N_i^\perp)}
-\sqrt{h_i}
+\sum_i\sqrt{d_i-n_i}\,\sqrt{\Delta_i}
 \le
-\sqrt{\varepsilon R}\sqrt{eR}
+\sqrt{\sum_i(d_i-n_i)}\,\sqrt{\sum_i\Delta_i}
+\le
+\sqrt{\varepsilon_0 d}\,\sqrt{e_0 d}
 =
-R\sqrt{\varepsilon e}.
+d\sqrt{\varepsilon_0 e_0}.
 $$
 
-Therefore
+Hence
 
 $$
-tW:=\sum_l \operatorname{Re}\langle g_l,Qg_l\rangle_{\mathbb C}
+\Sigma
 \le
-\varepsilon R+R\sqrt{\varepsilon e}.
+\varepsilon_0 d+d\sqrt{\varepsilon_0 e_0}.
 $$
 
-Now set
+Put $\lambda=T/m$. By Lemma 6 applied to $Q-\lambda I_{\mathcal H}$ and the orthonormal basis $(g_j)$,
 
 $$
-\lambda=\frac{t}{d},\qquad
-T=Q-\lambda I,\qquad
-X=\operatorname{hs2}(T).
-$$
-
-D6 applied to the endomorphism $T$ and the orthonormal family $g$ gives
-
-$$
-\left|
-\sum_l \operatorname{Re}\langle g_l,Tg_l\rangle_{\mathbb C}
-\right|
+\left|\Sigma-\lambda w_0\right|
 \le
-\sqrt w\,\sqrt X.
+\sqrt{w_0}\,\sqrt{X},
 $$
 
-Since $g$ is orthonormal,
+where
 
 $$
-\sum_l \operatorname{Re}\langle g_l,Tg_l\rangle_{\mathbb C}
-=
-tW-\lambda w.
+X=\operatorname{HS}(Q-\lambda I_{\mathcal H}).
 $$
 
-The lower side of the absolute-value bound therefore gives
+Thus
 
 $$
-\frac{t}{d}w-\sqrt w\sqrt X\le tW.
+\frac{T}{m}w_0-\sqrt{w_0}\,\sqrt X\le \Sigma.
 $$
 
-D12 applied to $Q$ and $\lambda=t/d$ gives
+By Lemma 12,
 
 $$
 X
 =
-\operatorname{Re}\operatorname{tr}(Q\circ Q)
--2\lambda t+\lambda^2 d.
+\Re\operatorname{tr}_{\mathcal H}(Q^2)-2\lambda T+\lambda^2 m.
 $$
 
-Using $\lambda=t/d$ and the hypothesis
+Using the trace hypothesis and $\lambda=T/m$,
 
 $$
-\operatorname{Re}\operatorname{tr}(Q\circ Q)
+X
 \le
-(1+\eta)\frac{t^2}{d},
+(1+\eta_0)\frac{T^2}{m}
+-
+2\frac{T^2}{m}
++
+\frac{T^2}{m}
+=
+\eta_0\frac{T^2}{m}.
 $$
 
-one obtains
+Also $X\ge0$ by Lemma 4.
+
+We now apply Lemma 14 with
 
 $$
-X\le \eta\frac{t^2}{d}.
+D=m,\quad R=d,\quad w=w_0,\quad e=e_0,\quad
+\varepsilon=\varepsilon_0,\quad \eta=\eta_0,\quad t=T,\quad X\text{ as above},\quad T_W=\Sigma.
 $$
 
-Also $X\ge0$ by D4, and $w\le d$ because $W^\perp$ is a submodule of $H$.
-
-Finally, D14 is applied with
-
-$$
-D=d,\quad R=R,\quad w=w,\quad e=e,\quad \varepsilon=\varepsilon,\quad
-\eta=\eta,\quad t=t,\quad X=X,\quad tW=tW.
-$$
-
-The hypotheses needed for D14 have all been verified: $d>0$, $R>0$, $0\le e$, $e\le1/4$, $0\le\varepsilon$, $0\le w$, $w\le d$, $R(1-\sqrt e)\le t$, $0\le X$, $X\le\eta t^2/d$, the lower bound on $tW$, and the upper bound on $tW$. The conclusion of D14 is
+The required hypotheses have been verified:
+$m>0$, $d>0$, $0\le e_0\le1/4$, $\varepsilon_0\ge0$,
+$0\le w_0\le m$, $d(1-\sqrt{e_0})\le T$,
+$0\le X$, $X\le\eta_0T^2/m$,
+$\frac{T}{m}w_0-\sqrt{w_0}\sqrt X\le\Sigma$,
+and $\Sigma\le\varepsilon_0d+d\sqrt{\varepsilon_0e_0}$.
+Lemma 14 gives
 
 $$
-w\le (2\eta+4\varepsilon+4\sqrt e)d.
+w_0\le(2\eta_0+4\varepsilon_0+4\sqrt{e_0})m.
 $$
 
-Since $w=\operatorname{finrank}_{\mathbb C}(W^\perp)$ and $W=\bigvee_i B_i(N_i)$, this is exactly the conclusion required by `FrameLA`.
+Since $w_0=\dim_{\mathbb C}M^\perp$ and $m=\dim_{\mathbb C}\mathcal H$, this is the desired bound. $\square$

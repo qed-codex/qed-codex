@@ -1,74 +1,127 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/CharacterTheory/IsCharacterOverSubfieldInducedClassFunction.lean"
-declarations: ["GlobalTheory.BI.isChar_ind"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "d67ee6d37182bb3aa63df5fc8970a3577e5da4ab865cedf7d33d84fbb56ae40f", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module works in the namespace `GlobalTheory.BI` and opens that same namespace. It contains a single theorem. Throughout, the types $K$, $L$, and $G$ are types in `Type`, not in a universe-polymorphic `Type u`. The field, algebra, characteristic-zero, group, and finiteness assumptions are typeclass arguments. The explicit parameters are $K,L,G,H,\psi$ and the character hypothesis.
+## Overview
 
-More precisely, $K$ and $L$ are fields in `Type`, $L$ is a $K$-algebra, and both $K$ and $L$ have characteristic zero. The type $G$ is a finite group in `Type`. $H$ is a subgroup of $G$, so its carrier has the inherited group structure. Finally, $\psi$ is a function from the carrier of $H$ to $L$. The predicate `GlobalTheory.BI.IsChar K L` is used both for $\psi$ on the subgroup $H$ and for the induced function on $G$. The induced function is `GlobalTheory.BI.ind H ψ`, as defined in the reference material.
+The main result is that induction from a subgroup preserves the property of being a character defined over a subfield. Let $K$ and $L$ be characteristic-zero fields, with $L$ a $K$-algebra, let $G$ be a finite group, let $H\le G$, and let $\psi:H\to L$. If $\psi$ is the $L$-valued character of a finite-dimensional $K$-representation of $H$, then the induced function on $G$ is the $L$-valued character of a finite-dimensional $K$-representation of $G$.
 
-## D1. `GlobalTheory.BI.isChar_ind`
+The central idea is twofold. First, characters are constant on conjugacy classes, so $\psi(s^{-1}hs)=\psi(h)$ for all $h,s\in H$. Second, the induced function can be rewritten as a sum over cosets of conjugates of the zero extension of $\psi$. The standard induced representation realizes this coset sum as a character over $K$.
 
-For any fields $K$ and $L$ in `Type` with a $K$-algebra structure on $L$ and with $\operatorname{char} K = 0$ and $\operatorname{char} L = 0$, for any finite group $G$ in `Type`, any subgroup $H$ of $G$, and any function $\psi : H \to L$, if $\psi$ is a character over $L$ of the subgroup $H$, i.e.
+## Definitions
 
-$$
-\texttt{GlobalTheory.BI.IsChar } K\, L\, \psi,
-$$
-
-then the induced function
+Let $\iota:K\to L$ be the algebra map. A function $\phi:J\to L$ on a group $J$ is a $K$-character over $L$ if there exist an integer $d\ge 0$ and a representation $\sigma:J\to GL_d(K)$ such that
 
 $$
-\texttt{GlobalTheory.BI.ind } H\, \psi : G \to L
+\phi(j)=\iota(\operatorname{tr}\sigma(j))
 $$
 
-is a character over $L$ of $G$, i.e.
+for every $j\in J$.
+
+Now let $G$ be finite, let $H\le G$, and let $\psi:H\to L$. Define the zero extension $\tilde\psi:G\to L$ by
 
 $$
-\texttt{GlobalTheory.BI.IsChar } K\, L\, (\texttt{GlobalTheory.BI.ind } H\, \psi).
+\tilde\psi(y)=
+\begin{cases}
+\psi(y), & y\in H,\\
+0, & y\notin H.
+\end{cases}
 $$
 
-In the first occurrence, `IsChar K L ψ` is interpreted with ambient group $H$; in the conclusion, `IsChar K L (ind H ψ)` is interpreted with ambient group $G$. The theorem only asserts that the induced function is a character in the sense of `IsChar`; it does not assert irreducibility or any other property.
-
-The proof proceeds as follows.
-
-1. Assume $h : \texttt{GlobalTheory.BI.IsChar } K\, L\, \psi$.
-2. Apply `GlobalTheory.T.isCharacterOverSubfield_restrict_classFunction_one` to $K,L,H,\psi,h$. The second component of its conclusion gives conjugation invariance of $\psi$ on $H$:
-   
+The induced function is
 
 $$
-\psi(x^{-1} a x)=\psi(a)
-   \qquad\text{for all } a,x\in H.
+\operatorname{ind}_H^G\psi(g)
+=
+\frac{1}{|H|}\sum_{x\in G}\tilde\psi(x^{-1}gx),
 $$
 
-3. Apply `GlobalTheory.T.inducedClassFunctionFromSubgroup_eq_finsum_cosets` to $L,G,H,\psi$ and this conjugation-invariance hypothesis. This uses the characteristic-zero assumption on $L$ and finiteness of $G$. It gives, for every $g\in G$,
-   
+where $|H|$ is viewed as an element of $L$. Since $G$ is finite and $L$ has characteristic zero, the sum is finite and $|H|\neq 0$ in $L$.
+
+## Lemma 1: Characters are class functions
+
+If $\psi:H\to L$ is a $K$-character over $L$, then
 
 $$
-\texttt{ind } H\, \psi\, g
-   =
-   \sum_{q\in G/H}^{f}
-   \texttt{ext0 } H\, \psi\bigl((\operatorname{out} q)^{-1} g \operatorname{out} q\bigr),
+\psi(s^{-1}hs)=\psi(h)
 $$
 
-   where $\operatorname{out} q$ denotes the chosen representative of the coset $q$. By function extensionality, `ind H ψ` is equal to the function
-   
+for all $h,s\in H$.
+
+Indeed, choose a representation $\rho:H\to GL_n(K)$ with $\psi=\iota\circ\operatorname{tr}\circ\rho$. Since
 
 $$
-g \longmapsto
-   \sum_{q\in G/H}^{f}
-   \texttt{ext0 } H\, \psi\bigl((\operatorname{out} q)^{-1} g \operatorname{out} q\bigr).
+\rho(s^{-1}hs)=\rho(s)^{-1}\rho(h)\rho(s),
 $$
 
-4. Rewrite the goal using this equality.
-5. Apply `GlobalTheory.T.isCharacter_finsum_conj_subgroupFunctionExtendByZero` to $K,L,G,H,\psi,h$. Its conclusion is exactly that the finite-sum function displayed above is a character over $L$ of $G$. This proves the desired result.
+the trace is unchanged by conjugation, and applying $\iota$ gives the claim.
 
-The characteristic-zero assumption on $K$ is part of the theorem statement; the proof steps described above use the characteristic-zero assumption on $L$ in the coset-sum formula.
+## Lemma 2: Coset form of the induced function
+
+Assume $\psi:H\to L$ is constant on conjugacy classes of $H$. Choose one representative $q$ from each left coset $qH$ of $H$ in $G$. Then for every $g\in G$,
+
+$$
+\operatorname{ind}_H^G\psi(g)
+=
+\sum_{q}\tilde\psi(q^{-1}gq),
+$$
+
+where the sum is over the chosen coset representatives.
+
+To see this, partition $G$ into left cosets $qH$. An element of such a coset has the form $x=qt$ with $t\in H$, so
+
+$$
+x^{-1}gx=t^{-1}q^{-1}gqt.
+$$
+
+If $q^{-1}gq\notin H$, then $t^{-1}q^{-1}gqt\notin H$ as well, and both sides are zero. If $q^{-1}gq\in H$, then $t^{-1}q^{-1}gqt\in H$, and the class-function property gives
+
+$$
+\psi(t^{-1}q^{-1}gqt)=\psi(q^{-1}gq).
+$$
+
+Thus every element of the coset $qH$ contributes the same value $\tilde\psi(q^{-1}gq)$. There are $|H|$ elements in the coset, so the factor $1/|H|$ in the definition cancels, yielding the displayed coset sum.
+
+<!-- lean: GlobalTheory.BI.isChar_ind -->
+## Theorem: Induction preserves characters over a subfield
+
+Let $K$ and $L$ be characteristic-zero fields, let $L$ be a $K$-algebra, let $G$ be a finite group, let $H\le G$, and let $\psi:H\to L$. If $\psi$ is a $K$-character over $L$, then $\operatorname{ind}_H^G\psi$ is a $K$-character over $L$.
+
+Proof. By Lemma 1, $\psi$ is a class function on $H$, so Lemma 2 applies. Choose a representation $\rho:H\to GL_d(K)$ such that $\psi=\iota\circ\chi_\rho$ on $H$, where $\chi_\rho(h)=\operatorname{tr}\rho(h)$. Let $V=K^d$, and form the induced representation
+
+$$
+W=K[G]\otimes_{K[H]}V,
+$$
+
+where $K[G]$ is the group algebra of $G$ over $K$. The group $G$ acts on $W$ by left multiplication on $K[G]$. Since $G$ is finite and $V$ is finite-dimensional, $W$ is finite-dimensional over $K$.
+
+The character $\chi_W$ of $W$ is given by
+
+$$
+\chi_W(g)=\sum_{q}\widetilde{\chi_\rho}(q^{-1}gq),
+$$
+
+where the sum is over representatives $q$ of the left cosets of $H$ in $G$, and $\widetilde{\chi_\rho}$ denotes the zero extension of $\chi_\rho$ from $H$ to $G$. Indeed, after choosing coset representatives, the induced module is a direct sum of copies of $V$ indexed by the left cosets. The trace at $g$ receives a contribution from the coset $qH$ exactly when $g qH=qH$, and on that summand the action is given by $\rho(q^{-1}gq)$.
+
+Applying $\iota$, and using $\psi=\iota\circ\chi_\rho$ on $H$ together with $\iota(0)=0$, gives
+
+$$
+\iota(\chi_W(g))
+=
+\sum_{q}\tilde\psi(q^{-1}gq)
+=
+\operatorname{ind}_H^G\psi(g),
+$$
+
+where the last equality is Lemma 2. Therefore $\operatorname{ind}_H^G\psi$ is the $L$-valued character of the finite-dimensional $K$-representation $W$. Hence $\operatorname{ind}_H^G\psi$ is a $K$-character over $L$.
+
+The characteristic-zero assumptions make $|H|$ invertible in both $K$ and $L$, so the averaged formulas are legitimate, and the algebra structure on $L$ provides the map $\iota$ from $K$-valued traces to $L$-valued characters.

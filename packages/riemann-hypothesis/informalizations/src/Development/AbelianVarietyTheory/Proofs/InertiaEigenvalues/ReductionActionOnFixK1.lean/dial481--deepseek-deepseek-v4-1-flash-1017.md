@@ -1,485 +1,244 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/InertiaEigenvalues/ReductionActionOnFixK1.lean"
-declarations: ["GlobalTheory.GLp.red_surjective", "GlobalTheory.GLp.red_invFun", "GlobalTheory.GLp.mem_principalCongruenceFixedVectors_iff", "GlobalTheory.GLp.padicIntGL_smul_mem_principalCongruenceFixed", "GlobalTheory.GLp.inc_eq_of_red_eq", "GlobalTheory.GLp.lift_mul_apply", "GlobalTheory.GLp.lift_one_apply", "GlobalTheory.GLp.actK_zero", "GlobalTheory.GLp.actK_add", "GlobalTheory.GLp.actK_mul_apply", "GlobalTheory.GLp.finite_group_acts_on_fixK1"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "04f791fd7cd36845cef9424819798d89702bfb0757634d57fca5d38d41ceff8e", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 12, "undecided": 0, "verified": 11, "wrong": 1}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `GlobalTheory.GLp`. It opens `GlobalTheory.GLq`, `GlobalTheory.GLp`, `Formalism.MainNotions.ArithmeticCylinders`, and `Polynomial`, and uses `open scoped Classical`.
+The main result of this module is that the finite group $\mathrm{GL}_n(\mathbb F_p)$ acts on the principal-congruence fixed subspace of a complex representation of $\mathrm{GL}_n(\mathbb Q_p)$, via a chosen lift of the reduction map, and that the associated complex monoid algebra acts by endomorphisms on that fixed subspace. The central idea is that although the chosen lift is not a group homomorphism, its action on vectors fixed by the principal congruence subgroup is independent of the choice of lift and becomes multiplicative.
 
-Throughout, $g$ is a natural number with an implicit `Fact` assumption that $g$ is prime, and $n$ is a natural number. Write
+Let $p$ be a prime and $n$ a natural number. Let $V$ be a complex vector space and let $\pi$ be a complex representation of $\mathrm{GL}_n(\mathbb Q_p)$ on $V$. We use the convention $\pi(ab)=\pi(a)\circ\pi(b)$, so the factor $b$ acts first. Write
 
 $$
-\mathbb Q_g=\mathbb Q_[g],\qquad \mathbb Z_g=\mathbb Z_[g],\qquad \mathbb F_g=\mathrm{ZMod}(g),
+\rho:\mathrm{GL}_n(\mathbb Z_p)\to \mathrm{GL}_n(\mathbb F_p)
 $$
 
-and
+for reduction modulo $p$, and
 
 $$
-GL_n(R)=GL(\mathrm{Fin}\,n,R).
+\iota:\mathrm{GL}_n(\mathbb Z_p)\to \mathrm{GL}_n(\mathbb Q_p)
 $$
 
-Also
+for the natural inclusion. Let $\Gamma=\ker\rho$ be the principal congruence subgroup. The principal-congruence fixed subspace is
 
 $$
-G_{g,n}:=\mathrm{GlobalTheory.GLq.Gn}\,g\,n=GL_n(\mathbb F_g).
+V^\Gamma=\{v\in V:\pi(\iota(k))v=v \text{ for all } k\in\Gamma\}.
 $$
 
-For a complex vector space $V$, with `AddCommGroup V` and `Module ℂ V`, $\pi$ denotes a representation of $GL_n(\mathbb Q_g)$ on $V$ over $\mathbb C$. The type $V$ is an arbitrary Lean `Type`; it is not assumed finite-dimensional. The module imposes only the additive commutative group and complex module structures.
+Let $e$, $e_{\mathbb Z}$, and $e_{\mathbb Q}$ denote the identity matrices in $\mathrm{GL}_n(\mathbb F_p)$, $\mathrm{GL}_n(\mathbb Z_p)$, and $\mathrm{GL}_n(\mathbb Q_p)$, respectively.
 
-The maps
+<!-- lean: GlobalTheory.GLp.red_surjective -->
+**Theorem 1 (Surjectivity of reduction).** For every prime $p$ and every $n$, the reduction map $\rho$ is surjective.
 
-$$
-\mathrm{red}_{g,n}:GL_n(\mathbb Z_g)\to GL_n(\mathbb F_g),\qquad
-\mathrm{inc}_{g,n}:GL_n(\mathbb Z_g)\to GL_n(\mathbb Q_g)
-$$
-
-are the imported reduction and inclusion maps. The map
-
-$$
-\mathrm{lift}_{g,n}:GL_n(\mathbb F_g)\to GL_n(\mathbb Q_g)
-$$
-
-is the imported section defined using a chosen inverse to $\mathrm{red}_{g,n}$. The submodule $\mathrm{fixK1}\,\pi$ and the linear endomorphism $\mathrm{actK}_\pi(a)$ for $a\in \mathbb C[G_{g,n}]$ are the imported objects of the same names.
-
-The module declares no new definitions, structures, classes, or instances; all declarations listed below are theorems. Hence there is no noncomputable definition introduced in this module, though the proofs use classical choice.
-
----
-
-## D1. `GlobalTheory.GLp.red_surjective`
-
-For every natural number $g$ with the assumption that $g$ is prime, and for every natural number $n$, the reduction map
-
-$$
-\mathrm{red}_{g,n}:GL_n(\mathbb Z_g)\to GL_n(\mathbb F_g)
-$$
-
-is surjective. Equivalently,
-
-$$
-\forall y\in GL_n(\mathbb F_g),\quad
-\exists x\in GL_n(\mathbb Z_g),\quad
-\mathrm{red}_{g,n}(x)=y.
-$$
-
-Here $g$ and $n$ are explicit parameters, and the prime assumption on $g$ is an implicit instance assumption.
-
-The proof is a direct application of the imported theorem `GlobalTheory.GLp.Model.red_surjective`.
-
----
-
-## D2. `GlobalTheory.GLp.red_invFun`
-
-Let $g$ be prime, let $n$ be a natural number, and let
-
-$$
-x\in G_{g,n}=GL_n(\mathbb F_g).
-$$
-
-Then
-
-$$
-\mathrm{red}_{g,n}\!\left(\operatorname{invFun}(\mathrm{red}_{g,n})(x)\right)=x.
-$$
-
-Here $\operatorname{invFun}(\mathrm{red}_{g,n})$ is the chosen inverse function obtained from surjectivity. The parameters $g$ and $n$ are implicit, while $x$ is explicit.
-
-The proof uses D1, `GlobalTheory.GLp.red_surjective`, together with the general theorem `Function.invFun_eq`: since $\mathrm{red}_{g,n}$ is surjective, applying it to a chosen preimage of $x$ returns $x$.
-
----
-
-## D3. `GlobalTheory.GLp.mem_principalCongruenceFixedVectors_iff`
-
-Let $g$ be prime, let $n$ be a natural number, let $V$ be a complex vector space, let
-
-$$
-\pi:\operatorname{GL}_n(\mathbb Q_g)\to \operatorname{End}_{\mathbb C}(V)
-$$
-
-be a representation, and let $v\in V$. Then
-
-$$
-v\in \mathrm{fixK1}\,\pi
-\iff
-\forall k\in GL_n(\mathbb Z_g),\quad
-\mathrm{red}_{g,n}(k)=1
-\implies
-\pi(\mathrm{inc}_{g,n}(k))v=v.
-$$
-
-The parameters $g,n,V$ and the typeclass assumptions are implicit. The representation $\pi$ and the vector $v$ are explicit.
-
-The proof is a direct application of the imported theorem `GlobalTheory.GLp.Model.mem_principalCongruenceFixedVectors_iff`.
-
----
-
-## D4. `GlobalTheory.GLp.padicIntGL_smul_mem_principalCongruenceFixed`
-
-Let $g$ be prime, let $n$ be a natural number, let $V$ be a complex vector space, let $\pi$ be a representation of $GL_n(\mathbb Q_g)$ on $V$, let $v\in V$, assume
-
-$$
-hv:\quad v\in \mathrm{fixK1}\,\pi,
-$$
-
-and let
-
-$$
-a\in GL_n(\mathbb Z_g).
-$$
-
-Then
+*Proof.* Let $\overline M\in \mathrm{GL}_n(\mathbb F_p)$. Lift its entries arbitrarily to a matrix $M$ over $\mathbb Z_p$. Since $p$ is prime, $\mathbb F_p$ is a field, so $\det(\overline M)\neq 0$. Hence $\det(M)$ reduces to a nonzero residue. In $\mathbb Z_p$, an element is a unit exactly when its reduction is nonzero, so $\det(M)$ is a unit and $M\in \mathrm{GL}_n(\mathbb Z_p)$. Its reduction is $\overline M$. $\square$
 
-$$
-\pi(\mathrm{inc}_{g,n}(a))v\in \mathrm{fixK1}\,\pi.
-$$
-
-Thus $\mathrm{fixK1}\,\pi$ is stable under the action of the integral general linear group $GL_n(\mathbb Z_g)$. The parameter $\pi$ is explicit, $v$ is implicit, and $hv$ and $a$ are explicit.
-
-For the proof, rewrite both $hv$ and the goal using D3, `GlobalTheory.GLp.mem_principalCongruenceFixedVectors_iff`. Let $k\in GL_n(\mathbb Z_g)$ satisfy $\mathrm{red}_{g,n}(k)=1$. Put
-
-$$
-k'=a^{-1}ka.
-$$
-
-Then $\mathrm{red}_{g,n}(k')=1$, and in the group $GL_n(\mathbb Z_g)$ one has
-
-$$
-ka=a(a^{-1}ka)=a k'.
-$$
+Choose a right inverse $\sigma$ of $\rho$, so that $\sigma(x)$ is a chosen preimage of $x$ under $\rho$.
 
-Using the multiplicativity of the representation and $hv$ at $k'$, one computes
+<!-- lean: GlobalTheory.GLp.red_invFun -->
+**Corollary 2 (The chosen section reduces correctly).** For every $x\in \mathrm{GL}_n(\mathbb F_p)$,
 
 $$
-\pi(\mathrm{inc}_{g,n}(k))(\pi(\mathrm{inc}_{g,n}(a))v)
-=
-\pi(\mathrm{inc}_{g,n}(ka))v
-=
-\pi(\mathrm{inc}_{g,n}(a))(\pi(\mathrm{inc}_{g,n}(k'))v)
-=
-\pi(\mathrm{inc}_{g,n}(a))v.
+\rho(\sigma(x))=x.
 $$
-
-Hence $\pi(\mathrm{inc}_{g,n}(a))v\in \mathrm{fixK1}\,\pi$.
-
----
 
-## D5. `GlobalTheory.GLp.inc_eq_of_red_eq`
+*Proof.* This is immediate from Theorem 1 and the defining property of the chosen preimage. $\square$
 
-Let $g$ be prime, let $n$ be a natural number, let $V$ be a complex vector space, let $\pi$ be a representation of $GL_n(\mathbb Q_g)$ on $V$, let $v\in V$, assume
+Define the lift
 
 $$
-hv:\quad v\in \mathrm{fixK1}\,\pi,
+\ell=\iota\circ\sigma:\mathrm{GL}_n(\mathbb F_p)\to \mathrm{GL}_n(\mathbb Q_p).
 $$
 
-and let
+<!-- lean: GlobalTheory.GLp.mem_principalCongruenceFixedVectors_iff -->
+**Lemma 3 (Characterization of the fixed subspace).** For $v\in V$, one has $v\in V^\Gamma$ if and only if
 
 $$
-a,b\in GL_n(\mathbb Z_g)
+\pi(\iota(k))v=v
 $$
 
-with
+for every $k\in \mathrm{GL}_n(\mathbb Z_p)$ with $\rho(k)=e$.
 
-$$
-\mathrm{red}_{g,n}(a)=\mathrm{red}_{g,n}(b).
-$$
-
-Then
-
-$$
-\pi(\mathrm{inc}_{g,n}(a))v
-=
-\pi(\mathrm{inc}_{g,n}(b))v.
-$$
-
-Thus, on vectors fixed by the principal congruence subgroup, the action of $GL_n(\mathbb Z_g)$ factors through its reduction modulo $g$. The parameter $\pi$ is explicit, $v$ is implicit, $a,b$ are implicit, and the equality hypothesis is explicit.
+*Proof.* This is exactly the definition: $\Gamma=\ker\rho$, and $V^\Gamma$ is the intersection of the kernels of $\pi(\iota(k))-I$ over all $k\in\Gamma$. $\square$
 
-The proof sets $k=a^{-1}b$. Using multiplicativity and inversion for the monoid homomorphism $\mathrm{red}_{g,n}$, and the assumed equality $\mathrm{red}_{g,n}(a)=\mathrm{red}_{g,n}(b)$, one gets
+<!-- lean: GlobalTheory.GLp.padicIntGL_smul_mem_principalCongruenceFixed -->
+**Lemma 4 (Integral matrices preserve the fixed subspace).** If $v\in V^\Gamma$, then for every $u\in \mathrm{GL}_n(\mathbb Z_p)$,
 
 $$
-\mathrm{red}_{g,n}(a^{-1}b)=1.
+\pi(\iota(u))v\in V^\Gamma.
 $$
 
-Since $b=a(a^{-1}b)$, the representation identity and D3 applied to $hv$ give
+*Proof.* Let $k\in\Gamma$. We must show that $\pi(\iota(k))$ fixes $\pi(\iota(u))v$. Using that $\pi$ is a representation and that $ku=u(u^{-1}ku)$,
 
 $$
-\pi(\mathrm{inc}_{g,n}(b))v
-=
-\pi(\mathrm{inc}_{g,n}(a(a^{-1}b)))v
-=
-\pi(\mathrm{inc}_{g,n}(a))(\pi(\mathrm{inc}_{g,n}(a^{-1}b))v)
-=
-\pi(\mathrm{inc}_{g,n}(a))v.
+\pi(\iota(k))(\pi(\iota(u))v)
+=\pi(\iota(ku))v
+=\pi(\iota(u(u^{-1}ku)))v
+=\pi(\iota(u))(\pi(\iota(u^{-1}ku))v).
 $$
 
----
+Because $\Gamma=\ker\rho$ is a normal subgroup, $u^{-1}ku\in\Gamma$. Since $v\in V^\Gamma$, the last vector equals $\pi(\iota(u))v$. Thus $\pi(\iota(u))v$ is fixed by every element of $\Gamma$. $\square$
 
-## D6. `GlobalTheory.GLp.lift_mul_apply`
+<!-- lean: GlobalTheory.GLp.inc_eq_of_red_eq -->
+**Lemma 5 (Reduction determines the integral action on fixed vectors).** Let $v\in V^\Gamma$. If $u,u'\in \mathrm{GL}_n(\mathbb Z_p)$ satisfy $\rho(u)=\rho(u')$, then
 
-Let $g$ be prime, let $n$ be a natural number, let $V$ be a complex vector space, let $\pi$ be a representation of $GL_n(\mathbb Q_g)$ on $V$, let $v\in V$, assume
-
 $$
-hv:\quad v\in \mathrm{fixK1}\,\pi,
+\pi(\iota(u))v=\pi(\iota(u'))v.
 $$
 
-and let
+*Proof.* Put $h=u^{-1}u'$. Then
 
 $$
-x,y\in G_{g,n}=GL_n(\mathbb F_g).
+\rho(h)=\rho(u)^{-1}\rho(u')=e,
 $$
 
-Then
+so $h\in\Gamma$. Since $u'=uh$,
 
 $$
-\pi(\mathrm{lift}_{g,n}(xy))v
-=
-\pi(\mathrm{lift}_{g,n}(x))\bigl(\pi(\mathrm{lift}_{g,n}(y))v\bigr).
+\pi(\iota(u'))v=\pi(\iota(u))(\pi(\iota(h))v)=\pi(\iota(u))v,
 $$
-
-Thus the chosen lift $\mathrm{lift}_{g,n}$ is multiplicative on the fixed vectors in $\mathrm{fixK1}\,\pi$. The parameter $\pi$ is explicit, $v$ is implicit, $hv$ is explicit, and $x,y$ are explicit.
-
-The proof uses D1 to choose
 
-$$
-a,b\in GL_n(\mathbb Z_g)
-$$
+where the last equality uses $v\in V^\Gamma$. $\square$
 
-with
+<!-- lean: GlobalTheory.GLp.lift_mul_apply -->
+**Lemma 6 (The lift is multiplicative on fixed vectors).** Let $v\in V^\Gamma$. For all $x,y\in \mathrm{GL}_n(\mathbb F_p)$,
 
 $$
-\mathrm{red}_{g,n}(a)=x,\qquad \mathrm{red}_{g,n}(b)=y.
+\pi(\ell(xy))v=\pi(\ell(x))(\pi(\ell(y))v).
 $$
 
-Then $\mathrm{red}_{g,n}(ab)=xy$. The imported theorem `GlobalTheory.GLp.Model.lift_red` gives, for any $k\in GL_n(\mathbb Z_g)$ and any fixed vector $w\in \mathrm{fixK1}\,\pi$,
+*Proof.* By Theorem 1 choose $u,u'\in \mathrm{GL}_n(\mathbb Z_p)$ with $\rho(u)=x$ and $\rho(u')=y$. Then $\rho(uu')=xy$. By Lemma 5 applied to $v$,
 
 $$
-\pi(\mathrm{lift}_{g,n}(\mathrm{red}_{g,n}(k)))w
-=
-\pi(\mathrm{inc}_{g,n}(k))w.
+\pi(\ell(x))v=\pi(\iota(u))v,\qquad
+\pi(\ell(y))v=\pi(\iota(u'))v,\qquad
+\pi(\ell(xy))v=\pi(\iota(uu'))v.
 $$
 
-Using D4, the vector $\pi(\mathrm{inc}_{g,n}(b))v$ is again in $\mathrm{fixK1}\,\pi$, so `Model.lift_red` can be applied both to $ab$, to $b$, and to $a$ after applying $b$. Together with multiplicativity of $\pi$ and of $\mathrm{inc}_{g,n}$, this yields
+Hence
 
 $$
-\pi(\mathrm{lift}_{g,n}(xy))v
-=
-\pi(\mathrm{inc}_{g,n}(ab))v
-=
-\pi(\mathrm{inc}_{g,n}(a))(\pi(\mathrm{inc}_{g,n}(b))v)
-=
-\pi(\mathrm{lift}_{g,n}(x))(\pi(\mathrm{lift}_{g,n}(y))v).
+\pi(\ell(xy))v
+=\pi(\iota(uu'))v
+=\pi(\iota(u))(\pi(\iota(u'))v).
 $$
-
----
-
-## D7. `GlobalTheory.GLp.lift_one_apply`
 
-Let $g$ be prime, let $n$ be a natural number, let $V$ be a complex vector space, let $\pi$ be a representation of $GL_n(\mathbb Q_g)$ on $V$, let $v\in V$, and assume
+Let $v'=\pi(\iota(u'))v$. Lemma 4 gives $v'\in V^\Gamma$. Since $\rho(\sigma(x))=x=\rho(u)$, Lemma 5 applied to $v'$ gives
 
 $$
-hv:\quad v\in \mathrm{fixK1}\,\pi.
+\pi(\ell(x))v'=\pi(\iota(u))v'.
 $$
 
-Then
+Also $\pi(\iota(u'))v=\pi(\ell(y))v$. Therefore
 
 $$
-\pi(\mathrm{lift}_{g,n}(1))v=v,
+\pi(\ell(xy))v
+=\pi(\iota(u))v'
+=\pi(\ell(x))v'
+=\pi(\ell(x))(\pi(\ell(y))v).
 $$
 
-where $1$ is the identity element of $GL_n(\mathbb F_g)$. The parameter $\pi$ is explicit, $v$ is implicit, and $hv$ is explicit.
+$\square$
 
-The proof uses the imported theorem `GlobalTheory.GLp.Model.lift_red`. Since $\mathrm{red}_{g,n}(1)=1$, one has
+<!-- lean: GlobalTheory.GLp.lift_one_apply -->
+**Lemma 7 (The lifted identity acts trivially).** If $v\in V^\Gamma$, then
 
 $$
-\pi(\mathrm{lift}_{g,n}(1))v
-=
-\pi(\mathrm{lift}_{g,n}(\mathrm{red}_{g,n}(1)))v
-=
-\pi(\mathrm{inc}_{g,n}(1))v
-=
-v,
+\pi(\ell(e))v=v.
 $$
 
-using that the representation sends the identity group element to the identity linear map.
+*Proof.* By Corollary 2, $\rho(\sigma(e))=e=\rho(e_{\mathbb Z})$. Lemma 5 applied to $v$ gives
 
----
-
-## D8. `GlobalTheory.GLp.actK_zero`
-
-Let $g$ be prime, let $n$ be a natural number, let $V$ be a complex vector space, and let $\pi$ be a representation of $GL_n(\mathbb Q_g)$ on $V$. Then
-
 $$
-\mathrm{actK}_\pi(0)=0
+\pi(\ell(e))v=\pi(\iota(e_{\mathbb Z}))v=\pi(e_{\mathbb Q})v=v.
 $$
-
-as a $\mathbb C$-linear endomorphism of $V$, where $0$ on the left is the zero element of the monoid algebra $\mathbb C[G_{g,n}]$.
-
-The proof is by unfolding the definition of $\mathrm{actK}$. The zero monoid-algebra element has all coefficients equal to zero, so every summand in the defining finite sum vanishes.
-
----
-
-## D9. `GlobalTheory.GLp.actK_add`
 
-Let $g$ be prime, let $n$ be a natural number, let $V$ be a complex vector space, let $\pi$ be a representation of $GL_n(\mathbb Q_g)$ on $V$, and let
+$\square$
 
-$$
-a,b\in \mathbb C[G_{g,n}].
-$$
-
-Then
+Let $\mathcal A=\mathbb C[\mathrm{GL}_n(\mathbb F_p)]$ be the complex monoid algebra of the finite group $\mathrm{GL}_n(\mathbb F_p)$. Write $\delta_x$ for the basis element supported at $x$. Thus every $r\in\mathcal A$ has the form $r=\sum_x r_x\delta_x$, with $r_x\in\mathbb C$, and $\delta_x\delta_y=\delta_{xy}$. Define
 
 $$
-\mathrm{actK}_\pi(a+b)
-=
-\mathrm{actK}_\pi(a)+\mathrm{actK}_\pi(b)
+A_\pi(r)=\sum_x r_x\,\pi(\ell(x))\in \operatorname{End}_{\mathbb C}(V).
 $$
 
-as $\mathbb C$-linear endomorphisms of $V$.
+This is a complex-linear endomorphism of $V$.
 
-The proof uses that coefficients of $a+b$ are sums of the coefficients of $a$ and $b$, together with distributivity of scalar multiplication over addition and the identity that a finite sum over a summand splits as the sum of the two finite sums.
+<!-- lean: GlobalTheory.GLp.actK_zero -->
+**Lemma 8 (Zero action).** The action $A_\pi$ sends the zero element of $\mathcal A$ to the zero endomorphism of $V$.
 
----
-
-## D10. `GlobalTheory.GLp.actK_single`
-
-Let $g$ be prime, let $n$ be a natural number, let $V$ be a complex vector space, let $\pi$ be a representation of $GL_n(\mathbb Q_g)$ on $V$, let
-
-$$
-x\in G_{g,n}=GL_n(\mathbb F_g),
-$$
+*Proof.* All coefficients of the zero element are zero, so every term in the defining sum is zero. $\square$
 
-and let $c\in\mathbb C$. Then
+<!-- lean: GlobalTheory.GLp.actK_add -->
+**Lemma 9 (Additivity).** For all $r,s\in\mathcal A$,
 
 $$
-\mathrm{actK}_\pi(\mathrm{single}_x c)
-=
-c\cdot \pi(\mathrm{lift}_{g,n}(x))
+A_\pi(r+s)=A_\pi(r)+A_\pi(s).
 $$
-
-as $\mathbb C$-linear endomorphisms of $V$. Here $\mathrm{single}_x c$ is the monoid-algebra basis element supported at $x$ with coefficient $c$.
-
-The proof unfolds $\mathrm{actK}$ as a finite sum over all $y\in G_{g,n}$. In this sum, the coefficient of $y$ is the coefficient of $\mathrm{single}_x c$ at $y$, which is $c$ when $y=x$ and $0$ otherwise. Hence only the summand for $x$ remains, giving $c\cdot \pi(\mathrm{lift}_{g,n}(x))$.
 
----
+*Proof.* Coefficients add, and the finite sum defining $A_\pi$ distributes over addition. $\square$
 
-## D11. `GlobalTheory.GLp.actK_mul_apply`
+<!-- lean: GlobalTheory.GLp.actK_single -->
+**Lemma 10 (Action on a basis element).** For every $x\in\mathrm{GL}_n(\mathbb F_p)$ and $c\in\mathbb C$,
 
-Let $g$ be prime, let $n$ be a natural number, let $V$ be a complex vector space, let $\pi$ be a representation of $GL_n(\mathbb Q_g)$ on $V$, let $v\in V$, assume
-
 $$
-hv:\quad v\in \mathrm{fixK1}\,\pi,
+A_\pi(c\delta_x)=c\,\pi(\ell(x)).
 $$
-
-and let
 
-$$
-a,b\in \mathbb C[G_{g,n}].
-$$
+*Proof.* The element $c\delta_x$ has only one nonzero coefficient, namely $c$ at $x$. $\square$
 
-Then
+<!-- lean: GlobalTheory.GLp.actK_mul_apply -->
+**Theorem 11 (Multiplicativity on fixed vectors).** If $v\in V^\Gamma$, then for all $r,s\in\mathcal A$,
 
 $$
-\mathrm{actK}_\pi(ab)(v)
-=
-\mathrm{actK}_\pi(a)\bigl(\mathrm{actK}_\pi(b)(v)\bigr).
+A_\pi(rs)v=A_\pi(r)(A_\pi(s)v).
 $$
 
-Thus $\mathrm{actK}_\pi$ is multiplicative on the fixed vector $v$. The parameter $\pi$ is explicit, $v$ is implicit, $hv$ is explicit, and $a,b$ are explicit.
+*Proof.* By additivity and the zero case, it suffices to check basis elements. Write $r=c\delta_x$ and $s=d\delta_y$. Then $rs=cd\,\delta_{xy}$. Using Lemma 10 and Lemma 6,
 
-The proof proceeds by linear induction on $a$ and then on $b$. The zero cases use D8. The additive cases use D9 and linearity of the operators. It remains to check the case $a=\mathrm{single}_x c$ and $b=\mathrm{single}_y d$. Using D10 on both sides and the monoid-algebra multiplication rule for basis elements, the left-hand side becomes a scalar multiple of $\pi(\mathrm{lift}_{g,n}(xy))v$. The right-hand side becomes the same scalar multiple of
-
 $$
-\pi(\mathrm{lift}_{g,n}(x))\bigl(\pi(\mathrm{lift}_{g,n}(y))v\bigr).
+A_\pi(rs)v
+=cd\,\pi(\ell(xy))v
+=cd\,\pi(\ell(x))(\pi(\ell(y))v)
+=A_\pi(r)(A_\pi(s)v),
 $$
-
-D6 identifies these two vectors. The remaining scalar factors commute in $\mathbb C$.
-
----
 
-## D12. `GlobalTheory.GLp.finite_group_acts_on_fixK1`
-
-For every prime $g$, every natural number $n$, every complex vector space $V$, and every representation
-
-$$
-\pi:GL_n(\mathbb Q_g)\to \operatorname{End}_{\mathbb C}(V),
-$$
+where the last equality uses complex linearity. $\square$
 
-the following conjunction holds:
+<!-- lean: GlobalTheory.GLp.finite_group_acts_on_fixK1 -->
+**Theorem 12 (The finite residue group acts on the principal-congruence fixed vectors).** For every prime $p$, every $n$, every complex vector space $V$, and every representation $\pi$ of $\mathrm{GL}_n(\mathbb Q_p)$ on $V$, the following hold.
 
-1. The reduction map $\mathrm{red}_{g,n}:GL_n(\mathbb Z_g)\to GL_n(\mathbb F_g)$ is surjective.
+1. The reduction map $\rho$ is surjective.
 
-2. For every $v\in V$ with $v\in \mathrm{fixK1}\,\pi$, all of the following hold:
-   - For every $x\in GL_n(\mathbb F_g)$,
+2. For every $v\in V^\Gamma$:
+   - for every $x\in\mathrm{GL}_n(\mathbb F_p)$, the vector $\pi(\ell(x))v$ lies in $V^\Gamma$;
+   - for every $u\in\mathrm{GL}_n(\mathbb Z_p)$,
      
 
 $$
-\pi(\mathrm{lift}_{g,n}(x))v\in \mathrm{fixK1}\,\pi.
+\pi(\iota(u))v=\pi(\ell(\rho(u)))v;
 $$
 
-   - For every $k\in GL_n(\mathbb Z_g)$,
+   - for all $x,y\in\mathrm{GL}_n(\mathbb F_p)$,
      
 
 $$
-\pi(\mathrm{inc}_{g,n}(k))v
-     =
-     \pi(\mathrm{lift}_{g,n}(\mathrm{red}_{g,n}(k)))v.
+\pi(\ell(xy))v=\pi(\ell(x))(\pi(\ell(y))v);
 $$
 
-   - For every $x,y\in GL_n(\mathbb F_g)$,
+   - for all $r,s\in\mathcal A$,
      
 
 $$
-\pi(\mathrm{lift}_{g,n}(xy))v
-     =
-     \pi(\mathrm{lift}_{g,n}(x))\bigl(\pi(\mathrm{lift}_{g,n}(y))v\bigr).
+A_\pi(rs)v=A_\pi(r)(A_\pi(s)v);
 $$
 
-   - For every $a,b\in \mathbb C[G_{g,n}]$,
-     
+   - $A_\pi(\delta_e)v=v$.
 
-$$
-\mathrm{actK}_\pi(ab)(v)
-     =
-     \mathrm{actK}_\pi(a)\bigl(\mathrm{actK}_\pi(b)(v)\bigr).
-$$
+*Proof.* The first assertion is Theorem 1. For the stability assertion, write $\ell(x)=\iota(\sigma(x))$ and apply Lemma 4 to $u=\sigma(x)$. For the comparison with integral matrices, apply Lemma 5 to $u$ and to $\sigma(\rho(u))$; their reductions agree by Corollary 2. The multiplicativity of the lift is Lemma 6. The multiplicativity of the monoid algebra action is Theorem 11. Finally, $\delta_e$ is the identity of $\mathcal A$, so Lemma 10 gives $A_\pi(\delta_e)v=\pi(\ell(e))v$, and Lemma 7 gives $\pi(\ell(e))v=v$. $\square$
 
-   - If $1$ denotes the identity element of the monoid algebra $\mathbb C[G_{g,n}]$, then
-     
-
-$$
-\mathrm{actK}_\pi(1)(v)=v.
-$$
-
-The theorem quantifies $g$, the prime assumption on $g$, $n$, $V$, the additive group and complex module structures on $V$, and $\pi$. The first conjunct is D1, `GlobalTheory.GLp.red_surjective`.
-
-For the second conjunct, fix $v\in \mathrm{fixK1}\,\pi$. Stability under $\pi(\mathrm{lift}_{g,n}(x))$ follows by writing
-
-$$
-\mathrm{lift}_{g,n}(x)=\mathrm{inc}_{g,n}\bigl(\operatorname{invFun}(\mathrm{red}_{g,n})(x)\bigr)
-$$
-
-and applying D4 to $a=\operatorname{invFun}(\mathrm{red}_{g,n})(x)$.
-
-The compatibility between $\mathrm{inc}_{g,n}(k)$ and $\mathrm{lift}_{g,n}(\mathrm{red}_{g,n}(k))$ follows from D5 applied to $k$ and to
-
-$$
-b=\operatorname{invFun}(\mathrm{red}_{g,n})(\mathrm{red}_{g,n}(k)),
-$$
-
-using D2 to see that
-
-$$
-\mathrm{red}_{g,n}(b)=\mathrm{red}_{g,n}(k).
-$$
-
-Since $\mathrm{lift}_{g,n}(\mathrm{red}_{g,n}(k))=\mathrm{inc}_{g,n}(b)$, D5 gives the desired equality.
-
-The multiplication law for $\mathrm{lift}_{g,n}$ is exactly D6. The multiplication law for $\mathrm{actK}_\pi$ is exactly D11.
-
-Finally, the identity $\mathrm{actK}_\pi(1)(v)=v$ is proved by rewriting the monoid-algebra identity as the single basis element at the identity group element with coefficient $1$, applying D10, and then using D7, `GlobalTheory.GLp.lift_one_apply`.
+In particular, the finite group $\mathrm{GL}_n(\mathbb F_p)$ acts on the principal-congruence fixed subspace $V^\Gamma$ through the lift $x\mapsto \pi(\ell(x))$, and the monoid algebra $\mathcal A$ acts on $V^\Gamma$ by complex-linear endomorphisms.

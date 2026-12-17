@@ -1,111 +1,110 @@
 ---
 module: "src/Formalism/FockGram/FockGramProofs/FockSesq.lean"
-declarations: ["Formalism.E.fock_eq_sum_of_subset", "Formalism.E.fock_add_left", "Formalism.E.fock_smul_left", "Formalism.E.fock_add_right", "Formalism.E.fock_smul_right", "Formalism.E.existsSesqForm"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "d1330a56a541362724c3121c6efec03ff9a41801ddae79fe6fa15931eee5c8e6", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 6, "undecided": 0, "verified": 6, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `Formalism.E` and opens `Finset` and `MvPolynomial`. It introduces no new definitions, structures, classes, or instances; it contains only the six theorems below. The proofs use classical logic locally, but no declaration is marked noncomputable.
+The main result is the existence of a Fock sesquilinear form on multivariate polynomials over an arbitrary commutative star ring. The central idea is to define the Fock pairing by a finite coefficientwise sum weighted by factorials of exponents, then verify separately that it is additive and homogeneous in the first variable and additive and conjugate-homogeneous in the second. The main theorem is the existence theorem for this form; the preceding lemmas are the coefficientwise verifications of its sesquilinearity.
 
-For D1–D5 there are ambient implicit universe-polymorphic type variables `R` and `τ`, with implicit typeclass assumptions `[CommRing R]` and `[StarRing R]`, in that order. All polynomial types are `MvPolynomial τ R`. The symbol `fock` is the referenced `Formalism.E.fock`, and `mfact` is the referenced `Formalism.A.mfact`. Finite sums are over finsets; `support` means polynomial support; `star` is the star operation on `R`.
-
-D6 lies outside that section and proves the referenced proposition `Formalism.E.FockSesq`, which internally quantifies over types in `Type` (universe 0) with `CommRing` and `StarRing` instances.
-
----
-
-## D1. `Formalism.E.fock_eq_sum_of_subset`
-
-Let `R` and `τ` be implicit universe-polymorphic types, with implicit assumptions `[CommRing R]` and `[StarRing R]`. Let `f g : MvPolynomial τ R` be explicit, let `s : Finset (τ →₀ ℕ)` be explicit, and let `h : f.support ⊆ s` be explicit. Write $f_m$ and $g_m$ for the coefficients of $f$ and $g$ at the exponent vector $m$. Then
+Let $R$ be a commutative ring equipped with a star operation $\sigma:R\to R$. Let $\tau$ be any set of variables, and let $R[\tau]$ denote the ring of polynomials in commuting variables indexed by $\tau$, with coefficients in $R$. For a polynomial $f\in R[\tau]$ and a multi-index $m:\tau\to\mathbb N$ with finite support, write $f_m\in R$ for the coefficient of $f$ at $m$, and let $\operatorname{supp} f$ be the finite set of multi-indices $m$ for which $f_m\neq 0$. For a multi-index $m$, define
 
 $$
-\operatorname{fock}(f,g)
+w(m)=\prod_{\alpha\in\operatorname{supp} m} m(\alpha)! \in \mathbb N,
+$$
+
+and let $\iota:\mathbb N\to R$ be the natural ring map. The Fock pairing is
+
+$$
+\mathcal F(f,g)
 =
-\sum_{m\in s} f_m \cdot \operatorname{star}(g_m) \cdot (\operatorname{mfact}(m):R).
+\sum_{m\in\operatorname{supp} f} f_m\,\sigma(g_m)\,\iota(w(m)).
 $$
 
-Proof: after unfolding `fock`, the sum is over `f.support`. The hypothesis `h` allows comparison with the larger finite sum over `s` using `Finset.sum_subset`. For any $m\in s$ outside `f.support`, the coefficient $f_m$ is zero, so the corresponding term vanishes. This proves the equality.
+Thus only the coefficients of $g$ on the support of $f$ contribute.
 
----
-
-## D2. `Formalism.E.fock_add_left`
-
-With the same implicit `R`, `τ`, `[CommRing R]`, and `[StarRing R]`, for explicit `f f' g : MvPolynomial τ R`,
+<!-- lean: Formalism.E.fock_eq_sum_of_subset -->
+**Lemma 1 (Extending the summation set).** Let $f,g\in R[\tau]$, and let $S$ be a finite set of multi-indices with $\operatorname{supp} f\subseteq S$. Then
 
 $$
-\operatorname{fock}(f+f',g)
+\mathcal F(f,g)
 =
-\operatorname{fock}(f,g)+\operatorname{fock}(f',g).
+\sum_{m\in S} f_m\,\sigma(g_m)\,\iota(w(m)).
 $$
 
-Proof: use D1 three times, all with the common finite set `f.support ∪ f'.support`. For `f+f'`, the required subset follows from `MvPolynomial.support_add`; for `f` and `f'`, it follows from the two inclusions into the union. Then rewrite the right-hand side using the reverse direction of `Finset.sum_add_distrib`, and prove the resulting sums equal by applying `Finset.sum_congr` and, at each $m$, using `MvPolynomial.coeff_add` and ring arithmetic.
+*Proof.* Starting from the defining sum over $\operatorname{supp} f$, extend it to the finite set $S$. If $m\in S$ but $m\notin\operatorname{supp} f$, then $f_m=0$ by definition of support, so the added terms vanish. This uses only the finiteness of $S$ and the vanishing of coefficients outside the support. $\square$
 
----
-
-## D3. `Formalism.E.fock_smul_left`
-
-With the same implicit `R`, `τ`, `[CommRing R]`, and `[StarRing R]`, for explicit `c : R` and `f g : MvPolynomial τ R`,
+<!-- lean: Formalism.E.fock_add_left -->
+**Lemma 2 (Additivity in the first variable).** For $f,f',g\in R[\tau]$,
 
 $$
-\operatorname{fock}(c \bullet f,g)
-=
-c \cdot \operatorname{fock}(f,g),
+\mathcal F(f+f',g)=\mathcal F(f,g)+\mathcal F(f',g).
 $$
 
-where $c\bullet f$ is scalar multiplication of the polynomial by the coefficient $c$.
+*Proof.* Apply Lemma 1 to $f+f'$, $f$, and $f'$, all with the finite set $S=\operatorname{supp} f\cup \operatorname{supp} f'$. The support of $f+f'$ is contained in $S$, and the supports of $f$ and $f'$ are contained in $S$. The coefficient identity $(f+f')_m=f_m+f'_m$, together with distributivity in $R$, gives the result after summing over $S$. The star operation is not involved in this first-variable additivity. $\square$
 
-Proof: use D1 for `c • f` with finite set `f.support`, using `MvPolynomial.support_smul`, and use D1 for `f` with the same finite set and the reflexive subset. Then rewrite the right-hand side as a sum with the factor $c$ inside using `Finset.mul_sum`, and prove the sums equal by `Finset.sum_congr`, using `MvPolynomial.coeff_smul`, the identification of scalar multiplication with multiplication in `R`, and ring arithmetic.
-
----
-
-## D4. `Formalism.E.fock_add_right`
-
-With the same implicit `R`, `τ`, `[CommRing R]`, and `[StarRing R]`, for explicit `f g g' : MvPolynomial τ R`,
+<!-- lean: Formalism.E.fock_smul_left -->
+**Lemma 3 (Homogeneity in the first variable).** For $c\in R$ and $f,g\in R[\tau]$,
 
 $$
-\operatorname{fock}(f,g+g')
-=
-\operatorname{fock}(f,g)+\operatorname{fock}(f,g').
+\mathcal F(cf,g)=c\,\mathcal F(f,g),
 $$
 
-Proof: unfold `fock`, rewrite using the reverse direction of `Finset.sum_add_distrib`, and prove the sums equal by `Finset.sum_congr`. At each exponent vector $m$, use `MvPolynomial.coeff_add`, `star_add`, and ring arithmetic.
+where $cf$ denotes scalar multiplication of the polynomial $f$.
 
----
+*Proof.* Apply Lemma 1 with $S=\operatorname{supp} f$. The support of $cf$ is contained in $\operatorname{supp} f$, and the coefficient identity is $(cf)_m=c f_m$. Factoring the scalar $c$ out of the finite sum uses distributivity in $R$. The commutative ring structure supplies the usual $R$-module structure on polynomials and on $R$. $\square$
 
-## D5. `Formalism.E.fock_smul_right`
-
-With the same implicit `R`, `τ`, `[CommRing R]`, and `[StarRing R]`, for explicit `c : R` and `f g : MvPolynomial τ R`,
-
-$$
-\operatorname{fock}(f,c \bullet g)
-=
-\operatorname{star}(c)\cdot \operatorname{fock}(f,g).
-$$
-
-Proof: unfold `fock`, rewrite the right-hand side as a sum with $\operatorname{star}(c)$ inside using `Finset.mul_sum`, and prove the sums equal by `Finset.sum_congr`. At each $m$, use `MvPolynomial.coeff_smul`, the identification of scalar multiplication with multiplication in `R`, the interaction of `star` with multiplication, and ring arithmetic (including commutativity of `R`).
-
----
-
-## D6. `Formalism.E.existsSesqForm`
-
-This theorem has no explicit parameters and proves
+<!-- lean: Formalism.E.fock_add_right -->
+**Lemma 4 (Additivity in the second variable).** For $f,g,g'\in R[\tau]$,
 
 $$
-\operatorname{FockSesq}.
+\mathcal F(f,g+g')=\mathcal F(f,g)+\mathcal F(f,g').
 $$
 
-The referenced proposition `FockSesq` asserts the existence, for every type `R` and `τ` in `Type` with `[CommRing R]` and `[StarRing R]`, of a map
+*Proof.* Use the defining sum over $\operatorname{supp} f$. The coefficient identity is $(g+g')_m=g_m+g'_m$. Since the star operation of a star ring is additive, $\sigma(g_m+g'_m)=\sigma(g_m)+\sigma(g'_m)$. Summing the resulting identity over the finite set $\operatorname{supp} f$ gives the claim. $\square$
+
+<!-- lean: Formalism.E.fock_smul_right -->
+**Lemma 5 (Conjugate homogeneity in the second variable).** For $c\in R$ and $f,g\in R[\tau]$,
 
 $$
-B : MvPolynomial τ R \to_{R} \bigl(MvPolynomial τ R \to_{\star R} R\bigr)
+\mathcal F(f,cg)=\sigma(c)\,\mathcal F(f,g).
 $$
 
-such that $B(f,g)=\operatorname{fock}(f,g)$ for all $f,g$. Here the outer map is linear in the first polynomial variable over `R`, and the inner map is star-linear/conjugate-linear in the second polynomial variable over `R`.
+*Proof.* Use the defining sum over $\operatorname{supp} f$. The coefficient identity is $(cg)_m=c g_m$. By anti-multiplicativity of the star operation,
 
-Proof: introduce arbitrary `R`, `τ`, `[CommRing R]`, and `[StarRing R]`. Construct the required map using `LinearMap.mk₂'ₛₗ` with first ring homomorphism the identity on `R` and second ring homomorphism the star endomorphism of `R`. The underlying binary function is `fock`. Its additivity and scalar-linearity in the first variable are supplied by D2 and D3, respectively. Its additivity and conjugate scalar-linearity in the second variable are supplied by D4 and D5, respectively. Finally, the required pointwise equality between this constructed map and `fock` holds by reflexivity.
+$$
+\sigma(c g_m)=\sigma(g_m)\sigma(c).
+$$
+
+Commutativity of $R$ allows the factor $\sigma(c)$ to be moved to the left of each summand, so the whole finite sum factors as $\sigma(c)\mathcal F(f,g)$. This is the point where both the star-ring structure and the commutativity of $R$ are used. $\square$
+
+<!-- lean: Formalism.E.existsSesqForm -->
+**Theorem 6 (Existence of a Fock sesquilinear form).** For every commutative star ring $R$ and every set of variables $\tau$, there exists a map
+
+$$
+B:R[\tau]\longrightarrow \operatorname{Hom}^{\sigma}_R(R[\tau],R)
+$$
+
+such that $B(f,g)=\mathcal F(f,g)$ for all $f,g\in R[\tau]$. Here the outer map is $R$-linear in the first variable, and the inner maps are star-linear in the second variable; equivalently,
+
+$$
+B(f+f',g)=B(f,g)+B(f',g),\qquad
+B(cf,g)=cB(f,g),
+$$
+
+and
+
+$$
+B(f,g+g')=B(f,g)+B(f,g'),\qquad
+B(f,cg)=\sigma(c)B(f,g)
+$$
+
+for all $f,f',g,g'\in R[\tau]$ and $c\in R$.
+
+*Proof.* Define $B(f,g)=\mathcal F(f,g)$. Lemmas 2 and 3 show that for each fixed $g$, the assignment $f\mapsto B(f,g)$ is additive and $R$-linear. Lemmas 4 and 5 show that for each fixed $f$, the assignment $g\mapsto B(f,g)$ is additive and star-linear with respect to $\sigma$. Therefore $B$ defines an $R$-linear map from $R[\tau]$ to the module of star-linear maps $R[\tau]\to R$, and the identity $B(f,g)=\mathcal F(f,g)$ holds by construction. This proves the existence of the required Fock sesquilinear form for arbitrary $R$ and $\tau$. $\square$

@@ -1,204 +1,296 @@
 ---
 module: "src/Formalism/CMTypeGalois/StatementField.lean"
-declarations: ["Formalism.Q3.galSign"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "795940f7b7718dec976bbc2aa8dad7d1b6a125d56c1ae74a34e64a1bb0a8557b", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 19, "undecided": 18, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-This module is a noncomputable section in the namespace `Formalism.Q3`. It uses the usual number-field notation: for a number field $E$, $\mathcal O_E$ is its ring of integers; $\operatorname{Gal}(E/\mathbb Q)$ is its group of $\mathbb Q$-algebra automorphisms; $\mathbb Z^\times$ is the group $\{1,-1\}$; and $\mathbb C$ is the complex field. The module opens `NumberField`, `Ideal`, and `Finset`, and opens the scoped `Pointwise` notation. The definitions `Formalism.Q3.galSign` and `Formalism.Q3.HostEmb` are made in a classical context.
-
-All declarations in the module are definitions. There are no theorems or instances in the module itself. The field $E$ in `Formalism.Q3.IsMQ`, `Formalism.Q3.IsHost`, and `Formalism.Q3.galSign` may lie in an arbitrary universe. The field $K$ in `Formalism.Q3.IsCMTypeEmb` may also lie in an arbitrary universe. In every later declaration that quantifies over a field $E$, the field $E$ is required to lie in `Type 0`, i.e. in the usual universe of small types; this is stated again in the relevant declarations below.
-
-## D1. `Formalism.Q3.IsMQ`
-
-This definition has an implicit natural number $k$, an implicit field $E$ lying in an arbitrary universe, implicit assumptions that $E$ is a field and a $\mathbb Q$-algebra, and explicit parameters $a : \mathrm{Fin}\,k \to \mathbb Z$ and $\alpha : \mathrm{Fin}\,k \to E$.
-
-It defines the proposition `Formalism.Q3.IsMQ a α` to mean:
-
-1. for every index $i$, $\alpha_i^2 = a_i$ in $E$, where $a_i$ is regarded in $E$ through the canonical maps $\mathbb Z \to \mathbb Q \to E$;
-2. the intermediate field of $E$ generated over $\mathbb Q$ by the set of all values $\alpha_i$ is the whole field $E$.
-
-## D2. `Formalism.Q3.IsHost`
-
-This definition has an explicit parameter $q : \mathrm{Fin}\,3 \to \mathbb N$, an implicit field $E$ lying in an arbitrary universe, implicit assumptions that $E$ is a field and a $\mathbb Q$-algebra, and an explicit parameter $\alpha : \mathrm{Fin}\,3 \to E$.
-
-It defines `Formalism.Q3.IsHost q α` to be the proposition `Formalism.Q3.IsMQ a α` for the integer sequence $a_i = -q_i$. Thus it says that each $\alpha_i^2 = -q_i$ in $E$, and that the three elements $\alpha_0,\alpha_1,\alpha_2$ generate $E$ over $\mathbb Q$.
-
-## D3. `Formalism.Q3.galSign`
-
-This definition has an implicit natural number $k$, an implicit field $E$ lying in an arbitrary universe, implicit assumptions that $E$ is a field and a $\mathbb Q$-algebra, and explicit parameters $\alpha : \mathrm{Fin}\,k \to E$ and $\sigma \in \operatorname{Gal}(E/\mathbb Q)$.
-
-It defines a function $\mathrm{Fin}\,k \to \mathbb Z^\times$. Its $i$-th coordinate is $1$ if $\sigma(\alpha_i)=\alpha_i$, and is $-1$ otherwise. Thus it records, for each generator $\alpha_i$, whether $\sigma$ fixes it or sends it to its negative. The definition uses classical decidability of equality.
-
-## D4. `Formalism.Q3.IsCMTypeEmb`
-
-This definition has an implicit field $K$ lying in an arbitrary universe, an implicit assumption that $K$ is a field, and an explicit parameter $S$, a finite set of ring homomorphisms $K \to \mathbb C$.
-
-It defines the proposition `Formalism.Q3.IsCMTypeEmb S` to mean: for every ring homomorphism $\psi : K \to \mathbb C$, one has $\psi \in S$ if and only if the complex-conjugate embedding $x \mapsto \overline{\psi(x)}$ is not in $S$.
-
-## D5. `Formalism.Q3.MQGalois`
-
-This is a proposition with no top-level parameters.
-
-It asserts that for every natural number $k$, every field $E$ lying in `Type 0` with a number-field structure, every $a : \mathrm{Fin}\,k \to \mathbb Z$, and every $\alpha : \mathrm{Fin}\,k \to E$, if `Formalism.Q3.IsMQ a α` holds and every $a_i$ is nonzero, then all of the following hold:
-
-1. $E$ is Galois over $\mathbb Q$;
-2. for every $\sigma \in \operatorname{Gal}(E/\mathbb Q)$ and every $i$, $\sigma(\alpha_i)$ equals the product of the sign in `Formalism.Q3.galSign α σ` at $i$, regarded as an integer, with $\alpha_i$;
-3. the map $\sigma \mapsto$ `Formalism.Q3.galSign α σ` is multiplicative;
-4. that map is injective.
-
-## D6. `Formalism.Q3.MQKummer`
-
-This is a proposition with no top-level parameters.
-
-It asserts that for every natural number $k$, every field $E$ lying in `Type 0` with a number-field structure, every $a : \mathrm{Fin}\,k \to \mathbb Z$, and every $\alpha : \mathrm{Fin}\,k \to E$, if `Formalism.Q3.IsMQ a α` holds and, for every nonempty finite subset $S$ of the index set, the product $\prod_{i\in S} a_i$ is not a square in $\mathbb Q$, then:
-
-1. the degree $[E:\mathbb Q]$ is $2^k$;
-2. the map $\sigma \mapsto$ `Formalism.Q3.galSign α σ` is bijective;
-3. for every $d \in \mathbb Q$, the image of $d$ in $E$ is a square in $E$ if and only if there exists a finite subset $S$ of the index set such that $d \cdot \prod_{i\in S} a_i$ is a square in $\mathbb Q$.
-
-## D7. `Formalism.Q3.MQFrob`
-
-This is a proposition with no top-level parameters.
-
-It asserts that for every natural number $k$, every field $E$ lying in `Type 0` with a number-field structure, every $a : \mathrm{Fin}\,k \to \mathbb Z$, and every $\alpha : \mathrm{Fin}\,k \to E$, if `Formalism.Q3.IsMQ a α` holds and every $a_i$ is nonzero, then for every prime $p$, every prime ideal $P$ of $\mathcal O_E$ lying over $(p)$, and every $\sigma \in \operatorname{Gal}(E/\mathbb Q)$, if $\sigma$ is an arithmetic Frobenius at $P$ over $\mathbb Z$, then for every $i$:
-
-1. if $p$ does not divide $2a_i$, then the integer value of `Formalism.Q3.galSign α σ` at $i$ equals the Jacobi symbol $(a_i/p)$;
-2. if $p=2$ and $a_i \equiv 1 \pmod 4$, then the sign at $i$ is $1$ if and only if $a_i \equiv 1 \pmod 8$.
-
-## D8. `Formalism.Q3.MQExists`
-
-This is a proposition with no top-level parameters.
-
-It asserts that for every natural number $k$ and every $a : \mathrm{Fin}\,k \to \mathbb Z$, there exists a field $E$ lying in `Type 0` with a number-field structure, together with $\alpha : \mathrm{Fin}\,k \to E$, such that `Formalism.Q3.IsMQ a α` holds.
-
-## D9. `Formalism.Q3.HostGalois`
-
-This is a proposition with no top-level parameters.
-
-It asserts that for every $q : \mathrm{Fin}\,3 \to \mathbb N$ satisfying `Formalism.Q3.Hyp3 q`, for every field $E$ lying in `Type 0` with a number-field structure, and for every $\alpha : \mathrm{Fin}\,3 \to E$, if `Formalism.Q3.IsHost q α` holds, then:
-
-1. $E$ is Galois over $\mathbb Q$;
-2. $[E:\mathbb Q]=8$;
-3. the map $\sigma \mapsto$ `Formalism.Q3.galSign α σ` is bijective;
-4. that map is multiplicative.
-
-## D10. `Formalism.Q3.HostFrob`
-
-This is a proposition with no top-level parameters.
-
-It asserts that for every $q : \mathrm{Fin}\,3 \to \mathbb N$ satisfying `Formalism.Q3.Hyp3 q`, for every field $E$ lying in `Type 0` with a number-field structure, and for every $\alpha : \mathrm{Fin}\,3 \to E$ with `Formalism.Q3.IsHost q α`, for every prime $p$ such that $p\neq q_i$ for all $i$, and for every prime ideal $P$ of $\mathcal O_E$ lying over $(p)$, the following hold:
-
-1. there exists $\sigma \in \operatorname{Gal}(E/\mathbb Q)$ which is an arithmetic Frobenius at $P$ over $\mathbb Z$;
-2. for every $\sigma \in \operatorname{Gal}(E/\mathbb Q)$, $\sigma$ is an arithmetic Frobenius at $P$ over $\mathbb Z$ if and only if for every $i$, the integer value of `Formalism.Q3.galSign α σ` at $i$ equals `Formalism.Q3.chiQ (q i) p`, where $p$ is regarded as an integer.
-
-## D11. `Formalism.Q3.HostConj`
-
-This is a proposition with no top-level parameters.
-
-It asserts that for every $q : \mathrm{Fin}\,3 \to \mathbb N$ satisfying `Formalism.Q3.Hyp3 q`, for every field $E$ lying in `Type 0` with a number-field structure, and for every $\alpha : \mathrm{Fin}\,3 \to E$ with `Formalism.Q3.IsHost q α`, all of the following hold:
-
-1. for every ring homomorphism $\varphi : E \to \mathbb C$ and every $\sigma \in \operatorname{Gal}(E/\mathbb Q)$, the condition that $\varphi(\sigma x)=\overline{\varphi(x)}$ for all $x\in E$ is equivalent to `Formalism.Q3.galSign α σ = Formalism.Q3.cc`;
-2. $E$ is a CM field;
-3. for every CM-field structure on $E$, the complex conjugation of $E$, restricted to a $\mathbb Q$-algebra automorphism, has sign vector `Formalism.Q3.cc`;
-4. the degree of the maximal real subfield of $E$ over $\mathbb Q$ is $4$;
-5. for every $x\in E$, $x$ lies in the maximal real subfield of $E$ if and only if every $\sigma \in \operatorname{Gal}(E/\mathbb Q)$ with `Formalism.Q3.galSign α σ = Formalism.Q3.cc` fixes $x$;
-6. the intermediate field generated over $\mathbb Q$ by $\alpha_0\alpha_1$ and $\alpha_1\alpha_2$, viewed as a subfield of $E$, equals the maximal real subfield of $E$.
-
-## D12. `Formalism.Q3.HostQuad`
-
-This is a proposition with no top-level parameters.
-
-It asserts that for every $q : \mathrm{Fin}\,3 \to \mathbb N$ satisfying `Formalism.Q3.Hyp3 q`, for every field $E$ lying in `Type 0` with a number-field structure, and for every $\alpha : \mathrm{Fin}\,3 \to E$ with `Formalism.Q3.IsHost q α`, the following hold:
-
-1. for every intermediate field $K$ of $E$ over $\mathbb Q$, the degree $[K:\mathbb Q]$ is $2$ if and only if there exists a nonempty finite subset $S$ of the index set such that $K$ is generated over $\mathbb Q$ by $\prod_{i\in S}\alpha_i$.
-
-2. for every nonempty finite subset $S$ of the index set:
-   - $(\prod_{i\in S}\alpha_i)^2$ equals the image in $E$ of the integer $\prod_{i\in S}(-q_i)$;
-   - the degree over $\mathbb Q$ of the intermediate field generated by $\prod_{i\in S}\alpha_i$ is $2$;
-   - for every $\sigma \in \operatorname{Gal}(E/\mathbb Q)$, $\sigma$ fixes every element of that intermediate field if and only if `Formalism.Q3.chiS S` applied to `Formalism.Q3.galSign α σ` is $1$;
-   - every ring homomorphism from that intermediate field to $\mathbb C$ is real in the sense of `ComplexEmbedding.IsReal` if and only if the cardinality of $S$ is even.
-
-## D13. `Formalism.Q3.HostUnram`
-
-This is a proposition with no top-level parameters.
-
-It asserts that for every natural number $k$ and every $q : \mathrm{Fin}\,k \to \mathbb N$, if $2\le k$, every $q_i$ is prime and congruent to $3$ modulo $4$, and $q$ is injective, then for every field $E$ lying in `Type 0` with a number-field structure, every $\alpha : \mathrm{Fin}\,k \to E$ with `Formalism.Q3.IsMQ` applied to the integer sequence $-q_i$, and every nonzero prime ideal $P$ of $\mathcal O_E$, the following hold:
-
-1. for every $\sigma \in \operatorname{Gal}(E/\mathbb Q)$, if `Formalism.Q3.galSign α σ` is the constant vector with value $-1$, then there exists $x\in \mathcal O_E$ such that $\sigma(x)-x$ is not in $P$;
-2. the ramification index of $P$ over the ring of integers of the maximal real subfield of $E$ is $1$.
-
-## D14. `Formalism.Q3.HostInertia`
-
-This is a proposition with no top-level parameters.
-
-It asserts that for every $q : \mathrm{Fin}\,3 \to \mathbb N$ satisfying `Formalism.Q3.Hyp3 q`, for every field $E$ lying in `Type 0` with a number-field structure, and for every $\alpha : \mathrm{Fin}\,3 \to E$ with `Formalism.Q3.IsHost q α`, for every $i$, every prime ideal $P$ of $\mathcal O_E$ lying over $(q_i)$, and every $\sigma \in \operatorname{Gal}(E/\mathbb Q)$, one has:
+This module sets up a family of formal statements about multiquadratic CM fields. The main objects are number fields $E$ generated over $\mathbb Q$ by square roots $\alpha_i$ of prescribed integers, especially the host case
 
 $$
-\sigma(x)-x\in P \text{ for every }x\in \mathcal O_E
+E=\mathbb Q(\sqrt{-q_0},\sqrt{-q_1},\sqrt{-q_2})
 $$
 
-if and only if
+with distinct primes $q_i\equiv 3 \pmod 4$. The central device is the sign vector $s_\alpha(\sigma)\in(\mathbb Z^\times)^k$, which records which chosen square roots an automorphism $\sigma$ fixes. The module states Galois and Kummer descriptions, Frobenius formulas, an existence assertion, and host specializations concerning complex conjugation, quadratic subfields, ramification, inertia, decomposition groups, roots of unity, and CM types of complex embeddings. It only defines these predicates and propositions; no proofs are given in this module.
+
+Notation. Let $I_k=\{0,\ldots,k-1\}$, and let $\mathbb Z^\times=\{\pm1\}$, with coordinatewise multiplication in $(\mathbb Z^\times)^k$. For an odd positive integer $m$, write $(n/m)$ for the Jacobi symbol. For $i\in I_3$, let $e_i\in(\mathbb Z^\times)^3$ be the vector with $-1$ in coordinate $i$ and $+1$ elsewhere; let $\mathrm{cc}=(-1,-1,-1)$ and $\mathbf 1=(1,1,1)$. For $g\in(\mathbb Z^\times)^3$ and $T\subseteq I_3$, put $\eta_T(g)=\prod_{i\in T}g_i$. For a number field $E$, $\mathcal O_E$ denotes its ring of integers, $\operatorname{Gal}(E/\mathbb Q)$ its automorphism group over $\mathbb Q$, and $E^+$ its maximal real subfield when $E$ is CM. A prime ideal $P\subset\mathcal O_E$ lies over a prime $p$ if $P\cap\mathbb Z=(p)$. The decomposition group is $\operatorname{Dec}_P=\{\sigma:\sigma(P)=P\}$, and the inertia group is $\operatorname{Iner}_P=\{\sigma:\sigma(x)-x\in P\text{ for all }x\in\mathcal O_E\}$. An arithmetic Frobenius at $P$ over $\mathbb Z$ is an automorphism inducing the arithmetic Frobenius on the residue field $\mathcal O_E/P$ over its prime field. The complex conjugate of an embedding $\psi:K\to\mathbb C$ is $\bar\psi(x)=\overline{\psi(x)}$.
+
+<!-- lean: Formalism.Q3.IsMQ -->
+**Definition 1 (Multiquadratic presentation).** Let $E$ be a field with a $\mathbb Q$-algebra structure, let $a=(a_i)_{i\in I_k}$ be an integer tuple, and let $\alpha_i\in E$. We say that $a,\alpha$ give a multiquadratic presentation of $E$ if
 
 $$
-\text{the sign vector of }\sigma\text{ is }1
-\quad\text{or}\quad
-\text{the sign vector of }\sigma\text{ is }\texttt{Formalism.Q3.e3}\; i.
+\alpha_i^2=a_i\quad(i\in I_k),\qquad E=\mathbb Q(\alpha_i:i\in I_k).
 $$
 
-Here $1$ denotes the identity vector of the group $\mathrm{Fin}\,3 \to \mathbb Z^\times$.
-
-## D15. `Formalism.Q3.HostDecompSub`
-
-This is a proposition with no top-level parameters.
-
-It asserts that for every $q : \mathrm{Fin}\,3 \to \mathbb N$ satisfying `Formalism.Q3.HostPrimes q`, for every field $E$ lying in `Type 0` with a number-field structure, and for every $\alpha : \mathrm{Fin}\,3 \to E$ with `Formalism.Q3.IsHost q α`, for every $i$, and every prime ideal $P$ of $\mathcal O_E$ lying over $(q_i)$, the following hold:
-
-1. for every $\sigma$ in the stabilizer of $P$ under the natural action of $\operatorname{Gal}(E/\mathbb Q)$, the sign vector `Formalism.Q3.galSign α σ` belongs to `Formalism.Q3.modelDecomp q i`;
-2. for every $\sigma \in \operatorname{Gal}(E/\mathbb Q)$, if `Formalism.Q3.galSign α σ = Formalism.Q3.cc`, then $\sigma$ is not in the stabilizer of $P$.
-
-## D16. `Formalism.Q3.HostDecompEq`
-
-This is a proposition with no top-level parameters.
-
-It asserts that for every $q : \mathrm{Fin}\,3 \to \mathbb N$ satisfying `Formalism.Q3.HostPrimes q`, for every field $E$ lying in `Type 0` with a number-field structure, and for every $\alpha : \mathrm{Fin}\,3 \to E$ with `Formalism.Q3.IsHost q α`, for every $i$, and every prime ideal $P$ of $\mathcal O_E$ lying over $(q_i)$, every element $g$ of `Formalism.Q3.modelDecomp q i` is realized as `Formalism.Q3.galSign α σ` for some $\sigma$ in the stabilizer of $P$ under $\operatorname{Gal}(E/\mathbb Q)$.
-
-## D17. `Formalism.Q3.HostUnramOutside`
-
-This is a proposition with no top-level parameters.
-
-It asserts that for every $q : \mathrm{Fin}\,3 \to \mathbb N$ satisfying `Formalism.Q3.Hyp3 q`, for every field $E$ lying in `Type 0` with a number-field structure, and for every $\alpha : \mathrm{Fin}\,3 \to E$ with `Formalism.Q3.IsHost q α`, for every prime $p$ such that $p\neq q_i$ for all $i$, and every prime ideal $P$ of $\mathcal O_E$ lying over $(p)$, the ramification index of $P$ over $\mathbb Z$ is $1$.
-
-## D18. `Formalism.Q3.HostMu`
-
-This is a proposition with no top-level parameters.
-
-It asserts that for every $q : \mathrm{Fin}\,3 \to \mathbb N$ satisfying `Formalism.Q3.Hyp3 q` and such that $q_i\neq 3$ for every $i$, for every field $E$ lying in `Type 0` with a number-field structure, and for every $\alpha : \mathrm{Fin}\,3 \to E$ with `Formalism.Q3.IsHost q α`, every $\zeta\in E$ that is a root of unity—meaning there exists a positive natural number $n$ with $\zeta^n=1$—satisfies $\zeta=1$ or $\zeta=-1$.
-
-## D19. `Formalism.Q3.HostEmb`
-
-This is a proposition with no top-level parameters. It is stated in a classical context.
-
-It asserts that for every $q : \mathrm{Fin}\,3 \to \mathbb N$ satisfying `Formalism.Q3.Hyp3 q`, for every field $E$ lying in `Type 0` with a number-field structure, for every $\alpha : \mathrm{Fin}\,3 \to E$ with `Formalism.Q3.IsHost q α`, and for every ring homomorphism $\varphi_0 : E \to \mathbb C$, the following hold:
-
-1. the map sending $\sigma \in \operatorname{Gal}(E/\mathbb Q)$ to the composite $\varphi_0\circ\sigma$ is a bijection from the Galois group onto the set of ring homomorphisms $E\to\mathbb C$;
-
-2. for every $\sigma,\tau \in \operatorname{Gal}(E/\mathbb Q)$, if `Formalism.Q3.galSign α τ = Formalism.Q3.cc`, then
-   
+<!-- lean: Formalism.Q3.IsHost -->
+**Definition 2 (Host presentation).** For $q:I_3\to\mathbb N$ and $\alpha_i\in E$, the host presentation condition is the multiquadratic presentation for the integer tuple $(-q_i)_{i\in I_3}$: thus
 
 $$
-\varphi_0\circ(\tau\sigma)
-   =
-   \overline{\varphi_0\circ\sigma},
+\alpha_i^2=-q_i\quad(i\in I_3),\qquad E=\mathbb Q(\alpha_0,\alpha_1,\alpha_2).
 $$
 
-   where the conjugation is pointwise complex conjugation on the values in $\mathbb C$;
+<!-- lean: Formalism.Q3.galSign -->
+**Definition 3 (Sign vector).** Let $E$ be a field with a $\mathbb Q$-algebra structure, let $\alpha:I_k\to E$, and let $\sigma\in\operatorname{Gal}(E/\mathbb Q)$. The sign vector $s_\alpha(\sigma)\in(\mathbb Z^\times)^k$ is defined coordinatewise by
 
-3. for every finite set $\Phi$ of elements of `Formalism.Q3.Gal3`, the proposition `Formalism.Q3.IsCMTypeG Formalism.Q3.cc Φ` holds if and only if `Formalism.Q3.IsCMTypeEmb` holds for the finite set of embeddings obtained by taking those $\sigma\in \operatorname{Gal}(E/\mathbb Q)$ whose sign vector `Formalism.Q3.galSign α σ` lies in $\Phi$, and then composing $\varphi_0$ with each such $\sigma$.
+$$
+s_\alpha(\sigma)_i=
+\begin{cases}
+1,&\sigma(\alpha_i)=\alpha_i,\\
+-1,&\text{otherwise}.
+\end{cases}
+$$
+
+It records exactly which of the chosen elements are fixed by $\sigma$.
+
+<!-- lean: Formalism.Q3.IsCMTypeEmb -->
+**Definition 4 (CM type of complex embeddings).** Let $K$ be a field and let $F$ be a finite set of field embeddings $K\to\mathbb C$. Then $F$ is a CM type if for every embedding $\psi:K\to\mathbb C$,
+
+$$
+\psi\in F \quad\Longleftrightarrow\quad \bar\psi\notin F,
+$$
+
+where $\bar\psi$ is the complex conjugate embedding. Equivalently, $F$ contains exactly one embedding from each conjugate pair.
+
+<!-- lean: Formalism.Q3.MQGalois -->
+**Definition 5 (Galois action on a multiquadratic presentation).** The proposition MQGalois asserts: for every $k$, every number field $E$, every integer tuple $a=(a_i)_{i\in I_k}$, and every $\alpha_i\in E$ giving a multiquadratic presentation with $a_i\neq0$ for all $i$, the following hold:
+1. $E/\mathbb Q$ is Galois;
+2. for every $\sigma\in\operatorname{Gal}(E/\mathbb Q)$ and every $i$,
+
+$$
+\sigma(\alpha_i)=s_\alpha(\sigma)_i\,\alpha_i,
+$$
+
+where $s_\alpha(\sigma)_i$ is viewed as an integer;
+3. the sign map is multiplicative:
+
+$$
+s_\alpha(\sigma\tau)=s_\alpha(\sigma)s_\alpha(\tau)
+$$
+
+for all $\sigma,\tau\in\operatorname{Gal}(E/\mathbb Q)$;
+4. the sign map $s_\alpha$ is injective.
+
+<!-- lean: Formalism.Q3.MQKummer -->
+**Definition 6 (Kummer description).** The proposition MQKummer asserts: for every $k$, every number field $E$, every integer tuple $a$, and every $\alpha$ giving a multiquadratic presentation, if for every nonempty $T\subseteq I_k$ the rational number
+
+$$
+\prod_{i\in T}a_i
+$$
+
+is not a square in $\mathbb Q$, then
+
+$$
+[E:\mathbb Q]=2^k,
+$$
+
+the sign map $s_\alpha:\operatorname{Gal}(E/\mathbb Q)\to(\mathbb Z^\times)^k$ is bijective, and for every $d\in\mathbb Q$, the image of $d$ in $E$ is a square if and only if there exists $T\subseteq I_k$ such that
+
+$$
+d\prod_{i\in T}a_i
+$$
+
+is a square in $\mathbb Q$. The empty subset is allowed in this last existential condition.
+
+<!-- lean: Formalism.Q3.MQFrob -->
+**Definition 7 (Frobenius signs).** The proposition MQFrob asserts: for every $k$, every number field $E$, every integer tuple $a$, and every $\alpha$ giving a multiquadratic presentation with $a_i\neq0$ for all $i$, for every prime $p$, every prime ideal $P\subset\mathcal O_E$ over $p$, and every arithmetic Frobenius $\sigma$ at $P$ over $\mathbb Z$, one has for each $i$:
+1. if $p\nmid 2a_i$, then
+
+$$
+s_\alpha(\sigma)_i=\left(\frac{a_i}{p}\right);
+$$
+
+2. if $p=2$ and $a_i\equiv1\pmod4$, then
+
+$$
+s_\alpha(\sigma)_i=1 \quad\Longleftrightarrow\quad a_i\equiv1\pmod8.
+$$
+
+<!-- lean: Formalism.Q3.MQExists -->
+**Definition 8 (Existence of multiquadratic fields).** The proposition MQExists asserts: for every $k$ and every integer tuple $a=(a_i)_{i\in I_k}$, there exist a number field $E$ and elements $\alpha_i\in E$ such that
+
+$$
+\alpha_i^2=a_i\quad(i\in I_k),\qquad E=\mathbb Q(\alpha_i:i\in I_k).
+$$
+
+<!-- lean: Formalism.Q3.HostGalois -->
+**Definition 9 (Host Galois group).** We write $\operatorname{Hyp3}(q)$ for the condition that each $q_i$ is prime, each $q_i\equiv3\pmod4$, and the three primes $q_0,q_1,q_2$ are distinct. The proposition HostGalois asserts: for every $q$ satisfying $\operatorname{Hyp3}(q)$, every number field $E$, and every host presentation $\alpha$ of $E$ with $\alpha_i^2=-q_i$, the extension $E/\mathbb Q$ is Galois,
+
+$$
+[E:\mathbb Q]=8,
+$$
+
+and the sign map
+
+$$
+s_\alpha:\operatorname{Gal}(E/\mathbb Q)\to(\mathbb Z^\times)^3
+$$
+
+is bijective and multiplicative.
+
+<!-- lean: Formalism.Q3.HostFrob -->
+**Definition 10 (Host Frobenius).** The proposition HostFrob asserts: for every $q$ satisfying $\operatorname{Hyp3}(q)$, every number field $E$ with host presentation $\alpha$, every prime $p$ distinct from all $q_i$, and every prime ideal $P\subset\mathcal O_E$ over $p$, there exists an arithmetic Frobenius at $P$ over $\mathbb Z$, and for every $\sigma\in\operatorname{Gal}(E/\mathbb Q)$,
+
+$$
+\sigma\text{ is an arithmetic Frobenius at }P
+\quad\Longleftrightarrow\quad
+s_\alpha(\sigma)_i=\left(\frac{p}{q_i}\right)\text{ for all }i\in I_3.
+$$
+
+<!-- lean: Formalism.Q3.HostConj -->
+**Definition 11 (Complex conjugation and the real subfield).** The proposition HostConj asserts: for every $q$ satisfying $\operatorname{Hyp3}(q)$ and every number field $E$ with host presentation $\alpha$, the following hold.
+1. For every embedding $\phi:E\to\mathbb C$ and every $\sigma\in\operatorname{Gal}(E/\mathbb Q)$,
+
+$$
+\phi(\sigma x)=\overline{\phi(x)}\text{ for all }x\in E
+\quad\Longleftrightarrow\quad
+s_\alpha(\sigma)=\mathrm{cc}.
+$$
+
+2. $E$ is a CM field.
+3. With its CM-field structure, the complex conjugation automorphism of $E$ has sign vector $\mathrm{cc}$.
+4. The maximal real subfield $E^+$ satisfies
+
+$$
+[E^+:\mathbb Q]=4.
+$$
+
+5. For $x\in E$,
+
+$$
+x\in E^+\quad\Longleftrightarrow\quad \sigma x=x\text{ for every }\sigma\in\operatorname{Gal}(E/\mathbb Q)\text{ with }s_\alpha(\sigma)=\mathrm{cc}.
+$$
+
+6. The maximal real subfield is generated by two products:
+
+$$
+E^+=\mathbb Q(\alpha_0\alpha_1,\alpha_1\alpha_2).
+$$
+
+<!-- lean: Formalism.Q3.HostQuad -->
+**Definition 12 (Quadratic subfields).** The proposition HostQuad asserts: for every $q$ satisfying $\operatorname{Hyp3}(q)$ and every number field $E$ with host presentation $\alpha$, the following hold.
+1. For every intermediate field $H$ between $\mathbb Q$ and $E$,
+
+$$
+[H:\mathbb Q]=2
+\quad\Longleftrightarrow\quad
+H=\mathbb Q\!\left(\prod_{i\in T}\alpha_i\right)
+$$
+
+for some nonempty $T\subseteq I_3$.
+2. For every nonempty $T\subseteq I_3$, put
+
+$$
+H_T=\mathbb Q\!\left(\prod_{i\in T}\alpha_i\right).
+$$
+
+Then
+
+$$
+\left(\prod_{i\in T}\alpha_i\right)^2=\prod_{i\in T}(-q_i)
+\quad\text{in }E,
+$$
+
+and $[H_T:\mathbb Q]=2$. Moreover, for every $\sigma\in\operatorname{Gal}(E/\mathbb Q)$,
+
+$$
+\sigma\text{ fixes }H_T\text{ pointwise}
+\quad\Longleftrightarrow\quad
+\eta_T(s_\alpha(\sigma))=1.
+$$
+
+Finally, every embedding $H_T\to\mathbb C$ has image in $\mathbb R$ if and only if $|T|$ is even.
+
+<!-- lean: Formalism.Q3.HostUnram -->
+**Definition 13 (Unramifiedness over the real subfield).** The proposition HostUnram asserts: let $k\ge2$, let $q=(q_i)_{i\in I_k}$ be an injective tuple of primes with $q_i\equiv3\pmod4$, let $E$ be a number field, and let $\alpha_i\in E$ satisfy
+
+$$
+\alpha_i^2=-q_i\quad(i\in I_k),\qquad E=\mathbb Q(\alpha_i:i\in I_k).
+$$
+
+Then for every nonzero prime ideal $P\subset\mathcal O_E$:
+1. every $\sigma\in\operatorname{Gal}(E/\mathbb Q)$ with $s_\alpha(\sigma)=(-1,\ldots,-1)$ has some $x\in\mathcal O_E$ such that $\sigma x-x\notin P$; equivalently, $\sigma\notin\operatorname{Iner}_P$;
+2. the ramification index of $P$ over $P\cap\mathcal O_{E^+}$ is $1$.
+
+<!-- lean: Formalism.Q3.HostInertia -->
+**Definition 14 (Inertia at the ramified primes).** The proposition HostInertia asserts: for every $q$ satisfying $\operatorname{Hyp3}(q)$, every number field $E$ with host presentation $\alpha$, every $i\in I_3$, every prime ideal $P\subset\mathcal O_E$ over $q_i$, and every $\sigma\in\operatorname{Gal}(E/\mathbb Q)$,
+
+$$
+\sigma\in\operatorname{Iner}_P
+\quad\Longleftrightarrow\quad
+s_\alpha(\sigma)=\mathbf 1\ \text{or}\ s_\alpha(\sigma)=e_i.
+$$
+
+Thus the inertia group at a prime over $q_i$ has exactly the sign vectors $\mathbf 1$ and $e_i$.
+
+<!-- lean: Formalism.Q3.HostDecompSub -->
+**Definition 15 (Decomposition group lies in the model).** We write $\operatorname{HostPrimes}(q)$ for $\operatorname{Hyp3}(q)$ together with
+
+$$
+\left(\frac{q_0}{q_1}\right)=1,\qquad
+\left(\frac{q_1}{q_2}\right)=1,\qquad
+\left(\frac{q_2}{q_0}\right)=1.
+$$
+
+For $q$ and $i\in I_3$, let $v_i(q)\in(\mathbb Z^\times)^3$ be the Frobenius sign vector defined by $v_i(q)_i=1$ and, for $j\neq i$, $v_i(q)_j=1$ if $\left(\frac{q_i}{q_j}\right)=1$ and $-1$ otherwise, and let $D_i(q)=\langle e_i, v_i(q)\rangle\subseteq(\mathbb Z^\times)^3$ be the model decomposition subgroup generated by $e_i$ and $v_i(q)$. The proposition HostDecompSub asserts: for every $q$ satisfying $\operatorname{HostPrimes}(q)$, every number field $E$ with host presentation $\alpha$, every $i\in I_3$, and every prime ideal $P\subset\mathcal O_E$ over $q_i$,
+1. every $\sigma\in\operatorname{Dec}_P$ has $s_\alpha(\sigma)\in D_i(q)$;
+2. no $\sigma\in\operatorname{Gal}(E/\mathbb Q)$ with $s_\alpha(\sigma)=\mathrm{cc}$ lies in $\operatorname{Dec}_P$.
+
+<!-- lean: Formalism.Q3.HostDecompEq -->
+**Definition 16 (Decomposition group equals the model).** The proposition HostDecompEq asserts: for every $q$ satisfying $\operatorname{HostPrimes}(q)$, every number field $E$ with host presentation $\alpha$, every $i\in I_3$, and every prime ideal $P\subset\mathcal O_E$ over $q_i$, for every $g\in D_i(q)$ there exists $\sigma\in\operatorname{Dec}_P$ such that
+
+$$
+s_\alpha(\sigma)=g.
+$$
+
+This is the reverse inclusion to the preceding definition; together they say that the image of $\operatorname{Dec}_P$ under the sign map is exactly $D_i(q)$.
+
+<!-- lean: Formalism.Q3.HostUnramOutside -->
+**Definition 17 (Unramified outside the $q_i$).** The proposition HostUnramOutside asserts: for every $q$ satisfying $\operatorname{Hyp3}(q)$, every number field $E$ with host presentation $\alpha$, every prime $p$ distinct from all $q_i$, and every prime ideal $P\subset\mathcal O_E$ over $p$, the ramification index satisfies
+
+$$
+e(P/p)=1.
+$$
+
+<!-- lean: Formalism.Q3.HostMu -->
+**Definition 18 (Roots of unity).** The proposition HostMu asserts: for every $q$ satisfying $\operatorname{Hyp3}(q)$ with $q_i\neq3$ for all $i$, every number field $E$ with host presentation $\alpha$, and every $\zeta\in E$ satisfying $\zeta^n=1$ for some positive integer $n$, one has
+
+$$
+\zeta=1\quad\text{or}\quad\zeta=-1.
+$$
+
+Thus the roots of unity in $E$ are precisely $\{\pm1\}$.
+
+<!-- lean: Formalism.Q3.HostEmb -->
+**Definition 19 (Embeddings and CM types).** The proposition HostEmb asserts: for every $q$ satisfying $\operatorname{Hyp3}(q)$, every number field $E$ with host presentation $\alpha$, and every embedding $\phi_0:E\to\mathbb C$, the following hold.
+1. The map
+
+$$
+\sigma\longmapsto \phi_0\circ\sigma
+$$
+
+from $\operatorname{Gal}(E/\mathbb Q)$ to the set of complex embeddings of $E$ is bijective.
+2. For all $\sigma,\tau\in\operatorname{Gal}(E/\mathbb Q)$ with $s_\alpha(\tau)=\mathrm{cc}$, the embedding attached to the composite $\tau\circ\sigma$, first applying $\sigma$ and then $\tau$, is the complex conjugate of the embedding attached to $\sigma$:
+
+$$
+\phi_0\circ\tau\circ\sigma=\overline{\phi_0\circ\sigma}.
+$$
+
+3. For every finite set $\Phi\subseteq(\mathbb Z^\times)^3$, $\Phi$ is a CM type for the sign group relative to $\mathrm{cc}$, meaning
+
+$$
+g\in\Phi\quad\Longleftrightarrow\quad \mathrm{cc}\,g\notin\Phi
+$$
+
+for every $g\in(\mathbb Z^\times)^3$, if and only if the finite set of embeddings
+
+$$
+\left\{\phi_0\circ\sigma:\sigma\in\operatorname{Gal}(E/\mathbb Q),\ s_\alpha(\sigma)\in\Phi\right\}
+$$
+
+is a CM type of $E$, i.e. contains exactly one embedding from each conjugate pair.

@@ -1,839 +1,315 @@
 ---
 module: "src/Formalism/FormalGroupWitt/Statement.lean"
-declarations: ["Formalism.FG.vX", "Formalism.FG.vY", "Formalism.FG.atXv", "Formalism.FG.atYv", "Formalism.FG.v3", "Formalism.FG.IsHomV", "Formalism.FG.IsIdMod2", "Formalism.FG.IsLogV", "Formalism.FG.IsFunEqTypeV", "Formalism.FG.IntegralMat", "Formalism.FG.FunEqHomV", "Formalism.FG.FunEqCongrV", "Formalism.FG.shiftMat", "Formalism.FG.WittCharZero", "Formalism.FG.WittTeichRoot", "Formalism.FG.WeightInvariance", "Formalism.FG.LetterWeights", "Formalism.FG.GamSum"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "26340e58ee023d2b7f9b3a537903d31377baae4c07510e096ebb0cc984aede36", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 33, "undecided": 13, "verified": 18, "wrong": 2}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a `noncomputable` section. It opens `PowerSeries`, and also opens `Formalism.G` and `Formalism.LT`. It has universe parameters `u`, `v`, `w`, and works inside the namespace `Formalism.FG`.
+This material develops the algebra of formal group laws in several coordinate directions, together with logarithm coordinates, integrality conditions over nonarchimedean fields, and a family of $p$-adic shift series. The central idea is to encode a formal group law by its logarithm, then impose integrality and congruence conditions on that logarithm; the main statements assert existence and uniqueness of integral formal group laws attached to solutions of a functional equation, construct $p$-adic lifts of a shift logarithm, and control the resulting Gauss norms and monomial weights. The principal assertions (defined as propositions without proofs in this module) are the group, homomorphism, and congruence statements for the functional equation, the shift-group and shift-height statements, the Teichmüller-type endomorphism statements, the Gauss-norm statements for the shift logarithm and its inverse, the weight-invariance principles, and the final real series identity.
 
-For an index type $I$ and coefficient ring $R$, I write $\mathrm{MvPS}_{I}(R)$ for the type `MvPowerSeries I R`. For $i:I$, $X_i$ denotes the corresponding variable `MvPowerSeries.X i`; for $a:R$, $C(a)$ denotes the constant series. If $P:\mathrm{MvPS}_{I}(R)$ and $\phi:I\to \mathrm{MvPS}_{J}(R)$, then $\operatorname{subst}_{\phi}(P)$ denotes the substitution replacing each variable $i$ by $\phi(i)$. The coefficient at a finitely supported exponent $d:I\to_{0}\mathbb N$ is written $\operatorname{coeff}_{d}(P)$, and $\operatorname{constantCoeff}(P)$ is the constant coefficient. The total degree of $d$ is $d.\mathrm{degree}=\sum_i d(i)$.
+We use $A[[X_i:i\in I]]$ for the ring of multivariate formal power series over a commutative ring $A$. For a normed field $K$, a series is called integral if every coefficient has norm at most $1$. If $x\in K$, write $\operatorname{Div}_x(\Phi)$ for the condition that every coefficient of $\Phi$ has norm at most $\lVert x\rVert$. If $c>0$, write $\operatorname{HasGauss}_c(\Phi)$ for the existence of the weighted Gauss norm with coefficient norm and weight $c$ in each variable, and write $\operatorname{gauss}_c(\Phi)$ for its value.
 
-The section `Laws` has implicit section variables
+<!-- lean: Formalism.FG.vX -->
+**Definition 1 (First variable).** Let $A$ be a commutative ring and $I$ an index set. In $A[[X_i,Y_i:i\in I]]$, the first variable $X_i$ is the variable indexed by $(0,i)$.
 
-$$
-R:\mathrm{Type}\ u,\quad [\mathrm{CommRing}\ R],\quad \iota:\mathrm{Type}\ v,\quad [\mathrm{DecidableEq}\ \iota].
-$$
-
-Thus D1–D10 are stated using these ambient variables, with any further parameters listed below. The section `FunEq` has the implicit variable $K:\mathrm{Type}\ u$ with $[\mathrm{NormedField}\ K]$; it is used by D13–D14.
-
-All declarations are noncomputable. Concrete types such as $\mathbb Z$, $\mathbb Q$, $\mathbb R$, $\mathrm{Fin}\ n$, $\mathrm{ZMod}\ m$, $\mathbb Z_[l]$, $\mathbb Q_[l]$, and the Witt-vector types are the usual Type-0 types; the universe-polymorphic type parameters are exactly the explicitly displayed `Type u`, `Type v`, `Type w` parameters.
-
-## D1. `Formalism.FG.vX`
-
-Using the implicit Laws variables $R,\iota$, with explicit $i:\iota$, this abbreviation is the variable of $\mathrm{MvPS}_{\mathrm{Fin}\,2\times \iota}(R)$ indexed by $(0,i)$:
-
-$$
-vX(i)=X_{(0,i)}.
-$$
-
-## D2. `Formalism.FG.vY`
-
-Using the implicit Laws variables $R,\iota$, with explicit $i:\iota$, this abbreviation is the variable of $\mathrm{MvPS}_{\mathrm{Fin}\,2\times \iota}(R)$ indexed by $(1,i)$:
-
-$$
-vY(i)=X_{(1,i)}.
-$$
-
-## D3. `Formalism.FG.atXv`
-
-Using the implicit Laws variables $R,\iota$, with explicit $g:\mathrm{MvPS}_{\iota}(R)$, this definition is the substitution
-
-$$
-\operatorname{subst}_{i\mapsto vX(i)}(g)\in \mathrm{MvPS}_{\mathrm{Fin}\,2\times \iota}(R).
-$$
-
-Thus every variable $X_i$ of $g$ is replaced by the corresponding variable $X_{(0,i)}$.
-
-## D4. `Formalism.FG.atYv`
-
-Using the implicit Laws variables $R,\iota$, with explicit $g:\mathrm{MvPS}_{\iota}(R)$, this definition is
-
-$$
-\operatorname{subst}_{i\mapsto vY(i)}(g)\in \mathrm{MvPS}_{\mathrm{Fin}\,2\times \iota}(R),
-$$
-
-so every variable $X_i$ of $g$ is replaced by $X_{(1,i)}$.
-
-## D5. `Formalism.FG.v3`
-
-Using the implicit Laws variables $R,\iota$, with explicit $a:\mathrm{Fin}\,3$ and $i:\iota$, this abbreviation is the variable of $\mathrm{MvPS}_{\mathrm{Fin}\,3\times \iota}(R)$ indexed by $(a,i)$:
-
-$$
-v3(a,i)=X_{(a,i)}.
-$$
-
-## D6. `Formalism.FG.IsFGL`
-
-Using the implicit Laws variables $R,\iota$, with explicit
-
-$$
-F:\iota\to \mathrm{MvPS}_{\mathrm{Fin}\,2\times \iota}(R),
-$$
-
-the proposition `IsFGL F` is the conjunction of the following five conditions.
-
-1. For every $i:\iota$, $\operatorname{constantCoeff}(F_i)=0$.
-
-2. For every $i:\iota$ and every $x=(a,j):\mathrm{Fin}\,2\times \iota$,
-
-$$
-\operatorname{coeff}_{\operatorname{single}(x,1)}(F_i)
-=
-\begin{cases}
-1,& j=i,\\
-0,& j\neq i.
-\end{cases}
-$$
-
-Thus the linear coefficient of both $X_{(0,i)}$ and $X_{(1,i)}$ in $F_i$ is $1$, and all other linear coefficients vanish.
-
-3. For every $i:\iota$, substituting into $F_i$ the family
-
-$$
-x\mapsto
-\begin{cases}
-X_x,& x_1=0,\\
-0,& x_1=1
-\end{cases}
-$$
-
-gives $vX(i)$.
-
-4. For every $i:\iota$, substituting into $F_i$ the family
-
-$$
-x\mapsto
-\begin{cases}
-X_x,& x_1=1,\\
-0,& x_1=0
-\end{cases}
-$$
-
-gives $vY(i)$.
-
-5. For every $i:\iota$, two substitutions into $F_i$ agree. For $x=(b,j):\mathrm{Fin}\,2\times \iota$, define
-
-$$
-\Phi(x)=
-\begin{cases}
-\operatorname{subst}_{(c,k)\mapsto v3(\operatorname{castSucc}(c),k)}(F_j),& b=0,\\
-v3(2,j),& b=1,
-\end{cases}
-$$
-
-and
-
-$$
-\Psi(x)=
-\begin{cases}
-v3(0,j),& b=0,\\
-\operatorname{subst}_{(c,k)\mapsto v3(c.\mathrm{succ},k)}(F_j),& b=1.
-\end{cases}
-$$
-
-Here $\operatorname{castSucc}:\mathrm{Fin}\,2\to\mathrm{Fin}\,3$ sends $0\mapsto0$, $1\mapsto1$, and $\mathrm{succ}$ sends $0\mapsto1$, $1\mapsto2$. The required equality is
-
-$$
-\operatorname{subst}_{\Phi}(F_i)=\operatorname{subst}_{\Psi}(F_i).
-$$
-
-## D7. `Formalism.FG.IsCommV`
-
-Using the implicit Laws variables $R,\iota$, with explicit
-
-$$
-F:\iota\to \mathrm{MvPS}_{\mathrm{Fin}\,2\times \iota}(R),
-$$
-
-the proposition `IsCommV F` states that for every $i:\iota$,
-
-$$
-\operatorname{subst}_{x=(b,j)\mapsto X_{(\operatorname{rev}(b),j)}}(F_i)=F_i,
-$$
-
-where $\operatorname{rev}:\mathrm{Fin}\,2\to\mathrm{Fin}\,2$ swaps $0$ and $1$. Thus each $F_i$ is unchanged when the two $\mathrm{Fin}\,2$-coordinates are interchanged.
-
-## D8. `Formalism.FG.IsHomV`
-
-Using the implicit Laws variables $R,\iota$, with explicit
-
-$$
-F,G:\iota\to \mathrm{MvPS}_{\mathrm{Fin}\,2\times \iota}(R),
-\qquad
-e:\iota\to \mathrm{MvPS}_{\iota}(R),
-$$
-
-the proposition `IsHomV F G e` is the conjunction:
-
-1. For every $i:\iota$, $\operatorname{constantCoeff}(e_i)=0$.
+<!-- lean: Formalism.FG.vY -->
+**Definition 2 (Second variable).** In the same ring $A[[X_i,Y_i:i\in I]]$, the second variable $Y_i$ is the variable indexed by $(1,i)$.
 
-2. For every $i:\iota$,
+<!-- lean: Formalism.FG.atXv -->
+**Definition 3 (Substitution at $X$).** For a series $g\in A[[Z_i:i\in I]]$, let $\operatorname{atX}(g)$ be the series in $A[[X_i,Y_i:i\in I]]$ obtained by substituting $Z_i\mapsto X_i$ for every $i$.
 
-$$
-\operatorname{subst}_{F}(e_i)
-=
-\operatorname{subst}_{\Phi}(G_i),
-$$
-
-where for $x=(b,k):\mathrm{Fin}\,2\times \iota$,
-
-$$
-\Phi(x)=
-\begin{cases}
-\operatorname{atXv}(e_k),& b=0,\\
-\operatorname{atYv}(e_k),& b=1.
-\end{cases}
-$$
-
-Equivalently, on the left the variables of $e_i$ are replaced by the family $F$, while on the right the two variable families of $G_i$ are replaced by $e_k(X)$ and $e_k(Y)$.
-
-## D9. `Formalism.FG.IsIdMod2`
-
-Using the implicit Laws variables $R,\iota$, with explicit
-
-$$
-f:\iota\to \mathrm{MvPS}_{\iota}(R),
-$$
-
-the proposition `IsIdMod2 f` is the conjunction:
-
-1. For every $j:\iota$, $\operatorname{constantCoeff}(f_j)=0$.
-
-2. For every $j,i:\iota$,
-
-$$
-\operatorname{coeff}_{\operatorname{single}(i,1)}(f_j)
-=
-\begin{cases}
-1,& i=j,\\
-0,& i\neq j.
-\end{cases}
-$$
-
-Thus every $f_j$ has zero constant term and linear part equal to the identity matrix.
-
-## D10. `Formalism.FG.IsLogV`
-
-Using the implicit Laws variables $R,\iota$, with explicit
-
-$$
-F:\iota\to \mathrm{MvPS}_{\mathrm{Fin}\,2\times \iota}(R),
-\qquad
-f:\iota\to \mathrm{MvPS}_{\iota}(R),
-$$
-
-the proposition `IsLogV F f` is the conjunction:
-
-1. For every $i:\iota$, $\operatorname{constantCoeff}(F_i)=0$.
-
-2. `IsIdMod2 f`.
-
-3. For every $j:\iota$,
-
-$$
-\operatorname{subst}_{F}(f_j)
-=
-\operatorname{atXv}(f_j)+\operatorname{atYv}(f_j).
-$$
-
-That is, substituting the family $F$ into $f_j$ gives $f_j(X)+f_j(Y)$.
-
-## D11. `Formalism.FG.AddLawExample`
-
-Let
-
-$$
-F:\mathrm{Fin}\,2\to \mathrm{MvPS}_{\mathrm{Fin}\,2\times \mathrm{Fin}\,2}(\mathbb Z),
-\qquad
-F_i=vX(i)+vY(i),
-$$
-
-where the abbreviations $vX,vY$ are taken with coefficient ring $\mathbb Z$ and index type $\mathrm{Fin}\,2$. Let $X$ denote the family $i\mapsto X_i$ in $\mathrm{MvPS}_{\mathrm{Fin}\,2}(\mathbb Z)$. The proposition `AddLawExample` is
-
-$$
-\operatorname{IsFGL}(F)
-\land
-\operatorname{IsCommV}(F)
-\land
-\operatorname{IsHomV}(F,F,X)
-\land
-\operatorname{IsLogV}(F,X).
-$$
+<!-- lean: Formalism.FG.atYv -->
+**Definition 4 (Substitution at $Y$).** Similarly, $\operatorname{atY}(g)$ is obtained by substituting $Z_i\mapsto Y_i$ for every $i$.
 
-## D12. `Formalism.FG.NotLawExample`
+<!-- lean: Formalism.FG.v3 -->
+**Definition 5 (Three-layer variable).** In $A[[X_i^{(0)},X_i^{(1)},X_i^{(2)}:i\in I]]$, the variable $X_i^{(a)}$ is the variable indexed by $(a,i)$ with $a\in\{0,1,2\}$.
 
-Let
+<!-- lean: Formalism.FG.IsFGL -->
+**Definition 6 (Formal group law).** A family $F=(F_i)_{i\in I}$ in $A[[X_i,Y_i:i\in I]]$ is a formal group law if:
 
-$$
-F:\mathrm{Fin}\,1\to \mathrm{MvPS}_{\mathrm{Fin}\,2\times \mathrm{Fin}\,1}(\mathbb Z),
-\qquad
-F_i=vX(i)+2\,vY(i).
-$$
-
-The proposition `NotLawExample` is
-
-$$
-\neg\,\operatorname{IsFGL}(F).
-$$
-
-## D13. `Formalism.FG.IsFunEqTypeV`
-
-Implicit parameters are $K:\mathrm{Type}\ u$ with $[\mathrm{NormedField}\ K]$, $\iota:\mathrm{Type}\ v$ with $[\mathrm{Fintype}\ \iota]$, and $\tau:\mathrm{Type}\ w$. Explicit parameters are
-
-$$
-p,q:\mathbb N,\quad hq:q\neq 0,\quad \sigma:K\to^+ K,\quad
-M:\iota\to\iota\to K,\quad
-g:\iota\to \mathrm{MvPS}_{\tau}(K).
-$$
-
-The proposition `IsFunEqTypeV p q hq σ M g` states that for every $j:\iota$,
+1. every $F_i$ has zero constant term;
+2. the linear part of $F_i$ is $X_i+Y_i$, meaning the coefficient of $X_j$ or $Y_j$ in $F_i$ is $1$ when $j=i$ and $0$ otherwise;
+3. $F_i(X,0)=X_i$ and $F_i(0,Y)=Y_i$ for every $i$;
+4. the associativity identity holds:
 
 $$
-\operatorname{IntegralMv}\left(
-g_j-(p:K)^{-1}\sum_{k:\iota} M_{j k}\cdot
-\operatorname{expand}_{q,hq}\bigl(\operatorname{map}_{\sigma}(g_k)\bigr)
-\right)
+F_i(F(X,Y),Z)=F_i(X,F(Y,Z))
 $$
-
-holds. Here the sum is finite over $\iota$, scalar multiplication is by $K$, and `expand` is `MvPowerSeries.expand q hq`.
-
-## D14. `Formalism.FG.IntegralMat`
-
-Implicit parameters are $K:\mathrm{Type}\ u$ with $[\mathrm{NormedField}\ K]$ and $\iota:\mathrm{Type}\ v$. The explicit parameter is
 
-$$
-M:\iota\to\iota\to K.
-$$
+for every $i$, where $F(X,Y)=(F_j(X,Y))_{j\in I}$.
 
-The proposition `IntegralMat M` states
+<!-- lean: Formalism.FG.IsCommV -->
+**Definition 7 (Commutative formal group law).** A family $F=(F_i)_{i\in I}$ in $A[[X_i,Y_i:i\in I]]$ is commutative if
 
 $$
-\forall j,k:\iota,\quad \|M_{j k}\|\le 1.
+F_i(Y,X)=F_i(X,Y)
 $$
 
-## D15. `Formalism.FG.FunEqGroupV`
+for every $i$.
 
-The proposition `FunEqGroupV` states the following. For every $K:\mathrm{Type}\ u$ with $[\mathrm{NormedField}\ K]$, $[\mathrm{IsUltrametricDist}\ K]$, and $[\mathrm{CharZero}\ K]$, every $p,q:\mathbb N$ with $hq:q\neq0$, and every ring homomorphism $\sigma:K\to^+K$, if
+<!-- lean: Formalism.FG.IsHomV -->
+**Definition 8 (Homomorphism of formal group laws).** Let $F$ and $G$ be families in $A[[X_i,Y_i:i\in I]]$, and let $\eta=(\eta_i)_{i\in I}$ be a family in $A[[Z_i:i\in I]]$. Then $\eta$ is a homomorphism from $F$ to $G$ if every $\eta_i$ has zero constant term and
 
 $$
-\operatorname{FunctionalEquationSetting}(K,p,q,\sigma)
+\eta_i(F(X,Y))=G_i(\eta(X),\eta(Y))
 $$
 
-holds, then for every $\iota:\mathrm{Type}\ v$ with $[\mathrm{Fintype}\ \iota]$ and $[\mathrm{DecidableEq}\ \iota]$, every $M:\iota\to\iota\to K$ with `IntegralMat M`, and every
+for every $i$, where $\eta(X)=(\eta_j(X))_{j\in I}$ and $\eta(Y)=(\eta_j(Y))_{j\in I}$.
 
-$$
-f:\iota\to\mathrm{MvPS}_{\iota}(K),
-$$
+<!-- lean: Formalism.FG.IsIdMod2 -->
+**Definition 9 (Identity modulo degree two).** A family $f=(f_i)_{i\in I}$ in $A[[Z_i:i\in I]]$ is identity modulo degree two if every $f_i$ has zero constant term and the coefficient of $Z_j$ in $f_i$ is $\delta_{ij}$. Equivalently, $f_i=Z_i+$ terms of total degree at least $2$.
 
-if `IsIdMod2 f` and `IsFunEqTypeV p q hq σ M f`, then there exists
+<!-- lean: Formalism.FG.IsLogV -->
+**Definition 10 (Logarithm coordinate).** A family $f=(f_i)_{i\in I}$ in $A[[Z_i:i\in I]]$ is a logarithm for a family $F=(F_i)_{i\in I}$ in $A[[X_i,Y_i:i\in I]]$ if every $F_i$ has zero constant term, $f$ is identity modulo degree two, and
 
 $$
-F:\iota\to\mathrm{MvPS}_{\mathrm{Fin}\,2\times\iota}(K)
+f_j(F(X,Y))=f_j(X)+f_j(Y)
 $$
-
-such that:
-
-1. $\forall i:\iota,\ \operatorname{IntegralMv}(F_i)$;
 
-2. `IsFGL F`;
+for every $j$.
 
-3. `IsCommV F`;
+<!-- lean: Formalism.FG.AddLawExample -->
+**Definition 11 (Additive example).** This proposition asserts that over $\mathbb Z$, with index set $I=\{0,1\}$, the family $F_i=X_i+Y_i$ is a commutative formal group law, the identity tuple is an endomorphism of $F$, and the identity tuple is a logarithm for $F$.
 
-4. `IsLogV F f`;
+<!-- lean: Formalism.FG.NotLawExample -->
+**Definition 12 (Non-example).** This proposition asserts that over $\mathbb Z$, with one index, the series $X_0+2Y_0$ is not a formal group law.
 
-5. for every $F':\iota\to\mathrm{MvPS}_{\mathrm{Fin}\,2\times\iota}(K)$, if
-   
+<!-- lean: Formalism.FG.IsFunEqTypeV -->
+**Definition 13 (Integral functional-equation condition).** Let $K$ be a normed field, let $I$ be finite, let $p,q$ be natural numbers with $q\neq0$, let $\sigma:K\to K$ be a ring homomorphism, let $M=(M_{jk})_{j,k\in I}$ be a matrix over $K$, and let $g=(g_j)_{j\in I}$ be a family in $K[[X_t:t\in T]]$. We say that $g$ satisfies the integral functional equation with data $(p,q,\sigma,M)$ if, for every $j$,
 
 $$
-\forall i,\ \operatorname{constantCoeff}(F'_i)=0
+g_j-p^{-1}\sum_{k\in I}M_{jk}\,\sigma(g_k)(X^q)
 $$
 
-   and
-   
+is integral. Here $\sigma(g_k)(X^q)$ means: apply $\sigma$ coefficientwise, then substitute $X_t\mapsto X_t^q$ for every variable $X_t$.
 
-$$
-\forall j,\ \operatorname{subst}_{F'}(f_j)
-   =\operatorname{atXv}(f_j)+\operatorname{atYv}(f_j),
-$$
-
-   then $F'=F$.
-
-## D16. `Formalism.FG.FunEqHomV`
-
-The proposition `FunEqHomV` states the following. For every $K:\mathrm{Type}\ u$ with $[\mathrm{NormedField}\ K]$, $[\mathrm{IsUltrametricDist}\ K]$, and $[\mathrm{CharZero}\ K]$, every $p,q:\mathbb N$ with $hq:q\neq0$, and every $\sigma:K\to^+K$, if `FunctionalEquationSetting K p q σ` holds, then for every $\iota:\mathrm{Type}\ v$ with $[\mathrm{Fintype}\ \iota]$ and $[\mathrm{DecidableEq}\ \iota]$, every $M:\iota\to\iota\to K$ with `IntegralMat M`, and every $f:\iota\to\mathrm{MvPS}_{\iota}(K)$ with `IsIdMod2 f` and `IsFunEqTypeV p q hq σ M f`, the following holds: for every $\tau:\mathrm{Type}\ w$ with $[\mathrm{Finite}\ \tau]$ and every
+<!-- lean: Formalism.FG.IntegralMat -->
+**Definition 14 (Integral matrix).** A matrix $M=(M_{jk})_{j,k\in I}$ over $K$ is integral if $\lVert M_{jk}\rVert\le1$ for all $j,k$.
 
-$$
-g:\iota\to\mathrm{MvPS}_{\tau}(K),
-$$
+<!-- lean: Formalism.FG.FunEqGroupV -->
+**Definition 15 (Functional-equation group statement).** This proposition asserts that for every nonarchimedean normed field $K$ of characteristic zero, prime $p$, $q=p^h$ with $h>0$ (so $q\neq0$), $\lVert p\rVert<1$, ring endomorphism $\sigma:K\to K$ satisfying $\lVert\sigma(a)-a^q\rVert\le\lVert p\rVert$ for all $a\in K$ with $\lVert a\rVert\le 1$ (a $q$-Frobenius lift modulo $p$), finite index set $I$, integral matrix $M$ over $K$, and family $f=(f_i)_{i\in I}$ that is identity modulo degree two and satisfies the integral functional equation with data $(p,q,\sigma,M)$, there exists a family $F=(F_i)_{i\in I}$ in $K[[X_i,Y_i:i\in I]]$ such that:
 
-if $\forall j,\ \operatorname{constantCoeff}(g_j)=0$ and `IsFunEqTypeV p q hq σ M g`, then there exists
+1. every $F_i$ is integral;
+2. $F$ is a commutative formal group law;
+3. $f$ is a logarithm for $F$;
+4. $F$ is unique among families $F'$ with zero constant terms satisfying
 
 $$
-h:\iota\to\mathrm{MvPS}_{\tau}(K)
+f_j(F'(X,Y))=f_j(X)+f_j(Y)
 $$
-
-such that:
-
-1. $\forall i:\iota,\ \operatorname{constantCoeff}(h_i)=0$;
-
-2. $\forall i:\iota,\ \operatorname{IntegralMv}(h_i)$;
 
-3. $\forall j:\iota,\ \operatorname{subst}_{h}(f_j)=g_j$.
+for every $j$.
 
-## D17. `Formalism.FG.FunEqCongrV`
+<!-- lean: Formalism.FG.FunEqHomV -->
+**Definition 16 (Functional-equation homomorphism statement).** This proposition asserts that under the hypotheses of Definition 15, for every finite index set $T$ and family $u=(u_j)_{j\in I}$ in $K[[W_t:t\in T]]$ with zero constant terms satisfying the integral functional equation with the same data $(p,q,\sigma,M)$, there exists a family $h=(h_i)_{i\in I}$ in $K[[W_t:t\in T]]$, with zero constant terms and integral coefficients, such that
 
-The proposition `FunEqCongrV` states the following. For every $K:\mathrm{Type}\ u$ with $[\mathrm{NormedField}\ K]$, $[\mathrm{IsUltrametricDist}\ K]$, and $[\mathrm{CharZero}\ K]$, every $p,q:\mathbb N$ with $hq:q\neq0$, and every $\sigma:K\to^+K$, if `FunctionalEquationSetting K p q σ` holds, then for every $\iota:\mathrm{Type}\ v$ with $[\mathrm{Fintype}\ \iota]$ and $[\mathrm{DecidableEq}\ \iota]$, every $M:\iota\to\iota\to K$ with `IntegralMat M`, and every $f:\iota\to\mathrm{MvPS}_{\iota}(K)$ with `IsIdMod2 f` and `IsFunEqTypeV p q hq σ M f`, the following holds. For every $\tau:\mathrm{Type}\ w$ with $[\mathrm{Finite}\ \tau]$ and every
-
-$$
-\alpha,\beta:\iota\to\mathrm{MvPS}_{\tau}(K),
-$$
-
-if all $\alpha_i$ and $\beta_i$ have zero constant coefficient, and all $\alpha_i$ and $\beta_i$ are integral (`IntegralMv`), then for every $r:\mathbb N$ with $1\le r$,
-
 $$
-\Bigl(\forall i:\iota,\ \operatorname{DivByMv}((p:K)^r)(\alpha_i-\beta_i)\Bigr)
+f_j(h)=u_j
 $$
 
-if and only if
+for every $j$. Here $f_j(h)$ means substituting $h_i$ for the $i$-th variable of $f_j$.
 
-$$
-\Bigl(\forall j:\iota,\ \operatorname{DivByMv}((p:K)^r)
-\bigl(\operatorname{subst}_{\alpha}(f_j)-\operatorname{subst}_{\beta}(f_j)\bigr)\Bigr).
-$$
-
-## D18. `Formalism.FG.shiftLog`
+<!-- lean: Formalism.FG.FunEqCongrV -->
+**Definition 17 (Functional-equation congruence statement).** This proposition asserts that under the hypotheses of Definition 15, for every finite index set $T$, families $\alpha=(\alpha_i)_{i\in I}$ and $\beta=(\beta_i)_{i\in I}$ in $K[[W_t:t\in T]]$ with zero constant terms and integral coefficients, and every integer $r\ge1$, the following are equivalent:
 
-Parameters are $K:\mathrm{Type}\ u$ with $[\mathrm{Field}\ K]$, and explicit $l,m:\mathbb N$, $j:\mathrm{ZMod}\ m$. The result is
+1. for every $i$, $\operatorname{Div}_{p^r}(\alpha_i-\beta_i)$;
+2. for every $j$, $\operatorname{Div}_{p^r}(f_j(\alpha)-f_j(\beta))$.
 
-$$
-\mathrm{shiftLog}(K,l,m,j)\in \mathrm{MvPS}_{\mathrm{ZMod}\ m}(K).
-$$
+Here $p^r$ is viewed as an element of $K$, and $f_j(\alpha)$ denotes substituting the family $\alpha$ into $f_j$.
 
-For each exponent $n:\mathrm{ZMod}\ m\to_0\mathbb N$, its coefficient is
+<!-- lean: Formalism.FG.shiftLog -->
+**Definition 18 (Shift logarithm).** Let $K$ be a field, let $l,m$ be natural numbers, and let $j\in\mathbb Z/m\mathbb Z$. Define
 
 $$
-\sum_{e\in \{0,1,\dots,n.\mathrm{degree}\}}
-\begin{cases}
-((l:K)^e)^{-1},&
-n=\operatorname{single}\bigl(j-(e:\mathrm{ZMod}\ m),\,(l^2)^e\bigr),\\
-0,& \text{otherwise}.
-\end{cases}
+\ell_j=\sum_{e=0}^{\infty}\big((l:K)^e\big)^{-1}X_{j-e}^{(l^2)^e}
 $$
-
-Here $e$ is a natural number, $j-e$ is computed in $\mathrm{ZMod}\ m$, and the exponent vector $\operatorname{single}(j-e,(l^2)^e)$ has value $(l^2)^e$ at $j-e$ and zero elsewhere.
 
-## D19. `Formalism.FG.shiftMat`
+in $K[[X_s:s\in\mathbb Z/m\mathbb Z]]$. Thus the coefficient of the monomial $X_{j-e}^{(l^2)^e}$ is $\big((l:K)^e\big)^{-1}$, and all other monomial coefficients are zero.
 
-Parameters are $K:\mathrm{Type}\ u$ with $[\mathrm{Field}\ K]$, and explicit $m:\mathbb N$, $j,k:\mathrm{ZMod}\ m$. The definition is
+<!-- lean: Formalism.FG.shiftMat -->
+**Definition 19 (Shift matrix).** Let $K$ be a field and $m\in\mathbb N$. Define the shift matrix $C_m$ over $K$, indexed by $\mathbb Z/m\mathbb Z$, with entries
 
 $$
-\operatorname{shiftMat}(K,m,j,k)=
+(C_m)_{jk}=
 \begin{cases}
 1,& k=j-1,\\
 0,& k\neq j-1.
 \end{cases}
 $$
 
-## D20. `Formalism.FG.ShiftFunEq`
+Thus multiplication by $C_m$ reads the preceding coordinate.
 
-The proposition `ShiftFunEq` states: for every $K:\mathrm{Type}\ u$ with $[\mathrm{Field}\ K]$ and $[\mathrm{CharZero}\ K]$, every $l:\mathbb N$ with $hl:l.\mathrm{Prime}$, every $m:\mathbb N$ with $[\mathrm{NeZero}\ m]$, and every ring homomorphism $\sigma:K\to^+K$, the following conjunction holds.
-
-1. `IsIdMod2 (shiftLog K l m)`.
-
-2. For every $j:\mathrm{ZMod}\ m$,
+<!-- lean: Formalism.FG.ShiftFunEq -->
+**Definition 20 (Shift functional equation).** This proposition asserts that for every field $K$ of characteristic zero, every prime $l$, every integer $m\ge1$, and every ring homomorphism $\sigma:K\to K$, the tuple $\ell=(\ell_j)$ is identity modulo degree two and satisfies
 
 $$
-\operatorname{shiftLog}(K,l,m,j)
--(l:K)^{-1}
-\sum_{k:\mathrm{ZMod}\ m}
-\operatorname{shiftMat}(K,m,j,k)\cdot
-\operatorname{expand}_{l^2,h}
-\bigl(\operatorname{map}_{\sigma}(\operatorname{shiftLog}(K,l,m,k))\bigr)
-=
-X_j,
+\ell_j-l^{-1}\sum_{k}(C_m)_{jk}\,\sigma(\ell_k)(X^{l^2})=X_j
 $$
 
-where $h$ is the required proof $l^2\neq0$, obtained from primality of $l$. The equality is in $\mathrm{MvPS}_{\mathrm{ZMod}\ m}(K)$.
-
-## D21. `Formalism.FG.ShiftGroup`
-
-The proposition `ShiftGroup` states: for every $l:\mathbb N$ with $[ \mathrm{Fact}\ l.\mathrm{Prime}]$ and every $m:\mathbb N$ with $[\mathrm{NeZero}\ m]$, there exists
+for every $j$. Since $C_m$ selects $k=j-1$, this is equivalently
 
 $$
-F:\mathrm{ZMod}\ m\to \mathrm{MvPS}_{\mathrm{Fin}\,2\times \mathrm{ZMod}\ m}(\mathbb Z_[l])
+\ell_j-l^{-1}\sigma(\ell_{j-1})(X^{l^2})=X_j,
 $$
 
-such that:
+where $(X^{l^2})$ denotes the substitution $X_s\mapsto X_s^{l^2}$ in every variable.
 
-1. `IsFGL F`;
+<!-- lean: Formalism.FG.ShiftGroup -->
+**Definition 21 (Shift group).** This proposition asserts that for every prime $l$ and every $m\ge1$, there exists a family $F=(F_j)_{j\in\mathbb Z/m\mathbb Z}$ in $\mathbb Z_l[[X_j,Y_j:j\in\mathbb Z/m\mathbb Z]]$ such that $F$ is a commutative formal group law and, after extending coefficients from $\mathbb Z_l$ to $\mathbb Q_l$, the tuple $\ell=(\ell_j)$ is a logarithm for $F$.
 
-2. `IsCommV F`;
-
-3. `IsLogV` holds for the family $i\mapsto \operatorname{map}_{\mathrm{Coe}}(F_i)$ over $\mathbb Q_[l]$ and the family $\operatorname{shiftLog}(\mathbb Q_[l],l,m)$. Here $\mathrm{Coe}$ is `PadicInt.Coe.ringHom`.
-
-## D22. `Formalism.FG.iterV`
-
-Implicit parameters are $R:\mathrm{Type}\ u$ with $[\mathrm{CommRing}\ R]$ and $\iota:\mathrm{Type}\ v$. Explicit parameters are
+<!-- lean: Formalism.FG.iterV -->
+**Definition 22 (Iteration of a self-substitution).** Let $A$ be a commutative ring, let $I$ be an index set, and let $e=(e_i)_{i\in I}$ be a family in $A[[Z_i:i\in I]]$. Define
 
 $$
-e:\iota\to\mathrm{MvPS}_{\iota}(R),\qquad n:\mathbb N.
+e^{[0]}_i=Z_i,\qquad e^{[n+1]}_i=e_i(e^{[n]}).
 $$
 
-Let $T$ be the endomorphism of families $a:\iota\to\mathrm{MvPS}_{\iota}(R)$ defined by
+Thus $e^{[n]}$ is the $n$-fold composition of the self-substitution $e$ with itself, starting from the identity tuple.
+
+<!-- lean: Formalism.FG.ShiftHeight -->
+**Definition 23 (Shift height).** This proposition asserts that for every prime $l$, $m\ge1$, and family $F$ over $\mathbb Z_l$ in two sets of variables indexed by $\mathbb Z/m\mathbb Z$ such that after scalar extension to $\mathbb Q_l$ the tuple $\ell$ is a logarithm for $F$, there exists a family $e=(e_j)_{j\in\mathbb Z/m\mathbb Z}$ in $\mathbb Z_l[[X_s:s\in\mathbb Z/m\mathbb Z]]$ such that:
+
+1. $e$ is an endomorphism of $F$;
+2. after scalar extension to $\mathbb Q_l$,
 
 $$
-T(a)_i=\operatorname{subst}_{a}(e_i).
+\ell_j(e)=l\,\ell_j(X)
 $$
 
-Then
+for every $j$;
+3. for every $j$ and every exponent vector $n$, all coefficients of
 
 $$
-\operatorname{iterV}(e,n)=T^n(X),
+e_j-X_{j-1}^{l^2}
 $$
 
-where $X$ is the identity family $i\mapsto X_i$.
-
-## D23. `Formalism.FG.ShiftHeight`
-
-The proposition `ShiftHeight` states: for every $l:\mathbb N$ with $[\mathrm{Fact}\ l.\mathrm{Prime}]$, every $m:\mathbb N$ with $[\mathrm{NeZero}\ m]$, and every
+are divisible by $l$ in $\mathbb Z_l$;
+4. for every $j$ and every exponent vector $n$, all coefficients of
 
 $$
-F:\mathrm{ZMod}\ m\to \mathrm{MvPS}_{\mathrm{Fin}\,2\times \mathrm{ZMod}\ m}(\mathbb Z_[l]),
+e^{[m]}_j-X_j^{l^{2m}}
 $$
 
-if
+are divisible by $l$ in $\mathbb Z_l$.
+
+<!-- lean: Formalism.FG.ShiftTeich -->
+**Definition 24 (Teichmüller endomorphism).** This proposition asserts that for every prime $l$, $m\ge1$, family $F$ as in Definition 23, commutative domain $A$ of characteristic zero, ring homomorphism $\varphi:\mathbb Z_l\to A$, and element $u\in A$ satisfying
 
 $$
-\operatorname{IsLogV}\bigl(i\mapsto \operatorname{map}_{\mathrm{Coe}}(F_i)\bigr)
-(\operatorname{shiftLog}(\mathbb Q_[l],l,m))
-$$
-
-holds, then there exists
-
-$$
-e:\mathrm{ZMod}\ m\to \mathrm{MvPS}_{\mathrm{ZMod}\ m}(\mathbb Z_[l])
-$$
-
-such that:
-
-1. `IsHomV F F e`;
-
-2. for every $j:\mathrm{ZMod}\ m$,
-
-$$
-\operatorname{subst}_{k\mapsto \operatorname{map}_{\mathrm{Coe}}(e_k)}
-(\operatorname{shiftLog}(\mathbb Q_[l],l,m,j))
-=
-(l:\mathbb Q_[l])\cdot \operatorname{shiftLog}(\mathbb Q_[l],l,m,j);
-$$
-
-3. for every $j:\mathrm{ZMod}\ m$ and every exponent $n:\mathrm{ZMod}\ m\to_0\mathbb N$, the coefficient of
-
-$$
-e_j-X_{j-1}^{\,l^2}
-$$
-
-at $n$ is divisible by $(l:\mathbb Z_[l])$;
-
-4. for every $j:\mathrm{ZMod}\ m$ and every exponent $n:\mathrm{ZMod}\ m\to_0\mathbb N$, the coefficient of
-
-$$
-\operatorname{iterV}(e,m)_j-X_j^{\,l^{2m}}
-$$
-
-at $n$ is divisible by $(l:\mathbb Z_[l])$. Here the iteration parameter is the same $m$ as the number of variables.
-
-## D24. `Formalism.FG.ShiftTeich`
-
-The proposition `ShiftTeich` states: for every $l:\mathbb N$ with $[\mathrm{Fact}\ l.\mathrm{Prime}]$, every $m:\mathbb N$ with $[\mathrm{NeZero}\ m]$, and every
-
-$$
-F:\mathrm{ZMod}\ m\to \mathrm{MvPS}_{\mathrm{Fin}\,2\times \mathrm{ZMod}\ m}(\mathbb Z_[l]),
-$$
-
-if
-
-$$
-\operatorname{IsLogV}\bigl(i\mapsto \operatorname{map}_{\mathrm{Coe}}(F_i)\bigr)
-(\operatorname{shiftLog}(\mathbb Q_[l],l,m))
-$$
-
-holds, then for every $R:\mathrm{Type}\ u$ with $[\mathrm{CommRing}\ R]$, $[\mathrm{IsDomain}\ R]$, and $[\mathrm{CharZero}\ R]$, every ring homomorphism $\varphi:\mathbb Z_[l]\to^+R$, and every $w:R$ satisfying
-
-$$
-w^{(l^2)^m}=w,
+u^{(l^2)^m}=u,
 $$
 
 the family
 
 $$
-e_j=C\bigl(w^{(l^2)^{j.\mathrm{val}}}\bigr)\cdot X_j
-\qquad (j:\mathrm{ZMod}\ m)
+h_j=u^{(l^2)^{j_0}}X_j
 $$
 
-satisfies
+(where $j_0\in\{0,\ldots,m-1\}$ is the representative of $j\in\mathbb Z/m\mathbb Z$) is an endomorphism of the scalar extension $\varphi(F)$.
+
+<!-- lean: Formalism.FG.zlToW -->
+**Definition 25 (Map from $l$-adic integers to Witt vectors).** Let $l$ be prime. Define a ring homomorphism
 
 $$
-\operatorname{IsHomV}
-\bigl(i\mapsto \operatorname{map}_{\varphi}(F_i)\bigr)
-\bigl(i\mapsto \operatorname{map}_{\varphi}(F_i)\bigr)
-(e).
+\mathbb Z_l\longrightarrow W_l(\overline{\mathbb F}_l)
 $$
 
-## D25. `Formalism.FG.zlToW`
+as the composition obtained by first applying the inverse of the canonical Witt-vector equivalence $\mathbb Z_l\cong W_l(\mathbb F_l)$, and then applying the coefficient extension $W_l(\mathbb F_l)\to W_l(\overline{\mathbb F}_l)$.
 
-Parameter is $l:\mathbb N$ with $[\mathrm{Fact}\ l.\mathrm{Prime}]$. The definition is a ring homomorphism
+<!-- lean: Formalism.FG.WittCharZero -->
+**Definition 26 (Characteristic-zero Witt vectors).** This proposition asserts that for every prime $l$, the Witt-vector ring $W_l(\overline{\mathbb F}_l)$ has characteristic zero.
 
-$$
-\mathbb Z_[l]\longrightarrow \operatorname{WittVector}\bigl(l,\operatorname{AlgebraicClosure}(\mathrm{ZMod}\ l)\bigr).
-$$
+<!-- lean: Formalism.FG.WittTeichRoot -->
+**Definition 27 (Teichmüller roots in Witt vectors).** This proposition asserts that for every prime $l$ and every integer $d\ge1$, there exists an element $\zeta\in W_l(\overline{\mathbb F}_l)$ that is a primitive root of unity of order $l^d-1$.
 
-It is the composition of the inverse of the canonical Witt-vector equivalence between $\mathbb Z_[l]$ and Witt vectors over $\mathrm{ZMod}\ l$ with the map on Witt vectors induced by the algebra map
-
-$$
-\mathrm{ZMod}\ l\to \operatorname{AlgebraicClosure}(\mathrm{ZMod}\ l).
-$$
-
-The exact direction is the composite whose source is $\mathbb Z_[l]$ and whose target is the Witt-vector ring over the algebraic closure.
-
-## D26. `Formalism.FG.WittCharZero`
-
-The proposition `WittCharZero` states: for every $l:\mathbb N$ with $[\mathrm{Fact}\ l.\mathrm{Prime}]$,
+<!-- lean: Formalism.FG.ShiftTeichWitt -->
+**Definition 28 (Shift Teichmüller statement in Witt vectors).** This proposition asserts that for every prime $l$, $m\ge1$, and family $F$ as in Definition 23, there exists $\zeta\in W_l(\overline{\mathbb F}_l)$ that is a primitive root of unity of order $l^{2m}-1$, such that after applying the map of Definition 25 to the coefficients of $F$, the family
 
 $$
-\operatorname{CharZero}\Bigl(\operatorname{WittVector}\bigl(l,\operatorname{AlgebraicClosure}(\mathrm{ZMod}\ l)\bigr)\Bigr).
+h_j=\zeta^{(l^2)^{j_0}}X_j
 $$
 
-## D27. `Formalism.FG.WittTeichRoot`
+is an endomorphism of the resulting formal group law, where $j_0\in\{0,\ldots,m-1\}$ is the representative of $j\in\mathbb Z/m\mathbb Z$.
 
-The proposition `WittTeichRoot` states: for every $l:\mathbb N$ with $[\mathrm{Fact}\ l.\mathrm{Prime}]$ and every $d:\mathbb N$ with $1\le d$, there exists an element
-
-$$
-\zeta\in \operatorname{WittVector}\bigl(l,\operatorname{AlgebraicClosure}(\mathrm{ZMod}\ l)\bigr)
-$$
-
-such that $\zeta$ is a primitive $l^d-1$-st root of unity:
+<!-- lean: Formalism.FG.GaussLogShift -->
+**Definition 29 (Gauss norm of the shift logarithm).** This proposition asserts that for every nonarchimedean normed field $K$ of characteristic zero, prime $l$ with $\lVert l\rVert<1$, $m\ge1$, and $c>0$ satisfying
 
 $$
-\operatorname{IsPrimitiveRoot}(\zeta,l^d-1).
+c^{l^2-1}\le \lVert l\rVert,
 $$
 
-## D28. `Formalism.FG.ShiftTeichWitt`
-
-The proposition `ShiftTeichWitt` states: for every $l:\mathbb N$ with $[\mathrm{Fact}\ l.\mathrm{Prime}]$, every $m:\mathbb N$ with $[\mathrm{NeZero}\ m]$, and every
+for every $j$ we have
 
 $$
-F:\mathrm{ZMod}\ m\to \mathrm{MvPS}_{\mathrm{Fin}\,2\times \mathrm{ZMod}\ m}(\mathbb Z_[l]),
-$$
-
-if
-
-$$
-\operatorname{IsLogV}\bigl(i\mapsto \operatorname{map}_{\mathrm{Coe}}(F_i)\bigr)
-(\operatorname{shiftLog}(\mathbb Q_[l],l,m))
-$$
-
-holds, then there exists
-
-$$
-\zeta\in \operatorname{WittVector}\bigl(l,\operatorname{AlgebraicClosure}(\mathrm{ZMod}\ l)\bigr)
-$$
-
-such that:
-
-1. $\operatorname{IsPrimitiveRoot}(\zeta,l^{2m}-1)$;
-
-2. the family
-
-$$
-e_j=C\bigl(\zeta^{(l^2)^{j.\mathrm{val}}}\bigr)\cdot X_j
-\qquad (j:\mathrm{ZMod}\ m)
-$$
-
-satisfies
-
-$$
-\operatorname{IsHomV}
-\bigl(i\mapsto \operatorname{map}_{\operatorname{zlToW}(l)}(F_i)\bigr)
-\bigl(i\mapsto \operatorname{map}_{\operatorname{zlToW}(l)}(F_i)\bigr)
-(e).
-$$
-
-## D29. `Formalism.FG.GaussLogShift`
-
-The proposition `GaussLogShift` states: for every $K:\mathrm{Type}\ u$ with $[\mathrm{NormedField}\ K]$, $[\mathrm{IsUltrametricDist}\ K]$, and $[\mathrm{CharZero}\ K]$, every $l:\mathbb N$ with $l.\mathrm{Prime}$, if
-
-$$
-\|(l:K)\|<1,
-$$
-
-then for every $m:\mathbb N$ with $[\mathrm{NeZero}\ m]$ and every real $c$ with $0<c$ and
-
-$$
-c^{l^2-1}\le \|(l:K)\|,
-$$
-
-one has for every $j:\mathrm{ZMod}\ m$:
-
-$$
-\operatorname{HasGauss}(c,\operatorname{shiftLog}(K,l,m,j))
-$$
-
-and
-
-$$
-\operatorname{gauss}(c,\operatorname{shiftLog}(K,l,m,j))=c.
-$$
-
-Here `HasGauss` and `gauss` are the declarations `Formalism.G.HasGauss` and `Formalism.G.gauss`.
-
-## D30. `Formalism.FG.GaussExpShift`
-
-The proposition `GaussExpShift` states: for every $K:\mathrm{Type}\ u$ with $[\mathrm{NormedField}\ K]$, $[\mathrm{IsUltrametricDist}\ K]$, and $[\mathrm{CharZero}\ K]$, every $l:\mathbb N$ with $l.\mathrm{Prime}$, if
-
-$$
-\|(l:K)\|<1,
-$$
-
-then for every $m:\mathbb N$ with $[\mathrm{NeZero}\ m]$ and every real $c$ with $0<c$ and
-
-$$
-c^{l^2-1}\le \|(l:K)\|,
-$$
-
-the following holds. For every
-
-$$
-g:\mathrm{ZMod}\ m\to\mathrm{MvPS}_{\mathrm{ZMod}\ m}(K),
-$$
-
-if
-
-1. $\forall j,\ \operatorname{constantCoeff}(g_j)=0$;
-
-2. $\forall j,\ \operatorname{subst}_{g}(\operatorname{shiftLog}(K,l,m,j))=X_j$;
-
-then for every $j:\mathrm{ZMod}\ m$,
-
-$$
-\operatorname{HasGauss}(c,g_j)
+\operatorname{HasGauss}_c(\ell_j)
 \quad\text{and}\quad
-\operatorname{gauss}(c,g_j)=c.
+\operatorname{gauss}_c(\ell_j)=c.
 $$
 
-## D31. `Formalism.FG.WeightInvariance`
-
-The proposition `WeightInvariance` states: for every $R:\mathrm{Type}\ u$ with $[\mathrm{CommRing}\ R]$ and $[\mathrm{IsDomain}\ R]$, every $\iota:\mathrm{Type}\ v$ with $[\mathrm{Fintype}\ \iota]$, every $N:\mathbb N$, and every unit $\zeta:R^\times$, if
-
-$$
-\operatorname{IsPrimitiveRoot}(\zeta,N),
-$$
-
-then for every weight function $wt:\iota\to\mathbb Z$ and every $P:\mathrm{MvPS}_{\iota}(R)$, if $P$ is invariant under the diagonal substitution
+<!-- lean: Formalism.FG.GaussExpShift -->
+**Definition 30 (Gauss norm of the inverse shift).** This proposition asserts that under the hypotheses of Definition 29, if $g=(g_j)_{j\in\mathbb Z/m\mathbb Z}$ is a family in $K[[X_s:s\in\mathbb Z/m\mathbb Z]]$ with zero constant terms such that
 
 $$
-i\mapsto C\bigl((\zeta^{wt(i)}:R^\times):R\bigr)\cdot X_i,
+\ell_j(g)=X_j
 $$
 
-that is,
+for every $j$ (so $g$ is a compositional inverse of the shift logarithm), then for every $j$,
 
 $$
-\operatorname{subst}_{i\mapsto C((\zeta^{wt(i)}:R^\times):R)\cdot X_i}(P)=P,
+\operatorname{HasGauss}_c(g_j)
+\quad\text{and}\quad
+\operatorname{gauss}_c(g_j)=c.
 $$
 
-then for every exponent $n:\iota\to_0\mathbb N$, if
+<!-- lean: Formalism.FG.WeightInvariance -->
+**Definition 31 (Weight invariance).** This proposition asserts that for every commutative domain $A$, finite index set $I$, natural number $N$, primitive $N$-th root of unity $\zeta\in A^\times$, weight function $\operatorname{wt}:I\to\mathbb Z$, and series $P\in A[[X_i:i\in I]]$ satisfying
 
 $$
-\operatorname{coeff}_{n}(P)\neq0,
+P((\zeta^{\operatorname{wt}(i)}X_i)_{i\in I})=P(X),
 $$
 
-then
+for every exponent vector $n=(n_i)_{i\in I}$ with nonzero coefficient in $P$, the integer $N$ divides
 
 $$
-(N:\mathbb Z)\mid \sum_{i:\iota} (n_i:\mathbb Z)\cdot wt(i).
+\sum_{i\in I} n_i\operatorname{wt}(i).
 $$
 
-## D32. `Formalism.FG.LetterWeights`
-
-The proposition `LetterWeights` states: for every $R:\mathrm{Type}\ u$ with $[\mathrm{CommRing}\ R]$ and $[\mathrm{IsDomain}\ R]$, every $l,d:\mathbb N$ with $[\mathrm{NeZero}\ d]$, if $l$ is prime and $d$ is even, then for every unit $\zeta:R^\times$ that is a primitive root of unity of order $l^d-1$,
-
-$$
-\operatorname{IsPrimitiveRoot}(\zeta,l^d-1),
-$$
-
-and for every $P:\mathrm{MvPS}_{\mathrm{ZMod}\ d}(R)$, if $P$ is invariant under the substitution
+<!-- lean: Formalism.FG.LetterWeights -->
+**Definition 32 (Letter weights).** This proposition asserts that for every commutative domain $A$, prime $l$, even integer $d\ge1$, primitive root of unity $\zeta\in A^\times$ of order $l^d-1$, and series $P\in A[[X_s:s\in\mathbb Z/d\mathbb Z]]$ invariant under
 
 $$
-s\mapsto
-C\left(\left(\zeta^{\left((\text{if }s.\mathrm{val}\%2=0\text{ then }1\text{ else }-1\right)\cdot (l:\mathbb Z)^{s.\mathrm{val}}}:R^\times\right):R\right)\cdot X_s,
+X_s\longmapsto \zeta^{\varepsilon_s l^{s_0}}X_s
 $$
 
-that is,
+(where $s_0\in\{0,\ldots,d-1\}$ is the representative of $s\in\mathbb Z/d\mathbb Z$ and $\varepsilon_s=1$ if $s_0$ is even and $-1$ if $s_0$ is odd), for every exponent vector $n=(n_s)_s$ with nonzero coefficient in $P$,
 
 $$
-\operatorname{subst}_{s\mapsto C(\zeta^{w(s)})\cdot X_s}(P)=P,
+l^d-1 \mid \sum_s n_s\,\varepsilon_s\,l^{s_0}.
 $$
 
-where
-
-$$
-w(s)=\bigl(\text{if }s.\mathrm{val}\%2=0\text{ then }1\text{ else }-1\bigr)\cdot (l:\mathbb Z)^{s.\mathrm{val}},
-$$
-
-then for every exponent $n:\mathrm{ZMod}\ d\to_0\mathbb N$, if
-
-$$
-\operatorname{coeff}_{n}(P)\neq0,
-$$
-
-then
-
-$$
-\bigl((l^d-1:\mathbb N):\mathbb Z\bigr)
-\mid
-\sum_{s:\mathrm{ZMod}\ d} (n_s:\mathbb Z)\cdot w(s).
-$$
-
-## D33. `Formalism.FG.GamSum`
-
-The proposition `GamSum` states: for every natural number $l$ with $2\le l$, the following conjunction holds:
-
-1. The real series
+<!-- lean: Formalism.FG.GamSum -->
+**Definition 33 (Real series identity).** This proposition asserts that for every integer $l\ge2$, the real series
 
 $$
 \sum_{i=0}^{\infty}\frac{1}{l^{2i+1}}
 $$
 
-has sum
+converges to
 
 $$
-\frac{l}{l^2-1}.
+\frac{l}{l^2-1},
 $$
 
-In other words,
+and the identity
 
 $$
-\operatorname{HasSum}
-\left(i\mapsto \bigl((l:\mathbb R)^{2i+1}\bigr)^{-1}\right)
-\left(\frac{l:\mathbb R}{(l:\mathbb R)^2-1}\right).
-$$
-
-2. The real identity
-
-$$
-\frac{1}{(l:\mathbb R)^2-1}
-+
-\frac{l:\mathbb R}{(l:\mathbb R)^2-1}
-=
-\frac{1}{(l:\mathbb R)-1}
+\frac{1}{l^2-1}+\frac{l}{l^2-1}=\frac{1}{l-1}
 $$
 
 holds.

@@ -1,54 +1,42 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/CharacterTheory/IsCharacterOverSubfieldInductionIrreducible.lean"
-declarations: ["GlobalTheory.BI.isChar_induction"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "0c702e50f16742afcdb370c128ce2f7b0741370d0df2277ee06bc83d6a000ec6", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module opens `GlobalTheory.BI` and works inside the namespace `GlobalTheory.BI`. It introduces no local notation and no definitions; its sole declaration is a theorem. The theorem is declared with root-qualified name `_root_.GlobalTheory.BI.isChar_induction`, corresponding to the listed name `GlobalTheory.BI.isChar_induction`.
+Let $K$ be a field, let $L$ be a field equipped with a $K$-algebra structure, and suppose both $K$ and $L$ have characteristic zero. Let $G$ be a finite group. Functions $G\to L$ are added pointwise, and $\mathbf 0$ denotes the identically zero function.
 
-All type parameters $K,L,G$ are required to lie in `Type`, i.e. the first universe, not in an arbitrary universe. The assumptions are that $K$ and $L$ are fields, $L$ is a $K$-algebra, both $K$ and $L$ have characteristic zero, and $G$ is a finite group. The function space $G \to L$ is used with its pointwise zero and pointwise addition. Natural numbers are cast into $L$ through the algebra structure.
+For a finite-dimensional $K$-linear representation $\rho$ of $G$, its character is the function $g\mapsto \operatorname{tr}(\rho(g))\in K$. Composing with the structure map $K\to L$ gives a function $G\to L$. A function $a:G\to L$ is called a $K$-character if it arises this way from some finite-dimensional representation of $G$ over $K$. It is called an irreducible $K$-character if it arises this way from an irreducible finite-dimensional representation over $K$. The zero function is the character of the zero-dimensional representation.
 
-## D1. `GlobalTheory.BI.isChar_induction`
+The main result is an induction principle for $K$-characters: to prove that a property holds for every $K$-character, it suffices to prove it for the zero function and to prove that it is preserved when adding an irreducible $K$-character to a $K$-character already known to satisfy the property.
 
-Let $K$ and $L$ be fields in `Type`, let $L$ be a $K$-algebra, and assume $K$ and $L$ both have characteristic zero. Let $G$ be a finite group in `Type`. Let
+*Lemma 1.* For every $K$-character $a:G\to L$, there is a natural number $d$ such that $a(e)=d$, where $e$ is the identity element of $G$.
 
-$$
-Q : (G \to L) \to \mathrm{Prop}
-$$
+*Proof.* Choose a finite-dimensional representation $\rho$ over $K$ whose scalar-extended character is $a$. If $\rho$ acts on a $d$-dimensional space, then the trace of $\rho(e)$ is $d$. Applying the structure map $K\to L$ gives $a(e)=d$. ∎
 
-be a predicate on functions $G \to L$. Assume:
+*Lemma 2.* For every irreducible $K$-character $\phi:G\to L$, there is a natural number $m>0$ such that $\phi(e)=m$.
 
-1. $Q(0)$, where $0$ is the zero function $G \to L$.
-2. For all $\varphi,c : G \to L$, if `IsIrrChar K L φ` holds, `IsChar K L c` holds, and $Q(c)$ holds, then $Q(\varphi+c)$ holds. Here $\varphi+c$ is pointwise addition.
+*Proof.* As above, $\phi(e)$ is the dimension of a representing irreducible representation. In the formal definition used here, an irreducible representation has a simple order of subrepresentations, and a simple order is nontrivial. If the dimension were $0$, the representing space would be zero and its lattice of subrepresentations would be a singleton, contradicting this nontriviality. Hence the dimension is positive. ∎
 
-Then for every $a : G \to L$, if `IsChar K L a` holds, then $Q(a)$ holds.
+*Lemma 3.* If $a:G\to L$ is a nonzero $K$-character, then there exist an irreducible $K$-character $\phi:G\to L$ and a $K$-character $c:G\to L$ such that $a=\phi+c$. This is the decomposition step used below; it uses the finiteness of $G$ and the characteristic-zero assumption on $K$.
 
-In the Lean binder order, the explicit parameters are $K,L,G,Q$, the hypothesis $Q(0)$, the step hypothesis, the final function $a$, and the final character hypothesis. The field structures, algebra structure, characteristic-zero assumptions, group structure, and finiteness assumption are instance-implicit arguments.
+<!-- lean: GlobalTheory.BI.isChar_induction -->
+**Theorem.** Let $Q$ be a property of functions $G\to L$. Suppose that:
 
-### Proof description
+1. $Q(\mathbf 0)$ holds;
+2. whenever $\phi:G\to L$ is an irreducible $K$-character, $c:G\to L$ is a $K$-character, and $Q(c)$ holds, then $Q(\phi+c)$ holds.
 
-The proof first records two auxiliary facts about values at the identity element of $G$.
+Then $Q(a)$ holds for every $K$-character $a:G\to L$.
 
-First, for any `IsChar K L a`, there is a natural number $n$ such that $a(1)=n$, with $n$ viewed in $L$ via the natural cast. This follows by unfolding `IsChar`: $a$ comes from a representation on $\mathrm{Fin}(n) \to K$, whose character at the identity is its dimension $n$. Applying the algebra map $K \to L$ gives the cast of $n$ into $L$.
+*Proof.* We prove the stronger claim that for every natural number $d$, every $K$-character $b:G\to L$ with $b(e)=d$ satisfies $Q(b)$, by strong induction on $d$.
 
-Second, for any `IsIrrChar K L φ`, there is a positive natural number $m$ such that $\varphi(1)=m$. Again the identity value is the dimension of the underlying representation. Positivity is shown as follows: if the dimension were $0$, the representation space $\mathrm{Fin}(0) \to K$ would be a subsingleton, so the lattice of subrepresentations would also be a subsingleton, contradicting the nontriviality/simple-order condition contained in irreducibility. Hence $m>0$.
+Fix $d$, and let $b$ be a $K$-character with $b(e)=d$. If $b=\mathbf 0$, then $Q(b)$ holds by the first assumption. Otherwise, Lemma 3 gives an irreducible $K$-character $\phi$ and a $K$-character $c$ with $b=\phi+c$. By Lemma 2, write $\phi(e)=m$ with $m>0$, and by Lemma 1, write $c(e)=k$ for some natural number $k$. Since $b(e)=d$, we have $d=m+k$ in $L$. Because $L$ has characteristic zero, the natural map $\mathbb N\to L$ is injective, so $d=m+k$ in $\mathbb N$. Since $m>0$, it follows that $k<d$. By the strong induction hypothesis, $Q(c)$ holds. The second assumption applied to $\phi$ and $c$ then gives $Q(\phi+c)$, hence $Q(b)$. This proves the claim.
 
-The main argument is a strong induction on the natural number $n=a(1)$. The induction statement is: for every natural $n$, every function $a : G \to L$ that is a character and satisfies $a(1)=n$ satisfies $Q(a)$.
-
-For a fixed $n$, take $a$ with `IsChar K L a` and $a(1)=n$. If $a=0$, the conclusion is exactly the hypothesis $Q(0)$. If $a\neq 0$, use `GlobalTheory.BI.exists_irrChar_add` to write
-
-$$
-a = \varphi + c,
-$$
-
-where `IsIrrChar K L φ` and `IsChar K L c`. From the second auxiliary fact, choose $m>0$ with $\varphi(1)=m$. From the first auxiliary fact, choose $k$ with $c(1)=k$. Since $a(1)=n$ and $a=\varphi+c$, comparing identity values gives $n=m+k$ in $L$, hence $n=m+k$ as natural numbers. Because $m>0$, we have $k<n$. Therefore the strong induction hypothesis applies to $c$, giving $Q(c)$. The step hypothesis applied to $\varphi$ and $c$ then gives $Q(\varphi+c)$, i.e. $Q(a)$.
-
-Finally, for an arbitrary $a$ with `IsChar K L a`, the first auxiliary fact provides $n$ with $a(1)=n$, and the strong induction result gives $Q(a)$.
+Finally, given any $K$-character $a:G\to L$, Lemma 1 gives a natural number $d$ with $a(e)=d$, and the claim yields $Q(a)$. ∎

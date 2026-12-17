@@ -1,556 +1,332 @@
 ---
 module: "src/Development/AbelianVarietyTheory/PublishedTheorems/PublishedFoundations/BlockTriangularOfSubOne.lean"
-declarations: ["GlobalTheory.FiniteGL.twoBlocks", "GlobalTheory.FiniteGL.genericChar", "GlobalTheory.FiniteGL.genericChar_apply", "GlobalTheory.FiniteGL.lineRep", "GlobalTheory.FiniteGL.lineRep_apply", "GlobalTheory.FiniteGL.lineRep_isIrreducible", "GlobalTheory.FiniteGL.signGL₂", "GlobalTheory.FiniteGL.transvGL₂", "GlobalTheory.FiniteGL.signGL₂_transv"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "b66393225e2cd8ae9d5838c140b08207d5b404403623b57f85ca62ebf3a79e7b", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 29, "undecided": 19, "verified": 9, "wrong": 1}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The entire module is inside a noncomputable section. It opens the namespaces `Matrix`, `Formalism.EigenvalueLevelCeiling`, and `Formalism.L2.Indef.Tree`. Declarations D1–D26 are in the namespace `GlobalTheory.FiniteGL`; declarations D27–D29 are in `GlobalTheory.Published`.
+The main results of this module are a block-triangularity criterion for matrices, the definition of a unipotent radical and of cuspidality for complex representations of general linear groups, and a reduction of cuspidality to the radicals of the two-block parabolic subgroups. The module then constructs a generic character and its one-dimensional line representation, defines mirabolic induction and restriction, and gives the example of the sign representation of $GL_2(\mathbb F_2)$, which is irreducible and cuspidal. The final three declarations record three published propositions: existence of irreducible cuspidal representations, the statement that a cuspidal representation restricts to a mirabolic induced representation, and their conjunction.
 
-In the radical part, the ambient variables are a type $k$ in `Type` with a field structure, and a natural number $N$. In the generic part, the ambient variables are a type $k$ in `Type` with a field structure and a `Fintype` structure, and a natural number $n$. All type variables mentioned as `Type` are in universe $0$. The scalar field for representations is $\mathbb C$. We use the reference notions `GL (Fin N) k`, `Matrix`, `Representation`, `AddChar`, `supd`, `mirabSub`, and `uniSub` as supplied in the reference material. For a matrix $Y$ and a function $b$, the Mathlib predicate $Y.\mathrm{BlockTriangular}(b)$ means $Y_{ij}=0$ whenever $b(j)<b(i)$.
+## Block triangular matrices and unipotent radicals
 
----
+Let $k$ be a field, let $N$ be a natural number, and write $I_N=\{0,\dots,N-1\}$. Let $M_N(k)$ denote the ring of $N\times N$ matrices over $k$, and let $GL_N(k)$ be its group of invertible elements.
 
-## D1. `GlobalTheory.FiniteGL.IsStrictBlock`
-
-Parameters: implicit $k:\mathsf{Type}$ with `[Field k]`; implicit $N:\mathbb N$; explicit $b:\mathrm{Fin}\,N\to\mathbb N$; explicit $X:\mathrm{Matrix}\,(\mathrm{Fin}\,N)\,(\mathrm{Fin}\,N)\,k$.
-
-The predicate $\mathrm{IsStrictBlock}(b,X)$ is defined by
+<!-- lean: GlobalTheory.FiniteGL.IsStrictBlock -->
+**Definition 1 (Strict block).** For a function $b:I_N\to\mathbb N$, a matrix $X=(x_{ij})\in M_N(k)$ is a strict block matrix with respect to $b$ if
 
 $$
-\forall i,j:\mathrm{Fin}\,N,\quad b(j)\le b(i)\implies X_{ij}=0.
+x_{ij}=0\qquad\text{whenever } b(j)\le b(i).
 $$
 
-There is no monotonicity assumption on $b$.
+Thus all entries are zero on positions where the column block label is at most the row block label.
 
----
-
-## D2. `GlobalTheory.FiniteGL.IsStrictBlock.mul_blockTriangular`
-
-Parameters: implicit $k:\mathsf{Type}$ with `[Field k]`; implicit $N:\mathbb N$; implicit $b:\mathrm{Fin}\,N\to\mathbb N$; implicit $X,Y:\mathrm{Matrix}\,(\mathrm{Fin}\,N)\,(\mathrm{Fin}\,N)\,k$; explicit $h_X:\mathrm{IsStrictBlock}(b,X)$; explicit $h_Y:Y.\mathrm{BlockTriangular}(b)$.
-
-The conclusion is
+A matrix $Y=(y_{ij})$ is called block triangular with respect to $b$ if
 
 $$
-\mathrm{IsStrictBlock}(b,X\cdot Y).
+y_{ij}=0\qquad\text{whenever } b(j)<b(i).
 $$
 
-Proof: take $i,j$ with $b(j)\le b(i)$. Expand
+<!-- lean: GlobalTheory.FiniteGL.IsStrictBlock.mul_blockTriangular -->
+**Lemma 1 (Strict block times block triangular).** If $X$ is strict block with respect to $b$ and $Y$ is block triangular with respect to $b$, then $XY$ is strict block with respect to $b$.
+
+*Proof.* Let $i,j\in I_N$ satisfy $b(j)\le b(i)$. The $(i,j)$-entry of $XY$ is
 
 $$
-(XY)_{ij}=\sum_{\ell} X_{i\ell}Y_{\ell j}.
+(XY)_{ij}=\sum_{\ell\in I_N} x_{i\ell}y_{\ell j}.
 $$
 
-For each $\ell$, if $b(\ell)\le b(i)$, then $X_{i\ell}=0$ by $h_X$. Otherwise $b(i)<b(\ell)$, and since $b(j)\le b(i)$, we get $b(j)<b(\ell)$, so $Y_{\ell j}=0$ by $h_Y$. Every summand is zero, hence the sum is zero.
+If $b(\ell)\le b(i)$, then $x_{i\ell}=0$ because $X$ is strict block. If instead $b(\ell)>b(i)$, then $b(j)\le b(i)<b(\ell)$, so $y_{\ell j}=0$ because $Y$ is block triangular. Every summand is zero, hence $(XY)_{ij}=0$. $\square$
 
----
+<!-- lean: GlobalTheory.FiniteGL.blockTriangular_of_sub_one -->
+**Lemma 2 (Strict block after subtracting the identity).** If $X-I$ is strict block with respect to $b$, then $X$ is block triangular with respect to $b$.
 
-## D3. `GlobalTheory.FiniteGL.blockTriangular_of_sub_one`
+*Proof.* Suppose $b(j)<b(i)$. Then $b(j)\le b(i)$, so the strict block hypothesis gives $(X-I)_{ij}=0$. Since $b(j)<b(i)$, in particular $i\ne j$, hence the $(i,j)$-entry of the identity is zero. Therefore $x_{ij}=(X-I)_{ij}=0$. Thus $X$ is block triangular. $\square$
 
-Parameters: implicit $k:\mathsf{Type}$ with `[Field k]`; implicit $N:\mathbb N$; implicit $b:\mathrm{Fin}\,N\to\mathbb N$; implicit $X:\mathrm{Matrix}\,(\mathrm{Fin}\,N)\,(\mathrm{Fin}\,N)\,k$; explicit $h_X:\mathrm{IsStrictBlock}(b,X-1)$.
-
-The conclusion is
-
-$$
-X.\mathrm{BlockTriangular}(b).
-$$
-
-Proof: let $i,j$ satisfy $b(j)<b(i)$. Then $b(j)\le b(i)$, so $h_X$ gives $(X-1)_{ij}=0$. Also $b(j)<b(i)$ implies $i\ne j$, so the identity matrix has $(1)_{ij}=0$. Therefore $X_{ij}=0$.
-
----
-
-## D4. `GlobalTheory.FiniteGL.unipRadical`
-
-Parameters: explicit $k:\mathsf{Type}$ with `[Field k]`; implicit $N:\mathbb N$; explicit $b:\mathrm{Fin}\,N\to\mathbb N$.
-
-The definition is the subgroup of $\mathrm{GL}(\mathrm{Fin}\,N,k)$ whose carrier is
+<!-- lean: GlobalTheory.FiniteGL.unipRadical -->
+**Definition 2 (Unipotent radical).** For $b:I_N\to\mathbb N$, define
 
 $$
-\{\,u\mid \mathrm{IsStrictBlock}\bigl(b,\,(u:\mathrm{Matrix}\,(\mathrm{Fin}\,N)\,(\mathrm{Fin}\,N)\,k)-1\bigr)\,\}.
+R_b=\left\{p\in GL_N(k)\;:\; p-I \text{ is strict block with respect to } b\right\}.
 $$
 
-Equivalently, $u$ belongs to this subgroup exactly when
+This is a subgroup of $GL_N(k)$. Indeed, the identity belongs because $I-I=0$ is strict block. If $p,q\in R_b$, then
 
 $$
-\forall i,j:\mathrm{Fin}\,N,\quad b(j)\le b(i)\implies ((u)_{ij}-\delta_{ij})=0.
+pq-I=(p-I)q+(q-I).
 $$
 
-The subgroup closure is proved using D2 and D3: the product formula
+By Lemma 2, $q$ is block triangular; by Lemma 1, $(p-I)q$ is strict block; and $(q-I)$ is strict block by hypothesis, so their sum is strict block. Finally, if $p\in R_b$, then $p$ is block triangular by Lemma 2. The inverse of an invertible block triangular matrix is again block triangular, so $p^{-1}$ is block triangular. The identity
 
 $$
-(uv-1)=(u-1)v+(v-1)
+p^{-1}-I=-\bigl((p-I)p^{-1}\bigr)
 $$
 
-and the inverse formula
+then shows, using Lemma 1, that $p^{-1}-I$ is strict block. Hence $p^{-1}\in R_b$.
+
+<!-- lean: GlobalTheory.FiniteGL.mem_unipRadical -->
+**Lemma 3 (Membership criterion).** For $p\in GL_N(k)$,
 
 $$
-(u^{-1}-1)=-((u-1)u^{-1}),
+p\in R_b
+\quad\Longleftrightarrow\quad
+(p-I)_{ij}=0
+\text{ for all } i,j\in I_N \text{ with } b(j)\le b(i).
 $$
 
-together with block-triangularity and inverse block-triangularity.
+This is exactly the defining condition of $R_b$.
 
----
+## Cuspidal representations
 
-## D5. `GlobalTheory.FiniteGL.mem_unipRadical`
+Let $V$ be a complex vector space, and let $\rho:GL_N(k)\to GL(V)$ be a complex representation.
 
-Parameters: implicit $k:\mathsf{Type}$ with `[Field k]`; implicit $N:\mathbb N$; implicit $b:\mathrm{Fin}\,N\to\mathbb N$; implicit $u:\mathrm{GL}(\mathrm{Fin}\,N,k)$.
-
-The statement is
-
-$$
-u\in \mathrm{unipRadical}(k,b)
-\iff
-\forall i,j:\mathrm{Fin}\,N,\quad b(j)\le b(i)\implies ((u)_{ij}-\delta_{ij})=0.
-$$
-
-It holds by definition, i.e. by reflexivity of the iff after unfolding the subgroup carrier.
-
----
-
-## D6. `GlobalTheory.FiniteGL.IsCuspidal`
-
-Parameters: implicit $k:\mathsf{Type}$ with `[Field k]`; implicit $N:\mathbb N$; implicit $V:\mathsf{Type}$ with `[AddCommGroup V]` and `[Module ℂ V]`; explicit $\rho:\mathrm{Representation}\,\mathbb C\,(\mathrm{GL}(\mathrm{Fin}\,N,k))\,V$.
-
-The predicate $\mathrm{IsCuspidal}(\rho)$ is
+<!-- lean: GlobalTheory.FiniteGL.IsCuspidal -->
+**Definition 3 (Cuspidal representation).** The representation $\rho$ is cuspidal if for every monotone nonconstant function $b:I_N\to\mathbb N$, every vector $w\in V$ fixed by every element of the unipotent radical $R_b$ is zero:
 
 $$
-\forall b:\mathrm{Fin}\,N\to\mathbb N,\quad
-\mathrm{Monotone}(b)\to
-(\exists i,j,\ b(i)\ne b(j))\to
-\forall v:V,\quad
-\bigl(\forall u\in \mathrm{unipRadical}(k,b),\ \rho(u)v=v\bigr)\to v=0.
+\bigl(\rho(p)w=w\ \text{for all }p\in R_b\bigr)\implies w=0.
 $$
 
-Thus every vector fixed by the unipotent radical attached to a nondecreasing, nonconstant block-size function $b$ is zero.
-
----
-
-## D7. `GlobalTheory.FiniteGL.twoBlocks`
-
-Parameters: explicit $N:\mathbb N$; explicit $a:\mathbb N$.
-
-The function
+<!-- lean: GlobalTheory.FiniteGL.twoBlocks -->
+**Definition 4 (Two-block function).** For natural numbers $N$ and $a$, define $b_{N,a}:I_N\to\mathbb N$ by
 
 $$
-\mathrm{twoBlocks}(N,a):\mathrm{Fin}\,N\to\mathbb N
-$$
-
-is defined by
-
-$$
-i\mapsto
+b_{N,a}(i)=
 \begin{cases}
-0,& (i:\mathbb N)<a,\\
-1,& \text{otherwise}.
+0,& i<a,\\
+1,& i\ge a.
 \end{cases}
 $$
 
----
+When $0<a<N$, this function is monotone and nonconstant: it puts the first $a$ indices in block $0$ and the remaining indices in block $1$.
 
-## D8. `GlobalTheory.FiniteGL.isCuspidal_iff_twoBlocks`
+<!-- lean: GlobalTheory.FiniteGL.isCuspidal_iff_twoBlocks -->
+**Theorem 1 (Two-block criterion for cuspidality).** A complex representation $\rho$ of $GL_N(k)$ is cuspidal if and only if for every integer $a$ with $0<a<N$, every vector fixed by the radical $R_{b_{N,a}}$ is zero.
 
-Parameters: implicit $k:\mathsf{Type}$ with `[Field k]`; implicit $N:\mathbb N$; implicit $V:\mathsf{Type}$ with `[AddCommGroup V]` and `[Module ℂ V]`; explicit $\rho:\mathrm{Representation}\,\mathbb C\,(\mathrm{GL}(\mathrm{Fin}\,N,k))\,V$.
+*Proof.* If $\rho$ is cuspidal, then for $0<a<N$ the function $b_{N,a}$ is monotone and nonconstant, so the defining condition of cuspidality applies directly.
 
-The statement is
+Conversely, assume that the two-block radicals have no nonzero fixed vectors. Let $b:I_N\to\mathbb N$ be monotone and nonconstant, and let $w\in V$ be fixed by every element of $R_b$. We must show $w=0$.
 
-$$
-\mathrm{IsCuspidal}(\rho)
-\iff
-\forall a:\mathbb N,\quad
-0<a\to a<N\to
-\forall v:V,\quad
-\bigl(\forall u\in \mathrm{unipRadical}(k,\mathrm{twoBlocks}(N,a)),\ \rho(u)v=v\bigr)\to v=0.
-$$
-
-Proof: for the forward direction, take $a$ with $0<a<N$. The function $\mathrm{twoBlocks}(N,a)$ is monotone, and it is nonconstant because at index $0$ it has value $0$ and at index $a$ it has value $1$. Applying D6 gives the required conclusion.
-
-For the reverse direction, assume the displayed condition for all two-block functions. Let $b$ be monotone and nonconstant. Choose indices $i_1,j_1$ with $b(i_1)\ne b(j_1)$. Let $i_0$ be the first index. Since $b$ is monotone, $b(i_0)$ is minimal. Nonconstancy gives some index $m$ with $b(i_0)<b(m)$. Let $a$ be the least natural number below $N$ such that $b(i_0)<b(\langle a\rangle)$. One checks that for every $i$,
-
-$$
-(i:\mathbb N)<a \iff \neg\bigl(b(i_0)<b(i)\bigr).
-$$
-
-Using this equivalence, every element of $\mathrm{unipRadical}(k,\mathrm{twoBlocks}(N,a))$ also lies in $\mathrm{unipRadical}(k,b)$. Therefore any vector fixed by the former radical is fixed by the latter, and the assumed two-block condition gives $v=0$.
-
----
-
-## D9. `GlobalTheory.FiniteGL.not_isCuspidal_trivial`
-
-Parameters: implicit $k:\mathsf{Type}$ with `[Field k]`; implicit $N:\mathbb N$; explicit $h_N:2\le N$.
-
-The conclusion is
-
-$$
-\neg\,\mathrm{IsCuspidal}\bigl(\mathrm{Representation.trivial}\,\mathbb C\,(\mathrm{GL}(\mathrm{Fin}\,N,k))\,\mathbb C\bigr).
-$$
-
-Proof: suppose the trivial representation were cuspidal. Use D8 with $a=1$. Since $2\le N$, we have $0<1<N$. The vector $1\in\mathbb C$ is fixed by every group element, so the two-block criterion forces $1=0$, contradicting $1\ne0$ in $\mathbb C$.
-
----
-
-## D10. `GlobalTheory.FiniteGL.genericChar`
-
-Parameters: implicit $k:\mathsf{Type}$ with `[Field k]` and `[Fintype k]`; explicit $n:\mathbb N$; explicit $\psi_0:\mathrm{AddChar}\,k\,\mathbb C$.
-
-The definition is a multiplicative monoid homomorphism
-
-$$
-\mathrm{genericChar}(n,\psi_0):\mathrm{uniSub}(k,n)\to\mathbb C.
-$$
-
-For $u\in\mathrm{uniSub}(k,n)$, let $\widetilde u\in\mathrm{GL}(\mathrm{Fin}(n+1),k)$ be its underlying element and let $\widetilde u$ also denote the underlying matrix. Then
+Since $b$ is nonconstant, $N>0$, so the index $0$ exists. Because $b$ is monotone, $b(0)\le b(i)$ for every $i$. Nonconstancy implies that there is some index $m$ with $b(0)<b(m)$: if $b(0)<b(i_1)$ for some index $i_1$ with $b(i_1)\ne b(j_1)$, take $i_1$; otherwise $b(i_1)=b(0)$, and then $b(0)<b(j_1)$. Let $a$ be the least natural number with $a<N$ and $b(0)<b(a)$. Then $0<a<N$. By minimality and monotonicity, for every $i\in I_N$,
 
 $$
-\mathrm{genericChar}(n,\psi_0)(u)
-=
-\psi_0\bigl(\mathrm{supd}(\widetilde u)\bigr).
+i<a\quad\Longleftrightarrow\quad b(0)\not< b(i).
 $$
 
-It is a monoid homomorphism because on unipotent upper-triangular matrices, $\mathrm{supd}(1)=0$ and $\mathrm{supd}(uv)=\mathrm{supd}(u)+\mathrm{supd}(v)$.
+Indeed, if $i<a$, minimality rules out $b(0)<b(i)$. Conversely, if $i\ge a$, monotonicity gives $b(a)\le b(i)$, hence $b(0)<b(i)$.
 
----
+We claim $R_{b_{N,a}}\subseteq R_b$. Let $p\in R_{b_{N,a}}$, and take $i,j\in I_N$ with $b(j)\le b(i)$. We must show $(p-I)_{ij}=0$. If $i<a$, then $b(0)\not<b(i)$; since $b(j)\le b(i)$, we also have $b(0)\not<b(j)$, so $j<a$. Hence both $b_{N,a}(i)$ and $b_{N,a}(j)$ are $0$, and the membership of $p$ in $R_{b_{N,a}}$ gives $(p-I)_{ij}=0$. If instead $i\ge a$, then $b_{N,a}(i)=1$, while $b_{N,a}(j)\in\{0,1\}$, so $b_{N,a}(j)\le b_{N,a}(i)$; again membership gives $(p-I)_{ij}=0$. Thus $p\in R_b$.
 
-## D11. `GlobalTheory.FiniteGL.genericChar_apply`
+Since $w$ is fixed by $R_b$, it is fixed by the smaller group $R_{b_{N,a}}$. The two-block hypothesis then gives $w=0$. Therefore $\rho$ is cuspidal. $\square$
 
-Parameters: implicit $k:\mathsf{Type}$ with `[Field k]` and `[Fintype k]`; explicit $n:\mathbb N$; explicit $\psi_0:\mathrm{AddChar}\,k\,\mathbb C$; explicit $u:\mathrm{uniSub}(k,n)$.
+<!-- lean: GlobalTheory.FiniteGL.not_isCuspidal_trivial -->
+**Theorem 2 (The trivial representation is not cuspidal).** If $N\ge 2$, then the trivial one-dimensional complex representation of $GL_N(k)$ is not cuspidal.
 
-The statement is
+*Proof.* Suppose it were cuspidal. Take $a=1$, so $0<1<N$. The vector $1\in\mathbb C$ is fixed by every element of $GL_N(k)$, hence by every element of $R_{b_{N,1}}$. The two-block criterion from Theorem 1 would then force $1=0$, a contradiction. $\square$
 
-$$
-\mathrm{genericChar}(n,\psi_0)(u)
-=
-\psi_0\bigl(\mathrm{supd}(\widetilde u)\bigr),
-$$
-
-where $\widetilde u$ is the underlying matrix of $u$ in $\mathrm{GL}(\mathrm{Fin}(n+1),k)$. The proof is by reflexivity.
+## Generic characters and mirabolic induction
 
----
+Fix a finite field $k$ and a natural number $n$. Let $\mathcal M_n$ be the mirabolic subgroup of $GL_{n+1}(k)$ consisting of matrices $h=(h_{ij})$ whose bottom row is $(0,\dots,0,1)$ (that is, $h_{n,j}=1$ for $j=n$ and $h_{n,j}=0$ for $j<n$), and let $\mathcal U_n$ be the subgroup of $\mathcal M_n$ consisting of upper unitriangular matrices (that is, $u_{ii}=1$ for all $i$ and $u_{ij}=0$ for all $j<i$).
 
-## D12. `GlobalTheory.FiniteGL.genericLine`
+For a matrix $A=(a_{ij})$ with indices $0,\dots,n$, define the superdiagonal sum
 
-Parameters: implicit $k:\mathsf{Type}$ with `[Field k]` and `[Fintype k]`; explicit $n:\mathbb N$; explicit $\psi_0:\mathrm{AddChar}\,k\,\mathbb C$.
-
-The definition is the one-dimensional representation
-
 $$
-\mathrm{genericLine}(n,\psi_0):
-\mathrm{Representation}\,\mathbb C\,(\mathrm{uniSub}(k,n))\,\mathbb C.
+\operatorname{supd}(A)=\sum_{i=0}^{n-1} a_{i,i+1}.
 $$
-
-It is obtained by composing the scalar action of $\mathbb C$ on itself with the monoid homomorphism $\mathrm{genericChar}(n,\psi_0)$. Thus $u\in\mathrm{uniSub}(k,n)$ acts on $z\in\mathbb C$ by multiplication by $\mathrm{genericChar}(n,\psi_0)(u)$.
 
----
+For $u\in\mathcal U_n$, write $\operatorname{supd}(u)$ for the superdiagonal sum of its underlying matrix. On the unipotent subgroup one has the additivity
 
-## D13. `GlobalTheory.FiniteGL.genericLine_apply`
-
-Parameters: implicit $k:\mathsf{Type}$ with `[Field k]` and `[Fintype k]`; explicit $n:\mathbb N$; explicit $\psi_0:\mathrm{AddChar}\,k\,\mathbb C$; explicit $u:\mathrm{uniSub}(k,n)$; explicit $z:\mathbb C$.
-
-The statement is
-
 $$
-\mathrm{genericLine}(n,\psi_0)(u)(z)
-=
-\mathrm{genericChar}(n,\psi_0)(u)\cdot z.
+\operatorname{supd}(uv)=\operatorname{supd}(u)+\operatorname{supd}(v)
+\qquad (u,v\in\mathcal U_n).
 $$
-
-It is a simp lemma and holds by reflexivity.
-
----
-
-## D14. `GlobalTheory.FiniteGL.MirabInducedSpace`
 
-Parameters: implicit $k:\mathsf{Type}$ with `[Field k]` and `[Fintype k]`; explicit $n:\mathbb N$; explicit $\psi_0:\mathrm{AddChar}\,k\,\mathbb C$.
+Let $\alpha:k\to\mathbb C^\times$ be an additive character, meaning $\alpha(x+y)=\alpha(x)\alpha(y)$ and $\alpha(0)=1$.
 
-This is an abbreviation for the $\mathbb C$-submodule of functions
+<!-- lean: GlobalTheory.FiniteGL.genericChar -->
+**Definition 5 (Generic character).** Define a multiplicative character
 
 $$
-\mathrm{mirabSub}(k,n)\to\mathbb C
+\chi_{n,\alpha}:\mathcal U_n\to\mathbb C^\times
 $$
 
-given by
+by
 
 $$
-\mathrm{MirabInducedSpace}(n,\psi_0)
-=
-\mathrm{Representation.coindV}\bigl((\mathrm{uniSub}(k,n)).\mathrm{subtype},\,
-\mathrm{genericLine}(n,\psi_0)\bigr).
+\chi_{n,\alpha}(u)=\alpha\bigl(\operatorname{supd}(u)\bigr).
 $$
 
-By D15, it consists exactly of those functions $f$ satisfying
+This is a homomorphism because the superdiagonal sum is additive on $\mathcal U_n$ and $\alpha$ is additive.
 
-$$
-f(ux)=\mathrm{genericChar}(n,\psi_0)(u)\,f(x)
-$$
-
-for all $u\in\mathrm{uniSub}(k,n)$ and $x\in\mathrm{mirabSub}(k,n)$.
-
----
-
-## D15. `GlobalTheory.FiniteGL.mem_mirabInducedSpace`
-
-Parameters: implicit $k:\mathsf{Type}$ with `[Field k]` and `[Fintype k]`; explicit $n:\mathbb N$; explicit $\psi_0:\mathrm{AddChar}\,k\,\mathbb C$; explicit $f:\mathrm{mirabSub}(k,n)\to\mathbb C$.
+<!-- lean: GlobalTheory.FiniteGL.genericChar_apply -->
+**Lemma 4 (Value of the generic character).** For every $u\in\mathcal U_n$,
 
-The statement is
-
 $$
-f\in\mathrm{MirabInducedSpace}(n,\psi_0)
-\iff
-\forall u:\mathrm{uniSub}(k,n),\ \forall x:\mathrm{mirabSub}(k,n),\quad
-f((u:\mathrm{mirabSub}(k,n))x)
-=
-\mathrm{genericChar}(n,\psi_0)(u)\,f(x).
+\chi_{n,\alpha}(u)=\alpha\bigl(\operatorname{supd}(u)\bigr).
 $$
-
-Proof: unfold membership in `Representation.coindV`, simplify the subgroup subtype coercion, and use the defining formula D13 for `genericLine`.
-
----
-
-## D16. `GlobalTheory.FiniteGL.mirabInduced`
-
-Parameters: implicit $k:\mathsf{Type}$ with `[Field k]` and `[Fintype k]`; explicit $n:\mathbb N$; explicit $\psi_0:\mathrm{AddChar}\,k\,\mathbb C$.
-
-The definition is the representation
 
-$$
-\mathrm{mirabInduced}(n,\psi_0):
-\mathrm{Representation}\,\mathbb C\,(\mathrm{mirabSub}(k,n))\,(\mathrm{MirabInducedSpace}(n,\psi_0)),
-$$
+This is the defining formula.
 
-given by
+<!-- lean: GlobalTheory.FiniteGL.genericLine -->
+**Definition 6 (Generic line).** Define a one-dimensional complex representation $L_{n,\alpha}$ of $\mathcal U_n$ on $\mathbb C$ by
 
 $$
-\mathrm{Representation.coind}\bigl((\mathrm{uniSub}(k,n)).\mathrm{subtype},\,
-\mathrm{genericLine}(n,\psi_0)\bigr).
+L_{n,\alpha}(u)z=\chi_{n,\alpha}(u)z,
+\qquad u\in\mathcal U_n,\ z\in\mathbb C.
 $$
-
-It is the representation coinduced from $\mathrm{uniSub}(k,n)$ to $\mathrm{mirabSub}(k,n)$.
 
----
+Thus $\mathcal U_n$ acts by the scalar character $\chi_{n,\alpha}$.
 
-## D17. `GlobalTheory.FiniteGL.mirabInduced_apply`
+<!-- lean: GlobalTheory.FiniteGL.genericLine_apply -->
+**Lemma 5 (Action on the generic line).** For $u\in\mathcal U_n$ and $z\in\mathbb C$,
 
-Parameters: implicit $k:\mathsf{Type}$ with `[Field k]` and `[Fintype k]`; explicit $n:\mathbb N$; explicit $\psi_0:\mathrm{AddChar}\,k\,\mathbb C$; explicit $h,x:\mathrm{mirabSub}(k,n)$; explicit $f:\mathrm{MirabInducedSpace}(n,\psi_0)$.
-
-The statement is
-
 $$
-\bigl(\mathrm{mirabInduced}(n,\psi_0)(h)(f)\bigr)(x)
-=
-f(xh).
+L_{n,\alpha}(u)z=\chi_{n,\alpha}(u)z.
 $$
-
-Here the left side is evaluated as a function $\mathrm{mirabSub}(k,n)\to\mathbb C$, and the right side is the value of $f$ at the product $xh$ in $\mathrm{mirabSub}(k,n)$. It is a simp lemma and holds by reflexivity.
 
----
+This is the defining formula.
 
-## D18. `GlobalTheory.FiniteGL.restrictMirab`
+<!-- lean: GlobalTheory.FiniteGL.MirabInducedSpace -->
+**Definition 7 (Mirabolically induced space).** Let $\operatorname{Ind}_{n,\alpha}$ be the complex vector space of functions $f:\mathcal M_n\to\mathbb C$ satisfying the left equivariance condition
 
-Parameters: implicit $k:\mathsf{Type}$ with `[Field k]` and `[Fintype k]`; explicit $n:\mathbb N$; implicit $V:\mathsf{Type}$ with `[AddCommGroup V]` and `[Module ℂ V]`; explicit $\rho:\mathrm{Representation}\,\mathbb C\,(\mathrm{GL}(\mathrm{Fin}(n+1),k))\,V$.
-
-The definition is the restriction of $\rho$ to the mirabolic subgroup:
-
 $$
-\mathrm{restrictMirab}(n,\rho):
-\mathrm{Representation}\,\mathbb C\,(\mathrm{mirabSub}(k,n))\,V,
+f(u m)=\chi_{n,\alpha}(u)f(m)
+\qquad (u\in\mathcal U_n,\ m\in\mathcal M_n).
 $$
-
-obtained by composing $\rho$ with the inclusion $\mathrm{mirabSub}(k,n)\hookrightarrow \mathrm{GL}(\mathrm{Fin}(n+1),k)$.
 
----
+This is the coinduced space from $\mathcal U_n$ to $\mathcal M_n$ along the generic character.
 
-## D19. `GlobalTheory.FiniteGL.restrictMirab_apply`
+<!-- lean: GlobalTheory.FiniteGL.mem_mirabInducedSpace -->
+**Lemma 6 (Membership in the induced space).** A function $f:\mathcal M_n\to\mathbb C$ belongs to $\operatorname{Ind}_{n,\alpha}$ if and only if
 
-Parameters: implicit $k:\mathsf{Type}$ with `[Field k]` and `[Fintype k]`; explicit $n:\mathbb N$; implicit $V:\mathsf{Type}$ with `[AddCommGroup V]` and `[Module ℂ V]`; explicit $\rho:\mathrm{Representation}\,\mathbb C\,(\mathrm{GL}(\mathrm{Fin}(n+1),k))\,V$; explicit $h:\mathrm{mirabSub}(k,n)$.
-
-The statement is
-
 $$
-\mathrm{restrictMirab}(n,\rho)(h)
-=
-\rho(h),
+f(u m)=\chi_{n,\alpha}(u)f(m)
 $$
-
-where on the right $h$ is regarded as an element of $\mathrm{GL}(\mathrm{Fin}(n+1),k)$. It is a simp lemma and holds by reflexivity.
 
----
+for all $u\in\mathcal U_n$ and $m\in\mathcal M_n$. This is the defining condition.
 
-## D20. `GlobalTheory.FiniteGL.lineRep`
+<!-- lean: GlobalTheory.FiniteGL.mirabInduced -->
+**Definition 8 (Mirabolic induction).** Define a representation $I_{n,\alpha}$ of $\mathcal M_n$ on $\operatorname{Ind}_{n,\alpha}$ by right translation:
 
-Parameters: implicit $G:\mathsf{Type}$ with `[Group G]`; explicit $\chi:G\to^*\mathbb C$.
-
-The definition is the one-dimensional representation
-
 $$
-\mathrm{lineRep}(\chi):
-\mathrm{Representation}\,\mathbb C\,G\,(\mathrm{Fin}\,1\to\mathbb C),
+\bigl(I_{n,\alpha}(h)f\bigr)(m)=f(mh),
+\qquad h,m\in\mathcal M_n,\ f\in\operatorname{Ind}_{n,\alpha}.
 $$
-
-obtained by composing the scalar action of $\mathbb C$ on $\mathrm{Fin}\,1\to\mathbb C$ with $\chi$. Thus $g\in G$ acts on $v$ by multiplication by the scalar $\chi(g)$.
-
----
-
-## D21. `GlobalTheory.FiniteGL.lineRep_apply`
-
-Parameters: implicit $G:\mathsf{Type}$ with `[Group G]`; explicit $\chi:G\to^*\mathbb C$; explicit $g:G$; explicit $v:\mathrm{Fin}\,1\to\mathbb C$.
 
-The statement is
+Right translation preserves the equivariance condition because
 
 $$
-\mathrm{lineRep}(\chi)(g)(v)=\chi(g)\bullet v,
+\bigl(I_{n,\alpha}(h)f\bigr)(um)
+=f(umh)=\chi_{n,\alpha}(u)f(mh)
+=\chi_{n,\alpha}(u)\bigl(I_{n,\alpha}(h)f\bigr)(m).
 $$
 
-where $\bullet$ denotes scalar multiplication on $\mathrm{Fin}\,1\to\mathbb C$. It holds by reflexivity.
+<!-- lean: GlobalTheory.FiniteGL.mirabInduced_apply -->
+**Lemma 7 (Action of mirabolic induction).** For $h,m\in\mathcal M_n$ and $f\in\operatorname{Ind}_{n,\alpha}$,
 
----
-
-## D22. `GlobalTheory.FiniteGL.lineRep_isIrreducible`
-
-Parameters: implicit $G:\mathsf{Type}$ with `[Group G]`; explicit $\chi:G\to^*\mathbb C$.
-
-The statement is
-
 $$
-(\mathrm{lineRep}(\chi)).\mathrm{IsIrreducible}.
+\bigl(I_{n,\alpha}(h)f\bigr)(m)=f(mh).
 $$
-
-Proof: the vector space $\mathrm{Fin}\,1\to\mathbb C$ is one-dimensional over $\mathbb C$, hence its submodule lattice is simple. Using the equivalence between subrepresentations and invariant submodules, every subrepresentation has underlying submodule either $0$ or the whole space. The bottom and top subrepresentations are distinct. Injectivity of the map from subrepresentations to submodules then shows every subrepresentation is bottom or top, so the representation is irreducible.
-
----
 
-## D23. `GlobalTheory.FiniteGL.signGL₂`
+This is the defining formula.
 
-No parameters.
+<!-- lean: GlobalTheory.FiniteGL.restrictMirab -->
+**Definition 9 (Restriction to the mirabolic subgroup).** If $V$ is a complex vector space and $\rho$ is a representation of $GL_{n+1}(k)$ on $V$, define $\rho|_{\mathcal M_n}$ to be the restriction of $\rho$ to the subgroup $\mathcal M_n\subseteq GL_{n+1}(k)$.
 
-The definition is a monoid homomorphism
+<!-- lean: GlobalTheory.FiniteGL.restrictMirab_apply -->
+**Lemma 8 (Restricted action).** For $h\in\mathcal M_n$,
 
 $$
-\mathrm{signGL}_2:\mathrm{GL}(\mathrm{Fin}\,2,\mathbb Z/2\mathbb Z)\to^*\mathbb C.
+\rho|_{\mathcal M_n}(h)=\rho(h),
 $$
 
-For $g\in\mathrm{GL}_2(\mathbb F_2)$, let $\sigma_g$ be the permutation of the four vectors $\mathrm{Fin}\,2\to\mathbb Z/2\mathbb Z$ induced by the natural action of $g$. Then
+where $h$ on the right is viewed as an element of $GL_{n+1}(k)$. This is the defining formula.
 
-$$
-\mathrm{signGL}_2(g)
-=
-(\mathrm{sign}(\sigma_g):\mathbb Z)\text{ cast to }\mathbb C.
-$$
-
-Thus the values are $\pm1$ in $\mathbb C$.
-
----
-
-## D24. `GlobalTheory.FiniteGL.transvGL₂`
-
-No parameters.
+## Line representations and the sign example
 
-The definition is the element of $\mathrm{GL}(\mathrm{Fin}\,2,\mathbb Z/2\mathbb Z)$ whose underlying matrix is
+<!-- lean: GlobalTheory.FiniteGL.lineRep -->
+**Definition 10 (Line representation).** Let $G$ be a group and let $\lambda:G\to\mathbb C^\times$ be a multiplicative character. Define a complex representation $\Lambda_\lambda$ of $G$ on the one-dimensional coordinate space $\mathbb C^{\{1\}}$ by scalar multiplication:
 
 $$
-\begin{pmatrix}1&1\\0&1\end{pmatrix}.
+\Lambda_\lambda(g)z=\lambda(g)z.
 $$
 
-Over $\mathbb F_2$, this matrix is its own inverse; the unit structure is verified by decision.
+Under the identification of functions on a singleton with complex numbers, this is a one-dimensional representation.
 
----
+<!-- lean: GlobalTheory.FiniteGL.lineRep_apply -->
+**Lemma 9 (Action of a line representation).** For $g\in G$ and $z\in\mathbb C^{\{1\}}$,
 
-## D25. `GlobalTheory.FiniteGL.signGL₂_transv`
-
-No parameters.
-
-The statement is
-
 $$
-\mathrm{signGL}_2(\mathrm{transvGL}_2)=-1.
+\Lambda_\lambda(g)z=\lambda(g)z.
 $$
 
-Proof: the permutation of the four vectors induced by $\mathrm{transvGL}_2$ has sign $-1$; this is checked by decision. Unfolding $\mathrm{signGL}_2$ and simplifying gives the result.
+This is the defining formula.
 
----
+<!-- lean: GlobalTheory.FiniteGL.lineRep_isIrreducible -->
+**Theorem 3 (Line representations are irreducible).** For every group $G$ and every multiplicative character $\lambda:G\to\mathbb C^\times$, the representation $\Lambda_\lambda$ is irreducible.
 
-## D26. `GlobalTheory.FiniteGL.signGL₂_cuspidal`
+*Proof.* The underlying complex vector space is one-dimensional. A one-dimensional vector space over a field has exactly two subspaces: the zero subspace and the whole space. Since subrepresentations correspond to invariant subspaces, the only subrepresentations are $0$ and the whole space. Hence $\Lambda_\lambda$ is irreducible. $\square$
 
-No parameters.
+Let $\mathbb F_2$ be the field with two elements.
 
-The statement is
+<!-- lean: GlobalTheory.FiniteGL.signGL₂ -->
+**Definition 11 (Sign character of $GL_2(\mathbb F_2)$).** The group $GL_2(\mathbb F_2)$ acts on the four-element vector space $\mathbb F_2^2$, hence permutes its four vectors. Define
 
 $$
-(\mathrm{lineRep}(\mathrm{signGL}_2)).\mathrm{IsIrreducible}
-\;\land\;
-\mathrm{IsCuspidal}(\mathrm{lineRep}(\mathrm{signGL}_2)).
+\sigma:GL_2(\mathbb F_2)\to\mathbb C^\times
 $$
 
-Here the cuspidality predicate is with $k=\mathbb Z/2\mathbb Z$, $N=2$, and $V=\mathrm{Fin}\,1\to\mathbb C$.
+by letting $\sigma(g)$ be the sign of this permutation, viewed as an element of $\{1,-1\}\subseteq\mathbb C^\times$.
 
-Proof: the first conjunct is D22. For cuspidality, use D8. Let $a$ satisfy $0<a<2$; then $a=1$. Take a vector $v$ fixed by $\mathrm{unipRadical}(\mathbb Z/2\mathbb Z,\mathrm{twoBlocks}(2,1))$. The matrix $\mathrm{transvGL}_2$ lies in this radical; this is checked using D5 and finite case analysis. Therefore
+<!-- lean: GlobalTheory.FiniteGL.transvGL₂ -->
+**Definition 12 (The transvection).** Let
 
 $$
-\mathrm{lineRep}(\mathrm{signGL}_2)(\mathrm{transvGL}_2)(v)=v.
+\tau=\begin{pmatrix}1&1\\[2pt]0&1\end{pmatrix}\in GL_2(\mathbb F_2).
 $$
-
-By D21 and D25, the left side is $-v$. Hence $-v=v$, so $2v=0$, and over $\mathbb C$ this gives $v=0$. Thus D8 applies and the representation is cuspidal.
-
----
-
-## D27. `GlobalTheory.Published.CuspidalExists`
 
-No parameters. It is the proposition:
+This matrix is invertible over $\mathbb F_2$.
 
-$$
-\forall (k:\mathsf{Type})\ [\mathrm{Field}(k)]\ [\mathrm{Fintype}(k)]\ (n:\mathbb N),\quad
-\exists (d:\mathbb N)\ (\rho:\mathrm{Representation}\,\mathbb C\,(\mathrm{GL}(\mathrm{Fin}(n+1),k))\,(\mathrm{Fin}\,d\to\mathbb C)),
-$$
-
-such that
+<!-- lean: GlobalTheory.FiniteGL.signGL₂_transv -->
+**Lemma 10 (Sign of the transvection).** One has
 
 $$
-\rho.\mathrm{IsIrreducible}\ \land\ \mathrm{IsCuspidal}(\rho).
+\sigma(\tau)=-1.
 $$
-
-The cuspidality predicate is taken with the same $k$ and with $N=n+1$.
-
----
-
-## D28. `GlobalTheory.Published.CuspidalRestrictsToInduced`
 
-No parameters. It is the proposition:
+*Proof.* On $\mathbb F_2^2$, the matrix $\tau$ sends $(x,y)$ to $(x+y,y)$. It fixes $(0,0)$ and $(1,0)$, and swaps $(0,1)$ with $(1,1)$. Thus the induced permutation is a single transposition, whose sign is $-1$. $\square$
 
-$$
-\forall (k:\mathsf{Type})\ [\mathrm{Field}(k)]\ [\mathrm{Fintype}(k)]\ (n:\mathbb N)\ (\psi_0:\mathrm{AddChar}\,k\,\mathbb C),
-$$
+<!-- lean: GlobalTheory.FiniteGL.signGL₂_cuspidal -->
+**Theorem 4 (The sign representation is cuspidal).** The line representation $\Lambda_\sigma$ of $GL_2(\mathbb F_2)$ is irreducible and cuspidal.
 
-if $\psi_0\ne 1$ (i.e. $\psi_0$ is nontrivial), then for every
+*Proof.* Irreducibility follows from Theorem 3. For cuspidality, use Theorem 1 with $N=2$. The only integer $a$ with $0<a<2$ is $a=1$. Let $w\in\mathbb C$ be fixed by every element of $R_{b_{2,1}}$. The transvection $\tau$ lies in $R_{b_{2,1}}$, because
 
 $$
-V:\mathsf{Type}\quad [\mathrm{AddCommGroup}(V)]\ [\mathrm{Module}\,\mathbb C\,V]\ [\mathrm{FiniteDimensional}\,\mathbb C\,V]
+\tau-I=\begin{pmatrix}0&1\\0&0\end{pmatrix},
 $$
 
-and every
+and its only nonzero entry is at position $(0,1)$, where $b_{2,1}(1)=1\le b_{2,1}(0)=0$ is false. Since $w$ is fixed by the radical,
 
 $$
-\rho:\mathrm{Representation}\,\mathbb C\,(\mathrm{GL}(\mathrm{Fin}(n+1),k))\,V,
+w=\Lambda_\sigma(\tau)w=\sigma(\tau)w=-w.
 $$
-
-if $\rho.\mathrm{IsIrreducible}$ and $\mathrm{IsCuspidal}(\rho)$, then
 
-$$
-\mathrm{Nonempty}\bigl((\mathrm{restrictMirab}(n,\rho)).\mathrm{Equiv}(\mathrm{mirabInduced}(n,\psi_0))\bigr).
-$$
+Thus $2w=0$, and since the complex numbers have characteristic $0$, $w=0$. Therefore the two-block criterion gives cuspidality. $\square$
 
-Thus the restriction of such an irreducible cuspidal representation to the mirabolic subgroup is isomorphic (as a representation of that subgroup) to the mirabolically induced representation built from the nontrivial additive character $\psi_0$.
+## Published propositions
 
----
+The final three definitions formulate propositions without proving them in this module.
 
-## D29. `GlobalTheory.Published.CuspidalMirabolic`
+<!-- lean: GlobalTheory.Published.CuspidalExists -->
+**Definition 13 (Existence of cuspidal representations).** This is the proposition asserting that for every finite field $k$ and every natural number $n$, there exist a natural number $d$ and an irreducible cuspidal complex representation of $GL_{n+1}(k)$ on $\mathbb C^d$.
 
-No parameters. It is the proposition
+<!-- lean: GlobalTheory.Published.CuspidalRestrictsToInduced -->
+**Definition 14 (Cuspidal restrictions are mirabolically induced).** This is the proposition asserting that for every finite field $k$, every natural number $n$, every nontrivial additive character $\alpha:k\to\mathbb C^\times$, and every finite-dimensional complex representation $\rho$ of $GL_{n+1}(k)$ that is irreducible and cuspidal, the restriction $\rho|_{\mathcal M_n}$ is equivalent to the mirabolic induced representation $I_{n,\alpha}$ (that is, there exists an intertwining linear equivalence between them).
 
-$$
-\mathrm{CuspidalExists}\ \land\ \mathrm{CuspidalRestrictsToInduced}.
-$$
+<!-- lean: GlobalTheory.Published.CuspidalMirabolic -->
+**Definition 15 (The cuspidal–mirabolic statement).** This is the proposition given by the conjunction of the two preceding propositions: that irreducible cuspidal representations exist, and that every irreducible cuspidal representation restricts to a mirabolic induced representation.

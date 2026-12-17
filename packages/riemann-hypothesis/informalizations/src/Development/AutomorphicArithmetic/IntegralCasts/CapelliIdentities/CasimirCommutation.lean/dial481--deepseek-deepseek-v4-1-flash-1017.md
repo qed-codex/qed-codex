@@ -1,119 +1,245 @@
 ---
 module: "src/Development/AutomorphicArithmetic/IntegralCasts/CapelliIdentities/CasimirCommutation.lean"
-declarations: ["UpperTheory.Reformulated.B.CasimirCommutation.casComm_casK_comm"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "92a6e56959677fc91bbbd4bf1377467be03e9ddb7c95560140927d42cb7a2f75", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module contains a single theorem in the namespace `UpperTheory.Reformulated.B.CasimirCommutation`. There are no module-level variables, assumptions, notation declarations, or noncomputable definitions. In the theorem statement, the ring carrier $A$ is a type in `Type` (the basic universe, not an arbitrary universe level). All multiplication is the ring multiplication in $A$.
+The main result is a commutation identity for a Casimir-type element attached to a two-valued labelling and a family of ring elements satisfying a general-linear relation. It states that if two indices have the same label, then the Casimir-type sum commutes with the corresponding entry of the family. The proof is purely algebraic: expand the commutator, apply the general-linear relation to two products, and use the equal labels to cancel four finite sums.
 
-## D1. `UpperTheory.Reformulated.B.CasimirCommutation.casComm_casK_comm`
+Let $R$ be a (not necessarily commutative) ring with identity, let $I=\{0,\ldots,n-1\}$ be a finite index set, and let $\varepsilon:I\to\{\mathrm{false},\mathrm{true}\}$ be a two-valued labelling. Let $E=(E_{ij})_{i,j\in I}$ be a family of elements of $R$.
 
-**Statement.** Let $A$ be a type in `Type` equipped with a ring structure, let $n$ be a natural number, let $\varepsilon : \operatorname{Fin} n \to \mathrm{Bool}$, and let
-
-$$
-E : \operatorname{Fin} n \to \operatorname{Fin} n \to A.
-$$
-
-Assume $E$ satisfies `Formalism.REAL.GlRel E`. Then for all $c,d : \operatorname{Fin} n$, if $\varepsilon c = \varepsilon d$, then
+The family $E$ is said to satisfy the general-linear relation if, for all $i,j,k,l\in I$,
 
 $$
-\texttt{Formalism.REAL.CasK}\ \varepsilon\ E * E\,c\,d
+E_{ij}E_{kl}-E_{kl}E_{ij}
 =
-E\,c\,d * \texttt{Formalism.REAL.CasK}\ \varepsilon\ E.
+\begin{cases}
+E_{il}, & j=k,\\
+0, & j\ne k,
+\end{cases}
+-
+\begin{cases}
+E_{kj}, & l=i,\\
+0, & l\ne i.
+\end{cases}
 $$
 
-In the binder order, $A$, its ring instance, and $n$ are implicit; $\varepsilon$, $E$, the hypothesis `Formalism.REAL.GlRel E`, the indices $c,d$, and the hypothesis $\varepsilon c = \varepsilon d$ are explicit.
+For such a labelling and family, define the Casimir-type sum
 
-**Proof.** Write $E_{ab}=E\,a\,b$. The proof first establishes, for arbitrary $a,b : \operatorname{Fin} n$, the identity
+$$
+K_{\varepsilon}(E)
+=
+\sum_{a\in I}\sum_{b\in I}
+\begin{cases}
+E_{ab}E_{ba}, & \varepsilon(a)=\varepsilon(b),\\
+0, & \varepsilon(a)\ne \varepsilon(b).
+\end{cases}
+$$
+
+<!-- lean: UpperTheory.Reformulated.B.CasimirCommutation.casComm_casK_comm -->
+**Theorem 1 (Casimir commutation).** Let $E$ satisfy the general-linear relation. If $c,d\in I$ satisfy $\varepsilon(c)=\varepsilon(d)$, then
+
+$$
+K_{\varepsilon}(E)E_{cd}=E_{cd}K_{\varepsilon}(E).
+$$
+
+**Proof.** We show that the difference
+
+$$
+K_{\varepsilon}(E)E_{cd}-E_{cd}K_{\varepsilon}(E)
+$$
+
+is zero. By the definition of $K_{\varepsilon}(E)$ and distributivity,
+
+$$
+K_{\varepsilon}(E)E_{cd}-E_{cd}K_{\varepsilon}(E)
+=
+\sum_{\substack{a,b\in I\\ \varepsilon(a)=\varepsilon(b)}}
+\bigl(E_{ab}E_{ba}E_{cd}-E_{cd}E_{ab}E_{ba}\bigr).
+$$
+
+Fix $a,b\in I$. Apply the general-linear relation with $(i,j,k,l)=(b,a,c,d)$. This gives
+
+$$
+E_{ba}E_{cd}-E_{cd}E_{ba}
+=
+\begin{cases}
+E_{bd}, & a=c,\\
+0, & a\ne c,
+\end{cases}
+-
+\begin{cases}
+E_{ca}, & d=b,\\
+0, & d\ne b.
+\end{cases}
+$$
+
+Left multiplying by $E_{ab}$ yields
+
+$$
+E_{ab}E_{ba}E_{cd}-E_{ab}E_{cd}E_{ba}
+=
+E_{ab}
+\begin{cases}
+E_{bd}, & a=c,\\
+0, & a\ne c,
+\end{cases}
+-
+E_{ab}
+\begin{cases}
+E_{ca}, & d=b,\\
+0, & d\ne b.
+\end{cases}
+$$
+
+Now apply the general-linear relation with $(i,j,k,l)=(a,b,c,d)$:
+
+$$
+E_{ab}E_{cd}-E_{cd}E_{ab}
+=
+\begin{cases}
+E_{ad}, & b=c,\\
+0, & b\ne c,
+\end{cases}
+-
+\begin{cases}
+E_{cb}, & d=a,\\
+0, & d\ne a.
+\end{cases}
+$$
+
+Right multiplying by $E_{ba}$ gives
+
+$$
+E_{ab}E_{cd}E_{ba}-E_{cd}E_{ab}E_{ba}
+=
+\begin{cases}
+E_{ad}, & b=c,\\
+0, & b\ne c,
+\end{cases}
+E_{ba}
+-
+\begin{cases}
+E_{cb}, & d=a,\\
+0, & d\ne a,
+\end{cases}
+E_{ba}.
+$$
+
+Adding the two displayed identities cancels the mixed terms $E_{ab}E_{cd}E_{ba}$ and gives
 
 $$
 \begin{aligned}
-E_{ab}E_{ba}E_{cd}-E_{cd}(E_{ab}E_{ba})
+E_{ab}E_{ba}E_{cd}-E_{cd}E_{ab}E_{ba}
 ={}&
-E_{ab}\bigl(\operatorname{if} a=c \operatorname{then} E_{bd} \operatorname{else} 0\bigr)
--E_{ab}\bigl(\operatorname{if} d=b \operatorname{then} E_{ca} \operatorname{else} 0\bigr)\\
+E_{ab}
+\begin{cases}
+E_{bd}, & a=c,\\
+0, & a\ne c,
+\end{cases}
+-
+E_{ab}
+\begin{cases}
+E_{ca}, & d=b,\\
+0, & d\ne b,
+\end{cases}\\
 &+
-\bigl(\operatorname{if} b=c \operatorname{then} E_{ad} \operatorname{else} 0\bigr)E_{ba}
--\bigl(\operatorname{if} d=a \operatorname{then} E_{cb} \operatorname{else} 0\bigr)E_{ba}.
+\begin{cases}
+E_{ad}, & b=c,\\
+0, & b\ne c,
+\end{cases}
+E_{ba}
+-
+\begin{cases}
+E_{cb}, & d=a,\\
+0, & d\ne a,
+\end{cases}
+E_{ba}.
 \end{aligned}
 $$
 
-This is obtained by specializing the hypothesis `Formalism.REAL.GlRel E` at $(b,a,c,d)$ and at $(a,b,c,d)$, rearranging the resulting expressions, and simplifying with noncommutative ring identities.
+Substituting this expression into the double sum and splitting the four terms, the commutator becomes
 
-Next the proof evaluates four conditional double sums. With $S_1,\dots,S_4$ denoting the left-hand sides below, one obtains
+$$
+S_1-S_2+S_3-S_4,
+$$
+
+where
 
 $$
 \begin{aligned}
-S_1
-&=\sum_{a,b}\bigl(\operatorname{if}\varepsilon a=\varepsilon b
-\operatorname{then}E_{ab}(\operatorname{if}a=c\operatorname{then}E_{bd}\operatorname{else}0)
-\operatorname{else}0\bigr)\\
-&=\sum_b \bigl(\operatorname{if}\varepsilon c=\varepsilon b
-\operatorname{then}E_{cb}E_{bd}\operatorname{else}0\bigr),\\[2mm]
-S_2
-&=\sum_{a,b}\bigl(\operatorname{if}\varepsilon a=\varepsilon b
-\operatorname{then}E_{ab}(\operatorname{if}d=b\operatorname{then}E_{ca}\operatorname{else}0)
-\operatorname{else}0\bigr)\\
-&=\sum_a \bigl(\operatorname{if}\varepsilon a=\varepsilon d
-\operatorname{then}E_{ad}E_{ca}\operatorname{else}0\bigr),\\[2mm]
-S_3
-&=\sum_{a,b}\bigl(\operatorname{if}\varepsilon a=\varepsilon b
-\operatorname{then}(\operatorname{if}b=c\operatorname{then}E_{ad}\operatorname{else}0)E_{ba}
-\operatorname{else}0\bigr)\\
-&=\sum_a \bigl(\operatorname{if}\varepsilon a=\varepsilon c
-\operatorname{then}E_{ad}E_{ca}\operatorname{else}0\bigr),\\[2mm]
-S_4
-&=\sum_{a,b}\bigl(\operatorname{if}\varepsilon a=\varepsilon b
-\operatorname{then}(\operatorname{if}d=a\operatorname{then}E_{cb}\operatorname{else}0)E_{ba}
-\operatorname{else}0\bigr)\\
-&=\sum_b \bigl(\operatorname{if}\varepsilon d=\varepsilon b
-\operatorname{then}E_{cb}E_{bd}\operatorname{else}0\bigr).
+S_1&=
+\sum_{\substack{a,b\in I\\ \varepsilon(a)=\varepsilon(b)}}
+E_{ab}
+\begin{cases}
+E_{bd}, & a=c,\\
+0, & a\ne c,
+\end{cases},\\
+S_2&=
+\sum_{\substack{a,b\in I\\ \varepsilon(a)=\varepsilon(b)}}
+E_{ab}
+\begin{cases}
+E_{ca}, & d=b,\\
+0, & d\ne b,
+\end{cases},\\
+S_3&=
+\sum_{\substack{a,b\in I\\ \varepsilon(a)=\varepsilon(b)}}
+\begin{cases}
+E_{ad}, & b=c,\\
+0, & b\ne c,
+\end{cases}
+E_{ba},\\
+S_4&=
+\sum_{\substack{a,b\in I\\ \varepsilon(a)=\varepsilon(b)}}
+\begin{cases}
+E_{cb}, & d=a,\\
+0, & d\ne a,
+\end{cases}
+E_{ba}.
 \end{aligned}
 $$
 
-The evaluations use `Finset.sum_eq_single` to collapse the relevant inner or outer sum to the index forced by the condition, together with `Finset.sum_congr` and simplification of conditionals.
-
-The proof then rewrites
+In $S_1$, only the term with $a=c$ contributes, so
 
 $$
-\texttt{Formalism.REAL.CasK}\ \varepsilon\ E * E_{cd}
--
-E_{cd} * \texttt{Formalism.REAL.CasK}\ \varepsilon\ E
+S_1=\sum_{\substack{b\in I\\ \varepsilon(c)=\varepsilon(b)}} E_{cb}E_{bd}.
 $$
 
-as the double sum
+In $S_2$, only the term with $b=d$ contributes, so
 
 $$
-\sum_{a,b}\bigl(\operatorname{if}\varepsilon a=\varepsilon b
-\operatorname{then}E_{ab}E_{ba}E_{cd}-E_{cd}(E_{ab}E_{ba})
-\operatorname{else}0\bigr),
+S_2=\sum_{\substack{a\in I\\ \varepsilon(a)=\varepsilon(d)}} E_{ad}E_{ca}.
 $$
 
-using the definition of `Formalism.REAL.CasK`, distributivity of sums over multiplication, and splitting on the condition $\varepsilon a=\varepsilon b$. Applying the key identity above inside the sum and separating the four resulting double sums gives
+In $S_3$, only the term with $b=c$ contributes, so
 
 $$
-\sum_{a,b}\bigl(\operatorname{if}\varepsilon a=\varepsilon b
-\operatorname{then}E_{ab}E_{ba}E_{cd}-E_{cd}(E_{ab}E_{ba})
-\operatorname{else}0\bigr)
-=
-S_1-S_2+S_3-S_4.
+S_3=\sum_{\substack{a\in I\\ \varepsilon(a)=\varepsilon(c)}} E_{ad}E_{ca}.
 $$
 
-Finally, the hypothesis $\varepsilon c=\varepsilon d$ makes $S_1=S_4$ and $S_2=S_3$. Hence the right-hand side is zero, so
+In $S_4$, only the term with $a=d$ contributes, so
 
 $$
-\texttt{Formalism.REAL.CasK}\ \varepsilon\ E * E_{cd}
--
-E_{cd} * \texttt{Formalism.REAL.CasK}\ \varepsilon\ E
-=0,
+S_4=\sum_{\substack{b\in I\\ \varepsilon(d)=\varepsilon(b)}} E_{cb}E_{bd}.
 $$
 
-which is equivalent to the desired commutation equality. The final additive cancellation is handled by `abel`.
+Since $\varepsilon(c)=\varepsilon(d)$, the summation conditions in $S_1$ and $S_4$ agree, hence $S_1=S_4$. Likewise, the summation conditions in $S_2$ and $S_3$ agree, hence $S_2=S_3$. Therefore
+
+$$
+S_1-S_2+S_3-S_4=0.
+$$
+
+Thus $K_{\varepsilon}(E)E_{cd}-E_{cd}K_{\varepsilon}(E)=0$, so
+
+$$
+K_{\varepsilon}(E)E_{cd}=E_{cd}K_{\varepsilon}(E).
+$$
+
+This proves the theorem.

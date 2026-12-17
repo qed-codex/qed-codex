@@ -1,397 +1,196 @@
 ---
 module: "src/Development/AutomorphicArithmetic/Foundations/LocalLanglands/IsRecTOfIsRec.lean"
-declarations: ["UpperTheory.Zero.LLC.Toral", "UpperTheory.Zero.LLC.AbConverse"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "4d4022ce0199fc5dcec0dc67c9df614985341ea512741de9a81d8713fb1bb419", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 11, "undecided": 9, "verified": 2, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-This module is a noncomputable section in the namespace `UpperTheory.Zero.LLC`. It opens the ambient namespaces for number fields, Dedekind domains, conjugate self-dual formalism, Galois reciprocity, polynomials, Weil–Deligne representations, local GL representations, local Langlands, and related support notions. It also installs locally, as instances, `GlobalTheory.LocalData.complRel` and `GlobalTheory.LocalData.isLocalField`, so that every adic completion $w.\mathrm{adicCompletion}(E)$ is used as a nonarchimedean local field with its valuation.
+The main result of this module is a refinement of the local Langlands correspondence for $\mathrm{GL}_n$ over a nonarchimedean local field. Assuming the published depth-zero type inertia statement, every ordinary recursive local Langlands correspondence satisfies a stronger list of local laws, called the refined laws. The central idea is to isolate a class of “good” representations, whose cuspidal support consists of characters or of smooth character twists of depth-zero representations when the local field is isomorphic to $\mathbb Q_\ell$, and to add a “type law” describing depth-zero types. The module proves that the ordinary local Langlands laws together with this type law imply the refined laws, and then derives the refined laws from the depth-zero type inertia hypothesis.
 
-All type variables introduced by this module are in `Type` (universe level $0$), not in a universe-polymorphic `Type*`. For D1–D3, $k$ is a type in `Type` equipped with `Field k`, `ValuativeRel k`, `TopologicalSpace k`, and `IsNonarchimedeanLocalField k`. For D4–D11, $E$ and $\Omega$ are types in `Type` with `Field E`, `NumberField E`, `Field Ω`, `Algebra E Ω`, and `IsAlgClosure E Ω`; $A$ is a valuation subring of $\Omega$; $w$ is a height-one spectrum of $\mathcal O_E$; and $h$ is a proof that $A$ is a place over $w$. These are implicit section variables unless a declaration explicitly binds them. We write $w.\mathrm{adicCompletion}(E)$ for the completion of $E$ at $w$. Also `IrrGL k` denotes the sigma-type of irreducible classes for $GL_n(k)$, and for $x\in IrrGL k$, $x.1$ is the dimension $n$.
+## Setting and notation
 
-D1. `UpperTheory.Zero.LLC.GoodCusp`
+Let $k$ be a nonarchimedean local field. Write $\mathcal I(k)$ for the disjoint union, over $n\ge 0$, of isomorphism classes of irreducible smooth complex representations of $\mathrm{GL}_n(k)$. For $x\in\mathcal I(k)$, let $d(x)$ be its dimension $n$, and let $x_{\mathrm{rep}}$ be its underlying representation. A smooth character is a continuous homomorphism $k^\times\to\mathbb C^\times$. For a smooth character $\chi$, let $\operatorname{ofChar}(\chi)\in\mathcal I(k)$ be the corresponding one-dimensional representation of $\mathrm{GL}_1(k)$, and let $x.\mathrm{tw}\chi$ denote the twist of $x$ by $\chi$. Also let $x.\nu(s)$ denote the twist by the real power $|\det|^s$ of the absolute value, for $s\in\mathbb R$.
 
-For $y\in IrrGL(k)$, `GoodCusp(y)` is the proposition that either
+Let $E$ be a number field, $\Omega$ an algebraic closure of $E$, $A\subset\Omega$ a valuation subring, and $\mathfrak p$ a height-one prime of $\mathcal O_E$ lying under $A$, with completion $k = E_{\mathfrak p}$. Write $\mathcal W_{\mathfrak p}$ for the Weil group of $E$ at the place determined by $A$ over $\mathfrak p$, and $\mathcal{WD}_{\mathfrak p}$ for the isomorphism classes of complex Weil–Deligne representations of $\mathcal W_{\mathfrak p}$. A local Artin map is a continuous surjective homomorphism $\alpha:\mathcal W_{\mathfrak p}\to k^\times$ satisfying the usual order, character-factorization, and global compatibility conditions. For $\eta\in\mathcal{WD}_{\mathfrak p}$, write:
+- $\dim(\eta)$ for its dimension;
+- $\eta\otimes|\cdot|^s$ for its real twist;
+- $\eta\otimes\zeta$ for its tensor product with a character $\zeta$;
+- $\eta^\vee$ for its contragredient;
+- $\operatorname{eig}(\eta,\gamma)$ for the multiset of eigenvalues of $\gamma\in\mathcal W_{\mathfrak p}$;
+- $\operatorname{charPol}_\eta(\gamma)$ for the characteristic polynomial;
+- $\operatorname{mono0}(\eta)$ for the assertion that its monodromy is zero;
+- $\operatorname{inePol}_\eta(\gamma)$ for the inertia polynomial, equal to the characteristic polynomial when $\gamma$ lies in the Weil group and equal to $1$ otherwise;
+- $\operatorname{tame}(\eta)$ for tameness, meaning that wild inertia acts trivially;
+- $\operatorname{Irr}(\eta)$ for irreducibility of the underlying Weil–Deligne representation.
 
-$$
-y.1=1,
-$$
+For a smooth character $\zeta$ of the Weil group, $\operatorname{lpOfChar}(\zeta)$ denotes the associated one-dimensional Weil–Deligne representation.
 
-or both of the following hold:
+A cuspidal class $x$ is one whose dimension is positive and whose underlying representation is cuspidal. A multiset $\mathfrak s$ of classes is a cuspidal support for $x$ if the underlying representation has cuspidal support described by $\mathfrak s$; this relation is denoted $\operatorname{HasSupport}(x,\mathfrak s)$. A segment is a cuspidal class together with a positive length. For a correspondence $R$ and a list $\mathfrak l$ of segments, $\operatorname{segSum}(R,\mathfrak l)$ is the sum, over the segments in $\mathfrak l$, of the real twist of $R$ on the first cuspidal member, tensored with the corresponding Steinberg character. A class $x$ has $L$-parameter $\mathfrak l$, written $\operatorname{IsL}(\mathfrak l,x)$, if $x$ is the Langlands quotient/cosocle of the product of irreducibles attached to the segments in $\mathfrak l$.
 
-1. There exists a natural number $g$ with a proof that $g$ is prime, and a continuous ring equivalence
+For $n\ge1$, let $U_1\subset \mathrm{GL}_n(\mathcal O_k)$ be the principal congruence subgroup of matrices congruent to the identity modulo the maximal ideal. Let $\operatorname{fixed}(x_{\mathrm{rep}},U_1)$ denote the space of $U_1$-fixed vectors. For a prime $\ell$, set $\mathrm{Gn}(\ell,n)=\mathrm{GL}_n(\mathbb Z/\ell\mathbb Z)$. A character $\theta$ of $K^\times$ is regular of type $(\ell,n)$ if $\theta^{\ell^i}$ for $i=0,\dots,n-1$ are pairwise distinct. For a place $\mathfrak p'$, $\operatorname{Norm}(\mathfrak p')$ denotes the cardinality of the residue field $\mathcal O_{E'}/\mathfrak p'$. Let $\operatorname{Ine}(A)$ be the inertia subgroup of $\operatorname{Gal}(\Omega/E)$ relative to the valuation subring $A$, and let $\operatorname{ineIncl}$ be its inclusion into the Weil group.
 
-$$
-i:\mathbb Q_g\simeq k.
-$$
+A representation has central character $\omega$ if central scalar matrices act by $\omega$. The contragredient of an irreducible representation $\pi$ is the dual representation on the smooth part of the dual space.
 
-2. There exist $y_0\in IrrGL(k)$, a multiplicative character $\chi:k^\times\to\mathbb C^\times$, and a proof $h_\chi$ that $\chi$ is smooth, such that
+<!-- lean: UpperTheory.Zero.LLC.GoodCusp -->
+**Definition (Good cuspidal type).** For $y\in\mathcal I(k)$, call $y$ a good cuspidal type if either $d(y)=1$, or there exist a prime $\ell$, a continuous field isomorphism $\mathbb Q_\ell\cong k$, a class $y_0\in\mathcal I(k)$, and a smooth character $\chi$ such that $y_0$ has nonzero $U_1$-fixed vectors and $y=y_0.\mathrm{tw}\chi$. Denote this property by $\operatorname{GoodCusp}(y)$.
 
-$$
-\mathrm{fixed}(y_0.\mathrm{rep},\; \mathrm{KOne}(k,\mathrm{Fin}(y_0.1)))\ne \bot
-$$
+<!-- lean: UpperTheory.Zero.LLC.Good -->
+**Definition (Good representation).** A class $x\in\mathcal I(k)$ is good if there exists a cuspidal support multiset $\mathfrak s$ for $x$ such that every member of $\mathfrak s$ is a good cuspidal type. Denote this property by $\operatorname{Good}(x)$.
 
-and
+<!-- lean: UpperTheory.Zero.LLC.Toral -->
+**Definition (Toral representation).** A class $x\in\mathcal I(k)$ is toral if there exists a cuspidal support multiset $\mathfrak s$ for $x$ such that every member of $\mathfrak s$ has dimension $1$. Denote this property by $\operatorname{Toral}(x)$.
 
-$$
-y=y_0.\mathrm{tw}(\chi,h_\chi).
-$$
-
-Here `fixed` is the fixed-vector submodule for the subgroup `KOne`, and `tw` is the twist operation on irreducible local representations.
-
-D2. `UpperTheory.Zero.LLC.Good`
-
-For $x\in IrrGL(k)$, `Good(x)` is the proposition that there exists a multiset $s$ of elements of $IrrGL(k)$ such that
-
-$$
-\mathrm{HasSupport}(x.\mathrm{rep},s)
-$$
-
-and every $y\in s$ satisfies `GoodCusp(y)`.
-
-D3. `UpperTheory.Zero.LLC.Toral`
-
-For $x\in IrrGL(k)$, `Toral(x)` is the proposition that there exists a multiset $s$ of elements of $IrrGL(k)$ such that
+<!-- lean: UpperTheory.Zero.LLC.TypeLaw -->
+**Definition (Type law).** Fix a place $\mathfrak p$, a local field $k=E_{\mathfrak p}$, and a correspondence $R:\mathcal I(k)\to\mathcal{WD}_{\mathfrak p}$. The type law $\operatorname{TypeLaw}(R)$ is the following assertion. For every finite extension $E'/E$ inside $\Omega$, every prime $\ell$, every place $\mathfrak p'$ of $E'$ lying under $A$, every continuous isomorphism $i:\mathbb Q_\ell\to k$, every $n>0$, and every local Artin map $\alpha'$ for $E'$ at $\mathfrak p'$, suppose that the image of $\ell$ in $\mathcal O_{E'}$ is not in $(\mathfrak p')^2$ and that $\operatorname{Norm}(\mathfrak p')=\ell^n$. Let $K$ be a field with a $\mathbb Z/\ell\mathbb Z$-algebra structure and a surjective ring homomorphism $\operatorname{red}:\mathcal O_{E'}\to K$ with kernel $\mathfrak p'$ (so $K\cong \mathcal O_{E'}/\mathfrak p'$), and let $\theta:K^\times\to\mathbb C^\times$ be a regular character of type $(\ell,n)$. Let $\tau$ be a finite-dimensional complex representation of $\mathrm{GL}_n(\mathbb Z/\ell\mathbb Z)$ with cuspidal character $\chi_\tau$ satisfying the following condition: for every $y\in\mathrm{GL}_n(\mathbb Z/\ell\mathbb Z)$ whose characteristic polynomial is irreducible and every $z\in K^\times$ that is a root of that characteristic polynomial,
 
 $$
-\mathrm{HasSupport}(x.\mathrm{rep},s)
+\chi_\tau(y)=(-1)^{n-1}\sum_{j=0}^{n-1}\theta\bigl(z^{\ell^j}\bigr).
 $$
 
-and every $y\in s$ satisfies $y.1=1$. Thus the support consists entirely of one-dimensional irreducibles.
-
-D4. `UpperTheory.Zero.LLC.TypeLaw`
-
-Let $E,\Omega,A,w,h$ be as in Setting, and let
+Let $\pi\in\mathcal I(k)$ be an irreducible smooth representation of $\mathrm{GL}_n(k)$ that inflates from $\tau$ through $i$ (meaning there is a nonzero $\mathbb C$-linear map from the space of $\tau$ to the space of $\pi$ intertwining the reduction-mod-$\ell$ action of $\mathrm{GL}_n(\mathbb Z_\ell)$ on $\tau$ with its action on $\pi$ via $i$). Then $\operatorname{mono0}(R(\pi))$ holds, and for every inertia element $t\in\operatorname{Ine}(A)$ of $E'$, every $u\in\mathcal O_{E'}$, and every $z\in K^\times$ with $\operatorname{red}(u)=z$ and $v(\alpha'(\operatorname{ineIncl}(t))-u)<1$ (where $v$ is the $\mathfrak p'$-adic valuation on the completion $E'_{\mathfrak p'}$),
 
 $$
-rc:IrrGL(w.\mathrm{adicCompletion}(E))\to WD(h).
-$$
-
-The place-over proof $h$ is an explicit parameter of `TypeLaw`; $rc$ is explicit. The proposition `TypeLaw(h,rc)` says the following.
-
-For every type $E'$ in `Type` equipped with `Field E'`, `NumberField E'`, `Algebra E E'`, `Algebra E' Ω`, `IsScalarTower E E' Ω`, and `IsAlgClosure E' Ω`, for every prime $g$, every height-one spectrum $w'$ of $\mathcal O_{E'}$, and every place-over proof $h'$ that $A$ is a place over $w'$, the following holds.
-
-For every continuous ring equivalence
-
-$$
-i:\mathbb Q_g\simeq w.\mathrm{adicCompletion}(E),
-$$
-
-for every positive natural number $n$, if the image of the natural number $g$ in $\mathcal O_{E'}$ is not in $(w'.\mathrm{asIdeal})^2$ and
-
-$$
-\mathrm{normV}(w')=g^n,
-$$
-
-then for every local Artin map
-
-$$
-a':Weil(h')\to (w'.\mathrm{adicCompletion}(E'))^\times
-$$
-
-satisfying `IsLocalArtin(h',a')`, for every type $K$ in `Type` with `Field K` and `Algebra (ZMod g) K`, for every surjective ring homomorphism
-
-$$
-\mathrm{red}:\mathcal O_{E'}\to K
-$$
-
-whose kernel is $w'.\mathrm{asIdeal}$, for every multiplicative character
-
-$$
-\theta:K^\times\to\mathbb C^\times
-$$
-
-satisfying `IsRegularChar(g,n,θ)`, for every finite-dimensional complex representation
-
-$$
-\tau:GL_n(\mathbb Z/g)\to GL(V)
-$$
-
-whose character is cuspidal, and which satisfies the following formula: for every $y\in GL_n(\mathbb Z/g)$ whose characteristic polynomial is irreducible and for every $z\in K^\times$ such that $z$ is a root in $K$ of the characteristic polynomial of $y$,
-
-$$
-\tau.\mathrm{character}(y)
-=(-1)^{n-1}\sum_{j=0}^{n-1}\theta\bigl(z^{g^j}\bigr),
-$$
-
-where the right side is regarded in $\mathbb C$, then for every irreducible smooth representation
-
-$$
-\sigma \text{ of } GL_n(w.\mathrm{adicCompletion}(E))
-$$
-
-such that
-
-$$
-\mathrm{Inflates}\bigl(\sigma.\rho\circ \mathrm{map}(i),\tau\bigr),
-$$
-
-the following two assertions hold:
-
-1. $(rc(\mathrm{cls}(\sigma))).\mathrm{mono0}$.
-2. For every $t\in \mathrm{Ine}_{E'}(A)$, every $x\in\mathcal O_{E'}$, and every $z\in K^\times$ with $\mathrm{red}(x)=z$, if
-
-$$
-\mathrm{Valued.v}\!\left(
-a'(\mathrm{ineIncl}(h',t))
--\mathrm{algebraMap}_{E'}(w'.\mathrm{adicCompletion}(E'))(x)
-\right)<1,
-$$
-
-then
-
-$$
-(rc(\mathrm{cls}(\sigma))).\mathrm{inePol}
-\bigl(\mathrm{restrictScalars}_E(t)\bigr)
+\operatorname{inePol}_{R(\pi)}\bigl(t|_{\operatorname{Gal}(\Omega/E)}\bigr)
 =
-\prod_{j=0}^{n-1}
-\left(X-C\bigl(\theta(z^{g^j})\bigr)\right)
+\prod_{j=0}^{n-1}\bigl(X-\theta(z^{\ell^j})\bigr).
 $$
 
-in $\mathbb C[X]$. Here $t$ is viewed inside $G(E',\Omega)$ and then restricted to an $E$-linear automorphism of $\Omega$.
+<!-- lean: UpperTheory.Zero.LLC.LawsT -->
+**Definition (Refined laws).** Fix a local Artin map $\alpha:\mathcal W_{\mathfrak p}\to k^\times$ and a correspondence $R:\mathcal I(k)\to\mathcal{WD}_{\mathfrak p}$. We say that $R$ satisfies the refined laws for $\alpha$, written $\operatorname{LawsT}(\alpha,R)$, if the following properties hold.
 
-D5. `UpperTheory.Zero.LLC.LawsT`
-
-The ambient place-over proof $h$ is implicit. The structure `LawsT(a,ha,rc)` has explicit parameters
-
-$$
-a:Weil(h)\to (w.\mathrm{adicCompletion}(E))^\times,
-$$
-
-$$
-ha:\mathrm{IsLocalArtin}(h,a),
-$$
+1. For every $x\in\mathcal I(k)$, $\dim R(x)=d(x)$.
+2. For every smooth character $\chi$ of $k^\times$, $R(\operatorname{ofChar}\chi)=\operatorname{lpOfChar}(\chi\circ\alpha)$.
+3. For every list $\mathfrak l$ of segments and every $x\in\mathcal I(k)$, if $\operatorname{IsL}(\mathfrak l,x)$, then $R(x)=\operatorname{segSum}(R,\mathfrak l)$.
+4. For every cuspidal $x\in\mathcal I(k)$, $R(x)$ is irreducible as a Weil–Deligne representation.
+5. For every $x\in\mathcal I(k)$ and every real $s$, $R(x.\nu(s))=R(x)\otimes|\cdot|^s$.
+6. For every $x\in\mathcal I(k)$ with central character $\omega$ and every $\gamma\in\mathcal W_{\mathfrak p}$,
 
 $$
-rc:IrrGL(w.\mathrm{adicCompletion}(E))\to WD(h).
-$$
-
-It is a proposition-valued structure with the following fields, in order.
-
-1. `dim`: for every $x\in IrrGL(w.\mathrm{adicCompletion}(E))$,
-
-$$
-(rc(x)).\mathrm{lpDim}=x.1.
-$$
-
-2. `one`: for every multiplicative character $\chi:(w.\mathrm{adicCompletion}(E))^\times\to\mathbb C^\times$ and every proof $h_\chi$ that $\chi$ is smooth,
-
-$$
-rc(\mathrm{ofChar}(\chi,h_\chi))
+\left\lVert \prod_{\lambda\in\operatorname{eig}(R(x),\gamma)} \lambda \right\rVert
 =
-\mathrm{lpOfChar}\bigl(h,\chi\circ a,ha.\mathrm{smooth}(h_\chi)\bigr).
+\left\lVert \omega(\alpha(\gamma)) \right\rVert .
 $$
 
-3. `langlands`: for every list $l$ of segments of $w.\mathrm{adicCompletion}(E)$ and every $x\in IrrGL(w.\mathrm{adicCompletion}(E))$, if the multiset associated to $l$ is an $L$-parameter for $x.\mathrm{rep}$, i.e.
+7. For every good $x\in\mathcal I(k)$ and every smooth character $\chi$,
 
 $$
-\mathrm{IsL}((l:\mathrm{Multiset}),x.\mathrm{rep}),
+R(x.\mathrm{tw}\chi)=R(x)\otimes R(\operatorname{ofChar}\chi).
 $$
 
-then
+8. For every good $x\in\mathcal I(k)$ with central character $\omega$ and every $\gamma\in\mathcal W_{\mathfrak p}$,
 
 $$
-rc(x)=\mathrm{segSum}(rc,l).
-$$
-
-4. `cusp`: for every $x$, if $x$ is cuspidal, then $rc(x)$ is an irreducible Weil–Deligne representation:
-
-$$
-x.\mathrm{IsCusp}\implies \mathrm{IsIrrWD}(rc(x)).
-$$
-
-5. `nu`: for every $x$ and every real number $s$,
-
-$$
-rc\bigl(x.\mathrm{nu}(s)\bigr)=(rc(x)).\mathrm{lpTw}(s),
-$$
-
-where the real $s$ is coerced to $\mathbb C$ in the argument of $x.\mathrm{nu}$.
-
-6. `absCentral`: for every $x$, every multiplicative character $\omega$ that is a central character of $x.\mathrm{rep}$, and every $\sigma\in Weil(h)$,
-
-$$
-\left\| \prod (rc(x)).\mathrm{eig}(\sigma) \right\|
+\prod_{\lambda\in\operatorname{eig}(R(x),\gamma)} \lambda
 =
-\left\| \omega(a(\sigma)) \right\|,
+\omega(\alpha(\gamma)).
 $$
 
-where the right side is regarded in $\mathbb C$.
+9. For every $n$, every irreducible smooth $\pi$ of $\mathrm{GL}_n(k)$ with good class, and every irreducible smooth $\pi'$ of $\mathrm{GL}_n(k)$ equivalent to the contragredient of $\pi$, one has $R(\pi')=R(\pi)^\vee$.
+10. For all $x,y\in\mathcal I(k)$, if $y$ is good and $R(x)=R(y)$, then $x=y$.
+11. For every good $x\in\mathcal I(k)$, if the space of $U_1$-fixed vectors in $x_{\mathrm{rep}}$ is nonzero, then $R(x)$ is tame.
+12. The type law $\operatorname{TypeLaw}(R)$ holds.
 
-7. `twist`: for every $x$, every smooth multiplicative character $\chi$, and proof $h_\chi$, if $x$ is `Good`, then
+<!-- lean: UpperTheory.Zero.LLC.LawsT.dim -->
+**Lemma (Dimension law).** If $\operatorname{LawsT}(\alpha,R)$ holds, then for every $x\in\mathcal I(k)$,
 
 $$
-rc(x.\mathrm{tw}(\chi,h_\chi))
+\dim R(x)=d(x).
+$$
+
+<!-- lean: UpperTheory.Zero.LLC.LawsT.one -->
+**Lemma (Character law).** If $\operatorname{LawsT}(\alpha,R)$ holds, then for every smooth character $\chi$ of $k^\times$,
+
+$$
+R(\operatorname{ofChar}\chi)=\operatorname{lpOfChar}(\chi\circ\alpha).
+$$
+
+<!-- lean: UpperTheory.Zero.LLC.LawsT.langlands -->
+**Lemma (Langlands parameter law).** If $\operatorname{LawsT}(\alpha,R)$ holds, then for every list $\mathfrak l$ of segments and every $x\in\mathcal I(k)$, if $\mathfrak l$ is an $L$-parameter for $x$, then
+
+$$
+R(x)=\operatorname{segSum}(R,\mathfrak l).
+$$
+
+<!-- lean: UpperTheory.Zero.LLC.LawsT.cusp -->
+**Lemma (Cuspidal law).** If $\operatorname{LawsT}(\alpha,R)$ holds, then for every cuspidal $x\in\mathcal I(k)$, the Weil–Deligne representation $R(x)$ is irreducible.
+
+<!-- lean: UpperTheory.Zero.LLC.LawsT.nu -->
+**Lemma (Real twist law).** If $\operatorname{LawsT}(\alpha,R)$ holds, then for every $x\in\mathcal I(k)$ and every real $s$,
+
+$$
+R(x.\nu(s))=R(x)\otimes|\cdot|^s.
+$$
+
+<!-- lean: UpperTheory.Zero.LLC.LawsT.absCentral -->
+**Lemma (Absolute central character law).** If $\operatorname{LawsT}(\alpha,R)$ holds, then for every $x\in\mathcal I(k)$ with central character $\omega$ and every $\gamma\in\mathcal W_{\mathfrak p}$,
+
+$$
+\left\lVert \prod_{\lambda\in\operatorname{eig}(R(x),\gamma)} \lambda \right\rVert
 =
-(rc(x)).\mathrm{lpChar}\bigl(rc(\mathrm{ofChar}(\chi,h_\chi))\bigr).
+\left\lVert \omega(\alpha(\gamma)) \right\rVert .
 $$
 
-8. `central`: for every $x$ and every central character $\omega$ of $x.\mathrm{rep}$, if $x$ is `Good`, then for every $\sigma\in Weil(h)$,
+<!-- lean: UpperTheory.Zero.LLC.LawsT.twist -->
+**Lemma (Twisting good representations).** If $\operatorname{LawsT}(\alpha,R)$ holds, then for every good $x\in\mathcal I(k)$ and every smooth character $\chi$,
 
 $$
-\prod (rc(x)).\mathrm{eig}(\sigma)=\omega(a(\sigma))
+R(x.\mathrm{tw}\chi)=R(x)\otimes R(\operatorname{ofChar}\chi).
 $$
 
-in $\mathbb C$.
-
-9. `dual`: for every $n$, every pair $\pi,\pi'$ of irreducible representations of $GL_n(w.\mathrm{adicCompletion}(E))$, if $\mathrm{cls}(\pi)$ is `Good` and $\pi'$ is equivalent to the contragredient of $\pi$, then
-
-$$
-rc(\mathrm{cls}(\pi'))=(rc(\mathrm{cls}(\pi))).\mathrm{lpDual}.
-$$
-
-10. `inj`: for every $x,y\in IrrGL(w.\mathrm{adicCompletion}(E))$, if $y$ is `Good` and $rc(x)=rc(y)$, then $x=y$.
-
-11. `depth`: for every $x$, if $x$ is `Good` and
+<!-- lean: UpperTheory.Zero.LLC.LawsT.central -->
+**Lemma (Central character on good representations).** If $\operatorname{LawsT}(\alpha,R)$ holds, then for every good $x\in\mathcal I(k)$ with central character $\omega$ and every $\gamma\in\mathcal W_{\mathfrak p}$,
 
 $$
-\mathrm{fixed}\bigl(x.\mathrm{rep},\mathrm{KOne}(w.\mathrm{adicCompletion}(E),\mathrm{Fin}(x.1))\bigr)\ne\bot,
-$$
-
-then $rc(x)$ is tame, i.e. `IsTameWD(rc(x))`.
-
-12. `type`: `TypeLaw(h,rc)`.
-
-D6. `UpperTheory.Zero.LLC.IsRecT`
-
-The place-over proof $h$ is explicit; $rc$ is explicit. For
-
-$$
-rc:IrrGL(w.\mathrm{adicCompletion}(E))\to WD(h),
-$$
-
-`IsRecT(h,rc)` is the proposition that there exist
-
-$$
-a:Weil(h)\to (w.\mathrm{adicCompletion}(E))^\times
-$$
-
-and a proof
-
-$$
-ha:\mathrm{IsLocalArtin}(h,a)
-$$
-
-such that `LawsT(a,ha,rc)` holds.
-
-D7. `UpperTheory.Zero.LLC.RecTExists`
-
-`RecTExists` is the proposition that for every $E,\Omega$ in `Type` with
-`Field E`, `NumberField E`, `Field Ω`, `Algebra E Ω`, `IsAlgClosure E Ω`, for every valuation subring $A$ of $\Omega$, every height-one spectrum $w$ of $\mathcal O_E$, and every place-over proof $h$ that $A$ is a place over $w$, there exists
-
-$$
-rc:IrrGL(w.\mathrm{adicCompletion}(E))\to WD(h)
-$$
-
-such that `IsRecT(h,rc)` holds.
-
-D8. `UpperTheory.Zero.LLC.RecTUnique`
-
-`RecTUnique` is the proposition that for every such $E,\Omega,A,w,h$ and every pair
-
-$$
-rc,rc':IrrGL(w.\mathrm{adicCompletion}(E))\to WD(h),
-$$
-
-if both `IsRecT(h,rc)` and `IsRecT(h,rc')` hold, then for every $x\in IrrGL(w.\mathrm{adicCompletion}(E))$, if $x$ is `Good`, then
-
-$$
-rc(x)=rc'(x).
-$$
-
-Thus uniqueness is asserted only on the `Good` part.
-
-D9. `UpperTheory.Zero.LLC.AbConverse`
-
-The ambient $h$ is implicit. For
-
-$$
-y\in WD(h),\qquad x\in IrrGL(w.\mathrm{adicCompletion}(E)),
-$$
-
-`AbConverse(y,x)` is the proposition that for every family
-
-$$
-\xi:\mathrm{Fin}(x.1)\to (Weil(h)\to\mathbb C^\times)
-$$
-
-of multiplicative characters, if for every $t\in \mathrm{Ine}_{E}(A)$,
-
-$$
-y.\mathrm{charPol}(\mathrm{ineIncl}(h,t))
+\prod_{\lambda\in\operatorname{eig}(R(x),\gamma)} \lambda
 =
-\prod_{j\in \mathrm{Fin}(x.1)}
-\left(X-C\bigl(\xi_j(\mathrm{ineIncl}(h,t))\bigr)\right)
+\omega(\alpha(\gamma)).
 $$
 
-in $\mathbb C[X]$, then `Toral(x)` holds. The product is over all $j\in\mathrm{Fin}(x.1)$, and each $\xi_j$ is evaluated at the element $\mathrm{ineIncl}(h,t)\in Weil(h)$.
-
-D10. `UpperTheory.Zero.LLC.lawsT_of_laws`
-
-For fixed $E,\Omega,A,w,h$, let
+<!-- lean: UpperTheory.Zero.LLC.LawsT.dual -->
+**Lemma (Contragredient law on good representations).** If $\operatorname{LawsT}(\alpha,R)$ holds, then for every $n$, every irreducible smooth representation $\pi$ of $\mathrm{GL}_n(k)$ whose class is good, and every irreducible smooth representation $\pi'$ of $\mathrm{GL}_n(k)$ equivalent to the contragredient of $\pi$, one has
 
 $$
-a:Weil(h)\to (w.\mathrm{adicCompletion}(E))^\times,\qquad
-ha:\mathrm{IsLocalArtin}(h,a),
+R(\pi')=R(\pi)^\vee.
 $$
 
-let $\epsilon$ be an epsilon family for $A$, and let
+<!-- lean: UpperTheory.Zero.LLC.LawsT.depth -->
+**Lemma (Depth-zero good representations are tame).** If $\operatorname{LawsT}(\alpha,R)$ holds, then for every good $x\in\mathcal I(k)$, if the space of $U_1$-fixed vectors in $x_{\mathrm{rep}}$ is nonzero, then $R(x)$ is tame.
+
+<!-- lean: UpperTheory.Zero.LLC.LawsT.type -->
+**Lemma (Type law from refined laws).** If $\operatorname{LawsT}(\alpha,R)$ holds, then $\operatorname{TypeLaw}(R)$ holds.
+
+<!-- lean: UpperTheory.Zero.LLC.IsRecT -->
+**Definition (Refined recursive correspondence).** A correspondence $R:\mathcal I(k)\to\mathcal{WD}_{\mathfrak p}$ is refined recursive if there exists a local Artin map $\alpha:\mathcal W_{\mathfrak p}\to k^\times$ such that $\operatorname{LawsT}(\alpha,R)$ holds. Denote this property by $\operatorname{IsRecT}(R)$.
+
+<!-- lean: UpperTheory.Zero.LLC.RecTExists -->
+**Definition (Existence of refined recursive correspondences).** The assertion $\operatorname{RecTExists}$ states that for every number field $E$, algebraic closure $\Omega$, valuation subring $A\subset\Omega$, and finite place $\mathfrak p$ of $E$ lying under $A$, there exists a correspondence $R:\mathcal I(E_{\mathfrak p})\to\mathcal{WD}_{\mathfrak p}$ satisfying $\operatorname{IsRecT}(R)$.
+
+<!-- lean: UpperTheory.Zero.LLC.RecTUnique -->
+**Definition (Uniqueness on good representations).** The assertion $\operatorname{RecTUnique}$ states that for every such data and any two correspondences $R,R':\mathcal I(E_{\mathfrak p})\to\mathcal{WD}_{\mathfrak p}$ satisfying $\operatorname{IsRecT}$, one has $R(x)=R'(x)$ for every good $x\in\mathcal I(E_{\mathfrak p})$.
+
+<!-- lean: UpperTheory.Zero.LLC.AbConverse -->
+**Definition (Abelian converse condition).** For $\eta\in\mathcal{WD}_{\mathfrak p}$ and $x\in\mathcal I(k)$, the condition $\operatorname{AbConverse}(\eta,x)$ is the following: for every family of characters $\xi_j:\mathcal W_{\mathfrak p}\to\mathbb C^\times$, $j=1,\dots,d(x)$, if for every inertia element $t\in\operatorname{Ine}(A)$ one has
 
 $$
-rc:IrrGL(w.\mathrm{adicCompletion}(E))\to WD(h).
+\operatorname{charPol}_\eta(\operatorname{ineIncl}(t))
+=
+\prod_{j=1}^{d(x)}\bigl(X-\xi_j(\operatorname{ineIncl}(t))\bigr),
 $$
 
-The theorem states: if
+then $x$ is toral.
 
-$$
-H:\mathrm{Laws}(a,ha,\epsilon,rc)
-$$
+<!-- lean: UpperTheory.Zero.LLC.lawsT_of_laws -->
+**Theorem (Ordinary laws plus type law imply refined laws).** Let $\alpha$ be a local Artin map, let $\varepsilon$ be a family of local epsilon factors, and let $R:\mathcal I(k)\to\mathcal{WD}_{\mathfrak p}$ be a correspondence. If $R$ satisfies the ordinary local Langlands laws for $\alpha$ and $\varepsilon$, and if $\operatorname{TypeLaw}(R)$ holds, then $\operatorname{LawsT}(\alpha,R)$ holds.
 
-and
+**Proof.** The refined dimension, character, Langlands, cuspidal, real-twist, twisting, central-character, and contragredient laws are precisely the corresponding components of the ordinary local Langlands laws. The absolute central-character law follows from the central-character law by taking complex absolute values. Injectivity on good representations follows from bijectivity of the ordinary correspondence: if $R(x)=R(y)$, then bijectivity gives $x=y$. The depth-zero tameness law is the forward depth assertion included in the ordinary laws. Finally, the type law is the hypothesis. Hence all twelve components of the refined laws hold. $\square$
 
-$$
-h_T:\mathrm{TypeLaw}(h,rc),
-$$
+<!-- lean: UpperTheory.Zero.LLC.isRecT_of_isRec -->
+**Theorem (Depth-zero type inertia implies refined recursivity).** Assume the published depth-zero type inertia statement, which asserts that every ordinary recursive local Langlands correspondence satisfies the type law above. If $R:\mathcal I(k)\to\mathcal{WD}_{\mathfrak p}$ is a recursive local Langlands correspondence—that is, there exist a local Artin map $\alpha$, an epsilon family $\varepsilon$, Deligne epsilon factors, and the ordinary local Langlands laws—then $R$ is refined recursive. In other words, $\operatorname{IsRec}(R)$ implies $\operatorname{IsRecT}(R)$.
 
-then
-
-$$
-\mathrm{LawsT}(a,ha,rc).
-$$
-
-The proof constructs the fields of `LawsT` one by one. The `dim`, `one`, and `langlands` fields are exactly the corresponding fields of $H$. The `cusp` field takes the forward implication from the equivalence field $H.\mathrm{cusp}(x)$. The `nu` field is the reference theorem `GlobalTheory.LocLanglands.Laws.nu_eq` applied to $H$. The `absCentral` field uses $H.\mathrm{central}(x,\omega,h_\omega,\sigma)$ to rewrite the product of eigenvalues as $\omega(a(\sigma))$, after which the two complex norms are identical. The `twist` field uses $H.\mathrm{twist}$, ignoring the extra `Good` hypothesis. The `central` field uses $H.\mathrm{central}$, ignoring the extra `Good` hypothesis. The `dual` field uses $H.\mathrm{dual}$, again ignoring the extra `Good` hypothesis. The `inj` field is obtained from the injectivity part of $H.\mathrm{bij}$: if $rc(x)=rc(y)$, then $x=y$. The `depth` field takes the forward implication from $H.\mathrm{depth}(x)$. Finally, the `type` field is $h_T$.
-
-D11. `UpperTheory.Zero.LLC.isRecT_of_isRec`
-
-For fixed $E,\Omega,A,w,h$, assume
-
-$$
-h_D:\mathrm{GlobalTheory.Published.DepthZeroTypeInertia}.
-$$
-
-For any
-
-$$
-rc:IrrGL(w.\mathrm{adicCompletion}(E))\to WD(h),
-$$
-
-if
-
-$$
-H:\mathrm{IsRec}(h,rc),
-$$
-
-then
-
-$$
-\mathrm{IsRecT}(h,rc).
-$$
-
-The proof first establishes `TypeLaw(h,rc)`. It unfolds `TypeLaw` and, for each choice of the auxiliary data $E'$, $g$, $w'$, $h'$, $i$, $n$, $a'$, $K$, $\mathrm{red}$, $\theta$, $\tau$, and $\sigma$, applies the hypothesis $h_D$ to those same data and to the given `IsRec(h,rc)` proof $H$; this yields exactly the required conclusion. Next, `IsRec(h,rc)` is unfolded to obtain a local Artin map $a$, a proof $ha$, an epsilon family $\epsilon$, a proof that $\epsilon$ is Deligne, and a proof of `Laws(a,ha,\epsilon,rc)`. Applying D10, `lawsT_of_laws`, to that `Laws` proof and the newly obtained `TypeLaw` proof gives `LawsT(a,ha,rc)`. Hence the existential defining `IsRecT(h,rc)` is satisfied by $a$ and $ha$.
+**Proof.** Let $R$ be recursive, with local Artin map $\alpha$, epsilon family $\varepsilon$, and ordinary local Langlands laws. The depth-zero type inertia hypothesis gives exactly $\operatorname{TypeLaw}(R)$: for every depth-zero type described by the extension $E'$, the prime $\ell$, the place $\mathfrak p'$, the regular character $\theta$, the cuspidal finite representation $\tau$, and the inflated representation $\pi$, the corresponding Weil–Deligne representation has zero monodromy and its inertia polynomial is the stated product. Applying the previous theorem to the ordinary laws and this type law yields $\operatorname{LawsT}(\alpha,R)$. Therefore $R$ is refined recursive. $\square$

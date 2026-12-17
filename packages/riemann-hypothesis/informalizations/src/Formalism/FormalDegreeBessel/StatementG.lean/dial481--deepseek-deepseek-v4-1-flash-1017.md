@@ -1,589 +1,430 @@
 ---
 module: "src/Formalism/FormalDegreeBessel/StatementG.lean"
-declarations: ["Formalism.QuantumDeterminants.herm", "Formalism.QuantumDeterminants.UH", "Formalism.QuantumDeterminants.eI", "Formalism.QuantumDeterminants.wI", "Formalism.QuantumDeterminants.esI", "Formalism.QuantumDeterminants.Hpk", "Formalism.QuantumDeterminants.bvec", "Formalism.QuantumDeterminants.inWb", "Formalism.QuantumDeterminants.Tz", "Formalism.QuantumDeterminants.Nset", "Formalism.QuantumDeterminants.UWset", "Formalism.QuantumDeterminants.Sset", "Formalism.QuantumDeterminants.ell", "Formalism.QuantumDeterminants.psi", "Formalism.QuantumDeterminants.cStd", "Formalism.QuantumDeterminants.fvec", "Formalism.QuantumDeterminants.Zhat", "Formalism.QuantumDeterminants.Dmin", "Formalism.QuantumDeterminants.cmin", "Formalism.QuantumDeterminants.zeta", "Formalism.QuantumDeterminants.GGf", "Formalism.QuantumDeterminants.Gf", "Formalism.QuantumDeterminants.gramVec", "Formalism.QuantumDeterminants.gramM", "Formalism.QuantumDeterminants.UHConj", "Formalism.QuantumDeterminants.UWNormal", "Formalism.QuantumDeterminants.DInv", "Formalism.QuantumDeterminants.GInv", "Formalism.QuantumDeterminants.GFactor", "Formalism.QuantumDeterminants.RevCS", "Formalism.QuantumDeterminants.GGram", "Formalism.QuantumDeterminants.GNonneg"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "038295a6e6dc7dbfdf64e8b9f5e81f76f40ef953721208db35dd06fafeaaa5f4", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 38, "undecided": 6, "verified": 32, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `Formalism.QuantumDeterminants`, opens the `Matrix` namespace, and lies in a noncomputable section. All matrices are over $\mathbb C$. For a matrix $g$, $g^H$ denotes conjugate transpose and $g^{-1}$ matrix inverse. For a vector $z$, $g z$ denotes matrix-vector multiplication. For a complex number $w$, $\operatorname{normSq}(w)=|w|^2$. For $n=2r+k+1$, $\operatorname{Fin}(n)$ denotes the index set $\{0,\dots,n-1\}$, and inequalities between elements of such sets are inequalities of their underlying natural numbers. The identity matrix and zero vector are denoted $1$ and $0$ as appropriate.
+This module constructs a concrete family of complex matrices $H_{k,r}$ that model a reflection form with $k+r$ positive and $r+1$ negative directions, then studies the unitary group preserving this form, an associated unipotent subgroup, and determinant functions built from leading principal minors. The central objects are a real-valued determinant function $G$, a normalized version $\widetilde G$, and a Gram matrix $\Gamma$; the main assertions state group laws, invariance under the product subgroup $\mathcal S_z$, a factorization of $G$ through $\widetilde G$, a reverse Cauchy–Schwarz inequality, a Gram determinant identity for $G$, and nonnegativity of $G$ on the positive cone. The module packages these assertions as proposition-valued definitions rather than as proved theorems.
 
-The only universe-polymorphic ambient type occurs in D1 and D2: there $\iota$ is an arbitrary type in any universe, with a `Fintype` instance; D2 also assumes `DecidableEq ι`. For D3 onward, all types are concrete finite types $\operatorname{Fin}(n)$ or disjoint unions of them. Parameters written in parentheses below are explicit unless stated otherwise; D1 and D2 have implicit type and typeclass parameters, and D7 has an implicit natural-number parameter $m$.
+Throughout, all matrices and vectors are complex, and $A^*$ denotes the conjugate transpose of a matrix $A$. Fix nonnegative integers $k,r$, and put $n=2r+k+1$. Indices are numbered from $0$ to $n-1$.
 
----
-
-## D1. `Formalism.QuantumDeterminants.herm`
-
-Implicit parameters: a universe-polymorphic type $\iota$ with `Fintype ι`. Explicit parameters: a matrix $H:\operatorname{Matrix}(\iota,\iota,\mathbb C)$, and vectors $v,w:\iota\to\mathbb C$. It defines the complex number
+<!-- lean: Formalism.QuantumDeterminants.herm -->
+**Definition 1 (Hermitian pairing).** For a finite index set, a complex matrix $A$, and vectors $x,y$, define
 
 $$
-\operatorname{herm}(H,v,w)=\sum_{i\in\iota}\overline{w_i}\,(Hv)_i
-=\sum_{i\in\iota}\sum_{j\in\iota}\overline{w_i}\,H_{ij}v_j.
+B_A(x,y)=y^* A x.
 $$
 
-No symmetry or invertibility assumptions are made on $H$.
+This is linear in $x$ and conjugate-linear in $y$.
 
----
-
-## D2. `Formalism.QuantumDeterminants.UH`
-
-Implicit parameters: a universe-polymorphic type $\iota$ with `Fintype ι` and `DecidableEq ι`. Explicit parameter: $H:\operatorname{Matrix}(\iota,\iota,\mathbb C)$. It defines the set of matrices
+<!-- lean: Formalism.QuantumDeterminants.UH -->
+**Definition 2 (Unitary set of a matrix).** For a complex matrix $A$, define
 
 $$
-UH(H)=\{g\mid g^H H g=H\}.
+U(A)=\{g:g^* A g=A\}.
 $$
 
-No invertibility condition on $g$ is included in the definition.
-
----
-
-## D3. `Formalism.QuantumDeterminants.eI`
-
-Explicit parameters: natural numbers $k,r$ and $a:\operatorname{Fin}(r)$. It defines
+<!-- lean: Formalism.QuantumDeterminants.eI -->
+**Definition 3 (First block embedding).** For $a=0,\ldots,r-1$, set
 
 $$
-eI(k,r,a)=\langle a\rangle\in\operatorname{Fin}(2r+k+1),
+\alpha(a)=a,
 $$
 
-the embedding of the first $r$ indices into $\operatorname{Fin}(2r+k+1)$.
+viewed as an index in $\{0,\ldots,n-1\}$.
 
----
-
-## D4. `Formalism.QuantumDeterminants.wI`
-
-Explicit parameters: natural numbers $k,r$ and $j:\operatorname{Fin}(k+1)$. It defines
+<!-- lean: Formalism.QuantumDeterminants.wI -->
+**Definition 4 (Middle block embedding).** For $j=0,\ldots,k$, set
 
 $$
-wI(k,r,j)=r+j\in\operatorname{Fin}(2r+k+1),
+\mu(j)=r+j.
 $$
 
-so the image is the middle block of indices from $r$ through $r+k$.
-
----
-
-## D5. `Formalism.QuantumDeterminants.esI`
-
-Explicit parameters: natural numbers $k,r$ and $a:\operatorname{Fin}(r)$. It defines
+<!-- lean: Formalism.QuantumDeterminants.esI -->
+**Definition 5 (Last block embedding).** For $a=0,\ldots,r-1$, set
 
 $$
-esI(k,r,a)=2r+k-a\in\operatorname{Fin}(2r+k+1),
+\sigma(a)=2r+k-a.
 $$
 
-where the subtraction is natural-number subtraction. Thus the first $r$ indices are mapped in reverse order to the right block $2r+k,2r+k-1,\dots,r+k+1$.
-
----
-
-## D6. `Formalism.QuantumDeterminants.Hpk`
-
-Explicit parameters: natural numbers $k,r$. Let $n=2r+k+1$. It defines an $n\times n$ complex matrix $Hpk_{k,r}$ by the following ordered cases for entries $i,j\in\operatorname{Fin}(n)$:
-
-1. if $i<r$ and $i+j=2r+k$, the entry is $1$;
-2. otherwise, if $j<r$ and $i+j=2r+k$, the entry is $1$;
-3. otherwise, if $r\le i\le r+k$ and $i=j$, the entry is $-1$ when $i=r+k$, and $1$ otherwise;
-4. otherwise the entry is $0$.
-
-The conditions are checked in this order.
-
----
-
-## D7. `Formalism.QuantumDeterminants.bvec`
-
-Implicit parameter: $m:\mathbb N$. Explicit parameter: $i:\operatorname{Fin}(m)$. It defines the standard basis vector
+<!-- lean: Formalism.QuantumDeterminants.Hpk -->
+**Definition 6 (Model form).** The matrix $H_{k,r}$ is the $n\times n$ complex matrix with entries
 
 $$
-bvec(i):\operatorname{Fin}(m)\to\mathbb C,\qquad bvec(i)(j)=\delta_{ij}.
-$$
-
-Thus $bvec(i)$ has value $1$ at $i$ and $0$ elsewhere.
-
----
-
-## D8. `Formalism.QuantumDeterminants.inWb`
-
-Explicit parameters: natural numbers $k,r$ and a vector $v:\operatorname{Fin}(2r+k+1)\to\mathbb C$. It defines the proposition
-
-$$
-\operatorname{inWb}(k,r,v):\quad
-\forall i\in\operatorname{Fin}(2r+k+1),\quad
-(i<r\ \text{or}\ r+k<i)\implies v_i=0.
-$$
-
-Thus $v$ is required to vanish on the first $r$ coordinates and on all coordinates greater than $r+k$, so it is supported in the middle block $r,\dots,r+k$.
-
----
-
-## D9. `Formalism.QuantumDeterminants.Tz`
-
-Explicit parameters: natural numbers $k,r$ and a vector $z:\operatorname{Fin}(2r+k+1)\to\mathbb C$. It defines the real number
-
-$$
-T_z=-\operatorname{Re}\!\left(\operatorname{herm}(Hpk_{k,r},z,z)\right).
-$$
-
----
-
-## D10. `Formalism.QuantumDeterminants.Nset`
-
-Explicit parameters: natural numbers $k,r$. Let $n=2r+k+1$. It defines the set $Nset_{k,r}$ of $n\times n$ complex matrices $g$ satisfying all of:
-
-1. $g\in UH(Hpk_{k,r})$;
-2. for every $a:\operatorname{Fin}(r)$ and every $i:\operatorname{Fin}(n)$, if $a\le i$, then
-   
-
-$$
-g_{i,eI(k,r,a)}=\delta_{i,eI(k,r,a)};
-$$
-
-3. for every $i,j:\operatorname{Fin}(n)$, if $r\le j\le r+k$ and $r\le i$, then
-   
-
-$$
-g_{i,j}=\delta_{i,j}.
-$$
-
----
-
-## D11. `Formalism.QuantumDeterminants.UWset`
-
-Explicit parameters: natural numbers $k,r$ and a vector $z:\operatorname{Fin}(2r+k+1)\to\mathbb C$. It defines the set $UWset_{k,r}(z)$ of $n\times n$ complex matrices $g$, where $n=2r+k+1$, satisfying:
-
-1. $g\in UH(Hpk_{k,r})$;
-2. for every $a:\operatorname{Fin}(r)$,
-   
-
-$$
-g\,bvec(eI(k,r,a))=bvec(eI(k,r,a))
-   \quad\text{and}\quad
-   g\,bvec(esI(k,r,a))=bvec(esI(k,r,a));
-$$
-
-3. $g z=z$.
-
----
-
-## D12. `Formalism.QuantumDeterminants.Sset`
-
-Explicit parameters: natural numbers $k,r$ and a vector $z:\operatorname{Fin}(2r+k+1)\to\mathbb C$. It defines
-
-$$
-Sset_{k,r}(z)=\{s\mid \exists h\in UWset_{k,r}(z),\ \exists m\in Nset_{k,r},\ s=h m\}.
-$$
-
-Thus $Sset_{k,r}(z)$ is the product set $UWset_{k,r}(z)\cdot Nset_{k,r}$.
-
----
-
-## D13. `Formalism.QuantumDeterminants.ell`
-
-Explicit parameters: natural numbers $k,r$, a vector $z:\operatorname{Fin}(2r+k+1)\to\mathbb C$, and a matrix $g:\operatorname{Matrix}(\operatorname{Fin}(2r+k+1),\operatorname{Fin}(2r+k+1),\mathbb C)$. It defines
-
-$$
-\ell(k,r,z,g)
-=
-\sum_{a:\operatorname{Fin}(r)}
+(H_{k,r})_{ij}=
 \begin{cases}
-g_{eI(k,r,a),\,eI(k,r,a+1)}, & \text{if } a+1<r,\\
-(gz)_{eI(k,r,a)}, & \text{otherwise}.
+1, & i<r \text{ and } i+j=2r+k,\\
+1, & j<r \text{ and } i+j=2r+k,\\
+1, & r\le i=j\le r+k \text{ and } i\ne r+k,\\
+-1, & i=j=r+k,\\
+0, & \text{otherwise}.
 \end{cases}
 $$
 
-In the first case $a+1$ is understood as the element of $\operatorname{Fin}(r)$ with value $a+1$. When $r=0$, this is the empty sum, equal to $0$.
+Thus $H_{k,r}$ pairs the first $r$ coordinates with the last $r$ coordinates by an anti-diagonal, and has a diagonal middle block with entries $+1$ except for a single $-1$ at index $r+k$.
 
----
+<!-- lean: Formalism.QuantumDeterminants.bvec -->
+**Definition 7 (Standard basis vector).** For $i=0,\ldots,m-1$, let $e_i$ denote the vector with entry $1$ in position $i$ and entries $0$ elsewhere.
 
-## D14. `Formalism.QuantumDeterminants.psi`
-
-Explicit parameters: natural numbers $k,r$, a vector $z:\operatorname{Fin}(2r+k+1)\to\mathbb C$, a complex number $c$, and a matrix $g$. It defines
-
-$$
-\psi(k,r,z,c,g)
-=
-\exp\!\left(i\cdot \operatorname{Re}\!\left(c\,\ell(k,r,z,g)\right)\right),
-$$
-
-where the real part is viewed as a complex number before multiplication by $i$ and exponentiation.
-
----
-
-## D15. `Formalism.QuantumDeterminants.cStd`
-
-No parameters. It defines the complex constant
+<!-- lean: Formalism.QuantumDeterminants.inWb -->
+**Definition 8 (Middle-supported vectors).** A vector $z$ is middle-supported if
 
 $$
-cStd=-2i.
+z_i=0 \quad\text{whenever } i<r \text{ or } i>r+k.
 $$
 
----
+Equivalently, $z$ is supported on the middle block $r,\ldots,r+k$.
 
-## D16. `Formalism.QuantumDeterminants.fvec`
-
-Explicit parameters: natural numbers $k,r$, a vector $z:\operatorname{Fin}(2r+k+1)\to\mathbb C$, and $a:\operatorname{Fin}(r+1)$. It defines the vector $fvec(k,r,z,a):\operatorname{Fin}(2r+k+1)\to\mathbb C$ by
+<!-- lean: Formalism.QuantumDeterminants.Tz -->
+**Definition 9 (The quantity $T$).** For a vector $z$, define
 
 $$
-fvec(k,r,z,a)=
+T_z=-\operatorname{Re} B_{H_{k,r}}(z,z).
+$$
+
+<!-- lean: Formalism.QuantumDeterminants.Nset -->
+**Definition 10 (Unipotent subgroup $\mathcal N_{k,r}$).** The set $\mathcal N_{k,r}$ consists of all $g\in U(H_{k,r})$ such that:
+
+1. for every $a=0,\ldots,r-1$ and every index $i\ge a$,
+
+$$
+g_{i,\alpha(a)}=
 \begin{cases}
-bvec(eI(k,r,a)), & \text{if } a<r,\\
-z, & \text{otherwise}.
+1,& i=\alpha(a),\\
+0,& i\ne \alpha(a);
 \end{cases}
 $$
 
-Since $a:\operatorname{Fin}(r+1)$, the “otherwise” case is $a=r$.
-
----
-
-## D17. `Formalism.QuantumDeterminants.Zhat`
-
-Explicit parameters: natural numbers $k,r$, vectors $z,z':\operatorname{Fin}(2r+k+1)\to\mathbb C$, and a matrix $g:\operatorname{Matrix}(\operatorname{Fin}(2r+k+1),\operatorname{Fin}(2r+k+1),\mathbb C)$. It defines the $(r+1)\times(r+1)$ complex matrix
+2. for every pair of indices $i,j$ with $r\le j\le r+k$ and $i\ge r$,
 
 $$
-\widehat Z_{a,b}
+g_{i,j}=
+\begin{cases}
+1,& i=j,\\
+0,& i\ne j.
+\end{cases}
+$$
+
+Thus $\mathcal N_{k,r}$ is an upper-triangular unipotent block stabilizing the first and middle flags.
+
+<!-- lean: Formalism.QuantumDeterminants.UWset -->
+**Definition 11 (Stabilizer $\mathcal W_z$).** For a vector $z$, define
+
+$$
+\mathcal W_z
 =
-\operatorname{herm}\!\left(
-Hpk_{k,r},
-\,g\,fvec(k,r,z',b),
-\,fvec(k,r,z,a)
-\right),
-\qquad a,b:\operatorname{Fin}(r+1).
+\left\{
+g\in U(H_{k,r}):
+g e_{\alpha(a)}=e_{\alpha(a)},
+\ g e_{\sigma(a)}=e_{\sigma(a)}
+\text{ for all }a=0,\ldots,r-1,
+\ g z=z
+\right\}.
 $$
 
----
+Thus $\mathcal W_z$ fixes both the first and last paired coordinate vectors and fixes $z$.
 
-## D18. `Formalism.QuantumDeterminants.Dmin`
-
-Explicit parameters: natural numbers $k,r$, vectors $z,z'$, a matrix $g$, and an index $l:\operatorname{Fin}(r+2)$. Let $t=l$ be the underlying natural number, so $0\le t\le r+1$. It defines
+<!-- lean: Formalism.QuantumDeterminants.Sset -->
+**Definition 12 (Product set $\mathcal S_z$).** For a vector $z$, define
 
 $$
-Dmin(k,r,z,z',g,l)
+\mathcal S_z
+=
+\{h m: h\in\mathcal W_z,\ m\in\mathcal N_{k,r}\},
+$$
+
+with matrix multiplication.
+
+<!-- lean: Formalism.QuantumDeterminants.ell -->
+**Definition 13 (Linear functional $\ell$).** For a vector $z$ and matrix $g$, define
+
+$$
+\ell_{k,r,z}(g)
+=
+\sum_{a=0}^{r-1} L_a,
+\qquad
+L_a=
+\begin{cases}
+g_{a,a+1}, & a+1<r,\\
+(g z)_a, & a=r-1.
+\end{cases}
+$$
+
+When $r=0$, the sum is empty.
+
+<!-- lean: Formalism.QuantumDeterminants.psi -->
+**Definition 14 (Phase character).** For a complex number $\lambda$, define
+
+$$
+\psi_{k,r,z,\lambda}(g)
+=
+\exp\!\left(i\,\operatorname{Re}\!\bigl(\lambda\,\ell_{k,r,z}(g)\bigr)\right).
+$$
+
+<!-- lean: Formalism.QuantumDeterminants.cStd -->
+**Definition 15 (Standard constant).** Define
+
+$$
+\eta=-2i.
+$$
+
+<!-- lean: Formalism.QuantumDeterminants.fvec -->
+**Definition 16 (Extended vector list).** For $a=0,\ldots,r$, define
+
+$$
+f_{z,a}=
+\begin{cases}
+e_{\alpha(a)}, & a<r,\\
+z, & a=r.
+\end{cases}
+$$
+
+Thus the list is $e_0,e_1,\ldots,e_{r-1},z$.
+
+<!-- lean: Formalism.QuantumDeterminants.Zhat -->
+**Definition 17 (The matrix $Z$).** For vectors $z,z'$ and a matrix $g$, let $Z_{z,z'}(g)$ be the $(r+1)\times(r+1)$ matrix with entries
+
+$$
+(Z_{z,z'}(g))_{a,b}
+=
+B_{H_{k,r}}\!\bigl(g f_{z',b},\, f_{z,a}\bigr),
+\qquad a,b=0,\ldots,r.
+$$
+
+<!-- lean: Formalism.QuantumDeterminants.Dmin -->
+**Definition 18 (Leading principal minors).** For $l=0,\ldots,r+1$, define
+
+$$
+D_l(z,z',g)
 =
 \det\!\left(
-(\widehat Z_{a,b})_{0\le a,b<t}
+(Z_{z,z'}(g))_{i,j=0}^{l-1}
 \right),
 $$
 
-the determinant of the leading $t\times t$ principal submatrix of $\widehat Z$, using the first $t$ indices of $\operatorname{Fin}(r+1)$. For $t=0$, this is the determinant of the empty matrix.
+the leading principal $l\times l$ minor of $Z_{z,z'}(g)$. In particular, $D_0(z,z',g)=1$.
 
----
-
-## D19. `Formalism.QuantumDeterminants.cmin`
-
-Explicit parameters: natural numbers $k,r$, vectors $z,z'$, a matrix $g$, and $a:\operatorname{Fin}(r)$. It defines
+<!-- lean: Formalism.QuantumDeterminants.cmin -->
+**Definition 19 (Minor ratios).** For $a=0,\ldots,r-1$, define
 
 $$
-cmin(k,r,z,z',g,a)
+\kappa_a(z,z',g)
 =
-\frac{
-Dmin(k,r,z,z',g,\text{index }a+1)
-}{
-Dmin(k,r,z,z',g,\text{index }a)
-},
+\frac{D_{a+1}(z,z',g)}{D_a(z,z',g)}.
 $$
 
-where both indices are regarded as elements of $\operatorname{Fin}(r+2)$.
-
----
-
-## D20. `Formalism.QuantumDeterminants.zeta`
-
-Explicit parameters: natural numbers $k,r$, vectors $z,z'$, and a matrix $g$. It defines
+<!-- lean: Formalism.QuantumDeterminants.zeta -->
+**Definition 20 (Final minor ratio).** Define
 
 $$
-\zeta(k,r,z,z',g)
+\zeta(z,z',g)
 =
-\frac{
-Dmin(k,r,z,z',g,\text{index }r+1)
-}{
-Dmin(k,r,z,z',g,\text{index }r)
-},
+\frac{D_{r+1}(z,z',g)}{D_r(z,z',g)}.
 $$
 
-where the numerator index is the last element of $\operatorname{Fin}(r+2)$, with value $r+1$, and the denominator index has value $r$.
-
----
-
-## D21. `Formalism.QuantumDeterminants.GGf`
-
-Explicit parameters: natural numbers $k,r$, vectors $z,z'$, and a matrix $g$. It defines the real number
+<!-- lean: Formalism.QuantumDeterminants.GGf -->
+**Definition 21 (Normalized determinant function).** Define the real number
 
 $$
-GGf(k,r,z,z',g)
+\widetilde G(z,z',g)
 =
-|\zeta(k,r,z,z',g)|^2
+|\zeta(z,z',g)|^2
 -
-T_z\,T_{z'}.
+T_z T_{z'}.
 $$
 
----
-
-## D22. `Formalism.QuantumDeterminants.Gf`
-
-Explicit parameters: natural numbers $k,r$, vectors $z,z'$, and a matrix $g$. It defines the real number
+<!-- lean: Formalism.QuantumDeterminants.Gf -->
+**Definition 22 (Determinant function $G$).** Define the real number
 
 $$
-Gf(k,r,z,z',g)
+G(z,z',g)
 =
-|Dmin(k,r,z,z',g,\text{index }r+1)|^2
+|D_{r+1}(z,z',g)|^2
 -
-T_z\,T_{z'}\,
-|Dmin(k,r,z,z',g,\text{index }r)|^2.
+T_z T_{z'}\,|D_r(z,z',g)|^2.
 $$
 
----
-
-## D23. `Formalism.QuantumDeterminants.gramVec`
-
-Explicit parameters: natural numbers $k,r$, vectors $z,z'$, and a matrix $g$. It defines a function
+<!-- lean: Formalism.QuantumDeterminants.gramVec -->
+**Definition 23 (Gram vectors).** For a combined index in two copies of $\{0,\ldots,r\}$, define
 
 $$
-gramVec(k,r,z,z',g):
-\operatorname{Fin}(r+1)\sqcup\operatorname{Fin}(r+1)
-\to
-(\operatorname{Fin}(2r+k+1)\to\mathbb C)
-$$
-
-by
-
-$$
-gramVec(k,r,z,z',g)(\mathrm{inl}\,a)=fvec(k,r,z,a),
+v_{0,a}=f_{z,a},
 \qquad
-gramVec(k,r,z,z',g)(\mathrm{inr}\,b)=g\,fvec(k,r,z',b).
+v_{1,b}=g f_{z',b}.
 $$
 
----
-
-## D24. `Formalism.QuantumDeterminants.gramM`
-
-Explicit parameters: natural numbers $k,r$, vectors $z,z'$, and a matrix $g$. It defines the complex matrix indexed by
-$\operatorname{Fin}(r+1)\sqcup\operatorname{Fin}(r+1)$ by
+<!-- lean: Formalism.QuantumDeterminants.gramM -->
+**Definition 24 (Gram matrix).** The Gram matrix $\Gamma(z,z',g)$ is the $2(r+1)\times 2(r+1)$ matrix indexed by the two copies of $\{0,\ldots,r\}$, with entries
 
 $$
-gramM(k,r,z,z',g)_{i,j}
+\Gamma_{i,j}(z,z',g)
 =
-\operatorname{herm}\!\left(
-Hpk_{k,r},
-\,gramVec(k,r,z,z',g)(j),
-\,gramVec(k,r,z,z',g)(i)
-\right).
+B_{H_{k,r}}(v_j,v_i).
 $$
 
-This is the Gram matrix of the family $gramVec$ with respect to the form `herm`.
+The order of the arguments is reversed relative to the usual convention: the second vector is placed first in the pairing.
 
----
+The remaining declarations are proposition-valued definitions recording the intended structural properties.
 
-## D25. `Formalism.QuantumDeterminants.UHGroup`
+<!-- lean: Formalism.QuantumDeterminants.UHGroup -->
+**Definition 25 (Group law for $U(A)$).** The proposition states: for every $m$ and every $m\times m$ complex matrix $A$ with $\det A\ne0$, the identity matrix lies in $U(A)$, the set $U(A)$ is closed under matrix multiplication, and every $g\in U(A)$ has $\det g\ne0$ and $g^{-1}\in U(A)$.
 
-This defines the proposition: for every natural number $m$ and every $m\times m$ complex matrix $H$, if $\det H$ is a unit, then
-
-1. the identity matrix belongs to $UH(H)$;
-2. $UH(H)$ is closed under multiplication: if $g,h\in UH(H)$, then $gh\in UH(H)$;
-3. every $g\in UH(H)$ has $\det g$ a unit and $g^{-1}\in UH(H)$.
-
----
-
-## D26. `Formalism.QuantumDeterminants.UHConj`
-
-This defines the proposition: for every natural number $m$, every $\varepsilon:\operatorname{Fin}(m)\to\mathrm{Bool}$, and every $m\times m$ complex matrices $H,P$, if $\det P$ is a unit and
+<!-- lean: Formalism.QuantumDeterminants.UHConj -->
+**Definition 26 (Conjugation to sign forms).** For a sign vector $\varepsilon$ on $\{0,\ldots,m-1\}$, let $J_\varepsilon$ be the diagonal matrix with entries $1$ where $\varepsilon$ is true and $-1$ where $\varepsilon$ is false. Call a matrix $q$ $J_\varepsilon$-unitary if
 
 $$
-P^H\,J_m(\varepsilon)\,P=H,
+q^* J_\varepsilon q=J_\varepsilon.
 $$
 
-where $J_m(\varepsilon)$ is `Formalism.REAL.Jm`, then for every $g$,
+The proposition states: if $\det P\ne0$ and
 
 $$
-g\in UH(H)
-\iff
-\operatorname{inUJ}_\varepsilon(PgP^{-1}),
+P^* J_\varepsilon P=A,
 $$
 
-where $\operatorname{inUJ}_\varepsilon$ is `Formalism.REAL.inUJ`.
-
----
-
-## D27. `Formalism.QuantumDeterminants.HpkFacts`
-
-This defines the proposition: for every natural numbers $k,r$, all of the following hold:
-
-1. $(Hpk_{k,r})^H=Hpk_{k,r}$;
-2. $Hpk_{k,r}\,Hpk_{k,r}=1$;
-3. for all $a,b:\operatorname{Fin}(r)$,
-   
+then for every $g$,
 
 $$
-\operatorname{herm}\!\left(
-   Hpk_{k,r},
-   bvec(eI(k,r,a)),
-   bvec(esI(k,r,b))
-   \right)
-   =
-   \begin{cases}
-   1,&a=b,\\
-   0,&a\ne b;
-   \end{cases}
+g\in U(A)
+\quad\Longleftrightarrow\quad
+P g P^{-1}\text{ is }J_\varepsilon\text{-unitary}.
 $$
 
-4. there exists $\varepsilon:\operatorname{Fin}(2r+k+1)\to\mathrm{Bool}$ such that the number of indices $i$ with $\varepsilon(i)=\text{true}$ is $k+r$, and there exists a matrix $P$ with $\det P$ a unit such that
-   
+<!-- lean: Formalism.QuantumDeterminants.HpkFacts -->
+**Definition 27 (Structural facts for $H_{k,r}$).** The proposition states that for all $k,r$:
+
+1. $H_{k,r}^*=H_{k,r}$;
+2. $H_{k,r}^2=I$;
+3. for all $a,b=0,\ldots,r-1$,
 
 $$
-P^H\,J_{2r+k+1}(\varepsilon)\,P=Hpk_{k,r},
+B_{H_{k,r}}\!\left(e_{\alpha(a)},e_{\sigma(b)}\right)=\delta_{a,b};
 $$
 
-   with $J$ as in `Formalism.REAL.Jm`.
-
----
-
-## D28. `Formalism.QuantumDeterminants.NSubgroup`
-
-This defines the proposition: for every natural numbers $k,r$,
-
-1. the identity matrix belongs to $Nset_{k,r}$;
-2. $Nset_{k,r}$ is closed under multiplication: if $g,h\in Nset_{k,r}$, then $gh\in Nset_{k,r}$;
-3. $Nset_{k,r}$ is closed under inverses: if $g\in Nset_{k,r}$, then $g^{-1}\in Nset_{k,r}$.
-
----
-
-## D29. `Formalism.QuantumDeterminants.EllAdd`
-
-This defines the proposition: for every natural numbers $k,r$ and every vector $z:\operatorname{Fin}(2r+k+1)\to\mathbb C$, if $\operatorname{inWb}(k,r,z)$, then for all $g,h\in Nset_{k,r}$,
+4. there exists a sign vector $\varepsilon$ on $\{0,\ldots,n-1\}$ with exactly $k+r$ true entries and an invertible matrix $P$ such that
 
 $$
-\ell(k,r,z,gh)
+P^* J_\varepsilon P=H_{k,r}.
+$$
+
+<!-- lean: Formalism.QuantumDeterminants.NSubgroup -->
+**Definition 28 ($\mathcal N_{k,r}$ is a subgroup).** The proposition states that for all $k,r$, the set $\mathcal N_{k,r}$ contains the identity, is closed under matrix multiplication, and is closed under inverses.
+
+<!-- lean: Formalism.QuantumDeterminants.EllAdd -->
+**Definition 29 (Additivity of $\ell$).** The proposition states that for every middle-supported $z$ and all $g,h\in\mathcal N_{k,r}$,
+
+$$
+\ell_{k,r,z}(g h)
 =
-\ell(k,r,z,g)+\ell(k,r,z,h).
+\ell_{k,r,z}(g)+\ell_{k,r,z}(h).
 $$
 
----
-
-## D30. `Formalism.QuantumDeterminants.PsiChar`
-
-This defines the proposition: for every natural numbers $k,r$, vector $z:\operatorname{Fin}(2r+k+1)\to\mathbb C$, and complex number $c$, if $\operatorname{inWb}(k,r,z)$, then for every $g\in Nset_{k,r}$,
-
-1. for every $h\in Nset_{k,r}$,
-   
+<!-- lean: Formalism.QuantumDeterminants.PsiChar -->
+**Definition 30 (Character property of $\psi$).** The proposition states that for every middle-supported $z$, every complex $\lambda$, and every $g\in\mathcal N_{k,r}$, one has
 
 $$
-\psi(k,r,z,c,gh)=\psi(k,r,z,c,g)\,\psi(k,r,z,c,h);
+\psi_{k,r,z,\lambda}(g h)
+=
+\psi_{k,r,z,\lambda}(g)\,\psi_{k,r,z,\lambda}(h)
 $$
 
-2. $|\psi(k,r,z,c,g)|=1$.
-
----
-
-## D31. `Formalism.QuantumDeterminants.UWNormal`
-
-This defines the proposition: for every natural numbers $k,r$ and vector $z:\operatorname{Fin}(2r+k+1)\to\mathbb C$, if $\operatorname{inWb}(k,r,z)$, then for every $h\in UWset_{k,r}(z)$ and every $g\in Nset_{k,r}$,
+for all $h\in\mathcal N_{k,r}$, and
 
 $$
-h g h^{-1}\in Nset_{k,r}
+|\psi_{k,r,z,\lambda}(g)|=1.
+$$
+
+<!-- lean: Formalism.QuantumDeterminants.UWNormal -->
+**Definition 31 (Normalization by $\mathcal W_z$).** The proposition states that for every middle-supported $z$, every $h\in\mathcal W_z$, and every $g\in\mathcal N_{k,r}$,
+
+$$
+h g h^{-1}\in\mathcal N_{k,r}
 $$
 
 and
 
 $$
-\ell(k,r,z,hgh^{-1})=\ell(k,r,z,g).
+\ell_{k,r,z}(h g h^{-1})=\ell_{k,r,z}(g).
 $$
 
----
+<!-- lean: Formalism.QuantumDeterminants.SGroup -->
+**Definition 32 ($\mathcal S_z$ is a subgroup).** The proposition states that for every middle-supported $z$, the set $\mathcal S_z$ contains the identity, is closed under matrix multiplication, and is closed under inverses.
 
-## D32. `Formalism.QuantumDeterminants.SGroup`
-
-This defines the proposition: for every natural numbers $k,r$ and vector $z:\operatorname{Fin}(2r+k+1)\to\mathbb C$, if $\operatorname{inWb}(k,r,z)$, then
-
-1. the identity matrix belongs to $Sset_{k,r}(z)$;
-2. $Sset_{k,r}(z)$ is closed under multiplication: if $s,t\in Sset_{k,r}(z)$, then $st\in Sset_{k,r}(z)$;
-3. $Sset_{k,r}(z)$ is closed under inverses: if $s\in Sset_{k,r}(z)$, then $s^{-1}\in Sset_{k,r}(z)$.
-
----
-
-## D33. `Formalism.QuantumDeterminants.DInv`
-
-This defines the proposition: for every natural numbers $k,r$ and vectors $z,z':\operatorname{Fin}(2r+k+1)\to\mathbb C$, if $\operatorname{inWb}(k,r,z)$ and $\operatorname{inWb}(k,r,z')$, then for every $s\in Sset_{k,r}(z)$, every $s'\in Sset_{k,r}(z')$, every matrix $g:\operatorname{Matrix}(\operatorname{Fin}(2r+k+1),\operatorname{Fin}(2r+k+1),\mathbb C)$, and every $l:\operatorname{Fin}(r+2)$,
+<!-- lean: Formalism.QuantumDeterminants.DInv -->
+**Definition 33 (Invariance of $D$).** The proposition states that for middle-supported $z,z'$, all $s\in\mathcal S_z$, all $s'\in\mathcal S_{z'}$, every matrix $g$, and every $l=0,\ldots,r+1$,
 
 $$
-Dmin(k,r,z,z',s g s',l)
-=
-Dmin(k,r,z,z',g,l).
+D_l(z,z',s g s')=D_l(z,z',g).
 $$
 
----
-
-## D34. `Formalism.QuantumDeterminants.GInv`
-
-This defines the proposition: for every natural numbers $k,r$ and vectors $z,z'$, if $\operatorname{inWb}(k,r,z)$ and $\operatorname{inWb}(k,r,z')$, then for every $s\in Sset_{k,r}(z)$, every $s'\in Sset_{k,r}(z')$, and every matrix $g$,
+<!-- lean: Formalism.QuantumDeterminants.GInv -->
+**Definition 34 (Invariance of $G$).** The proposition states that under the same hypotheses as Definition 33,
 
 $$
-Gf(k,r,z,z',s g s')
-=
-Gf(k,r,z,z',g).
+G(z,z',s g s')=G(z,z',g).
 $$
 
----
-
-## D35. `Formalism.QuantumDeterminants.GFactor`
-
-This defines the proposition: for every natural numbers $k,r$, vectors $z,z'$, and matrix $g$, if
+<!-- lean: Formalism.QuantumDeterminants.GFactor -->
+**Definition 35 (Factorization of $G$).** The proposition states that for all $k,r,z,z',g$, if
 
 $$
-Dmin(k,r,z,z',g,\text{index }r)\ne 0,
+D_r(z,z',g)\ne0,
 $$
 
 then
 
 $$
-Gf(k,r,z,z',g)
+G(z,z',g)
 =
-|Dmin(k,r,z,z',g,\text{index }r)|^2
-\cdot
-GGf(k,r,z,z',g).
+|D_r(z,z',g)|^2\,\widetilde G(z,z',g).
 $$
 
----
-
-## D36. `Formalism.QuantumDeterminants.RevCS`
-
-This defines the proposition: for every natural numbers $k,r$ and vectors $z,z'$, if $\operatorname{inWb}(k,r,z)$, $\operatorname{inWb}(k,r,z')$,
+<!-- lean: Formalism.QuantumDeterminants.RevCS -->
+**Definition 36 (Reverse Cauchy–Schwarz).** The proposition states that for middle-supported $z,z'$, if
 
 $$
-\operatorname{Re}\bigl(\operatorname{herm}(Hpk_{k,r},z,z)\bigr)<0,
-\qquad
-\operatorname{Re}\bigl(\operatorname{herm}(Hpk_{k,r},z',z')\bigr)<0,
+\operatorname{Re} B_{H_{k,r}}(z,z)<0
+\quad\text{and}\quad
+\operatorname{Re} B_{H_{k,r}}(z',z')<0,
 $$
 
 then
 
 $$
-T_z\,T_{z'}
+T_z T_{z'}
 \le
-|\operatorname{herm}(Hpk_{k,r},z',z)|^2.
+|B_{H_{k,r}}(z',z)|^2.
 $$
 
----
-
-## D37. `Formalism.QuantumDeterminants.GGram`
-
-This defines the proposition: for every natural numbers $k,r$ and vectors $z,z'$, if $\operatorname{inWb}(k,r,z)$ and $\operatorname{inWb}(k,r,z')$, then for every $g\in UH(Hpk_{k,r})$,
+<!-- lean: Formalism.QuantumDeterminants.GGram -->
+**Definition 37 (Gram determinant identity).** The proposition states that for middle-supported $z,z'$ and every $g\in U(H_{k,r})$,
 
 $$
-\bigl(Gf(k,r,z,z',g)\bigr)_{\mathbb C}
+G(z,z',g)
 =
-(-1)^{r+1}\,
-\det\bigl(gramM(k,r,z,z',g)\bigr),
+(-1)^{r+1}\det\Gamma(z,z',g),
 $$
 
-where the real number $Gf$ is viewed as a complex number on the left side.
+where the real number $G(z,z',g)$ is viewed as a complex number.
 
----
-
-## D38. `Formalism.QuantumDeterminants.GNonneg`
-
-This defines the proposition: for every natural numbers $k,r$ and vectors $z,z'$, if $\operatorname{inWb}(k,r,z)$, $\operatorname{inWb}(k,r,z')$, $0<T_z$, and $0<T_{z'}$, then for every $g\in UH(Hpk_{k,r})$,
+<!-- lean: Formalism.QuantumDeterminants.GNonneg -->
+**Definition 38 (Nonnegativity of $G$).** The proposition states that for middle-supported $z,z'$ with
 
 $$
-0\le Gf(k,r,z,z',g).
+T_z>0
+\quad\text{and}\quad
+T_{z'}>0,
+$$
+
+and for every $g\in U(H_{k,r})$,
+
+$$
+G(z,z',g)\ge0.
 $$

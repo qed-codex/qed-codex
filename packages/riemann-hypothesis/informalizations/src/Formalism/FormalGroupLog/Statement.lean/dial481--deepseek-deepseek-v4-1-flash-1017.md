@@ -1,644 +1,310 @@
 ---
 module: "src/Formalism/FormalGroupLog/Statement.lean"
-declarations: ["Formalism.G.IntegralPS", "Formalism.G.IntegralMv", "Formalism.G.DivBy", "Formalism.G.IsFrobLift", "Formalism.G.unitBall", "Formalism.G.FunctionalEquationSetting"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "390760d05abed463b9b052bd4892d6800ade5b0628215c12438a7065aa15e27f", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 35, "undecided": 29, "verified": 6, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a `noncomputable` section, so all definitions and abbreviations below are noncomputable. It opens the `PowerSeries` namespace, declares universe levels $u$ and $v$, and all declarations live in the namespace `Formalism.G`. There are no theorem or instance declarations listed; the items are definitions or abbreviations, some of which define propositions.
+This development sets up the formal-group and functional-equation framework underlying Lubin–Tate theory. The central objects are formal group laws, their homomorphisms, and their logarithms. The development records the identity and composition laws for homomorphisms, the equivalence between logarithms and normalized homomorphisms to the additive formal group, uniqueness of logarithms over algebras over the rationals, and commutativity of formal group laws over such algebras. It then introduces the nonarchimedean functional-equation setting, states existence results for integral formal group laws and $p$-adic formal groups, and formulates the Lubin–Tate example. Finally, it defines weighted Gauss norms and records the coefficient estimate and the estimate known as Lemma B. All named assertions below are defined as propositions without proofs in this module.
 
-Notation used throughout: $R[[X]]$ is `PowerSeries R`; $K[[X_i : i\in \iota]]$ is `MvPowerSeries ι K`; $R[[X_0,X_1]]$ is `MvPowerSeries (Fin 2) R`. For a formal group $F$, write $F(X,Y)$ for its underlying two-variable formal power series `F.toPowerSeries`. For a univariate series $f$ and a multivariate series $G$, $f(G)$ denotes substitution of $G$ into $f$. For a ring homomorphism $\sigma$, $\sigma(f)$ denotes coefficientwise application. When a natural number $p$ appears as an element of $K$, $\mathbb Q_p$, or $\mathbb Z_p$, it is the canonical cast. The norm $\|\cdot\|$ is the norm of the relevant normed field.
+Throughout, $R$ is a commutative ring. We write $R[[T]]$ for one-variable formal power series and $R[[X_1,\ldots,X_r]]$ for multivariate formal power series. A formal group law $\mathbf F$ over $R$ has underlying bivariate series $F(X,Y)$. The additive formal group law is denoted $\mathbb G_a$, with series $X+Y$. Coefficients are written $[T^n]f$ and $[X^\alpha]H$; constant terms are $[T^0]f$ and $[X^0]H$. For a multiindex $\alpha$, write $|\alpha|=\sum_i \alpha_i$.
 
-The ambient type variables are universe-polymorphic: $R,K:\mathrm{Type}_u$ and $\iota:\mathrm{Type}_v$. Concrete types such as $\mathbb R$, $\mathbb N$, $\mathbb Q_p$, and $\mathbb Z_p$ lie in `Type` (universe $0$). In the Hom section, $R$ and its commutative-ring instance are implicit. In the FunEq section, $K$ and its normed-field instance are implicit.
-
-## D1. `Formalism.G.atX`
-
-The ambient parameter is an implicit commutative ring $R:\mathrm{Type}_u$, with implicit commutative-ring instance. The explicit parameter is $f\in R[[X]]$.
-
-`atX f` is the bivariate series in $R[[X_0,X_1]]$ obtained by substituting $X_0$ for the variable $X$ in $f$. If $f=\sum_{n\ge0} a_n X^n$, then
+<!-- lean: Formalism.G.atX -->
+<!-- lean: Formalism.G.atY -->
+**Definition 1 (Coordinate substitutions).** For $f(T)\in R[[T]]$, let $f(X)$ be the two-variable series obtained by substituting $T\mapsto X$, and let $f(Y)$ be the series obtained by substituting $T\mapsto Y$. Thus, if $f(T)=\sum a_nT^n$, then
 
 $$
-\mathrm{atX}(f)=\sum_{n\ge0} a_n X_0^n.
+f(X)=\sum a_nX^n,\qquad f(Y)=\sum a_nY^n.
 $$
 
-It is an abbreviation and is noncomputable.
+These are the first and second coordinate substitutions.
 
-## D2. `Formalism.G.atY`
-
-The ambient parameter is an implicit commutative ring $R:\mathrm{Type}_u$, with implicit commutative-ring instance. The explicit parameter is $f\in R[[X]]$.
-
-`atY f` is the bivariate series in $R[[X_0,X_1]]$ obtained by substituting $X_1$ for the variable $X$ in $f$. If $f=\sum_{n\ge0} a_n X^n$, then
+<!-- lean: Formalism.G.IsHom -->
+**Definition 2 (Homomorphism of formal group laws).** Let $\mathbf F,\mathbf G$ be formal group laws over $R$ and let $f\in R[[T]]$. Then $f$ is a homomorphism from $\mathbf F$ to $\mathbf G$ if $f(0)=0$ and
 
 $$
-\mathrm{atY}(f)=\sum_{n\ge0} a_n X_1^n.
+f(F(X,Y))=G(f(X),f(Y)).
 $$
 
-It is an abbreviation and is noncomputable.
+Here $f(F(X,Y))$ means that the bivariate series $F(X,Y)$ is substituted for $T$ in $f$.
 
-## D3. `Formalism.G.IsHom`
-
-The ambient parameter is an implicit commutative ring $R:\mathrm{Type}_u$, with implicit commutative-ring instance. The explicit parameters are formal groups $F,G$ over $R$ and $f\in R[[X]]$.
-
-`IsHom F G f` is the proposition consisting of two conditions:
-1. $\operatorname{constantCoeff}(f)=0$;
-2. in $R[[X_0,X_1]]$,
+<!-- lean: Formalism.G.IsLog -->
+**Definition 3 (Logarithm).** A series $f\in R[[T]]$ is a logarithm for $\mathbf F$ if $f(0)=0$, $[T^1]f=1$, and
 
 $$
-f(F(X_0,X_1))=G(f(X_0),f(X_1)).
+f(F(X,Y))=f(X)+f(Y).
 $$
 
-Equivalently, the right side is obtained by substituting $\mathrm{atX}(f)$ and $\mathrm{atY}(f)$ for the two variables of $G$.
-
-## D4. `Formalism.G.IsLog`
-
-The ambient parameter is an implicit commutative ring $R:\mathrm{Type}_u$, with implicit commutative-ring instance. The explicit parameters are a formal group $F$ over $R$ and $f\in R[[X]]$.
-
-`IsLog F f` is the proposition consisting of three conditions:
-1. $\operatorname{constantCoeff}(f)=0$;
-2. $\operatorname{coeff}_1(f)=1$;
-3. in $R[[X_0,X_1]]$,
+<!-- lean: Formalism.G.HomId -->
+**Definition 4 (Identity homomorphism property).** The development records the assertion that for every commutative ring $R$ and every formal group law $\mathbf F$ over $R$, the identity series $T$ is a homomorphism from $\mathbf F$ to itself. Equivalently, $T(0)=0$ and
 
 $$
-f(F(X_0,X_1))=f(X_0)+f(X_1).
+T(F(X,Y))=F(T(X),T(Y)).
 $$
 
-The last equality is between $\mathrm{atX}(f)+\mathrm{atY}(f)$ and $f$ substituted into $F$.
+<!-- lean: Formalism.G.HomComp -->
+**Definition 5 (Composition property).** The development records the assertion that if $f:\mathbf F\to\mathbf G$ and $g:\mathbf G\to\mathbf H$ are homomorphisms of formal group laws over $R$, then the substitution $g(f(T))$, applying $f$ first and then $g$, is a homomorphism from $\mathbf F$ to $\mathbf H$.
 
-## D5. `Formalism.G.HomId`
+<!-- lean: Formalism.G.LogIffHomGa -->
+**Definition 6 (Logarithms as normalized homomorphisms to $\mathbb G_a$).** The development records the assertion that for any formal group law $\mathbf F$ over $R$ and any $f\in R[[T]]$, the series $f$ is a logarithm for $\mathbf F$ if and only if $f$ is a homomorphism from $\mathbf F$ to the additive formal group law $\mathbb G_a$ and $[T^1]f=1$.
 
-This declaration has no parameters. It is the proposition: for every commutative ring $R:\mathrm{Type}_u$ and every formal group $F$ over $R$,
+<!-- lean: Formalism.G.LogDeterminesLaw -->
+**Definition 7 (A logarithm determines the law).** The development records the assertion that if a one-variable series $f$ is a logarithm for two formal group laws $\mathbf F$ and $\mathbf G$ over $R$, then $\mathbf F=\mathbf G$.
 
-$$
-\operatorname{IsHom}(F,F,X)
-$$
+<!-- lean: Formalism.G.LogExistsUnique -->
+**Definition 8 (Existence and uniqueness over $\mathbb Q$-algebras).** The development records the assertion that if $R$ is a commutative algebra over $\mathbb Q$, then every formal group law over $R$ has a unique logarithm.
 
-holds, where $X$ is the identity univariate power series `PowerSeries.X`.
-
-## D6. `Formalism.G.HomComp`
-
-This declaration has no parameters. It is the proposition: for every commutative ring $R:\mathrm{Type}_u$, all formal groups $F,G,H$ over $R$, and all $f,g\in R[[X]]$, if
-
-$$
-\operatorname{IsHom}(F,G,f)
-\quad\text{and}\quad
-\operatorname{IsHom}(G,H,g),
-$$
-
-then
+<!-- lean: Formalism.G.IsCommOfRat -->
+**Definition 9 (Commutativity over $\mathbb Q$-algebras).** The development records the assertion that if $R$ is a commutative algebra over $\mathbb Q$, then every formal group law over $R$ is commutative, that is, its bivariate series satisfies
 
 $$
-\operatorname{IsHom}(F,H,g(f)),
+F(X,Y)=F(Y,X).
 $$
 
-where $g(f)$ is the univariate substitution `g.subst f`.
+For a natural number $p$ and a field $K$, we write $\pi$ for the image of $p$ in $K$ when it is regarded as a field element.
 
-## D7. `Formalism.G.LogIffHomGa`
-
-This declaration has no parameters. It is the proposition: for every commutative ring $R:\mathrm{Type}_u$, every formal group $F$ over $R$, and every $f\in R[[X]]$,
-
-$$
-\operatorname{IsLog}(F,f)
-\iff
-\bigl(\operatorname{IsHom}(F,\mathbb G_a,f)\ \text{and}\ \operatorname{coeff}_1(f)=1\bigr),
-$$
-
-where $\mathbb G_a$ is the additive formal group over $R$.
-
-## D8. `Formalism.G.LogDeterminesLaw`
-
-This declaration has no parameters. It is the proposition: for every commutative ring $R:\mathrm{Type}_u$, all formal groups $F,G$ over $R$, and every $f\in R[[X]]$, if
+<!-- lean: Formalism.G.IntegralPS -->
+**Definition 10 (Integral one-variable series).** Let $K$ be a normed field. A series $f\in K[[T]]$ is integral if every coefficient has norm at most $1$:
 
 $$
-\operatorname{IsLog}(F,f)
-\quad\text{and}\quad
-\operatorname{IsLog}(G,f),
+\lVert [T^n]f\rVert\le 1\qquad\text{for all }n\ge0.
 $$
 
-then $F=G$.
-
-## D9. `Formalism.G.LogExistsUnique`
-
-This declaration has no parameters. It is the proposition: for every commutative ring $R:\mathrm{Type}_u$ equipped with an algebra structure over $\mathbb Q$, and every formal group $F$ over $R$, there exists a unique $f\in R[[X]]$ such that
+<!-- lean: Formalism.G.IntegralMv -->
+**Definition 11 (Integral multivariate series).** For an index set $\iota$, a multivariate series $H\in K[[X_i:i\in\iota]]$ is integral if every coefficient has norm at most $1$:
 
 $$
-\operatorname{IsLog}(F,f).
+\lVert [X^\alpha]H\rVert\le 1
 $$
 
-## D10. `Formalism.G.IsCommOfRat`
+for every finitely supported multiindex $\alpha$.
 
-This declaration has no parameters. It is the proposition: for every commutative ring $R:\mathrm{Type}_u$ equipped with an algebra structure over $\mathbb Q$, and every formal group $F$ over $R$, the commutativity predicate $F.\mathrm{IsComm}$ holds.
-
-## D11. `Formalism.G.IntegralPS`
-
-The ambient parameter is an implicit normed field $K:\mathrm{Type}_u$, with implicit normed-field instance. The explicit parameter is $f\in K[[X]]$.
-
-`IntegralPS f` is the proposition
+<!-- lean: Formalism.G.DivBy -->
+**Definition 12 (Coefficientwise divisibility bound).** For $\lambda\in K$ and $f\in K[[T]]$, the development records the condition that $\lambda$ divides $f$ in the coefficientwise norm sense if
 
 $$
-\forall n\in\mathbb N,\qquad \|\operatorname{coeff}_n(f)\|\le 1.
+\lVert [T^n]f\rVert\le \lVert \lambda\rVert\qquad\text{for all }n\ge0.
 $$
 
-## D12. `Formalism.G.IntegralMv`
+We denote this relation by $\lambda \mid_{\mathrm{coef}} f$.
 
-The ambient parameter is an implicit normed field $K:\mathrm{Type}_u$, with implicit normed-field instance. The index type $\iota:\mathrm{Type}_v$ is implicit. The explicit parameter is $F\in K[[X_i:i\in\iota]]$.
-
-`IntegralMv F` is the proposition
-
-$$
-\forall d:\iota\to_{\mathrm{fin}}\mathbb N,\qquad
-\|\operatorname{coeff}_d(F)\|\le 1.
-$$
-
-Here $d$ ranges over finitely supported functions $\iota\to\mathbb N$.
-
-## D13. `Formalism.G.DivBy`
-
-The ambient parameter is an implicit normed field $K:\mathrm{Type}_u$, with implicit normed-field instance. The explicit parameters are $x\in K$ and $f\in K[[X]]$.
-
-`DivBy x f` is the proposition
+<!-- lean: Formalism.G.IsFrobLift -->
+**Definition 13 (Approximate Frobenius lift).** Let $p,q$ be natural numbers and let $\sigma:K\to K$ be a ring endomorphism. Then $\sigma$ is a $q$-Frobenius lift modulo $p$ if for every $a\in K$ with $\lVert a\rVert\le1$,
 
 $$
-\forall n\in\mathbb N,\qquad \|\operatorname{coeff}_n(f)\|\le \|x\|.
+\lVert \sigma(a)-a^q\rVert\le \lVert \pi\rVert,
 $$
 
-## D14. `Formalism.G.IsFrobLift`
+where $\pi$ is the image of $p$ in $K$.
 
-The ambient parameter is an implicit normed field $K:\mathrm{Type}_u$, with implicit normed-field instance. The explicit parameters are $p,q\in\mathbb N$ and a ring endomorphism $\sigma:K\to K$.
-
-`IsFrobLift p q σ` is the proposition
-
-$$
-\forall a\in K,\qquad \|a\|\le 1\implies
-\|\sigma(a)-a^q\|\le \|(p:K)\|.
-$$
-
-## D15. `Formalism.G.IsFunEqType`
-
-The ambient parameter is an implicit normed field $K:\mathrm{Type}_u$, with implicit normed-field instance. The explicit parameters are $p,q\in\mathbb N$, a ring endomorphism $\sigma:K\to K$, and $f\in K[[X]]$.
-
-`IsFunEqType p q σ f` is the proposition
+<!-- lean: Formalism.G.IsFunEqType -->
+**Definition 14 (One-variable functional-equation type).** Let $\sigma_*$ denote coefficientwise application of $\sigma$ to a power series. A series $f\in K[[T]]$ is of $(p,q,\sigma)$-functional-equation type if
 
 $$
-\operatorname{IntegralPS}\!\left(
-f-(p:K)^{-1}\cdot \sigma(f)(X^q)
-\right).
+f(T)-\pi^{-1}(\sigma_*f)(T^q)
 $$
 
-More explicitly, the series obtained from $f$ by subtracting $(p:K)^{-1}$ times the coefficientwise $\sigma$-image of $f$ substituted at $X^q$ has all coefficients of norm at most $1$.
+is integral. Here $\pi^{-1}$ is the inverse in $K$ of the image of $p$.
 
-## D16. `Formalism.G.IsFunEqTypeMv`
-
-The ambient parameter is an implicit normed field $K:\mathrm{Type}_u$, with implicit normed-field instance. The index type $\iota:\mathrm{Type}_v$ is implicit. The explicit parameters are $p,q\in\mathbb N$, a proof $hq:q\ne0$, a ring endomorphism $\sigma:K\to K$, and $\varphi\in K[[X_i:i\in\iota]]$.
-
-`IsFunEqTypeMv p q hq σ φ` is the proposition
+<!-- lean: Formalism.G.IsFunEqTypeMv -->
+**Definition 15 (Multivariate functional-equation type).** Let $\iota$ be an index set and let $q\ne0$. For a multivariate series $\phi\in K[[X_i:i\in\iota]]$, let $\phi(X_i^q)$ denote the series obtained by replacing each variable $X_i$ by $X_i^q$. Then $\phi$ is of multivariate $(p,q,\sigma)$-functional-equation type if
 
 $$
-\operatorname{IntegralMv}\!\left(
-\varphi-(p:K)^{-1}\cdot \operatorname{expand}_q(\sigma(\varphi))
-\right),
+\phi(X)-\pi^{-1}\sigma_*(\phi)(X_i^q)
 $$
 
-where `MvPowerSeries.expand q hq` is the multivariate substitution replacing every variable by its $q$-th power, and $\sigma(\varphi)$ is the coefficientwise $\sigma$-image of $\varphi$.
+is integral.
 
-## D17. `Formalism.G.unitBall`
-
-The explicit parameter is $K:\mathrm{Type}_u$. The assumptions are an implicit normed-field instance on $K$ and an implicit ultrametric-distance instance on $K$.
-
-`unitBall K` is the subring of $K$ defined by invoking `Bl.FirstLemmaM.goal1 K` under these instances. By the reference material, its carrier is
+<!-- lean: Formalism.G.unitBall -->
+**Definition 16 (Closed unit ball).** If $K$ is a normed field whose norm satisfies the ultrametric inequality, then the closed unit ball
 
 $$
-\{x\in K\mid \|x\|\le 1\},
+\mathcal O_K=\{a\in K:\lVert a\rVert\le1\}
 $$
 
-with the ring operations inherited from $K$. The definition is noncomputable.
+is a subring of $K$. It is closed under addition because $\lVert a+b\rVert\le\max(\lVert a\rVert,\lVert b\rVert)$, and under multiplication because the norm is multiplicative.
 
-## D18. `Formalism.G.FunctionalEquationSetting`
+<!-- lean: Formalism.G.FunctionalEquationSetting -->
+**Definition 17 (Functional-equation setting).** For a normed field $K$, natural numbers $p,q$, and a ring endomorphism $\sigma:K\to K$, the functional-equation setting holds if:
 
-The explicit parameter is $K:\mathrm{Type}_u$; the normed-field instance on $K$ is implicit. The explicit parameters are $p,q\in\mathbb N$ and a ring endomorphism $\sigma:K\to K$.
-
-`FunctionalEquationSetting K p q σ` is the proposition consisting of:
 1. $p$ is prime;
-2. there exists $h\in\mathbb N$ with $0<h$ and $q=p^h$;
-3. $\|(p:K)\|<1$;
-4. $\operatorname{IsFrobLift}(p,q,\sigma)$.
+2. $q=p^h$ for some positive integer $h$;
+3. $\lVert \pi\rVert<1$, where $\pi$ is the image of $p$ in $K$;
+4. $\sigma$ is a $q$-Frobenius lift modulo $p$.
 
-## D19. `Formalism.G.FunEqGroup`
+<!-- lean: Formalism.G.FunEqGroup -->
+**Definition 18 (Construction of an integral group law from a functional equation).** Let $K$ be a normed field with ultrametric norm and characteristic zero. Let $p,q,\sigma$ satisfy the functional-equation setting. Let $f\in K[[T]]$ satisfy $f(0)=0$, $[T^1]f=1$, and the one-variable $(p,q,\sigma)$-functional-equation condition. The development records the assertion that there exists a two-variable series $F\in K[[X,Y]]$ with zero constant term and all coefficients of norm at most $1$ such that
 
-This declaration has no parameters. It is the proposition: for every $K:\mathrm{Type}_u$ with normed-field, ultrametric-distance, and characteristic-zero instances, for all $p,q\in\mathbb N$ and $\sigma:K\to K$, if
-
-$$
-\operatorname{FunctionalEquationSetting}(K,p,q,\sigma),
-$$
-
-then for every $f\in K[[X]]$ satisfying
-
-$$
-\operatorname{constantCoeff}(f)=0,\qquad
-\operatorname{coeff}_1(f)=1,\qquad
-\operatorname{IsFunEqType}(p,q,\sigma,f),
-$$
-
-there exists $F\in K[[X_0,X_1]]$ such that
-
-$$
-\operatorname{constantCoeff}(F)=0,\qquad
-\operatorname{IntegralMv}(F),\qquad
-f(F)=f(X_0)+f(X_1).
-$$
-
-The last equality is $f$ substituted into $F$ equals $\mathrm{atX}(f)+\mathrm{atY}(f)$.
-
-## D20. `Formalism.G.FunEqFormalGroup`
-
-This declaration has no parameters. It is the proposition: for every $K:\mathrm{Type}_u$ with normed-field, ultrametric-distance, and characteristic-zero instances, for all $p,q\in\mathbb N$ and $\sigma:K\to K$, if
-
-$$
-\operatorname{FunctionalEquationSetting}(K,p,q,\sigma),
-$$
-
-then for every $f\in K[[X]]$ satisfying
-
-$$
-\operatorname{constantCoeff}(f)=0,\qquad
-\operatorname{coeff}_1(f)=1,\qquad
-\operatorname{IsFunEqType}(p,q,\sigma,f),
-$$
-
-there exists a formal group $F$ over the unit-ball subring $\operatorname{unitBall}(K)$ such that, after mapping $F$ along the inclusion $\operatorname{unitBall}(K)\hookrightarrow K$,
-
-$$
-\operatorname{IsLog}(F,f)
-$$
-
-holds over $K$.
-
-## D21. `Formalism.G.FunEqHom`
-
-This declaration has no parameters. It is the proposition: for every $K:\mathrm{Type}_u$ with normed-field, ultrametric-distance, and characteristic-zero instances, for all $p,q\in\mathbb N$ and $\sigma:K\to K$, if
-
-$$
-\operatorname{FunctionalEquationSetting}(K,p,q,\sigma),
-$$
-
-then for all $f,g\in K[[X]]$ such that
-
-$$
-\operatorname{constantCoeff}(f)=0,\quad
-\operatorname{coeff}_1(f)=1,\quad
-\operatorname{IsFunEqType}(p,q,\sigma,f),
-$$
-
-and
-
-$$
-\operatorname{constantCoeff}(g)=0,\quad
-\operatorname{IsFunEqType}(p,q,\sigma,g),
-$$
-
-there exists $h\in K[[X]]$ with
-
-$$
-\operatorname{constantCoeff}(h)=0,\qquad
-\operatorname{IntegralPS}(h),\qquad
-f(h)=g.
-$$
-
-## D22. `Formalism.G.FunEqSubst`
-
-This declaration has no parameters. It is the proposition: for every $K:\mathrm{Type}_u$ with normed-field, ultrametric-distance, and characteristic-zero instances, for all $p,q\in\mathbb N$, a proof $hq:q\ne0$, and $\sigma:K\to K$, if
-
-$$
-\operatorname{FunctionalEquationSetting}(K,p,q,\sigma),
-$$
-
-then for every $f\in K[[X]]$ with
-
-$$
-\operatorname{constantCoeff}(f)=0,\qquad
-\operatorname{IsFunEqType}(p,q,\sigma,f),
-$$
-
-for every index type $\iota:\mathrm{Type}_v$ and every $\alpha\in K[[X_i:i\in\iota]]$ satisfying
-
-$$
-\operatorname{constantCoeff}(\alpha)=0,\qquad
-\operatorname{IntegralMv}(\alpha),
-$$
-
-the substituted series $f(\alpha)$ satisfies
-
-$$
-\operatorname{IsFunEqTypeMv}(p,q,hq,\sigma,f(\alpha)).
-$$
-
-## D23. `Formalism.G.SubstInjective`
-
-This declaration has no parameters. It is the proposition: for every commutative ring $R:\mathrm{Type}_u$, every index type $\iota:\mathrm{Type}_v$, every $f\in R[[X]]$, and every $a,b\in R[[X_i:i\in\iota]]$, if
-
-$$
-\operatorname{constantCoeff}(f)=0,\qquad
-\operatorname{coeff}_1(f)=1,\qquad
-\operatorname{constantCoeff}(a)=0,\qquad
-\operatorname{constantCoeff}(b)=0,
-$$
-
-and
-
-$$
-f(a)=f(b),
-$$
-
-then $a=b$.
-
-## D24. `Formalism.G.FunEqCongr`
-
-This declaration has no parameters. It is the proposition: for every $K:\mathrm{Type}_u$ with normed-field, ultrametric-distance, and characteristic-zero instances, for all $p,q\in\mathbb N$ and $\sigma:K\to K$, if
-
-$$
-\operatorname{FunctionalEquationSetting}(K,p,q,\sigma),
-$$
-
-then for every $f\in K[[X]]$ satisfying
-
-$$
-\operatorname{constantCoeff}(f)=0,\qquad
-\operatorname{coeff}_1(f)=1,\qquad
-\operatorname{IsFunEqType}(p,q,\sigma,f),
-$$
-
-for all $\alpha,\beta\in K[[X]]$ satisfying
-
-$$
-\operatorname{constantCoeff}(\alpha)=0,\qquad
-\operatorname{constantCoeff}(\beta)=0,\qquad
-\operatorname{IntegralPS}(\alpha),\qquad
-\operatorname{IntegralPS}(\beta),
-$$
-
-and for every $r\in\mathbb N$ with $1\le r$,
-
-$$
-\operatorname{DivBy}((p:K)^r,\alpha-\beta)
-\iff
-\operatorname{DivBy}((p:K)^r,f(\alpha)-f(\beta)).
-$$
-
-## D25. `Formalism.G.FrobLiftPadic`
-
-This declaration has no parameters. It is the proposition: for every $p\in\mathbb N$ with an instance of $p$ prime,
-
-$$
-\operatorname{FunctionalEquationSetting}(\mathbb Q_p,p,p,\operatorname{id}_{\mathbb Q_p})
-$$
-
-holds.
-
-## D26. `Formalism.G.FunEqPadic`
-
-This declaration has no parameters. It is the proposition: for every $p\in\mathbb N$ with an instance of $p$ prime, and every $f\in\mathbb Q_p[[X]]$, if
-
-$$
-\operatorname{constantCoeff}(f)=0,\qquad
-\operatorname{coeff}_1(f)=1,\qquad
-\operatorname{IsFunEqType}(p,p,\operatorname{id}_{\mathbb Q_p},f),
-$$
-
-then there exists a formal group $F$ over $\mathbb Z_p$ such that, after mapping $F$ along the canonical coefficient ring homomorphism $\mathbb Z_p\to\mathbb Q_p$,
-
-$$
-\operatorname{IsLog}(F,f)
-$$
-
-holds over $\mathbb Q_p$.
-
-## D27. `Formalism.G.ltLog`
-
-The explicit parameter is $p\in\mathbb N$, with an implicit instance of $p$ prime.
-
-`ltLog p` is the univariate power series over $\mathbb Q_p$ whose $n$-th coefficient is
-
-$$
-\begin{cases}
-(n:\mathbb Q_p)^{-1}, & \text{if there exists }k\in\mathbb N\text{ with }p^k=n,\\
-0, & \text{otherwise}.
-\end{cases}
-$$
-
-The exponent $k$ is allowed to be $0$. The definition is noncomputable.
-
-## D28. `Formalism.G.LubinTateExample`
-
-This declaration has no parameters. It is the proposition: for every $p\in\mathbb N$ with an instance of $p$ prime, there exists a formal group $F$ over $\mathbb Z_p$ such that
-
 $$
-\operatorname{IsLog}(F,\operatorname{ltLog} p)
+f(F(X,Y))=f(X)+f(Y).
 $$
 
-holds after mapping $F$ along the canonical coefficient homomorphism $\mathbb Z_p\to\mathbb Q_p$, and there exists $e\in\mathbb Z_p[[X]]$ such that
+<!-- lean: Formalism.G.FunEqFormalGroup -->
+**Definition 19 (Integral formal group law with prescribed logarithm).** Under the same hypotheses as Definition 18, the development records the assertion that there exists a formal group law $\mathbf F$ over the closed unit ball $\mathcal O_K$ such that, after base change along the inclusion $\mathcal O_K\hookrightarrow K$, the series $f$ is a logarithm of the resulting formal group law over $K$.
 
-$$
-\operatorname{IsHom}(F,F,e),\qquad
-\operatorname{coeff}_1(e)=(p:\mathbb Z_p),
-$$
-
-and for every $n\in\mathbb N$,
-
-$$
-(p:\mathbb Z_p)\mid \operatorname{coeff}_n(e-X^p),
-$$
+<!-- lean: Formalism.G.FunEqHom -->
+**Definition 20 (Solving $f(h)=g$).** Under the same hypotheses, let $f,g\in K[[T]]$ satisfy:
 
-where divisibility is in the ring $\mathbb Z_p$.
+- $f(0)=0$, $[T^1]f=1$, and $f$ is of $(p,q,\sigma)$-functional-equation type;
+- $g(0)=0$ and $g$ is of $(p,q,\sigma)$-functional-equation type.
 
-## D29. `Formalism.G.gauss`
+Then the development records the assertion that there exists $h\in K[[T]]$ with $h(0)=0$ and integral coefficients such that
 
-The ambient parameters are an implicit normed field $K:\mathrm{Type}_u$ and an implicit index type $\iota:\mathrm{Type}_v$. The explicit parameters are $c\in\mathbb R$ and $F\in K[[X_i:i\in\iota]]$.
-
-`gauss c F` is the real number defined by the Mathlib Gauss norm
-
 $$
-\operatorname{gaussNorm}(|\cdot|,(i\mapsto c),F),
+f(h(T))=g(T).
 $$
-
-where $|\cdot|$ is the norm on $K$ and every variable is given the same weight $c$. It is an abbreviation and is noncomputable.
 
-## D30. `Formalism.G.HasGauss`
+<!-- lean: Formalism.G.FunEqSubst -->
+**Definition 21 (Substitution preserves the multivariate functional equation).** Let $K$ be a normed field with ultrametric norm and characteristic zero. Let $p,q,\sigma$ satisfy the functional-equation setting, with $q\ne0$. Let $f\in K[[T]]$ satisfy $f(0)=0$ and the one-variable $(p,q,\sigma)$-functional-equation condition. For any index set $\iota$ and any integral multivariate series $\phi\in K[[X_i:i\in\iota]]$ with zero constant term, the development records the assertion that the substituted series $f(\phi)$ is of multivariate $(p,q,\sigma)$-functional-equation type.
 
-The ambient parameters are an implicit normed field $K:\mathrm{Type}_u$ and an implicit index type $\iota:\mathrm{Type}_v$. The explicit parameters are $c\in\mathbb R$ and $F\in K[[X_i:i\in\iota]]$.
+<!-- lean: Formalism.G.SubstInjective -->
+**Definition 22 (Injectivity of substitution).** Let $R$ be a commutative ring, let $\iota$ be an index set, and let $f\in R[[T]]$ satisfy $f(0)=0$ and $[T^1]f=1$. If $U,V\in R[[X_i:i\in\iota]]$ have zero constant term and $f(U)=f(V)$, then $U=V$. The development records this assertion.
 
-`HasGauss c F` is the proposition defined by the Mathlib predicate
+<!-- lean: Formalism.G.FunEqCongr -->
+**Definition 23 (Congruence preservation).** Let $K$ be a normed field with ultrametric norm and characteristic zero. Let $p,q,\sigma$ satisfy the functional-equation setting. Let $f\in K[[T]]$ satisfy $f(0)=0$, $[T^1]f=1$, and the one-variable $(p,q,\sigma)$-functional-equation condition. Let $h_1,h_2\in K[[T]]$ have zero constant term and integral coefficients. For every integer $r\ge1$, the development records the equivalence
 
 $$
-\operatorname{HasGaussNorm}(|\cdot|,(i\mapsto c),F),
+\pi^r \mid_{\mathrm{coef}} (h_1-h_2)
+\quad\Longleftrightarrow\quad
+\pi^r \mid_{\mathrm{coef}} (f(h_1)-f(h_2)),
 $$
 
-with the same norm on $K$ and constant weight $c$ on all variables. It is an abbreviation.
+where $\pi$ is the image of $p$ in $K$.
 
-## D31. `Formalism.G.LemmaBGauss`
+<!-- lean: Formalism.G.FrobLiftPadic -->
+**Definition 24 (The $p$-adic functional-equation setting).** The development records the assertion that for every prime $p$, the functional-equation setting holds for $K=\mathbb Q_p$, the same $p$ as the prime, $q=p$, and $\sigma$ the identity endomorphism of $\mathbb Q_p$. Explicitly, $\lVert \pi\rVert_p<1$, and for every $a\in\mathbb Z_p$,
 
-This declaration has no parameters. It is the proposition: for every $K:\mathrm{Type}_u$ with normed-field and ultrametric-distance instances, every $\iota:\mathrm{Type}_v$, every $n\in\mathbb N$, and every $c,P\in\mathbb R$, if
-
 $$
-0\le c,\qquad 1\le P,
+\lVert a-a^p\rVert_p\le \lVert \pi\rVert_p,
 $$
-
-then for every
 
-$$
-u\in K[[X_i:i\in\iota]],\quad
-S:\operatorname{Finset}(\operatorname{Fin} n)\to K[[X_i:i\in\iota]],\quad
-A:\operatorname{Fin} n\to K[[X_i:i\in\iota]],\quad
-Jf:\operatorname{Finset}(\operatorname{Fin} n),
-$$
+where $\pi$ is the image of $p$ in $\mathbb Q_p$ and $\mathbb Z_p$ is the closed unit ball of $\mathbb Q_p$.
 
-if
+<!-- lean: Formalism.G.FunEqPadic -->
+**Definition 25 ($p$-adic formal group law).** The development records the assertion that for every prime $p$ and every $f\in\mathbb Q_p[[T]]$ with $f(0)=0$, $[T^1]f=1$, and the one-variable $(p,p,\mathrm{id})$-functional-equation condition, there exists a formal group law $\mathbf F$ over $\mathbb Z_p$ such that, after base change along the coefficient inclusion $\mathbb Z_p\hookrightarrow\mathbb Q_p$, the series $f$ is a logarithm of $\mathbf F$.
 
-$$
-\operatorname{HasGauss}(c,u),\qquad \operatorname{gauss}(c,u)\le1,
-$$
+<!-- lean: Formalism.G.ltLog -->
+**Definition 26 (The Lubin–Tate logarithm series).** For a prime $p$, define $\ell_p\in\mathbb Q_p[[T]]$ by
 
 $$
-\forall J,\quad
-\operatorname{HasGauss}(c,S(J))\ \text{and}\ \operatorname{gauss}(c,S(J))\le1,
+\ell_p(T)=\sum_{k\ge0}\frac{1}{p^k}T^{p^k}.
 $$
 
-$$
-\forall j,\quad \operatorname{HasGauss}(c,A(j)),
-$$
+Equivalently, its coefficient of $T^n$ is $1/n$ when $n$ is a nonnegative power of $p$, including $p^0=1$, and is $0$ otherwise.
 
-$$
-\forall j,\ j\notin Jf\implies \operatorname{gauss}(c,A(j))\le1,
-$$
+<!-- lean: Formalism.G.LubinTateExample -->
+**Definition 27 (Lubin–Tate example).** The development records the assertion that for every prime $p$ there exists a formal group law $\mathbf F$ over $\mathbb Z_p$ such that:
 
-$$
-\forall j,\ j\in Jf\implies \operatorname{gauss}(c,A(j))\le P,
-$$
+1. the series $\ell_p$ is a logarithm of $\mathbf F$ after base change to $\mathbb Q_p$;
+2. there is an endomorphism $e$ of $\mathbf F$ over $\mathbb Z_p$ with $[T^1]e$ equal to the image of $p$ in $\mathbb Z_p$;
+3. for every $n\ge0$, the coefficient of $T^n$ in $e(T)-T^p$ is divisible by $p$ in $\mathbb Z_p$.
 
-then, writing
+<!-- lean: Formalism.G.gauss -->
+**Definition 28 (Gauss norm).** Let $K$ be a normed field, let $\iota$ be an index set, and let $c\in\mathbb R$. For a multivariate series $H\in K[[X_i:i\in\iota]]$, define the weighted Gauss norm
 
 $$
-T=u\cdot \sum_{J:\operatorname{Finset}(\operatorname{Fin} n)} S(J)\prod_{j\in J} A(j),
+\operatorname{gauss}_c(H)
+=
+\sup_{\alpha}\lVert [X^\alpha]H\rVert\, c^{|\alpha|},
 $$
-
-one has
 
-$$
-\operatorname{HasGauss}(c,T)
-$$
+where $\alpha$ runs over finitely supported multiindices and $|\alpha|=\sum_i\alpha_i$. In the intended applications $c\ge0$.
 
-and
+<!-- lean: Formalism.G.HasGauss -->
+**Definition 29 (Finite Gauss norm).** A multivariate series $H$ is said to have finite $c$-Gauss norm if the weighted coefficient family
 
 $$
-\operatorname{gauss}(c,T)\le P^{|Jf|}.
+\lVert [X^\alpha]H\rVert\, c^{|\alpha|}
 $$
 
-Here $|Jf|$ is the cardinality of $Jf$, and the sum and products are taken in the multivariate power-series ring.
+is bounded above. We write $\mathcal G_c(H)$ for this condition. In the applications below $c\ge0$.
 
-## D32. `Formalism.G.CauchyCoeff`
+<!-- lean: Formalism.G.LemmaBGauss -->
+**Definition 30 (Lemma B for Gauss norms).** This proposition asserts that for every normed field $K$ with ultrametric norm, index set $\iota$, natural number $n$, real numbers $c,P\in\mathbb R$ with $0\le c$ and $1\le P$, multivariate series $u$, $S_J$ (for finite subsets $J\subseteq\{1,\ldots,n\}$), and $A_j$ (for $j\in\{1,\ldots,n\}$) over $K$, and finite subset $J_f\subseteq\{1,\ldots,n\}$ of cardinality $|J_f|$, if
 
-This declaration has no parameters. It is the proposition: for every $K:\mathrm{Type}_u$ with a normed-field instance, every $\iota:\mathrm{Type}_v$, every $c\in\mathbb R$, every $F\in K[[X_i:i\in\iota]]$, and every finitely supported multi-index $\alpha:\iota\to_{\mathrm{fin}}\mathbb N$, if
-
-$$
-0\le c
-\quad\text{and}\quad
-\operatorname{HasGauss}(c,F),
-$$
+- $\mathcal G_c(u)$ and $\operatorname{gauss}_c(u)\le1$;
+- for every finite $J$, $\mathcal G_c(S_J)$ and $\operatorname{gauss}_c(S_J)\le1$;
+- for every $j$, $\mathcal G_c(A_j)$;
+- $\operatorname{gauss}_c(A_j)\le1$ for $j\notin J_f$, and $\operatorname{gauss}_c(A_j)\le P$ for $j\in J_f$,
 
 then
 
 $$
-\|\operatorname{coeff}_\alpha(F)\|\, c^{\deg\alpha}
-\le \operatorname{gauss}(c,F),
+\mathcal G_c\!\left(
+u\sum_{J\subseteq\{1,\ldots,n\}} S_J\prod_{j\in J}A_j
+\right)
 $$
 
-where $\deg\alpha$ is the total degree of the multi-index $\alpha$.
-
-## D33. `Formalism.G.iterPderiv`
-
-The ambient parameters are an implicit commutative ring $K:\mathrm{Type}_u$ with implicit commutative-ring instance, and an implicit $r\in\mathbb N$. The explicit parameter is $\alpha:\operatorname{Fin} r\to\mathbb N$.
-
-`iterPderiv α` is the $K$-linear endomorphism of $K[[X_0,\dots,X_{r-1}]]$ given by the product, in the monoid of $K$-linear endomorphisms, over $i=0,\dots,r-1$ of the $\alpha(i)$-fold iterate of the partial derivative with respect to the $i$-th variable:
+and
 
 $$
-\partial_0^{\alpha(0)}\circ\cdots\circ\partial_{r-1}^{\alpha(r-1)}.
+\operatorname{gauss}_c\!\left(
+u\sum_{J\subseteq\{1,\ldots,n\}} S_J\prod_{j\in J}A_j
+\right)
+\le P^{|J_f|}.
 $$
 
-The product is the list product over `finRange r`; since partial derivatives commute, this is mathematically the iterated partial derivative.
-
-## D34. `Formalism.G.IterPderivConst`
-
-This declaration has no parameters. It is the proposition: for every commutative ring $K:\mathrm{Type}_u$, every $r\in\mathbb N$, every $\alpha:\operatorname{Fin} r\to\mathbb N$, and every $F\in K[[X_0,\dots,X_{r-1}]]$,
+<!-- lean: Formalism.G.CauchyCoeff -->
+**Definition 31 (Cauchy coefficient estimate).** This proposition asserts that for every normed field $K$, index set $\iota$, real $c\ge0$, and $H\in K[[X_i:i\in\iota]]$, if $\mathcal G_c(H)$, then for every finitely supported multiindex $\alpha$,
 
 $$
-\operatorname{constantCoeff}(\operatorname{iterPderiv}_\alpha(F))
-=
-\left(\prod_{i=0}^{r-1} \alpha(i)! : K\right)
-\cdot
-\operatorname{coeff}_{\alpha}(F),
-$$
-
-where the coefficient on the right is taken at the finitely supported multi-index corresponding to the function $\alpha$, and the factorial product is first computed in $\mathbb N$ and then cast to $K$.
-
-## D35. `Formalism.G.LemmaB`
-
-This declaration has no parameters. It is the proposition: for every $K:\mathrm{Type}_u$ with normed-field and ultrametric-distance instances, every $r,n\in\mathbb N$, and every $c_0,P\in\mathbb R$, if
-
-$$
-0<c_0,\qquad 1\le P,
-$$
-
-then for every
-
-$$
-u\in K[[X_0,\dots,X_{r-1}]],\quad
-S:\operatorname{Finset}(\operatorname{Fin} n)\to K[[X_0,\dots,X_{r-1}]],\quad
-A:\operatorname{Fin} n\to K[[X_0,\dots,X_{r-1}]],\quad
-Jf:\operatorname{Finset}(\operatorname{Fin} n),
-$$
-
-if
-
-$$
-\operatorname{HasGauss}(c_0,u),\qquad \operatorname{gauss}(c_0,u)\le1,
-$$
-
-$$
-\forall J,\quad
-\operatorname{HasGauss}(c_0,S(J))\ \text{and}\ \operatorname{gauss}(c_0,S(J))\le1,
-$$
-
-$$
-\forall j,\quad \operatorname{HasGauss}(c_0,A(j)),
-$$
-
-$$
-\forall j,\ j\notin Jf\implies \operatorname{gauss}(c_0,A(j))\le1,
-$$
-
-$$
-\forall j,\ j\in Jf\implies \operatorname{gauss}(c_0,A(j))\le P,
-$$
-
-then for every $\alpha:\operatorname{Fin} r\to\mathbb N$, writing
-
-$$
-T=u\cdot \sum_{J:\operatorname{Finset}(\operatorname{Fin} n)} S(J)\prod_{j\in J} A(j),
-$$
-
-one has
-
-$$
-\left\|\operatorname{constantCoeff}\bigl(\operatorname{iterPderiv}_\alpha(T)\bigr)\right\|
-\, c_0^{\sum_{i=0}^{r-1}\alpha(i)}
+\lVert [X^\alpha]H\rVert\, c^{|\alpha|}
 \le
-\left\|\left(\prod_{i=0}^{r-1}\alpha(i)! : K\right)\right\|
-\, P^{|Jf|}.
+\operatorname{gauss}_c(H).
 $$
 
-Here $|Jf|$ is the cardinality of $Jf$, and the sum and products are taken in the multivariate power-series ring.
+<!-- lean: Formalism.G.iterPderiv -->
+**Definition 32 (Iterated partial derivative).** Let $K$ be a commutative ring, let $r\ge0$, and let $\alpha=(\alpha_1,\ldots,\alpha_r)\in\mathbb N^r$. On $K[[X_1,\ldots,X_r]]$ define the endomorphism
+
+$$
+\partial^\alpha
+=
+\partial_{X_1}^{\alpha_1}\cdots \partial_{X_r}^{\alpha_r}.
+$$
+
+The development uses the product of the corresponding powers of the partial derivative operators; since these operators commute, the order of the product is immaterial.
+
+<!-- lean: Formalism.G.IterPderivConst -->
+**Definition 33 (Constant term of an iterated derivative).** This proposition asserts that for every commutative ring $K$, $r\ge0$, $\alpha\in\mathbb N^r$, and $F\in K[[X_1,\ldots,X_r]]$,
+
+$$
+[X^0](\partial^\alpha F)
+=
+\left(\prod_{i=1}^r \alpha_i!\right)[X^\alpha]F,
+$$
+
+where the factorial product is viewed as an element of $K$.
+
+<!-- lean: Formalism.G.LemmaB -->
+**Definition 34 (Lemma B).** This proposition asserts that for every normed field $K$ with ultrametric norm, natural numbers $r,n$, real numbers $c_0,P\in\mathbb R$ with $c_0>0$ and $1\le P$, multivariate series $u$, $S_J$ (for finite subsets $J\subseteq\{1,\ldots,n\}$), and $A_j$ (for $j\in\{1,\ldots,n\}$) in $r$ variables over $K$, and finite subset $J_f\subseteq\{1,\ldots,n\}$ of cardinality $|J_f|$, if
+
+- $\mathcal G_{c_0}(u)$ and $\operatorname{gauss}_{c_0}(u)\le1$;
+- for every finite $J$, $\mathcal G_{c_0}(S_J)$ and $\operatorname{gauss}_{c_0}(S_J)\le1$;
+- for every $j$, $\mathcal G_{c_0}(A_j)$;
+- $\operatorname{gauss}_{c_0}(A_j)\le1$ for $j\notin J_f$, and $\operatorname{gauss}_{c_0}(A_j)\le P$ for $j\in J_f$,
+
+then for every $\alpha\in\mathbb N^r$,
+
+$$
+\left\lVert
+[X^0]\left(
+\partial^\alpha\left(
+u\sum_{J\subseteq\{1,\ldots,n\}} S_J\prod_{j\in J}A_j
+\right)
+\right)
+\right\rVert
+c_0^{|\alpha|}
+\le
+\left\lVert
+\left(\prod_{i=1}^r \alpha_i!\right)
+\right\rVert
+P^{|J_f|}.
+$$
+
+Here $|\alpha|=\sum_{i=1}^r\alpha_i$.

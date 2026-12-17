@@ -1,33 +1,106 @@
 ---
 module: "src/Formalism/FockGram/SymGramPosSemidef.lean"
-declarations: ["Formalism.E.fockHerm", "Formalism.E.subIndexNorm", "Formalism.E.hermDual"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "ae8e314ac06a6e21c77a776e1d3f09472c8335a0b1f561e74b15694b03a128c8", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 3, "undecided": 0, "verified": 3, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module opens the namespace `Formalism.E`. It has no ambient variables, no section assumptions, no local notation, and no noncomputable definitions. All three declarations in the module are theorems whose conclusions are the propositions named in the reference material. The declarations have no explicit parameters or hypotheses of their own.
+This module establishes three results: the Hermitian symmetry of the Fock pairing, a general subindex formula for finite free lattices, and a Hermitian-duality criterion for an $S$-lattice inside a $K$-vector space. The third result is deduced from the second.
 
-## D1. `Formalism.E.fockHerm`
+<!-- lean: Formalism.E.fockHerm -->
+**Theorem 1 (Hermitian symmetry of the Fock pairing).** Let $R$ be a commutative ring with involution $x\mapsto\overline{x}$. Let $\mathcal V$ be any set of variables, and for two multivariate polynomials $f,g\in R[\mathcal V]$, let
 
-This theorem has no arguments. Its conclusion is the proposition `Formalism.E.FockHerm`.
+$$
+\mathrm{fock}_R(f,g)
+=
+\sum_{m\in \operatorname{supp}(f)} f_m\,\overline{g_m}\,\prod_{v\in \mathcal V} m(v)!
+$$
 
-The proof is immediate: it uses the earlier result `Formalism.E.fischerInnerConjSymm_holds`, whose stated type is exactly `Formalism.E.FockHerm`.
+denote their weighted Fock pairing, where $f_m,g_m$ are the coefficients of the monomial with exponent vector $m$ and $\operatorname{supp}(f)$ is the finite support of $f$. Then for all such $f,g$,
 
-## D2. `Formalism.E.subIndexNorm`
+$$
+\overline{\mathrm{fock}_R(f,g)}=\mathrm{fock}_R(g,f).
+$$
 
-This theorem has no arguments. Its conclusion is the proposition `Formalism.E.SubIndexNorm`.
+Thus the Fock pairing is conjugate-symmetric over an arbitrary commutative ring with involution.
 
-The proof is immediate: it uses the earlier result `Formalism.E.indexEqNormDet`, whose stated type is exactly `Formalism.E.SubIndexNorm`.
+<!-- lean: Formalism.E.subIndexNorm -->
+**Theorem 2 (Subindex formula for finite free lattices).** Let $S$ be a commutative ring that is a finite free $\mathbb Z$-module. Let $M$ be an additive commutative group equipped with an $S$-module structure. Let $I$ be a finite index set. Let $b=(b_i)_{i\in I}$ be an $S$-basis of $M$, let $N\subseteq M$ be an $S$-submodule, and let $c=(c_i)_{i\in I}$ be an $S$-basis of $N$. Then
 
-## D3. `Formalism.E.hermDual`
+$$
+\operatorname{card}(M/N)
+=
+\left|
+\operatorname{Norm}_{\mathbb Z}^{S}\bigl(\det\nolimits_b(c)\bigr)
+\right|,
+$$
 
-This theorem has no arguments. Its conclusion is the proposition `Formalism.E.HermDual`.
+where $\det_b(c)$ is the determinant of the matrix whose $i$-th column gives the coordinates of $c_i$ in the basis $b$, and $\operatorname{Norm}_{\mathbb Z}^{S}$ is the norm from $S$ to $\mathbb Z$ determined by the finite free $\mathbb Z$-module structure on $S$. In words, the cardinality of the quotient of $M$ by $N$ is the absolute value of the $\mathbb Z$-norm of the determinant of the inclusion of $N$ into $M$, computed with respect to the chosen bases.
 
-The proof uses the reference theorem `Formalism.E.hermDual_of`, which takes a proof of `Formalism.E.SubIndexNorm` as its hypothesis and returns a proof of `Formalism.E.HermDual`. The needed proof of `Formalism.E.SubIndexNorm` is supplied by the preceding theorem `Formalism.E.subIndexNorm`. Thus the conclusion follows by applying `Formalism.E.hermDual_of` to D2.
+<!-- lean: Formalism.E.hermDual -->
+**Theorem 3 (Hermitian-duality criterion).** Let $S$ be a commutative ring, let $K$ be a field with involution, and let $\alpha:S\to K$ be an $S$-algebra structure on $K$. Assume that $\alpha$ is injective and that the image $\alpha(S)$ is closed under the involution of $K$, i.e.
+
+$$
+\overline{\alpha(s)}\in \alpha(S)
+\qquad\text{for all }s\in S.
+$$
+
+Let $V$ be an additive commutative group with compatible $K$-module and $S$-module structures, let $I$ be a finite index set, and let
+
+$$
+B:V\times V\to K
+$$
+
+be a form that is conjugate-linear in the first variable and linear in the second. Let $b=(b_i)_{i\in I}$ be a $K$-basis of $V$, and put
+
+$$
+L=\operatorname{span}_S\{b_i:i\in I\}.
+$$
+
+Write
+
+$$
+L^*=\operatorname{hdual}_B(L)=\{x\in V : B(y,x)\in \alpha(S)\text{ for all }y\in L\}
+$$
+
+for the Hermitian dual of $L$ with respect to $B$. Then
+
+$$
+L\subseteq L^*
+\quad\Longleftrightarrow\quad
+B(b_i,b_j)\in \alpha(S)
+\ \text{for all }i,j\in I.
+$$
+
+Assume additionally that $S$ is a finite free $\mathbb Z$-module. Let $G=(G_{ij})$ be a matrix over $S$ such that
+
+$$
+B(b_i,b_j)=\alpha(G_{ij})
+\qquad\text{for all }i,j\in I,
+$$
+
+and assume that $\det G\neq 0$. Then
+
+$$
+[L^*:L]
+=
+\left|
+\operatorname{Norm}_{\mathbb Z}^{S}(\det G)
+\right|,
+$$
+
+where $[L^*:L]$ is the relative index of $L$ in its Hermitian dual, i.e. the cardinality of $L^*/L$. Moreover,
+
+$$
+L^*=L
+\quad\Longleftrightarrow\quad
+\det G \text{ is a unit in } S.
+$$
+
+Thus the lattice is self-dual precisely when its Gram determinant is unimodular.

@@ -1,293 +1,290 @@
 ---
 module: "src/Formalism/FrobeniusOrbits/FrobeniusOrbitsProofs/CardExtendedGaloisGroup.lean"
-declarations: ["Formalism.FrobeniusOrbits.Misc2.units_ne_one_iff", "Formalism.FrobeniusOrbits.hostRamified_of", "Formalism.FrobeniusOrbits.hostPartner", "Formalism.FrobeniusOrbits.Misc2.conjHom", "Formalism.FrobeniusOrbits.Misc2.chC_apply", "Formalism.FrobeniusOrbits.Misc2.conjHom_eq_one_iff", "Formalism.FrobeniusOrbits.Misc2.int_units_sq_C", "Formalism.FrobeniusOrbits.Misc2.chC_ne_one", "Formalism.FrobeniusOrbits.Misc2.card_extended_galois_group", "Formalism.FrobeniusOrbits.hostCharSum"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "53f1a721fc47118c06a20f25961b1037ce451d812fd9647236d56b1b72720c5f", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 14, "undecided": 4, "verified": 10, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a noncomputable section in the namespace `Formalism.FrobeniusOrbits`, with a subnamespace `Misc2`. It opens `NumberField`, `IntermediateField`, `Ideal`, and `Formalism.TwoAdicCyclotomicDecomposition`. Declarations D1–D3 and D6–D13 live in `Formalism.FrobeniusOrbits.Misc2`; D4, D5 and D14 live in the outer namespace `Formalism.FrobeniusOrbits`. After D3 the module opens `Misc2`, so later declarations may use its names unqualified.
-
-Notation and ambient objects:
-- `ℕ`, `ℤ`, `ℂ` are the natural numbers, integers and complex numbers. `ℂˣ` and `ℤˣ` are the unit groups of `ℂ` and `ℤ`.
-- A monoid homomorphism is written $G\to^*H$. The target `ℂ` is always regarded as a multiplicative monoid unless stated otherwise.
-- Complex conjugation is the map $z\mapsto \overline z$.
-- For $e:\mathbb N$, `GG e` is the group $G_0\times \operatorname{HGrp}(e)$, where $G_0=\mathbb Z^\times\times \mathbb Z^\times$. Its elements are therefore pairs $((u,v),h)$ with $u,v\in\mathbb Z^\times$ and $h\in\operatorname{HGrp}(e)$.
-- The element `cc e` is $(c_0,1)$ where $c_0=(-1,-1)$; the element `sg e` is $((-1,1),1)$.
-- The propositions `HypOdd`, `IsLayer`, `HostInertia`, `HostRamified`, `HostPartner`, `HostCharSum`, `HostGroup`, etc., and the maps `hostE`, `galE`, `chC`, `chD`, `chQ`, `Psi`, `hcl`, `u5`, are those from the reference material.
-- In D1 and D2, the field $L$ lies in Lean’s `Type`, not in an arbitrary universe. In D6 and D9, the group $G$ is universe-polymorphic, written `Type*`.
-- All definitions are in a noncomputable section. D14 additionally uses classical logic.
-
-## D1. `Formalism.FrobeniusOrbits.Misc2.galE_one`
-
-Let $e,q,d:\mathbb N$, let $h_{qd}$ be a proof of `HypOdd q d`, let $L$ be a field in `Type` with a `NumberField L` structure, let $\zeta,a,b:L$, and let $h$ be a proof of `IsLayer (e+2) q d ζ a b`. Then
+The main results of this module are the ramification criterion obtained from the inertia hypothesis, the partner bijection on the extended Galois group, the order formula for that group, and the character-sum identities. The central object is the extended group
 
 $$
-\operatorname{galE}(e,\zeta,a,b)\bigl(\mathrm{id}_{\operatorname{hostE}(\zeta,a,b)}\bigr)=1,
+G_e=G_0\times H_e,\qquad
+G_0=(\mathbb Z^\times)^2\cong\{\pm1\}^2,\qquad
+H_e=(\mathbb Z/2^{e+2}\mathbb Z)^\times/\{\pm1\}.
 $$
 
-where the identity on the left is the identity $\mathbb Q$-algebra automorphism of the intermediate field `hostE ζ a b`, and the $1$ on the right is the identity element of the group `GG e`.
-
-Proof: apply the multiplicativity component of `hostGalois` to the pair $(\mathrm{id},\mathrm{id})$. Since $\mathrm{id}\cdot\mathrm{id}=\mathrm{id}$, this gives $x=x\cdot x$, where $x=\operatorname{galE}(\mathrm{id})$. Cancelling $x$ on the left gives $x=1$.
-
-## D2. `Formalism.FrobeniusOrbits.Misc2.ne_one_of_galE`
-
-With the same hypotheses as D1, let
+For a two-adic cyclotomic layer $L$ containing a primitive $2^{e+2}$-nd root of unity $\zeta$ and square roots $a,b$ of $-q,-d$, automorphisms of the host field $E_{\zeta,a,b}$ are parametrized by elements of $G_e$. Write
 
 $$
-\sigma:\operatorname{hostE}(\zeta,a,b)\simeq_{\mathbb Q}\operatorname{hostE}(\zeta,a,b)
+g=((u,v),h)\in G_e,\qquad u,v\in\{\pm1\},\quad h\in H_e.
 $$
 
-be a $\mathbb Q$-algebra automorphism, and assume
+The first two entries record the signs on the two quadratic generators, and the last entry records the class in the 2-primary quotient.
+
+A pair $(q,d)$ is called odd-prime admissible when $q,d$ are distinct odd primes; it satisfies the host hypothesis when $q,d$ are primes with $q\equiv 3\pmod 8$, $d\equiv 7\pmod{16}$, and Jacobi symbol $\left(\frac{-d}{q}\right)=1$ (which in particular implies odd-prime admissibility). A layer of level $n=e+2$ over $\mathbb Q$ consists of a primitive $2^n$-th root of unity $\zeta$, elements $a,b$ with
 
 $$
-\operatorname{galE}(e,\zeta,a,b)(\sigma)\ne 1
+a^2=-q,\qquad b^2=-d,
 $$
 
-in `GG e`. Then $\sigma\ne 1$.
+and the condition $\mathbb Q(\zeta,a,b)=L$. The host field $E_{\zeta,a,b}$ is the compositum of the field $\mathbb Q(a,b)$ generated by $a,b$ and the maximal real cyclotomic subfield $\mathbb Q(\zeta+\zeta^{-1})$.
 
-Proof: if $\sigma=1$, then D1 gives $\operatorname{galE}(\sigma)=1$, contradicting the hypothesis.
-
-## D3. `Formalism.FrobeniusOrbits.Misc2.units_ne_one_iff`
-
-For every unit $x\in\mathbb Z^\times$,
+For an automorphism $\sigma$ of $E_{\zeta,a,b}$, let
 
 $$
-x\ne 1 \quad\Longleftrightarrow\quad x=-1.
+\gamma_e(\sigma)\in G_e
 $$
 
-Equivalently, the only units of $\mathbb Z$ are $1$ and $-1$. The proof splits using `Int.units_eq_one_or` into the two cases $x=1$ and $x=-1$, both immediate.
+denote its parametrization: the signs of $\sigma(a)$ and $\sigma(b)$ together with its class in $H_e$. The host Galois specification makes $\gamma_e$ multiplicative whenever the layer hypotheses hold.
 
-## D4. `Formalism.FrobeniusOrbits.hostRamified_of`
+The inertia hypothesis states that, for every pair $(q,d)$ satisfying the host hypothesis, every layer, and every automorphism $\sigma$, inertia at a prime over $2$, over $q$, and over $d$ is described respectively by the first component of $\gamma_e(\sigma)$ being $(1,1)$, by the two elements $1$ and $s_q(e)=((-1,1),1)$ in the $q$-case, and by the two elements $1$ and $((1,-1),1)$ in the $d$-case. The ramified hypothesis states that for $e\ge1$ and every pair $(q,d)$ satisfying the host hypothesis, a nontrivial automorphism fixes a prime ideal modulo itself exactly when the underlying prime is one of $2,q,d$.
 
-If `HostInertia` holds, then `HostRamified` holds. Thus the theorem has one explicit hypothesis, a proof $h_I:\texttt{HostInertia}$, and conclusion `HostRamified`.
-
-Proof outline. To prove `HostRamified`, introduce $e,q,d:\mathbb N$, a proof $1\le e$, a proof of `HostHyp q d`, a number field $L$, $\zeta,a,b:L$, a proof of `IsLayer (e+2) q d ζ a b`, a prime $p$, and a prime ideal $P$ of $\mathcal O_{\operatorname{hostE}(\zeta,a,b)}$ lying over $p$. The goal is the equivalence
-
-$$
-\bigl(\exists \sigma\ne 1,\ \sigma \text{ fixes }P\bigr)
-\Longleftrightarrow
-p=2\ \text{or}\ p=q\ \text{or}\ p=d,
-$$
-
-where “fixes $P$” means $\sigma\cdot x-x\in P$ for every algebraic integer $x$ in the ring of integers.
-
-- For the forward implication, suppose $\sigma\ne1$ fixes $P$. If $p\ne2,q,d$, then `hostFrob_of` applied to `hostGalois` and `hostGalSpec` gives `HostFrob` at this prime. The last component of `HostFrob` says that the only automorphism fixing $P$ is the identity, contradiction.
-- Conversely, if $p=2$, use bijectivity of `galE` from `hostGalois` to choose $\sigma$ with
-  
+<!-- lean: Formalism.FrobeniusOrbits.Misc2.galE_one -->
+**Theorem 1 (Identity automorphism has identity parameter).** Let $q,d$ be odd-prime admissible, let $L$ be a number field, and let $(\zeta,a,b)$ be a layer of level $e+2$. Then the identity automorphism of the host field has parameter the identity of $G_e$:
 
 $$
-\operatorname{galE}(\sigma)=((1,1),\operatorname{hcl}(e,u_5(e+2))).
+\gamma_e(1)=1.
 $$
 
-  This element is nontrivial: otherwise its second component would be $1$, but `HostGroup` gives $\operatorname{orderOf}(\operatorname{hcl}(e,u_5(e+2)))=2^e$, and $1\le e$ makes this order at least $2$. Hence D2 gives $\sigma\ne1$. The first clause of `HostInertia` for primes over $2$ then shows that $\sigma$ fixes $P$.
-- If $p=q$, choose $\sigma$ with $\operatorname{galE}(\sigma)=\operatorname{sg} e=((-1,1),1)$. This is not the identity, so D2 gives $\sigma\ne1$. The second clause of `HostInertia`, for primes over $q$, shows that $\sigma$ fixes $P$.
-- If $p=d$, choose $\sigma$ with $\operatorname{galE}(\sigma)=((1,-1),1)$. Again $\sigma\ne1$, and the third clause of `HostInertia`, for primes over $d$, shows that $\sigma$ fixes $P$.
-
-## D5. `Formalism.FrobeniusOrbits.hostPartner`
-
-The theorem asserts `HostPartner` with no additional hypotheses. Concretely, for every $e:\mathbb N$ and every $\tau\in\Psi(e)$, the map
+Indeed, the host Galois specification gives multiplicativity of $\gamma_e$. Thus
 
 $$
-g\longmapsto \operatorname{cc}(e)\,g\,\tau
+\gamma_e(1)=\gamma_e(1)\gamma_e(1),
 $$
 
-is a bijection from the complement of $\Psi(e)$ in `GG e` onto $\Psi(e)$.
+and cancellation in the group $G_e$ gives $\gamma_e(1)=1$. The admissibility and layer hypotheses are used precisely to invoke the host Galois specification.
 
-Proof: fix $e$ and $\tau\in\Psi(e)$. By `mem_Psi_iff`, the second $G_0$-coordinate of $\tau$ is $1$. If $g\notin\Psi(e)$, then its second $G_0$-coordinate is not $1$, hence by D3 it is $-1$. Since `cc e` has second $G_0$-coordinate $-1$, the product $\operatorname{cc}(e)g\tau$ has second coordinate $(-1)(-1)(1)=1$, so lies in $\Psi(e)$. Injectivity follows because left multiplication by $\operatorname{cc}(e)$ and right multiplication by $\tau$ are bijective. For surjectivity, given $t\in\Psi(e)$, the element
+<!-- lean: Formalism.FrobeniusOrbits.Misc2.ne_one_of_galE -->
+**Theorem 2 (Nontrivial parameter forces nontrivial automorphism).** Under the same layer hypotheses, if $\sigma$ is an automorphism of the host field and $\gamma_e(\sigma)\ne1$, then $\sigma\ne1$.
 
-$$
-g=\operatorname{cc}(e)^{-1}\,t\,\tau^{-1}
-$$
+If $\sigma=1$, then Theorem 1 gives $\gamma_e(\sigma)=1$, a contradiction.
 
-has second $G_0$-coordinate $(-1)(1)(1)=-1$, so $g\notin\Psi(e)$, and $\operatorname{cc}(e)g\tau=t$ by group cancellation.
-
-## D6. `Formalism.FrobeniusOrbits.Misc2.conjHom`
-
-For a universe-polymorphic group $G$ with a group structure, and an explicit monoid homomorphism
+<!-- lean: Formalism.FrobeniusOrbits.Misc2.units_ne_one_iff -->
+**Theorem 3 (Integer units are $\pm1$).** For an integer unit $x$,
 
 $$
-\chi:G\to^*\mathbb C^\times,
+x\ne1\quad\Longleftrightarrow\quad x=-1.
 $$
 
-`conjHom χ` is the monoid homomorphism
+The units of $\mathbb Z$ are exactly $1$ and $-1$.
+
+<!-- lean: Formalism.FrobeniusOrbits.hostRamified_of -->
+**Theorem 4 (Inertia implies ramification criterion).** Assume the inertia hypothesis. Then the ramified hypothesis holds: for every $e\ge1$, every pair $(q,d)$ satisfying the host hypothesis ($q,d$ primes with $q\equiv 3\pmod 8$, $d\equiv 7\pmod{16}$, and $\left(\frac{-d}{q}\right)=1$), every layer of level $e+2$, every prime $p$, and every prime ideal $\mathfrak P$ of the ring of integers of the host field lying over $p$, there exists a nontrivial automorphism $\sigma$ satisfying
 
 $$
-G\to^*\mathbb C
+\sigma x-x\in\mathfrak P
 $$
 
-defined by
+for every integral element $x$ if and only if
 
 $$
-(\operatorname{conjHom}\chi)(g)=\overline{\chi(g)},
+p=2\quad\text{or}\quad p=q\quad\text{or}\quad p=d.
 $$
 
-where $\chi(g)\in\mathbb C^\times$ is viewed as a complex number. Formally it is the composite of $\chi$, the inclusion $\mathbb C^\times\hookrightarrow\mathbb C$, and complex conjugation.
+Suppose first that such a nontrivial $\sigma$ exists. If $p$ is not one of $2,q,d$, the host Frobenius criterion says that the inertia subgroup at a prime over $p$ is trivial; hence $\sigma=1$, contradicting nontriviality. Therefore $p\in\{2,q,d\}$.
 
-## D7. `Formalism.FrobeniusOrbits.Misc2.twHom`
+Conversely, if $p=2$, the assumption $e\ge1$ guarantees a nontrivial class in $H_e$. Realize the element $((1,1),\eta)$ with $\eta\ne1$ by an automorphism $\sigma$. Its parameter is nontrivial, so $\sigma\ne1$ by Theorem 2. The $2$-part of the inertia hypothesis says exactly that automorphisms whose first component is $(1,1)$ fix primes over $2$, so $\sigma$ has the required inertia property.
 
-For $e:\mathbb N$ and an explicit monoid homomorphism $\chi:\texttt{GG e}\to^*\mathbb C^\times$, `twHom e χ` is the monoid homomorphism
+If $p=q$, realize the distinguished element $s_q(e)$ by an automorphism $\sigma$. It is not the identity, so Theorem 2 gives $\sigma\ne1$, and the $q$-part of the inertia hypothesis says that it fixes primes over $q$. If $p=d$, realize $((1,-1),1)$ by an automorphism $\sigma$. This element is nontrivial, so again $\sigma\ne1$, and the $d$-part of the inertia hypothesis gives the required inertia property.
 
-$$
-\texttt{GG e}\to^*\mathbb C
-$$
-
-defined by
+<!-- lean: Formalism.FrobeniusOrbits.hostPartner -->
+**Theorem 5 (Partner bijection).** Let
 
 $$
-(\operatorname{twHom}e\,\chi)(g)
-=
-(\operatorname{chC}(e)(g):\mathbb C)\cdot
-\overline{(\chi(g):\mathbb C)}.
+\Psi_e=\{g=((u,v),h)\in G_e:v=1\},\qquad c_e=((-1,-1),1)\in G_e.
 $$
 
-Equivalently, it is the pointwise product of the complex-valued homomorphism obtained from `chC e` with `conjHom χ`.
-
-## D8. `Formalism.FrobeniusOrbits.Misc2.chC_apply`
-
-For every $e:\mathbb N$ and every $g:\texttt{GG e}$,
+For every $e$ and every $\tau\in\Psi_e$, the map
 
 $$
-\bigl(\operatorname{chC}(e)(g):\mathbb C\bigr)
-=
-\bigl((g.1.2:\mathbb Z^\times):\mathbb Z\bigr):\mathbb C.
+g\longmapsto c_e\,g\,\tau
 $$
 
-Here $g.1\in G_0=\mathbb Z^\times\times\mathbb Z^\times$, so $g.1.2$ is its second $\mathbb Z^\times$-coordinate. The equality holds by definition of `chC`, so the proof is reflexivity.
+is a bijection from $G_e\setminus\Psi_e$ onto $\Psi_e$.
 
-## D9. `Formalism.FrobeniusOrbits.Misc2.conjHom_eq_one_iff`
-
-Let $G$ be a universe-polymorphic group and $\chi:G\to^*\mathbb C^\times$. Then
+Let $g\notin\Psi_e$. Since $v\in\{\pm1\}$, Theorem 3 gives $v=-1$. For $\tau\in\Psi_e$, the second coordinate is $1$, and $c_e$ has second coordinate $-1$. Hence the second coordinate of $c_e g\tau$ is
 
 $$
-\operatorname{conjHom}\chi=1
-\quad\Longleftrightarrow\quad
-\chi=1,
+(-1)(-1)(1)=1,
 $$
 
-where the first $1$ is the trivial monoid homomorphism $G\to^*\mathbb C$, and the second $1$ is the trivial character $G\to^*\mathbb C^\times$.
+so $c_e g\tau\in\Psi_e$.
 
-Proof: if $\operatorname{conjHom}\chi=1$, evaluate at an arbitrary $g$ to get $\overline{\chi(g)}=1$. Applying complex conjugation again gives $\chi(g)=1$. Since this holds for all $g$, $\chi=1$. Conversely, if $\chi=1$, then $\operatorname{conjHom}\chi(g)=\overline 1=1$ for all $g$, so $\operatorname{conjHom}\chi=1$.
-
-## D10. `Formalism.FrobeniusOrbits.Misc2.int_units_sq_C`
-
-For every $x\in\mathbb Z^\times$,
+Injectivity follows from cancellation in the group $G_e$. For surjectivity, take $t\in\Psi_e$. Its preimage is
 
 $$
-\bigl((x:\mathbb Z):\mathbb C\bigr)\cdot
-\bigl((x:\mathbb Z):\mathbb C\bigr)=1.
+g=c_e^{-1}t\,\tau^{-1}.
 $$
 
-The proof uses `Int.units_eq_one_or` to split into $x=1$ and $x=-1$, and simplifies both cases.
+The second coordinate of $g$ is $(-1)\cdot1\cdot1=-1$, so $g\notin\Psi_e$, and direct multiplication gives $c_e g\tau=t$.
 
-## D11. `Formalism.FrobeniusOrbits.Misc2.twHom_eq_one_iff`
-
-For every $e:\mathbb N$ and every character $\chi:\texttt{GG e}\to^*\mathbb C^\times$,
-
-$$
-\operatorname{twHom}(e,\chi)=1
-\quad\Longleftrightarrow\quad
-\chi=\operatorname{chC}(e).
-$$
-
-Proof: suppose first that $\operatorname{twHom}(e,\chi)=1$. Evaluating at $g:\texttt{GG e}$, and writing
+<!-- lean: Formalism.FrobeniusOrbits.Misc2.conjHom -->
+**Definition 6 (Conjugate character).** Let $A$ be a group and let $\chi:A\to\mathbb C^\times$ be a multiplicative character. Define a multiplicative map
 
 $$
-a=\bigl((g.1.2:\mathbb Z^\times):\mathbb Z\bigr):\mathbb C,
+\bar\chi:A\to\mathbb C
 $$
 
-D8 says the first factor of $\operatorname{twHom}(e,\chi)(g)$ is $a$. Thus
+by
 
 $$
-a\,\overline{\chi(g)}=1.
+\bar\chi(a)=\overline{\chi(a)},
 $$
 
-Multiplying by $a$ and using D10, $a^2=1$, gives $\overline{\chi(g)}=a$. Applying complex conjugation gives $\chi(g)=a$, hence $\chi(g)=\operatorname{chC}(e)(g)$. Therefore $\chi=\operatorname{chC}(e)$. Conversely, if $\chi=\operatorname{chC}(e)$, then for each $g$,
+where the right side is the complex conjugate of the complex number underlying $\chi(a)$.
+
+<!-- lean: Formalism.FrobeniusOrbits.Misc2.twHom -->
+**Definition 7 (Twisted conjugate character).** Let $\lambda_e:G_e\to\mathbb C^\times$ be the character recording the second integer-unit coordinate:
 
 $$
-\operatorname{twHom}(e,\chi)(g)=a\overline a=a^2=1
+\lambda_e((u,v),h)=v.
 $$
 
-by D10, so $\operatorname{twHom}(e,\chi)=1$.
-
-## D12. `Formalism.FrobeniusOrbits.Misc2.chC_ne_one`
-
-For every $e:\mathbb N$,
+For a multiplicative character $\chi:G_e\to\mathbb C^\times$, define
 
 $$
-\operatorname{chC}(e)\ne 1
+\Theta_e(\chi):G_e\to\mathbb C
 $$
 
-as monoid homomorphisms $\texttt{GG e}\to^*\mathbb C^\times$.
-
-Proof: evaluate at $\operatorname{cc}(e)$. Its first component is $c_0=(-1,-1)$, so its second $G_0$-coordinate is $-1$. By D8, if `chC e` were trivial, then the complex number corresponding to $-1$ would equal $1$, a contradiction.
-
-## D13. `Formalism.FrobeniusOrbits.Misc2.card_extended_galois_group`
-
-Let $e:\mathbb N$ and assume a `Fintype` instance for `GG e`. Then
+by
 
 $$
-(\operatorname{Fintype.card}(\texttt{GG e}):\mathbb C)=2^{e+2}.
+\Theta_e(\chi)(g)=\lambda_e(g)\,\bar\chi(g).
 $$
 
-Proof: rewrite `Fintype.card` as `Nat.card` using `Nat.card_eq_fintype_card`, then use the first conjunct of `hostGroup e`, which states
+<!-- lean: Formalism.FrobeniusOrbits.Misc2.chC_apply -->
+**Theorem 8 (Value of the distinguished character).** For every $e$ and every $g=((u,v),h)\in G_e$, the complex number underlying $\lambda_e(g)$ is the integer $v$ regarded as a complex number:
 
 $$
-\operatorname{Nat.card}(\texttt{GG e})=2^{e+2}.
+\lambda_e(g)=v_{\mathbb C}.
 $$
 
-Finally push the natural-number cast through the power.
+This is immediate from the definition of $\lambda_e$.
 
-## D14. `Formalism.FrobeniusOrbits.hostCharSum`
-
-The theorem asserts `HostCharSum` with no hypotheses. Its proof is classical and has two parts.
-
-For the first part, fix $e:\mathbb N$ and a character $\chi:\texttt{GG e}\to^*\mathbb C^\times$. The proof establishes the pointwise identity
+<!-- lean: Formalism.FrobeniusOrbits.Misc2.conjHom_eq_one_iff -->
+**Theorem 9 (Conjugate character is trivial exactly when the character is).** For every group $A$ and every multiplicative character $\chi:A\to\mathbb C^\times$,
 
 $$
-2\cdot \mathbf 1_{g\notin\Psi(e)}\,
-\overline{\chi(g)}
-=
-(\operatorname{conjHom}\chi)(g)
--
-(\operatorname{twHom}(e,\chi))(g)
+\bar\chi=1\quad\Longleftrightarrow\quad\chi=1.
 $$
 
-for every $g:\texttt{GG e}$, where the left side is $2\overline{\chi(g)}$ when $g\notin\Psi(e)$ and $0$ otherwise. Summing over all $g$ gives
+If $\bar\chi=1$, then for every $a\in A$, $\overline{\chi(a)}=1$. Applying complex conjugation gives $\chi(a)=1$, so $\chi=1$. The converse is immediate.
+
+<!-- lean: Formalism.FrobeniusOrbits.Misc2.int_units_sq_C -->
+**Theorem 10 (Integer units square to one).** For every integer unit $x$,
 
 $$
-2\sum_{g\notin\Psi(e)}\overline{\chi(g)}
-=
-\sum_g(\operatorname{conjHom}\chi)(g)
--
-\sum_g(\operatorname{twHom}(e,\chi))(g).
+x_{\mathbb C}^{\,2}=1.
 $$
 
-By character orthogonality (`sum_hom_units`), a sum of values of a complex-valued character over the finite group is the group cardinality if the character is trivial and $0$ otherwise. D9 identifies triviality of `conjHom χ` with $\chi=1$, and D11 identifies triviality of `twHom(e,χ)` with $\chi=\operatorname{chC}(e)$. D13 gives the group cardinality $2^{e+2}$, and D12 shows the two triviality conditions cannot both hold. Dividing by $2$ yields
+Indeed, $x=\pm1$, so its complex square is $1$.
+
+<!-- lean: Formalism.FrobeniusOrbits.Misc2.twHom_eq_one_iff -->
+**Theorem 11 (Triviality criterion for the twisted character).** For every $e$ and every multiplicative character $\chi:G_e\to\mathbb C^\times$,
 
 $$
-\sum_{g\notin\Psi(e)}\overline{\chi(g)}
+\Theta_e(\chi)=1\quad\Longleftrightarrow\quad\chi=\lambda_e.
+$$
+
+If $\Theta_e(\chi)=1$, then for every $g\in G_e$,
+
+$$
+\lambda_e(g)\overline{\chi(g)}=1.
+$$
+
+Since $\lambda_e(g)\in\{\pm1\}$, this gives $\overline{\chi(g)}=\lambda_e(g)$. Applying complex conjugation gives $\chi(g)=\lambda_e(g)$, so $\chi=\lambda_e$.
+
+Conversely, if $\chi=\lambda_e$, then
+
+$$
+\Theta_e(\chi)(g)=\lambda_e(g)\overline{\lambda_e(g)}
+=\lambda_e(g)^2=1
+$$
+
+for every $g$, using Theorem 10 for the values $\lambda_e(g)\in\{\pm1\}$.
+
+<!-- lean: Formalism.FrobeniusOrbits.Misc2.chC_ne_one -->
+**Theorem 12 (The distinguished character is nontrivial).** For every $e$,
+
+$$
+\lambda_e\ne1.
+$$
+
+Evaluate at $c_e=((-1,-1),1)$. Then
+
+$$
+\lambda_e(c_e)=-1\ne1.
+$$
+
+<!-- lean: Formalism.FrobeniusOrbits.Misc2.card_extended_galois_group -->
+**Theorem 13 (Order of the extended group).** For every $e$, the extended group $G_e$ is finite, and its cardinality, regarded as a complex number, is
+
+$$
+|G_e|=2^{e+2}.
+$$
+
+The group $G_0\cong\{\pm1\}^2$ has $4$ elements. The quotient $H_e$ has
+
+$$
+\frac{|(\mathbb Z/2^{e+2}\mathbb Z)^\times|}{2}
+=\frac{2^{e+1}}{2}=2^e
+$$
+
+elements. Hence
+
+$$
+|G_e|=|G_0|\,|H_e|=4\cdot 2^e=2^{e+2}.
+$$
+
+<!-- lean: Formalism.FrobeniusOrbits.hostCharSum -->
+**Theorem 14 (Character-sum identities).** The following two identities hold for every $e$.
+
+First, for every multiplicative character $\chi:G_e\to\mathbb C^\times$,
+
+$$
+\sum_{g\in G_e\setminus\Psi_e}\overline{\chi(g)}
 =
 \begin{cases}
-2^{e+1}, & \chi=1,\\
--2^{e+1}, & \chi=\operatorname{chC}(e),\\
+2^{e+1}, & \chi=1,\\[2mm]
+-2^{e+1}, & \chi=\lambda_e,\\[2mm]
 0, & \text{otherwise}.
 \end{cases}
 $$
 
-For the second part, fix $g:\texttt{GG e}$. The two coordinates of $g.1\in\mathbb Z^\times\times\mathbb Z^\times$ are each $\pm1$. A case split on these two signs, using the definitions of `chD` and `chQ` (namely `chD` is the second coordinate and `chQ` is the first coordinate), verifies the integer identity
+Second, for every $g=((u,v),h)\in G_e$,
 
 $$
-4\cdot \mathbf 1_{g.1=(1,-1)}
+4\cdot \mathbf 1_{\{(u,v)=(1,-1)\}}
 =
-\bigl(1-\operatorname{chD}(e)(g)\bigr)
-\bigl(1+\operatorname{chQ}(e)(g)\bigr).
+(1-v)(1+u),
 $$
 
-The left side is $4$ exactly in the case $(1,-1)$, and $0$ in the other three sign cases; the right side has the same values.
+where $\mathbf 1$ denotes the indicator of the displayed condition.
+
+For the first identity, note the pointwise relation
+
+$$
+2\cdot \mathbf 1_{g\notin\Psi_e}\,\overline{\chi(g)}
+=
+\bar\chi(g)-\Theta_e(\chi)(g).
+$$
+
+Indeed, if $g\notin\Psi_e$, then $v=-1$, so $\lambda_e(g)=-1$ and the right side equals $2\overline{\chi(g)}$; if $g\in\Psi_e$, then $v=1$, so $\lambda_e(g)=1$ and the right side vanishes. Summing over $G_e$ gives
+
+$$
+2\sum_{g\in G_e\setminus\Psi_e}\overline{\chi(g)}
+=
+\sum_{g\in G_e}\bar\chi(g)
+-
+\sum_{g\in G_e}\Theta_e(\chi)(g).
+$$
+
+By character orthogonality for the finite group $G_e$, the sum of a multiplicative character into $\mathbb C^\times$ is $|G_e|$ when the character is trivial and $0$ otherwise. By Theorem 13, $|G_e|=2^{e+2}$. The character $\bar\chi$ is trivial exactly when $\chi=1$ by Theorem 9, and $\Theta_e(\chi)$ is trivial exactly when $\chi=\lambda_e$ by Theorem 11. Thus the three cases follow after dividing by $2$. The cases $\chi=1$ and $\chi=\lambda_e$ are mutually exclusive by Theorem 12.
+
+For the second identity, $u,v$ are integer units, so each is $\pm1$ by Theorem 3. Checking the four possibilities gives the stated formula; the left side is nonzero only at $(u,v)=(1,-1)$, where both sides equal $4$.

@@ -1,65 +1,69 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/InertiaEigenvalues/GroupAlgebraTraceIdempotentAndIrreducibleDegreeStatement.lean"
-declarations: ["GlobalTheory.T.groupAlgebraTrace_idempotent_and_irreducible_degree"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "da590bd794a05e0a30a7dcf38b3453c031ca85a5cbc459a0f8784aba7fcfbf97", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-This module contains a single theorem and no definitions, structures, or instances. The theorem’s full name is `GlobalTheory.T.groupAlgebraTrace_idempotent_and_irreducible_degree`.
+The main result is a group-algebra trace theorem for finite groups. It combines three facts: traces of idempotents against characters are nonnegative integers, irreducible characters have positive integral degree at the identity, and a normalized dual element in the group algebra extracts the trace pairing as the identity coefficient of a convolution.
 
-The module opens the namespaces `GlobalTheory.GLq`, `Formalism.MainNotions.ArithmeticCylinders`, and `Polynomial`, and it enables classical scoped notation. No new notation is introduced. The only declaration is a theorem, so there is no noncomputable definition.
-
-In the theorem, the type $G$ lies in `Type`, i.e. in `Type 0` rather than an arbitrary universe. The coefficient field is $\mathbb C$. The monoid algebra is $\mathbb C[G]$, i.e. `MonoidAlgebra ℂ G`.
-
-## D1. `GlobalTheory.T.groupAlgebraTrace_idempotent_and_irreducible_degree`
-
-For every type $G$ of `Type 0`, every group structure on $G$, every finite-type structure on $G$, every element $a$ of the complex monoid algebra $\mathbb C[G]$, and every function $\chi : G \to \mathbb C$, the theorem asserts the right-associated conjunction
+Let $G$ be a finite group with identity $e$, and let $\mathbb{C}[G]$ be its complex group algebra. Write an element as
 
 $$
-A \land (B \land C),
+a=\sum_{x\in G} a_x x,\qquad a_x\in\mathbb{C},
 $$
 
-where the three statements are as follows.
-
-1. $A$: If $a\cdot a = a$ and `GlobalTheory.GLq.IsChar` holds for $\chi$, then there exists a natural number $n$ such that
+with multiplication induced by the group law. For a function $\chi:G\to\mathbb{C}$, define the trace pairing
 
 $$
-\operatorname{tr}(a,\chi) = (n:\mathbb C),
+\tau(a,\chi)=\sum_{x\in G} a_x\chi(x).
 $$
 
-where $\operatorname{tr}$ denotes `GlobalTheory.GLq.tr`.
-
-2. $B$: If `GlobalTheory.GLq.IsIrr` holds for $\chi$, then there exists a natural number $d$ such that
+A function $\chi$ is a character if there is a finite-dimensional complex representation $\rho$ of $G$ such that $\chi(x)=\operatorname{tr}\rho(x)$ for every $x\in G$. It is an irreducible character if such a representation can be chosen simple as an object of the category of finite-dimensional complex representations. For any function $\chi:G\to\mathbb{C}$, define the auxiliary group-algebra element
 
 $$
-0<d
-\quad\text{and}\quad
-\chi(1) = (d:\mathbb C),
+z_\chi=\sum_{x\in G}\frac{\chi(e)}{|G|}\chi(x^{-1})\,x.
 $$
 
-where $1$ is the identity element of $G$.
+<!-- lean: GlobalTheory.T.groupAlgebraTrace_idempotent_and_irreducible_degree -->
+**Theorem.** Let $G$ be a finite group, let $a\in\mathbb{C}[G]$, and let $\chi:G\to\mathbb{C}$. Then:
 
-3. $C$: Writing $\operatorname{zOf}(\chi)$ for `GlobalTheory.GLq.zOf` evaluated at $\chi$, and writing $\operatorname{coeff}_1$ for the coefficient at the identity element of $G$, one has
+1. If $a^2=a$ and $\chi$ is a character, then $\tau(a,\chi)$ is a nonnegative integer; that is, there exists $n\in\mathbb{N}$ such that $\tau(a,\chi)=n$.
+
+2. If $\chi$ is irreducible, then its degree at the identity is a positive integer; that is, there exists $d\in\mathbb{N}$ with $d>0$ and $\chi(e)=d$.
+
+3. For every $\chi$, the coefficient of the identity element $e$ in the product $a z_\chi$ is
 
 $$
-\operatorname{coeff}_1\bigl(a\cdot \operatorname{zOf}(\chi)\bigr)
+\operatorname{coeff}_e(a z_\chi)
 =
-\frac{\chi(1)}{(|G|:\mathbb C)}
-\cdot
-\operatorname{tr}(a,\chi),
+\frac{\chi(e)}{|G|}\,\tau(a,\chi).
 $$
 
-where $|G|$ is the cardinality of $G$, coerced into $\mathbb C$.
+For the first assertion, choose a finite-dimensional representation with character $\chi$, and let $T=\sum_{x\in G}a_x\rho(x)$ be the operator by which $a$ acts. Then $\operatorname{tr}T=\tau(a,\chi)$. The identity $a^2=a$ gives $T^2=T$, so $T$ is an idempotent finite-dimensional operator; after choosing a basis it is represented by a diagonal matrix with only $0$'s and $1$'s, hence its trace is its rank, a nonnegative integer.
 
-The type $G$, the element $a$, and the function $\chi$ are explicit arguments; the group structure and finite-type structure on $G$ are instance arguments. There are no further hypotheses.
+For the second assertion, the trace-idempotent lemma supplies a positive integer $d$ with $\chi(e)=d$. This is the degree clause of the lemma for irreducible characters.
 
-### Proof
+For the third assertion, write $z_\chi=\sum_{y\in G}c_y y$, where
 
-The proof is a direct application of the earlier theorem `GlobalTheory.GLq.trIdem`, which has exactly the same universal statement. After introducing the arbitrary type $G$, its group and finite-type structures, the element $a$, and the function $\chi$, the proof applies `GlobalTheory.GLq.trIdem` to these same arguments. Since that theorem’s conclusion is precisely the displayed right-associated conjunction, the application immediately proves the goal. No other earlier results are used.
+$$
+c_y=\frac{\chi(e)}{|G|}\chi(y^{-1}).
+$$
+
+The coefficient of $e$ in $a z_\chi$ is
+
+$$
+\sum_{x\in G} a_x c_{x^{-1}}
+=
+\sum_{x\in G} a_x\frac{\chi(e)}{|G|}\chi(x)
+=
+\frac{\chi(e)}{|G|}\sum_{x\in G}a_x\chi(x),
+$$
+
+which is exactly $\frac{\chi(e)}{|G|}\tau(a,\chi)$.

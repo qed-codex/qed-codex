@@ -1,67 +1,114 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/CharacterTheory/IndRestrictEqCardFixedByMul.lean"
-declarations: ["GlobalTheory.BI.out_conj_mem_iff_smul_eq"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "bdd5de65db22b6c2892d81d74c25f0273d62d4f1224b3bea3a0f927349b1c71b", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 2, "undecided": 1, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a noncomputable section inside the namespace `GlobalTheory.BI`, with that namespace opened. All type variables occurring in the declarations lie in Lean’s `Type`; there is no universe-polymorphic generality. The notation `G ⧸ H` denotes the quotient type of left cosets of a subgroup $H\le G$. For $q:G⧸H$, `q.out` denotes a chosen representative of the coset $q$. The symbol `•` denotes the natural left action of $G$ on $G⧸H$. The expression `Nat.card` denotes the natural-number cardinality of a finite type, and in the second theorem it is cast into the field $L$. The module introduces no global variables or assumptions beyond those written in each theorem.
+This module proves two facts about group actions and induced class functions. The first gives a representative criterion for a coset to be fixed by left translation. The second applies this criterion to show that, for a finite group and a conjugation-invariant function, the induced function obtained from its restriction to a subgroup equals the number of cosets fixed by the given group element times the original value at that element.
 
-## D1. `GlobalTheory.BI.out_conj_mem_iff_smul_eq`
-
-Let $G$ be a type in `Type` equipped with a group structure. Let $H\le G$ be a subgroup, let $g\in G$, and let $q\in G⧸H$ be a left coset of $H$. Write $q_{\mathrm{out}}$ for the chosen representative of $q$. Then
+Let $A$ be a group, let $B$ be a subgroup, and let $A/B$ denote the set of left cosets $xB$. The group $A$ acts on $A/B$ by left translation:
 
 $$
-q_{\mathrm{out}}^{-1}\,g\,q_{\mathrm{out}}\in H
-\quad\Longleftrightarrow\quad
-g\cdot q=q,
+a\cdot (xB)=(ax)B.
 $$
 
-where $g\cdot q$ is the left action of $g$ on the quotient coset $q$.
+For $t\in A$, write $\operatorname{Fix}_{A/B}(t)=\{r\in A/B:t\cdot r=r\}$.
 
-Proof: the right-hand side is rewritten by replacing $q$ with the class of its chosen representative $q_{\mathrm{out}}$, using `QuotientGroup.out_eq'`. The left action on quotient classes is expanded via `MulAction.Quotient.smul_mk`, and equality of left cosets is converted to the subgroup-membership criterion `QuotientGroup.eq`. The resulting membership condition is $(g q_{\mathrm{out}})^{-1}q_{\mathrm{out}}\in H$, equivalently $q_{\mathrm{out}}^{-1}g^{-1}q_{\mathrm{out}}\in H$. Using that a subgroup is closed under inverses (`H.inv_mem_iff`), this is equivalent to $q_{\mathrm{out}}^{-1}g q_{\mathrm{out}}\in H$. The final simplification uses reversal of inverses, involution of inversion, and associativity.
-
-## D2. `GlobalTheory.BI.ind_restrict_eq_card_fixedBy_mul`
-
-For every type $L$ in `Type` with a field structure and with characteristic zero, for every type $G$ in `Type` with a group structure and with finiteness, for every subgroup $H\le G$, and for every function $\chi:G\to L$, suppose that $\chi$ is invariant under conjugation:
+<!-- lean: GlobalTheory.BI.out_conj_mem_iff_smul_eq -->
+**Lemma 1 (coset representatives and fixed points).** Let $t\in A$, let $r\in A/B$, and choose a representative $u\in A$ of the coset $r$. Then
 
 $$
-\chi(x^{-1}g x)=\chi(g)
-\qquad\text{for all }g,x\in G.
+u^{-1}tu\in B \quad\Longleftrightarrow\quad t\cdot r=r.
 $$
 
-Then for every $g\in G$,
+**Proof.** Since $r=uB$, the condition $t\cdot r=r$ is $tuB=uB$. This is equivalent to $u^{-1}tuB=B$, which holds exactly when $u^{-1}tu\in B$. $\square$
+
+Now let $K$ be a field of characteristic zero, let $G$ be a finite group, and let $H$ be a subgroup. The quotient $G/H$ is the set of left cosets; no normality of $H$ is required. For a function $\phi:H\to K$, define its extension by zero $\widetilde\phi:G\to K$ by
 
 $$
-\operatorname{ind}_H\bigl(\chi|_H\bigr)(g)
-=
-\left(\operatorname{Nat.card}\bigl(\operatorname{fixedBy}(G⧸H,g)\bigr):L\right)\cdot \chi(g).
-$$
-
-Here $\chi|_H$ is the function $h\mapsto \chi(h)$ on the subtype $H$, and $\operatorname{fixedBy}(G⧸H,g)$ is the set of cosets $q\in G⧸H$ satisfying $g\cdot q=q$. The theorem is stated with $L$ and $G$ as explicit quantified types; the field, characteristic-zero, group, and finiteness assumptions are typeclass assumptions.
-
-Proof: the proof is classical. First define $\psi(h)=\chi(h)$ for $h\in H$. The conjugation-invariance hypothesis for $\chi$ on $G$ immediately gives the corresponding conjugation-invariance hypothesis for $\psi$ on $H$. For each coset $q\in G⧸H$, D1, `GlobalTheory.BI.out_conj_mem_iff_smul_eq`, shows that $q_{\mathrm{out}}^{-1}g q_{\mathrm{out}}\in H$ exactly when $g\cdot q=q$. Hence the extended-by-zero value
-
-$$
-\operatorname{ext0}_H(\psi)\bigl(q_{\mathrm{out}}^{-1}g q_{\mathrm{out}}\bigr)
-$$
-
-is zero when $q$ is not fixed by $g$. When $q$ is fixed, it equals $\psi(q_{\mathrm{out}}^{-1}g q_{\mathrm{out}})$, and the conjugation-invariance of $\chi$ gives this as $\chi(g)$. Therefore, pointwise on cosets,
-
-$$
-\operatorname{ext0}_H(\psi)\bigl(q_{\mathrm{out}}^{-1}g q_{\mathrm{out}}\bigr)
-=
+\widetilde\phi(y)=
 \begin{cases}
-1\cdot \chi(g),& g\cdot q=q,\\
-0\cdot \chi(g),& g\cdot q\ne q.
+\phi(y), & y\in H,\\
+0, & y\notin H.
 \end{cases}
 $$
 
-The proof then applies the earlier result `GlobalTheory.BI.ind_eq_finsum_cosets` to rewrite $\operatorname{ind}_H(\psi)(g)$ as the finite sum over the quotient $G⧸H$ of these terms. Since $G$ is finite, the finsum becomes an ordinary finite sum. Substituting the pointwise formula and factoring out $\chi(g)$, the sum reduces to the sum of the indicator functions of the fixed cosets. That sum is the cardinality of the fixed set $\operatorname{fixedBy}(G⧸H,g)$. Finally, the natural-number cardinality is cast to $L$, giving the stated equality.
+The induced function is
+
+$$
+(\operatorname{Ind}_H^G\phi)(g)
+=
+\frac{1}{|H|}
+\sum_{x\in G}
+\widetilde\phi(x^{-1}gx).
+$$
+
+Characteristic zero is used here to ensure that the positive integer $|H|$ is nonzero in $K$, so division by $|H|$ is valid.
+
+<!-- lean: GlobalTheory.BI.ind_restrict_eq_card_fixedBy_mul -->
+**Theorem 2.** Let $\chi:G\to K$ be a class function, meaning that
+
+$$
+\chi(x^{-1}gx)=\chi(g)
+$$
+
+for all $g,x\in G$. Let $\phi$ be the restriction of $\chi$ to $H$. Then for every $g\in G$,
+
+$$
+(\operatorname{Ind}_H^G\phi)(g)
+=
+|\operatorname{Fix}_{G/H}(g)|\,\chi(g).
+$$
+
+**Proof.** First observe that the restriction $\phi$ is invariant under conjugation by elements of $H$: for $h,y\in H$,
+
+$$
+\phi(y^{-1}hy)=\chi(y^{-1}hy)=\chi(h)=\phi(h),
+$$
+
+because $\chi$ is conjugation-invariant on all of $G$.
+
+Choose a representative $v_q\in G$ for each coset $q\in G/H$. Every element of the coset $q$ has the form $v_q y$ with $y\in H$. For $z=v_q^{-1}gv_q$, conjugating $z$ by $y\in H$ preserves whether $z$ lies in $H$, and when it does, $\phi$ is unchanged. Hence all $|H|$ elements in the coset $q$ contribute the same value, and after dividing by $|H|$ the sum over $G$ collapses to a sum over cosets:
+
+$$
+(\operatorname{Ind}_H^G\phi)(g)
+=
+\sum_{q\in G/H}
+\widetilde\phi(v_q^{-1}gv_q).
+$$
+
+This uses finiteness of $G$ and characteristic zero, through the invertibility of $|H|$.
+
+Now apply Lemma 1 with $A=G$, $B=H$, $t=g$, and representative $v_q$ of $q$. We get
+
+$$
+v_q^{-1}gv_q\in H
+\quad\Longleftrightarrow\quad
+g\cdot q=q.
+$$
+
+If $q$ is fixed by $g$, then the corresponding term equals
+
+$$
+\phi(v_q^{-1}gv_q)=\chi(v_q^{-1}gv_q)=\chi(g),
+$$
+
+using the class-function property of $\chi$. If $q$ is not fixed by $g$, the corresponding term is $0$. Therefore
+
+$$
+(\operatorname{Ind}_H^G\phi)(g)
+=
+\sum_{q\in G/H}
+\mathbf{1}_{g\cdot q=q}\,\chi(g)
+=
+|\operatorname{Fix}_{G/H}(g)|\,\chi(g).
+$$
+
+This proves the theorem. $\square$

@@ -1,147 +1,79 @@
 ---
 module: "src/Formalism/ConjugateSelfDual/Statement.lean"
-declarations: ["Formalism.ConjugateSelfDual.G", "Formalism.ConjugateSelfDual.Qbar", "Formalism.ConjugateSelfDual.IsPlaceOver", "Formalism.ConjugateSelfDual.normV", "Formalism.ConjugateSelfDual.Inertia", "Formalism.ConjugateSelfDual.IsFrob"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "46aabea6a077a1b8c1634e0d618374b67d98eb340ffa28d44dd36dbb4daddee9", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 7, "undecided": 1, "verified": 6, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a noncomputable section in the namespace `Formalism.ConjugateSelfDual`. It opens the namespaces `NumberField`, `IsDedekindDomain`, `Polynomial`, and `Filter`, and the scoped namespaces `ModularForm` and `MatrixGroups`. No new notation is introduced.
+This module sets up the basic objects used to discuss, for a field extension $\Omega/F$, the group of $F$-automorphisms of $\Omega$, its cyclotomic character into the units of the $\ell$-adic algebraic closure, and the local conditions defining places lying over a prime, inertia, and Frobenius behavior at a valuation. The emphasis is on the definitions themselves: an automorphism group, a coefficient field for $\ell$-adic characters, a cyclotomic homomorphism, a place-over relation for valuation subrings, the residue cardinality of a height-one prime, the inertia set, and a Frobenius predicate.
 
-All type parameters are written as arbitrary universe types, i.e. each is of the form `Type*`; none is required to lie specifically in `Type`.
+<!-- lean: Formalism.ConjugateSelfDual.G -->
+**Definition 1 (Automorphism group of an algebra extension).** Let $F$ and $\Omega$ be fields, and suppose that $\Omega$ is an $F$-algebra. The automorphism group $\operatorname{Aut}_F(\Omega)$ is the group, under composition, of field automorphisms of $\Omega$ that fix $F$ pointwise. Equivalently, it is the group of $F$-algebra automorphisms of $\Omega$.
 
-Declarations D1–D3 are outside the `places` section. Declarations D4–D7 lie inside a section with implicit variables `F` and `Ω`, together with the assumptions that `F` is a field, `F` is a number field, `Ω` is a field, and `Ω` is an algebra over `F`. Thus in D4–D7, `F` and `Ω` are implicit section parameters; the parameters explicitly listed in each declaration are the ones shown.
+<!-- lean: Formalism.ConjugateSelfDual.Qbar -->
+**Definition 2 ($\ell$-adic algebraic closure).** For a prime $\ell$, let $\mathbb Q_\ell$ be the $\ell$-adic field. The type `Qbar l` is defined as `PadicAlgCl l`, the $\ell$-adic algebraic closure. This field $\mathcal Q_\ell$ is the coefficient field used for the $\ell$-adic cyclotomic character below.
 
-There are no theorems or instances in this module; all declarations listed are abbreviations or definitions.
-
-## D1. `Formalism.ConjugateSelfDual.G`
-
-This is an abbreviation. Its explicit parameters are `F : Type*` and `Ω : Type*`. Its implicit assumptions are that `F` is a field, that `Ω` is a field, and that `Ω` is an algebra over `F`. It defines
-
-$$
-G(F,\Omega)=\operatorname{Aut}_{F}(\Omega),
-$$
-
-the type of `F`-algebra automorphisms of `Ω`, equivalently the type of ring equivalences from `Ω` to itself that fix `F`.
-
-## D2. `Formalism.ConjugateSelfDual.Qbar`
-
-This is an abbreviation. Its explicit parameter is `l : ℕ`, and its implicit assumption is that `l` is prime. It defines
+<!-- lean: Formalism.ConjugateSelfDual.cyc -->
+**Definition 3 (Cyclotomic character on $F$-automorphisms).** Let $F$ and $\Omega$ be fields with $\Omega$ an $F$-algebra, and let $\ell$ be a prime. The map `cyc F Ω l` is the monoid homomorphism
 
 $$
-Qbar(l)=\operatorname{PadicAlgCl}(l),
+\chi_\ell \colon \operatorname{Aut}_F(\Omega) \longrightarrow (\mathcal Q_\ell)^\times
 $$
 
-the `l`-adic algebraic closure type.
-
-## D3. `Formalism.ConjugateSelfDual.cyc`
-
-This is a definition. Its explicit parameters are `F : Type*`, `Ω : Type*`, and `l : ℕ`. Its implicit assumptions are that `F` is a field, that `Ω` is a field, that `Ω` is an algebra over `F`, and that `l` is prime. It defines a monoid homomorphism
+defined as follows. For $\sigma \in \operatorname{Aut}_F(\Omega)$, first form the ring automorphism of $\Omega$ underlying $\sigma$ via `MulSemiringAction.toRingAut`. Second, apply the $\ell$-adic cyclotomic character of $\Omega$ (which records the action of a ring automorphism of $\Omega$ on $\ell$-power roots of unity as a unit in $\mathbb Z_\ell$, formalized by `cyclotomicCharacter (Ω) l`). Third, map this unit through the monoid homomorphism on units induced by the composite ring homomorphism
 
 $$
-\operatorname{cyc}\colon G(F,\Omega)\longrightarrow (Qbar(l))^{\times}.
+\mathbb Z_\ell \xrightarrow{\mathrm{PadicInt.Coe}} \mathbb Q_\ell \xrightarrow{\mathrm{algebraMap}} \mathcal Q_\ell .
 $$
 
-The definition is the following composite. First, an `F`-algebra automorphism of `Ω` is regarded as an underlying ring automorphism of `Ω`. Second, the cyclotomic character at `l` for `Ω` is applied, producing a unit of the `l`-adic integers. Third, the induced map on units from the ring homomorphism
+The result is an element of $(\mathcal Q_\ell)^\times$. This is exactly the composition in the Lean definition `cyc F Ω l`.
+
+<!-- lean: Formalism.ConjugateSelfDual.IsPlaceOver -->
+**Definition 4 (Place lying over a height-one prime).** Let $F$ be a field, let $\mathcal O_F$ be the ring `NumberField.RingOfIntegers F` (the integral closure of $\mathbb Z$ in $F$), let $\Omega$ be a field with an $F$-algebra structure, let $A$ be a valuation subring of $\Omega$ with associated valuation $\nu_A$, and let $\mathfrak p$ be a height-one prime of $\mathcal O_F$. The valuation subring $A$ lies over $\mathfrak p$ if, for every $x \in \mathcal O_F$, one has
 
 $$
-\mathbb Z_l \longrightarrow \mathbb Q_l \longrightarrow \operatorname{PadicAlgCl}(l)
+\nu_A(x) < 1 \quad \Longleftrightarrow \quad x \in \mathfrak p,
 $$
 
-is applied, where the first arrow is the canonical coercion from the `l`-adic integers to the `l`-adic numbers and the second is the algebra map from `ℚ_l` to the `l`-adic algebraic closure. Thus, for an `F`-algebra automorphism `σ` of `Ω`, the value `cyc σ` is the unit of `Qbar(l)` obtained by applying this composite ring homomorphism to the cyclotomic-character unit attached to the underlying ring automorphism of `σ`.
+where $x$ on the left is viewed inside $\Omega$ via the composite $\mathcal O_F \hookrightarrow F \to \Omega$. Since the maximal ideal of $A$ is $\{y \in \Omega : \nu_A(y) < 1\}$, this says exactly that the contraction of the maximal ideal of $A$ to $\mathcal O_F$ is $\mathfrak p$.
 
-## D4. `Formalism.ConjugateSelfDual.IsPlaceOver`
-
-This is a definition in the `places` section. Its explicit parameters are
-
-$$
-A : \operatorname{ValuationSubring}(\Omega),\qquad
-v : \operatorname{HeightOneSpectrum}(\mathfrak o_F).
-$$
-
-It defines a proposition $\operatorname{IsPlaceOver}(A,v)$, namely:
+<!-- lean: Formalism.ConjugateSelfDual.normV -->
+**Definition 5 (Prime norm as residue cardinality).** Let $F$ be an arbitrary field (not assumed to be a number field), and let $\mathcal O_F$ be the ring `NumberField.RingOfIntegers F` (the integral closure of $\mathbb Z$ in $F$). Let $\mathfrak p$ be a height-one prime of $\mathcal O_F$. The prime norm $N(\mathfrak p) \in \mathbb N$ is the natural-number cardinality of the quotient ring $\mathcal O_F/\mathfrak p$,
 
 $$
-\operatorname{IsPlaceOver}(A,v)
-\iff
-\forall x\in \mathfrak o_F,\quad
-A.\mathrm{valuation}\bigl(\operatorname{algebraMap}_{F\to\Omega}(x)\bigr)<1
-\leftrightarrow
-x\in v.\mathrm{asIdeal}.
+N(\mathfrak p) = \#\left(\mathcal O_F/\mathfrak p\right),
 $$
 
-Here $x$ is first regarded as an element of `F` via the coercion from the ring of integers, then mapped to `Ω` by the algebra map. The inequality `<1` is taken in the value group of the valuation attached to the valuation subring `A`.
+with the convention that $N(\mathfrak p) = 0$ if $\mathcal O_F/\mathfrak p$ is infinite. When $F$ is a number field, $\mathcal O_F/\mathfrak p$ is finite and $N(\mathfrak p)$ is the cardinality of the residue field at the finite place $\mathfrak p$.
 
-## D5. `Formalism.ConjugateSelfDual.normV`
+For the next two definitions, let $F$ and $\Omega$ be fields with $\Omega$ an $F$-algebra, and let $A$ be a valuation subring of $\Omega$ with valuation $\nu_A$. Let $\mathfrak m_A = \{x \in \Omega : \nu_A(x) < 1\}$ be the maximal ideal of $A$. Let $D_A$ denote the decomposition subgroup of $A$ inside $\operatorname{Aut}_F(\Omega)$: the subgroup of $F$-automorphisms of $\Omega$ that preserve the valuation subring $A$.
 
-This is a definition in the `places` section. Its explicit parameter is
+<!-- lean: Formalism.ConjugateSelfDual.Inertia -->
+**Definition 6 (Inertia set at a valuation).** The inertia set $I(A)$ is the set of all $\sigma \in \operatorname{Aut}_F(\Omega)$ such that:
 
-$$
-v : \operatorname{HeightOneSpectrum}(\mathfrak o_F).
-$$
-
-It defines the natural number
+1. $\sigma \in D_A$, so $\sigma$ preserves the valuation subring $A$;
+2. for every $x \in \Omega$ with $\nu_A(x) \le 1$, equivalently for every $x \in A$, one has
 
 $$
-\operatorname{normV}(v)
-=
-\operatorname{Nat.card}\bigl(\mathfrak o_F \big/ v.\mathrm{asIdeal}\bigr).
+\nu_A(\sigma(x)-x) < 1.
 $$
 
-Thus it is the cardinality, as a natural number, of the quotient ring of the ring of integers of `F` by the ideal `v.asIdeal`.
+Thus $\sigma$ preserves the valuation ring and acts trivially on its residue field $A/\mathfrak m_A$.
 
-## D6. `Formalism.ConjugateSelfDual.Inertia`
+<!-- lean: Formalism.ConjugateSelfDual.IsFrob -->
+**Definition 7 (Frobenius condition at a valuation).** For a natural number $q$, an $F$-automorphism $\sigma \in \operatorname{Aut}_F(\Omega)$ satisfies the $q$-Frobenius condition at $A$ if:
 
-This is a definition in the `places` section. Its explicit parameter is
-
-$$
-A : \operatorname{ValuationSubring}(\Omega).
-$$
-
-It defines a set of elements of $G(F,\Omega)$:
+1. $\sigma \in D_A$, so $\sigma$ preserves the valuation subring $A$;
+2. for every $x \in \Omega$ with $\nu_A(x) \le 1$, equivalently for every $x \in A$, one has
 
 $$
-\operatorname{Inertia}(A)
-=
-\{\sigma\in G(F,\Omega)\mid
-\sigma\in A.\mathrm{decompositionSubgroup}_{F}
-\ \wedge\
-\forall x\in\Omega,\;
-A.\mathrm{valuation}(x)\le 1
-\to
-A.\mathrm{valuation}(\sigma x - x)<1
-\}.
+\nu_A(\sigma(x)-x^q) < 1.
 $$
 
-Here $A.\mathrm{decompositionSubgroup}_{F}$ denotes the decomposition subgroup over `F` attached to `A`, and $\sigma x$ denotes the action of the automorphism `σ` on `x`.
-
-## D7. `Formalism.ConjugateSelfDual.IsFrob`
-
-This is a definition in the `places` section. Its explicit parameters are
-
-$$
-A : \operatorname{ValuationSubring}(\Omega),\qquad
-q : \mathbb N,\qquad
-\sigma : G(F,\Omega).
-$$
-
-It defines a proposition $\operatorname{IsFrob}(A,q,\sigma)$ by
-
-$$
-\operatorname{IsFrob}(A,q,\sigma)
-\iff
-\sigma\in A.\mathrm{decompositionSubgroup}_{F}
-\ \wedge\
-\forall x\in\Omega,\;
-A.\mathrm{valuation}(x)\le 1
-\to
-A.\mathrm{valuation}(\sigma x - x^{q})<1.
-$$
-
-Here $x^{q}$ is the `q`-th power of `x` in `Ω`. There is no assumption that `q` is prime.
+Equivalently, on the residue field $A/\mathfrak m_A$, the automorphism $\sigma$ induces the $q$-power map $y \mapsto y^q$. The natural number $q$ is arbitrary in this predicate.

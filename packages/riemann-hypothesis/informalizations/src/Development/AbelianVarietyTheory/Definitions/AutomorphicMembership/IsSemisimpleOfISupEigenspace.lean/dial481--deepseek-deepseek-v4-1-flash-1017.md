@@ -1,493 +1,324 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Definitions/AutomorphicMembership/IsSemisimpleOfISupEigenspace.lean"
-declarations: ["GlobalTheory.WeilDeligne.isSemisimple_of_iSup_eigenspace", "GlobalTheory.WeilDeligne.aeval_dualMap", "GlobalTheory.WeilDeligne.diagEnd", "GlobalTheory.WeilDeligne.diagEnd_apply", "GlobalTheory.WeilDeligne.shiftEnd", "GlobalTheory.WeilDeligne.isNilpotent_shiftEnd", "GlobalTheory.WeilDeligne.shiftEnd_ne_zero"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "1c1b53849ab9277636b5e45f1b68690075ccca16e1975ff98357110643a8bfc0", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 22, "undecided": 10, "verified": 7, "wrong": 5}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `GlobalTheory.WeilDeligne` and in a noncomputable section; all definitions are to be read as noncomputable.
-
-The ambient section fixes complex vector spaces $V$ and $V'$, i.e. types in arbitrary Lean universes equipped with additive commutative group structures and $\mathbb C$-module structures. Finite-dimensionality assumptions occur only where explicitly stated. For an endomorphism $f$ of a complex vector space, $E_\alpha(f)$ denotes its eigenspace for eigenvalue $\alpha$, and “$f$ is semisimple” is the Mathlib notion `IsSemisimple` for endomorphisms. We write $\operatorname{End}_{\mathbb C}(V)$ for the algebra of $\mathbb C$-linear endomorphisms of $V$, and $\operatorname{Dual}_{\mathbb C}(V)$ for the complex dual space. Polynomials are over $\mathbb C$, written $\mathbb C[X]$, with $X$ the indeterminate. The symbol $q^r$ for real $q,r$ is the real power operation. Tensor products are over $\mathbb C$. All type variables appearing below are universe-polymorphic; none is required to be small in `Type`.
-
----
-
-## D1. `GlobalTheory.WeilDeligne.isSemisimple_map`
-
-Let $V,V'$ be complex vector spaces, with $V$ finite-dimensional. Let
+Throughout, $\mathbb C$ is the complex field and all vector spaces are complex. For an endomorphism $T$ of a vector space $V$, let
 
 $$
-\varphi:\operatorname{End}_{\mathbb C}(V)\to \operatorname{End}_{\mathbb C}(V')
+E_\lambda(T)=\ker(T-\lambda I)
 $$
 
-be a unital $\mathbb C$-algebra homomorphism, and let $f\in \operatorname{End}_{\mathbb C}(V)$. If $f$ is semisimple, then $\varphi(f)$ is semisimple.
+be the eigenspace of $T$ for the eigenvalue $\lambda$. An endomorphism is semisimple when the associated module over $\mathbb C[X]$, with $X$ acting as $T$, is semisimple. In finite dimensions this is equivalent to diagonalizability, and also to the minimal polynomial having distinct roots. We use the standard fact that an endomorphism annihilated by a squarefree polynomial is semisimple.
 
-Proof: one applies the criterion `End.isSemisimple_of_squarefree_aeval_eq_zero` to $\varphi(f)$, using that the minimal polynomial of $f$ is squarefree because $f$ is semisimple. The polynomial evaluation at $\varphi(f)$ vanishes because polynomial evaluation commutes with algebra homomorphisms: `aeval_algHom_apply`, together with `minpoly.aeval` and `map_zero`.
+The main result constructs a pure pair from a diagonal operator with geometrically spaced eigenvalue moduli and a nilpotent coordinate shift. The central idea is that the absolute eigenspaces of the diagonal operator are coordinate layers, while powers of the shift move one layer bijectively to another. The exposition also establishes the basic permanence properties of semisimple endomorphisms under algebra homomorphisms, products, tensor products, and duality, together with the functoriality of absolute eigenspaces under intertwining linear maps and equivalences.
 
----
+## Semisimple endomorphisms
 
-## D2. `GlobalTheory.WeilDeligne.isSemisimple_of_iSup_eigenspace`
+### Algebra homomorphisms preserve semisimplicity
 
-Let $V$ be finite-dimensional over $\mathbb C$, and let $f\in \operatorname{End}_{\mathbb C}(V)$. Suppose the supremum of all eigenspaces of $f$ is the whole space:
+<!-- lean: GlobalTheory.WeilDeligne.isSemisimple_map -->
+Let $V$ be a finite-dimensional complex vector space, let $W$ be any complex vector space, and let $\Phi$ be a unital complex-algebra homomorphism from the endomorphism algebra of $V$ to the endomorphism algebra of $W$. If $T$ is a semisimple endomorphism of $V$, then $\Phi(T)$ is a semisimple endomorphism of $W$.
 
-$$
-\bigvee_{\alpha\in\mathbb C} E_\alpha(f)=V.
-$$
-
-Then $f$ is semisimple.
-
-Proof: the set of eigenvalues of $f$ is finite. Let
+Indeed, since $V$ is finite-dimensional, the semisimple operator $T$ has a squarefree minimal polynomial $p$ with $p(T)=0$. Applying the unital algebra homomorphism $\Phi$ gives
 
 $$
-p(X)=\prod_{\alpha \text{ eigenvalue of } f}(X-\alpha).
+p(\Phi(T))=\Phi(p(T))=0.
 $$
 
-This polynomial is squarefree because its roots are distinct. The hypothesis that the eigenspaces span $V$ is used to show that $p(f)=0$. Indeed, it is enough to check the equality on each eigenspace. On $E_\alpha(f)$, the factor $X-\alpha$ kills the vector; if $\alpha$ is not an eigenvalue, the corresponding eigenspace is zero. Thus $p$ annihilates $f$, and the squarefree polynomial criterion `End.isSemisimple_of_squarefree_aeval_eq_zero` gives semisimplicity.
+Thus $\Phi(T)$ is annihilated by the squarefree polynomial $p$, so it is semisimple.
 
----
+### A criterion from spanning eigenspaces
 
-## D3. `GlobalTheory.WeilDeligne.isSemisimple_prodMap`
-
-Let $V,V'$ be finite-dimensional complex vector spaces. Let $f\in \operatorname{End}_{\mathbb C}(V)$ and $g\in \operatorname{End}_{\mathbb C}(V')$. If $f$ and $g$ are semisimple, then the product map
-
-$$
-f\times g:V\times V'\to V\times V',\qquad (v,v')\mapsto (f(v),g(v')),
-$$
-
-is a semisimple endomorphism of $V\times V'$.
-
-Proof: by D2 it suffices to show that the eigenspaces of $f\times g$ span $V\times V'$. Using the equalities of eigenspace suprema for $f$ and $g$, together with the decomposition of the product as a supremum of the two coordinate images, one checks that each vector in an eigenspace of $f$, embedded as $(v,0)$, lies in the corresponding eigenspace of $f\times g$, and similarly $(0,v')$ lies in the eigenspace for $g$. Hence the eigenspaces of $f\times g$ span the product.
-
----
-
-## D4. `GlobalTheory.WeilDeligne.isSemisimple_tensorMap`
-
-Let $V,V'$ be finite-dimensional complex vector spaces. Let $f\in \operatorname{End}_{\mathbb C}(V)$ and $g\in \operatorname{End}_{\mathbb C}(V')$. If $f$ and $g$ are semisimple, then the tensor-product map
+<!-- lean: GlobalTheory.WeilDeligne.isSemisimple_of_iSup_eigenspace -->
+Let $V$ be finite-dimensional over $\mathbb C$, and let $T$ be an endomorphism of $V$. If the sum of all eigenspaces of $T$ is the whole space,
 
 $$
-f\otimes g:V\otimes_{\mathbb C} V'\to V\otimes_{\mathbb C} V'
+\sum_{\lambda\in\mathbb C} E_\lambda(T)=V,
 $$
 
-is semisimple.
+then $T$ is semisimple.
 
-Proof: first consider $f\otimes \mathrm{id}_{V'}$, which is the image of $f$ under the right-tensor algebra homomorphism, and $\mathrm{id}_V\otimes g$, which is the image of $g$ under the left-tensor algebra homomorphism. By D1 both are semisimple. The tensor map $f\otimes g$ equals the composition of these two endomorphisms, and the two endomorphisms commute because they act on different tensor factors. The semisimplicity of a product of commuting semisimple endomorphisms, `End.IsSemisimple.mul_of_commute`, then gives the result.
-
----
-
-## D5. `GlobalTheory.WeilDeligne.aeval_dualMap`
-
-Let $V$ be any complex vector space, let $f\in \operatorname{End}_{\mathbb C}(V)$, and let $p\in \mathbb C[X]$. Then
+Because $V$ is finite-dimensional, $T$ has only finitely many eigenvalues. Let $S$ be this finite set and set
 
 $$
-\operatorname{aeval}(f^{\mathrm{dual}},p)
-=
-\bigl(\operatorname{aeval}(f,p)\bigr)^{\mathrm{dual}},
+p(X)=\prod_{\lambda\in S}(X-\lambda).
 $$
 
-as endomorphisms of $\operatorname{Dual}_{\mathbb C}(V)$. Here $f^{\mathrm{dual}}$ is the transpose endomorphism on the dual space.
+The polynomial $p$ is squarefree, being a product of distinct linear factors. We claim that $p(T)=0$. It suffices to check this on each eigenspace $E_\mu(T)$ with $\mu\in S$. If $v\in E_\mu(T)$, then the factor $T-\mu I$ kills $v$, and since the factors commute, $p(T)v=0$. Therefore $T$ is annihilated by the squarefree polynomial $p$, hence $T$ is semisimple.
 
-Proof: first, by induction on $n$, the $n$-th power of $f^{\mathrm{dual}}$ is the dual of the $n$-th power of $f$. Then one proves the statement for polynomials by induction on the polynomial expression: for monomials use `aeval_monomial`, and for sums use additivity of `aeval` and of the dual map.
+### Products and tensor products
 
----
-
-## D6. `GlobalTheory.WeilDeligne.isSemisimple_dualMap`
-
-Let $V$ be finite-dimensional over $\mathbb C$, let $f\in \operatorname{End}_{\mathbb C}(V)$, and suppose $f$ is semisimple. Then the dual endomorphism
+<!-- lean: GlobalTheory.WeilDeligne.isSemisimple_prodMap -->
+Let $V$ and $W$ be finite-dimensional complex vector spaces, and let $f$ and $g$ be semisimple endomorphisms of $V$ and $W$, respectively. Then the product operator
 
 $$
-f^{\mathrm{dual}}:\operatorname{Dual}_{\mathbb C}(V)\to \operatorname{Dual}_{\mathbb C}(V)
+(f\times g)(v,w)=(f(v),g(w))
 $$
 
-is semisimple.
+on $V\times W$ is semisimple. Indeed, for every eigenvalue $\lambda$ of $f$, the subspace $E_\lambda(f)\times\{0\}$ lies in $E_\lambda(f\times g)$; similarly, for every eigenvalue $\mu$ of $g$, the subspace $\{0\}\times E_\mu(g)$ lies in $E_\mu(f\times g)$. Since semisimple endomorphisms over $\mathbb C$ have spanning eigenspaces, the subspaces $V\times\{0\}$ and $\{0\}\times W$ are both contained in the sum of the eigenspaces of $f\times g$. Hence the eigenspaces of $f\times g$ span $V\times W$, and the previous criterion gives semisimplicity.
 
-Proof: since $f$ is semisimple, its minimal polynomial is squarefree. By D5, polynomial evaluation at $f^{\mathrm{dual}}$ is the dual of polynomial evaluation at $f$. In particular the minimal polynomial of $f$ annihilates $f^{\mathrm{dual}}$, and it is squarefree. Hence the squarefree polynomial criterion gives semisimplicity.
-
----
-
-## D7. `GlobalTheory.WeilDeligne.diagEnd`
-
-Let $\iota$ be an arbitrary type, and let $c:\iota\to\mathbb C$. The definition constructs a $\mathbb C$-linear endomorphism
+<!-- lean: GlobalTheory.WeilDeligne.isSemisimple_tensorMap -->
+For tensor products, the operator
 
 $$
-\operatorname{diagEnd}(c):(\iota\to\mathbb C)\to(\iota\to\mathbb C)
+(f\otimes g)(v\otimes w)=f(v)\otimes g(w)
 $$
 
-by
+on $V\otimes_{\mathbb C}W$ is semisimple whenever $f$ and $g$ are semisimple. The proof uses the factorization
 
 $$
-(\operatorname{diagEnd}(c)(v))(i)=c(i)\,v(i)
+f\otimes g=(f\otimes \mathrm{id}_W)\circ(\mathrm{id}_V\otimes g),
 $$
 
-for every $i\in\iota$. The type $\iota$ is an implicit parameter and may live in any universe; the function $c$ is explicit. The underlying function is coordinatewise multiplication by $c$. The additivity field says that $c(i)(v(i)+w(i))=c(i)v(i)+c(i)w(i)$. The scalar-linearity field says that for $a\in\mathbb C$,
+where $\mathrm{id}_V\otimes g$ is applied first and then $f\otimes \mathrm{id}_W$. The operator $f\otimes \mathrm{id}_W$ is the image of $f$ under the unital algebra homomorphism $A\mapsto A\otimes \mathrm{id}_W$, so it is semisimple by the algebra-homomorphism result. Similarly, $\mathrm{id}_V\otimes g$ is semisimple. These two operators commute, and a composition of commuting semisimple endomorphisms is semisimple. Therefore $f\otimes g$ is semisimple.
+
+### Duality
+
+<!-- lean: GlobalTheory.WeilDeligne.aeval_dualMap -->
+For any complex vector space $V$ and any endomorphism $T$ of $V$, let $T^*$ be the dual endomorphism on the dual space $V^*$, defined by
 
 $$
-c(i)\,(a\,v(i))=a\,(c(i)\,v(i)).
+T^*(\varphi)=\varphi\circ T.
 $$
 
----
-
-## D8. `GlobalTheory.WeilDeligne.diagEnd_apply`
-
-Let $\iota$ be any type, let $c:\iota\to\mathbb C$, let $v:\iota\to\mathbb C$, and let $i\in\iota$. Then
+For every polynomial $p\in\mathbb C[X]$, one has
 
 $$
-(\operatorname{diagEnd}(c)(v))(i)=c(i)v(i).
+p(T^*)=(p(T))^*.
 $$
 
-This is the defining formula, stated as a simplification theorem; its proof is by reflexivity.
+The proof reduces to monomials: $(T^n)^*=(T^*)^n$ for every $n\ge 0$, and polynomial evaluation is additive.
 
----
-
-## D9. `GlobalTheory.WeilDeligne.isSemisimple_diagEnd`
-
-Let $\iota$ be a finite type, and let $c:\iota\to\mathbb C$. Then $\operatorname{diagEnd}(c)$ is a semisimple endomorphism of $\iota\to\mathbb C$.
-
-Proof: by D2 it suffices to show that the eigenspaces span the whole function space. For each $i\in\iota$, the singleton function supported at $i$ is an eigenvector for $\operatorname{diagEnd}(c)$ with eigenvalue $c(i)$. Every function $v$ is a finite sum of such singleton functions, because $\iota$ is finite. Hence every $v$ lies in the supremum of the eigenspaces.
-
----
-
-## D10. `GlobalTheory.WeilDeligne.charpoly_diagEnd`
-
-Let $\iota$ be a finite type with a chosen finite enumeration, and let $c:\iota\to\mathbb C$. The characteristic polynomial of $\operatorname{diagEnd}(c)$ is
+<!-- lean: GlobalTheory.WeilDeligne.isSemisimple_dualMap -->
+If $V$ is finite-dimensional and $T$ is semisimple, then $T^*$ is semisimple. Let $p$ be the minimal polynomial of $T$. It is squarefree and satisfies $p(T)=0$. Taking duals gives
 
 $$
-\chi_{\operatorname{diagEnd}(c)}(X)
-=
-\prod_{i\in\iota}(X-c(i)).
+p(T^*)=(p(T))^*=0.
 $$
 
-Proof: the endomorphism $\operatorname{diagEnd}(c)$ is identified with the linear map represented by the diagonal matrix with diagonal entries $c(i)$. The characteristic polynomial of this matrix is the product of the factors $X-c(i)$. The proof uses `Matrix.charpoly_toLin'` and `Matrix.charpoly_diagonal`.
+Thus $T^*$ is annihilated by the squarefree polynomial $p$, so $T^*$ is semisimple.
 
----
+### Diagonal operators
 
-## D11. `GlobalTheory.WeilDeligne.absSpace`
-
-Let $V$ be a complex vector space, let $f\in \operatorname{End}_{\mathbb C}(V)$, and let $r\in\mathbb R$. The definition assigns to $f$ and $r$ the submodule
-
-$$
-\operatorname{absSpace}(f,r)
-=
-\bigvee_{\substack{\alpha\in\mathbb C\\ |\alpha|=r}} E_\alpha(f).
-$$
-
-Thus it is the join, inside the lattice of submodules of $V$, of all eigenspaces of $f$ whose eigenvalue has complex absolute value $r$. The parameters $f$ and $r$ are explicit.
-
----
-
-## D12. `GlobalTheory.WeilDeligne.map_absSpace_le`
-
-Let $V,V'$ be complex vector spaces, let $f\in \operatorname{End}_{\mathbb C}(V)$, $g\in \operatorname{End}_{\mathbb C}(V')$, and let
+<!-- lean: GlobalTheory.WeilDeligne.diagEnd -->
+Let $I$ be any index set and let $c:I\to\mathbb C$ be a function. The diagonal operator $D_c$ on the vector space $\mathbb C^I$ is defined by
+<!-- lean: GlobalTheory.WeilDeligne.diagEnd_apply -->
 
 $$
-e:V\to V'
+(D_c v)(i)=c(i)v(i)
 $$
 
-be a $\mathbb C$-linear map satisfying
+for every $v:I\to\mathbb C$ and every $i\in I$.
+
+<!-- lean: GlobalTheory.WeilDeligne.isSemisimple_diagEnd -->
+If $I$ is finite, then $D_c$ is semisimple. Indeed, the standard coordinate vector $e_i$ satisfies $D_c e_i=c(i)e_i$, so the coordinate axis for $i$ is contained in the eigenspace for $c(i)$. Since $I$ is finite, these coordinate axes span $\mathbb C^I$, and the spanning-eigenspace criterion applies.
+
+<!-- lean: GlobalTheory.WeilDeligne.charpoly_diagEnd -->
+Also, when $I$ is finite, the characteristic polynomial of $D_c$ is
 
 $$
-e(f(v))=g(e(v))
+\chi_{D_c}(X)=\prod_{i\in I}\bigl(X-c(i)\bigr).
 $$
 
-for all $v\in V$. Then for every $r\in\mathbb R$,
+This is the usual characteristic polynomial of a diagonal matrix.
+
+## Absolute eigenspaces
+
+<!-- lean: GlobalTheory.WeilDeligne.absSpace -->
+For an endomorphism $T$ of a complex vector space $V$ and a real number $r$, define the absolute eigenspace
 
 $$
-e(\operatorname{absSpace}(f,r))\subseteq \operatorname{absSpace}(g,r).
+\mathcal A_r(T)=\sum_{\substack{\lambda\in\mathbb C\\ |\lambda|=r}} E_\lambda(T).
 $$
 
-Equivalently, the image submodule of $\operatorname{absSpace}(f,r)$ under $e$ is contained in $\operatorname{absSpace}(g,r)$.
+Thus $\mathcal A_r(T)$ is the internal sum of all eigenspaces whose eigenvalue has modulus $r$.
 
-Proof: unfold the definition of $\operatorname{absSpace}$ as a supremum and use that image commutes with suprema of submodules. It remains to check each eigenspace: if $v\in E_\alpha(f)$, then
+### Functoriality under linear maps
 
-$$
-g(e(v))=e(f(v))=e(\alpha v)=\alpha e(v),
-$$
-
-so $e(v)\in E_\alpha(g)$. Since the eigenvalue $\alpha$ has the same absolute value, the image lies in the corresponding `absSpace`.
-
----
-
-## D13. `GlobalTheory.WeilDeligne.mem_absSpace_iff`
-
-Let $V,V'$ be complex vector spaces, let $f\in \operatorname{End}_{\mathbb C}(V)$, $g\in \operatorname{End}_{\mathbb C}(V')$, and let
+<!-- lean: GlobalTheory.WeilDeligne.map_absSpace_le -->
+Let $L:V\to W$ be a complex-linear map, let $T$ be an endomorphism of $V$, and let $S$ be an endomorphism of $W$. Suppose that
 
 $$
-e:V\simeq V'
+L(Tv)=S(Lv)
 $$
 
-be a $\mathbb C$-linear equivalence satisfying
+for every $v\in V$. Then for every real $r$,
 
 $$
-e(f(v))=g(e(v))
+L\bigl(\mathcal A_r(T)\bigr)\subseteq \mathcal A_r(S).
 $$
 
-for all $v\in V$. Then for every $r\in\mathbb R$ and $v\in V$,
+Indeed, if $Tv=\lambda v$, then
 
 $$
-e(v)\in \operatorname{absSpace}(g,r)
-\iff
-v\in \operatorname{absSpace}(f,r).
+S(Lv)=L(Tv)=L(\lambda v)=\lambda Lv,
 $$
 
-Proof: the forward implication applies D12 to the inverse equivalence $e^{-1}:V'\to V$, which intertwines $g$ with $f$. The reverse implication applies D12 directly to $e$.
+so $Lv\in E_\lambda(S)$. Therefore the image of each eigenspace $E_\lambda(T)$ with $|\lambda|=r$ lies in $E_\lambda(S)$, and taking sums gives the claimed inclusion.
 
----
-
-## D14. `GlobalTheory.WeilDeligne.IsPurePair`
-
-Let $V$ be a complex vector space, let $q\in\mathbb R$, and let $f,N\in \operatorname{End}_{\mathbb C}(V)$. The proposition `IsPurePair q f N` is the conjunction of two conditions:
-
-1. The submodules $\operatorname{absSpace}(f,q^{i/2})$, for $i\in\mathbb Z$, span $V$:
+<!-- lean: GlobalTheory.WeilDeligne.mem_absSpace_iff -->
+If $e:V\to W$ is a linear equivalence intertwining $T$ and $S$, meaning $e(Tv)=S(e(v))$ for all $v$, then for every $r$ and every $v\in V$,
 
 $$
-\bigvee_{i\in\mathbb Z}\operatorname{absSpace}\bigl(f,q^{i/2}\bigr)=V.
+e(v)\in\mathcal A_r(S)\quad\Longleftrightarrow\quad v\in\mathcal A_r(T).
 $$
 
-2. For every $i\in\mathbb N$, the $i$-th power $N^i$ gives a bijection, in the sense of `Set.BijOn`, from
+The forward implication follows by applying the previous inclusion to the inverse equivalence $e^{-1}$; the reverse implication is the direct inclusion for $e$.
+
+### Absolute eigenspaces of diagonal operators
+
+<!-- lean: GlobalTheory.WeilDeligne.mem_absSpace_diagEnd -->
+Let $I$ be finite, let $c:I\to\mathbb C$, and let $D_c$ be the diagonal operator on $\mathbb C^I$. For every real $r$ and every vector $v\in\mathbb C^I$,
 
 $$
-\operatorname{absSpace}\bigl(f,q^{-i/2}\bigr)
+v\in\mathcal A_r(D_c)
+\quad\Longleftrightarrow\quad
+\forall i\in I,\quad |c(i)|\neq r\implies v(i)=0.
 $$
 
-onto
+In other words, $\mathcal A_r(D_c)$ is the coordinate subspace spanned by those coordinate axes for which $|c(i)|=r$. The proof uses the finite decomposition of $v$ as a sum of its coordinate vectors. If $v\in\mathcal A_r(D_c)$, then each coordinate projection kills every eigenspace with eigenvalue different from $c(i)$, so $v(i)=0$ whenever $|c(i)|\neq r$. Conversely, if all such coordinates vanish, then $v$ is a finite sum of coordinate vectors whose eigenvalues have modulus $r$, hence lies in $\mathcal A_r(D_c)$.
+
+## Pure pairs
+
+<!-- lean: GlobalTheory.WeilDeligne.IsPurePair -->
+Let $q$ be a real parameter, and let $T$ and $N$ be endomorphisms of a complex vector space $V$. The pair $(T,N)$ is called $q$-pure if the following two conditions hold.
+
+First,
 
 $$
-\operatorname{absSpace}\bigl(f,q^{i/2}\bigr).
+\sum_{j\in\mathbb Z}\mathcal A_{q^{j/2}}(T)=V.
 $$
 
-Thus $N^i$ maps the first set into the second, is injective on the first, and is surjective onto the second.
-
-The exponent is the real power operation; $i$ is cast to a real number and divided by $2$. The power $N^i$ is composition power in $\operatorname{End}_{\mathbb C}(V)$.
-
----
-
-## D15. `GlobalTheory.WeilDeligne.IsPurePair.of_equiv`
-
-Let $q\in\mathbb R$, let $f,N\in \operatorname{End}_{\mathbb C}(V)$, let $g,M\in \operatorname{End}_{\mathbb C}(V')$, and let
+Second, for every integer $k\ge 0$, the power $N^k$ maps
 
 $$
-e:V\simeq V'
+\mathcal A_{q^{-k/2}}(T)
 $$
 
-be a $\mathbb C$-linear equivalence. Suppose
+bijectively onto
 
 $$
-e(f(v))=g(e(v)),\qquad e(N(v))=M(e(v))
+\mathcal A_{q^{k/2}}(T).
 $$
 
-for all $v\in V$. If `IsPurePair q f N` holds, then `IsPurePair q g M` holds.
+Thus the absolute eigenspaces of $T$ at the geometric radii $q^{j/2}$ span the whole space, and the powers of $N$ move the layer at radius $q^{-k/2}$ bijectively to the layer at radius $q^{k/2}$.
 
-Proof: first show by induction on $i$ that
+### Invariance under linear equivalence
 
-$$
-e(N^i(v))=M^i(e(v))
-$$
-
-for all $i\in\mathbb N$ and $v\in V$.
-
-For the spanning condition, use the spanning condition for $f$. Since $e$ is surjective, $V'$ is the image of $V$. The image of the supremum of the $f$-absolute spaces is contained in the corresponding supremum of the $g$-absolute spaces by D12. Hence the $g$-absolute spaces also span $V'$.
-
-For the bijection condition at a natural number $i$, let $A^-_f=\operatorname{absSpace}(f,q^{-i/2})$, $A^+_f=\operatorname{absSpace}(f,q^{i/2})$, and similarly for $g$. Using D13, membership in $A^\pm_g$ is equivalent, after applying $e^{-1}$, to membership in $A^\pm_f$.
-
-- If $v\in A^-_g$, write $v=e(u)$. Then $u\in A^-_f$. The hypothesis `IsPurePair q f N` gives $N^i(u)\in A^+_f$. Applying $e$ and using the power intertwining relation gives $M^i(v)\in A^+_g$.
-- If $v,v'\in A^-_g$ and $M^i(v)=M^i(v')$, write $v=e(u)$, $v'=e(u')$. Then $u,u'\in A^-_f$, and the equality becomes $e(N^i(u))=e(N^i(u'))$. Injectivity of $e$ gives $N^i(u)=N^i(u')$, and the injectivity part of the hypothesis gives $u=u'$, hence $v=v'$.
-- If $v\in A^+_g$, write $v=e(u)$. Then $u\in A^+_f$. By surjectivity from the hypothesis, there exists $u_0\in A^-_f$ with $N^i(u_0)=u$. Then $e(u_0)\in A^-_g$ and $M^i(e(u_0))=e(N^i(u_0))=e(u)=v$. Thus $M^i$ is surjective onto $A^+_g$.
-
-Therefore the two defining conditions of `IsPurePair q g M` hold.
-
----
-
-## D16. `GlobalTheory.WeilDeligne.mem_absSpace_diagEnd`
-
-Let $\iota$ be a finite type, let $c:\iota\to\mathbb C$, let $r\in\mathbb R$, and let $v:\iota\to\mathbb C$. Then
+<!-- lean: GlobalTheory.WeilDeligne.IsPurePair.of_equiv -->
+Let $e:V\to W$ be a linear equivalence, let $T$ and $N$ be endomorphisms of $V$, and let $S$ and $M$ be endomorphisms of $W$. Suppose that $e$ intertwines both pairs:
 
 $$
-v\in \operatorname{absSpace}(\operatorname{diagEnd}(c),r)
-\iff
-\forall i\in\iota,\quad |c(i)|\ne r\implies v(i)=0.
+e(Tv)=S(e(v)),\qquad e(Nv)=M(e(v))
 $$
 
-Thus a vector lies in this absolute space exactly when it is supported only on coordinates whose multiplier $c(i)$ has absolute value $r$.
+for every $v\in V$. If $(T,N)$ is $q$-pure, then $(S,M)$ is $q$-pure.
 
-Proof: if $v$ belongs to the absolute space, then it suffices to check that the coordinate projection at $i$ vanishes on every eigenspace $E_\alpha(\operatorname{diagEnd}(c))$ with $|\alpha|=r$. On such an eigenspace,
-
-$$
-c(i)u(i)=\alpha u(i).
-$$
-
-If $|c(i)|\ne r=|\alpha|$, then $c(i)\ne\alpha$, so $u(i)=0$. Hence every vector in the absolute space has zero $i$-th coordinate.
-
-Conversely, suppose $v(i)=0$ whenever $|c(i)|\ne r$. Since $\iota$ is finite, $v$ is a finite sum of singleton functions supported at its nonzero coordinates. For each index $i$ with $|c(i)|=r$, the singleton function at $i$ is an eigenvector of $\operatorname{diagEnd}(c)$ with eigenvalue $c(i)$, hence lies in the corresponding eigenspace and therefore in the absolute space. All other coordinates are zero by the support assumption, so $v$ lies in the absolute space.
-
----
-
-## D17. `GlobalTheory.WeilDeligne.shiftEnd`
-
-For each natural number $n$, the definition constructs a $\mathbb C$-linear endomorphism
+Indeed, by induction on $k$,
 
 $$
-\operatorname{shiftEnd}(n):(\operatorname{Fin} n\to\mathbb C)\to(\operatorname{Fin} n\to\mathbb C)
+e(N^k v)=M^k(e(v))
 $$
 
-by the formula
+for every $k\ge 0$. For the first pure-pair condition, the equality $\sum_j \mathcal A_{q^{j/2}}(T)=V$ and the inclusion $e(\mathcal A_{q^{j/2}}(T))\subseteq \mathcal A_{q^{j/2}}(S)$ show that the corresponding sum for $S$ is all of $W$. For the second condition, the equivalence $e$ identifies the domain and codomain layers of $N^k$ with those of $M^k$, and the intertwining identity transfers injectivity and surjectivity of $N^k$ to $M^k$.
+
+## The coordinate shift and the main construction
+
+<!-- lean: GlobalTheory.WeilDeligne.shiftEnd -->
+For a natural number $n$, let $N_n$ be the endomorphism of $\mathbb C^n$ defined, for $i\in\{0,\dots,n-1\}$, by
+<!-- lean: GlobalTheory.WeilDeligne.shiftEnd_apply -->
 
 $$
-(\operatorname{shiftEnd}(n)(v))(i)=
+(N_n v)(i)=
 \begin{cases}
-v(i-1), & 1\le i,\\
-0, & i=0,
-\end{cases}
-$$
-
-where $i\in\operatorname{Fin} n$ is viewed as a natural number, and $i-1$ is the corresponding element of $\operatorname{Fin} n$ when $1\le i$. Thus coordinate $i$ of the output is the previous coordinate of the input, with the zero-th coordinate killed. The parameter $n$ is explicit. Additivity and $\mathbb C$-linearity are checked coordinatewise by splitting on whether $i=0$ or $i\ge1$.
-
----
-
-## D18. `GlobalTheory.WeilDeligne.shiftEnd_apply`
-
-Let $n\in\mathbb N$, $v:\operatorname{Fin} n\to\mathbb C$, and $i\in\operatorname{Fin} n$. Then
-
-$$
-(\operatorname{shiftEnd}(n)(v))(i)=
-\begin{cases}
-v(i-1), & 1\le i,\\
+v(i-1), & i\ge 1,\\
 0, & i=0.
 \end{cases}
 $$
 
-This is exactly the defining formula, stated as a simplification theorem.
+Thus $N_n$ shifts coordinates one step upward in the index and kills the first output coordinate.
 
----
-
-## D19. `GlobalTheory.WeilDeligne.shiftEnd_pow_apply`
-
-Let $n,k\in\mathbb N$, $v:\operatorname{Fin} n\to\mathbb C$, and $i\in\operatorname{Fin} n$. Then
+<!-- lean: GlobalTheory.WeilDeligne.shiftEnd_pow_apply -->
+The iterates of $N_n$ are given by
 
 $$
-\bigl(\operatorname{shiftEnd}(n)^k(v)\bigr)(i)=
+(N_n^k v)(i)=
 \begin{cases}
 v(i-k), & k\le i,\\
-0, & k>i.
+0, & k>i,
 \end{cases}
 $$
 
-Here $i-k$ is the natural subtraction, interpreted in $\operatorname{Fin} n$ when $k\le i<n$.
+for every $k\ge 0$.
 
-Proof: induction on $k$, generalizing over $i$. The case $k=0$ is immediate. For the successor step, apply the defining formula for `shiftEnd` and the induction hypothesis to the predecessor coordinate. If $i=0$, both sides are zero. If $i\ge1$, the new coordinate is the old $(i-1)$-coordinate shifted by $k$, which yields the stated case distinction between $k+1\le i$ and $k+1>i$.
+<!-- lean: GlobalTheory.WeilDeligne.isNilpotent_shiftEnd -->
+In particular, $N_n^n=0$, so $N_n$ is nilpotent.
 
----
+<!-- lean: GlobalTheory.WeilDeligne.shiftEnd_ne_zero -->
+If $n\ge 2$, then $N_n$ is not the zero operator: for the all-ones vector $v$, we have $(N_n v)(0)=0$ and $(N_n v)(1)=1$, since $1\ge 1$ and $v(0)=1$. Hence $N_n v$ is nonzero, whereas the zero operator sends $v$ to the zero vector.
 
-## D20. `GlobalTheory.WeilDeligne.isNilpotent_shiftEnd`
+### Construction of a pure pair
 
-For every $n\in\mathbb N$, the endomorphism $\operatorname{shiftEnd}(n)$ is nilpotent. In fact,
-
-$$
-\operatorname{shiftEnd}(n)^n=0.
-$$
-
-Proof: use D19 with $k=n$. For every $i\in\operatorname{Fin} n$, the inequality $n\le i$ is impossible, so every coordinate of $\operatorname{shiftEnd}(n)^n(v)$ is zero. Hence the $n$-th power is the zero endomorphism.
-
----
-
-## D21. `GlobalTheory.WeilDeligne.shiftEnd_ne_zero`
-
-For every $n\in\mathbb N$ with $2\le n$, the endomorphism $\operatorname{shiftEnd}(n)$ is not the zero endomorphism.
-
-Proof: suppose it were zero. Apply it to the constant function $1$ and evaluate at the coordinate $1\in\operatorname{Fin} n$, which exists because $2\le n$. The formula gives the value $1$ at that coordinate, whereas the zero endomorphism would give $0$, a contradiction.
-
----
-
-## D22. `GlobalTheory.WeilDeligne.isPurePair_diagEnd_shiftEnd`
-
-Let $q\in\mathbb R$ with $1<q$. Let $n\in\mathbb N$, and let $c:\operatorname{Fin} n\to\mathbb C$. Suppose that for every $i\in\operatorname{Fin} n$,
+<!-- lean: GlobalTheory.WeilDeligne.isPurePair_diagEnd_shiftEnd -->
+Let $q>1$ be real, let $n$ be a natural number, and let $c_0,\dots,c_{n-1}\in\mathbb C$ satisfy
 
 $$
-|c(i)|=q^{\,i-\frac{n-1}{2}},
+|c_i|=q^{\,i-(n-1)/2}
 $$
 
-where on the right $i$ is viewed as a natural number and the exponent is real. Then
+for $i=0,\dots,n-1$. Let $D_c$ be the diagonal operator on $\mathbb C^n$ with eigenvalues $c_i$, and let $N_n$ be the coordinate shift. Then $(D_c,N_n)$ is a $q$-pure pair.
+
+The proof first computes the absolute eigenspaces of $D_c$. For $j\in\mathbb Z$, the membership criterion for diagonal operators gives
 
 $$
-\operatorname{IsPurePair}\bigl(q,\operatorname{diagEnd}(c),\operatorname{shiftEnd}(n)\bigr)
+v\in\mathcal A_{q^{j/2}}(D_c)
+\quad\Longleftrightarrow\quad
+\forall i,\quad |c_i|\neq q^{j/2}\implies v(i)=0.
 $$
 
-holds.
-
-Proof: write $f=\operatorname{diagEnd}(c)$ and $N=\operatorname{shiftEnd}(n)$. Since $q>1$, the real power function $q^x$ is injective in $x$. Combining the hypothesis on $|c(i)|$ with D16 gives the following support characterization: for every $j\in\mathbb Z$ and every vector $v:\operatorname{Fin} n\to\mathbb C$,
+Using $|c_i|=q^{i-(n-1)/2}$ and the fact that $q>1$ makes real powers injective, the condition $|c_i|=q^{j/2}$ is equivalent to
 
 $$
-v\in \operatorname{absSpace}\bigl(f,q^{j/2}\bigr)
-\iff
-\forall i\in\operatorname{Fin} n,\quad
-2i+1-n\ne j\implies v(i)=0,
+2i+1-n=j.
 $$
 
-where the expression $2i+1-n$ is computed in $\mathbb Z$. Indeed, the condition $|c(i)|=q^{j/2}$ is equivalent to
+Hence
 
 $$
-i-\frac{n-1}{2}=\frac j2,
+v\in\mathcal A_{q^{j/2}}(D_c)
+\quad\Longleftrightarrow\quad
+\forall i,\quad 2i+1-n\neq j\implies v(i)=0.
 $$
 
-i.e. $2i+1-n=j$.
+Thus each absolute eigenspace $\mathcal A_{q^{j/2}}(D_c)$ is either zero or the coordinate axis corresponding to the unique index $i$ satisfying $2i+1-n=j$.
 
-For the spanning condition in the definition of `IsPurePair`, take any vector $v$. Since $\operatorname{Fin} n$ is finite, $v$ is the finite sum of its singleton coordinate functions. For each coordinate $i$, choose
+For the first pure-pair condition, every coordinate index $i$ occurs for the choice $j=2i+1-n$. Therefore every standard coordinate vector lies in one of the absolute eigenspaces $\mathcal A_{q^{j/2}}(D_c)$, and these eigenspaces span all of $\mathbb C^n$.
 
-$$
-j=2i+1-n.
-$$
-
-Then the singleton function at $i$ satisfies the support characterization for $q^{j/2}$, so it lies in $\operatorname{absSpace}(f,q^{j/2})$. Therefore every $v$ lies in the supremum over all $j\in\mathbb Z$, and the supremum is the whole space.
-
-For the bijection condition, fix $k\in\mathbb N$. By the support characterization, a vector belongs to
+For the second condition, fix $k\ge 0$. The domain layer is
 
 $$
-A^-:=\operatorname{absSpace}\bigl(f,q^{-k/2}\bigr)
+\mathcal A_{q^{-k/2}}(D_c),
 $$
 
-exactly when it is supported only at indices $i$ satisfying $2i+1-n=-k$, and it belongs to
+which is the coordinate axis for the index $i$ satisfying $2i+1-n=-k$, if such an index exists. The codomain layer is
 
 $$
-A^+:=\operatorname{absSpace}\bigl(f,q^{k/2}\bigr)
+\mathcal A_{q^{k/2}}(D_c),
 $$
 
-exactly when it is supported only at indices $i$ satisfying $2i+1-n=k$.
-
-We prove that $N^k$ is a bijection from $A^-$ to $A^+$.
-
-- Mapping into $A^+$: if $v\in A^-$, then by D19 the $i$-th coordinate of $N^k(v)$ is $v(i-k)$ when $k\le i$, and is $0$ otherwise. If $v(i-k)\ne0$, then $i-k$ is a support index for $A^-$, so
-  
+which is the coordinate axis for the index $i'$ satisfying $2i'+1-n=k$. These two layers are simultaneously zero or one-dimensional. In the nonzero case their indices satisfy $i'=i+k$. By the power formula for $N_n$,
 
 $$
-2(i-k)+1-n=-k.
+N_n^k(e_i)=e_{i+k}=e_{i'},
 $$
 
-  Rearranging gives $2i+1-n=k$. Thus every possible nonzero coordinate of $N^k(v)$ satisfies the support condition for $A^+$, so $N^k(v)\in A^+$.
-
-- Injectivity on $A^-$: suppose $v,v'\in A^-$ and $N^k(v)=N^k(v')$. For an index $i$, if $2i+1-n=-k$, compare the common vector at coordinate $i+k$; D19 shows that the two coordinates there are $v(i)$ and $v'(i)$, hence $v(i)=v'(i)$. If $2i+1-n\ne -k$, then the support characterization for $A^-$ gives $v(i)=0$ and $v'(i)=0$. Hence $v=v'$.
-
-- Surjectivity onto $A^+$: given $v\in A^+$, define $u$ by
-  
-
-$$
-u(i)=
-  \begin{cases}
-  v(i+k), & i+k<n,\\
-  0, & i+k\ge n.
-  \end{cases}
-$$
-
-  If $u(i)\ne0$, then $i+k<n$ and $v(i+k)\ne0$. Since $v\in A^+$, this gives
-  
-
-$$
-2(i+k)+1-n=k,
-$$
-
-  hence $2i+1-n=-k$, so $u\in A^-$. Using D19, one checks that $N^k(u)=v$: for $k\le i$, the $i$-th coordinate is $u(i-k)=v(i)$, while for $i<k$, both sides are zero, using the support condition for $v\in A^+$. Thus $N^k$ is surjective onto $A^+$.
-
-Together with the spanning condition, this proves `IsPurePair q (diagEnd c) (shiftEnd n)`.
+so $N_n^k$ maps the domain axis bijectively onto the codomain axis. If both layers are zero, the zero map between zero spaces is the unique bijection. Therefore $N_n^k$ maps $\mathcal A_{q^{-k/2}}(D_c)$ bijectively onto $\mathcal A_{q^{k/2}}(D_c)$ for every $k\ge 0$. This proves that $(D_c,N_n)$ is $q$-pure.

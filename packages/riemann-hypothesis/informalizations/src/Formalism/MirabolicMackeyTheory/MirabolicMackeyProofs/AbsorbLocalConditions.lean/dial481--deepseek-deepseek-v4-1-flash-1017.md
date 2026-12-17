@@ -13,9 +13,9 @@ license: "CC-BY-4.0"
 
 ## Overview
 
-The module establishes four results. The main structural theorem derives the place-sum error estimate `OnSum` from three global assumptions: a place-to-prime sum comparison `PlaceSum`, basic ramification data `RamBasic`, and a prime-sum error estimate `ErrSumGood`. The central idea is to dominate a weighted sum over height-one places by a sum over rational primes, split those primes into a “bad” finite set and its complement, estimate the bad part by an arbitrary nonnegative error function, and estimate the good part by `ErrSumGood`.
+The module establishes three results. The main structural theorem derives the place-sum error estimate `OnSum` from three global assumptions: a place-to-prime sum comparison `PlaceSum`, basic ramification data `RamBasic`, and a prime-sum error estimate `ErrSumGood`. The central idea is to dominate a weighted sum over height-one places by a sum over rational primes, split those primes into a “bad” finite set and its complement, estimate the bad part by an arbitrary nonnegative error function, and estimate the good part by `ErrSumGood`.
 
-The second main result proves the purely real inequality `AbsorbOn`, which absorbs all local positivity and size conditions into a single displayed bound by estimating every term against the common nonnegative quantity \(x_e f m b_0 L\). The module also proves nonnegativity of the auxiliary error term \(E\) and records the elementary congruence property of the integer-valued ramification weight under equality of height-one spectra.
+The second main result proves the purely real inequality `AbsorbOn`, which absorbs all local positivity and size conditions into a single displayed bound by estimating every term against the common nonnegative quantity \(x_e f m b_0 L\). The module also proves nonnegativity of the auxiliary error term \(E\).
 
 All logarithms below are natural logarithms. The source uses totalized real operations, so a logarithm or quotient at zero is read as zero when it occurs.
 
@@ -199,11 +199,11 @@ We estimate each term against \(R\). First, from \(\log\kappa\le L\) and \(w_s\l
 \[
 \log\kappa\cdot m w_s\le 2Q.
 \]
-Second, from \(\kappa S_e L\le mb_0\) and \(L\ge1\),
+Second, multiplying \(\kappa S_e L\le mb_0\) by \(f\ge0\) gives
 \[
-f\kappa S_e\le fmb_0.
+f\kappa S_e L\le fmb_0.
 \]
-Using \(\log\Upsilon\le2L\), \(L\le x_e\), and \(x_e\ge1\), these give
+Using \(\log\Upsilon\le2L\), \(L\le x_e\), and \(Lx_e\ge1\), we obtain \((\log\kappa\cdot m w_s)(2L)\le 4QL\le 4R\) and \((f\kappa S_e)(2L)\le 2fmb_0\le 2R\), hence
 \[
 (\log\kappa\cdot m w_s+f\kappa S_e)\log\Upsilon\le 6R.
 \]
@@ -256,7 +256,3 @@ because \(25C+12-(22.16C+14.04)=2.84C-2.04\ge0.8>0\). Therefore
 (4C^2+25C+C_b+12)x_e(fmb_0L),
 \]
 which is exactly `AbsorbOn`.
-
-## Proposition: Congruence of the ramification weight
-
-Let \(K\) be a number field, and let \(w,w'\) be height-one spectra of \(\mathcal O_K\). If \(w=w'\), then \(r(w)=r(w')\). This is the elementary substitution property of the function \(r\).

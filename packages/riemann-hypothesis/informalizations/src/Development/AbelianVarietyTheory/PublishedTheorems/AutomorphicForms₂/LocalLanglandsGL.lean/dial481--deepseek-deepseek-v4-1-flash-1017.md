@@ -1,586 +1,327 @@
 ---
 module: "src/Development/AbelianVarietyTheory/PublishedTheorems/AutomorphicForms₂/LocalLanglandsGL.lean"
-declarations: ["GlobalTheory.LocLanglands.cls", "GlobalTheory.LocLanglands.sumList", "GlobalTheory.LocLanglands.IsIrrWD", "GlobalTheory.LocLanglands.IsTameWD", "GlobalTheory.LocLanglands.FieldCompatible", "GlobalTheory.LocLanglands.lpChar_lpOfChar", "GlobalTheory.LocLanglands.resCard_eq_normV", "GlobalTheory.LocLanglands.IsLocalArtin.unrChar_comp", "GlobalTheory.LocLanglands.IsLocalArtin.absPow_comp"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "c34d3e111a8b5294f9b0cb57ffc2a7cb11665ad36f10cdf2e685d48082206373", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 16, "undecided": 7, "verified": 9, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a `noncomputable section`. It works in the namespace `GlobalTheory.LocLanglands`, except for `GlobalTheory.Published.LocalLanglandsGL`, which is in `GlobalTheory.Published`. It opens the namespaces `NumberField`, `IsDedekindDomain`, `ValuativeRel`, `Matrix`, `Polynomial`, `Formalism.ConjugateSelfDual`, `ReciprocityTheory.Gal`, `GlobalTheory.PRep`, `GlobalTheory.SmGL`, `GlobalTheory.SplitWeil`, `GlobalTheory.LocGL`, and `GlobalTheory.WeilDeligne`. It registers the local instances `GlobalTheory.LocalData.complRel` and `GlobalTheory.LocalData.isLocalField`.
+This account concerns the local Langlands correspondence for $\mathrm{GL}_n$ over the nonarchimedean local field $K=E_w$ obtained by completing a number field $E$ at a finite place $w$. The central statement is the published local Langlands proposition for $\mathrm{GL}$: for every such local datum there is a unique reciprocity map $r$ from irreducible smooth complex representations of all $\mathrm{GL}_n(K)$ to isomorphism classes of Weil–Deligne representations, subject to a list of local laws, and these maps are compatible under change of fields. The development defines the laws, records the consequence of each law, and proves the elementary identities relating local Artin reciprocity, unramified characters, twists, and residue cardinalities.
 
-The ambient variables, all implicit unless explicitly made explicit later, are:
+Fix a number field $E$, a finite place $w$ of $E$, an algebraic closure $\Omega$ of $E$, a valuation ring $A$ of $\Omega$, and a place $h$ of $\Omega$ over $w$. Put $K=E_w$. Let $W=W_h$ be the Weil group, with degree homomorphism $\deg:W\to\mathbb{Z}$. Let $q_w=\#(\mathcal O_E/w)$. A Weil–Deligne representation over $W$ is a finite-dimensional complex representation $\rho$ of $W$, together with a nilpotent endomorphism $N$, satisfying
 
-- $E,\Omega:\mathrm{Type}$ in Lean universe `Type` (universe 0), with instances `[Field E]`, `[NumberField E]`, `[Field Ω]`, `[Algebra E Ω]`, and `[IsAlgClosure E Ω]`.
-- $A : \mathrm{ValuationSubring}(\Omega)$.
-- $w : \mathrm{HeightOneSpectrum}(\mathcal O_E)$, where $\mathcal O_E$ is `NumberField.RingOfIntegers E`.
-- $h : \mathrm{IsPlaceOver}(A,w)$, using `Formalism.ConjugateSelfDual.IsPlaceOver`.
-
-Later, the module also uses implicit variables:
-
-- $a : \mathrm{Weil}(h) \to^* (w.\mathrm{adicCompletion}(E))^\times$.
-- $ha : \mathrm{IsLocalArtin}(h,a)$.
-- $\varepsilon : \mathrm{EpsFamily}(A)$.
-- $rc : \mathrm{IrrGL}(w.\mathrm{adicCompletion}(E)) \to \mathrm{WD}(h)$.
-
-Here `WD h` is `GlobalTheory.WeilDeligne.WD h`, `Weil h` is `GlobalTheory.WeilDeligne.Weil h`, `IrrGL k` is `GlobalTheory.LocGL.IrrGL k`, and `IrrRep` is `GlobalTheory.SmGL.IrrRep`. The symbol $\mathcal O_E$ denotes the ring of integers of $E$, and `w.adicCompletion E` denotes the completion of $E$ at $w$. All type variables explicitly introduced in this module are taken in `Type` (universe 0).
-
----
-
-D1. `GlobalTheory.LocLanglands.cls`
-
-This is an abbreviation. For an implicit type $k:\mathrm{Type}$ with instances `[Field k]`, `[ValuativeRel k]`, `[TopologicalSpace k]`, `[IsNonarchimedeanLocalField k]`, an implicit natural number $n$, and an explicit irreducible representation
-
-$$
-\pi : \mathrm{IrrRep}(\mathrm{GL}(\mathrm{Fin}\,n,k)),
-$$
-
-it returns an element of $\mathrm{IrrGL}(k)$. Its value is the pair
-
-$$
-\mathrm{cls}(\pi) = \langle n, \pi.\mathrm{cl}\rangle,
-$$
-
-where $\pi.\mathrm{cl}$ is the isomorphism class of the irreducible representation $\pi$. Thus it regards an irreducible representation of $\mathrm{GL}_n(k)$ as an element of the sigma-type of all irreducible $\mathrm{GL}_m(k)$-classes.
-
----
-
-D2. `GlobalTheory.LocLanglands.sumList`
-
-Under the ambient variables, for an explicit list
-
-$$
-l : \mathrm{List}(\mathrm{WD}(h)),
-$$
-
-this definition returns an element of $\mathrm{WD}(h)$. It is the right fold of the binary operation `WD.lpSum` over $l$, with initial value `WD.lpZero h`. Thus the empty list maps to `WD.lpZero h`, and a nonempty list $x :: xs$ maps to the sum of $x$ with the recursively summed tail.
-
----
-
-D3. `GlobalTheory.LocLanglands.IsIrrWD`
-
-For an explicit element $x : \mathrm{WD}(h)$, this defines a proposition. It says that there exist a natural number $n$ and a Weil–Deligne representation
-
-$$
-a : \mathrm{WDRep}(h,\mathrm{Fin}\,n \to \mathbb C)
-$$
-
-such that
-
-$$
-\mathrm{WD.mk}(a) = x
-$$
-
-and the underlying representation $a.\rho$ of $\mathrm{Weil}(h)$ on $\mathrm{Fin}\,n \to \mathbb C$ is irreducible.
-
----
-
-D4. `GlobalTheory.LocLanglands.IsTameWD`
-
-For an explicit element $x : \mathrm{WD}(h)$, this defines a proposition. It says that there exist $n:\mathbb N$ and
-
-$$
-a : \mathrm{WDRep}(h,\mathrm{Fin}\,n \to \mathbb C)
-$$
-
-such that $\mathrm{WD.mk}(a)=x$, and for every $\sigma:\mathrm{Weil}(h)$, if the image of $\sigma$ in $\mathrm{G}(E,\Omega)$ is wild with respect to $A$ in the sense of `Formalism.MainNotions.BlochKatoReduction.IsWild A`, then
-
-$$
-a.\rho(\sigma)=1.
-$$
-
-Thus the representation is required to be trivial on the wild inertia subgroup.
-
----
-
-D5. `GlobalTheory.LocLanglands.Laws`
-
-This is a structure whose type is a proposition. Its explicit parameters are:
-
-- $a : \mathrm{Weil}(h) \to^* (w.\mathrm{adicCompletion}(E))^\times$,
-- $ha : \mathrm{IsLocalArtin}(h,a)$,
-- $\varepsilon : \mathrm{EpsFamily}(A)$,
-- $rc : \mathrm{IrrGL}(w.\mathrm{adicCompletion}(E)) \to \mathrm{WD}(h)$.
-
-The ambient variables $E,\Omega,A,w,h$ are implicit. The fields, in order, are:
-
-1. `bij`: the function $rc$ is bijective.
-
-2. `dim`: for every $x:\mathrm{IrrGL}(w.\mathrm{adicCompletion}(E))$,
-   
-
-$$
-(rc(x)).\mathrm{lpDim} = x.1.
-$$
-
-   Here $x.1$ is the first component of the sigma-type, namely the rank $n$.
-
-3. `one`: for every smooth character
-   
-
-$$
-\chi : (w.\mathrm{adicCompletion}(E))^\times \to^* \mathbb C^\times
-$$
-
-   with proof $h_\chi$ of smoothness,
-   
-
-$$
-rc(\mathrm{IrrGL.ofChar}(\chi,h_\chi))
-   =
-   \mathrm{WD.lpOfChar}\bigl(h,\chi\circ a,\; ha.\mathrm{smooth}(h_\chi)\bigr).
-$$
-
-4. `eps`: for every additive character
-   
-
-$$
-\psi : \mathrm{AddChar}(w.\mathrm{adicCompletion}(E),\mathrm{Circle}),
-$$
-
-   if $\psi$ is continuous and nontrivial, then for every $m:\mathbb N$, every irreducible representation $\pi$ of $\mathrm{GL}_{m+1}(w.\mathrm{adicCompletion}(E))$, and every irreducible representation $\tau$ of $\mathrm{GL}_m(w.\mathrm{adicCompletion}(E))$, if $\pi.\rho$ is cuspidal, then
-   
-
-$$
-\mathrm{HasPairEps}\bigl(\psi,\pi.\rho,\tau.\rho,
-   \uparrow \varepsilon(E,w,h,\psi,((rc(\mathrm{cls}\,\pi)).\mathrm{lpChar}(rc(\mathrm{cls}\,\tau))))\bigr)
-$$
-
-   holds. The value of $\varepsilon$ is a unit of $\mathbb C$ and is coerced to a complex number in `HasPairEps`.
-
-5. `twist`: for every $x:\mathrm{IrrGL}(w.\mathrm{adicCompletion}(E))$, every smooth character $\chi$, and proof $h_\chi$,
-   
-
-$$
-rc(x.\mathrm{tw}(\chi,h_\chi))
-   =
-   (rc(x)).\mathrm{lpChar}(rc(\mathrm{IrrGL.ofChar}(\chi,h_\chi))).
-$$
-
-6. `central`: for every $x:\mathrm{IrrGL}(w.\mathrm{adicCompletion}(E))$ and every character
-   
-
-$$
-\omega : (w.\mathrm{adicCompletion}(E))^\times \to^* \mathbb C^\times,
-$$
-
-   if $x.\mathrm{rep}$ has central character $\omega$, then for every $\sigma:\mathrm{Weil}(h)$,
-   
-
-$$
-((rc(x)).\mathrm{eig}(\sigma)).\mathrm{prod}
-   =
-   \uparrow(\omega(a(\sigma))).
-$$
-
-   The left side is the product of the multiset of eigenvalues of the characteristic polynomial.
-
-7. `dual`: for every $n:\mathbb N$ and irreducible representations $\pi,\pi'$ of $\mathrm{GL}_n(w.\mathrm{adicCompletion}(E))$, if $\pi'$ is equivalent to the contragredient `contra π.ρ`, then
-   
-
-$$
-rc(\mathrm{cls}\,\pi') = (rc(\mathrm{cls}\,\pi)).\mathrm{lpDual}.
-$$
-
-8. `cusp`: for every $x:\mathrm{IrrGL}(w.\mathrm{adicCompletion}(E))$,
-   
-
-$$
-x.\mathrm{IsCusp} \iff \mathrm{IsIrrWD}(rc(x)).
-$$
-
-9. `langlands`: for every list
-   
-
-$$
-l : \mathrm{List}(\mathrm{Segment}(w.\mathrm{adicCompletion}(E)))
-$$
-
-   and every $x:\mathrm{IrrGL}(w.\mathrm{adicCompletion}(E))$, if $x.\mathrm{rep}$ has Langlands data $l$ in the sense
-   
-
-$$
-\mathrm{IsL}((l:\mathrm{Multiset}(\mathrm{Segment}(w.\mathrm{adicCompletion}(E)))),x.\mathrm{rep}),
-$$
-
-   then
-   
-
-$$
-rc(x)
-   =
-   \mathrm{sumList}\Bigl(
-     l.\mathrm{map}\bigl(\Delta \mapsto
-       ((rc(\Delta.\mathrm{first})).\mathrm{lpTw}(((\Delta.\mathrm{len}:\mathbb R)-1)/2))
-       .\mathrm{lpChar}(\mathrm{WD.lpSp}(h,\Delta.\mathrm{len}))\bigr)\Bigr).
-$$
-
-   Here $\Delta.\mathrm{first}$ is the first cuspidal irreducible class of the segment and $\Delta.\mathrm{len}$ is its length.
-
-10. `det`: for every $t:\mathbb N$, every smooth character $\chi$, and proof $h_\chi$,
-    
-
-$$
-rc(\mathrm{cls}(\mathrm{IrrRep.det}(\mathrm{Fin}\,t,\chi,h_\chi)))
-    =
-    \mathrm{sumList}\Bigl(
-      (\mathrm{List.range}\,t).\mathrm{map}\bigl(
-        j \mapsto (rc(\mathrm{IrrGL.ofChar}(\chi,h_\chi)))
-          .\mathrm{lpTw}(((t:\mathbb R)-1)/2 - j)\bigr)\Bigr).
-$$
-
-11. `prod`: for every $r,t:\mathbb N$, irreducible representations $\sigma$ of $\mathrm{GL}_r$, $\tau$ of $\mathrm{GL}_t$, and $\pi$ of $\mathrm{GL}_{r+t}$, if $\pi$ is equivalent to the parabolic induction product `prod₂ σ.ρ τ.ρ`, then
-    
-
-$$
-rc(\mathrm{cls}\,\pi)
-    =
-    (rc(\mathrm{cls}\,\sigma)).\mathrm{lpSum}(rc(\mathrm{cls}\,\tau)).
-$$
-
-12. `supp`: for every $x:\mathrm{IrrGL}(w.\mathrm{adicCompletion}(E))$ and every multiset $s$ of irreducible $\mathrm{GL}$-classes, if $x.\mathrm{rep}$ has support $s$, then for every $\sigma:\mathrm{Weil}(h)$,
-    
-
-$$
-(rc(x)).\mathrm{charPol}(\sigma)
-    =
-    \Bigl(s.\mathrm{map}(y \mapsto (rc(y)).\mathrm{charPol}(\sigma))\Bigr).\mathrm{prod}.
-$$
-
-13. `sph`: for every $x:\mathrm{IrrGL}(w.\mathrm{adicCompletion}(E))$,
-    
-
-$$
-\mathrm{IsSpherical}(x.\mathrm{rep}) \iff (rc(x)).\mathrm{unr}.
 $$
-
-14. `sat`: for every $x:\mathrm{IrrGL}(w.\mathrm{adicCompletion}(E))$ and every family
-    
-
-$$
-\alpha : \mathrm{Fin}(x.1) \to \mathbb C^\times,
-$$
-
-    if $x.\mathrm{rep}$ has Satake parameters $\alpha$, then
-    
-
-$$
-rc(x) = \mathrm{WD.mk}(\mathrm{WDRep.diag}(h, i \mapsto (\alpha(i))^{-1})).
-$$
-
-15. `depth`: for every $x:\mathrm{IrrGL}(w.\mathrm{adicCompletion}(E))$,
-    
-
+\rho(\sigma)N=q_w^{\deg\sigma}N\rho(\sigma),
 $$
-\mathrm{fixed}(x.\mathrm{rep},\mathrm{KOne}(w.\mathrm{adicCompletion}(E),\mathrm{Fin}(x.1))) \ne \bot
-    \iff
-    \mathrm{IsTameWD}(rc(x)).
-$$
-
----
-
-D6. `GlobalTheory.LocLanglands.IsRec`
-
-This definition has an explicit parameter $h:\mathrm{IsPlaceOver}(A,w)$ and an explicit parameter
-
-$$
-rc : \mathrm{IrrGL}(w.\mathrm{adicCompletion}(E)) \to \mathrm{WD}(h).
-$$
-
-It returns a proposition. It says that there exist
-
-- $a : \mathrm{Weil}(h) \to^* (w.\mathrm{adicCompletion}(E))^\times$,
-- $ha : \mathrm{IsLocalArtin}(h,a)$,
-- $\varepsilon : \mathrm{EpsFamily}(A)$,
-
-such that $\mathrm{IsDeligneEps}(\varepsilon)$ holds and $\mathrm{Laws}(a,ha,\varepsilon,rc)$ holds.
 
----
+with the usual smoothness and semisimplicity conditions. Let $\mathcal{WD}$ denote the set of isomorphism classes of Weil–Deligne representations. Let $\mathrm{Irr}(K)$ be the disjoint union over $n\ge0$ of isomorphism classes of irreducible smooth complex representations of $\mathrm{GL}_n(K)$. For an actual representation $\pi$, write $\mathrm{cl}(\pi)$ for its class in $\mathrm{Irr}(K)$.
 
-D7. `GlobalTheory.LocLanglands.FieldCompatible`
+We write $x\boxplus y$ for the direct sum of Weil–Deligne classes, $0_{\mathcal{WD}}$ for the zero class, $x\boxtimes y$ for their tensor product, $x^\vee$ for the dual, and $x\langle \xi\rangle$ for the twist by a smooth character $\xi:W\to\mathbb{C}^\times$. For $c\in\mathbb{C}^\times$, let $\mathrm{unr}_K(c)$ be the unramified character of $K^\times$ sending a uniformizer to $c$, and let $\mathrm{unr}_W(c)$ be the unramified character of $W$ sending $\sigma$ to $c^{\deg\sigma}$. For real $s$, the Tate twist is $x(s)=x\langle \mathrm{unr}_W(q_w^s)\rangle$. We write $\mathbf{1}_\xi$ for the one-dimensional Weil–Deligne class defined by a smooth character $\xi$, and $\mathrm{sp}_\ell$ for the special Weil–Deligne representation of dimension $\ell$. For a Weil–Deligne class $x$ and $\sigma\in W$, let $\operatorname{eig}(x,\sigma)$ be the multiset of eigenvalues of $x(\sigma)$, and let $\operatorname{charpol}(x,\sigma)$ be its characteristic polynomial.
 
-This definition has, in addition to the ambient variables, implicit parameters
+<!-- lean: GlobalTheory.LocLanglands.cls -->
+**Definition 1 (Class of an irreducible representation).** For a nonarchimedean local field $k$ and an irreducible smooth representation $\pi$ of $\mathrm{GL}_n(k)$, the class $\mathrm{cl}(\pi)$ is the element of $\mathrm{Irr}(k)$ represented by $\pi$ in degree $n$.
 
-- $E',\Omega':\mathrm{Type}$ with `[Field E']`, `[NumberField E']`, `[Field Ω']`, `[Algebra E' Ω']`, `[IsAlgClosure E' Ω']`,
-- $A':\mathrm{ValuationSubring}(\Omega')$,
-- $w':\mathrm{HeightOneSpectrum}(\mathcal O_{E'})$,
-- $h':\mathrm{IsPlaceOver}(A',w')$,
+<!-- lean: GlobalTheory.LocLanglands.sumList -->
+**Definition 2 (Finite direct sums).** For a finite list $x_1,\dots,x_m\in\mathcal{WD}$, put
 
-and explicit parameters
-
-$$
-rc : \mathrm{IrrGL}(w.\mathrm{adicCompletion}(E)) \to \mathrm{WD}(h),
 $$
-
+\sum_{i=1}^{m}{}^{\boxplus}\, x_i=x_1\boxplus\cdots\boxplus x_m,
 $$
-rc' : \mathrm{IrrGL}(w'.\mathrm{adicCompletion}(E')) \to \mathrm{WD}(h').
-$$
-
-It returns a proposition. It says: for every ring equivalence $\varphi:\Omega \simeq \Omega'$, every ring homomorphism $j:E \to E'$, and every ring equivalence
 
-$$
-i : w.\mathrm{adicCompletion}(E) \simeq w'.\mathrm{adicCompletion}(E'),
-$$
+with the empty sum equal to $0_{\mathcal{WD}}$.
 
-if
+<!-- lean: GlobalTheory.LocLanglands.IsIrrWD -->
+**Definition 3 (Irreducible Weil–Deligne class).** A class $x\in\mathcal{WD}$ is irreducible if some representative on $\mathbb{C}^n$ has irreducible underlying Weil-group representation.
 
-- for all $z:\Omega$, $\varphi(z)\in A'$ iff $z\in A$;
-- for all $x:E$, $\varphi(\mathrm{algebraMap}(E,\Omega,x)) = \mathrm{algebraMap}(E',\Omega',j(x))$;
-- $i$ is continuous;
-- for all $x:E$, $i(\mathrm{algebraMap}(E,w.\mathrm{adicCompletion}(E),x)) = \mathrm{algebraMap}(E',w'.\mathrm{adicCompletion}(E'),j(x))$;
+<!-- lean: GlobalTheory.LocLanglands.IsTameWD -->
+**Definition 4 (Tame Weil–Deligne class).** Let $\mathcal I$ be the inertia subgroup. An element $\sigma\in\mathcal I$ is wild if $v_A(\sigma z-z)<v_A(z)$ for every nonzero $z\in\Omega$. A class $x\in\mathcal{WD}$ is tame if some representative acts trivially on every wild element.
 
-then for every $n:\mathbb N$, every irreducible representation $\pi$ of $\mathrm{GL}_n(w.\mathrm{adicCompletion}(E))$, every irreducible representation $\pi'$ of $\mathrm{GL}_n(w'.\mathrm{adicCompletion}(E'))$, and every linear equivalence $e:\pi.V \simeq \pi'.V$, if for all $g$ and $v$,
+Let $a:W\to K^\times$ be a local Artin reciprocity map: $a$ is surjective, continuous on inertia, satisfies $\operatorname{ord}_K(a(\sigma))=-\deg\sigma$, every smooth character of $W$ factors through $a$ from a smooth character of $K^\times$, and $a$ is compatible with global Artin reciprocity. An epsilon family $\varepsilon$ assigns to every number field $M$ embedded in $\Omega$ with $\Omega$ algebraic over $M$, every place $v$ over $A$, every additive character $\psi$ of the completion $M_v$, and every $x\in\mathcal{WD}$, a unit $\varepsilon(M,v,\psi,x)\in\mathbb{C}^\times$.
 
-$$
-e(\pi.\rho(g)(v)) = \pi'.\rho(\mathrm{GeneralLinearGroup.map}(i)(g))(e(v)),
-$$
+<!-- lean: GlobalTheory.LocLanglands.Laws -->
+**Definition 5 (Local Langlands laws).** Let $r:\mathrm{Irr}(K)\to\mathcal{WD}$. We say that $r$ satisfies the local Langlands laws with respect to $a$ and $\varepsilon$ if the following fifteen conditions hold.
 
-then there exist
+1. $r$ is a bijection.
+2. If $x\in\mathrm{Irr}(K)$ has degree $n$, then $\dim r(x)=n$.
+3. For every smooth character $\chi:K^\times\to\mathbb{C}^\times$,
 
 $$
-b : \mathrm{WDRep}(h,\mathrm{Fin}\,n \to \mathbb C),\qquad
-b' : \mathrm{WDRep}(h',\mathrm{Fin}\,n \to \mathbb C)
+r(\mathrm{cl}(\det{}_1\chi))=\mathbf{1}_{\chi\circ a}.
 $$
-
-such that
 
-- $\mathrm{WD.mk}(b) = rc(\mathrm{cls}\,\pi)$,
-- $\mathrm{WD.mk}(b') = rc'(\mathrm{cls}\,\pi')$,
-- $b.N = b'.N$,
-- for all $\sigma:\mathrm{Weil}(h)$ and $\sigma':\mathrm{Weil}(h')$, if for all $z:\Omega$,
-  
+4. For every nontrivial continuous additive character $\psi:K\to\mathbb{T}$ (where $\mathbb{T}=\{z\in\mathbb{C}:|z|=1\}$ is the unit circle), every $m\ge0$, every cuspidal irreducible $\pi$ of $\mathrm{GL}_{m+1}(K)$, and every irreducible $\tau$ of $\mathrm{GL}_m(K)$, the pair $(\pi,\tau)$ satisfies the local epsilon functional equation with constant
 
 $$
-\varphi((\sigma:\mathrm{G}(E,\Omega))(z))
-  =
-  (\sigma':\mathrm{G}(E',\Omega'))(\varphi(z)),
+\varepsilon\bigl(E,w,h,\psi,\ r(\mathrm{cl}\pi)\boxtimes r(\mathrm{cl}\tau)\bigr).
 $$
 
-  then $b.\rho(\sigma)=b'.\rho(\sigma')$.
+5. For every $x\in\mathrm{Irr}(K)$ and every smooth character $\chi$,
 
----
-
-D8. `GlobalTheory.Published.LocalLanglandsGL`
-
-This is a closed proposition, with no explicit parameters. It is the conjunction of two statements.
-
-First, for every choice of $E,\Omega:\mathrm{Type}$ with `[Field E]`, `[NumberField E]`, `[Field Ω]`, `[Algebra E Ω]`, `[IsAlgClosure E Ω]`, every valuation subring $A:\mathrm{ValuationSubring}(\Omega)$, every $w:\mathrm{HeightOneSpectrum}(\mathcal O_E)$, and every $h:\mathrm{IsPlaceOver}(A,w)$, there exists a unique
-
 $$
-rc : \mathrm{IrrGL}(w.\mathrm{adicCompletion}(E)) \to \mathrm{WD}(h)
+r(x\cdot\chi)=r(x)\boxtimes r(\mathrm{cl}(\det{}_1\chi)).
 $$
-
-such that $\mathrm{IsRec}(h,rc)$ holds.
 
-Second, for every two such local-field/place data
+6. If $x\in\mathrm{Irr}(K)$ has central character $\omega$, then for every $\sigma\in W$,
 
 $$
-(E,\Omega,A,w,h),\qquad (E',\Omega',A',w',h')
+\prod \operatorname{eig}(r(x),\sigma)=\omega(a(\sigma)).
 $$
 
-and every two maps
+7. If $\pi'$ is the contragredient of $\pi$ on $\mathrm{GL}_n(K)$, then
 
 $$
-rc : \mathrm{IrrGL}(w.\mathrm{adicCompletion}(E)) \to \mathrm{WD}(h),
+r(\mathrm{cl}\pi')=r(\mathrm{cl}\pi)^\vee.
 $$
-
-$$
-rc' : \mathrm{IrrGL}(w'.\mathrm{adicCompletion}(E')) \to \mathrm{WD}(h'),
-$$
-
-if $\mathrm{IsRec}(h,rc)$ and $\mathrm{IsRec}(h',rc')$, then $\mathrm{FieldCompatible}(rc,rc')$ holds.
-
----
-
-D9. `GlobalTheory.LocLanglands.lpChar_lpOfChar`
 
-For every explicit $x:\mathrm{WD}(h)$, every smooth character
+8. An element $x\in\mathrm{Irr}(K)$ is cuspidal if and only if $r(x)$ is irreducible.
+9. A segment is a positive dimension $d$, a cuspidal irreducible class of $\mathrm{GL}_d(K)$, and a positive length $\ell$. If a representation $x$ is the Langlands quotient attached to a multiset of segments $\Delta_1,\dots,\Delta_m$, with lengths $\ell_i$, then
 
 $$
-\xi : \mathrm{Weil}(h) \to^* \mathbb C^\times
+r(x)=\bigoplus_{i=1}^{m}\left(r(\mathrm{first}(\Delta_i))\Bigl(\frac{\ell_i-1}{2}\Bigr)\boxtimes \mathrm{sp}_{\ell_i}\right),
 $$
 
-with explicit proof $h_\xi:\mathrm{WeilDeligne.IsSmooth}(\xi)$,
+where $\mathrm{first}(\Delta_i)$ is the cuspidal starting class of the segment.
+10. For every $n\ge0$ and every smooth character $\chi$,
 
 $$
-x.\mathrm{lpChar}(\mathrm{WD.lpOfChar}(h,\xi,h_\xi))
+r(\mathrm{cl}(\det{}_n\chi))
 =
-x.\mathrm{lpTwist}(\xi,h_\xi).
+\bigoplus_{j=0}^{n-1}\mathbf{1}_{\chi\circ a}\Bigl(\frac{n-1}{2}-j\Bigr).
 $$
 
-That is, tensoring $x$ with the rank-one Weil–Deligne object attached to the smooth character $\xi$ is the same as twisting $x$ by $\xi$.
-
-Proof: represent $x$ as $\mathrm{WD.mk}(b)$ for some $n$ and $b:\mathrm{WDRep}(h,\mathrm{Fin}\,n\to\mathbb C)$, using `WD.exists_rep`. Rewrite `WD.lpOfChar`, `WD.lpChar_mk`, and `WD.lpTwist_mk`. Then construct an isomorphism of Weil–Deligne representations between the tensor product with the one-dimensional object and the twist. The required linear equivalence is the composite of the tensor-product congr with the canonical identification of a tensor product with $\mathbb C$ in one factor and the right unitor. Its compatibility with the Weil action is checked by tensor-product induction: zero, pure tensors, and addition, using scalar commutativity. Its compatibility with the monodromy operator is checked similarly by tensor-product induction. Finally, `WD.sound` converts this isomorphism into equality in $\mathrm{WD}(h)$.
-
----
-
-D10. `GlobalTheory.LocLanglands.resCard_eq_normV`
-
-For every $E$ with `[Field E]` and `[NumberField E]`, and every explicit
+11. If $\pi$ is equivalent to the normalized parabolic induction of $\pi_1\boxtimes\pi_2$ from $\mathrm{GL}_{m_1}(K)\times\mathrm{GL}_{m_2}(K)$ to $\mathrm{GL}_{m_1+m_2}(K)$, then
 
 $$
-w:\mathrm{HeightOneSpectrum}(\mathcal O_E),
+r(\mathrm{cl}\pi)=r(\mathrm{cl}\pi_1)\boxplus r(\mathrm{cl}\pi_2).
 $$
 
-one has
+12. If $x$ has cuspidal support multiset $\Sigma$, then for every $\sigma\in W$,
 
 $$
-\mathrm{resCard}(w.\mathrm{adicCompletion}(E)) = \mathrm{normV}(w).
-$$
-
-Here `resCard` is the cardinality of the residue field of the local field $w.\mathrm{adicCompletion}(E)$, and `normV` is the absolute norm of the height-one prime $w$.
-
-Proof: first show that the compatible valuation on the adic completion is equivalent to the canonical valued valuation. Using this equivalence, prove that the integer ring of the adic completion equals the subring coming from the adic-completion integers. Then use `Formalism.UG.P.tjcosets_card_residue`, which identifies the cardinality of the residue field of the adic-completion integers with `Formalism.UG.qV E w`. The equality of integer rings gives an equivalence of residue fields via `IsLocalRing.ResidueField.mapEquiv` and `RingEquiv.subringCongr`; applying `Nat.card_congr` gives
-
-$$
-\mathrm{resCard}(w.\mathrm{adicCompletion}(E)) = \mathrm{Formalism.UG.qV}(E,w).
-$$
-
-The latter is definitionally the norm of $w$.
-
----
-
-D11. `GlobalTheory.LocLanglands.IsLocalArtin.unrChar_comp`
-
-Let $a:\mathrm{Weil}(h)\to^*(w.\mathrm{adicCompletion}(E))^\times$ be implicit, let $ha:\mathrm{IsLocalArtin}(h,a)$ be explicit, and let $c:\mathbb C^\times$ be explicit. Then
-
-$$
-\bigl(\mathrm{SmGL.unrChar}(w.\mathrm{adicCompletion}(E),c)\bigr)\circ a
+\operatorname{charpol}(r(x),\sigma)
 =
-\mathrm{WeilDeligne.unrChar}(h,c^{-1}).
+\prod_{y\in\Sigma}\operatorname{charpol}(r(y),\sigma).
 $$
 
-Both sides are monoid homomorphisms $\mathrm{Weil}(h)\to\mathbb C^\times$.
+13. An element $x\in\mathrm{Irr}(K)$ is spherical if and only if $r(x)$ is unramified.
+14. If $x$ is spherical with Satake parameters $\alpha_1,\dots,\alpha_n$, then $r(x)$ is the diagonal Weil–Deligne class with entries $\alpha_i^{-1}$.
+15. Let $U_1$ be the principal congruence subgroup of $\mathrm{GL}_n(\mathcal O_K)$. The space of $U_1$-fixed vectors in $x$ is nonzero if and only if $r(x)$ is tame.
 
-Proof: extend both sides to functions by `MonoidHom.ext` at an arbitrary $\sigma:\mathrm{Weil}(h)$. Rewrite composition, `SmGL.unrChar_apply`, the equality $ha.\mathrm{ord\_eq}$ that says
+<!-- lean: GlobalTheory.LocLanglands.Laws.bij -->
+**Lemma 1 (Bijectivity).** If $r$ satisfies the local Langlands laws, then $r$ is a bijection.
 
-$$
-\mathrm{ord}_{w.\mathrm{adicCompletion}(E)}(a(\sigma)) = -\deg(\sigma),
-$$
+<!-- lean: GlobalTheory.LocLanglands.Laws.dim -->
+**Lemma 2 (Dimension).** If $r$ satisfies the local Langlands laws, then for every $x\in\mathrm{Irr}(K)$ of degree $n$, the Weil–Deligne class $r(x)$ has dimension $n$.
 
-and `WeilDeligne.unrChar_apply`. The final equality is the elementary identity $z^{-n}=(z^{-1})^n$, using `zpow_neg` and `inv_zpow`.
-
----
-
-D12. `GlobalTheory.LocLanglands.IsLocalArtin.absPow_comp`
-
-With $a$ implicit and $ha:\mathrm{IsLocalArtin}(h,a)$ explicit, for every $s:\mathbb R$,
+<!-- lean: GlobalTheory.LocLanglands.Laws.one -->
+**Lemma 3 (Characters).** If $r$ satisfies the local Langlands laws, then for every smooth character $\chi:K^\times\to\mathbb{C}^\times$,
 
 $$
-\bigl(\mathrm{absPow}(w.\mathrm{adicCompletion}(E),s)\bigr)\circ a
+r(\mathrm{cl}(\det{}_1\chi))=\mathbf{1}_{\chi\circ a}.
+$$
+
+<!-- lean: GlobalTheory.LocLanglands.Laws.eps -->
+**Lemma 4 (Epsilon functional equation).** If $r$ satisfies the local Langlands laws, then for every nontrivial continuous additive character $\psi:K\to\mathbb{T}$, every $m\ge0$, every cuspidal irreducible $\pi$ of $\mathrm{GL}_{m+1}(K)$, and every irreducible $\tau$ of $\mathrm{GL}_m(K)$, the pair $(\pi,\tau)$ satisfies the local epsilon functional equation with constant
+
+$$
+\varepsilon\bigl(E,w,h,\psi,\ r(\mathrm{cl}\pi)\boxtimes r(\mathrm{cl}\tau)\bigr).
+$$
+
+<!-- lean: GlobalTheory.LocLanglands.Laws.twist -->
+**Lemma 5 (Twist law).** If $r$ satisfies the local Langlands laws, then for every $x\in\mathrm{Irr}(K)$ and every smooth character $\chi$,
+
+$$
+r(x\cdot\chi)=r(x)\boxtimes r(\mathrm{cl}(\det{}_1\chi)).
+$$
+
+<!-- lean: GlobalTheory.LocLanglands.Laws.central -->
+**Lemma 6 (Central character).** If $r$ satisfies the local Langlands laws and $x\in\mathrm{Irr}(K)$ has central character $\omega$, then for every $\sigma\in W$,
+
+$$
+\prod \operatorname{eig}(r(x),\sigma)=\omega(a(\sigma)).
+$$
+
+<!-- lean: GlobalTheory.LocLanglands.Laws.prod -->
+**Lemma 7 (Product law).** If $r$ satisfies the local Langlands laws and $\pi$ is equivalent to the normalized parabolic induction of $\pi_1\boxtimes\pi_2$ from $\mathrm{GL}_{m_1}(K)\times\mathrm{GL}_{m_2}(K)$ to $\mathrm{GL}_{m_1+m_2}(K)$, then
+
+$$
+r(\mathrm{cl}\pi)=r(\mathrm{cl}\pi_1)\boxplus r(\mathrm{cl}\pi_2).
+$$
+
+<!-- lean: GlobalTheory.LocLanglands.Laws.dual -->
+**Lemma 8 (Dual law).** If $r$ satisfies the local Langlands laws and $\pi'$ is the contragredient of $\pi$ on $\mathrm{GL}_n(K)$, then
+
+$$
+r(\mathrm{cl}\pi')=r(\mathrm{cl}\pi)^\vee.
+$$
+
+<!-- lean: GlobalTheory.LocLanglands.Laws.cusp -->
+**Lemma 9 (Cuspidality).** If $r$ satisfies the local Langlands laws, then $x\in\mathrm{Irr}(K)$ is cuspidal if and only if $r(x)$ is irreducible.
+
+<!-- lean: GlobalTheory.LocLanglands.Laws.langlands -->
+**Lemma 10 (Langlands classification).** If $r$ satisfies the local Langlands laws, then for every multiset of segments $\Delta_1,\dots,\Delta_m$ and every $x\in\mathrm{Irr}(K)$ that is the Langlands quotient attached to this multiset,
+
+$$
+r(x)=\bigoplus_{i=1}^{m}\left(r(\mathrm{first}(\Delta_i))\Bigl(\frac{\ell_i-1}{2}\Bigr)\boxtimes \mathrm{sp}_{\ell_i}\right),
+$$
+
+where $\ell_i$ is the length of $\Delta_i$.
+
+<!-- lean: GlobalTheory.LocLanglands.Laws.det -->
+**Lemma 11 (Determinant characters).** If $r$ satisfies the local Langlands laws, then for every $n\ge0$ and every smooth character $\chi$,
+
+$$
+r(\mathrm{cl}(\det{}_n\chi))
 =
-\mathrm{WeilDeligne.unrChar}(h,\mathrm{qPow}(w,s)).
+\bigoplus_{j=0}^{n-1}\mathbf{1}_{\chi\circ a}\Bigl(\frac{n-1}{2}-j\Bigr).
 $$
 
-Both sides are monoid homomorphisms $\mathrm{Weil}(h)\to\mathbb C^\times$.
-
-Proof: use `MonoidHom.ext` and then `Units.ext` to compare underlying complex numbers at an arbitrary $\sigma$. Let $h_q$ be the nonnegativity of $(\mathrm{normV}(w):\mathbb R)$. Rewrite the composition, `val_absPow_ofReal`, the formula `GlobalTheory.LGrp.nabs_eq_zpow`, the equality $ha.\mathrm{ord\_eq}$, and use `resCard_eq_normV` from D10 to replace the residue cardinality by $\mathrm{normV}(w)$. Rewrite `WeilDeligne.unrChar_apply`, unit powers, and `coe_qPow`. The remaining identity is an elementary manipulation of real and complex powers: convert integer powers to real powers, combine exponents with `Real.rpow_mul`, commute the exponents, and use `Complex.ofReal_zpow` and `Complex.ofReal_cpow`.
-
----
-
-D13. `GlobalTheory.LocLanglands.Laws.tw_eq`
-
-Assume implicit $a,ha,\varepsilon,rc$ and let
+<!-- lean: GlobalTheory.LocLanglands.Laws.supp -->
+**Lemma 12 (Support).** If $r$ satisfies the local Langlands laws and $x\in\mathrm{Irr}(K)$ has cuspidal support multiset $\Sigma$, then for every $\sigma\in W$,
 
 $$
-H:\mathrm{Laws}(a,ha,\varepsilon,rc)
-$$
-
-be explicit. For every $x:\mathrm{IrrGL}(w.\mathrm{adicCompletion}(E))$, every smooth character
-
-$$
-\chi : (w.\mathrm{adicCompletion}(E))^\times \to^* \mathbb C^\times
-$$
-
-with proof $h_\chi:\mathrm{IsSmoothChar}(\chi)$,
-
-$$
-rc(x.\mathrm{tw}(\chi,h_\chi))
+\operatorname{charpol}(r(x),\sigma)
 =
-(rc(x)).\mathrm{lpTwist}(\chi\circ a,\;ha.\mathrm{smooth}(h_\chi)).
+\prod_{y\in\Sigma}\operatorname{charpol}(r(y),\sigma).
 $$
 
-Thus twisting the $\mathrm{GL}$-object by $\chi$ corresponds to twisting the Weil–Deligne object by the transported character $\chi\circ a$.
+<!-- lean: GlobalTheory.LocLanglands.Laws.sph -->
+**Lemma 13 (Spherical representations).** If $r$ satisfies the local Langlands laws, then $x\in\mathrm{Irr}(K)$ is spherical if and only if $r(x)$ is unramified.
 
-Proof: rewrite using the `twist` field of $H$, which replaces the left side by
+<!-- lean: GlobalTheory.LocLanglands.Laws.sat -->
+**Lemma 14 (Satake parameters).** If $r$ satisfies the local Langlands laws and $x$ is spherical with Satake parameters $\alpha_1,\dots,\alpha_n$, then $r(x)$ is the diagonal Weil–Deligne class with entries $\alpha_i^{-1}$.
 
-$$
-(rc(x)).\mathrm{lpChar}(rc(\mathrm{IrrGL.ofChar}(\chi,h_\chi))).
-$$
+<!-- lean: GlobalTheory.LocLanglands.Laws.depth -->
+**Lemma 15 (Depth).** If $r$ satisfies the local Langlands laws, then for every $x\in\mathrm{Irr}(K)$, the space of vectors fixed by the principal congruence subgroup $U_1$ is nonzero if and only if $r(x)$ is tame.
 
-Then rewrite the `one` field of $H$, which identifies $rc(\mathrm{IrrGL.ofChar}(\chi,h_\chi))$ with
+<!-- lean: GlobalTheory.LocLanglands.IsRec -->
+**Definition 6 (Local reciprocity).** A map $r:\mathrm{Irr}(K)\to\mathcal{WD}$ is a local reciprocity if there exist a local Artin map $a:W\to K^\times$ and a Deligne epsilon family $\varepsilon$ such that $r$ satisfies the local Langlands laws. An epsilon family is Deligne if it is additive under direct sums, agrees with Tate’s epsilon for characters transported by local Artin reciprocity, and satisfies the usual induction formula.
 
-$$
-\mathrm{WD.lpOfChar}(h,\chi\circ a,ha.\mathrm{smooth}(h_\chi)).
-$$
-
-Finally apply D9, `lpChar_lpOfChar`, to convert $\mathrm{lpChar}$ with $\mathrm{lpOfChar}$ into `lpTwist`.
-
----
-
-D14. `GlobalTheory.LocLanglands.Laws.nu_eq`
-
-Assume $H:\mathrm{Laws}(a,ha,\varepsilon,rc)$. For every $x:\mathrm{IrrGL}(w.\mathrm{adicCompletion}(E))$ and every $s:\mathbb R$,
+<!-- lean: GlobalTheory.LocLanglands.FieldCompatible -->
+**Definition 7 (Field compatibility).** Let $r:\mathrm{Irr}(K)\to\mathcal{WD}$ and $r':\mathrm{Irr}(K')\to\mathcal{WD}'$ be correspondences for two local data. They are field compatible if for every ring isomorphism $\phi:\Omega\to\Omega'$, every field embedding $j:E\to E'$, and every continuous ring isomorphism $i:K\to K'$ satisfying
 
 $$
-rc(x.\mathrm{nu}(s)) = (rc(x)).\mathrm{lpTw}(s).
+z\in A \iff \phi(z)\in A',\qquad
+\phi(\iota_E^\Omega(x))=\iota_{E'}^{\Omega'}(j(x)),\qquad
+i(\iota_E^K(x))=\iota_{E'}^{K'}(j(x)),
 $$
 
-Here `IrrGL.nu` is twisting by the local character $\mathrm{absPow}(w.\mathrm{adicCompletion}(E),s)$, and `WD.lpTw` is the corresponding Weil–Deligne twist by $s$.
+where $\iota$ denotes the natural embeddings, and for every $n$, every irreducible $\pi$ of $\mathrm{GL}_n(K)$, every irreducible $\pi'$ of $\mathrm{GL}_n(K')$, and every complex-linear isomorphism $e:\pi\to\pi'\circ \mathrm{map}(i)$ intertwining the actions, there exist Weil–Deligne representatives $b$ of $r(\mathrm{cl}\pi)$ and $b'$ of $r'(\mathrm{cl}\pi')$ such that $b.N=b'.N$ and $b.\rho(\sigma)=b'.\rho(\sigma')$ whenever $\phi(\sigma z)=\sigma'(\phi(z))$ for all $z\in\Omega$.
 
-Proof: unfold `IrrGL.nu` as the twist by $\mathrm{absPow}$ with its smoothness proof. Apply D13, `Laws.tw_eq`, to reduce the statement to an equality of the transported character with the unramified Weil–Deligne character defining `WD.lpTw`. The required equality of characters is exactly D12, `ha.absPow_comp(s)`.
+<!-- lean: GlobalTheory.Published.LocalLanglandsGL -->
+**Definition 8 (Published local Langlands statement for $\mathrm{GL}$).** The statement asserts two things. First, for every local datum $(E,\Omega,A,w,h)$, there exists a unique map $r:\mathrm{Irr}(K)\to\mathcal{WD}$ satisfying the local reciprocity condition. Second, any two local reciprocities attached to two local data are field compatible.
 
----
-
-D15. `GlobalTheory.LocLanglands.Laws.eq_iff`
-
-Assume $H:\mathrm{Laws}(a,ha,\varepsilon,rc)$. For every implicit $n:\mathbb N$ and every two explicit irreducible representations $\pi,\pi'$ of $\mathrm{GL}_n(w.\mathrm{adicCompletion}(E))$,
+<!-- lean: GlobalTheory.LocLanglands.lpChar_lpOfChar -->
+**Theorem 1 (Tensor with a one-dimensional representation is twist).** Let $x\in\mathcal{WD}$ and let $\xi:W\to\mathbb{C}^\times$ be smooth. Then
 
 $$
-rc(\mathrm{cls}\,\pi) = rc(\mathrm{cls}\,\pi')
-\iff
-\mathrm{Nonempty}(\pi.\rho.\mathrm{Equiv}(\pi'.\rho)).
+x\boxtimes \mathbf{1}_\xi=x\langle \xi\rangle.
 $$
 
-That is, $rc$ is injective on irreducible $\mathrm{GL}_n$-classes and equality of images is exactly isomorphism of the underlying irreducible representations.
+*Proof.* Choose a representative of $x$ on $\mathbb{C}^n$. Tensoring with the one-dimensional representation $\mathbf{1}_\xi$ and identifying $\mathbb{C}^n\otimes\mathbb{C}\cong\mathbb{C}^n$ sends $v$ to $\xi(\sigma)x(\sigma)v$. This is precisely the twist by $\xi$. The smoothness of $\xi$ ensures that the resulting class is again a Weil–Deligne class. ∎
 
-Proof: use the bijectivity field $H.\mathrm{bij}$; in particular, injectivity gives
-
-$$
-rc(\mathrm{cls}\,\pi)=rc(\mathrm{cls}\,\pi')
-\iff
-\mathrm{cls}\,\pi = \mathrm{cls}\,\pi'.
-$$
-
-Then use `IrrGL.of_eq_of` with the underlying representations $\pi.\rho,\pi'.\rho$ and their smoothness and irreducibility proofs. This identifies equality of the corresponding irreducible classes with the existence of an equivalence between $\pi.\rho$ and $\pi'.\rho$.
-
----
-
-D16. `GlobalTheory.LocLanglands.Laws.exists_rep`
-
-Assume $H:\mathrm{Laws}(a,ha,\varepsilon,rc)$. For every explicit $y:\mathrm{WD}(h)$, there exists an irreducible representation
+<!-- lean: GlobalTheory.LocLanglands.resCard_eq_normV -->
+**Theorem 2 (Residue cardinality).** For a finite place $w$ of $E$, the residue field cardinality of the completion $K=E_w$ equals
 
 $$
-\pi : \mathrm{IrrRep}(\mathrm{GL}_{y.\mathrm{lpDim}}(w.\mathrm{adicCompletion}(E)))
+q_w=\#(\mathcal O_E/w).
 $$
 
-such that
+*Proof.* The ring of integers of $K$ is the completion of the local ring at $w$. Reduction modulo the maximal ideal therefore identifies the residue field of $K$ with the residue field of the local ring $\mathcal O_{E,w}$, which is $\mathcal O_E/w$. Taking cardinalities gives the claim. ∎
+
+<!-- lean: GlobalTheory.LocLanglands.IsLocalArtin.unrChar_comp -->
+**Theorem 3 (Unramified characters under local Artin reciprocity).** Let $a$ be a local Artin map. For every $c\in\mathbb{C}^\times$,
 
 $$
-rc(\mathrm{cls}\,\pi) = y.
+\mathrm{unr}_K(c)\circ a=\mathrm{unr}_W(c^{-1}).
 $$
 
-Thus every Weil–Deligne object is the image of an irreducible $\mathrm{GL}$-representation of dimension equal to its `lpDim`.
-
-Proof: use surjectivity $H.\mathrm{bij}.2$ to write $y=rc(\langle n,c\rangle)$ for some $n:\mathbb N$ and some irreducible class $c$ of $\mathrm{GL}_n(w.\mathrm{adicCompletion}(E))$. For any $m$ with $m=n$, the representative $c.\mathrm{rep}$ gives an irreducible representation of $\mathrm{GL}_m$, and the identity $c.\mathrm{rep}.\mathrm{cl}=c$ shows
+*Proof.* For $\sigma\in W$,
 
 $$
-rc(\mathrm{cls}(c.\mathrm{rep}))=rc(\langle n,c\rangle).
+(\mathrm{unr}_K(c)\circ a)(\sigma)=c^{\operatorname{ord}_K(a(\sigma))}.
 $$
 
-Finally, the `dim` field of $H$ gives $(rc(\langle n,c\rangle)).\mathrm{lpDim}=n$, so after substituting $y=rc(\langle n,c\rangle)$ one has $y.\mathrm{lpDim}=n$. Applying the previous construction with $m=y.\mathrm{lpDim}$ yields the desired $\pi$.
+The local Artin ord relation gives $\operatorname{ord}_K(a(\sigma))=-\deg\sigma$. Hence
+
+$$
+c^{\operatorname{ord}_K(a(\sigma))}=c^{-\deg\sigma}=(c^{-1})^{\deg\sigma}
+=\mathrm{unr}_W(c^{-1})(\sigma).
+$$
+
+∎
+
+<!-- lean: GlobalTheory.LocLanglands.IsLocalArtin.absPow_comp -->
+**Theorem 4 (Powers of absolute value under local Artin reciprocity).** Let $a$ be a local Artin map. For every real $s$,
+
+$$
+(|\cdot|_K^s)\circ a=\mathrm{unr}_W(q_w^s).
+$$
+
+*Proof.* For $\sigma\in W$, the left side is $|a(\sigma)|_K^s$. Since the residue cardinality of $K$ is $q_w$, the normalized absolute value satisfies $|\varpi_K|_K=q_w^{-1}$. Therefore
+
+$$
+|a(\sigma)|_K^s
+=
+q_w^{-s\operatorname{ord}_K(a(\sigma))}.
+$$
+
+Using $\operatorname{ord}_K(a(\sigma))=-\deg\sigma$, this becomes
+
+$$
+q_w^{s\deg\sigma}=(q_w^s)^{\deg\sigma},
+$$
+
+which is exactly $\mathrm{unr}_W(q_w^s)(\sigma)$. ∎
+
+<!-- lean: GlobalTheory.LocLanglands.Laws.tw_eq -->
+**Theorem 5 (Twist law in Weil–Deligne terms).** If $r$ satisfies the local Langlands laws with local Artin map $a$, then for every $x\in\mathrm{Irr}(K)$ and every smooth character $\chi:K^\times\to\mathbb{C}^\times$,
+
+$$
+r(x\cdot\chi)=r(x)\langle \chi\circ a\rangle.
+$$
+
+*Proof.* By the twist law,
+
+$$
+r(x\cdot\chi)=r(x)\boxtimes r(\mathrm{cl}(\det{}_1\chi)).
+$$
+
+By the character law,
+
+$$
+r(\mathrm{cl}(\det{}_1\chi))=\mathbf{1}_{\chi\circ a}.
+$$
+
+Theorem 1 then identifies $r(x)\boxtimes \mathbf{1}_{\chi\circ a}$ with the twist $r(x)\langle \chi\circ a\rangle$. ∎
+
+<!-- lean: GlobalTheory.LocLanglands.Laws.nu_eq -->
+**Theorem 6 (Tate twist law).** If $r$ satisfies the local Langlands laws, then for every $x\in\mathrm{Irr}(K)$ and every real $s$,
+
+$$
+r(x\cdot\nu(s))=r(x)(s),
+$$
+
+where $\nu(s)$ is the twist by $|\det|^s$ and $y(s)$ is the Tate twist by $q_w^s$.
+
+*Proof.* The twist $\nu(s)$ is the character twist by $|\cdot|_K^s$. By Theorem 5,
+
+$$
+r(x\cdot\nu(s))=r(x)\bigl\langle (|\cdot|_K^s)\circ a\bigr\rangle.
+$$
+
+Theorem 4 gives $(|\cdot|_K^s)\circ a=\mathrm{unr}_W(q_w^s)$, so the right side is precisely the Tate twist $r(x)(s)$. ∎
+
+<!-- lean: GlobalTheory.LocLanglands.Laws.exists_rep -->
+**Theorem 7 (Surjectivity with prescribed dimension).** If $r$ satisfies the local Langlands laws, then for every $y\in\mathcal{WD}$ there exists an irreducible representation $\pi$ of $\mathrm{GL}_{\dim y}(K)$ such that
+
+$$
+r(\mathrm{cl}\pi)=y.
+$$
+
+*Proof.* By bijectivity, choose $x\in\mathrm{Irr}(K)$ with $r(x)=y$. If $x$ has degree $n$, the dimension law gives $\dim y=n$. Choosing a representative $\pi$ of the class $x$ in degree $n$ gives $r(\mathrm{cl}\pi)=y$. ∎

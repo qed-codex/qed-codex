@@ -1,214 +1,177 @@
 ---
 module: "src/Formalism/FockGram/FockGramProofs/HermDualOf.lean"
-declarations: ["Formalism.E.hermDual_of"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "3f95aa7e53a19eacc426721e30e51f40ccd6c9cbd08920cc4d680932076f0ce9", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a noncomputable section in the namespace `Formalism.E`. It opens `Matrix`, `LinearMap`, and `Module`. It has no file-level ambient variables, typeclass assumptions, or notation beyond those opens. The theorem below has no universe parameters. The propositions it refers to quantify over types in `Type` (that is, `Type 0`), not over arbitrary universes.
+The main result is that the subindex-norm property implies the Hermitian-dual property. The central idea is to apply the subindex-norm formula to the $S$-lattice given by the Hermitian dual of the span of a $K$-basis, using a dual basis built from the inverse Gram matrix. The determinant of the change of basis between the dual basis and the original basis is exactly the determinant of the Gram matrix over the base ring, which yields both the relative-index formula and the unit criterion for equality with the dual.
 
-The relevant referenced definitions are `Formalism.E.hdual`, `Formalism.E.HermDual`, and `Formalism.E.SubIndexNorm`.
-
-## D1. `Formalism.E.hermDual_of`
-
-**Statement.** This is the implication
+Let $\mathbb Z$ be the integers. The **subindex-norm assertion** is the following. For every commutative ring $S$ that is a finite free $\mathbb Z$-module, every finite index set $I$, every $S$-module $U$ with an $S$-basis $e=(e_i)_{i\in I}$, and every $S$-submodule $Q\le U$ with an $S$-basis $e^Q=(e^Q_i)_{i\in I}$, one has
 
 $$
-\texttt{Formalism.E.SubIndexNorm} \longrightarrow \texttt{Formalism.E.HermDual}.
+\#(U/Q)
+=
+\left|\operatorname{Norm}_{\mathbb Z}\bigl(\det{}_e(e^Q)\bigr)\right|,
 $$
 
-It has one explicit argument, a proof $h$ of `Formalism.E.SubIndexNorm`, and no implicit arguments. Thus, assuming `Formalism.E.SubIndexNorm`, it proves `Formalism.E.HermDual`.
+where $\det{}_e(e^Q)$ is the determinant of the matrix of coordinates of the elements $e^Q_i$ in the basis $e$, and $\operatorname{Norm}_{\mathbb Z}$ is the norm from $S$ to $\mathbb Z$.
 
-Unfolding `Formalism.E.HermDual`, the conclusion is as follows. For all types $S,K,V,\iota$ in `Type`, with
-
-- $S$ a commutative ring,
-- $K$ a field with a star-ring structure,
-- $K$ an $S$-algebra,
-- $V$ an additive commutative group with compatible $K$-module and $S$-module structures forming a scalar tower,
-- $\iota$ a finite type with decidable equality,
-
-for every star-bilinear form
+The **Hermitian-dual assertion** is the following. Let $S$ be a commutative ring, $K$ a field with involution $*$, and $\varphi:S\to K$ an algebra map. Let $V$ be an additive abelian group which is both a $K$-vector space and an $S$-module, with the scalar tower condition. Let $I$ be a finite index set, let $B:V\times V\to K$ be conjugate-linear in the first variable and linear in the second, and let $b=(b_i)_{i\in I}$ be a $K$-basis of $V$. Assume $\varphi$ is injective and $*\varphi(S)\subseteq \varphi(S)$. Put
 
 $$
-B : V \to^\star_K V \to_K K,
+L=\operatorname{span}_S\{b_i:i\in I\},
+\qquad
+L^\perp=\{x\in V: B(y,x)\in \varphi(S)\ \text{for all }y\in L\}.
 $$
 
-for every $K$-basis $b$ of $V$ indexed by $\iota$, and for every injective algebra map $S \to K$ such that
+Then:
+
+1. $L\le L^\perp$ if and only if $B(b_i,b_j)\in \varphi(S)$ for all $i,j\in I$.
+
+2. If $S$ is finite free over $\mathbb Z$, and $C$ is an $I\times I$ matrix over $S$ such that
 
 $$
-\forall s\in S,\quad \operatorname{star}(\operatorname{algebraMap}(s))
-\in \operatorname{range}(\operatorname{algebraMap}),
+B(b_i,b_j)=\varphi(C_{ij})\quad\text{for all }i,j,
 $$
 
-the following two assertions hold.
-
-1. Let $L=\operatorname{span}_S\{b_i\}$. Then
+and $\det C\neq 0$ in $S$, then
 
 $$
-L \le \operatorname{hdual}(B,L)
-\iff
-\forall i,j,\quad B(b_i,b_j)\in \operatorname{range}(\operatorname{algebraMap}).
+[L^\perp:L]
+=
+\left|\operatorname{Norm}_{\mathbb Z}(\det C)\right|,
 $$
 
-2. Suppose $S$ is free and finite as a $\mathbb Z$-module. Then for every matrix
-   $GS=(\mathrm{GS}_{ij})$ over $S$ such that
-   
+and
 
 $$
-\forall i,j,\quad B(b_i,b_j)=\operatorname{algebraMap}(\mathrm{GS}_{ij}),
+L^\perp=L
+\quad\Longleftrightarrow\quad
+\det C \text{ is a unit in } S.
 $$
 
-   and such that $\det(GS)\neq 0$, writing again $L=\operatorname{span}_S\{b_i\}$ and
-   $M=\operatorname{hdual}(B,L)$, one has
-   
+Here $[L^\perp:L]$ denotes the relative index of the additive subgroup $L$ in $L^\perp$, that is, the cardinality of $L^\perp/L$.
+
+<!-- lean: Formalism.E.hermDual_of -->
+**Theorem 1 (Subindex norm implies Hermitian dual).** Assume the subindex-norm assertion. Then the Hermitian-dual assertion holds.
+
+**Proof.** Fix data as in the Hermitian-dual assertion. For an $S$-submodule $W\le V$, write
 
 $$
-(L\text{ as an additive subgroup}).\operatorname{relIndex}
-   (M\text{ as an additive subgroup})
-   =
-   \operatorname{natAbs}\!\left(\operatorname{norm}_{\mathbb Z}(\det GS)\right),
+W^\perp=\{x\in V: B(y,x)\in\varphi(S)\ \text{for all }y\in W\}.
 $$
 
-   and also
-   
+We first record the characterization
 
 $$
-M=L \iff \operatorname{IsUnit}(\det GS).
+x\in L^\perp
+\quad\Longleftrightarrow\quad
+B(b_i,x)\in\varphi(S)\ \text{for all }i\in I.
 $$
 
-**Proof.** The proof first establishes a private membership criterion for the dual of the span. Under the assumptions of the first part, including the star-stability hypothesis on the image of $S$ in $K$, for every $x\in V$,
+The forward implication is immediate because each $b_i$ lies in $L$. For the reverse implication, we argue by induction on $y\in L=\operatorname{span}_S\{b_i:i\in I\}$. The case $y=b_i$ is given by hypothesis, $B(0,x)=0=\varphi(0)$, and additivity of $B$ in the first variable preserves membership in $\varphi(S)$. For an $S$-multiple $s y$ with $B(y,x)\in\varphi(S)$, conjugate-linearity in the first variable gives
 
 $$
-x\in \operatorname{hdual}(B,\operatorname{span}_S\{b_i\})
-\iff
-\forall i,\quad B(b_i,x)\in \operatorname{range}(\operatorname{algebraMap}).
+B(s y,x)=*\varphi(s)\,B(y,x).
 $$
 
-The forward direction uses that each $b_i$ lies in the span. The reverse direction proceeds by induction on the $S$-span: the zero and addition cases use that the image of $S$ in $K$ is an additive subgroup; the scalar case uses the hypothesis that the star of every element in the image of $S$ again lies in the image, because
+The hypothesis $*\varphi(S)\subseteq\varphi(S)$ supplies $t\in S$ with $*\varphi(s)=\varphi(t)$, so the product again lies in $\varphi(S)$. This proves the characterization. The condition $*\varphi(S)\subseteq\varphi(S)$ is used exactly here, to handle $S$-scalars in the first variable.
+
+For the first assertion, if $L\le L^\perp$, then each $b_j\in L$ lies in $L^\perp$, so the characterization gives $B(b_i,b_j)\in\varphi(S)$ for all $i,j$. Conversely, if all these pairings lie in $\varphi(S)$, then each $b_j$ lies in $L^\perp$ by the characterization, and since $L$ is the $S$-span of the $b_j$, it follows that $L\le L^\perp$.
+
+Now assume $S$ is finite free over $\mathbb Z$, and let $C$ be as in the second assertion. Put
 
 $$
-B(s y,x)=\operatorname{star}(\operatorname{algebraMap}(s))\,B(y,x).
+G_{ij}=B(b_i,b_j)=\varphi(C_{ij}).
 $$
 
-From this membership criterion, the first equivalence is immediate. If the span is contained in the dual, then each $b_j$ belongs to the dual, so every $B(b_i,b_j)$ lies in the image of $S$. Conversely, if every $B(b_i,b_j)$ lies in the image of $S$, then each basis vector $b_j$ belongs to the dual, so the span is contained in the dual.
-
-For the second part, fix $GS$, the hypothesis
-$B(b_i,b_j)=\operatorname{algebraMap}(GS_{ij})$, and the hypothesis $\det(GS)\neq 0$. Let
-$L=\operatorname{span}_S\{b_i\}$ and $M=\operatorname{hdual}(B,L)$. The first equivalence and the displayed hypothesis imply $L\le M$.
-
-Let $G$ be the $K$-matrix with entries
+Thus $G$ is the entrywise image of $C$ under $\varphi$, so
 
 $$
-G_{ij}=B(b_i,b_j).
+\det G=\varphi(\det C).
 $$
 
-Then $G$ is the matrix obtained from $GS$ by applying the algebra map entrywise, so
+Since $\varphi$ is injective and $\det C\neq 0$, we have $\det G\neq 0$. Hence the Gram matrix $G$ is invertible over the field $K$.
+
+We use the following nonsingularity consequence: if $z\in V$ and $B(b_i,z)=0$ for all $i$, then $z=0$. Indeed, writing $z=\sum_j z_j b_j$ in the $K$-basis $b$, the equations become $\sum_j G_{ij}z_j=0$ for all $i$. Since $\det G\neq 0$, all $z_j$ vanish. This argument uses the field structure of $K$ and the nonvanishing of $\det G$.
+
+By the first assertion, $L\le L^\perp$. Write $D=L^\perp$. Define dual vectors
 
 $$
-\det G=\operatorname{algebraMap}(\det GS).
-$$
-
-Since the algebra map is injective and $\det GS\neq 0$, we get $\det G\neq 0$.
-
-A private nondegeneracy fact is then used: if $\det G\neq 0$ and $z\in V$ satisfies $B(b_i,z)=0$ for all $i$, then $z=0$. Its proof expands $z$ in the $K$-basis $b$, obtaining $G$ times the coordinate vector equal to zero, and uses invertibility of $G$.
-
-Define, for each $k$,
-
-$$
-d_k=\sum_j (G^{-1})_{jk}\, b_j.
+d_k=\sum_j (G^{-1})_{jk}\,b_j.
 $$
 
 Then
 
 $$
-B(b_i,d_k)=\delta_{ik}.
+B(b_i,d_k)=\delta_{ik},
 $$
 
-Hence every $d_k$ lies in $M$, because the values $\delta_{ik}$ are $0$ or $1$, both in the image of $S$. The $d_k$ are $S$-linearly independent: if $\sum_k s_k d_k=0$, pairing with $b_i$ gives $\operatorname{algebraMap}(s_i)=0$, so injectivity gives $s_i=0$. They span $M$: given $x\in M$, for each $i$ choose $s_i\in S$ with $B(b_i,x)=\operatorname{algebraMap}(s_i)$; then
-$x-\sum_i s_i d_i$ pairs to zero with every $b_i$, so it is zero by nondegeneracy. Thus the $d_k$ form an $S$-basis $bD$ of $M$.
-
-Next, each original basis vector $b_j$ lies in $M$, again by the hypothesis on $B(b_i,b_j)$. Let $bM_j$ denote $b_j$ viewed as an element of $M$. The $bM_j$ are $S$-linearly independent: if $\sum_j s_j bM_j=0$, then in $V$,
+so each $d_k$ lies in $D$. We claim that the $d_k$ form an $S$-basis of $D$. For linear independence over $S$, suppose $\sum_k s_k d_k=0$ in $D$. Applying $B(b_i,-)$ gives
 
 $$
-\sum_j \operatorname{algebraMap}(s_j)\, b_j=0,
+0=B\Bigl(b_i,\sum_k s_k d_k\Bigr)=\varphi(s_i),
 $$
 
-so $K$-linear independence of $b$ gives $\operatorname{algebraMap}(s_j)=0$ for all $j$, and injectivity gives $s_j=0$. Let
+so $s_i=0$ because $\varphi$ is injective. For spanning, take $x\in D$. By the characterization, for each $i$ there is $s_i\in S$ with $B(b_i,x)=\varphi(s_i)$. Let $y=\sum_i s_i d_i$. Then $B(b_i,y)=\varphi(s_i)=B(b_i,x)$ for every $i$, so $B(b_i,x-y)=0$ for every $i$. The nonsingularity consequence gives $x=y$. Thus the $d_k$ form an $S$-basis of $D$.
+
+Next, each $b_j$ lies in $D$, because $B(b_i,b_j)=\varphi(C_{ij})\in\varphi(S)$. Let $P$ be the $S$-span in $D$ of these elements $b_j$; as a subset of $V$, $P$ is exactly $L$. The elements $b_j$ are $S$-linearly independent in $D$: if $\sum_j s_j b_j=0$ in $D$, then $\sum_j \varphi(s_j)b_j=0$ in $V$, and since $b$ is a $K$-basis, all $\varphi(s_j)=0$, hence all $s_j=0$ by injectivity of $\varphi$. Therefore the $b_j$ form an $S$-basis of $P$.
+
+We also have
 
 $$
-N=\operatorname{span}_S\{bM_j\}\subseteq M,
+b_j=\sum_k C_{kj}\,d_k
 $$
 
-with basis $bN$ given by the vectors $bM_j$.
-
-Now apply the assumed `Formalism.E.SubIndexNorm` to the $S$-basis $bD$ of $M$, the submodule $N$, and the basis $bN$. It gives
+in $V$, where the coefficients $C_{kj}\in S$ act through $\varphi$. Indeed, pairing both sides with each $b_i$ gives
 
 $$
-\operatorname{Nat.card}(M/N)
+B\Bigl(b_i,\sum_k C_{kj}d_k\Bigr)
 =
-\operatorname{natAbs}\!\left(\operatorname{norm}_{\mathbb Z}
-(\det_{bD}(bN))\right),
-$$
-
-where $\det_{bD}(bN)$ is the determinant of the coordinate matrix of $bN$ in the basis $bD$.
-
-For each $j$, one computes
-
-$$
-bM_j=\sum_k GS_{kj}\, bD_k.
-$$
-
-Indeed, pairing both sides with $b_i$ gives
-$\operatorname{algebraMap}(GS_{ij})$ on both sides, and nondegeneracy forces the equality. Therefore the coordinate matrix of $bN$ in $bD$ is exactly $GS$, so
-
-$$
-\det_{bD}(bN)=\det GS.
-$$
-
-The image of $N$ under the inclusion $M\hookrightarrow V$ is exactly $L$. Hence $M/N$ is identified with $M/L$, and the relative index of $L$ in $M$ is $\operatorname{Nat.card}(M/N)$. Combining these observations gives
-
-$$
-(L\text{ as an additive subgroup}).\operatorname{relIndex}
-(M\text{ as an additive subgroup})
+\sum_k \varphi(C_{kj})B(b_i,d_k)
 =
-\operatorname{natAbs}\!\left(\operatorname{norm}_{\mathbb Z}(\det GS)\right).
+\varphi(C_{ij})
+=
+B(b_i,b_j),
 $$
 
-It remains to prove the equality criterion. A private unit-norm fact states that, since $S$ is free and finite as a $\mathbb Z$-module, for every $x\in S$,
+and the nonsingularity consequence applies. Hence the change-of-basis matrix from the $S$-basis $(d_k)$ of $D$ to the $S$-basis $(b_j)$ of $P$ has determinant $\det C$.
+
+Now apply the subindex-norm assertion to the $S$-module $D$, its $S$-basis $(d_k)$, the submodule $P$, and its $S$-basis $(b_j)$. This is legitimate because $S$ is finite free over $\mathbb Z$ and both bases are indexed by the same finite set $I$. We obtain
 
 $$
-\operatorname{IsUnit}(\operatorname{norm}_{\mathbb Z}(x))
-\iff
-\operatorname{IsUnit}(x).
+\#(D/P)=\left|\operatorname{Norm}_{\mathbb Z}(\det C)\right|.
 $$
 
-For integers, $\operatorname{IsUnit}(z)$ is equivalent to
-$\operatorname{natAbs}(z)=1$. Therefore
+Since $P$ is exactly $L$ regarded as a submodule of $D$, the quotient $D/P$ is $D/L$. Therefore
 
 $$
-\operatorname{IsUnit}(\det GS)
-\iff
-\operatorname{natAbs}\!\left(\operatorname{norm}_{\mathbb Z}(\det GS)\right)=1.
+[D:L]=\left|\operatorname{Norm}_{\mathbb Z}(\det C)\right|.
 $$
 
-Using the index formula just proved, this is equivalent to
+This proves the relative-index formula.
+
+Finally, because $L\le D$, we have $D=L$ if and only if $[D:L]=1$. By the index formula, this is equivalent to $\left|\operatorname{Norm}_{\mathbb Z}(\det C)\right|=1$. For an integer $n$, one has $|n|=1$ exactly when $n$ is a unit in $\mathbb Z$. We use the norm-unit fact: for a finite free $\mathbb Z$-module $S$ and $x\in S$,
 
 $$
-(L\text{ as an additive subgroup}).\operatorname{relIndex}
-(M\text{ as an additive subgroup})=1.
+\operatorname{Norm}_{\mathbb Z}(x)\text{ is a unit in }\mathbb Z
+\quad\Longleftrightarrow\quad
+x\text{ is a unit in }S.
 $$
 
-For additive subgroups, a relative index of $1$ means that $M\le L$. Since $L\le M$ was already established, this is equivalent to $M=L$. Thus
+Indeed, $\operatorname{Norm}_{\mathbb Z}(x)$ is the determinant of multiplication by $x$ on the finite free $\mathbb Z$-module $S$, and an endomorphism of a finite free $\mathbb Z$-module is invertible exactly when its determinant is a unit. Hence $[D:L]=1$ if and only if $\det C$ is a unit in $S$. Therefore
 
 $$
-M=L \iff \operatorname{IsUnit}(\det GS),
+L^\perp=L
+\quad\Longleftrightarrow\quad
+\det C\text{ is a unit in }S.
 $$
 
-completing the proof.
+This completes the proof.

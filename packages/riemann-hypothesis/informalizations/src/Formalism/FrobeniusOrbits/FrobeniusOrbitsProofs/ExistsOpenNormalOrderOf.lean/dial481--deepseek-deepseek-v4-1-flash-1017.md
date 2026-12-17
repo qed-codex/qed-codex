@@ -1,105 +1,73 @@
 ---
 module: "src/Formalism/FrobeniusOrbits/FrobeniusOrbitsProofs/ExistsOpenNormalOrderOf.lean"
-declarations: ["Formalism.FrobeniusOrbits.hostProG", "Formalism.FrobeniusOrbits.hostStab"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "a5b49c6294f4da647c5237bec73d1290b1e42c9931ab4a70076c367d7cdc41d5", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 3, "undecided": 1, "verified": 2, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a `noncomputable` section. It works inside the namespace `Formalism.FrobeniusOrbits`, opens the namespace `Formalism.TwoAdicCyclotomicDecomposition`, and the first theorem is additionally placed in the nested namespace `Stab`. There are no global variables or assumptions stated once for all declarations; each declaration introduces its own parameters.
+The central theme is the passage of finite order from a compact totally disconnected topological group to suitable open normal quotients, and the application of this passage to two arithmetic settings. First, every finite-order element keeps its exact order in some open normal quotient. Second, in a pro-$g$ group whose open normal subgroups all have $g$-power index, every finite-order element has $g$-power order. Third, in the layered cyclotomic-linear setting, the degree bound $2^{e+2}k<g-1$ forces every $g$-torsion subgroup of the relevant general linear group to be trivial.
 
-The first theorem is universe-polymorphic in its group type. In the referenced propositions used by the second and third theorems, the quantified group type in `Formalism.FrobeniusOrbits.HostProG` and the quantified field type in `Formalism.FrobeniusOrbits.HostStab` are ordinary `Type` (universe level 0), not arbitrary universes. The first and third proofs use classical logic.
+<!-- lean: Formalism.FrobeniusOrbits.Stab.exists_open_normal_orderOf -->
+**Theorem 1 (Exact order survives in an open normal quotient).** Let $G$ be a compact totally disconnected topological group, and let $x\in G$ have finite order. Then there exists an open normal subgroup $N\trianglelefteq G$ such that the image of $x$ in the quotient $G/N$ has the same order as $x$.
 
-The notation in force is standard: `orderOf x` denotes the order of an element, $G/N$ denotes a quotient by the underlying subgroup of an open normal subgroup $N$, `hostE ζ a b` is the intermediate field from the reference material, and `HypOdd`, `IsLayer`, `HostProG`, and `HostStab` are as defined in the reference material.
-
-## D1. `Formalism.FrobeniusOrbits.Stab.exists_open_normal_orderOf`
-
-This theorem is universe-polymorphic in a type $G$. It assumes that $G$ has a group structure, a topology making it a topological group, that it is compact, and that it is totally disconnected. Given an element $x : G$ and a proof that $x$ has finite order, the theorem asserts that there exists an open normal subgroup $N$ of $G$ such that
+*Proof.* Write $n=\operatorname{ord}(x)$, so $n>0$. Consider the finite set
 
 $$
-\operatorname{ord}_{G/N}(xN)=\operatorname{ord}_G(x).
+S=\{x^{i}:0<i<n\}.
 $$
 
-Here $N$ is bundled as an `OpenNormalSubgroup G`, and the quotient is by the underlying subgroup of $N$. The type $G$ and the typeclass assumptions are implicit; $x$ and the finite-order hypothesis are explicit.
+It is closed because $G$ is totally disconnected (hence $T_1$) and $S$ is finite. The identity element does not belong to $S$: if $x^{i}=1$ with $0<i<n$, this contradicts the minimality of $n$ as the order of $x$. Hence $S^{c}$ is an open neighbourhood of the identity. By the standard profinite-group neighbourhood theorem, every open neighbourhood of the identity in a compact totally disconnected topological group contains an open normal subgroup; thus choose an open normal subgroup $N\subseteq S^{c}$.
 
-Proof description: The proof starts by letting $n=\operatorname{ord}_G(x)$, which is positive by the finite-order hypothesis. It defines the finite set
+Let $y=xN$ be the image of $x$ in $G/N$. Since the quotient map sends $x$ to $y$, the order of $y$ divides the order of $x$, so $\operatorname{ord}(y)\mid n$. In particular $\operatorname{ord}(y)\le n$. Suppose for contradiction that $\operatorname{ord}(y)<n$. Put $r=\operatorname{ord}(y)$. Then $r>0$, and $y^{r}=1$, so $x^{r}\in N$. Since $0<r<n$, we have $x^{r}\in S$, contradicting $N\subseteq S^{c}$. Therefore $\operatorname{ord}(y)=n$. This proves the theorem. $\square$
 
-$$
-S=\{x^i \mid i\in \mathbb N,\ 0<i<n\}.
-$$
+<!-- lean: Formalism.FrobeniusOrbits.hostProG -->
+**Theorem 2 (Finite orders in a pro-$g$ group are $g$-powers).** Let $g$ be prime. Let $H$ be a compact totally disconnected topological group such that every open normal subgroup of $H$ has index $g^{u}$ for some natural number $u$. Then every finite-order element $z\in H$ has order $g^{v}$ for some natural number $v$.
 
-This set is finite, hence closed. It does not contain $1$: if $x^i=1$ with $0<i<n$, then `pow_ne_one_of_lt_orderOf` gives a contradiction. Therefore the complement of $S$ is an open neighbourhood of $1$. Applying `ProfiniteGrp.exist_openNormalSubgroup_sub_open_nhds_of_one`, the proof obtains an open normal subgroup $N$ whose underlying set is contained in the complement of $S$, so $N\cap S=\varnothing$.
+*Proof.* Fix a prime $g$, such a group $H$, and a finite-order element $z\in H$. By Theorem 1, there is an open normal subgroup $K\trianglelefteq H$ such that the image $zK$ in $H/K$ has the same order as $z$. By the index hypothesis applied to $K$, there is $u$ with $[H:K]=g^{u}$. Since $K$ is normal, the quotient $H/K$ has cardinality $[H:K]=g^{u}$. The order of $zK$ divides the cardinality of the finite quotient $H/K$, hence $\operatorname{ord}(zK)\mid g^{u}$. Thus $\operatorname{ord}(z)\mid g^{u}$. Because $g$ is prime, every divisor of a power of $g$ is itself a power of $g$. Therefore $\operatorname{ord}(z)=g^{v}$ for some $v$. $\square$
 
-The proof then shows the desired equality of orders by two inequalities. First, the quotient map sends $x$ to $xN$, and `orderOf_map_dvd` shows that $\operatorname{ord}_{G/N}(xN)$ divides $\operatorname{ord}_G(x)$. Since $\operatorname{ord}_G(x)>0$, this gives
-
-$$
-\operatorname{ord}_{G/N}(xN)\le \operatorname{ord}_G(x).
-$$
-
-For the reverse inequality, suppose for contradiction that $r=\operatorname{ord}_{G/N}(xN)<\operatorname{ord}_G(x)$. Then $r>0$. Since the coset $xN$ has order $r$, one has $(xN)^r=1$, and `QuotientGroup.eq_one_iff` translates this to $x^r\in N$. But $0<r<\operatorname{ord}_G(x)$, so $x^r\in S$, contradicting $N\cap S=\varnothing$. Hence $\operatorname{ord}_G(x)\le r$, and the two inequalities combine to the stated equality.
-
-## D2. `Formalism.FrobeniusOrbits.hostProG`
-
-This theorem has no explicit parameters. Its conclusion is exactly the proposition `Formalism.FrobeniusOrbits.HostProG` from the reference material.
-
-Proof description: The proof unfolds `HostProG`. Let $g$ be a prime, let $G$ be a compact totally disconnected topological group, and assume that every open normal subgroup of $G$ has index of the form $g^m$ for some natural number $m$. Let $x\in G$ have finite order. Apply D1 to $x$, obtaining an open normal subgroup $N$ such that
+We now turn to the arithmetic layer setting. For natural numbers $q,d$, the odd-prime condition means that $q$ and $d$ are distinct odd primes. For a number field $L$ and elements $\zeta,a,b\in L$, the layer condition for $(e+2,q,d)$ means that $\zeta$ is a primitive $2^{e+2}$-th root of unity, $a^2=-q$, $b^2=-d$, and $L=\mathbb Q(\zeta,a,b)$. The associated host field is $E=\mathbb Q(a,b,\zeta+\zeta^{-1})\subseteq L$. The odd-prime and layer conditions, together with the imported degree computation, give
 
 $$
-\operatorname{ord}_{G/N}(xN)=\operatorname{ord}_G(x).
+[E:\mathbb Q]=2^{e+2}.
 $$
 
-Applying the assumed index condition to the underlying open normal subgroup of $N$, the proof obtains $m$ with
+Consequently the $\mathbb Q$-vector space $E^{k}$ has dimension $2^{e+2}k$.
 
-$$
-[G:N]=g^m.
-$$
-
-The quotient $G/N$ is finite because $N$ is open in the compact group $G$. The order of the coset $xN$ divides the cardinality of $G/N$, and that cardinality equals the index $[G:N]$. Hence $\operatorname{ord}_G(x)$ divides $g^m$. Since $g$ is prime, `Nat.dvd_prime_pow` shows that every divisor of $g^m$ is itself a power of $g$. Therefore there exists $j$ with $\operatorname{ord}_G(x)=g^j$, which is the required conclusion.
-
-## D3. `Formalism.FrobeniusOrbits.hostStab`
-
-This theorem has no explicit parameters. Its conclusion is exactly the proposition `Formalism.FrobeniusOrbits.HostStab` from the reference material.
-
-Proof description: The proof unfolds `HostStab`. It works with natural numbers $e,q,d$, an assumption `HypOdd q d`, a field $L$ of characteristic zero with a number-field structure, elements $\zeta,a,b:L$, and an assumption `IsLayer (e+2) q d ζ a b`. It then takes natural numbers $k,g$, a proof that $g$ is prime, and the inequality
+<!-- lean: Formalism.FrobeniusOrbits.hostStab -->
+**Theorem 3 (Triviality of $g$-torsion subgroups in the layered setting).** Let $e,q,d$ be natural numbers with $q,d$ distinct odd primes, let $L$ be a number field, and let $\zeta,a,b\in L$ satisfy the layer condition for $(e+2,q,d,\zeta,a,b)$. Let $g$ be prime and let $k$ be a natural number with
 
 $$
 2^{e+2}k<g-1.
 $$
 
-It considers a subgroup $\Gamma$ of the general linear group of $k\times k$ matrices over the field `hostE ζ a b`, with the hypothesis that every element $\gamma\in\Gamma$ has order $g^m$ for some natural number $m$. The goal is to prove $\Gamma=\bot$.
+Let $\Gamma\le \mathrm{GL}_{k}(E)$ be a subgroup of the general linear group over the associated field $E$. If every element of $\Gamma$ has order a power of $g$, then $\Gamma$ is the trivial subgroup.
 
-First, the proof applies `Galois.finrank_cmField` to the assumptions `HypOdd q d` and `IsLayer (e+2) q d ζ a b`, obtaining
+*Proof.* We first record the following auxiliary fact.
 
-$$
-[\texttt{hostE } \zeta a b:\mathbb Q]=2^{e+2}.
-$$
+**Auxiliary fact.** Under the degree bound $2^{e+2}k<g-1$, if $\delta\in\mathrm{GL}_{k}(E)$ satisfies $\delta^{g}=1$, then $\delta=1$.
 
-Therefore the $\mathbb Q$-vector space of $k$-tuples over `hostE ζ a b` has dimension $2^{e+2}k$.
-
-The central auxiliary claim is: if a matrix $\delta$ in the general linear group satisfies $\delta^g=1$, then $\delta=1$. To prove this, suppose $\delta^g=1$ and $\delta\ne1$. Let $f$ be the $\mathbb Q$-linear endomorphism of the vector space given by multiplication by the matrix $\delta$. Then $f^g=1$, while $f\ne1$. Its minimal polynomial over $\mathbb Q$ divides
+Indeed, suppose $\delta^{g}=1$ and $\delta\neq1$. Let $M$ be the matrix representing $\delta$, and let $f$ be the $\mathbb Q$-linear endomorphism of $E^{k}$ given by $v\mapsto Mv$. Since $M^{g}=1$, we have $f^{g}=1$. Since $M\neq I$, also $f\neq I$. Let $P(T)\in\mathbb Q[T]$ be the minimal polynomial of $f$. Then $P\neq0$ and $P\mid T^{g}-1$. Because $g$ is prime,
 
 $$
-X^g-1=(X-1)\Phi_g(X),
+T^{g}-1=(T-1)\Phi_{g}(T),
 $$
 
-where $\Phi_g$ is the $g$-th cyclotomic polynomial. Since $g$ is prime, $\Phi_g$ is irreducible over $\mathbb Q$ and has degree $g-1$. If $\Phi_g$ divides the minimal polynomial, then
+where $\Phi_{g}$ is the $g$-th cyclotomic polynomial. The polynomial $\Phi_{g}$ is irreducible over $\mathbb Q$ and has degree $g-1$.
+
+If $\Phi_{g}\mid P$, then $\deg P\ge g-1$. On the other hand, the minimal polynomial divides the characteristic polynomial, whose degree is $\dim_{\mathbb Q}E^{k}=2^{e+2}k$. Hence $\deg P\le 2^{e+2}k$, contradicting $2^{e+2}k<g-1$.
+
+If $\Phi_{g}\nmid P$, then irreducibility of $\Phi_{g}$ gives $\gcd(\Phi_{g},P)=1$. Since $P\mid (T-1)\Phi_{g}$, it follows that $P\mid T-1$. Thus $f$ satisfies $T-1$, so $f=I$, contradicting $f\neq I$. Therefore no such $\delta\neq1$ exists, proving the auxiliary fact.
+
+Now let $\gamma\in\Gamma$. By hypothesis there is $w$ such that $\operatorname{ord}(\gamma)=g^{w}$. If $w=0$, then $\operatorname{ord}(\gamma)=1$, so $\gamma=1$. Suppose $w>0$, and write $w=t+1$. Set $\delta=\gamma^{g^{t}}$. Then
 
 $$
-g-1\le \deg(\text{minimal polynomial})\le \deg(\text{characteristic polynomial})=2^{e+2}k,
+\delta^{g}=\gamma^{g^{t+1}}=\gamma^{\operatorname{ord}(\gamma)}=1.
 $$
 
-contradicting the strict inequality $2^{e+2}k<g-1$. If $\Phi_g$ does not divide the minimal polynomial, irreducibility gives that $\Phi_g$ is coprime to the minimal polynomial; since the minimal polynomial divides $(X-1)\Phi_g$, it must divide $X-1$. Then $f=1$, again a contradiction. Hence the auxiliary claim holds.
-
-Now take any $\gamma\in\Gamma$. By the hypothesis on $\Gamma$, $\operatorname{ord}(\gamma)=g^m$ for some $m$. If $m=0$, then $\operatorname{ord}(\gamma)=1$, so $\gamma=1$. If $m$ is positive, write $m=n+1$ and set $\delta=\gamma^{g^n}$. Then
-
-$$
-\delta^g=\gamma^{g^{n+1}}=\gamma^{\operatorname{ord}(\gamma)}=1.
-$$
-
-By the auxiliary claim, $\delta=1$, so $\gamma^{g^n}=1$. But $g^n>0$ and $g^n<g^{n+1}=\operatorname{ord}(\gamma)$, so `pow_ne_one_of_lt_orderOf` gives $\gamma^{g^n}\ne1$, a contradiction. Thus the positive case is impossible, so every $\gamma\in\Gamma$ is $1$. Therefore $\Gamma=\bot$, as required.
+By the auxiliary fact, $\delta=1$. But $g^{t}>0$ and $g^{t}<g^{t+1}=\operatorname{ord}(\gamma)$, since $g>1$. This contradicts the minimality of the order of $\gamma$. Hence $w=0$, so $\gamma=1$. Since $\gamma\in\Gamma$ was arbitrary, $\Gamma$ is trivial. $\square$

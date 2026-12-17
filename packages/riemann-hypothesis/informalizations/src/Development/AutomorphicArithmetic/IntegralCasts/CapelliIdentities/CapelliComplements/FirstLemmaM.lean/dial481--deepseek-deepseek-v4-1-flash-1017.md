@@ -1,54 +1,43 @@
 ---
 module: "src/Development/AutomorphicArithmetic/IntegralCasts/CapelliIdentities/CapelliComplements/FirstLemmaM.lean"
-declarations: ["Bl.FirstLemmaM.goal1"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "9100741045b9cb1ecbf647315fba2b71a5b2b8cf3bd9b984cfcd683efd7720b8", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module works in the namespace `Bl.FirstLemmaM`. The only declaration is noncomputable.
+The module constructs a canonical subring of a non-Archimedean normed field: the set of elements whose norm is at most $1$. The central idea is that the ultrametric triangle inequality makes the closed unit ball closed under addition, while multiplicativity of the norm makes it closed under multiplication. This unit ball is the basic “ring of integral elements” attached to the normed field.
 
-The ambient type is an arbitrary universe-polymorphic type $K$ (written `Type*` in the source); it is not restricted to lie in `Type`. The assumptions on $K$ are that it is a normed field, `NormedField K`, and that its distance is ultrametric, `IsUltrametricDist K`. In particular, the norm satisfies the nonarchimedean maximum inequality
-
-$$
-\|a+b\|\le \max(\|a\|,\|b\|).
-$$
-
-The norm is written $\|\cdot\|$.
-
-## D1. `Bl.FirstLemmaM.goal1`
-
-This is a noncomputable definition. Its explicit parameter is the type $K$, an arbitrary universe-polymorphic type. Its two assumptions are implicit typeclass parameters: `NormedField K` and `IsUltrametricDist K`. It returns an element of `Subring K`, the type of subrings of $K$.
-
-The defined subring is the closed unit ball of $K$:
+<!-- lean: Bl.FirstLemmaM.goal1 -->
+**Definition 1 (The unit-ball subring).** Let $K$ be a normed field whose norm satisfies the ultrametric inequality
 
 $$
-\{x:K \mid \|x\|\le 1\}.
+\lVert x+y\rVert \le \max\{\lVert x\rVert,\lVert y\rVert\}
 $$
 
-Its fields, in order, are as follows.
-
-1. `carrier`: the underlying set is $\{x:K\mid \|x\|\le 1\}$.
-
-2. `mul_mem'`: if $a,b\in K$ satisfy $\|a\|\le 1$ and $\|b\|\le 1$, then $a b$ belongs to the set. The proof rewrites $\|a b\|$ as $\|a\|\,\|b\|$ using multiplicativity of the norm, and then applies the fact that a product of two nonnegative real factors bounded above by $1$ is at most $1$, using $\|a\|\le1$, the nonnegativity of $\|b\|$, and $\|b\|\le1$.
-
-3. `one_mem'`: the element $1\in K$ belongs to the set. This follows by simplification from $\|1\|=1$ and $1\le1$.
-
-4. `add_mem'`: if $a,b\in K$ satisfy $\|a\|\le1$ and $\|b\|\le1$, then $a+b$ belongs to the set. The proof uses the ultrametric inequality
-   
+for all $x,y\in K$. Define
 
 $$
-\|a+b\|\le \max(\|a\|,\|b\|)
+B=\{x\in K:\lVert x\rVert\le 1\}.
 $$
 
-   and then the fact that $\max(\|a\|,\|b\|)\le1$ follows from the two assumptions.
+Then $B$ is a subring of $K$, with the addition and multiplication inherited from $K$.
 
-5. `zero_mem'`: the element $0\in K$ belongs to the set. This follows by simplification from $\|0\|=0$ and $0\le1$.
+Indeed, $0\in B$ because $\lVert 0\rVert=0\le 1$, and $1\in B$ because $\lVert 1\rVert=1$. If $x,y\in B$, then multiplicativity of the norm gives
 
-6. `neg_mem'`: if $a\in K$ satisfies $\|a\|\le1$, then $-a$ belongs to the set. This follows because $\|-a\|=\|a\|$, so the same bound holds.
+$$
+\lVert xy\rVert=\lVert x\rVert\,\lVert y\rVert\le 1,
+$$
+
+so $xy\in B$. The ultrametric inequality gives
+
+$$
+\lVert x+y\rVert\le \max\{\lVert x\rVert,\lVert y\rVert\}\le 1,
+$$
+
+so $x+y\in B$. Finally, $\lVert -x\rVert=\lVert x\rVert\le 1$, so $B$ is closed under negation. Thus $B$ is a subring of $K$.

@@ -1,449 +1,592 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/FlagMeasures/BlockParabolicProductExtendedByZeroAssoc.lean"
-declarations: ["GlobalTheory.GLm.HcAssoc.toG_coe", "GlobalTheory.GLm.HcAssoc.coe_toG", "GlobalTheory.GLm.HcAssoc.toG_mul", "GlobalTheory.GLm.HcAssoc.sum_conj", "GlobalTheory.GLm.HcAssoc.hcT_conj", "GlobalTheory.GLm.HcAssoc.hcT_sum", "GlobalTheory.GLm.HcAssoc.ext0", "GlobalTheory.GLm.HcAssoc.cP", "GlobalTheory.GLm.HcAssoc.hc_eq", "GlobalTheory.GLm.HcAssoc.indicatorIdempotent_eq_add_sum", "GlobalTheory.GLm.HcAssoc.inPar_iff", "GlobalTheory.GLm.HcAssoc.par_par", "GlobalTheory.GLm.HcAssoc.blockParabolicProductExtendedByZero_assoc", "GlobalTheory.GLm.HcAssoc.hc_assoc"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "18fa04341ea3d608c7ed9c3151381302574392bd2ac1921cd45b33525ace0136", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 18, "undecided": 2, "verified": 14, "wrong": 2}
 ---
 
-# Setting
+# Mathematical Exposition
 
-This is a noncomputable section in the namespace `GlobalTheory.GLm.HcAssoc`. It uses classical logic and opens the namespaces `Polynomial`, `Formalism.MainNotions.ArithmeticCylinders`, `GlobalTheory.GLq`, and `GlobalTheory.GLm`.
-
-Throughout, except where a declaration binds its own $g$, there is an ambient natural number $g$ with an implicit instance `[Fact g.Prime]`, so $g$ is prime. We write
+Fix a prime $g$, and put $\mathbb F_g=\mathbb Z/g\mathbb Z$. For $n\ge 0$, let
 
 $$
-G_{g,n}:=\operatorname{GL}_n(\mathbb Z/g\mathbb Z)
+G_n=GL_n(\mathbb F_g),\qquad \mathrm{Mat}_n=\mathrm{Mat}_{n\times n}(\mathbb F_g).
 $$
 
-for the reference abbreviation `GlobalTheory.GLq.Gn g n`, and
+All matrices below have entries in $\mathbb F_g$. For a matrix $M\in \mathrm{Mat}_n$, define $u(M)\in G_n$ to be the group element represented by $M$ if $M$ is invertible, and set $u(M)=1$ if $M$ is not invertible.
+
+The central result of the module is the associativity of the Hecke operators
 
 $$
-M_{g,n}:=M_n(\mathbb Z/g\mathbb Z)
+H_{a,b}(\alpha,\beta,n,x),
 $$
 
-for the reference abbreviation `GlobalTheory.GLq.Mt g n`. These are concrete types in Lean’s `Type`, not universe-polymorphic. All references to `tl`, `br`, `InPar`, `toG`, `hcT`, `hc`, `entN`, `IsClass`, and related objects are to the reference material; I do not restate their definitions.
-
-For declarations D1–D17, the ambient $g$ and its prime instance are implicit parameters. D8 binds its own explicit $g$, and D18 explicitly quantifies its own $g$. All definitions in this module are noncomputable.
-
-The arbitrary types appearing in D4 and D6 are also in Lean’s `Type` (not a universe variable): in D4, $G$ is a finite group in `Type`; in D6, $\iota$ is a finite type in `Type`.
-
----
-
-## D1. `GlobalTheory.GLm.HcAssoc.toG_coe`
-
-Implicit parameters: $n:\mathbb N$. Explicit parameter: $x\in G_{g,n}$.
-
-Statement:
+where $\alpha,\beta$ are complex-valued functions on $G_a,G_b$, respectively. The main theorem states that, when $n=a+b+c$ and $\alpha,\beta,\gamma$ are class functions,
 
 $$
-\operatorname{toG}(x)=x,
-$$
-
-where $x$ is viewed as an element of $M_{g,n}$.
-
-Proof: unfold `toG`. Since $x$ is a unit of the matrix ring, the unit branch is selected. The attached unit is shown to be $x$ itself using `Units.ext` and `IsUnit.unit_spec`.
-
----
-
-## D2. `GlobalTheory.GLm.HcAssoc.coe_toG`
-
-Implicit parameters: $n:\mathbb N$ and $M\in M_{g,n}$. Explicit parameter: a proof $h:\operatorname{IsUnit}(M)$.
-
-Statement:
-
-$$
-(\operatorname{toG}(M):M_{g,n})=M.
-$$
-
-Proof: unfold `toG`, use $h$ to take the unit branch, and apply `IsUnit.unit_spec`.
-
----
-
-## D3. `GlobalTheory.GLm.HcAssoc.toG_mul`
-
-Implicit parameter: $n:\mathbb N$. Implicit parameters: $M,N\in M_{g,n}$. Explicit parameters: $h:\operatorname{IsUnit}(M)$ and $h':\operatorname{IsUnit}(N)$.
-
-Statement:
-
-$$
-\operatorname{toG}(M\cdot N)=\operatorname{toG}(M)\cdot \operatorname{toG}(N).
-$$
-
-Proof: apply `Units.ext`. Rewrite the underlying matrix of a product of units using `Units.val_mul`, and use D2 (`coe_toG`) for $M\cdot N$, $M$, and $N$. Both sides become the same matrix product.
-
----
-
-## D4. `GlobalTheory.GLm.HcAssoc.sum_conj`
-
-Implicit parameters: a finite group $G$ in `Type` with group and finite-instance structures. Explicit parameters: functions $F,F':G\to\mathbb C$, elements $s,x\in G$, and a proof
-
-$$
-h:\quad \forall z\in G,\quad F(z)=F'(s^{-1}zs).
-$$
-
-Statement:
-
-$$
-\sum_{y\in G} F(y^{-1}xy)
+H_{a+b,c}\bigl(H_{a,b}(\alpha,\beta,a+b),\gamma,n\bigr)
 =
-\sum_{y\in G} F'(y^{-1}xy).
+H_{a,b+c}\bigl(\alpha,H_{b,c}(\beta,\gamma,b+c),n\bigr)
 $$
 
-Proof: rewrite every $F(\cdot)$ using $h$. Then reindex the finite sum by right multiplication by $s$. Associativity identifies
+as functions on $G_n$. The proof factors the Hecke operator through an “extended-by-zero” block parabolic product $E_{a,b}(\alpha,\beta)$, proves associativity of $E$, and then combines two conjugation-averaging identities with the parabolic cardinality formula for the normalizing constants.
+
+## 1. The matrix-to-group map
+
+<!-- lean: GlobalTheory.GLm.HcAssoc.toG_coe -->
+For $x\in G_n$, regarded as a matrix, one has
 
 $$
-s^{-1}(y^{-1}xy)s=(ys)^{-1}x(ys).
+u(x)=x.
 $$
 
-Thus the two sums agree.
-
----
-
-## D5. `GlobalTheory.GLm.HcAssoc.hcT_conj`
-
-Implicit parameters: $a,b,n:\mathbb N$. Explicit parameters: $hn:n=a+b$, a function $\Phi:G_{g,a}\to G_{g,b}\to\mathbb C$, elements $h_1\in G_{g,a}$ and $h_2\in G_{g,b}$.
-
-Statement:
+<!-- lean: GlobalTheory.GLm.HcAssoc.coe_toG -->
+If $M\in\mathrm{Mat}_n$ is invertible, then the underlying matrix of $u(M)$ is $M$:
 
 $$
-\operatorname{hcT}_{a,b}\bigl((u,v)\mapsto \Phi(h_1^{-1}uh_1,\;h_2^{-1}vh_2)\bigr)_n
-=
-\operatorname{hcT}_{a,b}(\Phi)_n
+(u(M))_{ij}=M_{ij}.
 $$
 
-as functions $G_{g,n}\to\mathbb C$.
-
-Proof: substitute $n=a+b$ and argue pointwise. The proof constructs a block-diagonal unit $s\in G_{g,a+b}$ whose underlying matrix is
-
-$$
-\begin{pmatrix}h_1&0\\0&h_2\end{pmatrix},
-$$
-
-and whose inverse has underlying matrix
+<!-- lean: GlobalTheory.GLm.HcAssoc.toG_mul -->
+If $M,N\in\mathrm{Mat}_n$ are invertible, then
 
 $$
-\begin{pmatrix}h_1^{-1}&0\\0&h_2^{-1}\end{pmatrix}.
+u(MN)=u(M)u(N).
 $$
 
-This uses `isUnit_blkM`, `toG`, D2 (`coe_toG`), and the block multiplication formula for `ParBasic.blkM`.
+Indeed, both sides are group elements, and their underlying matrices agree by the preceding identity.
 
-A private conjugation lemma shows that, for $z$ with $\operatorname{InPar}_a(z)$, conjugating by this block-diagonal matrix preserves the parabolic condition and transforms the top-left and bottom-right blocks by $h_1^{-1}(\cdot)h_1$ and $h_2^{-1}(\cdot)h_2$. Therefore the corresponding indicator summands agree after replacing $z$ by $s^{-1}zs$. Applying D4 (`sum_conj`) to these indicator functions gives equality of the sums defining `hcT`; the normalizing cardinal factor is identical on both sides.
+## 2. Parabolic indicator, submatrices, and entries
 
----
-
-## D6. `GlobalTheory.GLm.HcAssoc.hcT_sum`
-
-Implicit parameters: $a,b,n:\mathbb N$, a finite type $\iota$ in `Type`. Explicit parameters: $c\in\mathbb C$, a function $\Phi:\iota\to G_{g,a}\to G_{g,b}\to\mathbb C$, and $x\in G_{g,n}$.
-
-Statement:
+For $a\ge 0$ and $M\in\mathrm{Mat}_n$, say that $M$ is in the $a$-parabolic position, written $\operatorname{InPar}_a(M)$, if
 
 $$
-\operatorname{hcT}_{a,b}\Bigl((u,v)\mapsto c\sum_{i\in\iota}\Phi_i(u,v)\Bigr)_n(x)
-=
-c\sum_{i\in\iota}\operatorname{hcT}_{a,b}(\Phi_i)_n(x).
+M_{ij}=0\qquad\text{whenever }0\le j<a\le i<n.
 $$
 
-Proof: unfold `hcT`, distribute multiplication by $c$ over the finite sum, and interchange the finite sum over $y\in G_{g,n}$ with the sum over $i\in\iota$. Split on the parabolic condition. If the condition holds, use ring distributivity; if it fails, both sides are zero.
-
----
-
-## D7. `GlobalTheory.GLm.HcAssoc.ext0`
-
-This is a definition. The ambient $g$ and its prime instance are implicit. Explicit parameters:
+Equivalently, the lower-left block of size $(n-a)\times a$ is zero. Let
 
 $$
-a,b:\mathbb N,\quad
-\alpha:G_{g,a}\to\mathbb C,\quad
-\beta:G_{g,b}\to\mathbb C,\quad
-n:\mathbb N,\quad
-z\in G_{g,n}.
+P_a(n)=\{p\in G_n:\operatorname{InPar}_a(p)\}.
 $$
 
-It returns a complex number defined by
+This is the standard parabolic subgroup of block upper triangular matrices preserving the first $a$ coordinates.
+
+For natural numbers $i,j$ and $M\in\mathrm{Mat}_n$, define the extended entry function
 
 $$
-\operatorname{ext0}_{a,b}(\alpha,\beta)_n(z)
-=
+\operatorname{ent}_n(M,i,j)=
 \begin{cases}
-\alpha\!\left(\operatorname{toG}(\operatorname{tl}_a(z))\right)\,
-\beta\!\left(\operatorname{toG}(\operatorname{br}_{a,b}(z))\right),
-& \text{if }\operatorname{InPar}_a(z),\\[2mm]
-0,& \text{otherwise}.
+M_{ij},& i<n\text{ and }j<n,\\
+0,&\text{otherwise}.
 \end{cases}
 $$
 
-Here $z$ is viewed as an $n\times n$ matrix, $\operatorname{tl}_a(z)$ is the $a\times a$ top-left block, and $\operatorname{br}_{a,b}(z)$ is the $b\times b$ bottom-right block starting at row and column $a$.
-
----
-
-## D8. `GlobalTheory.GLm.HcAssoc.cP`
-
-This is a definition that binds its own explicit natural number $g$ and an implicit prime instance `[Fact g.Prime]`. It does not use the ambient $g$. Explicit parameters: $a,n:\mathbb N$. It returns a complex number:
+Using this, define the top-left $a\times a$ submatrix $\operatorname{tl}_a M\in\mathrm{Mat}_a$ by
 
 $$
-\operatorname{cP}(g,a,n)
+(\operatorname{tl}_a M)_{ij}=\operatorname{ent}_n(M,i,j)\qquad(0\le i,j<a),
+$$
+
+and the $b\times b$ bottom-right submatrix starting at $a$, $\operatorname{br}_{a,b}M\in\mathrm{Mat}_b$, by
+
+$$
+(\operatorname{br}_{a,b}M)_{ij}=\operatorname{ent}_n(M,a+i,a+j)\qquad(0\le i,j<b).
+$$
+
+<!-- lean: GlobalTheory.GLm.HcAssoc.entN_tl -->
+The following entry identities are immediate from the definitions. If $M\in\mathrm{Mat}_n$ and $i,j<m$, then
+
+$$
+\operatorname{ent}_m(\operatorname{tl}_m M,i,j)
 =
-\left(
-\#\{p\in G_{g,n}:\operatorname{InPar}_a(p)\}
-\right)^{-1}.
+\operatorname{ent}_n(M,i,j).
 $$
 
-Equivalently, it is the inverse of the cardinality of the set of elements of $G_{g,n}$ whose underlying matrix satisfies `InPar a`, with that cardinal regarded as a complex number.
-
----
-
-## D9. `GlobalTheory.GLm.HcAssoc.hc_eq`
-
-Explicit parameters: $a,b:\mathbb N$, functions $\alpha:G_{g,a}\to\mathbb C$, $\beta:G_{g,b}\to\mathbb C$, $n:\mathbb N$, and $x\in G_{g,n}$.
-
-Statement:
+<!-- lean: GlobalTheory.GLm.HcAssoc.entN_br -->
+If $M\in\mathrm{Mat}_n$ and $i,j<m$, then
 
 $$
-\operatorname{hc}_{a,b}(\alpha,\beta)_n(x)
+\operatorname{ent}_m(\operatorname{br}_{a,m}M,i,j)
 =
-\operatorname{cP}(g,a,n)
-\sum_{y\in G_{g,n}}
-\operatorname{ext0}_{a,b}(\alpha,\beta)_n(y^{-1}xy).
+\operatorname{ent}_n(M,a+i,a+j).
 $$
 
-Proof: this is a definitional equality. Unfolding `hc` as `hcT` with the product function $(u,v)\mapsto \alpha(u)\beta(v)$, and then unfolding `hcT` and `ext0`, gives exactly the displayed identity. The proof is by reflexivity.
-
----
-
-## D10. `GlobalTheory.GLm.HcAssoc.indicatorIdempotent_eq_add_sum`
-
-Implicit parameters: $a,b,n:\mathbb N$. Explicit parameter: $hn:n=a+b$.
-
-Statement:
-
-$$
-\operatorname{cP}(g,a,n)
-=
-\left(
-|G_{g,a}|\cdot |G_{g,b}|\cdot g^{ab}
-\right)^{-1},
-$$
-
-where the cardinalities are regarded as complex numbers.
-
-Proof: substitute $n=a+b$ and unfold `cP`. The reference theorem
-`GlobalTheory.T.blockParabolic_unitriangular_subgroups_GLnPrimeField`
-applied to $g,a,b,a+b$ gives the cardinality of the parabolic set:
-
-$$
-\#\{x\in G_{g,a+b}:\operatorname{InPar}_a(x)\}
-=
-|G_{g,a}|\cdot |G_{g,b}|\cdot g^{ab}.
-$$
-
-Rewriting the filter cardinal by this equality and casting multiplication and powers from $\mathbb N$ to $\mathbb C$ gives the result.
-
----
-
-## D11. `GlobalTheory.GLm.HcAssoc.stage_left`
-
-Implicit parameters: $m,c,n:\mathbb N$. Explicit parameters: $hn:n=m+c$, $k\in\mathbb C$, functions $\varphi,F:G_{g,m}\to\mathbb C$, $\gamma:G_{g,c}\to\mathbb C$, a hypothesis
-
-$$
-hF:\quad \forall u\in G_{g,m},\quad
-F(u)=k\sum_{h\in G_{g,m}}\varphi(h^{-1}uh),
-$$
-
-and $x\in G_{g,n}$.
-
-Statement:
-
-$$
-\operatorname{hc}_{m,c}(F,\gamma)_n(x)
-=
-k\cdot |G_{g,m}|\cdot
-\operatorname{hc}_{m,c}(\varphi,\gamma)_n(x).
-$$
-
-Proof: rewrite the product function $(u,v)\mapsto F(u)\gamma(v)$ using $hF$, then apply D6 (`hcT_sum`) with index set $G_{g,m}$ and constant $k$. For each $h\in G_{g,m}$, apply D5 (`hcT_conj`) with first conjugating element $h$ and second conjugating element $1$ to show
-
-$$
-\operatorname{hcT}_{m,c}\bigl((u,v)\mapsto \varphi(h^{-1}uh)\gamma(v)\bigr)
-=
-\operatorname{hcT}_{m,c}\bigl((u,v)\mapsto \varphi(u)\gamma(v)\bigr).
-$$
-
-Thus the summand is independent of $h$. Summing over the $|G_{g,m}|$ possible $h$'s and simplifying with ring operations gives the stated factor.
-
----
-
-## D12. `GlobalTheory.GLm.HcAssoc.stage_right`
-
-Implicit parameters: $a,m,n:\mathbb N$. Explicit parameters: $hn:n=a+m$, $k\in\mathbb C$, functions $\varphi,F:G_{g,m}\to\mathbb C$, $\alpha:G_{g,a}\to\mathbb C$, a hypothesis
-
-$$
-hF:\quad \forall u\in G_{g,m},\quad
-F(u)=k\sum_{h\in G_{g,m}}\varphi(h^{-1}uh),
-$$
-
-and $x\in G_{g,n}$.
-
-Statement:
-
-$$
-\operatorname{hc}_{a,m}(\alpha,F)_n(x)
-=
-k\cdot |G_{g,m}|\cdot
-\operatorname{hc}_{a,m}(\alpha,\varphi)_n(x).
-$$
-
-Proof: rewrite $(u,v)\mapsto \alpha(u)F(v)$ using $hF$, then apply D6 (`hcT_sum`) with index set $G_{g,m}$ and constant $k$. For each $h\in G_{g,m}$, apply D5 (`hcT_conj`) with first conjugating element $1$ and second conjugating element $h$. This shows every summand equals
-
-$$
-\operatorname{hcT}_{a,m}\bigl((u,v)\mapsto \alpha(u)\varphi(v)\bigr).
-$$
-
-Summing over the $|G_{g,m}|$ possible $h$'s and simplifying gives the stated factor.
-
----
-
-## D13. `GlobalTheory.GLm.HcAssoc.entN_tl`
-
-Implicit parameters: $m,n:\mathbb N$ and $i,j:\mathbb N$. Explicit parameters: $M\in M_{g,n}$, $hi:i<m$, $hj:j<m$.
-
-Statement:
-
-$$
-\operatorname{entN}(\operatorname{tl}_m(M),i,j)
-=
-\operatorname{entN}(M,i,j).
-$$
-
-Proof: unfold `entN`. Since $i<m$ and $j<m$, the in-bounds branch for the $m\times m$ matrix $\operatorname{tl}_m(M)$ is used. The entry of $\operatorname{tl}_m(M)$ at $(i,j)$ is by definition $\operatorname{entN}(M,i,j)$, so reflexivity finishes.
-
----
-
-## D14. `GlobalTheory.GLm.HcAssoc.entN_br`
-
-Implicit parameters: $a,m,n:\mathbb N$ and $i,j:\mathbb N$. Explicit parameters: $M\in M_{g,n}$, $hi:i<m$, $hj:j<m$.
-
-Statement:
-
-$$
-\operatorname{entN}(\operatorname{br}_{a,m}(M),i,j)
-=
-\operatorname{entN}(M,a+i,a+j).
-$$
-
-Proof: unfold `entN`. Since $i<m$ and $j<m$, the in-bounds branch for the $m\times m$ matrix $\operatorname{br}_{a,m}(M)$ is used. The entry of $\operatorname{br}_{a,m}(M)$ at $(i,j)$ is by definition $\operatorname{entN}(M,a+i,a+j)$, so reflexivity finishes.
-
----
-
-## D15. `GlobalTheory.GLm.HcAssoc.inPar_iff`
-
-Implicit parameters: $a,n:\mathbb N$. Explicit parameter: $M\in M_{g,n}$.
-
-Statement:
+<!-- lean: GlobalTheory.GLm.HcAssoc.inPar_iff -->
+The parabolic condition can be tested entrywise:
 
 $$
 \operatorname{InPar}_a(M)
 \iff
 \forall i,j\in\mathbb N,\quad
-i<n \to j<a \to a\le i \to
-\operatorname{entN}(M,i,j)=0.
+i<n\ \Rightarrow\ j<a\ \Rightarrow\ a\le i\ \Rightarrow\
+\operatorname{ent}_n(M,i,j)=0.
 $$
 
-Proof: for the forward direction, take natural $i,j$ with $i<n$, $j<a$, and $a\le i$. Since $a\le i<n$, also $j<n$. View $i,j$ as elements of $\operatorname{Fin} n$, apply the definition of `InPar`, and rewrite `entN` using the in-bounds proof. For the reverse direction, take $\operatorname{Fin} n$ indices $i,j$ with $j<a$ and $a\le i$. Apply the displayed natural-number condition to their underlying naturals and rewrite `entN` using the in-bounds proof.
+This is just a reformulation of the defining zero condition using the extended entry function.
 
----
-
-## D16. `GlobalTheory.GLm.HcAssoc.par_par`
-
-Implicit parameters: $a,b,c,n:\mathbb N$. Explicit parameters: $hn:n=a+b+c$ and $M\in M_{g,n}$.
-
-Statement:
+The following submatrix identities are used in the associativity proof. If $a\le m$, then
 
 $$
-\bigl(\operatorname{InPar}_{a+b}(M)\ \land\
-\operatorname{InPar}_a(\operatorname{tl}_{a+b}(M))\bigr)
+\operatorname{tl}_a(\operatorname{tl}_m M)=\operatorname{tl}_a M.
+$$
+
+If $a+b\le m$ and $b\le k$, then
+
+$$
+\operatorname{br}_{a,b}(\operatorname{tl}_m M)
+=
+\operatorname{tl}_b(\operatorname{br}_{a,k} M).
+$$
+
+Finally,
+
+$$
+\operatorname{br}_{a+b,c}M
+=
+\operatorname{br}_{b,c}(\operatorname{br}_{a,b+c}M).
+$$
+
+<!-- lean: GlobalTheory.GLm.HcAssoc.par_par -->
+For $n=a+b+c$, the nested parabolic conditions satisfy
+
+$$
+\bigl(\operatorname{InPar}_{a+b}(M)
+\ \wedge\
+\operatorname{InPar}_a(\operatorname{tl}_{a+b}M)\bigr)
 \iff
-\bigl(\operatorname{InPar}_a(M)\ \land\
-\operatorname{InPar}_b(\operatorname{br}_{a,b+c}(M))\bigr).
+\bigl(\operatorname{InPar}_a(M)
+\ \wedge\
+\operatorname{InPar}_b(\operatorname{br}_{a,b+c}M)\bigr).
 $$
 
-Proof: rewrite all four `InPar` statements using D15 (`inPar_iff`). For the forward implication, the first conjunct gives the desired $a$-parabolic condition on $M$ by splitting whether the row index is below $a+b$: if it is, use the condition on $\operatorname{tl}_{a+b}(M)$ and D13; otherwise use the condition on $M$. The second conjunct is obtained by D14 (`entN_br`) from the condition on $M$. For the reverse implication, prove `InPar (a+b) M` by splitting on whether the column index is below $a$; the case above $a$ uses D14 and the condition on $\operatorname{br}_{a,b+c}(M)$. The condition on $\operatorname{tl}_{a+b}(M)$ follows from D13 and the condition on $M$.
+Indeed, both sides say that, relative to the ordered block sizes $a,b,c$, every entry strictly below the block diagonal is zero. The equivalence follows by translating the two sides into entrywise conditions using the preceding entry formulas.
 
----
+## 3. Hecke operators and extended block products
 
-## D17. `GlobalTheory.GLm.HcAssoc.blockParabolicProductExtendedByZero_assoc`
-
-Implicit parameters: $a,b,c,n:\mathbb N$. Explicit parameters: $hn:n=a+b+c$, functions $\alpha:G_{g,a}\to\mathbb C$, $\beta:G_{g,b}\to\mathbb C$, $\gamma:G_{g,c}\to\mathbb C$, and $z\in G_{g,n}$.
-
-Statement:
+<!-- lean: GlobalTheory.GLm.HcAssoc.cP -->
+Define the normalization constant
 
 $$
-\operatorname{ext0}_{a+b,c}
-\bigl(\operatorname{ext0}_{a,b}(\alpha,\beta)_{a+b},\gamma\bigr)_n(z)
+\kappa_{a,n}=\frac1{|P_a(n)|}\in\mathbb C.
+$$
+
+For $a,b,n\ge 0$ and a function
+
+$$
+\Phi:G_a\times G_b\to\mathbb C,
+$$
+
+define the Hecke operator $T_{a,b}(\Phi,n)$ on $G_n$ by
+
+$$
+T_{a,b}(\Phi,n)(x)
 =
-\operatorname{ext0}_{a,b+c}
-\bigl(\alpha,\operatorname{ext0}_{b,c}(\beta,\gamma)_{b+c}\bigr)_n(z).
+\kappa_{a,n}
+\sum_{y\in G_n}
+\begin{cases}
+\Phi\bigl(u(\operatorname{tl}_a(y^{-1}xy)),\,
+u(\operatorname{br}_{a,b}(y^{-1}xy))\bigr),
+& y^{-1}xy\in P_a(n),\\[2mm]
+0,& y^{-1}xy\notin P_a(n).
+\end{cases}
 $$
 
-Proof: first use the reference block-parabolic theorem for the decompositions $(a+b,c)$ and $(a,b+c)$. It gives that, under the relevant `InPar` hypotheses, the top-left and bottom-right blocks are units, so `toG` of those blocks may be identified with the actual group elements via D2 (`coe_toG`). Then unfold `ext0` and split on $\operatorname{InPar}_{a+b}(z)$ and $\operatorname{InPar}_a(z)$. In the main case where both hold, split further on $\operatorname{InPar}_a(\operatorname{tl}_{a+b}(z))$. The equivalence D16 (`par_par`) relates this to $\operatorname{InPar}_b(\operatorname{br}_{a,b+c}(z))$.
-
-In the nonzero cases, use elementary identities for entries of `tl` and `br`:
+For functions $\alpha:G_a\to\mathbb C$ and $\beta:G_b\to\mathbb C$, define
 
 $$
-\operatorname{tl}_a(\operatorname{tl}_{a+b}(z))=\operatorname{tl}_a(z),
-$$
-
-$$
-\operatorname{br}_{a,b}(\operatorname{tl}_{a+b}(z))
+H_{a,b}(\alpha,\beta,n)(x)
 =
-\operatorname{tl}_b(\operatorname{br}_{a,b+c}(z)),
+T_{a,b}\bigl((s,t)\mapsto \alpha(s)\beta(t),n\bigr)(x).
 $$
 
-and
+Thus $H_{a,b}$ is the Hecke operator attached to the product function.
+
+<!-- lean: GlobalTheory.GLm.HcAssoc.ext0 -->
+Define the extended-by-zero block product
 
 $$
-\operatorname{br}_{a+b,c}(z)
+E_{a,b}(\alpha,\beta,n)(z)
 =
-\operatorname{br}_{b,c}(\operatorname{br}_{a,b+c}(z)).
+\begin{cases}
+\alpha\bigl(u(\operatorname{tl}_a z)\bigr)\,
+\beta\bigl(u(\operatorname{br}_{a,b}z)\bigr),
+& z\in P_a(n),\\
+0,& z\notin P_a(n).
+\end{cases}
 $$
 
-After rewriting these, both sides are products of the same three scalar factors, and ring closes the equality. In the remaining cases, D16 gives the needed negations of parabolic conditions, and both sides reduce to zero because one of the nested `ext0` factors is zero.
+The notation $E_{a,b}(\alpha,\beta,n)$ is a function on $G_n$; when the size is clear from context we write $E_{a,b}(\alpha,\beta,n,z)$.
 
----
-
-## D18. `GlobalTheory.GLm.HcAssoc.hc_assoc`
-
-This theorem explicitly quantifies its own natural number $g$ with an implicit prime instance `[Fact g.Prime]`. Explicit parameters: $a,b,c,n:\mathbb N$, functions
+<!-- lean: GlobalTheory.GLm.HcAssoc.hc_eq -->
+By definition of $H_{a,b}$ and $E_{a,b}$, one has the identity
 
 $$
-\alpha:G_{g,a}\to\mathbb C,\quad
-\beta:G_{g,b}\to\mathbb C,\quad
-\gamma:G_{g,c}\to\mathbb C,
-$$
-
-and explicit hypotheses
-
-$$
-\operatorname{IsClass}(\alpha),\quad
-\operatorname{IsClass}(\beta),\quad
-\operatorname{IsClass}(\gamma),\quad
-n=a+b+c.
-$$
-
-The conclusion is the equality of functions $G_{g,n}\to\mathbb C$:
-
-$$
-\operatorname{hc}_{a+b,c}
-\bigl(\operatorname{hc}_{a,b}(\alpha,\beta)_{a+b},\gamma\bigr)_n
+H_{a,b}(\alpha,\beta,n)(x)
 =
-\operatorname{hc}_{a,b+c}
-\bigl(\alpha,\operatorname{hc}_{b,c}(\beta,\gamma)_{b+c}\bigr)_n.
+\kappa_{a,n}
+\sum_{y\in G_n}
+E_{a,b}(\alpha,\beta,n)(y^{-1}xy).
 $$
 
-Proof: the class-function hypotheses are present in the statement but are not used in the proof. First apply function extensionality, fixing $x\in G_{g,n}$. Apply D11 (`stage_left`) with $m=a+b$, $c=c$, $k=\operatorname{cP}(g,a,a+b)$, $\varphi=\operatorname{ext0}_{a,b}(\alpha,\beta)_{a+b}$, $F=\operatorname{hc}_{a,b}(\alpha,\beta)_{a+b}$, and $\gamma=\gamma$. The hypothesis $hF$ is supplied by D9 (`hc_eq`). Apply D12 (`stage_right`) with $a=a$, $m=b+c$, $k=\operatorname{cP}(g,b,b+c)$, $\varphi=\operatorname{ext0}_{b,c}(\beta,\gamma)_{b+c}$, $F=\operatorname{hc}_{b,c}(\beta,\gamma)_{b+c}$, and $\alpha=\alpha$, again using D9 for the hypothesis.
+This is the basic formula relating the Hecke operator to the extended block product.
 
-After these two stage reductions, rewrite the remaining outer `hc` terms by D9 (`hc_eq`). Then apply D17 (`blockParabolicProductExtendedByZero_assoc`) to identify the nested `ext0` expressions. Rewrite the four `cP` factors using D10 (`indicatorIdempotent_eq_add_sum`) for the decompositions $(a,b)$, $(b,c)$, $(a+b,c)$, and $(a,b+c)$, using the given equality $n=a+b+c$ and the evident rearrangements. Finally, use that all cardinalities of the finite groups $G_{g,a}$, $G_{g,b}$, $G_{g,c}$, $G_{g,a+b}$, and $G_{g,b+c}$ are nonzero in $\mathbb C$, and that $g\neq 0$ because $g$ is prime. Clear denominators by field simplification and finish with ring arithmetic.
+### Lemma (reindexing conjugacy sums)
+
+<!-- lean: GlobalTheory.GLm.HcAssoc.sum_conj -->
+Let $G$ be a finite group, let $f,f':G\to\mathbb C$, and let $s,x\in G$. If
+
+$$
+f(z)=f'(s^{-1}zs)\qquad\text{for all }z\in G,
+$$
+
+then
+
+$$
+\sum_{y\in G} f(y^{-1}xy)
+=
+\sum_{y\in G} f'(y^{-1}xy).
+$$
+
+Indeed, substituting the relation gives
+
+$$
+f(y^{-1}xy)
+=
+f'\bigl(s^{-1}y^{-1}xys\bigr)
+=
+f'\bigl((ys)^{-1}x(ys)\bigr),
+$$
+
+and reindexing the finite sum by $y\mapsto ys$ yields the claim.
+
+### Theorem (conjugation invariance of $T_{a,b}$)
+
+<!-- lean: GlobalTheory.GLm.HcAssoc.hcT_conj -->
+Let $n=a+b$. Let $\Phi:G_a\times G_b\to\mathbb C$, let $h_1\in G_a$, and let $h_2\in G_b$. Define
+
+$$
+\Phi^{h_1,h_2}(s,t)
+=
+\Phi(h_1^{-1}sh_1,\ h_2^{-1}th_2).
+$$
+
+Then
+
+$$
+T_{a,b}(\Phi^{h_1,h_2},n)=T_{a,b}(\Phi,n).
+$$
+
+For the proof, let
+
+$$
+s=\operatorname{diag}(h_1,h_2)\in G_{a+b}.
+$$
+
+If $z\in G_{a+b}$ lies in $P_a(a+b)$, write it in block form
+
+$$
+z=\begin{pmatrix}A&B\\0&D\end{pmatrix},
+$$
+
+with $A\in G_a$ and $D\in G_b$. Then
+
+$$
+s^{-1}zs=
+\begin{pmatrix}
+h_1^{-1}Ah_1 & h_1^{-1}Bh_2\\
+0 & h_2^{-1}Dh_2
+\end{pmatrix}.
+$$
+
+Thus conjugation by $s$ preserves the parabolic condition (and likewise its negation, since conjugating back by $s^{-1}=\operatorname{diag}(h_1^{-1},h_2^{-1})$ also preserves $P_a(a+b)$), and when $z\in P_a(a+b)$ it sends the top-left block $A$ to $h_1^{-1}Ah_1$ and the bottom-right block $D$ to $h_2^{-1}Dh_2$. Consequently the summand for $T_{a,b}(\Phi^{h_1,h_2})$ at $w=y^{-1}xy$ equals the summand for $T_{a,b}(\Phi)$ at $s^{-1}ws$. Applying the reindexing lemma to the functions
+
+$$
+f(w)=\mathbf 1_{P_a(a+b)}(w)\,
+\Phi^{h_1,h_2}\bigl(u(\operatorname{tl}_a w),u(\operatorname{br}_{a,b}w)\bigr),
+$$
+
+$$
+f'(w)=\mathbf 1_{P_a(a+b)}(w)\,
+\Phi\bigl(u(\operatorname{tl}_a w),u(\operatorname{br}_{a,b}w)\bigr),
+$$
+
+and to $s$, we obtain $T_{a,b}(\Phi^{h_1,h_2},n)=T_{a,b}(\Phi,n)$.
+
+### Theorem (linearity in the test function)
+
+<!-- lean: GlobalTheory.GLm.HcAssoc.hcT_sum -->
+Let $I$ be a finite index set, let $k\in\mathbb C$, and let $\Phi_i:G_a\times G_b\to\mathbb C$ for $i\in I$. Then for every $x\in G_n$,
+
+$$
+T_{a,b}\Bigl((s,t)\mapsto k\sum_{i\in I}\Phi_i(s,t),n\Bigr)(x)
+=
+k\sum_{i\in I} T_{a,b}(\Phi_i,n)(x).
+$$
+
+This follows by interchanging the finite sum over $y\in G_n$ with the finite sum over $i\in I$, and using that the parabolic indicator is independent of $i$.
+
+### Theorem (normalization for block size $a+b$)
+
+<!-- lean: GlobalTheory.GLm.HcAssoc.indicatorIdempotent_eq_add_sum -->
+If $n=a+b$, then
+
+$$
+\kappa_{a,a+b}
+=
+\frac{1}{|G_a|\,|G_b|\,g^{ab}}.
+$$
+
+Indeed, the parabolic subgroup $P_a(a+b)$ consists of block upper triangular matrices
+
+$$
+\begin{pmatrix}A&B\\0&D\end{pmatrix},
+\qquad A\in G_a,\quad D\in G_b,\quad B\in \mathrm{Mat}_{a\times b}(\mathbb F_g).
+$$
+
+There are $|G_a|$ choices for $A$, $|G_b|$ choices for $D$, and $g^{ab}$ choices for the arbitrary block $B$. Hence
+
+$$
+|P_a(a+b)|=|G_a|\,|G_b|\,g^{ab},
+$$
+
+which gives the stated reciprocal.
+
+### Theorem (left averaging identity)
+
+<!-- lean: GlobalTheory.GLm.HcAssoc.stage_left -->
+Let $n=m+c$. Let $k\in\mathbb C$, let $\phi:G_m\to\mathbb C$, let $\gamma:G_c\to\mathbb C$, and let $f:G_m\to\mathbb C$ satisfy
+
+$$
+f(u)=k\sum_{h\in G_m}\phi(h^{-1}uh)
+\qquad\text{for all }u\in G_m.
+$$
+
+Then for every $x\in G_n$,
+
+$$
+H_{m,c}(f,\gamma,n)(x)
+=
+k\,|G_m|\,H_{m,c}(\phi,\gamma,n)(x).
+$$
+
+For the proof, replace $f$ in the defining product for $H_{m,c}$ by its averaged expression. By linearity in the test function,
+
+$$
+H_{m,c}(f,\gamma,n)(x)
+=
+k\sum_{h\in G_m}
+T_{m,c}\bigl((u,v)\mapsto \phi(h^{-1}uh)\gamma(v),n\bigr)(x).
+$$
+
+For each fixed $h$, the conjugation invariance theorem with $h_1=h$ and $h_2=1$ gives
+
+$$
+T_{m,c}\bigl((u,v)\mapsto \phi(h^{-1}uh)\gamma(v),n\bigr)
+=
+T_{m,c}\bigl((u,v)\mapsto \phi(u)\gamma(v),n\bigr)
+=
+H_{m,c}(\phi,\gamma,n).
+$$
+
+There are $|G_m|$ summands, so the factor $k|G_m|$ results.
+
+### Theorem (right averaging identity)
+
+<!-- lean: GlobalTheory.GLm.HcAssoc.stage_right -->
+Let $n=a+m$. Let $k\in\mathbb C$, let $\psi:G_m\to\mathbb C$, let $\alpha:G_a\to\mathbb C$, and let $f:G_m\to\mathbb C$ satisfy
+
+$$
+f(u)=k\sum_{h\in G_m}\psi(h^{-1}uh)
+\qquad\text{for all }u\in G_m.
+$$
+
+Then for every $x\in G_n$,
+
+$$
+H_{a,m}(\alpha,f,n)(x)
+=
+k\,|G_m|\,H_{a,m}(\alpha,\psi,n)(x).
+$$
+
+The proof is the same as for the left averaging identity, using conjugation invariance with $h_1=1$ and $h_2=h$.
+
+## 4. Associativity of the extended block product
+
+### Theorem (associativity of $E$)
+
+<!-- lean: GlobalTheory.GLm.HcAssoc.blockParabolicProductExtendedByZero_assoc -->
+Let $n=a+b+c$. Let
+
+$$
+\alpha:G_a\to\mathbb C,\qquad
+\beta:G_b\to\mathbb C,\qquad
+\gamma:G_c\to\mathbb C.
+$$
+
+Then for every $z\in G_n$,
+
+$$
+E_{a+b,c}\bigl(E_{a,b}(\alpha,\beta,a+b),\gamma,n,z\bigr)
+=
+E_{a,b+c}\bigl(\alpha,E_{b,c}(\beta,\gamma,b+c),n,z\bigr).
+$$
+
+Here $E_{a,b}(\alpha,\beta,a+b)$ denotes the function on $G_{a+b}$ obtained by evaluating the extended block product at size $a+b$.
+
+For the proof, first note that both sides vanish unless $z$ is block upper triangular with respect to the ordered block sizes $a,b,c$. More precisely, the condition that the left side is nonzero is
+
+$$
+z\in P_{a+b}(n)
+\quad\text{and}\quad
+\operatorname{tl}_{a+b}z\in P_a(a+b),
+$$
+
+while the condition that the right side is nonzero is
+
+$$
+z\in P_a(n)
+\quad\text{and}\quad
+\operatorname{br}_{a,b+c}z\in P_b(b+c).
+$$
+
+By the nested parabolic equivalence established above, these two conditions are equivalent. If they fail, both sides are zero.
+
+Assume the conditions hold. Then, in block form,
+
+$$
+z=
+\begin{pmatrix}
+A_1 & * & *\\
+0 & A_2 & *\\
+0 & 0 & A_3
+\end{pmatrix},
+$$
+
+with diagonal blocks $A_1\in G_a$, $A_2\in G_b$, $A_3\in G_c$. Since $z$ is invertible and block upper triangular, each diagonal block is invertible. The inner extended product on the left is
+
+$$
+E_{a,b}(\alpha,\beta,a+b)(\operatorname{tl}_{a+b}z)
+=
+\alpha(A_1)\beta(A_2),
+$$
+
+and the outer product multiplies by $\gamma(A_3)$. The right side gives
+
+$$
+\alpha(A_1)\,
+E_{b,c}(\beta,\gamma,b+c)(\operatorname{br}_{a,b+c}z)
+=
+\alpha(A_1)\beta(A_2)\gamma(A_3).
+$$
+
+Thus both sides equal $\alpha(A_1)\beta(A_2)\gamma(A_3)$.
+
+## 5. Associativity of the Hecke operators
+
+A function $\chi:G_n\to\mathbb C$ is a class function if
+
+$$
+\chi(yxy^{-1})=\chi(x)
+\qquad\text{for all }x,y\in G_n.
+$$
+
+### Theorem (associativity of $H$)
+
+<!-- lean: GlobalTheory.GLm.HcAssoc.hc_assoc -->
+Let $g$ be prime, let $a,b,c,n\ge 0$ with $n=a+b+c$, and let
+
+$$
+\alpha:G_a\to\mathbb C,\qquad
+\beta:G_b\to\mathbb C,\qquad
+\gamma:G_c\to\mathbb C
+$$
+
+be class functions. Then for every $x\in G_n$,
+
+$$
+H_{a+b,c}\bigl(u\mapsto H_{a,b}(\alpha,\beta,a+b,u),\gamma,n,x\bigr)
+=
+H_{a,b+c}\bigl(\alpha,\ v\mapsto H_{b,c}(\beta,\gamma,b+c,v),n,x\bigr).
+$$
+
+For the proof, apply the left averaging identity to the left-hand side. Since
+
+$$
+H_{a,b}(\alpha,\beta,a+b,u)
+=
+\kappa_{a,a+b}
+\sum_{h\in G_{a+b}}
+E_{a,b}(\alpha,\beta,a+b)(h^{-1}uh),
+$$
+
+the left side equals
+
+$$
+\kappa_{a,a+b}\,|G_{a+b}|\,
+H_{a+b,c}\bigl(E_{a,b}(\alpha,\beta,a+b),\gamma,n,x\bigr).
+$$
+
+Using the basic formula for $H$ again,
+
+$$
+H_{a+b,c}\bigl(E_{a,b}(\alpha,\beta,a+b),\gamma,n,x\bigr)
+=
+\kappa_{a+b,n}
+\sum_{y\in G_n}
+E_{a+b,c}\bigl(E_{a,b}(\alpha,\beta,a+b),\gamma,n,y^{-1}xy\bigr).
+$$
+
+Thus the left-hand side is
+
+$$
+\kappa_{a,a+b}\,|G_{a+b}|\,\kappa_{a+b,n}
+\sum_{y\in G_n}
+E_{a+b,c}\bigl(E_{a,b}(\alpha,\beta,a+b),\gamma,n,y^{-1}xy\bigr).
+$$
+
+Similarly, the right averaging identity gives
+
+$$
+H_{a,b+c}\bigl(\alpha,H_{b,c}(\beta,\gamma,b+c),n,x\bigr)
+=
+\kappa_{b,b+c}\,|G_{b+c}|\,
+H_{a,b+c}\bigl(\alpha,E_{b,c}(\beta,\gamma,b+c),n,x\bigr),
+$$
+
+and hence
+
+$$
+=
+\kappa_{b,b+c}\,|G_{b+c}|\,\kappa_{a,n}
+\sum_{y\in G_n}
+E_{a,b+c}\bigl(\alpha,E_{b,c}(\beta,\gamma,b+c),n,y^{-1}xy\bigr).
+$$
+
+By the associativity theorem for $E$, the summands are equal for every $y$. It remains to compare the coefficients. Using the normalization formula,
+
+$$
+\kappa_{a,a+b}\,|G_{a+b}|\,\kappa_{a+b,n}
+=
+\frac{1}{|G_a||G_b|g^{ab}}\cdot
+\frac{1}{|G_c|g^{(a+b)c}}
+=
+\frac{1}{|G_a||G_b||G_c|\,g^{ab+ac+bc}}.
+$$
+
+Similarly,
+
+$$
+\kappa_{b,b+c}\,|G_{b+c}|\,\kappa_{a,n}
+=
+\frac{1}{|G_b||G_c|g^{bc}}\cdot
+\frac{1}{|G_a|g^{a(b+c)}}
+=
+\frac{1}{|G_a||G_b||G_c|\,g^{ab+ac+bc}}.
+$$
+
+The two coefficients are equal. This proves the associativity identity.

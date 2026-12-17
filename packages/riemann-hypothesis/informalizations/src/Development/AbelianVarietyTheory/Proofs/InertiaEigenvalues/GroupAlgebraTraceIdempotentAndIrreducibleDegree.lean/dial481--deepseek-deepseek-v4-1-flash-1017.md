@@ -1,125 +1,150 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/InertiaEigenvalues/GroupAlgebraTraceIdempotentAndIrreducibleDegree.lean"
-declarations: ["GlobalTheory.GLq.TrIdem.zOf_coeff", "GlobalTheory.GLq.TrIdem.coeff_mul_zOf_one", "GlobalTheory.GLq.TrIdem.irr_one_pos"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "0bbdd468a9a7e816f20992214fdcdd47dcd539ad4c1f7e1ccfd4be0c5c68a19f", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 6, "undecided": 2, "verified": 3, "wrong": 1}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module uses classical logic (`open scoped Classical`). It opens the namespaces `GlobalTheory.GLq`, `Formalism.MainNotions.ArithmeticCylinders`, and `Polynomial`; these openings add no mathematical assumptions. Declarations D1–D5 lie in the namespace `GlobalTheory.GLq.TrIdem`. After that namespace is closed, D6 lies in the parent namespace `GlobalTheory.GLq`.
+**Overview.** The central result packages three facts about the complex group algebra of a finite group. First, the pairing of an idempotent group-algebra element against the character of a finite-dimensional complex representation is always a nonnegative integer. Second, an irreducible character takes a positive integer value at the identity, namely the dimension of a simple representation affording it. Third, the coefficient of the identity in the product of a group-algebra element with a certain explicitly defined convolution element is given by a simple scalar multiple of the same character pairing. The main idea is to evaluate the group-algebra element in a representation: an idempotent algebra element acts as an idempotent linear endomorphism, whose trace is the dimension of its image. The coefficient identity is a direct convolution computation.
 
-All declarations in the module are theorems; there are no new definitions, structures, classes, or instances. No declaration is marked noncomputable. Whenever a group type $G$ occurs below, it is an arbitrary type in Lean’s `Type` (i.e. `Type 0`), not a type living in an arbitrary universe. The scalar field is $\mathbb C$. We write $|G|$ for the cardinality of a finite group, viewed as a complex number, and $1$ for the identity element of a group or the identity coefficient index. We use $\operatorname{tr}(a,\chi)$ for the reference function `GlobalTheory.GLq.tr a χ`, and $zOf(\chi)$ for `GlobalTheory.GLq.zOf χ`.
-
-## D1. `GlobalTheory.GLq.TrIdem.zOf_coeff`
-
-Let $G$ be a type in `Type` with a group structure and a `Fintype` instance. Let $\chi : G \to \mathbb C$ and $y : G$. Then the coefficient of $y$ in $zOf(\chi)$, considered as an element of the monoid algebra $\mathbb C[G]$, is
+Throughout, $G$ is a finite group, $1_G$ is its identity, and $\mathbb C[G]$ is its complex group algebra with basis $u_g$ for $g\in G$, so that $u_xu_y=u_{xy}$. Write an element $X\in\mathbb C[G]$ as $X=\sum_{g\in G}X_g u_g$. For a complex-valued function $f:G\to\mathbb C$, define
 
 $$
-\operatorname{coeff}_y(zOf(\chi))
-=
-\frac{\chi(1)}{|G|}\chi(y^{-1}).
+Z_f=\frac{f(1_G)}{|G|}\sum_{g\in G} f(g^{-1})u_g
 $$
 
-The parameters $G$, its group structure, and its finiteness are implicit; $\chi$ and $y$ are explicit.
-
-Proof: expand $zOf(\chi)$ as the finite sum of monoid-algebra basis elements. The coefficient of a sum is the sum of coefficients, and the coefficient of the basis element indexed by $x$, evaluated at $y$, is $1$ when $x=y$ and $0$ otherwise. Only the term with $x=y$ remains, giving the displayed formula. The proof uses the coefficient-of-sum and single-basis-element simplification lemmas, and no earlier result from this module.
-
-## D2. `GlobalTheory.GLq.TrIdem.coeff_mul_zOf_one`
-
-Let $G$ be a type in `Type` with a group structure and a `Fintype` instance. Let $a \in \mathbb C[G]$ and let $\chi : G \to \mathbb C$. Then
+and
 
 $$
-\operatorname{coeff}_1(a \cdot zOf(\chi))
-=
-\frac{\chi(1)}{|G|}\operatorname{tr}(a,\chi).
+\mathcal T_f(X)=\sum_{g\in G} X_g f(g).
 $$
 
-Here the coefficient is taken at the identity element $1$ of $G$.
+We identify a natural number with its image in $\mathbb C$ whenever it occurs as a complex value.
 
-Proof: expand the coefficient of the product $a \cdot zOf(\chi)$ using the formula for coefficients of multiplication in the monoid algebra. This gives a finite double sum over group elements $x,y$ with the condition $xy=1$. Rewrite the finite-support sums as sums over all of $G$. Apply D1, `zOf_coeff`, to replace the coefficient of $zOf(\chi)$ at $y$ by $\chi(1)/|G|\,\chi(y^{-1})$. The condition $xy=1$ forces $y=x^{-1}$, and the inverse-inverse simplification turns the term into $\chi(1)/|G|\,\chi(x)$. Factoring the constant $\chi(1)/|G|$ out of the sum leaves $\sum_x a.\mathrm{coeff}_x\,\chi(x)$, which is $\operatorname{tr}(a,\chi)$ by definition. The final rearrangement is by ring identities.
-
-## D3. `GlobalTheory.GLq.TrIdem.trace_asAlgebraHom`
-
-Let $G$ be a type in `Type` with a group structure and a `Fintype` instance. Let $V$ be a finite-dimensional complex representation of $G$, and let $a \in \mathbb C[G]$. Then the trace over $\mathbb C$ of the endomorphism of the underlying vector space $V$ obtained by applying the representation algebra homomorphism associated to $V$ to $a$ equals $\operatorname{tr}(a, V.\mathrm{character})$. In symbols,
+For a finite-dimensional complex representation $V$ of a group, let $\rho_V$ denote its action and let
 
 $$
-\operatorname{trace}_{\mathbb C,V}
-\bigl(\operatorname{asAlgebraHom}(V.\rho)(a)\bigr)
-=
-\operatorname{tr}(a, V.\mathrm{character}).
+\chi_V(g)=\operatorname{tr}_V(\rho_V(g))
 $$
 
-Proof: unfold the right-hand side $\operatorname{tr}(a,V.\mathrm{character})$ as the finite sum $\sum_x a.\mathrm{coeff}_x \cdot V.\mathrm{character}(x)$. Unfold the left-hand side using the definition of the algebra homomorphism associated to the representation, so that $a$ acts as the finite sum $\sum_x a.\mathrm{coeff}_x \cdot \rho_V(x)$. The trace is linear over finite sums, so it becomes the same finite sum of scalar multiples of traces of $\rho_V(x)$. The character $V.\mathrm{character}(x)$ is by definition the trace of $\rho_V(x)$, so the two sides agree. The proof uses the definitions of `Representation.asAlgebraHom`, `MonoidAlgebra.lift_apply`, and `FDRep.character`, together with finite-sum and `map_sum` simplifications.
+be its character. The representation extends to an algebra homomorphism, also denoted $\rho_V$, from the group algebra to $\operatorname{End}_{\mathbb C}(V)$. A complex-valued function $\theta$ on a group is called a character if it is equal to $\chi_V$ for some finite-dimensional complex representation $V$. It is called an irreducible character if such a representation can be chosen simple, meaning nonzero with no proper nonzero invariant subspace.
 
-## D4. `GlobalTheory.GLq.TrIdem.tr_idem_nat`
-
-Let $G$ be a type in `Type` with a group structure and a `Fintype` instance. Let $a \in \mathbb C[G]$ and let $\chi : G \to \mathbb C$. Assume that $a^2=a$ and that $\chi$ is a character, i.e. $IsChar(\chi)$. Then there exists a natural number $n$ such that
-
-$$
-\operatorname{tr}(a,\chi)=n.
-$$
-
-Proof: from $IsChar(\chi)$, obtain a finite-dimensional complex representation $V$ whose character equals $\chi$. Let $f$ be the image of $a$ under the representation algebra homomorphism associated to $V$. The idempotence $a^2=a$ implies $f^2=f$. Choose
+<!-- lean: GlobalTheory.GLq.TrIdem.zOf_coeff -->
+**Lemma 1.** Let $f:G\to\mathbb C$ and $y\in G$. The coefficient of $u_y$ in $Z_f$ is
 
 $$
-n=\operatorname{finrank}_{\mathbb C}(\operatorname{range} f).
+\frac{f(1_G)}{|G|}\,f(y^{-1}).
 $$
 
-By D3, `trace_asAlgebraHom`, the trace of $f$ equals $\operatorname{tr}(a,V.\mathrm{character})$. Since $V.\mathrm{character}=\chi$, this is $\operatorname{tr}(a,\chi)$. Because $f$ is an idempotent linear endomorphism, it is the projection onto its range, and the trace of this projection equals the dimension of its range. Hence $\operatorname{tr}(a,\chi)=n$. The proof uses D3 and the trace property of idempotent endomorphisms.
+Indeed, $Z_f$ is the finite sum $\sum_{g\in G}\frac{f(1_G)}{|G|}f(g^{-1})u_g$, so the coefficient of the basis element $u_y$ is the term with $g=y$.
 
-## D5. `GlobalTheory.GLq.TrIdem.irr_one_pos`
-
-Let $G$ be a type in `Type` with a group structure; no finiteness assumption on $G$ is used. Let $\chi : G \to \mathbb C$. Assume that $\chi$ is irreducible, i.e. $IsIrr(\chi)$. Then there exists a natural number $d$ such that
-
-$$
-0<d
-\quad\text{and}\quad
-\chi(1)=d.
-$$
-
-Proof: from $IsIrr(\chi)$, obtain a simple finite-dimensional complex representation $V$ whose character is $\chi$. Choose
+<!-- lean: GlobalTheory.GLq.TrIdem.coeff_mul_zOf_one -->
+**Lemma 2.** Let $B\in\mathbb C[G]$ and $f:G\to\mathbb C$. The coefficient of $u_{1_G}$ in $BZ_f$ is
 
 $$
-d=\operatorname{finrank}_{\mathbb C} V.
+\frac{f(1_G)}{|G|}\,\mathcal T_f(B).
 $$
 
-If $d=0$, then the underlying vector space of $V$ is a subsingleton, so the identity endomorphism of $V$ equals the zero endomorphism. This would make $V$ a zero object in the category of finite-dimensional representations, contradicting simplicity. Hence $d>0$. Finally, the character of a finite-dimensional representation at the identity equals its dimension, i.e. `FDRep.char_one` gives $V.\mathrm{character}(1)=\operatorname{finrank}_{\mathbb C} V=d$. Since $V.\mathrm{character}=\chi$, we get $\chi(1)=d$. The proof uses `FDRep.char_one`, `CategoryTheory.Simple.not_isZero`, `CategoryTheory.Limits.IsZero.iff_id_eq_zero`, and the characterization of zero finrank by subsingleton modules.
+Write $B=\sum_{x\in G}B_xu_x$. Since $u_xu_z=u_{xz}$, the product $u_xu_z$ contributes to the identity coefficient exactly when $xz=1_G$, that is, when $z=x^{-1}$. By Lemma 1, the coefficient of $u_{x^{-1}}$ in $Z_f$ is $\frac{f(1_G)}{|G|}f((x^{-1})^{-1})=\frac{f(1_G)}{|G|}f(x)$. Summing over $x$ gives
 
-## D6. `GlobalTheory.GLq.trIdem`
+$$
+\sum_{x\in G}B_x\frac{f(1_G)}{|G|}f(x)
+=\frac{f(1_G)}{|G|}\sum_{x\in G}B_xf(x)
+=\frac{f(1_G)}{|G|}\mathcal T_f(B).
+$$
 
-For every type $G$ in `Type` with a group structure and a `Fintype` instance, every $a \in \mathbb C[G]$, and every $\chi : G \to \mathbb C$, the following right-associated conjunction of three assertions holds, in this order:
+<!-- lean: GlobalTheory.GLq.TrIdem.trace_asAlgebraHom -->
+**Lemma 3.** Let $U$ be a finite-dimensional complex representation of $G$ with character $\chi_U$, and let $C\in\mathbb C[G]$. Then
 
-1. If $a^2=a$ and $IsChar(\chi)$, then there exists $n:\mathbb N$ such that
+$$
+\operatorname{tr}_U(\rho_U(C))=\mathcal T_{\chi_U}(C).
+$$
+
+Write $C=\sum_{g\in G}C_gu_g$. Since $\rho_U$ is an algebra homomorphism,
+
+$$
+\rho_U(C)=\sum_{g\in G}C_g\rho_U(g).
+$$
+
+By linearity of the trace,
+
+$$
+\operatorname{tr}_U(\rho_U(C))
+=\sum_{g\in G}C_g\operatorname{tr}_U(\rho_U(g))
+=\sum_{g\in G}C_g\chi_U(g)
+=\mathcal T_{\chi_U}(C).
+$$
+
+<!-- lean: GlobalTheory.GLq.TrIdem.tr_idem_nat -->
+**Lemma 4.** Let $A\in\mathbb C[G]$ satisfy $A^2=A$, and let $\chi$ be a character of $G$. Then there exists a natural number $m$ such that
+
+$$
+\mathcal T_\chi(A)=m.
+$$
+
+Choose a finite-dimensional complex representation $V$ of $G$ with character $\chi$, and set $F=\rho_V(A)$. Since $A^2=A$ and $\rho_V$ is an algebra homomorphism, $F^2=F$. For an idempotent endomorphism $F$, one has the direct-sum decomposition
+
+$$
+V=\operatorname{im}F\oplus\ker F,
+$$
+
+with $F$ acting as the identity on $\operatorname{im}F$ and as zero on $\ker F$. Hence
+
+$$
+\operatorname{tr}_V(F)=\dim\operatorname{im}F,
+$$
+
+which is a nonnegative integer. By Lemma 3,
+
+$$
+\mathcal T_\chi(A)=\operatorname{tr}_V(\rho_V(A))=\operatorname{tr}_V(F)=\dim\operatorname{im}F.
+$$
+
+Thus $m=\dim\operatorname{im}F$ works.
+
+<!-- lean: GlobalTheory.GLq.TrIdem.irr_one_pos -->
+**Lemma 5.** Let $H$ be a group, and let $\psi$ be an irreducible character of $H$. Then there exists a positive integer $d$ such that
+
+$$
+\psi(1_H)=d.
+$$
+
+Choose a simple finite-dimensional complex representation $W$ of $H$ with character $\psi$. At the identity, $\rho_W(1_H)$ is the identity map on $W$, so
+
+$$
+\psi(1_H)=\operatorname{tr}_W(\mathrm{id}_W)=\dim W.
+$$
+
+A simple representation is nonzero, so the zero-dimensional representation is excluded; therefore $\dim W>0$. Taking $d=\dim W$ gives the claim.
+
+<!-- lean: GlobalTheory.GLq.trIdem -->
+**Theorem.** Let $G$ be a finite group, let $D\in\mathbb C[G]$, and let $\phi:G\to\mathbb C$. Then:
+
+1. If $D^2=D$ and $\phi$ is a character, then there exists a natural number $q$ such that
    
 
 $$
-\operatorname{tr}(a,\chi)=n.
+\mathcal T_\phi(D)=q.
 $$
 
-2. If $IsIrr(\chi)$, then there exists $d:\mathbb N$ such that
+2. If $\phi$ is an irreducible character, then there exists a positive integer $d$ such that
    
 
 $$
-0<d
-   \quad\text{and}\quad
-   \chi(1)=d.
+\phi(1_G)=d.
 $$
 
-3. The coefficient identity
+3. The coefficient of $u_{1_G}$ in $DZ_\phi$ is
    
 
 $$
-\operatorname{coeff}_1(a\cdot zOf(\chi))
-   =
-   \frac{\chi(1)}{|G|}\operatorname{tr}(a,\chi)
+\frac{\phi(1_G)}{|G|}\,\mathcal T_\phi(D).
 $$
 
-   holds.
-
-Proof: this theorem simply packages the three preceding results. The first conjunct is exactly D4, `tr_idem_nat`, applied to $a$ and $\chi$. The second conjunct is exactly D5, `irr_one_pos`, applied to $\chi$. The third conjunct is exactly D2, `coeff_mul_zOf_one`, applied to $a$ and $\chi$. No additional arguments are used.
+The first assertion is Lemma 4 applied to $D$ and $\phi$. The second assertion is the finite-group case of Lemma 5 applied to $\phi$. The third assertion is Lemma 2 applied to $B=D$ and $f=\phi$.

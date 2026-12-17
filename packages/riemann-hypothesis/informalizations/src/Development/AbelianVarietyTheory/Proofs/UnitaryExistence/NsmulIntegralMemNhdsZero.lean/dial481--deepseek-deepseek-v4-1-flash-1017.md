@@ -1,97 +1,52 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/UnitaryExistence/NsmulIntegralMemNhdsZero.lean"
-declarations: ["GlobalTheory.IntegralNeighbourhoodZero.isOpen_integral"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "b72e940a224166b2c475cda89c717a4b6d717866fe9ddbfe43d94512b52ebe72", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 2, "undecided": 0, "verified": 1, "wrong": 1}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `GlobalTheory.IntegralNeighbourhoodZero`. It opens the namespaces `IsDedekindDomain` and `NumberField`; no new notation is introduced. The only ambient variable used by the declarations is a type $F$ lying in `Type` (the default universe, not an arbitrary universe), equipped with a `Field` instance and a `NumberField` instance.
-
-For such an $F$, write
+Let $F$ be a number field, $A_F$ its finite adele ring, and for each height-one prime $v$ of the ring of integers let $F_v$ be the corresponding completion and $O_v\subset F_v$ the adic completion integers, equivalently the valuation ring of the $v$-adic valuation. The finite adele ring is the restricted product of the $F_v$ with distinguished open subgroups $O_v$. Let
 
 $$
-A_F=\texttt{FiniteAdeleRing}\,(\texttt{RingOfIntegers}\,F)\,F
+I=\{a\in A_F : a_v\in O_v \text{ for every }v\}
 $$
 
-for the finite adele ring of $F$ with respect to its ring of integers. For each height-one spectrum $v:\texttt{HeightOneSpectrum}\,(\texttt{RingOfIntegers}\,F)$, the component of an adele $a\in A_F$ at $v$ is denoted $a(v)$, and it lies in the $v$-adic completion. The subset
+be the set of integral finite adeles. The two main results are that $I$ is open in $A_F$, and that for every positive integer $M$, the set of all natural scalar multiples $M a$ with $a\in I$ is a neighborhood of zero. The central idea is that each $O_v$ is open in $F_v$, so the restricted-product topology makes the simultaneous integrality condition open; for the second result, one inverts $M$ inside $F$, embeds the inverse into $A_F$, and takes the preimage of $I$ under multiplication by this inverse.
+
+<!-- lean: GlobalTheory.IntegralNeighbourhoodZero.isOpen_integral -->
+**Theorem 1.** Let $F$ be a field which is a number field. With the notation above, the set $I$ of integral finite adeles is open in $A_F$.
+
+*Proof.* For each height-one prime $v$, the $v$-adic valuation on $F_v$ is nontrivial, and $O_v$ is its valuation ring; the valuation ring of a nontrivially valued field is open in the valuation topology. The restricted-product openness criterion says that in a restricted product with distinguished open subgroups, the set of elements whose component at every index lies in a prescribed open subset is open provided the prescribed subset equals the distinguished subgroup for all but finitely many indices. Applying this criterion with the prescribed open subset $O_v$ for every $v$, which is exactly the distinguished subgroup at every index, shows that the set of restricted-product elements all of whose components lie in $O_v$ is open. This set is precisely $I$. Hence $I$ is open. $\square$
+
+<!-- lean: GlobalTheory.IntegralNeighbourhoodZero.nsmul_integral_mem_nhds_zero -->
+**Theorem 2.** Let $F$ be a field which is a number field, and let $M$ be a positive integer. Then the set
 
 $$
-v.\texttt{adicCompletionIntegers}\,F
+S_M=\{\,c\in A_F : \exists a\in I \text{ such that } c=M\cdot a\,\},
 $$
 
-is the integral subring of that completion at $v$. The “integral finite adeles” are the elements $a\in A_F$ such that $a(v)\in v.\texttt{adicCompletionIntegers}\,F$ for every height-one spectrum $v$.
+where $M\cdot a$ denotes the natural scalar multiple of $a$, is a neighborhood of zero in $A_F$.
 
-No declarations in the module are noncomputable definitions; the module contains only the two theorems below.
+*Proof.* Since $F$ is a number field, it has characteristic zero, so the positive integer $M$ is nonzero in $F$. Because $F$ is a field, $M$ is invertible in $F$; let $m$ be the image of $M^{-1}$ under the diagonal embedding $F\to A_F$, and let $\overline{M}$ be the image of $M$ in $A_F$. The embedding is a ring homomorphism, so $\overline{M}m=1$.
 
-## D1. `GlobalTheory.IntegralNeighbourhoodZero.isOpen_integral`
-
-Let $F$ be a type in `Type`, with a field structure and a number-field structure. Then the set
+Define
 
 $$
-\left\{\, a\in A_F \;\middle|\; \forall v:\texttt{HeightOneSpectrum}\,(\texttt{RingOfIntegers}\,F),\quad
-a(v)\in v.\texttt{adicCompletionIntegers}\,F \,\right\}
+U=\{\,c\in A_F : mc\in I\,\}.
 $$
 
-is open in $A_F$.
+Multiplication by the fixed element $m$ is continuous in the topological ring $A_F$. Since $I$ is open by Theorem 1, its preimage $U$ under the continuous map $c\mapsto mc$ is open. Moreover $0\in U$, because $m\cdot 0=0$ and $0\in I$. Thus $U$ is an open neighborhood of zero.
 
-Proof: For each height-one spectrum $v$, the theorem `Valued.isOpen_valuationSubring` gives that the valuation subring $v.\texttt{adicCompletionIntegers}\,F$ is open in the corresponding $v$-adic completion. Applying `RestrictedProduct.isOpen_forall_mem` to this family of open subsets then gives that the set of all restricted-product elements whose $v$-component lies in the corresponding valuation subring for every $v$ is open in the finite adele ring. This is exactly the stated set.
-
-## D2. `GlobalTheory.IntegralNeighbourhoodZero.nsmul_integral_mem_nhds_zero`
-
-Let $F$ be a type in `Type`, with a field structure and a number-field structure. Let $M$ be a natural number, and assume $0<M$. Then the set
+Now take $c\in U$, and set $a=mc$. By the definition of $U$, we have $a\in I$. Using $\overline{M}m=1$, we compute
 
 $$
-\left\{\, c\in A_F \;\middle|\;
-\exists a\in A_F,\;
-\Bigl(\forall v:\texttt{HeightOneSpectrum}\,(\texttt{RingOfIntegers}\,F),\;
-a(v)\in v.\texttt{adicCompletionIntegers}\,F\Bigr)
-\ \text{and}\ c=M\bullet a
-\,\right\}
+c=1\cdot c=(\overline{M}m)c=\overline{M}(mc)=\overline{M}a=M\cdot a.
 $$
 
-belongs to the neighborhood filter $\operatorname{nhds}(0)$ of the zero element of $A_F$. Here $M\bullet a$ is the natural scalar multiple of $a$, i.e. the additive $M$-fold multiple of $a$.
-
-Proof: First choose an element $m\in A_F$ defined by
-
-$$
-m=\operatorname{algebraMap}\bigl(F,A_F\bigr)\bigl((M:F)^{-1}\bigr),
-$$
-
-the image in the finite adele ring of the inverse in $F$ of the natural number $M$. Since $0<M$, the natural-number image $(M:F)$ is nonzero in the field $F$. Using that the algebra map preserves natural-number casts and multiplication, one obtains
-
-$$
-(M:A_F)\cdot m=1.
-$$
-
-Let $S\subseteq A_F$ be the integral set from D1:
-
-$$
-S=\left\{\, a\in A_F \;\middle|\; \forall v,\; a(v)\in v.\texttt{adicCompletionIntegers}\,F \,\right\}.
-$$
-
-By D1, $S$ is open. Multiplication by the fixed element $m$ is continuous, so the preimage
-
-$$
-T=\{\,c\in A_F\mid m\cdot c\in S\,\}
-$$
-
-is open. The zero element belongs to $T$, because $(m\cdot 0)(v)=0$ for every $v$, and $0$ lies in each valuation subring $v.\texttt{adicCompletionIntegers}\,F$. Hence $T$ is a neighborhood of $0$: more precisely, $T\in\operatorname{nhds}(0)$.
-
-Now take any $c\in T$. Set $a=m\cdot c$. Since $c\in T$, we have $m\cdot c\in S$, so $a$ is integral at every height-one spectrum. Also, using $M\cdot m=1$ in $A_F$ and the identity between natural scalar multiplication and multiplication by the natural-number cast,
-
-$$
-M\bullet a
-= M\bullet(m\cdot c)
-= (M\cdot m)\cdot c
-=1\cdot c
-=c.
-$$
-
-Thus every element of the neighborhood $T$ belongs to the set displayed in the statement. Since $\operatorname{nhds}(0)$ is closed under supersets, this displayed set belongs to $\operatorname{nhds}(0)$.
+Therefore $c\in S_M$. Hence $U\subseteq S_M$, so $S_M$ contains the open neighborhood $U$ of zero. Thus $S_M$ is a neighborhood of zero. $\square$

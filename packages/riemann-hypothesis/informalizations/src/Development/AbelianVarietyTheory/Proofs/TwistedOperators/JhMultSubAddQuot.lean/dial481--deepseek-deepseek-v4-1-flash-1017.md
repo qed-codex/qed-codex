@@ -1,506 +1,200 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/TwistedOperators/JhMultSubAddQuot.lean"
-declarations: ["GlobalTheory.JHMult.subMap", "GlobalTheory.JHMult.subComap", "GlobalTheory.JHMult.subMap_mono", "GlobalTheory.JHMult.subComap_mono", "GlobalTheory.JHMult.Step", "GlobalTheory.JHMult.step_iff", "GlobalTheory.JHMult.occurs_of_finset", "GlobalTheory.JHMult.occurs_zero", "GlobalTheory.JHMult.jhMult_sub_add_quot", "GlobalTheory.JHMult.Step.not_le", "GlobalTheory.JHMult.jhMult_ne_top", "GlobalTheory.JHMult.jhMult_ne_zero_iff"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "2af57ac90e5bc92b09a8f82826bb7ef2fc396ebf42a19bd6d02a33ab9072c4c6", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 18, "undecided": 6, "verified": 12, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-Throughout the module, $F$ is a field, $G$ is a group, and $V,W,V_1,V_2$ are additive commutative groups equipped with $F$-module structures. The types $F,G,V,W,V_1,V_2$ all lie in Lean’s `Type` (the lowest non-proposition universe), not in an arbitrary universe. The module is noncomputable and is contained in the namespace `GlobalTheory.JHMult`.
+Let $F$ be a field, let $G$ be a group, and let all representations below be $F$-linear representations of $G$ on $F$-vector spaces. A subrepresentation is a $G$-stable linear subspace, and an intertwining map is a $G$-equivariant linear map. For subrepresentations $S,T$ of a representation $\rho$, write $S/T$ for the quotient of $S$ by $S\cap T$, with the induced action; when $T\subseteq S$, this is the usual quotient $S/T$. Two representations are equivalent if there is an intertwining linear isomorphism between them. A representation is irreducible if it is nonzero and has no subrepresentations other than $0$ and itself.
 
-A representation of $G$ on an $F$-vector space is denoted by symbols such as $\rho,\sigma,\rho_1,\rho_2$. An intertwining map $\rho \to \rho'$ means a $G$-equivariant $F$-linear map. A subrepresentation is a $G$-stable $F$-submodule, ordered by inclusion. The reference notions `OccursTimes`, `jhMult`, `subQuot`, `HasFiniteLength`, and `IsSubquotient` are used as in the reference material. The symbol $\mathbb N_\infty$ denotes the extended natural numbers.
-
----
-
-## D1. `GlobalTheory.JHMult.exists_factor`
-
-Let $g:V\to V_1$ and $h:V\to W$ be $F$-linear maps. Suppose that the kernel of $g$ is contained in the kernel of $h$, equivalently
+For representations $\sigma$ and $\rho$, let $\operatorname{Occ}_r(\sigma,\rho)$ mean that there exist subrepresentations $S_0,\ldots,S_{r-1}$ and $T_0,\ldots,T_{r-1}$ of $\rho$ such that $T_i\subseteq S_i$ for all $i$, $S_i\subseteq T_j$ whenever $i<j$, and $S_i/T_i\cong\sigma$ for all $i$. For $r=0$ this condition is vacuous. Define the multiplicity
 
 $$
-\forall v\in V,\quad g(v)=0 \implies h(v)=0.
+\mu_\sigma(\rho)
+=\sup\{\,r\in\mathbb{N}:\operatorname{Occ}_r(\sigma,\rho)\,\}
 $$
 
-Then there exists an $F$-linear map $k:V_1\to W$ such that
+in $\mathbb{N}\cup\{\infty\}$. We say that $\sigma$ is a subquotient of $\rho$ if there is a subrepresentation $S\subseteq\rho$ and a surjective intertwining map $S\to\sigma$. A representation $\rho$ has finite length if it has finite length as a module over the monoid algebra $F[G]$; equivalently, it admits a finite composition series of subrepresentations. Its module length is denoted $\ell(\rho)$.
+
+The main results compute $\mu_\sigma(\rho)$ through short exact sequences and subquotients when $\sigma$ is irreducible. The central device is a dichotomy: under an exact sequence, a subquotient isomorphic to an irreducible $\sigma$ must be detected either in the subrepresentation or in the quotient.
+
+<!-- lean: GlobalTheory.JHMult.exists_factor -->
+**Lemma 1 (Factorization through the range).** Let $V,V_1,U$ be vector spaces over $F$, and let $L:V\to V_1$ and $M:V\to U$ be linear maps. If $\ker L\subseteq\ker M$, then there is a linear map $K:V_1\to U$ such that
 
 $$
-\forall v\in V,\quad k(g(v))=h(v).
+K(L(v))=M(v)
 $$
 
-For the proof, the map $h$ descends to the quotient $V/\ker g$. Using the quotient-kernel equivalence $V/\ker g\simeq \operatorname{range} g$, this gives an $F$-linear map on the range of $g$. It is then extended to a linear map $k:V_1\to W$ by `LinearMap.exists_extend`. The resulting extension satisfies $k(g(v))=h(v)$ for all $v$.
+for every $v\in V$.
 
----
+*Proof.* Since $M$ vanishes on $\ker L$, it descends to a linear map $V/\ker L\to U$. The first isomorphism theorem identifies $V/\ker L$ with the subspace $\operatorname{im}L\subseteq V_1$. Extending this linear map from the subspace $\operatorname{im}L$ to all of $V_1$ gives $K$. The field structure is used here for quotient vector spaces and for linear extension from a subspace. $\square$
 
-## D2. `GlobalTheory.JHMult.subMap`
+<!-- lean: GlobalTheory.JHMult.subMap -->
+**Definition 2 (Image of a subrepresentation).** Let $\phi:\rho\to\rho_1$ be an intertwining map and let $S\subseteq\rho$ be a subrepresentation. The image $\phi(S)\subseteq\rho_1$ is the image of $S$ under the underlying linear map. It is a subrepresentation of $\rho_1$: if $v\in S$ and $g\in G$, then $\phi(\rho(g)v)=\rho_1(g)\phi(v)$, so $\phi(S)$ is $G$-stable.
 
-Let $\rho$ and $\rho_1$ be representations on $V$ and $V_1$, and let $p:\rho\to\rho_1$ be an intertwining map. For a subrepresentation $S\le \rho$, the definition produces a subrepresentation
+<!-- lean: GlobalTheory.JHMult.subComap -->
+**Definition 3 (Preimage of a subrepresentation).** Let $\phi:\rho\to\rho_1$ be an intertwining map and let $S\subseteq\rho_1$ be a subrepresentation. The preimage $\phi^{-1}(S)\subseteq\rho$ is the inverse image of $S$ under the underlying linear map. It is a subrepresentation of $\rho$: if $v\in\phi^{-1}(S)$, then $\phi(\rho(g)v)=\rho_1(g)\phi(v)\in S$.
 
-$$
-\operatorname{subMap}(p,S)\le \rho_1
-$$
+<!-- lean: GlobalTheory.JHMult.subMap_mono -->
+**Lemma 4 (Monotonicity of images).** Let $\phi:\rho\to\rho_1$ be an intertwining map and let $S\subseteq T$ be subrepresentations of $\rho$. Then $\phi(S)\subseteq\phi(T)$.
 
-whose underlying submodule is the image of $S$ under the underlying linear map of $p$:
+*Proof.* Immediate from the definition of the image. $\square$
 
-$$
-(\operatorname{subMap}(p,S)).\text{toSubmodule}
-= S.\text{toSubmodule}.\operatorname{map}(p.\text{toLinearMap}).
-$$
+<!-- lean: GlobalTheory.JHMult.subComap_mono -->
+**Lemma 5 (Monotonicity of preimages).** Let $\phi:\rho\to\rho_1$ be an intertwining map and let $S\subseteq T$ be subrepresentations of $\rho_1$. Then $\phi^{-1}(S)\subseteq\phi^{-1}(T)$.
 
-It is well-defined because, for $v\in S$,
+*Proof.* Immediate from the definition of the preimage. $\square$
 
-$$
-p(\rho(g)v)=\rho_1(g)(p(v)),
-$$
+<!-- lean: GlobalTheory.JHMult.Step -->
+**Definition 6 (Step).** Let $\sigma$ be a representation on $W$, let $\rho$ be a representation on $V$, and let $S,T\subseteq\rho$ be subrepresentations. We say that $S$ steps to $T$ for $\sigma$, written $\operatorname{Step}_\sigma(S,T)$, if there exists a linear map $f:V\to W$ such that:
+1. $f(S)=W$, that is, the restriction of $f$ to $S$ is surjective;
+2. $f(\rho(g)v)=\sigma(g)f(v)$ for all $g\in G$ and $v\in S$;
+3. for every $v\in S$, one has $f(v)=0$ if and only if $v\in T$.
 
-so the image is stable under $\rho_1$.
+Equivalently, $f$ identifies $S/(S\cap T)$ with $\sigma$ when $T\subseteq S$.
 
-The parameters $\rho,\rho_1$ are implicit. The parameters $p$ and $S$ are explicit.
+<!-- lean: GlobalTheory.JHMult.step_iff -->
+**Theorem 7 (Step criterion).** For subrepresentations $S,T\subseteq\rho$, the subquotient $S/T$ is equivalent to $\sigma$ if and only if $\operatorname{Step}_\sigma(S,T)$.
 
----
+*Proof.* If $e:S/(S\cap T)\to\sigma$ is an intertwining linear isomorphism, compose the quotient map $S\to S/(S\cap T)$ with $e$, then extend the resulting linear map from $S$ to a linear map $f:V\to W$. The map $f$ is surjective on $S$, is equivariant on $S$, and has kernel $S\cap T$ on $S$, so it witnesses the step.
 
-## D3. `GlobalTheory.JHMult.subComap`
+Conversely, if $f$ witnesses $\operatorname{Step}_\sigma(S,T)$, restrict $f$ to $S$. This restriction is surjective and equivariant, and its kernel is $S\cap T$ by condition 3. The first isomorphism theorem for vector spaces gives an equivariant linear isomorphism $S/(S\cap T)\cong W$, hence $S/T\cong\sigma$. $\square$
 
-Let $p:\rho\to\rho_1$ be an intertwining map and let $S\le \rho_1$ be a subrepresentation. The definition produces a subrepresentation
+<!-- lean: GlobalTheory.JHMult.occurs_of_finset -->
+**Lemma 8 (Occurrences from a finite family).** Let $r$ be a natural number, let $A\subseteq\{0,\ldots,r-1\}$, and let $S_i,T_i$, $i<r$, be subrepresentations of $\rho$ such that $T_i\subseteq S_i$ for all $i$, $S_i\subseteq T_j$ whenever $i<j$, and $\operatorname{Step}_\sigma(S_i,T_i)$ for all $i\in A$. Then $\operatorname{Occ}_{|A|}(\sigma,\rho)$.
 
-$$
-\operatorname{subComap}(p,S)\le \rho
-$$
+*Proof.* Enumerate $A$ in increasing order as $i_0<\cdots<i_{|A|-1}$. The families $S_{i_k}$ and $T_{i_k}$ inherit the required nesting inequalities from the original families, and each quotient $S_{i_k}/T_{i_k}$ is equivalent to $\sigma$ by Theorem 7. Hence they give an occurrence of size $|A|$. $\square$
 
-whose underlying submodule is the preimage of $S$ under the underlying linear map of $p$:
+<!-- lean: GlobalTheory.JHMult.occurs_zero -->
+**Lemma 9 (Zero occurrences).** For any representations $\sigma$ and $\rho$, one has $\operatorname{Occ}_0(\sigma,\rho)$.
 
-$$
-(\operatorname{subComap}(p,S)).\text{toSubmodule}
-= S.\text{toSubmodule}.\operatorname{comap}(p.\text{toLinearMap}).
-$$
+*Proof.* The empty family of subrepresentations satisfies the defining conditions vacuously. $\square$
 
-It is stable under $\rho$ because if $p(v)\in S$, then
-
-$$
-p(\rho(g)v)=\rho_1(g)(p(v))\in S.
-$$
-
-The parameters $\rho,\rho_1$ are implicit. The parameters $p$ and $S$ are explicit.
-
----
-
-## D4. `GlobalTheory.JHMult.subMap_mono`
-
-Let $p:\rho\to\rho_1$ be an intertwining map and let $S,T\le \rho$ be subrepresentations. If $S\le T$, then
+<!-- lean: GlobalTheory.JHMult.step_dichotomy -->
+**Theorem 10 (Dichotomy of a step under an exact sequence).** Let $\sigma$ be irreducible. Let $\iota:\rho_1\to\rho$ and $\pi:\rho\to\rho_2$ be intertwining maps such that
 
 $$
-\operatorname{subMap}(p,S)\le \operatorname{subMap}(p,T).
+\ker\pi\subseteq\operatorname{im}\iota.
 $$
 
-The proof is direct from the monotonicity of images: any element of the image of $S$ is $p(v)$ with $v\in S\subseteq T$, hence lies in the image of $T$.
-
----
-
-## D5. `GlobalTheory.JHMult.subComap_mono`
-
-Let $p:\rho\to\rho_1$ be an intertwining map and let $S,T\le \rho_1$ be subrepresentations. If $S\le T$, then
+Let $S,T\subseteq\rho$ be subrepresentations with $T\subseteq S$ and suppose $\operatorname{Step}_\sigma(S,T)$. Then either
 
 $$
-\operatorname{subComap}(p,S)\le \operatorname{subComap}(p,T).
-$$
-
-The proof is direct from monotonicity of preimages: if $p(v)\in S\subseteq T$, then $v\in \operatorname{subComap}(p,T)$.
-
----
-
-## D6. `GlobalTheory.JHMult.Step`
-
-Let $\sigma$ be a representation on $W$, and let $S,T\le \rho$ be subrepresentations of a representation $\rho$ on $V$. The proposition
-
-$$
-\operatorname{Step}(\sigma,S,T)
-$$
-
-means that there exists an $F$-linear map $f:V\to W$ such that:
-
-1. $f$ maps $S$ onto $W$:
-   
-
-$$
-\forall w\in W,\ \exists v\in S,\quad f(v)=w.
-$$
-
-2. $f$ is $G$-equivariant on $S$:
-   
-
-$$
-\forall g\in G,\ \forall v\in S,\quad
-   f(\rho(g)v)=\sigma(g)(f(v)).
-$$
-
-3. On $S$, the kernel of $f$ is exactly $T$:
-   
-
-$$
-\forall v\in S,\quad f(v)=0 \iff v\in T.
-$$
-
-No assumption $T\le S$ is built into the definition; the kernel condition only concerns elements of $S$. The parameter $\sigma$ is explicit, the parameter $\rho$ is implicit, and $S,T$ are explicit.
-
----
-
-## D7. `GlobalTheory.JHMult.step_iff`
-
-Let $\sigma,\rho$ be representations and let $S,T\le \rho$ be subrepresentations. Then there exists an equivalence of representations
-
-$$
-\operatorname{subQuot}(S,T)\cong \sigma
-$$
-
-if and only if
-
-$$
-\operatorname{Step}(\sigma,S,T)
-$$
-
-holds.
-
-For the forward direction, an equivalence of representations from $\operatorname{subQuot}(S,T)$ to $\sigma$ is composed with the quotient map $S\to S/(S\cap T)$ and extended to a linear map $V\to W$ using `LinearMap.exists_extend`. The resulting map has the required surjectivity, equivariance, and kernel condition on $S$.
-
-For the reverse direction, a map $f$ witnessing $\operatorname{Step}(\sigma,S,T)$ is restricted to $S$. Its kernel on $S$ is $S\cap T$, and the quotient by this kernel is identified with the image of the restriction, which is all of $W$. The equivariance condition makes the resulting quotient map an intertwining map, so it gives an equivalence $\operatorname{subQuot}(S,T)\cong\sigma$.
-
----
-
-## D8. `GlobalTheory.JHMult.occurs_of_finset`
-
-Let $r$ be a natural number, let $A$ be a finite subset of $\{0,\dots,r-1\}$, and let
-
-$$
-S,T:\{0,\dots,r-1\}\to \operatorname{Subrepresentation}(\rho)
-$$
-
-be two indexed families of subrepresentations. Assume:
-
-1. $T_i\le S_i$ for every $i$;
-2. if $i<j$, then $S_i\le T_j$;
-3. for every $i\in A$, $\operatorname{Step}(\sigma,S_i,T_i)$.
-
-Then
-
-$$
-\operatorname{OccursTimes}(\sigma,\rho,|A|).
-$$
-
-The proof uses the increasing enumeration of the finite set $A$ as a strictly increasing embedding
-
-$$
-\{0,\dots,|A|-1\}\to \{0,\dots,r-1\}.
-$$
-
-Restricting the families $S,T$ along this embedding preserves the first two inequalities, and the third hypothesis gives a `Step` for every selected index. Applying `step_iff` converts these `Step` witnesses into equivalences, yielding an occurrence of $\sigma$ in $\rho$ of length $|A|$.
-
----
-
-## D9. `GlobalTheory.JHMult.occurs_zero`
-
-For any representations $\sigma$ and $\rho$,
-
-$$
-\operatorname{OccursTimes}(\sigma,\rho,0).
-$$
-
-The proof uses the empty families indexed by the empty finite type: all required inequalities and occurrence conditions are vacuous.
-
----
-
-## D10. `GlobalTheory.JHMult.step_dichotomy`
-
-Fix representations $\sigma,\rho,\rho_1,\rho_2$ on $W,V,V_1,V_2$, respectively, and intertwining maps
-
-$$
-\iota:\rho_1\to \rho,\qquad p:\rho\to\rho_2.
-$$
-
-Assume that $\sigma$ is irreducible and that the kernel of $p$ is contained in the image of $\iota$:
-
-$$
-\forall v\in V,\quad p(v)=0 \implies \exists u\in V_1,\ \iota(u)=v.
-$$
-
-Let $S,T\le \rho$ be subrepresentations with $T\le S$. If
-
-$$
-\operatorname{Step}(\sigma,S,T),
-$$
-
-then
-
-$$
-\operatorname{Step}\bigl(\sigma,\operatorname{subComap}(\iota,S),\operatorname{subComap}(\iota,T)\bigr)
+\operatorname{Step}_\sigma(\iota^{-1}S,\iota^{-1}T)
 $$
 
 or
 
 $$
-\operatorname{Step}\bigl(\sigma,\operatorname{subMap}(p,S),\operatorname{subMap}(p,T)\bigr).
+\operatorname{Step}_\sigma(\pi(S),\pi(T)).
 $$
 
-For the proof, take a linear map $f:V\to W$ witnessing $\operatorname{Step}(\sigma,S,T)$. Consider the subrepresentation $R\le \sigma$ which is the image under $f\circ\iota$ of the preimage $\operatorname{subComap}(\iota,S)$. Since $\sigma$ is irreducible, $R$ is either $0$ or the whole representation.
-
-If $R=0$, then the kernel condition on $p$ is used to show that $f|_S$ factors through $p|_S$. More precisely, if $p(v)=0$ for $v\in S$, the exactness hypothesis gives $v=\iota(u)$, and $f(v)=f(\iota(u))\in R=0$. Hence `exists_factor` gives a linear map $k$ with $k(p(v))=f(v)$ on $S$. This $k$ witnesses the second alternative, for the images under $p$.
-
-If $R$ is the whole representation, then $f\circ\iota$ directly witnesses the first alternative, for the preimages under $\iota$, using the equivariance of $f$ and $\iota$ and the kernel condition transferred through $\iota$.
-
----
-
-## D11. `GlobalTheory.JHMult.step_map`
-
-Fix representations $\sigma,\rho,\rho_1$ and an intertwining map
+*Proof.* Let $f:V\to W$ witness $\operatorname{Step}_\sigma(S,T)$. Consider
 
 $$
-\iota:\rho_1\to\rho.
+R=f\bigl(\iota(\iota^{-1}S)\bigr)\subseteq W.
 $$
 
-Assume $\iota$ is injective. Let $S,T\le \rho_1$ be subrepresentations. If
+This is a subrepresentation of $\sigma$: for $u\in\iota^{-1}S$ and $g\in G$,
 
 $$
-\operatorname{Step}(\sigma,S,T),
+f(\iota(\rho_1(g)u))=f(\rho(g)\iota(u))=\sigma(g)f(\iota(u)).
 $$
 
-then
+Since $\sigma$ is irreducible, $R=0$ or $R=W$.
+
+If $R=W$, then $f\circ\iota$ is surjective on $\iota^{-1}S$. For $u\in\iota^{-1}S$, the condition $f(\iota(u))=0$ is equivalent to $\iota(u)\in T$, hence to $u\in\iota^{-1}T$. Equivariance follows from the intertwining property of $\iota$ and condition 2 for $f$. Thus $f\circ\iota$ witnesses $\operatorname{Step}_\sigma(\iota^{-1}S,\iota^{-1}T)$.
+
+If $R=0$, then for every $v\in S$ with $\pi(v)=0$, the hypothesis $\ker\pi\subseteq\operatorname{im}\iota$ gives $u$ with $\iota(u)=v$. Since $v\in S$, we have $u\in\iota^{-1}S$, hence $f(v)=f(\iota(u))\in R=0$. Therefore $f$ vanishes on $S\cap\ker\pi$. By Lemma 1 applied to the maps $v\mapsto\pi(v)$ and $v\mapsto f(v)$ on $S$, there is a linear map $K:V_2\to W$ such that $K(\pi(v))=f(v)$ for all $v\in S$. Then $K$ witnesses $\operatorname{Step}_\sigma(\pi(S),\pi(T))$. Surjectivity follows from that of $f$ on $S$; equivariance follows from the intertwining property of $\pi$ and condition 2; the kernel condition uses $T\subseteq S$ to compare $v\in T$ with $\pi(v)\in\pi(T)$. $\square$
+
+<!-- lean: GlobalTheory.JHMult.step_map -->
+**Theorem 11 (Pushing a step forward along an injective map).** Let $\iota:\rho_1\to\rho$ be an injective intertwining map. If $\operatorname{Step}_\sigma(S,T)$ for subrepresentations $S,T\subseteq\rho_1$, then
 
 $$
-\operatorname{Step}\bigl(\sigma,\operatorname{subMap}(\iota,S),\operatorname{subMap}(\iota,T)\bigr).
+\operatorname{Step}_\sigma(\iota(S),\iota(T)).
 $$
 
-The proof takes a witnessing map $f$ on the space of $\rho_1$. Since $\iota$ is injective, if $\iota(v)=0$, then $v=0$, hence $f(v)=0$. Thus `exists_factor` applied to $\iota$ and $f$ gives a linear map $k$ on the space of $\rho$ such that $k(\iota(v))=f(v)$ for all $v$. This $k$ witnesses the `Step` condition on the images under $\iota$. Injectivity is used to transfer the kernel condition: an element of the image of $\iota$ lies in the image of $T$ exactly when its preimage lies in $T$.
+*Proof.* Let $f$ witness $\operatorname{Step}_\sigma(S,T)$. Since $\iota$ is injective, $\ker\iota=0\subseteq\ker f$. Lemma 1 gives a linear map $K:V\to W$ with $K(\iota(v))=f(v)$ for all $v\in V_1$. Then $K$ is surjective on $\iota(S)$, is equivariant there because $\iota$ is intertwining, and has kernel $\iota(T)$ on $\iota(S)$ because $\iota$ is injective and $f$ has kernel $T$ on $S$. $\square$
 
----
-
-## D12. `GlobalTheory.JHMult.step_comap`
-
-Fix representations $\sigma,\rho,\rho_2$ and an intertwining map
+<!-- lean: GlobalTheory.JHMult.step_comap -->
+**Theorem 12 (Pulling a step back along a surjective map).** Let $\pi:\rho\to\rho_2$ be a surjective intertwining map. If $\operatorname{Step}_\sigma(S,T)$ for subrepresentations $S,T\subseteq\rho_2$, then
 
 $$
-p:\rho\to\rho_2.
+\operatorname{Step}_\sigma(\pi^{-1}S,\pi^{-1}T).
 $$
 
-Assume $p$ is surjective. Let $S,T\le \rho_2$ be subrepresentations. If
+*Proof.* Let $f$ witness $\operatorname{Step}_\sigma(S,T)$. Then $f\circ\pi$ witnesses the step for the preimages. Surjectivity on $\pi^{-1}S$ uses surjectivity of $\pi$ to lift target vectors into $S$. Equivariance uses that $\pi$ is intertwining. Finally, for $v\in\pi^{-1}S$, one has $f(\pi(v))=0$ if and only if $\pi(v)\in T$, which is exactly $v\in\pi^{-1}T$. $\square$
+
+<!-- lean: GlobalTheory.JHMult.occurs_add -->
+**Theorem 13 (Additivity of occurrences across a short exact sequence).** Let $\iota:\rho_1\to\rho$ be injective, let $\pi:\rho\to\rho_2$ be surjective, and suppose $\pi(\iota(u))=0$ for all $u\in V_1$. If $\operatorname{Occ}_a(\sigma,\rho_1)$ and $\operatorname{Occ}_b(\sigma,\rho_2)$, then
 
 $$
-\operatorname{Step}(\sigma,S,T),
+\operatorname{Occ}_{a+b}(\sigma,\rho).
 $$
 
-then
+*Proof.* Take a chain $S_i,T_i$ in $\rho_1$ witnessing $\operatorname{Occ}_a$ and a chain $S'_j,T'_j$ in $\rho_2$ witnessing $\operatorname{Occ}_b$. In $\rho$, put the first $a$ subrepresentations equal to $\iota(S_i),\iota(T_i)$, and the next $b$ subrepresentations equal to $\pi^{-1}(S'_j),\pi^{-1}(T'_j)$. The step conditions hold by Theorems 11 and 12, and monotonicity gives $T\subseteq S$ within each block. For an index $i$ in the first block and $j$ in the second, the inclusion $\iota(S_i)\subseteq\pi^{-1}(T'_j)$ follows from $\pi(\iota(S_i))=0\subseteq T'_j$. The ordering inside each block is inherited from the original occurrences. Thus the combined chain witnesses $\operatorname{Occ}_{a+b}(\sigma,\rho)$. $\square$
+
+<!-- lean: GlobalTheory.JHMult.jhMult_exact -->
+**Theorem 14 (Multiplicity is additive in a short exact sequence).** Let $\sigma$ be irreducible. Let $\iota:\rho_1\to\rho$ be injective, let $\pi:\rho\to\rho_2$ be surjective, suppose $\pi\circ\iota=0$, and suppose $\ker\pi=\operatorname{im}\iota$. Then
 
 $$
-\operatorname{Step}\bigl(\sigma,\operatorname{subComap}(p,S),\operatorname{subComap}(p,T)\bigr).
+\mu_\sigma(\rho)=\mu_\sigma(\rho_1)+\mu_\sigma(\rho_2).
 $$
 
-The proof takes a witnessing map $f$ on the space of $\rho_2$ and uses $f\circ p$ as the linear map on the space of $\rho$. Surjectivity of $p$ gives surjectivity onto $S$ from the preimage of $S$. The equivariance follows from the intertwining property of $p$ and the equivariance of $f$. The kernel condition is exactly the preimage condition defining `subComap`.
+*Proof.* For the inequality $\mu_\sigma(\rho)\le \mu_\sigma(\rho_1)+\mu_\sigma(\rho_2)$, take an occurrence of size $r$ in $\rho$, with chain $S_i,T_i$. For each index $i$, Theorem 10, applied to the irreducible $\sigma$ and the exactness hypothesis $\ker\pi\subseteq\operatorname{im}\iota$, says that either the step holds after pulling back along $\iota$ or after pushing forward along $\pi$. Let $A$ be the set of indices of the first kind. Lemma 8 applied to $A$ gives an occurrence of size $|A|$ in $\rho_1$, and Lemma 8 applied to the complement of $A$ gives an occurrence of size $r-|A|$ in $\rho_2$. Hence $r\le \mu_\sigma(\rho_1)+\mu_\sigma(\rho_2)$. Taking the supremum over all $r$ gives the desired inequality.
 
----
+For the reverse inequality, let $a$ be such that $\operatorname{Occ}_a(\sigma,\rho_1)$ and let $b$ be such that $\operatorname{Occ}_b(\sigma,\rho_2)$. Theorem 13, whose hypotheses are exactly the injectivity of $\iota$, the surjectivity of $\pi$, and $\pi\circ\iota=0$, gives $\operatorname{Occ}_{a+b}(\sigma,\rho)$. Therefore $a+b\le \mu_\sigma(\rho)$. Taking suprema over $a$ and $b$ yields $\mu_\sigma(\rho_1)+\mu_\sigma(\rho_2)\le \mu_\sigma(\rho)$. $\square$
 
-## D13. `GlobalTheory.JHMult.occurs_add`
-
-Fix representations $\sigma,\rho,\rho_1,\rho_2$ and intertwining maps
-
-$$
-\iota:\rho_1\to\rho,\qquad p:\rho\to\rho_2.
-$$
-
-Assume:
-
-1. $\iota$ is injective;
-2. $p$ is surjective;
-3. $p(\iota(u))=0$ for every $u$ in the space of $\rho_1$.
-
-Let $a,b$ be natural numbers. If
+<!-- lean: GlobalTheory.JHMult.jhMult_sub_add_quot -->
+**Theorem 15 (Multiplicity of a representation and a quotient).** Let $\sigma$ be irreducible and let $S\subseteq\rho$ be a subrepresentation. Then
 
 $$
-\operatorname{OccursTimes}(\sigma,\rho_1,a)
+\mu_\sigma(\rho)=\mu_\sigma(S)+\mu_\sigma(\rho/S).
 $$
 
-and
+*Proof.* Apply Theorem 14 to the short exact sequence
 
 $$
-\operatorname{OccursTimes}(\sigma,\rho_2,b),
+0\longrightarrow S\longrightarrow \rho\longrightarrow \rho/S\longrightarrow 0,
 $$
 
-then
+where the first map is the inclusion and the second is the quotient map. The inclusion is injective, the quotient map is surjective, their composite is zero, and the kernel of the quotient map is exactly $S$. Irreducibility of $\sigma$ is precisely the hypothesis needed in Theorem 14. $\square$
+
+<!-- lean: GlobalTheory.JHMult.Step.not_le -->
+**Lemma 16 (A step is not an inclusion).** Let $\sigma$ be irreducible. If $\operatorname{Step}_\sigma(S,T)$, then $S\nsubseteq T$.
+
+*Proof.* Suppose $S\subseteq T$. Let $f$ witness the step. For every $v\in S$, the inclusion $S\subseteq T$ gives $v\in T$, so $f(v)=0$ by condition 3. Thus $f$ vanishes on all of $S$, so $f(S)=0$. But condition 1 says $f(S)=W$. Hence $W=0$. Since $\sigma$ is irreducible, it is nonzero, so $W\ne0$, a contradiction. $\square$
+
+<!-- lean: GlobalTheory.JHMult.jhMult_ne_top -->
+**Theorem 17 (Finiteness of multiplicity for finite length).** Let $\sigma$ be irreducible and suppose $\rho$ has finite length. Then
 
 $$
-\operatorname{OccursTimes}(\sigma,\rho,a+b).
+\mu_\sigma(\rho)\ne\infty.
 $$
 
-For the proof, choose occurrence data $(S_i,T_i)$ of length $a$ in $\rho_1$ and $(S'_j,T'_j)$ of length $b$ in $\rho_2$. Form new families of length $a+b$ by concatenation: the first $a$ subrepresentations are the images under $\iota$, and the last $b$ are the preimages under $p$. The inequalities $T_i\le S_i$ and the separation inequalities are checked using `subMap_mono` and `subComap_mono`. The mixed case uses $p(\iota(u))=0$, so the image under $p$ of an element of the first block lands in the zero submodule, which is contained in every $T'_j$. The `Step` conditions are transported by `step_map` on the first block and by `step_comap` on the second block. Finally `step_iff` converts these `Step` witnesses into equivalences.
-
----
-
-## D14. `GlobalTheory.JHMult.jhMult_exact`
-
-Fix representations $\sigma,\rho,\rho_1,\rho_2$ and intertwining maps
+*Proof.* Let an occurrence of size $r>0$ be given by $S_i,T_i$. For $i<j$, the defining inequalities give $S_i\subseteq T_j\subseteq S_j$. By Lemma 16 applied to the step at $j$, $S_j\nsubseteq T_j$. Hence $S_i\subsetneq S_j$. Therefore
 
 $$
-\iota:\rho_1\to\rho,\qquad p:\rho\to\rho_2.
+S_0\subsetneq S_1\subsetneq\cdots\subsetneq S_{r-1}
 $$
 
-Assume:
+is a strictly increasing chain of subrepresentations of $\rho$. Since $\rho$ has finite length, the length of such a chain is bounded by $\ell(\rho)$. Thus the possible sizes $r$ of occurrences are bounded. The multiplicity $\mu_\sigma(\rho)$ is the supremum of these sizes, so it is not $\infty$. Irreducibility of $\sigma$ was used in Lemma 16 to force the strictness of the chain; finite length was used to bound its length. $\square$
 
-1. $\sigma$ is irreducible;
-2. $\iota$ is injective;
-3. $p$ is surjective;
-4. $p(\iota(u))=0$ for every $u$ in the space of $\rho_1$;
-5. the kernel of $p$ is contained in the image of $\iota$:
-   
+<!-- lean: GlobalTheory.JHMult.jhMult_ne_zero_iff -->
+**Theorem 18 (Nonzero multiplicity equals subquotient occurrence).** For any representations $\sigma$ and $\rho$,
 
 $$
-\forall v,\quad p(v)=0 \implies \exists u,\ \iota(u)=v.
+\mu_\sigma(\rho)\ne0
 $$
 
-Then
+if and only if $\sigma$ is a subquotient of $\rho$.
 
-$$
-\operatorname{jhMult}(\sigma,\rho)
-=
-\operatorname{jhMult}(\sigma,\rho_1)
-+
-\operatorname{jhMult}(\sigma,\rho_2).
-$$
+*Proof.* Suppose first that $\mu_\sigma(\rho)\ne0$. Then the supremum defining $\mu_\sigma(\rho)$ is positive, so there is an occurrence of some size $r>0$. Taking the first index in such an occurrence and applying Theorem 7 gives a step $\operatorname{Step}_\sigma(S_0,T_0)$. The witness $f$ restricts to a surjective equivariant map $S_0\to\sigma$. Hence $\sigma$ is a quotient of the subrepresentation $S_0$ of $\rho$, so it is a subquotient of $\rho$.
 
-The proof establishes two inequalities.
-
-For the inequality
-
-$$
-\operatorname{jhMult}(\sigma,\rho)
-\le
-\operatorname{jhMult}(\sigma,\rho_1)
-+
-\operatorname{jhMult}(\sigma,\rho_2),
-$$
-
-take an occurrence of $\sigma$ in $\rho$ of length $r$, with families $S_i,T_i$. Let $A$ be the set of indices $i$ for which
-
-$$
-\operatorname{Step}\bigl(\sigma,\operatorname{subComap}(\iota,S_i),\operatorname{subComap}(\iota,T_i)\bigr)
-$$
-
-holds. On $A$, `occurs_of_finset` gives an occurrence of $\sigma$ in $\rho_1$ of length $|A|$. On the complement of $A$, `step_dichotomy` shows that the pushed-forward step
-
-$$
-\operatorname{Step}\bigl(\sigma,\operatorname{subMap}(p,S_i),\operatorname{subMap}(p,T_i)\bigr)
-$$
-
-holds; then `occurs_of_finset` gives an occurrence of $\sigma$ in $\rho_2$ of length $|A^c|$. Since $r=|A|+|A^c|$, the desired inequality follows by taking suprema.
-
-For the reverse inequality, take occurrences in $\rho_1$ and $\rho_2$ of lengths $a$ and $b$. The previous theorem `occurs_add` gives an occurrence in $\rho$ of length $a+b$, so $a+b\le \operatorname{jhMult}(\sigma,\rho)$. Taking the supremum over all such $a,b$, and using the empty occurrence of length $0$, gives
-
-$$
-\operatorname{jhMult}(\sigma,\rho_1)
-+
-\operatorname{jhMult}(\sigma,\rho_2)
-\le
-\operatorname{jhMult}(\sigma,\rho).
-$$
-
----
-
-## D15. `GlobalTheory.JHMult.jhMult_sub_add_quot`
-
-Let $\sigma$ be irreducible, let $\rho$ be a representation, and let $S\le \rho$ be a subrepresentation. Then
-
-$$
-\operatorname{jhMult}(\sigma,\rho)
-=
-\operatorname{jhMult}(\sigma,S)
-+
-\operatorname{jhMult}(\sigma,\rho/S),
-$$
-
-where the second summand is written as $\operatorname{jhMult}(\sigma,\operatorname{subQuot}(\top,S))$, i.e. the quotient of $\rho$ by $S$.
-
-The proof applies the exactness theorem `jhMult_exact` to the exact sequence
-
-$$
-0\to S\to \rho\to \rho/S\to 0.
-$$
-
-The inclusion map $S\to\rho$ is injective and intertwining. The quotient map $\rho\to\rho/S$ is surjective and intertwining. The composition of the inclusion followed by the quotient map is zero. The kernel of the quotient map is exactly $S$, which is the image of the inclusion. Thus all hypotheses of `jhMult_exact` are satisfied.
-
----
-
-## D16. `GlobalTheory.JHMult.Step.not_le`
-
-Let $\sigma$ be irreducible, let $S,T\le \rho$ be subrepresentations, and suppose
-
-$$
-\operatorname{Step}(\sigma,S,T).
-$$
-
-Then
-
-$$
-\neg (S\le T).
-$$
-
-The proof argues by contradiction. If $S\le T$, take a witnessing linear map $f$ for the `Step` condition. For any $w\in W$, surjectivity gives $v\in S$ with $f(v)=w$. Since $S\le T$, we have $v\in T$. The kernel condition then gives $f(v)=0$, so $w=0$. Hence every element of $W$ is zero, so the subrepresentation lattice of $\sigma$ has bottom equal to top. This contradicts the nontriviality part of irreducibility of $\sigma$.
-
----
-
-## D17. `GlobalTheory.JHMult.jhMult_ne_top`
-
-Let $\sigma$ be irreducible and suppose $\rho$ has finite length, in the sense of `GlobalTheory.SmGL.HasFiniteLength`. Then
-
-$$
-\operatorname{jhMult}(\sigma,\rho)\ne \top.
-$$
-
-The proof uses the fact that $\rho$, regarded as a module over the monoid algebra, has finite module length $L$. Hence $L\ne\top$. For an occurrence of $\sigma$ in $\rho$ of length $r$, the case $r=0$ is trivial. If $r=n+1$, the subrepresentations $S_i$ form a strictly increasing chain: for $i<j$,
-
-$$
-S_i\le T_j\le S_j,
-$$
-
-and $S_j\not\le T_j$ by `Step.not_le`, so $S_i<S_j$. Thus the chain has length $n$, and the general bound on lengths of strictly increasing series in a finite-length module gives $n\le L$. Therefore
-
-$$
-r=n+1\le L+1.
-$$
-
-Taking the supremum over all occurrences shows
-
-$$
-\operatorname{jhMult}(\sigma,\rho)\le L+1,
-$$
-
-and $L+1\ne\top$, so $\operatorname{jhMult}(\sigma,\rho)\ne\top$.
-
----
-
-## D18. `GlobalTheory.JHMult.jhMult_ne_zero_iff`
-
-For any representations $\sigma,\rho$,
-
-$$
-\operatorname{jhMult}(\sigma,\rho)\ne 0
-\iff
-\operatorname{IsSubquotient}(\sigma,\rho).
-$$
-
-Here `IsSubquotient` is the reference notion: $\sigma$ is a subquotient of $\rho$ if there exists a subrepresentation $S\le \rho$ and a surjective intertwining map $S\to\sigma$.
-
-For the forward direction, suppose $\operatorname{jhMult}(\sigma,\rho)\ne 0$ but $\sigma$ is not a subquotient of $\rho$. Consider any occurrence of $\sigma$ in $\rho$ of positive length $r=n+1$. At index $0$, `step_iff` gives a `Step` witness for $\sigma,S_0,T_0$. The witnessing linear map restricted to $S_0$ is surjective onto the space of $\sigma$ and intertwining, so $S_0$ has $\sigma$ as a quotient. This makes $\sigma$ a subquotient of $\rho$, a contradiction. Hence every occurrence has length $0$, so the supremum defining $\operatorname{jhMult}(\sigma,\rho)$ is $0$, contradicting nonzero multiplicity.
-
-For the reverse direction, assume $\sigma$ is a subquotient of $\rho$. Choose a subrepresentation $S\le\rho$ and a surjective intertwining map $f:S\to\sigma$. Let $\iota:S\to\rho$ be the inclusion. The map $f$ witnesses
-
-$$
-\operatorname{Step}(\sigma,\top,\ker f)
-$$
-
-on $S$, where $\top$ is the whole representation $S$ and $\ker f$ is the kernel subrepresentation. Since $\iota$ is injective, `step_map` gives
-
-$$
-\operatorname{Step}\bigl(\sigma,\operatorname{subMap}(\iota,\top),\operatorname{subMap}(\iota,\ker f)\bigr)
-$$
-
-in $\rho$. Applying `step_iff` produces an occurrence of $\sigma$ in $\rho$ of length $1$. Therefore $1\le \operatorname{jhMult}(\sigma,\rho)$, so the multiplicity is nonzero.
+Conversely, suppose $\sigma$ is a subquotient of $\rho$. Then there is a subrepresentation $S\subseteq\rho$ and a surjective intertwining map $q:S\to\sigma$. On $S$, the map $q$ witnesses a step from the whole subrepresentation $S$ to its kernel $K=\ker q$, because $q(S)=\sigma$, $q$ is equivariant, and $q(v)=0$ exactly when $v\in K$. The inclusion $S\hookrightarrow\rho$ is injective, so Theorem 11 pushes this step forward to a step in $\rho$. Thus $\operatorname{Occ}_1(\sigma,\rho)$ holds. Hence $\mu_\sigma(\rho)\ge1$, and in particular $\mu_\sigma(\rho)\ne0$. $\square$

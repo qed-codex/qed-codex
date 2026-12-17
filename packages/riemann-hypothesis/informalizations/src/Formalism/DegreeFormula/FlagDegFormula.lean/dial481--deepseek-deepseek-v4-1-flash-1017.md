@@ -1,286 +1,144 @@
 ---
 module: "src/Formalism/DegreeFormula/FlagDegFormula.lean"
-declarations: ["Formalism.DegreeFormula.dimFl", "Formalism.DegreeFormula.linRoot", "Formalism.DegreeFormula.weylProd"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "2a06ceaed0c968f53e8ef4bd0a3573815c3baaa35875ac4268d138cd68261d11", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 13, "undecided": 10, "verified": 3, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in a noncomputable section and works in the namespace `Formalism.DegreeFormula`. It opens `MvPolynomial`, so `C`, `X`, `rename`, `coeff`, `esymm`, and `IsHomogeneous` refer to the corresponding multivariate-polynomial operations.
+The central object of this module is a real-valued degree functional on polynomials in variables indexed by a finite set of “blocks” and a finite position set of size $N$. The module states—without proving them—seven named propositions about this functional. The main proposition, recorded as the flag degree formula, predicts that the value of this functional on powers of a negative linear form is a factorial times a Weyl-type product. The remaining six propositions isolate structural properties of the degree functional: antisymmetry under swapping variables within a block, annihilation by positive power sums and by positive-degree elementary symmetric polynomials, a normalization at a distinguished monomial, multiplicativity over disjoint unions of blocks, and vanishing on homogeneous polynomials whose total degree differs from the dimension parameter.
 
-All type parameters appearing in the declarations are types in Lean’s `Type` (the zero universe), not arbitrary universe-polymorphic types. Throughout, `ι` and `κ` denote such types, `Fin N` is the type of natural numbers less than `N`, and polynomials have real coefficients. For a finite index type `ι`, polynomials in `MvPolynomial (ι × Fin N) ℝ` are polynomials over `ℝ` whose variables are indexed by pairs `(τ,i)` with `τ : ι` and `i : Fin N`. I write `X_{(τ,i)}` for the variable indexed by `(τ,i)`, and `C(r)` for the constant polynomial with value `r`.
-
-The assumptions `Fintype ι`, `DecidableEq ι`, and their analogues for `κ` are instance arguments. The sign of a permutation is its integer sign, cast to `ℝ` when used in real formulas. Natural subtraction is truncated subtraction, and natural division is division in `ℕ`.
-
-## D1. `Formalism.DegreeFormula.dimFl`
-
-Defines a natural number. Explicit parameters: a type `ι : Type` and a natural number `N : ℕ`. Implicit assumption: `Fintype ι`. The value is
+<!-- lean: Formalism.DegreeFormula.dimFl -->
+**Definition 1 (Dimension parameter).** Let $I$ be a finite set and let $N$ be a natural number. The dimension parameter is
 
 $$
-\operatorname{card}(\iota)\cdot \frac{N(N-1)}2,
+d_{I,N}=|I|\cdot \frac{N(N-1)}{2}.
 $$
 
-where the subtraction and division are those of `ℕ`.
-
-## D2. `Formalism.DegreeFormula.permExp`
-
-Defines a finitely supported exponent vector. Implicit parameters: a type `ι : Type` and a natural number `N : ℕ`; implicit assumption: `Fintype ι`. Explicit parameter: a function
+<!-- lean: Formalism.DegreeFormula.permExp -->
+**Definition 2 (Permutation exponent).** For each block $r\in I$, let $\sigma_r$ be a permutation of the position set $\{0,\dots,N-1\}$. The associated exponent vector $e_\sigma$ on $I\times\{0,\dots,N-1\}$ is defined by
 
 $$
-\sigma : \iota \to \operatorname{Equiv.Perm}(\operatorname{Fin} N),
+e_\sigma(r,a)=N-1-\sigma_r(a),
 $$
 
-assigning to each `τ : ι` a permutation of `Fin N`.
+where $\sigma_r(a)$ is regarded as a natural number. Equivalently, the exponent of the variable in block $r$ and position $a$ is the number of positions strictly above $\sigma_r(a)$.
 
-The result is the finitely supported function
-
-$$
-\iota\times \operatorname{Fin}N \to \mathbb{N}
-$$
-
-which sends `(τ,i)` to
+<!-- lean: Formalism.DegreeFormula.degFl -->
+**Definition 3 (Degree functional).** Let $z_{r,a}$ denote the real variable indexed by a block $r\in I$ and a position $a\in\{0,\dots,N-1\}$. For a real polynomial $P$ in these variables, define
 
 $$
-N-1-\bigl(\sigma(\tau)(i)\bigr),
-$$
-
-where the value of the permutation is regarded as a natural number. Since the domain is finite, this function is automatically finitely supported; the definition uses the canonical equivalence between functions on a finite type and finitely supported functions.
-
-## D3. `Formalism.DegreeFormula.degFl`
-
-Defines a real number from a finite type, a natural number, and a polynomial. Explicit parameters: a type `ι : Type`, a natural number `N : ℕ`, and a polynomial
-
-$$
-P : \operatorname{MvPolynomial}(\iota\times \operatorname{Fin}N)\,\mathbb{R}.
-$$
-
-Implicit assumptions: `Fintype ι` and `DecidableEq ι`.
-
-Let $d=\operatorname{dimFl}(\iota,N)$. Then
-
-$$
-\operatorname{degFl}(\iota,N,P)
+D_{I,N}(P)
 =
-(-1)^d
-\sum_{\sigma : \iota \to \operatorname{Perm}(\operatorname{Fin}N)}
-\left(\prod_{\tau : \iota} \operatorname{sign}(\sigma(\tau))\right)
-\cdot \operatorname{coeff}\bigl(P,\operatorname{permExp}(\sigma)\bigr).
+(-1)^{d_{I,N}}
+\sum_{\sigma:I\to \operatorname{Sym}(\{0,\dots,N-1\})}
+\left(\prod_{r\in I}\operatorname{sgn}(\sigma_r)\right)
+[z^{e_\sigma}]P,
 $$
 
-Here each permutation sign is regarded as a real number, and $\operatorname{coeff}(P,\operatorname{permExp}(\sigma))$ is the real coefficient of the monomial whose exponent vector is `permExp σ`. The sum is finite because `ι` and `Fin N` are finite.
+where the sum runs over all families of permutations $\sigma=(\sigma_r)_{r\in I}$, and $[z^{e_\sigma}]P$ is the coefficient of the monomial with exponent vector $e_\sigma$.
 
-## D4. `Formalism.DegreeFormula.linRoot`
-
-Defines a polynomial. Implicit parameters: a type `ι : Type` and a natural number `N : ℕ`; implicit assumption: `Fintype ι`. Explicit parameter:
-
-$$
-\lambda : \iota \to \operatorname{Fin}N \to \mathbb{R}.
-$$
-
-The result is the polynomial
+<!-- lean: Formalism.DegreeFormula.linRoot -->
+**Definition 4 (Linear form).** For a real array $\lambda=(\lambda_{r,a})$ indexed by $I\times\{0,\dots,N-1\}$, define the negative linear form
 
 $$
--\sum_{(τ,i) : \iota\times \operatorname{Fin}N}
-C(\lambda(τ,i))\, X_{(τ,i)}.
-$$
-
-Equivalently, it is the linear form
-
-$$
--\sum_{τ : \iota}\sum_{i : \operatorname{Fin}N}
-\lambda(τ,i) X_{(τ,i)}.
-$$
-
-No `DecidableEq ι` assumption is required.
-
-## D5. `Formalism.DegreeFormula.flagDeg`
-
-Defines a real number. Explicit parameters: a type `ι : Type`, a natural number `N : ℕ`, and a function
-
-$$
-\lambda : \iota \to \operatorname{Fin}N \to \mathbb{R}.
-$$
-
-Implicit assumptions: `Fintype ι` and `DecidableEq ι`.
-
-It is defined by
-
-$$
-\operatorname{flagDeg}(\iota,N,\lambda)
+L_\lambda
 =
-\operatorname{degFl}\bigl(\iota,N,(\operatorname{linRoot}\lambda)^{\operatorname{dimFl}(\iota,N)}\bigr).
+-\sum_{r\in I}\sum_{a=0}^{N-1}\lambda_{r,a}z_{r,a}.
 $$
 
-The exponent is the natural number `dimFl ι N`.
-
-## D6. `Formalism.DegreeFormula.weylProd`
-
-Defines a real number. Implicit parameters: a type `ι : Type` and a natural number `N : ℕ`; implicit assumption: `Fintype ι`. Explicit parameter:
+<!-- lean: Formalism.DegreeFormula.flagDeg -->
+**Definition 5 (Flag degree).** For the same data $I,N,\lambda$, the flag degree is
 
 $$
-\lambda : \iota \to \operatorname{Fin}N \to \mathbb{R}.
+F_{I,N}(\lambda)=D_{I,N}\!\left(L_\lambda^{\,d_{I,N}}\right).
 $$
 
-The value is the finite product over `τ : ι`, `i : Fin N`, and `k : Fin N` of the factor
+<!-- lean: Formalism.DegreeFormula.weylProd -->
+**Definition 6 (Weyl product).** For a real array $\lambda=(\lambda_{r,a})$, define
 
 $$
-\begin{cases}
-\dfrac{\lambda(τ,i)-\lambda(τ,k)}{(k:\mathbb{R})-(i:\mathbb{R})}, & \text{if } i<k,\\[1ex]
-1, & \text{otherwise}.
-\end{cases}
-$$
-
-The product is taken first over `τ`, then over `i`, then over `k`.
-
-## D7. `Formalism.DegreeFormula.FlagDegFormula`
-
-Defines a proposition, with no explicit parameters. It states that for every type `ι : Type` with `Fintype ι` and `DecidableEq ι`, every natural number `N`, and every function
-
-$$
-\lambda : \iota \to \operatorname{Fin}N \to \mathbb{R},
-$$
-
-one has
-
-$$
-\operatorname{flagDeg}(\iota,N,\lambda)
+W_{I,N}(\lambda)
 =
-(\operatorname{dimFl}(\iota,N))! \cdot \operatorname{weylProd}(\lambda),
+\prod_{r\in I}\prod_{0\le a<b<N}
+\frac{\lambda_{r,a}-\lambda_{r,b}}{b-a}.
 $$
 
-where the factorial is cast to a real number. This declaration defines the proposition; it does not assert or prove it in this module.
+The inner product is over all ordered pairs of positions $a<b$.
 
-## D8. `Formalism.DegreeFormula.DegFlAnti`
-
-Defines a proposition, with no explicit parameters. It states that for every type `ι : Type` with `Fintype ι` and `DecidableEq ι`, every natural number `N`, every `τ : ι`, every `a b : Fin N`, and every polynomial
-
-$$
-P : \operatorname{MvPolynomial}(\iota\times \operatorname{Fin}N)\,\mathbb{R},
-$$
-
-if $a\ne b$, then
+<!-- lean: Formalism.DegreeFormula.FlagDegFormula -->
+**Definition 7 (Flag degree formula).** The flag degree formula is the proposition that for every finite set $I$, every natural number $N$, and every real array $\lambda=(\lambda_{r,a})$,
 
 $$
-\operatorname{degFl}\left(\iota,N,\operatorname{rename}(\varphi,P)\right)
+F_{I,N}(\lambda)
 =
--\operatorname{degFl}(\iota,N,P),
+d_{I,N}!\; W_{I,N}(\lambda),
 $$
 
-where $\varphi : \iota\times \operatorname{Fin}N \to \iota\times \operatorname{Fin}N$ is defined by
+where $d_{I,N}!$ is regarded as a real scalar.
+
+<!-- lean: Formalism.DegreeFormula.DegFlAnti -->
+**Definition 8 (Antisymmetry).** Let $r\in I$ and let $a,b\in\{0,\dots,N-1\}$ be distinct. Let $T_{r,a,b}$ be the variable substitution that swaps $z_{r,a}$ and $z_{r,b}$ and fixes every other variable. The antisymmetry property is the assertion that for every real polynomial $P$,
 
 $$
-\varphi(x)=
-\begin{cases}
-(x_1,\operatorname{swap}(a,b)(x_2)), & \text{if } x_1=τ,\\
-x, & \text{otherwise}.
-\end{cases}
-$$
-
-Thus $\operatorname{rename}(\varphi,P)$ is obtained from `P` by swapping the two variables indexed by `a` and `b` in the block `τ`, and fixing all other variables.
-
-## D9. `Formalism.DegreeFormula.DegFlPowerSum`
-
-Defines a proposition, with no explicit parameters. It states that for every type `ι : Type` with `Fintype ι` and `DecidableEq ι`, every natural number `N`, every `τ : ι`, every natural number `k`, and every polynomial
-
-$$
-P : \operatorname{MvPolynomial}(\iota\times \operatorname{Fin}N)\,\mathbb{R},
-$$
-
-if $1\le k$, then
-
-$$
-\operatorname{degFl}\left(\iota,N,
-\left(\sum_{i:\operatorname{Fin}N} X_{(τ,i)}^{\,k}\right)\cdot P
-\right)=0.
-$$
-
-Here the sum is the power sum of the `k`-th powers of the variables in the block `τ`.
-
-## D10. `Formalism.DegreeFormula.DegFlPoint`
-
-Defines a proposition, with no explicit parameters. It states that for every type `ι : Type` with `Fintype ι` and `DecidableEq ι`, and every natural number `N`,
-
-$$
-\operatorname{degFl}\left(\iota,N,
-\prod_{x:\iota\times \operatorname{Fin}N}
-(-X_x)^{\,N-1-(x_2:\mathbb{N})}
-\right)=1.
-$$
-
-The product is over all variables indexed by pairs in `ι × Fin N`, and the exponent uses the second coordinate cast to `ℕ`.
-
-## D11. `Formalism.DegreeFormula.DegFlMul`
-
-Defines a proposition, with no explicit parameters. It states that for every type `ι : Type` with `Fintype ι` and `DecidableEq ι`, every type `κ : Type` with `Fintype κ` and `DecidableEq κ`, every natural number `N`, every polynomial
-
-$$
-P : \operatorname{MvPolynomial}(\iota\times \operatorname{Fin}N)\,\mathbb{R},
-$$
-
-and every polynomial
-
-$$
-Q : \operatorname{MvPolynomial}(\kappa\times \operatorname{Fin}N)\,\mathbb{R},
-$$
-
-one has
-
-$$
-\operatorname{degFl}\left(\iota\oplus\kappa,N,
-\operatorname{rename}(f,P)\cdot \operatorname{rename}(g,Q)
-\right)
+D_{I,N}\!\left(T_{r,a,b}P\right)
 =
-\operatorname{degFl}(\iota,N,P)\cdot \operatorname{degFl}(\kappa,N,Q),
+-D_{I,N}(P).
 $$
 
-where
+<!-- lean: Formalism.DegreeFormula.DegFlPowerSum -->
+**Definition 9 (Power-sum annihilation).** The power-sum annihilation property is the proposition that for every finite set $I$, every natural number $N$, every block $r\in I$, every integer $m\ge 1$, and every real polynomial $P$,
 
 $$
-f(\tau,i)=(\operatorname{inl}\tau,i)
+D_{I,N}\!\left(\left(\sum_{a=0}^{N-1}z_{r,a}^{m}\right)P\right)=0.
 $$
 
-for $(\tau,i):\iota\times \operatorname{Fin}N$, and
+<!-- lean: Formalism.DegreeFormula.DegFlPoint -->
+**Definition 10 (Normalization).** The distinguished monomial is
 
 $$
-g(\upsilon,i)=(\operatorname{inr}\upsilon,i)
+\prod_{r\in I}\prod_{a=0}^{N-1}(-z_{r,a})^{N-1-a},
 $$
 
-for $(\upsilon,i):\kappa\times \operatorname{Fin}N$. Thus the two polynomials are placed into the two disjoint blocks of variables determined by the sum type `ι ⊕ κ`.
-
-## D12. `Formalism.DegreeFormula.DegFlEsymm`
-
-Defines a proposition, with no explicit parameters. It states that for every type `ι : Type` with `Fintype ι` and `DecidableEq ι`, every natural number `N`, every `τ : ι`, every natural number `k`, and every polynomial
+with exponents running from $N-1$ down to $0$. The normalization property is
 
 $$
-P : \operatorname{MvPolynomial}(\iota\times \operatorname{Fin}N)\,\mathbb{R},
+D_{I,N}\!\left(\prod_{r\in I}\prod_{a=0}^{N-1}(-z_{r,a})^{N-1-a}\right)=1.
 $$
 
-if $1\le k$, then
+<!-- lean: Formalism.DegreeFormula.DegFlMul -->
+**Definition 11 (Multiplicativity over disjoint unions).** Let $I$ and $J$ be finite sets. For a real polynomial $P$ in the variables with block indices in $I$, let $P^{\mathrm{left}}$ be its image in the variables with block indices in the disjoint union $I\sqcup J$, using the left inclusion $I\to I\sqcup J$. Similarly, for a real polynomial $Q$ in the variables with block indices in $J$, let $Q^{\mathrm{right}}$ be its image using the right inclusion $J\to I\sqcup J$. The multiplicativity property is
 
 $$
-\operatorname{degFl}\left(\iota,N,
-\operatorname{rename}(i\mapsto(τ,i),\, \operatorname{esymm}(\operatorname{Fin}N,\mathbb{R},k))\cdot P
-\right)=0.
+D_{I\sqcup J,N}\!\left(P^{\mathrm{left}}Q^{\mathrm{right}}\right)
+=
+D_{I,N}(P)\,D_{J,N}(Q).
 $$
 
-Here $\operatorname{esymm}(\operatorname{Fin}N,\mathbb{R},k)$ is the elementary symmetric polynomial of degree `k` in the `N` variables indexed by `Fin N`, and the renaming sends the variable indexed by `i` to the variable indexed by `(τ,i)`.
-
-## D13. `Formalism.DegreeFormula.DegFlHomog`
-
-Defines a proposition, with no explicit parameters. It states that for every type `ι : Type` with `Fintype ι` and `DecidableEq ι`, every natural number `N`, every natural number `d`, and every polynomial
+<!-- lean: Formalism.DegreeFormula.DegFlEsymm -->
+**Definition 12 (Elementary-symmetric annihilation).** For $r\in I$ and $k\ge 1$, let
 
 $$
-P : \operatorname{MvPolynomial}(\iota\times \operatorname{Fin}N)\,\mathbb{R},
+E_{r,k}
+=
+\sum_{\substack{S\subseteq\{0,\dots,N-1\}\\ |S|=k}}
+\prod_{a\in S}z_{r,a}
 $$
 
-if `P` is homogeneous of degree `d` and $d\ne \operatorname{dimFl}(\iota,N)$, then
+be the elementary symmetric polynomial of degree $k$ in the variables of block $r$. The elementary-symmetric annihilation property is the proposition that for every finite set $I$, every natural number $N$, every $r\in I$, every $k\ge 1$, and every real polynomial $P$,
 
 $$
-\operatorname{degFl}(\iota,N,P)=0.
+D_{I,N}\!\left(E_{r,k}P\right)=0.
+$$
+
+<!-- lean: Formalism.DegreeFormula.DegFlHomog -->
+**Definition 13 (Homogeneity vanishing).** The homogeneity vanishing property is the proposition that for every finite set $I$, every natural number $N$, every natural number $h$, and every real polynomial $P$ that is homogeneous of total degree $h$ with $h\neq d_{I,N}$,
+
+$$
+D_{I,N}(P)=0.
 $$

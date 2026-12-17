@@ -1,23 +1,41 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/CharacterTheory/IsAbelianByPrimePowerGroupSubgroupStatement.lean"
-declarations: ["GlobalTheory.T.isAbelianByPrimePowerGroup_subgroup"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "51ce57c7b571b5822e5fa1d920ed50181405e0ee88aae1cb8907fdb4f780d4cd", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module opens the namespace `GlobalTheory.BI`, so the unqualified predicate name `AbByP` used in the declaration refers to `GlobalTheory.BI.AbByP`. The single theorem is placed in the namespace `GlobalTheory.T`.
+The main result is that the property of being abelian by a prime power passes to arbitrary subgroups. The central idea is simple: if a group has a normal abelian subgroup whose cosets carry only prime-power order behavior, then intersecting that subgroup with a given subgroup produces the required normal abelian subgroup inside the subgroup.
 
-There are no ambient variables, hypotheses, notations, or definitions introduced before the theorem. The type `G` in the theorem is a type in `Type` (the ordinary universe, not an arbitrary universe). The subgroup `T` is a subgroup of `G`, and the subtype `↥T` is also a type in `Type`. A `maxHeartbeats` option of 1,000,000 is set for the theorem’s elaboration; this has no mathematical content.
+A group $H$ is abelian-by-prime-power if there exist a prime $q$ and a normal subgroup $N$ of $H$ such that $N$ is abelian and
 
-## D1. `GlobalTheory.T.isAbelianByPrimePowerGroup_subgroup`
+$$
+\forall h\in H,\ \exists m\in\mathbb N,\quad h^{q^m}\in N.
+$$
 
-For every type $G$ in `Type`, every group structure on $G$, and every subgroup $T$ of $G$, if `GlobalTheory.BI.AbByP G` holds, then `GlobalTheory.BI.AbByP ↥T` holds. Here $↥T$ is the subtype of elements of $G$ lying in $T$, equipped with the group structure inherited from $G$. The group structure on $G$ is an instance-implicit parameter; the type $G$, the subgroup $T$, and the hypothesis `GlobalTheory.BI.AbByP G` are explicit parameters. There are no other hypotheses.
+Thus the prime $q$ is fixed, while the exponent $m$ may depend on the element $h$.
 
-The proof is a direct application of the earlier theorem `GlobalTheory.BI.AbByP.subgroup`, which states exactly that for any group $G$ and subgroup $T$, `GlobalTheory.BI.AbByP G` implies `GlobalTheory.BI.AbByP ↥T`. The proof introduces the group, the subgroup, and the given hypothesis, then applies that subgroup theorem. The alternative `exact` and `apply` branches in the source are different ways of expressing the same direct application; no other earlier declarations are used.
+<!-- lean: GlobalTheory.T.isAbelianByPrimePowerGroup_subgroup -->
+**Theorem.** Let $G$ be a group and let $T$ be a subgroup of $G$. If $G$ is abelian-by-prime-power, then $T$, with the group operation inherited from $G$, is abelian-by-prime-power.
+
+**Proof.** Suppose $p$ is a prime and $A$ is a normal abelian subgroup of $G$ witnessing that $G$ is abelian-by-prime-power. Thus every element of $G$ has some $p^k$-th power in $A$. Let
+
+$$
+B=A\cap T.
+$$
+
+Then $B$ is a subgroup of $T$.
+
+First, $B$ is normal in $T$. Indeed, take $t\in T$ and $b\in B$. Since $b\in A$ and $A$ is normal in $G$, while $t\in T\subseteq G$, we have $tbt^{-1}\in A$. Also $t,b\in T$, and $T$ is a subgroup, so $tbt^{-1}\in T$. Hence $tbt^{-1}\in A\cap T=B$.
+
+Second, $B$ is abelian. If $x,y\in B$, then $x,y\in A$, and since $A$ is abelian, $xy=yx$.
+
+Finally, let $t\in T$. Since $t\in G$, the defining property of $G$ gives some $k\in\mathbb N$ such that $t^{p^k}\in A$. Because $t\in T$ and $T$ is a subgroup, $t^{p^k}\in T$. Therefore $t^{p^k}\in A\cap T=B$.
+
+Thus the same prime $p$ and the normal abelian subgroup $B$ of $T$ witness that $T$ is abelian-by-prime-power. This proves the theorem.
