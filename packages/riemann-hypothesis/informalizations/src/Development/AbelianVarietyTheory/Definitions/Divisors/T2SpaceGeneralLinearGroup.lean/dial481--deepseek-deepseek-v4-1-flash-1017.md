@@ -174,7 +174,8 @@ $$
 \nu_J(J)=\lambda(J)^{-1}\lambda(J)=1.
 $$
 
-If a Haar measure $\mu$ satisfies $\mu(J)=1$, then $\mu=\nu_J$. Indeed, any two Haar measures are positive scalar multiples; evaluating at $J$ shows the scalar must be $1$.
+<!-- lean: GlobalTheory.SplitFlip.eq_haarVol -->
+If a Haar measure $\mu$ on $G$ satisfies $\mu(J)=1$ (for an open subgroup $J\le K$), then $\mu=\nu_J$. Indeed, since $\nu_J$ is a Haar measure, $\mu$ is a positive scalar multiple of $\nu_J$; evaluating at $J$ and using $\nu_J(J)=1$ shows the scalar must be $1$.
 
 <!-- lean: GlobalTheory.SplitFlip.isHaarMeasure_haarVol_KO -->
 In particular, taking $J=K$, the normalized measure $\nu_K$ is a Haar measure on $G$, since $K$ is open and $K\subseteq K$.

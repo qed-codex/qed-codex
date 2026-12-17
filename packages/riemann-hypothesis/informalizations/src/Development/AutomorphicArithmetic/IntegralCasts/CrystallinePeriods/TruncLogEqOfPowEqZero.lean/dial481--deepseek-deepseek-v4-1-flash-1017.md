@@ -82,6 +82,11 @@ $$
 B_{\mathrm{dR}}^+=\varprojlim_{n\ge0} A_{\inf}[1/p]/\mathfrak k^n.
 $$
 
+<!-- lean: Reformulated.AutPerF.BdRPlus.eq_bDeRhamPlus -->
+**Lemma 11a.** The ring $B_{\mathrm{dR}}^+$ coincides identically with the standard de Rham period ring $\mathbb B_{\mathrm{dR}}^+(R)$ constructed as the completion of $W(T)[1/p]$ along the kernel of the localized Fontaine theta map.
+
+*Proof.* Both rings are defined as the $\mathfrak k$-adic completion of $A_{\inf}[1/p]=W(T)[1/p]$ with respect to $\mathfrak k=\ker(\theta_{A[1/p]})$, so they are equal by definition.
+
 <!-- lean: Reformulated.AutPerF.BdRPlus.eval -->
 **Definition 12.** For each $n\ge0$, let $\operatorname{ev}_n\colon B_{\mathrm{dR}}^+\to A_{\inf}[1/p]/\mathfrak k^n$ be the canonical projection from the completion to the $n$-th quotient.
 

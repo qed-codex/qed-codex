@@ -204,7 +204,8 @@ If $|I|\ge 2$, then $L_I$ has length at least $2$, degree $a$, and all entries c
 
 ## Orthogonality
 
-_Lemma 18 (Degree-zero emptiness)._ If $L$ is a list of cuspidal entries and $\deg L=0$, then $L$ is empty. If $L=(d,\chi)::M$, cuspidality gives $d>0$, so $\deg L\ge d>0$, a contradiction.
+<!-- lean: GlobalTheory.GLq.IpCuspProd.eq_nil_of_degL -->
+**Lemma 18 (Degree-zero emptiness).** If $L$ is a list of cuspidal entries and $\deg L=0$, then $L$ is empty. If $L=(d,\chi)::M$, cuspidality gives $d>0$, so $\deg L=d+\deg M\ge d>0$, contradicting $\deg L=0$.
 
 <!-- lean: GlobalTheory.GLq.IpCuspProd.finiteRing_sq_sub_mul_sq_eq_of_card -->
 **Theorem 19 (Orthogonality for two cuspidal lists).** Let $L$ and $L'$ be lists of cuspidal entries with

@@ -33,6 +33,13 @@ A function \(\chi:G\to\mathbb{C}\) is called irreducible if it is the character 
 
 Unless otherwise stated, \(G\) is a finite group in this section. In §1.3, the pushforward definition applies to any homomorphism \(\varphi:A\to G\) from a finite group \(A\) to an arbitrary group \(G\), while the subsequent multiplicativity and trace results take \(G\) to be finite as well.
 
+**Lemma (basis expansion).** Every element \(E\in\mathbb{C}[G]\) equals the finite sum of its single-element terms:
+\[
+E=\sum_{h\in G} E_h\,h.
+\]
+
+**Proof.** For any \(y\in G\), the coefficient of the right-hand side at \(y\) is \(\sum_{h\in G} E_h\,\delta_{h,y}=E_y\). Since elements of \(\mathbb{C}[G]\) are determined by their coefficients, the equality holds. \(\square\)
+
 ### 1.1 Idempotent vanishing
 
 **Lemma (idempotent vanishing).** Let \(D\in\mathbb{C}[G]\) satisfy \(D^2=D\). If the coefficient \(D_1\) of the identity is zero, then \(D=0\).

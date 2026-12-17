@@ -137,6 +137,8 @@ Reassembling the scalar part and checking the four equality cases gives the disp
 
 ## 4. Vanishing on repeated rows or columns
 
+**Lemma (elements equal to their negation vanish).** Let \(A\) be a complex algebra and let \(x\in A\). If \(x=-x\), then \(x=0\). Indeed, \(2x=x+x=-x+x=0\), and multiplying by the scalar \(2^{-1}\in\mathbb C\) gives \(x=2^{-1}(2x)=0\).
+
 **Lemma (transposition invariance).** If \(f\) is a function on a set and \(p,s\) are points with \(f(p)=f(s)\), then
 \[
 f\circ \operatorname{swap}(p,s)=f,

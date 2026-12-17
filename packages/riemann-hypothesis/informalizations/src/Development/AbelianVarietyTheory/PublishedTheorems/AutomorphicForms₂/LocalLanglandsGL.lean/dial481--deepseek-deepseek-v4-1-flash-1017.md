@@ -317,8 +317,17 @@ $$
 
 Theorem 4 gives $(|\cdot|_K^s)\circ a=\mathrm{unr}_W(q_w^s)$, so the right side is precisely the Tate twist $r(x)(s)$. ∎
 
+<!-- lean: GlobalTheory.LocLanglands.Laws.eq_iff -->
+**Theorem 7 (Equality of images characterizes equivalence).** If $r$ satisfies the local Langlands laws, then for every $n\ge0$ and every pair of irreducible smooth representations $\pi,\pi'$ of $\mathrm{GL}_n(K)$,
+
+$$
+r(\mathrm{cl}\pi)=r(\mathrm{cl}\pi') \iff \pi\cong \pi'.
+$$
+
+*Proof.* Since $r$ is bijective (and in particular injective), $r(\mathrm{cl}\pi)=r(\mathrm{cl}\pi')$ holds if and only if $\mathrm{cl}(\pi)=\mathrm{cl}(\pi')$ in $\mathrm{Irr}(K)$. By definition of $\mathrm{Irr}(K)$, two irreducible smooth representations of $\mathrm{GL}_n(K)$ represent the same class if and only if they are equivalent. ∎
+
 <!-- lean: GlobalTheory.LocLanglands.Laws.exists_rep -->
-**Theorem 7 (Surjectivity with prescribed dimension).** If $r$ satisfies the local Langlands laws, then for every $y\in\mathcal{WD}$ there exists an irreducible representation $\pi$ of $\mathrm{GL}_{\dim y}(K)$ such that
+**Theorem 8 (Surjectivity with prescribed dimension).** If $r$ satisfies the local Langlands laws, then for every $y\in\mathcal{WD}$ there exists an irreducible representation $\pi$ of $\mathrm{GL}_{\dim y}(K)$ such that
 
 $$
 r(\mathrm{cl}\pi)=y.

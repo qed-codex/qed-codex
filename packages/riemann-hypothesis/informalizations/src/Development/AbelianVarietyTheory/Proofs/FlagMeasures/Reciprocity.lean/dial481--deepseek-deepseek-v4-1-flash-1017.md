@@ -181,6 +181,7 @@ The scalar $\frac1{|G_c||G_d|\ell^{cd}}$ is consequently $|Q|^{-1}$, which prove
 
 ## Separation of separately class functions
 
+<!-- lean: GlobalTheory.GLm.Recip.eq_of_mean -->
 *Lemma.* Let $G_1,G_2$ be finite groups, and let $A,B:G_1\times G_2\to\mathbb C$. Assume that for every fixed second coordinate, both $A$ and $B$ are class functions in the first coordinate, and that for every fixed first coordinate, both $A$ and $B$ are class functions in the second coordinate. Suppose that for every $\Theta:G_1\times G_2\to\mathbb C$ which is a class function in each variable separately,
 
 $$

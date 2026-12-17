@@ -615,11 +615,15 @@ $$
 $$
 
 <!-- lean: GlobalTheory.CuspRep.conjPl_conjSrc -->
-This is the unique place satisfying the conjugation relation
+This place satisfies the conjugation relation
 
 $$
-v(\sigma k)=(\sigma^*v)(k).
+v(\sigma k)=(\sigma^*v)(k)
+\qquad(k\in E).
 $$
+
+<!-- lean: GlobalTheory.CuspRep.eq_conjSrc -->
+Moreover, $\sigma^* v'$ is uniquely characterized by this relation: if finite places $v$ and $v'$ satisfy the conjugation relation $v'(\sigma k) = v(k)$ for all $k \in E$, then $v = \sigma^* v'$. Indeed, by symmetry of the conjugation relation, both $v$ and $\sigma^* v'$ are conjugate to $v'$ under $\sigma^{-1}$, so uniqueness of the conjugate place for $\sigma^{-1}$ at $v'$ gives $v = \sigma^* v'$.
 
 <!-- lean: GlobalTheory.CuspRep.conjSrc_injective -->
 The map $v\mapsto\sigma^*v$ is injective: if $\sigma^*v=\sigma^*w$, then $v(\sigma k)=w(\sigma k)$ for all $k$, and surjectivity of $\sigma$ gives $v=w$.

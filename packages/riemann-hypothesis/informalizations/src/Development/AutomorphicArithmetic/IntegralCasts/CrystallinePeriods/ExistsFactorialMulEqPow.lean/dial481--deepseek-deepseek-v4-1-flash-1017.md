@@ -102,6 +102,9 @@ Throughout, an admissible ring is a commutative ring $R$ in which $p$ is not a u
 <!-- lean: Reformulated.AutPerF.AinfInv.factorial_mul_gamma -->
 **Lemma 29 (Factorial times divided power).** For $n\ge0$ and $x\in A_{\inf}^{\mathrm{inv}}(R)$, $n!\,\gamma_n(x)=x^n$. No adic completeness is required.
 
+<!-- lean: Reformulated.AutPerF.AinfInv.eq_gamma -->
+**Lemma 29a (Uniqueness of divided powers in $A_{\inf}^{\mathrm{inv}}$).** Let $R$ be a commutative ring in which $p$ is not a unit (no adic completeness is required). For $n\ge0$ and $x,y\in A_{\inf}^{\mathrm{inv}}(R)$, if $n!\,y=x^n$, then $\gamma_n(x)=y$. Indeed, since $A_{\inf}^{\mathrm{inv}}(R)$ is a $\mathbb Q$-algebra and $n!\neq 0$ in $\mathbb Q$, the element $n!$ is a unit in $A_{\inf}^{\mathrm{inv}}(R)$; combining $n!\,\gamma_n(x)=x^n$ (Lemma 29) with $n!\,y=x^n$ and cancelling the unit $n!$ gives $\gamma_n(x)=y$.
+
 <!-- lean: Reformulated.AutPerF.AcrisZero.extend_mem -->
 **Lemma 30 (The extension of an $A_{\inf}$-map preserves $A_{\mathrm{cris}}^0$).** Let $\psi:A_{\inf}(R)\to A_{\inf}(S)$ be a ring homomorphism. Suppose that for every $n\ge0$ and $x\in A_{\inf}(R)$ with $\theta_R(x)=0$, the element $\gamma_n(\iota_{A_{\inf}(S)\to A_{\inf}^{\mathrm{inv}}(S)}(\psi(x)))$ lies in $A_{\mathrm{cris}}^0(S)$. Then for every $y\in A_{\mathrm{cris}}^0(R)$, the image of $y$ under the induced map $A_{\inf}^{\mathrm{inv}}(\psi)$ lies in $A_{\mathrm{cris}}^0(S)$. The proof is by induction over the generating subalgebra: the assumed condition handles the divided-power generators, canonical algebra elements are fixed, and addition and multiplication are preserved.
 
