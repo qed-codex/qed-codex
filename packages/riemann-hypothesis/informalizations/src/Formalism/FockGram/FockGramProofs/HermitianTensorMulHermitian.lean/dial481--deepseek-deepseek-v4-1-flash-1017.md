@@ -1,100 +1,44 @@
 ---
 module: "src/Formalism/FockGram/FockGramProofs/HermitianTensorMulHermitian.lean"
-declarations: ["Formalism.E.hermitian_tensor_mul_apply", "Formalism.E.hermitian_tensor_mul_gram", "Formalism.E.hermitian_tensor_mul_hermitian"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "ec7c1b0c7fadbc6d44579426561f8efa9e383e2035f19802d0050689f41d0e9b", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 3, "undecided": 0, "verified": 3, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module lies in the namespace `Formalism.E` and is marked noncomputable. It opens the namespaces Matrix, LinearMap, Module, and TensorProduct. It introduces no ambient variables or assumptions of its own. The three declarations are closed theorems, with no explicit arguments, whose types are the imported propositions `HTmulApply`, `HTmulGram`, and `HTmulHerm`, respectively. In these propositions every quantified type is in Type (Type 0), not in an arbitrary universe. The ring $R$ is a commutative ring with a star-ring structure; $M_1,M_2$ are additive commutative groups with $R$-module structures; and $B_1,B_2$ are star-linear maps from $M_i$ to the $R$-linear dual of $M_i$. Tensor products are over $R$, and $\star$ denotes the star operation on $R$.
+Over a commutative ring with involution, the tensor product of two sesquilinear forms has three basic properties: it evaluates on elementary tensors as the product of the values of the two forms; its Gram matrix on a product family is the Kronecker product of the factor Gram matrices, with the corresponding determinant formula; and it inherits Hermitian symmetry from the two factors. The central idea is to reduce computations to elementary tensors and then use multiplicativity of the product and antimultiplicativity of the involution.
 
-## D1. `Formalism.E.hermitian_tensor_mul_apply` (theorem)
+**Setting.** Let $R$ be a commutative ring with involution $r\mapsto r^*$. Let $M_1$ and $M_2$ be $R$-modules. Let $B_1$ and $B_2$ be sesquilinear forms on $M_1$ and $M_2$, respectively: additive and conjugate-linear in the first variable, and additive and linear in the second. Let $H=\texttt{htmul}\,B_1\,B_2$ be the imported tensor-product form on $M_1\otimes_R M_2$. A sesquilinear form $B$ is Hermitian, in the source’s symmetric sense, if $B(x,y)^*=B(y,x)$ for all $x,y$.
 
-The theorem has type `HTmulApply`. Unfolded, it states: for every $R,M_1,M_2$ and every $B_1,B_2$ as in Setting, and for all $x_1,y_1\in M_1$ and $x_2,y_2\in M_2$,
+**Lemma (evaluation on elementary tensors).** For all $x_1,y_1\in M_1$ and $x_2,y_2\in M_2$,
+$$H(x_1\otimes x_2,y_1\otimes y_2)=B_1(x_1,y_1)B_2(x_2,y_2).$$
+This is the defining computation of `htmul`; the ring, star-ring, and module structures make the tensor product and the two forms available. This evaluation formula is the key input for the other two results.
 
-$$
-\operatorname{htmul}(B_1,B_2)(x_1\otimes_R x_2)(y_1\otimes_R y_2)
-= B_1(x_1,y_1)\,B_2(x_2,y_2).
-$$
+**Theorem (Gram matrices and determinants).** Let $I_1$ and $I_2$ be finite index sets with decidable equality. For any sesquilinear form $B$ and family $w:I\to M$, let $\mathrm{sgram}(B, w)$ denote the Gram matrix with $(i,k)$-entry $B(w_i, w_k)$. Let $u:I_1\to M_1$ and $v:I_2\to M_2$ be families. Put $K_1=\mathrm{sgram}(B_1, u)$, $K_2=\mathrm{sgram}(B_2, v)$, and let $G=\mathrm{sgram}\bigl(H, p\mapsto u_{p_1}\otimes v_{p_2}\bigr)$ be the Gram matrix on $I_1\times I_2$. Then
+$$G = K_1 \otimes_{\mathrm{Kron}} K_2,$$
+where the Kronecker product is formed using multiplication in $R$. Entrywise, for $p=(i,j)$ and $q=(k,l)$,
+$$G_{p,q}=B_1(u_i,u_k)B_2(v_j,v_l).$$
+Consequently,
+$$\det G = (\det K_1)^{|I_2|}(\det K_2)^{|I_1|}.$$
 
-The proof introduces all quantified variables and then unfolds the definitions of `htmul` and `tensorFunctional`; simplification reduces both sides to the displayed product. No earlier named theorem is used.
+*Proof.* The entrywise formula is exactly the evaluation lemma, so $G$ is the Kronecker product of $K_1$ and $K_2$. For the determinant, use the determinant formula for Kronecker products (`Matrix.det_kronecker`): over a commutative ring, if $A$ is an $n\times n$ matrix and $C$ is an $m\times m$ matrix, then
+$$\det(A\otimes_{\mathrm{Kron}}C)=\det(A)^m\det(C)^n.$$
+Here $n=|I_1|$ and $m=|I_2|$. The finiteness and decidable-equality hypotheses are used to form the matrices and their determinants; commutativity of $R$ is used in the Kronecker and determinant formulas.
 
-## D2. `Formalism.E.hermitian_tensor_mul_gram` (theorem)
+**Theorem (Hermitian symmetry is inherited).** If $B_1$ and $B_2$ are Hermitian, then $H$ is Hermitian: for all $z,w\in M_1\otimes_R M_2$,
+$$H(z,w)^*=H(w,z).$$
 
-The theorem has type `HTmulGram`. Unfolded, it states: for every $R,M_1,M_2$ as in Setting, finite index types $\iota_1,\iota_2$ with decidable equality, star-linear maps $B_1,B_2$, and families $v_1:\iota_1\to M_1$, $v_2:\iota_2\to M_2$, let $W:\iota_1\times\iota_2\to M_1\otimes_R M_2$ be
+*Proof.* Both sides are additive in each variable, and elementary tensors additively generate the tensor product. Hence it suffices to check $z=x_1\otimes x_2$ and $w=y_1\otimes y_2$. Using the evaluation lemma,
+$$H(z,w)^*=\bigl(B_1(x_1,y_1)B_2(x_2,y_2)\bigr)^*.$$
+By antimultiplicativity of the involution and Hermitian symmetry of $B_1$ and $B_2$,
+$$\bigl(B_1(x_1,y_1)B_2(x_2,y_2)\bigr)^*=B_2(y_2,x_2)B_1(y_1,x_1).$$
+Commutativity of $R$ reorders the last product as $B_1(y_1,x_1)B_2(y_2,x_2)$, which by the evaluation lemma is
+$$H(y_1\otimes y_2,x_1\otimes x_2)=H(w,z).$$
+The star-ring structure supplies the involution and the Hermitian hypotheses; commutativity of $R$ is used for the reordering. The additive extension from elementary tensors then gives the claim for all tensors.
 
-$$
-W(i,j)=v_1(i)\otimes_R v_2(j).
-$$
-
-Then
-
-$$
-\operatorname{sgram}(\operatorname{htmul}(B_1,B_2),W)
-=
-\operatorname{kroneckerMap}\bigl((a,b)\mapsto ab,\,
-\operatorname{sgram}(B_1,v_1),\,
-\operatorname{sgram}(B_2,v_2)\bigr),
-$$
-
-and
-
-$$
-\det\bigl(\operatorname{sgram}(\operatorname{htmul}(B_1,B_2),W)\bigr)
-=
-\det(\operatorname{sgram}(B_1,v_1))^{|\iota_2|}
-\cdot
-\det(\operatorname{sgram}(B_2,v_2))^{|\iota_1|}.
-$$
-
-The first equality is an equality of matrices indexed by $\iota_1\times\iota_2$; the second is an equality in $R$.
-
-The proof introduces all variables, proves the matrix equality by extensionality on row and column pairs, and unfolds `sgram`, `htmul`, and `tensorFunctional`; each entry reduces to
-
-$$
-B_1(v_1(i),v_1(k))\,B_2(v_2(j),v_2(l)),
-$$
-
-the corresponding Kronecker-product entry. This is the same computation as D1, but the proof does not explicitly invoke D1. It then splits the conjunction, rewrites the determinant goal using the matrix equality, and applies `Matrix.det_kronecker`.
-
-## D3. `Formalism.E.hermitian_tensor_mul_hermitian` (theorem)
-
-The theorem has type `HTmulHerm`. Unfolded, it states: for every $R,M_1,M_2$ as in Setting, with no finite-type assumptions, and every star-linear maps $B_1,B_2$, if $B_1$ is symmetric and $B_2$ is symmetric, then $\operatorname{htmul}(B_1,B_2)$ is symmetric. Symmetry of a form $B$ means
-
-$$
-\star(B(x,y))=B(y,x)
-$$
-
-for all $x,y$.
-
-The proof introduces the variables and hypotheses, rewrites the symmetry hypotheses and the goal using `LinearMap.isSymm_def`, and must show for all $z,w$ in the tensor product that
-
-$$
-\star(\operatorname{htmul}(B_1,B_2)(z,w))
-=
-\operatorname{htmul}(B_1,B_2)(w,z).
-$$
-
-It inducts on $z$ using `TensorProduct.induction_on`; the zero case is immediate. For a pure tensor $z=x_1\otimes x_2$, it inducts on $w$: the zero case is immediate; for $w=y_1\otimes y_2$, unfolding `htmul` and `tensorFunctional` reduces the claim to
-
-$$
-\star(B_1(x_1,y_1)B_2(x_2,y_2))
-=
-B_1(y_1,x_1)B_2(y_2,x_2).
-$$
-
-The symmetry hypotheses give
-
-$$
-\star(B_1(x_1,y_1))=B_1(y_1,x_1),
-\qquad
-\star(B_2(x_2,y_2))=B_2(y_2,x_2);
-$$
-
-using the star-of-product rule, commutativity of $R$, and `starRingEnd_apply`/`mul_comm`, this equality follows. The addition cases in $w$, and then in $z$, follow from additivity of `htmul` in each argument and the induction hypotheses by simplification. The proof does not use D1 or D2.
+Together these results show that tensor products of Hermitian forms are Hermitian and that their Gram matrices and determinants are governed by the Kronecker product.

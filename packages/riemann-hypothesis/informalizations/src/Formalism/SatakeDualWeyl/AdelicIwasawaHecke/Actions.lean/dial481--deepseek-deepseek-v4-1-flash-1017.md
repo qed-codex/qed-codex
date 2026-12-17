@@ -1,101 +1,55 @@
 ---
 module: "src/Formalism/SatakeDualWeyl/AdelicIwasawaHecke/Actions.lean"
-declarations: ["Formalism.UG.P.standard_action_mul_holds", "Formalism.UG.P.tensor_action_mul_holds", "Formalism.UG.P.linSubst_comp", "Formalism.UG.P.linSubst_one", "Formalism.UG.P.polynomial_action_mul_holds"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "78352ad6f609fffe868844c052525d7af343decc4b1ca753971de8c0d1dbe2e5", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 5, "undecided": 0, "verified": 5, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module lies in the namespace `Formalism.UG.P` and opens `Matrix` and `MvPolynomial`. It declares no ambient variables, no notation, no definitions, no structures, no classes, and no instances. All five declarations are theorems. None is marked noncomputable.
+Over a commutative ring, matrix multiplication controls three related actions: the standard action of invertible matrices, its finite tensor powers, and the polynomial action by linear substitution. The main technical point is that composing two linear substitutions gives substitution by the product of the two matrices in reversed order. From this and the identity substitution, the polynomial action is shown to be multiplicative and unital. The standard action is multiplicative by associativity of matrix-vector multiplication, and the tensor action inherits multiplicativity factorwise from the standard action. 
 
-The theorem-level statements D1, D2, and D5 have no explicit parameters; each concludes one of the propositions listed in the reference material. The theorems D3 and D4 have explicit parameters `O` and `n`, both ordinary types in `Type` (universe 0). In D3 the matrices `M` and `N` are also explicit. The commutative-ring assumption on `O`, the finite-type assumption on `n`, and the decidable-equality assumption on `n` are implicit. All types appearing in these declarations are ordinary types in `Type`.
+Throughout, let $O$ be a commutative ring and let $I$ be a finite index set with decidable equality. Let $O[X_i : i\in I]$ be the polynomial ring in variables indexed by $I$. For an $I\times I$ matrix $M$ over $O$, define the $O$-algebra endomorphism $L_M$ of $O[X_i : i\in I]$ by
+$$L_M(X_i)=\sum_{j\in I} M_{i j}X_j .$$
+This is the linear substitution associated with $M$. Let $\mathrm{Id}_I$ denote the identity matrix, and let $G$ be the group of invertible $I\times I$ matrices over $O$. In all compositions below, $(F\circ H)(x)=F(H(x))$, so the right-hand map is applied first.
 
-## D1. `Formalism.UG.P.standard_action_mul_holds`
+**Lemma 1 (Composition of linear substitutions).** For all $I\times I$ matrices $M,N$ over $O$,
+$$L_M\circ L_N=L_{N M}.$$
+Here the matrix product is $N M$, not $M N$.
 
-This theorem has no hypotheses. Its conclusion is exactly the proposition `Formalism.UG.StdActMul` from the reference material.
-
-The proof introduces the data quantified in that proposition: a commutative ring `O`, a finite type `n` with decidable equality, and two elements `g` and `h` of the general linear group of `n` over `O`. It proves the two required conjuncts in order.
-
-For the first conjunct, it unfolds the standard action, rewrites the underlying matrix of the product of the two group elements, and applies the fact that multiplication by a product matrix is the composition of the two multiplication-by-matrix linear maps.
-
-For the second conjunct, it unfolds the standard action, rewrites the underlying matrix of the identity group element, and applies the fact that multiplication by the identity matrix is the identity linear map. No earlier theorem from this module is used.
-
-## D2. `Formalism.UG.P.tensor_action_mul_holds`
-
-This theorem has no hypotheses. Its conclusion is exactly the proposition `Formalism.UG.TensActMul` from the reference material.
-
-The proof introduces a commutative ring `O`, a finite type `n` with decidable equality, a natural number `k`, and elements `g` and `h` of the general linear group of `n` over `O`. It proves the two required conjuncts.
-
-For the first conjunct, it unfolds the tensor action and uses the reverse direction of the compatibility of tensor-power mapping with composition. It then reduces, by congruence and function extensionality over the index set with `k` elements, to the pointwise equality of the standard actions for `g` and `h`. That pointwise equality is the first conjunct of D1, `Formalism.UG.P.standard_action_mul_holds`.
-
-For the second conjunct, it unfolds the tensor action and uses the second conjunct of D1 with both group elements equal to the identity, so that every standard-action factor is the identity linear map. It then applies the fact that mapping the identity on every tensor factor gives the identity map on the tensor power. Thus D2 uses D1 twice.
-
-## D3. `Formalism.UG.P.linSubst_comp`
-
-Let `O` be an ordinary type in `Type` equipped with a commutative ring structure, let `n` be an ordinary type in `Type` equipped with a finite-type structure and decidable equality, and let `M` and `N` be matrices indexed by `n` with entries in `O`. The parameters `O`, `n`, `M`, and `N` are explicit; the three typeclass assumptions are implicit.
-
-Write $L_{O,n}(A)$ for `Formalism.UG.linSubst O n A`. The theorem states the equality of algebra endomorphisms of the polynomial algebra in the variables indexed by `n`:
-
+*Proof.* It suffices to check on the polynomial generators $X_i$, since both sides are $O$-algebra homomorphisms and the variables generate the polynomial algebra. We compute
+$$(L_M\circ L_N)(X_i)
+=L_M\!\left(\sum_{j\in I} N_{i j}X_j\right)
+=\sum_{j\in I} N_{i j}\sum_{l\in I} M_{j l}X_l
+=\sum_{l\in I}\left(\sum_{j\in I} N_{i j}M_{j l}\right)X_l
+=L_{N M}(X_i).
 $$
-L_{O,n}(M)\circ L_{O,n}(N)=L_{O,n}(N M).
-$$
+The finiteness of $I$ is used to interchange the finite sums, and commutativity of $O$ ensures that the coefficients behave as required in the polynomial algebra. $\square$
 
-Here composition is algebra-homomorphism composition, so $L_{O,n}(N)$ is applied first and $L_{O,n}(M)$ second. The matrix product on the right is $N M$, not $M N$.
+**Lemma 2 (Identity substitution).** The substitution associated with the identity matrix is the identity:
+$$L_{\mathrm{Id}_I}=\mathrm{id}.$$
 
-The proof uses algebra-homomorphism extensionality, so it suffices to check the equality on each polynomial variable $X_i$. By definition, $L_{O,n}(A)$ sends $X_i$ to
+*Proof.* On a generator $X_i$,
+$$L_{\mathrm{Id}_I}(X_i)=\sum_{j\in I}\delta_{i j}X_j=X_i,$$
+where $\delta_{i j}$ is the Kronecker delta. Since the generators determine an $O$-algebra homomorphism, the claim follows. $\square$
 
-$$
-\sum_j C(A_{i j})X_j,
-$$
+**Theorem 3 (Standard action is multiplicative).** Let $S_g$ denote the standard action of $g\in G$ (called `stdAct` in the formal development). For all $g,h\in G$,
+$$S_{g h}=S_g\circ S_h,\qquad S_{\mathrm{Id}_I}=\mathrm{id}.$$
 
-where $C$ denotes the constant polynomial. Therefore the left-hand side sends $X_i$ first to $\sum_j C(N_{i j})X_j$, and then to
+*Proof.* The first identity is associativity of matrix-vector multiplication: applying $h$ and then $g$ is the same as applying the product $g h$. The second identity is the fact that the identity matrix acts as the identity map. Invertibility only places $g$ and $h$ in the matrix group; the algebraic identities themselves use the ring structure of $O$ and the finite index set $I$. $\square$
 
-$$
-\sum_j C(N_{i j})\left(\sum_k C(M_{j k})X_k\right)
-=
-\sum_j\sum_k C(N_{i j}M_{j k})X_k .
-$$
+**Theorem 4 (Tensor action is multiplicative).** For every natural number $k$, let $T_k(g)$ denote the $k$-fold tensor action built from $S_g$ (called `tensAct` in the formal development). For all $g,h\in G$,
+$$T_k(g h)=T_k(g)\circ T_k(h),\qquad T_k(\mathrm{Id}_I)=\mathrm{id}.$$
 
-The right-hand side sends $X_i$ to
+*Proof.* The tensor action is defined factorwise from the standard action. Functoriality of the tensor product gives the composition identity once it holds on each tensor factor, and on each factor it is exactly Theorem 3 applied to $g$ and $h$. For the identity element, each factor is the identity by the identity part of Theorem 3, and the tensor product of identity maps is the identity map. The factor index set has size $k$, hence is finite, so the tensor construction is the usual finite tensor power. $\square$
 
-$$
-\sum_k C((N M)_{i k})X_k
-=
-\sum_k C\!\left(\sum_j N_{i j}M_{j k}\right)X_k .
-$$
+**Theorem 5 (Polynomial action is multiplicative).** Let $P_g$ denote the polynomial action of $g\in G$ (called `polyAct` in the formal development). For all $g,h\in G$,
+$$P_{g h}=P_g\circ P_h,\qquad P_{\mathrm{Id}_I}=\mathrm{id}.$$
 
-The proof expands both sides using the definition of `Formalism.UG.linSubst`, the evaluation of an algebra homomorphism on variables, compatibility with sums and products, evaluation on constants, and the matrix-product formula. It then rewrites with distributivity of finite sums, associativity, multiplication of constant polynomials, interchanges the two finite sums, and finishes by pulling out the remaining scalar factor. No earlier theorem from this module is used.
+*Proof.* The polynomial action is built from linear substitution. After unfolding its definition, the first identity reduces to the composition law of Lemma 1 applied to the inverse matrices. The inverse reversal $(g h)^{-1}=h^{-1}g^{-1}$ changes the order of the factors, and multiplication of invertible matrices agrees with multiplication of their underlying matrices. The second identity follows from $\mathrm{Id}_I^{-1}=\mathrm{Id}_I$ together with the identity substitution Lemma 2. The same commutative-ring and finite-index hypotheses as above are used throughout. $\square$
 
-## D4. `Formalism.UG.P.linSubst_one`
-
-Let `O` be an ordinary type in `Type` with a commutative ring structure, and let `n` be an ordinary type in `Type` with a finite-type structure and decidable equality. The parameters `O` and `n` are explicit; the three typeclass assumptions are implicit.
-
-With $L_{O,n}(A)$ again denoting `Formalism.UG.linSubst O n A`, and with $I_n$ the identity matrix indexed by `n`, the theorem states
-
-$$
-L_{O,n}(I_n)=\operatorname{id}_{O[X_i]_{i\in n}}.
-$$
-
-The proof applies algebra-homomorphism extensionality, reducing the claim to each variable $X_i$. By definition, $L_{O,n}(I_n)$ sends $X_i$ to
-
-$$
-\sum_j C((I_n)_{i j})X_j .
-$$
-
-The identity-matrix entries are $1$ when $j=i$ and $0$ otherwise, so all summands except the $i$-th vanish, and the remaining summand is $X_i$. Hence the algebra homomorphism is the identity. No earlier theorem from this module is used.
-
-## D5. `Formalism.UG.P.polynomial_action_mul_holds`
-
-This theorem has no hypotheses. Its conclusion is exactly the proposition `Formalism.UG.PolyActMul` from the reference material.
-
-The proof introduces a commutative ring `O`, a finite type `n` with decidable equality, and elements `g` and `h` of the general linear group of `n` over `O`. It proves the two required conjuncts.
-
-For the first conjunct, it unfolds the polynomial action. The left-hand side is substitution by the inverse of the product $g h$, while the right-hand side is the composition of substitution by $g^{-1}$ and substitution by $h^{-1}$. The proof applies D3, `Formalism.UG.P.linSubst_comp`, with $M=g^{-1}$ and $N=h^{-1}$, rewriting the composition as substitution by $h^{-1}g^{-1}$. It then uses the identity $(g h)^{-1}=h^{-1}g^{-1}$ for group elements, together with compatibility with the underlying matrix of a product, so both sides agree.
-
-For the second conjunct, it unfolds the polynomial action, rewrites the inverse of the identity group element as the identity and its underlying matrix as the identity matrix, and then applies D4, `Formalism.UG.P.linSubst_one`, to conclude that the resulting algebra homomorphism is the identity. Thus D5 uses D3 for the first conjunct and D4 for the second.
+Thus the standard, tensor, and polynomial actions are all unital and compatible with multiplication, with the polynomial case relying on the reversed-order composition law for linear substitutions.

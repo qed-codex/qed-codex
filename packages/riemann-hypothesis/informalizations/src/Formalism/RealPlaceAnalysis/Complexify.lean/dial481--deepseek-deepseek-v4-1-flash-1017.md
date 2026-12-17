@@ -1,351 +1,158 @@
 ---
 module: "src/Formalism/RealPlaceAnalysis/Complexify.lean"
-declarations: ["Formalism.REAL.Jm", "Formalism.REAL.inUJ", "Formalism.REAL.inG", "Formalism.REAL.inK", "Formalism.REAL.inP", "Formalism.REAL.Kset", "Formalism.REAL.hs", "Formalism.REAL.Jm_mul_self", "Formalism.REAL.Jm_conjTranspose", "Formalism.REAL.UJ", "Formalism.REAL.UJClosed", "Formalism.REAL.ExpUJ", "Formalism.REAL.KFacts", "Formalism.REAL.PChar", "Formalism.REAL.Brackets", "Formalism.REAL.Polar", "Formalism.REAL.Complexify", "Formalism.REAL.HSBall", "Formalism.REAL.UJInv", "Formalism.REAL.OneParam", "Formalism.REAL.BallOpen"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "63e03c157736e54b3e43e2c2abc25e38c417cf55e75bf98d9120bfa5ceb45e80", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 21, "undecided": 0, "verified": 21, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `Formalism.REAL`, opens the `Matrix` namespace, and is a `noncomputable section`; all definitions below are noncomputable. It uses square complex matrices of size indexed by a finite type of $n$ elements, written $\operatorname{Fin} n$. Thus $n$ is a natural number, $\varepsilon : \operatorname{Fin} n \to \mathrm{Bool}$ is a Boolean-valued function on the $n$-element index set, and all matrices below are $n \times n$ matrices over $\mathbb C$. The notation $A^\mathsf{H}$ means conjugate transpose; $1$ and $0$ mean the identity and zero matrices. The matrix exponential is the normed-algebra exponential `NormedSpace.exp`. All concrete types used, such as $\mathbb C$, $\operatorname{Fin} n$, matrix types, their unit groups, sets of matrices, and function spaces of matrices, lie in `Type`; the propositions defined below lie in `Prop`. No universe variables are introduced.
+The development fixes a dimension $n$ and a sign vector $\varepsilon=(\varepsilon_1,\dots,\varepsilon_n)\in\{1,-1\}^n$, and constructs the diagonal sign matrix $J_\varepsilon=\operatorname{diag}(\varepsilon_1,\dots,\varepsilon_n)$. The central idea is to study the pseudo-unitary group preserving the indefinite Hermitian form with matrix $J_\varepsilon$, together with its infinitesimal Lie algebra and its decomposition into commuting and anticommuting parts. The only proved identities in the source are the two elementary lemmas $J_\varepsilon^2=I$ and $J_\varepsilon^*=J_\varepsilon$. The remaining declarations introduce named structural conditions: closedness, exponentiation, compactness of a compact subgroup, bracket relations, polar decomposition, complexification, Hilbert–Schmidt compactness and invariance, an explicit inverse formula, the one-parameter exponential law, and an openness property of a Hilbert–Schmidt neighborhood of the identity.
 
-For fixed $n$ and $\varepsilon$, I write $J_\varepsilon$ for `Jm ε`.
+## 1. The sign matrix
 
-## D1. `Formalism.REAL.Jm`
-
-The definition takes $n$ implicitly and $\varepsilon$ explicitly. It defines $J_\varepsilon$ to be the diagonal $n \times n$ complex matrix whose $a$-th diagonal entry is $1$ if $\varepsilon(a)=\mathrm{true}$ and $-1$ if $\varepsilon(a)=\mathrm{false}$. All off-diagonal entries are $0$.
-
-## D2. `Formalism.REAL.inUJ`
-
-The definition takes $n$ implicitly, $\varepsilon$ explicitly, and a matrix $g$ explicitly. It defines the predicate $\operatorname{inUJ}_\varepsilon(g)$ to be the assertion
-
+Fix $n\ge 0$ and a sign vector $\varepsilon=(\varepsilon_1,\dots,\varepsilon_n)$ with each $\varepsilon_i\in\{1,-1\}$. Define
 $$
-g^\mathsf{H} J_\varepsilon g = J_\varepsilon,
+J_\varepsilon=\operatorname{diag}(\varepsilon_1,\dots,\varepsilon_n).
+$$
+For a complex matrix $A$, write $A^*$ for its conjugate transpose.
+
+**Lemma 1.1.** For every sign vector $\varepsilon$, one has $J_\varepsilon^2=I$ and $J_\varepsilon^*=J_\varepsilon$.
+
+Indeed, $J_\varepsilon$ is diagonal with entries $\pm1$, so each diagonal entry squares to $1$; since the entries are real, conjugation does not change them. Thus $J_\varepsilon$ is a real, Hermitian involution.
+
+## 2. Pseudo-unitary and infinitesimal conditions
+
+Let $A$ be a complex $n\times n$ matrix.
+
+- $A$ is **pseudo-unitary** for $\varepsilon$ if
+  $$
+  A^*J_\varepsilon A=J_\varepsilon.
+  $$
+- $A$ belongs to the infinitesimal set $\mathfrak g_\varepsilon$ if
+  $$
+  A^*J_\varepsilon+J_\varepsilon A=0.
+  $$
+- $A$ belongs to the compact part $\mathfrak k_\varepsilon$ if $A\in\mathfrak g_\varepsilon$ and
+  $$
+  A J_\varepsilon=J_\varepsilon A.
+  $$
+- $A$ belongs to the noncompact part $\mathfrak p_\varepsilon$ if $A\in\mathfrak g_\varepsilon$ and
+  $$
+  A J_\varepsilon=-J_\varepsilon A.
+  $$
+
+Thus $\mathfrak k_\varepsilon$ consists of the infinitesimal pseudo-unitary matrices commuting with $J_\varepsilon$, while $\mathfrak p_\varepsilon$ consists of those anticommuting with $J_\varepsilon$.
+
+## 3. The compact set and Hilbert–Schmidt square
+
+Define the compact-type set
+$$
+K_\varepsilon=\{A: A^*A=I\ \text{and}\ A J_\varepsilon=J_\varepsilon A\}.
+$$
+Thus $K_\varepsilon$ consists of unitary matrices commuting with $J_\varepsilon$.
+
+Define the Hilbert–Schmidt square of a complex matrix $A$ by
+$$
+N(A)=\sum_{i,j}|A_{ij}|^2\in\mathbb R_{\ge0}.
+$$
+This is the square of the Hilbert–Schmidt norm.
+
+## 4. The pseudo-unitary subgroup
+
+The invertible complex matrices $g$ satisfying
+$$
+g^*J_\varepsilon g=J_\varepsilon
+$$
+form a subgroup $U_\varepsilon$ of the group of invertible complex matrices. This is the pseudo-unitary subgroup associated with the sign matrix $J_\varepsilon$. Closure under multiplication and inverses follows directly from the defining equation and the identities for conjugate transpose and matrix multiplication.
+
+## 5. Named structural propositions
+
+Beyond Lemma 1.1 and the construction of $U_\varepsilon$, the development introduces the following named propositions. They are conditions stated in the source, not theorems proved there.
+
+**Closedness.** For every $n$ and $\varepsilon$, the set of all complex matrices $A$ satisfying the pseudo-unitary equation $A^*J_\varepsilon A=J_\varepsilon$ is closed in the matrix topology.
+
+**Exponentiation of the infinitesimal set.** For every $n$ and $\varepsilon$, if $X\in\mathfrak g_\varepsilon$, then for every real $t$ the matrix exponential $\exp(tX)$ is pseudo-unitary. Here $tX$ means scalar multiplication by the real number $t$ viewed as a complex scalar.
+
+**Facts about the compact set.** For every $n$ and $\varepsilon$:
+
+1. every element of $K_\varepsilon$ is pseudo-unitary;
+2. $K_\varepsilon$ is compact;
+3. $J_\varepsilon\in K_\varepsilon$;
+4. if $X\in\mathfrak k_\varepsilon$, then $\exp X\in K_\varepsilon$;
+5. for every complex matrix $A$, one has $A\in K_\varepsilon$ if and only if $A$ is pseudo-unitary and unitary.
+
+**Characterization of the noncompact part.** For every $n$, $\varepsilon$, and complex matrix $X$, one has $X\in\mathfrak p_\varepsilon$ if and only if
+$$
+X^*=X \quad\text{and}\quad XJ_\varepsilon=-J_\varepsilon X.
+$$
+Moreover, if $X\in\mathfrak p_\varepsilon$, then
+$$
+J_\varepsilon XJ_\varepsilon=-X.
 $$
 
-with multiplication associated as $(g^\mathsf{H} J_\varepsilon)g$.
+**Bracket relations and Cartan decomposition.** For every $n$ and $\varepsilon$, define $[X,Y]=XY-YX$. Then for all complex matrices $X,Y$:
 
-## D3. `Formalism.REAL.inG`
+1. if $X,Y\in\mathfrak k_\varepsilon$, then $[X,Y]\in\mathfrak k_\varepsilon$;
+2. if $X\in\mathfrak k_\varepsilon$ and $Y\in\mathfrak p_\varepsilon$, then $[X,Y]\in\mathfrak p_\varepsilon$;
+3. if $X,Y\in\mathfrak p_\varepsilon$, then $[X,Y]\in\mathfrak k_\varepsilon$;
+4. if $X\in\mathfrak g_\varepsilon$, then there exist $X_{\mathrm k}\in\mathfrak k_\varepsilon$ and $X_{\mathrm p}\in\mathfrak p_\varepsilon$ with
+   $$
+   X=X_{\mathrm k}+X_{\mathrm p};
+   $$
+5. if $X\in\mathfrak k_\varepsilon\cap\mathfrak p_\varepsilon$, then $X=0$.
 
-The definition takes $n$ implicitly, $\varepsilon$ explicitly, and a matrix $X$ explicitly. It defines the predicate $\operatorname{inG}_\varepsilon(X)$ to be
+**Polar decomposition.** For every $n$ and $\varepsilon$:
 
+1. every pseudo-unitary matrix $g$ can be written as
+   $$
+   g=k\exp X
+   $$
+   with $k\in K_\varepsilon$ and $X\in\mathfrak p_\varepsilon$;
+2. this decomposition is unique: if $k_1,k_2\in K_\varepsilon$, $X_1,X_2\in\mathfrak p_\varepsilon$, and $k_1\exp X_1=k_2\exp X_2$, then $k_1=k_2$ and $X_1=X_2$;
+3. there exists a map $\Phi$ from complex matrices to complex matrices, continuous on the set of pseudo-unitary matrices, such that for every pseudo-unitary $g$ one has $\Phi(g)\in\mathfrak p_\varepsilon$ and
+   $$
+   g\exp(-\Phi(g))\in K_\varepsilon.
+   $$
+
+**Complexification.** For every $n$, $\varepsilon$, and complex matrix $Z$, there exists a unique pair $(X,Y)$ of complex matrices such that $X,Y\in\mathfrak g_\varepsilon$ and
 $$
-X^\mathsf{H} J_\varepsilon + J_\varepsilon X = 0.
+Z=X+iY.
 $$
+Thus $\mathfrak g_\varepsilon$ is a real form of the full complex matrix algebra.
 
-## D4. `Formalism.REAL.inK`
+**Hilbert–Schmidt balls.** For every $n$ and $\varepsilon$:
 
-The definition takes $n$ implicitly, $\varepsilon$ explicitly, and a matrix $X$ explicitly. It defines $\operatorname{inK}_\varepsilon(X)$ to mean
+1. for every real $R$, the set
+   $$
+   \{g: g \text{ is pseudo-unitary and } N(g)\le R\}
+   $$
+   is compact;
+2. for every complex matrix $A$ and every $k\in K_\varepsilon$,
+   $$
+   N(Ak)=N(A)\quad\text{and}\quad N(kA)=N(A).
+   $$
 
+**Explicit inverse.** For every $n$, $\varepsilon$, and pseudo-unitary matrix $g$,
 $$
-\operatorname{inG}_\varepsilon(X)
+g\bigl(J_\varepsilon g^*J_\varepsilon\bigr)=I
 \quad\text{and}\quad
-X J_\varepsilon = J_\varepsilon X.
+\bigl(J_\varepsilon g^*J_\varepsilon\bigr)g=I.
 $$
+Hence $g^{-1}=J_\varepsilon g^*J_\varepsilon$.
 
-## D5. `Formalism.REAL.inP`
-
-The definition takes $n$ implicitly, $\varepsilon$ explicitly, and a matrix $X$ explicitly. It defines $\operatorname{inP}_\varepsilon(X)$ to mean
-
+**One-parameter exponential law.** For every complex matrix $X$ and all real $s,t$,
 $$
-\operatorname{inG}_\varepsilon(X)
-\quad\text{and}\quad
-X J_\varepsilon = -(J_\varepsilon X).
+\exp((s+t)X)=\exp(sX)\exp(tX),
 $$
+where scalar multiplication is by real numbers viewed as complex scalars.
 
-## D6. `Formalism.REAL.Kset`
-
-The definition takes $n$ implicitly and $\varepsilon$ explicitly. It defines $K_\varepsilon$ as the set of $n \times n$ complex matrices $g$ such that $g$ belongs to the unitary group of $n \times n$ complex matrices and
-
+**Open neighborhood of the identity.** For every $n$ and every real $R$ with $n<R$, there exists an open set $O$ of complex matrices such that $I\in O$ and every $A\in O$ satisfies
 $$
-g J_\varepsilon = J_\varepsilon g.
+N(A)<R.
 $$
-
-## D7. `Formalism.REAL.hs`
-
-The definition takes $n$ implicitly and a matrix $g$ explicitly. It defines the real number
-
-$$
-\operatorname{hs}(g)=\sum_i \sum_j \lVert g_{ij}\rVert^2,
-$$
-
-where $\lVert\cdot\rVert$ is the complex norm. This is the squared Frobenius norm of $g$.
-
-## D8. `Formalism.REAL.Jm_mul_self`
-
-For every $n$ and every $\varepsilon$, the theorem states
-
-$$
-J_\varepsilon J_\varepsilon = 1.
-$$
-
-The proof expands $J_\varepsilon$ as a diagonal matrix, uses that the product of diagonal matrices is diagonal with entrywise products, compares the result with the identity diagonal matrix, and checks each index. If $\varepsilon(a)=\mathrm{true}$, the diagonal entry is $1\cdot 1=1$; if $\varepsilon(a)=\mathrm{false}$, it is $(-1)\cdot(-1)=1$.
-
-## D9. `Formalism.REAL.Jm_conjTranspose`
-
-For every $n$ and every $\varepsilon$, the theorem states
-
-$$
-(J_\varepsilon)^\mathsf{H}=J_\varepsilon.
-$$
-
-The proof uses that the conjugate transpose of a diagonal matrix is the diagonal matrix of conjugate entries. Each diagonal entry of $J_\varepsilon$ is either $1$ or $-1$, both of which are fixed by complex conjugation.
-
-## D10. `Formalism.REAL.UJ`
-
-The definition takes $n$ implicitly and $\varepsilon$ explicitly. It defines a subgroup of the unit group of the multiplicative monoid of $n \times n$ complex matrices, i.e. a subgroup of the group of invertible complex matrices. Its carrier consists of those units $u$ whose underlying matrix satisfies $\operatorname{inUJ}_\varepsilon(u)$.
-
-The subgroup fields are as follows.
-
-- `carrier`: the set of units $u$ of $n \times n$ complex matrices such that $\operatorname{inUJ}_\varepsilon(u)$.
-- `mul_mem'`: if units $g,h$ satisfy $\operatorname{inUJ}_\varepsilon(g)$ and $\operatorname{inUJ}_\varepsilon(h)$, then $gh$ satisfies it. Indeed,
-  
-
-$$
-(gh)^\mathsf{H}J_\varepsilon(gh)
-  =h^\mathsf{H}\bigl(g^\mathsf{H}J_\varepsilon g\bigr)h
-  =h^\mathsf{H}J_\varepsilon h
-  =J_\varepsilon,
-$$
-
-  using associativity and the two hypotheses.
-- `one_mem'`: the identity unit satisfies $\operatorname{inUJ}_\varepsilon(1)$, since $1^\mathsf{H}J_\varepsilon 1=J_\varepsilon$.
-- `inv_mem'`: if a unit $g$ satisfies $\operatorname{inUJ}_\varepsilon(g)$, then so does $g^{-1}$. The proof uses
-  
-
-$$
-(g^{-1})^\mathsf{H}g^\mathsf{H}=1,\qquad gg^{-1}=1,
-$$
-
-  and computes
-  
-
-$$
-(g^{-1})^\mathsf{H}J_\varepsilon g^{-1}
-  =(g^{-1})^\mathsf{H}\bigl(g^\mathsf{H}J_\varepsilon g\bigr)g^{-1}
-  =\bigl((g^{-1})^\mathsf{H}g^\mathsf{H}\bigr)
-     J_\varepsilon\bigl(gg^{-1}\bigr)
-  =J_\varepsilon.
-$$
-
-## D11. `Formalism.REAL.UJClosed`
-
-The definition states the proposition: for every natural number $n$ and every $\varepsilon$, the set
-
-$$
-\{g \mid \operatorname{inUJ}_\varepsilon(g)\}
-$$
-
-of $n \times n$ complex matrices is closed in the ambient topological space of matrices. It has no explicit parameters; all variables are quantified inside the proposition.
-
-## D12. `Formalism.REAL.ExpUJ`
-
-The definition states the proposition: for every $n$, every $\varepsilon$, and every $n \times n$ complex matrix $X$, if $\operatorname{inG}_\varepsilon(X)$, then for every real number $t$,
-
-$$
-\operatorname{inUJ}_\varepsilon\!\left(\exp((t:\mathbb C)\,X)\right)
-$$
-
-holds, where $t$ is viewed as a complex scalar and $\exp$ is the matrix exponential. It has no explicit parameters.
-
-## D13. `Formalism.REAL.KFacts`
-
-The definition states the proposition: for every $n$ and $\varepsilon$, the following five assertions hold, in order.
-
-1. For every matrix $g$, if $g\in K_\varepsilon$, then $\operatorname{inUJ}_\varepsilon(g)$.
-2. The set $K_\varepsilon$ is compact.
-3. The matrix $J_\varepsilon$ belongs to $K_\varepsilon$.
-4. For every matrix $X$, if $\operatorname{inK}_\varepsilon(X)$, then $\exp(X)\in K_\varepsilon$.
-5. For every matrix $g$,
-   
-
-$$
-g\in K_\varepsilon
-   \quad\Longleftrightarrow\quad
-   \operatorname{inUJ}_\varepsilon(g)
-   \ \text{and}\ g\ \text{is unitary}.
-$$
-
-It has no explicit parameters.
-
-## D14. `Formalism.REAL.PChar`
-
-The definition states the proposition: for every $n$, every $\varepsilon$, and every matrix $X$, both of the following hold.
-
-1. $\operatorname{inP}_\varepsilon(X)$ if and only if
-   
-
-$$
-X^\mathsf{H}=X
-   \quad\text{and}\quad
-   XJ_\varepsilon=-(J_\varepsilon X).
-$$
-
-2. If $\operatorname{inP}_\varepsilon(X)$, then
-   
-
-$$
-J_\varepsilon X J_\varepsilon=-X.
-$$
-
-It has no explicit parameters.
-
-## D15. `Formalism.REAL.Brackets`
-
-The definition states the proposition: for every $n$, every $\varepsilon$, and all matrices $X,Y$, the following five assertions hold, in order.
-
-1. If $\operatorname{inK}_\varepsilon(X)$ and $\operatorname{inK}_\varepsilon(Y)$, then
-   
-
-$$
-\operatorname{inK}_\varepsilon(XY-YX).
-$$
-
-2. If $\operatorname{inK}_\varepsilon(X)$ and $\operatorname{inP}_\varepsilon(Y)$, then
-   
-
-$$
-\operatorname{inP}_\varepsilon(XY-YX).
-$$
-
-3. If $\operatorname{inP}_\varepsilon(X)$ and $\operatorname{inP}_\varepsilon(Y)$, then
-   
-
-$$
-\operatorname{inK}_\varepsilon(XY-YX).
-$$
-
-4. If $\operatorname{inG}_\varepsilon(X)$, then there exist matrices $A,B$ such that
-   
-
-$$
-\operatorname{inK}_\varepsilon(A),\qquad
-   \operatorname{inP}_\varepsilon(B),\qquad
-   X=A+B.
-$$
-
-5. If $\operatorname{inK}_\varepsilon(X)$ and $\operatorname{inP}_\varepsilon(X)$, then $X=0$.
-
-It has no explicit parameters.
-
-## D16. `Formalism.REAL.Polar`
-
-The definition states the proposition: for every $n$ and $\varepsilon$, the following three assertions hold, in order.
-
-1. For every matrix $g$, if $\operatorname{inUJ}_\varepsilon(g)$, then there exist matrices $k,X$ such that
-   
-
-$$
-k\in K_\varepsilon,\qquad
-   \operatorname{inP}_\varepsilon(X),\qquad
-   g=k\exp(X).
-$$
-
-2. For all matrices $k,k',X,X'$, if
-   
-
-$$
-k\in K_\varepsilon,\quad
-   k'\in K_\varepsilon,\quad
-   \operatorname{inP}_\varepsilon(X),\quad
-   \operatorname{inP}_\varepsilon(X'),
-$$
-
-   and
-   
-
-$$
-k\exp(X)=k'\exp(X'),
-$$
-
-   then $k=k'$ and $X=X'$.
-3. There exists a function $L$ from $n \times n$ complex matrices to themselves such that $L$ is continuous on the set $\{g\mid \operatorname{inUJ}_\varepsilon(g)\}$, and for every matrix $g$ with $\operatorname{inUJ}_\varepsilon(g)$,
-   
-
-$$
-\operatorname{inP}_\varepsilon(L(g))
-   \quad\text{and}\quad
-   g\exp(-L(g))\in K_\varepsilon.
-$$
-
-It has no explicit parameters.
-
-## D17. `Formalism.REAL.Complexify`
-
-The definition states the proposition: for every $n$, every $\varepsilon$, and every matrix $Z$, there exists a unique ordered pair $(A,B)$ of $n \times n$ complex matrices such that
-
-$$
-\operatorname{inG}_\varepsilon(A),\qquad
-\operatorname{inG}_\varepsilon(B),\qquad
-Z=A+\mathrm{i}B,
-$$
-
-where $\mathrm{i}$ is the imaginary unit and $\mathrm{i}B$ is scalar multiplication.
-
-It has no explicit parameters.
-
-## D18. `Formalism.REAL.HSBall`
-
-The definition states the proposition: for every $n$ and $\varepsilon$, both of the following hold.
-
-1. For every real number $R$, the set
-   
-
-$$
-\{g\mid \operatorname{inUJ}_\varepsilon(g)\ \text{and}\ \operatorname{hs}(g)\le R\}
-$$
-
-   is compact.
-2. For all matrices $g,k$, if $k\in K_\varepsilon$, then
-   
-
-$$
-\operatorname{hs}(gk)=\operatorname{hs}(g)
-   \quad\text{and}\quad
-   \operatorname{hs}(kg)=\operatorname{hs}(g).
-$$
-
-It has no explicit parameters.
-
-## D19. `Formalism.REAL.UJInv`
-
-The definition states the proposition: for every $n$, every $\varepsilon$, and every matrix $g$, if $\operatorname{inUJ}_\varepsilon(g)$, then
-
-$$
-g\,(J_\varepsilon g^\mathsf{H}J_\varepsilon)=1
-$$
-
-and
-
-$$
-(J_\varepsilon g^\mathsf{H}J_\varepsilon)\,g=1.
-$$
-
-Thus $J_\varepsilon g^\mathsf{H}J_\varepsilon$ is a two-sided inverse of $g$ under the stated hypothesis. It has no explicit parameters.
-
-## D20. `Formalism.REAL.OneParam`
-
-The definition states the proposition: for every natural number $n$, every $n \times n$ complex matrix $X$, and all real numbers $s,t$,
-
-$$
-\exp(((s+t):\mathbb C)\,X)
-=
-\exp((s:\mathbb C)\,X)\exp((t:\mathbb C)\,X).
-$$
-
-Here $s+t$, $s$, and $t$ are first regarded as real numbers and then as complex scalars. It has no explicit parameters.
-
-## D21. `Formalism.REAL.BallOpen`
-
-The definition states the proposition: for every natural number $n$ and every real number $R$, if $n<R$ when $n$ is regarded as a real number, then there exists a set $U$ of $n \times n$ complex matrices such that $U$ is open, the identity matrix belongs to $U$, and every $g\in U$ satisfies
-
-$$
-\operatorname{hs}(g)<R.
-$$
-
-It has no explicit parameters.
+Equivalently, the sublevel set $\{A:N(A)<R\}$ contains an open neighborhood of the identity whenever $R>n$.

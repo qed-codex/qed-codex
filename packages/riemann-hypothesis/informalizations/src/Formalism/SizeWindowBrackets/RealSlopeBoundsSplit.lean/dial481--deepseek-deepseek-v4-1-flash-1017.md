@@ -1,312 +1,91 @@
 ---
 module: "src/Formalism/SizeWindowBrackets/RealSlopeBoundsSplit.lean"
-declarations: ["Formalism.LFunctionChainParameters.WeightedMeanLemmas.wmean", "Formalism.LFunctionChainParameters.WeightedMeanLemmas.sF", "Formalism.LFunctionChainParameters.WeightedMeanLemmas.Slopes2", "Formalism.LFunctionChainParameters.WeightedMeanLemmas.Slopes2ge"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "bd225667fa39cd09c597780a21c4ef0a0adfce2102ccfc68c19873969d0f4270", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 13, "undecided": 9, "verified": 4, "wrong": 0}
 ---
 
-# Setting
-
-The module lives in the namespace `Formalism.LFunctionChainParameters.WeightedMeanLemmas`, opens `Finset`, and all declarations are in a `noncomputable` section. Thus every declaration is noncomputable.
-
-Throughout, $\mathbb R$ denotes the real numbers. An arbitrary index type $\iota$ is universe-polymorphic unless it is fixed to be `Unit` or `Bool`; no declaration requires an arbitrary index type to lie specifically in `Type`. Finite sums are taken over the whole finite index type via `Finset.univ`. The notation $\operatorname{wmean}$ denotes a weighted mean with denominator the sum of weights; no nonzero-denominator assumption is included in the definition itself. For a finite nonempty index type, $\operatorname{umax}$ denotes the maximum of a real-valued function over all indices. The absolute value is the usual real absolute value.
-
-The declarations named `LemmaU`, `LemmaUge`, `LemmaUNeedsDr`, `LemmaUSharp`, `RealSlopeBounds`, and `RealSlopeBoundsSplit` are definitions of propositions, not theorems with proofs. No proofs are part of this module.
-
-## D1. `Formalism.LFunctionChainParameters.WeightedMeanLemmas.wmean`
-
-For an implicit universe-polymorphic type $\iota$ with an implicit finite-type instance, and explicit functions $d:\iota\to\mathbb R$ and $X:\iota\to\mathbb R$, define
-
-$$
-\operatorname{wmean}(d,X)
-=
-\frac{\sum_{u:\iota} d(u)X(u)}{\sum_{u:\iota} d(u)}.
-$$
-
-There is no nonempty assumption on $\iota$, and no assumption that $\sum_u d(u)\neq 0$. The result is a real number.
-
-## D2. `Formalism.LFunctionChainParameters.WeightedMeanLemmas.umax`
-
-For an implicit universe-polymorphic type $\iota$ with implicit finite-type and nonempty instances, and an explicit function $X:\iota\to\mathbb R$, define
-
-$$
-\operatorname{umax}(X)
-=
-\max_{u:\iota} X(u),
-$$
-
-the maximum value of $X$ over the finite nonempty index type. The result is a real number.
-
-## D3. `Formalism.LFunctionChainParameters.WeightedMeanLemmas.sF`
-
-For an implicit universe-polymorphic type $\iota$ with an implicit finite-type instance, and explicit functions $d,\mu_N,h:\iota\to\mathbb R$, define
-
-$$
-\operatorname{sF}(d,\mu_N,h)
-=
-\operatorname{wmean}\bigl(d,\;u\mapsto \mu_N(u)-h(u)\bigr).
-$$
-
-Thus it is the weighted mean of the pointwise differences $\mu_N(u)-h(u)$. No nonempty assumption on $\iota$ is required.
-
-## D4. `Formalism.LFunctionChainParameters.WeightedMeanLemmas.uF`
-
-For an implicit universe-polymorphic type $\iota$ with implicit finite-type and nonempty instances, and explicit functions $d,\mu_{\max N},\mu_N,h:\iota\to\mathbb R$, define
-
-$$
-\operatorname{uF}(d,\mu_{\max N},\mu_N,h)
-=
-\operatorname{umax}\bigl(u\mapsto \mu_{\max N}(u)-h(u)\bigr)
--
-\operatorname{sF}(d,\mu_N,h).
-$$
-
-Equivalently,
-
-$$
-\operatorname{uF}(d,\mu_{\max N},\mu_N,h)
-=
-\max_{u:\iota}\bigl(\mu_{\max N}(u)-h(u)\bigr)
--
-\operatorname{wmean}\bigl(d,\;u\mapsto \mu_N(u)-h(u)\bigr).
-$$
-
-## D5. `Formalism.LFunctionChainParameters.WeightedMeanLemmas.Slopes2`
-
-For an implicit universe-polymorphic type $\iota$, with no finite-type or nonempty assumption, and explicit functions
-
-$$
-\mu_{\max N},\mu_N,\mu_{\max M},\mu_M,dr,BE:\iota\to\mathbb R
-$$
-
-and an explicit real number $Sg0$, the proposition $\operatorname{Slopes2}(\mu_{\max N},\mu_N,\mu_{\max M},\mu_M,dr,BE,Sg0)$ is the conjunction
-
-$$
-\bigl(\forall u:\iota,\;
-\mu_{\max N}(u)\le \mu_{\max M}(u)+(Sg0-dr(u))\bigr)
-$$
-
-and
-
-$$
-\bigl(\forall u:\iota,\;
-\mu_N(u)=\mu_M(u)+(Sg0-dr(u))-BE(u)\bigr).
-$$
-
-The second condition is an equality.
-
-## D6. `Formalism.LFunctionChainParameters.WeightedMeanLemmas.Slopes2ge`
-
-For an implicit universe-polymorphic type $\iota$, with no finite-type or nonempty assumption, and explicit functions
-
-$$
-\mu_{\max N},\mu_N,\mu_{\max M},\mu_M,dr,BE:\iota\to\mathbb R
-$$
-
-and an explicit real number $Sg0$, the proposition $\operatorname{Slopes2ge}(\mu_{\max N},\mu_N,\mu_{\max M},\mu_M,dr,BE,Sg0)$ is the conjunction
-
-$$
-\bigl(\forall u:\iota,\;
-\mu_{\max N}(u)\le \mu_{\max M}(u)+(Sg0-dr(u))\bigr)
-$$
-
-and
-
-$$
-\bigl(\forall u:\iota,\;
-\mu_M(u)+(Sg0-dr(u))-BE(u)\le \mu_N(u)\bigr).
-$$
-
-Thus the first inequality is the same as in `Slopes2`, while the second condition is the reverse inequality rather than an equality.
-
-## D7. `Formalism.LFunctionChainParameters.WeightedMeanLemmas.rhsU`
-
-For an implicit universe-polymorphic type $\iota$ with implicit finite-type and nonempty instances, and explicit functions
-
-$$
-d,\mu_{\max M},\mu_M,h,dr,BE:\iota\to\mathbb R,
-$$
-
-define
-
-$$
-\begin{aligned}
-\operatorname{rhsU}(d,\mu_{\max M},\mu_M,h,dr,BE)
-&=
-\operatorname{umax}\bigl(u\mapsto \mu_{\max M}(u)-h(u)\bigr)\\
-&\quad
--
-\operatorname{wmean}\bigl(d,\;u\mapsto \mu_M(u)-h(u)\bigr)\\
-&\quad
-+
-\operatorname{wmean}\bigl(d,\;u\mapsto dr(u)+BE(u)\bigr).
-\end{aligned}
-$$
-
-The result is a real number. No positivity assumptions are included in this definition.
-
-## D8. `Formalism.LFunctionChainParameters.WeightedMeanLemmas.LemmaU`
-
-For an explicit universe-polymorphic type $\iota$ with implicit finite-type and nonempty instances, `LemmaU ι` is the proposition:
-
-For every choice of functions
-
-$$
-d,\mu_{\max N},\mu_N,\mu_{\max M},\mu_M,h,dr,BE:\iota\to\mathbb R
-$$
-
-and every real number $Sg0$, if
-
-1. $\forall u:\iota,\;0<d(u)$,
-2. $\forall u:\iota,\;0\le dr(u)$,
-3. $\operatorname{Slopes2}(\mu_{\max N},\mu_N,\mu_{\max M},\mu_M,dr,BE,Sg0)$,
-
-then
-
-$$
-\operatorname{uF}(d,\mu_{\max N},\mu_N,h)
-\le
-\operatorname{rhsU}(d,\mu_{\max M},\mu_M,h,dr,BE).
-$$
-
-This is a definition of a proposition; it contains no proof.
-
-## D9. `Formalism.LFunctionChainParameters.WeightedMeanLemmas.LemmaUge`
-
-For an explicit universe-polymorphic type $\iota$ with implicit finite-type and nonempty instances, `LemmaUge ι` is the proposition:
-
-For every choice of functions
-
-$$
-d,\mu_{\max N},\mu_N,\mu_{\max M},\mu_M,h,dr,BE:\iota\to\mathbb R
-$$
-
-and every real number $Sg0$, if
-
-1. $\forall u:\iota,\;0<d(u)$,
-2. $\forall u:\iota,\;0\le dr(u)$,
-3. $\operatorname{Slopes2ge}(\mu_{\max N},\mu_N,\mu_{\max M},\mu_M,dr,BE,Sg0)$,
-
-then
-
-$$
-\operatorname{uF}(d,\mu_{\max N},\mu_N,h)
-\le
-\operatorname{rhsU}(d,\mu_{\max M},\mu_M,h,dr,BE).
-$$
-
-This is a definition of a proposition; it contains no proof.
-
-## D10. `Formalism.LFunctionChainParameters.WeightedMeanLemmas.LemmaUNeedsDr`
-
-`LemmaUNeedsDr` is the proposition that it is not the case that, for every choice of functions
-
-$$
-d,\mu_{\max N},\mu_N,\mu_{\max M},\mu_M,h,dr,BE:\operatorname{Unit}\to\mathbb R
-$$
-
-and every real number $Sg0$, if
-
-1. $\forall u:\operatorname{Unit},\;0<d(u)$,
-2. $\operatorname{Slopes2}(\mu_{\max N},\mu_N,\mu_{\max M},\mu_M,dr,BE,Sg0)$,
-
-then
-
-$$
-\operatorname{uF}(d,\mu_{\max N},\mu_N,h)
-\le
-\operatorname{rhsU}(d,\mu_{\max M},\mu_M,h,dr,BE).
-$$
-
-Thus it is the negation of a universal statement over functions on the one-element type `Unit`. There is no hypothesis that $dr$ is nonnegative. This is a definition of a proposition; it contains no proof.
-
-## D11. `Formalism.LFunctionChainParameters.WeightedMeanLemmas.LemmaUSharp`
-
-`LemmaUSharp` is the proposition asserting the existence of functions
-
-$$
-d,\mu_{\max N},\mu_N,\mu_{\max M},\mu_M,h,dr,BE:\operatorname{Bool}\to\mathbb R
-$$
-
-and a real number $Sg0$ such that all of the following hold, in order:
-
-1. $\forall u:\operatorname{Bool},\;0<d(u)$;
-2. $\forall u:\operatorname{Bool},\;0\le dr(u)$;
-3. $\forall u:\operatorname{Bool},\;0<BE(u)$;
-4. $\exists u:\operatorname{Bool},\;0<dr(u)$;
-5. $\operatorname{Slopes2}(\mu_{\max N},\mu_N,\mu_{\max M},\mu_M,dr,BE,Sg0)$;
-6. $\operatorname{uF}(d,\mu_{\max N},\mu_N,h) = \operatorname{rhsU}(d,\mu_{\max M},\mu_M,h,dr,BE)$.
-
-The index type is the two-element type `Bool`. This is a definition of a proposition; it contains no proof.
-
-## D12. `Formalism.LFunctionChainParameters.WeightedMeanLemmas.RealSlopeBounds`
-
-For an explicit universe-polymorphic type $\iota$ with implicit finite-type and nonempty instances, `RealSlopeBounds ι` is the proposition:
-
-For every choice of functions
-
-$$
-d,\mu_{\max N},\mu_N,\mu_{\max M},\mu_M,h,dr,BE:\iota\to\mathbb R
-$$
-
-and every tuple of real numbers $Sg0,A,A',V$, if
-
-1. $\forall u:\iota,\;0<d(u)$,
-2. $\forall u:\iota,\;0\le dr(u)$,
-3. $\operatorname{Slopes2ge}(\mu_{\max N},\mu_N,\mu_{\max M},\mu_M,dr,BE,Sg0)$,
-4. $\forall u:\iota,\;\mu_{\max M}(u)\le A$,
-5. $\forall u:\iota,\;-A'\le \mu_M(u)$,
-6. $\forall u,u':\iota,\;|h(u)-h(u')|\le V$,
-
-then
-
-$$
-\operatorname{uF}(d,\mu_{\max N},\mu_N,h)
-\le
-A+A'+V+
-\operatorname{wmean}\bigl(d,\;u\mapsto dr(u)+BE(u)\bigr).
-$$
-
-There are no additional sign assumptions on $A,A',V$. This is a definition of a proposition; it contains no proof.
-
-## D13. `Formalism.LFunctionChainParameters.WeightedMeanLemmas.RealSlopeBoundsSplit`
-
-For an explicit universe-polymorphic type $\iota$ with implicit finite-type and nonempty instances, `RealSlopeBoundsSplit ι` is the proposition:
-
-For every choice of functions
-
-$$
-d,\mu_{\max N},\mu_N,\mu_{\max M},\mu_M,h,dr,BE,l_T:\iota\to\mathbb R
-$$
-
-and every tuple of real numbers
-
-$$
-Sg0,A,A',sa,V1,Lk,
-$$
-
-if
-
-1. $\forall u:\iota,\;0<d(u)$,
-2. $\forall u:\iota,\;0\le dr(u)$,
-3. $\operatorname{Slopes2ge}(\mu_{\max N},\mu_N,\mu_{\max M},\mu_M,dr,BE,Sg0)$,
-4. $\forall u:\iota,\;\mu_{\max M}(u)\le A$,
-5. $\forall u:\iota,\;-A'\le \mu_M(u)$,
-6. $\forall u,u':\iota,\; |(h(u)+sa\,l_T(u))-(h(u')+sa\,l_T(u'))|\le V1$,
-7. $\forall u,u':\iota,\;|l_T(u)-l_T(u')|\le Lk$,
-
-then
-
-$$
-\operatorname{uF}(d,\mu_{\max N},\mu_N,h)
-\le
-A+A'+(V1+|sa|\,Lk)+
-\operatorname{wmean}\bigl(d,\;u\mapsto dr(u)+BE(u)\bigr).
-$$
-
-There are no additional sign assumptions on $A,A',sa,V1,Lk$. This is a definition of a proposition; it contains no proof.
+# Mathematical Exposition
+
+This module develops weighted-mean comparison bounds for real-valued functions on a finite index set. The central objects are a weighted mean, a finite maximum, an excess functional comparing a maximum of one shifted family with a weighted mean of another shifted family, and a corrected bound obtained by adding a weighted mean of a decrement-plus-error term. The main assertions are two comparison principles—one for an equality slope relation and one for an inequality slope relation—together with a counterexample showing that nonnegativity of the decrement cannot be dropped, a sharpness statement on a two-point index set, and two global slope bounds, the second a split version using an auxiliary function. The module records these assertions as propositions.
+
+Let \(I\) be a finite index set; it is assumed nonempty whenever a maximum is used. All functions below are real-valued. For a weight function \(q\) and a function \(x\), put
+\[
+\operatorname{W}_q(x)=\frac{\sum_{i\in I} q_i x_i}{\sum_{i\in I} q_i}.
+\]
+In all comparison and bound statements below the weights satisfy \(q_i>0\) for all \(i\), so the denominator is nonzero. For a finite nonempty \(I\) and a function \(y\), put
+\[
+\operatorname{Max}(y)=\max_{i\in I} y_i.
+\]
+For functions \(a,b\), define the shift mean
+\[
+\operatorname{Shift}_q(a,b)=\operatorname{W}_q(a-b).
+\]
+For functions \(\alpha,\beta,\eta\), define the excess
+\[
+\operatorname{Exc}_q(\alpha,\beta,\eta)
+=\operatorname{Max}(\alpha-\eta)-\operatorname{Shift}_q(\beta,\eta).
+\]
+For functions \(\gamma,\delta,\zeta,\rho,\epsilon\), define the corrected bound
+\[
+\operatorname{Corr}_q(\gamma,\delta,\zeta,\rho,\epsilon)
+=\operatorname{Max}(\gamma-\zeta)-\operatorname{Shift}_q(\delta,\zeta)
++\operatorname{W}_q(\rho+\epsilon).
+\]
+Thus the shift mean is the weighted mean of the pointwise difference \(a-b\), the excess compares the maximum of \(\alpha-\eta\) with the weighted mean of \(\beta-\eta\), and the corrected bound adds the weighted mean of \(\rho+\epsilon\).
+
+For an arbitrary index set \(I\), functions \(p,n,P,m,r,e\), and a scalar \(\sigma\), the equality slope relation is
+\[
+(\forall i,\ p_i\le P_i+\sigma-r_i)
+\quad\text{and}\quad
+(\forall i,\ n_i=m_i+\sigma-r_i-e_i).
+\]
+The inequality slope relation has the same first condition, while the second condition is replaced by
+\[
+(\forall i,\ m_i+\sigma-r_i-e_i\le n_i).
+\]
+The first inequality is common to both relations.
+
+For a finite nonempty \(I\), the equality-slope comparison principle asserts that for all functions \(q,p,n,P,m,H,r,e\) and scalar \(\sigma\), if \(q_i>0\) and \(r_i\ge0\) for all \(i\), and if the equality slope relation holds, then
+\[
+\operatorname{Exc}_q(p,n,H)\le \operatorname{Corr}_q(P,m,H,r,e).
+\]
+The inequality-slope comparison principle has the same hypotheses and conclusion, but with the inequality slope relation in place of the equality slope relation.
+
+The module also records that the nonnegativity assumption on \(r\) is essential for the equality-slope comparison. It states that the following universal claim is false: for every one-point index set, every positive weight, and every equality slope relation—without requiring \(r_i\ge0\)—the comparison inequality holds. Equivalently, there is a one-point configuration with \(q_i>0\) and the equality slope relation for which
+\[
+\operatorname{Exc}_q(p,n,H) > \operatorname{Corr}_q(P,m,H,r,e).
+\]
+
+The sharpness assertion states that equality in the equality-slope comparison can occur on a two-point index set with positive error and some positive decrement. More precisely, there exist a two-point index set \(I\), functions \(q,p,n,P,m,H,r,e\) on \(I\), and a scalar \(\sigma\), such that \(q_i>0\), \(r_i\ge0\), and \(e_i>0\) for all \(i\), some \(r_i>0\), the equality slope relation holds, and
+\[
+\operatorname{Exc}_q(p,n,H)=\operatorname{Corr}_q(P,m,H,r,e).
+\]
+
+For a finite nonempty \(I\), the global slope bound asserts that for all functions \(q,p,n,P,m,H,r,e\) and all scalars \(\sigma,A,A',V\), if \(q_i>0\) and \(r_i\ge0\) for all \(i\), if the inequality slope relation holds, if \(P_i\le A\) for all \(i\), if \(-A'\le m_i\) for all \(i\), and if
+\[
+|H_i-H_j|\le V
+\]
+for all \(i,j\), then
+\[
+\operatorname{Exc}_q(p,n,H)\le A+A'+V+\operatorname{W}_q(r+e).
+\]
+
+The split slope bound is the same statement with an auxiliary function \(l\) and scalar \(s\). For a finite nonempty \(I\), for all functions \(q,p,n,P,m,H,r,e,l\) and all scalars \(\sigma,A,A',s,V_1,L\), if \(q_i>0\) and \(r_i\ge0\) for all \(i\), if the inequality slope relation holds, if \(P_i\le A\) and \(-A'\le m_i\) for all \(i\), if
+\[
+|(H_i+s l_i)-(H_j+s l_j)|\le V_1
+\]
+for all \(i,j\), and if
+\[
+|l_i-l_j|\le L
+\]
+for all \(i,j\), then
+\[
+\operatorname{Exc}_q(p,n,H)
+\le A+A'+(V_1+|s|L)+\operatorname{W}_q(r+e).
+\]
+Thus the split version controls the oscillation of the adjusted height \(H+s l\) and pays the additional term \(|s|L\) for the oscillation of \(l\).

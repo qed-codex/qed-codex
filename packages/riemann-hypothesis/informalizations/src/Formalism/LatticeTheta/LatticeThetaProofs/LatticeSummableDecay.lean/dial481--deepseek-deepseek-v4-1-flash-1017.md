@@ -1,48 +1,40 @@
 ---
 module: "src/Formalism/LatticeTheta/LatticeThetaProofs/LatticeSummableDecay.lean"
-declarations: ["Formalism.H.lattice_summable_decay"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "12674fe594893d610b131822f24a3cda73bd6bd2a244d0d32ce12ba38ec305ea", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a noncomputable section inside the namespace `Formalism.H`. It opens the namespaces `MeasureTheory`, `Filter`, `Asymptotics`, and `Topology`. There are no ambient section variables outside the single theorem.
+**Overview.** The main result is a lattice summability decay theorem. Let $V$ be a finite-dimensional real inner product space. A $\mathbb Z$-submodule $L\subset V$ satisfies `IsZLattice` over $\mathbb R$ if $L$ is discrete in $V$ and spans $V$ over $\mathbb R$ (i.e., $L$ is a full-rank discrete lattice in $V$). For every such lattice $L\subset V$, every $g:V\to\mathbb C$, and every real $b>\dim_{\mathbb R}V$, if $g$ decays at cocompact infinity like $\lVert v\rVert^{-b}$, then the family $(g(l))_{l\in L}$ is summable. The central idea is comparison with the convergent lattice series $\sum_{l\in L}\lVert l\rVert^{-b}$: a full-rank lattice of dimension $d$ has convergence for $b>d$, and the assumed decay transfers this bound to $g$ along $L$. Discreteness of $L$ ensures that the asymptotic bound, which holds outside a compact subset of $V$, holds for all but finitely many points of $L$.
 
-The theorem is universe-polymorphic: for an arbitrary universe `u`, it concerns a type `V : Type u`. The type `V` is assumed to carry, in order, a normed additive commutative group structure, a real inner-product-space structure over `ℝ`, finite dimension over `ℝ`, a measurable-space structure, and a Borel-space structure compatible with the topology. Thus `V` is a finite-dimensional real inner-product space with the listed measurable/Borel structure. No type in this declaration is required to lie in `Type` rather than in an arbitrary universe.
+**Lemma 1 (rank equality).** Let $V$ be a finite-dimensional real inner product space and let $L$ be a $\mathbb Z$-submodule satisfying `IsZLattice` with respect to $\mathbb R$. Then
+$$ \operatorname{rank}_{\mathbb Z} L = \dim_{\mathbb R} V. $$
+This is the imported rank theorem `ZLattice.rank`.
 
-The asymptotic notation used in the proof is big-O with respect to the cocompact filter on `V`. The module contains no definitions, structures, classes, or instances beyond the single theorem below.
+**Lemma 2 (lattice power summability).** Let $L$ be as in Lemma 1, with the discrete topology. If $b>\operatorname{rank}_{\mathbb Z}L$, then the family $(\lVert l\rVert^{-b})_{l\in L}$ is summable. This is the imported lattice summability criterion `ZLattice.summable_norm_rpow`, applied with exponent $-b$.
 
-## D1. `Formalism.H.lattice_summable_decay`
+**Lemma 3 (cofinite to cocompact).** Let $W$ be a normed real vector space and let $H$ be a discrete additive subgroup of $W$. For every compact set $Q\subset W$, the intersection $H\cap Q$ is finite. Consequently, the inclusion $H\to W$ sends the cofinite filter on $H$ to the cocompact filter on $W$: for every compact $Q\subset W$, all but finitely many points of $H$ lie outside $Q$.
 
-For every universe `u` and every type `V : Type u` satisfying
-`[NormedAddCommGroup V]`, `[InnerProductSpace ℝ V]`, `[FiniteDimensional ℝ V]`,
-`[MeasurableSpace V]`, and `[BorelSpace V]`, the proposition
-`Formalism.H.LatticeSummableDecay V` holds.
+*Proof.* Since $H$ is discrete, it is closed in $W$ in the normed-group setting. Thus $H\cap Q$ is a closed subset of the compact set $Q$, hence compact. A compact subset of a discrete space is finite, so $H\cap Q$ is finite. The preimage under the inclusion of the complement $W\setminus Q$ is $H\setminus Q$, whose complement in $H$ is the finite set $H\cap Q$. Hence $H\setminus Q$ is cofinite in $H$, which is exactly the stated filter convergence. The discreteness of $H$ is used both for closedness and for finiteness of compact subsets of $H$.
 
-The theorem has no additional hypotheses beyond these typeclass assumptions. The argument `V` is explicit; the typeclass assumptions are implicit.
+**Theorem (lattice summability decay).** Let $V$ be a finite-dimensional real inner product space, equipped with a Borel measurable structure. Let $L$ be a $\mathbb Z$-submodule of $V$ with the discrete topology and satisfying `IsZLattice` with respect to $\mathbb R$. Let $g:V\to\mathbb C$ and let $b\in\mathbb R$. If
+$$ b>\dim_{\mathbb R}V \qquad\text{and}\qquad g(v)=O(\lVert v\rVert^{-b})\quad\text{as }v\to\infty\text{ cocompactly}, $$
+then the family $(g(l))_{l\in L}$ is summable.
 
-Proof description:
+*Proof.* The big-$O$ assumption gives a nonnegative constant $C$ and a compact set $K\subset V$ such that
+$$ \lVert g(v)\rVert\le C\,\lVert v\rVert^{-b} $$
+for all $v\in V\setminus K$. The cocompact filter is the filter generated by complements of compact sets.
 
-1. The proof unfolds the definition of `Formalism.H.LatticeSummableDecay`. It fixes an arbitrary `ℤ`-submodule `L` of `V` equipped with a discrete topology and an `IsZLattice ℝ L` structure, an arbitrary function `g : V → ℂ`, an arbitrary real number `b`, the hypothesis that the real rank of `V` over `ℝ` is less than `b`, and the hypothesis that `g` is big-O of the function sending `v` to the real power `‖v‖` raised to `-b`, with respect to the cocompact filter on `V`. The goal is to show that the family of values `g(l)`, indexed by `l ∈ L` and viewed in `V`, is summable.
+By Lemma 1, $\operatorname{rank}_{\mathbb Z}L=\dim_{\mathbb R}V$. Since $b>\dim_{\mathbb R}V$, Lemma 2 shows that
+$$ \sum_{l\in L}\lVert l\rVert^{-b} $$
+is summable. Multiplying by the constant $C$ preserves summability, so the comparison family $(C\lVert l\rVert^{-b})_{l\in L}$ is summable.
 
-2. From the big-O hypothesis, the proof obtains a real constant `C` and an eventual bound along the cocompact filter on `V`: eventually, the norm of `g(v)` is at most `C` times the norm of the function `‖v‖^(-b)`. Since `‖v‖^(-b)` is nonnegative, the norm of that power is rewritten as the power itself, giving the eventual estimate that the norm of `g(v)` is at most `C * ‖v‖^(-b)`.
-
-3. Using the earlier result `ZLattice.rank ℝ L`, the proof obtains the equality between the `ℤ`-rank of `L` and the `ℝ`-rank of `V`.
-
-4. The hypothesis that the real rank of `V` is less than `b`, together with the rank equality from step 3, satisfies the summability criterion `ZLattice.summable_norm_rpow L (-b)`. This yields summability of the family `‖z‖^(-b)` indexed by `z ∈ L`.
-
-5. The proof next shows that the coercion map from `L` to `V` tends to the cocompact filter on `V` as the index tends to cofinite on `L`. It uses that `L` is closed and discrete. More precisely, `AddSubgroup.isClosed_of_discrete` gives closedness of the underlying additive subgroup, `isDiscrete_iff_discreteTopology` supplies discreteness from the discrete-topology instance, and `tendsto_coe_cofinite_of_isDiscrete` gives the required tendsto statement for the coercion map.
-
-6. Pulling back the eventual bound from step 2 along this tendsto statement gives, eventually in the cofinite filter on `L`, the estimate that the norm of `g(z)` is at most `C * ‖z‖^(-b)` for `z ∈ L`.
-
-7. From step 4, the result `Summable.mul_left` gives summability of the family `C * ‖z‖^(-b)` indexed by `z ∈ L`.
-
-8. Applying `Summable.of_norm_bounded_eventually` with the majorant from step 7 and the eventual norm estimate from step 6 gives summability of the family `g(z)` indexed by `z ∈ L`.
-
-Since `L`, `g`, and `b` were arbitrary, this establishes `Formalism.H.LatticeSummableDecay V`.
+By Lemma 3, all but finitely many $l\in L$ lie outside $K$. For every such $l$,
+$$ \lVert g(l)\rVert\le C\,\lVert l\rVert^{-b}. $$
+Thus the norms of the terms $g(l)$ are eventually bounded by a summable nonnegative family. The comparison test for summability implies that $(g(l))_{l\in L}$ is summable; the finitely many exceptional lattice points do not affect summability. The inequality $b>\dim_{\mathbb R}V$ was used exactly to make the comparison series converge, and the discrete `IsZLattice` hypotheses were used for the rank equality and for the cofinite-to-cocompact passage.

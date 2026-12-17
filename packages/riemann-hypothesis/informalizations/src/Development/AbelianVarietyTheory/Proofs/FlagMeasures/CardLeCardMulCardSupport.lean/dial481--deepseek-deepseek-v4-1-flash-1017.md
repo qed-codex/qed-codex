@@ -1,169 +1,78 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/FlagMeasures/CardLeCardMulCardSupport.lean"
-declarations: ["GlobalTheory.GLm.norm_unitsChar_apply", "GlobalTheory.GLm.sum_unitsChar_mul_inv"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "7dc78d6a6ae806af4d4e79aa4d03de9c1d025bbcf8873c95f424ac9e02f855f1", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 3, "undecided": 0, "verified": 2, "wrong": 1}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is contained in the namespace `GlobalTheory.GLm`. It opens `Polynomial`, `Formalism.MainNotions.ArithmeticCylinders`, `GlobalTheory.GLq`, and `GlobalTheory.GLm`, and it enables classical logic with `open scoped Classical`.
+Throughout, $C$ is a finite abelian group, written multiplicatively, and a character is a homomorphism $\theta:C\to \mathbb C^\times$. Its value at $z\in C$ is denoted $\theta(z)$ and regarded as a nonzero complex number.
 
-There are no ambient section variables. In each declaration, $C$ is a type in `Type` (i.e. Type 0, not a higher universe), equipped with a commutative group structure and a finite type structure. These structure assumptions are instance-implicit. The notation $\mathbb C^\times$ denotes the group of units of $\mathbb C$, and a group homomorphism $C\to \mathbb C^\times$ is coerced to a complex-valued function by taking the underlying complex number of the unit. The norm $\|\cdot\|$ is the usual complex norm, valued in $\mathbb R$. Cardinalities such as $|C|$ are natural numbers, and when they appear in complex or real formulas they are cast accordingly.
+The module proves three elementary character-theoretic facts: every character value has complex modulus one; the characters satisfy the usual orthogonality relation; and any nonzero linear combination of characters has support whose size times the number of characters appearing is at least the order of the group. The support bound is obtained by combining orthogonality with a maximum-modulus argument.
 
-The module contains only theorems, no definitions, structures, classes, or instances.
+**Lemma 1 (unit modulus).** For every character $\theta$ and every $z\in C$, $\lVert \theta(z)\rVert=1$.
 
-## D1. `GlobalTheory.GLm.norm_unitsChar_apply`
-
-Let $C$ be a finite commutative group, let $\theta : C \to \mathbb C^\times$ be a group homomorphism, and let $z\in C$. Then
-
+Proof. Since $C$ is finite, every element is killed by $\lvert C\rvert$; in particular $z^{\lvert C\rvert}=e$. Hence
 $$
-\left\|\theta(z)\right\|=1,
+\theta(z)^{\lvert C\rvert}=\theta(z^{\lvert C\rvert})=\theta(e)=1.
 $$
+Thus $\theta(z)$ is a root of unity. A complex number whose positive power is $1$ has modulus $1$, so $\lVert\theta(z)\rVert=1$. The finiteness of $C$ is used here to have a positive exponent $\lvert C\rvert$.
 
-where $\theta(z)$ is regarded as a complex number via the unit coercion.
-
-The type parameter $C$, the commutative group structure, and the finite type structure are implicit; the homomorphism $\theta$ and the element $z$ are explicit.
-
-Proof: The proof first shows that the complex number $\theta(z)$ satisfies
-
+**Lemma 2 (orthogonality).** For characters $\theta,\eta:C\to\mathbb C^\times$,
 $$
-(\theta(z))^{|C|}=1.
-$$
-
-This uses that $\theta$ is a homomorphism, that coercion from units respects powers, and that $z^{|C|}=1$ in the finite group $C$, via `pow_card_eq_one`; applying $\theta$ and coercing units gives the stated power identity. Since $|C|\ne 0$, the result `Complex.norm_eq_one_of_pow_eq_one` then gives $\|\theta(z)\|=1$.
-
-## D2. `GlobalTheory.GLm.sum_unitsChar_mul_inv`
-
-Let $C$ be a finite commutative group, and let $\theta,\eta : C\to \mathbb C^\times$ be two group homomorphisms. Then, as a complex sum over all $z\in C$,
-
-$$
-\sum_{z\in C} \theta(z)\,\eta(z^{-1})
-=
+\sum_{z\in C}\theta(z)\eta(z^{-1})=
 \begin{cases}
-|C|, & \theta=\eta,\\
-0, & \theta\ne \eta,
+\lvert C\rvert, & \theta=\eta,\\
+0, & \theta\neq\eta.
 \end{cases}
 $$
-
-where $|C|$ on the right is regarded as a complex number.
-
-The type parameter $C$ and the group/finiteness assumptions are implicit; $\theta$ and $\eta$ are explicit.
-
-Proof: The proof splits on whether $\theta=\eta$. If $\theta=\eta$, then for every $z$,
-
+Proof. If $\theta=\eta$, then every summand is $\theta(z)\theta(z^{-1})=\theta(zz^{-1})=\theta(e)=1$, so the sum is $\lvert C\rvert$. If $\theta\neq\eta$, set $\chi(z)=\theta(z)\eta(z)^{-1}$. Since $\eta(z^{-1})=\eta(z)^{-1}$, the sum equals $\sum_{z\in C}\chi(z)$. The character $\chi$ is not identically $1$, because $\chi\equiv1$ would give $\theta=\eta$. Choose $w\in C$ with $\chi(w)\neq1$. Reindexing the finite sum by $z\mapsto wz$ gives
 $$
-\theta(z)\theta(z^{-1})=\theta(zz^{-1})=\theta(1)=1,
+\sum_{z\in C}\chi(z)=\sum_{z\in C}\chi(wz)=\chi(w)\sum_{z\in C}\chi(z).
 $$
+Hence $(1-\chi(w))\sum_{z\in C}\chi(z)=0$, and since $\chi(w)\neq1$, the sum is $0$. The finiteness of $C$ is used to reindex and to sum over all elements. The target $\mathbb C^\times$ is abelian, so pointwise products and inverses of characters are again characters.
 
-using the homomorphism property and multiplication of units. Summing this constant value $1$ over all $z\in C$ gives $|C|$.
-
-If $\theta\ne \eta$, consider the character $\chi=\theta\eta^{-1}$, equivalently the homomorphism whose value at $z$ is $\theta(z)\eta(z)^{-1}$. The proof shows that after coercion to complex numbers, $\chi$ is not the trivial character: otherwise $\theta(z)\eta(z)^{-1}=1$ for every $z$, hence $\theta(z)=\eta(z)$ for every $z$, contradicting $\theta\ne\eta$. Therefore the standard orthogonality result `sum_hom_units_eq_zero` applies to $\chi$, giving
-
+**Theorem (support bound).** Let $S$ be a finite set of characters of $C$, and let $c$ be a complex-valued function on characters; write $c_\theta=c(\theta)$. Define
 $$
-\sum_{z\in C}\chi(z)=0.
+f(z)=\sum_{\theta\in S} c_\theta\,\theta(z),\qquad z\in C,
 $$
-
-For each $z$, the identity $\eta(z^{-1})=\eta(z)^{-1}$ identifies $\theta(z)\eta(z^{-1})$ with $\chi(z)$. Hence the original sum is the sum of $\chi(z)$, so it is $0$.
-
-## D3. `GlobalTheory.GLm.card_le_card_mul_card_support`
-
-The theorem has the following universal statement. For every finite commutative group $C$, every finite set $S$ of group homomorphisms $C\to \mathbb C^\times$, and every coefficient function
-
+and let $T=\{z\in C: f(z)\neq0\}$ be the support of $f$. If $f$ is not identically zero, then
 $$
-c:(C\to \mathbb C^\times)\to \mathbb C,
+\lvert C\rvert\le \lvert S\rvert\,\lvert T\rvert.
 $$
+Proof. Since $f$ is not identically zero, choose $z_1\in C$ with $f(z_1)\neq0$. Because $C$ is finite, the function $z\mapsto\lVert f(z)\rVert$ attains a maximum; choose $z_0\in C$ with $M=\lVert f(z_0)\rVert$ maximal. Then $M\ge\lVert f(z_1)\rVert>0$, so the nonzero existence hypothesis is exactly what makes $M$ positive.
 
-if there exists some $z\in C$ such that
-
+Fix $\eta\in S$. Using the definition of $f$ and Lemma 2,
 $$
-\sum_{\theta\in S} c(\theta)\,\theta(z)\ne 0,
+\sum_{z\in T} f(z)\eta(z^{-1})
+=\sum_{z\in C}\sum_{\theta\in S} c_\theta\,\theta(z)\eta(z^{-1})
+=\sum_{\theta\in S} c_\theta\sum_{z\in C}\theta(z)\eta(z^{-1})
+=\lvert C\rvert\,c_\eta .
 $$
-
-then
-
+The first equality is valid because $f$ vanishes outside $T$. Taking absolute values and using Lemma 1 to get $\lVert\eta(z^{-1})\rVert=1$,
 $$
-|C|
-\le
-|S|\cdot
-\left|\left\{z\in C : \sum_{\theta\in S} c(\theta)\,\theta(z)\ne 0\right\}\right|.
+\lvert C\rvert\,\lVert c_\eta\rVert
+=\left\lVert\sum_{z\in T} f(z)\eta(z^{-1})\right\rVert
+\le\sum_{z\in T}\lVert f(z)\rVert\,\lVert\eta(z^{-1})\rVert
+\le \lvert T\rvert M .
 $$
-
-Here the set on the right is the finite support of the function
-
+Also, by Lemma 1 applied to each $\theta(z_0)$,
 $$
-f(z)=\sum_{\theta\in S} c(\theta)\,\theta(z).
+M=\lVert f(z_0)\rVert
+\le \sum_{\theta\in S}\lVert c_\theta\rVert\,\lVert\theta(z_0)\rVert
+=\sum_{\theta\in S}\lVert c_\theta\rVert .
 $$
-
-The theorem’s quantifier over $C$ is explicit, the commutative group and finite type assumptions are instance-implicit, and $S$ and $c$ are explicit. The hypothesis is an implication premise: existence of a point where the displayed sum is nonzero.
-
-Proof: The proof chooses $z_1\in C$ with $f(z_1)\ne 0$, where $f(z)=\sum_{\theta\in S}c(\theta)\theta(z)$. Let
-
-$$
-T=\{z\in C : f(z)\ne 0\}
-$$
-
-be the finite support. Since $C$ is finite, choose $z_0\in C$ maximizing $\|f(z)\|$. Because $f(z_1)\ne 0$, the maximum value $M=\|f(z_0)\|$ is positive.
-
-For every $\eta\in S$, the proof first establishes the complex identity
-
-$$
-|C|\,c(\eta)=\sum_{z\in T} f(z)\,\eta(z^{-1}).
-$$
-
-Indeed, the sum over $T$ may be extended to all of $C$ because $f(z)=0$ outside $T$. Expanding $f(z)$ and exchanging the finite sums gives inner sums of the form
-
-$$
-\sum_{z\in C}\theta(z)\eta(z^{-1}),
-$$
-
-which by D2 equal $|C|$ when $\theta=\eta$ and $0$ otherwise. Since $\eta\in S$, only the term $\theta=\eta$ contributes, yielding the identity.
-
-Taking norms and using the triangle inequality gives, for each $\eta\in S$,
-
-$$
-|C|\,\|c(\eta)\|
-\le
-\sum_{z\in T}\|f(z)\|\,\|\eta(z^{-1})\|
-=
-\sum_{z\in T}\|f(z)\|
-\le
-|T|\,M.
-$$
-
-Here D1 is used to get $\|\eta(z^{-1})\|=1$, and the maximality of $z_0$ gives $\|f(z)\|\le M$.
-
-Also,
-
-$$
-M=\|f(z_0)\|
-\le
-\sum_{\eta\in S}\|c(\eta)\|,
-$$
-
-again using D1 to remove the factor $\|\eta(z_0)\|=1$.
-
 Combining these estimates,
-
 $$
-|C|\,M
-\le
-|C|\sum_{\eta\in S}\|c(\eta)\|
-=
-\sum_{\eta\in S}|C|\,\|c(\eta)\|
-\le
-|S|\,|T|\,M.
+\lvert C\rvert M
+\le \lvert C\rvert\sum_{\theta\in S}\lVert c_\theta\rVert
+=\sum_{\theta\in S}\lvert C\rvert\,\lVert c_\theta\rVert
+\le \sum_{\theta\in S}\lvert T\rvert M
+=\lvert S\rvert\,\lvert T\rvert M .
 $$
-
-Since $M>0$, cancellation of $M$ gives the real inequality
-
-$$
-|C|\le |S|\,|T|.
-$$
-
-Finally, converting the real inequality back to natural numbers gives the stated inequality for the cardinalities.
+Since $M>0$, dividing by $M$ yields $\lvert C\rvert\le\lvert S\rvert\lvert T\rvert$. The finiteness of $C$ was used to choose the maximum, and the finiteness of $S$ to sum over the coefficients. This proves the support bound.

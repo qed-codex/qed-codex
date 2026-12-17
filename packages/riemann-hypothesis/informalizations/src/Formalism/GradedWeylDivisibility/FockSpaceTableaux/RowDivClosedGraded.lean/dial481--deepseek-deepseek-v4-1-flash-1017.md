@@ -1,83 +1,23 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/FockSpaceTableaux/RowDivClosedGraded.lean"
-declarations: ["Formalism.GradedWeylDivisibility.row_divided_closed_graded"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "307cd69c6f27e027e82526b6e9acf6a9f35792a81d023f9f284859c0a0278b65", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is placed in the namespace `Formalism.GradedWeylDivisibility`, with `MvPolynomial` opened, and it lies inside a `noncomputable section`. The only declaration in the module is a theorem; no ambient variables, hypotheses, or notation are introduced once for all. All parameters of the theorem occur inside the proposition it proves.
+The main result is the row-graded closure theorem for row-division-closed submodules of a rational multivariate polynomial ring. For natural numbers $r,n$, index the polynomial variables by pairs $(i,j)$, where $i\in\{0,\dots,r-1\}$ is a row index and $j\in\{0,\dots,n-1\}$ is a column index. A $\mathbb{Q}$-submodule $M$ of this polynomial ring is row-division closed (`RowDivClosed`) if it is stable under all row divided-power operators $\mathrm{rowDiv}_{\mathbb Q}(a,b,k)$ for $a,b<r$ and $k\in\mathbb N$. The row-weight map `rowW r n` assigns to each variable $(i,j)$ the $i$-th standard basis vector $e_i\in\mathbb N^r$, so the row-weight of a monomial is its vector of row degrees. The theorem says that if $M$ satisfies `RowDivClosed`, then $M$ is stable under taking every row-weighted homogeneous component. Thus row-division closure forces closure under the row-degree decomposition.
 
-The fixed coefficient field is $\mathbb Q$. Polynomial rings are of the form
-
+**Theorem.** For every $r,n\in\mathbb{N}$, every $\mathbb{Q}$-submodule $M$ of $\mathbb{Q}[X_{i,j}: i<r,\ j<n]$ satisfying `RowDivClosed`, every $f\in M$, and every row-degree vector $\mu:\{0,\dots,r-1\}\to\mathbb{N}$, the row-weighted homogeneous component of $f$ of degree $\mu$ with respect to the row-weight map `rowW r n` belongs to $M$. Equivalently,
 $$
-\mathbb Q[\mathrm{Fin}\,r \times \mathrm{Fin}\,n],
-$$
-
-with variables indexed by row-column pairs. Submodules are $\mathbb Q$-submodules of these polynomial rings. The theorem itself is a proposition, not data in a universe. The natural numbers $r,n$, the finite types $\mathrm{Fin}\,r$, $\mathrm{Fin}\,n$, the polynomial rings, and the submodules are ordinary concrete types in `Type`; the declaration has no universe-polymorphic parameters of its own.
-
-## D1. `Formalism.GradedWeylDivisibility.row_divided_closed_graded`
-
-This theorem has no explicit arguments. Its type is the proposition
-
-$$
-\texttt{Formalism.GradedWeylDivisibility.RowDivClosedGraded}.
+\text{the row-weighted homogeneous component of }f\text{ of degree }\mu\ \in M.
 $$
 
-Unfolded, it states the following. For every pair of natural numbers $r,n$, for every $\mathbb Q$-submodule
+**Proof.** Fix $r,n,M,f,\mu$, with $f\in M$ and $M$ row-division closed. Apply the multi-degree lemma `lgraded_multi` to the finite set of all row indices. It produces an element $h\in M$ whose coefficient at each monomial $m$ is the coefficient of $f$ at $m$ precisely when the row-weight vector of $m$ agrees with $\mu$ on every row index, and is zero otherwise. This is the step where the row-division closure hypothesis is used.
 
-$$
-M \subseteq \mathbb Q[\mathrm{Fin}\,r \times \mathrm{Fin}\,n],
-$$
-
-if $M$ is row-divided-closed, meaning
-
-$$
-\forall a,b:\mathrm{Fin}\,r,\ \forall k:\mathbb N,\ \forall f\in M,\quad
-\operatorname{rowDiv}_{\mathbb Q}(a,b,k)(f)\in M,
-$$
-
-then for every $f\in M$ and every $\mu:\mathrm{Fin}\,r\to\mathbb N$, the weighted homogeneous component
-
-$$
-\operatorname{weightedHomogeneousComponent}(\operatorname{rowW}(r,n),\mu)(f)
-$$
-
-belongs to $M$.
-
-Here $\operatorname{rowW}(r,n)$ assigns to each variable $(i,j)\in \mathrm{Fin}\,r\times \mathrm{Fin}\,n$ the function on $\mathrm{Fin}\,r$ that is $1$ at $i$ and $0$ elsewhere. Thus the weight of a monomial $m$ at row $a$ is the total exponent in the variables whose first coordinate is $a$, i.e. the row degree
-
-$$
-\sum_{j:\mathrm{Fin}\,n} m(a,j).
-$$
-
-So the theorem says: a submodule closed under all row divided-power operations is closed under taking the graded component with respect to the vector of row degrees.
-
-The proof proceeds as follows. Fix $r,n,M,h_M,f,h_f,\mu$, where $h_M$ is the row-divided-closed hypothesis, $f\in M$, and $\mu:\mathrm{Fin}\,r\to\mathbb N$. Apply `lgraded_multi` to $M$, $h_M$, $\mu$, the finite set $A=\mathrm{Finset.univ}$, and $f\in M$. This produces an element $h\in M$ whose coefficients are characterized by
-
-$$
-\operatorname{coeff}_m(h)=
-\begin{cases}
-\operatorname{coeff}_m(f), & \text{if for every }a\in\mathrm{Fin}\,r,\ 
-\operatorname{weight}(\mathrm{lgraded\_wa}(a),m)=\mu(a),\\
-0, & \text{otherwise.}
-\end{cases}
-$$
-
-The element `lgraded_wa(a)` assigns weight $1$ to variables whose first coordinate is $a$, so its weight is again the degree in row $a$.
-
-It remains to identify $h$ with the weighted homogeneous component of $f$ for the weight `rowW(r,n)` and degree $\mu$. This is done by coefficient extensionality. The coefficient of the weighted homogeneous component is $\operatorname{coeff}_m(f)$ exactly when the full row-weight vector of $m$ equals $\mu$, and is $0$ otherwise. The theorem `lgraded_weight_rowW` gives, for every row $a$,
-
-$$
-\operatorname{weight}(\operatorname{rowW}(r,n),m)(a)
-=
-\operatorname{weight}(\mathrm{lgraded\_wa}(a),m).
-$$
-
-Therefore the condition that the entire row-weight vector equals $\mu$ is equivalent to the condition that every row $a$ has weight $\operatorname{weight}(\mathrm{lgraded\_wa}(a),m)=\mu(a)$. The proof uses `coeff_weightedHomogeneousComponent` for the coefficient formula of the component and this equivalence to show that the weighted homogeneous component has the same coefficients as $h$. Hence the component equals $h$, and since $h\in M$, the weighted homogeneous component of $f$ also lies in $M$.
+The coefficient formula for the weighted homogeneous component `weightedHomogeneousComponent` with row-weight map `rowW r n` has the same shape: its coefficient at $m$ is the coefficient of $f$ at $m$ when the full row-weight vector of $m$ equals $\mu$, and zero otherwise. The identification `lgraded_weight_rowW` shows that equality of the full row-weight vector with $\mu$ is equivalent to equality at every row index. Here the finite set of all row indices is used to pass between the function equality and its componentwise form. Hence $h$ and the desired row-weighted homogeneous component have the same coefficient at every monomial, so they are equal. Since $h\in M$, the desired component lies in $M$.

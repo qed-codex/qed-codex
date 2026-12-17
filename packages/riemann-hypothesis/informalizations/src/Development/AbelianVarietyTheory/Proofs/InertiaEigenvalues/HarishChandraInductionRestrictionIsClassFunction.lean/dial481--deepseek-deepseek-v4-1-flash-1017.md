@@ -1,430 +1,214 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/InertiaEigenvalues/HarishChandraInductionRestrictionIsClassFunction.lean"
-declarations: ["GlobalTheory.GLq.HcClass.hcT_isClass", "GlobalTheory.GLq.HcClass.conj_blk", "GlobalTheory.GLq.HcClass.blkM_one", "GlobalTheory.GLq.HcClass.dg", "GlobalTheory.GLq.HcClass.dg_mul", "GlobalTheory.GLq.HcClass.dg_one", "GlobalTheory.GLq.HcClass.dg_inv", "GlobalTheory.GLq.HcClass.Cnd", "GlobalTheory.GLq.HcClass.cnd_conj", "GlobalTheory.GLq.HcClass.cnd_iff", "GlobalTheory.GLq.HcClass.res_conj", "GlobalTheory.GLq.HcClass.hc_class"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "3c61e88daee75336aa87911745d23d29cb61d13301a7848fedec03711e712d97", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 12, "undecided": 0, "verified": 12, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module works in the namespace `GlobalTheory.GLq.HcClass`. For D1 through D11, there is an implicit natural number `g` satisfying that `g` is prime, and for D2 through D11 there are also implicit natural numbers `a` and `b`. D12 quantifies `g`, its primality assumption, and `a`, `b`, `n` explicitly.
+Let $\ell$ be a prime and let $F=\mathbb Z/\ell\mathbb Z$. For $n\ge 0$ write
+\[
+G_n=\operatorname{GL}_n(F),\qquad M_n=M_n(F).
+\]
+All functions below are complex-valued. A function $\chi$ on a group is a **class function** if $\chi(yxy^{-1})=\chi(x)$ for all $x,y$ in that group. The module studies Harish-Chandra induction and restriction for the standard parabolic with Levi factor $G_a\times G_b$ inside $G_{a+b}$. Its main result is that both constructions preserve class functions: induction always produces a class function, and restriction of a class function is a class function in each variable separately. The central mechanism is the block-diagonal embedding of $G_a\times G_b$ into $G_{a+b}$ and its conjugation action on the parabolic block condition.
 
-The relevant matrix group and matrix monoid are denoted `Gn g n` and `Mt g n`; both are types in `Type`, not in a higher universe. `Gn g n` is the group of invertible `n` by `n` matrices over `ZMod g`, and `Mt g n` is the monoid of all such matrices. An element of `Gn g n` is silently coerced to its underlying element of `Mt g n`. The coefficient field is the complex numbers `ℂ`. The symbol `1` denotes the identity of the relevant group or monoid, and a `0` inside `blkM` denotes the zero rectangular matrix of the appropriate shape.
+## 1. Block matrices and the diagonal embedding
 
-The module uses the imported notions `InPar`, `tl`, `br`, `blkM`, `hcT`, `res`, and `IsClass`. The module itself introduces no noncomputable definitions. All definitions and theorems below are as stated over these ambient data.
+For an ambient size $N$ and $M\in M_N$, say that $M$ satisfies the $a$-upper-block condition if $M_{ij}=0$ whenever $j<a\le i$. Denote this condition by $\operatorname{UB}_a(M)$. In the case $N=a+b$, this says exactly that the lower-left $b\times a$ block of $M$ is zero.
 
----
+For an ambient size $N$ and $M\in M_N$, define the zero-padded entry function `entN` by $\operatorname{entN}(M,i,j)=M_{ij}$ if $i,j<N$ and $0$ otherwise. Using `entN`, define the top-left and bottom-right extraction maps
+\[
+\operatorname{tl}_a:M_N\to M_a,\qquad
+\operatorname{br}_{a,b}:M_N\to M_b
+\]
+by $(\operatorname{tl}_a(M))_{ij}=\operatorname{entN}(M,i,j)$ for $0\le i,j<a$ and $(\operatorname{br}_{a,b}(M))_{ij}=\operatorname{entN}(M,a+i,a+j)$ for $0\le i,j<b$. When $N=a+b$, $\operatorname{tl}_a(M)\in M_a$ is the top-left $a\times a$ block and $\operatorname{br}_{a,b}(M)\in M_b$ is the bottom-right $b\times b$ block. Also define `toG`$:M_k\to G_k$ by sending an invertible matrix $M$ to itself as an element of $G_k$ and any non-invertible matrix to $I_k$.
 
-## D1. `GlobalTheory.GLq.HcClass.hcT_isClass`
+For $P\in M_a$ and $Q\in M_b$, let
+\[
+\operatorname{blk}(P,Q)=\begin{pmatrix}P&0\\0&Q\end{pmatrix}
+\]
+be the corresponding block-diagonal matrix in $M_{a+b}$, with the blocks reindexed in the natural way. The identity block-diagonal matrix is the identity matrix:
+\[
+\operatorname{blk}(I_a,I_b)=I_{a+b}.
+\]
 
-Let `g` be prime. Let `a`, `b`, `n` be natural numbers, and let
-
-$$
-\Phi : Gn\,g\,a \to Gn\,g\,b \to \mathbb C
-$$
-
-be a two-variable function. Then the function
-
-$$
-hcT\,a\,b\,\Phi\,n : Gn\,g\,n \to \mathbb C
-$$
-
-is a class function on `Gn g n`. Equivalently, for all `x` and `w` in `Gn g n`,
-
-$$
-hcT\,a\,b\,\Phi\,n\,(w x w^{-1})
-=
-hcT\,a\,b\,\Phi\,n\,(x).
-$$
-
-The proof unfolds `hcT`. The scalar coefficient depending on the cardinality is unchanged. The finite sum over `Gn g n` is reindexed by the bijection sending `y` to `w^{-1}y`. For the summand, one uses the group identity
-
-$$
-((w^{-1}y)^{-1}\,x\,(w^{-1}y))
-=
-y^{-1}\,(w x w^{-1})\,y,
-$$
-
-so the reindexed summand for `wxw^{-1}` is exactly the original summand for `x`. Hence the sums agree.
-
----
-
-## D2. `GlobalTheory.GLq.HcClass.conj_blk`
-
-Let `g` be prime, and let `a` and `b` be natural numbers. Let
-`P` and `P'` be elements of `Mt g a`, let `Q` and `Q'` be elements of `Mt g b`, let `M` be an element of `Mt g (a+b)`, and assume
-
-$$
-\operatorname{InPar}(a,M).
-$$
-
-Then
-
-$$
-\operatorname{InPar}\!\left(a,\;
-\operatorname{blkM}(P,0,Q)\cdot M\cdot \operatorname{blkM}(P',0,Q')
-\right),
-$$
-
+For $u\in G_a$ and $v\in G_b$, define $\delta(u,v)\in G_{a+b}$ to be the block-diagonal element with underlying matrix $\operatorname{blk}(u,v)$. The diagonal embedding has the following elementary properties:
+\[
+\delta(u,v)\delta(u',v')=\delta(uu',vv'),
+\]
+\[
+\delta(I_a,I_b)=I_{a+b},
+\]
 and
+\[
+\delta(u,v)^{-1}=\delta(u^{-1},v^{-1}).
+\]
+Also, if $u=u'$ and $v=v'$, then $\delta(u,v)=\delta(u',v')$.
 
-$$
-\operatorname{tl}\!\left(a,\;
-\operatorname{blkM}(P,0,Q)\cdot M\cdot \operatorname{blkM}(P',0,Q')
-\right)
+## 2. The block compatibility relation
+
+For $h_1\in G_a$, $h_2\in G_b$, and $x\in G_{a+b}$, define the block compatibility relation $\operatorname{Block}_{a,b}(h_1,h_2;x)$ by
+\[
+\operatorname{Block}_{a,b}(h_1,h_2;x)
+\iff
+\operatorname{UB}_a(x),\quad
+\operatorname{tl}_a(x)=h_1,\quad
+\operatorname{br}_{a,b}(x)=h_2.
+\]
+Equivalently, the underlying matrix of $x$ has block form
+\[
+x=\begin{pmatrix}h_1&*\\0&h_2\end{pmatrix}.
+\]
+Thus $x$ lies in the standard parabolic with Levi factor $G_a\times G_b$, and its two diagonal blocks are prescribed. The relation depends only on the three group elements involved: if $h_1=h_1'$, $h_2=h_2'$, and $x=x'$, then $\operatorname{Block}_{a,b}(h_1,h_2;x)$ is equivalent to $\operatorname{Block}_{a,b}(h_1',h_2';x')$.
+
+The following block-conjugation lemma is the key computation. Let $P,P'\in M_a$, $Q,Q'\in M_b$, and let $M\in M_{a+b}$ satisfy $\operatorname{UB}_a(M)$. Then
+\[
+\operatorname{blk}(P,Q)\,M\,\operatorname{blk}(P',Q')
+\]
+again satisfies $\operatorname{UB}_a$, and its diagonal blocks are
+\[
+\operatorname{tl}_a\!\left(\operatorname{blk}(P,Q)M\operatorname{blk}(P',Q')\right)
 =
-P\cdot \operatorname{tl}(a,M)\cdot P',
-$$
-
-and
-
-$$
-\operatorname{br}\!\left(a,b,\;
-\operatorname{blkM}(P,0,Q)\cdot M\cdot \operatorname{blkM}(P',0,Q')
-\right)
+P\,\operatorname{tl}_a(M)\,P',
+\]
+\[
+\operatorname{br}_{a,b}\!\left(\operatorname{blk}(P,Q)M\operatorname{blk}(P',Q')\right)
 =
-Q\cdot \operatorname{br}(a,b,M)\cdot Q'.
-$$
+Q\,\operatorname{br}_{a,b}(M)\,Q'.
+\]
+This follows directly from block multiplication.
 
-The proof first rewrites `M` using the imported equality `blkM_eq` applied to the hypothesis `InPar a M`. Thus `M` is replaced by the block matrix built from its `tl`, `ur`, and `br` blocks. Then the imported multiplication formula `blkM_mul` is applied twice to multiply the three block matrices. The upper-left and lower-right blocks are read off by `tl_blkM` and `br_blkM`, which yields the displayed identities. The parabolic condition for the resulting matrix is supplied by `inPar_blkM`.
-
----
-
-## D3. `GlobalTheory.GLq.HcClass.blkM_one`
-
-Let `g` be prime, and let `a` and `b` be natural numbers. Then
-
-$$
-\operatorname{blkM}\!\left(1_{Mt(g,a)},\,0,\,1_{Mt(g,b)}\right)
-=
-1_{Mt(g,a+b)}.
-$$
-
-Here `0` denotes the zero matrix with `a` rows and `b` columns.
-
-The proof unfolds `blkM` and uses the imported matrix identity `Matrix.fromBlocks_one`. It then applies `Matrix.submatrix_one_equiv` to identify the reindexed identity matrix with the identity matrix on `Fin (a+b)`.
-
----
-
-## D4. `GlobalTheory.GLq.HcClass.dg`
-
-Let `g` be prime, and let `a` and `b` be natural numbers. For
-
-$$
-u : Gn\,g\,a,\qquad v : Gn\,g\,b,
-$$
-
-the definition constructs an element
-
-$$
-dg(u,v) : Gn\,g\,(a+b).
-$$
-
-Its underlying matrix is
-
-$$
-\operatorname{blkM}(u,0,v),
-$$
-
-with upper-left block `u`, upper-right block `0`, lower-left block `0`, and lower-right block `v`. Its inverse underlying matrix is
-
-$$
-\operatorname{blkM}(u^{-1},0,v^{-1}).
-$$
-
-The inverse-law fields are verified by multiplying the proposed matrix and inverse using `blkM_mul` and then simplifying with D3 `blkM_one`. Both products reduce to
-
-$$
-\operatorname{blkM}(u u^{-1},0,v v^{-1})
-=
-\operatorname{blkM}(1,0,1)
-=
-1.
-$$
-
----
-
-## D5. `GlobalTheory.GLq.HcClass.dg_mul`
-
-Let `g` be prime, and let `a` and `b` be natural numbers. For
-
-$$
-u,u' : Gn\,g\,a,\qquad v,v' : Gn\,g\,b,
-$$
-
-one has
-
-$$
-dg(u,v)\cdot dg(u',v')
-=
-dg(u u',\,v v').
-$$
-
-The proof compares underlying matrices. By `blkM_mul`, the product of the matrices
-`blkM(u,0,v)` and `blkM(u',0,v')` has diagonal blocks `u u'` and `v v'`, while the upper-right block is
-
-$$
-u\cdot 0 + 0\cdot v' = 0.
-$$
-
-Thus the two elements of `Gn g (a+b)` have the same underlying matrix, so they are equal.
-
----
-
-## D6. `GlobalTheory.GLq.HcClass.dg_one`
-
-Let `g` be prime, and let `a` and `b` be natural numbers. Then
-
-$$
-dg(1_{Gn(g,a)},1_{Gn(g,b)})
-=
-1_{Gn(g,a+b)}.
-$$
-
-The proof compares underlying matrices and uses D3 `blkM_one`.
-
----
-
-## D7. `GlobalTheory.GLq.HcClass.dg_inv`
-
-Let `g` be prime, and let `a` and `b` be natural numbers. For
-
-$$
-u : Gn\,g\,a,\qquad v : Gn\,g\,b,
-$$
-
-one has
-
-$$
-(dg(u,v))^{-1}
-=
-dg(u^{-1},v^{-1}).
-$$
-
-The proof uses the criterion that an element `z` equals the inverse of `dg(u,v)` when the product `z · dg(u,v)` is the identity. By D5 `dg_mul`,
-
-$$
-dg(u^{-1},v^{-1})\cdot dg(u,v)
-=
-dg(u^{-1}u,\,v^{-1}v)
-=
-dg(1,1).
-$$
-
-By D6 `dg_one`, this is the identity. Hence `dg(u^{-1},v^{-1})` is the inverse of `dg(u,v)`.
-
----
-
-## D8. `GlobalTheory.GLq.HcClass.Cnd`
-
-Let `g` be prime, and let `a` and `b` be natural numbers. For
-
-$$
-h_1 : Gn\,g\,a,\qquad h_2 : Gn\,g\,b,\qquad x : Gn\,g\,(a+b),
-$$
-
-the predicate
-
-$$
-Cnd(h_1,h_2,x)
-$$
-
-is defined to mean the conjunction of the following three conditions:
-
-$$
-\operatorname{InPar}(a,x),
-$$
-
-$$
-\operatorname{tl}(a,x) = h_1,
-$$
-
-and
-
-$$
-\operatorname{br}(a,b,x) = h_2.
-$$
-
-Here `x`, `h_1`, and `h_2` are regarded as their underlying matrices in the displayed equalities. Thus `Cnd` says that `x` lies in the parabolic subgroup determined by `a`, and its invertible upper-left and lower-right diagonal blocks are exactly `h_1` and `h_2`. The upper-right block is unrestricted.
-
----
-
-## D9. `GlobalTheory.GLq.HcClass.cnd_conj`
-
-Let `g` be prime, and let `a` and `b` be natural numbers. Let
-
-$$
-u : Gn\,g\,a,\quad v : Gn\,g\,b,\quad
-h_1 : Gn\,g\,a,\quad h_2 : Gn\,g\,b,\quad
-x : Gn\,g\,(a+b),
-$$
-
-and assume
-
-$$
-Cnd(h_1,h_2,x).
-$$
-
-Then
-
-$$
-Cnd\!\left(
-u h_1 u^{-1},\;
-v h_2 v^{-1},\;
-dg(u,v)\,x\,(dg(u,v))^{-1}
+Now let $u\in G_a$, $v\in G_b$, and suppose $\operatorname{Block}_{a,b}(h_1,h_2;x)$ holds. Applying the block-conjugation lemma with $P=u$, $Q=v$, $P'=u^{-1}$, $Q'=v^{-1}$, together with the identity $\delta(u,v)^{-1}=\delta(u^{-1},v^{-1})$, gives
+\[
+\operatorname{Block}_{a,b}\!\left(
+uh_1u^{-1},\,
+vh_2v^{-1};\,
+\delta(u,v)\,x\,\delta(u,v)^{-1}
 \right).
-$$
-
-The proof first rewrites `(dg(u,v))^{-1}` as `dg(u^{-1},v^{-1})` using D7. It unfolds the hypothesis into the three facts `InPar a x`, `tl a x = h_1`, and `br a b x = h_2`. Applying D2 `conj_blk` to the underlying matrix of `x`, with the block matrices determined by `u`, `v`, `u^{-1}`, and `v^{-1}`, gives the parabolic condition for the conjugated matrix and formulas for its `tl` and `br` blocks. Substituting the equalities from the hypothesis yields the conjugated blocks.
-
----
-
-## D10. `GlobalTheory.GLq.HcClass.cnd_iff`
-
-Let `g` be prime, and let `a` and `b` be natural numbers. Let
-
-$$
-u : Gn\,g\,a,\quad v : Gn\,g\,b,\quad
-h_1 : Gn\,g\,a,\quad h_2 : Gn\,g\,b,\quad
-x : Gn\,g\,(a+b).
-$$
-
-Then
-
-$$
-Cnd\!\left(
-u h_1 u^{-1},\;
-v h_2 v^{-1},\;
-dg(u,v)\,x\,(dg(u,v))^{-1}
+\]
+Conversely, applying the same statement to $u^{-1}$ and $v^{-1}$ recovers the original relation. Hence for all $u,v,h_1,h_2,x$,
+\[
+\operatorname{Block}_{a,b}\!\left(
+uh_1u^{-1},\,
+vh_2v^{-1};\,
+\delta(u,v)x\delta(u,v)^{-1}
 \right)
 \iff
-Cnd(h_1,h_2,x).
-$$
+\operatorname{Block}_{a,b}(h_1,h_2;x).
+\]
+Thus conjugation by the block-diagonal element $\delta(u,v)$ transports the compatibility relation for $(h_1,h_2)$ to the compatibility relation for $(uh_1u^{-1},vh_2v^{-1})$.
 
-The reverse implication is exactly D9 `cnd_conj`. For the forward implication, assume the conjugated condition and apply D9 again with `u^{-1}` and `v^{-1}`. After rewriting using D7, a direct group calculation shows that conjugating
+## 3. Harish-Chandra induction
 
-$$
-dg(u,v)\,x\,(dg(u,v))^{-1}
-$$
-
-by `dg(u^{-1},v^{-1})` returns `x`. Likewise,
-
-$$
-u^{-1}(u h_1 u^{-1})u = h_1,
-\qquad
-v^{-1}(v h_2 v^{-1})v = h_2.
-$$
-
-Thus the original `Cnd` condition holds.
-
----
-
-## D11. `GlobalTheory.GLq.HcClass.res_conj`
-
-Let `g` be prime, and let `a` and `b` be natural numbers. Let
-
-$$
-\chi : Gn\,g\,(a+b) \to \mathbb C
-$$
-
-be a class function, so `IsClass χ` holds. Let
-
-$$
-u : Gn\,g\,a,\quad v : Gn\,g\,b,\quad
-h_1 : Gn\,g\,a,\quad h_2 : Gn\,g\,b.
-$$
-
-Then
-
-$$
-res\,a\,b\,\chi\,(u h_1 u^{-1})\,(v h_2 v^{-1})
+Let $\Phi:G_a\times G_b\to\mathbb C$ be an arbitrary coefficient function, and let $N$ be an ambient size. Put
+\[
+c_{a,N}=\#\{p\in G_N:\operatorname{UB}_a(p)\}.
+\]
+The identity element satisfies $\operatorname{UB}_a$, so $c_{a,N}\ne 0$. Define
+\[
+I_{\Phi,N}(x)
 =
-res\,a\,b\,\chi\,h_1\,h_2.
-$$
+\frac{1}{c_{a,N}}
+\sum_{y\in G_N}
+\mathbf 1_{\operatorname{UB}_a(y^{-1}xy)}
+\,
+\Phi\!\left(
+\operatorname{toG}\bigl(\operatorname{tl}_a(y^{-1}xy)\bigr),\,
+\operatorname{toG}\bigl(\operatorname{br}_{a,b}(y^{-1}xy)\bigr)
+\right),
+\qquad x\in G_N.
+\]
+This defines the function `hcT a b Φ N` for every ambient $N\in\mathbb N$. When $N=a+b$ and $\operatorname{UB}_a(y^{-1}xy)$ holds, $y^{-1}xy$ is an invertible upper-block matrix, so its top-left $a\times a$ block $\operatorname{tl}_a(y^{-1}xy)$ and bottom-right $b\times b$ block $\operatorname{br}_{a,b}(y^{-1}xy)$ are invertible and `toG` simply regards them as elements of $G_a$ and $G_b$; thus $I_{\Phi,a+b}$ is the usual normalized Harish-Chandra induction from the standard parabolic with Levi factor $G_a\times G_b$.
 
-The proof unfolds `res`. The common scalar factor involving the cardinality `g^{ab}` cancels, so it suffices to compare the finite sums over `Gn g (a+b)`. The sum on the left is reindexed by the inner automorphism
+The induction construction always yields a class function. Indeed, fix $x,w\in G_N$. Reindex the sum by the bijection $y\mapsto z=w^{-1}y$ of $G_N$, so $y=wz$. Then
+\[
+y^{-1}(wxw^{-1})y=z^{-1}xz.
+\]
+Because the conjugated matrices coincide, the indicator $\mathbf 1_{\operatorname{UB}_a}$ and the arguments $\operatorname{toG}(\operatorname{tl}_a(\cdot))$ and $\operatorname{toG}(\operatorname{br}_{a,b}(\cdot))$ match term by term while the normalization factor $c_{a,N}$ is unchanged. Therefore
+\[
+I_{\Phi,N}(wxw^{-1})=I_{\Phi,N}(x).
+\]
+This holds for every ambient $N$ and every coefficient function $\Phi$.
 
-$$
-x \mapsto dg(u,v)\,x\,(dg(u,v))^{-1}.
-$$
+## 4. Harish-Chandra restriction
 
-For each `x`, D10 `cnd_iff` shows that the indicator condition for the left-hand residue at
-`(u h_1 u^{-1}, v h_2 v^{-1})` and `dg(u,v)x(dg(u,v))^{-1}` is equivalent to the indicator condition for the right-hand residue at `(h_1,h_2)` and `x`. The class-function hypothesis on `χ` gives
-
-$$
-\chi\!\left(dg(u,v)\,x\,(dg(u,v))^{-1}\right)
+For a function $\chi:G_{a+b}\to\mathbb C$, define its Harish-Chandra restriction by
+\[
+R_\chi(h_1,h_2)
 =
-\chi(x).
-$$
+\ell^{-ab}
+\sum_{x\in G_{a+b}}
+\mathbf 1_{\operatorname{Block}_{a,b}(h_1,h_2;x)}
+\,
+\chi(x),
+\qquad h_1\in G_a,\ h_2\in G_b.
+\]
+The normalization factor $\ell^{-ab}$ is the reciprocal of the number of $a\times b$ matrices over $F$, corresponding to the arbitrary top-right block in the parabolic. The construction is compatible with equality of inputs: if $\chi=\chi'$, $h_1=h_1'$, and $h_2=h_2'$, then
+\[
+R_\chi(h_1,h_2)=R_{\chi'}(h_1',h_2').
+\]
 
-Therefore the reindexed sums are equal.
-
----
-
-## D12. `GlobalTheory.GLq.HcClass.hc_class`
-
-Let `g` be a natural number satisfying that `g` is prime. Let `a`, `b`, and `n` be natural numbers, and assume
-
-$$
-n = a+b.
-$$
-
-Then the following two statements hold.
-
-First, for every function
-
-$$
-\Phi : Gn\,g\,a \to Gn\,g\,b \to \mathbb C,
-$$
-
-the function `hcT a b Φ n` is a class function on `Gn g n`:
-
-$$
-\forall \Phi,\quad IsClass(hcT\,a\,b\,\Phi\,n).
-$$
-
-Second, for every function
-
-$$
-\chi : Gn\,g\,n \to \mathbb C
-$$
-
-that is a class function on `Gn g n`, both of the following hold:
-
-$$
-\forall h : Gn\,g\,a,\quad IsClass(res\,a\,b\,\chi\,h),
-$$
-
-where `res a b χ h` is regarded as a function on `Gn g b`, and
-
-$$
-\forall h : Gn\,g\,b,\quad
-IsClass\bigl(x \mapsto res\,a\,b\,\chi\,x\,h\bigr),
-$$
-
-where the displayed function is regarded as a function on `Gn g a`.
-
-The proof substitutes `n = a+b`. The first assertion is exactly D1 `hcT_isClass`. For the second assertion, fix `χ` with `IsClass χ`.
-
-For the first part, fix `h : Gn g a` and prove that `res a b χ h` is a class function on `Gn g b`. Given `x,y : Gn g b`, apply D11 `res_conj` with `u = 1`, `v = y`, `h_1 = h`, and `h_2 = x`. Since `1 h 1^{-1} = h`, this gives
-
-$$
-res\,a\,b\,\chi\,h\,(y x y^{-1})
+The key invariance property is the following. Suppose $\chi:G_{a+b}\to\mathbb C$ is a class function. Then for all $u\in G_a$, $v\in G_b$, $h_1\in G_a$, and $h_2\in G_b$,
+\[
+R_\chi(uh_1u^{-1},\,vh_2v^{-1})
 =
-res\,a\,b\,\chi\,h\,x.
-$$
+R_\chi(h_1,h_2).
+\]
+Indeed, conjugation by $\delta(u,v)$ is a bijection of $G_{a+b}$. By the compatibility equivalence from Section 2, the map
+\[
+x\mapsto \delta(u,v)x\delta(u,v)^{-1}
+\]
+sends the set of $x$ satisfying $\operatorname{Block}_{a,b}(h_1,h_2;x)$ to the set satisfying
+\[
+\operatorname{Block}_{a,b}(uh_1u^{-1},vh_2v^{-1};\delta(u,v)x\delta(u,v)^{-1}).
+\]
+Since $\chi$ is a class function,
+\[
+\chi(\delta(u,v)x\delta(u,v)^{-1})=\chi(x).
+\]
+Reindexing the finite sum by $x\mapsto \delta(u,v)x\delta(u,v)^{-1}$ therefore leaves the restricted value unchanged.
 
-For the second part, fix `h : Gn g b` and prove that `x ↦ res a b χ x h` is a class function on `Gn g a`. Given `x,y : Gn g a`, apply D11 `res_conj` with `u = y`, `v = 1`, `h_1 = x`, and `h_2 = h`. Since `1 h 1^{-1} = h`, this gives
+## 5. Preservation of class functions
 
-$$
-res\,a\,b\,\chi\,(y x y^{-1})\,h
+Let $n=a+b$. The main theorem combines the two constructions as follows.
+
+1. For every coefficient function $\Phi:G_a\times G_b\to\mathbb C$, the Harish-Chandra induced function
+\[
+x\mapsto I_{\Phi,n}(x)
+\]
+is a class function on $G_n$.
+
+2. If $\chi:G_n\to\mathbb C$ is a class function, then its Harish-Chandra restriction $R_\chi$ is a class function in each variable separately:
+   - for every fixed $h_1\in G_a$, the function
+     \[
+     h_2\mapsto R_\chi(h_1,h_2)
+     \]
+     is a class function on $G_b$;
+   - for every fixed $h_2\in G_b$, the function
+     \[
+     h_1\mapsto R_\chi(h_1,h_2)
+     \]
+     is a class function on $G_a$.
+
+The first assertion is the induction class-function property proved in Section 3; in fact that property was proved for every ambient $N$, and the main theorem uses the case $N=n=a+b$. For the second, the simultaneous conjugation invariance of $R_\chi$ gives both one-variable statements by setting one of the conjugating elements equal to the identity. Explicitly, for fixed $h_1\in G_a$ and $v\in G_b$,
+\[
+R_\chi(h_1,vh_2v^{-1})
 =
-res\,a\,b\,\chi\,x\,h.
-$$
-
-Thus both partial residue functions are class functions whenever the original character is.
+R_\chi(I_a h_1 I_a^{-1},\,vh_2v^{-1})
+=
+R_\chi(h_1,h_2),
+\]
+so $h_2\mapsto R_\chi(h_1,h_2)$ is a class function on $G_b$. Similarly, for fixed $h_2\in G_b$ and $u\in G_a$,
+\[
+R_\chi(uh_1u^{-1},h_2)
+=
+R_\chi(uh_1u^{-1},\,I_b h_2 I_b^{-1})
+=
+R_\chi(h_1,h_2),
+\]
+so $h_1\mapsto R_\chi(h_1,h_2)$ is a class function on $G_a$. The prime hypothesis on $\ell$ ensures that $F$ is a finite field, so all groups and sums above are finite, and the normalization factors are nonzero complex numbers.

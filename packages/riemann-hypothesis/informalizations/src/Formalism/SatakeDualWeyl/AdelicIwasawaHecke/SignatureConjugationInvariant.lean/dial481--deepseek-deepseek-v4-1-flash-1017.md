@@ -1,209 +1,158 @@
 ---
 module: "src/Formalism/SatakeDualWeyl/AdelicIwasawaHecke/SignatureConjugationInvariant.lean"
-declarations: ["Formalism.UG.P.cT_conj_eq", "Formalism.UG.P.signature_unique"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "e02af6959d2a7eb19ea3cbc18a55416e5d44e9449a6cc3d45755a113329479af", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 5, "undecided": 3, "verified": 2, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-This module lies in the namespace `Formalism.UG.P`, and it opens `Matrix` and `Formalism.UG`. All listed declarations are theorems; there are no definitions, structures, classes, or instances in the list. None is marked noncomputable.
+The main result is the uniqueness of the signature of a complex square matrix under conjugate congruence. For a finite index set \(X\), a complex matrix \(J\) on \(X\) is said to have signature \((p,q)\) if, after relabeling the indices, it can be carried by an invertible conjugate congruence to the standard block matrix
+\[
+\Delta_{p,q}=\operatorname{diag}(I_p,-I_q).
+\]
+The theorem asserts that if two pairs \((p,q)\) and \((p',q')\) occur, then \(p=p'\) and \(q=q'\). The central idea is a dimension count: a congruence to \((p,q)\) and another to \((p',q')\) force an injective linear map \(\mathbb C^p\times \mathbb C^{q'}\to \mathbb C^{|X|}\), hence \(p+q'\le |X|\). Reversing the roles and using \(|X|=p+q=p'+q'\) then gives the equality of the two signatures.
 
-Throughout, $\mathbb C$ denotes the complex numbers, $\overline z$ denotes complex conjugation, and $M^{\mathsf H}$ denotes the conjugate transpose of a complex matrix $M$. The operation $cT_\sigma(M)$ is the transpose of the matrix obtained by applying the ring homomorphism $\sigma$ entrywise; in particular, $cT_{\overline{\phantom z}}(M)=M^{\mathsf H}$.
+**Lemma (Conjugation and transpose).** For every complex matrix \(M\), the matrix obtained by conjugating each entry and then transposing is the conjugate transpose \(M^{\mathsf H}\). In entries,
+\[
+(\overline M^T)_{ij}=\overline{M_{ji}}=(M^{\mathsf H})_{ij}.
+\]
+Thus entrywise complex conjugation followed by transpose is exactly the conjugate-transpose operation.
 
-The symbol $J_{p,q}$ denotes the $(p+q)\times(p+q)$ block matrix
+**Definition (Standard form).** Let \(\Delta_{p,q}\) be the complex matrix indexed by \(\operatorname{Fin}p\sqcup \operatorname{Fin}q\) whose block form is
+\[
+\Delta_{p,q}=
+\begin{pmatrix}
+I_p & 0\\
+0 & -I_q
+\end{pmatrix}.
+\]
+Equivalently, \(\Delta_{p,q}\) has entry \(1\) on the first diagonal block, \(-1\) on the second diagonal block, and \(0\) elsewhere.
 
-$$
-J_{p,q}=\begin{pmatrix}1_p&0\\0&-1_q\end{pmatrix}
-$$
+**Definition (Signature).** Let \(J\) be a complex square matrix indexed by a finite set \(X\). The matrix \(J\) has signature \((p,q)\) if there exist a bijection
+\[
+e:X\to \operatorname{Fin}p\sqcup \operatorname{Fin}q
+\]
+and an invertible complex matrix \(P\) of size \(p+q\) such that
+\[
+P^{\mathsf H}J^{e}P=\Delta_{p,q},
+\]
+where \(J^{e}\) is the relabeling of \(J\) by \(e\), namely
+\[
+J^{e}_{ij}=J_{e^{-1}(i),e^{-1}(j)}.
+\]
 
-on the index set $\operatorname{Fin}p\oplus\operatorname{Fin}q$.
+**Theorem (Signature data).** Let \(J\) be a complex square matrix on a finite set \(X\). If \(J\) has signature \((p,q)\), then
+\[
+|X|=p+q
+\]
+and there exists a complex matrix \(Q\) with rows indexed by \(X\) and columns indexed by \(\operatorname{Fin}p\sqcup \operatorname{Fin}q\) such that
+\[
+Q^{\mathsf H}JQ=\Delta_{p,q}.
+\]
+Indeed, by the definition of signature there are a bijection \(e:X\to \operatorname{Fin}p\sqcup \operatorname{Fin}q\) and an invertible matrix \(P\) with \(P^{\mathsf H}J^eP=\Delta_{p,q}\). The cardinality equality follows from the bijection \(e\). Define \(Q_{r,c}=P_{e(r),c}\). Then the conjugation-and-transpose lemma identifies the conjugate transpose of \(P\) with the conjugated transpose used in the defining congruence, and a direct reindexing computation gives \(Q^{\mathsf H}JQ=P^{\mathsf H}J^eP=\Delta_{p,q}\).
 
-For D2–D4, there is an ambient implicit type $n$ lying in `Type`, assumed finite and with decidable equality. For D1, the index types $m,k$ lie in `Type` but need not be finite. D5 quantifies its own finite type $n$ with decidable equality.
-
-## D1. `Formalism.UG.P.cT_conj_eq`
-
-For implicit types $m,k$ in `Type` and an explicit complex matrix $M$ with rows indexed by $m$ and columns indexed by $k$, the theorem states
-
-$$
-cT_{\overline{\phantom z}}(M)=M^{\mathsf H}.
-$$
-
-Thus, applying $cT$ with complex conjugation gives the conjugate transpose.
-
-Proof: the proof compares entries after applying matrix extensionality. The $(i,j)$-entry of $cT_{\overline{\phantom z}}(M)$ is the conjugate of $M_{j,i}$, which is exactly the $(i,j)$-entry of the conjugate transpose. The proof is completed by simplification using the definitions of $cT$ and conjugate transpose.
-
-## D2. `Formalism.UG.P.sig_data`
-
-Let $n$ be the ambient finite type with decidable equality. The explicit parameters are a complex $n\times n$ matrix $J$, natural numbers $p,q$, and a hypothesis $h$ asserting that $J$ has signature $(p,q)$. Recall that `HasSignature J p q` means that there exist an equivalence
-
-$$
-e:n\simeq \operatorname{Fin}p\oplus\operatorname{Fin}q
-$$
-
-and an invertible complex matrix $P$ of size $(p+q)\times(p+q)$ such that
-
-$$
-P^{\mathsf H}(J\text{ reindexed by }e,e)P=J_{p,q}.
-$$
-
-Under this hypothesis, the theorem concludes two things:
-
-$$
-\#n=p+q
-$$
-
-and there exists a complex matrix
-
-$$
-Q:n\times(\operatorname{Fin}p\oplus\operatorname{Fin}q)
-$$
-
-such that
-
-$$
-Q^{\mathsf H}JQ=J_{p,q}.
-$$
-
-Here $\#n$ denotes the cardinality of $n$.
-
-Proof: unpack $h$ as data $e$, $P$, and the equation involving $P$. The cardinal equality follows from the equivalence $n\simeq \operatorname{Fin}p\oplus\operatorname{Fin}q$, using that $\#(\operatorname{Fin}p)=p$ and $\#(\operatorname{Fin}q)=q$. Construct $Q$ from $P$ by reindexing its rows along $e$: the row indexed by $i:n$ is the row of $P$ indexed by $e(i)$. The proof rewrites the given equation using D1, replacing $cT_{\overline{\phantom z}}(P)$ by $P^{\mathsf H}$. It also uses the identity expressing $J$ as a submatrix of its reindexing along $e$, and then rewrites $Q^{\mathsf H}JQ$ by standard submatrix and multiplication identities so that it becomes precisely the given equation for $P$. This yields $Q^{\mathsf H}JQ=J_{p,q}$.
-
-## D3. `Formalism.UG.P.sig_quad`
-
-Let $n$ be the ambient finite type with decidable equality. The implicit parameters are $p,q:\mathbb N$; the explicit parameters are a complex $n\times n$ matrix $J$, a complex matrix
-
-$$
-Q:n\times(\operatorname{Fin}p\oplus\operatorname{Fin}q),
-$$
-
-a hypothesis
-
-$$
-h_Q:\quad Q^{\mathsf H}JQ=J_{p,q},
-$$
-
-and a vector $x:\operatorname{Fin}p\oplus\operatorname{Fin}q\to\mathbb C$.
-
-The theorem states the quadratic-form identity
-
-$$
-\sum_{a\in n}\overline{(Qx)_a}\,(J(Qx))_a
+**Lemma (Quadratic identity).** Let \(J\) be a complex square matrix on \(X\), and let \(Q\) be a matrix with \(Q^{\mathsf H}JQ=\Delta_{p,q}\). Write the standard Hermitian pairing on a finite-dimensional complex vector space as
+\[
+\langle u,v\rangle=\sum_r \overline{u_r}v_r.
+\]
+For every vector \(x\in \mathbb C^p\oplus \mathbb C^q\), written as \(x=(x^+,x^-)\), one has
+\[
+\langle Qx,JQx\rangle
 =
-\sum_{i\in\operatorname{Fin}p}\overline{x_{\mathrm{inl}(i)}}x_{\mathrm{inl}(i)}
+\sum_{i\in\operatorname{Fin}p}\overline{x^+_i}x^+_i
 -
-\sum_{j\in\operatorname{Fin}q}\overline{x_{\mathrm{inr}(j)}}x_{\mathrm{inr}(j)}.
-$$
-
-Equivalently, in matrix notation, the left side is
-
-$$
-\overline{Qx}^{\,\mathsf T}J(Qx).
-$$
-
-Proof: the left side is rewritten using matrix identities for conjugate transpose, matrix-vector multiplication, and dot products, moving the factor $Q^{\mathsf H}JQ$ into the middle. The hypothesis $h_Q$ replaces that middle factor by $J_{p,q}$. Then the block form of $J_{p,q}$ is used to split the resulting sum over the disjoint union $\operatorname{Fin}p\oplus\operatorname{Fin}q$ into the positive contribution from the left summand and the negative contribution from the right summand.
-
-## D4. `Formalism.UG.P.sig_dim`
-
-Let $n$ be the ambient finite type with decidable equality. The implicit parameters are natural numbers $p,q,p',q'$. The explicit parameters are:
-- a complex $n\times n$ matrix $J$;
-- a matrix $Q:n\times(\operatorname{Fin}p\oplus\operatorname{Fin}q)$;
-- a hypothesis $h_Q:Q^{\mathsf H}JQ=J_{p,q}$;
-- a matrix $Q':n\times(\operatorname{Fin}p'\oplus\operatorname{Fin}q')$;
-- a hypothesis $h_{Q'}:(Q')^{\mathsf H}JQ'=J_{p',q'}$.
-
-The theorem concludes
-
-$$
-p+q'\le \#n.
-$$
-
-Proof: the proof works classically and defines a linear map
-
-$$
-\varphi:(\operatorname{Fin}p\to\mathbb C)\times(\operatorname{Fin}q'\to\mathbb C)
-\longrightarrow (n\to\mathbb C)
-$$
-
-by
-
-$$
-\varphi(a,b)
+\sum_{j\in\operatorname{Fin}q}\overline{x^-_j}x^-_j.
+\]
+Indeed,
+\[
+\langle Qx,JQx\rangle
 =
-Q\bigl(a,0_{\operatorname{Fin}q}\bigr)
-+
-Q'\bigl(0_{\operatorname{Fin}p'},b\bigr),
-$$
+\langle x,Q^{\mathsf H}JQx\rangle
+=
+\langle x,\Delta_{p,q}x\rangle,
+\]
+and the last expression splits into the positive contribution from the first block and the negative contribution from the second block.
 
-where the vectors in parentheses are extended by zero on the other summand.
+**Lemma (Vanishing of sums of squares).** Let \((\alpha_i)\) and \((\beta_j)\) be finite families of complex numbers. If
+\[
+\sum_i \overline{\alpha_i}\alpha_i+\sum_j \overline{\beta_j}\beta_j=0,
+\]
+then every \(\alpha_i\) and every \(\beta_j\) is zero. This follows because \(\overline z z=|z|^2\) is a nonnegative real number for each complex \(z\), and a sum of nonnegative real numbers is zero only when every term is zero.
 
-The proof shows that $\varphi$ is injective. If $\varphi(a,b)=0$, then
-
-$$
-Q(a,0)=-Q'(0,b).
-$$
-
-Apply D3 (`sig_quad`) to $Q$ with vector $(a,0)$, and apply D3 to $Q'$ with vector $-(0,b)$. Comparing the two identities gives
-
-$$
+**Theorem (Dimension bound).** Let \(J\) be a complex square matrix on a finite set \(X\). Let \(Q\) and \(Q'\) be complex matrices with rows indexed by \(X\) and columns indexed by \(\operatorname{Fin}p\sqcup \operatorname{Fin}q\) and \(\operatorname{Fin}p'\sqcup \operatorname{Fin}q'\), respectively. Suppose
+\[
+Q^{\mathsf H}JQ=\Delta_{p,q},
+\qquad
+(Q')^{\mathsf H}JQ'=\Delta_{p',q'}.
+\]
+Then
+\[
+p+q'\le |X|.
+\]
+Define a complex-linear map
+\[
+\Phi:\mathbb C^p\times \mathbb C^{q'}\to \mathbb C^X
+\]
+by
+\[
+\Phi(a,b)=Q(a,0)+Q'(0,b),
+\]
+where \(a\in\mathbb C^p\) is placed in the first block and \(b\in\mathbb C^{q'}\) in the second block. Suppose \(\Phi(a,b)=0\). Put \(a_+=(a,0)\in\mathbb C^p\oplus\mathbb C^q\) and \(b_-=(0,-b)\in\mathbb C^{p'}\oplus\mathbb C^{q'}\). Then
+\[
+Q a_+ = Q' b_-.
+\]
+Applying the quadratic identity to \(Q\) at \(a_+\) and to \(Q'\) at \(b_-\), and using that the vector \(Q a_+=Q' b_-\) is the same, gives
+\[
+\sum_i \overline{a_i}a_i
+=
+\langle Q a_+,JQ a_+\rangle
+=
+\langle Q' b_-,JQ' b_-\rangle
+=
+-\sum_j \overline{b_j}b_j.
+\]
+Thus
+\[
 \sum_i \overline{a_i}a_i+\sum_j \overline{b_j}b_j=0.
-$$
+\]
+By the vanishing-of-squares lemma, \(a=0\) and \(b=0\). Hence \(\Phi\) is injective. Therefore
+\[
+p+q'
+=
+\dim(\mathbb C^p\times \mathbb C^{q'})
+\le
+\dim \mathbb C^X
+=
+|X|.
+\]
 
-An auxiliary calculation rewrites $\overline{z}z$ as the nonnegative real number $|z|^2$, so all $a_i$ and $b_j$ must be zero. Hence $a=0$ and $b=0$, proving injectivity.
-
-Finally, an injective linear map from a vector space of dimension $p+q'$ to a vector space of dimension $\#n$ gives
-
-$$
-p+q'\le \#n.
-$$
-
-## D5. `Formalism.UG.P.signature_unique`
-
-The theorem has no explicit parameters. It proves the proposition `Formalism.UG.SigUnique`, which states:
-
-For every finite type $n$ with decidable equality, every complex $n\times n$ matrix $J$, and every quadruple of natural numbers $p,q,p',q'$, if
-
-$$
-\operatorname{HasSignature}(J,p,q)
-\quad\text{and}\quad
-\operatorname{HasSignature}(J,p',q'),
-$$
-
-then
-
-$$
-p=p'\quad\text{and}\quad q=q'.
-$$
-
-Proof: apply D2 (`sig_data`) to the first signature hypothesis, obtaining
-
-$$
-\#n=p+q
-$$
-
-and a matrix $Q$ with $Q^{\mathsf H}JQ=J_{p,q}$. Apply D2 again to the second signature hypothesis, obtaining
-
-$$
-\#n=p'+q'
-$$
-
-and a matrix $Q'$ with $(Q')^{\mathsf H}JQ'=J_{p',q'}$.
-
-Then apply D4 (`sig_dim`) to $Q,Q'$, giving
-
-$$
-p+q'\le \#n.
-$$
-
-Apply D4 again with the roles reversed, giving
-
-$$
-p'+q\le \#n.
-$$
-
-Using $\#n=p+q=p'+q'$, these inequalities imply $q'\le q$ and $q\le q'$, hence $q=q'$. Substituting back into the cardinal equality gives $p=p'$. Thus $p=p'$ and $q=q'$.
+**Theorem (Uniqueness of signature).** Let \(J\) be a complex square matrix on a finite set \(X\). If \(J\) has signature \((p,q)\) and also signature \((p',q')\), then
+\[
+p=p'
+\qquad\text{and}\qquad
+q=q'.
+\]
+By the signature-data theorem, there are matrices \(Q,Q'\) such that
+\[
+Q^{\mathsf H}JQ=\Delta_{p,q},
+\qquad
+(Q')^{\mathsf H}JQ'=\Delta_{p',q'},
+\]
+and
+\[
+|X|=p+q=p'+q'.
+\]
+Write \(N=|X|\). Applying the dimension bound to \(Q,Q'\) gives
+\[
+p+q'\le N.
+\]
+Since \(N=p+q\), this implies \(q'\le q\). Applying the dimension bound with the roles of \(Q\) and \(Q'\) interchanged gives
+\[
+p'+q\le N.
+\]
+Since \(N=p'+q'\), this implies \(q\le q'\). Hence \(q=q'\). Finally, from \(p+q=p'+q'\) we obtain \(p=p'\). Thus the signature \((p,q)\) is unique whenever it exists.

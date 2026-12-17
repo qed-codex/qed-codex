@@ -1,92 +1,41 @@
 ---
 module: "src/Formalism/SizeWindowBrackets/PowerBoundGivesRiemannHypothesis.lean"
-declarations: ["Formalism.LFunctionChainParameters.ConditionalMainTheorem.LandauZeroFreeHalfPlane", "Formalism.LFunctionChainParameters.ConditionalMainTheorem.PowerBoundGivesRiemannHypothesis"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "0661b2349a869c45b583d91bb229396f7817fea5510032022cf2de75f036ea63", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 2, "undecided": 0, "verified": 2, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `Formalism.LFunctionChainParameters.ConditionalMainTheorem` and opens the namespace `Formalism`. There are no ambient variables, hypotheses, or typeclass assumptions declared once for all. The only types occurring in the declarations are the real numbers $\mathbb R$ and the complex numbers $\mathbb C$; these are types in `Type`, and there is no universe polymorphism. The definitions are not marked noncomputable. The module contains two nullary definitions of propositions; neither has explicit or implicit parameters.
+The module introduces two named conditional statements. Let $G$ be the real-valued function defined by
+$$ G(x)=\texttt{Sz}(x)-x\log x+(1+\gamma)x, $$
+where $\gamma$ is the Euler–Mascheroni constant and `Sz` is the von Mangoldt sum $\texttt{Sz}(x)=\sum_{1\le n\le \lfloor x\rfloor} \Lambda(n)(x/n-1)$ imported from `Formalism.StatementOC`. Let $\zeta$ denote the Riemann zeta function (the imported `riemannZeta`), and let $\mathrm{RH}$ denote the imported proposition `RiemannHypothesis`. The central idea is to encode two reductions: an eventual one-sided upper power bound on $G$ yields a zero-free half-plane for $\zeta$, and a family of such bounds whose exponents approach $1/2$ along an affine family yields the Riemann hypothesis. The module states these reductions as propositions; it does not prove them.
 
-The notation $Gz(x)$ refers to `Formalism.Gz` from the reference material. The symbols $\zeta$ and $\mathrm{RH}$ refer respectively to Mathlib’s `riemannZeta` and `RiemannHypothesis`.
-
-## D1. `Formalism.LFunctionChainParameters.ConditionalMainTheorem.LandauZeroFreeHalfPlane`
-
-This is a nullary definition whose value is a proposition. It is defined to be the following statement:
-
-For every real number $\theta$, if $0<\theta$ and $\theta<1$, then for every real number $y_0$, if
-
+**Landau zero-free half-plane proposition.** The first proposition asserts:
+$$ 
+\forall \theta\in\mathbb R,\quad 0<\theta<1 \implies
+\forall y_0\in\mathbb R,\quad
+\left(\forall y\in\mathbb R,\ y\ge y_0 \implies G(y)\le y^\theta\right)
+\implies
+\left(\forall s\in\mathbb C,\ \operatorname{Re}(s)>\theta \implies \zeta(s)\ne0\right).
 $$
-\forall y\in\mathbb R,\quad y_0\le y \implies Gz(y)\le y^\theta,
-$$
+Thus, if for some real exponent $\theta$ with $0<\theta<1$ the one-sided bound $G(y)\le y^\theta$ holds for all sufficiently large real $y$, then $\zeta$ has no zeros in the half-plane $\operatorname{Re}(s)>\theta$. The threshold $y_0$ is part of the antecedent; the proposition does not assert that such a threshold or bound exists.
 
-then for every complex number $s$, if
-
-$$
-\theta<\operatorname{Re}(s),
-$$
-
-then
-
-$$
-\zeta(s)\ne 0.
-$$
-
-Equivalently, it is the proposition
-
-$$
-\forall \theta\in\mathbb R,\ 0<\theta \to \theta<1 \to
-\forall y_0\in\mathbb R,\ 
-\bigl(\forall y\in\mathbb R,\ y_0\le y \to Gz(y)\le y^\theta\bigr)\to
-\forall s\in\mathbb C,\ \theta<\operatorname{Re}(s)\to \zeta(s)\ne 0.
-$$
-
-There is no proof attached; this declaration only defines the proposition.
-
-## D2. `Formalism.LFunctionChainParameters.ConditionalMainTheorem.PowerBoundGivesRiemannHypothesis`
-
-This is a nullary definition whose value is a proposition. It is defined to be the following statement:
-
-For every real number $C$ and every real number $\varepsilon_1$, if $0<\varepsilon_1$, then the following implication holds: if for every real number $\varepsilon$ satisfying
-
-$$
-0<\varepsilon<\varepsilon_1
-$$
-
-there exists a real number $x_0$ such that for every real number $x$ satisfying
-
-$$
-x_0\le x,
-$$
-
-one has
-
-$$
-Gz(x)\le x^{\,1/2+C\varepsilon},
-$$
-
-then `RiemannHypothesis` holds.
-
-Equivalently, it is the proposition
-
-$$
-\forall C,\varepsilon_1\in\mathbb R,\quad
-0<\varepsilon_1 \to
+**Power-bound criterion for the Riemann hypothesis.** The second proposition asserts:
+$$ 
+\forall C\in\mathbb R,\ \forall \varepsilon_1\in\mathbb R,\quad
+0<\varepsilon_1 \implies
+\left[
 \left(
-\left(
-\forall \varepsilon\in\mathbb R,\ 0<\varepsilon \to \varepsilon<\varepsilon_1 \to
-\exists x_0\in\mathbb R,\ \forall x\in\mathbb R,\ x_0\le x \to
-Gz(x)\le x^{1/2+C\varepsilon}
+\forall \varepsilon\in\mathbb R,\ 0<\varepsilon<\varepsilon_1 \implies
+\exists x_0\in\mathbb R,\ \forall x\in\mathbb R,\ x\ge x_0 \implies
+G(x)\le x^{1/2+C\varepsilon}
 \right)
-\to
-\mathrm{RH}
-\right).
+\implies \mathrm{RH}
+\right].
 $$
-
-This declaration does not assert that the displayed power bound is true; it defines the proposition saying that such a bound would imply the Riemann Hypothesis.
+In words, fix any real slope $C$ and any positive width $\varepsilon_1$. If for every $\varepsilon$ in the interval $(0,\varepsilon_1)$ the one-sided upper bound $G(x)\le x^{1/2+C\varepsilon}$ holds eventually in $x$, then the Riemann hypothesis follows. The threshold $x_0$ may depend on $\varepsilon$ as well as on the fixed $C$ and $\varepsilon_1$. There is no restriction on the sign or size of $C$; as $\varepsilon$ tends to $0$ from the right, the exponents $1/2+C\varepsilon$ approach $1/2$ along the affine family determined by $C$.

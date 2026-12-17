@@ -1,163 +1,74 @@
 ---
 module: "src/Formalism/HarderNarasimhan/DegSupermodZ.lean"
-declarations: ["Formalism.HN.DegSupermodZ", "Formalism.HN.SatR", "Formalism.HN.FinSup", "Formalism.HN.RatioMax"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "e14d30563f5cd8241204fa1b057519d9d90365d0559cd480429fce7e586ee8b7", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 5, "undecided": 1, "verified": 4, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a `noncomputable section`, opens the namespaces `Module` and `Submodule`, and all declarations live in the namespace `Formalism.HN`. Each declaration below is a definition of a closed proposition; it has no explicit parameters, and every variable mentioned is bound by a universal quantifier inside the proposition. Thus there are no structures/classes with fields and no theorem/instance proofs to describe.
+The module records five properties that form a Harder–Narasimhan-type package for integer lattices inside a finite-dimensional real inner-product space. The central objects are the rank and degree of an integer submodule, the saturation of one integer submodule inside another, and the orthogonal-projection quotient. The properties assert rank modularity and degree supermodularity, the existence of saturations, finite generation of suprema inside a lattice, basic monotonicity and quotient formulas, and the existence of a maximal-slope saturated enlargement. No proofs are given in the module; the five declarations are assertions to be used elsewhere.
 
-The notation is the usual submodule notation: $\le$ is inclusion, $\sqcup$ is join/supremum, $\sqcap$ is meet/infimum, $\bot$ is the zero submodule, $sSup$ is arbitrary supremum in the complete lattice of submodules, and $<$ is strict inclusion. For D1, $E$ is a finite-dimensional real inner product space with a normed additive commutative group structure, and submodules are over $\mathbb Z$. For D2–D5, $R$ is a ring, $V$ is an additive commutative group with an $R$-module structure, $E$ is as above, and $\rho:V\to E$ is an additive monoid homomorphism, not assumed $R$-linear; submodules are over $R$. All quantified types are universe-polymorphic; none is required to lie in the special universe `Type`.
+## Common notation
 
-In the account, $\operatorname{rk}_F$ and $\deg_F$ abbreviate `Formalism.F.rk` and `Formalism.F.deg`; $\operatorname{rk}_\rho$, $\deg_\rho$, $\operatorname{zl}_\rho$ abbreviate `Formalism.HN.rk`, `Formalism.HN.deg`, `Formalism.HN.zl`; and $\operatorname{IsLat}_\rho$, $\operatorname{IsSat}_\rho$ abbreviate `Formalism.HN.IsLat`, `Formalism.HN.IsSat`.
+Let $E$ be a finite-dimensional real inner-product space, with its normed additive group structure. For an integer submodule $I$ of $E$, let $\operatorname{rk}(I)$ be its rank as a $\mathbb{Z}$-module, and let $\operatorname{covol}(I)$ be its covolume, defined as $\sqrt{\det G}$ for the Gram matrix $G$ of a $\mathbb{Z}$-basis of $I$ when $I$ is discrete in $E$ (and $0$ otherwise). Its degree is $\deg(I) = -\log(\operatorname{covol}(I))$. For integer submodules $I,J$ of $E$, set
+$$ \operatorname{sat}(I,J)=I\cap \mathbb{R}J, $$
+where $\mathbb{R}J$ is the real span of $J$, and
+$$ q(I,J)=\pi_{(\mathbb{R}J)^\perp}(I), $$
+where $\pi$ is orthogonal projection onto the orthogonal complement of $\mathbb{R}J$. Thus $q(I,J)$ is an integer submodule of $E$.
 
-## D1. `Formalism.HN.DegSupermodZ`
+For a ring $R$, an $R$-module $V$, and an additive homomorphism $\rho:V\to E$, write $\rho_*N$ for the image of an $R$-submodule $N\le V$ under $\rho$, regarded as an integer submodule of $E$. Put
+$$ \operatorname{rk}_\rho(N)=\operatorname{rk}(\rho_*N),\qquad \deg_\rho(N)=\deg(\rho_*N). $$
+We say that $L$ is a $\rho$-lattice if $\rho$ is injective on $L$ and $\rho_*L$ is discrete in $E$. We say that $N$ is $\rho$-saturated in $L$ if $N\le L$ and $\rho_*N$ is saturated in $\rho_*L$, meaning $\rho_*N \le \rho_*L$ and every element of $\rho_*L$ lying in the real span $\mathbb{R}(\rho_*N)$ already belongs to $\rho_*N$.
 
-This defines the proposition that, for every finite-dimensional real inner product space $E$, and for all $\mathbb Z$-submodules $L,A,B$ of $E$, if $L$ is discrete as a topological subspace, $A\le L$, and $B\le L$, then both of the following hold:
+## 1. Rank modularity and degree supermodularity
 
-$$
-\operatorname{rk}_F(A\sqcup B)+\operatorname{rk}_F(A\sqcap B)
-=
-\operatorname{rk}_F(A)+\operatorname{rk}_F(B),
-$$
-
+Let $\Lambda$ be an integer submodule of $E$ whose subspace topology is discrete. For all integer submodules $A,B\le\Lambda$,
+$$ \operatorname{rk}(A\vee B)+\operatorname{rk}(A\wedge B)=\operatorname{rk}(A)+\operatorname{rk}(B), $$
 and
+$$ \deg(A)+\deg(B)\le \deg(A\vee B)+\deg(A\wedge B). $$
+Here $\vee$ and $\wedge$ denote the join and meet of integer submodules. Thus rank is modular on submodules of a discrete integer submodule, while degree is supermodular.
 
-$$
-\deg_F(A)+\deg_F(B)
+## 2. Existence of saturations
+
+Let $R$ be a ring, $V$ an $R$-module, and $\rho:V\to E$ additive. Let $L,N$ be $R$-submodules of $V$ with $L$ a $\rho$-lattice and $N\le L$. Then there exists an $R$-submodule $N'$ such that
+$$ N\le N'\le L,\qquad \rho_*N'=\operatorname{sat}(\rho_*L,\rho_*N). $$
+Because $\rho$ is injective on $L$, this says that the saturation of the image of $N$ inside the image of $L$ is again the image of a submodule of $L$.
+
+## 3. Finite suprema inside a lattice
+
+Let $R,V,\rho,L$ be as above, with $L$ a $\rho$-lattice. Let $\mathcal{S}$ be any set of $R$-submodules of $V$ all contained in $L$. Then there is a finite subset $t\subseteq \mathcal{S}$ such that
+$$ \bigvee_{N\in\mathcal{S}}N=\bigvee_{N\in t}N. $$
+The finite subset may be empty; then both sides are the zero submodule. Thus every supremum of submodules of a $\rho$-lattice is attained by a finite subfamily.
+
+## 4. Basic saturation and quotient properties
+
+Let $R,V,\rho,L$ be as above, with $L$ a $\rho$-lattice. The basic property consists of all of the following.
+
+- Every $R$-submodule $N\le L$ is a $\rho$-lattice.
+- If $P\le Q\le L$ are $R$-submodules, then $\operatorname{rk}_\rho(P)\le\operatorname{rk}_\rho(Q)$; and if $\operatorname{rk}_\rho(P)=\operatorname{rk}_\rho(Q)$, then $\deg_\rho(P)\le\deg_\rho(Q)$.
+- If $S$ is $\rho$-saturated in $L$ and $S\le N\le L$ with $\operatorname{rk}_\rho(N)=\operatorname{rk}_\rho(S)$, then $N=S$.
+- For every $N\le L$, $\operatorname{rk}_\rho(N)=0$ if and only if $N=0$.
+- $\deg_\rho(0)=0$.
+- The zero submodule and $L$ itself are $\rho$-saturated in $L$.
+- If $S$ is $\rho$-saturated in $L$, then
+$$ \operatorname{rk}(q(\rho_*L,\rho_*S))=\operatorname{rk}_\rho(L)-\operatorname{rk}_\rho(S), $$
+$$ \operatorname{rk}_\rho(S)\le\operatorname{rk}_\rho(L), $$
+and
+$$ \deg(q(\rho_*L,\rho_*S))=\deg_\rho(L)-\deg_\rho(S). $$
+
+Here $0$ denotes the zero submodule of $V$. In the quotient formula, the outer rank and degree are those of the integer submodule $q(\rho_*L,\rho_*S)$, while the right-hand sides use the $\rho$-rank and $\rho$-degree.
+
+## 5. Maximal slope
+
+Let $R,V,\rho,L,S$ be as above, with $L$ a $\rho$-lattice, $S$ $\rho$-saturated in $L$, and $S\ne L$. Then there exists an $R$-submodule $N$ such that
+$$ S<N,\qquad N\text{ is }\rho\text{-saturated in }L, $$
+and for every $R$-submodule $N'$ with $S<N'\le L$,
+$$ (\deg_\rho(N')-\deg_\rho(S))(\operatorname{rk}_\rho(N)-\operatorname{rk}_\rho(S))
 \le
-\deg_F(A\sqcup B)+\deg_F(A\sqcap B).
-$$
-
-The first equality is in $\mathbb N$, and the second inequality is in $\mathbb R$. The two conclusions are conjoined.
-
-## D2. `Formalism.HN.SatR`
-
-This defines the proposition that, for every ring $R$, every $R$-module $V$, every finite-dimensional real inner product space $E$, every additive homomorphism $\rho:V\to E$, and all $R$-submodules $L,N$ of $V$, if $\operatorname{IsLat}_\rho(L)$ holds and $N\le L$, then there exists an $R$-submodule $N'$ of $V$ such that
-
-$$
-N\le N'\le L
-$$
-
-and
-
-$$
-\operatorname{zl}_\rho(N')
-=
-\operatorname{satur}_F\bigl(\operatorname{zl}_\rho(L),\operatorname{zl}_\rho(N)\bigr),
-$$
-
-where the right-hand side is `Formalism.F.satur` applied to the two integer submodules $\operatorname{zl}_\rho(L)$ and $\operatorname{zl}_\rho(N)$.
-
-## D3. `Formalism.HN.FinSup`
-
-This defines the proposition that, for every ring $R$, every $R$-module $V$, every finite-dimensional real inner product space $E$, every additive homomorphism $\rho:V\to E$, every $R$-submodule $L$ of $V$, and every set $S$ of $R$-submodules of $V$, if $\operatorname{IsLat}_\rho(L)$ holds and every member $N$ of $S$ satisfies $N\le L$, then there exists a finite set $T$ of $R$-submodules of $V$ such that
-
-$$
-T\subseteq S
-$$
-
-and
-
-$$
-sSup(S)=\sup_{M\in T}M.
-$$
-
-Here the right-hand side is the finite supremum of the elements of $T$, i.e. `t.sup id` in the submodule lattice.
-
-## D4. `Formalism.HN.SatBasic`
-
-This defines the proposition that, for every ring $R$, every $R$-module $V$, every finite-dimensional real inner product space $E$, every additive homomorphism $\rho:V\to E$, and every $R$-submodule $L$ of $V$, if $\operatorname{IsLat}_\rho(L)$ holds, then all of the following statements hold, in this order:
-
-1. For every $R$-submodule $N$ of $V$, if $N\le L$, then $\operatorname{IsLat}_\rho(N)$.
-
-2. For all $R$-submodules $A,B$ of $V$, if $A\le B$ and $B\le L$, then
-
-$$
-\operatorname{rk}_\rho(A)\le \operatorname{rk}_\rho(B),
-$$
-
-and if additionally $\operatorname{rk}_\rho(A)=\operatorname{rk}_\rho(B)$, then
-
-$$
-\deg_\rho(A)\le \deg_\rho(B).
-$$
-
-3. For all $R$-submodules $S,N$ of $V$, if $\operatorname{IsSat}_\rho(L,S)$, $S\le N$, $N\le L$, and $\operatorname{rk}_\rho(N)=\operatorname{rk}_\rho(S)$, then $N=S$.
-
-4. For every $R$-submodule $N$ of $V$, if $N\le L$, then
-
-$$
-\operatorname{rk}_\rho(N)=0
-\iff
-N=\bot.
-$$
-
-5. One has
-
-$$
-\deg_\rho(\bot)=0.
-$$
-
-6. Both $\bot$ and $L$ are saturated in $L$:
-
-$$
-\operatorname{IsSat}_\rho(L,\bot)
-\quad\text{and}\quad
-\operatorname{IsSat}_\rho(L,L).
-$$
-
-7. For every $R$-submodule $S$ of $V$, if $\operatorname{IsSat}_\rho(L,S)$, then with
-
-$$
-Q=\operatorname{quot}_F\bigl(\operatorname{zl}_\rho(L),\operatorname{zl}_\rho(S)\bigr),
-$$
-
-one has
-
-$$
-\operatorname{rk}_F(Q)=\operatorname{rk}_\rho(L)-\operatorname{rk}_\rho(S),
-$$
-
-where the subtraction is natural-number subtraction,
-
-$$
-\operatorname{rk}_\rho(S)\le \operatorname{rk}_\rho(L),
-$$
-
-and
-
-$$
-\deg_F(Q)=\deg_\rho(L)-\deg_\rho(S).
-$$
-
-## D5. `Formalism.HN.RatioMax`
-
-This defines the proposition that, for every ring $R$, every $R$-module $V$, every finite-dimensional real inner product space $E$, every additive homomorphism $\rho:V\to E$, and all $R$-submodules $L,S$ of $V$, if $\operatorname{IsLat}_\rho(L)$, $\operatorname{IsSat}_\rho(L,S)$, and $S\ne L$, then there exists an $R$-submodule $N$ of $V$ such that
-
-$$
-S<N,
-$$
-
-$$
-\operatorname{IsSat}_\rho(L,N),
-$$
-
-and for every $R$-submodule $N'$ of $V$, if $S<N'$ and $N'\le L$, then
-
-$$
-\bigl(\deg_\rho(N')-\deg_\rho(S)\bigr)
-\bigl(\operatorname{rk}_\rho(N)-\operatorname{rk}_\rho(S)\bigr)
-\le
-\bigl(\deg_\rho(N)-\deg_\rho(S)\bigr)
-\bigl(\operatorname{rk}_\rho(N')-\operatorname{rk}_\rho(S)\bigr).
-$$
-
-In this inequality the rank differences are interpreted as real numbers, since the ranks are cast to $\mathbb R$.
+(\deg_\rho(N)-\deg_\rho(S))(\operatorname{rk}_\rho(N')-\operatorname{rk}_\rho(S)). $$
+The rank differences are regarded as real numbers. This is the cross-multiplied form of the assertion that $N$ has maximal slope, i.e. maximal degree increment per unit rank increment, among all proper enlargements of $S$ inside $L$; the competing $N'$ need not be saturated.

@@ -1,222 +1,95 @@
 ---
 module: "src/Formalism/LocalRingCardinality/DataExtra.lean"
-declarations: ["Formalism.BasicNotions.EpTie", "Formalism.BasicNotions.NuUnserved", "Formalism.BasicNotions.FillsAll", "Formalism.BasicNotions.ExtraC", "Formalism.BasicNotions.Extra"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "b4b12323e851608047615c37d59721cd4cd27e5b19632d6a046fa183832b959b", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 5, "undecided": 0, "verified": 5, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-All declarations below live in the namespace `Formalism.BasicNotions`; the module opens `Formalism.MainNotions`. We use the names from the reference material without redefining them. In particular, `G` denotes the namespace `Formalism.MainNotions.G`, `DV` denotes `Formalism.BasicNotions.DV`, and `StandardLattice` denotes `Formalism.MainNotions.StandardLattice`.
+This module assembles a compatibility package for a fixed ambient tuple of arithmetic and lattice-theoretic data. The central object is an indexed record—the “extra” structure—whose elements bundle many auxiliary data together with witnesses that they satisfy a long list of prescribed identities and predicates. The module first defines three compatibility predicates: an exponent tie, an unserved-local-equality condition, and a filling condition. It then defines a small record of extra constants and the large extra structure. The “theorems” in the module are the projection lemmas exposing the fields of the extra structure; no additional external mathematical result is invoked. 
 
-The ambient parameters used below are always understood from the reference material: $D$ is a `D7`, $L$ is a `SizeData₂ D`, $X$ is a `G.Inst D L`, $K$ is a `G.Consts`, and so on. The module introduces no new global variables, notation, or noncomputable definitions. The definitions `EpTie`, `NuUnserved`, and `FillsAll` produce propositions. The structure `ExtraC` lies in `Type`. The structure `Extra` lies in `Type 1`; its first field is a `LevelData D`, which is a type in `Type 1`. In the fields of `Extra` involving `gauge`, the notation `letI := D.host.cmStar` means that the star-ring structure on $D.\mathrm{host}.E$ is locally taken to be `D.host.cmStar`.
+## Extra constants
 
-## D1. `Formalism.BasicNotions.EpTie`
+An extra-constant record $c$ has two components:
 
-For implicit parameters $D$ of type `D7` and $L$ of type `SizeData₂ D`, and for the explicit parameter $X$ of type `G.Inst D L`, the proposition `EpTie X` is defined as follows:
+- a real number $\operatorname{Ce}(c)$;
+- an error datum $\varepsilon_c$ of type `ErrC`.
 
-For every word $u$ of type $D.\mathrm{what}_2.\mathrm{Word}$, every place $w$ of type $D.\mathrm{what}_2.\mathrm{places}.\mathrm{Pl}$, and every index
+There is also a natural-number index assigned to each such record. The module provides the two projections and the index.
 
+## Compatibility predicates
+
+**Exponent tie.** For an instance $I$ of `G.Inst D L`, the exponent-tie predicate says: for every word $u$ in `D.what₂.Word`, every place $w$ in `D.what₂.places.Pl`, and every admissible index $h$ of type `GIdx D.host (D.mem u).A.T (D.what₂.places.resChar w)`, one has
 $$
-hg : \mathrm{GIdx}\bigl(D.\mathrm{host},\ (D.\mathrm{mem}\,u).A.T,\ D.\mathrm{what}_2.\mathrm{places}.\mathrm{resChar}(w)\bigr),
-$$
-
-one has
-
-$$
-(D.\mathrm{gat}\,u\,w\,hg).e
-=
-X.\mathrm{ep}\bigl(D.\mathrm{what}_2.\mathrm{places}.\mathrm{resChar}(w)\bigr).
+(D.\mathrm{gat}\, u\, w\, h).e = I.\mathrm{ep}\bigl(D.\mathrm{what}_2.\mathrm{places}.\mathrm{resChar}\, w\bigr).
 $$
 
-Here the left side is the natural-number field $e$ of the local object `D.gat u w hg`, and the right side is the value of the function $X.\mathrm{ep}$ on the residue characteristic of $w$. No additional hypotheses are imposed.
-
-## D2. `Formalism.BasicNotions.NuUnserved`
-
-For implicit parameters $D$ of type `D7` and $L$ of type `SizeData₂ D`, and for explicit parameters $X$ of type `G.Inst D L` and $K$ of type `G.Consts`, the proposition `NuUnserved X K` is defined as follows:
-
-For every word $u$ and every place $w$, assume first that
-
+**Unserved local equality.** For an instance $I$ of `G.Inst D L` and constants $K$ of type `G.Consts`, the unserved-local-equality predicate says: for every word $u$ and place $w$, if the residue characteristic of $w$ is not equal to `(D.mem u).A.T`, and if the finite set
 $$
-D.\mathrm{what}_2.\mathrm{places}.\mathrm{resChar}(w)
-\neq
-(D.\mathrm{mem}\,u).A.T,
+\mathrm{G.VV}\bigl(I, K, \mathrm{G.aL}(L), \mathrm{G.bL}(L), D.\mathrm{what}_2.\mathrm{places}.\mathrm{resChar}\, w\bigr)
+$$
+is empty, then the two lattices `L.NuLat u` and `DV.MramL D u` are locally equal at the place `D.plEq w`, i.e.
+$$
+\mathrm{DV.LocEq}\bigl(D.\mathrm{plEq}\, w,\, L.\mathrm{NuLat}\, u,\, \mathrm{DV.MramL}\, D\, u\bigr).
 $$
 
-and assume also that
-
+**Filling condition.** For tie data $\mathcal T$ of type `GatTies D` and a lattice instance $Y$ of type `G.LatInst D`, the filling predicate says: for every word $u$, place $w$, admissible index $h$, every $v$ in `Fin (D.gat u w h).P.nV`, every $s$ in `Fin ((D.gat u w h).P.n' v)`, and every $j$ in `SizeData₂.lifts D`, the real number
 $$
-G.\mathrm{VV}\bigl(X,K,G.aL(L),G.bL(L),D.\mathrm{what}_2.\mathrm{places}.\mathrm{resChar}(w)\bigr)
-=
-\varnothing.
+\bigl((Y.\mathrm{Fl}\, u\, w\, h).w\, v\, j\, s : \mathbb R\bigr)
 $$
-
-Under these assumptions, one requires the local equality
-
+equals
 $$
-DV.\mathrm{LocEq}\bigl(D.\mathrm{plEq}(w),\ L.\mathrm{NuLat}(u),\ DV.\mathrm{MramL}(D,u)\bigr).
+\mathrm{wj}\bigl(D, j, \mathcal T.\mathrm{gat\_pos}\, u\, w\, h\, \langle v, s\rangle\bigr) - \mathrm{G.kaJ}(D, j).
 $$
 
-Here $G.\mathrm{VV}$ is the finite set of served representatives from the reference material, $G.aL(L)$ and $G.bL(L)$ are the functions $\mathrm{HH}(D)\to\mathbb Z$ attached to $L$, and $DV.\mathrm{LocEq}$ is the local equality relation at the prime $D.\mathrm{plEq}(w)$ between the two submodules $L.\mathrm{NuLat}(u)$ and $DV.\mathrm{MramL}(D,u)$.
+## The extra structure
 
-## D3. `Formalism.BasicNotions.FillsAll`
+An element $E$ of the extra structure is indexed by `D : D7`, `L : SizeData₂ D`, tie data $\mathcal T$ of type `GatTies D`, an instance $I$ of `G.Inst D L`, a lattice instance $Y$ of `G.LatInst D`, constants $K$ of type `G.Consts`, divisor data $\mathcal P$ of type `DivX D`, and an extra-constant record $c$. It bundles the following data and witnesses.
 
-For the implicit parameter $D$ of type `D7`, and explicit parameters $hT$ of type `GatTies D` and $Y$ of type `G.LatInst D`, the proposition `FillsAll hT Y` is defined as follows:
+**Auxiliary data:**
 
-For every word $u$, every place $w$, every
+- a level datum $\operatorname{lev}(E)$ of type `LevelData D`;
+- a theta datum $\operatorname{th}(E)$ of type `ThetaX D`;
+- a comparison datum $\operatorname{cmp}(E)$ of type `LatCmp D`;
+- a twisting-form datum $\operatorname{tw}(E)$ of type `TwForms D`;
+- index data $\operatorname{idx}(E)$ of type `IdxDefs D P`;
+- error data $\operatorname{errX}(E)$ of type `ErrX D`;
+- choice data $\operatorname{nch}(E)$ of type `NChoice D`;
+- theta data $\operatorname{xd}(E)$ of type `ThData D`;
+- a base level row side $\operatorname{p0}(E)$ of type `BaseLevelRowSide D`;
+- ambient forms $\operatorname{amb}(E)$ of type `AmbForm D (RowSide.sharp D)` and $\operatorname{amb0}(E)$ of type `AmbForm D p0(E).s`;
+- a gauge family $\operatorname{gauge}(E)$, defined with the star structure on the host field in force, of type
+  `GlobalTheoryTheory.GenusMassVolumes.GaugeFam D.host.F D.host.E D.sp.cm.sig`.
 
-$$
-hg : \mathrm{GIdx}\bigl(D.\mathrm{host},\ (D.\mathrm{mem}\,u).A.T,\ D.\mathrm{what}_2.\mathrm{places}.\mathrm{resChar}(w)\bigr),
-$$
+**Witnesses and identities:**
 
-every $v : \mathrm{Fin}\bigl((D.\mathrm{gat}\,u\,w\,hg).P.nV\bigr)$, every
+- $\operatorname{th}(E)$ satisfies `th(E).TieIo`;
+- $\operatorname{cmp}(E)$ satisfies `LatDefs D L I Y K cmp(E)`;
+- for every word $u$, place $w$, and index $h$ with `GIdx D.host (D.mem u).A.T (D.what₂.places.resChar w)`, there is an element of
+  `LocalToGlobal₂ D 𝒯 cmp(E) tw(E) u w h (Y.Ch u w h)`;
+- `G.EpDef I Ce(c)`;
+- the exponent-tie predicate holds for $I$;
+- `G.KapIDef I K`;
+- the filling predicate holds for $\mathcal T$ and $Y$;
+- the unserved-local-equality predicate holds for $I$ and $K$;
+- `DV.KapDef D`;
+- `DV.LamDef D`;
+- `DV.KapRBase P`;
+- `ErrDefs D L errX(E) lev(E) K \varepsilon_c`;
+- `NChTie D nch(E)`;
+- $\operatorname{p0}(E).s$ satisfies `RRDef`;
+- `L.FDef`;
+- for every word $u$,
+  $$
+  \bigl((D.\mathrm{mem}\, u).A.\mathrm{duStar} : \mathbb R\bigr)
+  = \mathrm{StandardLattice.duStarU}(D, u);
+  $$
+- `D.what₂.Dstar = StandardLattice.DstarD D`;
+- the gauge family $\operatorname{gauge}(E)$ satisfies `gauge(E).IsGauge`.
 
-$$
-s : \mathrm{Fin}\bigl((D.\mathrm{gat}\,u\,w\,hg).P.n'(v)\bigr),
-$$
-
-and every $j \in \mathrm{SizeData}_2.\mathrm{lifts}(D)$, one has
-
-$$
-\bigl((Y.\mathrm{Fl}\,u\,w\,hg).w\,v\,j\,s\bigr)_{\mathbb R}
-=
-\mathrm{wj}(D,j,\ hT.\mathrm{gat\_pos}\,u\,w\,hg\,(v,s))
--
-G.\mathrm{kaJ}(D,j).
-$$
-
-The left side is the integer value of the filling datum $Y.\mathrm{Fl}$ at $(v,j,s)$, coerced to a real number. The right side is the difference between the real number $\mathrm{wj}(D,j,\tau)$, evaluated at the element $\tau$ corresponding to $(v,s)$ under $hT.\mathrm{gat\_pos}$, and the real number $G.\mathrm{kaJ}(D,j)$.
-
-## D4. `Formalism.BasicNotions.ExtraC`
-
-`ExtraC` is a structure with no parameters and two fields, in the following order:
-
-1. `Ce` : a real number.
-2. `err` : an element of type `ErrC`.
-
-Thus `ExtraC` is a type in `Type` consisting of a real constant together with an error-parameter datum `ErrC`.
-
-## D5. `Formalism.BasicNotions.Extra`
-
-`Extra` is a structure whose explicit parameters are, in order:
-
-$$
-D : \texttt{D7},\quad
-L : \texttt{SizeData₂ } D,\quad
-hT : \texttt{GatTies } D,\quad
-Gi : \texttt{G.Inst } D\,L,\quad
-Gl : \texttt{G.LatInst } D,\quad
-K : \texttt{G.Consts},\quad
-X : \texttt{DivX } D,\quad
-cX : \texttt{ExtraC}.
-$$
-
-It has the following fields, in order.
-
-1. `lev` : a datum of type `LevelData D`.
-
-2. `th` : a datum of type `ThetaX D`.
-
-3. `th_io` : a proof of the proposition `th.TieIo` for the theta datum `th` just given.
-
-4. `cmp` : a datum of type `LatCmp D`.
-
-5. `lat` : a datum of type
-
-$$
-\texttt{LatDefs } D\,L\,Gi\,Gl\,K\,cmp.
-$$
-
-6. `tw` : a datum of type `TwForms D`.
-
-7. `ker` : for every word $u$, every place $w$, and every
-
-$$
-h : \mathrm{GIdx}\bigl(D.\mathrm{host},\ (D.\mathrm{mem}\,u).A.T,\ D.\mathrm{what}_2.\mathrm{places}.\mathrm{resChar}(w)\bigr),
-$$
-
-with the local prime fact instance for $D.\mathrm{what}_2.\mathrm{places}.\mathrm{resChar}(w)$ obtained from `D.what₂.places.resChar_prime w`, a datum of type
-
-$$
-\mathrm{LocalToGlobal}_2(D,hT,cmp,tw,u,w,h,\ Gl.Ch(u,w,h)).
-$$
-
-Here $Gl.Ch(u,w,h)$ is the chain component of $Gl$ at $(u,w,h)$.
-
-8. `ep_def` : a proof of `G.EpDef Gi cX.Ce`, i.e. that the exponent function $Gi.\mathrm{ep}$ satisfies the defining estimate with constant $cX.\mathrm{Ce}$.
-
-9. `ep_tie` : a proof of `EpTie Gi`, the proposition from D1.
-
-10. `kapI_def` : a proof of `G.KapIDef Gi K`, i.e. that $Gi.\mathrm{kapI}$ is defined as the infimum of the set `G.kapISet` from the reference material.
-
-11. `fills_all` : a proof of `FillsAll hT Gl`, the proposition from D3.
-
-12. `nu_unserved` : a proof of `NuUnserved Gi K`, the proposition from D2.
-
-13. `idx` : a datum of type `IdxDefs D X`.
-
-14. `kap_def` : a proof of `DV.KapDef D`.
-
-15. `lam_def` : a proof of `DV.LamDef D`.
-
-16. `kapR_def` : a proof of `DV.KapRBase X`.
-
-17. `errX` : a datum of type `ErrX D`.
-
-18. `err` : a datum of type
-
-$$
-\texttt{ErrDefs } D\,L\,errX\,lev\,K\,cX.err.
-$$
-
-This uses the fields `lev` and `errX` introduced earlier, and the error parameter $cX.err$.
-
-19. `nch` : a datum of type `NChoice D`.
-
-20. `nch_tie` : a proof of `NChTie D nch` for the choice datum `nch` just given.
-
-21. `xd` : a datum of type `ThData D`.
-
-22. `p0` : a datum of type `BaseLevelRowSide D`.
-
-23. `rationalRoots_def` : a proof of the proposition `p0.s.RRDef` for the row side `p0.s`.
-
-24. `amb` : a datum of type `AmbForm D (RowSide.sharp D)`.
-
-25. `amb0` : a datum of type `AmbForm D p0.s`.
-
-26. `fdef` : a proof of `L.FDef`.
-
-27. `duStar_def` : for every word $u$,
-
-$$
-\bigl((D.\mathrm{mem}\,u).A.duStar\bigr)_{\mathbb R}
-=
-\mathrm{StandardLattice}.\mathrm{duStarU}(D,u).
-$$
-
-Thus the natural number `duStar` attached to the column datum of $u$, regarded as a real number, equals the standard-lattice value `StandardLattice.duStarU D u`.
-
-28. `Dstar_def` :
-
-$$
-D.\mathrm{what}_2.Dstar
-=
-\mathrm{StandardLattice}.\mathrm{DstarD}(D).
-$$
-
-29. `gauge` : under the local star-ring instance `D.host.cmStar` on $D.\mathrm{host}.E$, a datum of type
-
-$$
-\mathrm{GlobalTheoryTheory.GenusMassVolumes.GaugeFam}
-\bigl(D.\mathrm{host}.F,\ D.\mathrm{host}.E,\ D.\mathrm{sp}.\mathrm{cm}.\mathrm{sig}\bigr).
-$$
-
-Thus it is a gauge family for the extension $D.\mathrm{host}.E/D.\mathrm{host}.F$, with the conjugation/signature map $D.\mathrm{sp}.\mathrm{cm}.\mathrm{sig}$, formed using the star-ring structure `D.host.cmStar`.
-
-30. `gauge_def` : under the same local star-ring instance `D.host.cmStar`, a proof that the gauge family `gauge` satisfies `gauge.IsGauge`.
+The module also assigns to each element $E$ of the extra structure a natural-number index. The projection lemmas of the structure are exactly the statements that the corresponding component has the type or satisfies the predicate listed above; in particular, the error component gives `ErrDefs D L errX(E) lev(E) K \varepsilon_c`, the theta component gives `th(E).TieIo`, the comparison component gives `LatDefs D L I Y K cmp(E)`, and similarly for every other field. No further mathematical assertion is added.

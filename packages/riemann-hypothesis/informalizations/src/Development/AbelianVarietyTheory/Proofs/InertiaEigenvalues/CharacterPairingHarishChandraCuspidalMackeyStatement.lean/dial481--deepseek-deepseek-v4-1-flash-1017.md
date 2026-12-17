@@ -1,46 +1,26 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/InertiaEigenvalues/CharacterPairingHarishChandraCuspidalMackeyStatement.lean"
-declarations: ["GlobalTheory.T.characterPairing_harishChandra_cuspidal_mackey"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "31b42a2d707f880c57c3da74d8edd545f56856a1bb592a1fb47264179ba6a4fd", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module opens the namespaces `GlobalTheory.GLq`, `Formalism.MainNotions.ArithmeticCylinders`, and `Polynomial`, and opens the scoped namespace `Classical`. There are no module-level ambient variables or assumptions; all parameters are bound in the single theorem below. The theorem is declared with full name `GlobalTheory.T.characterPairing_harishChandra_cuspidal_mackey` at the root. Its proof is preceded by a local setting raising the elaboration heartbeat limit to `1000000`; this has no mathematical content.
+The module proves a Harish-Chandra/Mackey orthogonality theorem for cuspidal character products on general linear groups over a finite prime field. The central idea is that Harish-Chandra products built from cuspidal data are orthogonal unless the data are permutations, and a squarefree product has normalized self-pairing one.
 
-All types appearing in the statement are ordinary types in `Type`, not universe-polymorphic: `ℕ`, `ℂ`, `Pc g`, `List (Pc g)`, and the groups `Gn g n` used inside `hcL` and `ip`. The theorem itself is a proposition.
+Fix a prime $q$ and write $G_d=\mathrm{GL}_d(\mathbb F_q)$. A label is a pair $(d,\chi)$ where $\chi:G_d\to\mathbb C$. The total degree of a finite list $L$ of labels is $D(L)=\sum_{(d,\chi)\in L}d$. A function $\chi:G_d\to\mathbb C$ is cuspidal in the source's sense when $d>0$, the imported irreducibility predicate holds for $\chi$, and for every $0<a<d$ the imported operation `res` applied to $a$, $d-a$, and $\chi$ vanishes at $(1,1)$.
 
-## D1. `GlobalTheory.T.characterPairing_harishChandra_cuspidal_mackey`
+For a list $L$ and a natural number $n$, let $H_L^{(n)}:G_n\to\mathbb C$ be the Harish-Chandra cuspidal product attached to $L$. It is defined recursively: for the empty list, $H_\emptyset^{(n)}$ is the constant function $1$; if $L=(d,\chi)::M$, then $H_L^{(n)}$ is obtained by applying the imported Harish-Chandra construction `hc` to $d$, the total degree $D(M)$, $\chi$, and $H_M^{(D(M))}$, and then evaluating the resulting function on $G_n$. The source does not unfold `hc`. For a finite group $K$, the normalized character pairing is
+$$ B_K(\alpha,\beta)=\frac{1}{|K|}\sum_{x\in K}\alpha(x)\beta(x^{-1}). $$
+This is the source's bilinear pairing, using the inverse and no complex conjugation.
 
-For every natural number `g` with an instance assumption that `g` is prime, for every pair of lists `L` and `L'` of elements of `Pc g`, and for every natural number `n`, suppose:
+The main theorem states the following. Let $L$ and $L'$ be finite lists of labels, let $n$ be a natural number, and assume $D(L)=D(L')=n$. Assume also that every second component of a label occurring in $L$ or in $L'$ is cuspidal. Then:
+1. If $L$ is not a permutation of $L'$, then $B_{G_n}(H_L^{(n)},H_{L'}^{(n)})=0$.
+2. If no label occurs twice in $L$, then $B_{G_n}(H_L^{(n)},H_L^{(n)})=1$.
 
-1. `degL L = n`;
-2. `degL L' = n`;
-3. for every `p ∈ L`, the second component `p.2` satisfies `IsCusp p.2`;
-4. for every `p ∈ L'`, the second component `p.2` satisfies `IsCusp p.2`.
-
-Then the following conjunction holds:
-
-- If `L` and `L'` are not permutations of one another, then
-  
-
-$$
-\operatorname{ip}(\operatorname{hcL} L n,\ \operatorname{hcL} L' n)=0.
-$$
-
-- If `L` has no duplicate entries, then
-  
-
-$$
-\operatorname{ip}(\operatorname{hcL} L n,\ \operatorname{hcL} L n)=1.
-$$
-
-Here `ip` is the inner product `GlobalTheory.GLq.ip` on functions on the group `Gn g n`, `hcL L n` and `hcL L' n` are the functions on `Gn g n` supplied by `GlobalTheory.GLq.hcL`, and `degL`, `Pc`, and `IsCusp` are as in the reference material. The notation `p.2` denotes the second component of the element `p : Pc g`.
-
-The proof is a direct application of the reference theorem `GlobalTheory.GLq.IpCuspProd.ip_hcL_cusp`. The source uses a `first` tactic with three alternatives: an explicit application of that theorem, a plain application of it, and an introduction of the universally quantified variables followed by applying the same theorem and discharging the hypotheses by assumption. In every case, the only earlier result used is `GlobalTheory.GLq.IpCuspProd.ip_hcL_cusp`, whose statement is exactly the same theorem. No other declarations are combined in the proof.
+The proof is a direct application of the previously established cuspidal-product pairing lemma. The primality of $q$ is used to form the finite field $\mathbb F_q$ and the finite groups $G_d$. The degree equalities are used to regard both Harish-Chandra products as functions on the same group $G_n$, so that their pairing is defined. The cuspidality hypotheses are exactly the hypotheses of the cuspidal-product pairing calculation. That calculation, via the Harish-Chandra/Mackey orthogonality computation, gives vanishing for non-permutation lists and gives the normalized self-pairing $1$ for a list with no repeated label. The non-permutation condition is used for the vanishing conclusion, and the no-repetition condition is used for the unit self-pairing conclusion.

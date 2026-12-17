@@ -1,525 +1,286 @@
 ---
 module: "src/Formalism/GL3MeanSquares/HookFormulaTorsion/FactorialProductRearrangement.lean"
-declarations: ["Formalism.HermitianLattices.GenusMassVolumes.bracket_bound", "Formalism.HermitianLattices.GenusMassVolumes.initial_sum_comparison", "Formalism.HermitianLattices.GenusMassVolumes.volume_parameter_bounds", "Formalism.HermitianLattices.GenusMassVolumes.volume_parameter_le_log", "Formalism.HermitianLattices.GenusMassVolumes.initial_sum_identity"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "1f6e061056f24b17ac782378fc63884060b983ceb4d78975e1e400af0898de56", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 5, "undecided": 0, "verified": 5, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is contained in the namespace `Formalism.HermitianLattices.GenusMassVolumes`. It opens `Finset` and `Formalism.LogVandermondeBounds.StandardLattice`. There are no ambient variables or global hypotheses; every quantifier and assumption appears explicitly in the declarations below. The module introduces no new definitions, structures, classes, or instances. The five listed declarations are all theorems, and each has type a proposition defined in the reference material.
+Throughout, \(\log\) denotes the natural logarithm, \(\pi\) is the circle constant, and natural numbers appearing in real expressions are regarded as real numbers. The module establishes four analytic estimates and one algebraic identity used in mass/volume comparisons for Hermitian lattices. The central idea is that an interlaced pair of positive real sequences gives monotone upper bounds, lower bounds, and telescoping logarithmic estimates; these feed into product comparisons and volume estimates. Separately, a factorial-product rearrangement converts a shifted product of factorials into a closed form, which yields the final initial-sum identity.
 
-Notation: sums and products over `range m` mean over $j=0,\dots,m-1$; sums and products over `Ico a b` mean over the natural numbers $M$ with $a\le M<b$. Natural-number subtraction in indices is the usual truncated subtraction, but the stated lower bounds ensure it agrees with the expected nonnegative difference. Real powers are used when the exponent is real, and natural powers when the exponent is a natural number. The functions `vandN` and `dimVN` are those from the opened reference namespace and are not redefined here.
+## Interlaced logarithmic estimates
 
----
+Let \(m_{\mathrm B}\in\mathbb N\), and let \(B_j,W_j\) be real sequences indexed by \(j\in\mathbb N\).
 
-## D1. `Formalism.HermitianLattices.GenusMassVolumes.bracket_bound`
+**Lemma 1 (lower bounds from interlacing).** Suppose \(1\le B_0\), suppose \(B_j<W_j\) for every \(j<m_{\mathrm B}\), and suppose \(W_j<B_{j+1}\) for every \(j+1<m_{\mathrm B}\). Then \(1\le B_j\) for every \(j<m_{\mathrm B}\).
 
-The theorem has type `BracketSumBound`. Explicitly, for every $k,m\in\mathbb N$, $L,vE,G\in\mathbb R$, and $b,w:\mathbb N\to\mathbb R$, if
+Indeed, \(B_{j+1}>W_j>B_j\), so the lower bound propagates by induction.
 
-$$
-1\le k,\quad 1\le m,\quad \pi\le vE,\quad \log vE\le L,\quad 1\le G,\quad 1\le b_0,
-$$
+**Lemma 2 (monotonicity of the upper sequence).** Under the two interlacing inequalities above, if \(i\le j<m_{\mathrm B}\), then \(W_i\le W_j\).
 
-$$
-\forall j<m,\; b_j<w_j,\qquad
-\forall j,\; j+1<m\Rightarrow w_j<b_{j+1},\qquad
-w_{m-1}\le 2e^L,
-$$
+Indeed, consecutive terms satisfy \(W_j<B_{j+1}<W_{j+1}\).
 
-then the following three inequalities hold:
+**Lemma 3 (logarithmic telescoping).** Suppose \(1\le B_0\) and the interlacing inequalities hold. For every \(n<m_{\mathrm B}\),
+\[
+\sum_{j=0}^{n}\bigl(\log W_j-\log B_j\bigr)
+\le \log W_n-\log B_0 .
+\]
+The proof is by induction on \(n\), using \(W_j<B_{j+1}\) to compare \(\log W_j\) with \(\log B_{j+1}\).
 
-$$
-m\log\!\left(\frac{vE}{\pi}\right)-L
-\le
-\left((m-1)+\frac{m(m-1)}{2k}\right)\log\!\left(\frac{vE}{\pi}\right),
-$$
-
-$$
-m\log G
-\le
-\left(m+\frac{m(m-1)}{2k}\right)\log G,
-$$
-
+**Lemma 4 (chain bounds).** Let \(m_{\mathrm B}\ge1\) and \(L_{\mathrm B}\in\mathbb R\). Assume \(1\le B_0\), the interlacing inequalities, and \(W_{m_{\mathrm B}-1}\le 2e^{L_{\mathrm B}}\). Then for every \(j<m_{\mathrm B}\),
+\[
+1\le B_j,\qquad 1<W_j,\qquad \log B_j\le L_{\mathrm B}+\log 2,
+\]
 and
+\[
+0\le \sum_{j=0}^{m_{\mathrm B}-1}\bigl(\log W_j-\log B_j\bigr)
+\le L_{\mathrm B}+\log 2.
+\]
+The upper bound uses monotonicity \(W_j\le W_{m_{\mathrm B}-1}\le 2e^{L_{\mathrm B}}\), while the lower bound uses \(B_j\ge1\) and \(B_j<W_j\). The sum bound follows from Lemma 3 and the top estimate.
 
-$$
-\sum_{j=0}^{m-1}\log(w_j)-(L+\log 2)-\frac{m(L+\log 2)}{k}
-\le
-\frac{k-1}{k}\sum_{j=0}^{m-1}\log(b_j).
-$$
+**Lemma 5 (log-volume ratio bounds).** If \(\pi\le V_{\mathrm B}\) and \(\log V_{\mathrm B}\le L_{\mathrm B}\), then
+\[
+0\le \log\frac{V_{\mathrm B}}{\pi}\le L_{\mathrm B},
+\qquad 0\le L_{\mathrm B}.
+\]
+This uses \(\pi>0\), \(V_{\mathrm B}\ge\pi>1\), and monotonicity of the logarithm.
 
-Here the natural numbers $k,m$ are coerced to real numbers in the displayed formulas.
-
-Proof: The proof first uses a private lemma that from $\pi\le vE$ and $\log vE\le L$ one obtains
-
-$$
-0\le \log(vE/\pi)\le L,\qquad 0\le L.
-$$
-
-It also uses a private “interlaced log chain” lemma. Under the assumptions $1\le m$, $1\le b_0$, the interlacing inequalities $b_j<w_j$ and $w_j<b_{j+1}$, and the upper bound $w_{m-1}\le 2e^L$, that lemma gives, for all $j<m$,
-
-$$
-1\le b_j,\qquad 1<w_j,\qquad \log b_j\le L+\log 2,
-$$
-
-and also
-
-$$
-0\le \sum_{j=0}^{m-1}(\log w_j-\log b_j)\le L+\log 2.
-$$
-
-The interlaced-chain lemma itself is proved from three auxiliary facts: first, $b_j\ge1$ for all $j<m$ by induction using $b_j<w_j<b_{j+1}$; second, the sequence $w$ is nondecreasing on indices below $m$; third, the partial sums
-
-$$
-\sum_{j=0}^{n}(\log w_j-\log b_j)
-$$
-
-are bounded by $\log w_n-\log b_0$ for $n<m$, by telescoping and monotonicity. From these, the desired three inequalities follow by linear arithmetic. The coefficient
-
-$$
-\frac{m(m-1)}{2k}
-$$
-
-is nonnegative because $k,m\ge1$. For the third inequality, one uses the bound
-
-$$
-\sum_{j=0}^{m-1}\log b_j\le m(L+\log 2)
-$$
-
-and rewrites
-
-$$
-\frac{k-1}{k}\sum_{j=0}^{m-1}\log b_j
-=
-\sum_{j=0}^{m-1}\log b_j
--
-\frac{1}{k}\sum_{j=0}^{m-1}\log b_j.
-$$
-
----
-
-## D2. `Formalism.HermitianLattices.GenusMassVolumes.initial_sum_comparison`
-
-The theorem has type `InterlacedProductComparison`. Explicitly, for every $L,vE,\mathit{aeff},A\in\mathbb R$, $m\in\mathbb N$, and $b,w:\mathbb N\to\mathbb R$, if
-
-$$
-1\le m,\quad \pi\le vE,\quad \log vE\le L,\quad 1\le b_0,
-$$
-
-$$
-\forall j<m,\; b_j<w_j,\qquad
-\forall j,\; j+1<m\Rightarrow w_j<b_{j+1},\qquad
-w_{m-1}\le 2e^L,
-$$
-
-$$
-0<\mathit{aeff},\qquad |\log \mathit{aeff}|\le A,
-$$
-
-then, setting $\kappa=\pi/vE$, both of the following hold:
-
-$$
-\prod_{j=0}^{m-1}\left(w_j\frac{vE}{\pi}\right)
-=
-\left(
-\frac{(\kappa^{-1})^{m-1}\prod_{j=0}^{m-1}b_j}{\mathit{aeff}}
-\right)
-\left(
-\kappa^{-1}\mathit{aeff}\prod_{j=0}^{m-1}\frac{w_j}{b_j}
-\right),
-$$
-
+**Theorem 1 (Bracket sum bound).** For all \(k_{\mathrm B},m_{\mathrm B}\in\mathbb N\), all \(L_{\mathrm B},V_{\mathrm B},G_{\mathrm B}\in\mathbb R\), and all real sequences \(B_j,W_j\), suppose
+\[
+1\le k_{\mathrm B},\quad 1\le m_{\mathrm B},\quad \pi\le V_{\mathrm B},\quad
+\log V_{\mathrm B}\le L_{\mathrm B},\quad 1\le G_{\mathrm B},
+\]
+\[
+1\le B_0,\qquad
+B_j<W_j\ \ (j<m_{\mathrm B}),\qquad
+W_j<B_{j+1}\ \ (j+1<m_{\mathrm B}),
+\]
 and
+\[
+W_{m_{\mathrm B}-1}\le 2e^{L_{\mathrm B}}.
+\]
+Then
+\[
+m_{\mathrm B}\log\frac{V_{\mathrm B}}{\pi}-L_{\mathrm B}
+\le
+\left((m_{\mathrm B}-1)+\frac{m_{\mathrm B}(m_{\mathrm B}-1)}{2k_{\mathrm B}}\right)
+\log\frac{V_{\mathrm B}}{\pi},
+\]
+\[
+m_{\mathrm B}\log G_{\mathrm B}
+\le
+\left(m_{\mathrm B}+\frac{m_{\mathrm B}(m_{\mathrm B}-1)}{2k_{\mathrm B}}\right)
+\log G_{\mathrm B},
+\]
+and
+\[
+\sum_{j=0}^{m_{\mathrm B}-1}\log W_j
+-(L_{\mathrm B}+\log 2)
+-\frac{m_{\mathrm B}(L_{\mathrm B}+\log 2)}{k_{\mathrm B}}
+\le
+\frac{k_{\mathrm B}-1}{k_{\mathrm B}}
+\sum_{j=0}^{m_{\mathrm B}-1}\log B_j .
+\]
+The proof applies Lemmas 4 and 5. The hypotheses \(k_{\mathrm B}\ge1\) and \(m_{\mathrm B}\ge1\) make all denominators positive and the range nonempty when needed; \(G_{\mathrm B}\ge1\) gives \(\log G_{\mathrm B}\ge0\); and the interlacing plus top bound give the logarithmic chain estimates.
 
-$$
+## Interlaced product comparison
+
+**Theorem 2 (Interlaced product comparison).** For all \(L_{\mathrm C},V_{\mathrm C},a_{\mathrm C},A_{\mathrm C}\in\mathbb R\), all \(m_{\mathrm C}\in\mathbb N\), and all real sequences \(B'_j,W'_j\), suppose
+\[
+1\le m_{\mathrm C},\quad \pi\le V_{\mathrm C},\quad \log V_{\mathrm C}\le L_{\mathrm C},
+\]
+\[
+1\le B'_0,\qquad
+B'_j<W'_j\ \ (j<m_{\mathrm C}),\qquad
+W'_j<B'_{j+1}\ \ (j+1<m_{\mathrm C}),
+\]
+\[
+W'_{m_{\mathrm C}-1}\le 2e^{L_{\mathrm C}},
+\qquad 0<a_{\mathrm C},
+\qquad |\log a_{\mathrm C}|\le A_{\mathrm C}.
+\]
+Put \(\kappa_{\mathrm C}=\pi/V_{\mathrm C}\). Then
+\[
+\prod_{j=0}^{m_{\mathrm C}-1}\frac{W'_jV_{\mathrm C}}{\pi}
+=
+\left(\frac{(\kappa_{\mathrm C}^{-1})^{m_{\mathrm C}-1}\prod_{j=0}^{m_{\mathrm C}-1}B'_j}{a_{\mathrm C}}\right)
+\left(\kappa_{\mathrm C}^{-1}a_{\mathrm C}\prod_{j=0}^{m_{\mathrm C}-1}\frac{W'_j}{B'_j}\right),
+\]
+and
+\[
 \left|
-\log\!\left(\prod_{j=0}^{m-1}w_j\frac{vE}{\pi}\right)
--
-\log\!\left(
-\frac{(\kappa^{-1})^{m-1}\prod_{j=0}^{m-1}b_j}{\mathit{aeff}}
-\right)
+\log\left(\prod_{j=0}^{m_{\mathrm C}-1}\frac{W'_jV_{\mathrm C}}{\pi}\right)
+-\log\left(\frac{(\kappa_{\mathrm C}^{-1})^{m_{\mathrm C}-1}\prod_{j=0}^{m_{\mathrm C}-1}B'_j}{a_{\mathrm C}}\right)
 \right|
-\le
-2L+\log 2+A.
-$$
+\le 2L_{\mathrm C}+\log 2+A_{\mathrm C}.
+\]
+The first identity is algebraic: write \((V_{\mathrm C}/\pi)^{m_{\mathrm C}}=(V_{\mathrm C}/\pi)^{m_{\mathrm C}-1}(V_{\mathrm C}/\pi)\) and rearrange. For the logarithmic estimate, Lemma 4 gives
+\[
+0\le \sum_{j=0}^{m_{\mathrm C}-1}\log\frac{W'_j}{B'_j}\le L_{\mathrm C}+\log 2,
+\]
+Lemma 5 gives \(0\le \log(V_{\mathrm C}/\pi)\le L_{\mathrm C}\), and the hypothesis \(|\log a_{\mathrm C}|\le A_{\mathrm C}\) controls the remaining term. Positivity of all products follows from \(B'_0\ge1\), the interlacing inequalities, and \(a_{\mathrm C}>0\).
 
-Equivalently, since $\kappa^{-1}=vE/\pi$, the formulas may be read with $vE/\pi$ in place of $\kappa^{-1}$.
+## Volume parameter bounds
 
-Proof: The proof again uses the private lemma giving
-
-$$
-0\le \log(vE/\pi)\le L,\qquad 0\le L,
-$$
-
-and the interlaced log-chain lemma from D1, which supplies positivity of all $b_j,w_j$ and the bound
-
-$$
-0\le \sum_{j=0}^{m-1}(\log w_j-\log b_j)\le L+\log 2.
-$$
-
-It first proves that all $b_j$ and $w_j$ are positive, hence all products involved are positive. The algebraic identity is obtained by writing
-
-$$
-\prod_{j=0}^{m-1}\left(w_j\frac{vE}{\pi}\right)
-=
-\left(\prod_{j=0}^{m-1}w_j\right)\left(\frac{vE}{\pi}\right)^m,
-$$
-
-using
-
-$$
-\left(\frac{vE}{\pi}\right)^m
-=
-\left(\frac{vE}{\pi}\right)^{m-1}\left(\frac{vE}{\pi}\right),
-$$
-
-and splitting the product of quotients $\prod_j(w_j/b_j)$. For the logarithmic inequality, one takes logarithms of the established product identity and cancels the logarithm of the first factor. The remaining expression is
-
-$$
-\log(vE/\pi)+\log(\mathit{aeff})
-+
-\sum_{j=0}^{m-1}(\log w_j-\log b_j).
-$$
-
-The first term lies in $[0,L]$, the sum lies in $[0,L+\log 2]$, and the middle term lies in $[-A,A]$. Combining these bounds gives
-
-$$
-\left|\log(vE/\pi)+\log(\mathit{aeff})
-+\sum_{j=0}^{m-1}(\log w_j-\log b_j)\right|
-\le 2L+\log 2+A.
-$$
-
----
-
-## D3. `Formalism.HermitianLattices.GenusMassVolumes.volume_parameter_bounds`
-
-The theorem has type `VolumeParameterBounds`. Explicitly, for all natural numbers $e,q,d$, if
-
-$$
-2\le e,\qquad 3\le q,\qquad 7\le d,
-$$
-
-then, with $e,q,d$ coerced to real numbers where necessary, define
-
-$$
-n=2^e,\qquad
-rd=2^{\,e+1-2^{-e}}\sqrt{qd},\qquad
-v=\frac{rd}{2}.
-$$
-
-Then
-
-$$
-\pi\le v
-$$
-
-and
-
-$$
-\log v\le \log(2n)+\frac{\log(qd)}{2}.
-$$
-
-Proof: From $e\ge2$, one has $0<2^{-e}\le1$, hence
-
-$$
-e+1-2^{-e}\ge2.
-$$
-
-Therefore
-
-$$
-2^{\,e+1-2^{-e}}\ge 2^2=4.
-$$
-
-Also $q\ge3$ and $d\ge7$ give $qd\ge21>16$, so $\sqrt{qd}\ge4$. Thus
-
-$$
-rd\ge4\cdot4=16,\qquad v=\frac{rd}{2}\ge8.
-$$
-
-Since $\pi\le4$, this gives $\pi\le v$. For the logarithmic inequality, the proof expands
-
-$$
-\log v
-=
-\log\!\left(\frac{rd}{2}\right)
-=
-\left(e+1-2^{-e}\right)\log2
-+\frac12\log(qd)-\log2.
-$$
-
-Since $n=2^e$, we have
-
-$$
-\log(2n)=\log(2\cdot 2^e)=(e+1)\log2.
-$$
-
-Thus it remains to compare
-
-$$
-\left(e-2^{-e}\right)\log2+\frac12\log(qd)
-$$
-
-with
-
-$$
-(e+1)\log2+\frac12\log(qd),
-$$
-
-which follows from $0<2^{-e}$ and $\log2>0$.
-
----
-
-## D4. `Formalism.HermitianLattices.GenusMassVolumes.volume_parameter_le_log`
-
-The theorem has type `LogVolumeLeParameter`. Explicitly, for all real $\varepsilon,C_0,A$, if
-
-$$
-0<\varepsilon,\qquad 0\le C_0,\qquad 0\le A,
-$$
-
-then there exists $x_0\in\mathbb R$ such that for every real $x$ with $x_0\le x$, and every real $n,q,d$, if
-
-$$
-1\le n,\quad 1\le q,\quad 1\le d,\quad
-n\le x^{C_0},\quad
-\log q\le A x^{\varepsilon/5},\quad
-\log d\le A x^{\varepsilon/5}(\log x)^2,
-$$
-
-then
-
-$$
-\log(2n)+\frac{\log(qd)}{2}\le x^\varepsilon.
-$$
-
-Proof: The proof sets
-
-$$
-K=\log2+\frac{5C_0}{\varepsilon}+\frac{A}{2}
-+\frac{25A}{2\varepsilon^2},
-$$
-
-which is nonnegative by the assumptions, and chooses
-
-$$
-x_0=\max\left(1,(K+1)^{5/\varepsilon}\right).
-$$
-
-For $x\ge x_0$, one has $x\ge1$, and with $y=x^{\varepsilon/5}$,
-
-$$
-y\ge K+1.
-$$
-
-Also
-
-$$
-x^\varepsilon=(x^{\varepsilon/5})^5=y^5.
-$$
-
-Using $\log t\le t-1$ with $t=y$, one obtains
-
-$$
-\log x\le \frac5\varepsilon\, y.
-$$
-
-From $n\le x^{C_0}$,
-
-$$
-\log n\le C_0\log x\le \frac{5C_0}{\varepsilon}y.
-$$
-
-The other hypotheses give
-
-$$
-\log q\le A y,
+**Theorem 3 (Volume parameter bounds).** For all natural numbers \(e_{\mathrm V},q_{\mathrm V},d_{\mathrm V}\) with
+\[
+2\le e_{\mathrm V},\qquad 3\le q_{\mathrm V},\qquad 7\le d_{\mathrm V},
+\]
+define
+\[
+n_{\mathrm V}=2^{e_{\mathrm V}},\qquad
+r_{\mathrm V}=2^{(e_{\mathrm V}+1)-2^{-e_{\mathrm V}}}\sqrt{q_{\mathrm V}d_{\mathrm V}},
 \qquad
-\log d\le A y(\log x)^2
-\le A y\left(\frac5\varepsilon y\right)^2
-=
-\frac{25A}{\varepsilon^2}y^3.
-$$
-
-Since $y\ge1$, the term $\log2$ is bounded by $(\log2)y^3$, and the term involving $C_0$ is bounded by $(5C_0/\varepsilon)y^3$. Hence
-
-$$
-\log(2n)+\frac{\log(qd)}{2}
-\le
-K y^3.
-$$
-
-Since $y\ge K+1$, we have $K\le y^2$, so
-
-$$
-K y^3\le y^5=x^\varepsilon.
-$$
-
-This proves the required inequality.
-
----
-
-## D5. `Formalism.HermitianLattices.GenusMassVolumes.initial_sum_identity`
-
-The theorem has type `InitialSumIdentity`. Explicitly, for all
-
-$$
-f,m,k\in\mathbb N,\quad
-vE,g_1,g_2\in\mathbb R,\quad
-u:\mathbb N\to\mathbb N\to\mathbb R,
-$$
-
-$$
-Dstar,dstar,massk,massr,Isig,Ipi\in\mathbb R,
-\quad
-Lval,dsig:\mathbb N\to\mathbb R,
-$$
-
-assume
-
-$$
-1\le m,\quad 1\le k,\quad 0<vE,\quad 0<g_1,\quad 0<g_2,\quad 0<massk,\quad 0<Ipi,
-$$
-
-$$
-\forall \rho<f,\quad 0<\operatorname{vandN}(u_\rho,k),
-$$
-
-$$
-massr
-=
-massk
-\prod_{M=k+1}^{k+m-1}
-\frac{\left(((M-1)!:\mathbb N):\mathbb R)\,(vE/\pi)^M\right)^f}
-{\sqrt{(2vE)^f}}
-\,Lval_M,
-$$
-
-$$
-Dstar=massr\cdot Isig\cdot\prod_{\rho=0}^{f-1}dsig_\rho,
-\qquad
-dstar=massk\cdot Ipi\cdot\prod_{\rho=0}^{f-1}\operatorname{dimVN}(u_\rho,k).
-$$
-
+v_{\mathrm V}=\frac{r_{\mathrm V}}{2}.
+\]
 Then
-
-$$
-\frac{Dstar}{dstar}
-=
-\left(\prod_{M=k+1}^{k+m-1}Lval_M\right)
-\frac{Isig/Ipi}{(g_1g_2)^{\,f(km+m(m-1)/2)}}
-\prod_{\rho=0}^{f-1}
-\Bigg[
-\left(\left(\frac{\pi}{vE}\right)^{-1}\right)^{(m-1)k+m(m-1)/2}
-(2vE)^{-((m-1)/2)}
-(g_1g_2)^{km+m(m-1)/2}
-\frac{dsig_\rho\prod_{i=0}^{k+m-2}(i!:\mathbb R)}
-{\operatorname{vandN}(u_\rho,k)}
-\Bigg].
-$$
-
-All exponents involving only $f,m,k$ are natural-number exponents; the exponent of $2vE$ is the real exponent $-((m-1)/2)$, with $m$ coerced to $\mathbb R$. The natural divisions by $2$ are the usual halves because $m(m-1)$ is even.
-
-Proof: The proof first rewrites $(\pi/vE)^{-1}$ as $vE/\pi$. It sets
-
-$$
-S=\sqrt{(2vE)^f}>0.
-$$
-
-It aligns the index $k-1+m$ with $k+(m-1)$ and the exponent
-
-$$
-(m-1)k+\frac{m(m-1)}2
-$$
-
-with
-
-$$
-(m-1)k+\frac{((m-1)+1)(m-1)}2.
-$$
-
-It then uses a private rearrangement lemma. For $j\in\mathbb N$, $a,s\in\mathbb R$ with $s\ne0$, and $Lval:\mathbb N\to\mathbb R$, that lemma states
-
-$$
-\prod_{M=k+1}^{k+j}
-\left(
-\frac{\left(((M-1)!)\,a^M\right)^f}{s}\,Lval_M
-\right)
-\left(\prod_{i=0}^{k-1}i!\right)^f s^j
-=
-\left(\prod_{M=k+1}^{k+j}Lval_M\right)
-\left(a^{\,jk+(j+1)j/2}\right)^f
-\left(\prod_{i=0}^{k+j-1}i!\right)^f.
-$$
-
-It is proved by induction on $j$. In the induction step, the last factor of the product is split off, the factorial product is extended by the factor $(k+j)!$, and the identity
-
-$$
-\frac{(j+2)(j+1)}2=\frac{(j+1)j}{2}+(j+1)
-$$
-
-is used to update the exponent of $a$. The factor $s$ is cancelled using $s\ne0$.
-
-In the main proof, this rearrangement lemma is applied with $j=m-1$, $a=vE/\pi$, and $s=S$. Let
-
-$$
-P=
-\prod_{M=k+1}^{k+m-1}
-\frac{\left(((M-1)!)\,(vE/\pi)^M\right)^f}{S}\,Lval_M.
-$$
-
-Then the mass hypothesis says $massr=massk\cdot P$. Positivity of all $\operatorname{vandN}(u_\rho,k)$ gives
-
-$$
-V:=\prod_{\rho=0}^{f-1}\operatorname{vandN}(u_\rho,k)>0,
-$$
-
+\[
+\pi\le v_{\mathrm V}
+\]
 and
+\[
+\log v_{\mathrm V}
+\le
+\log(2n_{\mathrm V})+\frac12\log(q_{\mathrm V}d_{\mathrm V}).
+\]
+The lower bound uses \(e_{\mathrm V}\ge2\), which gives \(e_{\mathrm V}+1-2^{-e_{\mathrm V}}\ge2\), hence \(2^{e_{\mathrm V}+1-2^{-e_{\mathrm V}}}\ge4\), and \(q_{\mathrm V}d_{\mathrm V}\ge21\), hence \(\sqrt{q_{\mathrm V}d_{\mathrm V}}\ge4\). Thus \(v_{\mathrm V}\ge8\ge\pi\). For the logarithmic bound, expand both sides: the left side is
+\[
+(e_{\mathrm V}-2^{-e_{\mathrm V}})\log 2+\frac12\log(q_{\mathrm V}d_{\mathrm V}),
+\]
+while the right side is
+\[
+(e_{\mathrm V}+1)\log 2+\frac12\log(q_{\mathrm V}d_{\mathrm V}),
+\]
+so the difference is \((1+2^{-e_{\mathrm V}})\log 2>0\).
 
-$$
-F_k:=\prod_{i=0}^{k-1}i!>0.
-$$
+## Logarithmic volume growth
 
-The product of the `dimVN` factors is
+**Theorem 4 (Log-volume growth).** For all \(\varepsilon_{\mathrm L},C_{\mathrm L},A_{\mathrm L}\in\mathbb R\) with
+\[
+0<\varepsilon_{\mathrm L},\qquad 0\le C_{\mathrm L},\qquad 0\le A_{\mathrm L},
+\]
+there exists \(x_0\in\mathbb R\) such that for every \(x\ge x_0\) and all real \(n_{\mathrm L},q_{\mathrm L},d_{\mathrm L}\) satisfying
+\[
+1\le n_{\mathrm L},\quad 1\le q_{\mathrm L},\quad 1\le d_{\mathrm L},
+\]
+\[
+n_{\mathrm L}\le x^{C_{\mathrm L}},\qquad
+\log q_{\mathrm L}\le A_{\mathrm L}x^{\varepsilon_{\mathrm L}/5},
+\qquad
+\log d_{\mathrm L}\le A_{\mathrm L}x^{\varepsilon_{\mathrm L}/5}(\log x)^2,
+\]
+one has
+\[
+\log(2n_{\mathrm L})+\frac12\log(q_{\mathrm L}d_{\mathrm L})
+\le x^{\varepsilon_{\mathrm L}}.
+\]
+The proof takes
+\[
+K_{\mathrm L}=\log2+\frac{5C_{\mathrm L}}{\varepsilon_{\mathrm L}}
++\frac{A_{\mathrm L}}2+\frac{25A_{\mathrm L}}{2\varepsilon_{\mathrm L}^2},
+\qquad
+x_0=\max\left(1,(K_{\mathrm L}+1)^{5/\varepsilon_{\mathrm L}}\right).
+\]
+For \(x\ge x_0\), one has \(x\ge1\) and \(x^{\varepsilon_{\mathrm L}/5}\ge K_{\mathrm L}+1\). The elementary inequality \(\log y\le y-1\) for \(y>0\), applied to \(y=x^{\varepsilon_{\mathrm L}/5}\), gives
+\[
+\log x\le \frac5{\varepsilon_{\mathrm L}}x^{\varepsilon_{\mathrm L}/5}.
+\]
+Combining this with \(n_{\mathrm L}\le x^{C_{\mathrm L}}\), the bounds on \(\log q_{\mathrm L}\) and \(\log d_{\mathrm L}\), and \(C_{\mathrm L},A_{\mathrm L}\ge0\), yields
+\[
+\log(2n_{\mathrm L})+\frac12\log(q_{\mathrm L}d_{\mathrm L})
+\le K_{\mathrm L}\bigl(x^{\varepsilon_{\mathrm L}/5}\bigr)^3.
+\]
+Since \(K_{\mathrm L}\le (x^{\varepsilon_{\mathrm L}/5})^2\), the right side is at most \((x^{\varepsilon_{\mathrm L}/5})^5=x^{\varepsilon_{\mathrm L}}\). The hypothesis \(\varepsilon_{\mathrm L}>0\) is used throughout in the exponent manipulations and in the logarithm inequality.
 
-$$
-\prod_{\rho=0}^{f-1}\operatorname{dimVN}(u_\rho,k)
+## Factorial rearrangement and the initial-sum identity
+
+For a real sequence \(x:\mathbb N\to\mathbb R\) and \(N\in\mathbb N\), define the Vandermonde product and normalized dimension factor
+\[
+\operatorname{vandN}(x,N)=\prod_{0\le i<j<N}(x_i-x_j),
+\qquad
+\operatorname{dimVN}(x,N)=\frac{\operatorname{vandN}(x,N)}{\prod_{i=0}^{N-1}i!}.
+\]
+
+**Lemma 6 (triangular-number identity).** For every \(r\in\mathbb N\),
+\[
+\frac{(r+2)(r+1)}2=\frac{(r+1)r}{2}+(r+1).
+\]
+
+**Lemma 7 (factorial-product rearrangement).** Let \(f_{\mathrm F},k_{\mathrm F},j_{\mathrm F}\in\mathbb N\), let \(a_{\mathrm F},s_{\mathrm F}\in\mathbb R\) with \(s_{\mathrm F}\ne0\), and let \(\Lambda_{\mathrm F,M}\) be a real sequence. Then
+\[
+\left(\prod_{M=k_{\mathrm F}+1}^{k_{\mathrm F}+j_{\mathrm F}}
+\frac{(((M-1)!)\,a_{\mathrm F}^{M})^{f_{\mathrm F}}}{s_{\mathrm F}}\,
+\Lambda_{\mathrm F,M}\right)
+\left(\prod_{i=0}^{k_{\mathrm F}-1}i!\right)^{f_{\mathrm F}}
+s_{\mathrm F}^{j_{\mathrm F}}
 =
-\frac{V}{F_k^f}.
-$$
+\left(\prod_{M=k_{\mathrm F}+1}^{k_{\mathrm F}+j_{\mathrm F}}\Lambda_{\mathrm F,M}\right)
+\left(a_{\mathrm F}^{j_{\mathrm F}k_{\mathrm F}+(j_{\mathrm F}+1)j_{\mathrm F}/2}\right)^{f_{\mathrm F}}
+\left(\prod_{i=0}^{k_{\mathrm F}+j_{\mathrm F}-1}i!\right)^{f_{\mathrm F}}.
+\]
+The proof is by induction on \(j_{\mathrm F}\). The induction step multiplies by the new factor at \(M=k_{\mathrm F}+j_{\mathrm F}+1\), combines \(s_{\mathrm F}s_{\mathrm F}^{j_{\mathrm F}}=s_{\mathrm F}^{j_{\mathrm F}+1}\), and uses Lemma 6 to identify the new exponent.
 
-Also $S=(2vE)^{f/2}$, so
-
-$$
-\left((2vE)^{-((m-1)/2)}\right)^f S^{m-1}=1.
-$$
-
-Equivalently,
-
-$$
-\left((2vE)^{-((m-1)/2)}\right)^f=(S^{m-1})^{-1}.
-$$
-
-Using the rearrangement identity, one obtains the explicit formula
-
-$$
-P=
-\left(\prod_{M=k+1}^{k+m-1}Lval_M\right)
-\left((vE/\pi)^{(m-1)k+m(m-1)/2}\right)^f
-\frac{\left(\prod_{i=0}^{k+m-2}i!\right)^f}
-{F_k^f\,S^{m-1}}.
-$$
-
-Substituting the definitions of $massr$, $Dstar$, $dstar$, and the product formula for the `dimVN` terms, then expanding all finite products and constant powers, gives the desired identity. The final simplification uses the nonzero factors $massk$, $Ipi$, $V$, $F_k$, $S$, $g_1g_2$, and $vE/\pi$, together with the identity replacing
-
-$$
-\left((2vE)^{-((m-1)/2)}\right)^f
-$$
-
-by $(S^{m-1})^{-1}$.
+**Theorem 5 (Initial-sum identity).** Let \(f_{\mathrm I},m_{\mathrm I},k_{\mathrm I}\in\mathbb N\), let \(V_{\mathrm I},G_{1,\mathrm I},G_{2,\mathrm I}\in\mathbb R\), let \(U_{\mathrm I}:\mathbb N\to\mathbb N\to\mathbb R\), let
+\[
+D^\star_{\mathrm I},d^\star_{\mathrm I},\mu_{k,\mathrm I},\mu_{r,\mathrm I},\Sigma_{\mathrm I},J_{\mathrm I}\in\mathbb R,
+\]
+and let \(\Lambda_{\mathrm I},\Delta_{\mathrm I}:\mathbb N\to\mathbb R\). Suppose
+\[
+1\le m_{\mathrm I},\quad 1\le k_{\mathrm I},\quad
+0<V_{\mathrm I},\quad 0<G_{1,\mathrm I},\quad 0<G_{2,\mathrm I},\quad
+0<\mu_{k,\mathrm I},\quad 0<J_{\mathrm I},
+\]
+and
+\[
+\forall \rho<f_{\mathrm I},\qquad 0<\texttt{vandN}(U_{\mathrm I,\rho},k_{\mathrm I}).
+\]
+Assume the defining relations
+\[
+\mu_{r,\mathrm I}
+=
+\mu_{k,\mathrm I}
+\prod_{M=k_{\mathrm I}+1}^{k_{\mathrm I}+m_{\mathrm I}-1}
+\frac{\bigl(((M-1)!)\,(V_{\mathrm I}/\pi)^M\bigr)^{f_{\mathrm I}}}
+{\sqrt{(2V_{\mathrm I})^{f_{\mathrm I}}}}\,
+\Lambda_{\mathrm I,M},
+\]
+\[
+D^\star_{\mathrm I}
+=
+\mu_{r,\mathrm I}\,\Sigma_{\mathrm I}
+\prod_{\rho=0}^{f_{\mathrm I}-1}\Delta_{\mathrm I,\rho},
+\]
+and
+\[
+d^\star_{\mathrm I}
+=
+\mu_{k,\mathrm I}\,J_{\mathrm I}
+\prod_{\rho=0}^{f_{\mathrm I}-1}\texttt{dimVN}(U_{\mathrm I,\rho},k_{\mathrm I}).
+\]
+Then
+\[
+\frac{D^\star_{\mathrm I}}{d^\star_{\mathrm I}}
+=
+\left(\prod_{M=k_{\mathrm I}+1}^{k_{\mathrm I}+m_{\mathrm I}-1}\Lambda_{\mathrm I,M}\right)
+\frac{\Sigma_{\mathrm I}/J_{\mathrm I}}
+{(G_{1,\mathrm I}G_{2,\mathrm I})^{f_{\mathrm I}(k_{\mathrm I}m_{\mathrm I}+m_{\mathrm I}(m_{\mathrm I}-1)/2)}}
+\prod_{\rho=0}^{f_{\mathrm I}-1}
+\left[
+\left(\left(\frac{\pi}{V_{\mathrm I}}\right)^{-1}\right)^{(m_{\mathrm I}-1)k_{\mathrm I}+m_{\mathrm I}(m_{\mathrm I}-1)/2}
+(2V_{\mathrm I})^{-(m_{\mathrm I}-1)/2}
+(G_{1,\mathrm I}G_{2,\mathrm I})^{k_{\mathrm I}m_{\mathrm I}+m_{\mathrm I}(m_{\mathrm I}-1)/2}
+\frac{\Delta_{\mathrm I,\rho}\prod_{i=0}^{k_{\mathrm I}+m_{\mathrm I}-2}i!}
+{\texttt{vandN}(U_{\mathrm I,\rho},k_{\mathrm I})}
+\right].
+\]
+The proof applies Lemma 7 with \(j_{\mathrm F}=m_{\mathrm I}-1\), \(a_{\mathrm F}=V_{\mathrm I}/\pi\), and \(s_{\mathrm F}=\sqrt{(2V_{\mathrm I})^{f_{\mathrm I}}}\). The hypothesis \(m_{\mathrm I}\ge1\) ensures \(m_{\mathrm I}-1\) is a natural number and the upper product limit is correct; \(V_{\mathrm I}>0\) makes \(s_{\mathrm F}\ne0\). The imported definition of `dimVN` rewrites the product of `dimVN` factors as the product of `vandN` factors divided by the \(f_{\mathrm I}\)-th power of \(\prod_{i=0}^{k_{\mathrm I}-1}i!\). Finally,
+\[
+\left((2V_{\mathrm I})^{-(m_{\mathrm I}-1)/2}\right)^{f_{\mathrm I}}
+\left(\sqrt{(2V_{\mathrm I})^{f_{\mathrm I}}}\right)^{m_{\mathrm I}-1}=1,
+\]
+which cancels the square-root factor from the rearrangement. Positivity of \(V_{\mathrm I},G_{1,\mathrm I},G_{2,\mathrm I},\mu_{k,\mathrm I},J_{\mathrm I}\), the `vandN` factors, and the factorial products justifies clearing all denominators.

@@ -1,376 +1,171 @@
 ---
 module: "src/Formalism/QuotientMetricDivisors/HermitianTwistDivisors/RatHerm.lean"
-declarations: ["Formalism.DivisionValues.RationalHermitianForm.hform_apply", "Formalism.DivisionValues.RationalHermitianForm.hform_eq_dot", "Formalism.DivisionValues.RationalHermitianForm.hform_single", "Formalism.DivisionValues.RationalHermitianForm.emb_det", "Formalism.DivisionValues.RationalHermitianForm.inv_det_ne_zero", "Formalism.DivisionValues.RationalHermitianForm.det_ne_zero", "Formalism.DivisionValues.RationalHermitianForm.gramR_std", "Formalism.DivisionValues.RationalHermitianForm.det_of_ne_zero", "Formalism.DivisionValues.RationalHermitianForm.gramR_eq_std", "Formalism.DivisionValues.jwGram_of", "Formalism.DivisionValues.ratHermLcv_of"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "ade7783afe4308219e8fb1d329c279385fa1821a175abdf19dc523465ee96e08", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 16, "undecided": 5, "verified": 11, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a noncomputable section in the namespace `Formalism.DivisionValues`. Declarations D1–D14 lie in the subnamespace `Formalism.DivisionValues.RationalHermitianForm` and share the ambient variable $K$: a type in `Type` equipped with `Field K`, `NumberField K`, and `StarRing K`. The star operation on $K$ is written $\overline{\cdot}$; on $\mathbb C$ it is complex conjugation. For an infinite place $v$, $v(a)$ denotes the complex embedding of $a\in K$. The standard vector with coordinate $1$ at $i$ and $0$ elsewhere is denoted $e_i$. Declarations D15–D16 lie directly in `Formalism.DivisionValues`; they are global implications between the named propositions from the reference material and do not carry the ambient $K$ variable.
+The module develops the linear algebra of a sesquilinear form attached to a square matrix over a number field with an involution, and then applies determinant identities for Gram matrices to two conditional global statements about local indices. The main conclusions are: an index-change hypothesis implies the local Gram formula for rational Hermitian forms; and this, together with an LCV basis formula and the existence of local bases, implies the rational Hermitian LCV formula. The central idea is that rational Hermitian data force the matrix of the form to be Hermitian and nonsingular, so the form is nondegenerate; Gram determinant identities then convert local index changes into valuations of Gram determinants. 
 
-## D1. `Formalism.DivisionValues.RationalHermitianForm.hform_apply`
+Throughout, let \(K\) be a number field equipped with an involution \(a\mapsto a^\dagger\). For an \(n\times n\) matrix \(H=(H_{ij})\) over \(K\), define the sesquilinear form
+\[
+\Phi_H(x,y)=\sum_{i,j} x_i^\dagger H_{ij} y_j
+\]
+on \(K^n\). It is conjugate-linear in the first variable and linear in the second. Let \(\varepsilon_i\) denote the \(i\)-th standard basis vector.
 
-For $n\in\mathbb N$, $H\in M_n(K)$, and $x,y\in K^n$,
+**Lemma 1 (Evaluation identities).** For all \(x,y\in K^n\),
+\[
+\Phi_H(x,y)=\sum_i x_i^\dagger (Hy)_i,
+\]
+and for every \(i\),
+\[
+\Phi_H(\varepsilon_i,y)=(Hy)_i.
+\]
+Thus the form is the usual Hermitian form with matrix \(H\).
 
-$$
-\operatorname{hform}(H)(x,y)
+**Lemma 2 (Hermitian matrices give symmetric forms).** If \(H_{ji}=H_{ij}^\dagger\) for all \(i,j\), then for all \(x,y\in K^n\),
+\[
+\Phi_H(x,y)^\dagger=\Phi_H(y,x).
+\]
+In particular, \(\Phi_H\) is a Hermitian symmetric form.
+
+**Lemma 3 (Right separation from nonzero determinant).** If \(\det H\neq 0\), then \(\Phi_H\) is right-separating: whenever \(y\in K^n\) satisfies \(\Phi_H(x,y)=0\) for every \(x\), one has \(y=0\). Indeed, taking \(x=\varepsilon_i\) gives \((Hy)_i=0\) for all \(i\), so \(Hy=0\), and invertibility of \(H\) forces \(y=0\).
+
+**Lemma 4 (Nondegeneracy).** If \(H\) is Hermitian and \(\det H\neq 0\), then \(\Phi_H\) is nondegenerate: both its left and right radicals are zero. The right radical vanishes by Lemma 3, and the left radical vanishes by combining Lemma 3 with the symmetry in Lemma 2.
+
+Now let \(F\subseteq K\) be a subfield. Call \(F\) CM-compatible if for every embedding \(\sigma_v:K\to\mathbb C\) and every \(a\in F\),
+\[
+\sigma_v(a^\dagger)=\overline{\sigma_v(a)}.
+\]
+For an infinite place \(v\) of \(K\), write \(\sigma_v\) for the associated embedding and \(H^{(v)}=(\sigma_v(H_{ij}))\). A rational Hermitian datum for \(H\) consists of complex matrices \(X_v\), one for each infinite place \(v\), such that:
+
+- every entry of \(H\) lies in \(F\);
+- each \(X_v\) is invertible;
+- \((X_v^{-1})^{\mathsf H}X_v^{-1}=H^{(v)}\), where \(^{\mathsf H}\) denotes conjugate transpose.
+
+**Lemma 5 (Entries are Hermitian).** If \(F\) is CM-compatible and \((H,X_v)\) is a rational Hermitian datum, then
+\[
+H_{ji}=H_{ij}^\dagger
+\]
+for all \(i,j\). The defining equation shows that \(H^{(v)}\) is a Hermitian complex matrix at any infinite place \(v\); hence \(\overline{\sigma_v(H_{ij})}=\sigma_v(H_{ji})\). CM-compatibility and injectivity of \(\sigma_v\) then give the claim.
+
+**Lemma 6 (Determinants under embeddings).** Let \(F\subseteq K\) be a subfield and let \((H,X_v)\) be a rational Hermitian datum for \(F\). For every infinite place \(v\),
+\[
+\sigma_v(\det H)=\overline{\det(X_v^{-1})}\,\det(X_v^{-1}).
+\]
+This follows by taking determinants in \((X_v^{-1})^{\mathsf H}X_v^{-1}=H^{(v)}\).
+
+**Lemma 7 (Inverse determinants are nonzero).** Let \(F\subseteq K\) be a subfield and let \((H,X_v)\) be a rational Hermitian datum for \(F\). Then \(\det(X_v^{-1})\neq 0\) for every infinite place \(v\), because \(X_v\) is invertible.
+
+**Lemma 8 (Nonzero determinant of \(H\)).** Let \(F\subseteq K\) be a subfield and let \((H,X_v)\) be a rational Hermitian datum for \(F\). Then \(\det H\neq 0\). If \(\det H=0\), then applying Lemma 6 at any infinite place would give
+\[
+0=\overline{\det(X_v^{-1})}\,\det(X_v^{-1}),
+\]
+contradicting Lemma 7.
+
+Next, for a \(D\times D\) matrix \(\Gamma\) over \(K\) and vectors \(u_1,\dots,u_m\in K^D\), define the Gram determinant
+\[
+G_\Gamma(u_1,\dots,u_m)=\det\bigl((u_a^\dagger \Gamma u_b)_{a,b}\bigr),
+\]
+where \(u_a^\dagger \Gamma u_b=\sum_{i,j}(u_{a,i})^\dagger \Gamma_{ij}u_{b,j}\).
+
+**Lemma 9 (Standard basis).** For every \(D\times D\) matrix \(\Gamma\),
+\[
+G_\Gamma(\varepsilon_1,\dots,\varepsilon_D)=\det\Gamma.
+\]
+
+For a family \(f_1,\dots,f_d\in K^d\), let \(M_f\) be the matrix with \((M_f)_{ki}=f_i(k)\); equivalently, \(M_f\) is the transpose of the matrix whose rows are \(f_1,\dots,f_d\).
+
+**Lemma 10 (Expansion in the standard basis).** For every \(i\),
+\[
+f_i=\sum_k (M_f)_{ki}\,\varepsilon_k.
+\]
+
+**Lemma 11 (Linear independence gives nonzero determinant).** If \(f_1,\dots,f_d\) are linearly independent over \(K\), then \(\det M_f\neq 0\). Indeed, the matrix with rows \(f_1,\dots,f_d\) is invertible, and taking transposes preserves invertibility and nonzero determinant.
+
+**Lemma 12 (Gram determinant formula).** For every \(d\times d\) matrix \(H\) and every \(f_1,\dots,f_d\in K^d\),
+\[
+G_H(f_1,\dots,f_d)=\det(M_f)^\dagger\,\det(M_f)\,\det H.
+\]
+The Gram matrix is \(M_f^{\mathsf H} H M_f\), with multiplication ordered as \(M_f^{\mathsf H}\) times \(H\) times \(M_f\), so the formula follows from multiplicativity of the determinant and \(\det(M_f^{\mathsf H})=\det(M_f)^\dagger\).
+
+We now introduce the local and global invariants appearing in the conditional statements. For a height-one prime \(w\) of \(\mathcal O_K\):
+
+- \(\mathrm{conjPl}(w)\) (`conjPl`) is the conjugate height-one prime ideal obtained by applying the ring involution of \(\mathcal O_K\) to \(w\);
+- \(\mathrm{vw}(w,a)\in\mathbb Z\) (`vw`) is the \(w\)-adic valuation of \(a\in K\), i.e., the multiplicity of \(w\) in the principal fractional ideal \(a\mathcal O_K\);
+- \(\mathrm{lw}(w)=\frac{\log N(w)}{[K:\mathbb Q]}\in\mathbb R\) (`lw`) is the normalized logarithmic norm of \(w\);
+- a family \(f_1,\dots,f_d\in K^d\) is a *local basis* of an \(\mathcal O_K\)-lattice \(L\subseteq K^d\) at \(w\) (`IsLocBasis`) if \(f_1,\dots,f_d\) are \(K\)-linearly independent and the \(\mathcal O_K\)-span of \(f_1,\dots,f_d\) has the same localization at \(w\) as \(L\);
+- \(\mathrm{idx}(w,A,B)\in\mathbb Z\) (`idx`) is the local lattice index of two \(\mathcal O_K\)-lattices \(A,B\subseteq K^d\) at \(w\);
+- \(\mathrm{jw}(H,w,T)\in\mathbb Z\) (`jw`) is the local Hermitian index of a lattice \(T\subseteq K^d\) at \(w\) with respect to \(\Phi_H\), defined as the local index of \(T\) relative to its dual lattice \(T^*\) under \(\Phi_H\).
+
+For a family of invertible complex \(d\times d\) matrices \(X=(X_v)_v\) indexed by the infinite places of \(K\), a lattice \(L\subseteq K^d\), an infinite place \(v\), and a family \(e=(e_1,\dots,e_d)\) in \(K^d\):
+
+- \(\mathrm{lcv}(X,L)\in\mathbb R\) (`lcv`) is the normalized logarithmic height \(\frac{2}{[K:\mathbb Q]}\log\mathrm{ht}(X,L)\) of the metrized lattice \((L,X)\);
+- \(\mathrm{gram}(X,v,e)\in M_d(\mathbb C)\) (`gram`) is the complex Gram matrix of \(e\) at \(v\) with respect to the Hermitian metric determined by \(X_v\); in particular, for the standard basis \(\varepsilon=(\varepsilon_1,\dots,\varepsilon_d)\), \(\mathrm{gram}(X,v,\varepsilon)=(X_v^{-1})^{\mathsf H}X_v^{-1}\).
+
+The index-change hypothesis `IdxChange` says: for every number field \(K\) with involution, every dimension \(d\), every \(\mathcal O_K\)-lattice \(L\subseteq K^d\), every linearly independent family \(e_1,\dots,e_d\in K^d\), every height-one prime \(w\), and every matrix \(\gamma\), if the family
+\[
+i\mapsto \sum_k \gamma_{ki} e_k
+\]
+is a local basis of \(L\) at \(w\), then
+\[
+\mathrm{idx}\bigl(w,\operatorname{span}_{\mathcal O_K}(e),L\bigr)=\mathrm{vw}(w,\det\gamma),
+\]
+and the same identity holds with \(w\) replaced by the conjugate prime \(\mathrm{conjPl}(w)\).
+
+The local Gram assertion `JwGram` says: for every totally complex number field \(K\) with involution, every CM-compatible subfield \(F\subseteq K\), every rational Hermitian datum \((H,X_v)\), every \(\mathcal O_K\)-lattice \(T\subseteq K^d\), every height-one prime \(w\), and every local basis \(f_1,\dots,f_d\) of \(T\) at \(w\),
+\[
+\mathrm{jw}(H,w,T)=-\mathrm{vw}\bigl(w,G_H(f_1,\dots,f_d)\bigr).
+\]
+
+**Theorem 13 (Index change implies the local Gram formula).** If `IdxChange` holds, then `JwGram` holds.
+
+Indeed, fix the data in `JwGram`. By Lemma 5, \(H\) is Hermitian, and by Lemma 8, \(\det H\neq 0\). Hence \(\Phi_H\) is nondegenerate by Lemma 4. Let \(M\) be the Gram matrix of the local basis \(f_1,\dots,f_d\). Its determinant is \(G_H(f_1,\dots,f_d)\), which is nonzero by Lemmas 11 and 12. Form the dual basis \(f'_j=\sum_k (M^{-1})_{kj} f_k\), so that \(\Phi_H(f_i,f'_j)=\delta_{ij}\). Applying `IdxChange` once to the original local basis and once to this dual basis computes the local index of \(T\) relative to the span of the \(f_i\) and its dual. The nondegeneracy of \(\Phi_H\) identifies the dual lattice with the span of the \(f'_j\). Combining these index computations with the definition of \(\mathrm{jw}\) gives the asserted identity
+\[
+\mathrm{jw}(H,w,T)=-\mathrm{vw}\bigl(w,\det M\bigr)=-\mathrm{vw}\bigl(w,G_H(f_1,\dots,f_d)\bigr).
+\]
+
+The LCV basis formula `LcvBasis` says: for every totally complex number field \(K\), every dimension \(d\), every family of complex \(d\times d\) matrices \(X_v\) with invertible determinants at all infinite places, every \(\mathcal O_K\)-lattice \(L\subseteq K^d\), and every linearly independent family \(e_1,\dots,e_d\in K^d\), the support of
+\[
+w\mapsto \mathrm{lw}(w)\,\mathrm{idx}\bigl(w,\operatorname{span}_{\mathcal O_K}(e),L\bigr)
+\]
+is finite and
+\[
+\mathrm{lcv}(X,L)
 =
-\sum_i\sum_j \overline{x_i}\,H_{ij}\,y_j .
-$$
-
-Here $\operatorname{hform}(H)$ is the sesquilinear form attached to $H$.
-
-Proof: unfold the definition of $\operatorname{hform}$ and use the formula for the associated matrix-to-sesquilinear-map construction. Rewrite the star operation in coordinates, compare the finite sums term by term, and simplify by ring identities.
-
-## D2. `Formalism.DivisionValues.RationalHermitianForm.hform_eq_dot`
-
-For $n\in\mathbb N$, $H\in M_n(K)$, and $x,y\in K^n$,
-
-$$
-\operatorname{hform}(H)(x,y)
-=
-\overline{x}^{\,\mathsf T}\cdot (H y),
-$$
-
-i.e. it is the dot product of the conjugate transpose of $x$ with the matrix-vector product $H y$.
-
-Proof: apply D1, unfold dot product and matrix-vector multiplication, and rearrange the finite sum using distributivity and associativity.
-
-## D3. `Formalism.DivisionValues.RationalHermitianForm.hform_single`
-
-For $n\in\mathbb N$, $H\in M_n(K)$, $i\in\{0,\dots,n-1\}$, and $y\in K^n$,
-
-$$
-\operatorname{hform}(H)(e_i,y) = (H y)_i .
-$$
-
-That is, evaluating the form in the first argument at the standard basis vector $e_i$ gives the $i$-th coordinate of $H y$.
-
-Proof: use D1. The conjugate of the standard basis vector is itself. Then the sums collapse by the defining property of $e_i$, leaving the $i$-th coordinate of the matrix-vector product.
-
-## D4. `Formalism.DivisionValues.RationalHermitianForm.herm_entry`
-
-Let $K_0\le K$ be a subfield, let $n\in\mathbb N$, let $H\in M_n(K)$, and let $X$ assign to each infinite place $v$ a matrix $X_v\in M_n(\mathbb C)$. Assume $h_{\mathrm{cm}}:\operatorname{IsCMSub}(K_0)$ and $h_R:\operatorname{IsRatHerm}(K_0,H,X)$. Then for all $i,j$,
-
-$$
-H_{ji} = \overline{H_{ij}} .
-$$
-
-Thus the entries of $H$ satisfy the Hermitian symmetry condition.
-
-Proof: choose an infinite place $v$. From the second component of $\operatorname{IsRatHerm}(K_0,H,X)$ one has
-
-$$
-((X_v)^{-1})^{\mathsf H}(X_v)^{-1}=H.map(v),
-$$
-
-so $H.map(v)$ is Hermitian. Comparing its $(i,j)$-entry with the $(j,i)$-entry gives
-
-$$
-v(H_{ji})=\overline{v(H_{ij})}.
-$$
-
-The hypothesis $h_{\mathrm{cm}}$ identifies $v(\overline{H_{ij}})$ with $\overline{v(H_{ij})}$. Since the embedding $v$ is injective, the desired equality in $K$ follows.
-
-## D5. `Formalism.DivisionValues.RationalHermitianForm.emb_det`
-
-With the same data $K_0,n,H,X$, assume $h_R:\operatorname{IsRatHerm}(K_0,H,X)$. For every infinite place $v$,
-
-$$
-v(\det H)
-=
-\overline{\det((X_v)^{-1})}\;\det((X_v)^{-1}).
-$$
-
-Proof: apply the embedding $v$ to the determinant, use the matrix identity from $\operatorname{IsRatHerm}$ to replace $H.map(v)$, then use multiplicativity of the determinant and the fact that the determinant of a conjugate transpose is the conjugate of the determinant.
-
-## D6. `Formalism.DivisionValues.RationalHermitianForm.inv_det_ne_zero`
-
-With the same data, assuming $h_R:\operatorname{IsRatHerm}(K_0,H,X)$, for every infinite place $v$,
-
-$$
-\det((X_v)^{-1})\ne 0.
-$$
-
-Proof: the hypothesis $\operatorname{IsRatHerm}$ gives that $\det(X_v)$ is a unit. The determinant of the inverse matrix is then a unit as well, hence nonzero.
-
-## D7. `Formalism.DivisionValues.RationalHermitianForm.det_ne_zero`
-
-With the same data, assuming $h_R:\operatorname{IsRatHerm}(K_0,H,X)$,
-
-$$
-\det H \ne 0.
-$$
-
-Proof: choose an infinite place $v$. If $\det H=0$, then D5 gives
-
-$$
-0=\overline{\det((X_v)^{-1})}\det((X_v)^{-1}).
-$$
-
-Both factors are nonzero by D6, a contradiction.
-
-## D8. `Formalism.DivisionValues.RationalHermitianForm.hform_isSymm`
-
-For $n\in\mathbb N$, $H\in M_n(K)$, assume
-
-$$
-\forall i\,j,\quad H_{ji}=\overline{H_{ij}}.
-$$
-
-Then $\operatorname{hform}(H)$ is symmetric in the sense that for all $x,y\in K^n$,
-
-$$
-\overline{\operatorname{hform}(H)(x,y)}
-=
-\operatorname{hform}(H)(y,x).
-$$
-
-Proof: compute both sides using D1, commute the two finite sums, and use the Hermitian entry condition $H_{ji}=\overline{H_{ij}}$. The star identities for sums, products, and double stars reduce the equality to the entrywise symmetry.
-
-## D9. `Formalism.DivisionValues.RationalHermitianForm.hform_sepRight`
-
-For $n\in\mathbb N$, $H\in M_n(K)$, assume $\det H\ne0$. Then $\operatorname{hform}(H)$ is separating on the right: if $y\in K^n$ satisfies
-
-$$
-\operatorname{hform}(H)(x,y)=0
-$$
-
-for all $x\in K^n$, then $y=0$.
-
-Proof: evaluate the orthogonality condition at the standard basis vectors $e_i$. By D3 this gives $(H y)_i=0$ for every $i$, hence $H y=0$. Since $H$ is nonsingular, $y=0$.
-
-## D10. `Formalism.DivisionValues.RationalHermitianForm.hform_nondeg`
-
-For $n\in\mathbb N$, $H\in M_n(K)$, assume $\operatorname{hform}(H)$ is symmetric and $\det H\ne0$. Then $\operatorname{hform}(H)$ is nondegenerate; equivalently, it is separating on both the left and the right.
-
-Proof: right separation is D9. For left separation, suppose $\operatorname{hform}(H)(x,y)=0$ for all $y$. By symmetry,
-
-$$
-\operatorname{hform}(H)(y,x)
-=
-\overline{\operatorname{hform}(H)(x,y)}
-=0
-$$
-
-for all $y$. D9 then gives $x=0$.
-
-## D11. `Formalism.DivisionValues.RationalHermitianForm.gramR_std`
-
-For $D\in\mathbb N$ and $\Gamma\in M_D(K)$,
-
-$$
-\operatorname{gramR}(\Gamma;e_0,\dots,e_{D-1})=\det \Gamma.
-$$
-
-Proof: unfold $\operatorname{gramR}$. The matrix entry at $(a,b)$ is $\overline{e_a}^{\,\mathsf T}\Gamma e_b$, which is simply $\Gamma_{ab}$. Therefore the resulting matrix is $\Gamma$, and its determinant is $\det\Gamma$.
-
-## D12. `Formalism.DivisionValues.RationalHermitianForm.expand_std`
-
-For $d\in\mathbb N$ and $f:\{0,\dots,d-1\}\to K^d$, viewed as a matrix $f=(f_{ij})$,
-
-$$
-\left(i\mapsto \sum_k (f^{\mathsf T})_{k i}\,e_k\right)=f.
-$$
-
-Equivalently, the $i$-th vector of $f$ is expanded in the standard basis with coefficients given by the $i$-th column of the transpose of the matrix of $f$.
-
-Proof: evaluate both sides at an arbitrary coordinate $j$. The sum over $k$ selects only $k=j$ because of the standard basis vector, and the remaining value is $f_{ij}$.
-
-## D13. `Formalism.DivisionValues.RationalHermitianForm.det_of_ne_zero`
-
-For $d\in\mathbb N$ and $f:\{0,\dots,d-1\}\to K^d$, assume the vectors $f_0,\dots,f_{d-1}$ are $K$-linearly independent. Then
-
-$$
-\det(f^{\mathsf T})\ne0.
-$$
-
-Proof: the determinant of the transpose equals the determinant of the matrix of $f$. Linear independence of the rows makes that matrix a unit. A unit matrix has unit determinant, hence nonzero determinant.
-
-## D14. `Formalism.DivisionValues.RationalHermitianForm.gramR_eq_std`
-
-For $d\in\mathbb N$, $H\in M_d(K)$, and $f:\{0,\dots,d-1\}\to K^d$, viewed as a matrix,
-
-$$
-\operatorname{gramR}(H;f)
-=
-\overline{\det(f^{\mathsf T})}\,\det(f^{\mathsf T})\,\det H .
-$$
-
-Proof: unfold $\operatorname{gramR}$. The matrix of inner products is
-
-$$
-(f^{\mathsf T})^{\mathsf H} H f^{\mathsf T}.
-$$
-
-Taking determinants, using multiplicativity, and using that the determinant of a conjugate transpose is the conjugate of the determinant gives the stated formula.
-
-## D15. `Formalism.DivisionValues.jwGram_of`
-
-The theorem states:
-
-$$
-\operatorname{IdxChange}\longrightarrow \operatorname{JwGram}.
-$$
-
-Thus, assuming the reference proposition `IdxChange`, the reference proposition `JwGram` holds.
-
-Proof: assume `IdxChange` and prove `JwGram`. Fix the data $K,K_0,H,X,T,w,f$ required by `JwGram`, with $K_0$ a CM subfield, $H$ rational Hermitian with respect to $X$, $T$ a lattice, and $f$ a local basis of $T$ at $w$. Put $h=\operatorname{hform}(H)$.
-
-Using D4, $H$ is Hermitian entrywise; by D7, $\det H\ne0$; by D8, $h$ is symmetric; by D10, $h$ is nondegenerate. The map `cO K` supplies the star-stability needed for the ring of integers inside $K$.
-
-Define $M$ by $M_{ij}=h(f_i,f_j)$. D14 and D13 show
-
-$$
-\det M=\operatorname{gramR}(H,f)\ne0.
-$$
-
-Let $f^\ast$ be the dual basis with respect to $h$, defined using $M^{-1}$. Then
-
-$$
-h(f_i,f^\ast_j)=\delta_{ij},
-$$
-
-and $f^\ast$ is linearly independent. The span of $f$ is the whole $K$-vector space and is a lattice. Using `dualBasic_mem_dual` and `dualLattice_expand`, the dual of the span of $f$ with respect to $h$ is the span of $f^\ast$. Using `dualLattice`, the dual of $T$ is again a lattice. Using `LocDual`, localizing at $w$ shows that $f^\ast$ is a local basis of the dual of $T$ at $w$.
-
-Apply `IdxChange` first to $T$ and $f$ with the identity matrix; this gives the index of the span of $f$ relative to $T$ as the valuation of $1$, hence zero. Apply `IdxChange` again to the dual of $T$, still with $f$, now with matrix $M^{-1}$; this gives the corresponding index as the valuation of $\det(M^{-1})$. Then use `IndexBasic` for the triple
-
-$$
-T,\qquad \operatorname{span}(f),\qquad \operatorname{dual}_h(T)
-$$
-
-to rewrite the local $j$-index of $T$ as a sum of two local indices. The first vanishes by the first application of `IdxChange`; the second is the valuation of $\det(M^{-1})$. Finally,
-
-$$
-\det(M^{-1})=(\det M)^{-1},
-$$
-
-and the valuation of an inverse is the negative of the valuation. Since $\det M=\operatorname{gramR}(H,f)$, this gives exactly
-
-$$
-\operatorname{jw}(H,w,T)
-=
--\operatorname{vw}\bigl(w,\operatorname{gramR}(H,f)\bigr),
-$$
-
-which is the required instance of `JwGram`.
-
-## D16. `Formalism.DivisionValues.ratHermLcv_of`
-
-The theorem states:
-
-$$
-\operatorname{LcvBasis}\longrightarrow
-\operatorname{IdxChange}\longrightarrow
-\operatorname{LocBasisEx}\longrightarrow
-\operatorname{RatHermLcv}.
-$$
-
-Thus, assuming the reference propositions `LcvBasis`, `IdxChange`, and `LocBasisEx`, the reference proposition `RatHermLcv` holds.
-
-Proof: assume `LcvBasis`, `IdxChange`, and `LocBasisEx`. First use D15 to obtain `JwGram`. Now prove `RatHermLcv`. Fix the data $K,K_0,H,X,T$ required by `RatHermLcv`, with $K_0$ a CM subfield, $H$ rational Hermitian with respect to $X$, and $T$ a lattice.
-
-Let $e_i$ be the standard basis vector of $K^d$. The family $e$ is $K$-linearly independent. Apply `LcvBasis` to $X$, the lattice $T$, and $e$. This gives both the finite support of
-
-$$
-w\mapsto \operatorname{lw}(w)\operatorname{idx}(w,\operatorname{span}(e),T)
-$$
-
-and the formula
-
-$$
-\operatorname{lcv}(X,T)
-=
-\frac{2}{[K:\mathbb Q]}
-\sum_v \log\bigl((\operatorname{gram}(X,v,e).\det).\mathrm{re}\bigr)
+\frac{2}{[K:\mathbb Q]}\sum_v \log\bigl(\Re\det(\mathrm{gram}(X,v,e))\bigr)
 +
-2\sum_w \operatorname{lw}(w)\operatorname{idx}(w,\operatorname{span}(e),T).
-$$
+2\sum_w^{\mathrm{fin}} \mathrm{lw}(w)\,\mathrm{idx}\bigl(w,\operatorname{span}_{\mathcal O_K}(e),L\bigr).
+\]
+Here \(\sum_w^{\mathrm{fin}}\) denotes the finite sum over the support.
 
-Using $\operatorname{IsRatHerm}(K_0,H,X)$, one shows
+The local-basis existence hypothesis `LocBasisEx` says: for every number field \(K\), every dimension \(d\), every \(\mathcal O_K\)-lattice \(L\subseteq K^d\), and every height-one prime \(w\), there exists a local basis \(f_1,\dots,f_d\) of \(L\) at \(w\).
 
-$$
-\operatorname{gram}(X,v,e)=H.map(v).
-$$
-
-Then D5 and D7 give
-
-$$
-\log\bigl((\operatorname{gram}(X,v,e).\det).\mathrm{re}\bigr)
+The rational Hermitian LCV formula `RatHermLcv` says: for every totally complex number field \(K\), every CM-compatible subfield \(F\subseteq K\), every rational Hermitian datum \((H,X_v)\), and every \(\mathcal O_K\)-lattice \(T\subseteq K^d\), the support of
+\[
+w\mapsto \mathrm{lw}(w)\,\mathrm{jw}(H,w,T)
+\]
+is finite and
+\[
+\mathrm{lcv}(X,T)
 =
-\log\|v(\det H)\|.
-$$
+-\sum_w^{\mathrm{fin}} \mathrm{lw}(w)\,\mathrm{jw}(H,w,T).
+\]
 
-Apply `prod_formula'` to $\det H$ (nonzero by D7). This gives the finite support and the identity replacing
+**Theorem 14 (Rational Hermitian LCV formula).** If `LcvBasis`, `IdxChange`, and `LocBasisEx` hold, then `RatHermLcv` holds.
 
-$$
-\frac{2}{[K:\mathbb Q]}\sum_v \log\|v(\det H)\|
-$$
-
-by
-
-$$
-\sum_w \operatorname{lw}(w)\operatorname{vw}(w,\det H).
-$$
-
-For each height-one place $w$, use `LocBasisEx` to choose a local basis $f_w$ of $T$ at $w$. Let $S=\operatorname{span}(e)$. By D12, the transpose matrix of $f_w$ gives a local basis of $T$ at $w$ expressed in the standard basis $e$. Applying `IdxChange` to this local basis gives
-
-$$
-\operatorname{idx}(w,S,T)
-=
-\operatorname{vw}(w,\det(f_w^{\mathsf T})),
-$$
-
-and
-
-$$
-\operatorname{idx}(\operatorname{conjPl} w,S,T)
-=
-\operatorname{vw}(\operatorname{conjPl} w,\det(f_w^{\mathsf T})).
-$$
-
-Using `JwGram`, one has
-
-$$
-\operatorname{jw}(H,w,T)
-=
--\operatorname{vw}(w,\operatorname{gramR}(H,f_w)).
-$$
-
-By D14 and the basic valuation identities, this becomes
-
-$$
-\operatorname{lw}(w)\operatorname{jw}(H,w,T)
-=
--\Bigl(
-\operatorname{lw}(w)\operatorname{idx}(w,S,T)
-+
-\operatorname{lw}(w)\operatorname{idx}(\operatorname{conjPl} w,S,T)
-+
-\operatorname{lw}(w)\operatorname{vw}(w,\det H)
-\Bigr).
-$$
-
-The first summand has finite support by `LcvBasis`; its conjugated version has finite support because `conjPl` is injective; the last summand has finite support by `prod_formula'`. Hence the function
-
-$$
-w\mapsto \operatorname{lw}(w)\operatorname{jw}(H,w,T)
-$$
-
-has finite support.
-
-Finally, sum the displayed identity over all $w$. Use finite-sum additivity and `finite_sum_conjugation` to replace the sum of the $\operatorname{conjPl} w$-term by the sum of the $w$-term. Combining this with the formula from `LcvBasis` and the replacement obtained from `prod_formula'` yields
-
-$$
-\operatorname{lcv}(X,T)
-=
--\sum_w \operatorname{lw}(w)\operatorname{jw}(H,w,T).
-$$
-
-Together with the finite-support statement, this proves `RatHermLcv`.
+By Theorem 13, `IdxChange` gives `JwGram`. Fix the data in `RatHermLcv` and choose the standard basis \(\varepsilon_1,\dots,\varepsilon_d\), which is linearly independent. Apply `LcvBasis` to this basis to express \(\mathrm{lcv}(X,T)\). For each height-one prime \(w\), use `LocBasisEx` to choose a local basis \(f_{w,1},\dots,f_{w,d}\) of \(T\) at \(w\). Apply `JwGram` to this local basis:
+\[
+\mathrm{jw}(H,w,T)=-\mathrm{vw}\bigl(w,G_H(f_{w,1},\dots,f_{w,d})\bigr).
+\]
+Lemma 12 expands \(G_H(f_{w,1},\dots,f_{w,d})\) as
+\[
+\det(M_f)^\dagger\det(M_f)\det H.
+\]
+The index-change hypothesis `IdxChange` identifies the local indices appearing in the LCV formula with the valuations of these determinants. For the archimedean term in `LcvBasis`, the definition of \(\mathrm{gram}\) on the standard basis and the rational Hermitian datum equation \((X_v^{-1})^{\mathsf H}X_v^{-1}=H^{(v)}\) give \(\mathrm{gram}(X,v,\varepsilon)=H^{(v)}\), so \(\det(\mathrm{gram}(X,v,\varepsilon))=\sigma_v(\det H)\). By Lemma 6, \(\sigma_v(\det H)=\lvert\det(X_v^{-1})\rvert^2\) is a nonnegative real number, whence \(\Re\det(\mathrm{gram}(X,v,\varepsilon))=\lvert\sigma_v(\det H)\rvert\) and therefore \(\log\bigl(\Re\det(\mathrm{gram}(X,v,\varepsilon))\bigr)=\log\lvert\sigma_v(\det H)\rvert\). Conjugation symmetry of the weights, \(\mathrm{lw}(\mathrm{conjPl}(w))=\mathrm{lw}(w)\), doubles the index sum, while the product formula for the nonzero element \(\det H\) (nonzero by Lemma 8) turns the \(\det H\) terms into the archimedean sum. The support finiteness follows from `LcvBasis` and the finite support supplied by the product formula. This yields precisely the equality and finiteness required by `RatHermLcv`.

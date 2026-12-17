@@ -1,230 +1,75 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/FockSpaceTableaux/SSBasis.lean"
-declarations: ["Formalism.GradedWeylDivisibility.semistandard_basis"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "7fd4e157a72c62a848349ef888e53f34e72cfe50710c52138fbdc0ad51efb509", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-This module lies in the namespace `Formalism.GradedWeylDivisibility`. It opens `MvPolynomial` and the scoped monomial-order notation. There are no ambient variables or global assumptions in the module. The single declaration is a theorem; it is not marked noncomputable.
+The module proves the semistandard basis theorem, namely the proposition `SSBasis`. It states that for every commutative domain $R$, every pair of natural numbers $k,n$, and every composition vector $\nu$ on an $n$-element set, the dual Weyl module inside the polynomial ring in variables indexed by pairs $(a,t)$ has a basis indexed by the admissible exponents `ssIdx k n ν`, consisting of bideterminants whose column-lexicographic leading exponents are exactly the indexing exponents and whose leading coefficients are $1$. The central idea is to choose, for each admissible exponent, a semistandard bideterminant with that exponent, then use triangular elimination with respect to the column-lexicographic monomial order to prove spanning; the prescribed leading exponents and monicity give linear independence.
 
-The conclusion of the theorem is the proposition `SSBasis`. When unfolded, its quantifiers range over a type `R` that lies in `Type` (not a higher universe), with a commutative ring structure and an `IsDomain` instance, over natural numbers `k` and `n`, and over a function `ν : Fin n → ℕ`.
+## Setting
 
-## D1. `Formalism.GradedWeylDivisibility.semistandard_basis`
+Let $R$ be a commutative domain. Let $k,n\in\mathbb N$, and let $\nu:\operatorname{Fin} n\to\mathbb N$. The polynomial ring is $R[x_{a,t}]$ with variables indexed by $(a,t)\in\operatorname{Fin} k\times\operatorname{Fin} n$. A monomial exponent $m:\operatorname{Fin} k\times\operatorname{Fin} n\to_0\mathbb N$ satisfies `Interlaced` if for all adjacent columns $l,j\in\operatorname{Fin} n$ with $j=l+1$ and every $a\in\operatorname{Fin} k$, $\sum_{b\le a} m(b,j)\le \sum_{b<a} m(b,l)$. The index set `ssIdx k n ν` is the set of exponents $m$ that satisfy `Interlaced` and have column sums $\sum_{a} m(a,t)=\nu(t)$ for every $t\in\operatorname{Fin} n$; for $\alpha\in\operatorname{ssIdx}\,k\,n\,\nu$, write $e(\alpha)$ for its underlying exponent.
 
-The theorem `Formalism.GradedWeylDivisibility.semistandard_basis` proves the proposition `SSBasis`. Explicitly, it asserts the following.
+The submodule `dualWeyl R k n ν` consists of polynomials of column weight $\nu$ (i.e. weighted homogeneous for `colW k n` sending $(a,t)$ to the $t$-th standard basis vector) that are invariant under all upper-triangular column-addition maps $x_{a,j}\mapsto x_{a,j}+T x_{a,l}$ ($l<j$). The column-lexicographic monomial order `colLex k n` orders exponents lexicographically in column-major order. The row weight `rowW k n` assigns to $(a,t)$ the $a$-th standard basis vector in $\mathbb N^k$, and `rowWt m` is the row-degree vector $a\mapsto \sum_t m(a,t)$. For a tuple of row lengths $\sigma:\operatorname{Fin} K\to\mathbb N$ with $\sigma_i\le n$, `shapeDeg σ` is the composition $t\mapsto \#\{i : t < \sigma_i\}$, and for row maps $J_i:\operatorname{Fin}(\sigma_i)\to\operatorname{Fin} k$, `bidetExp σ ... J` is the exponent $\sum_{i}\sum_{p<\sigma_i} \delta_{(J_i(p),p)}$ of the diagonal product of the corresponding initial minors.
 
-For every type `R` in `Type` with `CommRing R` and `IsDomain R`, for every `k n : ℕ`, and for every `ν : Fin n → ℕ`, there exists a family
+## Preliminary Facts Used in the Proof
 
+**Lemma 1 (Existence of a bideterminant for each admissible exponent).** For every index $\alpha$ in `ssIdx k n ν`, there exist a natural number $K$, row lengths $\sigma_i$ with $\sigma_i\le n$ for all $i$, and strictly increasing row maps $J_i$ from a set of size $\sigma_i$ into a set of size $k$, such that `shapeDeg σ = ν` and the exponent of the associated bideterminant equals $e(\alpha)$. This is the content of `sSYTExists` applied to the admissibility data carried by $\alpha$.
+
+**Lemma 2 (Degree and leading coefficient of a bideterminant).** For a shape $\sigma$ with $\sigma_i\le n$ and strictly increasing row maps $J_i$, the bideterminant associated to these data has `colLex` degree equal to its exponent `bidetExp σ ... J` and has `colLex` leading coefficient $1$. This is `column_lex_bideterminant`.
+
+**Lemma 3 (Membership in the dual Weyl module).** If `shapeDeg σ = ν`, then the associated bideterminant lies in `dualWeyl R k n ν`. This is `bidetMem`.
+
+**Lemma 4 (Linear independence from distinct monic leading degrees).** If a family of polynomials over $R$ has pairwise distinct `colLex` degrees and every leading coefficient is $1$, then the family is linearly independent over $R$. This is `ldbasis_linearIndependent`.
+
+**Lemma 5 (Admissibility of leading exponents).** If $p$ is a nonzero element of `dualWeyl R k n ν`, then its `colLex` degree exponent satisfies the imported interlacing condition `Interlaced` and has column sums equal to $\nu$: for each column $t$, the sum of the exponent over the row index $a$ equals $\nu(t)$. The interlacing assertion is `leadInterlaced`; the column-sum assertion is `colSums`, using that the degree exponent lies in the support of $p$ because $p\ne0$.
+
+**Lemma 6 (Leading-term cancellation lowers degree).** Let $p$ be a nonzero polynomial, and let $B$ have the same `colLex` degree as $p$ and leading coefficient $1$. If $\lambda$ is the `colLex` leading coefficient of $p$ and $p-\lambda B\ne0$, then $p-\lambda B$ has strictly smaller `colLex` degree than $p$. This is `lcassem_sub_lt`.
+
+**Lemma 7 (Weighted homogeneity of bideterminants).** A bideterminant with strictly increasing row maps is weighted homogeneous for `rowW k n`; if its exponent is $e$, then its weight is `rowWt e`. This follows from `ldbasis_bidet_rowHom` and `ldbasis_rowWt_bidetExp`.
+
+## Theorem (Semistandard basis)
+
+For every commutative domain $R$, all $k,n\in\mathbb N$, and every $\nu$ on an $n$-element set, there exists a family
 $$
-b : \operatorname{ssIdx}(k,n,\nu) \to \operatorname{MvPolynomial}(\operatorname{Fin} k \times \operatorname{Fin} n, R)
+(b_\alpha)_{\alpha\in \texttt{ssIdx}\, k\, n\, \nu}
 $$
+in the polynomial ring over $R$ such that:
 
-such that the following hold.
+1. The predicate `IsWeightBasis R k n ν b (fun α => rowWt e(α))` holds. In the proof this amounts to three assertions: the family $(b_\alpha)$ is linearly independent over $R$, its span is exactly `dualWeyl R k n ν`, and each $b_\alpha$ is weighted homogeneous with respect to `rowW k n` with weight `rowWt e(α)`.
 
-1. The family `b` is a weight basis for the dual Weyl module. That is,
-
+2. For every index $\alpha$, under the column-lexicographic order `colLex k n`, one has
 $$
-\operatorname{IsWeightBasis}\bigl(R,k,n,\nu,b, m \mapsto \operatorname{rowWt}(\bar m)\bigr)
-$$
-
-holds, where $\bar m$ denotes the underlying exponent vector of an element $m \in \operatorname{ssIdx}(k,n,\nu)$. Concretely, this means:
-   - the family `b` is linearly independent over `R`;
-   - the `R`-span of the range of `b` is exactly $\operatorname{dualWeyl}(R,k,n,\nu)$;
-   - for every $m \in \operatorname{ssIdx}(k,n,\nu)$, the polynomial $b_m$ is weighted homogeneous for the row weight $\operatorname{rowW}(k,n)$, with weight $\operatorname{rowWt}(\bar m)$.
-
-2. For every $m \in \operatorname{ssIdx}(k,n,\nu)$, with respect to the monomial order $\operatorname{colLex}(k,n)$,
-
-$$
-\deg_{\operatorname{colLex}(k,n)}(b_m) = \bar m,
-$$
-
-$$
-\operatorname{lc}_{\operatorname{colLex}(k,n)}(b_m) = 1,
-$$
-
-and there exist natural numbers $K$, a function $sz : \operatorname{Fin} K \to \mathbb N$, a proof $hsz$ that $sz(i) \le n$ for every $i$, and functions
-
-$$
-I_i : \operatorname{Fin}(sz(i)) \to \operatorname{Fin} k
+\deg(b_\alpha)=e(\alpha)
+\qquad\text{and}\qquad
+\operatorname{lc}(b_\alpha)=1.
 $$
 
-such that
+3. For every index $\alpha$, there exist $K\in\mathbb N$, row lengths $\sigma_i\le n$, and strictly increasing row maps $J_i$ such that `shapeDeg σ = ν` and $b_\alpha$ is the bideterminant associated to $\sigma$ and the maps $J_i$.
 
+## Proof
+
+Choose, for each index $\alpha$, the shape data and strictly increasing row maps supplied by Lemma 1, and define $b_\alpha$ to be the associated bideterminant. Lemma 2 gives
 $$
-\operatorname{shapeDeg}(sz) = \nu,
+\deg(b_\alpha)=e(\alpha)
+\qquad\text{and}\qquad
+\operatorname{lc}(b_\alpha)=1.
 $$
+Lemma 3, together with the chosen equality `shapeDeg σ = ν`, gives $b_\alpha\in$ `dualWeyl R k n ν`.
 
+For linear independence, suppose two basis elements $b_\alpha$ and $b_\beta$ have the same `colLex` degree. By the degree formula, $e(\alpha)=e(\beta)$. Since $\alpha$ and $\beta$ are indices with the same exponent coordinate, they are equal. Thus the family has pairwise distinct degrees, and Lemma 4 gives linear independence over $R$.
+
+For spanning, first observe that every $b_\alpha$ lies in `dualWeyl R k n ν`, so the span of the family is contained in this submodule. Conversely, take $p\in$ `dualWeyl R k n ν`. Prove $p$ lies in the span by well-founded induction on the `colLex` degree class. If $p=0$, this is immediate. Otherwise let $e=\deg(p)$. By Lemma 5, the exponent $e$ satisfies the interlacing condition and has column sums $\nu$; hence it determines an index $\alpha$ with $e(\alpha)=e$. The corresponding $b_\alpha$ has the same `colLex` degree $e$ and leading coefficient $1$. Let $\lambda$ be the `colLex` leading coefficient of $p$ and set
 $$
-\forall i,\ \operatorname{StrictMono}(I_i),
+p'=p-\lambda b_\alpha.
 $$
+Since `dualWeyl R k n ν` is a submodule and both $p$ and $b_\alpha$ lie in it, also $p'\in$ `dualWeyl R k n ν`. If $p'=0$, then $p=\lambda b_\alpha$ is in the span. If $p'\ne0$, Lemma 6 gives that $p'$ has strictly smaller `colLex` degree than $p$. By the induction hypothesis, $p'$ lies in the span; since $p=p'+\lambda b_\alpha$, also $p$ lies in the span. Therefore the span of the family equals `dualWeyl R k n ν`.
 
-and
-
-$$
-b_m = \operatorname{bideterminant}(R,sz,hsz,I).
-$$
-
-Here $\operatorname{ssIdx}(k,n,\nu)$ is the set of finitely supported exponent vectors on $\operatorname{Fin} k \times \operatorname{Fin} n$ satisfying the interlacing condition and the column-sum condition
-
-$$
-\forall t : \operatorname{Fin} n,\quad \sum_{a : \operatorname{Fin} k} m(a,t) = \nu(t).
-$$
-
-The function $\operatorname{shapeDeg}(sz)$ at $t : \operatorname{Fin} n$ is the number of indices $i : \operatorname{Fin} K$ with $t < sz(i)$. The weight $\operatorname{rowWt}(\bar m)$ is the row-weight function $a \mapsto \sum_{t} \bar m(a,t)$.
-
-### Proof
-
-Fix `R`, `k`, `n`, and `ν`.
-
-For each $m \in \operatorname{ssIdx}(k,n,\nu)$, apply `sSYTExists` to `k`, `n`, `ν`, the underlying exponent vector $\bar m$, the column-sum condition for $m$, and the interlacing condition for $m$. This produces data
-
-$$
-K_m,\quad sz_m : \operatorname{Fin} K_m \to \mathbb N,\quad hsz_m,\quad I_m
-$$
-
-such that
-
-$$
-\operatorname{shapeDeg}(sz_m) = \nu,
-$$
-
-$$
-\forall i,\ \operatorname{StrictMono}(I_m(i)),
-$$
-
-and
-
-$$
-\operatorname{bidetExp}(sz_m,hsz_m,I_m) = \bar m.
-$$
-
-Choose such data for every $m$, and define
-
-$$
-b_m = \operatorname{bideterminant}(R,sz_m,hsz_m,I_m).
-$$
-
-The degree and leading-coefficient properties follow from `column_lex_bideterminant`. For each $m$, it gives
-
-$$
-\deg_{\operatorname{colLex}(k,n)}(b_m)
-= \operatorname{bidetExp}(sz_m,hsz_m,I_m),
-$$
-
-and the chosen equality with $\bar m$ gives
-
-$$
-\deg_{\operatorname{colLex}(k,n)}(b_m) = \bar m.
-$$
-
-It also gives
-
-$$
-\operatorname{lc}_{\operatorname{colLex}(k,n)}(b_m) = 1.
-$$
-
-Membership in the dual Weyl module follows from `bidetMem`: the polynomial $b_m$ lies in
-
-$$
-\operatorname{dualWeyl}(R,k,n,\operatorname{shapeDeg}(sz_m)),
-$$
-
-and rewriting with $\operatorname{shapeDeg}(sz_m)=\nu$ gives
-
-$$
-b_m \in \operatorname{dualWeyl}(R,k,n,\nu).
-$$
-
-Linear independence is obtained from `ldbasis_linearIndependent` applied to the monomial order $\operatorname{colLex}(k,n)$, the family $b$, the proof that every leading coefficient is $1$, and the injectivity of the degree map. Injectivity follows because if two degrees agree, then
-
-$$
-\bar m = \deg_{\operatorname{colLex}(k,n)}(b_m)
-= \deg_{\operatorname{colLex}(k,n)}(b_{m'})
-= \bar m',
-$$
-
-so $m=m'$ by extensionality of the subtype.
-
-For the span equality, one inclusion is immediate because every $b_m$ lies in $\operatorname{dualWeyl}(R,k,n,\nu)$. For the reverse inclusion, prove by well-founded induction on
-
-$$
-d = \operatorname{toSyn}\bigl(\deg_{\operatorname{colLex}(k,n)}(f)\bigr)
-$$
-
-that every $f \in \operatorname{dualWeyl}(R,k,n,\nu)$ lies in the span of the range of $b$. If $f=0$, this is trivial. Otherwise let
-
-$$
-m = \deg_{\operatorname{colLex}(k,n)}(f).
-$$
-
-Using `leadInterlaced`, the exponent vector $m$ is interlaced. Using `colSums`, together with the fact that $m$ is in the support of $f$ (from the degree-membership criterion for nonzero $f$), the column sums of $m$ equal $\nu$. Hence $m$ represents an element $m_0 \in \operatorname{ssIdx}(k,n,\nu)$.
-
-Define
-
-$$
-f' = f - \operatorname{lc}_{\operatorname{colLex}(k,n)}(f)\cdot b_{m_0}.
-$$
-
-Both $f$ and $b_{m_0}$ lie in $\operatorname{dualWeyl}(R,k,n,\nu)$, so $f'$ also lies there. If $f'=0$, then $f$ is a scalar multiple of $b_{m_0}$ and hence is in the span. If $f'\ne 0$, apply `lcassem_sub_lt` with $b_{m_0}$ as the comparison polynomial. The hypotheses are exactly the degree equality
-
-$$
-\deg_{\operatorname{colLex}(k,n)}(b_{m_0})
-= \deg_{\operatorname{colLex}(k,n)}(f)
-$$
-
-and the leading-coefficient equality
-
-$$
-\operatorname{lc}_{\operatorname{colLex}(k,n)}(b_{m_0}) = 1.
-$$
-
-It yields
-
-$$
-\operatorname{toSyn}\bigl(\deg_{\operatorname{colLex}(k,n)}(f')\bigr)
-<
-\operatorname{toSyn}\bigl(\deg_{\operatorname{colLex}(k,n)}(f)\bigr).
-$$
-
-Thus the induction hypothesis applies to $f'$, so $f'$ lies in the span. Since $b_{m_0}$ also lies in the span, the decomposition
-
-$$
-f = f' + \operatorname{lc}_{\operatorname{colLex}(k,n)}(f)\cdot b_{m_0}
-$$
-
-shows that $f$ lies in the span. This proves the reverse inclusion and hence the span equality.
-
-Finally, weighted homogeneity follows from `ldbasis_bidet_rowHom` and `ldbasis_rowWt_bidetExp`. The first states that
-
-$$
-b_m = \operatorname{bideterminant}(R,sz_m,hsz_m,I_m)
-$$
-
-is weighted homogeneous for the row weight $\operatorname{rowW}(k,n)$ with weight
-
-$$
-\sum_i \sum_p \operatorname{Pi.single}(I_m(i,p))\,1.
-$$
-
-The second identifies
-
-$$
-\operatorname{rowWt}\bigl(\operatorname{bidetExp}(sz_m,hsz_m,I_m)\bigr)
-$$
-
-with that same sum. Since the chosen data satisfy
-
-$$
-\operatorname{bidetExp}(sz_m,hsz_m,I_m) = \bar m,
-$$
-
-the required weight is $\operatorname{rowWt}(\bar m)$. Therefore each $b_m$ is weighted homogeneous with the required weight.
-
-Combining the linear independence, the span equality, the weighted homogeneity, the degree and leading-coefficient identities, and the existence of the chosen bideterminant presentation for each $m$, the family $b$ witnesses `SSBasis`.
+Finally, for weighted homogeneity, Lemma 7 shows that each bideterminant $b_\alpha$ is weighted homogeneous for `rowW k n`; because its exponent is $e(\alpha)$, its weight is `rowWt e(α)`. Thus all three requirements of `IsWeightBasis` hold, and the additional degree, leading-coefficient, and bideterminant-shape properties hold by construction. This proves `SSBasis`.

@@ -1,247 +1,262 @@
 ---
 module: "src/Formalism/MirabolicMackeyTheory/MirabolicMackeyProofs/AbsorbLocalConditions.lean"
-declarations: ["Formalism.EigenvalueLevelCeiling.errGood_nonneg", "Formalism.EigenvalueLevelCeiling.onSum_of", "Formalism.EigenvalueLevelCeiling.absorb_local_conditions"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "2ab364eae4389a6c12725edec8edcbb564d8e160e6a552472ac1aa846d594505", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 3, "undecided": 0, "verified": 3, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is contained in the namespace `Formalism.EigenvalueLevelCeiling`. It opens the namespaces `Module`, `NumberField`, `IsDedekindDomain`, and `Formalism.DivisionValues`. There are no ambient variables, section hypotheses, universe parameters, or local notation declarations. The only numeric types appearing in the declarations are the standard types `ℕ` and `ℝ`; no declaration requires a type living in an arbitrary universe. The module introduces no new definitions, structures, or classes; it contains only the three theorem declarations below. The theorems themselves are not marked noncomputable. All names such as `errGood`, `PlaceSum`, `RamBasic`, `ErrSumGood`, `OnSum`, and `AbsorbOn` are understood as in the reference material.
+## Overview
 
----
+The module establishes four results. The main structural theorem derives the place-sum error estimate `OnSum` from three global assumptions: a place-to-prime sum comparison `PlaceSum`, basic ramification data `RamBasic`, and a prime-sum error estimate `ErrSumGood`. The central idea is to dominate a weighted sum over height-one places by a sum over rational primes, split those primes into a “bad” finite set and its complement, estimate the bad part by an arbitrary nonnegative error function, and estimate the good part by `ErrSumGood`.
 
-## D1. `Formalism.EigenvalueLevelCeiling.errGood_nonneg`
+The second main result proves the purely real inequality `AbsorbOn`, which absorbs all local positivity and size conditions into a single displayed bound by estimating every term against the common nonnegative quantity \(x_e f m b_0 L\). The module also proves nonnegativity of the auxiliary error term \(E\) and records the elementary congruence property of the integer-valued ramification weight under equality of height-one spectra.
 
-This theorem has the following explicit parameters, in order:
+All logarithms below are natural logarithms. The source uses totalized real operations, so a logarithm or quotient at zero is read as zero when it occurs.
 
-- real numbers `Y`, `X2`, `A1`, `A2`, `kw`, `T`;
-- functions `th : ℕ → ℝ` and `add : ℕ → ℝ`;
-- hypotheses
-  - `hA1 : 0 ≤ A1`,
-  - `hA2 : 0 ≤ A2`,
-  - `hkw : 0 ≤ kw`,
-  - `hT : 0 ≤ T`,
-  - `hth : ∀ p : ℕ, 0 ≤ th p`,
-  - `hadd : ∀ p : ℕ, 0 ≤ add p`;
-- a natural number `p : ℕ`.
+## Definitions and notation
 
-The conclusion is
+Let \(K\) be a number field with a star-ring structure, and let \(w\) range over height-one spectra of the ring of integers \(\mathcal O_K\). We use the following place invariants:
+- `plc` sends \(w\) to the residue characteristic \(\operatorname{char}(\mathcal O_K / w) \in \mathbb N\);
+- `ramw`, written \(r(w)\), is the integer-valued ramification index \(v_w(\texttt{plc}(w))\), where \(v_w(a)\) is the normalized \(w\)-adic valuation (the multiplicity of \(w\) in the principal fractional ideal \((a)\)); we identify \(r(w)\) with its real image whenever it appears in a real sum;
+- `ellw` is \(\texttt{ellw}(w) = \texttt{plc}(w) / \sqrt{r(w)} \in \mathbb R\);
+- `conjPl` sends \(w\) to the image of its prime ideal under the star-ring automorphism of \(\mathcal O_K\);
+- `lw` is the normalized log-norm weight \(\texttt{lw}(w) = \log(\mathrm{N}(w)) / [K:\mathbb Q] \in \mathbb R\).
 
-$$
-0 \le \operatorname{errGood}(Y,X2,A1,A2,kw,T,th,add,p).
-$$
-
-The proof first records that the natural cast `(p : ℝ)` is nonnegative. It then proves nonnegativity of the four summands
-
-$$
-\frac{A1}{(p:\mathbb R)},\qquad
-kw\cdot th(p),\qquad
-T\cdot add(p),\qquad
-\frac{A2}{(p:\mathbb R)^2},
-$$
-
-using respectively `hA1`, `hkw` together with `hth p`, `hT` together with `hadd p`, and `hA2` together with nonnegativity of a square. It unfolds the definition of `errGood` and splits on the condition `(p : ℝ) ≤ Y`. In the branch where the condition holds, the expression is a sum of nonnegative terms plus `2`, and the inner conditional contribution is either `0` or `A2 / (p : ℝ)^2`, hence nonnegative. In the branch where the condition fails, the value is `0`. In both branches linear arithmetic gives the result.
-
----
-
-## D2. `Formalism.EigenvalueLevelCeiling.onSum_of`
-
-This theorem has three explicit hypotheses, in this order:
-
-- `hP : PlaceSum`;
-- `hR : RamBasic`;
-- `hE : ErrSumGood`.
-
-The conclusion is
-
-$$
-\operatorname{OnSum}.
-$$
-
-The proof unfolds `OnSum` and fixes a number field `K`, a finite set `S` of height-one spectra of the ring of integers of `K`, a finite set `Bad` of natural numbers, a function `eb : ℕ → ℝ` with `∀ p, 0 ≤ eb p`, and the remaining parameters and hypotheses appearing in `OnSum`, including `Y`, `X2`, `A1`, `A2`, `kw`, `T`, `Cth`, `Cadd`, the functions `th` and `add`, the hypothesis `PrimeSums Y X2 T Cth Cadd th add`, a function `errl`, and the pointwise comparison of `errl w` with either `eb (plc w)` or `errGood ... (plc w)` according as `plc w ∈ Bad`.
-
-The proof defines an auxiliary function
-
-$$
-X(p)=
+For real parameters \(Y,X_2,A_1,A_2,k_w,T\) and functions \(\theta,\alpha:\mathbb N\to\mathbb R\), define the error term
+\[
+E(p)=
 \begin{cases}
-eb(p), & p\in Bad,\\
-\operatorname{errGood}(Y,X2,A1,A2,kw,T,th,add,p), & p\notin Bad.
+2\left(\dfrac{A_1}{p}+k_w\theta(p)+T\alpha(p)+
+\mathbf 1_{X_2<p}\dfrac{A_2}{p^2}\right)+2, & p\le Y,\\[1.2ex]
+0, & p>Y,
 \end{cases}
-$$
+\]
+where \(p\) is identified with its real cast and \(\mathbf 1_{X_2<p}\) is the indicator of \(X_2<p\).
 
-It shows `X p ≥ 0` for every `p`: in the bad case by the nonnegativity hypothesis on `eb`, and in the good case by D1, `errGood_nonneg`.
-
-It also records that `lw w ≥ 0` for every height-one spectrum `w`, because `lw w` is a logarithm of a natural cast divided by a nonnegative natural cast, and that `(ramw w : ℝ) ≥ 0`, using the second conjunct of `RamBasic`, which gives `1 ≤ ramw w`.
-
-From the pointwise hypothesis on `errl`, together with the nonnegativity of `lw w` and `ramw w`, the proof obtains
-
-$$
-\sum_{w\in S} lw(w)\cdot (ramw(w)\cdot errl(w))
+The assumption `PlaceSum` states: for every finite set \(S\) of height-one spectra and every nonnegative function \(\Xi:\mathbb N\to\mathbb R\),
+\[
+\sum_{w\in S} \texttt{lw}(w)\, r(w)\, \Xi(\texttt{plc}(w))
 \le
-\sum_{w\in S} lw(w)\cdot (ramw(w)\cdot X(plc(w))).
-$$
+\sum_{p\in \texttt{plc}(S)} \log(p)\, \Xi(p),
+\]
+where \(\texttt{plc}(S)\) denotes the image of \(S\) under `plc`.
 
-It then applies `hP : PlaceSum` to `K`, `S`, `X`, and the nonnegativity of `X`, obtaining
-
-$$
-\sum_{w\in S} lw(w)\cdot (ramw(w)\cdot X(plc(w)))
-\le
-\sum_{p\in S.\mathrm{image}(plc)} \log(p)\cdot X(p).
-$$
-
-The image sum is split by membership in `Bad`:
-
-$$
-\sum_{p\in S.\mathrm{image}(plc)} \log(p)X(p)
+The assumption `RamBasic` states: for every \(K\) with star-ring and every height-one spectrum \(w\),
+\[
+\texttt{plc}(w)\text{ is prime},\qquad 1\le r(w),
+\]
+\[
+\texttt{plc}(\texttt{conjPl}(w))=\texttt{plc}(w),\qquad
+r(\texttt{conjPl}(w))=r(w),
+\]
+and
+\[
+\frac{2}{\texttt{ellw}(w)^2}
 =
-\sum_{\substack{p\in S.\mathrm{image}(plc)\\p\in Bad}} \log(p)X(p)
-+
-\sum_{\substack{p\in S.\mathrm{image}(plc)\\p\notin Bad}} \log(p)X(p).
-$$
+r(w)\frac{2}{\texttt{plc}(w)^2}.
+\]
 
-On the bad part, `X(p)=eb(p)`, and the filtered image is a subset of `Bad`; since `log p ≥ 0` and `eb p ≥ 0`, this part is at most
-
-$$
-\sum_{p\in Bad} \log(p)\,eb(p).
-$$
-
-On the nonbad part, `X(p)=errGood(...)`. Every `p` in this filtered image is prime, because `p = plc(w)` for some `w` and the first conjunct of `RamBasic` states that `plc(w)` is prime. Therefore the hypothesis `hE : ErrSumGood` applies to the finite set
-
-$$
-(S.\mathrm{image}(plc))\cap \{p:p\notin Bad\},
-$$
-
-giving
-
-$$
-\sum_{\substack{p\in S.\mathrm{image}(plc)\\p\notin Bad}} \log(p)\,\operatorname{errGood}(\dots,p)
+The assumption `ErrSumGood` states: for every finite set \(P\) of natural primes, all real \(Y,X_2,A_1,A_2,k_w,T,C_{\mathrm{th}},C_{\mathrm{add}}\), and all \(\theta,\alpha:\mathbb N\to\mathbb R\), if
+\[
+1<Y,\quad 0<X_2,\quad 0\le A_1,\quad 0\le A_2,\quad 0\le k_w,\quad 0\le T,
+\]
+\[
+\theta(p)\ge0,\quad \alpha(p)\ge0\quad\text{for all }p,
+\]
+and the predicate `PrimeSums Y X2 T Cth Cadd th add` holds—meaning that for every finite set \(Q\) of rational primes,
+\[
+\sum_{\substack{p\in Q\\ p\le Y}} \frac{\log p}{p} \le \log Y,\qquad
+\sum_{\substack{p\in Q\\ p\le Y}} \log p \le 1.02\,Y,\qquad
+\sum_{\substack{p\in Q\\ p > X_2}} \frac{\log p}{p^2} \le \frac{2.04}{X_2},
+\]
+\[
+\sum_{p\in Q} \theta(p)\log p \le C_{\mathrm{th}},\qquad
+T \sum_{p\in Q} \alpha(p)\log p \le C_{\mathrm{add}},
+\]
+then
+\[
+\sum_{p\in P}\log(p)\,E(p)
 \le
-2\left(A1\log Y+kw\,Cth+Cadd+\frac{2.04A2}{X2}+1.02Y\right).
-$$
+2\left(A_1\log Y+k_w C_{\mathrm{th}}+C_{\mathrm{add}}
++\frac{2.04A_2}{X_2}+1.02Y\right).
+\]
 
-Combining these inequalities by linear arithmetic yields the conclusion of `OnSum`.
+The conclusion `OnSum` states: for every \(K\) with star-ring, every finite set \(S\) of height-one spectra, every finite set \(B\) of natural numbers, every nonnegative function \(e_b:\mathbb N\to\mathbb R\), and all parameters \(Y,X_2,A_1,A_2,k_w,T,C_{\mathrm{th}},C_{\mathrm{add}},\theta,\alpha\) satisfying the same positivity and `PrimeSums` hypotheses as in `ErrSumGood`, every function \(e\) on height-one spectra satisfying
+\[
+e(w)\le
+\begin{cases}
+e_b(\texttt{plc}(w)), & \texttt{plc}(w)\in B,\\
+E(\texttt{plc}(w)), & \texttt{plc}(w)\notin B,
+\end{cases}
+\qquad (w\in S),
+\]
+obeys
+\[
+\sum_{w\in S}\texttt{lw}(w)\,r(w)\,e(w)
+\le
+2\left(A_1\log Y+k_w C_{\mathrm{th}}+C_{\mathrm{add}}
++\frac{2.04A_2}{X_2}+1.02Y\right)
++\sum_{p\in B}\log(p)\,e_b(p).
+\]
 
----
+Finally, `AbsorbOn` states the following real inequality. For all real
+\[
+C,C_b,L,x_e,f,m,b_0,\kappa,w_s,S_e,\Upsilon,\Xi_2,\beta,
+\]
+if
+\[
+1\le C,\quad 0\le C_b,\quad 1\le L,\quad L\le x_e,\quad
+1\le f,\quad 1\le m,\quad 0<b_0,\quad 1\le\kappa,
+\]
+\[
+\log\kappa\le L,\quad 0\le w_s,\quad w_s\le2fb_0,\quad
+0\le S_e,\quad \kappa S_e L\le mb_0,
+\]
+\[
+1<\Upsilon,\quad \log\Upsilon\le2L,\quad \Upsilon\le mb_0,
+\quad \kappa\le\Xi_2,\quad \beta\le C_b(fmb_0L),
+\]
+then
+\[
+\begin{aligned}
+&2\left(
+C(\log\kappa\cdot m\cdot w_s+f\kappa S_e)\log\Upsilon
++C\kappa w_s\frac{C}{\kappa}
++C(mb_0)
++\frac{2.04(C\kappa w_s)}{\Xi_2}
++1.02\Upsilon
+\right)
++\beta+12fmb_0\\
+&\qquad\le
+(4C^2+25C+C_b+12)\,x_e\,(fmb_0L).
+\end{aligned}
+\]
 
-## D3. `Formalism.EigenvalueLevelCeiling.absorb_local_conditions`
+## Lemma 1: Nonnegativity of the error term
 
-This theorem has no explicit hypotheses and no explicit parameters. Its conclusion is
+Assume \(0\le A_1\), \(0\le A_2\), \(0\le k_w\), \(0\le T\), and \(\theta(p)\ge0\), \(\alpha(p)\ge0\) for every \(p\). Then \(E(p)\ge0\) for every \(p\in\mathbb N\).
 
-$$
-\operatorname{AbsorbOn}.
-$$
+Indeed, if \(p>Y\), then \(E(p)=0\). If \(p\le Y\), then \(A_1/p\ge0\), \(k_w\theta(p)\ge0\), \(T\alpha(p)\ge0\), and the indicator term is either \(0\) or \(A_2/p^2\ge0\). Hence the parenthesis is nonnegative, and multiplying by \(2\) and adding \(2\) preserves nonnegativity.
 
-The proof unfolds `AbsorbOn` and then works entirely with elementary real inequalities. The context after unfolding consists of the variables and hypotheses of `AbsorbOn`; in particular it fixes real numbers `C`, `Cb`, `L`, `xe`, `f`, `m`, `b`, `k`, `ws`, `Se`, `Y`, `X2`, `bad` and the inequalities stated in `AbsorbOn`.
+## Lemma 2: Nonnegativity of the place weights
 
-From the hypotheses one derives that `C`, `f`, `m`, `L` are nonnegative, that `k > 0`, that `X2 > 0`, that `xe ≥ 1`, and that `log k ≥ 0`. The proof sets, in effect,
+For every height-one spectrum \(w\), the imported weight \(\texttt{lw}(w)\) is nonnegative. Under `RamBasic`, also \(r(w)\ge0\). The first fact is immediate from the definition of `lw` in the ambient development, where it is a quotient of a nonnegative logarithm by a nonnegative natural cast. The second follows from the `RamBasic` inequality \(1\le r(w)\).
 
-$$
-Q=f\cdot m\cdot b\cdot L\cdot xe,
-$$
+## Theorem 1: From `PlaceSum`, `RamBasic`, and `ErrSumGood` to `OnSum`
 
-and records `Q ≥ 0`.
+Assume `PlaceSum`, `RamBasic`, and `ErrSumGood`. Then `OnSum` holds.
 
-The main auxiliary inequalities established are:
+Given the data of `OnSum`, define the nonnegative function
+\[
+\Xi(p)=
+\begin{cases}
+e_b(p), & p\in B,\\
+E(p), & p\notin B.
+\end{cases}
+\]
+It is nonnegative by the hypothesis \(e_b\ge0\) and Lemma 1. For each \(w\in S\), the assumed error bound gives
+\[
+e(w)\le \Xi(\texttt{plc}(w)).
+\]
+By Lemma 2, \(\texttt{lw}(w)\ge0\), and by `RamBasic`, \(r(w)\ge1\ge0\). Therefore
+\[
+\sum_{w\in S}\texttt{lw}(w)r(w)e(w)
+\le
+\sum_{w\in S}\texttt{lw}(w)r(w)\Xi(\texttt{plc}(w)).
+\]
+Applying `PlaceSum` to \(S\) and \(\Xi\) yields
+\[
+\sum_{w\in S}\texttt{lw}(w)r(w)\Xi(\texttt{plc}(w))
+\le
+\sum_{p\in\texttt{plc}(S)}\log(p)\Xi(p).
+\]
+Now split the prime sum over \(\texttt{plc}(S)\) into the part lying in \(B\) and the part lying outside \(B\). On the bad part, \(\Xi(p)=e_b(p)\), and since \(\log(p)\ge0\) and \(e_b\ge0\), the sum over \(\texttt{plc}(S)\cap B\) is at most the full sum \(\sum_{p\in B}\log(p)e_b(p)\). On the good part, \(\Xi(p)=E(p)\). For every \(p\in\texttt{plc}(S)\), there is \(w\in S\) with \(p=\texttt{plc}(w)\), and `RamBasic` says that \(p\) is prime. Thus \(\texttt{plc}(S)\setminus B\) is a finite set of natural primes. The hypotheses of `ErrSumGood`, including the `PrimeSums` assumption, are exactly those available in `OnSum`, so
+\[
+\sum_{p\in\texttt{plc}(S)\setminus B}\log(p)E(p)
+\le
+2\left(A_1\log Y+k_w C_{\mathrm{th}}+C_{\mathrm{add}}
++\frac{2.04A_2}{X_2}+1.02Y\right).
+\]
+Adding the bad and good estimates proves the `OnSum` inequality.
 
-- From `log k ≤ L` and `ws ≤ 2fb`,
-  
+## Theorem 2: The absorption inequality
 
-$$
-\log k\cdot m\cdot ws \le 2fmbL.
-$$
+The assertion `AbsorbOn` holds.
 
-- From `k\cdot Se\cdot L \le m\cdot b`,
-  
+Assume its hypotheses. Put
+\[
+Q=fmb_0L,\qquad R=x_eQ.
+\]
+The hypotheses \(1\le L\le x_e\), \(1\le f\), \(1\le m\), and \(0<b_0\) imply \(Q\ge0\) and \(Q\le R\). Also \(\kappa\ge1\), so \(\kappa>0\) and \(\log\kappa\ge0\); the inequality \(\kappa\le\Xi_2\) gives \(\Xi_2>0\), and \(C\ge1\) gives \(C\ge0\).
 
-$$
-f\cdot(k\cdot Se\cdot L)\le f\cdot(m\cdot b).
-$$
+We estimate each term against \(R\). First, from \(\log\kappa\le L\) and \(w_s\le2fb_0\),
+\[
+\log\kappa\cdot m w_s\le 2Q.
+\]
+Second, from \(\kappa S_e L\le mb_0\) and \(L\ge1\),
+\[
+f\kappa S_e\le fmb_0.
+\]
+Using \(\log\Upsilon\le2L\), \(L\le x_e\), and \(x_e\ge1\), these give
+\[
+(\log\kappa\cdot m w_s+f\kappa S_e)\log\Upsilon\le 6R.
+\]
+Next, since \(\kappa>0\),
+\[
+C\kappa w_s\frac{C}{\kappa}=C^2w_s.
+\]
+Because \(w_s\le2fb_0\) and \(1\le m\), \(L x_e\ge1\), we have \(w_s\le2R\), hence
+\[
+C^2w_s\le2C^2R.
+\]
+Also \(mb_0\le R\), so
+\[
+C(mb_0)\le CR.
+\]
+Since \(0<\kappa\le\Xi_2\) and \(w_s,C\ge0\),
+\[
+\frac{2.04(C\kappa w_s)}{\Xi_2}\le2.04\,Cw_s\le4.08\,CR.
+\]
+The hypotheses \(\Upsilon\le mb_0\le R\) give
+\[
+1.02\Upsilon\le1.02R.
+\]
+The bound \(\beta\le C_b(fmb_0L)=C_bQ\) and \(Q\le R\) give
+\[
+\beta\le C_bR.
+\]
+Finally, \(12fmb_0\le12R\) because \(Lx_e\ge1\).
 
-- From `log Y ≤ 2L` and the previous bounds,
-  
+Let \(W\) denote the large parenthesis in the left-hand side. The estimates above yield
+\[
+W\le(2C^2+11.08C+1.02)R,
+\]
+so
+\[
+2W+\beta+12fmb_0
+\le
+(4C^2+22.16C+C_b+14.04)R.
+\]
+Since \(C\ge1\),
+\[
+22.16C+14.04\le25C+12,
+\]
+because \(25C+12-(22.16C+14.04)=2.84C-2.04\ge0.8>0\). Therefore
+\[
+2W+\beta+12fmb_0
+\le
+(4C^2+25C+C_b+12)R
+=
+(4C^2+25C+C_b+12)x_e(fmb_0L),
+\]
+which is exactly `AbsorbOn`.
 
-$$
-(\log k\cdot m\cdot ws+f\cdot k\cdot Se)\cdot \log Y \le 6Q.
-$$
+## Proposition: Congruence of the ramification weight
 
-  Hence, multiplying by the nonnegative `C`,
-  
-
-$$
-C\bigl((\log k\cdot m\cdot ws+f\cdot k\cdot Se)\log Y\bigr)\le 6CQ.
-$$
-
-- Also `ws ≤ 2Q`, so
-  
-
-$$
-C^2 ws \le 2C^2Q.
-$$
-
-- The inequalities `m b ≤ Q` and `C ≥ 1` give
-  
-
-$$
-C(m b)\le C Q,\qquad C ws \le 2C Q.
-$$
-
-- Since `k > 0`,
-  
-
-$$
-C k\,ws\,\frac{C}{k}=C^2 ws.
-$$
-
-- Since `k ≤ X2` and `X2 > 0`,
-  
-
-$$
-\frac{2.04\,(C k\,ws)}{X2}\le 2.04\,(C ws)\le 4.08\,C Q.
-$$
-
-- From `bad ≤ Cb(fmbL)` and `xe ≥ 1`,
-  
-
-$$
-bad\le Cb\,Q.
-$$
-
-- From `Y ≤ m b`, `m b ≤ Q`, and `12 f m b ≤ 12 Q`, one also gets
-  
-
-$$
-12 f m b\le 12Q,\qquad 1.02Y\le 1.02Q.
-$$
-
-Substituting these bounds into the left-hand side of the target inequality gives an upper bound whose `C`-coefficient is below `25C`, with the remaining constant slack absorbed using `C ≥ 1`. More explicitly, the term
-
-$$
-2C\bigl((\log k\cdot m\cdot ws+f\cdot k\cdot Se)\log Y\bigr)
-$$
-
-is at most `12C Q`; the term
-
-$$
-2C k\,ws\,\frac{C}{k}
-$$
-
-is at most `4C^2 Q`; the terms involving `C(mb)` and the `2.04` quotient contribute at most `2C Q` and `8.16C Q`; the `bad` term is at most `Cb Q`; and the remaining `12 f m b` and `2\cdot 1.02Y` terms are absorbed by the slack in the coefficient `25C` and the constant `12`. Therefore the left-hand side is at most
-
-$$
-(4C^2+25C+Cb+12)\,Q,
-$$
-
-which is exactly the right-hand side of the desired inequality since
-
-$$
-Q=xe\cdot(f\cdot m\cdot b\cdot L).
-$$
-
-The proof finishes by linear arithmetic. No earlier theorem from this module is used in this proof.
+Let \(K\) be a number field, and let \(w,w'\) be height-one spectra of \(\mathcal O_K\). If \(w=w'\), then \(r(w)=r(w')\). This is the elementary substitution property of the function \(r\).

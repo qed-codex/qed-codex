@@ -1,124 +1,52 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/FockSpaceTableaux/LFockqLemmas.lean"
-declarations: ["Formalism.GradedWeylDivisibility.lfockq_eq_sum", "Formalism.GradedWeylDivisibility.lfockq_symm", "Formalism.GradedWeylDivisibility.lfockq_self_pos", "Formalism.GradedWeylDivisibility.lfockq_add_left", "Formalism.GradedWeylDivisibility.lfockq_smul_left"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "efd7172b7e9dc79d8c88d3cec3885ededacda38c445174206c7384f0b07dbdbd", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 5, "undecided": 0, "verified": 5, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `Formalism.GradedWeylDivisibility` and opens `MvPolynomial`. It is contained in a `noncomputable section`; there are no new definitions, structures, or classes in this module, only five lemmas. The lemmas are universe-polymorphic in one implicit type parameter `σ : Type*`, which is arbitrary and has no further assumptions. There is no requirement that `σ` be finite or lie in a specific universe such as `Type 0`.
+Let $\sigma$ be an index set. Write a multivariate polynomial over $\mathbb Q$ as a finite formal sum $F=\sum_a F_a X^a$, where $a:\sigma\to\mathbb N$ is finitely supported and $F_a\in\mathbb Q$. For such an exponent vector $a$, put
+$$ \operatorname{fin}(a)=\{k\in\sigma : a(k)\neq 0\} $$
+and define the weight
+$$ W(a)=\prod_{k\in\operatorname{fin}(a)} a(k)!, $$
+viewed as a positive rational number. Let $\operatorname{Exp}(F)=\{a : F_a\neq 0\}$ be the finite set of exponent vectors occurring in $F$. Define the rational weighted coefficient pairing
+$$ \langle F,G\rangle
+   =\sum_{a\in\operatorname{Exp}(F)} F_a\,G_a\,W(a). $$
+This finite weighted pairing is the central object. The main results show that its defining sum can be enlarged to any finite set containing the exponent support of the first polynomial, that it is symmetric, that it is strictly positive on the diagonal away from zero, and that it is additive and rational-homogeneous in its first argument. By symmetry, the additivity and homogeneity also hold in the second argument.
 
-All polynomials are multivariate polynomials over the rational numbers: `MvPolynomial σ ℚ`. Exponent vectors are finitely supported functions `σ →₀ ℕ`. For a polynomial `f`, `f.support` denotes its finite set of exponent vectors with nonzero coefficient, and `f.coeff m` denotes the coefficient of the exponent vector `m`. For `m : σ →₀ ℕ`, `m.support` is the finite set of variables on which `m` is nonzero, and `(m k).factorial` is the factorial of the natural number `m k`. The function `Formalism.GradedWeylDivisibility.fockQ` is the reference declaration `fockQ`; its defining formula is used in the proofs.
+**Lemma (enlarging the summation set).** Let $S$ be a finite set of finitely supported exponent vectors such that $\operatorname{Exp}(F)\subseteq S$. Then
+$$ \langle F,G\rangle
+   =\sum_{a\in S} F_a\,G_a\,W(a). $$
+The inclusion hypothesis is used precisely to view the defining sum over $\operatorname{Exp}(F)$ as a sub-sum of the sum over $S$. For every $a\in S\setminus \operatorname{Exp}(F)$, the coefficient $F_a$ is zero by definition of $\operatorname{Exp}(F)$, so the extra terms vanish.
 
-## D1. `Formalism.GradedWeylDivisibility.lfockq_eq_sum`
+**Proposition (symmetry).** For all polynomials $F,G$,
+$$ \langle F,G\rangle=\langle G,F\rangle. $$
+Apply the enlargement lemma to both sides with the common finite set $S=\operatorname{Exp}(F)\cup\operatorname{Exp}(G)$. Both sums then run over the same finite set, and for each $a$ the summands satisfy
+$$ F_a\,G_a\,W(a)=G_a\,F_a\,W(a) $$
+by commutativity of multiplication in $\mathbb Q$.
 
-Let `σ` be arbitrary. For every `f g : MvPolynomial σ ℚ`, every finite set
-`s : Finset (σ →₀ ℕ)`, and every inclusion
-`h : f.support ⊆ s`, we have
+**Proposition (strict positivity on the diagonal).** If $F\neq 0$, then
+$$ 0<\langle F,F\rangle. $$
+The hypothesis $F\neq 0$ implies that $\operatorname{Exp}(F)$ is nonempty. For each $a\in\operatorname{Exp}(F)$, the coefficient $F_a$ is nonzero, so $F_a^2>0$ in $\mathbb Q$. Also $W(a)>0$, because it is a product of positive factorials, with the empty product equal to $1$. Hence every summand
+$$ F_a^2\,W(a) $$
+is strictly positive. A finite sum of strictly positive rational numbers over a nonempty index set is strictly positive.
 
-$$
-\operatorname{fockQ}(f,g)
-=
-\sum_{m\in s}
-  f.\mathrm{coeff}(m)\,
-  g.\mathrm{coeff}(m)\,
-  \left(\prod_{k\in m.\mathrm{support}} (m(k))!\right),
-$$
+**Proposition (additivity in the first argument).** For all polynomials $F,F',G$,
+$$ \langle F+F',G\rangle
+   =\langle F,G\rangle+\langle F',G\rangle. $$
+Let $S=\operatorname{Exp}(F)\cup\operatorname{Exp}(F')$. The exponent support of $F+F'$ is contained in $S$, because a coefficient of $F+F'$ can be nonzero only if at least one of the corresponding coefficients of $F$ and $F'$ is nonzero. Apply the enlargement lemma to $\langle F+F',G\rangle$, $\langle F,G\rangle$, and $\langle F',G\rangle$ with this common finite set $S$. For each $a\in S$, the coefficient of $F+F'$ at $a$ is $F_a+F'_a$, so the summand is
+$$ (F_a+F'_a)G_aW(a)
+   =F_aG_aW(a)+F'_aG_aW(a). $$
+Summing over $S$ gives the asserted identity.
 
-where the product of factorials is first formed in `ℕ` and then cast to `ℚ`.
-
-Proof: unfold the definition of `fockQ`, whose sum is over `f.support`. Since `f.support ⊆ s`, use the finite-sum subset lemma to compare the sum over `f.support` with the sum over `s`. For any `m ∈ s` not in `f.support`, the coefficient `f.coeff m` is zero: otherwise `MvPolynomial.mem_support_iff` would put `m` into `f.support`. Hence the extra summands over `s \ f.support` vanish, and the two finite sums agree.
-
-## D2. `Formalism.GradedWeylDivisibility.lfockq_symm`
-
-Let `σ` be arbitrary. For every `f g : MvPolynomial σ ℚ`,
-
-$$
-\operatorname{fockQ}(f,g)=\operatorname{fockQ}(g,f).
-$$
-
-Proof: use classical logic. Apply D1 twice with the common finite set
-`s = f.support ∪ g.support`: once to `f,g` using `f.support ⊆ s`, and once to `g,f` using `g.support ⊆ s`. Both sides become finite sums over the same index set `s`. For each `m ∈ s`, the corresponding summands are
-
-$$
-f.\mathrm{coeff}(m)\,g.\mathrm{coeff}(m)\,
-  \left(\prod_{k\in m.\mathrm{support}} (m(k))!\right)
-$$
-
-and
-
-$$
-g.\mathrm{coeff}(m)\,f.\mathrm{coeff}(m)\,
-  \left(\prod_{k\in m.\mathrm{support}} (m(k))!\right),
-$$
-
-which are equal by commutativity of multiplication in `ℚ`. Finite sum congruence finishes the proof.
-
-## D3. `Formalism.GradedWeylDivisibility.lfockq_self_pos`
-
-Let `σ` be arbitrary. For every `f : MvPolynomial σ ℚ`, if `f ≠ 0`, then
-
-$$
-0<\operatorname{fockQ}(f,f).
-$$
-
-Proof: unfold `fockQ`. Since `f ≠ 0`, its support is nonempty; equivalently, `f.support = ∅` would imply `f = 0`. For each `m ∈ f.support`, the coefficient `f.coeff m` is nonzero by `MvPolynomial.mem_support_iff`. The factorial weight
-
-$$
-\left(\prod_{k\in m.\mathrm{support}} (m(k))!\right)
-$$
-
-is positive as a natural number, because each factorial is positive, and its cast to `ℚ` is therefore positive. Hence each summand
-
-$$
-(f.\mathrm{coeff}(m))^2\,
-\left(\prod_{k\in m.\mathrm{support}} (m(k))!\right)
-$$
-
-is positive in `ℚ`: the square of a nonzero rational is positive, and the factorial weight is positive. A finite sum of positive summands over a nonempty finite set is positive, so `0 < fockQ f f`.
-
-## D4. `Formalism.GradedWeylDivisibility.lfockq_add_left`
-
-Let `σ` be arbitrary. For every `f f' g : MvPolynomial σ ℚ`,
-
-$$
-\operatorname{fockQ}(f+f',g)
-=
-\operatorname{fockQ}(f,g)+\operatorname{fockQ}(f',g).
-$$
-
-Proof: use classical logic. Let `s = f.support ∪ f'.support`. The support of `f+f'` is contained in `s` by `MvPolynomial.support_add`. Apply D1 to `f+f', g` with this `s`; apply D1 to `f,g` with `s` using `f.support ⊆ s`; and apply D1 to `f',g` with `s` using `f'.support ⊆ s`. In the resulting finite sums, use `MvPolynomial.coeff_add` to rewrite the coefficient of `f+f'` at `m` as the sum of the coefficients of `f` and `f'` at `m`. For each `m`, the summand becomes the sum of the two corresponding summands, after rearranging by commutativity and distributivity in `ℚ`. Then use distributivity of finite sums, equivalently `Finset.sum_add_distrib` in the reverse direction, to identify the sum of the two sums with the sum for `f+f'`.
-
-## D5. `Formalism.GradedWeylDivisibility.lfockq_smul_left`
-
-Let `σ` be arbitrary. For every rational scalar `c : ℚ` and every `f g : MvPolynomial σ ℚ`,
-
-$$
-\operatorname{fockQ}(c \bullet f,g)=c\,\operatorname{fockQ}(f,g),
-$$
-
-where `c • f` is scalar multiplication of a multivariate polynomial by a rational number.
-
-Proof: use D1 with the finite set `s = f.support`. First apply D1 to `c • f, g` with `s = f.support`; the required inclusion `(c • f).support ⊆ f.support` is supplied by `MvPolynomial.support_smul`. Second apply D1 to `f,g` with the same `s` and the trivial inclusion `f.support ⊆ f.support`. In the sum for `c • f`, use `MvPolynomial.coeff_smul` so that the coefficient of `c • f` at `m` is `c * f.coeff m`. Thus each summand is
-
-$$
-(c\, f.\mathrm{coeff}(m))\,g.\mathrm{coeff}(m)\,
-\left(\prod_{k\in m.\mathrm{support}} (m(k))!\right),
-$$
-
-which equals
-
-$$
-c\left(
-f.\mathrm{coeff}(m)\,g.\mathrm{coeff}(m)\,
-\left(\prod_{k\in m.\mathrm{support}} (m(k))!\right)
-\right)
-$$
-
-by associativity and commutativity in `ℚ`. Pulling the common factor `c` out of the finite sum gives the stated equality.
+**Proposition (homogeneity in the first argument).** For every $c\in\mathbb Q$ and all polynomials $F,G$,
+$$ \langle cF,G\rangle=c\,\langle F,G\rangle. $$
+The exponent support of $cF$ is contained in $\operatorname{Exp}(F)$, with equality when $c\neq 0$ and with empty support when $c=0$. Apply the enlargement lemma to both sides with the finite set $S=\operatorname{Exp}(F)$. For each $a\in S$, the coefficient of $cF$ at $a$ is $cF_a$, so
+$$ (cF_a)G_aW(a)=c\bigl(F_aG_aW(a)\bigr). $$
+Factoring the rational scalar $c$ out of the finite sum yields the result. This argument includes the case $c=0$.

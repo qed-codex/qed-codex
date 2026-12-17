@@ -1,359 +1,153 @@
 ---
 module: "src/Formalism/LocalRingCardinality/DataParamsT.lean"
-declarations: ["Formalism.BasicNotions.logdE", "Formalism.BasicNotions.zBase", "Formalism.BasicNotions.ParamsT", "Formalism.BasicNotions.ParamsT.Cp_nonneg", "Formalism.BasicNotions.ParamsT.order_ge_max_linear_square", "Formalism.BasicNotions.ParamsT.nW_40", "Formalism.BasicNotions.ParamsT.nW_even", "Formalism.BasicNotions.ParamsT.nP_ge", "Formalism.BasicNotions.ParamsT.four_dvd_nP", "Formalism.BasicNotions.ParamsT.even_nP₂", "Formalism.BasicNotions.ParamsT.PP_pos"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "6901299e6bd8ccf0e21cc4501d6f23e07be50dfea26bcbbbc8235a92f70dc210", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 11, "undecided": 0, "verified": 11, "wrong": 0}
 ---
 
-# Setting
-
-The module is in the namespace `Formalism.BasicNotions` and in a `noncomputable section`. It opens `NumberField` and `LevelStarExponents`. All declarations below live in that namespace.
-
-Throughout, `D` denotes a term of the reference structure `Formalism.BasicNotions.D7`, `L` denotes a term of the reference structure `Formalism.BasicNotions.SizeData₂ D`, and `P` denotes a term of the reference structure `Formalism.BasicNotions.ParameterChoice' D L`. The notation `D.R` is the `Ranks` field of `D`, `D.host` is the host field, `L.sc` is the `Scale` field of `L`, `L.de2` is the thickness density field of `L`, and `P.CnW` is the parameter `CnW` of `P`. The reference definitions `D.R.f`, `D.R.r`, `D.R.k`, `D.R.m`, `D.R.t`, `D.R.N`, `nW`, `h0`, and `zBase` are used as in the reference material.
-
-All casts from `ℕ` or `ℚ` to `ℝ` are described explicitly below; in the original some are implicit coercions. The symbol `^` with a real exponent denotes real power. The symbol `⌈·⌉₊` denotes the natural-number ceiling.
-
-The structure `ParamsT` lies in `Type` (universe 0), not in a higher universe. The definitions `logdE` and `zBase` return real numbers. All theorems below are propositions.
-
----
-
-## D1. `Formalism.BasicNotions.logdE`
-
-For an explicit parameter `D : D7`, the definition is
-
-$$
-\operatorname{logdE}(D)
-=
-\log\left|\left(\operatorname{discr}(D.\mathrm{host}.E):\mathbb Z\right):\mathbb R\right|.
-$$
-
-Thus it is the natural logarithm of the absolute value of the discriminant of the number field `D.host.E`, regarded as an integer and then as a real number. The definition is noncomputable.
-
----
-
-## D2. `Formalism.BasicNotions.zBase`
-
-For an implicit parameter `D : D7` and an explicit parameter `L : SizeData₂ D`, the definition is
-
-$$
-\operatorname{zBase}(L)
-=
-(D.R.f:\mathbb R)\,(D.R.r:\mathbb R)\,L.\mathrm{sc}.L.
-$$
-
-Here `D.R.f` and `D.R.r` are natural numbers from the rank data, and `L.sc.L` is the real number `L` from the scale `L.sc`.
-
----
-
-## D3. `Formalism.BasicNotions.ParamsT`
-
-`ParamsT` is a structure with explicit parameters
-
-$$
-D : D7,\qquad L : SizeData₂ D,\qquad P : ParameterChoice' D L,
-$$
-
-and it lies in `Type`. Its fields, in order, are as follows.
-
-1. `TO` : `ℕ`.
-2. `nWn` : `ℕ`.
-3. `nP` : `ℕ`.
-4. `PP` : `ℝ`.
-5. `Dp` : `ℕ`.
-6. `s` : `ℕ`.
-7. `CP` : `ℝ`.
-8. `one_le_CP` : $1 \le CP$.
-9. `eP` : `ℝ`.
-10. `eP_ge` : $12 \le eP$.
-11. `Cp` : `ℝ`.
-12. `Cp_ge` : $1 \le Cp$.
-13. `Cb` : `ℝ`.
-14. `Cb_nonneg` : $0 \le Cb$.
-15. `cTO` : `ℝ`.
-16. `ChT` : `ℝ`.
-17. `ChT_ge` : $1 \le ChT$.
-18. `CbN` : `ℝ`.
-19. `CbN_ge` : $1 \le CbN$.
-20. `PP_eq` : $PP = CP \cdot (zBase L)^{eP}$, with real power.
-21. `Dp_eq` : $Dp = D.R.f \cdot \binom{D.R.r}{2}$, where the binomial coefficient is the natural-number binomial coefficient.
-22. `PP_poly` : $PP \le L.\mathrm{sc}.x^{L.Ct}$, with real exponent.
-23. `Dp_poly` : $(Dp:\mathbb R) \le L.\mathrm{sc}.x^{L.Ct}$.
-24. `TO_poly` : $(TO:\mathbb R) \le L.\mathrm{sc}.x^{L.Ct}$.
-25. `nW_win` : 
-
-$$
-nW(L,P.CnW) \le (nWn:\mathbb R)
-\quad\land\quad
-(nWn:\mathbb R) < nW(L,P.CnW)+8.
-$$
-
-26. `nW_dvd` : $8 \mid nWn$.
-27. `PP_nW` : 
-
-$$
-\bigl(2\,(D.R.f:\mathbb R)\,(D.R.m:\mathbb R)\bigr)^4\,(nWn:\mathbb R)\le PP.
-$$
-
-28. `nW_le` : $(nWn:\mathbb R)\le PP$.
-29. `nW_lo` : 
-
-$$
-D.R.f\cdot D.R.r\cdot (D.R.r+1)\le nWn
-\ \land\
-(D.R.k-1)\cdot D.R.f+2\cdot D.R.r\le nWn
-\ \land\
-nP\le nWn.
-$$
-
-30. `split` : $D.R.r+D.R.t = nP + TO\cdot nWn$, in natural numbers.
-31. `nP_eq` : $nP = 8\cdot D.R.f\cdot D.R.r+4$.
-32. `TO_eq` : $TO = \left\lceil L.\mathrm{sc}.x^{cTO}\right\rceil_{\mathbb N}$.
-33. `TO_ge` : 
-
-$$
-\frac{PP^4\,(Dp:\mathbb R)^3\,(D.R.k:\mathbb R)\,(D.R.f:\mathbb R)\,L.\mathrm{sc}.x^{Cp}}
-{(D.R.m:\mathbb R)\,L.de2}
-\le (TO:\mathbb R).
-$$
-
-34. `TO_PP` : $(TO:\mathbb R)\,PP\,L.\mathrm{sc}.x^{Cb}\le L.\mathrm{sc}.b$.
-35. `TO_nW` : $(Dp+2)\,nWn+2\,D.R.r\le TO$, in natural numbers.
-36. `TO_40` : $40\,(Dp+2)\le TO$, in natural numbers.
-37. `TO_11D2` : $11\,Dp^2\le TO$, in natural numbers.
-38. `order_ge_rank_bound` : 
-
-$$
-D.R.r+2\,(2\cdot 5^4\cdot D.R.r)\,(Dp+1)\le TO,
-$$
-
-in natural numbers.
-39. `TO_PP'` : $(TO:\mathbb R)\,PP\le L.\mathrm{sc}.b^{1/2}$, with real exponent $1/2$.
-40. `precision_cube_order_sq_le` : 
-
-$$
-PP^3\,(TO:\mathbb R)^2\,L.\mathrm{sc}.x^{Cb}\le L.\mathrm{sc}.b.
-$$
-
-41. `precision_cube_order_sq_le_sqrt` : 
-
-$$
-PP^3\,(TO:\mathbb R)^2\le L.\mathrm{sc}.b^{1/2}.
-$$
-
-42. `TO_Dk` : 
-
-$$
-(Dp:\mathbb R)\,(D.R.k:\mathbb R)/(D.R.m:\mathbb R)\le (TO:\mathbb R).
-$$
-
-43. `Del_TO` : 
-
-$$
-(TO:\mathbb R)^2\le ((D.s.Del:\mathbb Q):\mathbb R).
-$$
-
-44. `Del_gap` : 
-
-$$
-\bigl((TO:\mathbb R)+(Dp:\mathbb R)+2\bigr)
-\bigl((TO:\mathbb R)+(Dp:\mathbb R)+2+2\,(D.R.N\,D.R.m:\mathbb R)\bigr)
-\le ((D.s.Del:\mathbb Q):\mathbb R).
-$$
-
-45. `heightBound_ge_order_sq` : 
-
-$$
-4\,(TO:\mathbb R)^2+2\,(D.R.t:\mathbb R)\le h0(L).
-$$
-
-46. `heightBound_ge_precision_degree` : 
-
-$$
-PP\,(Dp:\mathbb R)\,(D.R.f:\mathbb R)\,(D.R.m:\mathbb R)^2
-\,(D.R.N\,D.R.m:\mathbb R)\,(TO:\mathbb R)
-\le h0(L).
-$$
-
-47. `heightBound_ge_precision_cubic` : 
-
-$$
-PP\,\bigl((D.R.f:\mathbb R)(D.R.m:\mathbb R)(D.R.k:\mathbb R)\bigr)^3
-\,(D.R.k:\mathbb R)/(D.R.m:\mathbb R)
-\le h0(L).
-$$
-
-48. `heightBound_ge_order_product` : 
-
-$$
-ChT\,(TO:\mathbb R)\,(D.R.N\,D.R.m:\mathbb R)\,(D.R.f:\mathbb R)^2
-\,(D.R.m:\mathbb R)^2\,(D.R.k:\mathbb R)\,(Dp:\mathbb R)\,PP
-\le h0(L).
-$$
-
-49. `log_bound_le_sqrt` : 
-
-$$
-(TO:\mathbb R)\,(Dp:\mathbb R)^2\,\log(L.\mathrm{sc}.b)\,L.\mathrm{sc}.x^{Cb}
-\le L.\mathrm{sc}.b.
-$$
-
-50. `TD2'` : 
-
-$$
-(TO:\mathbb R)\,(Dp:\mathbb R)^2\,\log(L.\mathrm{sc}.b)
-\le L.\mathrm{sc}.b^{1/2}.
-$$
-
-51. `b_ge` : 
-
-$$
-CbN\,(D.R.r:\mathbb R)\,(D.R.m:\mathbb R)\,(D.R.k:\mathbb R)\,PP^2\,(Dp:\mathbb R)^3
-\le L.\mathrm{sc}.b.
-$$
-
-52. `s_odd` : $s$ is odd.
-53. `s_lo` : $D.R.r+5 < s$, in natural numbers.
-54. `s_hi` : $s \le D.R.r+7$, in natural numbers.
-
----
-
-## D4. `Formalism.BasicNotions.ParamsT.Cp_nonneg`
-
-For implicit `D : D7`, `L : SizeData₂ D`, `P : ParameterChoice' D L` and explicit `T : ParamsT D L P`, the theorem states
-
-$$
-0 \le T.Cp.
-$$
-
-The proof uses the field `T.Cp_ge`, which says $1 \le T.Cp$, and transitivity with $0\le 1$.
-
----
-
-## D5. `Formalism.BasicNotions.ParamsT.order_ge_max_linear_square`
-
-For implicit `D, L, P` and explicit `T : ParamsT D L P`, the theorem states
-
-$$
-4\,T.Dp+4\le T.TO
-\quad\land\quad
-T.Dp^2\le T.TO,
-$$
-
-with the arithmetic in `ℕ`.
-
-For the first inequality, the proof uses `T.TO_40`, which gives $40(Dp+2)\le TO$, together with the elementary inequality $4Dp+4\le 40(Dp+2)$. For the second, it uses `T.TO_11D2`, which gives $11Dp^2\le TO$, together with the elementary inequality $Dp^2\le 11Dp^2$.
-
----
-
-## D6. `Formalism.BasicNotions.ParamsT.nW_40`
-
-For implicit `D, L, P` and explicit `T : ParamsT D L P`, the theorem states
-
-$$
-40 \le T.nWn.
-$$
-
-The proof first derives $2\le D.R.f$ from the reference theorem `Formalism.HC.Frame.ord_pos` and the definitions of `Ranks.f` and `Ranks.n`. It next derives $6\le D.R.r$ from `D.R.two_le_m`, `D.R.m_add_three_le_k`, and the definition of `Ranks.r`. These give
-
-$$
-2\cdot 6\cdot (6+1)\le D.R.f\cdot D.R.r\cdot (D.R.r+1).
-$$
-
-Since also $40\le 2\cdot 6\cdot 7$, and the first conjunct of `T.nW_lo` says
-
-$$
-D.R.f\cdot D.R.r\cdot (D.R.r+1)\le T.nWn,
-$$
-
-transitivity yields $40\le T.nWn$.
-
----
-
-## D7. `Formalism.BasicNotions.ParamsT.nW_even`
-
-For implicit `D, L, P` and explicit `T : ParamsT D L P`, the theorem states
-
-$$
-\operatorname{Even}(T.nWn).
-$$
-
-The proof uses `T.nW_dvd`, which says $8\mid T.nWn$. Since $2\mid 8$, we get $2\mid T.nWn$, and the equivalence between evenness and divisibility by $2$ gives the result.
-
----
-
-## D8. `Formalism.BasicNotions.ParamsT.nP_ge`
-
-For implicit `D, L, P` and explicit `T : ParamsT D L P`, the theorem states
-
-$$
-8\,D.R.f\,D.R.r+4 \le T.nP,
-$$
-
-with natural-number arithmetic. The proof is immediate from the equality `T.nP_eq`, which says
-
-$$
-T.nP = 8\,D.R.f\,D.R.r+4.
-$$
-
----
-
-## D9. `Formalism.BasicNotions.ParamsT.four_dvd_nP`
-
-For implicit `D, L, P` and explicit `T : ParamsT D L P`, the theorem states
-
-$$
-4 \mid T.nP.
-$$
-
-The proof rewrites `T.nP` using `T.nP_eq`, so it suffices to show
-
-$$
-4\mid 8\,D.R.f\,D.R.r+4.
-$$
-
-The witness is $2\,D.R.f\,D.R.r+1$, and a ring calculation gives
-
-$$
-4\,(2\,D.R.f\,D.R.r+1)=8\,D.R.f\,D.R.r+4.
-$$
-
----
-
-## D10. `Formalism.BasicNotions.ParamsT.even_nP₂`
-
-For implicit `D, L, P` and explicit `T : ParamsT D L P`, the theorem states
-
-$$
-\operatorname{Even}(T.nP).
-$$
-
-The proof uses the previous theorem `T.four_dvd_nP`, which gives $4\mid T.nP$. Since $2\mid 4$, we obtain $2\mid T.nP$, and hence $T.nP$ is even by the equivalence between evenness and divisibility by $2$.
-
----
-
-## D11. `Formalism.BasicNotions.ParamsT.PP_pos`
-
-For implicit `D, L, P`, explicit `T : ParamsT D L P`, and an explicit hypothesis
-
-$$
-hZ : 0 < zBase(L),
-$$
-
-the theorem states
-
-$$
-0 < T.PP.
-$$
-
-The proof rewrites `T.PP` using `T.PP_eq`, so
-
-$$
-T.PP = T.CP \cdot (zBase L)^{T.eP}.
-$$
-
-The field `T.one_le_CP` gives $0<T.CP$. The hypothesis `hZ` and positivity of real powers give $0<(zBase L)^{T.eP}$. Therefore the product is positive.
+# Mathematical Exposition
+
+This module is a numerical bookkeeping module. It defines two auxiliary real-valued quantities and then introduces a parameter package \(T\) that bundles the integer and real parameters used in a later local-ring cardinality argument together with all of the numerical inequalities those parameters are required to satisfy. The central idea is to isolate the full set of admissibility conditions once, so that subsequent estimates can use them without re-deriving them. No existence theorem for such a package is asserted here; the package is a record of hypotheses.
+
+The main consequences extracted from the package are the positivity of the precision parameter under a positivity hypothesis on the base, lower bounds for the order parameter in terms of the degree parameter, the lower bound \(40\le W\) for the width parameter, evenness of the width, divisibility of the polynomial parameter by \(4\), and evenness of the polynomial parameter.
+
+Throughout, fix an ambient arithmetic datum \(\mathcal D\) with rank integers \(f,r,k,m,t\), where \(N(j)=k+j(t+1)\). Let \(\mathcal S\) be size data for \(\mathcal D\), and write
+\[
+x=\mathcal S.sc.x,\qquad \ell=\mathcal S.sc.L,\qquad \beta=\mathcal S.sc.b=\exp(\ell),\qquad C_t=\mathcal S.Ct,\qquad \delta_2=\mathcal S.de2.
+\]
+Let \(h_0\) be the height bound associated to \(\mathcal S\), and let \(\Delta\) be the real cast of the rational quantity \(\mathcal D.s.Del\). Let \(C_{nW}\) be the real parameter supplied by the parameter choice. Define the width function
+\[
+g(C)=C\,r\left(f+f^2(k-1)^3\frac{\ell^2}{m}\right).
+\]
+Natural numbers appearing in real inequalities are identified with their real images.
+
+The module defines the logarithmic discriminant
+\[
+\log d_E(\mathcal D)=\log\left|\operatorname{disc}(E)\right|,
+\]
+where \(E\) is the number field carried by \(\mathcal D\), and the base quantity
+\[
+z(\mathcal S)=f\,r\,\ell.
+\]
+
+A parameter package \(T\) consists of integers
+\[
+O,\ W,\ N_p,\ d,\ q\in\mathbb N
+\]
+and real numbers
+\[
+C_P,\ e_P,\ C_p,\ C_b,\ c_O,\ C_h,\ C_{bN}.
+\]
+These are constrained as follows.
+
+First, the basic constant inequalities are
+\[
+1\le C_P,\qquad 12\le e_P,\qquad 1\le C_p,\qquad 0\le C_b,\qquad 1\le C_h,\qquad 1\le C_{bN}.
+\]
+The precision and degree identities are
+\[
+\Pi=C_P\,z(\mathcal S)^{e_P},\qquad d=f\binom{r}{2},
+\]
+where \(\Pi\) denotes the precision parameter \(PP\). The polynomial bounds are
+\[
+\Pi\le x^{C_t},\qquad d\le x^{C_t},\qquad O\le x^{C_t}.
+\]
+The width constraints are
+\[
+g(C_{nW})\le W<g(C_{nW})+8,\qquad 8\mid W,
+\]
+together with
+\[
+(2fm)^4 W\le \Pi,\qquad W\le \Pi,
+\]
+and the lower bounds
+\[
+f r(r+1)\le W,\qquad (k-1)f+2r\le W,\qquad N_p\le W.
+\]
+The splitting and polynomial-parameter constraints are
+\[
+r+t=N_p+O W,\qquad N_p=8fr+4,\qquad O=\left\lceil x^{c_O}\right\rceil.
+\]
+The order parameter satisfies the lower bounds
+\[
+\frac{\Pi^4 d^3 k f\,x^{C_p}}{m\delta_2}\le O,
+\]
+\[
+O\,\Pi\,x^{C_b}\le \beta,
+\]
+\[
+(d+2)W+2r\le O,
+\]
+\[
+40(d+2)\le O,
+\]
+\[
+11d^2\le O,
+\]
+\[
+r+2(2\cdot 5^4 r)(d+1)\le O,
+\]
+and
+\[
+O\,\Pi\le \beta^{1/2}.
+\]
+The precision-order constraints are
+\[
+\Pi^3 O^2 x^{C_b}\le \beta,\qquad \Pi^3 O^2\le \beta^{1/2},
+\]
+\[
+\frac{dk}{m}\le O,\qquad O^2\le \Delta,
+\]
+and
+\[
+(O+d+2)\bigl(O+d+2+2N(m)\bigr)\le \Delta.
+\]
+The height constraints are
+\[
+4O^2+2t\le h_0,
+\]
+\[
+\Pi\,d\,f\,m^2\,N(m)\,O\le h_0,
+\]
+\[
+\Pi\,(fmk)^3\frac{k}{m}\le h_0,
+\]
+and
+\[
+C_h\,O\,N(m)\,f^2\,m^2\,k\,d\,\Pi\le h_0.
+\]
+The logarithmic constraints are
+\[
+O\,d^2\log(\beta)\,x^{C_b}\le \beta,
+\]
+\[
+O\,d^2\log(\beta)\le \beta^{1/2},
+\]
+and
+\[
+C_{bN}\,r\,m\,k\,\Pi^2\,d^3\le \beta.
+\]
+Finally, the odd shift satisfies
+\[
+q\ \text{is odd},\qquad r+5<q\le r+7.
+\]
+
+From these constraints one obtains the following immediate consequences. Since \(1\le C_p\), the constant \(C_p\) is nonnegative. From \(40(d+2)\le O\) and \(11d^2\le O\), one gets
+\[
+4d+4\le O,\qquad d^2\le O.
+\]
+Using the lower bound \(f r(r+1)\le W\) together with the ambient rank facts \(f\ge 2\) and \(r\ge 6\), one obtains
+\[
+40\le W.
+\]
+Since \(8\mid W\), the width \(W\) is even. The identity \(N_p=8fr+4\) immediately gives the lower bound
+\[
+8fr+4\le N_p,
+\]
+and writing \(N_p=4(2fr+1)\) yields \(4\mid N_p\), whence \(N_p\) is even.
+
+For the precision parameter, if \(z(\mathcal S)>0\), then \(\Pi>0\). Indeed, \(\Pi=C_P z(\mathcal S)^{e_P}\) with \(C_P\ge 1\) and \(z(\mathcal S)>0\), so both factors are positive.
