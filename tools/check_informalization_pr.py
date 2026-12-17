@@ -18,7 +18,7 @@ from urllib.request import Request, urlopen
 
 import yaml
 
-from informalizations import render_informalization
+from informalizations import missing_signature_markers, render_informalization
 
 
 PUBLIC_MAX_BYTES = 256_000
@@ -330,8 +330,9 @@ def validate(repo, base, head, author, notes, database, *, maintainer=False):
             if not maintainer:
                 # Inspect the object size before bringing the proposed blob into memory.
                 check_public_size(int(git(repo, "cat-file", "-s", oid)))
-            meta = read_note(git(repo, "cat-file", "blob", oid), maintainer=maintainer,
-                             path=path, repository=repository, import_config=cfg).meta
+            rendered = read_note(git(repo, "cat-file", "blob", oid), maintainer=maintainer,
+                                 path=path, repository=repository, import_config=cfg)
+            meta = rendered.meta
             if meta["module"] != module or meta["author"] != author:
                 raise InvalidInformalization("module and author must match the contribution path")
             if PurePosixPath(path).stem != note_key(author, meta["writer"]):
@@ -347,6 +348,14 @@ def validate(repo, base, head, author, notes, database, *, maintainer=False):
             for name in meta["declarations"]:
                 if not db.execute("SELECT 1 FROM declarations WHERE module=? AND name=?", (owner[0], name)).fetchone():
                     raise InvalidInformalization("named declaration is absent from the cited module")
+            expected_sigs = [
+                row[0] for row in db.execute("SELECT name FROM signatures WHERE module=?", (owner[0],))
+            ]
+            missing_markers = missing_signature_markers(rendered.body, expected_sigs)
+            if missing_markers:
+                raise InvalidInformalization(
+                    f"missing <!-- lean: ... --> markers for {module}: {', '.join(missing_markers)}"
+                )
             agreements = meta.get("agrees_with", {})
             if not isinstance(agreements, dict):
                 raise InvalidInformalization("agrees_with must map handle--writer-slug keys to informalization digests")

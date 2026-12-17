@@ -4,10 +4,12 @@ import hashlib
 import json
 import re
 import sqlite3
+from collections import defaultdict
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
 from xml.etree import ElementTree
+from informalizations import check_marker_completeness
 from statement_links import unlinked_cards, card_label
 
 
@@ -99,6 +101,20 @@ def check_agent_entry_points(db, site):
 def verify(database, site, *, database_source_docs=True):
     with sqlite3.connect(f"{database.resolve().as_uri()}?mode=ro", uri=True) as db:
         indexed = check_agent_entry_points(db, site)
+        sigs_by_module = defaultdict(list)
+        for mod_id, decl_name in db.execute("SELECT module, name FROM signatures"):
+            sigs_by_module[mod_id].append(decl_name)
+        for mod_id, pkg, mod_path, author, writer, body in db.execute(
+            """SELECT i.module, m.package, m.path, i.author, i.writer, i.body
+               FROM informalizations i JOIN modules m ON m.id=i.module
+               WHERE i.entry_type='informalization'"""
+        ):
+            check_marker_completeness(
+                body,
+                sigs_by_module.get(mod_id, ()),
+                module=f"{pkg}/{mod_path}",
+                note=f"{author}/{writer}",
+            )
         modules = {mid:(pkg,path) for mid,pkg,path in db.execute("SELECT id,package,path FROM modules")}
         informalizations = {row[0] for row in db.execute("SELECT module FROM informalizations WHERE entry_type='informalization'")}
         links = {row[0] for row in db.execute("SELECT module FROM links")}
