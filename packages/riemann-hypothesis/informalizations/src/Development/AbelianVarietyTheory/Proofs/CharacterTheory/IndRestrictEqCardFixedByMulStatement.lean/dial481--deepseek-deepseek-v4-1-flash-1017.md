@@ -1,47 +1,80 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/CharacterTheory/IndRestrictEqCardFixedByMulStatement.lean"
-declarations: ["GlobalTheory.T.ind_restrict_eq_card_fixedBy_mul_of_classFn"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "8dec0672ba1f972419d3adc9f120c284c48d1bda20a24d1424bf8ec7ce4baa31", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module opens the namespace `GlobalTheory.BI`. It introduces no ambient variables or global assumptions. The single declaration is a theorem, not a definition, so there is no noncomputability issue.
+The main result is a Frobenius-type induction formula: for a finite group \(G\), a subgroup \(H\), and a conjugation-invariant function \(\chi\) on \(G\) with values in a characteristic-zero field \(L\), the function induced from the restriction of \(\chi\) to \(H\) is, at each \(g\in G\), the number of left cosets fixed by left translation by \(g\) on \(G/H\), multiplied by \(\chi(g)\).
 
-In the theorem statement, the types $L$ and $G$ are both required to lie in `Type` (the lowest universe, not an arbitrary universe). The type $L$ carries a field structure and the assumption `CharZero L`. The type $G$ carries a group structure and the assumption `Finite G`.
-
-The theorem is placed in the namespace path `GlobalTheory.T`.
-
-## D1. `GlobalTheory.T.ind_restrict_eq_card_fixedBy_mul_of_classFn`
-
-Let $L$ be a type in `Type` with a field structure and with characteristic zero. Let $G$ be a type in `Type` with a group structure and with finiteness. Let $H$ be a subgroup of $G$. Let $\chi : G \to L$ be a function satisfying the conjugation-invariance condition
-
+Let \(G\) be a finite group and \(H\le G\). For a function \(\psi:H\to L\), extend \(\psi\) to a function \(\psi^\circ:G\to L\) by setting \(\psi^\circ(y)=\psi(y)\) when \(y\in H\), and \(\psi^\circ(y)=0\) otherwise. The induced function is defined by
 $$
-\forall g,x \in G,\quad \chi(x^{-1} g x)=\chi(g).
+\operatorname{Ind}_H^G \psi(g)
+=
+\frac{1}{|H|}\sum_{x\in G}\psi^\circ(x^{-1}gx).
 $$
+Since \(G\) is finite, this is an ordinary finite sum in \(L\). The field \(L\) has characteristic zero, so the positive integer \(|H|\) has nonzero image in \(L\) and is invertible.
 
-Then for every $g \in G$,
-
+**Lemma (Counting conjugates in a subgroup).** Let \(g\in G\), and put
 $$
-\operatorname{ind}_H(\chi|_H)(g)
-  =
-  \left(\operatorname{Nat.card}\bigl(\operatorname{fixedBy}(G/H,g)\bigr) : L\right)\cdot \chi(g),
+N_g=\{x\in G:x^{-1}gx\in H\},\qquad
+F_g=\{xH\in G/H:g xH=xH\},
+$$
+where \(G/H\) is the set of left cosets and \(G\) acts by left translation. Then
+$$
+|N_g|=|H|\,|F_g|.
 $$
 
-where:
+Indeed, the quotient map \(x\mapsto xH\) is surjective, and each fiber has exactly \(|H|\) elements. For \(x\in G\),
+$$
+x^{-1}gx\in H
+\iff
+g xH=xH.
+$$
+Thus the preimage of \(F_g\) under \(x\mapsto xH\) is exactly \(N_g\), and counting fibers gives \(|N_g|=|H||F_g|\).
 
-- $\operatorname{ind}$ is `GlobalTheory.BI.ind`;
-- $\chi|_H$ is the function $H \to L$, $h \mapsto \chi(h)$;
-- $G/H$ is the quotient $G \mathbin{/} H$;
-- $\operatorname{fixedBy}(G/H,g)$ is the subtype of elements $q \in G/H$ fixed by the action of $g$, i.e. satisfying $g \bullet q = q$;
-- $\operatorname{Nat.card}$ denotes the cardinality of that fixed-point subtype, coerced into $L$.
+**Theorem.** Let \(L\) be a field of characteristic zero, let \(G\) be a finite group, let \(H\le G\), and let \(\chi:G\to L\) satisfy
+$$
+\chi(x^{-1}gx)=\chi(g)
+$$
+for all \(g,x\in G\). Then for every \(g\in G\),
+$$
+\operatorname{Ind}_H^G(\chi|_H)(g)
+=
+|F_g|\,\chi(g),
+$$
+where \(F_g\) is the set of left cosets \(xH\) fixed by left translation by \(g\).
 
-The hypotheses of the theorem are, in order: `Field L`, `CharZero L`, `Group G`, `Finite G`, the subgroup $H$, the function $\chi$, and the conjugation-invariance hypothesis. The parameters $L$, $G$, $H$, and $\chi$ are explicit; the field, characteristic-zero, group, and finiteness assumptions are instance-implicit.
-
-The proof is a direct application of the earlier theorem `GlobalTheory.BI.ind_restrict_eq_card_fixedBy_mul`. The reference theorem has the same hypotheses and conclusion, up to the same coercion of the fixed-point cardinality into $L$. The proof attempts to close the goal by that theorem directly; if necessary it introduces the hypotheses and applies the theorem, discharging the conjugation-invariance assumption from the given hypothesis. No other earlier results are used.
+For the proof, fix \(g\in G\). By the definition of the induced function,
+$$
+\operatorname{Ind}_H^G(\chi|_H)(g)
+=
+\frac{1}{|H|}
+\sum_{x\in G}
+(\chi|_H)^\circ(x^{-1}gx).
+$$
+The summand is zero whenever \(x^{-1}gx\notin H\), so the sum may be restricted to \(x\in N_g\). For \(x\in N_g\), we have \(x^{-1}gx\in H\), hence the summand equals \(\chi(x^{-1}gx)\), and the conjugation-invariance of \(\chi\) gives
+$$
+\chi(x^{-1}gx)=\chi(g).
+$$
+Therefore
+$$
+\operatorname{Ind}_H^G(\chi|_H)(g)
+=
+\frac{1}{|H|}\sum_{x\in N_g}\chi(g)
+=
+\frac{|N_g|}{|H|}\,\chi(g).
+$$
+Using the counting lemma, \(|N_g|=|H||F_g|\), and hence
+$$
+\operatorname{Ind}_H^G(\chi|_H)(g)
+=
+|F_g|\,\chi(g).
+$$
+The characteristic-zero assumption makes division by \(|H|\) valid in \(L\).

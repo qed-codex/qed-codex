@@ -1,151 +1,81 @@
 ---
 module: "src/Formalism/SatakeDualWeyl/AdelicIwasawaHecke/CsApprox.lean"
-declarations: ["Formalism.UG.P.csApprox_val_int", "Formalism.UG.P.csApprox_local", "Formalism.UG.P.csApprox_global", "Formalism.UG.P.integral_adele_approximation_holds"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "86b0ae3806d794d15ae5d9c2ca232628bc1114e12222fa8a8a2208c01e2e4e53", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 4, "undecided": 0, "verified": 4, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a noncomputable section inside the namespace `Formalism.UG.P`. It opens `Formalism.UG`, `IsDedekindDomain`, `IsDedekindDomain.HeightOneSpectrum`, and `NumberField`, and it opens the scoped notation `WithZero`. There are no definitions, structures, classes, or instances in the module; all four declarations are theorems.
+The main result is the integral finite-adele approximation theorem: for a number field \(F\), every integral finite adele of \(F\) can be written as a diagonal element of the ring of integers \(O_F\) plus a nonzero element of \(O_F\) times another integral finite adele. The proof proceeds in three steps: compatibility of the local valuation with the integer valuation, local approximation in each completion, and a global approximation obtained by patching finitely many local approximations using the Chinese remainder theorem for ideals in a Dedekind domain.
 
-For D1–D3 there is an implicit type variable $F$ with $F:\mathrm{Type}$ in the source, together with `[Field F]` and `[NumberField F]`. Thus $F$ is required to be a type in `Type`, and it is a number field. I write $\mathcal O_F$ for `NumberField.RingOfIntegers F`. For a height-one prime $v$ of $\mathcal O_F$, I write $F_v$ for `v.adicCompletion F`, $O_v$ for `v.adicCompletionIntegers F`, $i_v$ for the canonical map $\mathcal O_F\to F_v$, and $w_v$ for the valuation `Valued.v` on $F_v$. The valuation $w_v$ and the integer valuation $v.\mathrm{intValuation}$ take values in $\mathbb Z^{m0}$, the integers with a zero adjoined. I write $A_F^{\mathrm{fin}}$ for `FiniteAdeleRing (𝓞 F) F`, and `intAd F` for the integral finite-adele subring from the reference material.
+Let \(F\) be a number field with ring of integers \(O_F\). For a height-one prime \(v\) of \(O_F\), write \(F_v\) for the complete nonarchimedean completion, \(O_v\) for its valuation ring, and \(\iota_v:O_F\to F_v\) for the diagonal embedding. Let \(\nu_v\) denote the valuation on \(F_v\), and let \(\operatorname{ord}_v\) denote the corresponding integer valuation on \(O_F\). The finite adele ring consists of tuples indexed by the height-one primes, and an integral finite adele is one whose \(v\)-component lies in \(O_v\) for every \(v\).
 
-D4 has no ambient type variable in its statement; its statement is the proposition `Formalism.UG.CS.IntAdApprox`. Its proof internally introduces an arbitrary number field $F:\mathrm{Type}$.
+**Lemma (valuation compatibility).** For every \(v\) and every \(r\in O_F\),
+\[
+\nu_v(\iota_v(r))=\operatorname{ord}_v(r).
+\]
+Indeed, the embedding \(O_F\to F_v\) factors through \(F\), and the valuation on the completion restricts to the normalized integer valuation attached to \(v\) on the ring of integers.
 
-## D1. `Formalism.UG.P.csApprox_val_int`
+**Lemma (local approximation).** Let \(v\) be a height-one prime, let \(d\in O_F\) be nonzero, and let \(x\in O_v\). Then there exists \(s\in O_F\) such that
+\[
+\nu_v\bigl(x-\iota_v(s)\bigr)<\operatorname{ord}_v(d).
+\]
+Here the hypothesis \(d\neq0\) is used to ensure that \(\iota_v(d)\neq0\), so its valuation is a nonzero threshold. By density of \(F\) in the completion \(F_v\), choose \(b\in F\) with
+\[
+\nu_v(b-x)<\nu_v(\iota_v(d))=\operatorname{ord}_v(d).
+\]
+Since \(x\in O_v\) and \(d\in O_F\) is integral, the chosen \(b\) is integral at \(v\), i.e. \(\nu_v(b)\le 1\). The dense image of \(O_F\) in the integral local ring then supplies \(s\in O_F\) with
+\[
+\nu_v\bigl(\iota_v(s)-b\bigr)<\operatorname{ord}_v(d).
+\]
+Writing
+\[
+x-\iota_v(s)=-(b-x)-(\iota_v(s)-b),
+\]
+the nonarchimedean triangle inequality gives the desired strict bound.
 
-Let $F$ be a number field with $F:\mathrm{Type}$, let $v$ be a height-one prime of $\mathcal O_F$, and let $r\in\mathcal O_F$. The theorem states
+**Lemma (global approximation).** Let \(e\in O_F\) be nonzero, and let \(a\) be an integral finite adele. Then there exists \(r\in O_F\) such that for every height-one prime \(w\),
+\[
+\nu_w\bigl(a_w-\iota_w(r)\bigr)\le \nu_w(\iota_w(e))=\operatorname{ord}_w(e).
+\]
+The nonzero hypothesis \(e\neq0\) gives a finite set \(S\) of primes at which \(e\) is not a unit. For each \(w\in S\), the local approximation lemma supplies \(s_w\in O_F\) with
+\[
+\nu_w\bigl(a_w-\iota_w(s_w)\bigr)<\operatorname{ord}_w(e).
+\]
+Using the Chinese remainder theorem for ideals in the Dedekind domain \(O_F\), choose \(r\in O_F\) satisfying
+\[
+r-s_w\in w^{m_w}
+\]
+for every \(w\in S\), where \(m_w\) is the exponent determined by the valuation of \(e\) at \(w\). Then at primes \(w\in S\), the congruence forces the difference \(r-s_w\) to be sufficiently divisible at \(w\), and the local strict bound combines with this divisibility to give the required non-strict inequality. At primes \(w\notin S\), the element \(e\) is a unit at \(w\), so \(\nu_w(\iota_w(e))=1\). Since \(a\) is integral and \(r\in O_F\), both \(a_w\) and \(\iota_w(r)\) lie in \(O_w\), hence their difference also lies in \(O_w\), giving \(\nu_w(a_w-\iota_w(r))\le 1=\nu_w(\iota_w(e))\). This proves the global approximation.
 
-$$
-w_v(i_v(r))=v.\mathrm{intValuation}(r).
-$$
+**Theorem (integral finite-adele approximation).** Let \(c\in O_F\) be nonzero, and let \(a\) be an integral finite adele. Then there exist \(r\in O_F\) and an integral finite adele \(y\) such that
+\[
+a=\Delta(r)+\Delta(c)y,
+\]
+where \(\Delta:O_F\to \mathbf A_{F,f}\) is the diagonal embedding into the finite adele ring and multiplication is the componentwise multiplication in the finite adele ring.
 
-The parameters $v$ and $r$ are explicit; $F$ is implicit.
-
-The proof rewrites the canonical map $\mathcal O_F\to F_v$ as the composite $\mathcal O_F\to F\to F_v$ using `IsScalarTower.algebraMap_apply`. It then uses `valuedAdicCompletion_eq_valuation'` and `valuation_of_algebraMap` to identify the completion valuation of the image with the integer valuation of $r$.
-
-## D2. `Formalism.UG.P.csApprox_local`
-
-Let $F$ be a number field, $v$ a height-one prime of $\mathcal O_F$, $D\in\mathcal O_F$ with $D\ne0$, and $x\in F_v$ with $x\in O_v$. The theorem states that there exists $s\in\mathcal O_F$ such that
-
-$$
-w_v\bigl(x-i_v(s)\bigr)<v.\mathrm{intValuation}(D).
-$$
-
-The explicit parameters are $v$, $D$, the proof of $D\ne0$, $x$, and the proof $x\in O_v$; $F$ is implicit.
-
-For the proof, put $c=i_v(D)$. The hypothesis $D\ne0$ gives $c\ne0$ by `levelaf_algebraMap_ne_zero`. Using `Valued.mem_nhds` and the nonzero restricted valuation of $c$, the set
-
-$$
-\{y\in F_v:w_v(y-x)<w_v(c)\}
-$$
-
-is shown to be a neighborhood of $x$. By density of $F$ in $F_v$, via `denseRange_algebraMap`, one chooses $b\in F$ with
-
-$$
-w_v(b-x)<w_v(c).
-$$
-
-D1 rewrites $w_v(c)$ as $v.\mathrm{intValuation}(D)$. Since $x\in O_v$ and $v.\mathrm{intValuation}(D)\le1$, the element $b$ satisfies $v.\mathrm{valuation}(b)\le1$. Applying `exists_valuation_sub_lt_of_integer` to $b$ and the nonzero unit $v.\mathrm{intValuation}(D)$ produces $s\in\mathcal O_F$ with
-
-$$
-w_v(i_v(s)-b)<v.\mathrm{intValuation}(D).
-$$
-
-Finally the decomposition
-
-$$
-x-i_v(s)=-(b-x)-\bigl(i_v(s)-b\bigr)
-$$
-
-and the strict ultrametric inequality `Valuation.map_add_lt` give the required inequality.
-
-## D3. `Formalism.UG.P.csApprox_global`
-
-Let $F$ be a number field, $D\in\mathcal O_F$ with $D\ne0$, and $a\in A_F^{\mathrm{fin}}$ with $a\in\mathrm{intAd}(F)$. The theorem states that there exists $r\in\mathcal O_F$ such that for every height-one prime $v$ of $\mathcal O_F$,
-
-$$
-w_v\bigl(a_v-i_v(r)\bigr)\le w_v(i_v(D)).
-$$
-
-Here $a_v$ is the $v$-component of the finite adele $a$. The explicit parameters are $D$, the proof $D\ne0$, $a$, and the proof $a\in\mathrm{intAd}(F)$; $F$ is implicit.
-
-The proof first uses `levelaf_finite_places` to know that the set
-
-$$
-P=\{v:w_v(i_v(D))<1\}
-$$
-
-is finite. For each $v$, D2 applied to $a_v$ and the integrality condition $a\in\mathrm{intAd}(F)$ gives $s_v\in\mathcal O_F$ with
-
-$$
-w_v(a_v-i_v(s_v))<v.\mathrm{intValuation}(D).
-$$
-
-Then it applies `IsDedekindDomain.exists_forall_sub_mem_ideal` to the finite set of primes in $P$, the ideals $v.\mathrm{asIdeal}$, the exponents
-
-$$
-\mathrm{multiplicity}\bigl(v.\mathrm{asIdeal},\mathrm{Ideal.span}\{D\}\bigr),
-$$
-
-their primality and distinctness, and the chosen elements $s_v$. This produces $r\in\mathcal O_F$ such that for every $v\in P$,
-
-$$
-r-s_v\in v.\mathrm{asIdeal}^{\mathrm{multiplicity}(v.\mathrm{asIdeal},\mathrm{Ideal.span}\{D\})}.
-$$
-
-For $v\in P$, `v.intValuation_le_pow_iff_mem` and `v.intValuation_eq_exp_neg_multiplicity` give
-
-$$
-v.\mathrm{intValuation}(r-s_v)\le v.\mathrm{intValuation}(D).
-$$
-
-The decomposition
-
-$$
-a_v-i_v(r)=\bigl(a_v-i_v(s_v)\bigr)-i_v(r-s_v)
-$$
-
-together with the inequality from D2 for the first term and the preceding inequality for the second term gives the desired bound by `Valuation.map_add_le`.
-
-For $v\notin P$, the definition of $P$ gives $\neg\bigl(w_v(i_v(D))<1\bigr)$. Since $D\in\mathcal O_F$, the value $w_v(i_v(D))$ is at most $1$ by `levelaf_int_mem_v`, so it equals $1$. Thus the right-hand side is $1$. Both $a_v$ and $i_v(r)$ lie in $O_v$, so their difference lies in $O_v$, and therefore has valuation at most $1$. This proves the claim for all $v$.
-
-## D4. `Formalism.UG.P.integral_adele_approximation_holds`
-
-This theorem has no explicit arguments. Its statement is exactly
-
-$$
-\texttt{Formalism.UG.CS.IntAdApprox}.
-$$
-
-Equivalently, unfolding that proposition, for every number field $F$, every nonzero $D\in\mathcal O_F$, and every $a\in\mathrm{intAd}(F)$, there exist $r\in\mathcal O_F$ and $y\in\mathrm{intAd}(F)$ such that
-
-$$
-a=\iota(r)+\iota(D)\,y,
-$$
-
-where $\iota$ denotes the canonical map $\mathcal O_F\to A_F^{\mathrm{fin}}$.
-
-The proof introduces an arbitrary number field $F$, a nonzero $D\in\mathcal O_F$, and $a\in\mathrm{intAd}(F)$. It applies D3 to obtain $r\in\mathcal O_F$ satisfying
-
-$$
-w_v(a_v-i_v(r))\le w_v(i_v(D))
-$$
-
-for every height-one prime $v$. It then defines
-
-$$
-y=D^{-1}\bigl(a-\iota(r)\bigr)
-$$
-
-inside $A_F^{\mathrm{fin}}$, using the image of $D^{-1}$ from $F$.
-
-To show $y\in\mathrm{intAd}(F)$, one checks integrality componentwise. For each $v$, the $v$-component of $y$ is the product of the image of $D^{-1}$ with $a_v-i_v(r)$. The inequality from D3 bounds the valuation of $a_v-i_v(r)$ by the valuation of $i_v(D)$. The nonzero condition on $D$ gives $i_v(D)\ne0$ via `levelaf_algebraMap_ne_zero`, so multiplying by $D^{-1}$ yields a component in $O_v$. Hence all components of $y$ are integral.
-
-Finally, the equation $a=\iota(r)+\iota(D)y$ is verified in $A_F^{\mathrm{fin}}$. The proof uses that the map $\mathcal O_F\to F$ is injective, so the image of $D$ in $F$ is nonzero. Rewriting $\iota(D)$ through $F$, multiplying by the inverse of this image, cancelling, and simplifying gives the required identity. This establishes `Formalism.UG.CS.IntAdApprox`.
+Apply the global approximation lemma with \(e=c\) to obtain \(r\in O_F\) such that
+\[
+\nu_u\bigl(a_u-\iota_u(r)\bigr)\le \nu_u(\iota_u(c))
+\]
+for every height-one prime \(u\). Define \(y\) componentwise by
+\[
+y_u=\iota_u(c)^{-1}\bigl(a_u-\iota_u(r)\bigr)\in F_u,
+\]
+that is, first form the difference \(a_u-\iota_u(r)\), and then multiply it on the left by \(\iota_u(c)^{-1}\). The hypothesis \(c\neq0\) ensures that \(\iota_u(c)\neq0\), so this is well-defined. Since the valuation is multiplicative, the inequality above gives
+\[
+\nu_u(y_u)
+= \nu_u\bigl(\iota_u(c)^{-1}(a_u-\iota_u(r))\bigr)
+= \frac{\nu_u\bigl(a_u-\iota_u(r)\bigr)}{\nu_u(\iota_u(c))}
+\le 1,
+\]
+where division is in the multiplicative value monoid, i.e. multiplication by the inverse of \(\nu_u(\iota_u(c))\); equivalently, in additive exponent notation one subtracts the exponents. Hence \(y_u\in O_u\) for every \(u\), because integrality is characterized by \(\nu_u(y_u)\le 1\). Thus \(y\) is an integral finite adele. Finally, since \(c\neq0\), its diagonal image in the finite adele ring is invertible, and componentwise the definition of \(y\) gives
+\[
+a_u-\iota_u(r)=\iota_u(c)y_u.
+\]
+Therefore \(a-\Delta(r)=\Delta(c)y\), equivalently \(a=\Delta(r)+\Delta(c)y\). This is precisely the asserted integral finite-adele approximation theorem.

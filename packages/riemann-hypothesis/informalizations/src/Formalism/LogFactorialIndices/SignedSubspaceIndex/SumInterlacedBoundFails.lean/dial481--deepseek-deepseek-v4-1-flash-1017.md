@@ -1,166 +1,232 @@
 ---
 module: "src/Formalism/LogFactorialIndices/SignedSubspaceIndex/SumInterlacedBoundFails.lean"
-declarations: ["Formalism.LatticeIndexTer.ph_zero", "Formalism.LatticeIndexTer.ph_ge_neg_one", "Formalism.LatticeIndexTer.le_ph_sub", "Formalism.LatticeIndexTer.ph_mono", "Formalism.LatticeIndexTer.one_le_log", "Formalism.LatticeIndexTer.alt_bound", "Formalism.LatticeIndexTer.phm", "Formalism.LatticeIndexTer.phm_mono", "Formalism.LatticeIndexTer.phm_ge", "Formalism.LatticeIndexTer.sumInterlacedBound"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "1f7439347529376b60d65c502fbc22bcad59c1abcd62b5edd12c684d3b8af809", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 11, "undecided": 1, "verified": 10, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `Formalism.LatticeIndexTer` and opens `Finset`. It is a noncomputable section; `phm` is noncomputable because it uses `ph`, and `chi` is placed in the same noncomputable section. No ambient variables or hypotheses are declared once for all; each declaration states its own. Here `ℕ` denotes natural numbers, `ℝ` real numbers, `Real.log` the real logarithm, and `Fin n` the type of natural numbers less than `n`. Finite sums are over the indicated `Fin` type. The theorem `alt_bound` is universe-polymorphic in its type parameter; no declaration forces a type to lie specifically in `Type` rather than an arbitrary universe.
-
-D1. `Formalism.LatticeIndexTer.ph_zero`
-
-The theorem states `ph 0 = 0`. It has no parameters. The proof unfolds the definition of `ph` and simplifies, using the standard simplification of the real logarithm at zero.
-
-D2. `Formalism.LatticeIndexTer.ph_ge_neg_one`
-
-For every real number `x`, with explicit hypothesis `0 ≤ x`, the conclusion is `-1 ≤ ph x`. The variable `x` is implicit in the Lean statement, while the hypothesis is explicit.
-
-Proof: split into the cases `x = 0` and `0 < x`. In the zero case, simplify. In the positive case, apply `Real.log_le_sub_one_of_pos` to the positive number `1/x`, rewrite `Real.log (1/x)` using `Real.log_inv`, multiply the resulting inequality by the nonnegative number `x`, use `x * x⁻¹ = 1` from `mul_inv_cancel₀`, unfold `ph`, and finish by linear arithmetic.
-
-D3. `Formalism.LatticeIndexTer.le_ph_sub`
-
-For real numbers `a` and `b`, with explicit hypotheses `0 < a` and `a ≤ b`, the conclusion is
-
+This module studies the real function
 $$
-(b-a)\log a \le ph(b)-ph(a).
+\phi(u)=u\log u-u
 $$
+on the positive real line, together with the convention $\phi(0)=0$ that matches the value used at the origin. The central idea is to control differences of sums of $\phi$ at interlaced arguments by the endpoint values of an alternating sum, and then to estimate those endpoints using elementary logarithm inequalities. The main result is an interlacing bound for such sums. The module also introduces a shifted monotone regularization of $\phi$ and an auxiliary integer-indexed function.
 
-The variables `a` and `b` are implicit; the two hypotheses are explicit.
+## 1. Elementary estimates for $\phi$
 
-Proof: first derive `0 < b`. Apply `Real.log_le_sub_one_of_pos` to the positive quotient `a/b`, rewrite `Real.log (a/b)` using `Real.log_div`, multiply by the nonnegative number `b`, use the identity `b(a/b-1)=a-b`, unfold `ph`, and finish by linear arithmetic.
+We use the natural logarithm.
 
-D4. `Formalism.LatticeIndexTer.ph_mono`
+**Lemma 1.** $\phi(0)=0$.
 
-For real numbers `a` and `b`, with explicit hypotheses `1 ≤ a` and `a ≤ b`, the conclusion is `ph a ≤ ph b`. The variables `a` and `b` are implicit.
+**Lemma 2.** If $x\ge 0$, then $-1\le \phi(x)$.
 
-Proof: from `1 ≤ a` get `0 < a`; apply `Formalism.LatticeIndexTer.le_ph_sub` to obtain
-
+*Proof.* For $x=0$ this is Lemma 1. For $x>0$, apply the standard inequality
 $$
-(b-a)\log a \le ph(b)-ph(a).
+\log z\le z-1 \qquad (z>0)
+$$
+to $z=1/x$. Multiplying by $x>0$ gives
+$$
+-x\log x\le 1-x,
+$$
+hence $x\log x-x\ge -1$, i.e. $\phi(x)\ge -1$. Here the hypothesis $x>0$ is used both to apply the logarithm inequality and to multiply the inequality by $x$. $\square$
+
+**Lemma 3.** If $0<a\le b$, then
+$$
+(b-a)\log a\le \phi(b)-\phi(a).
 $$
 
-Also `b-a ≥ 0` from `a ≤ b`, and `0 ≤ log a` from `1 ≤ a`. Hence the left-hand side is nonnegative, so `ph(a) ≤ ph(b)`.
-
-D5. `Formalism.LatticeIndexTer.one_le_log`
-
-For every real number `t`, with explicit hypothesis `3 ≤ t`, the conclusion is `1 ≤ Real.log t`. The variable `t` is implicit.
-
-Proof: compute
-
+*Proof.* Since $a>0$ and $a\le b$, also $b>0$. Apply $\log z\le z-1$ to $z=a/b>0$:
 $$
-1 = \log(\exp 1)
+\log(a/b)\le \frac{a}{b}-1.
 $$
-
-using `Real.log_exp`. The standard bound `Real.exp_one_lt_d9` together with `3 ≤ t` gives `\exp 1 ≤ t`. Since `\exp 1 > 0`, monotonicity of `Real.log` gives
-
+Multiplying by $b>0$ and using $\log(a/b)=\log a-\log b$ gives
 $$
-\log(\exp 1) \le \log t.
+b\log a-b\log b\le a-b.
 $$
-
-Thus `1 ≤ Real.log t`.
-
-D6. `Formalism.LatticeIndexTer.alt_bound`
-
-Let `α` be a type in an arbitrary universe, equipped with a preorder. Let `f : α → ℝ` be a monotone function. Then for every natural number `k`, every function `a : Fin(k+1) → α`, every function `b : Fin k → α`, and every hypothesis
-
+Rearranging yields
 $$
-\forall i : Fin k,\quad b(i) \le a(i.\mathrm{castSucc}) \ \text{and}\ a(i.\mathrm{succ}) \le b(i),
+(b-a)\log a\le (b\log b-b)-(a\log a-a)=\phi(b)-\phi(a).
 $$
+The positivity $a>0$ and the inequality $a\le b$ are used to ensure $b>0$ and that $a/b$ is positive. $\square$
 
-the conclusion is the conjunction
+**Lemma 4.** If $1\le a\le b$, then $\phi(a)\le \phi(b)$.
 
+*Proof.* By Lemma 3, $(b-a)\log a\le \phi(b)-\phi(a)$. Since $a\ge 1$, we have $\log a\ge 0$, and since $a\le b$, we have $b-a\ge 0$. Hence $(b-a)\log a\ge 0$, so $\phi(a)\le \phi(b)$. The hypothesis $1\le a$ supplies both $a>0$ and $\log a\ge 0$. $\square$
+
+**Lemma 5.** If $t\ge 3$, then $1\le \log t$.
+
+*Proof.* Since $e<3\le t$, we have $0<e<t$. The logarithm is increasing on positive reals: if $0<p\le q$, then $\log p\le \log q$. Therefore
 $$
-f(a(\mathrm{last}\,k)) \le \sum_{i:Fin(k+1)} f(a(i)) - \sum_{i:Fin k} f(b(i))
+1=\log e\le \log t.
 $$
+The numerical bound $e<3$ is the only external numerical input. $\square$
 
-and
+## 2. An alternating-sum bound
 
+**Theorem 6.** Let $\alpha$ be a preorder and let $f:\alpha\to\mathbb R$ be monotone. Let $k\in\mathbb N$, let $a_0,\dots,a_k\in\alpha$, and let $b_0,\dots,b_{k-1}\in\alpha$. Suppose that for every $0\le i<k$,
 $$
-\sum_{i:Fin(k+1)} f(a(i)) - \sum_{i:Fin k} f(b(i)) \le f(a(0)).
+b_i\le a_i \quad\text{and}\quad a_{i+1}\le b_i.
+$$
+Then
+$$
+f(a_k)\le \sum_{i=0}^{k} f(a_i)-\sum_{i=0}^{k-1} f(b_i)\le f(a_0).
 $$
 
-Here `Fin.last k` is the last element of `Fin(k+1)`, `castSucc` embeds `Fin k` into `Fin(k+1)` as the initial segment, and `succ` embeds it as the final segment shifted by one.
+*Proof.* Proceed by induction on $k$. For $k=0$, the sum over $b$ is empty, and the inequalities reduce to $f(a_0)\le f(a_0)\le f(a_0)$.
 
-Proof: induction on `k`. For `k=0`, the sum over `Fin 0` is empty and the sum over `Fin 1` has one term, so both inequalities are equalities. For the successor step, apply the induction hypothesis to the initial segments obtained by composing `a` and `b` with `castSucc`, using the inherited interlacing hypotheses. Use the last interlacing hypothesis together with monotonicity of `f` to compare the last terms. Split each sum over the larger finite type into its initial segment plus the last term. Combining the induction inequalities and the monotonicity comparisons by linear arithmetic gives the two desired inequalities.
-
-D7. `Formalism.LatticeIndexTer.phm`
-
-The definition introduces a function `phm : ℝ → ℝ` by
-
+Assume the result for $k$, and consider data $a_0,\dots,a_{k+1}$ and $b_0,\dots,b_k$ satisfying the comparison hypotheses. Apply the induction hypothesis to the first $k+1$ elements $a_0,\dots,a_k$ and the first $k$ elements $b_0,\dots,b_{k-1}$. Let
 $$
-phm(x) = ph(\max(x,1)).
+E=\sum_{i=0}^{k} f(a_i)-\sum_{i=0}^{k-1} f(b_i).
 $$
-
-The parameter `x` is explicit and real. There are no assumptions. The definition is noncomputable.
-
-D8. `Formalism.LatticeIndexTer.phm_mono`
-
-The theorem states that `phm` is monotone: for all real `x` and `y`, if `x ≤ y`, then `phm x ≤ phm y`.
-
-Proof: show `max(x,1) ≤ max(y,1)`. Indeed, `x ≤ y ≤ max(y,1)`, and `1 ≤ max(y,1)`. Also `1 ≤ max(x,1)`. Then apply `Formalism.LatticeIndexTer.ph_mono` to the two maxima, after unfolding `phm`.
-
-D9. `Formalism.LatticeIndexTer.phm_ge`
-
-For every real number `x`, the theorem states
-
+The induction hypothesis gives
 $$
--1 \le phm(x).
+f(a_k)\le E\le f(a_0).
 $$
-
-The variable `x` is implicit.
-
-Proof: since `0 ≤ 1 ≤ max(x,1)`, apply `Formalism.LatticeIndexTer.ph_ge_neg_one` to `max(x,1)`, and unfold `phm`.
-
-D10. `Formalism.LatticeIndexTer.sumInterlacedBound`
-
-The theorem proves the proposition `Formalism.LatticeIndexTer.Interlace`. Explicitly, for every natural number `k`, functions `c : Fin(k+1) → ℝ` and `c' : Fin k → ℝ`, real numbers `S` and `w`, if
-
+The last comparison hypothesis says $b_k\le a_k$ and $a_{k+1}\le b_k$. By monotonicity of $f$,
 $$
-\forall i:Fin(k+1),\ 0 \le c(i) \le S
+f(b_k)\le f(a_k)\quad\text{and}\quad f(a_{k+1})\le f(b_k).
+$$
+The new difference is
+$$
+E+f(a_{k+1})-f(b_k).
+$$
+For the lower bound, since $f(b_k)\le f(a_k)\le E$, we have
+$$
+f(a_{k+1})\le E+f(a_{k+1})-f(b_k).
+$$
+For the upper bound, since $f(a_{k+1})\le f(b_k)$,
+$$
+E+f(a_{k+1})-f(b_k)\le E\le f(a_0).
+$$
+Thus the induction step is complete. $\square$
+
+## 3. The shifted monotone function
+
+Define
+$$
+\psi(x)=\phi(\max\{x,1\}) \qquad (x\in\mathbb R).
 $$
 
-and
+**Lemma 7.** The function $\psi$ is monotone.
 
+*Proof.* If $x\le y$, then $\max\{x,1\}\le \max\{y,1\}$. Both numbers $\max\{x,1\}$ and $\max\{y,1\}$ are at least $1$, so Lemma 4 applies and gives
 $$
-\forall i:Fin k,\quad c'(i) \le c(i.\mathrm{castSucc}) \ \text{and}\ c(i.\mathrm{succ}) \le c'(i),
+\psi(x)=\phi(\max\{x,1\})\le \phi(\max\{y,1\})=\psi(y).
 $$
+The hypothesis of Lemma 4 is met because both arguments are at least $1$. $\square$
 
-and if `1 ≤ w`, then
+**Lemma 8.** For every real $x$, $-1\le \psi(x)$.
 
+*Proof.* Since $\max\{x,1\}\ge 1\ge 0$, Lemma 2 applied to $\max\{x,1\}$ gives
 $$
-\left|
-\sum_{i:Fin(k+1)} ph(w+c(i)) -
-\sum_{i:Fin k} ph(w+c'(i))
-\right|
+-1\le \phi(\max\{x,1\})=\psi(x).
+$$
+$\square$
+
+## 4. The interlacing bound
+
+For $k\in\mathbb N$, real numbers $c_0,\dots,c_k$, real numbers $d_0,\dots,d_{k-1}$, and $S\in\mathbb R$, say that the data satisfy the **interlacing condition** (`Interlaced`) if
+$$
+0\le c_i\le S \quad (0\le i\le k)
+\qquad\text{and}\qquad
+c_{i+1}\le d_i\le c_i \quad (0\le i<k).
+$$
+The theorem establishes the following assertion.
+
+For every $k\in\mathbb N$, every real numbers $c_0,\dots,c_k$, every real numbers $d_0,\dots,d_{k-1}$, and every $S,w\in\mathbb R$, if the interlacing condition holds and $1\le w$, then
+$$
+\left\lvert
+\sum_{i=0}^{k}\phi(w+c_i)
+-
+\sum_{i=0}^{k-1}\phi(w+d_i)
+\right\rvert
 \le
 (w+2S)\log(w+S+2).
 $$
 
-Proof: unpack the interlacing hypotheses to get the bounds on `c` and the inequalities between `c'` and the adjacent `c` values. From the bound on `c(0)`, derive `0 ≤ S`. For every `x ≥ 1`, the equality `phm(x)=ph(x)` holds because the maximum is the first argument. Apply `Formalism.LatticeIndexTer.alt_bound` to the monotone function `phm` and to the sequences `w+c(i)` and `w+c'(i)`. The interlacing hypotheses for these sequences follow from the original inequalities by adding `w`. This gives a two-sided bound in terms of `phm` sums. Replace each `phm` summand by the corresponding `ph` summand using `1 ≤ w` and nonnegativity of the relevant arguments; for the `c'` arguments, nonnegativity follows from `c(i.\mathrm{succ}) ≥ 0` and `c(i.\mathrm{succ}) ≤ c'(i)`. The lower bound is then `-1 ≤ phm(w+c(\mathrm{last}\,k))` from `Formalism.LatticeIndexTer.phm_ge`. The upper bound uses `Formalism.LatticeIndexTer.ph_mono` to show `ph(w+c(0)) ≤ ph(w+S)` and `Formalism.LatticeIndexTer.one_le_log` to get `1 ≤ \log(w+S+2)`. Monotonicity of the logarithm gives `\log(w+S) ≤ \log(w+S+2)`, and algebraic manipulation using nonnegative factors yields
-
+*Proof.* Assume the hypotheses. From $0\le c_0\le S$ we get $0\le S$. Since $w\ge 1$, every $w+c_i\ge 1$ and every $w+d_i\ge w+c_{i+1}\ge 1$. Moreover, $c_{i+1}\le d_i\le c_i$ gives the comparisons needed to apply Theorem 6 to the monotone function $\psi$ and the sequences
 $$
-ph(w+S) \le (w+2S)\log(w+S+2).
+a_i=w+c_i\quad (0\le i\le k),
+\qquad
+b_i=w+d_i\quad (0\le i<k).
+$$
+Applying Theorem 6 gives
+$$
+\psi(w+c_k)
+\le
+\sum_{i=0}^{k}\psi(w+c_i)
+-
+\sum_{i=0}^{k-1}\psi(w+d_i)
+\le
+\psi(w+c_0).
+$$
+Since all arguments are at least $1$, $\psi$ agrees with $\phi$ on them. Therefore, writing
+$$
+D=\sum_{i=0}^{k}\phi(w+c_i)-\sum_{i=0}^{k-1}\phi(w+d_i),
+$$
+we obtain
+$$
+\phi(w+c_k)\le D\le \phi(w+c_0).
 $$
 
-The same inequalities also show that the right-hand side is at least `1`. Combining these bounds with the two-sided inequality from `alt_bound` yields the claimed absolute-value inequality.
+For the lower bound on $D$, Lemma 2 gives
+$$
+-1\le \phi(w+c_k)\le D.
+$$
+For the upper bound, $c_0\le S$ gives $w+c_0\le w+S$, and we already have $1\le w+c_0$. Hence Lemma 4 yields
+$$
+\phi(w+c_0)\le \phi(w+S).
+$$
+Let
+$$
+L=\log(w+S+2).
+$$
+Since $w\ge 1$ and $S\ge 0$, we have $w+S+2\ge 3$, so Lemma 5 gives $L\ge 1$. Also $w+S>0$ and $w+S\le w+S+2$, so the monotonicity of the logarithm gives
+$$
+\log(w+S)\le L.
+$$
+Therefore
+$$
+\phi(w+S)
+=(w+S)\log(w+S)-(w+S)
+\le (w+S)L-(w+S)
+=(w+S)(L-1).
+$$
+Moreover,
+$$
+(w+2S)L-(w+S)(L-1)=SL+w+S\ge 0,
+$$
+because $S\ge 0$, $L\ge 1$, and $w\ge 1$. Thus
+$$
+\phi(w+S)\le (w+2S)L.
+$$
+Consequently
+$$
+D\le \phi(w+c_0)\le \phi(w+S)\le (w+2S)L.
+$$
+On the other hand, $w+2S\ge 1$ and $L\ge 1$, so $(w+2S)L\ge 1$. From $D\ge -1$ we get
+$$
+-(w+2S)L\le -1\le D.
+$$
+Combining the two inequalities yields
+$$
+\lvert D\rvert\le (w+2S)\log(w+S+2),
+$$
+which is the desired interlacing bound. The hypotheses $1\le w$ and $0\le S$ are used to ensure the logarithm arguments are positive and at least $3$, and to guarantee the final bound is at least $1$. $\square$
 
-D11. `Formalism.LatticeIndexTer.chi`
+## 5. An auxiliary function
 
-The definition introduces a function `chi : ℕ → ℝ` by
-
+Finally, define $\chi:\mathbb N\to\mathbb R$ by
 $$
 \chi(n)=
 \begin{cases}
 -1, & n=0,\\
-0, & n\ne 0.
+0, & n\ge 1.
 \end{cases}
 $$
-
-The parameter `n` is explicit and natural. There are no assumptions.
+No further properties of $\chi$ are proved in the module.

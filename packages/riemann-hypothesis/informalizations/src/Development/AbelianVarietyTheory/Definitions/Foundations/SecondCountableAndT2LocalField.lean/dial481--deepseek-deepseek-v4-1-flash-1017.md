@@ -1,409 +1,247 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Definitions/Foundations/SecondCountableAndT2LocalField.lean"
-declarations: ["GlobalTheory.SplitWeil.Model.padic_lt", "GlobalTheory.SplitWeil.Model.padic_valTop", "GlobalTheory.SplitWeil.Model.padic_localField", "GlobalTheory.SplitWeil.Model.secondCountable_and_t2_local_field", "GlobalTheory.SplitWeil.Model.nabs_pos", "GlobalTheory.SplitWeil.Model.nabs_mul", "GlobalTheory.SplitWeil.Model.nabs_one", "GlobalTheory.SplitWeil.Model.om_one", "GlobalTheory.SplitWeil.Model.om_mul", "GlobalTheory.SplitWeil.Model.not_hasConductor_one", "GlobalTheory.SplitWeil.Model.exists_hasConductor", "GlobalTheory.SplitWeil.Model.KOne_le_KO", "GlobalTheory.SplitWeil.Model.isOpen_int", "GlobalTheory.SplitWeil.Model.isCompact_int", "GlobalTheory.SplitWeil.Model.exists_isUnitVol", "GlobalTheory.SplitWeil.Model.nabs_vol", "GlobalTheory.SplitWeil.Model.nabs_le_one", "GlobalTheory.SplitWeil.Model.volM_int", "GlobalTheory.SplitWeil.Model.measurableEmbedding_val", "GlobalTheory.SplitWeil.Model.indicator_mem_SB", "GlobalTheory.SplitWeil.Model.noncompact", "GlobalTheory.SplitWeil.Model.not_isSelfDual_one", "GlobalTheory.SplitWeil.Model.om_mem_SB"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "a87d8b33bf5e22fe0a353ba43c4f42de1b470679b29468802d234aa0571d7783", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 26, "undecided": 3, "verified": 23, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-This module is a noncomputable section in the namespace `GlobalTheory.SplitWeil.Model`. It opens `MeasureTheory`, `ValuativeRel`, and `Matrix`, and uses scoped notation for `NNReal`, `ENNReal`, and `Pointwise`. All declarations below have the full names listed; the namespace is omitted only in the prose.
+This module collects foundational facts about a nonarchimedean local field \(k\) that are used in the split Weil model. The central objects are the valuation ring \(\mathcal{O}\), the normalized absolute value \(N_k\) on \(k^\times\), additive Haar measure normalized on \(\mathcal{O}\), the space of complex-valued locally constant compactly supported functions on \(k\) and on matrix spaces, additive characters and their conductors, and the congruence subgroups of general linear groups over \(k\). The main results are: every nonarchimedean local field is second countable and Hausdorff; its valuation ring is compact and open; there is a unit-volume additive Haar measure and a scaling formula for \(N_k\); there exists an additive character of conductor \(1\), while the trivial character has no conductor; the natural matrix action preserves the Schwartz–Bruhat space; and the trivial additive character is never self-dual. The module also verifies the analogous valuation-topology and local-field facts for the \(p\)-adic fields \(\mathbb{Q}_p\).
 
-For `D1`–`D3`, the prime `p` is an explicit natural number with an implicit typeclass assumption `Fact p.Prime`, and the field is the field `ℚ_[p]` of `p`-adic rationals.
+Throughout, \(k\) denotes a nonarchimedean local field with a fixed multiplicative valuation \(v\), normalized so that \(v(0)=0\) and \(v(x)>0\) for \(x\neq 0\). Thus the valuation ring is
+\[
+\mathcal{O}=\{x\in k: v(x)\le 1\},
+\]
+its unit group is \(\{x: v(x)=1\}\), and its maximal ideal is \(\{x: v(x)<1\}\). Let \(\kappa=\mathcal{O}/\mathfrak{p}\) be the residue field, where \(\mathfrak{p}=\{x:v(x)<1\}\). For \(x\in k^\times\), let \(N_k(x)\) denote the normalized absolute value used in the module; it is the positive real-valued multiplicative character determined by the modulus of additive Haar measure. Let \(S^1=\mathbb{R}/\mathbb{Z}\) be the circle group.
 
-From `D4` onward, `k` is an arbitrary universe-polymorphic type with the following ambient assumptions, in this order: `Field k`, `ValuativeRel k`, `TopologicalSpace k`, and `IsNonarchimedeanLocalField k`. Thus `k` is a nonarchimedean local field with its valuation and topology. `𝒪[k]` denotes its ring of integers, and `kˣ` its unit group.
+## 1. The \(p\)-adic examples
 
-From `D18` through `D22`, and again for `D25`, there are the additional ambient assumptions `[MeasurableSpace k]` and `[BorelSpace k]`. The declarations `D23`, `D24`, and `D26` explicitly omit these two measurable-space assumptions.
+**Lemma 1.1** (Comparison of valuation and \(p\)-adic norm).: Let \(p\) be a prime, and let \(v_p\) be the multiplicative valuation on \(\mathbb{Q}_p\). For \(x,y\in\mathbb{Q}_p\),
+\[
+v_p(x)<v_p(y)
+\quad\Longleftrightarrow\quad
+\lVert x\rVert_p<\lVert y\rVert_p,
+\]
+where \(\lVert\cdot\rVert_p\) is the usual \(p\)-adic norm.
 
-No type appearing in the statements is forced to lie specifically in `Type`; the arbitrary index types are universe-polymorphic. The only concrete fields occurring are the `p`-adic fields `ℚ_[p]`.
+*Proof.* The valuation \(v_p\) is equivalent to the standard multiplicative \(p\)-adic valuation `Padic.mulValuation`. For \(x=0\) or \(y=0\), both inequalities reduce immediately using \(v_p(0)=0\) and \(\lVert0\rVert_p=0\). For nonzero \(x\), write \(x=p^a u\) with \(a\in\mathbb{Z}\) and \(u\in\mathbb{Z}_p^\times\). Then the standard multiplicative valuation and the usual \(p\)-adic norm both equal \(p^{-a}\). The same holds for \(y\). Hence, in the nonzero case, the two strict inequalities are literally the same inequality between powers of \(p\), so they are equivalent. ∎
 
-## D1. `GlobalTheory.SplitWeil.Model.padic_lt`
+**Lemma 1.2** (Valuation topology on \(\mathbb{Q}_p\)).: For every prime \(p\), the valuation on \(\mathbb{Q}_p\) defines its topology.
 
-For a prime `p` and for `x, y ∈ ℚ_[p]`, the strict inequality of valuations is equivalent to the strict inequality of norms:
+*Proof.* A basis of neighborhoods of \(0\) for the valuation topology is given by sets \(\{x:v_p(x)<\gamma\}\). By Lemma 1.1, these coincide with norm balls \(\{x:\lVert x\rVert_p<\varepsilon\}\). Hence the valuation topology and the \(p\)-adic norm topology agree. ∎
 
-$$
-\operatorname{valuation}_{\mathbb Q_p}(x) < \operatorname{valuation}_{\mathbb Q_p}(y)
-\iff
-\|x\| < \|y\|.
-$$
+**Theorem 1.3** (\(\mathbb{Q}_p\) is a nonarchimedean local field).: For every prime \(p\), the field \(\mathbb{Q}_p\) is a nonarchimedean local field.
 
-The proof first replaces the given valuation by `Padic.mulValuation` using the equivalence of valuations. It splits into the cases where `x` or `y` is zero. In the nonzero case, it rewrites both norms using `Padic.norm_eq_zpow_neg_valuation` and uses the fact that the base `p` satisfies `1 < p` (from primality) to compare powers. After simplifying `Padic.mulValuation`, the comparison reduces to the corresponding comparison of inverse valuations.
+*Proof.* This is the standard fact that \(\mathbb{Q}_p\) is complete with respect to a discrete nonarchimedean valuation, has finite residue field, and is locally compact. The preceding valuation-topology result supplies the required compatibility between valuation and topology. ∎
 
-## D2. `GlobalTheory.SplitWeil.Model.padic_valTop`
+## 2. Topology of a nonarchimedean local field
 
-For a prime `p`, the topology on `ℚ_[p]` is a valuative topology:
+**Theorem 2.1** (Second countability and Hausdorffness).: Let \(k\) be a nonarchimedean local field. Then \(k\) is second countable and Hausdorff.
 
-$$
-\operatorname{IsValuativeTopology}(\mathbb Q_p).
-$$
+*Proof.* The valuation gives \(k\) the structure of a proper metric space. A proper metric space is second countable. Hausdorffness is part of the topological field structure. ∎
 
-The proof uses the criterion for a valuative topology at zero. For the first direction, starting from a metric neighborhood of zero of radius `ε`, one chooses `y` with `0 < ‖y‖ < ε`; setting `γ = valuation(y)`, D1 shows that every `z` with `valuation(z) < γ` satisfies `‖z‖ < ε`. For the converse, given a value `γ`, surjectivity of the valuation gives `y` with `valuation(y)=γ` and `y≠0`; taking the metric radius `‖y‖`, D1 again gives the required implication.
+**Lemma 2.2** (The valuation ring is open).: Let \(k\) be a nonarchimedean local field. The valuation ring \(\mathcal{O}\) is open in \(k\).
 
-## D3. `GlobalTheory.SplitWeil.Model.padic_localField`
+*Proof.* This is a standard property of the valuation topology: the valuation ring is a neighborhood of \(0\), and translation makes it open everywhere. ∎
 
-For a prime `p`, the `p`-adic field is a nonarchimedean local field:
+**Lemma 2.3** (The valuation ring is compact).: Let \(k\) be a nonarchimedean local field. The valuation ring \(\mathcal{O}\) is compact.
 
-$$
-\operatorname{IsNonarchimedeanLocalField}(\mathbb Q_p).
-$$
+*Proof.* In a nonarchimedean local field the closed unit ball \(\mathcal{O}\) is compact. This is the usual compactness of the ring of integers of a local field. ∎
 
-The proof installs the instance by combining the already known structure with the valuative-topology result `padic_valTop p` from D2.
+**Lemma 2.4** (Noncompactness).: Let \(k\) be a nonarchimedean local field. Then \(k\) is not compact.
 
-## D4. `GlobalTheory.SplitWeil.Model.secondCountable_and_t2_local_field`
+*Proof.* The field \(k\) is a nontrivial normed vector space over itself. Its norm is unbounded, so it cannot be compact. ∎
 
-Under the ambient assumptions on `k`, the topology on `k` is second-countable and Hausdorff:
+## 3. Normalized absolute value and Haar measure
 
-$$
-\operatorname{SecondCountableTopology}(k) \land \operatorname{T2Space}(k).
-$$
+**Lemma 3.1** (Positivity).: For every unit \(u\in k^\times\), one has \(N_k(u)>0\).
 
-The proof uses the right uniform structure coming from the topological additive group. It installs a rank-one instance for the valuation `Valued.v` by choosing a rank-one embedding and composing it with the embedding of the value group, preserving strict monotonicity. This gives a proper space structure on `k` via the nontrivially normed weakly locally compact field result. Finally, properness gives second countability, and the Hausdorff instance is inferred.
+*Proof.* The normalized absolute value is positive on \(k^\times\) by construction as the modulus character of the additive Haar measure. ∎
 
-## D5. `GlobalTheory.SplitWeil.Model.nabs_pos`
+**Lemma 3.2** (Multiplicativity).: For all \(u,w\in k^\times\),
+\[
+N_k(uw)=N_k(u)N_k(w).
+\]
 
-For every unit `x ∈ kˣ`,
+*Proof.* The modulus of a Haar measure multiplies under composition of scaling maps. ∎
 
-$$
-0 < \operatorname{nabs}_k(x).
-$$
+**Lemma 3.3** (Normalization at the identity).: One has \(N_k(1)=1\).
 
-The proof unfolds `nabs` and uses positivity of the distributive Haar character.
+*Proof.* Scaling by the identity does not change an additive Haar measure. ∎
 
-## D6. `GlobalTheory.SplitWeil.Model.nabs_mul`
+**Lemma 3.4** (Congruence).: If \(u=u'\) in \(k^\times\), then \(N_k(u)=N_k(u')\).
 
-For every `x, y ∈ kˣ`,
+*Proof.* This is immediate from the fact that \(N_k\) is a function on \(k^\times\). ∎
 
-$$
-\operatorname{nabs}_k(xy)
+A measure \(\nu\) on \(k\) is called a unit-volume Haar measure if it is an additive Haar measure and \(\nu(\mathcal{O})=1\).
+
+**Theorem 3.5** (Existence of a unit-volume Haar measure).: Let \(k\) be a nonarchimedean local field. There exists an additive Haar measure \(\nu\) on \(k\) with \(\nu(\mathcal{O})=1\).
+
+*Proof.* By Lemma 2.3, \(\mathcal{O}\) is compact, and by Lemma 2.2 it is open. Hence it is a compact open set with nonempty interior. Starting from any additive Haar measure and normalizing by the finite positive measure of \(\mathcal{O}\) gives a unit-volume Haar measure. ∎
+
+**Theorem 3.6** (Scaling of the valuation ring).: Let \(\nu\) be a unit-volume Haar measure on \(k\), and let \(u\in k^\times\). Then
+\[
+\nu(u\mathcal{O})=N_k(u),
+\]
+where the positive real number \(N_k(u)\) is identified with its image in the extended nonnegative reals.
+
+*Proof.* By definition, \(N_k(u)\) is the factor by which the additive Haar measure \(\nu\) scales under multiplication by \(u\). Thus \(\nu(u\mathcal{O})=N_k(u)\nu(\mathcal{O})\). Since \(\nu(\mathcal{O})=1\), the claim follows. ∎
+
+**Lemma 3.7** (Contraction on the valuation ring).: If \(u\in k^\times\) and \(v(u)\le 1\), then \(N_k(u)\le 1\).
+
+*Proof.* The condition \(v(u)\le 1\) means \(u\in\mathcal{O}\). Hence \(u\mathcal{O}\subseteq\mathcal{O}\). By monotonicity of the measure,
+\[
+\nu(u\mathcal{O})\le \nu(\mathcal{O})=1.
+\]
+Using Theorem 3.6, we get \(N_k(u)\le 1\). ∎
+
+For finite sets \(m,n\), let \(\nu_{m,n}\) be the product measure on the matrix space \(k^{m\times n}\) obtained from a measure \(\nu\) on \(k\).
+
+**Theorem 3.8** (Measure of integral matrices).: Let \(\nu\) be a unit-volume Haar measure on \(k\). For finite sets \(m,n\),
+\[
+\nu_{m,n}\bigl(\{X\in k^{m\times n}:\ X_{ij}\in\mathcal{O}\text{ for all }i,j\}\bigr)=1.
+\]
+
+*Proof.* The set of matrices with all entries in \(\mathcal{O}\) is the product of the copies of \(\mathcal{O}\) over the finite index set \(m\times n\). By definition of the product measure, its measure is the product of the measures \(\nu(\mathcal{O})\), each equal to \(1\). ∎
+
+## 4. Schwartz–Bruhat functions and the matrix action
+
+For a topological space \(X\), let \(\mathcal{S}(X)\) be the complex vector space of locally constant functions \(X\to\mathbb{C}\) with compact support. For matrix spaces \(k^{J\times I}\), we use the product topology.
+
+**Lemma 4.1** (Indicator of the valuation ring).: The function \(1_{\mathcal{O}}:k\to\mathbb{C}\) that equals \(1\) on \(\mathcal{O}\) and \(0\) outside \(\mathcal{O}\) belongs to \(\mathcal{S}(k)\).
+
+*Proof.* By Lemmas 2.2 and 2.3, \(\mathcal{O}\) is clopen and compact. The indicator of a clopen set is locally constant, and its support is \(\mathcal{O}\), which is compact. Hence it lies in \(\mathcal{S}(k)\). ∎
+
+Let \(I,J\) be finite sets. For a multiplicative character \(\mu:k^\times\to\mathbb{C}^\times\), elements \(g\in GL_I(k)\), \(h\in GL_J(k)\), and a function \(\Phi:k^{J\times I}\to\mathbb{C}\), define the operator \(T_\mu(g,h)\) by
+\[
+(T_\mu(g,h)\Phi)(X)
 =
-\operatorname{nabs}_k(x)\operatorname{nabs}_k(y).
-$$
+\mu(\det g)\,\mu(\det h)^{-1}\,
+N_k(\det g)^{|J|/2}\,
+N_k(\det h)^{-|I|/2}\,
+\Phi(h^{-1}Xg).
+\]
+Here the values of \(\mu\) and the positive real powers of \(N_k\) are embedded in \(\mathbb{C}\) in the evident way.
 
-The proof is a direct simplification using the multiplicativity of the distributive Haar character.
+**Lemma 4.2** (Identity).: For every \(\Phi:k^{J\times I}\to\mathbb{C}\),
+\[
+T_\mu(1,1)\Phi=\Phi.
+\]
 
-## D7. `GlobalTheory.SplitWeil.Model.nabs_one`
+*Proof.* The determinants of the identity matrices are \(1\), and \(N_k(1)=1\) by Lemma 3.3. Also \(1^{-1}X1=X\). ∎
 
-One has
-
-$$
-\operatorname{nabs}_k(1)=1.
-$$
-
-The proof is by simplification from the definition of `nabs`.
-
-## D8. `GlobalTheory.SplitWeil.Model.om_one`
-
-Let `a` and `b` be implicit finite index types with decidable equality. Let `μ : kˣ →* ℂˣ` be a multiplicative character, and let `Φ` be a complex-valued function on matrices of shape `b × a` over `k`. Then
-
-$$
-\operatorname{om}_\mu(1_{GL_a(k)},1_{GL_b(k)})(\Phi)=\Phi.
-$$
-
-The proof uses function extensionality on a matrix variable and simplifies the definition of `om`: the determinants of the identity matrices are `1`, `μ(1)=1`, D7 gives `nabs_k(1)=1`, and the matrix transformation by the identity is the identity.
-
-## D9. `GlobalTheory.SplitWeil.Model.om_mul`
-
-Let `a` and `b` be implicit finite index types with decidable equality. For a multiplicative character `μ : kˣ →* ℂˣ`, matrices `g,g' ∈ GL_a(k)` and `h,h' ∈ GL_b(k)`, and a complex-valued function `Φ` on `b × a` matrices,
-
-$$
-\operatorname{om}_\mu(g g', h h')(\Phi)
+**Lemma 4.3** (Composition law).: For \(g,g'\in GL_I(k)\), \(h,h'\in GL_J(k)\), and every \(\Phi\),
+\[
+T_\mu(gg',hh')\Phi
 =
-\operatorname{om}_\mu(g,h)\bigl(\operatorname{om}_\mu(g',h')(\Phi)\bigr).
-$$
+T_\mu(g,h)\bigl(T_\mu(g',h')\Phi\bigr).
+\]
+In words, as operators on functions, applying first the operator for \((g',h')\) and then the operator for \((g,h)\) gives the operator for \((gg',hh')\).
 
-The proof applies function extensionality. It simplifies `om` using multiplicativity of determinants, the product formula `map_mul` for `μ`, D6 for `nabs`, and D5 for positivity needed to combine real powers. It also rewrites the inverse of a product and uses associativity of matrix multiplication. The remaining scalar identity is closed by ring arithmetic.
-
-## D10. `GlobalTheory.SplitWeil.Model.not_hasConductor_one`
-
-For every unit `c ∈ kˣ`, the trivial additive character
-
-$$
-1 : k \to \mathbb T
-$$
-
-does not have conductor `c`:
-
-$$
-\neg \operatorname{HasConductor}(1,c).
-$$
-
-The proof assumes that `c` is a conductor. Since the valuation is nontrivial, choose `r` with positive valuation and `valuation(r) < 1`. Applying the conductor condition to `x = c/r`, the left-hand side is automatic because the character is trivial, so one obtains
-
-$$
-\operatorname{valuation}(c/r) \le \operatorname{valuation}(c).
-$$
-
-Rewriting this and multiplying by the positive value `valuation(r)` gives
-
-$$
-\operatorname{valuation}(c) \le \operatorname{valuation}(c)\operatorname{valuation}(r).
-$$
-
-But `valuation(r)<1` and `valuation(c)>0` imply
-
-$$
-\operatorname{valuation}(c)\operatorname{valuation}(r)
-<
-\operatorname{valuation}(c),
-$$
-
-a contradiction.
-
-## D11. `GlobalTheory.SplitWeil.Model.ratCircle`
-
-This is the additive homomorphism
-
-$$
-\operatorname{ratCircle} :
-\operatorname{AddCircle}(1:\mathbb Q)
-\longrightarrow
-\operatorname{AddCircle}(1:\mathbb R),
-$$
-
-where `AddCircle (1 : ℚ)` is `ℚ/ℤ` and `AddCircle (1 : ℝ)` is `ℝ/ℤ`. It is the map induced by the cast of rationals into the reals. Concretely, it sends the class modulo `ℤ` of a rational number `q` to the class modulo `ℤ` of the real number `q`. It is a well-defined additive monoid homomorphism because the image of the integer subgroup is contained in the integer subgroup.
-
-## D12. `GlobalTheory.SplitWeil.Model.ratCircle_eq_zero`
-
-For every `x ∈ AddCircle(1:ℚ)`, if
-
-$$
-\operatorname{ratCircle}(x)=0
-$$
-
-in `AddCircle(1:ℝ)`, then
-
-$$
-x=0
-$$
-
-in `AddCircle(1:ℚ)`.
-
-The proof inducts on a quotient representative `q : ℚ`. The hypothesis says that the class of the real number `q` in `ℝ/ℤ` is zero, so there is an integer `n` with `q = n` in `ℝ`. Rational cast injectivity then gives `q = n` in `ℚ`, and hence the original class of `q` in `ℚ/ℤ` is zero.
-
-## D13. `GlobalTheory.SplitWeil.Model.exists_hasConductor`
-
-There exists an additive character `ψ : k → Circle` whose conductor is the unit `1`:
-
-$$
-\exists \psi,\ \operatorname{HasConductor}(\psi,1).
-$$
-
-The proof chooses `t` with valuation equal to the inverse of a uniformizer, so that `valuation(t) > 1`. Let `O = 𝒪[k]` be viewed as an additive subgroup of `k`. Then the class of `t` in `k/O` is nonzero. By the standard existence of characters on a quotient, choose a character of `k/O` to `ℚ/ℤ` that is nonzero at the class of `t`. Composing the quotient map, this character, `ratCircle`, and the identification of `ℝ/ℤ` with the unit circle gives an additive character `ψ`.
-
-To prove `HasConductor(ψ,1)`, one must show for every `x` that `ψ` annihilates all `y` with `valuation(y) ≤ valuation(x)` exactly when `valuation(x) ≤ 1`. In the forward direction, if `valuation(x) > 1`, then the chosen `t` lies in the relevant valuation range, so `ψ(t)=1`; but the character on the quotient was chosen nonzero at `t`, and D12 shows this nonzero quotient value remains nonzero in `ℝ/ℤ`, a contradiction. In the backward direction, if `valuation(x) ≤ 1`, then every `y` with `valuation(y) ≤ valuation(x)` lies in `O`, so its image in `k/O` is zero and hence `ψ(y)=1`.
-
-## D14. `GlobalTheory.SplitWeil.Model.KOne_le_KO`
-
-For an explicit finite index type `n` with decidable equality, the subgroup `KOne k n` of `GL_n(k)` is contained in `KO k n`:
-
-$$
-\operatorname{KOne}(k,n) \le \operatorname{KO}(k,n).
-$$
-
-The proof uses the general fact that the image of a kernel under a group map is contained in the range of that same map. Here `KOne` is the image under `GL_n(𝒪[k]) → GL_n(k)` of the kernel of reduction modulo the maximal ideal, while `KO` is the range of the same map.
-
-## D15. `GlobalTheory.SplitWeil.Model.IsUnram.isTame`
-
-Let `μ : kˣ →* ℂˣ` be an implicit multiplicative character. If `μ` is unramified,
-
-$$
-\operatorname{IsUnram}(\mu),
-$$
-
-then `μ` is tame,
-
-$$
-\operatorname{IsTame}(\mu).
-$$
-
-The proof takes `x ∈ kˣ` with `valuation(x-1)<1`. Since `x = 1 + (x-1)`, the standard property of the valuation gives `valuation(x)=1`. Applying the hypothesis that `μ` is unramified at this unit `x` gives `μ(x)=1`, which is precisely tameness.
-
-## D16. `GlobalTheory.SplitWeil.Model.isOpen_int`
-
-The ring of integers is open in `k`:
-
-$$
-\operatorname{IsOpen}(\mathcal O_k).
-$$
-
-The proof is the standard result `Valuation.isOpen_integer`.
-
-## D17. `GlobalTheory.SplitWeil.Model.isCompact_int`
-
-The ring of integers is compact:
-
-$$
-\operatorname{IsCompact}(\mathcal O_k).
-$$
-
-The proof uses the standard result that the closed unit ball in a nonarchimedean local field is compact.
-
-## D18. `GlobalTheory.SplitWeil.Model.exists_isUnitVol`
-
-With the additional measurable-space and Borel-space assumptions on `k`, there exists a measure `ν` on `k` such that `ν` is an additive Haar measure and
-
-$$
-\nu(\mathcal O_k)=1.
-$$
-
-Equivalently,
-
-$$
-\exists \nu,\ \operatorname{IsUnitVol}(\nu).
-$$
-
-The proof forms the positive compact set whose underlying compact set is `𝒪[k]`, using D17 for compactness. D16 shows that `𝒪[k]` is open, so its interior is itself, and it contains `0`, giving nonempty interior. Taking the additive Haar measure associated to this positive compact set gives an additive Haar measure. The standard self-normalization property of that Haar measure gives measure `1` on the chosen compact set, hence on `𝒪[k]`.
-
-## D19. `GlobalTheory.SplitWeil.Model.nabs_vol`
-
-With the additional measurable-space and Borel-space assumptions on `k`, let `ν` be a measure on `k` satisfying `IsUnitVol(ν)`, and let `x ∈ kˣ`. Then
-
-$$
-\nu(x\cdot \mathcal O_k)
-=
-\operatorname{ENNReal.ofReal}(\operatorname{nabs}_k(x)).
-$$
-
-The proof uses that `ν` is an additive Haar measure from the hypothesis `IsUnitVol(ν)`. It obtains second countability and Hausdorffness from D4. The scaling law for an additive Haar measure under multiplication by the unit `x` expresses the measure of `x·𝒪[k]` as the distributive Haar character times the measure of `𝒪[k]`. The normalization `ν(𝒪[k])=1` from `IsUnitVol` then gives the formula, and the definition of `nabs` identifies the factor with `ENNReal.ofReal (nabs k x)`.
-
-## D20. `GlobalTheory.SplitWeil.Model.nabs_le_one`
-
-With the additional measurable-space and Borel-space assumptions on `k`, let `x ∈ kˣ` satisfy
-
-$$
-\operatorname{valuation}(x) \le 1.
-$$
-
-Then
-
-$$
-\operatorname{nabs}_k(x) \le 1.
-$$
-
-The proof first obtains a unit-volume Haar measure `ν` from D18. Since `valuation(x) ≤ 1`, multiplication by `x` sends `𝒪[k]` into `𝒪[k]`, so
-
-$$
-x\cdot \mathcal O_k \subseteq \mathcal O_k.
-$$
-
-By monotonicity of measure,
-
-$$
-\nu(x\cdot \mathcal O_k) \le \nu(\mathcal O_k).
-$$
-
-Using D19 for the left side and `ν(𝒪[k])=1` for the right side gives
-
-$$
-\operatorname{ENNReal.ofReal}(\operatorname{nabs}_k(x)) \le 1.
-$$
-
-The extended-nonnegative-real inequality is then converted to the real inequality `nabs_k(x) ≤ 1`.
-
-## D21. `GlobalTheory.SplitWeil.Model.volM_int`
-
-With the additional measurable-space and Borel-space assumptions on `k`, let `ν` satisfy `IsUnitVol(ν)`. For explicit finite index types `m` and `n`, the product measure `volM ν m n` of the set of matrices all of whose entries lie in `𝒪[k]` equals `1`:
-
-$$
-\operatorname{volM}(\nu,m,n)
-\bigl(\{X : \operatorname{Matrix}_{m\times n}(k)
-\mid \forall i,j,\ X_{ij}\in \mathcal O_k\}\bigr)
-=1.
-$$
-
-The proof uses that `ν` is an additive Haar measure and obtains second countability and Hausdorffness from D4. It identifies the set of matrices with all entries in `𝒪[k]` with the product set
-
-$$
-\prod_{i\in m}\prod_{j\in n}\mathcal O_k.
-$$
-
-Applying the product-measure formula twice reduces the measure to a finite product of factors `ν(𝒪[k])`. Each factor equals `1` by the unit-volume hypothesis, so the total product is `1`.
-
-## D22. `GlobalTheory.SplitWeil.Model.measurableEmbedding_val`
-
-With the additional measurable-space and Borel-space assumptions on `k`, for an explicit finite index type `n` with decidable equality, the coercion map
-
-$$
-GL_n(k)\to \operatorname{Matrix}_{n\times n}(k),\qquad g\mapsto g_{\mathrm{val}}
-$$
-
-is a measurable embedding.
-
-The proof obtains second countability and Hausdorffness from D4. It uses the characterization of measurable embeddings by injectivity and comap equality. The coercion is injective because it is the underlying map of the subtype `GL_n(k)`. The range of the coercion is exactly the set of matrices with nonzero determinant:
-
-$$
-\{X : \operatorname{Matrix}_{n\times n}(k) \mid \det X \ne 0\}.
-$$
-
-The determinant is continuous, and the set of matrices with nonzero determinant is open, hence Borel. The Borel structure on matrices is the product Borel structure, so the range is measurable and the required measurable-embedding condition follows.
-
-## D23. `GlobalTheory.SplitWeil.Model.indicator_mem_SB`
-
-With the measurable-space and Borel-space assumptions omitted, the indicator function of `𝒪[k]` taking the value `1` on `𝒪[k]` and `0` outside belongs to the Schwartz–Bruhat space:
-
-$$
-\mathbf 1_{\mathcal O_k} \in \operatorname{SB}(k).
-$$
-
-The proof uses D4 to obtain the Hausdorff property, and D16 and D17 to show that `𝒪[k]` is clopen: it is open by D16 and closed because it is compact by D17 in a Hausdorff space. The indicator of a clopen set with constant value `1` is locally constant. Its support is contained in the compact set `𝒪[k]`, so it has compact support. Hence it lies in `SB(k)`.
-
-## D24. `GlobalTheory.SplitWeil.Model.noncompact`
-
-With the measurable-space and Borel-space assumptions omitted, the space `k` is noncompact:
-
-$$
-\operatorname{NoncompactSpace}(k).
-$$
-
-The proof repeats the rank-one setup for the valuation used in D4: it installs the right uniform structure, the uniform additive group structure, and a rank-one instance for `Valued.v` by composing a chosen rank-one embedding with the value-group embedding. It then applies the standard fact that a nontrivially normed vector space over itself, here `k` as a normed space over `k`, is noncompact.
-
-## D25. `GlobalTheory.SplitWeil.Model.not_isSelfDual_one`
-
-With the additional measurable-space and Borel-space assumptions on `k`, for every measure `ν` on `k`, the trivial additive character
-
-$$
-1 : k \to \mathbb T
-$$
-
-is not self-dual with respect to `ν`:
-
-$$
-\neg \operatorname{IsSelfDual}(1,\nu).
-$$
-
-The proof assumes self-duality. Then `ν` is an additive Haar measure and Fourier inversion holds for every function in `SB(k)`. D4 supplies second countability and Hausdorffness, and D24 gives noncompactness. The proof applies the inversion identity to the indicator function of `𝒪[k]`, which lies in `SB(k)` by D23. Since the character is trivial and `0 ∈ 𝒪[k]`, the right side is `1`. On the left side, the inner integral is a constant over the whole noncompact additive group; using the standard fact that a left-invariant Haar measure has zero real total mass on a noncompact group, the iterated integral simplifies to `0`. Thus the identity would force `0=1`, a contradiction.
-
-## D26. `GlobalTheory.SplitWeil.Model.om_mem_SB`
-
-With the measurable-space and Borel-space assumptions omitted, let `a` and `b` be implicit finite index types with decidable equality. Let `μ : kˣ →* ℂˣ`, let `g ∈ GL_a(k)`, let `h ∈ GL_b(k)`, let `Φ` be an implicit complex-valued function on `b × a` matrices over `k`, and assume
-
-$$
-\Phi \in \operatorname{SB}(\operatorname{Matrix}_{b\times a}(k)).
-$$
-
-Then
-
-$$
-\operatorname{om}_\mu(g,h)(\Phi)
-\in
-\operatorname{SB}(\operatorname{Matrix}_{b\times a}(k)).
-$$
-
-The proof defines a homeomorphism of the matrix space by
-
-$$
-X \mapsto h^{-1} X g.
-$$
-
-Its inverse is
-
-$$
-X \mapsto h X g^{-1},
-$$
-
-and the inverse identities follow from associativity of matrix multiplication and the unit inverse laws. The map is continuous because multiplication by fixed matrices is continuous. Since `Φ` is locally constant with compact support, the composition `Φ ∘ e` is also locally constant with compact support: local constancy is preserved by composition with a continuous map, and compact support is transported along a homeomorphism. The function `om μ g h Φ` is a constant complex scalar multiple of `Φ ∘ e`; since `SB` is a complex submodule, this scalar multiple again belongs to `SB`.
+*Proof.* The determinant and normalized absolute value are multiplicative, so the scalar factors multiply with exponents adding. For the matrix argument,
+\[
+(hh')^{-1}X(gg')=h'^{-1}h^{-1}Xgg'.
+\]
+This is obtained as a map on the argument \(X\) by first applying
+\[
+X\mapsto h^{-1}Xg
+\]
+and then applying
+\[
+Y\mapsto h'^{-1}Yg'
+\]
+to the output \(Y=h^{-1}Xg\). The resulting argument is exactly
+\[
+h'^{-1}h^{-1}Xgg'=(hh')^{-1}X(gg'),
+\]
+which is the matrix argument occurring in \(T_\mu(gg',hh')\Phi\). ∎
+
+**Lemma 4.4** (Preservation of the Schwartz–Bruhat space).: If \(\Phi\in\mathcal{S}(k^{J\times I})\), then
+\[
+T_\mu(g,h)\Phi\in\mathcal{S}(k^{J\times I}).
+\]
+
+*Proof.* The map \(X\mapsto h^{-1}Xg\) is a homeomorphism of \(k^{J\times I}\) with inverse \(X\mapsto hXg^{-1}\). Composition with a locally constant compactly supported function preserves local constancy and compact support. Multiplication by a nonzero scalar also preserves these properties. ∎
+
+## 5. Additive characters and conductors
+
+An additive character is a continuous homomorphism \(\psi:k\to S^1\). For \(c\in k^\times\), say that \(\psi\) has conductor \(c\) if for every \(x\in k\),
+\[
+\bigl(\forall y\in k,\ v(y)\le v(x)\Rightarrow \psi(y)=1\bigr)
+\quad\Longleftrightarrow\quad
+v(x)\le v(c).
+\]
+In particular, conductor \(1\) means that the largest ideal on which \(\psi\) is trivial is exactly \(\mathcal{O}\).
+
+**Lemma 5.1** (Rational circle map).: The natural map
+\[
+\iota:\mathbb{Q}/\mathbb{Z}\longrightarrow\mathbb{R}/\mathbb{Z}
+\]
+induced by the inclusion \(\mathbb{Q}\subset\mathbb{R}\) is injective.
+
+*Proof.* If \(q+\mathbb{Z}\in\mathbb{Q}/\mathbb{Z}\) maps to \(0\) in \(\mathbb{R}/\mathbb{Z}\), then \(q\in\mathbb{Z}\), so \(q+\mathbb{Z}=0\). ∎
+
+**Lemma 5.2** (The trivial character has no conductor).: Let \(c\in k^\times\). The trivial additive character \(1:k\to S^1\) does not have conductor \(c\).
+
+*Proof.* Since the valuation is nontrivial, choose \(r\in k^\times\) with \(0<v(r)<1\). Suppose the trivial character had conductor \(c\). Taking \(x=c/r\), the condition \(\forall y,\ v(y)\le v(x)\Rightarrow 1(y)=1\) is automatic, so the conductor condition would give \(v(c/r)\le v(c)\). But
+\[
+v(c/r)=v(c)v(r)^{-1}>v(c),
+\]
+because \(v(r)<1\) and \(v(c)>0\). Contradiction. ∎
+
+**Theorem 5.3** (Existence of a conductor-one character).: There exists an additive character \(\psi:k\to S^1\) with conductor \(1\).
+
+*Proof.* Choose an element \(t\) whose valuation is the smallest value greater than \(1\); equivalently, take \(t\) to be the inverse of a uniformizer. Then \(t\notin\mathcal{O}\), so its class in \(k/\mathcal{O}\) is nonzero. Choose a character of the additive quotient \(k/\mathcal{O}\) that is nontrivial on this class, and compose it with the rational circle map \(\iota\) of Lemma 5.1. This gives an additive character \(\psi\) of \(k\) which is trivial on \(\mathcal{O}\) and nontrivial at \(t\). If \(v(x)\le 1\), then every \(y\) with \(v(y)\le v(x)\) lies in \(\mathcal{O}\), so \(\psi(y)=1\). If \(v(x)>1\), then \(v(t)\le v(x)\) and \(\psi(t)\ne1\), so the left-hand condition fails. Thus the conductor condition holds with \(c=1\). ∎
+
+## 6. Congruence subgroups and ramification
+
+Let \(I\) be a finite set. Let \(K^0_I\) be the image of \(GL_I(\mathcal{O})\) in \(GL_I(k)\) under the natural inclusion. Let \(K^1_I\) be the image of the kernel of the reduction map
+\[
+GL_I(\mathcal{O})\longrightarrow GL_I(\kappa)
+\]
+under the same inclusion. Thus \(K^0_I\) is the maximal compact congruence subgroup of integral matrices, and \(K^1_I\) is the principal congruence subgroup of level \(1\).
+
+**Lemma 6.1** (Principal congruence subgroup containment).: For every finite set \(I\),
+\[
+K^1_I\le K^0_I.
+\]
+
+*Proof.* The kernel of the reduction map is contained in \(GL_I(\mathcal{O})\). Taking images under the inclusion \(GL_I(\mathcal{O})\hookrightarrow GL_I(k)\) gives \(K^1_I\le K^0_I\). ∎
+
+Let \(\mu:k^\times\to\mathbb{C}^\times\) be a multiplicative character. It is unramified if \(\mu(u)=1\) for every unit \(u\) with \(v(u)=1\). It is tame if \(\mu(u)=1\) for every \(u\) with \(v(u-1)<1\).
+
+**Lemma 6.2** (Unramified implies tame).: Every unramified multiplicative character is tame.
+
+*Proof.* Suppose \(v(u-1)<1\). Since \(v(1)=1\), the ultrametric property gives \(v(u)=1\). Unramifiedness then yields \(\mu(u)=1\). ∎
+
+## 7. Measurable embedding of the general linear group
+
+Assume \(k\) carries a measurable space compatible with its Borel structure. For a finite set \(I\), the general linear group \(GL_I(k)\) is the group of invertible \(I\times I\) matrices over \(k\).
+
+**Theorem 7.1** (Measurable embedding).: The map
+\[
+GL_I(k)\longrightarrow k^{I\times I},\qquad g\mapsto g,
+\]
+sending an invertible matrix to its underlying matrix, is a measurable embedding.
+
+*Proof.* The map is injective. Its image is the set of matrices with nonzero determinant, which is open in \(k^{I\times I}\). By Theorem 2.1, the topology is second countable and Hausdorff, so the Borel structure on the matrix space is the product Borel structure. Hence the map is a Borel isomorphism onto its open range, and therefore a measurable embedding. ∎
+
+## 8. Non-self-duality of the trivial character
+
+Let \(\psi:k\to S^1\) be an additive character. A measure \(\nu\) on \(k\) is self-dual for \(\psi\) if \(\nu\) is an additive Haar measure and for every \(f\in\mathcal{S}(k)\),
+\[
+\int_k\int_k f(x)\psi(xy)\,d\nu(x)\,d\nu(y)=f(0).
+\]
+
+**Theorem 8.1** (The trivial character is not self-dual).: For any measure \(\nu\) on \(k\), the trivial additive character is not self-dual for \(\nu\).
+
+*Proof.* If \(\nu\) is not an additive Haar measure, the claim is immediate from the definition. Suppose \(\nu\) is an additive Haar measure and the trivial character is self-dual. Take \(f=1_{\mathcal{O}}\), which lies in \(\mathcal{S}(k)\) by Lemma 4.1. For the trivial character, the inner integral
+\[
+\int_k 1_{\mathcal{O}}(x)\,d\nu(x)
+\]
+is a constant independent of \(y\). Since \(k\) is noncompact by Lemma 2.4, an additive Haar measure on \(k\) has infinite total mass, \(\nu(k)=\infty\). Under the complex-valued Bochner integral convention, the integral of a constant function over a space of infinite measure is \(0\), so the outer integral over \(k\) evaluates to \(0\), while the right-hand side is \(f(0)=1\), a contradiction. ∎

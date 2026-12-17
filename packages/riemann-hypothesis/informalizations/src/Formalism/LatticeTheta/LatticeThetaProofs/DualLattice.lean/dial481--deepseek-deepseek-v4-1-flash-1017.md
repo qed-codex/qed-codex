@@ -1,69 +1,79 @@
 ---
 module: "src/Formalism/LatticeTheta/LatticeThetaProofs/DualLattice.lean"
-declarations: ["Formalism.H.innerₗ_isSymm"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "0ebc7ddc367274baaaa5c4cd713ffb7b4d961266b79c7fe1294ce16885cebb26", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 5, "undecided": 1, "verified": 1, "wrong": 3}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a `noncomputable` section in the namespace `Formalism.H`. It uses a universe `u` and an ambient real inner product space $V : \mathrm{Type}\ u$, with assumptions `[NormedAddCommGroup V]` and `[InnerProductSpace ℝ V]`. For the declarations after D2, the additional assumption `[FiniteDimensional ℝ V]` is in force.
+This module develops the basic duality theory for lattices in a finite-dimensional real inner-product space. The main result is that the dual of the integer lattice spanned by a real basis is again the integer lattice spanned by the dual basis. The supporting facts are that the real inner product is symmetric and nondegenerate, that every discrete `IsZLattice` integer submodule (a discrete $\mathbb{Z}$-submodule whose $\mathbb{R}$-span is the whole space) admits a real basis whose integer span is the submodule, and conversely that the integer span of any real basis is a discrete `IsZLattice`.
 
-The symbol `innerₗ V` denotes the real bilinear form on $V$ induced by the real inner product. All spans occurring below are $\mathbb{Z}$-spans, while all bases are $\mathbb{R}$-bases. The module declares no new definitions, structures, or classes; all five declarations are theorems. The whole section is noncomputable.
+Throughout, \(V\) denotes a real inner-product space with its normed additive structure. For an integer submodule \(N\subseteq V\), define its dual lattice by
+\[
+N^*=\{v\in V:\langle v,n\rangle\in \mathbb Z \text{ for every } n\in N\}.
+\]
+This is again an integer submodule of \(V\). In the lattice statements, \(V\) is additionally finite-dimensional.
 
-For D3, the existential index type lies in the same universe `u` as $V$. For D4 and D5, the index type is universe-polymorphic (`Type*`).
+## Lemma: Symmetry of the Inner Product Form
 
-## D1. `Formalism.H.dualLattice_innerₗ_nondegenerate`
+The real inner-product form \(\langle\cdot,\cdot\rangle\) is symmetric:
+\[
+\langle x,y\rangle=\langle y,x\rangle
+\]
+for all \(x,y\in V\). This is the usual symmetry of a real inner product.
 
-For every real inner product space $V$ satisfying the ambient assumptions, without any finite-dimensionality assumption, the bilinear form `innerₗ V` is nondegenerate: it satisfies `LinearMap.BilinForm.Nondegenerate`. In ordinary terms, if a vector has zero inner product with every vector, then it is zero.
+## Lemma: Nondegeneracy of the Inner Product Form
 
-The proof uses the standard nondegeneracy criterion for a symmetric bilinear form, together with positivity of the real inner product, the symmetry `isSymm_inner`, and the fact that an inner product of a vector with itself is zero only for the zero vector. Equivalently, one may unfold nondegeneracy and evaluate the hypothesis at the vector itself. No earlier declaration of this module is used.
+The real inner-product form is nondegenerate: if a vector \(x\in V\) satisfies \(\langle x,y\rangle=0\) for every \(y\in V\), then \(x=0\). Indeed, taking \(y=x\) gives \(\langle x,x\rangle=0\), and positive definiteness of the real inner product forces \(x=0\). Since the form is symmetric, the same conclusion holds with the roles of the two variables exchanged.
 
-## D2. `Formalism.H.innerₗ_isSymm`
+## Theorem: A Discrete Z-Lattice Has a Real Basis Adapted to It
 
-For every real inner product space $V$ satisfying the ambient assumptions, again without finite-dimensionality, the bilinear form `innerₗ V` is symmetric: it satisfies `LinearMap.BilinForm.IsSymm`. Concretely, for all $x,y \in V$, the inner product of $x$ with $y$ equals the inner product of $y$ with $x$.
+Let \(\Lambda\subseteq V\) be an integer submodule. Assume that \(\Lambda\) is discrete in the subspace topology and satisfies the imported Z-lattice condition `IsZLattice`. Then there exist a finite index set \(J\), a real basis \(\{e_j\}_{j\in J}\) of \(V\), and an equality of integer submodules
+\[
+\Lambda=\operatorname{span}_{\mathbb Z}\{e_j:j\in J\}.
+\]
+Equivalently, every vector of \(\Lambda\) is a finite integer linear combination of the basis vectors, and every such combination lies in \(\Lambda\).
 
-The proof unfolds the definition of `innerₗ V` and applies commutativity of the real inner product, `real_inner_comm`. No earlier declaration of this module is used.
+The proof uses the `IsZLattice` hypothesis to obtain a finite integer basis of \(\Lambda\) and to promote it to a real basis of \(V\). The discreteness of \(\Lambda\) is part of the lattice hypotheses ensuring that this integer basis gives the subspace topology on \(\Lambda\). The resulting real basis has the stated integer span.
 
-## D3. `Formalism.H.exists_basis_span_eq`
+## Theorem: Integer Spans of Real Bases Are Discrete Z-Lattices
 
-Let $V$ be a finite-dimensional real inner product space satisfying the ambient assumptions. Let $\Lambda$ be a $\mathbb{Z}$-submodule of $V$. Assume that $\Lambda$ has discrete topology and that it is an $\mathbb{R}$-$\mathbb{Z}$-lattice, i.e. `DiscreteTopology Λ` and `IsZLattice ℝ Λ` hold.
+Let \(L\subseteq V\) be an integer submodule, let \(I\) be a finite index set, and let \(\{b_i\}_{i\in I}\) be a real basis of \(V\). Suppose
+\[
+L=\operatorname{span}_{\mathbb Z}\{b_i:i\in I\}.
+\]
+Then \(L\) is discrete in the subspace topology. Moreover, under this discreteness, \(L\) satisfies the imported Z-lattice condition `IsZLattice`.
 
-Then there exists a type $\iota$ in the same universe `u` as $V$, equipped with a `Fintype` instance and a `DecidableEq` instance, and there exists an $\mathbb{R}$-basis $e$ of $V$ indexed by $\iota$, such that the $\mathbb{Z}$-span of the range of $e$ is exactly $\Lambda$. In symbols, the conclusion is that there are $\iota$, finite and decidable equality, and a basis $e : \mathrm{Basis}(\iota,\mathbb{R},V)$ with
+For discreteness, use the basis \(\{b_i\}\) to identify \(V\) linearly and homeomorphically with \(\mathbb R^I\). Under this identification, \(L\) corresponds to \(\mathbb Z^I\), which is discrete; hence \(L\) is discrete. The second assertion is the corresponding Z-lattice instance: because \(L\) is the integer span of a real basis, it has full real span and, together with discreteness, satisfies `IsZLattice`.
 
-$$
-\operatorname{span}_{\mathbb{Z}}(\operatorname{range} e)=\Lambda.
-$$
+## Theorem: Dual of a Basis-Generated Lattice
 
-The proof is classical. It chooses a free $\mathbb{Z}$-basis index type for $\Lambda$, infers finiteness and decidable equality for that index type, chooses a $\mathbb{Z}$-basis of $\Lambda$, converts it to an $\mathbb{R}$-basis of $V$ using `Module.Basis.ofZLatticeBasis`, and uses `Module.Basis.ofZLatticeBasis_span` to prove that the $\mathbb{Z}$-span of the resulting real basis is $\Lambda$. No earlier declaration of this module is used.
+Let \(I\) be a finite index set, let \(\{e_i\}_{i\in I}\) be a real basis of \(V\), and set
+\[
+\Gamma=\operatorname{span}_{\mathbb Z}\{e_i:i\in I\}.
+\]
+Let \(\{f_i\}_{i\in I}\) be the basis dual to \(\{e_i\}\) with respect to the inner product, characterized by
+\[
+\langle e_i,f_j\rangle=\delta_{ij}
+\]
+for all \(i,j\in I\). Such a dual basis exists because the inner product is nondegenerate and \(V\) is finite-dimensional. Then
+\[
+\Gamma^*=\operatorname{span}_{\mathbb Z}\{f_i:i\in I\}.
+\]
 
-## D4. `Formalism.H.isLattice_of_eq_span`
+Indeed, if \(m=\sum_i n_i e_i\in \Gamma\) with \(n_i\in\mathbb Z\), then
+\[
+\langle m,f_j\rangle=n_j\in\mathbb Z
+\]
+for every \(j\), so each \(f_j\) lies in \(\Gamma^*\), and therefore the integer span of the \(f_j\) is contained in \(\Gamma^*\).
 
-Let $V$ be a finite-dimensional real inner product space satisfying the ambient assumptions. Let $\iota$ be any type with a `Fintype` instance, and let $e$ be an $\mathbb{R}$-basis of $V$ indexed by $\iota$. Let $L$ be a $\mathbb{Z}$-submodule of $V$. Assume that
-
-$$
-L=\operatorname{span}_{\mathbb{Z}}(\operatorname{range} e).
-$$
-
-Then $L$ has discrete topology, and moreover, for any discreteness instance on $L$, it is an $\mathbb{R}$-$\mathbb{Z}$-lattice. The conclusion is the conjunction of `DiscreteTopology L` and the conditional statement that `IsZLattice ℝ L` holds under an arbitrary instance `[DiscreteTopology L]`.
-
-The proof substitutes the equality, so $L$ becomes the $\mathbb{Z}$-span of the range of the finite real basis $e$. The first component is then obtained by typeclass inference: such a $\mathbb{Z}$-span has discrete topology. After introducing an arbitrary discreteness instance, the second component is also obtained by typeclass inference, giving `IsZLattice ℝ L`. No earlier declaration of this module is used.
-
-## D5. `Formalism.H.dualLattice_dual_span_eq`
-
-Let $V$ be a finite-dimensional real inner product space satisfying the ambient assumptions. Let $\iota$ be any type with `Fintype` and `DecidableEq` instances, and let $e$ be an $\mathbb{R}$-basis of $V$ indexed by $\iota$. Let `dual` be the operation from the reference material. Then
-
-$$
-\operatorname{dual}\bigl(\operatorname{span}_{\mathbb{Z}}(\operatorname{range} e)\bigr)
-=
-\operatorname{span}_{\mathbb{Z}}\bigl(\operatorname{range} d\bigr),
-$$
-
-where $d$ is the basis `LinearMap.BilinForm.dualBasis` associated to the bilinear form `innerₗ V`, the nondegeneracy proof from D1, and the basis $e$. Thus $d$ is the basis dual to $e$ with respect to the nondegenerate bilinear form `innerₗ V`, and the dual of the $\mathbb{Z}$-span of $e$ is the $\mathbb{Z}$-span of the range of this dual basis.
-
-The proof applies the Mathlib theorem `LinearMap.BilinForm.dualSubmodule_span_of_basis` to the bilinear form `innerₗ V` and to the nondegeneracy result `dualLattice_innerₗ_nondegenerate` from D1. Hence it uses D1; it does not use D2, D3, or D4.
+Conversely, take \(v\in\Gamma^*\) and write \(v=\sum_j c_j f_j\) with real coefficients \(c_j\). For each \(i\), using symmetry of the inner product,
+\[
+c_i=\langle v,e_i\rangle.
+\]
+Since \(e_i\in\Gamma\) and \(v\in\Gamma^*\), each \(c_i\) is an integer. Hence \(v\) is an integer linear combination of the \(f_i\). Thus \(\Gamma^*\) is exactly the integer span of the dual basis.

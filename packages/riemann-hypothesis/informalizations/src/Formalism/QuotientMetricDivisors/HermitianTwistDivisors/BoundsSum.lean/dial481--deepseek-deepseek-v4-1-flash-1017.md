@@ -1,213 +1,142 @@
 ---
 module: "src/Formalism/QuotientMetricDivisors/HermitianTwistDivisors/BoundsSum.lean"
-declarations: ["Formalism.DivisionValues.divisor_bounds_sum"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "21ff15be6b2c4cb0605c2fa16933c5e440e356d5089a7ec6b23f5c589fa07559", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is placed in the namespace `Formalism.DivisionValues` and opens `Finset`. It is inside a `noncomputable section`; there are no new definitions in the module, only one theorem. The theorem has no explicit parameters of its own: its type is the previously defined proposition `Formalism.DivisionValues.BoundsSum`. Thus all quantification is internal to that proposition.
+The main result is a weighted finite-sum estimate, the divisor bounds sum theorem. It converts an upper bound for a real quantity $r$ in terms of a positive integer $D$, a parameter $\lambda$, and several finite sums into an upper bound for $r/D$ by estimating each summand separately and then dividing by $D$. The argument is purely finite-sum algebra.
 
-In the expanded statement below, the types `Pl` and `J` are required to lie in `Type` (the default universe, not an arbitrary universe). The type `J` carries a `Fintype` instance, so sums over `J` are finite. The set `S` is a `Finset Pl`, so sums over $w\in S$ are finite. The natural number $D$ is positive, and wherever it appears in arithmetic it is identified with its real cast.
+**Lemma (weighted finite-sum interchange).** Let $X$ be a set, let $K$ be a finite set, let $T\subseteq X$ be finite, let $\omega:X\to\mathbb R$, and let $u:X\times K\to\mathbb R$. Then
+\[
+\sum_{w\in T}\omega(w)\sum_{j\in K}u(w,j)
+=
+\sum_{j\in K}\sum_{w\in T}\omega(w)u(w,j).
+\]
+This is finite distributivity together with commutativity of finite sums.
 
-# D1. `Formalism.DivisionValues.divisor_bounds_sum`
-
-The theorem `Formalism.DivisionValues.divisor_bounds_sum` is a closed proof of the proposition `Formalism.DivisionValues.BoundsSum`. Unfolding `BoundsSum`, it asserts the following.
-
-For every type $Pl$, every finite type $J$, every finite set $S\subseteq Pl$, and every natural number $D$ with $0<D$, for all real parameters
-
-$$
-lcvR,\ \mathrm{log\kappa},\ LG,\ E3 \in \mathbb R,
-$$
-
-for all functions
-
-$$
-lcvM,\ L,\ E1,\ E2 : J \to \mathbb R,
+**Theorem (divisor bounds sum).** Let $P$ be a set, let $J$ be a finite set, let $S\subseteq P$ be finite, and let $D$ be a positive integer. Let
+\[
+r,\lambda,G,\varepsilon_3\in\mathbb R,
 \qquad
-l,\ ell,\ vG,\ g : Pl \to \mathbb R,
-$$
+m,L,E_1,E_2:J\to\mathbb R,
+\]
+and
+\[
+l,\ell,v,g:P\to\mathbb R,
+\qquad
+I,I^c,t,F,e,\xi,\eta:P\times J\to\mathbb R.
+\]
+We use the totalized real division convention, so $2/\ell_w^2 = 0$ when $\ell_w = 0$. Assume:
 
-and for all functions
-
-$$
-I,\ Ic,\ jT,\ F,\ err,\ Jx,\ \eta : Pl \to J \to \mathbb R,
-$$
-
-if the following hypotheses hold, in this order:
-
-1. $0 \le l_w$ for every $w : Pl$.
+1. $l_w\ge 0$ for all $w\in P$;
 2. 
-
-$$
-lcvR \le D\,\mathrm{log\kappa}
-     + \sum_{j} lcvM_j
-     + \sum_{w\in S} l_w \Bigl(vG_w + \sum_j (I_{wj}+Ic_{wj}+jT_{wj})\Bigr).
-$$
-
-3. $vG_w \le D\,g_w$ for every $w\in S$.
-4. 
-
-$$
-\sum_{w\in S} l_w g_w \le LG.
-$$
-
-5. $lcvM_j / D \le L_j$ for every $j$.
-6. For every $w\in S$,
-   
-
-$$
-\sum_j (I_{wj}+Ic_{wj})
-   \le
-   \Bigl(\sum_j (2F_{wj}+err_{wj}) + \frac{2}{\ell_w^2}\Bigr) D.
-$$
-
-7. For every $w\in S$ and every $j$,
-   
-
-$$
-jT_{wj} \le Jx_{wj}D + \eta_{wj}.
-$$
-
-8. For every $j$,
-   
-
-$$
-\sum_{w\in S} l_w (err_{wj}+Jx_{wj}) \le E1_j.
-$$
-
-9. For every $j$,
-   
-
-$$
-\sum_{w\in S} \frac{l_w \eta_{wj}}{D} \le E2_j.
-$$
-
-10. 
-
-$$
-\sum_{w\in S} l_w \frac{2}{\ell_w^2} \le E3.
-$$
-
-Then the conclusion is
-
-$$
-\frac{lcvR}{D}
+\[
+r\le D\lambda+\sum_{j\in J}m_j
++\sum_{w\in S}l_w\Bigl(v_w+\sum_{j\in J}\bigl(I_{wj}+I^c_{wj}+t_{wj}\bigr)\Bigr);
+\]
+3. $v_w\le Dg_w$ for all $w\in S$;
+4. $\displaystyle \sum_{w\in S}l_wg_w\le G$;
+5. $m_j/D\le L_j$ for all $j\in J$;
+6. for all $w\in S$,
+\[
+\sum_{j\in J}\bigl(I_{wj}+I^c_{wj}\bigr)
 \le
-\mathrm{log\kappa}
-+ \sum_j L_j
-+ 2 \sum_j \sum_{w\in S} l_w F_{wj}
-+ LG
-+ \sum_j (E1_j+E2_j)
-+ E3.
-$$
+D\Bigl(\sum_{j\in J}\bigl(2F_{wj}+e_{wj}\bigr)+\frac{2}{\ell_w^2}\Bigr);
+\]
+7. $t_{wj}\le D\xi_{wj}+\eta_{wj}$ for all $w\in S$ and $j\in J$;
+8. $\displaystyle \sum_{w\in S}l_w(e_{wj}+\xi_{wj})\le E_{1,j}$ for all $j\in J$;
+9. $\displaystyle \sum_{w\in S}\frac{l_w\eta_{wj}}{D}\le E_{2,j}$ for all $j\in J$;
+10. $\displaystyle \sum_{w\in S}l_w\frac{2}{\ell_w^2}\le \varepsilon_3$.
 
-The proof uses no earlier declarations from this module beyond the definition of `BoundsSum`; it is an elementary combination of finite-sum and order lemmas. After introducing all variables and hypotheses, it first converts $0<D$ to positivity of the real cast of $D$.
+Then
+\[
+\frac{r}{D}
+\le
+\lambda+\sum_{j\in J}L_j
++2\sum_{j\in J}\sum_{w\in S}l_wF_{wj}
++G
++\sum_{j\in J}\bigl(E_{1,j}+E_{2,j}\bigr)
++\varepsilon_3.
+\]
 
-It then establishes the following auxiliary inequalities.
+**Proof.** Since $D>0$, multiplication by $D$ preserves inequalities and division by $D$ is legitimate. Define
+\[
+A_1=\sum_{j\in J}m_j,\quad
+A_2=\sum_{w\in S}l_wv_w,\quad
+A_3=\sum_{w\in S}l_w\sum_{j\in J}\bigl(I_{wj}+I^c_{wj}\bigr),\quad
+A_4=\sum_{w\in S}l_w\sum_{j\in J}t_{wj}.
+\]
+Hypothesis 2, after splitting the weighted sum, gives
+\[
+r\le D\lambda+A_1+A_2+A_3+A_4.
+\]
 
-- From hypothesis 5, using `div_le_iff₀` with positive $D$, one gets $lcvM_j \le D L_j$ for each $j$; summing gives
-  
+From hypothesis 5 and $D>0$, we get $m_j\le DL_j$ for each $j$, hence
+\[
+A_1\le D\sum_{j\in J}L_j.
+\]
+Using hypothesis 1 to multiply hypothesis 3 by $l_w\ge0$ and summing over $w\in S$, hypothesis 4 yields
+\[
+A_2\le D\sum_{w\in S}l_wg_w\le DG.
+\]
+Using hypothesis 1 to multiply hypothesis 6 by $l_w\ge0$, summing over $w\in S$, and applying the finite-sum interchange lemma to $F$ and to $e$, we obtain
+\[
+A_3
+\le
+2D\sum_{j\in J}\sum_{w\in S}l_wF_{wj}
++D\sum_{j\in J}\sum_{w\in S}l_we_{wj}
++D\sum_{w\in S}l_w\frac{2}{\ell_w^2}.
+\]
+Similarly, hypothesis 1 applied to hypothesis 7 gives $l_wt_{wj}\le Dl_w\xi_{wj}+l_w\eta_{wj}$; summing over $j$ and $w$, then applying the interchange lemma, gives
+\[
+A_4
+\le
+D\sum_{j\in J}\sum_{w\in S}l_w\xi_{wj}
++\sum_{j\in J}\sum_{w\in S}l_w\eta_{wj}.
+\]
 
-$$
-\sum_j lcvM_j \le D \sum_j L_j.
-$$
+Next, summing hypothesis 8 over $j\in J$ and multiplying by $D>0$ gives
+\[
+D\sum_{j\in J}\sum_{w\in S}l_w(e_{wj}+\xi_{wj})
+\le
+D\sum_{j\in J}E_{1,j},
+\]
+so
+\[
+D\sum_{j\in J}\sum_{w\in S}l_we_{wj}
++
+D\sum_{j\in J}\sum_{w\in S}l_w\xi_{wj}
+\le
+D\sum_{j\in J}E_{1,j}.
+\]
+From hypothesis 9 and $D>0$, we get $\sum_{w\in S}l_w\eta_{wj}\le DE_{2,j}$ for each $j$; summing over $j$ gives
+\[
+\sum_{j\in J}\sum_{w\in S}l_w\eta_{wj}
+\le
+D\sum_{j\in J}E_{2,j}.
+\]
+Finally, hypothesis 10 and $D>0$ give
+\[
+D\sum_{w\in S}l_w\frac{2}{\ell_w^2}\le D\varepsilon_3.
+\]
 
-- From hypothesis 3 and the nonnegativity of each $l_w$ from hypothesis 1, multiplying by $l_w$ and summing over $w\in S$, then using hypothesis 4, gives
-  
-
-$$
-\sum_{w\in S} l_w vG_w \le D\,LG.
-$$
-
-- The large sum in hypothesis 2 is split, using distributivity of finite sums, into
-  
-
-$$
-\sum_{w\in S} l_w vG_w
-  + \sum_{w\in S} l_w \sum_j (I_{wj}+Ic_{wj})
-  + \sum_{w\in S} l_w \sum_j jT_{wj}.
-$$
-
-- Hypothesis 6 is multiplied by $l_w\ge 0$ and summed over $w\in S$. After rewriting $\sum_j(2F_{wj}+err_{wj})$ as $2\sum_j F_{wj}+\sum_j err_{wj}$, this bounds the middle sum by
-  
-
-$$
-D\cdot 2\sum_{w\in S} l_w \sum_j F_{wj}
-  + D\sum_{w\in S} l_w \sum_j err_{wj}
-  + D\sum_{w\in S} l_w \frac{2}{\ell_w^2}.
-$$
-
-- Hypothesis 7 is summed over $j$, multiplied by $l_w\ge 0$, and summed over $w\in S$, giving
-  
-
-$$
-\sum_{w\in S} l_w \sum_j jT_{wj}
-  \le
-  D\sum_{w\in S} l_w \sum_j Jx_{wj}
-  + \sum_{w\in S} l_w \sum_j \eta_{wj}.
-$$
-
-- Hypothesis 8 is applied after interchanging the sums over $S$ and $J$, yielding
-  
-
-$$
-\sum_{w\in S} l_w \sum_j err_{wj}
-  + \sum_{w\in S} l_w \sum_j Jx_{wj}
-  \le
-  \sum_j E1_j.
-$$
-
-  Multiplying this by $D\ge 0$ gives the corresponding $D$-multiplied bound.
-- Hypothesis 9 is rewritten using `Finset.sum_div` as
-  
-
-$$
-\frac{\sum_{w\in S} l_w \eta_{wj}}{D} \le E2_j,
-$$
-
-  then `div_le_iff₀` and summation over $j$ give
-  
-
-$$
-\sum_{w\in S} l_w \sum_j \eta_{wj}
-  \le
-  D \sum_j E2_j.
-$$
-
-- Hypothesis 10 is multiplied by $D\ge 0$, giving
-  
-
-$$
-D\sum_{w\in S} l_w \frac{2}{\ell_w^2} \le D\,E3.
-$$
-
-- The equality $\sum_j(E1_j+E2_j)=\sum_j E1_j+\sum_j E2_j$ is used, and the sums over $S$ and $J$ involving $F$ are interchanged:
-  
-
-$$
-\sum_j \sum_{w\in S} l_w F_{wj}
-  =
-  \sum_{w\in S} l_w \sum_j F_{wj}.
-$$
-
-Finally, all these bounds are combined with hypothesis 2 by linear arithmetic. This gives
-
-$$
-lcvR \le D\Bigl(
-\mathrm{log\kappa}
-+ \sum_j L_j
-+ 2\sum_j\sum_{w\in S} l_w F_{wj}
-+ LG
-+ \sum_j(E1_j+E2_j)
-+ E3
-\Bigr).
-$$
-
-Since the real cast of $D$ is positive, dividing by $D$ yields exactly the stated conclusion. The proof uses standard finite-sum lemmas such as `Finset.sum_le_sum`, `Finset.mul_sum`, `Finset.sum_add_distrib`, `Finset.sum_comm`, and `Finset.sum_div`, together with `div_le_iff₀`, `mul_le_mul_of_nonneg_left`, `linarith`, and `nlinarith`.
+Combining these estimates with $r\le D\lambda+A_1+A_2+A_3+A_4$ yields
+\[
+r
+\le
+D\lambda
++D\sum_{j\in J}L_j
++DG
++2D\sum_{j\in J}\sum_{w\in S}l_wF_{wj}
++D\sum_{j\in J}E_{1,j}
++D\sum_{j\in J}E_{2,j}
++D\varepsilon_3.
+\]
+Dividing by $D>0$ and rewriting $\sum_jE_{1,j}+\sum_jE_{2,j}$ as $\sum_j(E_{1,j}+E_{2,j})$ gives the claimed inequality.

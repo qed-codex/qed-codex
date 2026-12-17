@@ -1,154 +1,136 @@
 ---
 module: "src/Formalism/PadicSubsetSums/StableGradedCounts/CentralIdempotentsSumOne.lean"
-declarations: ["Formalism.IrreducibleCountingLemmas.GaloisIrreducibility.CISum.isIrr_of_isIrreducible", "Formalism.IrreducibleCountingLemmas.GaloisIrreducibility.central_idempotents_sum_one"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "7e436210116cbba374ef13c3a926af718bfc1f43f25e6e70b4ecfc4161eae1cd", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 3, "undecided": 1, "verified": 2, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-This module contains only three theorems. It opens `Finset` and works in the namespace `Formalism.IrreducibleCountingLemmas.GaloisIrreducibility`. The first two theorems lie in the nested namespace `CISum`; the third lies in the parent namespace and locally opens `CISum`. The first theorem is elaborated under `open Classical`, so its proof is classical, but its statement is not. The third theorem is elaborated with a backward compatibility option about definitional-equality transparency; this does not affect its mathematical statement. No new definitions, structures, classes, or instances are introduced.
+The main result is the group-algebra identity
+\[
+\sum_{i\in I} e_{\rho_i}=1,
+\]
+where the \(e_{\rho_i}\) are the central idempotents attached to a complete set of pairwise non-isomorphic strongly irreducible finite-dimensional complex representations of a finite group. The central idea is Schur’s lemma and character orthogonality: the central idempotent of one irreducible representation acts as the identity on equivalent irreducible representations and as zero on non-equivalent ones. Summing over a complete set therefore gives the identity on every simple module, and semisimplicity of the complex group algebra upgrades this to the identity in the group algebra itself.
 
-All quantified types are Lean types in `Type` with implicit universe levels. The base field is the complex numbers `ℂ`. The notation `ℂ[G]` below means the group algebra `MonoidAlgebra ℂ G`. The names `centralIdem`, `IsIrr`, `CentralIdemSumOne`, `Representation.Equiv`, and related reference declarations are used with the meanings given in the supplied reference material; they are not redefined here.
+## Definitions
 
-## D1. `Formalism.IrreducibleCountingLemmas.GaloisIrreducibility.CISum.centralIdem_act` (theorem)
-
-Let `G` be a group with a finite-type structure, let `V` and `W` be additive commutative groups carrying complex modules and finite-dimensional complex vector-space structures. Thus `V` and `W` are finite-dimensional complex representations of `G`. Let `ρ : Representation ℂ G V` and `σ : Representation ℂ G W`. Assume `hρ : IsIrr ρ` and `hσ : IsIrr σ`.
-
-Then
-
-$$
-\sigma.\mathrm{asAlgebraHom}(\operatorname{centralIdem}\rho)
+Let \(G\) be a finite group and let \(\rho\) be a finite-dimensional complex representation of \(G\) on a vector space \(V\). Let
+\[
+\chi_\rho(g)=\operatorname{tr}\bigl(\rho(g)\bigr)
+\]
+be its character. The central idempotent attached to \(\rho\) is the element of the complex group algebra \(\mathbb C[G]\) given by
+\[
+e_\rho
 =
+\sum_{g\in G}
+\left(\frac{\dim_{\mathbb C}V}{|G|}\,\chi_\rho(g^{-1})\right) g.
+\]
+The group algebra acts on \(V\) by linear extension of the representation.
+
+A complex representation \(\theta\) of a group \(\Gamma\) on a vector space \(U\) will be called strongly irreducible if \(U\) is nontrivial and every complex subspace \(Z\subseteq U\) that is invariant under every \(\theta(\gamma)\) is either \(0\) or \(U\).
+
+## Lemma 1: Irreducibility in invariant-subspace form
+
+Let \(\Gamma\) be a group, let \(U\) be a complex vector space, and let \(\theta\) be a representation of \(\Gamma\) on \(U\). If \(\theta\) is irreducible in the usual sense—nontrivial and having no proper nonzero subrepresentations—then \(\theta\) is strongly irreducible.
+
+Indeed, let \(Z\subseteq U\) be a complex subspace invariant under every \(\theta(\gamma)\). Then \(Z\) is a subrepresentation of \(\theta\), so irreducibility gives \(Z=0\) or \(Z=U\), while nontriviality of \(U\) follows from the irreducibility of \(\theta\).
+
+## Lemma 2: Action of a central idempotent
+
+Let \(H\) be a finite group. Let \(\alpha\) and \(\beta\) be finite-dimensional complex representations of \(H\) on vector spaces \(P\) and \(Q\), respectively, and assume both are strongly irreducible. Let \(e_\alpha\) be the central idempotent of \(\alpha\). Then the endomorphism of \(Q\) obtained by applying the algebra homomorphism extending \(\beta\) to \(e_\alpha\) is
+\[
+\beta(e_\alpha)=
 \begin{cases}
-1, & \text{if there exists an equivalence of representations } \rho \simeq \sigma,\\
-0, & \text{otherwise}.
+I_Q, & \text{if }\alpha\cong\beta,\\
+0, & \text{if }\alpha\not\cong\beta.
 \end{cases}
-$$
+\]
+Here \(\alpha\cong\beta\) means that there is a complex-linear isomorphism intertwining the two actions.
 
-Here the equality is in the endomorphism algebra of `W`, and `1` and `0` are the identity and zero endomorphisms. The condition is `Nonempty (Representation.Equiv ρ σ)`, i.e. existence of an intertwining linear equivalence from `ρ` to `σ`. The parameters `G,V,W` and the group, additive, module, and finite-dimensional assumptions are implicit; `ρ`, `σ`, `hρ`, `hσ` are explicit.
+Proof. Put
+\[
+\lambda_0=\frac{\dim_{\mathbb C}P}{|H|},
+\qquad
+u=\sum_{h\in H}\lambda_0\,\chi_\alpha(h^{-1})\,\beta(h)\in \operatorname{End}_{\mathbb C}(Q).
+\]
+Since \(\chi_\alpha\) is a class function, the endomorphism \(u\) commutes with every \(\beta(k)\), \(k\in H\). The representation \(\beta\) is irreducible, and the field is \(\mathbb C\), so Schur’s lemma implies that \(u\) is a scalar endomorphism:
+\[
+u=\mu I_Q
+\]
+for some \(\mu\in\mathbb C\).
 
-Proof sketch. The proof first extracts nontriviality from `hρ` and `hσ`, and uses the reference theorem `isIrreducible_of` to obtain Mathlib irreducibility of `ρ` and `σ`. It sets
-
-$$
-c=\frac{\dim_{\mathbb C} V}{|G|}
-$$
-
-and notes that `|G|` is nonzero in `ℂ`. Expanding `centralIdem ρ` under `σ.asAlgebraHom` gives
-
-$$
-\sigma.\mathrm{asAlgebraHom}(\operatorname{centralIdem}\rho)
+Taking traces gives
+\[
+\mu\dim_{\mathbb C}Q
 =
-\sum_{g\in G} \bigl(c\,\rho.\mathrm{character}(g^{-1})\bigr)\,\sigma(g).
-$$
+\lambda_0
+\sum_{h\in H}
+\chi_\alpha(h^{-1})\chi_\beta(h).
+\]
+By character orthogonality for irreducible complex representations of a finite group, the sum on the right equals \(|H|\) when \(\alpha\cong\beta\), and equals \(0\) when \(\alpha\not\cong\beta\).
 
-The coefficient function `g ↦ c * ρ.character(g⁻¹)` is invariant under conjugation, using the identity `(k g k⁻¹)⁻¹ = k g⁻¹ k⁻¹` and `Representation.char_conj`. Applying `schur_scalar` to `σ` yields a scalar `μ` such that this sum equals `μ • 1`. Taking traces gives
-
-$$
-\mu\,\dim_{\mathbb C} W
+If \(\alpha\cong\beta\), then \(\dim_{\mathbb C}P=\dim_{\mathbb C}Q\), so
+\[
+\mu\dim_{\mathbb C}Q
 =
-c\sum_{g\in G}\sigma.\mathrm{character}(g)\,\rho.\mathrm{character}(g^{-1}).
-$$
+\frac{\dim_{\mathbb C}P}{|H|}\,|H|
+=
+\dim_{\mathbb C}P
+=
+\dim_{\mathbb C}Q.
+\]
+Because \(Q\) is nontrivial, \(\dim_{\mathbb C}Q\neq 0\), hence \(\mu=1\). If \(\alpha\not\cong\beta\), then the sum is \(0\), so \(\mu\dim_{\mathbb C}Q=0\), and again \(\dim_{\mathbb C}Q\neq 0\), hence \(\mu=0\). Therefore \(u=I_Q\) in the equivalent case and \(u=0\) in the non-equivalent case. Since \(u=\beta(e_\alpha)\), the lemma follows.
 
-The character orthogonality theorem `Representation.char_orthonormal σ ρ` says the sum is `|G|` when `ρ` and `σ` are equivalent and `0` otherwise. In the equivalent case the dimensions of `V` and `W` agree, so `μ = 1`; in the non-equivalent case `μ = 0`. Substituting back gives the stated identity or zero endomorphism.
+The hypotheses used here are: finiteness of \(H\) to make the sum finite and \(|H|\neq0\); finite-dimensionality of \(P\) and \(Q\) to take traces and dimensions; strong irreducibility of \(\beta\) for Schur’s lemma and of both representations for character orthogonality; nontriviality of \(Q\) to divide by \(\dim_{\mathbb C}Q\); and the complex field for Schur’s lemma and character orthogonality.
 
-## D2. `Formalism.IrreducibleCountingLemmas.GaloisIrreducibility.CISum.isIrr_of_isIrreducible` (theorem)
+## Theorem: Sum of central idempotents
 
-Let `G` be a group, let `V` be an additive commutative group with a complex module structure, and let `ρ : Representation ℂ G V`. If `h : ρ.IsIrreducible` holds, where `Representation.IsIrreducible` is the irreducibility predicate from the reference material, then
+Let \(K\) be a finite group, let \(I\) be a finite index set, and for each \(i\in I\) let \(\rho_i\) be a finite-dimensional complex representation of \(K\) on a vector space \(U_i\). Assume each \(\rho_i\) is strongly irreducible. Assume also:
 
-$$
-\operatorname{IsIrr}\rho
-$$
+1. Pairwise non-isomorphism: if \(\rho_i\cong\rho_j\), then \(i=j\).
+2. Completeness: every strongly irreducible finite-dimensional complex representation \(\tau\) of \(K\) on a vector space \(X\) is equivalent to some \(\rho_i\).
 
-holds. Thus the conclusion is the reference predicate `IsIrr ρ`, namely nontriviality of `V` together with the condition that every complex submodule of `V` invariant under all `ρ(g)` is either `⊥` or `⊤`. There are no finiteness or finite-dimensionality assumptions in this declaration. The type parameters `G,V` and the group/additive/module assumptions are implicit; `ρ` and `h` are explicit.
+Then, in the complex group algebra \(\mathbb C[K]\),
+\[
+\sum_{i\in I} e_{\rho_i}=1.
+\]
 
-Proof sketch. The proof unfolds `Representation.IsIrreducible`. First it proves `Nontrivial V` by contradiction: if `V` were a subsingleton, all subrepresentations would have the same underlying submodule, contradicting `⊥ ≠ ⊤`. Second, given a complex submodule `W` invariant under all `ρ(g)`, it forms the corresponding subrepresentation of `ρ`. The irreducibility hypothesis gives that this subrepresentation is either `⊥` or `⊤`; applying `Subrepresentation.toSubmodule` gives `W = ⊥` or `W = ⊤`. This proves `IsIrr ρ`.
+Proof. Let
+\[
+z=\sum_{i\in I} e_{\rho_i}\in \mathbb C[K].
+\]
+The standard central-idempotent calculation shows that each \(e_{\rho_i}\) is central in \(\mathbb C[K]\); hence their sum \(z\) is central.
 
-## D3. `Formalism.IrreducibleCountingLemmas.GaloisIrreducibility.central_idempotents_sum_one` (theorem)
+We first show that \(z\) acts as the identity on every strongly irreducible finite-dimensional complex representation. Let \(\tau\) be such a representation on \(X\). By completeness, there is some \(i_0\in I\) with \(\tau\cong\rho_{i_0}\). For each \(i\in I\), Lemma 2 applied to \(\rho_i\) and \(\tau\) gives
+\[
+\tau(e_{\rho_i})=
+\begin{cases}
+I_X, & \text{if }\rho_i\cong\tau,\\
+0, & \text{if }\rho_i\not\cong\tau.
+\end{cases}
+\]
+Since \(\tau\cong\rho_{i_0}\) and the \(\rho_i\) are pairwise non-isomorphic, the only index for which \(\rho_i\cong\tau\) is \(i=i_0\). Therefore
+\[
+\tau(z)=\sum_{i\in I}\tau(e_{\rho_i})=I_X.
+\]
 
-This theorem has no explicit arguments; it proves the proposition `CentralIdemSumOne`. Expanded, the statement is as follows.
+Now let \(A=\mathbb C[K]\). Since \(K\) is finite and the field has characteristic zero, Maschke’s theorem makes \(A\) semisimple; equivalently, \(A\) is the sum of its simple left submodules. Consider
+\[
+N=\{x\in A: zx=x\}.
+\]
+Because \(z\) is central, \(N\) is a left ideal: if \(x\in N\) and \(a\in A\), then
+\[
+z(ax)=(za)x=(az)x=a(zx)=ax.
+\]
+Let \(S\subseteq A\) be a simple left submodule. The action of \(K\) on \(S\) is irreducible in the usual sense, hence strongly irreducible by Lemma 1. Since \(K\) is finite, \(A\) is finite-dimensional over \(\mathbb C\), so \(S\) is finite-dimensional. The action property proved above therefore gives \(z x=x\) for every \(x\in S\). Thus \(S\subseteq N\).
 
-Let `G` be a finite group, let `I` be a finite index type, and for each `i : I` let `V i` be an additive commutative group with a complex module structure and a finite-dimensional complex vector-space structure. Let `ρ i : Representation ℂ G (V i)` be a complex representation of `G` on `V i`. Assume:
-
-1. For every `i`, `IsIrr (ρ i)` holds.
-2. For all `i j`, if there is a complex linear equivalence
-   
-
-$$
-\phi : V i \simeq_{\mathbb C} V j
-$$
-
-   such that
-   
-
-$$
-\phi((\rho i)(g)x) = (\rho j)(g)(\phi x)
-$$
-
-   for all `g : G` and `x : V i`, then `i = j`. Thus the family `ρ i` is pairwise non-isomorphic.
-3. For every finite-dimensional complex representation `σ : Representation ℂ G W` on a type `W` with additive commutative group, complex module, and finite-dimensional complex vector-space structures, if `IsIrr σ` holds, then there exist `i : I` and a complex linear equivalence
-   
-
-$$
-\phi : W \simeq_{\mathbb C} V i
-$$
-
-   such that
-   
-
-$$
-\phi((\sigma g)x) = (\rho i)(g)(\phi x)
-$$
-
-   for all `g : G` and `x : W`. Thus every irreducible finite-dimensional complex representation of `G` is equivalent to one of the `ρ i`.
-
-Under these hypotheses,
-
-$$
-\sum_{i\in I} \operatorname{centralIdem}(\rho i) = 1
-$$
-
-in the group algebra `ℂ[G] = MonoidAlgebra ℂ G`.
-
-Proof sketch. The proof sets
-
-$$
-z = \sum_{i\in I}\operatorname{centralIdem}(\rho i).
-$$
-
-It first proves that `z` is central in `ℂ[G]`: for every `x`, one has `z*x = x*z`. This uses the reference theorem `central_idempotent_holds` for each `ρ i`, specifically the centrality component of `CentralIdempotent`, applied to the hypothesis `(IsIrr (ρ i)).2` that `ρ i` has no nontrivial invariant submodule.
-
-Next the proof defines the left submodule
-
-$$
-N = \{x \in \mathbb C[G] \mid z*x = x\}.
-$$
-
-It shows `N = ⊤`. To do this, it uses semisimplicity of the group algebra `ℂ[G]` over itself: the supremum of its simple submodules is top. For any simple submodule `S`, the associated representation `Representation.ofModule S` is irreducible by `Representation.isSimpleModule_iff_irreducible_ofModule`. The proof also shows that the restricted scalar structure on `S` is finite-dimensional over `ℂ`, using an injection into the finite-dimensional algebra `ℂ[G]`. Then D2, `isIrr_of_isIrreducible`, converts this irreducibility into `IsIrr`.
-
-The key auxiliary claim is that for every finite-dimensional complex representation `σ` satisfying `IsIrr σ`, one has
-
-$$
-\sigma.\mathrm{asAlgebraHom}(z) = 1.
-$$
-
-Indeed, by the completeness hypothesis, choose `i₀` and an intertwining equivalence from `σ` to `ρ i₀`. Expanding `z` as a sum and applying `map_sum` reduces the action to the sum of the actions of the individual `centralIdem (ρ i)`. For each `i`, D1 says that
-
-$$
-\sigma.\mathrm{asAlgebraHom}(\operatorname{centralIdem}(\rho i))
-$$
-
-is `1` exactly when `ρ i` is equivalent to `σ`, and is `0` otherwise. For `i = i₀` this is `1`. For `i ≠ i₀`, equivalence to `σ` would compose with the chosen equivalence `σ ≃ ρ i₀` to give an equivalence `ρ i ≃ ρ i₀`, contradicting the pairwise non-isomorphism hypothesis. Hence the sum over `i` collapses to the single term `1`.
-
-Applying this auxiliary claim to `σ = Representation.ofModule S` for a simple submodule `S` shows that `z` acts as the identity on `S`, hence `S ⊆ N`. Since simple submodules span `ℂ[G]`, it follows that `N = ⊤`. Therefore the identity element `1` belongs to `N`, so `z*1 = 1`, and hence `z = 1`. This is exactly
-
-$$
-\sum_{i\in I}\operatorname{centralIdem}(\rho i) = 1.
-$$
-
-The proof also records that `|G|` is nonzero in `ℂ` via `Fintype.card_ne_zero`.
+Every simple submodule is contained in \(N\), and the simple submodules span \(A\) by semisimplicity. Hence \(N=A\). In particular \(1\in N\), so \(z\cdot1=1\), that is, \(z=1\). Therefore
+\[
+\sum_{i\in I} e_{\rho_i}=1
+\]
+in \(\mathbb C[K]\), as claimed. The proof uses finiteness of \(K\) for Maschke’s theorem and finite-dimensionality of the group algebra, finiteness of \(I\) for the finite sum, pairwise non-isomorphism and completeness to isolate the unique equivalent summand, and Lemma 2 for the action of each central idempotent on irreducible representations.

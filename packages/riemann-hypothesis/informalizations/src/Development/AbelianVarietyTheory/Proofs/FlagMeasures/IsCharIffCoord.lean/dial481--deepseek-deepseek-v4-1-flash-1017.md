@@ -1,75 +1,26 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/FlagMeasures/IsCharIffCoord.lean"
-declarations: ["GlobalTheory.GLm.IndChar.isChar_iff_coord", "GlobalTheory.GLm.IndChar.isChar_induced"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "8b54747405e579f0928bdf837ce9be1aa57d6798fa2a3bf4df732ebc0719add6", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 2, "undecided": 0, "verified": 2, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `GlobalTheory.GLm.IndChar`. It opens `GlobalTheory.GLq` and `GlobalTheory.GLm` (among other namespaces) and opens the scoped `Classical` scope, so classical decidability is available for the membership conditionals appearing in the statements.
+This module establishes two facts about complex characters of groups. The first identifies two natural formulations of “being a character”: being the character of an abstract finite-dimensional complex representation, and being the trace of a finite-dimensional coordinate representation on $\mathbb{C}^n$. The second shows that the standard induced-character formula sends characters of a subgroup of a finite group to characters of the whole group. The central idea is that choosing a basis identifies any finite-dimensional complex representation with a coordinate representation without changing traces, and this equivalence lets one transfer the usual induction construction for coordinate characters back to abstract finite-dimensional representations.
 
-All quantified types in the two declarations are in `Type`, not in a universe variable. In particular, the group type `G` is a `Type`; in the second theorem the subgroup `H` is a subtype of `G`, hence also a `Type`, and the character is a function `H → ℂ`. The field is the complex field `ℂ`.
+**Lemma (coordinate transport).** Let $G$ be a group and let $V$ be a finite-dimensional complex representation of $G$. If $e:V\to \mathbb{C}^n$ is a complex-linear isomorphism, then transporting the action of $G$ across $e$ gives a representation on $\mathbb{C}^n$ with the same character as $V$. Indeed, for each $g\in G$, the transported operator is $e\,T_g\,e^{-1}$, where $T_g$ is the operator on $V$, and conjugate operators have equal trace. Conversely, every representation on $\mathbb{C}^n$ is already a finite-dimensional complex representation. This lemma uses only the complex vector-space structure and finite dimension.
 
-There are no definitions, structures, or classes in this module. The two declarations are theorems. The unqualified name `IsChar` in the second declaration denotes `GlobalTheory.GLq.IsChar`, not `GlobalTheory.BI.IsChar`.
+**Theorem 1 (equivalence of character notions).** Let $G$ be a group and let $\chi:G\to\mathbb{C}$ be a function. Then $\chi$ is the character of a finite-dimensional complex representation of $G$ if and only if there exist a natural number $n$ and a representation $\rho:G\to \mathrm{GL}_n(\mathbb{C})$ such that $\chi(g)=\operatorname{tr}\rho(g)$ for every $g\in G$. The scalar-extension map $\mathbb{C}\to\mathbb{C}$ appearing in the coordinate formulation is the identity.
 
-## D1. `GlobalTheory.GLm.IndChar.isChar_iff_coord`
+*Proof.* If $\chi$ comes from a finite-dimensional complex representation $V$, choose a complex basis of $V$, equivalently a complex-linear isomorphism $e:V\to \mathbb{C}^n$ with $n=\dim_{\mathbb{C}}V$. Transporting the action across $e$ gives a coordinate representation $\rho$ on $\mathbb{C}^n$, and the preceding lemma shows that $\operatorname{tr}\rho(g)=\operatorname{tr}(g\mid V)=\chi(g)$ for all $g$. Conversely, if a coordinate representation $\rho$ on $\mathbb{C}^n$ is given, regard $\mathbb{C}^n$ as a finite-dimensional complex vector space and bundle $\rho$ as a finite-dimensional representation. Its character is exactly $g\mapsto\operatorname{tr}\rho(g)$. The group structure is used to have a representation, the complex field supplies the vector-space structure, and finite dimension is used to obtain the integer $n$ and the basis identification.
 
-This theorem has an implicit type parameter `G : Type` with a group structure. It then has an explicit parameter `χ : G → ℂ`.
+**Theorem 2 (induced characters).** Let $G$ be a finite group, let $H\le G$ be a subgroup, and let $\varphi:H\to\mathbb{C}$ be a complex character of $H$. Define a function $\psi:G\to\mathbb{C}$ by
+$$ \psi(x) = \frac{1}{|H|}\sum_{y\in G} \begin{cases} \varphi(y^{-1}xy), & y^{-1}xy\in H,\\ 0, & y^{-1}xy\notin H. \end{cases} $$
+Then $\psi$ is a complex character of $G$. Equivalently, $\psi$ is the character of some finite-dimensional complex representation of $G$. The subgroup $H$ need not be normal; the condition $y^{-1}xy\in H$ selects exactly those conjugates of $x$ that lie in $H$.
 
-The statement is:
-
-For every group type `G` and every function `χ : G → ℂ`, the following are equivalent:
-
-1. `GlobalTheory.GLq.IsChar χ`, meaning that `χ` is the character of some finite-dimensional complex representation of `G`;
-2. `GlobalTheory.BI.IsChar ℂ ℂ χ`, meaning that there are a natural number `n` and a complex representation of `G` on `Fin n → ℂ` whose character, after applying the algebra map from `ℂ` to `ℂ`, is pointwise equal to `χ`.
-
-Since the algebra map from `ℂ` to `ℂ` is the identity, the second condition is equivalently the assertion that `χ` is the character of a finite-dimensional coordinate representation over `ℂ`.
-
-Proof outline:
-
-- For the forward implication, assume `GlobalTheory.GLq.IsChar χ`. Unpack it as a finite-dimensional complex representation `V` of `G` with character pointwise equal to `χ`. Choose a finite basis of the underlying finite-dimensional complex vector space of `V`, giving a linear equivalence `e` from that space to the coordinate space `Fin (finrank_ℂ V) → ℂ`. Transport the representation of `V` across `e` using `GlobalTheory.BI.transportRep`. The theorem `GlobalTheory.BI.character_transportRep` says that the transported representation has the same character as the original representation. Using the hypothesis that the original character equals `χ`, this gives a witness for `GlobalTheory.BI.IsChar ℂ ℂ χ`, with dimension `finrank_ℂ V` and the transported representation.
-- For the reverse implication, assume `GlobalTheory.BI.IsChar ℂ ℂ χ`. Unpack it as a natural number `n`, a representation `ρ` of `G` on `Fin n → ℂ`, and a pointwise equality between `χ` and the algebra-map image of the character of `ρ`. Since the algebra map from `ℂ` to `ℂ` is the identity, the character of `ρ` itself equals `χ`. The finite-dimensional representation `FDRep.of ρ` then witnesses `GlobalTheory.GLq.IsChar χ`.
-
-## D2. `GlobalTheory.GLm.IndChar.isChar_induced`
-
-This theorem is stated as a universal statement. Its parameters, in order, are:
-
-- an explicit type `G : Type`;
-- an implicit instance giving `G` a group structure;
-- an implicit instance giving `G` finiteness, specifically a `Fintype` instance;
-- an explicit subgroup `H : Subgroup G`;
-- an explicit function `φ : H → ℂ`;
-- an explicit hypothesis that `φ` satisfies `GlobalTheory.GLq.IsChar`.
-
-The conclusion is that a certain explicitly defined function `G → ℂ` satisfies `GlobalTheory.GLq.IsChar`.
-
-The function is defined as follows. For `x : G`,
-
-$$
-x \mapsto
-(\operatorname{Nat.card} H : \mathbb{C})^{-1}
-\sum_{y \in G}
-\begin{cases}
-\varphi(\langle y^{-1} x y,\ h\rangle), & \text{if } h : y^{-1} x y \in H,\\
-0, & \text{otherwise}.
-\end{cases}
-$$
-
-Here the sum is the finite sum over all elements `y` of `G`, using the `Fintype` instance on `G`. The expression `Nat.card H` is the cardinality of the subgroup `H` as a type, coerced to `ℂ`, and the inverse is taken in `ℂ`. The conditional uses classical decidability for the proposition `y^{-1} x y ∈ H`. The term `⟨y^{-1} x y, h⟩` is the element of the subgroup `H` whose underlying element is `y^{-1} x y`.
-
-There is no normality assumption on `H`, and no further assumption on `φ` beyond being a complex character of `H`.
-
-Proof outline:
-
-- Fix `G`, its group and finite-type structures, the subgroup `H`, the function `φ`, and the hypothesis that `φ` is a complex character of `H`.
-- Apply the forward direction of `GlobalTheory.GLm.IndChar.isChar_iff_coord` to the character `φ` on the group `H`. This converts `GlobalTheory.GLq.IsChar φ` into `GlobalTheory.BI.IsChar ℂ ℂ φ`.
-- Apply the reference theorem `GlobalTheory.BI.isChar_ind` with base fields both equal to `ℂ`, group `G`, subgroup `H`, and function `φ`. Its hypotheses are satisfied because `ℂ` has characteristic zero and `G` is finite via the `Fintype` instance. This yields `GlobalTheory.BI.IsChar ℂ ℂ (GlobalTheory.BI.ind H φ)`.
-- Next, prove that the explicitly displayed function in the statement is equal to `GlobalTheory.BI.ind H φ`. Recall that `GlobalTheory.BI.ind H φ` is defined using the inverse of `Nat.card H`, a finite sum `∑ᶠ` over `G`, and the auxiliary function `GlobalTheory.BI.ext0`, which is the same membership conditional: it returns `φ` of the subgroup element if the argument lies in `H`, and returns `0` otherwise. The proof uses function extensionality, unfolds `GlobalTheory.BI.ind`, converts the finite sum `∑ᶠ` over `G` into the ordinary finite sum `∑ y : G` using `finsum_eq_sum_of_fintype`, and then identifies the summands. This gives equality between the displayed induced function and `GlobalTheory.BI.ind H φ`.
-- Rewrite the goal using this equality, so the goal becomes the assertion that `GlobalTheory.BI.ind H φ` is a `GlobalTheory.GLq.IsChar`.
-- Finally, apply the reverse direction of `GlobalTheory.GLm.IndChar.isChar_iff_coord` to convert `GlobalTheory.BI.IsChar ℂ ℂ (GlobalTheory.BI.ind H φ)` back into `GlobalTheory.GLq.IsChar (GlobalTheory.BI.ind H φ)`, which is the required conclusion.
+*Proof.* By Theorem 1, the character $\varphi$ of $H$ may be regarded as a coordinate character on $H$. The proof then applies the standard induction theorem for the coordinate character predicate over $\mathbb{C}$, taking the finite group $G$, the subgroup $H$, and the character $\varphi$ as input; this produces the induced coordinate character on $G$. The finiteness of $G$ is used to make the sum over all $y\in G$ finite and to make the subgroup $H$ finite. The displayed average is identified with that induced function by expanding the definition and using that the finite sum over $G$ is the same as the finite sum in the induced construction. Since $H$ is a subgroup, it contains the identity, so $|H|\neq 0$ and the scalar $|H|^{-1}$ is legitimate. Finally, Theorem 1 is applied in the reverse direction to convert the resulting coordinate character back into the character of a finite-dimensional complex representation of $G$. The assumption that $\varphi$ is a character is used exactly to invoke the induction step.

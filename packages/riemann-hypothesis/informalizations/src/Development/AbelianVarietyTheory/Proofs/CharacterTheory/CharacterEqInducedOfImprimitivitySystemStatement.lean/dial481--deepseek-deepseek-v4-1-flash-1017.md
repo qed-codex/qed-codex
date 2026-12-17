@@ -1,48 +1,50 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/CharacterTheory/CharacterEqInducedOfImprimitivitySystemStatement.lean"
-declarations: ["GlobalTheory.T.character_eq_induced_of_imprimitivity_system"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "9741450faf44bad35422ddb6a4e8f75154d52d197db9ce2bf41ca612b4a6b4f2", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module opens the namespace `GlobalTheory.BI`, so unqualified names from that namespace are available in the source. The only declaration is a theorem whose full name is `GlobalTheory.T.character_eq_induced_of_imprimitivity_system`; it is declared at the root with that qualified name. There are no ambient section variables or global assumptions outside the theorem. A local heartbeat limit is raised for the proof, but this does not affect the mathematical statement.
+The main result is an imprimitivity-system character formula: if an irreducible finite-dimensional representation \(\rho\) of a finite group \(G\) over a characteristic-zero field \(k\) admits a nonzero idempotent endomorphism \(E\) that commutes with a subgroup \(T\) and annihilates all cross terms outside \(T\), then the character of \(\rho\) is induced from a finite-dimensional character of \(T\). The central idea is that \(E\) behaves like a projection onto a \(T\)-stable piece and kills the matrix coefficients coming from elements outside \(T\), so the usual averaging formula for induced characters computes the character of \(\rho\).
 
-The types $L$, $G$, and $V$ are each explicitly types in `Type` (not arbitrary universe variables). The field $L$ has characteristic zero, $G$ is a finite group, and $V$ is a finite-dimensional $L$-vector space. The theorem is not an instance and is not marked noncomputable. No new notation is introduced.
+**Finite-dimensional characters.** A function \(\psi:T\to k\) is called a finite-dimensional character if there exist a natural number \(n\) and a finite-dimensional representation \(\sigma:T\to \operatorname{GL}_n(k)\) such that \(\psi(t)=\operatorname{tr}\sigma(t)\) for every \(t\in T\).
 
-## D1. `GlobalTheory.T.character_eq_induced_of_imprimitivity_system`
+**Induced functions.** Let \(\widetilde{\psi}:G\to k\) be the extension of \(\psi\) by zero off \(T\), supplied by the imported construction `ext0`. The induced function is
+\[
+\operatorname{Ind}_T^G\psi(g)
+=
+\frac{1}{\lvert T\rvert}
+\sum_{x\in G}
+\widetilde{\psi}(x^{-1}gx),
+\qquad g\in G,
+\]
+where the sum is finite because \(G\) is finite, and \(\lvert T\rvert^{-1}\) is taken in \(k\). Since \(k\) has characteristic zero, \(\lvert T\rvert\) is nonzero in \(k\), so the normalization is defined. The summand vanishes unless \(x^{-1}gx\in T\).
 
-Let $L$ be a type in `Type` with a field structure and with characteristic zero. Let $G$ be a type in `Type` with a group structure and with $G$ finite. Let $V$ be a type in `Type` with an additive commutative group structure, an $L$-module structure, and finite dimension over $L$. Let $\rho$ be a representation of $G$ on $V$ over $L$, let $T$ be a subgroup of $G$, and let $e$ be an $L$-linear endomorphism of $V$.
+## Theorem
 
-Assume, in order:
+Let \(k\) be a field of characteristic zero, let \(G\) be a finite group, and let \(V\) be a finite-dimensional \(k\)-vector space. Let \(\rho:G\to\operatorname{GL}_k(V)\) be an irreducible representation, let \(T\le G\) be a subgroup, and let \(E\) be a nonzero idempotent \(k\)-linear endomorphism of \(V\). Suppose that
+\[
+E\rho(t)=\rho(t)E
+\qquad\text{for every }t\in T,
+\]
+and that
+\[
+E\rho(g)E=0
+\qquad\text{for every }g\in G\setminus T.
+\]
+Here products of endomorphisms are composition, with the right factor applied first; thus \(E\rho(g)E\) sends \(v\) to \(E(\rho(g)(E v))\).
 
-1. $\rho$ is irreducible.
-2. $e \ne 0$.
-3. $e \circ e = e$.
-4. For every $t \in T$, $\rho(t) \circ e = e \circ \rho(t)$.
-5. For every $g \notin T$, $e \circ \rho(g) \circ e = 0$.
+Then there exists a finite-dimensional character \(\psi:T\to k\) such that
+\[
+\chi_\rho(g)=\operatorname{Ind}_T^G\psi(g)
+\qquad\text{for every }g\in G,
+\]
+where \(\chi_\rho(g)=\operatorname{tr}\rho(g)\) is the character of \(\rho\).
 
-Then there exists a function $\psi : T \to L$ such that:
-
-- $\psi$ satisfies `GlobalTheory.BI.IsChar L L` with $T$ regarded as the ambient group, and
-- for every $g \in G$, the character of $\rho$ at $g$ equals the value at $g$ of the induced function `GlobalTheory.BI.ind` applied to the subgroup $T$ and to $\psi$.
-
-In symbols, the conclusion is
-
-$$
-\exists \psi : T \to L,\quad
-\operatorname{IsChar}_{L,L}(\psi)
-\ \wedge\
-\forall g \in G,\ \rho.\mathrm{character}(g)
-= \operatorname{ind}(T,\psi)(g),
-$$
-
-where $\operatorname{IsChar}_{L,L}$ is `GlobalTheory.BI.IsChar L L` and $\operatorname{ind}$ is `GlobalTheory.BI.ind`. The predicate is `IsChar`, not `IsIrrChar`; the theorem does not assert that the witness $\psi$ is irreducible.
-
-The proof is a direct application of the earlier theorem `GlobalTheory.BI.character_eq_ind_of_imprimitive` with the same arguments $L,G,V,\rho,T,e$ and the same five hypotheses. That cited theorem has the same conclusion, with the witness type inferred as $T \to L$. The tactic proof first attempts an exact application of the cited theorem, then an implicit application, and otherwise introduces the five hypotheses and applies the cited theorem, discharging each premise by the corresponding assumption. No other results are used.
+**Proof.** The proof is a direct application of the standard imprimitivity-system character formula. The irreducibility of \(\rho\) and the nonzero idempotence of \(E\) provide the imprimitivity data. The commutation \(E\rho(t)=\rho(t)E\) for \(t\in T\) makes \(E\) compatible with the action of \(T\), so the resulting character is defined on \(T\). The vanishing \(E\rho(g)E=0\) for \(g\notin T\) kills the contributions from elements outside \(T\) in the induced-character average. Finiteness of \(G\) makes the averaging sum finite, characteristic zero makes \(\lvert T\rvert\) invertible in \(k\), and finite-dimensionality of \(V\) ensures that the character is a trace of a finite-dimensional representation. Applying the formula yields a function \(\psi:T\to k\) that is a finite-dimensional character and satisfies the displayed identity for all \(g\in G\).

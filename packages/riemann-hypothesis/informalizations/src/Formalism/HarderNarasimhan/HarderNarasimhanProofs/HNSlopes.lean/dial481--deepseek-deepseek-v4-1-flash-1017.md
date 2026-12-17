@@ -1,272 +1,303 @@
 ---
 module: "src/Formalism/HarderNarasimhan/HarderNarasimhanProofs/HNSlopes.lean"
-declarations: ["Formalism.HN.card_filter_val_lt_alt", "Formalism.HN.sum_ite_val_lt_one", "Formalism.HN.sum_ite_val_lt_sub_mul", "Formalism.HN.sum_ite_val_lt_sub_mul_mono", "Formalism.HN.sum_ite_val_lt_sub_mul_anti", "Formalism.HN.eq_zero_of_abs_le_mul"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "c8a2d35686ad19bc1392a2cfe926e565ebdad8d80dacafdc7de91551c03b971c", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 8, "undecided": 0, "verified": 6, "wrong": 2}
 ---
 
-# Setting
+# Mathematical Exposition
 
-All declarations are in the namespace `Formalism.HN`. The module opens `Module` and `Submodule` and is a `noncomputable section`. There are no ambient variables or assumptions common to all declarations. The first six theorems concern natural numbers and real numbers. The theorem `Formalism.HN.hnSlopes_of` is universe-polymorphic in three universes $u,v,w$; its hypotheses are the propositions `Formalism.HN.HNStep`, `Formalism.HN.MuChar`, `Formalism.HN.DegSupermod`, and `Formalism.HN.SatBasic` at those universes, and its conclusion is `Formalism.HN.HNSlopes` at those universes. The final theorem `Formalism.HN.polygon_slopes_characterization` has no explicit hypotheses and asserts `Formalism.HN.HNSlopes` for arbitrary universe levels. No type in the module is required to lie specifically in `Type` rather than an arbitrary universe; the universe-polymorphic statements quantify over arbitrary universes.
+## Overview
 
-## D1. `Formalism.HN.card_filter_val_lt_alt`
+The module proves the Harder–Narasimhan slope package for admissible submodules in the project’s setting: a ring acting on an additive group, an additive map to a finite-dimensional real inner-product space, and the associated rank, degree, slope, saturation, and Harder–Narasimhan step constructions. The main conditional theorem says that four structural assertions—the existence and universal property of the Harder–Narasimhan step, the slope characterizations of the minimal and maximal slopes, degree supermodularity, and basic saturation properties—imply the full slope list package. The unconditional theorem then discharges those four assertions using the project’s established Harder–Narasimhan step theorem, slope characterization, degree supermodularity, and saturation basic properties.
 
-For natural numbers $n,m$ with $m\le n$, the theorem states
+The central idea is that the Harder–Narasimhan step
+\[
+H_\theta=\sup\{M\le L:M\ne 0,\ \theta\le \mu^-_\rho(M)\}
+\]
+is the supremum of the nonzero submodules of \(L\) whose minimal slope is at least \(\theta\). The \(j\)-th slope is the threshold at which the rank of \(H_\theta\) first exceeds \(j\). The proof identifies the slope list as the inverse of the rank function \(\theta\mapsto \operatorname{rk}_\rho(H_\theta)\), uses saturation to make this inverse well behaved, and uses finite indicator-sum comparisons to identify the associated Harder–Narasimhan polygon with degree.
 
-$$
-\#\{j:\operatorname{Fin} n \mid (j:\mathbb N)<m\}=m.
-$$
+## Ambient setting and notation
 
-Equivalently, among the elements $0,1,\dots,n-1$, exactly $m$ of them are less than $m$.
+Fix a ring \(R\), an additive commutative group \(V\) with an \(R\)-module structure, and a finite-dimensional real inner-product space \(E\). Let
+\[
+\rho:V\to E
+\]
+be an additive homomorphism, and let \(L\le V\) be a submodule.
 
-Proof: The filtered finite set is mapped by the value embedding $j\mapsto (j:\mathbb N)$. Its image is exactly the finite range $\{0,1,\dots,m-1\}$. Indeed, any element in the image is less than $m$, and conversely any $k<m$ satisfies $k<n$ because $m\le n$, so $k$ is an element of `Fin n` satisfying the filter condition. The cardinality of the image is therefore the cardinality of the range $m$, namely $m$. This proves the claim.
+Write \(\rho_*N\) for the image of an \(R\)-submodule \(N\le V\) under \(\rho\), regarded as a \(\mathbb Z\)-submodule of \(E\). We call \(L\) admissible (a \(\rho\)-lattice, written `IsLat ρ L`) if \(\rho\) is injective on \(L\) and \(\rho_*L\) is discrete in \(E\). A submodule \(S\le L\) is saturated in \(L\) (written `IsSat ρ L S` or \(\operatorname{IsSat}_\rho(L,S)\)) if every element of \(\rho_*L\) lying in the real span \(\mathbb R(\rho_*S)\) already belongs to \(\rho_*S\). The rank \(\operatorname{rk}_\rho(N)\) (`rk ρ N`) is the \(\mathbb Z\)-rank of \(\rho_*N\), the degree \(\deg_\rho(N)\) (`deg ρ N`) is \(-\log\operatorname{covol}(\rho_*N)\), where \(\operatorname{covol}(I)=\sqrt{\det G}\) is the square root of the Gram determinant of a \(\mathbb Z\)-basis of a discrete \(\mathbb Z\)-submodule \(I\le E\), and the slope is \(\operatorname{slope}_\rho(N)=\deg_\rho(N)/\operatorname{rk}_\rho(N)\) (`slope ρ N`). The maximal-slope invariant `muMax ρ L` is written \(\mu^+_\rho(L)=\sup\{\operatorname{slope}_\rho(N):N\le L,\ N\ne 0\}\).
 
-## D2. `Formalism.HN.sum_ite_val_lt_one`
-
-For natural numbers $n,m$ with $m\le n$,
-
-$$
-\sum_{j:\operatorname{Fin} n}
-\begin{cases}
-1 & (j:\mathbb N)<m,\\
-0 & \text{otherwise}
-\end{cases}
-= m,
-$$
-
-where the sum is a real sum and the right-hand side is the real coercion of the natural number $m$.
-
-Proof: The sum of the indicator function of the condition $(j:\mathbb N)<m$ equals the cardinality of the corresponding filtered set, as a real number. Applying D1 gives the result.
-
-## D3. `Formalism.HN.sum_ite_val_lt_sub_mul`
-
-For natural numbers $n,m$ with $m\le n$, a function $x:\operatorname{Fin} n\to\mathbb R$, and a real number $a$,
-
-$$
-\left(\sum_{j:\operatorname{Fin} n}
-\begin{cases}
-x_j & (j:\mathbb N)<m,\\
-0 & \text{otherwise}
-\end{cases}\right)-a\,m
+The minimal slope is defined by
+\[
+\mu^-_\rho(L)
 =
-\sum_{j:\operatorname{Fin} n}
-\begin{cases}
-x_j-a & (j:\mathbb N)<m,\\
-0 & \text{otherwise}.
-\end{cases}
-$$
-
-Here $m$ on the left is coerced to a real number.
-
-Proof: For each $j$, split on whether $(j:\mathbb N)<m$. In both cases,
-
-$$
-\begin{cases}
-x_j-a & (j:\mathbb N)<m,\\
-0 & \text{otherwise}
-\end{cases}
+\inf\left\{
+\operatorname{slope}_\rho(L/M)
+:
+\operatorname{IsSat}_\rho(L,M),\ M\ne L
+\right\},
+\]
+where \(L/M\) is the project’s quotient object. The Harder–Narasimhan step is
+\[
+H_\theta
 =
-\begin{cases}
-x_j & (j:\mathbb N)<m,\\
-0 & \text{otherwise}
-\end{cases}
--
-a
-\begin{cases}
-1 & (j:\mathbb N)<m,\\
-0 & \text{otherwise}.
-\end{cases}
-$$
+\sup\{M\le L:M\ne 0,\ \theta\le \mu^-_\rho(M)\}.
+\]
+For \(j=0,\dots,\operatorname{rk}_\rho(L)-1\), the slope list is
+\[
+s_j
+=
+\sup\{\theta\in\mathbb R: j<\operatorname{rk}_\rho(H_\theta)\}.
+\]
+Equivalently, the slope list is indexed by the finite set of integers \(j\) with \(0\le j<\operatorname{rk}_\rho(L)\). The associated Harder–Narasimhan polygon is
+\[
+P_L(k)
+=
+\sum_{j=0}^{\operatorname{rk}_\rho(L)-1}
+\mathbf 1_{j<k}\,s_j,
+\]
+so \(P_L(k)\) is the sum of the first \(k\) slopes, with an empty sum equal to \(0\).
 
-Summing over $j$, using linearity of finite sums, factoring out $a$, and applying D2 to the sum of indicators gives the stated identity.
+## Structural assertions
 
-## D4. `Formalism.HN.sum_ite_val_lt_sub_mul_mono`
+The theorem is proved from four global assertions.
 
-Let $n,m_1,m_2\in\mathbb N$, with $m_1\le m_2$ and $m_2\le n$. Let $x:\operatorname{Fin} n\to\mathbb R$ and $a\in\mathbb R$. Assume that for every $j:\operatorname{Fin} n$,
+**Harder–Narasimhan step.** For every admissible \(L\) and every real \(\theta\), the submodule \(H_\theta\) satisfies:
 
-$$
-m_1\le (j:\mathbb N)<m_2 \quad\Longrightarrow\quad a\le x_j.
-$$
+1. \(\operatorname{IsSat}_\rho(L,H_\theta)\);
+2. if \(H_\theta\ne 0\), then \(\theta\le \mu^-_\rho(H_\theta)\);
+3. if \(N\le L\), \(N\ne 0\), and \(\theta\le \mu^-_\rho(N)\), then \(N\le H_\theta\);
+4. if \(H_\theta<N\le L\), then
+\[
+\deg_\rho(N)-\deg_\rho(H_\theta)
+<
+\theta\bigl(\operatorname{rk}_\rho(N)-\operatorname{rk}_\rho(H_\theta)\bigr).
+\]
 
-Then
+**Slope characterization.** For every admissible nonzero \(L\):
 
-$$
-\left(\sum_{j:\operatorname{Fin} n}
-\begin{cases}
-x_j & (j:\mathbb N)<m_1,\\
-0 & \text{otherwise}
-\end{cases}\right)-a\,m_1
+1. for every real \(\theta\),
+\[
+\mu^+_\rho(L)\le \theta
+\iff
+\forall N\le L,\quad \deg_\rho(N)\le \theta\,\operatorname{rk}_\rho(N);
+\]
+2. for every real \(\theta\),
+\[
+\theta\le \mu^-_\rho(L)
+\iff
+\forall N\le L,\quad
+\theta\bigl(\operatorname{rk}_\rho(L)-\operatorname{rk}_\rho(N)\bigr)
 \le
-\left(\sum_{j:\operatorname{Fin} n}
-\begin{cases}
-x_j & (j:\mathbb N)<m_2,\\
-0 & \text{otherwise}
-\end{cases}\right)-a\,m_2.
-$$
+\deg_\rho(L)-\deg_\rho(N);
+\]
+3. there exists a nonzero saturated \(N\le L\) with
+\[
+\operatorname{slope}_\rho(N)=\mu^+_\rho(L);
+\]
+4. \(\mu^-_\rho(L)\le \operatorname{slope}_\rho(L)\le \mu^+_\rho(L)\).
 
-Here $m_1,m_2$ on the right are coerced to real numbers.
-
-Proof: Rewrite both sides using D3, with $m=m_1$ and $m=m_2$. It remains to compare the sums term by term. For a fixed $j$:
-
-- If $(j:\mathbb N)<m_1$, then both indicator conditions hold, and the summands are equal.
-- If $m_1\le (j:\mathbb N)<m_2$, the left summand is $0$ and the right summand is $x_j-a$. The hypothesis gives $a\le x_j$, hence $0\le x_j-a$.
-- If $(j:\mathbb N)\ge m_2$, both summands are $0$.
-
-Thus every summand on the left is at most the corresponding summand on the right. Summing gives the inequality.
-
-## D5. `Formalism.HN.sum_ite_val_lt_sub_mul_anti`
-
-Let $n,m_1,m_2\in\mathbb N$, with $m_1\le m_2$ and $m_2\le n$. Let $x:\operatorname{Fin} n\to\mathbb R$ and $a\in\mathbb R$. Assume that for every $j:\operatorname{Fin} n$,
-
-$$
-m_1\le (j:\mathbb N)<m_2 \quad\Longrightarrow\quad x_j\le a.
-$$
-
-Then
-
-$$
-\left(\sum_{j:\operatorname{Fin} n}
-\begin{cases}
-x_j & (j:\mathbb N)<m_2,\\
-0 & \text{otherwise}
-\end{cases}\right)-a\,m_2
+**Degree supermodularity.** For admissible \(L\) and submodules \(A,B\le L\),
+\[
+\operatorname{rk}_\rho(A\vee B)+\operatorname{rk}_\rho(A\wedge B)
+=
+\operatorname{rk}_\rho(A)+\operatorname{rk}_\rho(B),
+\]
+and
+\[
+\deg_\rho(A)+\deg_\rho(B)
 \le
-\left(\sum_{j:\operatorname{Fin} n}
-\begin{cases}
-x_j & (j:\mathbb N)<m_1,\\
-0 & \text{otherwise}
-\end{cases}\right)-a\,m_1.
-$$
+\deg_\rho(A\vee B)+\deg_\rho(A\wedge B).
+\]
 
-Again $m_1,m_2$ on the right are coerced to real numbers.
+**Basic saturation properties.** For every admissible \(L\):
 
-Proof: Rewrite both sides using D3. Compare summands term by term. If $(j:\mathbb N)<m_1$, both conditions hold and the summands are equal. If $m_1\le (j:\mathbb N)<m_2$, the left summand is $x_j-a$ and the right summand is $0$; the hypothesis $x_j\le a$ gives $x_j-a\le0$. If $(j:\mathbb N)\ge m_2$, both summands are $0$. Summing gives the inequality.
+1. every \(N\le L\) satisfies `IsLat ρ N`;
+2. if \(A\le B\le L\), then \(\operatorname{rk}_\rho(A)\le \operatorname{rk}_\rho(B)\), and if the ranks are equal, then \(\deg_\rho(A)\le \deg_\rho(B)\);
+3. if \(S\) is saturated in \(L\), \(S\le N\le L\), and \(\operatorname{rk}_\rho(N)=\operatorname{rk}_\rho(S)\), then \(N=S\);
+4. for \(N\le L\), \(\operatorname{rk}_\rho(N)=0\) if and only if \(N=0\);
+5. \(\deg_\rho(0)=0\), and both \(0\) and \(L\) are saturated in \(L\);
+6. if \(S\) is saturated in \(L\), then the quotient \(L/S\) satisfies
+\[
+\operatorname{rk}_\rho(L/S)
+=
+\operatorname{rk}_\rho(L)-\operatorname{rk}_\rho(S),
+\qquad
+\operatorname{rk}_\rho(S)\le \operatorname{rk}_\rho(L),
+\]
+and
+\[
+\deg_\rho(L/S)
+=
+\deg_\rho(L)-\deg_\rho(S).
+\]
 
-## D6. `Formalism.HN.eq_zero_of_abs_le_mul`
+The target slope package asserts, for every admissible \(L\), that:
 
-Let $a\in\mathbb R$ and $n\in\mathbb N$. Suppose that for every real $t>0$,
+1. the slope list is non-increasing;
+2. for every real \(\theta\),
+\[
+\#\{j:\theta\le s_j\}
+=
+\operatorname{rk}_\rho(H_\theta);
+\]
+3. \(\displaystyle \sum_j s_j=\deg_\rho(L)\);
+4. for every \(N\le L\),
+\[
+\deg_\rho(N)\le P_L(\operatorname{rk}_\rho(N));
+\]
+5. for every real \(\theta\),
+\[
+\deg_\rho(H_\theta)
+=
+P_L(\operatorname{rk}_\rho(H_\theta)).
+\]
 
-$$
-|a|\le t\,n,
-$$
+## Finite indicator-sum lemmas
 
-where $n$ is coerced to a real number. Then $a=0$.
+The following elementary lemmas control finite sums of the form
+\[
+T_m(x)=\sum_{j=0}^{n-1}\mathbf 1_{j<m}\,x_j
+\]
+for \(0\le m\le n\), where \(x=(x_0,\dots,x_{n-1})\) is a finite real sequence.
 
-Proof: Suppose $a\ne0$. Then $|a|>0$. Choose
+**Lemma 1 (counting initial indices).** If \(m\le n\), then
+\[
+\#\{j\in\{0,\dots,n-1\}:j<m\}=m.
+\]
+Indeed, \(j\mapsto j\) gives a bijection from the filtered index set to \(\{0,\dots,m-1\}\).
 
-$$
-t=\frac{|a|}{2(n+1)}>0.
-$$
+**Lemma 2 (sum of indicators).** If \(m\le n\), then
+\[
+\sum_{j=0}^{n-1}\mathbf 1_{j<m}\,1=m.
+\]
+This is the real-valued form of Lemma 1.
 
-Then $t\cdot 2(n+1)=|a|$. Since $n<2(n+1)$, we have
+**Lemma 3 (subtracting a constant).** If \(m\le n\), \(x\) is a real sequence of length \(n\), and \(a\in\mathbb R\), then
+\[
+T_m(x)-a\,m
+=
+\sum_{j=0}^{n-1}\mathbf 1_{j<m}\,(x_j-a).
+\]
+The proof splits according to whether \(j<m\) and uses Lemma 2.
 
-$$
-t\,n<t\cdot 2(n+1)=|a|.
-$$
+**Lemma 4 (monotonicity under an upward shift).** Suppose \(m_1\le m_2\le n\), \(x\) is a real sequence of length \(n\), and \(a\le x_j\) for every \(j\) with \(m_1\le j<m_2\). Then
+\[
+T_{m_1}(x)-a\,m_1
+\le
+T_{m_2}(x)-a\,m_2.
+\]
+After applying Lemma 3 to both sides, the only new terms are those with \(m_1\le j<m_2\), and each is nonnegative by the hypothesis \(a\le x_j\).
 
-But the hypothesis gives $|a|\le t\,n$, a contradiction. Hence $a=0$.
+**Lemma 5 (reverse inequality under an upward shift).** Suppose \(m_1\le m_2\le n\), \(x\) is a real sequence of length \(n\), and \(x_j\le a\) for every \(j\) with \(m_1\le j<m_2\). Then
+\[
+T_{m_2}(x)-a\,m_2
+\le
+T_{m_1}(x)-a\,m_1.
+\]
+This is the same termwise comparison as Lemma 4 with the inequality reversed.
 
-## D7. `Formalism.HN.hnSlopes_of`
+**Lemma 6 (vanishing by arbitrarily small bounds).** If \(\beta\in\mathbb R\), \(n\in\mathbb N\), and
+\[
+|\beta|\le t\,n
+\]
+for every real \(t>0\), then \(\beta=0\). If \(\beta\ne0\), choosing \(t=|\beta|/(2(n+1))\) gives a contradiction.
 
-For any universes $u,v,w$, the theorem has four explicit hypotheses:
-1. `Formalism.HN.HNStep.{u,v,w}`;
-2. `Formalism.HN.MuChar.{u,v,w}`;
-3. `Formalism.HN.DegSupermod.{u,v,w}`;
-4. `Formalism.HN.SatBasic.{u,v,w}`.
+## Compatibility lemmas
 
-Its conclusion is `Formalism.HN.HNSlopes.{u,v,w}`. Thus, from the four structural propositions `HNStep`, `MuChar`, `DegSupermod`, and `SatBasic`, the theorem derives the five-part slope-list characterization `HNSlopes`.
+The definitions are compatible with equality of their arguments.
 
-Proof outline:
+1. For fixed \(\rho\) and \(L\), if two indices \(j,j'\in\{0,\dots,\operatorname{rk}_\rho(L)-1\}\) are equal, then \(s_j=s_{j'}\). Thus the slope list is well-defined as a function of the index.
+2. If \(\rho=\rho'\), \(L=L'\), and \(\theta=\theta'\), then \(H_\theta=H'_{\theta'}\). Thus the Harder–Narasimhan step is compatible with equality of the additive map, the submodule, and the real parameter.
+3. If \(\rho=\rho'\) and \(L=L'\), then \(\mu^-_\rho(L)=\mu^-_{\rho'}(L')\). Thus the minimal slope construction is compatible with equality of its arguments.
 
-Fix a ring $R$, an additive group $V$ with an $R$-module structure, a finite-dimensional real inner-product space $E$, an additive map $\rho:V\to E$, a submodule $L\le V$, and a hypothesis `IsLat ρ L`. Write $r(N)=\operatorname{rk}_\rho(N)$ and $d(N)=\operatorname{deg}_\rho(N)$. Write $H_\theta$ for `hnStep ρ L θ`, $s_j$ for `slopeList ρ L j`, and $P(k)$ for `hnPoly ρ L k`.
+These are formal congruence properties and carry no additional analytic content.
 
-From `SatBasic`, the proof extracts:
-- every submodule $N\le L$ satisfies `IsLat ρ N`;
-- rank is monotone on submodules of $L$, and equal rank implies monotonicity of degree;
-- among submodules of $L$, a saturated submodule is determined by its rank;
-- for $N\le L$, $r(N)=0$ iff $N=\bot$;
-- $d(\bot)=0$.
+## Main conditional theorem
 
-From `HNStep`, it obtains the defining properties of the submodules $H_\theta$: each is saturated in $L$; if $H_\theta\ne\bot$, then $\theta\le\mu_{\min}(H_\theta)$; any nonzero $N\le L$ with $\theta\le\mu_{\min}(N)$ lies in $H_\theta$; and if $H_\theta<N\le L$, then
+**Theorem (Harder–Narasimhan slopes from the four assertions).** Assume the Harder–Narasimhan step assertion, the slope characterization, degree supermodularity, and the basic saturation properties. Then for every admissible \(L\), the slope list satisfies the full Harder–Narasimhan slope package listed above.
 
-$$
-d(N)-d(H_\theta)<\theta\,(r(N)-r(H_\theta)).
-$$
+### Proof outline
 
-The proof then establishes the basic monotonicity of $H_\theta$: $H_\theta\le L$, and $\theta\le\theta'$ implies $H_{\theta'}\le H_\theta$, hence $r(H_{\theta'})\le r(H_\theta)$. It also shows $r(H_\theta)\le r(L)$, and the bottom and nonzero consequences needed later.
+Let \(r_L=\operatorname{rk}_\rho(L)\), and write \(H_\theta\) for the Harder–Narasimhan step.
 
-For each natural number $j$, consider the set
+First, \(H_\theta\le L\) for every \(\theta\), directly from its definition as a supremum of submodules contained in \(L\). The Harder–Narasimhan step assertion gives that each \(H_\theta\) is saturated in \(L\), that \(\theta\le\mu^-_\rho(H_\theta)\) whenever \(H_\theta\ne0\), and that any nonzero \(N\le L\) with \(\theta\le\mu^-_\rho(N)\) is contained in \(H_\theta\). Equivalently, \(H_\theta\) is the supremum of the nonzero \(N\le L\) with \(\theta\le\mu^-_\rho(N)\).
 
-$$
-S_j=\{\theta\in\mathbb R\mid j<r(H_\theta)\}.
-$$
+If \(\theta\le\theta'\), then the defining condition for \(H_{\theta'}\) is stronger than that for \(H_\theta\), so \(H_{\theta'}\le H_\theta\). By rank monotonicity from the basic saturation properties, the rank function \(\theta\mapsto\operatorname{rk}_\rho(H_\theta)\) is non-increasing.
 
-Using `MuChar`, the proof shows $S_j$ is bounded above by `muMax ρ L`. It then proves the key threshold equivalence: for every $j:\operatorname{Fin}(r(L))$ and every $\theta\in\mathbb R$,
+For each \(j<r_L\), the set
+\[
+S_j=\{\theta\in\mathbb R:j<\operatorname{rk}_\rho(H_\theta)\}
+\]
+is nonempty and bounded above. Nonemptiness follows by taking \(\theta=\mu^-_\rho(L)\): the Harder–Narasimhan step minimality gives \(L\le H_{\mu^-_\rho(L)}\), hence equality and rank \(r_L>j\). Boundedness follows from the slope characterization and the Harder–Narasimhan step inequalities: if \(j<\operatorname{rk}_\rho(H_\theta)\), then \(H_\theta\ne0\), so
+\[
+\theta\le \mu^-_\rho(H_\theta)
+\le \operatorname{slope}_\rho(H_\theta)
+\le \mu^+_\rho(H_\theta)
+\le \mu^+_\rho(L),
+\]
+where the last inequality uses the characterization of \(\mu^+\) and the inclusion \(H_\theta\le L\).
 
-$$
-(j:\mathbb N)<r(H_\theta)
-\quad\Longleftrightarrow\quad
+Let \(s_j=\sup S_j\). The key equivalence is
+\[
+j<\operatorname{rk}_\rho(H_\theta)
+\iff
 \theta\le s_j.
-$$
+\]
+The forward implication is the definition of supremum. For the reverse implication, one must know that \(j<\operatorname{rk}_\rho(H_{s_j})\). The proof chooses \(\theta_0<s_j\) where the natural number \(\operatorname{rk}_\rho(H_\theta)\) is minimal among values attained on the left of \(s_j\). On the interval \([\theta_0,s_j)\), the submodule \(H_\theta\) is constant: equality of ranks together with saturation forces equality of saturated submodules by the basic saturation properties. If \(s_j>\mu^-_\rho(H_{\theta_0})\), setting \(\theta=\max\bigl(\theta_0,(\mu^-_\rho(H_{\theta_0})+s_j)/2\bigr)\in[\theta_0,s_j)\) gives \(H_\theta=H_{\theta_0}\ne0\), and property 2 of the Harder–Narasimhan step yields \(\theta\le\mu^-_\rho(H_\theta)=\mu^-_\rho(H_{\theta_0})<\theta\), a contradiction. Hence \(s_j\le\mu^-_\rho(H_{\theta_0})\). The Harder–Narasimhan step minimality then gives \(H_{\theta_0}\le H_{s_j}\), so
+\[
+j<\operatorname{rk}_\rho(H_{\theta_0})
+\le
+\operatorname{rk}_\rho(H_{s_j}).
+\]
+Now if \(\theta\le s_j\), then \(H_{s_j}\le H_\theta\), and rank monotonicity gives \(j<\operatorname{rk}_\rho(H_\theta)\). This proves the equivalence.
 
-The forward direction is by definition of $s_j$ as a supremum. The reverse direction uses a plateau argument: at the supremum of $S_j$, the rank function $r(H_\theta)$ has already increased past $j$. This uses the saturation equality from `SatBasic` and the maximality property in `HNStep`.
+The equivalence immediately gives that the slope list is non-increasing: if \(i\le j\) and \(\theta\le s_j\), then \(i<\operatorname{rk}_\rho(H_\theta)\), hence \(\theta\le s_i\), so \(s_j\le s_i\).
 
-From this equivalence, the proof derives that the sequence $s_j$ is antitone: if $i\le j$, then $s_j\le s_i$. It also obtains the cardinality identity
+The equality \(\deg_\rho(H_\theta)=P_L(\operatorname{rk}_\rho(H_\theta))\) is proved by strong induction on \(c=\operatorname{rk}_\rho(H_\theta)\). If \(c=0\), then \(H_\theta=0\) by the rank-zero characterization, and both sides are \(0\). If \(c>0\), put \(t=s_{c-1}\). The key equivalence gives \(H_\theta=H_t\). For every \(\varepsilon>0\), one has \(H_{t+\varepsilon}<H_\theta\). The strict degree inequality in the Harder–Narasimhan step assertion, applied to \(H_{t+\varepsilon}<H_\theta\), together with the minimal-slope inequality from the slope characterization for \(H_\theta\), bounds the difference between \(\deg_\rho(H_\theta)\) and \(P_L(c)\) by \(\varepsilon\, r_L\). The induction hypothesis evaluates the polygon at \(\operatorname{rk}_\rho(H_{t+\varepsilon})\). The finite indicator-sum lemmas (Lemmas 4 and 5) compare the truncated sums at the two ranks. Since the bound holds for every \(\varepsilon>0\), Lemma 6 gives
+\[
+\deg_\rho(H_\theta)=P_L(c).
+\]
 
-$$
-\#\{j:\operatorname{Fin}(r(L))\mid \theta\le s_j\}=r(H_\theta)
-$$
+Next, the equality \(\sum_j s_j=\deg_\rho(L)\) follows by choosing \(\theta\) with \(H_\theta=L\). If \(L=0\), take \(\theta=0\). If \(L\ne0\), the Harder–Narasimhan step minimality with \(N=L\) gives \(L\le H_{\mu^-_\rho(L)}\), hence \(H_{\mu^-_\rho(L)}=L\). The polygon identity then gives
+\[
+\deg_\rho(L)
+=
+P_L(\operatorname{rk}_\rho(L))
+=
+\sum_{j=0}^{r_L-1}s_j.
+\]
 
-by applying D1 with $n=r(L)$ and $m=r(H_\theta)$, after rewriting the filter condition using the threshold equivalence.
+For the majorization inequality, fix \(N\le L\). If \(\operatorname{rk}_\rho(N)=0\), then \(N=0\) by the basic saturation properties, and the claim is \(\deg_\rho(0)=0\le P_L(0)=0\). Otherwise, for arbitrary \(\theta\), degree supermodularity applied to \(N\) and \(H_\theta\) gives rank additivity for their supremum and intersection, while the minimal-slope inequality for \(H_\theta\) controls the intersection. If \(N\vee H_\theta=H_\theta\), then \(N\le H_\theta\) and the slope characterization for \(H_\theta\) applies directly. If \(N\vee H_\theta>H_\theta\), the strict degree inequality from the Harder–Narasimhan step assertion applies to \(N\vee H_\theta\). Combining these with degree supermodularity yields
+\[
+\deg_\rho(N)-\theta\operatorname{rk}_\rho(N)
+\le
+\deg_\rho(H_\theta)-\theta\operatorname{rk}_\rho(H_\theta).
+\]
+Now take \(\theta=s_{\operatorname{rk}_\rho(N)-1}\). The key equivalence gives \(\operatorname{rk}_\rho(H_\theta)\ge \operatorname{rk}_\rho(N)\). Lemma 5 compares the polygon sums at \(\operatorname{rk}_\rho(H_\theta)\) and \(\operatorname{rk}_\rho(N)\), and the displayed inequality gives
+\[
+\deg_\rho(N)\le P_L(\operatorname{rk}_\rho(N)).
+\]
 
-Next, the proof establishes the polynomial formula
+Finally, for the threshold count, the key equivalence says that
+\[
+\{j:\theta\le s_j\}
+=
+\{j:j<\operatorname{rk}_\rho(H_\theta)\}.
+\]
+Since \(H_\theta\le L\), the right-hand set is an initial segment of \(\{0,\dots,r_L-1\}\), and Lemma 1 gives its cardinality as \(\operatorname{rk}_\rho(H_\theta)\). This proves
+\[
+\#\{j:\theta\le s_j\}
+=
+\operatorname{rk}_\rho(H_\theta).
+\]
 
-$$
-d(H_\theta)=P(r(H_\theta)).
-$$
+Thus all five clauses of the Harder–Narasimhan slope package hold.
 
-This is proved by strong induction on $c=r(H_\theta)$. If $c=0$, then $H_\theta=\bot$, and both sides are $0$. If $c>0$, set $j=c-1$ and $t=s_j$. One shows $\theta\le t$, $r(H_t)=c$, and $H_\theta=H_t$ using the saturation equality. For arbitrary $\varepsilon>0$, the proof compares $H_t$ with $H_{t+\varepsilon}$. It uses the strict inequality from `HNStep` at $t+\varepsilon$, the lower bound from `MuChar` at $t$, and the sum-comparison lemmas D4 and D5 to compare the polynomial sums $P(r(H_t))$ and $P(r(H_{t+\varepsilon}))$. This yields, for every $\varepsilon>0$,
+## Unconditional Harder–Narasimhan slope package
 
-$$
-|d(H_\theta)-P(c)|\le \varepsilon\,r(L).
-$$
-
-D6 then forces $d(H_\theta)-P(c)=0$, giving the polynomial formula.
-
-The proof then shows that some $H_\theta$ equals $L$: if $L=\bot$, take $\theta=0$; otherwise take $\theta=\mu_{\min}(L)$ and use the maximality property in `HNStep`. Applying the polynomial formula at such a $\theta$ gives
-
-$$
-\sum_{j:\operatorname{Fin}(r(L))} s_j=d(L).
-$$
-
-Finally, the proof establishes the majorization inequality
-
-$$
-d(N)\le P(r(N))
-$$
-
-for every $N\le L$. If $r(N)=0$, then $N=\bot$ and both sides are $0$. Otherwise, let $t=s_{r(N)-1}$. The proof uses `DegSupermod` to compare $N$ with $H_t$, obtaining an inequality involving degrees and ranks. It then uses D5 to compare $P(r(H_t))$ and $P(r(N))$, and combines these inequalities to get $d(N)\le P(r(N))$.
-
-Combining the antitone property, the cardinality identity, the sum identity, the majorization inequality, and the polynomial formula gives exactly `HNSlopes`. The only earlier declarations of this module used directly in the proof are D1, D4, D5, and D6; D4 and D5 themselves depend on D2 and D3.
-
-## D8. `Formalism.HN.polygon_slopes_characterization`
-
-For arbitrary universe levels $u,v,w$, the theorem asserts `Formalism.HN.HNSlopes.{u,v,w}`. It has no explicit hypotheses.
-
-Proof: The proof applies D7, `Formalism.HN.hnSlopes_of`. Its first input, an instance of `HNStep`, is obtained by applying `Formalism.HN.hnStep_of` to the six reference results
-`Formalism.HN.degree_supermodular`,
-`Formalism.HN.slope_characterization`,
-`Formalism.HN.maximal_slope_ratio`,
-`Formalism.HN.finite_supremum_slopes`,
-`Formalism.HN.real_saturation_property`, and
-`Formalism.HN.saturation_basic_properties`.
-The remaining three inputs to D7 are then
-`Formalism.HN.slope_characterization` as `MuChar`,
-`Formalism.HN.degree_supermodular` as `DegSupermod`, and
-`Formalism.HN.saturation_basic_properties` as `SatBasic`.
-Applying D7 to these four inputs yields `Formalism.HN.HNSlopes`.
+The module also proves the unconditional statement: the full Harder–Narasimhan slope package holds for every admissible submodule in the ambient setting. It is obtained by applying the conditional theorem to the project’s established Harder–Narasimhan step theorem, slope characterization, degree supermodularity, and basic saturation properties. In other words, the conditional implication above, together with those external project inputs, yields the slope list, its antitonicity, the rank-threshold identity, the sum-of-slopes identity, the majorization inequality, and the equality of degree with the Harder–Narasimhan polygon on each step.

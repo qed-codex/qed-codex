@@ -1,236 +1,79 @@
 ---
 module: "src/ReciprocityTheory/NeutralLocalFields/LocalFieldComparison/HCFFromRecipB.lean"
-declarations: ["ReciprocityTheory.Neutral.Bridge.HCFR.infPart", "ReciprocityTheory.Neutral.Bridge.HCFR.finPart", "ReciprocityTheory.Neutral.Bridge.HCFR.inf_comp_ne_zero"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "7ec01f5c18a537b6e8533897fa2ce1a6d5ce27b8e532c37dba1065d68bf9cc4e", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 13, "undecided": 10, "verified": 3, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-Work in the namespace `ReciprocityTheory.Neutral.Bridge.HCFR`. The module is a noncomputable section, so all definitions below are noncomputable. The ambient field $K$ is an explicit parameter required to be a type in $\mathrm{Type}$ (universe $0$), equipped with implicit assumptions making it a field and a number field. All further parameters appearing in the declarations below are explicit. The module opens `NumberField`, `IsDedekindDomain`, and `Neutral.B1`; it uses the corresponding standard notations for infinite places, completions, adele rings, finite and infinite adeles, ideles, ray units, and the maps `abRestrict` and `diagUnits` from the reference material. Some definitions and proofs use classical choice. The linter option at the top has no mathematical content.
+Let $K$ be a number field, with adele ring $\mathbb A_K$, idele group $\mathbb A_K^\times$, and idele class group $C_K=\mathbb A_K^\times/K^\times$. The main results of this module are: first, a construction and component analysis of the local embeddings of the unit groups of infinite completions $K_w^\times$ into the idele group; second, a subgroup criterion showing that a subgroup of the ideles containing all $m$-th powers and the real sign ideles at every real infinite place must contain every infinite local unit idele, and consequently every idele with trivial finite part; third, an openness theorem for kernels of continuous maps from the idele class group to the abelianized absolute Galois group after restriction to a finite abelian extension. The central ideas are the explicit product decomposition of an idele with trivial finite part into its infinite-place contributions and the identification of the kernel of a finite abelian restriction map with the image of an open fixing subgroup.
 
-For an infinite place $w$, write $K_w$ for its completion. Write
+## 1. Local ideles at infinite places
 
-$$
-\mathbb A_K=(\mathbb A_{K,\infty})\times(\mathbb A_{K,f})
-$$
+For an infinite place $w$ of $K$, let $K_w$ be the completion. There is a multiplicative homomorphism
+$$ \iota_w:(K_w)^\times \longrightarrow \mathbb A_K^\times $$
+defined as follows: for a local unit $y\in(K_w)^\times$, the idele $\iota_w(y)$ has infinite component $y$ at $w$, has infinite component $1$ at every other infinite place, and has finite component $1$ at every finite place.
 
-for the adele ring, where $\mathbb A_{K,\infty}$ is the product over all infinite places and $\mathbb A_{K,f}$ is the finite adele ring. Write
+The module records the three basic component computations.
 
-$$
-I_K=\mathbb A_K^\times
-$$
+- At the place $w$ itself, the infinite component of $\iota_w(y)$ is $y$.
+- If $w'\neq w$, then the infinite component of $\iota_w(y)$ at $w'$ is $1$.
+- For every finite place $v$, the finite component of $\iota_w(y)$ at $v$ is $1$.
 
-for the idele group `Ideles K`, and $C_K=I_K/\overline{K^\times}$ for the idele class group `IdeleClassGroup K`.
+It is also shown that the image of $\iota_w$ lies in the ray-unit set for the whole ring of integers and the empty set of infinite places. To state this precisely, for a finite ideal $\mathfrak m_0$ of the ring of integers and a set $S$ of infinite places, the ray-unit set $\mathcal R(\mathfrak m_0,S)$ consists of ideles $c$ such that the infinite component $c_w$ is a square in $K_w$ for every $w\in S$, and such that for every finite place $v$, the finite component $c_v$ satisfies $\lvert c_v\rvert_v=1$ and there exists $\alpha\in\mathfrak m_0$ with
+$$ \lvert c_v-1\rvert_v\le \lvert \alpha\rvert_v. $$
+For $\mathfrak m_0=\mathcal O_K$ and $S=\varnothing$, the square condition is vacuous. For $\iota_w(y)$, every finite component is $1$, so the valuation condition $\lvert 1\rvert_v=1$ holds, and the congruence inequality is satisfied by taking $\alpha=0$. Hence $\iota_w(y)\in\mathcal R(\mathcal O_K,\varnothing)$.
 
-## D1. `ReciprocityTheory.Neutral.Bridge.HCFR.infIdele`
+## 2. Splitting the adele ring and the ideles
 
-For a number field $K$ and an infinite place $w$, this is the monoid homomorphism
+The adele ring splits as a product of its infinite and finite parts. The module defines two multiplicative endomorphisms of $\mathbb A_K$:
+$$ \pi_\infty(x_\infty,x_f)=(x_\infty,1), \qquad \pi_f(x_\infty,x_f)=(1,x_f). $$
+Thus $\pi_\infty$ keeps the infinite part and kills the finite part, while $\pi_f$ keeps the finite part and kills the infinite part. Both preserve multiplication and identity.
 
-$$
-\inf_w\colon K_w^\times \longrightarrow I_K.
-$$
+On the idele group, one first forgets the unit and views an idele as an adele, then projects to the infinite or finite coordinate. This gives multiplicative maps
+$$ \Phi_\infty:\mathbb A_K^\times\to \mathbb A_{K,\infty}, \qquad \Phi_f:\mathbb A_K^\times\to \mathbb A_{K,f}, $$
+where $\mathbb A_{K,\infty}$ is the infinite adele ring and $\mathbb A_{K,f}$ is the finite adele ring. The order is important: the map $\Phi_\infty$ first includes the idele into the adele ring and then takes the infinite coordinate; similarly, $\Phi_f$ first includes and then takes the finite coordinate. An idele is determined by its infinite and finite adele components.
 
-For a unit $x\in K_w^\times$, its image is the idele whose infinite component is the function on infinite places supported only at $w$, with value $x$ at $w$ and value $1$ at every other infinite place, and whose finite component is $1\in \mathbb A_{K,f}$. Thus
+## 3. Nonvanishing of infinite components
 
-$$
-\inf_w(x)=\Bigl(v\mapsto \begin{cases}x,&v=w,\\1,&v\ne w,\end{cases},\;1\Bigr).
-$$
+For every idele $a$ and every infinite place $w$, the infinite component $a_w$ of the underlying adele is nonzero. Indeed, let $a^{-1}$ be the inverse idele. Componentwise, the product of $a$ and $a^{-1}$ is $1$, so in particular
+$$ a_w\cdot (a^{-1})_w=1. $$
+If $a_w$ were zero, the left-hand side would be zero, contradicting $1\neq0$. This uses essentially that $a$ is a unit of the adele ring.
 
-The one and multiplication maps are inherited componentwise from the product monoid structure.
+## 4. A subgroup criterion for infinite local units
 
-## D2. `ReciprocityTheory.Neutral.Bridge.HCFR.infIdele_fst_self`
+Let $N$ be a subgroup of $\mathbb A_K^\times$, and let $m\ge1$ be a positive integer. Suppose:
 
-For every infinite place $w$ and every $x\in K_w^\times$, the infinite component at $w$ of $\inf_w(x)$ is $x$:
+1. every $m$-th power of an idele lies in $N$;
+2. for every real infinite place $w$, the idele $\iota_w(-1)$ lies in $N$.
 
-$$
-(\inf_w(x))_{\infty,w}=x.
-$$
+Then for every infinite place $w$ and every local unit $y\in(K_w)^\times$, the idele $\iota_w(y)$ lies in $N$.
 
-The proof applies the equality for a singly supported function at its support point, after unfolding the first component of `infIdele`.
+The proof is local at the place $w$. For any local unit $z\in(K_w)^\times$, one has
+$$ \iota_w(z)^m=\iota_w(z^m), $$
+and this lies in $N$ by the first hypothesis. If $w$ is real, identify $K_w$ with $\mathbb R$. Let $t$ be the image of $y$, which is nonzero. If $t>0$, choose a real $m$-th root $z$ of $t$; then $y=z^m$, so $\iota_w(y)=\iota_w(z)^m\in N$. If $t<0$, choose a real $m$-th root $z$ of $\operatorname{abs}(t)$; then $y=(-1)z^m$, so
+$$ \iota_w(y)=\iota_w(-1)\cdot \iota_w(z)^m, $$
+which lies in $N$ by the second hypothesis. If $w$ is complex, identify $K_w$ with $\mathbb C$. Since $\mathbb C$ is algebraically closed, $t$ has an $m$-th root $z$; then $y=z^m$ and again $\iota_w(y)\in N$. The positivity of $m$ is used to take these roots.
 
-## D3. `ReciprocityTheory.Neutral.Bridge.HCFR.infIdele_fst_ne`
+A global consequence is the following. Under the same two hypotheses on $N$ and $m$, every idele $a$ whose finite component is $1$ lies in $N$. To see this, let $x_w=a_w$ be the infinite component of $a$ at each infinite place $w$. The nonvanishing result above shows that $x_w$ is a unit of $K_w$, so $\iota_w(x_w)$ is defined. Since $a$ has finite component $1$, the idele $a$ is the finite product
+$$ a=\prod_{w\mid\infty}\iota_w(x_w). $$
+At an infinite place $v$, only the factor $\iota_v(x_v)$ contributes $x_v$; all other factors contribute $1$. At finite places both sides are $1$. Each factor lies in $N$ by the local criterion, and since $N$ is a subgroup it is closed under finite products. Therefore $a\in N$. Thus $N$ contains the entire subgroup of ideles with trivial finite part.
 
-For infinite places $w,w'$ with $w'\ne w$, and for every $x\in K_w^\times$,
+## 5. Open kernels for finite abelian restrictions
 
-$$
-(\inf_w(x))_{\infty,w'}=1.
-$$
+Let $G_K=\operatorname{Gal}(\overline K/K)$ be the absolute Galois group and $G_K^{ab}$ its abelianization. Let $E/K$ be a finite abelian extension inside the algebraic closure; equivalently, $E$ is finite-dimensional over $K$, Galois over $K$, and its Galois group is commutative. There is a canonical restriction homomorphism
+$$ \rho_E:G_K^{ab}\longrightarrow \operatorname{Gal}(E/K). $$
+It is induced by the usual restriction map $G_K\to\operatorname{Gal}(E/K)$. Since $\operatorname{Gal}(E/K)$ is abelian and $E/K$ is finite Galois, the restriction map factors through the abelianization; equivalently, its kernel contains the closure of the commutator subgroup used to define $G_K^{ab}$.
 
-The proof applies the equality for a singly supported function away from its support point.
+Now let $\mathcal A:C_K\to G_K^{ab}$ be a continuous homomorphism. The openness theorem states that the kernel of the composite
+$$ \mathbb A_K^\times \xrightarrow{q} C_K \xrightarrow{\mathcal A} G_K^{ab} \xrightarrow{\rho_E} \operatorname{Gal}(E/K) $$
+is open in the idele group, where $q$ is the quotient map by diagonal units.
 
-## D4. `ReciprocityTheory.Neutral.Bridge.HCFR.infIdele_snd`
+The proof first shows that $\ker\rho_E$ is open in $G_K^{ab}$. If $\bar g\in G_K^{ab}$ is represented by $g\in G_K$, then $\rho_E(\bar g)$ is the restriction of $g$ to $E$. Hence $\bar g\in\ker\rho_E$ exactly when $g$ fixes $E$, that is, exactly when $g\in\operatorname{Gal}(\overline K/E)$. Therefore $\ker\rho_E$ is the image of the fixing subgroup $\operatorname{Gal}(\overline K/E)$ under the quotient map $G_K\to G_K^{ab}$. Because $E/K$ is finite-dimensional, the fixing subgroup $\operatorname{Gal}(\overline K/E)$ is open in $G_K$. The quotient map $G_K\to G_K^{ab}$ is open, so this image is open in $G_K^{ab}$.
 
-For every infinite place $w$, every $x\in K_w^\times$, and every finite place $v$ of $K$,
-
-$$
-(\inf_w(x))_{f,v}=1.
-$$
-
-This holds by definition, since the finite component of $\inf_w(x)$ is the identity $1$.
-
-## D5. `ReciprocityTheory.Neutral.Bridge.HCFR.infIdele_mem_rayUnits`
-
-For every infinite place $w$ and every $x\in K_w^\times$,
-
-$$
-\inf_w(x)\in \operatorname{rayUnits}_K(\top,\varnothing),
-$$
-
-where $\top$ is the unit ideal of the ring of integers and $\varnothing$ is the empty set of infinite places.
-
-The proof checks the two conditions defining ray units for the modulus $(\top,\varnothing)$. The condition indexed by the empty set of infinite places is vacuous. For each finite place $v$, the finite component is $1$ by D4, so its valuation is the valuation of $1$. For the approximation condition, one chooses $0$ in the top ideal; after substituting the finite component $1$, the difference $1-1$ is $0$, and the required inequality reduces to reflexivity.
-
-## D6. `ReciprocityTheory.Neutral.Bridge.HCFR.isOpen_ker`
-
-Let
-
-$$
-\operatorname{Art}\colon C_K\longrightarrow G_K^{\mathrm{ab}}
-$$
-
-be a continuous monoid homomorphism, where $G_K^{\mathrm{ab}}$ is `Field.absoluteGaloisGroupAbelianization K`. Let $E/K$ be an intermediate field of the algebraic closure with `IsFiniteAbelian K E`. Then the kernel of the composite
-
-$$
-I_K \xrightarrow{q} C_K \xrightarrow{\operatorname{Art}} G_K^{\mathrm{ab}}
-\xrightarrow{\operatorname{abRestrict}_{E}} \operatorname{Gal}(E/K)
-$$
-
-is open as a subset of $I_K$. Here $q$ is the quotient map from ideles to the idele class group, with kernel the range of `diagUnits K`.
-
-The proof first uses `abRestrict_mk` to identify the value of `abRestrict` on the class of an absolute Galois element $g$ with the restriction map $\operatorname{Gal}(\overline K/K)\to \operatorname{Gal}(E/K)$ applied to $g$. It then shows that the kernel of $\operatorname{abRestrict}_{E}$ in $G_K^{\mathrm{ab}}$ is exactly the image under the quotient map $G_K\to G_K^{\mathrm{ab}}$ of the fixing subgroup $E.\mathrm{fixingSubgroup}$. The equality uses `IntermediateField.restrictNormalHom_ker`. The fixing subgroup is open, and the quotient map is open, so this image is open in $G_K^{\mathrm{ab}}$. Finally, the kernel of the whole composite is the preimage of this open subgroup under the continuous map $\operatorname{Art}\circ q$, hence is open.
-
-## D7. `ReciprocityTheory.Neutral.Bridge.HCFR.infPart`
-
-This is the monoid homomorphism
-
-$$
-\operatorname{infPart}\colon \mathbb A_K\longrightarrow \mathbb A_K
-$$
-
-defined on a pair $(x_\infty,x_f)$ by
-
-$$
-(x_\infty,x_f)\mapsto (x_\infty,1).
-$$
-
-It keeps the infinite component and replaces the finite component by $1$. The unit and multiplication laws are checked componentwise.
-
-## D8. `ReciprocityTheory.Neutral.Bridge.HCFR.finPart`
-
-This is the monoid homomorphism
-
-$$
-\operatorname{finPart}\colon \mathbb A_K\longrightarrow \mathbb A_K
-$$
-
-defined on a pair $(x_\infty,x_f)$ by
-
-$$
-(x_\infty,x_f)\mapsto (1,x_f).
-$$
-
-It keeps the finite component and replaces the infinite component by $1$. The unit and multiplication laws are checked componentwise.
-
-## D9. `ReciprocityTheory.Neutral.Bridge.HCFR.inf_comp_ne_zero`
-
-For every idele $a\in I_K$ and every infinite place $w$,
-
-$$
-a_{\infty,w}\ne 0
-$$
-
-in the completion $K_w$.
-
-The proof uses the unit identity $a a^{-1}=1$ in $I_K$. Applying the evaluation of the infinite component at $w$ gives
-
-$$
-a_{\infty,w}\,(a^{-1})_{\infty,w}=1.
-$$
-
-A product equal to $1$ has a nonzero left factor, so $a_{\infty,w}\ne0$.
-
-## D10. `ReciprocityTheory.Neutral.Bridge.HCFR.infIdele_mem`
-
-Let $N\le I_K$ be a subgroup, let $m$ be a natural number with $m>0$, and assume:
-
-1. for every idele $x\in I_K$, one has $x^m\in N$;
-2. for every real infinite place $w$, the idele $\inf_w(-1)$ belongs to $N$.
-
-Then for every infinite place $w$ and every unit $y\in K_w^\times$,
-
-$$
-\inf_w(y)\in N.
-$$
-
-The proof first observes that for every $z\in K_w^\times$,
-
-$$
-\inf_w(z^m)=\inf_w(z)^m\in N
-$$
-
-by the hypothesis on $m$-th powers. It then splits into two cases.
-
-If $w$ is real, use the ring equivalence $K_w\simeq \mathbb R$. For nonzero $y$, write its real image as either a positive $m$-th power or the negative of one:
-
-$$
-y=z^m \quad\text{or}\quad y=(-1)z^m.
-$$
-
-In the positive case use the preceding observation. In the negative case multiply the already known element $\inf_w(-1)\in N$ by $\inf_w(z^m)\in N$, using closure of $N$ under multiplication.
-
-If $w$ is complex, use the ring equivalence $K_w\simeq \mathbb C$. Since $m>0$ and $\mathbb C$ is algebraically closed, every nonzero complex number has an $m$-th root, so $y=z^m$ for some $z\in K_w^\times$. The preceding observation then gives $\inf_w(y)\in N$.
-
-## D11. `ReciprocityTheory.Neutral.Bridge.HCFR.fstU`
-
-This is the monoid homomorphism
-
-$$
-\operatorname{fstU}\colon I_K\longrightarrow \mathbb A_{K,\infty}
-$$
-
-sending an idele $a$ to its infinite component $a_\infty$. It is the composite of the forgetful map $I_K\to \mathbb A_K$ and the first projection $\mathbb A_K\to \mathbb A_{K,\infty}$.
-
-## D12. `ReciprocityTheory.Neutral.Bridge.HCFR.sndU`
-
-This is the monoid homomorphism
-
-$$
-\operatorname{sndU}\colon I_K\longrightarrow \mathbb A_{K,f}
-$$
-
-sending an idele $a$ to its finite component $a_f$. It is the composite of the forgetful map $I_K\to \mathbb A_K$ and the second projection $\mathbb A_K\to \mathbb A_{K,f}$.
-
-## D13. `ReciprocityTheory.Neutral.Bridge.HCFR.mem_of_pow`
-
-Let $N\le I_K$ be a subgroup, let $m$ be a natural number with $m>0$, and assume:
-
-1. for every idele $x\in I_K$, one has $x^m\in N$;
-2. for every real infinite place $w$, the idele $\inf_w(-1)$ belongs to $N$.
-
-If $a\in I_K$ has finite component equal to $1$,
-
-$$
-a_f=1,
-$$
-
-then $a\in N$.
-
-The proof defines, for each infinite place $w$, a unit
-
-$$
-x_w\in K_w^\times
-$$
-
-whose underlying element is $a_{\infty,w}$. This is possible because D9 shows $a_{\infty,w}\ne0$. It then proves the idele identity
-
-$$
-a=\prod_{w} \inf_w(x_w),
-$$
-
-where the product is finite over all infinite places. Equality is checked componentwise. For the infinite components, at a fixed place $w'$, all factors $\inf_w(x_w)$ with $w\ne w'$ have value $1$ at $w'$ by D3, while the factor $\inf_{w'}(x_{w'})$ has value $x_{w'}=a_{\infty,w'}$ by D2. For the finite component, every factor $\inf_w(x_w)$ has finite component $1$ by D4, and the product is therefore $1$, matching the hypothesis $a_f=1$. Thus $a$ is the product of the finitely many elements $\inf_w(x_w)$. Each of these lies in $N$ by D10, and $N$ is closed under finite products, so $a\in N$.
+Finally, the composite $C_K\to G_K^{ab}$ is continuous by hypothesis, and the quotient map $q:\mathbb A_K^\times\to C_K$ is continuous. Hence the kernel of the full composite is the preimage of the open subgroup $\ker\rho_E$ under a continuous map, and is therefore open in $\mathbb A_K^\times$. The finite-dimensional hypothesis is used to make the fixing subgroup open; the commutativity hypothesis is used to factor the restriction through the abelianization; the continuity hypothesis on $\mathcal A$ is used in the final preimage argument.

@@ -1,412 +1,172 @@
 ---
 module: "src/Development/AbelianVarietyTheory/PublishedTheorems/TwistedTraceFormula/NontrivialOfIrreducible.lean"
-declarations: ["GlobalTheory.SmGL.jhMult_congr_right", "GlobalTheory.SmGL.nontrivial_of_irreducible", "GlobalTheory.SmGL.IsSubquotient.nonempty_equiv", "GlobalTheory.SmGL.jhMult_self", "GlobalTheory.SmGL.isIrreducible_subQuot", "GlobalTheory.SmGL.HasFiniteLength.of_equiv", "GlobalTheory.SmGL.IrrRep"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "410cded5652ae103ffe2461cd1101d262a4bb923513106c20037f93277d11c80", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 30, "undecided": 16, "verified": 7, "wrong": 7}
 ---
 
-# Setting
+# Mathematical Exposition
 
-This is a noncomputable module in the namespace `GlobalTheory.SmGL`, with the namespaces `GlobalTheory.PRep` and `GlobalTheory.JHMult` opened.
+This module develops the elementary multiplicity calculus for representations of a group over a field, then applies it to smooth irreducible complex representations of a topologized group and to their Grothendieck group. The central object is the multiplicity \(m(\sigma,\rho)\) of a representation \(\sigma\) inside a representation \(\rho\), an extended natural number. Formally it is the supremum of all natural numbers \(r\) for which `OccursTimes` holds for \((\sigma,\rho,r)\), meaning there exist subrepresentations \(T_0\le S_0\le T_1\le S_1\le\dots\le T_{r-1}\le S_{r-1}\) of \(\rho\) such that each subquotient \(S_i/T_i\) is equivalent to \(\sigma\). The main results are that multiplicity is invariant under equivalences of either argument, that an irreducible representation occurs exactly once in itself, that multiplicity is additive along nested subrepresentations and filtrations, that finite-length representations have only finitely many nonzero irreducible constituents, and that the resulting class map to the free abelian group on irreducible classes is additive on short exact sequences. Smooth characters are shown to give distinct irreducible classes.
 
-In the “General” part, the ambient data are: a field $F$, a group $G$, and additive commutative groups $V,W,U$ equipped with $F$-module structures. All of $F,G,V,W,U$ are fixed in the universe `Type`; they are not universe-polymorphic. Representations are $F$-linear representations of $G$. The notation $\sigma \simeq \tau$ denotes an equivalence of representations, and $S/T$ denotes the subquotient representation `subQuot S T` when $T\le S$.
+Throughout the first part, \(F\) is an arbitrary field and \(G\) is a group; all representations are over \(F\). In the later part the field is specialized to \(\mathbb C\), and \(G\) carries a topology.
 
-In the “Groth” part, $G$ is a type in `Type` equipped with a group structure and a topological-space structure. Later, for the quotient constructions, $G$ becomes an implicit parameter. The complex vector spaces $V,W,U$ are also in `Type`. The structures `IrrRep`, `IrrCl`, and `Groth` are explicitly in `Type 1`.
+## Multiplicities and equivalences
 
-## D1. `GlobalTheory.SmGL.jhMult_congr_left`
+For representations \(\sigma\) and \(\rho\), write \(m(\sigma,\rho)\) for the multiplicity described above. If \(\sigma\) and \(\tau\) are equivalent representations and \(\rho\) is arbitrary, then
+\[
+m(\sigma,\rho)=m(\tau,\rho).
+\]
+Indeed, an equivalence of representations transports surjective intertwining maps from subrepresentations of \(\rho\) onto \(\sigma\) to surjective intertwining maps onto \(\tau\), and its inverse does the reverse. Thus the occurrence predicate is unchanged for every \(r\). This is the left-invariance of multiplicity; the equivalence hypothesis is used precisely to transfer the subquotient maps in both directions.
 
-Let $F$ be a field, $G$ a group, $V,W,U$ $F$-vector spaces, and let $\sigma:G\to \mathrm{GL}_F(W)$, $\tau:G\to \mathrm{GL}_F(U)$, $\rho:G\to \mathrm{GL}_F(V)$ be representations. Given an equivalence of representations $\varphi:\sigma\simeq \tau$, one has
+Similarly, if \(\rho\) and \(\tau\) are equivalent and \(\sigma\) is arbitrary, then
+\[
+m(\sigma,\rho)=m(\sigma,\tau).
+\]
+Here the equivalence is used to transport subrepresentations of \(\rho\) to subrepresentations of \(\tau\) along the underlying injective linear map, and the intertwining property ensures that the quotient steps are preserved. This is the right-invariance of multiplicity.
 
-$$
-\operatorname{jhMult}(\sigma,\rho)=\operatorname{jhMult}(\tau,\rho).
-$$
+## Irreducibility and subquotients
 
-The proof shows that for every natural number $r$, the relation $\operatorname{OccursTimes}(\sigma,\rho,r)$ is equivalent to $\operatorname{OccursTimes}(\tau,\rho,r)$: the same pair of filtrations $S,T$ is used, and each equivalence between the subquotient and $\sigma$ is composed with $\varphi$ or $\varphi^{-1}$. Then the definition of `jhMult` as the supremum over all $r$ with `OccursTimes` gives the equality.
+If a representation \(\sigma\) is irreducible, then its underlying space is nontrivial. Otherwise, on the zero vector space the only subrepresentation would be both the bottom and the top subrepresentation, contradicting irreducibility, which requires a nonzero representation with no proper nonzero invariant subspaces.
 
-## D2. `GlobalTheory.SmGL.jhMult_congr_right`
+If an irreducible representation \(\sigma\) is a subquotient of an irreducible representation \(\rho\), then \(\rho\) is equivalent to \(\sigma\). To see this, write \(\sigma\) as a quotient of a subrepresentation \(S\) of \(\rho\). Since \(\sigma\) is irreducible, it is nonzero; choose a nonzero vector in \(\sigma\) and lift it to a vector in \(S\). If \(S\) were zero, that lift would be zero, a contradiction. Hence \(S\) is nonzero. Irreducibility of \(\rho\) forces \(S=\rho\). The quotient map \(\rho\to\sigma\) is surjective. Its kernel is a subrepresentation of the irreducible \(\rho\); if the kernel were all of \(\rho\), the lifted nonzero vector would map to zero, contradicting its choice. Thus the kernel is zero, the map is bijective and intertwining, and \(\rho\cong\sigma\). This argument uses irreducibility of both \(\sigma\) and \(\rho\), and nontriviality of \(\sigma\).
 
-Let $F,G,V,W,U$ be as above, let $\sigma:G\to \mathrm{GL}_F(W)$ and let $\rho:G\to \mathrm{GL}_F(V)$, $\tau:G\to \mathrm{GL}_F(U)$ be representations. Given an equivalence of representations $\varphi:\rho\simeq \tau$, one has
+If \(\sigma\) is irreducible, then
+\[
+m(\sigma,\sigma)=1.
+\]
+The lower bound comes from the fact that \(\sigma\) is a subquotient of itself. For the upper bound, an occurrence of \(\sigma\) at least twice inside itself would force a nontrivial proper subrepresentation in a two-step filtration; irreducibility rules out both the possibility that the first step is zero and the possibility that it is the whole space. Thus irreducibility is exactly the hypothesis that prevents multiplicity greater than one.
 
-$$
-\operatorname{jhMult}(\sigma,\rho)=\operatorname{jhMult}(\sigma,\tau).
-$$
+If \(T\lessdot S\) is a covering relation in the lattice of subrepresentations of a representation \(\rho\), meaning \(T<S\) and there is no subrepresentation strictly between them, then the quotient \(S/T\) is irreducible. The proof pulls an arbitrary subrepresentation of \(S/T\) back to a subrepresentation \(A\) of \(S\) containing \(T\). The covering relation forces \(A=T\) or \(A=S\), so the pulled-back subrepresentation is either zero or the whole quotient. The strictness \(T<S\) ensures \(S/T\) is nonzero. The covering hypothesis is used precisely to exclude intermediate invariant subspaces.
 
-The proof uses the intertwining map underlying $\varphi$ to push subrepresentations of $\rho$ to subrepresentations of $\tau$ via `subMap`, with monotonicity supplied by `subMap_mono`. For each $r$, an occurrence of $\sigma$ in $\rho$ is transported to an occurrence in $\tau$ using `step_iff` and `step_map`; the reverse direction uses $\varphi^{-1}$. Finally the supremum definition of `jhMult` is used.
+## Additivity and filtrations
 
-## D3. `GlobalTheory.SmGL.nontrivial_of_irreducible`
+Let \(\sigma\) be irreducible, and let \(T\le S\) be nested subrepresentations of a representation \(\rho\). Then
+\[
+m(\sigma,S)=m(\sigma,T)+m(\sigma,S/T).
+\]
+The inclusion \(T\to S\) and the quotient map \(S\to S/T\) form a short exact sequence of representations. The imported exactness theorem `jhMult_exact` states that for irreducible \(\sigma\), a short exact sequence of representations \(0\to A\to B\to C\to 0\) gives \(m(\sigma,B)=m(\sigma,A)+m(\sigma,C)\). Applying this to \(0\to T\to S\to S/T\to 0\) gives the formula. The irreducibility of \(\sigma\) is a hypothesis of this exactness theorem.
 
-Let $\sigma$ be a representation of $G$ on $W$. If $\sigma$ is irreducible, then the underlying additive group $W$ is nontrivial:
+The top subrepresentation of any representation \(\rho\) is canonically equivalent to \(\rho\). This equivalence is used to replace the top subrepresentation by the ambient representation without changing multiplicity.
 
-$$
-\sigma \text{ irreducible} \implies \operatorname{Nontrivial}(W).
-$$
+If the underlying space of a representation \(\rho\) is the zero vector space and \(\sigma\) is irreducible, then
+\[
+m(\sigma,\rho)=0.
+\]
+If the multiplicity were nonzero, \(\sigma\) would be a subquotient of the zero representation; every subquotient of the zero representation is zero, contradicting nontriviality of the irreducible \(\sigma\).
 
-The proof argues by contradiction: if $W$ were a subsingleton, then all subrepresentations of $\sigma$ would have the same underlying submodule, so the bottom and top subrepresentations would be equal. This contradicts the standard fact that the bottom and top subrepresentations are distinct.
-
-## D4. `GlobalTheory.SmGL.IsSubquotient.nonempty_equiv`
-
-Let $\sigma$ be a representation on $W$ and $\rho$ a representation on $V$. Assume:
-1. $\sigma$ is a subquotient of $\rho$;
-2. $\sigma$ is irreducible;
-3. $\rho$ is irreducible.
-Then there exists an equivalence of representations $\rho\simeq \sigma$:
-
-$$
-\operatorname{IsSubquotient}(\sigma,\rho)\to
-\sigma \text{ irreducible}\to
-\rho \text{ irreducible}\to
-\operatorname{Nonempty}(\rho\simeq \sigma).
-$$
-
-The proof takes a subrepresentation $S\le \rho$ and a surjective intertwining map $f:S\to \sigma$. Since $\sigma$ is irreducible, $W$ is nontrivial; choose a nonzero $w\in W$ and $v\in S$ with $f(v)=w$. Irreducibility of $\rho$ forces $S$ to be either bottom or top. It cannot be bottom, because then $v=0$ and $f(v)=0$, contradicting $w\ne 0$. Thus $S=\top$. Composing $f$ with the canonical equivalence $\rho\simeq \top$ gives a surjective intertwining map $\rho\to\sigma$. Its kernel is a subrepresentation of the irreducible $\rho$, hence is bottom or top. It cannot be top because some nonzero vector maps to $w\ne0$, so it is bottom. Hence the map is bijective, and the induced linear equivalence is an equivalence of representations.
-
-## D5. `GlobalTheory.SmGL.jhMult_self`
-
-Let $\sigma$ be an irreducible representation. Then
-
-$$
-\operatorname{jhMult}(\sigma,\sigma)=1.
-$$
-
-For the upper bound, one shows that no occurrence with multiplicity at least $2$ is possible. If $r\ge 2$ and $\operatorname{OccursTimes}(\sigma,\sigma,r)$ holds, then the defining filtrations give steps from $S_0$ to $T_0$ and from $S_1$ to $T_1$. By `Step.not_le`, neither $S_0\le T_0$ nor $S_1\le T_1$ can hold. But the filtrations also satisfy $S_0\le T_1$. Since $\sigma$ is irreducible, $S_0$ is either bottom or top. If $S_0$ is bottom, then $S_0\le T_0$, contradiction. If $S_0$ is top, then $T_1$ is top, hence $S_1\le T_1$, contradiction. Thus $r\le 1$. The lower bound $\operatorname{jhMult}(\sigma,\sigma)\ne0$ follows from `jhMult_ne_zero_iff` and reflexivity of the subquotient relation.
-
-## D6. `GlobalTheory.SmGL.isIrreducible_subQuot`
-
-Let $\rho$ be a representation, and let $T\le S$ be subrepresentations of $\rho$. Assume $T$ is covered by $S$, written $T\lessdot S$. Then the subquotient representation
-
-$$
-S/T
-$$
-
-is irreducible:
-
-$$
-T\lessdot S \implies (S/T)\text{ is irreducible}.
-$$
-
-The proof uses the inclusion $\iota:S\to \rho$ and the quotient map $p:S\to S/T$. First, nontriviality of $S/T$ follows: if $S/T$ were trivial, then $T=S$, contradicting the strict cover. For an arbitrary subrepresentation $R\le S/T$, one forms the subrepresentation `subMap ι (subComap p R)` of $\rho$. It lies between $T$ and $S$. Since $T\lessdot S$, it must equal $T$ or $S$. These two cases imply respectively that $R$ is bottom or top in $S/T$. Hence $S/T$ is irreducible.
-
-## D7. `GlobalTheory.SmGL.jhMult_of_le`
-
-Let $\sigma$ be an irreducible representation, let $\rho$ be a representation, and let $T\le S$ be subrepresentations of $\rho$. Then
-
-$$
-\operatorname{jhMult}(\sigma,S)
+Now let \(N\) be a natural number and let
+\[
+S_0\subseteq S_1\subseteq\cdots\subseteq S_N
+\]
+be a monotone filtration of subrepresentations of \(\rho\), with \(S_0=0\) and \(S_N=\rho\). If \(\sigma\) is irreducible, then
+\[
+m(\sigma,\rho)
 =
-\operatorname{jhMult}(\sigma,T)
-+
-\operatorname{jhMult}(\sigma,S/T),
-$$
+\sum_{i=0}^{N-1} m(\sigma,S_{i+1}/S_i).
+\]
+The proof is by induction on \(N\). The base case uses the zero-space vanishing just stated. The induction step applies additivity to the nested pair \(S_{N-1}\subseteq S_N\), then applies the induction hypothesis to the shorter filtration, and finally replaces \(S_N\) by \(\rho\) using the top equivalence. Irreducibility of \(\sigma\) is used for additivity; monotonicity is used so that every quotient \(S_{i+1}/S_i\) is defined.
 
-where $S$ and $T$ are regarded as representations via their subrepresentation structures. The proof applies the exactness theorem `JHMult.jhMult_exact` to the short exact sequence
+## Finite length invariance
 
-$$
-0\to T\to S\to S/T\to 0.
-$$
+A representation \(\rho\) has finite length if it has finite length as a module over the group algebra \(F[G]\). If \(\rho\) has finite length and \(\rho\cong\tau\), then \(\tau\) also has finite length. An equivalence of representations gives an isomorphism of \(F[G]\)-modules, and finite length is preserved under surjective module maps, hence under module isomorphisms. The equivalence hypothesis is used to transfer the module structure and the finite-length property.
 
-The inclusion $T\to S$ is injective, the quotient map $S\to S/T$ is surjective, the composite is zero, and the kernel of the quotient map is exactly $T$.
+## Smooth irreducible complex representations
 
-## D8. `GlobalTheory.SmGL.topEquiv`
+Now let \(G\) be a group with a topology. A smooth irreducible complex representation is packaged as an object consisting of a complex vector space \(X\), a representation \(\rho\) of \(G\) on \(X\), a proof that \(\rho\) is smooth, and a proof that \(\rho\) is irreducible. Smoothness means that for every vector \(v\in X\), the stabilizer
+\[
+\{g\in G:\rho(g)v=v\}
+\]
+is open in \(G\). Irreducibility is the usual absence of nontrivial proper invariant subspaces, including nontriviality of the underlying space. The structure carries the additive commutative group and complex module structures on \(X\). We write \(X_\sigma\) for the underlying space of such an object \(\sigma\), and \(\rho_\sigma\) for its representation.
 
-For any representation $\rho$ of $G$ on $V$, `topEquiv ρ` is the canonical equivalence of representations
+For a topological group \(G\), a character \(\chi:G\to\mathbb C^\times\) is smooth if its kernel is open. Given such a smooth character, twisting the trivial one-dimensional representation by \(\chi\) produces a one-dimensional representation. It is smooth because the kernel of \(\chi\) is open, and it is irreducible by the imported irreducibility result for character representations. This gives a smooth irreducible object associated to every smooth character.
 
-$$
-(\top\le \rho)\simeq \rho,
-$$
-
-where $\top$ is the top subrepresentation of $\rho$. The underlying linear equivalence is the canonical isomorphism from the top submodule to $V$. The intertwining condition is immediate. The parameters $F,G,V$ are implicit; $\rho$ is explicit.
-
-## D9. `GlobalTheory.SmGL.jhMult_of_subsingleton`
-
-Assume $V$ is a subsingleton, let $\sigma$ be an irreducible representation on $W$, and let $\rho$ be any representation on $V$. Then
-
-$$
-\operatorname{jhMult}(\sigma,\rho)=0.
-$$
-
-The proof argues by contradiction. If the multiplicity were nonzero, `jhMult_ne_zero_iff` would give a subquotient of $\rho$ surjecting onto $\sigma$. Since $V$ is a subsingleton, that subquotient is also a subsingleton, so its image under the surjection would make $W$ a subsingleton. This contradicts `nontrivial_of_irreducible` applied to $\sigma$.
-
-## D10. `GlobalTheory.SmGL.jhMult_filtration`
-
-Let $\sigma$ be an irreducible representation, let $\rho$ be a representation, and let
-
-$$
-S_0\le S_1\le \cdots \le S_N
-$$
-
-be a monotone filtration of subrepresentations of $\rho$, with $S_0=\bot$ and $S_N=\top$. Then
-
-$$
-\operatorname{jhMult}(\sigma,\rho)
-=
-\sum_{i=0}^{N-1}
-\operatorname{jhMult}(\sigma,S_{i+1}/S_i).
-$$
-
-The proof establishes by induction on $N$ a more general statement: if a monotone filtration starts at bottom, then the multiplicity of $\sigma$ in the last term equals the sum of multiplicities in the successive quotients. The base case $N=0$ uses `jhMult_of_subsingleton`. The inductive step uses `jhMult_of_le` for the last inclusion and the induction hypothesis for the truncated filtration. Finally the hypothesis $S_N=\top$ and `topEquiv` together with `jhMult_congr_right` identify the last term with $\rho$.
-
-## D11. `GlobalTheory.SmGL.HasFiniteLength.of_equiv`
-
-Let $\rho$ and $\tau$ be representations. If $\rho$ has finite length and $\varphi:\rho\simeq \tau$ is an equivalence, then $\tau$ has finite length:
-
-$$
-\operatorname{HasFiniteLength}(\rho)\to
-(\rho\simeq \tau)\to
-\operatorname{HasFiniteLength}(\tau).
-$$
-
-The proof applies `IsFiniteLength.of_surjective` to the module map induced by the intertwining equivalence $\varphi$. This map is surjective, so finite length transfers from $\rho$ to $\tau$.
-
-## D12. `GlobalTheory.SmGL.IrrRep`
-
-For a type $G$ with a group structure and a topological-space structure, `IrrRep G` is the structure of a smooth irreducible complex representation of $G$. It lies in `Type 1`. The parameter $G$ is explicit; the group and topological-space structures are instance arguments. The fields, in order, are:
-
-1. `V : Type`: the underlying type of the representation space.
-2. `acg : AddCommGroup V`: an instance field giving the additive commutative group structure on $V$.
-3. `mod : Module ℂ V`: an instance field giving the complex module structure on $V$.
-4. `ρ : Representation ℂ G V`: the complex representation.
-5. `smooth : IsSmooth ρ`: a proof that the representation is smooth.
-6. `irr : ρ.IsIrreducible`: a proof that the representation is irreducible.
-
-The two fields `acg` and `mod` are marked as instance fields.
-
-## D13. `GlobalTheory.SmGL.IrrRep.ofChar`
-
-Let $G$ be a topological group, let $\chi:G\to \mathbb C^\times$ be a multiplicative character, and let $h$ be a proof that $\chi$ is a smooth character, meaning its kernel is open. Then `IrrRep.ofChar χ h` is the irreducible representation object whose underlying space is $\mathbb C$, whose representation is the one-dimensional representation `ofChar χ`, whose smoothness proof comes from `isSmooth_ofChar_iff` applied to $h$, and whose irreducibility proof is `isIrreducible_ofChar χ`. The parameter $G$ is implicit; $\chi$ and $h$ are explicit.
-
-## D14. `GlobalTheory.SmGL.IrrRep.setoid`
-
-For a fixed $G$ with group and topological-space structures, there is a setoid instance on `IrrRep G` whose relation is
-
-$$
-\sigma \sim \tau
+Two smooth irreducible objects \(\sigma\) and \(\tau\) are declared equivalent when their representations \(\rho_\sigma\) and \(\rho_\tau\) are equivalent. This relation is reflexive, symmetric, and transitive, so it defines a setoid on the type of smooth irreducible objects. The quotient of this setoid is the type of isomorphism classes of smooth irreducible complex representations. The class of \(\sigma\) is denoted \([\sigma]\). By construction,
+\[
+[\sigma]=[\tau]
 \quad\Longleftrightarrow\quad
-\text{there exists an equivalence of representations } \sigma.\rho \simeq \tau.\rho.
-$$
+\rho_\sigma\cong\rho_\tau.
+\]
+For each class \(c\), one chooses a representative object \(c_{\mathrm{rep}}\). The defining property is that the class of \(c_{\mathrm{rep}}\) is \(c\). Consequently, for every object \(\sigma\), the chosen representative of \([\sigma]\) is equivalent to \(\sigma\).
 
-The equivalence-relation proof uses reflexivity, symmetry, and transitivity of representation equivalence. This instance is named `IrrRep.setoid`.
-
-## D15. `GlobalTheory.SmGL.IrrCl`
-
-For a type $G$ with group and topological-space structures, `IrrCl G` is the quotient type
-
-$$
-\operatorname{IrrCl}(G)
-=
-\operatorname{IrrRep}(G)/\sim,
-$$
-
-where $\sim$ is the setoid of D14, i.e. equivalence of underlying representations. It lies in `Type 1`. The parameter $G$ is explicit.
-
-## D16. `GlobalTheory.SmGL.Groth`
-
-For $G$ as above, `Groth G` is the type of finitely supported functions
-
-$$
-\operatorname{IrrCl}(G)\to \mathbb Z.
-$$
-
-Equivalently, it is the free abelian group on the irreducible representation classes. It is an abbreviation and lies in `Type 1`. The parameter $G$ is explicit.
-
-## D17. `GlobalTheory.SmGL.IrrRep.cl`
-
-For an irreducible representation object $\sigma:\operatorname{IrrRep}(G)$, `IrrRep.cl σ` is its equivalence class in `IrrCl G`, i.e. the image of $\sigma$ under the quotient map. Here $G$ is implicit and $\sigma$ is explicit.
-
-## D18. `GlobalTheory.SmGL.IrrRep.cl_eq_iff`
-
-For $\sigma,\tau:\operatorname{IrrRep}(G)$,
-
-$$
-\sigma.\mathrm{cl}=\tau.\mathrm{cl}
-\quad\Longleftrightarrow\quad
-\text{there exists an equivalence of representations }
-\sigma.\rho\simeq \tau.\rho.
-$$
-
-This is exactly the quotient-equality criterion for the setoid of D14.
-
-## D19. `GlobalTheory.SmGL.IrrCl.rep`
-
-For a class $c:\operatorname{IrrCl}(G)$, `IrrCl.rep c` is a chosen representative irreducible representation object in that class, obtained from the quotient representative `Quotient.out`. It is noncomputable. Here $G$ is implicit and $c$ is explicit.
-
-## D20. `GlobalTheory.SmGL.IrrCl.cl_rep`
-
-For every class $c:\operatorname{IrrCl}(G)$,
-
-$$
-c.\mathrm{rep}.\mathrm{cl}=c.
-$$
-
-Thus the chosen representative of $c$ lies in the class $c$. This is a simp theorem, proved by `Quotient.out_eq`.
-
-## D21. `GlobalTheory.SmGL.IrrRep.nonempty_equiv_rep`
-
-For every irreducible representation object $\sigma:\operatorname{IrrRep}(G)$, there exists an equivalence of representations
-
-$$
-\sigma.\mathrm{cl}.\mathrm{rep}.\rho \simeq \sigma.\rho.
-$$
-
-The proof applies D18 to the equality from D20, with $c=\sigma.\mathrm{cl}$.
-
-## D22. `GlobalTheory.SmGL.IrrRep.cl_ofChar_inj`
-
-Assume $G$ is a topological group. Let $\chi,\psi:G\to \mathbb C^\times$ be multiplicative characters, and let $h_\chi,h_\psi$ be proofs that they are smooth characters. Then
-
-$$
-(\operatorname{IrrRep.ofChar}\chi h_\chi).\mathrm{cl}
-=
-(\operatorname{IrrRep.ofChar}\psi h_\psi).\mathrm{cl}
+For a topological group \(G\), distinct smooth characters give distinct irreducible classes. More precisely, if \(\chi\) and \(\psi\) are smooth characters, then
+\[
+[\sigma_\chi]=[\sigma_\psi]
 \quad\Longleftrightarrow\quad
 \chi=\psi.
-$$
+\]
+The nontrivial implication is proved as follows. If \(\chi\ne\psi\), the imported comparison `Model.jhMult_ofChar_ne` states that the multiplicity \(m(\sigma_\chi,\sigma_\psi)\) is zero. If the classes were equal, an equivalence \(\sigma_\chi\cong\sigma_\psi\) would give
+\[
+m(\sigma_\chi,\sigma_\psi)=m(\sigma_\psi,\sigma_\psi)=1
+\]
+by left-invariance of multiplicity and the self-multiplicity theorem, a contradiction. The open-kernel hypotheses are used to form the smooth irreducible objects; the contradiction uses the imported character comparison, left-invariance, and self-multiplicity.
 
-The forward direction is proved by contradiction. If $\chi\ne\psi$, then `Model.jhMult_ofChar_ne` gives
+## The Grothendieck group
 
-$$
-\operatorname{jhMult}(\operatorname{ofChar}\chi,\operatorname{ofChar}\psi)=0.
-$$
+The Grothendieck group is the free abelian group on the set of isomorphism classes of smooth irreducible complex representations:
+\[
+\mathcal K=\bigoplus_{c\in \mathrm{IrrCl}(G)} \mathbb Z.
+\]
+Equivalently, it is the group of finitely supported integer-valued functions on the set of irreducible classes. Its standard basis element \(e_c\) is the function that is \(1\) at \(c\) and \(0\) elsewhere.
 
-On the other hand, equality of classes gives an equivalence between the two one-dimensional representations. Using `jhMult_congr_left` and `jhMult_self` for the irreducible representation `ofChar ψ`, the same multiplicity is $1$. This contradicts $0=1$. The reverse direction is immediate by reflexivity.
-
-## D23. `GlobalTheory.SmGL.finite_constituents`
-
-Let $\pi$ be a complex representation of $G$ on $V$, and assume $\pi$ has finite length. Then the set of irreducible classes whose chosen representative occurs in $\pi$ with nonzero multiplicity is finite:
-
-$$
-\{c:\operatorname{IrrCl}(G)\mid
-\operatorname{jhMult}(c.\mathrm{rep}.\rho,\pi)\ne 0\}
-$$
-
-is finite.
-
-The proof uses the order isomorphism between subrepresentations of $\pi$ and submodules over the monoid algebra. Finite length gives both Noetherian and Artinian conditions, hence well-foundedness of the subrepresentation order. One proves by well-founded induction on a subrepresentation $S\le \pi$ that
-
-$$
-\{c\mid \operatorname{jhMult}(c.\mathrm{rep}.\rho,S)\ne 0\}
-$$
-
-is finite. If $S=\bot$, all multiplicities vanish by `jhMult_of_subsingleton`. If $S\ne\bot$, choose $T\lessdot S$. By D6, $S/T$ is irreducible. The set of classes occurring in $S/T$ is a subsingleton: any two such classes are equivalent to the irreducible $S/T$, hence to each other. The set for $T$ is finite by induction. The exact relation from D7,
-
-$$
-\operatorname{jhMult}(c.\mathrm{rep}.\rho,S)
+Let \(\pi\) be a finite-length complex representation of \(G\). Then the set of irreducible classes \(c\) for which
+\[
+m(c_{\mathrm{rep}},\pi)\ne 0
+\]
+is finite. The proof uses finite length to obtain the Noetherian and Artinian properties of the subrepresentation lattice and then proceeds by well-founded induction on subrepresentations. For the zero subrepresentation, the multiplicity vanishes by the zero-space theorem. For a nonzero subrepresentation \(S\), choose a maximal proper subrepresentation \(T\lessdot S\). Additivity gives
+\[
+m(c_{\mathrm{rep}},S)
 =
-\operatorname{jhMult}(c.\mathrm{rep}.\rho,T)
-+
-\operatorname{jhMult}(c.\mathrm{rep}.\rho,S/T),
-$$
+m(c_{\mathrm{rep}},T)+m(c_{\mathrm{rep}},S/T).
+\]
+The induction hypothesis makes the set of nonzero constituents of \(T\) finite. The quotient \(S/T\) is irreducible by the covering theorem, so any irreducible class with nonzero multiplicity in \(S/T\) is equivalent to \(S/T\) by the subquotient equivalence theorem; hence there is at most one such class. Taking the union gives a finite set for \(S\), and replacing the top subrepresentation by the ambient representation gives the result for \(\pi\). Finite length is used for the induction and for the existence of the maximal proper subrepresentation; irreducibility of \(S/T\) and the subquotient equivalence theorem identify the possible constituents.
 
-shows that any nonzero occurrence in $S$ must occur in either $T$ or $S/T$. Thus the set for $S$ is contained in a finite union. Finally, applying this to the top subrepresentation and using D2 with `topEquiv` gives the result for $\pi$.
+Using this finiteness, every finite-length representation \(\pi\) has a class
+\[
+\operatorname{cls}(\pi)\in \mathcal K
+\]
+whose coefficient at an irreducible class \(c\) is the natural number \(m(c_{\mathrm{rep}},\pi)\) cast to an integer. Since only finitely many coefficients are nonzero, this is a well-defined finitely supported integer-valued function. For every class \(c\),
+\[
+\operatorname{cls}(\pi)(c)=m(c_{\mathrm{rep}},\pi).
+\]
+For an irreducible object \(\sigma\) and a finite-length representation \(\pi\), there is a natural number \(r\) such that
+\[
+m(\sigma,\pi)=r
+\qquad\text{and}\qquad
+\operatorname{cls}(\pi)([\sigma])=r.
+\]
+The proof uses the chosen representative of \([\sigma]\), the equivalence invariance of multiplicity, and the fact that finite length forces the multiplicity to be finite.
 
-## D24. `GlobalTheory.SmGL.cls`
+The class map depends only on the equivalence class of the finite-length representation. If \(\pi\cong\tau\) and both have finite length, then
+\[
+\operatorname{cls}(\pi)=\operatorname{cls}(\tau).
+\]
+Indeed, comparing coefficients at an arbitrary irreducible class reduces the statement to the right-invariance of multiplicity under the equivalence \(\pi\cong\tau\).
 
-Let $\pi$ be a complex representation of $G$ on $V$, and let $h$ be a proof that $\pi$ has finite length. Then `cls π h` is the element of `Groth G` defined by the finitely supported integer-valued function
-
-$$
-c\longmapsto
-\bigl(\operatorname{jhMult}(c.\mathrm{rep}.\rho,\pi)\bigr).\mathrm{toNat}
-\quad\in \mathbb Z.
-$$
-
-The finite-support condition is supplied by D23: if the value is nonzero, then the multiplicity is nonzero, so the class belongs to the finite set `finite_constituents h`. Here $G$ is implicit; $\pi$ and $h$ are explicit.
-
-## D25. `GlobalTheory.SmGL.cls_apply`
-
-For a finite-length representation $\pi$, a proof $h$ of finite length, and a class $c:\operatorname{IrrCl}(G)$,
-
-$$
-\operatorname{cls}(\pi,h)(c)
+The class map is additive on short exact sequences. Suppose
+\[
+0\to \pi_1\to \pi\to \pi_2\to 0
+\]
+is a short exact sequence of complex representations, with all three having finite length. Then
+\[
+\operatorname{cls}(\pi)=\operatorname{cls}(\pi_1)+\operatorname{cls}(\pi_2).
+\]
+For each irreducible class \(c\), the exactness theorem `jhMult_exact` applied to the irreducible representative \(c_{\mathrm{rep}}\) gives
+\[
+m(c_{\mathrm{rep}},\pi)
 =
-\bigl(\operatorname{jhMult}(c.\mathrm{rep}.\rho,\pi)\bigr).\mathrm{toNat}
-\quad\text{as an integer}.
-$$
+m(c_{\mathrm{rep}},\pi_1)+m(c_{\mathrm{rep}},\pi_2).
+\]
+The injectivity and surjectivity of the maps, together with exactness at the middle term, are the hypotheses of this exactness theorem. Finite length is used to ensure that the extended-natural multiplicities are finite, so that they may be converted to natural numbers and added as integers.
 
-This is true by definition.
+If \(\sigma\) is irreducible, then its class is the corresponding basis element:
+\[
+\operatorname{cls}(\sigma)=e_{[\sigma]}.
+\]
+For the class \([\sigma]\), the coefficient is \(m(\sigma,\sigma)=1\). For any other irreducible class \(c\), if \(m(c_{\mathrm{rep}},\sigma)\ne 0\), then \(c_{\mathrm{rep}}\) is a subquotient of the irreducible \(\sigma\), so the subquotient equivalence theorem gives \(c_{\mathrm{rep}}\cong\sigma\), hence \(c=[\sigma]\), a contradiction. Thus all other coefficients vanish. Irreducibility is used both for self-multiplicity and for the subquotient equivalence theorem.
 
-## D26. `GlobalTheory.SmGL.cls_apply_cl`
-
-For a finite-length representation $\pi$, a proof $h$ of finite length, and an irreducible representation object $\sigma:\operatorname{IrrRep}(G)$, there exists a natural number $r$ such that
-
-$$
-\operatorname{jhMult}(\sigma.\rho,\pi)=r
-$$
-
-in extended naturals, and
-
-$$
-\operatorname{cls}(\pi,h)(\sigma.\mathrm{cl})=r
-$$
-
-in integers. The proof uses D21 to replace $\sigma$ by the chosen representative of its class, D25 to evaluate `cls`, and the fact that the multiplicity is finite (not top) because $\sigma$ is irreducible and $\pi$ has finite length, via `jhMult_ne_top`.
-
-## D27. `GlobalTheory.SmGL.cls_congr`
-
-Let $\pi$ and $\tau$ be finite-length complex representations, and let $\varphi:\pi\simeq \tau$ be an equivalence. Then
-
-$$
-\operatorname{cls}(\pi,h)=\operatorname{cls}(\tau,h')
-$$
-
-for any proofs $h,h'$ of finite length. The proof extends by class $c$, evaluates both sides with D25, and uses D2 with the equivalence $\varphi$ to identify the multiplicities.
-
-## D28. `GlobalTheory.SmGL.cls_exact`
-
-Let
-
-$$
-\pi_1,\pi,\pi_2
-$$
-
-be complex representations, and suppose there are intertwining maps
-
-$$
-\iota:\pi_1\to \pi,
-\qquad
-p:\pi\to \pi_2.
-$$
-
-Assume:
-1. $\iota$ is injective;
-2. $p$ is surjective;
-3. the pair $(\iota,p)$ is exact at $\pi$, i.e. the composite $p\circ \iota$ is zero and the kernel of $p$ is the image of $\iota$;
-4. $\pi,\pi_1,\pi_2$ all have finite length.
-Then
-
-$$
-\operatorname{cls}(\pi,h)
-=
-\operatorname{cls}(\pi_1,h_1)
-+
-\operatorname{cls}(\pi_2,h_2).
-$$
-
-The proof extends by a class $c$, applies `JHMult.jhMult_exact` to the exact sequence for the irreducible representation $c.\mathrm{rep}.\rho$, and uses additivity of `toNat` for finite extended naturals, supplied by `jhMult_ne_top` for $\pi_1$ and $\pi_2$. Finally it uses additivity in the finitely supported functions.
-
-## D29. `GlobalTheory.SmGL.cls_irr`
-
-Let $\sigma:\operatorname{IrrRep}(G)$ be an irreducible representation object, and let $h$ be a proof that its underlying representation has finite length. Then
-
-$$
-\operatorname{cls}(\sigma.\rho,h)
-=
-\operatorname{Finsupp.single}(\sigma.\mathrm{cl},1).
-$$
-
-In other words, the class of an irreducible representation is the basis element at its equivalence class with coefficient $1$.
-
-The proof extends by a class $c$. If $c=\sigma.\mathrm{cl}$, D21 gives an equivalence between the chosen representative of $c$ and $\sigma$, and D5 gives multiplicity $1$. If $c\ne\sigma.\mathrm{cl}$, one shows that the multiplicity of $c.\mathrm{rep}$ in $\sigma$ is zero. Otherwise D4 and irreducibility would give an equivalence between $c.\mathrm{rep}$ and $\sigma$, hence equality of their classes by D18, contradicting $c\ne\sigma.\mathrm{cl}$. Thus the coefficient is zero.
-
-## D30. `GlobalTheory.SmGL.IrrRep.hasFiniteLength`
-
-Every irreducible representation object $\sigma:\operatorname{IrrRep}(G)$ has finite length:
-
-$$
-\operatorname{HasFiniteLength}(\sigma.\rho).
-$$
-
-The proof uses the order isomorphism between subrepresentations of $\sigma.\rho$ and submodules over the monoid algebra. Irreducibility gives that the order of subrepresentations is a simple order, hence finite. Therefore the corresponding module has only finitely many submodules, which implies both the Noetherian and Artinian conditions. The finite-length criterion then gives `HasFiniteLength σ.ρ`.
+Every smooth irreducible complex representation has finite length. Indeed, irreducibility makes the lattice of subrepresentations a simple order with exactly two elements, the zero subrepresentation and the whole representation. Hence the subrepresentation lattice is finite. Finite length is equivalent to the submodule lattice being both Noetherian and Artinian, and a finite lattice has both properties. Thus every smooth irreducible object has a well-defined class in the Grothendieck group.

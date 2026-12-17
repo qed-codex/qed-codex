@@ -1,172 +1,64 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/CharacterTheory/IsCharacterOverSubfieldOfRepresentation.lean"
-declarations: ["GlobalTheory.BI.transportRep", "GlobalTheory.BI.transportRep_apply", "GlobalTheory.BI.character_transportRep", "GlobalTheory.BI.isIrreducible_transportRep"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "ea367afcc6a946ab81686840bbbdf0a3b325c9b95c457013bce43d64d7501634", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 6, "undecided": 2, "verified": 4, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a noncomputable section in the namespace `GlobalTheory.BI`, and it opens the same namespace. All definitions are noncomputable.
+The main result of this module is that any finite-dimensional representation over a field \(K\), after extending scalars to a field \(L\) equipped with a \(K\)-algebra structure, produces a character over \(L\); moreover, if the original representation is irreducible, then the resulting character is irreducible over \(L\). The central device is transport of a representation across a \(K\)-linear isomorphism: characters are unchanged because trace is invariant under conjugation, and irreducibility is unchanged because the lattices of subrepresentations are canonically isomorphic.
 
-For D1–D5, the ambient variables are implicit types $K,G,V,W$, all lying in `Type`, with the following implicit assumptions in order:
-- $K$ is a field.
-- $G$ is a group.
-- $V$ is an additive commutative group and a $K$-module.
-- $W$ is an additive commutative group and a $K$-module.
+Throughout, let \(K\) be a field, \(G\) a group, and \(V,W\) vector spaces over \(K\). A representation \(\rho\) of \(G\) on \(V\) assigns to each \(g\in G\) a \(K\)-linear automorphism \(\rho(g)\) of \(V\). When \(V\) is finite-dimensional, the character of \(\rho\) is the function \(\chi_\rho(g)=\operatorname{tr}(\rho(g))\). A subrepresentation is a \(K\)-subspace invariant under every \(\rho(g)\). We say \(\rho\) is irreducible when its lattice of subrepresentations is simple; equivalently, in the usual nonzero setting, there is no invariant subspace other than \(0\) and the whole space.
 
-No finite-dimensionality assumption is present in this common section. The parameters $\rho$ and $e$ in the declarations below are explicit. For D6, the theorem is a closed statement with its own explicit quantifiers over $K,L,G,V,\rho$; all these types also lie in `Type`.
+Given a \(K\)-linear isomorphism \(e:V\to W\), define the transported representation \(\rho^e\) of \(G\) on \(W\) by conjugation:
+\[
+\rho^e(g)(w)=e\bigl(\rho(g)(e^{-1}(w))\bigr)
+\]
+for \(g\in G\) and \(w\in W\). Equivalently, \(\rho^e(g)=e\circ \rho(g)\circ e^{-1}\). This is a representation of \(G\) on \(W\), and the displayed formula is its defining action.
 
-## D1. `GlobalTheory.BI.transportRep`
+**Lemma (character invariance).** Assume \(V\) and \(W\) are finite-dimensional over \(K\). For every \(g\in G\),
+\[
+\chi_{\rho^e}(g)=\chi_\rho(g).
+\]
+Indeed, \(\rho^e(g)\) is conjugate to \(\rho(g)\) by the linear isomorphism \(e\), and trace is invariant under conjugation: by the cyclic property of trace, \(\operatorname{tr}(e\circ \rho(g)\circ e^{-1})=\operatorname{tr}(\rho(g))\). Finite-dimensionality is used here so that these traces are defined.
 
-Given the implicit types and assumptions above, and explicit parameters
-- $\rho$: a representation of $G$ on $V$ over $K$,
-- $e$: a $K$-linear isomorphism $V \to W$,
+**Lemma (subrepresentation lattice).** For any representation \(\rho\) on \(V\) and any \(K\)-linear isomorphism \(e:V\to W\), the map
+\[
+S\longmapsto e^{-1}(S)
+\]
+is an order isomorphism from the subrepresentations of \(\rho^e\) on \(W\) to the subrepresentations of \(\rho\) on \(V\). Its inverse sends a subrepresentation \(T\subseteq V\) to \(e(T)\subseteq W\).
 
-the definition returns a representation of $G$ on $W$ over $K$. For each $g \in G$, the corresponding $K$-linear endomorphism of $W$ is the conjugate of $\rho(g)$ by $e$, namely
+To see invariance, if \(S\subseteq W\) is stable under every \(\rho^e(g)\) and \(v\in e^{-1}(S)\), then
+\[
+e(\rho(g)v)=\rho^e(g)(e v)\in S,
+\]
+so \(\rho(g)v\in e^{-1}(S)\). Conversely, if \(T\subseteq V\) is stable under every \(\rho(g)\) and \(w=e(t)\in e(T)\), then
+\[
+\rho^e(g)(w)=e(\rho(g)t)\in e(T).
+\]
+Inclusions are carried to inclusions and reflected because \(e\) is a bijection, so the two subrepresentation lattices are order-isomorphic.
 
-$$
-w \longmapsto e\bigl(\rho(g)(e^{-1}(w))\bigr).
-$$
+**Corollary (irreducibility is transported).** If \(\rho\) is irreducible, then \(\rho^e\) is irreducible. This follows immediately from the order isomorphism of subrepresentation lattices: simplicity of one lattice is equivalent to simplicity of the other.
 
-Equivalently, it is $e \circ \rho(g) \circ e^{-1}$. The representation laws are the structure fields: conjugation sends the identity endomorphism to the identity, and sends multiplication of endomorphisms to multiplication of the conjugates. These fields are proved by extensionality and simplification.
+Now let \(L\) be a field with a \(K\)-algebra structure, and let \(\alpha:K\to L\) be the structure map. For a finite-dimensional representation \(\rho\) of \(G\) on \(V\) over \(K\), define
+\[
+(\alpha_*\chi_\rho)(g)=\alpha(\chi_\rho(g)).
+\]
+A function \(\psi:G\to L\) is called a character over \(L\) if there exist a natural number \(n\) and a representation \(\sigma\) of \(G\) on the coordinate space \(K^n\) such that
+\[
+\psi(g)=\alpha(\chi_\sigma(g))
+\]
+for all \(g\in G\). It is called an irreducible character over \(L\) if, in addition, \(\sigma\) can be chosen irreducible.
 
-## D2. `GlobalTheory.BI.transportRep_apply`
+**Theorem (extension of characters).** Let \(K\) and \(L\) be fields, let \(L\) be a \(K\)-algebra, let \(G\) be a group, let \(V\) be a finite-dimensional \(K\)-vector space, and let \(\rho\) be a representation of \(G\) on \(V\). Then the function \(g\mapsto \alpha(\chi_\rho(g))\) is a character over \(L\). If \(\rho\) is irreducible, then this function is an irreducible character over \(L\).
 
-With the same implicit types and assumptions as D1, and explicit parameters
-- $\rho$: a representation of $G$ on $V$ over $K$,
-- $e$: a $K$-linear isomorphism $V \to W$,
-- $g \in G$,
-- $w \in W$,
-
-the theorem states
-
-$$
-\bigl(\texttt{transportRep}(\rho,e)\bigr)(g)(w)
-=
-e\bigl(\rho(g)(e^{-1}(w))\bigr).
-$$
-
-The proof is by reflexivity: the right-hand side is exactly the definition of the action of the transported representation.
-
-## D3. `GlobalTheory.BI.character_transportRep`
-
-With the same implicit types and assumptions as D1, together with the implicit assumptions that $V$ and $W$ are finite-dimensional over $K$, and with explicit parameters
-- $\rho$: a representation of $G$ on $V$ over $K$,
-- $e$: a $K$-linear isomorphism $V \to W$,
-- $g \in G$,
-
-the theorem states
-
-$$
-\bigl(\texttt{transportRep}(\rho,e)\bigr).\mathrm{character}(g)
-=
-\rho.\mathrm{character}(g).
-$$
-
-Both sides are elements of $K$. The proof applies `LinearMap.trace_conj'` to the linear map $\rho(g)$ and the linear equivalence $e$: conjugation of an endomorphism by a linear equivalence does not change its trace.
-
-## D4. `GlobalTheory.BI.transportSubOrderIso`
-
-With the same implicit types and assumptions as D1, and explicit parameters
-- $\rho$: a representation of $G$ on $V$ over $K$,
-- $e$: a $K$-linear isomorphism $V \to W$,
-
-let $\tau = \texttt{transportRep}(\rho,e)$. The definition returns an order isomorphism
-
-$$
-\operatorname{Subrep}(\tau) \;\simeq_o\; \operatorname{Subrep}(\rho)
-$$
-
-between the lattice of subrepresentations of $\tau$ on $W$ and the lattice of subrepresentations of $\rho$ on $V$, ordered by inclusion.
-
-On a subrepresentation $S$ of $\tau$, the forward map sends $S$ to the subrepresentation of $\rho$ whose underlying submodule is the preimage of $S$ under $e$, i.e.
-
-$$
-e^{-1}(S)=\{v \in V : e(v) \in S\}.
-$$
-
-This is stable under $\rho$: if $v \in e^{-1}(S)$, then
-
-$$
-e(\rho(g)(v)) = \tau(g)(e(v)) \in S.
-$$
-
-The inverse map sends a subrepresentation $T$ of $\rho$ to the subrepresentation of $\tau$ whose underlying submodule is the preimage of $T$ under $e^{-1}$, equivalently the image $e(T)\subseteq W$:
-
-$$
-\{w \in W : e^{-1}(w) \in T\} = e(T).
-$$
-
-This is stable under $\tau$ because if $w \in e(T)$, then
-
-$$
-e^{-1}(\tau(g)(w)) = \rho(g)(e^{-1}(w)) \in T.
-$$
-
-The two maps are inverse to each other by extensionality and the bijectivity of $e$. The order-reflection field says that for subrepresentations $S,T$ of $\tau$,
-
-$$
-S \le T
-\quad\Longleftrightarrow\quad
-e^{-1}(S) \le e^{-1}(T).
-$$
-
-The forward implication follows by applying the inclusion to $e^{-1}(w)$ for $w \in S$; the reverse implication follows directly from the definition of the preimage.
-
-## D5. `GlobalTheory.BI.isIrreducible_transportRep`
-
-With the same implicit types and assumptions as D1, and explicit parameters
-- $\rho$: a representation of $G$ on $V$ over $K$,
-- $e$: a $K$-linear isomorphism $V \to W$,
-- $h$: a proof that $\rho$ is irreducible,
-
-the theorem concludes that
-
-$$
-\texttt{transportRep}(\rho,e)
-$$
-
-is irreducible.
-
-The proof interprets irreducibility as the property that the lattice of subrepresentations is a simple order. The hypothesis $h$ gives a simple-order structure on $\operatorname{Subrep}(\rho)$. By the order isomorphism of D4, this simple-order structure transfers to $\operatorname{Subrep}(\texttt{transportRep}(\rho,e))$, which is exactly irreducibility of the transported representation.
-
-## D6. `GlobalTheory.BI.isChar_and_isIrrChar_of_rep`
-
-For all types $K,L,G,V$ in `Type` with
-- $K$ a field,
-- $L$ a field,
-- an algebra structure $K \to L$,
-- $G$ a group,
-- $V$ an additive commutative group and a $K$-module,
-- $V$ finite-dimensional over $K$,
-
-and for every representation $\rho$ of $G$ on $V$ over $K$, define
-
-$$
-\chi(g) = \operatorname{algebraMap}_{K,L}\bigl(\rho.\mathrm{character}(g)\bigr)
-\in L.
-$$
-
-The theorem states the conjunction:
-1. $\chi$ is a character over $K$ with values in $L$, i.e. `IsChar K L χ`.
-2. If $\rho$ is irreducible, then $\chi$ is an irreducible character over $K$ with values in $L$, i.e. `IsIrrChar K L χ`.
-
-Equivalently, the theorem provides a representation over $K$ on a finite coordinate space whose character maps to $\chi$ under the algebra map $K \to L$, and under the extra hypothesis that $\rho$ is irreducible, it provides such a representation that is also irreducible.
-
-The proof fixes $K,L,G,V,\rho$. It chooses a $K$-linear equivalence
-
-$$
-e : V \to K^{\dim_K V}
-$$
-
-using a finite basis of $V$, and sets $n = \dim_K V$. For every $g\in G$, the character of the transported representation $\texttt{transportRep}(\rho,e)$ at $g$ equals the character of $\rho$ at $g$, by `LinearMap.trace_conj'` applied to $\rho(g)$ and $e$. This gives the equality of characters needed for both parts.
-
-For the first part, the witness is the integer $n=\dim_K V$ and the transported representation on $K^n$. The character condition follows from the established character equality.
-
-For the second part, assume $\rho$ is irreducible. The order isomorphism of D4 transfers the simple-order property from $\operatorname{Subrep}(\rho)$ to $\operatorname{Subrep}(\texttt{transportRep}(\rho,e))$, so the transported representation is irreducible. Taking the same $n$ and the same transported representation gives the required `IsIrrChar` witness; the character condition again follows from the established character equality.
+Indeed, choose a \(K\)-basis of \(V\) and let \(n=\dim_K V\). The basis gives a \(K\)-linear isomorphism \(e:V\to K^n\). Transporting \(\rho\) across \(e\) gives a representation \(\rho^e\) of \(G\) on \(K^n\). By character invariance, \(\chi_{\rho^e}(g)=\chi_\rho(g)\) for all \(g\), hence
+\[
+\alpha(\chi_\rho(g))=\alpha(\chi_{\rho^e}(g)).
+\]
+Thus \(\rho^e\) witnesses that the given function is a character over \(L\). If \(\rho\) is irreducible, the corollary above shows that \(\rho^e\) is irreducible, so the same representation witnesses that the character is irreducible over \(L\). Finite-dimensionality of \(V\) is used precisely to choose the basis and identify \(V\) with \(K^n\); the \(K\)-algebra structure on \(L\) supplies the map \(\alpha\); and irreducibility of \(\rho\) is used only for the second assertion.

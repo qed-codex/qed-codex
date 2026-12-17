@@ -1,541 +1,248 @@
 ---
 module: "src/Formalism/RealPlaceAnalysis/RealPlaceTaylor/CharId.lean"
-declarations: ["Formalism.REAL.CharId_M", "Formalism.REAL.CharId_M_apply", "Formalism.REAL.twistedAction", "Formalism.REAL.CharId_T_apply", "Formalism.REAL.CharId_comm", "Formalism.REAL.CharId_Mpow", "Formalism.REAL.CharId_F", "Formalism.REAL.CharId_F_gen", "Formalism.REAL.twistedAction_mem_tailSubmodule", "Formalism.REAL.CharId_aeval_comm", "Formalism.REAL.CharId_ker", "Formalism.REAL.CharId_card", "Formalism.REAL.CharId_sub_lsh_apply_single", "Formalism.REAL.CharId_kill", "Formalism.REAL.CharId_on_v", "Formalism.REAL.CharId_P", "Formalism.REAL.CharId_P_apply", "Formalism.REAL.CharId_P_commutator", "Formalism.REAL.characteristicIdentity_holds"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "ae0c06b2a4298fbb93f634a46a194ba2317df073bc1faa500dc97cc09e49fa06", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 20, "undecided": 0, "verified": 19, "wrong": 1}
 ---
 
-# Setting
+# Mathematical Exposition
 
-All declarations live in the namespace `Formalism.REAL`. The module is a noncomputable section, and it opens `Finset` and `Polynomial`; all definitions below are noncomputable.
+Let \(V\) be a complex vector space and let \(n\ge 0\). Write \(J_n=\{0,\ldots,n-1\}\), and for \(t\in J_n\) also write \(t\) for its natural-number value. All sums are over \(J_n\) unless indicated otherwise, and \(\delta_{ab}\) is the Kronecker delta.
 
-The ambient type $V$ is a type in `Type` (not an arbitrary universe), equipped with an additive commutative group structure and a complex module structure. The natural number $n$ is usually implicit. The matrix-like family is
+The main result is the **characteristic identity**: for a matrix \(E=(E_{ab})_{a,b\in J_n}\) of complex-linear endomorphisms of \(V\) satisfying a bracket relation, and for a highest-weight vector \(v\), the polynomial
+\[
+\Phi(X)=\prod_{s\in J_n}\bigl(X-\eta_s\bigr),
+\qquad
+\eta_s=\nu_s+(n-1-s),
+\]
+evaluated at the associated matrix operator annihilates the cyclic submodule \(\mathrm{cyc}(E,v)\), defined as the smallest \(\mathbb C\)-submodule of \(V\) containing \(v\) and stable under every \(E_{ab}\). The proof reduces the statement to a finite tail filtration \(F_j\), proves an annihilation lemma on \(F_j\) by induction, and then uses a commutator identity for the coefficient endomorphisms \(P_{ab}\).
 
-$$
-E : \operatorname{Fin} n \to \operatorname{Fin} n \to \operatorname{End}_{\mathbb C}(V),
-$$
+## 1. The matrix operator and its powers
 
-and endomorphism multiplication is composition. We write `Pi.single t v` for the function $\operatorname{Fin} n \to V$ which is $v$ at $t$ and $0$ elsewhere. The symbols `epow`, `lsh`, `GlRel`, `IsHW`, `cyc`, and `CharId` are used with the meanings given in the reference material. Polynomials are over $\mathbb C$, with indeterminate `X` and constant polynomial map `C`.
+For \(E=(E_{ab})_{a,b\in J_n}\), define a complex-linear endomorphism \(M\) of \(V^n\) by
+\[
+(M y)_a=\sum_{b\in J_n} E_{ab}(y_b),
+\qquad y\in V^n,\ a\in J_n.
+\]
+This is the matrix operator attached to \(E\).
 
----
+Define iterated coefficients \(E^{(k)}_{ab}\) by
+\[
+E^{(0)}_{ab}=\delta_{ab}\,\mathrm{id}_V,
+\qquad
+E^{(k+1)}_{ab}(w)=\sum_{c\in J_n} E^{(k)}_{ac}\bigl(E_{cb}(w)\bigr).
+\]
+Then \(M^k\) is represented by these iterated coefficients:
+\[
+(M^k y)_a=\sum_{b\in J_n} E^{(k)}_{ab}(y_b).
+\]
+This follows by induction on \(k\): the case \(k=0\) is the Kronecker-delta definition, and the successor step uses linearity and interchanges the two finite sums.
 
-## D1. `Formalism.REAL.CharId_M`
-
-This defines a complex-linear endomorphism
-
-$$
-\operatorname{CharId\_M}(E) : \operatorname{End}_{\mathbb C}(\operatorname{Fin} n \to V)
-$$
-
-for an explicit parameter $E : \operatorname{Fin} n \to \operatorname{Fin} n \to \operatorname{End}_{\mathbb C}(V)$. The parameters $V$ and $n$, together with the additive-group and module structures on $V$, are implicit. Its action on a function $y : \operatorname{Fin} n \to V$ is
-
-$$
-(\operatorname{CharId\_M} E)(y)(a)
+For \(c,d\in J_n\), define the twisted action \(\Theta_{cd}\) on \(V^n\) by
+\[
+(\Theta_{cd}y)_x
 =
-\sum_{b:\operatorname{Fin} n} E(a,b)(y(b)).
-$$
+E_{cd}(y_x)-\delta_{xd}\,y_c,
+\qquad x\in J_n.
+\]
+Thus \(\Theta_{cd}\) applies \(E_{cd}\) coordinatewise and then subtracts, in coordinate \(d\), the vector \(y_c\). It is complex-linear.
 
-The additive and scalar-linear structures are the pointwise ones on the function module $\operatorname{Fin} n \to V$.
+## 2. The bracket relation and commutation
 
----
-
-## D2. `Formalism.REAL.CharId_M_apply`
-
-For every $E$, every $y : \operatorname{Fin} n \to V$, and every $a : \operatorname{Fin} n$,
-
-$$
-(\operatorname{CharId\_M} E)(y)(a)
+We say that \(E\) satisfies the **bracket relation** if
+\[
+E_{ab}E_{cd}-E_{cd}E_{ab}
 =
-\sum_{b:\operatorname{Fin} n} E(a,b)(y(b)).
-$$
+\delta_{bc}E_{ad}-\delta_{da}E_{cb}
+\]
+for all \(a,b,c,d\in J_n\).
 
-This is immediate from the definition of `CharId_M`.
+Assume \(E\) satisfies the bracket relation. Then every twisted action commutes with the matrix operator:
+\[
+\Theta_{cd}M=M\Theta_{cd}
+\qquad\text{for all }c,d\in J_n.
+\]
+Indeed, comparing the two sides in coordinate \(x\) and applying the bracket relation to move \(E_{cd}\) past \(E_{xb}\) produces the two delta terms
+\[
+\delta_{dx}E_{cb}-\delta_{bc}E_{xd},
+\]
+which exactly account for the subtraction in the definition of \(\Theta_{cd}\). This is the only place where the bracket relation is used in this commutation statement.
 
----
+Consequently, if \(q\in\mathbb C[X]\), then every twisted action commutes with the polynomial evaluation \(q(M)\):
+\[
+\Theta_{cd}\,q(M)=q(M)\,\Theta_{cd}.
+\]
+This follows because \(M\) commutes with \(\Theta_{cd}\), hence so do all powers of \(M\), and then linear combinations.
 
-## D3. `Formalism.REAL.twistedAction`
+## 3. The tail filtration \(F_j\)
 
-For explicit parameters $E : \operatorname{Fin} n \to \operatorname{Fin} n \to \operatorname{End}_{\mathbb C}(V)$ and $c,d : \operatorname{Fin} n$, this defines a complex-linear endomorphism
+For \(t\in J_n\) and \(v\in V\), let \(\iota_t(v)\in V^n\) be the vector with \(v\) in coordinate \(t\) and \(0\) elsewhere. For any family of endomorphisms \(f_c\) of \(V\),
+\[
+\sum_{c\in J_n} f_c\bigl((\iota_b(v))_c\bigr)=f_b(v).
+\]
+Indeed, only the summand \(c=b\) is nonzero.
 
-$$
-\operatorname{twistedAction}(E,c,d)
-:
-\operatorname{End}_{\mathbb C}(\operatorname{Fin} n \to V).
-$$
+For \(j\ge 0\), define \(F_j\subseteq V^n\) to be the intersection of all complex submodules \(W\subseteq V^n\) such that:
 
-The parameters $V$ and $n$, and the structures on $V$, are implicit. Its action on $y : \operatorname{Fin} n \to V$ is
+1. \(\iota_t(v)\in W\) whenever \(t\in J_n\) and \(j\le t\);
+2. \(\Theta_{cd}W\subseteq W\) for all \(c,d\in J_n\).
 
-$$
-(\operatorname{twistedAction} E\, c\, d)(y)(x)
-=
-E(c,d)(y(x))
--
-\begin{cases}
-y(c), & \text{if } x=d,\\
-0, & \text{otherwise}.
-\end{cases}
-$$
+Thus \(F_j\) is the smallest complex submodule of \(V^n\) containing the generators \(\iota_t(v)\) with \(t\ge j\) and stable under all twisted actions. Two immediate consequences are:
 
-The linearity is proved pointwise, splitting on whether $x=d$.
+- If \(j\le t\), then \(\iota_t(v)\in F_j\).
+- If \(y\in F_j\), then \(\Theta_{cd}y\in F_j\) for all \(c,d\).
 
----
-
-## D4. `Formalism.REAL.CharId_T_apply`
-
-For every $E$, $c,d : \operatorname{Fin} n$, $y : \operatorname{Fin} n \to V$, and $x : \operatorname{Fin} n$,
-
-$$
-(\operatorname{twistedAction} E\, c\, d)(y)(x)
-=
-E(c,d)(y(x))
--
-\begin{cases}
-y(c), & \text{if } x=d,\\
-0, & \text{otherwise}.
-\end{cases}
-$$
-
-This is immediate from the definition of `twistedAction`.
-
----
-
-## D5. `Formalism.REAL.CharId_comm`
-
-Let $E : \operatorname{Fin} n \to \operatorname{Fin} n \to \operatorname{End}_{\mathbb C}(V)$ and assume `GlRel E`. For all $c,d : \operatorname{Fin} n$,
-
-$$
-\operatorname{twistedAction}(E,c,d)\circ \operatorname{CharId\_M}(E)
-=
-\operatorname{CharId\_M}(E)\circ \operatorname{twistedAction}(E,c,d).
-$$
-
-The proof applies pointwise extensionality to an arbitrary $y : \operatorname{Fin} n \to V$ and an arbitrary $x : \operatorname{Fin} n$, then expands both sides using `CharId_M_apply` and `CharId_T_apply`. For each summand indexed by $b$, the relation `GlRel E` applied to $c,d,x,b$ and to $y(b)$ rewrites
-
-$$
-E(c,d)\bigl(E(x,b)(y(b))\bigr)
-$$
-
-in terms of
-
-$$
-E(x,b)\bigl(E(c,d)(y(b))\bigr)
-$$
-
-plus the two correction terms coming from the `GlRel` identity. The special summand where $b=d$ is handled separately. Finally the proof splits on whether $x=d$ and uses additive cancellation.
-
----
-
-## D6. `Formalism.REAL.CharId_Mpow`
-
-For every $E$, every $k:\mathbb N$, every $y:\operatorname{Fin} n\to V$, and every $a:\operatorname{Fin} n$,
-
-$$
-\bigl((\operatorname{CharId\_M} E)^k\bigr)(y)(a)
-=
-\sum_{b:\operatorname{Fin} n} \operatorname{epow}(E,k,a,b)(y(b)).
-$$
-
-The proof is by induction on $k$, generalizing $y$. For $k=0$, both sides reduce to the identity matrix: the left side is $y(a)$, and the right side selects $b=a$ via the definition of `epow E 0`. In the successor step, one uses the power successor formula, the composition rule for endomorphisms, the induction hypothesis, linearity of the maps $E(a,b)$, and commutativity of finite sums.
-
----
-
-## D7. `Formalism.REAL.CharId_F`
-
-For explicit parameters $E$, $v:V$, and $j:\mathbb N$, this defines a complex submodule
-
-$$
-\operatorname{CharId\_F}(E,v,j) \subseteq \operatorname{Fin} n \to V.
-$$
-
-The parameters $V$ and $n$, and the structures on $V$, are implicit. It is the intersection (the infimum in the lattice of submodules) of all submodules $W$ of $\operatorname{Fin} n \to V$ satisfying the following two conditions:
-
-1. for every $t:\operatorname{Fin} n$, if $j \le (t:\mathbb N)$, then `Pi.single t v` belongs to $W$;
-2. for all $c,d:\operatorname{Fin} n$ and all $y\in W$, the vector $\operatorname{twistedAction}(E,c,d)(y)$ belongs to $W$.
-
-Equivalently, it is the smallest submodule containing all the `Pi.single t v` with $j\le t$, and stable under all twisted actions.
-
----
-
-## D8. `Formalism.REAL.CharId_F_gen`
-
-For every $E$, $v:V$, $j:\mathbb N$, $t:\operatorname{Fin} n$, and every hypothesis $j\le (t:\mathbb N)$,
-
-$$
-\operatorname{Pi.single} t v \in \operatorname{CharId\_F}(E,v,j).
-$$
-
-The proof uses the characterization of `CharId_F` as an intersection: for any submodule $W$ in the defining family, the first condition puts `Pi.single t v` in $W$; hence it lies in the intersection.
-
----
-
-## D9. `Formalism.REAL.twistedAction_mem_tailSubmodule`
-
-For every $E$, $v:V$, $j:\mathbb N$, $c,d:\operatorname{Fin} n$, and $y:\operatorname{Fin} n\to V$, if
-
-$$
-y\in \operatorname{CharId\_F}(E,v,j),
-$$
-
+Assume the bracket relation. Let \(q\in\mathbb C[X]\). If
+\[
+q(M)\iota_t(v)=0
+\qquad\text{for every }t\in J_n\text{ with }j\le t,
+\]
 then
+\[
+q(M)y=0
+\qquad\text{for every }y\in F_j.
+\]
+Indeed, the kernel of \(q(M)\) is a complex submodule containing all the generators \(\iota_t(v)\) with \(t\ge j\). Since every twisted action commutes with \(q(M)\), this kernel is stable under all \(\Theta_{cd}\). By the minimality of \(F_j\), it contains \(F_j\). The bracket relation is used through the commutation of \(\Theta_{cd}\) with \(q(M)\).
 
-$$
-\operatorname{twistedAction}(E,c,d)(y)\in \operatorname{CharId\_F}(E,v,j).
-$$
+We also record the elementary cardinality identity
+\[
+\#\{a\in J_n:t<a\}=n-1-t,
+\qquad t\in J_n,
+\]
+equivalently, as a complex number,
+\[
+\#\{a\in J_n:t<a\}=n-1-t.
+\]
+This is just the count of indices greater than \(t\) in \(\{0,\ldots,n-1\}\).
 
-The proof again uses the intersection characterization. For every submodule $W$ in the defining family, the hypothesis gives $y\in W$, and the second condition defining $W$ gives $\operatorname{twistedAction}(E,c,d)(y)\in W$. Therefore the twisted vector lies in the intersection.
+## 4. Highest-weight vectors and annihilation
 
----
+A vector \(v\in V\) is called a **highest-weight vector** with weights \(\nu=(\nu_a)_{a\in J_n}\) if
+\[
+E_{aa}v=\nu_a v\quad\text{for all }a\in J_n,
+\qquad
+E_{ab}v=0\quad\text{whenever }a<b.
+\]
+Set
+\[
+\eta_t=\nu_t+(n-1-t).
+\]
 
-## D10. `Formalism.REAL.CharId_aeval_comm`
-
-Let $E$, assume `GlRel E`, let $q:\mathbb C[X]$, and let $c,d:\operatorname{Fin} n$. Then
-
-$$
-\operatorname{twistedAction}(E,c,d)
-\circ \operatorname{aeval}(\operatorname{CharId\_M} E)(q)
+Assume \(v\) is highest-weight. Then for every \(t\in J_n\),
+\[
+(M-\eta_t I)(\iota_t(v))
 =
-\operatorname{aeval}(\operatorname{CharId\_M} E)(q)
-\circ \operatorname{twistedAction}(E,c,d).
-$$
+\sum_{a>t}\Theta_{at}(\iota_a(v)).
+\]
+This is checked coordinatewise. If \(x<t\), both sides vanish because \(E_{xt}v=0\) by the highest-weight condition. If \(x=t\), the left side is
+\[
+E_{tt}v-\eta_t v=\nu_t v-\bigl(\nu_t+n-1-t\bigr)v=-(n-1-t)v,
+\]
+while the right side is \(-\#\{a>t\}v\), which equals the same thing by the cardinality identity. If \(x>t\), the left side is \(E_{xt}v\), and the right side has the single contributing term \(E_{xt}v\). Thus the highest-weight condition is used for the vanishing above the diagonal and for the diagonal action; the cardinality identity is used at the diagonal coordinate.
 
-The proof first uses `CharId_comm` to get that $\operatorname{twistedAction}(E,c,d)$ commutes with $\operatorname{CharId\_M}(E)$. Then it expands $\operatorname{aeval}(\operatorname{CharId\_M} E)(q)$ as a finite sum of scalar multiples of powers of $\operatorname{CharId\_M}(E)$. Commutation with powers follows from commutation with the single endomorphism, and the scalar multiplications are moved across.
-
----
-
-## D11. `Formalism.REAL.CharId_ker`
-
-Let $E$, assume `GlRel E`, let $v:V$, $j:\mathbb N$, and $q:\mathbb C[X]$. Suppose that for every $t:\operatorname{Fin} n$ with $j\le (t:\mathbb N)$,
-
-$$
-\operatorname{aeval}(\operatorname{CharId\_M} E)(q)(\operatorname{Pi.single} t v)=0.
-$$
-
-Then for every $y:\operatorname{Fin} n\to V$ with $y\in \operatorname{CharId\_F}(E,v,j)$,
-
-$$
-\operatorname{aeval}(\operatorname{CharId\_M} E)(q)(y)=0.
-$$
-
-The proof considers the kernel $W$ of the endomorphism $\operatorname{aeval}(\operatorname{CharId\_M} E)(q)$. The hypothesis shows that all required generators `Pi.single t v` lie in $W$. To show invariance under twisted actions, take $z\in W$, so $\operatorname{aeval}(\operatorname{CharId\_M} E)(q)(z)=0$. By `CharId_aeval_comm`,
-
-$$
-\operatorname{aeval}(\operatorname{CharId\_M} E)(q)
-\bigl(\operatorname{twistedAction}(E,c,d)(z)\bigr)
+Now assume both the bracket relation and the highest-weight condition. Let \(k,j\ge 0\) with
+\[
+n\le j+k.
+\]
+Let \(q\in\mathbb C[X]\) be divisible by
+\[
+\prod_{\substack{s\in J_n\\ s\ge j}}\bigl(X-\eta_s\bigr).
+\]
+Then
+\[
+q(M)y=0
+\qquad\text{for every }y\in F_j.
+\]
+This is proved by induction on \(k\). For \(k=0\), the inequality \(n\le j\) means that there are no indices \(t\in J_n\) with \(t\ge j\). Hence the generator hypothesis in the kernel criterion is vacuous, and \(q(M)\) kills \(F_j\). For the successor step, fix \(t\in J_n\) with \(t\ge j\). The divisibility of \(q\) by the product over \(s\ge j\) allows us to write
+\[
+q=r\,(X-\eta_t)
+\]
+for some polynomial \(r\) still divisible by the product over \(s\ge t+1\). By the single-generator identity,
+\[
+(M-\eta_t I)(\iota_t(v))
 =
-\operatorname{twistedAction}(E,c,d)
-\bigl(\operatorname{aeval}(\operatorname{CharId\_M} E)(q)(z)\bigr)
-=0.
-$$
+\sum_{a>t}\Theta_{at}(\iota_a(v)).
+\]
+For \(a>t\), we have \(a\ge t+1\), so \(\iota_a(v)\in F_{t+1}\); stability of \(F_{t+1}\) under twisted actions gives
+\[
+\Theta_{at}(\iota_a(v))\in F_{t+1}.
+\]
+The induction hypothesis applies with \(j'=t+1\) and the same \(k\), because
+\[
+n\le j+k+1\le t+k+1.
+\]
+Hence \(r(M)\) kills each \(\Theta_{at}(\iota_a(v))\), so \(q(M)\iota_t(v)=0\). Since this holds for every \(t\ge j\), the kernel criterion gives \(q(M)y=0\) for all \(y\in F_j\). The bracket relation is used in the kernel criterion; the highest-weight condition is used in the single-generator identity; divisibility and \(n\le j+k\) are used to make the induction applicable.
 
-Thus $W$ belongs to the defining family of `CharId_F`, so `CharId_F` is contained in $W$. This gives the conclusion.
+## 5. The endomorphisms \(P_{ab}\)
 
----
+Let
+\[
+\Phi(X)=\prod_{s\in J_n}(X-\eta_s)=\sum_{i=0}^{n}\phi_i X^i.
+\]
+For \(a,b\in J_n\), define the complex-linear endomorphism \(P_{ab}\) of \(V\) by
+\[
+P_{ab}=\sum_{i=0}^{n}\phi_i E^{(i)}_{ab}.
+\]
+Thus
+\[
+P_{ab}(x)=\sum_{i=0}^{n}\phi_i E^{(i)}_{ab}(x),
+\qquad x\in V.
+\]
 
-## D12. `Formalism.REAL.CharId_card`
-
-For every $n:\mathbb N$ and every $t:\operatorname{Fin} n$,
-
-$$
-\left(
-\#\{a:\operatorname{Fin} n \mid t<a\}
-\right)_{\mathbb C}
+Assume the bracket relation. Then for all \(a,b,c,d\in J_n\),
+\[
+E_{cd}P_{ab}-P_{ab}E_{cd}
 =
-(n:\mathbb C)-1-(t:\mathbb N:\mathbb C).
-$$
-
-The proof identifies $\{a:\operatorname{Fin} n\mid t<a\}$ with the strict upper interval above $t$. Its cardinality is $n-1-t$ as a natural number, using the standard formula for the cardinality of `Fin.Ioi`. Casting this natural number to $\mathbb C$, and using $t<n$, gives the displayed subtraction formula.
-
----
-
-## D13. `Formalism.REAL.CharId_sub_lsh_apply_single`
-
-Let $E$, $\nu:\operatorname{Fin} n\to\mathbb C$, $v:V$, assume `IsHW E ν v`, and let $t:\operatorname{Fin} n$. Then
-
-$$
-\left(
-\operatorname{CharId\_M}(E)
--
-\operatorname{algebraMap}\bigl(\mathbb C,\operatorname{End}_{\mathbb C}(\operatorname{Fin} n\to V)\bigr)(\operatorname{lsh}\nu t)
-\right)(\operatorname{Pi.single} t v)
+\delta_{da}P_{cb}-\delta_{bc}P_{ad}.
+\]
+Indeed, the bracket relation gives, by induction on \(i\),
+\[
+E_{cd}E^{(i)}_{ab}-E^{(i)}_{ab}E_{cd}
 =
-\sum_{\substack{a:\operatorname{Fin} n\\ t<a}}
-\operatorname{twistedAction}(E,a,t)(\operatorname{Pi.single} a v).
-$$
+\delta_{da}E^{(i)}_{cb}-\delta_{bc}E^{(i)}_{ad}.
+\]
+Multiplying by \(\phi_i\) and summing over \(i\) gives the displayed commutator identity.
 
-The proof evaluates both sides at an arbitrary $x:\operatorname{Fin} n$. It uses the elementary formula, valid for $t<a$,
+## 6. The characteristic identity
 
-$$
-\operatorname{twistedAction}(E,a,t)(\operatorname{Pi.single} a v)(x)
+Assume the bracket relation and that \(v\) is a highest-weight vector with weights \(\nu\). Let
+\[
+\Phi(X)=\prod_{s\in J_n}(X-\eta_s)=\sum_{i=0}^{n}\phi_i X^i.
+\]
+Then for every \(x\in \mathrm{cyc}(E,v)\) and all \(a,b\in J_n\),
+\[
+\sum_{i=0}^{n}\phi_i E^{(i)}_{ab}(x)=0.
+\]
+Equivalently,
+\[
+P_{ab}(x)=0
+\qquad\text{for all }a,b\in J_n.
+\]
+
+The proof is as follows. First apply the annihilation lemma with \(j=0\), \(k=n\), and \(q=\Phi\). Since \(n\le 0+n\) and \(\Phi\) is divisible by the full product over \(s\ge 0\), we get
+\[
+\Phi(M)\iota_b(v)=0.
+\]
+Evaluating at coordinate \(a\), using the formula for powers of \(M\) and the single-vector identity, gives
+\[
+\sum_{i=0}^{n}\phi_i E^{(i)}_{ab}(v)=0.
+\]
+Thus \(P_{ab}(v)=0\) for all \(a,b\).
+
+Now let
+\[
+W=\bigcap_{a,b\in J_n}\ker P_{ab}\subseteq V.
+\]
+We have just shown that \(v\in W\). We claim that \(W\) is stable under every \(E_{cd}\). Let \(y\in W\). Then \(P_{ab}(y)=0\) for all \(a,b\). Using the commutator identity,
+\[
+E_{cd}P_{ab}(y)-P_{ab}E_{cd}(y)
 =
-\begin{cases}
-E(x,t)(v), & x=a,\\
-0, & x\ne a,
-\end{cases}
--
-\begin{cases}
-v, & x=t,\\
-0, & x\ne t.
-\end{cases}
-$$
-
-After summing over $a>t$, the first part contributes $E(x,t)(v)$ exactly when $x>t$, and the second part contributes the cardinality of $\{a\mid t<a\}$ times $v$ when $x=t$. One then splits into the three cases $x<t$, $x=t$, and $x>t$. For $x<t$, the upper-triangular vanishing condition in `IsHW E ν v` gives $E(x,t)(v)=0$. For $x=t$, the diagonal condition in `IsHW` gives $E(t,t)(v)=\nu(t)v$, and `CharId_card` identifies the remaining coefficient with the `lsh` correction. For $x>t$, the equality follows directly from the single-vector calculation.
-
----
-
-## D14. `Formalism.REAL.CharId_kill`
-
-Let $E$, assume `GlRel E`, let $\nu:\operatorname{Fin} n\to\mathbb C$, $v:V$, and assume `IsHW E ν v`. Then for every $k,j:\mathbb N$ with
-
-$$
-n\le j+k,
-$$
-
-for every $q:\mathbb C[X]$, if
-
-$$
-\prod_{\substack{s:\operatorname{Fin} n\\ j\le (s:\mathbb N)}}
-\bigl(X-C(\operatorname{lsh}\nu s)\bigr)
-\mid q
-$$
-
-in $\mathbb C[X]$, then for every $y\in \operatorname{CharId\_F}(E,v,j)$,
-
-$$
-\operatorname{aeval}(\operatorname{CharId\_M} E)(q)(y)=0.
-$$
-
-The proof is by induction on $k$.
-
-- Base case $k=0$: then $n\le j$. If $t:\operatorname{Fin} n$ satisfied $j\le t$, then $j\le t<n$, contradicting $n\le j$. Hence the generator hypothesis of `CharId_ker` is vacuous, and `CharId_ker` gives the result for all $y\in \operatorname{CharId\_F}(E,v,j)$.
-
-- Inductive step: assume the statement for $k$, and consider $k+1$ with $n\le j+(k+1)$. To apply `CharId_ker`, fix $t:\operatorname{Fin} n$ with $j\le t$. The polynomial
-
-$$
-\prod_{\substack{s:\operatorname{Fin} n\\ j\le s}}(X-C(\operatorname{lsh}\nu s))
-$$
-
-is divisible by
-
-$$
-(X-C(\operatorname{lsh}\nu t))
-\cdot
-\prod_{\substack{s:\operatorname{Fin} n\\ t+1\le s}}
-(X-C(\operatorname{lsh}\nu s)),
-$$
-
-because the set $\{s\mid t+1\le s\}\cup\{t\}$ is contained in $\{s\mid j\le s\}$. Since $q$ is divisible by the larger product, one can write
-
-$$
-q=
-\left(
-\prod_{\substack{s:\operatorname{Fin} n\\ t+1\le s}}
-(X-C(\operatorname{lsh}\nu s))
-\cdot w
-\right)
-\cdot
-(X-C(\operatorname{lsh}\nu t))
-$$
-
-for some polynomial $w$. Evaluating on `Pi.single t v`, the last factor is handled by `CharId_sub_lsh_apply_single`, producing a sum of twisted actions of `Pi.single a v` over $a>t$. Each such `Pi.single a v` lies in $\operatorname{CharId\_F}(E,v,t+1)$ by `CharId_F_gen`, and applying `twistedAction_mem_tailSubmodule` shows the twisted vectors also lie there. Finally the induction hypothesis, applied with $j'=t+1$ and the same $k$ (which is valid because $n\le (t+1)+k$), kills the remaining polynomial factor on each summand. Hence `CharId_ker` applies to $q$ at level $j$, giving the desired vanishing.
-
----
-
-## D15. `Formalism.REAL.CharId_single`
-
-For every $f:\operatorname{Fin} n\to \operatorname{End}_{\mathbb C}(V)$, $b:\operatorname{Fin} n$, and $v:V$,
-
-$$
-\sum_{c:\operatorname{Fin} n} f(c)\bigl((\operatorname{Pi.single} b v)(c)\bigr)
-=
-f(b)(v).
-$$
-
-The proof observes that all summands with $c\ne b$ vanish because `Pi.single b v` is zero there, and the only remaining summand is $c=b$.
-
----
-
-## D16. `Formalism.REAL.CharId_on_v`
-
-Let $E$, assume `GlRel E`, let $\nu:\operatorname{Fin} n\to\mathbb C$, $v:V$, assume `IsHW E ν v`, and let $a,b:\operatorname{Fin} n$. Then
-
-$$
-\sum_{i\in \operatorname{range}(n+1)}
-\left(
-\prod_{s:\operatorname{Fin} n}(X-C(\operatorname{lsh}\nu s))
-\right)_i
-\cdot
-\operatorname{epow}(E,i,a,b)(v)
-=
-0.
-$$
-
-The proof lets
-
-$$
-q=\prod_{s:\operatorname{Fin} n}(X-C(\operatorname{lsh}\nu s)).
-$$
-
-The vector `Pi.single b v` lies in $\operatorname{CharId\_F}(E,v,0)$ by `CharId_F_gen`. Applying `CharId_kill` with $k=n$ and $j=0$ (so $n\le 0+n$, and $q$ divides itself) gives
-
-$$
-\operatorname{aeval}(\operatorname{CharId\_M} E)(q)(\operatorname{Pi.single} b v)=0.
-$$
-
-The polynomial $q$ has degree $<n+1$, using the standard cardinality formula for a product of linear factors. Hence its `aeval` can be written as the finite sum over $i\in\operatorname{range}(n+1)$ of the coefficient of $q$ at $i$ times $(\operatorname{CharId\_M} E)^i$. Applying this to `Pi.single b v` and then taking coordinate $a$, `CharId_Mpow` replaces the power by a sum of `epow` terms, and `CharId_single` collapses that sum to the term with $b$. This gives exactly the displayed sum being zero.
-
----
-
-## D17. `Formalism.REAL.CharId_P`
-
-For explicit parameters $E$, $\nu:\operatorname{Fin} n\to\mathbb C$, and $a,b:\operatorname{Fin} n$, this defines a complex-linear endomorphism
-
-$$
-\operatorname{CharId\_P}(E,\nu,a,b)\in \operatorname{End}_{\mathbb C}(V).
-$$
-
-The parameters $V$, $n$, and the structures on $V$ are implicit. It is defined by the finite sum
-
-$$
-\operatorname{CharId\_P}(E,\nu,a,b)
-=
-\sum_{i\in\operatorname{range}(n+1)}
-\left(
-\prod_{s:\operatorname{Fin} n}(X-C(\operatorname{lsh}\nu s))
-\right)_i
-\cdot
-\operatorname{epow}(E,i,a,b).
-$$
-
-Here each `epow E i a b` is an endomorphism of $V$, and the coefficient is a complex scalar.
-
----
-
-## D18. `Formalism.REAL.CharId_P_apply`
-
-For every $E$, $\nu$, $a,b:\operatorname{Fin} n$, and $x:V$,
-
-$$
-\operatorname{CharId\_P}(E,\nu,a,b)(x)
-=
-\sum_{i\in\operatorname{range}(n+1)}
-\left(
-\prod_{s:\operatorname{Fin} n}(X-C(\operatorname{lsh}\nu s))
-\right)_i
-\cdot
-\operatorname{epow}(E,i,a,b)(x).
-$$
-
-This is immediate from the definition of `CharId_P`.
-
----
-
-## D19. `Formalism.REAL.CharId_P_commutator`
-
-Let $E$, assume `GlRel E`, let $\nu:\operatorname{Fin} n\to\mathbb C$, and let $a,b,c,d:\operatorname{Fin} n$. Then
-
-$$
-E(c,d)\circ \operatorname{CharId\_P}(E,\nu,a,b)
--
-\operatorname{CharId\_P}(E,\nu,a,b)\circ E(c,d)
-=
-\begin{cases}
-\operatorname{CharId\_P}(E,\nu,c,b), & d=a,\\
-0, & d\ne a,
-\end{cases}
--
-\begin{cases}
-\operatorname{CharId\_P}(E,\nu,a,d), & b=c,\\
-0, & b\ne c.
-\end{cases}
-$$
-
-The proof unfolds the definition of `CharId_P`, distributes multiplication over the finite sum, and applies the reference theorem `generatorPowCovariance_holds` to each summand. That theorem computes
-
-$$
-E(c,d)\circ \operatorname{epow}(E,i,a,b)
--
-\operatorname{epow}(E,i,a,b)\circ E(c,d)
-$$
-
-as
-
-$$
-\begin{cases}
-\operatorname{epow}(E,i,c,b), & d=a,\\
-0, & d\ne a,
-\end{cases}
--
-\begin{cases}
-\operatorname{epow}(E,i,a,d), & b=c,\\
-0, & b\ne c.
-\end{cases}
-$$
-
-Multiplying by the scalar coefficient, summing over $i$, and splitting the two `if` conditions gives the two `CharId_P` terms in the statement.
-
----
-
-## D20. `Formalism.REAL.characteristicIdentity_holds`
-
-This theorem proves the proposition `Formalism.REAL.CharId`. Explicitly, it states the following. For every type $V$ in `Type` with additive commutative group and complex module structures, for every $n:\mathbb N$, every
-
-$$
-E:\operatorname{Fin} n\to\operatorname{Fin} n\to\operatorname{End}_{\mathbb C}(V),
-$$
-
-every $\nu:\operatorname{Fin} n\to\mathbb C$, and every $v:V$, if `GlRel E` and `IsHW E ν v`, then for every $x\in \operatorname{cyc}(E,v)$ and every $a,b:\operatorname{Fin} n$,
-
-$$
-\sum_{i\in\operatorname{range}(n+1)}
-\left(
-\prod_{s:\operatorname{Fin} n}(X-C(\operatorname{lsh}\nu s))
-\right)_i
-\cdot
-\operatorname{epow}(E,i,a,b)(x)
-=
-0.
-$$
-
-The proof defines
-
-$$
-W
-=
-\bigcap_{a,b:\operatorname{Fin} n}
-\ker\bigl(\operatorname{CharId\_P}(E,\nu,a,b)\bigr),
-$$
-
-a complex submodule of $V$. It shows that $W$ is one of the submodules used in the definition of $\operatorname{cyc}(E,v)$. First, $v\in W$: for every $a,b$, `CharId_on_v` says precisely that $\operatorname{CharId\_P}(E,\nu,a,b)(v)=0$. Second, $W$ is stable under every $E(c,d)$: take $y\in W$ and fix $a,b$. By `CharId_P_commutator`,
-
-$$
-E(c,d)\bigl(\operatorname{CharId\_P}(E,\nu,a,b)(y)\bigr)
--
-\operatorname{CharId\_P}(E,\nu,a,b)\bigl(E(c,d)(y)\bigr)
-$$
-
-equals
-
-$$
-\begin{cases}
-\operatorname{CharId\_P}(E,\nu,c,b)(y), & d=a,\\
-0, & d\ne a,
-\end{cases}
--
-\begin{cases}
-\operatorname{CharId\_P}(E,\nu,a,d)(y), & b=c,\\
-0, & b\ne c.
-\end{cases}
-$$
-
-Since $y\in W$, all the `CharId_P` terms applied to $y$ vanish, and the first term also vanishes. Therefore
-
-$$
-\operatorname{CharId\_P}(E,\nu,a,b)(E(c,d)(y))=0
-$$
-
-for all $a,b$, so $E(c,d)(y)\in W$. Thus $W$ belongs to the defining family for $\operatorname{cyc}(E,v)$. Since $x\in \operatorname{cyc}(E,v)$, it lies in every such submodule, in particular in $W$. Hence $\operatorname{CharId\_P}(E,\nu,a,b)(x)=0$ for all $a,b$. Applying `CharId_P_apply` to each of these equalities gives exactly the displayed characteristic identity.
+\delta_{da}P_{cb}(y)-\delta_{bc}P_{ad}(y).
+\]
+The left-hand first term is \(0\), and the right-hand side is \(0\) because \(y\in W\). Hence \(P_{ab}(E_{cd}y)=0\) for all \(a,b\), so \(E_{cd}y\in W\). Therefore \(W\) contains \(v\) and is stable under all \(E_{cd}\). By the definition of \(\mathrm{cyc}(E,v)\) as the smallest such submodule, \(\mathrm{cyc}(E,v)\subseteq W\). Hence every \(x\in \mathrm{cyc}(E,v)\) lies in \(W\), which means \(P_{ab}(x)=0\) for all \(a,b\). This is exactly the displayed characteristic identity.
+
+This completes the proof of the main theorem.

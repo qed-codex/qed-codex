@@ -1,146 +1,117 @@
 ---
 module: "src/Formalism/SatakeDualWeyl/AdelicIwasawaHecke/Ipindep.lean"
-declarations: ["Formalism.UG.P.mem_stabAt_mul_iff", "Formalism.UG.P.card_stabAt_mul", "Formalism.UG.P.inner_product_independent"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "df4ea5810f51555ba7fcbe29a505ec122226410772dad2a21ba7c301c8829bf5", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 3, "undecided": 0, "verified": 3, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a noncomputable section. It opens the namespace `Formalism.UG` and works inside the namespace `Formalism.UG.P`. Thus the three declarations have full names `Formalism.UG.P.mem_stabAt_mul_iff`, `Formalism.UG.P.card_stabAt_mul`, and `Formalism.UG.P.inner_product_independent`.
+The module proves the inner-product independence theorem: the imported pairing `ipAMF` on automorphic forms does not depend on the choice of representatives of double cosets. The central mechanism is a stabilizer-conjugation lemma. Replacing a representative \(g\) by \(\gamma g\kappa\), with \(\gamma\in\Gamma\) and \(\kappa\in K\), conjugates the stabilizer inside \(\Gamma\); this conjugation is a bijection. Together with the transformation law for automorphic forms and the invariance of the bilinear form, it makes each summand in the finite double-coset sum unchanged.
 
-There is an ambient variable `G : Type` with a group structure `[Group G]`. The type `G` lies in `Type`, not a higher universe. This ambient `G` is used by D1 and D2. D3 is a closed proposition and has no free ambient parameters.
+Let \(G\) be a group and \(\Gamma,K\le G\). For \(g\in G\), define the stabilizer set
+\[
+\operatorname{Stab}_g
+=
+\{\delta\in\Gamma : g^{-1}\delta g\in K\}.
+\]
+This is the set called `stabAt Γ K g` in the formal development.
 
-The module introduces no new definitions, structures, or classes; it contains only the three theorems below. It uses the reference notions `Formalism.UG.stabAt`, `Formalism.UG.AMF`, `Formalism.UG.ipAMF`, `Formalism.UG.IpIndep`, and `Formalism.UG.ClassSet`. Standard notation for group multiplication, subgroup coercions, `Nat.card`, and finite sums is in force.
+**Lemma 1 (stabilizer membership after left and right multiplication).**  
+Let \(g\in G\), \(\gamma\in\Gamma\), \(\kappa\in K\), and \(\delta\in\Gamma\). Then
+\[
+\delta\in\operatorname{Stab}_{\gamma g\kappa}
+\quad\Longleftrightarrow\quad
+\gamma^{-1}\delta\gamma\in\operatorname{Stab}_{g}.
+\]
 
-# D1. `Formalism.UG.P.mem_stabAt_mul_iff`
-
-Let `G` be a group, let `Γ` and `K` be subgroups of `G`, let `g : G`, `γ : Γ`, `κ : K`, and `δ : Γ`. Then
-
-$$
-\delta \in \operatorname{stabAt}(\Gamma,K,(\gamma:G)\,g\,\kappa)
-\iff
-\gamma^{-1}\delta\gamma \in \operatorname{stabAt}(\Gamma,K,g).
-$$
-
-Here `γ⁻¹ * δ * γ` is computed inside the subgroup `Γ`, and membership on the right is membership in the set `stabAt Γ K g`, which is a subset of `Γ`.
-
-Equivalently, unfolding the definition of `stabAt`, the statement says
-
-$$
-\big(((\gamma g\kappa)^{-1})\,\delta\,(\gamma g\kappa)\big)\in K
-\iff
-\big(g^{-1}(\gamma^{-1}\delta\gamma)g\big)\in K.
-$$
-
-Proof: The proof unfolds `stabAt` and proves the group identity
-
-$$
-((\gamma g\kappa)^{-1})\,\delta\,(\gamma g\kappa)
+Proof. Compute
+\[
+(\gamma g\kappa)^{-1}\delta(\gamma g\kappa)
 =
 \kappa^{-1}\bigl(g^{-1}(\gamma^{-1}\delta\gamma)g\bigr)\kappa .
-$$
+\]
+Because \(K\) is a subgroup and \(\kappa\in K\), multiplying an element of \(G\) on the left by \(\kappa^{-1}\) and on the right by \(\kappa\) preserves membership in \(K\). Also \(\gamma^{-1}\delta\gamma\in\Gamma\), since \(\Gamma\) is a subgroup. Hence the displayed expression lies in \(K\) exactly when \(g^{-1}(\gamma^{-1}\delta\gamma)g\in K\), which is precisely the condition \(\gamma^{-1}\delta\gamma\in\operatorname{Stab}_g\). \(\square\)
 
-It then removes the outer conjugating factors using the facts that `κ ∈ K` and `κ⁻¹ ∈ K`. First one cancels on the right by `κ`, then one cancels on the left by `κ⁻¹`, using the subgroup closure of `K`. No earlier theorem from this module is used.
-
-# D2. `Formalism.UG.P.card_stabAt_mul`
-
-Let `G` be a group, let `Γ` and `K` be subgroups of `G`, let `g : G`, `γ : Γ`, and `κ : K`. Then
-
-$$
-\operatorname{Nat.card}\bigl(\operatorname{stabAt}(\Gamma,K,(\gamma:G)\,g\,\kappa)\bigr)
+**Lemma 2 (cardinality invariance).**  
+For \(g\in G\), \(\gamma\in\Gamma\), and \(\kappa\in K\),
+\[
+|\operatorname{Stab}_{\gamma g\kappa}|
 =
-\operatorname{Nat.card}\bigl(\operatorname{stabAt}(\Gamma,K,g)\bigr).
-$$
+|\operatorname{Stab}_{g}|.
+\]
 
-Both sides are the cardinality, as a natural number via `Nat.card`, of the corresponding set of elements of `Γ`.
+Proof. By Lemma 1, the map
+\[
+\delta\mapsto \gamma^{-1}\delta\gamma
+\]
+sends \(\operatorname{Stab}_{\gamma g\kappa}\) into \(\operatorname{Stab}_g\). Its inverse is \(\eta\mapsto\gamma\eta\gamma^{-1}\), which is again well-defined by Lemma 1. Thus the two stabilizer sets are in bijection and have equal cardinality. \(\square\)
 
-Proof: The proof constructs an explicit bijection between the two stabilizer subsets. In the forward direction it sends an element `δ` of the stabilizer at `(γ:G) * g * κ` to
+**Main theorem (inner-product independence).**  
+Fix a field \(k\) of characteristic zero, a \(k\)-vector space \(W\), and a representation \(\rho\) of \(\Gamma\) on \(W\). Assume that the double-coset class set `ClassSet Γ K` is finite. Let \(B:W\times W\to k\) be a bilinear form invariant under \(\rho\), meaning
+\[
+B(\rho(\gamma)w,\rho(\gamma)w')=B(w,w')
+\]
+for all \(\gamma\in\Gamma\) and \(w,w'\in W\). Let \(\sigma,\tau\) be two representative maps from the class set to \(G\): for every class \(c\),
+\[
+\text{class of }\sigma(c)=c=\text{class of }\tau(c),
+\]
+equivalently, `DoubleCoset.mk Γ K (σ c) = c` and `DoubleCoset.mk Γ K (τ c) = c`. Assume also that every stabilizer \(\operatorname{Stab}_g\) is finite. Let `AMF k Γ K ρ` be the space of functions \(f:G\to W\) satisfying \(f(\gamma g\kappa)=\rho(\gamma)f(g)\) for all \(\gamma\in\Gamma\), \(g\in G\), \(\kappa\in K\), and define the pairing
+\[
+\texttt{ipAMF}\,B\,\sigma\,f\,f'
+=
+\sum_{c\in\texttt{ClassSet}\,\Gamma\,K}
+|\operatorname{Stab}_{\sigma(c)}|^{-1}\,
+B\bigl(f(\sigma(c)),f'(\sigma(c))\bigr).
+\]
+Then for all \(f,f'\in\texttt{AMF}\,k\,\Gamma\,K\,\rho\),
+\[
+\texttt{ipAMF}\,B\,\sigma\,f\,f'
+=
+\texttt{ipAMF}\,B\,\tau\,f\,f'.
+\]
+In particular, the pairing does not depend on the choice of double-coset representatives.
 
-$$
-\gamma^{-1}\delta\gamma \in \Gamma .
-$$
-
-In the inverse direction it sends an element `η` of the stabilizer at `g` to
-
-$$
-\gamma\,\eta\,\gamma^{-1}\in \Gamma .
-$$
-
-The forward map preserves the stabilizer condition by the forward implication of D1. The inverse map preserves the stabilizer condition by the backward implication of D1, after substituting `δ = γ η γ⁻¹` and simplifying. The two maps are mutually inverse by group simplification and extensionality of subtype elements. Finally, `Nat.card_congr` applied to this bijection gives the stated equality of cardinalities. Thus D2 uses D1.
-
-# D3. `Formalism.UG.P.inner_product_independent`
-
-This theorem has no explicit parameters. It proves the closed proposition
-
-$$
-\texttt{Formalism.UG.IpIndep}.
-$$
-
-Unfolding `Formalism.UG.IpIndep`, the statement is as follows. For every group `G`, every pair of subgroups `Γ` and `K` of `G`, every field `k` with `CharZero k`, every additive commutative group `W` with a `k`-module structure, every representation `ρ` of `Γ` on `W`, and every finite double-coset set `ClassSet Γ K`, suppose `B : W →ₗ[k] W →ₗ[k] k` is a `k`-bilinear form invariant under `ρ`, meaning
-
-$$
-B(\rho(\gamma)w)(\rho(\gamma)w') = B(w)(w')
-$$
-
-for all `γ : Γ` and all `w,w' : W`. Then for any two functions
-
-$$
-s,s' : \operatorname{ClassSet}(\Gamma,K)\to G
-$$
-
-that select representatives of double cosets, i.e.
-
-$$
-\operatorname{DoubleCoset.mk}(\Gamma,K)(s(c))=c,
+Proof. Fix a class \(c\). Since \(\sigma(c)\) and \(\tau(c)\) represent the same double coset, there exist \(\gamma\in\Gamma\) and \(\kappa\in K\) such that
+\[
+\tau(c)=\gamma\,\sigma(c)\,\kappa .
+\]
+Membership of \(f\) and \(f'\) in `AMF k Γ K ρ` gives the transformation laws
+\[
+f(\gamma g\kappa)=\rho(\gamma)f(g),
 \qquad
-\operatorname{DoubleCoset.mk}(\Gamma,K)(s'(c))=c
-$$
-
-for every double coset `c`, and assuming every stabilizer `stabAt Γ K g` is finite, one has for all `f ∈ AMF k Γ K ρ` and all `f' ∈ AMF k Γ K ρ` that
-
-$$
-\operatorname{ipAMF}(B,s,f,f') =
-\operatorname{ipAMF}(B,s',f,f').
-$$
-
-The proof proceeds by comparing the two sums term by term. It introduces all quantified objects and assumptions. For each double coset `c`, the hypotheses that `s c` and `s' c` both represent `c` give, via `DoubleCoset.eq`, elements `γ : Γ` and `κ : K` such that
-
-$$
-s'(c)=(\gamma:G)\,(s(c))\,(\kappa:G).
-$$
-
-The definition of `ipAMF` is then unfolded, so the desired equality becomes an equality of finite sums over the double cosets `c`. The proof applies sum congruence over the finite index set, reducing to equality of the summands for each fixed `c`.
-
-For a fixed `c`, rewrite `s'(c)` as `γ s(c) κ`. The theorem D2, applied with `g = s(c)`, gives
-
-$$
-\operatorname{Nat.card}\bigl(\operatorname{stabAt}(\Gamma,K,\gamma s(c)\kappa)\bigr)
-=
-\operatorname{Nat.card}\bigl(\operatorname{stabAt}(\Gamma,K,s(c))\bigr),
-$$
-
-so the inverse-cardinality factors in the two summands agree. The membership hypotheses `f ∈ AMF k Γ K ρ` and `f' ∈ AMF k Γ K ρ` give
-
-$$
-f(\gamma s(c)\kappa)=\rho(\gamma)(f(s(c))),
+f'(\gamma g\kappa)=\rho(\gamma)f'(g)
+\]
+for every \(g\in G\). Applying these with \(g=\sigma(c)\) yields
+\[
+f(\tau(c))=\rho(\gamma)f(\sigma(c)),
 \qquad
-f'(\gamma s(c)\kappa)=\rho(\gamma)(f'(s(c))).
-$$
-
-The invariance hypothesis on `B` then gives
-
-$$
-B(\rho(\gamma)(f(s(c))))(\rho(\gamma)(f'(s(c))))
+f'(\tau(c))=\rho(\gamma)f'(\sigma(c)).
+\]
+By Lemma 2,
+\[
+|\operatorname{Stab}_{\tau(c)}|
 =
-B(f(s(c)))(f'(s(c))).
-$$
-
-Combining these equalities shows the summand indexed by `c` for `s` equals the corresponding summand for `s'`. Summing over all `c` yields the claimed equality.
-
-The proof uses D2, and through D2 indirectly uses D1. It does not use D1 directly. The characteristic-zero hypothesis and the finite-stabilizer hypothesis are present in the statement but are not used in the proof; the finiteness of the double-coset set is used to form the sums in `ipAMF`.
+|\operatorname{Stab}_{\gamma\sigma(c)\kappa}|
+=
+|\operatorname{Stab}_{\sigma(c)}|.
+\]
+Using the invariance of \(B\),
+\[
+B(f(\tau(c)),f'(\tau(c)))
+=
+B(\rho(\gamma)f(\sigma(c)),\rho(\gamma)f'(\sigma(c)))
+=
+B(f(\sigma(c)),f'(\sigma(c))).
+\]
+Thus the summand of `ipAMF` attached to the class \(c\) is the same for the two representative maps. Since the class set is finite, summing over all classes gives
+\[
+\texttt{ipAMF}\,B\,\sigma\,f\,f'
+=
+\texttt{ipAMF}\,B\,\tau\,f\,f'.
+\]
+\(\square\)

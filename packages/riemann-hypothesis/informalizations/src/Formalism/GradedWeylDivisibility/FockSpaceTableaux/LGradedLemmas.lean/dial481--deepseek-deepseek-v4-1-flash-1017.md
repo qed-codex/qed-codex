@@ -1,237 +1,149 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/FockSpaceTableaux/LGradedLemmas.lean"
-declarations: ["Formalism.GradedWeylDivisibility.lgraded_wa", "Formalism.GradedWeylDivisibility.lgraded_rowGen_X", "Formalism.GradedWeylDivisibility.lgraded_rowGen_C", "Formalism.GradedWeylDivisibility.lgraded_rowGen_monomial", "Formalism.GradedWeylDivisibility.lgraded_euler_monomial", "Formalism.GradedWeylDivisibility.lgraded_coeff_euler", "Formalism.GradedWeylDivisibility.lgraded_weight_rowW", "Formalism.GradedWeylDivisibility.lgraded_sep", "Formalism.GradedWeylDivisibility.lgraded_multi"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "8d15607d219af044bb4fc86ad02b245be09db81ce01def55a6938af087eb3500", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 9, "undecided": 0, "verified": 9, "wrong": 0}
 ---
 
-# Setting
-
-The module lies in the namespace `Formalism.GradedWeylDivisibility`, opens `MvPolynomial`, and is a `noncomputable section`. All declarations below are in that namespace. No new notation is introduced beyond opening `MvPolynomial`.
-
-Throughout, `r` and `n` are natural numbers; row indices are elements of `Fin r`, column indices are elements of `Fin n`, and exponent vectors for multivariate monomials are finitely supported functions `Fin r × Fin n →₀ ℕ`. The multivariate polynomial ring in the main theorems has coefficient ring `ℚ`, and the outer polynomial ring is a one-variable polynomial ring over that multivariate polynomial ring. For an exponent vector `m` and weight function `w`, `Finsupp.weight w m` denotes the weighted total degree, namely the sum of `m(v) * w(v)` over the support of `m`. The operation `weightedHomogeneousComponent w t f` denotes the homogeneous component of `f` of weight `t` with respect to `w`.
-
-All types appearing are concrete small types in `Type`; there are no universe-polymorphic ambient types in this module. We use the reference declarations such as `rowGen`, `rowDiv`, `rowW`, and `RowDivClosed` without restating their definitions.
-
----
-
-## D1. `Formalism.GradedWeylDivisibility.lgraded_wa`
-
-For natural numbers `r` and `n` (implicit) and an explicit row index `a : Fin r`, this defines a weight function
-
-$$
-\operatorname{lgraded\_wa}(a) : \operatorname{Fin} r \times \operatorname{Fin} n \to \mathbb N
-$$
-
-by
-
-$$
-\operatorname{lgraded\_wa}(a)(v) =
-  \begin{cases}
-    1, & \text{if the first coordinate of } v \text{ is } a,\\
-    0, & \text{otherwise.}
-  \end{cases}
-$$
-
-Thus it assigns weight `1` to every variable in row `a`, and weight `0` to every variable in all other rows.
-
----
-
-## D2. `Formalism.GradedWeylDivisibility.lgraded_rowGen_X`
-
-For natural numbers `r,n` (implicit), an explicit `a : Fin r`, and an explicit variable index `v : Fin r × Fin n`, let `X v` denote the corresponding variable of the multivariate polynomial ring. Then
-
-$$
-\operatorname{rowGen}_{\mathbb Q}(a,a)(X_v)
-  =
-  \operatorname{Polynomial.C}(X_v)\,(1+\operatorname{Polynomial.X})^{\operatorname{lgraded\_wa}(a)(v)} .
-$$
-
-Here the outer polynomial variable is `Polynomial.X`, and `Polynomial.C(X_v)` is the constant outer polynomial equal to the multivariate variable `X_v`.
-
-Proof: write `v = (b,j)`. Unfold `rowGen` on a variable and use `lgraded_wa`. If `b = a`, then both summands in the `rowGen` formula are the same constant outer polynomial multiplied by the outer variable, so the result is `C(X_v) * (1 + Polynomial.X)`, and the exponent is `1`. If `b ≠ a`, the extra summand vanishes and the exponent is `0`, so the result is just `C(X_v)`.
-
----
-
-## D3. `Formalism.GradedWeylDivisibility.lgraded_rowGen_C`
-
-For natural numbers `r,n` (implicit), an explicit `a : Fin r`, and an explicit rational number `c : ℚ`,
-
-$$
-\operatorname{rowGen}_{\mathbb Q}(a,a)\bigl(C_{\mathrm{Mv}}(c)\bigr)
-  =
-  \operatorname{Polynomial.C}\bigl(C_{\mathrm{Mv}}(c)\bigr),
-$$
-
-where `C_Mv` is the constant polynomial of the multivariate polynomial ring and `Polynomial.C` is the constant map into the outer polynomial ring.
-
-Proof: use the compatibility of `rowGen` with constants, the description of the algebra map into the outer polynomial ring, and the equality between the constant maps of the two polynomial rings.
-
----
-
-## D4. `Formalism.GradedWeylDivisibility.lgraded_rowGen_monomial`
-
-For natural numbers `r,n` (implicit), an explicit `a : Fin r`, an explicit exponent vector `m : Fin r × Fin n →₀ ℕ`, and an explicit coefficient `c : ℚ`, let `monomial m c` denote the monomial with exponent vector `m` and coefficient `c`. Then
-
-$$
-\operatorname{rowGen}_{\mathbb Q}(a,a)(\operatorname{monomial} m c)
-  =
-  \operatorname{Polynomial.C}(\operatorname{monomial} m c)
-  \,(1+\operatorname{Polynomial.X})^{\operatorname{Finsupp.weight}(\operatorname{lgraded\_wa}(a),m)}.
-$$
-
-Equivalently, the exponent is the total exponent of the monomial in row `a`.
-
-Proof: induct on the finitely supported exponent vector `m`. The zero exponent case follows from D3. For the step where one adds a single exponent vector `single v k`, use multiplicativity of `rowGen`, the induction hypothesis, and D2 for the single variable `v`. The weighted degree of `single v k` is `k * lgraded_wa(a)(v)`. Combining the resulting powers of `(1+Polynomial.X)` and using the additivity of `Finsupp.weight` gives the stated formula.
-
----
-
-## D5. `Formalism.GradedWeylDivisibility.lgraded_euler_monomial`
-
-For natural numbers `r,n` (implicit), an explicit `a : Fin r`, an explicit exponent vector `m : Fin r × Fin n →₀ ℕ`, and an explicit coefficient `c : ℚ`,
-
-$$
-\operatorname{rowDiv}_{\mathbb Q}(a,a,1)(\operatorname{monomial} m c)
-  =
-  \bigl(\operatorname{Finsupp.weight}(\operatorname{lgraded\_wa}(a),m) : \mathbb Q\bigr)
-  \bullet
-  \operatorname{monomial} m c .
-$$
-
-Here the natural number weight is cast to `ℚ` and acts by scalar multiplication on the multivariate polynomial ring.
-
-Proof: by definition, `rowDiv` is the coefficient of the first power of the outer polynomial variable in `rowGen`. Apply D4 to the monomial. The coefficient of `Polynomial.X` in `(1+Polynomial.X)^d` is `d`. Multiplying by the constant outer polynomial `Polynomial.C(monomial m c)` and extracting the coefficient of `Polynomial.X` gives the scalar factor `d`, where `d` is the weighted degree of `m`. Finally convert the rational scalar multiplication to ordinary multiplication.
-
----
-
-## D6. `Formalism.GradedWeylDivisibility.lgraded_coeff_euler`
-
-For natural numbers `r,n` (implicit), an explicit `a : Fin r`, an explicit polynomial
-
-$$
-f : \operatorname{MvPolynomial}(\operatorname{Fin} r \times \operatorname{Fin} n,\mathbb Q),
-$$
-
-and an explicit exponent vector `m : Fin r × Fin n →₀ ℕ`,
-
-$$
-\operatorname{coeff}_m\bigl(\operatorname{rowDiv}_{\mathbb Q}(a,a,1)(f)\bigr)
-  =
-  \bigl(\operatorname{Finsupp.weight}(\operatorname{lgraded\_wa}(a),m) : \mathbb Q\bigr)
-  \cdot
-  \operatorname{coeff}_m(f).
-$$
-
-Proof: induct on `f` using the monomial-and-addition induction principle for multivariate polynomials. The monomial case follows from D5 together with the coefficient formula for monomials. In the addition case, use linearity of `rowDiv`, additivity of coefficient extraction, the two induction hypotheses, and distributivity of multiplication over addition.
-
----
-
-## D7. `Formalism.GradedWeylDivisibility.lgraded_weight_rowW`
-
-For natural numbers `r,n` (implicit), an explicit exponent vector `m : Fin r × Fin n →₀ ℕ`, and an explicit row index `a : Fin r`,
-
-$$
-\operatorname{Finsupp.weight}(\operatorname{rowW} r n, m)(a)
-  =
-  \operatorname{Finsupp.weight}(\operatorname{lgraded\_wa}(a), m).
-$$
-
-Thus the `a`-coordinate of the row-weight vector of `m` equals the total exponent of `m` in row `a`.
-
-Proof: expand both weighted sums over the support of `m`. For each variable `v : Fin r × Fin n`, the value of `rowW r n v` at coordinate `a` is `1` exactly when the row of `v` is `a`, and `0` otherwise. This is precisely the value of `lgraded_wa(a)` at `v`. Summing these pointwise equalities over the support of `m` gives the result.
-
----
-
-## D8. `Formalism.GradedWeylDivisibility.lgraded_sep`
-
-Let `r,n` be natural numbers (implicit). Let
-
-$$
-M \le \operatorname{MvPolynomial}(\operatorname{Fin} r \times \operatorname{Fin} n,\mathbb Q)
-$$
-
-be a `ℚ`-submodule, and assume `hM : RowDivClosed M`. Fix an explicit row index `a : Fin r` and an explicit finite set `V : Finset ℕ`.
-
-For every `f ∈ M`, if every exponent vector `m` appearing in the support of `f` satisfies
-
-$$
-\operatorname{Finsupp.weight}(\operatorname{lgraded\_wa}(a),m) \in V,
-$$
-
-then for every natural number `t`, the weighted homogeneous component
-
-$$
-\operatorname{weightedHomogeneousComponent}(\operatorname{lgraded\_wa}(a), t, f)
-$$
-
-belongs to `M`.
-
-Proof: first establish an auxiliary statement by induction on a finite set `T ⊆ ℕ`: for every `g ∈ M` there exists `h ∈ M` such that for every exponent vector `m`,
-
-$$
-\operatorname{coeff}_m(h)
-  =
-  \left(\prod_{s\in T}
-    \bigl(\operatorname{Finsupp.weight}(\operatorname{lgraded\_wa}(a),m) - s\bigr)
-  \right)
-  \operatorname{coeff}_m(g).
-$$
-
-The empty `T` case is `h = g`. In the insert case for `s`, take the previously constructed `h₀` and set
-
-$$
-h = \operatorname{rowDiv}_{\mathbb Q}(a,a,1)(h_0) - s \cdot h_0 .
-$$
-
-Closure of `M` under `rowDiv` and scalar operations gives `h ∈ M`. Its coefficient formula follows from D6: extracting the coefficient of `h` gives the factor `weight(m) - s` times the previous product.
-
-Now apply this auxiliary statement to `g = f` and `T = V.erase t`, obtaining some `h ∈ M`. One proves coefficientwise that
-
-$$
-\operatorname{weightedHomogeneousComponent}(\operatorname{lgraded\_wa}(a),t,f)
-  =
-  \left(\prod_{s\in V.erase t} (t-s)\right)^{-1} \cdot h .
-$$
-
-If an exponent `m` is not in the support of `f`, both sides have zero coefficient. If `m` is in the support of `f` and its weight equals `t`, the inverse product cancels the product factor and the coefficient agrees with that of `f`. If its weight is different from `t`, then that weight lies in `V.erase t`, so the product has a zero factor and both sides have coefficient zero. Since `M` is closed under scalar multiplication, the displayed homogeneous component belongs to `M`.
-
----
-
-## D9. `Formalism.GradedWeylDivisibility.lgraded_multi`
-
-Let `r,n` be natural numbers (implicit). Let
-
-$$
-M \le \operatorname{MvPolynomial}(\operatorname{Fin} r \times \operatorname{Fin} n,\mathbb Q)
-$$
-
-be a `ℚ`-submodule with `hM : RowDivClosed M`. Fix an explicit function `μ : Fin r → ℕ` and an explicit finite set `A : Finset (Fin r)`.
-
-For every `f ∈ M`, there exists `h ∈ M` such that for every exponent vector `m : Fin r × Fin n →₀ ℕ`,
-
-$$
-\operatorname{coeff}_m(h)
-  =
-  \begin{cases}
-    \operatorname{coeff}_m(f), &
-    \text{if } \operatorname{Finsupp.weight}(\operatorname{lgraded\_wa}(a),m)=\mu(a)
-    \text{ for every } a\in A,\\
-    0, & \text{otherwise.}
-  \end{cases}
-$$
-
-Proof: induct on the finite set `A`. If `A = ∅`, take `h = f`; the condition is vacuous, so the coefficient formula holds for all `m`.
-
-For the insert step, write `A = insert b A₀` with `b ∉ A₀`. Apply the induction hypothesis to `f`, obtaining `h ∈ M` whose coefficients agree with those of `f` exactly on monomials satisfying the weight conditions for all `a ∈ A₀`, and are zero elsewhere. Define
-
-$$
-h' = \operatorname{weightedHomogeneousComponent}
-       (\operatorname{lgraded\_wa}(b), \mu(b), h).
-$$
-
-By D8, applied with `b`, to the polynomial `h`, and to the finite set of weights occurring in the support of `h`, one gets `h' ∈ M`. For any exponent vector `m`, the coefficient of `h'` is the coefficient of `h` when the `b`-weight of `m` equals `μ(b)`, and is zero otherwise. Combining this with the induction hypothesis shows that the coefficient of `h'` equals the coefficient of `f` exactly when both the `b`-weight condition and all the `A₀`-weight conditions hold, and is zero otherwise. Since `b ∉ A₀`, this is precisely the required condition for all elements of `insert b A₀`. Thus `h'` is the desired element of `M`.
+# Mathematical Exposition
+
+Let \(r,n\) be natural numbers and let \(I=\mathrm{Fin}(r)\times \mathrm{Fin}(n)\). Work over the field \(\mathbb Q\), in the polynomial ring \(\mathbb Q[I]=\mathbb Q[x_v:v\in I]\). The module studies a row-graded structure on this polynomial ring, using an auxiliary polynomial variable \(Y\). The central idea is that a certain diagonal row-division operator acts on monomials by a row weight; consequently, polynomials in this operator can isolate weighted homogeneous parts inside row-division-closed linear subspaces. The main results are a separation theorem for weighted homogeneous components and a simultaneous multi-weight extraction theorem.
+
+## Row weights and row generators
+
+For a row index \(a\in \mathrm{Fin}(r)\), define the row indicator weight
+\[
+w_a(v)=
+\begin{cases}
+1,& v_1=a,\\
+0,& v_1\ne a,
+\end{cases}
+\qquad v=(v_1,v_2)\in I.
+\]
+For a finitely supported exponent vector \(m:I\to\mathbb N\), put
+\[
+W_a(m)=\sum_{v\in I} m(v)w_a(v)=\sum_{j\in\mathrm{Fin}(n)} m((a,j)).
+\]
+Thus \(W_a(m)\) is the total exponent of the variables in row \(a\).
+
+For row indices \(a,b\in\mathrm{Fin}(r)\), the row generator \(G_{a,b}\) is the \(\mathbb Q\)-algebra homomorphism
+\[
+G_{a,b}\colon \mathbb Q[I]\to \mathbb Q[I][Y]
+\]
+determined on variables by
+\[
+G_{a,b}(x_{(c,j)})=
+\begin{cases}
+x_{(c,j)}+Yx_{(a,j)},& c=b,\\
+x_{(c,j)},& c\ne b.
+\end{cases}
+\]
+For \(k\in\mathbb N\), the row division operator is
+\[
+D_{a,b,k}(f)=[Y^k]\,G_{a,b}(f),
+\]
+the coefficient of \(Y^k\) in \(G_{a,b}(f)\). A \(\mathbb Q\)-linear subspace \(S\subseteq \mathbb Q[I]\) is row-division-closed if \(D_{a,b,k}(f)\in S\) for all \(a,b,k\) and all \(f\in S\).
+
+The diagonal generator \(G_{a,a}\) has the following elementary properties.
+
+- It fixes constants: for every \(c\in\mathbb Q\),
+  \[
+  G_{a,a}(c)=c.
+  \]
+- On a variable \(x_v\),
+  \[
+  G_{a,a}(x_v)=x_v(1+Y)^{w_a(v)}.
+  \]
+  Indeed, if \(v=(a,j)\), then \(G_{a,a}(x_v)=x_v+Yx_v=x_v(1+Y)\); otherwise \(G_{a,a}(x_v)=x_v\).
+- On a monomial \(c x^m\), multiplicativity and additivity of the weight give
+  \[
+  G_{a,a}(c x^m)=c x^m(1+Y)^{W_a(m)}.
+  \]
+
+Now let \(E_a=D_{a,a,1}\) be the coefficient of \(Y\) in the diagonal row generator. From the monomial formula, the coefficient of \(Y\) in \((1+Y)^{W_a(m)}\) is \(W_a(m)\). Hence
+\[
+E_a(c x^m)=W_a(m)c x^m.
+\]
+Thus every monomial is an eigenvector of \(E_a\), with eigenvalue the row weight \(W_a(m)\). By linearity, for an arbitrary polynomial \(f\) and exponent vector \(m\),
+\[
+[x^m]E_a(f)=W_a(m)[x^m]f,
+\]
+where \([x^m]\) denotes the coefficient of \(x^m\). In other words, \(E_a\) is diagonal in the monomial basis.
+
+There is also a vector-valued row-weight map \(\rho:I\to\mathbb N^{\mathrm{Fin}(r)}\) defined by
+\[
+\rho((b,j))=e_b,
+\]
+the standard basis vector having \(1\) in coordinate \(b\) and \(0\) elsewhere. For a monomial exponent \(m\), the weight with respect to \(\rho\) is the vector
+\[
+\operatorname{wt}_\rho(m)(a)=\sum_{v\in I}m(v)\rho(v)(a).
+\]
+Since \(\rho(v)(a)=1\) exactly when \(v_1=a\), this gives
+\[
+\operatorname{wt}_\rho(m)(a)=\sum_{j\in\mathrm{Fin}(n)}m((a,j))=W_a(m).
+\]
+Thus the coordinate row weights \(W_a\) are exactly the components of the vector-valued weight associated with \(\rho\).
+
+## Separation of weighted homogeneous components
+
+Fix a row index \(a\). For a polynomial \(f\) and \(t\in\mathbb N\), let \(f_{a,t}\) be the weighted homogeneous component of \(f\) of weight \(t\):
+\[
+f_{a,t}=\sum_{\substack{m:I\to\mathbb N\\ W_a(m)=t}} [x^m]f\,x^m.
+\]
+The following auxiliary lemma is the key construction.
+
+**Lemma.** Let \(S\subseteq\mathbb Q[I]\) be row-division-closed, fix \(a\in\mathrm{Fin}(r)\), and let \(F\subseteq\mathbb N\) be finite. For every \(g\in S\) there exists \(h\in S\) such that for every exponent vector \(m\),
+\[
+[x^m]h=\prod_{s\in F}\bigl(W_a(m)-s\bigr)\,[x^m]g.
+\]
+
+Indeed, one proceeds by induction on \(F\). For \(F=\varnothing\), take \(h=g\). If \(h_F\) has been constructed for a finite set \(F\), and \(s\notin F\), then set
+\[
+h_{F\cup\{s\}}=E_a(h_F)-s\,h_F.
+\]
+The row-division-closedness of \(S\) gives \(E_a(h_F)\in S\), and since \(S\) is a \(\mathbb Q\)-linear subspace, \(h_{F\cup\{s\}}\in S\). The coefficient identity follows from the diagonal coefficient formula for \(E_a\), and the product over \(F\cup\{s\}\) is exactly the old product multiplied by \(W_a(m)-s\).
+
+**Separation theorem.** Let \(S\subseteq\mathbb Q[I]\) be row-division-closed, let \(a\in\mathrm{Fin}(r)\), and let \(V\subseteq\mathbb N\) be finite. Suppose \(f\in S\) and every monomial occurring in \(f\) has row weight in \(V\), that is,
+\[
+W_a(m)\in V
+\]
+whenever \([x^m]f\ne 0\). Then for every \(t\in\mathbb N\), the weighted homogeneous component \(f_{a,t}\) belongs to \(S\).
+
+To prove this, apply the lemma with \(F=V\setminus\{t\}\) to \(f\), obtaining \(h\in S\) with
+\[
+[x^m]h=\prod_{s\in V\setminus\{t\}}\bigl(W_a(m)-s\bigr)[x^m]f.
+\]
+If \(W_a(m)\ne t\) and \([x^m]f\ne 0\), then \(W_a(m)\in V\setminus\{t\}\), so one factor in the product is zero. If \(W_a(m)=t\), then the product equals
+\[
+P_t=\prod_{s\in V\setminus\{t\}}(t-s),
+\]
+which is nonzero because no factor has \(s=t\). Therefore
+\[
+h=P_t\,f_{a,t}.
+\]
+Since \(P_t\in\mathbb Q\) is nonzero and \(S\) is a \(\mathbb Q\)-linear subspace, \(f_{a,t}=P_t^{-1}h\in S\). This uses finite \(V\) to form the product and row-division-closedness to keep \(h\) inside \(S\).
+
+## Simultaneous multi-weight extraction
+
+The separation theorem can be applied successively in several rows.
+
+**Multi-weight theorem.** Let \(S\subseteq\mathbb Q[I]\) be row-division-closed. Let \(\mu:\mathrm{Fin}(r)\to\mathbb N\) be a prescribed weight vector and let \(A\subseteq\mathrm{Fin}(r)\) be finite. For every \(f\in S\) there exists \(h\in S\) such that for every exponent vector \(m\),
+\[
+[x^m]h=
+\begin{cases}
+[x^m]f,& W_a(m)=\mu(a)\ \text{for every }a\in A,\\
+0,& \text{otherwise}.
+\end{cases}
+\]
+
+The proof is by induction on the finite set \(A\). If \(A=\varnothing\), take \(h=f\). If \(A=B\cup\{b\}\) with \(b\notin B\), first apply the induction hypothesis to obtain \(h_B\in S\) whose coefficients retain exactly the monomials satisfying the weights prescribed by \(B\). Let
+\[
+V=\{W_b(m):m\in\operatorname{supp}(h_B)\},
+\]
+a finite set of natural numbers. Applying the separation theorem in row \(b\) to \(h_B\) with this set \(V\) and target weight \(\mu(b)\) produces the weighted homogeneous component of \(h_B\) of row-\(b\) weight \(\mu(b)\), which still lies in \(S\). This component keeps exactly the coefficients whose monomials satisfy the additional condition \(W_b(m)=\mu(b)\), and vanishes otherwise. Combined with the induction condition on \(B\), this gives the required simultaneous extraction for \(A=B\cup\{b\}\).
+
+Thus row-division-closed subspaces are closed under taking arbitrary finite simultaneous row-weight homogeneous components.
