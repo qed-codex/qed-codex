@@ -37,17 +37,17 @@ $$L_{\mathrm{Id}_I}=\mathrm{id}.$$
 $$L_{\mathrm{Id}_I}(X_i)=\sum_{j\in I}\delta_{i j}X_j=X_i,$$
 where $\delta_{i j}$ is the Kronecker delta. Since the generators determine an $O$-algebra homomorphism, the claim follows. $\square$
 
-**Theorem 3 (Standard action is multiplicative).** Let $S_g$ denote the standard action of $g\in G$ (called `stdAct` in the formal development). For all $g,h\in G$,
+**Theorem 3 (Standard action is multiplicative).** For $g\in G$, let $S_g:O^I\to O^I$ be the standard $O$-linear action given by matrix-vector multiplication, $S_g(v)=gv$. For all $g,h\in G$,
 $$S_{g h}=S_g\circ S_h,\qquad S_{\mathrm{Id}_I}=\mathrm{id}.$$
 
 *Proof.* The first identity is associativity of matrix-vector multiplication: applying $h$ and then $g$ is the same as applying the product $g h$. The second identity is the fact that the identity matrix acts as the identity map. Invertibility only places $g$ and $h$ in the matrix group; the algebraic identities themselves use the ring structure of $O$ and the finite index set $I$. $\square$
 
-**Theorem 4 (Tensor action is multiplicative).** For every natural number $k$, let $T_k(g)$ denote the $k$-fold tensor action built from $S_g$ (called `tensAct` in the formal development). For all $g,h\in G$,
+**Theorem 4 (Tensor action is multiplicative).** For every natural number $k$ and $g\in G$, let $T_k(g)$ be the $O$-linear endomorphism of the $k$-fold tensor power $\bigotimes_O^k O^I$ acting as $S_g$ on each tensor factor. For all $g,h\in G$,
 $$T_k(g h)=T_k(g)\circ T_k(h),\qquad T_k(\mathrm{Id}_I)=\mathrm{id}.$$
 
 *Proof.* The tensor action is defined factorwise from the standard action. Functoriality of the tensor product gives the composition identity once it holds on each tensor factor, and on each factor it is exactly Theorem 3 applied to $g$ and $h$. For the identity element, each factor is the identity by the identity part of Theorem 3, and the tensor product of identity maps is the identity map. The factor index set has size $k$, hence is finite, so the tensor construction is the usual finite tensor power. $\square$
 
-**Theorem 5 (Polynomial action is multiplicative).** Let $P_g$ denote the polynomial action of $g\in G$ (called `polyAct` in the formal development). For all $g,h\in G$,
+**Theorem 5 (Polynomial action is multiplicative).** For $g\in G$, let $P_g=L_{g^{-1}}$ be the $O$-algebra endomorphism of $O[X_i : i\in I]$ given by linear substitution by $g^{-1}$. For all $g,h\in G$,
 $$P_{g h}=P_g\circ P_h,\qquad P_{\mathrm{Id}_I}=\mathrm{id}.$$
 
 *Proof.* The polynomial action is built from linear substitution. After unfolding its definition, the first identity reduces to the composition law of Lemma 1 applied to the inverse matrices. The inverse reversal $(g h)^{-1}=h^{-1}g^{-1}$ changes the order of the factors, and multiplication of invertible matrices agrees with multiplication of their underlying matrices. The second identity follows from $\mathrm{Id}_I^{-1}=\mathrm{Id}_I$ together with the identity substitution Lemma 2. The same commutative-ring and finite-index hypotheses as above are used throughout. $\square$

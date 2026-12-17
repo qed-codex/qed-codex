@@ -13,7 +13,7 @@ license: "CC-BY-4.0"
 
 ## Overview
 
-This module introduces a class of smooth automorphic functions attached to an arithmetic datum, a Hermitian space, and a family of complex characters. The central construction is a family of differential operators on the arithmetic group: one first lifts selected matrix components to group elements, differentiates along one-parameter subgroups coming from the matrix exponential, complexifies these derivatives, and then packages the resulting operators into a “Gelfand” operator used to express finite z-finiteness. The main results are the projection theorems for the smooth automorphic predicate: every smooth automorphic function is automorphic, and it satisfies the stated smoothness, finite z-finiteness, and polynomial growth properties. The module also defines a theta smoothness condition identifying the image of a theta evaluation map with these smooth automorphic functions.
+This module introduces a class of smooth automorphic functions attached to an arithmetic datum, a Hermitian space, and a family of complex ring homomorphisms. The central construction is a family of differential operators on the arithmetic group: one first lifts selected matrix components to group elements, differentiates along one-parameter subgroups coming from the matrix exponential, complexifies these derivatives, and then packages the resulting operators into a “Gelfand” operator used to express finite z-finiteness. The main results are the projection theorems for the smooth automorphic predicate: every smooth automorphic function is automorphic, and it satisfies the stated smoothness, finite z-finiteness, and polynomial growth properties. The module also defines a theta smoothness condition identifying the image of a theta evaluation map with these smooth automorphic functions.
 
 ## Setup and notation
 
@@ -144,7 +144,7 @@ It measures all \(\tau\)-components of both \(g\) and \(g^{-1}\).
 
 A function \(\phi:\mathcal{G}\to\mathbb{C}\) is called smooth automorphic for \(\theta\) and \(V\) if it satisfies the following four conditions.
 
-1. **Automorphy.** The function \(\phi\) is an automorphic function for \(V\) (satisfying `IsAutFun`).
+1. **Automorphy.** The function \(\phi\) is an automorphic function for \(V\) (satisfying `IsAutFun`: left-invariant under the rational points, right-invariant under an open finite-adelic level subgroup, and continuous).
 
 2. **Smoothness.** For every \(k\ge 0\), every \(k\)-tuple \((\tau_1,\dots,\tau_k)\in\mathcal{T}^k\), every \(k\)-tuple
 \[
@@ -236,7 +236,7 @@ Let \(\mathcal{X}\) be a theta space and let \(\Xi\) be a tied theta datum over 
 \[
 \operatorname{ev}_V:\mathcal{X}.AF(V)\to \{\text{functions }\mathcal{G}\to\mathbb{C}\}.
 \]
-The theta smoothness condition for \(\Xi\) is the following. There exists an admissible infinite family \(\theta\) of characters, and every admissible infinite family \(\theta\) has the property that for every Hermitian space \(V\) satisfying the signature condition, the image of \(\operatorname{ev}_V\) is exactly the set of smooth automorphic functions for \(\theta\) and \(V\):
+The theta smoothness condition for \(\Xi\) is the following. There exists an admissible infinite family \(\theta\) of ring homomorphisms, and every admissible infinite family \(\theta\) has the property that for every Hermitian space \(V\) satisfying the signature condition, the image of \(\operatorname{ev}_V\) is exactly the set of smooth automorphic functions for \(\theta\) and \(V\):
 \[
 \operatorname{range}(\operatorname{ev}_V)
 =

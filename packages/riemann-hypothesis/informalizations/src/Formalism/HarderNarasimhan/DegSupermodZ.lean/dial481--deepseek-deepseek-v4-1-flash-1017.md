@@ -27,23 +27,23 @@ We say that $L$ is a $\rho$-lattice if $\rho$ is injective on $L$ and $\rho_*L$ 
 
 ## 1. Rank modularity and degree supermodularity
 
-Let $\Lambda$ be an integer submodule of $E$ whose subspace topology is discrete. For all integer submodules $A,B\le\Lambda$,
+The proposition `DegSupermodZ` asserts that for every finite-dimensional real inner-product space $E$, every discrete integer submodule $\Lambda$ of $E$, and all integer submodules $A,B\le\Lambda$,
 $$ \operatorname{rk}(A\vee B)+\operatorname{rk}(A\wedge B)=\operatorname{rk}(A)+\operatorname{rk}(B), $$
 and
 $$ \deg(A)+\deg(B)\le \deg(A\vee B)+\deg(A\wedge B). $$
-Here $\vee$ and $\wedge$ denote the join and meet of integer submodules. Thus rank is modular on submodules of a discrete integer submodule, while degree is supermodular.
+Here $\vee$ and $\wedge$ denote the join and meet of integer submodules. Thus the proposition states that rank is modular on submodules of a discrete integer submodule, while degree is supermodular.
 
 ## 2. Existence of saturations
 
-Let $R$ be a ring, $V$ an $R$-module, and $\rho:V\to E$ additive. Let $L,N$ be $R$-submodules of $V$ with $L$ a $\rho$-lattice and $N\le L$. Then there exists an $R$-submodule $N'$ such that
+The proposition `SatR` asserts that for every ring $R$, $R$-module $V$, additive map $\rho:V\to E$, and $R$-submodules $L,N\le V$ with $L$ a $\rho$-lattice and $N\le L$, there exists an $R$-submodule $N'$ such that
 $$ N\le N'\le L,\qquad \rho_*N'=\operatorname{sat}(\rho_*L,\rho_*N). $$
-Because $\rho$ is injective on $L$, this says that the saturation of the image of $N$ inside the image of $L$ is again the image of a submodule of $L$.
+Because $\rho$ is injective on $L$, this asserts that the saturation of the image of $N$ inside the image of $L$ is again the image of a submodule of $L$.
 
 ## 3. Finite suprema inside a lattice
 
-Let $R,V,\rho,L$ be as above, with $L$ a $\rho$-lattice. Let $\mathcal{S}$ be any set of $R$-submodules of $V$ all contained in $L$. Then there is a finite subset $t\subseteq \mathcal{S}$ such that
+The proposition `FinSup` asserts that for every $R,V,\rho,L$ as above with $L$ a $\rho$-lattice, and every set $\mathcal{S}$ of $R$-submodules of $V$ all contained in $L$, there is a finite subset $t\subseteq \mathcal{S}$ such that
 $$ \bigvee_{N\in\mathcal{S}}N=\bigvee_{N\in t}N. $$
-The finite subset may be empty; then both sides are the zero submodule. Thus every supremum of submodules of a $\rho$-lattice is attained by a finite subfamily.
+The finite subset may be empty; then both sides are the zero submodule. Thus the proposition states that every supremum of submodules of a $\rho$-lattice is attained by a finite subfamily.
 
 ## 4. Basic saturation and quotient properties
 
@@ -65,7 +65,7 @@ Here $0$ denotes the zero submodule of $V$. In the quotient formula, the outer r
 
 ## 5. Maximal slope
 
-Let $R,V,\rho,L,S$ be as above, with $L$ a $\rho$-lattice, $S$ $\rho$-saturated in $L$, and $S\ne L$. Then there exists an $R$-submodule $N$ such that
+The proposition `RatioMax` asserts that for every $R,V,\rho,L,S$ as above with $L$ a $\rho$-lattice, $S$ $\rho$-saturated in $L$, and $S\ne L$, there exists an $R$-submodule $N$ such that
 $$ S<N,\qquad N\text{ is }\rho\text{-saturated in }L, $$
 and for every $R$-submodule $N'$ with $S<N'\le L$,
 $$ (\deg_\rho(N')-\deg_\rho(S))(\operatorname{rk}_\rho(N)-\operatorname{rk}_\rho(S))

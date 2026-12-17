@@ -13,7 +13,7 @@ license: "CC-BY-4.0"
 
 ## Overview
 
-The module sets up a Hida congruence setting for a prime \(p\), an even level \(N\), two discrete valuation rings \(W\) and \(O\), their fraction fields \(Q\) and \(K\), an automorphism \(\sigma\) of \(Q\), a ring embedding \(\iota:Q\to K\), a finite ring map \(j:W\to O\), and an element \(w\in O\) with \(w^2=p\). The central objects are this Hida setting, an unramified quadratic variant, and a large linear-algebraic apparatus used to state \(LP\)-prime bounds: lattices in \(Q^k\), twists and base changes to \(K^k\), weight-indexed Weyl-type modules, edges between lattices, dual lattices, scaled and intersected submodules, good-rank conditions, and orbit-counting functions. The formal theorems in the module are the projection lemmas extracting the axioms of a Hida setting.
+The module sets up a Hida congruence setting for a prime \(p\), an even level \(N\), two discrete valuation rings \(W\) and \(O\), their fraction fields \(Q\) and \(K\), an automorphism \(\sigma\) of \(Q\), a ring embedding \(\iota:Q\to K\), a finite ring map \(j:W\to O\), and an element \(w\in O\) with \(w^2=p\). The central objects are this Hida setting, an unramified quadratic variant, and a large linear-algebraic apparatus used to state \(LP\)-prime bounds: lattices in \(Q^k\), twists and base changes to \(K^k\), weight-indexed Weyl-type modules, edges between lattices, dual lattices, scaled and intersected submodules, good-rank conditions, and orbit-counting functions. This is a definitions-and-statements module: aside from the structure projections of the Hida-setting axioms, it defines predicates and the base-change proposition \(\operatorname{LPBaseChange}\) without proving them.
 
 ## The Hida setting
 
@@ -264,7 +264,7 @@ Finally define
 \]
 where \(\mathrm{e}=\exp(1)\).
 
-For a finite set \(T\subseteq\{0,\ldots,N-1\}\), natural numbers \(L_2,K,\rho\), and real parameters \(\delta,h,x\), the predicate \(\operatorname{IsGoodOrbit}\) is the imported good-orbit interval tile condition applied to \(N\), to the image of \(T\) under the inclusion of indices into the natural numbers, to \(L_2,K,\rho\), and to the four quantities
+For a finite set \(T\subseteq\{0,\ldots,N-1\}\), natural numbers \(L_2,K_0,\rho\), and real parameters \(\delta,h,x\), the predicate \(\operatorname{IsGoodOrbit}\) is the imported good-orbit interval tile condition applied to \(N\), to the image of \(T\) under the inclusion of indices into the natural numbers, to \(L_2,K_0,\rho\), and to the four quantities
 \[
 \operatorname{goodU}(\delta),\quad
 \operatorname{orbitSmallMultiplicity}(\rho,h,x),\quad

@@ -11,7 +11,7 @@ license: "CC-BY-4.0"
 
 # Mathematical Exposition
 
-This module develops weighted-mean comparison bounds for real-valued functions on a finite index set. The central objects are a weighted mean, a finite maximum, an excess functional comparing a maximum of one shifted family with a weighted mean of another shifted family, and a corrected bound obtained by adding a weighted mean of a decrement-plus-error term. The main assertions are two comparison principles—one for an equality slope relation and one for an inequality slope relation—together with a counterexample showing that nonnegativity of the decrement cannot be dropped, a sharpness statement on a two-point index set, and two global slope bounds, the second a split version using an auxiliary function. The module records these assertions as propositions.
+This module introduces weighted-mean comparison bounds for real-valued functions on a finite index set. The central objects are a weighted mean, a finite maximum, an excess functional comparing a maximum of one shifted family with a weighted mean of another shifted family, and a corrected bound obtained by adding a weighted mean of a decrement-plus-error term. The main assertions are two comparison principles—one for an equality slope relation and one for an inequality slope relation—together with a counterexample proposition stating that nonnegativity of the decrement cannot be dropped, a sharpness statement on a two-point index set, and two global slope bounds, the second a split version using an auxiliary function. This is a statement-only module: it defines these objects and states the assertions as propositions, without proving them.
 
 Let \(I\) be a finite index set; it is assumed nonempty whenever a maximum is used. All functions below are real-valued. For a weight function \(q\) and a function \(x\), put
 \[
@@ -56,7 +56,7 @@ For a finite nonempty \(I\), the equality-slope comparison principle asserts tha
 \]
 The inequality-slope comparison principle has the same hypotheses and conclusion, but with the inequality slope relation in place of the equality slope relation.
 
-The module also records that the nonnegativity assumption on \(r\) is essential for the equality-slope comparison. It states that the following universal claim is false: for every one-point index set, every positive weight, and every equality slope relation—without requiring \(r_i\ge0\)—the comparison inequality holds. Equivalently, there is a one-point configuration with \(q_i>0\) and the equality slope relation for which
+The module also states a proposition asserting that the nonnegativity assumption on \(r\) is essential for the equality-slope comparison: namely, that the following universal claim is false—for every one-point index set, every positive weight, and every equality slope relation, without requiring \(r_i\ge0\), the comparison inequality holds. Equivalently, this proposition asserts that there is a one-point configuration with \(q_i>0\) and the equality slope relation for which
 \[
 \operatorname{Exc}_q(p,n,H) > \operatorname{Corr}_q(P,m,H,r,e).
 \]

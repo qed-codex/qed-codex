@@ -39,9 +39,9 @@ In particular, \(\Phi_H\) is a Hermitian symmetric form.
 
 **Lemma 4 (Nondegeneracy).** If \(H\) is Hermitian and \(\det H\neq 0\), then \(\Phi_H\) is nondegenerate: both its left and right radicals are zero. The right radical vanishes by Lemma 3, and the left radical vanishes by combining Lemma 3 with the symmetry in Lemma 2.
 
-Now let \(F\subseteq K\) be a subfield. Call \(F\) CM-compatible if for every embedding \(\sigma_v:K\to\mathbb C\) and every \(a\in F\),
+Now let \(F\subseteq K\) be a subfield. Call \(F\) CM-compatible if for every ring embedding \(\sigma:K\to\mathbb C\) and every \(a\in F\),
 \[
-\sigma_v(a^\dagger)=\overline{\sigma_v(a)}.
+\sigma(a^\dagger)=\overline{\sigma(a)}.
 \]
 For an infinite place \(v\) of \(K\), write \(\sigma_v\) for the associated embedding and \(H^{(v)}=(\sigma_v(H_{ij}))\). A rational Hermitian datum for \(H\) consists of complex matrices \(X_v\), one for each infinite place \(v\), such that:
 
@@ -126,7 +126,7 @@ The local Gram assertion `JwGram` says: for every totally complex number field \
 
 **Theorem 13 (Index change implies the local Gram formula).** If `IdxChange` holds, then `JwGram` holds.
 
-Indeed, fix the data in `JwGram`. By Lemma 5, \(H\) is Hermitian, and by Lemma 8, \(\det H\neq 0\). Hence \(\Phi_H\) is nondegenerate by Lemma 4. Let \(M\) be the Gram matrix of the local basis \(f_1,\dots,f_d\). Its determinant is \(G_H(f_1,\dots,f_d)\), which is nonzero by Lemmas 11 and 12. Form the dual basis \(f'_j=\sum_k (M^{-1})_{kj} f_k\), so that \(\Phi_H(f_i,f'_j)=\delta_{ij}\). Applying `IdxChange` once to the original local basis and once to this dual basis computes the local index of \(T\) relative to the span of the \(f_i\) and its dual. The nondegeneracy of \(\Phi_H\) identifies the dual lattice with the span of the \(f'_j\). Combining these index computations with the definition of \(\mathrm{jw}\) gives the asserted identity
+Indeed, fix the data in `JwGram`. By Lemma 5, \(H\) is Hermitian, and by Lemma 8, \(\det H\neq 0\). Hence \(\Phi_H\) is nondegenerate by Lemma 4. Let \(M\) be the Gram matrix of the local basis \(f_1,\dots,f_d\). Its determinant is \(G_H(f_1,\dots,f_d)\), which is nonzero by Lemmas 11 and 12. Form the dual basis \(f'_j=\sum_k (M^{-1})_{kj} f_k\), so that \(\Phi_H(f_i,f'_j)=\delta_{ij}\). Using the nondegeneracy of \(\Phi_H\), the dual lattice of \(S_f=\operatorname{span}_{\mathcal O_K}(f)\) equals \(\operatorname{span}_{\mathcal O_K}(f')\). Because localization at \(w\) commutes with taking the dual lattice and \(S_f\) has the same localization at \(w\) as \(T\), the family \(f'_1,\dots,f'_d\) is a local basis of the dual lattice \(T^*\) at \(w\). Applying `IdxChange` with the identity matrix to \(T\) gives \(\mathrm{idx}(w,S_f,T)=\mathrm{vw}(w,1)=0\), and applying `IdxChange` with \(M^{-1}\) to \(T^*\) gives \(\mathrm{idx}(w,S_f,T^*)=\mathrm{vw}(w,\det(M^{-1}))=-\mathrm{vw}(w,\det M)\). Combining these with the additivity and antisymmetry of the local index (\(\mathrm{idx}(w,T,T^*)=\mathrm{idx}(w,S_f,T^*)-\mathrm{idx}(w,S_f,T)\)) and the definition of \(\mathrm{jw}\) gives the asserted identity
 \[
 \mathrm{jw}(H,w,T)=-\mathrm{vw}\bigl(w,\det M\bigr)=-\mathrm{vw}\bigl(w,G_H(f_1,\dots,f_d)\bigr).
 \]

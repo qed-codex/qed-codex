@@ -121,10 +121,4 @@ $$\frac{r(r-1)}2\ge \frac{r\cdot 4}{2}=2r.$$
 Since $r\ge 5$, we have $2r>r+2=3+(r-1)$. Thus the inequality
 $\frac{r(r-1)}2\le 3+(r-1)$ fails. Therefore the inequality implies $r\le 4$.
 
-Conversely, if $1\le r\le 4$, then
-$$(r-4)(r+1)\le 0,$$
-which is equivalent to
-$$r(r-1)\le 2r+4=2(r+2).$$
-Dividing by $2$ gives
-$$\frac{r(r-1)}2\le r+2=3+(r-1).$$
-Hence the inequality holds for $r=1,2,3,4$.
+Conversely, if $1\le r\le 4$, direct verification of the four cases $r=1,2,3,4$ gives $0\le 3$, $1\le 4$, $3\le 5$, and $6\le 6$, so the inequality holds in every case.

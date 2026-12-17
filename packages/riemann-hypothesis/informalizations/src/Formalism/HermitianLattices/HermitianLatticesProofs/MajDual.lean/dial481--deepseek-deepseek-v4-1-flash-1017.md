@@ -11,7 +11,7 @@ license: "CC-BY-4.0"
 
 # Mathematical Exposition
 
-The main result is a duality theorem for Hermitian lattices over a totally complex number field. It establishes an inner-product identity relating a Hermitian pairing to the trace form, and it identifies the integral dual of a realized lattice with the image of a sign-twisted realization of the trace-dual lattice. The central device is a choice, at each infinite place, of a frame matrix that diagonalizes the Gram matrix with diagonal entries \(\pm1\); these signs define an involution on a real Euclidean space, and the trace pairing becomes the Euclidean inner product under this construction.
+The main result is a duality theorem for Hermitian lattices over a totally complex number field. It establishes an inner-product identity relating a Hermitian pairing to half the trace form, characterizes the integral dual of a realized lattice as the sign-twisted realization of the even-trace dual lattice (where traces lie in \(2\mathbb Z\)), and identifies the trace-dual lattice with the inverse-different dual (and with \(\mathcal E_O L\) when \(L\) is unimodular). The central device is a choice, at each infinite place, of a frame matrix that diagonalizes the Gram matrix with diagonal entries \(\pm1\); these signs define an involution on a real Euclidean space, and half the trace pairing becomes the Euclidean inner product under this construction.
 
 ## Notation and constructions
 
@@ -132,7 +132,7 @@ These are immediate from the definitions.
 
 **Frame signs.** If each \(A_v\) is a frame, then
 \[
-A_v^*G_vA_v=\operatorname{diag}(s_{v,1},\dots,s_{v,n}),
+A_v^*G_vA_v=\operatorname{diag}(s_{v,i})_{i\in I},
 \qquad s_{v,i}\in\{1,-1\}.
 \]
 The frame hypothesis supplies invertibility and the diagonal form; taking real parts is harmless because the diagonal entries are already \(\pm1\).
@@ -235,7 +235,7 @@ for all \(i\), and since the \(m_i\) are a real basis, \(w=\mathcal J(\rho(y))=(
 
 ## Main duality theorem
 
-Let \(K\) be totally complex, let \(V\) be finite-dimensional over \(K\) with basis \(e_i\), and let \(h:V\times V\to K\) be a sesquilinear form (conjugate-linear in the first variable and \(K\)-linear in the second). Assume star compatibility and the frame condition. Then for all \(x,y\in V\),
+Let \(K\) be totally complex, let \(V\) be finite-dimensional over \(K\) with basis \(e_i\), and let \(h:V\times V\to K\) be a symmetric sesquilinear form (conjugate-linear in the first variable and \(K\)-linear in the second). Assume star compatibility and the frame condition. Then for all \(x,y\in V\),
 \[
 \langle \rho(x),\mathcal J(\rho(y))\rangle_{\mathbb R}
 =

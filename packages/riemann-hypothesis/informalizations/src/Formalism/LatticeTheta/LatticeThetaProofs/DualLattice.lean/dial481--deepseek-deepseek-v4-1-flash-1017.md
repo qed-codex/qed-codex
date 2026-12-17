@@ -39,7 +39,7 @@ Let \(\Lambda\subseteq V\) be an integer submodule. Assume that \(\Lambda\) is d
 \]
 Equivalently, every vector of \(\Lambda\) is a finite integer linear combination of the basis vectors, and every such combination lies in \(\Lambda\).
 
-The proof uses the `IsZLattice` hypothesis to obtain a finite integer basis of \(\Lambda\) and to promote it to a real basis of \(V\). The discreteness of \(\Lambda\) is part of the lattice hypotheses ensuring that this integer basis gives the subspace topology on \(\Lambda\). The resulting real basis has the stated integer span.
+The proof uses the discreteness and `IsZLattice` hypotheses to ensure that \(\Lambda\) is a free finitely generated \(\mathbb{Z}\)-module, yielding a finite integer basis of \(\Lambda\), and then promotes this integer basis to a real basis of \(V\) whose integer span is \(\Lambda\).
 
 ## Theorem: Integer Spans of Real Bases Are Discrete Z-Lattices
 

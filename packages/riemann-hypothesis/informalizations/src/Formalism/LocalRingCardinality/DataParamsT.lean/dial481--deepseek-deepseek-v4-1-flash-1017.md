@@ -40,7 +40,7 @@ O,\ W,\ N_p,\ d,\ q\in\mathbb N
 \]
 and real numbers
 \[
-C_P,\ e_P,\ C_p,\ C_b,\ c_O,\ C_h,\ C_{bN}.
+\Pi,\ C_P,\ e_P,\ C_p,\ C_b,\ c_O,\ C_h,\ C_{bN}.
 \]
 These are constrained as follows.
 

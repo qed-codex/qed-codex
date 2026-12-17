@@ -31,7 +31,7 @@ E=K_{a,b}K_\theta=\mathbb Q(a,b,\zeta+\zeta^{-1}),
 \]
 the compositum of \(K_{a,b}\) and \(K_\theta\) inside \(L\). The module records the elementary membership facts \(a\in E\), \(b\in E\), and \(\zeta+\zeta^{-1}\in E\); these follow from the definitions of the two generating intermediate fields and their compositum. It also records that, when \(L\) is a number field, the subfield \(E\) has characteristic zero. Finally, for a number field \(L\), the rational scalar action on \(L\) is compatible with the rational scalar action on \(\mathbb Q\) itself; equivalently, \(\mathbb Q\subseteq\mathbb Q\subseteq L\) is a scalar tower.
 
-A layer of level \(n\) for the data \((q,d)\) is a triple \((\zeta,a,b)\) in \(L\) satisfying three conditions: \(\zeta\) is a primitive \(2^n\)-th root of unity, \(a^2=-q\), \(b^2=-d\), and \(L=\mathbb Q(\zeta,a,b)\). In the global hypotheses below, one takes \(n=e+2\), so \(\zeta\) has order \(2^{e+2}\). In particular, any layer of level \(e+2\) includes the assertion that \(\zeta\) is a primitive \(2^{e+2}\)-th root of unity; this elementary extraction is recorded separately because it is needed to define an exponent map from automorphisms of \(L\).
+A layer of level \(n\) for the data \((q,d)\) is a triple \((\zeta,a,b)\) in \(L\) satisfying four conditions: \(\zeta\) is a primitive \(2^n\)-th root of unity, \(a^2=-q\), \(b^2=-d\), and \(L=\mathbb Q(\zeta,a,b)\). In the global hypotheses below, one takes \(n=e+2\), so \(\zeta\) has order \(2^{e+2}\). In particular, any layer of level \(e+2\) includes the assertion that \(\zeta\) is a primitive \(2^{e+2}\)-th root of unity; this elementary extraction is recorded separately because it is needed to define an exponent map from automorphisms of \(L\).
 
 ## 2. Target groups, signs, and Galois coordinates
 
@@ -78,7 +78,7 @@ For \(\sigma\in\operatorname{Gal}(E/\mathbb Q)\), define \(\eta_e(\sigma)\in\mat
 \]
 where \(\widetilde u\) is the integer representative of \(u\) in \(\{0,\dots,2^{e+2}-1\}\), then set \(\eta_e(\sigma)=\kappa_e(u)\) for a chosen such \(u\). If no such unit exists, set \(\eta_e(\sigma)=1\). This definition is noncomputable and uses a choice; the specification hypothesis below asserts the expected compatibility. Then define
 \[
-\Gamma_e(\sigma)=\bigl(\varepsilon_\sigma(\alpha),\varepsilon_\sigma(\beta),\eta_e(\sigma)\bigr)\in\mathcal G_e.
+\Gamma_e(\sigma)=\bigl((\varepsilon_\sigma(\alpha),\varepsilon_\sigma(\beta)),\eta_e(\sigma)\bigr)\in\mathcal G_e.
 \]
 This is the coordinate map from \(\operatorname{Gal}(E/\mathbb Q)\) to \(\mathcal G_e\).
 
