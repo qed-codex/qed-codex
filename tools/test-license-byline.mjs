@@ -76,23 +76,56 @@ const rtNotRebuiltHtml = modulePage(proof, {...data, informalizations:[rtNotRebu
 assert.match(rtNotRebuiltHtml, /Dragoman round-trip \(2\/3 rebuilt, 1 not rebuilt · reader deepseek\/deepseek-v4\.1-flash-1017 · rebuild bbbbbbbbbbbb\)/);
 assert.ok(!rtNotRebuiltHtml.includes("1 wrong"));
 assert.ok(rtNotRebuiltHtml.includes('<p class="roundtrip-notice">We asked an AI to rebuild these statements in Lean from this text, and some attempts failed. That doesn&#39;t necessarily mean the text is wrong.</p>'));
-assert.ok(!rtNotRebuiltHtml.includes("We checked 100 pages like this one at random"));
+assert.ok(!rtNotRebuiltHtml.includes("We had AI check 200 pages like this one"));
+assert.ok(!rtNotRebuiltHtml.includes("another AI checked it against the Lean source"));
 
-const deepseekNotice = '<p class="roundtrip-notice">An AI wrote this explanation. We checked 100 pages like this one at random, and 20 had an error, usually in a proof step. Check anything important against the Lean signature under each heading, or the Lean source.</p>';
-const deepseekRhZeroWrong = {...rtEntry, writer:"deepseek/deepseek-v4.1-flash-1017"};
-const deepseekRhZeroWrongHtml = modulePage(proof, {...data, informalizations:[deepseekRhZeroWrong]});
-assert.ok(deepseekRhZeroWrongHtml.includes(deepseekNotice));
-assert.ok(!deepseekRhZeroWrongHtml.includes("We asked an AI to rebuild"));
+const deepseekOldHeadingNotice = '<p class="roundtrip-notice">An AI wrote this explanation. We had AI check 200 pages like this one, and it found errors in at least 1 in 5. Check anything important against the Lean signature under each heading, or the Lean source.</p>';
+const deepseekOldModuleNotice = '<p class="roundtrip-notice">An AI wrote this explanation. We had AI check 200 pages like this one, and it found errors in at least 1 in 5. Check anything important against the Lean signatures listed on this page.</p>';
+const deepseekOldNoSigNotice = '<p class="roundtrip-notice">An AI wrote this explanation. We had AI check 200 pages like this one, and it found errors in at least 1 in 5. Check anything important against the Lean source.</p>';
+const deepseekV3ModuleNotice = '<p class="roundtrip-notice">An AI wrote this explanation, and another AI checked it against the Lean source. It can still be wrong. Check anything important against the Lean signatures listed on this page.</p>';
+const deepseekV3NoSigNotice = '<p class="roundtrip-notice">An AI wrote this explanation, and another AI checked it against the Lean source. It can still be wrong. Check anything important against the Lean source.</p>';
 
-const deepseekRhWithWrong = {...rtNotRebuiltEntry, writer:"deepseek/deepseek-v4.1-flash-1017"};
-const deepseekRhWithWrongHtml = modulePage(proof, {...data, informalizations:[deepseekRhWithWrong]});
-assert.ok(deepseekRhWithWrongHtml.includes(deepseekNotice));
-assert.ok(!deepseekRhWithWrongHtml.includes("We asked an AI to rebuild"));
+const rhSigMembers = [
+  {name: "RH.Demo.firstDecl", signature: "theorem RH.Demo.firstDecl : True"},
+  {name: "RH.Demo.secondDecl", signature: "lemma RH.Demo.secondDecl : 1 = 1"},
+];
+const deepseekRhV3 = {...entry, writer:"deepseek/deepseek-v4.1-flash-1017", origin:"generated", kind:"ai"};
+const deepseekRhV3WithSigsHtml = modulePage(proof, {...data, members: rhSigMembers, informalizations:[deepseekRhV3]});
+assert.ok(deepseekRhV3WithSigsHtml.includes(deepseekV3ModuleNotice));
+assert.ok(deepseekRhV3WithSigsHtml.includes('<details class="lean-signature lean-signature-module"><summary>Lean signatures in this module</summary><pre><code>theorem firstDecl : True</code></pre><pre><code>lemma secondDecl : 1 = 1</code></pre></details>'));
+assert.ok(!deepseekRhV3WithSigsHtml.includes(deepseekOldHeadingNotice));
+assert.ok(!deepseekRhV3WithSigsHtml.includes("We asked an AI to rebuild"));
+
+const deepseekRhV3NoSigHtml = modulePage(proof, {...data, informalizations:[deepseekRhV3]});
+assert.ok(deepseekRhV3NoSigHtml.includes(deepseekV3NoSigNotice));
+assert.ok(!deepseekRhV3NoSigHtml.includes("Lean signature"));
+
+const deepseekRhOldHeading = {
+  ...rtEntry,
+  writer:"deepseek/deepseek-v4.1-flash-1017",
+  informalization_html:"<h2><code>RH.Demo.firstDecl</code></h2><p>Note.</p>",
+};
+const deepseekRhOldHeadingHtml = modulePage(proof, {...data, members: rhSigMembers, informalizations:[deepseekRhOldHeading]});
+assert.ok(deepseekRhOldHeadingHtml.includes(deepseekOldHeadingNotice));
+assert.ok(deepseekRhOldHeadingHtml.includes('<details class="lean-signature"><summary>Lean signature</summary>'));
+assert.ok(!deepseekRhOldHeadingHtml.includes("Lean signatures in this module"));
+assert.ok(!deepseekRhOldHeadingHtml.includes("about 1 in 5"));
+
+const deepseekRhOldFallback = {...rtNotRebuiltEntry, writer:"deepseek/deepseek-v4.1-flash-1017", kind:"ai"};
+const deepseekRhOldFallbackHtml = modulePage(proof, {...data, members: rhSigMembers, informalizations:[deepseekRhOldFallback]});
+assert.ok(deepseekRhOldFallbackHtml.includes(deepseekOldModuleNotice));
+assert.ok(deepseekRhOldFallbackHtml.includes('<details class="lean-signature lean-signature-module"><summary>Lean signatures in this module</summary>'));
+assert.ok(!deepseekRhOldFallbackHtml.includes("We asked an AI to rebuild"));
+
+const deepseekRhOldNoSigHtml = modulePage(proof, {...data, informalizations:[deepseekRhOldFallback]});
+assert.ok(deepseekRhOldNoSigHtml.includes(deepseekOldNoSigNotice));
+assert.ok(!deepseekRhOldNoSigHtml.includes("Lean signature"));
 
 const grhData = {...data, facts:[{path:"src/Main.lean",package:"grh-readable"}]};
 const grhWrongHtml = modulePage(proof, {...grhData, informalizations:[{...rtNotRebuiltEntry, writer:"deepseek/deepseek-v4.1-flash-1017"}]});
 assert.ok(grhWrongHtml.includes('<p class="roundtrip-notice">We asked an AI to rebuild these statements in Lean from this text, and some attempts failed. That doesn&#39;t necessarily mean the text is wrong.</p>'));
-assert.ok(!grhWrongHtml.includes("We checked 100 pages like this one at random"));
+assert.ok(!grhWrongHtml.includes("We had AI check 200 pages like this one"));
+assert.ok(!grhWrongHtml.includes("another AI checked it against the Lean source"));
 console.log("Dragoman round-trip 3A byline passed.");
 
 const highDensityHtml = modulePage(proof, {...data, informalizations:[{...entry, prose_density:94}]});

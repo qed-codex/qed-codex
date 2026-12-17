@@ -229,9 +229,21 @@ function buildSignatureIndex(members = []) {
     },
   };
 }
+function moduleSignatureBlock(orderedSignatures) {
+  if (!orderedSignatures.length) return "";
+  const items = orderedSignatures
+    .map((row) => "<pre><code>" + formatSignatureHtml(row.signature) + "</code></pre>")
+    .join("");
+  return (
+    '<details class="lean-signature lean-signature-module"><summary>Lean signatures in this module</summary>' +
+    items +
+    "</details>"
+  );
+}
 function injectHeadingSignatures(html, sigIndex) {
-  if (!sigIndex || !sigIndex.hasAny) return html;
-  return html.replace(/<(h[23])\b[^>]*>[\s\S]*?<\/\1>/gi, (headingHtml) => {
+  if (!sigIndex || !sigIndex.hasAny) return { html, count: 0 };
+  let count = 0;
+  const out = html.replace(/<(h[23])\b[^>]*>[\s\S]*?<\/\1>/gi, (headingHtml) => {
     const codeMatches = [...headingHtml.matchAll(/<code(?:\s[^>]*)?>([^<>]+)<\/code>/gi)];
     if (!codeMatches.length) return headingHtml;
     const seen = new Set();
@@ -240,11 +252,13 @@ function injectHeadingSignatures(html, sigIndex) {
       const sig = sigIndex.lookup(decodeBasicEntities(match[1]));
       if (sig && !seen.has(sig)) {
         seen.add(sig);
+        count++;
         injected += signatureBlock(sig, false);
       }
     }
     return injected ? headingHtml + injected : headingHtml;
   });
+  return { html: out, count };
 }
 
 function moduleDeclarations(rows, pkg, indexed) {
@@ -278,9 +292,24 @@ function roundtripWrongNotice(raw) {
   if (!rt.wrong) return "";
   return '<p class="roundtrip-notice">We asked an AI to rebuild these statements in Lean from this text, and some attempts failed. That doesn&#39;t necessarily mean the text is wrong.</p>';
 }
-function entryNotice(pkg, r) {
+function entryNotice(pkg, r, { hasHeadingSigs = false, hasModuleSigBlock = false } = {}) {
   if (pkg === "riemann-hypothesis" && r.writer === "deepseek/deepseek-v4.1-flash-1017") {
-    return '<p class="roundtrip-notice">An AI wrote this explanation. We checked 100 pages like this one at random, and 20 had an error, usually in a proof step. Check anything important against the Lean signature under each heading, or the Lean source.</p>';
+    if (r.origin === "generated") {
+      const checkTail = hasModuleSigBlock
+        ? "Check anything important against the Lean signatures listed on this page."
+        : hasHeadingSigs
+          ? "Check anything important against the Lean signature under each heading."
+          : "Check anything important against the Lean source.";
+      return '<p class="roundtrip-notice">An AI wrote this explanation, and another AI checked it against the Lean source. It can still be wrong. ' + checkTail + "</p>";
+    }
+    if (r.origin === "dragoman-roundtrip") {
+      const checkTail = hasModuleSigBlock
+        ? "Check anything important against the Lean signatures listed on this page."
+        : hasHeadingSigs
+          ? "Check anything important against the Lean signature under each heading, or the Lean source."
+          : "Check anything important against the Lean source.";
+      return '<p class="roundtrip-notice">An AI wrote this explanation. We had AI check 200 pages like this one, and it found errors in at least 1 in 5. ' + checkTail + "</p>";
+    }
   }
   return roundtripWrongNotice(r.roundtrip_json);
 }
@@ -326,37 +355,66 @@ export function modulePage(proof, data) {
     ["Spine rank", f.spine_rank],
   ];
   const sourceTerms = proof.packages[f.package].sourceTerms || {};
-  const sigIndex = buildSignatureIndex([...(data.members || []), ...(data.signatures || [])]);
+  const allSigRows = [...(data.members || []), ...(data.signatures || [])];
+  const sigIndex = buildSignatureIndex(allSigRows);
+  const seenOrderedNames = new Set();
+  const orderedSignatures = [];
+  for (const row of allSigRows) {
+    if (!row?.name || !row.signature || seenOrderedNames.has(row.name)) continue;
+    seenOrderedNames.add(row.name);
+    orderedSignatures.push(row);
+  }
   const articles = (entries) => entries
     .map(
-      (r) =>
-        '<article class="informalization" id="' + escape(entryId(r)) + '"><p class="meta">' +
-        (r.license === "with-permission"
-          ? 'Reused with permission from ' + link(r.source_url, r.writer) +
-            ' · imported by ' + link("https://github.com/" + encodeURIComponent(r.author), "@" + r.author) +
-            ' · author not affiliated with QED Codex'
-          : '<strong>' + escape(r.writer) + '</strong>' + (r.kind ? ' · ' + escape(r.kind) : '') + ' · submitted by ' +
-            link("https://github.com/" + encodeURIComponent(r.author),"@" + r.author) +
-            (r.kind === "ai-reviewed-by-human" ? " (human reviewer)" : "") + " · " +
-            link((r.entry_type === "source-documentation" && sourceTerms.LICENSE) || "/LICENSES/" + encodeURIComponent(r.license) + ".txt", r.license === "CC-BY-4.0" ? "CC BY 4.0" : r.license) +
-            (r.entry_type === "source-documentation" && sourceTerms.NOTICE ? " · " + link(sourceTerms.NOTICE, "NOTICE") : "") +
-            (r.entry_type === "source-documentation" && sourceTerms["ATTRIBUTION.md"] ? " · " + link(sourceTerms["ATTRIBUTION.md"], "ATTRIBUTION.md") : "") +
-            ((r.copyright === "" || (r.license_source && r.copyright === "none in the source")) ? (r.entry_type === "source-documentation" ? " · no copyright line in this file" : " · no copyright line in the source") : r.copyright ? " · " + escape(r.copyright) : "") +
-            (r.source_url ? " · " + link(r.source_url,"Source") : "") +
-            roundtripBadge(r.roundtrip_json) +
-            proseDensityBadge(r.prose_density) +
-            (r.license_source ? " · " + link(r.license_source,"licence stated at") + " · Changes: " + escape(r.changes) : "")) +
-        " · " + link(route("module", f.path, f.package) + "#" + encodeURIComponent(entryId(r)), "Permalink") +
-        "</p>" + entryNotice(f.package, r) + (r.notice ? '<details><summary>NOTICE</summary><pre>' + escape(r.notice) + '</pre></details>' : "") +
-        JSON.parse(r.declarations_json)
-          .map((n) => link(route("declaration", n, f.package), n, identifier))
-          .join(" · ") +
-        injectHeadingSignatures(r.informalization_html, sigIndex)
-          .replace(/<pre>[\s\S]*?<\/pre>|<code>([^<>]*)<\/code>/g, (markup, inline) =>
-          inline === undefined ? markup : '<code class="identifier">' + segments(inline) + '</code>')
-          .replace(/<math display="(inline|block)">[\s\S]*?<\/math>/g, (math, display) =>
-            '<span class="formula-' + display + '">' + math + '</span>') +
-        "</article>",
+      (r) => {
+        const isAi = r.kind === "ai" || r.kind === "ai-reviewed-by-human";
+        const isV3Deepseek =
+          f.package === "riemann-hypothesis" &&
+          r.writer === "deepseek/deepseek-v4.1-flash-1017" &&
+          r.origin === "generated";
+        const { html: sigHtml, count: headingSigCount } = isV3Deepseek
+          ? { html: r.informalization_html, count: 0 }
+          : injectHeadingSignatures(r.informalization_html, sigIndex);
+        const hasModuleSigBlock =
+          orderedSignatures.length > 0 &&
+          r.entry_type !== "source-documentation" &&
+          isAi &&
+          (isV3Deepseek || headingSigCount === 0);
+        const noticeHtml = entryNotice(f.package, r, {
+          hasHeadingSigs: headingSigCount > 0,
+          hasModuleSigBlock,
+        });
+        return (
+          '<article class="informalization" id="' + escape(entryId(r)) + '"><p class="meta">' +
+          (r.license === "with-permission"
+            ? 'Reused with permission from ' + link(r.source_url, r.writer) +
+              ' · imported by ' + link("https://github.com/" + encodeURIComponent(r.author), "@" + r.author) +
+              ' · author not affiliated with QED Codex'
+            : '<strong>' + escape(r.writer) + '</strong>' + (r.kind ? ' · ' + escape(r.kind) : '') + ' · submitted by ' +
+              link("https://github.com/" + encodeURIComponent(r.author),"@" + r.author) +
+              (r.kind === "ai-reviewed-by-human" ? " (human reviewer)" : "") + " · " +
+              link((r.entry_type === "source-documentation" && sourceTerms.LICENSE) || "/LICENSES/" + encodeURIComponent(r.license) + ".txt", r.license === "CC-BY-4.0" ? "CC BY 4.0" : r.license) +
+              (r.entry_type === "source-documentation" && sourceTerms.NOTICE ? " · " + link(sourceTerms.NOTICE, "NOTICE") : "") +
+              (r.entry_type === "source-documentation" && sourceTerms["ATTRIBUTION.md"] ? " · " + link(sourceTerms["ATTRIBUTION.md"], "ATTRIBUTION.md") : "") +
+              ((r.copyright === "" || (r.license_source && r.copyright === "none in the source")) ? (r.entry_type === "source-documentation" ? " · no copyright line in this file" : " · no copyright line in the source") : r.copyright ? " · " + escape(r.copyright) : "") +
+              (r.source_url ? " · " + link(r.source_url,"Source") : "") +
+              roundtripBadge(r.roundtrip_json) +
+              proseDensityBadge(r.prose_density) +
+              (r.license_source ? " · " + link(r.license_source,"licence stated at") + " · Changes: " + escape(r.changes) : "")) +
+          " · " + link(route("module", f.path, f.package) + "#" + encodeURIComponent(entryId(r)), "Permalink") +
+          "</p>" + noticeHtml + (r.notice ? '<details><summary>NOTICE</summary><pre>' + escape(r.notice) + '</pre></details>' : "") +
+          (hasModuleSigBlock ? moduleSignatureBlock(orderedSignatures) : "") +
+          JSON.parse(r.declarations_json)
+            .map((n) => link(route("declaration", n, f.package), n, identifier))
+            .join(" · ") +
+          sigHtml
+            .replace(/<pre>[\s\S]*?<\/pre>|<code>([^<>]*)<\/code>/g, (markup, inline) =>
+            inline === undefined ? markup : '<code class="identifier">' + segments(inline) + '</code>')
+            .replace(/<math display="(inline|block)">[\s\S]*?<\/math>/g, (math, display) =>
+              '<span class="formula-' + display + '">' + math + '</span>') +
+          "</article>"
+        );
+      },
     )
     .join("");
   return (
