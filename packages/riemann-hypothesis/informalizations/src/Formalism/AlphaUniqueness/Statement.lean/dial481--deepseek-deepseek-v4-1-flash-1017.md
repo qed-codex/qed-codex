@@ -13,7 +13,7 @@ license: "CC-BY-4.0"
 
 ## Overview
 
-This exposition describes a formalism for unitary quadratic functions on abelian groups, their polar forms, Gauss sums, and primary torsion subgroups. The only formally proved facts in the source are the three immediate defining properties of a unitary quadratic function: unit modulus, evenness, and multiplicativity of the polar form in the first variable. The central construction is the phase-valued polar form
+This exposition describes a statement-only formalism for unitary quadratic functions on abelian groups, their polar forms, Gauss sums, and primary torsion subgroups. Aside from the structure fields of a unitary quadratic function and the subgroup-closure verification for primary torsion, no theorems are proved in this module; all seven main results are stated as propositions. The central construction is the phase-valued polar form
 $$P_q(x,y)=q(x+y)\overline{q(x)}\,\overline{q(y)},$$
 together with an alternating double-sum quadratic refinement in characteristic two. The source also records several global assertions: an absolute-value criterion for nondegeneracy of a Gauss sum, a quadratic Gauss-sum sign formula under a prime-order trace condition and square primary components, a determinant sign identity for families of unitary matrices, a combined square-class unitary product identity, and three assertions concerning existence, uniqueness, and invariance of the characteristic-two refinement.
 
@@ -27,7 +27,7 @@ The function \(q\) is called unitary quadratic if:
 2. \(q(-a)=q(a)\) for every \(a\in A\);
 3. \(P_q(x+x',y)=P_q(x,y)P_q(x',y)\) for all \(x,x',y\in A\).
 
-These three defining clauses immediately give the three proved properties:
+The three defining clauses of a unitary quadratic function immediately give the corresponding projections:
 
 - For every \(a\in A\), \(\lVert q(a)\rVert=1\).
 - For every \(a\in A\), \(q(-a)=q(a)\).
@@ -104,7 +104,7 @@ $$\alpha_{\psi,\sigma,s}(x)
 \in\mathbb Z/2\mathbb Z.$$
 Equivalently, the sum is over all pairs \(0\le i<j<s\).
 
-The source records three assertions about this form.
+The source records three assertions about this form (again stated as propositions, not proved in this module).
 
 **Refinement assertion.** For every abelian group \(L\), biadditive \(\psi\), additive endomorphism \(\sigma\), and odd natural number \(s\), suppose:
 

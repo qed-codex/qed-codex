@@ -21,7 +21,7 @@ For representations \(\sigma\) and \(\rho\), write \(m(\sigma,\rho)\) for the mu
 \[
 m(\sigma,\rho)=m(\tau,\rho).
 \]
-Indeed, an equivalence of representations transports surjective intertwining maps from subrepresentations of \(\rho\) onto \(\sigma\) to surjective intertwining maps onto \(\tau\), and its inverse does the reverse. Thus the occurrence predicate is unchanged for every \(r\). This is the left-invariance of multiplicity; the equivalence hypothesis is used precisely to transfer the subquotient maps in both directions.
+Indeed, composing an equivalence \(\varphi:\sigma\cong\tau\) with each subquotient equivalence \(S_i/T_i\cong\sigma\) produces an equivalence \(S_i/T_i\cong\tau\), and composing with \(\varphi^{-1}\) does the reverse. Thus the occurrence predicate is unchanged for every \(r\). This is the left-invariance of multiplicity; the equivalence hypothesis is used precisely to compose with the subquotient equivalences in both directions.
 
 Similarly, if \(\rho\) and \(\tau\) are equivalent and \(\sigma\) is arbitrary, then
 \[

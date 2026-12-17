@@ -21,24 +21,6 @@ $$
 $$
 Since \(G\) is finite, this is an ordinary finite sum in \(L\). The field \(L\) has characteristic zero, so the positive integer \(|H|\) has nonzero image in \(L\) and is invertible.
 
-**Lemma (Counting conjugates in a subgroup).** Let \(g\in G\), and put
-$$
-N_g=\{x\in G:x^{-1}gx\in H\},\qquad
-F_g=\{xH\in G/H:g xH=xH\},
-$$
-where \(G/H\) is the set of left cosets and \(G\) acts by left translation. Then
-$$
-|N_g|=|H|\,|F_g|.
-$$
-
-Indeed, the quotient map \(x\mapsto xH\) is surjective, and each fiber has exactly \(|H|\) elements. For \(x\in G\),
-$$
-x^{-1}gx\in H
-\iff
-g xH=xH.
-$$
-Thus the preimage of \(F_g\) under \(x\mapsto xH\) is exactly \(N_g\), and counting fibers gives \(|N_g|=|H||F_g|\).
-
 **Theorem.** Let \(L\) be a field of characteristic zero, let \(G\) be a finite group, let \(H\le G\), and let \(\chi:G\to L\) satisfy
 $$
 \chi(x^{-1}gx)=\chi(g)
@@ -49,32 +31,26 @@ $$
 =
 |F_g|\,\chi(g),
 $$
-where \(F_g\) is the set of left cosets \(xH\) fixed by left translation by \(g\).
+where \(F_g=\{q\in G/H : g\cdot q=q\}\) is the set of left cosets fixed by left translation by \(g\).
 
-For the proof, fix \(g\in G\). By the definition of the induced function,
+*Proof.* The module proves this by directly applying `GlobalTheory.BI.ind_restrict_eq_card_fixedBy_mul`. Fix \(g\in G\). Because \(\chi\) is conjugation-invariant on \(G\), its restriction \(\chi|_H\) is conjugation-invariant on \(H\). By the coset-sum formula for induced class functions (`ind_eq_finsum_cosets`), using characteristic zero to cancel \(|H|\) and finiteness of \(G/H\),
 $$
 \operatorname{Ind}_H^G(\chi|_H)(g)
 =
-\frac{1}{|H|}
-\sum_{x\in G}
-(\chi|_H)^\circ(x^{-1}gx).
+\sum_{q\in G/H}
+(\chi|_H)^\circ\bigl(x_q^{-1}gx_q\bigr),
 $$
-The summand is zero whenever \(x^{-1}gx\notin H\), so the sum may be restricted to \(x\in N_g\). For \(x\in N_g\), we have \(x^{-1}gx\in H\), hence the summand equals \(\chi(x^{-1}gx)\), and the conjugation-invariance of \(\chi\) gives
+where \(x_q\in G\) is a chosen representative of each left coset \(q\in G/H\). For each \(q\in G/H\), one has
 $$
-\chi(x^{-1}gx)=\chi(g).
+x_q^{-1}gx_q\in H
+\iff
+g\cdot q = q.
 $$
-Therefore
+When \(g\cdot q=q\), the summand equals \(\chi(x_q^{-1}gx_q)=\chi(g)\) by conjugation-invariance; when \(g\cdot q\ne q\), the summand is \(0\). Thus
 $$
 \operatorname{Ind}_H^G(\chi|_H)(g)
 =
-\frac{1}{|H|}\sum_{x\in N_g}\chi(g)
-=
-\frac{|N_g|}{|H|}\,\chi(g).
-$$
-Using the counting lemma, \(|N_g|=|H||F_g|\), and hence
-$$
-\operatorname{Ind}_H^G(\chi|_H)(g)
+\sum_{q\in G/H}\mathbf 1_{g\cdot q=q}\,\chi(g)
 =
 |F_g|\,\chi(g).
-$$
-The characteristic-zero assumption makes division by \(|H|\) valid in \(L\).
+$$ ∎

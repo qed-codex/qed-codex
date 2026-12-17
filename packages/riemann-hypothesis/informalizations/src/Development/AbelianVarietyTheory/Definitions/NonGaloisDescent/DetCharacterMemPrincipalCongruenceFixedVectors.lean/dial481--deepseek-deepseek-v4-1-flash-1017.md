@@ -22,22 +22,22 @@ Let \(p\) be a prime, write \(\mathbb{F}_p=\mathbb{Z}/p\mathbb{Z}\), and let \(G
 - **Orthogonality:** if \(f\ne h\), then \(e_n(f)e_n(h)=0\).
 - **Label condition:** if \(e_n(f)\ne0\), then \(f\) is monic, has degree \(n\), and has nonzero constant term.
 - **Completeness:** for every \(n\) there is a finite set \(T\) of polynomials with \(\sum_{f\in T}e_n(f)=1\).
-- **Multiplication law:** let \(n=a+b\), let \(\rho\) be a complex representation of \(G_n\) on a vector space \(V\), and let \(w\in V\). Suppose \(w\) is fixed by every matrix of the form \(\begin{pmatrix}I_a&*\\0&I_b\end{pmatrix}\). Suppose also that \(w\) is fixed by the sum \(\sum_{x\in G_a}\operatorname{coeff}_{e_a(f)}(x)\,\rho(\mathrm{blk}(x,I_b))w=w\) and by the analogous sum for \(e_b(f')\) in the lower-right block. Then \(w\) is fixed by \(\rho(e_n(ff'))w=w\).
+- **Multiplication law:** let \(n=a+b\), let \(\rho\) be a complex representation of \(G_n\) on a vector space \(V\), and let \(w\in V\). Write \(\mathrm{blk}(x,y)\in G_{a+b}\) for the block-diagonal matrix \(\begin{pmatrix}x&0\\0&y\end{pmatrix}\) with \(x\in G_a\) and \(y\in G_b\). Suppose \(w\) is fixed by every matrix of the form \(\begin{pmatrix}I_a&*\\0&I_b\end{pmatrix}\). Suppose also that \(w\) is fixed by the sum \(\sum_{x\in G_a}\operatorname{coeff}_{e_a(f)}(x)\,\rho(\mathrm{blk}(x,I_b))w=w\) and by the analogous sum for \(e_b(f')\) in the lower-right block. Then \(w\) is fixed by \(\rho(e_n(ff'))w=w\).
 
 ## Representations and the predicates `Has` and `CharIn`
 
 Let \(QRep(p,n)\) be the set of complex representations of \(\mathrm{GL}_n(\mathbb{Q}_p)\). Such a representation is **irreducible smooth** if it is irreducible and smooth.
 
-For a Serre system \(S\) and a representation \(\pi\) of \(\mathrm{GL}_n(\mathbb{Q}_p)\), say that \(f\) is **carried by** \(\pi\), written \(\mathrm{Has}_S(\pi,f)\), if there exists a vector \(w\) fixed by the principal congruence subgroup \(K_1\) such that the action of \(e_n(f)\) on \(w\) is nonzero, i.e. \(\mathrm{actK}_\pi(e_n(f))w\ne0\).
+For a Serre system \(S\) and a representation \(\pi\) of \(\mathrm{GL}_n(\mathbb{Q}_p)\), write \(\mathrm{inc}:\mathrm{GL}_n(\mathbb{Z}_p)\hookrightarrow\mathrm{GL}_n(\mathbb{Q}_p)\) for the inclusion, \(\mathrm{red}:\mathrm{GL}_n(\mathbb{Z}_p)\to G_n\) for reduction modulo \(p\), and \(\mathrm{lift}:G_n\to\mathrm{GL}_n(\mathbb{Q}_p)\) for \(\mathrm{inc}\) composed with a chosen section of \(\mathrm{red}\). The group-algebra action on \(V\) is \(\mathrm{actK}_\pi(A)=\sum_{x\in G_n}\operatorname{coeff}_A(x)\,\pi(\mathrm{lift}(x))\). Say that \(f\) is **carried by** \(\pi\), written \(\mathrm{Has}_S(\pi,f)\), if there exists a vector \(w\) fixed by the principal congruence subgroup \(K_1=\mathrm{inc}(\ker\mathrm{red})\) such that \(\mathrm{actK}_\pi(e_n(f))w\ne0\).
 
 For a character \(\chi:\mathbb{F}_p^\times\to\mathbb{C}^\times\), a degree \(b\), and a polynomial \(h\in\mathbb{F}_p[X]\), define \(\mathrm{CharIn}_S(\chi,b,h)\) by
 $$
 \sum_{y\in G_b}\operatorname{coeff}_{e_b(h)}(y)\,\chi(\det y)\ne0.
 $$
 
-A Serre system \(S\) is **of label type** \(L\) (for a label datum \(L\) providing a family of group-algebra elements `eSerC` and a multiplicative Teichmüller character) if \(e_n(f)=\mathrm{eSerC}(L,n,f)\) for all \(n\) and \(f\). If \(S\) is of label type \(L\), then for every representation \(\pi\) and polynomial \(f\), one has \(\mathrm{Has}_S(\pi,f)\) if and only if the label predicate `HasLab`\((L,\pi,f)\) (defined identically with `eSerC`\((L,n,f)\) in place of \(e_n(f)\)) holds. This is immediate from the definitions.
+A Serre system \(S\) is **of label type** \(L\) (for a label datum \(L\) providing a family of group-algebra elements `eSerC`, a multiplicative Teichmüller character \(\mathrm{teich}_L:\overline{\mathbb{F}}_p\to\mathbb{C}\), and level generators \(\mathrm{gen}_m(L)\in\overline{\mathbb{F}}_p\)) if \(e_n(f)=\mathrm{eSerC}(L,n,f)\) for all \(n\) and \(f\). If \(S\) is of label type \(L\), then for every representation \(\pi\) and polynomial \(f\), one has \(\mathrm{Has}_S(\pi,f)\) if and only if the label predicate `HasLab`\((L,\pi,f)\) (defined identically with `eSerC`\((L,n,f)\) in place of \(e_n(f)\)) holds. This is immediate from the definitions.
 
-If \(S\) is of label type \(L\) and \((\chi,c)\) is a character label for \(L\) (in the sense of `IsCharLab`), then for every character \(\psi:\mathbb{F}_p^\times\to\mathbb{C}^\times\) one has
+A pair \((\chi,c)\) with \(\chi:\mathbb{F}_p^\times\to\mathbb{C}^\times\) and \(c\in\mathbb{F}_p\) is a **character label** for \(L\) (written `IsCharLab`\((L,\chi,c)\)) if \(c\ne0\) and for every \(u\in\mathbb{F}_p^\times\) whose image in \(\overline{\mathbb{F}}_p\) equals \(\mathrm{gen}_1(L)\), one has \(\chi(u)=\mathrm{teich}_L(\bar c)\). If \(S\) is of label type \(L\) and \((\chi,c)\) is a character label for \(L\), then for every character \(\psi:\mathbb{F}_p^\times\to\mathbb{C}^\times\) one has
 $$
 \mathrm{CharIn}_S(\psi,1,X-c)\quad\Longleftrightarrow\quad \psi=\chi.
 $$
@@ -56,7 +56,7 @@ $$
 $$
 This follows by linearity from the case where \(A\) is a single group element.
 
-**Lemma (determinant-character evaluation).** For the \(1\)-dimensional representation \(\mathrm{chRep}(\chi\circ\det)\) of \(G_n\) on \(\mathbb{C}\) defined by \(y\cdot v = \chi(\det y)v\), the element \(A\) acts on \(\mathbb{C}\) as multiplication by \(\operatorname{ev}_\chi(A)\).
+**Lemma (determinant-character evaluation).** For the \(1\)-dimensional representation \(\mathrm{chRep}(\chi\circ\det)\) of \(G_n\) on \(\mathbb{C}\) defined by \(y\cdot v = \chi(\det y)v\), the element \(A\) acts on \(\mathbb{C}\) as multiplication by \(\operatorname{ev}_\chi(A)\). Indeed, expanding the action via the previous lemma yields \(\sum_{y\in G_n}\operatorname{coeff}_A(y)\,(\chi(\det y)v)=\bigl(\sum_{y\in G_n}\operatorname{coeff}_A(y)\,\chi(\det y)\bigr)v=\operatorname{ev}_\chi(A)v\) by associativity and distributivity of multiplication.
 
 **Lemma (characteristic criterion).** For every Serre system \(S\), character \(\chi\), degree \(b\), and polynomial \(h\),
 $$
@@ -66,15 +66,15 @@ Indeed, \(\mathrm{CharIn}_S(\chi,b,h)\) is by definition \(\operatorname{ev}_\ch
 
 **Lemma (existence of characteristic polynomials).** For every Serre system \(S\), character \(\chi\), and degree \(b\), there exists a polynomial \(h\) such that \(\mathrm{CharIn}_S(\chi,b,h)\) holds, \(h\) is monic, \(\deg h=b\), and \(h(0)\ne0\). The completeness axiom gives a finite sum of idempotents equal to \(1\); applying \(\operatorname{ev}_\chi\) gives a sum equal to \(1\), so at least one term is nonzero. Since \(\operatorname{ev}_\chi(e_b(h))\ne0\) implies \(e_b(h)\ne0\), the label condition then gives the stated properties of \(h\).
 
-**Lemma (block determinant).** For \(x\in G_a\) and \(y\in G_b\), the determinant of the block matrix \(\mathrm{blk}(x,y)\in G_{a+b}\) equals \(\det x\cdot\det y\).
+**Lemma (block determinant).** For \(x\in G_a\) and \(y\in G_b\), the determinant of the block matrix \(\mathrm{blk}(x,y)\in G_{a+b}\) equals \(\det x\cdot\det y\). The underlying block-diagonal matrix \(M\) is block upper triangular with top-left block \(x\) and bottom-right block \(y\), so the block-triangular determinant formula gives \(\det M=\det x\cdot\det y\). Since \(\det x\) and \(\det y\) are nonzero, \(\det M\ne0\), and lifting \(M\) to \(G_{a+b}\) preserves the determinant, yielding \(\det(\mathrm{blk}(x,y))=\det x\cdot\det y\) in \(\mathbb{F}_p^\times\).
 
-**Lemma (unipotent-radical determinant).** If \(N\in G_{a+b}\) is block upper triangular with top-left block \(I_a\) and bottom-right block \(I_b\), then \(\det N=1\).
+**Lemma (unipotent-radical determinant).** If \(N\in G_{a+b}\) is block upper triangular with top-left block \(I_a\) and bottom-right block \(I_b\), then \(\det N=1\). By the parabolic block determinant formula, \(\det N\) is the product of the determinants of its top-left and bottom-right blocks, and since both blocks equal the identity matrix, \(\det N=\det I_a\cdot\det I_b=1\).
 
 **Lemma (multiplication of characteristic conditions).** If \(\mathrm{CharIn}_S(\chi,a,f)\) and \(\mathrm{CharIn}_S(\chi,b,f')\) hold, then \(\mathrm{CharIn}_S(\chi,a+b,ff')\) holds. The proof applies the multiplication axiom of \(S\) to the representation \(\mathrm{chRep}(\chi\circ\det)\) and the vector \(1\). The unipotent-radical hypothesis is verified by the determinant lemma above, and the two sum hypotheses are exactly the two \(\mathrm{CharIn}\) assumptions, rewritten using the block determinant identity.
 
 **Lemma (power closure).** If \(\mathrm{CharIn}_S(\chi,1,h)\) holds, then \(\mathrm{CharIn}_S(\chi,b,h^b)\) holds for every \(b\ge0\). This is induction on \(b\) using the previous multiplication lemma; the base case uses the existence lemma in degree \(0\).
 
-**Lemma (tame lift).** For every character \(\chi:\mathbb{F}_p^\times\to\mathbb{C}^\times\), the tame lift \(\mathrm{tame}(\chi)\) satisfies the tame-part relation with \(\chi\).
+**Lemma (tame lift).** For every character \(\chi:\mathbb{F}_p^\times\to\mathbb{C}^\times\), the tame lift \(\mathrm{tame}(\chi)\) satisfies the tame-part relation with \(\chi\). By definition, \(\mathrm{tame}(\chi)\) composes \(\chi\) with reduction modulo \(p\) and the unit-part projection on \(\mathbb{Q}_p^\times\); on any unit \(u\in\mathbb{Z}_p^\times\) embedded in \(\mathbb{Q}_p^\times\), the unit-part projection returns \(u\) itself, so \(\mathrm{tame}(\chi)(u)=\chi(u\bmod p)\).
 
 ## Tame parts and the determinant representation
 
@@ -91,10 +91,12 @@ Assume now that \(\mu\) has tame part \(\chi\). Let \(n\ge0\).
 $$
 \mathrm{detRep}(n,\mu)(\mathrm{lift}(x))v=\chi(\det x)\,v.
 $$
+By surjectivity of \(\mathrm{red}:\mathrm{GL}_n(\mathbb{Z}_p)\to G_n\), write \(x=\mathrm{red}(k)\) with \(k\in\mathrm{GL}_n(\mathbb{Z}_p)\). Since \(v\) is \(K_1\)-fixed, \(\mathrm{lift}(\mathrm{red}(k))\) acts on \(v\) the same way as \(\mathrm{inc}(k)\), so the determinant comparison above gives \(\mu(\det(\mathrm{inc}(k)))v=\chi(\det(\mathrm{red}(k)))v=\chi(\det x)v\).
 - For every \(A\in\mathbb{C}[G_n]\) and \(v\in\mathbb{C}\),
 $$
 \mathrm{actK}_{\mathrm{detRep}(n,\mu)}(A)v=\operatorname{ev}_\chi(A)\,v.
 $$
+This follows by expanding the definition of \(\mathrm{actK}\), applying the lift formula to each term, and factoring out \(v\).
 - For every Serre system \(S\) and polynomial \(f\),
 $$
 \mathrm{Has}_S(\mathrm{detRep}(n,\mu),f)
@@ -104,7 +106,8 @@ $$
 One direction uses the scalar formula above; the other uses the vector \(1\), which is fixed by \(K_1\).
 - The representation \(\mathrm{Rep.of}(\mathrm{detRep}(n,\mu))\) is irreducible smooth. Irreducibility is the irreducibility of \(\mathrm{chRep}\); smoothness holds because for every \(v\in\mathbb{C}\) the stabilizer of \(v\) contains the open neighborhood \(\{x\in\mathrm{GL}_n(\mathbb{Q}_p) : \|\det x - 1\|_p < 1\}\) of the identity (any such \(x\) has \(\det x \in \mathbb{Z}_p^\times\) reducing to \(1\bmod p\), so the tame-part hypothesis gives \(\mu(\det x)=\chi(1)=1\)).
 - For all \(r,t\ge0\) and every \(v\in\mathbb{C}\), the vector \(v\) is a paravector for \(\mathrm{detRep}(r+t,\mu)\) with parameters \(r,t,\chi\) in the sense of `IsParVec`. The three defining conditions are: \(K_1\)-fixedness from above; triviality on the unipotent radical from the determinant lemma; and the block-diagonal scalar formula from the block determinant identity and the lift formula.
-- For all \(r,t\ge0\), the representation \(\mathrm{Rep.of}(\mathrm{detRep}(r+t,\mu))\) acts through \(\chi\) on the top submodule \(\mathbb{C}\) with action \(A\mapsto \operatorname{ev}_\chi(A)\cdot\mathrm{id}\). This is witnessed by the unit index set and the paravector property just stated; the central action is the scalar formula above.
+- Given \(\pi\in QRep(p,n)\), parameters \(r,t\ge0\), a character \(\chi:\mathbb{F}_p^\times\to\mathbb{C}^\times\), a complex vector space \(M\), a submodule \(W\subseteq M\), and a family of endomorphisms \(\mathrm{act}:\mathbb{C}[G_r]\to\mathrm{End}_{\mathbb{C}}(M)\), say that \(\mathrm{act}\) on \(W\) **acts through** \(\pi\) with parameters \(r,t,\chi\) (written `ActsThrough`) if there exist an index type \(J\) and an injective \(\mathbb{C}\)-linear map \(\iota:W\to (J\to\pi)\) such that every coordinate \(\iota(w)_j\) is a paravector for \(\pi\) with parameters \(r,t,\chi\), and for every central element \(A\in Z(\mathbb{C}[G_r])\) and \(w\in W\), one has \(\mathrm{act}(A)w\in W\) and \(\iota(\mathrm{act}(A)w)_j=\mathrm{actTop}_\pi(A)(\iota(w)_j)\) for all \(j\in J\), where \(\mathrm{actTop}_\pi(A)=\sum_{x\in G_r}\operatorname{coeff}_A(x)\,\pi(\mathrm{lift}(\mathrm{blk}(x,I_t)))\).
+- For all \(r,t\ge0\), the action \(A\mapsto \operatorname{ev}_\chi(A)\cdot\mathrm{id}\) on the top submodule \(\mathbb{C}\) acts through \(\mathrm{Rep.of}(\mathrm{detRep}(r+t,\mu))\) with parameters \(r,t,\chi\). This is witnessed by the unit index set and the paravector property just stated; the central action is the scalar formula above.
 - Suppose an action on a submodule \(W\) acts through \(\mathrm{Rep.of}(\mathrm{detRep}(r+t,\mu))\) with some auxiliary character \(\psi\). Then for every central element \(A\in\mathbb{C}[G_r]\) and every \(w\in W\),
 $$
 \mathrm{act}(A)w=\operatorname{ev}_\chi(A)w.
@@ -165,7 +168,7 @@ For a datum \(D\) and \(k\in\{0,1\}\), the integer \(p_k=\mathrm{g}_k\) is prime
 $$
 \pi\in QRep(p,n)\longmapsto (n,[\pi]),
 $$
-where \([\pi]\) is the isomorphism class of \(\pi\), is a class map for the dimension function.
+where \([\pi]\) is the isomorphism class of \(\pi\), is a class map for the dimension function. Indeed, the first projection recovers the dimension \(n\) by definition, and for any \(\pi,\pi'\in QRep(p,n)\), equality \((n,[\pi])=(n,[\pi'])\) holds if and only if \([\pi]=[\pi']\), which by definition of the quotient by isomorphism is equivalent to \(\pi\cong\pi'\).
 
 **Theorem.** Suppose an action on a submodule \(W\) acts through a representation \(\pi\) with parameters \(r,t,\chi\). If \(A\) is a central element of the group algebra of \(G_r\) and \(w\in W\) satisfies \(\mathrm{act}(A)w\ne0\), then there exists a paravector \(u\) for \(\pi\) with parameters \(r,t,\chi\) such that \(\mathrm{actTop}(A)u\ne0\). The proof uses injectivity of the map from \(W\) into a product of copies of \(\pi\) and projects to a coordinate where the image is nonzero.
 
@@ -199,4 +202,4 @@ e_n(f)=
 $$
 It is straightforward to verify the Serre-system axioms: the only nonzero idempotent is the identity in the unique degree-\(n\) polynomial \((X-1)^n\), and the multiplication law holds because the product of the two special polynomials is again special when both factors are special, and otherwise one of the vectors is forced to be zero.
 
-**Theorem.** If \(p\ne2\), the coarse system is not of label type for any label datum \(L\). Suppose otherwise. The imported construction provides a unit \(u\in\mathbb{F}_p^\times\) of order \(p-1\) and a character label \(T\) for \(L\) at \(u\). Applying the label-type character criterion in degree \(1\) to the coarse system forces \(X-u=X-1\), hence \(u=1\). But the order of \(u\) is \(p-1>1\) because \(p>2\), a contradiction.
+**Theorem.** If \(p\ne2\), the coarse system is not of label type for any label datum \(L\). Suppose otherwise. The imported construction provides a unit \(u\in\mathbb{F}_p^\times\) mapping to \(\mathrm{gen}_1(L)\) of order \(p-1\); restricting the Teichmüller character of \(L\) to \(\mathbb{F}_p^\times\) yields a character \(T:\mathbb{F}_p^\times\to\mathbb{C}^\times\) such that \((T,u)\) is a character label for \(L\). Applying the label-type character criterion in degree \(1\) to the coarse system forces \(X-u=X-1\), hence \(u=1\). But the order of \(u\) is \(p-1>1\) because \(p>2\), a contradiction.

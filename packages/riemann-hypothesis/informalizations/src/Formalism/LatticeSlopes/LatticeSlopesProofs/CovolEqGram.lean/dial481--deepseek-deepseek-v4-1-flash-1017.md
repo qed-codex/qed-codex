@@ -45,7 +45,7 @@ The right-hand side is exactly the \((j,k)\)-entry of \(P^{\mathsf T}G(v)P\).
 \]
 where each basis element is regarded as a vector in \(E\).
 
-*Proof.* Since \(b\) and \(c\) are bases of the same finite free \(\mathbb Z\)-module \(L\), there is a bijection between their index sets. Reindex \(c\) to the index set \(I\), writing \(c'_i=c_{e^{-1}(i)}\) for a bijection \(e:I\to K\). A simultaneous permutation of rows and columns of a matrix does not change its determinant, so \(\det G(c')=\det G(c)\).
+*Proof.* Since \(b\) and \(c\) are bases of the same finite free \(\mathbb Z\)-module \(L\), there is a bijection between their index sets. Reindex \(c\) to the index set \(I\), writing \(c'_i=c_{e(i)}\) for a bijection \(e:I\to K\). A simultaneous permutation of rows and columns of a matrix does not change its determinant, so \(\det G(c')=\det G(c)\).
 
 Let \(M=(m_{k i})\) be the integer transition matrix expressing the basis \(b\) in the basis \(c'\):
 \[

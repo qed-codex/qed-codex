@@ -13,7 +13,7 @@ license: "CC-BY-4.0"
 
 ## Overview
 
-The module develops two layers of finite-group algebra and combines them. The abstract layer studies the complex group algebra of a finite group: averaging idempotents attached to subgroups, induced maps along group homomorphisms, trace pairings with characters, and a vanishing criterion for idempotents. Its main result is a nonvanishing theorem for a triple character sum, obtained from orthogonality of irreducible characters and the idempotent-vanishing lemma.
+The module develops two layers of finite-group algebra together with a representation-theoretic basis-action lemma. The abstract layer studies the complex group algebra of a finite group: basis expansion, averaging idempotents attached to subgroups, induced maps along group homomorphisms, trace pairings with characters, and a vanishing criterion for idempotents. Its main result is a nonvanishing theorem for a triple character sum, obtained from orthogonality of irreducible characters and the idempotent-vanishing lemma.
 
 The concrete layer treats the general linear group of block size \(r+s\) over the finite field \(\mathbb{F}_g\), where \(g\) is prime. It introduces the block-reindexing map, the top-left and bottom-right block projections, the lower-left vanishing condition, the block-diagonal embedding, the parabolic-over relation, the unipotent radical, the Levi embedding, and a restriction formula expressing a parabolic average as an average over the radical.
 
@@ -83,7 +83,7 @@ reduces the assertion to the fact that \(hu=u'h\) with \(u'=huh^{-1}\in U\), and
 \]
 Thus \(\varphi_*\) is an algebra homomorphism.
 
-**Proof.** Expand both sides in the bases of \(A\) and \(G\). The coefficient of \(\varphi(aa')\) in the product is \(E_aE'_{a'}\), and multiplicativity of \(\varphi\) identifies this with the corresponding coefficient on the right. \(\square\)
+**Proof.** Every element \(E\in\mathbb{C}[A]\) expands in the group basis as \(E=\sum_{a\in A} E_a\,a\). Since the algebra homomorphism \(\tilde\varphi:\mathbb{C}[A]\to\mathbb{C}[G]\) induced by the group homomorphism \(\varphi\) sends each basis element \(E_a\,a\) to \(E_a\,\varphi(a)\) and preserves finite sums, it agrees with \(\varphi_*\) on every \(E\in\mathbb{C}[A]\). Multiplicativity of \(\varphi_*\) therefore follows from multiplicativity of \(\tilde\varphi\). \(\square\)
 
 **Lemma (trace additivity).** For any finite set \(I\), elements \(E_i\in\mathbb{C}[G]\), and \(\chi:G\to\mathbb{C}\),
 \[
@@ -149,7 +149,7 @@ Fix nonnegative integers \(r,s\), and put \(N=r+s\). For any \(g\in\mathbb{N}\),
 
 **Definition (block reindexing).** For arbitrary \(g\in\mathbb{N}\) and \(X\in M_N\), let \(\sigma(X)\) be the same matrix under the standard identification
 \[
-\{1,\dots,N\}\cong \{1,\dots,r\}\sqcup \{1,\dots,s\}.
+\{0,\dots,N-1\}\cong \{0,\dots,r-1\}\sqcup \{0,\dots,s-1\}.
 \]
 Thus \(\sigma(X)\) is a matrix indexed by the disjoint union of the first \(r\) and the last \(s\) indices. In block form,
 \[

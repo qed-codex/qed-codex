@@ -29,7 +29,7 @@ on column vectors $x,y\in L^n$. The central result is that the matrix condition
 $$
 T_\sigma(M)JM=J,
 $$
-where $T_\sigma(M)$ is the transpose of the entrywise $\sigma$-twist of $M$, is equivalent to $M$ preserving $H_\sigma$. The same condition defines the underlying matrices of a distinguished subgroup $\Gamma_\sigma$ of the general linear group, and the module gives an explicit two-sided inverse for every such matrix.
+where $T_\sigma(M)$ is the transpose of the entrywise $\sigma$-twist of $M$, is implied by $M$ preserving $H_\sigma$. The same condition defines the unitary subgroup $\Gamma_\sigma=\{g\in\mathrm{GL}_n(L): T_\sigma(g)Jg=J\}$ of the general linear group, and the module gives an explicit two-sided inverse for every such matrix.
 
 ## Definitions and basic lemmas
 
@@ -149,6 +149,6 @@ The previous lemma shows that $\operatorname{Inv}_\sigma(M)$ is a left inverse o
 
 ## The subgroup of unitary matrices
 
-Let $\Gamma_\sigma$ denote the subgroup of the general linear group appearing in the source. For every matrix $M$ satisfying $\mathcal U_\sigma(M)$, the pair consisting of $M$ and $\operatorname{Inv}_\sigma(M)$ is a unit of the matrix ring: the two preceding lemmas give both inverse identities. Together with the membership condition $\mathcal U_\sigma(M)$, this constructs an element of $\Gamma_\sigma$. The underlying matrix of this constructed element is exactly $M$.
+Let $\Gamma_\sigma=\{g\in\mathrm{GL}_n(L): T_\sigma(g)Jg=J\}$ be the unitary subgroup of $\mathrm{GL}_n(L)$ defined by $\sigma$ and $J$. For every matrix $M$ satisfying $\mathcal U_\sigma(M)$, the pair consisting of $M$ and $\operatorname{Inv}_\sigma(M)$ is a unit of the matrix ring: the two preceding lemmas give both inverse identities. Together with the membership condition $\mathcal U_\sigma(M)$, this constructs an element of $\Gamma_\sigma$. The underlying matrix of this constructed element is exactly $M$.
 
 Conversely, for every element $g\in\Gamma_\sigma$, its underlying matrix satisfies $\mathcal U_\sigma$. Thus the matrices lying in $\Gamma_\sigma$ are precisely those satisfying the twisted unitary condition $T_\sigma(M)JM=J$. The module therefore identifies the subgroup condition with the matrix equation and supplies the explicit inverse $\operatorname{Inv}_\sigma(M)=J\,T_\sigma(M)\,J$ for each such matrix.

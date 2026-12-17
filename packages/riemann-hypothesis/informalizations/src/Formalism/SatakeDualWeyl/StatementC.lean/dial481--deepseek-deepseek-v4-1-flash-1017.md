@@ -29,15 +29,15 @@ which is the reduction map at \(v\) used in the splitting statements below.
 
 ## Definiteness and stabilizers
 
-One named assertion says that total positivity implies total definiteness. Let \(F\) be a number field, let \(E\) be a commutative \(F\)-algebra, let \(I\) be finite, let \(\sigma\) be an \(F\)-algebra endomorphism of \(E\), and let \(J\) be a matrix over \(E\). Assume \(F\) is totally real and that the \(\sigma\)-Hermitian form attached to \(J\) is totally positive definite: for every ring homomorphism \(\iota:F\to\mathbb{R}\) and every nonzero vector \(x\in E^I\), there exists \(a\in F\) such that \(\operatorname{algebraMap}_{F\to E}(a)=\operatorname{hform}_{\sigma,J}(x,x)\) and \(0<\iota(a)\). Then the form is totally definite: \(F\) is totally real and for every ring homomorphism \(\iota:F\to\mathbb{R}\), either for every nonzero \(x\in E^I\) there exists \(a\in F\) with \(\operatorname{algebraMap}_{F\to E}(a)=\operatorname{hform}_{\sigma,J}(x,x)\) and \(0<\iota(a)\), or for every nonzero \(x\in E^I\) there exists \(a\in F\) with \(\operatorname{algebraMap}_{F\to E}(a)=\operatorname{hform}_{\sigma,J}(x,x)\) and \(\iota(a)<0\).
+One named proposition (`PosDefToDef`) asserts that total positivity implies total definiteness. Let \(F\) be a number field, let \(E\) be a commutative \(F\)-algebra, let \(I\) be finite, let \(\sigma\) be an \(F\)-algebra endomorphism of \(E\), and let \(J\) be a matrix over \(E\), with associated \(\sigma\)-Hermitian form \(\operatorname{hform}_{\sigma,J}(x,y)=\sum_{i,j}\sigma(x_i)J_{ij}y_j\). The proposition states that if \(F\) is totally real and the \(\sigma\)-Hermitian form attached to \(J\) is totally positive definite—meaning that for every ring homomorphism \(\iota:F\to\mathbb{R}\) and every nonzero vector \(x\in E^I\), there exists \(a\in F\) such that \(\operatorname{algebraMap}_{F\to E}(a)=\operatorname{hform}_{\sigma,J}(x,x)\) and \(0<\iota(a)\)—then the form is totally definite: \(F\) is totally real and for every ring homomorphism \(\iota:F\to\mathbb{R}\), either for every nonzero \(x\in E^I\) there exists \(a\in F\) with \(\operatorname{algebraMap}_{F\to E}(a)=\operatorname{hform}_{\sigma,J}(x,x)\) and \(0<\iota(a)\), or for every nonzero \(x\in E^I\) there exists \(a\in F\) with \(\operatorname{algebraMap}_{F\to E}(a)=\operatorname{hform}_{\sigma,J}(x,x)\) and \(\iota(a)<0\).
 
-For a commutative ring \(C\), a commutative \(C\)-algebra \(A\), a \(C\)-module \(M\), a finite index set \(I\), a \(C\)-submodule \(\Lambda\subseteq A^I\), and a \(C\)-linear map \(f:\Lambda\to M\), the subgroup of \(\mathrm{GL}_I(A)\) consisting of matrices that preserve \(\Lambda\) and also preserve \(f\) is contained in the subgroup preserving \(\Lambda\). The module also records an example showing that this containment can be strict: for \(I\) of size two, \(A=\mathbb{Q}\), \(C=\mathbb{Z}\), and \(\Lambda=\mathbb{Z}^2\subseteq\mathbb{Q}^2\), there exists a \(\mathbb{Z}\)-linear map \(f:\Lambda\to\mathbb{Z}/2\mathbb{Z}\) whose stabilizer is strictly smaller than the full stabilizer of \(\Lambda\).
+Another named proposition (`StabFunLe`) states that for a commutative ring \(C\), a commutative \(C\)-algebra \(A\), a \(C\)-module \(M\), a finite index set \(I\), a \(C\)-submodule \(\Lambda\subseteq A^I\), and a \(C\)-linear map \(f:\Lambda\to M\), the subgroup of \(\mathrm{GL}_I(A)\) consisting of matrices that preserve \(\Lambda\) and also preserve \(f\) is contained in the subgroup preserving \(\Lambda\). The module also states an existential proposition (`StabFunEx`) asserting that this containment can be strict: for \(I\) of size two, \(A=\mathbb{Q}\), \(C=\mathbb{Z}\), and \(\Lambda=\mathbb{Z}^2\subseteq\mathbb{Q}^2\), there exists a \(\mathbb{Z}\)-linear map \(f:\Lambda\to\mathbb{Z}/2\mathbb{Z}\) whose stabilizer is not equal to the full stabilizer of \(\Lambda\).
 
 ## Standard-lattice comparisons
 
-For number fields \(F\) and \(E\), a finite index set \(I\), an \(F\)-algebra endomorphism \(\sigma\) of \(E\), and a matrix \(J\) over \(E\), the finite-adelic level subgroup built from the standard lattice \(\Lambda=\mathcal{O}_E^I\) agrees with the standard finite-adelic level subgroup attached to \(\sigma\) and \(J\). Thus using the standard lattice \(\mathcal{O}_E^I\) in the general lattice construction recovers the standard finite-adelic level group.
+The proposition `LevelAfLStd` asserts that for number fields \(F\) and \(E\), a finite index set \(I\), an \(F\)-algebra endomorphism \(\sigma\) of \(E\), and a matrix \(J\) over \(E\), the finite-adelic level subgroup built from the standard lattice \(\Lambda=\mathcal{O}_E^I\) agrees with the standard finite-adelic level subgroup attached to \(\sigma\) and \(J\).
 
-The same comparison holds locally. For every nonarchimedean place \(v\) of \(F\), the local level subgroup built from \(\Lambda=\mathcal{O}_E^I\) agrees with the standard local level subgroup attached to \(\sigma\), \(J\), and \(v\).
+The local comparison proposition `LevelVLStd` asserts that for every nonarchimedean place \(v\) of \(F\), the local level subgroup built from \(\Lambda=\mathcal{O}_E^I\) agrees with the standard local level subgroup attached to \(\sigma\), \(J\), and \(v\).
 
 ## Finiteness assertions
 
@@ -47,9 +47,9 @@ Let \(F\) and \(E\) be number fields, let \(I\) be finite, let \(\sigma\) be an 
 \]
 so that \(\sigma\) is compatible with complex conjugation through all complex embeddings. Assume also that \(J\) is \(\sigma\)-Hermitian, that \(\det J\) is a unit, and that \(J\) is totally definite. Let \(\Lambda\) be an \(\mathcal{O}_E\)-submodule of \(E^I\) which is finite as an \(\mathcal{O}_E\)-module and whose \(E\)-span is all of \(E^I\).
 
-Inside the finite-adelic unitary group \(U\), let \(\Gamma\) be the image of the rational unitary group under base change to the finite adeles, and let \(K\) be the finite-adelic level subgroup attached to \(\Lambda\). Under the above hypotheses, the double coset set \(\Gamma\backslash U/K\) is finite.
+Inside the finite-adelic unitary group \(U\), let \(\Gamma\) be the image of the rational unitary group under base change to the finite adeles, and let \(K\) be the finite-adelic level subgroup attached to \(\Lambda\). The proposition `ClassSetFiniteL` asserts that under the above hypotheses, the double coset set \(\Gamma\backslash U/K\) is finite.
 
-Under the same hypotheses, for every \(g\in U\), the stabilizer set
+The proposition `AdelicStabFiniteL` asserts that under the same hypotheses, for every \(g\in U\), the stabilizer set
 \[
 \{\gamma\in\Gamma : g^{-1}\gamma g\in K\}
 \]
@@ -57,13 +57,13 @@ is finite.
 
 ## Splitting off a place
 
-Let \(F\) and \(E\) be number fields, let \(I\) be finite, let \(\sigma\) be an \(F\)-algebra endomorphism of \(E\), let \(J\) be a matrix over \(E\), and let \(v\) be a nonarchimedean place of \(F\). Write \(U\) for the finite-adelic unitary group and \(U_v\) for the local unitary group at \(v\). The module asserts that there exist a group \(G_2\), a subgroup \(K_2\subseteq G_2\), and a group isomorphism
+Let \(F\) and \(E\) be number fields, let \(I\) be finite, let \(\sigma\) be an \(F\)-algebra endomorphism of \(E\), let \(J\) be a matrix over \(E\), and let \(v\) be a nonarchimedean place of \(F\). Write \(U\) for the finite-adelic unitary group and \(U_v\) for the local unitary group at \(v\). The proposition `AfSplitOff` asserts that there exist a group \(G_2\), a subgroup \(K_2\subseteq G_2\), and a group isomorphism
 \[
 \eta:U\longrightarrow U_v\times G_2
 \]
 with the following properties. First, the underlying matrix of the first coordinate of \(\eta(g)\) is the reduction of \(g\) at \(v\), i.e. the base change of \(g\) along the reduction map \(E\otimes_F \mathbb{A}_F\to E\otimes_F F_v\). Second, the second coordinate of \(\eta(g)\) is trivial if and only if the reduction of \(g\) at every place \(w\neq v\) is trivial. Third, \(\eta\) carries the standard finite-adelic level subgroup to the product of the standard local level subgroup at \(v\) with \(K_2\).
 
-There is also a local splitting criterion. Let
+The local splitting proposition `LevelVSplit` states the following criterion. Let
 \[
 \phi:E\otimes_F F_v\longrightarrow F_v\times F_v
 \]
@@ -80,6 +80,6 @@ that for every \(a\in F\),
 \tau(\operatorname{algebraMap}_{F\to E}(a))
 =\operatorname{algebraMap}_{\mathbb{R}\to\mathbb{C}}(\iota(a)),
 \]
-that every fixed point of \(\sigma\) lies in the image of \(F\), that \(J\) is \(\sigma\)-Hermitian, and that \(\det J\) is a unit. Under these hypotheses, \(J\) is definite at \(\iota\) if and only if the complex matrix obtained from \(J\) by applying \(\tau\) entrywise has signature \((|I|,0)\) or \((0,|I|)\). Here having signature \((|I|,0)\) or \((0,|I|)\) means that after a permutation of the index set and an invertible complex change of basis, the matrix becomes the standard diagonal matrix with all diagonal entries \(+1\) or all diagonal entries \(-1\), respectively.
+that every fixed point of \(\sigma\) lies in the image of \(F\), that \(J\) is \(\sigma\)-Hermitian, and that \(\det J\) is a unit. The proposition `DefSig` asserts that under these hypotheses, \(J\) is definite at \(\iota\) if and only if the complex matrix obtained from \(J\) by applying \(\tau\) entrywise has signature \((|I|,0)\) or \((0,|I|)\). Here having signature \((p,q)\) means that there exist a bijection \(e:I\simeq \operatorname{Fin}p\oplus\operatorname{Fin}q\) and an invertible complex matrix \(P\in\mathrm{GL}(\operatorname{Fin}p\oplus\operatorname{Fin}q,\mathbb{C})\) such that \(P^{\mathsf H} J^e P = \operatorname{diag}(I_p,-I_q)\), where \(J^e\) is \(J\) reindexed by \(e\); for \((|I|,0)\) and \((0,|I|)\) this yields the diagonal matrix with all entries \(+1\) or all entries \(-1\), respectively.
 
-Finally, let \(F\) and \(E\) be number fields, let \(I\) be finite, and let \(\sigma\) be an \(F\)-algebra endomorphism of \(E\). Assume that for every complex embedding \(\tau:E\to\mathbb{C}\) and every \(e\in E\), \(\tau(\sigma(e))=\overline{\tau(e)}\); that every fixed point of \(\sigma\) lies in the image of \(F\); and that \(F\) is totally real. Then the identity matrix is \(\sigma\)-Hermitian, and both the identity matrix and its negative are totally definite for \(\sigma\).
+Finally, the proposition `StdFormDef` asserts that for number fields \(F\) and \(E\), a finite index set \(I\), and an \(F\)-algebra endomorphism \(\sigma\) of \(E\) such that \(\tau(\sigma(e))=\overline{\tau(e)}\) for every complex embedding \(\tau:E\to\mathbb{C}\) and every \(e\in E\), every fixed point of \(\sigma\) lies in the image of \(F\), and \(F\) is totally real, the identity matrix is \(\sigma\)-Hermitian, and both the identity matrix and its negative are totally definite for \(\sigma\).

@@ -11,11 +11,11 @@ license: "CC-BY-4.0"
 
 # Mathematical Exposition
 
-Fix a global datum with CM host field \(E\), maximal real subfield \(F\), CM endomorphism \(\sigma\), adele ring \(A_F\), infinite adele ring \(A_{F,\infty}\), and finite adele ring \(A_{F,f}\). For each space \(V\) in the datum, let \(n_V\) be its rank, let \(J_V\) be its Gram matrix, and let \(W_V\) be its underlying \(E\)-vector space. The central object is the adelic group
+Fix a global datum with CM host field \(E\), maximal real subfield \(F\), CM endomorphism \(\sigma\), adele ring \(A_F\), infinite adele ring \(A_{F,\infty}\), and finite adele ring \(A_{F,f}\). For each space \(V\) in the datum, let \(n_V\) be its rank, let \(J_V\) be its Gram matrix, and let \(W_V\) be its underlying \(E\)-vector space. The central object is the adelic unitary group
 \[
 G_V = \mathrm{HA}(A_F,\sigma,J_V),
 \]
-equipped with its imported adelic topology and its matrix realization inside \(GL_{n_V}(A_F\otimes_F E)\).
+defined as the subgroup of \(GL_{n_V}(A_F\otimes_F E)\) consisting of matrices preserving the Hermitian form \(J_V\) (base-changed via \(x \mapsto 1\otimes x\)) with respect to \(\mathrm{id}_{A_F}\otimes\sigma\), equipped with its imported adelic topology.
 
 The module defines the basic adelic maps, the automorphic-function predicates, and several auxiliary subgroups and relations. Its main structural results say that a function satisfying the extended automorphic definition is automorphic, that its right translates by the infinite-adelic kernel span a finite-dimensional complex vector space, and that the basic automorphic predicate implies left invariance, a level condition, and continuity.
 
@@ -29,7 +29,7 @@ The infinite and finite adelic projections are obtained by base change of this m
 \[
 K_V^{\mathrm{fin}}=\ker \pi_V^{\infty},\qquad K_V^{\mathrm{inf}}=\ker \pi_V^{\mathrm{fin}}.
 \]
-Thus \(K_V^{\mathrm{fin}}\) is the finite-adelic kernel `GfC V`, while \(K_V^{\mathrm{inf}}\) is the infinite-adelic kernel `GinfC V`. The subgroup \(G_Q(V)\) is the imported subgroup `HFinIn` of \(G_V\), formed from the adele ring \(A_F\), the endomorphism \(\sigma\), and the Gram matrix \(J_V\).
+Thus \(K_V^{\mathrm{fin}}\) is the finite-adelic kernel `GfC V`, while \(K_V^{\mathrm{inf}}\) is the infinite-adelic kernel `GinfC V`. The subgroup \(G_Q(V)\) is the subgroup `HFinIn` of \(G_V\) consisting of rational points, i.e., elements of \(G_V\) lying in the image of the unitary group \(U(J_V)(F) \le GL_{n_V}(E)\) under entrywise base change along \(\iota_E\).
 
 An infinite family is a family \(\Theta=(\theta_\rho)_{\rho\in\mathcal T}\) of ring homomorphisms
 \[
@@ -41,7 +41,7 @@ indexed by the Tau-set \(\mathcal T\) of the datum, such that for every \(\rho\)
 \]
 and that the map \(a\mapsto \theta_\rho(a\otimes 1)\) from \(A_{F,\infty}\) to \(\mathbb C\) is continuous.
 
-For such a family \(\Theta\), a space \(V\), an index \(\tau\), a complex matrix \(X\) of size \(n_V\times n_V\), and an element \(h\in G_V\), the relation “\(h\) is concentrated at \(\tau\) with matrix \(X\)” means the following. First, \(h\in K_V^{\mathrm{inf}}\). Second, the imported infinite-adelic matrix `infMat` evaluated at \(\Theta(\tau)\) equals \(X\). Third, for every \(\tau'\neq\tau\), the same imported matrix evaluated at \(\Theta(\tau')\) is the identity matrix.
+For such a family \(\Theta\), a space \(V\), an index \(\tau\), a complex matrix \(X\) of size \(n_V\times n_V\), and an element \(h\in G_V\), the relation “\(h\) is concentrated at \(\tau\) with matrix \(X\)” means the following. First, \(h\in K_V^{\mathrm{inf}}\). Second, the complex matrix `infMat` obtained by applying \(\Theta(\tau)\) entrywise to \(\pi_V^\infty(h)\) equals \(X\). Third, for every \(\tau'\neq\tau\), the same matrix evaluated at \(\Theta(\tau')\) is the identity matrix.
 
 A complex-valued function \(\varphi:G_V\to\mathbb C\) is called automorphic if it satisfies three conditions. First, it is left-invariant under \(G_Q(V)\): for every \(\gamma\in G_Q(V)\) and every \(g\in G_V\),
 \[

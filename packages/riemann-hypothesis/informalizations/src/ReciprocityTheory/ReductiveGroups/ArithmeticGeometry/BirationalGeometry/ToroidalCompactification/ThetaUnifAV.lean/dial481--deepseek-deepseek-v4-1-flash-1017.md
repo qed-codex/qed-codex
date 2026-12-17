@@ -11,7 +11,7 @@ license: "CC-BY-4.0"
 
 # Mathematical Exposition
 
-This development sets up the theta-function side of the uniformization of a complex principally polarized abelian variety. Its main statement asserts that every principally polarized abelian variety over \(\operatorname{Spec}\mathbb C\), together with a generating rigidified section of a line bundle along the unit section, admits a uniformization by \(\mathbb C^d\), a positive definite Hermitian form, a unit-modulus function on the lattice, and a perfect integral pairing. These data encode all tensor powers of the line bundle by theta functions satisfying the standard functional equation, make the differential at the origin an isomorphism, lift every endomorphism of the abelian variety complex-linearly, and compute the Weil pairing.
+This statement-only module sets up the theta-function side of the uniformization of a complex principally polarized abelian variety. Its main proposition (`ThetaUnifAV`) asserts—without proving—that every principally polarized abelian variety over \(\operatorname{Spec}\mathbb C\), together with a generating rigidified section of a line bundle along the unit section, admits a uniformization by \(\mathbb C^d\), a positive definite Hermitian form, a unit-modulus function on the lattice, and a perfect integral pairing. These data encode all tensor powers of the line bundle by theta functions satisfying the standard functional equation, make the differential at the origin an isomorphism, lift every endomorphism of the abelian variety complex-linearly, and compute the Weil pairing.
 
 ## Line-bundle data and powers
 
@@ -51,7 +51,7 @@ s_\alpha(z)=\theta(z)\,t_{\alpha_0}(z)^n,
 \]
 where \(\alpha_0\) is the corresponding chart of the original line-bundle datum. This is the local expression of a theta section of level \(n\).
 
-Given a Hermitian matrix \(H\), a unit-modulus function \(\chi:\Lambda\to\mathbb C^\times\), and a level \(n\), a differentiable function \(\theta\) is a theta function of level \(n\) if for every \(\lambda\in\Lambda\) and every \(z\in\mathbb C^d\),
+Given a Hermitian matrix \(H\), a function \(\chi:\Lambda\to\mathbb C\), and a level \(n\), a differentiable function \(\theta\) is a theta function of level \(n\) if for every \(\lambda\in\Lambda\) and every \(z\in\mathbb C^d\),
 \[
 \theta(z+\lambda)
 =
@@ -82,18 +82,18 @@ whenever \(p(z)\in U_\alpha\). The rigidity condition says that the frame at the
 
 A tangent vector at the identity of \(A\) is a morphism from the dual-number scheme \(\operatorname{Spec}\mathbb C[\varepsilon]/(\varepsilon^2)\) to \(A\) whose reduction modulo \(\varepsilon\) is the identity section. For \(w\in\mathbb C^d\), the derivative of \(p\) at \(0\) in direction \(w\) represents such a tangent vector if the dual-number component of the corresponding morphism equals the derivative at \(0\), in direction \(w\), of the coordinate functions \(z\mapsto f(p(z))\). This is the differentiability relation used in the main statement.
 
-## Main uniformization statement
+## Main uniformization proposition
 
-Let \(P\) be a principally polarized abelian variety over \(\operatorname{Spec}\mathbb C\) of dimension \(d\), with line-bundle datum \(\mathcal L\) satisfying the kernel-trivial polarization condition `KTriv`, and let \(r\) be a generating rigidified section of the pullback of \(\mathcal L\) along the unit section. Then there exist:
+The proposition `ThetaUnifAV` states that for every principally polarized abelian variety \(P\) over \(\operatorname{Spec}\mathbb C\) of dimension \(d\), with underlying group scheme \(A\) and line-bundle datum \(\mathcal L\) satisfying the kernel-trivial polarization condition `KTriv`, and for every generating rigidified section \(r\) of the pullback of \(\mathcal L\) along the unit section, there exist:
 
 - a uniformization \(p:\mathbb C^d\to A(\mathbb C)\) with lattice \(\Lambda=\ker p\);
 - a Hermitian matrix \(H\);
-- a unit-modulus function \(\chi:\Lambda\to\mathbb C^\times\);
+- a function \(\chi:\Lambda\to\mathbb C\);
 - an integer bilinear form \(B:\Lambda\times\Lambda\to\mathbb Z\);
 
-such that the following assertions hold.
+such that the following conditions hold.
 
-1. The uniformization satisfies the Hermitian automorphy condition for \(H,\chi\) and the rigidity condition for \(r\). In particular, \(H\) is positive definite, \(\lvert\chi(\lambda)\rvert=1\), the frame transformation law above holds, and the frame at the origin agrees with \(r\) on the unit section.
+1. The uniformization satisfies the Hermitian automorphy condition for \(H,\chi\) and the rigidity condition for \(r\). In particular, \(H\) is positive definite, \(\lvert\chi(\lambda)\rvert=1\) for all \(\lambda\in\Lambda\), the frame transformation law above holds, and the frame at the origin agrees with \(r\) on the unit section.
 
 2. The differential of \(p\) at the origin is a bijection. For every tangent vector \(\tau\) at the identity of \(A\), there is a unique \(w\in\mathbb C^d\) whose derivative is \(\tau\); conversely, every \(w\in\mathbb C^d\) gives a unique such tangent vector.
 
@@ -107,9 +107,9 @@ for every \(z\in\mathbb C^d\). Here one applies \(p\) first, then \(f\).
 
 5. For all \(\lambda,\mu\in\Lambda\),
 \[
-B(\lambda,\mu)=\operatorname{Im}\langle\lambda,\mu\rangle_H.
+B(\lambda,\mu)=\operatorname{Im}\langle\lambda,\mu\rangle_H,
 \]
-Because the polarization is principal (kernel-trivial, as expressed by `KTriv`), the induced map \(\lambda\mapsto B(\lambda,\cdot)\) is a bijection from \(\Lambda\) onto its integer dual, so \(B\) is a perfect pairing.
+and the induced map \(\lambda\mapsto B(\lambda,\cdot)\) is a bijection from \(\Lambda\) onto its integer dual \(\operatorname{Hom}_{\mathbb Z}(\Lambda,\mathbb Z)\), so \(B\) is a perfect pairing.
 
 6. For every positive integer \(k\), every \(\lambda,\mu\in\Lambda\), and every unit complex number \(c\) satisfying
 \[
@@ -117,4 +117,4 @@ c=\exp\left(-\frac{2\pi i\,B(\lambda,\mu)}{k}\right),
 \]
 the imported Weil-pairing relation `Out.WeilIs` holds for the \(k\)-torsion points \(p(\lambda/k)\) and \(p(\mu/k)\), together with the constant unit `unitOn c` on \(\operatorname{Spec}\mathbb C\) corresponding to \(c\in\mathbb C^\times\).
 
-This is the uniformization assertion recorded by the module.
+The module only states this uniformization proposition; it does not prove it.

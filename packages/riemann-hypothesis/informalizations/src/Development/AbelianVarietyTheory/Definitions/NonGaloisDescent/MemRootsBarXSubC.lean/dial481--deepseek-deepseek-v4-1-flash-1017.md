@@ -15,7 +15,7 @@ license: "CC-BY-4.0"
 
 The module constructs a canonical Teichmüller-type label datum for the general linear groups over a finite field, starting from the integral closure of $\mathbb Z$ in $\mathbb C$ and a chosen reduction map modulo a prime $p$. The central idea is that every nonzero element of an algebraic closure of $\mathbb F_p$ lies in a finite subfield and therefore satisfies $x^{p^d-1}=1$ for some positive $d$. Such an element can be lifted uniquely to a complex root of unity inside the algebraic integers, because a primitive root of unity in the residue field has a primitive complex root of unity as a lift. This gives an injective multiplicative Teichmüller map from the algebraic closure to $\mathbb C$, hence a label datum.
 
-The main results are: for every prime $p$ there exists a label datum; the associated theta functions behave correctly under powers and norm-compatible changes of level; products of cusp labels have the expected monic, degree, and nonzero-constant properties; and under the Green hypothesis, a cusp character determines its polynomial label uniquely. The module also records several basic facts about matrix truncation, character convolution, trivial cusps, and congruence of constructions.
+The main results are: for every prime $p$ there exists a label datum; the associated theta functions behave correctly under powers and norm-compatible changes of level; products of cusp labels have the expected monic, degree, and nonzero-constant properties; and under the Green hypothesis, a cusp character determines its polynomial label uniquely. The module also records several basic facts about matrix truncation, unit parts, character convolution, and trivial cusps.
 
 ## Notation and ambient objects
 
@@ -149,7 +149,13 @@ Applying the power formula at levels $de$ and $d$ gives the claim.
 
 ## Products of cusps and vanishing of the character sum
 
-For a label datum $\mathcal L$, a polynomial $P\in\mathbb F_p[X]$, and a character $\chi$ on $GL_d(\mathbb F_p)$, the predicate “$(P,\chi)$ is a cusp of label $\mathcal L$” means that $P$ is a prime label of degree $d$, $\chi$ is a cusp, and the theta formula over roots of $P$ and characteristic polynomials holds.
+For a label datum $\mathcal L$, a polynomial $P\in\mathbb F_p[X]$, and a function $\chi:GL_d(\mathbb F_p)\to\mathbb C$, the predicate “$(P,\chi)$ is a cusp of label $\mathcal L$” means that:
+- $P$ is a prime label of degree $d$ (monic, irreducible, of degree $d$, with $P(0)\ne 0$);
+- $\chi$ is a cusp character ($d>0$, $\chi$ is irreducible, and its parabolic restriction $\operatorname{res}_{a,d-a}(\chi)(1,1)=0$ for all $0<a<d$); and
+- for every root $x\in\overline{\mathbb F}_p$ of $P$, every $y\in GL_d(\mathbb F_p)$ whose characteristic polynomial is irreducible, and every root $z\in\overline{\mathbb F}_p$ of the characteristic polynomial of $y$,
+\[
+\chi(y)=(-1)^{d-1}\sum_{i=0}^{d-1}\Theta_{\mathcal L}(d,x,z^{p^i}).
+\]
 
 If $Q$ is a finite list of pairs $(P_i,\chi_i)$, each a cusp of label $\mathcal L$, then the product
 \[
@@ -157,7 +163,7 @@ If $Q$ is a finite list of pairs $(P_i,\chi_i)$, each a cusp of label $\mathcal 
 \]
 is monic, has degree equal to the sum of the degrees recorded by the cusp data, and has nonzero constant coefficient. This follows by induction on the list. Each prime label is monic, has the prescribed degree, and has nonzero constant term. The product of monic polynomials is monic, degrees add, and a product of nonzero constant terms is nonzero.
 
-The module also considers the formal character sum $E_{\mathcal L,n}(f)$ attached to a label datum $\mathcal L$, a level $n$, and a polynomial $f\in\mathbb F_p[X]$. It is the finite sum over irreducible characters $\chi$ satisfying the label condition for $f$. If $f$ is not monic, or its degree is not $n$, or its constant coefficient is zero, then
+The module also considers the formal character sum $E_{\mathcal L,n}(f)\in\mathbb C[GL_n(\mathbb F_p)]$ attached to a label datum $\mathcal L$, a level $n$, and a polynomial $f\in\mathbb F_p[X]$. It is the finite sum of central idempotents $z_\chi=\frac{\chi(1)}{|GL_n(\mathbb F_p)|}\sum_{x\in GL_n(\mathbb F_p)}\chi(x^{-1})x$ over irreducible characters $\chi$ satisfying the label condition for $f$. If $f$ is not monic, or its degree is not $n$, or its constant coefficient is zero, then
 \[
 E_{\mathcal L,n}(f)=0.
 \]
@@ -165,17 +171,11 @@ Indeed, if a character with label $f$ existed, then $f$ would be a product of cu
 
 ## Matrix and group facts
 
-For a matrix $A\in M_m(\mathbb F_p)$, let $\operatorname{tr}_a(A)$ denote its truncation to the upper-left $a\times a$ block. Truncating a matrix to its own size does nothing: if $A\in M_m(\mathbb F_p)$, then $\operatorname{tr}_m(A)=A$. If two matrices are equal, then their truncations have equal entries at equal row and column indices. More precisely, if $A=A'$, $i=i'$ in $\operatorname{Fin}(a)$, and $j=j'$ in $\operatorname{Fin}(a)$, then
-\[
-(\operatorname{tr}_a(A))_{ij}=(\operatorname{tr}_a(A'))_{i'j'}.
-\]
-This is the truncation congruence.
+For a matrix $A\in M_m(\mathbb F_p)$, let $\operatorname{tr}_a(A)$ denote its truncation to the upper-left $a\times a$ block. Truncating a matrix to its own size does nothing: if $A\in M_m(\mathbb F_p)$, then $\operatorname{tr}_m(A)=A$.
 
-The map sending a matrix to its unit part, when it is invertible, and to the identity otherwise, is denoted by `toG`. If $u\in GL_m(\mathbb F_p)$ is regarded as an invertible matrix, then $\operatorname{toG}(u)=u$. Also, if two matrices are equal, their unit parts are equal.
+The map sending a matrix to its unit part, when it is invertible, and to the identity otherwise, is denoted by `toG`. If $u\in GL_m(\mathbb F_p)$ is regarded as an invertible matrix, then $\operatorname{toG}(u)=u$.
 
-The predicate $\operatorname{InPar}_a(A)$ means that $A$ is block upper triangular with respect to the cut at $a$: explicitly, $A_{ij}=0$ whenever $j<a\le i$. If $a=a'$ and $A=A'$, then $\operatorname{InPar}_a(A)$ and $\operatorname{InPar}_{a'}(A')$ are the same proposition.
-
-For a list $R$ of cusp data and a level $n$, the convolution product $H_R(n,\cdot)$ is defined recursively over the list. If two lists are equal and two elements of $GL_n(\mathbb F_p)$ are equal, then the corresponding convolution values are equal.
+The predicate $\operatorname{InPar}_a(A)$ means that $A$ is block upper triangular with respect to the cut at $a$: explicitly, $A_{ij}=0$ whenever $j<a\le i$. For a list $R$ of cusp data and a level $n$, the convolution product $H_R(n,\cdot)$ is defined recursively over the list via the Harish-Chandra convolution $\operatorname{hc}$.
 
 Finally, for a class function $\alpha$ on $GL_m(\mathbb F_p)$, convolving $\alpha$ with the trivial function on $GL_0$ and evaluating at level $m$ returns $\alpha$:
 \[
