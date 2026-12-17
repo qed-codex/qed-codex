@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import re
 import sqlite3
 from html.parser import HTMLParser
 from pathlib import Path
@@ -160,6 +161,24 @@ def verify(database, site, *, database_source_docs=True):
                 assert (site / path.path.lstrip("/") / "index.html").is_file(), (page, href)
         relative = page.relative_to(site).as_posix()
         url_path = relative.removesuffix("index.html")
+        # Invariant: every article whose notice mentions Lean signatures must render at least one signature block.
+        if relative.startswith("m/records/"):
+            html = page.read_text()
+            if "roundtrip-notice" in html and "Lean signature" in html:
+                for article in re.findall(r'<article\b[^>]*class="informalization"[^>]*>[\s\S]*?</article>', html):
+                    notice_match = re.search(r'<p class="roundtrip-notice">([\s\S]*?)</p>', article)
+                    if notice_match and "Lean signature" in notice_match.group(1):
+                        assert '<details class="lean-signature' in article, (
+                            f"Notice mentions Lean signatures without rendering any signature block: {relative}"
+                        )
+                        if "Lean signatures listed on this page" in notice_match.group(1):
+                            assert "Lean signatures in this module" in article, (
+                                f"Notice refers to module signature list without rendering it: {relative}"
+                            )
+                        elif "Lean signature under each heading" in notice_match.group(1):
+                            assert '<details class="lean-signature"><summary>Lean signature</summary>' in article, (
+                                f"Notice refers to heading signatures without rendering any: {relative}"
+                            )
         assert record.metadata.get("og:title") == record.title and record.title, relative
         assert record.metadata.get("description") and record.metadata["description"] == record.metadata.get("og:description"), relative
         assert footer <= record.footer_links, relative
