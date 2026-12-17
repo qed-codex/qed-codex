@@ -37,10 +37,12 @@ for (const [engine, launcher] of Object.entries({chromium, firefox, webkit})) {
     await page.goto(url(direct));
     const file = await page.locator("main").getAttribute("data-original-path");
     assert.ok(file?.endsWith(".lean"));
+    await page.evaluate(() => document.fonts.ready);
     const original = await page.locator("main article.record").innerText();
     const pkg = await page.locator("main").getAttribute("data-package");
     await page.goto(url("/m/?" + new URLSearchParams({pkg,p:file})));
     await page.locator("main article.record").waitFor();
+    await page.evaluate(() => document.fonts.ready);
     assert.equal(await page.locator("main article.record").innerText(),original);
     assert.equal(await page.evaluate(() => performance.getEntriesByType("resource").some(r => new URL(r.name).pathname.endsWith("/select-static.js"))), false, "Non-sample module must not download the sample markup");
     await page.goto(url("/wanted/"));
