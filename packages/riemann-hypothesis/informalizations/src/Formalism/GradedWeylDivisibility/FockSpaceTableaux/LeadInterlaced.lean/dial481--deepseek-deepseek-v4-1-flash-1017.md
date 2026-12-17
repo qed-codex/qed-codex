@@ -1,89 +1,129 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/FockSpaceTableaux/LeadInterlaced.lean"
-declarations: ["Formalism.GradedWeylDivisibility.leadInterlaced_of"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "a29b879c8fdb99a4c92e1836df0572c2d7cc33c31db8620dab86554aad660bc1", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 2, "undecided": 0, "verified": 1, "wrong": 1}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a noncomputable section in the namespace `Formalism.GradedWeylDivisibility`. It opens the multivariate-polynomial namespace. There are no ambient variables or typeclass assumptions stated once for all declarations, and no special notation is introduced. The module contains only the two theorems listed below; it contains no definitions, structures, classes, or instances.
+This module proves two facts in the polynomial model of the graded Weyl/Fock-space setting. The main result is a reduction theorem: three structural hypotheses—degree compatibility for a column-add operation, stability of the leading exponent under weighted homogeneous components, and a two-column interlacing estimate—imply that every nonzero element of the dual Weyl space has interlaced leading exponent. The key auxiliary observation is that marking every original polynomial variable by the “original” part of a two-part variable set makes the extra part absent, so the degree in that extra variable is zero.
 
-In D1, the commutative ring $B$ and the variable type $\sigma$ are universe-polymorphic. In D2, when the conclusion `Formalism.GradedWeylDivisibility.LeadInterlaced` is unfolded, the ring $B$ is quantified as a type in `Type` (not universe-polymorphic), as recorded in the reference material.
+We use the following notation. Let \(B\) be a commutative ring, let \(\Sigma\) be a set, and let \(B[\Sigma]\) denote the polynomial ring with variables indexed by \(\Sigma\). Let \(\star\) be a distinguished extra variable, so that the variable set \(\Sigma\sqcup\{\star\}\) has an “original” part and one extra part. Let \(\rho_\Sigma:B[\Sigma]\to B[\Sigma\sqcup\{\star\}]\) be the injective renaming that sends each original variable \(x\in\Sigma\) to the corresponding original variable in \(\Sigma\sqcup\{\star\}\). Let \(\deg_\star\) denote the degree in the single extra variable \(\star\).
 
----
+<!-- lean: Formalism.GradedWeylDivisibility.lclint_degreeOf_none_rename_some -->
+**Lemma 1 (No extra-variable degree after marking original variables).** For every commutative ring \(B\), every set \(\Sigma\), and every polynomial \(p\in B[\Sigma]\), the degree in \(\star\) of the renamed polynomial \(\rho_\Sigma(p)\) is zero:
+\[
+\deg_\star\bigl(\rho_\Sigma(p)\bigr)=0.
+\]
 
-## D1. `Formalism.GradedWeylDivisibility.lclint_degreeOf_none_rename_some`
+Proof. The support of \(\rho_\Sigma(p)\) is obtained from the support of \(p\) by applying the injective renaming to exponent vectors. Hence every exponent vector occurring in \(\rho_\Sigma(p)\) lies in the image of the original variable set, so its coefficient at \(\star\) is zero. Therefore the maximum exponent of \(\star\) among monomials of \(\rho_\Sigma(p)\) is \(0\), which is exactly \(\deg_\star(\rho_\Sigma(p))=0\). This uses only the injectivity of the renaming and the fact that the extra variable \(\star\) is not in the image of the original variable set.
 
-Let $B$ be a commutative ring in an arbitrary universe, let $\sigma$ be a type in an arbitrary universe, and let $p$ be a multivariate polynomial in variables $\sigma$ over $B$. Let $\rho$ be the variable renaming induced by the inclusion $\sigma \to \mathrm{Option}(\sigma)$, $x \mapsto \mathrm{some}(x)$. Then the degree in the variable $\mathrm{none}$ of $\rho(p)$ is zero:
+For the main theorem, let \(r,n\in\mathbb N\), and set
+\[
+X_{r,n}=\{0,\dots,r-1\}\times\{0,\dots,n-1\}.
+\]
+We think of the first coordinate as a row index and the second as a column index. Write \(\mathbb N^{(X_{r,n})}\) for the finitely supported exponent vectors on \(X_{r,n}\). Let \(\operatorname{LE}(f)\in\mathbb N^{(X_{r,n})}\) denote the leading exponent of a nonzero polynomial \(f\in B[X_{r,n}]\) with respect to the column-lexicographic monomial order.
 
-$$
-\deg_{\mathrm{none}}\bigl(\rho(p)\bigr)=0.
-$$
+For columns \(l,j\), let
+\[
+C_{l,j}:B[X_{r,n}]\to B[X_{r,n}\sqcup\{\star\}]
+\]
+be the column-add generator, the \(B\)-algebra homomorphism sending \(x_{(a,j)}\mapsto x_{(a,j)}+x_\star x_{(a,l)}\) and \(x_{(a,t)}\mapsto x_{(a,t)}\) for \(t\neq j\). Let \(w_{l,j}:X_{r,n}\to\mathbb N^{(X_{r,n})}\) be the two-column weight sending \((a,j)\) to the unit basis vector at \((a,l)\) and every other \((a,t)\) to the unit basis vector at \((a,t)\). For a weight map \(w:X_{r,n}\to M\) into an additive commutative monoid \(M\) and a weight value \(q\in M\), let \(f_{w,q}\) denote the weighted homogeneous component of \(f\) of weight \(q\): the sum of all monomials of \(f\) whose total weight is \(q\).
 
-The polynomial $p$ is explicit; $B$ and $\sigma$ are implicit. No decidable equality on $\sigma$ is assumed.
+For \(s\in\mathbb N\) and columns \(l,j\), an exponent vector \(m\in\mathbb N^{(X_{r,n})}\) satisfies the single-pair interlacing condition at threshold \(s\), denoted \(\operatorname{Int}_{s,l,j}(m)\), if for every row \(a\in\{0,\dots,r-1\}\),
+\[
+\sum_{b\le a} m(b,j) \le s + \sum_{b<a} m(b,l).
+\]
 
-Proof: work classically. Since the target is a natural number equal to zero, it suffices by `Nat.eq_zero_of_le_zero` to prove the degree is at most zero. By the characterization `degreeOf_le_iff`, it suffices to show that every monomial in the support of the renamed polynomial has exponent at $\mathrm{none}$ at most zero, hence equal to zero. Because the map $x \mapsto \mathrm{some}(x)$ is injective, `support_rename_of_injective` identifies the support of the renamed polynomial with the image under `Finsupp.mapDomain` of the support of $p$. Thus every such monomial is of the form obtained by applying `Finsupp.mapDomain` to some monomial in the support of $p$. Since $\mathrm{none}$ is not in the range of the inclusion, `Finsupp.mapDomain_notin_range` gives that the exponent of $\mathrm{none}$ in that monomial is zero. Therefore every exponent at $\mathrm{none}$ is zero, so the degree at $\mathrm{none}$ is at most zero. Applying `Nat.eq_zero_of_le_zero` gives the equality to zero.
+The three structural hypotheses are as follows.
 
----
+1. Degree compatibility. For every commutative ring \(B\), every \(l,j\), every weight value \(\omega\in\mathbb N^{(X_{r,n})}\), every \(s\in\mathbb N\), and every \(f\in B[X_{r,n}]\), if
+\[
+\deg_\star\bigl(C_{l,j}(f)\bigr)\le s,
+\]
+then
+\[
+\deg_\star\bigl(C_{l,j}(f_{w_{l,j},\omega})\bigr)\le s.
+\]
 
-## D2. `Formalism.GradedWeylDivisibility.leadInterlaced_of`
+2. Leading-component stability. For every commutative ring \(R\), every additive commutative monoid \(M\), every weight map \(w:X_{r,n}\to M\), and every \(f\in R[X_{r,n}]\), if \(d=\operatorname{LE}(f)\) and
+\[
+q=\sum_{x\in X_{r,n}} d(x)\,w(x)\in M,
+\]
+then
+\[
+\operatorname{LE}(f_{w,q})=d.
+\]
 
-The theorem has no explicit parameters. It asserts the implication
+3. Two-column interlacing. For every commutative ring \(B\) that is a domain, every \(l<j\), every \(a_0,s\in\mathbb N\), every \(\omega\in\mathbb N^{(X_{r,n})}\), and every nonzero polynomial \(g\in B[X_{r,n}]\), if \(g\) is weighted homogeneous of weight \(\omega\) for \(w_{l,j}\), if
+\[
+\omega(b,l)=0
+\]
+for every row \(b\) with \(b<a_0\), and if
+\[
+\deg_\star\bigl(C_{l,j}(g)\bigr)\le s,
+\]
+then the leading exponent \(\operatorname{LE}(g)\) satisfies \(\operatorname{Int}_{s,l,j}(\operatorname{LE}(g))\).
 
-$$
-\texttt{CompDeg}\longrightarrow \texttt{LeadComp}\longrightarrow \texttt{TwoColumn}\longrightarrow \texttt{LeadInterlaced}.
-$$
+For a parameter \(\nu:\{0,\dots,n-1\}\to\mathbb N\), let \(D_{B,r,n,\nu}\subset B[X_{r,n}]\) be the dual Weyl space, consisting of all polynomials that are weighted homogeneous of column degree \(\nu\) and satisfy \(C_{l,j}(f)=\rho_{X_{r,n}}(f)\) for all \(l<j\). In particular, if \(f\in D_{B,r,n,\nu}\) and \(l<j\), then
+\[
+C_{l,j}(f)=\rho_{X_{r,n}}(f).
+\]
+The global interlacing predicate \(\operatorname{Intl}(d)\) means that for every adjacent pair of columns \(l,j\) with \(j=l+1\), the single-pair condition \(\operatorname{Int}_{0,l,j}(d)\) holds.
 
-More explicitly, given hypotheses `CompDeg`, `LeadComp`, and `TwoColumn`, in that order, the conclusion is `LeadInterlaced`.
+<!-- lean: Formalism.GradedWeylDivisibility.leadInterlaced_of -->
+**Theorem 2 (Lead interlacing from the three structural hypotheses).** Assume the three structural hypotheses above. Let \(B\) be a commutative ring that is a domain, let \(r,n\in\mathbb N\), let \(\nu:\{0,\dots,n-1\}\to\mathbb N\), and let \(f\in D_{B,r,n,\nu}\) be nonzero. Then the leading exponent of \(f\) is interlaced:
+\[
+\operatorname{Intl}\bigl(\operatorname{LE}(f)\bigr).
+\]
 
-Unfolding `LeadInterlaced`, the conclusion says: for every commutative ring $B$ in `Type` that is an integral domain, natural numbers $r,n$, a function $\nu:\mathrm{Fin}(n)\to\mathbb{N}$, and a polynomial $f$ in variables $\mathrm{Fin}(r)\times\mathrm{Fin}(n)$ over $B$, if $f$ belongs to `dualWeyl` $B\,r\,n\,\nu$ and $f\neq 0$, then the leading exponent vector of $f$ with respect to the column-lex monomial order `colLex` $r\,n$ is `Interlaced`. Here `Interlaced` means: for every $l,j:\mathrm{Fin}(n)$ with $j.\mathrm{val}=l.\mathrm{val}+1$, and every $a:\mathrm{Fin}(r)$,
+Proof. Fix an adjacent pair of columns \(l,j\) with \(j=l+1\), so in particular \(l<j\). Let
+\[
+d=\operatorname{LE}(f)\in\mathbb N^{(X_{r,n})}
+\]
+be the leading exponent of \(f\). Set
+\[
+q=\sum_{x\in X_{r,n}} d(x)\,w_{l,j}(x)\in\mathbb N^{(X_{r,n})},
+\]
+and let
+\[
+h=f_{w_{l,j},q}
+\]
+be the weighted homogeneous component of \(f\) of weight \(q\).
 
-$$
-\sum_{b\le a} m(b,j)\le \sum_{b<a} m(b,l),
-$$
+By leading-component stability applied to \(f\), the weighted homogeneous component \(h\) has the same leading exponent as \(f\):
+\[
+\operatorname{LE}(h)=d.
+\]
+Moreover, the coefficient of \(d\) in \(h\) equals the coefficient of \(d\) in \(f\): the monomial with exponent \(d\) has weight exactly \(q\), so it is retained in the component of weight \(q\), and no other monomial contributes to the coefficient at \(d\). Since \(f\) is nonzero and \(d\) is its leading exponent, the coefficient of \(d\) in \(f\) is nonzero. Hence the coefficient of \(d\) in \(h\) is nonzero, and therefore \(h\neq 0\).
 
-where $m$ is the leading exponent vector.
-
-Proof: unfold `LeadInterlaced`. Fix a commutative ring $B$ that is an integral domain, natural numbers $r,n$, a function $\nu:\mathrm{Fin}(n)\to\mathbb{N}$, and a polynomial $f$ in variables $\mathrm{Fin}(r)\times\mathrm{Fin}(n)$ over $B$, with $f\in\texttt{dualWeyl}\,B\,r\,n\,\nu$ and $f\neq 0$. We must prove `Interlaced` for the leading exponent vector $m$ of $f$ under `colLex` $r\,n$. So fix $l,j:\mathrm{Fin}(n)$ with $j.\mathrm{val}=l.\mathrm{val}+1$. This gives $l<j$.
-
-Let $w$ be the weight function `pairW` $l\,j$, and let $\omega$ be the weight of $m$ under $w$. Let $g$ be the weighted homogeneous component of $f$ with respect to $w$ and $\omega$.
-
-Apply `LeadComp` to $B,r,n$, the additive monoid of finitely supported functions from $\mathrm{Fin}(r)\times\mathrm{Fin}(n)$ to $\mathbb{N}$, the weight $w$, and the polynomial $f$. This gives that the leading exponent vector of $g$ under `colLex` $r\,n$ equals $m$.
-
-Next, the coefficient of $m$ in $g$ equals the coefficient of $m$ in $f$. This follows from the defining property of weighted homogeneous components: the coefficient at a monomial is retained precisely when the monomial has the chosen weight, and here $m$ has weight $\omega$ by definition.
-
-Now $g\neq 0$. If $g=0$, then the coefficient of $m$ in $g$ is zero, so by the previous paragraph the coefficient of $m$ in $f$ is zero. But since $f\neq 0$, the coefficient at its leading monomial $m$ is nonzero by the monomial-order property `coeff_degree_ne_zero_iff`. Contradiction.
-
-Since $f\in\texttt{dualWeyl}\,B\,r\,n\,\nu$ and $l<j$, a private auxiliary result established earlier in the module gives that the column-addition map `colAddGen` $B\,l\,j$ applied to $f$ equals the renaming of $f$ along the inclusion $x\mapsto\mathrm{some}(x)$. Then D1 gives that the degree in the variable $\mathrm{none}$ of this polynomial is zero. Hence
-
-$$
-\deg_{\mathrm{none}}\bigl(\texttt{colAddGen}_{l,j}(f)\bigr)\le 0.
-$$
-
-Apply `CompDeg` to $B,r,n,l,j$, the weight $\omega$, the bound $s=0$, and the polynomial $f$, using the inequality just obtained. This yields
-
-$$
-\deg_{\mathrm{none}}\bigl(\texttt{colAddGen}_{l,j}(g)\bigr)\le 0.
-$$
-
-Also, $g$ is weighted homogeneous with respect to $w$ and weight $\omega$, by `weightedHomogeneousComponent_isWeightedHomogeneous`.
-
-Now apply `TwoColumn` to $B,r,n,l,j$, the inequality $l<j$, the parameters $a_0=0$ and $s=0$, the weight $\omega$, and the polynomial $g$. The required hypotheses are: $g\neq 0$; $g$ is weighted homogeneous with respect to $w$ and weight $\omega$; the condition that $\omega(b,l)=0$ for every $b$ with $b.\mathrm{val}<0$ is vacuous; and the degree inequality for `colAddGen` just obtained. The conclusion is
-
-$$
-\texttt{InterlacedAt}\,0\,l\,j\,(\text{leading exponent vector of }g).
-$$
-
-Using the equality of leading exponent vectors of $g$ and $f$, this becomes
-
-$$
-\texttt{InterlacedAt}\,0\,l\,j\,m.
-$$
-
-Since $l,j$ were arbitrary with $j.\mathrm{val}=l.\mathrm{val}+1$, this proves `Interlaced` for $m$. Therefore `LeadInterlaced` holds.
+Because \(f\) lies in the dual Weyl space and \(l<j\), we have
+\[
+C_{l,j}(f)=\rho_{X_{r,n}}(f).
+\]
+By Lemma 1, \(\deg_\star(\rho_{X_{r,n}}(f))=0\), so
+\[
+\deg_\star\bigl(C_{l,j}(f)\bigr)=0\le 0.
+\]
+Now apply degree compatibility with threshold \(s=0\) and weight value \(q\). It gives
+\[
+\deg_\star\bigl(C_{l,j}(h)\bigr)\le 0.
+\]
+The polynomial \(h\) is weighted homogeneous of weight \(q\) for \(w_{l,j}\), by construction as a weighted homogeneous component. The vanishing condition in the two-column hypothesis is vacuous when \(a_0=0\), since there are no rows \(b\) with \(b<0\). Therefore the two-column interlacing hypothesis applies to \(h\), with \(a_0=0\), \(s=0\), and weight \(\omega=q\). It yields
+\[
+\operatorname{Int}_{0,l,j}\bigl(\operatorname{LE}(h)\bigr).
+\]
+Using \(\operatorname{LE}(h)=d\), this becomes
+\[
+\operatorname{Int}_{0,l,j}(d).
+\]
+Since the adjacent pair \(l,j\) with \(j=l+1\) was arbitrary, the single-pair conditions hold for all adjacent columns. Hence
+\[
+\operatorname{Intl}(d)=\operatorname{Intl}\bigl(\operatorname{LE}(f)\bigr),
+\]
+as required. This proves the theorem.

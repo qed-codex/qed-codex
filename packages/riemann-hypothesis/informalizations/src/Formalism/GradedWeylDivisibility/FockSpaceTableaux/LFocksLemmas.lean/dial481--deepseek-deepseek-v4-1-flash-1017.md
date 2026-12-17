@@ -1,218 +1,131 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/FockSpaceTableaux/LFocksLemmas.lean"
-declarations: ["Formalism.GradedWeylDivisibility.LFocks_C_mul_left", "Formalism.GradedWeylDivisibility.LFocks_C_mul_right", "Formalism.GradedWeylDivisibility.LFocks_C_left", "Formalism.GradedWeylDivisibility.LFocks_sub_X", "Formalism.GradedWeylDivisibility.LFocks_sub_C", "Formalism.GradedWeylDivisibility.LFocks_constantCoeff_sub", "Formalism.GradedWeylDivisibility.LFocks_sub_comp", "Formalism.GradedWeylDivisibility.LFocks_sub_one", "Formalism.GradedWeylDivisibility.LFocks_pderiv_sub"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "07625079cee982538d4edb3bc9f6d01fd39cad0d874d4d423bdec81fa16ef9bd", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 9, "undecided": 0, "verified": 9, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-This module is a noncomputable section in the namespace `Formalism.GradedWeylDivisibility`. It opens the namespaces `MvPolynomial` and `Formalism.REAL`.
+This module studies two structures on the complex polynomial ring in variables indexed by a set $\sigma$: a weighted Fock pairing on polynomials, and the algebra endomorphisms obtained by substituting a linear form for each variable. The main structural results are the composition law for these substitutions and the chain rule for formal partial derivatives along such a substitution; the first three lemmas record how multiplication by constant polynomials interacts with the Fock pairing. The central idea is to reduce identities of algebra endomorphisms to the variables and to prove polynomial identities by induction from constants, addition, and multiplication by a variable.
 
-Throughout, $\sigma$ is an implicit type variable in an arbitrary universe. We write
-
+Let $\mathcal P_\sigma=\mathbb C[x_i:i\in\sigma]$. For a multi-index $m:\sigma\to\mathbb N$ with finite support, write $f_m$ for the coefficient of $x^m$ in $f$, and write $\operatorname{supp}(m)$ for the finite set of indices on which $m$ is nonzero. Define the Fock pairing of $f,g\in\mathcal P_\sigma$ by
 $$
-P_\sigma=\operatorname{MvPolynomial}(\sigma,\mathbb C)=\mathbb C[X_s:s\in\sigma],
+\Phi(f,g)=\sum_{m\in\operatorname{supp}(f)} f_m\,\overline{g_m}\prod_{k\in\operatorname{supp}(m)} m_k! .
 $$
+Thus $\Phi$ is complex-linear in its first argument and conjugate-linear in its second. For a scalar $a$, let $\kappa(a)$ denote the constant polynomial with value $a$, and let $\varepsilon(g)$ denote the constant coefficient of $g$.
 
-the polynomial ring over $\mathbb C$ in variables indexed by $\sigma$. The symbol $C$ denotes the constant-polynomial map, $X_i$ denotes the variable polynomial for $i\in\sigma$, `constantCoeff` denotes the constant coefficient, and $\partial_i$ denotes the formal partial derivative `pderiv i`. The star operation on $\mathbb C$ is complex conjugation.
-
-The symbols $\operatorname{fockF}$ and $\operatorname{sub}$ refer to the referenced declarations `Formalism.REAL.fockF` and `Formalism.GradedWeylDivisibility.sub`, respectively. For matrices, $*$ denotes matrix multiplication, $1$ denotes the identity matrix, `.comp` denotes composition of algebra homomorphisms, and `AlgHom.id` denotes the identity algebra homomorphism.
-
-For D1–D3, no finiteness or decidable-equality assumption is made on $\sigma$. From D4 onward, $\sigma$ is assumed finite via an implicit `Fintype σ` instance; all sums over $\sigma$ are then finite sums. From D8 onward, $\sigma$ is additionally assumed to have decidable equality via an implicit `DecidableEq σ` instance.
-
-## D1. `Formalism.GradedWeylDivisibility.LFocks_C_mul_left`
-
-For any type $\sigma$, any $c\in\mathbb C$, and any $f,g\in P_\sigma$,
-
+<!-- lean: Formalism.GradedWeylDivisibility.LFocks_C_mul_left -->
+**Lemma 1 (Constant multiplier on the left).** For every index set $\sigma$, every scalar $c$, and all $f,g\in\mathcal P_\sigma$,
 $$
-\operatorname{fockF}(C(c)f,g)=c\,\operatorname{fockF}(f,g).
+\Phi(\kappa(c)f,g)=c\,\Phi(f,g).
 $$
 
-Proof: rewrite $C(c)f$ as the scalar multiple $c\bullet f$ using `MvPolynomial.C_mul'`. Then apply the support-sum formula `Formalism.REAL.fischerInner_eq_sum_of_subset` to the first argument $c\bullet f$ and the finite set $f.\mathrm{support}$, which is valid because the support of $c\bullet f$ is contained in that of $f$, using `support_smul`. After unfolding $\operatorname{fockF}$, distribute the scalar over the finite sum using `Finset.mul_sum`. The equality is reduced termwise using the coefficient formula for scalar multiples, `coeff_smul`, then `smul_eq_mul`, and finally ring simplification.
+Indeed, the coefficients of $\kappa(c)f$ are $c f_m$, so the scalar $c$ factors out of the defining sum; the factorial weights are unchanged.
 
-## D2. `Formalism.GradedWeylDivisibility.LFocks_C_mul_right`
-
-For any type $\sigma$, any $c\in\mathbb C$, and any $f,g\in P_\sigma$,
-
+<!-- lean: Formalism.GradedWeylDivisibility.LFocks_C_mul_right -->
+**Lemma 2 (Constant multiplier on the right).** For every index set $\sigma$, every scalar $c$, and all $f,g\in\mathcal P_\sigma$,
 $$
-\operatorname{fockF}(f,C(c)g)=\overline c\,\operatorname{fockF}(f,g),
+\Phi(f,\kappa(c)g)=\overline c\,\Phi(f,g).
 $$
 
-where $\overline c=\operatorname{star} c$.
+Indeed, the coefficients of $\kappa(c)g$ are $c g_m$, whose complex conjugates are $\overline c\,\overline{g_m}$, so $\overline c$ factors out of the defining sum.
 
-Proof: unfold $\operatorname{fockF}$ and use the coefficient rule `coeff_C_mul` for multiplying a polynomial by a constant. Then use compatibility of conjugation with multiplication, `star_mul'`, and distribute the scalar over the finite sum using `Finset.mul_sum`. Each summand is then rearranged by commutativity and ring simplification.
-
-## D3. `Formalism.GradedWeylDivisibility.LFocks_C_left`
-
-For any type $\sigma$, any $a\in\mathbb C$, and any $g\in P_\sigma$,
-
+<!-- lean: Formalism.GradedWeylDivisibility.LFocks_C_left -->
+**Lemma 3 (Pairing with a constant polynomial).** For every index set $\sigma$, every scalar $a$, and every $g\in\mathcal P_\sigma$,
 $$
-\operatorname{fockF}(C(a),g)
-=
-a\,\overline{\operatorname{constantCoeff}(g)}.
+\Phi(\kappa(a),g)=a\,\overline{\varepsilon(g)}.
 $$
 
-Proof: view $C(a)$ as the monomial at the zero exponent, using `C_apply`. Apply the referenced formula `Formalism.REAL.fischerInner_monomial_left` with exponent $0$ and coefficient $a$. The support of the zero exponent is empty, so `Finsupp.support_zero`, `Finset.prod_empty`, and `Nat.cast_one` simplify the factorial product to $1$, and `mul_one` removes it. Finally identify the coefficient at the zero exponent with the constant coefficient via `constantCoeff_eq`.
+The constant polynomial $\kappa(a)$ has only the zero multi-index coefficient, equal to $a$. The factorial weight at the zero multi-index is $1$, and the coefficient of $g$ at the zero multi-index is exactly $\varepsilon(g)$.
 
-## D4. `Formalism.GradedWeylDivisibility.LFocks_sub_X`
-
-Let $\sigma$ be a finite type, let $U$ be a complex matrix indexed by $\sigma$, and let $i\in\sigma$. Then
-
+For the rest of the module, assume that $\sigma$ is finite. For a complex matrix $U=(u_{ij})_{i,j\in\sigma}$, let $T_U$ be the algebra endomorphism of $\mathcal P_\sigma$ determined by
 $$
-\operatorname{sub}(U)(X_i)
-=
-\sum_{j\in\sigma} C(U_{ij})\,X_j.
+T_U(x_i)=\sum_{j\in\sigma} u_{ij}x_j \qquad (i\in\sigma),
 $$
+and fixing every constant polynomial. This is the substitution associated with the matrix $U$.
 
-Proof: unfold the referenced definition of `sub` and apply `MvPolynomial.aeval_X`, which gives the value of the corresponding algebra homomorphism on the variable $X_i$.
-
-## D5. `Formalism.GradedWeylDivisibility.LFocks_sub_C`
-
-Let $\sigma$ be a finite type, let $U$ be a complex matrix indexed by $\sigma$, and let $a\in\mathbb C$. Then
-
+<!-- lean: Formalism.GradedWeylDivisibility.LFocks_sub_X -->
+**Lemma 4 (Substitution on a variable).** Let $\sigma$ be finite, let $U$ be a complex matrix indexed by $\sigma$, and let $i\in\sigma$. Then
 $$
-\operatorname{sub}(U)(C(a))=C(a).
+T_U(x_i)=\sum_{j\in\sigma} u_{ij}x_j.
 $$
 
-Proof: unfold the referenced definition of `sub`, then use `MvPolynomial.aeval_C` and `algebraMap_eq` to show that the induced algebra homomorphism fixes constants.
+This is immediate from the definition of $T_U$ on the algebra generators.
 
-## D6. `Formalism.GradedWeylDivisibility.LFocks_constantCoeff_sub`
-
-Let $\sigma$ be a finite type, let $U$ be a complex matrix indexed by $\sigma$, and let $g\in P_\sigma$. Then
-
+<!-- lean: Formalism.GradedWeylDivisibility.LFocks_sub_C -->
+**Lemma 5 (Substitution fixes constants).** Let $\sigma$ be finite, let $U$ be a complex matrix indexed by $\sigma$, and let $a$ be a scalar. Then
 $$
-\operatorname{constantCoeff}(\operatorname{sub}(U)(g))
-=
-\operatorname{constantCoeff}(g).
+T_U(\kappa(a))=\kappa(a).
 $$
 
-Proof: proceed by polynomial induction using `MvPolynomial.induction_on`.
+This holds because $T_U$ is an algebra endomorphism over $\mathbb C$, so it fixes the image of the scalar field.
 
-1. For constants $g=C(a)$, use D5, `Formalism.GradedWeylDivisibility.LFocks_sub_C`.
-
-2. For a sum $g=p+q$, use additivity of `sub` and of `constantCoeff`, and then apply the induction hypotheses for $p$ and $q$.
-
-3. For a product of the form $pX_i$, use multiplicativity of `sub` and of `constantCoeff`, rewrite $\operatorname{sub}(U)(X_i)$ using D4, and simplify. Both sides have zero constant coefficient because the resulting expressions contain a positive-degree variable.
-
-## D7. `Formalism.GradedWeylDivisibility.LFocks_sub_comp`
-
-Let $\sigma$ be a finite type, and let $A,B$ be complex matrices indexed by $\sigma$. Then, as $\mathbb C$-algebra endomorphisms of $P_\sigma$,
-
+<!-- lean: Formalism.GradedWeylDivisibility.LFocks_constantCoeff_sub -->
+**Lemma 6 (Constant coefficient is preserved).** Let $\sigma$ be finite, let $U$ be a complex matrix indexed by $\sigma$, and let $g\in\mathcal P_\sigma$. Then
 $$
-(\operatorname{sub}(A))\circ(\operatorname{sub}(B))
-=
-\operatorname{sub}(B A),
+\varepsilon(T_U(g))=\varepsilon(g).
 $$
 
-where the composition means first applying $\operatorname{sub}(B)$, then $\operatorname{sub}(A)$, and $B A$ is the matrix product with entries $(B A)_{ik}=\sum_j B_{ij}A_{jk}$.
-
-Proof: use `MvPolynomial.algHom_ext`, which reduces equality of algebra homomorphisms to equality on the variables $X_i$. For a fixed $i$, evaluate the left side on $X_i$. By D4 applied to $B$, then by D4 applied to $A$, and using D5 for constants, the left side becomes
-
+Proceed by induction on $g$, using that $\mathcal P_\sigma$ is generated by constants under addition and multiplication by variables. For a constant polynomial the claim is Lemma 5. For sums, both $T_U$ and the constant-coefficient map are additive, so the claim follows from the induction hypotheses. For a product $h x_i$, we have
 $$
-\sum_j C(B_{ij})\sum_k C(A_{jk})X_k.
+T_U(h x_i)=T_U(h)\,T_U(x_i).
 $$
+By Lemma 4, $T_U(x_i)$ is a sum of variables, so its constant coefficient is $0$. Hence $T_U(h)T_U(x_i)$ has constant coefficient $0$. The polynomial $h x_i$ also has constant coefficient $0$. Thus the induction step holds.
 
-The right side, again by D4, is
-
+<!-- lean: Formalism.GradedWeylDivisibility.LFocks_sub_comp -->
+**Lemma 7 (Composition of substitutions).** Let $\sigma$ be finite, and let $A=(a_{ij})$ and $B=(b_{ij})$ be complex matrices indexed by $\sigma$. Then
 $$
-\sum_k C\!\left((B A)_{ik}\right)X_k
-=
-\sum_k C\!\left(\sum_j B_{ij}A_{jk}\right)X_k.
+T_A\circ T_B=T_{B A},
 $$
-
-Rewrite matrix multiplication entries with `Matrix.mul_apply`, distribute constants and finite sums, interchange the two finite sums using `Finset.sum_comm`, and finish by ring simplification of coefficients.
-
-## D8. `Formalism.GradedWeylDivisibility.LFocks_sub_one`
-
-Let $\sigma$ be a finite type with decidable equality. Then
-
+where composition means applying $T_B$ first and then $T_A$. Equivalently, for every $g\in\mathcal P_\sigma$,
 $$
-\operatorname{sub}(1)
-=
-\operatorname{AlgHom.id}_{\mathbb C}(P_\sigma),
+T_A(T_B(g))=T_{B A}(g).
 $$
 
-where $1$ is the identity matrix indexed by $\sigma$.
-
-Proof: use `MvPolynomial.algHom_ext` and check equality on each variable $X_i$. By D4,
-
+It suffices to check the identity on the variables $x_i$. Using Lemma 4 twice,
 $$
-\operatorname{sub}(1)(X_i)
-=
-\sum_j C(1_{ij})X_j.
+T_A(T_B(x_i))
+=T_A\!\left(\sum_{j\in\sigma} b_{ij}x_j\right)
+=\sum_{j\in\sigma} b_{ij}\sum_{k\in\sigma} a_{jk}x_k
+=\sum_{k\in\sigma}\left(\sum_{j\in\sigma} b_{ij}a_{jk}\right)x_k.
 $$
+The inner sum is exactly the $(i,k)$-entry of the matrix product $B A$, so the last expression is $T_{B A}(x_i)$. Since algebra endomorphisms of a polynomial ring are determined by their values on variables, the two endomorphisms agree.
 
-Using `Matrix.one_apply`, the matrix entry $1_{ij}$ is $1$ when $j=i$ and $0$ otherwise, so the sum simplifies to $X_i$, which is the value of the identity algebra homomorphism.
-
-## D9. `Formalism.GradedWeylDivisibility.LFocks_pderiv_sub`
-
-Let $\sigma$ be a finite type with decidable equality, let $V$ be a complex matrix indexed by $\sigma$, let $i\in\sigma$, and let $g\in P_\sigma$. Then
-
+<!-- lean: Formalism.GradedWeylDivisibility.LFocks_sub_one -->
+**Lemma 8 (Identity matrix gives the identity substitution).** Let $\sigma$ be finite with decidable equality, and let $I$ be the identity matrix on $\sigma$. Then
 $$
-\partial_i\bigl(\operatorname{sub}(V)(g)\bigr)
-=
-\sum_{j\in\sigma}
-C(V_{ji})\,\operatorname{sub}(V)(\partial_j g).
+T_I=\operatorname{id}_{\mathcal P_\sigma}.
 $$
 
-Proof: proceed by polynomial induction using `MvPolynomial.induction_on`.
-
-1. For a constant $g=C(a)$, both sides vanish: the derivative of a constant is zero, and `sub` fixes constants by D5.
-
-2. For a sum $g=p+q$, use additivity of `sub`, of $\partial_i$, and of finite sums. Then apply the induction hypotheses for $p$ and $q$.
-
-3. For a product $g=pX_k$, first establish two auxiliary facts.
-
-   - One has
-     
-
+For each variable $x_i$, Lemma 4 gives
 $$
-\partial_i\bigl(\operatorname{sub}(V)(X_k)\bigr)=C(V_{ki}).
+T_I(x_i)=\sum_{j\in\sigma}\delta_{ij}x_j=x_i,
 $$
+where $\delta_{ij}$ is the Kronecker delta. Thus $T_I$ agrees with the identity on every algebra generator, hence on all polynomials.
 
-     This follows from D4, linearity of the formal derivative over the finite sum, the formula for derivatives of variables, and the Kronecker-delta simplification.
-
-   - For every $j$,
-     
-
+<!-- lean: Formalism.GradedWeylDivisibility.LFocks_pderiv_sub -->
+**Lemma 9 (Derivative chain rule for substitutions).** Let $\sigma$ be finite with decidable equality, let $V=(v_{ij})$ be a complex matrix indexed by $\sigma$, let $i\in\sigma$, and let $g\in\mathcal P_\sigma$. Then
 $$
-\operatorname{sub}(V)(\partial_j X_k)
-     =
-     \begin{cases}
-     1,&j=k,\\
-     0,&j\neq k.
-     \end{cases}
+\partial_i\bigl(T_V(g)\bigr)
+=\sum_{j\in\sigma} v_{j i}\,T_V\bigl(\partial_j g\bigr),
 $$
+where $\partial_i$ denotes the formal partial derivative with respect to $x_i$.
 
-     Indeed, $\partial_j X_k$ is $1$ when $j=k$ and $0$ otherwise, and `sub` fixes constants by D5.
-
-   Now compute the left side using multiplicativity of `sub` and the product rule for `pderiv`:
-   
-
+Proceed by induction on $g$. For constants both sides vanish. For sums, use linearity of $\partial_i$, of $T_V$, and of finite sums. It remains to treat the step $g=h x_k$. By the product rule and the induction hypothesis for $h$,
 $$
-\partial_i\bigl(\operatorname{sub}(V)(p)\operatorname{sub}(V)(X_k)\bigr)
-   =
-   \partial_i\bigl(\operatorname{sub}(V)(p)\bigr)\operatorname{sub}(V)(X_k)
-   +
-   \operatorname{sub}(V)(p)\,
-   \partial_i\bigl(\operatorname{sub}(V)(X_k)\bigr).
+\partial_i\bigl(T_V(h x_k)\bigr)
+=\partial_i\bigl(T_V(h)\bigr)T_V(x_k)+T_V(h)\,\partial_i\bigl(T_V(x_k)\bigr)
+=\left(\sum_{j\in\sigma}v_{j i}T_V(\partial_j h)\right)T_V(x_k)+v_{k i}T_V(h),
 $$
-
-   Replace the first derivative using the induction hypothesis for $p$, and replace the second factor using the first auxiliary fact above.
-
-   On the right side, expand
-   
-
+because Lemma 4 gives $T_V(x_k)=\sum_{\ell\in\sigma}v_{k\ell}x_\ell$ and hence $\partial_i(T_V(x_k))=v_{k i}$. On the other hand, using $\partial_j x_k=\delta_{j k}$ and Lemma 5 to see that $T_V$ fixes the Kronecker delta,
 $$
-\partial_j(pX_k)
-   =
-   (\partial_j p)X_k+p\,\partial_j X_k,
+\sum_{j\in\sigma} v_{j i}T_V\bigl(\partial_j(h x_k)\bigr)
+=\sum_{j\in\sigma} v_{j i}T_V\bigl((\partial_j h)x_k+h\delta_{j k}\bigr)
+=\left(\sum_{j\in\sigma}v_{j i}T_V(\partial_j h)\right)T_V(x_k)+v_{k i}T_V(h).
 $$
-
-   apply `sub` multiplicatively and additively, and use the second auxiliary fact. After distributing finite sums, the first part matches the first part of the left side via the induction hypothesis and distributivity, while the second part collapses to $C(V_{ki})\operatorname{sub}(V)(p)$. Commutativity and ring simplification finish the equality.
+The two expressions agree, so the induction step is complete. This proves the chain rule for the linear substitution $x_i\mapsto\sum_j v_{ij}x_j$.

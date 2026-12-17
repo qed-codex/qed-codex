@@ -1,81 +1,98 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/FinalD.lean"
-declarations: ["Formalism.GradedWeylDivisibility.sSIdxFinite", "Formalism.GradedWeylDivisibility.sSBasis", "Formalism.GradedWeylDivisibility.rowActDiagWeight", "Formalism.GradedWeylDivisibility.rowActMul", "Formalism.GradedWeylDivisibility.nablaLLe", "Formalism.GradedWeylDivisibility.nablaLBasis", "Formalism.GradedWeylDivisibility.nablaLKBasis", "Formalism.GradedWeylDivisibility.nablaLDiag", "Formalism.GradedWeylDivisibility.nablaLTwMem", "Formalism.GradedWeylDivisibility.tensorBasis", "Formalism.GradedWeylDivisibility.blockActTensor"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "5397b0f8d85eb59fd019338468420580fc4a2b7a844c427813456e5b4b323052", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 11, "undecided": 0, "verified": 11, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The entire module lies in the namespace `Formalism.GradedWeylDivisibility`. It introduces no section variables, no universe parameters, no typeclass assumptions, no local notation, no definitions, no structures, no classes, and no instances. All eleven declarations are closed theorems: each has no explicit or implicit arguments and no hypotheses. Each theorem proves a proposition named in the reference material, and the proof is obtained by directly invoking an existing theorem from the same namespace. No declaration is marked noncomputable; since all declarations are proofs, this has no computational content.
+This module assembles the final foundational facts for graded Weyl divisibility. The main themes are: finiteness of the semistandard index set; existence of a semistandard weight basis by monic bideterminants; the covariance and diagonal-weight behaviour of the row action; containment and basis properties for the nabla module; a twist-membership criterion; and the compatibility of bases and lattices with tensor and block actions. The central mechanism is that row actions transport weight bases to bases of nabla and dual Weyl modules, while diagonal row actions rescale weight-homogeneous elements and block actions preserve tensor lattices.
 
-## D1. `Formalism.GradedWeylDivisibility.sSIdxFinite`
+Throughout, for a commutative ring $R$ and natural numbers $k,n$, write $\mathcal P_R(k,n)$ for the polynomial ring in the $k n$ variables $X_{a,t}$ indexed by row $a\in\{1,\ldots,k\}$ and column $t\in\{1,\ldots,n\}$, and write $M_k(R)$ for the ring of $k\times k$ matrices over $R$. The row action $\operatorname{rowAct}_g$ of a matrix $g\in M_k(R)$ is the $R$-algebra endomorphism of $\mathcal P_R(k,n)$ sending $X_{a,t}\mapsto \sum_{b=1}^k g_{a,b} X_{b,t}$. The row-weight grading assigns to a monomial the vector of total degrees in the $k$ rows, and the column-weight grading assigns the vector of total degrees in the $n$ columns. For a commutative ring $R$ and a weight $\nu:\{1,\ldots,n\}\to\mathbb N$, the dual Weyl module $W_R(k,n,\nu)\subseteq\mathcal P_R(k,n)$ consists of polynomials of column weight $\nu$ that are invariant under the formal unipotent column-addition maps $X_{a,j}\mapsto X_{a,j}+u X_{a,l}$ for all $l<j$. Given an algebra map $R\to K$ into a field $K$ and $g\in M_k(K)$, the nabla module $\nabla_R^K(k,n,\nu;g)\subseteq\mathcal P_K(k,n)$ is the preimage under $\operatorname{rowAct}_g$ of the image of $W_R(k,n,\nu)$ under scalar extension $R\to K$; for $m\in\mathbb N$ and $\lambda:\{0,\ldots,m\}\to\mathbb Z$ with last index $\ell=m$, the twisted nabla module is $\nabla^{\mathrm{tw}}_R{}^K(m,\lambda;g)=\det(g)^{-\lambda(\ell)}\nabla_R^K(m+1,m+1,\nu_\lambda;g)$, where $\nu_\lambda(u)=\max(\lambda(u)-\lambda(\ell),0)$. The semistandard index set for $(k,n,\nu)$ is the set of interlaced exponent matrices on $\{1,\ldots,k\}\times\{1,\ldots,n\}$ with column-degree vector $\nu$; a weight basis for $\nu$ over $R$ with weights $\mu_i$ is an $R$-linearly independent family spanning $W_R(k,n,\nu)$ whose $i$-th element is row-weight homogeneous of weight $\mu_i$. For a finite set $S$, $\operatorname{blockEmb}_s:\mathcal P_B(k,n)\to\mathcal P_B(S\times\{1,\ldots,k\}\times\{1,\ldots,n\})$ renames $X_{a,t}\mapsto X_{s,a,t}$, $\operatorname{blockAct}_G$ is the blockwise algebra endomorphism sending $X_{s,a,t}\mapsto \sum_b (G_s)_{a,b} X_{s,b,t}$ for a family $G=(G_s)_{s\in S}$, and $\operatorname{tensorLat}_A^B(M)$ is the $A$-span of all products $\prod_{s\in S}\operatorname{blockEmb}_s(F_s)$ with $F_s\in M_s$.
 
-The theorem has no arguments and no hypotheses. Its conclusion is the proposition `Formalism.GradedWeylDivisibility.SSIdxFinite`.
+<!-- lean: Formalism.GradedWeylDivisibility.sSIdxFinite -->
+**Theorem 1 (Finiteness of semistandard indices).** For every natural numbers $k,n$ and every weight $\nu:\{1,\ldots,n\}\to\mathbb N$, the semistandard index set associated to $k,n,\nu$ is finite.
 
-The proof is exactly the reference theorem `Formalism.GradedWeylDivisibility.semistandard_index_finite`, whose conclusion is the same proposition.
+<!-- lean: Formalism.GradedWeylDivisibility.sSBasis -->
+**Theorem 2 (Semistandard weight basis).** Let $R$ be a commutative domain, let $k,n$ be natural numbers, and let $\nu:\{1,\ldots,n\}\to\mathbb N$. There exists a family $(b_p)$ indexed by the semistandard index set such that:
 
-## D2. `Formalism.GradedWeylDivisibility.sSBasis`
+- it is a weight basis for $\nu$ with weights given by the row weights of the first components of the indices;
+- for every index $p$, the polynomial $b_p$ has degree equal to the first component of $p$ with respect to the column-lex order and has leading coefficient $1$;
+- there exist a natural number $r$, column lengths $\rho_1,\ldots,\rho_r$ with each $\rho_q\le n$, and strictly increasing maps $J_q:\{1,\ldots,\rho_q\}\to\{1,\ldots,k\}$ such that the shape degree of $\rho$ is $\nu$ and $b_p$ is the bideterminant of shape $\rho$ with row selections $J_q$ (the product over $q$ of the minors in rows $J_q(1),\ldots,J_q(\rho_q)$ and the first $\rho_q$ columns).
 
-The theorem has no arguments and no hypotheses. Its conclusion is the proposition `Formalism.GradedWeylDivisibility.SSBasis`.
+<!-- lean: Formalism.GradedWeylDivisibility.rowActDiagWeight -->
+**Theorem 3 (Diagonal row action on weight vectors).** Let $R$ be a commutative ring, let $k,n$ be natural numbers, let $t=(t_a)\in R^k$, let $\mu:\{1,\ldots,k\}\to\mathbb N$, and let $f\in\mathcal P_R(k,n)$. If $f$ is weighted homogeneous of row weight $\mu$, then
+\[
+\operatorname{rowAct}_{\operatorname{diag}(t)}(f)=\Bigl(\prod_{a=1}^k t_a^{\mu_a}\Bigr) f.
+\]
 
-The proof is exactly the reference theorem `Formalism.GradedWeylDivisibility.semistandard_basis`, whose conclusion is the same proposition.
+<!-- lean: Formalism.GradedWeylDivisibility.rowActMul -->
+**Theorem 4 (Composition of row actions).** Let $R$ be a commutative ring, let $k,n$ be natural numbers, and let $g,h\in M_k(R)$. Then
+\[
+\operatorname{rowAct}_g\circ\operatorname{rowAct}_h=\operatorname{rowAct}_{h g},
+\]
+where the composition applies $h$ first and then $g$, and $h g$ is the usual matrix product.
 
-## D3. `Formalism.GradedWeylDivisibility.rowActDiagWeight`
+<!-- lean: Formalism.GradedWeylDivisibility.nablaLLe -->
+**Theorem 5 (Nabla contained in dual Weyl).** Let $R$ be a commutative ring, let $K$ be a field, and let $R\to K$ be an algebra map. For natural numbers $k,n$, a weight $\nu:\{1,\ldots,n\}\to\mathbb N$, and a matrix $g\in M_k(K)$ with nonzero determinant, every element of $\nabla_R^K(k,n,\nu;g)$ belongs to $W_K(k,n,\nu)$.
 
-The theorem has no arguments and no hypotheses. Its conclusion is the proposition `Formalism.GradedWeylDivisibility.RowActDiagWeight`.
+<!-- lean: Formalism.GradedWeylDivisibility.nablaLBasis -->
+**Theorem 6 (Nabla basis over the base ring).** Let $R$ be a commutative domain, let $K$ be a field, and let $R\to K$ be an injective algebra map. Let $k,n$ be natural numbers, let $\nu:\{1,\ldots,n\}\to\mathbb N$, let $I$ be an index set, let $(b_i)_{i\in I}$ be a weight basis for $\nu$ with weights $\mu_i:\{1,\ldots,k\}\to\mathbb N$, and let $g\in M_k(K)$ be invertible. Then the family
+\[
+i\longmapsto \operatorname{rowAct}_{g^{-1}}(\iota(b_i))
+\]
+is linearly independent over $R$, and its $R$-span equals $\nabla_R^K(k,n,\nu;g)$, where $\iota$ is scalar extension from $R$ to $K$.
 
-The proof is exactly the reference theorem `Formalism.GradedWeylDivisibility.row_action_diagonal_weight`, whose conclusion is the same proposition.
+<!-- lean: Formalism.GradedWeylDivisibility.nablaLKBasis -->
+**Theorem 7 (Nabla basis over the field).** With the same hypotheses as in Theorem 6, the family
+\[
+i\longmapsto \operatorname{rowAct}_{g^{-1}}(\iota(b_i))
+\]
+is linearly independent over $K$, and its $K$-span equals $W_K(k,n,\nu)$.
 
-## D4. `Formalism.GradedWeylDivisibility.rowActMul`
+<!-- lean: Formalism.GradedWeylDivisibility.nablaLDiag -->
+**Theorem 8 (Diagonal twist of a nabla basis).** With the same base hypotheses as in Theorem 6, let $d=(d_a)\in K^k$ have all entries nonzero. Then the normalized family
+\[
+i\longmapsto \Bigl(\prod_{a=1}^k d_a^{\mu_i(a)}\Bigr)^{-1}\operatorname{rowAct}_{g^{-1}}(\iota(b_i))
+\]
+is linearly independent over $R$, and its $R$-span equals $\nabla_R^K(k,n,\nu;g\operatorname{diag}(d))$.
 
-The theorem has no arguments and no hypotheses. Its conclusion is the proposition `Formalism.GradedWeylDivisibility.RowActMul`.
+<!-- lean: Formalism.GradedWeylDivisibility.nablaLTwMem -->
+**Theorem 9 (Twist membership criterion).** Let $R$ be a commutative ring, let $K$ be a field, and let $R\to K$ be an algebra map. Let $m$ be a natural number, let $\lambda:\{0,\ldots,m\}\to\mathbb Z$, and let $g\in M_{m+1}(K)$ have nonzero determinant. For $F\in\mathcal P_K(m+1,m+1)$, let $\ell$ be the last index of $\{0,\ldots,m\}$ and set
+\[
+\nu_\lambda(u)=\max(\lambda(u)-\lambda(\ell),0).
+\]
+Then $F\in\nabla^{\mathrm{tw}}_R{}^K(m,\lambda;g)$ if and only if
+\[
+\det(g)^{\lambda(\ell)}\operatorname{rowAct}_g(F)
+\]
+lies in the image under scalar extension $R\to K$ of the dual Weyl module $W_R(m+1,m+1,\nu_\lambda)$. Here the exponent $\lambda(\ell)$ is an integer power.
 
-The proof is exactly the reference theorem `Formalism.GradedWeylDivisibility.row_action_mul`, whose conclusion is the same proposition.
+<!-- lean: Formalism.GradedWeylDivisibility.tensorBasis -->
+**Theorem 10 (Tensor product of bases).** Let $R$ be a commutative domain, let $K$ be a fraction field of $R$, and let $S$ be a finite set. Let $k,n$ be natural numbers. For each $s\in S$, let $I_s$ be an index set, let $M_s$ be an $R$-submodule of $\mathcal P_K(k,n)$, and let $(b_{s,i})_{i\in I_s}$ be a family that is $R$-linearly independent and spans $M_s$ over $R$. Then the family
+\[
+i\longmapsto \prod_{s\in S}\operatorname{blockEmb}_s(b_{s,i_s}),
+\]
+indexed by $i\in\prod_{s\in S}I_s$, is $R$-linearly independent, and its $R$-span equals $\operatorname{tensorLat}_R^K(M)$.
 
-## D5. `Formalism.GradedWeylDivisibility.nablaLLe`
+<!-- lean: Formalism.GradedWeylDivisibility.blockActTensor -->
+**Theorem 11 (Block action on tensor lattices).** Let $A$ and $B$ be commutative rings, let $A\to B$ be an algebra map, let $S$ be a finite set, let $k,n$ be natural numbers, and let $G_s\in M_k(B)$ for each $s\in S$. Write $G=(G_s)_{s\in S}$. Then:
 
-The theorem has no arguments and no hypotheses. Its conclusion is the proposition `Formalism.GradedWeylDivisibility.NablaLLe`.
+1. For every $s\in S$ and $F\in\mathcal P_B(k,n)$,
+\[
+\operatorname{blockAct}_G(\operatorname{blockEmb}_s(F))
+=
+\operatorname{blockEmb}_s(\operatorname{rowAct}_{G_s}(F)).
+\]
 
-The proof is exactly the reference theorem `Formalism.GradedWeylDivisibility.nabla_weight_le`, whose conclusion is the same proposition.
-
-## D6. `Formalism.GradedWeylDivisibility.nablaLBasis`
-
-The theorem has no arguments and no hypotheses. Its conclusion is the proposition `Formalism.GradedWeylDivisibility.NablaLBasis`.
-
-The proof applies the reference theorem `Formalism.GradedWeylDivisibility.nablaLBasis_of` to the already proved theorem D4, `Formalism.GradedWeylDivisibility.rowActMul`. The reference theorem takes a proof of `RowActMul` and returns a proof of `NablaLBasis`.
-
-## D7. `Formalism.GradedWeylDivisibility.nablaLKBasis`
-
-The theorem has no arguments and no hypotheses. Its conclusion is the proposition `Formalism.GradedWeylDivisibility.NablaLKBasis`.
-
-The proof applies the reference theorem `Formalism.GradedWeylDivisibility.nablaLKBasis_of` to the already proved theorem D4, `Formalism.GradedWeylDivisibility.rowActMul`, and then to the already proved theorem D2, `Formalism.GradedWeylDivisibility.sSBasis`. The reference theorem takes a proof of `RowActMul` and a proof of `SSBasis` and returns a proof of `NablaLKBasis`.
-
-## D8. `Formalism.GradedWeylDivisibility.nablaLDiag`
-
-The theorem has no arguments and no hypotheses. Its conclusion is the proposition `Formalism.GradedWeylDivisibility.NablaLDiag`.
-
-The proof applies the reference theorem `Formalism.GradedWeylDivisibility.nablaLDiag_of` to the already proved theorem D4, `Formalism.GradedWeylDivisibility.rowActMul`, then to D3, `Formalism.GradedWeylDivisibility.rowActDiagWeight`, and then to D6, `Formalism.GradedWeylDivisibility.nablaLBasis`. The reference theorem takes proofs of `RowActMul`, `RowActDiagWeight`, and `NablaLBasis` and returns a proof of `NablaLDiag`.
-
-## D9. `Formalism.GradedWeylDivisibility.nablaLTwMem`
-
-The theorem has no arguments and no hypotheses. Its conclusion is the proposition `Formalism.GradedWeylDivisibility.NablaLTwMem`.
-
-The proof is exactly the reference theorem `Formalism.GradedWeylDivisibility.nabla_twist_mem`, whose conclusion is the same proposition.
-
-## D10. `Formalism.GradedWeylDivisibility.tensorBasis`
-
-The theorem has no arguments and no hypotheses. Its conclusion is the proposition `Formalism.GradedWeylDivisibility.TensorBasis`.
-
-The proof is exactly the reference theorem `Formalism.GradedWeylDivisibility.tensor_power_basis`, whose conclusion is the same proposition.
-
-## D11. `Formalism.GradedWeylDivisibility.blockActTensor`
-
-The theorem has no arguments and no hypotheses. Its conclusion is the proposition `Formalism.GradedWeylDivisibility.BlockActTensor`.
-
-The proof is exactly the reference theorem `Formalism.GradedWeylDivisibility.block_action_tensor`, whose conclusion is the same proposition.
+2. If $M_s$ and $M'_s$ are $A$-submodules of $\mathcal P_B(k,n)$ and $\operatorname{rowAct}_{G_s}(M_s)\subseteq M'_s$ for every $s\in S$, then
+\[
+\operatorname{blockAct}_G\bigl(\operatorname{tensorLat}_A^B(M)\bigr)
+\subseteq
+\operatorname{tensorLat}_A^B(M').
+\]

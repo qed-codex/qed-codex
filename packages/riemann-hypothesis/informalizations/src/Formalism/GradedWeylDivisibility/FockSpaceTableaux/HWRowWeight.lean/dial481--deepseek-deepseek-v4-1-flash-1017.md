@@ -1,138 +1,95 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/FockSpaceTableaux/HWRowWeight.lean"
-declarations: ["Formalism.GradedWeylDivisibility.hwrowExtNu", "Formalism.GradedWeylDivisibility.extNu_anti", "Formalism.GradedWeylDivisibility.highestWeightVectorRowWeight"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "6189f34e53c0573e3a357acf75debbd0fb3919fc730f6730c632478aa7ca77a9", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 4, "undecided": 0, "verified": 3, "wrong": 1}
 ---
 
-# Setting
+# Mathematical Exposition
 
-All declarations live in the namespace `Formalism.GradedWeylDivisibility`. The file opens `MvPolynomial`. There are no module-level ambient variables or assumptions: each declaration introduces its own parameters. Natural-number subtraction is truncated subtraction. The listed declarations are not marked noncomputable. The proposition used in D4, `HWRowWeight`, quantifies over a commutative ring whose underlying type lies in `Type` (universe 0), not in an arbitrary universe.
+The main result is the highest-weight vector row-weight theorem: for every commutative ring, every pair of natural numbers \(r,n\) with \(n\le r\), and every antitone sequence \(\nu\) of length \(n\), the associated highest-weight polynomial is weighted homogeneous under the row weighting, with weight equal to the row weight vector of \(\nu\). The central idea is to extend \(\nu\) by zero, express the row weight vector as a telescoping sum of successive differences of that extension, and then match those differences with powers of known homogeneous row-minor polynomials.
 
-# D1. `Formalism.GradedWeylDivisibility.hwrowExtNu`
+Throughout, for \(n\in\mathbb N\) we regard an element of \(\{0,\ldots,n-1\}\) as an index in the natural order. A sequence \(\nu:\{0,\ldots,n-1\}\to\mathbb N\) is antitone if \(i\le j\) implies \(\nu(j)\le\nu(i)\).
 
-This is a definition. For a natural number $n$, a function $\nu:\operatorname{Fin} n\to\mathbb N$, and a natural number $i$, it defines a natural number
-
-$$
-\operatorname{hwrowExtNu}(\nu,i)=
+<!-- lean: Formalism.GradedWeylDivisibility.hwrowExtNu -->
+**Definition 1 (Zero extension).** For \(n\in\mathbb N\) and \(\nu:\{0,\ldots,n-1\}\to\mathbb N\), define \(\tilde\nu:\mathbb N\to\mathbb N\) by
+\[
+\tilde\nu_i=
 \begin{cases}
-\nu(\langle i,h\rangle), & \text{if }h:i<n,\\
-0, & \text{if }i\ge n.
+\nu(i), & i<n,\\
+0, & i\ge n.
 \end{cases}
-$$
+\]
+Thus \(\tilde\nu\) is the extension of \(\nu\) by zero beyond its original length.
 
-Thus it is the extension of $\nu$ to all natural indices by setting values at indices outside $\{0,\dots,n-1\}$ equal to $0$.
+<!-- lean: Formalism.GradedWeylDivisibility.extNu_anti -->
+**Lemma 2 (Antitonicity of the zero extension).** If \(\nu\) is antitone, then \(\tilde\nu\) is antitone on \(\mathbb N\): whenever \(i\le j\), one has \(\tilde\nu_j\le\tilde\nu_i\).
 
-Parameters: $n$ is implicit; $\nu$ and $i$ are explicit.
+**Proof.** Fix \(i\le j\). If \(j<n\), then also \(i<n\), and the inequality is exactly the antitonicity of \(\nu\). If \(j\ge n\), then \(\tilde\nu_j=0\), so \(\tilde\nu_j\le\tilde\nu_i\) is immediate because values lie in \(\mathbb N\). \(\square\)
 
-# D2. `Formalism.GradedWeylDivisibility.extNu_anti`
-
-Statement: Let $n\in\mathbb N$, let $\nu:\operatorname{Fin} n\to\mathbb N$, assume $\nu$ is antitone, let $i,j\in\mathbb N$, and assume $i\le j$. Then
-
-$$
-\operatorname{hwrowExtNu}(\nu,j)\le \operatorname{hwrowExtNu}(\nu,i).
-$$
-
-In other words, the zero-extension by zero of an antitone function remains nonincreasing on all natural numbers.
-
-Proof: Unfold the definition of `hwrowExtNu`. If $j<n$, then $i<n$, so both indices are in the domain of $\nu$; rewriting the two defining conditionals reduces the goal to the antitone inequality for the corresponding elements of $\operatorname{Fin} n$, using $i\le j$. If $j\ge n$, then the left side is $0$, and the goal follows from $0\le \operatorname{hwrowExtNu}(\nu,i)$. The proof uses the standard facts that $i<j$ and $j<n$ imply $i<n$, the comparison of `Fin` elements induced by natural-number comparison, and the trivial lower bound $0\le m$ for natural numbers.
-
-# D3. `Formalism.GradedWeylDivisibility.sum_range_tsub_from`
-
-Statement: Let $g:\mathbb N\to\mathbb N$ be a function satisfying
-
-$$
-i\le j \implies g(j)\le g(i)
-$$
-
-for all $i,j\in\mathbb N$, so $g$ is nonincreasing. Let $a\in\mathbb N$. Then for every $m\in\mathbb N$,
-
-$$
-\sum_{i=0}^{m-1}
+<!-- lean: Formalism.GradedWeylDivisibility.sum_range_tsub_from -->
+**Lemma 3 (Telescoping from a lower cutoff).** Let \(g:\mathbb N\to\mathbb N\) be antitone. For all \(p,M\in\mathbb N\),
+\[
+\sum_{i=0}^{M-1}
 \begin{cases}
-g(i)-g(i+1), & \text{if }a\le i,\\
-0, & \text{if }a>i,
+g(i)-g(i+1), & p\le i,\\
+0, & p>i,
 \end{cases}
 =
 \begin{cases}
-g(a)-g(m), & \text{if }a<m,\\
-0, & \text{if }a\ge m.
+g(p)-g(M), & p<M,\\
+0, & p\ge M.
 \end{cases}
-$$
+\]
+Here subtraction is natural subtraction; since \(g\) is antitone, each displayed difference is the usual nonnegative difference.
 
-Here subtraction is natural-number truncated subtraction.
+**Proof.** Induct on \(M\). The case \(M=0\) is the empty sum. For the step from \(M\) to \(M+1\), add the new term for \(i=M\). If \(p<M\), the induction hypothesis gives \(g(p)-g(M)\), and the new term is \(g(M)-g(M+1)\); since \(g(M+1)\le g(M)\le g(p)\), these add to \(g(p)-g(M+1)\). If \(p=M\), the old sum is \(0\) and the new term is \(g(M)-g(M+1)\), which is the required value for cutoff \(p<M+1\). If \(p>M\), both the old formula and the new term vanish, while \(p<M+1\) is false. \(\square\)
 
-Proof: Induct on $m$. For $m=0$, the sum over the empty range is $0$, and the right-hand side is also $0$ because $a<0$ is false. For the successor step, rewrite the sum over the range $m+1$ as the sum over the range $m$ plus the term at $i=m$, then apply the induction hypothesis. Let $h_1$ be the inequality $g(m+1)\le g(m)$, obtained from monotonicity. Split into the three cases $a<m$, $a=m$, and $a>m$. In the first case use monotonicity on $a\le m$ to combine the truncated subtractions; in the second case the extra term is $g(m)-g(m+1)$ and the condition simplifies directly; in the third case all relevant conditionals are false. The final arithmetic in each case is by natural-number inequalities and truncated subtraction.
-
-# D4. `Formalism.GradedWeylDivisibility.highestWeightVectorRowWeight`
-
-Statement: This theorem proves the proposition `HWRowWeight`. Expanded, it says: for every commutative ring $R$ whose underlying type is in `Type` (universe 0), for every $r,n\in\mathbb N$, every hypothesis $h_n:n\le r$, every function $\nu:\operatorname{Fin} n\to\mathbb N$, if $\nu$ is antitone, then the polynomial `hw R h_n ν` is weighted homogeneous with respect to the row-weight function `rowW r n` and the weight vector `rowNu (r:=r) ν`. Equivalently,
-
-$$
-\operatorname{IsWeightedHomogeneous}
-\bigl(\operatorname{rowW} r n\bigr)
-\bigl(\operatorname{hw} R h_n \nu\bigr)
-\bigl(\operatorname{rowNu}_{r}(\nu)\bigr).
-$$
-
-There are no additional hypotheses beyond those in `HWRowWeight`.
-
-Proof outline: The proof introduces $R$, $r$, $n$, $h_n$, $\nu$, and the antitonicity hypothesis. It first records, using D2, that the zero-extension `hwrowExtNu ν` is nonincreasing: for $i\le j$,
-
-$$
-\operatorname{hwrowExtNu}(\nu,j)\le \operatorname{hwrowExtNu}(\nu,i).
-$$
-
-It then establishes the key equality of weight vectors
-
-$$
-\operatorname{rowNu}_{r}(\nu)
+We now state the main theorem. Let \(R[x_{a,j} : 0\le a<r,\ 0\le j<n]\) be the polynomial ring in \(r n\) variables over a commutative ring \(R\), and let \(W_{r,n}\) denote the row weight map assigning to each variable \(x_{a,j}\) the \(a\)-th standard basis vector \(e_a\in\mathbb N^r\). For an antitone \(\nu\) of length \(n\), let \(\rho_r(\nu)\in\mathbb N^r\) be its row weight vector, namely the zero extension of \(\nu\) to \(r\) coordinates:
+\[
+\rho_r(\nu)_a=\tilde\nu_a,\qquad a=0,\ldots,r-1.
+\]
+For \(k\le r\) and \(k\le n\), let \(P_{R,k}=\det(x_{p,q})_{0\le p,q<k}\) denote the leading principal \(k\times k\) minor over \(R\). The row-minor homogeneity input used below says that whenever \(1\le k\le r\) and \(1\le k\le n\), the polynomial \(P_{R,k}\) is weighted homogeneous under \(W_{r,n}\) with weight \(\mathbf 1_k\), where
+\[
+(\mathbf 1_k)_a=
+\begin{cases}
+1, & a<k,\\
+0, & a\ge k.
+\end{cases}
+\]
+For \(0\le s<n\), put \(\eta_s=\tilde\nu_{s+1}\). The highest-weight polynomial associated to \(\nu\) is
+\[
+H_{R,r,n,\nu}
 =
-\sum_{s:\operatorname{Fin} n}
-\bigl(\nu(s)-\operatorname{nuNext}\nu(s)\bigr)
-\cdot
-\mathbf 1_{\{\,b:\operatorname{Fin} r\mid b<s+1\,\}},
-$$
+\prod_{s=0}^{n-1} P_{R,s+1}^{\,\nu_s-\eta_s}.
+\]
+Antitonicity of \(\nu\) ensures that \(\eta_s\le\nu_s\), so the exponents are the usual differences.
 
-as functions $\operatorname{Fin} r\to\mathbb N$. This is checked pointwise. For a fixed $a:\operatorname{Fin} r$, the summand at $s$ rewrites as
+<!-- lean: Formalism.GradedWeylDivisibility.highestWeightVectorRowWeight -->
+**Theorem 4 (Highest-weight vector has row weight).** For every commutative ring \(R\), every \(r,n\in\mathbb N\) with \(n\le r\), and every antitone \(\nu:\{0,\ldots,n-1\}\to\mathbb N\), the highest-weight polynomial \(H_{R,r,n,\nu}\) is weighted homogeneous under the row weight map \(W_{r,n}\) with weight \(\rho_r(\nu)\). Equivalently, the row-weight homogeneity assertion holds for all such data.
 
-$$
+**Proof.** Fix \(R,r,n,\nu\) with \(n\le r\) and \(\nu\) antitone. Let \(\tilde\nu\) be the zero extension of \(\nu\). By Lemma 2, \(\tilde\nu\) is antitone. Set \(\eta_s=\tilde\nu_{s+1}\) for \(0\le s<n\). We first prove the row-weight identity
+\[
+\rho_r(\nu)
+=
+\sum_{s=0}^{n-1} (\nu_s-\eta_s)\,\mathbf 1_{s+1}.
+\]
+Fix a coordinate \(a\in\{0,\ldots,r-1\}\). Since \(\mathbf 1_{s+1}\) is \(1\) exactly when \(a<s+1\), equivalently \(a\le s\), the \(a\)-th coordinate of the right-hand side is
+\[
+\sum_{s=0}^{n-1}
 \begin{cases}
-\operatorname{hwrowExtNu}(\nu,s)-\operatorname{hwrowExtNu}(\nu,s+1),
-& \text{if }a\le s,\\
-0, & \text{if }a>s.
+\tilde\nu_s-\tilde\nu_{s+1}, & a\le s,\\
+0, & a>s.
 \end{cases}
-$$
+\]
+Applying Lemma 3 to \(g=\tilde\nu\), lower cutoff \(p=a\), and upper bound \(M=n\), this sum equals \(\tilde\nu_a-\tilde\nu_n\) when \(a<n\), and \(0\) when \(a\ge n\). Since \(\tilde\nu_n=0\), it equals \(\tilde\nu_a\) when \(a<n\), and \(0\) when \(a\ge n\). This is precisely \(\rho_r(\nu)_a\). Thus the row-weight identity holds.
 
-Changing the sum over $s:\operatorname{Fin} n$ to a sum over $i=0,\dots,n-1$ and applying D3 to $g=\operatorname{hwrowExtNu}(\nu)$ and $a=a$ gives
-
-$$
-\begin{cases}
-\operatorname{hwrowExtNu}(\nu,a)-\operatorname{hwrowExtNu}(\nu,n),
-& \text{if }a<n,\\
-0, & \text{if }a\ge n.
-\end{cases}
-$$
-
-Since $\operatorname{hwrowExtNu}(\nu,n)=0$, this is exactly $\operatorname{rowNu}_{r}(\nu)(a)$.
-
-Finally, the definition of `hw` writes it as a product over $s:\operatorname{Fin} n$ of powers
-
-$$
-\operatorname{lpMinor}(s+1)^{\nu(s)-\operatorname{nuNext}\nu(s)}.
-$$
-
-The reference theorem `lpMinor_rowHom` says each factor $\operatorname{lpMinor}(s+1)$ is weighted homogeneous with weight the indicator function $b\mapsto 1$ for $b<s+1$ and $0$ otherwise. An auxiliary lemma proved in the module shows that if a polynomial is weighted homogeneous of weight $m$, then its $k$-th power is weighted homogeneous of weight $k\cdot m$; this is proved by induction on $k$, with the base case using the constant polynomial $1$ of weight $0$ and the successor case using closure under multiplication. Therefore each power has weight
-
-$$
-\bigl(\nu(s)-\operatorname{nuNext}\nu(s)\bigr)
-\cdot
-\mathbf 1_{\{\,b:\operatorname{Fin} r\mid b<s+1\,\}}.
-$$
-
-Weighted homogeneity is closed under finite products, so the product `hw` has weight equal to the sum of these weights. The previously established key equality identifies that sum with `rowNu (r:=r) ν`. Hence `hw R h_n ν` is weighted homogeneous with the required row weight.
+Next, for each \(s=0,\ldots,n-1\), we have \(s<n\) and \(n\le r\), so \(1\le s+1\le r\) and \(1\le s+1\le n\). Hence the row-minor homogeneity input applies to \(P_{R,s+1}\), giving that \(P_{R,s+1}\) is weighted homogeneous with weight \(\mathbf 1_{s+1}\). The elementary power rule for weighted homogeneous polynomials says that if a polynomial has weight \(w\), then its \(k\)-th power has weight \(k w\); here \(k=\nu_s-\eta_s\). Therefore \(P_{R,s+1}^{\,\nu_s-\eta_s}\) has weight \((\nu_s-\eta_s)\mathbf 1_{s+1}\). The finite product rule for weighted homogeneous polynomials says that the weight of a product is the sum of the weights of its factors. Consequently \(H_{R,r,n,\nu}\) has weight
+\[
+\sum_{s=0}^{n-1} (\nu_s-\eta_s)\mathbf 1_{s+1},
+\]
+which by the row-weight identity is \(\rho_r(\nu)\). Thus \(H_{R,r,n,\nu}\) is weighted homogeneous with weight \(\rho_r(\nu)\), as required. \(\square\)

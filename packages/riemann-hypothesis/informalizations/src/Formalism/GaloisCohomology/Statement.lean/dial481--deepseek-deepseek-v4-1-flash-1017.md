@@ -1,232 +1,328 @@
 ---
 module: "src/Formalism/GaloisCohomology/Statement.lean"
-declarations: ["Formalism.GaloisCohomology.scalRep", "Formalism.GaloisCohomology.scalRep_apply", "Formalism.GaloisCohomology.InfUnram"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "a7214135816ec587dd039eee358248181ce469b114030fc2fe5a0f36da4ff63b", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 39, "undecided": 34, "verified": 3, "wrong": 2}
 ---
 
-# Setting
-
-This is a noncomputable module in the namespace `Formalism.GaloisCohomology`. It opens `NumberField`, `IsDedekindDomain`, `Representation`, `ReciprocityTheory.Gal`, and `Formalism.ConjugateSelfDual`. Throughout, $\mathbb Z_l$ denotes the $l$-adic integers, $\mathbb Q_l$ the $l$-adic rationals, $\mathcal O_F$ the ring of integers of $F$, and $\operatorname{HeightOneSpectrum}(\mathcal O_F)$ the height-one prime spectrum. The names `G`, `GS`, `toGS`, `Dec`, `Ine`, `H0`, `H1`, `H2`, `Sha1`, `Sha2`, `resH1`, `resH2`, `locFam`, `continuous_locFam`, `ContAction`, and `H1ur` refer to the corresponding declarations in the reference material.
-
-The module has a coefficient section with an explicit natural number $l$ and an implicit assumption that $l$ is prime. In that section, $QZ_l$ is the quotient $\mathbb Q_l/\mathbb Z_l$, equipped with additive commutative group, $\mathbb Z_l$-module, topological space, discrete topology, and topological additive group structures.
-
-There is a “Field” section with ambient variables $F$ and $\Omega$, both types in `Type` (universe $0$), assumptions that $F$ is a field and a number field, that $\Omega$ is a field and an $F$-algebra, that $\Omega$ is an algebraic closure relative to $F$, and an explicit natural $l$ with an implicit prime assumption. Individual declarations in this section use only the assumptions needed by their types; in particular, the number-field and algebraic-closure assumptions are not used by several early definitions.
-
-There is a “Sel” section with ambient variables $F,\Omega,R,M$, all in `Type` (universe $0$), assumptions that $F$ is a field and a number field, $\Omega$ is a field and an $F$-algebra, $R$ is a commutative ring, $M$ is an additive commutative group and an $R$-module with a topology making it a topological additive group and with continuous constant scalar multiplication. The number-field assumption is used in some, but not all, definitions in this section.
-
-The closed propositions below quantify explicitly over all relevant types and assumptions. All lengths are taken in $\mathbb N_\infty$, the extended natural numbers.
-
----
-
-## D1. `Formalism.GaloisCohomology.ZlSub`
-
-For an explicit natural number $l$ with the implicit assumption that $l$ is prime, `ZlSub l` is the $\mathbb Z_l$-submodule of $\mathbb Q_l$ equal to the range of the canonical linear map $\mathbb Z_l \to \mathbb Q_l$. This is an abbreviation.
-
-## D2. `Formalism.GaloisCohomology.QZ`
-
-For an explicit natural number $l$ with the implicit assumption that $l$ is prime, `QZ l` is the quotient type $\mathbb Q_l / \text{ZlSub}(l)$. This is a definition.
-
-## D3. `Formalism.GaloisCohomology.instAddCommGroupQZ`
-
-For each $l$ with the prime assumption, this instance gives `QZ l` the structure of an additive commutative group. The proof transports the additive commutative group structure from the quotient $\mathbb Q_l / \text{ZlSub}(l)$, using that `QZ l` is definitionally that quotient.
-
-## D4. `Formalism.GaloisCohomology.instModulePadicIntQZ`
-
-For each $l$ with the prime assumption, this instance gives `QZ l` the structure of a module over $\mathbb Z_l$. The proof again transports the quotient module structure from $\mathbb Q_l / \text{ZlSub}(l)$.
-
-## D5. `Formalism.GaloisCohomology.instTopologicalSpaceQZ`
-
-For each $l$ with the prime assumption, this instance puts the bottom topology on `QZ l`.
-
-## D6. `Formalism.GaloisCohomology.instDiscreteTopologyQZ`
-
-For each $l$ with the prime assumption, this instance states that the topology from D5 is the discrete topology. The proof is by reflexivity, since the topology was defined to be the bottom topology.
-
-## D7. `Formalism.GaloisCohomology.instIsTopologicalAddGroupQZ`
-
-For each $l$ with the prime assumption, this instance makes `QZ l` a topological additive group. Continuity of addition and of negation both follow from the discrete topology.
-
-## D8. `Formalism.GaloisCohomology.QZ.mk`
-
-For an explicit $l$ with the prime assumption and an explicit element $x:\mathbb Q_l$, `QZ.mk l x` is the class of $x$ in the quotient $QZ_l=\mathbb Q_l/\text{ZlSub}(l)$. It is the quotient projection.
-
-## D9. `Formalism.GaloisCohomology.scalRep`
-
-The parameters are an implicit universe-polymorphic commutative ring $R$, an implicit universe-polymorphic group $\Gamma$, an explicit universe-polymorphic type $M$ with an additive commutative group structure and an $R$-module structure, and an explicit multiplicative homomorphism $\psi:\Gamma\to R^\times$. The result is a representation of $\Gamma$ on $M$ over $R$. The action of $g:\Gamma$ on $m:M$ is scalar multiplication of $m$ by the underlying element of $\psi(g)$ in $R$. The proof that the identity acts as the identity is by extensionality and simplification; multiplicativity is proved by extensionality, unfolding the action, and using multiplication in $R^\times$, `mul_smul`, and commutativity of scalar multiplication.
-
-## D10. `Formalism.GaloisCohomology.scalRep_apply`
-
-With the same parameters as D9, plus explicit $g:\Gamma$ and $m:M$, the theorem states that the action of `scalRep M ψ` at $g$ on $m$ is exactly scalar multiplication of $m$ by the underlying element of $\psi(g)$ in $R$. The proof is by reflexivity.
-
-## D11. `Formalism.GaloisCohomology.Above`
-
-For an explicit type $F$ with an implicit assumption that $F$ is a field, and an explicit natural number $l$, `Above F l` is the set of height-one primes $v$ of $\mathcal O_F$ such that the image of the natural number $l$ in $\mathcal O_F$ belongs to the ideal $v.\mathrm{asIdeal}$. The ambient number-field assumption from the Field section is not used by this definition.
-
-## D12. `Formalism.GaloisCohomology.LData`
-
-The parameters are explicit types $F$ and $\Omega$, implicit assumptions that $F$ is a field, $\Omega$ is a field and an $F$-algebra, an explicit natural number $l$, and an implicit assumption that $l$ is prime. The ambient number-field and algebraic-closure assumptions are in scope but are not used by the fields of this structure.
-
-The structure has the following fields, in order:
-
-1. `S`: a finite set of height-one primes of $\mathcal O_F$, i.e. an element of $\operatorname{Finset}(\operatorname{HeightOneSpectrum}(\mathcal O_F))$.
-2. `hS`: an equality of sets saying that the underlying set of `S` is exactly `Above F l`.
-3. `A`: a function from the finite set `S` to valuation subrings of $\Omega$.
-4. `hA`: for every $v\in S$, the valuation subring `A v` lies over the height-one prime corresponding to $v$, i.e. `IsPlaceOver (A v) v`.
-5. `chi`: a multiplicative homomorphism from the quotient group $GS_\Omega(S)$ to the units of $\mathbb Z_l$.
-6. `hchi`: the composition of `chi` with the quotient map `toGS` equals the cyclotomic character `cycZ F Ω l`.
-
-## D13. `Formalism.GaloisCohomology.qzTw`
-
-The parameters are implicit $F,\Omega,l$ with the field and algebra assumptions and the prime assumption on $l$, an explicit datum $D:\mathrm{LData}(F,\Omega,l)$, and an explicit integer $e$. The result is a representation of $GS_\Omega(D.S)$ on $QZ_l$ over $\mathbb Z_l$, obtained by applying `scalRep` to the character $D.\mathrm{chi}^{-e}$, i.e. the integer power of the character by $-e$.
-
-## D14. `Formalism.GaloisCohomology.zlTw`
-
-The parameters are the same as D13, with an explicit integer $n$. The result is a representation of $GS_\Omega(D.S)$ on $\mathbb Z_l$ over $\mathbb Z_l$, obtained by applying `scalRep` to the character $D.\mathrm{chi}^n$.
-
-## D15. `Formalism.GaloisCohomology.Sha`
-
-With the same parameters as D13, plus explicit $D$ and $e$, `Sha D e` is the $\mathbb Z_l$-submodule of $H^1(\mathrm{qzTw}(D,e))$ defined as `Sha1` for the representation `qzTw D e`, the local family `locFam D.S D.A`, and the continuity proof `continuous_locFam D.S D.A`. Equivalently, it is the intersection over $v\in D.S$ of the kernels of the local restriction maps determined by `locFam`.
-
-## D16. `Formalism.GaloisCohomology.shaLen`
-
-With the same parameters as D13 and explicit $D,e$, `shaLen D e` is the $\mathbb Z_l$-module length of `Sha D e`, valued in $\mathbb N_\infty$.
-
-## D17. `Formalism.GaloisCohomology.VLen`
-
-With the same parameters as D13 and explicit $D,e$, `VLen D e` is the $\mathbb Z_l$-module length of $H^2(\mathrm{zlTw}(D,e+1))$, valued in $\mathbb N_\infty$.
-
-## D18. `Formalism.GaloisCohomology.Sha2Zl`
-
-With the same parameters as D13 and explicit $D,e$, `Sha2Zl D e` is the $\mathbb Z_l$-submodule of $H^2(\mathrm{zlTw}(D,e+1))$ defined as `Sha2` for the representation `zlTw D (e+1)`, the local family `locFam D.S D.A`, and the continuity proof `continuous_locFam D.S D.A`.
-
-## D19. `Formalism.GaloisCohomology.localH2`
-
-With the same parameters as D13 and explicit $D,e$, `localH2 D e` is a $\mathbb Z_l$-linear map from $H^2(\mathrm{zlTw}(D,e+1))$ to the product over $v:D.S$ of $H^2((\mathrm{zlTw}(D,e+1))$ restricted along `locFam D.S D.A v`). Componentwise, it is `resH2` for `zlTw D (e+1)` along the local map `locFam D.S D.A v`, with continuity `continuous_locFam D.S D.A v`.
-
-## D20. `Formalism.GaloisCohomology.sumLocalH0TwistLength`
-
-With the same parameters as D13 and explicit $D,e$, this is the finite sum over $v:D.S$ of the $\mathbb Z_l$-module length of $H^0((\mathrm{qzTw}(D,e))$ restricted along `locFam D.S D.A v`), valued in $\mathbb N_\infty$.
-
-## D21. `Formalism.GaloisCohomology.PTCase`
-
-The parameters are an explicit type $F$, implicit assumptions that $F$ is a field and a number field, and an explicit natural number $l$. There is no prime assumption on $l$. The proposition `PTCase F l` is $l\neq 2$ or the number of real infinite places of $F$ is zero.
-
-## D22. `Formalism.GaloisCohomology.PTCokerAt`
-
-The parameters are implicit $F,\Omega,l$, assumptions that $F$ is a field and a number field, $\Omega$ is a field and an $F$-algebra, an implicit prime assumption on $l$, and explicit $D:\mathrm{LData}(F,\Omega,l)$ and $e:\mathbb Z$. The proposition `PTCokerAt D e` says: assuming `PTCase F l`, the $\mathbb Z_l$-module length of the quotient of the product module $\prod_{v:D.S} H^2((\mathrm{zlTw}(D,e+1))$ restricted along `locFam D.S D.A v`) by the range of `localH2 D e` is equal to the $\mathbb Z_l$-module length of $H^0(\mathrm{qzTw}(D,e))$.
-
-## D23. `Formalism.GaloisCohomology.PTShaAt`
-
-With the same parameters and assumptions as D22, `PTShaAt D e` says: assuming `PTCase F l`, the $\mathbb Z_l$-module length of `Sha2Zl D e` is equal to `shaLen D e`.
-
-## D24. `Formalism.GaloisCohomology.TateLocalDualityH2AtPlaces`
-
-The parameters are implicit $F,\Omega,l$ with field and algebra assumptions and the prime assumption on $l$, and explicit $D,e$. The proposition `TateLocalDualityH2AtPlaces D e` says: for every $v:D.S$, the $\mathbb Z_l$-module length of $H^2((\mathrm{zlTw}(D,e+1))$ restricted along `locFam D.S D.A v`) is equal to the $\mathbb Z_l$-module length of $H^0((\mathrm{qzTw}(D,e))$ restricted along `locFam D.S D.A v`).
-
-## D25. `Formalism.GaloisCohomology.PTCoker`
-
-This is the closed proposition: for all types $F,\Omega$, with assumptions that $F$ is a field and a number field, $\Omega$ is a field and an $F$-algebra, and $\Omega$ is an algebraic closure relative to $F$, for all natural $l$ with $l$ prime, for all $D:\mathrm{LData}(F,\Omega,l)$ and $e:\mathbb Z$, the proposition `PTCokerAt D e` holds.
-
-## D26. `Formalism.GaloisCohomology.PTSha`
-
-This is the closed proposition: for all $F,\Omega$ with the same assumptions as D25, all prime $l$, all $D:\mathrm{LData}(F,\Omega,l)$ and $e:\mathbb Z$, the proposition `PTShaAt D e` holds.
-
-## D27. `Formalism.GaloisCohomology.TateLocalDualityH2Hypothesis`
-
-This is the closed proposition: for all $F,\Omega$ with the same assumptions as D25, all prime $l$, all $D:\mathrm{LData}(F,\Omega,l)$ and $e:\mathbb Z$, the proposition `TateLocalDualityH2AtPlaces D e` holds.
-
-## D28. `Formalism.GaloisCohomology.LDataExists`
-
-This is the closed proposition: for all types $F,\Omega$, with assumptions that $F$ is a field and a number field, $\Omega$ is a field and an $F$-algebra, and $\Omega$ is an algebraic closure relative to $F$, and for all natural $l$ with $l$ prime, the type $\mathrm{LData}(F,\Omega,l)$ is nonempty.
-
-## D29. `Formalism.GaloisCohomology.Indep`
-
-This is the closed proposition: for all $F,\Omega$ with the same assumptions as D25, all prime $l$, all $D,D':\mathrm{LData}(F,\Omega,l)$, and all $e:\mathbb Z$, the following conjunction holds:
-
-$$
-\mathrm{shaLen}(D,e)=\mathrm{shaLen}(D',e),
-$$
-
-$$
-\mathrm{VLen}(D,e)=\mathrm{VLen}(D',e),
-$$
-
-and
-
-$$
-\mathrm{sumLocalH0TwistLength}(D,e)=\mathrm{sumLocalH0TwistLength}(D',e).
-$$
-
-## D30. `Formalism.GaloisCohomology.ContTw`
-
-This is the closed proposition: for all $F,\Omega$ with the same assumptions as D25, all prime $l$, all $D:\mathrm{LData}(F,\Omega,l)$, and all $e:\mathbb Z$, both `ContAction (qzTw D e)` and `ContAction (zlTw D e)` hold. Here `ContAction` means that the action map of the representation is continuous.
-
-## D31. `Formalism.GaloisCohomology.GlobalH0TwistFiniteLength`
-
-This is the closed proposition: for all $F,\Omega$ with the same assumptions as D25, all prime $l$, all $D:\mathrm{LData}(F,\Omega,l)$, and all $e:\mathbb Z$, if $e\neq 0$, then the $\mathbb Z_l$-module length of $H^0(\mathrm{qzTw}(D,e))$ is strictly less than $\top$ in $\mathbb N_\infty$, i.e. is finite.
-
-## D32. `Formalism.GaloisCohomology.LocalH0TwistFiniteLength`
-
-This is the closed proposition: for all $F,\Omega$ with the same assumptions as D25, all prime $l$, all $D:\mathrm{LData}(F,\Omega,l)$, and all $e:\mathbb Z$, if $e\neq 0$, then for every $v:D.S$, the $\mathbb Z_l$-module length of $H^0((\mathrm{qzTw}(D,e))$ restricted along `locFam D.S D.A v`) is strictly less than $\top$ in $\mathbb N_\infty$.
-
-## D33. `Formalism.GaloisCohomology.VFormula`
-
-This is the closed proposition: for all $F,\Omega$ with the same assumptions as D25, all prime $l$, all $D:\mathrm{LData}(F,\Omega,l)$, and all $e:\mathbb Z$, if `PTCase F l`, `PTCokerAt D e`, `PTShaAt D e`, and `TateLocalDualityH2AtPlaces D e` all hold, then in $\mathbb N_\infty$,
-
-$$
-\mathrm{VLen}(D,e)+\ell\bigl(H^0(\mathrm{qzTw}(D,e))\bigr)
+# Mathematical Exposition
+
+The module sets up the coefficient module \(\mathcal Q_\ell=\mathbb Q_\ell/\mathbb Z_\ell\) with its discrete topology, scalar twist representations, local data at the finite places above a prime \(\ell\), the corresponding Tate–Shafarevich and Selmer constructions, and a cohomological length formula. Aside from these definitions, the typeclass instances on \(\mathcal Q_\ell\), and the definitional action formula for scalar representations, this file only states the cohomological hypotheses and target statements as formal propositions without proving them. The central global statement is the proposition \(\operatorname{VFormula}\), which asserts an Euler-characteristic-type identity
+\[
+\operatorname{VLen}(D,e)+\operatorname{len}_{\mathbb Z_\ell}\big(H^0(\rho^q_{D,e})\big)
 =
-\mathrm{shaLen}(D,e)+\mathrm{sumLocalH0TwistLength}(D,e),
-$$
+\operatorname{shaLen}(D,e)+\operatorname{sumLocalH0TwistLength}(D,e)
+\]
+under a parity condition on \(\ell\) and real places, a cokernel-length condition, a Sha-length condition, and local Tate duality in degree two. The other main statement is \(\operatorname{InfUnram}\), describing the image of the restriction map from \(G_S\)-cohomology to \(G\)-cohomology by vanishing on inertia at places outside \(S\).
 
-where $\ell$ denotes $\mathbb Z_l$-module length.
+## Coefficients and scalar representations
 
-## D34. `Formalism.GaloisCohomology.Places`
+<!-- lean: Formalism.GaloisCohomology.ZlSub -->
+**Definition (Embedded \(\ell\)-adic integers).** Let \(\ell\) be a prime. Let \(\mathfrak z_\ell\subset\mathbb Q_\ell\) be the image of the natural inclusion \(\mathbb Z_\ell\to\mathbb Q_\ell\), regarded as a \(\mathbb Z_\ell\)-submodule.
 
-For explicit types $F,\Omega$, with implicit assumptions that $F$ is a field, $\Omega$ is a field and an $F$-algebra, `Places F Ω` is the subtype of functions
+<!-- lean: Formalism.GaloisCohomology.QZ -->
+**Definition (The quotient coefficient module).** Set
+\[
+\mathcal Q_\ell=\mathbb Q_\ell/\mathfrak z_\ell.
+\]
 
-$$
-A:\operatorname{HeightOneSpectrum}(\mathcal O_F)\to \operatorname{ValuationSubring}(\Omega)
-$$
+<!-- lean: Formalism.GaloisCohomology.QZ.mk -->
+**Definition (Quotient class).** For \(x\in\mathbb Q_\ell\), let \(q_\ell(x)\) denote its class in \(\mathcal Q_\ell\).
 
-such that for every height-one prime $v$, the valuation subring $A(v)$ lies over $v$, i.e. `IsPlaceOver (A v) v`. In the Sel section $F$ is also assumed to be a number field, but this definition itself uses only the field and algebra assumptions.
+<!-- lean: Formalism.GaloisCohomology.instAddCommGroupQZ -->
+**Instance (Additive group).** The quotient \(\mathcal Q_\ell\) carries the additive commutative group structure inherited from \(\mathbb Q_\ell\).
 
-## D35. `Formalism.GaloisCohomology.unrAt`
+<!-- lean: Formalism.GaloisCohomology.instModulePadicIntQZ -->
+**Instance (Module structure).** The quotient \(\mathcal Q_\ell\) carries the \(\mathbb Z_\ell\)-module structure inherited from \(\mathbb Q_\ell\).
 
-The parameters are implicit $F,\Omega,R,M$ with assumptions that $F$ is a field and a number field, $\Omega$ is a field and an $F$-algebra, $R$ is a commutative ring, $M$ is an additive commutative group and an $R$-module with a topology making it a topological additive group and with continuous constant scalar multiplication. There are explicit $\rho:\operatorname{Representation}(R,G(F,\Omega),M)$ and $A:\operatorname{ValuationSubring}(\Omega)$. The result is an $R$-submodule of $H^1(\rho$ restricted to `Dec A`). It is defined as `H1ur` for the restricted representation $\rho\circ \mathrm{Dec}(A)$ and the subgroup $(\mathrm{Ine}(A)).\mathrm{subgroupOf}(\mathrm{Dec}(A))$. The number-field assumption is used because `Ine A` requires it.
+<!-- lean: Formalism.GaloisCohomology.instTopologicalSpaceQZ -->
+**Instance (Topology).** The quotient \(\mathcal Q_\ell\) is equipped with the discrete topology.
 
-## D36. `Formalism.GaloisCohomology.SelAll`
+<!-- lean: Formalism.GaloisCohomology.instDiscreteTopologyQZ -->
+**Lemma (Discreteness).** The topology on \(\mathcal Q_\ell\) is discrete.
 
-The parameters are implicit $F,\Omega,R,M$ with assumptions that $F$ is a field, $\Omega$ is a field and an $F$-algebra, $R$ is a commutative ring, $M$ is an additive commutative group and an $R$-module with a topology making it a topological additive group and with continuous constant scalar multiplication. There are explicit $\rho:\operatorname{Representation}(R,G(F,\Omega),M)$, $A:\mathrm{Places}(F,\Omega)$, and a family $L$ assigning to each height-one prime $v$ an $R$-submodule of $H^1(\rho$ restricted to `Dec (A v)`). The result is the $R$-submodule of $H^1(\rho)$ defined by `Sel` with the family of maps $v\mapsto$ the inclusion of `Dec (A v)` into $G(F,\Omega)$, using that subtype inclusion is continuous. The number-field assumption is not used by this definition.
+<!-- lean: Formalism.GaloisCohomology.instIsTopologicalAddGroupQZ -->
+**Lemma (Topological additive group).** With the discrete topology, \(\mathcal Q_\ell\) is a topological additive group.
 
-## D37. `Formalism.GaloisCohomology.bkCond`
+<!-- lean: Formalism.GaloisCohomology.scalRep -->
+**Definition (Scalar representation).** Let \(R\) be a commutative ring, let \(\Gamma\) be a group, let \(W\) be an \(R\)-module, and let \(\psi:\Gamma\to R^\times\) be a character. The associated scalar representation of \(\Gamma\) on \(W\) is defined by
+\[
+g\cdot w=\psi(g)w
+\]
+for \(g\in\Gamma\) and \(w\in W\).
 
-The parameters are implicit $F,\Omega,R,M$ with assumptions that $F$ is a field and a number field, $\Omega$ is a field and an $F$-algebra, $R$ is a commutative ring, $M$ is an additive commutative group and an $R$-module with a topology making it a topological additive group and with continuous constant scalar multiplication. There are explicit $\rho$, $A:\mathrm{Places}(F,\Omega)$, $l:\mathbb N$, $\mathrm{Sig}:\operatorname{Set}(\operatorname{HeightOneSpectrum}(\mathcal O_F))$, and a family $Ll$ assigning to each height-one prime $v$ an $R$-submodule of $H^1(\rho$ restricted to `Dec (A v)`). The result is a function assigning to each height-one prime $v$ an $R$-submodule of $H^1(\rho$ restricted to `Dec (A v)`). For each $v$, it is defined by cases: if the image of $l$ in $\mathcal O_F$ belongs to $v.\mathrm{asIdeal}$, use $Ll(v)$; otherwise, if $v\in\mathrm{Sig}$, use the top submodule; otherwise, use `unrAt rho (A v)`. The definition uses classical logic for the conditionals.
+<!-- lean: Formalism.GaloisCohomology.scalRep_apply -->
+**Lemma (Action formula).** For the scalar representation attached to \(\psi\), the action of \(g\in\Gamma\) on \(w\in W\) is exactly \(g\cdot w=\psi(g)w\).
 
-## D38. `Formalism.GaloisCohomology.selLen`
+## Galois-theoretic setup and local data
 
-With the same parameters as D37, `selLen rho A l Sig Ll` is the $R$-module length of `SelAll rho A (bkCond rho A l Sig Ll)`, valued in $\mathbb N_\infty$.
+Let \(F\) be a number field, let \(\Omega\) be an algebraic closure of \(F\) (in the Selmer section below, \(\Omega\) is relaxed to an arbitrary field extension of \(F\)), let \(\mathcal O_F\) be the ring of integers of \(F\), and let
+\[
+G=\operatorname{Aut}_F(\Omega).
+\]
+For a set \(T\) of finite places of \(F\), let \(K_T\) be the topological closure of the normal closure in \(G\) of the subgroup generated by all inertia subgroups at valuation subrings of \(\Omega\) lying over places not in \(T\). Set
+\[
+G_T=G/K_T,
+\]
+with the quotient topology, and let \(\pi_T:G\to G_T\) be the quotient map. The cyclotomic character is denoted
+\[
+\chi_{\mathrm{cyc}}:G\to\mathbb Z_\ell^\times.
+\]
+For a valuation subring \(\mathfrak A\) of \(\Omega\), let \(\operatorname{Dec}(\mathfrak A)\) be its decomposition subgroup in \(G\), and let \(\operatorname{Ine}(\mathfrak A)\subseteq\operatorname{Dec}(\mathfrak A)\) be its inertia subgroup.
 
-## D39. `Formalism.GaloisCohomology.InfUnram`
+<!-- lean: Formalism.GaloisCohomology.Above -->
+**Definition (Places above an integer).** For a natural number \(a\), let
+\[
+\operatorname{Above}(F,a)=\{v\in\operatorname{Spec}^1(\mathcal O_F): a\in\mathfrak p_v\},
+\]
+where \(\mathfrak p_v\) is the height-one prime ideal corresponding to \(v\). For prime \(\ell\), these are the finite places above \(\ell\).
 
-This is the closed proposition: for all types $F,\Omega$, with assumptions that $F$ is a field and a number field, and $\Omega$ is a field and an $F$-algebra, for every set $S$ of height-one primes of $\mathcal O_F$, for every type $R$ with a commutative ring structure, for every type $M$ with an additive commutative group structure, an $R$-module structure, a topology making it a topological additive group, continuous constant scalar multiplication, and the Hausdorff $T_2$ property, and for every representation $\rho_S:\operatorname{Representation}(R,GS_\Omega(S),M)$, if `ContAction rhoS` holds, then both of the following hold:
+<!-- lean: Formalism.GaloisCohomology.LData -->
+**Definition (Local datum).** A local datum \(D\) for a number field \(F\), an algebraic closure \(\Omega\) of \(F\), and a prime \(\ell\) consists of the following data and conditions.
 
-1. The restriction map
+<!-- lean: Formalism.GaloisCohomology.LData.S -->
+- A finite set \(\Sigma_D\) of height-one primes of \(\mathcal O_F\).
 
-$$
-\mathrm{resH1}\bigl(\rho_S,\mathrm{toGS}_\Omega(S),\mathrm{continuous\_toGS}_\Omega(S)\bigr)
-$$
+<!-- lean: Formalism.GaloisCohomology.LData.hS -->
+- The underlying set of \(\Sigma_D\) is exactly \(\operatorname{Above}(F,\ell)\).
 
-from $H^1(\rho_S)$ to $H^1(\rho_S\circ \mathrm{toGS}_\Omega(S))$ is injective.
+<!-- lean: Formalism.GaloisCohomology.LData.A -->
+- A function \(A_D:\Sigma_D\to\{\text{valuation subrings of }\Omega\}\).
 
-2. For every $x\in H^1(\rho_S\circ \mathrm{toGS}_\Omega(S))$, $x$ lies in the range of that restriction map if and only if, for every height-one prime $v\notin S$, for every valuation subring $A$ of $\Omega$ lying over $v$, the restriction of $x$ along the inclusion of the inertia subgroup `Ine A` into $G(F,\Omega)$ is zero:
+<!-- lean: Formalism.GaloisCohomology.LData.hA -->
+- For every \(v\in\Sigma_D\), the valuation subring \(A_D(v)\) lies over \(v\): for every \(x\in\mathcal O_F\), the valuation of \(x\) in \(A_D(v)\) is \(<1\) if and only if \(x\in\mathfrak p_v\).
 
-$$
-\mathrm{resH1}\bigl(\rho_S\circ \mathrm{toGS}_\Omega(S),\, (\mathrm{Ine}\,A).\mathrm{subtype},\,\mathrm{continuous\_subtype\_val}\bigr)(x)=0.
-$$
+<!-- lean: Formalism.GaloisCohomology.LData.chi -->
+- A group character \(\chi_D:G_{\Sigma_D}\to\mathbb Z_\ell^\times\).
+
+<!-- lean: Formalism.GaloisCohomology.LData.hchi -->
+- The equality \(\chi_D\circ\pi_{\Sigma_D}=\chi_{\mathrm{cyc}}\).
+
+For \(v\in\Sigma_D\), let
+\[
+\lambda_{D,v}:\operatorname{Dec}(A_D(v))\to G_{\Sigma_D}
+\]
+be the composition of the inclusion \(\operatorname{Dec}(A_D(v))\hookrightarrow G\) with the quotient map \(\pi_{\Sigma_D}\).
+
+<!-- lean: Formalism.GaloisCohomology.qzTw -->
+**Definition (Quotient twist).** For a local datum \(D\) and integer \(e\), let \(\rho^q_{D,e}\) be the scalar representation of \(G_{\Sigma_D}\) on \(\mathcal Q_\ell\) with character \(\chi_D^{-e}\).
+
+<!-- lean: Formalism.GaloisCohomology.zlTw -->
+**Definition (Integer twist).** For a local datum \(D\) and integer \(n\), let \(\rho^z_{D,n}\) be the scalar representation of \(G_{\Sigma_D}\) on \(\mathbb Z_\ell\) with character \(\chi_D^n\).
+
+For a topological group \(\Gamma_0\), a topological \(R\)-module \(N\), and a representation \(\rho:\Gamma_0\to\operatorname{Aut}_R(N)\), let \(H^0(\rho)=N^{\Gamma_0}\), let \(H^1(\rho)\) and \(H^2(\rho)\) be the continuous cohomology groups defined by continuous cocycles modulo continuous coboundaries, and let \(\operatorname{res}^i_\phi\) denote restriction along a continuous homomorphism \(\phi\). For a family of continuous homomorphisms \(\phi_i:D_i\to\Gamma_0\), define
+\[
+\mathrm{Sha}^1(\rho,\{\phi_i\})=\bigcap_i\ker(\operatorname{res}^1_{\phi_i}),
+\qquad
+\mathrm{Sha}^2(\rho,\{\phi_i\})=\bigcap_i\ker(\operatorname{res}^2_{\phi_i}).
+\]
+For a subgroup \(J\subseteq\Gamma_0\), define
+\[
+H^1_{\mathrm{ur}}(\rho,J)=\ker\bigl(\operatorname{res}^1_{J\hookrightarrow\Gamma_0}\bigr).
+\]
+For local submodules \(\mathcal L_i\subseteq H^1(\rho\circ\phi_i)\), define
+\[
+\operatorname{Sel}(\rho,\{\phi_i\},\{\mathcal L_i\})
+=
+\bigcap_i(\operatorname{res}^1_{\phi_i})^{-1}(\mathcal L_i).
+\]
+A representation \(\rho\) has continuous action if the map \((g,n)\mapsto \rho(g)n\) is continuous. The length of an \(R\)-module \(N\) in extended natural numbers is denoted \(\operatorname{len}_R(N)\).
+
+<!-- lean: Formalism.GaloisCohomology.Sha -->
+**Definition (Tate–Shafarevich module for the quotient twist).** For a number field \(F\), an algebraic closure \(\Omega\) of \(F\), a prime \(\ell\), a local datum \(D\), and an integer \(e\), define
+\[
+\mathrm{Sha}^1(D,e)
+=
+\bigcap_{v\in\Sigma_D}
+\ker\left(
+\operatorname{res}^1_{\lambda_{D,v}}:
+H^1(\rho^q_{D,e})\to H^1(\rho^q_{D,e}\circ\lambda_{D,v})
+\right).
+\]
+This is a \(\mathbb Z_\ell\)-submodule of \(H^1(\rho^q_{D,e})\).
+
+<!-- lean: Formalism.GaloisCohomology.shaLen -->
+**Definition (Sha length).** For a number field \(F\), an algebraic closure \(\Omega\) of \(F\), a prime \(\ell\), a local datum \(D\), and an integer \(e\), define
+\[
+\operatorname{shaLen}(D,e)=\operatorname{len}_{\mathbb Z_\ell}\bigl(\mathrm{Sha}^1(D,e)\bigr).
+\]
+
+<!-- lean: Formalism.GaloisCohomology.VLen -->
+**Definition (Second cohomology length).** For a number field \(F\), an algebraic closure \(\Omega\) of \(F\), a prime \(\ell\), a local datum \(D\), and an integer \(e\), define
+\[
+\operatorname{VLen}(D,e)=\operatorname{len}_{\mathbb Z_\ell}\bigl(H^2(\rho^z_{D,e+1})\bigr).
+\]
+
+<!-- lean: Formalism.GaloisCohomology.Sha2Zl -->
+**Definition (Second Sha module).** For a number field \(F\), an algebraic closure \(\Omega\) of \(F\), a prime \(\ell\), a local datum \(D\), and an integer \(e\), define
+\[
+\mathrm{Sha}^2_{\mathbb Z_\ell}(D,e)
+=
+\bigcap_{v\in\Sigma_D}
+\ker\left(
+\operatorname{res}^2_{\lambda_{D,v}}:
+H^2(\rho^z_{D,e+1})\to H^2(\rho^z_{D,e+1}\circ\lambda_{D,v})
+\right).
+\]
+
+<!-- lean: Formalism.GaloisCohomology.localH2 -->
+**Definition (Localization map in second cohomology).** For a number field \(F\), an algebraic closure \(\Omega\) of \(F\), a prime \(\ell\), a local datum \(D\), and an integer \(e\), let
+\[
+\operatorname{locH2}_{D,e}:
+H^2(\rho^z_{D,e+1})
+\to
+\prod_{v\in\Sigma_D}H^2(\rho^z_{D,e+1}\circ\lambda_{D,v})
+\]
+be the product of the restriction maps.
+
+<!-- lean: Formalism.GaloisCohomology.sumLocalH0TwistLength -->
+**Definition (Sum of local zero-cohomology lengths).** For a number field \(F\), an algebraic closure \(\Omega\) of \(F\), a prime \(\ell\), a local datum \(D\), and an integer \(e\), define
+\[
+\operatorname{sumLocalH0TwistLength}(D,e)
+=
+\sum_{v\in\Sigma_D}
+\operatorname{len}_{\mathbb Z_\ell}\bigl(H^0(\rho^q_{D,e}\circ\lambda_{D,v})\bigr).
+\]
+
+## Global conditions and the length formula
+
+<!-- lean: Formalism.GaloisCohomology.PTCase -->
+**Definition (PT condition).** For a number field \(F\) and a natural number \(\ell\), the condition \(\operatorname{PTCase}(F,\ell)\) means that either \(\ell\neq 2\) or \(F\) has no real places.
+
+<!-- lean: Formalism.GaloisCohomology.PTCokerAt -->
+**Definition (Cokernel-length condition at a local datum).** For a number field \(F\), an algebraic closure \(\Omega\) of \(F\), a prime \(\ell\), a local datum \(D\), and an integer \(e\), the assertion \(\operatorname{PTCokerAt}(D,e)\) says that, if \(\operatorname{PTCase}(F,\ell)\) holds, then
+\[
+\operatorname{len}_{\mathbb Z_\ell}
+\left(
+\frac{
+\prod_{v\in\Sigma_D}H^2(\rho^z_{D,e+1}\circ\lambda_{D,v})
+}{
+\operatorname{im}(\operatorname{locH2}_{D,e})
+}
+\right)
+=
+\operatorname{len}_{\mathbb Z_\ell}\bigl(H^0(\rho^q_{D,e})\bigr).
+\]
+
+<!-- lean: Formalism.GaloisCohomology.PTShaAt -->
+**Definition (Sha-length condition at a local datum).** For a number field \(F\), an algebraic closure \(\Omega\) of \(F\), a prime \(\ell\), a local datum \(D\), and an integer \(e\), the assertion \(\operatorname{PTShaAt}(D,e)\) says that, if \(\operatorname{PTCase}(F,\ell)\) holds, then
+\[
+\operatorname{len}_{\mathbb Z_\ell}\bigl(\mathrm{Sha}^2_{\mathbb Z_\ell}(D,e)\bigr)
+=
+\operatorname{shaLen}(D,e).
+\]
+
+<!-- lean: Formalism.GaloisCohomology.TateLocalDualityH2AtPlaces -->
+**Definition (Local Tate duality in degree two at the chosen places).** For a number field \(F\), an algebraic closure \(\Omega\) of \(F\), a prime \(\ell\), a local datum \(D\), and an integer \(e\), the assertion \(\operatorname{TateLocalDualityH2AtPlaces}(D,e)\) says that for every \(v\in\Sigma_D\),
+\[
+\operatorname{len}_{\mathbb Z_\ell}\bigl(H^2(\rho^z_{D,e+1}\circ\lambda_{D,v})\bigr)
+=
+\operatorname{len}_{\mathbb Z_\ell}\bigl(H^0(\rho^q_{D,e}\circ\lambda_{D,v})\bigr).
+\]
+
+<!-- lean: Formalism.GaloisCohomology.PTCoker -->
+**Definition (Universal cokernel condition).** The proposition \(\operatorname{PTCoker}\) asserts \(\operatorname{PTCokerAt}(D,e)\) for every number field \(F\), algebraic closure \(\Omega\), prime \(\ell\), local datum \(D\), and integer \(e\).
+
+<!-- lean: Formalism.GaloisCohomology.PTSha -->
+**Definition (Universal Sha condition).** The proposition \(\operatorname{PTSha}\) asserts \(\operatorname{PTShaAt}(D,e)\) for every number field \(F\), algebraic closure \(\Omega\), prime \(\ell\), local datum \(D\), and integer \(e\).
+
+<!-- lean: Formalism.GaloisCohomology.TateLocalDualityH2Hypothesis -->
+**Definition (Universal local Tate duality hypothesis).** The proposition \(\operatorname{TateLocalDualityH2Hypothesis}\) asserts \(\operatorname{TateLocalDualityH2AtPlaces}(D,e)\) for every number field \(F\), algebraic closure \(\Omega\), prime \(\ell\), local datum \(D\), and integer \(e\).
+
+<!-- lean: Formalism.GaloisCohomology.LDataExists -->
+**Definition (Existence of local data).** The proposition \(\operatorname{LDataExists}\) asserts that for every number field \(F\), algebraic closure \(\Omega\), and prime \(\ell\), there exists a local datum \(D\).
+
+<!-- lean: Formalism.GaloisCohomology.Indep -->
+**Definition (Independence of local data).** The proposition \(\operatorname{Indep}\) asserts that for every number field \(F\), algebraic closure \(\Omega\) of \(F\), prime \(\ell\), every two local data \(D,D'\), and every integer \(e\), the three quantities \(\operatorname{shaLen}(D,e)\), \(\operatorname{VLen}(D,e)\), and \(\operatorname{sumLocalH0TwistLength}(D,e)\) agree with the corresponding quantities for \(D'\).
+
+<!-- lean: Formalism.GaloisCohomology.ContTw -->
+**Definition (Continuity of twists).** The proposition \(\operatorname{ContTw}\) asserts that for every number field \(F\), algebraic closure \(\Omega\) of \(F\), prime \(\ell\), local datum \(D\), and integer \(e\), both \(\rho^q_{D,e}\) and \(\rho^z_{D,e}\) have continuous action.
+
+<!-- lean: Formalism.GaloisCohomology.GlobalH0TwistFiniteLength -->
+**Definition (Finite global zero-cohomology).** The proposition \(\operatorname{GlobalH0TwistFiniteLength}\) asserts that for every number field \(F\), algebraic closure \(\Omega\) of \(F\), prime \(\ell\), local datum \(D\), and nonzero integer \(e\),
+\[
+\operatorname{len}_{\mathbb Z_\ell}\bigl(H^0(\rho^q_{D,e})\bigr)<\infty.
+\]
+
+<!-- lean: Formalism.GaloisCohomology.LocalH0TwistFiniteLength -->
+**Definition (Finite local zero-cohomology).** The proposition \(\operatorname{LocalH0TwistFiniteLength}\) asserts that for every number field \(F\), algebraic closure \(\Omega\) of \(F\), prime \(\ell\), local datum \(D\), nonzero integer \(e\), and \(v\in\Sigma_D\),
+\[
+\operatorname{len}_{\mathbb Z_\ell}\bigl(H^0(\rho^q_{D,e}\circ\lambda_{D,v})\bigr)<\infty.
+\]
+
+<!-- lean: Formalism.GaloisCohomology.VFormula -->
+**Definition (The cohomological length formula).** The proposition \(\operatorname{VFormula}\) asserts that for every number field \(F\), algebraic closure \(\Omega\), prime \(\ell\), local datum \(D\), and integer \(e\), if \(\operatorname{PTCase}(F,\ell)\), \(\operatorname{PTCokerAt}(D,e)\), \(\operatorname{PTShaAt}(D,e)\), and \(\operatorname{TateLocalDualityH2AtPlaces}(D,e)\) all hold, then
+\[
+\operatorname{VLen}(D,e)
++
+\operatorname{len}_{\mathbb Z_\ell}\bigl(H^0(\rho^q_{D,e})\bigr)
+=
+\operatorname{shaLen}(D,e)
++
+\operatorname{sumLocalH0TwistLength}(D,e).
+\]
+
+## Places, Selmer conditions, and the inflation-unramified statement
+
+In the following definitions, \(F\) is a number field, \(\Omega\) is a field containing \(F\) (not necessarily algebraically closed), \(R\) is a commutative ring, and \(N\) is a topological \(R\)-module that is a topological additive group with continuous scalar multiplication.
+
+<!-- lean: Formalism.GaloisCohomology.Places -->
+**Definition (Global choices of local places).** For a number field \(F\) and a field \(\Omega\) containing \(F\), the type \(\operatorname{Places}(F,\Omega)\) consists of functions \(\mathcal A\) assigning to every height-one prime \(v\) of \(\mathcal O_F\) a valuation subring \(\mathcal A_v\) of \(\Omega\) such that \(\mathcal A_v\) lies over \(v\).
+
+<!-- lean: Formalism.GaloisCohomology.unrAt -->
+**Definition (Unramified part at one place).** For a number field \(F\), a field \(\Omega\) containing \(F\), a representation \(\rho\) of \(G=\operatorname{Aut}_F(\Omega)\) on \(N\), and a valuation subring \(\mathfrak A\) of \(\Omega\), define
+\[
+\operatorname{unrAt}(\rho,\mathfrak A)
+=
+H^1_{\mathrm{ur}}\bigl(\rho|_{\operatorname{Dec}(\mathfrak A)},\operatorname{Ine}(\mathfrak A)\bigr)
+\subseteq
+H^1(\rho|_{\operatorname{Dec}(\mathfrak A)}).
+\]
+Equivalently, it is the kernel of restriction from the decomposition group to the inertia subgroup.
+
+<!-- lean: Formalism.GaloisCohomology.SelAll -->
+**Definition (Global Selmer module from local conditions).** For a number field \(F\), a field \(\Omega\) containing \(F\), a representation \(\rho\) of \(G\) on \(N\), a family \(\mathcal A\in\operatorname{Places}(F,\Omega)\), and local submodules
+\[
+\mathcal L_v\subseteq H^1(\rho|_{\operatorname{Dec}(\mathcal A_v)}),
+\]
+define
+\[
+\operatorname{SelAll}(\rho,\mathcal A,\{\mathcal L_v\})
+=
+\bigcap_v
+(\operatorname{res}^1_{\operatorname{Dec}(\mathcal A_v)\hookrightarrow G})^{-1}(\mathcal L_v)
+\subseteq
+H^1(\rho).
+\]
+
+<!-- lean: Formalism.GaloisCohomology.bkCond -->
+**Definition (Piecewise local conditions).** For a number field \(F\), a field \(\Omega\) containing \(F\), a representation \(\rho\) of \(G\) on \(N\), a family \(\mathcal A\in\operatorname{Places}(F,\Omega)\), a natural number \(m\), a set \(\Xi\) of height-one primes of \(\mathcal O_F\), and local submodules \(\mathcal L_v\) as above, define modified local conditions \(\mathcal L'_v\) by
+\[
+\mathcal L'_v=
+\begin{cases}
+\mathcal L_v, & m\in\mathfrak p_v,\\[2mm]
+H^1(\rho|_{\operatorname{Dec}(\mathcal A_v)}), & m\notin\mathfrak p_v \text{ and } v\in\Xi,\\[2mm]
+\operatorname{unrAt}(\rho,\mathcal A_v), & m\notin\mathfrak p_v \text{ and } v\notin\Xi.
+\end{cases}
+\]
+The family \(\mathcal L'_v\) is denoted \(\operatorname{bkCond}(\rho,\mathcal A,m,\Xi,\{\mathcal L_v\})\).
+
+<!-- lean: Formalism.GaloisCohomology.selLen -->
+**Definition (Selmer length).** For a number field \(F\), a field \(\Omega\) containing \(F\), a representation \(\rho\) of \(G\) on \(N\), a family \(\mathcal A\in\operatorname{Places}(F,\Omega)\), a natural number \(m\), a set \(\Xi\) of height-one primes of \(\mathcal O_F\), and local submodules \(\mathcal L_v\) as above, define
+\[
+\operatorname{selLen}(\rho,\mathcal A,m,\Xi,\{\mathcal L_v\})
+=
+\operatorname{len}_R\bigl(\operatorname{SelAll}(\rho,\mathcal A,\{\mathcal L'_v\})\bigr),
+\]
+where \(\mathcal L'_v\) are the modified local conditions from \(\operatorname{bkCond}\).
+
+<!-- lean: Formalism.GaloisCohomology.InfUnram -->
+**Definition (Inflation and unramified vanishing).** The proposition \(\operatorname{InfUnram}\) asserts the following. Let \(F\) be a number field, let \(\Omega\) be a field containing \(F\), let \(T\) be a set of finite places of \(F\), let \(R\) be a commutative ring, and let \(N\) be a Hausdorff topological \(R\)-module which is a topological additive group with continuous scalar action. Let \(\rho_T\) be a representation of \(G_T\) on \(N\) with continuous action. Then the restriction map
+\[
+\operatorname{res}^1_{\pi_T}:H^1(\rho_T)\to H^1(\rho_T\circ\pi_T)
+\]
+is injective, and a class \(x\in H^1(\rho_T\circ\pi_T)\) lies in its image if and only if for every \(v\notin T\) and every valuation subring \(\mathfrak A\) of \(\Omega\) lying over \(v\), the restriction of \(x\) to the inertia subgroup \(\operatorname{Ine}(\mathfrak A)\) under the composite representation \(\rho_T\circ\pi_T\) is zero.

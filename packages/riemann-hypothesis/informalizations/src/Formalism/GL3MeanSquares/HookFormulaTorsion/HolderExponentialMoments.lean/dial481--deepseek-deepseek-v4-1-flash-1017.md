@@ -1,276 +1,188 @@
 ---
 module: "src/Formalism/GL3MeanSquares/HookFormulaTorsion/HolderExponentialMoments.lean"
-declarations: ["Formalism.HermitianLattices.GenusMassVolumes.log_moment_convexity", "Formalism.HermitianLattices.GenusMassVolumes.tail_negligible", "Formalism.HermitianLattices.GenusMassVolumes.grassmannian_volume"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "fcb222cc9141f6b231cca25eebddefb9bfe0c0e0405dd7fafa1e5f10e526272e", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 3, "undecided": 0, "verified": 3, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module lies in the namespace `Formalism.HermitianLattices.GenusMassVolumes` and opens `Finset`. There are no global variables or global hypotheses. Finite sums are over `univ` of a finite type; finite products over `range n` mean products over the natural numbers $i<n$, i.e. $i=0,\dots,n-1$. The listed declarations are theorems, not new data definitions, and none is marked noncomputable. The only type variable occurring in the stated results is the finite type $\iota$ in D1, and it is required to lie in `Type` rather than in an arbitrary universe. The theorems prove the named propositions from the reference material; the account below states the corresponding mathematical content and the proof structure.
+This note presents three results: the log-convexity of exponential moment generating functions, a quantitative tail estimate for the gamma function, and a product formula with a bound for Grassmannian volumes. The first is proved by a weighted Hölder/AM-GM inequality, the second by the gamma recurrence together with elementary logarithmic estimates, and the third by splitting products and comparing factorials.
 
-## D1. `Formalism.HermitianLattices.GenusMassVolumes.log_moment_convexity` (theorem)
+<!-- lean: Formalism.HermitianLattices.GenusMassVolumes.log_moment_convexity -->
+**Theorem 1 (Log-convexity of exponential moments).** Let \(I\) be a finite set. Let \(w_i\ge 0\) for \(i\in I\) satisfy \(\sum_{i\in I}w_i=1\), and let \(y_i\in\mathbb R\). Define
+\[
+F(t)=\log\left(\sum_{i\in I}w_i e^{t y_i}\right),\qquad t\in\mathbb R.
+\]
+Then \(F\) is convex on \(\mathbb R\). Moreover, for all real \(t_0,t\) with \(0<t_0\le t\),
+\[
+\frac{t}{t_0}F(t_0)\le F(t).
+\]
 
-The theorem has no explicit parameters. Its statement is exactly the proposition `Formalism.HermitianLattices.GenusMassVolumes.LogMomentConvexity`. Concretely, for every finite type $\iota$ in `Type`, every $P,y:\iota\to\mathbb R$, if
+*Proof.* Since \(\sum_i w_i=1\) and all \(w_i\ge0\), at least one \(w_i\) is positive. Hence every sum \(\sum_i w_i e^{t y_i}\) is positive, so \(F(t)\) is well defined for every real \(t\).
 
-$$
-P_j\ge 0\quad\text{for all }j,\qquad \sum_{j\in\iota}P_j=1,
-$$
+The key estimate is the weighted AM-GM inequality: for positive \(a,b\) and weights \(\alpha,\beta>0\) with \(\alpha+\beta=1\),
+\[
+a^\alpha b^\beta\le \alpha a+\beta b.
+\]
+Fix real \(s,t\), and put
+\[
+M_s=\sum_i w_i e^{s y_i},\qquad M_t=\sum_i w_i e^{t y_i}.
+\]
+Both are positive. Apply the weighted AM-GM inequality to
+\[
+a=\frac{e^{s y_i}}{M_s},\qquad b=\frac{e^{t y_i}}{M_t}.
+\]
+Multiplying by \(w_i\ge0\) and summing over \(i\), the right-hand side becomes
+\[
+\alpha\sum_i w_i\frac{e^{s y_i}}{M_s}
++\beta\sum_i w_i\frac{e^{t y_i}}{M_t}
+=\alpha+\beta=1.
+\]
+Therefore
+\[
+\sum_i w_i e^{(\alpha s+\beta t)y_i}\le M_s^\alpha M_t^\beta.
+\]
+Taking logarithms, which is legitimate because \(M_s,M_t>0\), gives
+\[
+F(\alpha s+\beta t)\le \alpha F(s)+\beta F(t).
+\]
+The endpoint cases \(\alpha=0\) or \(\beta=0\) are immediate. Thus \(F\) is convex on \(\mathbb R\).
 
-then:
+Now let \(0<t_0\le t\). Apply convexity to the points \(t\) and \(0\), with weight \(t_0/t\) on \(t\). This weight lies in \([0,1]\) because \(t_0>0\) and \(t_0\le t\). Hence
+\[
+F(t_0)\le \frac{t_0}{t}F(t)+\left(1-\frac{t_0}{t}\right)F(0).
+\]
+Since \(F(0)=\log\left(\sum_i w_i\right)=\log 1=0\), rearrangement gives
+\[
+\frac{t}{t_0}F(t_0)\le F(t).
+\]
+The positivity of \(t_0\) is used in this division. This proves the theorem. \(\square\)
 
-1. the function
+<!-- lean: Formalism.HermitianLattices.GenusMassVolumes.tail_negligible -->
+**Theorem 2 (Negligible gamma tail).** There exists a real constant \(K\) such that for every \(m\in\mathbb N\) and every \(\rho\in\mathbb R\), if \(m\ge2\) and \(K m\log m\le \rho\), then
+\[
+e^{-\rho/2}\le e^{-m}\frac{\Gamma(m/2)}{2\rho^{m/2}}.
+\]
 
-$$
-t\mapsto \log\!\left(\sum_{j\in\iota}P_j\exp(t y_j)\right)
-$$
+*Proof.* We show that \(K=20\) works.
 
-is convex on all of $\mathbb R$;
+First we need the lower bound
+\[
+\Gamma(m/2)\ge \frac12\qquad(m\ge2).
+\]
+This follows by induction using the functional equation \(\Gamma(x+1)=x\Gamma(x)\). For \(m=2\), \(\Gamma(1)=1\). For \(m=3\),
+\[
+\Gamma(3/2)=\frac12\Gamma(1/2)=\frac{\sqrt\pi}{2}\ge\frac12.
+\]
+For \(m\ge4\), write
+\[
+\frac m2=\frac{m-2}{2}+1.
+\]
+Since \((m-2)/2\ge1\), the functional equation gives
+\[
+\Gamma\!\left(\frac m2\right)
+=\frac{m-2}{2}\Gamma\!\left(\frac{m-2}{2}\right)
+\ge \Gamma\!\left(\frac{m-2}{2}\right)\ge\frac12
+\]
+by induction. Thus the gamma lower bound holds.
 
-2. for all real $t_0,t$ with $0<t_0\le t$,
+Now assume \(m\ge2\) and \(\rho\ge20m\log m\). Since \(\log m>0\), we have \(\rho>0\). The elementary inequality \(\log z\le z-1\) for \(z>0\), applied to \(z=\rho/(2m)\), gives
+\[
+\log \rho\le \frac{\rho}{2m}-1+\log(2m).
+\]
+Multiplying by \(m/2\),
+\[
+\frac m2\log \rho
+\le \frac{\rho}{4}-\frac m2+\frac m2\log2+\frac m2\log m.
+\]
+Define
+\[
+E=-m+\frac{\rho}{2}-\frac m2\log \rho.
+\]
+Using the preceding inequality,
+\[
+E\ge \frac{\rho}{4}-\frac m2-\frac m2\log2-\frac m2\log m.
+\]
+Since \(\rho\ge20m\log m\), this yields
+\[
+E\ge \frac{9m}{2}\log m-\frac m2(1+\log2).
+\]
+Because \(m\ge2\) and \(\log m\ge\log2>0.69\), it follows that \(E\ge3\). Hence \(e^E\ge E+1\ge4\). Therefore
+\[
+e^{-\rho/2}4\rho^{m/2}
+=e^{-\rho/2}4e^{(m/2)\log\rho}
+\le e^{-\rho/2}e^E e^{(m/2)\log\rho}
+=e^{-m}.
+\]
+Thus
+\[
+e^{-\rho/2}\le \frac{e^{-m}}{4\rho^{m/2}}.
+\]
+Since \(\Gamma(m/2)\ge1/2\) and \(\rho^{m/2}>0\),
+\[
+\frac{e^{-m}}{4\rho^{m/2}}
+\le e^{-m}\frac{\Gamma(m/2)}{2\rho^{m/2}}.
+\]
+Combining the last two inequalities gives the required tail estimate. Hence \(K=20\) works, proving existence of such a constant. \(\square\)
 
-$$
-\frac{t}{t_0}\log\!\left(\sum_{j\in\iota}P_j\exp(t_0 y_j)\right)
-\le
-\log\!\left(\sum_{j\in\iota}P_j\exp(t y_j)\right).
-$$
-
-The proof first establishes a private positivity lemma: under the same hypotheses on $P$, for every real $t$,
-
-$$
-\sum_{j\in\iota}P_j\exp(t y_j)>0.
-$$
-
-Indeed, since $\sum_j P_j=1$ and all $P_j\ge0$, some $P_j$ is positive, and the corresponding nonnegative summand is already positive.
-
-Next the proof establishes a private weighted Hölder/Young inequality for exponential moments: for real $s,t,a,b$ with $a>0$, $b>0$, and $a+b=1$,
-
-$$
-\sum_{j\in\iota}P_j\exp((as+bt)y_j)
-\le
-\left(\sum_{j\in\iota}P_j\exp(s y_j)\right)^a
-\left(\sum_{j\in\iota}P_j\exp(t y_j)\right)^b.
-$$
-
-This is proved by setting
-
-$$
-S=\sum_j P_j\exp(s y_j),\qquad T=\sum_j P_j\exp(t y_j),
-$$
-
-handling the degenerate cases where one of these sums is zero, and then applying the weighted arithmetic–geometric mean inequality to
-
-$$
-\frac{\exp(s y_j)}{S},\qquad \frac{\exp(t y_j)}{T}.
-$$
-
-After multiplying by $P_j$ and summing, the right side sums to $a+b=1$.
-
-Using this inequality and the positivity of the moment generating sums, the proof takes logarithms and obtains
-
-$$
-F(as+bt)\le aF(s)+bF(t),
-$$
-
-where $F(t)=\log(\sum_j P_j\exp(t y_j))$. The cases $a=0$ or $b=0$ are handled separately. Hence $F$ is convex on $\mathbb R$.
-
-For the second assertion, apply convexity to the points $t$ and $0$, with weights $t_0/t$ and $1-t_0/t$. Since $0<t_0\le t$, these weights are nonnegative and sum to $1$. Using
-
-$$
-F(0)=\log\!\left(\sum_j P_j\right)=0,
-$$
-
-one gets
-
-$$
-F(t_0)\le \frac{t_0}{t}F(t).
-$$
-
-Multiplying by the positive factor $t/t_0$ gives the claimed inequality.
-
-## D2. `Formalism.HermitianLattices.GenusMassVolumes.tail_negligible` (theorem)
-
-The theorem has no explicit parameters. Its statement is exactly the proposition `Formalism.HermitianLattices.GenusMassVolumes.TailNegligible`. The proof exhibits the explicit constant $C=20$. Thus the theorem asserts that for every natural number $n$ and every real $Q$, if
-
-$$
-2\le n
-\qquad\text{and}\qquad
-20\,n\log n\le Q,
-$$
-
-then
-
-$$
-\exp(-Q/2)
-\le
-\exp(-n)\,
-\frac{\Gamma(n/2)}{2\,Q^{n/2}},
-$$
-
-where $n$ is coerced to a real number, $\Gamma$ is the real gamma function, and $Q^{n/2}$ is the real power.
-
-The proof first establishes a uniform lower bound for the gamma values appearing here. A private auxiliary lemma says that if $x\ge1$ and $\Gamma(x)\ge1/2$, then $\Gamma(x+1)\ge1/2$; this follows from the recurrence $\Gamma(x+1)=x\Gamma(x)$. A second private lemma proves by strong induction on $n$ that for every natural $n\ge2$,
-
-$$
-\Gamma(n/2)\ge \frac12.
-$$
-
-The base cases are $n=2$, where $\Gamma(1)=1$, and $n=3$, where
-
-$$
-\Gamma(3/2)=\frac{\sqrt{\pi}}2\ge\frac12
-$$
-
-using $\pi>3$. For $n\ge4$, one writes
-
-$$
-\frac n2=\frac{n-2}{2}+1
-$$
-
-and applies the recurrence step to the induction hypothesis for $n-2$.
-
-Then fix $n\ge2$ and $Q$ with $20\,n\log n\le Q$. The proof derives $Q>0$. It uses standard estimates for logarithms, including
-
-$$
-\log 2\le \log n,
-\qquad
-0.6931471803\,n\le n\log2,
-$$
-
-and the inequality $\log x\le x-1$ applied to $x=Q/(2n)$, to bound
-
-$$
-\log Q\le \frac{Q}{2n}-1+\log2+\log n.
-$$
-
-Multiplying by $n/2$ and using $Q\ge20\,n\log n$, the proof obtains
-
-$$
-3\le -n+\frac Q2-\frac n2\log Q.
-$$
-
-From this and the exponential lower bound $\exp y\ge1+y$, it follows that
-
-$$
-4\le
-\exp\!\left(-n+\frac Q2-\frac n2\log Q\right).
-$$
-
-Multiplying by $\exp(-Q/2)Q^{n/2}$ yields
-
-$$
-\exp(-Q/2)\,4Q^{n/2}\le \exp(-n).
-$$
-
-After dividing by $4Q^{n/2}$, and using $\Gamma(n/2)\ge1/2$, the desired inequality
-
-$$
-\exp(-Q/2)
-\le
-\exp(-n)\frac{\Gamma(n/2)}{2Q^{n/2}}
-$$
-
-follows.
-
-## D3. `Formalism.HermitianLattices.GenusMassVolumes.grassmannian_volume` (theorem)
-
-The theorem has no explicit parameters. Its statement is exactly the proposition `Formalism.HermitianLattices.GenusMassVolumes.GrassmannianVolume`. Unfolded, for every pair of natural numbers $p,q$, define
-
-$$
-A_n=\prod_{i=0}^{n-1}\frac{2\pi^{i+1}}{i!},
-\qquad
-F_n=\prod_{i=0}^{n-1} i!.
-$$
-
-Then
-
-$$
-\frac{A_{p+q}}{A_pA_q}
+<!-- lean: Formalism.HermitianLattices.GenusMassVolumes.grassmannian_volume -->
+**Theorem 3 (Grassmannian volume formula and bound).** For all \(p,q\in\mathbb N\),
+\[
+\frac{\prod_{r=0}^{p+q-1}\frac{2\pi^{r+1}}{r!}}
+{\left(\prod_{r=0}^{p-1}\frac{2\pi^{r+1}}{r!}\right)
+ \left(\prod_{r=0}^{q-1}\frac{2\pi^{r+1}}{r!}\right)}
 =
-\pi^{pq}\frac{F_pF_q}{F_{p+q}},
-$$
+\pi^{pq}\frac{\left(\prod_{r=0}^{p-1}r!\right)\left(\prod_{r=0}^{q-1}r!\right)}
+{\prod_{r=0}^{p+q-1}r!},
+\]
+and
+\[
+\pi^{pq}\frac{\left(\prod_{r=0}^{p-1}r!\right)\left(\prod_{r=0}^{q-1}r!\right)}
+{\prod_{r=0}^{p+q-1}r!}
+\le \pi^{pq}.
+\]
+Empty products are interpreted as \(1\).
 
-and moreover
+*Proof.* For \(N\ge0\), set
+\[
+A_N=\prod_{r=0}^{N-1}\frac{2\pi^{r+1}}{r!}.
+\]
+Distributing the product over numerators and denominators gives
+\[
+A_N=2^N\frac{\prod_{r=0}^{N-1}\pi^{r+1}}{\prod_{r=0}^{N-1}r!}.
+\]
+We also use the product identity
+\[
+\prod_{r=0}^{p+q-1}\pi^{r+1}
+=
+\left(\prod_{r=0}^{p-1}\pi^{r+1}\right)
+\left(\prod_{r=0}^{q-1}\pi^{r+1}\right)\pi^{pq}.
+\]
+Indeed, splitting the product at \(p\), the remaining factors have exponents \(p+\ell+1=p+(\ell+1)\) for \(0\le \ell<q\), producing the factor \(\pi^{pq}\). Substituting the formula for \(A_N\) into \(A_{p+q}/(A_pA_q)\) and cancelling \(2^{p+q}\) and the common \(\pi\)-products yields the displayed equality.
 
-$$
-\pi^{pq}\frac{F_pF_q}{F_{p+q}}
+For the inequality, split the factorial product at \(p\):
+\[
+\prod_{r=0}^{p+q-1}r!
+=
+\left(\prod_{r=0}^{p-1}r!\right)
+\left(\prod_{\ell=0}^{q-1}(p+\ell)!\right).
+\]
+Since the factorial is nondecreasing and \(\ell\le p+\ell\), we have \(\ell!\le(p+\ell)!\). Therefore
+\[
+\left(\prod_{r=0}^{p-1}r!\right)\left(\prod_{\ell=0}^{q-1}\ell!\right)
 \le
-\pi^{pq}.
-$$
-
-All products are finite products over natural numbers from $0$ to $n-1$, and factorials are regarded as real numbers.
-
-The proof begins with the private fact that every product $\prod_{i=0}^{n-1}i!$ is positive. It also uses positivity of products of powers of $\pi$.
-
-Let
-
-$$
-P_n=\prod_{i=0}^{n-1}\pi^{i+1}.
-$$
-
-By distributing products over multiplication and division, the proof shows
-
-$$
-A_n=\frac{2^nP_n}{F_n}.
-$$
-
-Using the decomposition of `range (p+q)` as `range p` followed by shifted elements from `range q`, it proves
-
-$$
-P_{p+q}
+\left(\prod_{r=0}^{p-1}r!\right)\left(\prod_{\ell=0}^{q-1}(p+\ell)!\right)
 =
-P_pP_q\pi^{pq}.
-$$
-
-Indeed, for $j<q$,
-
-$$
-\pi^{p+j+1}=\pi^p\pi^{j+1},
-$$
-
-and the product of $\pi^p$ over $q$ terms contributes $(\pi^p)^q=\pi^{pq}$. Substituting these identities into the quotient $A_{p+q}/(A_pA_q)$ and cancelling the nonzero factor $2^{p+q}$ gives the equality
-
-$$
-\frac{A_{p+q}}{A_pA_q}
-=
-\pi^{pq}\frac{F_pF_q}{F_{p+q}}.
-$$
-
-For the inequality, the proof uses the factorial comparison
-
-$$
-F_pF_q\le F_{p+q}.
-$$
-
-This follows by writing
-
-$$
-F_{p+q}
-=
-F_p\prod_{j=0}^{q-1}(p+j)!
-$$
-
-and comparing, termwise,
-
-$$
-j!\le (p+j)!
-$$
-
-for each $j<q$. Since all factorials are positive, dividing by $F_{p+q}$ gives
-
-$$
-\frac{F_pF_q}{F_{p+q}}\le1.
-$$
-
-Multiplying by the nonnegative number $\pi^{pq}$ yields
-
-$$
-\pi^{pq}\frac{F_pF_q}{F_{p+q}}\le\pi^{pq}.
-$$
-
-Combined with the equality above, this proves both parts of `GrassmannianVolume`.
+\prod_{r=0}^{p+q-1}r!.
+\]
+All factorial products are positive, so dividing by \(\prod_{r=0}^{p+q-1}r!\) gives
+\[
+\frac{\left(\prod_{r=0}^{p-1}r!\right)\left(\prod_{\ell=0}^{q-1}\ell!\right)}
+{\prod_{r=0}^{p+q-1}r!}\le1.
+\]
+Multiplying by \(\pi^{pq}\ge0\) yields the second displayed inequality. \(\square\)

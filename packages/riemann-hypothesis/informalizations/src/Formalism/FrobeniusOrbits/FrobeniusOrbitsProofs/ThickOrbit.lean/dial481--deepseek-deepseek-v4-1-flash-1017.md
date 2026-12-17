@@ -1,172 +1,92 @@
 ---
 module: "src/Formalism/FrobeniusOrbits/FrobeniusOrbitsProofs/ThickOrbit.lean"
-declarations: ["Formalism.FrobeniusOrbits.ThickOrbit.bound_aux", "Formalism.FrobeniusOrbits.ThickOrbit.int_mul_lt_of_le_four_mul", "Formalism.FrobeniusOrbits.ThickOrbit.key", "Formalism.FrobeniusOrbits.ThickOrbit.part_one", "Formalism.FrobeniusOrbits.ThickOrbit.part_two", "Formalism.FrobeniusOrbits.hostThickOrbit"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "75a9a9ded7fec784d8e7808ac37e202df4600919ccb5b17363c7b0edb8bd9961", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 6, "undecided": 0, "verified": 6, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module opens classical logic. It introduces no definitions, only theorems. The first five declarations live in the nested namespace `Formalism.FrobeniusOrbits.ThickOrbit`; the final theorem lives in the outer namespace `Formalism.FrobeniusOrbits`. There are no global ambient variables or additional assumptions beyond those appearing in each declaration. No universe-polymorphic types occur: the quantified types are natural numbers, integers, finite sets of natural numbers, and the additive group `ZMod n`. In integer expressions, natural numbers are coerced to integers. The symbol `card` denotes finite-set cardinality and `ncard` denotes set cardinality. The notations `NoRel T L` and `InTranslate T u₀ x` are used as in the reference material. The symbol `•` is integer scalar multiplication in the additive group `ZMod n`, and `addOrderOf` is the additive order.
+**Overview.** The main result is a thick-orbit theorem for translates in cyclic groups. For a natural number $n$, write $G_n$ for the additive group of integers modulo $n$ (with $G_0$ the additive group of integers). For a finite set $T$ of natural numbers and a length $L$, consider the translate
+$$u_0+T=\{[s]_n+u_0:s\in T\}$$
+inside $G_n$, where $[s]_n$ is the class of $s$ modulo $n$. The theorem says that if $T$ is small enough that $4Ls<n$ for all $s\in T$ and satisfies a no-relation condition, then for every step $h\in G_n$: if $h$ has additive order larger than $4L$, every interval of $L$ consecutive integer coefficients meets the translated set in at most two points; if $h$ has additive order at most $4L$, the entire coset $t+\mathbb Z h$ meets the translated set in at most one point. The central idea is a determinant or linear-combination argument: three intersections force a multiple of $n$ of absolute value less than $n$, while two intersections in small order force the corresponding elements of $T$ to be equal.
 
-## D1. `Formalism.FrobeniusOrbits.ThickOrbit.bound_aux`
+For $T\subseteq\mathbb N$ and $L\in\mathbb N$, say that $T$ satisfies the **no-relation condition** if for every three distinct $s_1,s_2,s_3\in T$ and all integers $\alpha,\beta$ with $0<|\alpha|\le L$, $0<|\beta|\le L$, and $\alpha\ne\beta$, one has
+$$\beta(s_2-s_1)\ne \alpha(s_3-s_1),$$
+where the differences are taken in $\mathbb Z$. For $x\in G_n$, write $x\in u_0+T$ when $x=[s]_n+u_0$ for some $s\in T$. For $h\in G_n$, write $\operatorname{ord}(h)$ for its additive order, the least positive integer $m$ with $m h=0$, or $0$ if no such positive integer exists.
 
-Let $n,L$ be natural numbers, with $n,L$ implicit parameters. Let $j$ be an integer and $s$ a natural number, both explicit. Assume $j \le L$, where $L$ is viewed as an integer, and assume $4Ls<n$ as a natural-number inequality. Then, as an integer inequality,
+<!-- lean: Formalism.FrobeniusOrbits.ThickOrbit.bound_aux -->
+**Lemma 1 (Coefficient bound).** Let $n,L$ be natural numbers, let $j$ be an integer, and let $w$ be a natural number. If $j\le L$ and $4Lw<n$, then $4(jw)<n$.
 
-$$
-4(j s) < n,
-$$
+*Proof.* Since $w\ge0$ and $j\le L$, multiplying by $w$ gives $jw\le Lw$. Hence $4(jw)\le4Lw<n$. ∎
 
-where $s$ and $n$ on the right are viewed as integers.
+<!-- lean: Formalism.FrobeniusOrbits.ThickOrbit.int_mul_lt_of_le_four_mul -->
+**Lemma 2 (Improved coefficient bound).** Let $n,L$ be natural numbers, let $j$ be an integer, and let $w$ be a natural number. If $j\le4L$ and $4Lw<n$, then $jw<n$.
 
-The proof casts the natural inequality $4Ls<n$ to an integer inequality, uses that $s\ge 0$, and finishes by nonlinear arithmetic using $j\le L$. No earlier theorem from this module is used.
+*Proof.* Since $w\ge0$, the inequality $j\le4L$ gives $jw\le4Lw<n$. ∎
 
-## D2. `Formalism.FrobeniusOrbits.ThickOrbit.int_mul_lt_of_le_four_mul`
+<!-- lean: Formalism.FrobeniusOrbits.ThickOrbit.key -->
+**Lemma 3 (Three-point exclusion).** Let $n,L$ be natural numbers, let $T$ be a finite set of natural numbers such that $4Ls<n$ for every $s\in T$, and assume $T$ satisfies the no-relation condition. Let $u_0,t,h\in G_n$ with $\operatorname{ord}(h)>4L$. If $i_0,a,b,c$ are integers with $i_0\le a<c<i_0+L$, $a<b<c$, and
+$$t+a h,\quad t+b h,\quad t+c h$$
+all belong to $u_0+T$, then a contradiction follows.
 
-Let $n,L$ be natural numbers, with $n,L$ implicit parameters. Let $j$ be an integer and $s$ a natural number, both explicit. Assume $j \le 4L$, where $4L$ is viewed as an integer, and assume $4Ls<n$ as a natural-number inequality. Then, as an integer inequality,
+*Proof.* Choose $s_a,s_b,s_c\in T$ such that
+$$t+a h=[s_a]_n+u_0,\qquad t+b h=[s_b]_n+u_0,\qquad t+c h=[s_c]_n+u_0.$$
+If $s_a=s_b$, then subtracting the first equality from the second gives $(b-a)h=0$. Since $0<b-a\le L\le4L$, the additive order of $h$ divides $b-a$, so $\operatorname{ord}(h)\le b-a\le4L$, contradicting $\operatorname{ord}(h)>4L$. The same argument using $c-a$ and $c-b$ shows that $s_a\ne s_c$ and $s_b\ne s_c$. Thus $s_a,s_b,s_c$ are distinct.
 
-$$
-j s < n,
-$$
+Define the integer
+$$X=(c-a)(s_b-s_a)-(b-a)(s_c-s_a).$$
+Subtracting the first equality from the second and third gives
+$$(b-a)h=[s_b]_n-[s_a]_n,\qquad (c-a)h=[s_c]_n-[s_a]_n.$$
+Therefore $[X]_n=0$, so $n$ divides $X$.
 
-where $s$ and $n$ are viewed as integers.
+We now bound $X$. Since $a,c\in[i_0,i_0+L)$ and $a<c$, we have $0<c-a<L$, and also $0<b-a<L$. By Lemma 1 applied to the four pairs $(j,w)=(c-a,s_b)$, $(c-a,s_a)$, $(b-a,s_c)$, and $(b-a,s_a)$, the four numbers
+$$(c-a)s_b,\quad (c-a)s_a,\quad (b-a)s_c,\quad (b-a)s_a$$
+are nonnegative and strictly less than $n/4$. Writing
+$$X=(c-a)s_b-(c-a)s_a-(b-a)s_c+(b-a)s_a,$$
+we obtain $-n/2<X<n/2$, hence $|X|<n$. The existence of $s_a\in T$ with $4Ls_a<n$ implies $n>0$. Since $n\mid X$ and $|X|<n$, we must have $X=0$.
 
-The proof casts $4Ls<n$ to an integer inequality, uses $s\ge 0$, and finishes by nonlinear arithmetic using $j\le 4L$. No earlier theorem from this module is used.
+Finally apply the no-relation condition with $s_1=s_a$, $s_2=s_b$, $s_3=s_c$, $\alpha=b-a$, and $\beta=c-a$. These satisfy $0<|\alpha|\le L$, $0<|\beta|\le L$, and $\alpha\ne\beta$, so the condition gives
+$$\beta(s_b-s_a)\ne\alpha(s_c-s_a).$$
+But the left side minus the right side is exactly $X=0$, a contradiction. ∎
 
-## D3. `Formalism.FrobeniusOrbits.ThickOrbit.key`
+<!-- lean: Formalism.FrobeniusOrbits.ThickOrbit.part_one -->
+**Proposition 4 (Large-order interval bound).** Let $n,L$ be natural numbers, let $T$ be a finite set of natural numbers such that $4Ls<n$ for every $s\in T$, and assume $T$ satisfies the no-relation condition. Let $u_0,t,h\in G_n$ with $\operatorname{ord}(h)>4L$. Then for every integer $i_0$, the set
+$$S_{i_0}=\{q\in\mathbb Z: i_0\le q<i_0+L\ \text{and}\ t+q h\in u_0+T\}$$
+has cardinality at most $2$.
 
-Let $n,L$ be natural numbers, implicit. The explicit parameters and hypotheses are, in order:
+*Proof.* Suppose $S_{i_0}$ has at least three elements. Let $a$ be its least element and $c$ its greatest element. Since $|S_{i_0}|\ge3$, choose $b\in S_{i_0}$ distinct from $a$ and $c$. Then $a<b<c$, and all three indices satisfy $t+a h,t+b h,t+c h\in u_0+T$. The interval condition $i_0\le a<c<i_0+L$ holds by definition of $S_{i_0}$. Lemma 3 now gives a contradiction. ∎
 
-- $T$: a finite set of natural numbers.
-- $h_T$: for every $s\in T$, $4Ls<n$ as a natural-number inequality.
-- $h_R$: `NoRel T L`.
-- $u_0,t,h$: elements of `ZMod n`.
-- $h_{\mathrm{ord}}$: $4L < \operatorname{addOrderOf}(h)$, as a natural-number inequality.
-- $i_0,a,b,c$: integers.
-- $h_a$: $a$ belongs to the integer half-open interval $[i_0,i_0+L)$.
-- $h_c$: $c$ belongs to the same interval $[i_0,i_0+L)$.
-- $h_{ab}$: $a<b$.
-- $h_{bc}$: $b<c$.
-- $h_{xa}$: `InTranslate T u₀ (t + a • h)`.
-- $h_{xb}$: `InTranslate T u₀ (t + b • h)`.
-- $h_{xc}$: `InTranslate T u₀ (t + c • h)`.
-
-The conclusion is `False`.
-
-In other words: if $a<b<c$, with $a,c$ in an interval of length $L$, and if the three points $t+a h$, $t+b h$, $t+c h$ all lie in the translate of $T$ by $u_0$, then the hypotheses $4Ls<n$ for $s\in T$, `NoRel T L`, and $4L<\operatorname{addOrderOf}(h)$ are contradictory.
-
-The proof proceeds as follows. From the three `InTranslate` hypotheses it chooses $s_a,s_b,s_c\in T$ such that
-
-$$
-t+a h=s_a+u_0,\qquad
-t+b h=s_b+u_0,\qquad
-t+c h=s_c+u_0
-$$
-
-in `ZMod n`. It first proves that for every positive integer $d\le 4L$, one has $d h\ne 0$: otherwise the additive order of $h$ divides $d$, contradicting $4L<\operatorname{addOrderOf}(h)$. Using this, it shows $s_a,s_b,s_c$ are pairwise distinct; for example, equality $s_a=s_b$ would imply $(b-a)h=0$, while $0<b-a\le 4L$.
-
-Next it defines
-
-$$
-X=(c-a)(s_b-s_a)-(b-a)(s_c-s_a)\in\mathbb Z.
-$$
-
-Subtracting the three equations in `ZMod n` gives $X\equiv 0\pmod n$, so $n\mid X$. The theorem `bound_aux` is applied four times, with $j=c-a$ and $j=b-a$, and with the elements $s_a,s_b,s_c$, to obtain
-
-$$
-4(c-a)s_b<n,\quad
-4(c-a)s_a<n,\quad
-4(b-a)s_c<n,\quad
-4(b-a)s_a<n.
-$$
-
-Since $c-a$ and $b-a$ are positive and the $s_i$ are nonnegative, these inequalities imply $|X|<n$. Because $n\mid X$ and $|X|<n$, it follows that $X=0$.
-
-Finally, the hypothesis `NoRel T L` is applied to the distinct elements $s_a,s_b,s_c\in T$ with integers $i=b-a$ and $j=c-a$. The required bounds $0<|b-a|\le L$, $0<|c-a|\le L$, and $b-a\ne c-a$ follow from $a<b<c$ and the interval hypotheses. `NoRel` gives
-
-$$
-(c-a)(s_b-s_a)\ne (b-a)(s_c-s_a),
-$$
-
-which says $X\ne 0$, contradicting the previously proved $X=0$.
-
-## D4. `Formalism.FrobeniusOrbits.ThickOrbit.part_one`
-
-Let $n,L$ be natural numbers, implicit. The explicit parameters and hypotheses are, in order:
-
-- $T$: a finite set of natural numbers.
-- $h_T$: for every $s\in T$, $4Ls<n$.
-- $h_R$: `NoRel T L`.
-- $u_0,t,h$: elements of `ZMod n`.
-- $h_{\mathrm{ord}}$: $4L<\operatorname{addOrderOf}(h)$.
-- $i_0$: an integer.
-
-Then
-
-$$
-\#\{\,i\in\mathbb Z \mid i_0\le i<i_0+L
-\text{ and } \texttt{InTranslate }T\,u_0\,(t+i h)\,\}\le 2.
-$$
-
-Equivalently, among the $L$ consecutive integer indices starting at $i_0$, at most two values of $i$ give a point $t+i h$ lying in the translate of $T$ by $u_0$.
-
-The proof argues by contradiction. Let $S$ be the finite set of such indices. If $S$ had more than two elements, choose its minimum $a$ and maximum $c$. Since $S$ has more than two elements, after removing $a$ and $c$ there is some remaining element $b$. Then $a,b,c\in S$, the indices $a,c$ lie in the interval, $a<b<c$, and all three points $t+a h,t+b h,t+c h$ satisfy `InTranslate T u₀`. Applying the previous theorem `key` to $a,b,c$ gives a contradiction. Hence the cardinality of $S$ is at most $2$.
-
-## D5. `Formalism.FrobeniusOrbits.ThickOrbit.part_two`
-
-Let $n,L$ be natural numbers, implicit. The explicit parameters and hypotheses are, in order:
-
-- $h_n$: $0<n$.
-- $T$: a finite set of natural numbers.
-- $h_T$: for every $s\in T$, $4Ls<n$.
-- $u_0,t,h$: elements of `ZMod n`.
-- $h_{\mathrm{ord}}$: $\operatorname{addOrderOf}(h)\le 4L$.
-
-Then the set
-
-$$
-\{\,x\in \texttt{ZMod }n \mid
-(\exists i\in\mathbb Z,\ x=t+i h)\ \text{and}\ \texttt{InTranslate }T\,u_0\,x\,\}
-$$
-
+<!-- lean: Formalism.FrobeniusOrbits.ThickOrbit.part_two -->
+**Proposition 5 (Small-order intersection bound).** Let $n,L$ be natural numbers with $n>0$. Let $T$ be a finite set of natural numbers such that $4Ls<n$ for every $s\in T$. Let $u_0,t,h\in G_n$ with $\operatorname{ord}(h)\le4L$. Then the set
+$$E=\{x\in G_n:\ x=t+r h\ \text{for some }r\in\mathbb Z,\ \text{and}\ x\in u_0+T\}$$
 has cardinality at most $1$.
 
-The proof uses the criterion that a set has cardinality at most one. Take two elements $x,y$ of the set. Then $x=t+i h$ and $x=s_1+u_0$ for some $i\in\mathbb Z$ and $s_1\in T$; similarly $y=t+i' h$ and $y=s_2+u_0$. Let $m=\operatorname{addOrderOf}(h)$. From $0<n$, one has $m>0$, and $m h=0$ in `ZMod n`. Subtracting the two equations shows that
+*Proof.* Put $m=\operatorname{ord}(h)$. Since $n>0$, every element of $G_n$ has finite additive order, so $m>0$ and $m h=0$. Suppose $x,y\in E$. Write
+$$x=t+r h=[s_1]_n+u_0,\qquad y=t+r' h=[s_2]_n+u_0$$
+for some integers $r,r'$ and some $s_1,s_2\in T$. Define the integer
+$$Y=m(s_1-s_2).$$
+Subtracting the second equality from the first gives $(r-r')h=[s_1]_n-[s_2]_n$. Multiplying by $m$ and using $m h=0$ yields
+$$[Y]_n=m([s_1]_n-[s_2]_n)=(r-r')m h=0.$$
+Hence $n$ divides $Y$.
 
-$$
-m(s_1-s_2)\equiv 0\pmod n.
-$$
+By Lemma 2 applied with $j=m$ and $w=s_1$, using $m\le4L$ and $4Ls_1<n$, we get $ms_1<n$. Similarly $ms_2<n$. Both $ms_1$ and $ms_2$ are nonnegative, so $-n<Y<n$ and therefore $|Y|<n$. Since $n>0$, $n\mid Y$, and $|Y|<n$, we get $Y=0$. As $m>0$, this implies $s_1=s_2$. Consequently
+$$x=[s_1]_n+u_0=[s_2]_n+u_0=y.$$
+Thus any two elements of $E$ are equal, so $E$ has cardinality at most $1$. ∎
 
-The theorem `int_mul_lt_of_le_four_mul` is applied twice, with $j=m$ and $s=s_1,s_2$, using $m\le 4L$ and $4Ls_i<n$, to get
+<!-- lean: Formalism.FrobeniusOrbits.hostThickOrbit -->
+**Theorem 6 (Thick orbit dichotomy).** Let $n,L$ be natural numbers with $n>0$ and $L\ge2$. Let $T$ be a finite set of natural numbers such that $4Ls<n$ for every $s\in T$, and assume $T$ satisfies the no-relation condition. Then for all $u_0,t,h\in G_n$, both of the following hold:
 
-$$
-m s_1<n,\qquad m s_2<n
-$$
+1. If $\operatorname{ord}(h)>4L$, then for every integer $i_0$, the set
+$$\{q\in\mathbb Z: i_0\le q<i_0+L\ \text{and}\ t+q h\in u_0+T\}$$
+has cardinality at most $2$.
 
-as integer inequalities. Since $m,s_1,s_2$ are nonnegative, this implies $|m(s_1-s_2)|<n$. Because $n\mid m(s_1-s_2)$, it follows that $m(s_1-s_2)=0$. Since $m>0$, we get $s_1=s_2$, and then the two equations give $x=y$. Thus the set has at most one element.
+2. If $\operatorname{ord}(h)\le4L$, then the set
+$$\{x\in G_n:\ x=t+r h\ \text{for some }r\in\mathbb Z,\ \text{and}\ x\in u_0+T\}$$
+has cardinality at most $1$.
 
-## D6. `Formalism.FrobeniusOrbits.hostThickOrbit`
-
-The theorem has no explicit hypotheses and concludes `HostThickOrbit`, the proposition defined in the reference material. Equivalently, it proves that for all natural numbers $n,L$ with $0<n$ and $2\le L$, for every finite set $T\subseteq\mathbb N$ satisfying $4Ls<n$ for all $s\in T$ and `NoRel T L`, and for all $u_0,t,h\in\texttt{ZMod }n$, the two cardinal bounds required by `HostThickOrbit` hold:
-
-- if $4L<\operatorname{addOrderOf}(h)$, then for every integer $i_0$,
-  
-
-$$
-\#\{\,i\in [i_0,i_0+L)\mid \texttt{InTranslate }T\,u_0\,(t+i h)\,\}\le 2;
-$$
-
-- if $\operatorname{addOrderOf}(h)\le 4L$, then
-  
-
-$$
-\#\{\,x\in\texttt{ZMod }n\mid
-  (\exists i\in\mathbb Z,\ x=t+i h)\ \text{and}\ \texttt{InTranslate }T\,u_0\,x\,\}\le 1.
-$$
-
-The proof unfolds `HostThickOrbit`. It introduces arbitrary $n,L$, the assumptions $0<n$ and $2\le L$, a finite set $T$, the hypotheses $h_T$ and `NoRel T L`, and elements $u_0,t,h\in\texttt{ZMod }n$. For the first clause, when $4L<\operatorname{addOrderOf}(h)$, it applies `ThickOrbit.part_one` for each $i_0$. For the second clause, when $\operatorname{addOrderOf}(h)\le 4L$, it applies `ThickOrbit.part_two` using the hypothesis $0<n$. The assumption $2\le L$ is not used in the proof.
+*Proof.* The first assertion is exactly Proposition 4. The second assertion is exactly Proposition 5, whose hypothesis $n>0$ is among the assumptions. Therefore both alternatives hold for every $u_0,t,h\in G_n$. ∎

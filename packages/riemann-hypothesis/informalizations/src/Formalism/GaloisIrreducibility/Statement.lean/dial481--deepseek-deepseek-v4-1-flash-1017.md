@@ -1,271 +1,186 @@
 ---
 module: "src/Formalism/GaloisIrreducibility/Statement.lean"
-declarations: ["Formalism.GaloisIrreducibility.IsSubSum", "Formalism.GaloisIrreducibility.IsOrbit", "Formalism.GaloisIrreducibility.ResiduesLe", "Formalism.GaloisIrreducibility.BadResiduesOdd", "Formalism.GaloisIrreducibility.LPartBound", "Formalism.GaloisIrreducibility.CardGL", "Formalism.GaloisIrreducibility.PolarSpan", "Formalism.GaloisIrreducibility.OneNonUnit", "Formalism.GaloisIrreducibility.TwoAdicOddPower", "Formalism.GaloisIrreducibility.PowerPCycle", "Formalism.GaloisIrreducibility.PrimitiveOfPCycle", "Formalism.GaloisIrreducibility.JordanPrime", "Formalism.GaloisIrreducibility.PrimeToLPart", "Formalism.GaloisIrreducibility.PrimeToLShare"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "e835169a88d2f3f538766c289a0dde5650b96024f6291811351de4f299aeadd9", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 30, "undecided": 11, "verified": 14, "wrong": 5}
 ---
 
-# Setting
-
-The module lies in the namespace `Formalism.GaloisIrreducibility`, opens finite-set notation, and is a noncomputable section. There are no ambient variables or global hypotheses. Every declaration below is a definition of a proposition; D1 and D2 are predicates with parameters, while D3–D30 are closed propositions. D9 and D10 locally use classical logic. I write $v_l(n)$ for `padicValNat l n`, $|X|$ for finite cardinality, $\dim_K$ for `Module.finrank K`, and “roots” of a characteristic polynomial always means the multiset of roots with multiplicity. In parameter lists, typeclass assumptions are implicit; all other quantifiers/parameters are explicit unless marked otherwise. All type binders written as `Type` are in universe $0$; D2’s $\alpha$ is written `Type*`, so it lies in an arbitrary universe.
-
-D1. `Formalism.GaloisIrreducibility.IsSubSum`
-
-This defines a predicate on an explicit multiset $d$ of natural numbers and an explicit natural number $a$. It holds exactly when there exists a submultiset $s$ of $d$ whose sum is $a$.
-
-D2. `Formalism.GaloisIrreducibility.IsOrbit`
-
-This defines a predicate on an implicit type $\alpha$ in an arbitrary universe, an explicit self-map $f:\alpha\to\alpha$, and an explicit finite set $O\subseteq\alpha$. It holds exactly when: first, $f$ maps every element of $O$ into $O$; second, for every $x,y\in O$, there exists a natural $n$ such that the $n$-fold iterate $f^n(x)$ equals $y$.
-
-D3. `Formalism.GaloisIrreducibility.PermInvSubSum`
-
-This closed proposition states: for every explicit type $\alpha$ in universe $0$, with implicit assumptions that $\alpha$ is finite and has decidable equality, for every explicit permutation $\sigma$ of $\alpha$ and every explicit finite set $A\subseteq\alpha$, if $A$ is invariant under $\sigma$ in the forward sense that $\sigma(x)\in A$ for all $x\in A$, then $|A|$ is a subsum of the cycle-length multiset of $\sigma$, i.e. of the `parts` multiset of the permutation partition of $\sigma$.
-
-D4. `Formalism.GaloisIrreducibility.PermSubSumInv`
-
-This is the converse direction. For every explicit type $\alpha$ in universe $0$, with implicit finiteness and decidable equality, for every explicit permutation $\sigma$ of $\alpha$ and every explicit natural $a$, if $a$ is a subsum of the cycle-length multiset of $\sigma$, then there exists an explicit finite set $A\subseteq\alpha$ such that $A$ is forward invariant under $\sigma$ and $|A|=a$.
-
-D5. `Formalism.GaloisIrreducibility.OrbitSubSum`
-
-For explicit types $\alpha,\iota$ in universe $0$, an explicit map $f:\alpha\to\alpha$, an explicit family $O:\iota\to \mathrm{Finset}(\alpha)$, an explicit finite set $I\subseteq\iota$, and an explicit multiset $M'$ of elements of $\alpha$, assume: every $O_i$ with $i\in I$ is an orbit for $f$ in the sense of D2; $M'$ is a submultiset of the multiset sum $\sum_{i\in I} O_i$, where each $O_i$ is regarded as its underlying multiset; and mapping every element of $M'$ by $f$ gives back $M'$. Then there exists an explicit finite set $J\subseteq I$ such that the total multiplicity $|M'|$ equals $\sum_{j\in J}|O_j|$.
-
-D6. `Formalism.GaloisIrreducibility.RestrictRoots`
-
-Let $K,V$ be explicit types in universe $0$, with implicit assumptions that $K$ is a field, algebraically closed, $V$ is an additive commutative group and a finite-dimensional $K$-vector space. Let $\tau$ be an explicit $K$-linear endomorphism of $V$, $F$ an explicit $K$-linear equivalence $V\to V$, and $q$ an explicit natural. Assume $F(\tau(v))=\tau^q(F(v))$ for every $v\in V$. Then for every explicit $K$-submodule $W\le V$, every explicit proof $h_\tau$ that $W$ is $\tau$-invariant, and the explicit assumption that $W$ is $F$-invariant, the following conjunction holds: the root multiset of the characteristic polynomial of the restricted endomorphism $\tau|_W$ is a submultiset of the root multiset of the characteristic polynomial of $\tau$; and the multiset obtained from those restricted roots by raising each root to the $q$-th power is equal to itself.
-
-D7. `Formalism.GaloisIrreducibility.LemmaA`
-
-Let $K,V,\iota$ be explicit types in universe $0$, with $K$ an algebraically closed field and $V$ a finite-dimensional $K$-vector space. Let $\tau$ be an explicit endomorphism of $V$, $F$ an explicit linear equivalence $V\to V$, $q$ an explicit natural, $O:\iota\to\mathrm{Finset}(K)$ an explicit family of finite subsets of $K$, and $I$ an explicit finite set of indices. Assume: $F(\tau(v))=\tau^q(F(v))$ for all $v$; each $O_i$ with $i\in I$ is an orbit for the map $x\mapsto x^q$ on $K$; and the root multiset of the characteristic polynomial of $\tau$ equals the multiset sum $\sum_{i\in I}O_i$. Then for every explicit pair of submodules $W_1\le W_2$, if $W_1$ is $\tau$-invariant and $F$-invariant, and $W_2$ is $\tau$-invariant and $F$-invariant, there exists an explicit finite set $J\subseteq I$ such that
-
-$$
-\dim_K W_2-\dim_K W_1=\sum_{j\in J}|O_j|.
-$$
-
-The subtraction is natural-number subtraction.
-
-D8. `Formalism.GaloisIrreducibility.Irred`
-
-Let $K,V,P,\iota$ be explicit types in universe $0$, with $K$ an algebraically closed field and $V$ a finite-dimensional $K$-vector space. Let $\tau:P\to\mathrm{End}_K(V)$, $F:P\to(V\simeq_K V)$, $q:P\to\mathbb N$, $O:P\to\iota\to\mathrm{Finset}(K)$, and $I:P\to\mathrm{Finset}(\iota)$ be explicit families. Assume: for all $v,x$, $F_v(\tau_v(x))=\tau_v^{q_v}(F_v(x))$; for every $v$, each $O_{v,i}$ with $i\in I_v$ is an orbit for $x\mapsto x^{q_v}$; for every $v$, the root multiset of the characteristic polynomial of $\tau_v$ equals $\sum_{i\in I_v}O_{v,i}$; and for every natural $a$ with $1\le a$ and $2a\le \dim_K V$, there exists some $v$ such that $a$ is not a subsum of the multiset of cardinalities $\{|O_{v,i}|:i\in I_v\}$. Then every explicit submodule $W\le V$ that is invariant under every $\tau_v$ and every $F_v$ is either $0$ or $V$.
-
-D9. `Formalism.GaloisIrreducibility.ShareBound`
-
-This closed proposition uses classical logic. Let $\iota$ be an explicit type in universe $0$, with implicit finiteness and decidable equality. Let $T:\iota\to\mathrm{Type}$ be explicit, with each $T_v$ in universe $0$, and with implicit finiteness of every $T_v$. Let $w_v:T_v\to\mathbb R$, $\mu:\prod_{v\in\iota}T_v\to\mathbb R$, $K,c\in\mathbb R$, $P\subseteq\mathrm{Finset}(\iota)$ finite, $A\subseteq\mathbb N$ finite, and $\mathrm{bad}:\mathbb N\to\prod_{v\in\iota}T_v\to\mathrm{Prop}$ be explicit. Assume, in order: $0\le K$; $w_v(t)\ge0$ for all $v,t$; $\sum_{t\in T_v}w_v(t)\le1$ for every $v$; $\mu(x)\le K\prod_{v\in\iota}w_v(x_v)$ for every choice $x$; and for every $a\in A$, every $S\in P$, and every $v\in S$,
-
-$$
-\sum_{t\in T_v,\ \mathrm{bad}(a,v,t)} w_v(t)\le c.
-$$
-
-Then
-
-$$
-\sum_{\substack{x\in\prod_v T_v\\ \exists S\in P,\ \exists a\in A,\ \forall v\in S,\ \mathrm{bad}(a,v,x_v)}}
-\mu(x)
-\le
-K\sum_{S\in P}\sum_{a\in A} c^{|S|}.
-$$
-
-D10. `Formalism.GaloisIrreducibility.ShareN`
-
-This is the same kind of finite union-bound statement as D9, also using classical logic. Let $\iota,T,w,\mu,K,c,P,\mathrm{bad}$ be as in D9, and let $N,J$ be explicit naturals. Assume: $|P|\le2$; every $S\in P$ has $|S|=J$; $0\le K$; $0\le c$; $w_v(t)\ge0$; $\sum_{t\in T_v}w_v(t)\le1$ for every $v$; $\mu(x)\le K\prod_v w_v(x_v)$ for every $x$; and for every $a$ with $1\le a\le N/2$ in natural division, every $S\in P$, and every $v\in S$,
-
-$$
-\sum_{t\in T_v,\ \mathrm{bad}(a,v,t)} w_v(t)\le c.
-$$
-
-Then
-
-$$
-\sum_{\substack{x\in\prod_v T_v\\ \exists S\in P,\ \exists a\in[1,N/2],\ \forall v\in S,\ \mathrm{bad}(a,v,x_v)}}
-\mu(x)
-\le
-N\cdot K\cdot c^J.
-$$
-
-D11. `Formalism.GaloisIrreducibility.ResiduesLe`
-
-For all explicit naturals $l,j,D$, if $l$ is prime and $1\le D$, then the number of natural numbers $x$ with $0\le x<l^j$ and
-
-$$
-x^D\equiv 1 \pmod{l^j}
-$$
-
-is at most $2D$.
-
-D12. `Formalism.GaloisIrreducibility.BadResiduesOdd`
-
-For all explicit naturals $l,w$, if $l$ is prime, $l\ne2$, and $1\le w$, then the number of natural numbers $x$ with $0\le x<l^w$ and
-
-$$
-x^{l-1}\equiv 1 \pmod{l^w}
-$$
-
-is exactly $l-1$.
-
-D13. `Formalism.GaloisIrreducibility.LPartBound`
-
-For all explicit naturals $l,g,e$, if $l$ is prime, $l\nmid g$, and $1\le e$, then
-
-$$
-l^{v_l(g^e-1)}
-\le
-e\cdot l^{\,v_l\!\left(g^{\,\text{if }l=2\text{ then }2\text{ else }l-1}-1\right)}.
-$$
-
-Here $v_l(n)=\mathrm{padicValNat}(l,n)$, and all arithmetic is on natural numbers.
-
-D14. `Formalism.GaloisIrreducibility.FewLargeParts`
-
-For every explicit natural $n$, real $B$, and finite set $S\subseteq\mathbb N$, assume $1\le n$, $0<B$, every $l\in S$ is prime, $S$ is nonempty, and for every $l\in S$,
-
-$$
-B<l^{v_l(n)}
-$$
-
-with the right side regarded as a real number. Then $B^{|S|}<n$, again as a real inequality.
-
-D15. `Formalism.GaloisIrreducibility.CardGL`
-
-For every explicit type $K$ in universe $0$, with implicit assumptions that $K$ is a field, finite, and has decidable equality, and for every explicit natural $N$,
-
-$$
-|\mathrm{GL}_N(K)|\le |K|^{N^2}.
-$$
-
-Here $\mathrm{GL}_N(K)$ is the general linear group of $N\times N$ matrices over $K$.
-
-D16. `Formalism.GaloisIrreducibility.PolarSpan`
-
-Let $R,M$ be explicit types in universe $0$, with $R$ a commutative ring, $M$ an additive commutative group and an $R$-module. Let $I$ be an explicit ideal of $R$, $Q:M\to R$ an explicit function, $\beta:M\to_R M\to_R R$ an explicit $R$-bilinear form, and $V_0$ an explicit additive submonoid of $M$. Assume: for all $x,y\in V_0$,
-
-$$
-Q(x+y)-Q(x)-Q(y)=\beta(x,y);
-$$
-
-and there exist $x,y$ in the $R$-linear span of $V_0$ such that $\beta(x,y)\notin I$. Then there exists $v\in V_0$ such that $Q(v)\notin I$.
-
-D17. `Formalism.GaloisIrreducibility.AltFormRank`
-
-Let $F,L$ be explicit types in universe $0$, with $F$ a field and $L$ a finite-dimensional $F$-vector space. For every explicit submodules $S,S'\le L$, if $\dim_F S=\dim_F S'$, then there exists an explicit alternating $F$-bilinear form $\omega:L\to_F L\to_F F$, meaning $\omega(x,x)=0$ for every $x$, such that
-
-$$
-\dim_F S-1\le \dim_F \operatorname{range}(\omega|_{S\times S'}).
-$$
-
-Here $\omega|_{S\times S'}$ is the bilinear map obtained by restricting the first argument to $S$ and the second to $S'$, and its range is viewed as a submodule of the linear maps from $S'$ to $F$. The subtraction is natural-number subtraction.
-
-D18. `Formalism.GaloisIrreducibility.OneNonUnit`
-
-Let $R$ be an explicit type in universe $0$, with implicit assumptions that $R$ is a commutative ring and a local ring. Let $s$ be an explicit natural and $A$ an explicit $s\times s$ matrix over $R$. If
-
-$$
-s-1\le \operatorname{rank}(\overline A),
-$$
-
-where $\overline A$ is the matrix over the residue field obtained by applying the residue map of $R$ entrywise, then there exist explicit invertible matrices $P,Q\in\mathrm{GL}_s(R)$ and an explicit $d\in R$ such that
-
-$$
-P A Q
-$$
-
-is diagonal, with all diagonal entries equal to $1$ except possibly the entry indexed by the natural number $s-1$, which is $d$.
-
-D19. `Formalism.GaloisIrreducibility.TwistNotIso`
-
-Let $G,K$ be explicit types in universe $0$, with $G$ a group and $K$ a field. Let $n$ be an explicit natural, $\rho:G\to\mathrm{GL}_n(K)$ an explicit representation, and $\chi:G\to K^\times$ an explicit multiplicative character. If $n$ is odd and the order of $\chi$ is even, then there is no explicit $P\in\mathrm{GL}_n(K)$ such that for every $g\in G$,
-
-$$
-P\rho(g)P^{-1}=\chi(g)\rho(g)
-$$
-
-as $n\times n$ matrices over $K$, where $\chi(g)\in K^\times$ is viewed as an element of $K$.
-
-D20. `Formalism.GaloisIrreducibility.Sah`
-
-Let $G,R,V$ be explicit types in universe $0$, with $G$ a group, $R$ a commutative ring, and $V$ an $R$-module. Let $\rho$ be an explicit representation of $G$ on $V$ over $R$, $z\in G$, and $c\in R$. Assume $z$ is central in $G$, $c-1$ is a unit of $R$, and $\rho(z)(v)=c\cdot v$ for every $v\in V$. Then for every explicit function $f:G\to V$ satisfying the $1$-cocycle identity
-
-$$
-f(gh)=f(g)+\rho(g)(f(h))
-$$
-
-for all $g,h\in G$, there exists $m\in V$ such that
-
-$$
-f(g)=\rho(g)(m)-m
-$$
-
-for every $g\in G$.
-
-D21. `Formalism.GaloisIrreducibility.TwoAdicOddPower`
-
-For every explicit $u$ in the $2$-adic integers $\mathbb Z_2$ and every explicit natural $N$, if there exists $y\in\mathbb Z_2$ with $u+1=4y$, and if $N$ is odd, then there exists a unit $w\in\mathbb Z_2^\times$ such that
-
-$$
-u^N-1=2w
-$$
-
-in $\mathbb Z_2$.
-
-D22. `Formalism.GaloisIrreducibility.PowerPCycle`
-
-For every explicit type $\alpha$ in universe $0$, with implicit finiteness and decidable equality, every explicit permutation $\sigma$ of $\alpha$, and every explicit natural $p$, assume $p$ is prime, $p$ occurs in the cycle type of $\sigma$, and $|\alpha|<2p$. Then there exists an explicit natural $k$ such that $\sigma^k$ is a cycle and its support has cardinality $p$.
-
-D23. `Formalism.GaloisIrreducibility.BlockPCycle`
-
-For every explicit type $\alpha$ in universe $0$, with implicit finiteness and decidable equality, every explicit permutation $\sigma$, naturals $p,m$, and finite set $B$ of finite subsets of $\alpha$, assume: $p$ is prime; $\sigma$ is a cycle; the support of $\sigma$ has cardinality $p$; $|\alpha|<2p$; every block $b\in B$ has cardinality $m$; distinct blocks in $B$ are disjoint; the blocks in $B$ cover all of $\alpha$; and the image of every block under $\sigma$ is again a block in $B$. Then either $|B|=1$ or $m=1$.
-
-D24. `Formalism.GaloisIrreducibility.PrimitiveOfPCycle`
-
-For every explicit type $\alpha$ in universe $0$, with implicit finiteness and decidable equality, every explicit subgroup $G\le\mathrm{Sym}(\alpha)$, every explicit permutation $\sigma$, and every explicit natural $p$, assume: $p$ is prime; $\sigma\in G$; $\sigma$ is a cycle; the support of $\sigma$ has cardinality $p$; $|\alpha|<2p$; and the natural action of $G$ on $\alpha$ is pretransitive. Then the natural action of $G$ on $\alpha$ is preprimitive.
-
-D25. `Formalism.GaloisIrreducibility.JordanPrime`
-
-For every explicit type $\alpha$ in universe $0$, with implicit finiteness and decidable equality, every explicit subgroup $G\le\mathrm{Sym}(\alpha)$, every explicit permutation $\sigma$, and every explicit natural $p$, assume: $p$ is prime; $\sigma\in G$; $\sigma$ is a cycle; the support of $\sigma$ has cardinality $p$; $p+3\le|\alpha|$; and the natural action of $G$ on $\alpha$ is preprimitive. Then the alternating group on $\alpha$ is contained in $G$.
-
-D26. `Formalism.GaloisIrreducibility.AltNotSolvable`
-
-For every explicit type $\alpha$ in universe $0$, with implicit finiteness and decidable equality, if $5\le|\alpha|$, then the alternating group on $\alpha$ is not solvable.
-
-D27. `Formalism.GaloisIrreducibility.NoSolvableTransitive`
-
-For every explicit type $\alpha$ in universe $0$, with implicit finiteness and decidable equality, every explicit subgroup $G\le\mathrm{Sym}(\alpha)$, every explicit permutation $\sigma$, and every explicit natural $p$, assume: $p$ is prime; $\sigma\in G$; $p$ occurs in the cycle type of $\sigma$; $|\alpha|<2p$; $p+3\le|\alpha|$; and the natural action of $G$ on $\alpha$ is pretransitive. Then $G$ is not solvable.
-
-D28. `Formalism.GaloisIrreducibility.BBAtMostThree`
-
-For every explicit natural $g$, explicit natural $d$, and explicit finite set $S\subseteq\mathbb N$, assume $2\le g$, $1\le d$, every $l\in S$ is prime, and for every $l\in S$,
-
-$$
-g^{d/4}<l^{v_l(g^d-1)}
-$$
-
-as a real inequality, where $d/4$ is real division and the right side is the natural number $l^{v_l(g^d-1)}$ cast to $\mathbb R$. Then $|S|\le3$.
-
-D29. `Formalism.GaloisIrreducibility.PrimeToLPart`
-
-For every explicit naturals $l,g,d$, assume $l$ is prime, $2\le g$, and $1\le d$. Then both of the following hold:
-
-$$
-l\nmid g-1 \implies g-1\le \frac{g^d-1}{l^{v_l(g^d-1)}},
-$$
-
-where the division is natural-number division; and
-
-$$
-l\mid g-1 \implies l^{v_l(g^d-1)}\le 2d(g-1).
-$$
-
-D30. `Formalism.GaloisIrreducibility.PrimeToLShare`
-
-For every explicit naturals $l,g,d$, assume $l$ is prime, $2\le g$, and $2\le d$. Then, as a real inequality,
-
-$$
-\frac{1}{\left(\dfrac{g^d-1}{l^{v_l(g^d-1)}}\right)}
-\le
-\frac{2d}{g},
-$$
-
-where the quantity in the denominator is the natural-number quotient $(g^d-1)/l^{v_l(g^d-1)}$, cast to $\mathbb R$.
+# Mathematical Exposition
+
+This module only defines predicates and states propositions without proving them; its statements support a Galois-theoretic irreducibility criterion. The central proposition is an irreducibility criterion for a finite-dimensional vector space over an algebraically closed field, equipped with an endomorphism \(\tau\) and a linear automorphism \(F\) satisfying \(F\circ \tau=\tau^q\circ F\) for some natural number \(q\). When the roots of the characteristic polynomial of \(\tau\) are decomposed into orbits under the map \(x\mapsto x^q\), and when every possible half-size \(a\) fails to be a subsum of the orbit sizes for at least one member of a family, every subspace invariant under the whole family of endomorphisms and automorphisms must be either zero or the whole space. The remaining propositions state the combinatorial, measure-theoretic, arithmetic, \(p\)-adic, linear-algebraic, local-ring, and permutation-group ingredients used around this criterion. They include subsum and orbit counting statements, union bounds for weighted product spaces, residue counts modulo prime powers, valuation estimates, polarization and rank statements, a matrix normal form over local rings, Sah's vanishing statement for first cohomology, a \(2\)-adic power congruence, and standard permutation-group statements such as Jordan's theorem and non-solvability of alternating groups.
+
+<!-- lean: Formalism.GaloisIrreducibility.IsSubSum -->
+**Definition 1 (Subsumption).** Let \(D_1\) be a finite multiset of natural numbers and let \(a_1\) be a natural number. Say that \(a_1\) is a subsum of \(D_1\) if there is a submultiset \(S_1\le D_1\) whose entries sum to \(a_1\).
+
+<!-- lean: Formalism.GaloisIrreducibility.IsOrbit -->
+**Definition 2 (Single orbit set).** Let \(X_2\) be a set, let \(f_2:X_2\to X_2\) be a self-map, and let \(O_2\subseteq X_2\) be finite. Call \(O_2\) a single orbit set for \(f_2\) if \(f_2(O_2)\subseteq O_2\) and for every \(x,y\in O_2\) there is \(n\in\mathbb N\) with \(f_2^{\circ n}(x)=y\).
+
+<!-- lean: Formalism.GaloisIrreducibility.PermInvSubSum -->
+**Definition 3 (Invariant subsets have subsum cardinalities).** This proposition asserts that for every finite set \(X_3\), every permutation \(\sigma_3\) of \(X_3\), and every finite subset \(A_3\subseteq X_3\) satisfying \(\sigma_3(A_3)\subseteq A_3\), the cardinality of \(A_3\) is a subsum of the multiset of cycle lengths of \(\sigma_3\) (including fixed points as \(1\)-cycles).
+
+<!-- lean: Formalism.GaloisIrreducibility.PermSubSumInv -->
+**Definition 4 (Subsum cardinalities are realized).** This proposition asserts that for every finite set \(X_4\), every permutation \(\sigma_4\) of \(X_4\), and every \(a_4\in\mathbb N\), if \(a_4\) is a subsum of the multiset of cycle lengths of \(\sigma_4\) (including fixed points as \(1\)-cycles), then there is a finite \(\sigma_4\)-invariant subset \(A_4\subseteq X_4\) with \(|A_4|=a_4\).
+
+<!-- lean: Formalism.GaloisIrreducibility.OrbitSubSum -->
+**Definition 5 (Orbit subsums).** This proposition asserts that for every set \(X_5\), every finite index set \(\mathcal I_5\), every self-map \(f_5:X_5\to X_5\), every family of finite subsets \(O_{5,i}\subseteq X_5\) (\(i\in\mathcal I_5\)), and every finite multiset \(M_5\) of elements of \(X_5\), if each \(O_{5,i}\) is a single orbit set for \(f_5\), \(M_5\) is contained in the multiset sum \(\sum_{i\in\mathcal I_5}O_{5,i}\) counting multiplicities, and \(f_5(M_5)=M_5\) as multisets, then there is a subcollection \(J_5\subseteq\mathcal I_5\) such that \(|M_5|=\sum_{i\in J_5}|O_{5,i}|\).
+
+<!-- lean: Formalism.GaloisIrreducibility.RestrictRoots -->
+**Definition 6 (Root restriction).** This proposition asserts that for every algebraically closed field \(K_6\), every finite-dimensional \(K_6\)-vector space \(V_6\), every endomorphism \(\tau_6\) of \(V_6\), every linear automorphism \(F_6\) of \(V_6\), and every \(q_6\in\mathbb N\) satisfying \(F_6(\tau_6 v)=\tau_6^{q_6}(F_6 v)\) for all \(v\in V_6\), if \(W_6\le V_6\) is invariant under both \(\tau_6\) and \(F_6\), then the multiset of roots of the characteristic polynomial of \(\tau_6|_{W_6}\) is a submultiset of the multiset of roots of the characteristic polynomial of \(\tau_6\), and the multiset of roots of the characteristic polynomial of \(\tau_6|_{W_6}\) is unchanged when every root \(x\) is replaced by \(x^{q_6}\).
+
+<!-- lean: Formalism.GaloisIrreducibility.LemmaA -->
+**Definition 7 (Subsum lemma for nested invariant subspaces).** This proposition asserts that for every algebraically closed field \(K_7\), every finite-dimensional \(K_7\)-vector space \(V_7\), every endomorphism \(\tau_7\) of \(V_7\), every linear automorphism \(F_7\) of \(V_7\), every \(q_7\in\mathbb N\) satisfying \(F_7(\tau_7 v)=\tau_7^{q_7}(F_7 v)\) for all \(v\in V_7\), every finite index set \(\mathcal I_7\), and every family of finite subsets \(O_{7,i}\subseteq K_7\) (\(i\in\mathcal I_7\)), if each \(O_{7,i}\) is a single orbit set for \(x\mapsto x^{q_7}\) and the multiset of roots of the characteristic polynomial of \(\tau_7\) equals the multiset sum \(\sum_{i\in\mathcal I_7}O_{7,i}\), then for any nested subspaces \(W_{7,1}\le W_{7,2}\) both invariant under \(\tau_7\) and \(F_7\), there is \(J_7\subseteq\mathcal I_7\) such that
+\[
+\dim W_{7,2}-\dim W_{7,1}=\sum_{i\in J_7}|O_{7,i}|.
+\]
+
+<!-- lean: Formalism.GaloisIrreducibility.Irred -->
+**Definition 8 (Irreducibility criterion).** This proposition asserts that for every algebraically closed field \(K_8\), every finite-dimensional \(K_8\)-vector space \(V_8\), every parameter set \(\mathcal P_8\), and every family of endomorphisms \(\tau_{8,p_8}\) of \(V_8\), linear automorphisms \(F_{8,p_8}\) of \(V_8\), natural numbers \(q_{8,p_8}\in\mathbb N\), finite index sets \(\mathcal I_{8,p_8}\), and finite subsets \(O_{8,p_8,i}\subseteq K_8\) (\(i\in\mathcal I_{8,p_8}\)), if for all \(p_8\) and all \(v\in V_8\),
+\[
+F_{8,p_8}(\tau_{8,p_8}v)=\tau_{8,p_8}^{q_{8,p_8}}(F_{8,p_8}v),
+\]
+each \(O_{8,p_8,i}\) is a single orbit set for \(x\mapsto x^{q_{8,p_8}}\), the multiset of roots of the characteristic polynomial of \(\tau_{8,p_8}\) equals \(\sum_{i\in\mathcal I_{8,p_8}}O_{8,p_8,i}\), and for every \(a_8\in\mathbb N\) with \(1\le a_8\) and \(2a_8\le\dim V_8\) there exists \(p_8\in\mathcal P_8\) such that \(a_8\) is not a subsum of the multiset of cardinalities \(|O_{8,p_8,i}|\), then every subspace \(W_8\le V_8\) invariant under all \(\tau_{8,p_8}\) and all \(F_{8,p_8}\) is either zero or the whole space.
+
+<!-- lean: Formalism.GaloisIrreducibility.ShareBound -->
+**Definition 9 (Weighted share bound).** This proposition asserts that for every finite index set \(\mathcal I_9\), every family of finite sets \(T_{9,i}\) (\(i\in\mathcal I_9\)), every family of nonnegative weights \(w_{9,i}:T_{9,i}\to\mathbb R\) with \(\sum_{t\in T_{9,i}}w_{9,i}(t)\le1\), every function \(\mu_9:\prod_{i\in\mathcal I_9}T_{9,i}\to\mathbb R\), all \(K_9,c_9\in\mathbb R\) with \(K_9\ge0\), every finite collection \(\mathcal P_9\) of finite subsets of \(\mathcal I_9\), every finite set \(A_9\subseteq\mathbb N\), and every family of bad sets \(B_{9,a_9,i}\subseteq T_{9,i}\) (\(a_9\in\mathbb N\), \(i\in\mathcal I_9\)), if for every \(a_9\in A_9\), every \(S_9\in\mathcal P_9\), and every \(i\in S_9\),
+\[
+\sum_{t\in B_{9,a_9,i}}w_{9,i}(t)\le c_9,
+\]
+and \(\mu_9(x)\le K_9\prod_{i\in\mathcal I_9}w_{9,i}(x_i)\) for every \(x\in\prod_{i\in\mathcal I_9}T_{9,i}\), then
+\[
+\sum_{\substack{x\in\prod_{i\in\mathcal I_9}T_{9,i}\\ \exists S_9\in\mathcal P_9,\ \exists a_9\in A_9,\ \forall i\in S_9:\ x_i\in B_{9,a_9,i}}}\mu_9(x)
+\le K_9\sum_{S_9\in\mathcal P_9}\sum_{a_9\in A_9}c_9^{|S_9|}.
+\]
+
+<!-- lean: Formalism.GaloisIrreducibility.ShareN -->
+**Definition 10 (Share bound with two blocks).** This proposition asserts that for every finite index set \(\mathcal I_{10}\), every family of finite sets \(T_{10,i}\) (\(i\in\mathcal I_{10}\)), every family of nonnegative weights \(w_{10,i}:T_{10,i}\to\mathbb R\) with \(\sum_{t\in T_{10,i}}w_{10,i}(t)\le1\), every function \(\mu_{10}:\prod_{i\in\mathcal I_{10}}T_{10,i}\to\mathbb R\), all \(K_{10},c_{10}\in\mathbb R\) with \(K_{10}\ge0\) and \(c_{10}\ge0\), all \(N_{10},J_{10}\in\mathbb N\), every finite collection \(\mathcal P_{10}\) of finite subsets of \(\mathcal I_{10}\) with \(|\mathcal P_{10}|\le2\) and \(|S_{10}|=J_{10}\) for every \(S_{10}\in\mathcal P_{10}\), and every family \(B_{10,a_{10},i}\subseteq T_{10,i}\), if for every \(a_{10}\) with \(1\le a_{10}\le\lfloor N_{10}/2\rfloor\), every \(S_{10}\in\mathcal P_{10}\), and every \(i\in S_{10}\),
+\[
+\sum_{t\in B_{10,a_{10},i}}w_{10,i}(t)\le c_{10},
+\]
+and \(\mu_{10}(x)\le K_{10}\prod_{i\in\mathcal I_{10}}w_{10,i}(x_i)\) for every \(x\), then
+\[
+\sum_{\substack{x\\ \exists S_{10}\in\mathcal P_{10},\ \exists a_{10}\in\{1,\dots,\lfloor N_{10}/2\rfloor\},\ \forall i\in S_{10}:\ x_i\in B_{10,a_{10},i}}}\mu_{10}(x)
+\le N_{10}K_{10}c_{10}^{J_{10}}.
+\]
+
+<!-- lean: Formalism.GaloisIrreducibility.ResiduesLe -->
+**Definition 11 (Roots of unity modulo prime powers).** This proposition asserts that for every prime \(\ell_{11}\) and all \(j_{11},D_{11}\in\mathbb N\) with \(D_{11}\ge1\), the number of residues \(x\) modulo \(\ell_{11}^{j_{11}}\) satisfying \(x^{D_{11}}\equiv1\pmod{\ell_{11}^{j_{11}}}\) is at most \(2D_{11}\).
+
+<!-- lean: Formalism.GaloisIrreducibility.BadResiduesOdd -->
+**Definition 12 (Odd-prime residue count).** This proposition asserts that for every odd prime \(\ell_{12}\) and every \(w_{12}\ge1\), the number of residues \(x\) modulo \(\ell_{12}^{w_{12}}\) satisfying \(x^{\ell_{12}-1}\equiv1\pmod{\ell_{12}^{w_{12}}}\) is exactly \(\ell_{12}-1\).
+
+<!-- lean: Formalism.GaloisIrreducibility.LPartBound -->
+**Definition 13 (\(\ell\)-part bound).** Write \(v_\ell(m)\) for the exponent of the prime \(\ell\) in the natural number \(m\), with the convention \(v_\ell(0)=0\). This proposition asserts that for every prime \(\ell_{13}\) and all \(g_{13},e_{13}\in\mathbb N\) with \(\ell_{13}\nmid g_{13}\) and \(e_{13}\ge1\), putting
+\[
+E_{13}=\begin{cases}2,&\ell_{13}=2,\\ \ell_{13}-1,&\ell_{13}\ne2,\end{cases}
+\]
+one has
+\[
+\ell_{13}^{\,v_{\ell_{13}}(g_{13}^{e_{13}}-1)}
+\le e_{13}\,\ell_{13}^{\,v_{\ell_{13}}(g_{13}^{E_{13}}-1)}.
+\]
+
+<!-- lean: Formalism.GaloisIrreducibility.FewLargeParts -->
+**Definition 14 (Few large prime parts).** This proposition asserts that for every \(n_{14}\ge1\), every \(B_{14}>0\), and every nonempty finite set of primes \(S_{14}\), if for every \(\ell_{14}\in S_{14}\),
+\[
+B_{14}<\ell_{14}^{\,v_{\ell_{14}}(n_{14})}
+\]
+with the right-hand side viewed as a real number, then \(B_{14}^{|S_{14}|}<n_{14}\).
+
+<!-- lean: Formalism.GaloisIrreducibility.CardGL -->
+**Definition 15 (Size of a general linear group).** This proposition asserts that for every finite field \(K_{15}\) and every \(N_{15}\in\mathbb N\),
+\[
+|GL(N_{15},K_{15})|\le |K_{15}|^{N_{15}^2}.
+\]
+
+<!-- lean: Formalism.GaloisIrreducibility.PolarSpan -->
+**Definition 16 (Polarization on a spanning submonoid).** This proposition asserts that for every commutative ring \(R_{16}\), every \(R_{16}\)-module \(M_{16}\), every ideal \(\mathfrak I_{16}\subseteq R_{16}\), every map \(Q_{16}:M_{16}\to R_{16}\), every \(R_{16}\)-bilinear form \(\beta_{16}:M_{16}\times M_{16}\to R_{16}\), and every additive submonoid \(V_{16,0}\subseteq M_{16}\), if
+\[
+Q_{16}(x+y)-Q_{16}(x)-Q_{16}(y)=\beta_{16}(x,y)
+\]
+for all \(x,y\in V_{16,0}\), and there exist \(x,y\) in the \(R_{16}\)-linear span of \(V_{16,0}\) such that \(\beta_{16}(x,y)\notin\mathfrak I_{16}\), then there exists \(v_{16}\in V_{16,0}\) such that \(Q_{16}(v_{16})\notin\mathfrak I_{16}\).
+
+<!-- lean: Formalism.GaloisIrreducibility.AltFormRank -->
+**Definition 17 (Rank of a restricted alternating form).** This proposition asserts that for every field \(F_{17}\), every finite-dimensional \(F_{17}\)-vector space \(L_{17}\), and any subspaces \(S_{17},S'_{17}\le L_{17}\) with equal dimension, there exists an alternating bilinear form \(\omega_{17}:L_{17}\times L_{17}\to F_{17}\), meaning \(\omega_{17}(x,x)=0\) for all \(x\), such that the linear map \(S_{17}\to (S'_{17})^*\) induced by restricting \(\omega_{17}\) has range of dimension at least \(\dim S_{17}-1\), with the natural truncation at zero when \(\dim S_{17}=0\).
+
+<!-- lean: Formalism.GaloisIrreducibility.OneNonUnit -->
+**Definition 18 (One nonunit normal form).** This proposition asserts that for every commutative local ring \(R_{18}\), every \(s_{18}\in\mathbb N\), and every \(s_{18}\times s_{18}\) matrix \(A_{18}\) over \(R_{18}\) whose reduction \(\bar A_{18}\) modulo the maximal ideal satisfies \(\operatorname{rank}(\bar A_{18})\ge s_{18}-1\), there exist invertible matrices \(P_{18},Q_{18}\) over \(R_{18}\) and an element \(d_{18}\in R_{18}\) such that
+\[
+P_{18}A_{18}Q_{18}=\operatorname{diag}(1,\dots,1,d_{18}),
+\]
+with \(d_{18}\) in the last diagonal position and all other diagonal entries equal to \(1\).
+
+<!-- lean: Formalism.GaloisIrreducibility.TwistNotIso -->
+**Definition 19 (Nontrivial twist by an even-order character).** This proposition asserts that for every group \(G_{19}\), every field \(K_{19}\), every odd \(n_{19}\in\mathbb N\), every representation \(\rho_{19}:G_{19}\to GL(n_{19},K_{19})\), and every character \(\chi_{19}:G_{19}\to K_{19}^\times\) of even order, there is no matrix \(P_{19}\in GL(n_{19},K_{19})\) such that
+\[
+P_{19}\rho_{19}(g)P_{19}^{-1}=\chi_{19}(g)\rho_{19}(g)
+\]
+for every \(g\in G_{19}\).
+
+<!-- lean: Formalism.GaloisIrreducibility.Sah -->
+**Definition 20 (Sah's vanishing theorem).** This proposition asserts that for every group \(G_{20}\), every commutative ring \(R_{20}\), every \(R_{20}\)-module \(V_{20}\), every representation \(\rho_{20}\) of \(G_{20}\) on \(V_{20}\), every central element \(z_{20}\) of \(G_{20}\), and every \(c_{20}\in R_{20}\) such that \(c_{20}-1\) is a unit and \(\rho_{20}(z_{20})v=c_{20}v\) for all \(v\in V_{20}\), every \(1\)-cocycle \(f_{20}:G_{20}\to V_{20}\), meaning
+\[
+f_{20}(gh)=f_{20}(g)+\rho_{20}(g)f_{20}(h),
+\]
+is a coboundary: there exists \(m_{20}\in V_{20}\) such that
+\[
+f_{20}(g)=\rho_{20}(g)m_{20}-m_{20}
+\]
+for every \(g\in G_{20}\).
+
+<!-- lean: Formalism.GaloisIrreducibility.TwoAdicOddPower -->
+**Definition 21 (\(2\)-adic odd power congruence).** This proposition asserts that for every \(2\)-adic integer \(u_{21}\in\mathbb Z_2\) and every odd \(N_{21}\in\mathbb N\), if there exists \(y_{21}\in\mathbb Z_2\) with \(u_{21}+1=4y_{21}\) (so \(u_{21}\equiv-1\pmod4\)), then there exists a unit \(w_{21}\in\mathbb Z_2^\times\) such that
+\[
+u_{21}^{N_{21}}-1=2w_{21}.
+\]
+
+<!-- lean: Formalism.GaloisIrreducibility.PowerPCycle -->
+**Definition 22 (A power isolates a prime cycle).** This proposition asserts that for every finite set \(\alpha_{22}\), every permutation \(\sigma_{22}\) of \(\alpha_{22}\), and every prime \(p_{22}\), if \(p_{22}\) occurs in the cycle type of \(\sigma_{22}\) and \(|\alpha_{22}|<2p_{22}\), then there exists \(k_{22}\in\mathbb N\) such that \(\sigma_{22}^{k_{22}}\) is a cycle and its support has cardinality \(p_{22}\).
+
+<!-- lean: Formalism.GaloisIrreducibility.BlockPCycle -->
+**Definition 23 (Block systems for a large cycle).** This proposition asserts that for every finite set \(\alpha_{23}\), every permutation \(\sigma_{23}\) of \(\alpha_{23}\), every prime \(p_{23}\), every \(m_{23}\in\mathbb N\), and every finite collection \(\mathcal B_{23}\) of finite subsets of \(\alpha_{23}\), if \(\sigma_{23}\) is a cycle with support of size \(p_{23}\), \(|\alpha_{23}|<2p_{23}\), each \(B_{23}\in\mathcal B_{23}\) has cardinality \(m_{23}\), distinct members of \(\mathcal B_{23}\) are disjoint, every element of \(\alpha_{23}\) lies in some member of \(\mathcal B_{23}\), and the image of every member of \(\mathcal B_{23}\) under \(\sigma_{23}\) is again a member of \(\mathcal B_{23}\), then either \(|\mathcal B_{23}|=1\) or \(m_{23}=1\).
+
+<!-- lean: Formalism.GaloisIrreducibility.PrimitiveOfPCycle -->
+**Definition 24 (Primitivity from a large cycle).** This proposition asserts that for every finite set \(\alpha_{24}\), every permutation group \(G_{24}\) on \(\alpha_{24}\), and every cycle \(\sigma_{24}\in G_{24}\) with support of prime size \(p_{24}\), if \(|\alpha_{24}|<2p_{24}\) and \(G_{24}\) acts transitively on \(\alpha_{24}\), then the action of \(G_{24}\) on \(\alpha_{24}\) is primitive.
+
+<!-- lean: Formalism.GaloisIrreducibility.JordanPrime -->
+**Definition 25 (Jordan's theorem for a prime cycle).** This proposition asserts that for every finite set \(\alpha_{25}\), every permutation group \(G_{25}\) on \(\alpha_{25}\), and every cycle \(\sigma_{25}\in G_{25}\) with support of prime size \(p_{25}\), if \(p_{25}+3\le|\alpha_{25}|\) and the action of \(G_{25}\) on \(\alpha_{25}\) is primitive, then the alternating group on \(\alpha_{25}\) is contained in \(G_{25}\).
+
+<!-- lean: Formalism.GaloisIrreducibility.AltNotSolvable -->
+**Definition 26 (Non-solvability of alternating groups).** This proposition asserts that for every finite set \(\alpha_{26}\) with \(|\alpha_{26}|\ge5\), the alternating group on \(\alpha_{26}\) is not solvable.
+
+<!-- lean: Formalism.GaloisIrreducibility.NoSolvableTransitive -->
+**Definition 27 (No solvable transitive group with the required cycle).** This proposition asserts that for every finite set \(\alpha_{27}\), every transitive permutation group \(G_{27}\) on \(\alpha_{27}\), every \(\sigma_{27}\in G_{27}\), and every prime \(p_{27}\), if \(p_{27}\) occurs in the cycle type of \(\sigma_{27}\), \(|\alpha_{27}|<2p_{27}\), and \(p_{27}+3\le|\alpha_{27}|\), then \(G_{27}\) is not solvable.
+
+<!-- lean: Formalism.GaloisIrreducibility.BBAtMostThree -->
+**Definition 28 (At most three very large prime parts).** This proposition asserts that for every \(g_{28}\ge2\), every \(d_{28}\ge1\), and every finite set of primes \(S_{28}\), if for every \(\ell_{28}\in S_{28}\),
+\[
+g_{28}^{\,d_{28}/4}<\ell_{28}^{\,v_{\ell_{28}}(g_{28}^{d_{28}}-1)},
+\]
+where the right-hand side is viewed as a real number, then \(|S_{28}|\le3\).
+
+<!-- lean: Formalism.GaloisIrreducibility.PrimeToLPart -->
+**Definition 29 (Prime-to-\(\ell\) part estimates).** This proposition asserts that for every prime \(\ell_{29}\), every \(g_{29}\ge2\), and every \(d_{29}\ge1\), putting
+\[
+Q_{29}=\frac{g_{29}^{d_{29}}-1}{\ell_{29}^{\,v_{\ell_{29}}(g_{29}^{d_{29}}-1)}}
+\]
+for the integer quotient after removing the \(\ell_{29}\)-part:
+- if \(\ell_{29}\nmid g_{29}-1\), then \(g_{29}-1\le Q_{29}\);
+- if \(\ell_{29}\mid g_{29}-1\), then
+\[
+\ell_{29}^{\,v_{\ell_{29}}(g_{29}^{d_{29}}-1)}
+\le 2d_{29}(g_{29}-1).
+\]
+
+<!-- lean: Formalism.GaloisIrreducibility.PrimeToLShare -->
+**Definition 30 (Reciprocal prime-to-\(\ell\) share).** This proposition asserts that for every prime \(\ell_{30}\), every \(g_{30}\ge2\), and every \(d_{30}\ge2\), putting
+\[
+Q_{30}=\frac{g_{30}^{d_{30}}-1}{\ell_{30}^{\,v_{\ell_{30}}(g_{30}^{d_{30}}-1)}}
+\]
+for the integer quotient after removing the \(\ell_{30}\)-part,
+\[
+\frac{1}{Q_{30}}\le\frac{2d_{30}}{g_{30}}.
+\]

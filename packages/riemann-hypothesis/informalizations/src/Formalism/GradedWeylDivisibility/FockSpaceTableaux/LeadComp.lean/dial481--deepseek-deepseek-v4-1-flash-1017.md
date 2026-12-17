@@ -1,75 +1,23 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/FockSpaceTableaux/LeadComp.lean"
-declarations: ["Formalism.GradedWeylDivisibility.leadingComponent"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "3d19d5ca1f639775a3d5b0c40e17c728ef8ac96802ac125a82937336c255dcb1", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `Formalism.GradedWeylDivisibility`. It opens `MvPolynomial` and the scoped notation `MonomialOrder`. It is a `noncomputable section`. There are no ambient variables or assumptions stated once for all declarations. The only declaration in the module is a theorem; its proof uses classical logic.
+The main result is the leading-component theorem for multivariate polynomials under the column-lex monomial order. It says that if one takes the weighted homogeneous component of a polynomial whose weight is the weight of its leading monomial, then that component has the same leading monomial as the original polynomial. The central idea is that the leading monomial survives in this selected component, while every other monomial in the component was already present in the original polynomial and hence cannot dominate it.
 
-## D1. `Formalism.GradedWeylDivisibility.leadingComponent`
+Fix natural numbers \(r,n\), a commutative ring \(A\), an additive commutative monoid \(G\), and a weight map \(w:\{1,\dots,r\}\times\{1,\dots,n\}\to G\). For an exponent vector \(\alpha\) on the variables \(X_{i,j}\), define its weight by \(\operatorname{wt}_w(\alpha)=\sum_{i,j}\alpha_{i,j}w_{i,j}\in G\), where \(\alpha_{i,j}w_{i,j}\) denotes the \(\alpha_{i,j}\)-fold sum of \(w_{i,j}\) in \(G\). For \(\eta\in G\), the weighted homogeneous component of a polynomial \(f\) of weight \(\eta\) is the sum of all monomial terms of \(f\) whose exponent vector has weight \(\eta\). Let \(\preceq\) be the column-lex monomial order on exponent vectors, and for a polynomial \(h\) let \(\operatorname{lead}(h)\) be its leading exponent vector with respect to \(\preceq\) (with \(\operatorname{lead}(0)=0\)).
 
-The theorem has no explicit parameters. Its statement is the closed proposition `Formalism.GradedWeylDivisibility.LeadComp`.
+<!-- lean: Formalism.GradedWeylDivisibility.leadingComponent -->
+**Theorem 1 (Leading component).** Let \(f\) be a polynomial in the variables \(X_{i,j}\) with coefficients in \(A\). If \(f=0\), the assertion is immediate. If \(f\neq0\), put \(\delta=\operatorname{lead}(f)\) and \(\eta=\operatorname{wt}_w(\delta)\). Let \(g\) be the weighted homogeneous component of \(f\) of weight \(\eta\). Then \(\operatorname{lead}(g)=\delta\).
 
-Unfolded, the theorem asserts the following. For every type $R$ lying in `Type` with a commutative ring structure, for all natural numbers $r,n$, for every type $M$ lying in `Type` with an additive commutative monoid structure, for every function
+*Proof.* Assume \(f\neq0\). By definition of the leading exponent, the coefficient of the monomial \(X^\delta\) in \(f\) is nonzero. The component \(g\) keeps exactly the monomial terms whose weight is \(\eta\); since the monomial \(X^\delta\) has weight \(\eta\), its coefficient in \(g\) is the same nonzero coefficient as in \(f\). Hence \(\delta\) occurs in \(g\), so \(g\neq0\) and \(\delta\preceq\operatorname{lead}(g)\), because the leading exponent of a nonzero polynomial is at least every exponent occurring in its support.
 
-$$
-w : \operatorname{Fin} r \times \operatorname{Fin} n \to M,
-$$
-
-and for every polynomial
-
-$$
-f \in \operatorname{MvPolynomial}(\operatorname{Fin} r \times \operatorname{Fin} n, R),
-$$
-
-let
-
-$$
-d = (colLex\ r\ n).degree(f)
-$$
-
-be the degree of $f$ with respect to the monomial order `colLex r n`. Then
-
-$$
-(colLex\ r\ n).degree\!\left(
-  \operatorname{weightedHomogeneousComponent}
-    \bigl(w,\ \operatorname{Finsupp.weight} w\, d,\ f\bigr)
-\right)
-=
-d.
-$$
-
-Here `weightedHomogeneousComponent w (Finsupp.weight w d) f` is the weighted homogeneous component of $f$ cut out by the weight function $w$ and by the total weight $\operatorname{Finsupp.weight} w\, d$ of the exponent vector $d$. Thus the assertion is that taking the weighted homogeneous component of $f$ at the weight of the leading colLex exponent does not change the colLex degree.
-
-The proof proceeds by introducing the arbitrary ring, natural numbers, monoid, weight function, and polynomial, and then arguing by cases on whether $f=0$. If $f=0$, the equality is immediate by simplification.
-
-Assume now $f\neq 0$, and put $d=(colLex\ r\ n).degree(f)$. The proof first shows that $d$ belongs to the support of the weighted homogeneous component of $f$ at weight $\operatorname{Finsupp.weight} w\, d$. Indeed, the coefficient of this component at $d$ is the coefficient of $f$ at $d$, because the defining weight condition holds reflexively. Since $d$ is the colLex degree of a nonzero polynomial, its coefficient in $f$ is nonzero. Therefore the weighted homogeneous component is nonzero.
-
-Let
-
-$$
-e=(colLex\ r\ n).degree\!\left(
-  \operatorname{weightedHomogeneousComponent}
-    \bigl(w,\ \operatorname{Finsupp.weight} w\, d,\ f\bigr)
-\right).
-$$
-
-From $d$ lying in the support of the component, the order lemma `le_degree` gives $d\le e$ in the colLex order.
-
-For the reverse inequality, the proof uses that the component is nonzero, so its degree $e$ lies in its own support by `degree_mem_support`. Expanding the coefficient of the component at $e$ using `coeff_weightedHomogeneousComponent`, one sees that the coefficient cannot come from the zero branch of the weight condition; hence the weight condition holds and the coefficient of the original polynomial $f$ at $e$ is nonzero. Thus $e$ lies in the support of $f$. Applying `le_degree` to $f$ gives $e\le d$ in the colLex order.
-
-Finally, $d\le e$ and $e\le d$ imply equality after applying the order embedding `toSyn`; injectivity of `toSyn` then gives
-
-$$
-e=d,
-$$
-
-which is exactly the desired equality of colLex degrees.
+Conversely, let \(\epsilon=\operatorname{lead}(g)\). Since \(g\neq0\), the monomial \(X^\epsilon\) has nonzero coefficient in \(g\). Every monomial term of \(g\) is a monomial term of \(f\) of weight \(\eta\); therefore \(X^\epsilon\) has nonzero coefficient in \(f\). Thus \(\epsilon\) occurs in \(f\), and by the defining property of the leading exponent \(\delta=\operatorname{lead}(f)\), we have \(\epsilon\preceq\delta\). Combining the two inequalities gives \(\delta\preceq\epsilon\preceq\delta\). Since \(\preceq\) is a linear order, \(\epsilon=\delta\), that is, \(\operatorname{lead}(g)=\delta\). This proves the theorem.

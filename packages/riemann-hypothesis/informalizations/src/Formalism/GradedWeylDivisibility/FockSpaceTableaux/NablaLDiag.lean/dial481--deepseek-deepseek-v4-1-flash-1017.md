@@ -1,116 +1,79 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/FockSpaceTableaux/NablaLDiag.lean"
-declarations: ["Formalism.GradedWeylDivisibility.nablaLDiag_of"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "610e8634142680fc4f22252f453203a425c68b81b11688343581b689ae4fa690", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a noncomputable section. It opens `MvPolynomial` and places its declarations in the namespace `Formalism.GradedWeylDivisibility`. There are no ambient variables or typeclass assumptions declared once for the module. The only declaration is a theorem whose hypotheses and conclusion are the propositions `RowActMul`, `RowActDiagWeight`, `NablaLBasis`, and `NablaLDiag`. In the unfolded statements of these propositions, the quantified ring, field, and index types are ordinary `Type` (universe 0), as in the reference material; the theorem itself has no universe parameters.
+The main result establishes the diagonal weighted form of a basis property for a family of polynomials after row action by an invertible matrix. The central idea is to absorb the diagonal matrix into the given matrix, apply the non-diagonal basis property to the product, and use the two structural facts about row action—multiplicativity and diagonal scaling—to rewrite the resulting family as the desired scalar multiple. No external source is named in the module.
 
-## D1. `Formalism.GradedWeylDivisibility.nablaLDiag_of`
+Let \(S\) be a commutative ring, let \(k,n\) be natural numbers, and consider the polynomial ring in variables \(x_{r,c}\) with \(1\le r\le k\) and \(1\le c\le n\). For a matrix \(M=(m_{rs})\in M_k(S)\), let \(\rho_M\) be the \(S\)-algebra endomorphism determined by
+\[
+\rho_M(x_{r,c})=\sum_{s=1}^k m_{rs}x_{s,c}.
+\]
+Thus \(\rho_M\) is the row action by \(M\). For a vector \(\lambda=(\lambda_1,\dots,\lambda_k)\in\mathbb N^k\), a polynomial is row-weighted homogeneous of weight \(\lambda\) if each monomial has total degree \(\lambda_r\) in the variables \(x_{r,1},\dots,x_{r,n}\) for every \(r\). For \(u=(u_1,\dots,u_k)\in S^k\), write \(\Delta_u=\operatorname{diag}(u_1,\dots,u_k)\) for the corresponding diagonal matrix.
 
-The theorem takes three explicit hypotheses in order:
+The theorem uses three hypotheses. First, row action is contravariantly multiplicative: for every commutative ring \(S\), all \(k,n\), and all \(M,N\in M_k(S)\),
+\[
+\rho_M\circ \rho_N=\rho_{N M}.
+\]
+Second, diagonal row action scales row-weighted homogeneous polynomials: for every commutative ring \(S\), every \(u\in S^k\), every \(\lambda\in\mathbb N^k\), and every row-weighted homogeneous \(f\) of weight \(\lambda\),
+\[
+\rho_{\Delta_u}(f)=\left(\prod_{r=1}^k u_r^{\lambda_r}\right)f.
+\]
+Third, for a commutative domain \(R\), field \(K\), injective algebra homomorphism \(\alpha:R\to K\), natural numbers \(k,n\), and vector \(\nu\in\mathbb N^n\), let \(D_R(\nu)\subseteq R[x_{r,c}]\) be the dual Weyl submodule of column degree \(\nu\) (polynomials weighted homogeneous of column degree \(\nu\) and invariant under all column additions \(l<j\)). A weight basis \(b=(b_i)_{i\in I}\) in \(R[x_{r,c}]\) with row weights \(\mu_i\in\mathbb N^k\) is an \(R\)-linearly independent family spanning \(D_R(\nu)\) such that each \(b_i\) is row-weighted homogeneous of weight \(\mu_i\). For \(C\in M_k(K)\), let \(\mathcal N_C=\{F\in K[x_{r,c}] : \rho_C(F)\in\alpha_*(D_R(\nu))\}\), where \(\alpha_*\) denotes coefficient extension along \(\alpha\). The third hypothesis states that whenever \(C\in M_k(K)\) has nonzero determinant, the family
+\[
+\left(\rho_{C^{-1}}(\alpha_*(b_i))\right)_{i\in I}
+\]
+is \(R\)-linearly independent and spans \(\mathcal N_C\) as an \(R\)-submodule of \(K[x_{r,c}]\).
 
-1. `h1 : Formalism.GradedWeylDivisibility.RowActMul`,
-2. `h2 : Formalism.GradedWeylDivisibility.RowActDiagWeight`,
-3. `h3 : Formalism.GradedWeylDivisibility.NablaLBasis`,
+<!-- lean: Formalism.GradedWeylDivisibility.nablaLDiag_of -->
+**Theorem 1 (Diagonal rescaling of the transformed weight basis).** Assume the three hypotheses above. Let \(R\) be a commutative domain, \(K\) a field, and \(\alpha:R\to K\) an injective algebra homomorphism. Let \(k,n\) be natural numbers, let \(\nu\in\mathbb N^n\), let \(I\) be an index set, let \(b=(b_i)_{i\in I}\) be a weight basis in \(R[x_{r,c}]\) with row weights \(\mu_i\in\mathbb N^k\), let \(G\in M_k(K)\) have nonzero determinant, and let \(t=(t_1,\dots,t_k)\in K^k\) satisfy \(t_r\ne0\) for every \(r\). Put
+\[
+\Delta_t=\operatorname{diag}(t_1,\dots,t_k),\qquad
+\pi_i=\prod_{r=1}^k t_r^{\mu_i(r)}.
+\]
+Then the family
+\[
+\left(\pi_i^{-1}\,\rho_{G^{-1}}(\alpha_*(b_i))\right)_{i\in I}
+\]
+is \(R\)-linearly independent in \(K[x_{r,c}]\), and its \(R\)-span is the subspace \(\mathcal N_{G\Delta_t}\).
 
-and concludes
+**Proof.** Since \(K\) is a field and each \(t_r\ne0\), the diagonal matrix \(\Delta_t\) is invertible, with inverse \(\Delta_t^{-1}=\Delta_{t^{-1}}\), where \(t^{-1}_r=t_r^{-1}\). Its determinant is \(\prod_r t_r\), which is nonzero, hence a unit in \(K\). Therefore
+\[
+\det(G\Delta_t)=\det(G)\det(\Delta_t)
+\]
+is nonzero, because \(\det(G)\) is nonzero by hypothesis and \(K\) is a field. Thus the third hypothesis applies to the matrix \(G\Delta_t\).
 
-`Formalism.GradedWeylDivisibility.NablaLDiag`.
-
-Thus it proves the implication
-
-$$
-\text{RowActMul}\to \text{RowActDiagWeight}\to \text{NablaLBasis}\to \text{NablaLDiag}.
-$$
-
-For the proof, unfold `NablaLDiag` and fix arbitrary data
-
-$$
-R,K,\quad [\text{CommRing }R],\ [\text{IsDomain }R],\ [\text{Field }K],\ [\text{Algebra }R\,K],
-$$
-
-an injective algebra map $R\to K$, natural numbers $k,n$, a weight vector $\nu:\operatorname{Fin}n\to\mathbb N$, an index type $\iota$, families
-
-$$
-b:\iota\to \operatorname{MvPolynomial}(\operatorname{Fin}k\times \operatorname{Fin}n,R),
-\qquad
-\mu:\iota\to(\operatorname{Fin}k\to\mathbb N),
-$$
-
-a proof $hb$ that $b$ is a weight basis, a matrix $g$ over $K$, a vector $t:\operatorname{Fin}k\to K$, a proof that $\det g$ is a unit, and a proof that every $t_a$ is nonzero.
-
-Let $D$ be the diagonal matrix with entries $t_a$. The proof proceeds as follows.
-
-1. It first shows that $\det D$ is a unit. Since $\det D=\prod_a t_a$ and every $t_a\neq 0$, the product is nonzero, hence a unit in the field $K$.
-2. It then shows that $\det(gD)$ is a unit, using multiplicativity of determinant and the fact that $\det g$ and $\det D$ are units.
-3. It proves the inverse identity
-   
-
-$$
-D^{-1}=\operatorname{diag}(a\mapsto t_a^{-1}),
-$$
-
-   because multiplying the two diagonal matrices gives the identity, using $t_a t_a^{-1}=1$.
-4. It proves a pointwise equality of families:
-   
-
-$$
-\bigl(i\mapsto \operatorname{rowAct}_K((gD)^{-1})(b_i\otimes_R K)\bigr)
-   =
-   \bigl(i\mapsto
-   \bigl(\prod_a t_a^{\mu_i(a)}\bigr)^{-1}
-   \cdot
-   \operatorname{rowAct}_K(g^{-1})(b_i\otimes_R K)\bigr).
-$$
-
-   For each $i$, this uses, in order: the inverse-product identity for matrices, the hypothesis `RowActMul` to rewrite the action of the inverse product as a composition, the inverse diagonal identity above, the hypothesis `RowActDiagWeight` applied to the weighted-homogeneous element $b_i\otimes_R K$, and finally the identity
-   
-
-$$
-\prod_a (t_a^{-1})^{\mu_i(a)}
-   =
-   \bigl(\prod_a t_a^{\mu_i(a)}\bigr)^{-1}.
-$$
-
-   The weighted homogeneity of $b_i\otimes_R K$ is obtained from the corresponding weighted homogeneity of $b_i$ supplied by $hb$, using `ldlat_isWH_map`.
-5. It applies the hypothesis `NablaLBasis` to the matrix $gD$, whose determinant is a unit. This gives two conclusions: the family
-   
-
-$$
-i\mapsto \operatorname{rowAct}_K((gD)^{-1})(b_i\otimes_R K)
-$$
-
-   is linearly independent over $R$, and its $R$-span is
-   
-
-$$
-\nabla_L(R,K,k,n,\nu,gD).
-$$
-
-6. Using the family equality from step 4, these two conclusions become exactly the two assertions required by `NablaLDiag`: linear independence of the scaled family
-   
-
-$$
-i\mapsto
-   \bigl(\prod_a t_a^{\mu_i(a)}\bigr)^{-1}
-   \cdot
-   \operatorname{rowAct}_K(g^{-1})(b_i\otimes_R K),
-$$
-
-   and equality of its $R$-span with
-   
-
-$$
-\nabla_L(R,K,k,n,\nu,gD).
-$$
-
-The proof therefore combines determinant and inverse-diagonal calculations, `RowActMul`, `RowActDiagWeight`, `ldlat_isWH_map`, and finally `NablaLBasis` to deduce `NablaLDiag`.
+By contravariant multiplicativity of row action, applied to \(G^{-1}\) and \(\Delta_t^{-1}\), we have
+\[
+\rho_{(G\Delta_t)^{-1}}
+=\rho_{\Delta_t^{-1}G^{-1}}
+=\rho_{G^{-1}}\circ \rho_{\Delta_t^{-1}}.
+\]
+Now each \(b_i\) is row-weighted homogeneous of weight \(\mu_i\), and coefficient extension along \(\alpha\) preserves row weights. Hence the diagonal scaling hypothesis, applied with \(u=t^{-1}\) and \(\lambda=\mu_i\), gives
+\[
+\rho_{\Delta_t^{-1}}(\alpha_*(b_i))
+=\left(\prod_{r=1}^k (t_r^{-1})^{\mu_i(r)}\right)\alpha_*(b_i)
+=\pi_i^{-1}\alpha_*(b_i).
+\]
+Applying the \(K\)-linear map \(\rho_{G^{-1}}\) yields
+\[
+\rho_{(G\Delta_t)^{-1}}(\alpha_*(b_i))
+=\pi_i^{-1}\rho_{G^{-1}}(\alpha_*(b_i)).
+\]
+Finally, the third hypothesis applied to the matrix \(G\Delta_t\), whose determinant is nonzero, shows that the family
+\[
+\left(\rho_{(G\Delta_t)^{-1}}(\alpha_*(b_i))\right)_{i\in I}
+\]
+is \(R\)-linearly independent and spans \(\mathcal N_{G\Delta_t}\). Replacing each vector by the equal scalar multiple displayed above preserves both linear independence and the \(R\)-span. Therefore
+\[
+\left(\pi_i^{-1}\rho_{G^{-1}}(\alpha_*(b_i))\right)_{i\in I}
+\]
+is \(R\)-linearly independent and spans \(\mathcal N_{G\Delta_t}\), as required.

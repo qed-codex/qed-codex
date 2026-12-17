@@ -1,93 +1,83 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/FockSpaceTableaux/LSatLemmas.lean"
-declarations: ["Formalism.GradedWeylDivisibility.lsat_mem_dualWeyl"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "47a902241e5354438f4815a0b6ddbe2fc7d51114991ec403cd78c9c7988e8b35", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 3, "undecided": 2, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module lives in the namespace `Formalism.GradedWeylDivisibility` and is contained in a `noncomputable section`. It opens `MvPolynomial`, so names from that namespace are used unqualified. No new notation is introduced.
+This module establishes three foundational facts for a graded Weyl-type space over a commutative ring. The main result is a membership criterion: the dual Weyl space consists exactly of those polynomials that are weighted homogeneous of a prescribed column degree and, in addition, are unchanged by every column-addition substitution. The other two results show that these constructions behave naturally under change of coefficient ring: column-addition substitutions commute with coefficient extension, and weighted homogeneity is preserved by coefficient extension.
 
-All ring types $R,S$ are arbitrary universe-polymorphic types equipped with `CommRing` structures; they are not restricted to lie in `Type`. In D3 the index type $\sigma$ and the additive commutative monoid $M$ are also arbitrary universe-polymorphic types. The natural numbers $r,n$ are parameters. The module contains only the three theorems listed below.
+## Notation and constructions
 
-## D1. `Formalism.GradedWeylDivisibility.lsat_mem_dualWeyl`
+Let \(A\) be a commutative ring. For integers \(r,n\ge 0\), let \(I_r=\{1,\dots,r\}\) and let \(J_n=\{1,\dots,n\}\) carry its natural order. Write \(A[X]\) for the polynomial ring in the variables \(X_{i,j}\) with \(i\in I_r\) and \(j\in J_n\).
 
-All parameters are implicit. Let $R$ be a commutative ring, let $r,n\in\mathbb N$, let $\nu:\operatorname{Fin}(n)\to\mathbb N$, and let
+For \(j\in J_n\), let \(\varepsilon_j\in\mathbb N^{J_n}\) be the standard basis vector at \(j\). The column weight of the variable \(X_{i,j}\) is \(\varepsilon_j\). Thus, for a degree vector \(\nu:J_n\to\mathbb N\), a polynomial
+\[
+f=\sum_{\alpha} c_\alpha X^\alpha\in A[X]
+\]
+is weighted homogeneous of column degree \(\nu\) precisely when every finitely supported exponent vector \(\alpha:I_r\times J_n\to\mathbb N\) with \(c_\alpha\ne0\) satisfies
+\[
+\sum_{i\in I_r}\alpha_{i,j}=\nu_j
+\]
+for every \(j\in J_n\). Equivalently, the weighted degree of \(\alpha\) with respect to the column weights is \(\nu\). Denote the \(A\)-submodule of such polynomials by \(\mathcal H_{A,r,n}(\nu)\).
 
-$$
-f\in R[\operatorname{Fin}(r)\times \operatorname{Fin}(n)].
-$$
-
-The theorem states
-
-$$
-f\in \operatorname{dualWeyl} R r n \nu
-\Longleftrightarrow
-\operatorname{IsWeightedHomogeneous}(\operatorname{colW} r n, f, \nu)
-\ \wedge\
-\forall l,j\in\operatorname{Fin}(n),\ l<j \Rightarrow
-\operatorname{colAddGen} R l j f
+For \(l,j\in J_n\), introduce an auxiliary variable \(T\) and renamed variables \(Y_{i,k}\) with \(i\in I_r\) and \(k\in J_n\). Define the \(A\)-algebra homomorphism
+\[
+C^A_{l,j}:A[X]\longrightarrow A[T,Y]
+\]
+by
+\[
+C^A_{l,j}(X_{i,k})=
+\begin{cases}
+Y_{i,j}+T\,Y_{i,l}, & k=j,\\
+Y_{i,k}, & k\ne j.
+\end{cases}
+\]
+Let \(\rho:A[X]\to A[T,Y]\) be the \(A\)-algebra homomorphism sending each \(X_{i,k}\) to \(Y_{i,k}\). The dual Weyl space is
+\[
+\mathcal W_{A,r,n}(\nu)
 =
-\operatorname{rename}_{\operatorname{some}} f.
-$$
+\mathcal H_{A,r,n}(\nu)
+\cap
+\bigcap_{\substack{l,j\in J_n\\ l<j}}
+\ker\bigl(C^A_{l,j}-\rho\bigr).
+\]
 
-The equality on the right is in
+For a ring homomorphism \(\varphi:A\to B\), write \(\varphi_*\) for the induced map on polynomial rings: it fixes every variable and applies \(\varphi\) to coefficients. More generally, for a set \(\sigma\), an additive commutative monoid \(M\), a weight function \(w:\sigma\to M\), and \(m\in M\), a polynomial \(f=\sum_d c_d X^d\in A[X_\sigma]\) is weighted homogeneous of weight \(m\) if every finitely supported exponent vector \(d:\sigma\to\mathbb N\) with \(c_d\ne0\) has weighted degree
+\[
+\sum_{s\in\sigma} d_s w(s)=m.
+\]
 
-$$
-R[\operatorname{Option}(\operatorname{Fin}(r)\times \operatorname{Fin}(n))].
-$$
+<!-- lean: Formalism.GradedWeylDivisibility.lsat_mem_dualWeyl -->
+**Theorem 1 (Membership criterion for the dual Weyl space).** Let \(A\) be a commutative ring, let \(r,n\ge0\), let \(\nu:J_n\to\mathbb N\), and let \(f\in A[X]\). Then \(f\in\mathcal W_{A,r,n}(\nu)\) if and only if \(f\) is weighted homogeneous of column degree \(\nu\) and, for every pair \(l<j\) in \(J_n\),
+\[
+C^A_{l,j}(f)=\rho(f).
+\]
 
-Here $\operatorname{rename}_{\operatorname{some}}$ is the polynomial map induced by the canonical embedding
-$\operatorname{Fin}(r)\times \operatorname{Fin}(n)\to \operatorname{Option}(\operatorname{Fin}(r)\times \operatorname{Fin}(n))$.
+**Proof.** By definition, \(\mathcal W_{A,r,n}(\nu)\) is the intersection of the weighted-homogeneous submodule \(\mathcal H_{A,r,n}(\nu)\) with the common kernel of the linear maps \(C^A_{l,j}-\rho\). Membership in this intersection is equivalent to membership in each factor. Membership in \(\mathcal H_{A,r,n}(\nu)\) is exactly weighted homogeneity of column degree \(\nu\). Membership in \(\ker(C^A_{l,j}-\rho)\) is exactly the equality \(C^A_{l,j}(f)=\rho(f)\). The commutative-ring hypothesis is used to form the polynomial rings \(A[X]\) and \(A[T,Y]\) and the displayed algebra homomorphisms. \(\square\)
 
-The proof unfolds `dualWeyl` and rewrites membership in its defining intersection. It uses the membership lemmas for `Submodule.inf` and `Submodule.iInf`, the kernel membership criterion, the formula for subtraction of linear maps, the fact that an algebra homomorphism applied as a linear map is the same as direct application, the equivalence between a difference being zero and equality, and the characterization of membership in `weightedHomogeneousSubmodule`. After these rewrites, the stated conjunction is exactly obtained.
-
-## D2. `Formalism.GradedWeylDivisibility.lsat_map_colAddGen`
-
-Implicit parameters are the commutative rings $R,S$ and the natural numbers $r,n$. Explicit parameters are a ring homomorphism $\varphi:R\to S$, elements $l,j\in\operatorname{Fin}(n)$, and
-
-$$
-f\in R[\operatorname{Fin}(r)\times \operatorname{Fin}(n)].
-$$
-
-The theorem states
-
-$$
-\operatorname{map}_\varphi\bigl(\operatorname{colAddGen} R l j f\bigr)
+<!-- lean: Formalism.GradedWeylDivisibility.lsat_map_colAddGen -->
+**Lemma 2 (Compatibility of column addition with coefficient change).** Let \(A\) and \(B\) be commutative rings, let \(\varphi:A\to B\) be a ring homomorphism, let \(r,n\ge0\), let \(l,j\in J_n\), and let \(f\in A[X]\). Then
+\[
+\varphi_*\bigl(C^A_{l,j}(f)\bigr)
 =
-\operatorname{colAddGen} S l j\bigl(\operatorname{map}_\varphi f\bigr)
-$$
+C^B_{l,j}\bigl(\varphi_*(f)\bigr),
+\]
+where on the left \(\varphi_*\) is taken on the polynomial ring \(A[T,Y]\).
 
-in
+**Proof.** Both sides are ring homomorphisms in \(f\), so it suffices to check constants and variables. For a constant \(a\in A\), both sides are the constant \(\varphi(a)\); this uses that \(\varphi\) preserves \(1\) and that the substitutions fix constants. For a variable \(X_{i,k}\), if \(k=j\), then both sides equal \(Y_{i,j}+T\,Y_{i,l}\), using \(\varphi(1)=1\); if \(k\ne j\), then both sides equal \(Y_{i,k}\). Additivity and multiplicativity follow from the induction hypothesis and from the fact that coefficient extension and substitution are ring homomorphisms. The commutative-ring hypotheses on \(A\) and \(B\) are used to form the polynomial rings and their algebra structures. \(\square\)
 
-$$
-S[\operatorname{Option}(\operatorname{Fin}(r)\times \operatorname{Fin}(n))].
-$$
+<!-- lean: Formalism.GradedWeylDivisibility.lsat_isWH_map -->
+**Lemma 3 (Coefficient change preserves weighted homogeneity).** Let \(A\) and \(B\) be commutative rings, let \(\varphi:A\to B\) be a ring homomorphism, let \(\sigma\) be a set, let \(M\) be an additive commutative monoid, let \(w:\sigma\to M\), let \(m\in M\), and let \(f\in A[X_\sigma]\). If \(f\) is weighted homogeneous of weight \(m\) with respect to \(w\), then \(\varphi_*(f)\in B[X_\sigma]\) is also weighted homogeneous of weight \(m\) with respect to \(w\).
 
-Here $\operatorname{map}_\varphi$ is the coefficient-change map induced by $\varphi$.
-
-The proof is by induction on $f$ using `MvPolynomial.induction_on`. The constant case is handled by simplification from the definition of `colAddGen` as an algebra homomorphism. The addition case uses `map_add` and the induction hypotheses. In the multiplication-by-a-variable case, the proof uses `map_mul`, `map_X`, and the induction hypothesis, reducing the remaining point to the image of a variable. That variable case is handled by unfolding `colAddGen` through `aeval_X`, splitting on whether the second coordinate of the variable equals $j$, and simplifying in both branches.
-
-## D3. `Formalism.GradedWeylDivisibility.lsat_isWH_map`
-
-Implicit parameters are the commutative rings $R,S$, an arbitrary type $\sigma$, and an arbitrary additive commutative monoid $M$. Explicit parameters are a ring homomorphism $\varphi:R\to S$, a weight function $w:\sigma\to M$, an element $m:M$, a polynomial
-
-$$
-f\in R[\sigma],
-$$
-
-and a hypothesis $h_f$ that $f$ is weighted homogeneous with weight $w$ and degree $m$. The theorem concludes that
-
-$$
-\operatorname{map}_\varphi f\in S[\sigma]
-$$
-
-is also weighted homogeneous with weight $w$ and degree $m$.
-
-The proof uses the coefficient criterion for weighted homogeneity. Given an exponent vector $d$, assume the coefficient of $d$ in $\operatorname{map}_\varphi f$ is nonzero. By `coeff_map`, this coefficient equals $\varphi$ applied to the coefficient of $d$ in $f$. If the coefficient of $d$ in $f$ were zero, then applying $\varphi$ would give zero, contradicting nonvanishing. Hence the coefficient of $d$ in $f$ is nonzero, so the hypothesis $h_f$ gives that the weighted degree of $d$ is $m$. Therefore $\operatorname{map}_\varphi f$ is weighted homogeneous with the same weight and degree.
+**Proof.** Write \(f=\sum_d c_d X^d\), so that
+\[
+\varphi_*(f)=\sum_d \varphi(c_d)X^d.
+\]
+Suppose \(d\) is an exponent vector with \(\varphi(c_d)\ne0\). Since \(\varphi(0)=0\), this implies \(c_d\ne0\). By the weighted-homogeneity hypothesis for \(f\), the weighted degree \(\sum_{s\in\sigma}d_s w(s)\) equals \(m\). Therefore every nonzero coefficient of \(\varphi_*(f)\) occurs at an exponent vector of weighted degree \(m\), which is exactly weighted homogeneity of \(\varphi_*(f)\) of weight \(m\). The additive commutative monoid structure on \(M\) is used to define weighted degree, and the commutative-ring hypotheses on \(A\) and \(B\) are used to form the polynomial rings and the coefficient extension. \(\square\)

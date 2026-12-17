@@ -1,52 +1,46 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/FockSpaceTableaux/CompDeg.lean"
-declarations: ["Formalism.GradedWeylDivisibility.componentDegree"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "8947ffd2d7b5525f3dd29dc0c5961543b1d9160b3a7de469ca94e38af0bc53ca", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module opens the `MvPolynomial` namespace and is contained in a `noncomputable section`. It works inside the namespace `Formalism.GradedWeylDivisibility`. There are no module-level variables, assumptions, or local notation declarations. The only declaration is a theorem whose statement is the proposition `CompDeg` from the reference material.
+The module proves the component-degree bound for generic column addition in a multivariate polynomial ring. The central idea is that generic column addition of a weighted homogeneous component equals the corresponding weighted homogeneous component of the column-added polynomial (with the adjoined auxiliary variable given weight zero), and passing to a weighted homogeneous component cannot increase the degree in the auxiliary variable. Hence any bound on the auxiliary-variable degree after generic column addition is inherited by every weighted homogeneous component.
 
-## D1. `Formalism.GradedWeylDivisibility.componentDegree`
+<!-- lean: Formalism.GradedWeylDivisibility.componentDegree -->
+**Theorem 1 (Component-degree bound).** Let $B$ be a commutative ring, let $r$ and $n$ be natural numbers, and consider the polynomial ring $B[x_{a,b}]$ in variables indexed by $a\in\{0,\ldots,r-1\}$ and $b\in\{0,\ldots,n-1\}$. For column indices $l,j\in\{0,\ldots,n-1\}$, let $C_{l,j}:B[x_{a,b}]\to B[t,x_{a,b}]$ be the generic column-addition algebra homomorphism into the polynomial ring with one adjoined auxiliary indeterminate $t$, sending $x_{a,j}\mapsto x_{a,j}+t\,x_{a,l}$ and fixing $x_{a,b}$ for $b\ne j$. Let $w_{l,j}$ be the two-column weight map sending $(a,j)\mapsto\varepsilon_{a,l}$ and $(a,b)\mapsto\varepsilon_{a,b}$ for $b\ne j$, and for each exponent vector $\omega$ on the variable set, let $\Pi_{l,j,\omega}$ denote the weighted homogeneous component of weight $\omega$ with respect to $w_{l,j}$. Write $\deg_t(P)$ for the degree of a polynomial $P\in B[t,x_{a,b}]$ in the auxiliary variable $t$. Then for every natural number $s$ and every polynomial $f\in B[x_{a,b}]$,
+\[
+\deg_t(C_{l,j}f)\le s
+\quad\Longrightarrow\quad
+\deg_t\bigl(C_{l,j}(\Pi_{l,j,\omega}f)\bigr)\le s .
+\]
 
-This theorem has no explicit parameters. Its type is exactly the proposition `CompDeg`.
-
-Unfolding `CompDeg`, the theorem asserts the following. Let `B` be a type in `Type` (that is, in `Type 0`) equipped with a commutative ring structure. For natural numbers `r` and `n`, indices `l j : Fin n`, a finitely supported weight `ω : Fin r × Fin n →₀ ℕ`, a natural number `s`, and a polynomial `f` in `MvPolynomial (Fin r × Fin n) B`, if
-
-$$
-\operatorname{degreeOf}_{\mathrm{none}}\bigl(\operatorname{colAddGen}(B,l,j)(f)\bigr) \le s,
-$$
-
-then
-
-$$
-\operatorname{degreeOf}_{\mathrm{none}}\!\left(
-\operatorname{colAddGen}(B,l,j)\bigl(
-\operatorname{weightedHomogeneousComponent}_{(pairW(l,j))}(\omega)(f)
-\bigr)
-\right) \le s.
-$$
-
-The proof introduces the universally quantified data of `CompDeg`: the ring `B`, the natural numbers `r,n`, the indices `l,j`, the weight `ω`, the bound `s`, the polynomial `f`, and the hypothesis `hf` that the `none`-degree of `colAddGen B l j f` is at most `s`.
-
-It first rewrites the target using `lccomp_component_colAddGen` backwards. That result states that the `ω`-weighted homogeneous component, with respect to the weight `lccompW l j`, of `colAddGen B l j f` is equal to `colAddGen B l j` applied to the `ω`-weighted homogeneous component, with respect to the weight `pairW l j`, of `f`. Thus the target degree becomes the `none`-degree of a weighted homogeneous component of `colAddGen B l j f`.
-
-Next it applies `lccomp_degreeOf_component_le` with weight `lccompW l j`, component index `ω`, polynomial `colAddGen B l j f`, and variable `none`. This gives the inequality
-
-$$
-\operatorname{degreeOf}_{\mathrm{none}}\!\left(
-\operatorname{weightedHomogeneousComponent}_{(lccompW(l,j))}(\omega)
-\bigl(\operatorname{colAddGen}(B,l,j)(f)\bigr)
-\right)
+**Proof.** Extend the weight map $w_{l,j}$ to a weight map $\widetilde{w}_{l,j}$ on the variables of $B[t,x_{a,b}]$ by assigning weight $0$ to the auxiliary variable $t$ and weight $w_{l,j}(a,b)$ to each variable $x_{a,b}$, and let $\widetilde{\Pi}_{l,j,\omega}$ denote the weighted homogeneous component of weight $\omega$ with respect to $\widetilde{w}_{l,j}$. The imported commutation identity for generic column addition and weighted homogeneous components states that
+\[
+\widetilde{\Pi}_{l,j,\omega}(C_{l,j}f)
+=
+C_{l,j}(\Pi_{l,j,\omega}f).
+\]
+Moreover, passing to a weighted homogeneous component only retains a subset of monomials, so for every polynomial $p\in B[t,x_{a,b}]$,
+\[
+\deg_t\bigl(\widetilde{\Pi}_{l,j,\omega}p\bigr)\le \deg_t(p).
+\]
+Applying this inequality with $p=C_{l,j}f$ and rewriting via the commutation identity yields
+\[
+\deg_t\bigl(C_{l,j}(\Pi_{l,j,\omega}f)\bigr)
+=
+\deg_t\bigl(\widetilde{\Pi}_{l,j,\omega}(C_{l,j}f)\bigr)
 \le
-\operatorname{degreeOf}_{\mathrm{none}}\bigl(\operatorname{colAddGen}(B,l,j)(f)\bigr).
-$$
-
-Finally, transitivity of `≤` combines this inequality with the hypothesis `hf` to obtain the desired bound by `s`.
+\deg_t(C_{l,j}f).
+\]
+Combining this with the hypothesis $\deg_t(C_{l,j}f)\le s$ gives
+\[
+\deg_t\bigl(C_{l,j}(\Pi_{l,j,\omega}f)\bigr)\le s,
+\]
+as claimed.

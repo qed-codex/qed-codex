@@ -1,89 +1,103 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/FockSpaceTableaux/FockRowAdj.lean"
-declarations: ["Formalism.GradedWeylDivisibility.LFocks_rowMat", "Formalism.GradedWeylDivisibility.LFocks_rowAct_eq_sub", "Formalism.GradedWeylDivisibility.LFocks_rowMat_conjTranspose", "Formalism.GradedWeylDivisibility.fischerInnerRowActionAdjoint"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "6b1cb218338e358073c1850aa829b0e04c62e834b43958e83112ead50b37fca7", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 4, "undecided": 0, "verified": 4, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is placed in a `noncomputable section`. It opens the namespaces `MvPolynomial` and `Formalism.REAL`, and all declarations below live in the namespace `Formalism.GradedWeylDivisibility`. There are no ambient variables or global assumptions. Each declaration introduces its own natural numbers $r,n$, and a matrix $g$ over $\mathbb C$ where applicable.
+Let \(I=\{1,\dots,r\}\) and \(J=\{1,\dots,n\}\), and consider the complex polynomial ring
+\[
+P_{r,n}=\mathbb C[x_{i,a}: i\in I,\ a\in J].
+\]
+For a complex \(r\times r\) matrix \(g=(g_{ij})\), the row action \(\rho_g\) is the unique \(\mathbb C\)-algebra endomorphism of \(P_{r,n}\) determined on generators by
+\[
+\rho_g(x_{i,a})=\sum_{j\in I} g_{ij}x_{j,a}.
+\]
+Thus \(\rho_g\) acts on the row index \(i\) and preserves the column index \(a\). For a finite index set \(S\) and a complex \(S\times S\) matrix \(U=(U_{s,t})\), write \(\sigma_U\) for the substitution endomorphism on the polynomial ring with variables indexed by \(S\), defined by
+\[
+\sigma_U(y_s)=\sum_{t\in S} U_{s,t}y_t.
+\]
+The module’s main result is that the row action by \(g\) is adjoint, with respect to the Fock pairing \(\langle F,H\rangle=\sum_{m\in\operatorname{supp}(F)} F_m\,\overline{H_m}\prod_{v\in\operatorname{supp}(m)} m(v)!\) (where \(F_m,H_m\) are the coefficients of the monomial \(x^m\)), to the row action by the conjugate transpose \(g^*\). The central idea is to identify \(\rho_g\) with the substitution action of a block-diagonal matrix \(M_g\) built from \(n\) copies of \(g\), and then to compute the conjugate transpose of that block matrix.
 
-All types appearing in the declarations are ordinary data types in `Type`: the matrix types and polynomial types over $\mathbb C$ are not universe-polymorphic here. The proposition `FockRowAdj` is a `Prop`, so the theorem D4 is a proof of a proposition.
-
-### D1. `Formalism.GradedWeylDivisibility.LFocks_rowMat`
-
-This defines a matrix indexed by pairs $(a,i)$ and $(b,j)$, where $a,b\in \operatorname{Fin} r$ and $i,j\in \operatorname{Fin} n$.
-
-Parameters:
-- implicit: $r:\mathbb N$, $n:\mathbb N$;
-- explicit: $g:\operatorname{Matrix}(\operatorname{Fin} r)(\operatorname{Fin} r)\,\mathbb C$.
-
-There are no additional assumptions. The result is a matrix
-
-$$
-M : \operatorname{Matrix}(\operatorname{Fin} r\times \operatorname{Fin} n)(\operatorname{Fin} r\times \operatorname{Fin} n)\,\mathbb C.
-$$
-
-Its entry at row $v=(a,i)$ and column $w=(b,j)$ is
-
-$$
-M_{v,w} =
+<!-- lean: Formalism.GradedWeylDivisibility.LFocks_rowMat -->
+**Definition 1 (Block-diagonal row matrix).** For every complex \(r\times r\) matrix \(g=(g_{ij})\), define the complex \((r n)\times(r n)\) matrix \(M_g\), indexed by \(I\times J\), by
+\[
+M_g((i,a),(j,b))=
 \begin{cases}
-g_{a b}, & i=j,\\
-0, & i\ne j.
+g_{ij}, & a=b,\\
+0, & a\neq b.
 \end{cases}
-$$
+\]
+Equivalently, \(M_g\) is the block-diagonal matrix whose \(n\) diagonal blocks are all equal to \(g\), with blocks indexed by the column label \(a\in J\).
 
-Thus it is the block matrix obtained by placing the matrix $g$ in the row-index direction and using the identity condition in the column-index direction.
+<!-- lean: Formalism.GradedWeylDivisibility.LFocks_rowAct_eq_sub -->
+**Lemma 2 (Row action as block substitution).** For every complex \(r\times r\) matrix \(g\), the row action \(\rho_g\) equals the substitution action \(\sigma_{M_g}\) on \(P_{r,n}\).
 
-### D2. `Formalism.GradedWeylDivisibility.LFocks_rowAct_eq_sub`
+*Proof.* Both maps are \(\mathbb C\)-algebra endomorphisms, so it suffices to compare them on the generators \(x_{i,a}\). The row action sends \(x_{i,a}\) to
+\[
+\sum_{j\in I} g_{ij}x_{j,a}.
+\]
+The substitution action sends \(x_{i,a}\) to
+\[
+\sum_{(j,b)\in I\times J} M_g((i,a),(j,b))\,x_{j,b}.
+\]
+By the definition of \(M_g\), the entry \(M_g((i,a),(j,b))\) vanishes unless \(b=a\), so the double sum reduces to
+\[
+\sum_{j\in I} g_{ij}x_{j,a}.
+\]
+Thus \(\rho_g\) and \(\sigma_{M_g}\) agree on every generator, hence on all of \(P_{r,n}\). ∎
 
-For natural numbers $r,n$ and a matrix $g:\operatorname{Matrix}(\operatorname{Fin} r)(\operatorname{Fin} r)\,\mathbb C$, the theorem states the equality of $\mathbb C$-algebra endomorphisms of $\operatorname{MvPolynomial}(\operatorname{Fin} r\times \operatorname{Fin} n)\,\mathbb C$:
+<!-- lean: Formalism.GradedWeylDivisibility.LFocks_rowMat_conjTranspose -->
+**Lemma 3 (Conjugate transpose of the block-diagonal matrix).** For every complex \(r\times r\) matrix \(g\),
+\[
+(M_g)^*=M_{g^*}.
+\]
 
-$$
-\operatorname{rowAct}_{\mathbb C,n}(g)
+*Proof.* Compare the entry of both sides at the pair of indices \((i,a)\) and \((j,b)\). If \(a=b\), then
+\[
+(M_g)^*((i,a),(j,a))
+=\overline{M_g((j,a),(i,a))}
+=\overline{g_{ji}}
+=(g^*)_{ij}
+=M_{g^*}((i,a),(j,a)).
+\]
+If \(a\neq b\), then both sides vanish: the entry of \(M_g\) at \(((j,b),(i,a))\) is zero because \(b\neq a\), and the defining condition for \(M_{g^*}\) also fails. Hence the two matrices are equal. ∎
+
+<!-- lean: Formalism.GradedWeylDivisibility.fischerInnerRowActionAdjoint -->
+**Theorem 4 (Fischer adjunction for the row action).** For all nonnegative integers \(r,n\), every complex \(r\times r\) matrix \(g\), and all polynomials \(F,H\in P_{r,n}\),
+\[
+\langle \rho_g F,H\rangle
 =
-\operatorname{sub}\bigl(\operatorname{LFocks\_rowMat}_n(g)\bigr).
-$$
+\langle F,\rho_{g^*}H\rangle,
+\]
+where \(\langle\cdot,\cdot\rangle\) denotes the Fock pairing on \(P_{r,n}\). Equivalently, the row action by \(g\) is adjoint to the row action by its conjugate transpose \(g^*\).
 
-Here `rowAct` is the algebra homomorphism induced by the row action of $g$, and `sub` is applied to the enlarged matrix `LFocks_rowMat` built from $g$. There are no additional hypotheses.
-
-Proof: the equality is checked on polynomial variables using `MvPolynomial.algHom_ext`. For a variable indexed by $v=(a,i)$, the `rowAct` side sends it to
-
-$$
-\sum_{b:\operatorname{Fin} r} g_{a b}\,X_{(b,i)}.
-$$
-
-The `sub` side sends it to a sum over all pairs $(b,j)\in \operatorname{Fin} r\times \operatorname{Fin} n$. Rewriting the product sum using `Fintype.sum_prod_type`, and then using `Finset.sum_eq_single` on the second coordinate, only the term with $j=i$ survives, because the enlarged matrix entry vanishes unless the column coordinates agree. The resulting sum is exactly the same as the `rowAct` image.
-
-### D3. `Formalism.GradedWeylDivisibility.LFocks_rowMat_conjTranspose`
-
-For natural numbers $r,n$ and a matrix $g:\operatorname{Matrix}(\operatorname{Fin} r)(\operatorname{Fin} r)\,\mathbb C$, the theorem states
-
-$$
-\bigl(\operatorname{LFocks\_rowMat}_n(g)\bigr)^*
+*Proof.* By Lemma 2, \(\rho_g=\sigma_{M_g}\) and \(\rho_{g^*}=\sigma_{M_{g^*}}\). The standard substitution-adjointness identity for the Fock pairing states that for every finite index set \(S\), every complex \(S\times S\) matrix \(U\), and all polynomials \(X,Y\) in the corresponding polynomial ring,
+\[
+\langle \sigma_U X,Y\rangle
 =
-\operatorname{LFocks\_rowMat}_n(g^*),
-$$
-
-where ${}^*$ denotes conjugate transpose. Both sides are matrices indexed by $\operatorname{Fin} r\times \operatorname{Fin} n$. There are no additional hypotheses.
-
-Proof: the proof uses matrix extensionality on entries. For rows $v=(a,i)$ and $w=(b,j)$, the $(v,w)$-entry of the conjugate transpose of `LFocks_rowMat g` is the conjugate of the $(w,v)$-entry of `LFocks_rowMat g`. If $i=j$, this is $\overline{g_{b a}}$; if $i\ne j$, it is $0$. The right side is the `LFocks_rowMat` construction applied to $g^*$, whose $(a,b)$-entry is $\overline{g_{b a}}$. A case split on $i=j$ gives the same entries on both sides; in the unequal case both sides reduce to zero.
-
-### D4. `Formalism.GradedWeylDivisibility.fischerInnerRowActionAdjoint`
-
-The theorem has no parameters and its conclusion is the proposition
-
-$$
-\texttt{FockRowAdj}.
-$$
-
-Equivalently, it proves the adjointness property of the row action with respect to the Fischer inner product, as encoded by `FockRowAdj`.
-
-Proof: the proof expands the defining universal statement of `FockRowAdj` and introduces natural numbers $r,n$, a matrix $g$, and polynomials $f,h$. It first rewrites both occurrences of `rowAct` using D2: the left occurrence for $g$ and the right occurrence for $g^*$. Then it applies the reference theorem `Formalism.GradedWeylDivisibility.LFocks_subAdj` with the matrix `LFocks_rowMat g`, converting the left Fischer inner product against the substitution by `LFocks_rowMat g` into the right Fischer inner product against substitution by its conjugate transpose. Finally, it applies D3 to identify that conjugate transpose with `LFocks_rowMat g.conjTranspose`. These rewrites match the two sides and prove the required adjointness statement.
+\langle X,\sigma_{U^*}Y\rangle.
+\]
+Applying this identity with \(U=M_g\) gives
+\[
+\langle \rho_g F,H\rangle
+=
+\langle \sigma_{M_g}F,H\rangle
+=
+\langle F,\sigma_{(M_g)^*}H\rangle.
+\]
+By Lemma 3, \((M_g)^*=M_{g^*}\), hence
+\[
+\langle F,\sigma_{(M_g)^*}H\rangle
+=
+\langle F,\sigma_{M_{g^*}}H\rangle
+=
+\langle F,\rho_{g^*}H\rangle.
+\]
+Therefore \(\langle \rho_g F,H\rangle=\langle F,\rho_{g^*}H\rangle\) for all such \(F,H\). ∎

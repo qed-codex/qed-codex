@@ -1,171 +1,105 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/FockSpaceTableaux/BlockActTensor.lean"
-declarations: ["Formalism.GradedWeylDivisibility.ldtensor_blockAct_comp", "Formalism.GradedWeylDivisibility.ldtensor_blockAct_blockEmb", "Formalism.GradedWeylDivisibility.block_action_tensor"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "b05d604ef83efe5b4c07e1f5ac9f8732aa5605fe38b9e41e8e19ccc9b2715f91", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 3, "undecided": 0, "verified": 3, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module lies in the namespace `Formalism.GradedWeylDivisibility` and in a `noncomputable section`; it opens `MvPolynomial`. There are no section variables, typeclass assumptions, or notation declared once for all. Each theorem quantifies its own parameters.
+This module studies how a family of matrices indexed by a set \(S\) acts on a polynomial ring whose variables are split into blocks labelled by \(S\). The central idea is that the block action on the whole polynomial ring is controlled by the row action of each individual matrix on its corresponding block. The main results are an intertwining identity between the block action and the natural embedding of a single block, its pointwise form, and the resulting tensor action property: the block action preserves the tensor-lattice submodules built from chosen submodules in each block.
 
-In D1 and D2, `K` and `S` are universe-polymorphic types, `k` and `n` are natural numbers, and `K` is assumed to be a commutative ring. In D3, the proposition `BlockActTensor` quantifies `R`, `K`, and `S` as types in `Type` (that is, Type 0), not in arbitrary universes; `R` and `K` are commutative rings, `K` is an `R`-algebra, and `S` is a finite type.
+## Setting and notation
 
-## D1. `Formalism.GradedWeylDivisibility.ldtensor_blockAct_comp`
+Let \(K\) be a commutative ring. For natural numbers \(k,n\), write \(K[X_{a,j}]\) for the polynomial ring in variables \(X_{a,j}\) with \(a\in \mathrm{Fin}(k)\) and \(j\in \mathrm{Fin}(n)\). For a set \(S\), write \(K[X_{s,a,j}]\) for the polynomial ring in variables \(X_{s,a,j}\) with \(s\in S\), \(a\in \mathrm{Fin}(k)\), and \(j\in \mathrm{Fin}(n)\).
 
-Let `K` be a commutative ring, let `S` be a type, let `k` and `n` be natural numbers, let
+For a matrix \(A\in M_k(K)\), the row action \(\rho_A\) is the \(K\)-algebra endomorphism of \(K[X_{a,j}]\) determined by
+\[
+\rho_A(X_{a,j})=\sum_{b\in \mathrm{Fin}(k)} A_{a,b}X_{b,j}.
+\]
 
-$$
-g : S \to \operatorname{Matrix}(\operatorname{Fin} k,\operatorname{Fin} k,K),
-$$
+For a family of matrices \(g:S\to M_k(K)\), the block action \(\beta_g\) is the \(K\)-algebra endomorphism of \(K[X_{s,a,j}]\) determined by
+\[
+\beta_g(X_{s,a,j})=\sum_{b\in \mathrm{Fin}(k)} g(s)_{a,b}X_{s,b,j}.
+\]
 
-and let $s\in S$. The explicit parameters are `K`, `g`, and `s`; the parameters `S`, `k`, and `n` are implicit. The theorem states the equality of `K`-algebra homomorphisms
+For each \(s\in S\), the block embedding \(\varepsilon_s:K[X_{a,j}]\to K[X_{s,a,j}]\) is the \(K\)-algebra homomorphism determined by
+\[
+\varepsilon_s(X_{a,j})=X_{s,a,j}.
+\]
 
-$$
-\operatorname{blockAct}_K(g)\circ \operatorname{blockEmb}_K(s)
-=
-\operatorname{blockEmb}_K(s)\circ \operatorname{rowAct}_K(g(s))
-$$
+All three constructions are \(K\)-algebra homomorphisms, hence in particular \(K\)-linear.
 
-from
+<!-- lean: Formalism.GradedWeylDivisibility.ldtensor_blockAct_comp -->
+**Theorem 1 (Compatibility of block action with a block embedding).** Let \(K\) be a commutative ring, let \(S\) be a set, let \(k,n\) be natural numbers, let \(g:S\to M_k(K)\), and let \(s\in S\). As \(K\)-algebra homomorphisms from \(K[X_{a,j}]\) to \(K[X_{s,a,j}]\),
+\[
+\beta_g\circ \varepsilon_s=\varepsilon_s\circ \rho_{g(s)}.
+\]
 
-$$
-K[X_{i,j}\mid i\in \operatorname{Fin} k,\ j\in \operatorname{Fin} n]
-$$
+**Proof.** Both sides are \(K\)-algebra homomorphisms, so it suffices to compare them on the polynomial generators \(X_{a,j}\). On the left,
+\[
+\beta_g(\varepsilon_s(X_{a,j}))
+=\beta_g(X_{s,a,j})
+=\sum_{b\in \mathrm{Fin}(k)} g(s)_{a,b}X_{s,b,j}.
+\]
+On the right,
+\[
+\varepsilon_s(\rho_{g(s)}(X_{a,j}))
+=\varepsilon_s\!\left(\sum_{b\in \mathrm{Fin}(k)} g(s)_{a,b}X_{b,j}\right)
+=\sum_{b\in \mathrm{Fin}(k)} g(s)_{a,b}X_{s,b,j}.
+\]
+Thus the two homomorphisms agree on all generators, and hence on all of \(K[X_{a,j}]\). \(\square\)
 
-to
+<!-- lean: Formalism.GradedWeylDivisibility.ldtensor_blockAct_blockEmb -->
+**Theorem 2 (Pointwise block compatibility).** Let \(K\) be a commutative ring, let \(S\) be a set, let \(k,n\) be natural numbers, let \(g:S\to M_k(K)\), let \(s\in S\), and let \(F\in K[X_{a,j}]\). Then
+\[
+\beta_g(\varepsilon_s(F))=\varepsilon_s(\rho_{g(s)}(F)).
+\]
 
-$$
-K[X_{s,i,j}\mid s\in S,\ i\in \operatorname{Fin} k,\ j\in \operatorname{Fin} n].
-$$
+**Proof.** This is the pointwise evaluation of the identity in Theorem 1 at the polynomial \(F\). \(\square\)
 
-Here composition on the left means applying the right-hand map first.
+We now formulate the tensor action property. Fix a commutative ring \(R\), a commutative \(R\)-algebra \(K\), a finite set \(S\), natural numbers \(k,n\), and a family \(g:S\to M_k(K)\). For a family \(U=(U_s)_{s\in S}\) of \(R\)-submodules of \(K[X_{a,j}]\), let \(L_K(U)\) be the \(R\)-submodule of \(K[X_{s,a,j}]\) generated by all products
+\[
+W_Q=\prod_{s\in S}\varepsilon_s(Q_s),
+\]
+where \(Q_s\in U_s\) for every \(s\in S\). If \(S\) is empty, the empty product is \(1\). This is the tensor-lattice submodule associated with the family \(U\).
 
-The proof uses `MvPolynomial.algHom_ext`: it suffices to check equality on polynomial variables. For a variable indexed by $v=(i,j)\in \operatorname{Fin} k\times \operatorname{Fin} n$, the left-hand side first sends it by `blockEmb` to the variable indexed by $(s,(i,j))$, and then applies `blockAct`, giving
+The tensor action property asserts two things. First, for every \(s\in S\) and every \(F\in K[X_{a,j}]\),
+\[
+\beta_g(\varepsilon_s(F))=\varepsilon_s(\rho_{g(s)}(F)).
+\]
+Second, for any two families \(U=(U_s)_{s\in S}\) and \(U'=(U'_s)_{s\in S}\) of \(R\)-submodules of \(K[X_{a,j}]\), if
+\[
+\rho_{g(s)}(U_s)\subseteq U'_s
+\]
+for every \(s\in S\), then
+\[
+\beta_g\bigl(L_K(U)\bigr)\subseteq L_K(U').
+\]
 
-$$
-\sum_{b\in \operatorname{Fin} k} g(s)_{i,b}\, X_{(s,(b,j))}.
-$$
+<!-- lean: Formalism.GradedWeylDivisibility.block_action_tensor -->
+**Theorem 3 (Tensor action property).** Let \(R\) be a commutative ring, let \(K\) be a commutative \(R\)-algebra, let \(S\) be a finite set, let \(k,n\) be natural numbers, and let \(g:S\to M_k(K)\). Then the tensor action property holds for this data.
 
-The right-hand side first applies `rowAct` with matrix $g(s)$, giving
+**Proof.** The first part is exactly Theorem 2. For the second part, let \(U=(U_s)_{s\in S}\) and \(U'=(U'_s)_{s\in S}\) be families of \(R\)-submodules of \(K[X_{a,j}]\) such that \(\rho_{g(s)}(U_s)\subseteq U'_s\) for every \(s\in S\).
 
-$$
-\sum_{b\in \operatorname{Fin} k} g(s)_{i,b}\, X_{(b,j)},
-$$
+Consider a generator \(W_Q=\prod_{s\in S}\varepsilon_s(Q_s)\) of \(L_K(U)\), where \(Q_s\in U_s\) for every \(s\in S\). Since \(\beta_g\) is a \(K\)-algebra homomorphism, it is multiplicative, so
+\[
+\beta_g(W_Q)
+=\prod_{s\in S}\beta_g(\varepsilon_s(Q_s)).
+\]
+By Theorem 2, each factor satisfies
+\[
+\beta_g(\varepsilon_s(Q_s))=\varepsilon_s(\rho_{g(s)}(Q_s)).
+\]
+The hypothesis gives \(\rho_{g(s)}(Q_s)\in U'_s\). Hence
+\[
+\beta_g(W_Q)
+=\prod_{s\in S}\varepsilon_s(\rho_{g(s)}(Q_s))
+\]
+is one of the generators defining \(L_K(U')\), and therefore lies in \(L_K(U')\).
 
-and then `blockEmb` sends this to the same sum
-
-$$
-\sum_{b\in \operatorname{Fin} k} g(s)_{i,b}\, X_{(s,(b,j))}.
-$$
-
-The proof unfolds the definitions of `blockEmb`, `blockAct`, and `rowAct`, uses that sums are preserved, and uses that constants are preserved under renaming.
-
-## D2. `Formalism.GradedWeylDivisibility.ldtensor_blockAct_blockEmb`
-
-Let `K` be a commutative ring, let `S` be a type, let `k` and `n` be natural numbers, let
-
-$$
-g : S \to \operatorname{Matrix}(\operatorname{Fin} k,\operatorname{Fin} k,K),
-$$
-
-let $s\in S$, and let
-
-$$
-F\in K[X_{i,j}\mid i\in \operatorname{Fin} k,\ j\in \operatorname{Fin} n].
-$$
-
-The explicit parameters are `K`, `g`, `s`, and `F`; the parameters `S`, `k`, and `n` are implicit. The theorem states the pointwise equality
-
-$$
-\operatorname{blockAct}_K(g)\bigl(\operatorname{blockEmb}_K(s)(F)\bigr)
-=
-\operatorname{blockEmb}_K(s)\bigl(\operatorname{rowAct}_K(g(s))(F)\bigr).
-$$
-
-The proof applies the equality of algebra homomorphisms from D1 to the polynomial $F$, using `AlgHom.congr_fun`.
-
-## D3. `Formalism.GradedWeylDivisibility.block_action_tensor`
-
-The theorem `block_action_tensor` has no explicit parameters. It asserts the proposition `BlockActTensor`.
-
-Unfolding `BlockActTensor`, the statement is as follows. For all types $R,K$ in `Type` (Type 0) with commutative ring structures, for every $R$-algebra structure on $K$, for every finite type $S$, for all natural numbers $k,n$, and for every
-
-$$
-g : S \to \operatorname{Matrix}(\operatorname{Fin} k,\operatorname{Fin} k,K),
-$$
-
-the following two assertions hold.
-
-1. For every $s\in S$ and every
-
-$$
-F\in K[X_{i,j}\mid i\in \operatorname{Fin} k,\ j\in \operatorname{Fin} n],
-$$
-
-one has
-
-$$
-\operatorname{blockAct}_K(g)\bigl(\operatorname{blockEmb}_K(s)(F)\bigr)
-=
-\operatorname{blockEmb}_K(s)\bigl(\operatorname{rowAct}_K(g(s))(F)\bigr).
-$$
-
-2. For every pair of families
-
-$$
-M,M' : S \to \operatorname{Submodule}_R\bigl(K[X_{i,j}\mid i\in \operatorname{Fin} k,\ j\in \operatorname{Fin} n]\bigr),
-$$
-
-if for every $s\in S$ and every $F\in M_s$ one has
-
-$$
-\operatorname{rowAct}_K(g(s))(F)\in M'_s,
-$$
-
-then for every
-
-$$
-P\in \operatorname{tensorLat}_{R,K}(M)
-$$
-
-one has
-
-$$
-\operatorname{blockAct}_K(g)(P)\in \operatorname{tensorLat}_{R,K}(M').
-$$
-
-Here `tensorLat` is the submodule generated by finite products of block embeddings, as in the reference material.
-
-The proof introduces $R,K,S,k,n,g$ and constructs the conjunction. The first component is proved for each $s$ and $F$ directly from D2.
-
-For the second component, fix families $M,M'$ and assume pointwise that `rowAct` with $g(s)$ maps $M_s$ into $M'_s$. One proves by `Submodule.span_induction` that every element of `tensorLat` for $M$ is mapped by `blockAct` into `tensorLat` for $M'$.
-
-- Generator case: a generator of `tensorLat` for $M$ has the form
-  
-
-$$
-\prod_{s\in S} \operatorname{blockEmb}_K(s)(F_s),
-$$
-
-  where $F_s\in M_s$ for all $s$. Applying `blockAct` distributes over the finite product. By D2, each factor becomes
-  
-
-$$
-\operatorname{blockEmb}_K(s)\bigl(\operatorname{rowAct}_K(g(s))(F_s)\bigr).
-$$
-
-  Since $\operatorname{rowAct}_K(g(s))(F_s)\in M'_s$, the resulting product is a generator of `tensorLat` for $M'$, hence lies in its span.
-
-- Zero case: `blockAct` sends zero to zero, and zero lies in every submodule.
-
-- Addition case: `blockAct` is additive, and `tensorLat` for $M'$ is closed under addition.
-
-- Scalar multiplication case: for a scalar $a\in R$, one rewrites $a\cdot x$ using the image of $a$ in $K$, uses that `blockAct` is $K$-linear to move this scalar through, rewrites back to $a\cdot \operatorname{blockAct}(x)$, and applies closure of `tensorLat` for $M'$ under scalar multiplication together with the induction hypothesis.
-
-Thus both components of `BlockActTensor` hold.
+The finiteness of \(S\) is used here to form the product \(W_Q\) and the corresponding generating set of \(L_K(U)\). Since \(K\) is an \(R\)-algebra, every \(K\)-algebra homomorphism is \(R\)-linear; in particular \(\beta_g\) is \(R\)-linear. Thus an arbitrary element \(P\in L_K(U)\), being a finite \(R\)-linear combination of generators \(W_Q\), is mapped by \(\beta_g\) to a finite \(R\)-linear combination of elements of \(L_K(U')\). Therefore \(\beta_g(P)\in L_K(U')\). This proves \(\beta_g(L_K(U))\subseteq L_K(U')\). \(\square\)

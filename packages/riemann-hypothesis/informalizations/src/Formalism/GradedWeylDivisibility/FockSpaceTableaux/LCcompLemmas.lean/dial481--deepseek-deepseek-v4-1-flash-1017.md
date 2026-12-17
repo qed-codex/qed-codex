@@ -1,214 +1,141 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/FockSpaceTableaux/LCcompLemmas.lean"
-declarations: ["Formalism.GradedWeylDivisibility.lccompW", "Formalism.GradedWeylDivisibility.lccomp_pairW_col", "Formalism.GradedWeylDivisibility.lccomp_colAddGen_monomial_homog", "Formalism.GradedWeylDivisibility.lccomp_colAddGen_homog", "Formalism.GradedWeylDivisibility.lccomp_component_colAddGen", "Formalism.GradedWeylDivisibility.lccomp_degreeOf_component_le"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "148cd2e650b9e8d9dcc078671d43b8f7f4a28da1aeff8faafd36ffb51aad8bcf", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 8, "undecided": 0, "verified": 6, "wrong": 2}
 ---
 
-# Setting
+# Mathematical Exposition
 
-All declarations are in the namespace `Formalism.GradedWeylDivisibility` and inside a noncomputable section. The `MvPolynomial` namespace is opened. No ambient variables are declared once for all; each declaration introduces its own parameters. No local notation is introduced.
+The module studies a column-addition algebra homomorphism between multivariate polynomial rings and its interaction with weighted homogeneity. The central result is that weighted homogeneous components commute with this column-addition map. The proof proceeds by introducing an extended weight on a polynomial ring with one additional variable, showing that column addition sends polynomials homogeneous for the original pair-weight to polynomials homogeneous for the extended weight, and then comparing homogeneous components. The module also records two general facts about weighted components: a reconstruction formula from finitely many occurring weights, and a variable-wise degree bound for a weighted component.
 
-For a type $\sigma$ and commutative ring $R$, write $R[X_\sigma]$ for the multivariate polynomial ring with one variable $X_a$ for each $a\in\sigma$. For a weight map $w:\sigma\to M$ into an additive commutative monoid $M$, `Finsupp.weight w d` denotes the weighted sum $\sum_a d(a)w(a)$ for a finitely supported exponent vector $d$. The predicate `IsWeightedHomogeneous w p m` means that every monomial of $p$ has weighted degree $m$. The polynomial `weightedHomogeneousComponent w m p` is the sum of the monomials of $p$ whose weighted degree is $m$. Also, `degreeOf i p` is the degree of $p$ in the variable $i$.
+Fix natural numbers $r$ and $n$, and let
+\[
+P=\operatorname{Fin} r\times \operatorname{Fin} n.
+\]
+For $p\in P$, write $p=(a,c)$ with row index $a\in \operatorname{Fin} r$ and column index $c\in \operatorname{Fin} n$. For each $s\in P$, let $\varepsilon_s$ be the standard basis vector of the free commutative monoid on $P$, so $\varepsilon_s$ is the finitely supported function $P\to\mathbb N$ taking value $1$ at $s$ and $0$ elsewhere.
 
-All types mentioned below as universe-polymorphic may lie in arbitrary universes; none is forced to lie in Type 0.
-
----
-
-## D1. `Formalism.GradedWeylDivisibility.lccompW`
-
-Parameters, in order:
-
-- $r,n:\mathbb N$, implicit;
-- $l,j:\mathrm{Fin}(n)$, explicit.
-
-The definition introduces a function
-
-$$
-\operatorname{lccompW}(l,j): \operatorname{Option}(\mathrm{Fin}(r)\times \mathrm{Fin}(n)) \to \operatorname{Finsupp}(\mathrm{Fin}(r)\times \mathrm{Fin}(n),\mathbb N).
-$$
-
-Its value at `none` is the zero finitely supported function. Its value at `some v` is `pairW l j v`, using the referenced definition `Formalism.GradedWeylDivisibility.pairW`.
-
----
-
-## D2. `Formalism.GradedWeylDivisibility.lccomp_pairW_col`
-
-Parameters, in order:
-
-- $r,n:\mathbb N$, implicit;
-- $l,j:\mathrm{Fin}(n)$, explicit;
-- $b:\mathrm{Fin}(r)$, explicit.
-
-The statement is
-
-$$
-\operatorname{pairW}(l,j)(b,l) = \operatorname{single}((b,l),1),
-$$
-
-where the right side is the finitely supported function taking value $1$ at $(b,l)$ and $0$ elsewhere.
-
-Proof: unfold the definition of `pairW`. The definition splits on whether the second coordinate of the input equals $j$. At the input $(b,l)$, both branches give the same single-supported function at $(b,l)$ with value $1$, so each branch is immediate by reflexivity.
-
----
-
-## D3. `Formalism.GradedWeylDivisibility.lccomp_image_var_homog`
-
-Parameters, in order:
-
-- $B$, implicit, a universe-polymorphic type with a `CommRing` structure;
-- $r,n:\mathbb N$, implicit;
-- $l,j:\mathrm{Fin}(n)$, explicit;
-- $v:\mathrm{Fin}(r)\times \mathrm{Fin}(n)$, explicit.
-
-Let $x_a$ denote the polynomial variable indexed by $a\in\operatorname{Option}(\mathrm{Fin}(r)\times \mathrm{Fin}(n))$. Consider the polynomial
-
-$$
-p_v =
+Fix columns $l,j\in \operatorname{Fin} n$. The pair-weight map
+\[
+\beta_{l,j}:P\to (P\to_0\mathbb N)
+\]
+is defined by
+\[
+\beta_{l,j}(a,c)=
 \begin{cases}
-  x_{\operatorname{some} v} + x_{\operatorname{none}} x_{\operatorname{some}(v_1,l)}, & \text{if } v_2 = j,\\
-  x_{\operatorname{some} v}, & \text{otherwise},
+\varepsilon_{(a,l)}, & c=j,\\
+\varepsilon_{(a,c)}, & c\neq j.
 \end{cases}
-$$
+\]
+This is the weight that replaces a variable in column $j$ by the corresponding variable in column $l$.
 
-in $B[X_{\operatorname{Option}(\mathrm{Fin}(r)\times \mathrm{Fin}(n))}]$, where $v=(v_1,v_2)$.
+<!-- lean: Formalism.GradedWeylDivisibility.lccompW -->
+**Definition 1 (Extended weight).** Let $Q=\operatorname{Option} P$, with distinguished element $\star$ corresponding to the extra variable and with a copy $\iota(p)$ of each $p\in P$. The extended weight
+\[
+\gamma_{l,j}:Q\to (P\to_0\mathbb N)
+\]
+is defined by
+\[
+\gamma_{l,j}(\star)=0,\qquad
+\gamma_{l,j}(\iota(p))=\beta_{l,j}(p).
+\]
+Thus the extra variable has weight $0$, while the variable indexed by $\iota(p)$ has weight $\beta_{l,j}(p)$.
 
-The theorem states that $p_v$ is weighted homogeneous with respect to the weight map `lccompW l j`, with weight
+For a commutative ring $B$, let $B[X_p:p\in P]$ be the polynomial ring in variables indexed by $P$, and let $B[Y,Z_p:p\in P]$ be the polynomial ring in variables indexed by $Q$, where $Y$ corresponds to $\star$ and $Z_p$ corresponds to $\iota(p)$. The column-addition homomorphism
+\[
+\Phi_{l,j}:B[X_p:p\in P]\to B[Y,Z_p:p\in P]
+\]
+is the $B$-algebra homomorphism defined on variables by
+\[
+\Phi_{l,j}(X_{(a,c)})=
+\begin{cases}
+Z_{(a,c)}+Y\,Z_{(a,l)}, & c=j,\\
+Z_{(a,c)}, & c\neq j.
+\end{cases}
+\]
+Equivalently, it sends each variable in column $j$ to the sum of the corresponding embedded variable and the extra variable times the variable in column $l$ of the same row.
 
-$$
-\operatorname{pairW}(l,j)(v).
-$$
+<!-- lean: Formalism.GradedWeylDivisibility.lccomp_pairW_col -->
+**Lemma 2 (Column evaluation of the pair weight).** For every row $a\in \operatorname{Fin} r$,
+\[
+\beta_{l,j}(a,l)=\varepsilon_{(a,l)}.
+\]
+Indeed, if $l=j$ then the first case of the definition applies and gives $\varepsilon_{(a,l)}$; if $l\neq j$ then the second case applies and again gives $\varepsilon_{(a,l)}$.
 
-Proof: split on whether $v_2=j$. If $v_2=j$, then $p_v$ is the sum of $x_{\operatorname{some} v}$ and the product $x_{\operatorname{none}}x_{\operatorname{some}(v_1,l)}$. Each variable is weighted homogeneous with the weight assigned by `lccompW l j`; in particular `none` has weight $0$, `some v` has weight $\operatorname{pairW}(l,j)(v)$, and `some(v_1,l)` has weight $\operatorname{pairW}(l,j)(v_1,l)$. The product has weight $0+\operatorname{pairW}(l,j)(v_1,l)$. By D2, $\operatorname{pairW}(l,j)(v_1,l)=\operatorname{single}((v_1,l),1)$, and since $v_2=j$, the same is true of $\operatorname{pairW}(l,j)(v)$. Thus the two summands have the same weight, and their sum is weighted homogeneous. If $v_2\ne j$, then $p_v=x_{\operatorname{some} v}$, which is weighted homogeneous directly.
+<!-- lean: Formalism.GradedWeylDivisibility.lccomp_image_var_homog -->
+**Lemma 3 (Image of a variable is weighted homogeneous).** Let $B$ be a commutative ring. For every $p=(a,c)\in P$, the polynomial $\Phi_{l,j}(X_p)$ is weighted homogeneous of degree $\beta_{l,j}(p)$ with respect to the extended weight $\gamma_{l,j}$.
 
----
+If $c\neq j$, then $\Phi_{l,j}(X_p)=Z_p$, whose weight is $\gamma_{l,j}(\iota(p))=\beta_{l,j}(p)$. If $c=j$, then
+\[
+\Phi_{l,j}(X_p)=Z_p+Y\,Z_{(a,l)}.
+\]
+The first summand $Z_p$ has weight $\beta_{l,j}(p)=\varepsilon_{(a,l)}$. The second summand is the product of $Y$, of weight $0$, and $Z_{(a,l)}$, whose weight is $\beta_{l,j}(a,l)=\varepsilon_{(a,l)}$ by Lemma 2; hence the product has weight $\varepsilon_{(a,l)}$. Both summands therefore have the same weight, so their sum is weighted homogeneous of degree $\beta_{l,j}(p)$.
 
-## D4. `Formalism.GradedWeylDivisibility.lccomp_colAddGen_monomial_homog`
+<!-- lean: Formalism.GradedWeylDivisibility.lccomp_colAddGen_monomial_homog -->
+**Lemma 4 (Image of a monomial is weighted homogeneous).** Let $B$ be a commutative ring. For every exponent vector $d:P\to_0\mathbb N$ and every coefficient $\alpha\in B$, the image under $\Phi_{l,j}$ of the monomial $\alpha X^d$ is weighted homogeneous of degree
+\[
+\sum_{p\in P} d(p)\,\beta_{l,j}(p)
+\]
+with respect to $\gamma_{l,j}$. Here $X^d=\prod_{p\in P}X_p^{d(p)}$.
 
-Parameters, in order:
+The image is
+\[
+\Phi_{l,j}(\alpha X^d)=\alpha\prod_{p\in P}\Phi_{l,j}(X_p)^{d(p)}.
+\]
+By Lemma 3, each factor $\Phi_{l,j}(X_p)$ is weighted homogeneous of degree $\beta_{l,j}(p)$. Taking the $d(p)$-th power multiplies the degree by $d(p)$, and the product over $p$ adds the degrees. The constant coefficient $\alpha$ has degree $0$. Hence the total degree is $\sum_{p}d(p)\beta_{l,j}(p)$.
 
-- $B$, implicit, a universe-polymorphic type with a `CommRing` structure;
-- $r,n:\mathbb N$, implicit;
-- $l,j:\mathrm{Fin}(n)$, explicit;
-- $d:\mathrm{Fin}(r)\times \mathrm{Fin}(n)\to_{\mathrm{fs}}\mathbb N$, explicit;
-- $a:B$, explicit.
+<!-- lean: Formalism.GradedWeylDivisibility.lccomp_colAddGen_homog -->
+**Theorem 5 (Column addition preserves weighted homogeneity).** Let $B$ be a commutative ring, let $l,j\in \operatorname{Fin} n$, let $\omega:P\to_0\mathbb N$, and let $f\in B[X_p:p\in P]$. If $f$ is weighted homogeneous of degree $\omega$ with respect to $\beta_{l,j}$, then $\Phi_{l,j}(f)$ is weighted homogeneous of degree $\omega$ with respect to $\gamma_{l,j}$.
 
-Here $d$ is a finitely supported exponent vector, and `monomial d a` is the monomial with exponent vector $d$ and coefficient $a$. The theorem states that its image under `colAddGen B l j` is weighted homogeneous with respect to `lccompW l j`, with weight
+Write $f$ as the finite sum of its monomials,
+\[
+f=\sum_{d\in\operatorname{supp}(f)} \alpha_d X^d,
+\]
+where $\alpha_d$ is the coefficient of $X^d$. Since $f$ is $\beta_{l,j}$-homogeneous of degree $\omega$, every exponent vector $d$ occurring in the support of $f$ satisfies $\sum_p d(p)\beta_{l,j}(p)=\omega$. By Lemma 4, each image $\Phi_{l,j}(\alpha_d X^d)$ is $\gamma_{l,j}$-homogeneous of degree $\omega$. A finite sum of polynomials that are all weighted homogeneous of the same degree is again weighted homogeneous of that degree. Therefore $\Phi_{l,j}(f)$ is $\gamma_{l,j}$-homogeneous of degree $\omega$.
 
-$$
-\operatorname{Finsupp.weight}(\operatorname{pairW}(l,j),d)
-  =
-  \sum_{v} d(v)\cdot \operatorname{pairW}(l,j)(v),
-$$
+Now let $R$ be a commutative ring, let $\sigma$ be a set of variables, let $M$ be an additive commutative monoid, and let $w:\sigma\to M$ be a weight. For $\eta\in M$ and a polynomial $p\in R[x_s:s\in\sigma]$, the weighted homogeneous component $C_w^\eta(p)$ is the sum of all monomials of $p$ whose exponent vector $d$ satisfies $\sum_s d(s)w(s)=\eta$. Equivalently, its coefficient at a monomial $x^d$ is the coefficient of $x^d$ in $p$ when the weight of $d$ is $\eta$, and is $0$ otherwise.
 
-where the sum is taken in the additive monoid of finitely supported functions on $\mathrm{Fin}(r)\times \mathrm{Fin}(n)$.
+<!-- lean: Formalism.GradedWeylDivisibility.lccomp_sum_components -->
+**Theorem 6 (Reconstruction from weighted components).** Let $R$ be a commutative ring, let $\sigma$ be a set, let $M$ be an additive commutative monoid with decidable equality, let $w:\sigma\to M$, let $f\in R[x_s:s\in\sigma]$, and let $T\subseteq M$ be a finite set. Suppose that for every exponent vector $d$ in the support of $f$, the weight $\sum_s d(s)w(s)$ belongs to $T$. Then
+\[
+f=\sum_{\eta\in T} C_w^\eta(f).
+\]
+Indeed, compare coefficients at an arbitrary monomial $x^d$. The coefficient of $x^d$ in the right-hand side is the coefficient of $x^d$ in $f$ if the weight of $d$ lies in $T$, and is $0$ otherwise. If $d$ is in the support of $f$, the hypothesis guarantees that its weight lies in $T$. If $d$ is not in the support of $f$, then its coefficient in $f$ is already $0$, and the coefficient on the right is also $0$. Hence the two polynomials have the same coefficients.
 
-Proof: the proof uses the algebra homomorphism property of `colAddGen`. The image of the monomial is the constant coefficient $a$ times the product over the support of $d$ of the corresponding variable images raised to the powers $d(v)$. For each $v$, D3 says that the relevant variable image is weighted homogeneous with weight $\operatorname{pairW}(l,j)(v)$; raising to $d(v)$ multiplies that weight by $d(v)$. The product is therefore weighted homogeneous with weight $\sum_v d(v)\operatorname{pairW}(l,j)(v)$. The constant $a$ has weight $0$, and multiplying by it adds $0$. Finally the sum is identified with `Finsupp.weight (pairW l j) d`.
+We will use the following elementary property of weighted components: if a polynomial $q$ is weighted homogeneous of degree $\eta$ with respect to $w$, then $C_w^\eta(q)=q$ and $C_w^\theta(q)=0$ for every $\theta\neq\eta$. This follows directly from the coefficient description of $C_w^\theta$: all monomials of $q$ have weight $\eta$, so they are retained exactly by the component of degree $\eta$ and are discarded by every other component.
 
----
+<!-- lean: Formalism.GradedWeylDivisibility.lccomp_component_colAddGen -->
+**Theorem 7 (Weighted components commute with column addition).** Let $B$ be a commutative ring, let $l,j\in \operatorname{Fin} n$, let $\omega:P\to_0\mathbb N$, and let $f\in B[X_p:p\in P]$. Then
+\[
+C_{\gamma_{l,j}}^\omega\bigl(\Phi_{l,j}(f)\bigr)
+=
+\Phi_{l,j}\bigl(C_{\beta_{l,j}}^\omega(f)\bigr).
+\]
 
-## D5. `Formalism.GradedWeylDivisibility.lccomp_colAddGen_homog`
+Let $T$ be the finite set of weights $\sum_{p\in P} d(p)\,\beta_{l,j}(p)$ occurring for exponent vectors $d$ in the support of $f$. By Theorem 6,
+\[
+f=\sum_{\eta\in T} C_{\beta_{l,j}}^\eta(f).
+\]
+Applying the algebra homomorphism $\Phi_{l,j}$ and using its linearity gives
+\[
+\Phi_{l,j}(f)=\sum_{\eta\in T}\Phi_{l,j}\bigl(C_{\beta_{l,j}}^\eta(f)\bigr).
+\]
+By Theorem 5, each summand $\Phi_{l,j}(C_{\beta_{l,j}}^\eta(f))$ is $\gamma_{l,j}$-homogeneous of degree $\eta$. Therefore, by the elementary property of weighted components, its $\gamma_{l,j}$-component of degree $\omega$ is itself when $\eta=\omega$ and is $0$ when $\eta\neq\omega$. Hence
+\[
+C_{\gamma_{l,j}}^\omega\bigl(\Phi_{l,j}(f)\bigr)
+=
+\sum_{\substack{\eta\in T\\ \eta=\omega}}
+\Phi_{l,j}\bigl(C_{\beta_{l,j}}^\eta(f)\bigr).
+\]
+If $\omega\in T$, this is exactly $\Phi_{l,j}(C_{\beta_{l,j}}^\omega(f))$. If $\omega\notin T$, then no monomial of $f$ has $\beta_{l,j}$-weight $\omega$, so $C_{\beta_{l,j}}^\omega(f)=0$; the sum above is empty, so the left-hand side is also $0$. Thus the equality holds in all cases.
 
-Parameters, in order:
-
-- $B$, implicit, a universe-polymorphic type with a `CommRing` structure;
-- $r,n:\mathbb N$, implicit;
-- $l,j:\mathrm{Fin}(n)$, explicit;
-- $\omega:\mathrm{Fin}(r)\times \mathrm{Fin}(n)\to_{\mathrm{fs}}\mathbb N$, explicit;
-- $f\in B[X_{\mathrm{Fin}(r)\times \mathrm{Fin}(n)}]$, explicit;
-- a hypothesis $h_f$: `IsWeightedHomogeneous (pairW l j) f ω`, explicit.
-
-The theorem states: if $f$ is weighted homogeneous with respect to `pairW l j` with weight $\omega$, then its image `colAddGen B l j f` is weighted homogeneous with respect to `lccompW l j`, with the same weight $\omega$.
-
-Proof: write $f$ as the finite sum of its monomials over its support. Since `colAddGen` is additive, its image is the corresponding finite sum of the images of those monomials. For each exponent vector $d$ in the support, D4 gives that the image of the monomial with exponent $d$ and coefficient $\operatorname{coeff}(d,f)$ is weighted homogeneous with weight `Finsupp.weight (pairW l j) d`. The hypothesis $h_f$ says that this weight is $\omega$ for every $d$ in the support. Therefore all summands are weighted homogeneous with the same weight $\omega$, and so their sum is weighted homogeneous with weight $\omega$.
-
----
-
-## D6. `Formalism.GradedWeylDivisibility.lccomp_sum_components`
-
-Parameters, in order:
-
-- $R$, implicit, a universe-polymorphic type with a `CommRing` structure;
-- $\sigma$, implicit, a universe-polymorphic type;
-- $M$, implicit, a universe-polymorphic type with an `AddCommMonoid` structure and a `DecidableEq` structure;
-- $w:\sigma\to M$, explicit;
-- $f\in R[X_\sigma]$, explicit;
-- $T$, a finite set of elements of $M$, explicit;
-- a hypothesis $h_T$: for every exponent vector $d$ in the support of $f$, the weighted degree `Finsupp.weight w d` belongs to $T$, explicit.
-
-The conclusion is
-
-$$
-f = \sum_{\omega'\in T} \operatorname{weightedHomogeneousComponent}(w,\omega',f).
-$$
-
-Proof: compare coefficients at an arbitrary exponent vector $d$. The coefficient of `weightedHomogeneousComponent w ω' f` at $d$ is the coefficient of $f$ at $d$ when `Finsupp.weight w d = ω'`, and is $0$ otherwise. Hence the sum over $\omega'\in T$ contributes the coefficient of $f$ at $d$ exactly when `Finsupp.weight w d` lies in $T$, and otherwise contributes $0$. If `Finsupp.weight w d` is not in $T$, then $h_T$ implies that $d$ is not in the support of $f$, so the coefficient of $f$ at $d$ is also $0$. Thus the two sides have the same coefficient at every $d$.
-
----
-
-## D7. `Formalism.GradedWeylDivisibility.lccomp_component_colAddGen`
-
-Parameters, in order:
-
-- $B$, implicit, a universe-polymorphic type with a `CommRing` structure;
-- $r,n:\mathbb N$, implicit;
-- $l,j:\mathrm{Fin}(n)$, explicit;
-- $\omega:\mathrm{Fin}(r)\times \mathrm{Fin}(n)\to_{\mathrm{fs}}\mathbb N$, explicit;
-- $f\in B[X_{\mathrm{Fin}(r)\times \mathrm{Fin}(n)}]$, explicit.
-
-The theorem states
-
-$$
-\operatorname{weightedHomogeneousComponent}
-    (\operatorname{lccompW}(l,j),\omega,\operatorname{colAddGen}(B,l,j)(f))
-  =
-  \operatorname{colAddGen}(B,l,j)
-    (\operatorname{weightedHomogeneousComponent}
-      (\operatorname{pairW}(l,j),\omega,f)).
-$$
-
-In words: `colAddGen B l j` commutes with taking the weighted homogeneous component at weight $\omega$, where the component on the image side uses the weight map `lccompW l j` and the component on the source side uses `pairW l j`.
-
-Proof: let $T$ be the finite set of all `pairW l j`-weights occurring in the support of $f$. By D6, $f$ is the sum over $\beta\in T$ of its `pairW l j`-weighted homogeneous components at $\beta$. Apply `colAddGen` and use additivity, and also use additivity of `weightedHomogeneousComponent`, to rewrite the left side as a sum over $\beta\in T$ of the `lccompW l j`-weighted component at $\omega$ of
-
-$$
-\operatorname{colAddGen}(B,l,j)
-    (\operatorname{weightedHomogeneousComponent}(\operatorname{pairW}(l,j),\beta,f)).
-$$
-
-Each component `weightedHomogeneousComponent (pairW l j) β f` is `pairW l j`-homogeneous of weight $\beta$, so by D5 its image under `colAddGen` is `lccompW l j`-homogeneous of weight $\beta$.
-
-The proof then uses two elementary facts about weighted homogeneous components: if a polynomial is homogeneous of weight $\beta$, then its component at $\beta$ is itself; and if it is homogeneous of weight $\beta$ and $\omega\ne\beta$, then its component at $\omega$ is zero.
-
-If $\omega\in T$, the sum over $\beta\in T$ collapses to the single term $\beta=\omega$, giving the right side. If $\omega\notin T$, then every $\beta\in T$ is different from $\omega$, so every summand is zero; also the `pairW l j`-component of $f$ at $\omega$ is zero by a direct coefficient check (otherwise $\omega$ would lie in $T$). Hence both sides are zero. This proves the equality in all cases.
-
----
-
-## D8. `Formalism.GradedWeylDivisibility.lccomp_degreeOf_component_le`
-
-Parameters, in order:
-
-- $R$, implicit, a universe-polymorphic type with a `CommRing` structure;
-- $\sigma$, implicit, a universe-polymorphic type;
-- $M$, implicit, a universe-polymorphic type with an `AddCommMonoid` structure;
-- $w:\sigma\to M$, explicit;
-- $\omega:M$, explicit;
-- $p\in R[X_\sigma]$, explicit;
-- $i:\sigma$, explicit.
-
-The conclusion is
-
-$$
-\operatorname{degreeOf}(i,\operatorname{weightedHomogeneousComponent}(w,\omega,p))
-  \le
-  \operatorname{degreeOf}(i,p).
-$$
-
-Thus taking a weighted homogeneous component cannot increase the degree in any single variable $i$. There is no decidable-equality assumption on $M$ in the statement; the proof uses classical reasoning.
-
-Proof: use the characterization of the inequality of `degreeOf` via monomials in the support. It suffices to show that every monomial $m$ in the support of the weighted homogeneous component is also in the support of $p$. If $m$ is in the support of the component, its coefficient in the component is nonzero. The coefficient of the component at $m$ is either the coefficient of $p$ at $m$, when `Finsupp.weight w m = ω`, or $0$ otherwise. Therefore `Finsupp.weight w m = ω` and the coefficient of $p$ at $m$ is nonzero, so $m$ is in the support of $p$. The standard monomial-degree estimate for `degreeOf` then gives that the $i$-exponent of $m$ is at most `degreeOf i p`. Hence the degree in variable $i$ of the component is at most that of $p$.
+<!-- lean: Formalism.GradedWeylDivisibility.lccomp_degreeOf_component_le -->
+**Theorem 8 (Degree bound for weighted components).** Let $R$ be a commutative ring, let $\sigma$ be a set, let $M$ be an additive commutative monoid, let $w:\sigma\to M$, let $\theta\in M$, let $p\in R[x_s:s\in\sigma]$, and let $i\in\sigma$. Let $\deg_i(q)$ denote the largest exponent of $x_i$ among the monomials of a polynomial $q$, with the zero polynomial assigned degree $0$. Then
+\[
+\deg_i\bigl(C_w^\theta(p)\bigr)\leq \deg_i(p).
+\]
+Let $d$ be an exponent vector in the support of $C_w^\theta(p)$. By the coefficient formula for the weighted component, the coefficient of $x^d$ in $C_w^\theta(p)$ is nonzero only if the weight of $d$ is $\theta$, and in that case it equals the coefficient of $x^d$ in $p$. Hence $d$ is in the support of $p$. Therefore $d(i)\leq \deg_i(p)$ by the definition of $\deg_i(p)$. Taking the supremum over all monomials occurring in $C_w^\theta(p)$ gives $\deg_i(C_w^\theta(p))\leq \deg_i(p)$. If the component is zero, the left-hand side is $0$, so the inequality is immediate.

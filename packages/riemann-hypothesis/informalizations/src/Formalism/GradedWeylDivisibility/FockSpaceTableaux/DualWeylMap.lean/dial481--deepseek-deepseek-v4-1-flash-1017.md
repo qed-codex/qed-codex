@@ -1,37 +1,30 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/FockSpaceTableaux/DualWeylMap.lean"
-declarations: ["Formalism.GradedWeylDivisibility.dualWeylModuleMap"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "7129ed759cffac6fa9f5cffcf2799002d2f5fbae1ea151dfe2b4cf2e79131118", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is contained in the namespace `Formalism.GradedWeylDivisibility`. It opens the namespace `MvPolynomial` and is placed inside a `noncomputable section`. No ambient variables, typeclass assumptions, or local notation are introduced at file scope. The single declaration is a theorem, so the noncomputable section supplies no computational content.
+The main result is that the dual Weyl property is stable under arbitrary change of coefficients between commutative rings. More precisely, let \(R\) and \(S\) be commutative rings, let \(\varphi:R\to S\) be a ring homomorphism, let \(r,n\) be natural numbers, and let \(\nu=(\nu_1,\ldots,\nu_n)\in\mathbb N^n\). Write \(R[x_{ab}:1\le a\le r,\ 1\le b\le n]\) for the polynomial ring in \(rn\) variables, and let \(\varphi_*\) be the coefficientwise map induced by \(\varphi\), fixing every variable. The dual Weyl module over \(R\) determined by \(r,n,\nu\) consists of polynomials that are weighted homogeneous of column weight \(\nu\) (every monomial with nonzero coefficient has total degree \(\nu_b\) in column \(b\) for each \(b\)) and satisfy the formal column-addition equations \(\operatorname{colAddGen}_{l,j}(f)=\operatorname{rename}(f)\) for all \(l<j\), where \(\operatorname{colAddGen}_{l,j}\) sends \(x_{a,j}\mapsto x_{a,j}+u x_{a,l}\) (with an adjoined indeterminate \(u\)) and leaves other variables unchanged, while \(\operatorname{rename}\) is the inclusion into the polynomial ring with \(u\) adjoined. The theorem states that every polynomial over \(R\) belonging to the dual Weyl module determined by \(r,n,\nu\) is sent by \(\varphi_*\) into the corresponding dual Weyl module over \(S\).
 
-The theorem has no explicit parameters. Its statement is the closed proposition `Formalism.GradedWeylDivisibility.DualWeylMap`. In that proposition, the rings `R` and `S` are required to lie in `Type` (the lowest universe), not in arbitrary universes.
+<!-- lean: Formalism.GradedWeylDivisibility.dualWeylModuleMap -->
+**Theorem 1 (Base change preserves dual Weyl membership).** Let \(R\) and \(S\) be commutative rings, let \(\varphi:R\to S\) be a ring homomorphism, let \(r,n\) be natural numbers, let \(\nu=(\nu_1,\ldots,\nu_n)\in\mathbb N^n\), and let \(f\in R[x_{ab}:1\le a\le r,\ 1\le b\le n]\). If \(f\) belongs to the dual Weyl subset over \(R\) determined by \(r,n,\nu\), then \(\varphi_*(f)\) belongs to the dual Weyl subset over \(S\) determined by \(r,n,\nu\).
 
-## D1. `Formalism.GradedWeylDivisibility.dualWeylModuleMap`
+*Proof.* By the membership characterization of the dual Weyl module, \(f\) belongs to the dual Weyl module over \(R\) if and only if \(f\) is weighted homogeneous of column weight \(\nu\) and satisfies \(\operatorname{colAddGen}_{l,j}(f)=\operatorname{rename}(f)\) for all \(l<j\). Weighted homogeneity passes from \(f\) to \(\varphi_*(f)\) because \(\varphi_*\) acts coefficientwise and sends \(0\) to \(0\).
 
-This is a theorem whose type is exactly the proposition `Formalism.GradedWeylDivisibility.DualWeylMap`.
+For the column-addition equations, fix column indices \(l<j\). The coefficientwise map \(\varphi_*\) commutes with \(\operatorname{colAddGen}_{l,j}\) and with \(\operatorname{rename}\). Hence
+\[
+\operatorname{colAddGen}_{l,j}(\varphi_*(f))
+= \varphi_*(\operatorname{colAddGen}_{l,j}(f))
+= \varphi_*(\operatorname{rename}(f))
+= \operatorname{rename}(\varphi_*(f)).
+\]
+Thus \(\varphi_*(f)\) satisfies all required column-addition equations over \(S\).
 
-Unpacking that proposition, the theorem asserts the following. For every type `R` in `Type` with a commutative ring structure, every type `S` in `Type` with a commutative ring structure, every ring homomorphism `φ : R →+* S`, every pair of natural numbers `r` and `n`, every function `ν : Fin n → ℕ`, and every multivariate polynomial `f` over `R` in variables indexed by `Fin r × Fin n`, if `f` belongs to the submodule `Formalism.GradedWeylDivisibility.dualWeyl R r n ν`, then the polynomial obtained by applying `φ` coefficientwise to `f`, namely `MvPolynomial.map φ f`, belongs to `Formalism.GradedWeylDivisibility.dualWeyl S r n ν`.
-
-Equivalently, the conclusion is
-
-$$
-f \in \operatorname{dualWeyl}(R,r,n,\nu)
-\;\Longrightarrow\;
-\operatorname{map}(\varphi,f)\in \operatorname{dualWeyl}(S,r,n,\nu).
-$$
-
-All quantifiers over `R`, `S`, `φ`, `r`, `n`, `ν`, and `f` are internal to the proposition `DualWeylMap`; the theorem itself takes no separate arguments.
-
-Proof description: the proof begins by introducing arbitrary `R`, `S`, their commutative ring structures, a ring homomorphism `φ`, natural numbers `r` and `n`, a weight function `ν`, a polynomial `f`, and a hypothesis `hf` that `f` lies in `dualWeyl R r n ν`. It rewrites the membership hypothesis and the desired membership conclusion using `Formalism.GradedWeylDivisibility.lsat_mem_dualWeyl`. This converts each membership statement into a conjunction of two conditions: weighted homogeneity with respect to the column weight `colW r n`, and compatibility with every column-addition map `colAddGen` for pairs `l < j`.
-
-The proof then proves the two required conditions for `MvPolynomial.map φ f`. First, it applies `Formalism.GradedWeylDivisibility.lsat_isWH_map` to `φ`, the weight `colW r n`, the weight value `ν`, the polynomial `f`, and the weighted-homogeneity part of `hf`; this gives weighted homogeneity of `MvPolynomial.map φ f`. Second, for arbitrary `l j : Fin n` with `l < j`, it must show that applying the column-addition map over `S` to `MvPolynomial.map φ f` agrees with renaming along `some`. It uses `Formalism.GradedWeylDivisibility.lsat_map_colAddGen` to replace the left-hand side by the image under `MvPolynomial.map φ` of the corresponding column-addition result over `R`. It then uses the corresponding equality from `hf` to replace that column-addition result by the renaming of `f`. Finally, it uses `map_rename` to identify the image under `MvPolynomial.map φ` of that renaming with the renaming of `MvPolynomial.map φ f`. This proves the second condition, and hence the desired membership in `dualWeyl S r n ν`.
+Therefore \(\varphi_*(f)\) satisfies both defining conditions and lies in the dual Weyl module over \(S\). The commutative-ring structures allow the polynomial rings and the coefficient-change homomorphism to be formed, and the ring-homomorphism property of \(\varphi\) ensures compatibility with the polynomial operations. ∎

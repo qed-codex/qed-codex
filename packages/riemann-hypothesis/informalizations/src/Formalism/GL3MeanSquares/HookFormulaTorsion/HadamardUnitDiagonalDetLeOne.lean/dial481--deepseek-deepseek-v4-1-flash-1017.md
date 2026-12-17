@@ -1,537 +1,208 @@
 ---
 module: "src/Formalism/GL3MeanSquares/HookFormulaTorsion/HadamardUnitDiagonalDetLeOne.lean"
-declarations: ["Formalism.HermitianLattices.LatticeEstimates.moduli_minimum_bound", "Formalism.HermitianLattices.LatticeEstimates.moduli_entry_bound", "Formalism.HermitianLattices.LatticeEstimates.hadamard_unit_diagonal_det_le_one", "Formalism.HermitianLattices.LatticeEstimates.hadamard_inequality_bound", "Formalism.HermitianLattices.LatticeEstimates.moduli_intermediate_bound", "Formalism.HermitianLattices.LatticeEstimates.mean_value_inequality_radial", "Formalism.HermitianLattices.LatticeEstimates.block_cauchy_schwarz", "Formalism.HermitianLattices.LatticeEstimates.L1LeSqrtCardOfL2_statement", "Formalism.HermitianLattices.LatticeEstimates.third_zeta_minor_bound", "Formalism.HermitianLattices.LatticeEstimates.inverse_norm_le_of_integer_inner", "Formalism.HermitianLattices.LatticeEstimates.third_zeta_arithmetic_bound", "Formalism.HermitianLattices.LatticeEstimates.weight_positive_part_nonneg", "Formalism.HermitianLattices.LatticeEstimates.fourth_zeta_arithmetic_bound", "Formalism.HermitianLattices.LatticeEstimates.fifth_zeta_arithmetic_bound", "Formalism.HermitianLattices.LatticeEstimates.column_other_entries"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "a241c140dbf5b9520b2dd73f615fdef33809686ce68c6424839c44f165c1d8cc", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 15, "undecided": 0, "verified": 15, "wrong": 0}
 ---
 
-# Setting
-
-The module is contained in the namespace `Formalism.HermitianLattices.LatticeEstimates`. It opens `Finset`, `MeasureTheory`, `Matrix`, and `Real`; it opens the namespace `Formalism.HermitianLattices.TraceIntegrality`; it opens `Interlace`, `B0`, and `len` from `Formalism.LogVandermondeBounds.flipTwoThree`; and it uses the scoped notation of `ComplexOrder`.
-
-There are no ambient variables or section assumptions. The module introduces no definitions, structures, classes, or instances: every listed declaration is a theorem. Consequently the module itself introduces no noncomputable data; all noncomputability it uses comes from referenced definitions and Mathlib.
-
-Whenever a referenced proposition used below quantifies over a type, that type is at `Type` (universe 0), not at an arbitrary universe. This applies in particular to the number field `K` in `Ms_min`, the ring `R` and additive group `G` in `Ms_between`, the space `E` in `MeanValueInequalityRadial`, the index type `ι` in `WeightedCauchySchwarz` and `L1LeSqrtCardOfL2`, and the space `V` in `InverseNormLeOfIntegerInner`.
-
-## D1. `Formalism.HermitianLattices.LatticeEstimates.moduli_minimum_bound`
-
-The theorem has no theorem-level parameters. Its statement is exactly the proposition `Ms_min`.
-
-In the proof, one introduces a number field `K`, a nonzero element `x` of its ring of integers, and proves
-
-$$
-(\operatorname{finrank}_{\mathbb Q}K:\mathbb R)
-\le \sum_{\varphi:K\to\mathbb C}\|\varphi(x)\|^2.
-$$
-
-The proof first shows
-
-$$
-\prod_{\varphi:K\to\mathbb C}\|\varphi(x)\|\ge 1
-$$
-
-by identifying the product of the embedded norms with the norm of the field-theoretic norm and using that the norm of a nonzero algebraic integer has absolute value at least $1$. It also notes that every factor $\|\varphi(x)\|$ is positive. Taking logarithms gives
-
-$$
-0\le \sum_\varphi \log(\|\varphi(x)\|^2).
-$$
-
-For each embedding, the elementary inequality $1+\log t\le t$ for $t>0$ gives
-
-$$
-1+\log(\|\varphi(x)\|^2)\le \|\varphi(x)\|^2.
-$$
-
-Summing over all embeddings and using that the number of complex embeddings is $\operatorname{finrank}_{\mathbb Q}K$, together with the nonnegativity of the logarithmic sum, yields the desired bound.
-
-## D2. `Formalism.HermitianLattices.LatticeEstimates.moduli_entry_bound`
-
-The theorem has no theorem-level parameters. Its statement is exactly the proposition `Ms_entry`.
-
-The proof introduces $f:\mathbb N$, real functions $p,q:\operatorname{Fin} f\to\mathbb R$, a complex function $z:\operatorname{Fin} f\to\mathbb C$, and $R_2:\mathbb R$, with hypotheses
-
-$$
-0\le p_\tau,\qquad 0\le q_\tau,\qquad \|z_\tau\|^2\le p_\tau q_\tau,\qquad
-\sum_\tau p_\tau\le R_2,\qquad \sum_\tau q_\tau\le R_2.
-$$
-
-It proves
-
-$$
-\sum_\tau \|z_\tau\|^2\le R_2^2.
-$$
-
-Indeed,
-
-$$
-\sum_\tau \|z_\tau\|^2
-\le \sum_\tau p_\tau q_\tau
-\le \sum_\tau p_\tau\left(\sum_\sigma q_\sigma\right)
-=\left(\sum_\tau p_\tau\right)\left(\sum_\sigma q_\sigma\right)
-\le R_2^2.
-$$
-
-The middle estimate uses nonnegativity of $q$ to bound each $q_\tau$ by the total sum. The final inequality uses the two given bounds by $R_2$.
-
-## D3. `Formalism.HermitianLattices.LatticeEstimates.hadamard_unit_diagonal_det_le_one`
-
-This theorem has explicit parameters $N:\mathbb N$, a complex matrix
-
-$$
-H:\operatorname{Matrix}(\operatorname{Fin}N,\operatorname{Fin}N,\mathbb C),
-$$
-
-a proof `hH` that $H$ is positive semidefinite, and a proof `hd` that every diagonal entry satisfies $H_{cc}=1$. Its conclusion is
-
-$$
-\Re(\det H)\le 1.
-$$
-
-The proof uses the Hermitian eigenvalues of $H$. Since $H$ is positive semidefinite, all eigenvalues are nonnegative. The determinant is the product of the eigenvalues, and the trace is the sum of the eigenvalues. Because every diagonal entry is $1$, the trace is $N$, hence the sum of the eigenvalues is $N$. For each eigenvalue $\lambda_i$, the inequality $\lambda_i\le e^{\lambda_i-1}$ is applied. Multiplying over all eigenvalues gives
-
-$$
-\prod_i \lambda_i
-\le \prod_i e^{\lambda_i-1}
-= \exp\left(\sum_i(\lambda_i-1)\right)
-= \exp(N-N)=1.
-$$
-
-The real part of the determinant equals this product of real eigenvalues, giving the result.
-
-## D4. `Formalism.HermitianLattices.LatticeEstimates.hadamard_inequality_bound`
-
-The theorem has no theorem-level parameters. Its statement is exactly the proposition `Ms_hadamard`: for every $N$ and every positive semidefinite complex matrix $G$ indexed by $\operatorname{Fin}N$,
-
-$$
-\Re(\det G)\le \prod_c \Re(G_{cc}).
-$$
-
-The proof first records that each diagonal entry $G_{cc}$ has nonnegative real part and zero imaginary part. If some diagonal entry has real part zero, then that diagonal entry is zero. The positive semidefiniteness then forces the corresponding column/vector relation to make the determinant zero, while the product on the right also has a zero factor. Hence the inequality is trivial in that case.
-
-Otherwise all diagonal real parts are positive. Define diagonal scaling entries
-
-$$
-s_c=\frac1{\sqrt{\Re(G_{cc})}},
-$$
-
-and let $D$ be the diagonal matrix with entries $s_c$. Then $D^*=D$, the matrix $D^*GD$ is positive semidefinite, and its diagonal entries are all $1$. Applying D3, `hadamard_unit_diagonal_det_le_one`, to $D^*GD$ gives
-
-$$
-\Re(\det(D^*GD))\le 1.
-$$
-
-Computing determinants gives
-
-$$
-\det(D^*GD)=\left(\prod_c s_c\right)^2\det G,
-$$
-
-and since $\prod_c s_c^2=\prod_c \Re(G_{cc})^{-1}$, this rearranges to
-
-$$
-\Re(\det G)\le \prod_c \Re(G_{cc}).
-$$
-
-## D5. `Formalism.HermitianLattices.LatticeEstimates.moduli_intermediate_bound`
-
-The theorem has no theorem-level parameters. Its statement is exactly the proposition `Ms_between`.
-
-In the proof, one fixes a ring $R$, a finite additive commutative group $G$ with an $R$-module structure, and $r:\mathbb N$. The map
-
-$$
-(\operatorname{Fin}r\to G)\to
-\{H:\text{submodule of }G\mid \exists s:\operatorname{Fin}r\to G,\ 
-\operatorname{span}_R(\operatorname{range}s)=H\},
-$$
-
-sending $s$ to the submodule spanned by its range, is surjective by the defining property of the target subtype. The domain has cardinality $|\operatorname{Nat.card} G|^r$. Therefore the cardinality of the subtype is at most $|\operatorname{Nat.card} G|^r$. This is exactly the desired statement.
-
-## D6. `Formalism.HermitianLattices.LatticeEstimates.mean_value_inequality_radial`
-
-The theorem has no theorem-level parameters. Its statement is exactly the proposition `MeanValueInequalityRadial`.
-
-The proof introduces a finite-dimensional complex normed space $E$, a probability measure $\mu$ on $E$, and a differentiable function $F:E\to\mathbb C$. The measure is assumed invariant under all rotations $w\mapsto e^{i\theta}w$, and $\|F\|^2$ is assumed integrable. The conclusion is
-
-$$
-\|F(0)\|^2\le \int_E \|F(w)\|^2\,d\mu(w).
-$$
-
-For each fixed $w$, the function $\zeta\mapsto F(\zeta w)^2$ is holomorphic, so the circle mean value property gives
-
-$$
-\|F(0)\|^2
-\le \frac1{2\pi}\int_0^{2\pi}\|F(e^{i\theta}w)\|^2\,d\theta.
-$$
-
-Integrating this pointwise inequality over $\mu$, using that $\mu$ is a probability measure, and then swapping the order of the interval integral and the $\mu$-integral by Fubini gives
-
-$$
-\|F(0)\|^2
-\le \frac1{2\pi}\int_0^{2\pi}\int_E \|F(e^{i\theta}w)\|^2\,d\mu(w)\,d\theta.
-$$
-
-Rotation invariance of $\mu$ identifies each inner integral with $\int_E\|F(w)\|^2\,d\mu(w)$. The outer interval has length $2\pi$, so the factors cancel and yield the stated inequality. The proof uses integrability of the slices, product integrability, and `intervalIntegral_integral_swap`.
-
-## D7. `Formalism.HermitianLattices.LatticeEstimates.block_cauchy_schwarz`
-
-The theorem has no theorem-level parameters. Its statement is exactly the proposition `WeightedCauchySchwarz`.
-
-In the proof one fixes a finite type $\iota$, positive weights $w_e>0$, complex sequences $q_e,c_e$, and a positive real $O>0$. The triangle inequality gives
-
-$$
-\left\|\sum_e q_e w_e c_e\right\|
-\le \sum_e \bigl(\|q_e\|\sqrt{w_e}\bigr)\bigl(\|c_e\|\sqrt{w_e}\bigr).
-$$
-
-Applying the Cauchy–Schwarz inequality `Finset.sum_mul_sq_le_sq_mul_sq` to the two real sequences $\|q_e\|\sqrt{w_e}$ and $\|c_e\|\sqrt{w_e}$, and using $(\|x_e\|\sqrt{w_e})^2=\|x_e\|^2w_e$, gives
-
-$$
-\left\|\sum_e q_e w_e c_e\right\|^2
-\le \left(\sum_e \|q_e\|^2w_e\right)
-\left(\sum_e \|c_e\|^2w_e\right).
-$$
-
-The displayed factor $O^{-1}\cdot O$ equals $1$, so the same bound has the form stated in `WeightedCauchySchwarz`.
-
-## D8. `Formalism.HermitianLattices.LatticeEstimates.L1LeSqrtCardOfL2_statement`
-
-The theorem has no theorem-level parameters. Its statement is exactly the proposition `L1LeSqrtCardOfL2`.
-
-The proof fixes a finite index type $\iota$ and a complex function $c:\iota\to\mathbb C$ with
-
-$$
-\sum_e \|c_e\|^2\le 1.
-$$
-
-It applies `sq_sum_le_card_mul_sum_sq` to the nonnegative real sequence $\|c_e\|$, obtaining
-
-$$
-\left(\sum_e \|c_e\|\right)^2
-\le |\iota|\sum_e \|c_e\|^2
-\le |\iota|.
-$$
-
-Since $\sum_e\|c_e\|\ge0$, taking square roots yields
-
-$$
-\sum_e \|c_e\|\le \sqrt{|\iota|}.
-$$
-
-## D9. `Formalism.HermitianLattices.LatticeEstimates.third_zeta_minor_bound`
-
-The theorem has no theorem-level parameters. Its statement is exactly the proposition `UnitaryMinorNormLeOne`.
-
-The proof fixes $n,r:\mathbb N$, a unitary complex matrix $U$ of size $n$, and row/column maps $e,e':\operatorname{Fin}r\to\operatorname{Fin}n$. It proves
-
-$$
-\|\det(U_{e e'})\|\le 1,
-$$
-
-where $U_{e e'}$ is the submatrix with rows $e$ and columns $e'$.
-
-If $e$ is not injective, two rows of the submatrix are equal, so its determinant is zero and the inequality is immediate. If $e$ is injective, consider
-
-$$
-A=(U_{e e'})^*U_{e e'}.
-$$
-
-This matrix is positive semidefinite. Applying D4, `hadamard_inequality_bound`, to $A$ gives
-
-$$
-\Re(\det A)\le \prod_c \Re(A_{cc}).
-$$
-
-One computes
-
-$$
-\Re(\det A)=\|\det(U_{e e'})\|^2.
-$$
-
-For each column index $c$,
-
-$$
-\Re(A_{cc})=\sum_a \|U_{e(a),e'(c)}\|^2.
-$$
-
-Because $U$ is unitary, each column of $U$ has squared norm $1$, so this sum is at most $1$. It is nonnegative. Hence the product of the diagonal real parts is at most $1$, giving
-
-$$
-\|\det(U_{e e'})\|^2\le 1.
-$$
-
+# Mathematical Exposition
+
+This module proves a collection of elementary estimates used in Hermitian-lattice and analytic-number-theoretic contexts. The main outputs are the Hadamard determinant bound and its consequence for minors of unitary matrices, a radial mean-value inequality for rotation-invariant probability measures, weighted Cauchy–Schwarz and $\ell^1$-$\ell^2$ estimates, and several arithmetic bounds for antitone integer weights. The common method is to reduce each statement to Cauchy–Schwarz, the inequality $1+t\le e^t$, or a direct monotonicity argument. All logarithms below are natural logarithms.
+
+<!-- lean: Formalism.HermitianLattices.LatticeEstimates.moduli_minimum_bound -->
+**Theorem 1 (Minimum modulus bound).** Let $K_{\mathrm m}$ be a number field of degree $d_{\mathrm m}$, and let $x_{\mathrm m}$ be a nonzero element of its ring of integers. Then
+$$ d_{\mathrm m}\le \sum_{\varphi:K_{\mathrm m}\to\mathbb C} |\varphi(x_{\mathrm m})|^2, $$
+where the sum runs over all field embeddings into $\mathbb C$.
+
+*Proof.* The product $\prod_\varphi |\varphi(x_{\mathrm m})|$ equals the absolute value of the field norm of $x_{\mathrm m}$, which is a nonzero integer, hence at least $1$. Therefore $\sum_\varphi \log |\varphi(x_{\mathrm m})|^2\ge0$. For each embedding, $1+\log |\varphi(x_{\mathrm m})|^2\le |\varphi(x_{\mathrm m})|^2$ by $1+t\le e^t$. Summing over the $d_{\mathrm m}$ embeddings gives the claim. The nonzero hypothesis on $x_{\mathrm m}$ is used to make the norm nonzero and every embedding value nonzero.
+
+<!-- lean: Formalism.HermitianLattices.LatticeEstimates.moduli_entry_bound -->
+**Lemma 2 (Entrywise product estimate).** Let $I_{\mathrm e}$ be a finite index set. Suppose $p_i,q_i\ge0$ for all $i$, $y_i\in\mathbb C$, and $R_{\mathrm e}\in\mathbb R$ satisfy $|y_i|^2\le p_iq_i$, $\sum_i p_i\le R_{\mathrm e}$, and $\sum_i q_i\le R_{\mathrm e}$. Then
+$$ \sum_i |y_i|^2\le R_{\mathrm e}^2. $$
+
+*Proof.* We have
+$$ \sum_i |y_i|^2\le \sum_i p_iq_i\le \Bigl(\sum_i p_i\Bigr)\Bigl(\sum_i q_i\Bigr)\le R_{\mathrm e}^2. $$
+The middle inequality uses $p_i,q_i\ge0$, since the right-hand product includes all cross terms.
+
+<!-- lean: Formalism.HermitianLattices.LatticeEstimates.hadamard_unit_diagonal_det_le_one -->
+**Lemma 3 (Hadamard bound with unit diagonal).** Let $N_{\mathrm h}$ be a natural number and let $H_{\mathrm h}$ be a complex $N_{\mathrm h}\times N_{\mathrm h}$ positive semidefinite matrix. If every diagonal entry of $H_{\mathrm h}$ is $1$, then
+$$ \Re\det H_{\mathrm h}\le1. $$
+
+*Proof.* Let $\mu_1,\dots,\mu_{N_{\mathrm h}}$ be the eigenvalues of $H_{\mathrm h}$. Since $H_{\mathrm h}$ is positive semidefinite, these eigenvalues are real and nonnegative. The trace condition gives $\sum_j\mu_j=N_{\mathrm h}$, and the determinant is $\prod_j\mu_j$. For each $j$, $\mu_j\le e^{\mu_j-1}$ by $1+(\mu_j-1)\le e^{\mu_j-1}$. Hence
+$$ \prod_j\mu_j\le \prod_j e^{\mu_j-1}=e^{\sum_j\mu_j-N_{\mathrm h}}=1. $$
+The determinant is real for a positive semidefinite Hermitian matrix, so $\Re\det H_{\mathrm h}=\prod_j\mu_j$.
+
+<!-- lean: Formalism.HermitianLattices.LatticeEstimates.hadamard_inequality_bound -->
+**Theorem 4 (Hadamard inequality).** For every natural number $N_{\mathrm g}$ and every complex $N_{\mathrm g}\times N_{\mathrm g}$ positive semidefinite matrix $G_{\mathrm h}$,
+$$ \Re\det G_{\mathrm h}\le \prod_j \Re (G_{\mathrm h})_{jj}. $$
+
+*Proof.* If some diagonal real part is zero, positive semidefiniteness forces that diagonal entry to be zero and the corresponding column to vanish, so both sides are zero. Otherwise all diagonal real parts are positive. Put $s_j=(\sqrt{\Re (G_{\mathrm h})_{jj}})^{-1}$ and let $D$ be the real diagonal matrix with entries $s_j$. Then $D^*G_{\mathrm h}D$ is positive semidefinite with all diagonal entries equal to $1$. By Lemma 3, $\Re\det(D^*G_{\mathrm h}D)\le1$. Since $D$ is real diagonal,
+$$ \det(D^*G_{\mathrm h}D)=\Bigl(\prod_j s_j\Bigr)^2\det G_{\mathrm h}, $$
+and rearranging gives the claimed bound. The positivity of the diagonal real parts is used to define the normalizing factors $s_j$.
+
+<!-- lean: Formalism.HermitianLattices.LatticeEstimates.moduli_intermediate_bound -->
+**Lemma 5 (Number of generated submodules).** Let $R_{\mathrm b}$ be a ring, let $G_{\mathrm b}$ be a finite additive commutative group with a module structure over $R_{\mathrm b}$, and let $r_{\mathrm b}$ be a natural number. The number of submodules of $G_{\mathrm b}$ that can be generated by $r_{\mathrm b}$ elements is at most $|G_{\mathrm b}|^{r_{\mathrm b}}$.
+
+*Proof.* The map from $G_{\mathrm b}^{r_{\mathrm b}}$ to submodules sending a tuple to the span of its entries is surjective onto the set of submodules in question. A surjection from a set of cardinality $|G_{\mathrm b}|^{r_{\mathrm b}}$ onto that set gives the inequality. Finiteness of $G_{\mathrm b}$ is used for the cardinal comparison.
+
+<!-- lean: Formalism.HermitianLattices.LatticeEstimates.mean_value_inequality_radial -->
+**Theorem 6 (Radial mean-value inequality).** Let $E_{\mathrm r}$ be a finite-dimensional complex normed vector space with a Borel probability measure $\mu_{\mathrm r}$ that is invariant under every rotation $w\mapsto e^{i\theta}w$. If $F_{\mathrm r}:E_{\mathrm r}\to\mathbb C$ is complex differentiable and $\int |F_{\mathrm r}|^2\,d\mu_{\mathrm r}<\infty$, then
+$$ |F_{\mathrm r}(0)|^2\le \int_{E_{\mathrm r}} |F_{\mathrm r}(w)|^2\,d\mu_{\mathrm r}(w). $$
+
+*Proof.* For fixed $w$, the function $g_w(\zeta)=F_{\mathrm r}(\zeta w)^2$ is holomorphic. The mean value property for holomorphic functions gives
+$$ g_w(0)=\frac1{2\pi}\int_0^{2\pi} g_w(e^{i\theta})\,d\theta. $$
+Taking absolute values and applying the triangle inequality yields
+$$ |F_{\mathrm r}(0)|^2\le \frac1{2\pi}\int_0^{2\pi} |F_{\mathrm r}(e^{i\theta}w)|^2\,d\theta. $$
+Integrating in $w$, using rotation invariance of $\mu_{\mathrm r}$ to identify the inner integral with $\int |F_{\mathrm r}|^2\,d\mu_{\mathrm r}$ for every $\theta$, and applying Fubini (justified by the integrability hypothesis) gives the result. The probability condition is used when integrating the constant function $1$.
+
+<!-- lean: Formalism.HermitianLattices.LatticeEstimates.block_cauchy_schwarz -->
+**Lemma 7 (Weighted Cauchy–Schwarz).** Let $I_{\mathrm w}$ be a finite index set, let $w_i>0$, let $a_i,b_i\in\mathbb C$, and let $O_{\mathrm w}>0$. Then
+$$ \left|\sum_i a_iw_ib_i\right|^2
+\le \left(\sum_i |a_i|^2w_i\right)O_{\mathrm w}^{-1}
+\left(\sum_i |b_i|^2w_iO_{\mathrm w}\right). $$
+
+*Proof.* By the triangle inequality and weighted Cauchy–Schwarz,
+$$ \left|\sum_i a_iw_ib_i\right|
+\le \sum_i (|a_i|\sqrt{w_i})(|b_i|\sqrt{w_i})
+\le \left(\sum_i |a_i|^2w_i\right)^{1/2}
+\left(\sum_i |b_i|^2w_i\right)^{1/2}. $$
+Squaring gives the stated inequality after inserting the positive factor $O_{\mathrm w}$ and its inverse. Positivity of the weights and of $O_{\mathrm w}$ is used throughout.
+
+<!-- lean: Formalism.HermitianLattices.LatticeEstimates.L1LeSqrtCardOfL2_statement -->
+**Lemma 8 ($\ell^1$ bound from $\ell^2$).** Let $I_{\ell}$ be a finite index set and let $u_i\in\mathbb C$. If $\sum_i |u_i|^2\le1$, then
+$$ \sum_i |u_i|\le \sqrt{|I_{\ell}|}. $$
+
+*Proof.* By Cauchy–Schwarz,
+$$ \Bigl(\sum_i |u_i|\Bigr)^2\le |I_{\ell}|\sum_i |u_i|^2\le |I_{\ell}|. $$
 Taking square roots gives the claim.
 
-## D10. `Formalism.HermitianLattices.LatticeEstimates.inverse_norm_le_of_integer_inner`
+<!-- lean: Formalism.HermitianLattices.LatticeEstimates.third_zeta_minor_bound -->
+**Theorem 9 (Unitary minors have norm at most one).** Let $n_{\mathrm u},r_{\mathrm u}$ be natural numbers, let $U_{\mathrm u}$ be a unitary $n_{\mathrm u}\times n_{\mathrm u}$ complex matrix, and let $e,e':\{1,\dots,r_{\mathrm u}\}\to\{1,\dots,n_{\mathrm u}\}$. Then the determinant of the submatrix with rows indexed by $e$ and columns indexed by $e'$ has absolute value at most $1$.
 
-The theorem has no theorem-level parameters. Its statement is exactly the proposition `InverseNormLeOfIntegerInner`.
+*Proof.* If $e$ is not injective, two rows of the submatrix coincide, so its determinant is zero. Otherwise let $A$ be the submatrix. The Gram matrix $A^*A$ is positive semidefinite. By Theorem 4,
+$$ \Re\det(A^*A)\le \prod_j \Re (A^*A)_{jj}. $$
+But $\det(A^*A)=|\det A|^2$ is real. The $j$-th diagonal entry is $\sum_k |U_{\mathrm u}(e(k),e'(j))|^2$, which is at most the squared norm of the column $e'(j)$ of $U_{\mathrm u}$; since $U_{\mathrm u}$ is unitary, that column has squared norm $1$. Thus the product is at most $1$, so $|\det A|^2\le1$. Unitarity is used exactly for the column-norm bound.
 
-The proof fixes a complex inner product space $V$, vectors $x,\varphi\in V$, and a nonzero integer $z$, with
+<!-- lean: Formalism.HermitianLattices.LatticeEstimates.inverse_norm_le_of_integer_inner -->
+**Lemma 10 (Inverse norm from an integral inner product).** Let $V_{\mathrm i}$ be a complex inner-product space, let $x_{\mathrm i},\phi_{\mathrm i}\in V_{\mathrm i}$, and let $m_{\mathrm i}\in\mathbb Z\setminus\{0\}$. If
+$$ \langle x_{\mathrm i},\phi_{\mathrm i}\rangle=m_{\mathrm i}, $$
+then
+$$ \frac1{\lVert x_{\mathrm i}\rVert}\le \lVert \phi_{\mathrm i}\rVert. $$
 
-$$
-\langle x,\varphi\rangle = z.
-$$
+*Proof.* We have $|\langle x_{\mathrm i},\phi_{\mathrm i}\rangle|=|m_{\mathrm i}|\ge1$. By Cauchy–Schwarz,
+$$ |m_{\mathrm i}|\le \lVert x_{\mathrm i}\rVert\,\lVert \phi_{\mathrm i}\rVert. $$
+The inner product is nonzero, so $x_{\mathrm i}\ne0$. Dividing by the positive number $\lVert x_{\mathrm i}\rVert$ gives the result. The nonzero integer hypothesis is used for $|m_{\mathrm i}|\ge1$.
 
-It proves
-
-$$
-\frac1{\|x\|}\le \|\varphi\|.
-$$
-
-Since $z\ne0$ is an integer, $\|z\|\ge1$, hence
-
-$$
-1\le \|\langle x,\varphi\rangle\|.
-$$
-
-By the Cauchy–Schwarz inequality `norm_inner_le_norm`,
-
-$$
-\|\langle x,\varphi\rangle\|\le \|x\|\|\varphi\|.
-$$
-
-Thus $1\le \|x\|\|\varphi\|$. The vector $x$ has positive norm because the inner product is nonzero. Dividing by $\|x\|$ gives the desired inequality.
-
-## D11. `Formalism.HermitianLattices.LatticeEstimates.third_zeta_arithmetic_bound`
-
-The theorem has no theorem-level parameters. Its statement is exactly the proposition `InterlacingLogSquareBound`.
-
-The proof introduces $n:\mathbb N$, an interlacing pair
-
-$$
-\lambda:\operatorname{Fin}(n+1)\to\mathbb Z,\qquad
-\nu:\operatorname{Fin}n\to\mathbb Z,
-$$
-
-and reals $T,c,\rho$. It assumes $1\le T$, $c\ne0$,
-
-$$
-|c|\le (\operatorname{Wnum}\lambda)^{n\sum_i(\min(\operatorname{len}\lambda_i,B_0(\lambda,\nu))).\mathrm{toNat}},
-$$
-
+<!-- lean: Formalism.HermitianLattices.LatticeEstimates.third_zeta_arithmetic_bound -->
+**Theorem 11 (Interlacing logarithmic square bound).** Let $n_{\mathrm z}\in\mathbb N$, let $\lambda_{\mathrm z}=(\lambda_{\mathrm z,0},\dots,\lambda_{\mathrm z,n_{\mathrm z}})\in\mathbb Z^{n_{\mathrm z}+1}$, and let $\nu_{\mathrm z}=(\nu_{\mathrm z,0},\dots,\nu_{\mathrm z,n_{\mathrm z}-1})\in\mathbb Z^{n_{\mathrm z}}$. Suppose $\lambda_{\mathrm z}$ and $\nu_{\mathrm z}$ interlace, meaning $\lambda_{\mathrm z}$ is antitone and $\lambda_{\mathrm z,i+1}\le\nu_{\mathrm z,i}\le\lambda_{\mathrm z,i}$ for all $0\le i<n_{\mathrm z}$. Let $T_{\mathrm z},c_{\mathrm z},\rho_{\mathrm z}\in\mathbb R$ satisfy $1\le T_{\mathrm z}$, $c_{\mathrm z}\ne0$, and $0<\rho_{\mathrm z}$. Define the interlacing invariants
+$$W_{\mathrm z}(\lambda_{\mathrm z})=\lambda_{\mathrm z,0}-\lambda_{\mathrm z,n_{\mathrm z}}+n_{\mathrm z}+1,\qquad
+\ell_{\mathrm z}(\lambda_{\mathrm z})_i=\lambda_{\mathrm z,i}-\lambda_{\mathrm z,i+1},\qquad
+\beta_{\mathrm z}(\lambda_{\mathrm z},\nu_{\mathrm z})=\sum_{i=0}^{n_{\mathrm z}-1}(\nu_{\mathrm z,i}-\lambda_{\mathrm z,i+1}),$$
+$$d_{\mathrm z}(\lambda_{\mathrm z},\nu_{\mathrm z})=\sum_{i=0}^{n_{\mathrm z}}\lambda_{\mathrm z,i}-\sum_{i=0}^{n_{\mathrm z}-1}\nu_{\mathrm z,i},\qquad
+v_{\mathrm z}(\lambda_{\mathrm z})=\prod_{0\le i<j\le n_{\mathrm z}}\frac{\lambda_{\mathrm z,i}-\lambda_{\mathrm z,j}+j-i}{j-i},$$
 and
+$$M_{\mathrm z}(\lambda_{\mathrm z},\nu_{\mathrm z};t)=-d_{\mathrm z}(\lambda_{\mathrm z},\nu_{\mathrm z})\,t+2n_{\mathrm z}\log W_{\mathrm z}(\lambda_{\mathrm z})\sum_{i=0}^{n_{\mathrm z}-1}\min\bigl(\ell_{\mathrm z}(\lambda_{\mathrm z})_i,\beta_{\mathrm z}(\lambda_{\mathrm z},\nu_{\mathrm z})\bigr)+\log v_{\mathrm z}(\lambda_{\mathrm z}).$$
+Assume
+$$ |c_{\mathrm z}|
+\le W_{\mathrm z}(\lambda_{\mathrm z})^{n_{\mathrm z}\sum_i
+\min(\ell_{\mathrm z}(\lambda_{\mathrm z})_i,\beta_{\mathrm z}(\lambda_{\mathrm z},\nu_{\mathrm z}))},
+\qquad
+\rho_{\mathrm z}^2
+\le T_{\mathrm z}^{-d_{\mathrm z}(\lambda_{\mathrm z},\nu_{\mathrm z})}
+v_{\mathrm z}(\lambda_{\mathrm z}). $$
+Then
+$$ \log\bigl((c_{\mathrm z}\rho_{\mathrm z})^2\bigr)
+\le M_{\mathrm z}(\lambda_{\mathrm z},\nu_{\mathrm z};\log T_{\mathrm z}). $$
 
-$$
-0<\rho,\qquad
-\rho^2\le T^{-\deg Z(\lambda,\nu)}\,\operatorname{weylDim}\lambda.
-$$
+*Proof.* The interlacing hypothesis implies that the quantities $\ell_{\mathrm z}(\lambda_{\mathrm z})_i$ and $\beta_{\mathrm z}(\lambda_{\mathrm z},\nu_{\mathrm z})$ are nonnegative, so the displayed minima are nonnegative natural numbers. Taking logarithms of the first bound gives an estimate for $\log|c_{\mathrm z}|$. Taking logarithms of the second bound, using $T_{\mathrm z}\ge1$ and $0<\rho_{\mathrm z}$, gives
+$$ \log(\rho_{\mathrm z}^2)\le -d_{\mathrm z}(\lambda_{\mathrm z},\nu_{\mathrm z})\log T_{\mathrm z}
++\log v_{\mathrm z}(\lambda_{\mathrm z}). $$
+Expanding $\log((c_{\mathrm z}\rho_{\mathrm z})^2)=2\log|c_{\mathrm z}|+\log(\rho_{\mathrm z}^2)$ and inserting these two estimates gives exactly the defining expression for $M_{\mathrm z}(\lambda_{\mathrm z},\nu_{\mathrm z};\log T_{\mathrm z})$. The hypotheses $c_{\mathrm z}\ne0$ and $\rho_{\mathrm z}>0$ are used to take the logarithms.
 
-It concludes
+<!-- lean: Formalism.HermitianLattices.LatticeEstimates.weight_positive_part_nonneg -->
+**Lemma 12 (Nonnegative antitone weight).** For $\kappa_{\mathrm w}\in\mathbb N$ and an integer vector $\lambda_{\mathrm w}=(\lambda_{\mathrm w,0},\dots,\lambda_{\mathrm w,\kappa_{\mathrm w}})$, define
+$$ \operatorname{wt}(\lambda_{\mathrm w})=\sum_i \lambda_{\mathrm w,i},
+\qquad
+\operatorname{diff}(\lambda_{\mathrm w})_i
+=\lambda_{\mathrm w,i}-\lambda_{\mathrm w,\kappa_{\mathrm w}}. $$
+If $\lambda_{\mathrm w}$ is antitone, then $\operatorname{wt}(\operatorname{diff}(\lambda_{\mathrm w}))\ge0$.
 
-$$
-\log((c\rho)^2)
-\le \operatorname{MeanSquareTwistBound}\lambda\,\nu\,(\log T).
-$$
+*Proof.* For every index $i$, the inequality $i\le\kappa_{\mathrm w}$ and antitonicity give $\lambda_{\mathrm w,i}\ge\lambda_{\mathrm w,\kappa_{\mathrm w}}$. Hence every summand of $\operatorname{wt}(\operatorname{diff}(\lambda_{\mathrm w}))$ is nonnegative, and so is their sum.
 
-The proof first notes $T>0$, hence $T^{-\deg Z(\lambda,\nu)}>0$, and uses the lower bound on $\rho^2$ to infer that $\operatorname{weylDim}\lambda>0$. Interlacing implies that each $\operatorname{len}\lambda_i$ and each $B_0(\lambda,\nu)$ is nonnegative, so the sum of the natural-number parts $\min(\operatorname{len}\lambda_i,B_0(\lambda,\nu)).\mathrm{toNat}$ is the same as the sum of the corresponding integer minima. Then it expands
-
-$$
-\log((c\rho)^2)=2\log|c|+\log(\rho^2).
-$$
-
-The bound on $|c|$ gives
-
-$$
-\log|c|
-\le n\left(\sum_i \min(\operatorname{len}\lambda_i,B_0(\lambda,\nu)).\mathrm{toNat}\right)\log(\operatorname{Wnum}\lambda).
-$$
-
-The bound on $\rho^2$ gives
-
-$$
-\log(\rho^2)
-\le -\deg Z(\lambda,\nu)\log T+\log(\operatorname{weylDim}\lambda).
-$$
-
-Substituting these into the expansion and comparing with the defining formula for `MeanSquareTwistBound` yields the inequality by linear arithmetic.
-
-## D12. `Formalism.HermitianLattices.LatticeEstimates.weight_positive_part_nonneg`
-
-The parameter $\kappa:\mathbb N$ is implicit. The explicit parameters are a function
-
-$$
-\lambda:\operatorname{Fin}(\kappa+1)\to\mathbb Z
-$$
-
-and a hypothesis $h$ that $\lambda$ is antitone. The conclusion is
-
-$$
-0\le \operatorname{wt}(\operatorname{plus}\lambda).
-$$
-
-Unfolding the definitions,
-
-$$
-\operatorname{wt}(\operatorname{plus}\lambda)
-=
-\sum_{i:\operatorname{Fin}(\kappa+1)}
-\bigl(\lambda_i-\lambda_{\operatorname{last}\kappa}\bigr).
-$$
-
-Since $i\le \operatorname{last}\kappa$ and $\lambda$ is antitone, we have
-
-$$
-\lambda_{\operatorname{last}\kappa}\le \lambda_i.
-$$
-
-Thus every summand is nonnegative, and the sum is nonnegative.
-
-## D13. `Formalism.HermitianLattices.LatticeEstimates.fourth_zeta_arithmetic_bound`
-
-The theorem has no theorem-level parameters. Its statement is exactly the proposition `MuMaxBoundOfAntitoneWeight`.
-
-The proof introduces $\kappa:\mathbb N$, $\lambda:\operatorname{Fin}(\kappa+1)\to\mathbb Z$, and reals $\mu_{\max},d_{\min},c_c$. It assumes that $\lambda$ is antitone, $c_c>0$, $d_{\min}>0$,
-
-$$
-\left((\kappa+1)^{\operatorname{wt}(\operatorname{plus}\lambda).\mathrm{toNat}}\right)^{-1}
-\le d_{\min},
-$$
-
-$$
-c_c\le
-\left((\operatorname{plus}\lambda)_0+\kappa+1\right)^{(\kappa+1)^2},
-$$
-
+<!-- lean: Formalism.HermitianLattices.LatticeEstimates.fourth_zeta_arithmetic_bound -->
+**Theorem 13 (Mean-square weight bound from an antitone weight).** Let $\kappa_{\mathrm m}\in\mathbb N$ and let $\lambda_{\mathrm m}$ be an antitone integer vector of length $\kappa_{\mathrm m}+1$. Put
+$$ B_{\mathrm{ms}}(\lambda_{\mathrm m})
+=\operatorname{wt}(\operatorname{diff}\lambda_{\mathrm m})\log(\kappa_{\mathrm m}+1)
++(\kappa_{\mathrm m}+1)^2
+\log\bigl(\operatorname{diff}\lambda_{\mathrm m}(0)+\kappa_{\mathrm m}+1\bigr). $$
+Let $c_{\mathrm c},d_{\min,\mathrm m},\mu_{\max,\mathrm m}\in\mathbb R$ satisfy $c_{\mathrm c}>0$, $d_{\min,\mathrm m}>0$,
+$$ \bigl((\kappa_{\mathrm m}+1)^{\operatorname{wt}(\operatorname{diff}\lambda_{\mathrm m})}\bigr)^{-1}
+\le d_{\min,\mathrm m}, $$
+$$ c_{\mathrm c}
+\le \bigl(\operatorname{diff}\lambda_{\mathrm m}(0)+\kappa_{\mathrm m}+1\bigr)^{(\kappa_{\mathrm m}+1)^2}, $$
 and
+$$ \mu_{\max,\mathrm m}\le -\log d_{\min,\mathrm m}+\log c_{\mathrm c}. $$
+Then $\mu_{\max,\mathrm m}\le B_{\mathrm{ms}}(\lambda_{\mathrm m})$.
 
-$$
-\mu_{\max}\le -\log d_{\min}+\log c_c.
-$$
+*Proof.* By Lemma 12, the weight $\operatorname{wt}(\operatorname{diff}\lambda_{\mathrm m})$ is nonnegative. Taking logarithms of the first inequality gives
+$$ -\log d_{\min,\mathrm m}
+\le \operatorname{wt}(\operatorname{diff}\lambda_{\mathrm m})\log(\kappa_{\mathrm m}+1). $$
+Taking logarithms of the second gives
+$$ \log c_{\mathrm c}
+\le (\kappa_{\mathrm m}+1)^2
+\log\bigl(\operatorname{diff}\lambda_{\mathrm m}(0)+\kappa_{\mathrm m}+1\bigr). $$
+Adding these two estimates and using the assumed bound on $\mu_{\max,\mathrm m}$ yields $\mu_{\max,\mathrm m}\le B_{\mathrm{ms}}(\lambda_{\mathrm m})$. Positivity of $d_{\min,\mathrm m}$ and $c_{\mathrm c}$ is used for the logarithms, and antitonicity is used through Lemma 12.
 
-It concludes
+<!-- lean: Formalism.HermitianLattices.LatticeEstimates.fifth_zeta_arithmetic_bound -->
+**Theorem 14 (Logarithmic bound for antitone weights).** For every $C_{0,\mathrm a}\ge1$ there exists a real constant $C_{\mathrm a}$ such that the following holds. Let $\kappa_{\mathrm a}\in\mathbb N$, let $\lambda_{\mathrm a}$ be an antitone integer vector of length $\kappa_{\mathrm a}+1$, and let $v_{\mathrm a},L_{T,\mathrm a},L_{N,\mathrm a},\mu_{\mathrm{std},\mathrm a},\mu_{\mathrm a}\in\mathbb R$. Assume $1\le v_{\mathrm a}$, $0\le L_{T,\mathrm a}$,
+$$ L_{N,\mathrm a}
+\le \log\bigl(C_{0,\mathrm a}((\kappa_{\mathrm a}+1)^3)v_{\mathrm a}^2\bigr), $$
+$$ \mu_{\mathrm{std},\mathrm a}\le B_{\mathrm{ms}}(\lambda_{\mathrm a}), $$
+and
+$$ \mu_{\mathrm a}
+\le \operatorname{wt}(\operatorname{diff}\lambda_{\mathrm a})L_{N,\mathrm a}
++\mu_{\mathrm{std},\mathrm a}
+-\lambda_{\mathrm a}(\kappa_{\mathrm a})L_{T,\mathrm a}. $$
+Then
+$$ \begin{aligned}
+\mu_{\mathrm a}
+&\le \operatorname{wt}(\operatorname{diff}\lambda_{\mathrm a})
+\bigl(C_{\mathrm a}\log((\kappa_{\mathrm a}+1)v_{\mathrm a})\bigr) \\
+&\qquad +(\kappa_{\mathrm a}+1)^2
+\log\bigl(\operatorname{diff}\lambda_{\mathrm a}(0)+\kappa_{\mathrm a}+1\bigr)
++|\lambda_{\mathrm a}(\kappa_{\mathrm a})|L_{T,\mathrm a}.
+\end{aligned} $$
+One may take $C_{\mathrm a}=\log C_{0,\mathrm a}/\log2+4$.
 
-$$
-\mu_{\max}\le \operatorname{MeanSquareWeightBound}\lambda.
-$$
+*Proof.* If $\kappa_{\mathrm a}=0$, then both $\operatorname{wt}(\operatorname{diff}\lambda_{\mathrm a})$ and $B_{\mathrm{ms}}(\lambda_{\mathrm a})$ vanish, and the conclusion reduces to
+$$ \mu_{\mathrm a}\le -\lambda_{\mathrm a}(0)L_{T,\mathrm a}
+\le |\lambda_{\mathrm a}(0)|L_{T,\mathrm a}, $$
+where $L_{T,\mathrm a}\ge0$ is used. If $\kappa_{\mathrm a}\ge1$, then $\log2\le\log(\kappa_{\mathrm a}+1)$ and $v_{\mathrm a}\ge1$ gives $\log v_{\mathrm a}\ge0$. The hypothesis on $L_{N,\mathrm a}$ gives
+$$ L_{N,\mathrm a}+\log(\kappa_{\mathrm a}+1)
+\le C_{\mathrm a}\log((\kappa_{\mathrm a}+1)v_{\mathrm a}). $$
+Multiplying by the nonnegative weight $\operatorname{wt}(\operatorname{diff}\lambda_{\mathrm a})$ and using $\mu_{\mathrm{std},\mathrm a}\le B_{\mathrm{ms}}(\lambda_{\mathrm a})$ together with $-\lambda_{\mathrm a}(\kappa_{\mathrm a})L_{T,\mathrm a}\le |\lambda_{\mathrm a}(\kappa_{\mathrm a})|L_{T,\mathrm a}$ yields the stated bound. The assumptions $C_{0,\mathrm a}\ge1$ and $L_{T,\mathrm a}\ge0$ are used respectively to control $\log C_{0,\mathrm a}$ and to replace the negative last term by its absolute value.
 
-The proof uses D12, `weight_positive_part_nonneg`, to know that $\operatorname{wt}(\operatorname{plus}\lambda)\ge0$, so its natural-number part agrees with its real value. Taking logarithms in the $d_{\min}$ inequality gives
+<!-- lean: Formalism.HermitianLattices.LatticeEstimates.column_other_entries -->
+**Theorem 15 (Column estimate for other entries).** Let $\kappa_{\mathrm c}\in\mathbb N$, let $\lambda_{\mathrm c}$ be an integer vector of length $\kappa_{\mathrm c}+1$, and let $S_{\mathrm c}\in\mathbb Z$. Assume
+$$ \kappa_{\mathrm c}+1\le S_{\mathrm c},
+\qquad
+0\le\lambda_{\mathrm c}(\kappa_{\mathrm c}),
+\qquad
+\lambda_{\mathrm c}(0)\le3S_{\mathrm c}, $$
+and
+$$ \lambda_{\mathrm c}(i)-\lambda_{\mathrm c}(\kappa_{\mathrm c})\le S_{\mathrm c}+1
+\qquad\text{for every }i\ne0. $$
+Then
+$$ \operatorname{wt}(\operatorname{diff}\lambda_{\mathrm c})
+\le(\kappa_{\mathrm c}+4)S_{\mathrm c}. $$
 
-$$
--\log d_{\min}
-\le \operatorname{wt}(\operatorname{plus}\lambda)\log(\kappa+1).
-$$
-
-Taking logarithms in the $c_c$ inequality gives
-
-$$
-\log c_c
-\le (\kappa+1)^2
-\log\bigl((\operatorname{plus}\lambda)_0+\kappa+1\bigr).
-$$
-
-Adding these estimates and using the assumed upper bound on $\mu_{\max}$ yields the definition of `MeanSquareWeightBound`.
-
-## D14. `Formalism.HermitianLattices.LatticeEstimates.fifth_zeta_arithmetic_bound`
-
-The theorem has no theorem-level parameters. Its statement is exactly the proposition `AntitoneWeightLogBoundExists`.
-
-The proof fixes $C_0$ with $1\le C_0$ and chooses
-
-$$
-C=\frac{\log C_0}{\log 2}+4.
-$$
-
-It then proves the bound required by `AntitoneWeightLogBoundExists`.
-
-The argument splits on whether $\kappa=0$.
-
-If $\kappa=0$, then $\operatorname{wt}(\operatorname{plus}\lambda)=0$, $(\operatorname{plus}\lambda)_0=0$, and `MeanSquareWeightBound` is $0$. The assumed inequality becomes
-
-$$
-\mu\le -\lambda_{\operatorname{last}0}\log T,
-$$
-
-and the target bound reduces to
-
-$$
--\lambda_{\operatorname{last}0}\log T
-\le |\lambda_{\operatorname{last}0}|\log T,
-$$
-
-which follows from $\log T\ge0$.
-
-If $\kappa>0$, D12 gives
-
-$$
-\operatorname{wt}(\operatorname{plus}\lambda)\ge0.
-$$
-
-Using the hypothesis
-
-$$
-\log \operatorname{Norm}\le
-\log\left(C_0(\kappa+1)^3v^2\right),
-$$
-
-together with $v\ge1$, $\kappa+1\ge2$, and $C_0\ge1$, the proof derives
-
-$$
-\log \operatorname{Norm}+\log(\kappa+1)
-\le C\log((\kappa+1)v).
-$$
-
-Multiplying by the nonnegative weight $\operatorname{wt}(\operatorname{plus}\lambda)$, adding the bound for `MeanSquareWeightBound`, and using
-
-$$
--\lambda_{\operatorname{last}\kappa}\log T
-\le |\lambda_{\operatorname{last}\kappa}|\log T
-$$
-
-gives the desired inequality.
-
-## D15. `Formalism.HermitianLattices.LatticeEstimates.column_other_entries`
-
-The theorem has no theorem-level parameters. Its statement is exactly the proposition `Col_other`.
-
-In the proof one fixes $\kappa:\mathbb N$, $\lambda:\operatorname{Fin}(\kappa+1)\to\mathbb Z$, and $S:\mathbb Z$. The hypotheses are
-
-$$
-\kappa+1\le S,\qquad
-0\le \lambda_{\operatorname{last}\kappa},\qquad
-\lambda_0\le 3S,
-$$
-
-and, for every $i\ne0$,
-
-$$
-\lambda_i-\lambda_{\operatorname{last}\kappa}\le S+1.
-$$
-
-The conclusion is
-
-$$
-\operatorname{wt}(\operatorname{plus}\lambda)\le (\kappa+1+3)S.
-$$
-
-The proof unfolds `wt` and `plus` and splits the sum over $\operatorname{Fin}(\kappa+1)$ into the $0$-term and the remaining $\kappa$ terms. Each remaining term satisfies
-
-$$
-\lambda_i-\lambda_{\operatorname{last}\kappa}\le S+1,
-$$
-
-so their total is at most $\kappa(S+1)$. The $0$-term is
-
-$$
-\lambda_0-\lambda_{\operatorname{last}\kappa}
-\le 3S
-$$
-
-because $\lambda_0\le3S$ and $\lambda_{\operatorname{last}\kappa}\ge0$. Thus
-
-$$
-\operatorname{wt}(\operatorname{plus}\lambda)
-\le 3S+\kappa(S+1)
-=(\kappa+3)S+\kappa.
-$$
-
-Since $S\ge\kappa+1$, we have $\kappa\le S$, hence
-
-$$
-(\kappa+3)S+\kappa\le(\kappa+4)S.
-$$
-
-This is the desired bound.
+*Proof.* Split the sum defining $\operatorname{wt}(\operatorname{diff}\lambda_{\mathrm c})$ into the $i=0$ term and the remaining $\kappa_{\mathrm c}$ terms. The $i=0$ term satisfies
+$$ \lambda_{\mathrm c}(0)-\lambda_{\mathrm c}(\kappa_{\mathrm c})\le3S_{\mathrm c}, $$
+because $\lambda_{\mathrm c}(0)\le3S_{\mathrm c}$ and $\lambda_{\mathrm c}(\kappa_{\mathrm c})\ge0$. Each remaining term is at most $S_{\mathrm c}+1$. Hence
+$$ \operatorname{wt}(\operatorname{diff}\lambda_{\mathrm c})
+\le 3S_{\mathrm c}+\kappa_{\mathrm c}(S_{\mathrm c}+1). $$
+Since $\kappa_{\mathrm c}+1\le S_{\mathrm c}$ implies $\kappa_{\mathrm c}\le S_{\mathrm c}$, this is at most $(\kappa_{\mathrm c}+4)S_{\mathrm c}$.

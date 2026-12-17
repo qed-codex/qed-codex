@@ -1,217 +1,153 @@
 ---
 module: "src/Formalism/GL3MeanSquares/RationalMatrixPrimeOrderBound.lean"
-declarations: ["Formalism.HermitianLattices.RamifiedHeckeModels.RationalMatrixPrimeOrderBound", "Formalism.HermitianLattices.RamifiedHeckeModels.LogRatioAtMostOne", "Formalism.HermitianLattices.RamifiedHeckeModels.HeckeKernelPreservesRamified", "Formalism.HermitianLattices.RamifiedHeckeModels.CauchySchwarzUnitModulus", "Formalism.HermitianLattices.RamifiedHeckeModels.ImprimitiveOrbitCondition"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "f74ebfdab9d9489937bb4cecf5b40857fee811b3b4f1bb752f1472ceafc34bf2", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 10, "undecided": 5, "verified": 5, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-This module is in the namespace `Formalism.HermitianLattices.RamifiedHeckeModels`. It opens `Finset`, `Matrix`, `ComplexConjugate`, and `Formalism.HermitianLattices.LocalLatticeBases`; hence names such as `range`, `filter`, `conj`, `kerK`, and `chainK` are used unqualified in the source. There are no ambient module-level variables. All ten declarations are definitions of closed propositions: none has external parameters, and none is marked noncomputable. Several quantified types are written as `Type` in the source, so they are in Lean’s `Type` rather than an arbitrary universe: `R` and `M` in D3–D4, `O`, `L`, and each `M i` in D8, and `V` in D9. In the statements below, `ZMod q` denotes the integers modulo `q`, `(ZMod q)ˣ` its unit group, `Fin n` the type with `n` elements, and `Set.range (Int.cast : ℤ → ℚ)` the set of rational numbers that are integer-valued.
+This module states ten named propositions without proving them; each definition below packages a mathematical condition as a proposition rather than proving it here. The main propositions are a prime-order bound for rational matrices, a logarithmic ratio bound, two uniformizer-twisted length comparisons for submodules, and an operator-chain bound for iterated lattice maps. The remaining propositions record a tableau exponent bound, a complex unit-modulus identity, preservation of a ramified vanishing condition under a kernel transform, a Cauchy–Schwarz equality criterion, and an integrality condition on an orbit.
 
-## D1. `Formalism.HermitianLattices.RamifiedHeckeModels.RationalMatrixPrimeOrderBound`
+<!-- lean: Formalism.HermitianLattices.RamifiedHeckeModels.RationalMatrixPrimeOrderBound -->
+**Definition 1 (Rational prime-order bound).** This proposition asserts that for every natural number $d$ and every prime $p$, every rational $d\times d$ matrix $A$ satisfying
+$$A^p=I_d,\qquad A\neq I_d$$
+satisfies $p\le d+1$.
 
-This defines the proposition: for all natural numbers `n` and `p`, if `p` is prime, then for every rational square matrix `A` of size `n × n`, if `A^p` is the identity matrix and `A` is not the identity matrix, then `p ≤ n + 1`.
+<!-- lean: Formalism.HermitianLattices.RamifiedHeckeModels.LogRatioAtMostOne -->
+**Definition 2 (Logarithmic ratio bound).** This proposition asserts that for every integer $\nu\ge 3$,
+$$\frac{\log(\nu-1)}{\nu-2}\le 1,$$
+where $\log$ is the real logarithm.
 
-## D2. `Formalism.HermitianLattices.RamifiedHeckeModels.LogRatioAtMostOne`
+<!-- lean: Formalism.HermitianLattices.RamifiedHeckeModels.LemmaC_twist -->
+**Definition 3 (Twisted length comparison).** Let $R$ be a commutative domain that is a discrete valuation ring, let $\varpi\in R$ be irreducible, and let $M$ be an $R$-module. Let $S,B\le M$ be submodules, let $U,D:M\to M$ be $R$-linear endomorphisms, and let $e,b\in\mathbb N$. Assume that
+1. $\varpi^b S\subseteq B$,
+2. $U(B)\subseteq S$,
+3. $D(S)\subseteq B$,
+4. $U(Ds)=\varpi^e s$ for every $s\in S$,
+5. $S$ is a free and finite $R$-module.
 
-This defines the proposition: for every natural number `q`, if `3 ≤ q`, then
-
+Then
 $$
-\frac{\log(q-1)}{q-2}\le 1,
-$$
-
-where `q` is viewed as a real number and `log` is the real logarithm.
-
-## D3. `Formalism.HermitianLattices.RamifiedHeckeModels.LemmaC_twist`
-
-This defines the proposition: for every type `R` in `Type` with a commutative ring structure, a domain structure, and a discrete valuation ring structure, for every `ϖ : R` with `Irreducible ϖ`, for every type `M` in `Type` with an additive commutative group structure and an `R`-module structure, for all `R`-submodules `S` and `B` of `M`, for all `R`-linear maps `U, D : M → M`, and for all natural numbers `e` and `b`, if
-
-1. the image of `S` under multiplication by `ϖ^b` on `M` is contained in `B`,
-2. the image of `B` under `U` is contained in `S`,
-3. the image of `S` under `D` is contained in `B`,
-4. for every `s ∈ S`, one has `U(D(s)) = ϖ^e • s`,
-5. `S` is free as an `R`-module,
-6. `S` is finite as an `R`-module,
-
-then
-
-$$
-\operatorname{length}_R\!\left(
-  S \big/ i_S^{-1}\big((\varpi^b U)(S)\big)
-\right)
+\operatorname{len}_R\!\left(S/(S\cap \varpi^b U(S))\right)
 \le
-\operatorname{length}_R\!\left(
-  B \big/ i_B^{-1}\big((\varpi^b \mathrm{id}_M)(S)\big)
-\right)
-+
-e\cdot \operatorname{finrank}_R(S),
+\operatorname{len}_R\!\left(B/(B\cap \varpi^b S)\right)
++ e\,\operatorname{rank}_R S,
 $$
+where $\varpi^b U(S)$ denotes the image of $S$ under the map $x\mapsto \varpi^b U(x)$, and the intersections are taken in $M$ and identified with submodules of $S$ and $B$.
 
-where `i_S : S → M` and `i_B : B → M` are the inclusion maps, `i_S^{-1}` and `i_B^{-1}` denote preimages under these inclusions, and the right-hand summand is regarded as a natural number in the length comparison.
+<!-- lean: Formalism.HermitianLattices.RamifiedHeckeModels.LemmaC_twist_ram -->
+**Definition 4 (Ramified twisted length comparison).** Let $R'$ be a commutative domain that is a discrete valuation ring, let $\varpi'\in R'$ be irreducible, and let $M'$ be an $R'$-module. Let $P,S',B'\le M'$ be submodules, let $U',D':M'\to M'$ be $R'$-linear endomorphisms, and let $e',b'\in\mathbb N$. Assume that
+1. $\varpi'^{b'}S'\subseteq B'$,
+2. $U'(B')\subseteq S'$,
+3. $D'(S')\subseteq B'$,
+4. $U'(P)\subseteq P$,
+5. $D'(P)\subseteq P$,
+6. if $\varpi'x\in P$, then $x\in P$, for every $x\in M'$,
+7. $U'(D's)=\varpi'^{e'}s$ for every $s\in S'\cap P$,
+8. $S'$ is a free and finite $R'$-module.
 
-## D4. `Formalism.HermitianLattices.RamifiedHeckeModels.LemmaC_twist_ram`
-
-This defines the proposition: for every type `R` in `Type` with a commutative ring structure, a domain structure, and a discrete valuation ring structure, for every `ϖ : R` with `Irreducible ϖ`, for every type `M` in `Type` with an additive commutative group structure and an `R`-module structure, for all `R`-submodules `P`, `S`, and `B` of `M`, for all `R`-linear maps `U, D : M → M`, and for all natural numbers `e` and `b`, if
-
-1. the image of `S` under multiplication by `ϖ^b` on `M` is contained in `B`,
-2. the image of `B` under `U` is contained in `S`,
-3. the image of `S` under `D` is contained in `B`,
-4. the image of `P` under `U` is contained in `P`,
-5. the image of `P` under `D` is contained in `P`,
-6. for every `x ∈ M`, if `ϖ • x ∈ P`, then `x ∈ P`,
-7. for every `s ∈ S ∩ P`, one has `U(D(s)) = ϖ^e • s`,
-8. `S` is free as an `R`-module,
-9. `S` is finite as an `R`-module,
-
-then
-
+Then
 $$
-\operatorname{length}_R\!\left(
-  (S\cap P) \big/ i_{S\cap P}^{-1}\big((\varpi^b U)(S\cap P)\big)
-\right)
+\operatorname{len}_{R'}\!\left((S'\cap P)/((S'\cap P)\cap \varpi'^{b'}U'(S'\cap P))\right)
 \le
-\operatorname{length}_R\!\left(
-  B \big/ i_B^{-1}\big((\varpi^b \mathrm{id}_M)(S)\big)
-\right)
-+
-e\cdot \operatorname{finrank}_R(S),
+\operatorname{len}_{R'}\!\left(B'/(B'\cap \varpi'^{b'}S')\right)
++ e'\,\operatorname{rank}_{R'}S',
 $$
+where $\varpi'^{b'}U'(S'\cap P)$ denotes the image of $S'\cap P$ under the map $x\mapsto \varpi'^{b'}U'(x)$.
 
-where the inclusions and preimages are as in D3 and the right-hand summand is again regarded as a natural number.
+<!-- lean: Formalism.HermitianLattices.RamifiedHeckeModels.TableauExponentRange -->
+**Definition 5 (Tableau exponent range).** Let $\lambda$ be a Young diagram and let $\mathcal T$ be a semistandard Young tableau of shape $\lambda$. For every natural number $k$, the number of cells of $\lambda$ whose tableau entry equals $k$ is at most the length of the first row of $\lambda$.
 
-## D5. `Formalism.HermitianLattices.RamifiedHeckeModels.TableauExponentRange`
-
-This defines the proposition: for every Young diagram `μ`, every semistandard Young tableau `T` of shape `μ`, and every natural number `j`, the number of cells `c` of `μ` whose tableau entry `T(c_1,c_2)` equals `j` is at most the length `μ.rowLen 0` of the first row of `μ`. Thus, for each `j`,
-
+<!-- lean: Formalism.HermitianLattices.RamifiedHeckeModels.ConjRatioPowUnitModulus -->
+**Definition 6 (Unit modulus of a conjugate ratio).** For every nonzero complex number $z$ and every natural number $g$,
 $$
-\#\{c\in \mu.\mathrm{cells} : T(c_1,c_2)=j\}
-\le \mu.\mathrm{rowLen}(0).
+\left|\left(\frac{z}{\overline z}\right)^g\right|=1
 $$
-
-## D6. `Formalism.HermitianLattices.RamifiedHeckeModels.ConjRatioPowUnitModulus`
-
-This defines the proposition: for every complex number `z` and every natural number `g`, if `z ≠ 0`, then
-
-1. the complex norm of $(z/\overline z)^g$ is `1`, and
-2. if `Complex.normSq z` is viewed as a complex number, then
-
+and
 $$
-(\operatorname{normSq} z)^g \cdot \left(\frac{z}{\overline z}\right)^g = z^{2g}.
+(|z|^2)^g\left(\frac{z}{\overline z}\right)^g=z^{2g},
 $$
+where $|z|^2$ is regarded as a complex number in the second identity.
 
-Here `conj` is complex conjugation, `‖·‖` is the complex norm, and `Complex.normSq z` is the squared norm of `z` as a real number.
-
-## D7. `Formalism.HermitianLattices.RamifiedHeckeModels.HeckeKernelPreservesRamified`
-
-This defines the proposition: for every natural number `q` with a nonzero assumption (`NeZero q`), for all natural numbers `n` and `n'`, for every complex-valued function `w` on matrices with `n'` rows and `n` columns over `ZMod q`, and for every complex-valued function `ph` on vectors `Fin n → ZMod q`, if for every vector `f : Fin n → ZMod q`,
-
+<!-- lean: Formalism.HermitianLattices.RamifiedHeckeModels.HeckeKernelPreservesRamified -->
+**Definition 7 (Preservation of a ramified vanishing condition).** Let $N$ be a positive integer, let $a,a'$ be natural dimensions, let $\beta$ be a complex-valued function on $a'\times a$ matrices over $\mathbb Z/N\mathbb Z$, and let $\phi$ be a complex-valued function on vectors in $(\mathbb Z/N\mathbb Z)^a$. Define the kernel transform
 $$
-\sum_{c\in (ZMod q)^\times} ph(c\cdot f)=0,
+(K_\beta\phi)(\xi)
+=
+\sum_{\eta\in \operatorname{Mat}_{a'\times a}(\mathbb Z/N\mathbb Z)}
+\beta(\eta)\,\phi(\xi\eta),
 $$
-
-then for every vector `fW : Fin n' → ZMod q`,
-
+where $\xi$ is a row vector in $(\mathbb Z/N\mathbb Z)^{a'}$ and $\xi\eta$ is the usual row-vector times matrix product. If for every $f\in(\mathbb Z/N\mathbb Z)^a$,
 $$
-\sum_{c\in (ZMod q)^\times} \mathrm{kerK}(w,ph)(c\cdot fW)=0.
+\sum_{\zeta\in(\mathbb Z/N\mathbb Z)^\times}\phi(\zeta f)=0,
 $$
-
-Here `kerK` is the function named `Formalism.HermitianLattices.LocalLatticeBases.kerK` from the reference material, and `c • f` means pointwise scalar multiplication by the unit `c` viewed in `ZMod q`.
-
-## D8. `Formalism.HermitianLattices.RamifiedHeckeModels.LatticeColumnOperatorBound`
-
-This defines the proposition: for all types `O` and `L` in `Type`, with `O` a commutative ring, `L` a field, and an algebra structure from `O` to `L`; for every family of types `M i` in `Type` indexed by `i : ℕ`, each with an additive commutative group structure, an `L`-module structure, an `O`-module structure, and scalar-tower compatibility between `O`, `L`, and `M i`; for every family of `O`-submodules `S i` of `M i`; for every family of `L`-linear endomorphisms `U j` of `M j`; for every family of `L`-linear maps `K j : M j → M (j+1)`; for every family of units `c j` of `L`; for every `ϖ : O`, every `e1 : ℕ`, and every function `w : ℕ → ℕ`, if
-
-1. for every `j`,
-
+then for every row vector $\xi\in(\mathbb Z/N\mathbb Z)^{a'}$,
 $$
-U_{j+1}\circ K_j = (c_j)\cdot (K_j\circ U_j),
+\sum_{\zeta\in(\mathbb Z/N\mathbb Z)^\times}(K_\beta\phi)(\zeta\xi)=0.
 $$
+Here $\zeta$ acts on vectors by entrywise scalar multiplication.
 
-where `c_j` is viewed in `L`,
-2. for every `j` and every `s ∈ S_j`,
-
+<!-- lean: Formalism.HermitianLattices.RamifiedHeckeModels.LatticeColumnOperatorBound -->
+**Definition 8 (Lattice column operator bound).** Let $O$ be a commutative ring, let $L$ be a field, and let $L$ be an $O$-algebra. Let $(M_i)_{i\ge 0}$ be a sequence of abelian groups, each equipped with compatible $O$-module and $L$-module structures. Let $S_i\le M_i$ be $O$-submodules, let $E_i:M_i\to M_i$ be $L$-linear endomorphisms, and let $G_i:M_i\to M_{i+1}$ be $L$-linear maps. Let $c_i\in L^\times$ be units, let $\omega\in O$, and let $e_8,w_i\in\mathbb N$. Assume that, for every $i$,
 $$
-\varpi^{e1}\cdot U_{j+1}(K_j(s)) \in S_{j+1},
+E_{i+1}\circ G_i=c_i\,(G_i\circ E_i),
 $$
-
-3. for every `j` there exists `r : O` such that, in `L`,
-
+that for every $s\in S_i$,
 $$
-\mathrm{algebraMap}(r) = c_j^{-1}\cdot (\mathrm{algebraMap}(\varpi))^{w_j},
+\omega^{e_8}E_{i+1}(G_i(s))\in S_{i+1},
 $$
-
-where `c_j^{-1}` is the inverse unit viewed in `L`,
-
-then for every natural number `m` and every `s ∈ S_0`,
-
+and that for every $i$ there exists $r_i\in O$ such that
 $$
-\varpi^{\,m e1+\sum_{j=0}^{m-1}(m-j)w_j}
-\cdot
-\mathrm{chainK}_L(M,K)_m\big((U_0)^m(s)\big)
-\in S_m.
+\operatorname{alg}(r_i)=c_i^{-1}\operatorname{alg}(\omega)^{w_i}
 $$
-
-Here `chainK` is the function named `Formalism.HermitianLattices.LocalLatticeBases.chainK` from the reference material, and `(U_0)^m` is the `m`-fold iterate of `U_0`.
-
-## D9. `Formalism.HermitianLattices.RamifiedHeckeModels.CauchySchwarzUnitModulus`
-
-This defines the proposition: for every type `V` in `Type` with a normed additive commutative group structure and a complex inner product space structure, for all vectors `y, y' ∈ V`, every real number `T`, and every complex number `ε`, if `0 < T`, `‖y‖^2 = 1/T`, and `‖y'‖^2 = 1/T`, then
-
-1. the complex norm of
-
+in $L$, where $\operatorname{alg}:O\to L$ is the algebra structure map. Write
 $$
-(T:\mathbb C)\cdot \langle y,y'\rangle
+G^{(m)}=G_{m-1}\circ\cdots\circ G_0:M_0\to M_m
 $$
-
-is at most `1`, and
-2. if `ε = 1` or `ε = -1`, and
-
+for $m\ge 1$, with $G^{(0)}=\operatorname{id}_{M_0}$. Then for every $m\in\mathbb N$ and every $s\in S_0$,
 $$
-(T:\mathbb C)\cdot \langle y,y'\rangle = ε,
+\omega^{\,m e_8+\sum_{j=0}^{m-1}(m-j)w_j}
+\cdot G^{(m)}\!\left(E_0^m(s)\right)\in S_m,
 $$
+where $E_0^m$ denotes the $m$-fold iterate of $E_0$, and the sum is empty when $m=0$.
 
-then `y' = ε • y`.
-
-Here `⟨·,·⟩` is the complex inner product `inner ℂ · ·`.
-
-## D10. `Formalism.HermitianLattices.RamifiedHeckeModels.ImprimitiveOrbitCondition`
-
-This defines the proposition: for every natural number `q` with `q` prime, every natural number `n`, every vector `f : Fin n → ZMod q`, every integer vector `e : Fin n → ℤ`, and every rational vector `xz : Fin n → ℚ`, if
-
-1. in `ZMod q`,
-
+<!-- lean: Formalism.HermitianLattices.RamifiedHeckeModels.CauchySchwarzUnitModulus -->
+**Definition 9 (Cauchy–Schwarz unit modulus criterion).** Let $V$ be a normed complex inner product space, let $u,v\in V$, let $\rho>0$ be real, and let $\epsilon\in\mathbb C$. Assume that
 $$
-\sum_j f_j\cdot e_j = 1,
+\lVert u\rVert^2=\frac1\rho,
+\qquad
+\lVert v\rVert^2=\frac1\rho.
 $$
-
-2. for every integer vector `l : Fin n → ℤ`, if
-
+Then
 $$
-\sum_j f_j\cdot l_j = 0
+\left\lVert \rho\,\langle u,v\rangle\right\rVert\le 1,
 $$
-
-in `ZMod q`, then
-
+where $\rho$ is regarded as a complex scalar. Moreover, if $\epsilon=1$ or $\epsilon=-1$ and
 $$
-\sum_j xz_j\cdot l_j \in \operatorname{range}(\mathbb Z\to\mathbb Q),
+\rho\,\langle u,v\rangle=\epsilon,
 $$
+then $v=\epsilon u$.
 
-i.e. the rational number $\sum_j xz_j l_j$ is integer-valued,
-3. there exists `z : ℤ` such that
-
+<!-- lean: Formalism.HermitianLattices.RamifiedHeckeModels.ImprimitiveOrbitCondition -->
+**Definition 10 (Imprimitive orbit condition).** Let $q$ be a prime, let $n$ be a natural number, let $f=(f_j)$ be a vector in $\mathbb F_q^n$, let $t=(t_j)$ be a vector in $\mathbb Z^n$, and let $x=(x_j)$ be a vector in $\mathbb Q^n$. Assume that
 $$
-q\cdot \sum_j xz_j\cdot e_j = z
+\sum_j f_j t_j=1
 $$
-
-as rational numbers, and `z` maps to `1` in `ZMod q`,
-
-then
-
-1. it is not true that every `xz_j` is integer-valued, and
-2. for every index `j`, the rational number $q\cdot xz_j$ is integer-valued.
+in $\mathbb F_q$, that for every integer vector $\ell=(\ell_j)\in\mathbb Z^n$ satisfying
+$$
+\sum_j f_j \ell_j=0
+$$
+in $\mathbb F_q$, one has
+$$
+\sum_j x_j \ell_j\in\mathbb Z
+$$
+inside $\mathbb Q$, and that there exists $h\in\mathbb Z$ such that
+$$
+q\sum_j x_j t_j=h
+$$
+in $\mathbb Q$ and $h\equiv 1\pmod q$. Then not every $x_j$ is an integer, while for every $j$ the product $q x_j$ is an integer.

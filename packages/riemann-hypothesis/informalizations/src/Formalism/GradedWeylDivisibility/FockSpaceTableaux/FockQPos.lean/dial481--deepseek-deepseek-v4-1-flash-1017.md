@@ -1,30 +1,30 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/FockSpaceTableaux/FockQPos.lean"
-declarations: ["Formalism.GradedWeylDivisibility.fischerInnerRatPos"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "38f7cb2cb421fbfbff526df0a9653aa02086c5036e4f33485641089b76dd3439", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module works in the namespace `Formalism.GradedWeylDivisibility` and opens the `MvPolynomial` namespace. It is contained in a `noncomputable section`; the only declaration is a theorem, so no computational definition is introduced here.
+The main result is that the rational Fischer form on multivariate polynomials over the rationals is symmetric and strictly positive on the diagonal of every nonzero polynomial. The central idea is that these are exactly the two previously established properties of the form, packaged together for an arbitrary set of indeterminates.
 
-There are no ambient variables or global hypotheses beyond those appearing in the referenced definitions. The coefficient field is the rational numbers ℚ. The proposition `Formalism.GradedWeylDivisibility.FockQPos` quantifies over a variable type σ lying in `Type` (universe 0), and over multivariate polynomials over ℚ in variables indexed by σ. The form `fockQ` is the rational-valued bilinear form defined in the reference material.
+<!-- lean: Formalism.GradedWeylDivisibility.fischerInnerRatPos -->
+**Theorem 1.** Let \(\sigma\) be any set of indeterminates, finite or infinite, and let \(B_\sigma:\mathbb{Q}[\sigma]\times\mathbb{Q}[\sigma]\to\mathbb{Q}\) be the rational Fischer (Fock) form on the polynomial ring \(\mathbb{Q}[\sigma]\), defined by
+\[
+B_\sigma(f,g)=\sum_{m\in\operatorname{supp}(f)} f_m\,g_m\prod_{k\in\operatorname{supp}(m)} m(k)!,
+\]
+where \(f_m\) and \(g_m\) are the coefficients of the monomial \(x^m\). For all \(f,g\in\mathbb{Q}[\sigma]\),
+\[
+B_\sigma(f,g)=B_\sigma(g,f).
+\]
+Moreover, if \(f\in\mathbb{Q}[\sigma]\) is nonzero, then
+\[
+B_\sigma(f,f)>0.
+\]
 
-## D1. `Formalism.GradedWeylDivisibility.fischerInnerRatPos`
-
-The theorem `Formalism.GradedWeylDivisibility.fischerInnerRatPos` proves the proposition `Formalism.GradedWeylDivisibility.FockQPos`.
-
-Unpacking `FockQPos`, the theorem states: for every type σ in `Type`, and every pair of polynomials $f,g$ over ℚ in variables indexed by σ, both of the following hold:
-
-1. $\operatorname{fockQ}(f,g) = \operatorname{fockQ}(g,f)$;
-2. if $f \neq 0$, then $0 < \operatorname{fockQ}(f,f)$.
-
-There are no further hypotheses.
-
-For the proof, fix arbitrary σ, $f$, and $g$. The first component of the required conjunction is obtained directly from `Formalism.GradedWeylDivisibility.lfockq_symm` applied to $f$ and $g$. The second component is obtained from `Formalism.GradedWeylDivisibility.lfockq_self_pos`: given a hypothesis $f \neq 0$, it yields $0 < \operatorname{fockQ}(f,f)$. Thus the theorem assembles exactly the symmetry and strict self-positivity statements required by `FockQPos`. No other earlier results are used.
+**Proof.** Symmetry is the already established symmetry of the Fischer form, and strict positivity for nonzero \(f\) is the already established diagonal-positivity property. Combining these two facts for arbitrary \(\sigma\), \(f\), and \(g\) gives the stated result.

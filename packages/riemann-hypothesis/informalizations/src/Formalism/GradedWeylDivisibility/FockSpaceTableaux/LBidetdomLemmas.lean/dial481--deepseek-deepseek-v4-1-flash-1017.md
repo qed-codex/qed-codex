@@ -1,398 +1,271 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/FockSpaceTableaux/LBidetdomLemmas.lean"
-declarations: ["Formalism.GradedWeylDivisibility.rowDeg_add", "Formalism.GradedWeylDivisibility.rowDeg_zero", "Formalism.GradedWeylDivisibility.rowDeg_single", "Formalism.GradedWeylDivisibility.rowTot", "Formalism.GradedWeylDivisibility.rowTot_zero", "Formalism.GradedWeylDivisibility.rowTot_add", "Formalism.GradedWeylDivisibility.rowTot_single", "Formalism.GradedWeylDivisibility.support_X_subset'"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "6692c5a025ba4b257c62908382c3b8fd2fa4491ca6836e6440334d8eb9778cf7", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 17, "undecided": 5, "verified": 8, "wrong": 4}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `Formalism.GradedWeylDivisibility`. It opens `MvPolynomial` and `Finset`, and the whole file is a noncomputable section. No global ambient variables are declared; each declaration carries its own binders.
+This module develops elementary row statistics on exponent vectors and uses them to analyze supports of initial minors. The main result is that if an exponent vector occurs in the support of an initial minor, then every truncated row sum is at most the minimum of the truncation point and the minor size, and the total row sum equals the minor size. The proof rests on two general product-support lemmas for additive functions and on the fact that a single variable has support contained in one basis exponent vector. A separate combinatorial identity expresses a sum of truncated shape entries as a sum of shape degrees.
 
-All type parameters written as `Type*` in the source are universe-polymorphic; none is required to lie specifically in `Type` rather than a higher universe. For a natural number $m$, `Fin m` denotes the type of natural numbers less than $m$. For $a:\mathrm{Fin}\,r$, $a.\mathrm{val}$ is the underlying natural number. The notation $\sigma \to_0 \mathbb N$ denotes finitely supported functions, used as exponent vectors, and `support` denotes the finite set of exponent vectors with nonzero coefficient. The function `rowDeg` is the reference row-degree function.
+## Product-support lemmas
 
-# D1. `Formalism.GradedWeylDivisibility.support_prod_le_of_additive`
+Let \(C\) be a commutative semiring, let \(V\) be a set of variables, and let \(\Phi\) be a function from finitely supported exponent vectors on \(V\) to \(\mathbb N\) satisfying \(\Phi(0)=0\) and \(\Phi(a+b)=\Phi(a)+\Phi(b)\) for all exponent vectors \(a,b\). For a polynomial \(g\), write \(\operatorname{supp}(g)\) for the set of exponent vectors whose coefficient in \(g\) is nonzero.
 
-Let $\sigma,\iota,R$ be universe-polymorphic types, with $R$ a commutative semiring and with decidable equality on $\sigma$ and on $\iota$. Let
+<!-- lean: Formalism.GradedWeylDivisibility.support_prod_le_of_additive -->
+**Lemma 1 (Subadditive bound for supports of finite products).** Let \(J\) be a finite set, let \(g_j\) be a polynomial for each \(j\in J\), and let \(\beta_j\in\mathbb N\). Suppose that for every \(j\in J\) and every exponent vector \(m\in\operatorname{supp}(g_j)\), one has \(\Phi(m)\le \beta_j\). Then for every exponent vector \(m\in\operatorname{supp}\bigl(\prod_{j\in J}g_j\bigr)\),
+\[
+\Phi(m)\le \sum_{j\in J}\beta_j.
+\]
 
-$$
-F:(\sigma\to_0\mathbb N)\to\mathbb N
-$$
+**Proof.** Induct on \(J\). For the empty product, the polynomial is \(1\); the only possible exponent vector in its support is \(0\), and \(\Phi(0)=0\) by hypothesis. For the insertion step, write the product as \(g_{j_0}\) times the product over the remaining indices. If \(m\) lies in the support of this product, then the standard support property of multiplication gives a decomposition \(m=a+c\), where \(a\) lies in the support of \(g_{j_0}\) and \(c\) lies in the support of the remaining product. By additivity, \(\Phi(m)=\Phi(a)+\Phi(c)\). The bound for \(a\) is the hypothesis for \(j_0\); the bound for \(c\) is the induction hypothesis applied to the remaining indices. Adding gives the claim. \(\square\)
 
-satisfy $F(0)=0$ and
+<!-- lean: Formalism.GradedWeylDivisibility.support_prod_eq_of_additive -->
+**Lemma 2 (Exact additive value on supports of finite products).** Let \(J\) be a finite set, let \(g_j\) be a polynomial for each \(j\in J\), and let \(\beta_j\in\mathbb N\). Suppose that for every \(j\in J\) and every exponent vector \(m\in\operatorname{supp}(g_j)\), one has \(\Phi(m)=\beta_j\). Then for every exponent vector \(m\in\operatorname{supp}\bigl(\prod_{j\in J}g_j\bigr)\),
+\[
+\Phi(m)=\sum_{j\in J}\beta_j.
+\]
 
-$$
-F(a+b)=F(a)+F(b)
-$$
+**Proof.** The argument is the same induction as in Lemma 1. The empty product again has only the zero exponent vector in its support, and \(\Phi(0)=0\). In the insertion step, write \(m=a+c\) with \(a\) in the support of the inserted factor and \(c\) in the support of the remaining product. Additivity gives \(\Phi(m)=\Phi(a)+\Phi(c)\); the inserted factor contributes \(\beta_{j_0}\) by hypothesis, and the remaining product contributes the corresponding sum by induction. \(\square\)
 
-for all exponent vectors $a,b$. Let $s$ be a finite set of elements of $\iota$, let $f:\iota\to \mathrm{MvPolynomial}\,\sigma\,R$, and let $b:\iota\to\mathbb N$. Assume that for every $i\in s$ and every exponent vector $m$ in the support of $f_i$,
+## Row statistics on exponent vectors
 
-$$
-F(m)\le b_i.
-$$
+Fix natural numbers \(r,n\). Let \(m\) be a finitely supported exponent vector on \(\mathrm{Fin}(r)\times\mathrm{Fin}(n)\). For a row index \(a\in\mathrm{Fin}(r)\), define the row sum
+\[
+d_a(m)=\sum_{u\in\mathrm{Fin}(n)} m(a,u).
+\]
+Here \(\operatorname{val}(a)\) denotes the natural number represented by \(a\), so \(\operatorname{val}(a)\in\{0,\dots,r-1\}\).
 
-Then for every exponent vector $m$ in the support of
+<!-- lean: Formalism.GradedWeylDivisibility.rowDeg_add -->
+**Lemma 3.** For all exponent vectors \(m,m'\) and every row \(a\),
+\[
+d_a(m+m')=d_a(m)+d_a(m').
+\]
 
-$$
-\prod_{i\in s} f_i,
-$$
+**Proof.** Pointwise addition of exponent vectors gives \((m+m')(a,u)=m(a,u)+m'(a,u)\). Summing over \(u\in\mathrm{Fin}(n)\) and splitting the sum gives the identity. \(\square\)
 
-one has
+<!-- lean: Formalism.GradedWeylDivisibility.rowDeg_zero -->
+**Lemma 4.** For every row \(a\), \(d_a(0)=0\).
 
-$$
-F(m)\le \sum_{i\in s} b_i.
-$$
+**Proof.** Every coefficient of the zero exponent vector is zero, so the finite sum is zero. \(\square\)
 
-Proof: the theorem is proved by induction on the finite set $s$. In the empty case the product is $1$, and the only possible support vector is $0$, so the claim follows from $F(0)=0$. In the insertion step, write the product as $f_i$ times the product over the remaining set. If $m$ lies in the support of this product, the support of a product is contained in the sum of the supports, so $m=a+c$ with $a$ in the support of $f_i$ and $c$ in the support of the remaining product. Additivity gives $F(m)=F(a)+F(c)$. The hypothesis bounds $F(a)$ by $b_i$, the induction hypothesis bounds $F(c)$ by the sum over the remaining set, and the sum formula for insertion gives the stated bound.
-
-# D2. `Formalism.GradedWeylDivisibility.support_prod_eq_of_additive`
-
-Let $\sigma,\iota,R$ be universe-polymorphic types, with $R$ a commutative semiring and with decidable equality on $\sigma$ and on $\iota$. Let
-
-$$
-F:(\sigma\to_0\mathbb N)\to\mathbb N
-$$
-
-satisfy $F(0)=0$ and
-
-$$
-F(a+b)=F(a)+F(b)
-$$
-
-for all exponent vectors $a,b$. Let $s$ be a finite set of elements of $\iota$, let $f:\iota\to \mathrm{MvPolynomial}\,\sigma\,R$, and let $b:\iota\to\mathbb N$. Assume that for every $i\in s$ and every exponent vector $m$ in the support of $f_i$,
-
-$$
-F(m)= b_i.
-$$
-
-Then for every exponent vector $m$ in the support of
-
-$$
-\prod_{i\in s} f_i,
-$$
-
-one has
-
-$$
-F(m)= \sum_{i\in s} b_i.
-$$
-
-Proof: the proof is the same induction on $s$ as in D1. The empty case uses $F(0)=0$. In the insertion step, an exponent vector in the support of the product decomposes as $m=a+c$, with $a$ in the support of the inserted factor and $c$ in the support of the remaining product. Additivity gives $F(m)=F(a)+F(c)$. The hypothesis gives $F(a)=b_i$, the induction hypothesis gives the equality for $F(c)$, and the sum formula for insertion gives the stated equality.
-
-# D3. `Formalism.GradedWeylDivisibility.rowDeg_add`
-
-For natural numbers $r,n$, exponent vectors
-
-$$
-m,m':\mathrm{Fin}\,r\times \mathrm{Fin}\,n\to_0\mathbb N,
-$$
-
-and $a:\mathrm{Fin}\,r$,
-
-$$
-\mathrm{rowDeg}(m+m')(a)=\mathrm{rowDeg}(m)(a)+\mathrm{rowDeg}(m')(a).
-$$
-
-Proof: unfold `rowDeg` as the finite sum over $s:\mathrm{Fin}\,n$ of the coefficient at $(a,s)$. Addition of finitely supported functions is pointwise, so each coefficient of $m+m'$ is the sum of the corresponding coefficients of $m$ and $m'$. The finite sum over $s$ of these pointwise sums is rewritten using distributivity of finite sums over addition.
-
-# D4. `Formalism.GradedWeylDivisibility.rowDeg_zero`
-
-For natural numbers $r,n$ and $a:\mathrm{Fin}\,r$,
-
-$$
-\mathrm{rowDeg}(0)(a)=0,
-$$
-
-where $0$ is the zero exponent vector on $\mathrm{Fin}\,r\times \mathrm{Fin}\,n$.
-
-Proof: unfold `rowDeg`; every coefficient of the zero finitely supported function is zero, so the finite sum over $\mathrm{Fin}\,n$ is zero.
-
-# D5. `Formalism.GradedWeylDivisibility.rowDeg_single`
-
-For natural numbers $r,n$, elements $b,a:\mathrm{Fin}\,r$, and $s:\mathrm{Fin}\,n$,
-
-$$
-\mathrm{rowDeg}\bigl(\mathrm{single}((b,s),1)\bigr)(a)
-=
+<!-- lean: Formalism.GradedWeylDivisibility.rowDeg_single -->
+**Lemma 5.** For row indices \(e,a\in\mathrm{Fin}(r)\) and a column \(u\in\mathrm{Fin}(n)\), let \(\delta_{e,u}\) be the standard basis exponent vector with coefficient \(1\) at \((e,u)\) and \(0\) elsewhere. Then
+\[
+d_a(\delta_{e,u})=
 \begin{cases}
-1,& b=a,\\
-0,& b\ne a.
+1,& e=a,\\
+0,& e\neq a.
 \end{cases}
-$$
+\]
 
-Equivalently,
+**Proof.** The sum defining \(d_a(\delta_{e,u})\) ranges over columns \(u'\). The only nonzero term occurs when \(a=e\) and \(u'=u\). Thus the sum is \(1\) exactly when \(e=a\), and is \(0\) otherwise. \(\square\)
 
-$$
-\mathrm{rowDeg}\bigl(\mathrm{single}((b,s),1)\bigr)(a)
-=
-\text{if } b=a \text{ then } 1 \text{ else } 0.
-$$
+<!-- lean: Formalism.GradedWeylDivisibility.rowPart -->
+**Definition 6 (Truncated row part).** For \(\kappa\in\mathbb N\) and an exponent vector \(m\), define
+\[
+P_\kappa(m)=\sum_{\substack{a\in\mathrm{Fin}(r)\\\operatorname{val}(a)<\kappa}} d_a(m).
+\]
+This is the part of the total row degree supported in rows whose index is less than \(\kappa\).
 
-Proof: unfold `rowDeg` and use the defining property of a finitely supported singleton. For fixed $a$, the coefficient at $(a,t)$ is nonzero only if $b=a$ and $t=s$. If $b=a$, the sum over $t:\mathrm{Fin}\,n$ has exactly one nonzero term, equal to $1$. If $b\ne a$, every term is zero.
+<!-- lean: Formalism.GradedWeylDivisibility.rowPart_zero -->
+**Lemma 7.** For every \(\kappa\in\mathbb N\), \(P_\kappa(0)=0\).
 
-# D6. `Formalism.GradedWeylDivisibility.rowPart`
+**Proof.** This follows from Lemma 4 and the fact that a finite sum of zeros is zero. \(\square\)
 
-The implicit parameters are natural numbers $r,n$. The explicit parameters are a natural number $k$ and an exponent vector
+<!-- lean: Formalism.GradedWeylDivisibility.rowPart_add -->
+**Lemma 8.** For every \(\kappa\in\mathbb N\) and all exponent vectors \(m,m'\),
+\[
+P_\kappa(m+m')=P_\kappa(m)+P_\kappa(m').
+\]
 
-$$
-m:\mathrm{Fin}\,r\times \mathrm{Fin}\,n\to_0\mathbb N.
-$$
+**Proof.** Apply Lemma 3 to each row in the filtered sum and then split the finite sum. \(\square\)
 
-The definition is
-
-$$
-\mathrm{rowPart}(k,m)
-=
-\sum_{\substack{a:\mathrm{Fin}\,r\\ a.\mathrm{val}<k}}
-\mathrm{rowDeg}(m)(a),
-$$
-
-a natural number. Thus it is the sum of the row degrees of $m$ over exactly those rows whose numeric index is less than $k$. The declaration lies in the noncomputable section.
-
-# D7. `Formalism.GradedWeylDivisibility.rowPart_zero`
-
-For natural numbers $r,n$ and $k:\mathbb N$,
-
-$$
-\mathrm{rowPart}(k,0)=0,
-$$
-
-where $0$ is the zero exponent vector on $\mathrm{Fin}\,r\times \mathrm{Fin}\,n$.
-
-Proof: use the definition of `rowPart` and D4, `rowDeg_zero`; every row degree of the zero vector is zero, so the filtered finite sum is zero.
-
-# D8. `Formalism.GradedWeylDivisibility.rowPart_add`
-
-For natural numbers $r,n$, $k:\mathbb N$, and exponent vectors
-
-$$
-m,m':\mathrm{Fin}\,r\times \mathrm{Fin}\,n\to_0\mathbb N,
-$$
-
-$$
-\mathrm{rowPart}(k,m+m')
-=
-\mathrm{rowPart}(k,m)+\mathrm{rowPart}(k,m').
-$$
-
-Proof: use the definition of `rowPart`, D3 `rowDeg_add`, and distributivity of finite sums over addition. The sum over the filtered rows of the sum of row degrees splits into the sum of the two filtered sums.
-
-# D9. `Formalism.GradedWeylDivisibility.rowPart_single`
-
-For natural numbers $r,n$, $k:\mathbb N$, $b:\mathrm{Fin}\,r$, and $s:\mathrm{Fin}\,n$,
-
-$$
-\mathrm{rowPart}\bigl(k,\mathrm{single}((b,s),1)\bigr)
-=
+<!-- lean: Formalism.GradedWeylDivisibility.rowPart_single -->
+**Lemma 9.** For every \(\kappa\in\mathbb N\), \(e\in\mathrm{Fin}(r)\), and \(u\in\mathrm{Fin}(n)\),
+\[
+P_\kappa(\delta_{e,u})=
 \begin{cases}
-1,& b.\mathrm{val}<k,\\
-0,& \text{otherwise}.
+1,& \operatorname{val}(e)<\kappa,\\
+0,& \operatorname{val}(e)\ge \kappa.
 \end{cases}
-$$
+\]
 
-Equivalently,
+**Proof.** Sum the values from Lemma 5 over all rows \(a\) with \(\operatorname{val}(a)<\kappa\). The sum is \(1\) precisely when \(e\) itself belongs to that filtered set, i.e. precisely when \(\operatorname{val}(e)<\kappa\). \(\square\)
 
-$$
-\mathrm{rowPart}\bigl(k,\mathrm{single}((b,s),1)\bigr)
+<!-- lean: Formalism.GradedWeylDivisibility.rowTot -->
+**Definition 10 (Total row degree).** For an exponent vector \(m\), define
+\[
+\mathcal T(m)=\sum_{a\in\mathrm{Fin}(r)} d_a(m).
+\]
+This is the sum of all row sums, equivalently the total degree of the exponent vector.
+
+<!-- lean: Formalism.GradedWeylDivisibility.rowTot_zero -->
+**Lemma 11.** \(\mathcal T(0)=0\).
+
+**Proof.** This follows from Lemma 4 and the finite sum of zeros. \(\square\)
+
+<!-- lean: Formalism.GradedWeylDivisibility.rowTot_add -->
+**Lemma 12.** For all exponent vectors \(m,m'\),
+\[
+\mathcal T(m+m')=\mathcal T(m)+\mathcal T(m').
+\]
+
+**Proof.** Apply Lemma 3 to each row and split the finite sum. \(\square\)
+
+<!-- lean: Formalism.GradedWeylDivisibility.rowTot_single -->
+**Lemma 13.** For \(e\in\mathrm{Fin}(r)\) and \(u\in\mathrm{Fin}(n)\),
+\[
+\mathcal T(\delta_{e,u})=1.
+\]
+
+**Proof.** Sum the values from Lemma 5 over all rows \(a\). Exactly one row, namely \(a=e\), contributes \(1\). \(\square\)
+
+## Single-variable supports
+
+<!-- lean: Formalism.GradedWeylDivisibility.support_X_subset' -->
+**Lemma 14.** Let \(C\) be a commutative semiring, let \(v\) be a variable, and let \(X_v\) be the corresponding variable polynomial. Then
+\[
+\operatorname{supp}(X_v)\subseteq\{\delta_v\},
+\]
+where \(\delta_v\) is the basis exponent vector with coefficient \(1\) at \(v\) and \(0\) elsewhere.
+
+**Proof.** The polynomial \(X_v\) is the monomial with exponent vector \(\delta_v\) and coefficient \(1\). Hence all coefficients at exponent vectors different from \(\delta_v\) are zero. The coefficient at \(\delta_v\) may be zero in the zero ring, but the support is still contained in the singleton. \(\square\)
+
+## Initial minors and their supports
+
+Let \(C\) be a commutative ring. For natural numbers \(r,n,s\), a map \(I:\mathrm{Fin}(s)\to\mathrm{Fin}(r)\), and a proof \(\eta:s\le n\), define the initial minor \(\mathcal M_{I,\eta}\) to be the determinant of the \(s\times s\) matrix whose \((p,w)\)-entry is
+\[
+A_{p,w}=X_{(I(p),\operatorname{castLE}_\eta(w))},
+\]
+where \(\operatorname{castLE}_\eta(w)\in\mathrm{Fin}(n)\) is the element corresponding to \(w\in\mathrm{Fin}(s)\) under the inequality \(s\le n\). Expanding the determinant gives
+\[
+\mathcal M_{I,\eta}
 =
-\text{if } b.\mathrm{val}<k \text{ then } 1 \text{ else } 0.
-$$
+\sum_{\pi\in\mathfrak S_s}
+\operatorname{sgn}(\pi)\prod_{i\in\mathrm{Fin}(s)}
+X_{(I(\pi(i)),\operatorname{castLE}_\eta(i))}.
+\]
 
-Proof: unfold `rowPart` and use D5 `rowDeg_single`. The sum becomes the finite sum over rows $a$ with $a.\mathrm{val}<k$ of the indicator of $b=a$. Such a sum is $1$ exactly when $b$ itself belongs to the filtered set of rows, i.e. exactly when $b.\mathrm{val}<k$, and is $0$ otherwise.
-
-# D10. `Formalism.GradedWeylDivisibility.rowTot`
-
-The implicit parameters are natural numbers $r,n$. The explicit parameter is an exponent vector
-
-$$
-m:\mathrm{Fin}\,r\times \mathrm{Fin}\,n\to_0\mathbb N.
-$$
-
-The definition is
-
-$$
-\mathrm{rowTot}(m)=\sum_{a:\mathrm{Fin}\,r}\mathrm{rowDeg}(m)(a),
-$$
-
-a natural number. Thus it is the sum of all row degrees of $m$. The declaration lies in the noncomputable section.
-
-# D11. `Formalism.GradedWeylDivisibility.rowTot_zero`
-
-For natural numbers $r,n$,
-
-$$
-\mathrm{rowTot}(0)=0,
-$$
-
-where $0$ is the zero exponent vector on $\mathrm{Fin}\,r\times \mathrm{Fin}\,n$.
-
-Proof: use the definition of `rowTot` and D4 `rowDeg_zero`; the sum over all rows of zero row degrees is zero.
-
-# D12. `Formalism.GradedWeylDivisibility.rowTot_add`
-
-For natural numbers $r,n$ and exponent vectors
-
-$$
-m,m':\mathrm{Fin}\,r\times \mathrm{Fin}\,n\to_0\mathbb N,
-$$
-
-$$
-\mathrm{rowTot}(m+m')=\mathrm{rowTot}(m)+\mathrm{rowTot}(m').
-$$
-
-Proof: use the definition of `rowTot`, D3 `rowDeg_add`, and distributivity of finite sums over addition.
-
-# D13. `Formalism.GradedWeylDivisibility.rowTot_single`
-
-For natural numbers $r,n$, $b:\mathrm{Fin}\,r$, and $s:\mathrm{Fin}\,n$,
-
-$$
-\mathrm{rowTot}\bigl(\mathrm{single}((b,s),1)\bigr)=1.
-$$
-
-Proof: unfold `rowTot` and use D5 `rowDeg_single`. The sum over all rows $a$ of the indicator of $b=a$ is $1$, because exactly the row $a=b$ contributes.
-
-# D14. `Formalism.GradedWeylDivisibility.support_X_subset'`
-
-Let $\sigma,R$ be universe-polymorphic types, with $R$ a commutative semiring. For every $v:\sigma$,
-
-$$
-\mathrm{support}(X_v)\subseteq
-\{\mathrm{single}(v,1)\},
-$$
-
-where $X_v$ is the polynomial variable indexed by $v$ in $\mathrm{MvPolynomial}\,\sigma\,R$.
-
-Proof: this follows directly from the standard support inclusion for monomials: the variable $X_v$ is the monomial with coefficient $1$ and exponent vector $\mathrm{single}(v,1)$, so its support is contained in the singleton consisting of that exponent vector.
-
-# D15. `Formalism.GradedWeylDivisibility.initMinor_term_support`
-
-Let $R$ be a commutative ring, let $r,n,s$ be natural numbers, let $I:\mathrm{Fin}\,s\to\mathrm{Fin}\,r$, and let $hs:s\le n$. Let $\sigma$ be a permutation of $\mathrm{Fin}\,s$, and let
-
-$$
-m:\mathrm{Fin}\,r\times \mathrm{Fin}\,n\to_0\mathbb N.
-$$
-
-Assume that
-
-$$
-m\in
-\mathrm{support}\left(
-\prod_{i:\mathrm{Fin}\,s}
-X_{(I(\sigma(i)),\,\mathrm{castLE}(hs,i))}
-\right),
-$$
-
-where the second coordinate is the element of $\mathrm{Fin}\,n$ obtained from $i$ using $hs$. Then
-
-$$
-\Bigl(\forall k:\mathbb N,\quad
-\mathrm{rowPart}(k,m)
-=
-\#\{p:\mathrm{Fin}\,s\mid (I(p)).\mathrm{val}<k\}
-\Bigr)
-$$
-
+<!-- lean: Formalism.GradedWeylDivisibility.initMinor_term_support -->
+**Lemma 15 (Support of a determinant term).** Let \(C\) be a commutative ring, let \(r,n,s\) be natural numbers, let \(I:\mathrm{Fin}(s)\to\mathrm{Fin}(r)\), let \(\eta:s\le n\), and let \(\pi\) be a permutation of \(\mathrm{Fin}(s)\). If an exponent vector \(m\) lies in the support of
+\[
+\prod_{i\in\mathrm{Fin}(s)}
+X_{(I(\pi(i)),\operatorname{castLE}_\eta(i))},
+\]
+then for every \(\kappa\in\mathbb N\),
+\[
+P_\kappa(m)=\#\{p\in\mathrm{Fin}(s):\operatorname{val}(I(p))<\kappa\},
+\]
 and
+\[
+\mathcal T(m)=s.
+\]
 
-$$
-\mathrm{rowTot}(m)=s.
-$$
+**Proof.** By Lemma 14, every exponent vector in the support of a single factor \(X_{(I(\pi(i)),\operatorname{castLE}_\eta(i))}\) is exactly the basis vector \(\delta_{(I(\pi(i)),\operatorname{castLE}_\eta(i))}\). Apply Lemma 2 with the additive function \(\Phi=P_\kappa\). Its zero value is Lemma 7, its additivity is Lemma 8, and on each factor its value is the indicator of \(\operatorname{val}(I(\pi(i)))<\kappa\) by Lemma 9. Hence
+\[
+P_\kappa(m)=\sum_{i\in\mathrm{Fin}(s)}
+\mathbf 1_{\operatorname{val}(I(\pi(i)))<\kappa}.
+\]
+Because \(\pi\) is a permutation of \(\mathrm{Fin}(s)\), reindexing this sum gives
+\[
+P_\kappa(m)=\sum_{p\in\mathrm{Fin}(s)}
+\mathbf 1_{\operatorname{val}(I(p))<\kappa},
+\]
+which is the stated cardinality.
 
-Proof: apply D2 twice. For the first assertion, fix $k$. Use the additive function $\mathrm{rowPart}(k,\cdot)$, whose zero and additivity properties are D7 and D8. The index set is all of $\mathrm{Fin}\,s$, the factors are the variables $X_{(I(\sigma(i)),\mathrm{castLE}(hs,i))}$, and the bound for the $i$-th factor is $1$ if $(I(\sigma(i))).\mathrm{val}<k$, and $0$ otherwise. For each factor, D14 puts every support vector inside the singleton at the corresponding exponent vector, and D9 computes $\mathrm{rowPart}(k,\cdot)$ on that singleton as exactly the stated indicator. D2 then gives the sum of these indicators over $i:\mathrm{Fin}\,s$. Reindexing the finite sum along the permutation $\sigma$ changes it to the sum over $p:\mathrm{Fin}\,s$ of the indicator of $(I(p)).\mathrm{val}<k$. A finite sum of Boolean indicators is the cardinality of the filtered set, yielding the first equality.
+Similarly, apply Lemma 2 with the additive function \(\Phi=\mathcal T\). Its zero value is Lemma 11, its additivity is Lemma 12, and on each factor its value is \(1\) by Lemma 13. Therefore
+\[
+\mathcal T(m)=\sum_{i\in\mathrm{Fin}(s)}1=s.
+\]
+The inequality \(\eta:s\le n\) is used to regard each column index \(i\in\mathrm{Fin}(s)\) as an element of \(\mathrm{Fin}(n)\). \(\square\)
 
-For the second assertion, use D2 with the additive function `rowTot`, whose zero and additivity properties are D11 and D12, and with all bounds equal to $1$. D14 and D13 verify that every support vector of each variable factor has `rowTot` equal to $1$. The resulting sum over $i:\mathrm{Fin}\,s$ of $1$ is $s$, so $\mathrm{rowTot}(m)=s$.
-
-# D16. `Formalism.GradedWeylDivisibility.initMinor_support`
-
-Let $R$ be a commutative ring, let $r,n,s$ be natural numbers, let $I:\mathrm{Fin}\,s\to\mathrm{Fin}\,r$, and let $hs:s\le n$. Let
-
-$$
-m:\mathrm{Fin}\,r\times \mathrm{Fin}\,n\to_0\mathbb N
-$$
-
-and assume that
-
-$$
-m\in \mathrm{support}(\mathrm{initMinor}(R,I,hs)).
-$$
-
-Then
-
-$$
-\Bigl(\forall k:\mathbb N,\quad
-\mathrm{rowPart}(k,m)\le \min(k,s)
-\Bigr)
-$$
-
+<!-- lean: Formalism.GradedWeylDivisibility.initMinor_support -->
+**Theorem 16 (Support bounds for initial minors).** Let \(C\) be a commutative ring, let \(r,n,s\) be natural numbers, let \(I:\mathrm{Fin}(s)\to\mathrm{Fin}(r)\), and let \(\eta:s\le n\). If an exponent vector \(m\) lies in the support of the initial minor \(\mathcal M_{I,\eta}\), then for every \(\kappa\in\mathbb N\),
+\[
+P_\kappa(m)\le \min(\kappa,s),
+\]
 and
+\[
+\mathcal T(m)=s.
+\]
 
-$$
-\mathrm{rowTot}(m)=s.
-$$
-
-Proof: split on whether $I$ is injective.
-
-If $I$ is injective, unfold the determinant definition of `initMinor`. The determinant is a finite sum over permutations of $\mathrm{Fin}\,s$ of signed products of the matrix entries. Since $m$ lies in the support of this finite sum, it lies in the support of at least one summand. That summand is a scalar multiple of a product of variables of the form used in D15. Removing the scalar factor, D15 applies to that product and gives, for every $k$,
-
-$$
-\mathrm{rowPart}(k,m)
+**Proof.** First suppose that \(I\) is not injective. Choose \(p\neq q\) with \(I(p)=I(q)\). Then the \(p\)-th and \(q\)-th rows of the matrix \(A\) are equal, because for every column \(w\),
+\[
+A_{p,w}=X_{(I(p),\operatorname{castLE}_\eta(w))}
 =
-\#\{p:\mathrm{Fin}\,s\mid (I(p)).\mathrm{val}<k\},
-$$
+X_{(I(q),\operatorname{castLE}_\eta(w))}=A_{q,w}.
+\]
+Hence the determinant is zero, so its support is empty, contradicting \(m\in\operatorname{supp}(\mathcal M_{I,\eta})\). Thus \(I\) must be injective.
 
-and also $\mathrm{rowTot}(m)=s$. To bound the cardinality, injectivity of $I$ gives
+Now expand the determinant as a sum over permutations. Since \(m\) lies in the support of this finite sum, it lies in the support of at least one signed term
+\[
+\operatorname{sgn}(\pi)\prod_{i\in\mathrm{Fin}(s)}
+X_{(I(\pi(i)),\operatorname{castLE}_\eta(i))}.
+\]
+The sign is a unit, so membership in the support of the signed term is equivalent to membership in the support of the corresponding product. By Lemma 15, for every \(\kappa\),
+\[
+P_\kappa(m)=\#\{p\in\mathrm{Fin}(s):\operatorname{val}(I(p))<\kappa\},
+\]
+and \(\mathcal T(m)=s\).
 
-$$
-\#\{p:\mathrm{Fin}\,s\mid (I(p)).\mathrm{val}<k\}
-\le
-\#\{a:\mathrm{Fin}\,r\mid a.\mathrm{val}<k\}.
-$$
+Because \(I\) is injective, it maps the set \(\{p\in\mathrm{Fin}(s):\operatorname{val}(I(p))<\kappa\}\) injectively into
+\[
+\{a\in\mathrm{Fin}(r):\operatorname{val}(a)<\kappa\}.
+\]
+Therefore
+\[
+P_\kappa(m)\le \#\{a\in\mathrm{Fin}(r):\operatorname{val}(a)<\kappa\}
+=\min(r,\kappa)\le \kappa.
+\]
+On the other hand, \(\{p\in\mathrm{Fin}(s):\operatorname{val}(I(p))<\kappa\}\) is a subset of \(\mathrm{Fin}(s)\), so its cardinality is at most \(s\). Thus \(P_\kappa(m)\le s\) as well, and hence \(P_\kappa(m)\le\min(\kappa,s)\). The equality \(\mathcal T(m)=s\) is exactly Lemma 15. \(\square\)
 
-The latter cardinality is $\min(r,k)$, hence at most $k$. Also
+## A shape-degree identity
 
-$$
-\#\{p:\mathrm{Fin}\,s\mid (I(p)).\mathrm{val}<k\}
-\le
-\#(\mathrm{Fin}\,s)=s.
-$$
-
-Therefore it is at most $\min(k,s)$. The equality $\mathrm{rowTot}(m)=s$ is the second conclusion from D15.
-
-If $I$ is not injective, choose distinct $p,q:\mathrm{Fin}\,s$ with $I(p)=I(q)$. Then rows $p$ and $q$ of the matrix defining `initMinor` are equal, so the determinant is zero. Hence `initMinor` is the zero polynomial, its support is empty, contradicting the hypothesis that $m$ lies in that support. Thus the noninjective case cannot occur, and the stated conclusions hold in the injective case.
-
-# D17. `Formalism.GradedWeylDivisibility.sum_min_eq_shapeDeg`
-
-Let $n,K$ be natural numbers, let $sz:\mathrm{Fin}\,K\to\mathbb N$, let $hsz$ be the assumption
-
-$$
-\forall j:\mathrm{Fin}\,K,\quad sz(j)\le n,
-$$
-
-and let $k:\mathbb N$. Then
-
-$$
-\sum_{j:\mathrm{Fin}\,K}\min(k,sz(j))
+For a vector \(\mathbf z:\mathrm{Fin}(K)\to\mathbb N\), define the shape degree at \(t\in\mathrm{Fin}(n)\) by
+\[
+\operatorname{shapeDeg}(\mathbf z,t)
 =
-\sum_{\substack{t:\mathrm{Fin}\,n\\ t.\mathrm{val}<k}}
-\mathrm{shapeDeg}(sz,t).
-$$
+\#\{k'\in\mathrm{Fin}(K):\operatorname{val}(t)<\mathbf z(k')\}.
+\]
 
-Proof: rewrite each `shapeDeg` value using its defining cardinality, then rewrite cardinalities as finite sums of Boolean indicators. Interchange the finite sums over $t$ and $j$. For a fixed $j$, the inner sum over $t:\mathrm{Fin}\,n$ with $t.\mathrm{val}<k$ of the indicator of $t.\mathrm{val}<sz(j)$ is the cardinality of
+<!-- lean: Formalism.GradedWeylDivisibility.sum_min_eq_shapeDeg -->
+**Theorem 17 (Shape-degree identity).** Let \(n,K\) be natural numbers and let \(\mathbf z:\mathrm{Fin}(K)\to\mathbb N\) satisfy \(\mathbf z(k')\le n\) for every \(k'\in\mathrm{Fin}(K)\). Then for every \(q\in\mathbb N\),
+\[
+\sum_{k'\in\mathrm{Fin}(K)}\min(q,\mathbf z(k'))
+=
+\sum_{\substack{t\in\mathrm{Fin}(n)\\\operatorname{val}(t)<q}}
+\operatorname{shapeDeg}(\mathbf z,t).
+\]
 
-$$
-\{t:\mathrm{Fin}\,n\mid t.\mathrm{val}<k\ \text{and}\ t.\mathrm{val}<sz(j)\}.
-$$
-
-This set is the same as
-
-$$
-\{t:\mathrm{Fin}\,n\mid t.\mathrm{val}<\min(k,sz(j))\}.
-$$
-
-Since $hsz$ gives $sz(j)\le n$, the threshold $\min(k,sz(j))$ is at most $n$. The standard finite-cardinality formula for initial segments of `Fin n` then gives cardinality $\min(k,sz(j))$. Summing these equalities over $j:\mathrm{Fin}\,K$ yields the stated identity.
+**Proof.** Expand \(\operatorname{shapeDeg}\) as a sum of indicators:
+\[
+\operatorname{shapeDeg}(\mathbf z,t)
+=
+\sum_{k'\in\mathrm{Fin}(K)}
+\mathbf 1_{\operatorname{val}(t)<\mathbf z(k')}.
+\]
+The right-hand side of the desired identity becomes
+\[
+\sum_{\substack{t\in\mathrm{Fin}(n)\\\operatorname{val}(t)<q}}
+\sum_{k'\in\mathrm{Fin}(K)}
+\mathbf 1_{\operatorname{val}(t)<\mathbf z(k')}.
+\]
+Interchanging the two finite sums gives
+\[
+\sum_{k'\in\mathrm{Fin}(K)}
+\#\{t\in\mathrm{Fin}(n):
+\operatorname{val}(t)<q
+\text{ and }
+\operatorname{val}(t)<\mathbf z(k')\}.
+\]
+The two inequalities on \(\operatorname{val}(t)\) are equivalent to
+\[
+\operatorname{val}(t)<\min(q,\mathbf z(k')).
+\]
+Since \(\mathbf z(k')\le n\), the minimum \(\min(q,\mathbf z(k'))\) is at most \(n\). The number of \(t\in\mathrm{Fin}(n)\) with \(\operatorname{val}(t)<L\) is exactly \(L\) whenever \(L\le n\). Hence the \(k'\)-th summand is \(\min(q,\mathbf z(k'))\). Summing over \(k'\) yields the claimed identity. The hypothesis \(\mathbf z(k')\le n\) is used precisely in this last counting step. \(\square\)

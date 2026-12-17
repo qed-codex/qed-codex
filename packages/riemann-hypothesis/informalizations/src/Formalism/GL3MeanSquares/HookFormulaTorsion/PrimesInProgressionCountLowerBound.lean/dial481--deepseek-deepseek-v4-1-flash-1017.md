@@ -1,271 +1,169 @@
 ---
 module: "src/Formalism/GL3MeanSquares/HookFormulaTorsion/PrimesInProgressionCountLowerBound.lean"
-declarations: ["Formalism.HermitianLattices.GL2PrimeSums.shortIntervalLowerBound", "Formalism.HermitianLattices.GL2PrimeSums.primesInProgressionCountLowerBound"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "ec1633c44d648faadd838b750d150013e17d5850eb5d866456a1a32d0fc4f5dd", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 2, "undecided": 0, "verified": 2, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a noncomputable section inside the namespace `Formalism.HermitianLattices.GL2PrimeSums`. It opens the standard namespaces for finite sets, filters, and topology, but introduces no new local notation and no ambient variables or global hypotheses. All quantifiers occurring in the two public theorems are local. The numbers involved are the usual real, complex, natural, and integer types; no universe-polymorphic type variables occur. The two public declarations are propositions, and their logical content is unaffected by the noncomputable marking of the surrounding section.
+The module proves two conditional quantitative prime-counting results. The first is a short-interval lower bound for a smoothed count: under an approximation hypothesis by a main term \(E_{\theta,\beta}\) with error factor \(\rho\), one obtains both a lower bound for \(E_{\theta,\beta}(X)\) and a lower bound for the increment \(N_1(X(1+h))-N_1(X)\). The second deduces a lower bound of size \(X^{9/10}\) for the number of primes in an arithmetic progression counted by the development, assuming the imported arithmetic-progression interval hypothesis.
 
-The module also contains several private auxiliary lemmas, but the public declarations listed below are the two theorems.
-
-## D1. `Formalism.HermitianLattices.GL2PrimeSums.shortIntervalLowerBound`
-
-This theorem has no explicit arguments. It asserts the proposition `ShortIntervalLowerBound`. Unfolded, the statement is as follows.
-
-For every positive real $C_0,C_r,c_r,c_b>0$, there exist real numbers $C_0'$ and $c$ such that
-
-$$
-C_0\le C_0',\qquad c>0,
-$$
-
-and such that for every real $B,G,\beta$, every integer $\theta$, and every pair of functions
-
-$$
-\pi_1,\pi_2:\mathbb R\to\mathbb N,
-$$
-
-the following hypotheses imply the stated conclusions:
-
-1. $4\le B$;
-2. $1\le G$;
-3. $G\le B$;
-4. $\theta\in\{-1,0,1\}$;
-5. if $\theta\ne0$, then
-   
-
-$$
-\frac12\le \beta,\qquad \beta<1,\qquad
-   \frac{c_b}{B^2\log B}\le 1-\beta;
-$$
-
-6. for every $Y\ge1$,
-   
-
-$$
-\pi_2(Y)\le 2\sqrt Y
-$$
-
-   (with $\pi_2(Y)$ viewed as a real number);
-7. for every real $Y$ with $B^{C_0}\le Y$,
-   
-
-$$
-\left|G\bigl(\pi_1(Y)+\pi_2(Y)\bigr)-\operatorname{Emain}(\theta,\beta,Y)\right|
-   \le
-   \operatorname{rhoErr}(C_r,c_r,B,Y)\operatorname{Emain}(\theta,\beta,Y),
-$$
-
-   again viewing $\pi_1(Y),\pi_2(Y)$ as real numbers.
-
-Under these hypotheses, for every real $X$ with
-
-$$
-B^{C_0'}\le X,
-$$
-
-the theorem concludes two facts:
-
-$$
-c\,B^{-5}\frac{X}{\log X}\le \operatorname{Emain}(\theta,\beta,X),
-$$
-
-and for every real $h$ satisfying
-
-$$
-h\le1,\qquad
-\operatorname{rhoErr}(C_r,c_r,B,X)\le \frac h{100},\qquad
-B^7\le hX^{1/3},
-$$
-
-one has
-
-$$
-c\,h\,B^{-6}\frac{X}{\log X}
-\le
-\pi_1\bigl(X(1+h)\bigr)-\pi_1(X).
-$$
-
-All powers such as $B^{-5},B^{-6},B^{C_0'},X^{1/3}$ are real powers, and the values of $\pi_1,\pi_2$ in arithmetic expressions are coerced to real numbers. The functions $\operatorname{Emain}$ and $\operatorname{rhoErr}$ are the reference-defined functions.
-
-For the proof, the module chooses
-
-$$
-C_0'=\max\left(C_0,\;60+\frac2{c_b}\right),
+We write
+\[
+\operatorname{Li}(x)=\int_2^x \frac{dt}{\log t},
 \qquad
-c=\frac1{100}.
-$$
+E_{\theta,\beta}(x)=\operatorname{Li}(x)-\theta\,\operatorname{Li}(x^\beta)
+\]
+for \(\theta\in\{-1,0,1\}\) and \(\beta>0\). We also write
+\[
+\rho_{A,\alpha;B}(x)
+=
+A e^{-\alpha \log x/\log B}
++
+A e^{-\alpha\sqrt{\log x}},
+\]
+with \(A,\alpha,B,x>0\). The symbol \(\operatorname{PP}_{m,a}(X)\) denotes the finite set of primes \(q\equiv a\pmod m\) satisfying \(\lfloor\sqrt X\rfloor < q \le \lfloor X\rfloor\). The arithmetic-progression interval hypothesis \(\mathcal P(C_0,C_r,c_r,\gamma)\) asserts that for all natural numbers \(m\ge3\) and \(a\) with \(\gcd(a,m)=1\), and all real \(Y,h\) satisfying \((4m)^{C_0}\le Y\), \(h\le 1\), \(\rho_{C_r,c_r;4m}(Y)\le h/100\), and \((4m)^7\le h Y^{1/3}\), the number of primes \(p\equiv a\pmod m\) with \(\lfloor Y\rfloor < p \le \lfloor Y(1+h)\rfloor\) is at least \(\gamma h (4m)^{-6} Y / \log Y\).
 
-Then $C_0\le C_0'$ and $c>0$. Given the data above, since $B\ge4$ one has $B>0$ and $B\ge1$. From $X\ge B^{C_0'}$, the choice of $C_0'$ gives both $X\ge B^{60}$ and $X\ge B^{C_0}$. Hence the approximation hypothesis, originally stated for $Y\ge B^{C_0}$, applies in particular for every $Y\ge X$.
+<!-- lean: Formalism.HermitianLattices.GL2PrimeSums.shortIntervalLowerBound -->
+**Theorem 1 (Short-interval lower bound).** For every \(C_0,C_r,c_r,c_b>0\) there exist \(C_0'\ge C_0\) and \(\gamma>0\) such that for every real \(B,G,\beta\), every integer \(\theta\in\{-1,0,1\}\), and every pair of functions \(N_1,N_2:\mathbb R\to\mathbb N\), if
 
-The proof splits according to whether $\theta=0$.
-
-If $\theta=0$, the definition of $\operatorname{Emain}$ shows that $\operatorname{Emain}(0,\beta,Y)$ is independent of $\beta$. The proof replaces $\beta$ by $3/4$, which satisfies $1/2\le3/4<1$, and for which the special condition for $\theta=1$ is vacuous. It then applies two earlier private estimates:
-
-- A lower-bound estimate for $\operatorname{Emain}$: under the hypotheses $\theta\in\{-1,0,1\}$, $B\ge4$, $1/2\le\beta<1$, the condition
-  
-
-$$
-\theta=1\implies \frac2{B^2}\le(1-\beta)\log X,
-$$
-
-  and $X\ge B^{60}$, one has
-  
-
-$$
-\frac1{100}B^{-5}\frac X{\log X}\le \operatorname{Emain}(\theta,\beta,X).
-$$
-
-- An interval-count estimate: under the same structural hypotheses, together with $C_r,c_r>0$, $1\le G\le B$, the bound on $\pi_2$, the approximation hypothesis for all $Y\ge X$, and the three hypotheses on $h$, one has
-  
-
-$$
-\frac1{100}hB^{-6}\frac X{\log X}
+- \(B\ge4\) and \(1\le G\le B\);
+- if \(\theta\ne0\), then \(1/2\le\beta<1\) and
+  \[
+  \frac{c_b}{B^2\log B}\le 1-\beta;
+  \]
+- \(N_2(Y)\le 2\sqrt Y\) for all \(Y\ge1\);
+- for all \(Y\ge B^{C_0}\),
+  \[
+  \bigl|G(N_1(Y)+N_2(Y))-E_{\theta,\beta}(Y)\bigr|
   \le
-  \pi_1\bigl(X(1+h)\bigr)-\pi_1(X).
-$$
+  \rho_{C_r,c_r;B}(Y)\,E_{\theta,\beta}(Y),
+  \]
 
-These give exactly the two required conclusions with $c=1/100$.
-
-If $\theta\ne0$, the hypothesis on $\beta$ gives
-
-$$
-\frac12\le\beta,\qquad \beta<1,\qquad
-\frac{c_b}{B^2\log B}\le1-\beta.
-$$
-
-Using $C_0'\ge60+2/c_b$, $X\ge B^{C_0'}$, and $B\ge1$, the proof derives the needed special condition
-
-$$
-\theta=1\implies \frac2{B^2}\le(1-\beta)\log X.
-$$
-
-Then the same two private estimates apply and give the two conclusions.
-
-The private lower-bound estimate is obtained from the derivative of $\operatorname{Emain}$, monotonicity of $\operatorname{Li}$, and a choice of a weight $W$ between $1/(2B^2)$ and $1$ controlling $1-\theta t^{\beta-1}$. The interval-count estimate compares $\operatorname{Emain}$ at $X$ and at $X(1+h)$, uses monotonicity of $\operatorname{rhoErr}$, and uses the bound $\operatorname{Li}(Y)\le3Y/\log Y$ for large $Y$.
-
-## D2. `Formalism.HermitianLattices.GL2PrimeSums.primesInProgressionCountLowerBound`
-
-This theorem also has no explicit arguments. It asserts the proposition `PrimesInProgressionCountLowerBound`. Unfolded, the statement is as follows.
-
-For every real $C_0,C_r,c_r,c>0$, if the reference-defined proposition
-
-$$
-\operatorname{PrimesAPInterval}(C_0,C_r,c_r,c)
-$$
-
-holds, then for every real $\varepsilon$ with $0<\varepsilon<1$, there exists a real $x_0$ such that for every real $x$ with $x_0\le x$, every pair of natural numbers $m_0,a_0$ with
-
-$$
-3\le m_0,\qquad \gcd(a_0,m_0)=1,
-$$
-
-and every real $X>0$, if
-
-$$
-\frac14(\log x)^2\log m_0\le\log X
-$$
-
-and
-
-$$
-x^{\varepsilon/6}\le\log X,
-$$
-
-then
-
-$$
-X^{9/10}\le \bigl|\operatorname{PP}(m_0,a_0,X)\bigr|.
-$$
-
-Here $\operatorname{PP}(m_0,a_0,X)$ is the reference-defined finite set of primes $q$ with
-
-$$
-\lfloor\sqrt X\rfloor<q\le\lfloor X\rfloor
-$$
-
-and $q\equiv a_0\pmod{m_0}$. The cardinality is viewed as a real number, and the exponents $9/10$ and $\varepsilon/6$ are real powers.
-
-For the proof, the module first invokes a private counting lemma. That lemma says: given positive $C_0,C_r,c_r,c$ and $\operatorname{PrimesAPInterval}(C_0,C_r,c_r,c)$, there exist real $K_0,L_0$ with $K_0\ge0$ such that for all natural $m,a$ with $3\le m$ and $\gcd(a,m)=1$, and for all real $X>0$, if
-
-$$
-L_0\le\log X
-$$
-
-and
-
-$$
-K_0\log(4m)\le\log X,
-$$
-
-then
-
-$$
-X^{9/10}\le \bigl|\operatorname{PP}(m,a,X)\bigr|.
-$$
-
-The private counting lemma is proved by taking
-
-$$
-K=\max\left(\max(2C_0,400C_r/c_r),120\right),
+then for every real \(X\ge B^{C_0'}\),
+\[
+\gamma B^{-5}\frac{X}{\log X}\le E_{\theta,\beta}(X),
+\]
+and for every real \(h\le1\) satisfying
+\[
+\rho_{C_r,c_r;B}(X)\le \frac h{100},
 \qquad
-L=\max\left(\max\left(3,2(200C_r/c_r)^2\right),1600/c\right),
-$$
+B^7\le h X^{1/3},
+\]
+one has
+\[
+\gamma h B^{-6}\frac{X}{\log X}
+\le
+N_1(X(1+h))-N_1(X).
+\]
 
-and then for a given $m,a,X$ applying $\operatorname{PrimesAPInterval}$ with $Y=X/2$ and $h=1$. The auxiliary choices ensure that the hypotheses of the interval estimate hold, that the error term $\operatorname{rhoErr}$ is at most $1/100$, and that the resulting lower bound on the number of primes in $(X/2,X]$ dominates $X^{9/10}$. Since $\sqrt X\le X/2$ for large $X$, the finite set $\operatorname{PP}(m,a,X)$ contains that prime interval, giving the stated count.
+The proof first takes \(C_0'=\max(C_0,60+2/c_b)\) and \(\gamma=1/100\). The condition \(X\ge B^{C_0'}\) gives \(B^{60}\le X\) and also \(B^{C_0}\le X\), so the approximation hypothesis is available at the points used below. If \(\theta=0\), then \(E_{0,\beta}=\operatorname{Li}\) is independent of \(\beta\), so one reduces to \(\beta=3/4\). If \(\theta\ne0\), the lower bound for \(1-\beta\) is used to control the weight \(1-\theta t^{\beta-1}\) on the relevant range.
 
-Using this private counting lemma, the proof of the theorem chooses
+The main analytic input is the derivative formula
+\[
+E_{\theta,\beta}'(t)=\frac{1-\theta t^{\beta-1}}{\log t},
+\qquad t>1.
+\]
+Since \(\theta\in\{-1,0,1\}\) and \(\beta<1\), the weight \(1-\theta t^{\beta-1}\) is nonnegative for \(t\ge1\). For \(\theta=1\), the condition on \(1-\beta\) produces a constant \(W\) with
+\[
+\frac1{2B^2}\le W\le1,
+\]
+such that \(W\le 1-t^{\beta-1}\) for all \(t\ge Z\) and \(1-t^{\beta-1}\le 2W\) for \(1\le t\le Z^2\), for a suitable auxiliary scale \(Z\). For \(\theta=-1,0\) one takes \(W=1\). Integrating the derivative gives
+\[
+E_{\theta,\beta}(X)-E_{\theta,\beta}(u^6)
+\ge
+W\frac{X-u^6}{\log X}
+\]
+when \(X=u^{12}\) is large. The condition \(B^{60}\le X\) allows one to choose \(u\ge1024\) with \(X=u^{12}\); then \(\sqrt X=u^6\), \(X^{1/3}=u^4\), and \(u^6\le X/2\). Since \(E_{\theta,\beta}\) is nonnegative at \(u^6\), this yields the asserted lower bound for \(E_{\theta,\beta}(X)\).
 
-$$
-x_0=\exp\left(\max\left(12K_0+1,\frac{6L_0}{\varepsilon}\right)\right).
-$$
+For the interval bound, set \(X'=X(1+h)\). The condition \(B^7\le hX^{1/3}=hu^4\) implies \(h>0\), and the approximation hypothesis is applied at both \(X\) and \(X'\). Subtracting the two error inequalities and using \(X'\le2X\) gives
+\[
+E_{\theta,\beta}(X')-E_{\theta,\beta}(X)
+\ge
+\frac{W h X}{\log X'}
+\ge
+\frac{W h X}{2\log X}.
+\]
+The error terms are bounded by \(\rho_{C_r,c_r;B}(X)\le h/100\). The crude upper bounds for \(E_{\theta,\beta}(X)\) and \(E_{\theta,\beta}(X')\) follow from \(E_{\theta,\beta}(4)\le6\) and from \(\operatorname{Li}(Y)\le3Y/\log Y\) for \(Y\ge1296\). The second counting component is controlled by
+\[
+N_2(X')\le2\sqrt{X'}\le4u^6,
+\]
+so \(G N_2(X')\le B\cdot4u^6\). The inequalities \(B^7\le h u^4\) and \(X=u^{12}\) then absorb all remaining error terms and give
+\[
+G\bigl(N_1(X(1+h))-N_1(X)\bigr)
+\ge
+G\,\gamma h B^{-6}\frac{X}{\log X}.
+\]
+Dividing by \(G>0\), which is available from \(G\ge1\), proves the interval inequality.
 
-For $x\ge x_0$, put $L=\log x$. Then
+<!-- lean: Formalism.HermitianLattices.GL2PrimeSums.primesInProgressionCountLowerBound -->
+**Theorem 2 (Primes in progressions count lower bound).** For every \(C_0,C_r,c_r,\gamma>0\), if the imported arithmetic-progression interval hypothesis \(\mathcal P(C_0,C_r,c_r,\gamma)\) holds, then for every \(\varepsilon\in(0,1)\) there exists \(x_0\) such that for all \(x\ge x_0\), all natural numbers \(m_0,a_0\) with \(m_0\ge3\) and \(\gcd(a_0,m_0)=1\), and all real \(X>0\), if
+\[
+\frac14(\log x)^2\log m_0\le \log X,
+\qquad
+x^{\varepsilon/6}\le \log X,
+\]
+then
+\[
+X^{9/10}\le \#\operatorname{PP}_{m_0,a_0}(X).
+\]
 
-$$
-L\ge12K_0+1,\qquad L\ge\frac{6L_0}{\varepsilon}.
-$$
+The proof first extracts from \(\mathcal P(C_0,C_r,c_r,\gamma)\) two constants \(K,L\) satisfying
+\[
+K\ge 2C_0,\quad K\ge \frac{400C_r}{c_r},\quad K\ge120,
+\]
+and
+\[
+L\ge3,\quad
+L\ge2\left(\frac{200C_r}{c_r}\right)^2,\quad
+L\ge\frac{1600}{\gamma}.
+\]
+It then proves the following counting estimate: for all \(m,a\) with \(m\ge3\) and \(\gcd(a,m)=1\), and all \(X>0\), if
+\[
+L\le\log X,
+\qquad
+K\log(4m)\le\log X,
+\]
+then
+\[
+X^{9/10}\le \#\operatorname{PP}_{m,a}(X).
+\]
+To obtain this estimate, one applies the interval hypothesis with parameter \(Y=X/2\) and interval length \(h=1\). Since \(\log X\ge L\ge3\) and \(\log 2<1\), one has \(\log(X/2)\ge\frac12\log X\). The condition \(K\ge2C_0\) ensures \((4m)^{C_0}\le X/2\); the condition \(K\ge120\) ensures \((4m)^7\le (X/2)^{1/3}\). The bounds \(K\ge 400C_r/c_r\) and \(L\ge2(200C_r/c_r)^2\) make the error factor at \(Y=X/2\) at most \(1/100\), because \(K\ge 400C_r/c_r\) forces the first exponential term \(C_r e^{-c_r\log(X/2)/\log(4m)}\le 1/200\) and \(L\ge2(200C_r/c_r)^2\) forces the second exponential term \(C_r e^{-c_r\sqrt{\log(X/2)}}\le 1/200\). The interval hypothesis then gives a lower bound of the form
+\[
+\gamma (4m)^{-6}\frac{X/2}{\log(X/2)}
+\]
+for the relevant progression count. Since \(\log X\ge L\ge1600/\gamma\), one has \(\log X\le \gamma X^{1/20}/2\), and since \(K\log(4m)\le\log X\) with \(K\ge120\), one has \((4m)^6\le X^{1/20}\). Combining these estimates and using
+\[
+X^{9/10}\,X^{1/20}\,X^{1/20}=X
+\]
+yields the asserted \(X^{9/10}\) lower bound. The inclusion of the relevant interval count into the cumulative count \(\operatorname{PP}_{m,a}(X)\) passes the lower bound to the cardinality appearing in the theorem.
 
-The second inequality and $x^{\varepsilon/6}\le\log X$ imply
-
-$$
-L_0\le \frac{\varepsilon L}{6}\le x^{\varepsilon/6}\le\log X,
-$$
-
-so the first hypothesis of the private counting lemma holds.
-
-For the second hypothesis, $m_0\ge3$ gives $\log m_0\ge0$ and
-
-$$
-\log(4m_0)\le3\log m_0.
-$$
-
-Also $L\ge12K_0+1$ and $K_0\ge0$ imply $12K_0\le L^2$. Combining this with
-
-$$
-\frac14L^2\log m_0\le\log X
-$$
-
-gives
-
-$$
-K_0\log(4m_0)
-\le K_0\cdot3\log m_0
-\le \frac{L^2}{4}\log m_0
-\le\log X.
-$$
-
-Thus the private counting lemma applies to $m_0,a_0,X$, yielding
-
-$$
-X^{9/10}\le \bigl|\operatorname{PP}(m_0,a_0,X)\bigr|.
-$$
-
-This proves the theorem.
+Finally, given \(\varepsilon\in(0,1)\), choose
+\[
+x_0=\exp\!\left(\max\!\left(12K+1,\frac{6L}{\varepsilon}\right)\right).
+\]
+For \(x\ge x_0\) one has \(\log x\ge12K+1\) and \(\log x\ge6L/\varepsilon\). The first logarithmic hypothesis in the theorem implies \(K\log(4m_0)\le\log X\): indeed, for \(m_0\ge3\),
+\[
+\log(4m_0)\le3\log m_0,
+\]
+and \(12K\le(\log x)^2\), so
+\[
+K\log(4m_0)\le \frac14(\log x)^2\log m_0\le\log X.
+\]
+The second logarithmic hypothesis implies \(L\le\log X\), because
+\[
+x^{\varepsilon/6}
+=
+\exp\!\left(\frac{\varepsilon}{6}\log x\right)
+\ge e^L,
+\]
+and \(e^L\ge L\). Thus the counting estimate applies and gives
+\[
+X^{9/10}\le \#\operatorname{PP}_{m_0,a_0}(X),
+\]
+as required.
