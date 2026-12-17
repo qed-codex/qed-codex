@@ -1,253 +1,114 @@
 ---
 module: "src/Development/AutomorphicArithmetic/IntegralCasts/TransposeInverse/TransposeInv.lean"
-declarations: ["Reformulated.TransposeInverseTheory.transposeInvFun"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "577e250922e188b2920d45388a31f17fe101682910f71dcf144e60024c8f63a0", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 11, "undecided": 10, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `Reformulated.TransposeInverseTheory` and opens the `Matrix` namespace.
-
-Throughout, `n` is a type in any universe with a `Fintype` instance and a `DecidableEq` instance. Also `R` is a type in any universe with a `CommRing R` instance. Neither `n` nor `R` is required to lie in `Type` rather than a higher universe.
-
-The notation `GL n R` denotes the general linear group: the group of units of the matrix ring of `n` by `n` matrices over `R`. If `g : GL n R`, then `(g : Matrix n n R)` denotes its underlying matrix. Matrix transpose is written with superscript `T`, and group inverse is written `g⁻¹`.
-
-No declaration in this module is marked noncomputable.
-
----
-
-## D1. `Reformulated.TransposeInverseTheory.transposeInvFun`
-
-For the ambient `n` and `R`, this defines a function
+Throughout, $n$ is a finite set and $R$ is a commutative ring. Let $\operatorname{GL}_n(R)$ denote the group of invertible $n\times n$ matrices over $R$. For $g\in \operatorname{GL}_n(R)$, write $\operatorname{mat}(g)$ for the underlying $n\times n$ matrix. The central object is the transpose-inverse map
 
 $$
-\operatorname{transposeInvFun} : GL_n(R) \to GL_n(R).
+\Theta(g)=(g^{-1})^{\mathsf T},
 $$
 
-It takes an explicit argument `g : GL n R` and returns the unit of the matrix ring whose fields are as follows, in order:
+where the inverse is taken in $\operatorname{GL}_n(R)$ and the transpose is taken on the underlying matrix. The main result is that $\Theta$ is an involutive automorphism of $\operatorname{GL}_n(R)$; it is natural under ring homomorphisms, its determinant is the inverse determinant, and it is continuous for any topology on $R$ when the general linear group carries the units topology.
 
-1. `val`, the underlying matrix, is
-   
-
-$$
-\bigl((g^{-1} : GL_n(R)) : \operatorname{Matrix}_{n,n}(R)\bigr)^T,
-$$
-
-   the transpose of the underlying matrix of the group inverse of `g`.
-
-2. `inv`, the inverse matrix stored in the unit, is
-   
+<!-- lean: Reformulated.TransposeInverseTheory.transposeInvFun -->
+**Definition 1 (Transpose-inverse function).** For $g\in \operatorname{GL}_n(R)$, define $\Phi(g)$ to be the element of $\operatorname{GL}_n(R)$ whose underlying matrix is
 
 $$
-\bigl((g : GL_n(R)) : \operatorname{Matrix}_{n,n}(R)\bigr)^T,
+\operatorname{mat}(\Phi(g))=\operatorname{mat}(g^{-1})^{\mathsf T}.
 $$
 
-   the transpose of the underlying matrix of `g`.
+This is well defined: the inverse of $\Phi(g)$ is the element whose underlying matrix is $\operatorname{mat}(g)^{\mathsf T}$, because transposing the identities $g g^{-1}=1$ and $g^{-1}g=1$ shows that these two matrices are inverse to one another.
 
-3. `val_inv` is the proof that
-   
-
-$$
-\operatorname{val}\cdot \operatorname{inv}=1.
-$$
-
-   It is proved by using the anti-multiplicativity of matrix transpose and the unit inverse laws: the product is the transpose of $g\cdot g^{-1}=1$.
-
-4. `inv_val` is the proof that
-   
+<!-- lean: Reformulated.TransposeInverseTheory.transposeInvFun_involutive -->
+**Theorem 2 (Involution).** The map $\Phi$ is involutive: for every $g\in \operatorname{GL}_n(R)$,
 
 $$
-\operatorname{inv}\cdot \operatorname{val}=1.
+\Phi(\Phi(g))=g.
 $$
 
-   It is proved similarly, using $g^{-1}\cdot g=1$.
+Indeed, by Definition 1 the underlying matrix of $\Phi(\Phi(g))$ is the transpose of the underlying matrix of $\Phi(g)^{-1}$. Since $\Phi(g)^{-1}$ has underlying matrix $\operatorname{mat}(g)^{\mathsf T}$, applying transpose twice gives $\operatorname{mat}(g)$.
 
-Thus `transposeInvFun g` is the general linear group element represented by the transpose of the inverse matrix of `g`.
-
----
-
-## D2. `Reformulated.TransposeInverseTheory.transposeInvFun_involutive`
-
-The theorem states that the function `transposeInvFun : GL n R → GL n R` is involutive:
+<!-- lean: Reformulated.TransposeInverseTheory.transposeInv -->
+**Definition 3 (Transpose-inverse automorphism).** Let $\Theta:\operatorname{GL}_n(R)\to \operatorname{GL}_n(R)$ be the multiplicative equivalence whose underlying function is $\Phi$. The inverse function is again $\Phi$ by Theorem 2. For $g,h\in \operatorname{GL}_n(R)$,
 
 $$
-\forall g : GL_n(R),\quad
-\operatorname{transposeInvFun}(\operatorname{transposeInvFun}(g)) = g.
+\Theta(gh)=((gh)^{-1})^{\mathsf T}=(h^{-1}g^{-1})^{\mathsf T}
+=(g^{-1})^{\mathsf T}(h^{-1})^{\mathsf T}=\Theta(g)\Theta(h),
 $$
 
-The proof introduces an arbitrary `g`, uses extensionality for units to reduce the equality of general linear group elements to equality of their underlying matrices, and then uses the fact that transposing a matrix twice gives the original matrix. The stored inverse field from D1 supplies the necessary inverse of the transposed inverse matrix.
+using that inversion reverses products and that transpose reverses the order of matrix multiplication. Thus $\Theta$ is a group automorphism of $\operatorname{GL}_n(R)$.
 
----
-
-## D3. `Reformulated.TransposeInverseTheory.transposeInv`
-
-This defines a multiplicative equivalence of groups
+<!-- lean: Reformulated.TransposeInverseTheory.coe_transposeInv -->
+**Lemma 4 (Underlying matrix of the automorphism).** For every $g\in \operatorname{GL}_n(R)$,
 
 $$
-\operatorname{transposeInv} : GL_n(R) \simeq^* GL_n(R).
+\operatorname{mat}(\Theta(g))=\operatorname{mat}(g^{-1})^{\mathsf T}.
 $$
 
-Its components are:
+This is exactly the defining formula for $\Theta$.
 
-1. The forward map `toFun` is `transposeInvFun`.
-
-2. The inverse map `invFun` is also `transposeInvFun`.
-
-3. The left inverse proof is `transposeInvFun_involutive`.
-
-4. The right inverse proof is `transposeInvFun_involutive`.
-
-5. The multiplicativity proof states that for all `g h : GL n R`,
-   
+<!-- lean: Reformulated.TransposeInverseTheory.coe_transposeInv_inv -->
+**Lemma 5 (Underlying matrix of the inverse image).** For every $g\in \operatorname{GL}_n(R)$,
 
 $$
-\operatorname{transposeInvFun}(g h)
-   =
-   \operatorname{transposeInvFun}(g)\operatorname{transposeInvFun}(h).
+\operatorname{mat}(\Theta(g)^{-1})=\operatorname{mat}(g)^{\mathsf T}.
 $$
 
-   The proof reduces to equality of underlying matrices and computes:
-   
+Indeed, $\Theta(g)$ has underlying matrix $\operatorname{mat}(g^{-1})^{\mathsf T}$, whose inverse is the transpose of the inverse of $\operatorname{mat}(g^{-1})$, namely $\operatorname{mat}(g)^{\mathsf T}$.
+
+<!-- lean: Reformulated.TransposeInverseTheory.transposeInv_apply -->
+**Lemma 6 (Entry formula).** For every $g\in \operatorname{GL}_n(R)$ and all $i,j\in n$,
 
 $$
-((g h)^{-1})^T = (h^{-1}g^{-1})^T
-   = (g^{-1})^T(h^{-1})^T.
+\operatorname{mat}(\Theta(g))_{ij}=\operatorname{mat}(g^{-1})_{ji}.
 $$
 
-   It uses the reversal of inverses in a group, the compatibility of the underlying matrix with multiplication of units, and the anti-multiplicativity of matrix transpose.
+This is the entrywise meaning of the transpose in Lemma 4.
 
----
-
-## D4. `Reformulated.TransposeInverseTheory.coe_transposeInv`
-
-This is a `[simp]` theorem. For every `g : GL n R`, the underlying matrix of `transposeInv g` is
+<!-- lean: Reformulated.TransposeInverseTheory.transposeInv_transposeInv -->
+**Corollary 7 (Double application).** For every $g\in \operatorname{GL}_n(R)$,
 
 $$
-\bigl((\operatorname{transposeInv} g) : \operatorname{Matrix}_{n,n}(R)\bigr)
-=
-\bigl((g^{-1} : GL_n(R)) : \operatorname{Matrix}_{n,n}(R)\bigr)^T.
+\Theta(\Theta(g))=g.
 $$
 
-The proof is by definitional equality: the forward map of `transposeInv` is `transposeInvFun`, whose underlying matrix is exactly the right-hand side.
+This is the involutivity of the underlying function $\Phi$ from Theorem 2.
 
----
+<!-- lean: Reformulated.TransposeInverseTheory.transposeInv_symm -->
+**Corollary 8 (Self-inverse equivalence).** The inverse multiplicative equivalence of $\Theta$ is $\Theta$ itself. Equivalently, the automorphism $\Theta$ has order at most two.
 
-## D5. `Reformulated.TransposeInverseTheory.coe_transposeInv_inv`
-
-For every `g : GL n R`, the underlying matrix of the inverse of `transposeInv g` is
-
-$$
-\bigl(((\operatorname{transposeInv} g)^{-1} : GL_n(R)) : \operatorname{Matrix}_{n,n}(R)\bigr)
-=
-\bigl((g : GL_n(R)) : \operatorname{Matrix}_{n,n}(R)\bigr)^T.
-$$
-
-The proof is by definitional equality: the inverse matrix field of `transposeInvFun g` is precisely the transpose of the underlying matrix of `g`.
-
----
-
-## D6. `Reformulated.TransposeInverseTheory.transposeInv_apply`
-
-For every `g : GL n R` and every pair of indices `i j : n`, the entry of `transposeInv g` at row `i` and column `j` is
+<!-- lean: Reformulated.TransposeInverseTheory.det_transposeInv -->
+**Theorem 9 (Determinant).** Let $\det:\operatorname{GL}_n(R)\to R^\times$ be the determinant homomorphism, where $R^\times$ is the group of units of $R$. For every $g\in \operatorname{GL}_n(R)$,
 
 $$
-(\operatorname{transposeInv} g)_{ij}
-=
-(g^{-1})_{ji}.
+\det(\Theta(g))=\det(g)^{-1}.
 $$
 
-Equivalently, it is the entry of the inverse of `g` at row `j` and column `i`. The proof is by definitional equality from the definition of matrix transpose.
+Indeed, the determinant of $\Theta(g)$ is the determinant of the transpose of $\operatorname{mat}(g^{-1})$, which equals the determinant of $\operatorname{mat}(g^{-1})$, and this is $\det(g)^{-1}$.
 
----
-
-## D7. `Reformulated.TransposeInverseTheory.transposeInv_transposeInv`
-
-This is a `[simp]` theorem. For every `g : GL n R`,
+<!-- lean: Reformulated.TransposeInverseTheory.map_transposeInv -->
+**Theorem 10 (Naturality under ring homomorphisms).** Let $S$ be a commutative ring and let $f:R\to S$ be a ring homomorphism. Let $\operatorname{GL}_n(f):\operatorname{GL}_n(R)\to \operatorname{GL}_n(S)$ be the map obtained by applying $f$ entrywise to matrices. Write $\Theta_R$ and $\Theta_S$ for the transpose-inverse automorphisms over $R$ and over $S$, respectively. For every $g\in \operatorname{GL}_n(R)$,
 
 $$
-\operatorname{transposeInv}(\operatorname{transposeInv}(g)) = g.
+\operatorname{GL}_n(f)(\Theta_R(g))=\Theta_S(\operatorname{GL}_n(f)(g)).
 $$
 
-The proof is exactly the involutivity theorem D2 applied to `g`.
+In words, applying transpose-inverse over $R$ and then extending entries by $f$ gives the same result as first extending entries by $f$ and then applying transpose-inverse over $S$. Both sides have underlying matrix obtained by applying $f$ entrywise to $\operatorname{mat}(g^{-1})^{\mathsf T}$, which equals $\bigl(f(\operatorname{mat}(g))^{-1}\bigr)^{\mathsf T}$, since $f$ preserves multiplication and unit.
 
----
-
-## D8. `Reformulated.TransposeInverseTheory.transposeInv_symm`
-
-This is a `[simp]` theorem. It states that the inverse multiplicative equivalence of `transposeInv` is equal to `transposeInv` itself:
+<!-- lean: Reformulated.TransposeInverseTheory.continuous_transposeInv -->
+**Theorem 11 (Continuity).** Suppose $R$ carries a topology. Give the matrix space the product topology and give $\operatorname{GL}_n(R)$ the units topology, namely the initial topology induced by the two maps
 
 $$
-(\operatorname{transposeInv})^{-1} = \operatorname{transposeInv},
+g\mapsto \operatorname{mat}(g),\qquad g\mapsto \operatorname{mat}(g^{-1}).
 $$
 
-where the inverse is taken in the group of multiplicative equivalences of `GL n R`. The proof is by definitional equality, since the forward and inverse maps of `transposeInv` are both `transposeInvFun`.
-
----
-
-## D9. `Reformulated.TransposeInverseTheory.det_transposeInv`
-
-Let
-
-$$
-\det : GL_n(R) \to R^\times
-$$
-
-be the determinant homomorphism from the general linear group to the units of `R`. For every `g : GL n R`,
-
-$$
-\det(\operatorname{transposeInv} g)
-=
-(\det g)^{-1},
-$$
-
-with the inverse on the right taken in the unit group $R^\times$.
-
-The proof rewrites the right-hand side using the fact that the determinant homomorphism sends inverses to inverses, so $(\det g)^{-1}=\det(g^{-1})$. It then applies extensionality for units to compare the underlying elements of `R`. The underlying determinant of `transposeInv g` is the determinant of the transpose of the underlying matrix of $g^{-1}$. Using D4 and the invariance of determinant under transpose, this equals the determinant of $g^{-1}$.
-
----
-
-## D10. `Reformulated.TransposeInverseTheory.map_transposeInv`
-
-Let `S` be a type in any universe with a commutative ring structure, and let
-
-$$
-f : R \to^+ S
-$$
-
-be a ring homomorphism. Let
-
-$$
-\operatorname{GeneralLinearGroup.map} f : GL_n(R) \to GL_n(S)
-$$
-
-be the induced map on general linear groups obtained by applying `f` entrywise to matrices. Then for every `g : GL n R`,
-
-$$
-\operatorname{GeneralLinearGroup.map} f(\operatorname{transposeInv} g)
-=
-\operatorname{transposeInv}(\operatorname{GeneralLinearGroup.map} f\, g).
-$$
-
-Here the `transposeInv` on the left is over `R`, and the `transposeInv` on the right is over `S`.
-
-The proof applies extensionality for units and then uses definitional equality of the underlying matrices: applying a ring homomorphism entrywise commutes with taking inverses in the unit group and with matrix transpose.
-
----
-
-## D11. `Reformulated.TransposeInverseTheory.continuous_transposeInv`
-
-Assume `R` carries a topological space structure. Then the function
-
-$$
-\operatorname{transposeInv} : GL_n(R) \to GL_n(R)
-$$
-
-is continuous, where `GL n R` has the topology inherited from its matrix representation.
-
-The proof uses the criterion for continuity of a map into a group of units: such a map is continuous if both its underlying matrix map and its underlying inverse-matrix map are continuous. For `transposeInv`, the underlying matrix map is the transpose of the inverse matrix, and the underlying inverse-matrix map is the transpose of the original matrix. The inverse and value coercions on units are continuous, and matrix transpose is continuous because `n` is finite. Composing these gives both required continuity conditions.
+Then $\Theta:\operatorname{GL}_n(R)\to \operatorname{GL}_n(R)$ is continuous. Indeed, the underlying matrix of $\Theta(g)$ is $\operatorname{mat}(g^{-1})^{\mathsf T}$, which is the composition of the second coordinate map with transpose, and the underlying matrix of $\Theta(g)^{-1}$ is $\operatorname{mat}(g)^{\mathsf T}$, which is the composition of the first coordinate map with transpose. Transpose is continuous because it merely permutes the finitely many matrix entries. Hence both coordinate maps of $\Theta$ are continuous, and by the defining property of the initial topology on $\operatorname{GL}_n(R)$, the map $\Theta$ is continuous.

@@ -1,288 +1,194 @@
 ---
 module: "src/Formalism/FormalDegreeBessel/StatementWR.lean"
-declarations: ["Formalism.QuantumDeterminants.OmX", "Formalism.QuantumDeterminants.WSm", "Formalism.QuantumDeterminants.wirt", "Formalism.QuantumDeterminants.wirtBar", "Formalism.QuantumDeterminants.pOp", "Formalism.QuantumDeterminants.pbOp", "Formalism.QuantumDeterminants.cOp", "Formalism.QuantumDeterminants.ciOp", "Formalism.QuantumDeterminants.cbOp", "Formalism.QuantumDeterminants.cbiOp", "Formalism.QuantumDeterminants.holoIdx", "Formalism.QuantumDeterminants.WeylFun"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "d80fc1cc46405bdf9c48eadeac4b1b04d965403a756e629aa6dcbd16e7e4de04", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 17, "undecided": 5, "verified": 12, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `Formalism.QuantumDeterminants`, in a noncomputable section, with the scoped `ContDiff` notation available. Complex conjugation is written $\overline{z}$, and $i$ denotes the complex imaginary unit. For several definitions there are ambient implicit variables $m:\mathbb N$ and a universe-polymorphic type $E$ with a normed additive commutative group structure and a normed complex vector space structure. The space $\operatorname{Fin} m \to \mathbb C$ is regarded as an $m$-tuple of complex numbers, with its real vector-space structure used for real Fréchet derivatives. In the propositions D13–D16, the quantified type $E$ is explicitly a type in Type $0$, not an arbitrary universe. The listed declarations are definitions; none is a theorem or an instance.
+This module sets up the analytic and algebraic environment for a family of six operators acting on functions on $\mathbb C^m$ with values in a complex normed vector space. The central objects are a weighted smooth function space, two Wirtinger derivative operators, four multiplication operators, and the resulting six-index operator family. The module then records five properties of these operators as propositions (without proofs in this file): preservation of the function space, complex linearity, Weyl-algebra relations, commutation rules, and a formal adjointness identity. No external mathematical sources are named in the module.
 
-## D1. `Formalism.QuantumDeterminants.OmX`
-
-For an explicit natural number $m$, `OmX m` is the subset of $\operatorname{Fin} m \to \mathbb C$ consisting of all tuples $x$ such that every coordinate $x_l$ is nonzero:
-
-$$
-\operatorname{OmX}(m)=\{x:\operatorname{Fin} m\to\mathbb C \mid \forall l,\ x_l\neq 0\}.
-$$
-
-There are no other parameters or assumptions.
-
-## D2. `Formalism.QuantumDeterminants.WSm`
-
-For explicit parameters $m:\mathbb N$ and $E$ a universe-polymorphic type, with implicit instance assumptions that $E$ is a normed additive commutative group and a normed complex vector space, `WSm m E` is the complex submodule of the function module $(\operatorname{Fin} m\to\mathbb C)\to E$ whose carrier consists of functions $f$ such that:
-
-1. $f$ is real $C^\infty$ on $\operatorname{OmX}(m)$, i.e. $\operatorname{ContDiffOn}_{\mathbb R}^{\infty} f(\operatorname{OmX}(m))$;
-2. for every $x\notin \operatorname{OmX}(m)$, one has $f(x)=0$.
-
-The ambient addition and complex scalar multiplication are pointwise. As a `Submodule` term, its fields are:
-
-- `carrier`: the set of functions described above;
-- `zero_mem'`: the zero function is real $C^\infty$ on $\operatorname{OmX}(m)$ and vanishes outside it;
-- `add_mem'`: if $f,g$ satisfy the two carrier conditions, then $f+g$ is real $C^\infty$ on $\operatorname{OmX}(m)$, because differentiability is closed under addition, and vanishes outside it, because both summands do;
-- `smul_mem'`: if $a:\mathbb C$ and $f$ satisfies the carrier conditions, then $a\bullet f$ is real $C^\infty$ on $\operatorname{OmX}(m)$, because differentiability is closed under constant complex scalar multiplication, and vanishes outside it.
-
-## D3. `Formalism.QuantumDeterminants.wirt`
-
-Let $m,E$ be the ambient implicit variables, with the same assumptions on $E$, and let $l:\operatorname{Fin} m$, $f:(\operatorname{Fin} m\to\mathbb C)\to E$, and $x:\operatorname{Fin} m\to\mathbb C$ be explicit. Then
+<!-- lean: Formalism.QuantumDeterminants.OmX -->
+**Definition 1 (Coordinate domain).** For $m\ge 0$, let
 
 $$
-\operatorname{wirt}(l,f,x)
-=
-\frac12 \bullet \left(
-Df_x(e_l) - i \bullet Df_x(i e_l)
-\right),
+\Omega_m=\{z\in\mathbb C^m:\ z_l\ne 0\ \text{for every }l\}.
 $$
 
-where $Df_x$ is the real Fréchet derivative `fderiv ℝ f x`, $e_l$ is the tuple with coordinate $l$ equal to $1$ and all other coordinates $0$, and $i e_l$ is the tuple with coordinate $l$ equal to $i$ and all other coordinates $0$. The subtraction and scalar multiplication are in the complex vector space $E$.
+Equivalently, $\Omega_m$ is the complement of the union of the coordinate hyperplanes in $\mathbb C^m$.
 
-## D4. `Formalism.QuantumDeterminants.wirtBar`
+<!-- lean: Formalism.QuantumDeterminants.WSm -->
+**Definition 2 (Weighted smooth function space).** Let $E$ be a complex normed vector space. Denote by $\mathcal W_m(E)$ the set of all functions $f:\mathbb C^m\to E$ such that:
 
-With the same ambient variables and explicit parameters $l,f,x$ as in D3,
+1. $f$ is infinitely real differentiable on $\Omega_m$;
+2. $f(z)=0$ for every $z\notin\Omega_m$.
 
-$$
-\operatorname{wirtBar}(l,f,x)
-=
-\frac12 \bullet \left(
-Df_x(e_l) + i \bullet Df_x(i e_l)
-\right).
-$$
+This set is a complex vector subspace of all functions $\mathbb C^m\to E$. The zero function has both properties, and sums and complex scalar multiples preserve infinite real differentiability on $\Omega_m$ and vanishing off $\Omega_m$.
 
-Here again $Df_x$ is the real Fréchet derivative at $x$, and $e_l$ and $i e_l$ are the same coordinate vectors as above.
-
-## D5. `Formalism.QuantumDeterminants.pOp`
-
-With ambient implicit $m,E$ and explicit $l:\operatorname{Fin} m$, $f:(\operatorname{Fin} m\to\mathbb C)\to E$, `pOp l f` is the function on $\operatorname{Fin} m\to\mathbb C$ defined by
+<!-- lean: Formalism.QuantumDeterminants.wirt -->
+**Definition 3 (Wirtinger derivative).** For $f:\mathbb C^m\to E$, a coordinate index $l$, and a point $z\in\mathbb C^m$, let $e_l$ be the $l$-th standard basis vector of $\mathbb C^m$, and let $\mathrm D f(z)$ be the real Fréchet derivative of $f$ at $z$. Define
 
 $$
-x\longmapsto
+\partial_l f(z)=\frac12\left(\mathrm D f(z)(e_l)-\mathrm i\,\mathrm D f(z)(\mathrm i e_l)\right).
+$$
+
+This is the Wirtinger derivative in the $l$-th coordinate. It is used for functions $f\in\mathcal W_m(E)$ on the domain $\Omega_m$, where $f$ is infinitely real differentiable.
+
+<!-- lean: Formalism.QuantumDeterminants.wirtBar -->
+**Definition 4 (Conjugate Wirtinger derivative).** With the same notation, define
+
+$$
+\bar\partial_l f(z)=\frac12\left(\mathrm D f(z)(e_l)+\mathrm i\,\mathrm D f(z)(\mathrm i e_l)\right).
+$$
+
+This is the conjugate Wirtinger derivative in the $l$-th coordinate.
+
+<!-- lean: Formalism.QuantumDeterminants.pOp -->
+**Definition 5 (Derivative operator $P_l$).** For $f:\mathbb C^m\to E$ and a coordinate index $l$, define
+
+$$
+(P_l f)(z)=
 \begin{cases}
-x_l \bullet \operatorname{wirt}(l,f,x), & x\in \operatorname{OmX}(m),\\
-0, & x\notin \operatorname{OmX}(m).
+z_l\,\partial_l f(z), & z\in\Omega_m,\\
+0, & z\notin\Omega_m.
 \end{cases}
 $$
 
-The definition uses classical decidability for the membership test and is noncomputable. The scalar $x_l$ is complex and acts on $E$.
+Thus $P_l$ multiplies the $l$-th Wirtinger derivative by the coordinate $z_l$, and is set to zero off the coordinate domain.
 
-## D6. `Formalism.QuantumDeterminants.pbOp`
-
-With the same ambient variables and explicit $l,f$,
+<!-- lean: Formalism.QuantumDeterminants.pbOp -->
+**Definition 6 (Conjugate derivative operator $\bar P_l$).** Define
 
 $$
-(\operatorname{pbOp} l f)(x)
-=
+(\bar P_l f)(z)=
 \begin{cases}
-\overline{x_l}\bullet \operatorname{wirtBar}(l,f,x), & x\in \operatorname{OmX}(m),\\
-0, & x\notin \operatorname{OmX}(m).
+\overline{z_l}\,\bar\partial_l f(z), & z\in\Omega_m,\\
+0, & z\notin\Omega_m.
 \end{cases}
 $$
 
-Again the membership test uses classical decidability and the definition is noncomputable. Here $\overline{x_l}$ is the complex conjugate of $x_l$.
+Here $\overline{z_l}$ is the complex conjugate of $z_l$.
 
-## D7. `Formalism.QuantumDeterminants.cOp`
-
-For explicit $l:\operatorname{Fin} m$ and $f:(\operatorname{Fin} m\to\mathbb C)\to E$, with ambient implicit $m,E$,
-
-$$
-(\operatorname{cOp} l f)(x)=x_l\bullet f(x)
-$$
-
-for every $x:\operatorname{Fin} m\to\mathbb C$. This is pointwise multiplication by the coordinate $x_l$. There is no condition that $x\in\operatorname{OmX}(m)$.
-
-## D8. `Formalism.QuantumDeterminants.ciOp`
-
-For explicit $l:\operatorname{Fin} m$ and $f:(\operatorname{Fin} m\to\mathbb C)\to E$,
+<!-- lean: Formalism.QuantumDeterminants.cOp -->
+**Definition 7 (Multiplication by $z_l$).** For $f:\mathbb C^m\to E$, define
 
 $$
-(\operatorname{ciOp} l f)(x)=x_l^{-1}\bullet f(x).
+(M_l f)(z)=z_l f(z).
 $$
 
-This is pointwise multiplication by the inverse of the coordinate $x_l$, using the total inverse operation on $\mathbb C$; in particular, the inverse of $0$ is $0$ in this convention.
+This is multiplication by the $l$-th coordinate.
 
-## D9. `Formalism.QuantumDeterminants.cbOp`
-
-For explicit $l:\operatorname{Fin} m$ and $f:(\operatorname{Fin} m\to\mathbb C)\to E$,
-
-$$
-(\operatorname{cbOp} l f)(x)=\overline{x_l}\bullet f(x).
-$$
-
-This is pointwise multiplication by the complex conjugate of the coordinate $x_l$.
-
-## D10. `Formalism.QuantumDeterminants.cbiOp`
-
-For explicit $l:\operatorname{Fin} m$ and $f:(\operatorname{Fin} m\to\mathbb C)\to E$,
+<!-- lean: Formalism.QuantumDeterminants.ciOp -->
+**Definition 8 (Multiplication by $z_l^{-1}$).** Define
 
 $$
-(\operatorname{cbiOp} l f)(x)=\left(\overline{x_l}\right)^{-1}\bullet f(x).
+(N_l f)(z)=z_l^{-1} f(z),
 $$
 
-This is pointwise multiplication by the inverse of the complex conjugate of the coordinate $x_l$, again using the total inverse operation on $\mathbb C$.
+with the total reciprocal convention $0^{-1}=0$. On functions in $\mathcal W_m(E)$, this convention agrees with division by $z_l$ on $\Omega_m$, since such functions vanish off $\Omega_m$.
 
-## D11. `Formalism.QuantumDeterminants.opL`
-
-For ambient implicit $m,E$ and explicit $l:\operatorname{Fin} m$, `opL l` is the family of operators indexed by $\operatorname{Fin} 6$:
-
-$$
-\operatorname{opL}(l):\operatorname{Fin} 6\to
-\left((\operatorname{Fin} m\to\mathbb C)\to E\right)\to
-\left((\operatorname{Fin} m\to\mathbb C)\to E\right),
-$$
-
-with values
+<!-- lean: Formalism.QuantumDeterminants.cbOp -->
+**Definition 9 (Multiplication by $\overline{z_l}$).** Define
 
 $$
-\begin{aligned}
-0&\mapsto \operatorname{pOp} l,\\
-1&\mapsto \operatorname{cOp} l,\\
-2&\mapsto \operatorname{ciOp} l,\\
-3&\mapsto \operatorname{pbOp} l,\\
-4&\mapsto \operatorname{cbOp} l,\\
-5&\mapsto \operatorname{cbiOp} l.
-\end{aligned}
+(\bar M_l f)(z)=\overline{z_l} f(z).
 $$
 
-Thus $\operatorname{opL} l i$ denotes the $i$-th operator for $i=0,\dots,5$.
+This is multiplication by the complex conjugate of the $l$-th coordinate.
 
-## D12. `Formalism.QuantumDeterminants.holoIdx`
-
-For explicit $i:\operatorname{Fin} 6$, `holoIdx i` is the proposition
-
-$$
-(i:\mathbb N)<3.
-$$
-
-Thus it is true for $i=0,1,2$ and false for $i=3,4,5$. There are no other parameters.
-
-## D13. `Formalism.QuantumDeterminants.PresOps`
-
-`PresOps` is the proposition with no explicit parameters stating that for every natural number $m$, every type $E$ in Type $0$ equipped with a normed additive commutative group structure and a normed complex vector space structure, every $l:\operatorname{Fin} m$, every $i:\operatorname{Fin} 6$, and every $f:(\operatorname{Fin} m\to\mathbb C)\to E$,
+<!-- lean: Formalism.QuantumDeterminants.cbiOp -->
+**Definition 10 (Multiplication by $\overline{z_l}^{-1}$).** Define
 
 $$
-f\in \operatorname{WSm}(m,E)
-\implies
-\operatorname{opL}(l,i)(f)\in \operatorname{WSm}(m,E).
+(\bar N_l f)(z)=\overline{z_l}^{-1} f(z),
 $$
 
-This is a definition of a proposition, not an assertion or theorem.
+again with the total reciprocal convention $0^{-1}=0$.
 
-## D14. `Formalism.QuantumDeterminants.LinOps`
-
-`LinOps` is the proposition stating that for every natural number $m$, every type $E$ in Type $0$ with the same normed structures, every $l:\operatorname{Fin} m$, every $i:\operatorname{Fin} 6$, every $f,g:(\operatorname{Fin} m\to\mathbb C)\to E$, and every $a:\mathbb C$, if $f\in\operatorname{WSm}(m,E)$ and $g\in\operatorname{WSm}(m,E)$, then both of the following equalities of functions hold:
+<!-- lean: Formalism.QuantumDeterminants.opL -->
+**Definition 11 (Six-operator family).** For a coordinate index $l$, define operators $Q_{l,r}$ for $r\in\{0,1,2,3,4,5\}$ by
 
 $$
-\operatorname{opL}(l,i)(f+g)
+Q_{l,0}=P_l,\qquad Q_{l,1}=M_l,\qquad Q_{l,2}=N_l,
+$$
+
+$$
+Q_{l,3}=\bar P_l,\qquad Q_{l,4}=\bar M_l,\qquad Q_{l,5}=\bar N_l.
+$$
+
+Thus the six operators are, in order, the derivative operator, multiplication by $z_l$, multiplication by $z_l^{-1}$, the conjugate derivative operator, multiplication by $\overline{z_l}$, and multiplication by $\overline{z_l}^{-1}$.
+
+<!-- lean: Formalism.QuantumDeterminants.holoIdx -->
+**Definition 12 (Holomorphic indices).** Let
+
+$$
+\mathcal H=\{0,1,2\}\subseteq\{0,1,2,3,4,5\}.
+$$
+
+An index $r$ is called holomorphic if $r\in\mathcal H$, i.e. if $r<3$. The remaining indices $3,4,5$ are anti-holomorphic. In the operator family above, the holomorphic indices correspond to $P_l$, $M_l$, and $N_l$, while the anti-holomorphic indices correspond to $\bar P_l$, $\bar M_l$, and $\bar N_l$.
+
+<!-- lean: Formalism.QuantumDeterminants.PresOps -->
+**Definition 13 (Preservation of the function space).** The preservation statement is the following assertion: for every $m$, every complex normed vector space $E$, every coordinate index $l$, every operator index $r\in\{0,\dots,5\}$, and every $f\in\mathcal W_m(E)$, the function $Q_{l,r}f$ again belongs to $\mathcal W_m(E)$.
+
+<!-- lean: Formalism.QuantumDeterminants.LinOps -->
+**Definition 14 (Complex linearity).** The linearity statement asserts that for every $m$, every complex normed vector space $E$, every coordinate index $l$, every operator index $r$, every $f,g\in\mathcal W_m(E)$, and every $a\in\mathbb C$,
+
+$$
+Q_{l,r}(f+g)=Q_{l,r}f+Q_{l,r}g,
+\qquad
+Q_{l,r}(a f)=a\,Q_{l,r}f.
+$$
+
+expressing that each of the six operators is complex-linear on the weighted smooth function space.
+
+<!-- lean: Formalism.QuantumDeterminants.WeylFun -->
+**Definition 15 (Weyl relations).** The Weyl relations assert that for every $m$, every complex normed vector space $E$, every coordinate index $l$, and every $f\in\mathcal W_m(E)$, the following six identities hold:
+
+$$
+M_l(N_l f)=f,
+\qquad
+N_l(M_l f)=f,
+$$
+
+$$
+P_l(M_l f)=M_l(P_l f)+M_l f,
+$$
+
+$$
+\bar M_l(\bar N_l f)=f,
+\qquad
+\bar N_l(\bar M_l f)=f,
+$$
+
+$$
+\bar P_l(\bar M_l f)=\bar M_l(\bar P_l f)+\bar M_l f.
+$$
+
+These are the usual inverse and derivative-of-multiplication relations for the holomorphic and anti-holomorphic pairs.
+
+<!-- lean: Formalism.QuantumDeterminants.CommFun -->
+**Definition 16 (Commutation rules).** The commutation statement asserts that for every $m$, every complex normed vector space $E$, every $f\in\mathcal W_m(E)$, every pair of coordinate indices $l,k$, and every pair of operator indices $r,s$, if either $l\ne k$ or exactly one of $r,s$ belongs to $\mathcal H$, then
+
+$$
+Q_{l,r}(Q_{k,s} f)=Q_{k,s}(Q_{l,r} f).
+$$
+
+In words: operators in different coordinates commute, and in the same coordinate a holomorphic operator commutes with an anti-holomorphic operator.
+
+<!-- lean: Formalism.QuantumDeterminants.AdjFun -->
+**Definition 17 (Formal adjointness).** The adjointness statement concerns complex-valued functions. It asserts that for every $m$, every coordinate index $l$, and every $f,g\in\mathcal W_m(\mathbb C)$ with compact support whose support closures are contained in $\Omega_m$,
+
+$$
+\int_{\mathbb C^m} (P_l f)(z)\,\overline{g(z)}\,
+\frac{dz}{\prod_{k=1}^m |z_k|^2}
 =
-\operatorname{opL}(l,i)(f)+\operatorname{opL}(l,i)(g),
+-\int_{\mathbb C^m} f(z)\,\overline{(\bar P_l g)(z)}\,
+\frac{dz}{\prod_{k=1}^m |z_k|^2}.
 $$
 
-$$
-\operatorname{opL}(l,i)(a\bullet f)
-=
-a\bullet \operatorname{opL}(l,i)(f).
-$$
-
-The addition and scalar multiplication on functions are pointwise.
-
-## D15. `Formalism.QuantumDeterminants.WeylFun`
-
-`WeylFun` is the proposition stating that for every natural number $m$, every type $E$ in Type $0$ with the same normed structures, every $l:\operatorname{Fin} m$, and every $f:(\operatorname{Fin} m\to\mathbb C)\to E$, if $f\in\operatorname{WSm}(m,E)$, then all six of the following equalities hold:
-
-$$
-\operatorname{cOp}_l(\operatorname{ciOp}_l f)=f,
-$$
-
-$$
-\operatorname{ciOp}_l(\operatorname{cOp}_l f)=f,
-$$
-
-$$
-\operatorname{pOp}_l(\operatorname{cOp}_l f)
-=
-\operatorname{cOp}_l(\operatorname{pOp}_l f)+\operatorname{cOp}_l f,
-$$
-
-$$
-\operatorname{cbOp}_l(\operatorname{cbiOp}_l f)=f,
-$$
-
-$$
-\operatorname{cbiOp}_l(\operatorname{cbOp}_l f)=f,
-$$
-
-$$
-\operatorname{pbOp}_l(\operatorname{cbOp}_l f)
-=
-\operatorname{cbOp}_l(\operatorname{pbOp}_l f)+\operatorname{cbOp}_l f.
-$$
-
-Here the subscripts abbreviate the operators from D5–D10.
-
-## D16. `Formalism.QuantumDeterminants.CommFun`
-
-`CommFun` is the proposition stating that for every natural number $m$, every type $E$ in Type $0$ with the same normed structures, every $l,k:\operatorname{Fin} m$, every $i,j:\operatorname{Fin} 6$, and every $f:(\operatorname{Fin} m\to\mathbb C)\to E$, if $f\in\operatorname{WSm}(m,E)$ and
-
-$$
-l\neq k \quad\text{or}\quad
-\bigl(\operatorname{holoIdx}(i)\iff \neg \operatorname{holoIdx}(j)\bigr),
-$$
-
-then
-
-$$
-\operatorname{opL}(l,i)\bigl(\operatorname{opL}(k,j)(f)\bigr)
-=
-\operatorname{opL}(k,j)\bigl(\operatorname{opL}(l,i)(f)\bigr).
-$$
-
-Thus when the coordinates are distinct there is no further index restriction; when the coordinates are equal, the condition says that exactly one of the two indices lies in $\{0,1,2\}$.
-
-## D17. `Formalism.QuantumDeterminants.AdjFun`
-
-`AdjFun` is the proposition stating the following. For every natural number $m$, every $l:\operatorname{Fin} m$, and every pair of complex-valued functions
-
-$$
-f,g:(\operatorname{Fin} m\to\mathbb C)\to\mathbb C,
-$$
-
-if
-
-$$
-f\in\operatorname{WSm}(m,\mathbb C),\qquad
-g\in\operatorname{WSm}(m,\mathbb C),
-$$
-
-and if $f$ and $g$ have compact support and their topological supports satisfy
-
-$$
-\operatorname{tsupport}(f)\subseteq \operatorname{OmX}(m),\qquad
-\operatorname{tsupport}(g)\subseteq \operatorname{OmX}(m),
-$$
-
-then
-
-$$
-\int_x \operatorname{pOp}_l(f)(x)\,\overline{g(x)}\,
-\left(\prod_{k:\operatorname{Fin} m}\|x_k\|^2\right)^{-1}
-=
--\int_x f(x)\,\overline{\operatorname{pbOp}_l(g)(x)}\,
-\left(\prod_{k:\operatorname{Fin} m}\|x_k\|^2\right)^{-1}.
-$$
-
-The integrals are over $x:\operatorname{Fin} m\to\mathbb C$ with respect to the default volume measure on the underlying real vector space, and are complex-valued. The factor $\left(\prod_k\|x_k\|^2\right)^{-1}$ is a real number, coerced to a complex scalar in the multiplication. The topological support `tsupport` is the closure of the set where the function is nonzero.
+Here the integrals are over $\mathbb C^m$ with the standard Lebesgue measure, and the weight is $\prod_{k=1}^m |z_k|^{-2}$. This identity says that, with respect to the weighted pairing appearing in the integrals, the formal adjoint of $P_l$ is $-\bar P_l$.

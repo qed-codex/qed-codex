@@ -1,71 +1,53 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/UnitaryExistence/ExistsNsmulIntegersMem.lean"
-declarations: ["GlobalTheory.NsmulIntegersMembership.valued_absNorm_lt_one"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "15b022ad8560d3a70953dba1b0476a674d886e706c8dc5b19b460916627aa6dd", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module opens the namespaces `IsDedekindDomain` and `NumberField`. Its only declaration lies in the namespace `GlobalTheory.NsmulIntegersMembership`.
+The central result is an elementary membership fact for adic completions of number fields: for a nonzero prime ideal $\mathfrak p$ of the ring of integers, the positive integer equal to the absolute norm of $\mathfrak p$ maps into the $\mathfrak p$-adic completion with absolute value strictly less than $1$. The idea is that this integer lies in $\mathfrak p$, hence already has $\mathfrak p$-adic absolute value less than $1$, and the completion valuation restricts to the $\mathfrak p$-adic valuation on the original number field.
 
-There are no ambient section variables. The declaration introduces its own parameter $F$, which is a type in `Type` (universe $0$, not an arbitrary higher universe), equipped with the typeclass assumptions that $F$ is a field and a number field. The notation $\mathcal O_F$ denotes the ring of integers of $F$. For a height-one prime spectrum $v$ of $\mathcal O_F$, the field $v.asIdeal$ is the underlying height-one prime ideal, and $v.adicCompletion(F)$ is the adic completion of $F$ at $v$. The symbol `Valued.v` denotes the canonical valuation on this completion.
-
-The module contains no definitions, structures, classes, or instances, and marks nothing as noncomputable.
-
-## D1. `GlobalTheory.NsmulIntegersMembership.valued_absNorm_lt_one`
-
-Let $F$ be a type in `Type` with `[Field F]` and `[NumberField F]`, and let $v$ be an explicit element of `HeightOneSpectrum (𝓞 F)`. Put
+Let $K$ be a number field, with ring of integers $\mathcal O_K$. A height-one point of $\mathcal O_K$ corresponds to a nonzero prime ideal $\mathfrak p$ of $\mathcal O_K$. Let $K_{\mathfrak p}$ be the $\mathfrak p$-adic completion of $K$, let $i_{\mathfrak p}\colon K\to K_{\mathfrak p}$ be the canonical embedding, and let $w_{\mathfrak p}$ be the multiplicative absolute value on $K_{\mathfrak p}$. Let $u_{\mathfrak p}$ be the $\mathfrak p$-adic absolute value on $K$. For $x\in\mathcal O_K$, the standard characterization of the $\mathfrak p$-adic absolute value gives
 
 $$
-N=\operatorname{Ideal.absNorm}(v.asIdeal)\in \mathbb N .
+u_{\mathfrak p}(x)<1 \quad\Longleftrightarrow\quad x\in\mathfrak p.
 $$
 
-The theorem states that the image of $N$ under the natural-number cast into the adic completion $v.adicCompletion(F)$ has valuation strictly less than $1$:
+Also, for every $x\in K$, the completion absolute value satisfies
 
 $$
-\operatorname{Valued.v}\!\left( (N:\mathbb N)\ \text{cast into } v.adicCompletion(F)\right)<1.
+w_{\mathfrak p}\bigl(i_{\mathfrak p}(x)\bigr)=u_{\mathfrak p}(x).
 $$
 
-There are no further hypotheses. The parameters $F$ and $v$ are explicit; the field and number-field structures are typeclass arguments.
-
-Proof description:
-
-1. First consider the natural number $N$ as an element of $\mathcal O_F$, and then as an element of $F$. The result `Ideal.absNorm_mem v.asIdeal` shows that this element lies in the ideal $v.asIdeal$. Using `v.valuation_lt_one_iff_mem` for the height-one prime $v$, the proof obtains
-   
+<!-- lean: GlobalTheory.NsmulIntegersMembership.valued_absNorm_lt_one -->
+**Theorem 1.** Let $K$ be a number field and let $\mathfrak p$ be a nonzero prime ideal of $\mathcal O_K$. Put
 
 $$
-v.valuation(F)\bigl((N:\mathcal O_F):F\bigr)<1.
+q=\#(\mathcal O_K/\mathfrak p),
 $$
 
-2. Next, apply `v.valuedAdicCompletion_eq_valuation'` to the element $N$ viewed in $F$. This gives the equality
-   
+the absolute norm of $\mathfrak p$. In the $\mathfrak p$-adic completion $K_{\mathfrak p}$, the image of the natural number $q$ under the canonical map $\mathbb N\to K_{\mathfrak p}$ has absolute value less than $1$:
 
 $$
-\operatorname{Valued.v}\!\left(\operatorname{algebraMap}\bigl(F,v.adicCompletion(F)\bigr)(N:F)\right)
-   =
-   v.valuation(F)(N:F).
+w_{\mathfrak p}(i_{\mathfrak p}(q))<1.
 $$
 
-3. The proof also uses `map_natCast` to show that casting $N$ directly into $v.adicCompletion(F)$ agrees with first casting $N$ to $F$ and then applying the algebra map:
-   
+**Proof.** Since $K$ is a number field, $\mathcal O_K$ is a Dedekind domain and the residue field $\mathcal O_K/\mathfrak p$ is finite, so $q=\#(\mathcal O_K/\mathfrak p)$ is a positive integer. The class of $q$ in $\mathcal O_K/\mathfrak p$ is zero, because the additive group of that quotient has order $q$. Equivalently, the integer $q$, viewed as an element of $\mathcal O_K$, belongs to $\mathfrak p$. By the characterization of the $\mathfrak p$-adic absolute value on integral elements, this gives
 
 $$
-(N:\mathbb N)\ \text{in }v.adicCompletion(F)
-   =
-   \operatorname{algebraMap}\bigl(F,v.adicCompletion(F)\bigr)(N:F).
+u_{\mathfrak p}(q)<1.
 $$
 
-4. Rewriting the goal by this equality and then applying `lt_of_eq_of_lt` with the equality from step 2 reduces the target to the inequality
-   
+The completion absolute value extends the $\mathfrak p$-adic absolute value along $i_{\mathfrak p}$, so
 
 $$
-v.valuation(F)(N:F)<1.
+w_{\mathfrak p}\bigl(i_{\mathfrak p}(q)\bigr)=u_{\mathfrak p}(q)<1.
 $$
 
-   The earlier inequality from step 1 is stated with the intermediate cast through $\mathcal O_F$; `simpa` normalizes the natural casts and closes the goal.
+Finally, the image of the natural number $q$ in $K_{\mathfrak p}$ is exactly $i_{\mathfrak p}(q)$, because the canonical maps preserve natural numbers. Hence the desired inequality holds.

@@ -1,39 +1,27 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/CharacterTheory/IsCharacterOverSubfieldZeroAndAddStatement.lean"
-declarations: ["GlobalTheory.T.isCharacterOverSubfield_zero_and_add"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "bac962e9bb3ab47f524166f6e6f4c783e49029dc14b955219e3b4720fec8ecc5", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module opens the namespace `GlobalTheory.BI`, so the unqualified name `IsChar` in the declaration denotes `GlobalTheory.BI.IsChar`. The single declaration is placed in the namespace `GlobalTheory.T` by its full name.
+The main result is that, for fields $K$ and $L$ with $L$ a $K$-algebra, characters of finite-dimensional $K$-linear representations of a group $G$ are closed under the zero function and pointwise addition. The key idea is that the zero character comes from the zero-dimensional representation, while the sum of two characters comes from the block-diagonal direct sum of their representations; the trace of a block-diagonal operator is the sum of the traces.
 
-There are no ambient variables declared for the module; all parameters are quantified explicitly in the theorem. The types $K$, $L$, and $G$ are each required to lie in `Type`, i.e. `Type 0`, not in an arbitrary universe. The assumptions are, in order: `Field K`, `Field L`, `Algebra K L`, and `Group G`. The first three typeclass assumptions are instance-implicit; the type parameters $K,L,G$ are explicit. A local `maxHeartbeats` option is set before the theorem, but it has no mathematical content.
+Let $\iota:K\to L$ be the algebra structure map. For a group $G$, a function $\chi:G\to L$ is called a character over $K$ if there exist $n\in\mathbb N$ and a representation $\rho:G\to\operatorname{GL}_n(K)$ such that $\chi(g)=\iota(\operatorname{tr}\rho(g))$ for every $g\in G$. Here $n$ may be $0$, and $\operatorname{tr}$ is the trace of the linear operator $\rho(g)$ on $K^n$.
 
-## D1. `GlobalTheory.T.isCharacterOverSubfield_zero_and_add`
+*Lemma (Direct sums of characters of representations).* Let $\rho:G\to\operatorname{GL}_m(K)$ and $\sigma:G\to\operatorname{GL}_n(K)$ be finite-dimensional $K$-linear representations. Define the block-diagonal representation $\rho\oplus\sigma$ on $K^m\oplus K^n$, identified with $K^{m+n}$, by $(\rho\oplus\sigma)(g)(x,y)=(\rho(g)x,\sigma(g)y)$. Then its character satisfies $\operatorname{tr}((\rho\oplus\sigma)(g))=\operatorname{tr}(\rho(g))+\operatorname{tr}(\sigma(g))$ for every $g\in G$.
 
-For all types $K,L,G$ in `Type`, with `Field K`, `Field L`, `Algebra K L`, and `Group G`, the theorem asserts the conjunction of the following two statements:
+Proof. In bases of the two summands, the matrix of $(\rho\oplus\sigma)(g)$ is block diagonal with blocks the matrices of $\rho(g)$ and $\sigma(g)$. The trace of a block-diagonal matrix is the sum of the traces of its blocks. The construction is a representation because block multiplication respects the group action on each summand. $\square$
 
-1. The zero function $0 : G \to L$ satisfies `GlobalTheory.BI.IsChar K L`.
-2. For all functions $a,b : G \to L$, if $a$ satisfies `GlobalTheory.BI.IsChar K L` and $b$ satisfies `GlobalTheory.BI.IsChar K L`, then their pointwise sum $a+b$ also satisfies `GlobalTheory.BI.IsChar K L`.
+<!-- lean: GlobalTheory.T.isCharacterOverSubfield_zero_and_add -->
+**Theorem (Zero and addition for characters over a subfield).** Let $K$ and $L$ be fields, let $L$ be a $K$-algebra, and let $G$ be any group. The zero function $G\to L$ is a character over $K$. Moreover, if $\chi:G\to L$ and $\psi:G\to L$ are characters over $K$, then their pointwise sum $\chi+\psi$ is a character over $K$.
 
-In symbols, the conclusion is
+Proof. For the zero function, take the zero-dimensional representation $n=0$. Its character is the constant function $0_K$, because the trace on the zero-dimensional space is $0_K$. Since $\iota$ preserves zero, $\iota(0_K)=0_L$, so the zero function $z(g)=0_L$ is a character over $K$.
 
-$$
-\operatorname{IsChar}_{K,L}(0_{G\to L})
-\;\land\;
-\forall a,b:G\to L,\;
-\operatorname{IsChar}_{K,L}(a)\to
-\operatorname{IsChar}_{K,L}(b)\to
-\operatorname{IsChar}_{K,L}(a+b),
-$$
-
-where $\operatorname{IsChar}_{K,L}$ abbreviates `GlobalTheory.BI.IsChar K L`. The addition is pointwise addition of $L$-valued functions.
-
-The proof is by direct application of the earlier theorem `GlobalTheory.BI.isChar_zero_and_add`, whose statement is exactly this assertion with the same parameters. The tactic proof first tries `exact @GlobalTheory.BI.isChar_zero_and_add`; this closes the goal immediately. Thus no other earlier results are used, and the fallback branches of the `first` tactic are not needed.
+Now let $\chi$ and $\psi$ be characters over $K$. Choose representations $\rho$ on $K^m$ and $\sigma$ on $K^n$ such that $\chi(g)=\iota(\operatorname{tr}\rho(g))$ and $\psi(g)=\iota(\operatorname{tr}\sigma(g))$ for all $g\in G$. Let $\tau=\rho\oplus\sigma$ be the block-diagonal representation on $K^{m+n}$, as in the lemma. Then $(\chi+\psi)(g)=\chi(g)+\psi(g)=\iota(\operatorname{tr}\rho(g))+\iota(\operatorname{tr}\sigma(g))=\iota(\operatorname{tr}\rho(g)+\operatorname{tr}\sigma(g))=\iota(\operatorname{tr}\tau(g))$, where the middle equality uses that $\iota$ is a ring homomorphism and the last equality uses the lemma. Hence $\chi+\psi$ is a character over $K$ with witness $\tau$. $\square$

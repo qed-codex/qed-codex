@@ -1,498 +1,374 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/InertiaEigenvalues/ExistsCuspidalListHarishChandraPairingNeZero.lean"
-declarations: ["GlobalTheory.GLq.SuppCusp.ip_add_left", "GlobalTheory.GLq.SuppCusp.irr_char", "GlobalTheory.GLq.SuppCusp.char_class", "GlobalTheory.GLq.SuppCusp.ip_irr_char_nat", "GlobalTheory.GLq.SuppCusp.ip_prod_single", "GlobalTheory.GLq.SuppCusp.ip_prod_list", "GlobalTheory.GLq.SuppCusp.sum_nat_ne_zero", "GlobalTheory.GLq.SuppCusp.degL_append", "GlobalTheory.GLq.SuppCusp.class_hcL", "GlobalTheory.GLq.SuppCusp.char_hcL", "GlobalTheory.GLq.SuppCusp.exists_cusp_list"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "5e5743bd4bfca952844cb850877b7885ed3766071f1cbd8aa42146a0c76ddfcf", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 13, "undecided": 2, "verified": 11, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a noncomputable section using classical logic. It lives in the namespace `GlobalTheory.GLq.SuppCusp` and opens `GlobalTheory.GLq`, `Formalism.MainNotions.ArithmeticCylinders`, and `Polynomial`. No new definitions, structures, classes, or instances are introduced; the module contains only the thirteen theorems listed below.
+The central result of this module is a cuspidal-support theorem for irreducible complex characters of the finite general linear groups $\operatorname{GL}_n(\mathbb F_p)$: every irreducible character of $\operatorname{GL}_n(\mathbb F_p)$ pairs nontrivially with a Harish-Chandra product of cuspidal characters whose total degree is $n$. The proof is by strong induction on $n$, using Harish-Chandra restriction to proper parabolics, Harish-Chandra reciprocity, and a finiteness-and-integrality argument for pairings of irreducible characters with characters.
 
-All ambient types $G,H$ are in `Type` (not in an arbitrary universe). The main ambient assumptions are:
-
-- In the first group of theorems, $G$ is a finite group, with $G : \mathrm{Type}$, `[Group G]`, and `[Fintype G]`.
-- In the product theorems, $G$ and $H$ are finite groups, with $G,H : \mathrm{Type}$, group and fintype instances on both.
-- In the later list and cusp theorems, $g : \mathbb N$ is a natural number with `[Fact g.Prime]`, i.e. $g$ is prime.
-
-The imported notation is as in the reference material: $\operatorname{ip}$ is the normalized Hermitian inner product on complex-valued functions on a finite group,
+Throughout, $p$ is a prime and $\mathbb F_p$ is the field with $p$ elements. Put
 
 $$
-\operatorname{ip}(\alpha,\beta)
+\mathbf G_d=\operatorname{GL}_d(\mathbb F_p)
+$$
+
+for $d\ge 0$.
+
+## Pairings on finite groups
+
+Let $\Gamma$ be a finite group. For complex-valued functions $f,h:\Gamma\to\mathbb C$, define
+
+$$
+\mathcal B_\Gamma(f,h)
 =
-|G|^{-1}\sum_{x\in G}\alpha(x)\beta(x^{-1}),
+\frac1{|\Gamma|}
+\sum_{t\in\Gamma} f(t)\,h(t^{-1}).
 $$
 
-and `IsIrr`, `IsChar`, `IsClass`, `Gn`, `Pc`, `degL`, `hc`, `hcL`, `res`, and `IsCusp` have the meanings stated in the reference material. The group $\operatorname{Gn} g n$ is the finite group of $n\times n$ invertible matrices over $\mathbb Z/g\mathbb Z$, and $\operatorname{Pc} g$ is the sigma type of pairs consisting of a natural degree and a complex-valued function on the corresponding $\operatorname{Gn} g d$.
+This is a bilinear pairing; it is the usual character pairing on characters, expressed using inversion rather than complex conjugation.
 
-## D1. `GlobalTheory.GLq.SuppCusp.ip_add_left`
-
-Let $G$ be a finite group, and let $u,v,w:G\to\mathbb C$. Then
-
-$$
-\operatorname{ip}(u+v,w)=\operatorname{ip}(u,w)+\operatorname{ip}(v,w),
-$$
-
-where $u+v$ denotes the pointwise sum of functions.
-
-Proof: Unfold the definition of $\operatorname{ip}$. The summand for $x$ is
+<!-- lean: GlobalTheory.GLq.SuppCusp.ip_add_left -->
+**Lemma (bilinearity in the first variable).** If $f,g,h:\Gamma\to\mathbb C$, then
 
 $$
-(u(x)+v(x))w(x^{-1})
+\mathcal B_\Gamma(f+g,h)=\mathcal B_\Gamma(f,h)+\mathcal B_\Gamma(g,h).
+$$
+
+Indeed, expanding the definition reduces the assertion to distributivity and additivity of finite sums; finiteness of $\Gamma$ is what permits the sum over all elements.
+
+<!-- lean: GlobalTheory.GLq.SuppCusp.ip_add_right -->
+**Lemma (bilinearity in the second variable).** If $f,g,h:\Gamma\to\mathbb C$, then
+
+$$
+\mathcal B_\Gamma(f,g+h)=\mathcal B_\Gamma(f,g)+\mathcal B_\Gamma(f,h).
+$$
+
+The proof is the same: expand the sum and use distributivity.
+
+## Characters, irreducibility, and class functions
+
+For a finite group $\Gamma$, a complex-valued function on $\Gamma$ is a **character** if it is the character of a finite-dimensional complex representation of $\Gamma$. It is **irreducible** if it is the character of a simple such representation. It is a **class function** if
+
+$$
+f(yxy^{-1})=f(x)
+$$
+
+for all $x,y\in\Gamma$.
+
+<!-- lean: GlobalTheory.GLq.SuppCusp.irr_char -->
+**Lemma.** Every irreducible character is a character. This is immediate because an irreducible representation is in particular a representation.
+
+<!-- lean: GlobalTheory.GLq.SuppCusp.char_class -->
+**Lemma.** Every character is a class function. Character values are traces of representation matrices, and trace is invariant under conjugation.
+
+<!-- lean: GlobalTheory.GLq.SuppCusp.ip_irr_char_nat -->
+**Lemma (integrality of pairings).** Let $\alpha$ be an irreducible character of $\Gamma$, and let $A$ be any character of $\Gamma$. Then there exists a natural number $c$ such that
+
+$$
+\mathcal B_\Gamma(\alpha,A)=c.
+$$
+
+Indeed, $A$ is a finite sum of irreducible characters. Orthogonality of irreducible characters gives $\mathcal B_\Gamma(\alpha,\rho)=1$ when $\alpha=\rho$ and $0$ otherwise, so the pairing counts the multiplicity of $\alpha$ in $A$, a nonnegative integer.
+
+## Products of groups and list decompositions
+
+Let $\Gamma_1,\Gamma_2$ be finite groups. For functions $f_1,g_1:\Gamma_1\to\mathbb C$ and $f_2,g_2:\Gamma_2\to\mathbb C$, write
+
+$$
+(f_1\otimes f_2)(u,v)=f_1(u)f_2(v)
+$$
+
+on $\Gamma_1\times\Gamma_2$.
+
+<!-- lean: GlobalTheory.GLq.SuppCusp.ip_prod_single -->
+**Lemma (multiplicativity for a single product).**
+
+$$
+\mathcal B_{\Gamma_1\times\Gamma_2}(f_1\otimes f_2,g_1\otimes g_2)
 =
-u(x)w(x^{-1})+v(x)w(x^{-1}),
+\mathcal B_{\Gamma_1}(f_1,g_1)\,
+\mathcal B_{\Gamma_2}(f_2,g_2).
 $$
 
-so the finite sum splits by additivity of sums. The common factor $|G|^{-1}$ is then factored out using ring distributivity. No earlier named result from this module is used.
+The proof expands both sides, uses $|\Gamma_1\times\Gamma_2|=|\Gamma_1||\Gamma_2|$, and factors the double sum.
 
-## D2. `GlobalTheory.GLq.SuppCusp.ip_add_right`
-
-Let $G$ be a finite group, and let $u,v,w:G\to\mathbb C$. Then
-
-$$
-\operatorname{ip}(u,v+w)=\operatorname{ip}(u,v)+\operatorname{ip}(u,w),
-$$
-
-where $v+w$ denotes the pointwise sum of functions.
-
-Proof: Again unfold the definition of $\operatorname{ip}$. The summand is
+<!-- lean: GlobalTheory.GLq.SuppCusp.ip_prod_list -->
+**Lemma (multiplicativity for a list).** Let $R=((\alpha_i,\beta_i))_{i=1}^m$ be a finite list of pairs of functions on $\Gamma_1$ and $\Gamma_2$. Let $A:\Gamma_1\to\mathbb C$ and $B:\Gamma_2\to\mathbb C$. Define
 
 $$
-u(x)(v(x^{-1})+w(x^{-1}))
-=
-u(x)v(x^{-1})+u(x)w(x^{-1}),
-$$
-
-and the finite sum splits. Factoring out $|G|^{-1}$ gives the stated equality. No earlier named result from this module is used.
-
-## D3. `GlobalTheory.GLq.SuppCusp.irr_char`
-
-Let $G$ be a finite group, and let $\chi:G\to\mathbb C$. If $\chi$ is irreducible in the sense of `GlobalTheory.GLq.IsIrr`, then $\chi$ is a character in the sense of `GlobalTheory.GLq.IsChar`.
-
-Proof: The hypothesis `IsIrr χ` gives a finite-dimensional complex representation $V$ of $G$ together with the assertion that $V$ is simple and that the character of $V$ is $\chi$. The same representation $V$, forgetting the simplicity assertion, witnesses `IsChar χ`. This uses only the definitions of `IsIrr` and `IsChar`.
-
-## D4. `GlobalTheory.GLq.SuppCusp.char_class`
-
-Let $G$ be a finite group, and let $\chi:G\to\mathbb C$. If $\chi$ is a character, then $\chi$ is a class function.
-
-Proof: This is obtained directly from the part of
-`GlobalTheory.T.character_decomposition_and_classFunction_expansion`
-which states that every character is a class function. Applying that theorem to $G$ and $\chi$, and then using the hypothesis `IsChar χ`, gives `IsClass χ`.
-
-## D5. `GlobalTheory.GLq.SuppCusp.ip_irr_char_nat`
-
-Let $G$ be a finite group, let $\alpha,A:G\to\mathbb C$, suppose $\alpha$ is irreducible, and suppose $A$ is a character. Then there exists a natural number $c$ such that
-
-$$
-\operatorname{ip}(\alpha,A)=(c:\mathbb C).
-$$
-
-Proof: Use the character decomposition part of
-`GlobalTheory.T.character_decomposition_and_classFunction_expansion`
-to write $A$ as a finite sum of irreducible characters, say a list $L$ with $A=\sum_{\rho\in L}\rho$. Induct on this list.
-
-- For the empty list, $A=0$, and $\operatorname{ip}(\alpha,0)=0$, so take $c=0$.
-- For a list with head $\rho$ and tail $L$, the induction hypothesis gives $c$ with
-  $\operatorname{ip}(\alpha,\sum_{\rho'\in L}\rho')=(c:\mathbb C)$.
-  The orthogonality statement in
-  `GlobalTheory.T.centralIdempotentOfIrrCharacter_orthogonal_central`
-  gives
-  
-
-$$
-\operatorname{ip}(\alpha,\rho)=
-  \begin{cases}
-  1,&\alpha=\rho,\\
-  0,&\alpha\ne \rho.
-  \end{cases}
-$$
-
-  Additivity in the second argument, namely D2
-  `GlobalTheory.GLq.SuppCusp.ip_add_right`, gives
-  
-
-$$
-\operatorname{ip}\left(\alpha,\rho+\sum_{\rho'\in L}\rho'\right)
-  =
-  \operatorname{ip}(\alpha,\rho)
-  +
-  \operatorname{ip}\left(\alpha,\sum_{\rho'\in L}\rho'\right),
-$$
-
-  which is a natural number, namely $(\text{if }\alpha=\rho\text{ then }1\text{ else }0)+c$.
-
-Thus the desired natural number exists.
-
-## D6. `GlobalTheory.GLq.SuppCusp.ip_prod_single`
-
-Let $G$ and $H$ be finite groups, and let $\alpha,A:G\to\mathbb C$ and $\beta,B:H\to\mathbb C$. Then
-
-$$
-\operatorname{ip}\bigl((x,y)\mapsto \alpha(x)\beta(y),\ (x,y)\mapsto A(x)B(y)\bigr)
-=
-\operatorname{ip}(\alpha,A)\,\operatorname{ip}(\beta,B),
-$$
-
-where the left-hand inner product is taken on the finite product group $G\times H$.
-
-Proof: Unfold $\operatorname{ip}$. Use $|G\times H|=|G|\,|H|$ and separate the sum over the product group into a double sum. For fixed $x\in G$ and $y\in H$, the summand
-
-$$
-\alpha(x)\beta(y)A(x^{-1})B(y^{-1})
-$$
-
-is rearranged as
-
-$$
-\bigl(\alpha(x)A(x^{-1})\bigr)\bigl(\beta(y)B(y^{-1})\bigr).
-$$
-
-Then the double sum factors as a product of the two one-variable sums. Finally use $(|G||H|)^{-1}=|G|^{-1}|H|^{-1}$. The proof uses standard facts about cardinalities and sums over product types.
-
-## D7. `GlobalTheory.GLq.SuppCusp.ip_prod_list`
-
-Let $G$ and $H$ be finite groups, let $R$ be a list of pairs
-
-$$
-R=[(\alpha_i,\beta_i)]_i,
-$$
-
-where each $\alpha_i:G\to\mathbb C$ and each $\beta_i:H\to\mathbb C$, and let $A:G\to\mathbb C$, $B:H\to\mathbb C$. Then
-
-$$
-\operatorname{ip}\left(
-(x,y)\mapsto \sum_{(\alpha,\beta)\in R}\alpha(x)\beta(y),
-\ (x,y)\mapsto A(x)B(y)
-\right)
-=
-\sum_{(\alpha,\beta)\in R}
-\operatorname{ip}(\alpha,A)\operatorname{ip}(\beta,B).
-$$
-
-Here both sides are complex numbers.
-
-Proof: Induct on the list $R$.
-
-- For the empty list, both sides are $0$.
-- For a cons with head $k=(\alpha,\beta)$ and tail $R$, use D1
-  `GlobalTheory.GLq.SuppCusp.ip_add_left` to split the inner product of the sum
-  
-
-$$
-\alpha(x)\beta(y)+\sum_{k'\in R}k'_1(x)k'_2(y)
-$$
-
-  into the inner product of the head term plus the inner product of the tail sum. The induction hypothesis rewrites the tail contribution. Finally D6
-  `GlobalTheory.GLq.SuppCusp.ip_prod_single` computes the head contribution as
-  $\operatorname{ip}(\alpha,A)\operatorname{ip}(\beta,B)$.
-
-## D8. `GlobalTheory.GLq.SuppCusp.sum_nat_ne_zero`
-
-Let $G,H$ be finite groups, let $R$ be a list of pairs of functions
-$(\alpha_i,\beta_i)$ with $\alpha_i:G\to\mathbb C$ and $\beta_i:H\to\mathbb C$. Assume every pair in $R$ consists of irreducible characters:
-
-$$
-\forall k\in R,\quad \operatorname{IsIrr}(k_1)\land \operatorname{IsIrr}(k_2).
-$$
-
-Let $A:G\to\mathbb C$ and $B:H\to\mathbb C$ be characters. Then there exists a natural number $N$ such that
-
-$$
-\sum_{k\in R}\operatorname{ip}(k_1,A)\operatorname{ip}(k_2,B)=(N:\mathbb C),
-$$
-
-and, moreover, if there exists $k\in R$ such that
-
-$$
-\operatorname{ip}(k_1,A)\ne 0
-\quad\text{and}\quad
-\operatorname{ip}(k_2,B)\ne 0,
-$$
-
-then $N\ne 0$ as a natural number.
-
-Proof: Induct on $R$.
-
-- For the empty list, take $N=0$. The sum is $0$, and the nonvanishing condition is vacuous.
-- For a cons with head $k=(\alpha,\beta)$ and tail $R$, the induction hypothesis gives a natural number $N$ for the tail. Apply D5
-  `GlobalTheory.GLq.SuppCusp.ip_irr_char_nat` twice: first to the irreducible $\alpha$ and the character $A$, obtaining $c\in\mathbb N$ with
-  $\operatorname{ip}(\alpha,A)=(c:\mathbb C)$, and second to the irreducible $\beta$ and the character $B$, obtaining $d\in\mathbb N$ with
-  $\operatorname{ip}(\beta,B)=(d:\mathbb C)$.
-  Take the new natural number to be $c d+N$. The equality follows by splitting the sum over the cons and substituting the two expressions.
-  For the nonvanishing assertion, if a witness lies in the head, then $c\ne0$ and $d\ne0$, so $c d\ne0$, hence $c d+N\ne0$. If a witness lies in the tail, the induction hypothesis gives $N\ne0$, hence again $c d+N\ne0$.
-
-## D9. `GlobalTheory.GLq.SuppCusp.degL_append`
-
-Let $g$ be prime and let $L_1,L_2$ be lists of elements of $\operatorname{Pc} g$. Then
-
-$$
-\operatorname{degL}(L_1\mathbin{+\!+}L_2)
-=
-\operatorname{degL}(L_1)+\operatorname{degL}(L_2).
-$$
-
-Proof: Unfold `degL` as the sum of the first components of the list. The map over an appended list is the append of the two mapped lists, and the sum of an appended list is the sum of the two sums. The proof uses `List.map_append` and `List.sum_append`.
-
-## D10. `GlobalTheory.GLq.SuppCusp.class_hcL`
-
-Let $g$ be prime, let $L$ be a list of elements of $\operatorname{Pc} g$, and assume that every second component in $L$ is a character:
-
-$$
-\forall p\in L,\quad \operatorname{IsChar}(p_2).
+F(u,v)=\sum_{i=1}^m \alpha_i(u)\beta_i(v).
 $$
 
 Then
 
 $$
-\operatorname{IsClass}\bigl(\operatorname{hcL} L (\operatorname{degL} L)\bigr).
-$$
-
-Proof: Apply
-`GlobalTheory.T.harishChandraProductList_isCharacter_and_perm_invariant`
-to $L,L$ with total degree $\operatorname{degL} L$. The reflexive degree equality and the character hypothesis are exactly what this theorem needs. Its first conclusion gives
-
-$$
-\operatorname{IsChar}\bigl(\operatorname{hcL} L(\operatorname{degL} L)\bigr).
-$$
-
-Then D4 `GlobalTheory.GLq.SuppCusp.char_class` converts this character into a class function.
-
-## D11. `GlobalTheory.GLq.SuppCusp.char_hcL`
-
-Let $g$ be prime, let $L$ be a list of elements of $\operatorname{Pc} g$, and assume
-
-$$
-\forall p\in L,\quad \operatorname{IsChar}(p_2).
-$$
-
-Then
-
-$$
-\operatorname{IsChar}\bigl(\operatorname{hcL} L(\operatorname{degL} L)\bigr).
-$$
-
-Proof: This is the first conclusion of
-`GlobalTheory.T.harishChandraProductList_isCharacter_and_perm_invariant`
-applied to $L,L$ with total degree $\operatorname{degL} L$, using the reflexive degree equality and the given character hypothesis.
-
-## D12. `GlobalTheory.GLq.SuppCusp.hcL_append`
-
-Let $g$ be prime, let $L_1,L_2$ be lists of elements of $\operatorname{Pc} g$, let $n\in\mathbb N$, and assume:
-
-1. every second component in the concatenated list is a character:
-   
-
-$$
-\forall p\in L_1\mathbin{+\!+}L_2,\quad \operatorname{IsChar}(p_2);
-$$
-
-2. the total degree is the sum of the two degrees:
-   
-
-$$
-n=\operatorname{degL}(L_1)+\operatorname{degL}(L_2).
-$$
-
-Then
-
-$$
-\operatorname{hcL}(L_1\mathbin{+\!+}L_2,n)
+\mathcal B_{\Gamma_1\times\Gamma_2}(F,A\otimes B)
 =
-\operatorname{hc}
+\sum_{i=1}^m
+\mathcal B_{\Gamma_1}(\alpha_i,A)\,
+\mathcal B_{\Gamma_2}(\beta_i,B).
+$$
+
+This follows by induction on the list, using bilinearity in the first variable and the single-product formula.
+
+<!-- lean: GlobalTheory.GLq.SuppCusp.sum_nat_ne_zero -->
+**Lemma (a nonzero natural sum).** Let $R=((\alpha_i,\beta_i))_{i=1}^m$ be a list such that every $\alpha_i$ and every $\beta_i$ is irreducible. Let $A$ and $B$ be characters. Then there exists a natural number $N$ such that
+
+$$
+\sum_{i=1}^m
+\mathcal B_{\Gamma_1}(\alpha_i,A)\,
+\mathcal B_{\Gamma_2}(\beta_i,B)
+=
+N,
+$$
+
+and if for some $i$ both factors $\mathcal B_{\Gamma_1}(\alpha_i,A)$ and $\mathcal B_{\Gamma_2}(\beta_i,B)$ are nonzero, then $N\ne 0$.
+
+Indeed, by integrality each factor is a natural number. A nonzero natural number is positive, so a nonzero product contributes a positive summand.
+
+## Packets and Harish-Chandra products
+
+A **packet** for $p$ is a pair $\pi=(d_\pi,\varphi_\pi)$, where $d_\pi\in\mathbb N$ and
+
+$$
+\varphi_\pi:\mathbf G_{d_\pi}\to\mathbb C.
+$$
+
+For a finite list $M$ of packets, define its total degree by
+
+$$
+\Delta(M)=\sum_{\pi\in M} d_\pi.
+$$
+
+Let $\alpha:\mathbf G_r\to\mathbb C$ and $\beta:\mathbf G_s\to\mathbb C$. The Harish-Chandra product of $\alpha$ and $\beta$ is a function
+
+$$
+\mathcal J_{r,s}(\alpha,\beta;n):\mathbf G_n\to\mathbb C,
+$$
+
+obtained by applying the Harish-Chandra induction operator to the kernel $(u,v)\mapsto \alpha(u)\beta(v)$ on $\mathbf G_r\times\mathbf G_s$.
+
+For a list $M$ of packets, define the associated list product $\mathcal L(M;n)$ recursively by:
+- for the empty list, $\mathcal L(\varnothing;n)$ is the constant function $1$ on $\mathbf G_n$;
+- if $\pi=(d_\pi,\varphi_\pi)$ and $M'$ is a list, then
+
+$$
+\mathcal L(\pi::M';n)
+=
+\mathcal J_{d_\pi,\Delta(M')}
+\bigl(\varphi_\pi,\mathcal L(M';\Delta(M'));n\bigr).
+$$
+
+The standard Harish-Chandra product theorem used below says that if every component function in $M$ is a character, then $\mathcal L(M;\Delta(M))$ is a character, and it is unchanged under permuting the entries of $M$. We also use the associativity and commutativity of the Harish-Chandra product for class functions, together with the fact that the constant-one function on $\mathbf G_0$ is a two-sided identity.
+
+<!-- lean: GlobalTheory.GLq.SuppCusp.degL_append -->
+**Lemma (degree additivity).** If $M_1,M_2$ are lists of packets, then
+
+$$
+\Delta(M_1\mathbin{+\!\!+}M_2)=\Delta(M_1)+\Delta(M_2).
+$$
+
+This is immediate from the definition as the sum of the first components.
+
+<!-- lean: GlobalTheory.GLq.SuppCusp.char_hcL -->
+**Lemma (list products are characters).** If every component function of $M$ is a character, then
+
+$$
+\mathcal L(M;\Delta(M))
+$$
+
+is a character on $\mathbf G_{\Delta(M)}$.
+
+<!-- lean: GlobalTheory.GLq.SuppCusp.class_hcL -->
+**Lemma (list products are class functions).** Under the same hypothesis, $\mathcal L(M;\Delta(M))$ is a class function. This follows from the preceding lemma and the fact that every character is a class function.
+
+<!-- lean: GlobalTheory.GLq.SuppCusp.hcL_append -->
+**Lemma (concatenation compatibility).** Let $M_1,M_2$ be lists of packets. Assume every component function in $M_1\mathbin{+\!\!+}M_2$ is a character. If
+
+$$
+n=\Delta(M_1)+\Delta(M_2),
+$$
+
+then, as functions on $\mathbf G_n$,
+
+$$
+\mathcal L(M_1\mathbin{+\!\!+}M_2;n)
+=
+\mathcal J_{\Delta(M_1),\Delta(M_2)}
 \bigl(
-\operatorname{degL} L_1,
-\operatorname{degL} L_2,
-\operatorname{hcL}(L_1,\operatorname{degL} L_1),
-\operatorname{hcL}(L_2,\operatorname{degL} L_2),
+\mathcal L(M_1;\Delta(M_1)),
+\mathcal L(M_2;\Delta(M_2));
 n
 \bigr).
 $$
 
-Here the right-hand side is the Harish-Chandra induction product `hc` of the two list-products, at total degree $n$.
+The proof is by induction on $M_1$. The empty case uses the left-identity property of the constant-one function on $\mathbf G_0$. The inductive step expands both recursive products and applies associativity of the Harish-Chandra product to the three factors $\varphi_\pi$, $\mathcal L(M_1';\Delta(M_1'))$, and $\mathcal L(M_2;\Delta(M_2))$. The character hypotheses ensure that the needed factors are class functions, and degree additivity supplies the total degree.
 
-Proof: Induct on $L_1$, generalizing $n$.
+## Parabolic restriction and cuspidality
 
-- If $L_1$ is empty, then the degree equality becomes $n=\operatorname{degL} L_2$. The list-product on the left is just `hcL L₂ n`, and the list-product of the empty list at degree $0$ is the constant function $1$. The equality is therefore the left identity component of
-  `GlobalTheory.T.harishChandraInductionExteriorProduct_assoc_comm`,
-  applied with first degree $0$, second degree $\operatorname{degL} L_2$, function `hcL L₂`, and constant functions $1$. The needed class hypotheses come from D10 for $L_2$ and from the constant functions being class functions.
-- If $L_1=p::L_1'$, write $d=p_1$, $d_1=\operatorname{degL}L_1'$, and $d_2=\operatorname{degL}L_2$. The hypothesis on the concatenated list gives that $p_2$, all entries of $L_1'$, all entries of $L_2$, and all entries of $L_1'++L_2$ have character second components. Use the imported identity `GlobalTheory.GLq.hcL_cons` to expand the list-product on the left. Use the induction hypothesis for $L_1'$, whose total degree is $\operatorname{degL}(L_1'++L_2)=d_1+d_2$ by D9, to replace `hcL (L_1'++L_2)` by the corresponding `hc` of `hcL L_1'` and `hcL L_2`. Use `GlobalTheory.GLq.hcL_cons` and D9 again to rewrite the right-hand side with degrees $d+d_1$ and $d_2$. The resulting equality is the associativity component of
-  `GlobalTheory.T.harishChandraInductionExteriorProduct_assoc_comm`,
-  applied to the class functions $p_2$, `hcL L_1'`, and `hcL L_2`. The class hypotheses are supplied by D4 for $p_2$ and D10 for $L_1'$ and $L_2$. The required degree condition follows from $n=d+d_1+d_2$.
-
-## D13. `GlobalTheory.GLq.SuppCusp.exists_cusp_list`
-
-Let $g$ be prime, let $n\in\mathbb N$, let $\chi:\operatorname{Gn} g n\to\mathbb C$, and assume $\chi$ is irreducible. Then there exists a list $L$ of elements of $\operatorname{Pc} g$ such that:
-
-1. every second component in $L$ is cuspidal:
-   
+For natural numbers $r,s,n$, a function $\chi:\mathbf G_n\to\mathbb C$, and matrices $u\in\mathbf G_r$, $v\in\mathbf G_s$, define the parabolic restriction
 
 $$
-\forall p\in L,\quad \operatorname{IsCusp}(p_2);
-$$
-
-2. the total degree is $n$:
-   
-
-$$
-\operatorname{degL} L=n;
-$$
-
-3. the inner product of $\chi$ with the Harish-Chandra product-list character is nonzero:
-   
-
-$$
-\operatorname{ip}\bigl(\chi,\operatorname{hcL} L n\bigr)\ne0.
-$$
-
-Proof: Use strong induction on $n$. Let
-
-$$
-h_{\mathrm{cls}}:\operatorname{IsClass}\chi
-$$
-
-be obtained from D3 `irr_char` and D4 `char_class`. From the orthogonality statement in
-`GlobalTheory.T.centralIdempotentOfIrrCharacter_orthogonal_central`,
-one has
-
-$$
-\operatorname{ip}(\chi,\chi)=1.
-$$
-
-First consider the case $n=0$. Every element of $\operatorname{Gn} g 0$ is the identity, the finite type has a single element, and hence for every $f:\operatorname{Gn} g 0\to\mathbb C$,
-
-$$
-\operatorname{ip}(\chi,f)=\chi(1)f(1).
-$$
-
-Using `GlobalTheory.GLq.hcL_nil` and the equality $\operatorname{ip}(\chi,\chi)=1$, one obtains
-
-$$
-\operatorname{ip}(\chi,\operatorname{hcL}[]\,0)\ne0.
-$$
-
-Thus the empty list works.
-
-Now assume $n\ne0$.
-
-If $\chi$ is cuspidal, take the singleton list
-
-$$
-L=[(n,\chi)].
-$$
-
-The first two requirements are immediate. The imported identity `GlobalTheory.GLq.hcL_cons`, together with the right identity component of
-`GlobalTheory.T.harishChandraInductionExteriorProduct_assoc_comm`
-(applied with first degree $n$, second degree $0$, function $\chi$, and constant function $1$), shows
-
-$$
-\operatorname{hcL}L\,n=\chi.
-$$
-
-Then
-
-$$
-\operatorname{ip}(\chi,\operatorname{hcL}L\,n)=\operatorname{ip}(\chi,\chi)=1\ne0.
-$$
-
-It remains to consider the case where $n\ne0$ and $\chi$ is not cuspidal. Since $n>0$ and $\chi$ is irreducible, the negation of the cusp condition gives some $a$ with
-
-$$
-0<a<n
-\quad\text{and}\quad
-\operatorname{res}(a,n-a,\chi)(1,1)\ne0.
-$$
-
-Put $b=n-a$, so $n=a+b$. Apply the second part of
-`GlobalTheory.T.harishChandra_induction_character_restriction_decomp`
-to $\chi$, using D3 `irr_char` to know that $\chi$ is a character. This gives a list $R$ of pairs of irreducible characters on $\operatorname{Gn} g a$ and $\operatorname{Gn} g b$ such that for all $x,y$,
-
-$$
-\operatorname{res}(a,b,\chi)(x,y)
+\mathcal R_{r,s}(\chi)(u,v)
 =
-\sum_{k\in R} k_1(x)k_2(y).
+p^{-rs}
+\sum_{x\in\mathbf G_n}
+\mathbf 1_{\mathcal C_{r,s,u,v}(x)}\,\chi(x),
 $$
 
-Because the value at $(1,1)$ is nonzero, $R$ is nonempty. Choose $k\in R$. Then $k_1$ and $k_2$ are irreducible.
+where $\mathcal C_{r,s,u,v}(x)$ is the condition that $x$ lies in the standard parabolic subgroup of type $(r,s)$, its upper-left $r\times r$ block is $u$, and its lower-right $s\times s$ block is $v$. In the cuspidal case one takes $n=d$ and $s=d-r$.
 
-Apply the strong induction hypothesis to $a<n$ and the irreducible character $k_1$, obtaining a list $L_1$ of cuspidal entries with
-
-$$
-\operatorname{degL}L_1=a
-\quad\text{and}\quad
-\operatorname{ip}\bigl(k_1,\operatorname{hcL}L_1 a\bigr)\ne0.
-$$
-
-Apply the strong induction hypothesis to $b<n$ and the irreducible character $k_2$, obtaining a list $L_2$ of cuspidal entries with
+A function $\varphi:\mathbf G_d\to\mathbb C$ is **cuspidal** if
 
 $$
-\operatorname{degL}L_2=b
-\quad\text{and}\quad
-\operatorname{ip}\bigl(k_2,\operatorname{hcL}L_2 b\bigr)\ne0.
+d>0,\qquad \varphi \text{ is irreducible},
+$$
+
+and for every $r$ with $0<r<d$,
+
+$$
+\mathcal R_{r,d-r}(\varphi)(e_r,e_{d-r})=0,
+$$
+
+where $e_r$ and $e_{d-r}$ are identity matrices.
+
+## The cuspidal list theorem
+
+We use two standard Harish-Chandra facts. First, if $n=r+s$ and $\chi$ is an irreducible character of $\mathbf G_n$, then the parabolic restriction $\mathcal R_{r,s}(\chi)$ is a finite sum
+
+$$
+\mathcal R_{r,s}(\chi)(u,v)
+=
+\sum_{\pi\in R}\alpha_\pi(u)\beta_\pi(v),
+$$
+
+where each $\alpha_\pi$ is an irreducible character of $\mathbf G_r$ and each $\beta_\pi$ is an irreducible character of $\mathbf G_s$. Second, Harish-Chandra reciprocity states that for $n=r+s$, a class function $\chi$ on $\mathbf G_n$, and class functions $\Phi_1,\Phi_2$ on $\mathbf G_r,\mathbf G_s$,
+
+$$
+\mathcal B_{\mathbf G_n}\bigl(\chi,\mathcal J_{r,s}(\Phi_1,\Phi_2;n)\bigr)
+=
+\mathcal B_{\mathbf G_r\times\mathbf G_s}
+\bigl(\mathcal R_{r,s}(\chi),\Phi_1\otimes\Phi_2\bigr).
+$$
+
+<!-- lean: GlobalTheory.GLq.SuppCusp.exists_cusp_list -->
+**Theorem (existence of a cuspidal list).** Let $n\ge 0$, and let $\chi$ be an irreducible character of $\mathbf G_n$. Then there exists a list $M$ of packets such that:
+1. every component function $\varphi_\pi$ for $\pi\in M$ is cuspidal;
+2. $\Delta(M)=n$;
+3. 
+
+$$
+\mathcal B_{\mathbf G_n}\bigl(\chi,\mathcal L(M;n)\bigr)\ne 0.
+$$
+
+**Proof.** We argue by strong induction on $n$.
+
+Since $\chi$ is irreducible, it is a character and hence a class function. Orthogonality of irreducible characters gives
+
+$$
+\mathcal B_{\mathbf G_n}(\chi,\chi)=1.
+$$
+
+First suppose $n=0$. Then $\mathbf G_0$ is the trivial group. Take the empty list $M=\varnothing$. It has total degree $0$, and the cuspidal condition is vacuous. The product $\mathcal L(\varnothing;0)$ is the constant function $1$ on the one-point group. Since $\mathcal B_{\mathbf G_0}(\chi,\chi)=\chi(e_0)^2=1$, we have $\chi(e_0)\ne 0$, and therefore
+
+$$
+\mathcal B_{\mathbf G_0}\bigl(\chi,\mathcal L(\varnothing;0)\bigr)=\chi(e_0)\ne 0.
+$$
+
+Now suppose $n>0$, and assume the theorem for all smaller nonnegative integers.
+
+If $\chi$ is cuspidal, take $M=[(n,\chi)]$. It has total degree $n$, its only component is cuspidal, and the Harish-Chandra product with the empty product is $\chi$ itself. Hence
+
+$$
+\mathcal B_{\mathbf G_n}\bigl(\chi,\mathcal L(M;n)\bigr)
+=
+\mathcal B_{\mathbf G_n}(\chi,\chi)=1\ne 0.
+$$
+
+It remains to treat the case where $\chi$ is not cuspidal. Since $n>0$ and $\chi$ is irreducible, failure of cuspidality gives some $r$ with $0<r<n$ and
+
+$$
+\mathcal R_{r,n-r}(\chi)(e_r,e_{n-r})\ne 0.
+$$
+
+Put $s=n-r$. By the Harish-Chandra restriction decomposition, there is a finite list $R$ of pairs of irreducible characters $\alpha_\pi$ on $\mathbf G_r$ and $\beta_\pi$ on $\mathbf G_s$ such that
+
+$$
+\mathcal R_{r,s}(\chi)(u,v)=\sum_{\pi\in R}\alpha_\pi(u)\beta_\pi(v).
+$$
+
+Because the value at $(e_r,e_s)$ is nonzero, $R$ is nonempty. Choose one pair $\kappa=(\alpha_\kappa,\beta_\kappa)$ in $R$.
+
+Since $r<n$ and $s<n$, the induction hypothesis applies to $\alpha_\kappa$ and $\beta_\kappa$. Thus there are lists $M_1$ and $M_2$ of packets such that all their component functions are cuspidal,
+
+$$
+\Delta(M_1)=r,\qquad \Delta(M_2)=s,
+$$
+
+and
+
+$$
+\mathcal B_{\mathbf G_r}\bigl(\alpha_\kappa,\mathcal L(M_1;r)\bigr)\ne 0,
+\qquad
+\mathcal B_{\mathbf G_s}\bigl(\beta_\kappa,\mathcal L(M_2;s)\bigr)\ne 0.
 $$
 
 Let
 
 $$
-L=L_1\mathbin{+\!+}L_2.
+M=M_1\mathbin{+\!\!+}M_2.
 $$
 
-All entries of $L$ are cuspidal. By D9,
+Every component of $M$ is cuspidal, and by degree additivity,
 
 $$
-\operatorname{degL}L=a+b=n.
+\Delta(M)=\Delta(M_1)+\Delta(M_2)=r+s=n.
 $$
 
-It remains to prove
+It remains to prove the nonvanishing of the pairing. Write
 
 $$
-\operatorname{ip}\bigl(\chi,\operatorname{hcL}L n\bigr)\ne0.
+\Phi_1=\mathcal L(M_1;r),\qquad \Phi_2=\mathcal L(M_2;s).
 $$
 
-Every entry of $L$ is irreducible, hence a character by D3, so D11 `char_hcL` gives that both
-$\operatorname{hcL}L_1 a$ and $\operatorname{hcL}L_2 b$ are characters. D12 `hcL_append`, using $n=a+b$, rewrites
+Since the components of $M_1$ and $M_2$ are cuspidal, they are irreducible and hence characters. Therefore $\Phi_1$ and $\Phi_2$ are characters by the list-product theorem, and class functions by the preceding class-function lemma. Also $\chi$ is a class function. By concatenation compatibility,
 
 $$
-\operatorname{hcL}L\,n
+\mathcal L(M;n)=\mathcal J_{r,s}(\Phi_1,\Phi_2;n).
+$$
+
+Harish-Chandra reciprocity gives
+
+$$
+\mathcal B_{\mathbf G_n}\bigl(\chi,\mathcal L(M;n)\bigr)
 =
-\operatorname{hc}(a,b,\operatorname{hcL}L_1 a,\operatorname{hcL}L_2 b,n).
+\mathcal B_{\mathbf G_r\times\mathbf G_s}
+\bigl(\mathcal R_{r,s}(\chi),\Phi_1\otimes\Phi_2\bigr).
 $$
 
-By
-`GlobalTheory.T.harishChandra_frobenius_reciprocity`
-applied to $n=a+b$, $\chi$, and the product function
+Using the restriction decomposition and multiplicativity for lists,
 
 $$
-(x,y)\mapsto \operatorname{hcL}L_1 a(x)\operatorname{hcL}L_2 b(y),
-$$
-
-using $h_{\mathrm{cls}}$, the inner product $\operatorname{ip}(\chi,\operatorname{hcL}L n)$ equals
-
-$$
-\operatorname{ip}\left(
-(x,y)\mapsto \operatorname{res}(a,b,\chi)(x,y),
-\ (x,y)\mapsto \operatorname{hcL}L_1 a(x)\operatorname{hcL}L_2 b(y)
-\right).
-$$
-
-Replace the restriction by its expansion over $R$. Then D7 `ip_prod_list` gives
-
-$$
-\operatorname{ip}\bigl(\chi,\operatorname{hcL}L n\bigr)
+\mathcal B_{\mathbf G_r\times\mathbf G_s}
+\bigl(\mathcal R_{r,s}(\chi),\Phi_1\otimes\Phi_2\bigr)
 =
-\sum_{k\in R}
-\operatorname{ip}(k_1,\operatorname{hcL}L_1 a)
-\operatorname{ip}(k_2,\operatorname{hcL}L_2 b).
+\sum_{\pi\in R}
+\mathcal B_{\mathbf G_r}(\alpha_\pi,\Phi_1)\,
+\mathcal B_{\mathbf G_s}(\beta_\pi,\Phi_2).
 $$
 
-Finally apply D8 `sum_nat_ne_zero` to $R$, the characters $\operatorname{hcL}L_1 a$ and $\operatorname{hcL}L_2 b$, and the irreducibility hypothesis on the two components of every element of $R$. It produces a natural number equal to the above sum, and since the chosen $k\in R$ has both inner products nonzero, that natural number is nonzero. Hence the complex sum is nonzero, so
+Every $\alpha_\pi$ and $\beta_\pi$ is irreducible, while $\Phi_1$ and $\Phi_2$ are characters. Hence the nonzero-natural-sum lemma applies: the sum is a natural number $N$. For the chosen pair $\kappa$, both factors
 
 $$
-\operatorname{ip}\bigl(\chi,\operatorname{hcL}L n\bigr)\ne0.
+\mathcal B_{\mathbf G_r}(\alpha_\kappa,\Phi_1),\qquad
+\mathcal B_{\mathbf G_s}(\beta_\kappa,\Phi_2)
 $$
 
-Thus $L$ satisfies all required properties.
+are nonzero. Therefore $N\ne 0$, so the original pairing is nonzero. This completes the induction and proves the theorem.

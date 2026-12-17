@@ -1,195 +1,171 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Definitions/Foundations/MatrixMeasurableSpace.lean"
-declarations: ["GlobalTheory.SplitWeil.IsSmoothRep", "GlobalTheory.SplitWeil.matrixMeasurableSpace"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "71d70c06f222009481d8bccf55983e8ac8f909547b420e0468576580e560c27f", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 16, "undecided": 1, "verified": 2, "wrong": 13}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `GlobalTheory.SplitWeil` and in a `noncomputable` section, so all definitions below are noncomputable. It opens the namespaces `MeasureTheory`, `ValuativeRel`, and `Matrix`, and opens the scoped notations `NNReal` and `ENNReal`.
+This is a foundational definitions module for a split Weil representation over a nonarchimedean local field. The content is a set of exact constructions: the Schwartz–Bruhat space of locally constant compactly supported functions, smooth complex representations, the normalized absolute value and residue cardinal, standard integral subgroups of general linear groups, conductor and ramification conditions for characters, a normalized action on functions on rectangular matrices, product measures on matrix spaces, unit-volume and self-dual Haar measures on the additive field, a determinant-weighted measure on the general linear group, and a Hermitian pairing on matrix functions.
 
-All type parameters written as `Type*` are universe-polymorphic; none is forced to lie in `Type` rather than an arbitrary universe. The notation $k^\times$ denotes the units of $k$, $\mathbb C^\times$ the units of $\mathbb C$, and `Circle` the circle group. The notation $\mathcal O[k]$ denotes the ring of integers of $k$, $\mathfrak k[k]$ the residue field of $k$, and `valuation k` the valuation on $k$.
+Throughout, $k$ denotes a nonarchimedean local field when that structure is needed. Let $v_k$ be its valuation, $\mathcal O_k$ its valuation ring, $\mathfrak m_k$ its maximal ideal, and $\kappa_k=\mathcal O_k/\mathfrak m_k$ its residue field. Write $q_k=|\kappa_k|$. For finite index sets $I,J$, write $M_{I,J}(k)$ for matrices with row index $I$ and column index $J$, and $\operatorname{GL}_I(k)$ for the invertible $I\times I$ matrices over $k$. The unit circle in $\mathbb C$ is denoted $\mathbb T$.
 
-For declarations D3–D10, $k$ is an ambient type with the assumptions that it is a field, has a `ValuativeRel`, has a topological space structure, and is a nonarchimedean local field. For D3–D6 this $k$ is an explicit parameter; from D7 onward it is implicit. For D12–D16, $k$ is implicit and additionally carries a measurable space structure and a Borel space structure. D1, D2, and D11 do not depend on $k$.
+## Function spaces and representations
 
-## D1. `GlobalTheory.SplitWeil.SB`
+<!-- lean: GlobalTheory.SplitWeil.SB -->
+For any topological space $X$, the Schwartz–Bruhat space $\mathcal S(X)$ is the complex vector subspace of all functions $X\to\mathbb C$ that are locally constant and have compact support. Here compact support means that the closure of the set where the function is nonzero is compact. Addition and complex scalar multiplication are pointwise. This is the space used for locally constant compactly supported test functions.
 
-For an explicit type $X$ with an implicit topological-space structure, `SB X` is the complex submodule of the function space $X\to\mathbb C$ whose carrier is the set of all functions $f:X\to\mathbb C$ such that $f$ is locally constant and has compact support, i.e. the closure of its support $\{x\mid f(x)\ne 0\}$ is compact.
-
-The submodule structure is inherited from pointwise addition and pointwise complex scalar multiplication on $X\to\mathbb C$. The closure conditions are: the sum of two locally constant compactly supported functions is locally constant and compactly supported; the zero function is locally constant and compactly supported; and for $c\in\mathbb C$, the pointwise scalar multiple $c f$ is locally constant and has compact support, since its support is contained in that of $f$ (or is empty when $c=0$).
-
-## D2. `GlobalTheory.SplitWeil.IsSmoothRep`
-
-For implicit types $G$ and $V$, with assumptions that $G$ is a group with a topology, $V$ is an additive commutative group, and $V$ is a complex module, and for an explicit complex representation $\rho:\operatorname{Representation}_{\mathbb C}(G,V)$, the proposition `IsSmoothRep ρ` is defined by
+<!-- lean: GlobalTheory.SplitWeil.IsSmoothRep -->
+For a group $G$ equipped with a topology, a complex vector space $V$, and a representation $\rho:G\to \operatorname{GL}_{\mathbb C}(V)$, one says that $\rho$ is smooth if for every $v\in V$ the stabilizer
 
 $$
-\forall v\in V,\quad \{g\in G\mid \rho(g)v=v\}\text{ is open in }G.
+\{g\in G:\rho(g)v=v\}
 $$
 
-Thus the property is exactly that every fixed-point stabilizer set is open. No continuity or further smoothness condition is included in the definition.
+is open in $G$.
 
-## D3. `GlobalTheory.SplitWeil.nabs`
+## Local-field invariants and characters
 
-For the ambient explicit field $k$ and an element $x\in k^\times$, `nabs k x` is the real number obtained by coercing the nonnegative real number `distribHaarChar k x` from $\mathbb R_{\ge 0}$ to $\mathbb R$:
-
-$$
-\operatorname{nabs}_k(x)=\bigl(\operatorname{distribHaarChar}_k(x):\mathbb R_{\ge0}\bigr)\in\mathbb R.
-$$
-
-## D4. `GlobalTheory.SplitWeil.resCard`
-
-For the ambient field $k$, `resCard k` is the natural number
+<!-- lean: GlobalTheory.SplitWeil.nabs -->
+For a unit $u\in k^\times$, the normalized absolute value is
 
 $$
-\operatorname{Nat.card}(\mathfrak k[k]),
+\operatorname{mod}_k(u)\in\mathbb R_{>0},
 $$
 
-i.e. the natural-number cardinality of the residue field $\mathfrak k[k]$ of $k$.
+the Haar modulus of multiplication by $u$ on the additive group of $k$. Equivalently, it is the normalized absolute value attached to the local field.
 
-## D5. `GlobalTheory.SplitWeil.KO`
-
-For an explicit finite type $n$ with decidable equality, `KO n` is the subgroup of $\operatorname{GL}_n(k)$ defined as the range of the map
-
-$$
-\operatorname{GL}_n(\mathcal O[k])\longrightarrow \operatorname{GL}_n(k)
-$$
-
-induced by the algebra map $\mathcal O[k]\to k$. Thus it is the subgroup of general linear matrices over $k$ that are images of invertible matrices over the ring of integers $\mathcal O[k]$.
-
-## D6. `GlobalTheory.SplitWeil.KOne`
-
-For an explicit finite type $n$ with decidable equality, `KOne n` is the subgroup of $\operatorname{GL}_n(k)$ obtained as follows. First take the kernel of the reduction map
+<!-- lean: GlobalTheory.SplitWeil.resCard -->
+The residue cardinal is the natural number
 
 $$
-\operatorname{GL}_n(\mathcal O[k])\longrightarrow \operatorname{GL}_n(\mathfrak k[k])
+q_k=|\kappa_k|.
 $$
 
-induced by the residue map $\mathcal O[k]\to \mathfrak k[k]$. Then map this kernel into $\operatorname{GL}_n(k)$ via the map induced by $\mathcal O[k]\to k$. Equivalently, it is the image in $\operatorname{GL}_n(k)$ of those invertible matrices over $\mathcal O[k]$ whose reduction modulo the maximal ideal is the identity matrix.
-
-## D7. `GlobalTheory.SplitWeil.HasConductor`
-
-For the implicit field $k$, an explicit additive character $\psi:k\to \mathrm{Circle}$, and an explicit unit $c\in k^\times$, the proposition `HasConductor ψ c` is
+<!-- lean: GlobalTheory.SplitWeil.HasConductor -->
+Let $\psi:k\to\mathbb T$ be an additive character. An element $c\in k^\times$ is called a conductor for $\psi$ if, for every $s\in k$,
 
 $$
-\forall x\in k,\quad
-\left(\forall y\in k,\ \operatorname{val}_k(y)\le \operatorname{val}_k(x)\Rightarrow \psi(y)=1\right)
-\Longleftrightarrow
-\operatorname{val}_k(x)\le \operatorname{val}_k(c),
+\Bigl(\forall t\in k,\ v_k(t)\le v_k(s)\Rightarrow \psi(t)=1\Bigr)
+\iff
+v_k(s)\le v_k(c).
 $$
 
-where $c$ is regarded as an element of $k$. Here $1$ is the identity of the circle group.
+Thus the conductor condition records exactly the largest valuation threshold on which $\psi$ is trivial, in the precise sense of this equivalence.
 
-## D8. `GlobalTheory.SplitWeil.IsTame`
-
-For the implicit field $k$ and an explicit multiplicative character $\mu:k^\times\to\mathbb C^\times$, the proposition `IsTame μ` is
-
-$$
-\forall x\in k^\times,\quad
-\operatorname{val}_k((x:k)-1)<1\Rightarrow \mu(x)=1.
-$$
-
-Thus $\mu$ is trivial on every unit $x$ for which $x-1$ has valuation strictly less than $1$.
-
-## D9. `GlobalTheory.SplitWeil.IsUnram`
-
-For the implicit field $k$ and an explicit multiplicative character $\mu:k^\times\to\mathbb C^\times$, the proposition `IsUnram μ` is
+<!-- lean: GlobalTheory.SplitWeil.IsTame -->
+A multiplicative character $\chi:k^\times\to\mathbb C^\times$ is tame if
 
 $$
-\forall x\in k^\times,\quad
-\operatorname{val}_k(x:k)=1\Rightarrow \mu(x)=1.
+v_k(w-1)<1 \quad\Longrightarrow\quad \chi(w)=1
 $$
 
-Thus $\mu$ is trivial on every unit whose underlying element of $k$ has valuation exactly $1$.
+for every $w\in k^\times$. Equivalently, $\chi$ is trivial on the principal units $1+\mathfrak m_k$.
 
-## D10. `GlobalTheory.SplitWeil.om`
-
-Let $a,b$ be implicit finite types with decidable equality. Let $\mu:k^\times\to\mathbb C^\times$ be an explicit multiplicative character, let $g\in\operatorname{GL}_a(k)$, let $h\in\operatorname{GL}_b(k)$, and let $\Phi:M_{b\times a}(k)\to\mathbb C$ be an explicit complex-valued function on $b\times a$ matrices over $k$. Then `om μ g h Φ` is the function $M_{b\times a}(k)\to\mathbb C$ defined, for $x\in M_{b\times a}(k)$, by
-
-$$
-(\mu(\det g))\,
-(\mu(\det h))^{-1}\,
-\bigl(\operatorname{nabs}_k(\det g)^{|b|/2}\bigr)\,
-\bigl(\operatorname{nabs}_k(\det h)^{-|a|/2}\bigr)\,
-\Phi(h^{-1}xg).
-$$
-
-Here $|a|$ and $|b|$ are the cardinalities of $a$ and $b$, regarded as real numbers; the first two factors are complex numbers, and the two power factors are real numbers coerced to complex numbers. The matrix product uses the underlying matrices of $h^{-1}$ and $g$, so $h^{-1}xg$ is again a $b\times a$ matrix over $k$.
-
-## D11. `GlobalTheory.SplitWeil.matrixMeasurableSpace`
-
-For implicit types $m,n,\alpha$, with an implicit measurable space structure on $\alpha$, this instance gives a measurable space structure on the matrix type $M_{m\times n}(\alpha)$. It is defined by identifying matrices with functions $m\to n\to\alpha$ and taking the product measurable space `MeasurableSpace.pi` on that function type. No finiteness or decidable-equality assumptions are required.
-
-## D12. `GlobalTheory.SplitWeil.IsUnitVol`
-
-For the implicit field $k$ with its measurable and Borel structures, and for an explicit measure $\nu$ on $k$, the proposition `IsUnitVol ν` is
+<!-- lean: GlobalTheory.SplitWeil.IsUnram -->
+A multiplicative character $\omega:k^\times\to\mathbb C^\times$ is unramified if
 
 $$
-\nu\text{ is an additive Haar measure}
-\quad\wedge\quad
-\nu(\mathcal O[k]:\operatorname{Set} k)=1.
+v_k(z)=1 \quad\Longrightarrow\quad \omega(z)=1
 $$
 
-Here $\mathcal O[k]$ is regarded as a subset of $k$, and the measure value is in $\mathbb R_{\ge0}^\infty$.
+for every $z\in k^\times$. Equivalently, $\omega$ is trivial on the units of the valuation ring.
 
-## D13. `GlobalTheory.SplitWeil.IsSelfDual`
+## Standard integral subgroups
 
-For the implicit field $k$ with its measurable and Borel structures, an explicit additive character $\psi:k\to\mathrm{Circle}$, and an explicit measure $\nu$ on $k$, the proposition `IsSelfDual ψ ν` is
+<!-- lean: GlobalTheory.SplitWeil.KO -->
+For a finite index set $I$, let $U_I\subset \operatorname{GL}_I(k)$ be the image of $\operatorname{GL}_I(\mathcal O_k)$ under the coefficient inclusion $\mathcal O_k\hookrightarrow k$. Thus $U_I$ consists of the invertible matrices over $k$ that come from invertible matrices over the valuation ring.
 
-$$
-\nu\text{ is an additive Haar measure}
-$$
-
-and, for every $f\in \operatorname{SB}(k)$,
+<!-- lean: GlobalTheory.SplitWeil.KOne -->
+For a finite index set $J$, let $U_J^1\subset \operatorname{GL}_J(k)$ be the image in $\operatorname{GL}_J(k)$ of the kernel of the reduction map
 
 $$
-\int_y \left(\int_x f(x)\,\psi(xy)\,d\nu(x)\right)d\nu(y)=f(0).
+\operatorname{GL}_J(\mathcal O_k)\longrightarrow \operatorname{GL}_J(\kappa_k).
 $$
 
-In the inner integrand, $\psi(xy)\in\mathrm{Circle}$ is regarded as a complex number. Both integrals are over $k$ with respect to $\nu$, and the equality is in $\mathbb C$.
+Concretely, this is the principal congruence subgroup of matrices over $\mathcal O_k$ congruent to the identity modulo $\mathfrak m_k$, viewed inside $\operatorname{GL}_J(k)$.
 
-## D14. `GlobalTheory.SplitWeil.volM`
+## Normalized action on rectangular matrix functions
 
-For the implicit field $k$ with measurable and Borel structures, an explicit measure $\nu$ on $k$, and explicit finite types $m,n$, `volM ν m n` is the product measure on $M_{m\times n}(k)$, identified with $m\to n\to k$, given by taking the product over $m$ of the product over $n$ of the measure $\nu$. Thus it is the measure
-
-$$
-\prod_{i:m}\prod_{j:n}\nu
-$$
-
-on matrices. Only finiteness of $m$ and $n$ is required.
-
-## D15. `GlobalTheory.SplitWeil.volGL`
-
-For the implicit field $k$ with measurable and Borel structures, an explicit measure $\nu$ on $k$, and an explicit finite type $n$ with decidable equality, `volGL ν n` is the measure on $\operatorname{GL}_n(k)$ obtained by first pulling back the product measure `volM ν n n` on $M_{n\times n}(k)$ along the inclusion
+<!-- lean: GlobalTheory.SplitWeil.om -->
+Let $A$ and $B$ be finite index sets. Let $\mu:k^\times\to\mathbb C^\times$ be a multiplicative character. For $g\in \operatorname{GL}_A(k)$, $h\in \operatorname{GL}_B(k)$, and a function $\Phi:M_{B,A}(k)\to\mathbb C$, define a new function $\Omega_{\mu,g,h}\Phi:M_{B,A}(k)\to\mathbb C$ by
 
 $$
-\operatorname{GL}_n(k)\to M_{n\times n}(k),\qquad g\mapsto g_{\mathrm{val}},
+(\Omega_{\mu,g,h}\Phi)(Y)
+=
+\mu(\det g)\,\mu(\det h)^{-1}\,
+\operatorname{mod}_k(\det g)^{|B|/2}\,
+\operatorname{mod}_k(\det h)^{-|A|/2}\,
+\Phi(h^{-1}Yg).
 $$
 
-and then multiplying by the density
+Here $Y\in M_{B,A}(k)$, the product $h^{-1}Yg$ means: multiply on the left by $h^{-1}$ and on the right by $g$. The real powers of the normalized absolute values are regarded as positive real numbers and then embedded into $\mathbb C$. The determinants are those of the general linear matrices, hence are units of $k$, so the modulus factors are well defined.
+
+## Measurable structures and measures
+
+<!-- lean: GlobalTheory.SplitWeil.matrixMeasurableSpace -->
+For any index sets $I,J$ and any coefficient type $R$ with a measurable space, the matrix space $M_{I,J}(R)$ is given the product measurable structure under the identification of a matrix with a function $I\to J\to R$. Thus the measurable sets are generated by all coordinate projections. This measurable structure is defined for arbitrary index sets $I$ and $J$.
+
+<!-- lean: GlobalTheory.SplitWeil.volM -->
+Let $\nu$ be a measure on $k$. For finite index sets $I,J$, the matrix product measure $\nu^{\mathrm{mat}}_{I,J}$ on $M_{I,J}(k)$ is the product of copies of $\nu$ over all entries:
 
 $$
-g\longmapsto
-\operatorname{ENNReal.ofReal}\!\left(
-\operatorname{nabs}_k(\det g)^{-\# n}
-\right).
+\nu^{\mathrm{mat}}_{I,J}
+=
+\prod_{i\in I}\prod_{j\in J}\nu
 $$
 
-The exponent is the negative of the cardinality of $n$, regarded as a real number, and the density is an extended nonnegative real.
+under the identification $M_{I,J}(k)\cong k^{I\times J}$.
 
-## D16. `GlobalTheory.SplitWeil.ip`
-
-For the implicit field $k$ with measurable and Borel structures, an explicit measure $\nu$ on $k$, implicit finite types $m,n$, and explicit complex-valued functions $\Phi_1,\Phi_2:M_{m\times n}(k)\to\mathbb C$, the value `ip ν Φ₁ Φ₂` is the complex number
+<!-- lean: GlobalTheory.SplitWeil.IsUnitVol -->
+A measure $\nu$ on the additive group of $k$ is unit-volume if it is an additive Haar measure and
 
 $$
-\int_{M_{m\times n}(k)}
-\Phi_1(x)\,\overline{\Phi_2(x)}
-\,d(\operatorname{volM}\nu\,m\,n)(x),
+\nu(\mathcal O_k)=1.
 $$
 
-where $\overline{\,\cdot\,}$ is complex conjugation, represented by `starRingEnd ℂ`, and the integral is with respect to the product measure `volM ν m n`.
+Thus the valuation ring has measure one.
+
+<!-- lean: GlobalTheory.SplitWeil.IsSelfDual -->
+An additive Haar measure $\nu$ on $k$ is self-dual with respect to an additive character $\psi:k\to\mathbb T$ if, for every $f\in\mathcal S(k)$,
+
+$$
+\int_k \left(\int_k f(x)\psi(xy)\,d\nu(x)\right)d\nu(y)=f(0).
+$$
+
+Here $\psi(xy)$ is regarded as a complex number via $\mathbb T\subset\mathbb C$, and the same measure $\nu$ is used in both integrations.
+
+<!-- lean: GlobalTheory.SplitWeil.volGL -->
+For a nonarchimedean local field $k$, a measure $\nu$ on $k$, and a finite index set $L$, the determinant-weighted measure $\nu^{\mathrm{GL}}_L$ on $\operatorname{GL}_L(k)$ is defined as follows. First pull back the matrix product measure $\nu^{\mathrm{mat}}_{L,L}$ along the inclusion $\operatorname{GL}_L(k)\hookrightarrow M_{L,L}(k)$; denote this pullback by $\nu^{\mathrm{mat},*}_{L,L}$. Then multiply by the density
+
+$$
+g\longmapsto \operatorname{mod}_k(\det g)^{-|L|},
+$$
+
+interpreted as an extended nonnegative real density. Equivalently, for a function $F$ on $\operatorname{GL}_L(k)$,
+
+$$
+\int F\,d\nu^{\mathrm{GL}}_L
+=
+\int_{\operatorname{GL}_L(k)}
+F(g)\,\operatorname{mod}_k(\det g)^{-|L|}
+\,d\nu^{\mathrm{mat},*}_{L,L}(g).
+$$
+
+<!-- lean: GlobalTheory.SplitWeil.ip -->
+Finally, for finite index sets $I,J$, a measure $\nu$ on $k$, and complex-valued functions $\Phi_1,\Phi_2:M_{I,J}(k)\to\mathbb C$, the Hermitian pairing is
+
+$$
+\langle \Phi_1,\Phi_2\rangle_{\nu,I,J}
+=
+\int_{M_{I,J}(k)}
+\Phi_1(Z)\,\overline{\Phi_2(Z)}
+\,d\nu^{\mathrm{mat}}_{I,J}(Z).
+$$
+
+It is complex-valued.

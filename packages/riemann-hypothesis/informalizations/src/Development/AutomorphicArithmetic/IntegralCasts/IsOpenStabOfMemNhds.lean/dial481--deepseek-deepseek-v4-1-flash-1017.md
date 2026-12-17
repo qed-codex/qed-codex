@@ -1,65 +1,100 @@
 ---
 module: "src/Development/AutomorphicArithmetic/IntegralCasts/IsOpenStabOfMemNhds.lean"
-declarations: ["GlobalTheory.CuspRep.BlockIx", "GlobalTheory.CuspRep.nilM", "GlobalTheory.CuspRep.nilM_mul_self", "GlobalTheory.CuspRep.nilM_mul", "GlobalTheory.CuspRep.unip", "GlobalTheory.CuspRep.invT"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "1020dbb5fa5bfce742445b1d8a35ce8e276944736c3a369785808486cfee2972", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 8, "undecided": 2, "verified": 6, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The entire module is contained in a `noncomputable` section. Its declarations live in the namespace `GlobalTheory.CuspRep`, with `Matrix` opened. The complex numbers are denoted by $\mathbb C$, and $\mathbb C^\times$ denotes their multiplicative units. $GL(\operatorname{Fin} a,R)$ denotes the group of units of the matrix ring of square matrices indexed by $\operatorname{Fin} a$ over $R$.
+This development has two parts. First, for a cut $r$ in the matrix indices, it constructs square-zero matrices supported on the cross-block $i<r\le j$; adding such a matrix to the identity gives a unipotent unit. It also records the inverse-transpose automorphism of general linear groups and the operation of twisting a complex representation by a character. The main theorem is the stabilizer-openness criterion: for a representation of a topological group on a complex vector space, if the stabilizer of a vector is a neighborhood of the identity, then that stabilizer is open.
 
-For D2–D5, the ambient variables are an implicit natural number $a$ and an implicit commutative ring $R$ of type `Type`; each of D2–D5 also has an implicit natural number $r$. D1 has explicit natural parameters $a,r$. D6 has explicit parameters $a:\mathbb N$ and $R:\mathrm{Type}$ with $R$ a commutative ring. D7 and D8 have implicit $G,V:\mathrm{Type}$, with the group and complex-module structures stated in each declaration. All types $R,G,V$ and all types $BlockIx a r$ in this module lie in `Type` (Type 0), not in an arbitrary universe.
+<!-- lean: GlobalTheory.CuspRep.BlockIx -->
+**Definition 1 (Cross-block index set).** For natural numbers $a$ and $r$, let $B_{a,r}$ be the set of pairs $(i,j)$ with $i,j\in\{0,\ldots,a-1\}$ and $i<r\le j$. Equivalently, $B_{a,r}$ is the set of positions crossing the cut at $r$: rows $i<r$ and columns $j\ge r$.
 
-## D1. `GlobalTheory.CuspRep.BlockIx`
+<!-- lean: GlobalTheory.CuspRep.nilM -->
+**Definition 2 (Cross-block matrix).** Let $R$ be a commutative ring and let $c:B_{a,r}\to R$. Define the $a\times a$ matrix $M_c$ over $R$ by $(M_c)_{ij}=c(i,j)$ when $i<r\le j$, and $(M_c)_{ij}=0$ otherwise.
 
-For natural numbers $a$ and $r$, `BlockIx a r` is the subtype of $\operatorname{Fin} a \times \operatorname{Fin} a$ consisting of pairs $p=(i,j)$ such that the underlying natural number of $i$ is less than $r$, and $r$ is at most the underlying natural number of $j$. Thus an element is a pair $(i,j)$ together with a proof of $i.\mathrm{val}<r$ and $r\le j.\mathrm{val}$. There are no further assumptions on $a$ and $r$; in particular, the type may be empty.
+<!-- lean: GlobalTheory.CuspRep.nilM_mul_self -->
+**Lemma 1.** For every $c:B_{a,r}\to R$, one has $M_c^2=0$.
 
-## D2. `GlobalTheory.CuspRep.nilM`
+*Proof.* The $(i,j)$-entry of $M_c^2$ is the sum over $k$ of $(M_c)_{ik}(M_c)_{kj}$. The first factor is nonzero only if $i<r\le k$, while the second is nonzero only if $k<r\le j$. These two conditions cannot both hold, so every summand is zero. Hence $M_c^2=0$. $\square$
 
-Fix a natural number $a$, a commutative ring $R$, and a natural number $r$. Given an explicit function $x$ from `BlockIx a r` to $R$, `nilM x` is the square matrix indexed by $\operatorname{Fin} a$ over $R$ whose $(i,j)$-entry is $x$ applied to the block index $(i,j)$ with proof $i.\mathrm{val}<r$ and $r\le j.\mathrm{val}$ whenever that condition holds, and is $0$ otherwise. The parameters $a,R,r$ are implicit; the argument $x$ is explicit.
+<!-- lean: GlobalTheory.CuspRep.nilM_mul -->
+**Lemma 2.** For every $c,d:B_{a,r}\to R$, one has $M_cM_d=0$.
 
-## D3. `GlobalTheory.CuspRep.nilM_mul_self`
+*Proof.* The $(i,j)$-entry of $M_cM_d$ is the sum over $k$ of $(M_c)_{ik}(M_d)_{kj}$. The first factor is nonzero only if $i<r\le k$, and the second is nonzero only if $k<r\le j$. No $k$ satisfies both inequalities, so every summand is zero. Thus $M_cM_d=0$. $\square$
 
-With the same implicit $a,R$, for every implicit $r$ and explicit $x:\text{BlockIx }a r\to R$, the product matrix `nilM x * nilM x` is the zero matrix. Equivalently, `nilM x` is square-zero.
+<!-- lean: GlobalTheory.CuspRep.unip -->
+**Definition 3 (Unipotent matrix).** Let $GL_a(R)$ be the group of units of the matrix ring $\operatorname{Mat}_{a\times a}(R)$. For $u:B_{a,r}\to R$, define $U_u=I+M_u\in GL_a(R)$. Its inverse is $I-M_u$.
 
-In the proof, one extends by matrix extensionality and computes the $(i,j)$-entry of the product as the sum over $l\in \operatorname{Fin} a$ of $(\text{nilM }x)_{i,l}(\text{nilM }x)_{l,j}$. For each $l$, one splits into the cases $l.\mathrm{val}<r$ and its negation. If $l.\mathrm{val}<r$, then the first factor is zero because its defining condition would require $r\le l.\mathrm{val}$, which is impossible. If $l.\mathrm{val}\ge r$, then the second factor is zero because its defining condition requires $l.\mathrm{val}<r$. Hence every summand is zero, and the sum is zero.
-
-## D4. `GlobalTheory.CuspRep.nilM_mul`
-
-With the same implicit $a,R$, for every implicit $r$ and explicit $x,y:\text{BlockIx }a r\to R$, the product `nilM x * nilM y` is the zero matrix.
-
-The proof is the same entrywise argument as for D3. The $(i,j)$-entry of the product is the sum over $l\in \operatorname{Fin} a$. If $l.\mathrm{val}<r$, then the first factor $(\text{nilM }x)_{i,l}$ is zero because it would require $r\le l.\mathrm{val}$. If $l.\mathrm{val}\ge r$, then the second factor $(\text{nilM }y)_{l,j}$ is zero because it would require $l.\mathrm{val}<r$. Thus every summand is zero.
-
-## D5. `GlobalTheory.CuspRep.unip`
-
-With the same implicit $a,R$, for every implicit $r$ and explicit $x:\text{BlockIx }a r\to R$, `unip x` is an element of $GL(\operatorname{Fin} a,R)$. Its underlying matrix is the identity matrix plus `nilM x`, and its inverse is the identity matrix minus `nilM x`. Thus the matrix is $I+N$ with inverse $I-N$, where $N=\text{nilM }x$.
-
-The two inverse identities are checked using D3, which says $N^2=0$: $(I+N)(I-N)=I-N^2=I$ and $(I-N)(I+N)=I-N^2=I$. The proof uses distributivity of matrix multiplication over addition and subtraction together with `nilM_mul_self`.
-
-## D6. `GlobalTheory.CuspRep.invT`
-
-For an explicit natural number $a$ and an explicit commutative ring $R$ of type `Type`, `invT a R` is a monoid homomorphism from $GL(\operatorname{Fin} a,R)$ to itself. It is defined as the monoid homomorphism underlying the multiplicative equivalence `Reformulated.TransposeInverseTheory.transposeInv`, instantiated at $n=\operatorname{Fin} a$ and coefficient ring $R$. No additional formula or property of this map is introduced in this module.
-
-## D7. `GlobalTheory.CuspRep.twRep`
-
-Let $G$ be an implicit group of type `Type`, and let $V$ be an implicit complex vector space of type `Type`, with additive commutative group structure and $\mathbb C$-module structure. Let $\rho$ be an explicit complex representation of $G$ on $V$, and let $\chi:G\to \mathbb C^\times$ be an explicit multiplicative character. Then `twRep ρ χ` is a new complex representation of $G$ on $V$. For each $g\in G$, its underlying linear map is scalar multiplication by the complex number $\chi(g)$, composed with $\rho(g)$; equivalently, it sends $v\in V$ to $\chi(g)\cdot \rho(g)(v)$.
-
-The representation laws are proved as follows. For the identity, $\chi(1)=1$ and $\rho(1)$ is the identity linear map, so the scalar multiple is the identity. For multiplicativity, one uses that $\chi$ and $\rho$ are multiplicative, that the coercion $\mathbb C^\times\to\mathbb C$ respects multiplication, that scalar multiplication is central with respect to linear maps, and that $\mathbb C$ is commutative. These facts combine to show that the scalar multiple of $\rho(gh)$ equals the composite of the scalar multiples for $g$ and $h$.
-
-## D8. `GlobalTheory.CuspRep.isOpen_stab_of_mem_nhds`
-
-Let $G$ be an implicit group of type `Type` with a topology making it a topological group, and let $V$ be an implicit complex vector space of type `Type`. Let $\rho$ be an explicit monoid homomorphism from $G$ to the $\mathbb C$-linear endomorphisms of $V$, i.e. a complex representation, let $v\in V$, and let $h$ be the explicit hypothesis that the stabilizer set
+*Proof.* By Lemma 1, $M_u^2=0$. Therefore
 
 $$
-S=\{g\in G\mid \rho(g)(v)=v\}
+(I+M_u)(I-M_u)=I-M_u^2=I
 $$
 
-is a neighborhood of the identity $1\in G$. Then $S$ is open.
+and
 
-The proof is a direct application of the reference theorem `UpperTheory.Reformulated.B.IsOpenStabilizer.isOpen_stab_of_mem_nhds` to the same representation $\rho$, vector $v$, and hypothesis $h$. No additional argument or transformation is made.
+$$
+(I-M_u)(I+M_u)=I-M_u^2=I.
+$$
+
+Thus $I+M_u$ is a unit with inverse $I-M_u$. $\square$
+
+<!-- lean: GlobalTheory.CuspRep.invT -->
+**Definition 4 (Inverse-transpose homomorphism).** For each natural $a$ and commutative ring $R$, define $\iota_{a,R}:GL_a(R)\to GL_a(R)$ by $\iota_{a,R}(x)=(x^{-1})^T$. This is the group homomorphism underlying the inverse-transpose automorphism.
+
+*Proof.* For $x,y\in GL_a(R)$,
+
+$$
+\iota_{a,R}(xy)=((xy)^{-1})^T=(y^{-1}x^{-1})^T=(x^{-1})^T(y^{-1})^T=\iota_{a,R}(x)\iota_{a,R}(y),
+$$
+
+using that both inversion and transposition reverse the order of multiplication. Also $\iota_{a,R}(1)=1$. Hence $\iota_{a,R}$ is a group homomorphism. $\square$
+
+<!-- lean: GlobalTheory.CuspRep.twRep -->
+**Definition 5 (Character twist of a representation).** Let $G$ be a group, let $V$ be a complex vector space, let $\rho:G\to\operatorname{End}_{\mathbb C}(V)$ be a representation, and let $\chi:G\to\mathbb{C}^\times$ be a character. Define $\rho_\chi(g)=\chi(g)\rho(g)$ for $g\in G$, where the scalar $\chi(g)$ multiplies the linear endomorphism $\rho(g)$.
+
+*Proof.* For $g,h\in G$ and $w\in V$,
+
+$$
+\rho_\chi(gh)w=\chi(gh)\rho(gh)w=\chi(g)\chi(h)\rho(g)\rho(h)w.
+$$
+
+Since complex scalars commute with all linear maps, this equals
+
+$$
+\chi(g)\rho(g)\bigl(\chi(h)\rho(h)w\bigr)=\rho_\chi(g)\rho_\chi(h)w.
+$$
+
+Also, if $e_G$ is the identity of $G$, then
+
+$$
+\rho_\chi(e_G)w=\chi(e_G)\rho(e_G)w=w.
+$$
+
+Thus $\rho_\chi$ is a representation. $\square$
+
+<!-- lean: GlobalTheory.CuspRep.isOpen_stab_of_mem_nhds -->
+**Theorem 1 (Stabilizer openness criterion).** Let $H$ be a topological group, let $W$ be a complex vector space, and let $\sigma:H\to\operatorname{End}_{\mathbb C}(W)$ be a representation. Fix $v\in W$ and set $S=\{h\in H:\sigma(h)v=v\}$. If $S$ is a neighborhood of the identity in $H$, then $S$ is open.
+
+*Proof.* The set $S$ is a subgroup. It contains the identity $e$. If $h_1,h_2\in S$, then
+
+$$
+\sigma(h_1h_2)v=\sigma(h_1)\sigma(h_2)v=v,
+$$
+
+so $h_1h_2\in S$. If $h\in S$, then
+
+$$
+v=\sigma(h^{-1}h)v=\sigma(h^{-1})\sigma(h)v=\sigma(h^{-1})v,
+$$
+
+so $h^{-1}\in S$.
+
+Suppose $S$ is a neighborhood of $e$. For $s\in S$, the left translation $L_s(x)=sx$ is a homeomorphism of $H$, using the topological group structure. Since $s\in S$ and $S$ is a subgroup, $L_s(S)=sS=S$. Therefore $S=L_s(S)$ is a neighborhood of $s$. As $s\in S$ was arbitrary, $S$ is open. $\square$

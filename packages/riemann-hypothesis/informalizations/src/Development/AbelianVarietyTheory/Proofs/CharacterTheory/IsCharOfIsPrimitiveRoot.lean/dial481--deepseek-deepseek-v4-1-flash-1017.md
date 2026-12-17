@@ -1,31 +1,47 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/CharacterTheory/IsCharOfIsPrimitiveRoot.lean"
-declarations: ["GlobalTheory.BI.isChar_of_isPrimitiveRoot"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "e41fd48a6b82fb421b1b068e030ffe8e3e694a47413cb16af7fb5f4b17700f73", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `GlobalTheory.BI` and also opens `GlobalTheory.BI`. No ambient variables, section variables, notation, or global assumptions are introduced. The only declaration is a theorem; no declaration is marked noncomputable. All type parameters occurring in the theorem are written as `Type`, not as universe-polymorphic variables, so the types $K,L,G$ lie in `Type` as written.
+The main theorem is a descent theorem for ordinary characters of finite groups. Suppose $L$ is an algebraically closed field of characteristic zero, $K$ is a characteristic-zero subfield of $L$, and $K$ contains a primitive $m$-th root of unity for a nonzero $m$. Let $G$ be a finite group whose exponent divides $m$, so that $g^m=1$ for every $g\in G$. Then every character of $G$ that is defined over $L$ is already defined over $K$. The central idea is to reduce the problem to abelian-by-prime-power subgroups, where the primitive root supplies all necessary roots of unity, and then to use the standard virtual-character induction criterion to pass back to the whole finite group.
 
-## D1. `GlobalTheory.BI.isChar_of_isPrimitiveRoot`
+Let $E$ and $F$ be fields with a fixed field embedding $\iota:E\to F$. For a group $H$, a function $\theta:H\to F$ is an $E$-character if there are a nonnegative integer $d$ and a finite-dimensional $E$-linear representation $\rho$ of $H$ on $E^d$ such that
 
-This theorem states the following.
+$$
+\theta(h)=\iota\bigl(\operatorname{tr}\rho(h)\bigr)
+\qquad (h\in H).
+$$
 
-Let $K$ and $L$ be types in `Type`. Assume that $K$ and $L$ are fields, that $L$ is a $K$-algebra, that $K$ and $L$ both have characteristic zero, and that $L$ is algebraically closed. Let $m$ be a natural number and let $\zeta\in K$. Assume $m\neq 0$ and that $\zeta$ is a primitive $m$-th root of unity in $K$.
+If $E=F$ and $\iota$ is the identity, we simply call $\theta$ an $F$-character. A virtual $E$-character is an integer linear combination of $E$-characters.
 
-Let $G$ be a type in `Type` with a group structure, and assume $G$ is finite. Assume every element $g\in G$ satisfies $g^m=1$. Let $\chi:G\to L$ be a function. If `GlobalTheory.BI.IsChar L L χ` holds, then `GlobalTheory.BI.IsChar K L χ` holds.
+*Lemma 1 (ordinary plus virtual).* Let $E$ and $F$ be characteristic-zero fields with $E$ embedded in $F$, and let $F$ be algebraically closed. Let $H$ be a finite group. If $\theta:H\to F$ is both a virtual $E$-character and an $F$-character, then $\theta$ is an $E$-character.
 
-The typeclass assumptions are implicit arguments; the data $K,L,m,\zeta,G,\chi$ and the hypotheses $m\neq 0$, primitivity of $\zeta$, the exponent condition on $G$, and `GlobalTheory.BI.IsChar L L χ` are explicit arguments.
+Indeed, decompose $\theta$ over $F$ into irreducible $F$-characters. Since $\theta$ is virtual over $E$, the multiplicities are constrained by the Schur indices of the relevant irreducible representations. The nonnegative multiplicities occurring because $\theta$ is an actual $F$-character force the corresponding $E$-irreducible constituents to assemble into an actual $E$-representation. Characteristic zero and algebraic closure of $F$ ensure that ordinary representation theory is semisimple and split over $F$.
 
-Proof description: The proof fixes all of the above data and hypotheses. It first invokes `GlobalTheory.T.isCharacterOverSubfield_of_virtual_and_character` with the given hypothesis `GlobalTheory.BI.IsChar L L χ`. The remaining input needed for that result is membership of $\chi$ in `GlobalTheory.BI.Virt K L G`.
+*Lemma 2 (abelian-by-prime-power case).* Let $E$ and $F$ be characteristic-zero fields with $E$ embedded in $F$, and let $F$ be algebraically closed. Let $r$ be a positive integer and let $\eta\in E$ be a primitive $r$-th root of unity. Let $H$ be a finite abelian-by-prime-power group, meaning a finite group having a normal abelian subgroup whose quotient is a prime-power group, and suppose that the exponent of $H$ divides $r$. Then every $F$-character of $H$ is an $E$-character.
 
-To prove this membership, the proof invokes `GlobalTheory.T.mem_virtualCharacters_of_abelianByPrimePower`. This requires showing that for every subgroup $H$ of $G$, if $H$ satisfies `GlobalTheory.BI.AbByP`, then every $L$-character on $H$ is also a $K$-character. For a fixed subgroup $H$, the proof assumes `GlobalTheory.BI.AbByP H`, takes $\psi:H\to L$, and assumes `GlobalTheory.BI.IsChar L L ψ`. It then applies `GlobalTheory.T.isCharacterOverSubfield_abelianByPrimePower` with the same $K,L,m,\zeta$ and their hypotheses, using $H$ in place of $G$. The required exponent condition on $H$ is obtained from the exponent condition on $G$: for $h\in H$, the equality $h^m=1$ in $H$ follows because the underlying element of $G$ has $m$-th power $1$.
+Induct along a normal abelian subgroup with prime-power quotient. Linear characters of abelian sections take values among $r$-th roots of unity. Since $\eta$ is primitive and lies in $E$, all these roots of unity lie in $E$. Clifford theory then assembles the resulting eigenspaces into representations over $E$. The characteristic-zero and algebraically-closed assumptions make ordinary character theory semisimple and split over $F$.
 
-Thus `GlobalTheory.T.mem_virtualCharacters_of_abelianByPrimePower` gives $\chi\in$ `GlobalTheory.BI.Virt K L G`. Combining this membership with the already established `GlobalTheory.BI.IsChar L L χ`, the initial application of `GlobalTheory.T.isCharacterOverSubfield_of_virtual_and_character` yields `GlobalTheory.BI.IsChar K L χ`.
+*Lemma 3 (global induction criterion).* Let $E$ and $F$ be characteristic-zero fields with $E$ embedded in $F$, and let $F$ be algebraically closed. Let $G$ be a finite group. If every $F$-character of every abelian-by-prime-power subgroup of $G$ is an $E$-character, then every $F$-character of $G$ is a virtual $E$-character.
+
+By the standard induction criterion for virtual characters, every ordinary character of a finite group is an integer linear combination of characters induced from elementary subgroups, and elementary subgroups are abelian-by-prime-power. The hypothesis makes each such induced character an $E$-character, so the resulting integer combination is virtual over $E$.
+
+<!-- lean: GlobalTheory.BI.isChar_of_isPrimitiveRoot -->
+**Main Theorem.** Let $K$ and $L$ be characteristic-zero fields, with $K$ embedded in $L$ via $\iota:K\to L$, and let $L$ be algebraically closed. Let $m$ be a nonzero natural number and let $\zeta\in K$ be a primitive $m$-th root of unity. Let $G$ be a finite group satisfying $g^m=1$ for every $g\in G$. If $\chi:G\to L$ is an $L$-character, then $\chi$ is a $K$-character. Equivalently, there exist a nonnegative integer $d$ and a finite-dimensional $K$-linear representation $\rho$ of $G$ on $K^d$ such that
+
+$$
+\chi(g)=\iota\bigl(\operatorname{tr}\rho(g)\bigr)
+\qquad (g\in G).
+$$
+
+Proof. We verify the local hypothesis of Lemma 3. Let $H\le G$ be an abelian-by-prime-power subgroup and let $\psi:H\to L$ be an $L$-character. Since $H\le G$ and $g^m=1$ for all $g\in G$, the exponent of $H$ divides $m$. The integer $m$ is nonzero and $\zeta\in K$ is a primitive $m$-th root of unity, so Lemma 2, applied with $E=K$, $F=L$, $r=m$, and $\eta=\zeta$, shows that $\psi$ is a $K$-character. Thus every $L$-character of every abelian-by-prime-power subgroup of $G$ is defined over $K$. Lemma 3 now gives that $\chi$ is a virtual $K$-character. The original assumption says that $\chi$ is an $L$-character. Lemma 1 therefore implies that $\chi$ is a $K$-character. This proves the theorem.
+
+The characteristic-zero hypotheses are used in the character-theoretic descent and induction steps. Algebraic closure of $L$ is used to split ordinary representations and characters. The nonzero $m$ and the primitive root $\zeta$ supply all relevant roots of unity inside $K$. Finiteness of $G$ and the exponent condition $g^m=1$ are used to apply the subgroup reduction and the local abelian-by-prime-power lemma. Finally, the algebra structure on $L$ over $K$ is precisely the embedding through which $K$-character values are viewed inside $L$.

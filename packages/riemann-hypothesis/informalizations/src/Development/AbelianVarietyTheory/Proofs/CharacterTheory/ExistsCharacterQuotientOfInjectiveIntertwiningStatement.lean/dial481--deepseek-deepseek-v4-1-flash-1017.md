@@ -1,42 +1,105 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/CharacterTheory/ExistsCharacterQuotientOfInjectiveIntertwiningStatement.lean"
-declarations: ["GlobalTheory.T.exists_character_quotient_of_injective_intertwining"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "912391997ecda161686b5263f574931813be25f1fac5aa9774a6113bace41643", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module contains a single theorem, placed at the root-level name `GlobalTheory.T.exists_character_quotient_of_injective_intertwining`. It opens the namespace `GlobalTheory.BI`, so the predicate `IsChar` appearing in the statement is `GlobalTheory.BI.IsChar`. No new notation, variables, or definitions are introduced globally.
+## Overview
 
-All type parameters in the theorem lie in `Type`; the theorem is not stated with arbitrary universe parameters. The ambient data are: fields $K$ and $L$, an algebra structure from $K$ to $L$, a group $G$, finite-dimensional $K$-vector spaces $V$ and $W$ (additive commutative groups with $K$-module structures), representations $\rho$ of $G$ on $V$ and $\sigma$ of $G$ on $W$, and an intertwining map $f$ for the pair $(\sigma,\rho)$. The parameters $K,L,G,V,W,\rho,\sigma,f$ are explicit; the field, algebra, group, module, and finite-dimensionality assumptions are typeclass arguments.
+The module proves a character-theoretic consequence of an injective equivariant linear map between finite-dimensional representations over a field. The central idea is to regard the source representation as a subrepresentation of the target and pass to the quotient representation. The resulting quotient character explains the difference between the two original characters after scalar extension to a larger field. No external sources are cited in the module.
 
-There are no definitions, structures, or instances in this module, and no noncomputability annotation is attached to the theorem.
+## Definitions
 
-## D1. `GlobalTheory.T.exists_character_quotient_of_injective_intertwining`
-
-For every choice of $K,L,G,V,W,\rho,\sigma,f$ as above, if the underlying function of the intertwining map
+Let $K$ be a field. For a finite-dimensional $K$-vector space $V$ and a representation $\rho:G\to \mathrm{GL}_K(V)$ of a group $G$, its character is the function
 
 $$
-f : \operatorname{Representation.IntertwiningMap}(\sigma,\rho)
+\chi_\rho:G\to K,\qquad \chi_\rho(g)=\operatorname{tr}_K(\rho(g)).
 $$
 
-is injective, then there exists a function $c : G \to L$ such that:
-
-1. $c$ satisfies `GlobalTheory.BI.IsChar K L c`;
-2. for every $g \in G$,
+Let $L$ be a field equipped with a $K$-algebra structure, with algebra map $\iota:K\to L$. A function $\phi:G\to L$ is called an extended character if there exist an integer $n\ge 0$ and a $K$-linear representation $\tau:G\to \mathrm{GL}_K(K^n)$ such that
 
 $$
-(\operatorname{algebraMap}_{K,L})(\rho.\mathrm{character}(g))
-=
-(\operatorname{algebraMap}_{K,L})(\sigma.\mathrm{character}(g)) + c(g).
+\phi(g)=\iota\bigl(\operatorname{tr}_K(\tau(g))\bigr)
 $$
 
-Here $\rho.\mathrm{character}$ and $\sigma.\mathrm{character}$ are the characters of the two representations, and the addition and equality take place in $L$.
+for every $g\in G$. Thus an extended character is the scalar extension to $L$ of the character of some finite-dimensional $K$-representation.
 
-The proof is a direct application of the reference theorem `GlobalTheory.BI.exists_isChar_eq_add_of_injective`. The hypotheses of that theorem match the present theorem exactly: the same fields, algebra, group, finite-dimensional modules, representations, intertwining map, and injectivity assumption. Applying that earlier result immediately yields the required function $c$ with the stated `IsChar` property and character identity. No further constructions or additional lemmas are used.
+## Theorem
+
+<!-- lean: GlobalTheory.T.exists_character_quotient_of_injective_intertwining -->
+Let $K$ and $L$ be fields, let $\iota:K\to L$ be the algebra map making $L$ a $K$-algebra, and let $G$ be a group. Let $V$ and $W$ be finite-dimensional $K$-vector spaces, and let
+
+$$
+\rho:G\to \mathrm{GL}_K(V),\qquad \sigma:G\to \mathrm{GL}_K(W)
+$$
+
+be $K$-linear representations. Let $f:W\to V$ be a $K$-linear intertwining map, meaning
+
+$$
+f(\sigma(g)w)=\rho(g)f(w)
+$$
+
+for all $g\in G$ and $w\in W$. If $f$ is injective, then there exists a function $c:G\to L$ such that $c$ is an extended character and, for every $g\in G$,
+
+$$
+\iota(\chi_\rho(g))=\iota(\chi_\sigma(g))+c(g).
+$$
+
+## Proof
+
+Let $U=f(W)\subseteq V$. Since $f$ is injective, it gives a linear isomorphism $W\cong U$. The intertwining property shows that $U$ is invariant under $\rho$: for $w\in W$ and $g\in G$,
+
+$$
+\rho(g)f(w)=f(\sigma(g)w)\in U.
+$$
+
+Under the identification $W\cong U$, the restriction of $\rho$ to $U$ corresponds to $\sigma$. Hence
+
+$$
+\operatorname{tr}_K(\rho(g)|_U)=\chi_\sigma(g)
+$$
+
+for every $g\in G$. This is where injectivity of $f$ and the intertwining property are used.
+
+Form the quotient vector space $Q=V/U$. Because $U$ is $\rho$-invariant, the formula
+
+$$
+\bar\rho(g)(v+U)=\rho(g)v+U
+$$
+
+is well defined and gives a representation $\bar\rho:G\to \mathrm{GL}_K(Q)$. Since $V$ is finite-dimensional, $Q$ is finite-dimensional. For each $g\in G$, choose a basis of $U$ and extend it to a basis of $V$. In this basis the matrix of $\rho(g)$ is block upper triangular, with diagonal blocks representing $\rho(g)|_U$ and $\bar\rho(g)$. Therefore
+
+$$
+\chi_\rho(g)
+=\operatorname{tr}_K(\rho(g)|_U)+\operatorname{tr}_K(\bar\rho(g))
+=\chi_\sigma(g)+\operatorname{tr}_K(\bar\rho(g)).
+$$
+
+This uses finite-dimensionality of $W$ and $V$ to make the traces and the quotient finite-dimensional.
+
+Define
+
+$$
+c(g)=\iota\bigl(\operatorname{tr}_K(\bar\rho(g))\bigr)
+$$
+
+for $g\in G$. Since $Q$ is finite-dimensional, choose $n=\dim_K Q$ and a $K$-linear isomorphism $Q\cong K^n$. Transporting $\bar\rho$ across this isomorphism gives a representation $\tau:G\to \mathrm{GL}_K(K^n)$ with
+
+$$
+c(g)=\iota\bigl(\operatorname{tr}_K(\tau(g))\bigr)
+$$
+
+for all $g\in G$. Thus $c$ is an extended character. Applying the algebra map $\iota$ to the trace identity above yields
+
+$$
+\iota(\chi_\rho(g))=\iota(\chi_\sigma(g))+c(g)
+$$
+
+for every $g\in G$, as required.

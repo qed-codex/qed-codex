@@ -1,57 +1,45 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/CharacterTheory/IrreducibleCharacterLinearOrInducedAbelianByPrimStatement.lean"
-declarations: ["GlobalTheory.T.irreducibleCharacter_linear_or_induced_abelianByPrimePower"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "6373545891fc5e7ce2435aa054789f8fad799a78abdf64a4cf5954c91046c761", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module opens the namespace `GlobalTheory.BI`, so unqualified names in the declaration refer to that namespace. The single theorem is placed in the namespace `GlobalTheory.T` with full name `GlobalTheory.T.irreducibleCharacter_linear_or_induced_abelianByPrimePower`. There are no ambient variables: all parameters are bound in the theorem. The types $L$ and $G$ are explicitly types in universe $0$ (`Type`), not arbitrary universe variables. The declaration is not marked noncomputable. For elaboration only, a large heartbeat limit is set for the declaration; this has no mathematical content.
+**Overview.** The main result is an inclusive linear-or-induced alternative for irreducible characters of finite groups that are abelian-by-prime-power. Over an algebraically closed field of characteristic zero, every irreducible character of such a group satisfies the following inclusive disjunction: it is a one-dimensional character, equivalently a homomorphism into the multiplicative group of the field, or it is induced from a character of a proper subgroup. The proof in the module is a direct specialization of the corresponding established character-theoretic induction theorem.
 
-## D1. `GlobalTheory.T.irreducibleCharacter_linear_or_induced_abelianByPrimePower`
+**Definitions and terminology.** Let $L$ be a field and $G$ a finite group. A finite-dimensional representation $\rho$ of $G$ over $L$ has a character $g\mapsto \operatorname{Tr}(\rho(g))\in L$. A function $\chi:G\to L$ is an irreducible character over $L$ if it is the character of a finite-dimensional irreducible representation of $G$ over $L$. A linear character is a group homomorphism $\lambda:G\to L^\times$, viewed as an $L$-valued function on $G$.
 
-The theorem is universally quantified, in order, over:
+A finite group $G$ is abelian-by-prime-power if there exist a prime $p$ and a normal abelian subgroup $A\trianglelefteq G$ such that for every $g\in G$ there is some natural number $k$ with $g^{p^k}\in A$. Equivalently, $A$ is normal and abelian, and every element of $G$ has some $p^k$-th power lying in $A$.
 
-- a type $L$ with a field structure, characteristic zero, and algebraic closure;
-- a type $G$ with a group structure and finiteness;
-- a function $\chi : G \to L$;
-- a proof of `GlobalTheory.BI.AbByP G`;
-- a proof of `GlobalTheory.BI.IsIrrChar L L χ`.
-
-Under these hypotheses, the conclusion is the following disjunction.
-
-Either there exists a group homomorphism
+For a subgroup $H\le G$ and a function $\theta:H\to L$, the induced function $\operatorname{Ind}_H^G\theta:G\to L$ is defined by
 
 $$
-\lambda : G \to L^\times
+(\operatorname{Ind}_H^G\theta)(g)
+=
+\frac{1}{|H|}
+\sum_{x\in G}
+\theta^\circ(x^{-1}gx),
 $$
 
-such that for every $g \in G$,
+where $\theta^\circ(y)=\theta(y)$ if $y\in H$, and $\theta^\circ(y)=0$ otherwise. When $L$ has characteristic zero, the positive integer $|H|$ is invertible in $L$.
+
+<!-- lean: GlobalTheory.T.irreducibleCharacter_linear_or_induced_abelianByPrimePower -->
+**Theorem.** Let $L$ be an algebraically closed field of characteristic zero, let $G$ be a finite group, and let $\chi:G\to L$ be an irreducible character over $L$. Assume that $G$ is abelian-by-prime-power. Then the following inclusive disjunction holds:
+
+1. There exists a linear character $\lambda:G\to L^\times$ such that $\chi(g)=\lambda(g)$ for every $g\in G$.
+
+2. There exist a proper subgroup $H<G$ and a character $\theta:H\to L$ of some finite-dimensional representation of $H$ such that
 
 $$
-\chi(g) = \lambda(g)
+\chi=\operatorname{Ind}_H^G\theta.
 $$
 
-where $\lambda(g)$ is regarded as an element of $L$ via the natural coercion from units to the field.
+In the second alternative, no further restriction is placed on the proper subgroup $H$ or on the character $\theta$ beyond $\theta$ being the character of a finite-dimensional representation of $H$.
 
-Or there exists a subgroup $T \le G$ with $T \ne \top$, and there exists a function
-
-$$
-\psi : T \to L
-$$
-
-such that $\psi$ satisfies `GlobalTheory.BI.IsChar L L`, and
-
-$$
-\chi = \operatorname{ind}_T \psi,
-$$
-
-where $\operatorname{ind}_T \psi$ is `GlobalTheory.BI.ind T ψ`, viewed as a function $G \to L$.
-
-The proof is a direct application of the earlier theorem `GlobalTheory.BI.irrChar_linear_or_induced`, whose statement has the same conclusion and the same hypotheses. The tactic first tries to close the goal by exactly applying this earlier theorem, with explicit arguments if necessary; otherwise it introduces all quantified variables and the two hypotheses and applies the same theorem, discharging the remaining assumptions by hypothesis. No other mathematical argument or earlier result is used.
+**Proof.** The proof is a direct application of the established character-theoretic theorem which gives the same inclusive linear-or-induced disjunction for finite abelian-by-prime-power groups over an algebraically closed field of characteristic zero. That theorem is applied to the field $L$, the finite group $G$, and the irreducible character $\chi$. Its hypotheses are satisfied: $L$ is a field of characteristic zero and is algebraically closed, $G$ is finite, $\chi$ is irreducible, and $G$ is abelian-by-prime-power. Its conclusion is exactly the stated inclusive disjunction. Characteristic zero is also what makes the normalization by $|H|$ in the induced-character formula valid.

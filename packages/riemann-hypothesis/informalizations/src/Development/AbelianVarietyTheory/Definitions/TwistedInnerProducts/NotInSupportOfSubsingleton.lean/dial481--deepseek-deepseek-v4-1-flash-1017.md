@@ -1,356 +1,263 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Definitions/TwistedInnerProducts/NotInSupportOfSubsingleton.lean"
-declarations: ["GlobalTheory.SmGL.Model.inSupport_detRep_iff", "GlobalTheory.SmGL.Model.inSupport_one_iff", "GlobalTheory.SmGL.Model.not_inSupport_zero", "GlobalTheory.SmGL.Model.not_inSupport_of_subsingleton", "GlobalTheory.SmGL.Model.jhMult_ofChar_ne", "GlobalTheory.SmGL.Model.completion", "GlobalTheory.SmGL.Model.isCuspSupport_detRep", "GlobalTheory.SmGL.Model.hasSatake_one_unique"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "116713da672c195bea8c6437b07861e8a2dfcbb717911d29a56a98ebc3f98514", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 15, "undecided": 7, "verified": 8, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a noncomputable section in the namespace `GlobalTheory.SmGL.Model`. It uses names from `GlobalTheory.PRep`, `GlobalTheory.SplitWeil`, `ValuativeRel`, and `Matrix`. All definitions in the module are noncomputable.
+## Overview
 
-Throughout, the following data are fixed. All types are taken in Lean’s `Type` as written; no declaration imposes a higher-universe restriction.
+The central results of this module compute Jacquet modules and supports for determinant characters of general linear groups over a nonarchimedean local field. The main tool is an elementary form of Jacquet reciprocity: evaluation at the identity gives a natural bijection between intertwining maps from a smooth representation into a normalized parabolic induction and intertwining maps from its Jacquet module to the inducing Levi representation. Once this is available, determinant representations become completely explicit, because they are one-dimensional and their Jacquet modules are one-dimensional characters. From this one obtains the full support of a determinant representation, the cuspidal support of a determinant representation, the vanishing of support for cuspidal representations in rank at least two, and the uniqueness of the Satake parameter for spherical representations of $GL_1$. The module also gives a concrete completion example for $GL_2$ over a number field.
 
-- A type $k$ with a field structure, a valuative relation, a topology, and the structure of a nonarchimedean local field.
-- A type $\alpha$ with a finite type structure and a linear order.
-- A type $n$ with a finite type structure and decidable equality.
-- A family $m : \alpha \to \mathrm{Type}$ such that for every $a : \alpha$, the type $m(a)$ is finite and has decidable equality.
-- Complex vector spaces $V$ and $W$.
+## Setting and notation
 
-We write $GL_n(k)$ for the general linear group of $n$ over $k$, and $GL(m_a,k)$ for the general linear group of the block $m(a)$. The Levi subgroup $Levi(k,m)$ is the product over $a : \alpha$ of $GL(m_a,k)$. The notation used below includes $\operatorname{parInd}$, $\operatorname{jac}$, $\operatorname{unipRad}$, $\operatorname{detRep}$, $\operatorname{modulus}$, $\operatorname{leviTorus}$, $\operatorname{diagT}$, $\operatorname{absPow}$, and $\operatorname{InSupport}$, as provided by the surrounding development.
-
-## D1. `GlobalTheory.SmGL.Model.evalOne`
-
-Let $e$ be an equivalence from the sigma type $\sum_{a:\alpha} m(a)$ to $n$. Let $\pi$ be a complex representation of $GL_n(k)$ on $V$, and let $\rho$ be a complex representation of $Levi(k,m)$ on $W$. The definition takes an intertwining map
+Let $K$ be a nonarchimedean local field, with ring of integers $\mathcal O_K$, residue cardinality
 
 $$
-f : \pi \longrightarrow \operatorname{parInd}(e,\rho)
+q_K=\#(\mathcal O_K/\mathfrak m_K),
 $$
 
-and returns an intertwining map
+normalized absolute value $\lvert x\rvert_K$, and normalized valuation exponent $\operatorname{ord}_K\colon K^\times\to\mathbb Z$, so that a uniformizer has order $1$ and absolute value $q_K^{-1}$.
+
+For a finite set $X$, write $G_X=GL_X(K)$. A standard parabolic is described by a finite ordered set $A$ of blocks and finite sets $B_a$, together with an equivalence
 
 $$
-\operatorname{evalOne}(e,f) : \operatorname{jac}(e,\pi) \longrightarrow \rho .
+\varepsilon\colon \coprod_{a\in A}B_a\;\cong\;X.
 $$
 
-The parameter $e$ is explicit; $\pi$ and $\rho$ are implicit; $f$ is explicit.
-
-On the quotient defining $\operatorname{jac}(e,\pi)$, namely the quotient of $V$ by the twisted kernel of $\pi$ with respect to $\operatorname{unipRad}(k,e)$ and the trivial character, the underlying linear map sends the class of $v : V$ to the value of $f(v)$ at the identity element of $GL_n(k)$:
+The corresponding Levi subgroup is
 
 $$
-[v] \longmapsto (f v)(1).
+L_\varepsilon=\prod_{a\in A}GL_{B_a}(K),
 $$
 
-This is well defined because the twisted kernel is spanned by elements of the form $\pi(u)v-v$ with $u\in \operatorname{unipRad}(k,e)$, and the parabolic induction law together with the fact that the Levi projection is trivial on the unipotent radical makes the value at the identity vanish on such differences. The resulting map is intertwining for the Levi action: for $g : Levi(k,m)$,
+and the corresponding unipotent radical is denoted $U_\varepsilon$. The block-diagonal embedding $L_\varepsilon\hookrightarrow G_X$ is denoted $\iota_\varepsilon$.
+
+All representations below are complex representations. A representation is smooth if every vector has open stabilizer. For a representation $\Pi$ of $G_X$ on $V$, the Jacquet module
 
 $$
-\operatorname{evalOne}(e,f)\bigl(\operatorname{jac}(e,\pi)(g)[v]\bigr)
+\operatorname{Jac}_\varepsilon(\Pi)
+$$
+
+is the quotient of $V$ by the span of all vectors $\Pi(u)v-v$ with $u\in U_\varepsilon$. For a representation $\Sigma$ of $L_\varepsilon$, the normalized parabolic induction
+
+$$
+\operatorname{Ind}_\varepsilon(\Sigma)
+$$
+
+is the smooth part of the induced representation twisted by the square root of the modulus character of the parabolic.
+
+The determinant representation attached to a character $\chi\colon K^\times\to\mathbb C^\times$ is
+
+$$
+\Delta_{X,\chi}(g)=\chi(\det g)
+$$
+
+on $\mathbb C$. When $X=\{1,\dots,M\}$, we write $\Delta_{M,\chi}$. The modulus character of the parabolic associated to $\varepsilon\colon \coprod_{a\in A}B_a\cong X$ is the map $\delta_\varepsilon\colon L_\varepsilon\to\mathbb R_{>0}$ defined by
+
+$$
+\delta_\varepsilon(g)=\prod_{a\in A}\lvert\det(g_a)\rvert_K^{\,m_a},
+\qquad
+m_a=\sum_{b>a}\lvert B_b\rvert-\sum_{b<a}\lvert B_b\rvert.
+$$
+
+The Levi determinant character attached to $\varepsilon$ and $\chi$ is
+
+$$
+\operatorname{detLevi}_{\varepsilon,\chi}(g)
 =
-\rho(g)\bigl(\operatorname{evalOne}(e,f)[v]\bigr).
+\chi\bigl(\det(\iota_\varepsilon(g))\bigr)\,
+\delta_\varepsilon(g)^{-1/2}.
 $$
 
-This follows from the parabolic induction law applied to the parabolic element $\operatorname{leviEmb}(g)$, together with the identity $\operatorname{leviProj}(\operatorname{leviEmb}(g))=g$ and the normalization by $\operatorname{deltaHalf}$.
-
-## D2. `GlobalTheory.SmGL.Model.evalOne_bijective`
-
-Let $e$ be an equivalence as above, let $\pi$ be a complex representation of $GL_n(k)$ on $V$, assume $\pi$ is smooth, and let $\rho$ be a complex representation of $Levi(k,m)$ on $W$. Then
+For a character $\psi\colon K^\times\to\mathbb C^\times$, we say that $\psi$ lies in the support of a representation $\Pi$ of $G_X$ if there exist parabolic data $\varepsilon\colon\coprod_{a\in A}B_a\cong X$, an index $a_0$ with $\lvert B_{a_0}\rvert=1$, and an irreducible representation $\Xi$ of $L_\varepsilon$ on a complex vector space $Y$ such that $\Xi$ is a subquotient of $\operatorname{Jac}_\varepsilon(\Pi)$ and, on the $a_0$-th $GL_1(K)$-factor (with $\iota_{a_0}\colon GL_{B_{a_0}}(K)\hookrightarrow L_\varepsilon$ denoting the inclusion of the $a_0$-th factor),
 
 $$
-\operatorname{evalOne}(e) :
-\operatorname{IntertwiningMap}\bigl(\pi,\operatorname{parInd}(e,\rho)\bigr)
+\Xi(\iota_{a_0}(g))y=\psi(\det g)y
+\qquad
+(g\in GL_{B_{a_0}}(K),\ y\in Y).
+$$
+
+The support of $\Pi$ is written $\operatorname{Supp}(\Pi)$.
+
+A representation $\Pi$ of $G_X$ is cuspidal if it is smooth and for every parabolic data $\varepsilon$ with $U_\varepsilon\neq \{1\}$, the Jacquet module $\operatorname{Jac}_\varepsilon(\Pi)$ is the zero vector space. A cuspidal support of an irreducible representation $\Pi$ is data consisting of positive integers $d_a$, irreducible cuspidal representations $\Upsilon_a$ of $GL_{d_a}(K)$, and an equivalence $\varepsilon\colon\coprod_a \{1,\dots,d_a\}\cong X$ such that $\Pi$ is a subquotient of the normalized parabolic product of the $\Upsilon_a$.
+
+A representation of $G_X$ is spherical if it has a nonzero vector fixed by $GL_X(\mathcal O_K)$. For $\alpha\in\mathbb C^\times$, the unramified character $\operatorname{unr}_K(\alpha)\colon K^\times\to\mathbb C^\times$ is
+
+$$
+\operatorname{unr}_K(\alpha)(x)=\alpha^{\operatorname{ord}_K(x)}.
+$$
+
+For a finite ordered set $X$, a representation $\Pi$ of $G_X$ has Satake parameter $a\colon X\to\mathbb C^\times$ if it is irreducible, spherical, and is a subquotient of the principal series induced from the unramified characters $\operatorname{unr}_K(a_i)$.
+
+For a group $G$, a character $\lambda\colon G\to\mathbb C^\times$ gives a one-dimensional representation $\operatorname{ofChar}(\lambda)$ on $\mathbb C$ by $g\cdot z=\lambda(g)z$. The generalized Jordan–Hölder multiplicity of a representation $\mathcal R$ in a representation $\mathcal S$ is denoted $\operatorname{mult}(\mathcal R,\mathcal S)$.
+
+## Jacquet reciprocity
+
+<!-- lean: GlobalTheory.SmGL.Model.evalOne -->
+Let $\varepsilon\colon\coprod_{a\in A}B_a\cong X$ be parabolic data, let $\Pi$ be a representation of $G_X$ on $V$, and let $\Sigma$ be a representation of $L_\varepsilon$ on $W$. Given an intertwining map
+
+$$
+f\colon \Pi\longrightarrow \operatorname{Ind}_\varepsilon(\Sigma),
+$$
+
+define its evaluation at the identity by
+
+$$
+E(f)(v+U_\varepsilon V)=f(v)(1).
+$$
+
+This is well defined: for $u\in U_\varepsilon$, the vector $\Pi(u)v-v$ lies in the Jacquet kernel, while $f(v)(u)=f(v)(1)$, because $u$ maps trivially to the Levi and the modulus factor is $1$ on the unipotent radical. Moreover $E(f)$ intertwines the Jacquet module with $\Sigma$. Indeed, for $g\in L_\varepsilon$, the induced representation satisfies
+
+$$
+f(v)(\iota_\varepsilon(g))=\delta_\varepsilon(g)^{1/2}\Sigma(g)f(v)(1),
+$$
+
+while the Jacquet action is normalized by $\delta_\varepsilon(g)^{-1/2}$; the two modulus factors cancel.
+
+<!-- lean: GlobalTheory.SmGL.Model.evalOne_bijective -->
+**Theorem (Jacquet reciprocity).** If $\Pi$ is smooth, then for every representation $\Sigma$ of $L_\varepsilon$, the evaluation map
+
+$$
+E\colon \operatorname{Intertwining}(\Pi,\operatorname{Ind}_\varepsilon(\Sigma))
 \longrightarrow
-\operatorname{IntertwiningMap}\bigl(\operatorname{jac}(e,\pi),\rho\bigr)
+\operatorname{Intertwining}(\operatorname{Jac}_\varepsilon(\Pi),\Sigma)
 $$
 
-is bijective. The parameter $e$ is explicit; $\pi$ is implicit; the smoothness hypothesis on $\pi$ is explicit; $\rho$ is explicit. No smoothness assumption is made on $\rho$.
+is bijective.
 
-For injectivity, one uses the intertwining property of $f$ and the formula for the action of the parabolic induction: for every $v : V$ and $x : GL_n(k)$,
-
-$$
-(f v)(x) = \operatorname{evalOne}(e,f)\bigl([\pi(x)v]\bigr).
-$$
-
-Thus two maps with the same $\operatorname{evalOne}$ agree at every point.
-
-For surjectivity, given an intertwining map
+Injectivity is immediate from the identity
 
 $$
-\varphi : \operatorname{jac}(e,\pi) \longrightarrow \rho,
+f(v)(x)=E(f)\bigl(\Pi(x)v+U_\varepsilon V\bigr),
 $$
 
-define, for $v : V$ and $x : GL_n(k)$,
+so $E(f)=0$ forces $f=0$. For surjectivity, let
 
 $$
-(f v)(x) = \varphi\bigl([\pi(x)v]\bigr).
+\varphi\colon \operatorname{Jac}_\varepsilon(\Pi)\to \Sigma
 $$
 
-The smoothness of $\pi$ shows that $f(v)$ lies in the smooth part of the induced space. The induction condition for $f(v)$ is checked using the parabolic decomposition of an element of the parabolic subgroup as a Levi part times a unipotent radical part, the quotient relation in the Jacquet module, and the intertwining property of $\varphi$. Finally, $\operatorname{evalOne}(e,f)$ agrees with $\varphi$ on all cosets.
-
-## D3. `GlobalTheory.SmGL.Model.scalar_of_isSubquotient`
-
-Let $G$ be a group, let $\sigma$ be a complex representation of $G$ on $W$, and let $\rho$ be a complex representation of $G$ on $V$. Assume that $\sigma$ is a subquotient of $\rho$. Let $g : G$ and $c : \mathbb{C}$. If
+be an intertwining map. Define
 
 $$
-\rho(g)v = c\cdot v
+F(v)(x)=\varphi\bigl(\Pi(x)v+U_\varepsilon V\bigr).
 $$
 
-for every $v : V$, then
+The quotient relation in the Jacquet module and the intertwining property of $\varphi$ show that $F(v)$ lies in the induced space and satisfies the correct parabolic transformation law. The smoothness of $\Pi$ is used exactly here: if $g$ fixes $v$, then $g$ fixes $F(v)$, so the stabilizer of $F(v)$ is open. Thus $F(v)$ is smooth and defines an element of the normalized induction. The resulting map is a section of $E$, proving bijectivity.
+
+## Subquotients and irreducibility
+
+<!-- lean: GlobalTheory.SmGL.Model.scalar_of_isSubquotient -->
+**Lemma (scalar action passes to subquotients).** Let $\mathcal R$ be a subquotient of a complex representation $\mathcal S$ of a group $G$. If $g\in G$ and $c\in\mathbb C$ satisfy $\mathcal S(g)s=cs$ for every $s$, then $\mathcal R(g)r=cr$ for every $r$. Indeed, $\mathcal R$ is a quotient of a subrepresentation of $\mathcal S$; choosing a lift to that subrepresentation and using intertwining gives the claim.
+
+<!-- lean: GlobalTheory.SmGL.Model.nontrivial_of_isIrreducible -->
+**Lemma (irreducible representations are nonzero).** If a complex representation $\mathcal T$ of a group is irreducible, then its underlying vector space is nonzero. If the vector space were zero, the zero subrepresentation would coincide with the whole representation, contradicting irreducibility.
+
+## Determinant representations and Jacquet modules
+
+<!-- lean: GlobalTheory.SmGL.Model.jac_detRep -->
+**Theorem (Jacquet action on determinant representations).** For parabolic data $\varepsilon$, a character $\chi\colon K^\times\to\mathbb C^\times$, an element $g\in L_\varepsilon$, and a vector $x$ in the Jacquet module of $\Delta_{X,\chi}$,
 
 $$
-\sigma(g)w = c\cdot w
+g\cdot x=\operatorname{detLevi}_{\varepsilon,\chi}(g)\,x.
 $$
 
-for every $w : W$. The subquotient hypothesis is explicit; $g$ and $c$ are implicit; the scalar hypothesis is explicit; $w$ is explicit.
+The determinant representation is one-dimensional, and every unipotent radical element has determinant $1$, so $U_\varepsilon$ acts trivially and the Jacquet module is again one-dimensional. The Levi action is the determinant character of the block-diagonal image, multiplied by the normalization factor $\delta_\varepsilon(g)^{-1/2}$. This is precisely $\operatorname{detLevi}_{\varepsilon,\chi}(g)$.
 
-The proof uses the definition of subquotient: there is a subrepresentation $S$ of $\rho$ and a surjective intertwining map $f : S \to \sigma$. Given $w : W$, choose $v\in S$ with $f(v)=w$. Then
-
-$$
-\sigma(g)w = f(\rho(g)v) = f(c v) = c f(v) = c w.
-$$
-
-## D4. `GlobalTheory.SmGL.Model.nontrivial_of_isIrreducible`
-
-Let $G$ be a group and let $\sigma$ be a complex representation of $G$ on $W$. If $\sigma$ is irreducible, then the underlying type $W$ is nontrivial. The irreducibility hypothesis is explicit; $G$ and $\sigma$ are implicit.
-
-The proof argues by contradiction. If $W$ were a subsingleton, then every subrepresentation of $\sigma$ would have subsingleton underlying module. In particular, the bottom and top subrepresentations would have the same underlying submodule and hence would be equal, contradicting the irreducibility condition that the bottom and top subrepresentations are distinct.
-
-## D5. `GlobalTheory.SmGL.Model.jac_detRep`
-
-Let $e$ be an equivalence as above, let $\chi$ be a multiplicative character of $k^\times$ with values in $\mathbb{C}^\times$, let $g$ belong to $Levi(k,m)$, and let $x$ belong to the Jacquet module of $\operatorname{detRep}(n,\chi)$ with respect to $\operatorname{unipRad}(k,e)$. Then
+<!-- lean: GlobalTheory.SmGL.Model.inSupport_detRep_iff -->
+**Theorem (support of a determinant representation).** Let $M\ge 0$. For characters $\chi,\psi\colon K^\times\to\mathbb C^\times$,
 
 $$
-\operatorname{jac}(e,\operatorname{detRep}(n,\chi))(g)(x)
-=
-\bigl(\operatorname{detLevi}(e,\chi)(g)\bigr)\cdot x.
-$$
-
-All four parameters $e$, $\chi$, $g$, and $x$ are explicit.
-
-The proof chooses a representative $v$ of the quotient element $x$ and applies the formula for the normalized Jacquet action:
-
-$$
-\operatorname{jac}(e,\pi)(g)[v]
-=
-\delta(g)^{-1}\cdot [\pi(\operatorname{leviEmb}(g))v].
-$$
-
-For the determinant representation, the action of the Levi embedding is through the determinant character. Combining this with the normalization by $\operatorname{deltaHalf}$ gives exactly the scalar $\operatorname{detLevi}(e,\chi)(g)$.
-
-## D6. `GlobalTheory.SmGL.Model.inSupport_detRep_iff`
-
-Let $N$ be a natural number and let $\chi,\psi$ be multiplicative characters of $k^\times$ with values in $\mathbb{C}^\times$. Then
-
-$$
-\operatorname{InSupport}\bigl(\operatorname{detRep}(\operatorname{Fin} N,\chi),\psi\bigr)
-$$
-
-holds if and only if there exists $i : \operatorname{Fin} N$ such that
-
-$$
-\psi
-=
-\chi \cdot \operatorname{absPow}\left(k,\ ((i:\mathbb{N}):\mathbb{C}) - \frac{N-1}{2}\right).
-$$
-
-The number $N$ is implicit; $\chi$ and $\psi$ are explicit. The multiplication is multiplication of multiplicative characters.
-
-For the forward direction, one unfolds the definition of $\operatorname{InSupport}$. This gives a partition $d$, an embedding $e$, a block $a$ with $d(a)=1$, and an irreducible representation $\sigma$ on some $Y$ which is a subquotient of $\operatorname{jac}(e,\operatorname{detRep}(\operatorname{Fin} N,\chi))$ and whose action on the block $a$ is through $\psi$. Since $\sigma$ is irreducible, $Y$ is nontrivial by D4, so one may choose a nonzero $y\in Y$. Taking $g$ to be the scalar $x$ on the block $a$, D5 and D3 show that $\sigma$ acts on $y$ by the scalar $\operatorname{detLevi}(e,\chi)$ evaluated at that block scalar. On the other hand, the support hypothesis says it acts by $\psi(x)$. Hence
-
-$$
-\psi(x) = \operatorname{detLevi}(e,\chi)(\text{block scalar }x).
-$$
-
-Using the formula for $\operatorname{detLevi}$, the right-hand side equals
-
-$$
-\chi(x)\cdot
-\operatorname{absPow}\left(k,\ -\frac{\operatorname{modExp}(m,a)}{2}\right)(x).
-$$
-
-Writing $i = \sum_{b<a} d(b)$ and using $\sum_b d(b)=N$, one computes that this exponent is $i-(N-1)/2$. Thus $\psi$ has the stated form.
-
-For the reverse direction, if $\psi$ has the stated form, the result follows immediately from the reference theorem `GlobalTheory.SmGL.inSupport_detRep`, which gives $\operatorname{InSupport}$ for $\operatorname{detRep}(\operatorname{Fin} N,\chi)$ and the character $\chi\cdot \operatorname{absPow}(k,i-(N-1)/2)$ for every $i:\operatorname{Fin} N$.
-
-## D7. `GlobalTheory.SmGL.Model.inSupport_one_iff`
-
-Let $\chi,\psi$ be multiplicative characters of $k^\times$ with values in $\mathbb{C}^\times$. Then
-
-$$
-\operatorname{InSupport}\bigl(\operatorname{detRep}(\operatorname{Fin} 1,\chi),\psi\bigr)
+\psi\in\operatorname{Supp}(\Delta_{M,\chi})
 \iff
-\psi = \chi.
+\exists j\in\{0,1,\dots,M-1\}
+\quad
+\psi=\chi\cdot \operatorname{absPow}_{j-(M-1)/2},
 $$
 
-Both $\chi$ and $\psi$ are explicit.
-
-This is D6 with $N=1$. The only index is $i=0$, and the exponent is $0-(1-1)/2=0$. Since $\operatorname{absPow}(k,0)$ is the trivial character, the condition becomes $\psi=\chi$.
-
-## D8. `GlobalTheory.SmGL.Model.not_inSupport_zero`
-
-Let $\pi$ be a complex representation of $GL_0(k)$ on $V$, and let $\psi$ be a multiplicative character of $k^\times$ with values in $\mathbb{C}^\times$. Then
+where
 
 $$
-\neg\,\operatorname{InSupport}(\pi,\psi).
+\operatorname{absPow}_s(x)=\lvert x\rvert_K^s
+\qquad (s\in\mathbb C,\ x\in K^\times).
 $$
 
-Both $\pi$ and $\psi$ are explicit.
-
-The proof supposes $\operatorname{InSupport}(\pi,\psi)$. Its data include a block $a$ with $d(a)=1$, so $\operatorname{Fin}(d(a))$ is nonempty, and an equivalence from the sigma type $\sum_a \operatorname{Fin}(d(a))$ to $\operatorname{Fin} 0$. Evaluating this equivalence at an element of $\operatorname{Fin}(d(a))$ gives an element of the empty type $\operatorname{Fin} 0$, which is impossible.
-
-## D9. `GlobalTheory.SmGL.Model.not_inSupport_of_subsingleton`
-
-Assume $V$ is a subsingleton. Let $\pi$ be a complex representation of $GL_n(k)$ on $V$, and let $\psi$ be a multiplicative character of $k^\times$ with values in $\mathbb{C}^\times$. Then
+Indeed, by the previous theorem, the Jacquet module of $\Delta_{M,\chi}$ along any parabolic is the one-dimensional character $\operatorname{detLevi}_{\varepsilon,\chi}$. An irreducible subquotient of it is either zero or the whole line. If a one-dimensional block occurs at position $a$, with $j=\sum_{b<a}\lvert B_b\rvert$, the restriction of $\operatorname{detLevi}_{\varepsilon,\chi}$ to that block is
 
 $$
-\neg\,\operatorname{InSupport}(\pi,\psi).
+g\longmapsto \chi(g)\lvert g\rvert_K^{\,j-(M-1)/2}.
 $$
 
-The subsingleton instance on $V$ is implicit; $\pi$ and $\psi$ are explicit.
+The scalar-subquotient lemma transfers this scalar action to any irreducible subquotient, and the irreducibility lemma ensures that such a subquotient is nonzero. Conversely, taking the partition into $M$ one-dimensional blocks realizes every $j=0,\dots,M-1$. For $M=0$, the right-hand side is empty and the support is empty.
 
-The proof supposes $\operatorname{InSupport}(\pi,\psi)$. It obtains an irreducible representation $\sigma$ on some $Y$ which is a subquotient of the Jacquet module of $\pi$ with respect to $\operatorname{unipRad}(k,e)$. Since $V$ is a subsingleton, the Jacquet quotient is also a subsingleton. A subquotient of a subsingleton is a subsingleton, so the surjective map onto $Y$ makes $Y$ a subsingleton. But D4 says that an irreducible representation has nontrivial underlying space, contradiction.
-
-## D10. `GlobalTheory.SmGL.Model.jhMult_ofChar_ne`
-
-Let $G$ be a group and let $\chi,\psi$ be multiplicative characters of $G$ with values in $\mathbb{C}^\times$. If $\chi\neq\psi$, then
+<!-- lean: GlobalTheory.SmGL.Model.inSupport_one_iff -->
+**Corollary (rank one).** For every character $\chi\colon K^\times\to\mathbb C^\times$,
 
 $$
-\operatorname{jhMult}(\operatorname{ofChar}\chi,\operatorname{ofChar}\psi)=0.
+\operatorname{Supp}(\Delta_{1,\chi})=\{\chi\}.
 $$
 
-The inequality hypothesis is explicit; $G$, $\chi$, and $\psi$ are implicit. The multiplicity $\operatorname{jhMult}$ is valued in $\mathbb{N}_\infty$.
+This is the case $M=1$ of the support formula.
 
-The proof shows that no positive number of occurrences is possible. If $\operatorname{OccursTimes}$ held with a positive number of occurrences, then there would be a subquotient of $\operatorname{ofChar}\psi$ equivalent to $\operatorname{ofChar}\chi$. Choose a quotient representative $x$ and an element mapping to $1$ under the equivalence. Since the subquotient of $\operatorname{ofChar}\psi$ acts on cosets by the scalar $\psi(g)$, while the equivalent representation $\operatorname{ofChar}\chi$ acts by $\chi(g)$, the intertwining equivalence forces $\chi(g)=\psi(g)$ for every $g$. This contradicts $\chi\neq\psi$. Hence the supremum defining $\operatorname{jhMult}$ is zero.
+<!-- lean: GlobalTheory.SmGL.Model.not_inSupport_zero -->
+**Proposition (rank zero).** For any representation of $GL_0(K)$ on a complex vector space and any character $\psi\colon K^\times\to\mathbb C^\times$, $\psi\notin\operatorname{Supp}(\Pi)$. A support datum would require an equivalence from a nonempty disjoint union containing a block of size $1$ to the empty set, which is impossible.
 
-## D11. `GlobalTheory.SmGL.Model.modulus_two`
+<!-- lean: GlobalTheory.SmGL.Model.not_inSupport_of_subsingleton -->
+**Proposition (zero vector space).** If $V$ is the zero vector space, then every representation of $G_X$ on $V$ has empty support. Any Jacquet module of such a representation is zero, so it cannot have a nonzero irreducible subquotient, by the irreducibility lemma.
 
-Let $\varpi$ be an element of the ring of integers of $k$, let $x$ be a unit of $k$, assume $\varpi$ is irreducible, and assume that the underlying field element of $x$ equals $\varpi$. Then
+## Cuspidality
 
-$$
-\operatorname{modulus}\left(k,\ (\lambda \_ : \operatorname{Fin}2,\ \operatorname{Unit}),\
-\operatorname{leviTorus}(k,\operatorname{Fin}2)(x,1)\right)
-=
-(\operatorname{resCard} k : \mathbb{R})^{-1}.
-$$
+<!-- lean: GlobalTheory.SmGL.Model.not_inSupport_of_isCuspidal -->
+**Theorem (cuspidal representations have empty support).** Let $X$ be a finite set with at least two elements. If $\Pi$ is a cuspidal representation of $G_X$, then $\operatorname{Supp}(\Pi)$ is empty.
 
-All parameters $\varpi$, $x$, the irreducibility hypothesis, and the equality hypothesis are explicit. Here $(x,1)$ denotes the function on $\operatorname{Fin}2$ with value $x$ at $0$ and value $1$ at $1$.
+Suppose $\psi\in\operatorname{Supp}(\Pi)$. Then there are parabolic data $\varepsilon$, a one-dimensional block, and an irreducible representation $\Xi$ of $L_\varepsilon$ occurring as a subquotient of $\operatorname{Jac}_\varepsilon(\Pi)$, with $\Xi$ nontrivial by the irreducibility lemma. Since $X$ has at least two elements and one block has size $1$, there is another element of $X$ in a distinct block, so the corresponding off-diagonal transvection lies in $U_\varepsilon$ and $U_\varepsilon\neq \{1\}$. Cuspidality forces $\operatorname{Jac}_\varepsilon(\Pi)=0$, contradicting the existence of the nonzero irreducible subquotient $\Xi$. Thus no such $\psi$ exists.
 
-The proof uses the formula for the modulus on a torus. For the two-block torus $(x,1)$, the product formula reduces to the single factor
-
-$$
-\operatorname{nabs}(k,x/1) = \operatorname{nabs}(k,x).
-$$
-
-The reference theorem `GlobalTheory.SplitWeil.nabs_properties` gives, for an irreducible element $\varpi$ and a unit $x$ whose underlying field element is $\varpi$,
+<!-- lean: GlobalTheory.SmGL.Model.isCuspSupport_detRep -->
+**Theorem (cuspidal support of a determinant representation).** Let $N\ge 0$ and let $\chi\colon K^\times\to\mathbb C^\times$ be a smooth character. Then $\Delta_{N,\chi}$ has cuspidal support given by the $N$ one-dimensional characters
 
 $$
-\operatorname{nabs}(k,x) = (\operatorname{resCard} k)^{-1}.
+\Upsilon_j=\Delta_{1,\ \chi\cdot \operatorname{absPow}_{j-(N-1)/2}},
+\qquad
+j=0,1,\dots,N-1,
 $$
 
-Thus the modulus is the reciprocal of $\operatorname{resCard} k$.
+all with block size $1$.
 
-## D12. `GlobalTheory.SmGL.Model.completion`
+Each $\Upsilon_j$ is one-dimensional, hence irreducible, and it is cuspidal because $GL_1(K)$ has no proper unipotent radical. The smoothness of $\chi$ is used to ensure that each $\Upsilon_j$ is smooth; the factor $\operatorname{absPow}_{j-(N-1)/2}$ is unramified and therefore smooth. For the partition into $N$ one-dimensional blocks, the Levi determinant character is exactly the product of the characters $\Upsilon_j$, and the determinant representation is a subquotient of the corresponding normalized parabolic product. This gives the required cuspidal support.
 
-Let $F$ be a number field, and let $v$ be a height-one spectrum of the ring of integers of $F$. Locally install the valuative relation and the nonarchimedean local field structure on the adic completion of $F$ at $v$. Let $\chi$ be the trivial character on the units of this completion. Then
+## Modulus, completion, and Satake uniqueness
 
-$$
-\operatorname{IsSpherical}\bigl(\operatorname{detRep}(\operatorname{Fin}2,\chi)\bigr)
-$$
-
-and
+<!-- lean: GlobalTheory.SmGL.Model.modulus_two -->
+**Theorem (modulus in $GL_2$).** Let $\varpi\in\mathcal O_K$ be irreducible and let $x\in K^\times$ have underlying element $\varpi$. For the Levi torus of the two-block parabolic $1+1$ in $GL_2(K)$,
 
 $$
-\neg\,\operatorname{IsCuspidal}\bigl(\operatorname{detRep}(\operatorname{Fin}2,\chi)\bigr).
+\delta_\varepsilon\bigl(\operatorname{diag}(x,1)\bigr)=q_K^{-1}.
 $$
 
-The field $F$ and the spectrum $v$ are explicit.
+The modulus character of the Borel in $GL_2$ at $\operatorname{diag}(x,1)$ is $\lvert x\rvert_K$. Since an irreducible element of $\mathcal O_K$ is a uniformizer up to a unit, $\lvert x\rvert_K=q_K^{-1}$.
 
-The proof applies the sphericalness criterion for determinant representations to the trivial character, which is unramified, and applies the theorem that the two-dimensional determinant representation is not cuspidal.
+<!-- lean: GlobalTheory.SmGL.Model.completion -->
+**Theorem (completion example).** Let $F$ be a number field and let $\mathfrak p$ be a height-one prime of its ring of integers. Let $K=F_{\mathfrak p}$ be the completion, equipped with its induced nonarchimedean local field structure. Then the determinant representation $\Delta_{2,1}$ of $GL_2(K)$ is spherical and is not cuspidal. It is spherical because the constant vector $1$ is fixed by $GL_2(\mathcal O_K)$. It is not cuspidal by the rank-two determinant non-cuspidality theorem: its Jacquet module along the Borel unipotent radical is one-dimensional, since $\Delta_{2,1}$ is the trivial one-dimensional representation and the unipotent radical acts trivially; hence this Jacquet module is not a subsingleton, so the cuspidality condition fails.
 
-## D13. `GlobalTheory.SmGL.Model.not_inSupport_of_isCuspidal`
+<!-- lean: GlobalTheory.SmGL.Model.hasSatake_one_unique -->
+**Theorem (Satake parameter for $GL_1$).** Let $\Pi$ be a representation of $GL_1(K)$ on a complex vector space. Suppose $a,b\colon \{1\}\to\mathbb C^\times$ are two Satake parameters for $\Pi$. If $\varpi\in K^\times$ is a uniformizer, then $a=b$.
 
-Assume $n$ is nontrivial. Let $\pi$ be a complex representation of $GL_n(k)$ on $V$, assume $\pi$ is cuspidal, and let $\psi$ be a multiplicative character of $k^\times$ with values in $\mathbb{C}^\times$. Then
+For a representation with Satake parameter $a$, the scalar-subquotient lemma and the definition of the principal series show that the element $\varpi$ acts on $\Pi$ by the scalar $a_1$, because $\operatorname{unr}_K(a_1)(\varpi)=a_1$. Since $\Pi$ is irreducible, its underlying space is nonzero, so choose a nonzero vector and compare the scalar actions coming from $a$ and from $b$. This gives $a_1=b_1$, hence $a=b$.
 
-$$
-\neg\,\operatorname{InSupport}(\pi,\psi).
-$$
+## Multiplicity of distinct characters
 
-The nontriviality of $n$ is implicit; $\pi$ is implicit; the cuspidality hypothesis and $\psi$ are explicit.
-
-The proof supposes $\operatorname{InSupport}(\pi,\psi)$. From the support data one has a block $a$ with $d(a)=1$ and an embedding $e$. Since $n$ is nontrivial, one can choose an index different from the image of the unique element of that block. Writing that index as $e\langle b,j\rangle$ and comparing $a$ with $b$, one obtains indices $i,j$ with $\operatorname{blk}(e,i)<\operatorname{blk}(e,j)$. For such a pair, the transvection matrix $I+E_{ij}$ has determinant $1$, lies in the parabolic subgroup, and in fact lies in $\operatorname{unipRad}(k,e)$. If $\operatorname{unipRad}(k,e)$ were the bottom subgroup, this transvection would have to be the identity, contradicting its nonzero off-diagonal entry. Hence $\operatorname{unipRad}(k,e)\neq \bot$.
-
-The cuspidality of $\pi$ now says that the Jacquet module of $\pi$ with respect to $\operatorname{unipRad}(k,e)$ is a subsingleton. But the support data give an irreducible representation on some $Y$ as a subquotient of this Jacquet module. A subquotient of a subsingleton is a subsingleton, so $Y$ is a subsingleton, contradicting D4, which says an irreducible representation has nontrivial underlying space.
-
-## D14. `GlobalTheory.SmGL.Model.isCuspSupport_detRep`
-
-Let $N$ be a natural number and let $\chi$ be a multiplicative character of $k^\times$ with values in $\mathbb{C}^\times$. Assume $\chi$ is smooth. Then the representation
+<!-- lean: GlobalTheory.SmGL.Model.jhMult_ofChar_ne -->
+**Distinct characters have zero multiplicity.** Let $\lambda,\mu\colon G\to\mathbb C^\times$ be characters of a group $G$. If $\lambda\neq\mu$, then
 
 $$
-\pi = \operatorname{detRep}(\operatorname{Fin}N,\chi)
+\operatorname{mult}\bigl(\operatorname{ofChar}(\lambda),\operatorname{ofChar}(\mu)\bigr)=0.
 $$
 
-has cuspidal support described by the constant partition
-
-$$
-d : \operatorname{Fin}N \to \mathbb{N},\qquad d(i)=1,
-$$
-
-and by the sequence of characters
-
-$$
-\sigma_i
-=
-\operatorname{detRep}\left(\operatorname{Fin}1,\ 
-\chi \cdot \operatorname{absPow}\left(k,\ ((i:\mathbb{N}):\mathbb{C}) - \frac{N-1}{2}\right)
-\right),
-\qquad i : \operatorname{Fin}N.
-$$
-
-More precisely,
-
-$$
-\operatorname{IsCuspSupport}
-\bigl(\operatorname{detRep}(\operatorname{Fin}N,\chi),\ d,\ \sigma\bigr).
-$$
-
-The number $N$ and the character $\chi$ are implicit; the smoothness hypothesis on $\chi$ is explicit. The underlying space of each $\sigma_i$ is $\mathbb{C}$.
-
-The proof checks the definition of cuspidal support. First, $\operatorname{detRep}(\operatorname{Fin}N,\chi)$ is irreducible. For each $i$, the block size is $1>0$; $\sigma_i$ is irreducible, and cuspidal by the one-dimensional determinant cuspidality criterion. The smoothness needed for that criterion is that $\chi$ is smooth and $\operatorname{absPow}(k,i-(N-1)/2)$ is unramified, hence smooth, and the product of smooth characters is smooth.
-
-For the subquotient condition, let
-
-$$
-e : \sum_{i:\operatorname{Fin}N} \operatorname{Fin}1 \longrightarrow \operatorname{Fin}N
-$$
-
-be the canonical equivalence. The theorem on subquotients of determinant parabolic inductions gives that $\operatorname{detRep}(\operatorname{Fin}N,\chi)$ is a subquotient of
-
-$$
-\operatorname{parInd}\bigl(e,\operatorname{ofChar}(\operatorname{detLevi}(e,\chi))\bigr).
-$$
-
-One constructs an injective intertwining map from $\operatorname{ofChar}(\operatorname{detLevi}(e,\chi))$ to the tensor product of the $\sigma_i$, by sending $1$ to the tensor product of the constant functions $1$. The intertwining property follows from the formula for $\operatorname{detLevi}$ and the formula for $\operatorname{modExp}$ on blocks of size $1$; for the constant partition into blocks of size $1$, $\operatorname{modExp}$ is $N-1-2i$, so the normalization matches the characters $\chi\cdot \operatorname{absPow}(k,i-(N-1)/2)$. Applying parabolic induction to this injective map, and using the subquotient transitivity and injectivity criteria, gives the required subquotient of the product representation.
-
-## D15. `GlobalTheory.SmGL.Model.hasSatake_one_unique`
-
-Let $\pi$ be a complex representation of $GL_1(k)$ on $V$, let $a,b : \operatorname{Fin}1 \to \mathbb{C}^\times$, assume $\pi$ has Satake parameter $a$, assume $\pi$ has Satake parameter $b$, and let $\varpi$ be a unit of $k$ whose valuation is the uniformizer. Then
-
-$$
-a=b.
-$$
-
-The representation $\pi$, the parameters $a,b$, and the uniformizer $\varpi$ are implicit; the two Satake hypotheses and the uniformizer hypothesis are explicit.
-
-The proof first establishes that any Satake parameter for $\pi$ determines the action of the diagonal torus element $\operatorname{diagT}(\varpi)$: for every $v : V$,
-
-$$
-\pi(\operatorname{diagT}(\varpi))v = (a_0:\mathbb{C})\cdot v,
-$$
-
-where $a_0$ is the single component of $a$. This is obtained by applying D3 to the subquotient of the principal series given by the Satake hypothesis; on the principal series, the parabolic induction law together with the identity for the Levi projection of the Levi embedding, the fact that $\operatorname{modExp}$ for a single block is zero, and the uniformizer formula for unramified characters reduce the action to the scalar $a_0$.
-
-The same argument with $b$ gives the same scalar action with $b_0$. Since $\pi$ is irreducible by the first Satake hypothesis, D4 gives a nonzero vector $y : V$. Applying both scalar identities to $y$ and cancelling the nonzero scalar action of $\mathbb{C}$ shows $a_0=b_0$. Extensionality on $\operatorname{Fin}1$ then gives $a=b$.
+The representation $\operatorname{ofChar}(\mu)$ is one-dimensional, so its only irreducible Jordan–Hölder constituent is $\mu$ itself. If $\lambda$ occurred with positive multiplicity, one would obtain $\lambda=\mu$, contrary to the hypothesis.

@@ -1,227 +1,121 @@
 ---
 module: "src/Development/AutomorphicArithmetic/IntegralCasts/CapelliIdentities/IsInducingCoeMatrix.lean"
-declarations: ["UpperTheory.Reformulated.B.Qk27.Jm", "UpperTheory.Reformulated.B.Qk27.inUJ", "UpperTheory.Reformulated.B.Qk27.aux4"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "03429c2c655d48de03a9c73c45fcc2f27a029a549895f01291060ca2f5909a23", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 8, "undecided": 5, "verified": 3, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module works in the namespace `UpperTheory.Reformulated.B.Qk27`. Throughout, $n$ is a natural number, implicitly quantified in every declaration, and $\varepsilon$ is a function $\mathrm{Fin}(n)\to \mathrm{Bool}$. Write
-
-$$
-M_n=\mathrm{Matrix}(\mathrm{Fin}(n),\mathrm{Fin}(n),\mathbb C)
-$$
-
-for the ring of square complex matrices indexed by $\mathrm{Fin}(n)$, and write
+Let $n$ be a natural number and let $\Omega$ be an $n$-element index set. For a Boolean sign function $\varepsilon:\Omega\to\{\text{true},\text{false}\}$, the central object is the diagonal sign matrix $J_\varepsilon$, whose diagonal entries are $1$ where $\varepsilon$ is true and $-1$ where $\varepsilon$ is false. Its diagonal entries are $\pm1$, so $J_\varepsilon^\dagger=J_\varepsilon$ and $J_\varepsilon^2=I_n$. For a complex $n\times n$ matrix $A$, define the preservation property
 
 $$
-G_n=M_n^\times
+P_\varepsilon(A):\quad A^\dagger J_\varepsilon A=J_\varepsilon ,
 $$
 
-for its group of units. Conjugate transpose is denoted by $X^*$. All types occurring here—$\mathbb N$, $\mathrm{Fin}(n)$, $\mathrm{Bool}$, $\mathbb C$, $M_n$, $G_n$, subgroups and subtypes—lie in `Type` at universe level $0$, not in a higher universe. The definitions D1, D2, D6 and D7 are noncomputable.
+where $A^\dagger$ is the conjugate transpose. The main theorem states that the subgroup $\Gamma_\varepsilon$ of invertible matrices satisfying $P_\varepsilon$ embeds topologically into the full matrix algebra: the inclusion $\iota_\varepsilon:\Gamma_\varepsilon\to M_n(\mathbb C)$ is inducing, equivalently it gives the subspace topology from $M_n(\mathbb C)$. The key idea is that the defining relation allows the inverse of $U\in\Gamma_\varepsilon$ to be written as $U^{-1}=J_\varepsilon U^\dagger J_\varepsilon$, so the inclusion into matrices is controlled by the standard unit-group embedding $v\mapsto(V,V^{-1})$.
 
-## D1. `UpperTheory.Reformulated.B.Qk27.Jm`
+<!-- lean: UpperTheory.Reformulated.B.Qk27.Jm -->
+**Definition 1 (Sign matrix).** For each sign function $\varepsilon$, let $J_\varepsilon$ be the $n\times n$ diagonal matrix with diagonal entry $1$ at $a$ if $\varepsilon(a)$ is true, and $-1$ if $\varepsilon(a)$ is false.
 
-This is a noncomputable definition. It takes an implicit $n$ and an explicit $\varepsilon:\mathrm{Fin}(n)\to\mathrm{Bool}$, and returns a matrix
-
-$$
-J_\varepsilon:M_n.
-$$
-
-The matrix $J_\varepsilon$ is diagonal. Its diagonal entry at index $a$ is $1$ if $\varepsilon(a)=\mathrm{true}$, and is $-1$ otherwise, i.e. if $\varepsilon(a)=\mathrm{false}$. All off-diagonal entries are $0$.
-
-## D2. `UpperTheory.Reformulated.B.Qk27.inUJ`
-
-This is a noncomputable definition. It takes an implicit $n$, an explicit $\varepsilon:\mathrm{Fin}(n)\to\mathrm{Bool}$, and an explicit matrix $g:M_n$. It returns the proposition
+<!-- lean: UpperTheory.Reformulated.B.Qk27.inUJ -->
+**Definition 2 (Preservation relation).** A complex $n\times n$ matrix $A$ satisfies $P_\varepsilon(A)$ if
 
 $$
-g^* J_\varepsilon g = J_\varepsilon,
+A^\dagger J_\varepsilon A=J_\varepsilon .
 $$
 
-where multiplication is matrix multiplication. The matrix $g$ is not required to be invertible.
+This property is defined for all matrices, not only invertible ones.
 
-## D3. `UpperTheory.Reformulated.B.Qk27.aux3`
+<!-- lean: UpperTheory.Reformulated.B.Qk27.aux3 -->
+**Lemma 3 (Multiplication closure).** Let $u,v\in\mathrm{GL}_n(\mathbb C)$, with underlying matrices $U,V$. If $P_\varepsilon(U)$ and $P_\varepsilon(V)$, then $P_\varepsilon(UV)$.
 
-For every $n$, every $\varepsilon:\mathrm{Fin}(n)\to\mathrm{Bool}$, and every $g,h:G_n$, if
-
-$$
-g\in S_\varepsilon
-\quad\text{and}\quad
-h\in S_\varepsilon,
-$$
-
-where
+*Proof.* Using the conjugate transpose of a product and associativity,
 
 $$
-S_\varepsilon=\{\,u\in G_n\mid \operatorname{inUJ}(\varepsilon)(u)\,\},
+(UV)^\dagger J_\varepsilon (UV)
+= V^\dagger U^\dagger J_\varepsilon U V
+= V^\dagger J_\varepsilon V
+= J_\varepsilon .
 $$
 
-then
+The second equality uses $P_\varepsilon(U)$, and the third uses $P_\varepsilon(V)$. $\square$
+
+<!-- lean: UpperTheory.Reformulated.B.Qk27.aux4 -->
+**Lemma 4 (Identity).** The identity matrix $I_n$ satisfies $P_\varepsilon(I_n)$.
+
+*Proof.* Since $I_n^\dagger=I_n$ and multiplication by $I_n$ is trivial,
 
 $$
-g h\in S_\varepsilon.
+I_n^\dagger J_\varepsilon I_n=J_\varepsilon .
 $$
 
-Here $n$, $g$, and $h$ are implicit, while $\varepsilon$ is explicit. Equivalently, $S_\varepsilon$ is closed under multiplication.
+$\square$
 
-In the proof, one unfolds membership in $S_\varepsilon$ and the definition of `inUJ`. The underlying matrix of the product $g h$ is the product of the underlying matrices, and
+<!-- lean: UpperTheory.Reformulated.B.Qk27.aux5 -->
+**Lemma 5 (Inverse closure).** If $u\in\mathrm{GL}_n(\mathbb C)$ has underlying matrix $U$ satisfying $P_\varepsilon(U)$, then the inverse unit $u^{-1}$, with underlying matrix $B=U^{-1}$, satisfies $P_\varepsilon(B)$.
 
-$$
-(g h)^*=h^* g^*.
-$$
-
-Thus
+*Proof.* From $U^\dagger J_\varepsilon U=J_\varepsilon$,
 
 $$
-(g h)^*J_\varepsilon(g h)
-= h^*g^*J_\varepsilon g h
-= h^*(g^*J_\varepsilon g)h.
+B^\dagger J_\varepsilon B
+= B^\dagger (U^\dagger J_\varepsilon U)B
+= (UB)^\dagger J_\varepsilon (UB).
 $$
 
-The hypothesis for $g$ gives $g^*J_\varepsilon g=J_\varepsilon$, so this becomes $h^*J_\varepsilon h$. The hypothesis for $h$ gives $h^*J_\varepsilon h=J_\varepsilon$. Associativity of matrix multiplication is used to regroup the factors.
-
-## D4. `UpperTheory.Reformulated.B.Qk27.aux4`
-
-For every $n$ and every $\varepsilon:\mathrm{Fin}(n)\to\mathrm{Bool}$, let $1$ be the identity unit of $G_n$. Then
+Since $UB=I_n$, this becomes
 
 $$
-(\uparrow 1)^*J_\varepsilon(\uparrow 1)=J_\varepsilon,
+I_n^\dagger J_\varepsilon I_n=J_\varepsilon .
 $$
 
-where $\uparrow 1$ denotes the underlying identity matrix of the unit $1$. Here $n$ is implicit and $\varepsilon$ is explicit. Equivalently, the identity unit belongs to $S_\varepsilon$.
+Thus $P_\varepsilon(B)$ holds. $\square$
 
-The proof uses that the underlying matrix of the identity unit is the identity matrix, that its conjugate transpose is itself, and that left and right multiplication by the identity matrix leave $J_\varepsilon$ unchanged.
-
-## D5. `UpperTheory.Reformulated.B.Qk27.aux5`
-
-For every $n$, every $\varepsilon:\mathrm{Fin}(n)\to\mathrm{Bool}$, and every $g:G_n$, if
+<!-- lean: UpperTheory.Reformulated.B.Qk27.UJ -->
+**Definition 6 (Preserver subgroup).** Let
 
 $$
-g\in S_\varepsilon,
+\Gamma_\varepsilon
+=
+\{u\in\mathrm{GL}_n(\mathbb C): P_\varepsilon(U)\},
 $$
 
-then
+where $U$ is the underlying matrix of $u$. By Lemmas 3, 4, and 5, $\Gamma_\varepsilon$ is a subgroup of $\mathrm{GL}_n(\mathbb C)$.
+
+<!-- lean: UpperTheory.Reformulated.B.Qk27.coeMatrixAlt -->
+**Definition 7 (Inclusion into matrices).** Define $\iota_\varepsilon:\Gamma_\varepsilon\to M_n(\mathbb C)$ by $\iota_\varepsilon(u)=U$, where $U$ is the underlying matrix of the unit $u$. This is the inclusion of $\Gamma_\varepsilon$ into the full matrix algebra.
+
+<!-- lean: UpperTheory.Reformulated.B.Qk27.isInducing_coeMatrix -->
+**Theorem 8 (The inclusion is inducing).** For every $n$ and every sign function $\varepsilon$, equip $M_n(\mathbb C)$ with its usual finite-dimensional complex topology and $\mathrm{GL}_n(\mathbb C)$ with the standard unit-group topology, induced by the embedding $E(v)=(V,V^{-1})$ into two copies of the matrix space. Then $\iota_\varepsilon:\Gamma_\varepsilon\to M_n(\mathbb C)$ is inducing; equivalently, the topology on $\Gamma_\varepsilon$ is the subspace topology from $M_n(\mathbb C)$.
+
+*Proof.* Define a continuous map
 
 $$
-g^{-1}\in S_\varepsilon.
-$$
-
-Here $n$ is implicit, $\varepsilon$ is explicit, and $g$ is implicit. Equivalently, $S_\varepsilon$ is closed under inverses.
-
-For the proof, let $A$ be the underlying matrix of $g$, let $B$ be the underlying matrix of $g^{-1}$, and put $J=J_\varepsilon$. Then $A B=1$. The hypothesis gives $A^*J A=J$. Starting from $B^*J B$, one replaces $J$ by $A^*J A$ and obtains
-
-$$
-B^*(A^*J A)B.
-$$
-
-By associativity and $(AB)^*=B^*A^*$, this equals
-
-$$
-(AB)^*J(AB).
-$$
-
-Since $AB=1$, this becomes $1^*J1=J$. Hence $B^*J B=J$.
-
-## D6. `UpperTheory.Reformulated.B.Qk27.UJ`
-
-This is a noncomputable definition. It takes an implicit $n$ and an explicit $\varepsilon:\mathrm{Fin}(n)\to\mathrm{Bool}$, and returns a subgroup
-
-$$
-UJ(\varepsilon)\le G_n.
-$$
-
-Its carrier is
-
-$$
-S_\varepsilon=\{\,g\in G_n\mid \operatorname{inUJ}(\varepsilon)(\uparrow g)\,\},
-$$
-
-i.e. the set of units whose underlying matrix satisfies `inUJ` for $\varepsilon$. The subgroup structure uses `UpperTheory.Reformulated.B.Qk27.aux3` for closure under multiplication, `UpperTheory.Reformulated.B.Qk27.aux4` for containment of the identity, and `UpperTheory.Reformulated.B.Qk27.aux5` for closure under inverses. The group operation is inherited from $G_n$.
-
-## D7. `UpperTheory.Reformulated.B.Qk27.coeMatrixAlt`
-
-This is a noncomputable definition. It takes an implicit $n$, an explicit $\varepsilon:\mathrm{Fin}(n)\to\mathrm{Bool}$, and an explicit element $g$ of the subtype $\Uparrow(UJ(\varepsilon))$, i.e. an element of the subgroup $UJ(\varepsilon)$. It returns a matrix
-
-$$
-\operatorname{coeMatrixAlt}(\varepsilon)(g):M_n.
-$$
-
-The value is obtained by viewing $g$ as an element of $G_n$ and then taking its underlying matrix. Thus, if $g$ corresponds to the unit $u$, then $\operatorname{coeMatrixAlt}(\varepsilon)(g)$ is the matrix underlying $u$. The proof that $u$ lies in $UJ(\varepsilon)$ is ignored.
-
-## D8. `UpperTheory.Reformulated.B.Qk27.isInducing_coeMatrix`
-
-For every implicit $n$ and every explicit $\varepsilon:\mathrm{Fin}(n)\to\mathrm{Bool}$, the map
-
-$$
-\operatorname{coeMatrixAlt}(\varepsilon):
-\Uparrow(UJ(\varepsilon))\to M_n
-$$
-
-is a topological inducing map. That is, the topology on the subgroup subtype $\Uparrow(UJ(\varepsilon))$ is exactly the topology induced by the matrix-valued map $\operatorname{coeMatrixAlt}(\varepsilon)$.
-
-The proof uses a private auxiliary theorem, `UpperTheory.Reformulated.B.Qk27.Jm_mul_self`, which states that for every $n$ and $\varepsilon$,
-
-$$
-J_\varepsilon J_\varepsilon=1.
-$$
-
-This holds because $J_\varepsilon$ is diagonal with diagonal entries $1$ or $-1$, so multiplying it by itself gives the identity matrix.
-
-Let $J=J_\varepsilon$. The proof defines a continuous map
-
-$$
-k:M_n\to M_n\times M_n^{\mathrm{op}},
+k:M_n(\mathbb C)\to M_n(\mathbb C)\times M_n(\mathbb C),
 \qquad
-k(X)=\bigl(X,\ \operatorname{op}(J(X^*J))\bigr),
+k(A)=(A,J_\varepsilon A^\dagger J_\varepsilon).
 $$
 
-where $M_n^{\mathrm{op}}$ is the opposite monoid of $M_n$. This map is continuous because conjugate transpose and multiplication by the fixed matrix $J$ are continuous. The map $\operatorname{coeMatrixAlt}(\varepsilon)$ is continuous because it is the underlying-value map on units composed with the subtype inclusion.
+It is continuous because conjugate transpose is continuous and multiplication by the fixed matrix $J_\varepsilon$ is continuous.
 
-For an element $g$ of $UJ(\varepsilon)$, write $u$ for its underlying unit and $A$ for the underlying matrix. Membership in $UJ(\varepsilon)$ gives
+Let $s:\Gamma_\varepsilon\to\mathrm{GL}_n(\mathbb C)$ be the subgroup inclusion. The inclusion $s$ is inducing by the definition of the subspace topology on a subgroup, and the unit-group embedding $E$ is inducing by the definition of the unit-group topology. Hence the composite $E\circ s$ is inducing.
 
-$$
-A^*J A=J.
-$$
-
-Using $J J=1$, one checks that the underlying matrix of $u^{-1}$ is
+For $u\in\Gamma_\varepsilon$, write $U=\iota_\varepsilon(u)$. The relation $U^\dagger J_\varepsilon U=J_\varepsilon$ and $J_\varepsilon^2=I_n$ give
 
 $$
-J(A^*J).
+J_\varepsilon U^\dagger J_\varepsilon=U^{-1}.
 $$
 
-Indeed,
+Indeed, multiplying $U^\dagger J_\varepsilon U=J_\varepsilon$ on the left by $J_\varepsilon$ yields $J_\varepsilon U^\dagger J_\varepsilon U=I_n$, and multiplying on the right by $U^{-1}$ yields the displayed identity. Therefore
 
 $$
-\bigl(J(A^*J)\bigr)A
-=J(A^*J A)
-=J J
-=1,
+k(U)=(U,U^{-1})=E(s(u)).
 $$
 
-so $J(A^*J)$ is a left inverse of $A$ in the unit group and hence equals $u^{-1}$. Therefore
+Thus $k\circ\iota_\varepsilon=E\circ s$, where composition is read from right to left: first include $\Gamma_\varepsilon$ into the unit group, then apply $E$; equivalently, first apply $\iota_\varepsilon$, then $k$. Consequently $k\circ\iota_\varepsilon$ is inducing.
 
-$$
-k(A)=\bigl(A,\ \operatorname{op}(\uparrow u^{-1})\bigr).
-$$
-
-Consequently, the composition
-
-$$
-k\circ \operatorname{coeMatrixAlt}(\varepsilon)
-$$
-
-equals the standard unit embedding
-
-$$
-u\mapsto \bigl(\uparrow u,\ \operatorname{op}(\uparrow u^{-1})\bigr)
-$$
-
-composed with the subtype inclusion from $\Uparrow(UJ(\varepsilon))$ to $G_n$.
-
-The standard unit embedding is inducing by `Units.isInducing_embedProduct`, and the subtype inclusion is inducing by `Topology.IsInducing.subtypeVal`. Their composition is inducing, so $k\circ \operatorname{coeMatrixAlt}(\varepsilon)$ is inducing. Since both $\operatorname{coeMatrixAlt}(\varepsilon)$ and $k$ are continuous, the composition criterion `Topology.IsInducing.of_comp` gives that $\operatorname{coeMatrixAlt}(\varepsilon)$ itself is inducing.
+The map $\iota_\varepsilon$ is continuous, being the composite of the subgroup inclusion $s$ with the continuous underlying-unit map $\mathrm{GL}_n(\mathbb C)\to M_n(\mathbb C)$. Since $k$ is continuous and $k\circ\iota_\varepsilon$ is inducing, the standard criterion for inducing maps implies that $\iota_\varepsilon$ itself is inducing: continuity of $k$ makes the topology induced by $k\circ\iota_\varepsilon$ no finer than that induced by $\iota_\varepsilon$, continuity of $\iota_\varepsilon$ makes the latter no finer than the ambient topology, and the inducing property forces equality. $\square$

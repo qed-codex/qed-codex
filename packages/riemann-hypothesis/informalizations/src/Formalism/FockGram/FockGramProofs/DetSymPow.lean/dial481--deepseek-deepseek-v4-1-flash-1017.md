@@ -1,93 +1,88 @@
 ---
 module: "src/Formalism/FockGram/FockGramProofs/DetSymPow.lean"
-declarations: ["Formalism.E.spLin", "Formalism.E.spRow", "Formalism.E.spHom"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "a67982243b005240a766be69cdc326995317071a4956da4c14d062d42884f752", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 4, "undecided": 1, "verified": 3, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-This module lies in the namespace `Formalism.E` and is a noncomputable section; hence all four listed definitions are noncomputable. It opens the `Finset`, `Matrix`, and `MvPolynomial` namespaces. In the polynomial ring $\operatorname{MvPolynomial}(\sigma,R)$, $C(a)$ denotes the constant polynomial associated to $a\in R$, and $X_j$ denotes the variable indexed by $j\in \sigma$. Finite sums are used over finite index types, and multiset products are used with multiplicity.
+The central idea of this module is to encode a square matrix by the linear forms given by its rows, then use products of those forms to describe substitution into monomials, and finally record the universal square matrix whose entries are independent polynomial variables. The four definitions below are the mathematical content.
 
-For D1–D3, the ambient parameters are implicit: arbitrary universe types $R$ and $\sigma$, with typeclass assumptions
-
-$$
-[\mathrm{CommRing}\ R],\quad [\mathrm{Fintype}\ \sigma],\quad [\mathrm{DecidableEq}\ \sigma].
-$$
-
-Here $\operatorname{Matrix}(\sigma,\sigma,R)$ is the type of $\sigma\times\sigma$ matrices over $R$. The matrix arguments and index/multiset arguments in D1–D3 are explicit. The module also contains a section introducing a field $K$ with characteristic zero and a finite decidable type $\sigma$, but that section contains no declarations and does not affect the listed ones.
-
-D4 has no assumptions on $\sigma$: the parameter $\sigma$ is explicit and is an arbitrary universe type, not restricted to `Type` (i.e. not restricted to universe $0$). The coefficient ring is the usual integer ring $\mathbb Z$.
-
-## D1. `Formalism.E.spLin`
-
-Let $R$ be a commutative ring, let $\sigma$ be a finite type with decidable equality, let $A : \operatorname{Matrix}(\sigma,\sigma,R)$ be an explicit matrix, and let $i:\sigma$ be an explicit index. Then `spLin A i` is the polynomial in $\operatorname{MvPolynomial}(\sigma,R)$ defined by
+<!-- lean: Formalism.E.spLin -->
+**Definition 1 (Row linear form).** Let $R$ be a commutative ring, let $I$ be a finite index set, and let $A=(a_{ij})_{i,j\in I}$ be a square matrix over $R$. In the multivariate polynomial ring with variables $x_i$ indexed by $I$ and coefficients in $R$, define, for each $i\in I$,
 
 $$
-\sum_{j\in \sigma} C(A_{ij})\, X_j .
+U_i=\sum_{j\in I} a_{ij}x_j .
 $$
 
-Thus it is the linear form associated to row $i$ of $A$, with coefficient $A_{ij}$ on the variable $X_j$. The parameters $R,\sigma$ and the assumptions on them are implicit; $A$ and $i$ are explicit. No proof is involved.
+The row linear form assigned to the $i$-th row is $U_i$. Thus each row of $A$ determines a linear polynomial, and the sum is finite because $I$ is finite.
 
-## D2. `Formalism.E.spRow`
-
-In the same implicit context $R,\sigma$, let $A : \operatorname{Matrix}(\sigma,\sigma,R)$ be an explicit matrix and let $s : \operatorname{Multiset}(\sigma)$ be an explicit multiset of indices. Then `spRow A s` is the polynomial in $\operatorname{MvPolynomial}(\sigma,R)$ obtained by replacing every occurrence of $i$ in the multiset $s$ by `spLin A i` and taking the product:
-
-$$
-\prod_{i\in s} \operatorname{spLin}(A,i),
-$$
-
-where the product respects multiplicities in $s$. Equivalently, if $s$ is the multiset $[i_1,\dots,i_k]$, then
+<!-- lean: Formalism.E.spRow -->
+**Definition 2 (Row product).** Let $S$ be a commutative ring, let $J$ be a finite index set, and let $B=(b_{pq})_{p,q\in J}$ be a square matrix over $S$. In the polynomial ring with variables $y_q$ indexed by $J$, set
 
 $$
-\operatorname{spRow}(A,s)
-=
-\prod_{r=1}^k \left(\sum_{j\in \sigma} C(A_{i_r j})\, X_j\right).
+V_p=\sum_{q\in J} b_{pq}y_q \qquad (p\in J).
 $$
 
-For the empty multiset the product is $1$. The definition uses D1. The parameters $R,\sigma$ and their assumptions are implicit; $A$ and $s$ are explicit. No proof is involved.
-
-## D3. `Formalism.E.spHom`
-
-In the same implicit context $R,\sigma$, let $A : \operatorname{Matrix}(\sigma,\sigma,R)$ be an explicit matrix. Then `spHom A` is the $R$-algebra homomorphism
+For a multiset $s$ over $J$, the row product is
 
 $$
-\operatorname{MvPolynomial}(\sigma,R) \to_{\text{alg }R} \operatorname{MvPolynomial}(\sigma,R)
+\prod_{p\in s} V_p .
 $$
 
-defined by evaluation at the family of polynomials $\operatorname{spLin}(A,\cdot) : \sigma \to \operatorname{MvPolynomial}(\sigma,R)$. In other words, it is the unique $R$-algebra endomorphism of the polynomial ring that sends each variable $X_i$ to
+If $\mu_s(p)$ denotes the multiplicity of $p$ in $s$, this product is equivalently
 
 $$
-\operatorname{spLin}(A,i)=\sum_{j\in \sigma} C(A_{ij})\, X_j,
+\prod_{p\in J} V_p^{\mu_s(p)} .
 $$
 
-and sends each constant polynomial $C(r)$ to itself. Thus for any polynomial $f$,
+For the empty multiset the product is $1$. The construction uses a multiset rather than a set, so repeated indices contribute repeated factors.
+
+<!-- lean: Formalism.E.spHom -->
+**Definition 3 (Induced algebra endomorphism).** Let $T$ be a commutative ring, let $K$ be a finite index set, and let $C=(c_{rt})_{r,t\in K}$ be a square matrix over $T$. In the polynomial ring with variables $z_r$ indexed by $K$, define the row linear forms
 
 $$
-(\operatorname{spHom} A)(f)
-=
-f\bigl(\operatorname{spLin}(A,i)\bigr)_{i\in \sigma},
+Q_r=\sum_{t\in K} c_{rt}z_t \qquad (r\in K).
 $$
 
-with coefficients interpreted through the $R$-algebra structure. The definition uses D1. The parameters $R,\sigma$ and their assumptions are implicit; $A$ is explicit. No proof is involved.
-
-## D4. `Formalism.E.genMat`
-
-Let $\sigma$ be an explicit arbitrary universe type, with no finiteness or decidable-equality assumptions. Then `genMat σ` is the matrix
+By the universal property of the polynomial ring, there is a unique $T$-algebra endomorphism $\Phi_C$ of the polynomial ring sending
 
 $$
-\operatorname{Matrix}\bigl(\sigma,\sigma,\operatorname{MvPolynomial}(\sigma\times\sigma,\mathbb Z)\bigr)
+z_r \longmapsto Q_r
 $$
 
-whose $(i,j)$-entry is the variable $X_{(i,j)}$ in the polynomial ring with variables indexed by ordered pairs from $\sigma$ and coefficients in $\mathbb Z$:
+for every $r\in K$. Explicitly, if a polynomial is written as
 
 $$
-(\operatorname{genMat}\sigma)_{ij} = X_{(i,j)}.
+F=\sum_{m} \alpha_m z^m,
 $$
 
-Equivalently, it is the function $(i,j)\mapsto X_{(i,j)}$. The parameter $\sigma$ is explicit and universe-polymorphic. No proof is involved.
+where $m:K\to\mathbb N$ is a multi-index and $z^m=\prod_{r\in K}z_r^{m_r}$, then
+
+$$
+\Phi_C(F)=\sum_m \alpha_m \prod_{r\in K} Q_r^{m_r}.
+$$
+
+Thus the endomorphism substitutes each variable by the corresponding row linear form.
+
+When the same coefficient ring and matrix are used as in the row-product construction, the row product attached to a multiset is exactly the image under this substitution endomorphism of the monomial whose exponent at each index is the multiplicity of that index in the multiset.
+
+<!-- lean: Formalism.E.genMat -->
+**Definition 4 (Generic square matrix).** Let $\Lambda$ be any index set. Let $w_{ij}$ be the polynomial variables indexed by pairs $(i,j)\in\Lambda\times\Lambda$ over the integers. The generic square matrix is
+
+$$
+G=(w_{ij})_{i,j\in\Lambda},
+$$
+
+a square matrix whose rows and columns are indexed by $\Lambda$ and whose entries lie in the integer polynomial ring
+
+$$
+\mathbb Z[w_{ij}:(i,j)\in\Lambda\times\Lambda].
+$$
+
+The entry in row $i$ and column $j$ is the variable $w_{ij}$. No finiteness condition is imposed on $\Lambda$.

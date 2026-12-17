@@ -1,81 +1,51 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/CharacterTheory/IsCharacterOverSubfieldAbelianByPrimePower.lean"
-declarations: ["GlobalTheory.BI.isChar_of_abByP"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "492ce994d1a27d10c011b9e72bbde52e1c85262cac792e2a8920203ae2769808", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module opens `GlobalTheory.BI` and works in the namespace `GlobalTheory.BI`. It introduces no module-wide variables, section variables, or notation. The only declaration is a theorem, so nothing is noncomputable.
+## Overview
 
-All type parameters appearing in the declaration are declared as `Type` (not as an arbitrary universe `Type u`). In particular, the fields $K,L$ and the group $G$ are all in `Type`. The statement uses the given algebra structure from $K$ to $L$, and for `IsChar L L` it uses the canonical algebra structure of $L$ over itself.
+The main result is a subfield realization theorem for characters of finite groups of a special type. Let $K$ be a field of characteristic zero, let $L$ be an algebraically closed field of characteristic zero equipped with a $K$-algebra structure, and let $G$ be a finite group whose elements all satisfy $g^m=1$ for some positive integer $m$. Suppose that $G$ is abelian-by-prime-power: there is a prime $p$ and a normal abelian subgroup $A$ such that every element of $G$ has a $p$-power lying in $A$. If $K$ contains a primitive $m$-th root of unity $\zeta$, then every $L$-valued character of $G$ that is defined over $L$ is already defined over $K$.
 
-## D1. `GlobalTheory.BI.isChar_of_abByP`
+The central idea is to reduce to irreducible characters. Over the characteristic-zero algebraically closed field $L$, ordinary character theory applies. For a group with the abelian-by-prime-power property, every irreducible $L$-character is either one-dimensional or induced from a proper subgroup. The one-dimensional case is handled by the primitive $m$-th root in $K$, because all values of such a character are $m$-th roots of unity and hence lie in the image of $K$. The induced case is handled by strong induction on the order of the group, since the inducing subgroup is proper and therefore smaller.
 
-### Statement
+## Definitions
 
-Let $K$ and $L$ be types in `Type`. Assume:
+A function $\chi:G\to L$ is a **character over $K$** if there exist a natural number $n$ and a representation of $G$ on the finite-dimensional $K$-vector space $K^n$ such that, for every $g\in G$, the value $\chi(g)$ is the image under the structure map $\iota:K\to L$ of the trace of the operator attached to $g$. Equivalently, $\chi$ is obtained from a finite-dimensional $K$-representation by taking traces and then extending scalars from $K$ to $L$. When $K=L$, this is the usual notion of the character of a finite-dimensional $L$-representation.
 
-1. $K$ is a field;
-2. $L$ is a field;
-3. $L$ is a $K$-algebra;
-4. $K$ has characteristic zero;
-5. $L$ has characteristic zero;
-6. $L$ is algebraically closed.
+A **linear character** is a one-dimensional character, equivalently a homomorphism $G\to L^\times$ when $L$ is the coefficient field.
 
-Let $m$ be a natural number and let $\zeta\in K$. Assume $m\neq 0$ and that $\zeta$ is a primitive $m$-th root of unity, i.e. `IsPrimitiveRoot ζ m`.
+A finite group $G$ is **abelian-by-prime-power** if there exist a prime $p$ and a normal abelian subgroup $A\le G$ such that for every $g\in G$ there is some $k\ge 0$ with $g^{p^k}\in A$. Equivalently, $G/A$ is a finite $p$-group.
 
-Let $G$ be a type in `Type` with a group structure, and assume $G$ is finite. Assume also:
+<!-- lean: GlobalTheory.BI.isChar_of_abByP -->
+## Main Theorem
 
-- $g^m=1$ for every $g\in G$;
-- `AbByP G` holds.
+Let $K$ and $L$ be fields of characteristic zero, with $L$ algebraically closed and equipped with a $K$-algebra structure. Let $m$ be a positive integer, and let $\zeta\in K$ be a primitive $m$-th root of unity. Let $G$ be a finite group such that $g^m=1$ for every $g\in G$. Assume that $G$ is abelian-by-prime-power. Then for every function $\chi:G\to L$, if $\chi$ is a character over $L$, then $\chi$ is a character over $K$.
 
-Finally, let $\chi:G\to L$. If `IsChar L L χ`, then `IsChar K L χ`.
+In other words, under the stated hypotheses, every $L$-valued character of $G$ that is defined over $L$ is already defined over $K$.
 
-Thus the theorem states: under the above hypotheses, every $L$-valued character of $G$ over $L$ is also a character over $K$.
+## Proof
 
-### Proof
+We prove the result by strong induction on the order of $G$. More precisely, we show that for every finite group $G$ of order $N$, the assertion holds for all groups of order $N$, assuming it holds for all groups of smaller order.
 
-The proof fixes $K,L,m,\zeta$ and the assumptions above. It first proves an auxiliary statement by strong induction on a natural number $n$:
+Fix a finite group $G$ satisfying the hypotheses, and let $\chi:G\to L$ be a character over $L$. Because $L$ has characteristic zero, ordinary character theory applies: every finite-dimensional $L$-representation of $G$ is semisimple, and its character is a nonnegative integer linear combination of irreducible characters. The property of being a character over $K$ is closed under zero and addition: the zero character is represented by the zero-dimensional representation, and the sum of two $K$-characters is represented by the direct sum of the corresponding $K$-representations. Therefore, by the standard induction principle for characters, it suffices to prove that every irreducible $L$-character of $G$ is a character over $K$.
 
-For every finite group $G$ with $|G|=n$, if $g^m=1$ for all $g\in G$, if `AbByP G` holds, and if $\chi:G\to L$ satisfies `IsChar L L χ`, then `IsChar K L χ`.
+Let $\varphi:G\to L$ be an irreducible $L$-character. Since $L$ is algebraically closed and has characteristic zero, and since $G$ is finite and abelian-by-prime-power, the classification lemma for such groups applies. It says that $\varphi$ is either linear or induced from an $L$-character of a proper subgroup $T\le G$.
 
-In the induction step, let $G$ be finite with $|G|=n$. To show that $\chi$ is a $K$-character, the proof invokes `GlobalTheory.T.isCharacterOverSubfield_induction_irreducible` with the base field and coefficient field both taken to be $L$, and with target property
+First suppose that $\varphi$ is linear. Then $\varphi$ is a homomorphism $G\to L^\times$. Since $g^m=1$ for every $g\in G$, we have $\varphi(g)^m=1$ for every $g$. The element $\zeta\in K$ is a primitive $m$-th root of unity. Its image $\iota(\zeta)$ under the structure map $\iota:K\to L$ is again a primitive $m$-th root of unity, because $\iota$ is injective. Since both fields have characteristic zero, the polynomial $x^m-1$ has distinct roots, and every $m$-th root of unity in $L$ is a power of $\iota(\zeta)$. Hence every value $\varphi(g)$ lies in the image of $K$. Moreover, because $\varphi$ is a homomorphism and $\iota$ is injective, the corresponding $K$-valued function is also a homomorphism $G\to K^\times$. This gives a one-dimensional $K$-representation whose character, after extending scalars to $L$, is exactly $\varphi$. Thus $\varphi$ is a character over $K$. This step uses the positivity of $m$, the primitivity of $\zeta$, the characteristic-zero assumptions, the exponent condition on $G$, and the $K$-algebra structure on $L$.
 
-$$
-Q(a) \;=\; \texttt{IsChar K L a}.
-$$
+Now suppose that $\varphi$ is induced from an $L$-character $\psi:T\to L$ of a proper subgroup $T\le G$. Since $G$ is finite and $T$ is proper, we have $|T|<|G|$. Indeed, if $|T|=|G|$, then the subgroup $T$ would have the same finite cardinality as $G$, forcing $T=G$, contrary to properness.
 
-This reduces the claim for the $L$-character $\chi$ to two requirements:
+The subgroup $T$ inherits the exponent condition: for every $t\in T$, we have $t^m=1$. It also inherits the abelian-by-prime-power property. To see this, let $A$ be a normal abelian subgroup witnessing the property for $G$. Then $A\cap T$ is normal and abelian in $T$. For each $t\in T$, some $p$-power of $t$ lies in $A$; since that power also lies in $T$, it lies in $A\cap T$. Hence $T$ is abelian-by-prime-power.
 
-1. $Q(0)$ holds;
-2. if $\varphi$ is an irreducible $L$-character and $c$ is an $L$-character with $Q(c)$, then $Q(\varphi+c)$ holds.
+By the strong induction hypothesis applied to the smaller group $T$, the character $\psi$ is a character over $K$. Induction of characters from a subgroup preserves being a character over $K$: if $\psi$ is the character of a finite-dimensional $K$-representation of $T$, then the induced $K$-representation of $G$ has character equal to the induced character from $T$ to $G$. Therefore the induced character $\varphi$ is a character over $K$. This step uses finiteness of $G$, properness of $T$, inheritance of the exponent condition, inheritance of the abelian-by-prime-power property, and the induction hypothesis.
 
-The first requirement, $Q(0)$, is supplied by the first part of
-`GlobalTheory.T.isCharacterOverSubfield_zero_and_add K L G`.
-
-For the second requirement, take $\varphi$ and $c$ with `IsIrrChar L L φ`, `IsChar L L c`, and `IsChar K L c`. The proof must show `IsChar K L (φ+c)`. It first proves `IsChar K L φ` by applying
-`GlobalTheory.T.irreducibleCharacter_linear_or_induced_abelianByPrimePower L G φ`,
-using `AbByP G` and `IsIrrChar L L φ`. This gives two cases.
-
-- **Linear case.** There is a multiplicative character $\lambda:G\to L^\times$ such that $\varphi(g)=\lambda(g)$ for all $g$. The proof rewrites $\varphi$ as the function $g\mapsto \lambda(g)$ and applies
-  `GlobalTheory.T.isCharacterOverSubfield_linear_of_primitiveRoot K L G m ζ λ`,
-  using $m\neq0$, `IsPrimitiveRoot ζ m`, and the hypothesis $g^m=1$ for all $g$. This yields `IsChar K L φ`.
-
-- **Induced case.** There are a proper subgroup $T<G$, so $T\neq\top$, and an $L$-character $\psi:T\to L$ such that $\varphi=\texttt{ind}_T\psi$. The proof shows $|T|<n$. Indeed, $|T|\le |G|=n$ by `Subgroup.card_le_card_group`; if $|T|=|G|$, then $T=\top$ by `Subgroup.eq_top_of_card_eq`, contradicting $T\neq\top$. Hence $|T|<|G|=n$. The exponent condition $g^m=1$ restricts from $G$ to $T$. The property `AbByP T` follows from `GlobalTheory.T.isAbelianByPrimePowerGroup_subgroup G T`, applied to `AbByP G`. The strong induction hypothesis is then applied to the subgroup $T$ and the character $\psi$, giving `IsChar K L ψ`. Then
-  `GlobalTheory.T.isCharacterOverSubfield_inducedClassFunction K L G T ψ`
-  turns this into `IsChar K L (ind_T ψ)`, i.e. `IsChar K L φ`.
-
-After obtaining `IsChar K L φ` in either case, the proof combines it with the already known `IsChar K L c` using the second part of
-`GlobalTheory.T.isCharacterOverSubfield_zero_and_add K L G`
-to obtain `IsChar K L (φ+c)`. This proves the required closure property.
-
-The induction principle `isCharacterOverSubfield_induction_irreducible` now yields $Q(\chi)$, that is, `IsChar K L χ`, from the hypothesis `IsChar L L χ`. This completes the auxiliary strong-induction claim.
-
-Finally, the theorem is obtained by applying the auxiliary claim to the given finite group $G$ with $n=|G|$; the equality $|G|=|G|$ is reflexive.
+We have shown that every irreducible $L$-character of $G$ is a character over $K$. By the reduction to irreducible constituents and closure under addition, the original character $\chi$ is a character over $K$. This completes the strong induction step and proves the theorem for all finite groups satisfying the stated hypotheses.

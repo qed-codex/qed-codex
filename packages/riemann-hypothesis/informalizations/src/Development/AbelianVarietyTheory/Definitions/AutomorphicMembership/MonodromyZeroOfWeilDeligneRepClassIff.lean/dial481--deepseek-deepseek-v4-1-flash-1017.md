@@ -1,1545 +1,801 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Definitions/AutomorphicMembership/MonodromyZeroOfWeilDeligneRepClassIff.lean"
-declarations: ["GlobalTheory.WeilDeligne.IsSmooth", "GlobalTheory.WeilDeligne.IsSmooth.of_open", "GlobalTheory.WeilDeligne.IsSmooth.of_le", "GlobalTheory.WeilDeligne.IsSmooth.of_le₂", "GlobalTheory.WeilDeligne.IsSmooth.of_trivial", "GlobalTheory.WeilDeligne.WDRep.spEig", "GlobalTheory.WeilDeligne.WD.unitOf", "GlobalTheory.WeilDeligne.WD.coe_unitOf"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "aea72f1ee35c54d8c645c9ede9bed43dd09084c8c047a60915ea9dddfef52eb6", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 121, "undecided": 7, "verified": 8, "wrong": 106}
 ---
 
-# Setting
+# Mathematical Exposition
 
-This is a noncomputable module in the namespace `GlobalTheory.WeilDeligne`. Throughout, `E` and `Ω` are fields, `E` is a number field, and `Ω` is an `E`-algebra:
+This module develops the theory of finite-dimensional complex Weil–Deligne representations attached to a place of a number field, together with the isomorphism classes of such representations and the operations and invariants that descend to those classes. The central result is the monodromy-zero criterion: for a Weil–Deligne representation $X$, the associated isomorphism class has zero monodromy if and only if the monodromy operator $N_X$ is zero. The main construction is to quotient the finite-dimensional representations by isomorphism after putting each representation into a standard model on $\mathbb C^n$, so that dimension, direct sums, twists, tensor products, duals, characteristic polynomials, eigenvalue multisets, and the properties of being unramified, monodromy-zero, or tempered are all well defined on classes. The special representations $\mathrm{Sp}_n$ and several temperedness examples illustrate the theory.
 
-$$
-[Field E],\ [NumberField E],\ [Field Ω],\ [Algebra E Ω].
-$$
+## 1. Setting, smoothness, and inertia
 
-Also `A` is a valuation subring of `Ω`, and `w` is a height-one spectrum of the ring of integers of `E`:
+Let $E$ be a number field, let $\Omega$ be a field extension of $E$, let $A$ be a valuation subring of $\Omega$, and let $w$ be a height-one prime of the ring of integers $\mathcal O_E$. Assume that $A$ lies over $w$: for every $x\in \mathcal O_E$, one has $v_A(\operatorname{alg}(x))<1$ if and only if $x\in w$. Here $v_A$ is the valuation attached to $A$ and $\operatorname{alg}:E\to \Omega$ is the structure map. Write
 
 $$
-A : ValuationSubring(Ω),\qquad w : HeightOneSpectrum(\mathcal O_E).
+G=\operatorname{Aut}_E(\Omega)
 $$
 
-Unless otherwise noted, these ambient variables are implicit. The subgroup `Weil h` of the absolute Galois-type group `G E Ω` is the one from the earlier reference material, and `ineIncl h : Ine A →* Weil h` is its inertia inclusion. Also `deg : Weil h → ℤ` is the degree homomorphism, and `frob h` is the chosen degree-one element from the reference material. Write
+for the group of $E$-algebra automorphisms of $\Omega$. Let $W\subseteq G$ be the Weil subgroup determined by the place-over datum, and let $I\subseteq G$ be the inertia subgroup at $A$. There is a canonical inclusion $I\to W$. Put
 
 $$
-q_{\mathbb C}=((\operatorname{normV} w:\mathbb N):\mathbb C),\qquad
-q_{\mathbb R}=((\operatorname{normV} w:\mathbb N):\mathbb R),
+q=\#(\mathcal O_E/w).
 $$
 
-and recall from the reference material that $q_{\mathbb R}>1$.
+This is a positive integer greater than $1$. For $\sigma\in W$, write $\deg(\sigma)\in\mathbb Z$ for its degree. Choose a Frobenius element $\gamma\in W$, so $\deg(\gamma)=1$.
 
-The declarations D1–D5 do not assume that `Ω` is an algebraic closure of `E`. D6 has `[IsAlgClosure E Ω]` as a structure parameter. From D7 onward, `[IsAlgClosure E Ω]` is an active ambient instance assumption. The concrete types `ℂ`, `ℂˣ`, `ℂ[X]`, `Multiset ℂ`, and the coordinate spaces `Fin n → ℂ` lie in the usual Lean universes; the general type variables are universe-polymorphic as in the source. All definitions are noncomputable.
-
----
-
-## D1. `GlobalTheory.WeilDeligne.IsSmooth`
-
-For an implicit place $h:IsPlaceOver(A,w)$, an implicit monoid $M$, and an explicit monoid homomorphism
+For $c\in\mathbb C^\times$, define the unramified character
 
 $$
-f:Weil(h)\to M,
+\psi_c:W\to \mathbb C^\times,\qquad \psi_c(\sigma)=c^{\deg\sigma}.
 $$
 
-the proposition `IsSmooth f` is defined to mean that the set
+For a real number $s$, let
 
 $$
-\{\sigma\in Ine(A)\mid f(\operatorname{ineIncl}_h(\sigma))=1\}
+\eta_s=q^s\in \mathbb C^\times
 $$
 
-is open in $Ine(A)$ (with the topology used on this subgroup).
+be the complex power of $q$. Then $\psi_{\eta_s}(\sigma)=\eta_s^{\deg\sigma}$.
 
----
-
-## D2. `GlobalTheory.WeilDeligne.IsSmooth.of_open`
-
-Let $h:IsPlaceOver(A,w)$ be implicit, $M$ a monoid, and $f:Weil(h)\to M$. Let $U\subseteq Ine(A)$. If
-
-1. $U$ is open,
-2. $1\in U$,
-3. for every $\sigma\in U$, $f(\operatorname{ineIncl}_h(\sigma))=1$,
-
-then `IsSmooth f`.
-
-Proof: the kernel of $f\circ \operatorname{ineIncl}_h$ contains the open neighbourhood $U$ of $1$, so it is open. This is exactly the defining openness condition.
-
----
-
-## D3. `GlobalTheory.WeilDeligne.IsSmooth.of_le`
-
-Let $M,M'$ be monoids, $f:Weil(h)\to M$, $g:Weil(h)\to M'$. If `IsSmooth f` and
+<!-- lean: GlobalTheory.WeilDeligne.IsSmooth -->
+Let $H$ be a monoid and let $f:W\to H$ be a monoid homomorphism. The map $f$ is called smooth if the set
 
 $$
-\forall \sigma,\quad f(\sigma)=1\implies g(\sigma)=1,
+\{\sigma\in I: f(\sigma)=1\}
 $$
 
-then `IsSmooth g`.
+is open in $I$, where $f$ on $I$ means the composite $I\to W\xrightarrow{f}H$.
 
-Proof: apply D2 to the open identity set of $f$; on that set $f$ is $1$, hence $g$ is $1$.
+<!-- lean: GlobalTheory.WeilDeligne.IsSmooth.of_open -->
+**Lemma (open criterion for smoothness).** Let $U\subseteq I$ be open and contain the identity. If $f(\sigma)=1$ for every $\sigma\in U$, then $f$ is smooth.
 
----
+Indeed, the kernel of $f$ restricted to $I$ is a subgroup containing the open neighbourhood $U$ of the identity, hence is open. This uses the openness of $U$ and the fact that $U$ contains $1$.
 
-## D4. `GlobalTheory.WeilDeligne.IsSmooth.of_le₂`
+<!-- lean: GlobalTheory.WeilDeligne.IsSmooth.of_le -->
+**Lemma (monotonicity of smoothness).** Let $f:W\to H$ and $g:W\to H'$ be monoid homomorphisms. If $f$ is smooth and $f(\sigma)=1$ implies $g(\sigma)=1$ for every $\sigma\in W$, then $g$ is smooth.
 
-Let $M,M',M''$ be monoids and let
+The kernel of $g$ on $I$ contains the open kernel of $f$ on $I$, and a subgroup containing an open subgroup is open.
 
-$$
-f:Weil(h)\to M,\quad f':Weil(h)\to M',\quad g:Weil(h)\to M''.
-$$
+<!-- lean: GlobalTheory.WeilDeligne.IsSmooth.of_le₂ -->
+**Lemma (two-factor monotonicity).** Let $f:W\to H$, $f':W\to H'$, and $g:W\to H''$ be monoid homomorphisms. If $f$ and $f'$ are smooth, and $f(\sigma)=1$ together with $f'(\sigma)=1$ implies $g(\sigma)=1$ for every $\sigma\in W$, then $g$ is smooth.
 
-If `IsSmooth f`, `IsSmooth f'`, and
+The intersection of the kernels of $f$ and $f'$ on $I$ is open and is contained in the kernel of $g$ on $I$.
 
-$$
-\forall \sigma,\quad f(\sigma)=1\implies f'(\sigma)=1\implies g(\sigma)=1,
-$$
+<!-- lean: GlobalTheory.WeilDeligne.IsSmooth.of_trivial -->
+**Lemma (trivial criterion).** If $f:W\to H$ is trivial on $I$, meaning $f(\sigma)=1$ for every $\sigma\in I$, then $f$ is smooth.
 
-then `IsSmooth g`.
+The kernel on $I$ is all of $I$, which is open.
 
-Proof: take the intersection of the two open identity sets; it is open, contains $1$, and on it both $f$ and $f'$ are $1$, so $g$ is $1$. Apply D2.
-
----
-
-## D5. `GlobalTheory.WeilDeligne.IsSmooth.of_trivial`
-
-Let $f:Weil(h)\to M$. If
+<!-- lean: GlobalTheory.WeilDeligne.IsSmooth.finite_range -->
+**Lemma (finite image on inertia).** Assume that $\Omega$ is an algebraic closure of $E$. If $f:W\to H$ is smooth, then the set
 
 $$
-\forall \sigma\in Ine(A),\quad f(\operatorname{ineIncl}_h(\sigma))=1,
-$$
-
-then `IsSmooth f`.
-
-Proof: apply D2 with $U=Ine(A)$, the whole space.
-
----
-
-## D6. `GlobalTheory.WeilDeligne.WDRep`
-
-Assume `[IsAlgClosure E Ω]`. A `WDRep h V` is a structure with parameters:
-
-- an explicit place $h:IsPlaceOver(A,w)$;
-- an explicit complex vector space $V$ with `AddCommGroup V`, `Module ℂ V`, and `FiniteDimensional ℂ V`.
-
-Its fields, in order, are:
-
-1. `ρ : Representation ℂ (Weil h) V`, a representation of `Weil h` on $V$ over $\mathbb C$.
-2. `N : End ℂ V`, a complex-linear endomorphism of $V$.
-3. `smooth : IsSmooth ρ`, where `ρ` is viewed as a monoid homomorphism $Weil(h)\to End_{\mathbb C}(V)$.
-4. `semisimple : ∀ σ, End.IsSemisimple (ρ σ)`, i.e. every operator `ρ σ` is semisimple.
-5. `nilpotent : IsNilpotent N`, i.e. some power of $N$ is zero.
-6. `comm : ∀ σ, ρ σ * N = q_{\mathbb C}^{\deg σ} • (N * ρ σ)`, where the product is composition and the exponent is integer zpow.
-
----
-
-## D7. `GlobalTheory.WeilDeligne.IsSmooth.finite_range`
-
-Assume `[IsAlgClosure E Ω]`. Let $M$ be a monoid, $f:Weil(h)\to M$, and suppose `IsSmooth f`. Then the set
-
-$$
-\{f(\operatorname{ineIncl}_h(\sigma))\mid \sigma\in Ine(A)\}
+\{f(\sigma):\sigma\in I\}
 $$
 
 is finite.
 
-Proof: by the reference result `compactSpace_Ine`, the group $Ine(A)$ is compact. The open kernel of $f\circ \operatorname{ineIncl}_h$ gives a finite quotient by that kernel, and the range is the image of this quotient.
+The kernel of $f$ on $I$ is open. The inertia subgroup $I$ is compact in the profinite topology; consequently every open subgroup of $I$ has finite index, because its cosets form an open cover of a compact space and admit a finite subcover. Thus the image of $I$ under $f$, isomorphic to $I$ modulo that kernel, is finite. This is where compactness of the inertia subgroup is used.
 
----
+<!-- lean: GlobalTheory.WeilDeligne.isSmooth_unrChar -->
+**Lemma (smoothness of unramified characters).** Assume that $\Omega$ is an algebraic closure of $E$. For every $c\in\mathbb C^\times$, the character $\psi_c$ is smooth.
 
-## D8. `GlobalTheory.WeilDeligne.isSmooth_unrChar`
+On $I$ the degree is zero, so $\psi_c$ is identically $1$ on $I$. The trivial criterion applies.
 
-Assume `[IsAlgClosure E Ω]`. For an explicit place $h:IsPlaceOver(A,w)$ and an explicit complex unit $c:\mathbb C^\times$, the unramified character
+## 2. Weil–Deligne representations
 
-$$
-\operatorname{unrChar}_h(c):Weil(h)\to \mathbb C^\times
-$$
-
-is smooth in the sense of D1.
-
-Proof: on the inertia subgroup, the degree is zero, so the character value is $c^0=1$. Thus it is trivial on $Ine(A)$, and D5 applies.
-
----
-
-## D9. `GlobalTheory.WeilDeligne.WDRep.comm_apply`
-
-For $a:WDRep(h,V)$, $\sigma:Weil(h)$, and $v:V$,
-
-$$
-a.\rho(\sigma)\bigl(a.N(v)\bigr)
-=
-q_{\mathbb C}^{\deg\sigma}\bullet a.N\bigl(a.\rho(\sigma)(v)\bigr).
-$$
-
-This is the pointwise form of the commutation field of D6.
-
----
-
-## D10. `GlobalTheory.WeilDeligne.WDRep.conj_N`
-
-For $a:WDRep(h,V)$ and $\sigma:Weil(h)$,
-
-$$
-a.\rho(\sigma)\circ a.N\circ a.\rho(\sigma)^{-1}
-=
-q_{\mathbb C}^{\deg\sigma}\bullet a.N.
-$$
-
-Equivalently, the operator $N$ is conjugated by $\rho(\sigma)$ up to the scalar $q^{\deg\sigma}$. This follows from the commutation field and group inverse identities.
-
----
-
-## D11. `GlobalTheory.WeilDeligne.WDRep.Iso`
-
-For $a:WDRep(h,V)$ and $b:WDRep(h,V')$, `Iso a b` is the proposition that there exists a complex-linear equivalence
-
-$$
-e:V\simeq V'
-$$
-
-such that
-
-1. for all $\sigma:Weil(h)$ and $v:V$,
-   
-
-$$
-e(a.\rho(\sigma)(v))=b.\rho(\sigma)(e(v)),
-$$
-
-2. for all $v:V$,
-   
-
-$$
-e(a.N(v))=b.N(e(v)).
-$$
-
-So it is an isomorphism of the representations intertwining both the action and the monodromy operator.
-
----
-
-## D12. `GlobalTheory.WeilDeligne.WDRep.Iso.refl`
-
-For every $a:WDRep(h,V)$, one has `Iso a a`. The witness is the identity linear equivalence; both intertwining conditions are reflexivity.
-
----
-
-## D13. `GlobalTheory.WeilDeligne.WDRep.Iso.symm`
-
-If `Iso a b`, then `Iso b a`. The witness is the inverse linear equivalence; the intertwining identities are inverted.
-
----
-
-## D14. `GlobalTheory.WeilDeligne.WDRep.Iso.trans`
-
-If `Iso a b` and `Iso b c`, then `Iso a c`. The witness is the composite linear equivalence; the two intertwining properties compose.
-
----
-
-## D15. `GlobalTheory.WeilDeligne.WDRep.transport`
-
-Given $a:WDRep(h,V)$ and an explicit linear equivalence $e:V\simeq V'$, `transport a e` is a `WDRep h V'` defined as follows:
-
-- the representation is the conjugate of $a.\rho$ by $e$, i.e.
-  
-
-$$
-\sigma\mapsto e\circ a.\rho(\sigma)\circ e^{-1};
-$$
-
-- the operator is $e\circ a.N\circ e^{-1}$;
-- smoothness follows from smoothness of $a$ by D3;
-- semisimplicity follows because conjugation by an algebra equivalence preserves semisimplicity;
-- nilpotence follows by transporting a nilpotence exponent;
-- the commutation relation follows by applying the algebra conjugation to the commutation relation of $a$.
-
----
-
-## D16. `GlobalTheory.WeilDeligne.WDRep.iso_transport`
-
-For $a:WDRep(h,V)$ and $e:V\simeq V'$, one has `Iso a (transport a e)`. The witnessing linear equivalence is exactly $e$.
-
----
-
-## D17. `GlobalTheory.WeilDeligne.WDRep.sum`
-
-Given $a:WDRep(h,V)$ and $b:WDRep(h,V')$, `sum a b` is a `WDRep h (V × V')` with:
-
-- representation $\sigma\mapsto a.\rho(\sigma)\times b.\rho(\sigma)$ on the product;
-- monodromy operator $a.N\times b.N$;
-- smoothness by D4 from smoothness of $a$ and $b$;
-- semisimplicity from the reference result `isSemisimple_prodMap`;
-- nilpotence: if $a.N^m=0$ and $b.N^n=0$, then $(a.N\times b.N)^{m+n}=0$;
-- commutation checked componentwise.
-
----
-
-## D18. `GlobalTheory.WeilDeligne.WDRep.sum_ρ`
-
-For $a,b,\sigma$,
-
-$$
-(a.\text{sum }b).\rho(\sigma)
-=
-(a.\rho(\sigma))\times(b.\rho(\sigma))
-$$
-
-as an endomorphism of $V\times V'$. This is definitional.
-
----
-
-## D19. `GlobalTheory.WeilDeligne.WDRep.sum_N`
-
-For $a,b$,
-
-$$
-(a.\text{sum }b).N=a.N\times b.N.
-$$
-
-This is definitional.
-
----
-
-## D20. `GlobalTheory.WeilDeligne.WDRep.Iso.sum`
-
-If $a$ is isomorphic to $a'$ and $b$ is isomorphic to $b'$, then $a.\text{sum }b$ is isomorphic to $a'.\text{sum }b'$. The witnessing equivalence is the product of the two witnessing equivalences.
-
----
-
-## D21. `GlobalTheory.WeilDeligne.WDRep.twist`
+<!-- lean: GlobalTheory.WeilDeligne.WDRep -->
+From now on assume that $\Omega$ is an algebraic closure of $E$. Let $V$ be a finite-dimensional complex vector space. A Weil–Deligne representation on $V$ is a pair $(\rho,N)$, where $\rho:W\to \operatorname{GL}_{\mathbb C}(V)$ is a representation and $N\in\operatorname{End}_{\mathbb C}(V)$, satisfying the following conditions:
 
-Given $a:WDRep(h,V)$, an explicit character $\chi:Weil(h)\to\mathbb C^\times$, and an explicit proof `hχ : IsSmooth χ`, the twist $a.\text{twist}(\chi,hχ)$ is a `WDRep h V` with:
+1. $\rho$ is smooth.
+2. For every $\sigma\in W$, the operator $\rho(\sigma)$ is semisimple.
+3. The operator $N$ is nilpotent.
+4. For every $\sigma\in W$,
 
-- representation
-  
-
-$$
-\sigma\mapsto (\chi(\sigma):\mathbb C)\bullet a.\rho(\sigma);
-$$
-
-- monodromy operator unchanged, $N_{\text{twist}}=a.N$;
-- smoothness by D4 using smoothness of $a$ and `hχ`;
-- semisimplicity because a nonzero scalar multiple of a semisimple operator is semisimple;
-- nilpotence unchanged;
-- commutation because the scalar $\chi(\sigma)$ is central.
-
----
-
-## D22. `GlobalTheory.WeilDeligne.WDRep.twist_ρ`
-
-For $a,\chi,hχ,\sigma$,
-
-$$
-(a.\text{twist}(\chi,hχ)).\rho(\sigma)
-=
-(\chi(\sigma):\mathbb C)\bullet a.\rho(\sigma).
-$$
-
-This is definitional.
-
----
-
-## D23. `GlobalTheory.WeilDeligne.WDRep.twist_N`
-
-For $a,\chi,hχ$,
-
-$$
-(a.\text{twist}(\chi,hχ)).N=a.N.
-$$
-
-This is definitional.
-
----
-
-## D24. `GlobalTheory.WeilDeligne.WDRep.Iso.twist`
-
-If $a$ is isomorphic to $b$, then $a.\text{twist}(\chi,hχ)$ is isomorphic to $b.\text{twist}(\chi,hχ)$. The same witnessing linear equivalence works, since the scalar twist is applied to both representations.
-
----
-
-## D25. `GlobalTheory.WeilDeligne.WDRep.tw`
-
-For $a:WDRep(h,V)$ and an explicit real number $s:\mathbb R$, define
-
-$$
-a.\text{tw}(s)
-=
-a.\text{twist}\bigl(\operatorname{unrChar}_h(\operatorname{qPow}_w(s)),\ \text{D8}\bigr).
-$$
-
-Thus it is the twist by the unramified character with value $q^s$.
-
----
-
-## D26. `GlobalTheory.WeilDeligne.WDRep.tw_ρ`
-
-For $a,s,\sigma$,
-
-$$
-(a.\text{tw}(s)).\rho(\sigma)
-=
-\left(q_{\mathbb C}^{(s:\mathbb C)}\right)^{\deg\sigma}
-\bullet a.\rho(\sigma).
-$$
-
-Equivalently, the scalar is the $\deg\sigma$-th power of the complex unit `qPow w s`. This is obtained by unfolding D25, D22, and the formula for `unrChar`.
-
----
-
-## D27. `GlobalTheory.WeilDeligne.WDRep.tw_N`
-
-For $a,s$,
-
-$$
-(a.\text{tw}(s)).N=a.N.
-$$
-
-This is definitional.
-
----
-
-## D28. `GlobalTheory.WeilDeligne.WDRep.tensor`
-
-Given $a:WDRep(h,V)$ and $b:WDRep(h,V')$, the tensor product $a.\text{tensor}\,b$ is a `WDRep h (V\otimes_{\mathbb C}V')` with:
-
-- representation
-  
-
 $$
-\sigma\mapsto a.\rho(\sigma)\otimes b.\rho(\sigma);
+\rho(\sigma)N=q^{\deg\sigma}N\rho(\sigma),
 $$
 
-- monodromy operator
-  
+where $q$ is viewed in $\mathbb C$ and the power is an integer power.
 
-$$
-a.N\otimes 1 + 1\otimes b.N,
-$$
-
-  written in the source as `a.N.rTensor V' + b.N.lTensor V`;
-- smoothness by D4;
-- semisimplicity from the reference result `isSemisimple_tensorMap`;
-- nilpotence: the two summands commute and are nilpotent, so their sum is nilpotent;
-- commutation checked on pure tensors.
-
----
-
-## D29. `GlobalTheory.WeilDeligne.WDRep.tensor_ρ`
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.ρ -->
+We write $X=(V_X,\rho_X,N_X)$ for such a representation, or simply $X$ when the underlying space is clear.
 
-For $a,b,\sigma$,
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.N -->
+The operator $N_X$ is the monodromy operator.
 
-$$
-(a.\text{tensor}\,b).\rho(\sigma)
-=
-a.\rho(\sigma)\otimes b.\rho(\sigma).
-$$
+The defining conditions give the following immediate consequences.
 
-This is definitional.
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.smooth -->
+The representation $\rho_X$ is smooth.
 
----
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.semisimple -->
+Each $\rho_X(\sigma)$ is semisimple.
 
-## D30. `GlobalTheory.WeilDeligne.WDRep.tensor_N`
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.nilpotent -->
+The monodromy $N_X$ is nilpotent.
 
-For $a,b$,
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.comm -->
+The commutation identity holds at the level of operators:
 
 $$
-(a.\text{tensor}\,b).N
-=
-a.N\otimes 1 + 1\otimes b.N.
+\rho_X(\sigma)N_X=q^{\deg\sigma}N_X\rho_X(\sigma).
 $$
-
-This is definitional.
-
----
-
-## D31. `GlobalTheory.WeilDeligne.WDRep.Iso.tensor`
 
-If $a$ is isomorphic to $a'$ and $b$ is isomorphic to $b'$, then $a.\text{tensor}\,b$ is isomorphic to $a'.\text{tensor}\,b'$. The witness is the tensor product of the two linear equivalences, and the intertwining properties are checked on pure tensors.
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.comm_apply -->
+Pointwise, for every $v\in V_X$,
 
----
-
-## D32. `GlobalTheory.WeilDeligne.WDRep.dual`
-
-Given $a:WDRep(h,V)$, let $V^*=\operatorname{Dual}_{\mathbb C}(V)$. Then $a.\text{dual}$ is a `WDRep h V^*` with:
-
-- representation
-  
-
 $$
-\sigma\mapsto (a.\rho(\sigma^{-1}))^*,
+\rho_X(\sigma)(N_X v)=q^{\deg\sigma}N_X(\rho_X(\sigma)v).
 $$
 
-  the transpose/dual map of the inverse operator;
-- monodromy operator
-  
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.conj_N -->
+Equivalently, conjugating by $\rho_X(\sigma)$,
 
 $$
--a.N^*,
+\rho_X(\sigma)N_X\rho_X(\sigma)^{-1}=q^{\deg\sigma}N_X.
 $$
-
-  the negative transpose of $a.N$;
-- smoothness follows because inertia is closed under inverse and $a$ is trivial there;
-- semisimplicity from semisimplicity of $a.\rho(\sigma^{-1})$ and the reference result on dual maps;
-- nilpotence because the negative transpose of a nilpotent map is nilpotent;
-- commutation uses $q_{\mathbb C}\neq0$.
 
----
+The last identity follows by multiplying the commutation identity on the right by $\rho_X(\sigma)^{-1}$ and using that $\rho_X$ is a representation.
 
-## D33. `GlobalTheory.WeilDeligne.WDRep.dual_ρ`
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.Iso -->
+An isomorphism between Weil–Deligne representations $X$ and $Y$ is a $\mathbb C$-linear isomorphism $e:V_X\to V_Y$ such that for all $\sigma\in W$ and $v\in V_X$,
 
-For $a,\sigma$,
-
 $$
-a.\text{dual}.\rho(\sigma)
-=
-(a.\rho(\sigma^{-1}))^*.
+e(\rho_X(\sigma)v)=\rho_Y(\sigma)(e(v)),
 $$
-
-This is definitional.
 
----
+and for all $v\in V_X$,
 
-## D34. `GlobalTheory.WeilDeligne.WDRep.dual_N`
-
-For $a$,
-
 $$
-a.\text{dual}.N=-a.N^*.
+e(N_X v)=N_Y(e(v)).
 $$
-
-This is definitional.
 
----
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.Iso.refl -->
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.Iso.symm -->
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.Iso.trans -->
+Isomorphism is reflexive, symmetric, and transitive.
 
-## D35. `GlobalTheory.WeilDeligne.WDRep.Iso.dual`
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.transport -->
+Given a representation $X$ and a linear isomorphism $e:V_X\to V_Y$, one may transport $X$ along $e$ to a representation $Y$ on $V_Y$ by setting
 
-If $a$ is isomorphic to $b$, then $a.\text{dual}$ is isomorphic to $b.\text{dual}$. The witness is the dual of the inverse linear equivalence; the intertwining identities are checked by extensionality on linear functionals.
-
----
-
-## D36. `GlobalTheory.WeilDeligne.WDRep.ofChars`
-
-Let $h:IsPlaceOver(A,w)$ be explicit, let $\iota$ be a finite type, let
-
 $$
-\chi:\iota\to(Weil(h)\to\mathbb C^\times)
+\rho_Y(\sigma)=e\circ \rho_X(\sigma)\circ e^{-1},\qquad
+N_Y=e\circ N_X\circ e^{-1}.
 $$
-
-be an explicit family of characters, and let `hχ` be an explicit proof that every $\chi_i$ is smooth. Then `ofChars h χ hχ` is a `WDRep h (\iota\to\mathbb C)` with:
 
-- representation $\sigma\mapsto$ the diagonal operator `diagEnd` with diagonal entries $(\chi_i(\sigma):\mathbb C)$;
-- monodromy operator $0$;
-- smoothness: the intersection over the finite index set of the open identity sets of the $\chi_i$ is open, contains $1$, and D2 applies;
-- semisimplicity because diagonal operators are semisimple;
-- nilpotence of $0$;
-- commutation is trivial since $N=0$.
+This is again a Weil–Deligne representation. Smoothness, semisimplicity, nilpotence, and the commutation relation are all preserved by conjugation.
 
----
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.iso_transport -->
+The map $e$ itself is an isomorphism from $X$ to the transported representation.
 
-## D37. `GlobalTheory.WeilDeligne.WDRep.ofChars_ρ`
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.sum -->
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.sum_ρ -->
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.sum_N -->
+The direct sum $X\oplus Y$ is defined on $V_X\times V_Y$ by
 
-For `χ`, `hχ`, and $\sigma$,
-
 $$
-(\text{ofChars }h\ \chi\ hχ).\rho(\sigma)
-=
-\operatorname{diagEnd}\bigl(i\mapsto(\chi_i(\sigma):\mathbb C)\bigr).
+\rho_{X\oplus Y}(\sigma)(u,v)=(\rho_X(\sigma)u,\rho_Y(\sigma)v),
 $$
-
-This is definitional.
 
----
+and
 
-## D38. `GlobalTheory.WeilDeligne.WDRep.ofChars_N`
-
-For `χ` and `hχ`,
-
 $$
-(\text{ofChars }h\ \chi\ hχ).N=0.
+N_{X\oplus Y}(u,v)=(N_X u,N_Y v).
 $$
-
-This is definitional.
 
----
+This is a Weil–Deligne representation. Its smoothness follows from the intersection of the open kernels of $X$ and $Y$; semisimplicity is that of a direct product of semisimple operators; nilpotence follows because if $N_X^m=0$ and $N_Y^n=0$, then $N_{X\oplus Y}^{m+n}=0$; and the commutation relation is componentwise.
 
-## D39. `GlobalTheory.WeilDeligne.WDRep.diag`
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.Iso.sum -->
+If $X\cong X'$ and $Y\cong Y'$, then $X\oplus Y\cong X'\oplus Y'$ via the product of the two isomorphisms.
 
-Let $h:IsPlaceOver(A,w)$ be explicit, let $\iota$ be finite, and let $c:\iota\to\mathbb C^\times$ be explicit. Then `diag h c` is the `WDRep h (\iota\to\mathbb C)` obtained from `ofChars` by using the characters
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.twist -->
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.twist_ρ -->
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.twist_N -->
+Let $\chi:W\to\mathbb C^\times$ be a smooth character. The twist $X[\chi]$ is defined on the same vector space $V_X$ by
 
 $$
-\chi_i=\operatorname{unrChar}_h(c_i).
+\rho_{X[\chi]}(\sigma)=\chi(\sigma)\rho_X(\sigma),\qquad
+N_{X[\chi]}=N_X.
 $$
 
-Thus it is the diagonal representation with unramified diagonal characters $c_i$.
+This is a Weil–Deligne representation: the smoothness of the twist follows from the smoothness of both $\chi$ and $\rho_X$; a scalar multiple of a semisimple operator is semisimple; $N_X$ remains nilpotent; and the commutation relation is preserved because the scalar $\chi(\sigma)$ commutes with all operators.
 
----
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.Iso.twist -->
+If $X\cong Y$, then $X[\chi]\cong Y[\chi]$.
 
-## D40. `GlobalTheory.WeilDeligne.WDRep.diag_ρ`
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.tw -->
+For a real number $s$, the unramified twist is
 
-For $c,\sigma$,
-
 $$
-(\text{diag }h\ c).\rho(\sigma)
-=
-\operatorname{diagEnd}\bigl(i\mapsto(c_i:\mathbb C)^{\deg\sigma}\bigr).
+X(s)=X[\psi_{\eta_s}],
 $$
-
-The exponent is integer zpow. This follows from D37 and the formula for `unrChar`.
 
----
+where $\eta_s=q^s\in\mathbb C^\times$.
 
-## D41. `GlobalTheory.WeilDeligne.WDRep.diag_N`
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.tw_ρ -->
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.tw_N -->
+Thus
 
-For $c$,
-
 $$
-(\text{diag }h\ c).N=0.
+\rho_{X(s)}(\sigma)=\eta_s^{\deg\sigma}\rho_X(\sigma)
+=q^{s\deg\sigma}\rho_X(\sigma),
 $$
-
-This is definitional.
 
----
+and
 
-## D42. `GlobalTheory.WeilDeligne.WDRep.spEig`
-
-For an explicit height-one spectrum $w$, an explicit natural number $n$, and an explicit index $i:Fin(n)$, define
-
 $$
-\operatorname{spEig}_w(n,i)
-=
-\operatorname{qPow}_w\left(
-(i:\mathbb R)-\frac{(n:\mathbb R)-1}{2}
-\right)
-\in\mathbb C^\times.
+N_{X(s)}=N_X.
 $$
-
-So it is the complex unit $q^{(i-(n-1)/2)}$.
-
----
-
-## D43. `GlobalTheory.WeilDeligne.WDRep.sp`
 
-For explicit $h:IsPlaceOver(A,w)$ and $n:\mathbb N$, the special representation `sp h n` is a `WDRep h (Fin n → ℂ)` with:
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.tensor -->
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.tensor_ρ -->
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.tensor_N -->
+The tensor product $X\otimes Y$ is defined on $V_X\otimes_{\mathbb C}V_Y$ by
 
-- representation equal to the diagonal representation `diag h (spEig w n)`;
-- monodromy operator equal to the shift endomorphism `shiftEnd n`;
-- smoothness and semisimplicity inherited from the diagonal representation;
-- nilpotence from the reference result `isNilpotent_shiftEnd`;
-- commutation checked using the relation
-  
-
 $$
-\operatorname{spEig}_i=q_{\mathbb C}\cdot \operatorname{spEig}_{i-1}
+\rho_{X\otimes Y}(\sigma)=\rho_X(\sigma)\otimes \rho_Y(\sigma),
 $$
-
-  for $i\ge 1$, together with integer powers of this relation.
 
----
+and
 
-## D44. `GlobalTheory.WeilDeligne.WDRep.sp_ρ`
-
-For $n,\sigma$,
-
 $$
-(\text{sp }h\ n).\rho(\sigma)
-=
-\operatorname{diagEnd}\bigl(i\mapsto(\operatorname{spEig}_w(n,i):\mathbb C)^{\deg\sigma}\bigr).
+N_{X\otimes Y}=N_X\otimes 1+1\otimes N_Y.
 $$
-
-This follows from the definition of `sp` and D40.
 
----
+On elementary tensors,
 
-## D45. `GlobalTheory.WeilDeligne.WDRep.sp_N`
-
-For $n$,
-
 $$
-(\text{sp }h\ n).N=\operatorname{shiftEnd}(n).
+\rho_{X\otimes Y}(\sigma)(u\otimes v)=\rho_X(\sigma)u\otimes \rho_Y(\sigma)v,
 $$
-
-This is definitional.
-
----
-
-## D46. `GlobalTheory.WeilDeligne.WDRep.ofMatrix`
 
-Let $\iota$ be a finite type with decidable equality. Given an explicit matrix representation
+and
 
 $$
-\rho:Weil(h)\to GL(\iota,\mathbb C),
+N_{X\otimes Y}(u\otimes v)=N_X u\otimes v+u\otimes N_Y v.
 $$
 
-an explicit matrix $N:Matrix_{\iota\times\iota}(\mathbb C)$, and explicit hypotheses:
+This is a Weil–Deligne representation. Smoothness again comes from the intersection of the two open kernels. Semisimplicity follows because the tensor product of semisimple operators is semisimple. The two summands $N_X\otimes 1$ and $1\otimes N_Y$ commute and are nilpotent, so their sum is nilpotent. The commutation relation is checked on elementary tensors using the commutation relations for $X$ and $Y$.
 
-1. `smooth : IsSmooth ρ`,
-2. `semisimple : ∀σ, End.IsSemisimple(Matrix.toLin' (ρ σ))`,
-3. `nilpotent : IsNilpotent N`,
-4. `comm : ∀σ, (ρ σ:N) = q_{\mathbb C}^{\deg\sigma} • (N * ρ σ)` as matrices,
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.Iso.tensor -->
+If $X\cong X'$ and $Y\cong Y'$, then $X\otimes Y\cong X'\otimes Y'$ via the tensor product of the two linear isomorphisms.
 
-then `ofMatrix ρ N ...` is a `WDRep h (\iota\to\mathbb C)` whose:
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.dual -->
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.dual_ρ -->
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.dual_N -->
+The dual $X^*$ is defined on the complex dual $V_X^*$ by
 
-- representation is obtained from the matrix representation by converting matrices to linear endomorphisms of the coordinate space;
-- monodromy operator is the linear map associated to the matrix $N$;
-- smoothness, semisimplicity, nilpotence, and commutation are transported from the matrix data.
-
----
-
-## D47. `GlobalTheory.WeilDeligne.WDRep.ofMatrix_ρ`
-
-For $\rho,N$, the hypotheses, and $\sigma$,
-
 $$
-(\text{ofMatrix }\rho\ N\ldots).\rho(\sigma)
-=
-\operatorname{Matrix.toLin}'(\rho(\sigma)).
+\rho_{X^*}(\sigma)=\rho_X(\sigma^{-1})^{\mathsf T},
 $$
 
-This is definitional.
+where the superscript denotes the transpose dual map, and
 
----
-
-## D48. `GlobalTheory.WeilDeligne.WDRep.ofMatrix_N`
-
-For $\rho,N$ and the hypotheses,
-
 $$
-(\text{ofMatrix }\rho\ N\ldots).N
-=
-\operatorname{Matrix.toLin}'(N).
+N_{X^*}=-N_X^{\mathsf T}.
 $$
 
-This is definitional.
+This is a Weil–Deligne representation. Smoothness follows because the kernel of $\rho_X$ on inertia is stable under inversion. Semisimplicity of $\rho_X(\sigma^{-1})^{\mathsf T}$ follows from that of $\rho_X(\sigma^{-1})$. The negative transpose of a nilpotent operator is nilpotent. The commutation relation follows from the conjugate form of the commutation relation for $X$.
 
----
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.Iso.dual -->
+If $X\cong Y$, then $X^*\cong Y^*$ by taking the dual linear isomorphism.
 
-## D49. `GlobalTheory.WeilDeligne.WDRep.toGL`
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.ofChars -->
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.ofChars_ρ -->
+Let $J$ be a finite set, and let $\chi_j:W\to\mathbb C^\times$ for $j\in J$ be smooth characters. The diagonal character representation is defined on the space of functions $J\to\mathbb C$ by
 
-For a finite type $\iota$ with decidable equality and $a:WDRep(h,\iota\to\mathbb C)$, `toGL a` is the monoid homomorphism
-
 $$
-Weil(h)\to GL(\iota,\mathbb C)
+(\rho(\sigma)v)_j=\chi_j(\sigma)v_j,
 $$
-
-obtained by sending $\sigma$ to the matrix of the endomorphism $a.\rho(\sigma)$ and then viewing it as a unit.
 
----
+and $N=0$. This is a Weil–Deligne representation. Its smoothness follows from the finite intersection of the open kernels of the $\chi_j$. Each $\rho(\sigma)$ is diagonal, hence semisimple. The operator $N=0$ is nilpotent, and the commutation relation is trivial.
 
-## D50. `GlobalTheory.WeilDeligne.WDRep.coe_toGL`
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.ofChars_N -->
+Its monodromy operator is zero.
 
-For $a,\sigma$,
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.diag -->
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.diag_ρ -->
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.diag_N -->
+For a finite set $J$ and units $c_j\in\mathbb C^\times$, the diagonal representation with entries $c_j$ is the above construction with $\chi_j=\psi_{c_j}$. Thus
 
 $$
-((a.\text{toGL})(\sigma):Matrix_{\iota\times\iota}(\mathbb C))
-=
-\operatorname{LinearMap.toMatrix}'(a.\rho(\sigma)).
+(\rho(\sigma)v)_j=c_j^{\deg\sigma}v_j,
 $$
 
-This is definitional.
+and $N=0$. This representation is unramified: $N=0$, and on the inertia subgroup the degree is zero, so $\rho(\sigma)=1$ for every $\sigma\in I$.
 
----
+Let $n$ be a natural number. The shift operator $S_n$ on $\mathbb C^n$ is defined by
 
-## D51. `GlobalTheory.WeilDeligne.WDRep.Mono0`
-
-For $a:WDRep(h,V)$, `Mono0 a` is the proposition
-
 $$
-a.N=0.
+(S_n v)_0=0,\qquad (S_n v)_i=v_{i-1}\quad (i\ge 1).
 $$
 
-It says the monodromy operator is zero.
+It is nilpotent.
 
----
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.sp -->
+The special representation $\mathrm{Sp}_n$ is defined on $\mathbb C^n$.
 
-## D52. `GlobalTheory.WeilDeligne.WDRep.Unr`
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.spEig -->
+For $i=0,\dots,n-1$, set
 
-For $a:WDRep(h,V)$, `Unr a` is the proposition
-
 $$
-a.N=0\ \wedge\
-\forall \sigma\in Ine(A),\quad
-a.\rho(\operatorname{ineIncl}_h(\sigma))=1.
+\operatorname{spEig}_i=q^{\,i-(n-1)/2}\in\mathbb C^\times.
 $$
-
-Thus it is monodromy-zero and trivial on the inertia subgroup.
-
----
 
-## D53. `GlobalTheory.WeilDeligne.WDRep.Tempered`
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.sp_ρ -->
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.sp_N -->
+Then
 
-For $a:WDRep(h,V)$, `Tempered a` is the proposition
-
 $$
-\forall \varphi:Weil(h),\quad
-\deg(\varphi)=1\implies
-\operatorname{IsPurePair}\bigl(q_{\mathbb R}, a.\rho(\varphi), a.N\bigr).
+(\rho_{\mathrm{Sp}_n}(\sigma)v)_i
+=\operatorname{spEig}_i^{\deg\sigma}v_i,
 $$
-
-Here `IsPurePair` is the reference purity predicate.
 
----
+and
 
-## D54. `GlobalTheory.WeilDeligne.WDRep.Iso.finrank_eq`
-
-If `Iso a b`, then
-
 $$
-\dim_{\mathbb C} V = \dim_{\mathbb C} V'.
+N_{\mathrm{Sp}_n}=S_n.
 $$
-
-Proof: choose the linear equivalence from the isomorphism and use invariance of finite dimension under linear equivalence.
 
----
+This is a Weil–Deligne representation. Smoothness and semisimplicity are those of the diagonal representation; $S_n$ is nilpotent; and the commutation relation follows from the identity
 
-## D55. `GlobalTheory.WeilDeligne.WDRep.Iso.charpoly_eq`
-
-If `Iso a b`, then for every $\sigma:Weil(h)$,
-
 $$
-\operatorname{charpoly}(a.\rho(\sigma))
-=
-\operatorname{charpoly}(b.\rho(\sigma)).
+\operatorname{spEig}_i=q\,\operatorname{spEig}_{i-1}\qquad(i\ge 1),
 $$
-
-Proof: the witnessing linear equivalence conjugates $a.\rho(\sigma)$ to $b.\rho(\sigma)$, and characteristic polynomials are invariant under conjugation.
-
----
-
-## D56. `GlobalTheory.WeilDeligne.WDRep.Iso.mono0`
-
-If `Iso a b` and `Mono0 a`, then `Mono0 b`. Proof: transport $a.N=0$ across the intertwining equivalence.
-
----
-
-## D57. `GlobalTheory.WeilDeligne.WDRep.Iso.ρ_eq_one`
-
-If `Iso a b` and for some $\sigma$, $a.\rho(\sigma)=1$, then $b.\rho(\sigma)=1$. Proof: use the intertwining equivalence and surjectivity of the linear equivalence.
 
----
+which makes the shift operator satisfy the required commutation with the diagonal action.
 
-## D58. `GlobalTheory.WeilDeligne.WDRep.Iso.unr`
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.ofMatrix -->
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.ofMatrix_ρ -->
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.ofMatrix_N -->
+Let $J$ be a finite set. Suppose one is given a matrix representation $R:W\to \operatorname{GL}_J(\mathbb C)$, a matrix $M\in M_J(\mathbb C)$, and the following conditions: $R$ is smooth; each $R(\sigma)$ is semisimple as a linear operator; $M$ is nilpotent; and for every $\sigma\in W$,
 
-If `Iso a b` and `Unr a`, then `Unr b`. Proof: use D56 for the monodromy-zero part and D57 for triviality on inertia.
-
----
-
-## D59. `GlobalTheory.WeilDeligne.WDRep.Iso.tempered`
-
-If `Iso a b` and `Tempered a`, then `Tempered b`. Proof: apply the reference result `IsPurePair.of_equiv` using the witnessing linear equivalence, which intertwines both the representation and the monodromy operator.
-
----
-
-## D60. `GlobalTheory.WeilDeligne.WDRep.map_N_eigenspace`
-
-Let $a:WDRep(h,V)$, let $\varphi:Weil(h)$ with $\deg\varphi=1$, let $\alpha:\mathbb C$, and let $v\in V$. If $v$ lies in the eigenspace of $a.\rho(\varphi)$ for eigenvalue $\alpha$, then $a.N(v)$ lies in the eigenspace of $a.\rho(\varphi)$ for eigenvalue
-
 $$
-q_{\mathbb C}\alpha.
+R(\sigma)M=q^{\deg\sigma}M R(\sigma).
 $$
-
-Proof: use D9, the assumption $\deg\varphi=1$, and the eigenspace equation.
-
----
-
-## D61. `GlobalTheory.WeilDeligne.WDRep.unr_diag`
 
-For finite $\iota$ and $c:\iota\to\mathbb C^\times$, the diagonal representation `diag h c` is unramified:
+Then converting matrices to linear operators via the standard basis gives a Weil–Deligne representation on $\mathbb C^J$, with
 
 $$
-\text{Unr}(\text{diag }h\ c).
+\rho(\sigma)=\operatorname{toLin}(R(\sigma)),\qquad
+N=\operatorname{toLin}(M).
 $$
 
-Proof: its $N$ is zero, and on inertia the degree is zero, so every diagonal character `unrChar h (c i)` evaluates to $1$.
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.toGL -->
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.coe_toGL -->
+Conversely, from a Weil–Deligne representation on $\mathbb C^J$, taking matrices of $\rho(\sigma)$ and $N$ gives a matrix representation and a matrix satisfying the same conditions.
 
----
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.Mono0 -->
+A Weil–Deligne representation $X$ has monodromy zero if $N_X=0$.
 
-## D62. `GlobalTheory.WeilDeligne.WDRep.tempered_sp`
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.Unr -->
+It is unramified if $N_X=0$ and $\rho_X(\sigma)=1$ for every $\sigma\in I$.
 
-For every $n:\mathbb N$, the special representation `sp h n` is tempered:
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.Tempered -->
+It is tempered if for every $\varphi\in W$ with $\deg\varphi=1$, the pair $(\rho_X(\varphi),N_X)$ is pure of weight zero with respect to $q$.
 
-$$
-\text{Tempered}(\text{sp }h\ n).
-$$
-
-Proof: for $\varphi$ of degree $1$, the representation value is the diagonal operator with entries $\operatorname{spEig}_i$, and the monodromy operator is `shiftEnd n`. The reference result `isPurePair_diagEnd_shiftEnd` applies after checking, using `norm_qPow`, that the norm of $\operatorname{spEig}_i$ is $q^{i-(n-1)/2}$, and using $q_{\mathbb R}>1$.
-
----
-
-## D63. `GlobalTheory.WeilDeligne.isoSetoid`
+To state purity, for an endomorphism $f$ of a finite-dimensional complex vector space and a real number $r$, define the weight space
 
-Assume `[IsAlgClosure E Ω]`. For an explicit $h:IsPlaceOver(A,w)$, `isoSetoid h` is the setoid on the sigma-type
-
 $$
-\sum_{n:\mathbb N} WDRep(h, Fin(n)\to\mathbb C)
+\operatorname{Abs}_r(f)
+=\bigoplus_{\alpha\in\mathbb C,\ \lVert\alpha\rVert=r}\ker(f-\alpha I).
 $$
-
-whose relation identifies $a$ and $b$ when $a.2$ is isomorphic to $b.2$ in the sense of D11. The equivalence laws are D12, D13, and D14.
-
----
-
-## D64. `GlobalTheory.WeilDeligne.WD`
-
-For explicit $h:IsPlaceOver(A,w)$, `WD h` is the quotient type of the sigma-type by the setoid `isoSetoid h`. Thus elements of `WD h` are isomorphism classes of Weil–Deligne representations represented on some finite coordinate space.
 
----
+Then $(\rho_X(\varphi),N_X)$ is pure with respect to $q$ if
 
-## D65. `GlobalTheory.WeilDeligne.WD.std`
-
-For $a:WDRep(h,V)$, `std a` is the sigma-type element
-
 $$
-\bigl(\dim_{\mathbb C}V,\ \text{transport of }a\text{ along }V\simeq(Fin(\dim V)\to\mathbb C)\bigr).
+\bigoplus_{i\in\mathbb Z}\operatorname{Abs}_{q^{i/2}}(\rho_X(\varphi))
+=V_X,
 $$
-
-The equivalence used is the coordinate equivalence induced by the finite basis `finBasis`.
-
----
-
-## D66. `GlobalTheory.WeilDeligne.WD.iso_std`
-
-For $a:WDRep(h,V)$, $a$ is isomorphic to the second component of `std a`. This follows from D16 applied to the basis coordinate equivalence.
-
----
-
-## D67. `GlobalTheory.WeilDeligne.WD.mk`
-
-For $a:WDRep(h,V)$, `mk a` is the quotient class of `std a` in `WD h`. It is the isomorphism class represented by $a$.
-
----
 
-## D68. `GlobalTheory.WeilDeligne.WD.mk_eq_mk`
+and for every $i\ge 0$, the operator $N_X^i$ is a bijection from
 
-For $a:WDRep(h,V)$ and $b:WDRep(h,V')$,
-
 $$
-\operatorname{mk}(a)=\operatorname{mk}(b)
-\iff
-\text{Iso}(a,b).
+\operatorname{Abs}_{q^{-i/2}}(\rho_X(\varphi))
 $$
-
-Proof: quotient equality reduces to the setoid relation; use `iso_std` in both directions to compare arbitrary representatives with their standard forms.
-
----
-
-## D69. `GlobalTheory.WeilDeligne.WD.sound`
 
-If `Iso a b`, then `mk a = mk b`. This is the forward implication of D68.
+onto
 
----
-
-## D70. `GlobalTheory.WeilDeligne.WD.quotientMk_eq`
-
-For
-
 $$
-a:\sum_{n:\mathbb N}WDRep(h,Fin(n)\to\mathbb C),
+\operatorname{Abs}_{q^{i/2}}(\rho_X(\varphi)).
 $$
-
-the quotient class of $a$ in `WD h` is equal to `mk a.2`. Proof: apply quotient soundness using `iso_std a.2`.
-
----
 
-## D71. `GlobalTheory.WeilDeligne.WD.exists_rep`
+Thus $X$ is tempered if this holds for every $\varphi$ of degree $1$.
 
-Every $x:WD h$ has a representative of the form `mk a`, where $n:\mathbb N$ and $a:WDRep(h,Fin(n)\to\mathbb C)$. Proof: choose a quotient representative and use D70.
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.map_N_eigenspace -->
+**Lemma.** If $\varphi\in W$ has degree $1$, and $v\in V_X$ satisfies $\rho_X(\varphi)v=\alpha v$, then
 
----
-
-## D72. `GlobalTheory.WeilDeligne.WD.ind`
-
-This is the induction/elimination principle for `WD h`. If a predicate $P$ on `WD h` holds for every `mk a` with $a:WDRep(h,Fin(n)\to\mathbb C)$, then $P x$ holds for all $x:WD h$. Proof: use `exists_rep` to reduce $x$ to such a representative.
-
----
-
-## D73. `GlobalTheory.WeilDeligne.WD.exists_ofMatrix`
-
-For every $x:WD h$, there exist:
-
-- $n:\mathbb N$;
-- a matrix representation $\rho:Weil(h)\to GL(Fin(n),\mathbb C)$;
-- a matrix $N:Matrix_{Fin(n)\times Fin(n)}(\mathbb C)$;
-- proofs $h_1,h_2,h_3,h_4$ exactly as the hypotheses of D46, namely smoothness of $\rho$, semisimplicity of the associated linear maps, nilpotence of $N$, and the matrix commutation relation;
-
-such that
-
 $$
-\operatorname{mk}(\operatorname{ofMatrix}\rho N h_1h_2h_3h_4)=x.
+\rho_X(\varphi)(N_X v)=q\alpha\,N_X v.
 $$
-
-Proof: start from a representative on `Fin n → ℂ`, convert its representation to matrices using `toGL`, convert $N$ using `LinearMap.toMatrix'`, verify the four hypotheses, and use D69.
-
----
 
-## D74. `GlobalTheory.WeilDeligne.WD.lpDim`
+Indeed, using the pointwise commutation relation and $\deg\varphi=1$,
 
-For $x:WD h$, `lpDim x` is the quotient-lift to $\mathbb N$ of the function sending a representative to the dimension of its vector space. It is well-defined by D54.
-
----
-
-## D75. `GlobalTheory.WeilDeligne.WD.lpDim_mk`
-
-For $a:WDRep(h,V)$,
-
 $$
-\operatorname{lpDim}(\operatorname{mk} a)=\dim_{\mathbb C}V.
+\rho_X(\varphi)(N_X v)
+=q^{\deg\varphi}N_X(\rho_X(\varphi)v)
+=q N_X(\alpha v)
+=q\alpha\,N_X v.
 $$
-
-Proof: compare $a$ with its standard representative using D66 and use D54.
 
----
+This uses the commutation relation and the hypothesis $\deg\varphi=1$.
 
-## D76. `GlobalTheory.WeilDeligne.WD.lpSum`
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.unr_diag -->
+**Lemma.** The diagonal representation with entries $c_j\in\mathbb C^\times$ is unramified.
 
-For $x,y:WD h$, `lpSum x y` is the quotient-lift of the sum construction D17:
+Its monodromy is zero, and on inertia the degree is zero, so the diagonal action is trivial.
 
-$$
-(a,b)\mapsto \operatorname{mk}(a.\text{sum }b).
-$$
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.tempered_sp -->
+**Lemma.** The special representation $\mathrm{Sp}_n$ is tempered.
 
-It is well-defined by D20.
+For $\varphi$ of degree $1$, the operator $\rho_{\mathrm{Sp}_n}(\varphi)$ is diagonal with eigenvalues $\operatorname{spEig}_i = q^{(2i-(n-1))/2}$ for $i=0,\dots,n-1$. Since $q>1$, the half-integral-power weight spaces $\operatorname{Abs}_{q^{k/2}}(\rho_{\mathrm{Sp}_n}(\varphi))$ ($k\in\mathbb Z$) exhaust $\mathbb C^n$, with the $i$-th standard basis vector spanning the weight space for $k = 2i-(n-1)$. For each $k\ge 0$, the $k$-th power $S_n^k$ of the shift operator sends the basis vector with $2i-(n-1)=-k$ to the basis vector with $2(i+k)-(n-1)=k$, giving the required bijection between $\operatorname{Abs}_{q^{-k/2}}$ and $\operatorname{Abs}_{q^{k/2}}$.
 
----
+## 3. Isomorphism-invariant data and the quotient
 
-## D77. `GlobalTheory.WeilDeligne.WD.lpSum_mk`
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.Iso.finrank_eq -->
+If $X\cong Y$, then $\dim_{\mathbb C}V_X=\dim_{\mathbb C}V_Y$.
 
-For $a:WDRep(h,V)$ and $b:WDRep(h,V')$,
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.Iso.charpoly_eq -->
+If $X\cong Y$, then for every $\sigma\in W$,
 
 $$
-\operatorname{lpSum}(\operatorname{mk} a)(\operatorname{mk} b)
-=
-\operatorname{mk}(a.\text{sum }b).
+\operatorname{charpoly}(\rho_X(\sigma))
+=\operatorname{charpoly}(\rho_Y(\sigma)),
 $$
 
-Proof: use D20 and the standard representatives.
+because the two operators are conjugate by the intertwining isomorphism.
 
----
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.Iso.mono0 -->
+If $X\cong Y$ and $N_X=0$, then $N_Y=0$.
 
-## D78. `GlobalTheory.WeilDeligne.WD.lpTwist`
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.Iso.ρ_eq_one -->
+If $X\cong Y$ and $\rho_X(\sigma)=1$, then $\rho_Y(\sigma)=1$.
 
-For $x:WD h$, a character $\chi:Weil(h)\to\mathbb C^\times$, and a proof `hχ : IsSmooth χ`, `lpTwist x χ hχ` is the quotient-lift of the twist construction D21. It is well-defined by D24.
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.Iso.unr -->
+Consequently, if $X\cong Y$ and $X$ is unramified, then $Y$ is unramified.
 
----
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.Iso.tempered -->
+If $X\cong Y$ and $X$ is tempered, then $Y$ is tempered: the intertwining isomorphism carries the weight spaces of $\rho_X(\varphi)$ to those of $\rho_Y(\varphi)$ and commutes with the monodromy operators, so the purity bijections are preserved.
 
-## D79. `GlobalTheory.WeilDeligne.WD.lpTwist_mk`
+<!-- lean: GlobalTheory.WeilDeligne.WD -->
+Let $\mathcal K$ be the quotient of the set of pairs $(n,X)$, where $n$ is a natural number and $X$ is a Weil–Deligne representation on $\mathbb C^n$, by the relation $(n,X)\sim(m,Y)$ if and only if $X\cong Y$.
 
-For $a:WDRep(h,V)$, $\chi$, and `hχ`,
-
-$$
-\operatorname{lpTwist}(\operatorname{mk} a)\ \chi\ hχ
-=
-\operatorname{mk}(a.\text{twist}(\chi,hχ)).
-$$
+<!-- lean: GlobalTheory.WeilDeligne.isoSetoid -->
+Isomorphism is an equivalence relation, so this is a set of equivalence classes. The dimension is part of the data but is determined by the isomorphism class, so the relation only identifies representations of the same dimension.
 
-Proof: use D24 and standard representatives.
+<!-- lean: GlobalTheory.WeilDeligne.WD.std -->
+For a Weil–Deligne representation $X$ on a finite-dimensional complex vector space $V$, choose a linear isomorphism $e:V\to\mathbb C^n$ with $n=\dim_{\mathbb C}V$, and transport $X$ along $e$ to a representation $X_{\mathrm{std}}$ on $\mathbb C^n$.
 
----
+<!-- lean: GlobalTheory.WeilDeligne.WD.iso_std -->
+Then $X\cong X_{\mathrm{std}}$.
 
-## D80. `GlobalTheory.WeilDeligne.WD.lpTw`
+<!-- lean: GlobalTheory.WeilDeligne.WD.mk -->
+The class of $X$ in $\mathcal K$ is defined to be the class of the pair $(n,X_{\mathrm{std}})$. This class is denoted $\langle X\rangle$.
 
-For $x:WD h$ and $s:\mathbb R$,
+<!-- lean: GlobalTheory.WeilDeligne.WD.mk_eq_mk -->
+For representations $X$ and $Y$, one has
 
 $$
-\operatorname{lpTw}(x,s)
-=
-\operatorname{lpTwist}\bigl(x,\operatorname{unrChar}_h(\operatorname{qPow}_w(s)),\text{D8}\bigr).
+\langle X\rangle=\langle Y\rangle
+\quad\Longleftrightarrow\quad
+X\cong Y.
 $$
 
-It is the twist by the unramified character $q^s$.
+<!-- lean: GlobalTheory.WeilDeligne.WD.sound -->
+In particular, $X\cong Y$ implies $\langle X\rangle=\langle Y\rangle$.
 
----
+<!-- lean: GlobalTheory.WeilDeligne.WD.quotientMk_eq -->
+For any pair $(n,X)$ with $X$ on $\mathbb C^n$, its class in $\mathcal K$ is $\langle X\rangle$.
 
-## D81. `GlobalTheory.WeilDeligne.WD.lpTw_mk`
+<!-- lean: GlobalTheory.WeilDeligne.WD.exists_rep -->
+Every class in $\mathcal K$ has a representative of the form $\langle X\rangle$ with $X$ on $\mathbb C^n$ for some $n$.
 
-For $a:WDRep(h,V)$ and $s:\mathbb R$,
+<!-- lean: GlobalTheory.WeilDeligne.WD.ind -->
+Consequently, to prove a property of all classes, it suffices to prove it for every $\langle X\rangle$ with $X$ on $\mathbb C^n$ for all $n$.
 
-$$
-\operatorname{lpTw}(\operatorname{mk} a,s)
-=
-\operatorname{mk}(a.\text{tw}(s)).
-$$
-
-Proof: combine D79 with the definitions of `lpTw` and `tw`.
-
----
-
-## D82. `GlobalTheory.WeilDeligne.WD.lpChar`
+<!-- lean: GlobalTheory.WeilDeligne.WD.exists_ofMatrix -->
+Every class in $\mathcal K$ also has a matrix representative. That is, for every class $x\in\mathcal K$, there exist a natural number $n$, a matrix representation $R:W\to\operatorname{GL}_n(\mathbb C)$, a matrix $M\in M_n(\mathbb C)$, and the four conditions above, such that $x$ is the class of the Weil–Deligne representation constructed from $(R,M)$.
 
-For $x,y:WD h$, `lpChar x y` is the quotient-lift of the tensor product construction D28:
+<!-- lean: GlobalTheory.WeilDeligne.WD.lpDim -->
+The dimension function $\ell:\mathcal K\to\mathbb N$ is defined by choosing a representative $X$ and setting
 
 $$
-(a,b)\mapsto \operatorname{mk}(a.\text{tensor}\,b).
+\ell(\langle X\rangle)=\dim_{\mathbb C}V_X.
 $$
 
-It is well-defined by D31.
+This is well defined because isomorphic representations have the same dimension.
 
----
+<!-- lean: GlobalTheory.WeilDeligne.WD.lpDim_mk -->
+Thus $\ell(\langle X\rangle)=\dim_{\mathbb C}V_X$.
 
-## D83. `GlobalTheory.WeilDeligne.WD.lpChar_mk`
+<!-- lean: GlobalTheory.WeilDeligne.WD.lpSum -->
+The sum of classes is defined by
 
-For $a:WDRep(h,V)$ and $b:WDRep(h,V')$,
-
 $$
-\operatorname{lpChar}(\operatorname{mk} a)(\operatorname{mk} b)
-=
-\operatorname{mk}(a.\text{tensor}\,b).
+\langle X\rangle\oplus\langle Y\rangle
+=\langle X\oplus Y\rangle.
 $$
-
-Proof: use D31 and standard representatives.
 
----
+This is well defined because $X\cong X'$ and $Y\cong Y'$ imply $X\oplus Y\cong X'\oplus Y'$.
 
-## D84. `GlobalTheory.WeilDeligne.WD.lpDual`
+<!-- lean: GlobalTheory.WeilDeligne.WD.lpSum_mk -->
+In particular,
 
-For $x:WD h$, `lpDual x` is the quotient-lift of the dual construction D32:
-
 $$
-a\mapsto \operatorname{mk}(a.\text{dual}).
+\langle X\rangle\oplus\langle Y\rangle
+=\langle X\oplus Y\rangle.
 $$
-
-It is well-defined by D35.
-
----
 
-## D85. `GlobalTheory.WeilDeligne.WD.lpDual_mk`
+<!-- lean: GlobalTheory.WeilDeligne.WD.lpTwist -->
+For a smooth character $\chi:W\to\mathbb C^\times$, the twist of a class is
 
-For $a:WDRep(h,V)$,
-
 $$
-\operatorname{lpDual}(\operatorname{mk} a)=\operatorname{mk}(a.\text{dual}).
+\langle X\rangle[\chi]=\langle X[\chi]\rangle.
 $$
-
-Proof: use D35 and standard representatives.
 
----
+This is well defined because $X\cong Y$ implies $X[\chi]\cong Y[\chi]$.
 
-## D86. `GlobalTheory.WeilDeligne.WD.lpZero`
+<!-- lean: GlobalTheory.WeilDeligne.WD.lpTwist_mk -->
+Thus
 
-For explicit $h:IsPlaceOver(A,w)$, `lpZero h` is the class represented by the diagonal representation on the empty index type $Fin(0)$. Thus it is the zero-dimensional object:
-
 $$
-\operatorname{lpZero}(h)
-=
-\operatorname{mk}\bigl(\text{diag }h\ (\varnothing\to\mathbb C^\times)\bigr).
+\langle X\rangle[\chi]=\langle X[\chi]\rangle.
 $$
-
----
 
-## D87. `GlobalTheory.WeilDeligne.WD.lpOfChar`
+<!-- lean: GlobalTheory.WeilDeligne.WD.lpTw -->
+<!-- lean: GlobalTheory.WeilDeligne.WD.lpTw_mk -->
+For a real number $s$, the unramified twist of a class is
 
-For explicit $h$, a character $\chi:Weil(h)\to\mathbb C^\times$, and `hχ : IsSmooth χ`, `lpOfChar h χ hχ` is the class of the one-dimensional character representation:
-
 $$
-\operatorname{mk}\bigl(\text{ofChars }h\ (\text{constant }\chi\text{ on }Fin(1))\bigr).
+\langle X\rangle(s)=\langle X(s)\rangle.
 $$
-
----
-
-## D88. `GlobalTheory.WeilDeligne.WD.unitOf`
-
-This is a noncomputable definition (using classical choice). For $z:\mathbb C$, `unitOf z` is the complex unit equal to $1$ if $z=0$, and otherwise the unit whose underlying complex number is $z$.
-
----
 
-## D89. `GlobalTheory.WeilDeligne.WD.coe_unitOf`
+<!-- lean: GlobalTheory.WeilDeligne.WD.lpChar -->
+The tensor product of classes is
 
-If $z:\mathbb C$ and $z\neq0$, then
-
 $$
-(\operatorname{unitOf} z:\mathbb C)=z.
+\langle X\rangle\otimes\langle Y\rangle
+=\langle X\otimes Y\rangle.
 $$
-
-Proof: unfold `unitOf` and use the nonzero hypothesis.
 
----
+This is well defined because $X\cong X'$ and $Y\cong Y'$ imply $X\otimes Y\cong X'\otimes Y'$.
 
-## D90. `GlobalTheory.WeilDeligne.WD.lpUnr`
+<!-- lean: GlobalTheory.WeilDeligne.WD.lpChar_mk -->
+Thus
 
-For explicit $h$ and a multiset $m:\operatorname{Multiset}(\mathbb C)$, `lpUnr h m` is the class of the diagonal representation indexed by the occurrences of $m$, with character at occurrence $i$ equal to
-
 $$
-\operatorname{unrChar}_h(\operatorname{unitOf}(i:\mathbb C)).
+\langle X\rangle\otimes\langle Y\rangle
+=\langle X\otimes Y\rangle.
 $$
-
-Thus each multiset entry is interpreted as a complex unit, with $0$ sent to $1$, and one takes the diagonal unramified representation with those characters.
-
----
 
-## D91. `GlobalTheory.WeilDeligne.WD.lpSp`
+<!-- lean: GlobalTheory.WeilDeligne.WD.lpDual -->
+The dual of a class is
 
-For explicit $h$ and $n:\mathbb N$, `lpSp h n` is the class of the special representation:
-
 $$
-\operatorname{lpSp}(h,n)=\operatorname{mk}(\text{sp }h\ n).
+\langle X\rangle^*=\langle X^*\rangle.
 $$
-
----
-
-## D92. `GlobalTheory.WeilDeligne.WD.mono0`
-
-For $x:WD h$, `mono0 x` is the quotient-lift of the predicate `WDRep.Mono0`, i.e. of “the monodromy operator is zero.” It is well-defined because D56 and its symmetric version show that `Mono0` is invariant under isomorphism.
-
----
 
-## D93. `GlobalTheory.WeilDeligne.WD.monodromyZero_ofWeilDeligneRepClass_iff`
+This is well defined because $X\cong Y$ implies $X^*\cong Y^*$.
 
-For $a:WDRep(h,V)$,
+<!-- lean: GlobalTheory.WeilDeligne.WD.lpDual_mk -->
+Thus
 
 $$
-\operatorname{mono0}(\operatorname{mk} a)
-\iff
-a.N=0.
+\langle X\rangle^*=\langle X^*\rangle.
 $$
 
-Proof: compare $a$ with its standard representative via D66 and use D56.
+<!-- lean: GlobalTheory.WeilDeligne.WD.lpZero -->
+The zero class $\mathbf 0\in\mathcal K$ is the class of the diagonal representation with empty index set.
 
----
+<!-- lean: GlobalTheory.WeilDeligne.WD.lpOfChar -->
+The one-dimensional character class $\operatorname{Ch}(\chi)\in\mathcal K$ is the class of the diagonal character representation with a single character $\chi$.
 
-## D94. `GlobalTheory.WeilDeligne.WD.unr`
+<!-- lean: GlobalTheory.WeilDeligne.WD.unitOf -->
+For a complex number $z\in\mathbb C$, define $\operatorname{unitOf}(z)=1$ if $z=0$, and otherwise the unit in $\mathbb C^\times$ with value $z$.
 
-For $x:WD h$, `unr x` is the quotient-lift of `WDRep.Unr`, i.e. “monodromy zero and trivial on inertia.” It is well-defined by D58.
+<!-- lean: GlobalTheory.WeilDeligne.WD.coe_unitOf -->
+If $z\ne 0$, then the complex value of $\operatorname{unitOf}(z)$ is $z$.
 
----
+<!-- lean: GlobalTheory.WeilDeligne.WD.lpUnr -->
+For a multiset $m$ of complex numbers, let $J$ be the index set of $m$. The unramified multiset class $\operatorname{Ur}(m)\in\mathcal K$ is the class of the diagonal representation with entries $\operatorname{unitOf}(m_j)$.
 
-## D95. `GlobalTheory.WeilDeligne.WD.unr_mk`
+<!-- lean: GlobalTheory.WeilDeligne.WD.lpSp -->
+The special class is the isomorphism class $\langle \mathrm{Sp}_n\rangle\in\mathcal K$.
 
-For $a:WDRep(h,V)$,
+<!-- lean: GlobalTheory.WeilDeligne.WD.mono0 -->
+The property of having monodromy zero is defined on $\mathcal K$ by lifting $N_X=0$. It is well defined because isomorphic representations have simultaneously zero or nonzero monodromy.
 
-$$
-\operatorname{unr}(\operatorname{mk} a)\iff \text{Unr}(a).
-$$
-
-Proof: compare $a$ with its standard representative and use D58.
-
----
-
-## D96. `GlobalTheory.WeilDeligne.WD.tempered`
+<!-- lean: GlobalTheory.WeilDeligne.WD.monodromyZero_ofWeilDeligneRepClass_iff -->
+For every representation $X$,
 
-For $x:WD h$, `tempered x` is the quotient-lift of `WDRep.Tempered`. It is well-defined by D59.
-
----
-
-## D97. `GlobalTheory.WeilDeligne.WD.tempered_mk`
-
-For $a:WDRep(h,V)$,
-
 $$
-\operatorname{tempered}(\operatorname{mk} a)\iff \text{Tempered}(a).
+\langle X\rangle \text{ has monodromy zero}
+\quad\Longleftrightarrow\quad
+N_X=0.
 $$
-
-Proof: compare $a$ with its standard representative and use D59.
 
----
+This is the monodromy-zero criterion.
 
-## D98. `GlobalTheory.WeilDeligne.WD.charPol`
+<!-- lean: GlobalTheory.WeilDeligne.WD.unr -->
+The property of being unramified is defined on $\mathcal K$ by lifting the unramified property.
 
-For $x:WD h$ and $\sigma:Weil(h)$, `charPol x σ` is the quotient-lift of the function
+<!-- lean: GlobalTheory.WeilDeligne.WD.unr_mk -->
+Thus
 
 $$
-a\mapsto \operatorname{charpoly}(a.\rho(\sigma)).
+\langle X\rangle \text{ is unramified}
+\quad\Longleftrightarrow\quad
+X \text{ is unramified}.
 $$
 
-It is well-defined by D55.
+<!-- lean: GlobalTheory.WeilDeligne.WD.tempered -->
+The property of being tempered is defined on $\mathcal K$ by lifting the tempered property.
 
----
+<!-- lean: GlobalTheory.WeilDeligne.WD.tempered_mk -->
+Thus
 
-## D99. `GlobalTheory.WeilDeligne.WD.charPol_mk`
-
-For $a:WDRep(h,V)$ and $\sigma:Weil(h)$,
-
 $$
-\operatorname{charPol}(\operatorname{mk} a,\sigma)
-=
-\operatorname{charpoly}(a.\rho(\sigma)).
+\langle X\rangle \text{ is tempered}
+\quad\Longleftrightarrow\quad
+X \text{ is tempered}.
 $$
 
-Proof: compare with the standard representative and use D55.
+## 4. Characteristic polynomials and eigenvalues
 
----
+<!-- lean: GlobalTheory.WeilDeligne.WD.charPol -->
+For a class $x\in\mathcal K$ and an element $\sigma\in W$, define the characteristic polynomial $P_x(\sigma;T)$ as the characteristic polynomial of $\rho_X(\sigma)$ for any representative $X$ of $x$. This is well defined because isomorphic representations have conjugate operators $\rho_X(\sigma)$ and $\rho_Y(\sigma)$, hence equal characteristic polynomials.
 
-## D100. `GlobalTheory.WeilDeligne.WD.eig`
+<!-- lean: GlobalTheory.WeilDeligne.WD.charPol_mk -->
+Thus
 
-For $x:WD h$ and $\sigma:Weil(h)$,
-
 $$
-\operatorname{eig}(x,\sigma)
-=
-\operatorname{roots}(\operatorname{charPol}(x,\sigma)),
+P_{\langle X\rangle}(\sigma;T)
+=\operatorname{charpoly}(\rho_X(\sigma)).
 $$
-
-as a multiset of complex numbers.
-
----
 
-## D101. `GlobalTheory.WeilDeligne.WD.eig_mk`
+<!-- lean: GlobalTheory.WeilDeligne.WD.eig -->
+Let $\operatorname{Eig}_x(\sigma)$ be the multiset of roots in $\mathbb C$ of $P_x(\sigma;T)$.
 
-For $a:WDRep(h,V)$ and $\sigma:Weil(h)$,
+<!-- lean: GlobalTheory.WeilDeligne.WD.eig_mk -->
+Then
 
 $$
-\operatorname{eig}(\operatorname{mk} a,\sigma)
-=
-\operatorname{roots}(\operatorname{charpoly}(a.\rho(\sigma))).
+\operatorname{Eig}_{\langle X\rangle}(\sigma)
 $$
 
-This follows immediately from D99.
+is the root multiset of $\operatorname{charpoly}(\rho_X(\sigma))$.
 
----
+<!-- lean: GlobalTheory.WeilDeligne.WD.frobEig -->
+Let
 
-## D102. `GlobalTheory.WeilDeligne.WD.frobEig`
-
-For $x:WD h$, `frobEig x` is the multiset of eigenvalues at the chosen Frobenius element:
-
 $$
-\operatorname{frobEig}(x)=\operatorname{eig}(x,\operatorname{frob}(h)).
+F_x=\operatorname{Eig}_x(\gamma)
 $$
 
----
+be the Frobenius eigenvalue multiset of $x$.
 
-## D103. `GlobalTheory.WeilDeligne.WD.frobEig_mk`
+<!-- lean: GlobalTheory.WeilDeligne.WD.frobEig_mk -->
+Then
 
-For $a:WDRep(h,V)$,
-
 $$
-\operatorname{frobEig}(\operatorname{mk} a)
-=
-\operatorname{roots}(\operatorname{charpoly}(a.\rho(\operatorname{frob}(h)))).
+F_{\langle X\rangle}
 $$
-
-This follows from D101.
-
----
 
-## D104. `GlobalTheory.WeilDeligne.WD.inePol`
+is the root multiset of $\operatorname{charpoly}(\rho_X(\gamma))$.
 
-Using classical choice, for $x:WD h$ and $\sigma:G(E,Ω)$, define
+<!-- lean: GlobalTheory.WeilDeligne.WD.inePol -->
+For $\sigma\in G=\operatorname{Aut}_E(\Omega)$, define the inertia polynomial $Q_x(\sigma;T)$ by
 
 $$
-\operatorname{inePol}(x,\sigma)
-=
+Q_x(\sigma;T)=
 \begin{cases}
-\operatorname{charPol}(x,\sigma), & \sigma\in Weil(h),\\
-1, & \sigma\notin Weil(h).
+P_x(\sigma;T), & \sigma\in W,\\
+1, & \sigma\notin W.
 \end{cases}
 $$
 
-Here the first case views $\sigma$ as an element of `Weil h`.
+<!-- lean: GlobalTheory.WeilDeligne.WD.inePol_of_mem -->
+If $\sigma\in W$, then $Q_x(\sigma;T)=P_x(\sigma;T)$.
 
----
+<!-- lean: GlobalTheory.WeilDeligne.WD.inePol_of_not_mem -->
+If $\sigma\notin W$, then $Q_x(\sigma;T)=1$.
 
-## D105. `GlobalTheory.WeilDeligne.WD.inePol_of_mem`
+<!-- lean: GlobalTheory.WeilDeligne.WD.inePol_of_mem_Ine -->
+If $\sigma\in I$, then $Q_x(\sigma;T)=P_x(\iota(\sigma);T)$, where $\iota:I\to W$ is the inclusion. This last statement uses the inclusion $I\subseteq W$.
 
-If $\sigma\in Weil(h)$, then
+<!-- lean: GlobalTheory.WeilDeligne.WD.charPol_monic -->
+The polynomial $P_x(\sigma;T)$ is monic.
 
-$$
-\operatorname{inePol}(x,\sigma)
-=
-\operatorname{charPol}(x,\sigma).
-$$
+<!-- lean: GlobalTheory.WeilDeligne.WD.charPol_natDegree -->
+It has degree $\ell(x)$.
 
-Proof: unfold D104 and use the positive branch.
-
----
-
-## D106. `GlobalTheory.WeilDeligne.WD.inePol_of_not_mem`
-
-If $\sigma\notin Weil(h)$, then
+<!-- lean: GlobalTheory.WeilDeligne.WD.charPol_eq_prod -->
+Since $\mathbb C$ is algebraically closed, every monic complex polynomial splits into linear factors over $\mathbb C$; hence
 
 $$
-\operatorname{inePol}(x,\sigma)=1.
+P_x(\sigma;T)
+=\prod_{\alpha\in \operatorname{Eig}_x(\sigma)}(T-\alpha).
 $$
 
-Proof: unfold D104 and use the negative branch.
+<!-- lean: GlobalTheory.WeilDeligne.WD.card_eig -->
+The cardinality of $\operatorname{Eig}_x(\sigma)$ is $\ell(x)$, counted with multiplicity.
 
----
-
-## D107. `GlobalTheory.WeilDeligne.WD.inePol_of_mem_Ine`
-
-If $\sigma\in Ine(A)$, then
+<!-- lean: GlobalTheory.WeilDeligne.WD.charPol_eq_of_unr -->
+If $x$ is unramified and $\deg\sigma=\deg\tau$, then
 
 $$
-\operatorname{inePol}(x,\sigma)
-=
-\operatorname{charPol}\bigl(x,\operatorname{ineIncl}_h(\sigma)\bigr).
+P_x(\sigma;T)=P_x(\tau;T).
 $$
 
-Proof: use that $Ine(A)\le Weil(h)$, then apply D105.
+Indeed, $\sigma^{-1}\tau$ has degree $0$. In the Weil group, the kernel of the degree map is the inertia subgroup, so $\sigma^{-1}\tau\in I$. Since $x$ is unramified, $\rho_X(\sigma^{-1}\tau)=1$, hence $\rho_X(\tau)=\rho_X(\sigma)$. This uses the unramified hypothesis and the fact that degree-zero elements lie in inertia.
 
----
-
-## D108. `GlobalTheory.WeilDeligne.WD.charPol_monic`
-
-For $x:WD h$ and $\sigma:Weil(h)$, the polynomial `charPol x σ` is monic. Proof: use induction on $x$ via D72; for a representative $a$, D99 reduces the statement to the characteristic polynomial of a linear endomorphism, which is monic.
-
----
-
-## D109. `GlobalTheory.WeilDeligne.WD.charPol_natDegree`
-
-For $x:WD h$ and $\sigma:Weil(h)$,
+<!-- lean: GlobalTheory.WeilDeligne.WD.eig_eq_frobEig -->
+If $x$ is unramified and $\deg\varphi=1$, then
 
 $$
-\operatorname{natDegree}(\operatorname{charPol}(x,\sigma))
-=
-\operatorname{lpDim}(x).
+\operatorname{Eig}_x(\varphi)=F_x.
 $$
 
-Proof: use induction via D72; D99 and D75 reduce to the fact that the characteristic polynomial of an endomorphism of a finite-dimensional space has natural degree equal to the dimension.
+This follows from the previous equality of characteristic polynomials, using $\deg\varphi=1=\deg\gamma$. This uses $\deg\gamma=1$.
 
----
-
-## D110. `GlobalTheory.WeilDeligne.WD.charPol_eq_prod`
-
-For $x:WD h$ and $\sigma:Weil(h)$,
+<!-- lean: GlobalTheory.WeilDeligne.WD.frobEig_diag -->
+For the diagonal representation with units $c_j\in\mathbb C^\times$, the Frobenius eigenvalue multiset is
 
 $$
-\operatorname{charPol}(x,\sigma)
-=
-\prod_{\alpha\in \operatorname{eig}(x,\sigma)}
-(X-C_\alpha),
+F=\{c_j\}_{j\in J}.
 $$
 
-where the product is over the multiset of roots, with multiplicities. Proof: over $\mathbb C$ the polynomial splits; by D108 it is monic, so it equals the product of its linear root factors.
+Indeed, on the Frobenius element $\gamma$ the diagonal action is by $c_j^{\deg\gamma}=c_j$, so the characteristic polynomial is $\prod_j(T-c_j)$. This uses $\deg\gamma=1$.
 
----
+## 5. Special representations and tempered examples
 
-## D111. `GlobalTheory.WeilDeligne.WD.card_eig`
-
-For $x:WD h$ and $\sigma:Weil(h)$,
-
-$$
-\operatorname{card}(\operatorname{eig}(x,\sigma))
-=
-\operatorname{lpDim}(x).
-$$
-
-Proof: use D109 and the fact that for a split polynomial, its natural degree equals the number of roots counted with multiplicity.
-
----
-
-## D112. `GlobalTheory.WeilDeligne.WD.charPol_eq_of_unr`
-
-If $x:WD h$ is unramified and $\sigma,\tau:Weil(h)$ have equal degree, then
+<!-- lean: GlobalTheory.WeilDeligne.WD.lpDim_lpSp -->
+The special class $\mathrm{Sp}_n$ has dimension
 
 $$
-\operatorname{charPol}(x,\sigma)=\operatorname{charPol}(x,\tau).
+\ell(\mathrm{Sp}_n)=n.
 $$
 
-Proof: reduce to a representative via D72. Since $\deg(\sigma^{-1}\tau)=0$, the reference result `deg_eq_zero_iff` puts $\sigma^{-1}\tau$ in inertia. Unramifiedness says the representative acts trivially there, hence $\rho(\tau)=\rho(\sigma)$, and the characteristic polynomials agree.
+<!-- lean: GlobalTheory.WeilDeligne.WD.tempered_lpSp -->
+It is tempered.
 
----
+<!-- lean: GlobalTheory.WeilDeligne.WD.not_mono0_lpSp -->
+If $n\ge 2$, then $\mathrm{Sp}_n$ does not have monodromy zero. Indeed, $N_{\mathrm{Sp}_n}=S_n$ is nonzero for $n\ge 2$, and the monodromy-zero criterion applies. This uses $n\ge 2$ and the nonvanishing of the shift operator.
 
-## D113. `GlobalTheory.WeilDeligne.WD.eig_eq_frobEig`
-
-If $x:WD h$ is unramified and $\varphi:Weil(h)$ has degree $1$, then
-
-$$
-\operatorname{eig}(x,\varphi)=\operatorname{frobEig}(x).
-$$
-
-Proof: both $\varphi$ and `frob h` have degree $1$, so D112 gives equality of characteristic polynomials at $\varphi$ and `frob h`; take roots.
-
----
-
-## D114. `GlobalTheory.WeilDeligne.WD.frobEig_diag`
-
-For finite $\iota$ and $c:\iota\to\mathbb C^\times$,
+<!-- lean: GlobalTheory.WeilDeligne.WDRep.Tempered.norm_eq_one -->
+**Lemma.** Let $X$ be tempered, and suppose $N_X=0$. If $\varphi\in W$ has degree $1$, then
 
 $$
-\operatorname{frobEig}(\operatorname{mk}(\text{diag }h\ c))
-=
-\text{the multiset of the complex numbers }(c_i:\mathbb C).
+\operatorname{Abs}_1(\rho_X(\varphi))=V_X.
 $$
 
-Proof: use D103, D40, and the reference result `charpoly_diagEnd`. Since `frob h` has degree $1$, the diagonal entries are just $c_i$. The roots of $\prod_i(X-c_i)$ are exactly the multiset of the $c_i$.
-
----
-
-## D115. `GlobalTheory.WeilDeligne.WD.lpDim_lpSp`
-
-For $n:\mathbb N$,
+The purity condition gives
 
 $$
-\operatorname{lpDim}(\operatorname{lpSp}(h,n))=n.
+\bigoplus_{i\in\mathbb Z}\operatorname{Abs}_{q^{i/2}}(\rho_X(\varphi))=V_X.
 $$
 
-Proof: `lpSp h n` is `mk (sp h n)`, and D75 identifies its dimension with the dimension of `Fin n → ℂ`, namely $n$.
+For every integer $m>0$, the purity condition says that $N_X^m=0$ maps $\operatorname{Abs}_{q^{-m/2}}(\rho_X(\varphi))$ bijectively onto $\operatorname{Abs}_{q^{m/2}}(\rho_X(\varphi))$: injectivity forces the negative weight space $\operatorname{Abs}_{q^{-m/2}}(\rho_X(\varphi))$ to vanish, and surjectivity forces the positive weight space $\operatorname{Abs}_{q^{m/2}}(\rho_X(\varphi))$ to vanish. Hence only the weight-$0$ term $\operatorname{Abs}_1(\rho_X(\varphi))$ remains, so $\operatorname{Abs}_1(\rho_X(\varphi))=V_X$.
 
----
-
-## D116. `GlobalTheory.WeilDeligne.WD.tempered_lpSp`
-
-For every $n:\mathbb N$, the class `lpSp h n` is tempered. Proof: apply D97 to the representative `sp h n` and use D62.
-
----
-
-## D117. `GlobalTheory.WeilDeligne.WD.not_mono0_lpSp`
-
-If $2\le n$, then `lpSp h n` does not satisfy `mono0`. Proof: if it did, D93 would give that the monodromy operator of `sp h n`, namely `shiftEnd n`, is zero. But the reference result `shiftEnd_ne_zero` says this is nonzero for $n\ge2$.
-
----
-
-## D118. `GlobalTheory.WeilDeligne.WDRep.Tempered.norm_eq_one`
-
-Let $a:WDRep(h,V)$. Suppose `Tempered a` and $a.N=0$. Let $\varphi:Weil(h)$ with $\deg\varphi=1$. Then
+<!-- lean: GlobalTheory.WeilDeligne.WD.tempered_diag_iff -->
+**Lemma.** For the diagonal representation with units $c_j$, it is tempered if and only if
 
 $$
-\operatorname{absSpace}(a.\rho(\varphi),1)=\top.
+\lVert c_j\rVert=1
 $$
 
-Thus all of $V$ is the sum of eigenspaces of $a.\rho(\varphi)$ whose eigenvalues have absolute value $1$.
+for every $j\in J$.
 
-Proof: temperedness gives the purity condition for $(a.\rho(\varphi),a.N)$. Since $a.N=0$, for every nonzero integer power $N^k$, the corresponding weight components are forced to be zero: for positive $k$, surjectivity onto the positive-weight component makes it zero; for negative $k$, injectivity from the negative-weight component makes it zero. Hence only the weight-zero component remains, and that component is exactly `absSpace` at radius $1$.
+If the representation is tempered, apply the previous lemma with $N=0$ and $\varphi=\gamma$, whose degree is $1$. Each basis vector lies in the weight-one part, so every $c_j$ has complex absolute value $1$. Conversely, if every $\lVert c_j\rVert=1$, then for any $\varphi$ with $\deg\varphi=1$, the diagonal operator $\rho(\varphi)$ has eigenvalues $c_j^{\deg\varphi}=c_j$, all of absolute value $1$, and $N=0$. Thus the purity condition reduces to the single weight space at $1$, which is the whole space. This uses $\deg\varphi=1$ and $q>1$.
 
----
+<!-- lean: GlobalTheory.WeilDeligne.sp_two_spec -->
+The special representation $\mathrm{Sp}_2$ has dimension $2$, is tempered, does not have monodromy zero, and is not unramified. The dimension, temperedness, and nonvanishing of monodromy follow from the general statements for $\mathrm{Sp}_n$ with $n=2$. If it were unramified, then its monodromy would be zero, contradiction. This uses $2\ge 2$.
 
-## D119. `GlobalTheory.WeilDeligne.WD.tempered_diag_iff`
-
-For finite $\iota$ and $c:\iota\to\mathbb C^\times$,
-
-$$
-\text{Tempered}(\text{diag }h\ c)
-\iff
-\forall i:\iota,\quad \|(c_i:\mathbb C)\|=1.
-$$
-
-Proof:
-
-- Forward: use D118 with the diagonal representation, whose $N$ is zero, and with $\varphi=\text{frob }h$. The basis vector at $i$ lies in the radius-$1$ spectral subspace. By the description of `absSpace` for diagonal operators, if $\|c_i\|\neq1$ then that basis vector would be zero, contradiction.
-- Reverse: assume all $\|c_i\|=1$. For any degree-one $\varphi$, the operator is diagonal with entries $c_i$, all of absolute value $1$. Thus the radius-$1$ spectral subspace is the whole space. Since $N=0$, for every nonzero power of $N$ the map is zero, and the two relevant spectral subspaces at nonzero half-integer powers vanish; the required bijections reduce to the identity on the radius-$1$ space and to zero maps between zero spaces. Hence the purity condition holds.
-
----
-
-## D120. `GlobalTheory.WeilDeligne.sp_two_spec`
-
-Let $h:IsPlaceOver(A,w)$. Then
-
-$$
-(\operatorname{lpSp} h 2).\operatorname{lpDim}=2,
-$$
-
-the class `lpSp h 2` is tempered, it is not `mono0`, and it is not `unr`.
-
-Proof: the dimension is D115. Temperedness is D116. Non-`mono0` is D117 with $n=2$. If it were unramified, D95 and D58 would force its monodromy operator to be zero, contradicting the non-`mono0` statement (equivalently `shiftEnd 2 ≠ 0`).
-
----
-
-## D121. `GlobalTheory.WeilDeligne.not_tempered_diag_spEig`
-
-Let $h:IsPlaceOver(A,w)$. The class
-
-$$
-\operatorname{mk}\bigl(\text{diag }h\ (\operatorname{spEig}_w(2))\bigr)
-$$
-
-is not tempered.
-
-Proof: suppose it were tempered. By D119, every norm $\|\operatorname{spEig}_w(2,i)\|$ would be $1$. For $i=0$,
-
-$$
-\operatorname{spEig}_w(2,0)
-=
-\operatorname{qPow}_w\left(0-\frac{2-1}{2}\right)
-=
-\operatorname{qPow}_w\left(-\frac12\right),
-$$
-
-whose norm is $q^{-1/2}$. Since $q>1$, this is not $1$, contradiction.
+<!-- lean: GlobalTheory.WeilDeligne.not_tempered_diag_spEig -->
+The diagonal representation with entries $\operatorname{spEig}_0,\operatorname{spEig}_1$ for $n=2$ is not tempered. For $n=2$, these entries are $q^{-1/2}$ and $q^{1/2}$. Since $q>1$, at least one of them has complex absolute value different from $1$. By the diagonal temperedness criterion, the representation is not tempered. This uses $q>1$.

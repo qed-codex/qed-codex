@@ -1,276 +1,260 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/InertiaEigenvalues/HarishChandraSeriesLabelMulOfConstituent.lean"
-declarations: ["GlobalTheory.GLq.LabelMul.ip_add_right", "GlobalTheory.GLq.LabelMul.isChar_of_isIrr", "GlobalTheory.GLq.LabelMul.ip_nat", "GlobalTheory.GLq.LabelMul.exists_add_of_ip_ne_zero", "GlobalTheory.GLq.LabelMul.hc_add_left", "GlobalTheory.GLq.LabelMul.hc_add_right", "GlobalTheory.GLq.LabelMul.degL_append", "GlobalTheory.GLq.LabelMul.hcL_append", "GlobalTheory.GLq.LabelMul.hasLabel_mul"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "f59c472149b69a0c64fbb9c94d71dccdde5173267ffd434320c6125f97d15c22", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 10, "undecided": 1, "verified": 9, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `GlobalTheory.GLq.LabelMul`. It opens `GlobalTheory.GLq`, `GlobalTheory.GLp`, `Formalism.MainNotions.ArithmeticCylinders`, `Polynomial`, and scoped `Classical`. The module introduces only theorems; there are no new definitions, structures, classes, or instances. The proofs use classical logic where needed, for example for equality/decidability of complex-valued functions in lists.
+The main result of this module is a multiplication theorem for labels attached to Harish-Chandra products for the finite groups $\mathrm{GL}_n(\mathbb F_p)$. In brief: if two irreducible characters $\alpha$ and $\beta$ have labels $f_1$ and $f_2$, and an irreducible character $\chi$ pairs nontrivially with the Harish-Chandra product of $\alpha$ and $\beta$, then $\chi$ has label $f_1f_2$. The central idea is to decompose characters into irreducible summands, use orthogonality to count occurrences of a fixed irreducible character, remove one detected summand, and then apply additivity and associativity of the Harish-Chandra product to transfer the nonzero pairing to a concatenated list of packets.
 
-In D1–D5, the group `G` is a type in `Type` (not an arbitrary universe), equipped with a group structure; D1 and D3–D5 also assume `G` is finite. The functions involved are complex-valued functions on `G`. The notation `ip` is the inner product from the reference material, and a list sum of functions is pointwise.
-
-From D6 onward the ambient variable is a natural number `g` with the assumption that `g` is prime, written as a `Fact g.Prime` instance, except in D8 where this prime assumption is explicitly omitted. We use the reference abbreviations `Gn g n = GL (Fin n) (ZMod g)` and `Pc g = Σ d : ℕ, (Gn g d → ℂ)`. The functions `hc`, `hcL`, `degL`, `HasLabel`, and `LabelDatum` are those from the reference material. All types appearing in these statements lie in `Type` (universe 0), not in an arbitrary universe. D10 explicitly quantifies `g` and the prime fact, so its `g` is not an additional ambient parameter.
-
-## D1. `GlobalTheory.GLq.LabelMul.ip_add_right`
-
-Let `G` be a finite group, with `G` a type in `Type`, and let `χ`, `φ`, `ψ : G → ℂ`. Then
+For a finite group $G$, let
 
 $$
-\operatorname{ip}(\chi,\varphi+\psi)
-  =
-  \operatorname{ip}(\chi,\varphi)+\operatorname{ip}(\chi,\psi),
+\langle u,v\rangle_G=\frac1{|G|}\sum_{x\in G}u(x)v(x^{-1})
 $$
 
-where addition of functions is pointwise.
+for complex-valued functions $u,v$ on $G$. On characters this agrees with the usual character inner product, since $\varphi(x^{-1})=\overline{\varphi(x)}$ for finite-group characters. A character is the trace of a finite-dimensional complex representation, and an irreducible character is the trace of a simple such representation.
 
-The proof unfolds the definition of `ip`, uses pointwise addition, distributivity of multiplication over addition, and the fact that finite sums distribute over addition. No earlier declaration from this module is used.
-
-## D2. `GlobalTheory.GLq.LabelMul.isChar_of_isIrr`
-
-Let `G` be a group, with `G` a type in `Type`, and let `χ : G → ℂ`. If `χ` is irreducible in the sense `IsIrr χ`, then `χ` is a character in the sense `IsChar χ`.
-
-The proof extracts from `IsIrr χ` a finite-dimensional complex representation `V` of `G` whose character is `χ`, together with the simplicity of `V`. It then forgets the simplicity condition, giving the required witness for `IsChar χ`.
-
-## D3. `GlobalTheory.GLq.LabelMul.ip_sum_eq_count`
-
-Let `G` be a finite group, let `χ : G → ℂ` be irreducible, let `L` be a list of complex-valued functions on `G`, and assume every member of `L` is irreducible. Then
+<!-- lean: GlobalTheory.GLq.LabelMul.ip_add_right -->
+**Lemma 1 (Linearity in the second variable).** For a finite group $G$ and complex-valued functions $u,v,w$ on $G$,
 
 $$
-\operatorname{ip}\Bigl(\chi,\sum_{\rho\in L}\rho\Bigr)
-  =
-  \#\{\rho\in L:\rho=\chi\},
+\langle u,v+w\rangle_G=\langle u,v\rangle_G+\langle u,w\rangle_G.
 $$
 
-where the count on the right is viewed as a complex number.
+This follows immediately by expanding the defining finite sum and using distributivity.
 
-The proof is by induction on the list `L`. The empty case is immediate from the definition of `ip`. In the cons case, the sum splits as the head plus the tail. One uses D1, `ip_add_right`, to distribute the inner product over this sum, then the induction hypothesis for the tail. The inner product of `χ` with the head `ρ` is evaluated using the third part of `GlobalTheory.T.centralIdempotentOfIrrCharacter_orthogonal_central`: for irreducible `χ` and `ρ`,
+<!-- lean: GlobalTheory.GLq.LabelMul.isChar_of_isIrr -->
+**Lemma 2 (Irreducible characters are characters).** Every irreducible character of a group $G$ is a character.
 
-$$
-\operatorname{ip}(\chi,\rho)=
-  \begin{cases}
-    1,&\chi=\rho,\\
-    0,&\chi\ne\rho.
-  \end{cases}
-$$
+Indeed, an irreducible character is the trace of a simple finite-dimensional complex representation, and one simply forgets simplicity.
 
-Finally the list-count recurrence `List.count_cons` is used; in the equal case a commutativity step aligns the addition.
-
-## D4. `GlobalTheory.GLq.LabelMul.ip_nat`
-
-Let `G` be a finite group, let `χ : G → ℂ` be irreducible, and let `φ : G → ℂ` be a character. Then there exists a natural number `k` such that
+<!-- lean: GlobalTheory.GLq.LabelMul.ip_sum_eq_count -->
+**Lemma 3 (Counting occurrences by the pairing).** Let $G$ be a finite group, let $\chi$ be an irreducible character of $G$, and let $\rho_1,\dots,\rho_m$ be irreducible characters. Then
 
 $$
-\operatorname{ip}(\chi,\varphi)=k
+\left\langle \chi,\sum_{i=1}^m \rho_i\right\rangle_G
+=\#\{i:\rho_i=\chi\},
 $$
 
-with `k` viewed as a complex number.
+where the right-hand side counts occurrences with multiplicity. The proof is induction on the list. The orthogonality relation for irreducible characters gives $\langle\chi,\rho_i\rangle_G=1$ when $\rho_i=\chi$ and $0$ otherwise. Together with Lemma 1, this gives exactly the number of occurrences of $\chi$ in the list.
 
-The proof uses the first part of `GlobalTheory.T.character_decomposition_and_classFunction_expansion` for the character `φ`. This gives a list `L` of irreducible functions whose sum is `φ`. Applying D3, `ip_sum_eq_count`, to this list gives
-
-$$
-\operatorname{ip}(\chi,\varphi)
-  =
-  \operatorname{ip}\Bigl(\chi,\sum_{\rho\in L}\rho\Bigr)
-  =
-  \#\{\rho\in L:\rho=\chi\},
-$$
-
-so the required natural number is the count of `χ` in `L`.
-
-## D5. `GlobalTheory.GLq.LabelMul.exists_add_of_ip_ne_zero`
-
-Let `G` be a finite group, let `χ : G → ℂ` be irreducible, let `φ : G → ℂ` be a character, and assume
+<!-- lean: GlobalTheory.GLq.LabelMul.ip_nat -->
+**Lemma 4 (Integrality of the pairing against a character).** Let $G$ be a finite group, let $\chi$ be an irreducible character, and let $\varphi$ be a character. Then there is a natural number $k$ such that
 
 $$
-\operatorname{ip}(\chi,\varphi)\ne 0.
+\langle\chi,\varphi\rangle_G=k.
 $$
 
-Then there exists a function `ψ : G → ℂ` such that `ψ` is a character and
+By complete reducibility, every character is a finite sum of irreducible characters. Applying Lemma 3 to such a decomposition shows that the pairing is the number of times $\chi$ occurs, hence a nonnegative integer.
+
+<!-- lean: GlobalTheory.GLq.LabelMul.exists_add_of_ip_ne_zero -->
+**Lemma 5 (Removing a detected irreducible summand).** Let $G$ be a finite group, let $\chi$ be an irreducible character, and let $\varphi$ be a character. If
 
 $$
-\varphi=\chi+\psi
+\langle\chi,\varphi\rangle_G\neq0,
 $$
 
-pointwise.
-
-The proof first uses the character decomposition theorem from the reference material to write `φ` as the sum of a list `L` of irreducible functions. By D3, the hypothesis says that the count of `χ` in `L` is nonzero, so `χ` occurs in `L`. Let `ψ` be the sum of the list `L` with one occurrence of `χ` erased. The last part of `GlobalTheory.T.character_decomposition_and_classFunction_expansion` shows that a sum of characters is a character; each erased entry is irreducible, hence a character by D2. Thus `ψ` is a character. Finally, the permutation `L ~ χ :: (L.erase χ)` gives
+then there exists a character $\psi$ of $G$ such that
 
 $$
-\varphi = \sum L = \chi+\sum (L.\mathrm{erase}\ \chi)=\chi+\psi.
+\varphi=\chi+\psi.
 $$
 
-## D6. `GlobalTheory.GLq.LabelMul.hc_add_left`
+Write $\varphi$ as a finite sum of irreducible characters. By Lemma 3, the nonzero pairing means that $\chi$ occurs at least once in this sum. Remove one occurrence of $\chi$; the remaining finite sum is again a character, because a sum of characters is the character of a direct sum of representations.
 
-Assume `g` is prime. Let `a,b,n : ℕ`, let `α, α' : Gn g a → ℂ`, and let `β : Gn g b → ℂ`. Then, as functions on `Gn g n`,
-
-$$
-\operatorname{hc}(a,b,\alpha+\alpha',\beta,n)
-  =
-  \operatorname{hc}(a,b,\alpha,\beta,n)
-  +
-  \operatorname{hc}(a,b,\alpha',\beta,n).
-$$
-
-Thus Harish–Chandra induction `hc` is additive in its first argument.
-
-The proof is by function extensionality at an arbitrary point `x`. It unfolds `hc` and `hcT`, uses pointwise addition, distributes the scalar factor and the finite sum, and splits according to the parabolic condition `InPar`. In the nonzero branch the identity is ring distributivity; in the zero branch both sides are zero.
-
-## D7. `GlobalTheory.GLq.LabelMul.hc_add_right`
-
-Assume `g` is prime. Let `a,b,n : ℕ`, let `α : Gn g a → ℂ`, and let `β, β' : Gn g b → ℂ`. Then, as functions on `Gn g n`,
+Now fix a prime $p$. Put
 
 $$
-\operatorname{hc}(a,b,\alpha,\beta+\beta',n)
-  =
-  \operatorname{hc}(a,b,\alpha,\beta,n)
-  +
-  \operatorname{hc}(a,b,\alpha,\beta',n).
+\mathcal G_n=\mathrm{GL}_n(\mathbb F_p)
 $$
 
-Thus `hc` is additive in its second argument.
-
-The proof is the same style as D6: function extensionality, unfolding `hc` and `hcT`, pointwise addition, distribution of multiplication over addition, distribution of finite sums, and a case split on `InPar`.
-
-## D8. `GlobalTheory.GLq.LabelMul.degL_append`
-
-Let `g : ℕ` be arbitrary; the prime assumption is omitted for this theorem. For any two lists `P,Q : List (Pc g)`,
+for each $n\ge 0$. A packet is a pair $(d,\eta)$ with $d\ge0$ and $\eta:\mathcal G_d\to\mathbb C$; its degree is $d$. For a list $\Lambda$ of packets, write $\deg(\Lambda)$ for the sum of the degrees of its entries. For functions $\eta$ on $\mathcal G_a$ and $\theta$ on $\mathcal G_b$, let
 
 $$
-\operatorname{degL}(P{+\!+}Q)
-  =
-  \operatorname{degL}(P)+\operatorname{degL}(Q).
+\operatorname{HC}_{a,b}(\eta,\theta)_n
 $$
 
-Here `P++Q` is list concatenation and `degL` is the sum of the first components of the pairs in the list.
-
-The proof unfolds `degL`, uses that mapping over a concatenated list gives the concatenation of the mapped lists, and that the sum of a concatenated list is the sum of the two list sums.
-
-## D9. `GlobalTheory.GLq.LabelMul.hcL_append`
-
-Assume `g` is prime. Let `P,Q : List (Pc g)`. Assume that every second component of a pair in `P` is a character, and similarly every second component of a pair in `Q` is a character. Then for every `n : ℕ` satisfying
+denote the Harish-Chandra product at level $n$. For a list $\Lambda=(\pi_1,\dots,\pi_r)$ of packets, define the list product $\operatorname{HCList}(\Lambda)_n$ recursively by
 
 $$
-n=\operatorname{degL}(P)+\operatorname{degL}(Q),
+\operatorname{HCList}(\varnothing)_n(x)=1
 $$
 
-one has, as functions on `Gn g n`,
+and, for a packet $(d,\eta)$ followed by a list $\Lambda'$,
 
 $$
-\operatorname{hcL}(P{+\!+}Q,n)
-  =
-  \operatorname{hc}\bigl(\operatorname{degL}P,\operatorname{degL}Q,
-    \operatorname{hcL}(P,\operatorname{degL}P),
-    \operatorname{hcL}(Q,\operatorname{degL}Q),n\bigr).
+\operatorname{HCList}((d,\eta)\cdot\Lambda')_n(x)
+=
+\operatorname{HC}_{d,\deg(\Lambda')}
+\bigl(\eta,\operatorname{HCList}(\Lambda')_{\deg(\Lambda')}\bigr)_n(x).
 $$
 
-The proof first notes that `hcL Q (degL Q)` is a class function. This uses `GlobalTheory.T.harishChandraProductList_isCharacter_and_perm_invariant` to show that `hcL Q (degL Q)` is a character, and then uses `GlobalTheory.T.character_decomposition_and_classFunction_expansion` to conclude that a character is a class function.
-
-The main argument is by induction on `P`. In the empty case, `degL [] = 0`, `hcL [] 0` is the constant-one function, and the desired equality reduces to the left-unit identity from `GlobalTheory.T.harishChandraInductionExteriorProduct_assoc_comm`:
-
-$$
-\operatorname{hc}(0,d,1,\gamma,d)=\gamma,
-$$
-
-with `d = degL Q` and `γ = hcL Q (degL Q)`, using the symmetry of equality.
-
-In the cons case, write `P = p :: P'`. The induction hypothesis is applied to `P'` and `Q`. The hypotheses that the second components are characters are restricted to `P'`. One also shows that `hcL P' (degL P')` and `p.2` are class functions, again using the reference product-list theorem and the character-to-class theorem. For `n = p.1 + degL P' + degL Q`, one expands `hcL ((p::P')++Q,n)` using the recursive definition of `hcL`, rewrites the inner `hcL (P'++Q, degL(P'++Q))` by the induction hypothesis, and uses D8, `degL_append`, to identify `degL(P'++Q)` with `degL P' + degL Q`. The associativity part of `GlobalTheory.T.harishChandraInductionExteriorProduct_assoc_comm` then gives the required equality:
+<!-- lean: GlobalTheory.GLq.LabelMul.hc_add_left -->
+**Lemma 6 (Additivity in the first Harish-Chandra variable).** For a prime $p$, natural numbers $a,b,n$, functions $\eta,\eta'$ on $\mathcal G_a$, and a function $\theta$ on $\mathcal G_b$,
 
 $$
-\operatorname{hc}(p.1+\operatorname{degL}P',\operatorname{degL}Q,
-    \operatorname{hc}(p.1,\operatorname{degL}P',p.2,
-      \operatorname{hcL}P',\operatorname{degL}P'),
-    \operatorname{hcL}Q,n)
-  =
-  \operatorname{hc}(p.1,\operatorname{degL}P'+\operatorname{degL}Q,p.2,
-    \operatorname{hc}(\operatorname{degL}P',\operatorname{degL}Q,
-      \operatorname{hcL}P',\operatorname{hcL}Q),n),
+\operatorname{HC}_{a,b}(\eta+\eta',\theta)_n
+=
+\operatorname{HC}_{a,b}(\eta,\theta)_n
++
+\operatorname{HC}_{a,b}(\eta',\theta)_n.
 $$
 
-and the left-hand side is the expansion for `p :: P'`.
+The proof is pointwise: the Harish-Chandra construction is a finite sum of pointwise products, and multiplication distributes over addition.
 
-## D10. `GlobalTheory.GLq.LabelMul.hasLabel_mul`
-
-For every natural number `g` with `g` prime, every label datum `L : LabelDatum g`, every `a,b,n : ℕ`, every functions
-
-$$
-\chi : Gn g n \to ℂ,\qquad
-  \alpha : Gn g a \to ℂ,\qquad
-  \beta : Gn g b \to ℂ,
-$$
-
-and every polynomials `f₁,f₂` over `ZMod g`, assume:
-1. `n = a + b`;
-2. `χ`, `α`, and `β` are irreducible in the sense `IsIrr`;
-3. `α` has label `f₁` in the sense `HasLabel L α f₁`;
-4. `β` has label `f₂` in the sense `HasLabel L β f₂`;
-5. $\operatorname{ip}(\chi,\operatorname{hc}(a,b,\alpha,\beta,n))\ne 0$.
-
-Then `χ` has label `f₁ * f₂` in the sense
+<!-- lean: GlobalTheory.GLq.LabelMul.hc_add_right -->
+**Lemma 7 (Additivity in the second Harish-Chandra variable).** For a prime $p$, natural numbers $a,b,n$, a function $\eta$ on $\mathcal G_a$, and functions $\theta,\theta'$ on $\mathcal G_b$,
 
 $$
-\operatorname{HasLabel} L \chi (f_1 f_2).
+\operatorname{HC}_{a,b}(\eta,\theta+\theta')_n
+=
+\operatorname{HC}_{a,b}(\eta,\theta)_n
++
+\operatorname{HC}_{a,b}(\eta,\theta')_n.
 $$
 
-The proof unpacks the two label hypotheses. Thus `α` has label `f₁` via a list `P` of pairs consisting of a polynomial and a cusp function, satisfying the cusp conditions, with degree `degL(P.snd)=a`, product of first components `f₁`, and nonzero inner product of `α` with `hcL(P,a)`. Similarly `β` has label `f₂` via a list `Q`, with degree `b`, product `f₂`, and nonzero inner product of `β` with `hcL(Q,b)`.
+This is again pointwise distributivity inside the defining finite sum.
 
-Each cusp function is irreducible, hence a character by D2. Therefore all second components of `P` and `Q` are characters. The reference theorem `GlobalTheory.T.harishChandraProductList_isCharacter_and_perm_invariant` then shows that `hcL(P,a)` and `hcL(Q,b)` are characters. Applying D5, `exists_add_of_ip_ne_zero`, to `α` and `hcL(P,a)` gives a character `A` such that
+The degree function is available for packets over any natural modulus $g$. Let $\mathcal P_g$ be the type of pairs $(d,\eta)$ with $\eta:\mathrm{GL}_d(\mathbb Z/g\mathbb Z)\to\mathbb C$, and for a list $\Lambda$ of such packets put $\deg(\Lambda)=\sum_{(d,\eta)\in\Lambda}d$.
 
-$$
-\operatorname{hcL}(P,a)=\alpha+A.
-$$
-
-Applying D5 again to `β` and `hcL(Q,b)` gives a character `B` such that
+<!-- lean: GlobalTheory.GLq.LabelMul.degL_append -->
+**Lemma 8 (Degree is additive on concatenation).** For any natural number $g$ and any lists $P,Q$ of packets in $\mathcal P_g$,
 
 $$
-\operatorname{hcL}(Q,b)=\beta+B.
+\deg(P\mathbin{+\!+}Q)=\deg(P)+\deg(Q).
 $$
 
-The witness for `HasLabel L χ (f₁ f₂)` is the concatenated list `P ++ Q`. The cusp conditions for its entries follow from those for `P` and `Q`. Its degree is computed using D8, `degL_append`, together with the degree equalities for `P` and `Q` and the hypothesis `n = a + b`. The product of first components is `f₁ * f₂` by the product-over-append identity.
+This follows directly from the definition of total degree as the sum of the degrees of the entries.
 
-It remains to show the nonzero inner product condition. By D9, `hcL_append`, using the character assumptions on `P` and `Q` and `n = a + b`,
-
-$$
-\operatorname{hcL}(P{+\!+}Q,n)
-  =
-  \operatorname{hc}\bigl(a,b,\operatorname{hcL}(P,a),\operatorname{hcL}(Q,b),n\bigr).
-$$
-
-Substituting the two decompositions gives
+<!-- lean: GlobalTheory.GLq.LabelMul.hcL_append -->
+**Lemma 9 (List product on concatenation).** Let $P,Q$ be lists of packets whose second components are characters. If $n=\deg(P)+\deg(Q)$, then
 
 $$
-\operatorname{hc}\bigl(a,b,\alpha+A,\beta+B,n\bigr).
+\operatorname{HCList}(P\mathbin{+\!+}Q)_n
+=
+\operatorname{HC}_{\deg(P),\deg(Q)}
+\bigl(
+\operatorname{HCList}(P)_{\deg(P)},
+\operatorname{HCList}(Q)_{\deg(Q)}
+\bigr)_n.
 $$
 
-Using D6 and D7, this expands as the sum of the four functions
+The proof is induction on $P$. The empty case is the identity property of the Harish-Chandra product: the empty list product is the constant function $1$, and the Harish-Chandra product of this constant function at level $0$ with $\operatorname{HCList}(Q)_{\deg(Q)}$ is $\operatorname{HCList}(Q)_n$ when $n=\deg(Q)$. In the inductive step, one writes $P=(d,\eta)\cdot P'$, applies the induction hypothesis to $P'\mathbin{+\!+}Q$, and then uses associativity of the Harish-Chandra product of characters. Put $A=\operatorname{HCList}(P')_{\deg(P')}$ and $B=\operatorname{HCList}(Q)_{\deg(Q)}$. The associativity step is
 
 $$
-\operatorname{hc}(a,b,\alpha,\beta,n),\quad
-  \operatorname{hc}(a,b,\alpha,B,n),\quad
-  \operatorname{hc}(a,b,A,\beta,n),\quad
-  \operatorname{hc}(a,b,A,B,n).
+\operatorname{HC}_{d,\deg(P')+\deg(Q)}
+\bigl(\eta,\operatorname{HC}_{\deg(P'),\deg(Q)}(A,B)\bigr)_n
+=
+\operatorname{HC}_{d+\deg(P'),\deg(Q)}
+\bigl(\operatorname{HC}_{d,\deg(P')}(\eta,A),B\bigr)_n.
 $$
 
-Using D1 three times, the inner product of `χ` with this sum distributes into the sum of the four corresponding inner products.
+The hypotheses that the entries are characters ensure that all list products occurring here are characters and class functions, so the Harish-Chandra associativity-commutativity theorem applies.
 
-The first part of `GlobalTheory.T.harishChandra_induction_character_restriction_decomp` shows that each of these four `hc` functions is a character: the relevant inputs are `α`, `β`, `A`, and `B`, and the first two are characters because irreducible functions are characters by D2, while `A` and `B` are characters by construction. Applying D4, `ip_nat`, to `χ` and each of the four character functions gives natural numbers `k₁,k₂,k₃,k₄` equal to the four inner products.
-
-The assumed nonzero condition
+Fix a label datum $\mathcal L$ for the prime $p$. Such a datum consists of an injective multiplicative Teichmüller lift from the nonzero elements of an algebraic closure of $\mathbb F_p$ to $\mathbb C^\times$, together with compatible generators of the multiplicative groups of the fields $\mathbb F_{p^d}$. For a function $u:\mathcal G_n\to\mathbb C$ and a polynomial $f\in(\mathbb Z/p\mathbb Z)[X]$, say that $u$ has label $f$ with respect to $\mathcal L$ if there exists a finite list
 
 $$
-\operatorname{ip}(\chi,\operatorname{hc}(a,b,\alpha,\beta,n))\ne 0
+Q=((r_1,\pi_1),\dots,(r_s,\pi_s)),
 $$
 
-says exactly that `k₁ ≠ 0`. Since the `kᵢ` are natural numbers, the total
+where each $r_i$ is a polynomial and each pair $(r_i,\pi_i)$ satisfies the cusp condition associated with $\mathcal L$ (meaning $r_i$ is monic, irreducible, of degree $\deg(\pi_i)$, with nonzero constant term, and the function in $\pi_i$ is a cuspidal irreducible character satisfying Green's character formula determined by $\mathcal L$ and $r_i$), such that
 
 $$
-k_1+k_2+(k_3+k_4)
+\deg(\pi_1)+\cdots+\deg(\pi_s)=n,
+\qquad
+f=r_1\cdots r_s,
+\qquad
+\left\langle u,\operatorname{HCList}(\pi_1,\dots,\pi_s)_n\right\rangle_{\mathcal G_n}\neq0.
 $$
 
-is nonzero. Therefore the total inner product for the concatenated list is nonzero. This verifies the final condition in `HasLabel L χ (f₁ f₂)`, completing the proof.
+The cusp condition includes, in particular, that the packet function is an irreducible character.
+
+<!-- lean: GlobalTheory.GLq.LabelMul.hasLabel_mul -->
+**Theorem 10 (Multiplication of labels).** Let $p$ be prime, let $\mathcal L$ be a label datum for $p$, and let $a,b,n$ be natural numbers with $n=a+b$. Let $\chi:\mathcal G_n\to\mathbb C$, $\alpha:\mathcal G_a\to\mathbb C$, and $\beta:\mathcal G_b\to\mathbb C$ be irreducible characters, and let $f_1,f_2\in(\mathbb Z/p\mathbb Z)[X]$. Suppose that $\alpha$ has label $f_1$, that $\beta$ has label $f_2$, and that
+
+$$
+\left\langle\chi,\operatorname{HC}_{a,b}(\alpha,\beta)_n\right\rangle_{\mathcal G_n}\neq0.
+$$
+
+Then $\chi$ has label $f_1f_2$.
+
+By the label hypotheses for $\alpha$ and $\beta$, choose lists $P$ and $Q$ of pairs of polynomials and packets satisfying the cusp condition. For a list $P$ of such pairs, write $P_{\mathrm{pol}}$ for the list of its first components and $P_{\mathrm{pk}}$ for the list of its second components. The chosen lists satisfy
+
+$$
+\deg(P_{\mathrm{pk}})=a,\qquad \deg(Q_{\mathrm{pk}})=b,\qquad
+f_1=\prod_{r\in P_{\mathrm{pol}}}r,\qquad
+f_2=\prod_{s\in Q_{\mathrm{pol}}}s,
+$$
+
+and have nonzero pairings
+
+$$
+\left\langle\alpha,\operatorname{HCList}(P_{\mathrm{pk}})_a\right\rangle_{\mathcal G_a}\neq0,
+\qquad
+\left\langle\beta,\operatorname{HCList}(Q_{\mathrm{pk}})_b\right\rangle_{\mathcal G_b}\neq0.
+$$
+
+Set $A=\operatorname{HCList}(P_{\mathrm{pk}})_a$ and $B=\operatorname{HCList}(Q_{\mathrm{pk}})_b$. The cusp condition makes every packet function in $P_{\mathrm{pk}}$ and $Q_{\mathrm{pk}}$ irreducible, hence a character by Lemma 2. Therefore $A$ and $B$ are characters, being Harish-Chandra list products of characters. Lemma 5, applied to the irreducible character $\alpha$ and the character $A$, gives a character $A'$ with
+
+$$
+A=\alpha+A'.
+$$
+
+Similarly, there is a character $B'$ with
+
+$$
+B=\beta+B'.
+$$
+
+Now Lemma 9 and $n=a+b$ give
+
+$$
+\operatorname{HCList}(P_{\mathrm{pk}}\mathbin{+\!+}Q_{\mathrm{pk}})_n
+=
+\operatorname{HC}_{a,b}(A,B)_n.
+$$
+
+Using additivity from Lemmas 6 and 7,
+
+$$
+\operatorname{HC}_{a,b}(A,B)_n
+=
+\operatorname{HC}_{a,b}(\alpha,\beta)_n
++
+\operatorname{HC}_{a,b}(\alpha,B')_n
++
+\operatorname{HC}_{a,b}(A',\beta)_n
++
+\operatorname{HC}_{a,b}(A',B')_n.
+$$
+
+Each of the four summands is a character, because Harish-Chandra products of characters are characters. Pairing with the irreducible character $\chi$, Lemma 4 shows that the four pairings are natural numbers; write them as $k_1,k_2,k_3,k_4$ in the displayed order. The first one is nonzero by the hypothesis of the theorem, so
+
+$$
+k_1+k_2+k_3+k_4\neq0.
+$$
+
+By Lemma 1 and the displayed equality,
+
+$$
+\left\langle\chi,\operatorname{HCList}(P_{\mathrm{pk}}\mathbin{+\!+}Q_{\mathrm{pk}})_n\right\rangle_{\mathcal G_n}
+=
+k_1+k_2+k_3+k_4\neq0.
+$$
+
+Finally, concatenating the two cusp lists preserves the cusp condition, Lemma 8 gives total degree
+
+$$
+\deg(P_{\mathrm{pk}}\mathbin{+\!+}Q_{\mathrm{pk}})
+=
+\deg(P_{\mathrm{pk}})+\deg(Q_{\mathrm{pk}})=a+b=n,
+$$
+
+and the product of the polynomials attached to $P\mathbin{+\!+}Q$ is $f_1f_2$. Therefore the list $P\mathbin{+\!+}Q$ witnesses that $\chi$ has label $f_1f_2$.

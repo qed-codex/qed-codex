@@ -1,761 +1,680 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/FlagMeasures/MackeyCellTermOfBlockSizes.lean"
-declarations: ["GlobalTheory.GLm.Cell.entN_fun", "GlobalTheory.GLm.Cell.entN_fin", "GlobalTheory.GLm.Cell.mt_ext", "GlobalTheory.GLm.Cell.inPar_iff", "GlobalTheory.GLm.Cell.entN_tl", "GlobalTheory.GLm.Cell.entN_br", "GlobalTheory.GLm.Cell.coe_toG", "GlobalTheory.GLm.Cell.toG_coe", "GlobalTheory.GLm.Cell.isUnit_of_blocks", "GlobalTheory.GLm.Cell.cj", "GlobalTheory.GLm.Cell.entN_cj", "GlobalTheory.GLm.Cell.bld", "GlobalTheory.GLm.Cell.entR", "GlobalTheory.GLm.Cell.Ov", "GlobalTheory.GLm.Cell.Ov.z", "GlobalTheory.GLm.Cell.bM", "GlobalTheory.GLm.Cell.cor", "GlobalTheory.GLm.Cell.entN_bM", "GlobalTheory.GLm.Cell.sig_cases", "GlobalTheory.GLm.Cell.bM_spec", "GlobalTheory.GLm.Cell.blocks_spec", "GlobalTheory.GLm.Cell.Tup", "GlobalTheory.GLm.Cell.Good", "GlobalTheory.GLm.Cell.asm", "GlobalTheory.GLm.Cell.res_one"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "052f7c7f110c59805ce38183cd4f292b499d9da24c600a3fa03d8570e038f1af", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 33, "undecided": 6, "verified": 25, "wrong": 2}
 ---
 
-# Setting
+# Mathematical Exposition
 
-All declarations are in a noncomputable section. The declarations D1–D32 live in the namespace `GlobalTheory.GLm.Cell`; D33 lives in `GlobalTheory.GLm`. Throughout, $g$ is a natural number with a `Fact` instance asserting that $g$ is prime; this $g$ is implicit except in D33, where it is explicitly quantified.
+Fix a prime $\ell$ and put $\mathbb F=\mathbb F_\ell$. For $N\ge 0$, let $M_N$ be the ring of $N\times N$ matrices over $\mathbb F$, and let $GL_N$ be its group of units. The main result is the **Mackey cell term identity**: a normalized sum over the intersection of a parabolic subgroup of $GL_N$ with a conjugate of another parabolic subgroup by a permutation matrix is equal to an average of products of restriction operators over smaller general linear groups. The proof decomposes a matrix into four diagonal blocks and the intervening rectangular blocks, uses the parabolic condition to force many entries to vanish, and identifies the double-coset sum with a sum over such block data. The block-size form of the identity is proved first and the general form is obtained by specializing the block sizes.
 
-We use the reference abbreviations $Mt_g(n)$ for `GlobalTheory.GLq.Mt g n` and $Gn_g(n)$ for `GlobalTheory.GLq.Gn g n`. A unit $x:Gg_n(n)$ will also denote its underlying matrix in $Mt_g(n)$. We write $\operatorname{entN}(M,u,v)$ for the reference `entN`, and use the reference operations $\operatorname{tl}_a$, $\operatorname{br}_{a,b}$, $\operatorname{InPar}_a$, $\operatorname{toG}$, $\operatorname{sigI}$, `wI`, $\operatorname{res}$, and $\operatorname{mean}$. The coefficient type $R$ in D13 is a type in `Type` (universe $0$), with a zero element. All finite sums are over the displayed finite types.
+## 1. Extended entries, parabolic matrices, and truncations
 
-## D1. `GlobalTheory.GLm.Cell.entN_fun`
-
-Let $n$ be a natural number (implicit), let $f:\mathbb N\to\mathbb N\to \mathbb Z/g\mathbb Z$, let $u,v:\mathbb N$ (implicit), and assume $u<n$, $v<n$. Then
+For $M\in M_N$ and natural numbers $u,v$, define the extended entry
 
 $$
-\operatorname{entN}\Bigl((i,j)\mapsto f(i,j),u,v\Bigr)=f(u,v),
-$$
-
-where the matrix is the $n\times n$ matrix with entries $f(i,j)$ for $i,j:\operatorname{Fin} n$.
-
-Proof: unfold `entN`; the assumptions $u<n$ and $v<n$ put the expression in the first branch, and the coercions from $\operatorname{Fin} n$ to $\mathbb N$ are definitional.
-
-## D2. `GlobalTheory.GLm.Cell.entN_fin`
-
-Let $n$ be natural (implicit), let $M:Mt_g(n)$, and let $u,v:\operatorname{Fin} n$. Then
-
-$$
-\operatorname{entN}(M,u,v)=M(u,v).
-$$
-
-Proof: unfold `entN`; both bounds $u<n$, $v<n$ hold by the proofs carried by $u$ and $v$.
-
-## D3. `GlobalTheory.GLm.Cell.mt_ext`
-
-Let $n$ be natural (implicit), and let $M,N:Mt_g(n)$. If for all $u,v:\mathbb N$ with $u<n$ and $v<n$,
-
-$$
-\operatorname{entN}(M,u,v)=\operatorname{entN}(N,u,v),
-$$
-
-then $M=N$.
-
-Proof: use matrix extensionality. For entries $i,j:\operatorname{Fin} n$, rewrite both sides using D2 and apply the hypothesis with $u=i$, $v=j$ and the proofs $i<n$, $j<n$.
-
-## D4. `GlobalTheory.GLm.Cell.inPar_iff`
-
-Let $a,n$ be natural numbers (implicit), and let $M:Mt_g(n)$. Then
-
-$$
-\operatorname{InPar}_a(M)
-\iff
-\forall u,v:\mathbb N,\ v<a \to a\le u \to u<n \to \operatorname{entN}(M,u,v)=0.
-$$
-
-Proof: for the forward direction, apply $\operatorname{InPar}_a(M)$ to the $\operatorname{Fin} n$ indices corresponding to $u$ and $v$; the condition $v<n$ follows from $v<a\le u<n$. For the reverse direction, given $i,j:\operatorname{Fin} n$ with $j<a$ and $a\le i$, apply the stated entry condition with $u=i$, $v=j$, using D2.
-
-## D5. `GlobalTheory.GLm.Cell.entN_tl`
-
-Let $a,n:\mathbb N$ be implicit, let $M:Mt_g(n)$, let $u,v:\mathbb N$ be implicit, and assume $u<a$, $v<a$. Then
-
-$$
-\operatorname{entN}(\operatorname{tl}_a(M),u,v)=\operatorname{entN}(M,u,v).
-$$
-
-Proof: apply D1 to the function $(i,j)\mapsto \operatorname{entN}(M,i,j)$, which is exactly the entry function of $\operatorname{tl}_a(M)$.
-
-## D6. `GlobalTheory.GLm.Cell.entN_br`
-
-Let $a,b,n:\mathbb N$ be implicit, let $M:Mt_g(n)$, let $u,v:\mathbb N$ be implicit, and assume $u<b$, $v<b$. Then
-
-$$
-\operatorname{entN}(\operatorname{br}_{a,b}(M),u,v)
-=
-\operatorname{entN}(M,a+u,a+v).
-$$
-
-Proof: apply D1 to the function $(i,j)\mapsto \operatorname{entN}(M,a+i,a+j)$, which is the entry function of $\operatorname{br}_{a,b}(M)$.
-
-## D7. `GlobalTheory.GLm.Cell.coe_toG`
-
-Let $n$ be implicit, let $M:Mt_g(n)$, and assume $M$ is a unit. Then
-
-$$
-\bigl(\operatorname{toG}(M):Mt_g(n)\bigr)=M.
-$$
-
-Proof: unfold `toG`; since $M$ is a unit, the positive branch of the defining `if` is used, and the underlying matrix of the chosen unit is $M$.
-
-## D8. `GlobalTheory.GLm.Cell.toG_coe`
-
-Let $n$ be implicit and let $x:Gn_g(n)$. Then
-
-$$
-\operatorname{toG}(x:Mt_g(n))=x.
-$$
-
-Proof: apply unit extensionality; the underlying matrix equality is D7 applied to $x$, whose underlying matrix is a unit.
-
-## D9. `GlobalTheory.GLm.Cell.isUnit_of_blocks`
-
-Let $a,b:\mathbb N$ be implicit, let $M:Mt_g(a+b)$, assume $\operatorname{InPar}_a(M)$, assume $\operatorname{tl}_a(M)$ is a unit, and assume $\operatorname{br}_{a,b}(M)$ is a unit. Then $M$ is a unit.
-
-Proof: reindex $\operatorname{Fin}(a+b)$ by $\operatorname{Fin}a\oplus\operatorname{Fin}b$. The reindexed matrix is block upper triangular with lower-left block zero, by $\operatorname{InPar}_a(M)$; its diagonal blocks are $\operatorname{tl}_a(M)$ and $\operatorname{br}_{a,b}(M)$. Its determinant is therefore the product of the determinants of the diagonal blocks. The hypotheses say those two determinants are units, so the determinant of $M$ is a unit. Using `Matrix.isUnit_iff_isUnit_det`, $M$ is a unit.
-
-## D10. `GlobalTheory.GLm.Cell.cj`
-
-For natural numbers $a,c,i$ (explicit), a natural $n$ (implicit), and $M:Mt_g(n)$, define
-
-$$
-\operatorname{cj}_{a,c,i}(M):Mt_g(n)
-$$
-
-by, for $u,v:\operatorname{Fin} n$,
-
-$$
-\bigl(\operatorname{cj}_{a,c,i}(M)\bigr)_{u,v}
-=
-\operatorname{entN}\bigl(M,\operatorname{sigI}(a,c,i,u),\operatorname{sigI}(a,c,i,v)\bigr).
-$$
-
-Here $u,v$ are coerced to natural numbers in $\operatorname{sigI}$. This is a noncomputable definition.
-
-## D11. `GlobalTheory.GLm.Cell.entN_cj`
-
-Let $a,c,i:\mathbb N$ be explicit, $n$ implicit, $M:Mt_g(n)$, and $u,v:\mathbb N$ implicit with $u<n$, $v<n$. Then
-
-$$
-\operatorname{entN}(\operatorname{cj}_{a,c,i}(M),u,v)
-=
-\operatorname{entN}\bigl(M,\operatorname{sigI}(a,c,i,u),\operatorname{sigI}(a,c,i,v)\bigr).
-$$
-
-Proof: apply D1 to the function $(u,v)\mapsto \operatorname{entN}(M,\operatorname{sigI}(a,c,i,u),\operatorname{sigI}(a,c,i,v))$, which is the entry function of $\operatorname{cj}_{a,c,i}(M)$.
-
-## D12. `GlobalTheory.GLm.Cell.coe_conj`
-
-Let $a,c,i,n:\mathbb N$ be explicit, assume $i\le a$, $i\le c$, and $a+c\le n+i$, and let $x:Gn_g(n)$. Then, as matrices,
-
-$$
-\Bigl((\operatorname{wI}_{g,a,c,i,n})^{-1}\,x\,\operatorname{wI}_{g,a,c,i,n}\Bigr)
-=
-\operatorname{cj}_{a,c,i}(x).
-$$
-
-Proof: the inequalities imply that $\operatorname{sigI}(a,c,i,j)<n$ for every $j:\operatorname{Fin}n$, so it defines a map $f:\operatorname{Fin}n\to\operatorname{Fin}n$ by $f(j)=\operatorname{sigI}(a,c,i,j)$. The same inequalities imply $f$ is injective. Let $W$ be the matrix with $W_{r,j}=1$ if $r=f(j)$ and $0$ otherwise. Direct matrix multiplication gives $W^T W=1$ and $W^T M W=\operatorname{cj}_{a,c,i}(M)$ for every matrix $M$. The matrix $W$ is exactly the underlying matrix of `wI`, and $W^T$ is the underlying matrix of its inverse. Applying this to the underlying matrix of $x$ gives the claim.
-
-## D13. `GlobalTheory.GLm.Cell.bld`
-
-Let $R$ be a type in `Type` with a zero element (both implicit), let $p,q,r:\mathbb N$ be explicit, let
-
-$$
-Z,Z',T,T',E:\mathbb N\to\mathbb N\to R
-$$
-
-be explicit, and let $u,v:\mathbb N$ be explicit. Define
-
-$$
-\operatorname{bld}(p,q,r,Z,Z',T,T',E,u,v):R
-$$
-
-by the following case distinction.
-
-If $u<p+q$, then:
-- if $v<p+q$, the value is $Z(u,v)$;
-- if $v\ge p+q$ and $u<p$, then:
-  - if $v<p+q+r$, the value is $T(u,v-q)$;
-  - otherwise the value is $E(u,v-(p+q+r))$;
-- if $v\ge p+q$ and $u\ge p$, then:
-  - if $v<p+q+r$, the value is $0$;
-  - otherwise the value is $T'(u-p,v-(p+r))$.
-
-If $u\ge p+q$, then:
-- if $v<p+q$, the value is $0$;
-- otherwise the value is $Z'(u-(p+q),v-(p+q))$.
-
-All subtractions are natural-number subtraction. This is a noncomputable definition.
-
-## D14. `GlobalTheory.GLm.Cell.entR`
-
-Let $p,s:\mathbb N$ be implicit, let $E:\operatorname{Fin}p\to\operatorname{Fin}s\to\mathbb Z/g\mathbb Z$, and let $u,v:\mathbb N$. Define
-
-$$
-\operatorname{entR}(E,u,v)=
+\operatorname{en}_N(M;u,v)=
 \begin{cases}
-E(u,v), & \text{if }u<p\text{ and }v<s,\\
+M_{u,v}, & u<N,\ v<N,\\
 0, & \text{otherwise}.
 \end{cases}
 $$
 
-More precisely, in the first case the arguments are the $\operatorname{Fin}p$ and $\operatorname{Fin}s$ elements determined by the proofs $u<p$, $v<s$. This is a noncomputable definition.
+Thus $\operatorname{en}_N$ reads an entry when the indices lie in the matrix and gives zero outside the matrix.
 
-## D15. `GlobalTheory.GLm.Cell.Ov`
-
-Let $a,b:\mathbb N$ be explicit, $n$ implicit, $x:Mt_g(n)$, $h_1:Mt_g(a)$, and $h_2:Mt_g(b)$. Define
+For $0\le a\le N$, a matrix $M\in M_N$ is **parabolic at $a$**, written $\operatorname{Par}_a(M)$, if
 
 $$
-\operatorname{Ov}(a,b,x,h_1,h_2)
+M_{i,j}=0 \qquad\text{whenever } j<a\le i.
+$$
+
+Equivalently, after splitting the index set into the first $a$ and last $N-a$ indices, $M$ has block form
+
+$$
+\begin{pmatrix}
+* & *\\
+0 & *
+\end{pmatrix}.
+$$
+
+For $a,b$ with $a+b\le N$, define the top-left truncation $\operatorname{TL}_a(M)\in M_a$ by
+
+$$
+(\operatorname{TL}_a M)_{i,j}=\operatorname{en}_N(M;i,j),
+$$
+
+and the bottom-right block $\operatorname{BR}_{a,b}(M)\in M_b$ by
+
+$$
+(\operatorname{BR}_{a,b}M)_{i,j}=\operatorname{en}_N(M;a+i,a+j).
+$$
+
+The following elementary facts are used repeatedly.
+
+<!-- lean: GlobalTheory.GLm.Cell.entN_fun -->
+<!-- lean: GlobalTheory.GLm.Cell.entN_fin -->
+<!-- lean: GlobalTheory.GLm.Cell.mt_ext -->
+<!-- lean: GlobalTheory.GLm.Cell.inPar_iff -->
+<!-- lean: GlobalTheory.GLm.Cell.entN_tl -->
+<!-- lean: GlobalTheory.GLm.Cell.entN_br -->
+**Lemma 1.1.**
+- If a matrix $F\in M_N$ is given by $F_{i,j}=f(i,j)$ for $i,j<N$, then for $u,v<N$ one has $\operatorname{en}_N(F;u,v)=f(u,v)$.
+- For $M\in M_N$ and $i,j<N$, $\operatorname{en}_N(M;i,j)=M_{i,j}$.
+- Two matrices $M,M'\in M_N$ are equal if and only if $\operatorname{en}_N(M;u,v)=\operatorname{en}_N(M';u,v)$ for all $u,v<N$.
+- $\operatorname{Par}_a(M)$ holds if and only if $\operatorname{en}_N(M;u,v)=0$ for all $u,v$ with $v<a\le u<N$.
+- If $u,v<a$, then $\operatorname{en}_a(\operatorname{TL}_a M;u,v)=\operatorname{en}_N(M;u,v)$.
+- If $u,v<b$, then $\operatorname{en}_b(\operatorname{BR}_{a,b}M;u,v)=\operatorname{en}_N(M;a+u,a+v)$.
+
+All six assertions are immediate from the definitions; the last two use the fact that the extended entry agrees with the usual entry on in-range indices.
+
+## 2. Units and block triangular matrices
+
+Define a total map $\operatorname{toGL}$ from $M_N$ to $GL_N$ by sending an invertible matrix to its corresponding unit and every non-invertible matrix to the identity. Only the invertible case is used below.
+
+<!-- lean: GlobalTheory.GLm.Cell.coe_toG -->
+<!-- lean: GlobalTheory.GLm.Cell.toG_coe -->
+**Lemma 2.1.**
+- If $M\in M_N$ is invertible, then the underlying matrix of $\operatorname{toGL}(M)$ is $M$.
+- For every $U\in GL_N$, $\operatorname{toGL}(U)=U$.
+
+<!-- lean: GlobalTheory.GLm.Cell.isUnit_of_blocks -->
+**Lemma 2.2.** Let $M\in M_{a+b}$. Suppose $\operatorname{Par}_a(M)$, $\operatorname{TL}_a(M)$ is invertible, and $\operatorname{BR}_{a,b}(M)$ is invertible. Then $M$ is invertible.
+
+**Proof.** Reorder the indices so that the first $a$ indices come first and the last $b$ indices come second. Because $\operatorname{Par}_a(M)$ holds, the reordered matrix is block upper triangular:
+
+$$
+\begin{pmatrix}
+A & B\\
+0 & D
+\end{pmatrix},
+$$
+
+where $A=\operatorname{TL}_a(M)$ and $D=\operatorname{BR}_{a,b}(M)$. Its determinant is $\det(A)\det(D)$. Since $\mathbb F$ is a field, $A$ and $D$ are invertible exactly when their determinants are nonzero, so $\det(M)\ne0$. Hence $M$ is invertible. The primality of $\ell$ is used here to make $\mathbb F_\ell$ a field.
+
+## 3. The Weyl twist
+
+For natural numbers $a,c,i$ define the index map
+
+$$
+\sigma_{a,c,i}(j)=
+\begin{cases}
+j, & j<i,\\
+c+(j-i), & i\le j<a,\\
+i+(j-a), & a\le j<a+(c-i),\\
+j, & a+(c-i)\le j.
+\end{cases}
+$$
+
+This map shifts two consecutive intervals; in the range where it is used it is a permutation. Let $\omega_{a,c,i;N}\in GL_N$ be the permutation matrix with a single $1$ in row $\sigma_{a,c,i}(j)$ and column $j$, for each $j<N$, whenever the parameters make $\sigma_{a,c,i}$ a permutation of $\{0,\dots,N-1\}$.
+
+<!-- lean: GlobalTheory.GLm.Cell.cj -->
+For $M\in M_N$, define the twisted matrix $\operatorname{Tw}_{a,c,i}(M)\in M_N$ by
+
+$$
+(\operatorname{Tw}_{a,c,i}M)_{u,v}
+=
+\operatorname{en}_N\bigl(M;\sigma_{a,c,i}(u),\sigma_{a,c,i}(v)\bigr).
+$$
+
+The following two facts are used.
+
+<!-- lean: GlobalTheory.GLm.Cell.entN_cj -->
+**Lemma 3.1.** For $u,v<N$,
+
+$$
+\operatorname{en}_N(\operatorname{Tw}_{a,c,i}M;u,v)
+=
+\operatorname{en}_N(M;\sigma_{a,c,i}(u),\sigma_{a,c,i}(v)).
+$$
+
+This is immediate from the definition.
+
+<!-- lean: GlobalTheory.GLm.Cell.coe_conj -->
+**Lemma 3.2.** Suppose $i\le a$, $i\le c$, and $a+c\le N+i$. For every $U\in GL_N$, the underlying matrix of
+
+$$
+\omega_{a,c,i;N}^{-1}\,U\,\omega_{a,c,i;N}
+$$
+
+is $\operatorname{Tw}_{a,c,i}(\operatorname{Mat}(U))$, where $\operatorname{Mat}(U)$ denotes the underlying matrix of $U$.
+
+**Proof.** Write $M=\operatorname{Mat}(U)$, and let $W$ be the permutation matrix of $\sigma_{a,c,i}$. The inequalities ensure that $\sigma_{a,c,i}$ maps $\{0,\dots,N-1\}$ injectively into itself, so $W$ is a genuine permutation matrix and $W^T W=1$. For $u,v<N$,
+
+$$
+(W^T M W)_{u,v}
+=
+\sum_{r,s} W_{r,u}M_{r,s}W_{s,v}.
+$$
+
+The only nonzero terms are $r=\sigma_{a,c,i}(u)$ and $s=\sigma_{a,c,i}(v)$, so this equals $M_{\sigma_{a,c,i}(u),\sigma_{a,c,i}(v)}$, which is exactly the twisted entry. The three inequalities $i\le a$, $i\le c$, and $a+c\le N+i$ are precisely what makes $\sigma_{a,c,i}$ well defined on all $N$ indices.
+
+## 4. The overlap relation
+
+<!-- lean: GlobalTheory.GLm.Cell.Ov -->
+For natural numbers $\alpha,\beta$ and matrices $M\in M_N$, $H\in M_\alpha$, $K\in M_\beta$, define the overlap relation
+
+$$
+\mathcal O_{\alpha,\beta}(M;H,K)
 $$
 
 to mean
 
 $$
-\operatorname{InPar}_a(x)\ \wedge\ \operatorname{tl}_a(x)=h_1\ \wedge\ \operatorname{br}_{a,b}(x)=h_2.
+\operatorname{Par}_\alpha(M),\qquad
+\operatorname{TL}_\alpha(M)=H,\qquad
+\operatorname{BR}_{\alpha,\beta}(M)=K.
 $$
 
-This is a predicate.
+Thus $M$ has prescribed top-left block $H$, prescribed bottom-right block $K$, and zero lower-left block below the first $\alpha$ rows and columns.
 
-## D16. `GlobalTheory.GLm.Cell.Ov.z`
+The following four properties of this relation are used.
 
-Let $h:\operatorname{Ov}(a,b,x,h_1,h_2)$, let $u,v:\mathbb N$, and assume $v<a$, $a\le u$, and $u<n$. Then
-
-$$
-\operatorname{entN}(x,u,v)=0.
-$$
-
-Proof: apply D4 to the first component $h.1:\operatorname{InPar}_a(x)$, using $v<a$, $a\le u$, and $u<n$.
-
-## D17. `GlobalTheory.GLm.Cell.Ov.tt`
-
-Let
+<!-- lean: GlobalTheory.GLm.Cell.Ov.z -->
+**Lemma 4.1.** If $\mathcal O_{\alpha,\beta}(M;H,K)$ and $v<\alpha\le u<N$, then
 
 $$
-h:\operatorname{Ov}(a,b,x,h_1,h_2),
-\qquad
-h':\operatorname{Ov}(a,b',x',h_1,h_2').
+\operatorname{en}_N(M;u,v)=0.
 $$
 
-Let $u,v,u',v':\mathbb N$, assume $v<a$, $u<a$, $u=u'$, and $v=v'$. Then
+This is exactly the parabolic zero condition.
+
+<!-- lean: GlobalTheory.GLm.Cell.Ov.tt -->
+**Lemma 4.2.** Suppose $\mathcal O_{\alpha,\beta}(M;H,K)$ and $\mathcal O_{\alpha,\beta'}(M';H,K')$. If $u,v<\alpha$ and $u=u'$, $v=v'$, then
 
 $$
-\operatorname{entN}(x,u,v)=\operatorname{entN}(x',u',v').
+\operatorname{en}_N(M;u,v)=\operatorname{en}_{N'}(M';u',v').
 $$
 
-Proof: substitute $u=u'$ and $v=v'$. Rewrite both sides using D5 (`entN_tl`), and then use the first-block equalities $h.2.1:\operatorname{tl}_a(x)=h_1$ and $h'.2.1:\operatorname{tl}_a(x')=h_1$.
+Indeed both sides are entries of the common top-left block $H$.
 
-## D18. `GlobalTheory.GLm.Cell.Ov.bt`
-
-Let
-
-$$
-h:\operatorname{Ov}(a,b,x,h_1,h_2),
-\qquad
-h':\operatorname{Ov}(b,b',x',h_2,h_2').
-$$
-
-Let $u,v,u',v':\mathbb N$, assume $v'<b$, $u'<b$, $u=a+u'$, and $v=a+v'$. Then
+<!-- lean: GlobalTheory.GLm.Cell.Ov.bt -->
+**Lemma 4.3.** Suppose $\mathcal O_{\alpha,\beta}(M;H,K)$ and $\mathcal O_{\beta,\beta'}(M';K,K')$. If $u=\alpha+u'$, $v=\alpha+v'$ with $u',v'<\beta$, then
 
 $$
-\operatorname{entN}(x,u,v)=\operatorname{entN}(x',u',v').
+\operatorname{en}_N(M;u,v)=\operatorname{en}_{N'}(M';u',v').
 $$
 
-Proof: substitute $u=a+u'$, $v=a+v'$. Rewrite the left side using D6 (`entN_br`) and the right side using D5 (`entN_tl`). The needed equalities are $h.2.2:\operatorname{br}_{a,b}(x)=h_2$ and $h'.2.1:\operatorname{tl}_b(x')=h_2$.
+The left side is an entry of the bottom-right block $K$ of $M$, and the right side is the corresponding entry of the top-left block $K$ of $M'$.
 
-## D19. `GlobalTheory.GLm.Cell.Ov.bb`
-
-Let
-
-$$
-h:\operatorname{Ov}(a,b,x,h_1,h_2),
-\qquad
-h':\operatorname{Ov}(a',b,x',h_1',h_2).
-$$
-
-Let $u,v,u',v':\mathbb N$, assume
+<!-- lean: GlobalTheory.GLm.Cell.Ov.bb -->
+**Lemma 4.4.** Suppose $\mathcal O_{\alpha,\beta}(M;H,K)$ and $\mathcal O_{\alpha',\beta}(M';H',K)$. If $u,v<\alpha+\beta$, $\alpha\le u,v$, and
 
 $$
-v<a+b,\quad u<a+b,\quad a\le v,\quad a\le u,
+u'+\alpha=\alpha'+u,\qquad v'+\alpha=\alpha'+v,
 $$
 
-and also
+then
 
 $$
-u'+a=a'+u,\qquad v'+a=a'+v.
+\operatorname{en}_N(M;u,v)=\operatorname{en}_{N'}(M';u',v').
 $$
 
-Then
+Both sides are entries of the common bottom-right block $K$, read in the overlapping region of size $\beta$.
+
+## 5. Block assembly and corner extraction
+
+<!-- lean: GlobalTheory.GLm.Cell.bld -->
+Let $\alpha,\beta,\gamma,\delta$ be natural numbers. For functions
 
 $$
-\operatorname{entN}(x,u,v)=\operatorname{entN}(x',u',v').
+Z,Z',T,T',E:\mathbb N^2\to R
 $$
 
-Proof: from $a\le u$ and $a\le v$, write $u=a+k$ and $v=a+\ell$. The equalities then give $u'=a'+k$ and $v'=a'+\ell$. Rewrite both sides using D6 (`entN_br`) with the bottom-right blocks, and use $h.2.2:\operatorname{br}_{a,b}(x)=h_2$ and $h'.2.2:\operatorname{br}_{a',b}(x')=h_2$.
-
-## D20. `GlobalTheory.GLm.Cell.bM`
-
-Let $p,q,r,s:\mathbb N$, let
+with values in a set $R$ having a zero, define the block assembly
 
 $$
-z:Mt_g(p+q),\quad z':Mt_g(r+s),\quad t:Mt_g(p+r),\quad t':Mt_g(q+s),
+\operatorname{Bl}_{\alpha,\beta,\gamma}(Z,Z',T,T',E)(u,v)
 $$
 
-and let $E:\operatorname{Fin}p\to\operatorname{Fin}s\to\mathbb Z/g\mathbb Z$. Define
+as follows. If $u<\alpha+\beta$, then:
+- if $v<\alpha+\beta$, the value is $Z(u,v)$;
+- if $v\ge\alpha+\beta$ and $u<\alpha$, then the value is
+  
 
 $$
-\operatorname{bM}(p,q,r,s,z,z',t,t',E):Mt_g\bigl(p+q+(r+s)\bigr)
+\begin{cases}
+  T(u,v-\beta), & v<\alpha+\beta+\gamma,\\
+  E(u,v-(\alpha+\beta+\gamma)), & v\ge\alpha+\beta+\gamma;
+  \end{cases}
+$$
+
+- if $v\ge\alpha+\beta$ and $\alpha\le u$, then the value is
+  
+
+$$
+\begin{cases}
+  0, & v<\alpha+\beta+\gamma,\\
+  T'(u-\alpha,v-(\alpha+\gamma)), & v\ge\alpha+\beta+\gamma.
+  \end{cases}
+$$
+
+If $u\ge\alpha+\beta$, then the value is $0$ when $v<\alpha+\beta$, and $Z'(u-(\alpha+\beta),v-(\alpha+\beta))$ when $v\ge\alpha+\beta$.
+
+In block form, after splitting indices into blocks of sizes $\alpha,\beta,\gamma,\delta$, this is the matrix
+
+$$
+\begin{pmatrix}
+Z & \begin{pmatrix} T_{\alpha,\gamma} & E\\ 0 & T'_{\beta,\delta}\end{pmatrix}\\
+0 & Z'
+\end{pmatrix},
+$$
+
+where $T_{\alpha,\gamma}$ denotes the top-right $\alpha\times\gamma$ corner of $T$, and $T'_{\beta,\delta}$ denotes the top-right $\beta\times\delta$ corner of $T'$.
+
+<!-- lean: GlobalTheory.GLm.Cell.entR -->
+Write $M_{\alpha,\delta}$ for the space of $\alpha\times\delta$ matrices over $\mathbb F$. For $E\in M_{\alpha,\delta}$, define its extension $\operatorname{Ext}_{\alpha,\delta}(E)$ by
+
+$$
+\operatorname{Ext}_{\alpha,\delta}(E)(u,v)=
+\begin{cases}
+E_{u,v}, & u<\alpha,\ v<\delta,\\
+0, & \text{otherwise}.
+\end{cases}
+$$
+
+<!-- lean: GlobalTheory.GLm.Cell.bM -->
+Then for $Z\in M_{\alpha+\beta}$, $Z'\in M_{\gamma+\delta}$, $T\in M_{\alpha+\gamma}$, $T'\in M_{\beta+\delta}$, and $E\in M_{\alpha,\delta}$, define the assembled matrix
+
+$$
+\operatorname{Ass}_{\alpha,\beta,\gamma,\delta}(Z,Z',T,T',E)\in M_{\alpha+\beta+\gamma+\delta}
 $$
 
 by
 
 $$
-\bigl(\operatorname{bM}(p,q,r,s,z,z',t,t',E)\bigr)_{u,v}
+\operatorname{Ass}_{\alpha,\beta,\gamma,\delta}(Z,Z',T,T',E)(u,v)
 =
-\operatorname{bld}\bigl(p,q,r,\operatorname{entN}(z),\operatorname{entN}(z'),
-\operatorname{entN}(t),\operatorname{entN}(t'),\operatorname{entR}(E),u,v\bigr).
+\operatorname{Bl}_{\alpha,\beta,\gamma}
+\bigl(\operatorname{en}(Z),\operatorname{en}(Z'),\operatorname{en}(T),\operatorname{en}(T'),\operatorname{Ext}_{\alpha,\delta}(E)\bigr)(u,v).
 $$
 
-All displayed parameters except the ambient $g$ are explicit. This is a noncomputable definition.
-
-## D21. `GlobalTheory.GLm.Cell.cor`
-
-Let $p,q,r,s:\mathbb N$, let $n$ be implicit, and let $M:Mt_g(n)$. Define
+<!-- lean: GlobalTheory.GLm.Cell.entN_bM -->
+For $u,v<\alpha+\beta+\gamma+\delta$, this construction satisfies
 
 $$
-\operatorname{cor}(p,q,r,s,M):\operatorname{Fin}p\to\operatorname{Fin}s\to\mathbb Z/g\mathbb Z
+\operatorname{en}\bigl(\operatorname{Ass}_{\alpha,\beta,\gamma,\delta}(Z,Z',T,T',E);u,v\bigr)
+=
+\operatorname{Bl}_{\alpha,\beta,\gamma}
+\bigl(\operatorname{en}(Z),\operatorname{en}(Z'),\operatorname{en}(T),\operatorname{en}(T'),\operatorname{Ext}_{\alpha,\delta}(E)\bigr)(u,v).
+$$
+
+<!-- lean: GlobalTheory.GLm.Cell.cor -->
+For $M\in M_N$, define the corner extraction
+
+$$
+\operatorname{Cor}_{\alpha,\beta,\gamma,\delta}(M)\in M_{\alpha,\delta}
 $$
 
 by
 
 $$
-\bigl(\operatorname{cor}(p,q,r,s,M)\bigr)(u,v)
+(\operatorname{Cor}_{\alpha,\beta,\gamma,\delta}M)_{u,v}
 =
-\operatorname{entN}(M,u,p+q+r+v),
+\operatorname{en}_N(M;u,\alpha+\beta+\gamma+v).
 $$
 
-where $u:\operatorname{Fin}p$, $v:\operatorname{Fin}s$, and the first argument $u$ is coerced to $\mathbb N$. This is a noncomputable definition.
+Thus it reads the top-right $\alpha\times\delta$ corner of the four-block decomposition.
 
-## D22. `GlobalTheory.GLm.Cell.entN_bM`
+## 6. The permutation index cases and the assembly identities
 
-Let $p,q,r,s:\mathbb N$ be implicit, let
-
-$$
-z:Mt_g(p+q),\quad z':Mt_g(r+s),\quad t:Mt_g(p+r),\quad t':Mt_g(q+s),
-$$
-
-let $E:\operatorname{Fin}p\to\operatorname{Fin}s\to\mathbb Z/g\mathbb Z$, let $u,v:\mathbb N$ be implicit, and assume
+<!-- lean: GlobalTheory.GLm.Cell.sig_cases -->
+**Lemma 6.1.** For all natural numbers $\alpha,\beta,\gamma,j$, let
 
 $$
-u<p+q+(r+s),\qquad v<p+q+(r+s).
+k=\sigma_{\alpha+\gamma,\alpha+\beta,\alpha}(j).
+$$
+
+Then exactly one of the following holds:
+1. $j<\alpha$ and $k=j$;
+2. $\alpha\le j<\alpha+\gamma$ and $k=j+\beta$;
+3. $\alpha+\gamma\le j<\alpha+\gamma+\beta$ and $k+\gamma=j$;
+4. $\alpha+\gamma+\beta\le j$ and $k=j$.
+
+This is a direct case check from the definition of $\sigma$. It is the index computation behind the block decomposition.
+
+<!-- lean: GlobalTheory.GLm.Cell.bM_spec -->
+**Lemma 6.2.** Let $Z\in M_{\alpha+\beta}$, $Z'\in M_{\gamma+\delta}$, $T\in M_{\alpha+\gamma}$, $T'\in M_{\beta+\delta}$, and $E\in M_{\alpha,\delta}$. Suppose there are matrices $Y_1\in M_\alpha$, $Y_2\in M_\gamma$, $Y_3\in M_\beta$, $Y_4\in M_\delta$ such that
+
+$$
+\mathcal O_{\alpha,\beta}(Z;Y_1,Y_3),\quad
+\mathcal O_{\gamma,\delta}(Z';Y_2,Y_4),\quad
+\mathcal O_{\alpha,\gamma}(T;Y_1,Y_2),\quad
+\mathcal O_{\beta,\delta}(T';Y_3,Y_4).
+$$
+
+Then, with $A=\operatorname{Ass}_{\alpha,\beta,\gamma,\delta}(Z,Z',T,T',E)$,
+
+$$
+\mathcal O_{\alpha+\beta,\gamma+\delta}(A;Z,Z'),
+$$
+
+$$
+\mathcal O_{\alpha+\gamma,\beta+\delta}
+\bigl(\operatorname{Tw}_{\alpha+\gamma,\alpha+\beta,\alpha}(A);T,T'\bigr),
+$$
+
+and
+
+$$
+\operatorname{Cor}_{\alpha,\beta,\gamma,\delta}(A)=E.
+$$
+
+**Proof.** The parabolic conditions follow from the given overlap relations and the case analysis of Lemma 6.1. The top-left block of $A$ of size $\alpha+\beta$ is exactly $Z$, and its bottom-right block of size $\gamma+\delta$ is exactly $Z'$, by the definition of the assembly. For the twisted matrix, Lemma 6.1 shows that the permutation $\sigma_{\alpha+\gamma,\alpha+\beta,\alpha}$ moves the four blocks into the positions required for the overlap with $T$ and $T'$; checking entries in the four index cases gives the second overlap relation. The corner extraction is immediate from the definition of the assembly, since the top-right $\alpha\times\delta$ block is exactly $E$.
+
+<!-- lean: GlobalTheory.GLm.Cell.blocks_spec -->
+**Lemma 6.3.** Let $M\in M_{\alpha+\beta+\gamma+\delta}$ satisfy
+
+$$
+\operatorname{Par}_{\alpha+\beta}(M)
+\quad\text{and}\quad
+\operatorname{Par}_{\alpha+\gamma}
+\bigl(\operatorname{Tw}_{\alpha+\gamma,\alpha+\beta,\alpha}(M)\bigr).
+$$
+
+Put
+
+$$
+Z=\operatorname{TL}_{\alpha+\beta}(M),\quad
+Z'=\operatorname{BR}_{\alpha+\beta,\gamma+\delta}(M),
+$$
+
+$$
+T=\operatorname{TL}_{\alpha+\gamma}\bigl(\operatorname{Tw}_{\alpha+\gamma,\alpha+\beta,\alpha}(M)\bigr),\quad
+T'=\operatorname{BR}_{\alpha+\gamma,\beta+\delta}\bigl(\operatorname{Tw}_{\alpha+\gamma,\alpha+\beta,\alpha}(M)\bigr),
+$$
+
+and
+
+$$
+Y_1=\operatorname{TL}_\alpha(M),\quad
+Y_3=\operatorname{BR}_{\alpha,\beta}(M),\quad
+Y_2=\operatorname{BR}_{\alpha+\beta,\gamma}(M),\quad
+Y_4=\operatorname{BR}_{\alpha+\beta+\gamma,\delta}(M).
 $$
 
 Then
 
 $$
-\operatorname{entN}(\operatorname{bM}(p,q,r,s,z,z',t,t',E),u,v)
-=
-\operatorname{bld}\bigl(p,q,r,\operatorname{entN}(z),\operatorname{entN}(z'),
-\operatorname{entN}(t),\operatorname{entN}(t'),\operatorname{entR}(E),u,v\bigr).
-$$
-
-Proof: apply D1 to the entry function of the displayed `bM`.
-
-## D23. `GlobalTheory.GLm.Cell.sig_cases`
-
-For all $p,q,r,j:\mathbb N$, there exists $k:\mathbb N$ such that
-
-$$
-\operatorname{sigI}(p+r,p+q,p,j)=k
-$$
-
-and at least one of the following four alternatives holds:
-1. $j<p$ and $k=j$;
-2. $p\le j$, $j<p+r$, and $k=j+q$;
-3. $p+r\le j$, $j<p+r+q$, and $k+r=j$;
-4. $p+r+q\le j$ and $k=j$.
-
-Proof: unfold the definition of `sigI` and split on its successive `if` conditions. In each case choose the indicated value of $k$; the inequalities are checked by arithmetic.
-
-## D24. `GlobalTheory.GLm.Cell.bM_spec`
-
-Let $p,q,r,s:\mathbb N$ be implicit, let
-
-$$
-z:Mt_g(p+q),\quad z':Mt_g(r+s),\quad t:Mt_g(p+r),\quad t':Mt_g(q+s),
-$$
-
-let $E:\operatorname{Fin}p\to\operatorname{Fin}s\to\mathbb Z/g\mathbb Z$, let
-
-$$
-y_1:Mt_g(p),\quad y_2:Mt_g(r),\quad y_3:Mt_g(q),\quad y_4:Mt_g(s),
-$$
-
-and assume
-
-$$
-\operatorname{Ov}(p,q,z,y_1,y_3),\quad
-\operatorname{Ov}(r,s,z',y_2,y_4),
+\mathcal O_{\alpha,\beta}(Z;Y_1,Y_3),\quad
+\mathcal O_{\gamma,\delta}(Z';Y_2,Y_4),
 $$
 
 $$
-\operatorname{Ov}(p,r,t,y_1,y_2),\quad
-\operatorname{Ov}(q,s,t',y_3,y_4).
-$$
-
-Then
-
-$$
-\operatorname{Ov}(p+q,r+s,\operatorname{bM}(p,q,r,s,z,z',t,t',E),z,z')
+\mathcal O_{\alpha,\gamma}(T;Y_1,Y_2),\quad
+\mathcal O_{\beta,\delta}(T';Y_3,Y_4),
 $$
 
 and
 
 $$
-\operatorname{Ov}\bigl(p+r,q+s,
-\operatorname{cj}_{p+r,p+q,p}(\operatorname{bM}(p,q,r,s,z,z',t,t',E)),t,t'\bigr)
+\operatorname{Ass}_{\alpha,\beta,\gamma,\delta}
+\bigl(Z,Z',T,T',\operatorname{Cor}_{\alpha,\beta,\gamma,\delta}(M)\bigr)=M.
 $$
 
-and
+**Proof.** The two parabolic hypotheses are used to show that all entries in the regions that should vanish do vanish. For example, the condition $\operatorname{Par}_{\alpha+\beta}(M)$ forces the lower-left $(\gamma+\delta)\times(\alpha+\beta)$ block of $M$ to be zero; after applying the twist, the condition $\operatorname{Par}_{\alpha+\gamma}$ forces the remaining off-diagonal zero regions needed in the four-block decomposition. Comparing entries using Lemma 6.1 and the definitions of truncation, bottom-right block, twist, and assembly gives the four overlap relations and reconstructs every entry of $M$.
+
+## 7. Tuple sums and the Mackey identity
+
+<!-- lean: GlobalTheory.GLm.Cell.Tup -->
+For fixed block sizes $\alpha,\beta,\gamma,\delta$, let $\mathcal T_{\alpha,\beta,\gamma,\delta}$ be the set of tuples
 
 $$
-\operatorname{cor}(p,q,r,s,\operatorname{bM}(p,q,r,s,z,z',t,t',E))=E.
+\tau=(E,(Y_1,Y_2,Y_3,Y_4),Z,Z',T,T')
 $$
 
-Proof: use D23 to split every index under $\operatorname{sigI}$. For the first `Ov`, use the piecewise definition of `bld` to prove the `InPar` condition and compute the top-left and bottom-right blocks via D5 and D6. For the second `Ov`, compute entries of `cj` using D11, rewrite with D22 and the definition of `bld`, and use D23 together with the four given `Ov` hypotheses and the entry lemmas D16–D19 to match the blocks $t,t'$. For the final equality, use function extensionality: compute `cor` of the `bM` via D22, unfold `bld`, and in the rectangular region defining `cor` the value reduces to `entR(E,u,v)`.
-
-## D25. `GlobalTheory.GLm.Cell.blocks_spec`
-
-Let $p,q,r,s:\mathbb N$ be implicit, let $M:Mt_g(p+q+(r+s))$, assume
+where $E$ is an $\alpha\times\delta$ matrix over $\mathbb F$, and
 
 $$
-\operatorname{InPar}_{p+q}(M)
-$$
-
-and
-
-$$
-\operatorname{InPar}_{p+r}\bigl(\operatorname{cj}_{p+r,p+q,p}(M)\bigr).
-$$
-
-Then all of the following hold:
-
-$$
-\operatorname{Ov}\bigl(p,q,\operatorname{tl}_{p+q}(M),\operatorname{tl}_p(M),\operatorname{br}_{p,q}(M)\bigr),
+Y_1\in GL_\alpha,\quad Y_2\in GL_\gamma,\quad Y_3\in GL_\beta,\quad Y_4\in GL_\delta,
 $$
 
 $$
-\operatorname{Ov}\bigl(r,s,\operatorname{br}_{p+q,r+s}(M),
-\operatorname{br}_{p+q,r}(M),\operatorname{br}_{p+q+r,s}(M)\bigr),
+Z\in GL_{\alpha+\beta},\quad Z'\in GL_{\gamma+\delta},\quad
+T\in GL_{\alpha+\gamma},\quad T'\in GL_{\beta+\delta}.
+$$
+
+<!-- lean: GlobalTheory.GLm.Cell.Good -->
+Write $Z(\tau),Z'(\tau),T(\tau),T'(\tau)$ for the corresponding units. Define $\operatorname{Good}(\tau)$ to mean the four overlap relations
+
+$$
+\mathcal O_{\alpha,\beta}(Z(\tau);Y_1,Y_3),\quad
+\mathcal O_{\gamma,\delta}(Z'(\tau);Y_2,Y_4),
 $$
 
 $$
-\operatorname{Ov}\bigl(p,r,\operatorname{tl}_{p+r}(\operatorname{cj}_{p+r,p+q,p}(M)),
-\operatorname{tl}_p(M),\operatorname{br}_{p+q,r}(M)\bigr),
+\mathcal O_{\alpha,\gamma}(T(\tau);Y_1,Y_2),\quad
+\mathcal O_{\beta,\delta}(T'(\tau);Y_3,Y_4),
 $$
 
-$$
-\operatorname{Ov}\bigl(q,s,\operatorname{br}_{p+r,q+s}(\operatorname{cj}_{p+r,p+q,p}(M)),
-\operatorname{br}_{p,q}(M),\operatorname{br}_{p+q+r,s}(M)\bigr),
-$$
-
-and
+<!-- lean: GlobalTheory.GLm.Cell.asm -->
+where each unit is identified with its underlying matrix. Define
 
 $$
-\operatorname{bM}\Bigl(
-p,q,r,s,
-\operatorname{tl}_{p+q}(M),
-\operatorname{br}_{p+q,r+s}(M),
-\operatorname{tl}_{p+r}(\operatorname{cj}_{p+r,p+q,p}(M)),
-\operatorname{br}_{p+r,q+s}(\operatorname{cj}_{p+r,p+q,p}(M)),
-\operatorname{cor}(p,q,r,s,M)
-\Bigr)=M.
+\operatorname{Asm}(\tau)=
+\operatorname{Ass}_{\alpha,\beta,\gamma,\delta}
+(Z(\tau),Z'(\tau),T(\tau),T'(\tau),E).
 $$
 
-Proof: first use D11 and D23 to prove a general entry-translation statement comparing entries of $\operatorname{cj}_{p+r,p+q,p}(M)$ with entries of $M$. From the two `InPar` hypotheses and D4, derive the three zero regions needed for the block structure. Each of the first four `Ov` assertions is then proved by checking the `InPar` condition from those zero regions and by proving equality of the relevant `tl` and `br` blocks using D5, D6, D11, and D23. The final matrix equality is proved by extensionality: for each entry $u,v$, use D22, unfold `bld`, split into the defining cases, and use the previously established block identities and the translation statement.
+If $\operatorname{Good}(\tau)$ holds, then Lemma 6.2 shows that $\operatorname{Asm}(\tau)$ has top-left block $Z(\tau)$ and bottom-right block $Z'(\tau)$; both are invertible. By Lemma 2.2, $\operatorname{Asm}(\tau)$ is invertible. Thus $\operatorname{toGL}(\operatorname{Asm}(\tau))$ is defined as a unit.
 
-## D26. `GlobalTheory.GLm.Cell.Tup`
-
-For natural numbers $g,p,q,r,s$ (all explicit), `Tup g p q r s` is the abbreviation for the right-associated product type
-
-$$
-(\operatorname{Fin}p\to\operatorname{Fin}s\to\mathbb Z/g\mathbb Z)
-\times\Bigl(
-((Gn_g(p)\times Gn_g(r))\times(Gn_g(q)\times Gn_g(s)))
-\times(
-Gn_g(p+q)\times(
-Gn_g(r+s)\times(
-Gn_g(p+r)\times Gn_g(q+s)))\Bigr).
-$$
-
-Thus an element has components: a function $E:\operatorname{Fin}p\to\operatorname{Fin}s\to\mathbb Z/g\mathbb Z$; four units $y_1:Gn_g(p)$, $y_2:Gn_g(r)$, $y_3:Gn_g(q)$, $y_4:Gn_g(s)$; and four units $z:Gn_g(p+q)$, $z':Gn_g(r+s)$, $t:Gn_g(p+r)$, $t':Gn_g(q+s)$. This is a `Type`.
-
-## D27. `GlobalTheory.GLm.Cell.Good`
-
-Let $p,q,r,s:\mathbb N$ be implicit and let $\tau:\operatorname{Tup}_{g,p,q,r,s}$. Write its components as in D26:
+<!-- lean: GlobalTheory.GLm.Cell.sum_cell -->
+For functions
 
 $$
-E,\ y_1,y_2,y_3,y_4,\ z,z',t,t'.
-$$
-
-Define $\operatorname{Good}(\tau)$ to mean the conjunction
-
-$$
-\operatorname{Ov}\bigl(p,q,z,y_1,y_3\bigr)
-\wedge
-\operatorname{Ov}\bigl(r,s,z',y_2,y_4\bigr)
-\wedge
-\operatorname{Ov}\bigl(p,r,t,y_1,y_2\bigr)
-\wedge
-\operatorname{Ov}\bigl(q,s,t',y_3,y_4\bigr),
-$$
-
-where the units $z,z',t,t',y_i$ are coerced to their underlying matrices. This is a predicate.
-
-## D28. `GlobalTheory.GLm.Cell.asm`
-
-Let $p,q,r,s:\mathbb N$ be implicit and let $\tau:\operatorname{Tup}_{g,p,q,r,s}$, with components as in D26. Define
-
-$$
-\operatorname{asm}(\tau)
-=
-\operatorname{bM}(p,q,r,s,z,z',t,t',E)
-\in Mt_g(p+q+(r+s)).
-$$
-
-This is a noncomputable definition.
-
-## D29. `GlobalTheory.GLm.Cell.sum_cell`
-
-Let $p,q,r,s:\mathbb N$, let
-
-$$
-\Lambda:Gn_g(p+q)\to Gn_g(r+s)\to\mathbb C,
+\Lambda:GL_{\alpha+\beta}\times GL_{\gamma+\delta}\to\mathbb C,
 \qquad
-\Phi:Gn_g(p+r)\to Gn_g(q+s)\to\mathbb C.
+\Phi:GL_{\alpha+\gamma}\times GL_{\beta+\delta}\to\mathbb C,
 $$
 
-Then
+the **cell sum identity** is
 
 $$
-\sum_{\tau:\operatorname{Tup}_{g,p,q,r,s}}
-\begin{cases}
-\Lambda(z)\Phi(t), & \text{if }\operatorname{Good}(\tau),\\
-0, & \text{otherwise},
-\end{cases}
-$$
-
-where $z=\tau.2.2.1$ and $t=\tau.2.2.2.2.1$, is equal to
-
-$$
-\sum_{x:Gn_g(p+q+(r+s))}
-\begin{cases}
-\Lambda(\operatorname{toG}(\operatorname{tl}_{p+q}(x)))\,
-\Phi(\operatorname{toG}(\operatorname{tl}_{p+r}(\operatorname{cj}_{p+r,p+q,p}(x)))),
-& \text{if }\operatorname{InPar}_{p+q}(x)\text{ and }
-\operatorname{InPar}_{p+r}(\operatorname{cj}_{p+r,p+q,p}(x)),\\
-0, & \text{otherwise}.
-\end{cases}
-$$
-
-Here the second argument of $\Lambda$ is
-$\operatorname{toG}(\operatorname{br}_{p+q,r+s}(x))$, and the second argument of $\Phi$ is
-$\operatorname{toG}(\operatorname{br}_{p+r,q+s}(\operatorname{cj}_{p+r,p+q,p}(x)))$.
-
-Proof: for each $\tau$ with $\operatorname{Good}(\tau)$, set $x=\operatorname{toG}(\operatorname{asm}(\tau))$. D24 and D9 show that the underlying matrix of $x$ is $\operatorname{asm}(\tau)$, that $x$ satisfies the two displayed `InPar` conditions, and that the blocks of $x$ and of its conjugate recover the components of $\tau$. Conversely, for $x$ satisfying the two `InPar` conditions, D25 gives the four block `Ov` decompositions; the reference `par_basic` is used to lift the four block matrices to units and to obtain the middle blocks. D12 identifies the conjugate. This constructs a $\tau$ with $\operatorname{Good}(\tau)$ and $\operatorname{toG}(\operatorname{asm}(\tau))=x$. Finally apply `Finset.sum_bij` between the filtered `Tup` type and the filtered $Gn_g(p+q+(r+s))$ type; the summands agree by the recovered components.
-
-## D30. `GlobalTheory.GLm.Cell.sum_tup`
-
-Let $p,q,r,s:\mathbb N$, let
-
-$$
-\Lambda:Gn_g(p+q)\to Gn_g(r+s)\to\mathbb C,
-\qquad
-\Phi:Gn_g(p+r)\to Gn_g(q+s)\to\mathbb C.
-$$
-
-Then
-
-$$
-\sum_{\tau:\operatorname{Tup}_{g,p,q,r,s}}
-\begin{cases}
-\Lambda(z)\Phi(t), & \text{if }\operatorname{Good}(\tau),\\
-0, & \text{otherwise},
-\end{cases}
-$$
-
-where $z=\tau.2.2.1$ and $t=\tau.2.2.2.2.1$, is equal to
-
-$$
-\#(\operatorname{Fin}p\to\operatorname{Fin}s\to\mathbb Z/g\mathbb Z)\cdot
-(g^{pq}g^{rs}g^{pr}g^{qs})\cdot
-\sum_{y:(Gn_g(p)\times Gn_g(r))\times(Gn_g(q)\times Gn_g(s))}
-R_1(y)\,R_2(y),
-$$
-
-with all displayed powers of $g$ interpreted in $\mathbb C$, and where, writing $y=((u_1,u_2),(u_3,u_4))$,
-
-$$
-R_1(y)=\operatorname{res}_{p,q}\bigl(z\mapsto \operatorname{res}_{r,s}(\Lambda(z),u_2,u_4),u_1,u_3\bigr),
-$$
-
-$$
-R_2(y)=\operatorname{res}_{p,r}\bigl(x\mapsto \operatorname{res}_{q,s}(\Phi(x),u_3,u_4),u_1,u_2\bigr).
-$$
-
-Proof: first prove the identity
-
-$$
-g^{ab}\operatorname{res}_{a,b}(\chi,h_1,h_2)
+\sum_{\substack{\tau\in\mathcal T_{\alpha,\beta,\gamma,\delta}\\ \operatorname{Good}(\tau)}}
+\Lambda(Z(\tau),Z'(\tau))\,\Phi(T(\tau),T'(\tau))
 =
-\sum_{x:Gn_g(n)}
-\begin{cases}
-\chi(x), & \text{if }\operatorname{Ov}(a,b,x,h_1,h_2),\\
-0, & \text{otherwise}.
-\end{cases}
+\sum_{\substack{U\in GL_{\alpha+\beta+\gamma+\delta}\\
+\operatorname{Par}_{\alpha+\beta}(U),\\
+\operatorname{Par}_{\alpha+\gamma}(\operatorname{Tw}_{\alpha+\gamma,\alpha+\beta,\alpha}(U))}}
+\Lambda(\operatorname{TL}_{\alpha+\beta}U,\operatorname{BR}_{\alpha+\beta,\gamma+\delta}U)
+\,
+\Phi\bigl(\operatorname{TL}_{\alpha+\gamma}(\operatorname{Tw}U),
+\operatorname{BR}_{\alpha+\gamma,\beta+\delta}(\operatorname{Tw}U)\bigr).
 $$
 
-This follows by unfolding `res` and cancelling $g^{ab}$. Apply this identity twice to obtain a double-sum identity for a two-variable $\chi$. Then rewrite the left side as a sum over the product components of `Tup`, expand $\operatorname{Good}$ as the conjunction of four `Ov` conditions, and apply the double-sum identity to the $\Lambda$-factor and to the $\Phi$-factor. The sum over the $E$-component contributes the cardinal factor $\#(\operatorname{Fin}p\to\operatorname{Fin}s\to\mathbb Z/g\mathbb Z)$, and the four $g$-factors combine as displayed.
+This is proved by the bijection $\tau\mapsto\operatorname{toGL}(\operatorname{Asm}(\tau))$. Lemma 6.2 shows that the image satisfies the two parabolic conditions and has the indicated truncations; Lemma 6.3 gives the inverse construction from a matrix satisfying the two parabolic conditions. The inverse uses the standard fact that the diagonal blocks of an invertible parabolic matrix are invertible, applied successively to the four-block decomposition.
 
-## D31. `GlobalTheory.GLm.Cell.res_one`
-
-Let $a,b:\mathbb N$, $h_1:Gn_g(a)$, $h_2:Gn_g(b)$, and let the function $Gn_g(a+b)\to\mathbb C$ be constantly $1$. Then
+Next, for $a,b,N$ and a function $\chi:GL_N\to\mathbb C$, define the restriction operator
 
 $$
-\operatorname{res}_{a,b}(1,h_1,h_2)=1.
+\operatorname{Res}_{a,b;N}(\chi;H,K)
+=
+\ell^{-ab}
+\sum_{\substack{U\in GL_N\\
+\operatorname{Par}_a(U),\\
+\operatorname{TL}_a(U)=H,\\
+\operatorname{BR}_{a,b}(U)=K}}
+\chi(U),
 $$
 
-Proof: unfold `res`. The summand is the indicator of the set of $x:Gn_g(a+b)$ with $\operatorname{InPar}_a(x)$, $\operatorname{tl}_a(x)=h_1$, and $\operatorname{br}_{a,b}(x)=h_2$. By the reference theorem `GlobalTheory.GLm.ParBasic.par_basic`, this fiber has cardinal $g^{ab}$. Thus the sum is $g^{ab}$, and multiplying by its inverse gives $1$, since $g$ is nonzero as $g$ is prime.
+where $H\in GL_a$ and $K\in GL_b$. When $N=a+b$ we write simply $\operatorname{Res}_{a,b}(\chi;H,K)$.
 
-## D32. `GlobalTheory.GLm.Cell.mackey_cell_term_of_block_sizes`
-
-Let $a,b,c,d,n,i,q,r,s:\mathbb N$ (in that order), and assume
+<!-- lean: GlobalTheory.GLm.Cell.res_one -->
+**Lemma 7.1.** For the constant function $\chi\equiv1$ on $GL_{a+b}$,
 
 $$
-a=i+r,\qquad b=q+s,\qquad c=i+q,\qquad d=r+s,\qquad n=c+d.
+\operatorname{Res}_{a,b;a+b}(1;H,K)=1
+$$
+
+for all $H\in GL_a$ and $K\in GL_b$.
+
+**Proof.** The matrices $U\in GL_{a+b}$ with $\operatorname{Par}_a(U)$, top-left block $H$, and bottom-right block $K$ have the form
+
+$$
+\begin{pmatrix}
+H & B\\
+0 & K
+\end{pmatrix}
+$$
+
+with $B$ an arbitrary $a\times b$ matrix. There are $\ell^{ab}$ choices for $B$, and each such matrix is invertible because $H$ and $K$ are. Thus the sum is $\ell^{ab}$, and the normalization $\ell^{-ab}$ gives $1$.
+
+<!-- lean: GlobalTheory.GLm.Cell.sum_tup -->
+The **tuple sum identity** is
+
+$$
+\sum_{\substack{\tau\in\mathcal T_{\alpha,\beta,\gamma,\delta}\\ \operatorname{Good}(\tau)}}
+\Lambda(Z(\tau),Z'(\tau))\,\Phi(T(\tau),T'(\tau))
+=
+\ell^{\alpha\delta+\alpha\beta+\gamma\delta+\alpha\gamma+\beta\delta}
+\sum_{Y_1,Y_2,Y_3,Y_4}
+\operatorname{Res}_{\alpha,\beta}\bigl(V\mapsto
+\operatorname{Res}_{\gamma,\delta}(\Lambda(V);Y_2,Y_4);Y_1,Y_3\bigr)
+\cdot
+\operatorname{Res}_{\alpha,\gamma}\bigl(W\mapsto
+\operatorname{Res}_{\beta,\delta}(\Phi(W);Y_3,Y_4);Y_1,Y_2\bigr),
+$$
+
+where the outer sum runs over
+
+$$
+Y_1\in GL_\alpha,\quad Y_2\in GL_\gamma,\quad Y_3\in GL_\beta,\quad Y_4\in GL_\delta.
+$$
+
+This follows by expanding the four restriction operators: multiplying by $\ell^{\alpha\beta}$, $\ell^{\gamma\delta}$, $\ell^{\alpha\gamma}$, and $\ell^{\beta\delta}$ cancels the normalization prefactors in the four $\operatorname{Res}$ operators and converts the product of nested restrictions into the sum over $(Z,Z',T,T')$ satisfying the four overlap relations $\operatorname{Good}(\tau)$, while the factor $\ell^{\alpha\delta}=|M_{\alpha,\delta}|$ accounts for summing over the free corner matrix $E$ (which does not appear in the summand).
+
+## 8. The Mackey cell term identity
+
+<!-- lean: GlobalTheory.GLm.Cell.mackey_cell_term_of_block_sizes -->
+The block-size form of the Mackey identity is the following. Let $A,B,C,D,N,I,Q,R,S$ be natural numbers satisfying
+
+$$
+A=I+R,\qquad B=Q+S,\qquad C=I+Q,\qquad D=R+S,\qquad N=C+D.
 $$
 
 Let
 
 $$
-\Lambda:Gn_g(c)\to Gn_g(d)\to\mathbb C,
+\Lambda:GL_C\times GL_D\to\mathbb C,
 \qquad
-\Phi:Gn_g(a)\to Gn_g(b)\to\mathbb C.
+\Phi:GL_A\times GL_B\to\mathbb C.
+$$
+
+Put $\omega=\omega_{A,C,I;N}$ and let
+
+$$
+\mathcal X=
+\bigl\{U\in GL_N:\ 
+\operatorname{Par}_C(U),\ 
+\operatorname{Par}_A(\omega^{-1}U\omega)
+\bigr\}.
 $$
 
 Then
 
 $$
-\frac{1}{
-\#\{x:Gn_g(n)\mid
-\operatorname{InPar}_c(x)\ \wedge\
-\operatorname{InPar}_a\bigl((\operatorname{wI}_{g,a,c,i,n})^{-1}x\,\operatorname{wI}_{g,a,c,i,n}\bigr)
-\}}
-$$
-
-times
-
-$$
-\sum_{\substack{x:Gn_g(n)\\
-\operatorname{InPar}_c(x)\ \wedge\
-\operatorname{InPar}_a((\operatorname{wI}_{g,a,c,i,n})^{-1}x\,\operatorname{wI}_{g,a,c,i,n})}}
-\Lambda\bigl(\operatorname{toG}(\operatorname{tl}_c(x))\bigr)
-\bigl(\operatorname{toG}(\operatorname{br}_{c,d}(x))\bigr)
+\frac{1}{|\mathcal X|}
+\sum_{U\in\mathcal X}
+\Lambda(\operatorname{TL}_C U,\operatorname{BR}_{C,D}U)
 \,
-\Phi\bigl(\operatorname{toG}(\operatorname{tl}_a((\operatorname{wI}_{g,a,c,i,n})^{-1}x\,\operatorname{wI}_{g,a,c,i,n}))\bigr)
-\bigl(\operatorname{toG}(\operatorname{br}_{a,b}((\operatorname{wI}_{g,a,c,i,n})^{-1}x\,\operatorname{wI}_{g,a,c,i,n}))\bigr)
+\Phi\bigl(\operatorname{TL}_A(\omega^{-1}U\omega),
+\operatorname{BR}_{A,B}(\omega^{-1}U\omega)\bigr)
 $$
 
-is equal to
+is equal to the average over
 
 $$
-\operatorname{mean}_{y:(Gn_g(i)\times Gn_g(r))\times(Gn_g(q)\times Gn_g(s))}
-\bigl(
-R_1(y)\,R_2(y)
-\bigr),
+(Y_1,Y_2,Y_3,Y_4)\in GL_I\times GL_R\times GL_Q\times GL_S
 $$
 
-where, writing $y=((u_1,u_2),(u_3,u_4))$,
+of
 
 $$
-R_1(y)=\operatorname{res}_{i,q}\bigl(z\mapsto \operatorname{res}_{r,s}(\Lambda(z),u_2,u_4),u_1,u_3\bigr),
+\operatorname{Res}_{I,Q}\bigl(V\mapsto
+\operatorname{Res}_{R,S}(\Lambda(V);Y_2,Y_4);Y_1,Y_3\bigr)
+\cdot
+\operatorname{Res}_{I,R}\bigl(W\mapsto
+\operatorname{Res}_{Q,S}(\Phi(W);Y_3,Y_4);Y_1,Y_2\bigr).
 $$
 
-$$
-R_2(y)=\operatorname{res}_{i,r}\bigl(x\mapsto \operatorname{res}_{q,s}(\Phi(x),u_3,u_4),u_1,u_2\bigr).
-$$
+Here the average means division by $|GL_I|\,|GL_R|\,|GL_Q|\,|GL_S|$.
 
-The cardinal in the denominator is regarded as a complex number.
+**Proof.** Apply the tuple sum identity with block sizes $\alpha=I$, $\beta=Q$, $\gamma=R$, $\delta=S$. The equalities $A=I+R$, $B=Q+S$, $C=I+Q$, $D=R+S$, and $N=C+D$ identify the four blocks. Lemma 7.1 computes the cardinality of $\mathcal X$ as the constant term in the tuple sum with $\Lambda=\Phi=1$. Dividing the tuple sum identity by this cardinality gives the displayed average. The primality of $\ell$ is used so that $\mathbb F_\ell$ is a field and the cardinalities are nonzero in $\mathbb C$.
 
-Proof: substitute the five block-size equalities and use D12 (`coe_conj`) to replace the conjugated matrix by $\operatorname{cj}_{i+r,i+q,i}$. Let $h_1$ be the equality obtained by composing D29 for constant functions $1$ backwards with D30 for constant functions $1$. After simplifying with D31, $h_1$ gives the equality between the sum over the filtered $x$-set of $1$ and the cardinal factor times the corresponding sum over $y$. Rewrite the desired left side using this equality, then use D29 in the forward direction and D30 to express the result as the stated mean of the product of `res` terms. Finally unfold `mean` and cancel the nonzero cardinal factor $\#(\operatorname{Fin}i\to\operatorname{Fin}s\to\mathbb Z/g\mathbb Z)$ with field simplification.
-
-## D33. `GlobalTheory.GLm.mackey_cell_term`
-
-For every natural number $g$ with a `Fact` instance that $g$ is prime, for all $a,b,c,d,n,i:\mathbb N$ (in that order), assume
+<!-- lean: GlobalTheory.GLm.mackey_cell_term -->
+Finally, the **general Mackey cell term identity** removes the auxiliary block-size parameters. Let $A,B,C,D,N,I$ be natural numbers such that
 
 $$
-n=a+b,\qquad n=c+d,\qquad i\le a,\qquad i\le c,\qquad c-i\le b.
+N=A+B=C+D,\qquad I\le A,\qquad I\le C,\qquad C-I\le B.
 $$
 
-Let
+Put $\omega=\omega_{A,C,I;N}$ and
 
 $$
-\Lambda:Gn_g(c)\to Gn_g(d)\to\mathbb C,
+\mathcal X=
+\bigl\{U\in GL_N:\ 
+\operatorname{Par}_C(U),\ 
+\operatorname{Par}_A(\omega^{-1}U\omega)
+\bigr\}.
+$$
+
+For
+
+$$
+\Lambda:GL_C\times GL_D\to\mathbb C,
 \qquad
-\Phi:Gn_g(a)\to Gn_g(b)\to\mathbb C.
+\Phi:GL_A\times GL_B\to\mathbb C,
 $$
 
-Then the same left-hand side as in D32, with $a,b,c,d,n,i$ as here, is equal to
+one has
 
 $$
-\operatorname{mean}_{y:(Gn_g(i)\times Gn_g(a-i))\times(Gn_g(c-i)\times Gn_g(b-(c-i)))}
-\bigl(
-R_1(y)\,R_2(y)
-\bigr),
-$$
-
-where, writing $y=((u_1,u_2),(u_3,u_4))$,
-
-$$
-R_1(y)=\operatorname{res}_{i,c-i}\bigl(z\mapsto
-\operatorname{res}_{a-i,b-(c-i)}(\Lambda(z),u_2,u_4),u_1,u_3\bigr),
-$$
-
-$$
-R_2(y)=\operatorname{res}_{i,a-i}\bigl(x\mapsto
-\operatorname{res}_{c-i,b-(c-i)}(\Phi(x),u_3,u_4),u_1,u_2\bigr).
-$$
-
-The displayed left-hand side is:
-
-$$
-\frac{1}{
-\#\{x:Gn_g(n)\mid
-\operatorname{InPar}_c(x)\ \wedge\
-\operatorname{InPar}_a((\operatorname{wI}_{g,a,c,i,n})^{-1}x\,\operatorname{wI}_{g,a,c,i,n})
-\}}
-$$
-
-times
-
-$$
-\sum_{\substack{x:Gn_g(n)\\
-\operatorname{InPar}_c(x)\ \wedge\
-\operatorname{InPar}_a((\operatorname{wI}_{g,a,c,i,n})^{-1}x\,\operatorname{wI}_{g,a,c,i,n})}}
-\Lambda\bigl(\operatorname{toG}(\operatorname{tl}_c(x))\bigr)
-\bigl(\operatorname{toG}(\operatorname{br}_{c,d}(x))\bigr)
+\frac{1}{|\mathcal X|}
+\sum_{U\in\mathcal X}
+\Lambda(\operatorname{TL}_C U,\operatorname{BR}_{C,D}U)
 \,
-\Phi\bigl(\operatorname{toG}(\operatorname{tl}_a((\operatorname{wI}_{g,a,c,i,n})^{-1}x\,\operatorname{wI}_{g,a,c,i,n}))\bigr)
-\bigl(\operatorname{toG}(\operatorname{br}_{a,b}((\operatorname{wI}_{g,a,c,i,n})^{-1}x\,\operatorname{wI}_{g,a,c,i,n}))\bigr).
+\Phi\bigl(\operatorname{TL}_A(\omega^{-1}U\omega),
+\operatorname{BR}_{A,B}(\omega^{-1}U\omega)\bigr)
 $$
 
-Proof: apply D32 with
+$$
+=
+\operatorname{Avg}_{(Y_1,Y_2,Y_3,Y_4)}
+\Bigl[
+\operatorname{Res}_{I,C-I}\bigl(V\mapsto
+\operatorname{Res}_{A-I,B-(C-I)}(\Lambda(V);Y_2,Y_4);Y_1,Y_3\bigr)
+\cdot
+\operatorname{Res}_{I,A-I}\bigl(W\mapsto
+\operatorname{Res}_{C-I,B-(C-I)}(\Phi(W);Y_3,Y_4);Y_1,Y_2\bigr)
+\Bigr],
+$$
+
+where the average runs over
 
 $$
-q=c-i,\qquad r=a-i,\qquad s=b-(c-i).
+Y_1\in GL_I,\quad Y_2\in GL_{A-I},\quad Y_3\in GL_{C-I},\quad Y_4\in GL_{B-(C-I)}.
 $$
 
-The required equalities
+This is obtained from the block-size identity by taking
 
 $$
-a=i+(a-i),\quad b=(c-i)+(b-(c-i)),\quad c=i+(c-i),\quad
-d=(a-i)+(b-(c-i)),
+Q=C-I,\qquad R=A-I,\qquad S=B-(C-I).
 $$
 
-and $n=c+d$ follow from the hypotheses by arithmetic. The conclusion is exactly the specialization of D32.
+Then $A=I+R$ and $C=I+Q$. Also $B=Q+S$, and the condition $C-I\le B$ ensures that $S$ is a natural number. Moreover
+
+$$
+R+S=(A-I)+(B-(C-I))=A+B-C=D,
+$$
+
+where $D=A+B-C$ follows from $N=A+B=C+D$. Thus the hypotheses
+
+$$
+A=I+R,\quad B=Q+S,\quad C=I+Q,\quad D=R+S,\quad N=C+D
+$$
+
+of the block-size identity are satisfied, and the displayed formula is exactly the block-size identity after substituting these values.

@@ -1,196 +1,295 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/AdelicLatticeProofs/WithZeroEqOfLeExpIff.lean"
-declarations: ["GlobalTheory.QNorm.withZero_eq_of_le_exp_iff"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "20325bbbe5d20b1535b03a363cfe8c143ea0c0a9c0bf972437108d3ab231597f", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 4, "undecided": 3, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is contained in the namespace `GlobalTheory.QNorm`. It opens `NumberField`, `IsDedekindDomain`, and `GlobalTheory.QNorm`, and uses the scoped notation from `WithZero`.
+The main result of this module is a transitivity statement for places in a quadratic extension of number fields: if a number field $L$ is generated over a base field $K$ by an element $\theta$ with $\theta^2=\delta$, and if $\sigma$ is the conjugation sending $\theta$ to $-\theta$, then the primes of the ring of integers of $L$ lying above a fixed prime of the ring of integers of $K$ are either equal to a given one or are its $\sigma$-conjugate. Equivalently, conjugation acts transitively on each fiber of the restriction map on places.
 
-The notation `ℤᵐ⁰` denotes the multiplicative-with-zero copy of the integers. For an integer $k$, write $E(k)$ for `WithZero.exp k`. Thus $E(0)=1$, and on nonzero elements `WithZero.log` is inverse to $E$; also $E(r)\le E(s)$ iff $r\le s$.
+The proof rests on three valuation-compatibility facts. First, an element of the multiplicative value monoid below $1$ is determined by its order relative to all negative integral powers. Second, a ring automorphism transports integer valuations along the corresponding comap of prime ideals. Third, the same transport property holds for normalized valuations on number fields.
 
-For a height-one prime $w$, write $P_w$ for its associated prime ideal, $v_w$ for its integer valuation on a Dedekind domain, and $V_w$ for its valuation on the fraction field of the ring of integers. The notation “the prime under $w$” means the contraction of $P_w$ to the relevant base ring of integers.
+## 1. The value monoid and threshold determination
 
-The listed declarations are all theorems. No noncomputable definitions are introduced among them. In D2 the ring $R$ is required to be in `Type`; in D3 the field $E$ is required to be in `Type`; in D4 the fields $F$ and $E$ are explicitly required to be in `Type`, not arbitrary universes.
-
----
-
-## D1. `GlobalTheory.QNorm.withZero_eq_of_le_exp_iff`
-
-Let $a,b\in \mathbb{Z}^{m0}$. Suppose:
-
-1. $a\le 1$,
-2. $b\le 1$,
-3. for every natural number $n$,
-   
+Let
 
 $$
-a\le E(-n) \quad\Longleftrightarrow\quad b\le E(-n).
+M=\{0_M\}\cup\{t^k:k\in\mathbb Z\}
 $$
 
-Then $a=b$.
-
-Proof: The proof first establishes a comparison lemma: if $b\ne 0$, $b\le 1$, and for every $n$ the inequality $b\le E(-n)$ implies $a\le E(-n)$, then $a\le b$. Indeed, write $b=E(\log b)$; from $b\le 1=E(0)$ obtain $\log b\le 0$, choose $m$ with $\log b=-m$, and apply the implication at $m$.
-
-Next it proves that if $a\le E(-n)$ for every $n$, then $a=0$. Otherwise $a\ne 0$, so $a=E(\log a)$; taking $n=(-\log a).toNat+1$ makes the inequality force $\log a\le -n$, impossible.
-
-Then the proof splits on whether $b=0$ and whether $a=0$. If $b=0$, the given equivalence gives $a\le E(-n)$ for every $n$, hence $a=0$. If $a=0$, the argument is symmetric. In the remaining case $a,b\ne 0$, the comparison lemma is applied in both directions using the two implications supplied by the equivalence, giving $a\le b$ and $b\le a$, hence $a=b$.
-
----
-
-## D2. `GlobalTheory.QNorm.intValuation_of_eq_comap`
-
-Let $R$ be a commutative ring which is a Dedekind domain, with $R$ in `Type`. Let $e:R\to R$ be a ring automorphism. Let $w,w'$ be height-one primes of $R$. Suppose the prime ideal of $w'$ is the contraction of the prime ideal of $w$ under $e$:
+be the multiplicative monoid obtained by adjoining an absorbing zero to the integer powers of a formal generator $t$. Thus $t^0=1$, $t^k t^l=t^{k+l}$, and $0_M\cdot m=0_M$ for every $m\in M$. The order is defined by
 
 $$
-P_{w'}=e^{-1}(P_w).
+0_M\le t^k\quad\text{for all }k,\qquad
+t^k\le t^l\iff k\le l.
 $$
 
-Then for every $x\in R$,
+This is the value monoid used for all valuations below.
+
+<!-- lean: GlobalTheory.QNorm.withZero_eq_of_le_exp_iff -->
+**Theorem 1.** Let $a,b\in M$ with $a\le 1$ and $b\le 1$. If for every natural number $n$,
 
 $$
-v_{w'}(x)=v_w(e(x)).
+a\le t^{-n}\iff b\le t^{-n},
 $$
 
-Proof: For every natural number $n$, the proof first shows
+then $a=b$.
+
+**Proof.** Every nonzero element of $M$ that is at most $1$ has the form $t^{-n}$ for a unique $n\in\mathbb N$: if $b=t^k\le t^0=1$, then $k\le0$, so $n=-k\ge0$.
+
+First note the following consequence. If $b\ne0_M$, $b\le1$, and $b\le t^{-n}$ implies $a\le t^{-n}$ for every $n$, then $a\le b$. Indeed, writing $b=t^{-n_0}$, the implication with $n=n_0$ gives $a\le t^{-n_0}=b$.
+
+Also, if $a\le t^{-n}$ for every $n$, then $a=0_M$. Otherwise $a=t^k$ with $k\in\mathbb Z$, and choosing $n$ so large that $k>-n$ makes $t^k\le t^{-n}$ false.
+
+Now suppose first that $b=0_M$. Since $0_M\le t^{-n}$ for every $n$, the equivalence gives $a\le t^{-n}$ for every $n$, hence $a=0_M=b$. The case $a=0_M$ is symmetric. If both are nonzero, then the equivalence gives $b\le t^{-n}\Rightarrow a\le t^{-n}$ for every $n$, so the consequence above yields $a\le b$. Interchanging $a$ and $b$ gives $b\le a$. Hence $a=b$. The hypotheses $a\le1$ and $b\le1$ are used precisely to put both elements in the set $\{0_M\}\cup\{t^{-n}:n\in\mathbb N\}$ and to write the nonzero one as a negative integral power.
+
+## 2. Integer valuations under ring automorphisms
+
+Let $R$ be a Dedekind domain. For a height-one prime ideal $\mathfrak p$ of $R$, define the integer valuation
 
 $$
-x\in P_{w'}^{\,n}\quad\Longleftrightarrow\quad e(x)\in P_w^{\,n}.
+v_{\mathfrak p}:R\to M
 $$
 
-This follows from the hypothesis $P_{w'}=e^{-1}(P_w)$ and the fact that $e$ is bijective, so membership in powers is transported by $e$.
-
-Using `HeightOneSpectrum.intValuation_le_pow_iff_mem`, this gives, for every $n$,
+by $v_{\mathfrak p}(0)=0_M$, and for nonzero $r\in R$, by $v_{\mathfrak p}(r)=t^{-k}$, where $k$ is the exponent of $\mathfrak p$ in the prime factorization of the principal ideal $(r)$. Equivalently, for every $j\in\mathbb N$,
 
 $$
-v_{w'}(x)\le E(-n)\quad\Longleftrightarrow\quad v_w(e(x))\le E(-n).
+v_{\mathfrak p}(r)\le t^{-j}\iff r\in\mathfrak p^j.
 $$
 
-If $x=0$, both valuations are zero and the result is immediate. If $x\ne 0$, then $e(x)\ne 0$. The integer valuation of a nonzero element is $E(-a)$, where $a$ is the multiplicity of the relevant prime ideal in the factorization of the principal ideal generated by that element. Thus write
+This equivalence is immediate from the definition and remains valid for $r=0$.
+
+<!-- lean: GlobalTheory.QNorm.intValuation_of_eq_comap -->
+**Theorem 2.** Let $\alpha:R\to R$ be a ring automorphism. Let $\mathfrak p,\mathfrak q$ be height-one primes of $R$ with
 
 $$
-v_{w'}(x)=E(-a),\qquad v_w(e(x))=E(-b).
+\mathfrak q=\alpha^{-1}(\mathfrak p).
 $$
 
-Applying the equivalence at $n=a$ gives $a\le b$; applying it at $n=b$ gives $b\le a$. Hence $a=b$, and the two valuations are equal.
-
----
-
-## D3. `GlobalTheory.QNorm.valuation_of_eq_comap`
-
-Let $E$ be a number field, with $E$ in `Type`. Let $\sigma:E\to E$ be a ring automorphism of $E$, and let
+Then for every $r\in R$,
 
 $$
-e=\operatorname{RingOfIntegers.mapRingEquiv}(\sigma)
+v_{\mathfrak q}(r)=v_{\mathfrak p}(\alpha(r)).
 $$
 
-be the induced automorphism of the ring of integers $\mathcal O_E$. Let $w,w'$ be height-one primes of $\mathcal O_E$. Suppose
+**Proof.** Since $\alpha$ is an automorphism, for every $j\in\mathbb N$,
 
 $$
-P_{w'}=e^{-1}(P_w).
+\mathfrak q^j=(\alpha^{-1}\mathfrak p)^j=\alpha^{-1}(\mathfrak p^j).
 $$
 
-Then for every $y\in E$,
+Hence
 
 $$
-V_{w'}(y)=V_w(\sigma(y)).
+r\in\mathfrak q^j\iff \alpha(r)\in\mathfrak p^j.
 $$
 
-Proof: Since $E$ is the fraction field of $\mathcal O_E$, choose $a,b\in \mathcal O_E$ with $b\ne 0$ and $y=a/b$. Then
+Using the threshold description of integer valuations, we get
 
 $$
-\sigma(y)=\sigma(a)/\sigma(b).
+v_{\mathfrak q}(r)\le t^{-j}\iff v_{\mathfrak p}(\alpha(r))\le t^{-j}
 $$
 
-The induced automorphism $e$ satisfies
+for every $j\in\mathbb N$. If $r=0$, both valuations are $0_M$. If $r\ne0$, write
 
 $$
-\sigma(\operatorname{algebraMap} r)=\operatorname{algebraMap}(e(r))
+v_{\mathfrak q}(r)=t^{-k},\qquad v_{\mathfrak p}(\alpha(r))=t^{-l}
 $$
 
-for every $r\in\mathcal O_E$. Using `HeightOneSpectrum.valuation_of_algebraMap`, the valuation on $E$ of an element coming from $\mathcal O_E$ is its integer valuation. Since valuations are multiplicative with respect to division, the desired equality reduces to the two equalities
+with $k,l\in\mathbb N$. Here $\alpha(r)\ne0$ because $\alpha$ is injective. The threshold equivalence says that for every $j$,
 
 $$
-v_{w'}(a)=v_w(e(a)),\qquad v_{w'}(b)=v_w(e(b)).
+k\ge j\iff l\ge j.
 $$
 
-Both are exactly D2 applied to the elements $a$ and $b$.
+Taking $j=k$ gives $l\ge k$, and taking $j=l$ gives $k\ge l$. Thus $k=l$, so the valuations agree. The Dedekind hypothesis supplies the height-one primes and the prime factorization used to define $v_{\mathfrak p}$, while the automorphism hypothesis is used to identify powers of $\mathfrak q$ with preimages of powers of $\mathfrak p$.
 
----
+## 3. Field valuations under ring automorphisms
 
-## D4. `GlobalTheory.QNorm.conj_places_transitive`
-
-Let $F$ and $E$ be number fields, both in `Type`, with $E$ an $F$-algebra. Let $\delta\in F$, $\theta\in E$, and let $\sigma:E\to E$ be an $F$-algebra automorphism. Suppose `GlobalTheory.QNorm.IsQuad δ θ σ` holds. Then:
-
-1. For every height-one prime $w$ of $\mathcal O_E$, there exists a height-one prime $w'$ of $\mathcal O_E$ such that the prime under $w'$ in $\mathcal O_F$ equals the prime under $w$ in $\mathcal O_F$, and for every $y\in E$,
-   
+Let $E$ be a number field with ring of integers $\mathcal O_E$. For a height-one prime $\mathfrak P$ of $\mathcal O_E$, let
 
 $$
-V_{w'}(y)=V_w(\sigma(y)).
+U_{\mathfrak P}:E\to M
 $$
 
-2. For any two height-one primes $w,w'$ of $\mathcal O_E$, if the primes under them in $\mathcal O_F$ are equal, then either $w'=w$, or for every $y\in E$,
-   
+be the normalized discrete valuation extending $v_{\mathfrak P}$. Explicitly, for $z=c/d$ with $c,d\in\mathcal O_E$ and $d\ne0$,
 
 $$
-V_{w'}(y)=V_w(\sigma(y)).
+U_{\mathfrak P}(z)=\frac{v_{\mathfrak P}(c)}{v_{\mathfrak P}(d)},
 $$
 
-Proof: Let $e$ be the automorphism of $\mathcal O_E$ induced by $\sigma$. The proof uses two auxiliary facts.
+with $U_{\mathfrak P}(0)=0_M$; the quotient is taken in the group $M\setminus\{0_M\}$ when $c\ne0$. This is well defined because $\mathcal O_E$ is a Dedekind domain and $E$ is its fraction field.
 
-First, for every $n\in\mathcal O_F$,
-
-$$
-e(\operatorname{algebraMap} n)=\operatorname{algebraMap} n.
-$$
-
-Indeed, after extending to $E$, the left side is $\sigma(\operatorname{algebraMap}_F^E n)$, and $\sigma$ fixes $F$.
-
-Second, if `IsQuad δ θ σ` holds, then for every $x\in\mathcal O_E$ there exists $n\in\mathcal O_F$ such that
+<!-- lean: GlobalTheory.QNorm.valuation_of_eq_comap -->
+**Theorem 3.** Let $\tau:E\to E$ be a ring automorphism, and let $\widetilde\tau:\mathcal O_E\to\mathcal O_E$ be the induced automorphism. Let $\mathfrak P,\mathfrak Q$ be height-one primes of $\mathcal O_E$ with
 
 $$
-\operatorname{algebraMap} n=x\cdot e(x).
+\mathfrak Q=\widetilde\tau^{-1}(\mathfrak P).
 $$
 
-To see this, use the spanning condition of `IsQuad` to write $x=a+b\theta$ with $a,b\in F$. Using $\sigma(\theta)=-\theta$ and $\theta^2=\delta$, compute
+Then for every $z\in E$,
 
 $$
-x\,\sigma(x)=a^2-b^2\delta.
+U_{\mathfrak Q}(z)=U_{\mathfrak P}(\tau(z)).
 $$
 
-The left side is integral over $\mathbb Z$ because $x$ and $e(x)$ are integral. Hence $a^2-b^2\delta$ belongs to $\mathcal O_F$, giving the desired $n$.
-
-For the first assertion, fix $w$. Choose $w'$ to be the pullback of $w$ along $e$, so that
+**Proof.** Write $z=c/d$ with $c,d\in\mathcal O_E$ and $d\ne0$. Since $\tau$ is an automorphism, $\tau(z)=\tau(c)/\tau(d)$ and $\tau(d)\ne0$. The induced automorphism $\widetilde\tau$ sends an element of $\mathcal O_E$ to the integral element whose image in $E$ is its image under $\tau$. Applying Theorem 2 to $\widetilde\tau$ and to the elements $c,d$ gives
 
 $$
-P_{w'}=e^{-1}(P_w).
+v_{\mathfrak Q}(c)=v_{\mathfrak P}(\widetilde\tau(c)),
+\qquad
+v_{\mathfrak Q}(d)=v_{\mathfrak P}(\widetilde\tau(d)).
 $$
 
-Then D3 applied to $w,w'$ gives the valuation identity. The primes under $w'$ and $w$ agree because, for every $n\in\mathcal O_F$, the first auxiliary fact gives $e(\operatorname{algebraMap} n)=\operatorname{algebraMap} n$; hence $\operatorname{algebraMap} n\in P_{w'}$ iff $\operatorname{algebraMap} n\in P_w$.
-
-For the second assertion, suppose $w$ and $w'$ have the same prime under them in $\mathcal O_F$. If $w'=w$, the conclusion is immediate. Otherwise, the proof shows
+Therefore
 
 $$
-P_{w'}=e^{-1}(P_w).
+U_{\mathfrak Q}(z)
+=\frac{v_{\mathfrak Q}(c)}{v_{\mathfrak Q}(d)}
+=\frac{v_{\mathfrak P}(\widetilde\tau(c))}{v_{\mathfrak P}(\widetilde\tau(d))}
+=U_{\mathfrak P}\!\left(\frac{\widetilde\tau(c)}{\widetilde\tau(d)}\right)
+=U_{\mathfrak P}(\tau(z)).
 $$
 
-If this failed, then $P_{w'}$ would not be contained in $P_w$: otherwise maximality of $P_{w'}$ and primality of $P_w$ would force equality, contradicting $w'\ne w$. Also $P_{w'}$ would not be contained in $e^{-1}(P_w)$: otherwise the same maximality argument would force the missing equality. Therefore $P_{w'}$ is not contained in the union of $P_w$ and $e^{-1}(P_w)$. Choose
+If $c=0$, both sides are $0_M$. The number-field hypothesis ensures that $E$ is the fraction field of $\mathcal O_E$, and the automorphism hypothesis ensures that $\tau$ preserves integrality and maps nonzero denominators to nonzero denominators.
+
+## 4. Quadratic conjugation and places
+
+Let $K\subset L$ be number fields, with rings of integers $\mathcal O_K\subset\mathcal O_L$. A quadratic conjugation datum consists of elements $\delta\in K$, $\theta\in L$, and a $K$-algebra automorphism $\sigma$ of $L$ such that:
+
+1. $\delta$ is not a square in $K$;
+2. $\theta^2=\delta$ in $L$;
+3. $\sigma(\theta)=-\theta$;
+4. every element of $L$ is of the form $u+v\theta$ with $u,v\in K$.
+
+Let $\widetilde\sigma$ be the induced automorphism of $\mathcal O_L$. For a height-one prime $\mathfrak r$ of $\mathcal O_L$, write
 
 $$
-x\in P_{w'}\setminus\bigl(P_w\cup e^{-1}(P_w)\bigr).
+\mathfrak r_K=\mathfrak r\cap \mathcal O_K
 $$
 
-By the second auxiliary fact, write
+for its contraction to $\mathcal O_K$, and let $V_{\mathfrak r}$ be the normalized valuation on $L$ associated to $\mathfrak r$, as in Section 3.
+
+*Lemma 1.* For every $g\in\mathcal O_K$,
 
 $$
-\operatorname{algebraMap} n=x\cdot e(x)
+\widetilde\sigma(\iota(g))=\iota(g),
 $$
 
-for some $n\in\mathcal O_F$. Since $x\in P_{w'}$, the product $x\cdot e(x)$ lies in $P_{w'}$, so $\operatorname{algebraMap} n\in P_{w'}$. Because $w$ and $w'$ have the same prime under them in $\mathcal O_F$, this implies $\operatorname{algebraMap} n\in P_w$. But $P_w$ is prime, so either $x\in P_w$ or $e(x)\in P_w$. The first contradicts the choice of $x$; the second means $x\in e^{-1}(P_w)$, also contradicting the choice of $x$. Hence $P_{w'}=e^{-1}(P_w)$. Applying D3 then gives the required valuation identity for all $y\in E$.
+where $\iota:\mathcal O_K\to\mathcal O_L$ is the natural inclusion.
+
+**Proof.** Both sides are elements of $\mathcal O_L$. Their images in $L$ agree because $\sigma$ fixes $K$, and $\iota(g)$ lies in the image of $K$ in $L$. Since the inclusion $\mathcal O_L\to L$ is injective, the elements themselves are equal.
+
+*Lemma 2.* Under the quadratic conjugation datum, for every $x\in\mathcal O_L$ there exists $m\in\mathcal O_K$ such that
+
+$$
+\iota(m)=x\,\widetilde\sigma(x).
+$$
+
+**Proof.** View $x$ as an element of $L$ and write $x=u+v\theta$ with $u,v\in K$. Since $\sigma$ fixes $K$ and sends $\theta$ to $-\theta$,
+
+$$
+\sigma(x)=u-v\theta.
+$$
+
+Using $\theta^2=\delta$, we obtain
+
+$$
+x\sigma(x)=(u+v\theta)(u-v\theta)=u^2-v^2\delta\in K.
+$$
+
+The element $x\sigma(x)$ is integral over $\mathbb Z$, because $x$ and $\sigma(x)$ both lie in $\mathcal O_L$, and products of integral elements are integral. Since it lies in $K$ and is integral over $\mathbb Z$, it lies in $\mathcal O_K$, the integral closure of $\mathbb Z$ in $K$. Let $m\in\mathcal O_K$ be its preimage. The element $x\widetilde\sigma(x)\in\mathcal O_L$ has the same image in $L$ as $x\sigma(x)$, hence as $\iota(m)$. Injectivity of $\mathcal O_L\to L$ gives $\iota(m)=x\widetilde\sigma(x)$.
+
+We can now state the main theorem.
+
+<!-- lean: GlobalTheory.QNorm.conj_places_transitive -->
+**Theorem 4.** Assume the quadratic conjugation datum above. Then:
+
+1. For every height-one prime $\mathfrak r$ of $\mathcal O_L$, there exists a height-one prime $\mathfrak r'$ of $\mathcal O_L$ such that
+
+$$
+\mathfrak r'_K=\mathfrak r_K
+$$
+
+and
+
+$$
+V_{\mathfrak r'}(y)=V_{\mathfrak r}(\sigma(y))
+$$
+
+for every $y\in L$.
+
+2. If $\mathfrak r,\mathfrak s$ are height-one primes of $\mathcal O_L$ with
+
+$$
+\mathfrak s_K=\mathfrak r_K,
+$$
+
+then either $\mathfrak s=\mathfrak r$, or
+
+$$
+V_{\mathfrak s}(y)=V_{\mathfrak r}(\sigma(y))
+$$
+
+for every $y\in L$.
+
+**Proof.** For the first assertion, fix a height-one prime $\mathfrak r$ of $\mathcal O_L$, and set
+
+$$
+\mathfrak r'=\widetilde\sigma^{-1}(\mathfrak r).
+$$
+
+Since $\widetilde\sigma$ is an automorphism of $\mathcal O_L$, the ideal $\mathfrak r'$ is again a height-one prime. For $g\in\mathcal O_K$, Lemma 1 gives
+
+$$
+g\in\mathfrak r'_K
+\iff \widetilde\sigma(\iota(g))\in\mathfrak r
+\iff \iota(g)\in\mathfrak r
+\iff g\in\mathfrak r_K.
+$$
+
+Thus $\mathfrak r'_K=\mathfrak r_K$. Applying Theorem 3 to the ring automorphism $\sigma$ of $L$ and to the primes $\mathfrak r'=\widetilde\sigma^{-1}(\mathfrak r)$ and $\mathfrak r$ gives
+
+$$
+V_{\mathfrak r'}(y)=V_{\mathfrak r}(\sigma(y))
+$$
+
+for every $y\in L$.
+
+For the second assertion, let $\mathfrak r,\mathfrak s$ be height-one primes of $\mathcal O_L$ with $\mathfrak s_K=\mathfrak r_K$. If $\mathfrak s=\mathfrak r$, there is nothing to prove. Suppose $\mathfrak s\ne\mathfrak r$. We will show that $\mathfrak s=\widetilde\sigma^{-1}(\mathfrak r)$, after which Theorem 3 gives the desired valuation equality.
+
+Assume for contradiction that $\mathfrak s\ne\widetilde\sigma^{-1}(\mathfrak r)$. In the ring of integers $\mathcal O_L$, every nonzero prime is maximal. If $\mathfrak s\subseteq\mathfrak r$, maximality would force $\mathfrak s=\mathfrak r$, contrary to assumption. Hence $\mathfrak s\not\subseteq\mathfrak r$. Similarly, if $\mathfrak s\subseteq\widetilde\sigma^{-1}(\mathfrak r)$, maximality would force $\mathfrak s=\widetilde\sigma^{-1}(\mathfrak r)$, contrary to assumption. Hence $\mathfrak s\not\subseteq\widetilde\sigma^{-1}(\mathfrak r)$.
+
+For additive subgroups, containment in the union of two subgroups implies containment in one of them. Therefore, since $\mathfrak s$ is contained in neither $\mathfrak r$ nor $\widetilde\sigma^{-1}(\mathfrak r)$, it is not contained in their union. Choose
+
+$$
+x\in\mathfrak s
+$$
+
+such that $x\notin\mathfrak r$ and $x\notin\widetilde\sigma^{-1}(\mathfrak r)$. The second condition means $\widetilde\sigma(x)\notin\mathfrak r$.
+
+By Lemma 2, choose $m\in\mathcal O_K$ with
+
+$$
+\iota(m)=x\widetilde\sigma(x).
+$$
+
+Since $x\in\mathfrak s$, the product $x\widetilde\sigma(x)$ lies in $\mathfrak s$, so $m\in\mathfrak s_K$. By the hypothesis $\mathfrak s_K=\mathfrak r_K$, we have $m\in\mathfrak r_K$, hence $\iota(m)\in\mathfrak r$. Thus
+
+$$
+x\widetilde\sigma(x)\in\mathfrak r.
+$$
+
+But $\mathfrak r$ is prime, so either $x\in\mathfrak r$ or $\widetilde\sigma(x)\in\mathfrak r$, contradicting the choice of $x$. Hence $\mathfrak s=\widetilde\sigma^{-1}(\mathfrak r)$. Applying Theorem 3 once more gives
+
+$$
+V_{\mathfrak s}(y)=V_{\mathfrak r}(\sigma(y))
+$$
+
+for every $y\in L$. This completes the proof.

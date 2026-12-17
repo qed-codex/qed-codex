@@ -1,199 +1,240 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Definitions/Divisors/SplitDoublingNBlock.lean"
-declarations: ["GlobalTheory.FinGL.cutEdge", "GlobalTheory.FinGL.instDecidableRelFinCutEdge", "GlobalTheory.FinGL.gam", "GlobalTheory.FinGL.splitDoublingNBlock", "GlobalTheory.FinGL.IsCuspDatum", "GlobalTheory.FinGL.parInd", "GlobalTheory.FinGL.blkEdge", "GlobalTheory.FinGL.instDecidableRelFinBlkEdge"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "730dbc028166ae283b4d92423e74d14babb5e0ce1ed25dce44f3a6d390e1e2f2", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 13, "undecided": 5, "verified": 8, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a noncomputable section inside the namespace `GlobalTheory.FinGL`. It opens `Formalism.L2.DIV` and `Module`. All type variables mentioned below lie in `Type` (universe 0), not in a higher universe.
+Throughout, $F$ is a field, $r$ is a nonnegative integer, $I_r=\{0,\dots,r-1\}$ (empty when $r=0$), and $\mathrm{GL}_r(F)$ is the general linear group of invertible $r\times r$ matrices over $F$, indexed by $I_r$. All representations below are over the complex numbers, and $V$ denotes a complex vector space. For a representation $\tau$ of a group on $V$, we write $\tau(g)$ for the corresponding linear operator.
 
-For most declarations after the first, the ambient data are an implicit field `F : Type` with `[Field F]`, an implicit natural number `r : ℕ`, and an implicit complex vector space `V : Type` with `[AddCommGroup V]` and `[Module ℂ V]`. Here `ℂ` is the complex field. The group `GL (Fin r) F` is the group of invertible `r × r` matrices over `F`. The symbol `unip F r` denotes the subgroup of unipotent upper-triangular matrices from the reference material, and `unipSym F r ρ k` denotes the reference subgroup `Formalism.L2.DIV.unipSym`. These subgroups are often regarded as sets of group elements.
-
-For `x : Fin r`, write `\bar x` for the underlying natural number. Let `δ` denote the identity matrix: `δ_{ij}=1` when `i=j` and `δ_{ij}=0` otherwise. Let `I_V` denote the identity operator on `V`.
-
-## D1. `GlobalTheory.FinGL.eig`
-
-Implicit parameters are `G V : Type`, with `[Group G]`, `[AddCommGroup V]`, and `[Module ℂ V]`. Explicit parameters are a complex representation `τ` of `G` on `V`, a set `S` of elements of `G`, and a function `χ : G → ℂ`.
-
-The definition returns the complex submodule of `V` equal to the intersection, over all `g ∈ S`, of the kernel of the linear map
+<!-- lean: GlobalTheory.FinGL.eig -->
+The central construction is the simultaneous eigenspace of a representation for a specified character on a subset of the group. For a group $G$, a representation $\tau$ of $G$ on $V$, a subset $A\subseteq G$, and a function $\chi:G\to\mathbb C$, define
 
 $$
-\tau(g)-\chi(g)I_V.
+\operatorname{Eig}(\tau,A,\chi)
+=
+\bigcap_{g\in A}\ker\bigl(\tau(g)-\chi(g)I_V\bigr),
 $$
 
-Equivalently, it is the common eigenspace of the operators `τ(g)` for `g ∈ S` with eigenvalues `χ(g)`.
+where $I_V$ is the identity operator on $V$. This is a complex subspace of $V$; when $A$ is empty, it is all of $V$. This is the first fundamental definition of the module.
 
-## D2. `GlobalTheory.FinGL.whDim`
-
-Implicit parameters are `F`, `r`, and `V` as in the Setting. Explicit parameters are an additive character `ψ : AddChar F ℂ` and a representation `τ` of `GL (Fin r) F` on `V`.
-
-The definition is the complex dimension
+For a block-label function $\beta:I_r\to\mathbb N$, define the block triangular subgroup
 
 $$
-\dim_{\mathbb C}\Bigl(\operatorname{eig}\bigl(\tau,\; U,\; g\mapsto \psi(\operatorname{edgeSum}(\operatorname{supEdge},g))\bigr)\Bigr),
+P_\beta
+=
+\left\{
+p\in \mathrm{GL}_r(F)
+:\;
+p_{ij}=0 \text{ whenever } \beta(j)<\beta(i)
+\right\}.
 $$
 
-where `U` is the underlying set of the subgroup `unip F r`. Thus it is the dimension of the common eigenspace over `unip F r` with eigenvalue `ψ` applied to the sum of matrix entries along the edges defined by `supEdge`.
-
-## D3. `GlobalTheory.FinGL.cutEdge`
-
-Implicit parameter is `r : ℕ`. Explicit parameters are `j : ℕ` and `a b : Fin r`.
-
-The relation `cutEdge j a b` holds exactly when
+Thus $P_\beta$ consists of matrices that are upper block triangular with respect to the blocks determined by $\beta$. The unipotent upper triangular subgroup is
 
 $$
-\bar b=\bar a+1
-\quad\text{and}\quad
-\bar a+1\neq j.
+U_r
+=
+\left\{
+u\in \mathrm{GL}_r(F)
+:\;
+u_{ij}=0 \text{ for } j<i,\quad u_{ii}=1
+\right\}.
 $$
 
-## D4. `GlobalTheory.FinGL.instDecidableRelFinCutEdge`
-
-Implicit parameter is `r : ℕ`. Explicit parameter is `j : ℕ`. This is an instance giving decidability of the relation `cutEdge j` on `Fin r`.
-
-For each pair `a b : Fin r`, the decision procedure decides the conjunction
+For a relation $E$ on $I_r$, define the edge sum
 
 $$
-\bar b=\bar a+1
-\quad\text{and}\quad
-\bar a+1\neq j
+\operatorname{ESum}_E(p)
+=
+\sum_{(i,j):\,E(i,j)} p_{ij}.
 $$
 
-using decidable equality and inequality on the natural numbers. No earlier result is used beyond the standard decidability instances on `ℕ`.
+This is a finite sum over the finite set of ordered pairs satisfying $E$.
 
-## D5. `GlobalTheory.FinGL.whCut`
-
-Implicit parameters are `F`, `r`, and `V` as in the Setting. Explicit parameters are `ψ : AddChar F ℂ`, a representation `τ` of `GL (Fin r) F` on `V`, and `j : ℕ`.
-
-The definition is the complex dimension
+Let $\psi:F\to\mathbb C^\times$ be an additive character, that is, a homomorphism from the additive group of $F$ to the multiplicative group of nonzero complex numbers. Let $\tau$ be a representation of $\mathrm{GL}_r(F)$ on $V$. Define the superdiagonal relation
 
 $$
-\dim_{\mathbb C}\Bigl(\operatorname{eig}\bigl(\tau,\; U,\; g\mapsto \psi(\operatorname{edgeSum}(\operatorname{cutEdge} j,g))\bigr)\Bigr),
+E_{\mathrm{sup}}(i,j)
+\iff
+j=i+1.
 $$
 
-where `U` is the underlying set of `unip F r`. It is the same construction as `whDim`, but the edge sum uses the relation `cutEdge j` instead of `supEdge`.
-
-## D6. `GlobalTheory.FinGL.nPos`
-
-Implicit parameters are `F`, `r`, and `V` as in the Setting. Explicit parameters are `ψ : AddChar F ℂ`, a representation `τ` of `GL (Fin r) F` on `V`, and natural numbers `ρ` and `k`.
-
-The definition is the complex dimension
+<!-- lean: GlobalTheory.FinGL.whDim -->
+The Whittaker dimension is
 
 $$
-\dim_{\mathbb C}\Bigl(\operatorname{eig}\bigl(\tau,\; U_{\rho,k},\; g\mapsto \psi(\operatorname{edgeSum}(\operatorname{symEdge}\rho k,g))\bigr)\Bigr),
+\operatorname{whDim}(\psi,\tau)
+=
+\dim_{\mathbb C}\operatorname{Eig}
+\left(
+\tau,\,
+U_r,\,
+u\mapsto \psi\bigl(\operatorname{ESum}_{E_{\mathrm{sup}}}(u)\bigr)
+\right),
 $$
 
-where `U_{\rho,k}` is the underlying set of the subgroup `unipSym F r ρ k`.
+where $\dim_{\mathbb C}$ denotes complex dimension. Thus it is the dimension of the common eigenspace of $U_r$ on which $u$ acts by the scalar $\psi\bigl(\sum_i u_{i,i+1}\bigr)$.
 
-## D7. `GlobalTheory.FinGL.gam`
-
-Explicit parameters are natural numbers `q` and `l`. The definition is the natural number
+<!-- lean: GlobalTheory.FinGL.cutEdge -->
+For a natural number $t$, define the cut relation
 
 $$
-\operatorname{gam}(q,l)=
+E_{\mathrm{cut},t}(i,j)
+\iff
+j=i+1
+\ \text{and}\
+i+1\neq t.
+$$
+
+This is the superdiagonal relation with the edge ending at $t$ removed.
+
+<!-- lean: GlobalTheory.FinGL.instDecidableRelFinCutEdge -->
+The relation $E_{\mathrm{cut},t}$ is decidable by finite comparison of natural numbers.
+
+<!-- lean: GlobalTheory.FinGL.whCut -->
+The cut Whittaker dimension is
+
+$$
+\operatorname{whCut}(\psi,\tau,t)
+=
+\dim_{\mathbb C}\operatorname{Eig}
+\left(
+\tau,\,
+U_r,\,
+u\mapsto \psi\bigl(\operatorname{ESum}_{E_{\mathrm{cut},t}}(u)\bigr)
+\right).
+$$
+
+<!-- lean: GlobalTheory.FinGL.nPos -->
+For nonnegative integers $\rho$ and $k$, define the symmetrized edge relation
+
+$$
+E^{\mathrm{sym}}_{\rho,k}(i,j)
+\iff
+\bigl(j=i+1,\ i+1\neq\rho,\ i+1\neq\rho+k\bigr)
+\ \text{or}\
+\bigl(i+1=\rho,\ j=\rho+k\bigr).
+$$
+
+Thus all consecutive superdiagonal edges are used except those ending at $\rho$ and at $\rho+k$, and an additional jump edge from $\rho-1$ to $\rho+k$ is inserted. Let
+$$
+U_{\rho,k}=\bigl\{u\in U_r : u_{ij}=0\text{ whenever }\rho\le i<\rho+k\text{ and }j=\rho+k\bigr\}
+$$
+be the unipotent subgroup of matrices whose $(\rho+k)$-th column vanishes in rows $\rho,\dots,\rho+k-1$. The positive dimension is
+
+$$
+\operatorname{nPos}(\psi,\tau,\rho,k)
+=
+\dim_{\mathbb C}\operatorname{Eig}
+\left(
+\tau,\,
+U_{\rho,k},\,
+u\mapsto \psi\bigl(\operatorname{ESum}_{E^{\mathrm{sym}}_{\rho,k}}(u)\bigr)
+\right).
+$$
+
+<!-- lean: GlobalTheory.FinGL.gam -->
+There are two auxiliary combinatorial functions. First, for natural numbers $q$ and $l$, define
+
+$$
+\operatorname{gam}(q,l)
+=
 \begin{cases}
 1, & l=0,\\
-q^l-q^{l-1}, & l\neq 0,
+q^l-q^{l-1}, & l\neq 0.
 \end{cases}
 $$
 
-where the subtraction is natural-number subtraction.
-
-## D8. `GlobalTheory.FinGL.splitDoublingNBlock`
-
-Implicit parameter is `r : ℕ`. Explicit parameters are a function `b : Fin r → ℕ` and a natural number `j`.
-
-Let `B` be the finite image of `b` over all indices `Fin r`. The definition is the cardinality of the set of finite subsets `J ⊆ B` such that the number of indices `i` with `b(i) ∈ J` is exactly `j`. In symbols,
+<!-- lean: GlobalTheory.FinGL.splitDoublingNBlock -->
+Second, for $\beta:I_r\to\mathbb N$, let $B=\beta(I_r)\subseteq\mathbb N$ be the finite set of block labels. For $J\subseteq B$, put
 
 $$
-\operatorname{splitDoublingNBlock}(b,j)
+w_\beta(J)
 =
-\#\left\{\,J\subseteq B \;\middle|\; \#\{i:\operatorname{Fin} r\mid b(i)\in J\}=j\,\right\}.
+\#\{i\in I_r:\beta(i)\in J\}.
 $$
 
-The inner count is over indices, so multiplicities of values of `b` are counted with multiplicity.
-
-## D9. `GlobalTheory.FinGL.IsCuspDatum`
-
-Implicit parameters are `F`, `r`, and `V` as in the Setting. Explicit parameters are `b : Fin r → ℕ` and a representation `σ` of the subgroup `blockTri b` over `F` on `V`. This is a `Prop`-valued structure. Its fields, in order, are the following.
-
-1. `mono`: the function `b` is monotone with respect to the natural order on `Fin r` and on `ℕ`.
-
-2. `irr`: the representation `σ` is irreducible, in the sense of `Representation.IsIrreducible`.
-
-3. `infl`: for every `p` in the subgroup `blockTri b`, if for every pair of indices `i,j` with `b(i)=b(j)` the matrix entry `p_{ij}` equals the identity matrix entry `δ_{ij}`, then `σ(p)` is the identity operator on `V`.
-
-4. `cusp`: for every finite set `S` of indices, if there exist `i,j` with
-   
+Then define
 
 $$
-b(i)=b(j),\qquad i\in S,\qquad j\notin S,
+\operatorname{split}(\beta,m)
+=
+\#\left\{J\subseteq B:\ w_\beta(J)=m\right\}.
 $$
 
-   then for every `y ∈ V`, if for every `u` in `blockTri b` such that every matrix entry `u_{ij}` different from `δ_{ij}` satisfies
-   
+Thus $\operatorname{split}(\beta,m)$ counts the subsets of the set of block labels whose preimage under $\beta$ has cardinality exactly $m$.
+
+<!-- lean: GlobalTheory.FinGL.blkEdge -->
+For a block-label function $\beta$, define the block edge relation
 
 $$
-b(i)=b(j),\qquad i\in S,\qquad j\notin S,
+E^{\mathrm{blk}}_\beta(i,j)
+\iff
+j=i+1
+\ \text{and}\
+\beta(i)=\beta(j).
 $$
 
-   one has `σ(u)y=y`, then `y=0`.
+<!-- lean: GlobalTheory.FinGL.instDecidableRelFinBlkEdge -->
+This relation is decidable by finite comparison of indices and block labels.
 
-## D10. `GlobalTheory.FinGL.parInd`
-
-Implicit parameters are `F`, `r`, and `V` as in the Setting. Explicit parameters are `b : Fin r → ℕ` and a representation `σ` of the subgroup `blockTri b` over `F` on `V`.
-
-This is an abbreviation: it is the coinduced representation obtained by applying `Representation.coind` to the inclusion homomorphism of the subgroup `blockTri b` into `GL (Fin r) F` and to the representation `σ`. Its underlying vector space and action are exactly those produced by that coinduction construction.
-
-## D11. `GlobalTheory.FinGL.blkEdge`
-
-Implicit parameter is `r : ℕ`. Explicit parameters are `b : Fin r → ℕ` and `i j : Fin r`.
-
-The relation `blkEdge b i j` holds exactly when
+<!-- lean: GlobalTheory.FinGL.leviWh -->
+If $\sigma$ is a representation of $P_\beta$ on $V$, the Levi Whittaker dimension is
 
 $$
-\bar j=\bar i+1
-\quad\text{and}\quad
-b(i)=b(j).
+\operatorname{leviWh}(\psi,\beta,\sigma)
+=
+\dim_{\mathbb C}\operatorname{Eig}
+\left(
+\sigma,\,
+P_\beta\cap U_r,\,
+u\mapsto \psi\bigl(\operatorname{ESum}_{E^{\mathrm{blk}}_\beta}(u)\bigr)
+\right).
 $$
 
-Thus it is the adjacent-edge relation restricted to pairs whose `b`-values agree.
+Here the character sees precisely the consecutive entries within equal block labels.
 
-## D12. `GlobalTheory.FinGL.instDecidableRelFinBlkEdge`
+<!-- lean: GlobalTheory.FinGL.IsCuspDatum -->
+A cusp datum is a pair $(\beta,\sigma)$, where $\beta:I_r\to\mathbb N$ and $\sigma$ is a representation of $P_\beta$ on $V$, satisfying four conditions.
 
-Implicit parameter is `r : ℕ`. Explicit parameter is `b : Fin r → ℕ`. This is an instance giving decidability of the relation `blkEdge b` on `Fin r`.
-
-For each pair `i j : Fin r`, the decision procedure decides the conjunction
-
-$$
-\bar j=\bar i+1
-\quad\text{and}\quad
-b(i)=b(j)
-$$
-
-using decidable equality on natural numbers. It uses only the standard decidability instances on `ℕ`.
-
-## D13. `GlobalTheory.FinGL.leviWh`
-
-Implicit parameters are `F`, `r`, and `V` as in the Setting. Explicit parameters are `ψ : AddChar F ℂ`, a function `b : Fin r → ℕ`, and a representation `σ` of the subgroup `blockTri b` over `F` on `V`.
-
-The definition is the complex dimension
+1. The block-label function $\beta$ is monotone nondecreasing: if $i\le j$, then $\beta(i)\le\beta(j)$.
+2. The representation $\sigma$ is irreducible.
+3. For every $p\in P_\beta$ such that $p_{ij}=\delta_{ij}$ whenever $\beta(i)=\beta(j)$, one has $\sigma(p)=I_V$. Equivalently, $\sigma$ is trivial on the subgroup of $P_\beta$ that is the identity on every diagonal block.
+4. For every subset $T\subseteq I_r$ that splits some block, meaning there exist $i,j\in I_r$ with $\beta(i)=\beta(j)$, $i\in T$, and $j\notin T$, the fixed space of the subgroup
 
 $$
-\dim_{\mathbb C}\Bigl(
-\operatorname{eig}\bigl(
-\sigma,\;
-S,\;
-p\mapsto \psi(\operatorname{edgeSum}(\operatorname{blkEdge} b,\,p))
-\bigr)
-\Bigr),
+K_{\beta,T}
+=
+\left\{
+u\in P_\beta:
+u_{ij}\neq\delta_{ij}
+\implies
+\beta(i)=\beta(j),\ i\in T,\ j\notin T
+\right\}
 $$
 
-where `S` is the set of elements `p` of the subgroup `blockTri b` whose underlying element of `GL (Fin r) F` lies in `unip F r`. In the character, `p` is regarded as an element of `GL (Fin r) F` when forming the edge sum.
+is zero. That is, if $y\in V$ satisfies $\sigma(u)y=y$ for every $u\in K_{\beta,T}$, then $y=0$.
+
+The following four lemmas are the defining consequences of a cusp datum.
+
+<!-- lean: GlobalTheory.FinGL.IsCuspDatum.mono -->
+**Lemma (monotonicity).** If $(\beta,\sigma)$ is a cusp datum, then $\beta$ is monotone nondecreasing. This is the first defining condition.
+
+<!-- lean: GlobalTheory.FinGL.IsCuspDatum.irr -->
+**Lemma (irreducibility).** If $(\beta,\sigma)$ is a cusp datum, then $\sigma$ is irreducible. This is the second defining condition.
+
+<!-- lean: GlobalTheory.FinGL.IsCuspDatum.infl -->
+**Lemma (inflation).** If $(\beta,\sigma)$ is a cusp datum, then for every $p\in P_\beta$ with $p_{ij}=\delta_{ij}$ whenever $\beta(i)=\beta(j)$, one has $\sigma(p)=I_V$. This is the third defining condition.
+
+<!-- lean: GlobalTheory.FinGL.IsCuspDatum.cusp -->
+**Lemma (cuspidality).** If $(\beta,\sigma)$ is a cusp datum, then for every $T\subseteq I_r$ that splits some block, every vector fixed by all operators $\sigma(u)$ with $u\in K_{\beta,T}$ is zero. This is the fourth defining condition.
+
+<!-- lean: GlobalTheory.FinGL.parInd -->
+Finally, for $\beta:I_r\to\mathbb N$ and a representation $\sigma$ of $P_\beta$ on $V$, let $\operatorname{ParInd}(\beta,\sigma)$ be the representation of $\mathrm{GL}_r(F)$ coinduced from $\sigma$ along the inclusion $P_\beta\hookrightarrow\mathrm{GL}_r(F)$. Its underlying vector space is the coinduced space associated with $\sigma$, and the action is the standard coinduced action.

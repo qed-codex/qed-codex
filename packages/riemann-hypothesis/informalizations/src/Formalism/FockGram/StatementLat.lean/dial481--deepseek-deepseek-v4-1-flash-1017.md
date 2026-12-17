@@ -1,228 +1,222 @@
 ---
 module: "src/Formalism/FockGram/StatementLat.lean"
-declarations: ["Formalism.E.sgram", "Formalism.E.orthSum", "Formalism.E.GramChange"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "9c73aee6c4e336d500ce5d79c2e71a55577134a2b91ef1ccfc222ab1650e1b09", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 11, "undecided": 7, "verified": 3, "wrong": 1}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a noncomputable section in the namespace `Formalism.E`, with the namespaces `Matrix`, `LinearMap`, and `Module` opened. All declarations below are definitions, not theorem statements; in particular, the later declarations define closed propositions. In D1–D3 the type parameters are universe-polymorphic (`Type*`). In D4–D11 every quantified type is in `Type` (universe 0), not an arbitrary universe. D1–D3 have implicit type parameters and explicit data parameters; D4–D11 are closed propositions with no external parameters, only explicitly bound variables inside the proposition.
+The module defines Gram matrices and orthogonal sums for bilinear and sesquilinear forms, and states (as propositions, without proofs in this file) a family of identities about them: the change-of-basis formula and its determinant form, the orthogonal-sum and tensor-product formulas for Gram matrices, integer index formulas for submodules and dual lattices, and the covolume formula for the integer lattice spanned by a real basis. The organizing principle is that forming a Gram matrix is natural under change of basis, direct sums, tensor products, and passage to dual lattices.
 
-## D1. `Formalism.E.sgram`
-
-For implicit types `R`, `M`, `ι`, with `R` a commutative semiring, `R` equipped with a star operation, `M` an additive commutative monoid and an `R`-module, and for an explicit star-sesquilinear form `B` on `M` over `R` (star-linear in the first argument and `R`-linear in the second), and an explicit family `v : ι → M`, the definition is the `ι × ι` matrix over `R` whose `(i,j)` entry is
-
-$$
-B(v_i,v_j).
-$$
-
-No symmetry or nondegeneracy of `B` is assumed.
-
-## D2. `Formalism.E.bgram`
-
-For implicit types `R`, `M`, `ι`, with `R` a commutative semiring, `M` an additive commutative monoid and an `R`-module, for an explicit `R`-bilinear form `B` on `M`, and an explicit family `v : ι → M`, the definition is the `ι × ι` matrix over `R` whose `(i,j)` entry is
+<!-- lean: Formalism.E.sgram -->
+**Definition 1 (Sesquilinear Gram matrix).** Let $K_1$ be a commutative semiring with involution $x\mapsto x^\star$, let $M_1$ be a $K_1$-module, and let $\Phi_1:M_1\times M_1\to K_1$ be a form that is star-linear in its first argument and linear in its second. For any family $u^{(1)}:I_1\to M_1$, the associated sesquilinear Gram matrix is
 
 $$
-B(v_i,v_j).
+S_{\Phi_1}(u^{(1)})_{ij}=\Phi_1(u_i^{(1)},u_j^{(1)}),
+\qquad i,j\in I_1.
 $$
 
-This is the non-star version of D1.
-
-## D3. `Formalism.E.orthSum`
-
-For implicit types `R`, `M₁`, `M₂`, with `R` a commutative semiring with a star operation, `M₁` and `M₂` additive commutative monoids and `R`-modules, and for explicit star-sesquilinear forms `B₁` on `M₁` and `B₂` on `M₂`, the definition is the star-sesquilinear form on the product `M₁ × M₂` given by
+<!-- lean: Formalism.E.bgram -->
+**Definition 2 (Bilinear Gram matrix).** Let $K_2$ be a commutative semiring, let $M_2$ be a $K_2$-module, and let $\Phi_2:M_2\times M_2\to K_2$ be a bilinear form. For any family $u^{(2)}:I_2\to M_2$, the associated bilinear Gram matrix is
 
 $$
-(x_1,x_2),(y_1,y_2)\mapsto B_1(x_1,y_1)+B_2(x_2,y_2).
+T_{\Phi_2}(u^{(2)})_{ij}=\Phi_2(u_i^{(2)},u_j^{(2)}),
+\qquad i,j\in I_2.
 $$
 
-It is the direct sum form on the product; no orthogonality condition is assumed.
-
-## D4. `Formalism.E.GramChange`
-
-`Formalism.E.GramChange` is the proposition asserting the following. For every `R`, `M`, `ι`, `κ` in `Type`, with `R` a commutative ring with star, `M` an additive commutative group and `R`-module, `ι` finite with decidable equality, for every star-sesquilinear form `B` on `M`, every `R`-basis `b` of `M` indexed by `ι`, and every family `v : κ → M`, one has
+<!-- lean: Formalism.E.orthSum -->
+**Definition 3 (Orthogonal sum of sesquilinear forms).** Let $K_3$ be a commutative semiring with involution and let $M_{3,1},M_{3,2}$ be $K_3$-modules. For sesquilinear forms $\Phi_{3,1}$ on $M_{3,1}$ and $\Phi_{3,2}$ on $M_{3,2}$, their orthogonal sum is the sesquilinear form on $M_{3,1}\times M_{3,2}$ given by
 
 $$
-\operatorname{sgram}(B,v)
+(\Phi_{3,1}\boxplus\Phi_{3,2})\bigl((x_1,x_2),(y_1,y_2)\bigr)
 =
-(b.\mathrm{toMatrix}\,v)^{\dagger}
-\cdot \operatorname{sgram}(B,b)
-\cdot b.\mathrm{toMatrix}\,v .
+\Phi_{3,1}(x_1,y_1)+\Phi_{3,2}(x_2,y_2).
 $$
 
-Here `b.toMatrix v` is the `ι × κ` coordinate matrix of `v` in the basis `b`, and `†` denotes the conjugate transpose with respect to the star operation. No finiteness condition is imposed on `κ`.
+Thus the two summands are mutually orthogonal.
 
-## D5. `Formalism.E.GramChangeDet`
-
-`Formalism.E.GramChangeDet` is the proposition asserting the following. For every `R`, `M`, `ι` in `Type`, with `R` a commutative ring with star, `M` an additive commutative group and `R`-module, `ι` finite with decidable equality, for every star-sesquilinear form `B` on `M`, every `R`-basis `b` of `M` indexed by `ι`, and every family `v : ι → M`, one has
+<!-- lean: Formalism.E.GramChange -->
+**Definition 4 (Change of basis for sesquilinear Gram matrices).** Let $K_4$ be a commutative ring with involution, let $M_4$ be a $K_4$-module, let $I_4$ be a finite index set, and let $\Phi_4$ be a sesquilinear form on $M_4$. Let $e^{(4)}=(e_i)_{i\in I_4}$ be a basis of $M_4$, let $J_4$ be any index set, and let $x^{(4)}:J_4\to M_4$. Write $C^{(4)}$ for the $I_4\times J_4$ coordinate matrix of $x^{(4)}$ in the basis $e^{(4)}$, so that
 
 $$
-\det(\operatorname{sgram}(B,v))
+x_j^{(4)}=\sum_{i\in I_4} C^{(4)}_{ij}e_i.
+$$
+
+The proposition asserts the congruence transformation
+
+$$
+S_{\Phi_4}(x^{(4)})
 =
-\overline{\det(b.\mathrm{toMatrix}\,v)}
-\cdot
-\det(b.\mathrm{toMatrix}\,v)
-\cdot
-\det(\operatorname{sgram}(B,b)).
+(C^{(4)})^{\mathsf H}\,
+S_{\Phi_4}(e^{(4)})\,
+C^{(4)},
 $$
 
-Here `b.det v` denotes the determinant of the coordinate matrix of `v` in the basis `b`, and the bar is the star operation on `R`.
+where $(C^{(4)})^{\mathsf H}_{ij}=(C^{(4)}_{ji})^\star$.
 
-## D6. `Formalism.E.SubIndexNorm`
-
-`Formalism.E.SubIndexNorm` is the proposition asserting the following. For every `S`, `M`, `ι` in `Type`, with `S` a commutative ring, `M` an additive commutative group and `S`-module, `S` free and finite as a module over `ℤ`, `ι` finite with decidable equality, for every `S`-basis `b` of `M` indexed by `ι`, every `S`-submodule `N` of `M`, and every `S`-basis `bN` of `N` indexed by the same `ι`, one has
+<!-- lean: Formalism.E.GramChangeDet -->
+**Definition 5 (Determinant change of basis).** Let $K_5$ be a commutative ring with involution, let $M_5$ be a $K_5$-module, let $I_5$ be a finite index set, and let $\Phi_5$ be a sesquilinear form on $M_5$. Let $e^{(5)}$ be a basis of $M_5$ indexed by $I_5$, and let $y^{(5)}:I_5\to M_5$. Let $D^{(5)}$ be the coordinate matrix of $y^{(5)}$ in $e^{(5)}$. The proposition asserts
 
 $$
-\operatorname{Nat.card}(M/N)
+\det S_{\Phi_5}(y^{(5)})
 =
-\operatorname{natAbs}\!\left(
-\operatorname{Norm}_{\mathbb{Z}}
-\left(
-\det_b\big((bN_i)_i\big)
-\right)
-\right).
+(\det D^{(5)})^\star(\det D^{(5)})\,
+\det S_{\Phi_5}(e^{(5)}).
 $$
 
-Here `det_b` is the determinant relative to the basis `b` of the family of images of the basis vectors of `N` in `M`, and the norm is the `ℤ`-algebra norm from `S` to `ℤ`.
-
-## D7. `Formalism.E.SubIndexZ`
-
-`Formalism.E.SubIndexZ` is the proposition asserting the following. For every `M`, `ι` in `Type`, with `M` an additive commutative group, `ι` finite with decidable equality, for every `ℤ`-bilinear form `B` on `M`, every `ℤ`-basis `b` of `M` indexed by `ι`, every `ℤ`-submodule `N` of `M`, and every `ℤ`-basis `bN` of `N` indexed by the same `ι`, one has
+<!-- lean: Formalism.E.SubIndexNorm -->
+**Definition 6 (Index formula via the $\mathbb Z$-algebra norm).** Let $K_6$ be a commutative ring that is finite and free as a $\mathbb Z$-module, let $M_6$ be a $K_6$-module, and let $I_6$ be a finite index set. Let $e^{(6)}$ be a $K_6$-basis of $M_6$, let $N_6\subseteq M_6$ be a $K_6$-submodule, and let $f^{(6)}$ be a $K_6$-basis of $N_6$ indexed by the same set $I_6$. Let
 
 $$
-\det\big(\operatorname{bgram}(B,(bN_i)_i)\big)
+d_6=\det_{e^{(6)}}(f^{(6)})\in K_6
+$$
+
+be the determinant of the coordinate matrix of $f^{(6)}$ in $e^{(6)}$, and let $\operatorname{Norm}_{\mathbb Z}^{K_6}(d_6)\in\mathbb Z$ be the determinant of multiplication by $d_6$ on $K_6$ viewed as a finite free $\mathbb Z$-module. The proposition asserts
+
+$$
+\operatorname{card}(M_6/N_6)
 =
-\left(\operatorname{Nat.card}(M/N)\right)^2
-\cdot
-\det(\operatorname{bgram}(B,b)),
+\left|\operatorname{Norm}_{\mathbb Z}^{K_6}(d_6)\right|.
 $$
 
-where the cardinality is regarded as an integer.
-
-## D8. `Formalism.E.OrthSumGram`
-
-`Formalism.E.OrthSumGram` is the proposition asserting the following. For every `R`, `M₁`, `M₂`, `ι₁`, `ι₂` in `Type`, with `R` a commutative ring with star, `M₁` and `M₂` additive commutative groups and `R`-modules, and `ι₁`, `ι₂` finite with decidable equality, for every star-sesquilinear forms `B₁` on `M₁` and `B₂` on `M₂`, and every families `v₁ : ι₁ → M₁`, `v₂ : ι₂ → M₂`, define the combined family on the disjoint union `ι₁ ⊕ ι₂` by
+<!-- lean: Formalism.E.SubIndexZ -->
+**Definition 7 (Index-square formula for integer Gram determinants).** Let $M_7$ be an abelian group, let $I_7$ be a finite index set, and let $\beta_7$ be a $\mathbb Z$-bilinear form on $M_7$. Let $e^{(7)}$ be a $\mathbb Z$-basis of $M_7$, let $N_7\subseteq M_7$ be a subgroup, and let $f^{(7)}$ be a $\mathbb Z$-basis of $N_7$ indexed by $I_7$. Put
 
 $$
-w(\mathrm{inl}\,i)=(v_1(i),0),\qquad
-w(\mathrm{inr}\,j)=(0,v_2(j)).
+q_7=\operatorname{card}(M_7/N_7).
 $$
 
-Then
+The proposition asserts
 
 $$
-\operatorname{sgram}(\operatorname{orthSum}(B_1,B_2),w)
+\det T_{\beta_7}(f^{(7)})
+=
+q_7^2\,\det T_{\beta_7}(e^{(7)}),
+$$
+
+where $q_7$ is viewed as an integer.
+
+<!-- lean: Formalism.E.OrthSumGram -->
+**Definition 8 (Gram matrices of orthogonal sums).** Let $K_8$ be a commutative ring with involution, let $M_{8,1},M_{8,2}$ be $K_8$-modules, and let $I_{8,1},I_{8,2}$ be finite index sets. Let $\Phi_{8,1},\Phi_{8,2}$ be sesquilinear forms on $M_{8,1},M_{8,2}$, and let $u^{(8,1)}:I_{8,1}\to M_{8,1}$ and $u^{(8,2)}:I_{8,2}\to M_{8,2}$. Let $w^{(8)}$ be the family indexed by the disjoint union $I_{8,1}\sqcup I_{8,2}$ whose values are $(u_i^{(8,1)},0)$ on the first part and $(0,u_j^{(8,2)})$ on the second. The proposition asserts
+
+$$
+S_{\Phi_{8,1}\boxplus\Phi_{8,2}}(w^{(8)})
 =
 \begin{pmatrix}
-\operatorname{sgram}(B_1,v_1) & 0\\
-0 & \operatorname{sgram}(B_2,v_2)
+S_{\Phi_{8,1}}(u^{(8,1)}) & 0\\
+0 & S_{\Phi_{8,2}}(u^{(8,2)})
 \end{pmatrix},
 $$
 
-and also
+and
 
 $$
-\det(\operatorname{sgram}(\operatorname{orthSum}(B_1,B_2),w))
+\det S_{\Phi_{8,1}\boxplus\Phi_{8,2}}(w^{(8)})
 =
-\det(\operatorname{sgram}(B_1,v_1))
-\cdot
-\det(\operatorname{sgram}(B_2,v_2)).
+\det S_{\Phi_{8,1}}(u^{(8,1)})\,
+\det S_{\Phi_{8,2}}(u^{(8,2)}).
 $$
 
-The zeros are zero matrices of the appropriate sizes.
-
-## D9. `Formalism.E.TensorGram`
-
-`Formalism.E.TensorGram` is the proposition asserting the following. For every `R`, `M₁`, `M₂`, `ι₁`, `ι₂` in `Type`, with `R` a commutative ring, `M₁` and `M₂` additive commutative groups and `R`-modules, and `ι₁`, `ι₂` finite with decidable equality, for every `R`-bilinear forms `B₁` on `M₁` and `B₂` on `M₂`, and every families `v₁ : ι₁ → M₁`, `v₂ : ι₂ → M₂`, consider the bilinear form `B₁.tmul B₂` on the tensor product `M₁ ⊗_R M₂` characterized by
+<!-- lean: Formalism.E.TensorGram -->
+**Definition 9 (Gram matrices of tensor products).** Let $K_9$ be a commutative ring, let $M_{9,1},M_{9,2}$ be $K_9$-modules, and let $I_{9,1},I_{9,2}$ be finite index sets. Let $\beta_{9,1},\beta_{9,2}$ be bilinear forms on $M_{9,1},M_{9,2}$, and let $u^{(9,1)}:I_{9,1}\to M_{9,1}$, $u^{(9,2)}:I_{9,2}\to M_{9,2}$. Let $\beta_{9,1}\otimes\beta_{9,2}$ be the bilinear form on $M_{9,1}\otimes_{K_9}M_{9,2}$ determined by
 
 $$
-(B_1\otimes B_2)(x_1\otimes x_2,y_1\otimes y_2)
+(\beta_{9,1}\otimes\beta_{9,2})(x_1\otimes x_2,y_1\otimes y_2)
 =
-B_1(x_1,y_1)\,B_2(x_2,y_2),
+\beta_{9,1}(x_1,y_1)\,\beta_{9,2}(x_2,y_2),
 $$
 
-and the family on `ι₁ × ι₂` given by
+and let $w^{(9)}_{ij}=u_i^{(9,1)}\otimes u_j^{(9,2)}$ for $(i,j)\in I_{9,1}\times I_{9,2}$. The proposition asserts
 
 $$
-p\mapsto v_1(p.1)\otimes v_2(p.2).
-$$
-
-Then its Gram matrix is the Kronecker product of the two Gram matrices:
-
-$$
-\operatorname{bgram}(B_1\otimes B_2,(v_1\otimes v_2)_{(i,j)})
+T_{\beta_{9,1}\otimes\beta_{9,2}}(w^{(9)})_{(i,j),(k,l)}
 =
-\operatorname{Kron}\big(\operatorname{bgram}(B_1,v_1),\operatorname{bgram}(B_2,v_2)\big),
+T_{\beta_{9,1}}(u^{(9,1)})_{i,k}\,
+T_{\beta_{9,2}}(u^{(9,2)})_{j,l},
 $$
 
-where the Kronecker entries are multiplied in `R`. Moreover,
+so the Gram matrix is the Kronecker product of the two Gram matrices, and
 
 $$
-\det\big(\operatorname{bgram}(B_1\otimes B_2,(v_1\otimes v_2))\big)
+\det T_{\beta_{9,1}\otimes\beta_{9,2}}(w^{(9)})
 =
-\det(\operatorname{bgram}(B_1,v_1))^{\operatorname{card}(\iota_2)}
-\cdot
-\det(\operatorname{bgram}(B_2,v_2))^{\operatorname{card}(\iota_1)}.
+\left(\det T_{\beta_{9,1}}(u^{(9,1)})\right)^{|I_{9,2}|}
+\left(\det T_{\beta_{9,2}}(u^{(9,2)})\right)^{|I_{9,1}|}.
 $$
 
-## D10. `Formalism.E.DualIndexZ`
-
-`Formalism.E.DualIndexZ` is the proposition asserting the following. For every `V`, `ι` in `Type`, with `V` an additive commutative group and a `ℚ`-module, `ι` finite with decidable equality, for every `ℚ`-bilinear form `B` on `V` and every `ℚ`-basis `b` of `V` indexed by `ι`, if `B` is nondegenerate, then the following two assertions hold.
-
-Let
+<!-- lean: Formalism.E.DualIndexZ -->
+**Definition 10 (Dual lattices and the Gram determinant).** Let $V_{10}$ be a $\mathbb Q$-vector space, let $I_{10}$ be a finite index set, let $\omega_{10}$ be a nondegenerate $\mathbb Q$-bilinear form on $V_{10}$, and let $e^{(10)}=(e_i^{(10)})_{i\in I_{10}}$ be a $\mathbb Q$-basis of $V_{10}$. Let
 
 $$
-A=\operatorname{span}_{\mathbb{Z}}\{b_i : i\in\iota\}
+\Lambda_{10}
+=
+\operatorname{span}_{\mathbb Z}\{e_i^{(10)}:i\in I_{10}\},
 $$
 
-be the `ℤ`-span of the basis vectors, and let
+and let
 
 $$
-D=\{x\in V : B(x,a)\in\mathbb{Z}\text{ for all }a\in A\}
+\Lambda_{10}^{\vee}
+=
+\{x\in V_{10}:\omega_{10}(x,y)\in\mathbb Z
+\text{ for all } y\in\Lambda_{10}\}.
 $$
 
-be the `B`-dual `ℤ`-submodule of `A`. First,
+The proposition asserts, first,
 
 $$
-A\subseteq D
+\Lambda_{10}\subseteq\Lambda_{10}^{\vee}
 \iff
-\forall i,j,\ \exists n\in\mathbb{Z},\ B(b_i,b_j)=n.
+\omega_{10}(e_i^{(10)},e_j^{(10)})\in\mathbb Z
+\text{ for all } i,j\in I_{10}.
 $$
 
-That is, `A` is contained in its dual exactly when every Gram entry `B(b_i,b_j)` is an integer.
-
-Second, assuming `A ⊆ D`, the relative index of the additive subgroup `A` inside the additive subgroup `D`, regarded as a natural number and then cast to `ℚ`, satisfies
+Second, if $\Lambda_{10}\subseteq\Lambda_{10}^{\vee}$, then
 
 $$
-[A:D]_{\mathrm{rel}}
+\operatorname{card}(\Lambda_{10}^{\vee}/\Lambda_{10})
 =
-\left|\det(B(b_i,b_j))_{i,j}\right|,
+\left|
+\det\bigl(\omega_{10}(e_i^{(10)},e_j^{(10)})\bigr)_{i,j\in I_{10}}
+\right|,
 $$
 
-and moreover
+and, still under this inclusion,
 
 $$
-D=A
+\Lambda_{10}^{\vee}=\Lambda_{10}
 \iff
-\left|\det(B(b_i,b_j))_{i,j}\right|=1.
+\left|
+\det\bigl(\omega_{10}(e_i^{(10)},e_j^{(10)})\bigr)_{i,j\in I_{10}}
+\right|=1.
 $$
 
-## D11. `Formalism.E.CovolGram`
-
-`Formalism.E.CovolGram` is the proposition asserting the following. For every `E`, `ι` in `Type`, with `E` a real normed additive commutative group, a real inner product space, finite-dimensional over `ℝ`, equipped with a measurable space and Borel structure, and with `ι` finite with decidable equality, for every `ℝ`-basis `b` of `E` indexed by `ι`, one has
+<!-- lean: Formalism.E.CovolGram -->
+**Definition 11 (Covolume and the Gram determinant).** Let $E_{11}$ be a finite-dimensional real inner product space equipped with its Borel structure, let $I_{11}$ be a finite index set, and let $e^{(11)}=(e_i^{(11)})_{i\in I_{11}}$ be a real basis of $E_{11}$. Let
 
 $$
-\operatorname{covolume}\!\left(
-\operatorname{span}_{\mathbb{Z}}\{b_i : i\in\iota\}
-\right)
+\Lambda_{11}
 =
-\sqrt{\det\big(\operatorname{Gram}_{\mathbb{R}}(b)\big)}.
+\operatorname{span}_{\mathbb Z}\{e_i^{(11)}:i\in I_{11}\},
 $$
 
-Here the Gram matrix has entries the real inner products of the basis vectors, and the covolume is that of the `ℤ`-lattice spanned by the basis inside `E`.
+and let $G_{11}$ be the real Gram matrix
+
+$$
+(G_{11})_{ij}=\langle e_i^{(11)},e_j^{(11)}\rangle.
+$$
+
+The proposition asserts
+
+$$
+\operatorname{covol}(\Lambda_{11})
+=
+\sqrt{\det G_{11}},
+$$
+
+where $\operatorname{covol}(\Lambda_{11})$ denotes the covolume of the lattice $\Lambda_{11}$ (the volume of a fundamental domain of $E_{11}/\Lambda_{11}$ with respect to the canonical Lebesgue measure on the real inner product space $E_{11}$).

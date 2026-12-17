@@ -1,41 +1,82 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/InertiaEigenvalues/HarishChandraRestrictionCuspidalProductSumSubsetStatement.lean"
-declarations: ["GlobalTheory.T.harishChandraRestriction_cuspidal_product_sum_subsets"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "3b507cf1e2fee6bae36585027103110e99d28476854281fb76e02e481dfbd8da", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module opens the namespaces `GlobalTheory.GLq`, `Formalism.MainNotions.ArithmeticCylinders`, and `Polynomial`, and uses classical logic via `open scoped Classical`. It declares no ambient variables, assumptions, notation, or noncomputable definitions of its own. All quantification is contained in the single theorem below. The types `Pc g`, `Gn g a`, and `Gn g b` are ordinary types in `Type` as given in the reference material; the theorem itself only quantifies over natural numbers, lists of `Pc g`, and elements of `Gn g n`.
+The main result is a subset-sum formula for Harish-Chandra restriction of a product of cuspidal functions on general linear groups over a finite field. It says that restricting a product at a block decomposition of total size $a+b$ decomposes as the sum, over all ways of choosing a subproduct of total degree $a$, of the product of the chosen subproduct (evaluated at the first block argument) and the complementary subproduct (evaluated at the second block argument).
 
-## D1. `GlobalTheory.T.harishChandraRestriction_cuspidal_product_sum_subsets`
-
-Let $g$ be a natural number, with a supplied instance proving that $g$ is prime. Let $L$ be a list of elements of `Pc g`, and let $a,b$ be natural numbers. Assume that
+Let $g$ be a prime number, let $F=\mathbb F_g$, and for $n\ge 0$ let
 
 $$
-\operatorname{degL}(L)=a+b,
+G_n=\mathrm{GL}_n(F).
 $$
 
-and assume that for every member $p\in L$, the second component of $p$ is cuspidal, i.e. `IsCusp p.2`.
-
-Then for every $x\in Gn(g,a)$ and every $y\in Gn(g,b)$, the theorem states
+A degree-function pair of degree $d$ is a pair $(d,\chi)$, where $\chi:G_d\to\mathbb C$ is a complex-valued function. For a list
 
 $$
-\operatorname{res}_{a,b}\bigl(\operatorname{hcL}(L,a+b)\bigr)(x,y)
+L=((d_1,\chi_1),\ldots,(d_m,\chi_m))
+$$
+
+of such pairs, define its total degree by
+
+$$
+\deg L=\sum_{i=1}^m d_i.
+$$
+
+For $r,s\ge 0$ and a function $\chi:G_{r+s}\to\mathbb C$, define the Harish-Chandra restriction
+
+$$
+\operatorname{R}_{r,s}\chi:G_r\times G_s\to\mathbb C
+$$
+
+by
+
+$$
+(\operatorname{R}_{r,s}\chi)(u,v)
 =
-\sum_{\substack{I\subseteq \operatorname{Fin}(|L|)\\
-\sum_{i\in I} (L.\mathrm{get}\ i).\mathrm{fst}=a}}
-\operatorname{hcL}\bigl((L.\mathrm{get}\ i)_{i\in I}^{\uparrow},a\bigr)(x)
-\cdot
-\operatorname{hcL}\bigl((L.\mathrm{get}\ i)_{i\in I^{c}}^{\uparrow},b\bigr)(y).
+g^{-rs}
+\sum_{\substack{w\in G_{r+s}\\ w\text{ lies in the standard }(r,s)\text{-parabolic}\\ \text{with upper-left block }u\text{ and lower-right block }v}}
+\chi(w).
 $$
 
-Here $|L|$ is the length of the list $L$. The outer sum is over all finite subsets $I$ of $\{0,\dots,|L|-1\}$, i.e. finite subsets of `Fin L.length`, satisfying that the sum of the first components $(L.\mathrm{get}\ i).\mathrm{fst}$ over $i\in I$ equals $a$. For such an $I$, the notation $I^{\uparrow}$ means that $I$ is sorted in increasing order and then mapped through `L.get`; similarly $I^{c}$ is the complement of $I$ in `Fin L.length`, sorted increasingly and mapped through `L.get`.
+Thus the sum is over matrices in the standard block parabolic subgroup whose upper-left $r\times r$ block is $u$ and whose lower-right $s\times s$ block is $v$, normalized by $g^{-rs}$.
 
-The proof uses no result other than `GlobalTheory.GLq.ResCuspProd.main`. It applies that theorem directly to $g$, the prime instance, $L$, $a$, and $b$. The two hypotheses of this theorem, namely `degL L = a + b` and `∀ p ∈ L, IsCusp p.2`, are supplied exactly as the corresponding assumptions, and the quantified points $x,y$ are passed unchanged. The conclusion is exactly the displayed equality. No additional lemmas or transformations are used.
+A function $\chi:G_d\to\mathbb C$ is cuspidal if $d>0$, $\chi$ is irreducible in the representation-theoretic sense, and for every integer $r$ with $0<r<d$,
+
+$$
+(\operatorname{R}_{r,d-r}\chi)(\mathbf 1_r,\mathbf 1_{d-r})=0,
+$$
+
+where $\mathbf 1_r$ and $\mathbf 1_{d-r}$ are the identity matrices in $G_r$ and $G_{d-r}$.
+
+Let $\mathcal P_L$ denote the iterated Harish-Chandra product attached to the list $L$. It is defined recursively: the empty list gives the constant function $1$ on $G_0$, and if $L$ has first datum $(d,\chi)$ and tail $M$, then $\mathcal P_L$ is the Harish-Chandra product of $\chi$ with $\mathcal P_M$, evaluated on the group of total degree $d+\deg M$.
+
+For a subset $I\subseteq\{1,\ldots,m\}$, let $L_I$ be the sublist of $L$ formed by the pairs indexed by $I$, in increasing order, and let $L_{I^c}$ be the complementary sublist, again in increasing order.
+
+<!-- lean: GlobalTheory.T.harishChandraRestriction_cuspidal_product_sum_subsets -->
+**Theorem.** Let $g$ be prime, let $L=((d_1,\chi_1),\ldots,(d_m,\chi_m))$ be a list of degree-function pairs, and let $a,b\ge 0$ satisfy
+
+$$
+\deg L=a+b.
+$$
+
+Assume that every $\chi_i$ is cuspidal. Then for every $u\in G_a$ and $v\in G_b$,
+
+$$
+(\operatorname{R}_{a,b}\mathcal P_L)(u,v)
+=
+\sum_{\substack{I\subseteq\{1,\ldots,m\}\\ \deg L_I=a}}
+\mathcal P_{L_I}(u)\,\mathcal P_{L_{I^c}}(v).
+$$
+
+The sum is over all subsets of indices whose selected sublist has total degree $a$; the complementary sublist then has total degree $b$.
+
+The proof is the cuspidal product-sum theorem for Harish-Chandra products. The primality of $g$ ensures that the base ring is the field $\mathbb F_g$, so the groups $G_n$ are general linear groups over a field. The cuspidality of each component is exactly the hypothesis needed for the product-sum decomposition. The degree identity $\deg L=a+b$ identifies the ambient group of $\mathcal P_L$ with $G_{a+b}$, making the restriction $\operatorname{R}_{a,b}$ available. The displayed formula is precisely the resulting decomposition into contributions from subproducts of total degree $a$ and their complementary subproducts.

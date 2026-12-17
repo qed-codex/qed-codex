@@ -1,255 +1,214 @@
 ---
 module: "src/Formalism/CMTypeGalois/CMTypeFrobenius/MQKummer.lean"
-declarations: ["Formalism.Q3.mqKummer_of", "Formalism.Q3.hostGalois_of"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "6e6d22c9ebb405abfe80595f05b511111b1a916f5b6032e4f4d8a55a3f1275f5", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 9, "undecided": 7, "verified": 2, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module works in the namespace `Formalism.Q3`, inside a `noncomputable` section, with the polynomial library opened. There is no special notation introduced.
+The main results are two implications. First, a Galois-theoretic hypothesis for multiquadratic extensions implies a Kummer-type description of the same extensions: the degree is $2^k$, the sign map is bijective, and square classes are classified by products of the prescribed integers. Second, combining this Galois hypothesis with the Kummer description yields the host statement for three distinct primes congruent to $3 \bmod 4$: the degree is $8$, the sign map is bijective, and it is multiplicative.
 
-The field types used in the auxiliary lemmas are universe-polymorphic (`Type*`); they are not forced to lie in `Type 0`. In the first auxiliary section, `F` and `E` are implicit fields with an `F`-algebra structure on `E`. The lemma `mqk_sq_step` additionally assumes `E` has characteristic zero. In the induction section, `E` is an implicit characteristic-zero field; `F` is an explicit field with an `F`-algebra structure on `E`. The declaration `mqk_insert` explicitly omits the characteristic-zero assumption, and the definition `mqkField` itself does not use it. The theorem `mqk_induction` uses characteristic zero through its proof.
+The central device is an induction over finite sets of square roots. Adjoining one new square root either doubles the degree, or the new root already lies in the old field; in the latter case one obtains a square relation among the prescribed integers. A separate prime-divisibility argument excludes the unwanted square relations when the integers are negative primes $3 \bmod 4$.
 
-The later theorems `host_not_sq`, `mqKummer_of`, and `hostGalois_of` have no ambient field variables; they are statements about the reference propositions `Hyp3`, `MQGalois`, `MQKummer`, and `HostGalois`.
+Throughout, for an integer or an element $x$ of a subfield and a target field $K$, write $(x)_K$ for the canonical image of $x$ in $K$. For a family $\alpha=(\alpha_1,\dots,\alpha_k)$ in a field $E$ over $\mathbb Q$ and an automorphism $\sigma\in\mathrm{Gal}(E/\mathbb Q)$, define $\varepsilon_i(\sigma)\in\{\pm1\}$ to be $1$ if $\sigma(\alpha_i)=\alpha_i$ and $-1$ otherwise, and call $\sigma\mapsto(\varepsilon_i(\sigma))_i$ the sign map.
 
-## D1. `Formalism.Q3.mqk_mem_adjoin_form`
-
-Let $F$ and $E$ be fields with $E$ an $F$-algebra. Let $K$ be an intermediate field between $F$ and $E$. Let $\beta,b\in E$, assume $b\in K$, and assume $\beta^2=b$. Let $y\in E$ be an element lying in the intermediate field $K(\beta)$ obtained by adjoining $\beta$ to $K$, i.e. in `IntermediateField.adjoin K {β}`.
-
-Then there exist $u\in K$ and $v\in K$ such that
+<!-- lean: Formalism.Q3.mqk_mem_adjoin_form -->
+**Lemma 1 (Normal form in a quadratic adjoining).** Let $F\subseteq E$ be a field extension, let $K$ be an intermediate field, and let $\beta,b\in E$. If $b\in K$ and $\beta^2=b$, then every $y\in K(\beta)$ can be written as
 
 $$
-y=u+v\beta.
+y=u+v\beta
 $$
 
-Proof: first show that $\beta$ is integral over $K$, because it is a root of the monic polynomial $X^2-C(b)$ with coefficients in $K$. Then replace membership in the intermediate-field adjoin by membership in the algebraic adjoin over $K$, and induct on the latter. The generator case gives $0+1\cdot\beta$. Elements coming from $K$ give $r+0\cdot\beta$. Addition is handled by adding the two pairs $(u,v)$. Multiplication uses $\beta^2=b$:
+with $u,v\in K$.
 
-$$
-(u+v\beta)(u'+v'\beta)
-= (uu'+vv'b)+(uv'+vu')\beta,
-$$
+Proof. Since $\beta$ is a root of the monic polynomial $X^2-b$ over $K$, it is integral over $K$, so $K(\beta)=K[\beta]$. Every element of $K[\beta]$ is a polynomial in $\beta$. Using $\beta^2=b\in K$, every polynomial in $\beta$ reduces to a $K$-linear combination of $1$ and $\beta$. Thus $y=u+v\beta$ with $u,v\in K$. $\square$
 
-with all coefficients lying in $K$ because $b\in K$.
+<!-- lean: Formalism.Q3.mqk_sq_step -->
+**Lemma 2 (Square step in a quadratic extension).** Let $E$ be a field of characteristic zero, let $F\subseteq E$, let $K$ be an intermediate field, and let $\beta,b,c\in E$. Suppose that $b,c\in K$, that $\beta^2=b$, and that $\beta\notin K$. If $y\in K(\beta)$ and $y^2=c$, then either there is $z\in K$ with $z^2=c$, or there is $z\in K$ with $z^2=cb$.
 
-## D2. `Formalism.Q3.mqk_sq_step`
-
-Assume $E$ has characteristic zero. Let $K$ be an intermediate field between $F$ and $E$. Let $\beta,b,d\in E$, assume $b\in K$ and $d\in K$, assume $\beta^2=b$, and assume $\beta\notin K$. Let $y\in E$ lie in $K(\beta)$, i.e. in `IntermediateField.adjoin K {β}`, and assume $y^2=d$.
-
-Then either
-
-$$
-\exists z\in K,\ z^2=d,
-$$
-
-or
-
-$$
-\exists z\in K,\ z^2=db.
-$$
-
-Proof: apply D1 to write $y=u+v\beta$ with $u,v\in K$. Then
+Proof. By Lemma 1, write $y=u+v\beta$ with $u,v\in K$. Then
 
 $$
 y^2=u^2+v^2b+2uv\beta.
 $$
 
-If $uv=0$, then either $u=0$ or $v=0$. If $u=0$, then $d=y^2=v^2b$, so $(vb)^2=db$ and $vb\in K$. If $v=0$, then $d=u^2$ and $u\in K$. If $uv\neq 0$, characteristic zero gives $2uv\neq 0$, and the equation $y^2=d$ can be solved for $\beta$:
+Because $y^2=c\in K$, the coefficient $2uv$ must vanish: otherwise $\beta=(c-u^2-v^2b)/(2uv)\in K$, contradicting $\beta\notin K$. Here characteristic zero is used to ensure $2\neq0$. Thus $uv=0$. If $v=0$, then $y=u\in K$ and $u^2=c$. If $u=0$, then $y=v\beta$ and $c=v^2b$, so $(vb)^2=cb$ with $vb\in K$. $\square$
+
+<!-- lean: Formalism.Q3.mqk_finrank_two -->
+**Lemma 3 (Degree of a quadratic adjoining).** Let $F\subseteq E$, let $K$ be an intermediate field, and let $\beta,b\in E$. Suppose that $b\in K$, that $\beta^2=b$, and that no $z\in K$ satisfies $z^2=b$. Then $[K(\beta):K]=2$.
+
+Proof. The polynomial $X^2-b\in K[X]$ is monic and has $\beta$ as a root. It is irreducible over $K$: a factorization of a quadratic polynomial would give a root in $K$, which would be an element $z\in K$ with $z^2=b$. Hence $X^2-b$ is the minimal polynomial of $\beta$ over $K$, and therefore $[K(\beta):K]=2$. $\square$
+
+<!-- lean: Formalism.Q3.mqkField -->
+**Definition 4 (The field generated by a subfamily).** Let $F\subseteq E$, let $k$ be a natural number, let $\alpha_i\in E$ for $i=1,\dots,k$, and let $T\subseteq\{1,\dots,k\}$ be finite. Define
 
 $$
-\beta=\frac{d-u^2-v^2b}{2uv}.
+K_T=F(\alpha_i : i\in T),
 $$
 
-All entries on the right lie in $K$, contradicting $\beta\notin K$.
+the intermediate field of $E$ over $F$ generated by the elements $\alpha_i$ with $i\in T$. If $T$ is empty, then $K_T=F$.
 
-## D3. `Formalism.Q3.mqk_finrank_two`
-
-Let $K$ be an intermediate field between $F$ and $E$. Let $\beta,b\in E$, assume $b\in K$, assume $\beta^2=b$, and assume that no element $z\in K$ satisfies $z^2=b$.
-
-Then the $K$-vector-space dimension of the intermediate field $K(\beta)$ obtained by adjoining $\beta$ to $K$ is $2$:
+<!-- lean: Formalism.Q3.mqk_insert -->
+**Lemma 5 (Adjoining one more generator).** For every finite $T\subseteq\{1,\dots,k\}$ and every index $r$,
 
 $$
-\operatorname{finrank}_K\bigl(\text{adjoin}_K\{\beta\}\bigr)=2.
+K_{T\cup\{r\}}=K_T(\alpha_r)
 $$
 
-Proof: view $b$ as an element $b'\in K$. The polynomial $X^2-C(b')\in K[X]$ is monic and has $\beta$ as a root, so $\beta$ is integral over $K$. The assumption that $b$ is not a square in $K$ implies this quadratic polynomial has no root in $K$. Since $2$ is prime, $X^2-C(b')$ is irreducible over $K$. Hence it is the minimal polynomial of $\beta$. The degree of $K(\beta)$ over $K$ is therefore the degree of this polynomial, namely $2$.
+as intermediate fields over $F$.
 
-## D4. `Formalism.Q3.mqkField`
+Proof. Both sides are generated over $F$ by the same elements: all $\alpha_i$ with $i\in T$, together with $\alpha_r$. $\square$
 
-For a field $E$, a field $F$ with an $F$-algebra structure on $E$, a natural number $k$, a function $\alpha:\operatorname{Fin} k\to E$, and a finite set $T\subseteq \operatorname{Fin} k$, the definition
-
-$$
-\texttt{mqkField}(F,\alpha,T)
-$$
-
-is the intermediate field of $E$ over $F$ generated by the set of all elements $\alpha_i$ with $i\in T$. Precisely,
+<!-- lean: Formalism.Q3.mqk_induction -->
+**Lemma 6 (Inductive control of degree and square relations).** Let $E$ be a field of characteristic zero, let $F\subseteq E$, let $a_i\in\mathbb{Z}$, and let $\alpha_i\in E$ satisfy $\alpha_i^2=(a_i)_E$ for $i=1,\dots,k$. Assume that for every nonempty finite $U\subseteq\{1,\dots,k\}$, the product
 
 $$
-\texttt{mqkField}(F,\alpha,T)
-=
-\operatorname{IntermediateField.adjoin}_F(\alpha''T),
+\prod_{i\in U}(a_i)_F
 $$
 
-where $\alpha''T=\{\alpha_i\mid i\in T\}$.
+is not a square in $F$. Then for every finite $T\subseteq\{1,\dots,k\}$:
 
-The parameter $F$ is explicit; $E$ and $k$ are implicit. The function $\alpha$ and finite set $T$ are explicit. The definition is noncomputable. It does not require a characteristic-zero assumption in its statement.
-
-## D5. `Formalism.Q3.mqk_insert`
-
-Let $F$ be a field, let $E$ be a field with an $F$-algebra structure, let $k$ be a natural number, let $\alpha:\operatorname{Fin} k\to E$, let $T\subseteq \operatorname{Fin} k$ be finite, and let $j\in \operatorname{Fin} k$.
-
-Then
+1. $[K_T:F]=2^{|T|}$.
+2. For every $d\in F$ and $y\in K_T$ with $y^2=(d)_E$, there exists $U\subseteq T$ such that
 
 $$
-\texttt{mqkField}(F,\alpha,\operatorname{insert} j T)
-=
-\bigl(\operatorname{IntermediateField.adjoin}_{\texttt{mqkField}(F,\alpha,T)}\{\alpha_j\}\bigr)
-\big|_F,
-$$
-
-where the right side first adjoins $\alpha_j$ to the intermediate field $K=\texttt{mqkField}(F,\alpha,T)$ and then restricts scalars from $K$ back down to $F$. This is an equality of intermediate fields over $F$.
-
-Proof: unfold the definition of `mqkField`. The image of $\operatorname{insert} j T$ under $\alpha$ is the union of $\alpha''T$ with the singleton $\{\alpha_j\}$. Then use the transitivity of adjoining: adjoining a set $S\cup\{\alpha_j\}$ over $F$ is the same as adjoining $\alpha_j$ over the field obtained by adjoining $S$ over $F$. Finally restrict scalars back to $F$. The characteristic-zero assumption is explicitly omitted.
-
-## D6. `Formalism.Q3.mqk_induction`
-
-Let $E$ be a characteristic-zero field, let $F$ be a field with an $F$-algebra structure on $E$, let $k$ be a natural number, let $a:\operatorname{Fin} k\to\mathbb Z$, and let $\alpha:\operatorname{Fin} k\to E$. Assume
-
-$$
-\alpha_i^2=a_i
-$$
-
-for every $i$, where $a_i$ is regarded in $E$. Assume also that for every nonempty finite set $S\subseteq \operatorname{Fin} k$, the product
-
-$$
-\prod_{i\in S} a_i
-$$
-
-is not a square in $F$.
-
-Then for every finite set $T\subseteq \operatorname{Fin} k$, the following two statements hold:
-
-1. 
-
-$$
-\operatorname{finrank}_F\bigl(\texttt{mqkField}(F,\alpha,T)\bigr)
-=
-2^{|T|}.
-$$
-
-2. For every $d\in F$ and every $y\in \texttt{mqkField}(F,\alpha,T)$ satisfying
-
-$$
-y^2=\operatorname{algebraMap}_{F\to E}(d),
-$$
-
-there exists a finite set $S\subseteq T$ such that
-
-$$
-d\cdot \prod_{i\in S} a_i
+d\prod_{i\in U}(a_i)_F
 $$
 
 is a square in $F$.
 
-Proof: induct on the finite set $T$. For $T=\varnothing$, the field `mqkField` is the bottom intermediate field, so its dimension over $F$ is $1=2^0$. If $y$ lies in the bottom field, then $y$ is the image of some $z\in F$, and $y^2=d$ implies $z^2=d$, so the empty subset works.
+Proof. We induct on $T$. If $T=\emptyset$, then $K_T=F$, so $[K_T:F]=1=2^0$. If $y\in F$ and $y^2=(d)_E$, write $y=(z)_E$ with $z\in F$. Then $z^2=d$, so $d$ is a square; take $U=\emptyset$.
 
-For the induction step, write $T'=\operatorname{insert} j T$ with $j\notin T$, and let $K=\texttt{mqkField}(F,\alpha,T)$. The induction hypothesis gives the dimension formula and the square-membership statement for $T$. The element $a_j$ lies in $K$ because it is the image of an element of $F$. If some $z\in K$ satisfied $z^2=a_j$, the induction hypothesis would produce a nonempty subset $S\subseteq T$ such that $a_j\prod_{i\in S}a_i$ is a square, contradicting the hypothesis on nonempty subsets. Thus $a_j$ is not a square in $K$. D3 then gives
+Now suppose the claim holds for $T$, and let $T'=T\cup\{m\}$ with $m\notin T$. Put $L=K_T$. By induction, $[L:F]=2^{|T|}$. Let $c=(a_m)_E$. Since $c=(a_m)_F$ under the embedding $F\hookrightarrow E$, we have $c\in L$, and $\alpha_m^2=c$.
 
-$$
-\operatorname{finrank}_K(K(\alpha_j))=2.
-$$
-
-Using D5 and the tower formula,
+First we show that no $z\in L$ satisfies $z^2=c$. If such a $z$ existed, the induction hypothesis applied to $d=(a_m)_F$ and $z$ would give $U\subseteq T$ such that
 
 $$
-\operatorname{finrank}_F(\texttt{mqkField}(F,\alpha,T'))
-=
-\operatorname{finrank}_F(K)\cdot \operatorname{finrank}_K(K(\alpha_j))
-=
-2^{|T|}\cdot 2
-=
-2^{|T'|}.
+(a_m)_F\prod_{i\in U}(a_i)_F
 $$
 
-For the square statement, take $y\in \texttt{mqkField}(F,\alpha,T')$ with $y^2=d$. By D5, $y\in K(\alpha_j)$. Apply D2 with $\beta=\alpha_j$, $b=a_j$, and $d$ as above. Either $d$ is a square in $K$, or $d a_j$ is a square in $K$. In the first case the induction hypothesis for $T$ gives a subset $S\subseteq T$ working for $d$. In the second case the induction hypothesis applied to $d a_j$ gives $S\subseteq T$ such that $(d a_j)\prod_{i\in S}a_i$ is a square; since $j\notin S$, this equals $d\prod_{i\in \operatorname{insert} j S}a_i$. This proves the induction step.
-
-## D7. `Formalism.Q3.host_not_sq`
-
-Let $q:\operatorname{Fin}3\to\mathbb N$ satisfy the reference proposition `Hyp3 q`. Let $S\subseteq \operatorname{Fin}3$ be nonempty. Then the rational number
+is a square in $F$. Since $m\notin U$, this product is
 
 $$
-\prod_{i\in S} (-(q_i))
+\prod_{i\in U\cup\{m\}}(a_i)_F,
 $$
 
-is not a square in $\mathbb Q$, where each integer $-(q_i)$ is regarded as a rational number.
-
-Proof: suppose the product is a rational square. Since the product is an integer cast into $\mathbb Q$, one may use the fact that a rational integer cast is a square in $\mathbb Q$ exactly when the underlying integer is a square in $\mathbb Z$. Thus there is an integer $t$ with
+contradicting the hypothesis for the nonempty set $U\cup\{m\}$. Thus Lemma 3 applies and gives $[L(\alpha_m):L]=2$. By Lemma 5, $K_{T'}=L(\alpha_m)$. The tower law gives
 
 $$
-\prod_{i\in S} (-(q_i))=t^2.
+[K_{T'}:F]=[L(\alpha_m):L][L:F]=2\cdot 2^{|T|}=2^{|T'|}.
 $$
 
-Choose $j\in S$, and set $p=q_j$. Using the prime property from `Hyp3 q`, $p$ is prime as an integer. Since $p$ divides the product $t^2$, it divides $t$. Hence $p^2$ divides the whole product. Cancelling one factor $p$ leaves a divisibility of the product over $S\setminus\{j\}$ by $p$. The prime divisor lemma then gives some $i\in S\setminus\{j\}$ such that $p\mid q_i$. Since both $q_j$ and $q_i$ are prime natural numbers, this forces $q_i=q_j$. The injectivity clause in `Hyp3 q` then forces $i=j$, contradicting $i\in S\setminus\{j\}$.
-
-## D8. `Formalism.Q3.mqKummer_of`
-
-Assume the reference proposition `MQGalois`. Then the reference proposition `MQKummer` holds. Thus
+For the square relation, let $d\in F$, $y\in K_{T'}$, and $y^2=(d)_E$. By Lemma 5, $y\in L(\alpha_m)$. Since $\alpha_m^2=c$ and no $z\in L$ satisfies $z^2=c$, we have $\alpha_m\notin L$, so Lemma 2 applies with $L$, $\alpha_m$, $c=(a_m)_E$, and $(d)_E$. Hence either there is $z\in L$ with $z^2=(d)_E$, or there is $z\in L$ with $z^2=(d)_E c$. In the first case, induction on $L$ gives $U\subseteq T$ such that $d\prod_{i\in U}(a_i)_F$ is a square; then $U\subseteq T'$. In the second case, $z^2=(d(a_m)_F)_E$, so induction gives $U\subseteq T$ such that
 
 $$
-\texttt{MQGalois}\longrightarrow \texttt{MQKummer}.
+d(a_m)_F\prod_{i\in U}(a_i)_F
 $$
 
-Proof: let $k,E,a,\alpha$ satisfy the hypotheses of `MQKummer`: $E$ is a number field, $a:\operatorname{Fin}k\to\mathbb Z$, $\alpha:\operatorname{Fin}k\to E$, `IsMQ a α` holds, and every nonempty finite subset $S\subseteq \operatorname{Fin}k$ has non-square product $\prod_{i\in S}a_i$ in $\mathbb Q$.
-
-First, all $a_i$ are nonzero: if $a_i=0$, then the singleton subset $\{i\}$ has product $0$, which is a square, contradicting the hypothesis. Applying `MQGalois` to the same data gives in particular that $E$ is Galois over $\mathbb Q$, that `galSign α` is multiplicative, and that `galSign α` is injective.
-
-Apply D6 with base field $\mathbb Q$ and with $T=\operatorname{Fin}k$ as the whole finite set. The `IsMQ` hypothesis says that the $\mathbb Q$-adjoin of the range of $\alpha$ is the top field, so `mqkField` for the full set is the top field. Hence D6 gives
+is a square. Since $m\notin U$, this equals
 
 $$
-\operatorname{finrank}_{\mathbb Q} E=2^k.
+d\prod_{i\in U\cup\{m\}}(a_i)_F,
 $$
 
-It also gives the square-membership statement for all elements of $E$.
+and $U\cup\{m\}\subseteq T'$. $\square$
 
-For bijectivity of `galSign α`, injectivity is already supplied by `MQGalois`. Since $E/\mathbb Q$ is Galois, the cardinality of $\operatorname{Gal}(E/\mathbb Q)$ equals the $\mathbb Q$-dimension of $E$, hence equals $2^k$. The codomain of `galSign α` is the set of functions $\operatorname{Fin}k\to\mathbb Z^\times$, whose cardinality is also $2^k$ because $\mathbb Z^\times$ has two elements. An injective map between finite sets of equal cardinality is bijective.
-
-For the square characterization, first suppose $d\in\mathbb Q$ becomes a square in $E$. Choose $r\in E$ with $r^2=\operatorname{algebraMap}(d)$. Since the full `mqkField` is the top field, the D6 square-membership statement applies to $r$ and produces $S\subseteq \operatorname{Fin}k$ such that $d\prod_{i\in S}a_i$ is a square in $\mathbb Q$. Conversely, suppose $d\prod_{i\in S}a_i=t^2$ for some $t\in\mathbb Q$. Let $P=\prod_{i\in S}\alpha_i$. Each $\alpha_i$ is nonzero because $\alpha_i^2=a_i$ and $a_i\neq 0$. Hence $P\neq 0$. Also
-
-$$
-P^2=\prod_{i\in S}\alpha_i^2
-=\operatorname{algebraMap}\Bigl(\prod_{i\in S}a_i\Bigr).
-$$
-
-Therefore
+<!-- lean: Formalism.Q3.host_not_sq -->
+**Lemma 7 (Products of negative $3\bmod4$ primes are not squares).** Let $q_0,q_1,q_2$ be primes, each congruent to $3\bmod4$, and suppose the $q_i$ are pairwise distinct. For every nonempty finite $R\subseteq\{0,1,2\}$, the rational number
 
 $$
-\left(\frac{\operatorname{algebraMap}(t)}{P}\right)^2
-=\operatorname{algebraMap}(d),
+\prod_{i\in R}(-q_i)_{\mathbb{Q}}
 $$
 
-so $d$ becomes a square in $E$. This proves all three clauses of `MQKummer`.
+is not a square in $\mathbb{Q}$.
 
-## D9. `Formalism.Q3.hostGalois_of`
-
-Assume the reference propositions `MQGalois` and `MQKummer`. Then the reference proposition `HostGalois` holds. Thus
+Proof. Suppose for contradiction that $P=\prod_{i\in R}(-q_i)_{\mathbb{Q}}$ is a square in $\mathbb{Q}$. Since $P$ is an integer, it is a square in $\mathbb{Z}$: if a rational number that is an integer is a square in $\mathbb{Q}$, then it is a square in $\mathbb{Z}$. Thus $P=t^2$ for some $t\in\mathbb{Z}$. Choose $j\in R$. Since $j\in R$, we have $q_j\mid P=t^2$. Because $q_j$ is prime and divides $t^2$, it divides $t$, hence $q_j^2\mid P$. Write
 
 $$
-\texttt{MQGalois}\longrightarrow \texttt{MQKummer}\longrightarrow \texttt{HostGalois}.
+P=(-q_j)\prod_{i\in R\setminus\{j\}}(-q_i).
 $$
 
-Proof: let $q:\operatorname{Fin}3\to\mathbb N$, assume `Hyp3 q`, let $E$ be a number field, let $\alpha:\operatorname{Fin}3\to E$, and assume `IsHost q α`, i.e. the `IsMQ` condition for the integers $-q_i$.
-
-From `Hyp3 q`, each $q_i$ is prime and hence positive, so each $a_i=-q_i$ is nonzero. Apply `MQGalois` to $k=3$, the integer sequence $a_i=-q_i$, and the same $\alpha$. This gives that $E$ is Galois over $\mathbb Q$, that `galSign α` is multiplicative, and the associated action of Galois elements on the $\alpha_i$.
-
-Next, D7 `host_not_sq` says that for every nonempty $S\subseteq \operatorname{Fin}3$, the product $\prod_{i\in S}(-q_i)$ is not a square in $\mathbb Q$. This is exactly the non-square hypothesis needed to apply `MQKummer` to the same data. Applying `MQKummer` gives
+From $q_j^2\mid P$ we get
 
 $$
-\operatorname{finrank}_{\mathbb Q}E=2^3=8
+q_j\mid \prod_{i\in R\setminus\{j\}}(-q_i).
 $$
 
-and that `galSign α` is bijective. Combining these conclusions with the Galois property and the multiplicativity of `galSign α` obtained from `MQGalois` yields exactly the four conjuncts defining `HostGalois`: $E$ is Galois over $\mathbb Q$, its $\mathbb Q$-dimension is $8$, `galSign α` is bijective, and it is multiplicative with respect to the group operations.
+Because $q_j$ is prime, it divides one factor $-q_i$ with $i\in R\setminus\{j\}$, so $q_j\mid q_i$. Both $q_j$ and $q_i$ are prime, hence $q_j=q_i$. Since $q_0,q_1,q_2$ are pairwise distinct, this gives $i=j$, contradicting $i\in R\setminus\{j\}$. Therefore $P$ is not a square. $\square$
+
+<!-- lean: Formalism.Q3.mqKummer_of -->
+**Theorem 8 (From the Galois hypothesis to the Kummer hypothesis).** Assume the Galois hypothesis: for every $k$, every number field $E$, every $a_i\in\mathbb{Z}$, and every $\alpha_i\in E$ with $\alpha_i^2=(a_i)_E$ and $E=\mathbb{Q}(\alpha_1,\dots,\alpha_k)$, if all $a_i\neq0$, then $E/\mathbb{Q}$ is Galois, every automorphism sends each $\alpha_i$ to a sign times itself, the sign map is a group homomorphism, and it is injective. Then the Kummer conclusion holds: for every $k$, every number field $E$, every $a_i\in\mathbb{Z}$, and every $\alpha_i\in E$ with $\alpha_i^2=(a_i)_E$ and $E=\mathbb{Q}(\alpha_1,\dots,\alpha_k)$, if for every nonempty finite $V\subseteq\{1,\dots,k\}$ the product $\prod_{i\in V}(a_i)_{\mathbb{Q}}$ is not a square in $\mathbb{Q}$, then $[E:\mathbb{Q}]=2^k$, the sign map is bijective, and for every $d\in\mathbb{Q}$, $(d)_E$ is a square in $E$ if and only if there exists a finite $V\subseteq\{1,\dots,k\}$ such that
+
+$$
+d\prod_{i\in V}(a_i)_{\mathbb{Q}}
+$$
+
+is a square in $\mathbb{Q}$.
+
+Proof. Let $E$, $a_i$, and $\alpha_i$ satisfy the hypotheses of the Kummer conclusion. First, all $a_i\neq0$: if $a_i=0$, then the singleton product for $\{i\}$ is $0$, which is a square, contradicting the hypothesis. Thus the Galois hypothesis applies. It gives that $E/\mathbb{Q}$ is Galois and that the sign map is injective. It also gives the sign action and multiplicativity.
+
+Apply Lemma 6 with $F=\mathbb{Q}$ and $T=\{1,\dots,k\}$. Its hypotheses are satisfied by $\alpha_i^2=(a_i)_E$ and the non-square condition. Lemma 6 gives
+
+$$
+[K_{\{1,\dots,k\}}:\mathbb{Q}]=2^k
+$$
+
+and the square relation for $K_{\{1,\dots,k\}}$. Since the $\alpha_i$ generate $E$ over $\mathbb{Q}$, we have $K_{\{1,\dots,k\}}=E$. Hence $[E:\mathbb{Q}]=2^k$.
+
+For the square criterion, first suppose that $(d)_E=y^2$ for some $y\in E$. Since $E=K_{\{1,\dots,k\}}$, Lemma 6 gives $V\subseteq\{1,\dots,k\}$ such that $d\prod_{i\in V}(a_i)_{\mathbb{Q}}$ is a square in $\mathbb{Q}$. Conversely, suppose that
+
+$$
+d\prod_{i\in V}(a_i)_{\mathbb{Q}}=t^2
+$$
+
+in $\mathbb{Q}$. Put $P=\prod_{i\in V}\alpha_i$. Since all $a_i\neq0$, each $\alpha_i\neq0$, so $P\neq0$. In $E$,
+
+$$
+P^2=\prod_{i\in V}\alpha_i^2=\prod_{i\in V}(a_i)_E.
+$$
+
+Applying the embedding $\mathbb{Q}\hookrightarrow E$ to the displayed square relation gives
+
+$$
+(d)_E P^2=(t)_E^2.
+$$
+
+Therefore $((t)_E/P)^2=(d)_E$, so $(d)_E$ is a square in $E$.
+
+Finally, the sign map is injective by the Galois hypothesis. Since $E/\mathbb{Q}$ is finite Galois, its automorphism group has cardinality $[E:\mathbb{Q}]=2^k$. The target $\{ \pm1\}^k$ also has cardinality $2^k$. An injective map between finite sets of the same cardinality is bijective. Thus the sign map is bijective. $\square$
+
+<!-- lean: Formalism.Q3.hostGalois_of -->
+**Theorem 9 (From Galois and Kummer to the host statement).** Assume the Galois hypothesis and the Kummer conclusion of Theorem 8. Let $q_0,q_1,q_2$ be primes congruent to $3\bmod4$, and suppose they are pairwise distinct. For every number field $E$ and every $\alpha_0,\alpha_1,\alpha_2\in E$ with
+
+$$
+\alpha_i^2=(-q_i)_E
+$$
+
+and $E=\mathbb{Q}(\alpha_0,\alpha_1,\alpha_2)$, the extension $E/\mathbb{Q}$ is Galois, $[E:\mathbb{Q}]=8$, the sign map is bijective, and it is a group homomorphism: for all $\sigma,\tau\in\mathrm{Gal}(E/\mathbb{Q})$,
+
+$$
+\varepsilon(\sigma\tau)=\varepsilon(\sigma)\varepsilon(\tau),
+$$
+
+where the product on the left is the group law of $\mathrm{Gal}(E/\mathbb{Q})$.
+
+Proof. Set $a_i=-q_i$. Since each $q_i$ is prime, $a_i\neq0$, so the Galois hypothesis applies to $E$, $a_i$, and $\alpha_i$. It gives that $E/\mathbb{Q}$ is Galois and that the sign map is a group homomorphism.
+
+To apply the Kummer conclusion, we need the non-square condition for the integers $a_i=-q_i$. For every nonempty finite $R\subseteq\{0,1,2\}$, Lemma 7 gives that
+
+$$
+\prod_{i\in R}(-q_i)_{\mathbb{Q}}
+$$
+
+is not a square in $\mathbb{Q}$. Thus the Kummer conclusion applies with $k=3$. It gives
+
+$$
+[E:\mathbb{Q}]=2^3=8
+$$
+
+and that the sign map is bijective. Combining this with the multiplicativity obtained from the Galois hypothesis yields the host statement. $\square$

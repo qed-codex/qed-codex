@@ -1,84 +1,23 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/UnitaryExistence/ImportsBis.lean"
-declarations: ["GlobalTheory.IntegralOpen.isOpen_integral"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "853218a859353976bdfffc4a04b34657f48ca440c505a2ef397b093b6f3e93b7", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is contained in the namespace `GlobalTheory.IntegralOpen` and opens the namespaces `IsDedekindDomain` and `NumberField`. There are no global variables, no notation declarations, and no definitions in the module. The only declaration is a theorem.
+The main result is that the integral finite adeles form an open subset of the finite adele ring of a number field. The central idea is that the finite adele ring is the restricted product of the local completions with respect to the local integer rings, and each of those local integer rings is open in its local field.
 
-For D1, the parameter $F$ is a type in `Type` (not a universe-polymorphic type), equipped with a field structure and a number field structure, in that order. Thus $F$ is a number field for the purposes of this theorem. No noncomputability assumptions are involved.
+Let $F$ be a number field. For each height-one prime $v$ of the ring of integers $\mathcal O_F$ — equivalently, each finite place of $F$ — let $F_v$ be the $v$-adic completion and let $\mathcal O_v$ be the corresponding adic completion of the integers, that is, the valuation ring of $F_v$. The finite adele ring $\mathbb A_F^{\mathrm{fin}}$ is the restricted product of the local fields $F_v$ with respect to the local integer rings $\mathcal O_v$: its elements are tuples $(a_v)_v$ with $a_v\in F_v$ and $a_v\in\mathcal O_v$ for all but finitely many $v$, equipped with the restricted-product topology.
 
-For $v : \operatorname{HeightOneSpectrum}(\operatorname{RingOfIntegers} F)$, we write
+<!-- lean: GlobalTheory.IntegralOpen.isOpen_integral -->
+**Theorem 1 (Openness of the integral finite adeles).** In the finite adele ring of a number field $F$, the set of integral finite adeles
+$$ \mathbb A_{F,\mathrm{int}}^{\mathrm{fin}} = \{\, a\in\mathbb A_F^{\mathrm{fin}} : a_v\in\mathcal O_v \text{ for every height-one prime } v \,\} $$
+is open.
 
-$$
-F_v = \operatorname{HeightOneSpectrum.adicCompletion} F v
-$$
-
-for the adic completion at $v$, and
-
-$$
-\mathcal O_v = \operatorname{HeightOneSpectrum.adicCompletionIntegers} F v \subseteq F_v
-$$
-
-for the corresponding adic completion integers, viewed as a subset of $F_v$. The finite adele ring is
-
-$$
-\mathbb A_{F,f} = \operatorname{FiniteAdeleRing}(\operatorname{RingOfIntegers} F, F).
-$$
-
-It has its restricted product topology, and there is a canonical component map from $\mathbb A_{F,f}$ to the dependent product of the $F_v$. For $a \in \mathbb A_{F,f}$, we write $a_v$ for the $v$-component of its image in $F_v$.
-
-## D1. `GlobalTheory.IntegralOpen.isOpen_integral`
-
-Let $F$ be a type in `Type` with `[Field F]` and `[NumberField F]`. Then the subset of the finite adele ring
-
-$$
-\mathbb A_{F,f}
-=
-\operatorname{FiniteAdeleRing}(\operatorname{RingOfIntegers} F, F)
-$$
-
-defined by
-
-$$
-S
-=
-\left\{
-a \in \mathbb A_{F,f}
-\;\middle|\;
-\forall v : \operatorname{HeightOneSpectrum}(\operatorname{RingOfIntegers} F),\ 
-a_v \in \operatorname{HeightOneSpectrum.adicCompletionIntegers} F v
-\right\}
-$$
-
-is open in the restricted product topology on $\mathbb A_{F,f}$.
-
-The proof applies the restricted-product openness criterion
-`RestrictedProduct.isOpen_forall_mem`. It uses index type
-
-$$
-\operatorname{HeightOneSpectrum}(\operatorname{RingOfIntegers} F),
-$$
-
-factor types
-
-$$
-R_v = \operatorname{HeightOneSpectrum.adicCompletion} F v,
-$$
-
-and subsets
-
-$$
-A_v = \operatorname{HeightOneSpectrum.adicCompletionIntegers} F v \subseteq R_v.
-$$
-
-For each $v$, the set $A_v$ is open in $R_v$; this is supplied by
-`Valued.isOpen_valuationSubring`, applied to the valuation subring of the adic completion. The restricted-product criterion then states that the set of restricted-product elements all of whose components lie in the corresponding open subsets $A_v$ is open. This set is exactly $S$, so the theorem follows.
+**Proof.** For each height-one prime $v$, the local integer ring $\mathcal O_v$ is the valuation subring of the nonarchimedean local field $F_v$, hence is open in $F_v$. By the definition of the restricted-product topology, a product of open subsets of the local fields is open whenever the chosen subset equals the distinguished local integer ring in all but finitely many coordinates. Choosing $\mathcal O_v$ as the open subset in every coordinate satisfies this condition vacuously, so $\prod_v \mathcal O_v$ is open in $\mathbb A_F^{\mathrm{fin}}$. This product is precisely the set of restricted tuples all of whose components lie in $\mathcal O_v$, namely the integral finite adeles. Therefore the integral finite adeles are open. The number-field assumption supplies the ring of integers and its height-one primes, while the local openness statement uses the nonarchimedean local field structure of each completion. $\square$

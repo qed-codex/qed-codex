@@ -1,173 +1,174 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/FlagMeasures/CardProperSubfieldElementsLt.lean"
-declarations: ["GlobalTheory.GLm.SubfieldCount.five_mul_le", "GlobalTheory.GLm.SubfieldCount.natDegree_dvd_iff", "GlobalTheory.GLm.card_proper_subfield_elements_lt"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "f606d6252fe2189b8abc07decdff77bd87488ab39a05258a9719193efbe08979", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 5, "undecided": 0, "verified": 3, "wrong": 2}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module works entirely over ordinary types in `Type`; there are no universe-polymorphic variables. All numerical parameters are natural numbers. The notation $\sum_{e\in \mathrm{range}\,m}$ means the finite sum over $e=0,\dots,m-1$. Natural-number subtraction is truncated, but in the displayed inequalities the subtracted terms are positive under the stated hypotheses. The scoped classical setup is in force, and no noncomputable definitions are introduced.
-
-The first four declarations live in the namespace `GlobalTheory.GLm.SubfieldCount`. The last declaration lives in `GlobalTheory.GLm`, with `GlobalTheory.GLm.SubfieldCount` opened. The symbol `Fbar g` is the reference abbreviation for the algebraic closure of `ZMod g`, used under the assumption that $g$ is prime.
-
-## D1. `GlobalTheory.GLm.SubfieldCount.sum_bound`
-
-For every natural number $g$ with $5\le g$ and every natural number $m$,
+Let $g\ge 5$ be an integer. When $g$ is prime, let $\mathbb F_g$ be the finite field with $g$ elements, let $E_g$ be its algebraic closure, and for $z\in E_g$ write $p_z$ for the minimal polynomial of $z$ over $\mathbb F_g$. The main result bounds the set
 
 $$
-4\left(\sum_{e=0}^{m-1}\bigl(g^{e+1}-1\bigr)\right)+4m+5
-\le 5g^m .
+Z_d=\{\,z\in E_g:\ z\ne0,\ z^{g^d}=z,\ \deg p_z\ne d\,\}
 $$
 
-Here $g$ is implicit, while the hypothesis $5\le g$ and the parameter $m$ are explicit.
+for prime $g\ge5$ and $d>0$, proving
 
-Proof: by induction on $m$. For $m=0$, the sum is empty and the inequality reduces to $5\le 5$. For the successor step, rewrite the sum over $0,\dots,m$ as the sum over $0,\dots,m-1$ plus the term $g^{m+1}-1$. Use positivity of $g^{m+1}$ and the inequality $5g^m\le g^{m+1}$, which follows from $g\ge5$ by rewriting $g^{m+1}=g^m g$. Combining these with the induction hypothesis by natural-number arithmetic gives the claim.
+$$
+2d\,|Z_d|<g^d-1.
+$$
 
-## D2. `GlobalTheory.GLm.SubfieldCount.five_mul_le`
+Equivalently, the nonzero elements of the subfield of order $g^d$ that lie in proper subfields have cardinal less than $(g^d-1)/(2d)$. The central idea is to count such elements among roots of unity of orders $g^r-1$, where $r$ runs over $1\le r\le \lfloor d/2\rfloor$ (covering all proper divisors of $d$), and then apply elementary arithmetic estimates together with the finite-field criterion for divisibility of minimal-polynomial degrees.
 
-For every natural number $g$ with $5\le g$ and every natural number $m$,
+For fixed $g$, define
+
+$$
+A_t=\sum_{e=0}^{t-1}\bigl(g^{e+1}-1\bigr),
+$$
+
+with the empty sum when $t=0$.
+
+<!-- lean: GlobalTheory.GLm.SubfieldCount.sum_bound -->
+**Lemma 1 (Summation bound).** If $g\ge5$ and $m\ge0$, then
+
+$$
+4A_m+4m+5\le 5g^m.
+$$
+
+**Proof.** For $m=0$, both sides equal $5$. If the inequality holds for $m$, then
+
+$$
+A_{m+1}=A_m+g^{m+1}-1,
+$$
+
+so
+
+$$
+4A_{m+1}+4(m+1)+5
+=(4A_m+4m+5)+4g^{m+1}.
+$$
+
+By induction this is at most $5g^m+4g^{m+1}$. Since $g\ge5$, we have $5g^m\le g^{m+1}$, hence the expression is at most $5g^{m+1}$. $\square$
+
+<!-- lean: GlobalTheory.GLm.SubfieldCount.five_mul_le -->
+**Lemma 2 (Linear growth).** If $g\ge5$ and $m\ge0$, then
 
 $$
 5(m+1)\le g^{m+1}.
 $$
 
-Here $g$ is implicit, while the hypothesis $5\le g$ and the parameter $m$ are explicit.
-
-Proof: by induction on $m$. The base case $m=0$ is exactly $5\le g$. In the successor step, from $g\ge5$ one gets
+**Proof.** For $m=0$, this is $5\le g$. If $5(m+1)\le g^{m+1}$, then
 
 $$
-g^{m+1}\cdot 5\le g^{m+1}\cdot g=g^{m+2},
+5(m+2)=5(m+1)+5\le g^{m+1}+5.
 $$
 
-using the power recurrence. Combining this with the induction hypothesis by elementary arithmetic yields $5((m+1)+1)\le g^{(m+1)+1}$.
+Since $g^{m+1}\ge5$, we have $g^{m+1}+5\le5g^{m+1}$, and since $g\ge5$, we have $5g^{m+1}\le g^{m+2}$. Thus $5(m+2)\le g^{m+2}$. $\square$
 
-## D3. `GlobalTheory.GLm.SubfieldCount.num_bound`
-
-For every natural number $g$ with $5\le g$, and every natural number $d$ with $0<d$,
+*Lemma 3 (Key estimate).* For every $m\ge0$,
 
 $$
-2d\left(\sum_{e=0}^{\lfloor d/2\rfloor-1}\bigl(g^{e+1}-1\bigr)\right)
-< g^d-1 .
+4(m+1)A_{m+1}+1<g^{2(m+1)}.
 $$
 
-Here $g$ is implicit, the hypothesis $5\le g$ is explicit, $d$ is implicit, and the hypothesis $0<d$ is explicit.
-
-Proof: first prove the auxiliary estimate that for every natural number $m$,
+**Proof.** Put $u=g^{m+1}$. Lemma 1 with $m+1$ gives
 
 $$
-4(m+1)\left(\sum_{e=0}^{m}\bigl(g^{e+1}-1\bigr)\right)+1
-< g^{2(m+1)}.
+4A_{m+1}+4(m+1)+5\le5u,
 $$
 
-This follows from D1, `GlobalTheory.GLm.SubfieldCount.sum_bound`, applied to $m+1$, together with D2, `GlobalTheory.GLm.SubfieldCount.five_mul_le`, applied to $m$. After multiplying the first inequality by $m+1$ and the second by $g^{m+1}$, elementary nonlinear arithmetic gives the auxiliary bound.
-
-Now split according to the parity of $d$.
-
-If $d=2(m+1)$ is even, then $d/2=m+1$. The auxiliary estimate directly gives
+and Lemma 2 gives $5(m+1)\le u$. Multiplying the first inequality by $m+1$ and using $5u(m+1)\le u^2$, we obtain
 
 $$
-4(m+1)\sum_{e=0}^{m}(g^{e+1}-1)<g^{2(m+1)}-1,
+4(m+1)A_{m+1}+4(m+1)^2+5(m+1)\le u^2.
 $$
 
-which is the desired inequality because $2d=4(m+1)$ and $d=2(m+1)$.
-
-If $d=2(m+1)+1$ is odd, then $d/2=m+1$. The case $m=0$ is immediate since the sum is empty and $g\ge5$. For $m\ge0$, put
+Since $4(m+1)^2+5(m+1)>1$, this implies
 
 $$
-T=\sum_{e=0}^{m}(g^{e+1}-1),\qquad x=g^{2(m+1)}.
+4(m+1)A_{m+1}+1<u^2=g^{2(m+1)}.
 $$
 
-The auxiliary estimate gives $4(m+1)T+1<x$, hence $T<x$. Since $g\ge5$, one has $x+2T<gx$. Therefore
+$\square$
+
+<!-- lean: GlobalTheory.GLm.SubfieldCount.num_bound -->
+**Lemma 4 (Root-count bound).** If $g\ge5$ and $d>0$, then
 
 $$
-(2d)T+1=(4(m+1)+2)T+1<x+2T<gx=g^{2(m+1)+1}=g^d,
+2d\,A_{\lfloor d/2\rfloor}<g^d-1.
 $$
 
-so $(2d)T<g^d-1$, as required.
-
-## D4. `GlobalTheory.GLm.SubfieldCount.natDegree_dvd_iff`
-
-Let $g$ be a natural number with a typeclass assumption that $g$ is prime. For every element $z$ of $Fbar g$ and every natural number $n$,
+**Proof.** If $d=2(m+1)$ is even, then $\lfloor d/2\rfloor=m+1$. Lemma 3 gives
 
 $$
-(\operatorname{minpoly}_{\mathrm{ZMod}\,g} z).\mathrm{natDegree}\mid n
+4(m+1)A_{m+1}+1<g^{2(m+1)}=g^d.
+$$
+
+Since $2dA_{\lfloor d/2\rfloor}=4(m+1)A_{m+1}$, the desired inequality follows.
+
+If $d=1$, then $A_{\lfloor d/2\rfloor}=A_0=0$, and $0<g-1$. If $d=2(m+1)+1$ is odd with $m\ge0$, put $v=g^{2(m+1)}$. Lemma 3 gives $4(m+1)A_{m+1}+1<v$, and in particular $A_{m+1}<v/4$. Hence
+
+$$
+(4(m+1)+2)A_{m+1}+1
+< v+\frac v2
+<5v
+\le gv
+=g^d,
+$$
+
+where $g\ge5$ is used in the last comparison. Since $2dA_{\lfloor d/2\rfloor}=(4(m+1)+2)A_{m+1}$, this gives $2dA_{\lfloor d/2\rfloor}<g^d-1$. $\square$
+
+<!-- lean: GlobalTheory.GLm.SubfieldCount.natDegree_dvd_iff -->
+**Lemma 5 (Minimal-polynomial degree criterion).** Let $g$ be prime, let $z\in E_g$, and let $n\ge0$. Then
+
+$$
+\deg p_z\mid n
 \quad\Longleftrightarrow\quad
-z^{g^n}=z .
+z^{g^n}=z.
 $$
 
-Here $g$ is implicit, the primality assumption is a typeclass assumption, and $z$ and $n$ are explicit.
+**Proof.** Since $z$ is algebraic over $\mathbb F_g$, its minimal polynomial $p_z$ is irreducible. The standard finite-field criterion states that for an irreducible polynomial $p$ over the finite field $\mathbb F_g$, one has $p\mid X^{g^n}-X$ if and only if $\deg p\mid n$. Applying this to $p_z$, the divisibility $p_z\mid X^{g^n}-X$ is equivalent to $z^{g^n}-z=0$, because $p_z$ is the minimal polynomial of $z$. Therefore $\deg p_z\mid n$ if and only if $z^{g^n}=z$. $\square$
 
-Proof: first note that $z$ is integral over `ZMod g`, because it lies in an algebraic closure. Let $h_x$ be this integrality fact. Apply the theorem
-`(minpoly.irreducible h_x).natDegree_dvd_iff_dvd_X_pow_card_pow_sub_X`
-to rewrite the divisibility of the natural degree of the minimal polynomial by $n$ as divisibility of the minimal polynomial into $X^{|ZMod g|^n}-X$. Then apply `minpoly.dvd_iff` to rewrite that divisibility as the assertion that $z^{|ZMod g|^n}-z=0$. Finally use `Nat.card_zmod` to identify $|ZMod g|$ with $g$, and simplify $z^{g^n}-z=0$ to $z^{g^n}=z$.
-
-## D5. `GlobalTheory.GLm.card_proper_subfield_elements_lt`
-
-For every natural number $g$ with a typeclass assumption that $g$ is prime, and every natural number $d$, if $5\le g$ and $0<d$, then
+<!-- lean: GlobalTheory.GLm.card_proper_subfield_elements_lt -->
+**Theorem (Main cardinal bound).** Let $g$ be prime with $g\ge5$, and let $d>0$. Then
 
 $$
-2d\cdot
-\#\left\{
-z\in Fbar g \;\middle|\;
-z\ne0,\quad z^{g^d}=z,\quad
-(\operatorname{minpoly}_{\mathrm{ZMod}\,g} z).\mathrm{natDegree}\ne d
-\right\}
-<g^d-1 .
+2d\,|Z_d|<g^d-1.
 $$
 
-The statement is a universal quantified theorem: $g$ is explicit in the forall, the primality condition is a typeclass assumption, $d$ is explicit, and the two inequalities $5\le g$ and $0<d$ are explicit hypotheses. The cardinality is `Nat.card` of the indicated subtype of $Fbar g$.
-
-Proof: let
+**Proof.** For $e\ge0$, set
 
 $$
-S=\left\{z\in Fbar g\mid z\ne0,\ z^{g^d}=z,\ 
-(\operatorname{minpoly}_{\mathrm{ZMod}\,g} z).\mathrm{natDegree}\ne d\right\}.
+R_e=\{\,z\in E_g:\ z^{g^{e+1}-1}=1\,\},
 $$
 
-It suffices, by D3, `GlobalTheory.GLm.SubfieldCount.num_bound`, to prove
+and define
 
 $$
-\#S\le
-\sum_{e=0}^{\lfloor d/2\rfloor-1}\bigl(g^{e+1}-1\bigr).
+S_d=\bigcup_{e=0}^{\lfloor d/2\rfloor-1}R_e.
 $$
 
-Define the finite set
+We first show that $Z_d\subseteq S_d$. Take $z\in Z_d$, and put $r=\deg p_z$. By Lemma 5 with $n=d$, the condition $z^{g^d}=z$ gives $r\mid d$. Since $z$ is algebraic over $\mathbb F_g$, its minimal polynomial $p_z$ has positive degree, so $r>0$. Because $r\ne d$, we may write $d=kr$ with $k\ge2$; here $d>0$ is used. Hence $2r\le d$, so $r\le\lfloor d/2\rfloor$. Set $e=r-1$. Then $e<\lfloor d/2\rfloor$. Lemma 5 with $n=r$, using $r\mid r$, gives $z^{g^r}=z$. Since $z\ne0$ and $g^r>1$, this implies $z^{g^r-1}=1$, so $z\in R_e\subseteq S_d$. Thus $Z_d\subseteq S_d$.
+
+For each $e$, the set $R_e$ consists of roots of the polynomial $X^{g^{e+1}-1}-1$, whose degree is $g^{e+1}-1$. Therefore $|R_e|\le g^{e+1}-1$. Hence
 
 $$
-F=\bigcup_{0\le e<d/2}\{x\in Fbar g\mid x^{g^{e+1}-1}=1\},
+|Z_d|\le |S_d|
+\le \sum_{e=0}^{\lfloor d/2\rfloor-1}\bigl(g^{e+1}-1\bigr)
+=A_{\lfloor d/2\rfloor}.
 $$
 
-where each inner set is the set of roots of $X^{g^{e+1}-1}-1$ in $Fbar g$. We show $S\subseteq F$. Take $z\in S$. Since $z$ is integral over `ZMod g`, its minimal polynomial has positive degree. From D4, applied with $n$ equal to the degree of the minimal polynomial, one obtains
+Multiplying by $2d$ and applying Lemma 4 yields
 
 $$
-z^{g^{\deg(\operatorname{minpoly} z)}}=z.
+2d\,|Z_d|
+\le 2d\,A_{\lfloor d/2\rfloor}
+<g^d-1.
 $$
 
-Also, because $z^{g^d}=z$, D4 applied to $d$ shows that $\deg(\operatorname{minpoly} z)$ divides $d$. Write $\deg(\operatorname{minpoly} z)=e+1$ with $e\ge0$. Since the degree is not equal to $d$, and since $d>0$, the divisor relation forces $2(e+1)\le d$, hence $e<d/2$. The equality
-
-$$
-z^{g^{e+1}}=z
-$$
-
-and $z\ne0$ imply, by cancelling $z$,
-
-$$
-z^{g^{e+1}-1}=1.
-$$
-
-Thus $z\in F$.
-
-Now compare cardinalities. The cardinality of $S$ is its set-cardinality, and $S\subseteq F$ gives $\#S\le \#F$. The cardinality of the finite union $F$ is at most the sum of the cardinalities of the sets being unioned. For each $e$, the set of solutions of $x^{g^{e+1}-1}=1$ has cardinality at most $g^{e+1}-1$, using the standard bound for the number of roots of $X^{N}-1$. Therefore
-
-$$
-\#S\le
-\sum_{e=0}^{\lfloor d/2\rfloor-1}\bigl(g^{e+1}-1\bigr).
-$$
-
-Multiplying by $2d$ and applying D3 gives the claimed strict inequality.
+This proves the theorem. $\square$

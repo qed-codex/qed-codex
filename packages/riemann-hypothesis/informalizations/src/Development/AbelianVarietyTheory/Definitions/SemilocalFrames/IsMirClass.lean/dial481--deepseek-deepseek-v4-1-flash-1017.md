@@ -1,358 +1,270 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Definitions/SemilocalFrames/IsMirClass.lean"
-declarations: ["GlobalTheory.GLm.InMir", "GlobalTheory.GLm.IsMirClass", "GlobalTheory.GLm.InR", "GlobalTheory.GLm.supFrom", "GlobalTheory.GLm.diag1", "GlobalTheory.GLm.tail", "GlobalTheory.GLm.indR", "GlobalTheory.GLm.indV", "GlobalTheory.GLm.InPat", "GlobalTheory.GLm.sumAt", "GlobalTheory.GLm.ePat", "GlobalTheory.GLm.IsW", "GlobalTheory.GLm.phI", "GlobalTheory.GLm.eeI", "GlobalTheory.GLm.pm", "GlobalTheory.GLm.sigI", "GlobalTheory.GLm.wI", "GlobalTheory.GLm.mean", "GlobalTheory.GLm.inMir_one"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "c6cab81dadcf2d27a92a6b0ed19f289407aa92966121107fa7884581397ce743", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 19, "undecided": 0, "verified": 19, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a noncomputable section in the namespace `GlobalTheory.GLm`. It opens `Formalism.MainNotions.ArithmeticCylinders` and `GlobalTheory.GLq`, and uses scoped `Classical`.
+Fix a prime $p$, and let $\mathbb F=\mathbb Z/p\mathbb Z$. Throughout, natural-number subtraction is truncated, so $a-b=\max(a-b,0)$, and in $\mathbb C$ we use the convention $0^{-1}=0$. For each natural number $n$, let $M_n$ be the algebra of $n\times n$ matrices over $\mathbb F$, and let $G_n=\mathrm{GL}_n(\mathbb F)$. We write $[U]$ for the underlying matrix of $U\in G_n$, and we identify $U$ with $[U]$ when a matrix operation is applied. Let $I_n$ be the identity matrix, and write $\delta_{ij}$ for the Kronecker delta. All sums below are finite sums, and cardinalities are regarded as complex numbers when used as normalization factors.
 
-Throughout, unless a declaration binds its own copy, there is an implicit ambient variable $g:\mathbb N$ with an instance assumption `[Fact g.Prime]`, i.e. $g$ is prime. Declarations D11, D15, and D17 bind $g$ explicitly with the same prime assumption; D16 and D18 do not use $g$.
-
-I write $G_{g,n}$ for `GlobalTheory.GLq.Gn g n` and $M_{g,n}$ for `GlobalTheory.GLq.Mt g n`. Thus $G_{g,n}$ is the group of invertible $n\times n$ matrices over $\mathbb Z/g\mathbb Z$, and $M_{g,n}$ is the type of all $n\times n$ matrices over $\mathbb Z/g\mathbb Z$. When a group element is passed to a matrix operation, its underlying matrix is used. The imported operations `toG`, `entN`, `tl`, `br`, `InPar`, `IsUniUp`, `eDat`, and the additive-character type `AddChar` are used with the meanings supplied in the reference material. The identity matrix in $M_{g,n}$ is denoted $1_{M_{g,n}}$, and the identity group element in $G_{g,n}$ is denoted $1_{G_{g,n}}$.
-
-All types appearing as $G_{g,n}$, $M_{g,n}$, or `MonoidAlgebra ℂ (G_{g,n})` lie in Lean’s `Type` (universe $0$). In D18 the type $G$ is explicitly required to lie in `Type` with a `Fintype` instance.
-
-## D1. `GlobalTheory.GLm.InMir`
-
-This uses the ambient prime $g$. The parameter $n:\mathbb N$ is implicit, and the parameter $M:M_{g,n}$ is explicit. It defines a proposition `InMir M`: for every pair of indices $i,j:\operatorname{Fin} n$, if $(i:\mathbb N)+1=n$, then
+For a matrix $X\in M_n$ and natural numbers $a,b$, define the extended entry
 
 $$
-M_{ij}=(1_{M_{g,n}})_{ij}.
+E(X,a,b)=
+\begin{cases}
+X_{ab},& a<n\ \text{and}\ b<n,\\
+0,&\text{otherwise}.
+\end{cases}
 $$
 
-Thus, when $n>0$, the row whose index is $n-1$ must agree with the corresponding row of the identity matrix; when $n=0$, the condition is vacuous.
-
-## D2. `GlobalTheory.GLm.IsMirClass`
-
-This uses the ambient prime $g$. The parameter $n:\mathbb N$ is implicit, and the parameter $F:G_{g,n}\to\mathbb C$ is explicit. It defines a proposition `IsMirClass F`: for all $p,x:G_{g,n}$, if both underlying matrices satisfy `InMir`, then
+For natural $r$, the $r\times r$ truncation $T_r(X)$ has entries
 
 $$
-F(p\,x\,p^{-1})=F(x).
+(T_r(X))_{ij}=E(X,i,j)\qquad (0\le i,j<r),
 $$
 
-Here the product and inverse are the group operations in $G_{g,n}$.
-
-## D3. `GlobalTheory.GLm.InR`
-
-This uses the ambient prime $g$. The parameter $i:\mathbb N$ is explicit, $n:\mathbb N$ is implicit, and $M:M_{g,n}$ is explicit. It defines a proposition `InR i M` as the conjunction
+and for natural $r,d$, the $d\times d$ submatrix $B_{r,d}(X)$ beginning at row and column $r$ has entries
 
 $$
-\mathrm{InPar}(i,M)\ \land\ \mathrm{IsUniUp}\bigl(\mathrm{br}(i,n-i,M)\bigr).
+(B_{r,d}(X))_{ij}=E(X,r+i,r+j)\qquad (0\le i,j<d).
 $$
 
-Here $n-i$ is natural-number subtraction, and `br i (n-i) M` is the imported lower-right block of size $n-i$ beginning at index $i$. The imported predicates are used exactly as in the reference material.
-
-## D4. `GlobalTheory.GLm.supFrom`
-
-This uses the ambient prime $g$. The parameter $i:\mathbb N$ is explicit, $n:\mathbb N$ is implicit, and $M:M_{g,n}$ is explicit. It defines an element of $\mathbb Z/g\mathbb Z$ by
+<!-- lean: GlobalTheory.GLm.InR -->
+We say that $X$ satisfies the parabolic lower-left vanishing condition $\mathcal P_r(X)$ if $X_{ij}=0$ whenever $j<r\le i$. We say that a square matrix $Y$ is upper unitriangular, written $\mathcal U(Y)$, if $Y_{ij}=0$ for $j<i$ and $Y_{ii}=1$. For $X\in M_n$, define the condition
 
 $$
-\mathrm{supFrom}(i,M)
+\mathcal R_r(X)\iff \mathcal P_r(X)\ \text{and}\ \mathcal U\bigl(B_{r,n-r}(X)\bigr),
+$$
+
+where $n-r$ is natural subtraction. Thus, when $r\le n$, the matrix has block form
+
+$$
+X=\begin{pmatrix} A & C\\ 0 & U\end{pmatrix},
+$$
+
+where $U$ is upper unitriangular; the top-left block $A$ is otherwise unrestricted.
+
+For every natural $k$ and every $k\times k$ matrix $A$, let $\Gamma(A)\in G_k$ be the group element represented by $A$ when $A$ is invertible, and let $\Gamma(A)$ be the identity element when $A$ is not invertible.
+
+Let $\chi:\mathbb F\to\mathbb C^\times$ be an additive character. For a predicate $P$ on $M_N$ and a map $\phi:M_N\to\mathbb F$, define the group-algebra element
+
+$$
+\mathcal E_N(P,\phi,\chi)
 =
-\sum_{j\in \mathrm{Ico}(i,n-1)} \mathrm{entN}(M,j,j+1).
+\frac{1}{|\Sigma|}
+\sum_{U\in\Sigma}\chi(\phi([U]))^{-1}U,
+\qquad
+\Sigma=\{U\in G_N:P([U])\},
 $$
 
-Thus it is the sum of the superdiagonal entries $M_{j,j+1}$ for natural $j$ with $i\le j<n-1$, with the natural-number predecessor $n-1$ and the convention that out-of-range entries from `entN` are zero.
+in the complex group algebra $\mathbb C[G_N]$.
 
-## D5. `GlobalTheory.GLm.diag1`
-
-This uses the ambient prime $g$. The parameter $k:\mathbb N$ is implicit, $h:G_{g,k}$ is explicit, and $n:\mathbb N$ is explicit. It defines an element
-
-$$
-\mathrm{diag1}(h,n):G_{g,n}.
-$$
-
-First form the matrix $A:M_{g,n}$ by
+<!-- lean: GlobalTheory.GLm.InMir -->
+<!-- lean: GlobalTheory.GLm.IsMirClass -->
+The last-row condition on $X\in M_n$, denoted $\mathcal M(X)$, is
 
 $$
+\mathcal M(X)\iff
+\forall i,j\in\{0,\dots,n-1\},\quad
+i+1=n\implies X_{ij}=\delta_{ij}.
+$$
+
+For $n>0$, this says equivalently that the last row of $X$ is $(0,\dots,0,1)$. For a function $\lambda:G_n\to\mathbb C$, say that $\lambda$ belongs to the mirabolic-invariant class if
+
+$$
+\mathcal M(P)\ \text{and}\ \mathcal M(X)
+\implies
+\lambda(PXP^{-1})=\lambda(X)
+$$
+
+for all $P,X\in G_n$.
+
+<!-- lean: GlobalTheory.GLm.supFrom -->
+<!-- lean: GlobalTheory.GLm.diag1 -->
+For $X\in M_n$, define the superdiagonal sum
+
+$$
+\operatorname{sup}_r(X)=\sum_{\substack{j\in\mathbb N\\ r\le j<n-1}}E(X,j,j+1),
+$$
+
+an element of $\mathbb F$. For $h\in G_k$, define the block-diagonal embedding $D_{k,n}(h)\in G_n$ by
+
+$$
+D_{k,n}(h)=\Gamma(A),\qquad
 A_{ij}=
 \begin{cases}
-\mathrm{entN}(h,i,j), & (i:\mathbb N)<k \text{ and } (j:\mathbb N)<k,\\
-(1_{M_{g,n}})_{ij}, & \text{otherwise}.
+E([h],i,j),& i<k\ \text{and}\ j<k,\\
+\delta_{ij},&\text{otherwise},
 \end{cases}
 $$
 
-Then `diag1 h n` is the imported operation `toG` applied to this matrix $A$. In other words, it inserts the $k\times k$ matrix $h$ into the upper-left block and fills the remaining entries with the identity matrix, then converts the resulting matrix to a group element by `toG`.
+for $0\le i,j<n$. When $n\ge k$, this is the block-diagonal matrix $\operatorname{diag}(h,I_{n-k})$.
 
-## D6. `GlobalTheory.GLm.tail`
-
-This uses the ambient prime $g$. The parameters $\psi_0:\mathrm{AddChar}(\mathbb Z/g\mathbb Z,\mathbb C)$ and $m:\mathbb N$ are explicit, $n:\mathbb N$ is implicit, and $F:G_{g,n}\to\mathbb C$ is explicit. It defines a function
-
-$$
-\mathrm{tail}(\psi_0,m,F):G_{g,m}\to\mathbb C.
-$$
-
-For $p:G_{g,m}$,
+<!-- lean: GlobalTheory.GLm.tail -->
+For a function $f:G_n\to\mathbb C$, define the tail operator $\operatorname{Tail}_{\chi,m}(f):G_m\to\mathbb C$ by
 
 $$
-\mathrm{tail}(\psi_0,m,F)(p)
+\operatorname{Tail}_{\chi,m}(f)(U)
 =
-C^{-1}
-\sum_{x:G_{g,n}}
+\frac{1}{p^{\,m(n-m)+\frac{(n-m)((n-m)-1)}2}}
+\sum_{X\in G_n}
 \begin{cases}
-F(x)\cdot \bigl(\psi_0(\mathrm{supFrom}(m-1,x))\bigr)^{-1},
-& \text{if } \mathrm{InR}(m,x)\text{ and }\mathrm{tl}(m,x)=p,\\
-0, & \text{otherwise},
+f(X)\,\chi\!\left(\operatorname{sup}_{m-1}(X)\right)^{-1},
+& \mathcal R_m(X)\ \text{and}\ T_m(X)=[U],\\[2mm]
+0,&\text{otherwise}.
 \end{cases}
 $$
 
-where the equality $\mathrm{tl}(m,x)=p$ is an equality of matrices in $M_{g,m}$, and
+<!-- lean: GlobalTheory.GLm.indR -->
+For $\rho:G_r\to\mathbb C$, define the parabolic induction operator
+$\operatorname{IndR}_{\chi,r,n}(\rho):G_n\to\mathbb C$ by
 
 $$
-C
+\operatorname{IndR}_{\chi,r,n}(\rho)(X)
 =
-g^{\,m(n-m)+(n-m)(n-m-1)/2}.
-$$
-
-The arithmetic in the exponent uses natural-number subtraction and natural-number division by $2$; $m-1$ is the natural-number predecessor.
-
-## D7. `GlobalTheory.GLm.indR`
-
-This uses the ambient prime $g$. The parameters $\psi_0:\mathrm{AddChar}(\mathbb Z/g\mathbb Z,\mathbb C)$, $i:\mathbb N$, $n:\mathbb N$, and $\rho:G_{g,i}\to\mathbb C$ are explicit. It defines a function
-
-$$
-\mathrm{indR}(\psi_0,i,n,\rho):G_{g,n}\to\mathbb C.
-$$
-
-For $x:G_{g,n}$,
-
-$$
-\mathrm{indR}(\psi_0,i,n,\rho)(x)
-=
-D^{-1}
-\sum_{y:G_{g,n}}
+\frac{1}{\bigl|\{U\in G_n:\mathcal R_r(U)\}\bigr|}
+\sum_{Y\in G_n}
 \begin{cases}
-\rho\bigl(\mathrm{toG}(\mathrm{tl}(i,y^{-1}xy))\bigr)\,
-\psi_0\bigl(\mathrm{supFrom}(i,y^{-1}xy)\bigr),
-& \text{if }\mathrm{InMir}(y)\text{ and }\mathrm{InR}(i,y^{-1}xy),\\
-0, & \text{otherwise},
+\rho\!\left(\Gamma(T_r(Y^{-1}XY))\right)
+\chi\!\left(\operatorname{sup}_r(Y^{-1}XY)\right),
+& \mathcal M(Y)\ \text{and}\ \mathcal R_r(Y^{-1}XY),\\[2mm]
+0,&\text{otherwise}.
 \end{cases}
 $$
 
-where
+<!-- lean: GlobalTheory.GLm.indV -->
+For $\varphi:G_m\to\mathbb C$, define the unipotent induction operator
+$\operatorname{IndV}_{\chi,m}(\varphi):G_{m+1}\to\mathbb C$ by
 
 $$
-D=\#\{p:G_{g,n}\mid \mathrm{InR}(i,p)\}.
-$$
-
-All matrix predicates are applied to the underlying matrices of the group elements.
-
-## D8. `GlobalTheory.GLm.indV`
-
-This uses the ambient prime $g$. The parameters $\psi_0:\mathrm{AddChar}(\mathbb Z/g\mathbb Z,\mathbb C)$, $m:\mathbb N$, and $f:G_{g,m}\to\mathbb C$ are explicit. It defines a function
-
-$$
-\mathrm{indV}(\psi_0,m,f):G_{g,m+1}\to\mathbb C.
-$$
-
-For $x:G_{g,m+1}$,
-
-$$
-\mathrm{indV}(\psi_0,m,f)(x)
+\operatorname{IndV}_{\chi,m}(\varphi)(X)
 =
-D^{-1}
-\sum_{y:G_{g,m+1}}
+\frac{1}{\bigl|\{U\in G_{m+1}:\mathcal M(U)\ \text{and}\ \mathcal M(T_m(U))\}\bigr|}
+\sum_{Y\in G_{m+1}}
 \begin{cases}
-f\bigl(\mathrm{toG}(\mathrm{tl}(m,y^{-1}xy))\bigr)\,
-\psi_0\bigl(\mathrm{entN}(y^{-1}xy,m-1,m)\bigr),
-& \text{if } C(y,x),\\
-0, & \text{otherwise},
+\varphi\!\left(\Gamma(T_m(Y^{-1}XY))\right)
+\chi\!\left(E(Y^{-1}XY,m-1,m)\right),
+& \mathcal M(Y),\ \mathcal M(Y^{-1}XY),\ \mathcal M(T_m(Y^{-1}XY)),\\[2mm]
+0,&\text{otherwise}.
 \end{cases}
 $$
 
-where the condition $C(y,x)$ is
+<!-- lean: GlobalTheory.GLm.InPat -->
+<!-- lean: GlobalTheory.GLm.sumAt -->
+<!-- lean: GlobalTheory.GLm.ePat -->
+Next, for relations $\Phi,\Psi$ on $\{0,\dots,N-1\}$, define the pattern condition
 
 $$
-\mathrm{InMir}(y)\ \land\ \mathrm{InMir}(y^{-1}xy)\ \land\
-\mathrm{InMir}(\mathrm{tl}(m,y^{-1}xy)),
+P_\Phi(X)\iff
+\forall a,b\in\{0,\dots,N-1\},\quad
+\neg\Phi(a,b)\implies X_{ab}=\delta_{ab},
 $$
 
-and
+so $X$ is forced to agree with the identity outside the relation $\Phi$. Define the pattern sum
 
 $$
-D=\#\{p:G_{g,m+1}\mid \mathrm{InMir}(p)\ \land\ \mathrm{InMir}(\mathrm{tl}(m,p))\}.
+S_\Psi(X)=\sum_{a,b\in\{0,\dots,N-1\}}
+\mathbf 1_{\Psi(a,b)}\,X_{ab}.
 $$
 
-The index $m-1$ is natural-number predecessor.
-
-## D9. `GlobalTheory.GLm.InPat`
-
-This uses the ambient prime $g$. The parameter $N:\mathbb N$ is implicit, $\Phi:\operatorname{Fin}N\to\operatorname{Fin}N\to\mathrm{Prop}$ is explicit, and $M:M_{g,N}$ is explicit. It defines a proposition `InPat Φ M`: for all $a,b:\operatorname{Fin}N$, if $\neg \Phi(a,b)$, then
+Then the pattern group-algebra element is
 
 $$
-M_{ab}=(1_{M_{g,N}})_{ab}.
+e_{\Phi,\Psi,\chi}=\mathcal E_N(P_\Phi,S_\Psi,\chi)\in\mathbb C[G_N].
 $$
 
-Thus $M$ must agree with the identity matrix at every position where $\Phi$ is false.
+Thus it is the normalized sum of those invertible matrices satisfying the pattern condition, weighted by the inverse character value of the selected entry sum.
 
-## D10. `GlobalTheory.GLm.sumAt`
-
-This uses the ambient prime $g$. The parameter $N:\mathbb N$ is implicit, $E:\operatorname{Fin}N\to\operatorname{Fin}N\to\mathrm{Prop}$ is explicit, and $M:M_{g,N}$ is explicit. It defines an element of $\mathbb Z/g\mathbb Z$ by
-
-$$
-\mathrm{sumAt}(E,M)
-=
-\sum_{a:\operatorname{Fin}N}\sum_{b:\operatorname{Fin}N}
-\begin{cases}
-M_{ab}, & E(a,b),\\
-0, & \neg E(a,b).
-\end{cases}
-$$
-
-## D11. `GlobalTheory.GLm.ePat`
-
-This declaration binds $g:\mathbb N$ and $N:\mathbb N$ explicitly, together with the instance assumption `[Fact g.Prime]`. The parameters $\Phi,E:\operatorname{Fin}N\to\operatorname{Fin}N\to\mathrm{Prop}$ and $\psi_0:\mathrm{AddChar}(\mathbb Z/g\mathbb Z,\mathbb C)$ are explicit. It defines
+<!-- lean: GlobalTheory.GLm.IsW -->
+<!-- lean: GlobalTheory.GLm.phI -->
+<!-- lean: GlobalTheory.GLm.eeI -->
+For natural numbers $k,s,a$, define the window membership
 
 $$
-\mathrm{ePat}(g,N,\Phi,E,\psi_0)
-:
-\mathrm{MonoidAlgebra}\,\mathbb C\,(G_{g,N})
+W_{k,s}(a)\iff s\le a<s+k.
 $$
 
-as the imported construction
-
-$$
-\mathrm{eDat}(g,N,\mathrm{InPat}(\Phi),\mathrm{sumAt}(E),\psi_0).
-$$
-
-Thus the predicate used by `eDat` is `InPat Φ`, and the phase function is `sumAt E`.
-
-## D12. `GlobalTheory.GLm.IsW`
-
-The parameters $k,s,a:\mathbb N$ are explicit. It defines a proposition `IsW k s a` by
-
-$$
-s\le a\ \land\ a<s+k.
-$$
-
-So $a$ lies in the half-open interval $[s,s+k)$.
-
-## D13. `GlobalTheory.GLm.phI`
-
-The parameters $k,s,i:\mathbb N$ are explicit, $N:\mathbb N$ is implicit, and $a,b:\operatorname{Fin}N$ are explicit. Let $W(x)$ abbreviate `IsW k s (x : ℕ)`. Then `phI k s i a b` is the disjunction
+For a natural number $t$ and elements $a,b\in\{0,\dots,N-1\}$, define the first pattern relation $\Phi_{k,s,t}(a,b)$ by the disjunction
 
 $$
 \begin{aligned}
-&(W(a)\land W(b)\land a<b)\\
-&\lor\;(\neg W(a)\land \neg W(b)\land a<b)\\
-&\lor\;((a:\mathbb N)<i\land W(b))\\
-&\lor\;\Bigl(W(a)\land\Bigl(
-(i<(b:\mathbb N)\land (b:\mathbb N)<s)
-\lor((b:\mathbb N)=s+k\land i<s)
-\lor(s+k<(b:\mathbb N))
-\Bigr)\Bigr).
+&(W_{k,s}(a)\land W_{k,s}(b)\land a<b)\\
+&\lor(\neg W_{k,s}(a)\land\neg W_{k,s}(b)\land a<b)\\
+&\lor(a<t\land W_{k,s}(b))\\
+&\lor\Bigl(W_{k,s}(a)\land
+\bigl((t<b\land b<s)\lor(b=s+k\land t<s)\lor(s+k<b)\bigr)\Bigr).
 \end{aligned}
 $$
 
-Here $a<b$ in the first two clauses is the order on $\operatorname{Fin}N$, i.e. comparison of the underlying natural numbers.
-
-## D14. `GlobalTheory.GLm.eeI`
-
-The parameters $k,s:\mathbb N$ are explicit, $N:\mathbb N$ is implicit, and $a,b:\operatorname{Fin}N$ are explicit. Let $W(x)$ abbreviate `IsW k s (x : ℕ)`. Then `eeI k s a b` is the disjunction
+Define the second pattern relation $\Xi_{k,s}(a,b)$ by
 
 $$
 \begin{aligned}
-&((b:\mathbb N)=(a:\mathbb N)+1\land (b:\mathbb N)<s)\\
-&\lor\;((a:\mathbb N)+1=s\land (b:\mathbb N)=s+k)\\
-&\lor\;((b:\mathbb N)=(a:\mathbb N)+1\land s+k\le (a:\mathbb N))\\
-&\lor\;((b:\mathbb N)=(a:\mathbb N)+1\land W(a)\land W(b)).
+\Xi_{k,s}(a,b)\iff{}&
+(b=a+1\land b<s)\\
+&\lor(a+1=s\land b=s+k)\\
+&\lor(b=a+1\land s+k\le a)\\
+&\lor(b=a+1\land W_{k,s}(a)\land W_{k,s}(b)).
 \end{aligned}
 $$
 
-## D15. `GlobalTheory.GLm.pm`
+Here all equalities and inequalities are read after identifying elements of $\{0,\dots,N-1\}$ with their natural-number values.
 
-This declaration binds $g:\mathbb N$ explicitly with `[Fact g.Prime]`. The parameter $n:\mathbb N$ is implicit, and $\sigma:\operatorname{Equiv.Perm}(\operatorname{Fin}n)$ is explicit. It defines
-
-$$
-\mathrm{pm}(g,\sigma):G_{g,n}
-$$
-
-as `toG` applied to the matrix $A:M_{g,n}$ given by
+<!-- lean: GlobalTheory.GLm.pm -->
+For a permutation $\sigma$ of $\{0,\dots,n-1\}$, define the permutation matrix $Q_\sigma\in G_n$ by
 
 $$
+Q_\sigma=\Gamma(A),\qquad
 A_{rj}=
 \begin{cases}
-1, & r=\sigma(j),\\
-0, & r\ne \sigma(j).
+1,& r=\sigma(j),\\
+0,& r\neq \sigma(j),
 \end{cases}
 $$
 
-Thus $A$ is the permutation matrix associated to $\sigma$, and `toG` converts it to a group element.
+for $0\le r,j<n$.
 
-## D16. `GlobalTheory.GLm.sigI`
-
-The parameters $a,c,i,j:\mathbb N$ are explicit. It defines a natural number
-
-$$
-\mathrm{sigI}(a,c,i,j)
-$$
-
-by the nested piecewise rule
+<!-- lean: GlobalTheory.GLm.sigI -->
+<!-- lean: GlobalTheory.GLm.wI -->
+For natural numbers $\alpha,\gamma,\iota$, define the index rearrangement $\eta_{\alpha,\gamma,\iota}$ on natural numbers by
 
 $$
-\mathrm{sigI}(a,c,i,j)=
+\eta_{\alpha,\gamma,\iota}(j)=
 \begin{cases}
-j, & j<i,\\
-c+(j-i), & j\ge i \text{ and } j<a,\\
-i+(j-a), & j\ge a \text{ and } j<a+(c-i),\\
-j, & \text{otherwise}.
+j,& j<\iota,\\
+\gamma+(j-\iota),& \iota\le j<\alpha,\\
+\iota+(j-\alpha),& \alpha\le j<\alpha+(\gamma-\iota),\\
+j,& \alpha+(\gamma-\iota)\le j,
 \end{cases}
 $$
 
-All subtractions are natural-number subtractions.
-
-## D17. `GlobalTheory.GLm.wI`
-
-This declaration binds $g:\mathbb N$ explicitly with `[Fact g.Prime]`. The parameters $a,c,i,n:\mathbb N$ are explicit. It defines
+where the cases are read in the order displayed and all subtractions are natural-number subtraction. For natural numbers $\alpha,\gamma,\iota,n$, define $V_{\alpha,\gamma,\iota,n}\in G_n$ by
 
 $$
-\mathrm{wI}(g,a,c,i,n):G_{g,n}
-$$
-
-as `toG` applied to the matrix $A:M_{g,n}$ given by
-
-$$
+V_{\alpha,\gamma,\iota,n}=\Gamma(A),\qquad
 A_{rj}=
 \begin{cases}
-1, & (r:\mathbb N)=\mathrm{sigI}(a,c,i,(j:\mathbb N)),\\
-0, & \text{otherwise}.
+1,& r=\eta_{\alpha,\gamma,\iota}(j),\\
+0,& r\neq \eta_{\alpha,\gamma,\iota}(j),
 \end{cases}
 $$
 
-Here $r,j:\operatorname{Fin}n$.
+for $0\le r,j<n$.
 
-## D18. `GlobalTheory.GLm.mean`
-
-The type $G$ is implicit and lies in `Type`, with an implicit `[Fintype G]` instance. The function $f:G\to\mathbb C$ is explicit. It defines
-
-$$
-\mathrm{mean}(f)
-=
-(|G|:\mathbb C)^{-1}\sum_{x:G} f(x),
-$$
-
-where $|G|$ is `Fintype.card G`. No group structure on $G$ is required.
-
-## D19. `GlobalTheory.GLm.inMir_one`
-
-This uses the ambient prime $g$. The parameter $n:\mathbb N$ is explicit. The theorem states
+<!-- lean: GlobalTheory.GLm.mean -->
+Finally, for a finite type $G$ and a function $\omega:G\to\mathbb C$, define the average
 
 $$
-\mathrm{InMir}(1_{M_{g,n}})
+\operatorname{mean}_G(\omega)=\frac{1}{|G|}\sum_{x\in G}\omega(x).
 $$
 
-for every $n:\mathbb N$. Its proof unfolds `InMir`: for arbitrary $i,j:\operatorname{Fin}n$ and the hypothesis $(i:\mathbb N)+1=n$, the required equality becomes
+<!-- lean: GlobalTheory.GLm.inMir_one -->
+**Lemma.** For every $n$, the identity matrix $I_n\in M_n$ satisfies the last-row condition $\mathcal M(I_n)$.
 
-$$
-(1_{M_{g,n}})_{ij}=(1_{M_{g,n}})_{ij},
-$$
-
-which holds by reflexivity. No earlier declaration from this module is used in the proof.
+**Proof.** For any $i,j$ with $i+1=n$, the identity matrix entry is $I_{ij}=\delta_{ij}$. Thus the required equality holds for every such $i,j$. Therefore $I_n$ satisfies $\mathcal M$.

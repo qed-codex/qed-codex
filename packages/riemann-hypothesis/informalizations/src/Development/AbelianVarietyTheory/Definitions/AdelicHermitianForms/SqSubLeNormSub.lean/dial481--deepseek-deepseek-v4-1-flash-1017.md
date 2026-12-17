@@ -1,276 +1,260 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Definitions/AdelicHermitianForms/SqSubLeNormSub.lean"
-declarations: ["GlobalTheory.QNorm.sqSub", "GlobalTheory.QNorm.normSub", "GlobalTheory.QNorm.mem_sqSub", "GlobalTheory.QNorm.mem_normSub", "GlobalTheory.QNorm.sqSub_le_normSub", "GlobalTheory.QNorm.hiUnits", "GlobalTheory.QNorm.EvenNorms", "GlobalTheory.QNorm.tFin", "GlobalTheory.QNorm.admitted", "GlobalTheory.QNorm.admitted.mono", "GlobalTheory.QNorm.IsQuad"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "a672725a874c6bfcc074bb7ca02ce5dc92010f4720882e32a8c85ea318ad1d60", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 18, "undecided": 7, "verified": 11, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is contained in the namespace `GlobalTheory.QNorm`, with `NumberField` and `IsDedekindDomain` opened, and with the scoped notation `WithZero` open. The whole section is noncomputable. All type parameters occurring in the declarations are Lean types in `Type` (i.e. universe level 0).
+## Overview
 
-For a field $F$, write $F^\times$ for its unit group. “Is a square” means: there exists $y$ with $y^2$ equal to the given element. The valuation value monoid is written `ℤᵐ⁰`; `WithZero.exp` denotes the canonical map from $\mathbb Z$ to this value monoid, so `WithZero.exp(k)` is the valuation value attached to the integer $k$.
+The module develops several algebraic subgroups attached to field homomorphisms and to number fields. Its main containment result is that the subgroup of units whose image under a field homomorphism is a square is contained in the subgroup of units represented by the norm form $a^2-db^2$. The module also defines local square and local norm subgroups for a number field, counts finite primes and real embeddings where a fixed element fails to be a square or is negative, introduces an “admitted” condition on a finite set of primes together with its monotonicity, and packages the basic data of a quadratic extension by a nonsquare element, a square root, and a conjugation automorphism. The central idea is elementary: squares are norm-form values with the second coefficient equal to zero, while local conditions are encoded as intersections of subgroups.
 
-From D9 onward, $F$ is an explicit section variable of type `Type` with instances `[Field F]` and `[NumberField F]`. For a height-one prime $v$ of the ring of integers $\mathcal O_F$, write $F_v$ for `v.adicCompletion F`, write $\iota_v : F \to F_v$ for the algebra map, and write $v_F$ for `v.valuation F`. A `Finset (HeightOneSpectrum (𝓞 F))` is treated as a finite set of height-one primes. D17 redeclares its field parameter $F$ as an implicit type with the same `Field` and `NumberField` assumptions. D18 is independent of the number-field section variable.
+## 1. Square and norm subgroups
 
-## D1. `GlobalTheory.QNorm.sqSub`
-
-For implicit types $F,L$ in `Type` with `[Field F]` and `[Field L]`, and for an explicit ring homomorphism $\varphi : F \to L$, the subgroup `sqSub φ` of $F^\times$ is defined by the carrier
-
-$$
-\{x \in F^\times \mid \varphi(x) \text{ is a square in } L\},
-$$
-
-where $x$ on the right is the underlying element of $F$. Its subgroup structure is proved using that $1$ is a square, that a product of squares is a square, and that the inverse of a square is a square.
-
-## D2. `GlobalTheory.QNorm.normSub`
-
-For implicit types $F,L$ in `Type` with `[Field F]` and `[Field L]`, and for explicit $\varphi : F \to L$ and $\delta : F$, the subgroup `normSub φ δ` of $F^\times$ has carrier
+<!-- lean: GlobalTheory.QNorm.sqSub -->
+Let $F$ and $L$ be fields, and let $\varphi\colon F\to L$ be a field homomorphism. For an element $d\in F$, define the square subgroup
 
 $$
-\{x \in F^\times \mid \exists a,b\in L,\ \varphi(x)=a^2-\varphi(\delta)b^2\}.
+Q_\varphi=\{x\in F^\times:\varphi(x)\text{ is a square in }L\}
 $$
 
-The subgroup closure is proved as follows. The identity uses $1=1^2-\varphi(\delta)0^2$. For multiplication, if
+<!-- lean: GlobalTheory.QNorm.normSub -->
+and the norm subgroup
 
 $$
-\varphi(x)=a^2-\varphi(\delta)b^2,\qquad
-\varphi(y)=c^2-\varphi(\delta)d^2,
+N_{\varphi,d}=\{x\in F^\times:\exists r,s\in L\text{ with }\varphi(x)=r^2-\varphi(d)s^2\}.
+$$
+
+These are indeed subgroups of $F^\times$. For $Q_\varphi$, the identity is $1=1^2$, the product of two squares is a square, and the inverse of a nonzero square $r^2$ is $(r^{-1})^2$. For $N_{\varphi,d}$, the identity is $1=1^2-\varphi(d)0^2$. If
+
+$$
+\varphi(x)=a^2-\varphi(d)b^2,\qquad
+\varphi(y)=r^2-\varphi(d)s^2,
 $$
 
 then
 
 $$
-\varphi(xy)= (ac+\varphi(\delta)bd)^2-\varphi(\delta)(ad+bc)^2.
+\varphi(xy)
+=(ar+\varphi(d)bs)^2-\varphi(d)(as+br)^2,
 $$
 
-For inversion, if $\varphi(x)=a^2-\varphi(\delta)b^2$, then $\varphi(x)\ne 0$, and using $a/\varphi(x)$ and $b/\varphi(x)$ gives the required representation of $\varphi(x^{-1})$.
-
-## D3. `GlobalTheory.QNorm.mem_sqSub`
-
-For implicit fields $F,L$ in `Type`, explicit $\varphi : F \to L$, and explicit $x\in F^\times$,
+using that $\varphi$ preserves multiplication and addition. If $\varphi(x)=a^2-\varphi(d)b^2$, then $\varphi(x)\neq0$ because $x$ is a unit, and
 
 $$
-x\in \operatorname{sqSub}\varphi
-\quad\Longleftrightarrow\quad
-\operatorname{IsSquare}(\varphi(x)).
+\varphi(x^{-1})=\varphi(x)^{-1}
+=\left(\frac{a}{\varphi(x)}\right)^2
+-\varphi(d)\left(\frac{b}{\varphi(x)}\right)^2.
 $$
 
-The proof is immediate from the defining carrier of `sqSub`.
+Thus $N_{\varphi,d}$ is a subgroup.
 
-## D4. `GlobalTheory.QNorm.mem_normSub`
+The membership conditions are exactly by definition:
+<!-- lean: GlobalTheory.QNorm.mem_sqSub -->
+- $x\in Q_\varphi$ if and only if $\varphi(x)$ is a square in $L$.
+<!-- lean: GlobalTheory.QNorm.mem_normSub -->
+- $x\in N_{\varphi,d}$ if and only if there exist $r,s\in L$ such that $\varphi(x)=r^2-\varphi(d)s^2$.
 
-For implicit fields $F,L$ in `Type`, explicit $\varphi : F \to L$, explicit $\delta:F$, and explicit $x\in F^\times$,
+The main containment is the following.
 
-$$
-x\in \operatorname{normSub}\varphi\,\delta
-\quad\Longleftrightarrow\quad
-\exists a,b\in L,\ \varphi(x)=a^2-\varphi(\delta)b^2.
-$$
-
-The proof is immediate from the defining carrier of `normSub`.
-
-## D5. `GlobalTheory.QNorm.sqSub_le_normSub`
-
-For implicit fields $F,L$ in `Type` and explicit $\varphi:F\to L$, $\delta:F$,
+<!-- lean: GlobalTheory.QNorm.sqSub_le_normSub -->
+**Theorem.** For every field homomorphism $\varphi\colon F\to L$ and every $d\in F$,
 
 $$
-\operatorname{sqSub}\varphi \le \operatorname{normSub}\varphi\,\delta.
+Q_\varphi\subseteq N_{\varphi,d}.
 $$
 
-The proof takes $x\in\operatorname{sqSub}\varphi$, so $\varphi(x)=r^2$ for some $r\in L$, and shows $x\in\operatorname{normSub}\varphi\,\delta$ using the representation
+**Proof.** If $x\in Q_\varphi$, choose $t\in L$ with $\varphi(x)=t^2$. Then
 
 $$
-\varphi(x)=r^2-\varphi(\delta)\cdot 0^2.
+\varphi(x)=t^2-\varphi(d)0^2,
 $$
 
-## D6. `GlobalTheory.QNorm.sqs`
+so $x\in N_{\varphi,d}$. This uses only that $\varphi$ is a field homomorphism and hence preserves zero and multiplication.
 
-For an implicit type $G$ in `Type` with `[CommGroup G]` and an explicit subgroup $U\le G$, `sqs U` is the image of $U$ under the squaring homomorphism $g\mapsto g^2$. Equivalently,
+## 2. Square images, higher unit subgroups, and even valuation norms
 
-$$
-\operatorname{sqs}(U)=\{g\in G\mid \exists u\in U,\ u^2=g\}.
-$$
-
-## D7. `GlobalTheory.QNorm.hiUnits`
-
-For an implicit field $K$ in `Type`, an explicit valuation $w:K\to \mathbb Z^{m0}$, and an explicit natural number $n$, the subgroup `hiUnits w n` of $K^\times$ has carrier
+<!-- lean: GlobalTheory.QNorm.sqs -->
+For a commutative group $G$ and a subgroup $H\le G$, let
 
 $$
-\{x\in K^\times \mid w(x)=1 \ \text{and}\ w(x-1)\le \operatorname{WithZero.exp}(-n)\}.
+H^{(2)}=\{h^2:h\in H\}
 $$
 
-Here $n$ is regarded as an integer in $-n$. The subgroup structure is proved as follows. The element $1$ satisfies both conditions. For multiplication, if $x,y$ satisfy them, then $w(xy)=w(x)w(y)=1$, and
+be the image of $H$ under the squaring map. Since $G$ is commutative, the squaring map is a group homomorphism, so $H^{(2)}$ is a subgroup of $G$.
+
+<!-- lean: GlobalTheory.QNorm.hiUnits -->
+Next let $k$ be a field equipped with a valuation $w\colon k\to M$, where $M$ is the value monoid $\{0\}\cup e(\mathbb Z)$ with absorbing zero. Here $e(m)$ denotes the nonzero value corresponding to $m\in\mathbb Z$, so $e(m)e(n)=e(m+n)$ and $1=e(0)$. For $n\in\mathbb N$, define the higher unit subgroup
 
 $$
-xy-1=x(y-1)+(x-1),
+U_{w,n}=\{x\in k^\times:w(x)=1\text{ and }w(x-1)\le e(-n)\}.
 $$
 
-so the valuation bound follows from the ultrametric inequality and $w(x)=1$. For inversion, if $x$ satisfies them, then $w(x^{-1})=1$, and
+This is a subgroup. The identity satisfies $w(1)=1$ and $w(0)\le e(-n)$. For multiplication, use
 
 $$
-x^{-1}-1=-x^{-1}(x-1),
+xy-1=x(y-1)+(x-1)
 $$
 
-so the same valuation bound holds.
-
-## D8. `GlobalTheory.QNorm.EvenNorms`
-
-For an implicit field $K$ in `Type`, an explicit valuation $w:K\to \mathbb Z^{m0}$, and an explicit $\Delta:K$, `EvenNorms w Δ` is the proposition
+and the ultrametric inequality together with $w(x)=1$. For inversion, use
 
 $$
-\forall a,b\in K,\quad (a\ne 0\ \text{or}\ b\ne 0)
-\ \Rightarrow\
-\exists n\in\mathbb Z,\quad
-w(a^2-\Delta b^2)=\operatorname{WithZero.exp}(2n).
+x^{-1}-1=-x^{-1}(x-1)
 $$
 
-Thus for every pair $(a,b)$ not both zero, the value of $a^2-\Delta b^2$ is an even valuation value.
+and the fact that $w(x^{-1})=1$ and $w(-u)=w(u)$. Thus the valuation axioms give closure under multiplication and inversion.
 
-## D9. `GlobalTheory.QNorm.sUnits`
-
-With the explicit section variable $F$ of type `Type` satisfying `[Field F]` and `[NumberField F]`, and with an explicit finite set $S$ of height-one primes of $\mathcal O_F$, the subgroup `sUnits F S` of $F^\times$ is defined by applying the standard `unit` subgroup construction to $S$ regarded as a set of height-one primes, with coefficient field $F$:
-
-$$
-\text{sUnits}_F(S)=(S:\operatorname{Set}(\operatorname{HeightOneSpectrum}(\mathcal O_F))).\operatorname{unit} F.
-$$
-
-Concretely, by D10, it is the subgroup of $F^\times$ consisting of those $x$ such that $v_F(x)=1$ for every height-one prime $v\notin S$.
-
-## D10. `GlobalTheory.QNorm.mem_sUnits`
-
-With the explicit section variable $F$ satisfying `[Field F]` and `[NumberField F]`, for an explicit finite set $S$ of height-one primes of $\mathcal O_F$ and explicit $x\in F^\times$,
+<!-- lean: GlobalTheory.QNorm.EvenNorms -->
+For an element $\Delta\in k$, the property that the norm form has even valuations is defined as follows: $\Delta$ has even norm valuations with respect to $w$ if for every pair $u,v\in k$ not both zero, there exists $m\in\mathbb Z$ such that
 
 $$
-x\in \operatorname{sUnits}_F(S)
-\quad\Longleftrightarrow\quad
-\forall v:\operatorname{HeightOneSpectrum}(\mathcal O_F),\quad
-v\notin S \Rightarrow v_F(x)=1.
+w(u^2-\Delta v^2)=e(2m).
 $$
 
-The proof is immediate from the definition of `sUnits`.
+Since $w(0)=0$ while $e(2m)\neq0$, this equality forces $u^2-\Delta v^2\neq0$ for every pair $(u,v)\neq(0,0)$. Thus the condition says that the norm form is anisotropic on $k^2$ and that every value $u^2-\Delta v^2$ at a nonzero pair has valuation an even integral power $e(2m)$. Conversely, if the norm form is anisotropic on $k^2$ and every such value has valuation of the form $e(2m)$, then the displayed condition holds.
 
-## D11. `GlobalTheory.QNorm.finSq`
+## 3. Local subgroups for a number field
 
-With the explicit section variable $F$ satisfying `[Field F]` and `[NumberField F]`, and an explicit finite set $S$ of height-one primes of $\mathcal O_F$, the subgroup `finSq F S` of $F^\times$ is
+Now let $K$ be a number field, let $\mathcal O_K$ be its ring of integers, and let $S$ be a finite set of height-one primes of $\mathcal O_K$, equivalently a finite set of nonarchimedean places of $K$. For a prime $\mathfrak p$, let $w_{\mathfrak p}$ be the associated valuation, let $K_{\mathfrak p}$ be the completion of $K$ at $\mathfrak p$, and let $\iota_{\mathfrak p}\colon K\to K_{\mathfrak p}$ be the canonical embedding.
+
+<!-- lean: GlobalTheory.QNorm.sUnits -->
+The subgroup of $S$-units is
 
 $$
-\operatorname{finSq}_F(S)
+K_S^\times=\{x\in K^\times:w_{\mathfrak p}(x)=1\text{ for every prime }\mathfrak p\notin S\}.
+$$
+
+Thus $x$ is an $S$-unit exactly when it is a local unit at every finite prime outside $S$.
+
+<!-- lean: GlobalTheory.QNorm.mem_sUnits -->
+The membership theorem is immediate from this definition: for $x\in K^\times$,
+
+$$
+x\in K_S^\times
+\iff
+w_{\mathfrak p}(x)=1\text{ for all }\mathfrak p\notin S.
+$$
+
+<!-- lean: GlobalTheory.QNorm.finSq -->
+The finite local square subgroup is
+
+$$
+Q^{\mathrm{fin}}_S
 =
-\bigcap_{v\in S}\operatorname{sqSub}(\iota_v),
+\bigcap_{\mathfrak p\in S} Q_{\iota_{\mathfrak p}},
 $$
 
-where $\iota_v:F\to F_v$ is the algebra map into the adic completion. Thus $x\in \operatorname{finSq}_F(S)$ exactly when, for every $v\in S$, the image of $x$ in $F_v$ is a square in $F_v$.
+where $Q_{\iota_{\mathfrak p}}$ is the square subgroup attached to the embedding $K\hookrightarrow K_{\mathfrak p}$. Thus $x\in Q^{\mathrm{fin}}_S$ exactly when $\iota_{\mathfrak p}(x)$ is a square in $K_{\mathfrak p}$ for every $\mathfrak p\in S$.
 
-## D12. `GlobalTheory.QNorm.locSq`
-
-With the explicit section variable $F$ satisfying `[Field F]` and `[NumberField F]`, and an explicit finite set $S$ of height-one primes of $\mathcal O_F$, the subgroup `locSq F S` of $F^\times$ is
+<!-- lean: GlobalTheory.QNorm.locSq -->
+The local square subgroup also imposes square conditions at all real embeddings:
 
 $$
-\operatorname{locSq}_F(S)
+Q^{\mathrm{loc}}_S
 =
-\operatorname{finSq}_F(S)
+Q^{\mathrm{fin}}_S
 \cap
-\bigcap_{\sigma:F\to \mathbb R}\operatorname{sqSub}(\sigma),
+\bigcap_{\sigma\colon K\to\mathbb R} Q_\sigma,
 $$
 
-where the second intersection is over all ring homomorphisms $\sigma:F\to\mathbb R$. Thus $x$ belongs exactly when its image is a square at every $v\in S$ and under every real embedding $\sigma:F\to\mathbb R$.
+where $\sigma$ ranges over field homomorphisms $K\to\mathbb R$ and $Q_\sigma$ is the square subgroup attached to $\sigma$.
 
-## D13. `GlobalTheory.QNorm.locNorm`
-
-With the explicit section variable $F$ satisfying `[Field F]` and `[NumberField F]`, an explicit $\delta:F$, and an explicit finite set $S$ of height-one primes of $\mathcal O_F$, the subgroup `locNorm F δ S` of $F^\times$ is
+<!-- lean: GlobalTheory.QNorm.locNorm -->
+For $d\in K$, the local norm subgroup is
 
 $$
-\operatorname{locNorm}_F(\delta,S)
+N^{\mathrm{loc}}_S(d)
 =
-\left(\bigcap_{v\in S}\operatorname{normSub}(\iota_v,\delta)\right)
+\bigcap_{\mathfrak p\in S} N_{\iota_{\mathfrak p},d}
 \cap
-\left(\bigcap_{\sigma:F\to\mathbb R}\operatorname{normSub}(\sigma,\delta)\right),
+\bigcap_{\sigma\colon K\to\mathbb R} N_{\sigma,d},
 $$
 
-where the second intersection is over all ring homomorphisms $\sigma:F\to\mathbb R$. Hence $x$ belongs exactly when, for every $v\in S$, there exist $a,b\in F_v$ with
+where $N_{\iota_{\mathfrak p},d}$ is the norm subgroup in $K_{\mathfrak p}$ and $N_{\sigma,d}$ is the norm subgroup in $\mathbb R$. Explicitly, $x$ lies in $N^{\mathrm{loc}}_S(d)$ exactly when for every $\mathfrak p\in S$ there exist $a,b\in K_{\mathfrak p}$ with
 
 $$
-\iota_v(x)=a^2-\iota_v(\delta)b^2,
+\iota_{\mathfrak p}(x)=a^2-\iota_{\mathfrak p}(d)b^2,
 $$
 
-and, for every real embedding $\sigma:F\to\mathbb R$, there exist $a,b\in\mathbb R$ with
+and for every real embedding $\sigma$ there exist $a,b\in\mathbb R$ with
 
 $$
-\sigma(x)=a^2-\sigma(\delta)b^2.
+\sigma(x)=a^2-\sigma(d)b^2.
 $$
 
-## D14. `GlobalTheory.QNorm.tFin`
-
-With the explicit section variable $F$ satisfying `[Field F]` and `[NumberField F]`, explicit $\delta:F$, and explicit finite set $S$ of height-one primes of $\mathcal O_F$, the natural number `tFin F δ S` is the `Set.ncard` of the set
-
-$$
-\{v:\operatorname{HeightOneSpectrum}(\mathcal O_F)\mid
-v\in S\ \text{and}\ \neg\,\operatorname{IsSquare}(\iota_v(\delta))\}.
-$$
-
-Thus it is the cardinality of the set of primes in $S$ at which $\delta$ is not a square in the adic completion $F_v$.
-
-## D15. `GlobalTheory.QNorm.tReal`
-
-With the explicit section variable $F$ satisfying `[Field F]` and `[NumberField F]`, and explicit $\delta:F$, the natural number `tReal F δ` is the `Set.ncard` of the set
+<!-- lean: GlobalTheory.QNorm.tFin -->
+Two counting functions are attached to an element $\eta\in K$. First,
 
 $$
-\{\sigma:F\to\mathbb R \mid \sigma(\delta)<0\},
+t_{\mathrm{fin}}(\eta,S)
+=
+\#\{\mathfrak p\in S:\iota_{\mathfrak p}(\eta)\text{ is not a square in }K_{\mathfrak p}\}.
 $$
 
-where $\sigma$ ranges over ring homomorphisms. Thus it counts, via `Set.ncard`, the real embeddings at which $\delta$ has negative image.
+This is the number of finite primes in $S$ at which $\eta$ fails to be a square locally.
 
-## D16. `GlobalTheory.QNorm.admitted`
-
-With the explicit section variable $F$ satisfying `[Field F]` and `[NumberField F]`, and an explicit finite set $S$ of height-one primes of $\mathcal O_F$, `admitted F S` is the proposition:
-for every height-one prime $v$ of $\mathcal O_F$ with $v\notin S$,
+<!-- lean: GlobalTheory.QNorm.tReal -->
+Second, for any field $H$ and element $\eta\in H$, define
 
 $$
-v_F(2)=1
+t_{\mathrm{real}}(\eta)
+=
+\#\{\sigma\colon H\to\mathbb R:\sigma(\eta)<0\}.
 $$
 
-and there exists $\pi:F$ such that
+In the number-field case this counts the real embeddings at which $\eta$ is negative.
+
+<!-- lean: GlobalTheory.QNorm.admitted -->
+The module also defines an “admitted” condition on a finite set of primes. A finite set $S$ is admitted if for every prime $\mathfrak p\notin S$ the following two conditions hold:
+1. $w_{\mathfrak p}(2)=1$;
+2. there exists $\pi\in K$ such that
 
 $$
-v_F(\pi)=\operatorname{WithZero.exp}(-1)
+w_{\mathfrak p}(\pi)=e(-1)
 $$
 
-and, for every height-one prime $w$ of $\mathcal O_F$ with $w\notin S$ and $w\ne v$,
+and, for every prime $\mathfrak q\notin S$ with $\mathfrak q\neq\mathfrak p$,
 
 $$
-w_F(\pi)=1.
+w_{\mathfrak q}(\pi)=1.
 $$
 
-The existential quantifier over $\pi$ and the inner universal quantifier over $w$ both occur inside the conclusion for the fixed $v$.
+Thus every prime outside $S$ is odd, and it has a separating uniformizer that is a unit at all other primes outside $S$.
 
-## D17. `GlobalTheory.QNorm.admitted.mono`
+<!-- lean: GlobalTheory.QNorm.admitted.mono -->
+**Theorem.** If $S$ is admitted and $S\subseteq T$, then $T$ is admitted.
 
-For an implicit type $F$ in `Type` with `[Field F]` and `[NumberField F]`, implicit finite sets $S,T$ of height-one primes of $\mathcal O_F$, explicit $h:\operatorname{admitted}_F(S)$, and explicit $h_{ST}:S\subseteq T$,
+**Proof.** Let $\mathfrak p\notin T$. Since $S\subseteq T$, we have $\mathfrak p\notin S$. By the admitted property for $S$, we get $w_{\mathfrak p}(2)=1$ and an element $\pi\in K$ with $w_{\mathfrak p}(\pi)=e(-1)$ and $w_{\mathfrak q}(\pi)=1$ for every $\mathfrak q\notin S$ with $\mathfrak q\neq\mathfrak p$. Now let $\mathfrak q\notin T$ with $\mathfrak q\neq\mathfrak p$. Again $S\subseteq T$ gives $\mathfrak q\notin S$, so $w_{\mathfrak q}(\pi)=1$. Hence the same $\pi$ witnesses the admitted condition for $T$ at $\mathfrak p$.
 
-$$
-\operatorname{admitted}_F(T).
-$$
+## 4. Quadratic data
 
-The proof fixes $v\notin T$. Since $S\subseteq T$, also $v\notin S$. Applying $h$ to $v$ gives $v_F(2)=1$, a witness $\pi:F$, the equality $v_F(\pi)=\operatorname{WithZero.exp}(-1)$, and the condition that $w_F(\pi)=1$ for every $w\notin S$ with $w\ne v$. The same data work for $T$: if $w\notin T$, then $w\notin S$, so the original condition applies. Hence `admitted F T`.
-
-## D18. `GlobalTheory.QNorm.IsQuad`
-
-For implicit types $F,E$ in `Type` with `[Field F]`, `[Field E]`, and `[Algebra F E]`, and for explicit $\delta:F$, $\theta:E$, and an $F$-algebra automorphism $\sigma:E\simeq_{\mathrm{Alg}[F]}E$, the structure `IsQuad δ θ σ` is a proposition with the following fields, in order:
-
-1. `nonsq`: $\delta$ is not a square in $F$, i.e. $\neg\,\operatorname{IsSquare}(\delta)$.
-2. `sq`: $\theta^2=\operatorname{algebraMap}(F,E)(\delta)$ in $E$.
-3. `conj`: $\sigma(\theta)=-\theta$.
-4. `span`: for every $x:E$, there exist $a,b:F$ such that
-   
+<!-- lean: GlobalTheory.QNorm.IsQuad -->
+Let $B$ be a field, let $E$ be a field with a $B$-algebra structure, and let $\iota\colon B\to E$ be the structure map. Let $c\in B$, let $\theta\in E$, and let $\tau$ be a $B$-algebra automorphism of $E$. The triple $(c,\theta,\tau)$ is called a quadratic datum if the following four conditions hold:
+1. $c$ is not a square in $B$;
+2. $\theta^2=\iota(c)$;
+3. $\tau(\theta)=-\theta$;
+4. every $x\in E$ has the form
 
 $$
-x=\operatorname{algebraMap}(F,E)(a)+\operatorname{algebraMap}(F,E)(b)\cdot \theta.
+x=\iota(a)+\iota(b)\theta
 $$
 
-   Thus every element of $E$ is an $F$-linear combination of $1$ and $\theta$.
+for some $a,b\in B$.
+
+The four defining clauses give the basic consequences. If $(c,\theta,\tau)$ is a quadratic datum, then:
+<!-- lean: GlobalTheory.QNorm.IsQuad.nonsq -->
+- $c$ is not a square in $B$;
+<!-- lean: GlobalTheory.QNorm.IsQuad.sq -->
+- $\theta^2=\iota(c)$;
+<!-- lean: GlobalTheory.QNorm.IsQuad.conj -->
+- $\tau(\theta)=-\theta$;
+<!-- lean: GlobalTheory.QNorm.IsQuad.span -->
+- for every $x\in E$ there exist $a,b\in B$ such that $x=\iota(a)+\iota(b)\theta$.
+
+Each of these follows immediately by unpacking the definition of a quadratic datum.

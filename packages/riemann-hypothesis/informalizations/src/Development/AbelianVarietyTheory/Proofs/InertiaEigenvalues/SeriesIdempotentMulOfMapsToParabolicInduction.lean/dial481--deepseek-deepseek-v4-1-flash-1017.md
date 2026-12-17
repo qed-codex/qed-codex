@@ -1,342 +1,458 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/InertiaEigenvalues/SeriesIdempotentMulOfMapsToParabolicInduction.lean"
-declarations: ["GlobalTheory.SerSys.Prod.blk_eq_par", "GlobalTheory.SerSys.Prod.exists_eq_par", "GlobalTheory.SerSys.Prod.single_mul_eN", "GlobalTheory.SerSys.Prod.vanish"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "694aa3d94986e3cda75df0f5d941d8c1f9ec648f1a17106f5dc937e27929d3ea", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 6, "undecided": 2, "verified": 4, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-This module is a noncomputable section in the namespace `GlobalTheory.SerSys.Prod`. It uses classical choice and opens the namespaces needed for polynomials, `GlobalTheory.GLq`, `GlobalTheory.GLp`, `GlobalTheory.GLp.Supp`, `GlobalTheory.SerSys`, arithmetic cylinders, tensor products, `GlobalTheory.GLq.Opp`, and monoid algebras.
+The main result of this module is a factorization theorem for the idempotent projectors attached to a Serre system: if an irreducible $p$-adic representation $\pi$ maps, in a suitable parabolic sense, to a tensor product of two representations $\sigma$ and $\rho$, then every Serre polynomial for $\pi$ factors as a product of a Serre polynomial for $\sigma$ and a Serre polynomial for $\rho$. The central technical device is a normalized averaging idempotent over the unipotent radical of a maximal parabolic subgroup; the proof shows that this average kills mixed terms except when the polynomial labels multiply correctly.
 
-For D1–D5, the ambient variables are a natural number $g$ with a proof that $g$ is prime, and natural numbers $a,b$; the primality proof is a typeclass assumption and $g,a,b$ are implicit. For D6, $g$ is an explicit parameter, together with an explicit primality instance. The notation $G_n$ means $GL(\mathrm{Fin}\,n,\mathbb Z/g\mathbb Z)$, and $M_n$ means $\mathrm{Matrix}(\mathrm{Fin}\,n,\mathrm{Fin}\,n,\mathbb Z/g\mathbb Z)$. The canonical equivalence $\mathrm{Fin}\,a\oplus\mathrm{Fin}\,b\simeq \mathrm{Fin}(a+b)$ is denoted below by $\sigma_0$. All vector spaces $U,V,W,W'$ mentioned are types in `Type`, not in a higher universe, and carry additive commutative group and complex module structures as stated. The structure `Sys g` is also in `Type`.
-
----
-
-## D1. `GlobalTheory.SerSys.Prod.blk_eq_par`
-
-**Statement.** Let $g$ be prime and let $a,b$ be natural numbers. For $x\in G_a$ and $y\in G_b$, the block matrix `blk a b (a+b) x y` is equal to the parabolic matrix `par σ₀ x 0 y`. More explicitly, `blk a b (a+b) x y` is the unit matrix with top-left block $x$, bottom-right block $y$, and zero elsewhere; `par σ₀ x 0 y` is the unit obtained from the block matrix with top-left $x$, top-right the zero $a\times b$ matrix, bottom-left zero, and bottom-right $y$, reindexed by $\sigma_0$.
-
-**Proof.** The proof compares the two matrices entry by entry. A private auxiliary lemma identifies `entN M i j`, for $i,j<N$, with the ordinary matrix entry $M_{\langle i,h_i\rangle,\langle j,h_j\rangle}$. Using this, one checks that the defining entrywise formula for `blk` agrees with the entries of `par σ₀ x 0 y`; the four cases correspond to the two summands $\mathrm{Fin}\,a$ and $\mathrm{Fin}\,b$. The equality of matrices is then converted into equality of units using `par_apply` and `Units.ext`, together with the fact that `toG` of a unit matrix returns that unit.
-
----
-
-## D2. `GlobalTheory.SerSys.Prod.exists_eq_par`
-
-**Statement.** Let $g$ be prime and let $a,b$ be natural numbers. Let $u\in G_{a+b}$. Assume:
-
-1. `InPar a (u : M_{a+b})`, i.e. every entry of $u$ whose column index is $<a$ and whose row index is $\ge a$ is zero;
-2. the top-left $a\times a$ block `tl a (u : M_{a+b})` is the identity matrix;
-3. the bottom-right $b\times b$ block `br a b (u : M_{a+b})` is the identity matrix.
-
-Then there exists a matrix $B:\mathrm{Matrix}(\mathrm{Fin}\,a,\mathrm{Fin}\,b,\mathbb Z/g\mathbb Z)$ such that
+Let $p$ be prime and let $\mathbb F=\mathbb Z/p\mathbb Z$. For $m\ge 0$, write
 
 $$
-u=\mathrm{par}(\sigma_0,1,B,1),
+G_m=\operatorname{GL}(m,\mathbb F),\qquad
+M_{r,s}=\operatorname{Mat}_{r\times s}(\mathbb F).
 $$
 
-where the two $1$'s are the identity elements of $G_a$ and $G_b$, respectively.
-
-**Proof.** One takes $B$ to be the top-right block of $u$, namely the matrix whose $(i,j)$-entry is the $(\sigma_0(\mathrm{inl}\,i),\sigma_0(\mathrm{inr}\,j))$-entry of $u$. The lower-left vanishing condition and the two identity-block hypotheses show that the underlying matrix of $u$ is exactly the block matrix with blocks $1,B,0,1$. This is an entrywise argument using the private identification of `entN` with ordinary entries and splitting indices through $\mathrm{Fin}\,a\oplus\mathrm{Fin}\,b$. Finally `par_apply` identifies the matrix of $\mathrm{par}(\sigma_0,1,B,1)$ with that same block matrix, and `Units.ext` gives equality of units.
-
----
-
-## D3. `GlobalTheory.SerSys.Prod.single_mul_eN`
-
-**Statement.** Let $g$ be prime and let $a,b,n$ be natural numbers. Let
+For a block decomposition of $\{1,\dots,n\}$ as $a$ indices followed by $b$ indices, with $n=a+b$, and for $x\in G_a$, $B\in M_{a,b}$, $y\in G_b$, write
 
 $$
-\sigma:\mathrm{Fin}\,a\oplus\mathrm{Fin}\,b\simeq\mathrm{Fin}\,n
+\operatorname{par}_{a,b}(x,B,y)=
+\begin{pmatrix}
+x & B\\
+0 & y
+\end{pmatrix}.
 $$
 
-and let $B:\mathrm{Matrix}(\mathrm{Fin}\,a,\mathrm{Fin}\,b,\mathbb Z/g\mathbb Z)$. In the monoid algebra $\mathbb C[G_n]$, let $e_N$ denote `eN g σ`. Then the basis element supported at the parabolic element $\mathrm{par}(\sigma,1,B,1)$ with coefficient $1$ satisfies
+More generally, if $\tau:\operatorname{Fin}(k)\sqcup\operatorname{Fin}(l)\to\operatorname{Fin}(n)$ is a reindexing, write $\operatorname{par}_{\tau}(x,B,y)$ for the corresponding reindexed block matrix. We denote by $[h]$ the basis element of the complex group algebra $\mathbb C[G_n]$ attached to $h\in G_n$. Define the normalized unipotent average
 
 $$
-\mathrm{single}(\mathrm{par}(\sigma,1,B,1),1)\cdot e_N=e_N.
-$$
-
-Here $e_N$ is the idempotent
-
-$$
-e_N=\sum_{C:\mathrm{Matrix}(\mathrm{Fin}\,a,\mathrm{Fin}\,b,\mathbb Z/g\mathbb Z)}
-\mathrm{single}(\mathrm{par}(\sigma,1,C,1),(g_{\mathbb C}^{ab})^{-1}),
-$$
-
-where $g_{\mathbb C}$ is the complex number $g$.
-
-**Proof.** One unfolds the definition of `eN` and distributes multiplication by the single basis element over the finite sum. The product of two single terms uses `single_mul_single`, and the group multiplication is computed by `par_mul`:
-
-$$
-\mathrm{par}(\sigma,1,B,1)\cdot\mathrm{par}(\sigma,1,C,1)
+U_{k,l}^{n,\tau}
 =
-\mathrm{par}(\sigma,1,C+B,1).
+p^{-kl}\sum_{B\in M_{k,l}}[\operatorname{par}_{\tau}(1,B,1)]
+\in \mathbb C[G_n].
 $$
 
-The sum over $C$ is then reindexed by the bijection $C\mapsto C+B$ on matrices, which preserves the coefficient. The equality follows from commutativity of addition in the matrix entries. The reindexing is the finite-sum equivalence `Equiv.addRight B`.
+A Serre system for $\mathbb F$ is a family of group-algebra elements $E_n(f)\in \mathbb C[G_n]$, indexed by $n\ge0$ and $f\in\mathbb F[X]$, satisfying the following properties: each $E_n(f)$ is an idempotent; every $E_n(f)$ is central in $\mathbb C[G_n]$; distinct labels are orthogonal, so $E_n(f)E_n(f')=0$ when $f\ne f'$; for every $n$ there is a finite set of polynomials whose $E_n$-idempotents sum to $1$; and the usual label condition holds: if $E_n(f)\ne0$, then $f$ is monic, has degree $n$, and has nonzero constant coefficient. There is also a multiplication axiom: for $n=a+b$, if a vector is fixed by all parabolic matrices whose lower-left $b\times a$ block vanishes and whose two diagonal blocks are identity, and if it is fixed by the two block-diagonal averages attached to labels $f_1$ and $f_2$, then it is fixed by the idempotent attached to the product label $f_1f_2$.
 
----
-
-## D4. `GlobalTheory.SerSys.Prod.vanish`
-
-**Statement.** Let $g$ be prime and let $a,b$ be natural numbers. Let $S:\mathrm{Sys}\,g$. Let $U$ be a complex vector space in `Type` with additive commutative group and module structures. Let
+For $m\ge0$, let $H_m=\operatorname{GL}(m,\mathbb Q_p)$, let $\operatorname{inc}_m:\operatorname{GL}(m,\mathbb Z_p)\to H_m$ be the natural inclusion, let $\operatorname{red}_m:\operatorname{GL}(m,\mathbb Z_p)\to G_m$ be reduction modulo $p$, and let
 
 $$
-\rho:\mathrm{Representation}_{\mathbb C}(G_{a+b},U)
+K_m=\ker(\operatorname{red}_m)
 $$
 
-be a representation. Let $F,f_1,f_2\in(\mathbb Z/g\mathbb Z)[X]$, assume $F\neq f_1f_2$, and let $u\in U$. Let $e_N$ be `eN g σ₀`; let $\Phi_A$ be the algebra homomorphism on monoid algebras induced by `inA σ₀`; and let $\Phi_B$ be the algebra homomorphism induced by `inB σ₀`. Then
+be the principal congruence subgroup. For a complex representation $\pi$ of $H_m$ on a complex vector space, denote by $V^{K_m}$ the subspace fixed by $K_m$. If $g\in G_m$ and $v\in V^{K_m}$, choose an integral lift $\widetilde g\in\operatorname{GL}(m,\mathbb Z_p)$; the formula $\pi_K(g)v=\pi(\widetilde g)v$ is independent of the lift and defines an action of $G_m$ on $V^{K_m}$, extended linearly to $\mathbb C[G_m]$. We say that a polynomial $f$ is a Serre polynomial for $\pi$ if there exists $v\in V^{K_m}$ such that $\pi_K(E_m(f))v\ne0$.
+
+Finally, a representation is irreducible if it is nontrivial and has no invariant subspaces other than $0$ and the whole space. An unramified character of $\mathbb Q_p^\times$ is a multiplicative character trivial on $\mathbb Z_p^\times$. For representations $\pi,\sigma,\rho$ of $H_{a+b},H_a,H_b$, respectively, the product-mapping condition means that $n=a+b$ and there exist unramified characters $\nu_1,\nu_2$, a nonzero complex linear map
 
 $$
-\rho^{\mathrm{alg}}\!\left(
-e_N\cdot \Phi_A(S.e(a,f_1))\cdot \Phi_B(S.e(b,f_2))\cdot S.e(a+b,F)
-\right)(u)=0.
+\Lambda:V\to W\otimes W',
 $$
 
-Here $\rho^{\mathrm{alg}}$ denotes the algebra action associated to $\rho$.
-
-**Proof.** Write $N=e_N$, $A=\Phi_A(S.e(a,f_1))$, $B=\Phi_B(S.e(b,f_2))$, and let
+and the identity
 
 $$
-v=\rho^{\mathrm{alg}}(N\cdot A\cdot B\cdot S.e(a+b,F))(u).
-$$
-
-First one proves commutation relations: $N$ commutes with $A$ and with $B$, using `commute_map` together with `eN_comm`; and $A$ commutes with $B$, using `commute_AB`. One also proves idempotence $A\cdot A=A$ and $B\cdot B=B$ by applying the algebra homomorphism to `S.idem`. From these relations one gets $A v=v$ and $B v=v$.
-
-Next, one shows that every $w\in G_{a+b}$ satisfying `InPar a`, `tl a = 1`, and `br a b = 1` acts trivially on $v$. By D2, such a $w$ can be written as $\mathrm{par}(\sigma_0,1,C,1)$. Then D3 gives $\mathrm{single}(w,1)\cdot N=N$, so the action of $w$ fixes $v$.
-
-Using $A v=v$ and the expansion of the induced algebra action, one obtains
-
-$$
-\sum_{x\in G_a}(S.e(a,f_1))_x\cdot
-\rho(\mathrm{blk}(a,b,a+b,x,1))(v)=v,
-$$
-
-and D1 identifies $\mathrm{blk}(a,b,a+b,x,1)$ with the corresponding parabolic element. Similarly,
-
-$$
-\sum_{y\in G_b}(S.e(b,f_2))_y\cdot
-\rho(\mathrm{blk}(a,b,a+b,1,y))(v)=v.
-$$
-
-Together with the already established parabolic-fixed property of $v$, these are exactly the hypotheses of the `mul` field of the system $S$. Hence
-
-$$
-\rho^{\mathrm{alg}}(S.e(a+b,f_1f_2))(v)=v.
-$$
-
-On the other hand, using centrality `S.central` and orthogonality `S.orth`, one shows
-
-$$
-\rho^{\mathrm{alg}}(S.e(a+b,f_1f_2))(v)=0.
-$$
-
-Indeed, `S.e(a+b,F)` commutes with $N A B$, and since $f_1f_2\neq F$ (the symmetric form of $hF$), orthogonality gives $S.e(a+b,f_1f_2)\cdot S.e(a+b,F)=0$. Therefore $v=0$, so the original action on $u$ is zero.
-
----
-
-## D5. `GlobalTheory.SerSys.Prod.has_of_eqv`
-
-**Statement.** Let $g$ be prime and let $a$ be a natural number. Let $S:\mathrm{Sys}\,g$. Let $V$ and $W$ be complex vector spaces in `Type`. Let $n$ be a natural number,
-
-$$
-\pi:\mathrm{Representation}_{\mathbb C}(GL_n(\mathbb Q_g),V),\qquad
-\sigma:\mathrm{Representation}_{\mathbb C}(GL_a(\mathbb Q_g),W),
-$$
-
-let $i:G_a\to G_n$ be a group homomorphism, and let
-
-$$
-T:\mathrm{fixK1}(\pi)\to_{\mathbb C}W
-$$
-
-be a complex-linear map. Assume that for all $x\in GL_a(\mathbb Z_g)$ and all $u\in\mathrm{fixK1}(\pi)$,
-
-$$
-T\bigl(\mathrm{repK}(\pi)(i(\mathrm{red}_{g,a}(x)))(u)\bigr)
+\Lambda(\pi(h)v)
 =
-\sigma(\mathrm{inc}_{g,a}(x))(T(u)).
+\bigl(\nu_1(\det x)\nu_2(\det y)\bigr)
+(\sigma(x)\otimes\rho(y))(\Lambda v)
 $$
 
-Let $f\in(\mathbb Z/g\mathbb Z)[X]$ and let $u\in\mathrm{fixK1}(\pi)$. If
+for every $h\in H_{a+b}$ whose lower-left $b\times a$ block is zero and whose diagonal blocks are $x\in H_a$ and $y\in H_b$, and every $v\in V$.
+
+<!-- lean: GlobalTheory.SerSys.Prod.blk_eq_par -->
+**Lemma 1 (Block diagonal matrices are parabolic blocks).** For $x\in G_a$ and $y\in G_b$, the block-diagonal matrix with $x$ in the first block and $y$ in the second block is exactly the parabolic block matrix with zero off-diagonal block:
 
 $$
-T\bigl((\mathrm{repK}(\pi))^{\mathrm{alg}}
-(\Phi_i(S.e(a,f)))(u)\bigr)\neq 0,
+\operatorname{blk}_{a,b}(x,y)=\operatorname{par}_{a,b}(x,0,y).
 $$
 
-where $\Phi_i$ is the algebra homomorphism on monoid algebras induced by $i$, then the predicate `Has S σ f` holds.
+*Proof.* Under the canonical ordering of the first $a$ and then the last $b$ indices, both sides have $x$ in the upper-left block, $y$ in the lower-right block, and zero in the lower-left and upper-right blocks. Comparing entries proves the identity.
 
-**Proof.** Put $E=\Phi_i(S.e(a,f))$. First one proves that for every $y\in G_a$ and $w\in\mathrm{fixK1}(\pi)$,
+<!-- lean: GlobalTheory.SerSys.Prod.exists_eq_par -->
+**Lemma 2 (Recovering a unipotent parabolic element).** Let $u\in G_{a+b}$. Suppose that the lower-left $b\times a$ block of $u$ is zero, that its upper-left $a\times a$ block is the identity matrix, and that its lower-right $b\times b$ block is the identity matrix. Then there exists $B\in M_{a,b}$ such that
 
 $$
-\sigma(\mathrm{lift}_{g,a}(y))(T(w))
+u=\operatorname{par}_{a,b}(1,B,1).
+$$
+
+*Proof.* Define $B$ to be the upper-right $a\times b$ block of $u$. The hypotheses say precisely that the four blocks of $u$ are
+
+$$
+\begin{pmatrix}
+1 & B\\
+0 & 1
+\end{pmatrix}.
+$$
+
+The parabolic matrix $\operatorname{par}_{a,b}(1,B,1)$ has the same four blocks, hence is equal to $u$.
+
+<!-- lean: GlobalTheory.SerSys.Prod.single_mul_eN -->
+**Lemma 3 (Unipotent invariance of the normalized average).** Let $\tau:\operatorname{Fin}(a)\sqcup\operatorname{Fin}(b)\to\operatorname{Fin}(n)$ be a reindexing, and let $B\in M_{a,b}$. In the group algebra $\mathbb C[G_n]$,
+
+$$
+[\operatorname{par}_{\tau}(1,B,1)]\,U_{a,b}^{n,\tau}=U_{a,b}^{n,\tau}.
+$$
+
+*Proof.* Write $U=U_{a,b}^{n,\tau}=p^{-ab}\sum_C[\operatorname{par}_{\tau}(1,C,1)]$. Since
+
+$$
+\operatorname{par}_{\tau}(1,B,1)\operatorname{par}_{\tau}(1,C,1)
 =
-T\bigl(\mathrm{repK}(\pi)(i(y))(w)\bigr).
+\operatorname{par}_{\tau}(1,B+C,1),
 $$
 
-This follows from the assumed compatibility with `red` and `inc`, together with the identity `red (invFun red y) = y` (`red_invFun`), because `lift` is defined as `inc` composed with a chosen inverse of `red`.
-
-From this one obtains the key identity: for every $w\in\mathrm{fixK1}(\pi)$,
+multiplying gives
 
 $$
-\mathrm{actK}_\sigma(S.e(a,f))(T(w))
+[\operatorname{par}_{\tau}(1,B,1)]U
 =
-T\bigl((\mathrm{repK}(\pi))^{\mathrm{alg}}(E)(w)\bigr).
+p^{-ab}\sum_C[\operatorname{par}_{\tau}(1,B+C,1)].
 $$
 
-Both sides are expanded as finite sums over the coefficients of $S.e(a,f)$; the previous lift identity matches the summands.
+As $C$ runs over the finite additive group $M_{a,b}$, so does $B+C$. Hence the sum is again $U$.
 
-Now choose the witness
+<!-- lean: GlobalTheory.SerSys.Prod.vanish -->
+**Lemma 4 (Vanishing of the mixed projector).** Let $\mathcal S$ be a Serre system for $\mathbb F$, let $\rho$ be a complex representation of $G_{a+b}$ on a complex vector space $U$, and let $F,f_1,f_2\in\mathbb F[X]$ with $F\ne f_1f_2$. For every $u\in U$,
 
 $$
+\rho\!\left(
+U_{a,b}\,\iota_A(E_a(f_1))\,\iota_B(E_b(f_2))\,E_{a+b}(F)
+\right)u=0,
+$$
+
+where $\iota_A:G_a\to G_{a+b}$ and $\iota_B:G_b\to G_{a+b}$ are the block embeddings $x\mapsto \operatorname{par}_{a,b}(x,0,1)$ and $y\mapsto \operatorname{par}_{a,b}(1,0,y)$.
+
+*Proof.* Put
+
+$$
+N=U_{a,b},\qquad X=\iota_A(E_a(f_1)),\qquad
+Y=\iota_B(E_b(f_2)),\qquad Q=E_{a+b}(F),
+$$
+
+and let
+
+$$
+v=\rho(NXYQ)u.
+$$
+
+We will prove $v=0$.
+
+The average $N$ commutes with $X$ and $Y$. Indeed, by linearity it suffices to check that $N$ commutes with the group-algebra basis elements $[\iota_A(x)]$ ($x\in G_a$) and $[\iota_B(y)]$ ($y\in G_b$). Since
+
+$$
+\iota_A(x)\operatorname{par}_{a,b}(1,C,1)\iota_A(x)^{-1}=\operatorname{par}_{a,b}(1,xC,1),
+\qquad
+\iota_B(y)\operatorname{par}_{a,b}(1,C,1)\iota_B(y)^{-1}=\operatorname{par}_{a,b}(1,Cy^{-1},1),
+$$
+
+conjugation by $\iota_A(x)$ (resp. $\iota_B(y)$) acts on $C$ by left multiplication $C\mapsto xC$ (resp. right multiplication $C\mapsto Cy^{-1}$), which permutes $M_{a,b}$ and leaves the sum $N$ unchanged. Also $X$ and $Y$ commute, because they are block-diagonal embeddings with disjoint blocks. Since $E_a(f_1)$ and $E_b(f_2)$ are idempotent, $X^2=X$ and $Y^2=Y$. Therefore
+
+$$
+\rho(X)v
+=
+\rho(XNXYQ)u
+=
+\rho(NX^2YQ)u
+=
+\rho(NXYQ)u
+=
+v,
+$$
+
+and similarly $\rho(Y)v=v$.
+
+Next, let $w\in G_{a+b}$ be any element whose lower-left block is zero and whose two diagonal blocks are identity. By Lemma 2, $w=\operatorname{par}_{a,b}(1,C,1)$ for some $C$. Lemma 3 gives $[w]N=N$, hence
+
+$$
+\rho(w)v
+=
+\rho([w]NXYQ)u
+=
+\rho(NXYQ)u
+=
+v.
+$$
+
+Thus $v$ is fixed by all such unipotent parabolic elements.
+
+Using $\rho(X)v=v$, we obtain
+
+$$
+v=\rho(X)v
+=
+\sum_{x\in G_a} c_x\,\rho(\operatorname{blk}_{a,b}(x,1))v,
+$$
+
+where $c_x$ are the coefficients of $E_a(f_1)$, and we used Lemma 1 to identify $\iota_A(x)$ with the block-diagonal matrix $(x,1)$. Similarly,
+
+$$
+v=\sum_{y\in G_b} d_y\,\rho(\operatorname{blk}_{a,b}(1,y))v,
+$$
+
+where $d_y$ are the coefficients of $E_b(f_2)$. The multiplication axiom of the Serre system now applies to the representation $\rho$, the vector $v$, and the labels $f_1,f_2$, giving
+
+$$
+\rho(E_{a+b}(f_1f_2))v=v.
+$$
+
+On the other hand, because $Q=E_{a+b}(F)$ is central and the labels $F$ and $f_1f_2$ are distinct, the orthogonality axiom gives $E_{a+b}(f_1f_2)E_{a+b}(F)=0$. Since $v=\rho(NXYQ)u$, we may rearrange the central idempotents to obtain
+
+$$
+\rho(E_{a+b}(f_1f_2))v=0.
+$$
+
+Hence $v=0$, as claimed.
+
+<!-- lean: GlobalTheory.SerSys.Prod.has_of_eqv -->
+**Lemma 5 (Transfer of Serre polynomials through equivariant maps).** Let $\mathcal S$ be a Serre system. Let $\pi$ be a complex representation of $H_n$ on $V$, let $\sigma$ be a complex representation of $H_a$ on $W$, and let $i:G_a\to G_n$ be a group homomorphism. Let
+
+$$
+T:V^{K_n}\to W
+$$
+
+be complex linear and suppose that for every $r\in\operatorname{GL}(a,\mathbb Z_p)$ and every $u\in V^{K_n}$,
+
+$$
+T\bigl(\pi_K(i(\operatorname{red}_a r))u\bigr)
+=
+\sigma(\operatorname{inc}_a r)(Tu).
+$$
+
+If $f\in\mathbb F[X]$ and $u\in V^{K_n}$ satisfy
+
+$$
+T\bigl(\pi_K(i(E_a(f)))u\bigr)\ne0,
+$$
+
+then $f$ is a Serre polynomial for $\sigma$.
+
+*Proof.* Let $E=i(E_a(f))$ be the image of $E_a(f)$ under the algebra homomorphism induced by $i$, and set
+
+$$
+w_0=T(\pi_K(E)u).
+$$
+
+By hypothesis, $w_0\ne0$. We first show that $w_0$ is fixed by $K_a$. If $k\in K_a$, viewed as an element of $\operatorname{GL}(a,\mathbb Z_p)$, then $\operatorname{red}_a k=1$. Applying the equivariance hypothesis to the vector $\pi_K(E)u$ gives
+
+$$
+\sigma(k)w_0
+=
+T(\pi_K(i(1))\pi_K(E)u)
+=
+T(\pi_K(E)u)
+=
+w_0.
+$$
+
+Thus $w_0\in W^{K_a}$.
+
+Now choose a lift $\ell(y)\in\operatorname{GL}(a,\mathbb Z_p)$ of each $y\in G_a$. Because $w_0$ is fixed by $K_a$, the action $\sigma_K(y)w_0$ is independent of the chosen lift. The equivariance hypothesis gives
+
+$$
+\sigma(\ell(y))w_0
+=
+T(\pi_K(i(y)E)u).
+$$
+
+Writing $E_a(f)=\sum_y c_y[y]$, we obtain
+
+$$
+\sigma_K(E_a(f))w_0
+=
+\sum_y c_y\,\sigma(\ell(y))w_0
+=
+T\bigl(\pi_K(E^2)u\bigr).
+$$
+
+Since $E_a(f)$ is idempotent and $E$ is its image under an algebra homomorphism, $E^2=E$. Therefore
+
+$$
+\sigma_K(E_a(f))w_0
+=
+T(\pi_K(E)u)
+=
 w_0
-=
-T\bigl((\mathrm{repK}(\pi))^{\mathrm{alg}}(E)(u)\bigr).
+\ne0.
 $$
 
-To see $w_0\in\mathrm{fixK1}(\sigma)$, use the criterion `mem_principalCongruenceFixedVectors_iff`: for $k\in GL_a(\mathbb Z_g)$ with `red k = 1`, the assumed compatibility gives
+Thus $w_0$ is a $K_a$-fixed vector on which $E_a(f)$ acts nontrivially, so $f$ is a Serre polynomial for $\sigma$.
+
+<!-- lean: GlobalTheory.SerSys.Prod.series_of_mapsToProd -->
+**Theorem 6 (Factorization of Serre polynomials under a product-mapping condition).** Let $\mathcal S$ be a Serre system for $\mathbb F$. Let $\pi$ be an irreducible complex representation of $H_n$ on $V$, let $\sigma$ be a complex representation of $H_a$ on $W$, and let $\rho$ be a complex representation of $H_b$ on $W'$. Assume the product-mapping condition for $\pi,\sigma,\rho$. If $F\in\mathbb F[X]$ is a Serre polynomial for $\pi$, then there exist $f,f'\in\mathbb F[X]$ such that
 
 $$
-\sigma(\mathrm{inc}\,k)(w_0)=w_0.
+f \text{ is a Serre polynomial for } \sigma,\qquad
+f' \text{ is a Serre polynomial for } \rho,
 $$
 
-Finally,
+and
 
 $$
-\mathrm{actK}_\sigma(S.e(a,f))(w_0)
-=
-T\bigl((\mathrm{repK}(\pi))^{\mathrm{alg}}(E)(w_0)\bigr)
-=
-T\bigl((\mathrm{repK}(\pi))^{\mathrm{alg}}(E\cdot E)(u)\bigr)
-=
-T\bigl((\mathrm{repK}(\pi))^{\mathrm{alg}}(E)(u)\bigr),
+F=ff'.
 $$
 
-where the last equality uses idempotence $E\cdot E=E$, which follows from `S.idem` and functoriality of the induced algebra homomorphism. This value is nonzero by hypothesis. Hence the defining witness condition for `Has S σ f` is satisfied.
-
----
-
-## D6. `GlobalTheory.SerSys.Prod.series_of_mapsToProd`
-
-**Statement.** Let $g$ be a natural prime. Let $S:\mathrm{Sys}\,g$. Let $n,a,b$ be natural numbers. Let $V$, $W$, and $W'$ be complex vector spaces in `Type`, with additive commutative group and module structures. Let
+*Proof.* Since $F$ is a Serre polynomial for $\pi$, choose $v\in V^{K_n}$ with
 
 $$
-\pi:\mathrm{Representation}_{\mathbb C}(GL_n(\mathbb Q_g),V),\quad
-\sigma:\mathrm{Representation}_{\mathbb C}(GL_a(\mathbb Q_g),W),\quad
-\rho:\mathrm{Representation}_{\mathbb C}(GL_b(\mathbb Q_g),W').
-$$
-
-Assume that $\pi$ is irreducible, i.e. `IsIrrRep π`, and assume
-
-$$
-\mathrm{MapsToProd}(\pi,\sigma,\rho).
-$$
-
-Let $F\in(\mathbb Z/g\mathbb Z)[X]$. If `Has S π F`, then there exist polynomials $f$ and $f'$ in $(\mathbb Z/g\mathbb Z)[X]$ such that
-
-$$
-\mathrm{Has}\,S\,\sigma\,f,\qquad
-\mathrm{Has}\,S\,\rho\,f',\qquad
-F=f\cdot f'.
-$$
-
-**Proof.** Unpacking `MapsToProd π σ ρ` gives, in particular, that $n=a+b$, together with unramified characters $\nu_1,\nu_2$ and a nonzero complex-linear map
-
-$$
-\Lambda:V\to_{\mathbb C}W\otimes_{\mathbb C}W'
-$$
-
-which intertwines $\pi$ with the tensor product $\sigma\otimes\rho$ on the relevant upper-block parabolic matrices, with the determinant characters $\nu_1,\nu_2$ on the two blocks.
-
-From `Has S π F`, choose $v\in\mathrm{fixK1}(\pi)$ with
-
-$$
-\mathrm{actK}_\pi(S.e(n,F))(v)\neq 0.
-$$
-
-After substituting $n=a+b$, define
-
-$$
-v_0=\mathrm{actK}_\pi(S.e(a+b,F))(v).
-$$
-
-Using `finite_group_acts_on_fixK1`, one shows $v_0\in\mathrm{fixK1}(\pi)$ and that $v_0$ is fixed by $\mathrm{actK}_\pi(S.e(a+b,F))$, using idempotence of $S.e(a+b,F)$.
-
-An auxiliary lemma, proved inside the module, uses irreducibility of $\pi$ and the decomposition of an arbitrary element of $GL_{a+b}(\mathbb Q_g)$ as an upper-triangular matrix times an element of $\mathrm{inc}(G_{a+b}(\mathbb Z_g))$. It yields some
-
-$$
-k\in GL_{a+b}(\mathbb Z_g)
-$$
-
-such that
-
-$$
-\Lambda(\pi(\mathrm{inc}_{g,a+b}(k))(v_0))\neq 0.
+\pi_K(E_n(F))v\ne0.
 $$
 
 Set
 
 $$
-u_1=\pi(\mathrm{inc}_{g,a+b}(k))(v_0)\in\mathrm{fixK1}(\pi),
+v_0=\pi_K(E_n(F))v.
 $$
 
-and let $T_0$ be the restriction of $\Lambda$ to $\mathrm{fixK1}(\pi)$. Then $T_0(u_1)\neq 0$. Using `S.central` and the fixed-vector property of $v_0$, one also shows that $u_1$ is fixed by $\mathrm{actK}_\pi(S.e(a+b,F))$.
-
-Next, one proves that $T_0$ is invariant under the action of $\mathrm{repK}(\pi)(\mathrm{par}(\sigma_0,1,C,1))$ for every matrix $C$. This follows from the parabolic transformation law of $\Lambda$, the unramifiedness of $\nu_1,\nu_2$, and the block computation `levi_par_of_apply_eq_zero_of_lt`. Consequently, the reference theorem `eN_left` gives
+Then $v_0\ne0$, and the idempotence of $E_n(F)$ gives
 
 $$
-T_0\bigl((\mathrm{repK}\,\pi)^{\mathrm{alg}}(e_N)(w)\bigr)
+\pi_K(E_n(F))v_0=v_0.
+$$
+
+The product-mapping condition gives $n=a+b$, unramified characters $\nu_1,\nu_2$, and a nonzero linear map
+
+$$
+\Lambda:V\to W\otimes W'
+$$
+
+satisfying the parabolic intertwining formula.
+
+We first claim that there exists $k\in\operatorname{GL}(n,\mathbb Z_p)$ such that
+
+$$
+\Lambda(\pi(\operatorname{inc}_n k)v_0)\ne0.
+$$
+
+Suppose not. Let
+
+$$
+\mathcal Z=\{\,w\in V:\ \Lambda(\pi(h)w)=0\ \text{for all }h\in H_n\,\}.
+$$
+
+This is a $\pi$-invariant subspace. We show $v_0\in\mathcal Z$. For any $h\in H_n$, use the standard upper-triangular decomposition
+
+$$
+h=h_0\,k,
+$$
+
+with $h_0$ upper triangular in $H_n$ and $k\in\operatorname{GL}(n,\mathbb Z_p)$. Write the two diagonal blocks of $h_0$ as $x\in H_a$ and $y\in H_b$. The parabolic intertwining formula gives
+
+$$
+\Lambda(\pi(h)v_0)
 =
-T_0(w)
+\nu_1(\det x)\nu_2(\det y)\,
+(\sigma(x)\otimes\rho(y))\,
+\Lambda(\pi(\operatorname{inc}_n k)v_0).
 $$
 
-for all $w\in\mathrm{fixK1}(\pi)$, where $e_N=\mathrm{eN}(g,\sigma_0)$.
+By the supposition, the last factor is zero, so $\Lambda(\pi(h)v_0)=0$. Thus $v_0\in\mathcal Z$. Since $v_0\ne0$, the invariant subspace $\mathcal Z$ is nonzero. By irreducibility of $\pi$, $\mathcal Z=V$. Taking $h=1$ in the definition of $\mathcal Z$ then gives $\Lambda=0$, contradicting the product-mapping condition. This proves the claim.
 
-Using `exists_dual_right` and `exists_dual_left`, choose linear functionals
-
-$$
-P:W\otimes_{\mathbb C}W'\to_{\mathbb C}W,\qquad
-P':W\otimes_{\mathbb C}W'\to_{\mathbb C}W'
-$$
-
-with $P$ nonzero on the relevant tensor and commuting with maps of the form $A\otimes 1$, and $P'$ nonzero and commuting with maps of the form $1\otimes A$. Define
+Choose such $k$, and set
 
 $$
-T_A=P\circ T_0,\qquad T_B=P'\circ T_0.
+u_1=\pi(\operatorname{inc}_n k)v_0.
 $$
 
-The same parabolic block computation shows that $T_A$ satisfies the compatibility hypothesis of D5 for the group homomorphism `inA σ₀`, and $T_B$ satisfies it for `inB σ₀`. Therefore D5 converts a nonzero value of $T_A$ into `Has S σ f₁`, and a nonzero value of $T_B$ into `Has S ρ f₂`.
-
-Now argue by contradiction: suppose there are no $f_1,f_2$ with `Has S σ f₁`, `Has S ρ f₂`, and $F=f_1f_2$. Choose finite sets $T_a,T_b$ with
+Then $u_1\in V^{K_n}$ and $\Lambda(u_1)\ne0$. Moreover, centrality of $E_n(F)$ gives
 
 $$
-\sum_{f\in T_a}S.e(a,f)=1,\qquad
-\sum_{f\in T_b}S.e(b,f)=1
+\pi_K(E_n(F))u_1=u_1.
 $$
 
-using the `sum` field of $S$. For each pair $(f_1,f_2)\in T_a\times T_b$, consider the value
+Let
 
 $$
+T_0:V^{K_n}\to W\otimes W'
+$$
+
+be the restriction of $\Lambda$ to $V^{K_n}$. Then $T_0(u_1)\ne0$.
+
+For every $C\in M_{a,b}$, the parabolic matrix $\operatorname{par}_{a,b}(1,C,1)$ is the reduction of an integral parabolic matrix whose diagonal blocks are identity. The product-mapping formula and the fact that $\nu_1,\nu_2$ are unramified give
+
+$$
+T_0\bigl(\pi_K(\operatorname{par}_{a,b}(1,C,1))w\bigr)=T_0(w)
+$$
+
+for all $w\in V^{K_n}$. Averaging over all $C$, we get
+
+$$
+T_0(\pi_K(U_{a,b})w)=T_0(w).
+$$
+
+Similarly, for $x\in G_a$ and an integral lift $\widetilde x$, the product-mapping formula gives
+
+$$
+T_0\bigl(\pi_K(\iota_A(x))w\bigr)
+=
+(\sigma(\operatorname{inc}_a\widetilde x)\otimes \operatorname{id})(T_0(w)),
+$$
+
+because $\nu_1$ is trivial on the units. The analogous formula holds for $\iota_B$ and $\rho$.
+
+Assume for contradiction that no factorization $F=ff'$ exists with $f$ a Serre polynomial for $\sigma$ and $f'$ a Serre polynomial for $\rho$. By the sum axiom of the Serre system, choose finite sets $\mathcal F_a,\mathcal F_b$ with
+
+$$
+\sum_{f_1\in\mathcal F_a}E_a(f_1)=1,\qquad
+\sum_{f_2\in\mathcal F_b}E_b(f_2)=1.
+$$
+
+Applying the embeddings $\iota_A,\iota_B$ and multiplying by $U_{a,b}$ and $E_n(F)$, we obtain
+
+$$
+U_{a,b}E_n(F)
+=
+\sum_{f_1\in\mathcal F_a}\sum_{f_2\in\mathcal F_b}
+U_{a,b}\,\iota_A(E_a(f_1))\,\iota_B(E_b(f_2))\,E_n(F).
+$$
+
+Applying this identity to $u_1$, and using $E_n(F)u_1=u_1$ and the invariance of $T_0$ under $U_{a,b}$, we get
+
+$$
+T_0(u_1)
+=
+\sum_{f_1\in\mathcal F_a}\sum_{f_2\in\mathcal F_b}
 T_0\!\left(
-(\mathrm{repK}\,\pi)^{\mathrm{alg}}
-\bigl(
-e_N\cdot \Phi_A(S.e(a,f_1))\cdot \Phi_B(S.e(b,f_2))\cdot S.e(a+b,F)
-\bigr)(u_1)
+U_{a,b}\,\iota_A(E_a(f_1))\,\iota_B(E_b(f_2))\,u_1
 \right).
 $$
 
-If $F\neq f_1f_2$, D4 says this value is zero. If $F=f_1f_2$, then a nonzero value would, by the dual-functional construction above, imply `Has S σ f₁` and `Has S ρ f₂`, contradicting the supposition. Hence every summand is zero.
-
-On the other hand, expanding the identity
+Fix $f_1,f_2$. If $F\ne f_1f_2$, Lemma 4 gives
 
 $$
-1=\left(\sum_{f_1\in T_a}S.e(a,f_1)\right)
-   \left(\sum_{f_2\in T_b}S.e(b,f_2)\right)
+U_{a,b}\,\iota_A(E_a(f_1))\,\iota_B(E_b(f_2))\,E_n(F)u_1=0,
 $$
 
-through the algebra homomorphisms induced by `inA σ₀` and `inB σ₀`, and using the invariance of $u_1$ under $S.e(a+b,F)$ and under $e_N$, shows that $T_0(u_1)$ is the sum of exactly those summands. Since $T_0(u_1)\neq 0$, this is a contradiction. Therefore some pair $f,f'$ with $F=f f'$ exists and satisfies `Has S σ f` and `Has S ρ f'`, as required.
+so the corresponding summand is zero.
+
+Now suppose $F=f_1f_2$. By invariance of $T_0$ under $U_{a,b}$, the summand equals $T_0(\pi_K(\iota_A(E_a(f_1))\,\iota_B(E_b(f_2)))u_1)$. If it were nonzero, then, because nonzero tensors admit nonzero contractions, we could choose a linear map
+
+$$
+\Phi:W\otimes W'\to W
+$$
+
+with $\Phi((A\otimes\operatorname{id})(y))=A(\Phi(y))$ for all $A\in\operatorname{End}(W)$ and all $y$, and with
+
+$$
+\Phi\!\left(
+T_0\!\left(
+\pi_K\bigl(\iota_A(E_a(f_1))\,\iota_B(E_b(f_2))\bigr)u_1
+\right)
+\right)\ne0.
+$$
+
+Using the equivariance properties above, the map $\Phi\circ T_0$ satisfies the hypothesis of Lemma 5 for the embedding $\iota_A$. Taking $u=\pi_K(\iota_B(E_b(f_2)))u_1$, Lemma 5 shows that $f_1$ is a Serre polynomial for $\sigma$. Similarly, since $\iota_A(E_a(f_1))$ and $\iota_B(E_b(f_2))$ commute, using a contraction
+
+$$
+\Psi:W\otimes W'\to W'
+$$
+
+equivariant for the second tensor factor with $u=\pi_K(\iota_A(E_a(f_1)))u_1$, Lemma 5 shows that $f_2$ is a Serre polynomial for $\rho$. Since $F=f_1f_2$, this contradicts the assumption that no such factorization exists. Therefore the summand is zero in this case as well.
+
+All summands are zero, so $T_0(u_1)=0$, contradicting $T_0(u_1)\ne0$. Hence the assumption was false, and there exist $f,f'$ with $F=ff'$, with $f$ a Serre polynomial for $\sigma$ and $f'$ a Serre polynomial for $\rho$.

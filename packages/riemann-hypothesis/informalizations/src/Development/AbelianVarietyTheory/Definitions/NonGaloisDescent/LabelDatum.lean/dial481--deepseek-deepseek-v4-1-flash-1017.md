@@ -1,553 +1,518 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Definitions/NonGaloisDescent/LabelDatum.lean"
-declarations: ["GlobalTheory.GLq.Mt", "GlobalTheory.GLq.IsClass", "GlobalTheory.GLq.ip", "GlobalTheory.GLq.tr", "GlobalTheory.GLq.zOf", "GlobalTheory.GLq.LabelDatum", "GlobalTheory.GLq.IsPrimeLab"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "5b5668e81cd23c8eab3a60a518ae9a8e587530b6db566f8d3e9b570394ac3afc", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 34, "undecided": 27, "verified": 7, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a noncomputable section in the namespace `GlobalTheory.GLq`. It opens `Polynomial` and `Formalism.MainNotions.ArithmeticCylinders`, and uses classical logic. All declarations below have full names under `GlobalTheory.GLq`. Every occurrence of `Type` in the declarations is ordinary `Type` (Lean’s `Type 0`), not a universe-polymorphic type.
+This module develops the finite-field general linear group setting used for Green-type character theory, cuspidal labels, and E-series compatibility. The central constructions are a normalized parabolic induction operator, its iterated product over packet components, cuspidal characters of general linear groups, label data built from a Teichmüller map and compatible primitive elements, the Green parametrization property for cuspidal characters, and a compatibility statement identifying an externally given E-series with the label E-series.
 
-For a natural number $g$ and a natural number $n$, I write $GL_n(\mathbb Z/g)$ for the group `Gn g n`, i.e. the group of invertible $n\times n$ matrices over $\mathbb Z/g\mathbb Z$ with row and column index set $\{0,\ldots,n-1\}$. I write $M_n(\mathbb Z/g)$ for the matrix type `Mt g n`. I write $\mathbb C[G]$ for the group algebra `MonoidAlgebra ℂ G`. I write $\overline{\mathbb F}_g$ for the reference type `Fbar g`.
+## 1. Finite-field groups and character-theoretic preliminaries
 
-A section variable $g:\mathbb N$ with an implicit assumption that $g$ is prime is active from D9 through D15, and again from D17 through D24 and D27 through D32, except where a declaration introduces its own explicit binder also named $g$. D16 has its own explicit parameter $g$ and no primality assumption. D25 has its own explicit parameters $g,N$ and assumes only that $g$ is nonzero, not that it is prime. D26 has its own explicit parameter $g$ assumed prime. D33 quantifies its own prime $g$. D34 has only the explicit parameter $D$.
-
----
-
-# D1. `GlobalTheory.GLq.Gn`
-
-Explicit parameters: $g:\mathbb N$ and $n:\mathbb N$. No assumptions. The result is a type.
-
-It is the general linear group $GL_n(\mathbb Z/g)$, i.e. the group of invertible $n\times n$ matrices over $\mathbb Z/g\mathbb Z$ with row and column index set $\{0,\ldots,n-1\}$.
-
----
-
-# D2. `GlobalTheory.GLq.Mt`
-
-Explicit parameters: $g:\mathbb N$ and $n:\mathbb N$. No assumptions. The result is a type.
-
-It is the type $M_n(\mathbb Z/g)$ of all $n\times n$ matrices over $\mathbb Z/g\mathbb Z$, with row and column index set $\{0,\ldots,n-1\}$.
-
----
-
-# D3. `GlobalTheory.GLq.IsClass`
-
-Implicit parameters: a type $G$ with a group structure. Explicit parameter: a function $\chi:G\to\mathbb C$.
-
-The proposition says that for all $x,y\in G$,
+<!-- lean: GlobalTheory.GLq.Gn -->
+<!-- lean: GlobalTheory.GLq.Mt -->
+For any natural number $g$ and $n\ge 0$, set
 
 $$
-\chi(yxy^{-1})=\chi(x).
+G_n=\mathrm{GL}_n(\mathbb Z/g\mathbb Z),\qquad M_n=\mathrm{Mat}_n(\mathbb Z/g\mathbb Z).
 $$
 
-Thus $\chi$ is a class function on $G$.
+Throughout Sections 2–8, unless noted otherwise (in particular in the definition of $J'_{N,k}(\psi)$ below, which requires only $g\neq 0$), we fix a prime $q$ and work over the finite field $F=\mathbb F_q=\mathbb Z/q\mathbb Z$, writing $G_n=\mathrm{GL}_n(F)$ and $M_n=\mathrm{Mat}_n(F)$ for the finite general linear group and the full matrix algebra over $F$.
 
----
-
-# D4. `GlobalTheory.GLq.IsChar`
-
-Implicit parameters: a type $G$ with a group structure. Explicit parameter: a function $\chi:G\to\mathbb C$.
-
-The proposition says that there exists a finite-dimensional complex representation $V$ of $G$ such that for every $x\in G$, the character of $V$ at $x$ is $\chi(x)$.
-
----
-
-# D5. `GlobalTheory.GLq.IsIrr`
-
-Implicit parameters: a type $G$ with a group structure. Explicit parameter: a function $\chi:G\to\mathbb C$.
-
-The proposition says that there exists a finite-dimensional complex representation $V$ of $G$ which is simple in the category of finite-dimensional complex representations, and whose character at every $x\in G$ is $\chi(x)$. Thus $\chi$ is an irreducible character.
-
----
-
-# D6. `GlobalTheory.GLq.ip`
-
-Implicit parameters: a type $G$ with a group structure and a finite-type structure. Explicit parameters: functions $\alpha,\beta:G\to\mathbb C$.
-
-The value is
+<!-- lean: GlobalTheory.GLq.IsClass -->
+For a group $H$, a function $\chi:H\to\mathbb C$ is a **class function** if
 
 $$
-\frac{1}{|G|}\sum_{x\in G}\alpha(x)\beta(x^{-1}),
+\chi(yxy^{-1})=\chi(x)
 $$
 
-where the sum is over all elements of $G$.
+for all $x,y\in H$.
 
----
+<!-- lean: GlobalTheory.GLq.IsChar -->
+It is a **character** if it is the character of some finite-dimensional complex representation of $H$.
 
-# D7. `GlobalTheory.GLq.tr`
+<!-- lean: GlobalTheory.GLq.IsIrr -->
+It is an **irreducible character** if it is the character of some simple finite-dimensional complex representation of $H$.
 
-Implicit parameters: a type $G$ with a group structure and a finite-type structure. Explicit parameters: an element $a\in\mathbb C[G]$ and a function $\chi:G\to\mathbb C$.
-
-The value is
-
-$$
-\sum_{x\in G} \operatorname{coeff}_a(x)\,\chi(x),
-$$
-
-where $\operatorname{coeff}_a(x)$ is the coefficient of $x$ in $a$.
-
----
-
-# D8. `GlobalTheory.GLq.zOf`
-
-Implicit parameters: a type $G$ with a group structure and a finite-type structure. Explicit parameter: a function $\chi:G\to\mathbb C$.
-
-The value is the element of $\mathbb C[G]$ given by
+<!-- lean: GlobalTheory.GLq.ip -->
+For a finite group $H$, define the normalized bilinear pairing of complex-valued functions $\alpha,\beta$ on $H$ by
 
 $$
-\sum_{x\in G} \operatorname{single}(x)\left(\frac{\chi(1)}{|G|}\,\chi(x^{-1})\right),
-$$
-
-where $\operatorname{single}(x)$ is the basis element corresponding to $x$, and $1$ is the identity of $G$.
-
----
-
-# D9. `GlobalTheory.GLq.tl`
-
-Implicit parameters: a prime $g$ and a natural number $n$. Explicit parameters: $a:\mathbb N$ and a matrix $M\in M_n(\mathbb Z/g)$.
-
-The result is a matrix in $M_a(\mathbb Z/g)$. Its entry in row $i$ and column $j$, for $i,j\in\{0,\ldots,a-1\}$, is the value of the reference function `entN` at $M$, $i$, and $j$. Thus it is the top-left $a\times a$ truncation of $M$, with out-of-range entries interpreted as zero by `entN`.
-
----
-
-# D10. `GlobalTheory.GLq.br`
-
-Implicit parameters: a prime $g$ and a natural number $n$. Explicit parameters: $a,b:\mathbb N$ and a matrix $M\in M_n(\mathbb Z/g)$.
-
-The result is a matrix in $M_b(\mathbb Z/g)$. Its entry in row $i$ and column $j$, for $i,j\in\{0,\ldots,b-1\}$, is the value of `entN` at $M$, $a+i$, and $a+j$. Thus it is the $b\times b$ block of $M$ starting at row and column $a$, again with out-of-range entries interpreted as zero by `entN`.
-
----
-
-# D11. `GlobalTheory.GLq.InPar`
-
-Implicit parameters: a prime $g$ and a natural number $n$. Explicit parameters: $a:\mathbb N$ and a matrix $M\in M_n(\mathbb Z/g)$.
-
-The proposition says that for every row index $i$ and column index $j$ in $\{0,\ldots,n-1\}$, if $j<a$ and $i\ge a$, then the entry $M_{ij}$ is zero. Equivalently, the lower-left block consisting of rows with index at least $a$ and columns with index less than $a$ vanishes.
-
----
-
-# D12. `GlobalTheory.GLq.toG`
-
-Implicit parameters: a prime $g$ and a natural number $n$. Explicit parameter: a matrix $M\in M_n(\mathbb Z/g)$.
-
-The result is an element of $GL_n(\mathbb Z/g)$. If $M$ is invertible, the result is the corresponding unit; otherwise the result is the identity element.
-
----
-
-# D13. `GlobalTheory.GLq.hcT`
-
-Implicit parameter: a prime $g$. Explicit parameters: $a,b:\mathbb N$, a function
-
-$$
-\Phi: GL_a(\mathbb Z/g)\to GL_b(\mathbb Z/g)\to\mathbb C,
-$$
-
-and $n:\mathbb N$.
-
-The result is a function $GL_n(\mathbb Z/g)\to\mathbb C$. At $x\in GL_n(\mathbb Z/g)$, its value is
-
-$$
-\frac{1}{\#\{p\in GL_n(\mathbb Z/g): \operatorname{InPar}(a,\operatorname{mat}(p))\}}
-\sum_{y\in GL_n(\mathbb Z/g)}
-\begin{cases}
-\Phi\bigl(\operatorname{toG}(\operatorname{tl}_a(\operatorname{mat}(y^{-1}xy))),\,
-\operatorname{toG}(\operatorname{br}_{a,b}(\operatorname{mat}(y^{-1}xy)))\bigr), & \text{if }\operatorname{InPar}(a,\operatorname{mat}(y^{-1}xy)),\\
-0, & \text{otherwise}.
-\end{cases}
-$$
-
-Here $\operatorname{mat}(p)$ denotes the underlying matrix of a group element $p$, and $\operatorname{tl}_a$, $\operatorname{br}_{a,b}$, $\operatorname{toG}$ are D9, D10, D12.
-
----
-
-# D14. `GlobalTheory.GLq.hc`
-
-Implicit parameter: a prime $g$. Explicit parameters: $a,b:\mathbb N$, functions $\alpha:GL_a(\mathbb Z/g)\to\mathbb C$ and $\beta:GL_b(\mathbb Z/g)\to\mathbb C$, and $n:\mathbb N$.
-
-It is the specialization of D13 to the kernel
-
-$$
-\Phi(x,y)=\alpha(x)\beta(y).
-$$
-
-Thus it is the function on $GL_n(\mathbb Z/g)$ obtained from D13 with this product kernel.
-
----
-
-# D15. `GlobalTheory.GLq.res`
-
-Implicit parameters: a prime $g$ and a natural number $n$. Explicit parameters: $a,b:\mathbb N$ and a function $\chi:GL_n(\mathbb Z/g)\to\mathbb C$.
-
-The result is a function
-
-$$
-GL_a(\mathbb Z/g)\to GL_b(\mathbb Z/g)\to\mathbb C.
-$$
-
-For $h_1\in GL_a(\mathbb Z/g)$ and $h_2\in GL_b(\mathbb Z/g)$, its value is
-
-$$
-g^{-ab}\sum_{x\in GL_n(\mathbb Z/g)}
-\begin{cases}
-\chi(x), & \text{if }\operatorname{InPar}(a,\operatorname{mat}(x)),\\
-& \operatorname{tl}_a(\operatorname{mat}(x))=\operatorname{mat}(h_1),\\
-& \operatorname{br}_{a,b}(\operatorname{mat}(x))=\operatorname{mat}(h_2),\\
-0, & \text{otherwise}.
-\end{cases}
-$$
-
-The scalar $g^{-ab}$ is taken in $\mathbb C$.
-
----
-
-# D16. `GlobalTheory.GLq.Pc`
-
-Explicit parameter: $g:\mathbb N$. No primality assumption. The result is a type.
-
-It is the sigma type of pairs $(d,\chi)$ where $d:\mathbb N$ and $\chi:GL_d(\mathbb Z/g)\to\mathbb C$. Thus an element consists of a natural number together with a complex-valued function on the general linear group of that size.
-
----
-
-# D17. `GlobalTheory.GLq.degL`
-
-Implicit parameter: a prime $g$. Explicit parameter: a list $L$ of elements of `Pc g`.
-
-The value is the sum of the first components of the pairs in $L$. If $L=[(d_1,\chi_1),\ldots,(d_m,\chi_m)]$, then
-
-$$
-\operatorname{degL}(L)=d_1+\cdots+d_m.
-$$
-
----
-
-# D18. `GlobalTheory.GLq.hcL`
-
-Implicit parameter: a prime $g$. Explicit parameter: a list $L$ of elements of `Pc g`.
-
-The result is a dependent function which, for each $n:\mathbb N$, gives a function $GL_n(\mathbb Z/g)\to\mathbb C$. It is defined recursively on $L$:
-
-- For the empty list, $\operatorname{hcL}([])(n)$ is the constant function with value $1$ on $GL_n(\mathbb Z/g)$.
-- For a list beginning with $p=(d,\psi)$ and tail $L$, the value at size $n$ is
-  
-
-$$
-\operatorname{hc}\bigl(d,\operatorname{degL}(L),\psi,\operatorname{hcL}(L)(\operatorname{degL}(L)),n\bigr),
-$$
-
-  using D14. Here $\operatorname{hcL}(L)(\operatorname{degL}(L))$ is the function on $GL_{\operatorname{degL}(L)}(\mathbb Z/g)$ obtained from the tail.
-
----
-
-# D19. `GlobalTheory.GLq.hcL_nil`
-
-Implicit parameter: a prime $g$. Explicit parameter: $n:\mathbb N$.
-
-Statement: for the empty list $[]$ of elements of `Pc g`,
-
-$$
-\operatorname{hcL}([])(n)
-$$
-
-is the constant function $GL_n(\mathbb Z/g)\to\mathbb C$, $x\mapsto 1$.
-
-Proof: this is definitional equality. The proof is by reflexivity. No earlier results are used.
-
----
-
-# D20. `GlobalTheory.GLq.hcL_cons`
-
-Implicit parameter: a prime $g$. Explicit parameters: $p\in\texttt{Pc g}$, a list $L$ of elements of `Pc g`, and $n:\mathbb N$.
-
-Statement:
-
-$$
-\operatorname{hcL}(p::L)(n)
+\langle \alpha,\beta\rangle_H
 =
-\operatorname{hc}\bigl(p.1,\operatorname{degL}(L),p.2,\operatorname{hcL}(L)(\operatorname{degL}(L)),n\bigr).
+\frac{1}{|H|}\sum_{x\in H}\alpha(x)\beta(x^{-1}).
 $$
 
-Here $p.1$ is the degree component of $p$ and $p.2$ is the complex-valued function component of $p$.
+This is the character pairing used in the module; it is bilinear, with the inverse appearing in the second variable.
 
-Proof: this is definitional equality. The proof is by reflexivity. No earlier results are used.
-
----
-
-# D21. `GlobalTheory.GLq.IsCusp`
-
-Implicit parameters: a prime $g$ and $d:\mathbb N$. Explicit parameter: a function $\chi:GL_d(\mathbb Z/g)\to\mathbb C$.
-
-The proposition says all of the following:
-1. $0<d$;
-2. $\operatorname{IsIrr}(\chi)$;
-3. for every natural $a$ with $0<a<d$,
-   
+<!-- lean: GlobalTheory.GLq.tr -->
+For $a=\sum_{x\in H}a_x x\in\mathbb C[H]$, define the evaluation pairing with a function $\chi:H\to\mathbb C$ by
 
 $$
-\operatorname{res}(a,d-a,\chi)(1_{GL_a},1_{GL_{d-a}})=0,
+\operatorname{ev}_\chi(a)=\sum_{x\in H}a_x\chi(x).
 $$
 
-   where the two $1$’s are the identity elements of the respective general linear groups.
-
----
-
-# D22. `GlobalTheory.GLq.wh`
-
-Implicit parameters: a prime $g$ and $n:\mathbb N$. Explicit parameters: an additive character $\psi_0:\mathbb Z/g\mathbb Z\to\mathbb C$ and a function $\chi:GL_n(\mathbb Z/g)\to\mathbb C$.
-
-The value is
+<!-- lean: GlobalTheory.GLq.zOf -->
+For a function $\chi:H\to\mathbb C$, define the group-algebra element
 
 $$
-\operatorname{tr}\bigl(\operatorname{eU}(g,n,\psi_0),\chi\bigr),
+z(\chi)=\frac{\chi(1)}{|H|}\sum_{x\in H}\chi(x^{-1})\,x\in\mathbb C[H].
 $$
 
-using D7 and the reference element `eU g n ψ₀` of $\mathbb C[GL_n(\mathbb Z/g)]$.
+This is the standard central element attached to $\chi$ in the character theory of finite groups.
 
----
+## 2. Truncations, parabolic matrices, and induction operators
 
-# D23. `GlobalTheory.GLq.der`
-
-Implicit parameters: a prime $g$ and $n:\mathbb N$. Explicit parameters: an additive character $\psi_0:\mathbb Z/g\mathbb Z\to\mathbb C$, $m:\mathbb N$, and a function $\chi:GL_n(\mathbb Z/g)\to\mathbb C$.
-
-The result is a function $GL_m(\mathbb Z/g)\to\mathbb C$. For $h\in GL_m(\mathbb Z/g)$, its value is
+<!-- lean: GlobalTheory.GLq.tl -->
+For $M=(M_{ij})\in M_n$ and integers $a,b\ge 0$, define the top-left truncation $\operatorname{TL}_a(M)\in M_a$ by
 
 $$
-\operatorname{wh}\bigl(\psi_0,\operatorname{res}(m,n-m,\chi)(h)\bigr),
+(\operatorname{TL}_a(M))_{ij}=M_{ij},
 $$
 
-where $\operatorname{res}(m,n-m,\chi)(h)$ is the function on $GL_{n-m}(\mathbb Z/g)$ obtained from D15, and `wh` is D22 applied at size $n-m$.
+where an entry outside the ambient $n\times n$ matrix is interpreted as $0$.
 
----
-
-# D24. `GlobalTheory.GLq.gg`
-
-Implicit parameter: a prime $g$. Explicit parameters: an additive character $\psi_0:\mathbb Z/g\mathbb Z\to\mathbb C$ and $n:\mathbb N$.
-
-The result is a function $GL_n(\mathbb Z/g)\to\mathbb C$. At $x\in GL_n(\mathbb Z/g)$, its value is
+<!-- lean: GlobalTheory.GLq.br -->
+Define the offset block $\operatorname{BR}_{a,b}(M)\in M_b$ by
 
 $$
-\frac{1}{\#\{u\in GL_n(\mathbb Z/g): \operatorname{IsUniUp}(\operatorname{mat}(u))\}}
-\sum_{y\in GL_n(\mathbb Z/g)}
-\begin{cases}
-\psi_0\!\left(\sum_{i=0}^{n-2}\operatorname{entN}(\operatorname{mat}(y^{-1}xy),i,i+1)\right), & \text{if }\operatorname{IsUniUp}(\operatorname{mat}(y^{-1}xy)),\\
-0, & \text{otherwise}.
-\end{cases}
+(\operatorname{BR}_{a,b}(M))_{ij}=M_{a+i,a+j},
 $$
 
-Here `IsUniUp` is the reference predicate saying that the matrix is upper unitriangular: zero below the diagonal and $1$ on the diagonal.
+again interpreting out-of-range entries as $0$.
 
----
-
-# D25. `GlobalTheory.GLq.eJ'`
-
-Explicit parameters: $g,N:\mathbb N$, $k:\mathbb N$, and an additive character $\psi_0:\mathbb Z/g\mathbb Z\to\mathbb C$. Implicit assumption: $g\neq 0$. There is no primality assumption on $g$.
-
-The result is an element of $\mathbb C[GL_N(\mathbb Z/g)]$. It is
+<!-- lean: GlobalTheory.GLq.InPar -->
+Say that $M\in M_n$ satisfies the parabolic condition $\operatorname{InPar}_a(M)$ if
 
 $$
-\operatorname{eDat}(g,N,P,\varphi,\psi_0),
+M_{ij}=0\qquad\text{whenever }j<a\le i.
 $$
 
-where:
-- $P(M)$ holds exactly when $M$ is upper unitriangular and for every natural $a<k$, the entry $\operatorname{entN}(M,a,k)$ is zero;
-- $\varphi(M)=\sum_{i=0}^{N-2}\operatorname{entN}(M,i,i+1)$.
-
-The reference operation `eDat` builds the corresponding normalized group-algebra element from the predicate $P$, the additive function $\varphi$, and the character $\psi_0$.
-
----
-
-# D26. `GlobalTheory.GLq.LabelDatum`
-
-Explicit parameter: $g:\mathbb N$. Implicit assumption: $g$ is prime. The structure is a type.
-
-It has the following fields, in order:
-
-1. `teich`: a multiplicative monoid homomorphism $\overline{\mathbb F}_g\to\mathbb C$.
-2. `teich_inj`: for all $x,y\in\overline{\mathbb F}_g$, if $x\neq 0$, $y\neq 0$, and $\operatorname{teich}(x)=\operatorname{teich}(y)$, then $x=y$.
-3. `gen`: a sequence $\mathbb N\to\overline{\mathbb F}_g$.
-4. `gen_order`: for every $d:\mathbb N$, if $0<d$, then
-   
+Equivalently, the lower-left block of size $(n-a)\times a$ vanishes, so $M$ is upper block triangular with respect to the decomposition $a+(n-a)$. Let
 
 $$
-\operatorname{orderOf}(\operatorname{gen}(d))=g^d-1.
+\mathcal P_{a,n}=\{g\in G_n:\operatorname{InPar}_a(g)\}
 $$
 
-5. `gen_norm`: for all $d,e:\mathbb N$, if $0<d$ and $0<e$, then
-   
+be the corresponding parabolic subgroup of $G_n$.
+
+<!-- lean: GlobalTheory.GLq.toG -->
+For a matrix $M\in M_n$, let $\iota_n(M)\in G_n$ be the unit of $M$ if $M$ is invertible, and the identity element otherwise. Thus $\iota_n$ extracts the invertible matrix when possible and is used only as a convenient total function on matrices.
+
+<!-- lean: GlobalTheory.GLq.hcT -->
+For integers $a,b,n\ge 0$ and a function $\Phi:G_a\times G_b\to\mathbb C$, define
 
 $$
-\operatorname{gen}(de)^{\frac{g^{de}-1}{g^d-1}}=\operatorname{gen}(d),
+\mathcal T^{(n)}_{a,b}(\Phi)(x)
+=
+\frac{1}{|\mathcal P_{a,n}|}
+\sum_{w\in G_n}
+\mathbf 1_{\mathcal P_{a,n}}(w^{-1}xw)\,
+\Phi\!\left(
+\iota_a(\operatorname{TL}_a(w^{-1}xw)),
+\iota_b(\operatorname{BR}_{a,b}(w^{-1}xw))
+\right),
 $$
 
-   where the exponent is the natural quotient.
+where $\mathbf 1_{\mathcal P_{a,n}}$ is the indicator of the parabolic condition. This is the basic normalized averaging operator over conjugates lying in the parabolic subgroup.
 
----
-
-# D27. `GlobalTheory.GLq.thetaOf`
-
-Implicit parameter: a prime $g$. Explicit parameters: a label datum $L$, $d:\mathbb N$, and $x,z\in\overline{\mathbb F}_g$.
-
-The value is defined by cases. If there exists $n:\mathbb N$ such that
+<!-- lean: GlobalTheory.GLq.hc -->
+If $\alpha:G_a\to\mathbb C$ and $\beta:G_b\to\mathbb C$, define the parabolic product
 
 $$
-z=(\operatorname{gen}_L(d))^n,
+\mathcal H^{(n)}_{a,b}(\alpha,\beta)
+=
+\mathcal T^{(n)}_{a,b}\bigl((u,v)\mapsto \alpha(u)\beta(v)\bigr).
 $$
 
-then the value is
+Thus $\mathcal H^{(n)}_{a,b}(\alpha,\beta)$ is a function on $G_n$ obtained by averaging the product of $\alpha$ on the top-left $a$-block and $\beta$ on the offset $b$-block over parabolic conjugates.
+
+<!-- lean: GlobalTheory.GLq.res -->
+For a function $\chi:G_n\to\mathbb C$, define the normalized parabolic restriction
 
 $$
-(\operatorname{teich}_L(x))^n
+\operatorname{Res}^{(n)}_{a,b}(\chi)(h_1,h_2)
+=
+q^{-ab}
+\sum_{x\in G_n}
+\mathbf 1_{\{\operatorname{InPar}_a(x),\ \operatorname{TL}_a(x)=h_1,\ \operatorname{BR}_{a,b}(x)=h_2\}}
+\,\chi(x),
 $$
 
-for a chosen such $n$ (chosen classically from the existential). If no such $n$ exists, the value is $0$.
+where $h_1\in G_a$ and $h_2\in G_b$, and the equalities are read after identifying group elements with their matrices. This is the normalized average of $\chi$ over the unipotent radical of the parabolic subgroup when $a+b=n$.
 
----
+## 3. Packet components and iterated parabolic products
 
-# D28. `GlobalTheory.GLq.IsPrimeLab`
+<!-- lean: GlobalTheory.GLq.Pc -->
+A **packet component** for $q$ is a pair
 
-Implicit parameter: a prime $g$. Explicit parameters: $d:\mathbb N$ and a polynomial $P\in(\mathbb Z/g\mathbb Z)[X]$.
+$$
+(d,\alpha)
+$$
 
-The proposition says all of the following:
+with $d\ge 0$ and $\alpha:G_d\to\mathbb C$. The collection of all packet components is the disjoint union
+
+$$
+\mathfrak P_q=\bigsqcup_{d\ge 0}\operatorname{Fun}(G_d,\mathbb C).
+$$
+
+<!-- lean: GlobalTheory.GLq.degL -->
+For a finite list $\Lambda=((d_1,\alpha_1),\dots,(d_r,\alpha_r))$ of packet components, define its total degree
+
+$$
+\deg(\Lambda)=\sum_{i=1}^r d_i,
+$$
+
+with the empty sum equal to $0$.
+
+<!-- lean: GlobalTheory.GLq.hcL -->
+Define the iterated parabolic product
+
+$$
+\operatorname{Prod}^{(n)}_{\Lambda}:G_n\to\mathbb C
+$$
+
+recursively as follows. For the empty list,
+
+$$
+\operatorname{Prod}^{(n)}_{\varnothing}(x)=1
+$$
+
+for all $n\ge0$ and $x\in G_n$. If $\Lambda$ is the list whose first packet component is $(d,\alpha)$ and whose tail is $\Lambda'$, and if $e=\deg(\Lambda')$, then
+
+$$
+\operatorname{Prod}^{(n)}_{(d,\alpha)::\Lambda'}(x)
+=
+\mathcal H^{(n)}_{d,e}\!\left(\alpha,\operatorname{Prod}^{(e)}_{\Lambda'}\right)(x).
+$$
+
+Equivalently, the empty list gives the constant function $1$, and adjoining a packet component $(d,\alpha)$ to a tail $\Lambda'$ applies the parabolic product against the already constructed product of the tail, evaluated on $G_e$ with $e=\deg(\Lambda')$.
+
+The two immediate recursion identities are:
+<!-- lean: GlobalTheory.GLq.hcL_nil -->
+
+$$
+\operatorname{Prod}^{(n)}_{\varnothing}(x)=1
+$$
+
+for all $n$ and $x\in G_n$,
+<!-- lean: GlobalTheory.GLq.hcL_cons -->
+and
+
+$$
+\operatorname{Prod}^{(n)}_{(d,\alpha)::\Lambda'}(x)
+=
+\mathcal H^{(n)}_{d,\deg(\Lambda')}
+\!\left(\alpha,\operatorname{Prod}^{(\deg(\Lambda'))}_{\Lambda'}\right)(x).
+$$
+
+## 4. Cuspidal characters
+
+<!-- lean: GlobalTheory.GLq.IsCusp -->
+For $d\ge 0$, a function $\chi:G_d\to\mathbb C$ is **cuspidal** if:
+1. $d>0$;
+2. $\chi$ is an irreducible character;
+3. for every integer $a$ with $0<a<d$,
+
+$$
+\operatorname{Res}^{(d)}_{a,d-a}(\chi)(1,1)=0,
+$$
+
+where $1$ denotes the identity element of the relevant general linear group.
+
+Thus cuspidality is expressed by the vanishing of the normalized parabolic restriction at the identity pair for every proper parabolic subgroup of type $a+(d-a)$.
+
+## 5. Whittaker averages and related matrix constructions
+
+Let
+
+$$
+U_n\subset G_n
+$$
+
+be the group of upper unitriangular matrices: matrices with ones on the diagonal and zeros below the diagonal. For $u\in U_n$, let
+
+$$
+\sigma(u)=\sum_{i=0}^{n-2}u_{i,i+1}\in F
+$$
+
+be the sum of its superdiagonal entries.
+
+For an additive character $\psi:F\to\mathbb C^\times$, define the group-algebra element
+
+$$
+E_n(\psi)
+=
+\frac{1}{|U_n|}
+\sum_{u\in U_n}\psi(\sigma(u))^{-1}\,u
+\in\mathbb C[G_n].
+$$
+
+This is the normalized average over the unipotent upper-triangular group with coefficients given by the inverse of the additive character evaluated on the superdiagonal sum.
+
+<!-- lean: GlobalTheory.GLq.wh -->
+Define the Whittaker functional on functions $\chi:G_n\to\mathbb C$ by
+
+$$
+W^{(n)}_{\psi}(\chi)=\operatorname{ev}_\chi(E_n(\psi)).
+$$
+
+Equivalently,
+
+$$
+W^{(n)}_{\psi}(\chi)
+=
+\frac{1}{|U_n|}
+\sum_{u\in U_n}\psi(\sigma(u))^{-1}\chi(u).
+$$
+
+<!-- lean: GlobalTheory.GLq.der -->
+For arbitrary natural numbers $m,n\ge 0$ (using truncated natural-number subtraction $n-m$) and $\chi:G_n\to\mathbb C$, define
+
+$$
+(\partial_{\psi,m}\chi)(h)
+=
+W^{(n-m)}_{\psi}\!\left(
+\operatorname{Res}^{(n)}_{m,n-m}(\chi)(h,\cdot)
+\right),
+\qquad h\in G_m.
+$$
+
+Thus $\partial_{\psi,m}\chi$ is a function on $G_m$ obtained by first restricting $\chi$ parabolically and then applying the Whittaker functional on the complementary block.
+
+<!-- lean: GlobalTheory.GLq.gg -->
+Define the conjugacy average
+
+$$
+\Gamma^{(n)}_{\psi}(x)
+=
+\frac{1}{|U_n|}
+\sum_{w\in G_n}
+\mathbf 1_{\{w^{-1}xw\in U_n\}}
+\,
+\psi\!\left(
+\sum_{i=0}^{n-2}(w^{-1}xw)_{i,i+1}
+\right),
+\qquad x\in G_n.
+$$
+
+This is the normalized average over conjugates of $x$ that lie in the upper unitriangular group, weighted by the additive character of the superdiagonal sum.
+
+<!-- lean: GlobalTheory.GLq.eJ' -->
+More generally, for any nonzero natural number $g$, any $N,k\ge 0$, and an additive character $\psi:\mathbb Z/g\mathbb Z\to\mathbb C^\times$, let
+
+$$
+U_{N,k}
+=
+\left\{
+u\in U_N(\mathbb Z/g\mathbb Z) :
+u_{a,k}=0\text{ for every }a<k
+\right\},
+$$
+
+where out-of-range entries are read as $0$. This is the upper unitriangular group over $\mathbb Z/g\mathbb Z$ with the additional vanishing conditions in column $k$ above row $k$. Define
+
+$$
+J'_{N,k}(\psi)
+=
+\frac{1}{|U_{N,k}|}
+\sum_{u\in U_{N,k}}
+\psi(\sigma(u))^{-1}\,u
+\in\mathbb C[\mathrm{GL}_N(\mathbb Z/g\mathbb Z)].
+$$
+
+This is the same unipotent average as $E_N(\psi)$, but restricted to $U_{N,k}$ and defined for any nonzero modulus $g$.
+
+## 6. Label data
+
+<!-- lean: GlobalTheory.GLq.LabelDatum -->
+Let $\overline F=\overline{\mathbb F}_q$ be an algebraic closure of $F$. A **label datum** $\mathcal L$ for $q$ consists of a multiplicative map
+<!-- lean: GlobalTheory.GLq.LabelDatum.teich -->
+
+$$
+\tau_{\mathcal L}:\overline F\to\mathbb C
+$$
+
+<!-- lean: GlobalTheory.GLq.LabelDatum.gen -->
+and a sequence
+
+$$
+\gamma_d\in\overline F\qquad(d\ge 0)
+$$
+
+satisfying the following conditions.
+
+<!-- lean: GlobalTheory.GLq.LabelDatum.teich_inj -->
+1. The map $\tau_{\mathcal L}$ is injective on nonzero elements: if $x,y\in\overline F\setminus\{0\}$ and $\tau_{\mathcal L}(x)=\tau_{\mathcal L}(y)$, then $x=y$.
+
+<!-- lean: GlobalTheory.GLq.LabelDatum.gen_order -->
+2. For every $d>0$,
+
+$$
+\operatorname{ord}(\gamma_d)=q^d-1,
+$$
+
+where the order is taken in the multiplicative group $\overline F^\times$.
+
+<!-- lean: GlobalTheory.GLq.LabelDatum.gen_norm -->
+3. For all $d,e>0$,
+
+$$
+\gamma_{de}^{(q^{de}-1)/(q^d-1)}=\gamma_d.
+$$
+
+This exponent is an integer because $q^d-1$ divides $q^{de}-1$.
+
+The map $\tau_{\mathcal L}$ is the Teichmüller map of the label datum, and the elements $\gamma_d$ are compatible primitive elements of orders $q^d-1$. The injectivity property says that equality of Teichmüller images of nonzero elements forces equality of the elements. The order and compatibility properties are:
+
+$$
+\operatorname{ord}(\gamma_d)=q^d-1\quad(d>0),
+$$
+
+and
+
+$$
+\gamma_{de}^{(q^{de}-1)/(q^d-1)}=\gamma_d\quad(d,e>0).
+$$
+
+<!-- lean: GlobalTheory.GLq.thetaOf -->
+For $d\ge0$ and $x,z\in\overline F$, define the theta factor
+
+$$
+\Theta_{\mathcal L,d}(x,z)
+$$
+
+as follows. If $z$ lies in the cyclic submonoid generated by $\gamma_d$, choose a natural number $n$ with $z=\gamma_d^n$ and set
+
+$$
+\Theta_{\mathcal L,d}(x,z)=\tau_{\mathcal L}(x)^n.
+$$
+
+If $z$ is not in that cyclic submonoid, set
+
+$$
+\Theta_{\mathcal L,d}(x,z)=0.
+$$
+
+The formal definition uses a chosen exponent in the first case.
+
+## 7. Prime labels, cuspidal labels, and HasLabel
+
+For a polynomial $P\in F[X]$, let $\operatorname{Roots}(P)$ denote the multiset of its roots in $\overline F$, obtained by mapping coefficients from $F$ to $\overline F$.
+
+<!-- lean: GlobalTheory.GLq.IsPrimeLab -->
+A polynomial $P\in F[X]$ is a **prime label of degree $d$** if:
 1. $P$ is monic;
-2. $P$ is irreducible;
+2. $P$ is irreducible over $F$;
 3. the constant coefficient of $P$ is nonzero;
-4. the natural degree of $P$ is $d$.
+4. $\deg P=d$.
 
----
-
-# D29. `GlobalTheory.GLq.IsCuspOf`
-
-Implicit parameters: a prime $g$ and $d:\mathbb N$. Explicit parameters: a label datum $L$, a polynomial $P\in(\mathbb Z/g\mathbb Z)[X]$, and a function $\chi:GL_d(\mathbb Z/g)\to\mathbb C$.
-
-The proposition says:
-1. $\operatorname{IsPrimeLab}(d,P)$;
-2. $\operatorname{IsCusp}(\chi)$;
-3. for every root $x$ of $P$ in $\overline{\mathbb F}_g$, for every $y\in GL_d(\mathbb Z/g)$ whose underlying matrix has irreducible characteristic polynomial, and for every root $z$ of that characteristic polynomial, one has
+<!-- lean: GlobalTheory.GLq.IsCuspOf -->
+Let $\mathcal L$ be a label datum for $q$. For a prime label $P$ of degree $d$ and a function $\chi:G_d\to\mathbb C$, say that $\chi$ is **cuspidal of label $P$** if:
+1. $P$ is a prime label of degree $d$;
+2. $\chi$ is cuspidal;
+3. for every root $\rho\in\operatorname{Roots}(P)$, every $y\in G_d$ whose characteristic polynomial $c_y(T)$ is irreducible over $F$, and every root $\zeta\in\operatorname{Roots}(c_y)$, one has
 
 $$
 \chi(y)
 =
 (-1)^{d-1}
 \sum_{i=0}^{d-1}
-\operatorname{thetaOf}(L,d,x,z^{g^i}).
+\Theta_{\mathcal L,d}\!\left(\rho,\zeta^{q^i}\right).
 $$
 
-Roots are taken in the sense of the reference `rootsBar`.
+This is the character formula attached to the label $P$.
 
----
-
-# D30. `GlobalTheory.GLq.HasLabel`
-
-Implicit parameters: a prime $g$ and $n:\mathbb N$. Explicit parameters: a label datum $L$, a function $\chi:GL_n(\mathbb Z/g)\to\mathbb C$, and a polynomial $f\in(\mathbb Z/g\mathbb Z)[X]$.
-
-The proposition says that there exists a list $Q$ of pairs
+<!-- lean: GlobalTheory.GLq.HasLabel -->
+Let $\chi:G_n\to\mathbb C$ and $f\in F[X]$. Say that $\chi$ **has label $f$** if there exists a finite list
 
 $$
-(P,(e,\psi))\in(\mathbb Z/g\mathbb Z)[X]\times \texttt{Pc g}
+\mathcal Q=\bigl((P_1,(d_1,\alpha_1)),\dots,(P_r,(d_r,\alpha_r))\bigr)
 $$
 
-such that:
-1. for every pair $(P,(e,\psi))$ in $Q$, $\operatorname{IsCuspOf}(L,P,\psi)$;
-2. the sum of the degree components $e$ of the second components of the pairs in $Q$ is $n$;
-3. the polynomial $f$ is the product of the first components $P$ of the pairs in $Q$, in the order of the list;
-4. the inner product
-   
+of pairs consisting of a polynomial and a packet component such that:
+1. for each $j$, the packet component $\alpha_j:G_{d_j}\to\mathbb C$ is cuspidal of label $P_j$;
+2. $\displaystyle \sum_{j=1}^r d_j=n$;
+3. $\displaystyle f=\prod_{j=1}^r P_j$;
+4. the pairing
 
 $$
-\operatorname{ip}\bigl(\chi,\operatorname{hcL}(Q_{\mathrm{second}},n)\bigr)
+\left\langle
+\chi,\,
+\operatorname{Prod}^{(n)}_{((d_1,\alpha_1),\dots,(d_r,\alpha_r))}
+\right\rangle_{G_n}
 $$
 
-   is nonzero, where $Q_{\mathrm{second}}$ is the list of second components of the pairs in $Q$.
+is nonzero.
 
----
-
-# D31. `GlobalTheory.GLq.eSerC`
-
-Implicit parameter: a prime $g$. Explicit parameters: a label datum $L$, $n:\mathbb N$, and a polynomial $f\in(\mathbb Z/g\mathbb Z)[X]$.
-
-The value is the finite sum
+<!-- lean: GlobalTheory.GLq.eSerC -->
+For a label datum $\mathcal L$, $n\ge0$, and $f\in F[X]$, define the label E-series
 
 $$
-\sum_{\chi} \operatorname{zOf}(\chi)
+\mathcal E_{\mathcal L,n,f}
+=
+\sum_{\substack{\chi:G_n\to\mathbb C\\ \chi\text{ irreducible}\\ \chi\text{ has label }f}}
+z(\chi)
+\in\mathbb C[G_n].
 $$
 
-over all functions $\chi:GL_n(\mathbb Z/g)\to\mathbb C$ satisfying $\operatorname{IsIrr}(\chi)$ and $\operatorname{HasLabel}(L,\chi,f)$. The sum is taken in the group algebra $\mathbb C[GL_n(\mathbb Z/g)]$.
+This is the finite sum of the central elements $z(\chi)$ over all irreducible characters of $G_n$ having label $f$.
 
----
-
-# D32. `GlobalTheory.GLq.wtC`
-
-Implicit parameters: a prime $g$ and $n:\mathbb N$. Explicit parameters: a label datum $L$, an element $a\in\mathbb C[GL_n(\mathbb Z/g)]$, and a polynomial $f\in(\mathbb Z/g\mathbb Z)[X]$.
-
-The value is the real number
+<!-- lean: GlobalTheory.GLq.wtC -->
+For $A\in\mathbb C[G_n]$, let $A_1$ denote its coefficient at the identity element of $G_n$. Define the weight
 
 $$
-\frac{\operatorname{Re}\bigl((a*\operatorname{eSerC}(L,n,f))_{\operatorname{coeff}1}\bigr)}
-{\operatorname{Re}\bigl(a_{\operatorname{coeff}1}\bigr)},
+\operatorname{wt}_{\mathcal L,n,f}(A)
+=
+\frac{\operatorname{Re}\bigl((A\,\mathcal E_{\mathcal L,n,f})_1\bigr)}
+{\operatorname{Re}(A_1)}
+\in\mathbb R.
 $$
 
-where the subscript $\operatorname{coeff}1$ denotes the coefficient of the identity element of $GL_n(\mathbb Z/g)$ in the group algebra.
+Thus the weight is the real quotient of the identity coefficients after multiplication by the label E-series.
 
----
+## 8. The Green parametrization property and the E-series tie
 
-# D33. `GlobalTheory.GLq.Green`
-
-No parameters. It is a proposition.
-
-It says: for every prime $g$, every label datum $L$ for $g$, and every natural number $d$ with $0<d$, there exists a function
+<!-- lean: GlobalTheory.GLq.Green -->
+The **Green property** is the following assertion. For every prime $q$, every label datum $\mathcal L$ for $q$, and every $d>0$, there exists a map
 
 $$
-\tau:(\mathbb Z/g\mathbb Z)[X]\to\bigl(GL_d(\mathbb Z/g)\to\mathbb C\bigr)
+\tau:F[X]\to \operatorname{Fun}(G_d,\mathbb C)
 $$
 
 such that:
-
-1. For every polynomial $P$ satisfying $\operatorname{IsPrimeLab}(d,P)$, one has
-   
+1. for every prime label $P$ of degree $d$, the function $\tau(P):G_d\to\mathbb C$ is cuspidal of label $P$, and
 
 $$
-\operatorname{IsCuspOf}(L,P,\tau(P))
+\tau(P)(1)=\prod_{i=1}^{d-1}(q^i-1);
 $$
 
-   and
-   
+2. if $P,P'$ are prime labels of degree $d$ and $\tau(P)=\tau(P')$, then $P=P'$;
+3. every cuspidal function $\chi:G_d\to\mathbb C$ is equal to $\tau(P)$ for some prime label $P$ of degree $d$.
+
+Thus the Green property asserts that prime labels of degree $d$ parametrize the cuspidal irreducible characters of $G_d$, with the expected identity value, injectively and surjectively.
+
+<!-- lean: GlobalTheory.GLq.ESerTie -->
+Finally, consider an arithmetic datum $D$ supplying a rank $r$, two primes $q_0,q_1$, Teichmüller characters $\tau_k$ on $\overline{\mathbb F}_{q_k}$, and E-series
 
 $$
-\tau(P)(1)=\prod_{i=1}^{d-1}\bigl(g^i-1\bigr),
+E_k(f)\in\mathbb C[\mathrm{GL}_r(\mathbb F_{q_k})]
 $$
 
-   where the product is over integers $i$ with $1\le i<d$, and the value is taken in $\mathbb C$.
-
-2. For prime labels $P,P'$ of degree $d$, if $\tau(P)=\tau(P')$, then $P=P'$.
-
-3. For every cusp $\chi:GL_d(\mathbb Z/g)\to\mathbb C$, there exists a prime label $P$ of degree $d$ such that $\chi=\tau(P)$.
-
----
-
-# D34. `GlobalTheory.GLq.ESerTie`
-
-Explicit parameter: $D:\texttt{Formalism.BasicNotions.D7}$.
-
-The proposition says: for every $k\in\{0,1\}$, using the primality of $D.\mathrm{host}.g(k)$, there exists a label datum
+for $k=0,1$ and polynomials $f\in\mathbb F_{q_k}[X]$. The **E-series tie property** for $D$ asserts that for each $k=0,1$, there exists a label datum $\mathcal L_k$ for $q_k$ such that:
+1. the Teichmüller map of $\mathcal L_k$ equals $\tau_k$;
+2. for every polynomial $f\in\mathbb F_{q_k}[X]$,
 
 $$
-L:\texttt{LabelDatum}(D.\mathrm{host}.g(k))
+E_k(f)=\mathcal E_{\mathcal L_k,r,f},
 $$
 
-such that
-1. $\operatorname{teich}_L=D.\mathrm{ntypes}.\mathrm{teichC}(k)$;
-2. for every polynomial $f\in(\mathbb Z/D.\mathrm{host}.g(k)\mathbb Z)[X]$,
-   
+where the right-hand side is the label E-series at level $r$ attached to $\mathcal L_k$.
 
-$$
-D.\mathrm{ntypes}.\mathrm{eSer}(k)(f)
-   =
-   \operatorname{eSerC}\bigl(L,D.R.r,f\bigr).
-$$
-
-Here $D.R.r$ is the rank $r$ associated to $D$.
+This is the compatibility statement between the externally defined E-series and the E-series constructed from label data.

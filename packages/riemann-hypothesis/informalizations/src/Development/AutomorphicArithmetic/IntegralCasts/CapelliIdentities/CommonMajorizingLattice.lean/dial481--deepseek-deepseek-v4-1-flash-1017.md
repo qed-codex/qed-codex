@@ -1,39 +1,19 @@
 ---
 module: "src/Development/AutomorphicArithmetic/IntegralCasts/CapelliIdentities/CommonMajorizingLattice.lean"
-declarations: ["UpperTheory.Reformulated.B.CommonMajorizingLattice.majLattice_common"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "5feb4c1fc3b6ea566e9c950ff5654eefc4a66bcd64d1555b3fa295364d2527ff", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module contains one theorem, whose full name is `UpperTheory.Reformulated.B.CommonMajorizingLattice.majLattice_common`, in the namespace `UpperTheory.Reformulated.B.CommonMajorizingLattice`.
+**Overview.** The module establishes a common-denominator statement for finite subsets of a number field: given finitely many elements of a number field, there is a single nonzero integer whose image in the field makes all those elements integral over the integers. The proof applies the standard clearing-denominators result for a domain and its fraction field, taking the domain to be the integers and the fraction field to be the rationals; the number-field hypothesis supplies algebraicity over the rationals.
 
-The theorem is universe-polymorphic in a universe level `u_1`. It quantifies over a type $K$ lying in `Type u_1`, together with typeclass assumptions `Field K` and `NumberField K`. The parameter $K$ and the two typeclass assumptions are implicit; the finite set parameter $t : \mathrm{Finset}\,K$ is explicit. No notation is introduced. The declaration is a theorem, not a noncomputable definition.
+<!-- lean: UpperTheory.Reformulated.B.CommonMajorizingLattice.majLattice_common -->
+**Theorem 1 (Common integral multiple).** Let $K$ be a number field and let $t$ be a finite subset of $K$. Then there exists a nonzero integer $d$ such that for every $a \in t$, the product $\iota(d)a$ is integral over $\mathbb Z$, where $\iota:\mathbb Z\to K$ is the canonical ring homomorphism.
 
-## D1. `UpperTheory.Reformulated.B.CommonMajorizingLattice.majLattice_common`
-
-Let $K$ be a type in universe `u_1`, equipped with a field structure and a number-field structure. For every finite set $t$ of elements of $K$, there exists an integer $d \in \mathbb Z$ such that:
-
-1. $d \ne 0$;
-2. for every $a \in t$, the element
-   
-
-$$
-(\iota(d)) \cdot a
-$$
-
-   is integral over $\mathbb Z$. Here $\iota : \mathbb Z \to K$ is the canonical integer cast to $K$, and the product is taken in $K$.
-
-Equivalently, the conclusion is
-
-$$
-\exists d \in \mathbb Z,\ d \ne 0 \ \land\ \forall a \in t,\ \operatorname{IsIntegral}_{\mathbb Z}\big((\iota(d))a\big).
-$$
-
-In the proof, one first introduces $K$, its field and number-field structures, and the finite set $t$. Then one applies the lemma `exists_integral_multiples` with base ring $\mathbb Z$, fraction field $\mathbb Q$, and the given finite set $t$. This produces a nonzero integer $d$ and a proof that for every $a \in t$, the integer scalar multiple $d \bullet a$ is integral over $\mathbb Z$. For each such $a$, the identity `zsmul_eq_mul` rewrites the integer scalar multiple $d \bullet a$ as the product of the canonical image of $d$ in $K$ with $a$. Combining the chosen $d$, its nonzero proof, and these pointwise integrality proofs gives the stated existential result.
+*Proof.* Since $K$ is a number field, it is a finite extension of $\mathbb Q$, so every element of $K$ is algebraic over $\mathbb Q$. The standard clearing-denominators lemma says: if $A$ is a domain with fraction field $F$, and $L$ is an algebraic extension of $F$, then every finite subset of $L$ admits a nonzero $c \in A$ such that $c x$ is integral over $A$ for each element $x$ of that subset. One proves this by choosing, for each element, a monic polynomial over $F$ satisfied by it, clearing denominators in its coefficients, and combining the finitely many resulting nonzero denominators. Apply this lemma with $A=\mathbb Z$, $F=\mathbb Q$, and $L=K$. The finiteness of $t$ is exactly the finiteness hypothesis of the lemma, and the number-field hypothesis provides the required algebraicity over $\mathbb Q$. We obtain a nonzero integer $d$ such that the integer scalar multiple $d\cdot a$ is integral over $\mathbb Z$ for every $a \in t$. In a field, integer scalar multiplication agrees with multiplication by the image of the integer under the canonical map $\mathbb Z\to K$, so $d\cdot a=\iota(d)a$. Hence $\iota(d)a$ is integral over $\mathbb Z$ for every $a\in t$, as required. $\square$

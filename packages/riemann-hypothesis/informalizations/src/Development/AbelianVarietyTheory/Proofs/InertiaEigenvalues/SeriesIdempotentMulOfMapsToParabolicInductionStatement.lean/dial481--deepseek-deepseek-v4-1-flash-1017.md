@@ -1,49 +1,43 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/InertiaEigenvalues/SeriesIdempotentMulOfMapsToParabolicInductionStatement.lean"
-declarations: ["GlobalTheory.T.seriesIdempotent_mul_of_maps_to_parabolicInduction"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "fd8df197c41c909799f8430937ab51ba0e5772b67d3c2dc5e938b21cf0d61bbd", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module contains no local namespace declaration. It opens the namespaces `Polynomial`, `GlobalTheory.GLq`, `GlobalTheory.GLp`, `GlobalTheory.GLp.Supp`, `GlobalTheory.SerSys`, `GlobalTheory.TypeLeaf`, `Formalism.BasicNotions`, `Formalism.MainNotions.N`, and `Formalism.MainNotions.ArithmeticCylinders`, and it opens the `Classical` scope. The single theorem is stated under an increased heartbeat limit, which has no mathematical content. There are no noncomputable definitions in this module.
+The main result is a factorization theorem for the polynomial labels attached to a system of series idempotents. It states that if an irreducible complex representation $\pi$ of a $g$-adic general linear group is related, by a nonzero equivariant map on a standard parabolic subgroup, to a tensor product of two representations $\sigma$ and $\rho$, then every polynomial label $F$ realized by $\pi$ in the idempotent system splits as a product $F=ff'$, where $f$ is realized by $\sigma$ and $f'$ is realized by $\rho$. The proof is a direct application of the parabolic product theorem for series idempotents.
 
-Throughout the theorem, $g$ is a natural number equipped with the typeclass assumption `[Fact (Nat.Prime g)]`. The notation $\mathbb Q_g$ denotes `ℚ_[g]`, and $\mathbb Z/g\mathbb Z$ denotes `ZMod g`. For $m\in\mathbb N$, $GL_m(\mathbb Q_g)$ denotes `GL (Fin m) ℚ_[g]`. The types $V,W,W'$ are each assumed to lie in `Type` (the lowest universe), with additive commutative group structures and complex vector-space structures. The symbols $\pi,\sigma,\rho$ denote complex representations of the indicated general linear groups. The predicates `GlobalTheory.GLp.IsIrrRep`, `GlobalTheory.GLp.Supp.MapsToProd`, and `GlobalTheory.SerSys.Has` are used with their usual meanings from the reference material.
+Fix a prime $g$, and write $Z_g=\mathbb Z/g\mathbb Z$ and $\mathbb Q_g$ for the $g$-adic field. For $m\ge 0$, let $G_m=\mathrm{GL}_m(\mathbb Q_g)$. A complex representation of $G_m$ means a representation on a complex vector space. Such a representation is irreducible if its space is nonzero and its only invariant subspaces are $0$ and the whole space.
 
-## D1. `GlobalTheory.T.seriesIdempotent_mul_of_maps_to_parabolicInduction`
+A series-idempotent system $S$ for $g$ assigns, for every $m$ and every polynomial $F\in Z_g[X]$, an idempotent $e_m(F)$ in the complex monoid algebra $\mathbb C[\mathrm{GL}_m(Z_g)]$. These idempotents satisfy the following axioms: $e_m(F)^2=e_m(F)$; each $e_m(F)$ is central; $e_m(F)e_m(F')=0$ whenever $F\ne F'$; if $e_m(F)\ne 0$, then $F$ is monic of degree $m$ with nonzero constant coefficient; for each $m$ there is a finite set $T_m\subset Z_g[X]$ such that $\sum_{F\in T_m}e_m(F)=1$; and a block-multiplication axiom holds: for $m=a+b$, if a vector is fixed by the relevant block-unipotent subgroup and by the embedded idempotents $e_a(f)$ and $e_b(f')$, then it is fixed by $e_m(ff')$.
 
-Let $g$ be a natural number with a proof that $g$ is prime. Let $S$ be a `GlobalTheory.SerSys.Sys g`. Let $n,a,b\in\mathbb N$. Let $V$ be a type in `Type` with an additive commutative group structure and a complex module structure. Let
+For a complex representation $\pi$ of $G_m$, let $K_1=\ker(\mathrm{GL}_m(\mathbb Z_g)\to\mathrm{GL}_m(Z_g))$ be the principal congruence subgroup. The system $S$ is said to have a polynomial $F$ for $\pi$ if there exists a vector in the $K_1$-fixed subspace of $\pi$ which is not annihilated by the lifted action of the idempotent $e_m(F)$.
 
-$$
-\pi : GL_n(\mathbb Q_g) \longrightarrow \mathrm{GL}_{\mathbb C}(V)
-$$
-
-be a complex representation. Let $W$ and $W'$ be types in `Type`, each with an additive commutative group structure and a complex module structure. Let
+The maps-to-product condition relates three representations $\pi,\sigma,\rho$ of $G_n,G_a,G_b$. It requires $n=a+b$ and the existence of unramified (trivial on $\mathbb Z_g^\times$) multiplicative characters $\nu_1,\nu_2:\mathbb Q_g^\times\to\mathbb C^\times$ and a nonzero complex-linear map
 
 $$
-\sigma : GL_a(\mathbb Q_g) \longrightarrow \mathrm{GL}_{\mathbb C}(W),
-\qquad
-\rho : GL_b(\mathbb Q_g) \longrightarrow \mathrm{GL}_{\mathbb C}(W')
+\Lambda:V\to W\otimes_{\mathbb C}W'
 $$
 
-be complex representations.
-
-Assume first that $\pi$ is irreducible, i.e. `GlobalTheory.GLp.IsIrrRep π`. Assume next that `GlobalTheory.GLp.Supp.MapsToProd π σ ρ` holds. Let $F$ be a polynomial over $\mathbb Z/g\mathbb Z$. Assume that $S$ has label $F$ for $\pi$, i.e. `GlobalTheory.SerSys.Has S π F` holds.
-
-Then there exist polynomials $f,f'$ over $\mathbb Z/g\mathbb Z$ such that
+such that for every $p\in G_n$ whose lower-left $b\times a$ block is zero, with diagonal blocks $x\in G_a$ and $y\in G_b$, one has
 
 $$
-\mathrm{Has}(S,\sigma,f),
-\qquad
-\mathrm{Has}(S,\rho,f'),
-\qquad
-F=f f'.
+\Lambda(\pi(p)v) = \nu_1(\det x)\nu_2(\det y)\,(\sigma(x)\otimes\rho(y))(\Lambda v)
 $$
 
-The proof is a direct application of the earlier theorem `GlobalTheory.SerSys.Prod.series_of_mapsToProd`. After introducing the two hypotheses on $\pi$, the polynomial $F$, and the hypothesis `Has S π F`, the argument invokes that theorem with the same parameters $g,S,n,a,b,V,\pi,W,W',\sigma,\rho$ and with those hypotheses. The existential conclusion is exactly the conclusion supplied by that earlier result. No other mathematical input is used.
+for all $v\in V$.
+
+<!-- lean: GlobalTheory.T.seriesIdempotent_mul_of_maps_to_parabolicInduction -->
+**Theorem 1 (Factorization of series-idempotent labels).** Let $g$ be a prime, let $S$ be a series-idempotent system for $g$, and let $n,a,b$ be natural numbers. Let $\pi,\sigma,\rho$ be complex representations of $G_n,G_a,G_b$ on complex vector spaces $V,W,W'$, respectively. Assume that $\pi$ is irreducible and that the maps-to-product condition holds for the triple $(\pi,\sigma,\rho)$. Then for every polynomial $F\in Z_g[X]$, if $S$ has $F$ for $\pi$, there exist polynomials $f,f'\in Z_g[X]$ such that $S$ has $f$ for $\sigma$, $S$ has $f'$ for $\rho$, and
+
+$$
+F=ff'.
+$$
+
+In the proof, the prime hypothesis on $g$ provides the ambient setting in which the series-idempotent system is defined. The irreducibility of $\pi$ and the maps-to-product condition supply exactly the parabolic induction input needed to compare the idempotent label of $\pi$ with those of $\sigma$ and $\rho$. The assumption that $S$ has $F$ for $\pi$ supplies a nonzero vector on which the idempotent $e_n(F)$ acts nontrivially. Applying the parabolic product theorem for series idempotents to these data yields the two polynomials $f$ and $f'$ with the stated properties.

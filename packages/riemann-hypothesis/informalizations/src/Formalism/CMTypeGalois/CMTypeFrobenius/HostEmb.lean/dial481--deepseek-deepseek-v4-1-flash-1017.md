@@ -1,82 +1,142 @@
 ---
 module: "src/Formalism/CMTypeGalois/CMTypeFrobenius/HostEmb.lean"
-declarations: ["Formalism.Q3.hostEmb_of"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "f671bc55590dc559a9a43775643714590445625cc5a1fbdf80fe4cdf58adaa58", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a noncomputable section in the namespace `Formalism.Q3`. It opens the namespaces `NumberField` and `Finset`. The single theorem is declared with local classical logic, so its proof may use classical choice/decidability. There are no ambient variables declared at module level. The theorem has no explicit universe parameters; its conclusion is the fixed proposition `Formalism.Q3.HostEmb`, whose unfolded quantification uses a field `E` lying in `Type` (not a higher universe), together with `Field E` and `NumberField E` instances.
+The main result is a transport theorem for CM types. Assume two universal hypotheses about host triples: a conjugation hypothesis, which identifies complex conjugation with the sign-$c$ automorphisms, and a Galois hypothesis, which says the sign map is a bijective homomorphism on a Galois extension. Then for every complex embedding of the number field, composition with that embedding identifies the Galois group with the set of all complex embeddings, intertwines conjugation with left multiplication by a sign-$c$ automorphism, and carries group-side CM types exactly to embedding-side CM types.
 
-## D1. `Formalism.Q3.hostEmb_of`
-
-The theorem has two explicit hypotheses, in order:
-
-1. `hC : Formalism.Q3.HostConj`
-2. `hH : Formalism.Q3.HostGalois`
-
-Its conclusion is:
-
-`Formalism.Q3.HostEmb`
-
-Thus the theorem says that `HostConj` and `HostGalois` together imply `HostEmb`.
-
-### Proof description
-
-To prove `HostEmb`, the proof introduces an arbitrary map `q : Fin 3 → ℕ`, a proof `hq : Hyp3 q`, a field `E` with `Field E` and `NumberField E`, a map `α : Fin 3 → E`, a proof `hα : IsHost q α`, and a ring homomorphism `φ₀ : E →+* ℂ`.
-
-From `hH` applied to these data, it extracts four facts:
-
-- `ℚ`-Galoisness of `E`;
-- the degree fact `finrank ℚ E = 8`;
-- bijectivity of the sign map `galSign α : Gal(E/ℚ) → Fin 3 → ℤˣ`;
-- multiplicativity of `galSign α`.
-
-The degree fact is not used later in the proof. From the first conjunct of `hC` applied to the same data, the proof obtains the conjugacy criterion: for every embedding `φ : E →+* ℂ` and every automorphism `σ : Gal(E/ℚ)`, the condition that `φ(σ x)` equals the complex conjugate of `φ(x)` for all `x` is equivalent to `galSign α σ = cc`.
-
-The proof defines a map
+Let $q=(q_0,q_1,q_2)$ be a triple of pairwise distinct rational primes with $q_i\equiv 3\pmod 4$ (the admissibility condition), let $E$ be a number field, and let $\alpha=(\alpha_0,\alpha_1,\alpha_2)$ be a triple of elements of $E$ satisfying the host condition for $q$, meaning that $\alpha_i^2=-q_i$ for $i=0,1,2$ and $E=\mathbb{Q}(\alpha_0,\alpha_1,\alpha_2)$. Let $G=\{\pm 1\}^3$ be the finite group with distinguished element $c=(-1,-1,-1)$, and let
 
 $$
-F : \operatorname{Gal}(E/\mathbb{Q}) \to (E \to^+ \mathbb{C}), \qquad
-F(\sigma) = \varphi_0 \circ \sigma.
+s=s_\alpha:\operatorname{Gal}(E/\mathbb{Q})\to G
 $$
 
-It first shows that `F` is injective. If `F(σ)=F(τ)`, then applying both sides to an arbitrary `x` gives `φ₀(σ x)=φ₀(τ x)`; injectivity of the field homomorphism `φ₀` gives `σ x=τ x` for all `x`, and extensionality of algebra automorphisms gives `σ=τ`.
+be the sign map, whose $i$-th coordinate is $s_\alpha(\sigma)_i=1$ if $\sigma(\alpha_i)=\alpha_i$ and $-1$ otherwise. Write $E_{\mathrm{real}}$ for the maximal real subfield of $E$, and write $\operatorname{Emb}(E,\mathbb{C})$ for the set of complex embeddings of $E$. For an embedding $\varphi:E\to\mathbb{C}$, its complex conjugate is the embedding $x\mapsto \overline{\varphi(x)}$. A finite subset $\Phi\subseteq G$ is a group-side CM type (written $\operatorname{IsCMType}_G(c,\Phi)$) if $g\in\Phi\iff cg\notin\Phi$ for all $g\in G$; a finite subset $S\subseteq\operatorname{Emb}(E,\mathbb{C})$ is an embedding-side CM type (written $\operatorname{IsCMType}_{\mathrm{Emb}}(S)$) if $\psi\in S\iff \overline{\psi}\notin S$ for all $\psi\in\operatorname{Emb}(E,\mathbb{C})$.
 
-Next it proves the cardinalities of the domain and codomain of `F` are equal. This uses `NumberField.Embeddings.card`, `IsGalois.card_aut_eq_finrank`, and the conversion between natural cardinality and finite-type cardinality. Since `F` is injective between finite types of equal cardinality, the finite-type bijectivity criterion gives that `F` is bijective.
+The two hypotheses are as follows.
 
-The proof then establishes the conjugacy formula: if `σ, τ : Gal(E/ℚ)` satisfy `galSign α τ = cc`, then
-
-$$
-F(\tau \sigma) = \overline{F(\sigma)}.
-$$
-
-Indeed, the conjugacy criterion obtained from `hC` gives `φ₀(τ y) = \overline{φ₀(y)}` for all `y`; applying this with `y = σ x` yields the formula, using the description of complex conjugation on coefficients.
-
-Finally, the proof checks the third conjunct of `HostEmb`. Fix a finite set `Φ` of elements of `Gal3`. The claim is that `Φ` is a CM type for `cc` in the sense of `IsCMTypeG cc Φ` if and only if the image under `F` of the automorphisms whose sign lies in `Φ` is a CM type of embeddings in the sense of `IsCMTypeEmb`.
-
-To compare these two conditions, the proof uses the surjectivity of `galSign α` to choose an element `τc` with `galSign α τc = cc`. It also records the membership fact that, for any automorphism `σ`, the embedding `F(σ)` lies in the image of the filtered set `{σ | galSign α σ ∈ Φ}` exactly when `galSign α σ ∈ Φ`. This uses injectivity of `F`.
-
-For the forward implication, suppose `Φ` satisfies `IsCMTypeG cc Φ`. Given an embedding `ψ`, write `ψ=F(σ)` using surjectivity of `F`. Then
+The conjugation hypothesis says that for every such $q,E,\alpha$, every complex embedding $\varphi:E\to\mathbb{C}$, and every $\sigma\in\operatorname{Gal}(E/\mathbb{Q})$,
 
 $$
-\overline{\psi} = \overline{F(\sigma)} = F(\tau_c \sigma).
+\varphi(\sigma x)=\overline{\varphi(x)}\quad\text{for all }x\in E
+\qquad\Longleftrightarrow\qquad
+s(\sigma)=c.
 $$
 
-The membership of `F(σ)` in the image set is equivalent to `galSign α σ ∈ Φ`; the membership of its conjugate is equivalent to `galSign α (τ_c σ) ∈ Φ`. By multiplicativity of `galSign` and `galSign α τ_c = cc`, this second sign is `cc * galSign α σ`. The defining property of `IsCMTypeG cc Φ` then gives exactly the required equivalence for `ψ`.
-
-For the reverse implication, suppose the image set is a CM type of embeddings. Given `g : Gal3`, choose `σ` with `galSign α σ = g` using surjectivity of `galSign α`. Apply the embedding CM-type condition to `F(σ)`. Rewriting membership in the image set and conjugating via `τ_c` converts the condition into
+It also says that $E$ is a CM field, that its complex conjugation has sign $c$, that $[E_{\mathrm{real}}:\mathbb{Q}]=4$, that $E_{\mathrm{real}}$ is exactly the fixed field of the automorphisms with sign $c$, and that
 
 $$
-g \in \Phi \iff cc \cdot g \notin \Phi.
+E_{\mathrm{real}}=\mathbb{Q}(\alpha_0\alpha_1,\alpha_1\alpha_2).
 $$
 
-This proves `IsCMTypeG cc Φ`.
+The Galois hypothesis says that for every such $q,E,\alpha$, the extension $E/\mathbb{Q}$ is Galois, that $[E:\mathbb{Q}]=8$, that the sign map $s$ is bijective, and that
 
-Combining the bijectivity of `F`, the conjugacy formula, and the equivalence for every finite set `Φ` gives exactly `HostEmb`.
+$$
+s(\sigma\tau)=s(\sigma)s(\tau)
+$$
+
+for all $\sigma,\tau\in\operatorname{Gal}(E/\mathbb{Q})$.
+
+<!-- lean: Formalism.Q3.hostEmb_of -->
+**Theorem 1.** Assume the conjugation hypothesis and the Galois hypothesis. Then for every admissible $q,E,\alpha$ and every complex embedding $\varphi_0:E\to\mathbb{C}$, the following conclusions hold. Define
+
+$$
+F:\operatorname{Gal}(E/\mathbb{Q})\to \operatorname{Emb}(E,\mathbb{C}),
+\qquad
+F(\sigma)=\varphi_0\circ\sigma,
+$$
+
+where the automorphism product is read as composition: $(\tau\sigma)(x)=\tau(\sigma(x))$. Then:
+
+1. The map $F$ is bijective.
+2. For all $\sigma,\tau\in\operatorname{Gal}(E/\mathbb{Q})$, if $s(\tau)=c$, then
+
+$$
+F(\tau\sigma)=\overline{F(\sigma)}.
+$$
+
+3. For every finite subset $\Phi\subseteq G$,
+
+$$
+\operatorname{IsCMType}_G(c,\Phi)
+\quad\Longleftrightarrow\quad
+\operatorname{IsCMType}_{\mathrm{Emb}}(S_\Phi),
+$$
+
+where
+
+$$
+S_\Phi=\{\,F(\sigma) : \sigma\in\operatorname{Gal}(E/\mathbb{Q}),\ s(\sigma)\in\Phi\,\}.
+$$
+
+**Proof.** Fix admissible data $q,E,\alpha$, and fix a complex embedding $\varphi_0:E\to\mathbb{C}$. From the Galois hypothesis we know that $E/\mathbb{Q}$ is Galois, that $s$ is bijective, and that $s$ is multiplicative. From the conjugation hypothesis we have, for every embedding $\varphi$ and every automorphism $\tau$,
+
+$$
+\varphi(\tau x)=\overline{\varphi(x)}\ \text{for all }x\in E
+\quad\Longleftrightarrow\quad
+s(\tau)=c.
+$$
+
+First, $F$ is injective. If $F(\sigma)=F(\tau)$, then for every $x\in E$,
+
+$$
+\varphi_0(\sigma x)=F(\sigma)(x)=F(\tau)(x)=\varphi_0(\tau x).
+$$
+
+Since $\varphi_0$ is injective, $\sigma x=\tau x$ for all $x$, hence $\sigma=\tau$.
+
+Next, $E$ is a number field, so the number of complex embeddings $E\to\mathbb{C}$ equals $[E:\mathbb{Q}]$. Since $E/\mathbb{Q}$ is Galois, the number of $\mathbb{Q}$-automorphisms of $E$ also equals $[E:\mathbb{Q}]$. Thus
+
+$$
+\left|\operatorname{Gal}(E/\mathbb{Q})\right|
+=
+\left|\operatorname{Emb}(E,\mathbb{C})\right|.
+$$
+
+Both sets are finite, and an injection between finite sets of equal cardinality is a bijection. Hence $F$ is bijective.
+
+For the conjugation relation, fix $\sigma,\tau$ with $s(\tau)=c$. Applying the conjugation equivalence to $\varphi_0$ and $\tau$ gives
+
+$$
+\varphi_0(\tau y)=\overline{\varphi_0(y)}
+$$
+
+for all $y\in E$. Taking $y=\sigma x$, we obtain
+
+$$
+\varphi_0(\tau(\sigma x))=\overline{\varphi_0(\sigma x)}
+$$
+
+for all $x\in E$. This is exactly $F(\tau\sigma)=\overline{F(\sigma)}$.
+
+Finally, let $\Phi\subseteq G$ be finite. Since $s$ is surjective, choose $\tau_c$ with $s(\tau_c)=c$. For any $\sigma$, injectivity of $F$ shows that
+
+$$
+F(\sigma)\in S_\Phi \quad\Longleftrightarrow\quad s(\sigma)\in\Phi.
+$$
+
+Using the conjugation relation with $\tau_c$,
+
+$$
+\overline{F(\sigma)}=F(\tau_c\sigma).
+$$
+
+Therefore
+
+$$
+\overline{F(\sigma)}\in S_\Phi
+\quad\Longleftrightarrow\quad
+s(\tau_c\sigma)\in\Phi
+\quad\Longleftrightarrow\quad
+c\,s(\sigma)\in\Phi,
+$$
+
+where the last equivalence uses multiplicativity and $s(\tau_c)=c$. Thus the membership pattern of an embedding and its conjugate in $S_\Phi$ is exactly the membership pattern of a group element and its $c$-multiple in $\Phi$. Since every embedding is $F(\sigma)$ for some $\sigma$ and every group element is $s(\sigma)$ for some $\sigma$, the group-side CM-type condition on $\Phi$ is equivalent to the embedding-side CM-type condition on $S_\Phi$. This completes the proof.

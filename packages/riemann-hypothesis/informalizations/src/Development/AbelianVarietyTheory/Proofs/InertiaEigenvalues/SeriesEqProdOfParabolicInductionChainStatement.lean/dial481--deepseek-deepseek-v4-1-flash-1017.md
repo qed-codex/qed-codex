@@ -1,47 +1,31 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/InertiaEigenvalues/SeriesEqProdOfParabolicInductionChainStatement.lean"
-declarations: ["GlobalTheory.T.series_eq_prod_of_parabolic_induction_chain"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "89d3902088f581bdf7d7d320bec57b9d5611bf31620a2218407efd9259d10d49", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module contains one declaration, a theorem whose full name is `GlobalTheory.T.series_eq_prod_of_parabolic_induction_chain`.
+Fix a prime $p$. The main result is a factorization theorem for polynomials detected by a system of idempotents along a parabolic-induction chain of complex representations of $p$-adic general linear groups. Its central idea is that occurrence of a polynomial is multiplicative along such a chain: an occurrence at the top of the chain must be the product of occurrences on the successive factors.
 
-The module opens the namespaces `Polynomial`, `GlobalTheory.GLq`, `GlobalTheory.GLp`, `GlobalTheory.GLp.Supp`, `GlobalTheory.SerSys`, `GlobalTheory.TypeLeaf`, `Formalism.BasicNotions`, `Formalism.MainNotions.N`, and `Formalism.MainNotions.ArithmeticCylinders`. It also opens the scoped namespace `Classical`. The theorem is placed under a local `maxHeartbeats` option of `1000000`; this has no mathematical content.
+A system $\mathbf S$ assigns to each natural number $n$ and each polynomial $f\in \mathbb F_p[X]$ an idempotent $E_n(f)$ in the complex group algebra $\mathbb C[\mathrm{GL}_n(\mathbb F_p)]$. These idempotents are central, pairwise orthogonal for distinct polynomials, supported only on monic polynomials of degree $n$ with nonzero constant term, sum to the identity over finite sets, and satisfy the block-multiplication axiom: for $n=a+b$, any vector in a $\mathrm{GL}_n(\mathbb F_p)$-representation fixed by the unipotent radical of the standard $(a,b)$-parabolic and by the embedded idempotents $E_a(f)$ and $E_b(f')$ is fixed by $E_n(ff')$.
 
-There are no ambient variables declared once for all. All parameters are bound in the single theorem. The relevant universe levels are as in the reference material: `GlobalTheory.SerSys.Sys g` lies in ordinary `Type`; `GlobalTheory.GLp.Supp.GLRep g` lies in `Type 1`, hence `List (GlobalTheory.GLp.Supp.GLRep g)` also lies in `Type 1`; the polynomial type `(ZMod g)[X]` lies in ordinary `Type`. No noncomputable definition is introduced.
+A representation pair is a pair $(n,\Pi)$ consisting of a natural number $n$ and a complex representation $\Pi$ of $\mathrm{GL}_n(\mathbb Q_p)$. For such a pair, a polynomial $f$ is said to occur for $(n,\Pi)$ if there is a vector $v$ fixed by the principal congruence subgroup $K_1=\ker(\mathrm{GL}_n(\mathbb Z_p)\to\mathrm{GL}_n(\mathbb F_p))$ such that the idempotent $E_n(f)$ acts nontrivially on $v$ via the lifted $\mathrm{GL}_n(\mathbb F_p)$-action.
 
-## D1. `GlobalTheory.T.series_eq_prod_of_parabolic_induction_chain`
+A parabolic-induction chain from a representation pair $(n,\Pi)$ with factor list $L$ is generated as follows. The empty list is allowed only when $n=0$ and $\Pi$ is irreducible. If $(k,\Sigma)$ is a representation pair admitting a chain with factor list $L'$, if $\Pi$ and $(m,\mathrm{P})$ are irreducible, and if $\Pi$ maps to the product of $\Sigma$ and $\mathrm{P}$ (meaning $n=k+m$ and there is a nonzero complex-linear map $\Pi\to\Sigma\otimes\mathrm{P}$ intertwining the standard $(k,m)$-parabolic subgroup up to unramified determinant characters), then $(n,\Pi)$ admits the chain with factor list obtained by putting $(m,\mathrm{P})$ in front of $L'$.
 
-For every natural number $g$, with an instance proof that $g$ is prime, every object $S$ of type `GlobalTheory.SerSys.Sys g`, every object $\pi$ of type `GlobalTheory.GLp.Supp.GLRep g`, and every list $L$ of elements of `GlobalTheory.GLp.Supp.GLRep g`, the theorem states:
+<!-- lean: GlobalTheory.T.series_eq_prod_of_parabolic_induction_chain -->
+**Theorem 1 (Factorization along a parabolic-induction chain).** Let $p$ be prime, let $\mathbf S$ be a system, let $(n,\Pi)$ be a representation pair, and let $L=((n_1,\Pi_1),\ldots,(n_r,\Pi_r))$ be a finite list of representation pairs. Suppose $(n,\Pi)$ admits a parabolic-induction chain with factor list $L$. If $F\in \mathbb F_p[X]$ occurs for $(n,\Pi)$, then there exist polynomials $f_1,\ldots,f_r\in \mathbb F_p[X]$ such that $f_i$ occurs for $(n_i,\Pi_i)$ for every $i$, and
 
 $$
-\operatorname{InInd}(\pi,L)\ \Longrightarrow\
-\forall F : (ZMod g)[X],\
-\operatorname{Has}(S,\pi.2.\rho,F)\ \Longrightarrow\
-\exists fs : \operatorname{List}((ZMod g)[X]),\
-\operatorname{List.Forall_2}
-  \bigl((\rho,f)\mapsto \operatorname{Has}(S,\rho.2.\rho,f)\bigr)(L,fs)
-\ \wedge\
-F = \operatorname{prod}(fs).
+F=f_1f_2\cdots f_r.
 $$
 
-Here:
+When $r=0$, the right-hand side is the empty product $1$.
 
-- $g$ is an explicit natural-number parameter, and the prime hypothesis is a typeclass/instance parameter `[Fact g.Prime]`.
-- $S$, $\pi$, and $L$ are explicit parameters.
-- The hypothesis `GlobalTheory.GLp.Supp.InInd π L` is an explicit assumption.
-- $F$ is an explicit polynomial over `ZMod g`.
-- The hypothesis `GlobalTheory.SerSys.Has S π.2.ρ F` is an explicit assumption.
-- The existential list $fs$ consists of polynomials over `ZMod g`.
-- `List.Forall₂` means that $L$ and $fs$ have the same length and, for each corresponding pair $(\rho,f)$, the predicate `GlobalTheory.SerSys.Has S ρ.2.ρ f` holds.
-- `fs.prod` is the product of the list $fs$ in the polynomial ring `(ZMod g)[X]`.
-
-The proof is a direct application of the earlier theorem `GlobalTheory.SerSys.has_prod_of_inInd` with the same parameters $g$, the prime instance, $S$, $\pi$, $L$, the given `InInd` hypothesis, $F$, and the given `Has` hypothesis. The source proof uses a `first` tactic whose alternatives all amount to this same direct application; no other mathematical result is used. Thus this declaration is the same statement as `GlobalTheory.SerSys.has_prod_of_inInd`, placed under the name `GlobalTheory.T.series_eq_prod_of_parabolic_induction_chain`.
+Proof. This is the product theorem for systems along induction chains. In the empty-chain case, the chain condition forces the top representation to have degree $0$ and to be irreducible; the product theorem gives $F=1$, the empty product. In the inductive step, write $L=(m,\mathrm{P})::L'$. The definition of the chain supplies a tail representation $(k,\Sigma)$ with chain $L'$ and a product relation between the top representation, the tail, and the new factor. The product theorem for one parabolic step factors an occurrence $F$ on the top representation as the product of an occurrence on $(m,\mathrm{P})$ and an occurrence on $(k,\Sigma)$. Applying the induction hypothesis to the tail occurrence and the chain $L'$ expresses the tail occurrence as a product of occurrences on the remaining factors. Combining these gives a list of polynomials of the same length as $L$, pointwise occurring on the corresponding factors, whose product is $F$. The empty product is $1$.

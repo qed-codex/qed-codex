@@ -1,57 +1,58 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/FlagMeasures/ExistsListProdStatement.lean"
-declarations: ["GlobalTheory.T.exists_irr_pairs_char_prod_eq_sum"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "c45ea6f8d990ad21a6404fa3be048e94ddd1464a7a24a11acf1739a02591787c", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module works with two types $G_1$ and $G_2$, each required to lie in `Type` rather than an arbitrary universe. Each is equipped with a group structure and a finite-type structure. The target of all functions is the complex numbers $\mathbb C$.
-
-The module opens the namespaces `Polynomial`, `Formalism.MainNotions.ArithmeticCylinders`, `GlobalTheory.GLq`, and `GlobalTheory.GLm`, and enables scoped classical logic via `Classical`. The declaration is stated with a raised heartbeat limit; this has no mathematical content. No definition or instance is declared noncomputable.
-
-The sole theorem is placed under the full name path `GlobalTheory.T`. It uses the predicates `GlobalTheory.GLq.IsChar` and `GlobalTheory.GLq.IsIrr` and the imported theorem `GlobalTheory.GLm.ProdChar.exists_list_prod`.
-
-## D1. `GlobalTheory.T.exists_irr_pairs_char_prod_eq_sum`
-
-For all types $G_1,G_2$ in `Type`, all group structures and finite-type structures on them, and every function
+<!-- lean: GlobalTheory.T.exists_irr_pairs_char_prod_eq_sum -->
+The main theorem states that every complex character of the direct product of two finite groups is a finite sum of products of irreducible characters of the two factors. In other words, if $G_1$ and $G_2$ are finite groups and a function $\Phi:G_1\times G_2\to\mathbb C$ is the character of a finite-dimensional complex representation of $G_1\times G_2$, then there are finitely many pairs $(\varphi_i,\psi_i)$, where each $\varphi_i$ is an irreducible character of $G_1$ and each $\psi_i$ is an irreducible character of $G_2$, such that
 
 $$
-\Phi : G_1\times G_2\to \mathbb C,
+\Phi(x,y)=\sum_{i=1}^{m}\varphi_i(x)\psi_i(y)
 $$
 
-if $\Phi$ satisfies `GlobalTheory.GLq.IsChar`, then there exists a finite list
+for all $x\in G_1$ and $y\in G_2$. The list of pairs may contain repetitions; the number of occurrences records the multiplicity of each summand.
+
+A complex-valued function on a finite group is called a character if it is the trace of some finite-dimensional complex representation. It is called an irreducible character if it is the character of a simple, equivalently irreducible, finite-dimensional complex representation.
+
+*Lemma.* Let $A$ and $B$ be finite groups. If $S$ is a simple finite-dimensional complex representation of $A\times B$, then there exist simple finite-dimensional complex representations $E$ of $A$ and $F$ of $B$ such that $S$ is isomorphic, as a representation of $A\times B$, to the external tensor product $E\otimes F$, on which $(a,b)$ acts by $e\otimes f\mapsto ae\otimes bf$. Consequently, the character $\chi_S$ satisfies
 
 $$
-L : \operatorname{List}\bigl((G_1\to\mathbb C)\times(G_2\to\mathbb C)\bigr)
+\chi_S(a,b)=\chi_E(a)\chi_F(b)
 $$
 
-such that:
+for all $a\in A$ and $b\in B$.
 
-1. For every pair $p=(\alpha,\beta)$ appearing in $L$, both components satisfy the irreducibility predicate:
-   
+Indeed, the complex group algebra of $A\times B$ is isomorphic to the tensor product of the complex group algebras of $A$ and $B$, via $(a,b)\mapsto a\otimes b$. By Maschke’s theorem, over a field of characteristic zero, in particular over $\mathbb C$, every finite-dimensional representation of a finite group is completely reducible; equivalently, the complex group algebra is semisimple. A finite-dimensional semisimple algebra over $\mathbb C$ decomposes as a direct sum of matrix algebras, and the simple modules over a tensor product of such algebras are precisely the external tensor products of simple modules of the factors. Thus $S$ has the asserted form $E\otimes F$. Taking traces gives the character formula, since the trace of a tensor product of linear maps is the product of their traces.
+
+Now let $G_1$ and $G_2$ be finite groups, and let $\Phi:G_1\times G_2\to\mathbb C$ be a character. Choose a finite-dimensional complex representation $V$ of $G_1\times G_2$ whose character is $\Phi$. By Maschke’s theorem, $V$ decomposes as a direct sum of simple subrepresentations,
 
 $$
-\texttt{GlobalTheory.GLq.IsIrr}(\alpha)
-   \quad\text{and}\quad
-   \texttt{GlobalTheory.GLq.IsIrr}(\beta).
+V\cong V_1\oplus\cdots\oplus V_m,
 $$
 
-2. For every $x\in G_1$ and $y\in G_2$,
-   
+with $m=0$ allowed when $V$ is zero-dimensional. For each $i$, the lemma gives simple finite-dimensional complex representations $U_i$ of $G_1$ and $W_i$ of $G_2$ such that $V_i\cong U_i\otimes W_i$. Let $\varphi_i$ be the character of $U_i$ and $\psi_i$ the character of $W_i$. Then each $\varphi_i$ is an irreducible character of $G_1$, and each $\psi_i$ is an irreducible character of $G_2$.
+
+For $x\in G_1$ and $y\in G_2$, additivity of the trace over direct sums and the trace formula for tensor products give
 
 $$
 \Phi(x,y)
-   =
-   \sum_{p\in L} p_1(x)\,p_2(y),
+=\operatorname{tr}_V(x,y)
+=\sum_{i=1}^{m}\operatorname{tr}_{V_i}(x,y)
+=\sum_{i=1}^{m}\varphi_i(x)\psi_i(y).
 $$
 
-   where $p_1$ and $p_2$ are the first and second components of the pair $p$, and the sum is the finite sum over the entries of the list $L$.
+Thus the list
 
-The proof is a direct application of the imported theorem `GlobalTheory.GLm.ProdChar.exists_list_prod`. After introducing the two types, their group and finite-type assumptions, the function $\Phi$, and the hypothesis that $\Phi$ is a character, the proof applies that earlier result to $G_1$, $G_2$, and $\Phi$. The conclusion of `GlobalTheory.GLm.ProdChar.exists_list_prod` is exactly the stated existence of the list $L$ with irreducible component functions and the pointwise product-sum formula. No further arguments or transformations are used.
+$$
+L=\big((\varphi_1,\psi_1),\ldots,(\varphi_m,\psi_m)\big)
+$$
+
+has the required properties: every first component is an irreducible character of $G_1$, every second component is an irreducible character of $G_2$, and the sum of the products over the list equals $\Phi(x,y)$ for every pair $(x,y)\in G_1\times G_2$. This proves the theorem.

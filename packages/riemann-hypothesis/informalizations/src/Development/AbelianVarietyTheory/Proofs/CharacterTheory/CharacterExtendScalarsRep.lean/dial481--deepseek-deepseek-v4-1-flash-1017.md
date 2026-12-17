@@ -1,88 +1,77 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/CharacterTheory/CharacterExtendScalarsRep.lean"
-declarations: ["GlobalTheory.BI.extendScalarsRep", "GlobalTheory.BI.character_extendScalarsRep", "GlobalTheory.BI.isChar_baseChange"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "654f4984e5095a2872e1d6dffce9bcd476e7da7addecdada536d1a65b605d8c4", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 3, "undecided": 0, "verified": 3, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is written in the namespace `GlobalTheory.BI`, with that same namespace opened, and lies in a noncomputable section. No global variables or notation are introduced. All type parameters named $K,L,G$ are ordinary types in `Type` (universe $0$), not universe-polymorphic. The assumptions used are that $K$ and $L$ are fields, that $L$ is a $K$-algebra via `Algebra K L`, and that $G$ is a group. Natural numbers $n$ are used as dimensions, and `Fin n → K` and `Fin n → L` are the standard coordinate vector spaces over $K$ and $L$. The existing predicate `GlobalTheory.BI.IsChar` and Mathlib’s representation, matrix, linear-map, and trace notions are used. The definition below is noncomputable.
+## Overview
 
-## D1. `GlobalTheory.BI.extendScalarsRep`
+Let $K$ and $L$ be fields, and let $\alpha\colon K\to L$ be the structure homomorphism of a $K$-algebra structure on $L$. The main result is a base-change theorem for characters of group representations: if a function on a group $G$ is obtained from the character of a finite-dimensional $K$-linear representation by applying $\alpha$ to its values, then that same function is the character of an $L$-linear representation. The key computation is that the character of the extended representation at an element $g\in G$ is exactly $\alpha$ applied to the original character at $g$. The central idea is that the trace is a finite sum of diagonal matrix entries, so it commutes with the ring homomorphism $\alpha$.
 
-This is a noncomputable definition. Its parameters, in order, are:
+## Characters over a base field
 
-- explicit $K : \text{Type}$ with implicit instance `Field K`;
-- explicit $L : \text{Type}$ with implicit instance `Field L`;
-- implicit instance `Algebra K L`;
-- implicit $G : \text{Type}$ with implicit instance `Group G`;
-- implicit $n : \mathbb{N}$;
-- explicit $\rho : \text{Representation } K\ G\ (\text{Fin } n \to K)$.
-
-It returns a representation
+Let $K$ and $L$ be fields, let $\alpha\colon K\to L$ be the structure homomorphism of a $K$-algebra structure on $L$, and let $G$ be a group. A representation $\rho$ of $G$ on $K^n$ has character
 
 $$
-\text{Representation } L\ G\ (\text{Fin } n \to L).
+\chi_\rho(g)=\operatorname{tr}(\rho(g)).
 $$
 
-For each $g \in G$, the underlying $L$-linear endomorphism of $\text{Fin } n \to L$ is defined as follows. Take the $K$-linear endomorphism $\rho(g)$ of $\text{Fin } n \to K$. Form its matrix in the standard basis using `LinearMap.toMatrix'`. Apply the algebra map $K \to L$ entrywise to this matrix. Finally interpret the resulting $L$-matrix as an $L$-linear endomorphism of $\text{Fin } n \to L$ using `Matrix.toLin'`.
-
-The resulting representation has the usual two proof fields. The identity field shows that this construction sends the identity endomorphism to the identity endomorphism; it uses the identity law for $\rho$, compatibility of `LinearMap.toMatrix'` with the identity, compatibility of entrywise matrix mapping with the identity matrix, and compatibility of `Matrix.toLin'` with the identity. The multiplication field shows that this construction sends products to products; it uses the multiplication law for $\rho$, compatibility of `LinearMap.toMatrix'` with composition, compatibility of entrywise matrix mapping with matrix multiplication, and compatibility of `Matrix.toLin'` with matrix multiplication.
-
-## D2. `GlobalTheory.BI.character_extendScalarsRep`
-
-This theorem states that for all parameters as in the previous definition, and for every $g \in G$,
+A function $\varphi\colon G\to L$ is called a $K$-character realized over $L$ if there exist a natural number $n$ and a $K$-linear representation $\rho$ of $G$ on $K^n$ such that
 
 $$
-(\text{extendScalarsRep } K\ L\ \rho).\text{character}(g)
+\varphi(g)=\alpha(\chi_\rho(g))
+$$
+
+for every $g\in G$. When $K=L$ and $\alpha$ is the identity map, this is the usual notion of an $L$-character.
+
+## Extension of scalars for a representation
+
+<!-- lean: GlobalTheory.BI.extendScalarsRep -->
+Let $K$ and $L$ be fields with the structure homomorphism $\alpha\colon K\to L$, let $G$ be a group, let $n$ be a natural number, and let $\rho$ be a $K$-linear representation of $G$ on $K^n$.
+
+For each $g\in G$, let $A_g$ be the matrix of $\rho(g)$ in the standard basis of $K^n$. Let $\alpha(A_g)$ be the matrix over $L$ whose $(i,j)$-entry is $\alpha\bigl((A_g)_{ij}\bigr)$. Define a representation $\mathcal B(\rho)$ of $G$ on $L^n$ by declaring that $\mathcal B(\rho)(g)$ is the $L$-linear endomorphism of $L^n$ whose matrix in the standard basis is $\alpha(A_g)$.
+
+This assignment is multiplicative and unital. Indeed, when $\rho(gh)=\rho(g)\circ\rho(h)$, the corresponding matrices satisfy $A_{gh}=A_gA_h$. Since $\alpha$ preserves multiplication entrywise, $\alpha(A_{gh})=\alpha(A_g)\alpha(A_h)$, which is exactly the matrix relation for $\mathcal B(\rho)(gh)=\mathcal B(\rho)(g)\circ\mathcal B(\rho)(h)$. Similarly, the identity endomorphism has the identity matrix, and $\alpha$ sends the identity matrix to the identity matrix. The field structure provides the two coordinate vector spaces, the algebra structure provides the ring homomorphism $\alpha$, and the finite dimension $n$ makes the matrix description finite.
+
+## Character of the extended representation
+
+<!-- lean: GlobalTheory.BI.character_extendScalarsRep -->
+Let $K$ and $L$ be fields with structure homomorphism $\alpha\colon K\to L$, let $G$ be a group, let $n$ be a natural number, and let $\rho$ be a $K$-linear representation of $G$ on $K^n$. For every $g\in G$,
+
+$$
+\chi_{\mathcal B(\rho)}(g)=\alpha(\chi_\rho(g)).
+$$
+
+Indeed, let $A_g$ be the matrix of $\rho(g)$ in the standard basis of $K^n$. The character $\chi_\rho(g)$ is the trace of $A_g$. By construction, the matrix of $\mathcal B(\rho)(g)$ in the standard basis of $L^n$ is $\alpha(A_g)$, so $\chi_{\mathcal B(\rho)}(g)$ is the trace of $\alpha(A_g)$. Since the trace is the sum of the diagonal entries and $n$ is finite,
+
+$$
+\operatorname{tr}(\alpha(A_g))
 =
-\text{algebraMap } K\ L\ \bigl(\rho.\text{character}(g)\bigr).
-$$
-
-The explicit parameters are $K,L,\rho,g$; the parameters $G$ and $n$ are implicit; the field, algebra, and group assumptions are instance arguments. All types $K,L,G$ lie in `Type`.
-
-The proof compares traces. Let
-
-$$
-M = \text{LinearMap.toMatrix'}(\rho(g)).
-$$
-
-First, the character of the extended representation at $g$ is the trace over $L$ of the linear map represented by the entrywise-mapped matrix $M$ with entries mapped by `algebraMap K L`. By `Matrix.trace_toLin'_eq`, this trace equals the trace of the entrywise-mapped matrix itself. Second, the original character of $\rho$ at $g$ is the trace over $K$ of $\rho(g)$; using the inverse relationship between `Matrix.toLin'` and `LinearMap.toMatrix'` together with `Matrix.trace_toLin'_eq`, this equals the trace of $M$. Substituting these two descriptions reduces the claim to the statement that taking the trace of the entrywise image of a matrix under `algebraMap K L` is the same as applying `algebraMap K L` to the original trace. This follows because the trace is the sum of the diagonal entries and the algebra map preserves finite sums, using `Matrix.trace` and `map_sum`.
-
-## D3. `GlobalTheory.BI.isChar_baseChange`
-
-This theorem states, for all $K,L,G$ with $K$ and $L$ fields, $L$ a $K$-algebra, and $G$ a group, and for every function $\chi : G \to L$,
-
-$$
-\text{IsChar } K\ L\ \chi \implies \text{IsChar } L\ L\ \chi.
-$$
-
-Here $K,L,G$ are explicit type parameters in `Type`, the field/algebra/group assumptions are instance arguments, and $\chi$ is explicit. The hypothesis is `IsChar K L χ`; the conclusion is `IsChar L L χ`. No positivity condition on the dimension is assumed.
-
-The proof starts with a witness for `IsChar K L χ`, consisting of a natural number $n$, a representation $\rho : \text{Representation } K\ G\ (\text{Fin } n \to K)$, and a proof that for every $g \in G$,
-
-$$
-\chi(g) = \text{algebraMap } K\ L\ (\rho.\text{character}(g)).
-$$
-
-It uses the same $n$ and replaces $\rho$ by the extended representation
-
-$$
-\sigma = \text{extendScalarsRep } K\ L\ \rho
-$$
-
-over $L$. For each $g$, the previous theorem gives
-
-$$
-\sigma.\text{character}(g)
+\sum_{i=1}^{n}\alpha\bigl((A_g)_{ii}\bigr)
 =
-\text{algebraMap } K\ L\ (\rho.\text{character}(g)).
+\alpha\left(\sum_{i=1}^{n}(A_g)_{ii}\right)
+=
+\alpha(\operatorname{tr}(A_g)).
 $$
 
-Combining this with the witness equality gives $\chi(g)=\sigma.\text{character}(g)$. Since the conclusion `IsChar L L χ` compares with `algebraMap L L (σ.character g)`, and the algebra map from $L$ to itself is the identity, this is exactly the required equality. Thus $n$ and $\sigma$ witness `IsChar L L χ`.
+Here the middle equality uses that $\alpha$ is a ring homomorphism and hence preserves finite sums and zero. Therefore $\chi_{\mathcal B(\rho)}(g)=\alpha(\chi_\rho(g))$.
+
+## Base change of characters
+
+<!-- lean: GlobalTheory.BI.isChar_baseChange -->
+Let $K$ and $L$ be fields with structure homomorphism $\alpha\colon K\to L$, and let $G$ be a group. If a function $\varphi\colon G\to L$ is a $K$-character realized over $L$, then $\varphi$ is an $L$-character realized over $L$.
+
+By hypothesis, there exist a natural number $n$ and a $K$-linear representation $\rho$ of $G$ on $K^n$ such that $\varphi(g)=\alpha(\chi_\rho(g))$ for every $g\in G$. Let $\sigma=\mathcal B(\rho)$ be the extended $L$-linear representation on $L^n$. The character formula gives
+
+$$
+\chi_\sigma(g)=\alpha(\chi_\rho(g))=\varphi(g)
+$$
+
+for every $g\in G$. Since the structure homomorphism $L\to L$ for the canonical $L$-algebra structure on $L$ is the identity map, this says exactly that $\varphi$ is the character of the $L$-linear representation $\sigma$. Thus $\varphi$ is an $L$-character realized over $L$, using the same dimension $n$.

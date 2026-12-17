@@ -1,199 +1,163 @@
 ---
 module: "src/Formalism/DirichletDensity/DirichletDensityProofs/HostDensityArith.lean"
-declarations: ["Formalism.HF.P.hda_jac_zero_iff", "Formalism.HF.P.hda_jac_qc", "Formalism.HF.P.hda_card_qc", "Formalism.HF.P.hda_log", "Formalism.HF.hostDensityArith_of"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "556f76c02fc29ac36c09082f5723abd2aeac68929b6746f13abf05c35f4fa465", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 5, "undecided": 0, "verified": 5, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-This module is a noncomputable section. It opens `Filter`, `Topology`, `Finset`, and `Formalism.Q3`. The first four declarations are in namespace `Formalism.HF.P`; the fifth is in namespace `Formalism.HF`. There are no global variables: every theorem below introduces its own parameters. All types occurring are small types in `Type`; there is no universe polymorphism. The notation `Gal3` is the reference abbreviation $\operatorname{Fin}(3)\to \mathbb Z^\times$. The reference notions `LogDensity`, `DirDensity`, `APLogDensity`, `LogToDir`, `HostDensityArith`, `Hyp3`, and `chiQ` are used as in the reference material and are not redefined here. Also, `quadraticChar (ZMod p)` denotes the quadratic character on the finite field $\mathbb Z/p\mathbb Z$, and `jacobiSym` denotes the Jacobi symbol.
+The main result is that a host-density statement for triples of primes congruent to $3$ modulo $4$ follows from an arithmetic-progression log-density hypothesis together with the general implication from log density to Dirichlet density. The central idea is to encode three Legendre-symbol conditions as one congruence condition modulo the product of the three primes. The Chinese remainder theorem identifies the admissible residue classes with a product of three quadratic-character classes, and each prime contributes exactly two possible sign choices; the count gives total mass $1/8$.
 
----
-
-## D1. `Formalism.HF.P.hda_jac_zero_iff`
-
-Let $p$ be a natural number, with the implicit typeclass assumption that $p$ is prime, and let $m$ be a natural number. Both $p$ and $m$ are explicit parameters. The theorem states
+Throughout, for a set $T\subseteq\mathbb N$ and a real number $\delta$, write $\operatorname{LogDens}(T,\delta)$ for the logarithmic-density assertion
 
 $$
-\operatorname{jacobiSym}(m,p)=0 \quad\Longleftrightarrow\quad p\mid m,
+\lim_{t\to1^+}(t-1)\sum_{\substack{k\in\mathbb N\\ k\ \mathrm{prime}\\ k\in T}}\frac{\log k}{k^t}=\delta ,
 $$
 
-where the numerator $m$ is cast to an integer. Thus, for prime denominator $p$, the Jacobi symbol of $m$ modulo $p$ is zero exactly when $p$ divides $m$.
-
-The proof rewrites the Jacobi symbol as a Legendre symbol using `jacobiSym.legendreSym.to_jacobiSym`. It then applies `legendreSym.eq_zero_iff`, which characterizes vanishing of the Legendre symbol by the corresponding residue class being zero modulo $p$. Rewriting the natural cast with `Int.cast_natCast` and using `ZMod.natCast_eq_zero_iff` converts this residue-class condition into the divisibility condition $p\mid m$.
-
----
-
-## D2. `Formalism.HF.P.hda_jac_qc`
-
-Let $p$ be a natural number with the implicit typeclass assumption that $p$ is prime, and let $m$ be a natural number. The theorem states
+and write $\operatorname{DirDens}(T,\delta)$ for the Dirichlet-density assertion
 
 $$
-\operatorname{jacobiSym}(m,p)
-=
-\operatorname{quadraticChar}(\mathbb Z/p\mathbb Z)(m \bmod p).
+\lim_{t\to1^+}\frac{\sum_{\substack{k\in\mathbb N\\ k\ \mathrm{prime}\\ k\in T}} k^{-t}}{\log\bigl(1/(t-1)\bigr)}=\delta .
 $$
 
-Thus the Jacobi symbol agrees with the quadratic character of $\mathbb Z/p\mathbb Z$ evaluated at the class of $m$.
-
-The proof again rewrites the Jacobi symbol as a Legendre symbol using `jacobiSym.legendreSym.to_jacobiSym`. It then unfolds `legendreSym` and rewrites the cast of the natural number $m$ into $\mathbb Z/p\mathbb Z$ using `Int.cast_natCast`. After these rewrites the desired equality is the defining equality between the Legendre symbol and the quadratic character on $\mathbb Z/p\mathbb Z$.
-
----
-
-## D3. `Formalism.HF.P.hda_card_qc`
-
-Let $p$ be a natural number with the implicit typeclass assumption that $p$ is prime. Let $hp$ be the explicit hypothesis $p\ne 2$, let $e$ be an integer, and let $he$ be the explicit hypothesis $e=1$ or $e=-1$. The theorem states
+For a prime $\ell$, let $\left(\frac{m}{\ell}\right)$ denote the Legendre symbol of a natural number $m$ modulo $\ell$, and let $\eta_\ell$ be the quadratic character on $\mathbb Z/\ell\mathbb Z$, with values $0$ at $0$, $1$ on nonzero squares, and $-1$ on nonsquares. Let $\varphi$ be Euler’s totient function. The arithmetic-progression log-density hypothesis says that for every positive integer $M$ and every unit class $a\in(\mathbb Z/M\mathbb Z)^\times$,
 
 $$
-2\cdot
-\#\{y\in \mathbb Z/p\mathbb Z : \operatorname{quadraticChar}(\mathbb Z/p\mathbb Z)(y)=e\}
-=
-p-1,
+\operatorname{LogDens}\bigl(\{n\in\mathbb N:n\equiv a\pmod M\},\,1/\varphi(M)\bigr)
 $$
 
-where the cardinality and the equality are natural numbers. Equivalently, for an odd prime $p$, each of the two nonzero values $1$ and $-1$ of the quadratic character is attained $(p-1)/2$ times.
+holds. The transfer hypothesis says that whenever a set has log density $\delta$, it has Dirichlet density $\delta$.
 
-The proof works as follows. Since $p\ne 2$, the ring characteristic of $\mathbb Z/p\mathbb Z$ is not $2$. First, for every $y\in\mathbb Z/p\mathbb Z$, the quadratic character value is in $\{0,1,-1\}$: if $y=0$, it is $0$ by `MulChar.map_zero`; if $y\ne0$, the two possibilities $\pm1$ follow from `quadraticChar_dichotomy`. Let
-
-$$
-n_1=\#\{y:\chi(y)=1\},\qquad
-n_{-1}=\#\{y:\chi(y)=-1\},
-$$
-
-where $\chi$ is the quadratic character. Using `quadraticChar_sum_zero`, the sum $\sum_y \chi(y)$ is zero. The trichotomy above lets one rewrite each $\chi(y)$ as the indicator of $\chi(y)=1$ minus the indicator of $\chi(y)=-1$. Summing and applying `Finset.sum_sub_distrib` and `Finset.card_filter` gives $n_1-n_{-1}=0$ as integers. Next, for each $y$, the sum of the two indicators for $\chi(y)=1$ and $\chi(y)=-1$ equals the indicator of $y\ne0$, again by dichotomy for nonzero $y$ and by the zero case. Summing over $y$, using `Finset.sum_add_distrib`, and identifying sums of indicators with cardinalities gives
+<!-- lean: Formalism.HF.P.hda_jac_zero_iff -->
+**Lemma 1.** Let $\ell$ be a prime and let $m$ be a natural number. Then
 
 $$
-n_1+n_{-1}=p-1,
+\left(\frac{m}{\ell}\right)=0
 $$
 
-where the count of nonzero elements is computed using `Finset.card_univ`, `Finset.card_erase_of_mem`, and `ZMod.card`. Finally, splitting into the cases $e=1$ and $e=-1$, the two equations $n_1=n_{-1}$ and $n_1+n_{-1}=p-1$ imply $2n_e=p-1$ by elementary arithmetic.
+if and only if $\ell\mid m$.
 
----
+**Proof.** Since $\ell$ is prime, the Jacobi symbol with denominator $\ell$ is the Legendre symbol. The Legendre symbol vanishes exactly when the argument is $0$ modulo $\ell$. The residue of $m$ modulo $\ell$ is $0$ exactly when $\ell$ divides $m$. $\square$
 
-## D4. `Formalism.HF.P.hda_log`
-
-Let `hAP` be the reference proposition `Formalism.HF.APLogDensity`. Let $q:\operatorname{Fin}(3)\to\mathbb N$ be an explicit parameter satisfying the reference hypothesis `Hyp3 q`, and let $g:\mathrm{Gal3}$ be an explicit parameter. Define
-
-$$
-S=
-\left\{
-p\in\mathbb N:
-\bigl(\forall i,\ p\ne q_i\bigr)
-\ \text{and}\ 
-\forall i,\ \operatorname{chiQ}(q_i,p)=((g_i:\mathbb Z^\times):\mathbb Z)
-\right\}.
-$$
-
-The theorem concludes
+<!-- lean: Formalism.HF.P.hda_jac_qc -->
+**Lemma 2.** Let $\ell$ be a prime and let $m$ be a natural number. Then
 
 $$
-\operatorname{LogDensity}(S,1/8).
+\left(\frac{m}{\ell}\right)=\eta_\ell(m\bmod \ell).
 $$
 
-Here $p$ in the set is a natural number; `LogDensity` itself only counts primes.
+**Proof.** Again the prime hypothesis identifies the Jacobi symbol with the Legendre symbol. The Legendre symbol of $m$ modulo $\ell$ is by definition the quadratic character of the residue class of $m$ in $\mathbb Z/\ell\mathbb Z$. $\square$
 
-The proof proceeds by reduction to arithmetic progressions modulo $N=q_0q_1q_2$. From `Hyp3 q` one obtains that each $q_i$ is prime and congruent to $3$ modulo $4$, and that the $q_i$ are distinct. Hence each $q_i\ne2$, and the $q_i$ are pairwise coprime. Let $e_i=((g_i:\mathbb Z^\times):\mathbb Z)$. Since $g_i$ is a unit of $\mathbb Z$, each $e_i$ is either $1$ or $-1$, using `Int.units_eq_one_or`.
-
-Let
-
-$$
-A=\left\{a\in\mathbb Z/N\mathbb Z:
-\forall i,\ \operatorname{jacobiSym}(a_{\mathrm{val}},q_i)=e_i
-\right\},
-$$
-
-where $a_{\mathrm{val}}$ denotes the natural representative of $a$. Using reduction of the Jacobi symbol modulo $q_i$ and the fact that each $q_i\mid N$, the proof shows that for a natural number $n$,
+<!-- lean: Formalism.HF.P.hda_card_qc -->
+**Lemma 3.** Let $\ell$ be an odd prime and let $\varepsilon\in\{1,-1\}$. Then
 
 $$
-\bigl(\forall i,\ n\ne q_i\bigr)\land
-\bigl(\forall i,\ \operatorname{chiQ}(q_i,n)=e_i\bigr)
+2\cdot \#\{y\in\mathbb Z/\ell\mathbb Z:\eta_\ell(y)=\varepsilon\}=\ell-1.
 $$
 
-holds if and only if the residue class of $n$ modulo $N$ belongs to $A$. The implication from the Jacobi condition to $n\ne q_i$ uses `hda_jac_zero_iff`: if $n=q_i$, then the Jacobi symbol is $0$, contradicting $e_i=\pm1$. Every element of $A$ is a unit modulo $N$: if some $q_i$ divided its representative, then the corresponding Jacobi symbol would be $0$, again by `hda_jac_zero_iff`, contradicting $e_i=\pm1$; pairwise coprimality then gives coprimality with $N$.
+**Proof.** The quadratic character takes only the values $0,1,-1$. Since $\ell\neq 2$, the characteristic of $\mathbb Z/\ell\mathbb Z$ is not $2$, and the sum of the quadratic character over all elements of the field is zero: equivalently, multiplication by a nonsquare interchanges the nonzero squares and nonsquares, so the two classes have equal size. The value $0$ occurs only at $0$. Hence the remaining $\ell-1$ nonzero elements split equally between the values $1$ and $-1$. Therefore each of the two classes has size $(\ell-1)/2$, which is the stated identity. The hypothesis $\ell\neq 2$ is used precisely to exclude characteristic $2$, where the two nonzero classes need not have equal size. $\square$
 
-Next the proof uses the Chinese remainder theorem. The map
-
-$$
-\mathbb Z/N\mathbb Z\longrightarrow
-\mathbb Z/q_0\mathbb Z\times
-\mathbb Z/q_1\mathbb Z\times
-\mathbb Z/q_2\mathbb Z,
-\qquad
-a\mapsto(a\bmod q_0,a\bmod q_1,a\bmod q_2),
-$$
-
-is injective, using the pairwise coprimality of the $q_i$ and `Nat.modEq_and_modEq_iff_modEq_mul`; it is bijective because the domain and codomain have the same cardinality. For each $i$, set
+<!-- lean: Formalism.HF.P.hda_log -->
+**Theorem 4.** Assume the arithmetic-progression log-density hypothesis. Let $r_0,r_1,r_2$ be distinct primes, each congruent to $3$ modulo $4$, and let $\sigma_i\in\{1,-1\}$ for $i=0,1,2$. Define
 
 $$
-B_i=\left\{y\in\mathbb Z/q_i\mathbb Z:
-\operatorname{quadraticChar}(\mathbb Z/q_i\mathbb Z)(y)=e_i
-\right\}.
+S_{\sigma,r}=\left\{n\in\mathbb N:\ n\neq r_i\text{ for all }i,\ \text{and }\left(\frac{n}{r_i}\right)=\sigma_i\text{ for all }i\right\}.
 $$
 
-Using `hda_jac_qc`, the image of $A$ under the Chinese remainder map is exactly $B_0\times B_1\times B_2$. Therefore
+Then
 
 $$
-|A|=|B_0|\cdot |B_1|\cdot |B_2|.
+\operatorname{LogDens}(S_{\sigma,r},1/8)
 $$
 
-Applying `hda_card_qc` to each odd prime $q_i$ gives
+holds.
+
+**Proof.** Put $N=r_0r_1r_2$. Since the $r_i$ are primes, $N>0$. Let
 
 $$
-2|B_i|=q_i-1.
+A=\left\{a\in\mathbb Z/N\mathbb Z:\left(\frac{a_{\mathrm{rep}}}{r_i}\right)=\sigma_i\text{ for }i=0,1,2\right\},
 $$
 
-Since the $q_i$ are pairwise coprime, the totient of $N$ factors as
+where $a_{\mathrm{rep}}$ is the least nonnegative representative of $a$.
+
+For a natural number $n$, the conditions
 
 $$
-\varphi(N)=(q_0-1)(q_1-1)(q_2-1),
+n\neq r_i\text{ for all }i,\qquad \left(\frac{n}{r_i}\right)=\sigma_i\text{ for all }i
 $$
 
-using `Nat.totient_mul` and `Nat.totient_prime`. Combining these equalities yields
+are equivalent to $n\bmod N\in A$. Indeed, each $r_i$ divides $N$, so reducing $n$ modulo $N$ does not change its residue modulo $r_i$, hence does not change the Legendre symbol $\left(\frac{n}{r_i}\right)$. Conversely, if $n=r_i$, then Lemma 1 gives $\left(\frac{n}{r_i}\right)=0$, contradicting $\sigma_i=\pm1$. This uses the hypothesis that the signs are nonzero.
+
+Every element $a\in A$ is a unit modulo $N$. If some $r_i$ divided the representative $a_{\mathrm{rep}}$, then Lemma 1 would give $\left(\frac{a_{\mathrm{rep}}}{r_i}\right)=0$, contradicting $\sigma_i=\pm1$. Thus $a_{\mathrm{rep}}$ is coprime to each $r_i$, and since the $r_i$ are distinct primes, it is coprime to $N$.
+
+The reduction map
 
 $$
-8|A|=\varphi(N),
+F:\mathbb Z/N\mathbb Z\longrightarrow \mathbb Z/r_0\mathbb Z\times \mathbb Z/r_1\mathbb Z\times \mathbb Z/r_2\mathbb Z
 $$
 
-and hence
+is bijective by the Chinese remainder theorem, because the moduli $r_0,r_1,r_2$ are pairwise coprime. For each $i$, let
 
 $$
-\sum_{a\in A}\frac{1}{\varphi(N)}=\frac{|A|}{\varphi(N)}=\frac18.
+B_i=\{y\in\mathbb Z/r_i\mathbb Z:\eta_{r_i}(y)=\sigma_i\}.
 $$
 
-For each $a\in A$, the reference hypothesis `hAP` applied to the modulus $N$ and the unit $a$ gives
+By Lemma 2, $F$ sends $A$ onto $B_0\times B_1\times B_2$. Hence
 
 $$
-\operatorname{LogDensity}\bigl(\{p:(p\bmod N)=a\},\,1/\varphi(N)\bigr).
+|A|=|B_0|\,|B_1|\,|B_2|.
 $$
 
-The proof then establishes an indicator identity: for every function on natural numbers and every $n$, the indicator of the target set $S$ (restricted to primes) equals the finite sum over $a\in A$ of the indicators of the arithmetic progressions $p\equiv a\pmod N$. This follows from the earlier residue-class correspondence; if $n$ satisfies the target conditions, exactly the residue class of $n$ contributes, and otherwise all terms vanish. The `LogDensity` statements for the progressions give eventual summability of each relevant series near $1$ from above. This allows interchanging the finite sum over $a\in A$ with the infinite series, using `Summable.tsum_finsetSum`, and rewriting the resulting expression via the indicator identity. The finite sum of the individual progression limits tends to $\sum_{a\in A}1/\varphi(N)=1/8$ by `tendsto_finsetSum`. The eventual equality of the summed expression with the target expression then transfers this limit, proving `LogDensity(S,1/8)`.
-
----
-
-## D5. `Formalism.HF.hostDensityArith_of`
-
-Let `hAP` be the reference proposition `Formalism.HF.APLogDensity`, and let `hLD` be the reference proposition `Formalism.HF.LogToDir`. The theorem concludes the reference proposition `Formalism.HF.HostDensityArith`.
-
-Using the defining property of `HostDensityArith` from the reference material, the proof fixes arbitrary $q:\operatorname{Fin}(3)\to\mathbb N$, a proof of `Hyp3 q`, and $g:\mathrm{Gal3}$. It first applies the preceding theorem `Formalism.HF.P.hda_log` to `hAP`, $q$, `hq`, and $g$, obtaining
+Each $r_i$ is congruent to $3$ modulo $4$, so in particular $r_i\neq 2$. Lemma 3 gives
 
 $$
-\operatorname{LogDensity}(S,1/8)
+2|B_i|=r_i-1.
 $$
 
-for the set
+Therefore
 
 $$
-S=\left\{
-p\in\mathbb N:
-(\forall i,\ p\ne q_i)\land
-\forall i,\ \operatorname{chiQ}(q_i,p)=((g_i:\mathbb Z^\times):\mathbb Z)
-\right\}.
+8|A|=(r_0-1)(r_1-1)(r_2-1).
 $$
 
-Then it applies `hLD` to this set and to the density $1/8$, converting that `LogDensity` statement into the corresponding `DirDensity` statement. The two conclusions are combined into the pair required by `HostDensityArith`.
+Since the $r_i$ are distinct primes,
+
+$$
+\varphi(N)=(r_0-1)(r_1-1)(r_2-1).
+$$
+
+Thus
+
+$$
+\frac{|A|}{\varphi(N)}=\frac18.
+$$
+
+For each $a\in A$, the arithmetic-progression log-density hypothesis applies to the unit class $a$ modulo $N$, giving
+
+$$
+\operatorname{LogDens}\bigl(\{n\in\mathbb N:n\equiv a\pmod N\},\,1/\varphi(N)\bigr).
+$$
+
+Among primes, the set $S_{\sigma,r}$ is the disjoint union of these residue classes indexed by $A$: for a prime $n$, membership in $S_{\sigma,r}$ is equivalent to $n\bmod N\in A$. For $t>1$ sufficiently close to $1$, each of the finitely many series is summable; otherwise the product $(t-1)$ times the series would be $0$, contradicting the positive limiting value $1/\varphi(N)$ in the definition of log density. Hence the prime sum defining the log density of $S_{\sigma,r}$ is the finite sum of the corresponding sums over the classes $a\in A$. Taking the limit as $t\to1^+$ yields
+
+$$
+|A|\cdot\frac{1}{\varphi(N)}=\frac18.
+$$
+
+Therefore $\operatorname{LogDens}(S_{\sigma,r},1/8)$. $\square$
+
+<!-- lean: Formalism.HF.hostDensityArith_of -->
+**Theorem 5.** Assume the arithmetic-progression log-density hypothesis and the implication from log density to Dirichlet density. Then for every choice of distinct primes $r_0,r_1,r_2$ congruent to $3$ modulo $4$, and every choice of signs $\sigma_i\in\{1,-1\}$, the set
+
+$$
+S_{\sigma,r}=\left\{n\in\mathbb N:\ n\neq r_i\text{ for all }i,\ \text{and }\left(\frac{n}{r_i}\right)=\sigma_i\text{ for all }i\right\}
+$$
+
+has both log density $1/8$ and Dirichlet density $1/8$.
+
+**Proof.** Apply Theorem 4 to obtain $\operatorname{LogDens}(S_{\sigma,r},1/8)$. Then apply the transfer hypothesis with $S=S_{\sigma,r}$ and $\delta=1/8$ to obtain $\operatorname{DirDens}(S_{\sigma,r},1/8)$. Since the triple and the signs were arbitrary, this proves the stated host-density arithmetic conclusion. $\square$

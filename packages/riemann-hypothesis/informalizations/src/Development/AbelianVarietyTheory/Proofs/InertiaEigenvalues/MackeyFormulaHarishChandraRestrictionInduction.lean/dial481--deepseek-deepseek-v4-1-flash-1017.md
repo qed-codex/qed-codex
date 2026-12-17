@@ -1,461 +1,224 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/InertiaEigenvalues/MackeyFormulaHarishChandraRestrictionInduction.lean"
-declarations: ["GlobalTheory.GLq.Mackey.mean_prod_right", "GlobalTheory.GLq.Mackey.mean_prod_left", "GlobalTheory.GLq.Mackey.mean_swap", "GlobalTheory.GLq.Mackey.mean_equiv", "GlobalTheory.GLq.Mackey.mean_sum", "GlobalTheory.GLq.Mackey.res_comm", "GlobalTheory.GLq.Mackey.left_side", "GlobalTheory.GLq.Mackey.right_term", "GlobalTheory.GLq.Mackey.mackey_formula"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "d977b5019344ae688f3adee45d0846d95fc68e5f115105594e32b2ee3ac7ac23", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 10, "undecided": 0, "verified": 9, "wrong": 1}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a noncomputable section in the namespace `GlobalTheory.GLq.Mackey`. It opens `Polynomial`, `Formalism.MainNotions.ArithmeticCylinders`, `GlobalTheory.GLq`, `GlobalTheory.GLm`, and uses scoped `Classical`. There is an ambient variable $g:\mathbb N$ with an implicit instance asserting that $g$ is prime; this ambient $g$ is implicit in D1–D9. D10 rebinds $g$ explicitly inside its statement.
-
-Throughout, for a natural number $n$, $\operatorname{Gn}_g(n)$ denotes the group $\operatorname{GL}(n,\mathbb Z/g\mathbb Z)$, and $\operatorname{Mt}_g(n)$ denotes the matrix type $M_n(\mathbb Z/g\mathbb Z)$. These types lie in `Type`. The notation $\operatorname{mean}$ is the average of a complex-valued function on a finite type. The symbols $\operatorname{res}$, $\operatorname{hcT}$, $\operatorname{tl}$, $\operatorname{br}$, $\operatorname{toG}$, and $\operatorname{InPar}$ are the corresponding declarations from the reference material. A complex-valued function $\chi$ on a group is a class function when $\chi(yxy^{-1})=\chi(x)$ for all $x,y$; this is `GlobalTheory.GLq.IsClass`.
-
-All listed declarations are theorems. No new definitions, structures, classes, or instances occur in this module.
-
----
-
-### D1. `GlobalTheory.GLq.Mackey.blocks_conj`
-
-Let $g$ be prime. Let $a,b,n\in\mathbb N$ and assume $n=a+b$. Let $P$ be a subgroup of $\operatorname{Gn}_g(n)$ such that for every $x$,
+Let $g$ be a prime and let $G_n=\operatorname{GL}_n(\mathbb F_g)$. For an $n\times n$ matrix $M$ over $\mathbb F_g$ and a natural number $a$, write $\operatorname{InPar}_a(M)$ if the bottom-left $(n-a)\times a$ block of $M$ is zero, i.e. $M_{ij}=0$ whenever $j<a\le i$. Let
 
 $$
-x\in P \iff \operatorname{InPar}_a(x)
+P_a^{(n)}=\{M\in G_n:\operatorname{InPar}_a(M)\}.
 $$
 
-where $x$ is regarded as an element of $\operatorname{Mt}_g(n)$. Let
+This is the standard upper parabolic subgroup with Levi factor $G_a\times G_{n-a}$. For a matrix $M$, let $\operatorname{tl}_a(M)$ denote its top-left $a\times a$ block and let $\operatorname{br}_{a,b}(M)$ denote its bottom-right $b\times b$ block beginning at row and column $a+1$. The notation $\operatorname{toG}$ sends an invertible matrix to the corresponding group element (and a noninvertible matrix to the identity); in all formulas below the matrix is an invertible block, so it may be read as that block itself.
+
+A function $\chi:G_n\to\mathbb C$ is a class function if $\chi(yxy^{-1})=\chi(x)$ for all $x,y\in G_n$. A function on $G_a\times G_b$ is bi-class if it is a class function in each variable separately.
+
+For a finite set $A$, write
 
 $$
-\Lambda:\operatorname{Gn}_g(a)\to \operatorname{Gn}_g(b)\to\mathbb C.
+\operatorname{mean}_{a\in A} f(a)=|A|^{-1}\sum_{a\in A} f(a).
 $$
 
-Assume:
-
-1. for every $y:\operatorname{Gn}_g(b)$, the function $x\mapsto \Lambda(x,y)$ is a class function on $\operatorname{Gn}_g(a)$;
-2. for every $x:\operatorname{Gn}_g(a)$, the function $y\mapsto \Lambda(x,y)$ is a class function on $\operatorname{Gn}_g(b)$.
-
-Then for all $h\in P$ and $x\in P$,
+For $n=a+b$, define Harish-Chandra induction $\operatorname{hcT}_{a,b}^n(\Phi):G_n\to\mathbb C$ of a function $\Phi:G_a\times G_b\to\mathbb C$ by
 
 $$
-\Lambda\!\left(\operatorname{toG}\big(\operatorname{tl}_a((h x h^{-1}))\big),\,
-\operatorname{toG}\big(\operatorname{br}_{a,b}((h x h^{-1}))\big)\right)
+\operatorname{hcT}_{a,b}^n(\Phi)(x)
 =
-\Lambda\!\left(\operatorname{toG}\big(\operatorname{tl}_a(x)\big),\,
-\operatorname{toG}\big(\operatorname{br}_{a,b}(x)\big)\right),
+|P_a^{(n)}|^{-1}
+\sum_{y\in G_n}
+\begin{cases}
+\Phi\big(\operatorname{tl}_a(y^{-1}xy),\operatorname{br}_{a,b}(y^{-1}xy)\big), & y^{-1}xy\in P_a^{(n)},\\
+0, & \text{otherwise}.
+\end{cases}
 $$
 
-where $h x h^{-1}$ is formed in $P\subseteq \operatorname{Gn}_g(n)$ and then viewed as a matrix.
-
-Proof: Use `GlobalTheory.GLm.ParBasic.par_basic` with $a,b,n$. From its conclusion one obtains that $\operatorname{tl}_a$ and $\operatorname{br}_{a,b}$ are units on matrices in $\operatorname{InPar}_a$, and that they are multiplicative on $\operatorname{InPar}_a$. This gives monoid homomorphisms $P\to \operatorname{Gn}_g(a)$ and $P\to \operatorname{Gn}_g(b)$ defined by $p\mapsto \operatorname{toG}(\operatorname{tl}_a(p))$ and $p\mapsto \operatorname{toG}(\operatorname{br}_{a,b}(p))$, using `GlobalTheory.GLm.Recip.coe_toG`. For $h,x\in P$, the top-left and bottom-right blocks of $h x h^{-1}$ are the corresponding conjugates of the top-left and bottom-right blocks of $x$. Then the class-function hypotheses, first in the second variable and then in the first variable, remove the conjugations.
-
----
-
-### D2. `GlobalTheory.GLq.Mackey.mean_prod_right`
-
-Let $A$ and $B$ be finite types in `Type`. Let
+For a function $\chi:G_n\to\mathbb C$, define Harish-Chandra restriction $\operatorname{res}_{a,b}^n(\chi):G_a\times G_b\to\mathbb C$ by
 
 $$
-F:A\to B\to\mathbb C.
-$$
-
-Then
-
-$$
-\operatorname{mean}_{(a,b)\in A\times B} F(a,b)
+\operatorname{res}_{a,b}^n(\chi)(h_1,h_2)
 =
-\operatorname{mean}_{b\in B}\left(\operatorname{mean}_{a\in A} F(a,b)\right).
+g^{-ab}
+\sum_{\substack{x\in G_n\\ x\in P_a^{(n)},\ \operatorname{tl}_a(x)=h_1,\ \operatorname{br}_{a,b}(x)=h_2}}
+\chi(x).
 $$
 
-Here the outer mean is over $B$, and for each $b$ the inner mean is over $A$.
+These definitions make sense for any $n$, but in the Mackey formula below the relevant relations $n=a+b$ or $n=c+d$ hold; then the number of matrices in the parabolic with prescribed diagonal blocks is $g^{ab}$, so the normalization is the average over the unipotent radical.
 
-Proof: Unfold `GlobalTheory.GLm.mean`. Rewrite the sum over the product type using `Fintype.sum_prod_type_right`, rewrite the cardinality of the product using `Fintype.card_prod`, distribute the scalar multiplication, and normalize using commutativity and ring identities in $\mathbb C$.
-
----
-
-### D3. `GlobalTheory.GLq.Mackey.mean_prod_left`
-
-Let $A$ and $B$ be finite types in `Type`. Let
+<!-- lean: GlobalTheory.GLq.Mackey.blocks_conj -->
+**Lemma 1 (Conjugation invariance on a parabolic).** Let $n=a+b$, and let $Q\le G_n$ be a subgroup such that $Q=P_a^{(n)}$. Let $\Omega:G_a\times G_b\to\mathbb C$ be a bi-class function. Then for every $h,x\in Q$,
 
 $$
-F:A\to B\to\mathbb C.
-$$
-
-Then
-
-$$
-\operatorname{mean}_{(a,b)\in A\times B} F(a,b)
+\Omega\big(\operatorname{tl}_a(hxh^{-1}),\operatorname{br}_{a,b}(hxh^{-1})\big)
 =
-\operatorname{mean}_{a\in A}\left(\operatorname{mean}_{b\in B} F(a,b)\right).
+\Omega\big(\operatorname{tl}_a(x),\operatorname{br}_{a,b}(x)\big).
 $$
 
-Here the outer mean is over $A$, and for each $a$ the inner mean is over $B$.
+Proof: On $Q$, the top-left block map $p\mapsto\operatorname{tl}_a(p)$ and the bottom-right block map $p\mapsto\operatorname{br}_{a,b}(p)$ are group homomorphisms into $G_a$ and $G_b$, respectively, because $Q$ consists of upper block triangular matrices. Hence the blocks of $hxh^{-1}$ are the conjugates of the blocks of $x$ by the corresponding blocks of $h$. Applying the class property in the second variable and then the class property in the first variable removes these conjugations. The relation $n=a+b$ identifies the two blocks with the two factors of the Levi. $\square$
 
-Proof: Unfold `GlobalTheory.GLm.mean`. Rewrite the sum over the product type using `Fintype.sum_prod_type`, rewrite the cardinality of the product using `Fintype.card_prod`, distribute the scalar multiplication, and normalize in $\mathbb C$.
-
----
-
-### D4. `GlobalTheory.GLq.Mackey.mean_swap`
-
-Let $A$ and $B$ be finite types in `Type`. Let
+<!-- lean: GlobalTheory.GLq.Mackey.mean_prod_right -->
+**Lemma 2 (Iterated mean, right).** Let $A$ and $B$ be finite sets and $f:A\times B\to\mathbb C$. Then
 
 $$
-F:A\to B\to\mathbb C.
-$$
-
-Then
-
-$$
-\operatorname{mean}_{b\in B}\left(\operatorname{mean}_{a\in A} F(a,b)\right)
+\operatorname{mean}_{(a,b)\in A\times B} f(a,b)
 =
-\operatorname{mean}_{a\in A}\left(\operatorname{mean}_{b\in B} F(a,b)\right).
+\operatorname{mean}_{b\in B}\operatorname{mean}_{a\in A} f(a,b).
 $$
 
-Proof: The left-hand side is equal to the mean over the product $A\times B$ by D2, while the right-hand side is equal to the same product mean by D3. Thus both are equal to the product mean.
+Proof: Expand the mean. The sum over $A\times B$ is the iterated sum over $b\in B$ and then $a\in A$, and $|A\times B|=|A||B|$. The scalar factors distribute. $\square$
 
----
-
-### D5. `GlobalTheory.GLq.Mackey.mean_equiv`
-
-Let $A$ and $B$ be finite types in `Type`. Let $e:A\simeq B$ be an equivalence and let
+<!-- lean: GlobalTheory.GLq.Mackey.mean_prod_left -->
+**Lemma 3 (Iterated mean, left).** With the same notation,
 
 $$
-F:B\to\mathbb C.
-$$
-
-Then
-
-$$
-\operatorname{mean}_{a\in A} F(e(a))
+\operatorname{mean}_{(a,b)\in A\times B} f(a,b)
 =
-\operatorname{mean}_{b\in B} F(b).
+\operatorname{mean}_{a\in A}\operatorname{mean}_{b\in B} f(a,b).
 $$
 
-Proof: Unfold `GlobalTheory.GLm.mean`. Use `Fintype.card_congr e` to identify the cardinalities of $A$ and $B$, and use `Equiv.sum_comp e F` to reindex the sum along the equivalence $e$.
+Proof: Same as Lemma 2, using the other iterated sum. $\square$
 
----
-
-### D6. `GlobalTheory.GLq.Mackey.mean_sum`
-
-Let $A$ be a finite type in `Type`, let $\iota$ be a type in `Type`, let $R$ be a finite set of indices in $\iota$, let
+<!-- lean: GlobalTheory.GLq.Mackey.mean_swap -->
+**Lemma 4 (Swapping iterated means).** With the same notation,
 
 $$
-\Lambda:A\to\mathbb C,
-$$
-
-and let
-
-$$
-T:\iota\to A\to\mathbb C.
-$$
-
-Then
-
-$$
-\operatorname{mean}_{p\in A}\left(\Lambda(p)\sum_{i\in R} T(i,p)\right)
+\operatorname{mean}_{b\in B}\operatorname{mean}_{a\in A} f(a,b)
 =
-\sum_{i\in R}\operatorname{mean}_{p\in A}\left(\Lambda(p)T(i,p)\right).
+\operatorname{mean}_{a\in A}\operatorname{mean}_{b\in B} f(a,b).
 $$
 
-Proof: Unfold `GlobalTheory.GLm.mean`, use distributivity of multiplication over finite sums (`Finset.mul_sum`), and commute the sum over $p\in A$ with the finite sum over $i\in R$ using `Finset.sum_comm`.
+Proof: Both sides equal the mean over $A\times B$ by Lemmas 2 and 3. $\square$
 
----
-
-### D7. `GlobalTheory.GLq.Mackey.res_comm`
-
-Let $g$ be prime. Let $p,q,r,s,m,k\in\mathbb N$ be implicit parameters. Let
+<!-- lean: GlobalTheory.GLq.Mackey.mean_equiv -->
+**Lemma 5 (Mean under a bijection).** Let $e:A\to B$ be a bijection of finite sets and $F:B\to\mathbb C$. Then
 
 $$
-\Lambda:\operatorname{Gn}_g(m)\to \operatorname{Gn}_g(k)\to\mathbb C,
+\operatorname{mean}_{a\in A} F(e(a)) = \operatorname{mean}_{b\in B} F(b).
 $$
 
-and let
+Proof: The bijection preserves cardinality and reindexes the sum. $\square$
+
+<!-- lean: GlobalTheory.GLq.Mackey.mean_sum -->
+**Lemma 6 (Mean of a finite sum).** Let $A$ be finite, let $\mathcal I$ be a finite index set, let $U:A\to\mathbb C$, and let $T_i:A\to\mathbb C$ for $i\in\mathcal I$. Then
 
 $$
-y_1:\operatorname{Gn}_g(p),\quad
-y_3:\operatorname{Gn}_g(q),\quad
-y_2:\operatorname{Gn}_g(r),\quad
-y_4:\operatorname{Gn}_g(s).
-$$
-
-Then
-
-$$
-\operatorname{res}_{r,s}\!\left(h_2\mapsto
-\operatorname{res}_{p,q}\!\left(x\mapsto \Lambda(x,h_2)\right)(y_1,y_3)\right)(y_2,y_4)
+\operatorname{mean}_{a\in A}\left(U(a)\sum_{i\in\mathcal I} T_i(a)\right)
 =
-\operatorname{res}_{p,q}\!\left(z\mapsto
-\operatorname{res}_{r,s}\!\left(\Lambda(z)\right)(y_2,y_4)\right)(y_1,y_3).
+\sum_{i\in\mathcal I}\operatorname{mean}_{a\in A}\big(U(a)T_i(a)\big).
 $$
 
-Proof: Unfold `GlobalTheory.GLq.res` on both sides. The equality reduces to swapping a finite double sum over the two group variables and checking the same indicator conditions; the remaining scalar factors multiply commutatively. The proof uses `Finset.sum_comm` and ring normalization in $\mathbb C$.
+Proof: Distribute $U(a)$ over the finite sum and exchange the two finite sums. $\square$
 
----
-
-### D8. `GlobalTheory.GLq.Mackey.left_side`
-
-Let $g$ be prime. Let $a,b,c,d,n\in\mathbb N$ and assume
+<!-- lean: GlobalTheory.GLq.Mackey.res_comm -->
+**Lemma 7 (Commutation of Harish-Chandra restrictions).** Let $r_1,r_2,r_3,r_4,m_1,m_2$ be natural numbers. Let $\Theta:G_{m_1}\times G_{m_2}\to\mathbb C$, and let $u_1\in G_{r_1}$, $u_3\in G_{r_2}$, $u_2\in G_{r_3}$, $u_4\in G_{r_4}$. Then
 
 $$
-n=a+b,\qquad n=c+d.
+\operatorname{res}_{r_3,r_4}^{m_2}\left(
+h\mapsto \operatorname{res}_{r_1,r_2}^{m_1}\big(x\mapsto \Theta(x,h),u_1,u_3\big),u_2,u_4
+\right)
+=
+\operatorname{res}_{r_1,r_2}^{m_1}\left(
+z\mapsto \operatorname{res}_{r_3,r_4}^{m_2}\big(\Theta(z),u_2,u_4\big),u_1,u_3
+\right).
 $$
 
-Let
+Proof: Expand both sides by the definition of restriction. They become the same double sum over $x\in G_{m_1}$ and $h\in G_{m_2}$ of $\Theta(x,h)$, multiplied by the product of the two normalizing constants, and constrained by the parabolic and block conditions for $x$ and for $h$. These conditions involve $x$ and $h$ independently, so the two finite sums commute. $\square$
+
+We shall use the standard Harish-Chandra reciprocity identity: for $n=a+b$, if $\chi:G_n\to\mathbb C$ is a class function and $\Psi:G_a\times G_b\to\mathbb C$ is arbitrary, then
 
 $$
-\Phi:\operatorname{Gn}_g(a)\to\operatorname{Gn}_g(b)\to\mathbb C.
+\operatorname{mean}_{x\in G_n}\chi(x)\operatorname{hcT}_{a,b}^n(\Psi)(x)
+=
+\operatorname{mean}_{(u,v)\in G_a\times G_b}\operatorname{res}_{a,b}^n(\chi)(u,v)\Psi(u,v).
 $$
 
-Assume:
+The reverse direction is the same identity with the two sides interchanged. Also, $\operatorname{hcT}_{a,b}^n(\Phi)$ is always a class function on $G_n$, because the change of variables $y\mapsto z^{-1}y$ in the defining sum shows invariance under $x\mapsto zxz^{-1}$.
 
-1. for every $y:\operatorname{Gn}_g(b)$, the function $x\mapsto \Phi(x,y)$ is a class function;
-2. for every $x:\operatorname{Gn}_g(a)$, the function $y\mapsto \Phi(x,y)$ is a class function.
-
-Let
+<!-- lean: GlobalTheory.GLq.Mackey.left_side -->
+**Proposition 8 (Pairing the restricted induction).** Let $n=a+b=c+d$, and let $\Phi:G_a\times G_b\to\mathbb C$ and $\Lambda:G_c\times G_d\to\mathbb C$ be bi-class functions. Put
 
 $$
-\Lambda:\operatorname{Gn}_g(c)\to\operatorname{Gn}_g(d)\to\mathbb C.
-$$
-
-Assume:
-
-3. for every $y:\operatorname{Gn}_g(d)$, the function $x\mapsto \Lambda(x,y)$ is a class function;
-4. for every $x:\operatorname{Gn}_g(c)$, the function $y\mapsto \Lambda(x,y)$ is a class function.
-
-Let
-
-$$
-R(a,c,b)=\{i\in\{0,\dots,a\}\mid i\le c\ \text{and}\ c-i\le b\}.
+I_{a,b,c}=\{i\in\mathbb N: 0\le i\le a,\ i\le c,\ c-i\le b\}.
 $$
 
 Then
 
 $$
 \begin{aligned}
-&\operatorname{mean}_{(p_1,p_2)\in \operatorname{Gn}_g(c)\times \operatorname{Gn}_g(d)}
-\left[
+&\operatorname{mean}_{(p_1,p_2)\in G_c\times G_d}
+\Lambda(p_1,p_2)\operatorname{res}_{c,d}^n(\operatorname{hcT}_{a,b}^n(\Phi))(p_1,p_2)\\
+&=\sum_{i\in I_{a,b,c}}
+\operatorname{mean}_{((u,v),(w,t))\in (G_i\times G_{a-i})\times(G_{c-i}\times G_{b-c+i})}
+\Big[
+\operatorname{res}_{i,c-i}^{c}\big(z\mapsto \operatorname{res}_{a-i,b-c+i}^{d}(\Lambda(z))(v,t)\big)(u,w)\\
+&\qquad\qquad\qquad\qquad\qquad\qquad
+\cdot
+\operatorname{res}_{i,a-i}^{a}\big(x\mapsto \operatorname{res}_{c-i,b-c+i}^{b}(\Phi(x))(w,t)\big)(u,v)
+\Big].
+\end{aligned}
+$$
+
+Proof sketch: By reciprocity, the left-hand side equals the mean of $\operatorname{hcT}_{c,d}^n(\Lambda)\operatorname{hcT}_{a,b}^n(\Phi)$ over $G_n$. Expand this product using the double-coset decomposition $G_n=\bigsqcup_{i\in I_{a,b,c}} P_c^{(n)} w_i P_a^{(n)}$, where $w_i$ are the standard block permutation representatives. The class hypotheses on $\Phi$ and $\Lambda$, together with Lemma 1, make the summands invariant under conjugation by the parabolic, so the double-coset pairing is well-defined. The index $i$ is the dimension of the intersection of the first $c$ coordinate space with the first $a$ coordinate space after applying the double-coset representative; the inequalities in $I_{a,b,c}$ are precisely the possible dimensions. The standard Mackey cell computation gives exactly the displayed summand. The relations $n=a+b=c+d$ are used to identify the parabolic blocks and the Levi factors. $\square$
+
+<!-- lean: GlobalTheory.GLq.Mackey.right_term -->
+**Proposition 9 (Evaluation of one Mackey cell).** Let $n=a+b=c+d$, and let $i$ satisfy $i\le a$, $i\le c$, and $c-i\le b$. Let $\Phi:G_a\times G_b\to\mathbb C$ be arbitrary, and let $\Lambda:G_c\times G_d\to\mathbb C$ be bi-class. Then
+
+$$
+\begin{aligned}
+&\operatorname{mean}_{(p_1,p_2)\in G_c\times G_d}
 \Lambda(p_1,p_2)\,
-\operatorname{res}_{c,d}\!\left(\operatorname{hcT}_{a,b}(\Phi,n)\right)(p_1,p_2)
-\right]\\
+\operatorname{hcT}_{i,c-i}^{c}\Big(
+(y_1,y_3)\mapsto
+\operatorname{hcT}_{a-i,b-c+i}^{d}\big(
+(y_2,y_4)\mapsto
+\operatorname{res}_{i,a-i}^{a}\big(x\mapsto \operatorname{res}_{c-i,b-c+i}^{b}(\Phi(x))(y_3,y_4)\big)(y_1,y_2)
+\big)(p_2)
+\Big)(p_1)\\
 &=
-\sum_{i\in R(a,c,b)}
-\operatorname{mean}_{y\in
-(\operatorname{Gn}_g(i)\times \operatorname{Gn}_g(a-i))
-\times
-(\operatorname{Gn}_g(c-i)\times \operatorname{Gn}_g(b-(c-i)))}
+\operatorname{mean}_{((u,v),(w,t))\in (G_i\times G_{a-i})\times(G_{c-i}\times G_{b-c+i})}
 \Big[
-E_i(y)
-\Big],
+\operatorname{res}_{i,c-i}^{c}\big(z\mapsto \operatorname{res}_{a-i,b-c+i}^{d}(\Lambda(z))(v,t)\big)(u,w)\\
+&\qquad\qquad\qquad\qquad\qquad\qquad
+\cdot
+\operatorname{res}_{i,a-i}^{a}\big(x\mapsto \operatorname{res}_{c-i,b-c+i}^{b}(\Phi(x))(w,t)\big)(u,v)
+\Big].
 \end{aligned}
 $$
 
-where, writing
+Proof sketch: First apply reciprocity in the $G_c$-variable, using that $x\mapsto\Lambda(x,p_2)$ is a class function for each $p_2$ (this is the class property of $\Lambda$ in its first variable). This converts the mean over $p_1$ into a mean over $G_i\times G_{c-i}$ of a restriction of $\Lambda$ times the inner induction. Swap the order of averaging over $p_2$ and this new product using Lemma 4. Then apply reciprocity in the $G_d$-variable; the class property of $\Lambda$ in its second variable makes the relevant function on $G_d$ a class function. The mean lemmas of Lemmas 2–6 allow the nested means to be reorganized, and Lemma 7 commutes the two restrictions on $\Lambda$. The result is the displayed double mean. $\square$
+
+<!-- lean: GlobalTheory.GLq.Mackey.mackey_formula -->
+**Theorem 10 (Mackey formula for Harish-Chandra induction and restriction).** Let $n=a+b=c+d$, and let $\Phi:G_a\times G_b\to\mathbb C$ be a bi-class function. Then for all $h_1\in G_c$ and $h_2\in G_d$,
 
 $$
-y=((y_{11},y_{12}),(y_{21},y_{22})),
+\operatorname{res}_{c,d}^n(\operatorname{hcT}_{a,b}^n(\Phi))(h_1,h_2)
+=
+\sum_{i\in I_{a,b,c}}
+\operatorname{hcT}_{i,c-i}^{c}\Big(
+(y_1,y_3)\mapsto
+\operatorname{hcT}_{a-i,b-c+i}^{d}\big(
+(y_2,y_4)\mapsto
+\operatorname{res}_{i,a-i}^{a}\big(x\mapsto \operatorname{res}_{c-i,b-c+i}^{b}(\Phi(x))(y_3,y_4)\big)(y_1,y_2)
+\big)(h_2)
+\Big)(h_1),
 $$
 
-with
+where $I_{a,b,c}=\{i\in\mathbb N: 0\le i\le a,\ i\le c,\ c-i\le b\}$.
+
+Proof: The function $\operatorname{hcT}_{a,b}^n(\Phi)$ is a class function on $G_n$: the change of variables $y\mapsto z^{-1}y$ in the defining sum shows invariance under $x\mapsto zxz^{-1}$. Hence its restriction $\operatorname{res}_{c,d}^n(\operatorname{hcT}_{a,b}^n(\Phi))$ is a bi-class function on $G_c\times G_d$. Each summand on the right is an induction of a function on a Levi and is therefore a class function in the appropriate variable; consequently the whole right-hand side is also bi-class. To prove equality of these two bi-class functions, it suffices to pair both with an arbitrary bi-class function $\Lambda:G_c\times G_d\to\mathbb C$ and use nondegeneracy of the mean pairing on bi-class functions.
+
+The pairing of the left-hand side with $\Lambda$ is
 
 $$
-y_{11}\in\operatorname{Gn}_g(i),\quad
-y_{12}\in\operatorname{Gn}_g(a-i),\quad
-y_{21}\in\operatorname{Gn}_g(c-i),\quad
-y_{22}\in\operatorname{Gn}_g(b-(c-i)),
+\operatorname{mean}_{(p_1,p_2)\in G_c\times G_d}
+\Lambda(p_1,p_2)\operatorname{res}_{c,d}^n(\operatorname{hcT}_{a,b}^n(\Phi))(p_1,p_2).
 $$
 
-the summand is
-
-$$
-\begin{aligned}
-E_i(y)
-&=
-\operatorname{res}_{i,c-i}\!\left(
-z\mapsto
-\operatorname{res}_{a-i,b-(c-i)}\!\left(\Lambda(z)\right)(y_{12},y_{22})
-\right)(y_{11},y_{21})\\
-&\quad\cdot
-\operatorname{res}_{i,a-i}\!\left(
-x\mapsto
-\operatorname{res}_{c-i,b-(c-i)}\!\left(\Phi(x)\right)(y_{21},y_{22})
-\right)(y_{11},y_{12}).
-\end{aligned}
-$$
-
-Proof: Use the second component of `GlobalTheory.GLm.Recip.reciprocity` for $c,d,n$, namely `GlobalTheory.GLm.Recip.mean_res`, to rewrite the left-hand mean as an inverse-cardinality sum over matrices in $\operatorname{InPar}_c$, with the integrand involving $\Lambda(\operatorname{tl}_c(x),\operatorname{br}_{c,d}(x))$ and $\operatorname{hcT}_{a,b}(\Phi,n)(x)$. Use `GlobalTheory.GLm.ParBasic.par_basic` for the subgroups defined by $\operatorname{InPar}_c$ and $\operatorname{InPar}_a$, obtaining subgroups $P_c$ and $P_a$ and their block properties. Use `GlobalTheory.GLm.ParCoset.doubleCoset` to obtain the unique double-coset decomposition with representatives $\operatorname{wI}_{a,c,i,n}$ for $i\in R(a,c,b)$. Apply `GlobalTheory.GLm.mackey_doubleCoset_pairing` to the two subgroups $P_c,P_a$ and the functions
-
-$$
-x\mapsto \Lambda(\operatorname{tl}_c(x),\operatorname{br}_{c,d}(x)),
-\qquad
-z\mapsto \Phi(\operatorname{tl}_a(z),\operatorname{br}_{a,b}(z)).
-$$
-
-The conjugation-invariance hypotheses needed by the pairing theorem are exactly D1 applied to $\Lambda$ and to $\Phi$. After converting cardinalities of the subgroups to filtered finite-set cardinalities and unfolding `GlobalTheory.GLq.hcT`, each $i$-summand is identified with the displayed mean by `GlobalTheory.GLm.mackey_cell_term`, using $n=a+b$, $n=c+d$, $i\le a$, $i\le c$, and $c-i\le b$.
-
----
-
-### D9. `GlobalTheory.GLq.Mackey.right_term`
-
-Let $g$ be prime. Let $a,b,c,d,n,i\in\mathbb N$ and assume
-
-$$
-n=a+b,\qquad n=c+d,\qquad i\le a,\qquad i\le c,\qquad c-i\le b.
-$$
-
-Let
-
-$$
-\Phi:\operatorname{Gn}_g(a)\to\operatorname{Gn}_g(b)\to\mathbb C,
-$$
-
-and
-
-$$
-\Lambda:\operatorname{Gn}_g(c)\to\operatorname{Gn}_g(d)\to\mathbb C.
-$$
-
-Assume:
-
-1. for every $y:\operatorname{Gn}_g(d)$, the function $x\mapsto \Lambda(x,y)$ is a class function;
-2. for every $x:\operatorname{Gn}_g(c)$, the function $y\mapsto \Lambda(x,y)$ is a class function.
-
-Then
-
-$$
-\begin{aligned}
-&\operatorname{mean}_{(p_1,p_2)\in \operatorname{Gn}_g(c)\times \operatorname{Gn}_g(d)}
-\Big[
-\Lambda(p_1,p_2)\,
-\operatorname{hcT}_{i,c-i}\!\left(
-y_1,y_3\mapsto
-\operatorname{hcT}_{a-i,b-(c-i)}\!\left(
-y_2,y_4\mapsto
-\operatorname{res}_{i,a-i}\!\left(
-x\mapsto
-\operatorname{res}_{c-i,b-(c-i)}\!\left(\Phi(x)\right)(y_3,y_4)
-\right)(y_1,y_2)
-\right)(d)(p_2)
-\right)(c)(p_1)
-\Big]\\
-&=
-\operatorname{mean}_{y\in
-(\operatorname{Gn}_g(i)\times \operatorname{Gn}_g(a-i))
-\times
-(\operatorname{Gn}_g(c-i)\times \operatorname{Gn}_g(b-(c-i)))}
-\Big[
-E_i(y)
-\Big],
-\end{aligned}
-$$
-
-where $E_i(y)$ is exactly the expression from D8, namely, for
-
-$$
-y=((y_{11},y_{12}),(y_{21},y_{22})),
-$$
-
-$$
-\begin{aligned}
-E_i(y)
-&=
-\operatorname{res}_{i,c-i}\!\left(
-z\mapsto
-\operatorname{res}_{a-i,b-(c-i)}\!\left(\Lambda(z)\right)(y_{12},y_{22})
-\right)(y_{11},y_{21})\\
-&\quad\cdot
-\operatorname{res}_{i,a-i}\!\left(
-x\mapsto
-\operatorname{res}_{c-i,b-(c-i)}\!\left(\Phi(x)\right)(y_{21},y_{22})
-\right)(y_{11},y_{12}).
-\end{aligned}
-$$
-
-Proof: First use `GlobalTheory.GLq.Mackey.mean_prod_right` to iterate the mean over $\operatorname{Gn}_g(c)\times \operatorname{Gn}_g(d)$ as a mean over the second variable and then the first. From `GlobalTheory.GLm.Recip.reciprocity`, take its first component, the reciprocity formula for induction paired with $\operatorname{hcT}$. Apply this formula with parameters $i,c-i,c$ and the function $x\mapsto \Lambda(x,p_2)$; the required class-function hypothesis is the first class hypothesis on $\Lambda$. Next use D4 (`mean_swap`) to exchange the outer mean over $p_2$ with the mean over the pair in $\operatorname{Gn}_g(i)\times \operatorname{Gn}_g(c-i)$. Apply the same reciprocity formula again with parameters $a-i,b-(c-i),d$; the required class-function condition follows from the second class hypothesis on $\Lambda$. Then use D3 (`mean_prod_left`) to combine the two iterated means into one mean over the product of the two pairs. Finally reorder the four factors by the product-commutativity equivalence and use D7 (`res_comm`) to commute the two residue operations, obtaining the displayed mean.
-
----
-
-### D10. `GlobalTheory.GLq.Mackey.mackey_formula`
-
-For every prime $g$, all $a,b,c,d,n\in\mathbb N$, and all assumptions
-
-$$
-n=a+b,\qquad n=c+d,
-$$
-
-the following holds. For every
-
-$$
-\Phi:\operatorname{Gn}_g(a)\to\operatorname{Gn}_g(b)\to\mathbb C
-$$
-
-satisfying:
-
-1. for every $y:\operatorname{Gn}_g(b)$, the function $x\mapsto \Phi(x,y)$ is a class function;
-2. for every $x:\operatorname{Gn}_g(a)$, the function $y\mapsto \Phi(x,y)$ is a class function;
-
-and for all
-
-$$
-h_1\in\operatorname{Gn}_g(c),\qquad h_2\in\operatorname{Gn}_g(d),
-$$
-
-one has
-
-$$
-\begin{aligned}
-&\operatorname{res}_{c,d}\!\left(\operatorname{hcT}_{a,b}(\Phi,n)\right)(h_1,h_2)\\
-&=
-\sum_{i\in R(a,c,b)}
-\operatorname{hcT}_{i,c-i}\!\left(
-y_1,y_3\mapsto
-\operatorname{hcT}_{a-i,b-(c-i)}\!\left(
-y_2,y_4\mapsto
-\operatorname{res}_{i,a-i}\!\left(
-x\mapsto
-\operatorname{res}_{c-i,b-(c-i)}\!\left(\Phi(x)\right)(y_3,y_4)
-\right)(y_1,y_2)
-\right)(d)(h_2)
-\right)(c)(h_1),
-\end{aligned}
-$$
-
-where again
-
-$$
-R(a,c,b)=\{i\in\{0,\dots,a\}\mid i\le c\ \text{and}\ c-i\le b\}.
-$$
-
-Proof: Use the third component of `GlobalTheory.GLm.Recip.reciprocity`, namely `GlobalTheory.GLm.Recip.eq_of_mean`. It suffices to prove equality of the two functions
-
-$$
-A(h_1,h_2)=\operatorname{res}_{c,d}\!\left(\operatorname{hcT}_{a,b}(\Phi,n)\right)(h_1,h_2)
-$$
-
-and
-
-$$
-B(h_1,h_2)=
-\sum_{i\in R(a,c,b)}
-\operatorname{hcT}_{i,c-i}\!\left(
-y_1,y_3\mapsto
-\operatorname{hcT}_{a-i,b-(c-i)}\!\left(
-y_2,y_4\mapsto
-\operatorname{res}_{i,a-i}\!\left(
-x\mapsto
-\operatorname{res}_{c-i,b-(c-i)}\!\left(\Phi(x)\right)(y_3,y_4)
-\right)(y_1,y_2)
-\right)(d)(h_2)
-\right)(c)(h_1)
-$$
-
-by testing their mean pairing against every $\Lambda$ that is a class function in each variable.
-
-First, $A$ is a class function in each variable: $\operatorname{hcT}_{a,b}(\Phi,n)$ is a class function by the first part of `GlobalTheory.T.harishChandra_induction_restriction_isClassFunction`, and `res` preserves the class-function property in each variable by the second part of the same theorem.
-
-Second, $B$ is a class function in each variable. For the first variable, each summand is a `hcT` in $h_1$, hence is a class function by the first part of `GlobalTheory.T.harishChandra_induction_restriction_isClassFunction` with parameters $i,c-i,c$. For the second variable, each inner `hcT` in $h_2$ is a class function by the first part of the same theorem with parameters $a-i,b-(c-i),d$, and the finite sum preserves class functions.
-
-Now let $\Lambda$ be a class function in each variable. By D8 (`left_side`), the mean of $\Lambda A$ equals the sum over $i\in R(a,c,b)$ of the means of the $E_i$-type terms. By D6 (`mean_sum`), the mean of $\Lambda B$ also equals the sum over $i\in R(a,c,b)$ of the same means. For each $i$, D9 (`right_term`) identifies the $i$-th summand of the mean of $\Lambda B$ with the $i$-th mean appearing after applying D8. Hence the mean pairings of $A$ and $B$ with every such $\Lambda$ agree. By `GlobalTheory.GLm.Recip.eq_of_mean`, $A=B$, and evaluating at $h_1,h_2$ gives the stated formula.
+Proposition 8 evaluates this as the sum over $i\in I_{a,b,c}$ of the cell terms displayed there. For each $i$, Proposition 9 identifies that cell term with the pairing of $\Lambda$ with the $i$-th summand on the right-hand side of the Mackey formula. Therefore the two bi-class functions have the same pairing with every bi-class $\Lambda$, and hence they are equal. Evaluating at $(h_1,h_2)$ gives the stated formula. The hypotheses $n=a+b$ and $n=c+d$ are used to form the parabolic subgroups and their Levi blocks; the bi-class hypothesis on $\Phi$ is used in Proposition 8. $\square$

@@ -1,305 +1,224 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/DivisorProofs/ExistsColReduced.lean"
-declarations: ["GlobalTheory.FinGL.Bruhat.perm_eq_of_le", "GlobalTheory.FinGL.Bruhat.mono", "GlobalTheory.FinGL.Bruhat.mul_mono", "GlobalTheory.FinGL.Bruhat.mono_mul", "GlobalTheory.FinGL.Bruhat.mono_unique", "GlobalTheory.FinGL.Bruhat.mem_unip_of"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "8231bd033e099e6c2b86112230916e607e3918eeb049a80c7ac0eb01e307b1fa", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 9, "undecided": 3, "verified": 6, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `GlobalTheory.FinGL.Bruhat` and opens `GlobalTheory.FinGL`, `Formalism.L2.DIV`, and `Module`. Its ambient section variables are `{F : Type} [Field F]` and `{n : ℕ}`. Here `F` is a type in `Type` (not an arbitrary higher universe), and `n` is a natural number. The declarations use matrices over `F` indexed by `Fin n`, the unit group `Fˣ`, the general linear group `GL (Fin n) F`, and the subgroup `unip F n` from `Formalism.L2.DIV.unip`. No definition in the module is marked noncomputable; the proof of `exists_col_reduced` uses classical reasoning locally. No special notation is introduced beyond standard matrix and group notation. The final theorem `bruhat` explicitly rebinds `F` and `n` in its own statement.
+Let $F$ be a field and let $n\ge 0$. Write $\mathrm{GL}_n(F)$ for the group of invertible $n\times n$ matrices over $F$, with rows and columns indexed by $\{0,\dots,n-1\}$ in the usual order. Let $U_n(F)$ be the subgroup of upper unitriangular matrices: those invertible matrices whose entries below the diagonal are zero and whose diagonal entries are all $1$.
 
----
-
-## D1. `GlobalTheory.FinGL.Bruhat.perm_eq_of_le`
-
-Let $n$ be a natural number and let $\tau$ be a permutation of `Fin n`. Suppose that for every $b:\mathrm{Fin}\,n$,
+<!-- lean: GlobalTheory.FinGL.Bruhat.mono -->
+For a permutation $\tau$ of $\{0,\dots,n-1\}$ and nonzero scalars $d_c\in F^\times$, define the monomial matrix $M(\tau,d)$ by
 
 $$
-\tau(b)\le b
-$$
-
-with respect to the natural-value order on `Fin n`. Then for every $b:\mathrm{Fin}\,n$,
-
-$$
-\tau(b)=b.
-$$
-
-Thus the only permutation of `Fin n` satisfying $\tau(b)\le b$ pointwise is the identity. This statement does not depend on the field $F$.
-
-Proof: Since $\tau$ is a permutation, the sum of the underlying natural values of $\tau(i)$ over all $i$ equals the sum of the underlying natural values of $i$. Together with the pointwise inequality $\tau(i)\le i$, the lemma `Finset.sum_eq_sum_iff_of_le` forces equality of the underlying natural values termwise. For a given $b$, this gives $(\tau(b)).\mathrm{val}=b.\mathrm{val}$, and hence $\tau(b)=b$ by extensionality for `Fin n`.
-
----
-
-## D2. `GlobalTheory.FinGL.Bruhat.mono`
-
-For a field $F$ and natural number $n$, let
-
-$$
-m=(\sigma,d)
-$$
-
-where $\sigma:\mathrm{Equiv.Perm}(\mathrm{Fin}\,n)$ is a permutation and $d:\mathrm{Fin}\,n\to F^\times$ assigns a nonzero scalar to each column. The definition associates to $m$ the $n\times n$ matrix $\mathrm{mono}(m)$ over $F$ whose $(a,c)$-entry is
-
-$$
-(\mathrm{mono}(m))_{a,c}=
+M(\tau,d)_{a,c}=
 \begin{cases}
-d(c), & \text{if }a=\sigma(c),\\
-0, & \text{otherwise}.
+d_c,& a=\tau(c),\\
+0,& a\ne \tau(c).
 \end{cases}
 $$
 
-Here $d(c)\in F^\times$ is coerced to $F$. Thus each column $c$ has exactly one possibly nonzero entry, namely $d(c)$ in row $\sigma(c)$. The parameters $F$ and $n$ are implicit, while $m$ is explicit.
+Thus its $c$-th column has a single nonzero entry $d_c$, placed in row $\tau(c)$.
 
----
-
-## D3. `GlobalTheory.FinGL.Bruhat.mul_mono`
-
-Let $A$ be an $n\times n$ matrix over $F$, let $m=(\sigma,d)$ be a permutation-times-units pair, and let $a,c:\mathrm{Fin}\,n$. Then
+The main result is the Bruhat decomposition for $\mathrm{GL}_n(F)$: every invertible matrix $g$ can be written as
 
 $$
-(A\cdot \mathrm{mono}(m))_{a,c}
-=
-A_{a,\sigma(c)}\,d(c).
+g=u\,M(\tau,d)\,u'
 $$
 
-No additional hypotheses are needed.
+with $u,u'\in U_n(F)$, and the monomial factor $M(\tau,d)$ is uniquely determined by $g$. The proof has two parts. First, column reduction by upper unitriangular column operations produces a matrix whose columns have distinguished nonzero entries in distinct rows. Second, a comparison of entries shows that the monomial middle factor is unique.
 
-Proof: Expand the matrix product as a sum over intermediate indices $k$. In column $c$, the matrix $\mathrm{mono}(m)$ has only the entry $d(c)$ in row $\sigma(c)$, so all summands vanish except $k=\sigma(c)$. This gives the displayed formula.
+## Auxiliary lemmas
 
----
+<!-- lean: GlobalTheory.FinGL.Bruhat.perm_eq_of_le -->
+**Lemma 1 (permutation bounded by the identity).** Let $\tau$ be a permutation of $\{0,\dots,n-1\}$. If $\tau(b)\le b$ for every $b$, then $\tau(b)=b$ for every $b$.
 
-## D4. `GlobalTheory.FinGL.Bruhat.mono_mul`
-
-Let $A$ be an $n\times n$ matrix over $F$, let $m=(\sigma,d)$, and let $a,c:\mathrm{Fin}\,n$. Then
-
-$$
-(\mathrm{mono}(m)\cdot A)_{a,c}
-=
-d(\sigma^{-1}(a))\,A_{\sigma^{-1}(a),c}.
-$$
-
-No additional hypotheses are needed.
-
-Proof: Expand the matrix product as a sum over $k$. In row $a$, the matrix $\mathrm{mono}(m)$ has only the entry $d(\sigma^{-1}(a))$ in column $\sigma^{-1}(a)$. Hence the sum reduces to that single term.
-
----
-
-## D5. `GlobalTheory.FinGL.Bruhat.mono_unique`
-
-Let $m,m'$ be two permutation-times-units pairs, and let $u,u'$ be invertible $n\times n$ matrices over $F$. Suppose:
-1. $u\in \mathrm{unip}(F,n)$;
-2. $u'\in \mathrm{unip}(F,n)$;
-3. as matrices,
+Indeed, since $\tau$ is a permutation,
 
 $$
-u\cdot \mathrm{mono}(m)=\mathrm{mono}(m')\cdot u'.
+\sum_{b}\tau(b)=\sum_{b} b.
 $$
 
-Then
+The inequality $\tau(b)\le b$ holds termwise, so equality of the sums forces $\tau(b)=b$ for every $b$.
+
+<!-- lean: GlobalTheory.FinGL.Bruhat.mul_mono -->
+**Lemma 2 (right multiplication by a monomial matrix).** For any matrix $A$ and any monomial matrix $M(\tau,d)$,
 
 $$
-m=m'.
+(A\,M(\tau,d))_{a,c}=A_{a,\tau(c)}\,d_c.
 $$
 
-Proof: Write $m=(\sigma,d)$ and $m'=(\tau,e)$. Consider the $(\sigma(b),b)$-entry of the matrix equality. Using `mul_mono`, `mono_mul`, and the fact that $u$ has diagonal entries $1$, one obtains
+The sum defining the matrix product has only one nonzero contribution, coming from the row $\tau(c)$ of the monomial matrix.
+
+<!-- lean: GlobalTheory.FinGL.Bruhat.mono_mul -->
+**Lemma 3 (left multiplication by a monomial matrix).** For any matrix $A$,
 
 $$
-d(b)
-=
-e(\tau^{-1}(\sigma(b)))\cdot (u')_{\tau^{-1}(\sigma(b)),b}.
+(M(\tau,d)\,A)_{a,c}=d_{\tau^{-1}(a)}\,A_{\tau^{-1}(a),c}.
 $$
 
-From this, the proof shows
+Again only one term in the matrix product survives, this time the one corresponding to the inverse permutation at row $a$.
+
+<!-- lean: GlobalTheory.FinGL.Bruhat.mem_unip_of -->
+**Lemma 4 (upper triangular matrices with diagonal $1$).** If an $n\times n$ matrix $A$ satisfies $A_{i,j}=0$ whenever $j<i$, and $A_{i,i}=1$ for every $i$, then $A$ is the underlying matrix of an element of $U_n(F)$.
+
+Since $A$ is upper triangular, its determinant is the product of its diagonal entries, hence equals $1$. Therefore $A$ is invertible. Its zero pattern and diagonal entries make it upper unitriangular, so it lies in $U_n(F)$.
+
+<!-- lean: GlobalTheory.FinGL.Bruhat.mono_unique -->
+**Lemma 5 (uniqueness of the monomial factor).** Suppose $u,u'\in U_n(F)$, and suppose $M(\tau,d)$ and $M(\tau',d')$ are monomial matrices. If
 
 $$
-\tau^{-1}(\sigma(b))\le b
+u\,M(\tau,d)=M(\tau',d')\,u',
 $$
 
-for all $b$. If not, then $b<\tau^{-1}(\sigma(b))$, and `unip_lower` for $u'$ says the corresponding entry of $u'$ is zero, forcing $d(b)=0$, impossible since $d(b)$ is a unit. Applying D1 to the permutation $b\mapsto \tau^{-1}(\sigma(b))$ gives
+then $(\tau,d)=(\tau',d')$.
+
+Compare the $(\tau(b),b)$-entry of both sides. By Lemma 2, the left side equals
 
 $$
-\tau^{-1}(\sigma(b))=b
+u_{\tau(b),\tau(b)}\,d_b=d_b,
 $$
 
-for all $b$, hence $\sigma=\tau$. Substituting this back into the displayed formula and using `unip_diag` for $u'$ gives $d(b)=e(b)$ for all $b$. Therefore the permutation and unit-valued components agree, so $m=m'$.
-
----
-
-## D6. `GlobalTheory.FinGL.Bruhat.mem_unip_of`
-
-Let $A$ be an $n\times n$ matrix over $F$. Suppose:
-1. $A$ is upper triangular with zero strictly below the diagonal:
+because $u$ has diagonal entries $1$. By Lemma 3, the right side equals
 
 $$
-A_{i,j}=0 \quad\text{whenever }j<i;
+d'_{\tau'^{-1}(\tau(b))}\,u'_{\tau'^{-1}(\tau(b)),b}.
 $$
 
-2. every diagonal entry is $1$:
+Thus
 
 $$
-A_{i,i}=1 \quad\text{for all }i.
+d_b=d'_{\tau'^{-1}(\tau(b))}\,u'_{\tau'^{-1}(\tau(b)),b}.
 $$
 
-Then there exists $u\in \mathrm{unip}(F,n)$ such that the underlying matrix of $u$ is exactly $A$:
+Let $\rho=\tau'^{-1}\circ\tau$. If $b<\rho(b)$, then $u'_{\rho(b),b}=0$, since $u'$ is upper triangular and $\rho(b)$ lies strictly below $b$. The displayed equality would then give $d_b=0$, impossible because $d_b\in F^\times$. Hence $\rho(b)\le b$ for every $b$. By Lemma 1, $\rho(b)=b$ for every $b$, so $\tau(b)=\tau'(b)$. Substituting $\rho(b)=b$ into the displayed equality and using $u'_{b,b}=1$, we obtain $d_b=d'_b$. Therefore $(\tau,d)=(\tau',d')$.
 
-$$
-(u:\mathrm{Matrix}(\mathrm{Fin}\,n,\mathrm{Fin}\,n,F))=A.
-$$
+## Column reduction
 
-Proof: Since $A$ is upper triangular, its determinant is the product of its diagonal entries, hence equals $1$, so in particular it is nonzero. The matrix $A$ therefore defines an element of `GL (Fin n) F` via `Matrix.GeneralLinearGroup.mkOfDetNeZero`. The two hypotheses say exactly that this element lies in `unip F n` and has underlying matrix $A$.
-
----
-
-## D7. `GlobalTheory.FinGL.Bruhat.exists_col_reduced`
-
-Let $g\in GL(\mathrm{Fin}\,n,F)$. Then there exist:
-- an element $u\in \mathrm{unip}(F,n)$;
-- a permutation $\sigma:\mathrm{Equiv.Perm}(\mathrm{Fin}\,n)$;
-such that, writing $H=g u$ as an $n\times n$ matrix,
-1. for every column $c:\mathrm{Fin}\,n$,
-
-$$
-H_{\sigma(c),c}\ne 0;
-$$
-
-2. for every $a,c:\mathrm{Fin}\,n$, if
-
-$$
-\sigma(c)<a
-$$
-
-with respect to the underlying natural values, then
-
-$$
-H_{a,c}=0.
-$$
-
-Thus right multiplication by an upper unitriangular matrix reduces each column so that its lowest nonzero row is the pivot row $\sigma(c)$, and all entries strictly below that pivot vanish; moreover the pivot rows form a permutation.
-
-Proof: The proof is classical and proceeds by minimizing a column-height function. For $N\in\mathbb N$, consider the property $P(N)$: there exist $u\in \mathrm{unip}(F,n)$ and a function $f:\mathrm{Fin}\,n\to\mathbb N$ with $\sum_c f(c)=N$ such that
-
-$$
-(g u)_{a,c}=0 \quad\text{whenever }f(c)\le a.
-$$
-
-Such a pair exists, for example with $u=1$ and $f(c)=n$ for all $c$. Choose a minimal $N$ and witnesses $u,f$.
-
-First, every $f(c)>0$. If $f(c)=0$, then the whole column $c$ of $g u$ vanishes, contradicting invertibility of $g u$ (look at the $(c,c)$-entry of $(g u)^{-1}(g u)$).
-
-Second, minimality implies that for any $v\in\mathrm{unip}(F,n)$ satisfying the same zero condition with the same $f$, each column $c$ has a sharp threshold: there is a row $a$ with
-
-$$
-a.\mathrm{val}+1=f(c)
-$$
-
-and
-
-$$
-(g v)_{a,c}\ne 0.
-$$
-
-Otherwise, if all entries in row $f(c)-1$ of column $c$ vanished, replacing $f(c)$ by $f(c)-1$ would still satisfy the zero condition and would strictly decrease the total sum, contradicting minimality.
-
-Applying this sharp-threshold statement to the chosen $u$ gives a function $s(c)$ with
-
-$$
-s(c).\mathrm{val}+1=f(c)
-$$
-
-and $H_{s(c),c}\ne 0$, where $H=g u$.
-
-The next step is to prove that $s$ is injective. Suppose $k<c$ but $s(k)=s(c)$. Then $f(k)=f(c)$, and the row $s(c)$ has nonzero entries in both columns $k$ and $c$. The proof constructs a transvection matrix that adds a suitable multiple of column $k$ to column $c$, chosen so that the $(s(c),c)$-entry becomes zero. This transvection lies in `unip F n` by D6 because $k<c$, so it is upper unitriangular. Multiplying $u$ by this transvection preserves the zero condition with respect to $f$: in column $c$ both relevant entries vanish above the threshold, and other columns are unchanged. But the sharp-threshold property for the new unitriangular factor would require a nonzero entry in row $s(c)$ of column $c$, a contradiction. Hence $s(k)\ne s(c)$ for $k<c$. By trichotomy, $s$ is injective.
-
-Since `Fin n` is finite, an injective map $s:\mathrm{Fin}\,n\to\mathrm{Fin}\,n$ is bijective, so it determines a permutation $\sigma$. The nonzero pivot condition gives $H_{\sigma(c),c}\ne 0$. Since $f(c)=\sigma(c).\mathrm{val}+1$, the zero condition $f(c)\le a$ holds whenever $\sigma(c)<a$, giving $H_{a,c}=0$ below the pivot.
-
----
-
-## D8. `GlobalTheory.FinGL.Bruhat.exists_decomp`
-
-Let $g\in GL(\mathrm{Fin}\,n,F)$. Then there exist:
-- a pair $m=(\sigma,d)$ with $\sigma:\mathrm{Equiv.Perm}(\mathrm{Fin}\,n)$ and $d:\mathrm{Fin}\,n\to F^\times$;
-- elements $u,u'\in \mathrm{unip}(F,n)$;
-such that, as matrices,
-
-$$
-g = u\cdot \mathrm{mono}(m)\cdot u'.
-$$
-
-Proof: Apply D7 to $g$. This gives $v\in\mathrm{unip}(F,n)$ and a permutation $\sigma$ such that, for $H=g v$,
+<!-- lean: GlobalTheory.FinGL.Bruhat.exists_col_reduced -->
+**Lemma 6 (column-reduced form).** For every $g\in\mathrm{GL}_n(F)$, there exist $v\in U_n(F)$ and a permutation $\sigma$ such that, for $H=gv$,
 
 $$
 H_{\sigma(c),c}\ne 0
 $$
 
-and $H_{a,c}=0$ whenever $\sigma(c)<a$. Define a matrix $u$ by
+for every column $c$, and
+
+$$
+H_{a,c}=0 \qquad\text{whenever }\sigma(c)<a.
+$$
+
+Thus each column has a nonzero entry in row $\sigma(c)$, and all entries below that row vanish.
+
+Consider all pairs $(v,f)$, where $v\in U_n(F)$ and $f\colon\{0,\dots,n-1\}\to\mathbb N$, such that
+
+$$
+H_{a,c}=0 \qquad\text{whenever } f(c)\le a,
+$$
+
+where $H=gv$. Such pairs exist: for example, take $v$ to be the identity and $f(c)=n$ for all $c$, in which case the condition is vacuous. Among all such pairs, choose one for which the sum $\sum_c f(c)$ is minimal.
+
+Since $H$ is invertible, no column of $H$ is zero. Therefore $f(c)>0$ for every $c$; if $f(c)=0$, then every entry of column $c$ would vanish.
+
+We claim that for this minimizing $v$, in every column $c$ the row $f(c)-1$ must contain a nonzero entry. If not, then column $c$ would also vanish in row $f(c)-1$. Replacing $f(c)$ by $f(c)-1$ and leaving all other values unchanged would still satisfy the zero condition, but would strictly decrease the sum, contradicting minimality. Hence there is a unique row $s(c)$ with
+
+$$
+s(c)+1=f(c)
+$$
+
+and
+
+$$
+H_{s(c),c}\ne 0.
+$$
+
+We now show that $s$ is injective. Suppose $k<c$ and $s(k)=s(c)$. Then $f(k)=f(c)$. Since $H_{s(c),k}\ne 0$, we may form
+
+$$
+\alpha=-\frac{H_{s(c),c}}{H_{s(c),k}}\in F.
+$$
+
+Let $T$ be the elementary matrix equal to the identity except for the entry $\alpha$ in row $k$, column $c$. Because $k<c$, this matrix is upper unitriangular, so $T\in U_n(F)$. Put $H'=HT$. Then only column $c$ changes:
+
+$$
+H'_{a,c}=H_{a,c}+\alpha H_{a,k}.
+$$
+
+For every $a\ge f(c)=f(k)$, both $H_{a,c}$ and $H_{a,k}$ vanish, so $H'_{a,c}=0$. Thus $H'$ still satisfies the same zero condition with the same function $f$. But by the choice of $\alpha$,
+
+$$
+H'_{s(c),c}=0.
+$$
+
+This contradicts the previous paragraph applied to the matrix $H'=g(vT)$, since $vT\in U_n(F)$ and the same minimizing function $f$ still works. Therefore $s$ is injective. Since the finite set $\{0,\dots,n-1\}$ is mapped injectively to itself, $s$ is bijective. Let $\sigma$ be the corresponding permutation. Then $H_{\sigma(c),c}\ne 0$. Moreover, if $\sigma(c)<a$, then $f(c)=\sigma(c)+1\le a$, so $H_{a,c}=0$. This proves the lemma.
+
+## Existence of the decomposition
+
+<!-- lean: GlobalTheory.FinGL.Bruhat.exists_decomp -->
+**Lemma 7 (existence of a Bruhat decomposition).** For every $g\in\mathrm{GL}_n(F)$, there exist $u,u'\in U_n(F)$, a permutation $\sigma$, and nonzero scalars $d_c\in F^\times$ such that
+
+$$
+g=u\,M(\sigma,d)\,u'.
+$$
+
+Apply Lemma 6 to $g$, obtaining $v\in U_n(F)$, a permutation $\sigma$, and $H=gv$ such that $H_{\sigma(c),c}\ne 0$ and $H_{a,c}=0$ whenever $\sigma(c)<a$. Define
+
+$$
+d_c=H_{\sigma(c),c}\in F^\times
+$$
+
+and define a matrix $u$ by
 
 $$
 u_{a,b}=\frac{H_{a,\sigma^{-1}(b)}}{H_{b,\sigma^{-1}(b)}}.
 $$
 
-Using D6, the proof shows $u\in\mathrm{unip}(F,n)$: for $b<a$, the numerator $H_{a,\sigma^{-1}(b)}$ vanishes because $\sigma(\sigma^{-1}(b))=b<a$, and the diagonal entries are $1$ because the denominator $H_{b,\sigma^{-1}(b)}$ is nonzero. Let $d(c)=H_{\sigma(c),c}$, regarded as a unit of $F$. Then D3 gives, entrywise,
+The denominator is nonzero because the distinguished nonzero entry in column $\sigma^{-1}(b)$ occurs in row $b$. For $a>b$, the numerator vanishes by the column-reduction property, since $\sigma(\sigma^{-1}(b))=b<a$. Thus $u$ is upper triangular. Its diagonal entries are $1$, so $u\in U_n(F)$ by Lemma 4.
+
+For every $a,c$, using Lemma 2,
 
 $$
-(u\cdot \mathrm{mono}(\sigma,d))_{a,c}=H_{a,c},
+(u\,M(\sigma,d))_{a,c}
+=u_{a,\sigma(c)}\,d_c
+=\frac{H_{a,c}}{H_{\sigma(c),c}}\,H_{\sigma(c),c}
+=H_{a,c}.
 $$
 
-so $u\cdot \mathrm{mono}(m)=H=g v$. Therefore
+Hence $u\,M(\sigma,d)=H=gv$. Since $v\in U_n(F)$, also $v^{-1}\in U_n(F)$, and therefore
 
 $$
-g=u\cdot \mathrm{mono}(m)\cdot v^{-1}.
+g=u\,M(\sigma,d)\,v^{-1}.
 $$
 
-Since $v^{-1}\in\mathrm{unip}(F,n)$, take $u'=v^{-1}$.
+Taking $u'=v^{-1}$ gives the desired decomposition.
 
----
+## The Bruhat decomposition
 
-## D9. `GlobalTheory.FinGL.Bruhat.bruhat`
-
-For every field $F$ (with $F$ a type in `Type`), every natural number $n$, and every $g\in GL(\mathrm{Fin}\,n,F)$, there exists a unique pair
-
-$$
-m=(\sigma,d):\mathrm{Equiv.Perm}(\mathrm{Fin}\,n)\times(\mathrm{Fin}\,n\to F^\times)
-$$
-
-such that there exist $u,u'\in \mathrm{unip}(F,n)$ satisfying, as matrices,
+<!-- lean: GlobalTheory.FinGL.Bruhat.bruhat -->
+**Theorem (Bruhat decomposition).** For every $g\in\mathrm{GL}_n(F)$, there is a unique pair $(\tau,d)$, where $\tau$ is a permutation of $\{0,\dots,n-1\}$ and $d_c\in F^\times$ for every $c$, such that
 
 $$
-g
-=
-u\cdot M_m\cdot u',
+g=u\,M(\tau,d)\,u'
 $$
 
-where $M_m$ is the matrix whose $(a,c)$-entry is
+for some $u,u'\in U_n(F)$. Equivalently, every invertible matrix has a Bruhat decomposition, and the monomial middle factor is unique.
+
+Existence is Lemma 7. For uniqueness, suppose
 
 $$
-(M_m)_{a,c}=
-\begin{cases}
-d(c), & \text{if }a=\sigma(c),\\
-0, & \text{otherwise}.
-\end{cases}
+g=u\,M(\tau,d)\,u'=v\,M(\tau',d')\,v'
 $$
 
-This is the Bruhat decomposition uniqueness statement for $GL(\mathrm{Fin}\,n,F)$ relative to the upper unitriangular subgroup and monomial matrices. Only the monomial parameter $m$ is asserted to be unique; the unitriangular factors need not be unique.
-
-Proof: Existence is exactly D8, using the fact that the displayed matrix $M_m$ is $\mathrm{mono}(m)$. For uniqueness, suppose $m,u,u'$ and $m',v,v'$ both give decompositions of the same $g$. Thus
+with $u,u',v,v'\in U_n(F)$. Rearranging the equality gives
 
 $$
-g=u\cdot \mathrm{mono}(m)\cdot u'
-=v\cdot \mathrm{mono}(m')\cdot v'.
+(u^{-1}v)\,M(\tau',d')=M(\tau,d)\,(u'v'^{-1}).
 $$
 
-Multiplying on the left by $u^{-1}$ and on the right by $v'^{-1}$ gives a matrix equality of the form
-
-$$
-(u^{-1}v)\cdot \mathrm{mono}(m')
-=
-\mathrm{mono}(m)\cdot (u'v'^{-1}).
-$$
-
-Both $u^{-1}v$ and $u'v'^{-1}$ lie in `unip F n`, since `unip F n` is a subgroup and is closed under multiplication and inversion. Applying D5 (`mono_unique`) to this equality yields the required equality of the monomial parameters, proving uniqueness.
+Since $U_n(F)$ is a subgroup, both $u^{-1}v$ and $u'v'^{-1}$ lie in $U_n(F)$. By Lemma 5, applied to the monomial factors $M(\tau',d')$ and $M(\tau,d)$, we obtain $(\tau',d')=(\tau,d)$. Thus the monomial factor is unique.

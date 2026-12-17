@@ -1,547 +1,440 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/InertiaEigenvalues/MemPrincipalCongruenceFixedVectorsIff.lean"
-declarations: ["GlobalTheory.GLp.ParInd.inc_val", "GlobalTheory.GLp.ParInd.red_val", "GlobalTheory.GLp.ParInd.exists_par_lift", "GlobalTheory.GLp.ParInd.InQ", "GlobalTheory.GLp.ParInd.InQ.ent", "GlobalTheory.GLp.ParInd.InQ.mul"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "02782d1ebb36bdfd8a612eb613a98c928417087408df09bf2d272453c3ee0630", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 33, "undecided": 13, "verified": 6, "wrong": 14}
 ---
 
-# Setting
+# Mathematical Exposition
 
-All type variables mentioned below are terms of `Type` (not higher universes). The module is in the namespace `GlobalTheory.GLp.ParInd`; it opens `GlobalTheory.GLq`, `GlobalTheory.GLp`, `Formalism.MainNotions.ArithmeticCylinders`, `Polynomial`, and classical logic. No declaration in the module is marked noncomputable.
+This module develops the block-matrix and $p$-adic lifting tools used to construct parallel vectors in congruence-fixed spaces. The main results are the determinant factorization for block upper-triangular matrices, the splitting of invertible block upper-triangular matrices into diagonal blocks, the lifting of residue matrices while preserving a zero lower-left block, the congruence-equivariance formula on fixed vectors, and finally the existence of a nonzero parallel vector with nonzero image under an equivariant linear map.
 
-The first part of the module works with a commutative ring $R$ and natural numbers $a,b$. Matrices are written over $R$. For a matrix $M$ of size $N$, $\operatorname{entN}(M,i,j)$ means the $(i,j)$-entry if $i<N$ and $j<N$, and $0$ otherwise.
-
-The later part fixes a natural number $g$ with `Fact g.Prime`, i.e. $g$ is prime. We write:
-- $\mathbb Z_{[g]}$ for the $g$-adic integers, $\mathbb Q_{[g]}$ for the $g$-adic rationals, and $\mathbb Z/g\mathbb Z$ for `ZMod g`.
-- $Gn_g(n)=GL_n(\mathbb Z/g\mathbb Z)$ and $Mt_g(n)=M_n(\mathbb Z/g\mathbb Z)$.
-- $V,W$ are additive commutative groups and complex modules.
-- $\pi$ is a complex representation of $GL_n(\mathbb Q_{[g]})$, and $\sigma$ is a complex representation of $GL_a(\mathbb Q_{[g]})$, on suitable spaces.
-- $\chi:(\mathbb Z/g\mathbb Z)^\times\to\mathbb C^\times$ is a multiplicative character.
-- $\nu_1,\nu_2:(\mathbb Q_{[g]})^\times\to\mathbb C^\times$ are multiplicative characters.
-- $fixK1$ is the fixed subspace attached to the principal congruence subgroup, as in `GlobalTheory.GLp.fixK1`.
-
-The maps `inc`, `red`, `lift`, `blk`, `InPar`, `tl`, `br`, and `IsParVec` are those of the reference material.
-
-## D1. `GlobalTheory.GLp.ParInd.entN_tl`
-
-Let $R$ be a commutative ring, $a,b$ natural numbers, and $M$ a matrix of size $a+b$ over $R$. For $i,j\in\mathrm{Fin}(a)$, let $\iota(i),\iota(j)\in\mathrm{Fin}(a+b)$ be the same indices regarded in the initial block. Then
+Throughout, $R$ is a commutative ring, and $GL_n(R)$ denotes the group of invertible $n\times n$ matrices over $R$. For a matrix $M$ of size $N\times N$ over a ring with zero, define the truncated entry
 
 $$
-\operatorname{entN}(M,i,j)=M_{\iota(i),\iota(j)}.
-$$
-
-The proof checks that $i,j<a+b$, applies the defining condition in `entN`, and then uses reflexivity.
-
-## D2. `GlobalTheory.GLp.ParInd.entN_br`
-
-With the same $R,a,b,M$, for $i,j\in\mathrm{Fin}(b)$,
-
-$$
-\operatorname{entN}(M,a+i,a+j)=M_{\iota_a(i),\iota_a(j)},
-$$
-
-where $\iota_a(i)\in\mathrm{Fin}(a+b)$ is the index with value $a+i$. The proof again checks $a+i<a+b$ and $a+j<a+b$, unfolds `entN`, and uses reflexivity.
-
-## D3. `GlobalTheory.GLp.ParInd.entN_self`
-
-Let $R$ be a commutative ring, $m$ a natural number, $M$ a matrix of size $m$ over $R$, and $i,j\in\mathrm{Fin}(m)$. Then
-
-$$
-\operatorname{entN}(M,i,j)=M_{i,j}.
-$$
-
-The proof is immediate from the definition of `entN`.
-
-## D4. `GlobalTheory.GLp.ParInd.det_par`
-
-Let $M$ be a matrix of size $a+b$ over $R$. Assume the lower-left block is zero:
-
-$$
-\forall i,j\in\mathrm{Fin}(a+b),\quad j<a\ \text{and}\ a\le i\implies M_{i,j}=0.
-$$
-
-Let
-
-$$
-A=(\operatorname{entN}(M,i,j))_{i,j\in\mathrm{Fin}(a)},\qquad
-B=(\operatorname{entN}(M,a+i,a+j))_{i,j\in\mathrm{Fin}(b)}.
-$$
-
-Then
-
-$$
-\det(M)=\det(A)\det(B).
-$$
-
-The proof rewrites $M$ up to a simultaneous permutation of rows and columns as a block matrix, shows the lower-left block is zero, applies the determinant formula for a block matrix with zero lower-left block, and identifies the two diagonal blocks using D1 and D2.
-
-## D5. `GlobalTheory.GLp.ParInd.exists_blocks`
-
-Let $p\in GL_{a+b}(R)$. Assume its underlying matrix has zero lower-left block:
-
-$$
-\forall i,j\in\mathrm{Fin}(a+b),\quad j<a\ \text{and}\ a\le i\implies p_{i,j}=0.
-$$
-
-Then there exist $x\in GL_a(R)$ and $y\in GL_b(R)$ such that
-
-$$
-x_{i,j}=\operatorname{entN}(p,i,j)\quad(i,j\in\mathrm{Fin}(a)),
-$$
-
-$$
-y_{i,j}=\operatorname{entN}(p,a+i,a+j)\quad(i,j\in\mathrm{Fin}(b)).
-$$
-
-The proof uses that $\det(p)$ is a unit, applies D4 to express this unit as a product, uses that the two factors of a unit product are units, and takes $x,y$ to be the corresponding unit matrices.
-
-## D6. `GlobalTheory.GLp.ParInd.dg`
-
-For $x\in M_a(R)$ and $y\in M_b(R)$, define the matrix
-
-$$
-dg(x,y)\in M_{a+b}(R)
-$$
-
-by
-
-$$
-dg(x,y)_{i,j}=
+\operatorname{ent}_N(M,i,j)=
 \begin{cases}
-x_{i,j}, & i<a\text{ and }j<a,\\
-y_{i-a,j-a}, & a\le i\text{ and }a\le j,\\
+M_{i,j}, & i<N \text{ and } j<N,\\
 0, & \text{otherwise}.
 \end{cases}
 $$
 
-Here $R,a,b$ are implicit parameters; $x$ and $y$ are explicit. This is the block-diagonal matrix with blocks $x$ and $y$.
-
-## D7. `GlobalTheory.GLp.ParInd.dg_par`
-
-For $x\in M_a(R)$, $y\in M_b(R)$, and $i,j\in\mathrm{Fin}(a+b)$, if $j<a$ and $a\le i$, then
+<!-- lean: GlobalTheory.GLp.ParInd.entN_tl -->
+**Lemma (Top-left entries).** Let $M$ be an $(a+b)\times(a+b)$ matrix over $R$, and let $i,j<a$. Then
 
 $$
-dg(x,y)_{i,j}=0.
+\operatorname{ent}_{a+b}(M,i,j)=M_{i,j}.
 $$
 
-The proof unfolds `dg` and evaluates the two conditional tests to false using the inequalities.
+This is immediate from the definition, since both indices are less than $a+b$.
 
-## D8. `GlobalTheory.GLp.ParInd.dg_tl`
-
-For $x\in M_a(R)$, $y\in M_b(R)$, and $i,j\in\mathrm{Fin}(a)$,
-
-$$
-\operatorname{entN}(dg(x,y),i,j)=x_{i,j}.
-$$
-
-The proof rewrites the left side using D1 and then evaluates the block-diagonal definition.
-
-## D9. `GlobalTheory.GLp.ParInd.dg_br`
-
-For $x\in M_a(R)$, $y\in M_b(R)$, and $i,j\in\mathrm{Fin}(b)$,
+<!-- lean: GlobalTheory.GLp.ParInd.entN_br -->
+**Lemma (Bottom-right entries).** Let $M$ be an $(a+b)\times(a+b)$ matrix over $R$, and let $i,j<b$. Then
 
 $$
-\operatorname{entN}(dg(x,y),a+i,a+j)=y_{i,j}.
+\operatorname{ent}_{a+b}(M,a+i,a+j)=M_{a+i,a+j}.
 $$
 
-The proof rewrites the left side using D2 and then evaluates the block-diagonal definition.
+Again this follows directly from the definition, because $a+i$ and $a+j$ are less than $a+b$.
 
-## D10. `GlobalTheory.GLp.ParInd.dg_det`
-
-For $x\in M_a(R)$ and $y\in M_b(R)$,
-
-$$
-\det(dg(x,y))=\det(x)\det(y).
-$$
-
-The proof applies D4 to the matrix $dg(x,y)$, using D7 to verify the lower-left zero condition, and then identifies the two diagonal blocks using D8 and D9.
-
-## D11. `GlobalTheory.GLp.ParInd.dg_unit`
-
-For $x\in GL_a(R)$ and $y\in GL_b(R)$, the matrix $dg(x.val,y.val)$ is a unit in $M_{a+b}(R)$. Here $x.val$ and $y.val$ are the underlying matrices. The proof uses the criterion that a matrix is a unit iff its determinant is a unit, then applies D10 and the fact that the determinants of $x$ and $y$ are units.
-
-## D12. `GlobalTheory.GLp.ParInd.dg_one`
-
-For the identity matrices $1_a\in M_a(R)$ and $1_b\in M_b(R)$,
+<!-- lean: GlobalTheory.GLp.ParInd.entN_self -->
+**Lemma (Self-entries).** Let $M$ be an $m\times m$ matrix over $R$, and let $i,j<m$. Then
 
 $$
-dg(1_a,1_b)=1_{a+b}.
+\operatorname{ent}_m(M,i,j)=M_{i,j}.
 $$
 
-The proof compares entries, splits the row and column indices into the first $a$ and last $b$ cases, and uses D8 and D9 together with the usual formula for entries of identity matrices.
+This is the definition of $\operatorname{ent}_m$ in the case where both indices are in range.
 
-## D13. `GlobalTheory.GLp.ParInd.entN_map`
-
-Let $S$ be a commutative ring, $f:R\to S$ a ring homomorphism, $M\in M_m(R)$, and $i,j$ natural numbers. Then
-
-$$
-\operatorname{entN}(M.map f,i,j)=f(\operatorname{entN}(M,i,j)),
-$$
-
-where $M.map f$ is the entrywise image of $M$. The proof unfolds `entN`, splits on the inequalities $i<m$, $j<m$, and simplifies in each case.
-
-## D14. `GlobalTheory.GLp.ParInd.dg_map`
-
-For a ring homomorphism $f:R\to S$, $x\in M_a(R)$, and $y\in M_b(R)$,
+<!-- lean: GlobalTheory.GLp.ParInd.det_par -->
+**Lemma (Determinant of a block upper-triangular matrix).** Let $M$ be an $(a+b)\times(a+b)$ matrix over $R$. Suppose that $M_{i,j}=0$ whenever $j<a\le i$, i.e. the lower-left $b\times a$ block vanishes. Then
 
 $$
-(dg(x,y)).map f=dg(x.map f,y.map f).
-$$
-
-The proof compares entries, uses the definition of `dg` and D13, and splits on the block conditions.
-
-## D15. `GlobalTheory.GLp.ParInd.mul_par`
-
-Let $M,N\in M_{a+b}(R)$. Assume both have zero lower-left block:
-
-$$
-\forall i,j,\quad j<a\ \text{and}\ a\le i\implies M_{i,j}=0,
-$$
-
-and similarly for $N$. If $j<a$ and $a\le i$, then
-
-$$
-(MN)_{i,j}=0.
-$$
-
-The proof expands the matrix product as a sum over $k$, splits on whether $k<a$, and uses the zero lower-left condition on $M$ or on $N$ to make every summand zero.
-
-## D16. `GlobalTheory.GLp.ParInd.mul_tl`
-
-Let $M,N\in M_{a+b}(R)$, and assume $N$ has zero lower-left block. For $i,j\in\mathrm{Fin}(a)$,
-
-$$
-\operatorname{entN}(MN,i,j)
+\det M
 =
-\sum_{k\in\mathrm{Fin}(a)}
-\operatorname{entN}(M,i,k)\operatorname{entN}(N,k,j).
+\det\bigl(\operatorname{ent}_{a+b}(M,i,j)\bigr)_{i,j<a}
+\,
+\det\bigl(\operatorname{ent}_{a+b}(M,a+i,a+j)\bigr)_{i,j<b}.
 $$
 
-The proof expands $(MN)_{i,j}$, restricts the sum to the first $a$ indices by showing all terms with $k\ge a$ vanish using the lower-left zero condition on $N$, and then rewrites the remaining entries using D1.
+Reindexing the rows and columns by the disjoint union of the first $a$ and the last $b$ indices turns $M$ into a block upper-triangular matrix with lower-left block $0$. The determinant of such a block matrix is the product of the determinants of its diagonal blocks; this uses commutativity of $R$ and no division. The two diagonal blocks are exactly the two matrices displayed above.
 
-## D17. `GlobalTheory.GLp.ParInd.inc_val`
-
-Let $g$ be prime, $n$ a natural number, and $k\in GL_n(\mathbb Z_{[g]})$. The underlying matrix of $inc_{g,n}(k)$ is the entrywise image of the underlying matrix of $k$ under the coefficient map $\mathbb Z_{[g]}\to\mathbb Q_{[g]}$. The proof is by reflexivity.
-
-## D18. `GlobalTheory.GLp.ParInd.red_val`
-
-Let $g$ be prime, $n$ a natural number, and $k\in GL_n(\mathbb Z_{[g]})$. The underlying matrix of $red_{g,n}(k)$ is the entrywise reduction modulo $g$ of the underlying matrix of $k$. The proof is by reflexivity.
-
-## D19. `GlobalTheory.GLp.ParInd.det_inc`
-
-Let $g$ be prime, $n$ a natural number, and $k\in GL_n(\mathbb Z_{[g]})$. Then
+<!-- lean: GlobalTheory.GLp.ParInd.exists_blocks -->
+**Lemma (Splitting invertible block upper-triangular matrices).** Let $P\in GL_{a+b}(R)$ have $P_{i,j}=0$ whenever $j<a\le i$. Then there exist $A\in GL_a(R)$ and $B\in GL_b(R)$ such that
 
 $$
-\det(inc_{g,n}(k))
+A_{i,j}=\operatorname{ent}_{a+b}(P,i,j)\quad (i,j<a),
+\qquad
+B_{i,j}=\operatorname{ent}_{a+b}(P,a+i,a+j)\quad (i,j<b).
+$$
+
+Since $P$ is invertible, its determinant is a unit of $R$. By the preceding determinant factorization, $\det P=\det A_0\det B_0$, where $A_0$ and $B_0$ are the two diagonal blocks. A product is a unit only if both factors are units, so $\det A_0$ and $\det B_0$ are units. Over a commutative ring, a square matrix is invertible if and only if its determinant is a unit; hence $A_0$ and $B_0$ define elements $A\in GL_a(R)$ and $B\in GL_b(R)$ with the required entries.
+
+<!-- lean: GlobalTheory.GLp.ParInd.dg -->
+**Definition (Block diagonal matrix).** For an $a\times a$ matrix $A$ and a $b\times b$ matrix $B$ over $R$, let $A\oplus B$ be the $(a+b)\times(a+b)$ matrix defined by
+
+$$
+(A\oplus B)_{i,j}=
+\begin{cases}
+\operatorname{ent}_a(A,i,j), & i<a \text{ and } j<a,\\
+\operatorname{ent}_b(B,i-a,j-a), & i\ge a \text{ and } j\ge a,\\
+0, & \text{otherwise}.
+\end{cases}
+$$
+
+Thus $A\oplus B$ has $A$ in the top-left block, $B$ in the bottom-right block, and zeros elsewhere.
+
+<!-- lean: GlobalTheory.GLp.ParInd.dg_par -->
+**Lemma (Zero lower-left block).** For matrices $A$ and $B$, if $j<a\le i$, then
+
+$$
+(A\oplus B)_{i,j}=0.
+$$
+
+Both defining cases in the block diagonal construction are false: $i<a$ fails and $j\ge a$ fails.
+
+<!-- lean: GlobalTheory.GLp.ParInd.dg_tl -->
+**Lemma (Top-left block).** For $i,j<a$,
+
+$$
+\operatorname{ent}_{a+b}(A\oplus B,i,j)=A_{i,j}.
+$$
+
+The indices lie in the top-left block, so the first defining case applies and $\operatorname{ent}_a(A,i,j)=A_{i,j}$.
+
+<!-- lean: GlobalTheory.GLp.ParInd.dg_br -->
+**Lemma (Bottom-right block).** For $i,j<b$,
+
+$$
+\operatorname{ent}_{a+b}(A\oplus B,a+i,a+j)=B_{i,j}.
+$$
+
+The indices lie in the bottom-right block, so the second defining case applies and $\operatorname{ent}_b(B,i,j)=B_{i,j}$.
+
+<!-- lean: GlobalTheory.GLp.ParInd.dg_det -->
+**Lemma (Determinant of a block diagonal matrix).** For matrices $A$ and $B$,
+
+$$
+\det(A\oplus B)=\det A\,\det B.
+$$
+
+The lower-left block of $A\oplus B$ vanishes by the zero lower-left block lemma. The determinant factorization for block upper-triangular matrices therefore applies, and the two diagonal blocks are exactly $A$ and $B$.
+
+<!-- lean: GlobalTheory.GLp.ParInd.dg_unit -->
+**Lemma (Block diagonal matrices are invertible).** If $A\in GL_a(R)$ and $B\in GL_b(R)$, then $A\oplus B$ is an invertible matrix.
+Indeed, $\det(A\oplus B)=\det A\det B$ is a product of units, hence a unit. Over a commutative ring, a matrix is invertible exactly when its determinant is a unit.
+
+<!-- lean: GlobalTheory.GLp.ParInd.dg_one -->
+**Lemma (Block diagonal identity).** The block diagonal of the two identity matrices is the identity:
+
+$$
+I_a\oplus I_b=I_{a+b}.
+$$
+
+This is checked entrywise in the two diagonal blocks and the zero off-diagonal blocks.
+
+<!-- lean: GlobalTheory.GLp.ParInd.entN_map -->
+**Lemma (Entries commute with ring homomorphisms).** Let $f:R\to R'$ be a homomorphism of commutative rings, let $M$ be an $m\times m$ matrix over $R$, let $f(M)$ denote the matrix obtained by applying $f$ entrywise to $M$, and let $i,j$ be natural numbers. Then
+
+$$
+\operatorname{ent}_m(f(M),i,j)=f\bigl(\operatorname{ent}_m(M,i,j)\bigr).
+$$
+
+One splits according to whether $i<m$ and $j<m$. In range, this is the definition of the entrywise image; out of range, both sides are zero because $f(0)=0$.
+
+<!-- lean: GlobalTheory.GLp.ParInd.dg_map -->
+**Lemma (Block diagonal commutes with ring homomorphisms).** For a ring homomorphism $f:R\to R'$ and matrices $A,B$ over $R$,
+
+$$
+f(A\oplus B)=f(A)\oplus f(B).
+$$
+
+This follows entrywise from the preceding lemma and the definition of block diagonal matrices.
+
+<!-- lean: GlobalTheory.GLp.ParInd.mul_par -->
+**Lemma (Products preserve a zero lower-left block).** Let $M$ and $N$ be $(a+b)\times(a+b)$ matrices over $R$. Suppose both have zero lower-left block, i.e. $M_{i,j}=N_{i,j}=0$ whenever $j<a\le i$. Then $MN$ has zero lower-left block.
+For $j<a\le i$, write $(MN)_{i,j}=\sum_r M_{i,r}N_{r,j}$. If $r<a$, then $M_{i,r}=0$ because $i\ge a>r$. If $r\ge a$, then $N_{r,j}=0$ because $j<a\le r$. Every summand is zero, hence the sum is zero.
+
+<!-- lean: GlobalTheory.GLp.ParInd.mul_tl -->
+**Lemma (Top-left block of a product).** Let $M$ and $N$ be $(a+b)\times(a+b)$ matrices over $R$, and suppose $N$ has zero lower-left block. Then for $i,j<a$,
+
+$$
+\operatorname{ent}_{a+b}(MN,i,j)
 =
-\operatorname{Units.map}(\mathbb Z_{[g]}\to\mathbb Q_{[g]})(\det(k)),
+\sum_{r<a}\operatorname{ent}_{a+b}(M,i,r)\operatorname{ent}_{a+b}(N,r,j).
 $$
 
-where the determinant is the determinant unit of the general linear group. The proof compares the two unit values after coercion to $\mathbb Q_{[g]}$, uses D17, and applies the ring homomorphism's compatibility with determinants.
+Expand $(MN)_{i,j}=\sum_{r<a+b}M_{i,r}N_{r,j}$. If $r\ge a$, then $N_{r,j}=0$ because $j<a\le r$. Hence only the terms with $r<a$ survive, and on those indices the truncated entries are the ordinary matrix entries.
 
-## D20. `GlobalTheory.GLp.ParInd.det_red`
-
-Let $g$ be prime, $n$ a natural number, and $k\in GL_n(\mathbb Z_{[g]})$. Then
+Next let $g$ be a prime. Write $\mathcal O_g$ for the ring of $g$-adic integers, $K_g$ for the field of $g$-adic numbers, and $F_g=\mathbb Z/g\mathbb Z$ for the residue field. Let
 
 $$
-\det(red_{g,n}(k))
+i_n:GL_n(\mathcal O_g)\to GL_n(K_g),
+\qquad
+r_n:GL_n(\mathcal O_g)\to GL_n(F_g)
+$$
+
+be the entrywise maps induced by $\mathcal O_g\to K_g$ and by reduction modulo $g$, respectively.
+
+<!-- lean: GlobalTheory.GLp.ParInd.inc_val -->
+**Lemma (Underlying matrix of the $p$-adic inclusion).** For $k\in GL_n(\mathcal O_g)$, the underlying matrix of $i_n(k)$ is the entrywise image of the underlying matrix of $k$ under $\mathcal O_g\to K_g$.
+This is exactly the definition of the entrywise map.
+
+<!-- lean: GlobalTheory.GLp.ParInd.red_val -->
+**Lemma (Underlying matrix of reduction).** For $k\in GL_n(\mathcal O_g)$, the underlying matrix of $r_n(k)$ is the entrywise reduction of the underlying matrix of $k$ modulo $g$.
+This is again the definition of the entrywise reduction.
+
+<!-- lean: GlobalTheory.GLp.ParInd.det_inc -->
+**Lemma (Determinant and inclusion).** For $k\in GL_n(\mathcal O_g)$,
+
+$$
+\det(i_n(k))
 =
-\operatorname{Units.map}(\mathbb Z_{[g]}\to\mathbb Z/g\mathbb Z)(\det(k)).
+(\det k)\text{ mapped to }K_g^\times
 $$
 
-The proof compares unit values after coercion, uses D18, and applies compatibility of determinants with the reduction homomorphism.
+under the unit map induced by $\mathcal O_g\to K_g$.
+A ring homomorphism commutes with determinants, so the determinant of $i_n(k)$ is the image of $\det k$ under $\mathcal O_g\to K_g$.
 
-## D21. `GlobalTheory.GLp.ParInd.mem_principalCongruenceFixedVectors_iff`
-
-Let $g$ be prime, $V$ a complex module, $n$ a natural number, $\pi$ a complex representation of $GL_n(\mathbb Q_{[g]})$ on $V$, and $v\in V$. Then
-
-$$
-v\in fixK1(\pi)
-\iff
-\forall k\in GL_n(\mathbb Z_{[g]}),\quad red_{g,n}(k)=1\implies \pi(inc_{g,n}(k))v=v.
-$$
-
-The proof unfolds $fixK1$ as the intersection of the kernels of the maps $\pi(inc(k))-\mathrm{id}$, uses membership in an infimum, and rewrites equality of vectors as vanishing of the difference.
-
-## D22. `GlobalTheory.GLp.ParInd.exists_par_lift`
-
-Let $g$ be prime, $n,a$ natural numbers, $p\in Gn_g(n)$, and assume
+<!-- lean: GlobalTheory.GLp.ParInd.det_red -->
+**Lemma (Determinant and reduction).** For $k\in GL_n(\mathcal O_g)$,
 
 $$
-InPar(a,p)
-$$
-
-i.e. the lower-left block of $p$ is zero modulo $g$. Then there exists
-
-$$
-k\in GL_n(\mathbb Z_{[g]})
-$$
-
-such that
-
-$$
-red_{g,n}(k)=p
-$$
-
-and, for all $i,j\in\mathrm{Fin}(n)$,
-
-$$
-j<a\ \text{and}\ a\le i\implies k_{i,j}=0.
-$$
-
-The proof lifts the entries of $p$ to $\mathbb Z_{[g]}$, shows that the resulting matrix reduces to $p$, proves its determinant is a unit because the reduction of its determinant is the unit determinant of $p$, takes the corresponding unit matrix, and verifies the zero lower-left entries using the assumption on $p$.
-
-## D23. `GlobalTheory.GLp.ParInd.Eqv`
-
-Let $\pi$ be a complex representation of $GL_{a+b}(\mathbb Q_{[g]})$ on $V$, $\sigma$ a complex representation of $GL_a(\mathbb Q_{[g]})$ on $W$, $\nu_1,\nu_2:(\mathbb Q_{[g]})^\times\to\mathbb C^\times$, and $\Lambda:V\to W$ a complex-linear map. The proposition $Eqv(\pi,\sigma,\nu_1,\nu_2,\Lambda)$ says: for every $p\in GL_{a+b}(\mathbb Q_{[g]})$, $x\in GL_a(\mathbb Q_{[g]})$, and $y\in GL_b(\mathbb Q_{[g]})$, if
-
-$$
-p_{i,j}=0\quad\text{whenever }j<a\text{ and }a\le i,
-$$
-
-$$
-x_{i,j}=\operatorname{entN}(p,i,j)\quad(i,j\in\mathrm{Fin}(a)),
-$$
-
-$$
-y_{i,j}=\operatorname{entN}(p,a+i,a+j)\quad(i,j\in\mathrm{Fin}(b)),
-$$
-
-then for all $v\in V$,
-
-$$
-\Lambda(\pi(p)v)
+\det(r_n(k))
 =
-\bigl(\nu_1(\det x)\nu_2(\det y)\bigr)_{\mathbb C}\cdot
-\sigma(x)(\Lambda v),
+(\det k)\text{ reduced modulo }g
 $$
 
-where the product is taken in $\mathbb C^\times$ and then coerced to $\mathbb C$.
+under the unit map induced by $\mathcal O_g\to F_g$.
+Again reduction is a ring homomorphism, hence it commutes with determinants.
 
-## D24. `GlobalTheory.GLp.ParInd.eqv_int`
+For a complex representation $\pi$ of $GL_n(K_g)$ on a complex vector space $V$, define $\operatorname{Fix}_{K1}(\pi)$ to be the set of vectors $v\in V$ such that $\pi(i_n(k))v=v$ for every $k\in GL_n(\mathcal O_g)$ with $r_n(k)=1$. Equivalently, it is the intersection of the kernels of $\pi(i_n(k))-\mathrm{id}$ over all such $k$.
 
-Let $g$ be prime, and let $h_\Lambda:Eqv(\pi,\sigma,\nu_1,\nu_2,\Lambda)$. Let $\chi:(\mathbb Z/g\mathbb Z)^\times\to\mathbb C^\times$. Assume
-
-$$
-\forall u\in(\mathbb Z_{[g]})^\times,\quad
-\nu_1(\operatorname{algebraMap}(u))=1,
-$$
-
-and
+<!-- lean: GlobalTheory.GLp.ParInd.mem_principalCongruenceFixedVectors_iff -->
+**Lemma (Membership in the congruence-fixed space).** Let $\pi$ be a complex representation of $GL_n(K_g)$ on $V$, and let $v\in V$. Then $v\in\operatorname{Fix}_{K1}(\pi)$ if and only if
 
 $$
-\forall u\in(\mathbb Z_{[g]})^\times,\quad
-\nu_2(\operatorname{algebraMap}(u))
+\pi(i_n(k))v=v
+$$
+
+for every $k\in GL_n(\mathcal O_g)$ satisfying $r_n(k)=1$.
+This is the definition of $\operatorname{Fix}_{K1}(\pi)$ as an intersection of kernels.
+
+Say that a matrix $P$ has a zero lower-left $a$-block if $P_{i,j}=0$ whenever $j<a\le i$.
+
+<!-- lean: GlobalTheory.GLp.ParInd.exists_par_lift -->
+**Lemma (Lifting while preserving a zero lower-left block).** Let $p\in GL_n(F_g)$ have a zero lower-left $a$-block. Then there exists $k\in GL_n(\mathcal O_g)$ such that
+
+$$
+r_n(k)=p
+\qquad\text{and}\qquad
+k_{i,j}=0 \text{ whenever } j<a\le i.
+$$
+
+Choose integral representatives of the entries of $p$; because the lower-left entries of $p$ vanish, the representatives can be chosen to vanish there. Let $M$ be the resulting matrix over $\mathcal O_g$. Its reduction is $p$. Since $p$ is invertible, $\det p$ is a unit in $F_g$. If $\det M$ were not a unit in $\mathcal O_g$, then it would lie in the kernel of reduction, so its reduction $\det p$ would be zero, contradicting that it is a unit. Thus $\det M$ is a unit, so $M$ is invertible over $\mathcal O_g$. Taking $k$ to be this invertible matrix gives the required lift and preserves the zero lower-left block.
+
+<!-- lean: GlobalTheory.GLp.ParInd.Eqv -->
+**Definition (Block equivariance relation).** Let $V$ and $W$ be complex vector spaces. Let $\pi$ be a complex representation of $GL_{a+b}(K_g)$ on $V$, let $\sigma$ be a complex representation of $GL_a(K_g)$ on $W$, let $\nu_1,\nu_2:K_g^\times\to\mathbb C^\times$ be characters, and let $\Lambda:V\to W$ be complex-linear. The relation $\mathcal E(\pi,\sigma,\nu_1,\nu_2,\Lambda)$ holds if for every $P\in GL_{a+b}(K_g)$, every $P_{\mathrm{tl}}\in GL_a(K_g)$ and $P_{\mathrm{br}}\in GL_b(K_g)$ such that
+
+$$
+P_{i,j}=0 \text{ for } j<a\le i,\qquad
+(P_{\mathrm{tl}})_{i,j}=\operatorname{ent}_{a+b}(P,i,j),\qquad
+(P_{\mathrm{br}})_{i,j}=\operatorname{ent}_{a+b}(P,a+i,a+j),
+$$
+
+and every $v\in V$, one has
+
+$$
+\Lambda(\pi(P)v)
 =
-\chi(\operatorname{toZMod}(u)).
+\bigl(\nu_1(\det P_{\mathrm{tl}})\nu_2(\det P_{\mathrm{br}})\bigr)\cdot
+\sigma(P_{\mathrm{tl}})(\Lambda v).
 $$
 
-Let $k\in GL_{a+b}(\mathbb Z_{[g]})$, $x\in GL_a(\mathbb Z_{[g]})$, $y\in GL_b(\mathbb Z_{[g]})$, and assume
+<!-- lean: GlobalTheory.GLp.ParInd.eqv_int -->
+**Lemma (Equivariance for integral matrices).** Assume $\mathcal E(\pi,\sigma,\nu_1,\nu_2,\Lambda)$. Suppose that for every unit $u\in\mathcal O_g^\times$,
 
 $$
-k_{i,j}=0\quad\text{whenever }j<a\text{ and }a\le i,
+\nu_1(u\text{ in }K_g^\times)=1,
+\qquad
+\nu_2(u\text{ in }K_g^\times)=\chi(u\bmod g),
 $$
 
-$$
-x_{i,j}=\operatorname{entN}(k,i,j)\quad(i,j\in\mathrm{Fin}(a)),
-$$
+where $\chi:F_g^\times\to\mathbb C^\times$ is a character. Let $k\in GL_{a+b}(\mathcal O_g)$ have a zero lower-left $a$-block, let $A\in GL_a(\mathcal O_g)$ and $B\in GL_b(\mathcal O_g)$ be its top-left and bottom-right blocks, and let $v\in V$. Then
 
 $$
-y_{i,j}=\operatorname{entN}(k,a+i,a+j)\quad(i,j\in\mathrm{Fin}(b)).
-$$
-
-Then for all $v\in V$,
-
-$$
-\Lambda(\pi(inc_{g,a+b}(k))v)
+\Lambda(\pi(i_{a+b}(k))v)
 =
-\bigl(\chi(\det(red_{g,b}(y)))\bigr)_{\mathbb C}\cdot
-\sigma(inc_{g,a}(x))(\Lambda v).
+\chi(\det r_b(B))\cdot
+\sigma(i_a(A))(\Lambda v).
 $$
 
-The proof applies the defining property of $Eqv$ to the matrices $inc(k),inc(x),inc(y)$, verifies the three block conditions using D17 and D13, then uses D19 for both determinants and D20 for $y$. The two assumptions on $\nu_1,\nu_2$ eliminate the first factor and rewrite the second factor as the stated $\chi$-factor.
+Apply the block equivariance relation to $P=i_{a+b}(k)$, $P_{\mathrm{tl}}=i_a(A)$, and $P_{\mathrm{br}}=i_b(B)$. The zero lower-left condition is preserved by the inclusion, and the block entries agree by the entrywise description of $i_{a+b}$ and the entry commutation lemma. The determinant formulas for $i_a$ and $i_b$ rewrite the two character values. The first is $1$ by the hypothesis on $\nu_1$. The second is $\chi$ applied to the reduction of $\det B$, which is $\det r_b(B)$ by the determinant-reduction lemma.
 
-## D25. `GlobalTheory.GLp.ParInd.map_fix`
-
-Assume $h_\Lambda:Eqv(\pi,\sigma,\nu_1,\nu_2,\Lambda)$, and assume the two unit conditions from D24:
-
-$$
-\nu_1(\operatorname{algebraMap}(u))=1,\qquad
-\nu_2(\operatorname{algebraMap}(u))=\chi(\operatorname{toZMod}(u))
-$$
-
-for all $u\in(\mathbb Z_{[g]})^\times$. If $v\in V$ and $v\in fixK1(\pi)$, then
+<!-- lean: GlobalTheory.GLp.ParInd.map_fix -->
+**Lemma (The linear map sends fixed vectors to fixed vectors).** Under the same hypotheses on $\mathcal E(\pi,\sigma,\nu_1,\nu_2,\Lambda)$ and on $\nu_1,\nu_2$, if $v\in\operatorname{Fix}_{K1}(\pi)$, then $\Lambda v\in\operatorname{Fix}_{K1}(\sigma)$.
+Let $A\in GL_a(\mathcal O_g)$ satisfy $r_a(A)=1$. Put $k=A\oplus I_b\in GL_{a+b}(\mathcal O_g)$. This $k$ has zero lower-left block, top-left block $A$, and bottom-right block $I_b$. Its reduction is the identity because $r_a(A)=1$ and $I_b$ reduces to $I_b$. Since $v\in\operatorname{Fix}_{K1}(\pi)$, we have $\pi(i_{a+b}(k))v=v$. The integral equivariance formula gives
 
 $$
-\Lambda v\in fixK1(\sigma).
-$$
-
-The proof uses D21 on both sides. Given $x\in GL_a(\mathbb Z_{[g]})$ with $red(x)=1$, one forms the unit matrix $dg(x,1)$ in $GL_{a+b}(\mathbb Z_{[g]})$. Applying D24 to this matrix, with top-left block $x$ and bottom-right block $1$, gives
-
-$$
-\Lambda(\pi(inc(dg(x,1)))v)
+\Lambda v
 =
-\chi(\det(red(1)))\cdot \sigma(inc(x))(\Lambda v).
-$$
-
-Since $red(dg(x,1))=dg(red(x),red(1))=1$, the left side is $\Lambda v$. The scalar is $1$, so $\sigma(inc(x))(\Lambda v)=\Lambda v$, proving the fixed-vector condition.
-
-## D26. `GlobalTheory.GLp.ParInd.eqv_fin`
-
-Assume $h_\Lambda:Eqv(\pi,\sigma,\nu_1,\nu_2,\Lambda)$ and the two unit conditions from D24. Let
-
-$$
-p\in Gn_g(a+b),\quad x\in Gn_g(a),\quad y\in Gn_g(b).
-$$
-
-Assume
-
-$$
-InPar(a,p),
-$$
-
-$$
-x_{i,j}=\operatorname{entN}(p,i,j)\quad(i,j\in\mathrm{Fin}(a)),
-$$
-
-$$
-y_{i,j}=\operatorname{entN}(p,a+i,a+j)\quad(i,j\in\mathrm{Fin}(b)).
-$$
-
-Let $v\in V$ with $v\in fixK1(\pi)$. Then
-
-$$
-\Lambda(\pi(lift_{g,a+b}(p))v)
+\chi(\det r_b(I_b))\cdot \sigma(i_a(A))(\Lambda v)
 =
-\bigl(\chi(\det y)\bigr)_{\mathbb C}\cdot
-\sigma(lift_{g,a}(x))(\Lambda v).
+\sigma(i_a(A))(\Lambda v),
 $$
 
-The proof first uses D22 to lift $p$ to an integral matrix $k$ with $red(k)=p$ and the same lower-left zero condition. It then uses D5 to split $k$ into integral top-left and bottom-right blocks $x',y'$. One checks $red(x')=x$ and $red(y')=y$ using the entry formulas and D18. Since $v\in fixK1(\pi)$, the fixed-vector property from `finite_group_acts_on_fixK1` replaces $\pi(lift(p))v$ by $\pi(inc(k))v$. By D25, $\Lambda v\in fixK1(\sigma)$, so the analogous replacement is valid for $\sigma(lift(x))(\Lambda v)$. Applying D24 to $k,x',y'$ and rewriting $red(x')=x$, $red(y')=y$ gives the result.
+because $r_b(I_b)=I_b$ and $\chi(1)=1$. Since $A$ was arbitrary with $r_a(A)=1$, this says exactly that $\Lambda v\in\operatorname{Fix}_{K1}(\sigma)$.
 
-## D27. `GlobalTheory.GLp.ParInd.blk_val`
-
-Let $x\in Gn_g(a)$ and $y\in Gn_g(b)$. Then
+For $P\in GL_n(F_g)$, let $\operatorname{Lift}(P)\in GL_n(K_g)$ be a chosen lift, obtained by applying $i_n$ to a chosen integral lift of $P$ under $r_n$. On fixed vectors, chosen lifts are compatible with multiplication: if $v\in\operatorname{Fix}_{K1}(\pi)$, then
 
 $$
-(blk(a,b,a+b,x,y)).val=dg(x.val,y.val).
-$$
-
-The proof uses D11 to know that $dg(x.val,y.val)$ is a unit, unfolds `blk` via `toG`, and uses the unit specification to identify the underlying matrix.
-
-## D28. `GlobalTheory.GLp.ParInd.InQ`
-
-For a natural number $a$, a natural number $n$, and $p\in Gn_g(n)$, define
-
-$$
-InQ(a,p)
-\iff
-InPar(a,p.val)\ \text{and}\ tl(a,p.val)=1.
-$$
-
-Here $1$ is the identity matrix of size $a$. Thus $InQ(a,p)$ means that the lower-left block of $p$ is zero and its top-left $a\times a$ block is the identity.
-
-## D29. `GlobalTheory.GLp.ParInd.InQ.ent`
-
-Let $p\in Gn_g(a+b)$ and assume $InQ(a,p)$. For all $i,j\in\mathrm{Fin}(a)$,
-
-$$
-\operatorname{entN}(p.val,i,j)
+\pi(\operatorname{Lift}(P))\pi(\operatorname{Lift}(Q))v
 =
-(1_{a})_{i,j}.
+\pi(\operatorname{Lift}(PQ))v,
 $$
 
-In other words, the top-left $a\times a$ block of $p$ is the identity matrix. The proof rewrites the left side using the equality $tl(a,p.val)=1$ from the definition of $InQ$.
+and if $k\in GL_n(\mathcal O_g)$ reduces to $P$, then $\pi(\operatorname{Lift}(P))v=\pi(i_n(k))v$.
 
-## D30. `GlobalTheory.GLp.ParInd.InQ.mul`
-
-Let $p,q\in Gn_g(a+b)$. If $InQ(a,p)$ and $InQ(a,q)$, then
-
-$$
-InQ(a,pq).
-$$
-
-The proof has two parts. The lower-left zero condition for $pq$ follows from D15 applied to $p$ and $q$. For the top-left identity, D16 expresses the top-left block of $pq$ as the sum over $k<a$ of $p_{i,k}q_{k,j}$; D29 identifies both top-left blocks with identity matrices, so the resulting matrix product is the identity.
-
-## D31. `GlobalTheory.GLp.ParInd.InQ.det`
-
-Let $p\in Gn_g(a+b)$ with $InQ(a,p)$, and let $y\in Gn_g(b)$. Assume
+<!-- lean: GlobalTheory.GLp.ParInd.eqv_fin -->
+**Lemma (Equivariance for residue matrices on fixed vectors).** Assume $\mathcal E(\pi,\sigma,\nu_1,\nu_2,\Lambda)$ and the two character hypotheses on $\nu_1,\nu_2$ as above. Let $p\in GL_{a+b}(F_g)$ have a zero lower-left $a$-block, let $p_{\mathrm{tl}}\in GL_a(F_g)$ and $p_{\mathrm{br}}\in GL_b(F_g)$ be its top-left and bottom-right blocks, and let $v\in\operatorname{Fix}_{K1}(\pi)$. Then
 
 $$
-y_{i,j}=\operatorname{entN}(p,a+i,a+j)
-\quad(i,j\in\mathrm{Fin}(b)).
-$$
-
-Then
-
-$$
-\det(p)=\det(y)
-$$
-
-as units of $\mathbb Z/g\mathbb Z$. The proof applies D4 to $p$, using the lower-left zero condition from $InQ(a,p)$. D29 shows the top-left block is the identity, so its determinant is $1$. The assumed formula shows the bottom-right block is the underlying matrix of $y$. Hence the determinant of $p$ equals $1\cdot \det(y)=\det(y)$.
-
-## D32. `GlobalTheory.GLp.ParInd.lift_one`
-
-Let $g$ be prime, $n$ a natural number, $\pi$ a complex representation of $GL_n(\mathbb Q_{[g]})$ on $V$, $v\in V$, and assume $v\in fixK1(\pi)$. Then
-
-$$
-\pi(lift_{g,n}(1))v=v,
-$$
-
-where $1$ is the identity element of $Gn_g(n)$. The proof uses the fixed-vector statement from `finite_group_acts_on_fixK1`, taking $k=1$ in the integral congruence subgroup. Since $inc(1)=1$ and $red(1)=1$, that statement gives $v=\pi(lift(1))v$, and symmetry gives the desired equality.
-
-## D33. `GlobalTheory.GLp.ParInd.exists_parVec`
-
-Assume $h_\Lambda:Eqv(\pi,\sigma,\nu_1,\nu_2,\Lambda)$, where $\pi$ is a representation of $GL_{a+b}(\mathbb Q_{[g]})$ on $V$ and $\sigma$ is a representation of $GL_a(\mathbb Q_{[g]})$ on $W$. Assume the two unit conditions from D24:
-
-$$
-\nu_1(\operatorname{algebraMap}(u))=1,\qquad
-\nu_2(\operatorname{algebraMap}(u))=\chi(\operatorname{toZMod}(u))
-$$
-
-for all $u\in(\mathbb Z_{[g]})^\times$. Let $w\in V$ with $w\in fixK1(\pi)$ and $\Lambda w\ne 0$. Then there exists $v\in V$ such that
-
-$$
-IsParVec(\pi,a,b,\chi,v)
-$$
-
-and
-
-$$
-\Lambda v\ne 0.
-$$
-
-Unpacking $IsParVec$ with ambient dimension $a+b$, this means:
-1. $v\in fixK1(\pi)$;
-2. for every $u\in Gn_g(a+b)$ with $InPar(a,u)$, $tl(a,u)=1$, and $br(a,b,u)=1$, one has
-
-$$
-\pi(lift_{g,a+b}(u))v=v;
-$$
-
-3. for every $y\in Gn_g(b)$,
-
-$$
-\pi(lift_{g,a+b}(blk(a,b,a+b,1,y)))v
+\Lambda(\pi(\operatorname{Lift}(p))v)
 =
-\bigl(\chi(\det y)\bigr)_{\mathbb C}\cdot v.
+\chi(\det p_{\mathrm{br}})\cdot
+\sigma(\operatorname{Lift}(p_{\mathrm{tl}}))(\Lambda v).
 $$
 
-The proof averages over the finite subgroup $Q=\{p\in Gn_g(a+b):InQ(a,p)\}$. Define
+By the lifting lemma, choose $k\in GL_{a+b}(\mathcal O_g)$ with $r_{a+b}(k)=p$ and with zero lower-left block. By the splitting lemma, choose integral top-left and bottom-right blocks $A$ and $B$ of $k$. Their reductions are $p_{\mathrm{tl}}$ and $p_{\mathrm{br}}$, because reduction is entrywise and agrees with $p$ on the corresponding blocks. The integral equivariance formula applies to $k,A,B$. Since $v$ is fixed, replacing the action of $i_{a+b}(k)$ by the chosen lift of $p$ does not change the value. Since $\Lambda v$ is fixed for $\sigma$ by the preceding lemma, replacing the action of $i_a(A)$ by the chosen lift of $p_{\mathrm{tl}}$ also does not change the value. Finally $r_b(B)=p_{\mathrm{br}}$, giving the displayed formula.
+
+For $A\in GL_a(F_g)$ and $B\in GL_b(F_g)$, let $\operatorname{Blk}(A,B)\in GL_{a+b}(F_g)$ be the block diagonal matrix with $A$ in the top-left block and $B$ in the bottom-right block.
+
+<!-- lean: GlobalTheory.GLp.ParInd.blk_val -->
+**Lemma (Underlying matrix of a block diagonal group element).** For $A\in GL_a(F_g)$ and $B\in GL_b(F_g)$, the underlying matrix of $\operatorname{Blk}(A,B)$ is $A\oplus B$.
+The block diagonal matrix $A\oplus B$ is invertible by the determinant product formula, since $\det A$ and $\det B$ are units in the field $F_g$. The group element $\operatorname{Blk}(A,B)$ is this invertible block diagonal matrix, so its underlying matrix is $A\oplus B$.
+
+<!-- lean: GlobalTheory.GLp.ParInd.InQ -->
+**Definition (The congruence subgroup $Q_a$).** For $P\in GL_n(F_g)$, say that $P\in\mathcal Q_a$ if $P$ has a zero lower-left $a$-block and its top-left $a\times a$ block is the identity matrix.
+
+<!-- lean: GlobalTheory.GLp.ParInd.InQ.ent -->
+**Lemma (Entries of elements of $Q_a$).** If $P\in GL_{a+b}(F_g)$ lies in $\mathcal Q_a$, then for all $i,j<a$,
 
 $$
-v=\sum_{p\in Q}\phi(p)^{-1}\pi(lift(p))w,
+\operatorname{ent}_{a+b}(P,i,j)=
+\begin{cases}
+1,& i=j,\\
+0,& i\ne j.
+\end{cases}
 $$
 
-where $\phi(p)=\chi(\det p)$ as a complex-valued multiplicative character. Reindexing the sum by $p\mapsto qp$ shows that for every $q\in Q$,
+This is exactly the statement that the top-left $a\times a$ block of $P$ is the identity.
+
+<!-- lean: GlobalTheory.GLp.ParInd.InQ.mul -->
+**Lemma ($Q_a$ is closed under multiplication).** If $P,Q\in GL_{a+b}(F_g)$ both lie in $\mathcal Q_a$, then $PQ\in\mathcal Q_a$.
+The zero lower-left block is preserved by the product lemma. For $i,j<a$, the top-left entry of $PQ$ is, by the product top-left lemma,
 
 $$
-\pi(lift(q))v=\phi(q)v.
+\sum_{r<a}\operatorname{ent}_{a+b}(P,i,r)\operatorname{ent}_{a+b}(Q,r,j).
 $$
 
-The fixedness under $fixK1$ follows from the corresponding fixedness of each summand. For a matrix $u$ with $InPar(a,u)$, $tl(a,u)=1$, and $br(a,b,u)=1$, one has $u\in Q$, so $\pi(lift(u))v=\phi(u)v$; D31 applied with $y=1$ gives $\det u=1$, hence $\phi(u)=1$. For $q=blk(a,b,a+b,1,y)$, D27, D7, and D8 show $q\in Q$, and D31 applied with $y$ gives $\det q=\det y$, yielding the required $\chi(\det y)$-scalar. Finally, for each $p\in Q$, D5 splits $p$ into blocks, and D26 together with D32 shows that $\Lambda$ sends $\phi(p)^{-1}\pi(lift(p))w$ to $\Lambda w$. Therefore $\Lambda v=|Q|\,\Lambda w$. Since $Q$ is nonempty and $|Q|\ne 0$ in $\mathbb C$, and $\Lambda w\ne0$, it follows that $\Lambda v\ne0$.
+Using the preceding lemma for $P$ and $Q$, this sum is $\sum_{r<a}\delta_{i,r}\delta_{r,j}=\delta_{i,j}$. Hence the top-left block of $PQ$ is the identity.
+
+<!-- lean: GlobalTheory.GLp.ParInd.InQ.det -->
+**Lemma (Determinant of an element of $Q_a$).** Let $P\in GL_{a+b}(F_g)$ lie in $\mathcal Q_a$, and let $P_{\mathrm{br}}\in GL_b(F_g)$ be its bottom-right block. Then
+
+$$
+\det P=\det P_{\mathrm{br}}.
+$$
+
+The determinant factorization for block upper-triangular matrices applies because $P$ has zero lower-left block. The top-left block is the identity by membership in $\mathcal Q_a$, so the determinant is $1\cdot\det P_{\mathrm{br}}=\det P_{\mathrm{br}}$.
+
+<!-- lean: GlobalTheory.GLp.ParInd.lift_one -->
+**Lemma (The chosen lift of the identity acts trivially on fixed vectors).** Let $\pi$ be a complex representation of $GL_n(K_g)$ on $V$, and let $v\in\operatorname{Fix}_{K1}(\pi)$. Then
+
+$$
+\pi(\operatorname{Lift}(1))v=v.
+$$
+
+The identity in $GL_n(F_g)$ has the identity matrix in $GL_n(\mathcal O_g)$ as an integral lift, and this integral lift reduces to the identity. Since $v$ is fixed by every integral matrix reducing to the identity, the compatibility of chosen lifts on fixed vectors gives $\pi(\operatorname{Lift}(1))v=v$.
+
+For a complex representation $\pi$ of $GL_{a+b}(K_g)$ on $V$ and a character $\chi:F_g^\times\to\mathbb C^\times$, say that $v\in V$ is $(a,b,\chi)$-parallel if:
+
+1. $v\in\operatorname{Fix}_{K1}(\pi)$;
+2. for every $U\in GL_{a+b}(F_g)$ with zero lower-left $a$-block, top-left $a\times a$ block $I_a$, and bottom-right $b\times b$ block $I_b$, one has $\pi(\operatorname{Lift}(U))v=v$;
+3. for every $B\in GL_b(F_g)$,
+
+$$
+\pi(\operatorname{Lift}(\operatorname{Blk}(I_a,B)))v
+=
+\chi(\det B)\,v.
+$$
+
+<!-- lean: GlobalTheory.GLp.ParInd.exists_parVec -->
+**Theorem (Existence of a nonzero parallel vector).** Assume $\mathcal E(\pi,\sigma,\nu_1,\nu_2,\Lambda)$ and the two character hypotheses on $\nu_1,\nu_2$:
+
+$$
+\nu_1(u\text{ in }K_g^\times)=1,
+\qquad
+\nu_2(u\text{ in }K_g^\times)=\chi(u\bmod g)
+$$
+
+for every $u\in\mathcal O_g^\times$. Let $w\in\operatorname{Fix}_{K1}(\pi)$ satisfy $\Lambda w\ne0$. Then there exists $v\in V$ such that $v$ is $(a,b,\chi)$-parallel and $\Lambda v\ne0$.
+
+Let $\Phi(P)=\chi(\det P)\in\mathbb C^\times$ for $P\in GL_{a+b}(F_g)$. Since $F_g$ is finite, the subgroup $\mathcal Q_a$ is finite and nonempty. Define
+
+$$
+v=
+\sum_{P\in\mathcal Q_a}\Phi(P)^{-1}\,
+\pi(\operatorname{Lift}(P))w.
+$$
+
+Each summand lies in $\operatorname{Fix}_{K1}(\pi)$, because $w\in\operatorname{Fix}_{K1}(\pi)$ and $\operatorname{Fix}_{K1}(\pi)$ is stable under the lifted action of $GL_{a+b}(F_g)$; hence $v\in\operatorname{Fix}_{K1}(\pi)$.
+
+For $Q\in\mathcal Q_a$, the lift compatibility on fixed vectors and closure of $\mathcal Q_a$ under multiplication allow the change of variables $P\mapsto QP$ in the sum. Since $\Phi(QP)=\Phi(Q)\Phi(P)$, one obtains
+
+$$
+\pi(\operatorname{Lift}(Q))v=\Phi(Q)v.
+$$
+
+Now let $U$ have zero lower-left $a$-block, top-left block $I_a$, and bottom-right block $I_b$. Then $U\in\mathcal Q_a$, and the determinant lemma for elements of $\mathcal Q_a$ gives $\det U=\det I_b=1$. Thus $\Phi(U)=1$, so $\pi(\operatorname{Lift}(U))v=v$. This is the second parallel-vector condition.
+
+For $B\in GL_b(F_g)$, put $Q=\operatorname{Blk}(I_a,B)$. Then $Q\in\mathcal Q_a$, and its underlying matrix is $I_a\oplus B$. The determinant is $\det B$, so
+
+$$
+\pi(\operatorname{Lift}(Q))v=\Phi(Q)v=\chi(\det B)v.
+$$
+
+This is the third parallel-vector condition.
+
+It remains to show $\Lambda v\ne0$. Fix $P\in\mathcal Q_a$, and split $P$ into its top-left block $I_a$ and bottom-right block $P_{\mathrm{br}}$. The residue equivariance lemma gives
+
+$$
+\Lambda(\pi(\operatorname{Lift}(P))w)
+=
+\chi(\det P_{\mathrm{br}})\,
+\sigma(\operatorname{Lift}(I_a))(\Lambda w).
+$$
+
+By the mapping-fixed-vectors lemma, $\Lambda w\in\operatorname{Fix}_{K1}(\sigma)$, so the lift of the identity acts trivially on $\Lambda w$; hence
+
+$$
+\Lambda(\pi(\operatorname{Lift}(P))w)
+=
+\chi(\det P_{\mathrm{br}})\Lambda w.
+$$
+
+The determinant lemma for elements of $\mathcal Q_a$ gives $\det P_{\mathrm{br}}=\det P$, so this equals $\Phi(P)\Lambda w$. Therefore
+
+$$
+\Lambda v
+=
+\sum_{P\in\mathcal Q_a}\Phi(P)^{-1}\Phi(P)\Lambda w
+=
+|\mathcal Q_a|\,\Lambda w.
+$$
+
+Since $\mathcal Q_a$ is nonempty and $\mathbb C$ has characteristic zero, $|\mathcal Q_a|\ne0$. Because $\Lambda w\ne0$, we conclude $\Lambda v\ne0$. Thus $v$ is the required parallel vector.

@@ -1,773 +1,672 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Definitions/AutomorphicMembership/IsRationalUnitaryDeterminantMapRationalUnitaryTo.lean"
-declarations: ["GlobalTheory.Mem.Chr.unitIdl", "GlobalTheory.Mem.Chr.locF", "GlobalTheory.Mem.Chr.ConjPl", "GlobalTheory.Mem.Chr.ordSub", "GlobalTheory.Mem.Chr.SplitsC", "GlobalTheory.Mem.Chr.framePsiFintype", "GlobalTheory.Mem.Chr.mem_unitIdl", "GlobalTheory.Mem.Chr.conjPl_refl_iff", "GlobalTheory.Mem.Chr.ordF_unif_self", "GlobalTheory.Mem.Chr.ordSub_span_singleton", "GlobalTheory.Mem.Chr.negTwoFact", "GlobalTheory.Mem.Chr.NegTwoField", "GlobalTheory.Mem.Chr.negTwoNumberField", "GlobalTheory.Mem.Chr.negTwoConj", "GlobalTheory.Mem.Chr.negTwo_roots"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "1c4a8f2c53687b5b6aa004500c0279d9893ba8450bac070d94240f2f6af9d648", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 51, "undecided": 15, "verified": 15, "wrong": 21}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is noncomputable and lives in the namespace `GlobalTheory.Mem.Chr`. It opens the namespaces `NumberField`, `IsDedekindDomain`, `Formalism.BasicNotions`, `Formalism.FrobeniusOrbits`, `Neutral.B1`, `ReciprocityTheory.Neutral.Bridge.HCFR`, and `Formalism.L2.Host`.
+This module builds the idelic bookkeeping needed for CM fields, Hecke characters, local tameness, determinant lattices, and relative determinant classes. The central objects are the idele group of a number field, the subgroup of finite-unit ideles, the finite projection of an idele, local conjugacy actions induced by field automorphisms, the determinant submodule of a lattice, and the order of a lattice at a finite prime. These are used to construct a quotient of the idele group by a congruence-and-local-unit subgroup, to descend suitable Hecke characters to that quotient, to define rational unitary determinant maps and relative determinant classes, and to package the resulting character data into host frames and determinant packets. The module also verifies the basic functorial properties of these constructions and gives the explicit CM example $\mathbb Q(\sqrt{-2})$.
 
-For D1–D10 there is an ambient number field `L`. In D1–D2 it is an explicit parameter; after that it is implicit except in D9, where the definition rebinds its own explicit `L`. For D12–D23 and D44–D51 there are ambient variables `R : Formalism.BasicNotions.Ranks` (implicit) and `H : Formalism.BasicNotions.Host R` (explicit). The API section D24–D37 has an implicit number field `L`. D38–D43 have no ambient field variables.
+## 1. Ideles, finite projection, and unit ideles
 
-We write `Ideles L` for the unit group of the adele ring of `L`, and `O L` for the ring of integers. A finite place is a height-one spectrum of `O L`; an infinite place is a real or complex embedding. The group `HChar L` is the group of continuous idele characters trivial on principal ideles, as in the reference material. For D18, D19, and D23 the unitary group of `H.E` is taken with the star structure `H.cmStar`.
+Let $K$ be a number field, with ring of integers $\mathcal O_K$, adele ring $\mathbb A_K$, and idele group $\mathbb I_K=\mathbb A_K^\times$. We write an idele as a pair $(a_\infty,a_f)$ consisting of its archimedean part and its finite part. For a finite prime $v$ of $K$, let $K_v$ be the completion and let $\operatorname{val}_v:K_v\to \mathbb Z_{\mathrm{mul}}\cup\{0\}$ denote the normalized multiplicative valuation on $K_v$ taking values in the multiplicative copy of $\mathbb Z$ with $0$ adjoined, where we write $\exp(n)$ for the multiplicative image of $n\in\mathbb Z$ (so that $\exp(0)=1$ and a uniformizer at $v$ has valuation $\exp(-1)$).
 
-Most objects are in `Type`; `IsConjI`, `CMData`, and `IsRationalUnitaryDeterminantMap` are propositions. `DtPack` has a field `Dt : Type`, so `DtPack` itself is in `Type 1`. Several definitions use classical choice, especially D15 and D19.
-
----
-
-## D1. `GlobalTheory.Mem.Chr.unitIdl`
-
-For a number field `L`, define `unitIdl L` as the subgroup of `Ideles L` consisting of ideles whose finite component at every finite place `v` has valuation equal to `1`. In symbols, an idele `a` belongs to this subgroup exactly when, for every finite place `v` of `L`,
+<!-- lean: GlobalTheory.Mem.Chr.unitIdl -->
+The **unit idele subgroup** $\mathcal U_K\subseteq \mathbb I_K$ is
 
 $$
-\operatorname{Valued.v}\bigl((a)_2(v)\bigr)=1,
+\mathcal U_K=\left\{a\in \mathbb I_K:\ \operatorname{val}_v(a_f(v))=1\ \text{for every finite prime }v\right\}.
 $$
 
-where `(a)_2(v)` denotes the component of the adele at `v`.
+It is a subgroup because valuations are multiplicative.
 
-The subgroup laws are checked componentwise: the identity has value `1`, valuation is multiplicative, and the inverse of an idele with all finite valuations `1` again has all finite valuations `1`.
+<!-- lean: GlobalTheory.Mem.Chr.mem_unitIdl -->
+Membership is characterized exactly by the condition that every finite component has valuation $1$.
 
----
-
-## D2. `GlobalTheory.Mem.Chr.finPartI`
-
-For a number field `L`, define a group homomorphism
+<!-- lean: GlobalTheory.Mem.Chr.finPartI -->
+The **finite projection** is the endomorphism
 
 $$
-\mathrm{finPartI}_L : \mathrm{Ideles}\,L \to \mathrm{Ideles}\,L
+\operatorname{fin}_K:\mathbb I_K\longrightarrow \mathbb I_K,\qquad \operatorname{fin}_K(a)=(1,a_f).
 $$
 
-by sending an adele `(x_{\mathrm{inf}}, x_{\mathrm{fin}})` to `(1, x_{\mathrm{fin}})`. Thus it keeps the finite part and replaces the infinite part by the identity.
+It kills the archimedean part and preserves the finite part. Its basic properties are:
 
----
+<!-- lean: GlobalTheory.Mem.Chr.finPartI_fst -->
+- the archimedean part of $\operatorname{fin}_K(a)$ is $1$;
+<!-- lean: GlobalTheory.Mem.Chr.finPartI_snd -->
+- the finite part of $\operatorname{fin}_K(a)$ equals the finite part of $a$;
+<!-- lean: GlobalTheory.Mem.Chr.finPartI_idem -->
+- $\operatorname{fin}_K$ is idempotent, that is, $\operatorname{fin}_K^2=\operatorname{fin}_K$;
+<!-- lean: GlobalTheory.Mem.Chr.finPartI_eq_self -->
+- if the archimedean part of $a$ is already $1$, then $\operatorname{fin}_K(a)=a$;
+<!-- lean: GlobalTheory.Mem.Chr.finPartI_mem_unitIdl -->
+- $\operatorname{fin}_K(a)\in \mathcal U_K$ if and only if $a\in \mathcal U_K$.
 
-## D3. `GlobalTheory.Mem.Chr.locF`
+All of these follow immediately from the definition of the finite projection and the fact that membership in $\mathcal U_K$ depends only on the finite part.
 
-Let `L` be a number field. Let `F` be a number field with an algebra structure over `L`, let `v` be a finite place of `F`, and let `k` be a unit of `F`. Define
+## 2. Local ideles and the map $\operatorname{loc}_F$
+
+For a finite prime $v$ of $K$, let
 
 $$
-\operatorname{locF}(F,v,k)
+\iota_v:K_v^\times\longrightarrow \mathbb I_K
+$$
+
+be the local idele embedding, with component at $v$ equal to the given element and all other finite components equal to $1$, and with archimedean part $1$. For an infinite place $w$, let
+
+$$
+\iota_w:K_w^\times\longrightarrow \mathbb I_K
+$$
+
+be the analogous archimedean embedding, with component at $w$ and finite part $1$. Let
+
+$$
+\Delta_K:K^\times\longrightarrow \mathbb I_K
+$$
+
+be the diagonal embedding.
+
+<!-- lean: GlobalTheory.Mem.Chr.locF -->
+Now suppose $F\subseteq K$ is an inclusion of number fields. For a finite prime $v$ of $F$, let $P_v$ be the finite set of finite primes $Q$ of $K$ lying above $v$. For $k\in F^\times$, define
+
+$$
+\operatorname{loc}_F(v,k)=\prod_{Q\in P_v}\iota_Q\bigl(\operatorname{atFin}_Q(k)\bigr),
+$$
+
+where $\operatorname{atFin}_Q(k)$ is the image of $k$ under the natural map $F^\times\to K_Q^\times$. Thus $\operatorname{loc}_F(v,k)$ is the idele supported at the primes of $K$ above $v$, with local value coming from $k$.
+
+## 3. Conjugacy of finite primes and idele conjugacy actions
+
+<!-- lean: GlobalTheory.Mem.Chr.ConjPl -->
+Let $c$ be a ring automorphism of $K$. For finite primes $v,v'$ of $K$, say that $v$ and $v'$ are **$c$-conjugate**, written $\operatorname{ConjPl}(c,v,v')$, if
+
+$$
+\operatorname{val}_{v'}(c(x))=\operatorname{val}_v(x)
+$$
+
+for every $x\in K$.
+
+<!-- lean: GlobalTheory.Mem.Chr.conjPl_refl_iff -->
+For the identity automorphism, this relation holds exactly when $v=v'$.
+
+<!-- lean: GlobalTheory.Mem.Chr.IsConjI -->
+An idele endomorphism $C:\mathbb I_K\to\mathbb I_K$ is a **conjugacy action** for $c$ if it satisfies the following conditions:
+
+<!-- lean: GlobalTheory.Mem.Chr.IsConjI.cont -->
+- $C$ is continuous;
+<!-- lean: GlobalTheory.Mem.Chr.IsConjI.diag -->
+- on diagonal ideles, $C(\Delta_K(k))=\Delta_K(c(k))$ for every $k\in K^\times$;
+<!-- lean: GlobalTheory.Mem.Chr.IsConjI.inf -->
+- on archimedean local ideles, for every infinite place $w$ and $k\in K^\times$,
+  
+
+$$
+C\bigl(\iota_w(\operatorname{atInf}_w(k))\bigr)
+  =
+  \iota_{w'}\bigl(\operatorname{atInf}_{w'}(c(k))\bigr),
+$$
+
+  where $w'=w\circ c^{-1}$ is the infinite place obtained by first applying $c^{-1}$ and then the embedding corresponding to $w$;
+<!-- lean: GlobalTheory.Mem.Chr.IsConjI.infRange -->
+- every archimedean local idele is mapped into an archimedean local factor: for every $w$ and every $y\in (K_w)^\times$, there exists $y'$ such that
+  
+
+$$
+C(\iota_w(y))=\iota_{w'}(y'),
+$$
+
+  with $w'=w\circ c^{-1}$ as above;
+<!-- lean: GlobalTheory.Mem.Chr.IsConjI.loc -->
+- on finite local ideles, if $v,v'$ are $c$-conjugate, then for every $k\in K^\times$,
+  
+
+$$
+C\bigl(\iota_v(\operatorname{atFin}_v(k))\bigr)
+  =
+  \iota_{v'}\bigl(\operatorname{atFin}_{v'}(c(k))\bigr);
+$$
+
+<!-- lean: GlobalTheory.Mem.Chr.IsConjI.locRange -->
+- the analogous finite local range condition holds: if $v,v'$ are $c$-conjugate and $x\in K_v^\times$, then there exists $x'$ such that
+  
+
+$$
+C(\iota_v(x))=\iota_{v'}(x');
+$$
+
+<!-- lean: GlobalTheory.Mem.Chr.IsConjI.val -->
+- the finite valuations are preserved: if $v,v'$ are $c$-conjugate, then for every idele $a$,
+  
+
+$$
+\operatorname{val}_{v'}\bigl((C(a))_f(v')\bigr)=\operatorname{val}_v(a_f(v))
+$$
+
+  and
+  
+
+$$
+\operatorname{val}_{v'}\bigl((C(a))_f(v')-1\bigr)=\operatorname{val}_v(a_f(v)-1).
+$$
+
+These are exactly the fields of the conjugacy-action structure. In particular, the structure records continuity, the diagonal formula, the archimedean formula, the finite local formula, the corresponding range conditions, and the valuation-preservation formulas.
+
+<!-- lean: GlobalTheory.Mem.Chr.isConjI_refl -->
+The identity idele map is a conjugacy action for the identity automorphism; this follows from the identity case of the conjugacy relation on finite primes and the definitions of the local and diagonal embeddings.
+
+## 4. Local tameness
+
+<!-- lean: GlobalTheory.Mem.Chr.TameLoc -->
+Let $v$ be a finite prime of $K$, and let
+
+$$
+\theta:K_v^\times\longrightarrow \mathbb C^\times
+$$
+
+be a local multiplicative character. We say that $\theta$ is **tame at $v$** if:
+
+- $\theta$ is unitary, meaning $\lVert \theta(x)\rVert=1$ for every $x\in K_v^\times$;
+- $\theta$ is trivial on the principal $1$-units: whenever $x\in K_v^\times$ is a local unit ($\operatorname{val}_v(x)=1$) satisfying
+  
+
+$$
+\operatorname{val}_v(x-1)\le \exp(-1)
+$$
+
+  in the multiplicative value group $\mathbb Z_{\mathrm{mul}}\cup\{0\}$ (where $\exp(-1)$ is the valuation of a uniformizer, so the inequality means that $x-1$ lies in the maximal ideal of the valuation ring), one has $\theta(x)=1$.
+
+<!-- lean: GlobalTheory.Mem.Chr.tameLoc_one -->
+The trivial character is tame at every finite prime.
+
+<!-- lean: GlobalTheory.Mem.Chr.tameLoc_loc -->
+If a global Hecke character $\chi$ is unitary and tame at $v$, then its local component $\chi_v$ is tame in this local sense. The latter statement is exactly the passage from the global tameness condition at $v$ to the explicit unit-triviality condition above.
+
+## 5. Determinant submodules and orders
+
+<!-- lean: GlobalTheory.Mem.Chr.detSub -->
+Let $K$ be a number field and let $N\in\mathbb N$. For an $\mathcal O_K$-submodule
+
+$$
+M\subseteq K^N,
+$$
+
+define the **determinant submodule** $\det(M)\subseteq K$ to be the $\mathcal O_K$-span of all determinants of $N\times N$ matrices over $K$ whose rows all lie in $M$. Thus
+
+$$
+\det(M)
 =
-\prod_{Q \in \operatorname{aboveF}(F,v)}
-\operatorname{localIdele}_L(Q)\bigl(\operatorname{atFin}_Q(\operatorname{upF}_F(k))\bigr),
-$$
-
-where `aboveF F v` is the finite set of finite places of `L` lying above `v`, `upF_F` maps units of `F` into units of `L`, `atFin_Q` maps a unit of `L` into the units of the `Q`-adic completion, and `localIdele L Q` embeds that local unit group into `Ideles L`. The product is finite.
-
----
-
-## D4. `GlobalTheory.Mem.Chr.ConjPl`
-
-Let `L` be a number field, let `c : L →+* L` be a ring equivalence, and let `v` and `v'` be finite places of `L`. Define `ConjPl c v v'` to mean
-
-$$
-\forall x : L,\quad v'.\mathrm{valuation}_L(c(x)) = v.\mathrm{valuation}_L(x).
-$$
-
-Thus `v'` is the conjugate of `v` under `c`.
-
----
-
-## D5. `GlobalTheory.Mem.Chr.IsConjI`
-
-Let `L` be a number field, let `c : L →+* L` be a ring equivalence, and let `C : Ideles L →* Ideles L` be a group homomorphism. The structure `IsConjI c C` is a proposition with the following fields, in order.
-
-1. `cont`: `C` is continuous.
-2. `diag`: for every unit `k` of `L`,
-   
-
-$$
-C(\operatorname{diagUnits}_L(k))
-   =
-   \operatorname{diagUnits}_L(c(k)).
-$$
-
-3. `inf`: for every infinite place `w` of `L` and every unit `k` of `L`,
-   
-
-$$
-C\bigl(\operatorname{infIdele}_L(w)(\operatorname{atInf}_w(k))\bigr)
-   =
-   \operatorname{infIdele}_L(w\circ c^{-1})
-   \bigl(\operatorname{atInf}_{w\circ c^{-1}}(c(k))\bigr).
-$$
-
-4. `infRange`: for every infinite place `w` and every unit `y` of the completion at `w`, there exists `y'` such that
-   
-
-$$
-C(\operatorname{infIdele}_L(w)(y))
-   =
-   \operatorname{infIdele}_L(w\circ c^{-1})(y').
-$$
-
-5. `loc`: for finite places `v` and `v'` satisfying `ConjPl c v v'`, and for every unit `k` of `L`,
-   
-
-$$
-C(\operatorname{localIdele}_L(v)(\operatorname{atFin}_v(k)))
-   =
-   \operatorname{localIdele}_L(v')(\operatorname{atFin}_{v'}(c(k))).
-$$
-
-6. `locRange`: for finite places `v` and `v'` satisfying `ConjPl c v v'`, and for every local unit `x` at `v`, there exists a local unit `x'` at `v'` such that
-   
-
-$$
-C(\operatorname{localIdele}_L(v)(x))
-   =
-   \operatorname{localIdele}_L(v')(x').
-$$
-
-7. `val`: for finite places `v` and `v'` satisfying `ConjPl c v v'`, and for every idele `a`, the following two equalities hold:
-   
-
-$$
-\operatorname{Valued.v}\bigl((C(a))_2(v')\bigr)
-   =
-   \operatorname{Valued.v}\bigl((a)_2(v)\bigr),
-$$
-
-   
-
-$$
-\operatorname{Valued.v}\bigl((C(a))_2(v')-1\bigr)
-   =
-   \operatorname{Valued.v}\bigl((a)_2(v)-1\bigr).
-$$
-
----
-
-## D6. `GlobalTheory.Mem.Chr.TameLoc`
-
-Let `L` be a number field, let `v` be a finite place of `L`, and let `θ` be a homomorphism from the unit group of the `v`-adic completion of `L` to the nonzero complex numbers. Define `TameLoc v θ` as the conjunction of:
-
-1. For every local unit `x`, the complex absolute value of `θ(x)` is `1`.
-2. For every local unit `x` that is principal of level at least one, meaning
-   
-
-$$
-\operatorname{Valued.v}(x-1)\le \operatorname{WithZero.exp}(-1),
-$$
-
-   one has `θ(x)=1`.
-
----
-
-## D7. `GlobalTheory.Mem.Chr.detSub`
-
-Let `L` be a number field, let `N` be a natural number, and let `M` be a submodule of `(Fin N → L)` over the ring of integers of `L`. Define `detSub M` as the submodule of `L` over `O L` generated by all determinants of `N × N` matrices whose rows all lie in `M`. Equivalently,
-
-$$
-\operatorname{detSub}(M)
-=
-\operatorname{span}_{O L}
+\operatorname{span}_{\mathcal O_K}
 \left\{
-z : L
-\;\middle|\;
-\exists x : \operatorname{Fin}N \to \operatorname{Fin}N \to L,\ 
-(\forall i,\ x_i \in M)\land z=\det(x)
+\det(x_{ij}):\ x_i\in M\ \text{for all }i
 \right\}.
 $$
 
----
+<!-- lean: GlobalTheory.Mem.Chr.det_mem_detSub -->
+If every row of a matrix $x$ lies in $M$, then $\det(x)\in \det(M)$ by definition.
 
-## D8. `GlobalTheory.Mem.Chr.ordSub`
+<!-- lean: GlobalTheory.Mem.Chr.detSub_mono -->
+Moreover, if $M\subseteq M'$, then $\det(M)\subseteq \det(M')$, because the generating determinants for $M$ are among those for $M'$.
 
-Let `L` be a number field, let `w` be a finite place of `L`, and let `A` be a submodule of `L` over `O L`. Define
+<!-- lean: GlobalTheory.Mem.Chr.ordSub -->
+For a finite prime $w$ of $K$ and an $\mathcal O_K$-submodule $A\subseteq K$, define the **order of $A$ at $w$** by
 
 $$
-\operatorname{ordSub}(w,A)
+\operatorname{ord}_w(A)
 =
-\inf
-\left\{
-n : ℤ
-\;\middle|\;
-\exists k : L^\times,\ (k : L)\in A
-\ \text{and}\ \operatorname{ordF}(w,k)=n
-\right\}.
+\inf\left\{
+n\in\mathbb Z:\ \exists u\in K^\times,\ u\in A,\ \operatorname{ord}_w(u)=n
+\right\},
 $$
 
-Thus it is the infimum of the orders at `w` of units of `L` whose underlying field element lies in `A`.
+where $\operatorname{ord}_w(u)$ is the normalized additive order of $u$ at $w$. Thus a uniformizer at $w$ has order $1$.
 
----
-
-## D9. `GlobalTheory.Mem.Chr.SplitsC`
-
-Let `L` be a number field and let `p` be a natural number. Define `SplitsC L p` by
+<!-- lean: GlobalTheory.Mem.Chr.ordF_unif_self -->
+Let $\operatorname{unif}_w$ be a chosen uniformizer at $w$, so that
 
 $$
-\left|\{v : \text{finite place of }L \mid (p : O L)\in v.\mathrm{asIdeal}\}\right|
+\operatorname{ord}_w(\operatorname{unif}_w)=1.
+$$
+
+<!-- lean: GlobalTheory.Mem.Chr.ordSub_span_singleton -->
+For any $u\in K^\times$, the order of the principal submodule generated by $u$ is
+
+$$
+\operatorname{ord}_w(\mathcal O_K u)=\operatorname{ord}_w(u).
+$$
+
+Indeed, every nonzero element of $\mathcal O_K u$ has the form $a u$ with $a\in\mathcal O_K$, and since $\operatorname{val}_w(a)\le 1$, one has $\operatorname{val}_w(a u)\le \operatorname{val}_w(u)$; hence the additive order of $a u$ is at least that of $u$. The element $u$ itself occurs, so the infimum is exactly $\operatorname{ord}_w(u)$.
+
+## 6. Complete splitting
+
+<!-- lean: GlobalTheory.Mem.Chr.SplitsC -->
+For a number field $K$ and a natural number $p$, let
+
+$$
+\operatorname{SplitsC}(K,p)
+$$
+
+mean that the number of finite primes $v$ of $K$ with $p\in v$ equals the degree $[K:\mathbb Q]$. In other words, $p$ splits completely in $K$.
+
+## 7. CM data
+
+<!-- lean: GlobalTheory.Mem.Chr.CMData -->
+Let $F\subseteq K$ be a finite extension of number fields, and let $c$ be an $F$-algebra automorphism of $K$. Let $I$ be an index set and let $\varphi_i:K\to\mathbb C$ be embeddings indexed by $i\in I$. The tuple $(F,K,c,\varphi)$ is **CM data** if:
+
+- $F$ is totally real;
+- $K$ is totally complex;
+- $[K:F]=2$;
+- $c\ne 1$;
+- the map $i\mapsto$ the infinite place induced by $\varphi_i$ is a bijection from $I$ to the set of infinite places of $K$.
+
+From this definition one immediately obtains:
+
+<!-- lean: GlobalTheory.Mem.Chr.CMData.real -->
+- $F$ is totally real;
+<!-- lean: GlobalTheory.Mem.Chr.CMData.cplx -->
+- $K$ is totally complex;
+<!-- lean: GlobalTheory.Mem.Chr.CMData.rank -->
+- $[K:F]=2$;
+<!-- lean: GlobalTheory.Mem.Chr.CMData.ne -->
+- $c\ne 1$;
+<!-- lean: GlobalTheory.Mem.Chr.CMData.bij -->
+- the induced map from the index set to the infinite places is bijective.
+
+These are the five projection lemmas for CM data.
+
+## 8. Hosts, congruence subgroups, and the determinant quotient
+
+Let $R$ be a rank datum. It carries in particular a natural number $m$ and a finite subgroup $\Psi$ of an ambient finite group. A host $H$ over $R$ carries a CM number field $E$, its maximal real subfield $F$, the CM conjugation on $E$, two natural numbers $g_0,g_1$ attached to the two indices of $\operatorname{Fin}(2)$, two prescribed moduli $d,d'$, a complex embedding of $E$, and embeddings
+
+$$
+\operatorname{emb}_\tau:E\longrightarrow \mathbb C
+$$
+
+for $\tau\in\Psi$. The star structure on $E$ is the CM star structure.
+
+<!-- lean: GlobalTheory.Mem.Chr.framePsiFintype -->
+For any frame, the subgroup $\Psi$ is finite. This is the finiteness statement attached to the frame.
+
+For a natural number $p$ and a finite prime $v$ of $E$, write $p\in v$ to mean that $p$ lies in the prime ideal $v$. This is the “lies over $p$” relation.
+
+<!-- lean: GlobalTheory.Mem.Chr.congG -->
+The **congruence set** $\operatorname{cong}(H)\subseteq \mathbb I_E$ consists of those ideles $a$ such that:
+
+- $a$ is a unit idele, so every finite component has valuation $1$;
+- for each $k\in\{0,1\}$ and each finite prime $v$ of $E$ with $g_k\in v$, one has
+  
+
+$$
+\operatorname{val}_v(a_f(v)-1)<1.
+$$
+
+<!-- lean: GlobalTheory.Mem.Chr.KD -->
+Let
+
+$$
+KD(H)\subseteq \mathbb I_E
+$$
+
+be the subgroup generated by $\operatorname{cong}(H)$ together with all elements of the form $\operatorname{loc}_F(v,k)$, where $v$ is a finite prime of $F$ and $k\in F^\times$.
+
+<!-- lean: GlobalTheory.Mem.Chr.mem_KD_of_congG -->
+Then $\operatorname{cong}(H)\subseteq KD(H)$,
+
+<!-- lean: GlobalTheory.Mem.Chr.locF_mem_KD -->
+and every such $\operatorname{loc}_F(v,k)$ lies in $KD(H)$, simply because they are among the generators.
+
+<!-- lean: GlobalTheory.Mem.Chr.DtT -->
+Define the quotient group
+
+$$
+\mathcal D_H=\mathbb I_E/KD(H).
+$$
+
+It is the idele quotient used for determinant characters.
+
+<!-- lean: GlobalTheory.Mem.Chr.tildeD -->
+For a Hecke character $\chi$ on $E$, define a homomorphism
+
+$$
+\widetilde\chi:\mathcal D_H\longrightarrow \mathbb C^\times
+$$
+
+as follows. If $KD(H)$ is contained in the kernel of the composite obtained by first applying $\operatorname{fin}_E$ and then $\chi$, then $\widetilde\chi$ is the quotient lift of that composite; otherwise $\widetilde\chi$ is the trivial homomorphism.
+
+<!-- lean: GlobalTheory.Mem.Chr.tildeD_mk -->
+In the first case, for every idele $a$,
+
+$$
+\widetilde\chi([a])=\chi(\operatorname{fin}_E(a)).
+$$
+
+This is the quotient-lift formula.
+
+<!-- lean: GlobalTheory.Mem.Chr.muTilT -->
+Given a family of Hecke characters $\mu=(\mu_j)_{j\in \operatorname{Fin}(m)}$ and a natural number $j$, define
+
+$$
+\mu^\sharp_j:\mathcal D_H\longrightarrow \mathbb C^\times
+$$
+
+by
+
+$$
+\mu^\sharp_j=
+\begin{cases}
+\widetilde{\mu}_{j-1}, & 1\le j\le m,\\
+1, & \text{otherwise}.
+\end{cases}
+$$
+
+<!-- lean: GlobalTheory.Mem.Chr.muTilT_succ -->
+Consequently, for every $j\in \operatorname{Fin}(m)$,
+
+$$
+\mu^\sharp_{j+1}=\widetilde{\mu_j}.
+$$
+
+<!-- lean: GlobalTheory.Mem.Chr.UOT -->
+Let
+
+$$
+\mathcal U_{OT}(H)\subseteq \mathcal D_H
+$$
+
+be the image of the unit idele subgroup $\mathcal U_E$ under the quotient map $\mathbb I_E\to\mathcal D_H$.
+
+<!-- lean: GlobalTheory.Mem.Chr.mem_UOT -->
+Thus an element $x\in\mathcal D_H$ lies in $\mathcal U_{OT}(H)$ exactly when $x$ is represented by some unit idele $a\in\mathcal U_E$.
+
+## 9. Rational unitary determinant maps
+
+<!-- lean: GlobalTheory.Mem.Chr.IsRationalUnitaryDeterminantMap -->
+Let $E$ have its CM star structure and let $E^1$ denote its unitary group. A homomorphism
+
+$$
+f:E^1\longrightarrow \mathcal D_H
+$$
+
+is a **rational unitary determinant map** if for every $k\in E^\times$ and every unitary $z\in E^1$ satisfying
+
+$$
+z\cdot \overline{k}=k
+$$
+
+one has
+
+$$
+f(z)=[\Delta_E(k)],
+$$
+
+where $\Delta_E(k)$ is the diagonal idele attached to $k$ and the bracket denotes its class in $\mathcal D_H$.
+
+<!-- lean: GlobalTheory.Mem.Chr.e1T -->
+If at least one rational unitary determinant map exists, let
+
+$$
+e_1:E^1\longrightarrow \mathcal D_H
+$$
+
+be a chosen such map; if none exists, let $e_1$ be the trivial homomorphism.
+
+<!-- lean: GlobalTheory.Mem.Chr.isRationalUnitaryDeterminantMap_rationalUnitaryToDeterminants -->
+Then, whenever a rational unitary determinant map exists, the chosen map $e_1$ is itself a rational unitary determinant map.
+
+## 10. Relative determinant classes
+
+<!-- lean: GlobalTheory.Mem.Chr.relDetT -->
+Let $N\in\mathbb N$ and let $M,M'$ be $\mathcal O_E$-submodules of $E^N$. Define
+
+$$
+\operatorname{relDet}_H(N;M,M')\in \mathcal D_H/\mathcal U_{OT}(H)
+$$
+
+as the class of the idele
+
+$$
+\prod_{w}\iota_w(\operatorname{unif}_w)^{m_w},
+$$
+
+where the product is over the finite primes $w$ of $E$ and
+
+$$
+m_w=\max\bigl(0,\operatorname{ord}_w(\det(M'))-\operatorname{ord}_w(\det(M))\bigr).
+$$
+
+Here $\operatorname{ord}_w$ is the order defined in Section 5, and the exponent is the natural-number part of the integer difference.
+
+<!-- lean: GlobalTheory.Mem.Chr.relDetT_self -->
+If $M=M'$, every exponent is zero, so
+
+$$
+\operatorname{relDet}_H(N;M,M)=1.
+$$
+
+## 11. Twists
+
+<!-- lean: GlobalTheory.Mem.Chr.IsTwist -->
+Let $S\subseteq \mathbb N$ and let $\xi$ be a Hecke character on $E$. Say that $\xi$ is an **$S$-twist** if:
+
+- $\xi$ has finite order;
+- $\xi$ is trivial on $F$;
+- $\xi$ is tame at every finite prime;
+- for every finite prime $v$ at which $\xi$ is ramified, the following four conditions hold:
+  1. $v$ is split in the sense that there exists $x\in \mathcal O_E$ with $x\in v$ such that no integral conjugate $\overline{x}$ lies in $v$;
+  2. the absolute norm of $v$ is prime;
+  3. the absolute norm of $v$ is not contained in $v^2$;
+  4. the absolute norm of $v$ is not in $S$.
+
+<!-- lean: GlobalTheory.Mem.Chr.isTwist_one -->
+The trivial character is an $S$-twist for every $S$: it has order $1$, is trivial on $F$, is tame everywhere, and is unramified everywhere, so the ramification condition is vacuous.
+
+## 12. Host frames
+
+<!-- lean: GlobalTheory.Mem.Chr.HFrame -->
+Let $e:\operatorname{Fin}(m)\to \Psi\to \mathbb Q$ be a rational-valued function. An **$H$-frame** over $H$ and $e$ consists of:
+
+<!-- lean: GlobalTheory.Mem.Chr.HFrame.P -->
+- a choice $P$ of two finite primes of the base subfield $K$ carried by $H$ lying over the prescribed integers $g_0,g_1$;
+<!-- lean: GlobalTheory.Mem.Chr.HFrame.W -->
+- a pair $W$ of injective multiplicative characters
+  
+
+$$
+(\mathbb Z/g_k\mathbb Z)^\times\longrightarrow \mathbb C^\times;
+$$
+
+<!-- lean: GlobalTheory.Mem.Chr.HFrame.mu0 -->
+- Hecke characters $\mu_0(j)$ for $j\in \operatorname{Fin}(m)$;
+<!-- lean: GlobalTheory.Mem.Chr.HFrame.eta -->
+- a Hecke character $\eta$;
+<!-- lean: GlobalTheory.Mem.Chr.HFrame.chiPsi -->
+- a Hecke character $\chi_\Psi$;
+<!-- lean: GlobalTheory.Mem.Chr.HFrame.del -->
+- a Hecke character $\delta$;
+<!-- lean: GlobalTheory.Mem.Chr.HFrame.del' -->
+- a Hecke character $\delta'$;
+- the conditions that each $\mu_0(j)$ satisfies the imported character condition
+  
+
+$$
+\operatorname{IsMu0}(P,W,e(j),j_{\mathbb N},\mu_0(j)),
+$$
+
+  where $j_{\mathbb N}$ is the underlying natural number of $j$, that $\eta$ satisfies the eta condition, that $\chi_\Psi$ satisfies the chi-psi condition, that $\delta$ is a delta-character for the modulus $d$, and that $\delta'$ is a delta-character for the modulus $d'$.
+
+The character conditions have the following meaning. The condition for $\mu_0(j)$ says that $\mu_0(j)$ is unitary, is trivial on $F$, has its archimedean component prescribed by the rational-valued function $\tau\mapsto -e(j)(\tau)$ on $\Psi$, is unramified at every finite prime that lies over neither $g_0$ nor $g_1$, and is tame at every finite prime. In addition, for each $k\in\{0,1\}$, each finite prime $w$ of $E$ dividing the $k$-th chosen prime of $P$ over $g_k$, each natural number $a$ coprime to $g_k$, and each global unit $x\in E^\times$ whose underlying field element equals the image of $a$ in $E$, the local character at $w$ satisfies
+
+$$
+\mu_0(j)_{\mathrm{loc},w}(x)
 =
-\operatorname{finrank}_{\mathbb Q} L.
+\left(W_k\bigl([a]_{g_k}\bigr)^{2(j_{\mathbb N}+1)}\right)^{-1},
 $$
 
-The left side is the cardinality of the set of finite places of `L` above `p`; the right side is the degree of `L` over `Q`.
+where $j_{\mathbb N}$ is the natural-number value of $j$, $[a]_{g_k}$ is the unit class of $a$ in $(\mathbb Z/g_k\mathbb Z)^\times$, and $W_k$ is the $k$-th character of $W$. Tameness separately makes the local character trivial on principal units; the displayed congruence records its values on the images of rational integers, equivalently on the residue-field units.
 
----
+The eta condition says that the character is unitary, unramified everywhere, has the prescribed restriction to $F$, and has archimedean values $1$ on the embeddings indexed by $\Psi$. The chi-psi condition says that the character is unitary, unramified everywhere, trivial on $F$, and has archimedean values $2$ on the embeddings indexed by $\Psi$.
 
-## D10. `GlobalTheory.Mem.Chr.CMData`
+The delta condition for a modulus $d$ says that $\delta$ has finite order, is trivial on $F$, is tame at every finite prime, and is unramified at every finite prime not lying over $d$. At every finite prime $v$ over $d$, the full group of local units $x$ with $\operatorname{val}_v(x)=1$ has the following exact-order property: for every natural number $n$,
 
-Let `L` be a number field, let `F` be a number field with an algebra structure over `L`, let `c` be an `F`-algebra equivalence from `L` to `L`, let `I` be a type, and let `φ : I → (L →+* ℂ)`. The structure `CMData F c φ` is a proposition with the following fields, in order.
-
-1. `real`: `F` is totally real.
-2. `cplx`: `L` is totally complex.
-3. `rank`: the degree `[L : F]` is `2`.
-4. `ne`: `c` is not the identity.
-5. `bij`: the map from `I` to the infinite places of `L` given by `i ↦ InfinitePlace.mk(φ i)` is bijective.
-
----
-
-## D11. `GlobalTheory.Mem.Chr.framePsiFintype`
-
-For every frame `φ`, there is an instance giving a `Fintype` structure on the subgroup `φ.Psi` of `φ.GG`. It is obtained from the already existing finiteness of `φ.Psi` via `Fintype.ofFinite`.
-
----
-
-## D12. `GlobalTheory.Mem.Chr.congG`
-
-Let `R` be a rank datum and let `H` be a host over `R`. Define `congG H` as the subset of `Ideles H.E` consisting of ideles `a` such that:
-
-1. `a` belongs to `unitIdl H.E`;
-2. for every `k : Fin 2` and every finite place `v` of `H.E` with `OverP H (H.g k) v`, one has
-   
-
-$$
-\operatorname{Valued.v}\bigl((a)_2(v)-1\bigr)<1.
-$$
-
----
-
-## D13. `GlobalTheory.Mem.Chr.KD`
-
-Let `R` and `H` be as above. Define `KD H` as the subgroup of `Ideles H.E` generated by the union of `congG H` with the set of all elements of the form `locF H.F v k`, where `v` is a finite place of `H.F` and `k` is a unit of `H.F`.
-
----
-
-## D14. `GlobalTheory.Mem.Chr.DtT`
-
-Let `R` and `H` be as above. Define `DtT H` as the quotient group
-
-$$
-\mathrm{Ideles}\,H.E \big/ \mathrm{KD}\,H.
-$$
-
-This is an abbreviation and a `Type`.
-
----
-
-## D15. `GlobalTheory.Mem.Chr.tildeD`
-
-Let `R`, `H`, and a Hecke character `χ : HChar H.E` be given. Define a group homomorphism
-
-$$
-\widetilde D(\chi) : \mathrm{DtT}\,H \to ℂ^\times.
-$$
-
-If the subgroup `KD H` is contained in the kernel of the composite of the underlying idele character of `χ` with `finPartI H.E`, then `widetilde D(χ)` is the induced homomorphism on the quotient. Otherwise it is the trivial homomorphism. The definition uses classical choice for the conditional.
-
----
-
-## D16. `GlobalTheory.Mem.Chr.muTilT`
-
-Let `R`, `H`, a function `mu : Fin R.m → HChar H.E`, and a natural number `j` be given. Define
-
-$$
-\operatorname{muTilT}(mu,j): \mathrm{DtT}\,H \to ℂ^\times
-$$
-
-as follows. If `1 ≤ j` and `j ≤ R.m`, then it is `widetilde D` applied to the character `mu` at the index `j-1` in `Fin R.m`. Otherwise it is the trivial homomorphism.
-
----
-
-## D17. `GlobalTheory.Mem.Chr.UOT`
-
-Let `R` and `H` be as above. Define `UOT H` as the image in `DtT H` of `unitIdl H.E` under the quotient map from ideles to `DtT H`.
-
----
-
-## D18. `GlobalTheory.Mem.Chr.IsRationalUnitaryDeterminantMap`
-
-Let `R`, `H`, and a homomorphism
-
-$$
-f : \operatorname{unitary}(H.E) \to \mathrm{DtT}\,H
-$$
-
-be given, where the unitary group is taken with the star structure `H.cmStar`. Define `IsRationalUnitaryDeterminantMap H f` as the proposition that for every unit `k` of `H.E` and every unitary `z` of `H.E`, if
-
-$$
-(z : H.E)\cdot H.\mathrm{conj}(k)=k,
-$$
-
-then the class of `diagUnits H.E k` in `DtT H` equals `f(z)`.
-
----
-
-## D19. `GlobalTheory.Mem.Chr.e1T`
-
-Let `R` and `H` be as above. Define
-
-$$
-e1T_H : \operatorname{unitary}(H.E) \to \mathrm{DtT}\,H
-$$
-
-as follows. If there exists a homomorphism `f` satisfying `IsRationalUnitaryDeterminantMap H f`, then choose such an `f` classically and use it. Otherwise use the trivial homomorphism.
-
----
-
-## D20. `GlobalTheory.Mem.Chr.relDetT`
-
-Let `R`, `H`, a natural number `N`, and two submodules
-
-$$
-M,M' \subseteq (Fin N → H.E)
-$$
-
-over `O H.E` be given. Define
-
-$$
-\operatorname{relDetT}_H(N,M,M') \in \mathrm{DtT}\,H \big/ \mathrm{UOT}\,H
-$$
-
-as the double quotient class of the finite product over all finite places `w` of `H.E`:
-
-$$
-\prod_{w}^{\mathrm{fin}}
-\operatorname{localIdele}_{H.E}(w)
-\bigl(\operatorname{atFin}_w(\operatorname{unif}_w)\bigr)
-^{\ \operatorname{toNat}\bigl(
-\operatorname{ordSub}_w(\operatorname{detSub} M')
--
-\operatorname{ordSub}_w(\operatorname{detSub} M)
-\bigr)}.
-$$
-
-Here `toNat` is the natural-number truncation of the integer difference, so negative values become zero. The product is regarded in `Ideles H.E`, then mapped to `DtT H`, and finally to the quotient by `UOT H`.
-
----
-
-## D21. `GlobalTheory.Mem.Chr.IsTwist`
-
-Let `R`, `H`, a set `S` of natural numbers, and a Hecke character `ξ : HChar H.E` be given. Define `IsTwist H S ξ` as the conjunction of:
-
-1. `ξ` has finite order: there exists `n > 0` such that `ξ` to the power `n` is trivial.
-2. `ξ` is trivial on `H.F`.
-3. `ξ` is tame at every finite place.
-4. For every finite place `v`, if `ξ` is not unramified at `v`, then:
-   - `IsSplitPl H v`;
-   - the absolute norm of `v` is prime;
-   - the integer `absNorm(v)` is not in `v^2`;
-   - `absNorm(v)` is not an element of `S`.
-
----
-
-## D22. `GlobalTheory.Mem.Chr.HFrame`
-
-Let `R`, `H`, and a function `e : Fin R.m → R.Psi → ℚ` be given. The structure `HFrame H e` is a `Type` with the following fields, in order.
-
-1. `P : PiBar H`.
-2. `W : Omg H`.
-3. `mu0 : Fin R.m → HChar H.E`.
-4. `eta : HChar H.E`.
-5. `chiPsi : HChar H.E`.
-6. `del : HChar H.E`.
-7. `del' : HChar H.E`.
-8. `isMu0`: for every `j : Fin R.m`, the character `mu0 j` satisfies `IsMu0 P W (e j) j.1`, where `j.1` is the underlying natural number of `j`.
-9. `isEta`: `eta` satisfies `IsEtaT H`.
-10. `isChi`: `chiPsi` satisfies `IsChiPsi H`.
-11. `isDel`: `del` satisfies `IsDelta H.pde`.
-12. `isDel'`: `del'` satisfies `IsDelta H.pde'`.
-
----
-
-## D23. `GlobalTheory.Mem.Chr.DtPack`
-
-Let `R` and `H` be as above. The structure `DtPack H` is a `Type 1` with the following fields, in order.
-
-1. `Dt : Type`.
-2. An instance field `instDt` making `Dt` a commutative group.
-3. `muTil : ℕ → Dt →* ℂ^×`.
-4. `chiD : Dt →* ℂ^×`.
-5. `UO : Subgroup Dt`.
-6. `chiD_UO`: for every `x ∈ UO`, `chiD x = 1`.
-7. `e1Dt : unitary H.E →* Dt`, with the star structure `H.cmStar` on `H.E`.
-8. `rest_detCharacter_on_unitary_eq`: with `H.cmStar` in force, for every unitary `z : unitary H.E`,
-   
-
-$$
-((\chi_D(e1Dt(z)) : ℂ^\times) : ℂ)
-   =
-   \prod_{\tau : R.\mathrm{Psi}}
-   \bigl(H.\mathrm{emb}(\tau : R.\mathrm{GG})((z : H.E))\bigr)^{-1}.
-$$
-
-9. `relDet`: with `H.cmStar` in force, for every `N`, a function
-   
-
-$$
-\mathrm{SDLat}(H.E,N) \to \mathrm{SDLat}(H.E,N) \to Dt/UO.
-$$
-
-10. `relDet_self`: with `H.cmStar` in force, for every `N` and every lattice `L`,
-    
-
-$$
-relDet(N,L,L)=1.
-$$
-
-11. `relDet_mul`: with `H.cmStar` in force, for every `N` and lattices `L,L',L''`,
-    
-
-$$
-relDet(N,L,L')\cdot relDet(N,L',L'')=relDet(N,L,L'').
-$$
-
-12. `relDet_smul`: with `H.cmStar` in force, for every `N`, lattices `L,L' : SDLat(H.E,N)`, and every unitary matrix `γ : Matrix.unitaryGroup (Fin N) H.E`, if
-    
-
-$$
-L'.1 = \operatorname{SDLat.smulLat}(\gamma)(L.1),
-$$
-
-    then
-    
-
-$$
-relDet(N,L,L')
-    =
-    \text{the class in }Dt/UO\text{ of }
-    e1Dt(\langle \det(\gamma), \operatorname{Matrix.det_of_mem_unitary}(\gamma.2)\rangle).
-$$
-
----
-
-## D24. `GlobalTheory.Mem.Chr.mem_unitIdl`
-
-For a number field `L` and idele `a`, one has
-
-$$
-a\in \mathrm{unitIdl}\,L
-\iff
-\forall v,\ \operatorname{Valued.v}((a)_2(v))=1,
-$$
-
-where `v` ranges over finite places of `L`. The proof is definitional.
-
----
-
-## D25. `GlobalTheory.Mem.Chr.finPartI_fst`
-
-For a number field `L` and idele `a`, the infinite component of `finPartI L a` is `1`. The proof is definitional.
-
----
-
-## D26. `GlobalTheory.Mem.Chr.finPartI_snd`
-
-For a number field `L` and idele `a`, the finite component of `finPartI L a` equals the finite component of `a`. The proof is definitional.
-
----
-
-## D27. `GlobalTheory.Mem.Chr.finPartI_idem`
-
-For a number field `L` and idele `a`,
-
-$$
-\operatorname{finPartI}_L(\operatorname{finPartI}_L(a))
-=
-\operatorname{finPartI}_L(a).
-$$
-
-The proof uses unit extensionality and reflexivity of the underlying adele equality.
-
----
-
-## D28. `GlobalTheory.Mem.Chr.finPartI_eq_self`
-
-For a number field `L` and idele `a`, assume that for every infinite place `w` of `L`, the infinite component of `a` at `w` is `1`. Then
-
-$$
-\operatorname{finPartI}_L(a)=a.
-$$
-
-The proof uses unit extensionality, function extensionality for the infinite components, and reflexivity for the finite components.
-
----
-
-## D29. `GlobalTheory.Mem.Chr.finPartI_mem_unitIdl`
-
-For a number field `L` and idele `a`,
-
-$$
-\operatorname{finPartI}_L(a)\in \mathrm{unitIdl}\,L
-\iff
-a\in \mathrm{unitIdl}\,L.
-$$
-
-The proof is definitional, since `finPartI` leaves the finite component unchanged.
-
----
-
-## D30. `GlobalTheory.Mem.Chr.conjPl_refl_iff`
-
-For a number field `L` and finite places `v,v'`,
-
-$$
-\operatorname{ConjPl}(\mathrm{id}_L,v,v')
-\iff
-v=v'.
-$$
-
-For the forward direction, one shows the corresponding ideals are equal by extensionality, using the valuation characterization of membership and the hypothesis on all elements. The reverse direction is immediate by substitution.
-
----
-
-## D31. `GlobalTheory.Mem.Chr.isConjI_refl`
-
-For a number field `L`, the identity homomorphism of `Ideles L` satisfies
-
-$$
-\operatorname{IsConjI}(\mathrm{id}_L,\operatorname{id}_{\mathrm{Ideles}\,L}).
-$$
-
-Each field is checked: continuity of the identity, reflexive equalities for the diagonal, infinite, local, and valuation conditions, and the range fields take the same local unit as witness. The condition D30 is used to reduce `v'` to `v`.
-
----
-
-## D32. `GlobalTheory.Mem.Chr.tameLoc_one`
-
-For a number field `L` and finite place `v`, the trivial local character satisfies `TameLoc v 1`. The first condition holds because the complex absolute value of `1` is `1`; the second holds by reflexivity.
-
----
-
-## D33. `GlobalTheory.Mem.Chr.tameLoc_loc`
-
-Let `χ : HChar L` be a Hecke character. Suppose `χ` is unitary and suppose `χ` is tame at a finite place `v`. Then the local character `χ.loc v` satisfies `TameLoc v (χ.loc v)`. The first condition follows from unitarity; the second is exactly tameness at level one.
-
----
-
-## D34. `GlobalTheory.Mem.Chr.det_mem_detSub`
-
-Let `N` be a natural number, `M` a submodule of `(Fin N → L)` over `O L`, and `x` an `N × N` matrix with entries in `L` whose rows all lie in `M`. Then
-
-$$
-\det(x)\in \operatorname{detSub}(M).
-$$
-
-The proof uses that `detSub M` is a span and applies the subset-span introduction with witness `x`.
-
----
-
-## D35. `GlobalTheory.Mem.Chr.detSub_mono`
-
-Let `M ≤ M'` be submodules of `(Fin N → L)` over `O L`. Then
-
-$$
-\operatorname{detSub}(M)\le \operatorname{detSub}(M').
-$$
-
-The proof applies span monotonicity: every determinant whose rows lie in `M` also has rows in `M'`.
-
----
-
-## D36. `GlobalTheory.Mem.Chr.ordF_unif_self`
-
-For a number field `L` and finite place `w`,
-
-$$
-\operatorname{ordF}_w(\operatorname{unif}_w)=1.
-$$
-
-The proof uses the specification of `unif w`, which says its valuation is `exp(-1)`, rewrites the valued completion valuation, and simplifies the definition of `ordF` as the negative logarithm.
-
----
-
-## D37. `GlobalTheory.Mem.Chr.ordSub_span_singleton`
-
-For a number field `L`, a finite place `w`, and a unit `u` of `L`,
-
 $$
-\operatorname{ordSub}_w\bigl(\operatorname{span}_{O L}\{(u:L)\}\bigr)
-=
-\operatorname{ordF}_w(u).
+\delta_{\mathrm{loc},v}(x)^n=1\ \text{for all such }x
+\quad\Longleftrightarrow\quad
+15\mid n.
 $$
-
-The proof shows that `ordF w u` is the least element of the set defining `ordSub`, using the fact that any element of the span is a multiple of `u` and valuation is bounded by `1` on the ring of integers. It then applies the least-element description of the infimum.
 
----
+Thus the local character has exact order $15$ on the full local unit group, equivalently on the residue-field units after the principal units are killed. The tameness hypothesis makes the local character trivial on principal units, so its order on principal units is $1$.
 
-## D38. `GlobalTheory.Mem.Chr.negTwoFact`
-
-There is an instance proving the fact that for every rational number `r`,
-
-$$
-r^2\ne -2+0\cdot r.
-$$
+From an $H$-frame one obtains the fields $P$, $W$, $\mu_0$, $\eta$, $\chi_\Psi$, $\delta$, and $\delta'$. The corresponding lemmas state exactly that these fields satisfy the conditions just described:
 
-The proof uses that a rational square is nonnegative, so it cannot equal `-2`.
+<!-- lean: GlobalTheory.Mem.Chr.HFrame.isMu0 -->
+- each $\mu_0(j)$ is of type $\operatorname{IsMu0}$,
+<!-- lean: GlobalTheory.Mem.Chr.HFrame.isEta -->
+- $\eta$ is of eta type,
+<!-- lean: GlobalTheory.Mem.Chr.HFrame.isChi -->
+- $\chi_\Psi$ is of chi-psi type,
+<!-- lean: GlobalTheory.Mem.Chr.HFrame.isDel -->
+- $\delta$ is a delta-character for $d$,
+<!-- lean: GlobalTheory.Mem.Chr.HFrame.isDel' -->
+- and $\delta'$ is a delta-character for $d'$.
 
----
+## 13. Determinant packets
 
-## D39. `GlobalTheory.Mem.Chr.NegTwoField`
+<!-- lean: GlobalTheory.Mem.Chr.DtPack -->
+Let $E$ have its CM star structure. A **determinant packet** over $H$ consists of:
 
-Define
+<!-- lean: GlobalTheory.Mem.Chr.DtPack.Dt -->
+- a type $D$
+<!-- lean: GlobalTheory.Mem.Chr.DtPack.instDt -->
+- equipped with a commutative group structure;
+<!-- lean: GlobalTheory.Mem.Chr.DtPack.muTil -->
+- a sequence of homomorphisms
+  
 
 $$
-\mathrm{NegTwoField} := \mathrm{QuadraticAlgebra}(\mathbb Q,-2,0).
+\mu_j:D\longrightarrow \mathbb C^\times,\qquad j\in\mathbb N;
 $$
 
-This is a `Type`.
+<!-- lean: GlobalTheory.Mem.Chr.DtPack.chiD -->
+- a character
+  
 
----
-
-## D40. `GlobalTheory.Mem.Chr.negTwoNumberField`
-
-There is a `NumberField` instance on `NegTwoField`. It is obtained from the general construction that gives a number-field structure to a finite module over `Q`.
-
----
-
-## D41. `GlobalTheory.Mem.Chr.negTwoConj`
-
-Define `negTwoConj` as the `Q`-algebra automorphism of `NegTwoField` induced by the star-ring automorphism. The proof that it fixes scalars is by extensionality and simplification.
-
----
-
-## D42. `GlobalTheory.Mem.Chr.negTwo_roots`
-
-Let `x` be an element of `NegTwoField`. Suppose there exists a positive natural number `m` such that `x^m=1`. Then
-
 $$
-x=1 \quad\text{or}\quad x=-1.
+\chi_D:D\longrightarrow \mathbb C^\times;
 $$
 
-The proof shows that `x` and its conjugate are algebraic integers, hence their trace is an algebraic integer and, since the ring of integers is integrally closed, the trace is an integer `t`. The norm of `x` is `1`. Writing `x` in the quadratic algebra gives
+<!-- lean: GlobalTheory.Mem.Chr.DtPack.UO -->
+- a subgroup $U_O\subseteq D$ on which $\chi_D$ is trivial;
+<!-- lean: GlobalTheory.Mem.Chr.DtPack.e1Dt -->
+- a homomorphism
+  
 
 $$
-(t:\mathbb Q)^2+8(\operatorname{im} x)^2=4.
+e_1:E^1\longrightarrow D;
 $$
-
-Thus `t` is an integer with `t^2 ≤ 4`, so `t ∈ {-2,-1,0,1,2}`. The values `-1`, `0`, and `1` are excluded because they would make `6` or `2` a rational square. The remaining values force the imaginary part to be zero and the real part to be `-1` or `1`, giving the two conclusions.
 
----
+- the restriction formula
+  
 
-## D43. `GlobalTheory.Mem.Chr.cmData_negTwo`
-
-The data
-
 $$
-\mathrm{CMData}(\mathbb Q,\ \mathrm{negTwoConj},\ (w\mapsto w.\mathrm{embedding}))
+\chi_D(e_1(z))=\prod_{\tau\in\Psi}\operatorname{emb}_\tau(z)^{-1}
 $$
-
-holds, where `w` ranges over infinite places of `NegTwoField`. The fields are verified as follows. The base field `Q` is totally real. Every infinite place of `NegTwoField` is complex: if a place were real, applying its real embedding to `ω^2=-2` would make a real square equal to `-2`, impossible. The degree over `Q` is `2`. The automorphism `negTwoConj` is not the identity because it changes the imaginary part of `ω`. Finally, the map from infinite places to infinite places induced by the embeddings is bijective, in fact the identity on infinite places.
-
----
 
-## D44. `GlobalTheory.Mem.Chr.mem_KD_of_congG`
+  for every unitary $z\in E^1$;
+<!-- lean: GlobalTheory.Mem.Chr.DtPack.relDet -->
+- relative determinant maps
+  
 
-Let `R` and `H` be as above, and let `a` be an idele of `H.E`. If `a ∈ congG H`, then
-
 $$
-a\in \mathrm{KD}\,H.
+\operatorname{relDet}_N:\operatorname{SDLat}(E,N)\times \operatorname{SDLat}(E,N)\longrightarrow D/U_O
 $$
-
-The proof uses that `KD H` is generated by a union containing `congG H`, so the left inclusion into the union followed by the subgroup closure gives membership.
-
----
 
-## D45. `GlobalTheory.Mem.Chr.locF_mem_KD`
+  for every $N$, where $\operatorname{SDLat}(E,N)$ denotes the set of self-dual $\mathcal O_E$-lattices in $E^N$;
+- the identities
+  
 
-Let `R` and `H` be as above. For every finite place `v` of `H.F` and every unit `k` of `H.F`,
-
 $$
-\operatorname{locF}_{H.F}(v,k)\in \mathrm{KD}\,H.
+\operatorname{relDet}_N(L,L)=1,
 $$
-
-The proof uses the right inclusion into the generating union, with witnesses `v` and `k`.
-
----
-
-## D46. `GlobalTheory.Mem.Chr.tildeD_mk`
 
-Let `χ : HChar H.E` be a Hecke character. Suppose
+  
 
 $$
-\mathrm{KD}\,H \le \ker(\chi\circ \operatorname{finPartI}_{H.E}),
+\operatorname{relDet}_N(L,L')\operatorname{relDet}_N(L',L'')
+  =
+  \operatorname{relDet}_N(L,L''),
 $$
 
-where we write `χ` for its underlying idele character. Then for every idele `a` of `H.E`,
+  and, for a unitary matrix $\gamma$ with $L'=\gamma L$,
+  
 
 $$
-\widetilde D(\chi)(\text{class of }a)
-=
-\chi(\operatorname{finPartI}_{H.E}(a)).
+\operatorname{relDet}_N(L,L')=[e_1(\det\gamma)].
 $$
 
-The proof unfolds `widetilde D`, takes the positive branch of the conditional using the hypothesis, and then uses reflexivity.
+Here a self-dual lattice is a finitely generated $\mathcal O_E$-submodule of $E^N$ which spans $E^N$ over $E$ and is self-dual for the standard Hermitian form: an element $y$ lies in the lattice exactly when its Hermitian pairing with every lattice element lies in $\mathcal O_E$.
 
----
+From a determinant packet one obtains the underlying group $D$, its commutative group structure, the sequence $\mu_j$, the character $\chi_D$, the subgroup $U_O$, the map $e_1$, and the relative determinant maps $\operatorname{relDet}_N$. The packet axioms give:
 
-## D47. `GlobalTheory.Mem.Chr.muTilT_succ`
+<!-- lean: GlobalTheory.Mem.Chr.DtPack.chiD_UO -->
+- $\chi_D$ is trivial on $U_O$;
+<!-- lean: GlobalTheory.Mem.Chr.DtPack.rest_detCharacter_on_unitary_eq -->
+- the restriction formula on unitary elements;
+<!-- lean: GlobalTheory.Mem.Chr.DtPack.relDet_self -->
+- $\operatorname{relDet}_N(L,L)=1$;
+<!-- lean: GlobalTheory.Mem.Chr.DtPack.relDet_mul -->
+- the cocycle identity
+  
 
-Let `mu : Fin R.m → HChar H.E` and `j : Fin R.m`. Then
-
 $$
-\operatorname{muTilT}(mu,j.1+1)
-=
-\widetilde D(\mu(j)).
+\operatorname{relDet}_N(L,L')\operatorname{relDet}_N(L',L'')
+  =
+  \operatorname{relDet}_N(L,L'');
 $$
-
-The proof unfolds `muTilT`; the inequality conditions `1 ≤ j.1+1` and `j.1+1 ≤ R.m` hold automatically from the finite index, so the positive branch applies and the equality is reflexive.
-
----
 
-## D48. `GlobalTheory.Mem.Chr.mem_UOT`
+<!-- lean: GlobalTheory.Mem.Chr.DtPack.relDet_smul -->
+- if $L'=\gamma L$ for a unitary matrix $\gamma$, then
+  
 
-For an element `x` of `DtT H`, one has
-
 $$
-x\in \mathrm{UOT}\,H
-\iff
-\exists a : \mathrm{Ideles}\,H.E,\ 
-\bigl(\forall v,\ \operatorname{Valued.v}((a)_2(v))=1\bigr)
-\land
-(\text{class of }a)=x.
+\operatorname{relDet}_N(L,L')
+  =
+  [e_1(\det\gamma)].
 $$
-
-The proof is definitional.
 
----
+## 14. The example $\mathbb Q(\sqrt{-2})$
 
-## D49. `GlobalTheory.Mem.Chr.isRationalUnitaryDeterminantMap_rationalUnitaryToDeterminants`
+<!-- lean: GlobalTheory.Mem.Chr.NegTwoField -->
+Let $K=\mathbb Q(\omega)$ with $\omega^2=-2$.
 
-Let `R` and `H` be as above. Suppose there exists a homomorphism `f` satisfying `IsRationalUnitaryDeterminantMap H f`. Then the chosen map `e1T H` also satisfies `IsRationalUnitaryDeterminantMap H (e1T H)`. The proof unfolds `e1T`, takes the positive branch of the conditional using the existence hypothesis, and applies the specification of the chosen witness.
+<!-- lean: GlobalTheory.Mem.Chr.negTwoFact -->
+The rational number $-2$ is not a square in $\mathbb Q$: if $r^2=-2$ with $r\in\mathbb Q$, then $r^2\ge 0$, contradiction.
 
----
+<!-- lean: GlobalTheory.Mem.Chr.negTwoNumberField -->
+Thus the quadratic algebra $\mathbb Q(\sqrt{-2})$ is a number field.
 
-## D50. `GlobalTheory.Mem.Chr.relDetT_self`
+<!-- lean: GlobalTheory.Mem.Chr.negTwoConj -->
+Let $c$ be the nontrivial conjugation, sending $\omega$ to $-\omega$. It is an automorphism over $\mathbb Q$.
 
-Let `R`, `H`, a natural number `N`, and a submodule `M` of `(Fin N → H.E)` over `O H.E` be given. Then
+<!-- lean: GlobalTheory.Mem.Chr.negTwo_roots -->
+Every root of unity in $K$ is equal to $1$ or $-1$. Indeed, suppose $x^m=1$ with $m>0$. Write $x=a+b\omega$. Then $x$ is integral over $\mathbb Z$, and so is its conjugate $\overline{x}$. Hence the trace $t=x+\overline{x}=2a$ is an integer. The norm is $N(x)=x\overline{x}=a^2+2b^2\ge 0$. Since $x^m=1$ with $m>0$, one has $N(x)^m=1$, and nonnegativity of $N(x)$ forces $N(x)=1$. Writing $a=t/2$, the norm equation becomes
 
 $$
-\operatorname{relDetT}_H(N,M,M)=1.
+t^2+8b^2=4.
 $$
-
-The proof unfolds `relDetT`; the exponent difference is zero, the product is trivial, and the quotient class of `1` is `1`.
-
----
 
-## D51. `GlobalTheory.Mem.Chr.isTwist_one`
+Thus $t\in\{-2,-1,0,1,2\}$. The cases $t=0$ and $t=\pm1$ would force $b^2=1/2$ or $3/8$, impossible in $\mathbb Q$; equivalently, they would make $2$ or $6$ a rational square. Therefore $t=\pm2$, which gives $b=0$ and $x=\pm1$.
 
-Let `R` and `H` be as above, and let `S` be a set of natural numbers. The trivial Hecke character satisfies
+<!-- lean: GlobalTheory.Mem.Chr.cmData_negTwo -->
+The field $K$ is totally complex: an embedding $K\to\mathbb R$ would send $\omega$ to a real number $r$ with $r^2=-2$, impossible. The extension $K/\mathbb Q$ has degree $2$, the conjugation $c$ is nontrivial, and the infinite places of $K$ are in bijection with the embeddings used in the CM data. Hence
 
 $$
-\operatorname{IsTwist}_H(S,1).
+(\mathbb Q,K,c,\ w\mapsto \operatorname{emb}_w)
 $$
 
-The proof verifies the four conditions. The trivial character has finite order, witnessed by `n=1`. It is trivial on `H.F` by the corresponding property of the trivial class function. It is tame at every finite place by reflexivity. Finally, it is unramified at every finite place, so the implication “if not unramified at `v`, then …” is vacuously true.
+(where $w$ ranges over the infinite places of $K$ and $\operatorname{emb}_w:K\hookrightarrow\mathbb C$ is the associated embedding) is CM data over $\mathbb Q$. This gives the explicit CM example $\mathbb Q(\sqrt{-2})$ with its conjugation and its archimedean embeddings.

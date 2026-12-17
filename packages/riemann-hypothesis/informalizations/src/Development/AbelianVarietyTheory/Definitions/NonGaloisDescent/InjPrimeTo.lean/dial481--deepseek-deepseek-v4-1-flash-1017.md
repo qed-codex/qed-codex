@@ -1,716 +1,334 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Definitions/NonGaloisDescent/InjPrimeTo.lean"
-declarations: ["GlobalTheory.TypeLeaf.SerLoc", "GlobalTheory.TypeLeaf.TameOcc", "GlobalTheory.TypeLeaf.redF", "GlobalTheory.TypeLeaf.InjPrimeTo", "GlobalTheory.TypeLeaf.labSig", "GlobalTheory.TypeLeaf.FullLab", "GlobalTheory.TypeLeaf.WildOne", "GlobalTheory.TypeLeaf.PointPar", "GlobalTheory.TypeLeaf.RedVia", "GlobalTheory.TypeLeaf.IotaLoc", "GlobalTheory.TypeLeaf.RowModel", "GlobalTheory.TypeLeaf.TwistInv", "GlobalTheory.TypeLeaf.CharLaws", "GlobalTheory.TypeLeaf.MultOne", "GlobalTheory.TypeLeaf.GoodBase"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "a3a421802a7af857bc407f3f5d8de3176d83c2e2d1ae79f175c3fc68227c3f5c", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 20, "undecided": 5, "verified": 15, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a `noncomputable section` in the namespace `GlobalTheory.TypeLeaf`. It opens the namespaces `Formalism.BasicNotions`, `Formalism.MainNotions`, `Formalism.MainNotions.N`, `Formalism.MainNotions.ArithmeticCylinders`, `Formalism.ConjugateSelfDual`, `ReciprocityTheory.Gal`, `Polynomial`, `NumberField`, and `IsDedekindDomain`.
+**Overview.** This module is a definitional interface rather than a theorem module. Its central object is a Type-Leaf datum $\mathcal D$, and its central idea is to isolate a list of local-global compatibility conditions that compare automorphic local data, Galois representations, label polynomials, reduction maps, and Frobenius elements. The principal conditions are local separation, tame occurrence and tame summation, wild triviality, realization away from a prime, density of Frobenius elements, point parametrization, reduction and local-embedding compatibility, row modeling, inverse twisting, character laws, multiplicity one, and a goodness condition on base formal types.
 
-Every declaration below lives in `GlobalTheory.TypeLeaf`. Except for D4, each declaration has an explicit parameter `D : D7`; `D7` is the reference structure, living in `Type 1`. The fields used below, such as `D.R`, `D.host`, `D.what₂`, `D.nd`, `D.naut`, and `D.ntypes`, have the meanings given in the reference material. No additional ambient variables or hypotheses are introduced. Since the section is noncomputable, all declarations are noncomputable.
-
-Notation used below includes the reference abbreviations: `G F Ω` is the group of `F`-algebra automorphisms of `Ω`; `Qbar l` is the algebraic closure of `ℚ_[l]`; `Fbar g` is the algebraic closure of `ZMod g`; `Fb p hp` is `Fbar p` with the prime proof `hp`; `PlE H` is `HeightOneSpectrum (𝓞 H.E)`; and `Part CG` has fields `a : ℕ`, `π : CG a`, `d : ℕ`.
-
-There are no theorem or instance declarations among D1–D20; D3 and D5 are abbreviations, and the rest are definitions.
-
-## D1. `GlobalTheory.TypeLeaf.SerLoc`
-
-Parameters: explicit `D : D7`. No additional assumptions.
-
-`SerLoc D` is the proposition:
+**Ambient data and notation.** Let $\mathcal D$ be a Type-Leaf datum. It contains a base number field $E$, an extension field $\Omega$ with an $E$-algebra structure, and the group
 
 $$
-\forall i : D.nd.Loc,\ \forall \sigma' : D.ntypes.Par,\ \forall k : \mathrm{Fin}\,2,\ 
-\forall v : D.nd.PlG\,k,\ \forall f : (\mathrm{ZMod}\,(D.host.g\,k))[X],
+\Gamma_{\mathcal D}=\operatorname{Aut}_E(\Omega).
 $$
 
-$$
-\forall F \in D.ntypes.MtPar\,(D.nd.mu\,i)\,(D.nd.j\,i)\,\sigma',
-$$
+It has a rank $r$. For each component index $k\in\{0,1\}$ there is a prime $g_k$ and a type $\mathcal P_k$ of global places; for $v\in\mathcal P_k$ we write $\operatorname{pl}_{k,v}$ for the associated finite place of $E$. For each local index $i\in I$ there is a local ring $O_i$, a prime $l_i$, and a row place $\omega_i$ whose residue characteristic is identified with $l_i$. We write $\operatorname{res}_i:O_i\to \operatorname{Res}_i$ for the residue map and
 
 $$
-D.ntypes.onMt\,(D.nd.mu\,i)\,(D.nd.j\,i)\,
-\bigl(\mathrm{atPlace}\,D\,k\,v\,(D.ntypes.eSer\,k\,f)\bigr)\,F \ne 0
-\ \longrightarrow\
-f = D.ntypes.labPar\,k\,\sigma'\,v .
+\beta_i:\operatorname{Res}_i\longrightarrow \overline{\mathbb F}_{l_i}
 $$
 
-Here `atPlace` is `Formalism.MainNotions.ArithmeticCylinders.atPlace`, and `onMt` is the action of a monoid-algebra element on `MtPar`.
+for the chosen coefficient map into an algebraic closure of the finite field with $l_i$ elements. For a prime $p$, $\overline{\mathbb F}_p$ denotes the algebraic closure of $\mathbb F_p$, and $\mathbb Q_p^{\mathrm{alg}}$ denotes the algebraic closure of $\mathbb Q_p$.
 
-## D2. `GlobalTheory.TypeLeaf.TameOcc`
+For a polynomial $f$ over a finite field, $\operatorname{roots}(f)$ denotes its multiset of roots in the algebraic closure. For an element $x$ of finite order $\ell^e m$ (with $\gcd(\ell,m)=1$) in a monoid and a prime $\ell$, $\operatorname{primeToPart}_\ell(x) = x^{\ell^e c}$ (where $c\in\{0,\dots,m-1\}$ satisfies $\ell^e c\equiv 1\pmod m$) denotes the prime-to-$\ell$ component of $x$; equivalently, it is the unique power $y$ of $x$ of order $m$ such that $x = zy$ for some power $z$ of $x$ of $\ell$-power order. We use $t_{k,v}\in\Gamma_{\mathcal D}$ for the distinguished Galois element attached to $k,v$, and $\gamma_{i,w}\in\Gamma_{\mathcal D}$ for the element attached to a local index $i$ and a finite place $w$ of $E$. The notation $\operatorname{lab}_k(\sigma,v)$ denotes the label polynomial of a formal type $\sigma$ at $k,v$, and $\mathrm{lpDim}$ denotes the dimension of a local packet.
 
-Parameters: explicit `D : D7`. No additional assumptions.
+A formal type $\sigma$ is called cuspidal when its branch-cycle multiset is $\{(r,1)\}$. It is called a good row when, for every $k$, the label polynomial $\operatorname{lab}_k(\sigma)$ together with the twist character at $k$ and its inverse satisfy the goodness condition at rank $r$ and residue characteristic $g_k$. For a local index $i$ and formal type $\sigma$, $\operatorname{isot}(j_i,\sigma)$ is the submodule of the complex module $M_{j_i}$ attached to $\sigma$; the condition $\operatorname{isot}(j_i,\sigma)\neq 0$ means that this local component is nonzero.
 
-`TameOcc D` is the proposition: for every
-
-$$
-\sigma : D.what₂.FT,\quad k : \mathrm{Fin}\,2,\quad v : D.nd.PlG\,k,
-$$
-
-if `D.ntypes.cuspidal σ` holds and
+For a valuation subring $A$ of $\Omega$, $\operatorname{Ine}(A)$ denotes the inertia subgroup of $\Gamma_{\mathcal D}$ at $A$. The associated residue-trivial set is
 
 $$
-\mathrm{TameGen}\,D.nd\,(D.nd.plOm.1\,(D.naut.plGw\,k\,v))\,(D.ntypes.tg\,k\,v)
+\operatorname{wildSet}(A)=\left\{\,s\in\Gamma_{\mathcal D}:\ 
+v_A\!\left(\frac{s(y)}{y}-1\right)<1
+\text{ for every }y\in\Omega^\times
+\right\}.
 $$
 
-holds, then for every `i : D.nd.Loc`, assuming
+For $A$ at a finite place $w_{k,v}$ and $\gamma=t_{k,v}$, the condition $\operatorname{TameGen}(A,\gamma)$ means that $\operatorname{Ine}(A)$ is contained in the closure of the subgroup generated by $\gamma$ and $\operatorname{wildSet}(A)$.
+
+<!-- lean: GlobalTheory.TypeLeaf.InjPrimeTo -->
+**Prime-to-$\ell$ injectivity.** Let $M$ be a monoid with zero, let $N$ be a monoid, let $\ell$ be a natural number, and let $\vartheta:M\to N$ be a monoid homomorphism. We say that $\vartheta$ is injective prime to $\ell$ if for all nonzero $x,y\in M$ whose orders are both prime to $\ell$, the equality $\vartheta(x)=\vartheta(y)$ implies $x=y$. This is the condition *InjPrimeTo*.
+
+<!-- lean: GlobalTheory.TypeLeaf.redF -->
+**Reduction of a representation.** Fix a local index $i$ and a representation
 
 $$
-D.nd.l\,i \ne D.host.g\,k,\qquad
-D.what₂.isot\,(D.nd.j\,i)\,\sigma \ne \bot,\qquad
-D.nd.goodRow\,\sigma,
+\rho:\Gamma_{\mathcal D}\longrightarrow \operatorname{GL}_r(O_i).
 $$
 
-and using the prime facts for `D.host.g k` and for `D.what₂.places.resChar (D.nd.w i)`, the following two assertions hold:
+Composing $\rho$ with the entrywise coefficient map induced by $\beta_i\circ \operatorname{res}_i$ gives a representation
 
 $$
-\operatorname{charpoly}\!\left(
-\bigl(D.ntypes.rbar\,\sigma\,(D.nd.w\,i)\,(D.ntypes.tg\,k\,v)\bigr)
-: GL(\mathrm{Fin}\,D.R.r,\, \mathrm{Fb}\,(D.what₂.places.resChar\,(D.nd.w\,i)))
+\rho^{\mathrm{red}}_i:\Gamma_{\mathcal D}\longrightarrow
+\operatorname{GL}_r\!\left(\overline{\mathbb F}_{l_i}\right),
+\qquad
+\rho^{\mathrm{red}}_i(g)=\beta_i\!\left(\operatorname{res}_i(\rho(g))\right).
+$$
+
+This is *redF*.
+
+<!-- lean: GlobalTheory.TypeLeaf.labSig -->
+**Label polynomials for signatures.** A part is a triple $(a,\pi,d)$ with $\pi$ an automorphic parameter of level $a$. For a list $\Sigma$ of parts, $k\in\{0,1\}$, and $v\in\mathcal P_k$, let
+
+$$
+L_{\Sigma,k,v}=\operatorname{isoLoc}(\Sigma,\operatorname{pl}_{k,v})
+$$
+
+be the local packet obtained by summing the local contributions of the parts of $\Sigma$ at $\operatorname{pl}_{k,v}$. Applying the local polynomial construction $\operatorname{items}_2(k,\operatorname{pl}_{k,v},\cdot)$ gives a polynomial
+
+$$
+\ell_{k,v}(\Sigma)\in \mathbb F_{g_k}[X],
+$$
+
+called the label polynomial of $\Sigma$ at $k,v$. This is *labSig*.
+
+<!-- lean: GlobalTheory.TypeLeaf.FullLab -->
+We say that $\Sigma$ has full labels, written *FullLab*, if for every $k,v$,
+
+$$
+\deg \ell_{k,v}(\Sigma)=\mathrm{lpDim}\!\left(L_{\Sigma,k,v}\right).
+$$
+
+Thus the label polynomial has degree equal to the dimension of the corresponding local packet.
+
+<!-- lean: GlobalTheory.TypeLeaf.SerLoc -->
+**Local separation.** The condition *SerLoc* says that local labels separate the action of the local Hecke algebra. More precisely, for every local index $i$, every automorphic parameter $\sigma'$, every $k$, every $v\in\mathcal P_k$, and every polynomial $f\in\mathbb F_{g_k}[X]$, one has the following implication. If $F$ lies in the parameter subspace $\operatorname{MtPar}(\mu_i,j_i,\sigma')$ and the local Hecke operator
+
+$$
+\operatorname{onMt}(\mu_i,j_i)\!\left(
+\operatorname{atPlace}\!\left(k,v,\operatorname{eSer}(k,f)\right)
 \right)
 $$
 
+does not annihilate $F$, then necessarily
+
 $$
+f=\operatorname{lab}_k(\sigma',v).
+$$
+
+Here $\operatorname{eSer}(k,f)$ is the local group-algebra element attached to $f$, $\operatorname{atPlace}(k,v,\cdot)$ places it at the component $(k,v)$, and $\operatorname{onMt}(\mu_i,j_i,\cdot)$ is the resulting endomorphism of the complex module $M_{\mu_i,j_i}$.
+
+<!-- lean: GlobalTheory.TypeLeaf.TameFixed -->
+**Tame fixed data.** Fix a local index $i$, a signature $\Sigma$, a representation
+
+$$
+\rho:\Gamma_{\mathcal D}\to \operatorname{GL}_r(O_i),
+$$
+
+and $k\in\{0,1\}$. The condition *TameFixed* says that for every $v\in\mathcal P_k$ there exist a monoid homomorphism
+
+$$
+\vartheta:\overline{\mathbb F}_{g_k}\longrightarrow \overline{\mathbb F}_{l_i}
+$$
+
+injective prime to $l_i$ and an element $\varphi\in\Gamma_{\mathcal D}$ such that
+
+$$
+\operatorname{charpoly}\!\left(\rho^{\mathrm{red}}_i(t_{k,v})\right)
 =
-\prod_{x \in \operatorname{rootsBar}(D.nd.lab\,k\,\sigma\,v)}
-\left(
-X - C\!\left(
-D.ntypes.iota\,k\,v\,(D.nd.w\,i)
-\left(
-\operatorname{primeToPart}\,(D.what₂.places.resChar\,(D.nd.w\,i))\,x
-\right)
-\right)
-\right),
-$$
-
-and there exists
-
-$$
-\varphi : G(D.host.E, D.nd.Om)
-$$
-
-such that
-
-$$
-D.ntypes.rbar\,\sigma\,(D.nd.w\,i)\,
-(\varphi * D.ntypes.tg\,k\,v * \varphi^{-1})
-=
-\bigl(D.ntypes.rbar\,\sigma\,(D.nd.w\,i)\,(D.ntypes.tg\,k\,v)\bigr)^{D.host.g\,k}.
-$$
-
-## D3. `GlobalTheory.TypeLeaf.redF`
-
-This is an abbreviation.
-
-Parameters: explicit `D : D7`, explicit `i : D.nd.Loc`, and explicit
-
-$$
-\rho : G(D.host.E, D.nd.Om) \to^{*} GL(\mathrm{Fin}\,D.R.r, D.nd.O\,i).
-$$
-
-No additional assumptions.
-
-The abbreviation returns a monoid homomorphism
-
-$$
-G(D.host.E, D.nd.Om) \to^{*} GL(\mathrm{Fin}\,D.R.r, \mathrm{Fbar}\,(D.nd.l\,i)).
-$$
-
-It is defined by applying `Formalism.MainNotions.N.mapRep` along the ring homomorphism
-
-$$
-D.naut.kFbar\,i \circ \mathrm{residue}_{D.nd.O\,i}
-$$
-
-to the matrix representation $\rho$. Thus, at each group element, it is the representation obtained from $\rho$ by reducing matrix entries from `D.nd.O i` to its residue field and then mapping into `Fbar (D.nd.l i)`.
-
-## D4. `GlobalTheory.TypeLeaf.InjPrimeTo`
-
-Parameters:
-- implicit types `A B : Type`;
-- implicit assumptions `[MonoidWithZero A]` and `[Monoid B]`;
-- explicit `l : ℕ`;
-- explicit `ι : A →* B`.
-
-`InjPrimeTo l ι` is the proposition:
-
-$$
-\forall x,y : A,\quad
-x \ne 0 \to y \ne 0 \to
-(\operatorname{orderOf} x).\mathrm{Coprime}\,l \to
-(\operatorname{orderOf} y).\mathrm{Coprime}\,l \to
-\iota x = \iota y \to x = y.
-$$
-
-Thus $\iota$ is injective on the nonzero elements whose order is prime to $l$.
-
-## D5. `GlobalTheory.TypeLeaf.labSig`
-
-This is an abbreviation.
-
-Parameters: explicit `D : D7`, explicit `Sig : List (Part D.naut.CG)`, explicit `k : Fin 2`, explicit `v : D.nd.PlG k`. No additional assumptions.
-
-It returns the polynomial over `(ZMod (D.host.g k))[X]`
-
-$$
-D.naut.items_2\,k\,(D.naut.plGw\,k\,v)\,
-\bigl(\mathrm{isoLoc}\,D.nd\,D.naut\,Sig\,(D.naut.plGw\,k\,v)\bigr).
-$$
-
-## D6. `GlobalTheory.TypeLeaf.TameFixed`
-
-Parameters: explicit `D : D7`, explicit `i : D.nd.Loc`, explicit `Sig : List (Part D.naut.CG)`, explicit
-
-$$
-\rho : G(D.host.E, D.nd.Om) \to^{*} GL(\mathrm{Fin}\,D.R.r, D.nd.O\,i),
-$$
-
-explicit `k : Fin 2`. No additional assumptions beyond the prime fact for `D.host.g k`.
-
-`TameFixed D i Sig ρ k` is the proposition: for every `v : D.nd.PlG k`, there exists a ring homomorphism
-
-$$
-\iota : \mathrm{Fb}\,(D.host.g\,k) \to^{*} \mathrm{Fbar}\,(D.nd.l\,i)
-$$
-
-such that
-
-$$
-\mathrm{InjPrimeTo}\,(D.nd.l\,i)\,\iota
-$$
-
-holds, and
-
-$$
-\operatorname{charpoly}\!\left(
-\bigl(\mathrm{redF}\,D\,i\,\rho\,(D.ntypes.tg\,k\,v)\bigr)
-: GL(\mathrm{Fin}\,D.R.r,\, \mathrm{Fbar}\,(D.nd.l\,i))
-\right)
-$$
-
-$$
-=
-\prod_{x \in \operatorname{rootsBar}(\mathrm{labSig}\,D\,Sig\,k\,v)}
-\left(
-X - C\!\left(
-\iota\left(
-\operatorname{primeToPart}\,(D.nd.l\,i)\,x
-\right)
-\right)
-\right),
-$$
-
-and there exists
-
-$$
-\varphi : G(D.host.E, D.nd.Om)
-$$
-
-such that
-
-$$
-\mathrm{redF}\,D\,i\,\rho\,
-(\varphi * D.ntypes.tg\,k\,v * \varphi^{-1})
-=
-\bigl(\mathrm{redF}\,D\,i\,\rho\,(D.ntypes.tg\,k\,v)\bigr)^{D.host.g\,k}.
-$$
-
-## D7. `GlobalTheory.TypeLeaf.TameAnyAt`
-
-Parameters: explicit `D : D7`, explicit `i : D.nd.Loc`, explicit `Sig : List (Part D.naut.CG)`, explicit
-
-$$
-\rho : G(D.host.E, D.nd.Om) \to^{*} GL(\mathrm{Fin}\,D.R.r, D.nd.O\,i),
-$$
-
-explicit `k : Fin 2`, explicit `w : PlE D.host`. No additional assumptions beyond the prime fact for `D.host.g k`.
-
-`TameAnyAt D i Sig ρ k w` is the proposition: there exist
-
-$$
-v : D.nd.PlG\,k,\quad j : \mathrm{Fin}\,D.R.m,\quad
-\iota : \mathrm{Fb}\,(D.host.g\,k) \to^{*} \mathrm{Fbar}\,(D.nd.l\,i),\quad
-e_1,e_2 : \mathbb Z
-$$
-
-such that
-
-$$
-(e_1=1 \lor e_1=-1),\qquad (e_2=1 \lor e_2=-1),\qquad
-\mathrm{InjPrimeTo}\,(D.nd.l\,i)\,\iota,
+\prod_{x\in\operatorname{roots}(\ell_{k,v}(\Sigma))}
+\left(X-\vartheta\!\left(\operatorname{primeToPart}_{l_i}(x)\right)\right),
 $$
 
 and
 
 $$
-\operatorname{charpoly}\!\left(
-\bigl(\mathrm{redF}\,D\,i\,\rho\,(D.nd.gam0\,i\,w)\bigr)
-: GL(\mathrm{Fin}\,D.R.r,\, \mathrm{Fbar}\,(D.nd.l\,i))
+\rho^{\mathrm{red}}_i\!\left(\varphi t_{k,v}\varphi^{-1}\right)
+=
+\rho^{\mathrm{red}}_i(t_{k,v})^{g_k}.
+$$
+
+The first identity identifies the characteristic polynomial of the reduced representation at the distinguished element $t_{k,v}$ with the product over the label roots, after applying $\vartheta$ to the prime-to-$l_i$ parts. The second says that a conjugate of $t_{k,v}$ maps to the $g_k$-th power of its image.
+
+<!-- lean: GlobalTheory.TypeLeaf.TameAnyAt -->
+**Tame anywhere.** Fix $i,\Sigma,\rho,k$ and a finite place $w$ of $E$. The condition *TameAnyAt* says that there exist $v\in\mathcal P_k$, $j\in\{0,\dots,m-1\}$ (where $m$ is the character-count rank parameter of $\mathcal D$), a monoid homomorphism
+
+$$
+\vartheta:\overline{\mathbb F}_{g_k}\longrightarrow \overline{\mathbb F}_{l_i}
+$$
+
+injective prime to $l_i$, and signs $\epsilon_1,\epsilon_2\in\{1,-1\}$ such that
+
+$$
+\operatorname{charpoly}\!\left(\rho^{\mathrm{red}}_i(\gamma_{i,w})\right)
+=
+\prod_{x\in\operatorname{roots}(\ell_{k,v}(\Sigma))}
+\left(X-\vartheta\!\left(\operatorname{primeToPart}_{l_i}(x)\right)^{\epsilon_1}\right),
+$$
+
+and
+
+$$
+\beta_i\!\left(\operatorname{res}_i(\chi_{i,1}(\gamma_{i,w}))\right)
+=
+\vartheta\!\left(
+\operatorname{primeToPart}_{l_i}\!\left(
+\operatorname{algebraMap}_{\mathbb F_{g_k}}\!\left(\chi^T_{k,v,j}\right)
 \right)
+\right)^{\epsilon_2}.
 $$
 
+Here $\chi_{i,1}$ is the first component of the character at the local index $i$, and $\chi^T_{k,v,j}$ is the twist character value at $k,v,j$. Thus the characteristic polynomial at $\gamma_{i,w}$ is again controlled by the label roots, up to a sign, and the first character component is matched with a prime-to-$l_i$ twist character value, again up to a sign.
+
+<!-- lean: GlobalTheory.TypeLeaf.TameOcc -->
+**Tame occurrence.** The condition *TameOcc* compares the automorphic representation attached to a cuspidal formal type $\sigma$ with the label data. It says that for every cuspidal $\sigma$, every $k$, and every $v\in\mathcal P_k$, if the distinguished element $t_{k,v}$ is a tame generator at the finite place $\operatorname{pl}_{k,v}$, then for every local index $i$ with $l_i\neq g_k$, with $\operatorname{isot}(j_i,\sigma)\neq 0$, and with $\sigma$ a good row, the following two statements hold. First, the characteristic polynomial of the representation $R_{\sigma,\omega_i}$ evaluated at $t_{k,v}$ equals
+
 $$
+\prod_{x\in\operatorname{roots}(\operatorname{lab}_k(\sigma,v))}
+\left(X-\iota_{k,v,\omega_i}\!\left(\operatorname{primeToPart}_{l_i}(x)\right)\right),
+$$
+
+where $\iota_{k,v,\omega_i}:\overline{\mathbb F}_{g_k}\to\overline{\mathbb F}_{l_i}$ is the local comparison map. Second, there exists $\varphi\in\Gamma_{\mathcal D}$ such that
+
+$$
+R_{\sigma,\omega_i}\!\left(\varphi t_{k,v}\varphi^{-1}\right)
 =
-\prod_{x \in \operatorname{rootsBar}(\mathrm{labSig}\,D\,Sig\,k\,v)}
-\left(
-X - C\!\left(
-\iota\left(
-\operatorname{primeToPart}\,(D.nd.l\,i)\,x
-\right)^{e_1}
-\right)
-\right),
+R_{\sigma,\omega_i}(t_{k,v})^{g_k}.
+$$
+
+The hypotheses $l_i\neq g_k$, $\operatorname{isot}(j_i,\sigma)\neq 0$, and good-rowness are essential parts of the statement.
+
+<!-- lean: GlobalTheory.TypeLeaf.TameSum -->
+**Tame summation.** The condition *TameSum* packages the tame fixed and tame anywhere statements for representations of cuspidal signatures. Let $i$ be a local index and $\Sigma$ a signature. Assume that $\Sigma$ admits a parameter $x$ at $i$ in the sense of the imported predicate $\operatorname{HasParamX}(i,x,\Sigma)$, that $\Sigma$ has full labels, and that $\Sigma$ is a cuspidal one-part signature, i.e.
+
+$$
+\Sigma=\bigl[(r,\pi,1)\bigr]
+$$
+
+for some automorphic parameter $\pi$ of level $r$; this is *IsCuspIso*. Let
+
+$$
+\rho:\Gamma_{\mathcal D}\to \operatorname{GL}_r(O_i)
+$$
+
+be a representation of $\Sigma$ in the sense of the imported predicate $\operatorname{IsRepOfSig}$. This means that $\rho$ is continuous, becomes semisimple after extending scalars to the fraction field of $O_i$, and at all but finitely many finite places $w$, for every valuation subring $B\subseteq\Omega$ lying over $w$ and every Frobenius $\sigma$ at $B$, the characteristic polynomial of $\rho(\sigma)$ after applying the complex embedding $\operatorname{emb}_i$ agrees with the Galois polynomial of the twisted local packet $\operatorname{isoLoc}(\Sigma,w)$ twisted by $(1-r)/2$. Then for every $k$ with $l_i\neq g_k$, *TameFixed* holds, and for every finite place $w$ over $g_k$ satisfying the tame-generator condition at $w$, *TameAnyAt* holds.
+
+<!-- lean: GlobalTheory.TypeLeaf.WildOne -->
+**Wild triviality.** The condition *WildOne* says that on a full-dimensional local packet, inertia elements in the residue-trivial set act trivially. More precisely, for every $k$, every $v\in\mathcal P_k$, and every local packet $L\in \operatorname{LP}(\operatorname{pl}_{k,v})$, if
+
+$$
+\deg \operatorname{items}_2(k,\operatorname{pl}_{k,v},L)=\mathrm{lpDim}(L),
+$$
+
+then for every $s\in\operatorname{Ine}(A)$ with $s\in\operatorname{wildSet}(A)$, where $A$ is the valuation subring at $\operatorname{pl}_{k,v}$, one has
+
+$$
+\operatorname{inePol}(L,s)=(X-1)^{\mathrm{lpDim}(L)}.
+$$
+
+Thus the inertia polynomial of such an element is the trivial characteristic polynomial of the correct dimension.
+
+<!-- lean: GlobalTheory.TypeLeaf.GalAway -->
+**Realization away from a prime.** The condition *GalAway* says that conjugate self-dual, regular algebraic automorphic parameters have $l_i$-adic Galois realizations away from $l_i$. For every local index $i$, every $a\ge 1$, and every parameter $\pi$ of level $a$ that is conjugate self-dual and regular algebraic, there exists a continuous representation
+
+$$
+r:\Gamma_{\mathcal D}\longrightarrow \operatorname{GL}_a\!\left(\mathbb Q_{l_i}^{\mathrm{alg}}\right)
+$$
+
+such that for every finite place $w$ of $E$ not dividing $l_i$,
+
+$$
+\operatorname{wdOf}(i,r,w)
+=
+\operatorname{lpTw}\!\left(
+\operatorname{locG}(\pi,w),
+\frac{1-a}{2}
+\right).
+$$
+
+Here $\operatorname{locG}(\pi,w)$ is the local component of $\pi$ at $w$, $\operatorname{wdOf}(i,r,w)$ is the local packet attached to $r$ at $i$ and $w$, and $\operatorname{lpTw}$ is the twisting operation on local packets.
+
+<!-- lean: GlobalTheory.TypeLeaf.FrobDense -->
+**Density of Frobenius elements.** The condition *FrobDense* says that Frobenius elements at split places outside any prescribed finite set are dense. For a finite set $T$ of finite places of $E$, let $S_T$ be the set of all $s\in\Gamma_{\mathcal D}$ for which there exist a finite place $w\notin T$ that is split in the host sense, a valuation subring $B$ of $\Omega$ lying over $w$, and such that $s$ is a Frobenius at $B$ of residue degree $q_w=\operatorname{normV}(w)$. Then $S_T$ is dense in $\Gamma_{\mathcal D}$. Here splitness means that there is an integral element in the prime ideal $w$ whose host conjugate is not in $w$. The condition that $s$ is a Frobenius at $B$ means that $s$ lies in the decomposition subgroup of $B$ over $E$ and, for every $x$ with $v_B(x)\le 1$,
+
+$$
+v_B(s x-x^{q_w})<1.
+$$
+
+<!-- lean: GlobalTheory.TypeLeaf.PointPar -->
+**Point parametrization.** The condition *PointPar* says that every point parameter is automorphic and admissible. For every local index $i$, every vector $x$ at $i$, and every parameter $\pi$ of level $r$, if $x$ has the one-part parameter
+
+$$
+\bigl[(r,\pi,1)\bigr],
+$$
+
+in the sense of $\operatorname{HasParamX}$, then $\pi$ is conjugate self-dual and regular algebraic.
+
+<!-- lean: GlobalTheory.TypeLeaf.RedVia -->
+**Reduction compatibility.** Fix a local index $i$, a component $k$, and a monoid homomorphism
+
+$$
+\vartheta:\overline{\mathbb F}_{g_k}\longrightarrow \overline{\mathbb F}_{l_i}.
+$$
+
+The condition *RedVia* says that reduction is compatible with the complex embedding on polynomials whose roots are Teichmüller points. More precisely, for every polynomial $P\in O_i[X]$ and every multiset $\mathcal S$ of elements of $\overline{\mathbb F}_{g_k}$, if
+
+$$
+P^{\operatorname{emb}_i}
+=
+\prod_{x\in\mathcal S}\left(X-\operatorname{teich}_k(x)\right)
+$$
+
+in $\mathbb C[X]$, where $P^{\operatorname{emb}_i}$ means applying the coefficient embedding $\operatorname{emb}_i:O_i\to\mathbb C$ and $\operatorname{teich}_k$ is the Teichmüller lift at component $k$, then
+
+$$
+P^{\beta_i\circ\operatorname{res}_i}
+=
+\prod_{x\in\mathcal S}\left(X-\vartheta(x)\right)
+$$
+
+in $\overline{\mathbb F}_{l_i}[X]$. Thus $\vartheta$ describes the reduction of the Teichmüller roots under the chosen complex embedding.
+
+<!-- lean: GlobalTheory.TypeLeaf.IotaLoc -->
+**Local embeddings.** The condition *IotaLoc* says that for every local index $i$ the complex embedding of $O_i$ and the Teichmüller points land in a common valuation subring whose residue field is identified with $\overline{\mathbb F}_{l_i}$. More precisely, for every $i$ there exist a valuation subring $B_i\subseteq\mathbb C$ and a ring isomorphism
+
+$$
+\lambda_i:\operatorname{Res}(B_i)\longrightarrow \overline{\mathbb F}_{l_i}
+$$
+
+such that the following two compatibility statements hold. First, for every $y\in O_i$, the complex number $\operatorname{emb}_i(y)$ lies in $B_i$, and after transporting along the given identification of $l_i$ with the residue characteristic of $\omega_i$, the residue of $\operatorname{emb}_i(y)$ under $\lambda_i$ equals $\beta_i(\operatorname{res}_i(y))$. Second, for every $k$, every $v\in\mathcal P_k$, and every $x\in\overline{\mathbb F}_{g_k}$, the Teichmüller point $\operatorname{teich}_k(x)$ lies in $B_i$, and its residue under $\lambda_i$ equals the local comparison value $\iota_{k,v,\omega_i}(x)$.
+
+<!-- lean: GlobalTheory.TypeLeaf.RowModel -->
+**Row modeling.** The condition *RowModel* says that every nonzero good local component of a formal type is represented by a one-part point signature. More precisely, for every local index $i$ and every formal type $\sigma$, if $\operatorname{isot}(j_i,\sigma)\neq 0$ and $\sigma$ is a good row, then there exist a local index $i'$, an automorphic parameter $\pi$ of level $r$, and a representation
+
+$$
+\rho:\Gamma_{\mathcal D}\to \operatorname{GL}_r(O_{i'})
+$$
+
+such that the row place of $i'$ equals that of $i$, the one-part signature $\bigl[(r,\pi,1)\bigr]$ has parameter $\sigma$ at $i'$ in the sense of the imported predicate $\operatorname{HasParamW}$, the parameter $\pi$ is conjugate self-dual and regular algebraic, and $\rho$ represents that signature at $i'$ in the sense of $\operatorname{IsRepOfSig}$. Here $\operatorname{HasParamW}$ means that every part has positive level and degree, the rank of the signature is $r$, and at every split finite place the local packet of the signature agrees with the local packet of $\sigma$ at $i'$.
+
+<!-- lean: GlobalTheory.TypeLeaf.TwistInv -->
+**Inverse twisting.** The condition *TwistInv* says that twisting by the distinguished element $\eta_T$ and then by its inverse returns the original parameter, and conversely. For every $a\ge 1$ and every parameter $\pi$ of level $a$,
+
+$$
+\operatorname{tw}\!\left(\operatorname{tw}(\pi,\eta_T),\eta_T^{-1}\right)=\pi,
+\qquad
+\operatorname{tw}\!\left(\operatorname{tw}(\pi,\eta_T^{-1}),\eta_T\right)=\pi.
+$$
+
+Here $\operatorname{tw}$ is the twisting operation of level-$a$ parameters by a level-one parameter.
+
+<!-- lean: GlobalTheory.TypeLeaf.CharLaws -->
+**Character laws.** The condition *CharLaws* records the associativity of the local character product and the triviality of the unramified character. For every finite place $w$, every $a$, and all local packets $\chi,\chi'$ at $w$ with $\mathrm{lpDim}(\chi)=\mathrm{lpDim}(\chi')=1$, one has
+
+$$
+\operatorname{lpChar}\!\left(\operatorname{lpChar}(a,\chi),\chi'\right)
+=
+\operatorname{lpChar}\!\left(a,\operatorname{lpChar}(\chi,\chi')\right),
 $$
 
 and
 
 $$
-D.naut.kFbar\,i\,
-\left(
-\mathrm{residue}_{D.nd.O\,i}
-\bigl(\mathrm{chi1}\,D.nd\,i\,(D.nd.gam0\,i\,w)\bigr)
-\right)
+\operatorname{lpChar}\!\left(a,\operatorname{lpUnr}(w,\{1\})\right)=a.
 $$
 
-$$
-=
-\iota\left(
-\operatorname{primeToPart}\,(D.nd.l\,i)\,
-\left(
-\mathrm{algebraMap}_{\mathrm{ZMod}(D.host.g\,k) \to \mathrm{Fbar}(D.host.g\,k)}
-\bigl((D.nd.chiT\,k\,v\,j : (\mathrm{ZMod}(D.host.g\,k))^{\times}) : \mathrm{ZMod}(D.host.g\,k)\bigr)
-\right)
-\right)^{e_2}.
-$$
-
-## D8. `GlobalTheory.TypeLeaf.FullLab`
-
-Parameters: explicit `D : D7`, explicit `Sig : List (Part D.naut.CG)`. No additional assumptions.
-
-`FullLab D Sig` is the proposition:
-
-$$
-\forall k : \mathrm{Fin}\,2,\ \forall v : D.nd.PlG\,k,\quad
-\operatorname{natDegree}(\mathrm{labSig}\,D\,Sig\,k\,v)
-=
-D.naut.lpDim\bigl(\mathrm{isoLoc}\,D.nd\,D.naut\,Sig\,(D.naut.plGw\,k\,v)\bigr).
-$$
-
-## D9. `GlobalTheory.TypeLeaf.TameSum`
-
-Parameters: explicit `D : D7`. No additional assumptions.
-
-`TameSum D` is the proposition: for every `i : D.nd.Loc` and every `Sig : List (Part D.naut.CG)`, if
-
-$$
-\exists x,\ \mathrm{HasParamX}\,D.nd\,D.naut\,i\,x\,Sig
-$$
-
-holds, and `FullLab D Sig` holds, and `IsCuspIso D.nd D.naut Sig` holds, then for every representation
-
-$$
-\rho : G(D.host.E, D.nd.Om) \to^{*} GL(\mathrm{Fin}\,D.R.r, D.nd.O\,i)
-$$
-
-satisfying `IsRepOfSig D.nd D.naut i Sig ρ`, and for every `k : Fin 2` with
-
-$$
-D.nd.l\,i \ne D.host.g\,k,
-$$
-
-one has `TameFixed D i Sig ρ k`, and moreover for every
-
-$$
-w \in \mathrm{placesOver}(D.host.E)(D.host.g\,k),
-$$
-
-if
-
-$$
-\mathrm{TameGen}\,D.nd\,(D.nd.plOm.1\,w)\,(D.nd.gam0\,i\,w)
-$$
-
-holds, then `TameAnyAt D i Sig ρ k w` holds.
-
-## D10. `GlobalTheory.TypeLeaf.WildOne`
-
-Parameters: explicit `D : D7`. No additional assumptions.
-
-`WildOne D` is the proposition: for every `k : Fin 2`, every `v : D.nd.PlG k`, and every
-
-$$
-L : D.naut.LP(D.naut.plGw\,k\,v),
-$$
-
-if
-
-$$
-\operatorname{natDegree}\bigl(D.naut.items_2\,k\,(D.naut.plGw\,k\,v)\,L\bigr)
-=
-D.naut.lpDim\,L,
-$$
-
-then for every
-
-$$
-s \in \mathrm{Ine}(F:=D.host.E)\bigl(D.nd.plOm.1(D.naut.plGw\,k\,v)\bigr),
-$$
-
-if
-
-$$
-s \in \mathrm{wildSet}\,D.nd\,\bigl(D.nd.plOm.1(D.naut.plGw\,k\,v)\bigr),
-$$
-
-then
-
-$$
-D.naut.inePol\,L\,s = (X-1)^{D.naut.lpDim\,L}.
-$$
-
-## D11. `GlobalTheory.TypeLeaf.GalAway`
-
-Parameters: explicit `D : D7`. No additional assumptions.
-
-`GalAway D` is the proposition: for every `i : D.nd.Loc` and every `a : ℕ`, if `1 ≤ a`, then for every
-
-$$
-\pi : D.naut.CG\,a,
-$$
-
-if `D.naut.csd π` and `D.naut.ralg π`, then there exists
-
-$$
-r : G(D.host.E, D.nd.Om) \to^{*} GL(\mathrm{Fin}\,a, \mathrm{Qbar}(D.nd.l\,i))
-$$
-
-such that the map
-
-$$
-g \mapsto r(g)
-$$
-
-is continuous as a matrix-valued function, and for every place
-
-$$
-w : PlE D.host,
-$$
-
-if
-
-$$
-w \notin \mathrm{placesOver}(D.host.E)(D.nd.l\,i),
-$$
-
-then
-
-$$
-D.naut.wdOf\,i\,r\,w
-=
-D.naut.lpTw\bigl(D.naut.locG\,\pi\,w\bigr)\left(\frac{1-a}{2}\right).
-$$
-
-## D12. `GlobalTheory.TypeLeaf.FrobDense`
-
-Parameters: explicit `D : D7`. No additional assumptions.
-
-`FrobDense D` is the proposition: for every finite set
-
-$$
-T \subseteq PlE D.host,
-$$
-
-the set
-
-$$
-\left\{
-s : G(D.host.E, D.nd.Om)
-\ \middle|\
-\exists w : PlE D.host,\ 
-w \notin T \land \mathrm{IsSplitPl}\,D.host\,w \land
-\right.
-$$
-
-$$
-\left.
-\exists B : \mathrm{ValuationSubring}(D.nd.Om),\
-\mathrm{IsPlaceOver}(F:=D.host.E)\,B\,w \land
-\mathrm{IsFrob}(F:=D.host.E)\,B\,(\mathrm{normV}\,w)\,s
-\right\}
-$$
-
-is dense in $G(D.host.E, D.nd.Om)$.
-
-## D13. `GlobalTheory.TypeLeaf.PointPar`
-
-Parameters: explicit `D : D7`. No additional assumptions.
-
-`PointPar D` is the proposition:
-
-$$
-\forall i : D.nd.Loc,\ \forall x : D.nd.X\,i,\ 
-\forall \pi : D.naut.CG\,D.R.r,
-$$
-
-if
-
-$$
-\mathrm{HasParamX}\,D.nd\,D.naut\,i\,x\,
-\bigl[\langle D.R.r,\pi,1\rangle\bigr],
-$$
-
-then
-
-$$
-D.naut.csd\,\pi \land D.naut.ralg\,\pi.
-$$
-
-## D14. `GlobalTheory.TypeLeaf.RedVia`
-
-Parameters: explicit `D : D7`, explicit `i : D.nd.Loc`, explicit `k : Fin 2`, and explicit
-
-$$
-\iota : \mathrm{Fb}\,(D.host.g\,k)\,(D.host.g\_prime\,k)
-\to^{*}
-\mathrm{Fbar}\,(D.nd.l\,i).
-$$
-
-No additional assumptions.
-
-`RedVia D i k ι` is the proposition:
-
-$$
-\forall p : (D.nd.O\,i)[X],\ 
-\forall s : \mathrm{Multiset}\bigl(\mathrm{Fb}\,(D.host.g\,k)\,(D.host.g\_prime\,k)\bigr),
-$$
-
-if
-
-$$
-p.\mathrm{map}\bigl(\mathrm{iotaO}\,D.nd\,D.naut\,i\bigr)
-=
-\prod_{x \in s}\left(X - C\bigl(D.ntypes.teichC\,k\,x\bigr)\right),
-$$
-
-then
-
-$$
-p.\mathrm{map}\bigl(D.naut.kFbar\,i \circ \mathrm{residue}_{D.nd.O\,i}\bigr)
-=
-\prod_{x \in s}\left(X - C(\iota x)\right).
-$$
-
-The first equality is an equality of polynomials over $\mathbb C$; the second is over `Fbar (D.nd.l i)`.
-
-## D15. `GlobalTheory.TypeLeaf.IotaLoc`
-
-Parameters: explicit `D : D7`. No additional assumptions.
-
-`IotaLoc D` is the proposition: for every `i : D.nd.Loc`, there exist a valuation subring
-
-$$
-B \subseteq \mathbb C
-$$
-
-and a ring isomorphism
-
-$$
-\kappa : \mathrm{ResidueField}(B) \simeq^{+*}
-\mathrm{Fb}\,(D.what₂.places.resChar\,(D.nd.w\,i))\,
-(D.what₂.places.resChar\_prime\,(D.nd.w\,i)),
-$$
-
-such that:
-
-1. For every `y : D.nd.O i`, there exists a proof `h` that
-   
-
-$$
-\mathrm{iotaO}\,D.nd\,D.naut\,i\,y \in B,
-$$
-
-   and
-   
-
-$$
-\mathrm{fbCast}\,(D.nd.w\_l\,i)\,
-   (D.what₂.places.resChar\_prime\,(D.nd.w\,i))\,
-   (D.nd.lPrime\,i).\mathrm{out}
-   \left(
-   \kappa\left(
-   \mathrm{residue}_B(\langle \mathrm{iotaO}\,D.nd\,D.naut\,i\,y, h\rangle)
-   \right)
-   \right)
-   =
-   D.naut.kFbar\,i\,
-   \left(
-   \mathrm{residue}_{D.nd.O\,i}(y)
-   \right).
-$$
-
-2. For every `k : Fin 2`, every `v : D.nd.PlG k`, and every
-   
-
-$$
-x : \mathrm{Fb}\,(D.host.g\,k)\,(D.host.g\_prime\,k),
-$$
-
-   there exists a proof `h` that
-   
-
-$$
-D.ntypes.teichC\,k\,x \in B,
-$$
-
-   and
-   
-
-$$
-D.ntypes.iota\,k\,v\,(D.nd.w\,i)\,x
-   =
-   \kappa\left(
-   \mathrm{residue}_B(\langle D.ntypes.teichC\,k\,x, h\rangle)
-   \right).
-$$
-
-## D16. `GlobalTheory.TypeLeaf.RowModel`
-
-Parameters: explicit `D : D7`. No additional assumptions.
-
-`RowModel D` is the proposition: for every `i : D.nd.Loc` and every
-
-$$
-\sigma : D.what₂.FT,
-$$
-
-if
-
-$$
-D.what₂.isot\,(D.nd.j\,i)\,\sigma \ne \bot
-$$
+Here $\operatorname{lpChar}$ is the product of local packets and $\operatorname{lpUnr}(w,\{1\})$ is the unramified local packet attached to the multiset $\{1\}$.
 
-and `D.nd.goodRow σ`, then there exist
+<!-- lean: GlobalTheory.TypeLeaf.MultOne -->
+**Multiplicity one.** The condition *MultOne* says that a level-$a$ parameter is determined by its local components. For every $a\ge 1$ and all parameters $\pi,\pi'$ of level $a$, if
 
 $$
-i' : D.nd.Loc,\quad \pi : D.naut.CG\,D.R.r,\quad
-\rho : G(D.host.E, D.nd.Om) \to^{*} GL(\mathrm{Fin}\,D.R.r, D.nd.O\,i')
+\operatorname{locG}(\pi,w)=\operatorname{locG}(\pi',w)
 $$
 
-such that
-
-$$
-D.nd.w\,i' = D.nd.w\,i,
-$$
-
-and
-
-$$
-\mathrm{HasParamW}\,D.nd\,D.naut\,i'\,\sigma\,
-\bigl[\langle D.R.r,\pi,1\rangle\bigr],
-$$
-
-and
-
-$$
-D.naut.csd\,\pi,\qquad D.naut.ralg\,\pi,
-$$
-
-and
-
-$$
-\mathrm{IsRepOfSig}\,D.nd\,D.naut\,i'\,
-\bigl[\langle D.R.r,\pi,1\rangle\bigr]\,\rho.
-$$
-
-## D17. `GlobalTheory.TypeLeaf.TwistInv`
-
-Parameters: explicit `D : D7`. No additional assumptions.
-
-`TwistInv D` is the conjunction of:
-
-$$
-\forall a : \mathbb N,\ \forall \pi : D.naut.CG\,a,\quad
-1 \le a \to
-D.naut.tw\bigl(D.naut.tw\,\pi\,D.naut.etaT\bigr)\,D.naut.etaTinv
-=
-\pi,
-$$
-
-and
-
-$$
-\forall a : \mathbb N,\ \forall \pi : D.naut.CG\,a,\quad
-1 \le a \to
-D.naut.tw\bigl(D.naut.tw\,\pi\,D.naut.etaTinv\bigr)\,D.naut.etaT
-=
-\pi.
-$$
-
-## D18. `GlobalTheory.TypeLeaf.CharLaws`
-
-Parameters: explicit `D : D7`. No additional assumptions.
-
-`CharLaws D` is the proposition:
-
-$$
-\forall w : PlE D.host,\ 
-\forall a,\chi,\chi' : D.naut.LP\,w,
-$$
-
-if
-
-$$
-D.naut.lpDim\,\chi = 1,\qquad D.naut.lpDim\,\chi' = 1,
-$$
-
-then
-
-$$
-D.naut.lpChar\bigl(D.naut.lpChar\,a\,\chi\bigr)\,\chi'
-=
-D.naut.lpChar\,a\,\bigl(D.naut.lpChar\,\chi\,\chi'\bigr),
-$$
-
-and
-
-$$
-D.naut.lpChar\,a\,\bigl(D.naut.lpUnr\,w\,\{1\}\bigr) = a.
-$$
-
-Here `{1}` is the multiset containing the single complex number $1$.
-
-## D19. `GlobalTheory.TypeLeaf.MultOne`
-
-Parameters: explicit `D : D7`. No additional assumptions.
-
-`MultOne D` is the proposition:
-
-$$
-\forall a : \mathbb N,\ \forall \pi,\pi' : D.naut.CG\,a,\quad
-1 \le a \to
-\left(
-\forall w : PlE D.host,\ 
-D.naut.locG\,\pi\,w = D.naut.locG\,\pi'\,w
-\right)
-\to
-\pi = \pi'.
-$$
-
-## D20. `GlobalTheory.TypeLeaf.GoodBase`
-
-Parameters: explicit `D : D7`. No additional assumptions.
-
-`GoodBase D` is the proposition:
-
-$$
-\forall \sigma : \mathrm{Fin}\,D.what₂.D0,\quad
-D.nd.goodRow\bigl(D.what₂.ft0\,\sigma\bigr).
-$$
+for every finite place $w$, then $\pi=\pi'$.
 
-Here `D.what₂.ft0` is the map `Fin D.what₂.D0 → D.what₂.FT` from the reference structure `Rows.Data`.
+<!-- lean: GlobalTheory.TypeLeaf.GoodBase -->
+**Good base.** The condition *GoodBase* says that every base formal type is a good row. The row data include a chosen finite enumeration of base formal types; for each such formal type $\sigma$, the formal type $\sigma$ satisfies the good-row condition.

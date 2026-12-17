@@ -1,230 +1,126 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/TwistedOperators/NormalizedAbsCharacterization.lean"
-declarations: ["GlobalTheory.SplitWeil.one_lt_resCard", "GlobalTheory.SplitWeil.nabs_le_of_valuation_le", "GlobalTheory.SplitWeil.nabs_lt_of_valuation_lt", "GlobalTheory.SplitWeil.nabs_le_iff", "GlobalTheory.SplitWeil.nabs_eq_iff", "GlobalTheory.SplitWeil.nabs_eq_one_iff", "GlobalTheory.SplitWeil.isLocallyConstant_nabs", "GlobalTheory.SplitWeil.nabs_properties"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "bd032036aa83be298a9fad84fbd5e60a14df9beabc96cc30b80c473eb3bf2a8d", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 8, "undecided": 0, "verified": 8, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `GlobalTheory.SplitWeil`. It opens `MeasureTheory`, `ValuativeRel`, `Matrix`, `GlobalTheory.SplitWeil`, and `GlobalTheory.RootEx`, and opens the scoped topology notation.
+Let $k$ be a nonarchimedean local field, with valuation $v$ written multiplicatively, ring of integers $\mathcal O_k$, maximal ideal $\mathfrak m_k$, and finite residue field $\kappa$. Put $q=|\kappa|$. Let $N\colon k^\times\to\mathbb R$ be the normalized absolute value used in the development: it is the real-valued distinguished Haar character on $k^\times$, equivalently the factor by which multiplication by $x$ scales Haar measure when $\mathcal O_k$ has measure $1$. Thus, with such a normalized Haar measure $\mu$, one has $N(x)=\mu(x\mathcal O_k)/\mu(\mathcal O_k)$.
 
-For D1–D7, the ambient variable is a type $k$ in an arbitrary universe (`Type*`), equipped with the typeclass assumptions
+The main result of the module is the characterization theorem for $N$: it is multiplicative and positive, its order relation exactly reflects the valuation order, it equals $1$ precisely on the valuation-one units, it sends any uniformizer to $q^{-1}$, it is locally constant, and $q>1$. The central idea is to compare $N$ with the valuation by using Haar measures of balls $x\mathcal O_k$, and to prove local constancy from the nonarchimedean ultrametric inequality.
 
-$$
-[\text{Field }k]\quad [\text{ValuativeRel }k]\quad [\text{TopologicalSpace }k]\quad [\text{IsNonarchimedeanLocalField }k].
-$$
+<!-- lean: GlobalTheory.SplitWeil.one_lt_resCard -->
+**Theorem 1 (Residue cardinality).** For every nonarchimedean local field $k$, the residue field has cardinality $q>1$.
 
-I write:
-- $k^\times$ for the type of units `kˣ`;
-- $v_k$ for `valuation k`;
-- $N_k(x)$ for `nabs k x`, a real-valued function on $k^\times$;
-- $R_k$ for `resCard k`, the natural number `Nat.card 𝓀[k]`;
-- $\mathcal O_k$ for `𝒪[k]`, the valuation integer ring.
+Proof. The residue field is a field, so it has distinct elements $0$ and $1$. It is finite by the local-field hypothesis. Hence its cardinality is at least $2$, so $q>1$.
 
-In D1 and D7 the ambient $k$ is an explicit parameter. In D2–D6 it is implicit. D8 has its own explicit quantification over $k$ and does not use the ambient section variable; there $k$ is restricted to `Type` (universe 0), not to an arbitrary universe.
+<!-- lean: GlobalTheory.SplitWeil.nabs_le_of_valuation_le -->
+**Lemma 2 (Monotonicity in the valuation).** For units $x,y\in k^\times$, if $v(x)\le v(y)$, then $N(x)\le N(y)$.
 
-All declarations in this module are theorems. There are no definitions, structures, classes, or instances, and hence no noncomputable definitions.
-
-## D1. `GlobalTheory.SplitWeil.one_lt_resCard`
-
-For any $k$ satisfying the ambient assumptions,
+Proof. Normalize Haar measure $\mu$ so that $\mu(\mathcal O_k)=1$. For a unit $x$, the set
 
 $$
-1 < R_k.
+B_x=\{z\in k:v(z)\le v(x)\}
 $$
 
-The proof applies `Finite.one_lt_card` to the residue field.
-
-## D2. `GlobalTheory.SplitWeil.nabs_le_of_valuation_le`
-
-Let $x,y\in k^\times$. If
+is $x\mathcal O_k$, and its Haar measure is $N(x)$. If $v(x)\le v(y)$, then $B_x\subseteq B_y$. The set $B_y$ is compact because $k$ is a nonarchimedean local field, so it has finite measure. By monotonicity of measure,
 
 $$
-v_k(x)\le v_k(y),
+N(x)=\mu(B_x)\le \mu(B_y)=N(y).
 $$
 
-then
+This uses the local-field compactness hypothesis to ensure finite measure of $B_y$.
+
+<!-- lean: GlobalTheory.SplitWeil.nabs_lt_of_valuation_lt -->
+**Lemma 3 (Strict monotonicity).** For units $x,y\in k^\times$, if $v(x)<v(y)$, then $N(x)<N(y)$.
+
+Proof. Choose a uniformizer $\varpi\in\mathcal O_k$, which exists because $\mathcal O_k$ is a discrete valuation ring. From $v(x)<v(y)$ we get $v(xy^{-1})<1$. Hence $xy^{-1}\in\mathfrak m_k$, and therefore
 
 $$
-N_k(x)\le N_k(y).
+v(xy^{-1})\le v(\varpi).
 $$
 
-Here $x$ and $y$ are implicit parameters and the valuation inequality is an explicit hypothesis.
-
-Proof: the proof first puts the Borel structure on $k$. It obtains a unit-volume Haar measure $\nu$ from `GlobalTheory.SplitWeil.exists_isUnitVol`. Using `GlobalTheory.SplitWeil.measureReal_cball` for $x$ and $y$, and the fact that $\nu(\mathcal O_k)=1$, it rewrites the real measures of the corresponding balls as $N_k(x)$ and $N_k(y)$. The hypothesis gives the inclusion
+Multiplying by the positive quantity $v(y)$ gives $v(x)\le v(\varpi y)$. By Lemma 2,
 
 $$
-\mathrm{cball}(x)\subseteq \mathrm{cball}(y),
+N(x)\le N(\varpi y)=N(\varpi)N(y).
 $$
 
-so monotonicity of `Measure.real` gives the desired inequality. The proof uses that $\mathrm{cball}(y)$ has finite measure because it is compact, via `GlobalTheory.SplitWeil.isCompact_cball`.
-
-## D3. `GlobalTheory.SplitWeil.nabs_lt_of_valuation_lt`
-
-Let $x,y\in k^\times$. If
+The uniformizer normalization gives $N(\varpi)=q^{-1}$: indeed, $\varpi\mathcal O_k=\mathfrak m_k$ has index $q$ in $\mathcal O_k$, so with $\mu(\mathcal O_k)=1$ its measure is $q^{-1}$. Thus
 
 $$
-v_k(x)<v_k(y),
+N(x)\le q^{-1}N(y)<N(y),
 $$
 
-then
+where $q>1$ is Theorem 1 and $N(y)>0$. Therefore $N(x)<N(y)$.
+
+<!-- lean: GlobalTheory.SplitWeil.nabs_le_iff -->
+**Theorem 4 (Order reflection).** For units $x,y\in k^\times$,
 
 $$
-N_k(x)<N_k(y).
+N(x)\le N(y)\quad\Longleftrightarrow\quad v(x)\le v(y).
 $$
 
-Proof: choose an irreducible uniformizer $\varpi$ of $\mathcal O_k$ using `IsDiscreteValuationRing.exists_irreducible`. Since $v_k(y)>0$, the inequality implies
+Proof. The implication $v(x)\le v(y)\Rightarrow N(x)\le N(y)$ is Lemma 2. Conversely, suppose $N(x)\le N(y)$ but $v(x)\le v(y)$ fails. Since the value group is linearly ordered, this means $v(y)<v(x)$. By Lemma 3 applied to $y$ and $x$, we get $N(y)<N(x)$, contradicting $N(x)\le N(y)$. Hence $v(x)\le v(y)$.
+
+<!-- lean: GlobalTheory.SplitWeil.nabs_eq_iff -->
+**Theorem 5 (Equality reflection).** For units $x,y\in k^\times$,
 
 $$
-v_k(x/y)<1.
+N(x)=N(y)\quad\Longleftrightarrow\quad v(x)=v(y).
 $$
 
-The element $z=x/y$ lies in $\mathcal O_k$ and in the maximal ideal of $\mathcal O_k$. Applying `GlobalTheory.SplitWeil.mem_cball_uniformiser` to the unit $\varpi$ gives
+Proof. Equality of real numbers is equivalent to the two inequalities $N(x)\le N(y)$ and $N(y)\le N(x)$. By Theorem 4, these are equivalent to $v(x)\le v(y)$ and $v(y)\le v(x)$, which together are equivalent to $v(x)=v(y)$ by antisymmetry of the linear order on the value group.
+
+<!-- lean: GlobalTheory.SplitWeil.nabs_eq_one_iff -->
+**Theorem 6 (Unit absolute value).** For $x\in k^\times$,
 
 $$
-v_k(x/y)\le v_k(\varpi).
+N(x)=1\quad\Longleftrightarrow\quad v(x)=1.
 $$
 
-Multiplying by $v_k(y)$ yields
+Proof. The normalized absolute value satisfies $N(1)=1$, and the valuation satisfies $v(1)=1$. Applying Theorem 5 to $x$ and the unit $1$ gives
 
 $$
-v_k(x)\le v_k(\varpi y).
+N(x)=N(1)\quad\Longleftrightarrow\quad v(x)=v(1),
 $$
 
-Then D2, `GlobalTheory.SplitWeil.nabs_le_of_valuation_le`, gives
+so $N(x)=1$ if and only if $v(x)=1$.
+
+<!-- lean: GlobalTheory.SplitWeil.isLocallyConstant_nabs -->
+**Theorem 7 (Local constancy).** The function $N\colon k^\times\to\mathbb R$ is locally constant.
+
+Proof. Fix $x\in k^\times$. By nontriviality of the valuation, choose a nonzero $r$ with $v(r)<1$. Consider the neighborhood
 
 $$
-N_k(x)\le N_k(\varpi y).
+U=\{z\in k^\times: v(z-x)\le v(rx)\}.
 $$
 
-Using `GlobalTheory.SplitWeil.nabs_mul` and `GlobalTheory.SplitWeil.nabs_uniformiser`, the right-hand side is rewritten as
+This set is open because subtraction is continuous and closed valuation balls are open in the nonarchimedean topology. It contains $x$.
+
+For $z\in U$, we have
 
 $$
-N_k(\varpi)N_k(y)=R_k^{-1}N_k(y).
+v(z-x)\le v(rx)=v(r)v(x)<v(x).
 $$
 
-Since $N_k(y)>0$ by `GlobalTheory.SplitWeil.nabs_pos` and $R_k>1$ by D1, the last quantity is strictly less than $N_k(y)$. Hence $N_k(x)<N_k(y)$.
+By the nonarchimedean ultrametric inequality, $v(z-x)<v(x)$ implies $v(z)=v(x)$. Theorem 5 then gives $N(z)=N(x)$. Thus $N$ is constant on the neighborhood $U$ of $x$. Since $x$ was arbitrary, $N$ is locally constant. This argument uses the nonarchimedean property and the nontriviality of the valuation.
 
-## D4. `GlobalTheory.SplitWeil.nabs_le_iff`
+<!-- lean: GlobalTheory.SplitWeil.nabs_properties -->
+**Theorem 8 (Summary properties of the normalized absolute value).** For every nonarchimedean local field $k$, the following hold:
 
-For $x,y\in k^\times$,
+1. $N(xy)=N(x)N(y)$ for all $x,y\in k^\times$.
+2. $N(x)>0$ for all $x\in k^\times$.
+3. $N(x)\le N(y)\iff v(x)\le v(y)$ for all $x,y\in k^\times$.
+4. $N(x)=1\iff v(x)=1$ for all $x\in k^\times$.
+5. If $\varpi\in\mathcal O_k$ is irreducible and $x\in k^\times$ is the corresponding element of $k$, then $N(x)=q^{-1}$.
+6. $N$ is locally constant.
+7. $q>1$.
 
-$$
-N_k(x)\le N_k(y)
-\quad\Longleftrightarrow\quad
-v_k(x)\le v_k(y).
-$$
-
-The reverse implication is D2, `GlobalTheory.SplitWeil.nabs_le_of_valuation_le`. For the forward implication, suppose $v_k(x)\not\le v_k(y)$. Then $v_k(y)<v_k(x)$, so D3, `GlobalTheory.SplitWeil.nabs_lt_of_valuation_lt`, gives $N_k(y)<N_k(x)$, contradicting $N_k(x)\le N_k(y)$.
-
-## D5. `GlobalTheory.SplitWeil.nabs_eq_iff`
-
-For $x,y\in k^\times$,
-
-$$
-N_k(x)=N_k(y)
-\quad\Longleftrightarrow\quad
-v_k(x)=v_k(y).
-$$
-
-Proof: rewrite both equalities as two inequalities using antisymmetry. Then apply D4, `GlobalTheory.SplitWeil.nabs_le_iff`, in each direction.
-
-## D6. `GlobalTheory.SplitWeil.nabs_eq_one_iff`
-
-For $x\in k^\times$,
-
-$$
-N_k(x)=1
-\quad\Longleftrightarrow\quad
-v_k(x)=1.
-$$
-
-Proof: rewrite $1$ as $N_k(1)$ using `GlobalTheory.SplitWeil.nabs_one`, then apply D5, `GlobalTheory.SplitWeil.nabs_eq_iff`, with $y=1$. Finally rewrite the valuation of the unit $1$ as $1$.
-
-## D7. `GlobalTheory.SplitWeil.isLocallyConstant_nabs`
-
-The function
-
-$$
-N_k:k^\times\to\mathbb R
-$$
-
-is locally constant.
-
-Proof: use the characterization of local constancy by eventual equality near each point. Fix $x\in k^\times$. Choose a nonzero $r$ with $v_k(r)<1$, using nontriviality of the valuation. Consider the neighborhood of $x$ consisting of units $z$ such that
-
-$$
-z-x\in \mathrm{cball}(r x).
-$$
-
-This neighborhood is open by `GlobalTheory.SplitWeil.isOpen_cball` and continuity of subtraction and the unit coercion. For $z$ in this neighborhood,
-
-$$
-v_k(z-x)\le v_k(r x)=v_k(r)v_k(x)<v_k(x).
-$$
-
-The standard valuation lemma for elements whose difference has smaller valuation gives $v_k(z)=v_k(x)$. By D5, `GlobalTheory.SplitWeil.nabs_eq_iff`, this gives $N_k(z)=N_k(x)$. Hence $N_k$ is eventually equal to $N_k(x)$ near $x$, so it is locally constant.
-
-## D8. `GlobalTheory.SplitWeil.nabs_properties`
-
-For every type $k$ in `Type` (universe 0), equipped with field, valuative, topological, and nonarchimedean-local-field structures, the following seven assertions hold simultaneously:
-
-1. For all $x,y\in k^\times$,
-   
-
-$$
-N_k(xy)=N_k(x)N_k(y).
-$$
-
-2. For every $x\in k^\times$,
-   
-
-$$
-0<N_k(x).
-$$
-
-3. For all $x,y\in k^\times$,
-   
-
-$$
-N_k(x)\le N_k(y)
-   \quad\Longleftrightarrow\quad
-   v_k(x)\le v_k(y).
-$$
-
-4. For every $x\in k^\times$,
-   
-
-$$
-N_k(x)=1
-   \quad\Longleftrightarrow\quad
-   v_k(x)=1.
-$$
-
-5. For every $\varpi\in\mathcal O_k$ and every $x\in k^\times$, if $\varpi$ is irreducible in $\mathcal O_k$ and the underlying element of $x$ in $k$ equals the underlying element of $\varpi$ in $k$, then
-   
-
-$$
-N_k(x)=(R_k)^{-1},
-$$
-
-   where $R_k$ is regarded as a real number.
-
-6. The function $N_k:k^\times\to\mathbb R$ is locally constant.
-
-7. $1<R_k$.
-
-Proof: the theorem is a function taking $k$ and its four typeclass assumptions and returning the seven-tuple of the above assertions. The components are supplied, in order, by:
-- `GlobalTheory.SplitWeil.nabs_mul` for multiplicativity;
-- `GlobalTheory.SplitWeil.nabs_pos` for positivity;
-- D4, `GlobalTheory.SplitWeil.nabs_le_iff`, for the order equivalence;
-- D6, `GlobalTheory.SplitWeil.nabs_eq_one_iff`, for the value-one equivalence;
-- `GlobalTheory.SplitWeil.nabs_uniformiser`, applied to the irreducibility hypothesis and the equality of underlying elements, for the uniformizer formula;
-- D7, `GlobalTheory.SplitWeil.isLocallyConstant_nabs`, for local constancy;
-- D1, `GlobalTheory.SplitWeil.one_lt_resCard`, for $1<R_k$.
+Proof. Multiplicativity follows from the scaling property of the normalized Haar character: multiplication by $xy$ scales Haar measure by the product of the two scaling factors. Positivity follows because a nonzero scaling factor of a Haar measure is positive. The uniformizer value is $q^{-1}$ as in Lemma 3: $\varpi\mathcal O_k=\mathfrak m_k$ has index $q$ in $\mathcal O_k$, and the Haar measure is normalized so that $\mu(\mathcal O_k)=1$. The order-reflection, unit-value, and local-constancy assertions are Theorems 4, 6, and 7 respectively. Finally $q>1$ is Theorem 1.

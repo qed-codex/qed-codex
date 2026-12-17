@@ -1,232 +1,206 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/IwasawaDecomposition/ContinuousOfValuedEq.lean"
-declarations: ["GlobalTheory.Mem.Chr.continuous_of_valued_eq", "GlobalTheory.Mem.Chr.exists_finCompl_map", "GlobalTheory.Mem.Chr.conjPl_symm_iff", "GlobalTheory.Mem.Chr.exists_isConjI"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "cbfda7e139cc851eae91aee71d3abe4abddc6f19543e1a4133465fea5762b030", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 6, "undecided": 0, "verified": 4, "wrong": 2}
 ---
 
-# Setting
+# Mathematical Exposition
 
-All declarations are in the namespace `GlobalTheory.Mem.Chr`. The module opens the namespaces `NumberField`, `IsDedekindDomain`, `Formalism.BasicNotions`, `Formalism.FrobeniusOrbits`, `Neutral.B1`, `ReciprocityTheory.Neutral.Bridge.HCFR`, `Formalism.L2.Host`, and `GlobalTheory.Mem.Chr`; it uses the associated notation, in particular finite places as `HeightOneSpectrum (𝓞 L)`, infinite places as `InfinitePlace L`, completions `v.adicCompletion L` and `w.Completion`, ideles `Ideles L`, the maps `diagUnits`, `localIdele`, `infIdele`, `atFin`, `atInf`, and the predicates `ConjPl` and `IsConjI`.
+This module constructs, for every automorphism of a number field, a continuous homomorphism of the idele group that realizes the automorphism on diagonal, finite-local, and infinite-local idele components. The central theorem is the existence of such an idele homomorphism together with a precise list of local compatibility, local range, and valuation-preservation properties. The proof first establishes a general continuity criterion for valuation-preserving ring homomorphisms, then extends the automorphism to finite and infinite completions, glues these local maps into a map on finite and infinite adeles, and finally passes to idele units. A separate coordinate-update lemma is used to compute the effect of the glued map on ideles supported at a single place. The finite-place conjugation relation is also shown to be stable under passing from an automorphism to its inverse.
 
-For D1 the ambient types `A`, `B`, `Γ` are arbitrary-universe types (`Type*`). `A` and `B` are rings, `Γ` is a linear ordered commutative group with zero, and `A`, `B` are valued in `Γ`. For D2–D6, the number field `L` lies in `Type` (universe 0); for D3 the `NumberField L` assumption is omitted, so only `Field L` is required there. D5 uses `ι : Type` and `M : ι → Type`, also in universe 0. D6 explicitly quantifies `L : Type`. D2 is stated with scoped `WithZeroTopology` notation open. D6 is proved using classical choice. All declarations in this module are theorems.
-
----
-
-## D1. `GlobalTheory.Mem.Chr.continuous_of_valued_eq`
-
-Let `A` and `B` be rings, let `Γ` be a linear ordered commutative group with zero, and suppose `A` and `B` are valued in `Γ`. Suppose the valuation map `Valued.v : A → Γ` is surjective. Let `f : A →+* B` be a ring homomorphism such that, for every `x : A`,
+Throughout, for a number field $L$, a finite place $v$ of $L$ is a height-one prime of the ring of integers, and $L_v$ denotes the corresponding adic completion. For an infinite place $w$, $L_w$ denotes its completion. For an automorphism $c$ of $L$, write $R_c(v,v')$ for the assertion that
 
 $$
-\operatorname{val}_B(f(x))=\operatorname{val}_A(x).
+|cx|_{v'}=|x|_v
 $$
 
-Then `f` is continuous with respect to the valuation topologies on `A` and `B`.
+for every $x\in L$. Equivalently, $v'$ is the pushforward $c_*v$ of $v$ by $c$. Also write $\iota_v:L\to L_v$ and $\iota_w:L\to L_w$ for the completion embeddings.
 
-The proof shows continuity at zero. It uses `continuous_of_continuousAt_zero`. For each basic neighbourhood of zero in the target, given by the basis `Valued.hasBasis_nhds_zero B`, one chooses by surjectivity of the valuation on `A` an element whose valuation realizes the required value-group element. Using the pointwise valuation equality for `f`, the corresponding basic neighbourhood of zero in `A` is mapped into the target neighbourhood. The relevant basis and restricted-valuation comparison lemmas are `Valued.hasBasis_nhds_zero`, `Valuation.restrict_lt_iff`, and `Valuation.restrict_lt_iff_lt_embedding`.
-
----
-
-## D2. `GlobalTheory.Mem.Chr.exists_finCompl_map`
-
-Let `L` be a number field, let `c : L ≃+* L` be a ring automorphism, and let `v` and `v'` be finite places of `L` (height-one primes of the ring of integers). Assume
+<!-- lean: GlobalTheory.Mem.Chr.continuous_of_valued_eq -->
+**Lemma 1 (Continuity from valuation preservation).** Let $A$ and $B$ be rings, let $\Gamma$ be a linearly ordered commutative monoid with zero in which every nonzero element is invertible, and let $V_A:A\to\Gamma$ and $V_B:B\to\Gamma$ be valuations inducing the topologies on $A$ and $B$. Suppose that $V_A$ is surjective onto $\Gamma$. If $f:A\to B$ is a ring homomorphism such that
 
 $$
-\operatorname{ConjPl}(c,v,v'),
+V_B(f(r))=V_A(r)
 $$
 
-i.e. for every `x : L`,
+for every $r\in A$, then $f$ is continuous.
+
+**Proof.** The valuation topologies have bases of neighborhoods of zero indexed by value-group elements. To prove continuity it suffices to prove continuity at zero. For each basic neighborhood of zero in $B$, choose an element $r\in A$ whose valuation matches the corresponding value parameter; this is possible because $V_A$ is surjective. The equality $V_B(f(s))=V_A(s)$ identifies the preimage under $f$ of that basic neighborhood of zero in $B$ with a basic neighborhood of zero in $A$. Hence $f$ is continuous at zero. Since a ring homomorphism is additive, continuity at zero implies continuity everywhere.
+
+<!-- lean: GlobalTheory.Mem.Chr.exists_finCompl_map -->
+**Lemma 2 (Extension to finite completions).** Let $L$ be a number field, let $c$ be an automorphism of $L$, and let $v,v'$ be finite places of $L$ with $R_c(v,v')$. Then there exists a continuous ring homomorphism
 
 $$
-\operatorname{val}_{v'}(c(x))=\operatorname{val}_v(x).
-$$
-
-Then there exists a ring homomorphism
-
-$$
-\varphi : L_v \longrightarrow L_{v'}
-$$
-
-from the `v`-adic completion of `L` to the `v'`-adic completion of `L` such that:
-
-1. `φ` is continuous.
-2. For every `k : L`, with the natural embeddings of `L` into the two completions,
-
-$$
-\varphi(k)=c(k).
-$$
-
-3. For every `x : L_v`,
-
-$$
-\operatorname{val}_{v'}(\varphi(x))=\operatorname{val}_v(x).
-$$
-
-For the proof, the hypothesis `ConjPl c v v'` is first used together with D1 to obtain continuity of the map induced by `c` on the corresponding valued structures. A ring homomorphism `φ` is then constructed by composing the completion equivalence at `v`, the completion functorial map induced by that continuous map, and the inverse completion equivalence at `v'`. Its continuity follows from continuity of the completion map and of the completion equivalences. Its agreement with `c` on `L` is checked by extensionality for adic completions and the lemma describing the completion map on the embedded copy of `L` (`UniformSpace.Completion.mapRingHom_coe`). Finally, the valuation equality for all elements of the completion is proved by density of `L` in the completion and closedness of the equality of two continuous valuation expressions; on elements of `L` it reduces to the hypothesis `ConjPl c v v'` and the identification of the completed valuation with the original valuation (`HeightOneSpectrum.valuedAdicCompletion_eq_valuation'`). The proof uses `HeightOneSpectrum.adicCompletion.equiv`, `HeightOneSpectrum.denseRange_algebraMap`, `Valued.continuous_valuation_of_surjective`, and `HeightOneSpectrum.valuedAdicCompletion_eq_valuation'`.
-
----
-
-## D3. `GlobalTheory.Mem.Chr.exists_infCompl_map`
-
-Let `L` be a field (the `NumberField` assumption is omitted for this theorem), let `c : L ≃+* L` be a ring automorphism, and let `w` be an infinite place of `L`. Then there exists a ring homomorphism
-
-$$
-\varphi : (w\circ c)\text{-completion} \longrightarrow w\text{-completion},
-$$
-
-more precisely
-
-$$
-\varphi : (w.\mathrm{comap}\,c).\mathrm{Completion} \longrightarrow w.\mathrm{Completion},
-$$
-
-such that:
-
-1. `φ` is continuous.
-2. For every `k : L`,
-
-$$
-\varphi(k)=c(k)
-$$
-
-under the natural embeddings of `L` into these completions.
-
-The proof constructs the map on the level of absolute values using `WithAbs.map` for the automorphism `c` and the two infinite places. This map is an isometry, hence continuous. One then passes to completions using `UniformSpace.Completion.mapRingHom` together with the completion equivalences for infinite places. Continuity follows from continuity of the induced completion map and of the completion equivalences. Agreement with `c` on `L` is checked by `InfinitePlace.Completion.ext` and `UniformSpace.Completion.mapRingHom_coe`.
-
----
-
-## D4. `GlobalTheory.Mem.Chr.conjPl_symm_iff`
-
-Let `L` be a number field, let `c : L ≃+* L`, and let `v,v'` be finite places of `L`. Then
-
-$$
-\operatorname{ConjPl}(c^{-1},v',v)
-\iff
-\operatorname{ConjPl}(c,v,v').
-$$
-
-Equivalently, using `c.symm` for the inverse automorphism,
-
-$$
-\operatorname{ConjPl}(c.symm,v',v)
-\iff
-\operatorname{ConjPl}(c,v,v').
-$$
-
-The proof is immediate from the definition of `ConjPl`. In one direction, from `ConjPl(c.symm,v',v)` one applies the defining equality to `c(x)` and simplifies using `c.symm (c x)=x`. In the other direction, from `ConjPl(c,v,v')` one applies the defining equality to `c.symm(x)` and simplifies similarly.
-
----
-
-## D5. `GlobalTheory.Mem.Chr.map_update_one`
-
-Let `ι` be a type with decidable equality. For each `i : ι`, let `M i` be a ring. Let `f : ι → ι` be injective. For each `j : ι`, let
-
-$$
-\varphi_j : M(f(j)) \to M(j)
-$$
-
-be a ring homomorphism. Fix `j : ι` and `x : M(f(j))`. Then the family
-
-$$
-i \longmapsto \varphi_i\bigl(\text{the element of }M(f(i))\text{ that is }x\text{ if }f(i)=f(j)\text{ and }1\text{ otherwise}\bigr)
-$$
-
-is equal to the family that is `1` at every index except at `j`, where it is `φ_j(x)`.
-
-In `Function.update` notation, the statement is that the function
-
-$$
-i \mapsto \varphi_i\bigl(\operatorname{update}(\text{constant }1,\, f(j),\,x)(f(i))\bigr)
-$$
-
-equals
-
-$$
-\operatorname{update}(\text{constant }1,\, j,\, \varphi_j(x)).
-$$
-
-The proof is by function extensionality. If `i = j`, both sides reduce to `φ_j(x)`. If `i ≠ j`, injectivity of `f` gives `f(i) ≠ f(j)`, so the updated family evaluates to `1` at `f(i)`, and the ring homomorphism sends `1` to `1`; this matches the right-hand side at `i`. The proof uses `Function.update_of_ne` and `map_one`.
-
----
-
-## D6. `GlobalTheory.Mem.Chr.exists_isConjI`
-
-For every number field `L` and every ring automorphism `c : L ≃+* L`, there exists a monoid homomorphism
-
-$$
-C : \operatorname{Ideles}(L) \to \operatorname{Ideles}(L)
+\alpha_{v,v'}:L_v\longrightarrow L_{v'}
 $$
 
 such that
 
 $$
-\operatorname{IsConjI}(c,C)
+\alpha_{v,v'}(\iota_v(k))=\iota_{v'}(c(k))
 $$
 
-holds.
-
-The proof is by classical choice and proceeds as follows.
-
-1. For each finite place `v`, use `existsUnique_conjPl c.symm v` to choose the unique place `f(v)` such that
-   
+for every $k\in L$, and such that
 
 $$
-\operatorname{ConjPl}(c.symm, v, f(v)).
+|\alpha_{v,v'}(z)|_{v'}=|z|_v
 $$
 
-   By D4 (`conjPl_symm_iff`) this is equivalent to
-   
+for every $z\in L_v$.
+
+**Proof.** The hypothesis $R_c(v,v')$ says precisely that $c$ preserves the two finite-place valuations. The valuation on $L$ at a finite place of a number field is surjective onto its value group, so Lemma 1 applies to $c$, viewed as a map from $L$ with the $v$-adic valuation to $L$ with the $v'$-adic valuation. Thus $c$ is continuous, indeed an isometry with respect to these valuations. Since $L$ is dense in its completion and the target completion is complete, $c$ extends uniquely to a continuous ring homomorphism $\alpha_{v,v'}:L_v\to L_{v'}$. The compatibility with $c$ on $L$ is immediate from the extension property.
+
+It remains to check valuation preservation on the whole completion. The functions $z\mapsto |\alpha_{v,v'}(z)|_{v'}$ and $z\mapsto |z|_v$ are continuous on $L_v$, and they agree on the dense copy $\iota_v(L)$ of $L$, where the equality is exactly $R_c(v,v')$. Hence they agree on all of $L_v$. This uses the continuity of the valuation maps on the completions.
+
+<!-- lean: GlobalTheory.Mem.Chr.exists_infCompl_map -->
+**Lemma 3 (Extension to infinite completions).** Let $L$ be a field, let $c$ be an automorphism of $L$, and let $w$ be an infinite place of $L$. Then there exists a continuous ring homomorphism
 
 $$
-\operatorname{ConjPl}(c, f(v), v).
+\beta_w:L_{w\circ c}\longrightarrow L_w
 $$
 
-   The uniqueness part also gives that if `ConjPl(c,v,v')`, then `v = f(v')`, and in particular `f` is injective.
-
-2. For each finite place `v`, apply D2 to the hypothesis `ConjPl(c, f(v), v)`. This gives a continuous ring homomorphism
-   
+such that
 
 $$
-\varphi_v : L_{f(v)} \longrightarrow L_v
+\beta_w(\iota_{w\circ c}(k))=\iota_w(c(k))
 $$
 
-   extending `c` on `L` and preserving valuations.
+for every $k\in L$.
 
-3. For each infinite place `w`, apply D3 to `c` and `w`. This gives a continuous ring homomorphism
-   
-
-$$
-\psi_w : (w.\mathrm{comap}\,c)\text{-completion} \longrightarrow w\text{-completion}
-$$
-
-   extending `c` on `L`.
-
-4. The identity
-   
+**Proof.** By the definition of the pulled-back place $w\circ c$, one has
 
 $$
-(w.\mathrm{comap}\,c.symm).\mathrm{comap}\,c = w
+|c(k)|_w=|k|_{w\circ c}
 $$
 
-   is verified for infinite places, and the map `w ↦ w.comap c` is shown injective. The valuation-preservation property of the maps `φ_v` implies that, for all but finitely many places, `φ_v` maps the adic integer ring at `f(v)` into the adic integer ring at `v`. Therefore the local maps `φ_v` assemble, via `RestrictedProduct.mapAlongRingHom`, into a continuous ring endomorphism `Φ` of the finite adele ring. The maps `ψ_w` assemble by product into a continuous ring endomorphism `Ψ` of the infinite adele ring. Then
-   
+for every $k\in L$. Thus $c$ is an isometry from the place $w\circ c$ to the place $w$, and in particular is continuous. Since $L$ is dense in its completion and the completion at $w$ is complete, this continuous ring homomorphism extends uniquely to a continuous ring homomorphism $L_{w\circ c}\to L_w$. The stated compatibility on $L$ is the defining property of the extension.
+
+<!-- lean: GlobalTheory.Mem.Chr.conjPl_symm_iff -->
+**Lemma 4 (Inverse symmetry of conjugate places).** Let $L$ be a number field, let $c$ be an automorphism of $L$, and let $v,v'$ be finite places of $L$. Then $R_{c^{-1}}(v',v)$ holds if and only if $R_c(v,v')$ holds.
+
+**Proof.** The relation $R_{c^{-1}}(v',v)$ says that
 
 $$
-A = \Psi \times \Phi
+|c^{-1}(u)|_v=|u|_{v'}
 $$
 
-   is a continuous ring endomorphism of the full adele ring, and `C` is the induced map on its unit group, the ideles.
+for every $u\in L$. Replacing $u$ by $c(x)$ gives
 
-5. The resulting `C` is checked against the fields of `IsConjI c C`:
-   - Continuity comes from continuity of `A`.
-   - The diagonal condition is checked using the extension properties of the local maps `φ_v` and `ψ_w`.
-   - The infinite-place condition and infinite range condition are obtained from the maps `ψ_w`, the identity `(w.comap c.symm).comap c = w`, and D5 to compute the updated infinite component.
-   - The finite-place condition and finite range condition use the uniqueness result for `f`: if `ConjPl(c,v,v')`, then `v = f(v')`, so the finite component at `v'` of `C` is given by `φ_{v'}`. The formula on principal ideles follows from the extension property of `φ_{v'}`; the existential range follows directly from the same local map.
-   - The valuation condition uses again that `v = f(v')` and the valuation-preservation property of `φ_{v'}`. Since `φ_{v'}` is a ring homomorphism, it also sends `a_v - 1` to `φ_{v'}(a_v) - 1`, giving the required equality for the valuations of the component and of the component minus `1`.
+$$
+|x|_v=|c(x)|_{v'},
+$$
 
-The proof uses, in order, `existsUnique_conjPl`, D4 (`conjPl_symm_iff`), D2 (`exists_finCompl_map`), D3 (`exists_infCompl_map`), D5 (`map_update_one`), and the restricted-product and product constructions for adele rings.
+which is exactly $R_c(v,v')$. The converse is obtained by replacing $x$ by $c^{-1}(u)$.
+
+<!-- lean: GlobalTheory.Mem.Chr.map_update_one -->
+**Lemma 5 (Coordinate update for an injective index map).** Let $J$ be an index set with decidable equality, let $M_j$ be a ring for each $j\in J$, and let $g:J\to J$ be injective. For each $j\in J$, let $\varphi_j:M_{g(j)}\to M_j$ be a ring homomorphism. Fix $j\in J$ and $y\in M_{g(j)}$. Let $u$ be the vector with $u_{g(j)}=y$ and $u_i=1$ for $i\neq g(j)$. Then the coordinatewise image
+
+$$
+\bigl(\varphi_i(u_{g(i)})\bigr)_{i\in J}
+$$
+
+is the vector equal to $\varphi_j(y)$ in coordinate $j$ and equal to $1$ in every other coordinate.
+
+**Proof.** If $i=j$, then $u_{g(i)}=u_{g(j)}=y$, so the $j$-th coordinate is $\varphi_j(y)$. If $i\neq j$, injectivity of $g$ gives $g(i)\neq g(j)$, hence $u_{g(i)}=1$, and therefore the $i$-th coordinate is $\varphi_i(1)=1$, since $\varphi_i$ is a ring homomorphism.
+
+<!-- lean: GlobalTheory.Mem.Chr.exists_isConjI -->
+**Theorem 6 (Existence of a continuous idele homomorphism realizing an automorphism).** Let $L$ be a number field and let $c$ be an automorphism of $L$. Then there exists a continuous monoid homomorphism
+
+$$
+C:I_L\longrightarrow I_L
+$$
+
+of the idele group $I_L$ of $L$ satisfying the following properties. Here, for $k\in L^\times$, $\operatorname{diag}(k)\in I_L$ denotes the diagonal idele induced by the diagonal embedding $L\to\mathbb A_L$, while $\operatorname{at}_w(k)\in L_w^\times$ and $\operatorname{at}_v(k)\in L_v^\times$ denote the unit images of $k$ under the completion embeddings $\iota_w:L\to L_w$ and $\iota_v:L\to L_v$. For an infinite place $w$ and $y\in L_w^\times$, $\operatorname{inf}(w,y)\in I_L$ denotes the idele equal to $y$ at $w$ and $1$ at every other place; similarly, for a finite place $v$ and $x\in L_v^\times$, $\operatorname{loc}(v,x)\in I_L$ denotes the idele equal to $x$ at $v$ and $1$ at every other place.
+
+1. For every $k\in L^\times$,
+
+$$
+C(\operatorname{diag}(k))=\operatorname{diag}(c(k)).
+$$
+
+2. For every infinite place $w$ and every $k\in L^\times$,
+
+$$
+C\bigl(\operatorname{inf}(w,\operatorname{at}_w(k))\bigr)
+=
+\operatorname{inf}\bigl(c_*w,\operatorname{at}_{c_*w}(c(k))\bigr),
+$$
+
+where $c_*w=w\circ c^{-1}$.
+
+3. For every infinite place $w$ and every unit $y\in L_w^\times$, there exists a unit $y'\in L_{c_*w}^\times$ such that
+
+$$
+C(\operatorname{inf}(w,y))=\operatorname{inf}(c_*w,y').
+$$
+
+4. For every pair of finite places $v,v'$ with $R_c(v,v')$ and every $k\in L^\times$,
+
+$$
+C\bigl(\operatorname{loc}(v,\operatorname{at}_v(k))\bigr)
+=
+\operatorname{loc}\bigl(v',\operatorname{at}_{v'}(c(k))\bigr).
+$$
+
+5. For every pair of finite places $v,v'$ with $R_c(v,v')$ and every unit $x\in L_v^\times$, there exists a unit $x'\in L_{v'}^\times$ such that
+
+$$
+C(\operatorname{loc}(v,x))=\operatorname{loc}(v',x').
+$$
+
+6. For every pair of finite places $v,v'$ with $R_c(v,v')$ and every idele $a\in I_L$,
+
+$$
+|(C(a))_{v'}|_{v'}=|a_v|_v,
+\qquad
+|(C(a))_{v'}-1|_{v'}=|a_v-1|_v,
+$$
+
+where $a_v$ denotes the finite component of $a$ at $v$.
+
+**Proof.** For each finite place $v$, choose the unique place $g(v)$ such that $R_c(g(v),v)$. The inverse symmetry lemma shows that this is the same as choosing the unique place $g(v)$ with $R_{c^{-1}}(v,g(v))$. Because $c$ is an automorphism, the assignment $v\mapsto g(v)$ is a permutation of the finite places; in particular it is injective. By Lemma 2, for each finite place $v$ there is a continuous valuation-preserving ring homomorphism
+
+$$
+\alpha_v:L_{g(v)}\longrightarrow L_v
+$$
+
+compatible with $c$ on $L$.
+
+For each infinite place $w$, Lemma 3 gives a continuous ring homomorphism
+
+$$
+\beta_w:L_{w\circ c}\longrightarrow L_w
+$$
+
+compatible with $c$ on $L$.
+
+Define a map on finite adeles by sending a finite adele $x=(x_v)$ to the finite adele whose $v$-th component is $\alpha_v(x_{g(v)})$. This is well defined on the restricted product for two reasons: first, $g$ is injective, so the set of places $v$ where $x_{g(v)}$ fails to be integral is finite whenever $x$ is integral at all but finitely many places; second, each $\alpha_v$ preserves valuations, so it sends the adic integer ring at $g(v)$ into the adic integer ring at $v$. Since each $\alpha_v$ is continuous, this defines a continuous ring homomorphism of the finite adele ring.
+
+Define a map on infinite adeles by sending $y=(y_w)$ to the infinite adele whose $w$-th component is $\beta_w(y_{w\circ c})$. This is a product of continuous ring homomorphisms, hence a continuous ring homomorphism.
+
+Taking the product of the infinite and finite adele maps gives a continuous ring homomorphism of the adele ring. Restricting to units gives a continuous monoid homomorphism
+
+$$
+C:I_L\longrightarrow I_L.
+$$
+
+The listed properties now follow by coordinate computation. The coordinate-update lemma is used to isolate the single nontrivial component of an idele supported at one place. For diagonal ideles, the finite and infinite local maps send $k$ to $c(k)$, so the diagonal idele of $k$ is sent to the diagonal idele of $c(k)$. For an infinite-place idele supported at $w$, only the component at $c_*w$ survives, and its value is obtained by applying $\beta_{c_*w}$ to the original unit; compatibility with $c$ gives the stated formula when the unit comes from $k\in L^\times$. For a finite-place idele supported at $v$, if $R_c(v,v')$, then $g(v')=v$, so only the $v'$-component survives, with value $\alpha_{v'}(x)$; compatibility with $c$ gives the stated formula on elements coming from $L^\times$. The local range assertions follow from the same coordinate computations, since the local maps send units to units.
+
+Finally, for matched finite places $v,v'$, the $v'$-component of $C(a)$ is $\alpha_{v'}(a_v)$. Since $\alpha_{v'}$ preserves valuations, we obtain
+
+$$
+|(C(a))_{v'}|_{v'}=|a_v|_v.
+$$
+
+Because $\alpha_{v'}$ is a ring homomorphism, it satisfies $\alpha_{v'}(a_v)-1=\alpha_{v'}(a_v-1)$. Applying valuation preservation to $a_v-1$ gives the second equality
+
+$$
+|(C(a))_{v'}-1|_{v'}=|a_v-1|_v.
+$$
+
+Thus all required properties hold.

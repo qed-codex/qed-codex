@@ -235,13 +235,13 @@ for all \(i\), and since the \(m_i\) are a real basis, \(w=\mathcal J(\rho(y))=(
 
 ## Main duality theorem
 
-Let \(K\) be totally complex, let \(V\) be finite-dimensional over \(K\) with basis \(e_i\), and let \(h\) be a symmetric sesquilinear form. Assume star compatibility and the frame condition. Then for all \(x,y\in V\),
+Let \(K\) be totally complex, let \(V\) be finite-dimensional over \(K\) with basis \(e_i\), and let \(h:V\times V\to K\) be a sesquilinear form (conjugate-linear in the first variable and \(K\)-linear in the second). Assume star compatibility and the frame condition. Then for all \(x,y\in V\),
 \[
 \langle \rho(x),\mathcal J(\rho(y))\rangle_{\mathbb R}
 =
 \frac12\operatorname{Tr}_{K/\mathbb Q}(h(x,y)).
 \]
-Moreover, for every full \(O_K\)-lattice \(L\subseteq V\):
+Moreover, for every full \(O_K\)-lattice \(L\subseteq V\) (a finitely generated \(O_K\)-submodule spanning \(V\) over \(K\)):
 
 1. The image \(M_L=\rho(L)\) is discrete in \(E\) and is a \(\mathbb Z\)-lattice.
 2. The Z-dual characterization above holds for \(M_L\).
@@ -249,5 +249,3 @@ Moreover, for every full \(O_K\)-lattice \(L\subseteq V\):
 4. If \(L\) is unimodular, then \(D_h(L,\mathcal E)=\mathcal E_O L\).
 
 The discreteness and \(\mathbb Z\)-lattice property of \(M_L\) come from a previously established realization theorem for full lattices under the frame condition. The rest is assembled from the inner-product identity, the Z-dual characterization, the trace-dual identification, and the unimodular formula.
-
-Finally, the module contains two congruence lemmas: if \(a=a'\) in \(K\), then the defining predicate \(a\in\mathcal E\) is the same as \(a'\in\mathcal E\); and the fractional ideal \(\mathfrak E\) is trivially equal to itself. These are the expected congruence and simplification statements for the inverse-different construction.

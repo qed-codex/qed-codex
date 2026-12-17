@@ -1,41 +1,73 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/FlagMeasures/IsCharacterOfFDRepCompHomAndMulStatement.lean"
-declarations: ["GlobalTheory.T.isCharacterOfFDRep_comp_hom_and_mul"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "b4429810aca1909e602edb837e6ea42be438e3b5732d9ed729d36c746eb17f65", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module opens the namespaces `Polynomial`, `Formalism.MainNotions.ArithmeticCylinders`, `GlobalTheory.GLq`, and `GlobalTheory.GLm`, and opens scoped classical logic. The sole theorem is placed in the namespace `GlobalTheory.T`, with full name `GlobalTheory.T.isCharacterOfFDRep_comp_hom_and_mul`.
+The main result is a closure theorem for characters of finite-dimensional complex representations of groups. It has two parts: characters pull back along group homomorphisms, and the pointwise product of two characters is again a character. The central idea is that pulling back a representation along a homomorphism realizes the first operation, while taking the tensor product of two representations realizes the second.
 
-There are no ambient variables or global hypotheses. All quantification occurs inside the theorem statement. The theorem refers to `GlobalTheory.GLq.IsChar`. The types `G` and `M` appearing in the theorem are types in `Type` in Lean’s universe `0`, not arbitrary universe-polymorphic types. The notation `G →* M` denotes group homomorphisms, and `ℂ` denotes the complex numbers. A local maximum-heartbeats elaboration setting of `1000000` is attached to the theorem; it has no mathematical content. The module introduces no definitions, structures, classes, instances, or noncomputable data.
+For a group $G$, a finite-dimensional complex representation is a group homomorphism from $G$ to the general linear group of a finite-dimensional complex vector space. Its character is the complex-valued function obtained by taking the trace of the representing linear map. A function on $G$ is called a trace character if it is the character of some finite-dimensional complex representation of $G$.
 
-## D1. `GlobalTheory.T.isCharacterOfFDRep_comp_hom_and_mul`
+<!-- lean: GlobalTheory.T.isCharacterOfFDRep_comp_hom_and_mul -->
+The theorem states:
 
-The theorem states the conjunction of the following two claims.
-
-First, for every type `G` in `Type`, every type `M` in `Type`, group structures on `G` and `M`, every group homomorphism $\pi : G \to M$, and every function $\chi : M \to \mathbb C$, if $\chi$ satisfies `GlobalTheory.GLq.IsChar`, then the function
-
-$$
-x \mapsto \chi(\pi(x))
-$$
-
-on $G$ also satisfies `GlobalTheory.GLq.IsChar`.
-
-Second, for every type `G` in `Type`, a group structure on `G`, and functions $\alpha,\beta : G \to \mathbb C$, if $\alpha$ and $\beta$ both satisfy `GlobalTheory.GLq.IsChar`, then the pointwise product function
+1. Let $G$ and $M$ be groups, let $\pi:G\to M$ be a group homomorphism, and let $\chi:M\to\mathbb C$ be a trace character of $M$. Then the function
+   
 
 $$
-x \mapsto \alpha(x)\beta(x)
+g\longmapsto \chi(\pi(g))
 $$
 
-on $G$ also satisfies `GlobalTheory.GLq.IsChar`.
+   is a trace character of $G$.
 
-Equivalently, the theorem asserts that `GlobalTheory.GLq.IsChar` is closed under precomposition with a group homomorphism and under pointwise multiplication of complex-valued functions.
+2. Let $H$ be a group, and let $\alpha,\beta:H\to\mathbb C$ be trace characters of $H$. Then the pointwise product
+   
 
-The proof uses only the earlier theorem `GlobalTheory.GLm.isChar_comp_hom_and_mul`, whose statement is exactly this same conjunction. The conclusion is obtained by directly invoking that theorem; the source also contains fallback elaboration alternatives that introduce the quantified variables and apply the same theorem, discharging the hypotheses, but mathematically no further results are used.
+$$
+h\longmapsto \alpha(h)\beta(h)
+$$
+
+   is a trace character of $H$.
+
+For the first part, choose a finite-dimensional complex representation $\lambda:M\to \operatorname{GL}(E)$ whose character is $\chi$. Then $\lambda\circ\pi:G\to\operatorname{GL}(E)$ is a representation of $G$: the homomorphism property of $\pi$ gives
+
+$$
+(\lambda\circ\pi)(g_1g_2)
+=\lambda(\pi(g_1g_2))
+=\lambda(\pi(g_1)\pi(g_2))
+=\lambda(\pi(g_1))\lambda(\pi(g_2)),
+$$
+
+and similarly the identity of $G$ maps to the identity. Its character at $g\in G$ is
+
+$$
+\operatorname{tr}\bigl((\lambda\circ\pi)(g)\bigr)
+=\operatorname{tr}\bigl(\lambda(\pi(g))\bigr)
+=\chi(\pi(g)).
+$$
+
+Thus the composed function is a trace character of $G$.
+
+For the second part, choose finite-dimensional complex representations $\mu:H\to\operatorname{GL}(U)$ and $\nu:H\to\operatorname{GL}(W)$ whose characters are $\alpha$ and $\beta$, respectively. On the tensor product $U\otimes W$, define the representation $\theta:H\to\operatorname{GL}(U\otimes W)$ by linear extension of
+
+$$
+\theta(h)(u\otimes w)=\mu(h)u\otimes \nu(h)w.
+$$
+
+This is a representation because $\mu$ and $\nu$ are representations, and each $\theta(h)$ is invertible since it is the tensor product of the invertible linear maps $\mu(h)$ and $\nu(h)$. The space $U\otimes W$ is finite-dimensional because $U$ and $W$ are finite-dimensional. For every $h\in H$, the trace formula for tensor products of linear maps gives
+
+$$
+\operatorname{tr}\bigl(\theta(h)\bigr)
+=\operatorname{tr}\bigl(\mu(h)\bigr)\,
+ \operatorname{tr}\bigl(\nu(h)\bigr)
+=\alpha(h)\beta(h).
+$$
+
+Hence the pointwise product $\alpha\beta$ is the character of the finite-dimensional complex representation $\theta$, so it is a trace character of $H$.

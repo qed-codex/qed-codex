@@ -1,191 +1,98 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Definitions/NonGaloisDescent/TwConj.lean"
-declarations: ["GlobalTheory.Tw.Phi", "GlobalTheory.Tw.theta", "GlobalTheory.Tw.nrm", "GlobalTheory.Tw.twConj", "GlobalTheory.Tw.Reg", "GlobalTheory.Tw.cent", "GlobalTheory.Tw.adj"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "70154ac30ef246685000d3949bb8df64281a826939f5137f688eb476a2b046eb", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 7, "undecided": 0, "verified": 7, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a noncomputable section in the namespace `GlobalTheory.Tw`. All seven declarations are definitions; there are no theorem or instance declarations.
+Throughout, $n$ is a natural number and $R$ is a commutative ring. Matrices are $n\times n$ matrices over $R$, indexed by $i,j\in\{0,\dots,n-1\}$. The signed reversal matrix is defined for any commutative ring $R$. For the later definitions involving conjugate transpose, we assume additionally that $R$ has a star-ring structure, and we write $\overline r$ for the star of $r\in R$. This module contains no theorem statements; it introduces seven definitions: a signed reversal matrix, a twisted conjugate, a twisted norm product, a regularity condition, a twisted conjugation map, a twisted centralizer, and an adjoint map.
 
-The ambient variables are:
+## Signed reversal matrix
 
-- a natural number `n`;
-- a type `R` lying in the lowest universe, not a universe-polymorphic type;
-- a commutative-ring structure on `R`;
-- a star-ring structure on `R`.
-
-For D2–D7, `n`, `R`, the commutative-ring instance, and the star-ring instance are implicit parameters. For D1, `n` and `R` are explicit parameters, and only the commutative-ring structure is assumed; D1 does not use the star-ring structure.
-
-Throughout, let $M_n(R)$ denote the type of square matrices over $R$ with rows and columns indexed by $\operatorname{Fin} n$. Matrix multiplication, inverse, transpose, and conjugate transpose are the usual matrix operations. Conjugate transpose is taken with respect to the star operation on $R$. Inverse is the total matrix inverse operation available for square matrices; the definitions below impose no separate hypothesis that the matrices being inverted are units.
-
----
-
-## D1. `GlobalTheory.Tw.Phi`
-
-This defines an $n \times n$ matrix over $R$.
-
-Parameters, in order:
-
-- explicit $n : \mathbb{N}$;
-- explicit $R$, a type in the lowest universe;
-- implicit assumption that $R$ is a commutative ring.
-
-No star-ring assumption is used.
-
-The value is the matrix $\Phi_n \in M_n(R)$ whose entry in row $i$ and column $j$, for $i,j \in \operatorname{Fin} n$, is
+<!-- lean: GlobalTheory.Tw.Phi -->
+For each $n$ and each commutative ring $R$, define $P_n$ by
 
 $$
-(\Phi_n)_{i,j}
-=
+(P_n)_{ij}=
 \begin{cases}
-(-1)^{i} & \text{if } i+j+1 = n,\\
-0 & \text{otherwise},
+(-1)^i, & i+j+1=n,\\
+0, & \text{otherwise}.
 \end{cases}
 $$
 
-where on the right-hand side $i$ and $j$ are regarded as natural numbers via their underlying values in $\operatorname{Fin} n$, and $(-1)^i$ is computed in $R$.
+Thus $P_n$ has nonzero entries only on the anti-diagonal $i+j=n-1$, where the entries alternate sign. Its ordinary transpose is denoted $P_n^T$.
 
----
+## Twisted conjugate
 
-## D2. `GlobalTheory.Tw.theta`
-
-This defines a unary operation on square matrices.
-
-Parameters, in order:
-
-- implicit $n : \mathbb{N}$;
-- implicit $R$, with the implicit commutative-ring and star-ring structures;
-- explicit $g \in M_n(R)$.
-
-The result is
+<!-- lean: GlobalTheory.Tw.theta -->
+Assume now that $R$ has a star-ring structure. For an $n\times n$ matrix $U$, let $U^\ast$ denote the conjugate transpose with respect to this star structure, so
 
 $$
-\theta(g) = \Phi_n \, (g^{-1})^{\mathsf H} \, \Phi_n^{\mathsf T},
+(U^\ast)_{ij}=\overline{U_{ji}}.
 $$
 
-where $\Phi_n$ is `GlobalTheory.Tw.Phi n R`, the superscript $\mathsf H$ denotes conjugate transpose, and the superscript $\mathsf T$ denotes transpose. The output lies in $M_n(R)$. There is no hypothesis that $g$ is a unit.
-
----
-
-## D3. `GlobalTheory.Tw.nrm`
-
-This defines a unary operation on square matrices.
-
-Parameters, in order:
-
-- implicit $n : \mathbb{N}$;
-- implicit $R$, with the implicit commutative-ring and star-ring structures;
-- explicit $\delta \in M_n(R)$.
-
-The result is
+Define
 
 $$
-\operatorname{nrm}(\delta) = \delta \cdot \theta(\delta),
+\Theta(U)=P_n\,(U^{-1})^\ast\,P_n^T.
 $$
 
-where $\theta$ is `GlobalTheory.Tw.theta`. The output lies in $M_n(R)$.
+The product is read left to right: first $P_n$ is multiplied by $(U^{-1})^\ast$, and then the result is multiplied on the right by $P_n^T$. Here $U^{-1}$ is the matrix-ring inverse, which agrees with the usual inverse when the matrix is a unit.
 
----
+## Twisted norm product
 
-## D4. `GlobalTheory.Tw.twConj`
-
-This defines a binary operation on square matrices.
-
-Parameters, in order:
-
-- implicit $n : \mathbb{N}$;
-- implicit $R$, with the implicit commutative-ring and star-ring structures;
-- explicit $x \in M_n(R)$;
-- explicit $\delta \in M_n(R)$.
-
-The result is
+<!-- lean: GlobalTheory.Tw.nrm -->
+For a matrix $\Delta$, define
 
 $$
-\operatorname{twConj}(x,\delta)
-=
-x^{-1} \cdot \delta \cdot \theta(x),
+N(\Delta)=\Delta\,\Theta(\Delta).
 $$
 
-where $\theta$ is `GlobalTheory.Tw.theta`. The output lies in $M_n(R)$. There is no hypothesis that $x$ is a unit.
+Thus $N(\Delta)$ is obtained by multiplying $\Delta$ on the right by its twisted conjugate $\Theta(\Delta)$.
 
----
+## Regular matrices
 
-## D5. `GlobalTheory.Tw.Reg`
+<!-- lean: GlobalTheory.Tw.Reg -->
+A matrix $\Delta$ is called regular, written $\operatorname{Reg}(\Delta)$, when two conditions hold:
 
-This defines a predicate on square matrices.
+1. $\Delta$ is a unit in the matrix ring;
+2. the characteristic polynomial of $N(\Delta)$, viewed as a polynomial over $R$, is separable.
 
-Parameters, in order:
+## Twisted conjugation
 
-- implicit $n : \mathbb{N}$;
-- implicit $R$, with the implicit commutative-ring and star-ring structures;
-- explicit $\delta \in M_n(R)$.
-
-The proposition $\operatorname{Reg}(\delta)$ is
-
-$$
-\operatorname{IsUnit}(\delta)
-\;\land\;
-\operatorname{charpoly}\bigl(\operatorname{nrm}(\delta)\bigr)
-\text{ is separable}.
-$$
-
-Here $\operatorname{IsUnit}(\delta)$ means that $\delta$ is a unit in the matrix ring $M_n(R)$. The characteristic polynomial is taken of $\operatorname{nrm}(\delta)$, not of $\delta$. The second conjunct asserts that this characteristic polynomial is separable.
-
----
-
-## D6. `GlobalTheory.Tw.cent`
-
-This defines a set of square matrices associated to a square matrix $\delta$.
-
-Parameters, in order:
-
-- implicit $n : \mathbb{N}$;
-- implicit $R$, with the implicit commutative-ring and star-ring structures;
-- explicit $\delta \in M_n(R)$.
-
-The result is the set
+<!-- lean: GlobalTheory.Tw.twConj -->
+For matrices $X$ and $\Delta$, define
 
 $$
-\operatorname{cent}(\delta)
-=
-\left\{
-g \in M_n(R)
-\;\middle|\;
-\operatorname{IsUnit}(g)
-\ \land\
-g \cdot \delta = \delta \cdot \theta(g)
-\right\},
+T_X(\Delta)=X^{-1}\,\Delta\,\Theta(X).
 $$
 
-where $\theta$ is `GlobalTheory.Tw.theta`. Its type is the power set of $M_n(R)$. No condition is imposed on $\delta$ itself.
+The product is read left to right: first $X^{-1}$ is multiplied by $\Delta$, and then the result is multiplied on the right by $\Theta(X)$.
 
----
+## Twisted centralizer
 
-## D7. `GlobalTheory.Tw.adj`
-
-This defines a binary operation on square matrices.
-
-Parameters, in order:
-
-- implicit $n : \mathbb{N}$;
-- implicit $R$, with the implicit commutative-ring and star-ring structures;
-- explicit $\delta \in M_n(R)$;
-- explicit $g \in M_n(R)$.
-
-The result is
+<!-- lean: GlobalTheory.Tw.cent -->
+For a matrix $\Delta$, define the set
 
 $$
-\operatorname{adj}(\delta,g)
-=
-\delta \cdot \Phi_n \cdot g^{\mathsf H}
-\cdot \Phi_n^{\mathsf T} \cdot \delta^{-1},
+C(\Delta)=\{H : H \text{ is a unit and } H\Delta=\Delta\,\Theta(H)\}.
 $$
 
-where $\Phi_n$ is `GlobalTheory.Tw.Phi n R`, the superscript $\mathsf H$ denotes conjugate transpose, the superscript $\mathsf T$ denotes transpose, and $\delta^{-1}$ is the matrix inverse of $\delta$. The output lies in $M_n(R)$. There is no hypothesis that $\delta$ is a unit.
+Thus $C(\Delta)$ consists of all invertible matrices whose left multiplication by $H$ on $\Delta$ agrees with the twisted right multiplication $\Delta\,\Theta(H)$.
+
+## Adjoint map
+
+<!-- lean: GlobalTheory.Tw.adj -->
+For a fixed matrix $\Delta$, define the map $A_\Delta$ on matrices $Y$ by
+
+$$
+A_\Delta(Y)=\Delta\,P_n\,Y^\ast\,P_n^T\,\Delta^{-1}.
+$$
+
+The product is read left to right: first $\Delta$ is multiplied by $P_n$, then by $Y^\ast$, then by $P_n^T$, and finally by $\Delta^{-1}$. It uses the signed reversal matrix $P_n$, the conjugate transpose of $Y$, and the matrix-ring inverse of $\Delta$.

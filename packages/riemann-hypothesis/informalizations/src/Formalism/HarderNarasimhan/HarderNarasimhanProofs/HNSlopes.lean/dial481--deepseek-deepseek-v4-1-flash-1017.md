@@ -41,7 +41,7 @@ The minimal slope is defined by
 \operatorname{IsSat}_\rho(L,M),\ M\ne L
 \right\},
 \]
-where \(L/M\) is the project’s quotient object. The Harder–Narasimhan step is
+where \(L/M\) is the quotient lattice obtained by orthogonally projecting \(\rho_*L\) onto the orthogonal complement of \(\mathbb R(\rho_*M)\) in \(E\). The Harder–Narasimhan step is
 \[
 H_\theta
 =
@@ -206,16 +206,6 @@ This is the same termwise comparison as Lemma 4 with the inequality reversed.
 |\beta|\le t\,n
 \]
 for every real \(t>0\), then \(\beta=0\). If \(\beta\ne0\), choosing \(t=|\beta|/(2(n+1))\) gives a contradiction.
-
-## Compatibility lemmas
-
-The definitions are compatible with equality of their arguments.
-
-1. For fixed \(\rho\) and \(L\), if two indices \(j,j'\in\{0,\dots,\operatorname{rk}_\rho(L)-1\}\) are equal, then \(s_j=s_{j'}\). Thus the slope list is well-defined as a function of the index.
-2. If \(\rho=\rho'\), \(L=L'\), and \(\theta=\theta'\), then \(H_\theta=H'_{\theta'}\). Thus the Harder–Narasimhan step is compatible with equality of the additive map, the submodule, and the real parameter.
-3. If \(\rho=\rho'\) and \(L=L'\), then \(\mu^-_\rho(L)=\mu^-_{\rho'}(L')\). Thus the minimal slope construction is compatible with equality of its arguments.
-
-These are formal congruence properties and carry no additional analytic content.
 
 ## Main conditional theorem
 

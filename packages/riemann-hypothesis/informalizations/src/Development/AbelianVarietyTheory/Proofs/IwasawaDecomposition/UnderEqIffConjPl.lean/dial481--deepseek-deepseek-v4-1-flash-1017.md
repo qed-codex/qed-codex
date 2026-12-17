@@ -1,186 +1,94 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/IwasawaDecomposition/UnderEqIffConjPl.lean"
-declarations: ["GlobalTheory.Mem.Chr.conjPl_iff_comap", "GlobalTheory.Mem.Chr.conjPl_iff_mem", "GlobalTheory.Mem.Chr.existsUnique_conjPl", "GlobalTheory.Mem.Chr.conjPl_main"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "f8b8dc723353c972196820679328735ebee753e779d27f55a2568860031cf430", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 5, "undecided": 1, "verified": 4, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is contained in the namespace `GlobalTheory.Mem.Chr`. It opens `NumberField`, `IsDedekindDomain`, `Formalism.BasicNotions`, `Formalism.FrobeniusOrbits`, `Neutral.B1`, `ReciprocityTheory.Neutral.Bridge.HCFR`, `Formalism.L2.Host`, and `GlobalTheory.Mem.Chr`. No new notation is introduced in the module. All five declarations are theorems; there are no new definitions, structures, classes, or instances.
-
-For D1–D4 there is an implicit ambient type $L$, required to lie in `Type` (not an arbitrary universe), equipped with `Field` and `NumberField` instances. D4 additionally introduces an implicit type $F$, also required to lie in `Type`, with `Field` and `NumberField` instances, together with an algebra structure from $F$ to $L$. D5 is outside the section and explicitly quantifies all of its parameters; it is stated under `open Classical in`. In D5, the quantified types $F,L$ are also required to lie in `Type`.
-
-In the prose below, for a height-one prime $v$ of $\mathcal O_L$, write $P_v$ for `v.asIdeal`, and write $v_L$ for `v.valuation L`. For a height-one prime $w$ of $\mathcal O_L$ and a subfield $F\subseteq L$, write $w|_F$ for `w.under (𝓞 F)`. The ring of integers of $L$ is denoted $\mathcal O_L$.
-
-## D1. `GlobalTheory.Mem.Chr.conjPl_iff_comap`
-
-Let $L$ be the ambient number field, let $c:L\to L$ be a ring automorphism, and let $v,v'$ be height-one primes of $\mathcal O_L$. The theorem states
+Let $K$ be a number field and write $\mathcal O_K$ for its ring of integers. For a nonzero prime ideal $\mathfrak p$ of $\mathcal O_K$, let $v_{\mathfrak p}$ denote the corresponding normalized discrete valuation on $K$. If $\sigma$ is a ring automorphism of $K$, let $e_\sigma$ be the induced automorphism of $\mathcal O_K$. Define the conjugate-prime relation
 
 $$
-\operatorname{ConjPl}(c,v,v')
-\iff
-P_v = c_{\mathcal O}^{-1}(P_{v'}),
+\operatorname{Conj}_\sigma(\mathfrak p,\mathfrak q)
+\quad\Longleftrightarrow\quad
+v_{\mathfrak q}(\sigma x)=v_{\mathfrak p}(x)\ \text{for all }x\in K.
 $$
 
-where $c_{\mathcal O}:\mathcal O_L\to\mathcal O_L$ is `RingOfIntegers.mapRingEquiv c`. Equivalently, in the notation of the source, the right-hand side is `v.asIdeal = v'.asIdeal.comap (RingOfIntegers.mapRingEquiv c)`.
+Thus $\mathfrak q$ is the prime obtained from $\mathfrak p$ by transporting the valuation along $\sigma$.
 
-Proof. For the forward direction, assume $\operatorname{ConjPl}(c,v,v')$. To prove equality of ideals, take $x\in\mathcal O_L$. The defining valuation condition of `ConjPl` gives
-
-$$
-v'_L(c_{\mathcal O}(x))=v_L(x).
-$$
-
-Using the characterization of membership in a height-one prime by the associated valuation being less than $1$ (`HeightOneSpectrum.valuation_lt_one_iff_mem`), this is equivalent to
+<!-- lean: GlobalTheory.Mem.Chr.conjPl_iff_comap -->
+**Lemma 1 (Prime-ideal form).** Let $K$ be a number field, let $\sigma$ be a ring automorphism of $K$, and let $\mathfrak p,\mathfrak q$ be nonzero prime ideals of $\mathcal O_K$. Then $\operatorname{Conj}_\sigma(\mathfrak p,\mathfrak q)$ holds if and only if
 
 $$
-x\in P_v \iff c_{\mathcal O}(x)\in P_{v'},
+\mathfrak p=e_\sigma^{-1}(\mathfrak q),
 $$
 
-which is precisely $x\in P_v\iff x\in c_{\mathcal O}^{-1}(P_{v'})$. Hence $P_v=c_{\mathcal O}^{-1}(P_{v'})$.
+equivalently, if and only if $e_\sigma(\mathfrak p)=\mathfrak q$.
 
-Conversely, assume $P_v=c_{\mathcal O}^{-1}(P_{v'})$. Applying `GlobalTheory.QNorm.valuation_of_eq_comap` with the automorphism $c$, the primes $v',v$, and the given ideal equality gives
-
-$$
-v_L(x)=v'_L(c(x))
-$$
-
-for every $x\in L$. This is exactly $\operatorname{ConjPl}(c,v,v')$. $\square$
-
-## D2. `GlobalTheory.Mem.Chr.conjPl_iff_mem`
-
-Let $c:L\to L$ be a ring automorphism and let $v,v'$ be height-one primes of $\mathcal O_L$. The theorem states
+*Proof.* If $\operatorname{Conj}_\sigma(\mathfrak p,\mathfrak q)$ holds, then for $x\in\mathcal O_K$,
 
 $$
-\operatorname{ConjPl}(c,v,v')
-\iff
-\forall x,y\in\mathcal O_L,\quad
-(y:L)=c(x:L)\ \Longrightarrow\ (x\in P_v\iff y\in P_{v'}).
+x\in\mathfrak p
+\Longleftrightarrow v_{\mathfrak p}(x)>0
+\Longleftrightarrow v_{\mathfrak q}(\sigma x)>0
+\Longleftrightarrow e_\sigma(x)\in\mathfrak q,
 $$
 
-Here $x:L$ and $y:L$ denote the images of $x,y$ in $L$ under the embedding $\mathcal O_L\hookrightarrow L$.
+so $\mathfrak p=e_\sigma^{-1}(\mathfrak q)$. Conversely, if $\mathfrak p=e_\sigma^{-1}(\mathfrak q)$, then $e_\sigma(\mathfrak p)=\mathfrak q$. Hence $\sigma$ maps the valuation ring of $v_{\mathfrak p}$ onto the valuation ring of $v_{\mathfrak q}$. Therefore the valuations $x\mapsto v_{\mathfrak q}(\sigma x)$ and $v_{\mathfrak p}$ have the same valuation ring. Both are normalized discrete valuations, so they coincide. Thus $v_{\mathfrak q}(\sigma x)=v_{\mathfrak p}(x)$ for all $x\in K$, which is $\operatorname{Conj}_\sigma(\mathfrak p,\mathfrak q)$. $\square$
 
-Proof. Rewrite the left-hand side using D1, `conjPl_iff_comap`. Suppose first $P_v=c_{\mathcal O}^{-1}(P_{v'})$. Let $x,y\in\mathcal O_L$ with $y=c(x)$ in $L$. Since $c_{\mathcal O}$ is the induced map on rings of integers, ring-of-integers extensionality gives $y=c_{\mathcal O}(x)$ as elements of $\mathcal O_L$. Then
-
-$$
-x\in P_v
-\iff c_{\mathcal O}(x)\in P_{v'}
-\iff y\in P_{v'},
-$$
-
-using the preimage description of $P_v$.
-
-Conversely, suppose the displayed membership condition holds for all $x,y$. To prove $P_v=c_{\mathcal O}^{-1}(P_{v'})$, take $x\in\mathcal O_L$. Applying the hypothesis with $y=c_{\mathcal O}(x)$ (for which the required equality in $L$ holds by definition) gives
+<!-- lean: GlobalTheory.Mem.Chr.conjPl_iff_mem -->
+**Lemma 2 (Integral-element form).** With the same notation, $\operatorname{Conj}_\sigma(\mathfrak p,\mathfrak q)$ holds if and only if for all $x,y\in\mathcal O_K$ with $y=\sigma(x)$ in $K$, one has
 
 $$
-x\in P_v \iff c_{\mathcal O}(x)\in P_{v'},
+x\in\mathfrak p \Longleftrightarrow y\in\mathfrak q.
 $$
 
-which is the desired ideal equality. $\square$
+*Proof.* By Lemma 1, $\mathfrak p=e_\sigma^{-1}(\mathfrak q)$ means exactly that $x\in\mathfrak p$ is equivalent to $e_\sigma(x)\in\mathfrak q$ for every $x\in\mathcal O_K$. Since $e_\sigma(x)=\sigma(x)$, this is the stated condition. Conversely, taking $y=e_\sigma(x)$ recovers $\mathfrak p=e_\sigma^{-1}(\mathfrak q)$. $\square$
 
-## D3. `GlobalTheory.Mem.Chr.existsUnique_conjPl`
+<!-- lean: GlobalTheory.Mem.Chr.existsUnique_conjPl -->
+**Theorem 3 (Existence and uniqueness of conjugate primes).** Let $K$ be a number field, let $\sigma$ be a ring automorphism of $K$, and let $\mathfrak p$ be a nonzero prime ideal of $\mathcal O_K$. There exists a unique nonzero prime ideal $\mathfrak q$ of $\mathcal O_K$ such that $\operatorname{Conj}_\sigma(\mathfrak p,\mathfrak q)$ holds.
 
-Let $c:L\to L$ be a ring automorphism and let $v$ be a height-one prime of $\mathcal O_L$. The theorem states that there exists a unique height-one prime $v'$ of $\mathcal O_L$ such that
+*Proof.* Set $\mathfrak q=e_\sigma(\mathfrak p)$. Since $e_\sigma$ is an automorphism of $\mathcal O_K$, the image of a nonzero prime ideal is again a nonzero prime ideal. By Lemma 1, $\operatorname{Conj}_\sigma(\mathfrak p,\mathfrak q)$ holds. If $\mathfrak q'$ is another such prime, then Lemma 1 gives $\mathfrak p=e_\sigma^{-1}(\mathfrak q')$; applying the bijection $e_\sigma$ gives $\mathfrak q'=e_\sigma(\mathfrak p)=\mathfrak q$. $\square$
 
-$$
-\operatorname{ConjPl}(c,v,v').
-$$
-
-Proof. Let $e:\mathcal O_L\to\mathcal O_L$ be the ring automorphism induced by $c$. Take as candidate the prime $v'$ obtained by pulling $v$ back along $e^{-1}$, i.e. $v'=v.\mathrm{comap}(e^{-1})$, using surjectivity of $e^{-1}$. By D1, $\operatorname{ConjPl}(c,v,v')$ is equivalent to
+<!-- lean: GlobalTheory.Mem.Chr.under_eq_iff_conjPl -->
+**Theorem 4 (Equal contractions in a quadratic extension).** Let $F$ and $E$ be number fields, suppose $E$ is an $F$-algebra with $[E:F]=2$, and let $\tau$ be an $F$-automorphism of $E$ with $\tau\neq \mathrm{id}$. For nonzero prime ideals $\mathfrak w,\mathfrak w'$ of $\mathcal O_E$, write $\operatorname{contr}_F(\mathfrak w)$ for the contraction $\mathfrak w\cap \mathcal O_F$. Then
 
 $$
-P_v=e^{-1}(P_{v'}).
+\operatorname{contr}_F(\mathfrak w')=\operatorname{contr}_F(\mathfrak w)
+\quad\Longleftrightarrow\quad
+\mathfrak w'=\mathfrak w\ \text{or}\ \operatorname{Conj}_\tau(\mathfrak w,\mathfrak w').
 $$
 
-For this candidate, $P_{v'}=(e^{-1})^{-1}(P_v)=e(P_v)$, so $e^{-1}(P_{v'})=P_v$, proving existence.
+*Proof.* A quadratic extension is normal, and in characteristic $0$ it is separable; hence $E/F$ is Galois. The Galois group has cardinality $[E:F]=2$. Since $\tau\neq\mathrm{id}$, the only $F$-automorphisms of $E$ are $\mathrm{id}$ and $\tau$.
 
-For uniqueness, suppose $v'$ satisfies $\operatorname{ConjPl}(c,v,v')$. By D1,
+If the two contractions are equal, then, since $\mathcal O_E$ is the integral closure of $\mathcal O_F$ in $E$, the standard Galois prime-extension theorem gives an $F$-automorphism $\sigma$ of $E$ with $\sigma(\mathfrak w)=\mathfrak w'$. Thus $\sigma=\mathrm{id}$ or $\sigma=\tau$. If $\sigma=\mathrm{id}$, then $\mathfrak w'=\mathfrak w$. If $\sigma=\tau$, then $\mathfrak w'=\tau(\mathfrak w)$, and Lemma 1 gives $\operatorname{Conj}_\tau(\mathfrak w,\mathfrak w')$.
 
-$$
-P_v=e^{-1}(P_{v'}).
-$$
+Conversely, if $\mathfrak w'=\mathfrak w$, the contractions are clearly equal. If $\operatorname{Conj}_\tau(\mathfrak w,\mathfrak w')$, then Lemma 1 gives $\mathfrak w'=\tau(\mathfrak w)$. For $a\in\mathcal O_F$, we have $a\in\operatorname{contr}_F(\mathfrak w)$ if and only if $a\in\mathfrak w$. Since $\tau$ is bijective and fixes $F$, this is equivalent to $\tau(a)\in\tau(\mathfrak w)=\mathfrak w'$. But $\tau(a)=a$, so it is equivalent to $a\in\mathfrak w'$, and because $a\in\mathcal O_F$, this is equivalent to $a\in\operatorname{contr}_F(\mathfrak w')$. Hence the contractions coincide. $\square$
 
-Applying $e$ to both sides gives $P_{v'}=e(P_v)$, so $v'$ is the same pullback of $v$ along $e^{-1}$. Extensionality of height-one primes then gives uniqueness. $\square$
+<!-- lean: GlobalTheory.Mem.Chr.conjPl_main -->
+**Theorem 5 (Main theorem).** The following three assertions hold.
 
-## D4. `GlobalTheory.Mem.Chr.under_eq_iff_conjPl`
+(i) For every number field $K$, every ring automorphism $\sigma$ of $K$, and every nonzero prime ideal $\mathfrak p$ of $\mathcal O_K$, there is a unique nonzero prime ideal $\mathfrak q$ of $\mathcal O_K$ satisfying $\operatorname{Conj}_\sigma(\mathfrak p,\mathfrak q)$.
 
-Let $F$ and $L$ be number fields with an algebra structure $F\to L$. Let $c:L\to L$ be an $F$-algebra automorphism, let
-
-$$
-\dim_F L=2,
-$$
-
-and assume $c\ne 1$. For height-one primes $w,w'$ of $\mathcal O_L$, the theorem states
+(ii) Let $\mathcal R$ be a parameter object and let $H$ be a host for $\mathcal R$, with associated number field $E$ and distinguished automorphism $\kappa_H$ of $E$ over $\mathbb Q$. For nonzero primes $\mathfrak w,\mathfrak w'$ of $\mathcal O_E$, the relation
 
 $$
-w'|_F=w|_F
-\iff
-\bigl(w'=w \ \text{or}\ \operatorname{ConjPl}(c.toRingEquiv,w,w')\bigr).
+\forall x,y\in\mathcal O_E,\quad y=\kappa_H(x)\Rightarrow (x\in\mathfrak w\Longleftrightarrow y\in\mathfrak w')
 $$
 
-Here $c.toRingEquiv$ is the underlying ring automorphism of $L$ obtained by forgetting the $F$-algebra structure on $c$.
+is equivalent to $\operatorname{Conj}_{\kappa_H}(\mathfrak w,\mathfrak w')$.
 
-Proof. From $\dim_F L=2$, the extension is quadratic, hence over number fields it is Galois. The Galois group has cardinal $2$, so every $F$-automorphism of $L$ is either $1$ or $c$. This is proved using `IsGalois.card_aut_eq_finrank` and `Nat.card_eq_two_iff'`; since $c\ne1$, the unique nontrivial automorphism must be $c$.
-
-For the forward direction, assume $w'|_F=w|_F$. Then $w'$ and $w$ are primes of $\mathcal O_L$ lying over the same prime of $\mathcal O_F$. By `Ideal.exists_comap_galRestrict_eq`, there is an $F$-automorphism $\sigma$ of $L$ such that $w$ is the pullback of $w'$ along the induced map `galRestrict` on rings of integers. By the previous paragraph, either $\sigma=1$ or $\sigma=c$. If $\sigma=1$, the pullback relation gives $w=w'$, hence $w'=w$. If $\sigma=c$, use D2. For $x,y\in\mathcal O_L$ with $y=c(x)$ in $L$, ring-of-integers extensionality and the compatibility of `galRestrict` with the embedding into $L$ (`algebraMap_galRestrict_apply`) give $y=\operatorname{galRestrict}(c)(x)$. The pullback relation then yields
+(iii) Let $F$ and $E$ be number fields with $E$ an $F$-algebra, let $\tau$ be an $F$-automorphism of $E$ with $[E:F]=2$ and $\tau\neq\mathrm{id}$, and let $\mathfrak w,\mathfrak w'$ be nonzero primes of $\mathcal O_E$. Then
 
 $$
-x\in P_w \iff c(x)\in P_{w'} \iff y\in P_{w'}.
+\operatorname{contr}_F(\mathfrak w')=\operatorname{contr}_F(\mathfrak w)
+\quad\Longleftrightarrow\quad
+\mathfrak w'=\mathfrak w\ \text{or}\ \operatorname{Conj}_\tau(\mathfrak w,\mathfrak w').
 $$
 
-Thus D2 gives $\operatorname{ConjPl}(c.toRingEquiv,w,w')$.
-
-Conversely, if $w'=w$, then clearly $w'|_F=w|_F$. If $\operatorname{ConjPl}(c.toRingEquiv,w,w')$, then D2 says that for all $x,y\in\mathcal O_L$ with $y=c(x)$ in $L$, one has $x\in P_w\iff y\in P_{w'}$. Now take $a\in\mathcal O_F$ and put $x=y$ equal to the image of $a$ in $\mathcal O_L$. Since $c$ fixes $F$, the required equality $y=c(x)$ holds in $L$. Therefore
-
-$$
-a\in w|_F \iff a\in w'|_F,
-$$
-
-so $w'|_F=w|_F$. $\square$
-
-## D5. `GlobalTheory.Mem.Chr.conjPl_main`
-
-The theorem is a closed triple conjunction.
-
-1. For every type $L$ in `Type` with field and number-field structures, every ring automorphism $c:L\to L$, and every height-one prime $v$ of $\mathcal O_L$, there exists a unique height-one prime $v'$ of $\mathcal O_L$ such that
-   
-
-$$
-\operatorname{ConjPl}(c,v,v').
-$$
-
-2. For every `Ranks` $R$, every `Host R` $H$, and height-one primes $w,w'$ of $\mathcal O_{H.E}$,
-   
-
-$$
-\operatorname{IsConjPl}(H,w,w')
-   \iff
-   \operatorname{ConjPl}(H.\mathrm{conj}.toRingEquiv,w,w').
-$$
-
-   Here $H.\mathrm{conj}$ is the automorphism of $H.E$ over $\mathbb Q$ attached to the host, and `.toRingEquiv` forgets its algebra structure.
-
-3. For all types $F,L$ in `Type` with field and number-field structures, an algebra structure $F\to L$, and every $F$-algebra automorphism $c:L\to L$, if
-   
-
-$$
-\dim_F L=2
-   \quad\text{and}\quad
-   c\ne1,
-$$
-
-   then for all height-one primes $w,w'$ of $\mathcal O_L$,
-   
-
-$$
-w'|_F=w|_F
-   \iff
-   \bigl(w'=w \ \text{or}\ \operatorname{ConjPl}(c.toRingEquiv,w,w')\bigr).
-$$
-
-Proof. The three conjuncts are assembled from the preceding results in order. The first conjunct is exactly D3, with all parameters explicitly quantified. The second conjunct follows from D2 with $c=H.\mathrm{conj}.toRingEquiv$, $v=w$, and $v'=w'$: D2 identifies $\operatorname{ConjPl}$ with the elementwise membership condition, and that membership condition is precisely the definition of `IsConjPl H w w'`; taking the symmetric equivalence gives the stated equivalence. The third conjunct is exactly D4, again with all parameters explicitly quantified. $\square$
+Assertions (i) and (iii) are Theorems 3 and 4, and assertion (ii) is Lemma 2 applied to the automorphism $\kappa_H$.

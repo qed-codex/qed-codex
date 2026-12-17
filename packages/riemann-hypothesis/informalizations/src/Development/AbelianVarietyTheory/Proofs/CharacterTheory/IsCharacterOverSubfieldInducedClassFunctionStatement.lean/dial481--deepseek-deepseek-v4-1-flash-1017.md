@@ -1,31 +1,106 @@
 ---
 module: "src/Development/AbelianVarietyTheory/Proofs/CharacterTheory/IsCharacterOverSubfieldInducedClassFunctionStatement.lean"
-declarations: ["GlobalTheory.T.isCharacterOverSubfield_inducedClassFunction"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "98f3928909fd2dc8278b3092a78456cea26ff117397afdf7ca4477a1211ca299", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module opens the namespace `GlobalTheory.BI`, so unqualified uses of `IsChar` and `ind` refer to `GlobalTheory.BI.IsChar` and `GlobalTheory.BI.ind`. The single declaration is placed in the root namespace and has full name `GlobalTheory.T.isCharacterOverSubfield_inducedClassFunction`.
+The main result is the induction theorem for characters over a subfield: if a function on a subgroup is the scalar extension of the character of a finite-dimensional representation over a base field $K$, then its induced function on the ambient finite group is again the scalar extension of the character of a finite-dimensional $K$-representation. The central idea is to induce the given $K$-representation from the subgroup to the group and then use the standard trace formula for the induced character, which is exactly the averaging formula defining the induced function.
 
-There are no ambient variables or assumptions at file level: all parameters are quantified explicitly in the theorem. The type parameters `K`, `L`, and `G` are Lean types in `Type`; `K` and `L` carry field structures, `L` is a `K`-algebra, both fields have characteristic zero, `G` is a finite group, `H` is a subgroup of `G`, and `ψ` is a function from the underlying type of `H` to `L`. Instance arguments are implicit; the parameters `K`, `L`, `G`, `H`, and `ψ`, and the hypothesis `IsChar K L ψ`, are explicit. The theorem is not marked noncomputable.
-
-## D1. `GlobalTheory.T.isCharacterOverSubfield_inducedClassFunction`
-
-For all types `K` and `L` with `[Field K]`, `[Field L]`, `[Algebra K L]`, `[CharZero K]`, and `[CharZero L]`, for every type `G` with `[Group G]` and `[Finite G]`, for every subgroup `H` of `G`, and for every function `ψ : H → L`, the implication
+Let $K$ and $L$ be fields, and suppose $L$ is a $K$-algebra with structure map $\iota:K\to L$. For a group $G$, a function $f:G\to L$ is called a character over $K$ if there exist $n\ge 0$ and a finite-dimensional $K$-linear representation $\rho:G\to \operatorname{GL}_n(K)$ such that
 
 $$
-\operatorname{IsChar}(K,L,\psi)\ \Longrightarrow\ \operatorname{IsChar}(K,L,\operatorname{ind}(H,\psi))
+f(g)=\iota\bigl(\operatorname{tr}\rho(g)\bigr)
 $$
 
-holds.
+for every $g\in G$. Thus $f$ is obtained by extending scalars to $L$ from the character of a finite-dimensional $K$-representation.
 
-Here `IsChar K L ψ` treats `ψ` as a function on the subgroup `H` viewed as a group, while `ind H ψ` is the induced function on the ambient group `G`, so the conclusion says that `ind H ψ` is a character over `K` with values in `L`.
+Now let $G$ be a finite group, let $H\le G$ be a subgroup, and let $\varphi:H\to L$ be any function. Since $G$ is finite, $H$ is finite. The induced function $\operatorname{Ind}_H^G\varphi:G\to L$ is defined by
 
-The proof is a direct application of the earlier theorem `GlobalTheory.BI.isChar_ind`, using the same fields, algebra structure, characteristic-zero assumptions, finite group, subgroup, function, and the given hypothesis that `ψ` is a character. No other earlier result is used.
+$$
+\operatorname{Ind}_H^G\varphi(g)
+=
+\frac{1}{|H|}
+\sum_{x\in G}
+\widetilde{\varphi}(x^{-1}gx),
+$$
+
+where $|H|$ denotes the image in $L$ of the positive integer $|H|$, and $\widetilde{\varphi}:G\to L$ is the extension of $\varphi$ by zero outside $H$. When $L$ has characteristic zero, the positive integer $|H|$ is invertible in $L$.
+
+*Lemma (induced character formula).* Let $K$ be a field of characteristic zero, let $G$ be a finite group, let $H\le G$, and let $V$ be a finite-dimensional $K$-vector space equipped with a representation $\rho:H\to \operatorname{GL}_K(V)$. Put $\tau(h)=\operatorname{tr}\rho(h)$ for $h\in H$, and extend $\tau$ by zero to a function $\widetilde{\tau}:G\to K$. Form the induced $K$-representation
+
+$$
+W=K[G]\otimes_{K[H]}V,
+$$
+
+where $G$ acts by left multiplication on the first factor. Then for every $g\in G$,
+
+$$
+\operatorname{tr}_W(g)
+=
+\frac{1}{|H|}
+\sum_{x\in G}
+\widetilde{\tau}(x^{-1}gx).
+$$
+
+Here $|H|$ is inverted in $K$, which is possible because $K$ has characteristic zero.
+
+**Proof.** Choose representatives $x_i$ for the orbits of right multiplication by $H$ on $G$, so every element of $G$ is uniquely of the form $x_i h$ with $h\in H$. The induced module $W$ has a $K$-basis consisting of the elements $x_i\otimes v_j$, where $v_j$ runs over a $K$-basis of $V$. For fixed $i$, write $g x_i=x_k h$. Then
+
+$$
+g(x_i\otimes v)=x_k\otimes \rho(h)v.
+$$
+
+Thus this basis vector contributes to the trace only when $k=i$, in which case $h=x_i^{-1}gx_i\in H$, and the contribution is $\tau(x_i^{-1}gx_i)$. Therefore
+
+$$
+\operatorname{tr}_W(g)
+=
+\sum_{\substack{i\\x_i^{-1}gx_i\in H}}
+\tau(x_i^{-1}gx_i).
+$$
+
+On the other hand, for $x=x_i h$ in the same right $H$-orbit as $x_i$,
+
+$$
+x^{-1}gx
+=
+h^{-1}(x_i^{-1}gx_i)h.
+$$
+
+If $x_i^{-1}gx_i\in H$, this is an $H$-conjugate of it, and since $\tau$ is the character of a representation, it is conjugation-invariant on $H$. Hence the sum of $\widetilde{\tau}(x^{-1}gx)$ over that orbit equals $|H|\tau(x_i^{-1}gx_i)$. If $x_i^{-1}gx_i\notin H$, no element of the orbit satisfies $x^{-1}gx\in H$, so the sum is zero. Dividing by $|H|$ gives the displayed formula. $\square$
+
+<!-- lean: GlobalTheory.T.isCharacterOverSubfield_inducedClassFunction -->
+**Theorem.** Let $K$ and $L$ be fields of characteristic zero, let $L$ be a $K$-algebra, let $G$ be a finite group, let $H\le G$, and let $\varphi:H\to L$. If $\varphi$ is a character over $K$, then $\operatorname{Ind}_H^G\varphi$ is a character over $K$.
+
+**Proof.** Because $\varphi$ is a character over $K$, there exist $n\ge 0$ and a representation $\rho:H\to \operatorname{GL}_n(K)$ such that, writing $\tau(h)=\operatorname{tr}\rho(h)$, one has $\varphi(h)=\iota(\tau(h))$ for all $h\in H$. Form the induced $K$-representation $W=K[G]\otimes_{K[H]}K^n$. Its character is the $K$-valued function
+
+$$
+\Theta(g)
+=
+\frac{1}{|H|}
+\sum_{x\in G}
+\widetilde{\tau}(x^{-1}gx),
+$$
+
+by the lemma. Here the inverse of $|H|$ is taken in $K$, using that $K$ has characteristic zero, and the sum is finite because $G$ is finite.
+
+After extending scalars from $K$ to $L$, the trace of each group element is obtained by applying $\iota$ to the $K$-trace. Since $\iota$ is a field homomorphism, it sends the inverse of $|H|$ in $K$ to the inverse of the image of $|H|$ in $L$, and it sends $\widetilde{\tau}$ to $\widetilde{\varphi}$. Therefore
+
+$$
+\iota(\Theta(g))
+=
+\frac{1}{|H|}
+\sum_{x\in G}
+\widetilde{\varphi}(x^{-1}gx)
+=
+\operatorname{Ind}_H^G\varphi(g)
+$$
+
+for every $g\in G$. Thus $\operatorname{Ind}_H^G\varphi$ is the scalar extension to $L$ of the character of the finite-dimensional $K$-representation $W$, so it is a character over $K$. $\square$

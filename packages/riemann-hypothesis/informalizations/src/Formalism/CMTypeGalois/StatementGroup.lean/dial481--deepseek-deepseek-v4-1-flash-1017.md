@@ -1,788 +1,312 @@
 ---
 module: "src/Formalism/CMTypeGalois/StatementGroup.lean"
-declarations: ["Formalism.Q3.IsCMTypeG", "Formalism.Q3.instDecidablePredFinsetIsCMTypeGOfFintypeOfDecidableEq", "Formalism.Q3.dualTypeG", "Formalism.Q3.countsG", "Formalism.Q3.stabG", "Formalism.Q3.CMTypeCount", "Formalism.Q3.TwoTypesG", "Formalism.Q3.HalfTypesG", "Formalism.Q3.LinkCM", "Formalism.Q3.GeneralImpliesCM", "Formalism.Q3.Gal3", "Formalism.Q3.cc", "Formalism.Q3.chiS", "Formalism.Q3.kerChi", "Formalism.Q3.chiQ", "Formalism.Q3.Hyp3", "Formalism.Q3.HostPrimes", "Formalism.Q3.KroneckerMeaning", "Formalism.Q3.e3", "Formalism.Q3.sgn", "Formalism.Q3.frobVec", "Formalism.Q3.modelDecomp", "Formalism.Q3.CondChar"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "467af37147ec9ca47e9808ae2ec6d3156deb8741c7f4540b4dcd45357257af8b", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 29, "undecided": 5, "verified": 23, "wrong": 1}
 ---
 
-# Setting
+# Mathematical Exposition
 
-All declarations are in the namespace `Formalism.Q3`. The module begins with `open Finset`, so all uses of `univ`, `filter`, `erase`, `image`, and `insert` are the corresponding operations on finite sets. There are no ambient section variables or standing hypotheses. Unless otherwise noted, a type parameter $G$ is an arbitrary-universe type, written $G:\mathrm{Type}^*$. In D6–D10, the quantified type $G$ is instead required to lie in $\mathrm{Type}$ (universe $0$). No declaration is marked noncomputable; D10 is stated under classical logic (`open Classical in`) so that the finite filter and sum over characters are available. The notation $\mathbb Z^\times$ denotes the units of $\mathbb Z$. The reference declarations `Formalism.IsCMType`, `Formalism.dualType`, `Formalism.counts`, `Formalism.TwoTypes`, and `Formalism.HalfTypes` are cited only by name.
+This module introduces a finite-group generalization of the notion of a CM-type and states—without proving them here—the group-theoretic and arithmetic propositions used later in the development. The central idea is to replace the modular involution $-1$ by an arbitrary nontrivial involution $t$ in an abelian group, and then to study subsets whose membership is reversed by left multiplication by $t$. The propositions formulated here are an exact count of such CM-types, a two-type and half-type balance, a parity flip under duality, an odd-character sum, compatibility with the earlier modular CM-types, and a specialization from the general group statements to the modular ones. The module then defines the elementary abelian group $E=(\mathbb Z/2\mathbb Z)^3$, states a detailed enumeration of its CM-types and stabilizers, and finally sets up a prime-triple model with host prime conditions, a table of Jacobi symbols and decomposition subgroups, a biquadratic failure statement, a conditional Dirichlet character construction, and a non-vacuity witness. All propositions below are formal definitions of statements; their proofs appear in subsequent modules.
 
----
-
-## D1. `Formalism.Q3.IsCMTypeG`
-
-Parameters: implicit type $G:\mathrm{Type}^*$, implicit multiplication structure on $G$, explicit element $c:G$, and explicit finite set $\Phi:\mathrm{Finset}\,G$. The result is a proposition.
-
-It defines $\operatorname{IsCMTypeG}(c,\Phi)$ to mean
+<!-- lean: Formalism.Q3.IsCMTypeG -->
+**Definition (General CM-type).** Let $G$ be a set with a multiplication and let $t\in G$. A finite subset $\Phi\subseteq G$ is a $t$-CM type if for every $g\in G$,
 
 $$
-\forall g:G,\qquad g\in\Phi \iff cg\notin\Phi .
+g\in\Phi \iff t g\notin\Phi.
 $$
 
-No finiteness, group law, or condition on $c$ is assumed.
+The definition itself does not require $G$ to be a group or $t$ to be an involution.
 
----
+<!-- lean: Formalism.Q3.instDecidablePredFinsetIsCMTypeGOfFintypeOfDecidableEq -->
+**Instance (Decidability).** If $G$ is finite, has decidable equality, and has a multiplication, then for each $t\in G$ the predicate “$\Phi$ is a $t$-CM type” is decidable on finite subsets $\Phi\subseteq G$. One checks the finitely many conditions $g\in\Phi \iff t g\notin\Phi$.
 
-## D2. `Formalism.Q3.instDecidablePredFinsetIsCMTypeGOfFintypeOfDecidableEq`
-
-This is an instance. Parameters: implicit type $G:\mathrm{Type}^*$, implicit multiplication structure on $G$, implicit `Fintype G`, implicit `DecidableEq G`, and explicit element $c:G$. It provides a decision procedure for the predicate
-
-$$
-\Phi\mapsto \operatorname{IsCMTypeG}(c,\Phi)
-$$
-
-on finite subsets $\Phi:\mathrm{Finset}\,G$. Thus for every $\Phi$ the proposition $\operatorname{IsCMTypeG}(c,\Phi)$ is decidable.
-
-The instance is exactly the standard finite universal decidability instance `Fintype.decidableForallFintype`: it decides the universal quantification over the finite type $G$ appearing in the definition of `IsCMTypeG`.
-
----
-
-## D3. `Formalism.Q3.dualTypeG`
-
-Parameters: implicit type $G:\mathrm{Type}^*$, implicit monoid structure on $G$, implicit `DecidableEq G`, explicit element $c:G$, and explicit finite set $\Phi:\mathrm{Finset}\,G$. The result is a finite subset of $G$.
-
-It defines
+<!-- lean: Formalism.Q3.dualTypeG -->
+**Definition (Dual type).** Let $G$ be a monoid and $t\in G$. For a finite subset $\Phi\subseteq G$, define
 
 $$
-\operatorname{dualTypeG}(c,\Phi)
-=
-\{1\}\cup \{\, cg \mid g\in \Phi\setminus\{1\}\,\}.
+D_t(\Phi)=\{1\}\cup \{t g : g\in\Phi,\ g\neq1\}.
 $$
 
-In other words, first remove the element $1$ from $\Phi$, then left-multiply every remaining element by $c$, then insert $1$ into the resulting finite set.
+Equivalently, $D_t(\Phi)=\{1\}\cup t(\Phi\setminus\{1\})$.
 
----
-
-## D4. `Formalism.Q3.countsG`
-
-Parameters: implicit type $G:\mathrm{Type}^*$, explicit element $c:G$, explicit finite set $\Phi:\mathrm{Finset}\,G$, and explicit element $\sigma:G$. The result is a proposition.
-
-It defines
+<!-- lean: Formalism.Q3.countsG -->
+**Definition (Counting predicate).** For a set $G$ with no additional structure, elements $t,\sigma\in G$, and a finite subset $\Phi\subseteq G$, say that $\sigma$ is counted by $\Phi$ relative to $t$ if
 
 $$
-\operatorname{countsG}(c,\Phi,\sigma)
-\quad\text{to mean}\quad
-\sigma\notin\Phi \land \sigma\neq c.
+\sigma\notin\Phi \quad\text{and}\quad \sigma\neq t.
 $$
 
-No multiplication or group structure is assumed.
+Write this predicate as $\operatorname{counts}_t(\Phi,\sigma)$.
 
----
-
-## D5. `Formalism.Q3.stabG`
-
-Parameters: implicit type $G:\mathrm{Type}^*$, implicit multiplication structure on $G$, implicit `Fintype G`, implicit `DecidableEq G`, and explicit finite set $\Phi:\mathrm{Finset}\,G$. The result is a finite subset of $G$.
-
-It defines
+<!-- lean: Formalism.Q3.stabG -->
+**Definition (Left stabilizer).** Let $G$ be a finite set with multiplication. For a finite subset $\Phi\subseteq G$, define
 
 $$
-\operatorname{stabG}(\Phi)
-=
-\{\, h\in G \mid \forall g\in\Phi,\ hg\in\Phi \,\}.
+\operatorname{Stab}(\Phi)=\{h\in G : h g\in\Phi \text{ for all } g\in\Phi\}.
 $$
 
-Thus it is the finite set of all $h$ which left-multiply every element of $\Phi$ into $\Phi$. No inverse or group law is assumed.
+This is the set of left multipliers that send $\Phi$ into itself. In the group cases used below it is the usual left stabilizer.
 
----
-
-## D6. `Formalism.Q3.CMTypeCount`
-
-This is a proposition. It quantifies over every type $G:\mathrm{Type}$ (universe $0$) with a commutative group structure, `Fintype G`, and `DecidableEq G`, and over every $c:G$ such that
+<!-- lean: Formalism.Q3.CMTypeCount -->
+**Definition (Count of CM-types proposition).** This proposition asserts that for every finite abelian group $G$ and every $t\in G$ satisfying $t\neq1$ and $t^2=1$, the number of $t$-CM type subsets of $G$ is
 
 $$
-c\neq 1,\qquad c\cdot c=1.
+2^{|G|/2},
 $$
 
-It asserts the conjunction
+and the number of such subsets that contain $1$ is
 
 $$
-\#\{\Phi:\mathrm{Finset}\,G \mid \operatorname{IsCMTypeG}(c,\Phi)\}
-=
-2^{\operatorname{card}(G)/2},
+2^{|G|/2-1}.
 $$
 
-and
+<!-- lean: Formalism.Q3.TwoTypesG -->
+**Definition (Two-type structure proposition).** This proposition asserts that for every abelian group $G$ (with decidable equality), every $t\in G$ with $t\neq1$ and $t^2=1$, and every $t$-CM type $\Phi\subseteq G$ containing $1$, writing $D_t(\Phi)$ for the dual:
+
+1. $D_t(\Phi)$ is a $t$-CM type and contains $1$.
+2. For every $\sigma\in G$ with $\sigma\neq1$ and $\sigma\neq t$, $\operatorname{counts}_t(\Phi,\sigma)$ holds if and only if $\operatorname{counts}_t(D_t(\Phi),\sigma)$ does not.
+3. For every $s\in G$, writing $[P]$ for the integer $1$ if $P$ is true and $0$ otherwise,
 
 $$
-\#\{\Phi:\mathrm{Finset}\,G \mid \operatorname{IsCMTypeG}(c,\Phi)\land 1\in\Phi\}
-=
-2^{\operatorname{card}(G)/2-1}.
+[s\notin\Phi]+[s\notin D_t(\Phi)]
+=1-[s=1]+[s=t].
 $$
 
-The divisions and subtraction in the exponents are natural-number operations, with truncated subtraction.
-
----
-
-## D7. `Formalism.Q3.TwoTypesG`
-
-This is a proposition. It quantifies over every type $G:\mathrm{Type}$ (universe $0$) with a commutative group structure and `DecidableEq G`, and over every $c:G$ such that
+<!-- lean: Formalism.Q3.HalfTypesG -->
+**Definition (Half-type balance proposition).** This proposition asserts that for every finite abelian group $G$, every $t\in G$ with $t\neq1$ and $t^2=1$, and every $\sigma\in G$ with $\sigma\neq1$ and $\sigma\neq t$,
 
 $$
-c\neq 1,\qquad c\cdot c=1.
+2\cdot \#\{\Phi\subseteq G : \Phi \text{ is }t\text{-CM},\ 1\in\Phi,\ \sigma\notin\Phi,\ \sigma\neq t\}
+= \#\{\Phi\subseteq G : \Phi \text{ is }t\text{-CM},\ 1\in\Phi\}.
 $$
 
-For every finite set $\Phi:\mathrm{Finset}\,G$, if
+<!-- lean: Formalism.Q3.FlipParity -->
+**Definition (Parity flip under duality proposition).** This proposition asserts that for every finite abelian group $G$ and every $t\in G$ with $t\neq1$ and $t^2=1$:
+
+1. If $\Phi\subseteq G$ is a $t$-CM type with $1\in\Phi$, then
 
 $$
-\operatorname{IsCMTypeG}(c,\Phi)
+\Phi\setminus D_t(\Phi)=\Phi\setminus\{1\}
 \quad\text{and}\quad
-1\in\Phi,
+|\Phi\setminus D_t(\Phi)|=|G|/2-1.
 $$
 
-then all of the following hold:
+2. Let $\varepsilon$ be a function from finite subsets of $G$ to $\{\pm1\}$. Suppose that whenever $\Phi$ and $\Phi'$ are $t$-CM types with $|\Phi\setminus\Phi'|=1$, one has $\varepsilon(\Phi')=-\varepsilon(\Phi)$. Then for every $t$-CM type $\Phi$ with $1\in\Phi$,
 
-1. $\operatorname{IsCMTypeG}(c,\operatorname{dualTypeG}(c,\Phi))$.
-2. $1\in\operatorname{dualTypeG}(c,\Phi)$.
-3. For every $\sigma:G$, if $\sigma\neq 1$ and $\sigma\neq c$, then
-   
-
-$$
-\operatorname{countsG}(c,\Phi,\sigma)
-   \iff
-   \neg\,\operatorname{countsG}(c,\operatorname{dualTypeG}(c,\Phi),\sigma).
-$$
-
-4. For every $s:G$, in $\mathbb Z$,
-   
-
-$$
-\mathbf 1_{s\notin\Phi}+\mathbf 1_{s\notin\operatorname{dualTypeG}(c,\Phi)}
-   =
-   1-\mathbf 1_{s=1}+\mathbf 1_{s=c},
-$$
-
-   where each $\mathbf 1$ is the integer $1$ if the displayed condition holds and $0$ otherwise.
-
-No `Fintype G` assumption is present in this declaration.
-
----
-
-## D8. `Formalism.Q3.HalfTypesG`
-
-This is a proposition. It quantifies over every type $G:\mathrm{Type}$ (universe $0$) with a commutative group structure, `Fintype G`, and `DecidableEq G`, and over every $c:G$ such that
-
-$$
-c\neq 1,\qquad c\cdot c=1.
-$$
-
-For every $\sigma:G$ with $\sigma\neq 1$ and $\sigma\neq c$, it asserts
-
-$$
-2\cdot
-\#\{\Phi:\mathrm{Finset}\,G \mid
-\operatorname{IsCMTypeG}(c,\Phi)\land 1\in\Phi\land \sigma\notin\Phi\land \sigma\neq c\}
-=
-\#\{\Phi:\mathrm{Finset}\,G \mid
-\operatorname{IsCMTypeG}(c,\Phi)\land 1\in\Phi\}.
-$$
-
-The condition $\sigma\neq c$ appears explicitly in the filtered set, although it is also a hypothesis.
-
----
-
-## D9. `Formalism.Q3.FlipParity`
-
-This is a proposition. It quantifies over every type $G:\mathrm{Type}$ (universe $0$) with a commutative group structure, `Fintype G`, and `DecidableEq G`, and over every $c:G$ such that
-
-$$
-c\neq 1,\qquad c\cdot c=1.
-$$
-
-It asserts two things.
-
-First, for every $\Phi:\mathrm{Finset}\,G$, if $\operatorname{IsCMTypeG}(c,\Phi)$ and $1\in\Phi$, then
-
-$$
-\Phi\setminus\operatorname{dualTypeG}(c,\Phi)
-=
-\Phi\setminus\{1\},
-$$
-
-and
-
-$$
-\#\bigl(\Phi\setminus\operatorname{dualTypeG}(c,\Phi)\bigr)
-=
-\operatorname{card}(G)/2-1.
-$$
-
-Here the subtraction is natural-number truncated subtraction.
-
-Second, for every function
-
-$$
-\varepsilon:\mathrm{Finset}\,G\to\mathbb Z^\times,
-$$
-
-assume that for all $\Phi,\Psi:\mathrm{Finset}\,G$, if $\operatorname{IsCMTypeG}(c,\Phi)$, $\operatorname{IsCMTypeG}(c,\Psi)$, and
-
-$$
-\#(\Phi\setminus\Psi)=1,
-$$
-
-then
-
-$$
-\varepsilon(\Psi)=-\varepsilon(\Phi).
-$$
-
-Under this assumption, for every $\Phi:\mathrm{Finset}\,G$ with $\operatorname{IsCMTypeG}(c,\Phi)$ and $1\in\Phi$,
-
-$$
-\varepsilon(\operatorname{dualTypeG}(c,\Phi))
-=
-(-1)^{\operatorname{card}(G)/2-1}\cdot \varepsilon(\Phi),
-$$
-
-with the power taken in $\mathbb Z^\times$.
-
----
-
-## D10. `Formalism.Q3.OddCharSum`
-
-This is a proposition, stated under classical logic. It quantifies over every type $G:\mathrm{Type}$ (universe $0$) with a commutative group structure, `Fintype G`, and `DecidableEq G`, and over every $c:G$ such that
-
-$$
-c\neq 1,\qquad c\cdot c=1.
-$$
-
-For every $s:G$, it asserts
-
-$$
-\sum_{\substack{\psi:\operatorname{AddChar}(\operatorname{Additive}G,\mathbb C)\\
-\psi(\operatorname{Additive.ofMul}(c))=-1}}
-\psi(\operatorname{Additive.ofMul}(s))
-=
-\frac{|G|_{\mathbb C}}{2}
-\left(
-\mathbf 1_{s=1}-\mathbf 1_{s=c}
-\right),
-$$
-
-where the right-hand indicators are complex numbers, and $|G|_{\mathbb C}$ is the cardinality of $G$ coerced to $\mathbb C$. The sum is over additive characters of the additive group underlying $G$, taking values in $\mathbb C$, satisfying the displayed condition at $c$.
-
----
-
-## D11. `Formalism.Q3.LinkCM`
-
-This is a proposition. For every natural number $l$ with `Fact l.Prime`, and every finite set $\Phi:\mathrm{Finset}\,(\mathbb Z/l\mathbb Z)^\times$, it asserts the conjunction of three statements:
-
-1. $\operatorname{IsCMTypeG}(-1,\Phi)$ if and only if `Formalism.IsCMType` $\Phi$.
-2. $\operatorname{dualTypeG}(-1,\Phi)=\texttt{Formalism.dualType}(\Phi)$.
-3. For every $\sigma:(\mathbb Z/l\mathbb Z)^\times$,
-   
-
-$$
-\operatorname{countsG}(-1,\Phi,\sigma)
-   \iff
-   \texttt{Formalism.counts}(\Phi,\sigma).
-$$
-
-Here $-1$ is the unit $-1$ in $(\mathbb Z/l\mathbb Z)^\times$. There is no hypothesis $3\le l$.
-
----
-
-## D12. `Formalism.Q3.GeneralImpliesCM`
-
-This is the proposition
-
-$$
-(\operatorname{TwoTypesG}\Rightarrow \texttt{Formalism.TwoTypes})
-\land
-(\operatorname{HalfTypesG}\Rightarrow \texttt{Formalism.HalfTypes}).
-$$
-
-The referenced `Formalism.TwoTypes` and `Formalism.HalfTypes` are used as black-box propositions.
-
----
-
-## D13. `Formalism.Q3.Gal3`
-
-This is a transparent abbreviation for the type
-
-$$
-\mathrm{Gal}_3 := \mathrm{Fin}\,3\to \mathbb Z^\times,
-$$
-
-i.e. the type of functions from the three-element index set $\{0,1,2\}$ to the units of $\mathbb Z$. No new structure is introduced.
-
----
-
-## D14. `Formalism.Q3.cc`
-
-This defines the element
-
-$$
-cc:\mathrm{Gal}_3
-$$
-
-to be the constant function with value $-1$:
-
-$$
-cc(i)=-1\qquad\text{for all }i:\mathrm{Fin}\,3.
-$$
-
----
-
-## D15. `Formalism.Q3.chiS`
-
-Parameters: explicit $S:\mathrm{Finset}\,(\mathrm{Fin}\,3)$ and explicit $g:\mathrm{Gal}_3$. The result is an element of $\mathbb Z^\times$. It defines
-
-$$
-\chi_S(S,g)=\prod_{i\in S} g(i),
-$$
-
-the product in $\mathbb Z^\times$ over the finite set $S$. For $S=\varnothing$, this is the empty product $1$.
-
----
-
-## D16. `Formalism.Q3.kerChi`
-
-Parameter: explicit $S:\mathrm{Finset}\,(\mathrm{Fin}\,3)$. It defines the finite subset
-
-$$
-\ker\chi_S
-=
-\{\, g:\mathrm{Gal}_3 \mid \chi_S(S,g)=1 \,\}
-$$
-
-of $\mathrm{Gal}_3$, obtained by filtering the universal finite set of all functions $\mathrm{Fin}\,3\to\mathbb Z^\times$ by the equation $\prod_{i\in S}g(i)=1$.
-
----
-
-## D17. `Formalism.Q3.TriEnumeration`
-
-This is a proposition, a conjunction of the following twelve statements. All finite sets below are `Finset`s, and all filters are over the indicated universal finite sets.
-
-1. For every $S:\mathrm{Finset}\,(\mathrm{Fin}\,3)$,
-   
-
-$$
-\chi_S(S,cc)=(-1)^{\#S}.
-$$
-
-2. The number of finite subsets $S\subseteq \mathrm{Fin}\,3$ with odd cardinality is $4$:
-   
-
-$$
-\#\{S:\mathrm{Finset}\,(\mathrm{Fin}\,3)\mid \operatorname{Odd}(\#S)\}=4.
-$$
-
-3. The number of nonempty finite subsets $S\subseteq \mathrm{Fin}\,3$ with even cardinality is $3$:
-   
-
 $$
-\#\{S:\mathrm{Finset}\,(\mathrm{Fin}\,3)\mid S\neq\varnothing\land \operatorname{Even}(\#S)\}=3.
+\varepsilon(D_t(\Phi))=(-1)^{|G|/2-1}\varepsilon(\Phi).
 $$
 
-4. For every $g:\mathrm{Gal}_3$ and every natural number $D$,
-   
+<!-- lean: Formalism.Q3.OddCharSum -->
+**Definition (Odd-character sum proposition).** This proposition asserts that for every finite abelian group $G$, every $t\in G$ with $t\neq1$ and $t^2=1$, and every $s\in G$,
 
 $$
-g^D=cc
-   \iff
-   g=cc\land \operatorname{Odd}(D),
+\sum_{\substack{\psi : G \to \mathbb C^\times\\ \psi(t)=-1}} \psi(s)
+= \frac{|G|}{2}\bigl([s=1]-[s=t]\bigr),
 $$
 
-   where the power is taken in the group $\mathrm{Gal}_3$.
+where the sum runs over complex-valued group homomorphisms $\psi:G\to\mathbb C^\times$ (formalized as additive characters on the additive form of $G$) satisfying $\psi(t)=-1$. The equality is in $\mathbb C$.
 
-5. For every $g:\mathrm{Gal}_3$, if $g\neq 1$, then
-   
+<!-- lean: Formalism.Q3.LinkCM -->
+**Definition (Compatibility with modular CM-types proposition).** This proposition asserts that for every prime $\ell$ and every finite subset $\Phi$ of the unit group $(\mathbb Z/\ell\mathbb Z)^\times$:
 
-$$
-\operatorname{orderOf}(g)=2.
-$$
-
-6. The number of $\Phi:\mathrm{Finset}\,\mathrm{Gal}_3$ satisfying $\operatorname{IsCMTypeG}(cc,\Phi)$ is $16$:
-   
-
-$$
-\#\{\Phi:\mathrm{Finset}\,\mathrm{Gal}_3\mid \operatorname{IsCMTypeG}(cc,\Phi)\}=16.
-$$
-
-7. For every $\Phi:\mathrm{Finset}\,\mathrm{Gal}_3$, if $\operatorname{IsCMTypeG}(cc,\Phi)$, then
-   
-
-$$
-\#\operatorname{stabG}(\Phi)=1 \quad\text{or}\quad \#\operatorname{stabG}(\Phi)=4.
-$$
+- The general condition with $t=-1$ is equivalent to the earlier modular condition: $g\in\Phi$ if and only if $-g\notin\Phi$, for all units $g$.
+- The general dual $D_{-1}(\Phi)$ equals the earlier modular dual $\{1\}\cup\{-g:g\in\Phi,\ g\neq1\}$.
+- For every unit $\sigma$, the general counting predicate with $t=-1$ is equivalent to the earlier modular counting predicate $\sigma\notin\Phi$ and $\sigma\neq -1$.
 
-8. The number of $\Phi:\mathrm{Finset}\,\mathrm{Gal}_3$ satisfying $\operatorname{IsCMTypeG}(cc,\Phi)$ and $\#\operatorname{stabG}(\Phi)=4$ is $8$.
+<!-- lean: Formalism.Q3.GeneralImpliesCM -->
+**Definition (General assertions imply modular ones proposition).** This proposition asserts that the general two-type proposition defined above implies the earlier modular two-type proposition, and the general half-type proposition defined above implies the earlier modular half-type proposition. More explicitly:
 
-9. The number of $\Phi:\mathrm{Finset}\,\mathrm{Gal}_3$ satisfying $\operatorname{IsCMTypeG}(cc,\Phi)$ and $\#\operatorname{stabG}(\Phi)=1$ is $8$.
+- The earlier modular two-type assertion says: for every prime $\ell\ge3$, every modular CM-type $\Phi\subseteq(\mathbb Z/\ell\mathbb Z)^\times$ with $1\in\Phi$ has a modular dual that is again a CM-type containing $1$, and for every $\sigma\neq1,-1$, $\sigma$ is counted by $\Phi$ if and only if it is not counted by the dual.
+- The earlier modular half-type assertion says: for every prime $\ell\ge3$ and every $\sigma\neq1,-1$,
 
-10. For every $S:\mathrm{Finset}\,(\mathrm{Fin}\,3)$ with odd cardinality,
-    
-
-$$
-\#\{\Phi:\mathrm{Finset}\,\mathrm{Gal}_3\mid
-    \operatorname{IsCMTypeG}(cc,\Phi)\land \operatorname{stabG}(\Phi)=\ker\chi_S\}
-    =2.
-$$
-
-11. For every $\Phi:\mathrm{Finset}\,\mathrm{Gal}_3$, if $\operatorname{IsCMTypeG}(cc,\Phi)$ and $\#\operatorname{stabG}(\Phi)=4$, then there exists $S:\mathrm{Finset}\,(\mathrm{Fin}\,3)$ such that $\#S$ is odd,
-    
-
 $$
-\operatorname{stabG}(\Phi)=\ker\chi_S,
+2\cdot \#\{\Phi \text{ modular CM-type}: 1\in\Phi,\ \sigma\notin\Phi\}
+= \#\{\Phi \text{ modular CM-type}: 1\in\Phi\}.
 $$
 
-    and either
-    
+<!-- lean: Formalism.Q3.Gal3 -->
+**Definition (The group $E$).** Let
 
 $$
-\Phi=\ker\chi_S
-    \quad\text{or}\quad
-    \Phi=\{\, cc\cdot g\mid g\in\ker\chi_S\,\}.
+E=(\mathbb Z/2\mathbb Z)^3,
 $$
-
-12. For every $\Phi:\mathrm{Finset}\,\mathrm{Gal}_3$, if $\operatorname{IsCMTypeG}(cc,\Phi)$ and $1\in\Phi$, then for every $s:\mathrm{Gal}_3$, in $\mathbb Q$,
-    
-
-$$
-\mathbf 1_{s\notin\Phi}
-    +
-    \mathbf 1_{s\notin\operatorname{dualTypeG}(cc,\Phi)}
-    =
-    1-\frac14
-    \sum_{\substack{S:\mathrm{Finset}\,(\mathrm{Fin}\,3)\\
-    \operatorname{Odd}(\#S)}}
-    \bigl(\operatorname{val}(\chi_S(S,s)):\mathbb Q\bigr),
-$$
-
-    where $\operatorname{val}(\chi_S(S,s))$ means the underlying integer of the unit $\chi_S(S,s)$, coerced to $\mathbb Q$, and the left-hand indicators are interpreted in $\mathbb Q$.
 
----
+identified with the group of functions $\{0,1,2\}\to\{\pm1\}$ under coordinatewise multiplication. This is the ambient group for the explicit three-coordinate enumeration.
 
-## D18. `Formalism.Q3.chiQ`
+<!-- lean: Formalism.Q3.cc -->
+**Definition (The central involution $\kappa$).** Let $\kappa\in E$ be the constant vector $\kappa(i)=-1$ for all $i\in\{0,1,2\}$.
 
-Parameters: explicit $q:\mathbb N$ and explicit $n:\mathbb Z$. The result is an integer. It defines
+<!-- lean: Formalism.Q3.chiS -->
+**Definition (Coordinate product character).** For a finite subset $S\subseteq\{0,1,2\}$, define $\lambda_S:E\to\{\pm1\}$ by
 
 $$
-\chi_Q(q,n)=\operatorname{jacobiSym}(n,q),
+\lambda_S(g)=\prod_{i\in S} g_i.
 $$
 
-the Jacobi symbol of the integer $n$ modulo the natural number $q$. No primality hypothesis is included.
+This is a character of $E$.
 
----
+<!-- lean: Formalism.Q3.kerChi -->
+**Definition (Kernel of $\lambda_S$).** For $S\subseteq\{0,1,2\}$, let
 
-## D19. `Formalism.Q3.Hyp3`
-
-Parameter: explicit $q:\mathrm{Fin}\,3\to\mathbb N$. It defines the proposition
-
 $$
-\operatorname{Hyp3}(q)
-=
-\Bigl(\forall i:\mathrm{Fin}\,3,\ \operatorname{Prime}(q(i))\land q(i)\bmod 4=3\Bigr)
-\land
-\operatorname{Injective}(q).
+K_S=\{g\in E : \lambda_S(g)=1\}.
 $$
 
-Thus all three entries $q(0),q(1),q(2)$ are primes congruent to $3$ modulo $4$, and they are pairwise distinct.
+This is the kernel subgroup of $\lambda_S$.
 
----
+<!-- lean: Formalism.Q3.TriEnumeration -->
+**Definition (Three-coordinate enumeration proposition).** This proposition asserts that for $E$, $\kappa$, $\lambda_S$, and $K_S$ as above:
 
-## D20. `Formalism.Q3.HostPrimes`
+1. For every $S\subseteq\{0,1,2\}$, $\lambda_S(\kappa)=(-1)^{|S|}$.
+2. The number of subsets $S$ of odd cardinality is $4$.
+3. The number of nonempty subsets $S$ of even cardinality is $3$.
+4. For every $g\in E$ and every natural number $N$, $g^N=\kappa$ if and only if $g=\kappa$ and $N$ is odd.
+5. Every nonidentity element of $E$ has order $2$.
+6. There are exactly $16$ $\kappa$-CM type subsets of $E$.
+7. For every $\kappa$-CM type $\Phi\subseteq E$, the stabilizer $\operatorname{Stab}(\Phi)$ has cardinality either $1$ or $4$.
+8. Exactly $8$ $\kappa$-CM types have stabilizer of cardinality $4$.
+9. Exactly $8$ $\kappa$-CM types have stabilizer of cardinality $1$.
+10. For every subset $S\subseteq\{0,1,2\}$ of odd cardinality, exactly $2$ $\kappa$-CM types $\Phi$ satisfy $\operatorname{Stab}(\Phi)=K_S$.
+11. If $\Phi$ is a $\kappa$-CM type and $|\operatorname{Stab}(\Phi)|=4$, then there exists a subset $S\subseteq\{0,1,2\}$ of odd cardinality such that $\operatorname{Stab}(\Phi)=K_S$ and either $\Phi=K_S$ or $\Phi=\kappa K_S$, where $\kappa K_S=\{\kappa g:g\in K_S\}$.
+12. For every $\kappa$-CM type $\Phi$ with $1\in\Phi$ and every $s\in E$,
 
-Parameter: explicit $q:\mathrm{Fin}\,3\to\mathbb N$. It defines
-
 $$
-\operatorname{HostPrimes}(q)
-=
-\operatorname{Hyp3}(q)
-\land
-\operatorname{jacobiSym}(q(0),q(1))=1
-\land
-\operatorname{jacobiSym}(q(1),q(2))=1
-\land
-\operatorname{jacobiSym}(q(2),q(0))=1,
+[s\notin\Phi]+[s\notin D_\kappa(\Phi)]
+=1-\frac14\sum_{\substack{S\subseteq\{0,1,2\}\\ |S|\text{ odd}}}\lambda_S(s),
 $$
-
-where in each Jacobi symbol the first entry is the natural number coerced to an integer and the second entry is the natural modulus.
-
----
 
-## D21. `Formalism.Q3.KroneckerMeaning`
+as an identity in $\mathbb Q$. Here the sum has four terms, and $\lambda_S(s)$ is regarded as a rational number.
 
-This is a proposition. For every natural number $q$, if $q$ is prime and $q\bmod 4=3$, then all of the following hold:
+<!-- lean: Formalism.Q3.chiQ -->
+**Definition (Jacobi character).** For a natural number $m$ and an integer $n$, let
 
-1. For every natural number $p$, if $p$ is prime, $p\neq 2$, and $p\neq q$, then
-   
-
 $$
-\chi_Q(q,p)=\operatorname{jacobiSym}(-(q:\mathbb Z),p).
+J_m(n)=\left(\frac{n}{m}\right)
 $$
 
-2. 
+denote the Jacobi symbol. When $m$ is prime this is the Legendre symbol.
 
-$$
-\chi_Q(q,2)=1 \iff q\bmod 8=7.
-$$
+<!-- lean: Formalism.Q3.Hyp3 -->
+**Definition (Prime triple hypothesis).** A function $q:\{0,1,2\}\to\mathbb N$ satisfies the prime-triple hypothesis if each $q_i=q(i)$ is prime, each $q_i\equiv3\pmod4$, and the three primes are pairwise distinct.
 
-3. 
+<!-- lean: Formalism.Q3.HostPrimes -->
+**Definition (Host prime conditions).** A triple $q=(q_0,q_1,q_2)$ satisfies the host prime conditions if the prime-triple hypothesis holds and
 
 $$
-\chi_Q(q,-1)=-1.
+J_{q_1}(q_0)=1,\qquad J_{q_2}(q_1)=1,\qquad J_{q_0}(q_2)=1.
 $$
-
-All equalities are in $\mathbb Z$.
-
----
 
-## D22. `Formalism.Q3.e3`
+<!-- lean: Formalism.Q3.KroneckerMeaning -->
+**Definition (Kronecker symbol interpretation).** This proposition asserts that for every prime $r\equiv3\pmod4$:
 
-Parameter: explicit $i:\mathrm{Fin}\,3$. It defines the element
+1. For every prime $p$ with $p\neq2$ and $p\neq r$,
 
 $$
-e_3(i):\mathrm{Gal}_3
+J_r(p)=J_p(-r).
 $$
 
-by
+2. $J_r(2)=1$ if and only if $r\equiv7\pmod8$.
+3. $J_r(-1)=-1$.
 
-$$
-e_3(i)= \operatorname{Pi.mulSingle}(i,-1),
-$$
-
-i.e. the function $\mathrm{Fin}\,3\to\mathbb Z^\times$ which equals $-1$ at coordinate $i$ and equals $1$ at every other coordinate.
-
----
-
-## D23. `Formalism.Q3.sgn`
+<!-- lean: Formalism.Q3.e3 -->
+**Definition (Coordinate sign vectors).** For $i\in\{0,1,2\}$, let $\mathbf e_i\in E$ be the vector with $-1$ in coordinate $i$ and $1$ in the other two coordinates.
 
-Parameter: explicit $z:\mathbb Z$. It defines an element of $\mathbb Z^\times$ by
+<!-- lean: Formalism.Q3.sgn -->
+**Definition (Sign map used in the module).** For an integer $z$, define
 
 $$
-\operatorname{sgn}(z)=
-\begin{cases}
-1,& z=1,\\
--1,& z\neq 1.
-\end{cases}
+\operatorname{sgn}(z)=\begin{cases}1,& z=1,\\ -1,& z\neq1.\end{cases}
 $$
 
-Thus this is not the usual sign function on integers: it returns $-1$ for every integer other than $1$, including $0$ and $-1$.
-
----
-
-## D24. `Formalism.Q3.frobVec`
-
-Parameters: explicit $q:\mathrm{Fin}\,3\to\mathbb N$ and explicit $i:\mathrm{Fin}\,3$. It defines an element
-
-$$
-\operatorname{frobVec}(q,i):\mathrm{Gal}_3.
-$$
+In particular, all integers other than $1$, including $0$ and $-1$, are sent to $-1$.
 
-For each $j:\mathrm{Fin}\,3$, its $j$-th coordinate is
+<!-- lean: Formalism.Q3.frobVec -->
+**Definition (Frobenius vectors).** Let $q:\{0,1,2\}\to\mathbb N$ be a triple. For $i\in\{0,1,2\}$, define $\phi_i(q)\in E$ by
 
 $$
-\operatorname{frobVec}(q,i)(j)
-=
+\phi_i(q)(j)=
 \begin{cases}
 1,& j=i,\\
-\operatorname{sgn}\bigl(\chi_Q(q(j),q(i))\bigr),& j\neq i.
+\operatorname{sgn}(J_{q_j}(q_i)),& j\neq i.
 \end{cases}
 $$
 
-In the second line, $q(i)$ is used as an integer argument to $\chi_Q$.
+Equivalently, $\phi_i(q)(j)=\operatorname{sgn}\bigl((q_i/q_j)\bigr)$ for $j\neq i$.
 
----
-
-## D25. `Formalism.Q3.modelDecomp`
-
-Parameters: explicit $q:\mathrm{Fin}\,3\to\mathbb N$ and explicit $i:\mathrm{Fin}\,3$. It defines a subgroup
+<!-- lean: Formalism.Q3.modelDecomp -->
+**Definition (Model decomposition subgroups).** For a triple $q$ and $i\in\{0,1,2\}$, let
 
 $$
-\operatorname{modelDecomp}(q,i)\le \mathrm{Gal}_3
+M_i(q)=\langle \mathbf e_i,\ \phi_i(q)\rangle
 $$
 
-to be the subgroup generated by the two-element set
+be the subgroup of $E$ generated by the coordinate sign vector and the corresponding Frobenius vector.
+
+<!-- lean: Formalism.Q3.HostTable -->
+**Definition (Host table proposition).** This proposition asserts that for every triple $q=(q_0,q_1,q_2)$ satisfying the host prime conditions:
+
+1. For all distinct $i,j\in\{0,1,2\}$,
 
 $$
-\{\, e_3(i),\ \operatorname{frobVec}(q,i) \,\}.
+J_{q_i}(-q_j)=J_{q_j}(q_i).
 $$
 
-The subgroup is taken inside the group $\mathrm{Gal}_3$ with pointwise multiplication.
-
----
-
-## D26. `Formalism.Q3.HostTable`
-
-This is a proposition. For every $q:\mathrm{Fin}\,3\to\mathbb N$, if $\operatorname{HostPrimes}(q)$, then all of the following hold:
-
-1. For all $i,j:\mathrm{Fin}\,3$ with $i\neq j$,
-   
+2. $J_{q_1}(q_0)=1$ and $J_{q_2}(q_0)=-1$.
+3. $J_{q_0}(q_1)=-1$ and $J_{q_2}(q_1)=1$.
+4. $J_{q_0}(q_2)=1$ and $J_{q_1}(q_2)=-1$.
+5. $M_0(q)=\langle \mathbf e_0,\mathbf e_2\rangle$.
+6. $M_1(q)=\langle \mathbf e_1,\mathbf e_0\rangle$.
+7. $M_2(q)=\langle \mathbf e_2,\mathbf e_1\rangle$.
+8. For every $i$, $\kappa\notin M_i(q)$.
+9. If $q_0\equiv7\pmod8$, then $J_{q_0}(2)=1$ and the vector
 
 $$
-\operatorname{jacobiSym}(-(q(j):\mathbb Z),q(i))
-   =
-   \chi_Q(q(j),q(i)).
+\bigl(\operatorname{sgn}(J_{q_0}(2)),\operatorname{sgn}(J_{q_1}(2)),\operatorname{sgn}(J_{q_2}(2))\bigr)
 $$
 
-2. 
+is not equal to $\kappa=(-1,-1,-1)$.
+
+<!-- lean: Formalism.Q3.BiquadFails -->
+**Definition (Biquadratic failure proposition).** This proposition asserts that for any distinct primes $r$ and $r'$, both congruent to $3\pmod4$, at least one of the following two statements holds:
 
 $$
-\chi_Q(q(1),q(0))=1
-   \quad\text{and}\quad
-   \chi_Q(q(2),q(0))=-1.
+(-1,-1)\in \langle (-1,1),\, (1,\operatorname{sgn}(J_{r'}(r)))\rangle
 $$
 
-3. 
+or
 
 $$
-\chi_Q(q(0),q(1))=-1
-   \quad\text{and}\quad
-   \chi_Q(q(2),q(1))=1.
+(-1,-1)\in \langle (1,-1),\, (\operatorname{sgn}(J_r(r')),1)\rangle,
 $$
 
-4. 
+where the subgroups are taken in $\{\pm1\}^2$.
 
-$$
-\chi_Q(q(0),q(2))=1
-   \quad\text{and}\quad
-   \chi_Q(q(1),q(2))=-1.
-$$
+<!-- lean: Formalism.Q3.CondChar -->
+**Definition (Conditional character construction proposition).** This proposition asserts that for every triple $q=(q_0,q_1,q_2)$ satisfying the prime-triple hypothesis:
 
-5. 
-
-$$
-\operatorname{modelDecomp}(q,0)
-   =
-   \operatorname{Subgroup.closure}\{(-1,1,1),(1,1,-1)\},
-$$
-
-   where these vectors are elements of $\mathrm{Gal}_3$ with coordinates indexed by $0,1,2$.
-
-6. 
-
-$$
-\operatorname{modelDecomp}(q,1)
-   =
-   \operatorname{Subgroup.closure}\{(1,-1,1),(-1,1,1)\}.
-$$
-
-7. 
-
-$$
-\operatorname{modelDecomp}(q,2)
-   =
-   \operatorname{Subgroup.closure}\{(1,1,-1),(1,-1,1)\}.
-$$
-
-8. For every $i:\mathrm{Fin}\,3$,
-   
-
-$$
-cc\notin \operatorname{modelDecomp}(q,i).
-$$
-
-9. If $q(0)\bmod 8=7$, then
-   
-
-$$
-\chi_Q(q(0),2)=1
-   \quad\text{and}\quad
-   \bigl(j\mapsto \operatorname{sgn}(\chi_Q(q(j),2))\bigr)\neq cc.
-$$
-
-   Here the function on the left is an element of $\mathrm{Gal}_3$, and the second argument $2$ to $\chi_Q$ is the integer $2$.
-
----
-
-## D27. `Formalism.Q3.BiquadFails`
-
-This is a proposition. For all natural numbers $q,q'$, if $q$ and $q'$ are prime, $q\bmod 4=3$, $q'\bmod 4=3$, and $q\neq q'$, then at least one of the following two membership statements holds in the group $\mathrm{Fin}\,2\to\mathbb Z^\times$ under pointwise multiplication:
-
-1. The constant function $(-1,-1)$ lies in the subgroup generated by
-   
-
-$$
-(-1,1)
-   \quad\text{and}\quad
-   (1,\operatorname{sgn}(\chi_Q(q',q))).
-$$
-
-   Here $(-1,1)$ is the function with coordinate $0$ equal to $-1$ and coordinate $1$ equal to $1$.
-
-2. The constant function $(-1,-1)$ lies in the subgroup generated by
-   
-
-$$
-(1,-1)
-   \quad\text{and}\quad
-   (\operatorname{sgn}(\chi_Q(q,q')),1).
-$$
-
-   Here $(1,-1)$ is the function with coordinate $0$ equal to $1$ and coordinate $1$ equal to $-1$.
-
-The expressions $\chi_Q(q',q)$ and $\chi_Q(q,q')$ use the second displayed natural number as an integer argument.
-
----
-
-## D28. `Formalism.Q3.CondChar`
-
-This is a proposition. For every $q:\mathrm{Fin}\,3\to\mathbb N$, if $\operatorname{Hyp3}(q)$, then both of the following hold.
-
-1. For every $S:\mathrm{Finset}\,(\mathrm{Fin}\,3)$, there exists a Dirichlet character
-   
-
-$$
-\chi:\operatorname{DirichletCharacter}\Bigl(\mathbb C,\prod_{i\in S}q(i)\Bigr)
-$$
-
-   such that:
+1. For every subset $S\subseteq\{0,1,2\}$, there exists a complex-valued Dirichlet character $\eta$ modulo $\prod_{i\in S} q_i$ such that:
    - for every integer $n$,
-     
 
 $$
-\chi(n)=\prod_{i\in S}\bigl(\chi_Q(q(i),n):\mathbb C\bigr),
+\eta(n)=\prod_{i\in S} J_{q_i}(n),
 $$
 
-     where the right-hand product is in $\mathbb C$;
-   - $\chi$ is primitive;
-   - 
+where the right side is regarded as a complex number;
+   - $\eta$ is primitive;
+   - $\eta(-1)=(-1)^{|S|}$.
+2. The product identity
 
 $$
-\chi(-1)=(-1)^{\#S}
+\prod_{S\subseteq\{0,1,2\}}\ \prod_{i\in S} q_i=(q_0q_1q_2)^4
 $$
 
-     in $\mathbb C$.
+holds.
 
-2. The product over all finite subsets $S\subseteq \mathrm{Fin}\,3$ of the moduli $\prod_{i\in S}q(i)$ satisfies
-   
-
-$$
-\prod_{S:\mathrm{Finset}\,(\mathrm{Fin}\,3)}
-   \prod_{i\in S}q(i)
-   =
-   (q(0)q(1)q(2))^4.
-$$
-
-   This is an equality in $\mathbb N$.
-
----
-
-## D29. `Formalism.Q3.NonVac`
-
-This is a proposition. Let
-
-$$
-v=(7,31,11):\mathrm{Fin}\,3\to\mathbb N,
-$$
-
-i.e. $v(0)=7$, $v(1)=31$, and $v(2)=11$. Then `NonVac` is the conjunction
-
-$$
-\operatorname{HostPrimes}(v)
-\land
-v(0)\bmod 8=7
-\land
-\forall i:\mathrm{Fin}\,3,\ 3<v(i).
-$$
-
-Thus it records that the vector $(7,31,11)$ satisfies `HostPrimes`, that its first entry is $7$ modulo $8$, and that all three entries are greater than $3$.
+<!-- lean: Formalism.Q3.NonVac -->
+**Definition (Non-vacuity witness proposition).** This proposition asserts that the triple $q=(7,31,11)$ satisfies the host prime conditions, has $q_0=7\equiv7\pmod8$, and has all its entries greater than $3$.
