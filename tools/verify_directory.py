@@ -175,6 +175,10 @@ def verify(database, site, *, database_source_docs=True):
                             assert "Lean signatures in this module" in article, (
                                 f"Notice refers to module signature list without rendering it: {relative}"
                             )
+                        elif "Lean signature above each statement" in notice_match.group(1):
+                            assert '<details class="lean-signature"><summary>Lean signature</summary>' in article, (
+                                f"Notice refers to marker signatures without rendering any: {relative}"
+                            )
                         elif "Lean signature under each heading" in notice_match.group(1):
                             assert '<details class="lean-signature"><summary>Lean signature</summary>' in article, (
                                 f"Notice refers to heading signatures without rendering any: {relative}"

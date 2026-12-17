@@ -4,7 +4,7 @@ import json
 import re
 import unicodedata
 from functools import lru_cache
-from html import unescape
+from html import escape, unescape
 from urllib.parse import urlsplit
 from xml.etree import ElementTree
 
@@ -177,7 +177,7 @@ MARKDOWN = mistune.create_markdown(
 )
 
 PROSE_TAGS = set(
-    "h1 h2 h3 h4 h5 h6 p em strong a blockquote ul ol li code pre hr br table thead tbody tr th td".split()
+    "h1 h2 h3 h4 h5 h6 p em strong a blockquote ul ol li code pre hr br table thead tbody tr th td span".split()
 )
 MATH_TAGS = set(
     "math mrow mi mn mo mtext mspace ms mfrac msqrt mroot msup msub msubsup "
@@ -185,7 +185,7 @@ MATH_TAGS = set(
     "mmultiscripts mprescripts none".split()
 )
 ATTRIBUTES = {
-    "a": {"href", "title"}, "ol": {"start"},
+    "a": {"href", "title"}, "ol": {"start"}, "span": {"data-lean-decl"},
     "math": {"display"}, "mi": {"mathvariant"}, "mstyle": {"mathvariant", "displaystyle", "scriptlevel"},
     "mo": {"stretchy", "fence", "separator", "form", "minsize", "maxsize", "movablelimits", "largeop", "accent"},
     "mover": {"accent"}, "munder": {"accentunder"}, "munderover": {"accent", "accentunder"},
@@ -195,18 +195,35 @@ ATTRIBUTES = {
 }
 
 
+_LEAN_DECL_MARKER = re.compile(r'(?m)^<!--\s*lean:\s*([^\s<>"&]+)\s*-->[ \t]*\r?$')
+
+
 def render_informalization(body, source_url):
     """Resolve Markdown links where the informalization was written, then sanitize its HTML."""
     source = urlsplit(source_url)
     if source.scheme not in ("http", "https") or not source.hostname:
         raise ValueError("An informalization's source must be an absolute HTTP(S) URL")
+    markers = []
+
+    def _stash_marker(match):
+        token = f"QEDLEANDECLMARKER{len(markers)}END"
+        markers.append((token, match.group(1)))
+        return f"\n\n{token}\n\n"
+
+    marked_body = _LEAN_DECL_MARKER.sub(_stash_marker, body)
+    rendered = MARKDOWN(marked_body)
+    for token, decl_name in markers:
+        rendered = rendered.replace(
+            f"<p>{token}</p>",
+            f'<span data-lean-decl="{escape(decl_name, quote=True)}"></span>',
+        )
     cleaner = nh3.Cleaner(
         tags=PROSE_TAGS | MATH_TAGS,
         attributes=ATTRIBUTES,
         url_schemes={"https", "http"},
         url_relative=("rewrite_with_base", source_url),
     )
-    return cleaner.clean(MARKDOWN(body))
+    return cleaner.clean(rendered)
 
 
 def agreement_json(note, agreements, ledger_hashes):

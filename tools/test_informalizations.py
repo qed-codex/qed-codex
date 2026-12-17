@@ -43,6 +43,21 @@ class InformalizationTests(unittest.TestCase):
         self.assertIn("<code>$z$</code>", html)
         self.assertEqual(fragment.attrs("a")[0]["href"], "https://example.org/commit/abc/results/notes.md#one")
 
+    def test_lean_declaration_markers_survive_sanitization(self):
+        text = (
+            "Intro.\n\n"
+            "<!-- lean: RH.Demo.firstDecl' -->\n"
+            "**Theorem 1.** Statement.\n\n"
+            "<!--   lean:   RH.Demo.evalₐ_ρ₂   -->\n"
+            "Next paragraph.\n\n"
+            '<span data-lean-decl="Injected.raw">raw</span>\n'
+        )
+        html = render_informalization(text, self.source)
+        self.assertIn('<span data-lean-decl="RH.Demo.firstDecl\'"></span>', html)
+        self.assertIn('<span data-lean-decl="RH.Demo.evalₐ_ρ₂"></span>', html)
+        self.assertNotIn('<span data-lean-decl="Injected.raw">', html)
+        self.assertIn("&lt;span data-lean-decl=", html)
+
     def test_raw_markup_is_text_and_markup_attributes_are_limited(self):
         text = (
             '<button disabled>raw markup</button>\n\n'

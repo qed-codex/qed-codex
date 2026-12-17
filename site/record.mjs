@@ -196,10 +196,10 @@ function signatureBlock(signature, open = false) {
 }
 function decodeBasicEntities(text) {
   return String(text).replace(
-    /&(?:amp|lt|gt|quot|#39);/g,
+    /&(?:amp|lt|gt|quot|#39|#x27);/gi,
     (entity) =>
-      ({ "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'" })[
-        entity
+      ({ "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'", "&#x27;": "'" })[
+        entity.toLowerCase()
       ],
   );
 }
@@ -239,6 +239,20 @@ function moduleSignatureBlock(orderedSignatures) {
     items +
     "</details>"
   );
+}
+function injectMarkerSignatures(html, sigIndex) {
+  if (!sigIndex || !sigIndex.hasAny) return { html, count: 0 };
+  let count = 0;
+  const out = html.replace(
+    /(?:<p>)?<span data-lean-decl="([^"]+)"><\/span>(?:<\/p>)?/gi,
+    (_, rawName) => {
+      const sig = sigIndex.lookup(decodeBasicEntities(rawName));
+      if (!sig) return "";
+      count++;
+      return signatureBlock(sig, false);
+    },
+  );
+  return { html: out, count };
 }
 function injectHeadingSignatures(html, sigIndex) {
   if (!sigIndex || !sigIndex.hasAny) return { html, count: 0 };
@@ -292,22 +306,26 @@ function roundtripWrongNotice(raw) {
   if (!rt.wrong) return "";
   return '<p class="roundtrip-notice">We asked an AI to rebuild these statements in Lean from this text, and some attempts failed. That doesn&#39;t necessarily mean the text is wrong.</p>';
 }
-function entryNotice(pkg, r, { hasHeadingSigs = false, hasModuleSigBlock = false } = {}) {
+function entryNotice(pkg, r, { hasMarkerSigs = false, hasHeadingSigs = false, hasModuleSigBlock = false } = {}) {
   if (pkg === "riemann-hypothesis" && r.writer === "deepseek/deepseek-v4.1-flash-1017") {
     if (r.origin === "generated") {
-      const checkTail = hasModuleSigBlock
-        ? "Check anything important against the Lean signatures listed on this page."
-        : hasHeadingSigs
-          ? "Check anything important against the Lean signature under each heading."
-          : "Check anything important against the Lean source.";
+      const checkTail = hasMarkerSigs
+        ? "Check anything important against the Lean signature above each statement."
+        : hasModuleSigBlock
+          ? "Check anything important against the Lean signatures listed on this page."
+          : hasHeadingSigs
+            ? "Check anything important against the Lean signature under each heading."
+            : "Check anything important against the Lean source.";
       return '<p class="roundtrip-notice">An AI wrote this explanation, and another AI checked it against the Lean source. It can still be wrong. ' + checkTail + "</p>";
     }
     if (r.origin === "dragoman-roundtrip") {
-      const checkTail = hasModuleSigBlock
-        ? "Check anything important against the Lean signatures listed on this page."
-        : hasHeadingSigs
-          ? "Check anything important against the Lean signature under each heading, or the Lean source."
-          : "Check anything important against the Lean source.";
+      const checkTail = hasMarkerSigs
+        ? "Check anything important against the Lean signature above each statement."
+        : hasModuleSigBlock
+          ? "Check anything important against the Lean signatures listed on this page."
+          : hasHeadingSigs
+            ? "Check anything important against the Lean signature under each heading, or the Lean source."
+            : "Check anything important against the Lean source.";
       return '<p class="roundtrip-notice">An AI wrote this explanation. We had AI check 200 pages like this one, and it found errors in at least 1 in 5. ' + checkTail + "</p>";
     }
   }
@@ -372,15 +390,24 @@ export function modulePage(proof, data) {
           f.package === "riemann-hypothesis" &&
           r.writer === "deepseek/deepseek-v4.1-flash-1017" &&
           r.origin === "generated";
-        const { html: sigHtml, count: headingSigCount } = isV3Deepseek
-          ? { html: r.informalization_html, count: 0 }
-          : injectHeadingSignatures(r.informalization_html, sigIndex);
+        const { html: markerHtml, count: markerSigCount } = injectMarkerSignatures(
+          r.informalization_html,
+          sigIndex,
+        );
+        const { html: sigHtml, count: headingSigCount } =
+          markerSigCount > 0
+            ? { html: markerHtml, count: 0 }
+            : isV3Deepseek
+              ? { html: r.informalization_html, count: 0 }
+              : injectHeadingSignatures(r.informalization_html, sigIndex);
         const hasModuleSigBlock =
+          markerSigCount === 0 &&
           orderedSignatures.length > 0 &&
           r.entry_type !== "source-documentation" &&
           isAi &&
           (isV3Deepseek || headingSigCount === 0);
         const noticeHtml = entryNotice(f.package, r, {
+          hasMarkerSigs: markerSigCount > 0,
           hasHeadingSigs: headingSigCount > 0,
           hasModuleSigBlock,
         });
