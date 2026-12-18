@@ -1,96 +1,57 @@
 ---
 module: "src/Formalism/LatticeSlopes/LatticeSlopesProofs/CovolEqCovolume.lean"
-declarations: ["Formalism.F.covol_eq_covolume'"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "b3139a1d86b1193f720957539a4fdc308e98da4e2941cb4af2f3ec2ccba3fc7a", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module opens the namespaces `Module`, `Submodule`, and `MeasureTheory`. It lies in a `noncomputable section` and declares the namespace `Formalism.F`. The module contains only the theorem described below; it introduces no ambient variables, no local notation, and no definitions.
+This module proves the equality of two covolumes for a full discrete lattice in a finite-dimensional real inner product space. The central idea is to compare both quantities with the absolute determinant of the change-of-basis matrix from an orthonormal basis of the ambient space to the real basis obtained by extending a \(\mathbb Z\)-basis of the lattice.
 
-The theorem is universe-polymorphic: the space $E$ is quantified over an arbitrary universe $\mathrm{Type}_u$, not necessarily over $\mathrm{Type}$. The theorem itself has no explicit parameters; all hypotheses are bound inside the proposition it proves.
+<!-- lean: Formalism.F.covol_eq_covolume' -->
+**Theorem 1 (Equality of covolumes).** Let \(E\) be a finite-dimensional real inner product space, equipped with its norm topology, the Borel \(\sigma\)-algebra, and the Lebesgue volume normalized by the inner product. Let \(L\subset E\) be a \(\mathbb Z\)-submodule that is discrete in the subspace topology and is a full \(\mathbb Z\)-lattice in \(E\); thus a \(\mathbb Z\)-basis of \(L\), viewed in \(E\), is also an \(\mathbb R\)-basis of \(E\). Then
+\[
+\operatorname{covol}(L)=\operatorname{covolume}(L).
+\]
+Here \(\operatorname{covol}(L)\) is the Gram-determinant covolume: for a \(\mathbb Z\)-basis \(e_1,\ldots,e_n\) of \(L\), it is \(\sqrt{\det(\langle e_i,e_j\rangle)}\). The quantity \(\operatorname{covolume}(L)\) is the measure-theoretic covolume, the volume of a fundamental domain for the action of \(L\) on \(E\) by translations.
 
-## D1. `Formalism.F.covol_eq_covolume'`
+Proof. Choose a \(\mathbb Z\)-basis \(e_1,\ldots,e_n\) of \(L\). The full-lattice hypothesis gives \(n=\dim_{\mathbb R}E\), and the same vectors form an \(\mathbb R\)-basis of \(E\). Choose an orthonormal \(\mathbb R\)-basis \(u_1,\ldots,u_n\) of \(E\). Write
+\[
+e_j=\sum_{i=1}^n m_{ij}u_i \qquad (1\le j\le n),
+\]
+and let \(M=(m_{ij})\) be the corresponding change-of-basis matrix. This matrix is invertible because both families are bases.
 
-This is a theorem proving the proposition `Formalism.F.CovolEqCovolume`. Unfolded, the theorem states:
-
-For every universe $u$, for every type $E : \mathrm{Type}_u$, with a normed additive commutative group structure, an inner product space structure over $\mathbb R$, finite-dimensionality over $\mathbb R$, a measurable-space structure, and a Borel-space structure, and for every $\mathbb Z$-submodule $L$ of $E$, assuming that $L$ has the discrete topology and that $L$ is a $\mathbb Z$-lattice in $E$ over $\mathbb R$, one has
-
-$$
-\operatorname{covol} L = \operatorname{ZLattice.covolume} L,
-$$
-
-where the left side is `Formalism.F.covol L` and the right side is `ZLattice.covolume L`. Both sides are real numbers.
-
-The theorem has no instance status and no additional conclusion beyond this equality.
-
-### Proof description
-
-The proof proceeds by introducing the space $E$, its five typeclass assumptions, the submodule $L$, and the two typeclass assumptions `DiscreteTopology L` and `IsZLattice ℝ L`. It then uses classical logic.
-
-First, because $L$ is assumed discrete, the definition of `Formalism.F.covol` selects the nontrivial branch. Thus, with $b$ the chosen $\mathbb Z$-basis `Module.finBasis ℤ L` of $L$, viewed as vectors in $E$, one has
-
-$$
-\operatorname{covol} L
-=
-\sqrt{\det G_b},
-$$
-
-where $G_b$ is the real Gram matrix of the vectors $b_i$ in $E$.
-
-Next, the proof forms the real basis $b_{\mathbb R}$ of $E$ obtained from $b$ by `Basis.ofZLatticeBasis ℝ L`. It uses `ZLattice.rank ℝ L` to get
-
-$$
-\dim_{\mathbb R} E = \operatorname{rank}_{\mathbb Z} L.
-$$
-
-Reindexing the standard orthonormal basis of $E$ along this equality gives an orthonormal real basis $o$ of $E$, indexed by the same finite set as $b$. Let $A$ be the change-of-basis matrix expressing $b_{\mathbb R}$ in the basis $o$, namely $A = o.toBasis.toMatrix b_{\mathbb R}$.
-
-The proof then verifies two Gram-matrix facts. Since $o$ is orthonormal, its Gram matrix is the identity. Using the definition of $A$ and the identity `Basis.ofZLatticeBasis_apply`, the vectors $b_i$ are expressed as the corresponding columns of $A$ in the basis $o$. Applying `Formalism.F.gram_sum_smul_eq_transpose_mul` with the orthonormal basis $o$ and the matrix $A$, and using that the Gram matrix of $o$ is the identity, gives
-
-$$
-G_b = A^T A.
-$$
-
+Let \(G=(\langle e_i,e_j\rangle)\) be the Gram matrix of the lattice basis. Since \(u_1,\ldots,u_n\) is orthonormal, expanding the inner product using the displayed coordinates gives
+\[
+G=M^{T}M.
+\]
 Consequently,
+\[
+\det G=\det(M^{T}M)=(\det M)^2,
+\]
+and therefore
+\[
+\operatorname{covol}(L)=\sqrt{\det G}=|\det M|.
+\]
+The discreteness hypothesis is used here to be in the discrete branch of the definition of \(\operatorname{covol}(L)\); the real inner product and finite-dimensionality provide the orthonormal basis and the Gram matrix.
 
-$$
-\det G_b = \det(A^T A) = (\det A)^2.
-$$
-
-The proof rewrites this determinant using `Matrix.det_mul`, `Matrix.det_transpose`, `Basis.det_apply`, and `sq`, obtaining
-
-$$
-\det G_b = (o.toBasis.det b_{\mathbb R})^2.
-$$
-
-Therefore
-
-$$
-\operatorname{covol} L = \sqrt{\det G_b}
-= \left| o.toBasis.det b_{\mathbb R} \right|,
-$$
-
-using `Real.sqrt_sq_eq_abs`.
-
-For the other side, the proof relates `ZLattice.covolume L` to the volume of a fundamental domain. Using `ZLattice.covolume_eq_measure_fundamentalDomain` applied to $L$, the volume measure, and `ZLattice.isAddFundamentalDomain` for $b$, it obtains
-
-$$
-\operatorname{ZLattice.covolume} L
-=
-\operatorname{volume}(\operatorname{ZSpan.fundamentalDomain} b_{\mathbb R}).\operatorname{toReal}.
-$$
-
-Then it applies `ZSpan.measure_fundamentalDomain` to $b_{\mathbb R}$, the volume measure, and the orthonormal basis $o.toBasis$. This expresses the volume of the fundamental domain of $b_{\mathbb R}$ as the absolute determinant of the change-of-basis matrix $A$ times the volume of the fundamental domain of the orthonormal basis $o.toBasis$.
-
-Finally, the proof shows that the fundamental domain of the orthonormal basis $o.toBasis$ has volume $1$. This uses `MeasureTheory.measure_congr`, `ZSpan.fundamentalDomain_ae_parallelepiped`, `OrthonormalBasis.coe_toBasis`, and `OrthonormalBasis.volume_parallelepiped`. After substituting this unit volume, the right side becomes the real number $\left| \det A \right|$. The final rewrites use `Real.sqrt_sq_eq_abs`, the two fundamental-domain measure identities, `mul_one`, and `ENNReal.toReal_ofReal` applied to the nonnegativity of the absolute value. Hence both sides equal $\left| \det A \right|$, proving
-
-$$
-\operatorname{covol} L = \operatorname{ZLattice.covolume} L.
-$$
+Now let
+\[
+P_e=\left\{\sum_{i=1}^n t_i e_i : 0\le t_i<1\right\},
+\qquad
+P_u=\left\{\sum_{i=1}^n t_i u_i : 0\le t_i<1\right\}.
+\]
+The set \(P_u\) is the half-open unit cube in orthonormal coordinates, so its volume is \(1\). The linear map sending \(u_i\) to \(e_i\) has matrix \(M\) in these coordinates. By the linear change-of-variables formula for Lebesgue measure, a real linear isomorphism multiplies volume by the absolute value of its determinant; applying this to \(P_u\) gives
+\[
+\operatorname{vol}(P_e)=|\det M|\operatorname{vol}(P_u)=|\det M|.
+\]
+Because \(e_1,\ldots,e_n\) is a \(\mathbb Z\)-basis of \(L\) and an \(\mathbb R\)-basis of \(E\), each vector of \(E\) has unique real coordinates in this basis, and reducing those coordinates modulo \(1\) produces a unique representative in \(P_e\); hence \(P_e\) is a fundamental domain for the translation action of \(L\) on \(E\). The measure-theoretic covolume is the finite volume of this fundamental domain, so
+\[
+\operatorname{covolume}(L)=\operatorname{vol}(P_e)=|\det M|.
+\]
+The Borel measurability and the normalization of volume by the inner product are used when assigning the volume \(1\) to \(P_u\) and measuring \(P_e\). Comparing the two computations gives \(\operatorname{covol}(L)=\operatorname{covolume}(L)\). \(\square\)

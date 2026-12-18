@@ -1,152 +1,72 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/FockSpaceTableaux/SMSAssembly.lean"
-declarations: ["Formalism.GradedWeylDivisibility.semistandard_module_assembly"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "83003dd239ebf1045b72e990d2160742ecae2aba2bc3a025577cb311ecef16a1", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `Formalism.GradedWeylDivisibility`. It opens the `MvPolynomial` namespace and the scoped `MonomialOrder` notation. There are no ambient variables, hypotheses, or local notation introduced for the whole module. The module contains only one declaration, a theorem; it introduces no definitions, structures, classes, or instances, so there is no noncomputability attribute to record.
+The module proves a single assembly theorem: four imported hypotheses together imply the standard monomial span description of the dual Weyl module. At the formal level, the imported proposition `SMSAssembly` is the curried implication from `ColumnLexBideterminant` to `ColSums` to `SSYTExists` to `LeadInterlaced` to `StandardMonomialSpanDomain`; it is a proposition definition, not an assumed fact. The theorem below proves this proposition.
 
-The theorem has no explicit arguments: its type is the proposition `SMSAssembly`. In this module, the ring variable occurring in the propositions used below is taken in ordinary `Type` (with commutative-ring and domain hypotheses where required), rather than being quantified over an arbitrary universe.
+Let \(B\) be a commutative integral domain, fix natural numbers \(r,n\), and let \(\nu:\{0,\dots,n-1\}\to\mathbb N\) be a weight vector. Write \(B[X_{i,t}]\) for the polynomial ring in commuting variables \(X_{i,t}\) indexed by \((i,t)\in\{0,\dots,r-1\}\times\{0,\dots,n-1\}\). An exponent vector is a finitely supported function \(m:\{0,\dots,r-1\}\times\{0,\dots,n-1\}\to\mathbb N\), with corresponding monomial \(X^m=\prod_{i,t}X_{i,t}^{m(i,t)}\). The column weight of \(X_{i,t}\) is the standard basis vector \(e_t\in\mathbb N^n\); a polynomial \(f\in B[X_{i,t}]\) is column-weighted homogeneous of weight \(\nu\) if every \(m\in\operatorname{supp}(f)\) satisfies \(\sum_{i=0}^{r-1}m(i,t)=\nu(t)\) for all \(0\le t<n\). For \(0\le l<j<n\), let \(\Phi_{l,j}:B[X_{i,t}]\to B[Y,X_{i,t}]\) be the \(B\)-algebra homomorphism sending \(X_{i,j}\mapsto X_{i,j}+Y X_{i,l}\) and \(X_{i,t}\mapsto X_{i,t}\) for \(t\ne j\), and let \(\varepsilon:B[X_{i,t}]\to B[Y,X_{i,t}]\) be the canonical inclusion sending \(X_{i,t}\mapsto X_{i,t}\). The dual Weyl submodule \(\mathcal D_{B,r,n,\nu}\subseteq B[X_{i,t}]\) is the \(B\)-submodule of all polynomials \(f\) that are column-weighted homogeneous of weight \(\nu\) and satisfy \(\Phi_{l,j}(f)=\varepsilon(f)\) for all \(0\le l<j<n\).
 
-## D1. `Formalism.GradedWeylDivisibility.semistandard_module_assembly`
-
-The theorem states exactly `SMSAssembly`. Unfolding `SMSAssembly`, it has the following form. It assumes, in order,
-
-1. `ColumnLexBideterminant`,
-2. `ColSums`,
-3. `SSYTExists`,
-4. `LeadInterlaced`,
-
-and concludes `StandardMonomialSpanDomain`.
-
-Thus, after the four hypotheses are fixed, the conclusion says the following. For every commutative ring $B$ that is an integral domain, for every pair of natural numbers $r,n$, and for every function $\nu : \operatorname{Fin} n \to \mathbb N$, the submodule
-
-$$
-\operatorname{dualWeyl}(B,r,n,\nu)
-$$
-
-of $B[\operatorname{Fin} r \times \operatorname{Fin} n]$ is equal to the $B$-linear span of the set of all polynomials $f$ for which there exist
-
-- a natural number $K$,
-- a function $sz : \operatorname{Fin} K \to \mathbb N$,
-- a proof that $sz(k)\le n$ for every $k:\operatorname{Fin}K$,
-- a function assigning to each $k:\operatorname{Fin}K$ and each $p:\operatorname{Fin}(sz(k))$ an element $I(k,p):\operatorname{Fin}r$,
-
-such that
-
-$$
-\operatorname{shapeDeg}(sz)=\nu
-\quad\text{and}\quad
-f=\operatorname{bideterminant}(B,sz,hsz,I).
-$$
-
-Here $hsz$ denotes the accompanying proof that each $sz(k)$ is at most $n$. In other words,
-
-$$
-\operatorname{dualWeyl}(B,r,n,\nu)
+For a finite number of columns \(K\in\mathbb N\), a column-height vector \(s=(s_0,\dots,s_{K-1})\) with \(0\le s_k\le n\), and row maps \(I_k:\{0,\dots,s_k-1\}\to\{0,\dots,r-1\}\), the initial minor of column \(k\) is \(\Delta_{I_k}^{(s_k)}=\det(X_{I_k(p),q})_{0\le p,q<s_k}\), the bideterminant is
+\[
+b_{s,I}=\prod_{k=0}^{K-1}\Delta_{I_k}^{(s_k)},
+\]
+the shape degree \(\operatorname{sh}(s):\{0,\dots,n-1\}\to\mathbb N\) is \(\operatorname{sh}(s)(t)=\#\{k\in\{0,\dots,K-1\}:t<s_k\}\), and the bideterminant exponent vector is
+\[
+\operatorname{be}(s,I)=\sum_{k=0}^{K-1}\sum_{p=0}^{s_k-1}e_{(I_k(p),p)},
+\]
+where \(e_{(i,t)}\) is the unit exponent vector with \(1\) at \((i,t)\) and \(0\) elsewhere. Let
+\[
+\mathcal S_{B,r,n,\nu}
 =
-\operatorname{span}_{B}
-\Bigl\{
-f \;\Bigm|\;
-\exists K, sz, hsz, I,\ 
-\operatorname{shapeDeg}(sz)=\nu
-\text{ and }
-f=\operatorname{bideterminant}(B,sz,hsz,I)
-\Bigr\}.
-$$
+\operatorname{span}_{B}\{\, b_{s,I} : \operatorname{sh}(s)=\nu \,\},
+\]
+where the span is taken over all finite \(K\), all column-height vectors \(s\) with \(0\le s_k\le n\), and all row maps \(I_k:\{0,\dots,s_k-1\}\to\{0,\dots,r-1\}\). The standard monomial span domain property `StandardMonomialSpanDomain` asserts that for every commutative integral domain \(B\), all \(r,n\in\mathbb N\), and every \(\nu:\{0,\dots,n-1\}\to\mathbb N\),
+\[
+\mathcal D_{B,r,n,\nu} = \mathcal S_{B,r,n,\nu}.
+\]
 
-### Proof
+Let \(\prec_{r,n}\) be the column-lexicographic monomial order on exponent vectors \(m:\{0,\dots,r-1\}\times\{0,\dots,n-1\}\to\mathbb N\), obtained by transporting the lexicographic order along the column-major bijection \(\kappa_{r,n}(i,t)=tr+i\). For \(f\in B[X_{i,t}]\), let \(\operatorname{deg}_{\mathrm{colLex}}(f)\) denote the \(\prec_{r,n}\)-leading exponent of \(f\) (the maximum element of \(\operatorname{supp}(f)\) for \(f\ne 0\), and \(0\) for \(f=0\)) and let \(\operatorname{lc}(f)\) be the coefficient of \(X^{\operatorname{deg}_{\mathrm{colLex}}(f)}\) in \(f\). An exponent vector \(m\) is *interlaced* if for all adjacent columns \(l,j\in\{0,\dots,n-1\}\) with \(j=l+1\) and every row \(a\in\{0,\dots,r-1\}\),
+\[
+\sum_{b\le a}m(b,j)\le \sum_{b<a}m(b,l).
+\]
 
-The proof introduces the four hypotheses in the order listed above, then introduces the domain ring $B$, the natural numbers $r,n$, and the weight $\nu$. The main goal is an equality of submodules, so the proof uses antisymmetry of inclusion.
+The four imported hypotheses state the following:
+1. `ColumnLexBideterminant`: for every nontrivial commutative ring \(R\), all \(r,n,K\in\mathbb N\), all \(s_k\le n\), and all strictly increasing row maps \(I_k:\{0,\dots,s_k-1\}\to\{0,\dots,r-1\}\), one has \(\operatorname{deg}_{\mathrm{colLex}}(b_{s,I})=\operatorname{be}(s,I)\) and \(\operatorname{lc}(b_{s,I})=1\).
+2. `ColSums`: for every commutative ring \(R\), all \(r,n,\nu\), every \(f\in\mathcal D_{R,r,n,\nu}\), every \(m\in\operatorname{supp}(f)\), and every column \(t\in\{0,\dots,n-1\}\), one has \(\sum_{a=0}^{r-1}m(a,t)=\nu(t)\).
+3. `SSYTExists`: for all \(r,n,\nu\) and every interlaced exponent vector \(m\) with column sums \(\sum_{a=0}^{r-1}m(a,t)=\nu(t)\) for all \(t\), there exist \(K\in\mathbb N\), \(s_k\le n\), and strictly increasing row maps \(I_k:\{0,\dots,s_k-1\}\to\{0,\dots,r-1\}\) such that \(\operatorname{sh}(s)=\nu\) and \(\operatorname{be}(s,I)=m\).
+4. `LeadInterlaced`: for every commutative integral domain \(B\), all \(r,n,\nu\), and every nonzero \(f\in\mathcal D_{B,r,n,\nu}\), the leading exponent \(\operatorname{deg}_{\mathrm{colLex}}(f)\) is interlaced.
 
-For the inclusion
+<!-- lean: Formalism.GradedWeylDivisibility.semistandard_module_assembly -->
+**Theorem (Semistandard module assembly).** The proposition `SMSAssembly` holds. Equivalently, assume the four hypotheses `ColumnLexBideterminant`, `ColSums`, `SSYTExists`, and `LeadInterlaced` above. Then for every commutative integral domain \(B\), all \(r,n\in\mathbb N\), and every \(\nu:\{0,\dots,n-1\}\to\mathbb N\), the dual Weyl module equals the \(B\)-linear span of all bideterminants whose shape degree is \(\nu\):
+\[
+\mathcal D_{B,r,n,\nu} = \mathcal S_{B,r,n,\nu}.
+\]
 
-$$
-\operatorname{dualWeyl}(B,r,n,\nu)
-\subseteq
-\operatorname{span}_{B}\{\text{bideterminants of shape }\nu\},
-$$
+**Proof.** We prove the two inclusions.
 
-the proof establishes an auxiliary statement by well-founded induction on the synthetic monomial-order type associated with `colLex r n`. The auxiliary statement is: for every element $d$ of that synthetic type and every $f\in\operatorname{dualWeyl}(B,r,n,\nu)$, if the `colLex` degree of $f$ maps to $d$, then $f$ lies in the stated span.
+First, let \(f\in \mathcal D_{B,r,n,\nu}\). We show \(f\in \mathcal S_{B,r,n,\nu}\) by well-founded induction on the column-lexicographic degree of \(f\). More precisely, the induction statement is: for every \(d\) and every \(f\in \mathcal D_{B,r,n,\nu}\), if the column-lexicographic degree of \(f\) represents \(d\), then \(f\in \mathcal S_{B,r,n,\nu}\). If \(f=0\), then \(f\) lies in the span because a span is a submodule. Suppose \(f\ne 0\). Its leading monomial lies in its support. The column-sums hypothesis applies to \(f\) and its leading monomial, and the leading-interlacing hypothesis applies to \(f\) because \(f\ne 0\). The semistandard tableau existence hypothesis then produces \(K,s,I\) with \(0\le s_k\le n\), \(\operatorname{sh}(s)=\nu\), together with the comparison datum for the bideterminant hypothesis and an exponent comparison.
 
-For a fixed $d$, assume the induction hypothesis for all smaller elements. Let $f\in\operatorname{dualWeyl}(B,r,n,\nu)$ with the required degree condition. If $f=0$, the conclusion follows from zero-membership in the span. Otherwise, the fact that the degree of a nonzero polynomial lies in its support gives that the `colLex` degree of $f$ is a support monomial of $f$. Applying the hypothesis `ColSums` to this monomial shows that every column sum of the degree monomial equals the corresponding value of $\nu$. Applying the hypothesis `LeadInterlaced` to $f$ and $f\neq 0$ shows that the `colLex` degree of $f$ is interlaced.
+Applying the column-lexicographic bideterminant hypothesis to this tableau gives a degree comparison for \(b_{s,I}\) and the fact that \(b_{s,I}\) is monic. Chaining the degree comparison with the exponent comparison from the tableau shows that \(b_{s,I}\) and \(f\) have the same column-lexicographic degree, hence the same leading monomial. By the defining membership property of the dual Weyl module, \(b_{s,I}\) lies in the dual Weyl module for shape degree \(\operatorname{sh}(s)\); since \(\operatorname{sh}(s)=\nu\), it lies in \(\mathcal D_{B,r,n,\nu}\). Also \(b_{s,I}\) is one of the generators of \(\mathcal S_{B,r,n,\nu}\).
 
-Now apply the hypothesis `SSYTExists` to the degree monomial, using the column-sum equalities and interlacing. This produces a natural number $K$, a shape function $sz$, a proof $hsz$ that its parts are at most $n$, and row-index functions $I$ such that
+Let \(c=\operatorname{lc}(f)\) be the leading coefficient of \(f\) with respect to the column-lexicographic order. Since \(b_{s,I}\) is monic and has the same leading monomial as \(f\), the polynomial \(c\,b_{s,I}\) has leading coefficient \(c\) and the same leading monomial as \(f\). Because \(\mathcal D_{B,r,n,\nu}\) is a \(B\)-submodule, the difference
+\[
+f-c\,b_{s,I}
+\]
+again lies in \(\mathcal D_{B,r,n,\nu}\). If this difference is zero, it lies in \(\mathcal S_{B,r,n,\nu}\). If it is nonzero, the leading-term cancellation lemma for the column-lexicographic order — subtracting \(c\) times a monic polynomial whose leading monomial equals that of \(f\) strictly lowers the column-lexicographic degree — shows that the difference has strictly smaller column-lexicographic degree than \(f\). The induction hypothesis therefore applies to the difference, so it lies in \(\mathcal S_{B,r,n,\nu}\). Since \(b_{s,I}\) is a generator of the span, \(c\,b_{s,I}\in \mathcal S_{B,r,n,\nu}\). Hence
+\[
+f=(f-c\,b_{s,I})+c\,b_{s,I}
+\]
+lies in \(\mathcal S_{B,r,n,\nu}\). This proves \(\mathcal D_{B,r,n,\nu}\subseteq \mathcal S_{B,r,n,\nu}\).
 
-$$
-\operatorname{shapeDeg}(sz)=\nu,
-$$
+Conversely, every generator \(b_{s,I}\) with \(\operatorname{sh}(s)=\nu\) lies in \(\mathcal D_{B,r,n,\nu}\) by the defining membership property of the dual Weyl module. Since \(\mathcal D_{B,r,n,\nu}\) is a \(B\)-submodule, it contains the entire span of these generators, so \(\mathcal S_{B,r,n,\nu}\subseteq \mathcal D_{B,r,n,\nu}\).
 
-each row-index function is strictly increasing, and
-
-$$
-\operatorname{bidetExp}(sz,hsz,I)
-=
-\operatorname{colLex.degree}(f).
-$$
-
-Next apply the hypothesis `ColumnLexBideterminant` to this data. It gives
-
-$$
-\operatorname{colLex.degree}\bigl(\operatorname{bideterminant}(B,sz,hsz,I)\bigr)
-=
-\operatorname{bidetExp}(sz,hsz,I)
-$$
-
-and
-
-$$
-\operatorname{colLex.leadingCoeff}\bigl(\operatorname{bideterminant}(B,sz,hsz,I)\bigr)=1.
-$$
-
-Combining the degree equality with the earlier equality shows that the bideterminant has the same `colLex` degree as $f$.
-
-Let
-
-$$
-g=\operatorname{bideterminant}(B,sz,hsz,I).
-$$
-
-Using `bidetMem` together with the equality $\operatorname{shapeDeg}(sz)=\nu$, the proof shows that $g\in\operatorname{dualWeyl}(B,r,n,\nu)$. Also, by definition of the spanning set, $g$ lies in the span of all bideterminants of shape $\nu$, since $K,sz,hsz,I$ witness it.
-
-Let $c$ be the `colLex` leading coefficient of $f$. The remainder
-
-$$
-f-c\,g
-$$
-
-lies in $\operatorname{dualWeyl}(B,r,n,\nu)$, because this submodule is closed under subtraction and scalar multiplication and both $f$ and $g$ lie in it. If the remainder is zero, it lies in the span by zero-membership. If it is nonzero, apply `lcassem_sub_lt` to the monomial order `colLex r n`, the polynomials $f$ and $g$, the degree equality just obtained, the equality $\operatorname{colLex.leadingCoeff}(g)=1$, and the nonzero remainder. This yields
-
-$$
-\operatorname{colLex.toSyn}\bigl(\operatorname{colLex.degree}(f-c\,g)\bigr)
-<
-\operatorname{colLex.toSyn}\bigl(\operatorname{colLex.degree}(f)\bigr).
-$$
-
-Thus the induction hypothesis applies to the remainder, so $f-c\,g$ lies in the span. Since $g$ also lies in the span, adding back $c\,g$ gives that $f$ lies in the span. This completes the auxiliary induction and hence the left-to-right inclusion.
-
-For the reverse inclusion
-
-$$
-\operatorname{span}_{B}\{\text{bideterminants of shape }\nu\}
-\subseteq
-\operatorname{dualWeyl}(B,r,n,\nu),
-$$
-
-the proof uses `Submodule.span_le`. It suffices to check each generator. A generator has the form
-
-$$
-\operatorname{bideterminant}(B,sz,hsz,I)
-$$
-
-with $\operatorname{shapeDeg}(sz)=\nu$. Rewriting $\nu$ as $\operatorname{shapeDeg}(sz)$, the membership follows directly from `bidetMem`, which states that the bideterminant belongs to $\operatorname{dualWeyl}(B,r,n,\operatorname{shapeDeg}(sz))$.
-
-Finally, antisymmetry of submodule inclusion combines the two inclusions and gives the desired equality, proving `StandardMonomialSpanDomain` and therefore proving `SMSAssembly`.
+Together the two inclusions give \(\mathcal D_{B,r,n,\nu}=\mathcal S_{B,r,n,\nu}\), as required.

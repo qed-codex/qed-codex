@@ -1,111 +1,121 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/FockSpaceTableaux/LBidetMinor.lean"
-declarations: ["Formalism.GradedWeylDivisibility.initW", "Formalism.GradedWeylDivisibility.sum_single_castLE", "Formalism.GradedWeylDivisibility.initMinor_isWeightedHomogeneous", "Formalism.GradedWeylDivisibility.algHom_det_of", "Formalism.GradedWeylDivisibility.colAddGen_X", "Formalism.GradedWeylDivisibility.initMinor_invariant", "Formalism.GradedWeylDivisibility.initMinor_mem"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "de29e4fa68a05bb2bd376948e621dfe264116e6fdee034ee94bf340a5ed8cb39", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 7, "undecided": 0, "verified": 7, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `Formalism.GradedWeylDivisibility`, opens `MvPolynomial`, and is enclosed in a `noncomputable section`; all declarations below are therefore made in noncomputable mode. Polynomial rings are multivariate polynomial rings over a commutative ring, with variables indexed by the indicated type. The symbol `X` denotes a polynomial variable. `Fin n` denotes the type of natural numbers less than `n`, ordered by natural value. `Option E` is the type obtained by adding one new index `none` to `E`, with old indices embedded as `some`. The map `rename some` is the algebra homomorphism induced by the embedding `E → Option E`.
+This module studies initial minors in a polynomial ring whose variables are indexed by pairs \((a,i)\) with \(a\in\mathrm{Fin}(r)\) and \(i\in\mathrm{Fin}(n)\). The main theorem states that the initial minor \(D_{I,s}\) defined by an index map \(I:\mathrm{Fin}(s)\to\mathrm{Fin}(r)\) belongs to the dual Weyl submodule of weight \(w_{n,s}\), the weight vector with ones in the first \(s\) coordinates. The central idea is that the determinant is weighted homogeneous of weight \(w_{n,s}\), and that the column-addition operators defining the dual Weyl submodule leave the determinant unchanged because they add a multiple of one column to another.
 
-Whenever a declaration has `R : Type*` or `A, B : Type*`, the type is universe-polymorphic and is not restricted to lie in `Type`. A hypothesis written as `[CommRing R]` means that `R` is a commutative ring. The same convention applies to `A` and `B` in D4.
+Let \(R\) be a commutative ring. Set \(V=\mathrm{Fin}(r)\times\mathrm{Fin}(n)\) and write \(P=R[x_v:v\in V]\) for the polynomial ring in variables \(x_v\). For \(i\in\mathrm{Fin}(n)\), let \(e_i:\mathrm{Fin}(n)\to\mathbb N\) be the unit function with \(e_i(i)=1\) and \(e_i(t)=0\) for \(t\ne i\). For \(v=(a,i)\in V\), define the column weight by \(\operatorname{colW}_{r,n}(v)=e_i\). A polynomial is weighted homogeneous of weight \(\nu:\mathrm{Fin}(n)\to\mathbb N\) if every monomial has total weight \(\nu\). Let \(H_\nu\) denote the submodule of weighted homogeneous polynomials of weight \(\nu\).
 
-## D1. `Formalism.GradedWeylDivisibility.initW`
+For \(s\le n\), let \(\mathrm{inc}_{s,n}:\mathrm{Fin}(s)\to\mathrm{Fin}(n)\) be the canonical inclusion. For \(I:\mathrm{Fin}(s)\to\mathrm{Fin}(r)\), define the initial minor
+\[
+D_{I,s}=\det\bigl(x_{(I(p),\mathrm{inc}_{s,n}(q))}\bigr)_{p,q\in\mathrm{Fin}(s)}.
+\]
+Thus \(D_{I,s}\) is the determinant of the \(s\times s\) matrix whose rows are selected by \(I\) and whose columns are the first \(s\) columns.
 
-Definition. For natural numbers `n` and `s`, `initW n s` is the function from `Fin n` to `ℕ` sending an element `t` to `1` if `t.val < s`, and to `0` otherwise. Both parameters `n` and `s` are explicit. There are no additional assumptions and no ring parameter.
+For \(l,j\in\mathrm{Fin}(n)\), let \(Q=R[z,y_v:v\in V]\), where \(z\) is an extra variable corresponding to the optional index “none” and \(y_v\) corresponds to the optional index “some \(v\)”. Define an \(R\)-algebra homomorphism \(\Phi_{l,j}:P\to Q\) by substituting
+\[
+\Phi_{l,j}(x_{(a,i)})=
+\begin{cases}
+y_{(a,i)}+z\,y_{(a,l)}, & i=j,\\
+y_{(a,i)}, & i\ne j.
+\end{cases}
+\]
+Also let \(\iota:P\to Q\) be the \(R\)-algebra homomorphism sending \(x_v\) to \(y_v\). For a weight \(\nu:\mathrm{Fin}(n)\to\mathbb N\), define the dual Weyl submodule
+\[
+W_\nu=H_\nu\cap\bigcap_{l<j}\{f\in P:\Phi_{l,j}(f)=\iota(f)\},
+\]
+where the intersection runs over all \(l,j\in\mathrm{Fin}(n)\) with \(l<j\).
 
-## D2. `Formalism.GradedWeylDivisibility.sum_single_castLE`
+<!-- lean: Formalism.GradedWeylDivisibility.initW -->
+**Definition 1 (Initial weight).** For \(n,s\in\mathbb N\), define \(w_{n,s}:\mathrm{Fin}(n)\to\mathbb N\) by
+\[
+w_{n,s}(t)=
+\begin{cases}
+1, & t_0<s,\\
+0, & t_0\ge s,
+\end{cases}
+\]
+where \(t_0\) is the underlying natural number of \(t\). Thus \(w_{n,s}\) has ones in the first \(s\) positions and zeros elsewhere.
 
-Theorem. Let `n` and `s` be natural numbers, with an explicit hypothesis `hs : s ≤ n`. For each `q : Fin s`, let `e_q` be the function `Fin n → ℕ` that is `1` at the element `Fin.castLE hs q` of `Fin n` (the element with the same natural value as `q`) and is `0` at every other element. Then
+<!-- lean: Formalism.GradedWeylDivisibility.sum_single_castLE -->
+**Lemma 2 (Sum of the first \(s\) unit weights).** Let \(s\le n\). Then
+\[
+\sum_{q\in\mathrm{Fin}(s)} e_{\mathrm{inc}_{s,n}(q)}=w_{n,s}
+\]
+as functions on \(\mathrm{Fin}(n)\).
 
-$$
-\sum_{q:\mathrm{Fin}\,s} e_q = \mathrm{initW}\, n\, s
-$$
+*Proof.* Evaluate both sides at \(t\in\mathrm{Fin}(n)\). If \(t_0<s\), then exactly one \(q\in\mathrm{Fin}(s)\) satisfies \(\mathrm{inc}_{s,n}(q)=t\), namely the element with underlying natural number \(t_0\), and it contributes \(1\). If \(t_0\ge s\), then no \(q\in\mathrm{Fin}(s)\) maps to \(t\), because every \(\mathrm{inc}_{s,n}(q)\) has underlying natural number \(<s\). The hypothesis \(s\le n\) is used to form the inclusion \(\mathrm{inc}_{s,n}\). \(\square\)
 
-as functions `Fin n → ℕ`. Equivalently, for every `t : Fin n`, the sum is `1` if `t.val < s`, and `0` otherwise. The parameters `n` and `s` are implicit; `hs` is explicit.
+<!-- lean: Formalism.GradedWeylDivisibility.initMinor_isWeightedHomogeneous -->
+**Lemma 3 (The initial minor is weighted homogeneous).** Let \(R\) be a commutative ring, let \(r,n,s\in\mathbb N\), let \(I:\mathrm{Fin}(s)\to\mathrm{Fin}(r)\), and let \(s\le n\). Then \(D_{I,s}\) is weighted homogeneous with respect to \(\operatorname{colW}_{r,n}\) and weight \(w_{n,s}\).
 
-Proof. Extensionality reduces the equality to pointwise evaluation at `t : Fin n`. One rewrites the sum of functions as the sum of their values and unfolds `initW`. If `t.val < s`, the sum has a unique nonzero term, indexed by the element of `Fin s` with value `t.val`; its index casts to `t`, and the corresponding single-function value is `1`. All other terms vanish because their index is different. If instead `t.val ≥ s`, no element of `Fin s` can cast to `t`, so every summand vanishes. The proof uses the standard sum-evaluation lemmas for sums over `Finset.univ`, the evaluation rule for `Pi.single`, and injectivity/discreteness of `Fin` indices.
-
-## D3. `Formalism.GradedWeylDivisibility.initMinor_isWeightedHomogeneous`
-
-Theorem. Let `R` be a commutative ring in an arbitrary universe, let `r`, `n`, and `s` be natural numbers, let `I : Fin s → Fin r`, and let `hs : s ≤ n`. Then the initial minor `initMinor R I hs` is weighted homogeneous with respect to the column weight `colW r n` and the degree vector `initW n s`:
-
-$$
-\mathrm{IsWeightedHomogeneous}\,(\mathrm{colW}\, r\, n)\,(\mathrm{initMinor}\,R\,I\,hs)\,(\mathrm{initW}\,n\,s).
-$$
-
-The parameters `R`, `r`, `n`, `s` are implicit; `I` and `hs` are explicit. No injectivity assumption on `I` is required.
-
-Proof. The goal is first converted to membership in the weighted homogeneous submodule. Then `initMinor` is unfolded as the determinant of the `s × s` matrix whose `(p,q)`-entry is the variable indexed by `(I p, Fin.castLE hs q)`. Using the permutation expansion of the determinant, the determinant becomes a sum over permutations `σ` of `Fin s` of the sign of `σ` times the product over `q` of the variables indexed by `(I (σ q), Fin.castLE hs q)`. The weighted homogeneous submodule is closed under sums, unit scalar multiples, and integer multiples, so it suffices to show each such product is weighted homogeneous. Each individual variable is weighted homogeneous by `isWeightedHomogeneous_X`, and products of weighted homogeneous elements are weighted homogeneous by `IsWeightedHomogeneous.prod`. The degree of the product is the sum over `q` of the single-column weight at column `Fin.castLE hs q`. By D2, `sum_single_castLE hs`, this sum is exactly `initW n s`. Hence the determinant is weighted homogeneous with the claimed degree.
-
-## D4. `Formalism.GradedWeylDivisibility.algHom_det_of`
-
-Theorem. Let `R`, `A`, and `B` be commutative rings in arbitrary universes, with `A` and `B` equipped with `R`-algebra structures. Let `φ : A →ₐ[R] B` be an `R`-algebra homomorphism. For every natural number `s` and every function `M : Fin s → Fin s → A`, one has
-
-$$
-φ\bigl((\mathrm{Matrix.of}\,M).\det\bigr)
+*Proof.* Expanding the determinant gives
+\[
+D_{I,s}
 =
-(\mathrm{Matrix.of}\,(p,q \mapsto φ(M_{p,q}))).\det .
-$$
+\sum_{\sigma\in S_s}\operatorname{sgn}(\sigma)
+\prod_{q\in\mathrm{Fin}(s)} x_{(I(\sigma(q)),\mathrm{inc}_{s,n}(q))}.
+\]
+Each variable \(x_{(I(\sigma(q)),\mathrm{inc}_{s,n}(q))}\) has weight \(e_{\mathrm{inc}_{s,n}(q)}\). Hence each product has weight
+\[
+\sum_{q\in\mathrm{Fin}(s)} e_{\mathrm{inc}_{s,n}(q)}=w_{n,s}
+\]
+by Lemma 2. The sign \(\operatorname{sgn}(\sigma)\) is an integer scalar, and scalar multiples and sums of weighted homogeneous polynomials of weight \(w_{n,s}\) remain weighted homogeneous of weight \(w_{n,s}\). The hypothesis \(s\le n\) is used to form the embedded columns and to apply Lemma 2. \(\square\)
 
-In words: applying `φ` to the determinant of the `s × s` matrix with entries `M p q` equals the determinant of the entrywise `φ`-image matrix. The parameters `R`, `A`, `B` are implicit, as are the ring and algebra structures; `φ` is explicit, `s` is implicit, and `M` is explicit.
+<!-- lean: Formalism.GradedWeylDivisibility.algHom_det_of -->
+**Lemma 4 (Determinants commute with algebra homomorphisms).** Let \(R,A,B\) be commutative rings, with \(R\)-algebra structures on \(A\) and \(B\), and let \(\phi:A\to B\) be an \(R\)-algebra homomorphism. For any \(s\) and any \(s\times s\) matrix \(K\) over \(A\),
+\[
+\phi(\det K)=\det(\phi(K)),
+\]
+where \(\phi(K)\) is the matrix obtained by applying \(\phi\) entrywise.
 
-Proof. The proof rewrites the left side using `AlgHom.map_det`, which says that an algebra homomorphism commutes with determinants. The resulting matrix is exactly the entrywise image matrix, so the equality is immediate by definitional unfolding.
+*Proof.* The determinant is a polynomial with integer coefficients in the matrix entries. An \(R\)-algebra homomorphism preserves addition, multiplication, and the scalars coming from \(R\), so it commutes with this polynomial expression. \(\square\)
 
-## D5. `Formalism.GradedWeylDivisibility.colAddGen_X`
+<!-- lean: Formalism.GradedWeylDivisibility.colAddGen_X -->
+**Lemma 5 (Action on a variable).** Let \(R\) be a commutative ring, let \(r,n\in\mathbb N\), let \(l,j\in\mathrm{Fin}(n)\), and let \(v=(a,i)\in V\). With \(\Phi_{l,j}\) defined by the substitution above,
+\[
+\Phi_{l,j}(x_v)=
+\begin{cases}
+y_v+z\,y_{(a,l)}, & i=j,\\
+y_v, & i\ne j.
+\end{cases}
+\]
 
-Theorem. Let `R` be a commutative ring in an arbitrary universe, let `r` and `n` be natural numbers, let `l, j : Fin n`, and let `v : Fin r × Fin n`. Then the algebra homomorphism `colAddGen R l j` sends the polynomial variable `X v` to the polynomial
+*Proof.* This is exactly the defining substitution for \(\Phi_{l,j}\). \(\square\)
 
-$$
-X_{\mathrm{some}(v)}
-+
-X_{\mathrm{none}}\cdot X_{\mathrm{some}(v.1,l)}
-$$
+<!-- lean: Formalism.GradedWeylDivisibility.initMinor_invariant -->
+**Lemma 6 (Column-addition invariance).** Let \(R\) be a commutative ring, let \(r,n,s\in\mathbb N\), let \(I:\mathrm{Fin}(s)\to\mathrm{Fin}(r)\), let \(s\le n\), and let \(l,j\in\mathrm{Fin}(n)\) with \(l<j\). Then
+\[
+\Phi_{l,j}(D_{I,s})=\iota(D_{I,s}).
+\]
 
-if the second coordinate of `v` equals `j`, and to
+*Proof.* Let \(M\) be the \(s\times s\) matrix with entries \(x_{(I(p),\mathrm{inc}_{s,n}(q))}\), so \(D_{I,s}=\det M\). By Lemma 4,
+\[
+\Phi_{l,j}(D_{I,s})=\det(\Phi_{l,j}(M)).
+\]
+Let \(N\) be the matrix over \(Q\) with entries \(y_{(I(p),\mathrm{inc}_{s,n}(q))}\). Again by Lemma 4,
+\[
+\iota(D_{I,s})=\det N.
+\]
+By Lemma 5, \(\Phi_{l,j}(M)\) is obtained from \(N\) as follows. If \(j_0\ge s\), then no column index \(q\in\mathrm{Fin}(s)\) satisfies \(\mathrm{inc}_{s,n}(q)=j\), so \(\Phi_{l,j}(M)=N\). If \(j_0<s\), then \(l_0<j_0<s\), so there are unique indices \(q_j,q_l\in\mathrm{Fin}(s)\) with \(\mathrm{inc}_{s,n}(q_j)=j\) and \(\mathrm{inc}_{s,n}(q_l)=l\). These indices are distinct. Lemma 5 shows that column \(q_j\) of \(N\) is replaced by column \(q_j\) plus \(z\) times column \(q_l\), while all other columns are unchanged. Adding a scalar multiple of one column to another column does not change the determinant over a commutative ring. Hence
+\[
+\det(\Phi_{l,j}(M))=\det N=\iota(D_{I,s}).
+\]
+The hypotheses \(s\le n\) and \(l<j\) are used to form the embedded columns and to ensure that the two columns involved are distinct; in the case \(j_0\ge s\), only \(s\le n\) is used. \(\square\)
 
-$$
-X_{\mathrm{some}(v)}
-$$
+<!-- lean: Formalism.GradedWeylDivisibility.initMinor_mem -->
+**Theorem 7 (Initial minors lie in the dual Weyl module).** Let \(R\) be a commutative ring, let \(r,n,s\in\mathbb N\), let \(I:\mathrm{Fin}(s)\to\mathrm{Fin}(r)\), and let \(s\le n\). Then
+\[
+D_{I,s}\in W_{w_{n,s}}.
+\]
 
-otherwise. Here the variables on the right lie in the polynomial ring indexed by `Option (Fin r × Fin n)`. The parameter `R` is implicit, as are `r` and `n`; `l`, `j`, and `v` are explicit.
-
-Proof. This is a direct computation from the defining formula of `colAddGen` and the evaluation rule `aeval_X` for algebra homomorphisms defined by sending variables to prescribed polynomials.
-
-## D6. `Formalism.GradedWeylDivisibility.initMinor_invariant`
-
-Theorem. Let `R` be a commutative ring in an arbitrary universe, let `r`, `n`, and `s` be natural numbers, let `I : Fin s → Fin r`, let `hs : s ≤ n`, let `l, j : Fin n`, and let `hlj : l < j`. Then
-
-$$
-\mathrm{colAddGen}\,R\,l\,j\,(\mathrm{initMinor}\,R\,I\,hs)
-=
-\mathrm{rename}\,\mathrm{some}\,(\mathrm{initMinor}\,R\,I\,hs).
-$$
-
-Thus the initial minor is invariant under the column-addition operation `colAddGen R l j`, up to the canonical embedding of indices into `Option (Fin r × Fin n)`. The parameters `R`, `r`, `n`, `s` are implicit; `I`, `hs`, `l`, `j`, and `hlj` are explicit.
-
-Proof. The proof unfolds `initMinor` as a determinant and applies D4, `algHom_det_of`, twice: once to move `colAddGen R l j` inside the determinant and once to move `rename some` inside. The entries are then simplified using D5, `colAddGen_X`, and the variable rule for `rename`.
-
-If `j.val < s`, then `j` occurs as a column index of the `s × s` minor, namely the element of `Fin s` with value `j.val`. Since `l < j`, also `l.val < s`, so `l` occurs as another column index. For every entry in column `j`, D5 says that `colAddGen` adds `X_none` times the corresponding entry in column `l` to the renamed entry; all other columns are unchanged. Therefore the resulting matrix is obtained from the renamed matrix by adding `X_none` times column `l` to column `j`. Since the two columns are distinct, the determinant is unchanged by the standard column-addition determinant lemma `Matrix.det_updateCol_add_smul_self`.
-
-If `j.val ≥ s`, then no column index of the minor casts to `j`. Hence D5 leaves every entry unchanged, so the two matrices are equal entrywise, and their determinants are equal. This proves the claimed invariance.
-
-## D7. `Formalism.GradedWeylDivisibility.initMinor_mem`
-
-Theorem. Let `R` be a commutative ring in an arbitrary universe, let `r`, `n`, and `s` be natural numbers, let `I : Fin s → Fin r`, and let `hs : s ≤ n`. Then
-
-$$
-\mathrm{initMinor}\,R\,I\,hs
-\in
-\mathrm{dualWeyl}\,R\,r\,n\,(\mathrm{initW}\,n\,s).
-$$
-
-The parameters `R`, `r`, `n`, `s` are implicit; `I` and `hs` are explicit. No additional assumptions are imposed on `I`.
-
-Proof. The proof unfolds `dualWeyl` and splits membership in the intersection into its two defining components. The weighted-homogeneity component is exactly D3, `initMinor_isWeightedHomogeneous`. For the second component, one must show that for every `l, j : Fin n` with `l < j`, the difference between `colAddGen R l j (initMinor R I hs)` and `rename some (initMinor R I hs)` is zero. This is precisely D6, `initMinor_invariant`. Therefore both components hold, and the initial minor belongs to `dualWeyl R r n (initW n s)`.
+*Proof.* By Lemma 3, \(D_{I,s}\) is weighted homogeneous of weight \(w_{n,s}\), so \(D_{I,s}\in H_{w_{n,s}}\). By Lemma 6, for every \(l<j\) in \(\mathrm{Fin}(n)\), one has \(\Phi_{l,j}(D_{I,s})=\iota(D_{I,s})\). Therefore \(D_{I,s}\) satisfies both defining conditions of \(W_{w_{n,s}}\), so it lies in the intersection. The hypothesis \(s\le n\) is used in both Lemma 3 and Lemma 6. \(\square\)

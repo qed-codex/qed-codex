@@ -1,170 +1,140 @@
 ---
 module: "src/Formalism/LatticeSlopes/LatticeSlopesProofs/DegQuot.lean"
-declarations: ["Formalism.F.linearIndependent_coe_basis'''", "Formalism.F.discreteTopology_span_range_of_linearIndependent", "Formalism.F.span_range_coe_basis'", "Formalism.F.degree_quotient"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "5689156966fd85ef282086c4277e10aaee062a5bf31cf745fd4a137451ee8dd2", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 4, "undecided": 0, "verified": 4, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a noncomputable section inside the namespace `Formalism.F`, with `Module` and `Submodule` opened. There are no global variables or global hypotheses: each declaration below binds its own variables. All type variables are universe-polymorphic; no declaration requires a type to live specifically in `Type` rather than an arbitrary universe. In the statements, `Basis ι ℤ L` means a ℤ-module basis of `L` indexed by `ι`; `LinearIndependent ℝ` means linear independence over `ℝ`; `span ℤ` means ℤ-linear span; and `DiscreteTopology L` means that the subtype `L` has the induced discrete topology. The proofs use classical choice where indicated by the original proof, and the module is noncomputable.
+The main result is the degree-quotient theorem: for a discrete integer submodule \(L\) of a finite-dimensional real inner product space and a saturated integer submodule \(N\le L\), the projected quotient \(Q=P(L)\) is again discrete, ranks add, and degrees add. The central idea is to choose integral bases adapted to \(N\) and \(Q\), lift a basis of \(Q\) to \(L\), and compare Gram determinants through an orthogonal decomposition. The supporting lemmas show that an integral basis of a discrete submodule is real linearly independent, that an integral basis spans its submodule, and that the integer span of a finite real-linearly independent family is discrete.
 
-## D1. `Formalism.F.linearIndependent_coe_basis'''`
+Throughout, an integer submodule of a real vector space is an additive subgroup closed under integer multiplication. For an integer submodule \(M\), its real span is denoted \(\operatorname{span}_{\mathbb R}M\), and its integer span is denoted \(\operatorname{span}_{\mathbb Z}M\). A submodule is discrete when it has the discrete topology as a subspace. For a discrete integer submodule \(M\) with a \(\mathbb Z\)-basis \(m_1,\dots,m_r\), its covolume is
+\[
+\operatorname{covol}(M)=\sqrt{\det\bigl(\langle m_i,m_j\rangle\bigr)_{i,j=1}^r},
+\]
+and its degree is \(\deg(M)=-\log \operatorname{covol}(M)\). For the discrete submodules below the covolume is positive. The rank \(\operatorname{rk}(M)\) is the cardinality of a \(\mathbb Z\)-basis of \(M\).
 
-Let `E` be a finite-dimensional real normed vector space with inner product. Let `L` be a ℤ-submodule of `E`, assumed to have discrete topology as a subtype of `E`. Let `ι` be a finite type and let `b` be a ℤ-basis of `L` indexed by `ι`. Then the family of vectors in `E` obtained by including the basis vectors of `L` into `E`,
+For integer submodules \(N\le L\), we say that \(N\) is saturated in \(L\) if \(N\le L\) and every \(x\in L\) that lies in the real span of \(N\) already lies in \(N\). For integer submodules \(L,N\), put \(W=\operatorname{span}_{\mathbb R}N\), let \(P\) be the orthogonal projection onto \(W^\perp\), and define the quotient integer submodule \(Q\) to be \(P(L)\), regarded as a \(\mathbb Z\)-submodule of the ambient space.
 
-$$
-i \mapsto (b_i : E),
-$$
+The degree-quotient assertion is: for every finite-dimensional real inner product space \(E\) and integer submodules \(L,N\) of \(E\), if \(L\) is discrete and \(N\) is saturated in \(L\), then with \(Q=P(L)\) the submodule \(Q\) is discrete, \(\operatorname{rk}(L)=\operatorname{rk}(N)+\operatorname{rk}(Q)\), and \(\deg(L)=\deg(N)+\deg(Q)\).
 
-is linearly independent over `ℝ`.
+<!-- lean: Formalism.F.span_range_coe_basis' -->
+**Lemma 1 (Integer span of a basis).** Let \(A\) be an additive abelian group, let \(H\) be an integer submodule of \(A\), and let \((b_j)_{j\in J}\) be a \(\mathbb Z\)-basis of \(H\). Then the integer span in \(A\) of the underlying vectors \(b_j\) is exactly \(H\).
 
-For the proof, first show that the ℤ-span in `E` of the range of this family is exactly `L`. The range of the composite `L → E` with `b` is the image under the subtype inclusion of the range of `b`; since `b` spans `L`, taking the ℤ-span and using the subtype map gives `L`. Hence the ℤ-span of the range has discrete topology. The linear-independence criterion over `ℝ` reduces the claim to the equality between the cardinality of `ι` and the real dimension of the real span of the family. Because the ℤ-span has discrete topology, its real dimension equals its ℤ-rank. That ℤ-rank is the rank of `L`, which is the cardinality of `ι` by the basis `b`.
+**Proof.** The underlying vectors are the images of the basis elements under the inclusion \(H\hookrightarrow A\). The integer span of their range is the image under this inclusion of the integer span of the range of the basis, because a linear map sends spans onto spans. Since the basis spans \(H\), that span is \(H\), and its image under the inclusion is again \(H\). \(\square\)
 
-## D2. `Formalism.F.discreteTopology_span_range_of_linearIndependent`
+<!-- lean: Formalism.F.linearIndependent_coe_basis''' -->
+**Lemma 2 (Real independence of a discrete integral basis).** Let \(V\) be a finite-dimensional real inner product space, let \(S\) be an integer submodule of \(V\) with discrete topology, and let \((d_t)_{t\in T}\) be a finite \(\mathbb Z\)-basis of \(S\). Then the underlying vectors \(d_t\) are real linearly independent.
 
-Let `E` be a real normed vector space with inner product, not assumed finite-dimensional. Let `ι` be a finite type and let `c : ι → E` be a family of vectors linearly independent over `ℝ`. Then the ℤ-submodule of `E` generated by the range of `c`, with the subspace topology inherited from `E`, has discrete topology.
+**Proof.** By Lemma 1, the integer span of the underlying vectors \(d_t\) is \(S\), so this integer span has the discrete topology. A standard discreteness criterion for integer submodules of a finite-dimensional real inner product space says that for a discrete integer submodule, the real dimension of its real span equals its integer rank. Hence
+\[
+\dim_{\mathbb R}\operatorname{span}_{\mathbb R}\{d_t:t\in T\}=|T|.
+\]
+The vectors \(d_t\) span this real span by construction, and there are exactly \(|T|\) of them. Therefore they form a real basis of their real span, and in particular they are real linearly independent. \(\square\)
 
-The proof defines the ℝ-linear map
+<!-- lean: Formalism.F.discreteTopology_span_range_of_linearIndependent -->
+**Lemma 3 (Discrete integer span of a real-independent family).** Let \(X\) be a real inner product space, let \(\mathcal I\) be a finite index set, and let \((c_i)_{i\in\mathcal I}\) be a real-linearly independent family of vectors in \(X\). Then the integer span of the vectors \(c_i\) is discrete as a subspace of \(X\).
 
-$$
-\varphi : (\iota \to \mathbb R) \to E,\qquad 
-\varphi(r)=\sum_i r_i c_i.
-$$
+**Proof.** Define the linear map \(\Phi:\mathbb R^{\mathcal I}\to X\) by \(\Phi(a)=\sum_{i\in\mathcal I}a_i c_i\). The kernel of \(\Phi\) is zero because the \(c_i\) are real linearly independent, so \(\Phi\) is injective. Since the domain is finite-dimensional, an injective linear map has a positive lower bound: there is some \(\delta>0\) such that
+\[
+\lVert \Phi(a)\rVert\ge \delta\lVert a\rVert
+\]
+for every \(a\in\mathbb R^{\mathcal I}\), after choosing the sup norm on \(\mathbb R^{\mathcal I}\).
 
-Because `c` is ℝ-linearly independent, the kernel of `φ` is zero. Since the domain is finite-dimensional, there is a positive integer `K` such that `φ` is antilipschitz with constant `K`. For any nonzero vector `x` in the ℤ-span of the range of `c`, write `x=\sum_i n_i c_i` with integers `n_i`. Some `n_i` is nonzero, so the norm of the integer vector `(n_i)` is at least `1`. The antilipschitz inequality then gives
+Now let \(x\ne0\) lie in the integer span of the \(c_i\). Write \(x=\Phi(n)\) with \(n_i\in\mathbb Z\). Since \(x\ne0\), the integer vector \(n\) is nonzero, so \(\lVert n\rVert\ge1\). Hence
+\[
+\lVert x\rVert=\lVert \Phi(n)\rVert\ge \delta\lVert n\rVert\ge \delta.
+\]
+Thus the intersection of the integer span with the open ball of radius \(\delta\) around \(0\) is exactly \(\{0\}\). By translation invariance of the integer span, every point of the integer span is isolated in the subspace topology, so the integer span is discrete. \(\square\)
 
-$$
-K^{-1} \le \|x\|.
-$$
+<!-- lean: Formalism.F.degree_quotient -->
+**Theorem 4 (Degree quotient).** Let \(E\) be a finite-dimensional real inner product space, and let \(L,N\) be integer submodules of \(E\). Assume that \(L\) is discrete and that \(N\) is saturated in \(L\). Let \(W=\operatorname{span}_{\mathbb R}N\), let \(P\) be the orthogonal projection onto \(W^\perp\), and let \(Q=P(L)\). Then \(Q\) is discrete,
+\[
+\operatorname{rk}(L)=\operatorname{rk}(N)+\operatorname{rk}(Q),
+\]
+and
+\[
+\deg(L)=\deg(N)+\deg(Q).
+\]
 
-Therefore the open ball around `0` of radius `K^{-1}` intersects the ℤ-span only at `0`. Hence the singleton `{0}` is open in the induced topology. Since a topological group is discrete when `{0}` is open, the ℤ-span has discrete topology.
+**Proof.** Since \(N\le L\) and \(L\) is discrete, the submodule \(N\) is also discrete. For \(x\in E\), the projection satisfies \(P x\in W^\perp\) and \(x-Px\in W\). If \(x\in W\), then \(P x=0\), because \(P x\) lies in \(W^\perp\) while \(x-Px\in W\) implies \(P x=x-(x-Px)\in W\); an element orthogonal to itself is zero. Consequently, if \(x\in L\) and \(P x=0\), then \(x=x-Px\in W=\operatorname{span}_{\mathbb R}N\), so the saturation of \(N\) in \(L\) gives \(x\in N\).
 
-## D3. `Formalism.F.span_range_coe_basis'`
+Because \(L\) is a discrete integer submodule of a finite-dimensional real vector space, it is a finitely generated free \(\mathbb Z\)-module. Its image \(Q=P(L)\) is therefore finitely generated. It is torsion-free: if an integer \(m\ne0\) and an element \(r\in Q\) satisfy \(m r=0\), then \(m r=0\) in the real vector space \(E\), and scalar multiplication by the nonzero real number \(m\) is injective, so \(r=0\). Hence \(Q\) is free. Choose a \(\mathbb Z\)-basis \((u_i)_{i\in\mathcal A}\) of \(N\) and a \(\mathbb Z\)-basis \((q_j)_{j\in\mathcal B}\) of \(Q\). For each \(j\in\mathcal B\), choose \(\ell_j\in L\) with \(P\ell_j=q_j\).
 
-Let `E` be an additive commutative group, let `L` be a ℤ-submodule of `E`, and let `b` be a ℤ-basis of `L` indexed by an arbitrary type `ι`. Then
+We claim that the family \(z\) consisting of the \(u_i\) and the \(\ell_j\) is a \(\mathbb Z\)-basis of \(L\). For independence, suppose
+\[
+\sum_i a_i u_i+\sum_j b_j \ell_j=0
+\]
+with integers \(a_i,b_j\). Applying \(P\) and using \(u_i\in N\subset W\), so \(P u_i=0\), gives
+\[
+\sum_j b_j q_j=0.
+\]
+Since the \(q_j\) form a basis of \(Q\), all \(b_j=0\). Then \(\sum_i a_i u_i=0\), and since the \(u_i\) form a basis of \(N\), all \(a_i=0\). For spanning, take \(x\in L\). Since \(P x\in Q\), write \(P x=\sum_j b_j q_j\). Then
+\[
+y=x-\sum_j b_j\ell_j
+\]
+lies in \(L\), and \(P y=P x-\sum_j b_j q_j=0\), so \(y\in N\). Writing \(y=\sum_i a_i u_i\), we obtain \(x=\sum_i a_i u_i+\sum_j b_j\ell_j\). Thus \(z\) is a \(\mathbb Z\)-basis of \(L\).
 
-$$
-\operatorname{span}_{\mathbb Z}\bigl(\{(b_i : E) : i\in \iota\}\bigr)=L
-$$
+By Lemma 2 applied to the discrete submodule \(L\) and its integral basis \(z\), the underlying vectors in \(z\) are real linearly independent. Next, the vectors \(q_j\) are real linearly independent. Indeed, suppose \(\sum_j a_j q_j=0\) with real coefficients \(a_j\). Since \(\ell_j-q_j=\ell_j-P\ell_j\in W\), we have \(\sum_j a_j\ell_j\in W\). By Lemma 1, the real span of the \(u_i\) is \(W\), so \(\sum_j a_j\ell_j=\sum_i b_i u_i\) for some real \(b_i\). The real independence of the \(z\)-family then forces all \(a_j=0\).
 
-as ℤ-submodules of `E`.
+Now apply Lemma 3 to the finite real-independent family \((q_j)\). The integer span of the \(q_j\) is discrete. By Lemma 1, since the \(q_j\) form a \(\mathbb Z\)-basis of \(Q\), this integer span is exactly \(Q\). Hence \(Q\) is discrete.
 
-The proof rewrites the range of the composite map `L → E` with `b` as the image under the subtype inclusion of the range of `b`. Taking the ℤ-span of this image gives the image under the subtype inclusion of the ℤ-span of the range of `b`. Since `b` spans `L`, that ℤ-span is all of `L`; the image of all of `L` under the inclusion is exactly `L` as a submodule of `E`.
+The basis \(z\) of \(L\) is indexed by the disjoint union of the index sets of the bases of \(N\) and \(Q\). Therefore
+\[
+\operatorname{rk}(L)=\operatorname{rk}(N)+\operatorname{rk}(Q).
+\]
 
-## D4. `Formalism.F.degree_quotient`
-
-The theorem `Formalism.F.degree_quotient` has no explicit parameters: it asserts the proposition `Formalism.F.DegQuot`. Unfolded, this says the following. For every finite-dimensional real normed vector space `E` with inner product, and every two ℤ-submodules `L` and `N` of `E`, if `L` has discrete topology and `N` is saturated in `L`, then:
-
-1. `Formalism.F.quot L N` has discrete topology;
-2. `Formalism.F.rk L = Formalism.F.rk N + Formalism.F.rk (Formalism.F.quot L N)`;
-3. `Formalism.F.deg L = Formalism.F.deg N + Formalism.F.deg (Formalism.F.quot L N)`.
-
-Here saturation means `N ≤ L` and, for every `x ∈ L`, if `x` lies in the real span of `N`, then `x ∈ N`. The quotient, rank, and degree are the reference definitions `Formalism.F.quot`, `Formalism.F.rk`, and `Formalism.F.deg`.
-
-For the proof, assume `E`, `L`, `N`, discreteness of `L`, and saturation of `N` in `L`. First extract from saturation that `N ≤ L` and that `L ∩ ℝ\text{-span}(N) = N`. Since `N ≤ L`, the reference theorem `Formalism.F.discreteTopology_of_le` shows that `N` is discrete as well.
-
-Let
-
-$$
-W=\operatorname{span}_{\mathbb R}(N)\subseteq E
-$$
-
-and let `P` be the orthogonal projection of `E` onto the orthogonal complement `W^\perp`. Then `Formalism.F.quot L N` is the image `P(L)` as a ℤ-submodule of `E`. The proof records the following elementary facts: `P x ∈ W^\perp` for every `x`; `x-P x ∈ W` for every `x`; `P` annihilates every element of `W`; and `N ⊆ W`. Consequently, for `x ∈ L`, one has `P x = 0` if and only if `x ∈ N`: if `P x=0`, then `x=x-Px ∈ W`, so saturation gives `x∈N`; the converse follows from `N⊆W`.
-
-Because `L` is discrete, it is finite as a ℤ-module, so its image `Q = Formalism.F.quot L N` is also finite over ℤ. The module `Q` is torsion-free: if `r ≠ 0` and `r x = r y` in `Q`, then applying the inclusion into `E` gives `(r:\mathbb R)(x-y)=0`, hence `x=y`. A finitely generated torsion-free ℤ-module is free. Choose a ℤ-basis `b_i` of `N` and a ℤ-basis `e_j` of `Q`.
-
-For each `j`, choose `ℓ_j ∈ L` with `P ℓ_j = e_j`. Define a family `c` indexed by the disjoint union of the index sets of `b` and `e` by putting `c` equal to `b_i` on the left and `ℓ_j` on the right. This family is a ℤ-basis of `L`:
-
-- ℤ-linear independence: apply `P` to a relation. The `b_i` terms vanish because `b_i ∈ N ⊆ W`, while the `ℓ_j` terms become the basis elements `e_j`. Thus all coefficients on the `e_j` side vanish; the remaining relation among the `b_i` vanishes because `b` is a basis of `N`.
-- Spanning: given `x ∈ L`, write `P x = \sum_j r_j e_j` with integers `r_j`. Then `x-\sum_j r_j \ell_j ∈ L` and has `P`-image zero, so it lies in `N`; write it as a ℤ-linear combination of the `b_i`. Hence `x` lies in the span of the combined family.
-
-Thus `c` is a ℤ-basis of `L`. Applying D1 to `L` and `c` shows that the combined real family `(b_i, ℓ_j)` is ℝ-linearly independent. Applying D1 to `N` and `b` shows that the `b_i` are ℝ-linearly independent.
-
-Next, the real span of the `b_i` is exactly `W`. Indeed, D3 for `N` and `b` gives that the ℤ-span of the `b_i` is `N`, and taking real spans gives `W`. Also, each `e_j = P ℓ_j` lies in `W^\perp`.
-
-Now prove that the `e_j` are ℝ-linearly independent. Suppose `\sum_j a_j e_j = 0` with real coefficients `a_j`, and set `x=\sum_j a_j \ell_j`. Then `P x=0`, so `x ∈ W`. Write `x=\sum_i \beta_i b_i` using the real span of the `b_i`. Then
-
-$$
-\sum_i (-\beta_i)b_i+\sum_j a_j\ell_j=0
-$$
-
-is a real linear relation among the combined family `(b_i,\ell_j)`, which is ℝ-linearly independent. Hence all `a_j=0`. Therefore the `e_j` are ℝ-linearly independent.
-
-Apply D2 to the family `e_j`. It shows that the ℤ-span of the `e_j` has discrete topology. By D3 for `Q` and the basis `e`, that ℤ-span is exactly `Q`. Hence `Q = Formalism.F.quot L N` has discrete topology, proving the first assertion.
-
-For the rank equality, the basis `c` of `L` is indexed by the disjoint union of the index set of `N` and the index set of `Q`. Therefore the ℤ-rank of `L` is the sum of the cardinalities of those two index sets. Since `b` and `e` are bases, these cardinalities are exactly the ℤ-ranks of `N` and `Q`. Thus
-
-$$
-\operatorname{rk} L=\operatorname{rk} N+\operatorname{rk} Q.
-$$
-
-For the degree equality, let `v` be the combined family in `E` consisting of the `b_i` and the `e_j`. The Gram matrix of `v` is block diagonal: the `b_i` lie in `W`, the `e_j` lie in `W^\perp`, so all cross inner products vanish. Hence
-
-$$
-\det \operatorname{Gram}(v)
+It remains to compare covolumes. For each \(j\in\mathcal B\), write
+\[
+\ell_j=q_j+\sum_{i\in\mathcal A}\alpha_{j,i}u_i
+\]
+with real coefficients \(\alpha_{j,i}\). This is possible because \(\ell_j-q_j\in W\) and the real span of the \(u_i\) is \(W\). Consider the ordered family \(v=(u_i,q_j)\). In this family, the basis \(z=(u_i,\ell_j)\) has coordinate matrix
+\[
+B=\begin{pmatrix} I & A\\ 0 & I\end{pmatrix},
+\]
+where \(A\) records the coefficients \(\alpha_{j,i}\). Thus \(\det B=1\), and
+\[
+\operatorname{Gram}(z)=B^{T}\operatorname{Gram}(v)B.
+\]
+Taking determinants gives \(\det\operatorname{Gram}(z)=\det\operatorname{Gram}(v)\). Since every \(u_i\) lies in \(W\) and every \(q_j\) lies in \(W^\perp\), the two blocks are mutually orthogonal, so
+\[
+\operatorname{Gram}(v)
 =
-\det \operatorname{Gram}(b)\,
-\det \operatorname{Gram}(e).
-$$
-
-For each `j`, since `ℓ_j-e_j ∈ W`, there are real coefficients `\alpha_{j i}` with
-
-$$
-\ell_j=e_j+\sum_i \alpha_{j i} b_i.
-$$
-
-Thus the basis `c` of `L` is obtained from `v` by a block upper triangular unipotent change-of-coordinates matrix
-
-$$
-M=\begin{pmatrix}1&\alpha\\0&1\end{pmatrix},
-$$
-
-which has determinant `1`. By the reference identity `Formalism.F.gram_sum_smul_eq_transpose_mul`,
-
-$$
-\operatorname{Gram}(c)=M^{T}\operatorname{Gram}(v)M.
-$$
-
-Taking determinants and using `\det M=1` gives
-
-$$
-\det \operatorname{Gram}(c)
+\begin{pmatrix}
+\operatorname{Gram}(u) & 0\\
+0 & \operatorname{Gram}(q)
+\end{pmatrix}.
+\]
+Hence
+\[
+\det\operatorname{Gram}(z)
 =
-\det \operatorname{Gram}(b)\,
-\det \operatorname{Gram}(e).
-$$
-
-Use `Formalism.F.covol_eq_gram` for `L` with basis `c`, for `N` with basis `b`, and for `Q` with basis `e`. Also, the determinants of the Gram matrices of `b` and `e` are positive: for `b` this follows from the real linear independence given by D1 for `N`; for `e` it follows from the real linear independence proved above. Therefore
-
-$$
-\operatorname{covol} L
+\det\operatorname{Gram}(u)\,
+\det\operatorname{Gram}(q).
+\]
+The Gram matrices of \(u\) and \(q\) are positive definite because \(u_i\) and \(q_j\) are real linearly independent. Therefore their determinants are positive, and
+\[
+\operatorname{covol}(L)^2
 =
-\sqrt{\det \operatorname{Gram}(c)}
+\operatorname{covol}(N)^2\operatorname{covol}(Q)^2.
+\]
+Taking positive square roots,
+\[
+\operatorname{covol}(L)=\operatorname{covol}(N)\operatorname{covol}(Q).
+\]
+Thus
+\[
+\deg(L)
 =
-\sqrt{\det \operatorname{Gram}(b)\det \operatorname{Gram}(e)}
+-\log\operatorname{covol}(L)
 =
-\sqrt{\det \operatorname{Gram}(b)}
-\sqrt{\det \operatorname{Gram}(e)}
+-\log\bigl(\operatorname{covol}(N)\operatorname{covol}(Q)\bigr)
 =
-\operatorname{covol} N\cdot \operatorname{covol} Q.
-$$
-
-Taking negative logarithms gives
-
-$$
-\deg L
-=
--\log(\operatorname{covol} L)
-=
--\log(\operatorname{covol} N)-\log(\operatorname{covol} Q)
-=
-\deg N+\deg Q.
-$$
-
-This proves the third assertion and completes the proof of `Formalism.F.DegQuot`.
+\deg(N)+\deg(Q).
+\]
+This proves all three assertions. \(\square\)

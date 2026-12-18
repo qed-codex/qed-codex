@@ -1,202 +1,143 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/FockSpaceTableaux/DualWeylPoint.lean"
-declarations: ["Formalism.GradedWeylDivisibility.lsat_eval_colAddGen", "Formalism.GradedWeylDivisibility.dualWeylModuleMemIff"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "a6cb24ed71f05e6ed78446841028670ed8f6a86bd23a63de8604bf89dac43ec6", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 4, "undecided": 2, "verified": 2, "wrong": 0}
 ---
 
-# Setting
-
-The module is written inside the namespace `Formalism.GradedWeylDivisibility`, with `MvPolynomial` opened and inside a `noncomputable section`. There are no global ambient variables: each theorem states its own parameters.
-
-For a commutative ring $R$, write $R[\sigma]$ for the multivariate polynomial ring `MvPolynomial σ R`. In D1–D3 the ring $R$ is implicit and may lie in an arbitrary universe (`Type*`); the natural numbers $r,n$ are also implicit. In D4 the theorem has no parameters and proves the closed proposition `DualWeylPoint`; that proposition quantifies over rings $R:\mathrm{Type}$ in universe $0$, with `CommRing R`, `IsDomain R`, and `Infinite R`.
-
-The reference definitions `colAddGen`, `colAdd`, `dualWeyl`, `colW`, etc. are used with their meanings from the reference material.
-
----
-
-## D1. `Formalism.GradedWeylDivisibility.lsat_spec_colAddGen`
-
-Let $R$ be a commutative ring, let $r,n$ be natural numbers, let $l,j:\mathrm{Fin}\,n$, and let $c:R$. Define the $R$-algebra homomorphism
-
-$$
-\psi_c : R[\mathrm{Option}(\mathrm{Fin}\,r\times \mathrm{Fin}\,n)] \longrightarrow R[\mathrm{Fin}\,r\times \mathrm{Fin}\,n]
-$$
-
-by sending the variable indexed by `none` to the constant $c$, and the variable indexed by `some v` to the variable $X_v$. Equivalently, $\psi_c$ is the evaluation map that substitutes $c$ for the `none` variable and leaves the `some` variables as themselves.
-
-Then
-
-$$
-\psi_c \circ \mathrm{colAddGen}(R,l,j)
-=
-\mathrm{colAdd}(R,l,j,c)
-$$
-
-as $R$-algebra homomorphisms
-
-$$
-R[\mathrm{Fin}\,r\times \mathrm{Fin}\,n]
-\longrightarrow
-R[\mathrm{Fin}\,r\times \mathrm{Fin}\,n].
-$$
-
-Proof: The proof uses algebra-homomorphism extensionality, checking the equality on each polynomial variable $X_v$. For $v=(a,s)$, the map `colAddGen` sends $X_v$ to
-
-$$
-X_{\mathrm{some}\,v} + X_{\mathrm{none}}X_{\mathrm{some}(a,l)}
-$$
-
-if $s=j$, and to $X_{\mathrm{some}\,v}$ otherwise. Applying $\psi_c$ gives
-
-$$
-X_v + c\,X_{(a,l)}
-$$
-
-if $s=j$, and $X_v$ otherwise. This is exactly the value of `colAdd(R,l,j,c)` on $X_v$. Splitting on the condition $s=j$ and simplifying gives the equality on variables, hence on all polynomials.
-
----
-
-## D2. `Formalism.GradedWeylDivisibility.lsat_spec_rename`
-
-Let $R$ be a commutative ring, let $r,n$ be natural numbers, and let $c:R$. With the same homomorphism $\psi_c$ as in D1, let
-
-$$
-\mathrm{rename}_{\mathrm{some}} :
-R[\mathrm{Fin}\,r\times \mathrm{Fin}\,n]
-\longrightarrow
-R[\mathrm{Option}(\mathrm{Fin}\,r\times \mathrm{Fin}\,n)]
-$$
-
-be the $R$-algebra homomorphism sending each variable $X_v$ to $X_{\mathrm{some}\,v}$. Then
-
-$$
-\psi_c \circ \mathrm{rename}_{\mathrm{some}}
-=
-\mathrm{id}
-$$
-
-as $R$-algebra homomorphisms on $R[\mathrm{Fin}\,r\times \mathrm{Fin}\,n]$.
-
-Proof: Again use algebra-homomorphism extensionality and check on a variable $X_v$. The map `rename_some` sends $X_v$ to $X_{\mathrm{some}\,v}$, and $\psi_c$ sends that variable back to $X_v$. The identity map also sends $X_v$ to $X_v$. Hence the two algebra homomorphisms agree on all variables and therefore on all polynomials.
-
----
-
-## D3. `Formalism.GradedWeylDivisibility.lsat_eval_colAddGen`
-
-Let $R$ be a commutative ring, let $r,n$ be natural numbers, let $l,j:\mathrm{Fin}\,n$, and let
-
-$$
-x : \mathrm{Option}(\mathrm{Fin}\,r\times \mathrm{Fin}\,n) \to R
-$$
-
-be an arbitrary assignment of values in $R$ to the `Option` variables. Set $c=x(\mathrm{none})$, and let $x\circ \mathrm{some}$ be the assignment on $\mathrm{Fin}\,r\times \mathrm{Fin}\,n$ obtained by restricting $x$ to the `some` variables.
-
-Then
-
-$$
-\mathrm{aeval}(x)\circ \mathrm{colAddGen}(R,l,j)
-=
-\mathrm{aeval}(x\circ \mathrm{some})\circ \mathrm{colAdd}(R,l,j,c)
-$$
-
-as $R$-algebra homomorphisms
-
-$$
-R[\mathrm{Fin}\,r\times \mathrm{Fin}\,n] \longrightarrow R.
-$$
-
-Proof: Use algebra-homomorphism extensionality and check on a variable $X_v$, where $v=(a,s)$. The left side evaluates the `colAddGen` image of $X_v$ at $x$. If $s=j$, this gives
-
-$$
-x(\mathrm{some}\,v) + x(\mathrm{none})\,x(\mathrm{some}(a,l)),
-$$
-
-and otherwise it gives $x(\mathrm{some}\,v)$. The right side evaluates the `colAdd` image of $X_v$, with constant $c=x(\mathrm{none})$, at $x\circ \mathrm{some}$, and gives exactly the same expression in each case. Splitting on $s=j$ and simplifying proves the equality on variables, hence on all polynomials.
-
----
-
-## D4. `Formalism.GradedWeylDivisibility.dualWeylModuleMemIff`
-
-The theorem has no explicit parameters. Its statement is precisely the proposition `DualWeylPoint`.
-
-Expanded, it says the following. For every ring $R:\mathrm{Type}$ with `CommRing R`, `IsDomain R`, and `Infinite R`, for every pair of natural numbers $r,n$, every $\nu:\mathrm{Fin}\,n\to\mathbb{N}$, and every polynomial
-
-$$
-f\in R[\mathrm{Fin}\,r\times \mathrm{Fin}\,n],
-$$
-
-one has
-
-$$
-f\in \mathrm{dualWeyl}(R,r,n,\nu)
-$$
-
-if and only if both of the following hold:
-
-1. $f$ is weighted homogeneous for the column weight `colW r n` with weight $\nu$:
-   
-
-$$
-\mathrm{IsWeightedHomogeneous}(\mathrm{colW}(r,n),f,\nu).
-$$
-
-2. For every $l,j:\mathrm{Fin}\,n$, if $l<j$, then for every $c:R$,
-   
-
-$$
-\mathrm{colAdd}(R,l,j,c)(f)=f.
-$$
-
-Proof: The proof begins with the reference theorem `lsat_mem_dualWeyl`, which characterizes membership in `dualWeyl` as weighted homogeneity together with the condition
-
-$$
-\mathrm{colAddGen}(R,l,j)(f)=\mathrm{rename}_{\mathrm{some}}(f)
-$$
-
-for all $l,j:\mathrm{Fin}\,n$ with $l<j$. The proof keeps the weighted-homogeneity conjunct unchanged and reduces the remaining statement to an equivalence, for each pair $l,j$ with $l<j$, between the single equality involving `colAddGen` and the family of equalities involving `colAdd`.
-
-For the forward direction, assume
-
-$$
-\mathrm{colAddGen}(R,l,j)(f)=\mathrm{rename}_{\mathrm{some}}(f).
-$$
-
-Fix $c:R$ and apply the evaluation homomorphism $\psi_c$ from D1/D2 to both sides. On the left, D1 identifies the result with
-
-$$
-\mathrm{colAdd}(R,l,j,c)(f).
-$$
-
-On the right, D2 identifies the result with $f$. Hence
-
-$$
-\mathrm{colAdd}(R,l,j,c)(f)=f.
-$$
-
-For the reverse direction, assume that for every $c:R$,
-
-$$
-\mathrm{colAdd}(R,l,j,c)(f)=f.
-$$
-
-To prove
-
-$$
-\mathrm{colAddGen}(R,l,j)(f)=\mathrm{rename}_{\mathrm{some}}(f),
-$$
-
-the proof uses polynomial extensionality: it is enough to show that both sides have the same value under every assignment $x:\mathrm{Option}(\mathrm{Fin}\,r\times \mathrm{Fin}\,n)\to R$. By D3, evaluating the left side at $x$ is the same as evaluating
-
-$$
-\mathrm{colAdd}(R,l,j,x(\mathrm{none}))(f)
-$$
-
-at $x\circ\mathrm{some}$. By the hypothesis with $c=x(\mathrm{none})$, this equals $(x\circ\mathrm{some})(f)$. Evaluating the right side at $x$ gives the same value by the standard identity for evaluation after `rename`. Thus the two polynomials agree at every assignment $x$, so they are equal.
-
-Combining the two directions gives the desired equivalence, and hence proves `DualWeylPoint`. The proof introduces the `IsDomain` and `Infinite` assumptions as part of the quantified proposition, but the argument itself only uses the commutative-ring structure.
+# Mathematical Exposition
+
+The module proves a practical criterion for membership in a dual Weyl module. The main result is that, for a polynomial over an infinite integral domain, membership in the dual Weyl module is equivalent to weighted homogeneity together with invariance under every elementary column addition \(A_{l,j,c}\) with \(l<j\). The central idea is to introduce a generalized column operation \(G_{l,j}\) that uses an extra auxiliary variable, prove three specialization/evaluation identities relating it to the ordinary scalar column additions \(A_{l,j,c}\), and then use those identities to replace generalized invariance by scalar invariance. No external papers or blog posts are named in the module.
+
+Let \(R\) be a commutative ring, and let \(r,n\) be natural numbers. Write \(R[U]\) for the polynomial ring in variables \(U_{i,k}\) with \(1\le i\le r\) and \(1\le k\le n\). Write \(R[U,t]\) for the polynomial ring obtained by adjoining one extra variable \(t\), whose non-extra variables we denote \(V_{i,k}\). All polynomial rings are \(R\)-algebras in the usual way; commutativity of \(R\) is what makes evaluation and renaming maps \(R\)-algebra homomorphisms.
+
+For \(l,j\in\{1,\dots,n\}\), define the generalized column map
+\[
+G_{l,j}\colon R[U]\longrightarrow R[U,t]
+\]
+to be the \(R\)-algebra homomorphism determined on variables by
+\[
+G_{l,j}(U_{i,k})=
+\begin{cases}
+V_{i,k}+tV_{i,l}, & k=j,\\
+V_{i,k}, & k\ne j.
+\end{cases}
+\]
+For \(c\in R\), define the ordinary elementary column addition
+\[
+A_{l,j,c}\colon R[U]\longrightarrow R[U]
+\]
+to be the \(R\)-algebra homomorphism determined by
+\[
+A_{l,j,c}(U_{i,k})=
+\begin{cases}
+U_{i,k}+cU_{i,l}, & k=j,\\
+U_{i,k}, & k\ne j.
+\end{cases}
+\]
+Also let
+\[
+\rho\colon R[U]\longrightarrow R[U,t]
+\]
+be the renaming map sending each original variable \(U_{i,k}\) to the corresponding non-extra variable \(V_{i,k}\), and for \(c\in R\) let
+\[
+S_c\colon R[U,t]\longrightarrow R[U]
+\]
+be the specialization that sends \(t\) to \(c\) and each \(V_{i,k}\) to \(U_{i,k}\).
+
+<!-- lean: Formalism.GradedWeylDivisibility.lsat_spec_colAddGen -->
+**Lemma 1 (Specializing the auxiliary variable).** For every \(c\in R\), the composite \(S_c\circ G_{l,j}\), meaning first apply \(G_{l,j}\) and then specialize \(t\) to \(c\), equals \(A_{l,j,c}\).
+
+Proof. Both sides are \(R\)-algebra homomorphisms from the polynomial ring \(R[U]\), so it suffices to check them on the algebra generators \(U_{i,k}\). If \(k=j\), then
+\[
+S_c(G_{l,j}(U_{i,j}))
+=S_c(V_{i,j}+tV_{i,l})
+=U_{i,j}+cU_{i,l}
+=A_{l,j,c}(U_{i,j}).
+\]
+If \(k\ne j\), then both sides send \(U_{i,k}\) to \(U_{i,k}\). Hence the two algebra homomorphisms agree on all variables, and therefore everywhere. This uses the commutative-ring hypothesis to regard all maps as \(R\)-algebra homomorphisms. \(\square\)
+
+<!-- lean: Formalism.GradedWeylDivisibility.lsat_spec_rename -->
+**Lemma 2 (Renaming followed by specialization).** For every \(c\in R\), the composite \(S_c\circ \rho\), meaning first rename \(U_{i,k}\) to \(V_{i,k}\) and then specialize \(t\) to \(c\), is the identity on \(R[U]\).
+
+Proof. On a generator \(U_{i,k}\), we have
+\[
+S_c(\rho(U_{i,k}))=S_c(V_{i,k})=U_{i,k}.
+\]
+Thus the composite fixes every algebra generator, so it is the identity. Again commutativity of \(R\) is part of the ambient \(R\)-algebra structure. \(\square\)
+
+<!-- lean: Formalism.GradedWeylDivisibility.lsat_eval_colAddGen -->
+**Lemma 3 (Evaluation of the generalized operation).** Let \(x\) be an arbitrary assignment of the variables of \(R[U,t]\) to elements of \(R\), and put \(c=x(t)\). Let \(x'\) be the restriction of \(x\) to the original variables, so that \(x'(U_{i,k})=x(V_{i,k})\). Let \(E_x\) denote evaluation in \(R[U,t]\) at \(x\), and let \(E_{x'}\) denote evaluation in \(R[U]\) at \(x'\). Then
+\[
+E_x\circ G_{l,j}=E_{x'}\circ A_{l,j,x(t)},
+\]
+where the left composite first applies \(G_{l,j}\) and then evaluates by \(E_x\), and the right composite first applies \(A_{l,j,x(t)}\) and then evaluates by \(E_{x'}\).
+
+Proof. Check on generators \(U_{i,k}\). If \(k=j\), then
+\[
+E_x(G_{l,j}(U_{i,j}))
+=E_x(V_{i,j}+tV_{i,l})
+=x(V_{i,j})+x(t)x(V_{i,l}),
+\]
+while
+\[
+E_{x'}(A_{l,j,x(t)}(U_{i,j}))
+=E_{x'}(U_{i,j}+x(t)U_{i,l})
+=x'(U_{i,j})+x(t)x'(U_{i,l}).
+\]
+These are equal by the definition of \(x'\). If \(k\ne j\), both sides send \(U_{i,k}\) to \(x(V_{i,k})=x'(U_{i,k})\). Hence the two evaluation homomorphisms agree on all variables and therefore everywhere. This uses the commutative-ring structure for the evaluation maps. \(\square\)
+
+The column weighting on \(R[U]\) assigns to each variable \(U_{i,k}\) the \(k\)-th standard basis vector \(e_k\in\mathbb N^n\), so a polynomial \(f\in R[U]\) is weighted homogeneous of weight \(\nu\colon\{1,\dots,n\}\to\mathbb N\) for the column weights if every monomial occurring with nonzero coefficient in \(f\) has total degree \(\nu(k)\) in the variables of column \(k\) for each \(k\in\{1,\dots,n\}\). Define the dual Weyl module \(D_\nu\subseteq R[U]\) to be the \(R\)-submodule of polynomials \(f\in R[U]\) that are weighted homogeneous of weight \(\nu\) for the column weights and satisfy, for every \(l<j\),
+\[
+G_{l,j}(f)=\rho(f).
+\]
+The main theorem replaces this single generalized invariance condition by invariance under all scalar elementary column additions.
+
+<!-- lean: Formalism.GradedWeylDivisibility.dualWeylModuleMemIff -->
+**Theorem 4 (Criterion for the dual Weyl module).** Let \(R\) be a commutative integral domain with infinitely many elements. Let \(r,n\) be natural numbers, let \(\nu\colon\{1,\dots,n\}\to\mathbb N\) be a weight vector, and let \(f\in R[U]\). Then \(f\in D_\nu\) if and only if:
+
+1. \(f\) is weighted homogeneous of weight \(\nu\) with respect to the column weights; and
+2. for every \(l<j\) and every \(c\in R\),
+\[
+A_{l,j,c}(f)=f.
+\]
+
+Equivalently, the proposition asserts that for every such ring \(R\), every \(r,n,\nu,f\), membership in the dual Weyl module is equivalent to weighted homogeneity together with invariance under all elementary column additions \(A_{l,j,c}\) with \(l<j\).
+
+Proof. By the membership criterion above, \(f\in D_\nu\) is equivalent to weighted homogeneity together with
+\[
+G_{l,j}(f)=\rho(f)
+\qquad\text{for every }l<j.
+\]
+The weighted homogeneity condition is common to both sides, so it remains to prove, for fixed \(l<j\),
+\[
+G_{l,j}(f)=\rho(f)
+\quad\Longleftrightarrow\quad
+\forall c\in R,\; A_{l,j,c}(f)=f.
+\]
+
+First suppose \(G_{l,j}(f)=\rho(f)\). Fix \(c\in R\). Applying the specialization \(S_c\) to both sides gives
+\[
+S_c(G_{l,j}(f))=S_c(\rho(f)).
+\]
+By Lemma 1, the left side is \(A_{l,j,c}(f)\). By Lemma 2, the right side is \(f\). Hence \(A_{l,j,c}(f)=f\). Since \(c\) was arbitrary, \(f\) is fixed by every scalar column addition.
+
+Conversely, suppose \(A_{l,j,c}(f)=f\) for every \(c\in R\). We must show \(G_{l,j}(f)=\rho(f)\). The domain and infinitude hypotheses on \(R\) are used here through polynomial extensionality: over an infinite integral domain, two polynomials in finitely many variables that have the same value at every assignment of the variables to elements of \(R\) are equal. Thus it suffices to show that \(G_{l,j}(f)\) and \(\rho(f)\) have the same evaluation at every assignment \(x\) of the enlarged variables to \(R\).
+
+Fix such an assignment \(x\), and set \(c=x(t)\). Let \(x'\) be the restriction of \(x\) to the original variables. By Lemma 3,
+\[
+E_x(G_{l,j}(f))=E_{x'}(A_{l,j,c}(f)).
+\]
+The hypothesis \(A_{l,j,c}(f)=f\) for this scalar \(c\) gives
+\[
+E_{x'}(A_{l,j,c}(f))=E_{x'}(f).
+\]
+On the other hand, because \(\rho\) sends each original variable \(U_{i,k}\) to the corresponding non-extra variable \(V_{i,k}\), and \(x'\) is exactly the restriction of \(x\) to those variables, we have
+\[
+E_x(\rho(f))=E_{x'}(f).
+\]
+Therefore \(E_x(G_{l,j}(f))=E_x(\rho(f))\) for every assignment \(x\). Polynomial extensionality over the infinite integral domain \(R\) yields \(G_{l,j}(f)=\rho(f)\). This proves the required equivalence for every \(l<j\), and hence the stated characterization of membership in \(D_\nu\). \(\square\)

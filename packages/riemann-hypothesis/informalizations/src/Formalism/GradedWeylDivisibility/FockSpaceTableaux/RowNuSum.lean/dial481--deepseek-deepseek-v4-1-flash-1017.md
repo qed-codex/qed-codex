@@ -1,49 +1,40 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/FockSpaceTableaux/RowNuSum.lean"
-declarations: ["Formalism.GradedWeylDivisibility.rowPartSum"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "54ed5d0ecfcada09c2c084f95cdc938de3aa95fc18d41919bcbcb6601eb4ba62", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is placed in the namespace `Formalism.GradedWeylDivisibility` and opens the namespace `MvPolynomial`. No ambient variables, hypotheses, notation, or type-universe parameters are declared at module level. The only declaration is a theorem; it is not a definition and does not introduce noncomputable data. Its proof uses classical logic.
+This module proves a single finite-sum identity: extending a finite sequence of natural numbers by zeros does not change any initial partial sum. The central idea is to compare both sides with a common truncated sequence, then use the hypothesis that the new length is at least the old length to see that the extra terms are all zero.
 
-The only types appearing in the theorem statement are `ℕ` and `Fin n`; no universe-polymorphic type parameter is used.
-
-## D1. `Formalism.GradedWeylDivisibility.rowPartSum`
-
-The theorem `Formalism.GradedWeylDivisibility.rowPartSum` has type `RowNuSum`. Thus it proves the proposition `RowNuSum`, with no explicit arguments at the outer level. Unfolding `RowNuSum`, the theorem asserts the following.
-
-For every pair of natural numbers `r` and `n`, every function `ν : Fin n → ℕ`, every hypothesis `hn : n ≤ r`, and every natural number `k`,
-
-$$
-\sum_{\substack{a : \mathrm{Fin}\,r\\ a.\mathrm{val}<k}}
-  \mathrm{rowNu}(\nu,a)
+<!-- lean: Formalism.GradedWeylDivisibility.rowPartSum -->
+**Theorem 1 (Partial sums of a zero-padded sequence).** Let \(r,n\in\mathbb N\), and let \(\nu=(\nu_0,\ldots,\nu_{n-1})\) be a finite sequence of natural numbers. Extend it to a sequence \(\widehat\nu^{(r)}=(\widehat\nu^{(r)}_0,\ldots,\widehat\nu^{(r)}_{r-1})\) by setting \(\widehat\nu^{(r)}_a=\nu_a\) when \(a<n\), and \(\widehat\nu^{(r)}_a=0\) when \(n\le a<r\). If \(n\le r\), then for every \(k\in\mathbb N\),
+\[
+\sum_{\substack{a\in\mathbb N\\ a<r,\ a<k}}\widehat\nu^{(r)}_a
 =
-\sum_{\substack{t : \mathrm{Fin}\,n\\ t.\mathrm{val}<k}}
-  \nu(t).
-$$
+\sum_{\substack{t\in\mathbb N\\ t<n,\ t<k}}\nu_t.
+\]
 
-Here `rowNu` is the function from the reference material: for `a : Fin r`, it equals `ν ⟨a.val, h⟩` when `a.val < n` (with `h` the proof of this inequality), and equals `0` otherwise.
-
-The proof proceeds as follows. First it uses classical logic and introduces `r`, `n`, `ν`, `hn`, and `k`. It defines an auxiliary function
-
-$$
+**Proof.** Define an auxiliary sequence \(g:\mathbb N\to\mathbb N\) by
+\[
 g(i)=
 \begin{cases}
-\nu(\langle i,h\rangle), & i<k \text{ and } i<n \text{ with proof } h,\\
+\nu_i, & i<k \text{ and } i<n,\\
 0, & \text{otherwise}.
 \end{cases}
-$$
+\]
+For the left-hand sum, an index \(a<r\) contributes exactly when \(a<k\). Under that condition, \(\widehat\nu^{(r)}_a\) equals \(g(a)\): if \(a<n\), both are \(\nu_a\), while if \(a\ge n\), both are \(0\). Hence the left-hand side equals \(\sum_{i=0}^{r-1}g(i)\).
 
-It then proves that the left-hand filtered sum over `a : Fin r` with `a.val < k` of `rowNu ν a` is equal to the sum of `g i` over `i` in `Finset.range r`. This uses `Finset.sum_filter`, the identification `Fin.sum_univ_eq_sum_range`, `Finset.sum_congr`, and simplification with the definitions of `g` and `rowNu`.
+For the right-hand sum, an index \(t<n\) contributes exactly when \(t<k\), and then its contribution is \(\nu_t=g(t)\). Thus the right-hand side equals \(\sum_{i=0}^{n-1}g(i)\).
 
-Similarly, it proves that the right-hand filtered sum over `t : Fin n` with `t.val < k` of `ν t` is equal to the sum of `g i` over `i` in `Finset.range n`. This again uses `Finset.sum_filter`, `Fin.sum_univ_eq_sum_range`, and `Finset.sum_congr`, together with the fact that each `t : Fin n` satisfies `t.val < n`.
-
-After rewriting the goal using these two equalities, it remains to compare the sums of `g` over `Finset.range r` and `Finset.range n`. Since `hn : n ≤ r`, the set `Finset.range n` is contained in `Finset.range r`. The proof applies `Finset.sum_subset` to this inclusion. For an index `i` in `Finset.range r` but not in `Finset.range n`, one has `¬ i < n`; hence the inner conditional in `g i` vanishes, and `g i = 0`. The inequality `n ≤ r` is handled by the arithmetic tactic `omega`. The resulting equality is reversed with `.symm` to match the required orientation, completing the proof of `RowNuSum`.
+It remains to compare these two sums. Since \(n\le r\), the range \(0\le i<n\) is contained in \(0\le i<r\). Moreover, for every \(i\ge n\), the definition of \(g\) gives \(g(i)=0\), independently of \(k\). Therefore the additional terms \(n\le i<r\) in the longer sum are all zero, so
+\[
+\sum_{i=0}^{n-1}g(i)=\sum_{i=0}^{r-1}g(i).
+\]
+Both sides of the desired identity are therefore equal to \(\sum_{i=0}^{r-1}g(i)\), which proves the claim. The hypothesis \(n\le r\) is used precisely in this final extension of the summation range; \(k\) enters only through the definition of the common truncation \(g\).

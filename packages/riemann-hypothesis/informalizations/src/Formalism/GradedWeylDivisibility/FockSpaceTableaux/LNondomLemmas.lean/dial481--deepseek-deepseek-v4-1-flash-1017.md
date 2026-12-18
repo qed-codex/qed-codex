@@ -1,231 +1,165 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/FockSpaceTableaux/LNondomLemmas.lean"
-declarations: ["Formalism.GradedWeylDivisibility.nd_weight_apply"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "8a36468f2dc111c1d5efebc35621580838c9ebd584080e88305e47593c7c926b", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 10, "undecided": 6, "verified": 1, "wrong": 3}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `Formalism.GradedWeylDivisibility`, opens `MvPolynomial`, and lies in a `noncomputable` section. Throughout, $R$ is a commutative ring in an arbitrary universe, $r$ and $n$ are natural numbers, and the ambient polynomial ring is the multivariate polynomial ring over $R$ with variables indexed by $\mathrm{Fin}(r)\times \mathrm{Fin}(n)$. For a pair $v=(a,t)$, write $X_v=X_{(a,t)}$ for the corresponding variable. All derivations below are $R$-linear derivations from this polynomial ring to itself. No type is restricted to lie in `Type` rather than an arbitrary universe, except that $R$ is allowed to be in any universe.
-
-The declarations occur in a section named `NonDom`, but that is not part of their full names. In D1–D3, the parameters $R,r,n$ are explicit, with the commutative-ring assumption implicit. In D4–D10, $R,r,n$ are implicit ambient section variables with the same commutative-ring assumption; additional assumptions are stated locally.
-
-## D1. `Formalism.GradedWeylDivisibility.ndEul`
-
-For an explicit commutative ring $R$, natural numbers $r,n$, and an explicit index $s:\mathrm{Fin}(n)$, this defines an $R$-linear derivation
-
+Fix a commutative ring $R$, and fix finite sets $I$ and $J$ with $|I|=r$ and $|J|=n$. Consider the polynomial ring
 $$
-E_s=\mathrm{ndEul}(R,r,n,s):
-\mathrm{MvPolynomial}(\mathrm{Fin}(r)\times\mathrm{Fin}(n),R)
-\to
-\mathrm{MvPolynomial}(\mathrm{Fin}(r)\times\mathrm{Fin}(n),R).
+P=R[x_{a,t}:a\in I,\ t\in J],
 $$
-
-On each variable $X_{(a,t)}$, it is specified by
-
+with one variable for each pair in $I\times J$. All derivations below are $R$-linear derivations of $P$. For $s\in J$, define the column indicator
 $$
-E_s(X_{(a,t)}) = \operatorname{colW}(r,n,(a,t),s)\cdot X_{(a,t)},
-$$
-
-where the scalar is a natural-number multiple and `colW` is the reference-defined column weight. The derivation is extended uniquely from these values on variables by $R$-linearity and the Leibniz rule. Equivalently, using the reference definition of `colW`, variables in column $s$ are sent to themselves and variables in other columns are sent to $0$.
-
-## D2. `Formalism.GradedWeylDivisibility.ndE`
-
-For an explicit commutative ring $R$, natural numbers $r,n$, and explicit indices $l,j:\mathrm{Fin}(n)$, this defines an $R$-linear derivation
-
-$$
-E_{l,j}=\mathrm{ndE}(R,r,n,l,j):
-\mathrm{MvPolynomial}(\mathrm{Fin}(r)\times\mathrm{Fin}(n),R)
-\to
-\mathrm{MvPolynomial}(\mathrm{Fin}(r)\times\mathrm{Fin}(n),R).
-$$
-
-On variables it is specified by
-
-$$
-E_{l,j}(X_{(a,t)}) =
+\kappa_s(a,t)=
 \begin{cases}
-X_{(a,l)}, & t=j,\\
-0, & t\neq j.
+1,& t=s,\\
+0,& t\ne s.
 \end{cases}
 $$
-
-It is extended from these variable values by $R$-linearity and the Leibniz rule.
-
-## D3. `Formalism.GradedWeylDivisibility.ndF`
-
-For an explicit commutative ring $R$, natural numbers $r,n$, and explicit indices $l,j:\mathrm{Fin}(n)$, this defines an $R$-linear derivation
-
+For a finitely supported exponent vector $m:I\times J\to\mathbb N$, write $x^m=\prod_{a,t}x_{a,t}^{m(a,t)}$ and let $c_m(g)$ denote the coefficient of $x^m$ in $g$. The $s$-th column degree of $m$ is
 $$
-F_{l,j}=\mathrm{ndF}(R,r,n,l,j):
-\mathrm{MvPolynomial}(\mathrm{Fin}(r)\times\mathrm{Fin}(n),R)
-\to
-\mathrm{MvPolynomial}(\mathrm{Fin}(r)\times\mathrm{Fin}(n),R).
+\delta_s(m)=\sum_{a\in I} m(a,s).
 $$
+The vector $\Delta(m)=(\delta_s(m))_{s\in J}$ is the column-degree vector of the monomial $x^m$.
 
-On variables it is specified by
+The main objects are three families of derivations: the column Euler derivations $\mathcal E_s$, which weight each variable according to the column it lies in; and two transfer derivations $A_{l,j}$ and $B_{l,j}$, which move the second index between columns $l$ and $j$. The main results are the coefficient formula for $\mathcal E_s$, its action on weighted homogeneous polynomials, the absence of a nonzero polynomial on which $\mathcal E_s$ acts as multiplication by $-1$ over a characteristic-zero domain, and the commutation relations among these derivations. The central idea is that $\mathcal E_s$ is diagonal on monomials with eigenvalue $\delta_s(m)$, while the transfer derivations are easiest to understand by their action on the variables; commutators of derivations are again derivations, so the commutation relations reduce to a finite check on generators.
 
+<!-- lean: Formalism.GradedWeylDivisibility.ndEul -->
+**Definition 1 (Column Euler derivation).** For each $s\in J$, let $\mathcal E_s$ be the unique $R$-linear derivation of $P$ satisfying
 $$
-F_{l,j}(X_{(a,t)}) =
+\mathcal E_s(x_{a,t})=\kappa_s(a,t)x_{a,t}.
+$$
+Equivalently, $\mathcal E_s$ is the Euler derivation of the $s$-th column:
+$$
+\mathcal E_s=\sum_{a\in I} x_{a,s}\frac{\partial}{\partial x_{a,s}}.
+$$
+It kills every variable outside column $s$ and fixes every variable inside column $s$.
+
+<!-- lean: Formalism.GradedWeylDivisibility.ndE -->
+**Definition 2 (Column transfer derivation).** For $l,j\in J$, let $A_{l,j}$ be the unique $R$-linear derivation of $P$ satisfying
+$$
+A_{l,j}(x_{a,t})=
 \begin{cases}
-X_{(a,j)}, & t=l,\\
-0, & t\neq l.
+x_{a,l},& t=j,\\
+0,& t\ne j.
 \end{cases}
 $$
+Thus, on generators, $A_{l,j}$ replaces the second index $j$ by $l$ and kills variables whose second index is not $j$.
 
-It is extended from these variable values by $R$-linearity and the Leibniz rule.
-
-## D4. `Formalism.GradedWeylDivisibility.nd_weight_apply`
-
-Let $s:\mathrm{Fin}(n)$ and let $m:\mathrm{Fin}(r)\times\mathrm{Fin}(n)\to_0\mathbb N$ be a finitely supported exponent vector. Then
-
+<!-- lean: Formalism.GradedWeylDivisibility.ndF -->
+**Definition 3 (Reverse column transfer derivation).** For $l,j\in J$, let $B_{l,j}$ be the unique $R$-linear derivation of $P$ satisfying
 $$
-\operatorname{Finsupp.weight}\bigl(v\mapsto \operatorname{colW}(r,n,v,s),\,m\bigr)
+B_{l,j}(x_{a,t})=
+\begin{cases}
+x_{a,j},& t=l,\\
+0,& t\ne l.
+\end{cases}
+$$
+Thus, on generators, $B_{l,j}$ replaces the second index $l$ by $j$ and kills variables whose second index is not $l$.
+
+<!-- lean: Formalism.GradedWeylDivisibility.nd_weight_apply -->
+**Lemma 4 (Column degree as a weight).** For every $s\in J$ and every finitely supported exponent vector $m:I\times J\to\mathbb N$,
+$$
+\sum_{a\in I,\ t\in J} m(a,t)\kappa_s(a,t)=\delta_s(m).
+$$
+Equivalently, the scalar weight of $m$ with respect to the indicator $\kappa_s$ is the $s$-th component of the column-degree vector $\Delta(m)$. This is immediate from the definition of $\kappa_s$.
+
+<!-- lean: Formalism.GradedWeylDivisibility.ndEul_coeff -->
+**Lemma 5 (Coefficient formula for column Euler derivations).** For every $s\in J$, every $g\in P$, and every finitely supported exponent vector $m:I\times J\to\mathbb N$,
+$$
+c_m(\mathcal E_s g)=\delta_s(m)c_m(g),
+$$
+where $\delta_s(m)$ is regarded as an element of $R$ via the canonical natural-number scalar action. Indeed, on a monomial,
+$$
+\mathcal E_s(x^m)=\delta_s(m)x^m,
+$$
+because each variable $x_{a,s}$ in column $s$ contributes weight $1$ and all other variables contribute weight $0$. Extending by $R$-linearity gives the coefficient formula.
+
+<!-- lean: Formalism.GradedWeylDivisibility.ndEul_homog -->
+**Theorem 6 (Action on weighted homogeneous polynomials).** Let $\mu:J\to\mathbb N$. Suppose $g\in P$ is weighted homogeneous of degree $\mu$ for the column grading, meaning that whenever $c_m(g)\ne0$, one has $\delta_s(m)=\mu(s)$ for every $s\in J$. Then for every $s\in J$,
+$$
+\mathcal E_s(g)=(\mu(s):R)g,
+$$
+where $(\mu(s):R)$ is the natural number $\mu(s)$ regarded as an element of $R$.
+
+**Proof.** By Lemma 5, for each exponent $m$,
+$$
+c_m(\mathcal E_s g)=\delta_s(m)c_m(g).
+$$
+If $c_m(g)=0$, then both sides are zero. If $c_m(g)\ne0$, the weighted-homogeneity hypothesis gives $\delta_s(m)=\mu(s)$, so the coefficient equals $(\mu(s):R)c_m(g)$, which is the coefficient of $(\mu(s):R)g$. Hence the two polynomials have the same coefficients and are equal.
+
+<!-- lean: Formalism.GradedWeylDivisibility.ndEul_neg_eq_zero -->
+**Theorem 7 (No negative eigenvector for a column Euler derivation).** Let $R$ be an integral domain of characteristic zero. If $g\in P$ and $\mathcal E_s(g)=-g$ for some $s\in J$, then $g=0$.
+
+**Proof.** For each exponent $m$, applying Lemma 5 to $\mathcal E_s(g)=-g$ gives
+$$
+\delta_s(m)c_m(g)=-c_m(g),
+$$
+hence
+$$
+(\delta_s(m)+1)c_m(g)=0
+$$
+in $R$. Since $R$ is an integral domain, one of the factors is zero. The natural number $\delta_s(m)+1$ is nonzero in $R$ because $R$ has characteristic zero. Therefore $c_m(g)=0$. This holds for every $m$, so $g=0$.
+
+For two endomorphisms $C$ and $D$ of $P$, write
+$$
+[C,D]=C\circ D-D\circ C,
+$$
+so that $[C,D](g)=C(D(g))-D(C(g))$. Thus $C\circ D$ means apply $D$ first and then $C$.
+
+<!-- lean: Formalism.GradedWeylDivisibility.nd_comm_EF -->
+**Theorem 8 (Commutator of the transfer derivations).** Let $l,j\in J$ with $l\ne j$. For every $g\in P$,
+$$
+A_{l,j}(B_{l,j}(g))
 =
-\bigl(\operatorname{Finsupp.weight}(\operatorname{colW}(r,n),m)\bigr)(s).
+B_{l,j}(A_{l,j}(g))+\mathcal E_l(g)-\mathcal E_j(g).
 $$
-
-The right-hand side is the $s$-th coordinate of a function $\mathrm{Fin}(n)\to\mathbb N$.
-
-The proof unfolds the definition of `Finsupp.weight` and the finite sum. Both sides become the same sum over variables $v$, using that evaluation at $s$ commutes with finite sums. No earlier declaration of this module is used.
-
-## D5. `Formalism.GradedWeylDivisibility.ndEul_coeff`
-
-Let $s:\mathrm{Fin}(n)$, let $g$ be a polynomial in $\mathrm{MvPolynomial}(\mathrm{Fin}(r)\times\mathrm{Fin}(n),R)$, and let $m:\mathrm{Fin}(r)\times\mathrm{Fin}(n)\to_0\mathbb N$. Then
-
-$$
-\operatorname{coeff}_m\bigl(\mathrm{ndEul}(R,r,n,s)(g)\bigr)
-=
-\left(\operatorname{Finsupp.weight}(v\mapsto \operatorname{colW}(r,n,v,s),m):R\right)\,
-\operatorname{coeff}_m(g).
-$$
-
-Here the natural-number weight is cast to $R$ before multiplying the coefficient.
-
-The proof is by induction on $g$ using the polynomial induction principle, generalized over the exponent vector $m$. The constant case uses that the derivation of a constant is zero and the coefficient formulas for constants. The addition case uses additivity of the derivation and of coefficients. The multiplication-by-variable case uses the Leibniz rule, the already computed value of the derivation on the variable, and coefficient identities for multiplication by a variable. It splits on whether that variable occurs in $m$; in the occurring case it writes $m$ as $(m-\mathrm{single}(v,1))+\mathrm{single}(v,1)$, uses additivity of `Finsupp.weight` and the weight of a single exponent, then finishes by arithmetic. The proof uses `Derivation.leibniz`, `coeff_mul_X'`, `coeff_X_mul'`, `Finsupp.single_le_iff`, `Finsupp.mem_support_iff`, and `Finsupp.weight_single`.
-
-## D6. `Formalism.GradedWeylDivisibility.ndEul_homog`
-
-Let $g$ be weighted homogeneous with respect to the weight function $\operatorname{colW}(r,n)$ and multidegree $\mu:\mathrm{Fin}(n)\to\mathbb N$, i.e.
-
-$$
-\mathrm{IsWeightedHomogeneous}(\operatorname{colW}(r,n),g,\mu).
-$$
-
-Then for every $s:\mathrm{Fin}(n)$,
-
-$$
-\mathrm{ndEul}(R,r,n,s)(g) = (\mu(s):R)\cdot g.
-$$
-
-Here $\mu(s)$ is a natural number cast to $R$, and the multiplication is scalar multiplication in the polynomial ring.
-
-The proof extends by coefficient extensionality over an arbitrary exponent vector $m$. It rewrites the coefficient of the left side using D5 and the coefficient of the right side using scalar multiplication. If $\operatorname{coeff}_m(g)=0$, both sides vanish. Otherwise weighted homogeneity gives that the weight of $m$ under `colW` is $\mu$; D4 identifies the scalar weight appearing in D5 with the $s$-th coordinate of that weight, namely $\mu(s)$. Hence the coefficients agree for every $m$.
-
-## D7. `Formalism.GradedWeylDivisibility.ndEul_neg_eq_zero`
-
-Assume additionally that $R$ is a domain and has characteristic zero. Let $s:\mathrm{Fin}(n)$ and let $g$ be a polynomial. If
-
-$$
-\mathrm{ndEul}(R,r,n,s)(g) = -g,
-$$
-
-then
-
-$$
-g=0.
-$$
-
-The proof extends by coefficient extensionality over $m$. Applying $\operatorname{coeff}_m$ to the hypothesis and using D5 and the coefficient of negation gives
-
-$$
-\left((w:R)+1\right)\operatorname{coeff}_m(g)=0,
-$$
-
-where $w=\operatorname{Finsupp.weight}(v\mapsto \operatorname{colW}(r,n,v,s),m)$. Since $R$ is a domain, one factor is zero. The factor $(w:R)+1$ is nonzero because $R$ has characteristic zero. Hence $\operatorname{coeff}_m(g)=0$. Since $m$ was arbitrary, $g=0$.
-
-## D8. `Formalism.GradedWeylDivisibility.nd_comm_EF`
-
-Let $l,j:\mathrm{Fin}(n)$ with $l\neq j$, and let $g$ be a polynomial. Write $E_{l,j}=\mathrm{ndE}(R,r,n,l,j)$, $F_{l,j}=\mathrm{ndF}(R,r,n,l,j)$, and $Eul_s=\mathrm{ndEul}(R,r,n,s)$. Then
-
-$$
-E_{l,j}\bigl(F_{l,j}(g)\bigr)
-=
-F_{l,j}\bigl(E_{l,j}(g)\bigr)
-+
-\bigl(Eul_l(g)-Eul_j(g)\bigr).
-$$
-
-Equivalently, the commutator of derivations satisfies
-
-$$
-[E_{l,j},F_{l,j}] = Eul_l-Eul_j,
-$$
-
-where $[D_1,D_2](x)=D_1(D_2(x))-D_2(D_1(x))$.
-
-The proof first establishes the derivation identity
-
-$$
-[E_{l,j},F_{l,j}]=Eul_l-Eul_j
-$$
-
-by `MvPolynomial.derivation_ext`: it checks equality on each variable $X_{(a,t)}$. It splits into the cases $t=l$, $t=j$, and $t\notin\{l,j\}$, using the definitions of D1–D3 and the assumption $l\neq j$. Then it applies the resulting derivation identity to $g$, unfolds the commutator as $E_{l,j}(F_{l,j}(g))-F_{l,j}(E_{l,j}(g))$, and rearranges to obtain the stated equality.
-
-## D9. `Formalism.GradedWeylDivisibility.nd_comm_EulF_l`
-
-Let $l,j:\mathrm{Fin}(n)$ with $l\neq j$, and let $g$ be a polynomial. With the same notation as above,
-
-$$
-Eul_l\bigl(F_{l,j}(g)\bigr)
-=
-F_{l,j}\bigl(Eul_l(g)\bigr)
--
-F_{l,j}(g).
-$$
-
 Equivalently,
-
 $$
-[Eul_l,F_{l,j}] = -F_{l,j}.
-$$
-
-The proof first proves the derivation identity $[Eul_l,F_{l,j}]=-F_{l,j}$ by checking on variables $X_{(a,t)}$, splitting into the cases $t=l$, $t=j$, and $t\notin\{l,j\}$, and using D1 and D3 together with $l\neq j$. Applying this identity to $g$ gives
-
-$$
-Eul_l(F_{l,j}(g))-F_{l,j}(Eul_l(g))=-F_{l,j}(g),
+[A_{l,j},B_{l,j}]=\mathcal E_l-\mathcal E_j.
 $$
 
-and rearranging yields the stated formula.
+**Proof.** Both sides are derivations of $P$: the commutator of two derivations is a derivation, and the difference of the Euler derivations is a derivation. Since $P$ is generated by the variables $x_{a,t}$, it suffices to check the identity on each generator. Write $A=A_{l,j}$ and $B=B_{l,j}$. If $t=l$, then $B(x_{a,t})=x_{a,j}$ and hence $A(B(x_{a,t}))=x_{a,l}$, while $A(x_{a,t})=0$, so $B(A(x_{a,t}))=0$. The right-hand side is $x_{a,l}$. If $t=j$, then $B(x_{a,t})=0$, while $A(x_{a,t})=x_{a,l}$ and hence $B(A(x_{a,t}))=x_{a,j}$; the right-hand side is $-x_{a,j}$. If $t$ is neither $l$ nor $j$, all terms vanish. The assumption $l\ne j$ ensures that the cases $t=l$ and $t=j$ are mutually exclusive. Thus the two derivations agree on generators, hence they agree on all of $P$.
 
-## D10. `Formalism.GradedWeylDivisibility.nd_comm_EulF_j`
-
-Let $l,j:\mathrm{Fin}(n)$ with $l\neq j$, and let $g$ be a polynomial. With the same notation,
-
+<!-- lean: Formalism.GradedWeylDivisibility.nd_comm_EulF_l -->
+**Theorem 9 (Commutator with the $l$-column Euler derivation).** Let $l,j\in J$ with $l\ne j$. For every $g\in P$,
 $$
-Eul_j\bigl(F_{l,j}(g)\bigr)
+\mathcal E_l(B_{l,j}(g))
 =
-F_{l,j}\bigl(Eul_j(g)\bigr)
-+
-F_{l,j}(g).
+B_{l,j}(\mathcal E_l(g))-B_{l,j}(g).
 $$
-
 Equivalently,
-
 $$
-[Eul_j,F_{l,j}] = F_{l,j}.
-$$
-
-The proof first proves the derivation identity $[Eul_j,F_{l,j}]=F_{l,j}$ by checking on variables $X_{(a,t)}$, splitting into the cases $t=l$, $t=j$, and $t\notin\{l,j\}$, and using D1 and D3 together with $l\neq j$. Applying this identity to $g$ gives
-
-$$
-Eul_j(F_{l,j}(g))-F_{l,j}(Eul_j(g))=F_{l,j}(g),
+[\mathcal E_l,B_{l,j}]=-B_{l,j}.
 $$
 
-and rearranging yields the stated formula.
+**Proof.** The commutator $[\mathcal E_l,B_{l,j}]$ is a derivation, and so is $-B_{l,j}$. It suffices to check equality on the generators $x_{a,t}$. If $t=l$, then $B_{l,j}(x_{a,t})=x_{a,j}$, and since $l\ne j$, the derivation $\mathcal E_l$ kills $x_{a,j}$. Thus $\mathcal E_l(B_{l,j}(x_{a,t}))=0$. On the other hand, $\mathcal E_l(x_{a,t})=x_{a,t}=x_{a,l}$, so $B_{l,j}(\mathcal E_l(x_{a,t}))=x_{a,j}$, and therefore
+$$
+[\mathcal E_l,B_{l,j}](x_{a,t})=0-x_{a,j}=-x_{a,j}=-B_{l,j}(x_{a,t}).
+$$
+If $t\ne l$, then $B_{l,j}(x_{a,t})=0$ and $\mathcal E_l(x_{a,t})=0$, so both sides vanish. Hence the derivations agree on generators and therefore on all of $P$.
+
+<!-- lean: Formalism.GradedWeylDivisibility.nd_comm_EulF_j -->
+**Theorem 10 (Commutator with the $j$-column Euler derivation).** Let $l,j\in J$ with $l\ne j$. For every $g\in P$,
+$$
+\mathcal E_j(B_{l,j}(g))
+=
+B_{l,j}(\mathcal E_j(g))+B_{l,j}(g).
+$$
+Equivalently,
+$$
+[\mathcal E_j,B_{l,j}]=B_{l,j}.
+$$
+
+**Proof.** Again it suffices to check the commutator identity on the generators $x_{a,t}$. If $t=l$, then $B_{l,j}(x_{a,t})=x_{a,j}$, so $\mathcal E_j(B_{l,j}(x_{a,t}))=x_{a,j}$. Since $l\ne j$, we have $\mathcal E_j(x_{a,t})=0$, hence $B_{l,j}(\mathcal E_j(x_{a,t}))=0$. Therefore
+$$
+[\mathcal E_j,B_{l,j}](x_{a,t})=x_{a,j}-0=x_{a,j}=B_{l,j}(x_{a,t}).
+$$
+If $t\ne l$, then $B_{l,j}(x_{a,t})=0$. If also $t=j$, then $\mathcal E_j(x_{a,t})=x_{a,j}$, and $B_{l,j}(x_{a,j})=0$ because $j\ne l$. If $t\ne j$, then $\mathcal E_j(x_{a,t})=0$. In both subcases $B_{l,j}(\mathcal E_j(x_{a,t}))=0$, so the commutator and $B_{l,j}(x_{a,t})$ both vanish. Thus the two derivations agree on generators, and the identity holds on all of $P$.

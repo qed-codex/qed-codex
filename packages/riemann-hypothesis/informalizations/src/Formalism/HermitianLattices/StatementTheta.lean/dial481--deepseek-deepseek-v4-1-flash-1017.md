@@ -1,340 +1,87 @@
 ---
 module: "src/Formalism/HermitianLattices/StatementTheta.lean"
-declarations: ["Formalism.HermitianLatticesTheory.weilT", "Formalism.HermitianLatticesTheory.weilS", "Formalism.HermitianLatticesTheory.thetaE", "Formalism.HermitianLatticesTheory.WeilFinite", "Formalism.HermitianLatticesTheory.ThetaSummable"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "b6a5da496128708479663ef51b80ac7c55299a28a397d1feebd2eb748e9e3ac9", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 9, "undecided": 4, "verified": 5, "wrong": 0}
 ---
 
-# Setting
-
-The module is written in the namespace `Formalism.HermitianLatticesTheory` and opens the namespace `Formalism.K`, so the names `polar`, `IsUQuad`, `Nondeg`, and `gsum` used below refer to that namespace. It is a `noncomputable section`: all definitions are noncomputable. The notation $\exp$ means complex exponential `Complex.exp`, $i$ is `Complex.I`, and $\overline{\cdot}$ is complex conjugation. The trace $\operatorname{Tr}_{K/\mathbb Q}$ is `Algebra.trace ℚ K`, whose value lies in $\mathbb Q$, and it is then embedded into $\mathbb C$. We write $\mathcal O_K$ for `NumberField.RingOfIntegers K`. Infinite sums are denoted by $\sum'$.
-
-In D1, D2, D3, D4, and D5 the type variables are universe-polymorphic (`Type*`). In D6, D7, D8, and D9 the quantified types $D,K,V,W$ are explicitly in `Type`, i.e. the lowest universe, not arbitrary universes.
-
-## D1. `Formalism.HermitianLatticesTheory.weilT`
-
-For an implicit type $D$ in an arbitrary universe and explicit parameters $Q:D\to\mathbb C$ and $f:D\to\mathbb C$, `weilT` is the function $D\to\mathbb C$ defined by
-
-$$
-(\texttt{weilT}\,Q\,f)(\gamma)=Q(\gamma)\,f(\gamma).
-$$
-
-There are no additive-group, finiteness, or other assumptions on $D$.
-
-## D2. `Formalism.HermitianLatticesTheory.weilS`
-
-For an implicit type $D$ in an arbitrary universe, with implicit assumptions that $D$ is an additive commutative group and finite, and for explicit parameters $Q:D\to\mathbb C$ and $f:D\to\mathbb C$, `weilS` is the function $D\to\mathbb C$ defined by
-
-$$
-(\texttt{weilS}\,Q\,f)(\gamma)
-  =
-  \left((\sqrt{|D|}:\mathbb R):\mathbb C\right)^{-1}
-  \sum_{\delta\in D}
-    \overline{\operatorname{polar}_Q(\gamma,\delta)}\, f(\delta),
-$$
-
-where $|D|$ is the cardinality of $D$, the square root is real and then embedded in $\mathbb C$, and $\operatorname{polar}_Q$ is the reference declaration `Formalism.K.polar`.
-
-## D3. `Formalism.HermitianLatticesTheory.thetaL`
-
-This definition has implicit section variables $K,V$ in arbitrary universes, with assumptions:
-$K$ is a field, a number field, and a star ring;
-$V$ is an additive commutative group, a $K$-module, an $\mathcal O_K$-module, and the $\mathcal O_K$-module structure is compatible with the $K$-module structure via `IsScalarTower (NumberField.RingOfIntegers K) K V`.
-
-The explicit parameters are:
-
-$$
-h:V\to^\star_K (V\to_K K),\qquad
-  L\le_{\mathcal O_K} V,\qquad
-  \gamma\in V,\qquad
-  \tau\in\mathbb C,
-$$
-
-where $h$ is a star-linear map from $V$ to the $K$-linear dual of $V$. The value `thetaL h L γ τ` is the infinite sum
-
-$$
-\sum_{x\in L}'
-  \exp\!\left(
-    \pi i\,\tau\,
-    \left(\operatorname{Tr}_{K/\mathbb Q}\bigl(h(\gamma+x,\gamma+x)\bigr)\right)_{\mathbb C}
-  \right).
-$$
-
-Here $x\in L$ is coerced to $V$, and the rational trace is embedded in $\mathbb C$.
-
-## D4. `Formalism.HermitianLatticesTheory.thetaN`
-
-This definition uses the same implicit $K,V$ and the same typeclass assumptions as D3. The explicit parameters are:
-
-$$
-h:V\to^\star_K (V\to_K K),\qquad
-  L\le_{\mathcal O_K} V,\qquad
-  n:\mathbb N,\qquad
-  \gamma:\operatorname{Fin} n\to V,\qquad
-  \tau\in M_n(\mathbb C).
-$$
-
-Its value is
-
-$$
-\sum_{x:\operatorname{Fin} n\to L}'
-  \exp\!\left(
-    \pi i
-    \sum_{i\in \operatorname{Fin} n}
-    \sum_{j\in \operatorname{Fin} n}
-      \left(
-        \operatorname{Tr}_{K/\mathbb Q}\bigl(h(\gamma_i+x_i,\gamma_j+x_j)\bigr)
-      \right)_{\mathbb C}
-      \tau_{j,i}
-  \right),
-$$
-
-where $\tau_{j,i}$ is the entry in row $j$ and column $i$ of the matrix $\tau$, and each $x_i\in L$ is coerced to $V$.
-
-## D5. `Formalism.HermitianLatticesTheory.thetaE`
-
-For an implicit type $W$ in an arbitrary universe, with implicit assumptions that $W$ is a normed additive commutative group and a real inner-product space, and for explicit parameters
-
-$$
-\Lambda\le_{\mathbb Z} W,\qquad \gamma\in W,\qquad \tau\in\mathbb C,
-$$
-
-`thetaE Λ γ τ` is
-
-$$
-\sum_{x\in \Lambda}'
-  \exp\!\left(
-    \pi i\,\tau\,
-    \left(\|\gamma+x\|^2:\mathbb R\right)_{\mathbb C}
-  \right).
-$$
-
-Here $x\in\Lambda$ is coerced to $W$, and the real squared norm is embedded in $\mathbb C$.
-
-## D6. `Formalism.HermitianLatticesTheory.WeilFinite`
-
-This is a proposition with no explicit parameters. It states:
-
-For every type $D$ in `Type`, every additive commutative group and finite type structure on $D$, and every function $Q:D\to\mathbb C$, if $Q$ is a unitary quadratic form (`IsUQuad Q`) and is nondegenerate (`Nondeg Q`), then all three of the following hold:
-
-1. For every $f:D\to\mathbb C$,
-   
-
-$$
-\texttt{weilS}\,Q\,(\texttt{weilS}\,Q\,f)
-     =
-     (\gamma\mapsto f(-\gamma)).
-$$
-
-2. For every $f:D\to\mathbb C$,
-   
-
-$$
-\sum_{\gamma\in D} \|(\texttt{weilS}\,Q\,f)(\gamma)\|^2
-     =
-     \sum_{\gamma\in D} \|f(\gamma)\|^2.
-$$
-
-3. For every $f:D\to\mathbb C$,
-   
-
-$$
-\texttt{weilS}\,Q\,
-     \bigl(\texttt{weilT}\,Q\,
-       (\texttt{weilS}\,Q\,
-         (\texttt{weilT}\,Q\,
-           (\texttt{weilS}\,Q\,
-             (\texttt{weilT}\,Q\,f))))\bigr)
-     =
-     \left(\gamma\mapsto
-       \frac{\operatorname{gsum}(Q)}
-            {((\sqrt{|D|}:\mathbb R):\mathbb C)}
-       \, f(-\gamma)
-     \right),
-$$
-
-   where $\operatorname{gsum}(Q)=\sum_{\gamma\in D}Q(\gamma)$ is the reference declaration `Formalism.K.gsum`.
-
-## D7. `Formalism.HermitianLatticesTheory.ThetaBasic`
-
-This is a proposition with no explicit parameters. It states:
-
-For every $K,V$ in `Type` satisfying
-
-$$
-\text{Field }K,\quad \text{NumberField }K,\quad \text{StarRing }K,\quad
-  \text{AddCommGroup }V,\quad \text{Module }K\,V,\quad
-  \text{Module }\mathcal O_K\,V,\quad
-  \text{IsScalarTower }\mathcal O_K\,K\,V,
-$$
-
-and for every star-linear form
-
-$$
-h:V\to^\star_K (V\to_K K),
-$$
-
-if $h$ is symmetric (`h.IsSymm`), then for every $\mathcal O_K$-submodule $L\le V$, every $\gamma\in V$, and every $\tau\in\mathbb C$, the following six statements hold:
-
-1. For every $\ell\in L$,
-   
-
-$$
-\texttt{thetaL}\,h\,L\,(\gamma+\ell)\,\tau
-     =
-     \texttt{thetaL}\,h\,L\,\gamma\,\tau.
-$$
-
-2. 
-
-$$
-\texttt{thetaL}\,h\,L\,(-\gamma)\,\tau
-     =
-     \texttt{thetaL}\,h\,L\,\gamma\,\tau.
-$$
-
-3. For every $g\in \operatorname{isom}(h)$,
-   
-
-$$
-\texttt{thetaL}\,h\,(\texttt{gmap}\,g\,L)\,(g\gamma)\,\tau
-     =
-     \texttt{thetaL}\,h\,L\,\gamma\,\tau.
-$$
-
-   Here $\operatorname{isom}(h)$ is the subgroup of $K$-linear automorphisms preserving $h$, and $\texttt{gmap}\,g\,L$ is the image of $L$ under $g$.
-
-4. If
-   
-
-$$
-\forall x\in L,\ \exists n\in\mathbb Z,\quad
-     \operatorname{Tr}_{K/\mathbb Q}(h(x,x))=2n,
-$$
-
-   and
-   
-
-$$
-\forall x\in L,\ \exists n\in\mathbb Z,\quad
-     \operatorname{Tr}_{K/\mathbb Q}(h(\gamma,x))=n,
-$$
-
-   then
-   
-
-$$
-\texttt{thetaL}\,h\,L\,\gamma\,(\tau+1)
-     =
-     \exp\!\left(
-       \pi i\,
-       \left(\operatorname{Tr}_{K/\mathbb Q}(h(\gamma,\gamma))\right)_{\mathbb C}
-     \right)
-     \cdot
-     \texttt{thetaL}\,h\,L\,\gamma\,\tau.
-$$
-
-5. For every $n:\mathbb N$, every $\gamma_s:\operatorname{Fin} n\to V$, every $n\times n$ complex matrix $T$, and every $g\in\operatorname{isom}(h)$,
-   
-
-$$
-\texttt{thetaN}\,h\,(\texttt{gmap}\,g\,L)\,n\,
-       (i\mapsto g(\gamma_{s,i}))\,T
-     =
-     \texttt{thetaN}\,h\,L\,n\,\gamma_s\,T.
-$$
-
-6. For every $1\times 1$ complex matrix $T$,
-   
-
-$$
-\texttt{thetaN}\,h\,L\,1\,(i\mapsto \gamma)\,T
-     =
-     \texttt{thetaL}\,h\,L\,\gamma\,(T_{0,0}).
-$$
-
-## D8. `Formalism.HermitianLatticesTheory.ThetaSummable`
-
-This is a proposition with no explicit parameters. It states:
-
-For every $K,V$ in `Type` satisfying
-
-$$
-\text{Field }K,\quad \text{NumberField }K,\quad \text{StarRing }K,\quad
-  \text{AddCommGroup }V,\quad \text{Module }K\,V,\quad
-  \text{FiniteDimensional }K\,V,\quad
-  \text{Module }\mathcal O_K\,V,\quad
-  \text{IsScalarTower }\mathcal O_K\,K\,V,
-$$
-
-and for every star-linear form
-
-$$
-h:V\to^\star_K (V\to_K K),
-$$
-
-if $h$ is symmetric (`h.IsSymm`) and positive definite in the sense
-
-$$
-\forall x\in V,\quad x\ne 0 \implies
-  0<\operatorname{Tr}_{K/\mathbb Q}(h(x,x)),
-$$
-
-then for every $\mathcal O_K$-submodule $L\le V$ satisfying `Submodule.IsLattice K L`, for every $\gamma\in V$ and every $\tau\in\mathbb C$ with $0<\operatorname{Im}\tau$, the family
-
-$$
-x\in L
-  \longmapsto
-  \exp\!\left(
-    \pi i\,\tau\,
-    \left(\operatorname{Tr}_{K/\mathbb Q}
-      (h(\gamma+x,\gamma+x))\right)_{\mathbb C}
-  \right)
-$$
-
-is summable.
-
-## D9. `Formalism.HermitianLatticesTheory.ThetaSEuclid`
-
-This is a proposition with no explicit parameters. It states:
-
-For every type $W$ in `Type` satisfying
-
-$$
-\text{NormedAddCommGroup }W,\quad
-  \text{InnerProductSpace }\mathbb R\,W,\quad
-  \text{MeasurableSpace }W,\quad
-  \text{BorelSpace }W,\quad
-  \text{FiniteDimensional }\mathbb R\,W,
-$$
-
-for every $\mathbb Z$-submodule $\Lambda\le W$ with `DiscreteTopology Λ` and `IsZLattice ℝ Λ`, for every $\gamma\in W$ and every $\tau\in\mathbb C$ with $0<\operatorname{Im}\tau$, one has
-
-$$
-\texttt{thetaE}\,\Lambda\,\gamma\,(-\tau^{-1})
-  =
-  \frac{(-i\tau)^{(\operatorname{finrank}_{\mathbb R}W:\mathbb C)/2}}
-       {\left(\operatorname{covolume}(\Lambda):\mathbb C\right)}
-  \sum_{\mu\in \Lambda^*}' 
-    \exp\!\left(
-      2\pi i\,
-      \left(\langle \gamma,\mu\rangle_{\mathbb R}\right)_{\mathbb C}
-    \right)
-    \exp\!\left(
-      \pi i\,\tau\,
-      \left(\|\mu\|^2:\mathbb R\right)_{\mathbb C}
-    \right),
-$$
-
-where
-
-$$
-\Lambda^* = \texttt{Formalism.H.dual}\,\Lambda,
-$$
-
-each $\mu\in\Lambda^*$ is coerced to $W$, $\langle\cdot,\cdot\rangle_{\mathbb R}$ is the real inner product, $\operatorname{finrank}_{\mathbb R}W$ is cast to $\mathbb C$, and $\operatorname{covolume}(\Lambda)$ is the real covolume of $\Lambda$, cast to $\mathbb C$.
+# Mathematical Exposition
+
+This module sets up the finite and infinite theta-series formalism used in a theory of Hermitian lattices and states the principal transformation, summability, and Weil-representation identities as proposition-valued definitions. The main formal assertions are: the finite Weil identities for a nondegenerate unitary quadratic character on a finite abelian group; the basic invariance, symmetry, isometry, shift, and matrix-compatibility properties of lattice theta functions; summability of lattice theta series in the upper half-plane; and the Euclidean theta transformation formula under duality. The module defines the relevant operators and series and states these four propositions; it does not prove them.
+
+<!-- lean: Formalism.HermitianLatticesTheory.weilT -->
+**Definition 1 (Pointwise multiplier).** Let $X$ be a set, and let $\phi:X\to\mathbb C$ and $f:X\to\mathbb C$. The pointwise multiplier $T_\phi f:X\to\mathbb C$ is defined by
+$$(T_\phi f)(d)=\phi(d)f(d)\qquad(d\in X).$$
+
+<!-- lean: Formalism.HermitianLatticesTheory.weilS -->
+**Definition 2 (Finite transform).** Let $G$ be a finite abelian group. For $q:G\to\mathbb C$, define the polar form
+$$P_q(u,v)=q(u+v)\overline{q(u)}\,\overline{q(v)}\qquad(u,v\in G).$$
+For $f:G\to\mathbb C$, the finite transform $S_q f:G\to\mathbb C$ is
+$$(S_q f)(u)=\frac{1}{\sqrt{|G|}}\sum_{v\in G}\overline{P_q(u,v)}\,f(v)\qquad(u\in G),$$
+where $|G|$ is the cardinality of $G$ and $\sqrt{|G|}$ is the positive real square root, regarded as a complex number.
+
+<!-- lean: Formalism.HermitianLatticesTheory.thetaL -->
+**Definition 3 (Lattice theta function).** Let $K$ be a number field with a star-ring structure and ring of integers $\mathcal O_K$. Let $V$ be an additive commutative group with a $K$-module structure and an $\mathcal O_K$-module structure. Let $h:V\times V\to K$ be a sesquilinear form, conjugate-linear in the first variable and $K$-linear in the second. Let $L\subseteq V$ be an $\mathcal O_K$-submodule, $\gamma\in V$, and $z\in\mathbb C$. The lattice theta function is the formal series
+$$\Theta_L(h,L,\gamma,z)=\sum_{x\in L}\exp\left(\pi i z\,\operatorname{Tr}_{K/\mathbb Q}\bigl(h(\gamma+x,\gamma+x)\bigr)\right),$$
+where $\operatorname{Tr}_{K/\mathbb Q}$ is the field trace and its rational value is regarded as a complex number. No convergence is asserted in this definition.
+
+<!-- lean: Formalism.HermitianLatticesTheory.thetaN -->
+**Definition 4 (Matrix theta function).** In the same setting, let $n$ be a natural number, let $\gamma=(\gamma_1,\dots,\gamma_n)\in V^n$, and let $M=(m_{\alpha\beta})_{\alpha,\beta=1}^n$ be a complex $n\times n$ matrix. The matrix theta function is the formal series
+$$\Theta_N(h,L,n,\gamma,M)=\sum_{x\in L^n}\exp\left(\pi i\sum_{\alpha=1}^n\sum_{\beta=1}^n \operatorname{Tr}_{K/\mathbb Q}\bigl(h(\gamma_\alpha+x_\alpha,\gamma_\beta+x_\beta)\bigr)\,m_{\beta\alpha}\right),$$
+where $x=(x_1,\dots,x_n)\in L^n$. The matrix entry is $m_{\beta\alpha}$, namely row $\beta$ and column $\alpha$, as in the source.
+
+<!-- lean: Formalism.HermitianLatticesTheory.thetaE -->
+**Definition 5 (Euclidean theta function).** Let $W$ be a real inner product space, with norm $\lVert\cdot\rVert$. Let $\Lambda\subseteq W$ be a $\mathbb Z$-submodule, $\eta\in W$, and $s\in\mathbb C$. The Euclidean theta function is the formal series
+$$\Theta_E(\Lambda,\eta,s)=\sum_{x\in\Lambda}\exp\left(\pi i s\,\lVert\eta+x\rVert^2\right),$$
+where the real squared norm is regarded as a complex number.
+
+<!-- lean: Formalism.HermitianLatticesTheory.WeilFinite -->
+**Definition 6 (Finite Weil identities).** For a finite abelian group $G$, call $\chi:G\to\mathbb C$ a unitary quadratic character if
+$$|\chi(u)|=1,\qquad \chi(-u)=\chi(u),\qquad P_\chi(u+v,r)=P_\chi(u,r)P_\chi(v,r)$$
+for all $u,v,r\in G$, where $P_\chi$ is the polar form of $\chi$ from Definition 2. It is nondegenerate if the only $v\in G$ satisfying $P_\chi(u,v)=1$ for every $u\in G$ is $v=0$. Write
+$$\sigma(\chi)=\sum_{u\in G}\chi(u).$$
+The finite Weil proposition asserts that for every finite abelian group $G$, every nondegenerate unitary quadratic character $\chi$ on $G$, and every $f:G\to\mathbb C$, the following three identities hold:
+$$S_\chi(S_\chi f)(u)=f(-u),$$
+$$\sum_{u\in G}|(S_\chi f)(u)|^2=\sum_{u\in G}|f(u)|^2,$$
+and
+$$S_\chi\bigl(T_\chi(S_\chi(T_\chi(S_\chi(T_\chi f))))\bigr)(u)=\frac{\sigma(\chi)}{\sqrt{|G|}}\,f(-u)$$
+for all $u\in G$. The third identity means: apply $T_\chi$, then $S_\chi$, then $T_\chi$, then $S_\chi$, then $T_\chi$, then $S_\chi$ to $f$. This is a proposition, not a proved theorem in the module.
+
+<!-- lean: Formalism.HermitianLatticesTheory.ThetaBasic -->
+**Definition 7 (Basic theta properties).** Let $K$ be a number field with a star-ring structure and ring of integers $\mathcal O_K$. Let $V$ be an additive commutative group with a $K$-module structure, an $\mathcal O_K$-module structure, and the compatibility condition that the $\mathcal O_K$-action is compatible with the $K$-scalar action. Let $h:V\times V\to K$ be a sesquilinear form, conjugate-linear in the first variable and $K$-linear in the second. Assume $h$ is Hermitian symmetric, meaning $h(u,v)=\overline{h(v,u)}$ for all $u,v\in V$. For such $h$, let $\operatorname{Isom}(h)$ be the group of $K$-linear automorphisms $g$ of $V$ satisfying
+$$h(gu,gv)=h(u,v)\qquad(u,v\in V).$$
+For $g\in\operatorname{Isom}(h)$ and an $\mathcal O_K$-submodule $L\subseteq V$, let $gL=\{gx:x\in L\}$, an $\mathcal O_K$-submodule. The basic theta proposition asserts that for every such $K,V,h$, every $\mathcal O_K$-submodule $L$, every $\gamma\in V$, and every $z\in\mathbb C$, the following six statements hold:
+
+1. For every $\ell\in L$, $\Theta_L(h,L,\gamma+\ell,z)=\Theta_L(h,L,\gamma,z)$.
+2. $\Theta_L(h,L,-\gamma,z)=\Theta_L(h,L,\gamma,z)$.
+3. For every $g\in\operatorname{Isom}(h)$, $\Theta_L(h,gL,g\gamma,z)=\Theta_L(h,L,\gamma,z)$.
+4. If for every $x\in L$ there is an integer $a_x$ with $\operatorname{Tr}_{K/\mathbb Q}(h(x,x))=2a_x$, and for every $x\in L$ there is an integer $b_x$ with $\operatorname{Tr}_{K/\mathbb Q}(h(\gamma,x))=b_x$, then
+$$\Theta_L(h,L,\gamma,z+1)=\exp\left(\pi i\,\operatorname{Tr}_{K/\mathbb Q}(h(\gamma,\gamma))\right)\Theta_L(h,L,\gamma,z).$$
+5. For every $n$, every tuple $\gamma_1,\dots,\gamma_n\in V$, every complex $n\times n$ matrix $M$, and every $g\in\operatorname{Isom}(h)$,
+$$\Theta_N(h,gL,n,(g\gamma_1,\dots,g\gamma_n),M)=\Theta_N(h,L,n,(\gamma_1,\dots,\gamma_n),M).$$
+6. For every $1\times 1$ complex matrix $M=(m_{11})$,
+$$\Theta_N(h,L,1,(\gamma),M)=\Theta_L(h,L,\gamma,m_{11}).$$
+
+This is a proposition, not a proved theorem in the module.
+
+<!-- lean: Formalism.HermitianLatticesTheory.ThetaSummable -->
+**Definition 8 (Theta summability).** Let $K$ be a number field with a star-ring structure, let $V$ be a finite-dimensional $K$-vector space equipped with an $\mathcal O_K$-module structure compatible with the $K$-scalar action, and let $h$ be a Hermitian symmetric sesquilinear form on $V$. Assume $h$ is positive definite in the sense that
+$$\operatorname{Tr}_{K/\mathbb Q}(h(\xi,\xi))>0$$
+for every nonzero $\xi\in V$. An $\mathcal O_K$-submodule $L\subseteq V$ is called an $\mathcal O_K$-lattice (or full lattice over $\mathcal O_K$) if $L$ is finitely generated as an $\mathcal O_K$-module and its $K$-linear span is all of $V$. The theta summability proposition asserts that for every such $h$, every $\mathcal O_K$-lattice $L\subseteq V$, every $\gamma\in V$, and every $z\in\mathbb C$ with $0<\Im z$, the family
+$$\left(\exp\left(\pi i z\,\operatorname{Tr}_{K/\mathbb Q}\bigl(h(\gamma+x,\gamma+x)\bigr)\right)\right)_{x\in L}$$
+is summable in $\mathbb C$. This is a proposition, not a proved theorem in the module.
+
+<!-- lean: Formalism.HermitianLatticesTheory.ThetaSEuclid -->
+**Definition 9 (Euclidean theta transformation).** Let $W$ be a finite-dimensional real inner product space, equipped with its Borel structure. Let $\Lambda\subseteq W$ be a discrete full $\mathbb Z$-lattice in $W$; explicitly, $\Lambda$ is a $\mathbb Z$-submodule with discrete subspace topology whose $\mathbb R$-linear span is all of $W$. Let
+$$\Lambda^\vee=\{y\in W:\langle y,x\rangle\in\mathbb Z\text{ for all }x\in\Lambda\}$$
+be its dual lattice, and let $\operatorname{covol}(\Lambda)$ be the volume of a fundamental domain for $\Lambda$. The Euclidean theta transformation proposition asserts that for every $\eta\in W$ and every $s\in\mathbb C$ with $0<\Im s$, if $d=\dim_{\mathbb R}W$, then
+$$\Theta_E(\Lambda,\eta,-s^{-1})=
+\frac{(-is)^{d/2}}{\operatorname{covol}(\Lambda)}
+\sum_{\mu\in\Lambda^\vee}
+\exp\left(2\pi i\langle\eta,\mu\rangle\right)
+\exp\left(\pi i s\lVert\mu\rVert^2\right).$$
+Here $\operatorname{covol}(\Lambda)$ is regarded as a complex number, and the power is the complex power. This is a proposition, not a proved theorem in the module.

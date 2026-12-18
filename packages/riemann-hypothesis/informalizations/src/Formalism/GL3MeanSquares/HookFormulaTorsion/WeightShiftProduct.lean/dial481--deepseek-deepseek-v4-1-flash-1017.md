@@ -1,261 +1,166 @@
 ---
 module: "src/Formalism/GL3MeanSquares/HookFormulaTorsion/WeightShiftProduct.lean"
-declarations: ["Formalism.HermitianLattices.GenusMassVolumes.weight_shift_product", "Formalism.HermitianLattices.GenusMassVolumes.cumulant_expansion", "Formalism.HermitianLattices.GenusMassVolumes.rank_formula", "Formalism.HermitianLattices.GenusMassVolumes.weighted_sum_eq_quadratic_form"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "60741cbb6e75d071da082dc15911e96998bd8f3a633606ed4385007ff59a469d", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 4, "undecided": 0, "verified": 4, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module works in the namespace `Formalism.HermitianLattices.GenusMassVolumes` and opens the finite-set and measure-theory namespaces. It introduces no ambient variables, no global hypotheses, and no new definitions, structures, classes, or instances. The four listed declarations are all theorems with no explicit parameters; each theorem’s type is one of the named propositions from the reference material. There is no `noncomputable` definition in the module. In the reference proposition used by D2, the finite index type is required to lie in `Type` (universe 0); the other listed statements use only finite ordinal index types and complex matrices.
+This module proves four quantitative facts: an opposite-sign difference identity for a discrete “rho” statistic, a cumulant lower bound for bounded centered real variables, a rank bound for complex matrices supported only across two sign classes, and a telescoping identity expressing a weighted sum of projection-tail energies as a quadratic form over opposite-sign entries. The central tools are elementary counting and telescoping, Taylor’s theorem with remainder, projection decomposition and rank subadditivity, and a double-sum interchange. No external sources are cited in the module.
 
-## D1. `Formalism.HermitianLattices.GenusMassVolumes.weight_shift_product`
+<!-- lean: Formalism.HermitianLattices.GenusMassVolumes.weight_shift_product -->
+**Theorem 1 (Opposite-sign rho difference identity).** Let \(n\) be a natural number and let \(I=\{0,1,\dots,n-1\}\) with its usual order. Let \(\sigma:I\to\{+1,-1\}\). For \(x\in I\), put
+\[
+R_x=\#\{z\in I: x<z,\ \sigma(z)\ne\sigma(x)\},\qquad
+L_x=\#\{z\in I: z<x,\ \sigma(z)\ne\sigma(x)\},
+\]
+and define
+\[
+\rho(x)=\frac{R_x-L_x}{2}.
+\]
+If \(x<y\) and \(\sigma(x)=\sigma(y)\), then
+\[
+\rho(x)-\rho(y)=\#\{z\in I: x<z<y,\ \sigma(z)\ne\sigma(x)\}.
+\]
 
-**Statement.** The theorem has conclusion exactly the proposition `Formalism.HermitianLattices.GenusMassVolumes.OppositeSignRhoDifferenceEqCard`. Thus it proves the statement described by that proposition, with no additional hypotheses beyond the quantifiers and assumptions inside that proposition.
+Proof. Let \(M\) be the cardinality of the opposite-sign elements strictly between \(x\) and \(y\). Since \(x<y\) and \(\sigma(x)=\sigma(y)\), the opposite-sign elements to the right of \(x\) are exactly the \(M\) middle elements together with the opposite-sign elements to the right of \(y\). Hence \(R_x=M+R_y\). Similarly, the opposite-sign elements to the left of \(y\) are exactly the \(M\) middle elements together with those to the left of \(x\), so \(L_y=L_x+M\). Therefore
+\[
+2(\rho(x)-\rho(y))=(R_x-L_x)-(R_y-L_y)=2M.
+\]
+The disjointness of the three regions and the same-sign condition at \(x\) and \(y\) justify the cardinality additions.
 
-**Proof.** The proof fixes $N$, a two-valued sign function $sg$ on the standard $N$-element index set, the associated function $\rho$, and indices $a<b$ with $sg(a)=sg(b)$. Let
-
-$$
-S_a^+=\{c\mid a<c,\ sg(c)\ne sg(a)\},\qquad
-S_a^-=\{c\mid c<a,\ sg(c)\ne sg(a)\}.
-$$
-
-First it proves the cardinality identity
-
-$$
-|S_a^+|
-=
-|\{e\mid a<e<b,\ sg(e)\ne sg(a)\}|
-+
-|\{c\mid b<c,\ sg(c)\ne sg(b)\}|.
-$$
-
-This is obtained by showing that $S_a^+$ is the disjoint union of the two sets on the right. The only point needing the assumption $sg(a)=sg(b)$ is the exclusion of $c=b$, where opposite-sign membership would contradict equality of signs.
-
-Second it proves
-
-$$
-|\{c\mid c<b,\ sg(c)\ne sg(b)\}|
-=
-|\{e\mid a<e<b,\ sg(e)\ne sg(a)\}|
-+
-|S_a^-|.
-$$
-
-Again this is a disjoint-union cardinality identity, splitting $\{c\mid c<b,\ sg(c)\ne sg(b)\}$ according as $c<a$, $c=a$, or $a<c<b$, and using $sg(a)=sg(b)$ to exclude $c=a$.
-
-Finally, substituting these two identities into
-
-$$
-\rho(a)-\rho(b)
-=
-\frac{|S_a^+|-|S_a^-|}{2}
--
-\frac{|\{c\mid b<c,\ sg(c)\ne sg(b)\}|-|\{c\mid c<b,\ sg(c)\ne sg(b)\}|}{2},
-$$
-
-the two “outside” cardinalities cancel, leaving exactly
-
-$$
-|\{e\mid a<e<b,\ sg(e)\ne sg(a)\}|.
-$$
-
-The last step is arithmetic simplification.
-
-## D2. `Formalism.HermitianLattices.GenusMassVolumes.cumulant_expansion`
-
-**Statement.** The theorem has conclusion exactly the proposition `Formalism.HermitianLattices.GenusMassVolumes.CumulantLowerBound`. Thus it proves the inequality stated there, with no additional hypotheses beyond the finite index type, the probability weights, the centering condition, and the bound on the variables appearing in that proposition.
-
-**Proof.** The proof first establishes a private real-variable estimate: if $\varepsilon\le 1$ and $|y|\le \varepsilon$, then
-
-$$
-1+y+\frac{y^2}{2}\left(1-\frac{4\varepsilon}{9}\right)\le e^y.
-$$
-
-It obtains this from the Taylor estimate for $\exp$ at order $3$,
-
-$$
-\left|e^y-\left(1+y+\frac{y^2}{2}\right)\right|
-\le \frac{2}{9}|y|^3,
-$$
-
-together with $|y|^3\le \varepsilon y^2$, which follows from $|y|\le\varepsilon$.
-
-Now let the finite index set, weights $P_j\ge0$, centered variables $y_j$, and $\varepsilon$ be as in the proposition, so $\sum_j P_j=1$, $\sum_j P_jy_j=0$, $0\le\varepsilon\le1$, and $|y_j|\le\varepsilon$. Define
-
-$$
-V=\sum_j P_jy_j^2.
-$$
-
-Then $V\ge0$. Also, since $y_j^2\le\varepsilon^2$ for every $j$, one has $V\le\varepsilon^2$. Put
-
-$$
-z=\frac{V}{2}\left(1-\frac{4\varepsilon}{9}\right).
-$$
-
-Because $0\le\varepsilon\le1$, this gives $z\ge0$. Summing the private pointwise inequality with weights $P_j$, and using $\sum P_j=1$ and $\sum P_jy_j=0$, gives
-
-$$
-1+z
-=
-\sum_j P_j\left(1+y_j+\frac{y_j^2}{2}\left(1-\frac{4\varepsilon}{9}\right)\right)
+<!-- lean: Formalism.HermitianLattices.GenusMassVolumes.cumulant_expansion -->
+**Theorem 2 (Cumulant lower bound).** Let \(J\) be a finite set. Let \(p_j\ge 0\) for all \(j\in J\), with \(\sum_{j\in J}p_j=1\). Let \(u_j\in\mathbb R\) satisfy \(\sum_{j\in J}p_j u_j=0\). Let \(0\le\delta\le 1\), and suppose \(\lvert u_j\rvert\le\delta\) for every \(j\in J\). Then
+\[
+\frac12\left(\sum_{j\in J}p_j u_j^2\right)(1-\delta)
 \le
-\sum_j P_j e^{y_j}.
-$$
+\log\left(\sum_{j\in J}p_j e^{u_j}\right).
+\]
 
-Taking logarithms yields
-
-$$
-\log(1+z)\le \log\!\left(\sum_j P_j e^{y_j}\right).
-$$
-
-The proof then compares $z$ with $\varepsilon$. Since $z\le V/2$ and $V\le\varepsilon^2\le\varepsilon$, one has $z\le\varepsilon/2$. It uses the elementary lower bound
-
-$$
-1-\frac{1}{1+z}\le \log(1+z)
-$$
-
-for $1+z>0$, and the inequality
-
-$$
-z(1-z)\le 1-\frac{1}{1+z},
-$$
-
-which follows by multiplying through by $1+z>0$ and using $z\ge0$. It also proves
-
-$$
-\frac{V}{2}(1-\varepsilon)\le z(1-z)
-$$
-
-by combining $z\le\varepsilon/2$, $z\ge0$, and the definition of $z$. Chaining these inequalities gives
-
-$$
-\frac{V}{2}(1-\varepsilon)
-\le z(1-z)
-\le 1-\frac{1}{1+z}
-\le \log(1+z)
-\le \log\!\left(\sum_j P_j e^{y_j}\right),
-$$
-
-which is exactly the required lower bound.
-
-## D3. `Formalism.HermitianLattices.GenusMassVolumes.rank_formula`
-
-**Statement.** The theorem has conclusion exactly the proposition `Formalism.HermitianLattices.GenusMassVolumes.RankLeTwiceMin`. Thus it proves the stated rank bound for a complex matrix whose entries vanish between equal signs, with no additional hypotheses beyond those in that proposition.
-
-**Proof.** The proof first uses a private rank inequality for complex square matrices $A,B$ of the same finite size:
-
-$$
-\operatorname{rank}(A+B)\le \operatorname{rank}(A)+\operatorname{rank}(B).
-$$
-
-This is proved by identifying matrix rank with the dimension of the image of the associated linear map, using that the image of $A+B$ is contained in the sum of the images of $A$ and $B$, and then applying the dimension bound for sums of subspaces.
-
-For the main argument, fix $N$, a sign function $sg$, and a complex $N\times N$ matrix $X$ satisfying $X_{ab}=0$ whenever $sg(a)=sg(b)$. Define diagonal matrices $D_+$ and $D_-$, where $D_+$ has entry $1$ at positions of sign true and $0$ elsewhere, and $D_-$ has entry $1$ at positions of sign false and $0$ elsewhere. Then
-
-$$
-\operatorname{rank}(D_+)=|\{a\mid sg(a)=\text{true}\}|,
+Proof. Set
+\[
+U=\sum_{j\in J}p_j u_j^2.
+\]
+Because \(p_j\ge0\) and \(\lvert u_j\rvert\le\delta\), we have \(U\ge0\) and \(U\le\delta^2\). Taylor’s theorem with remainder for the exponential gives, for every real \(u\) with \(\lvert u\rvert\le1\),
+\[
+\left\lvert e^u-\left(1+u+\frac{u^2}{2}\right)\right\rvert\le\frac{2}{9}\lvert u\rvert^3.
+\]
+Since \(\lvert u_j\rvert\le\delta\le1\), this implies
+\[
+e^{u_j}\ge 1+u_j+\frac{u_j^2}{2}\left(1-\frac{4\delta}{9}\right),
+\]
+where we used \(\lvert u_j\rvert^3\le\delta u_j^2\). Multiplying by \(p_j\ge0\), summing over \(j\), and using \(\sum p_j=1\) and \(\sum p_j u_j=0\), we obtain
+\[
+\sum_{j\in J}p_j e^{u_j}\ge 1+\eta,
 \qquad
-\operatorname{rank}(D_-)=|\{a\mid sg(a)=\text{false}\}|.
-$$
+\eta=\frac{U}{2}\left(1-\frac{4\delta}{9}\right).
+\]
+Here \(\eta\ge0\) because \(0\le\delta\le1\) and \(U\ge0\). Let \(S=\sum_{j\in J}p_j e^{u_j}\). Since \(S\ge1+\eta>0\),
+\[
+\log S\ge \log(1+\eta).
+\]
+The elementary inequality
+\[
+\log(1+\eta)\ge 1-\frac{1}{1+\eta}\ge \eta(1-\eta)
+\]
+holds for \(\eta\ge0\), so \(\log S\ge\eta(1-\eta)\). Also \(U\le\delta^2\) and \(0\le\delta\le1\) give \(\eta\le\delta/2\). Hence
+\[
+\eta(1-\eta)\ge \eta\left(1-\frac{\delta}{2}\right)
+\ge \frac{U}{2}(1-\delta),
+\]
+where the last inequality is a direct expansion using \(\delta\ge0\) and \(U\ge0\). Combining the inequalities yields the stated bound.
 
-The vanishing condition on $X$ implies
+<!-- lean: Formalism.HermitianLattices.GenusMassVolumes.rank_formula -->
+**Theorem 3 (Rank bound for sign-block matrices).** Let \(m\) be a natural number, let \(K=\{0,1,\dots,m-1\}\), and let \(\tau:K\to\{+1,-1\}\). Let \(A\) be a complex \(m\times m\) matrix. Suppose that
+\[
+A_{rs}=0\qquad\text{whenever }\tau(r)=\tau(s).
+\]
+Then
+\[
+\operatorname{rank} A\le 2\min\left(\#\tau^{-1}(+1),\#\tau^{-1}(-1)\right).
+\]
 
-$$
-X=D_+XD_-+D_-XD_+.
-$$
-
-Indeed, entries between equal signs are zero by hypothesis, while an entry from a true row to a false column is selected by the first summand, and an entry from a false row to a true column is selected by the second.
-
-Each product $D_+XD_-$ and $D_-XD_+$ has rank at most both $\operatorname{rank}(D_+)$ and $\operatorname{rank}(D_-)$, because multiplication on either side cannot increase rank. Hence each has rank at most
-
-$$
-\min\{\operatorname{rank}(D_+),\operatorname{rank}(D_-)\}.
-$$
-
-Applying the private rank inequality for the sum of these two matrices gives
-
-$$
-\operatorname{rank}(X)
+Proof. Let \(E_+\) and \(E_-\) be the diagonal matrices whose diagonal entries are \(1\) on the \(+1\)-positions and \(-1\)-positions respectively, and \(0\) elsewhere. The support hypothesis gives
+\[
+A=E_+ A E_-+E_- A E_+.
+\]
+Indeed, if \(r\) and \(s\) have the same sign, both terms vanish; if \(r\) has sign \(+1\) and \(s\) has sign \(-1\), the first term contributes \(A_{rs}\); if \(r\) has sign \(-1\) and \(s\) has sign \(+1\), the second term contributes \(A_{rs}\). By subadditivity of rank,
+\[
+\operatorname{rank} A
 \le
-2\min\{|\{a\mid sg(a)=\text{true}\}|,\ |\{a\mid sg(a)=\text{false}\}|\},
-$$
+\operatorname{rank}(E_+ A E_-)
++
+\operatorname{rank}(E_- A E_+).
+\]
+For any matrices \(C,D\), one has \(\operatorname{rank}(CD)\le\min(\operatorname{rank}C,\operatorname{rank}D)\). Therefore
+\[
+\operatorname{rank}(E_+ A E_-)\le\min(\operatorname{rank}E_+,\operatorname{rank}E_-),
+\]
+and likewise for \(E_- A E_+\). The ranks of \(E_+\) and \(E_-\) are exactly the cardinalities of the corresponding sign classes, so the desired bound follows.
 
-as required.
+<!-- lean: Formalism.HermitianLattices.GenusMassVolumes.weighted_sum_eq_quadratic_form -->
+**Theorem 4 (Weighted sum equals a quadratic form).** Let \(q\) be a natural number, let \(H=\{0,1,\dots,q-1\}\), let \(\mu_0,\dots,\mu_{q-1}\in\mathbb R\), and let \(\theta:H\to\{+1,-1\}\). Let \(B\) be a complex \(q\times q\) matrix satisfying
+\[
+B_{ab}=0\qquad\text{whenever }\theta(a)=\theta(b).
+\]
+For \(k=0,1,\dots,q\), let \(Q_k\) be the diagonal matrix with \((Q_k)_{aa}=1\) if \(a<k\) and \(0\) otherwise, and put
+\[
+W_k=\sum_{a,b\in H}\left\lvert ((\mathrm{Id}-Q_k)BQ_k)_{ab}\right\rvert^2,
+\]
+where \(\mathrm{Id}\) is the identity matrix. Then
+\[
+\sum_{i=0}^{q-1}
+\begin{cases}
+(\mu_i-\mu_{i+1}+1)W_{i+1}, & i+1<q,\\
+0, & i+1\ge q,
+\end{cases}
+=
+\sum_{a\in H}
+\sum_{\substack{b\in H\\ b<a,\ \theta(b)\ne\theta(a)}}
+\bigl(\mu_b-\mu_a+(a-b)\bigr)\lvert B_{ab}\rvert^2.
+\]
 
-## D4. `Formalism.HermitianLattices.GenusMassVolumes.weighted_sum_eq_quadratic_form`
-
-**Statement.** The theorem has conclusion exactly the proposition `Formalism.HermitianLattices.GenusMassVolumes.WeightedSumEqQuadraticForm`. Thus it proves the stated equality between the weighted sum of the quantities $V_i$ and the filtered quadratic-form expression, with no additional hypotheses beyond those in that proposition.
-
-**Proof.** The proof fixes $N$, real numbers $\lambda_i$, a sign function $sg$, and a complex $N\times N$ matrix $X$ satisfying $X_{ab}=0$ whenever $sg(a)=sg(b)$. For each natural $i$, let $P_i$ be the diagonal matrix whose diagonal entry at $a$ is $1$ if $a<i$ and $0$ otherwise, and define
-
-$$
-V_i=\sum_{a,b}\left\|\bigl((1-P_i)XP_i\bigr)_{ab}\right\|^2.
-$$
-
-The proof first computes the entries of $(1-P_i)XP_i$: they are
-
-$$
-\bigl((1-P_i)XP_i\bigr)_{ab}
+Proof. For each \(k\), the entry formula is
+\[
+((\mathrm{Id}-Q_k)BQ_k)_{ab}
 =
 \begin{cases}
-X_{ab},& i\le a\text{ and }b<i,\\
-0,&\text{otherwise}.
+B_{ab}, & k\le a\ \text{and}\ b<k,\\
+0, & \text{otherwise}.
 \end{cases}
-$$
-
-Consequently,
-
-$$
-V_i=\sum_{a,b} \mathbf 1_{\,i\le a\text{ and }b<i}\,\|X_{ab}\|^2.
-$$
-
-Next the proof introduces a function $L$ on natural numbers by setting $L(n)=\lambda_n$ when $n<N$, and $L(n)=0$ otherwise. Thus $L(a)=\lambda_a$ for every index $a$. For each $i$ with $i+1<N$, the term
-
-$$
-(\lambda_i-\lambda_{i+1}+1)V_{i+1}
-$$
-
-is rewritten as
-
-$$
-\sum_{a,b}
-\mathbf 1_{\,i\in [b,a)}
-\bigl(L(i)-L(i+1)+1\bigr)\|X_{ab}\|^2,
-$$
-
-where $[b,a)$ means the natural interval $b\le i<a$. If $i+1\ge N$, the left-hand term is zero, and also the interval contribution is empty because every $a<N$. Summing over $i$ and interchanging the finite sums reduces the left side to a double sum over $a,b$, with inner sum
-
-$$
-\sum_{i=b}^{a-1}\bigl(L(i)-L(i+1)+1\bigr)
-$$
-
-over the natural interval $[b,a)$, interpreted as empty when $b\ge a$.
-
-The proof establishes the telescoping identity, for $b\le a$,
-
-$$
-\sum_{i=b}^{a-1}\bigl(L(i)-L(i+1)+1\bigr)
+\]
+Hence
+\[
+W_k=\sum_{a=k}^{q-1}\sum_{b=0}^{k-1}\lvert B_{ab}\rvert^2,
+\]
+with the convention that the sum is zero when \(k=0\) or \(k=q\). The condition \(i+1<q\) in the left-hand sum restricts \(k=i+1\) to \(1,\dots,q-1\). Writing
+\[
+d_k=\mu_{k-1}-\mu_k+1,
+\]
+we therefore have
+\[
+\text{left-hand side}
 =
-L(b)-L(a)+(a-b),
-$$
-
-by induction on $a\ge b$. Therefore, for $b<a$, the coefficient becomes
-
-$$
-\lambda_b-\lambda_a+(a-b),
-$$
-
-and for $b\ge a$ the contribution is zero. Finally, if $sg(a)=sg(b)$, the hypothesis on $X$ gives $X_{ab}=0$, so all same-sign terms vanish. The remaining terms are exactly those with $b<a$ and $sg(a)\ne sg(b)$, yielding
-
-$$
-\sum_{a}\sum_{\substack{b<a\\ sg(a)\ne sg(b)}}
-\bigl(\lambda_b-\lambda_a+(a-b)\bigr)\|X_{ab}\|^2,
-$$
-
-which is the right-hand side required by `Formalism.HermitianLattices.GenusMassVolumes.WeightedSumEqQuadraticForm`.
+\sum_{k=1}^{q-1} d_k W_k
+=
+\sum_{a,b\in H}\lvert B_{ab}\rvert^2
+\sum_{\substack{1\le k\le q-1\\ b<k\le a}} d_k.
+\]
+For \(b\ge a\) the inner sum is empty. For \(b<a\), it telescopes:
+\[
+\sum_{k=b+1}^{a} d_k
+=
+\sum_{k=b+1}^{a}(\mu_{k-1}-\mu_k+1)
+=
+\mu_b-\mu_a+(a-b).
+\]
+Thus the left-hand side equals
+\[
+\sum_{a,b\in H}\bigl(\mu_b-\mu_a+(a-b)\bigr)\lvert B_{ab}\rvert^2
+\]
+with the coefficient understood to be zero when \(b\ge a\). If \(b<a\) and \(\theta(a)=\theta(b)\), then \(B_{ab}=0\) by the support hypothesis, so those terms contribute nothing. Therefore only the pairs with \(b<a\) and \(\theta(b)\ne\theta(a)\) remain, giving exactly the stated right-hand side.

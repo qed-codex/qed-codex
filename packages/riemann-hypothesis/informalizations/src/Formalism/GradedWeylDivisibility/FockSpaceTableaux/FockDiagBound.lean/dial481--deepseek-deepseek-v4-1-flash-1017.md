@@ -1,270 +1,135 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/FockSpaceTableaux/FockDiagBound.lean"
-declarations: ["Formalism.GradedWeylDivisibility.ldiag_rowAct_diag_eq", "Formalism.GradedWeylDivisibility.ldiag_aeval_monomial", "Formalism.GradedWeylDivisibility.ldiag_coeff_rowAct_diag", "Formalism.GradedWeylDivisibility.ldiag_term", "Formalism.GradedWeylDivisibility.ldiag_term0", "Formalism.GradedWeylDivisibility.fockDiagBound_of"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "90a87cc09060cb535230d24c803bf63b0288a851a998765b9004e79dd58b0f63", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 7, "undecided": 0, "verified": 6, "wrong": 1}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The file lies in a `noncomputable section`. It opens `MvPolynomial` and `Finset`, and works in the namespace `Formalism.GradedWeylDivisibility`. It opens `Formalism.REAL` only for the name `fockF`. There are no ambient variables or typeclass assumptions declared once for all; every declaration introduces its own natural numbers and functions. All index sets are finite types of the form `Fin r`, `Fin n`, or products of them. The coefficient field is $\mathbb C$, and real parameters are $\mathbb R$. All types used are small (`Type`); there are no universe-polymorphic parameters. In the statements, $C$ denotes the constant polynomial, $X$ a polynomial variable, $\operatorname{monomial}(u,c)$ the monomial with exponent vector $u$ and coefficient $c$, $\operatorname{coeff}_m$ the coefficient of exponent $m$, and `star` complex conjugation. The functions `rowAct`, `rowDeg`, `fockF`, `DomPow`, and `FockDiagBound` are as supplied in the reference material and are not redefined here.
+The main result is that the product-dominance property for nonincreasing nonnegative real sequences implies a Fock-space diagonal bound for the row action of diagonal matrices on complex polynomials. The central idea is that a diagonal row action rescales each monomial by a product of row weights; the Fock pairing then decomposes along monomials, so the desired bound reduces termwise to the product-dominance inequality.
 
-D1. `Formalism.GradedWeylDivisibility.ldiag_rowAct_diag_eq`
+Let $r,n$ be natural numbers, and write variables as $x_{a,s}$ with $a\in\{0,\dots,r-1\}$ and $s\in\{0,\dots,n-1\}$. For a matrix $G=(G_{a,b})$, the row action $\rho_G$ is the $\mathbb C$-algebra endomorphism of $\mathbb C[x_{a,s}]$ determined by
+$$ \rho_G(x_{a,s})=\sum_{b=0}^{r-1} G_{a,b}x_{b,s}. $$
+For an exponent vector $m=(m_{a,s})$ with finite support, put $X^m=\prod_{a,s}x_{a,s}^{m_{a,s}}$ and define the row degree
+$$ d_m(a)=\sum_s m_{a,s}. $$
+For a vector $v=(v_a)$ of scalars, set
+$$ W_m(v)=\prod_a v_a^{d_m(a)}. $$
+Also let $[X^m]f$ denote the coefficient of $X^m$ in a polynomial $f$.
 
-Let $r,n\in\mathbb N$ and $t:\operatorname{Fin} r\to\mathbb C$. Consider the $\mathbb C$-algebra of polynomials in variables indexed by $\operatorname{Fin} r\times \operatorname{Fin} n$. Then the $\mathbb C$-algebra endomorphism
+<!-- lean: Formalism.GradedWeylDivisibility.ldiag_rowAct_diag_eq -->
+**Lemma 1 (Diagonal row action).** Let $\tau=(\tau_a)$ be a complex vector. The row action of the diagonal matrix $\operatorname{diag}(\tau)$ is the substitution endomorphism sending $x_{a,s}$ to $\tau_a x_{a,s}$; equivalently,
+$$ \rho_{\operatorname{diag}(\tau)}(x_{a,s})=\tau_a x_{a,s}. $$
+Indeed, in the defining sum $\sum_b G_{a,b}x_{b,s}$ for $G=\operatorname{diag}(\tau)$, all terms with $b\neq a$ vanish and the remaining term is $\tau_a x_{a,s}$.
 
-$$
-\operatorname{rowAct}_{\mathbb C}(\operatorname{diag}(t))
-$$
+<!-- lean: Formalism.GradedWeylDivisibility.ldiag_prod_rowDeg -->
+**Lemma 2 (Grouping row exponents).** For every complex vector $\tau=(\tau_a)$ and every exponent vector $u$,
+$$ \prod_{a,s}\tau_a^{u_{a,s}}=\prod_a \tau_a^{d_u(a)}. $$
+Grouping the product first by the row index $a$ gives
+$$ \prod_{a,s}\tau_a^{u_{a,s}}
+=\prod_a\left(\prod_s \tau_a^{u_{a,s}}\right)
+=\prod_a \tau_a^{\sum_s u_{a,s}}
+=\prod_a \tau_a^{d_u(a)}. $$
 
-is equal to the algebra endomorphism determined by sending each variable $X_{(a,s)}$ to $C(t_a)X_{(a,s)}$. Equivalently,
+<!-- lean: Formalism.GradedWeylDivisibility.ldiag_aeval_monomial -->
+**Lemma 3 (Diagonal action on monomials).** For every complex vector $\tau=(\tau_a)$, every exponent vector $u$, and every scalar $c\in\mathbb C$,
+$$ \rho_{\operatorname{diag}(\tau)}(cX^u)=c\,W_u(\tau)X^u. $$
+Indeed, by Lemma 1 the substitution sends $x_{a,s}$ to $\tau_a x_{a,s}$, hence
+$$ \rho_{\operatorname{diag}(\tau)}(cX^u)
+=c\prod_{a,s}(\tau_a x_{a,s})^{u_{a,s}}
+=c\left(\prod_{a,s}\tau_a^{u_{a,s}}\right)X^u.
+ $$
+Lemma 2 identifies the scalar factor as $W_u(\tau)$.
 
-$$
-\operatorname{rowAct}_{\mathbb C}(\operatorname{diag}(t))
-=
-\operatorname{aeval}\bigl(v\mapsto C(t_{v_1})X_v\bigr),
-$$
+<!-- lean: Formalism.GradedWeylDivisibility.ldiag_coeff_rowAct_diag -->
+**Lemma 4 (Coefficient scaling).** For every complex vector $\tau=(\tau_a)$, every polynomial $f$, and every exponent vector $m$,
+$$ [X^m]\rho_{\operatorname{diag}(\tau)}(f)=W_m(\tau)\,[X^m]f. $$
+It suffices to check this on monomials. If $f=cX^u$, Lemma 3 gives $\rho_{\operatorname{diag}(\tau)}(f)=cW_u(\tau)X^u$. Thus the coefficient of $X^m$ is $cW_m(\tau)$ when $u=m$ and is $0$ otherwise; this is exactly $W_m(\tau)$ times the coefficient of $X^m$ in $cX^u$. The general case follows by linearity of both the row action and coefficient extraction.
 
-where $v=(v_1,v_2)\in \operatorname{Fin} r\times \operatorname{Fin} n$, and the equality is an equality of $\mathbb C$-algebra endomorphisms of $\mathbb C[X_{(a,s)}]$.
+<!-- lean: Formalism.GradedWeylDivisibility.ldiag_term -->
+**Lemma 5 (Conjugate-product identity).** For $z\in\mathbb C$, $w\in\mathbb R$, and $N\in\mathbb N$, identifying $w$ and $N$ with their images in $\mathbb C$,
+$$ z w\,\overline{z w}\,N=\bigl(|z|^2w^2N\bigr). $$
+Write $z=x+iy$ with $x,y\in\mathbb R$. Since $w$ is real,
+$$ z w\,\overline{z w}\,N=(x+iy)w(x-iy)wN=(x^2+y^2)w^2N=|z|^2w^2N. $$
 
-Proof: Unfold `rowAct`, whose variable image is
+<!-- lean: Formalism.GradedWeylDivisibility.ldiag_term0 -->
+**Lemma 6 (Conjugate-product identity without real factor).** For $z\in\mathbb C$ and $N\in\mathbb N$,
+$$ z\overline z\,N=\bigl(|z|^2N\bigr). $$
+This is the case $w=1$ of the same computation, or directly $z\overline z=|z|^2$.
 
-$$
-v\mapsto \sum_{b:\operatorname{Fin} r} C(g_{v_1,b})X_{(b,v_2)}.
-$$
+We now recall the two properties appearing in the main theorem. The product-dominance property says: for every $r$, every nonincreasing nonnegative real vector $t=(t_0,\dots,t_{r-1})$, and all exponent vectors $\mu,\lambda\in\mathbb N^r$, if for every $k$
+$$ \sum_{a<k}\mu_a\le \sum_{a<k}\lambda_a $$
+and if the total sums are equal, $\sum_a\mu_a=\sum_a\lambda_a$, then
+$$ \prod_a t_a^{\mu_a}\le \prod_a t_a^{\lambda_a}. $$
 
-For the diagonal matrix $g=\operatorname{diag}(t)$, only the term $b=v_1$ survives. The proof uses `Finset.sum_eq_single` at $b=v_1$: the diagonal entry gives $g_{v_1,v_1}=t_{v_1}$, and all off-diagonal entries vanish by `Matrix.diagonal_apply_ne`. Thus the variable image is $v\mapsto C(t_{v_1})X_v$, proving the equality of algebra homomorphisms.
-
-D2. `Formalism.GradedWeylDivisibility.ldiag_prod_rowDeg`
-
-Let $r,n\in\mathbb N$, let $t:\operatorname{Fin} r\to\mathbb C$, and let $u:\operatorname{Fin} r\times \operatorname{Fin} n\to_0\mathbb N$ be a finitely supported exponent vector. Then
-
-$$
-\prod_{v\in\operatorname{supp}(u)} t_{v_1}^{\,u(v)}
-=
-\prod_{a:\operatorname{Fin} r} t_a^{\operatorname{rowDeg}(u,a)}.
-$$
-
-In the left side, the product is the Finsupp product over the support of $u$, with factor $t_{v_1}^{u(v)}$ at $v$; equivalently it is $\prod_{v:\operatorname{Fin} r\times\operatorname{Fin} n} t_{v_1}^{u(v)}$, since omitted exponents are zero.
-
-Proof: First rewrite the Finsupp product over the finite type $\operatorname{Fin} r\times\operatorname{Fin} n$, using the convention $t_{v_1}^0=1$. Then split the product over the product type by `Fintype.prod_prod_type`:
-
-$$
-\prod_{v=(a,s)} t_a^{u(a,s)}
-=
-\prod_{a:\operatorname{Fin} r}\prod_{s:\operatorname{Fin} n} t_a^{u(a,s)}.
-$$
-
-For each fixed $a$, use `Finset.prod_pow_eq_pow_sum`:
-
-$$
-\prod_{s:\operatorname{Fin} n} t_a^{u(a,s)}
-=
-t_a^{\sum_{s:\operatorname{Fin} n}u(a,s)}.
-$$
-
-The exponent is exactly `rowDeg u a`.
-
-D3. `Formalism.GradedWeylDivisibility.ldiag_aeval_monomial`
-
-Let $r,n\in\mathbb N$, $t:\operatorname{Fin} r\to\mathbb C$, $u:\operatorname{Fin} r\times\operatorname{Fin} n\to_0\mathbb N$, and $c\in\mathbb C$. Let
-
-$$
-\phi(v)=C(t_{v_1})X_v.
-$$
-
-Then
-
-$$
-\operatorname{aeval}(\phi)\bigl(\operatorname{monomial}(u,c)\bigr)
-=
-\operatorname{monomial}\!\left(u,\; c\prod_{a:\operatorname{Fin} r} t_a^{\operatorname{rowDeg}(u,a)}\right).
-$$
-
-Thus evaluating a monomial multiplies its coefficient by the row-weight product and leaves the exponent vector unchanged.
-
-Proof: Use the standard formula `MvPolynomial.aeval_monomial` for evaluating a monomial, write the monomial as a constant times a product of powers of variables, and separate the constant and variable parts. The product of the scalar parts is
-
-$$
-\prod_{v} t_{v_1}^{u(v)}.
-$$
-
-By D2 this equals
-
-$$
-\prod_{a:\operatorname{Fin} r} t_a^{\operatorname{rowDeg}(u,a)}.
-$$
-
-The variable part remains the monomial with exponent $u$. The proof uses `monomial_eq`, `algebraMap_eq`, `C_mul`, distributivity of products and powers, and finally `ring` to rearrange the scalar coefficient.
-
-D4. `Formalism.GradedWeylDivisibility.ldiag_coeff_rowAct_diag`
-
-Let $r,n\in\mathbb N$, $t:\operatorname{Fin} r\to\mathbb C$, $f\in\mathbb C[X_{(a,s)}]$, and $m:\operatorname{Fin} r\times\operatorname{Fin} n\to_0\mathbb N$. Then
-
-$$
-\operatorname{coeff}_m\!\left(\operatorname{rowAct}_{\mathbb C}(\operatorname{diag}(t))(f)\right)
-=
-\operatorname{coeff}_m(f)\cdot
-\prod_{a:\operatorname{Fin} r} t_a^{\operatorname{rowDeg}(m,a)}.
-$$
-
-In particular, applying the diagonal row action multiplies the coefficient of each monomial by a factor depending only on the row degrees of its exponent vector.
-
-Proof: First replace `rowAct` on a diagonal matrix by the explicit `aeval` family from D1. Then prove the coefficient formula by induction on $f$ using `MvPolynomial.induction_on'`, which reduces to monomials and addition.
-
-For a monomial $f=\operatorname{monomial}(u,c)$, use D3:
-
-$$
-\operatorname{aeval}(\phi)(\operatorname{monomial}(u,c))
-=
-\operatorname{monomial}\!\left(u,\; c\prod_a t_a^{\operatorname{rowDeg}(u,a)}\right).
-$$
-
-Now extract the coefficient of $m$. If $m=u$, both sides are $c\prod_a t_a^{\operatorname{rowDeg}(u,a)}$. If $m\ne u$, both coefficients vanish; the right side is $0$ times the product. For the additive step, use additivity of `rowAct` and of coefficient extraction, the two induction hypotheses, and distributivity.
-
-D5. `Formalism.GradedWeylDivisibility.ldiag_term`
-
-For every $z\in\mathbb C$, $w\in\mathbb R$, and $N\in\mathbb N$,
-
-$$
-z\,w\,\overline{z\,w}\,N
-=
-\iota_{\mathbb C}\!\left(\operatorname{normSq}(z)\,w^2\,N\right),
-$$
-
-where $w$ and $N$ are regarded as real numbers on the right, $\iota_{\mathbb C}$ is the real-to-complex coercion, and $\operatorname{normSq}(z)$ is the real number $z\bar z$.
-
-Proof: The proof applies `Complex.ext` to prove equality by comparing real and imaginary parts. It uses that `star` on $\mathbb C$ is the same as `starRingEnd`, then simplifies the real and imaginary parts of multiplication, real casts, natural-number casts, conjugation, and `Complex.normSq`, and finishes both components by `ring`.
-
-D6. `Formalism.GradedWeylDivisibility.ldiag_term0`
-
-For every $z\in\mathbb C$ and $N\in\mathbb N$,
-
-$$
-z\,\bar z\,N
-=
-\iota_{\mathbb C}\!\left(\operatorname{normSq}(z)\,N\right),
-$$
-
-where again $N$ is regarded as a real number on the right and $\bar z$ is the complex conjugate of $z$.
-
-Proof: This is the same calculation as D5 with the real factor $w$ omitted. The proof uses `Complex.ext`, rewrites `star` as `starRingEnd`, simplifies real and imaginary parts of multiplication, casts, conjugation, and `Complex.normSq`, and finishes with `ring`.
-
-D7. `Formalism.GradedWeylDivisibility.fockDiagBound_of`
-
-The theorem states the implication
-
-$$
-\operatorname{DomPow}\longrightarrow \operatorname{FockDiagBound}.
-$$
-
-Thus, given a proof $h$ of `DomPow`, it proves `FockDiagBound`.
-
-Proof: Assume $h:\operatorname{DomPow}$. To prove `FockDiagBound`, let $r,n\in\mathbb N$, $t:\operatorname{Fin} r\to\mathbb R$, and $\lambda:\operatorname{Fin} r\to\mathbb N$. Assume $t_a\ge0$ for all $a$ and that $t$ is antitone. Let $f\in\mathbb C[X_{(a,s)}]$ and assume the two row-degree hypotheses appearing in `FockDiagBound`: for every $m\in\operatorname{supp}(f)$, the prefix sums of `rowDeg m` are bounded by the corresponding prefix sums of $\lambda$, and the total sums of `rowDeg m` and $\lambda$ are equal.
-
-Put
-
-$$
-A=\operatorname{rowAct}_{\mathbb C}\!\left(\operatorname{diag}(t_{\mathbb C})\right)(f),
-\qquad t_{\mathbb C}(a)=(t_a:\mathbb C).
-$$
-
-The goal is
-
-$$
-\Re \operatorname{fockF}(A,A)
-\le
-\left(\prod_{a:\operatorname{Fin} r} t_a^{2\lambda_a}\right)
-\Re \operatorname{fockF}(f,f).
-$$
-
-First, by D4, for every exponent $m$,
-
-$$
-\operatorname{coeff}_m(A)
-=
-\operatorname{coeff}_m(f)\cdot
-\iota_{\mathbb C}(P_m),
+The Fock diagonal bound property says: for every $r,n$, every nonincreasing nonnegative real vector $t=(t_a)$, every $\lambda\in\mathbb N^r$, and every complex polynomial $f$, if every monomial $m$ in the support of $f$ satisfies
+$$ \sum_{a<k}d_m(a)\le \sum_{a<k}\lambda_a
+\quad\text{for all }k,
 \qquad
-P_m=\prod_{a:\operatorname{Fin} r} t_a^{\operatorname{rowDeg}(m,a)}\in\mathbb R.
-$$
-
-Because $t_a\ge0$, each $P_m\ge0$. If $m\notin\operatorname{supp}(f)$, then $\operatorname{coeff}_m(f)=0$, hence $\operatorname{coeff}_m(A)=0$. Therefore
-
-$$
-\operatorname{supp}(A)\subseteq \operatorname{supp}(f).
-$$
-
-Use `Formalism.REAL.fischerInner_eq_sum_of_subset` to rewrite $\operatorname{fockF}(A,A)$ as a sum over $\operatorname{supp}(f)$, using the support containment, and to rewrite $\operatorname{fockF}(f,f)$ as the sum over its own support. For each $m\in\operatorname{supp}(f)$, let
-
-$$
-N_m=\prod_{k\in\operatorname{supp}(m)} (m(k))! \in\mathbb N.
-$$
-
-Substituting the coefficient formula gives, for each $m$,
-
-$$
-\operatorname{coeff}_m(A)\overline{\operatorname{coeff}_m(A)}\,N_m
-=
-\operatorname{normSq}(\operatorname{coeff}_m(f))\,P_m^2\,N_m
-$$
-
-as a real number cast to $\mathbb C$, by D5 applied with $z=\operatorname{coeff}_m(f)$, $w=P_m$, $N=N_m$. Similarly, D6 gives
-
-$$
-\operatorname{coeff}_m(f)\overline{\operatorname{coeff}_m(f)}\,N_m
-=
-\operatorname{normSq}(\operatorname{coeff}_m(f))\,N_m.
-$$
-
-Taking real parts turns both sides into the corresponding real sums.
-
-Next set
-
-$$
-q=\prod_{a:\operatorname{Fin} r} t_a^{\lambda_a}.
-$$
-
-The factor on the right satisfies
-
-$$
-\prod_{a:\operatorname{Fin} r} t_a^{2\lambda_a}
-=
-q^2.
-$$
-
-For each $m\in\operatorname{supp}(f)$, the prefix and total row-degree hypotheses allow the hypothesis $h:\operatorname{DomPow}$ to be applied with $\mu=\operatorname{rowDeg}(m)$ and $\lambda=\lambda$. It yields
-
-$$
-P_m=\prod_a t_a^{\operatorname{rowDeg}(m,a)}
+\sum_a d_m(a)=\sum_a\lambda_a, $$
+then
+$$ \operatorname{Re}\langle \rho_{\operatorname{diag}(t_{\mathbb C})}f,
+ \rho_{\operatorname{diag}(t_{\mathbb C})}f\rangle_{\mathrm F}
 \le
-\prod_a t_a^{\lambda_a}
-=q.
-$$
+\left(\prod_a t_a^{2\lambda_a}\right)
+\operatorname{Re}\langle f,f\rangle_{\mathrm F}, $$
+where $t_{\mathbb C}$ denotes the diagonal vector $t$ viewed in $\mathbb C$, and $\langle f,g\rangle_{\mathrm F}=\sum_{m\in\operatorname{supp}(f)}([X^m]f)\,\overline{[X^m]g}\,\nu(m)$ is the Fock pairing with factorial weight $\nu(m)=\prod_{v\in\operatorname{supp}(m)}m(v)!$. In particular, for any polynomial $R$ and any finite set $T$ containing the support of $R$,
+$$ \langle R,R\rangle_{\mathrm F}
+=\sum_{m\in T}([X^m]R)\,\overline{[X^m]R}\,\nu(m),
+\qquad
+\operatorname{Re}\langle R,R\rangle_{\mathrm F}
+=\sum_{m\in T}|[X^m]R|^2\nu(m). $$
 
-The proof then uses the auxiliary real inequality
+Before the theorem, note the elementary inequality: if $\alpha,E,\gamma,\beta$ are real, $\alpha,E,\gamma\ge0$, and $\gamma\le\beta$, then
+$$ \alpha\gamma^2E\le \beta^2\alpha E. $$
+Indeed, $\gamma^2\le\beta^2$, and multiplying by the nonnegative number $\alpha E$ preserves the inequality.
 
-$$
-c\,p^2\,N\le q^2\,(c\,N)
-$$
+<!-- lean: Formalism.GradedWeylDivisibility.fockDiagBound_of -->
+**Theorem 1 (Product dominance implies Fock diagonal bound).** If the product-dominance property holds, then the Fock diagonal bound property holds.
 
-whenever $c,N,p\in\mathbb R$ are nonnegative and $p\le q$. It is applied with
+Assume the product-dominance property. Let $t=(t_a)$ be nonincreasing and nonnegative, let $\lambda\in\mathbb N^r$, and let $f$ be a complex polynomial satisfying the support conditions. Put
+$$ S=\operatorname{supp}(f),\qquad
+z_m=[X^m]f,\qquad
+P_m=W_m(t)=\prod_a t_a^{d_m(a)},\qquad
+Q=\prod_a t_a^{\lambda_a}, $$
+and let $\phi=\rho_{\operatorname{diag}(t_{\mathbb C})}$.
 
-$$
-c=\operatorname{normSq}(\operatorname{coeff}_m(f)),\qquad
-p=P_m,\qquad
-N=N_m.
-$$
+By Lemma 4,
+$$ [X^m]\phi(f)=P_m z_m. $$
+In particular, if $m\notin S$, then $z_m=0$, hence $[X^m]\phi(f)=0$. Therefore the support of $\phi(f)$ is contained in $S$.
 
-Here $c\ge0$, $N_m\ge0$, and $P_m\ge0$. Therefore each summand of $\Re\operatorname{fockF}(A,A)$ is bounded by the corresponding summand of
+Using the coefficient expansion of the Fock pairing with $T=S$, we get
+$$ \operatorname{Re}\langle \phi(f),\phi(f)\rangle_{\mathrm F}
+=\sum_{m\in S}|[X^m]\phi(f)|^2\nu(m). $$
+For each $m\in S$, Lemma 5 with $z=z_m$, $w=P_m$, and $N=\nu(m)$ gives
+$$ |[X^m]\phi(f)|^2\nu(m)
+=|P_m z_m|^2\nu(m)
+=|z_m|^2P_m^2\nu(m). $$
+Thus
+$$ \operatorname{Re}\langle \phi(f),\phi(f)\rangle_{\mathrm F}
+=\sum_{m\in S}|z_m|^2P_m^2\nu(m). $$
+Similarly, Lemma 6 with $z=z_m$ and $N=\nu(m)$ gives
+$$ \operatorname{Re}\langle f,f\rangle_{\mathrm F}
+=\sum_{m\in S}|z_m|^2\nu(m). $$
 
-$$
-q^2\,\Re\operatorname{fockF}(f,f).
-$$
-
-Finally, factor the constant $q^2$ out of the sum and apply `Finset.sum_le_sum` termwise. This proves the required inequality, hence `FockDiagBound`.
+For $m\in S$, the support hypothesis says that the row-degree vector $d_m$ has prefix sums no larger than those of $\lambda$ and has the same total sum as $\lambda$. Since $t$ is nonnegative and nonincreasing, the product-dominance property applies with $\mu=d_m$ and the given $\lambda$, yielding
+$$ P_m=\prod_a t_a^{d_m(a)}\le \prod_a t_a^{\lambda_a}=Q. $$
+Because $t_a\ge0$, both $P_m$ and $Q$ are nonnegative. Hence $P_m^2\le Q^2$. Since $|z_m|^2\ge0$ and $\nu(m)\ge0$, the elementary inequality gives
+$$ |z_m|^2P_m^2\nu(m)\le |z_m|^2Q^2\nu(m). $$
+Summing over $m\in S$,
+$$ \operatorname{Re}\langle \phi(f),\phi(f)\rangle_{\mathrm F}
+\le Q^2\sum_{m\in S}|z_m|^2\nu(m)
+=Q^2\operatorname{Re}\langle f,f\rangle_{\mathrm F}. $$
+Finally,
+$$ Q^2=\left(\prod_a t_a^{\lambda_a}\right)^2
+=\prod_a t_a^{2\lambda_a}. $$
+Therefore
+$$ \operatorname{Re}\langle \phi(f),\phi(f)\rangle_{\mathrm F}
+\le
+\left(\prod_a t_a^{2\lambda_a}\right)
+\operatorname{Re}\langle f,f\rangle_{\mathrm F}, $$
+which is exactly the Fock diagonal bound.

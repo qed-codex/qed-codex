@@ -1,217 +1,55 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/FockSpaceTableaux/WeylRationalOf.lean"
-declarations: ["Formalism.GradedWeylDivisibility.lclosedeq_weyl_denom", "Formalism.GradedWeylDivisibility.weyl_module_rational"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "4d2b294a194aca4ec26c61d0c81d81d38bbfa9d8502f9620a863ebd127f5e434", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 2, "undecided": 0, "verified": 2, "wrong": 0}
 ---
 
-# Setting
-
-The module lies in the namespace `Formalism.GradedWeylDivisibility`, is inside a `noncomputable section`, and opens `MvPolynomial`. There are no module-level variables or hypotheses. All polynomial rings occurring in the two declarations have variables indexed by $\operatorname{Fin} r \times \operatorname{Fin} n$ and coefficients in either $\mathbb Z$ or $\mathbb Q$. These types are ordinary types, not higher-universe parameters.
-
-Let $\iota$ denote coefficient extension from integer polynomials to rational polynomials along the cast $\mathbb Z\to\mathbb Q$. This map is injective and is used in both theorems. The declarations refer to the previously defined objects `weyl`, `dualWeyl`, `hw`, `applyWord`, `rowDiv`, etc.; their statements are as in the reference material.
-
----
-
-## D1. `Formalism.GradedWeylDivisibility.lclosedeq_weyl_denom`
-
-### Statement
-
-Let $r,n\in\mathbb N$. The parameters $r$ and $n$ are implicit. The explicit parameters, in order, are:
-
-1. $h_n : n\le r$;
-2. $\nu : \operatorname{Fin} n\to\mathbb N$;
-3. $F\in \mathbb Q[x_{i,j}: i\in\operatorname{Fin}r,\ j\in\operatorname{Fin}n]$;
-4. a hypothesis $h_F$ that $F$ belongs to the rational Weyl module $\operatorname{weyl}_{\mathbb Q}(r,n,h_n,\nu)$.
-
-Then there exist $c\in\mathbb Z$ with $c\ne 0$, and an integer polynomial
-
-$$
-u\in \mathbb Z[x_{i,j}: i\in\operatorname{Fin}r,\ j\in\operatorname{Fin}n]
-$$
-
-such that
-
-$$
-u\in \operatorname{weyl}_{\mathbb Z}(r,n,h_n,\nu)
-$$
-
-and
-
-$$
-\iota(u)=c_{\mathbb Q}\cdot F,
-$$
-
-where $c_{\mathbb Q}$ is the image of $c$ in $\mathbb Q$, and the scalar multiplication on the right is the rational scalar multiplication on rational polynomials.
-
-No antitonicity assumption on $\nu$ is required in this theorem.
-
-### Proof
-
-Before this theorem, the module privately proves compatibility facts saying that coefficient extension $\iota:\mathbb Z[x]\to\mathbb Q[x]$ commutes with the operations used in the definition of the Weyl modules. In particular, for integer polynomials:
-
-- extension after `rowGen` equals `rowGen` after extension, with the coefficient map applied to the resulting polynomial coefficient ring;
-- consequently extension after `rowDiv` equals `rowDiv` after extension;
-- extension after `applyWord` equals `applyWord` after extension;
-- extension of the integer highest-weight polynomial $\operatorname{hw}_{\mathbb Z}(h_n,\nu)$ is the rational highest-weight polynomial $\operatorname{hw}_{\mathbb Q}(h_n,\nu)$. This last fact is proved using multiplicativity of the coefficient map, compatibility with determinants, products, and powers.
-
-The theorem is then proved by unfolding the definition of the rational Weyl module as a submodule span. The element $F$ is an element of the rational span of all elements obtained by applying a list of row-division operations to the rational highest-weight vector. The proof uses submodule span induction, with the following cases.
-
-1. **Generator case.** Suppose the element is
-   
-
-$$
-x=\operatorname{applyWord}_{\mathbb Q}(w,\operatorname{hw}_{\mathbb Q}(h_n,\nu))
-$$
-
-   for some list $w$ of triples of row indices and exponents. Choose $c=1$ and
-   
-
-$$
-u=\operatorname{applyWord}_{\mathbb Z}(w,\operatorname{hw}_{\mathbb Z}(h_n,\nu)).
-$$
-
-   Then $u$ lies in the integral Weyl module because it is one of its spanning generators. The private compatibility lemmas give
-   
-
-$$
-\iota(u)=x=1\cdot x.
-$$
-
-2. **Zero case.** Choose $c=1$ and $u=0$. The zero polynomial lies in the integral Weyl module, and its extension is $0$.
-
-3. **Addition case.** Suppose $x$ has a witness $(c,u)$ and $y$ has a witness $(d,v)$, meaning
-   
-
-$$
-\iota(u)=c_{\mathbb Q}\cdot x,\qquad \iota(v)=d_{\mathbb Q}\cdot y.
-$$
-
-   Choose the nonzero integer $cd$ and the integer polynomial
-   
-
-$$
-d\cdot u+c\cdot v.
-$$
-
-   It lies in the integral Weyl module because submodules are closed under integer scalar multiplication and addition. Its extension is computed using additivity and multiplicativity of $\iota$:
-   
-
-$$
-\iota(d\cdot u+c\cdot v)
-   =d_{\mathbb Q}\iota(u)+c_{\mathbb Q}\iota(v)
-   =d_{\mathbb Q}c_{\mathbb Q}x+c_{\mathbb Q}d_{\mathbb Q}y
-   =(cd)_{\mathbb Q}(x+y).
-$$
-
-4. **Rational scalar case.** Suppose $x$ has a witness $(c,u)$ and one multiplies $x$ by a rational number $q$. Write $q=\operatorname{num}(q)/\operatorname{den}(q)$. Choose
-   
-
-$$
-c'=\operatorname{den}(q)\cdot c\in\mathbb Z,
-$$
-
-   which is nonzero, and choose the integer polynomial
-   
-
-$$
-u'=\operatorname{num}(q)\cdot u.
-$$
-
-   It lies in the integral Weyl module by closure under integer scalar multiplication. Using the identity $q\cdot \operatorname{den}(q)=\operatorname{num}(q)$, one checks
-   
-
-$$
-\iota(u')=\operatorname{num}(q)_{\mathbb Q}\iota(u)
-   =\operatorname{num}(q)_{\mathbb Q}c_{\mathbb Q}x
-   =c'_{\mathbb Q}(q x).
-$$
-
-   Thus the required witness is obtained.
-
-This completes the span induction and proves the existence of the nonzero integer multiplier and the integral element.
-
----
-
-## D2. `Formalism.GradedWeylDivisibility.weyl_module_rational`
-
-### Statement
-
-The theorem has no explicit parameters; its declared type is `WeylRationalOf`. Expanding the definitions, it states the following implication.
-
-Assume `WeylEqNablaQ`: for all $r,n\in\mathbb N$, all $h_n:n\le r$, all $\nu:\operatorname{Fin}n\to\mathbb N$, if $\nu$ is antitone, then
-
-$$
-\operatorname{weyl}_{\mathbb Q}(r,n,h_n,\nu)
-=
-\operatorname{dualWeyl}_{\mathbb Q}(r,n,\nu).
-$$
-
-Then `WeylRational` holds: for all $r,n\in\mathbb N$, all $h_n:n\le r$, all $\nu:\operatorname{Fin}n\to\mathbb N$, if $\nu$ is antitone, then for every integer polynomial
-
-$$
-f\in \mathbb Z[x_{i,j}: i\in\operatorname{Fin}r,\ j\in\operatorname{Fin}n]
-$$
-
-with
-
-$$
-f\in \operatorname{dualWeyl}_{\mathbb Z}(r,n,\nu),
-$$
-
-there exists $c\in\mathbb Z$ with $c\ne0$ such that
-
-$$
-c\cdot f\in \operatorname{weyl}_{\mathbb Z}(r,n,h_n,\nu),
-$$
-
-where the scalar multiplication is integer scalar multiplication.
-
-### Proof
-
-The module first privately proves that coefficient extension $\iota:\mathbb Z[x]\to\mathbb Q[x]$ sends the integral dual Weyl module into the rational dual Weyl module: if $f$ lies in $\operatorname{dualWeyl}_{\mathbb Z}(r,n,\nu)$, then $\iota(f)$ lies in $\operatorname{dualWeyl}_{\mathbb Q}(r,n,\nu)$. This is proved by unfolding the definition of `dualWeyl`: the weighted-homogeneity condition is transported using the behavior of coefficients under coefficient extension, and the column-vanishing conditions are transported using the private compatibility lemma saying that `colAddGen` commutes with coefficient extension, together with compatibility of `rename` and `map`.
-
-Now assume `WeylEqNablaQ`, and let
-
-$$
-r,\ n,\ h_n:n\le r,\ \nu:\operatorname{Fin}n\to\mathbb N
-$$
-
-with $\nu$ antitone, and let $f$ be an integer polynomial in $\operatorname{dualWeyl}_{\mathbb Z}(r,n,\nu)$.
-
-1. By the private lemma just described, $\iota(f)\in \operatorname{dualWeyl}_{\mathbb Q}(r,n,\nu)$.
-2. Using the assumed `WeylEqNablaQ` at the same $r,n,h_n,\nu$, the rational dual Weyl module equals the rational Weyl module. Hence
-   
-
-$$
-\iota(f)\in \operatorname{weyl}_{\mathbb Q}(r,n,h_n,\nu).
-$$
-
-3. Apply D1, `Formalism.GradedWeylDivisibility.lclosedeq_weyl_denom`, to the rational polynomial $\iota(f)$ and this membership. One obtains $c\in\mathbb Z$, $c\ne0$, and $u\in \operatorname{weyl}_{\mathbb Z}(r,n,h_n,\nu)$ such that
-   
-
-$$
-\iota(u)=c_{\mathbb Q}\cdot \iota(f).
-$$
-
-4. The coefficient extension $\iota$ is injective. Under $\iota$, the integer scalar multiple $c\cdot f$ has extension
-   
-
-$$
-\iota(c\cdot f)=c_{\mathbb Q}\cdot \iota(f).
-$$
-
-   Therefore $\iota(u)=\iota(c\cdot f)$, so $u=c\cdot f$.
-5. Since $u\in \operatorname{weyl}_{\mathbb Z}(r,n,h_n,\nu)$, it follows that
-   
-
-$$
-c\cdot f\in \operatorname{weyl}_{\mathbb Z}(r,n,h_n,\nu).
-$$
-
-Thus the required nonzero integer $c$ exists, proving `WeylRational`, and hence proving `WeylRationalOf`.
+# Mathematical Exposition
+
+This module proves two results about Weyl submodules of polynomial rings. The first is a denominator-clearing lemma: every rational polynomial in the rational Weyl module is a single nonzero integer multiple away from the coefficient extension of an integral polynomial in the integral Weyl module. The second derives the rationality property: if the rational Weyl module and the rational dual Weyl module coincide, then every integral dual-Weyl polynomial has a nonzero integer multiple in the integral Weyl module. The central idea is to clear denominators by induction on the spanning expression, then use the assumed rational equality and injectivity of coefficient extension from integers to rationals.
+
+For a commutative ring \(R\), natural numbers \(r,n\) with \(n\le r\), and a function \(\nu:\{1,\dots,n\}\to\mathbb N\), let \(P_\nu\in R[x_{p,q}:1\le p\le r,\ 1\le q\le n]\) be the distinguished highest-weight polynomial defined as the product of powers of leading principal minors
+\[
+P_\nu = \prod_{s=1}^{n} \Delta_s^{\max(\nu(s)-\nu(s+1),\,0)},
+\qquad
+\Delta_s = \det(x_{p,q})_{1\le p,q\le s},
+\]
+with the convention \(\nu(n+1)=0\). For \(i,j\in\{1,\dots,r\}\) and \(m\in\mathbb N\), the row-division operator \(L_{i,j,m}\) sends a polynomial \(f\) to the coefficient of \(t^m\) in the generating polynomial \(G_{i,j}(f)(t)\in R[x_{p,q}][t]\) obtained from \(f\) by the \(R\)-algebra substitution \(x_{j,q}\mapsto x_{j,q}+t\,x_{i,q}\) for all \(1\le q\le n\) and \(x_{p,q}\mapsto x_{p,q}\) for \(p\ne j\). A word \(w\) is a finite list of triples \((i,j,m)\) with \(i,j\in\{1,\dots,r\}\) and \(m\in\mathbb N\); it encodes the corresponding composition \(T_w^R\) of the operators \(L_{i,j,m}\). The Weyl module \(W_R(r,n,\nu)\) is the \(R\)-submodule spanned by all \(T_w^R P_\nu\). The dual Weyl module \(D_R(r,n,\nu)\) is the \(R\)-submodule of polynomials \(f\) that are weighted homogeneous of column-degree \(\nu\) (each monomial has total degree \(\nu(q)\) in the \(q\)-th column variables \(x_{1,q},\dots,x_{r,q}\)) and satisfy the column-addition relations: for every \(1\le l<j\le n\), introducing an auxiliary indeterminate \(u\), the \(R\)-algebra substitution \(x_{p,j}\mapsto x_{p,j}+u\,x_{p,l}\) for all \(1\le p\le r\) (fixing all other variables \(x_{p,q}\) with \(q\ne j\)) leaves \(f\) unchanged in \(R[x_{p,q},u]\). Let \(\iota:\mathbb Z[x]\to\mathbb Q[x]\) be the injective coefficient-extension map.
+
+<!-- lean: Formalism.GradedWeylDivisibility.lclosedeq_weyl_denom -->
+**Theorem 1 (Denominator clearing).** Let \(r,n\) be natural numbers with \(n\le r\), let \(\nu:\{1,\dots,n\}\to\mathbb N\), and let \(F\) be a polynomial with rational coefficients in \(r n\) variables. If \(F\) lies in the rational Weyl module \(W_{\mathbb Q}(r,n,\nu)\), then there exist a nonzero integer \(c\) and a polynomial \(u\) with integer coefficients in the integral Weyl module \(W_{\mathbb Z}(r,n,\nu)\) such that
+\[
+\iota(u)=cF.
+\]
+
+**Proof.** We prove the assertion by induction on the expression of \(F\) as an element of the span \(W_{\mathbb Q}(r,n,\nu)\).
+
+For a generator \(F=T_w^{\mathbb Q}P_\nu^{\mathbb Q}\), take \(c=1\) and \(u=T_w^{\mathbb Z}P_\nu^{\mathbb Z}\). The coefficient-extension map commutes with each row-division operator, because each such operator is a coefficient extraction from a generating polynomial and coefficient extraction commutes with coefficient extension. It also sends \(P_\nu^{\mathbb Z}\) to \(P_\nu^{\mathbb Q}\), because the distinguished polynomial is built from products of powers and determinants of minor matrices, and both products and determinants commute with ring homomorphisms. Hence \(\iota(u)=T_w^{\mathbb Q}P_\nu^{\mathbb Q}=F\).
+
+For zero, take \(c=1\) and \(u=0\). For addition, suppose \(\iota(u)=cF\) and \(\iota(v)=dG\) with \(u,v\in W_{\mathbb Z}(r,n,\nu)\) and nonzero integers \(c,d\). Then \(d u+c v\in W_{\mathbb Z}(r,n,\nu)\) and
+\[
+\iota(d u+c v)=d\iota(u)+c\iota(v)=dcF+cdG=cd(F+G).
+\]
+Thus \(cd\) and \(d u+c v\) witness the assertion for \(F+G\).
+
+For scalar multiplication, let \(q=a/b\in\mathbb Q\) in lowest terms with \(b>0\). Suppose \(\iota(u)=cF\). Take \(c'=bc\) and \(u'=a u\). Then \(u'\in W_{\mathbb Z}(r,n,\nu)\), \(c'\ne0\), and
+\[
+\iota(u')=a\iota(u)=a cF=bc\left(\frac ab F\right)=c'(qF).
+\]
+These cases close the induction. \(\square\)
+
+<!-- lean: Formalism.GradedWeylDivisibility.weyl_module_rational -->
+**Theorem 2 (Rationality of the Weyl lattice).** Let \(\mathcal E\) be the assertion that for all \(r,n\) with \(n\le r\) and every antitone (nonincreasing) \(\nu:\{1,\dots,n\}\to\mathbb N\), the rational Weyl module \(W_{\mathbb Q}(r,n,\nu)\) equals the rational dual Weyl module \(D_{\mathbb Q}(r,n,\nu)\). Let \(\mathcal R\) be the assertion that for all \(r,n\) with \(n\le r\), every antitone \(\nu:\{1,\dots,n\}\to\mathbb N\), and every integral polynomial \(f\in D_{\mathbb Z}(r,n,\nu)\), there is a nonzero integer \(c\) such that \(c f\in W_{\mathbb Z}(r,n,\nu)\). Then \(\mathcal E\) implies \(\mathcal R\).
+
+**Proof.** Assume \(\mathcal E\). Fix \(r,n\) with \(n\le r\), an antitone \(\nu:\{1,\dots,n\}\to\mathbb N\), and \(f\in D_{\mathbb Z}(r,n,\nu)\). Its image \(\iota(f)\) lies in \(D_{\mathbb Q}(r,n,\nu)\): weighted homogeneity is preserved because if an integral coefficient vanishes, then its rational image vanishes, and the column-addition relations are preserved because column addition commutes with coefficient extension. By the assumed rational equality \(\mathcal E\), applied to the same \(r,n\) and antitone \(\nu\), we have \(\iota(f)\in W_{\mathbb Q}(r,n,\nu)\).
+
+Theorem 1 applied to \(\iota(f)\) gives a nonzero integer \(c\) and \(u\in W_{\mathbb Z}(r,n,\nu)\) with
+\[
+\iota(u)=c\,\iota(f).
+\]
+Since \(\iota\) is a ring homomorphism and \(c\) is an integer scalar, \(c\,\iota(f)=\iota(c f)\). The map \(\iota\) is injective because the coefficient map \(\mathbb Z\to\mathbb Q\) is injective. Hence \(u=c f\). Therefore \(c f\in W_{\mathbb Z}(r,n,\nu)\), which proves \(\mathcal R\). \(\square\)

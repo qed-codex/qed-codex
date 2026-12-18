@@ -1,380 +1,172 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/StatementE.lean"
-declarations: ["Formalism.GradedWeylDivisibility.idFrame", "Formalism.GradedWeylDivisibility.LowerTri", "Formalism.GradedWeylDivisibility.transposeWord", "Formalism.GradedWeylDivisibility.bDual", "Formalism.GradedWeylDivisibility.FockQHW", "Formalism.GradedWeylDivisibility.FockQWordAdj", "Formalism.GradedWeylDivisibility.FockQRowAct"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "c9dba8052273043be50478cd11a97fe595b07598880b194bc135600cada5efb4", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 17, "undecided": 10, "verified": 7, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `Formalism.GradedWeylDivisibility`, inside a noncomputable section, and it opens the multivariate-polynomial namespace. All declarations are definitions; several of them define propositions rather than data.
+The central idea is a Fock-pairing duality between the Weyl and dual Weyl polynomial subspaces, mediated by word actions, highest-weight vectors, and triangular coefficients. The module records the conditional implications that this duality holds under coefficient-word, highest-weight, adjunction, and lower-triangular integrality hypotheses, and that it yields a row-action description of a nabla space. This is a statement module: the propositions below are defined as named assertions, not proved here.
 
-Throughout, $\mathrm{Fin}\,r$ is the finite type $\{0,\dots,r-1\}$, and polynomials have variables indexed by $\mathrm{Fin}\,r \times \mathrm{Fin}\,n$. For $v=(a,s)$ in this product, $a.val$ and $s.val$ denote the underlying natural numbers.
+**Preliminaries and imported notation.** Let \(R\) be a commutative ring and \(r,n\in\mathbb N\). Put \([r]=\{0,\dots,r-1\}\), \([n]=\{0,\dots,n-1\}\), and let \(\mathcal P_R=R[X_{a,s}:a\in[r],s\in[n]]\) be the polynomial ring in variables indexed by pairs. For a finitely supported exponent vector \(e:[r]\times[n]\to\mathbb N\), write \(X^e=\prod_{a,s}X_{a,s}^{e(a,s)}\), and let \(\operatorname{coeff}_e(F)\) be the coefficient of \(X^e\) in \(F\).
 
-The module refers to several earlier objects by name, including `Formalism.GradedWeylDivisibility.dualWeyl`, `weyl`, `hw`, `applyWord`, `rowAct`, `nablaL`, `fockQ`, `fockQBilin`, `colW`, and `IsWeightedHomogeneous`. They are used as in the reference material and are not redefined here.
+The column weight of the variable \(X_{a,s}\) is the standard basis vector \(\epsilon_s\in\mathbb N^n\). Thus \(F\) is weighted homogeneous of column weight \(\nu:[n]\to\mathbb N\) if every monomial \(X^e\) occurring in \(F\) satisfies \(\sum_{a\in[r]}e(a,s)=\nu_s\) for all \(s\). A weight \(\nu\) is nonincreasing when \(s\le t\) implies \(\nu_s\ge\nu_t\).
 
-Universe note: `idFrame` has its ring parameter in `Type*`, so it is universe-polymorphic. The proposition `CoeffWord` quantifies its ring parameter over `Type`, i.e. the lowest universe, not an arbitrary universe. The other declarations use either fixed rings $\mathbb Z,\mathbb Q$ or no ambient ring parameter.
+For \(l<j\) in \([n]\), let \(C_{l,j}:\mathcal P_R\to R[T,X_{a,s}]\) be the \(R\)-algebra homomorphism into the polynomial ring with one extra indeterminate \(T\) sending \(X_{a,j}\mapsto X_{a,j}+T X_{a,l}\) and \(X_{a,s}\mapsto X_{a,s}\) for \(s\ne j\), and let \(\rho:\mathcal P_R\to R[T,X_{a,s}]\) be the natural inclusion \(X_{a,s}\mapsto X_{a,s}\). The dual Weyl submodule \(D_{\nu,R}\subseteq\mathcal P_R\) is the intersection of the weighted-homogeneous component of column weight \(\nu\) with \(\bigcap_{l<j}\ker(C_{l,j}-\rho)\). For \(s\le\min(r,n)\), let \(\Delta_s=\det(X_{p,q})_{0\le p,q<s}\in\mathcal P_R\) be the leading principal \(s\times s\) minor. For \(n\le r\), put \(\nu_{\mathrm{next}}(s)=\nu_{s+1}\) when \(s+1<n\) and \(0\) when \(s=n-1\), and define the highest-weight polynomial \(H_{\nu,R}=\prod_{s\in[n]}\Delta_{s+1}^{\nu_s-\nu_{\mathrm{next}}(s)}\in\mathcal P_R\).
 
----
+A word is a finite list \(w=((i_1,j_1,m_1),\ldots,(i_k,j_k,m_k))\) with \(i_\ell,j_\ell\in[r]\) and \(m_\ell\in\mathbb N\). For \(i,j\in[r]\), let \(G_{i,j}:\mathcal P_R\to\mathcal P_R[t]\) be the \(R\)-algebra homomorphism sending \(X_{a,s}\mapsto X_{a,s}+t X_{i,s}\) if \(a=j\) and \(X_{a,s}\mapsto X_{a,s}\) if \(a\ne j\); for each \(m\in\mathbb N\), the row-division operator \(T_{i,j,m}:\mathcal P_R\to\mathcal P_R\) sends \(F\) to the coefficient of \(t^m\) in \(G_{i,j}(F)\). The word action is the right fold
+\[
+\operatorname{applyWord}_R(w,F)
+=
+T_{i_1,j_1,m_1}\bigl(T_{i_2,j_2,m_2}(\cdots T_{i_k,j_k,m_k}(F)\cdots)\bigr),
+\]
+so the last triple in the list is applied first. The Weyl submodule is
+\[
+W_{\nu,R}
+=
+\operatorname{span}_R\{\operatorname{applyWord}_R(w,H_{\nu,R}): w\text{ a word}\}.
+\]
 
-## D1. `Formalism.GradedWeylDivisibility.idFrame`
+The Fock pairing on \(\mathbb Q[X_{a,s}]\) is
+\[
+\langle P,Q\rangle
+=
+\sum_{e}\operatorname{coeff}_e(P)\operatorname{coeff}_e(Q)\prod_{a,s}e(a,s)!,
+\]
+a finite sum and a \(\mathbb Q\)-bilinear form. For a matrix \(g=(g_{a,b})\in M_r(\mathbb Q)\), the row action \(\operatorname{rowAct}_{\mathbb Q}(g)\) is the \(\mathbb Q\)-algebra endomorphism sending \(X_{a,s}\) to \(\sum_{b\in[r]}g_{a,b}X_{b,s}\). For an \(R\)-algebra \(K\), let \(\operatorname{ext}_{R,K}\) denote coefficient extension from \(\mathcal P_R\) to \(\mathcal P_K\). For a field \(K\) with \(R\)-algebra structure, the nabla space is
+\[
+\operatorname{Nabla}_{R,K,k,n}(\nu,g)
+=
+\{Q\in K[X_{i,s}]: \operatorname{rowAct}_K(g)(Q)\in \operatorname{ext}_{R,K}(D_{\nu,R})\}.
+\]
 
-For a commutative ring $R$, and natural numbers $r,n$, this defines a function
-
-$$
-\mathrm{idFrame}_{R,r,n}:\mathrm{Fin}\,r\times \mathrm{Fin}\,n\to R
-$$
-
-by
-
-$$
-(a,s)\mapsto
+<!-- lean: Formalism.GradedWeylDivisibility.idFrame -->
+**Definition 1 (Identity frame).** For \(R,r,n\), the identity frame is the function \(\delta_{r,n,R}:[r]\times[n]\to R\) given by
+\[
+\delta_{r,n,R}(a,s)=
 \begin{cases}
-1,& a.val=s.val,\\
-0,& a.val\ne s.val.
+1,& a=s,\\
+0,& a\ne s.
 \end{cases}
-$$
+\]
+Here \(a=s\) means equality of the corresponding natural numbers. Evaluation at this frame is denoted \(\operatorname{eval}_{\delta_{r,n,R}}\).
 
-The parameters $R,r,n$ are explicit; the `CommRing R` assumption is a typeclass parameter.
+<!-- lean: Formalism.GradedWeylDivisibility.wordOf -->
+**Definition 2 (Word of an exponent vector).** Let \(e\) be a finitely supported exponent vector. The word \(\operatorname{wordOf}(e)\) is obtained by taking \(s=n-1,n-2,\ldots,0\), then taking \(a=0,1,\ldots,r-1\), and appending the triple \((s,a,e(a,s))\) exactly when \(s<a\) as natural numbers; the first \(s\) is viewed as an element of \([r]\), which is possible because \(s<a<r\). Thus only strict lower-triangular positions are recorded, and the list is ordered by descending \(s\), then increasing \(a\).
 
----
+<!-- lean: Formalism.GradedWeylDivisibility.LowerTri -->
+**Definition 3 (Lower-triangular exponent vector).** A finitely supported exponent vector \(e\) is lower triangular if \(e(a,s)=0\) whenever \(a<s\). Equivalently, nonzero exponents can occur only on or below the diagonal.
 
-## D2. `Formalism.GradedWeylDivisibility.wordOf`
+<!-- lean: Formalism.GradedWeylDivisibility.transposeWord -->
+**Definition 4 (Transpose of a word).** For a word
+\[
+w=((i_1,j_1,m_1),\ldots,(i_k,j_k,m_k)),
+\]
+define
+\[
+\operatorname{transposeWord}(w)
+=
+((j_k,i_k,m_k),\ldots,(j_1,i_1,m_1)).
+\]
+Thus each triple has its two row indices interchanged and the order of the list is reversed.
 
-For natural numbers $r,n$ and a finitely supported function
+<!-- lean: Formalism.GradedWeylDivisibility.bDual -->
+**Definition 5 (Fock dual of a submodule).** Let \(n\le r\), let \(\nu:[n]\to\mathbb N\), and let \(M\le_{\mathbb Z}\mathbb Q[X_{a,s}]\) be a \(\mathbb Z\)-submodule. Define
+\[
+B_\nu(M)
+=
+\{P\in D_{\nu,\mathbb Q}:
+\forall Q\in M,\ \exists z\in\mathbb Z,\ 
+\langle P,Q\rangle
+=
+z\langle H_{\nu,\mathbb Q},H_{\nu,\mathbb Q}\rangle\}.
+\]
+This is a \(\mathbb Z\)-submodule of \(\mathbb Q[X_{a,s}]\): the dual Weyl space \(D_{\nu,\mathbb Q}\) is a \(\mathbb Q\)-submodule, and the Fock pairing is additive in each variable.
 
-$$
-e:\mathrm{Fin}\,r\times\mathrm{Fin}\,n\to \mathbb N,
-$$
+<!-- lean: Formalism.GradedWeylDivisibility.intQ -->
+**Definition 6 (Integral-to-rational coefficient extension).** The map \(\iota_{r,n}:\mathbb Z[X_{a,s}]\to\mathbb Q[X_{a,s}]\) sends \(\sum_e c_e X^e\) to \(\sum_e \tilde c_e X^e\), where \(\tilde c_e\) is the integer \(c_e\) regarded as a rational number.
 
-this defines a list of triples in $\mathrm{Fin}\,r\times\mathrm{Fin}\,r\times\mathbb N$. The parameters $r,n$ are implicit and $e$ is explicit.
-
-The list is constructed as follows. First take the elements $s$ of $\mathrm{Fin}\,n$ in descending order. For each such $s$, take the elements $a$ of $\mathrm{Fin}\,r$ in ascending order. Whenever
-
-$$
-s.val<a.val \quad\text{and}\quad s.val<r,
-$$
-
-append the triple
-
-$$
-(s^\#,a,e(a,s)),
-$$
-
-where $s^\#\in\mathrm{Fin}\,r$ is the element whose underlying natural number is $s.val$. Otherwise append nothing. Thus entries are included even when the exponent $e(a,s)$ is zero; the condition $s.val<r$ is exactly what allows $s^\#$ to be viewed as an element of $\mathrm{Fin}\,r$.
-
----
-
-## D3. `Formalism.GradedWeylDivisibility.LowerTri`
-
-For natural numbers $r,n$, this defines a predicate on finitely supported functions
-
-$$
-e:\mathrm{Fin}\,r\times\mathrm{Fin}\,n\to \mathbb N.
-$$
-
-The proposition $\mathrm{LowerTri}(e)$ says:
-
-$$
-\forall a:\mathrm{Fin}\,r,\ \forall s:\mathrm{Fin}\,n,\quad
-a.val<s.val \Longrightarrow e(a,s)=0.
-$$
-
-The parameters $r,n$ are implicit and $e$ is explicit.
-
----
-
-## D4. `Formalism.GradedWeylDivisibility.transposeWord`
-
-For a natural number $r$, this acts on a list of triples in $\mathrm{Fin}\,r\times\mathrm{Fin}\,r\times\mathbb N$. Given a word $w$, it replaces each triple $(a,b,k)$ by $(b,a,k)$, swapping the two row indices, and then reverses the order of the entire resulting list. The parameter $r$ is implicit and the word $w$ is explicit.
-
----
-
-## D5. `Formalism.GradedWeylDivisibility.bDual`
-
-Let $r,n$ be natural numbers, $hn:n\le r$, $\nu:\mathrm{Fin}\,n\to\mathbb N$, and let
-
-$$
-M\le \mathrm{MvPolynomial}(\mathrm{Fin}\,r\times\mathrm{Fin}\,n,\mathbb Q)
-$$
-
-be a $\mathbb Z$-submodule of rational polynomials. All parameters $r,n,hn,\nu,M$ are explicit.
-
-Set
-
-$$
-D=\mathrm{fockQ}(\mathrm{hw}_{\mathbb Q,hn,\nu},\mathrm{hw}_{\mathbb Q,hn,\nu}).
-$$
-
-Then `bDual r n hn ν M` is the $\mathbb Z$-submodule of rational polynomials whose carrier is the set of all rational polynomials $P$ such that
-
-1. $P\in \mathrm{dualWeyl}(\mathbb Q,r,n,\nu)$;
-2. for every $Q\in M$, there exists an integer $z$ such that
-   
-
-$$
-\mathrm{fockQ}(P,Q)=zD.
-$$
-
-The three closure fields of the submodule are as follows.
-
-- Addition: if $P,P'$ are in the carrier, then $P+P'$ is in the carrier. The proof uses the additive closure of `dualWeyl` and the bilinearity of `fockQ` to add the two integer multipliers.
-- Zero: the zero polynomial is in the carrier, because it lies in `dualWeyl` and its `fockQ`-pairing with every $Q$ is zero, so the integer multiplier may be taken to be $0$.
-- Integer scalar multiplication: for $c\in\mathbb Z$, if $P$ is in the carrier then $c\bullet P$ is in the carrier. The proof uses that `dualWeyl` is closed under integer scalar multiplication, converts the integer scalar action to rational scalar multiplication, and uses bilinearity/scaling of `fockQ` to replace the integer multiplier $z$ by $cz$.
-
----
-
-## D6. `Formalism.GradedWeylDivisibility.intQ`
-
-For natural numbers $r,n$, this defines a $\mathbb Z$-linear map
-
-$$
-\mathrm{intQ}_{r,n}:
-\mathrm{MvPolynomial}(\mathrm{Fin}\,r\times\mathrm{Fin}\,n,\mathbb Z)
-\to
-\mathrm{MvPolynomial}(\mathrm{Fin}\,r\times\mathrm{Fin}\,n,\mathbb Q).
-$$
-
-It is induced by the coefficient-casting ring homomorphism $\mathbb Z\to\mathbb Q$: every integer coefficient is cast to the corresponding rational coefficient. The parameters $r,n$ are explicit.
-
----
-
-## D7. `Formalism.GradedWeylDivisibility.CoeffWord`
-
-This declaration defines a proposition. It asserts that for every commutative ring $R$ in the lowest universe `Type`, every $r,n$, every $\nu:\mathrm{Fin}\,n\to\mathbb N$, every polynomial
-
-$$
-F\in \mathrm{MvPolynomial}(\mathrm{Fin}\,r\times\mathrm{Fin}\,n,R),
-$$
-
-and every finitely supported exponent function
-
-$$
-e:\mathrm{Fin}\,r\times\mathrm{Fin}\,n\to\mathbb N,
-$$
-
-if
-
-1. $F$ is weighted homogeneous for the column weight `colW r n` with weight $\nu$;
-2. $\mathrm{LowerTri}(e)$;
-3. for every $s:\mathrm{Fin}\,n$,
-   
-
-$$
-\sum_{a:\mathrm{Fin}\,r} e(a,s)=\nu(s),
-$$
-
-then
-
-$$
+<!-- lean: Formalism.GradedWeylDivisibility.CoeffWord -->
+**Proposition 7 (Coefficient-word assertion; stated, not proved).** For every commutative ring \(R\), every \(r,n\), every weight \(\nu:[n]\to\mathbb N\), every \(F\in R[X_{a,s}]\), and every finitely supported exponent vector \(e\), if \(F\) is weighted homogeneous of column weight \(\nu\), if \(e\) is lower triangular, and if \(\sum_{a\in[r]}e(a,s)=\nu_s\) for every \(s\), then
+\[
 \operatorname{coeff}_e(F)
 =
-\operatorname{eval}_{\mathrm{idFrame}_{R,r,n}}
-\bigl(\mathrm{applyWord}_R(\mathrm{wordOf}(e),F)\bigr).
-$$
+\operatorname{eval}_{\delta_{r,n,R}}
+\bigl(\operatorname{applyWord}_R(\operatorname{wordOf}(e),F)\bigr).
+\]
 
-Here the evaluation assigns each variable $(a,s)$ the value $\mathrm{idFrame}_{R,r,n}(a,s)$. The parameters inside the quantified statement are ordered as $R,r,n,\nu,F,e$, with assumptions in the order just listed.
-
----
-
-## D8. `Formalism.GradedWeylDivisibility.FockQHW`
-
-This declaration defines a proposition. It says that for every $r,n$, every $hn:n\le r$, every $\nu:\mathrm{Fin}\,n\to\mathbb N$, if $\nu$ is antitone, then for every rational polynomial
-
-$$
-F\in \mathrm{dualWeyl}(\mathbb Q,r,n,\nu),
-$$
-
-one has
-
-$$
-\mathrm{fockQ}(\mathrm{hw}_{\mathbb Q,hn,\nu},F)
+<!-- lean: Formalism.GradedWeylDivisibility.FockQHW -->
+**Proposition 8 (Fock highest-weight assertion; stated, not proved).** For all \(r,n\) with \(n\le r\), all nonincreasing weights \(\nu:[n]\to\mathbb N\), and all \(F\in D_{\nu,\mathbb Q}\),
+\[
+\langle H_{\nu,\mathbb Q},F\rangle
 =
-\operatorname{eval}_{\mathrm{idFrame}_{\mathbb Q,r,n}}(F)
-\cdot
-\mathrm{fockQ}(\mathrm{hw}_{\mathbb Q,hn,\nu},\mathrm{hw}_{\mathbb Q,hn,\nu}).
-$$
+\operatorname{eval}_{\delta_{r,n,\mathbb Q}}(F)
+\langle H_{\nu,\mathbb Q},H_{\nu,\mathbb Q}\rangle.
+\]
 
-The equality is in $\mathbb Q$.
-
----
-
-## D9. `Formalism.GradedWeylDivisibility.FockQWordAdj`
-
-This declaration defines a proposition. It says that for every $r,n$, every word
-
-$$
-w:\mathrm{List}(\mathrm{Fin}\,r\times\mathrm{Fin}\,r\times\mathbb N),
-$$
-
-and every rational polynomials $F,G$, one has
-
-$$
-\mathrm{fockQ}(\mathrm{applyWord}_{\mathbb Q}(w,F),G)
+<!-- lean: Formalism.GradedWeylDivisibility.FockQWordAdj -->
+**Proposition 9 (Word adjunction; stated, not proved).** For all \(r,n\), all words \(w\), and all \(F,G\in\mathbb Q[X_{a,s}]\),
+\[
+\langle \operatorname{applyWord}_{\mathbb Q}(w,F),G\rangle
 =
-\mathrm{fockQ}(F,\mathrm{applyWord}_{\mathbb Q}(\mathrm{transposeWord}(w),G)).
-$$
+\langle F,\operatorname{applyWord}_{\mathbb Q}(\operatorname{transposeWord}(w),G)\rangle.
+\]
 
-Thus the action by a word and the action by its transposed word are adjoint with respect to `fockQ`.
+<!-- lean: Formalism.GradedWeylDivisibility.LowerTriIntegral -->
+**Proposition 10 (Lower-triangular integrality; stated, not proved).** For all \(r,n,\nu\) and \(Q\in D_{\nu,\mathbb Q}\), suppose that every lower-triangular coefficient of \(Q\) is an integer: for every finitely supported exponent vector \(e\) with \(e(a,s)=0\) whenever \(a<s\), there exists \(z_e\in\mathbb Z\) with \(\operatorname{coeff}_e(Q)=z_e\). Then there exists \(Q'\in\mathbb Z[X_{a,s}]\) such that
+\[
+Q=\iota_{r,n}(Q').
+\]
 
----
-
-## D10. `Formalism.GradedWeylDivisibility.LowerTriIntegral`
-
-This declaration defines a proposition. It says that for every $r,n,\nu$ and every rational polynomial $Q$, if
-
-1. $Q\in \mathrm{dualWeyl}(\mathbb Q,r,n,\nu)$, and
-2. for every finitely supported exponent function $e$ with $\mathrm{LowerTri}(e)$, there exists an integer $z$ such that
-   
-
-$$
-\operatorname{coeff}_e(Q)=z,
-$$
-
-then there exists an integer-coefficient polynomial
-
-$$
-Q'\in \mathrm{MvPolynomial}(\mathrm{Fin}\,r\times\mathrm{Fin}\,n,\mathbb Z)
-$$
-
-such that
-
-$$
-Q=\mathrm{intQ}_{r,n}(Q').
-$$
-
-In other words, under the stated lower-triangular integrality of coefficients, $Q$ lies in the image of `intQ`.
-
----
-
-## D11. `Formalism.GradedWeylDivisibility.NablaEqDualWeyl`
-
-This declaration defines a proposition. It says that for every $r,n$, every $hn:n\le r$, and every $\nu:\mathrm{Fin}\,n\to\mathbb N$, if $\nu$ is antitone, then
-
-$$
-\operatorname{map}_{\mathrm{intQ}_{r,n}}
-\bigl(\mathrm{dualWeyl}(\mathbb Z,r,n,\nu)\bigr)
+<!-- lean: Formalism.GradedWeylDivisibility.NablaEqDualWeyl -->
+**Proposition 11 (Dual Weyl equals Fock dual of Weyl; stated, not proved).** For all \(r,n\) with \(n\le r\) and all nonincreasing \(\nu:[n]\to\mathbb N\),
+\[
+\iota_{r,n}(D_{\nu,\mathbb Z})
 =
-\mathrm{bDual}\!\left(
-r,n,hn,\nu,
-\operatorname{map}_{\mathrm{intQ}_{r,n}}
-\bigl(\mathrm{weyl}(\mathbb Z,r,n,hn,\nu)\bigr)
-\right).
-$$
+B_\nu\bigl(\iota_{r,n}(W_{\nu,\mathbb Z})\bigr).
+\]
 
-Both sides are $\mathbb Z$-submodules of rational polynomials. The left side is the image under `intQ` of the integer dual Weyl module. The right side is `bDual` applied to the image under `intQ` of the integer Weyl module.
-
----
-
-## D12. `Formalism.GradedWeylDivisibility.WeylEqDualNabla`
-
-This declaration defines a proposition. It says that for every $r,n$, every $hn:n\le r$, and every $\nu:\mathrm{Fin}\,n\to\mathbb N$, if $\nu$ is antitone, then
-
-$$
-\operatorname{map}_{\mathrm{intQ}_{r,n}}
-\bigl(\mathrm{weyl}(\mathbb Z,r,n,hn,\nu)\bigr)
+<!-- lean: Formalism.GradedWeylDivisibility.WeylEqDualNabla -->
+**Proposition 12 (Weyl equals Fock dual of dual Weyl; stated, not proved).** For all \(r,n\) with \(n\le r\) and all nonincreasing \(\nu:[n]\to\mathbb N\),
+\[
+\iota_{r,n}(W_{\nu,\mathbb Z})
 =
-\mathrm{bDual}\!\left(
-r,n,hn,\nu,
-\operatorname{map}_{\mathrm{intQ}_{r,n}}
-\bigl(\mathrm{dualWeyl}(\mathbb Z,r,n,\nu)\bigr)
-\right).
-$$
+B_\nu\bigl(\iota_{r,n}(D_{\nu,\mathbb Z})\bigr).
+\]
 
-Thus it is the analogue of `NablaEqDualWeyl` with the roles of the integer Weyl module and the integer dual Weyl module interchanged.
-
----
-
-## D13. `Formalism.GradedWeylDivisibility.FockQRowAct`
-
-This declaration defines a proposition. It says that for every $r,n$, every rational $r\times r$ matrix $g$, and every rational polynomials $P,Q$,
-
-$$
-\mathrm{fockQ}(\mathrm{rowAct}_{\mathbb Q}(g,P),Q)
+<!-- lean: Formalism.GradedWeylDivisibility.FockQRowAct -->
+**Proposition 13 (Row-action adjunction; stated, not proved).** For all \(r,n\), all \(g\in M_r(\mathbb Q)\), and all \(P,Q\in\mathbb Q[X_{a,s}]\),
+\[
+\langle \operatorname{rowAct}_{\mathbb Q}(g)(P),Q\rangle
 =
-\mathrm{fockQ}(P,\mathrm{rowAct}_{\mathbb Q}(g^{T},Q)),
-$$
+\langle P,\operatorname{rowAct}_{\mathbb Q}(g^T)(Q)\rangle.
+\]
 
-where $g^{T}$ is the transpose matrix. Thus row action is adjoint to row action by the transpose with respect to `fockQ`.
-
----
-
-## D14. `Formalism.GradedWeylDivisibility.NablaLDualWeylL`
-
-This declaration defines a proposition. It says that for every $r,n$, every $hn:n\le r$, and every $\nu:\mathrm{Fin}\,n\to\mathbb N$, if $\nu$ is antitone, then for every rational $r\times r$ matrix $g$ whose determinant is a unit in $\mathbb Q$ (equivalently, is nonzero), and for every rational polynomial $Q$,
-
-$$
-Q\in
-\mathrm{nablaL}\!\left(
-\mathbb Z,\mathbb Q,r,n,\nu,(g^{-1})^{T}
-\right)
-$$
-
+<!-- lean: Formalism.GradedWeylDivisibility.NablaLDualWeylL -->
+**Proposition 14 (Row-action characterization of nabla; stated, not proved).** For all \(r,n\) with \(n\le r\), all nonincreasing \(\nu:[n]\to\mathbb N\), all \(g\in M_r(\mathbb Q)\) with nonzero determinant, and all \(Q\in\mathbb Q[X_{a,s}]\),
+\[
+Q\in \operatorname{Nabla}_{\mathbb Z,\mathbb Q,r,n}\bigl(\nu,(g^{-1})^T\bigr)
+\]
 if and only if
+\[
+Q\in D_{\nu,\mathbb Q}
+\quad\text{and}\quad
+\forall P\in W_{\nu,\mathbb Z},\ \exists z\in\mathbb Z,\ 
+\langle \operatorname{rowAct}_{\mathbb Q}(g^{-1})(\iota_{r,n}(P)),Q\rangle
+=
+z\langle H_{\nu,\mathbb Q},H_{\nu,\mathbb Q}\rangle.
+\]
 
-1. $Q\in \mathrm{dualWeyl}(\mathbb Q,r,n,\nu)$, and
-2. for every integer polynomial $P\in \mathrm{weyl}(\mathbb Z,r,n,hn,\nu)$, there exists an integer $z$ such that
-   
+<!-- lean: Formalism.GradedWeylDivisibility.NablaEqDualWeylOf -->
+**Proposition 15 (First implication; stated, not proved).** If the coefficient-word assertion, the Fock highest-weight assertion, the word adjunction, and lower-triangular integrality all hold, then the equality of the extended dual Weyl space with the Fock dual of the extended Weyl space holds.
 
-$$
-\mathrm{fockQ}\!\left(
-   \mathrm{rowAct}_{\mathbb Q}\bigl(g^{-1},\mathrm{intQ}_{r,n}(P)\bigr),
-   Q
-   \right)
-   =
-   z\cdot
-   \mathrm{fockQ}\!\left(
-   \mathrm{hw}_{\mathbb Q,hn,\nu},
-   \mathrm{hw}_{\mathbb Q,hn,\nu}
-   \right).
-$$
+<!-- lean: Formalism.GradedWeylDivisibility.WeylEqDualNablaOf -->
+**Proposition 16 (Second implication; stated, not proved).** If the equality of the extended dual Weyl space with the Fock dual of the extended Weyl space holds, then the equality of the extended Weyl space with the Fock dual of the extended dual Weyl space holds.
 
-Here $g^{-1}$ is the matrix inverse, and the `nablaL` parameter is the inverse transpose $(g^{-1})^{T}$, while the right-hand side uses row action by $g^{-1}$.
-
----
-
-## D15. `Formalism.GradedWeylDivisibility.NablaEqDualWeylOf`
-
-This declaration defines the proposition
-
-$$
-\mathrm{CoeffWord}\to
-\mathrm{FockQHW}\to
-\mathrm{FockQWordAdj}\to
-\mathrm{LowerTriIntegral}\to
-\mathrm{NablaEqDualWeyl}.
-$$
-
-In words: if `CoeffWord`, `FockQHW`, `FockQWordAdj`, and `LowerTriIntegral` all hold, then `NablaEqDualWeyl` holds. The declaration itself is the implication statement, not a proof of it.
-
----
-
-## D16. `Formalism.GradedWeylDivisibility.WeylEqDualNablaOf`
-
-This declaration defines the proposition
-
-$$
-\mathrm{NablaEqDualWeyl}\to
-\mathrm{WeylEqDualNabla}.
-$$
-
-Thus it asserts that `WeylEqDualNabla` follows from `NablaEqDualWeyl`.
-
----
-
-## D17. `Formalism.GradedWeylDivisibility.NablaLDualWeylLOf`
-
-This declaration defines the proposition
-
-$$
-\mathrm{NablaEqDualWeyl}\to
-\mathrm{FockQRowAct}\to
-\mathrm{NablaLDualWeylL}.
-$$
-
-Thus it asserts that if `NablaEqDualWeyl` and `FockQRowAct` hold, then `NablaLDualWeylL` holds.
+<!-- lean: Formalism.GradedWeylDivisibility.NablaLDualWeylLOf -->
+**Proposition 17 (Third implication; stated, not proved).** If the equality of the extended dual Weyl space with the Fock dual of the extended Weyl space holds and the row-action adjunction holds, then the row-action characterization of the nabla space holds.

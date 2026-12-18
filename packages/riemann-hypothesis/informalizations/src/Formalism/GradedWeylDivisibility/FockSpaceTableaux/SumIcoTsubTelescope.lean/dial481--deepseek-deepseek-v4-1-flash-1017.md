@@ -1,187 +1,111 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/FockSpaceTableaux/SumIcoTsubTelescope.lean"
-declarations: ["Formalism.GradedWeylDivisibility.extNu", "Formalism.GradedWeylDivisibility.hw_weight_eq", "Formalism.GradedWeylDivisibility.lpMinor_mem", "Formalism.GradedWeylDivisibility.highestWeightVectorMem"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "4dc189dfee618ab001ff87fff77a4d89ea2489f87526df4e3b482ee560b4f0bc", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 5, "undecided": 0, "verified": 4, "wrong": 1}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a noncomputable section inside the namespace `Formalism.GradedWeylDivisibility`. It opens `MvPolynomial`; no additional notation is introduced. All listed declarations have the full names shown below in that namespace. Natural-number subtraction is the usual truncated subtraction.
+This module establishes a telescoping identity for nonincreasing sequences of natural numbers, uses it to prove a decomposition identity for a nonincreasing weight vector, verifies that leading principal minors lie in the dual Weyl submodule with the corresponding initial weight, and concludes that the highest-weight polynomial lies in the dual Weyl submodule with the prescribed weight. The central idea is that the step functions giving the initial weights telescope along columns, so the product of powers of the leading minors has exactly the desired column weight.
 
-There are no ambient variables declared once for all declarations. Each declaration introduces its own parameters. The type `R` in D4 is allowed to lie in an arbitrary universe (`Type*`). In D5 the proposition `HWMem` quantifies over `R : Type`, i.e. over types in universe `0`; this is the only place in these declarations where that universe restriction is explicitly present.
+<!-- lean: Formalism.GradedWeylDivisibility.sum_Ico_tsub_telescope -->
+**Lemma 1 (Telescoping identity).** Let \(a:\mathbb N\to\mathbb N\) be a nonincreasing sequence, meaning \(a_{i+1}\le a_i\) for every \(i\). Let \(M\in\mathbb N\), and suppose \(a_i=0\) whenever \(i\ge M\). Then for all natural numbers \(d\) and \(k\) with \(M-k=d\), where the subtraction is truncated,
+\[
+\sum_{i=k}^{M-1} (a_i-a_{i+1})=a_k.
+\]
+Here the sum is over all integers \(i\) with \(k\le i<M\); if \(k\ge M\), it is empty.
 
-## D1. `Formalism.GradedWeylDivisibility.sum_Ico_tsub_telescope`
+*Proof.* Induct on \(d=M-k\). If \(d=0\), then \(M\le k\), so the interval of summation is empty. The vanishing hypothesis gives \(a_k=0\). For the inductive step, write \(M-k=d+1\), so \(k<M\). Splitting off the first term gives
+\[
+\sum_{i=k}^{M-1}(a_i-a_{i+1})
+=(a_k-a_{k+1})+\sum_{i=k+1}^{M-1}(a_i-a_{i+1}).
+\]
+Since \(M-(k+1)=d\), the induction hypothesis applies to the second sum and gives \(a_{k+1}\). Because \(a_{k+1}\le a_k\), the total is \(a_k\). \(\square\)
 
-Let $g:\mathbb N\to\mathbb N$ and $n:\mathbb N$. Assume:
-
-- $g(i+1)\le g(i)$ for every $i:\mathbb N$;
-- $g(i)=0$ for every $i\ge n$.
-
-Then for all $d,k:\mathbb N$, if $n-k=d$ (truncated natural subtraction), then
-
-$$
-\sum_{i\in \mathrm{Ico}(k,n)} \bigl(g(i)-g(i+1)\bigr)=g(k),
-$$
-
-where $\mathrm{Ico}(k,n)=\{i:\mathbb N\mid k\le i<n\}$.
-
-Proof: Induct on $d$. In the base case $d=0$, the assumption $n-k=0$ gives $n\le k$, so the interval is empty and the sum is $0$; the eventual-zero hypothesis gives $g(k)=0$. In the successor case, $n-k=d+1$ gives $k<n$. Split off the $k$-term from the sum over $\mathrm{Ico}(k,n)$:
-
-$$
-\sum_{i\in \mathrm{Ico}(k,n)}(g(i)-g(i+1))
-=(g(k)-g(k+1))+\sum_{i\in \mathrm{Ico}(k+1,n)}(g(i)-g(i+1)).
-$$
-
-The induction hypothesis applied with $k+1$ gives that the remaining sum equals $g(k+1)$. Since $g(k+1)\le g(k)$, truncated subtraction satisfies
-
-$$
-(g(k)-g(k+1))+g(k+1)=g(k).
-$$
-
-Thus the claimed equality follows.
-
-## D2. `Formalism.GradedWeylDivisibility.extNu`
-
-For $n:\mathbb N$, a function $\nu:\mathrm{Fin}(n)\to\mathbb N$, and a natural number $k$, the definition gives
-
-$$
-\operatorname{extNu}(\nu,k)=
+<!-- lean: Formalism.GradedWeylDivisibility.extNu -->
+**Definition 2 (Zero extension of a weight).** For \(m\in\mathbb N\) and a function \(\nu:\{0,\ldots,m-1\}\to\mathbb N\), define its zero extension \(\widetilde\nu:\mathbb N\to\mathbb N\) by
+\[
+\widetilde\nu(k)=
 \begin{cases}
-\nu(\langle k,h\rangle), & \text{if }h:k<n,\\
-0, & \text{if }k\ge n.
+\nu(k), & k<m,\\
+0, & k\ge m.
 \end{cases}
-$$
+\]
 
-Thus it is the extension of $\nu$ by zero to all natural numbers. The parameter $n$ is implicit; $\nu$ and $k$ are explicit.
-
-## D3. `Formalism.GradedWeylDivisibility.hw_weight_eq`
-
-Let $n:\mathbb N$, let $\nu:\mathrm{Fin}(n)\to\mathbb N$, and assume that $\nu$ is antitone: if $i\le j$ in $\mathrm{Fin}(n)$, then $\nu(j)\le\nu(i)$. Then, as an equality of functions $\mathrm{Fin}(n)\to\mathbb N$,
-
-$$
-\sum_{s:\mathrm{Fin}(n)}
-(\nu(s)-\operatorname{nuNext}(\nu,s))\bullet \operatorname{initW}(n,s.\mathrm{val}+1)
-=\nu.
-$$
-
-Here the scalar multiplication is pointwise multiplication by a natural number, and the sum is pointwise. The expression $\operatorname{nuNext}(\nu,s)$ is the next-value function from the reference material, and $\operatorname{initW}(n,s.\mathrm{val}+1)$ is the initial weight function from the reference material.
-
-Proof: Introduce the extension $\operatorname{extNu}(\nu)$ from D2. First show that
-
-$$
-\operatorname{extNu}(\nu)(i+1)\le \operatorname{extNu}(\nu)(i)
-$$
-
-for all $i$. If $i+1<n$, this follows from antitonicity of $\nu$; if not, the left side is $0$. Also show that $\operatorname{extNu}(\nu)(i)=0$ for all $i\ge n$.
-
-Now fix $t:\mathrm{Fin}(n)$ and prove the equality pointwise at $t$. For each $s:\mathrm{Fin}(n)$, one rewrites
-
-$$
-(\nu(s)-\operatorname{nuNext}(\nu,s))\cdot \operatorname{initW}(n,s.\mathrm{val}+1)(t)
-$$
-
-as
-
-$$
+Before the next theorem, recall two auxiliary weight constructions. For \(c\in\mathbb N\), let \(W_c:\{0,\ldots,m-1\}\to\mathbb N\) be the step function
+\[
+W_c(t)=
 \begin{cases}
-\operatorname{extNu}(\nu)(s.\mathrm{val})
--\operatorname{extNu}(\nu)(s.\mathrm{val}+1),
-& \text{if }t.\mathrm{val}\le s.\mathrm{val},\\
-0, & \text{otherwise}.
+1, & t<c,\\
+0, & t\ge c.
 \end{cases}
-$$
+\]
+Thus \(W_c\) is the initial weight vector with ones in the first \(c\) columns and zeros afterward. Also, for a weight vector \(\nu\) on \(\{0,\ldots,m-1\}\), let \(\nu^+\) be the shifted weight
+\[
+\nu^+_s=
+\begin{cases}
+\nu_{s+1}, & s+1<m,\\
+0, & s=m-1.
+\end{cases}
+\]
 
-Convert the sum over $\mathrm{Fin}(n)$ into a sum over $i\in\{0,\dots,n-1\}$. Split this range at $t.\mathrm{val}$. The terms below $t.\mathrm{val}$ vanish by the displayed case condition. The remaining terms over $\mathrm{Ico}(t.\mathrm{val},n)$ are
+<!-- lean: Formalism.GradedWeylDivisibility.hw_weight_eq -->
+**Theorem 3 (Weight decomposition identity).** Let \(\nu:\{0,\ldots,m-1\}\to\mathbb N\) be nonincreasing, meaning \(\nu_j\le \nu_i\) whenever \(i\le j\). Then, as functions on \(\{0,\ldots,m-1\}\),
+\[
+\sum_{s=0}^{m-1} (\nu_s-\nu^+_s)\,W_{s+1}=\nu.
+\]
+The scalar multiplication is pointwise.
 
-$$
-\sum_{i\in\mathrm{Ico}(t.\mathrm{val},n)}
-\bigl(\operatorname{extNu}(\nu)(i)-\operatorname{extNu}(\nu)(i+1)\bigr).
-$$
+*Proof.* Let \(t\in\{0,\ldots,m-1\}\). Evaluating the left-hand side at \(t\), the \(s\)-th summand vanishes unless \(W_{s+1}(t)=1\), which happens exactly when \(t<s+1\), i.e. \(t\le s\). Hence
+\[
+\left(\sum_{s=0}^{m-1} (\nu_s-\nu^+_s)W_{s+1}\right)(t)
+=
+\sum_{s=t}^{m-1} (\widetilde\nu(s)-\widetilde\nu(s+1)).
+\]
+The sequence \(\widetilde\nu\) is nonincreasing because \(\nu\) is nonincreasing and because it is zero from index \(m\) onward. Applying Lemma 1 with \(a=\widetilde\nu\), endpoint \(M=m\), and \(k=t\), the last sum equals \(\widetilde\nu(t)=\nu_t\). Thus the two functions agree at every \(t\). \(\square\)
 
-Apply D1 to $g=\operatorname{extNu}(\nu)$, with $k=t.\mathrm{val}$ and $d=n-t.\mathrm{val}$. The required monotonicity and eventual-zero hypotheses were established above. This gives the value $\operatorname{extNu}(\nu)(t.\mathrm{val})$, which equals $\nu(t)$ because $t.\mathrm{val}<n$. Hence the two functions are equal.
+Now let \(R\) be a commutative ring. For natural numbers \(r\) and \(m\), consider the polynomial ring \(R[X_{p,q}]\) in variables \(X_{p,q}\) indexed by \(0\le p<r\) and \(0\le q<m\). A monomial has column degree \(\nu_q\) in column \(q\) if the sum of its exponents on variables in that column is \(\nu_q\). A polynomial is column-weighted homogeneous of weight \(\nu\) if every monomial has these column degrees. For \(0\le l<j<m\), let \(\Phi_{l,j}:R[X_{p,q}]\to R[X_{p,q},t]\) be the \(R\)-algebra homomorphism sending \(X_{p,j}\mapsto X_{p,j}+t X_{p,l}\) and \(X_{p,q}\mapsto X_{p,q}\) for \(q\ne j\), and let \(\rho:R[X_{p,q}]\to R[X_{p,q},t]\) be the canonical inclusion. Let \(D_{r,m}(\nu)\) be the dual Weyl submodule with column weight \(\nu\): it is the \(R\)-submodule of \(R[X_{p,q}]\) consisting of polynomials of column weight \(\nu\) that satisfy the column-addition invariance condition \(\Phi_{l,j}(f)=\rho(f)\) for all \(0\le l<j<m\). It is closed under finite products, with weights adding, and under powers, with weights multiplied by the exponent.
 
-## D4. `Formalism.GradedWeylDivisibility.lpMinor_mem`
+For \(c\le r\) and \(c\le m\), let \(L_c\) be the determinant of the \(c\times c\) submatrix formed by the first \(c\) rows and first \(c\) columns of the matrix \((X_{p,q})\). Thus \(L_c\) is the leading principal minor of size \(c\). Its column weight is \(W_c\), since each of the first \(c\) columns occurs once and all later columns do not occur.
 
-Let $R$ be a commutative ring in an arbitrary universe, let $r,n:\mathbb N$, let $s:\mathbb N$, and assume $s\le r$ and $s\le n$. Then
+<!-- lean: Formalism.GradedWeylDivisibility.lpMinor_mem -->
+**Theorem 4 (Leading minors lie in dual Weyl modules).** Let \(R\) be a commutative ring, let \(r,m\in\mathbb N\), and let \(c\in\mathbb N\) with \(c\le r\) and \(c\le m\). Then
+\[
+L_c\in D_{r,m}(W_c).
+\]
+*Proof.* The determinant \(L_c\) is exactly the initial \(c\times c\) minor of the \(r\times m\) matrix of variables. The imported initial-minor membership theorem states that every such initial minor lies in the dual Weyl submodule with weight given by the first \(c\) columns, namely \(W_c\). The hypotheses \(c\le r\) and \(c\le m\) ensure that the required rows and columns exist. \(\square\)
 
-$$
-\operatorname{lpMinor}(R,s,h_r,h_n)
-\in
-\operatorname{dualWeyl}(R,r,n,\operatorname{initW}(n,s)).
-$$
+For a nonincreasing weight \(\nu:\{0,\ldots,m-1\}\to\mathbb N\), set
+\[
+e_s=\nu_s-\nu^+_s.
+\]
+The distinguished highest-weight polynomial is
+\[
+H=\prod_{s=0}^{m-1} L_{s+1}^{e_s}.
+\]
+The highest-weight membership proposition asserts that, for every commutative ring \(R\), every \(r,m\in\mathbb N\) with \(m\le r\), and every nonincreasing weight \(\nu:\{0,\ldots,m-1\}\to\mathbb N\), this polynomial \(H\) lies in \(D_{r,m}(\nu)\).
 
-Here $h_r$ is the proof of $s\le r$ and $h_n$ is the proof of $s\le n$. The polynomial $\operatorname{lpMinor}$ and the submodule $\operatorname{dualWeyl}$ are the reference definitions.
+<!-- lean: Formalism.GradedWeylDivisibility.highestWeightVectorMem -->
+**Theorem 5 (Highest-weight vector membership).** The highest-weight membership proposition holds. That is, for every commutative ring \(R\), all \(r,m\in\mathbb N\) with \(m\le r\), and every nonincreasing \(\nu:\{0,\ldots,m-1\}\to\mathbb N\),
+\[
+H=\prod_{s=0}^{m-1} L_{s+1}^{e_s}\in D_{r,m}(\nu).
+\]
 
-Proof: By definition, $\operatorname{lpMinor}(R,s,h_r,h_n)$ is the same determinant as the initial minor obtained from the map
-
-$$
-\operatorname{Fin}(s)\to \operatorname{Fin}(r),\qquad p\mapsto \operatorname{castLE}(h_r,p),
-$$
-
-with column inclusion $\operatorname{castLE}(h_n)$. Thus it is definitionally equal to
-
-$$
-\operatorname{initMinor}(R,\operatorname{castLE}(h_r),h_n).
-$$
-
-Applying the reference theorem `initMinor_mem` to this map and the proof $h_n$ gives the desired membership in
-$\operatorname{dualWeyl}(R,r,n,\operatorname{initW}(n,s))$.
-
-## D5. `Formalism.GradedWeylDivisibility.highestWeightVectorMem`
-
-This theorem has no explicit parameters; it proves the proposition `HWMem`. Spelling out `HWMem`, the statement is:
-
-For every type $R$ in universe $0$ with a commutative ring structure, for all natural numbers $r,n$ with $n\le r$, for every function $\nu:\mathrm{Fin}(n)\to\mathbb N$, if $\nu$ is antitone, then
-
-$$
-\operatorname{hw}(R,h_n,\nu)
-\in
-\operatorname{dualWeyl}(R,r,n,\nu),
-$$
-
-where $h_n$ is the proof of $n\le r$.
-
-Proof: Unfold `HWMem` and introduce the commutative ring $R$, the natural numbers $r,n$, the inequality $n\le r$, the weight $\nu$, and the antitonicity hypothesis. Unfold the definition of $\operatorname{hw}$, so it becomes the product over $s:\mathrm{Fin}(n)$ of
-
-$$
-\operatorname{lpMinor}(R,s.\mathrm{val}+1,\dots,\dots)^{\nu(s)-\operatorname{nuNext}(\nu,s)}.
-$$
-
-For each $s:\mathrm{Fin}(n)$, the inequality $s.\mathrm{val}+1\le n$ follows from $s.\mathrm{val}<n$, and $n\le r$, so $s.\mathrm{val}+1\le r$. Thus D4 applies to the size $s.\mathrm{val}+1$, giving
-
-$$
-\operatorname{lpMinor}(R,s.\mathrm{val}+1,\dots,\dots)
-\in
-\operatorname{dualWeyl}(R,r,n,\operatorname{initW}(n,s.\mathrm{val}+1)).
-$$
-
-The reference theorem `dualWeyl_pow` then shows that the $s$-th factor belongs to
-
-$$
-\operatorname{dualWeyl}\bigl(R,r,n,
-(\nu(s)-\operatorname{nuNext}(\nu,s))\bullet \operatorname{initW}(n,s.\mathrm{val}+1)\bigr).
-$$
-
-Next, the reference theorem `dualWeyl_prod` applied over the finite set of all $s:\mathrm{Fin}(n)$ shows that the whole product belongs to
-
-$$
-\operatorname{dualWeyl}\left(
-R,r,n,
-\sum_{s:\mathrm{Fin}(n)}
-(\nu(s)-\operatorname{nuNext}(\nu,s))\bullet \operatorname{initW}(n,s.\mathrm{val}+1)
-\right).
-$$
-
-By D3, the weight appearing here is exactly $\nu$. Finally, the reference theorem `dualWeyl_of_eq` transports the membership from this equal weight to the weight $\nu$. This proves
-
-$$
-\operatorname{hw}(R,h_n,\nu)\in \operatorname{dualWeyl}(R,r,n,\nu),
-$$
-
-as required.
+*Proof.* For each \(s\in\{0,\ldots,m-1\}\), the size \(s+1\) satisfies \(s+1\le m\le r\). By Theorem 4,
+\[
+L_{s+1}\in D_{r,m}(W_{s+1}).
+\]
+Closure under powers gives
+\[
+L_{s+1}^{e_s}\in D_{r,m}(e_s W_{s+1}).
+\]
+Closure under finite products, with weights adding, then gives
+\[
+H\in D_{r,m}\left(\sum_{s=0}^{m-1} e_s W_{s+1}\right).
+\]
+By Theorem 3, the weight vector \(\sum_{s=0}^{m-1} e_s W_{s+1}\) is exactly \(\nu\). Hence \(H\in D_{r,m}(\nu)\), as required. The hypothesis \(m\le r\) was used to ensure that every minor \(L_{s+1}\) is defined, and the nonincreasing hypothesis on \(\nu\) was used in Theorem 3. \(\square\)

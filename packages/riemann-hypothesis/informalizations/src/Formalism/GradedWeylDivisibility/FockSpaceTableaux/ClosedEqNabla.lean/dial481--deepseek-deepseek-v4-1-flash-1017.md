@@ -1,183 +1,137 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/FockSpaceTableaux/ClosedEqNabla.lean"
-declarations: ["Formalism.GradedWeylDivisibility.lclosedeq_fd", "Formalism.GradedWeylDivisibility.lclosedeq_B", "Formalism.GradedWeylDivisibility.closedEqNabla_of"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "a0b47bf506fff875d95187207aaa0388a4d05c440cbb8d7138093ceabbda32da", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 4, "undecided": 1, "verified": 3, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-This module is a noncomputable section. It opens the multivariate polynomial namespace and works inside the namespace `Formalism.GradedWeylDivisibility`. There are no global variables or global hypotheses; each declaration introduces its own parameters. All natural numbers are ordinary natural numbers. For natural numbers $r,n$, variables are indexed by $\operatorname{Fin} r \times \operatorname{Fin} n$. The declaration D3 uses a type $\sigma$ that lies in `Type` (universe $0$), not in an arbitrary universe. All references to `colW`, `dualWeyl`, `fockQ`, `hw`, `RowDivClosed`, `HWInClosed`, `FockQPos`, `FockQBilin`, `FockQRowDivAdj`, `ClosedEqNabla`, `rowDivStable`, and `hwNe` are to the objects and propositions given in the reference material.
+The main result of this module is the implication that a highest-weight inclusion property for row-division-closed submodules of dual Weyl modules forces the corresponding closed-equality property: every row-division-closed submodule of the dual Weyl module that contains the highest-weight vector must be the whole dual Weyl module. The central idea is to use the nondegenerate Fock pairing, together with row-division adjointness, to show that the orthogonal complement of such a submodule inside the dual Weyl module is zero, and then to represent every ambient vector by its orthogonal projection onto the submodule.
 
-For a weight function $w$ and a finitely supported exponent vector $m$, Mathlib’s `Finsupp.weight` is the weighted sum
+Fix natural numbers \(r,n\), and write \(P_{r,n}=\{1,\dots,r\}\times\{1,\dots,n\}\). Polynomials are taken in the variables \(x_{i,j}\) for \((i,j)\in P_{r,n}\). For a finitely supported exponent function \(m:P_{r,n}\to\mathbb N\), define its column weights and total degree by
+\[
+w_j(m)=\sum_{i=1}^r m(i,j)\qquad (j=1,\dots,n),
+\qquad
+|m|=\sum_{(i,j)\in P_{r,n}}m(i,j).
+\]
+For a function \(\nu:\{1,\dots,n\}\to\mathbb N\), let \(V_\nu\) denote the dual Weyl subspace: the weighted homogeneous polynomials whose monomials \(x^m\) satisfy \(w_j(m)=\nu_j\) for every \(j\), cut out by the column-addition relations for all \(l<j\), where column \(l\) is added to column \(j\) and compared with the natural inclusion of the polynomial algebra into the algebra with one auxiliary variable.
 
-$$
-\operatorname{weight}(w,m)=\sum_v m(v)\cdot w(v).
-$$
-
-When $w$ takes values in $\mathbb N^{\operatorname{Fin} n}$, this weighted sum is itself a function on $\operatorname{Fin} n$.
-
----
-
-## D1. `Formalism.GradedWeylDivisibility.lclosedeq_weight_sum`
-
-Let $r,n\in\mathbb N$, and let
-
-$$
-m:\operatorname{Fin} r\times \operatorname{Fin} n \to \mathbb N
-$$
-
-be finitely supported. Then
-
-$$
-\sum_{s\in \operatorname{Fin} n}
-\bigl(\operatorname{weight}(\operatorname{colW} r n,m)\bigr)(s)
+The Fock pairing on polynomials in variables \(\sigma\) over \(\mathbb Q\) is
+\[
+\langle f,g\rangle
 =
-\operatorname{weight}(\mathbf 1,m),
-$$
+\sum_{m\in \operatorname{supp} f} f_m\,g_m\prod_{s\in \operatorname{supp} m} m(s)!,
+\]
+where \(f_m\) and \(g_m\) are the coefficients of the monomial \(x^m\). We use the following properties when they are assumed:
 
-where $\mathbf 1$ is the constant function $1$ on $\operatorname{Fin} r\times \operatorname{Fin} n$. Equivalently, if one sums the column weights of $m$ over all columns $s$, one obtains the total degree of $m$.
+- Positivity: for all \(f,g\), \(\langle f,g\rangle=\langle g,f\rangle\), and \(\langle f,f\rangle>0\) whenever \(f\neq 0\).
+- First-slot bilinearity: \(\langle f+f',g\rangle=\langle f,g\rangle+\langle f',g\rangle\) and \(\langle c f,g\rangle=c\langle f,g\rangle\) for all rational \(c\).
+- Row-division adjointness: for row indices \(a,b\) and order \(k\in\mathbb N\), let \(\operatorname{rd}_{a,b,k}\) denote the row-division operator extracting the coefficient of \(t^k\) after substituting \(x_{b,j}\mapsto x_{b,j}+t\,x_{a,j}\) for all \(j\) (leaving other rows unchanged); then
+  \[
+  \langle \operatorname{rd}_{a,b,k}f,g\rangle
+  =
+  \langle f,\operatorname{rd}_{b,a,k}g\rangle
+  \]
+  for all \(f,g\).
 
-Proof: The proof expands `Finsupp.weight` as a finite sum over the support of $m$, then interchanges the sum over columns with the sum over the support using commutativity of finite sums. For each variable $v=(i,s)$, the function `colW r n` is the basis vector supported at the second coordinate $s$. Thus each exponent $m(v)$ contributes exactly once, in column $v.2$. The right-hand side with constant weight $1$ is the sum of all exponents $m(v)$. The Lean proof uses `Finsupp.weight_apply`, `Finsupp.sum`, `Finset.sum_apply`, `Finset.sum_comm`, and finally `Pi.single_apply`.
+A submodule \(M\subseteq V_\nu\) is row-division closed if \(\operatorname{rd}_{a,b,k}f\in M\) whenever \(f\in M\). For \(n\le r\) and \(\nu:\{1,\dots,n\}\to\mathbb N\), let \(h_\nu=\prod_{s=1}^n \bigl(\det(x_{i,j})_{1\le i,j\le s}\bigr)^{\nu_s-\nu_{s+1}}\) (with \(\nu_{n+1}=0\)) denote the distinguished nonzero highest-weight vector in \(V_\nu\).
 
----
+<!-- lean: Formalism.GradedWeylDivisibility.lclosedeq_weight_sum -->
+**Lemma 1 (Sum of column weights).** For every \(r,n\) and every finitely supported \(m:P_{r,n}\to\mathbb N\),
+\[
+\sum_{j=1}^n w_j(m)=|m|.
+\]
 
-## D2. `Formalism.GradedWeylDivisibility.lclosedeq_fd`
-
-For every $r,n\in\mathbb N$ and every $\nu:\operatorname{Fin} n\to\mathbb N$, the $\mathbb Q$-vector space
-
-$$
-\operatorname{dualWeyl}(\mathbb Q,r,n,\nu)
-$$
-
-is finite-dimensional. Here `dualWeyl ℚ r n ν` is the submodule of the polynomial ring in variables $\operatorname{Fin} r\times \operatorname{Fin} n$ over $\mathbb Q$ defined in the reference material.
-
-Proof: The proof first considers the set $S$ of finitely supported exponent vectors $d$ whose column weight with respect to `colW` is exactly $\nu$. It shows that $S$ is finite. For $d\in S$ and a variable $v=(i,s)$, one has
-
-$$
-d(v)\le \bigl(\operatorname{weight}(\operatorname{colW} r n,d)\bigr)(s)=\nu(s).
-$$
-
-Hence every $d\in S$ is bounded coordinatewise by the function $v\mapsto \nu(v.2)$, so $S$ lies inside a finite product of initial segments and is finite.
-
-The weighted homogeneous submodule of the polynomial ring with column weight $\nu$ is then identified, using `weightedHomogeneousSubmodule_eq_finsupp_supported`, with the vector space of functions supported on the finite set $S$. Therefore that weighted homogeneous submodule is finite-dimensional over $\mathbb Q$. Since `dualWeyl ℚ r n ν` is contained in that weighted homogeneous submodule, namely in the first factor of its defining intersection, it is a submodule of a finite-dimensional space and is finite-dimensional by `Submodule.finiteDimensional_of_le`. This proof does not invoke D1.
-
----
-
-## D3. `Formalism.GradedWeylDivisibility.lclosedeq_B`
-
-Let $\sigma$ be a type in `Type` (universe $0$). Let `h2` be a proof of `FockQPos`, and let `h3` be a proof of `FockQBilin`. The parameters `h2` and `h3` are explicit; $\sigma$ is implicit. The declaration defines a $\mathbb Q$-bilinear form
-
-$$
-B:\operatorname{MvPolynomial}\sigma\,\mathbb Q\times \operatorname{MvPolynomial}\sigma\,\mathbb Q\to \mathbb Q.
-$$
-
-Its underlying scalar-valued function is
-
-$$
-B(f,g)=\operatorname{fockQ}(f,g).
-$$
-
-Thus, for all polynomials $f,f',g$ and all $c\in\mathbb Q$,
-
-$$
-B(f+f',g)=B(f,g)+B(f',g),\qquad
-B(cf,g)=c\,B(f,g),
-$$
-
-and
-
-$$
-B(f,g+g')=B(f,g)+B(f,g'),\qquad
-B(f,cg)=c\,B(f,g).
-$$
-
-The construction uses the additivity and scalar homogeneity of `fockQ` in the first argument supplied by `h3`. For the second argument, it uses the symmetry part of `h2` to swap the two arguments and then applies `h3` to the first slot. The positivity part of `h2` is not used in this definition. The whole module is in a noncomputable section.
-
----
-
-## D4. `Formalism.GradedWeylDivisibility.closedEqNabla_of`
-
-Assume the four propositions
-
-$$
-\text{HWInClosed},\quad
-\text{FockQPos},\quad
-\text{FockQBilin},\quad
-\text{FockQRowDivAdj},
-$$
-
-in this order. Then `ClosedEqNabla` holds. Explicitly: for every $r,n\in\mathbb N$, every proof $hn:n\le r$, every $\nu:\operatorname{Fin} n\to\mathbb N$ with `Antitone` $\nu$, and every $\mathbb Q$-submodule $M$ of the polynomial ring in variables $\operatorname{Fin} r\times \operatorname{Fin} n$ over $\mathbb Q$, if
-
-$$
-M\le \operatorname{dualWeyl}(\mathbb Q,r,n,\nu),
-$$
-
-if $M$ is `RowDivClosed`, and if
-
-$$
-\operatorname{hw}(\mathbb Q,hn,\nu)\in M,
-$$
-
-then
-
-$$
-M=\operatorname{dualWeyl}(\mathbb Q,r,n,\nu).
-$$
-
-Proof: Fix $r,n,hn,\nu$, assume $\nu$ is antitone, and let $M$ satisfy the three hypotheses. First, D2 gives that `dualWeyl ℚ r n ν` is finite-dimensional over $\mathbb Q$. Since $M\le \operatorname{dualWeyl}$, $M$ is also finite-dimensional.
-
-Using D3 with $\sigma=\operatorname{Fin} r\times \operatorname{Fin} n$, construct the bilinear form $B$ from `h2` and `h3`. Its values are $B(f,g)=\operatorname{fockQ}(f,g)$.
-
-Next define the subspace $N$ inside `dualWeyl ℚ r n ν` consisting of all $x$ such that
-
-$$
-\operatorname{fockQ}(x,g)=0
-$$
-
-for every $g\in M$. Thus $N$ is the orthogonal complement of $M$ inside `dualWeyl` with respect to `fockQ`. Clearly $N\le \operatorname{dualWeyl}$. The proof shows that $N$ is `RowDivClosed`. For $x\in N$ and a row-division operator `rowDiv a b k`, first use the earlier result `rowDivStable` to show that `rowDiv a b k x` still lies in `dualWeyl`. For $g\in M$, the adjointness assumption `h4` gives
-
-$$
-\operatorname{fockQ}(\operatorname{rowDiv} a b k\,x,g)
+*Proof.* By definition,
+\[
+\sum_{j=1}^n w_j(m)
 =
-\operatorname{fockQ}(x,\operatorname{rowDiv} b a k\,g).
-$$
+\sum_{j=1}^n\sum_{i=1}^r m(i,j)
+=
+\sum_{(i,j)\in P_{r,n}}m(i,j)
+=
+|m|.
+\]
+The middle equality is just interchanging the two finite sums. \(\square\)
 
-Because $M$ is row-division closed, $\operatorname{rowDiv} b a k\,g\in M$, so the right-hand side is zero. Hence $N$ is row-division closed.
+<!-- lean: Formalism.GradedWeylDivisibility.lclosedeq_fd -->
+**Lemma 2 (Finite-dimensionality of the dual Weyl space).** For every \(r,n\) and every \(\nu:\{1,\dots,n\}\to\mathbb N\), the \(\mathbb Q\)-vector space underlying \(V_\nu\) is finite-dimensional.
 
-The proof then shows $N=\bot$. Suppose $N\ne\bot$. Applying `h1` (`HWInClosed`) to $N$, which is a nonzero row-division closed submodule of `dualWeyl`, gives
+*Proof.* Let \(S_\nu\) be the set of finitely supported exponent functions \(m:P_{r,n}\to\mathbb N\) such that \(w_j(m)=\nu_j\) for all \(j\). If \(m\in S_\nu\), then for every pair \((i,j)\),
+\[
+m(i,j)\le w_j(m)=\nu_j.
+\]
+Thus every \(m\in S_\nu\) is bounded coordinatewise by the finitely supported exponent function \((i,j)\mapsto \nu_j\). Hence \(S_\nu\) is finite. The weighted homogeneous component of column weight \(\nu\) is spanned by the monomials \(x^m\) with \(m\in S_\nu\), so it is finite-dimensional. The dual Weyl space \(V_\nu\) is a submodule of this weighted homogeneous component, and therefore it is finite-dimensional as well. \(\square\)
 
-$$
-\operatorname{hw}(\mathbb Q,hn,\nu)\in N.
-$$
+<!-- lean: Formalism.GradedWeylDivisibility.lclosedeq_B -->
+**Definition 3 (Fock bilinear form).** Assume the positivity and first-slot bilinearity properties of the Fock pairing. For every variable set \(\sigma\), the formula
+\[
+\mathcal B_\sigma(f,g)=\langle f,g\rangle
+\]
+defines a \(\mathbb Q\)-bilinear form on the polynomial algebra in the variables \(\sigma\).
 
-But the highest-weight vector is assumed to lie in $M$, so the defining orthogonality of $N$ gives
+Indeed, first-slot additivity and scalar linearity are exactly the assumed bilinearity property. Symmetry of the pairing, together with first-slot linearity, gives additivity and scalar linearity in the second slot:
+\[
+\mathcal B_\sigma(f,g+g')=\mathcal B_\sigma(f,g)+\mathcal B_\sigma(f,g'),
+\qquad
+\mathcal B_\sigma(f,cg)=c\,\mathcal B_\sigma(f,g).
+\]
+Thus \(\mathcal B_\sigma\) is bilinear.
 
-$$
-\operatorname{fockQ}(\operatorname{hw},\operatorname{hw})=0.
-$$
+<!-- lean: Formalism.GradedWeylDivisibility.closedEqNabla_of -->
+**Theorem 4 (Closed equality from highest-weight inclusion).** Assume:
 
-On the other hand, the positivity part of `h2` says that a nonzero vector has strictly positive self-pairing, and `hwNe` gives that $\operatorname{hw}\ne 0$. This is a contradiction. Therefore $N=\bot$.
+- the highest-weight inclusion property: for every \(r,n\) with \(n\le r\), every nonincreasing \(\nu:\{1,\dots,n\}\to\mathbb N\), and every nonzero row-division-closed submodule \(M\subseteq V_\nu\), one has \(h_\nu\in M\);
+- positivity of the Fock pairing;
+- first-slot bilinearity of the Fock pairing;
+- row-division adjointness of the Fock pairing.
 
-Now restrict $B$ to $M$, obtaining a bilinear form $B_M$ on the finite-dimensional space $M$, still with values $B_M(x,y)=\operatorname{fockQ}(x,y)$. The proof shows that $B_M$ is nondegenerate. For the left kernel, if $x\in M$ satisfies $B_M(x,y)=0$ for all $y\in M$, then in particular $\operatorname{fockQ}(x,x)=0$. If $x\ne 0$, the positivity part of `h2` gives $\operatorname{fockQ}(x,x)>0$, contradiction, so $x=0$. For the right kernel, if $B_M(x,y)=0$ for all $x$, the symmetry part of `h2` gives $B_M(y,x)=0$ for all $x$, and the left-kernel argument gives $y=0$. Hence $B_M$ is nondegenerate.
+Then the following closed-equality property holds: for every \(r,n\) with \(n\le r\), every nonincreasing \(\nu:\{1,\dots,n\}\to\mathbb N\), and every row-division-closed submodule \(M\subseteq V_\nu\) that contains \(h_\nu\), one has \(M=V_\nu\).
 
-Since $M$ is finite-dimensional and $B_M$ is nondegenerate, every linear functional on $M$ is represented by an element of $M$. Now take an arbitrary $f\in \operatorname{dualWeyl}(\mathbb Q,r,n,\nu)$. The functional on $M$ sending $g$ to $\operatorname{fockQ}(f,g)$ is represented by some $p\in M$, so that
+*Proof.* Fix \(r,n\) with \(n\le r\), a nonincreasing \(\nu\), and a row-division-closed submodule \(M\subseteq V_\nu\) with \(h_\nu\in M\). We must prove \(M=V_\nu\).
 
-$$
-\operatorname{fockQ}(p,g)=\operatorname{fockQ}(f,g)
-$$
+By Lemma 2, \(V_\nu\) is finite-dimensional over \(\mathbb Q\). Since \(M\subseteq V_\nu\), the submodule \(M\) is finite-dimensional as well. Let \(\mathcal B=\mathcal B_{P_{r,n}}\) be the Fock bilinear form on \(\mathbb Q[x_{i,j}]\).
 
-for all $g\in M$. Then $f-p\in \operatorname{dualWeyl}$ because $f\in \operatorname{dualWeyl}$ and $p\in M\le \operatorname{dualWeyl}$. For every $g\in M$,
+Define
+\[
+N=\{x\in V_\nu : \mathcal B(x,g)=0 \text{ for every } g\in M\}.
+\]
+This is the orthogonal complement of \(M\) inside \(V_\nu\). It is a \(\mathbb Q\)-submodule because \(\mathcal B\) is linear in its first slot.
 
-$$
-\operatorname{fockQ}(f-p,g)=\operatorname{fockQ}(f,g)-\operatorname{fockQ}(p,g)=0,
-$$
+We claim that \(N\) is row-division closed. Take \(x\in N\) and row indices \(a,b\) and order \(k\). The dual Weyl subspace \(V_\nu\) is stable under row division, so \(\operatorname{rd}_{a,b,k}x\in V_\nu\). If \(g\in M\), then row-division closure of \(M\) gives \(\operatorname{rd}_{b,a,k}g\in M\). Using row-division adjointness,
+\[
+\mathcal B(\operatorname{rd}_{a,b,k}x,g)
+=
+\langle \operatorname{rd}_{a,b,k}x,g\rangle
+=
+\langle x,\operatorname{rd}_{b,a,k}g\rangle
+=
+\mathcal B(x,\operatorname{rd}_{b,a,k}g)
+=
+0.
+\]
+Thus \(\operatorname{rd}_{a,b,k}x\in N\), so \(N\) is row-division closed.
 
-so $f-p\in N$. Since $N=\bot$, it follows that $f-p=0$, hence $f=p\in M$. Therefore $\operatorname{dualWeyl}\le M$. Together with the assumed $M\le \operatorname{dualWeyl}$, this gives $M=\operatorname{dualWeyl}$, proving `ClosedEqNabla`.
+Suppose for contradiction that \(N\neq 0\). By the highest-weight inclusion property, \(h_\nu\in N\). Since \(h_\nu\in M\) by hypothesis, the defining condition of \(N\) gives \(\langle h_\nu,h_\nu\rangle=0\). But positivity of the Fock pairing and the fact that \(h_\nu\neq 0\) give \(\langle h_\nu,h_\nu\rangle>0\), a contradiction. Therefore \(N=0\).
 
-The proof uses, in order: D2 for finite-dimensionality of `dualWeyl` and hence of $M$; D3 to obtain the bilinear form $B$ from `h2` and `h3`; the earlier result `rowDivStable` together with `h4` to show the orthogonal complement $N$ is row-division closed; `h1` together with positivity from `h2` and `hwNe` to prove $N=\bot$; positivity and symmetry from `h2` to prove nondegeneracy of $B$ on $M$; and finite-dimensional nondegenerate duality to represent the functional $g\mapsto \operatorname{fockQ}(f,g)$ and conclude $f\in M$.
+It remains to show that every \(f\in V_\nu\) lies in \(M\). Restrict \(\mathcal B\) to \(M\), obtaining a bilinear form \(\mathcal B_M\) on the finite-dimensional space \(M\). This restricted form is nondegenerate. Indeed, if \(x\in M\) and \(\mathcal B_M(x,y)=0\) for all \(y\in M\), then in particular \(\langle x,x\rangle=0\). If \(x\neq 0\), positivity gives \(\langle x,x\rangle>0\), a contradiction; hence \(x=0\). By symmetry of the Fock pairing, this also gives nondegeneracy in the second variable.
+
+Because \(M\) is finite-dimensional and \(\mathcal B_M\) is nondegenerate, the map
+\[
+M\longrightarrow M^*, \qquad p\longmapsto \mathcal B_M(p,-)
+\]
+is an isomorphism. Therefore the linear functional \(g\mapsto \mathcal B(f,g)=\langle f,g\rangle\) on \(M\) is represented by a unique \(p\in M\) such that
+\[
+\mathcal B(p,g)=\mathcal B(f,g)
+\qquad\text{for all } g\in M.
+\]
+Now \(f-p\in V_\nu\), since both \(f\) and \(p\) lie in \(V_\nu\). For every \(g\in M\),
+\[
+\mathcal B(f-p,g)=\mathcal B(f,g)-\mathcal B(p,g)=0.
+\]
+Hence \(f-p\in N\). Since \(N=0\), we get \(f=p\), and therefore \(f\in M\). Thus \(V_\nu\subseteq M\). Together with \(M\subseteq V_\nu\), this gives \(M=V_\nu\). \(\square\)

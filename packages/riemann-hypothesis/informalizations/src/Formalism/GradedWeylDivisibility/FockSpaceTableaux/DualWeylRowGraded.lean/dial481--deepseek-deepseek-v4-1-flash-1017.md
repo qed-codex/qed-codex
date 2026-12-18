@@ -1,64 +1,78 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/FockSpaceTableaux/DualWeylRowGraded.lean"
-declarations: ["Formalism.GradedWeylDivisibility.dualWeylModuleRowGraded"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "4db5e7bb4eb143fcb91f077e9f2195efaae0d2076b2cbe5e2d6d0ade5bd98de1", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module opens the namespace `MvPolynomial`, lies inside a `noncomputable section`, and places its declaration in the namespace `Formalism.GradedWeylDivisibility`. It introduces no ambient variables, typeclass assumptions, local notation, or additional universe parameters. The only declaration is a theorem, and it has no explicit or implicit parameters. Its proof uses classical logic.
+This module proves the row-gradedness of the dual Weyl module: taking the row-homogeneous component of an element of the dual Weyl module again gives an element of the dual Weyl module. The central idea is that row-degree components do not disturb column homogeneity, while the column-addition relations defining the dual Weyl module are preserved because the auxiliary parameter used in a column addition has row weight zero and because the substituted variables remain row-homogeneous of the same row weights as the original variables.
 
-## D1. `Formalism.GradedWeylDivisibility.dualWeylModuleRowGraded`
+Fix a commutative ring \(R\) and nonnegative integers \(r,n\). Let \(x_{i,j}\) be polynomial variables indexed by \(1\le i\le r\) and \(1\le j\le n\). For a monomial
+\[
+m=\prod_{i,j} x_{i,j}^{a_{i,j}},
+\]
+define its row-degree vector by
+\[
+\operatorname{rowdeg}(m)=\left(\sum_{j=1}^{n} a_{i,j}\right)_{i=1}^{r}
+\]
+and its column-degree vector by
+\[
+\operatorname{coldeg}(m)=\left(\sum_{i=1}^{r} a_{i,j}\right)_{j=1}^{n}.
+\]
 
-**Statement.** This is a theorem with no explicit arguments. Its conclusion is the closed proposition `Formalism.GradedWeylDivisibility.DualWeylRowGraded`. Thus, at the level of this declaration, there are no hypotheses to introduce; all quantifiers and assumptions are those contained in the named proposition `DualWeylRowGraded`.
+For \(\nu\in\mathbb N^n\), let \(D_{r,n}(\nu)\subseteq R[x_{i,j}]\) be the dual Weyl submodule consisting of those polynomials \(f\) such that:
 
-**Proof.** The proof begins with classical logic and unfolds the definition of `DualWeylRowGraded` together with membership in `dualWeyl`. After unfolding, it fixes a commutative ring $R$, natural numbers $r,n$, weights $\nu : \mathrm{Fin}\,n \to \mathbb{N}$, row weights $\mu : \mathrm{Fin}\,r \to \mathbb{N}$, a polynomial $f$ in variables $\mathrm{Fin}\,r \times \mathrm{Fin}\,n$ over $R$, and assumes $f \in \mathrm{dualWeyl}(R,r,n,\nu)$. The target is to prove that the homogeneous component of $f$ of degree $\mu$ with respect to the row weight `rowW r n` again belongs to $\mathrm{dualWeyl}(R,r,n,\nu)$.
+1. every monomial occurring with nonzero coefficient in \(f\) has column-degree vector \(\nu\);
+2. for every pair of columns \(l<j\), and with an auxiliary indeterminate \(t\), the polynomial \(f\) is unchanged under the substitution
+\[
+x_{i,j}\mapsto x_{i,j}+t\,x_{i,l}\qquad (1\le i\le r),
+\]
+leaving all other variables fixed.
 
-Unfolding membership in `dualWeyl` splits the hypothesis into two parts:
-
-1. $f$ is weighted homogeneous for the column weight `colW r n` with total weight $\nu$.
-2. For every pair $l<j$ of column indices, the generator map `colAddGen R l j` sends $f$ to the same polynomial as the map induced by `rename some`.
-
-Let $g$ be the row-weighted homogeneous component of $f$ of degree $\mu$. The proof checks the same two conditions for $g$.
-
-For the first condition, the proof uses the coefficient description of `weightedHomogeneousComponent`. For any exponent $d$, the coefficient of $d$ in $g$ is either the coefficient of $d$ in $f$, when $d$ has row weight $\mu$, or it is zero. If the coefficient in $g$ is nonzero, it must be the first case, so the coefficient of $d$ in $f$ is nonzero. The column-homogeneity of $f$ then gives that the column weight of $d$ is $\nu$. Hence $g$ is weighted homogeneous for `colW r n` with total weight $\nu$.
-
-For the second condition, fix $l<j$. The proof needs to show that `colAddGen R l j` and `rename some` agree on $g$. It first defines a weight $w'$ on the enlarged index set `Option (Fin r × Fin n)` by assigning weight $0$ to `none` and weight `rowW r n v` to `some v`. It then proves a general commutation lemma by induction on polynomials using `MvPolynomial.induction_on'`.
-
-The commutation lemma says that if a family $F$ assigns to each index $v$ a polynomial that is $w'$-homogeneous of degree `rowW r n v`, then for every polynomial $\varphi$,
-
-$$
-\operatorname{weightedHomogeneousComponent}_{w'}^{\mu}(\operatorname{aeval}_F(\varphi))
+Thus condition 2 says
+\[
+f\bigl(\ldots,x_{i,j}+t x_{i,l},\ldots\bigr)
 =
-\operatorname{aeval}_F\!\left(\operatorname{weightedHomogeneousComponent}_{\mathrm{rowW}}^{\mu}(\varphi)\right).
-$$
+f\bigl(\ldots,x_{i,j},\ldots\bigr)
+\]
+as a polynomial in the \(x_{i,j}\) and \(t\).
 
-The monomial case uses `aeval_monomial`, `Finsupp.prod`, `Finsupp.weight_apply`, `Finsupp.sum`, and `algebraMap_eq`. It shows that the image of a monomial under `aeval F` is $w'$-homogeneous of degree the row weight of the monomial, while the monomial itself is row-homogeneous of the same degree. Therefore both weighted components are either the original object, when the row weight equals $\mu$, or zero otherwise. This uses `isWeightedHomogeneous_C`, closure of weighted homogeneity under multiplication, products, and powers, `isWeightedHomogeneous_monomial`, and `weightedHomogeneousComponent_of_mem`. The addition case follows from `map_add` and the induction hypotheses.
+For \(\mu\in\mathbb N^r\), let \(f_\mu\) denote the \(\mu\)-th row-homogeneous component of \(f\): the sum of all monomials of \(f\) whose row-degree vector is \(\mu\). Equivalently, \(f_\mu\) is the weighted homogeneous component of \(f\) with respect to the row grading in which \(x_{i,j}\) has row weight the \(i\)-th standard basis vector.
 
-Next the proof applies this lemma to the family
+We use the following elementary fact. Suppose an enlarged polynomial ring contains the original variables \(x_{i,j}\) together with possibly an extra variable \(t\), and assign \(t\) row weight \(0\) and each \(x_{i,j}\) its usual row weight. If a substitution \(F\) assigns to each variable \(x_{i,j}\) a row-homogeneous polynomial of the same row-degree vector as \(x_{i,j}\), then for every polynomial \(g\) and every \(\mu\),
+\[
+\operatorname{rowcomp}_{\mu}\bigl(g(F)\bigr)
+=
+\bigl(\operatorname{rowcomp}_{\mu}g\bigr)(F).
+\]
+Indeed, by linearity it suffices to check monomials. Since \(F\) is an \(R\)-algebra homomorphism sending each variable to a row-homogeneous polynomial of the same row degree, any monomial \(m\) of row degree \(\mu'\) is sent to a row-homogeneous polynomial \(m(F)\) of row degree \(\mu'\). Thus \(\operatorname{rowcomp}_\mu(m(F))\) equals \(m(F)\) if \(\mu'=\mu\) and \(0\) otherwise, which matches \((\operatorname{rowcomp}_\mu m)(F)\).
 
-$$
-G(v)=
-\begin{cases}
-X(\mathrm{some}\,v)+X(\mathrm{none})\,X(\mathrm{some}(v_1,l)), & v_2=j,\\
-X(\mathrm{some}\,v), & v_2\ne j,
-\end{cases}
-$$
+<!-- lean: Formalism.GradedWeylDivisibility.dualWeylModuleRowGraded -->
+**Theorem 1 (Row-gradedness of the dual Weyl module).** Let \(R\) be a commutative ring, let \(r,n\ge 0\), let \(\nu\in\mathbb N^n\), let \(\mu\in\mathbb N^r\), and let \(f\in R[x_{i,j}]\). If \(f\in D_{r,n}(\nu)\), then its row-homogeneous component \(f_\mu\) also belongs to \(D_{r,n}(\nu)\). Equivalently, the dual Weyl module is graded by row degree.
 
-which is exactly the family defining `colAddGen R l j`. It verifies that each $G(v)$ is $w'$-homogeneous of degree `rowW r n v`. In the case $v_2=j$, the term $X(\mathrm{some}\,v)$ has the required degree, and the product $X(\mathrm{none})X(\mathrm{some}(v_1,l))$ also has degree `rowW r n v`, because $X(\mathrm{none})$ has weight $0$ and `rowW r n (v_1,l) = rowW r n v` when $v_2=j$. In the other case, $X(\mathrm{some}\,v)$ itself has the required degree. These homogeneity facts use `isWeightedHomogeneous_X` together with closure under addition and multiplication.
+**Proof.** First consider the column-homogeneity condition. The component \(f_\mu\) is obtained from \(f\) by selecting those monomials whose row-degree vector is \(\mu\) and discarding the rest. Hence any monomial that occurs with nonzero coefficient in \(f_\mu\) already occurs with nonzero coefficient in \(f\). Since \(f\) is column-homogeneous of degree \(\nu\), every such monomial has column-degree vector \(\nu\). Therefore \(f_\mu\) is also column-homogeneous of degree \(\nu\).
 
-The proof also applies the commutation lemma to the family $v \mapsto X(\mathrm{some}\,v)$, which is $w'$-homogeneous of degree `rowW r n v`. It observes that `rename some` is the algebra map induced by this family. Finally, from the hypothesis on $f$, the proof has the equality
+Now fix columns \(l<j\). Let \(t\) be an auxiliary indeterminate of row weight \(0\), and let \(\Phi\) be the substitution
+\[
+\Phi(x_{i,j})=x_{i,j}+t\,x_{i,l},\qquad
+\Phi(x_{i,k})=x_{i,k}\quad(k\ne j).
+\]
+Let \(\iota\) be the standard inclusion of the original variables into the enlarged ring, sending each \(x_{i,k}\) to itself. For every \((i,k)\), both \(\Phi(x_{i,k})\) and \(\iota(x_{i,k})\) are row-homogeneous of the same row weight as \(x_{i,k}\): when \(k=j\), the term \(x_{i,j}\) has row weight the \(i\)-th basis vector, and \(t x_{i,l}\) has the same row weight because \(t\) has weight \(0\) and \(x_{i,l}\) lies in row \(i\).
 
-$$
-\operatorname{aeval}_G(f)=\operatorname{aeval}_{v\mapsto X(\mathrm{some}\,v)}(f)
-$$
-
-for the chosen $l<j$. Rewriting the goal for $g$ using the commutation lemma turns the desired equality into the image under `weightedHomogeneousComponent` of this already-known equality for $f$. Hence `colAddGen R l j` and `rename some` agree on $g$.
-
-Thus $g$ satisfies both defining conditions of `dualWeyl`, so it belongs to `dualWeyl(R,r,n,\nu)`. This proves `DualWeylRowGraded`.
+Since \(f\in D_{r,n}(\nu)\), the column-addition invariance gives
+\[
+f(\Phi)=f(\iota).
+\]
+Apply the \(\mu\)-th row component to both sides. By the auxiliary fact, taking row components commutes with both substitutions, because both \(\Phi\) and \(\iota\) send each variable to a row-homogeneous polynomial of the same row weight. Thus
+\[
+\operatorname{rowcomp}_{\mu}(f)(\Phi)
+=
+\operatorname{rowcomp}_{\mu}(f)(\iota).
+\]
+That is, \(f_\mu\) is unchanged under the substitution \(x_{i,j}\mapsto x_{i,j}+t x_{i,l}\). Since \(l<j\) was arbitrary, \(f_\mu\) satisfies all column-addition invariances. Together with the column-homogeneity proved above, this shows \(f_\mu\in D_{r,n}(\nu)\). Hence the dual Weyl module is row-graded. \(\square\)

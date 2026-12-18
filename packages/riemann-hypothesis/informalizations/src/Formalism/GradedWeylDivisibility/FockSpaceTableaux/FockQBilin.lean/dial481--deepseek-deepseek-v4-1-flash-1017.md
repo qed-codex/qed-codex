@@ -1,30 +1,34 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/FockSpaceTableaux/FockQBilin.lean"
-declarations: ["Formalism.GradedWeylDivisibility.fischerInnerRatBilinear"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "9028aeb20a6012e33f2984904b3a8c3c8f483160ee316c53aae6afa41141fecb", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is contained in the namespace `Formalism.GradedWeylDivisibility` and is in a noncomputable section. It opens `MvPolynomial`. There are no ambient variables or assumptions declared once for all.
+The main result is the rational first-argument linearity of the Fock pairing on multivariate polynomials. For an index set \(\sigma\), let \(R_\sigma\) denote the polynomial ring over \(\mathbb{Q}\) in variables indexed by \(\sigma\), and let \(F_\sigma:R_\sigma\times R_\sigma\to\mathbb{Q}\) be the rational Fock pairing defined by
+\[
+F_\sigma(p,q)=\sum_{m\in\operatorname{supp}(p)} p_m\,q_m\prod_{k\in\operatorname{supp}(m)} m(k)!,
+\]
+where \(p_m\) and \(q_m\) are the coefficients of the monomial \(x^m\). The theorem states that for every \(\sigma\), every \(p,p',q\in R_\sigma\), and every \(c\in\mathbb{Q}\), the Fock pairing \(F_\sigma\) satisfies
+\[
+F_\sigma(p+p',q)=F_\sigma(p,q)+F_\sigma(p',q),
+\qquad
+F_\sigma(c p,q)=c\,F_\sigma(p,q).
+\]
+Thus \(F_\sigma\) is additive and homogeneous in its first argument over rational scalars.
 
-The only universe restriction relevant to the theorem is inside `FockQBilin`: the type of variables, usually written `σ`, lies in `Type` (that is, `Type 0`), not in an arbitrary universe. Polynomials are multivariable polynomials over `ℚ`.
+<!-- lean: Formalism.GradedWeylDivisibility.fischerInnerRatBilinear -->
+**Theorem 1 (Rational first-argument linearity of the Fock pairing).** Let \(\sigma\) be an index set, let \(p,p',q\in R_\sigma\), and let \(c\in\mathbb{Q}\). Then
+\[
+F_\sigma(p+p',q)=F_\sigma(p,q)+F_\sigma(p',q),
+\qquad
+F_\sigma(c p,q)=c\,F_\sigma(p,q).
+\]
 
-## D1. `Formalism.GradedWeylDivisibility.fischerInnerRatBilinear`
-
-This theorem has no explicit parameters and no hypotheses. Its conclusion is the proposition `Formalism.GradedWeylDivisibility.FockQBilin`.
-
-Unfolded, the theorem asserts that for every type `σ` in `Type`, every polynomials `f`, `f'`, `g` in `MvPolynomial σ ℚ`, and every rational number `c`, the following two statements hold:
-
-1. `fockQ (f + f') g = fockQ f g + fockQ f' g`.
-2. `fockQ (c • f) g = c * fockQ f g`.
-
-Here `fockQ` is `Formalism.GradedWeylDivisibility.fockQ`. Thus the theorem establishes the two properties packaged by `FockQBilin`: additivity in the first argument and compatibility with scalar multiplication in the first argument. Despite the name, the stated proposition itself does not assert additivity in the second argument.
-
-The proof introduces the variables `σ`, `f`, `f'`, `g`, and `c`, then constructs the required conjunction. The first component is obtained from `Formalism.GradedWeylDivisibility.lfockq_add_left` applied to `f`, `f'`, and `g`. The second component is obtained from `Formalism.GradedWeylDivisibility.lfockq_smul_left` applied to `c`, `f`, and `g`. These two earlier results are exactly the two conjuncts needed for `FockQBilin`.
+*Proof.* Fix arbitrary \(\sigma\), \(p,p',q\), and \(c\). The first identity is the established left-additivity identity for the Fock pairing, applied to \(p\), \(p'\), and \(q\). The second identity is the established left-homogeneity identity for the same pairing, applied to the rational scalar \(c\) and the polynomials \(p\) and \(q\). Since \(\sigma\), \(p\), \(p'\), \(q\), and \(c\) were arbitrary, both required identities hold in all cases, which is exactly the stated first-argument linearity property. ∎

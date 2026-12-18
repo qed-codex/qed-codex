@@ -1,192 +1,175 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/FockSpaceTableaux/DomPow.lean"
-declarations: ["Formalism.GradedWeylDivisibility.ldiagExt", "Formalism.GradedWeylDivisibility.ldiag_ext_fin", "Formalism.GradedWeylDivisibility.dominancePowerProduct_holds"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "5e818240e59779bfbec547cb2c00046ec2ccc5150920b3953301c544fb0fec58", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 8, "undecided": 0, "verified": 3, "wrong": 5}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is contained in the namespace `Formalism.GradedWeylDivisibility`, opens `Finset`, and is placed in a `noncomputable section`. There are no global variables or additional ambient assumptions. The main types used are the natural numbers `ℕ`, the real numbers `ℝ`, and the finite types `Fin r` for `r : ℕ`. In D3 and D4, an arbitrary type `α` with a distinguished zero is used; this `α` is universe-polymorphic and may lie in any universe. Sums and products written over a range mean sums and products over `Finset.range`; sums over elements of `Fin r` satisfying `a.val < k` mean sums over the finite set of such elements. Exponentiation is real-base with natural exponent in the real-valued statements, and natural subtraction is used in the exponent occurring in D1.
+The main result is the dominance power-product theorem: for a nonnegative nonincreasing function on a finite initial segment of the natural numbers, if one exponent function has prefix sums dominated by another and the total exponent sums agree, then the product of the base raised to the dominated exponents is at most the product raised to the dominating exponents. The central idea is to first prove a one-dimensional weighted prefix-dominance inequality by induction, then reduce the finite-index statement to that inequality by extending all finite-index functions to the natural numbers by zero.
 
-## D1. `Formalism.GradedWeylDivisibility.antitone_prod_pow_dominance`
-
-For functions `t : ℕ → ℝ`, `μ : ℕ → ℕ`, and `λ : ℕ → ℕ`, assume:
-
-1. `0 ≤ t a` for every natural number `a`;
-2. `t` is antitone: if `a ≤ b`, then `t b ≤ t a`.
-
-Then, for every natural number `N`, if for every `k ≤ N` one has
-
-$$
-\sum_{a=0}^{k-1} \mu(a) \le \sum_{a=0}^{k-1} \lambda(a),
-$$
-
-then for every real number `c`, if
-
-3. `0 ≤ c`;
-4. `c ≤ t a` for every natural number `a < N`,
-
-then
-
-$$
-\left(\prod_{a=0}^{N-1} t(a)^{\mu(a)}\right)
- c^{\,\sum_{a=0}^{N-1}\lambda(a)-\sum_{a=0}^{N-1}\mu(a)}
+<!-- lean: Formalism.GradedWeylDivisibility.antitone_prod_pow_dominance -->
+**Lemma 1 (Weighted prefix dominance).** Let \(u:\mathbb N\to\mathbb R\) be nonnegative and nonincreasing: \(u_a\ge 0\) for every \(a\), and \(u_b\le u_a\) whenever \(a\le b\). Let \(p,q:\mathbb N\to\mathbb N\), let \(N\in\mathbb N\), and suppose that for every \(k\le N\),
+\[
+\sum_{a=0}^{k-1} p_a \le \sum_{a=0}^{k-1} q_a .
+\]
+Let \(c\in\mathbb R\) satisfy \(c\ge 0\) and \(c\le u_a\) for every \(a<N\). Then
+\[
+\left(\prod_{a=0}^{N-1} u_a^{p_a}\right)
+c^{\,\sum_{a=0}^{N-1} q_a-\sum_{a=0}^{N-1} p_a}
 \le
-\prod_{a=0}^{N-1} t(a)^{\lambda(a)}.
-$$
+\prod_{a=0}^{N-1} u_a^{q_a}.
+\]
+The exponent is the nonnegative natural difference; the prefix inequality at \(k=N\) ensures \(\sum p_a\le \sum q_a\).
 
-The exponent of `c` is the natural-number subtraction
+**Proof.** Induct on \(N\). The case \(N=0\) is immediate because both products are empty and the exponent is \(0\). For the induction step, set
+\[
+M=\sum_{a=0}^{N-1}p_a,\qquad L=\sum_{a=0}^{N-1}q_a,\qquad
+P_p=\prod_{a=0}^{N-1}u_a^{p_a},\qquad P_q=\prod_{a=0}^{N-1}u_a^{q_a}.
+\]
+The prefix hypotheses for \(k\le N\) give the induction hypothesis. Also \(M\le L\) and \(M+p_N\le L+q_N\). If \(p_N\le q_N\), then
+\[
+P_p\,u_N^{p_N}c^{L+q_N-(M+p_N)}
+=
+\bigl(P_p c^{L-M}\bigr)\bigl(u_N^{p_N}c^{q_N-p_N}\bigr).
+\]
+The first factor is at most \(P_q\) by the induction hypothesis. Since \(0\le c\le u_N\), the second factor is at most
+\[
+u_N^{p_N}u_N^{q_N-p_N}=u_N^{q_N}.
+\]
+Multiplying the two inequalities, using nonnegativity of all factors, gives the desired bound.
 
-$$
-\left(\sum_{a=0}^{N-1}\lambda(a)\right)-\left(\sum_{a=0}^{N-1}\mu(a)\right).
-$$
+If instead \(q_N<p_N\), apply the induction hypothesis with lower bound \(u_N\) in place of \(c\). This is legitimate because \(u_N\ge 0\) and, by monotonicity, \(u_N\le u_a\) for every \(a<N\). Hence
+\[
+P_p u_N^{L-M}\le P_q.
+\]
+Since \(0\le c\le u_N\),
+\[
+P_p u_N^{p_N}c^{L+q_N-(M+p_N)}
+\le
+P_p u_N^{p_N}u_N^{L+q_N-(M+p_N)}.
+\]
+The prefix inequalities give the exponent identity
+\[
+p_N+\bigl(L+q_N-(M+p_N)\bigr)=(L-M)+q_N,
+\]
+so the last expression equals
+\[
+P_p u_N^{L-M}u_N^{q_N}\le P_q u_N^{q_N}.
+\]
+This completes the induction. \(\square\)
 
-The proof is by induction on `N`. The case `N = 0` is immediate because both products are empty. In the successor step, one restricts the prefix-sum hypothesis to `N`, denotes the products up to `N` by `Pμ` and `Pλ`, and denotes the corresponding sums by `M` and `L`. One uses the prefix-sum hypothesis at `N + 1` to know `M + μ(N) ≤ L + λ(N)`. Then one splits into the two cases `μ(N) ≤ λ(N)` and `λ(N) ≤ μ(N)`.
+<!-- lean: Formalism.GradedWeylDivisibility.ldiag_domPow_nat -->
+**Corollary 2 (Equal total exponent weight).** Let \(u:\mathbb N\to\mathbb R\) be nonnegative and nonincreasing, let \(p,q:\mathbb N\to\mathbb N\), and let \(N\in\mathbb N\). Suppose that for every \(k\le N\),
+\[
+\sum_{a=0}^{k-1} p_a \le \sum_{a=0}^{k-1} q_a,
+\]
+and suppose that
+\[
+\sum_{a=0}^{N-1} p_a = \sum_{a=0}^{N-1} q_a.
+\]
+Then
+\[
+\prod_{a=0}^{N-1} u_a^{p_a}\le \prod_{a=0}^{N-1} u_a^{q_a}.
+\]
 
-In the first case, the exponent identity
+**Proof.** Apply Lemma 1 with \(c=0\). The lower-bound hypothesis \(0\le u_a\) for \(a<N\) is exactly nonnegativity. The total equality makes the exponent \(\sum q_a-\sum p_a\) equal to \(0\), so the extra factor is \(0^0=1\). \(\square\)
 
-$$
-L+\lambda(N)-(M+\mu(N)) = (L-M)+(\lambda(N)-\mu(N))
-$$
+<!-- lean: Formalism.GradedWeylDivisibility.ldiagExt -->
+**Definition 3 (Diagonal extension by zero).** Let \(r\in\mathbb N\), let \(I_r=\{0,1,\dots,r-1\}\), let \(\alpha\) be a type with a distinguished zero, and let \(f:I_r\to\alpha\). The diagonal extension \(E_f:\mathbb N\to\alpha\) is defined by
+\[
+E_f(a)=
+\begin{cases}
+f(a), & a\in I_r,\\
+0, & a\notin I_r.
+\end{cases}
+\]
+In the first case \(a\) is regarded as the element of \(I_r\) determined by \(a<r\).
 
-is used. The induction hypothesis with the same `c` bounds `Pμ * c^(L-M)` by `Pλ`. Also, since `c ≤ t(N)`, one obtains
+<!-- lean: Formalism.GradedWeylDivisibility.ldiag_ext_fin -->
+**Lemma 4 (Agreement on the finite index set).** For every \(f:I_r\to\alpha\) and every \(a\in I_r\),
+\[
+E_f(a)=f(a).
+\]
 
-$$
-t(N)^{\mu(N)} c^{\lambda(N)-\mu(N)} \le t(N)^{\lambda(N)}.
-$$
+**Proof.** Since \(a\in I_r\), the defining condition \(a<r\) holds, so the first branch of Definition 3 applies. \(\square\)
 
-Multiplying these two inequalities gives the desired result.
+<!-- lean: Formalism.GradedWeylDivisibility.ldiag_sum_filter_lt_eq_range -->
+**Lemma 5 (Filtered sums as prefix sums).** Let \(f:I_r\to\mathbb N\) and let \(k\le r\). Then
+\[
+\sum_{\substack{a\in I_r\\ a<k}} f(a)
+=
+\sum_{a=0}^{k-1} E_f(a).
+\]
 
-In the second case, the induction hypothesis is applied with `c` replaced by `t(N)`. Antitonicity gives `t(N) ≤ t(a)` for all `a < N`. Since `c ≤ t(N)`, the factor involving `c` is bounded by the corresponding factor involving `t(N)`. An algebraic rewriting using powers then factors the product into `Pμ * t(N)^(L-M) * t(N)^(λ(N))`, and the induction hypothesis bounds `Pμ * t(N)^(L-M)` by `Pλ`. Multiplying by the nonnegative factor `t(N)^(λ(N))` completes the step.
+**Proof.** Both sides enumerate the same values \(f(0),f(1),\dots,f(k-1)\). The hypothesis \(k\le r\) ensures that all these indices belong to \(I_r\), where \(E_f\) agrees with \(f\) by Lemma 4. \(\square\)
 
-## D2. `Formalism.GradedWeylDivisibility.ldiag_domPow_nat`
+<!-- lean: Formalism.GradedWeylDivisibility.ldiag_sum_univ_eq_range -->
+**Lemma 6 (Total sums as range sums).** For every \(f:I_r\to\mathbb N\),
+\[
+\sum_{a\in I_r} f(a)=\sum_{a=0}^{r-1} E_f(a).
+\]
 
-For functions `t : ℕ → ℝ`, `μ : ℕ → ℕ`, and `λ : ℕ → ℕ`, assume:
+**Proof.** This is Lemma 5 with \(k=r\). \(\square\)
 
-1. `0 ≤ t a` for every natural number `a`;
-2. `t` is antitone.
+<!-- lean: Formalism.GradedWeylDivisibility.ldiag_prod_univ_eq_range -->
+**Lemma 7 (Products via diagonal extension).** Let \(v:I_r\to\mathbb R\) and let \(\nu:I_r\to\mathbb N\). Then
+\[
+\prod_{a\in I_r} v(a)^{\nu(a)}
+=
+\prod_{a=0}^{r-1} E_v(a)^{E_\nu(a)}.
+\]
 
-For a natural number `N`, assume:
+**Proof.** Rewrite the product over \(I_r\) as a product over the range \(0,\dots,r-1\). On that range, Lemma 4 gives \(E_v(a)=v(a)\) and \(E_\nu(a)=\nu(a)\). \(\square\)
 
-3. for every `k ≤ N`,
+<!-- lean: Formalism.GradedWeylDivisibility.dominancePowerProduct_holds -->
+**Theorem 8 (Dominance power-product theorem).** Let \(r\in\mathbb N\), let \(I_r=\{0,1,\dots,r-1\}\), let \(t:I_r\to\mathbb R\), and let \(\mu,\lambda:I_r\to\mathbb N\). Assume:
 
-$$
-\sum_{a=0}^{k-1} \mu(a) \le \sum_{a=0}^{k-1} \lambda(a);
-$$
-
-4. the total sums agree:
-
-$$
-\sum_{a=0}^{N-1} \mu(a) = \sum_{a=0}^{N-1} \lambda(a).
-$$
+1. \(t(a)\ge 0\) for every \(a\in I_r\).
+2. \(t\) is nonincreasing: if \(a\le b\) in \(I_r\), then \(t(b)\le t(a)\).
+3. For every \(k\in\mathbb N\),
+\[
+\sum_{\substack{a\in I_r\\ a<k}} \mu(a)
+\le
+\sum_{\substack{a\in I_r\\ a<k}} \lambda(a).
+\]
+4. The total exponent sums agree:
+\[
+\sum_{a\in I_r}\mu(a)=\sum_{a\in I_r}\lambda(a).
+\]
 
 Then
-
-$$
-\prod_{a=0}^{N-1} t(a)^{\mu(a)}
+\[
+\prod_{a\in I_r} t(a)^{\mu(a)}
 \le
-\prod_{a=0}^{N-1} t(a)^{\lambda(a)}.
-$$
+\prod_{a\in I_r} t(a)^{\lambda(a)}.
+\]
 
-The proof applies D1 with `c = 0`. The conditions `0 ≤ 0` and `0 ≤ t a` are immediate. The total-sum equality makes the exponent
+**Proof.** Extend \(t,\mu,\lambda\) by zero to functions \(E_t,E_\mu,E_\lambda\) on \(\mathbb N\), as in Definition 3. First, \(E_t(a)\ge 0\) for every \(a\): for \(a\in I_r\) this is hypothesis 1, and for \(a\notin I_r\) it is the zero value. Second, \(E_t\) is nonincreasing. Indeed, if \(a\le b\) and \(b\in I_r\), then \(a\in I_r\) and the claim is hypothesis 2. If \(b\notin I_r\), then \(E_t(b)=0\), while \(E_t(a)\ge 0\), so \(E_t(b)\le E_t(a)\). This is where nonnegativity of \(t\) is used.
 
-$$
-\sum_{a=0}^{N-1}\lambda(a)-\sum_{a=0}^{N-1}\mu(a)
-$$
-
-equal to zero, so the extra factor is `0^0 = 1`, and the inequality reduces to the stated product inequality.
-
-## D3. `Formalism.GradedWeylDivisibility.ldiagExt`
-
-For an arbitrary type `α` with a zero element, a natural number `r`, a function `f : Fin r → α`, and a natural number `a`, define `ldiagExt f a` to be `f a` if `a < r`, and to be `0` otherwise. More precisely, in the case `a < r`, the value is `f` applied to the element of `Fin r` with underlying natural number `a` and proof `a < r`.
-
-The parameters are: `α` implicit and universe-polymorphic, the zero structure on `α` implicit, `r` implicit, `f` explicit, and `a` explicit. The result lies in `α`.
-
-## D4. `Formalism.GradedWeylDivisibility.ldiag_ext_fin`
-
-Let `α` be an arbitrary type with a zero element, let `r : ℕ`, let `f : Fin r → α`, and let `a : Fin r`. Then
-
-$$
-\operatorname{ldiagExt}(f)(a.\mathrm{val}) = f(a).
-$$
-
-Equivalently, evaluating the natural-number extension of `f` at the underlying natural number of an element `a : Fin r` returns the original value `f a`.
-
-The proof unfolds `ldiagExt` and uses the proof that `a.val < r` to select the positive branch.
-
-## D5. `Formalism.GradedWeylDivisibility.ldiag_sum_filter_lt_eq_range`
-
-Let `r : ℕ`, let `f : Fin r → ℕ`, let `k : ℕ`, and assume `k ≤ r`. Then
-
-$$
-\sum_{\substack{a : \mathrm{Fin}\,r \\ a.\mathrm{val}<k}} f(a)
-=
-\sum_{a=0}^{k-1} \operatorname{ldiagExt}(f)(a).
-$$
-
-The proof rewrites the filtered sum over `Fin r` as a sum of conditional terms. For each `a : Fin r`, D4 identifies `ldiagExt f a.val` with `f a`. The sum over `Fin r` is then converted to a sum over `range r` using the standard finite-sum identity. Finally, because `k ≤ r`, the condition `a < k` on `range r` cuts out exactly `range k`, so the filtered sum over `range r` equals the sum over `range k`.
-
-## D6. `Formalism.GradedWeylDivisibility.ldiag_sum_univ_eq_range`
-
-Let `r : ℕ` and let `f : Fin r → ℕ`. Then
-
-$$
-\sum_{a : \mathrm{Fin}\,r} f(a)
-=
-\sum_{a=0}^{r-1} \operatorname{ldiagExt}(f)(a).
-$$
-
-The proof applies D5 with `k = r` and `k ≤ r` being reflexive. The condition `a.val < r` is automatic for `a : Fin r`, so the filtered sum over `Fin r` is the full sum, and the range `k` becomes `range r`.
-
-## D7. `Formalism.GradedWeylDivisibility.ldiag_prod_univ_eq_range`
-
-Let `r : ℕ`, let `t : Fin r → ℝ`, and let `μ : Fin r → ℕ`. Then
-
-$$
-\prod_{a : \mathrm{Fin}\,r} t(a)^{\mu(a)}
-=
-\prod_{a=0}^{r-1}
-\operatorname{ldiagExt}(t)(a)^{\operatorname{ldiagExt}(\mu)(a)}.
-$$
-
-The proof rewrites the right-hand product as a product over `Fin r` using the standard identity equating products over `range r` with products over `Fin r`. Then it applies product congruence and uses D4 twice, once for `t` and once for `μ`, to identify the extended values with the original values.
-
-## D8. `Formalism.GradedWeylDivisibility.dominancePowerProduct_holds`
-
-The theorem has type `Formalism.GradedWeylDivisibility.DomPow`. Expanding that proposition, it states the following.
-
-For every natural number `r`, every function `t : Fin r → ℝ`, and every pair of functions `μ, λ : Fin r → ℕ`, assume:
-
-1. `0 ≤ t a` for every `a : Fin r`;
-2. `t` is antitone: if `a ≤ b` in `Fin r`, then `t b ≤ t a`;
-3. for every natural number `k`,
-
-$$
-\sum_{\substack{a : \mathrm{Fin}\,r \\ a.\mathrm{val}<k}} \mu(a)
+For every \(k\le r\), Lemma 5 converts the finite filtered sums of \(\mu\) and \(\lambda\) into prefix sums of \(E_\mu\) and \(E_\lambda\). Thus hypothesis 3 gives
+\[
+\sum_{a=0}^{k-1} E_\mu(a)\le \sum_{a=0}^{k-1} E_\lambda(a)
+\]
+for every \(k\le r\). Lemma 6 converts the total sums over \(I_r\) into range sums over \(0,\dots,r-1\), so hypothesis 4 gives
+\[
+\sum_{a=0}^{r-1} E_\mu(a)=\sum_{a=0}^{r-1} E_\lambda(a).
+\]
+Corollary 2, applied to the nonnegative nonincreasing sequence \(E_t\), the exponent sequences \(E_\mu,E_\lambda\), and \(N=r\), therefore yields
+\[
+\prod_{a=0}^{r-1} E_t(a)^{E_\mu(a)}
 \le
-\sum_{\substack{a : \mathrm{Fin}\,r \\ a.\mathrm{val}<k}} \lambda(a);
-$$
-
-4. the total sums agree:
-
-$$
-\sum_{a : \mathrm{Fin}\,r} \mu(a)
-=
-\sum_{a : \mathrm{Fin}\,r} \lambda(a).
-$$
-
-Then
-
-$$
-\prod_{a : \mathrm{Fin}\,r} t(a)^{\mu(a)}
+\prod_{a=0}^{r-1} E_t(a)^{E_\lambda(a)}.
+\]
+Finally, Lemma 7 identifies the left and right sides with the original products over \(I_r\). Hence
+\[
+\prod_{a\in I_r} t(a)^{\mu(a)}
 \le
-\prod_{a : \mathrm{Fin}\,r} t(a)^{\lambda(a)}.
-$$
-
-The proof rewrites both products using D7, turning them into products over `range r` of the natural-number extensions `ldiagExt t`, `ldiagExt μ`, and `ldiagExt λ`. It then verifies the hypotheses needed for D2 for these extended functions. Nonnegativity of `ldiagExt t` follows because either the value is `t a`, which is nonnegative by hypothesis, or the value is `0`. Antitonicity of `ldiagExt t` is checked by cases: if the second index is `< r`, antitonicity follows from that of `t`; if the second index is not `< r`, the extended value is `0`, and nonnegativity of the first extended value gives the required order. The prefix-sum condition is transferred using D5 for both `μ` and `λ`, and the total-sum equality is transferred using D6 for both. Applying D2 with `N = r` gives the desired inequality between the products over `range r`, which is exactly the rewritten form of the original inequality.
+\prod_{a\in I_r} t(a)^{\lambda(a)}.
+\]
+This proves the dominance power-product theorem. \(\square\)

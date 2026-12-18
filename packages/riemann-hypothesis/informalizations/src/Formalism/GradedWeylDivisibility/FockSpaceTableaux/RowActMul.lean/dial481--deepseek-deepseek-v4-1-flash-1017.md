@@ -1,67 +1,48 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/FockSpaceTableaux/RowActMul.lean"
-declarations: ["Formalism.GradedWeylDivisibility.row_action_mul"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "fc62070a2f76f59f5e9c3ebc2c048bc79249db83a7b9895377d9c5dcadf9947d", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is contained in the namespace `Formalism.GradedWeylDivisibility`, opens `MvPolynomial`, and is placed inside a `noncomputable section`. No ambient variables or assumptions are declared once for all declarations. The only declaration is a theorem whose statement is the proposition `RowActMul`. In that proposition, the commutative ring parameter is required to be a type in `Type` (universe level 0), not an arbitrary universe. No notation is introduced beyond the existing notation for multivariable polynomials, algebra homomorphisms, and matrices.
+The module proves that the row action of a square matrix on a polynomial ring in row–column variables is contravariantly multiplicative: applying the row action attached to \(h\) and then the row action attached to \(g\) is the same as applying the row action attached to the matrix product \(h g\). The central idea is to check the identity on the polynomial generators, where it reduces to the definition of matrix multiplication after interchanging two finite sums over the row index.
 
-## D1. `Formalism.GradedWeylDivisibility.row_action_mul`
+Fix a commutative ring \(R\), natural numbers \(k,n\), and let
+\[
+R[X_{i,j} : 0\le i<k,\; 0\le j<n]
+\]
+be the polynomial ring in variables indexed by a row \(i\) and a column \(j\). For a \(k\times k\) matrix \(A=(A_{i,a})_{0\le i,a<k}\) over \(R\), let \(\rho_A\) denote the unique \(R\)-algebra endomorphism of this polynomial ring determined by
+\[
+\rho_A(X_{i,j})=\sum_{a=0}^{k-1} A_{i,a}X_{a,j}.
+\]
+Thus \(\rho_A\) mixes the row index by the matrix \(A\) and leaves the column index fixed.
 
-This theorem has statement exactly `RowActMul`. Unfolding `RowActMul`, it asserts the following. For every commutative ring $R$ (with $R$ in `Type`), every pair of natural numbers $k,n$, and every two matrices
+<!-- lean: Formalism.GradedWeylDivisibility.row_action_mul -->
+**Theorem 1 (Contravariant multiplicativity of the row action).** Let \(R\) be a commutative ring, let \(k,n\) be natural numbers, and let \(g,h\) be \(k\times k\) matrices over \(R\). Then
+\[
+\rho_g\circ \rho_h=\rho_{h g},
+\]
+where the composition is read from right to left: first apply \(\rho_h\), then apply \(\rho_g\), and where
+\[
+(h g)_{i,b}=\sum_{a=0}^{k-1} h_{i,a}g_{a,b}.
+\]
 
-$$
-g,h \in M_k(R),
-$$
-
-one has
-
-$$
-(\operatorname{rowAct}_R g)\circ(\operatorname{rowAct}_R h)
-=
-\operatorname{rowAct}_R(hg),
-$$
-
-as $R$-algebra endomorphisms of
-
-$$
-R[X_{i,j} : i\in \mathrm{Fin}\,k,\ j\in \mathrm{Fin}\,n].
-$$
-
-Here $\operatorname{rowAct}_R g$ is the $R$-algebra homomorphism sending each variable $X_{i,j}$ to
-
-$$
-\sum_{b\in \mathrm{Fin}\,k} g_{i b} X_{b,j},
-$$
-
-and $hg$ is the usual matrix product over $R$. The theorem has no additional hypotheses and no explicit parameters in its own declaration; all quantifiers are those appearing in `RowActMul`.
-
-The proof introduces $R$, its commutative ring structure, $k,n$, and $g,h$. It then applies algebra-homomorphism extensionality for multivariable polynomial algebras, reducing the equality of algebra homomorphisms to equality on each polynomial variable $X_{i,j}$. After unfolding `rowAct`, the left-hand side is computed by applying first the action of $h$ and then that of $g$, yielding the double sum
-
-$$
-\sum_{a\in \mathrm{Fin}\,k}\sum_{b\in \mathrm{Fin}\,k}
-h_{i a} g_{a b} X_{b,j}.
-$$
-
-The right-hand side is the action of the product matrix $hg$, whose $(i,b)$-entry is
-
-$$
-(hg)_{i b}=\sum_{a\in \mathrm{Fin}\,k} h_{i a} g_{a b},
-$$
-
-so it also becomes
-
-$$
-\sum_{b\in \mathrm{Fin}\,k}\left(\sum_{a\in \mathrm{Fin}\,k}
-h_{i a} g_{a b}\right)X_{b,j}.
-$$
-
-The proof rewrites sums and products using the definitions of `rowAct`, evaluation on variables, matrix multiplication, and distributivity, and then identifies the two double sums by commutativity of finite sums. In the Lean proof these steps are carried out using `MvPolynomial.algHom_ext`, simplification with the defining formula for `rowAct`, the matrix-product entry formula, distributivity lemmas for finite sums, and finally `Finset.sum_comm`.
+*Proof.* Both sides are \(R\)-algebra endomorphisms of the polynomial ring, so it suffices to check equality on the generators \(X_{i,j}\). Using the defining formula and the fact that \(\rho_g\) is \(R\)-linear and multiplicative, we compute
+\[
+\begin{aligned}
+(\rho_g\circ \rho_h)(X_{i,j})
+&=\rho_g\left(\sum_{a=0}^{k-1} h_{i,a}X_{a,j}\right)\\
+&=\sum_{a=0}^{k-1} h_{i,a}\,\rho_g(X_{a,j})\\
+&=\sum_{a=0}^{k-1} h_{i,a}\left(\sum_{b=0}^{k-1} g_{a,b}X_{b,j}\right)\\
+&=\sum_{b=0}^{k-1}\left(\sum_{a=0}^{k-1} h_{i,a}g_{a,b}\right)X_{b,j}\\
+&=\sum_{b=0}^{k-1}(h g)_{i,b}X_{b,j}\\
+&=\rho_{h g}(X_{i,j}).
+\end{aligned}
+\]
+The interchange of the two finite sums over the row index is justified by finite distributivity and commutativity of addition; the commutativity of \(R\) is used to regard the polynomial ring as an \(R\)-algebra and to evaluate the scalar coefficients. Since the variables \(X_{i,j}\) generate the polynomial ring as an \(R\)-algebra, equality on all generators implies equality of the algebra endomorphisms. Hence \(\rho_g\circ \rho_h=\rho_{h g}\). \(\square\)

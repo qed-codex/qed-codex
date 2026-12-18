@@ -1,197 +1,136 @@
 ---
 module: "src/Formalism/LatticeSlopes/LatticeSlopesProofs/ShortVector.lean"
-declarations: ["Formalism.F.covol_eq_of_linearEquiv_inner", "Formalism.F.shortVector_of"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "6e40ac26f18abb9ffb170ee666cd27490d70f4627aac484e8b5acff09d3c2586", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 3, "undecided": 1, "verified": 2, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-This module is a `noncomputable` section in the namespace `Formalism.F`. It opens `Module`, `Submodule`, and `MeasureTheory`, and declares a universe `u`. The module contains only the three theorems below. D1 is universe-polymorphic in its ambient spaces $E$ and $F$. D2 uses a type $W$ in universe `u` and assumes a proof of `Formalism.F.CovolEqCovolume.{u}`. D3 also works at universe `u` and concludes `Formalism.F.ShortVector.{u}`. No type is forced to lie specifically in `Type 0`; the only fixed universe parameter is `u` where explicitly indicated. The symbols `Formalism.F.covol`, `Formalism.F.rk`, `Formalism.F.CovolEqCovolume`, and `Formalism.F.ShortVector` are the reference declarations. Real powers are `Real.rpow`.
+The module proves three results about covolumes and short vectors in integer lattices inside finite-dimensional real inner product spaces. The central idea is that an inner-product-preserving integer-linear isomorphism preserves the project covolume; then, assuming project covolume agrees with Euclidean covolume for full-rank lattices, Minkowski’s convex-body theorem produces a nonzero lattice vector satisfying the usual short-vector bound. Finally, an arbitrary nonzero discrete lattice is replaced by its real span, where it becomes full-rank, reducing the general short-vector statement to the full-rank case.
 
-## D1. `Formalism.F.covol_eq_of_linearEquiv_inner` (theorem)
-
-Let $E$ and $F$ be normed additive commutative groups, real inner product spaces, and finite-dimensional over $\mathbb R$. The ambient types $E,F$ are implicit and universe-polymorphic.
-
-Let $L$ be a $\mathbb Z$-submodule of $E$, and let $M$ be a $\mathbb Z$-submodule of $F$. These are explicit parameters. Assume $L$ and $M$ have the discrete topology as subspaces; these are typeclass assumptions. Let
-
-$$
-f : L \to M
-$$
-
-be a $\mathbb Z$-linear equivalence, explicitly given. Assume, explicitly, that for all $x,y\in L$,
-
-$$
-\langle f(x), f(y)\rangle_F = \langle x, y\rangle_E,
-$$
-
-where $f(x),f(y)$ are regarded as elements of $F$, and $x,y$ as elements of $E$. Then
-
-$$
-\operatorname{covol}(M)=\operatorname{covol}(L),
-$$
-
-where `covol` is `Formalism.F.covol` computed in the respective ambient spaces.
-
-Proof. Choose the finite $\mathbb Z$-basis $b$ of $L$ supplied by `Module.finBasis ℤ L`. Its image under $f$ is a $\mathbb Z$-basis of $M$ with the same index type. Apply `Formalism.F.covol_eq_gram` twice: once to $M$ with the basis $b.map f$, and once to $L$ with the basis $b$. Thus both covolumes are expressed as the square root of the determinant of the corresponding Gram matrix. The entries of the two Gram matrices are
-
-$$
-\langle f(b_i), f(b_j)\rangle_F
-\quad\text{and}\quad
-\langle b_i,b_j\rangle_E,
-$$
-
-which are equal by the hypothesis on $f$. Hence the Gram determinants are equal, so the square roots are equal. Since both $L$ and $M$ are discrete, the Gram branch in the definition of `covol` is the relevant one, and the conclusion follows.
-
-## D2. `Formalism.F.exists_short_vector_of_isZLattice` (theorem)
-
-Let $h_C$ be an explicit proof of the proposition `Formalism.F.CovolEqCovolume.{u}`.
-
-Let $W$ be a type in universe `u`, implicitly given, equipped with a normed additive commutative group structure, a real inner product space structure, finite-dimensionality over $\mathbb R$, a measurable space structure, and a compatible Borel-space structure.
-
-Let $L$ be an explicit $\mathbb Z$-submodule of $W$. Assume $L$ has the discrete topology and is an $\mathbb R$-lattice, i.e. `IsZLattice ℝ L`; these are typeclass assumptions. Let $h_n$ be the explicit assumption
-
-$$
-0 < \operatorname{finrank}_{\mathbb R}(W).
-$$
-
-Then there exists $x\in L$ such that $x\neq 0$ and
-
-$$
-\|x\|
-\le
-\sqrt{\operatorname{finrank}_{\mathbb R}(W)}
-\cdot
-\operatorname{covol}(L)^{\,1/\operatorname{finrank}_{\mathbb R}(W)},
-$$
-
-where the exponent is a real power and $\operatorname{covol}$ is `Formalism.F.covol`.
-
-Proof. Put $n=\operatorname{finrank}_{\mathbb R}(W)$. Choose a $\mathbb Z$-basis $b$ of $L$. Since $L$ is an $\mathbb R$-lattice, `ZLattice.isAddFundamentalDomain` gives an additive fundamental domain for $L$. The theorem `ZLattice.covolume_eq_measure_fundamentalDomain` identifies the lattice covolume with the real volume of that fundamental domain. The hypothesis $h_C$ identifies this lattice covolume with `Formalism.F.covol L`. The fundamental domain is bounded, hence has finite measure, so its measure is the extended nonnegative real number associated to `covol L`. Also $h_C$ together with `ZLattice.covolume_pos` gives $0<\operatorname{covol}(L)$.
-
-Set
-
-$$
-t=\operatorname{covol}(L)^{1/n}.
-$$
-
-Then $t\ge 0$ and $t^n=\operatorname{covol}(L)$. Choose an orthonormal basis $o$ of $W$, and define the coordinate cube
-
-$$
-S=\{x\in W : |o_i(x)|\le t \text{ for every } i\}.
-$$
-
-This set is centrally symmetric, convex, closed, and compact. For $x\in S$, the orthonormal-coordinate norm formula gives
-
-$$
-\|x\|\le \sqrt n\, t.
-$$
-
-Its volume is $(2t)^n$. Using the volume identity for the fundamental domain and $t^n=\operatorname{covol}(L)$, one obtains the measure inequality
-
-$$
-\operatorname{vol}(\text{fundamental domain})\cdot 2^n
-\le
-\operatorname{vol}(S).
-$$
-
-Since $n>0$, $W$ is nontrivial. The lattice $L$ is countable because it has a basis. Apply Minkowski’s lattice-point theorem in the form `MeasureTheory.exists_ne_zero_mem_lattice_of_measure_mul_two_pow_le_measure` to $L$, the fundamental domain, and the symmetric convex compact set $S$. This gives $x\in L$ with $x\neq 0$ and $x\in S$. The norm bound on $S$ then yields
-
-$$
-\|x\|\le \sqrt n\, t
+We use the following terminology. A **discrete integer lattice** in a finite-dimensional real inner product space \(E\) is a \(\mathbb Z\)-submodule \(A\le E\) that is discrete in the subspace topology. For such an \(A\), choose a \(\mathbb Z\)-basis \(a_1,\dots,a_r\). The **project covolume** is
+\[
+\operatorname{cov}(A)
 =
-\sqrt n\,\operatorname{covol}(L)^{1/n},
-$$
+\left(\det\bigl(\langle a_i,a_j\rangle\bigr)_{1\le i,j\le r}\right)^{1/2},
+\]
+independent of the chosen basis. The **rank** \(r(A)\) is the number \(r\) of elements in a \(\mathbb Z\)-basis; equivalently, it is the dimension of the real span of \(A\). A lattice \(R\le Y\) is **full-rank** if its real span is all of \(Y\). For a full-rank lattice, the **Euclidean covolume** \(\operatorname{cov}_{\mathrm{Euc}}(R)\) is the volume of a fundamental domain for its translation action on \(Y\).
 
-as required.
+The covolume comparison hypothesis is the assertion:
 
-## D3. `Formalism.F.shortVector_of` (theorem)
+> **(C)** For every finite-dimensional real inner product space \(Y\) with its Borel structure, and every discrete full-rank integer lattice \(R\le Y\), one has \(\operatorname{cov}(R)=\operatorname{cov}_{\mathrm{Euc}}(R)\).
 
-Let $h_C$ be an explicit proof of `Formalism.F.CovolEqCovolume.{u}`. Then the proposition `Formalism.F.ShortVector.{u}` holds.
+The short-vector property is the assertion:
 
-Spelled out, `Formalism.F.ShortVector.{u}` says: for every real finite-dimensional inner product space $E$ in universe `u`, for every $\mathbb Z$-submodule $L$ of $E$, if $L$ has the discrete topology and $L\neq \bot$, then there exists $v\in L$ such that $v\neq 0$ and
+> **(S)** For every finite-dimensional real inner product space \(X\) and every discrete integer lattice \(K\le X\) with \(K\ne\{0\}\), there exists \(v\in K\setminus\{0\}\) such that
+> \[
+> \lVert v\rVert
+> \le
+> \sqrt{r(K)}\,\operatorname{cov}(K)^{1/r(K)}.
+> \]
 
-$$
-\|v\|
+<!-- lean: Formalism.F.covol_eq_of_linearEquiv_inner -->
+**Theorem 1 (Inner-product-preserving lattice isomorphisms preserve covolume).**  
+Let \(E\) and \(F\) be finite-dimensional real inner product spaces. Let \(P\le E\) and \(Q\le F\) be discrete integer lattices, and let \(\phi:P\to Q\) be a \(\mathbb Z\)-linear isomorphism satisfying
+\[
+\langle \phi(u),\phi(v)\rangle_F=\langle u,v\rangle_E
+\qquad\text{for all }u,v\in P.
+\]
+Then
+\[
+\operatorname{cov}(Q)=\operatorname{cov}(P).
+\]
+
+**Proof.** Since \(P\) is discrete in the finite-dimensional real vector space \(E\), it has a finite \(\mathbb Z\)-basis \(p_1,\dots,p_r\). Because \(\phi\) is a \(\mathbb Z\)-linear isomorphism, the vectors \(\phi(p_1),\dots,\phi(p_r)\) form a \(\mathbb Z\)-basis of \(Q\). The Gram matrix of the basis of \(Q\) has entries
+\[
+\langle \phi(p_i),\phi(p_j)\rangle_F
+=
+\langle p_i,p_j\rangle_E,
+\]
+so it equals the Gram matrix of the basis \(p_1,\dots,p_r\) of \(P\). Both covolumes are computed from these Gram matrices, hence they are equal. The finite-dimensionality of \(E\) and \(F\) ensures finite rank, while discreteness supplies the finite bases; the inner-product hypothesis is used exactly to make the two Gram matrices equal. \(\square\)
+
+<!-- lean: Formalism.F.exists_short_vector_of_isZLattice -->
+**Theorem 2 (Short vectors in full-rank lattices under covolume comparison).**  
+Assume the covolume comparison hypothesis **(C)**. Let \(W\) be a finite-dimensional real inner product space with its Borel structure, and let \(N\le W\) be a discrete full-rank integer lattice. Let \(d=\dim_{\mathbb R}W\), and assume \(d>0\). Then there exists \(x\in N\setminus\{0\}\) such that
+\[
+\lVert x\rVert
 \le
-\sqrt{\operatorname{rk}(L)}
-\cdot
-\operatorname{covol}(L)^{\,1/\operatorname{rk}(L)},
-$$
+\sqrt d\,\operatorname{cov}(N)^{1/d}.
+\]
 
-where $\operatorname{rk}(L)=$ `Formalism.F.rk L` is the $\mathbb Z$-rank and the exponent is a real power.
+**Proof.** Choose a \(\mathbb Z\)-basis \(b_1,\dots,b_d\) of \(N\). Since \(N\) is full-rank, this is also a real basis of \(W\). Let \(F_N\) be the corresponding fundamental domain for the translation action of \(N\). It is bounded, so its volume is finite. By definition of the Euclidean covolume, \(\operatorname{cov}_{\mathrm{Euc}}(N)=\operatorname{vol}(F_N)\). Applying **(C)** to the full-rank lattice \(N\le W\) gives
+\[
+c:=\operatorname{cov}(N)=\operatorname{cov}_{\mathrm{Euc}}(N)=\operatorname{vol}(F_N).
+\]
+Because \(N\) is full-rank and \(d>0\), its Euclidean covolume is positive, so \(c>0\).
 
-Proof. Fix $E$, $L$, a proof that $L$ is discrete, and a proof that $L\neq \bot$. Let
+Set \(s=c^{1/d}\). Since \(d>0\), we have \(s\ge0\) and \(s^d=c\). Choose an orthonormal basis \(o_1,\dots,o_d\) of \(W\), and define
+\[
+S=\left\{x\in W:\ |\langle x,o_i\rangle|\le s\text{ for every }i\right\}.
+\]
+This is a coordinate cube. It is centrally symmetric and convex, and it is compact because it is closed and bounded; boundedness follows from the norm estimate
+\[
+\lVert x\rVert\le \sqrt d\,s
+\qquad\text{for }x\in S,
+\]
+which is Parseval together with the coordinate bounds. Its volume is
+\[
+\operatorname{vol}(S)=(2s)^d=2^d s^d=2^d c=2^d\operatorname{vol}(F_N).
+\]
 
-$$
-S=\operatorname{span}_{\mathbb R}(L)\subseteq E
-$$
+We now invoke Minkowski’s convex-body theorem in the following form: for a countable additive subgroup \(N\) of a finite-dimensional real inner product space with a fundamental domain \(F_N\), if a centrally symmetric convex compact set \(S\) satisfies
+\[
+2^d\operatorname{vol}(F_N)\le \operatorname{vol}(S),
+\]
+then \(S\) contains a nonzero element of \(N\). The lattice \(N\) is countable because it has a finite \(\mathbb Z\)-basis. The set \(S\) satisfies all the required geometric hypotheses, and the displayed volume inequality holds with equality. Hence there exists \(x\in N\cap S\) with \(x\ne0\). For this \(x\), the norm estimate for \(S\) gives
+\[
+\lVert x\rVert\le \sqrt d\,s=\sqrt d\,c^{1/d}
+=\sqrt d\,\operatorname{cov}(N)^{1/d}.
+\]
+This completes the proof. \(\square\)
 
-be the real span of $L$. Define
+<!-- lean: Formalism.F.shortVector_of -->
+**Theorem 3 (Covolume comparison implies the short-vector property).**  
+Assume the covolume comparison hypothesis **(C)**. Then the short-vector property **(S)** holds.
 
-$$
-L_0=\{y\in S : y\in L\},
-$$
+**Proof.** Let \(X\) be a finite-dimensional real inner product space, and let \(K\le X\) be a discrete integer lattice with \(K\ne\{0\}\). Let
+\[
+V=\operatorname{span}_{\mathbb R}K
+\]
+be the real span of \(K\), equipped with the inner product inherited from \(X\). Then \(V\) is finite-dimensional. Regard \(K\) as a lattice \(K_0\) inside \(V\) via the inclusion \(K\hookrightarrow V\). The identity inclusion gives a \(\mathbb Z\)-linear isomorphism
+\[
+\iota:K\to K_0.
+\]
+It preserves inner products because both inner products are the restriction of the inner product on \(X\).
 
-where the second membership is after regarding $S$ as a subset of $E$. This is a $\mathbb Z$-submodule of $S$. There is a $\mathbb Z$-linear equivalence
+The lattice \(K_0\) is discrete. Indeed, the inverse map \(K_0\to K\) is the continuous inclusion, and a continuous injection into the discrete space \(K\) makes \(K_0\) discrete. Also \(K_0\) is full-rank in \(V\): its real span inside \(V\) maps under the inclusion \(V\hookrightarrow X\) to \(\operatorname{span}_{\mathbb R}K=V\), and injectivity of the inclusion gives \(\operatorname{span}_{\mathbb R}K_0=V\).
 
-$$
-e : L \to L_0
-$$
+Apply Theorem 1 to the inner-product-preserving isomorphism \(\iota:K\to K_0\). It yields
+\[
+\operatorname{cov}(K_0)=\operatorname{cov}(K).
+\]
+The rank equality is
+\[
+\dim_{\mathbb R}V=r(K).
+\]
+Indeed, \(\iota\) is a \(\mathbb Z\)-module isomorphism, so \(K\) and \(K_0\) have the same rank, and since \(K_0\) is full-rank in \(V\), its \(\mathbb Z\)-rank equals \(\dim_{\mathbb R}V\). Because \(K\ne\{0\}\), its rank is positive, hence \(\dim_{\mathbb R}V>0\).
 
-which is the identity on underlying elements of $E$. It preserves inner products because both sides have the same ambient vector.
-
-The map $e^{-1}:L_0\to L$ is continuous and injective, so discreteness of $L$ gives discreteness of $L_0$. The image of $L_0$ under the inclusion $S\hookrightarrow E$ is exactly $L$. Therefore the real span of $L_0$ inside $S$ is all of $S$, so $L_0$ is an $\mathbb R$-lattice in $S$. Equip $S$ with its Borel measurable structure.
-
-Apply D1, `Formalism.F.covol_eq_of_linearEquiv_inner`, to $e$. It gives
-
-$$
-\operatorname{covol}(L_0)=\operatorname{covol}(L).
-$$
-
-Next, using `ZLattice.rank` for $L_0$ and the finrank invariance under the $\mathbb Z$-linear equivalence $e$, one obtains
-
-$$
-\operatorname{finrank}_{\mathbb R}(S)=\operatorname{rk}(L).
-$$
-
-Since $L\neq \bot$, $L$ is nontrivial as a $\mathbb Z$-module, hence $\operatorname{rk}(L)>0$. Thus
-
-$$
-0<\operatorname{finrank}_{\mathbb R}(S).
-$$
-
-Now apply D2, `Formalism.F.exists_short_vector_of_isZLattice`, with $h_C$ to the lattice $L_0$ in $S$. It gives $x\in L_0$ with $x\neq 0$ and
-
-$$
-\|x\|
+Now apply Theorem 2 to the full-rank lattice \(K_0\le V\). This is legitimate: \(V\) is a finite-dimensional real inner product space with its Borel structure, \(K_0\) is discrete and full-rank, and \(\dim_{\mathbb R}V>0\). We obtain \(x\in K_0\setminus\{0\}\) such that
+\[
+\lVert x\rVert_V
 \le
-\sqrt{\operatorname{finrank}_{\mathbb R}(S)}
-\cdot
-\operatorname{covol}(L_0)^{1/\operatorname{finrank}_{\mathbb R}(S)}.
-$$
-
-Regard $x$ as an element $v\in E$. Then $v\in L$ and $v\neq 0$. Rewriting
-
-$$
-\operatorname{finrank}_{\mathbb R}(S)=\operatorname{rk}(L),
-\qquad
-\operatorname{covol}(L_0)=\operatorname{covol}(L)
-$$
-
-in the inequality gives
-
-$$
-\|v\|
+\sqrt{\dim_{\mathbb R}V}\,
+\operatorname{cov}(K_0)^{1/\dim_{\mathbb R}V}.
+\]
+View \(x\) as an element \(v\) of \(X\) through the inclusion \(V\hookrightarrow X\). Then \(v\in K\), \(v\ne0\), and the norm is unchanged because \(V\) carries the restricted norm. Substituting \(\dim_{\mathbb R}V=r(K)\) and \(\operatorname{cov}(K_0)=\operatorname{cov}(K)\) gives
+\[
+\lVert v\rVert_X
 \le
-\sqrt{\operatorname{rk}(L)}
-\cdot
-\operatorname{covol}(L)^{1/\operatorname{rk}(L)}.
-$$
-
-Therefore `Formalism.F.ShortVector.{u}` holds.
+\sqrt{r(K)}\,\operatorname{cov}(K)^{1/r(K)}.
+\]
+Thus the short-vector property **(S)** holds. \(\square\)

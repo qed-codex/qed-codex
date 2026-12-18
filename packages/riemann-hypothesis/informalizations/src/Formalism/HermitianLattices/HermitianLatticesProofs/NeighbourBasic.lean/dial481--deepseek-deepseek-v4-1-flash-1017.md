@@ -1,328 +1,132 @@
 ---
 module: "src/Formalism/HermitianLattices/HermitianLatticesProofs/NeighbourBasic.lean"
-declarations: ["Formalism.HermitianLatticesTheory.neighbourBasic_ded", "Formalism.HermitianLatticesTheory.neighbourBasic_h_smul_left", "Formalism.HermitianLatticesTheory.neighbourBasic_h_smul_right"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "6ed7528ec3825e88c6c273e317fd7677291e7f0194ee9facd7965aa9137fe14e", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 8, "undecided": 5, "verified": 3, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
+
+This module establishes the elementary quotient lemmas used to compare two lattices in a Hermitian space, a fractional-ideal lemma over a Dedekind domain, the scalar equivariance laws for a sesquilinear form, and the main self-duality transfer theorem. The central idea is that if a self-dual lattice \(L\) and an integral lattice \(M\) have quotient invariants cut out by mutually conjugate maximal ideals, then \(M\) is forced to be self-dual as well. The proof reduces congruences modulo those maximal ideals, uses a Bezout-type invertibility argument, and finishes with a Dedekind-domain integrality lemma.
+
+Throughout, \(R\) is a commutative ring, \(V\) is an \(R\)-module, and for submodules \(A,B\subseteq V\) we write \(A/(A\cap B)\) for the quotient of \(A\) by the elements of \(A\) that also lie in \(B\). An \(R\)-linear isomorphism \(A/(A\cap B)\to R/I\) is an isomorphism of \(R\)-modules.
+
+<!-- lean: Formalism.HermitianLatticesTheory.neighbourBasic_smul_mem -->
+**Lemma 1.** Let \(I\) be an ideal of \(R\), let \(A,B\subseteq V\) be submodules, and let \(\varphi:A/(A\cap B)\to R/I\) be an \(R\)-linear isomorphism. If \(r\in I\) and \(a\in A\), then \(r\cdot a\in B\).
 
-The module is a `noncomputable section` inside the namespace `Formalism.HermitianLatticesTheory`. It contains only theorems, no definitions, structures, or instances. All types appearing in the module are universe-polymorphic; none is restricted to `Type`.
-
-The module uses three ambient variable contexts.
-
-1. In the `Quot` section, $R$ is a commutative ring and $V$ is an additive commutative group with an $R$-module structure. Ideals of $R$ are denoted by $I$, and submodules of $V$ by $L,N$.
-2. In the `DedekindLFunctions` section, $R$ is a commutative Dedekind domain, $K$ is a field, $K$ is an $R$-algebra, and $K$ is a fraction ring of $R$.
-3. In the `Main` section, $R$ is a commutative ring, $K$ is a field with a star-ring structure, $K$ is an $R$-algebra, $V$ is an additive commutative group with compatible $K$-module and $R$-module structures, and the scalar tower condition `IsScalarTower R K V` holds. The map $h:V\to V\to K$ is a sesquilinear form, conjugate-linear in its first argument and linear in its second. The last theorem additionally assumes that $R$ is a Dedekind domain and that $K$ is a fraction ring of $R$.
-
-Standard notation is used for quotient modules, scalar multiplication, `algebraMap R K`, `star`, and range of the algebra map.
-
----
-
-## D1. `Formalism.HermitianLatticesTheory.neighbourBasic_smul_mem`
-
-Let $R$ be a commutative ring, $V$ an $R$-module, $I$ an ideal of $R$, and $L,N$ submodules of $V$. Let
-
-$$
-e:L/(L\cap N)\xrightarrow{\ \simeq_R\ } R/I
-$$
-
-be an $R$-linear equivalence, where $L\cap N$ is viewed as a submodule of $L$ by pullback under the inclusion $L\to V$. If $r\in I$ and $l\in L$, then
-
-$$
-r\cdot l\in N.
-$$
-
-Proof: choose $a\in R$ such that $e([l])=[a]$ in $R/I$. Then
-
-$$
-e([r\cdot l])=r\cdot e([l])=r\cdot [a]=[ra]=0
-$$
-
-because $r\in I$. Since $e$ is injective, $[r\cdot l]=0$ in $L/(L\cap N)$, hence $r\cdot l\in N$.
-
----
-
-## D2. `Formalism.HermitianLatticesTheory.neighbourBasic_gen`
-
-With the same data $R,V,I,L,N$ and an $R$-linear equivalence
-
-$$
-e:L/(L\cap N)\xrightarrow{\ \simeq_R\ } R/I,
-$$
-
-there exists $l_0\in L$ such that for every $l\in L$ there exists $a\in R$ satisfying
-
-$$
-l-a\cdot l_0\in N.
-$$
-
-Proof: choose $l_0\in L$ with $e([l_0])=[1]$, equivalently $e^{-1}([1])=[l_0]$. For any $l\in L$, choose $a\in R$ with $e([l])=[a]$. Then
-
-$$
-e([l-a\cdot l_0])=e([l])-a\,e([l_0])=[a]-a[1]=0.
-$$
-
-By injectivity of $e$, the class of $l-a\cdot l_0$ is zero in $L/(L\cap N)$, so $l-a\cdot l_0\in N$.
-
----
-
-## D3. `Formalism.HermitianLatticesTheory.neighbourBasic_gen'`
-
-Let $I$ be a maximal ideal of $R$, let $L,N$ be submodules of $V$, and let
-
-$$
-e:L/(L\cap N)\xrightarrow{\ \simeq_R\ } R/I
-$$
-
-be an $R$-linear equivalence. Suppose $l\in L$ and $l\notin N$. Then for every $l'\in L$ there exists $a\in R$ such that
-
-$$
-l'-a\cdot l\in N.
-$$
-
-Proof: choose $a,a'\in R$ such that
-
-$$
-e([l])=[a],\qquad e([l'])=[a'].
-$$
-
-If $a\in I$, then $e([l])=0$, hence $[l]=0$, contradicting $l\notin N$. Thus $a\notin I$. Since $I$ is maximal, there exist $b\in R$ and $i\in I$ with $ab+i=1$. Then
-
-$$
-e([l'-(a'b)\cdot l])
-=[a']-(a'b)[a]
-=[a'-a'ba]
-=[a'i]=0.
-$$
-
-Therefore $l'-(a'b)\cdot l\in N$.
-
----
-
-## D4. `Formalism.HermitianLatticesTheory.neighbourBasic_not_le`
-
-Let $I$ be an ideal of $R$ with $I\ne R$, let $L,N$ be submodules of $V$, and let
-
-$$
-e:L/(L\cap N)\xrightarrow{\ \simeq_R\ } R/I
-$$
-
-be an $R$-linear equivalence. Then there exists $l\in L$ such that $l\notin N$.
-
-Proof: suppose, for contradiction, that every $l\in L$ lies in $N$. Choose $l_0\in L$ with $e^{-1}([1])=[l_0]$. Since $l_0\in N$, its class in $L/(L\cap N)$ is zero, so
-
-$$
-[1]=e([l_0])=0
-$$
-
-in $R/I$. Hence $1\in I$, so $I=R$, contradicting $I\ne R$.
-
----
-
-## D5. `Formalism.HermitianLatticesTheory.neighbourBasic_ded`
-
-Let $R$ be a commutative Dedekind domain, let $K$ be a field that is an $R$-algebra and a fraction ring of $R$. Let $P$ be a maximal ideal of $R$, and let $c,c'\in K$. Assume:
-
-$$
-\forall p\in P,\quad \operatorname{algebraMap}(p)\,c
-\in \operatorname{range}(\operatorname{algebraMap}),
-$$
-
-$$
-\forall p\in P,\quad \operatorname{algebraMap}(p)\,c'
-\in \operatorname{range}(\operatorname{algebraMap}),
-$$
-
-and
-
-$$
-c'\notin \operatorname{range}(\operatorname{algebraMap}).
-$$
-
-Then there exist $a,b\in R$ such that
-
-$$
-c=\operatorname{algebraMap}(a)+\operatorname{algebraMap}(b)\,c'.
-$$
-
-Proof: first consider the case $P=0$. Since $P$ is maximal, $R$ is a field. Because $K$ is a fraction ring of $R$, the algebra map $R\to K$ is surjective, so $c'$ would lie in its range, contradicting the hypothesis. Thus $P\ne 0$.
-
-Define the ideal
-
-$$
-J=\{t\in R\mid \exists p,q\in P,\ 
-\operatorname{algebraMap}(t)=\operatorname{algebraMap}(p)
-+\operatorname{algebraMap}(q)c'\}.
-$$
-
-Then $P\subseteq J$. If $J=R$, then $1\in J$, so there are $p,q\in P$ with
-
-$$
-1=\operatorname{algebraMap}(p)+\operatorname{algebraMap}(q)c'.
-$$
-
-Using the two hypotheses on $c$ and $c'$, choose $a,b\in R$ with
-
-$$
-\operatorname{algebraMap}(p)c=\operatorname{algebraMap}(a),
-\qquad
-\operatorname{algebraMap}(q)c=\operatorname{algebraMap}(b).
-$$
-
-Multiplying the expression for $1$ by $c$ gives
-
-$$
-c=\operatorname{algebraMap}(a)+\operatorname{algebraMap}(b)c'.
-$$
-
-If $J\ne R$, then by maximality of $P$ and $P\subseteq J$, one has $J=P$. Let $N$ be the image of $P$ in $K$ under the algebra map. Then $N\ne 0$, $N$ is finitely generated, and the hypothesis on $c'$ shows that $c'N\subseteq N$. Hence $c'$ is integral over $R$. Since $R$ is a Dedekind domain, it is integrally closed, so every element of $K$ integral over $R$ lies in the image of $R$. Thus $c'$ lies in the range of the algebra map, contradiction.
-
----
-
-## D6. `Formalism.HermitianLatticesTheory.neighbourBasic_h_smul_left`
-
-Let $R$ be a commutative ring, $K$ a field with a star-ring structure, $K$ an $R$-algebra, and $V$ a $K$-module and $R$-module satisfying `IsScalarTower R K V`. Let $h:V\to V\to K$ be conjugate-linear in its first argument and linear in its second. Then for every $a\in R$ and $x,y\in V$,
-
-$$
-h(a\cdot x,y)=\operatorname{star}\!\bigl(\operatorname{algebraMap}(a)\bigr)\,h(x,y).
-$$
-
-Proof: the scalar tower identifies $a\cdot x$ with $\operatorname{algebraMap}(a)\cdot x$. Conjugate-linearity in the first argument gives the factor $\operatorname{star}(\operatorname{algebraMap}(a))$, and scalar multiplication in $K$ is multiplication.
-
----
-
-## D7. `Formalism.HermitianLatticesTheory.neighbourBasic_h_smul_right`
-
-With the same assumptions as in D6, for every $a\in R$ and $x,y\in V$,
-
-$$
-h(x,a\cdot y)=\operatorname{algebraMap}(a)\,h(x,y).
-$$
-
-Proof: again the scalar tower identifies $a\cdot y$ with $\operatorname{algebraMap}(a)\cdot y$. Linearity of $h(x,\cdot)$ in the second argument gives the stated factor.
-
----
-
-## D8. `Formalism.HermitianLatticesTheory.neighbourBasic_unimod`
-
-Let $R$ be a commutative Dedekind domain, $K$ a field with a star-ring structure, $K$ an $R$-algebra and a fraction ring of $R$, and $V$ a $K$-module and $R$-module satisfying `IsScalarTower R K V`. Let $h:V\to V\to K$ be conjugate-linear in its first argument and linear in its second, and assume $h$ satisfies the symmetry predicate `h.IsSymm` (the usual Hermitian symmetry condition). Assume also that for every $r\in R$,
-
-$$
-\operatorname{star}\!\bigl(\operatorname{algebraMap}(r)\bigr)
-\in \operatorname{range}(\operatorname{algebraMap}).
-$$
-
-Let $P$ be a maximal ideal of $R$, and assume that the conjugate ideal `conjIdeal P` is also maximal. Let $L,M$ be $R$-submodules of $V$. Suppose there are $R$-linear equivalences
-
-$$
-e_L:L/(L\cap M)\xrightarrow{\ \simeq_R\ } R/\operatorname{conjIdeal}(P),
-$$
-
-$$
-e_M:M/(L\cap M)\xrightarrow{\ \simeq_R\ } R/P,
-$$
-
-where $L\cap M$ is viewed inside $L$ and inside $M$ by pullback under the inclusions. Assume $L$ is unimodular for $h$, i.e. `IsUnimodular h L`, and $M$ is integral for $h$, i.e. `IsIntegralLat h M`. Then $M$ is unimodular for $h$, i.e. `IsUnimodular h M`.
-
-Proof: let
-
-$$
-O=\operatorname{range}(\operatorname{algebraMap} R K).
-$$
-
-By `dualBasic_mem_dual`, for any submodule $A\subseteq V$, an element $x$ lies in `dual h A` exactly when $h(y,x)\in O$ for all $y\in A$. The hypothesis `IsIntegralLat h M` immediately gives $M\subseteq \operatorname{dual} h M$: if $m\in M$ and $y\in M$, then $h(y,m)\in O$.
-
-Using D2 for $e_L$, choose $l_0\in L$ such that every $l\in L$ can be written as
-
-$$
-l=a\cdot l_0+n
-$$
-
-with $a\in R$ and $n\in L\cap M$. Using D4 for $e_M$, since $P\ne R$, choose $m_0\in M$ with $m_0\notin L\cap M$; in particular $m_0\notin L$.
-
-First, establish the auxiliary fact: if $y\in V$ satisfies $h(n,y)\in O$ for all $n\in L\cap M$, and also $h(l_0,y)\in O$, then $y\in L$. Indeed, by `IsUnimodular h L`, it suffices to show $y\in \operatorname{dual} h L$. For any $l\in L$, write $l=a\cdot l_0+n$ with $n\in L\cap M$. Then D6 and additivity give
-
-$$
-h(l,y)=\operatorname{star}(\operatorname{algebraMap}(a))h(l_0,y)+h(n,y).
-$$
-
-The range $O$ is closed under addition, multiplication, and star by the hypotheses, so this lies in $O$. Hence $y\in L$.
-
-Next, if $y\in \operatorname{dual} h M$ and $p\in P$, then
-
-$$
-\operatorname{algebraMap}(p)\,h(l_0,y)\in O.
-$$
-
-By the star-stability of $O$, choose $t\in R$ with
-
-$$
-\operatorname{star}(\operatorname{algebraMap}(p))
-=\operatorname{algebraMap}(t).
-$$
-
-Then $t\in \operatorname{conjIdeal}(P)$. Applying D1 to $e_L$ gives $t\cdot l_0\in L\cap M$. Since $y\in \operatorname{dual} h M$, we have $h(t\cdot l_0,y)\in O$. By D6 this equals
-
-$$
-\operatorname{star}(\operatorname{algebraMap}(t))h(l_0,y)
-=\operatorname{algebraMap}(p)h(l_0,y),
-$$
-
-so the desired product lies in $O$.
-
-Now prove the auxiliary step: if $y\in L$ and $y\in \operatorname{dual} h M$, then $y\in M$. Suppose $y\notin M$. Then $y\notin L\cap M$. For any $l\in L$, apply D3 to $e_L$, with maximal ideal $\operatorname{conjIdeal}(P)$, element $y\in L\setminus(L\cap M)$, and element $l\in L$. This gives $a\in R$ such that
-
-$$
-l-a\cdot y\in L\cap M.
-$$
-
-Since $y\in \operatorname{dual} h M$ and $L\cap M\subseteq M\subseteq \operatorname{dual} h M$, it follows that $l\in \operatorname{dual} h M$. Because $m_0\in M$, we get $h(m_0,l)\in O$. By symmetry of $h$ and star-stability of $O$, this implies $h(l,m_0)\in O$. Thus $m_0\in \operatorname{dual} h L$. Since $L$ is unimodular, $m_0\in L$, contradiction. Hence $y\in M$.
-
-Now take $x\in \operatorname{dual} h M$. We show $x\in M$. First, $h(l_0,m_0)\notin O$: otherwise the auxiliary fact above, applied to $y=m_0$, would imply $m_0\in L$, contradiction. For every $p\in P$, the earlier product statement gives
-
-$$
-\operatorname{algebraMap}(p)h(l_0,x)\in O,
-\qquad
-\operatorname{algebraMap}(p)h(l_0,m_0)\in O.
-$$
-
-Apply D5 with
-
-$$
-c=h(l_0,x),\qquad c'=h(l_0,m_0).
-$$
-
-It yields $a,b\in R$ such that
-
-$$
-h(l_0,x)=\operatorname{algebraMap}(a)
-+\operatorname{algebraMap}(b)h(l_0,m_0).
-$$
-
-Let
-
-$$
-y=x-b\cdot m_0.
-$$
-
-Then $y\in \operatorname{dual} h M$. Using D7,
-
-$$
-h(l_0,y)
-=h(l_0,x)-\operatorname{algebraMap}(b)h(l_0,m_0)
-=\operatorname{algebraMap}(a)\in O.
-$$
-
-Together with the fact that $h(n,y)\in O$ for all $n\in L\cap M$ (because $y\in \operatorname{dual} h M$), the auxiliary fact gives $y\in L$. Since also $y\in \operatorname{dual} h M$, the previous auxiliary step gives $y\in M$. Finally,
-
-$$
-x=y+b\cdot m_0\in M.
-$$
-
-Thus $\operatorname{dual} h M\subseteq M$. Together with $M\subseteq \operatorname{dual} h M$, this gives $\operatorname{dual} h M=M$, i.e. `IsUnimodular h M`.
+Indeed, write \(\varphi([a])=s+I\). Since \(\varphi\) is \(R\)-linear, \(\varphi([r\cdot a])=r\varphi([a])=r s+I=0+I\), because \(r\in I\). Injectivity of \(\varphi\) gives \([r\cdot a]=0\), so \(r\cdot a\in A\cap B\), hence \(r\cdot a\in B\).
+
+<!-- lean: Formalism.HermitianLatticesTheory.neighbourBasic_gen -->
+**Lemma 2.** Let \(I\) be an ideal of \(R\), let \(A,B\subseteq V\) be submodules, and let \(\psi:A/(A\cap B)\to R/I\) be an \(R\)-linear isomorphism. Then there exists \(l_0\in A\) such that for every \(l\in A\) there is \(s\in R\) with \(l-s\cdot l_0\in B\).
+
+Choose \(l_0\in A\) representing \(\psi^{-1}(1+I)\). For \(l\in A\), write \(\psi([l])=s+I\). Then \(\psi([l-s\cdot l_0])=(s+I)-s(1+I)=0+I\). Since \(\psi\) is injective, \(l-s\cdot l_0\in A\cap B\subseteq B\).
+
+<!-- lean: Formalism.HermitianLatticesTheory.neighbourBasic_not_le -->
+**Lemma 3.** Let \(I\) be a proper ideal of \(R\), let \(A,B\subseteq V\) be submodules, and let \(\chi:A/(A\cap B)\to R/I\) be an \(R\)-linear isomorphism. Then there exists \(a\in A\) with \(a\notin B\).
+
+If every element of \(A\) lay in \(B\), then \(A\cap B=A\), so \(A/(A\cap B)\) would be the zero module. Since \(\chi\) is an isomorphism, \(R/I\) would also be zero, forcing \(I=R\), contrary to properness.
+
+<!-- lean: Formalism.HermitianLatticesTheory.neighbourBasic_gen' -->
+**Lemma 4.** Let \(I\) be a maximal ideal of \(R\), let \(A,B\subseteq V\) be submodules, and let \(\omega:A/(A\cap B)\to R/I\) be an \(R\)-linear isomorphism. If \(l\in A\) but \(l\notin B\), then for every \(z\in A\) there exists \(s\in R\) such that \(z-s\cdot l\in B\).
+
+The class of \(l\) in \(A/(A\cap B)\) is nonzero, so \(\omega([l])=t+I\) with \(t\notin I\). Since \(I\) is maximal, \(R/I\) is a field; hence \(t+I\) has an inverse, so there is \(s\in R\) with \(s t\equiv 1\pmod I\). If \(\omega([z])=u+I\), then
+\[
+\omega([z-(u s)\cdot l])=u+I-(u s)(t+I)=u(1-s t)+I=0+I.
+\]
+Thus \(z-(u s)\cdot l\in A\cap B\subseteq B\).
+
+Next let \(K\) be a field with an involution \(\sigma\), let \(\iota:R\to K\) be an algebra map, and put \(O=\iota(R)\). In the Dedekind-domain setting below, \(K\) is the fraction field of \(R\), so \(\iota\) identifies \(R\) with a subring \(O\subseteq K\). For an ideal \(P\subseteq R\), let \(P^{\mathrm c}\) be the ideal of \(R\) generated by all \(r\in R\) for which \(\iota(r)=\sigma(\iota(p))\) for some \(p\in P\).
+
+<!-- lean: Formalism.HermitianLatticesTheory.neighbourBasic_ded -->
+**Lemma 5.** Let \(R\) be a Dedekind domain with fraction field \(K\), and let \(P\subseteq R\) be a maximal ideal. Let \(c,d\in K\). Assume that for every \(p\in P\), both \(\iota(p)c\) and \(\iota(p)d\) belong to \(O\), and assume \(d\notin O\). Then there exist \(u,v\in R\) such that
+\[
+c=\iota(u)+\iota(v)d.
+\]
+
+If \(P=0\), maximality makes \(R\) a field; since \(K\) is a fraction field of \(R\), the map \(\iota\) is then surjective, contradicting \(d\notin O\). Thus \(P\neq 0\). Define
+\[
+J=\{t\in R:\ \exists p,q\in P,\ \iota(t)=\iota(p)+\iota(q)d\}.
+\]
+This is an ideal, and \(P\subseteq J\) because \(q=0\) is allowed.
+
+If \(J=R\), then \(1\in J\), so there exist \(p,q\in P\) with \(\iota(1)=\iota(p)+\iota(q)d\). By the hypothesis that \(\iota(p)c\in O\), choose \(u\in R\) with \(\iota(u)=\iota(p)c\); by the hypothesis that \(\iota(q)c\in O\), choose \(v\in R\) with \(\iota(v)=\iota(q)c\). Multiplying the identity for \(1\) by \(c\) gives
+\[
+c=\iota(1)c=(\iota(p)+\iota(q)d)c=\iota(p)c+\iota(q)c d=\iota(u)+\iota(v)d.
+\]
+Thus the desired expression holds.
+
+If \(J\neq R\), maximality of \(P\) and \(P\subseteq J\) force \(J=P\). Let \(N\subseteq K\) be the image of \(P\) under \(\iota\). Since \(P\neq 0\) and \(\iota\) is injective, \(N\neq 0\); since \(R\) is Noetherian, \(N\) is finitely generated. For \(q\in P\), the hypothesis gives \(\iota(t)=\iota(q)d\) for some \(t\in R\). The element \(t\) lies in \(J\), because \(\iota(t)=\iota(0)+\iota(q)d\) with \(0,q\in P\); since \(J=P\), we have \(t\in P\). Therefore \(dN\subseteq N\). By the standard integrality criterion, \(d\) is integral over \(R\). Dedekind domains are integrally closed in their fraction fields, so \(d\in O\), a contradiction. Hence \(J=R\), and the previous paragraph gives the desired expression.
+
+<!-- lean: Formalism.HermitianLatticesTheory.neighbourBasic_h_smul_left -->
+**Lemma 6.** Let \(K\) be a field with involution \(\sigma\), let \(R\) be a commutative ring, and let \(\iota:R\to K\) be a ring homomorphism making \(K\) an \(R\)-algebra. Let \(V\) be a \(K\)-vector space and an \(R\)-module compatibly. Let \(h:V\times V\to K\) be additive in each variable, \(\sigma\)-semilinear in the first variable, and \(K\)-linear in the second. For every \(r\in R\) and \(x,y\in V\),
+\[
+h(r x,y)=\sigma(\iota(r))\,h(x,y).
+\]
+Here \(r x\) denotes the \(R\)-scalar action; the scalar-tower hypothesis identifies it with \(\iota(r)x\).
+
+<!-- lean: Formalism.HermitianLatticesTheory.neighbourBasic_h_smul_right -->
+**Lemma 7.** Under the same hypotheses as Lemma 6, for every \(r\in R\) and \(x,y\in V\),
+\[
+h(x,r y)=\iota(r)\,h(x,y).
+\]
+This is exactly the \(K\)-linearity of \(h\) in its second variable, together with the scalar-tower identification of the \(R\)-action with the \(\iota(R)\)-action.
+
+For a submodule \(A\subseteq V\), define its dual with respect to \(h\) by
+\[
+A^\vee=\{w\in V:\ h(a,w)\in O\text{ for every }a\in A\},
+\]
+where \(O=\iota(R)\). We say that \(A\) is self-dual if \(A^\vee=A\), and integral if \(h(a,b)\in O\) for all \(a,b\in A\).
+
+<!-- lean: Formalism.HermitianLatticesTheory.neighbourBasic_unimod -->
+**Theorem 8.** Let \(R\) be a Dedekind domain with fraction field \(K\), let \(\sigma\) be an involution on \(K\), and let \(V\) be a \(K\)-vector space that is also an \(R\)-module compatibly. Let \(h:V\times V\to K\) be a \(\sigma\)-sesquilinear Hermitian form: additive in each variable, \(\sigma\)-semilinear in the first variable, \(K\)-linear in the second, and satisfying \(h(x,y)=\sigma(h(y,x))\). Put \(O=\iota(R)\), and assume \(\sigma(\iota(r))\in O\) for every \(r\in R\). Let \(P\subseteq R\) be a maximal ideal such that \(P^{\mathrm c}\) is also maximal. Let \(L,M\subseteq V\) be \(R\)-submodules, and suppose there are \(R\)-linear isomorphisms
+\[
+\varphi_L:L/(L\cap M)\to R/P^{\mathrm c},\qquad
+\varphi_M:M/(L\cap M)\to R/P.
+\]
+If \(L^\vee=L\) and \(M\) is integral, then \(M^\vee=M\).
+
+The proof proceeds in several steps.
+
+First, apply Lemma 2 to \(\varphi_L\). There is \(l_0\in L\) such that every \(l\in L\) can be written as \(l=\alpha l_0+n\) with \(\alpha\in R\) and \(n\in L\cap M\).
+
+Second, since \(P\) is maximal, it is proper. Lemma 3 applied to \(\varphi_M\) gives an element \(m_0\in M\) with \(m_0\notin L\). In particular \(m_0\notin L\cap M\).
+
+Third, we record a separation criterion. If \(w\in V\) satisfies \(h(n,w)\in O\) for every \(n\in L\cap M\) and also \(h(l_0,w)\in O\), then \(w\in L\). Indeed, for \(l=\alpha l_0+n\in L\), Lemma 6 gives
+\[
+h(l,w)=\sigma(\iota(\alpha))h(l_0,w)+h(n,w)\in O,
+\]
+because \(\sigma(\iota(\alpha))\in O\), \(O\) is closed under addition and multiplication, and \(h(l_0,w),h(n,w)\in O\). Hence \(w\in L^\vee=L\), using the self-duality of \(L\).
+
+Fourth, for \(w\in M^\vee\) and \(p\in P\), we claim \(\iota(p)h(l_0,w)\in O\). By the hypothesis on \(\sigma\), choose \(t\in R\) with \(\iota(t)=\sigma(\iota(p))\). Then \(t\in P^{\mathrm c}\) by definition of the conjugation ideal. Lemma 1 applied to \(\varphi_L\) gives \(t l_0\in M\). Since \(l_0\in L\), actually \(t l_0\in L\cap M\). Because \(w\in M^\vee\), we have \(h(t l_0,w)\in O\). Lemma 6 gives
+\[
+h(t l_0,w)=\sigma(\iota(t))h(l_0,w)=\sigma(\sigma(\iota(p)))h(l_0,w)=\iota(p)h(l_0,w),
+\]
+so the claim follows.
+
+Fifth, we show that if \(w\in L\cap M^\vee\), then \(w\in M\). Suppose \(w\notin M\). Since \(P^{\mathrm c}\) is maximal, Lemma 4 applied to \(\varphi_L\) and to the element \(w\in L\setminus M\) shows that every \(l\in L\) can be written as \(l=\beta w+n\) with \(\beta\in R\) and \(n\in M\); since \(l-\beta w\in L\), we have \(n\in L\cap M\). To prove \(m_0\in L=L^\vee\), it suffices to show \(h(l,m_0)\in O\) for every \(l\in L\). Writing \(l=\beta w+n\), we get
+\[
+h(l,m_0)=\sigma(\iota(\beta))h(w,m_0)+h(n,m_0).
+\]
+Now \(h(m_0,w)\in O\) because \(w\in M^\vee\) and \(m_0\in M\). Hermitian symmetry and stability of \(O\) under \(\sigma\) give \(h(w,m_0)\in O\). Also \(h(n,m_0)\in O\) because \(n,m_0\in M\) and \(M\) is integral. Since \(\sigma(\iota(\beta))\in O\), the product \(\sigma(\iota(\beta))h(w,m_0)\) lies in \(O\), and \(O\) is closed under addition; hence \(h(l,m_0)\in O\). Thus \(m_0\in L^\vee=L\), contradicting \(m_0\notin L\). Hence \(w\in M\).
+
+Now take any \(w\in M^\vee\). Since \(M\) is integral, \(m_0\in M^\vee\). We claim \(h(l_0,m_0)\notin O\). If it were in \(O\), then the separation criterion applied to \(m_0\) would give \(m_0\in L\), because for \(n\in L\cap M\) the integrality of \(M\) gives \(h(n,m_0)\in O\). This contradiction proves the claim.
+
+Apply Lemma 5 to \(P\), to \(c=h(l_0,w)\), and to \(d=h(l_0,m_0)\). The fourth step verifies the required divisibility conditions for all \(p\in P\), and the claim gives \(d\notin O\). Thus there exist \(u,v\in R\) with
+\[
+h(l_0,w)=\iota(u)+\iota(v)h(l_0,m_0).
+\]
+Set \(z=w-vm_0\). Then \(z\in M^\vee\) because \(w,m_0\in M^\vee\). Lemma 7 gives
+\[
+h(l_0,z)=h(l_0,w)-\iota(v)h(l_0,m_0)=\iota(u)\in O.
+\]
+Also, for every \(n\in L\cap M\),
+\[
+h(n,z)=h(n,w)-\iota(v)h(n,m_0)\in O,
+\]
+since \(h(n,w)\in O\) because \(w\in M^\vee\), and \(h(n,m_0)\in O\) because \(M\) is integral. The separation criterion gives \(z\in L\). Since \(z\in L\cap M^\vee\), the fifth step gives \(z\in M\). Therefore \(w=z+vm_0\in M\). Thus \(M^\vee\subseteq M\).
+
+Conversely, \(M\subseteq M^\vee\) because \(M\) is integral. Hence \(M^\vee=M\), so \(M\) is self-dual.

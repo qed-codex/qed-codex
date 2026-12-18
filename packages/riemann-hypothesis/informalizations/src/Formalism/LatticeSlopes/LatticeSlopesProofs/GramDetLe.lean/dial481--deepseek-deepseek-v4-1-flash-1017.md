@@ -1,156 +1,105 @@
 ---
 module: "src/Formalism/LatticeSlopes/LatticeSlopesProofs/GramDetLe.lean"
-declarations: ["Formalism.F.linearCombinationMap", "Formalism.F.linearCombinationMap_apply", "Formalism.F.det_gram_eq_normDet_sq", "Formalism.F.gram_det_le"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "db20fa66ce573886a8ad09aacaad2401d417c28a778b6c2a22b0cf96d4df25f9", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 5, "undecided": 1, "verified": 4, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is contained in the namespace `Formalism.F` and is a `noncomputable` section. It opens `Module`. No global variables are declared; each declaration introduces its own type and instance parameters. All named type variables are universe-polymorphic in the source, so they are not forced to lie in `Type` rather than an arbitrary universe. The notation used is ordinary norm notation $\|\cdot\|$, real inner product notation, finite rank $\operatorname{finrank}_{\mathbb R}$, determinants, Gram matrices, and finite sums.
+This module proves a Gram determinant comparison for finite families of vectors in real inner product spaces. The central idea is to view a finite family of vectors as a linear map from a Euclidean coordinate space into the ambient space. The determinant of the Gram matrix of the family is the square of the determinant norm of that linear map, and the determinant norm is controlled by a uniform norm bound. The main results are a general determinant-norm estimate, the identity expressing a Gram determinant as a squared determinant norm, and the resulting inequality comparing two Gram determinants under a pointwise norm comparison of all linear combinations.
 
-## D1. `Formalism.F.normDet_le_pow_finrank`
+Throughout, all vector spaces are real, and all inner products are real inner products. For a real-linear map $A:V\to W$ whose domain $V$ is finite-dimensional and carries a real inner product, its determinant norm $\operatorname{dnorm}(A)$ is the norm of the top exterior power $\wedge^{\dim V}A$. Equivalently, if $\operatorname{rank}A<\dim V$, then $\operatorname{dnorm}(A)=0$; if $\operatorname{rank}A=\dim V$, then $\operatorname{dnorm}(A)$ is the absolute determinant of $A$ after identifying its range isometrically with $V$. In the full-rank case it is also the product of the singular values of $A$. For a finite family $x_i$ in a real inner product space, its Gram matrix has $(i,j)$-entry $\langle x_i,x_j\rangle$, and its determinant is written $\det\operatorname{Gram}(x)$.
 
-Let $R$ and $F$ be real inner product spaces, with $R$ finite-dimensional over $\mathbb R$. Let $g:R\to F$ be an $\mathbb R$-linear map, let $K\in\mathbb R$, assume $0\le K$, and assume
+<!-- lean: Formalism.F.normDet_le_pow_finrank -->
+**Theorem 1 (Determinant norm bound).** Let $V$ be a finite-dimensional real inner product space, let $W$ be a real inner product space, and let $A:V\to W$ be real-linear. Let $\kappa\ge0$, and suppose that
+$$ \lVert A(v)\rVert\le \kappa\lVert v\rVert $$
+for every $v\in V$. Then
+$$ \operatorname{dnorm}(A)\le \kappa^{\dim V}. $$
 
-$$
-\|g(y)\|\le K\|y\|\qquad\text{for all }y\in R.
-$$
+Proof. If $\operatorname{rank}A<\dim V$, then by definition $\operatorname{dnorm}(A)=0$, while $\kappa^{\dim V}\ge0$ because $\kappa\ge0$. This proves the claim in the rank-deficient case.
 
+Assume now that $A$ has full rank. Identify the range of $A$ isometrically with $V$, and let $U:V\to V$ be the resulting endomorphism obtained from $A$ by restricting its codomain to its range and then applying this isometry. Then $\lVert U(v)\rVert=\lVert A(v)\rVert$ for all $v$, so $U$ satisfies the same norm bound as $A$. In particular, $U$ maps the open unit ball $B$ of $V$ into the closed ball of radius $\kappa$. By the standard Haar-volume scaling formula for a linear endomorphism of a finite-dimensional real vector space, the volume of $U(B)$ is $\lvert\det U\rvert$ times the volume of $B$. Also, because $\kappa\ge0$, the closed ball of radius $\kappa$ has volume $\kappa^{\dim V}$ times the volume of $B$. Thus
+$$ \lvert\det U\rvert\,\operatorname{vol}(B)\le \kappa^{\dim V}\operatorname{vol}(B). $$
+The unit ball has positive finite volume, so cancellation gives $\lvert\det U\rvert\le\kappa^{\dim V}$. Since the isometry used to form $U$ preserves the determinant norm, $\operatorname{dnorm}(A)=\lvert\det U\rvert$, and the desired inequality follows. The finite-dimensionality of $V$ is used to define the determinant and the volume scaling; the inner product is used to choose the isometry identifying the range with $V$; the hypothesis $\kappa\ge0$ is used in the closed-ball volume formula and in the rank-deficient case; and the norm bound is used to place $U(B)$ inside the closed ball of radius $\kappa$.
+
+<!-- lean: Formalism.F.linearCombinationMap -->
+**Definition 1 (Linear combination map).** Let $X$ be a real inner product space, let $I$ be a finite index set, and let $x:I\to X$ be a family of vectors. Let $\mathbb R^I$ denote the Euclidean coordinate space of real functions on $I$, with the standard inner product. The linear combination map
+$$ \operatorname{comb}_x:\mathbb R^I\to X $$
+is the real-linear map defined by
+$$ \operatorname{comb}_x(c)=\sum_{i\in I} c_i x_i. $$
+It is real-linear because addition and scalar multiplication in $X$ distribute over finite sums.
+
+<!-- lean: Formalism.F.linearCombinationMap_apply -->
+**Lemma 1 (Coordinate formula).** For every coefficient vector $c\in\mathbb R^I$, one has
+$$ \operatorname{comb}_x(c)=\sum_{i\in I} c_i x_i. $$
+This is the defining formula of the linear combination map.
+
+<!-- lean: Formalism.F.det_gram_eq_normDet_sq -->
+**Theorem 2 (Gram determinant as a squared determinant norm).** Let $Y$ be a real inner product space, let $J$ be a finite index set, and let $y:J\to Y$ be a family of vectors. Then
+$$ \det\operatorname{Gram}(y)=\operatorname{dnorm}(\operatorname{comb}_y)^2. $$
+
+Proof. Suppose first that $\operatorname{comb}_y$ has a nontrivial kernel. Choose a nonzero coefficient vector $\alpha$ with $\operatorname{comb}_y(\alpha)=0$. For each $k\in J$,
+$$ \sum_{j\in J}\langle y_k,y_j\rangle \alpha_j
+= \left\langle y_k,\sum_{j\in J}\alpha_j y_j\right\rangle
+= \langle y_k,0\rangle=0. $$
+Thus the Gram matrix has a nonzero kernel vector, so it is singular and $\det\operatorname{Gram}(y)=0$. On the other hand, the map $\operatorname{comb}_y$ is rank-deficient, so by definition $\operatorname{dnorm}(\operatorname{comb}_y)=0$. Hence the desired equality holds in this case.
+
+Now suppose that $\operatorname{comb}_y$ is injective. Then its range has dimension $\lvert J\rvert$. Choose an orthonormal basis of this range and let $A$ be the square matrix whose columns are the coordinates of the vectors $y_j$ in that basis. Since the basis is orthonormal, the Gram matrix of the family $y$ is exactly $A^{T}A$. Therefore
+$$ \det\operatorname{Gram}(y)=\det(A^{T}A)=\det(A)^2. $$
+Because $\operatorname{comb}_y$ is full-rank and the chosen bases are orthonormal, $\operatorname{dnorm}(\operatorname{comb}_y)=\lvert\det A\rvert$. Thus $\det\operatorname{Gram}(y)=\operatorname{dnorm}(\operatorname{comb}_y)^2$. This completes the proof.
+
+<!-- lean: Formalism.F.gram_det_le -->
+**Theorem 3 (Gram determinant comparison).** Let $P$ and $Q$ be real inner product spaces, let $I_0$ be a finite index set, let $p:I_0\to P$ and $q:I_0\to Q$ be families of vectors, and let $\gamma\in\mathbb R$. Suppose that for every coefficient family $a:I_0\to\mathbb R$,
+$$ \left\lVert\sum_{i\in I_0} a_i q_i\right\rVert
+\le \gamma\left\lVert\sum_{i\in I_0} a_i p_i\right\rVert. $$
 Then
+$$ \det\operatorname{Gram}(q)
+\le \gamma^{2\lvert I_0\rvert}\det\operatorname{Gram}(p). $$
 
-$$
-\operatorname{normDet}(g)\le K^{\operatorname{finrank}_{\mathbb R}R},
-$$
+Proof. Write $\operatorname{comb}_p:\mathbb R^{I_0}\to P$ and $\operatorname{comb}_q:\mathbb R^{I_0}\to Q$ for the associated linear combination maps. The hypothesis says that
+$$ \lVert\operatorname{comb}_q(a)\rVert
+\le \gamma\lVert\operatorname{comb}_p(a)\rVert $$
+for every $a\in\mathbb R^{I_0}$.
 
-where $\operatorname{normDet}$ is `LinearMap.normDet`.
+First suppose that $\operatorname{comb}_p$ is injective. If $I_0$ is empty, then both Gram determinants equal $1$ and $\gamma^{0}=1$, so the inequality is an equality. Assume therefore that $I_0$ is nonempty. We claim that $\gamma\ge0$. If $\gamma<0$, choose an index $i_0\in I_0$ and let $a$ be the coordinate vector with $a_{i_0}=1$ and all other coordinates zero. Since $\operatorname{comb}_p$ is injective and $a\ne0$, the vector $\operatorname{comb}_p(a)=p_{i_0}$ is nonzero. The hypothesis gives
+$$ \lVert q_{i_0}\rVert
+\le \gamma\lVert p_{i_0}\rVert<0, $$
+which is impossible because a norm is nonnegative. Hence $\gamma\ge0$.
 
-The parameters $R,F$ and their typeclass assumptions are implicit; $g,K,0\le K$, and the operator bound are explicit.
+Let $e_p:\mathbb R^{I_0}\to\operatorname{range}(\operatorname{comb}_p)$ be the linear isomorphism induced by $\operatorname{comb}_p$, and let $\pi_p:P\to\operatorname{range}(\operatorname{comb}_p)$ be the orthogonal projection onto this finite-dimensional range. Define a real-linear map $H:P\to Q$ by
+$$ H(x)=\operatorname{comb}_q\bigl(e_p^{-1}(\pi_p(x))\bigr). $$
+Then $H$ applied after $\operatorname{comb}_p$ equals $\operatorname{comb}_q$: indeed, $\pi_p$ fixes $\operatorname{range}(\operatorname{comb}_p)$, so for every $a\in\mathbb R^{I_0}$,
+$$ H(\operatorname{comb}_p(a))=\operatorname{comb}_q(a). $$
+On the range of $\operatorname{comb}_p$, the restriction $H_{\mathrm{range}}$ satisfies
+$$ \lVert H_{\mathrm{range}}(z)\rVert\le \gamma\lVert z\rVert $$
+for all $z\in\operatorname{range}(\operatorname{comb}_p)$, by writing $z=\operatorname{comb}_p(a)$ and using the hypothesis. The range is finite-dimensional of dimension $\lvert I_0\rvert$ because $\operatorname{comb}_p$ is injective from the finite-dimensional space $\mathbb R^{I_0}$. Applying Theorem 1 to $H_{\mathrm{range}}$ with constant $\gamma\ge0$ gives
+$$ \operatorname{dnorm}(H_{\mathrm{range}})
+\le \gamma^{\lvert I_0\rvert}. $$
+Multiplicativity of the determinant norm under composition, applied to the composition $H\circ\operatorname{comb}_p=\operatorname{comb}_q$ with $\operatorname{comb}_p$ full-rank, yields
+$$ \operatorname{dnorm}(\operatorname{comb}_q)
+= \operatorname{dnorm}(H_{\mathrm{range}})\,
+  \operatorname{dnorm}(\operatorname{comb}_p). $$
+Since $\operatorname{dnorm}(\operatorname{comb}_p)\ge0$, we obtain
+$$ \operatorname{dnorm}(\operatorname{comb}_q)
+\le \gamma^{\lvert I_0\rvert}
+  \operatorname{dnorm}(\operatorname{comb}_p). $$
+Squaring this inequality and using Theorem 2 for $p$ and $q$ gives
+$$ \det\operatorname{Gram}(q)
+= \operatorname{dnorm}(\operatorname{comb}_q)^2
+\le \gamma^{2\lvert I_0\rvert}
+  \operatorname{dnorm}(\operatorname{comb}_p)^2
+= \gamma^{2\lvert I_0\rvert}
+  \det\operatorname{Gram}(p). $$
 
-Proof outline: The proof unfolds `LinearMap.normDet`. If the defining condition for `normDet` fails, then `normDet(g)=0`, and the right-hand side is nonnegative because $K\ge0$. Otherwise, choose an orthonormal basis of the range of $g$ of the same cardinality as a basis of $R$, and identify the range of $g$ isometrically with $R$. Let $T:R\to R$ be the composite of this isometry with the range restriction of $g$. The matrix of the range restriction of $g$ in suitable bases equals the matrix of $T$, so `normDet(g)=|\det T|`. Since the chosen isometry preserves norms, $T$ has the same norm as $g$, hence maps the open unit ball into the closed ball of radius $K$. Taking volumes and using the formula for the volume of the image of a ball under a linear map gives
-
-$$
-|\det T|\,\operatorname{vol}(B(0,1))\le \operatorname{vol}(\overline B(0,K))
-=K^{\operatorname{finrank}_{\mathbb R}R}\operatorname{vol}(B(0,1)).
-$$
-
-The unit ball has positive finite volume, so cancellation yields the desired inequality.
-
-## D2. `Formalism.F.linearCombinationMap`
-
-Let $E$ be a real inner product space, let $\iota$ be a finite type, and let $v:\iota\to E$. The definition constructs the $\mathbb R$-linear map
-
-$$
-L_v:\operatorname{EuclideanSpace}_{\mathbb R}(\iota)\longrightarrow E
-$$
-
-by
-
-$$
-L_v(c)=\sum_{i\in\iota} c_i\,v_i.
-$$
-
-Here $E$ and $\iota$ are implicit; the function $v$ is explicit. There is no decidable-equality assumption on $\iota$. Linearity is verified using distributivity of finite sums and scalar multiplication.
-
-## D3. `Formalism.F.linearCombinationMap_apply`
-
-With the same assumptions as in D2, for every $v:\iota\to E$ and every
-
-$$
-c\in \operatorname{EuclideanSpace}_{\mathbb R}(\iota),
-$$
-
-one has
-
-$$
-L_v(c)=\sum_{i\in\iota} c_i\,v_i.
-$$
-
-The parameters $v$ and $c$ are explicit; $E$ and $\iota$ are implicit. The proof is by definitional equality.
-
-## D4. `Formalism.F.det_gram_eq_normDet_sq`
-
-Let $E$ be a real inner product space, let $\iota$ be a finite type with decidable equality, and let $v:\iota\to E$. Write $L_v$ for `linearCombinationMap v`. Then
-
-$$
-\det(\operatorname{Gram}(v))
-=
-\operatorname{normDet}(L_v)^2,
-$$
-
-where $\operatorname{Gram}(v)$ is the real matrix with entries $\langle v_i,v_j\rangle_{\mathbb R}$. The parameter $v$ is explicit; $E$ and $\iota$ and the instances are implicit. No finite-dimensionality of $E$ is assumed.
-
-Proof outline: The proof uses two private auxiliary facts. First, if $c\neq0$ and $L_v(c)=0$, then $\det(\operatorname{Gram}(v))=0$; this is obtained by exhibiting a nonzero vector in the kernel of the Gram matrix. Second, for any orthonormal basis $b$ of $\operatorname{EuclideanSpace}_{\mathbb R}(\iota)$, the Gram matrix of the family $k\mapsto L_v(b_k)$ is the matrix, in the basis $b$, of the endomorphism
-
-$$
-L_v|_{\operatorname{range} L_v}^{\dagger}\circ L_v|_{\operatorname{range} L_v},
-$$
-
-where the dagger denotes the adjoint. This follows entrywise from the defining property of the adjoint.
-
-The proof then observes that $v_i=L_v(e_i)$, where $e_i$ is the $i$-th standard basis vector. Applying the second auxiliary fact to the standard orthonormal basis and taking determinants gives
-
-$$
-\det(\operatorname{Gram}(v))
-=
-\det\!\left(L_v|_{\operatorname{range} L_v}^{\dagger}\circ L_v|_{\operatorname{range} L_v}\right).
-$$
-
-Next the definition of `normDet` is unfolded. If its defining condition holds, choose an orthonormal basis of the range of $L_v$ of the same size as the domain, and let $M$ be the matrix of the range restriction of $L_v$ from the standard basis to that range basis. The Gram matrix of the family $L_v(\text{standard basis vectors})$ is then $M^{T}M$. Hence its determinant is $\det(M)^2$. The true branch of `normDet` is $|\det(M)|$, whose square is again $\det(M)^2$. This proves the equality in this case.
-
-If the defining condition for `normDet` fails, then `normDet(L_v)=0`. Failure of the condition implies that $L_v$ cannot be injective; otherwise its range would have full dimension and the condition would hold. Thus the kernel of $L_v$ is nonzero. Choose $c\neq0$ with $L_v(c)=0$. The first auxiliary fact gives $\det(\operatorname{Gram}(v))=0$, so both sides are zero.
-
-## D5. `Formalism.F.gram_det_le`
-
-The theorem `Formalism.F.gram_det_le` has statement exactly the proposition `Formalism.F.GramDetLe` from the reference material. It has no explicit parameters in its declaration.
-
-Proof outline: Unfolding `GramDetLe`, introduce real inner product spaces $E,F$, a finite type $\iota$ with decidable equality, maps $v,w:\iota\to E$ and $w:\iota\to F$ in the intended roles, a real constant $C$, and the hypothesis
-
-$$
-\left\|\sum_i c_i w_i\right\|\le C\left\|\sum_i c_i v_i\right\|
-$$
-
-for every coefficient function $c:\iota\to\mathbb R$. Let $L_v$ and $L_w$ be the associated `linearCombinationMap`s. By D3, the hypothesis becomes
-
-$$
-\|L_w(c)\|\le C\|L_v(c)\|
-$$
-
-for every $c\in\operatorname{EuclideanSpace}_{\mathbb R}(\iota)$.
-
-The proof splits on whether $L_v$ is injective.
-
-If $L_v$ is injective, first handle the case $\iota=\varnothing$, where the Gram matrices are empty and both determinants are $1$. Otherwise, prove $C\ge0$: if $C<0$, evaluate the inequality at a standard basis vector $e_i$; since the left side is nonnegative and $C<0$, this forces $L_v(e_i)=0$, contradicting injectivity. Then let $e:\operatorname{EuclideanSpace}_{\mathbb R}(\iota)\to\operatorname{range}L_v$ be the linear equivalence induced by injectivity, and let $P:E\to\operatorname{range}L_v$ be orthogonal projection. Define $G:E\to F$ by
-
-$$
-G(y)=L_w(e^{-1}(P y)).
-$$
-
-Then $G\circ L_v=L_w$. On the subspace $\operatorname{range}L_v$, the restriction of $G$ satisfies the same norm bound $C$, because $P$ fixes elements of the range. Applying D1 to this restriction gives
-
-$$
-\operatorname{normDet}(G|_{\operatorname{range}L_v})\le C^{\operatorname{Fintype.card}\iota}.
-$$
-
-Using multiplicativity of `normDet` for the composition $G\circ L_v=L_w$, one obtains
-
-$$
-\operatorname{normDet}(L_w)
-\le
-C^{\operatorname{Fintype.card}\iota}\operatorname{normDet}(L_v).
-$$
-
-Squaring both sides and rewriting both squared norm-determinants by D4 gives
-
-$$
-\det(\operatorname{Gram}(w))
-\le
-C^{2\operatorname{Fintype.card}\iota}\det(\operatorname{Gram}(v)).
-$$
-
-If $L_v$ is not injective, its kernel is nonzero. Choose $c\neq0$ with $L_v(c)=0$. The norm inequality gives $L_w(c)=0$. The private kernel lemma used in D4, applied to $w$, gives $\det(\operatorname{Gram}(w))=0$. The right-hand side is nonnegative because $C^{2\operatorname{Fintype.card}\iota}\ge0$ and Gram matrices are positive semidefinite. Hence the desired inequality holds.
+It remains to consider the case in which $\operatorname{comb}_p$ is not injective. Choose a nonzero coefficient vector $a$ with $\operatorname{comb}_p(a)=0$. The hypothesis then gives
+$$ \lVert\operatorname{comb}_q(a)\rVert
+\le \gamma\lVert\operatorname{comb}_p(a)\rVert=0, $$
+so $\operatorname{comb}_q(a)=0$. Since $a\ne0$, the Gram matrix of $q$ has a nonzero kernel vector, hence $\det\operatorname{Gram}(q)=0$. The right-hand side is nonnegative: $\gamma^{2\lvert I_0\rvert}\ge0$ because the exponent is even, and $\det\operatorname{Gram}(p)\ge0$ because every Gram matrix is positive semidefinite. Therefore
+$$ 0=\det\operatorname{Gram}(q)
+\le \gamma^{2\lvert I_0\rvert}\det\operatorname{Gram}(p), $$
+as required.

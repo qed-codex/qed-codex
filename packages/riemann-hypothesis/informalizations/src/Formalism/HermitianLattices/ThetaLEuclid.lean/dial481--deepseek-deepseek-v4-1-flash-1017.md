@@ -1,168 +1,93 @@
 ---
 module: "src/Formalism/HermitianLattices/ThetaLEuclid.lean"
-declarations: ["Formalism.HermitianLatticesTheory.ThetaLEuclid"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "5c66803ab693fb75005e7c5c52415eb41daa34d5b6006a2535d4c7765133cc38", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 2, "undecided": 1, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is contained in a `noncomputable section`, opens the `Module` namespace, and all declarations live in the namespace `Formalism.HermitianLatticesTheory`. There are no ambient variables or hypotheses stated outside the declarations.
+This module records two proposition-valued statements about theta series of Hermitian lattices over number fields. The first is a Euclidean comparison principle: under a positive-definite trace condition and an additive isometric embedding into a real Euclidean space, the algebraic theta series equals the Euclidean theta series of the image lattice. The second is the Poisson-summation transformation law for the theta series under the modular inversion \(\tau\mapsto -\tau^{-1}\), involving the trace-dual lattice and the covolume of the image lattice. The module states these two propositions; it does not prove either of them.
 
-All type quantifiers in this module are written with `Type`, not with an explicit universe variable or `Type*`. Thus the types $K$ and $V$ in both declarations range over Lean’s `Type` (universe 0). In the proposition bodies, the binders for $K,V,h,N,\iota,L,\gamma,\tau$ are explicit universal binders; the bracketed class assumptions are instance-implicit typeclass binders. The arrow hypotheses, such as positivity, inner-product preservation, and $0<\tau.\mathrm{im}$, are explicit hypotheses.
-
-The two declarations are definitions of closed propositions. There are no theorems or instances in this module.
-
----
-
-## D1. `Formalism.HermitianLatticesTheory.ThetaLEuclid`
-
-`ThetaLEuclid` is defined as the following proposition.
-
-For every type $K$ and every type $V$ in `Type` (universe 0), with the following assumptions in order:
-
-- `[Field K]`
-- `[NumberField K]`
-- `[StarRing K]`
-- `[AddCommGroup V]`
-- `[Module K V]`
-- `[Module (NumberField.RingOfIntegers K) V]`
-- `[IsScalarTower (NumberField.RingOfIntegers K) K V]`
-
-and for every star-linear map
-
-$$
-h : V \longrightarrow^\star_K (V \longrightarrow_K K),
-$$
-
-if
-
-$$
-\forall x\in V,\quad x\neq 0 \implies 0 < \operatorname{Tr}_{\mathbb Q}^{K}(h x x),
-$$
-
-where the trace is rational, then for every natural number $N$, every additive homomorphism
-
-$$
-\iota : V \to \mathbb R^N
-$$
-
-(where $\mathbb R^N$ is `EuclideanSpace ℝ (Fin N)`), if
-
-$$
-\forall x,y\in V,\qquad
-\langle \iota x,\iota y\rangle_{\mathbb R}
+Throughout, let \(K\) be a number field with an involution, and let \(\mathcal O_K\) be its ring of integers. Let \(V\) be a \(K\)-vector space equipped with a compatible \(\mathcal O_K\)-module structure. Let
+\[
+h:V\times V\to K
+\]
+be additive in each variable, conjugate-linear in the first variable with respect to the involution of \(K\), and \(K\)-linear in the second variable. Write \(\operatorname{Tr}_{K/\mathbb Q}\) for the field trace from \(K\) to \(\mathbb Q\), embedded into \(\mathbb R\) or \(\mathbb C\) when needed. For an \(\mathcal O_K\)-submodule \(L\subseteq V\), a point \(\gamma\in V\), and \(\tau\in\mathbb C\), define the algebraic theta series
+\[
+\theta_L(\gamma,\tau;h,L)
 =
-\operatorname{Tr}_{\mathbb Q}^{K}(h x y)
-$$
-
-with the rational trace cast to a real number, then for every $\mathcal O_K$-submodule
-
-$$
-L \subseteq V
-$$
-
-(where $\mathcal O_K$ is `NumberField.RingOfIntegers K`), every $\gamma\in V$, and every $\tau\in\mathbb C$, the following equality holds:
-
-$$
-\operatorname{thetaL}(h,L,\gamma,\tau)
+\sum_{x\in L}
+\exp\!\left(\pi i\tau\,
+\operatorname{Tr}_{K/\mathbb Q}\bigl(h(\gamma+x,\gamma+x)\bigr)\right).
+\]
+For a real inner product space \(W\), a \(\mathbb Z\)-submodule \(\Lambda\subseteq W\), a point \(\eta\in W\), and \(\tau\in\mathbb C\), define the Euclidean theta series
+\[
+\theta_E(\eta,\tau;\Lambda)
 =
-\operatorname{thetaE}\bigl(\operatorname{zmap}(\iota,L),\iota(\gamma),\tau\bigr).
-$$
+\sum_{\lambda\in\Lambda}
+\exp\!\left(\pi i\tau\,\lVert \eta+\lambda\rVert^2\right).
+\]
+If \(\iota:V\to W\) is an additive map, then \(\iota(L)_{\mathbb Z}\) denotes the image of the additive subgroup \(L\) under \(\iota\), regarded as a \(\mathbb Z\)-submodule of \(W\).
 
-Here `thetaL`, `thetaE`, and `zmap` are the referenced notions. In particular, no symmetry hypothesis on $h$ and no finite-dimensionality hypothesis on $V$ are assumed.
-
-This declaration is a definition, not a theorem; it has no proof.
-
----
-
-## D2. `Formalism.HermitianLatticesTheory.ThetaLSLaw`
-
-`ThetaLSLaw` is defined as the following proposition.
-
-For every type $K$ and every type $V$ in `Type` (universe 0), with the following assumptions in order:
-
-- `[Field K]`
-- `[NumberField K]`
-- `[StarRing K]`
-- `[AddCommGroup V]`
-- `[Module K V]`
-- `[FiniteDimensional K V]`
-- `[Module (NumberField.RingOfIntegers K) V]`
-- `[IsScalarTower (NumberField.RingOfIntegers K) K V]`
-
-and for every star-linear map
-
-$$
-h : V \longrightarrow^\star_K (V \longrightarrow_K K),
-$$
-
-if $h$ satisfies the symmetry predicate `h.IsSymm`, and if
-
-$$
-\forall x\in V,\quad x\neq 0 \implies 0 < \operatorname{Tr}_{\mathbb Q}^{K}(h x x),
-$$
-
-where the trace is rational, then for every natural number $N$, every additive homomorphism
-
-$$
-\iota : V \to \mathbb R^N
-$$
-
-(where $\mathbb R^N$ is `EuclideanSpace ℝ (Fin N)`), if
-
-$$
-\forall x,y\in V,\qquad
-\langle \iota x,\iota y\rangle_{\mathbb R}
+<!-- lean: Formalism.HermitianLatticesTheory.ThetaLEuclid -->
+**Proposition 1 (Euclidean comparison for theta series).** Let \(K\), \(V\), \(\mathcal O_K\), and \(h\) be as above. Assume that
+\[
+0<\operatorname{Tr}_{K/\mathbb Q}\bigl(h(x,x)\bigr)
+\]
+for every nonzero \(x\in V\). Let \(N\ge 0\), let \(W=\mathbb R^N\) with its standard inner product, and let \(\iota:V\to W\) be an additive map such that
+\[
+\langle \iota(x),\iota(y)\rangle
 =
-\operatorname{Tr}_{\mathbb Q}^{K}(h x y)
-$$
-
-with the rational trace cast to a real number, then for every $\mathcal O_K$-submodule
-
-$$
-L \subseteq V,
-$$
-
-with the two instance assumptions
-
-$$
-[\mathrm{DiscreteTopology}(\operatorname{zmap}(\iota,L))]
-$$
-
-and
-
-$$
-[\mathrm{IsZLattice}_{\mathbb R}(\operatorname{zmap}(\iota,L))],
-$$
-
-and for every $\gamma\in V$, every $\tau\in\mathbb C$, and the hypothesis
-
-$$
-0 < \operatorname{Im}(\tau),
-$$
-
-the following equality holds:
-
-$$
-\operatorname{thetaL}\bigl(h,L,\gamma,-\tau^{-1}\bigr)
+\operatorname{Tr}_{K/\mathbb Q}\bigl(h(x,y)\bigr)
+\]
+for all \(x,y\in V\), where the trace on the right is regarded as a real number. Then for every \(\mathcal O_K\)-submodule \(L\subseteq V\), every \(\gamma\in V\), and every \(\tau\in\mathbb C\),
+\[
+\theta_L(\gamma,\tau;h,L)
 =
-\frac{(-i\tau)^{N/2}}{\operatorname{covol}\bigl(\operatorname{zmap}(\iota,L)\bigr)}
-\sum_{\mu\in\operatorname{tdualSub}(h,L)}
-\exp\!\left(2\pi i\,\operatorname{Tr}_{\mathbb Q}^{K}(h\gamma\mu)\right)
-\exp\!\left(\pi i\tau\,\operatorname{Tr}_{\mathbb Q}^{K}(h\mu\mu)\right).
-$$
+\theta_E\bigl(\iota(\gamma),\tau;\iota(L)_{\mathbb Z}\bigr).
+\]
+Thus the algebraic theta series of \(L\) is identified with the Euclidean theta series of the image lattice under an additive isometry for the trace form.
 
-In this formula:
-
-- the exponent $N/2$ is regarded as a complex number;
-- the covolume $\operatorname{covol}(\operatorname{zmap}(\iota,L))$ is a real number, cast to a complex number;
-- the sum is an infinite sum over all elements $\mu$ of the referenced submodule `tdualSub h L`;
-- every trace value $\operatorname{Tr}_{\mathbb Q}^{K}(h\gamma\mu)$ and $\operatorname{Tr}_{\mathbb Q}^{K}(h\mu\mu)$ is rational and is cast to a complex number.
-
-This declaration is a definition, not a theorem; it has no proof.
+<!-- lean: Formalism.HermitianLatticesTheory.ThetaLSLaw -->
+**Proposition 2 (Theta transformation law).** Let \(K\), \(V\), \(\mathcal O_K\), and \(h\) be as above, and assume in addition that \(V\) is finite-dimensional over \(K\). Assume that \(h\) is Hermitian symmetric with respect to the involution \(a\mapsto a^*\) of \(K\), meaning \(h(x,y)=h(y,x)^*\) for all \(x,y\in V\), and that
+\[
+0<\operatorname{Tr}_{K/\mathbb Q}\bigl(h(x,x)\bigr)
+\]
+for every nonzero \(x\in V\). Let \(N\ge 0\), let \(W=\mathbb R^N\), and let \(\iota:V\to W\) be an additive map satisfying
+\[
+\langle \iota(x),\iota(y)\rangle
+=
+\operatorname{Tr}_{K/\mathbb Q}\bigl(h(x,y)\bigr)
+\]
+for all \(x,y\in V\). Let \(L\subseteq V\) be an \(\mathcal O_K\)-submodule, and put \(\Lambda=\iota(L)_{\mathbb Z}\). Assume that \(\Lambda\) is discrete in \(W\) and is a full \(\mathbb Z\)-lattice in \(W\) (meaning its \(\mathbb R\)-linear span is all of \(W\)), and let \(\operatorname{covol}(\Lambda)\) denote its Euclidean covolume, the volume of a fundamental domain for \(\Lambda\) in \(W\). Define the trace-dual lattice
+\[
+L^\vee_h
+=
+\operatorname{span}_{\mathcal O_K}
+\left\{
+y\in V:
+\forall x\in L,\ 
+\operatorname{Tr}_{K/\mathbb Q}\bigl(h(x,y)\bigr)\in\mathbb Z
+\right\}.
+\]
+Then for every \(\gamma\in V\) and every \(\tau\in\mathbb C\) with positive imaginary part,
+\[
+\theta_L(\gamma,-\tau^{-1};h,L)
+=
+\frac{(-i\tau)^{N/2}}{\operatorname{covol}(\Lambda)}
+\sum_{\mu\in L^\vee_h}
+\exp\!\left(
+2\pi i\,
+\operatorname{Tr}_{K/\mathbb Q}\bigl(h(\gamma,\mu)\bigr)
+\right)
+\exp\!\left(
+\pi i\tau\,
+\operatorname{Tr}_{K/\mathbb Q}\bigl(h(\mu,\mu)\bigr)
+\right),
+\]
+where the covolume is regarded as a complex number and the power \((-i\tau)^{N/2}\) is the complex power of \((-i\tau)\) with exponent \(N/2\). This is the theta transformation law under \(\tau\mapsto -\tau^{-1}\), expressed in terms of the trace-dual lattice and the covolume of the Euclidean image lattice.

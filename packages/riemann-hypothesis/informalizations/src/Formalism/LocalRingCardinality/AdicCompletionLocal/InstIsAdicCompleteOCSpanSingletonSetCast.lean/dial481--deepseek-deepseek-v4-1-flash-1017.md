@@ -1,455 +1,217 @@
 ---
 module: "src/Formalism/LocalRingCardinality/AdicCompletionLocal/InstIsAdicCompleteOCSpanSingletonSetCast.lean"
-declarations: ["Formalism.Per.Qb", "Formalism.Per.Gq", "Formalism.Per.OC", "Formalism.Per.σC", "Formalism.Per.σO", "Formalism.Per.instFactNotIsUnitOCCast", "Formalism.Per.instIsAdicCompleteOCSpanSingletonSetCast", "Formalism.Per.Fl", "Formalism.Per.Ainf", "Formalism.Per.φA", "Formalism.Per.zA", "Formalism.Per.AinfP", "Formalism.Per.toC", "Formalism.Per.BdRp", "Formalism.Per.BdR", "Formalism.Per.Acris", "Formalism.Per.Bcris", "Formalism.Per.σF", "Formalism.Per.σA"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "a471b22b9e8bb48e5a4734eb84e6aeb50a96b3b8aaf1957b1f8bec0ff2b96864", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 55, "undecided": 36, "verified": 19, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a noncomputable section in the namespace `Formalism.Per`, with the namespace `Reformulated.AutPerF` opened. Every named type introduced in this module lies in `Type` (Lean’s default `Type`, not an arbitrary universe). The notation used below is:
+Fix a prime \(l\). This module specializes the Fontaine period-ring construction to the \(p\)-adic complex field at the prime \(l\). The central objects are the algebraic closure of \(\mathbb Q_l\), its completion \(C_l\), the unit ball \(O_l\subset C_l\), the tilt \(\mathbf F_l\) of \(O_l\), the ring \(A_{\inf}=W(\mathbf F_l)\), the localized ring \(A_{\inf}[1/l]\), the de Rham rings \(B_{\mathrm{dR}}^+\subset B_{\mathrm{dR}}\), the crystalline rings \(A_{\mathrm{cris}},B_{\mathrm{cris}}\), and the canonical maps and filtrations between them. The main formal assertions are that \(l\) is a nonunit in \(O_l\), that \(O_l\) is \(l\)-adically complete, that \(A_{\inf}[1/l]\) is the localization away from \(l\), that \(B_{\mathrm{dR}}\) is the fraction ring of \(B_{\mathrm{dR}}^+\), and that the predicate for a crystalline de Rham comparison map has the two stated projection properties. The remaining declarations define the period rings, their filtrations, and the action of the absolute Galois group. This is primarily a specialization and definition layer; it does not assert the existence of a crystalline comparison isomorphism.
 
-- $\mathbb Q_p$ for `Padic p`, $\mathbb Z_p$ for `PadicInt p`, and $\mathbb C_p$ for `PadicComplex p`.
-- $O_p$ for `Formalism.Per.OC p`, the carrier type of the valuation subring `PadicComplexInt p`.
-- $F_l$ for `Formalism.Per.Fl l`, $A_l$ for `Formalism.Per.Ainf l`, $P_l$ for `Formalism.Per.AinfP l`, $B^+_l$ for `Formalism.Per.BdRp l`, $B_l$ for `Formalism.Per.BdR l`, $A_{c,l}$ for `Formalism.Per.Acris l`, and $B_{c,l}$ for `Formalism.Per.Bcris l`.
+<!-- lean: Formalism.Per.compMap -->
+**Definition (Completion map).** Let \(R\) and \(S\) be commutative rings, let \(I\subset R\) and \(J\subset S\) be ideals, and let \(\alpha:R\to S\) be a ring homomorphism such that \(I\subseteq \alpha^{-1}(J)\), equivalently \(\alpha(I)\subseteq J\). Then \(\alpha\) induces a continuous ring homomorphism from the \(I\)-adic completion of \(R\) to the \(J\)-adic completion of \(S\).
 
-The first section has implicit commutative rings $R,S$. The section containing D2–D6 has an explicit prime $p$, with $p$ implicit for D5–D6. The “Explicit” section uses an explicit natural number $l$ with an implicit assumption that $l$ is prime, and all of D9–D47 use this explicit $l$. The “Implicit” section uses an implicit prime $l$ for D48–D54; D55 reintroduces $l$ as an explicit parameter.
+<!-- lean: Formalism.Per.Qb -->
+**Definition (Algebraic closure of \(\mathbb Q_l\)).** Let \(\mathbb Q_l^{\mathrm{alg}}\) be the algebraic closure of \(\mathbb Q_l\). This is the field denoted \(Q_l\).
 
-## D1. `Formalism.Per.compMap`
+<!-- lean: Formalism.Per.Gq -->
+**Definition (Absolute Galois group).** Let \(G_l=\operatorname{Aut}_{\mathbb Q_l}(\mathbb Q_l^{\mathrm{alg}})\) be the group of \(\mathbb Q_l\)-algebra automorphisms of \(\mathbb Q_l^{\mathrm{alg}}\).
 
-For implicit commutative rings $R,S$, explicit ideals $I\subseteq R$ and $J\subseteq S$, an explicit ring homomorphism $f:R\to S$, and a proof $h:I\subseteq J^{c}$ (where $J^{c}$ is the contraction of $J$ along $f$), this defines a ring homomorphism
+<!-- lean: Formalism.Per.OC -->
+**Definition (Integer ring of \(C_l\)).** Let \(C_l\) be the completion of \(\mathbb Q_l^{\mathrm{alg}}\), and let \(O_l=\{x\in C_l:\lVert x\rVert\le 1\}\) be its unit ball, equivalently its ring of integers.
 
-$$
-\operatorname{AdicCompletion}(I,R)\longrightarrow \operatorname{AdicCompletion}(J,S).
-$$
+<!-- lean: Formalism.Per.σC -->
+**Definition (Galois action on \(C_l\)).** For \(g\in G_l\), let \(\sigma_C(g)\) be the continuous ring automorphism of \(C_l\) extending \(g\).
 
-It is defined to be the imported map `Reformulated.AutPerF.adicMap` applied to $I,J,f,h$.
+<!-- lean: Formalism.Per.σO -->
+**Definition (Galois action on \(O_l\)).** For \(g\in G_l\), let \(\sigma_O(g)\) be the restriction of \(\sigma_C(g)\) to \(O_l\).
 
-## D2. `Formalism.Per.Qb`
+<!-- lean: Formalism.Per.instFactNotIsUnitOCCast -->
+**Proposition (The prime \(l\) is a nonunit in \(O_l\)).** The image of \(l\) under the canonical map \(\mathbb Z\to O_l\) is not a unit of \(O_l\). This is inherited from the unit-ball structure of \(O_l\subset C_l\), where \(\lVert l\rVert = l^{-1}<1\) precludes an inverse of \(l\) in \(O_l\).
 
-For an explicit natural number $p$ with an implicit proof that $p$ is prime, this is an abbreviation for the type `PadicAlgCl p`.
+<!-- lean: Formalism.Per.instIsAdicCompleteOCSpanSingletonSetCast -->
+**Proposition (\(l\)-adic completeness of \(O_l\)).** The ring \(O_l\) is complete with respect to the ideal generated by \(l\). Equivalently, the canonical map \(O_l\to \varprojlim_n O_l/(l^n)\) is an isomorphism. This is inherited from the completeness of the \(l\)-adic integer ring \(O_l\) of \(C_l\), whose metric topology agrees with the \((l)\)-adic topology.
 
-## D3. `Formalism.Per.Gq`
+<!-- lean: Formalism.Per.Fl -->
+**Definition (Tilt).** Let \(\mathbf F_l=O_l^\flat\) be the tilt of \(O_l\) with respect to \(l\), a perfect ring of characteristic \(l\).
 
-For an explicit natural number $p$ with an implicit proof that $p$ is prime, this is an abbreviation for the type of $\mathbb Q_p$-algebra automorphisms of `PadicAlgCl p`:
+<!-- lean: Formalism.Per.Ainf -->
+**Definition (\(A_{\inf}\)).** Let \(A_{\inf}=W(\mathbf F_l)\) be the ring of \(l\)-typical Witt vectors over the tilt \(\mathbf F_l\).
 
-$$
-\operatorname{PadicAlgCl}(p)\simeq_{\mathbb Q_p}\operatorname{PadicAlgCl}(p).
-$$
+<!-- lean: Formalism.Per.θ -->
+**Definition (Fontaine theta map).** Let \(\theta_A:A_{\inf}\to O_l\) be the Fontaine theta map: on a Teichmüller lift \([x]\) of \(x\in \mathbf F_l\) it sends \([x]\) to the corresponding lift in \(O_l\), and it is extended by the Witt-vector ring operations.
 
-## D4. `Formalism.Per.OC`
+<!-- lean: Formalism.Per.φA -->
+**Definition (Frobenius on \(A_{\inf}\)).** Let \(\varphi_A:A_{\inf}\to A_{\inf}\) be the Witt-vector Frobenius endomorphism.
 
-For an explicit natural number $p$ with an implicit proof that $p$ is prime, this is an abbreviation for the carrier type of the valuation subring `PadicComplexInt p`.
+<!-- lean: Formalism.Per.zA -->
+**Definition (Embedding of \(\mathbb Z_l\) into \(A_{\inf}\)).** Let \(z_A:\mathbb Z_l\to A_{\inf}\) be the canonical unital ring homomorphism from the \(l\)-adic integers into \(A_{\inf}\).
 
-## D5. `Formalism.Per.σC`
+<!-- lean: Formalism.Per.AinfP -->
+**Definition (Localized \(A_{\inf}\)).** Let \(A_{\mathrm{loc}}=A_{\inf}[1/l]\) be the localization of \(A_{\inf}\) obtained by inverting \(l\).
 
-For an implicit prime $p$ and an explicit element $g$ of $Gq(p)$, this defines a ring endomorphism
+<!-- lean: Formalism.Per.instCommRingAinfP -->
+**Instance.** The ring \(A_{\mathrm{loc}}\) is a commutative ring.
 
-$$
-\mathbb C_p\longrightarrow \mathbb C_p.
-$$
+<!-- lean: Formalism.Per.instAlgebraAinfAinfP -->
+**Instance.** The ring \(A_{\mathrm{loc}}\) is an \(A_{\inf}\)-algebra under the localization map.
 
-It is the ring homomorphism induced by the action of $g$ on $\mathbb C_p$.
+<!-- lean: Formalism.Per.instAwayAinfCastAinfP -->
+**Proposition (Localization property).** The \(A_{\inf}\)-algebra \(A_{\mathrm{loc}}\) is the localization of \(A_{\inf}\) away from \(l\). Thus every element of \(A_{\mathrm{loc}}\) has the form \(a/l^n\) with \(a\in A_{\inf}\), and \(l\) is invertible in \(A_{\mathrm{loc}}\). This follows directly from the definition of \(A_{\mathrm{loc}}\) as the localization \(A_{\inf}[1/l]\).
 
-## D6. `Formalism.Per.σO`
+<!-- lean: Formalism.Per.zP -->
+**Definition (Embedding of \(\mathbb Z_l\) into \(A_{\mathrm{loc}}\)).** Let \(z_P:\mathbb Z_l\to A_{\mathrm{loc}}\) be the composite of \(z_A:\mathbb Z_l\to A_{\inf}\) with the localization map \(A_{\inf}\to A_{\mathrm{loc}}\).
 
-For an implicit prime $p$ and an explicit element $g$ of $Gq(p)$, this defines a ring endomorphism
+<!-- lean: Formalism.Per.toC -->
+**Definition (Identification \(O_l[1/l]\cong C_l\)).** Let \(\iota_C:O_l[1/l]\to C_l\) be the canonical \(O_l\)-algebra isomorphism obtained by localizing \(O_l\) away from \(l\).
 
-$$
-O_p\longrightarrow O_p.
-$$
+<!-- lean: Formalism.Per.θP -->
+**Definition (Theta map on \(A_{\mathrm{loc}}\)).** Let \(\theta_P:A_{\mathrm{loc}}\to C_l\) be the composite of the localization of \(\theta_A\) to a map \(A_{\mathrm{loc}}\to O_l[1/l]\) with the identification \(\iota_C:O_l[1/l]\to C_l\).
 
-It is the ring homomorphism induced by the action of $g$ on $O_p$.
+<!-- lean: Formalism.Per.kerP -->
+**Definition (Theta kernel).** Let \(K=\ker(\theta_P)\subset A_{\mathrm{loc}}\) be the kernel of the localized theta map.
 
-## D7. `Formalism.Per.instFactNotIsUnitOCCast`
+<!-- lean: Formalism.Per.BdRp -->
+**Definition (\(B_{\mathrm{dR}}^+\)).** Let \(B_{\mathrm{dR}}^+=\varprojlim_n A_{\mathrm{loc}}/K^n\) be the \(K\)-adic completion of \(A_{\mathrm{loc}}\).
 
-This is a scoped instance. For an explicit prime $l$, it states the fact that the natural number $l$, viewed as an element of $O_l$, is not a unit. It is obtained by typeclass inference from the imported instance for valuation subrings, using the unit-ball instance for `PadicComplexInt l` and the imported norm fact that $\|l\|<1$ in $\mathbb C_l$.
+<!-- lean: Formalism.Per.instCommRingBdRp -->
+**Instance.** The ring \(B_{\mathrm{dR}}^+\) is a commutative ring.
 
-## D8. `Formalism.Per.instIsAdicCompleteOCSpanSingletonSetCast`
+<!-- lean: Formalism.Per.instAlgebraAinfPBdRp -->
+**Instance.** The ring \(B_{\mathrm{dR}}^+\) is an \(A_{\mathrm{loc}}\)-algebra via the completion map.
 
-This is a scoped instance. For an explicit prime $l$, it states that $O_l$ is adically complete for the ideal generated by the element $l\in O_l$. It is obtained by typeclass inference from the imported adic-completeness instance for valuation subrings, using the unit-ball instance for `PadicComplexInt l`, completeness of $\mathbb C_l$, and the imported norm fact that $\|l\|<1$ in $\mathbb C_l$.
+<!-- lean: Formalism.Per.ev -->
+**Definition (Evaluation maps).** For each \(n\ge 0\), let \(\operatorname{ev}_n:B_{\mathrm{dR}}^+\to A_{\mathrm{loc}}/K^n\) be the canonical projection from the inverse limit onto the \(n\)-th quotient.
 
-## D9. `Formalism.Per.Fl`
+<!-- lean: Formalism.Per.θD -->
+**Definition (Theta map on \(B_{\mathrm{dR}}^+\)).** Let \(\theta_+:B_{\mathrm{dR}}^+\to C_l\) be the map induced by \(\theta_P\), using that \(K=\ker(\theta_P)\). Equivalently, it is the composition \(B_{\mathrm{dR}}^+\to A_{\mathrm{loc}}/K\xrightarrow{\theta_P}C_l\).
 
-For an explicit prime $l$, this is an abbreviation for the type `Reformulated.AutPerF.Tilt l (OC l)`. It is the type denoted $F_l$ above.
+<!-- lean: Formalism.Per.FilP -->
+**Definition (Filtration ideals on \(B_{\mathrm{dR}}^+\)).** For \(n\ge 0\), let \(\operatorname{Fil}_n(B_{\mathrm{dR}}^+)=(\ker\theta_+)^n\), an ideal of \(B_{\mathrm{dR}}^+\).
 
-## D10. `Formalism.Per.Ainf`
+<!-- lean: Formalism.Per.BdR -->
+**Definition (\(B_{\mathrm{dR}}\)).** Let \(B_{\mathrm{dR}}\) be the fraction ring of \(B_{\mathrm{dR}}^+\).
 
-For an explicit prime $l$, this is an abbreviation for the imported type `Reformulated.AutPerF.Ainf l (OC l)`. It is the type denoted $A_l$ above.
+<!-- lean: Formalism.Per.instCommRingBdR -->
+**Instance.** The ring \(B_{\mathrm{dR}}\) is a commutative ring.
 
-## D11. `Formalism.Per.θ`
+<!-- lean: Formalism.Per.instAlgebraBdRpBdR -->
+**Instance.** The ring \(B_{\mathrm{dR}}\) is a \(B_{\mathrm{dR}}^+\)-algebra under the localization map.
 
-For an explicit prime $l$, this is an abbreviation for a ring homomorphism
+<!-- lean: Formalism.Per.instIsFractionRingBdR -->
+**Proposition (Fraction-ring property).** The ring \(B_{\mathrm{dR}}\) is the fraction ring of \(B_{\mathrm{dR}}^+\). Thus every element of \(B_{\mathrm{dR}}\) is a quotient of elements of \(B_{\mathrm{dR}}^+\), and every non-zero-divisor of \(B_{\mathrm{dR}}^+\) becomes a unit in \(B_{\mathrm{dR}}\). This follows directly from the definition of \(B_{\mathrm{dR}}\) as the ring of fractions of \(B_{\mathrm{dR}}^+\).
 
-$$
-A_l\longrightarrow O_l.
-$$
+<!-- lean: Formalism.Per.pD -->
+**Definition (Map \(A_{\mathrm{loc}}\to B_{\mathrm{dR}}\)).** Let \(\rho_D:A_{\mathrm{loc}}\to B_{\mathrm{dR}}\) be the composite \(A_{\mathrm{loc}}\to B_{\mathrm{dR}}^+\to B_{\mathrm{dR}}\).
 
-It is defined to be the Fontaine theta map `WittVector.fontaineTheta` for the ring $O_l$ and prime $l$.
+<!-- lean: Formalism.Per.zD -->
+**Definition (Embedding of \(\mathbb Z_l\) into \(B_{\mathrm{dR}}\)).** Let \(z_D:\mathbb Z_l\to B_{\mathrm{dR}}\) be the composite \(\rho_D\circ z_P\).
 
-## D12. `Formalism.Per.φA`
-
-For an explicit prime $l$, this defines a ring endomorphism
-
-$$
-A_l\longrightarrow A_l.
-$$
-
-It is the imported Frobenius endomorphism `Reformulated.AutPerF.Ainf.frob` specialized to $l$ and $O_l$.
-
-## D13. `Formalism.Per.zA`
-
-For an explicit prime $l$, this defines a ring homomorphism
-
-$$
-\mathbb Z_l\longrightarrow A_l.
-$$
-
-It is the imported map `Reformulated.AutPerF.Ainf.ofPadicInt` specialized to $l$ and $O_l$.
-
-## D14. `Formalism.Per.AinfP`
-
-For an explicit prime $l$, this defines the type
-
-$$
-P_l=\operatorname{AinfInv}(l,O_l),
-$$
-
-i.e. the imported `Reformulated.AutPerF.AinfInv l (OC l)`.
-
-## D15. `Formalism.Per.instCommRingAinfP`
-
-For an explicit prime $l$, this is a commutative-ring instance on $P_l$. It is obtained by transporting the imported commutative-ring instance on `Reformulated.AutPerF.AinfInv l (OC l)` along the definitional equality of D14.
-
-## D16. `Formalism.Per.instAlgebraAinfAinfP`
-
-For an explicit prime $l$, this is an algebra structure of $A_l$ on $P_l$. It is obtained by transporting the imported algebra structure of $A_l$ on `Reformulated.AutPerF.AinfInv l (OC l)` along the definitional equalities of D10 and D14.
-
-## D17. `Formalism.Per.instAwayAinfCastAinfP`
-
-For an explicit prime $l$, this states that $P_l$ is the localization of $A_l$ away from the element $l\in A_l$. It is obtained by transporting the corresponding imported localization instance along the definitional equalities of D10 and D14.
-
-## D18. `Formalism.Per.zP`
-
-For an explicit prime $l$, this defines a ring homomorphism
-
-$$
-\mathbb Z_l\longrightarrow P_l.
-$$
-
-It is defined to be the imported map `UpperTheory.Ring.Comp.zP` at $l$.
-
-## D19. `Formalism.Per.toC`
-
-For an explicit prime $l$, this defines a ring homomorphism
-
-$$
-\operatorname{Localization.Away}(l\in O_l)\longrightarrow \mathbb C_l.
-$$
-
-It is the underlying ring homomorphism of the algebra equivalence `Reformulated.AutPerF.IsUnitBall.awayEquiv` for the valuation subring `PadicComplexInt l` and the prime $l$.
-
-## D20. `Formalism.Per.θP`
-
-For an explicit prime $l$, this defines a ring homomorphism
-
-$$
-P_l\longrightarrow \mathbb C_l.
-$$
-
-It is defined to be the imported map `UpperTheory.Ring.Comp.θP` at $l$.
-
-## D21. `Formalism.Per.kerP`
-
-For an explicit prime $l$, this defines an ideal of $P_l$. It is the imported ideal `Reformulated.AutPerF.AinfInv.kerTheta` specialized to $l$ and $O_l$.
-
-## D22. `Formalism.Per.BdRp`
-
-For an explicit prime $l$, this defines the type
-
-$$
-B^+_l=\operatorname{BdRPlus}(l,O_l),
-$$
-
-i.e. the imported `Reformulated.AutPerF.BdRPlus l (OC l)`.
-
-## D23. `Formalism.Per.instCommRingBdRp`
-
-For an explicit prime $l$, this is a commutative-ring instance on $B^+_l$. It is obtained by transporting the imported commutative-ring instance on `Reformulated.AutPerF.BdRPlus l (OC l)` along the definitional equality of D22.
-
-## D24. `Formalism.Per.instAlgebraAinfPBdRp`
-
-For an explicit prime $l$, this is an algebra structure of $P_l$ on $B^+_l$. It is obtained by transporting the imported algebra structure of `Reformulated.AutPerF.AinfInv l (OC l)` on `Reformulated.AutPerF.BdRPlus l (OC l)` along the definitional equalities of D14 and D22.
-
-## D25. `Formalism.Per.ev`
-
-For an explicit prime $l$ and an explicit natural number $n$, this defines a ring homomorphism
-
-$$
-B^+_l\longrightarrow P_l/(\ker P_l)^n.
-$$
-
-It is the imported evaluation map `Reformulated.AutPerF.BdRPlus.eval` specialized to $l$, $O_l$, and $n$.
-
-## D26. `Formalism.Per.FilP`
-
-For an explicit prime $l$ and an explicit natural number $n$, this defines an ideal of $B^+_l$. It is the imported filtration ideal `Reformulated.AutPerF.BdRPlus.fil` specialized to $l$, $O_l$, and $n$.
-
-## D27. `Formalism.Per.θD`
-
-For an explicit prime $l$, this defines a ring homomorphism
-
-$$
-B^+_l\longrightarrow \mathbb C_l.
-$$
-
-It is the imported map `Reformulated.AutPerF.BdRPlus.thetaC` specialized to $l$ and `PadicComplexInt l`.
-
-## D28. `Formalism.Per.BdR`
-
-For an explicit prime $l$, this defines the type
-
-$$
-B_l=\operatorname{BdR}(l,O_l),
-$$
-
-i.e. the imported `Reformulated.AutPerF.BdR l (OC l)`.
-
-## D29. `Formalism.Per.instCommRingBdR`
-
-For an explicit prime $l$, this is a commutative-ring instance on $B_l$. It is obtained by transporting the imported commutative-ring instance on `Reformulated.AutPerF.BdR l (OC l)` along the definitional equality of D28.
-
-## D30. `Formalism.Per.instAlgebraBdRpBdR`
-
-For an explicit prime $l$, this is an algebra structure of $B^+_l$ on $B_l$. It is obtained by transporting the imported algebra structure of `Reformulated.AutPerF.BdRPlus l (OC l)` on `Reformulated.AutPerF.BdR l (OC l)` along the definitional equalities of D22 and D28.
-
-## D31. `Formalism.Per.instIsFractionRingBdR`
-
-For an explicit prime $l$, this states that $B_l$ is the fraction ring of $B^+_l$. It is obtained by transporting the imported fraction-ring instance along the definitional equalities of D22 and D28.
-
-## D32. `Formalism.Per.pD`
-
-For an explicit prime $l$, this defines a ring homomorphism
-
-$$
-P_l\longrightarrow B_l.
-$$
-
-It is defined to be the imported map `UpperTheory.Ring.Comp.pD` at $l$.
-
-## D33. `Formalism.Per.zD`
-
-For an explicit prime $l$, this defines a ring homomorphism
-
-$$
-\mathbb Z_l\longrightarrow B_l.
-$$
-
-It is defined to be the imported map `UpperTheory.Ring.Comp.zD` at $l$.
-
-## D34. `Formalism.Per.FilD`
-
-For an explicit prime $l$ and an explicit integer $a$, this defines a submodule of $B_l$ over $B^+_l$. It is the imported filtration `Reformulated.AutPerF.BdR.fil` specialized to $l$, $O_l$, and $a$.
-
-## D35. `Formalism.Per.Acris0`
-
-For an explicit prime $l$, this defines a subalgebra of $P_l$ over $A_l$. It is the imported subalgebra `Reformulated.AutPerF.acrisZero` specialized to $l$ and $O_l$.
-
-## D36. `Formalism.Per.Acris`
-
-For an explicit prime $l$, this defines the type
-
-$$
-A_{c,l}=\operatorname{Acris}(l,O_l),
-$$
-
-i.e. the imported `Reformulated.AutPerF.Acris l (OC l)`.
-
-## D37. `Formalism.Per.instCommRingAcris`
-
-For an explicit prime $l$, this is a commutative-ring instance on $A_{c,l}$. It is obtained by transporting the imported commutative-ring instance on `Reformulated.AutPerF.Acris l (OC l)` along the definitional equality of D36.
-
-## D38. `Formalism.Per.instAlgebraAcris0Acris`
-
-For an explicit prime $l$, this is an algebra structure of the carrier of $Acris0(l)$ on $A_{c,l}$. It is obtained by transporting the imported algebra structure of `Reformulated.AutPerF.AcrisZero l (OC l)` on `Reformulated.AutPerF.Acris l (OC l)` along the definitional equalities of D35 and D36.
-
-## D39. `Formalism.Per.instAlgebraAinfAcris`
-
-For an explicit prime $l$, this is an algebra structure of $A_l$ on $A_{c,l}$. It is obtained by transporting the imported algebra structure of $A_l$ on `Reformulated.AutPerF.Acris l (OC l)` along the definitional equalities of D10 and D36.
-
-## D40. `Formalism.Per.Bcris`
-
-For an explicit prime $l$, this defines the type
-
-$$
-B_{c,l}=\operatorname{Bcris}(l,O_l),
-$$
-
-i.e. the imported `Reformulated.AutPerF.Bcris l (OC l)`.
-
-## D41. `Formalism.Per.instCommRingBcris`
-
-For an explicit prime $l$, this is a commutative-ring instance on $B_{c,l}$. It is obtained by transporting the imported commutative-ring instance on `Reformulated.AutPerF.Bcris l (OC l)` along the definitional equality of D40.
-
-## D42. `Formalism.Per.instAlgebraAcrisBcris`
-
-For an explicit prime $l$, this is an algebra structure of $A_{c,l}$ on $B_{c,l}$. It is obtained by transporting the imported algebra structure of `Reformulated.AutPerF.Acris l (OC l)` on `Reformulated.AutPerF.Bcris l (OC l)` along the definitional equalities of D36 and D40.
-
-## D43. `Formalism.Per.aB`
-
-For an explicit prime $l$, this defines a ring homomorphism
-
-$$
-A_l\longrightarrow B_{c,l}.
-$$
-
-It is defined to be the imported map `UpperTheory.Ring.Comp.aB` at $l$.
-
-## D44. `Formalism.Per.a0B`
-
-For an explicit prime $l$, this defines a ring homomorphism
-
-$$
-\operatorname{Acris0}(l)\longrightarrow B_{c,l}.
-$$
-
-It is defined to be the imported map `UpperTheory.Ring.Comp.a0B` at $l$.
-
-## D45. `Formalism.Per.zB`
-
-For an explicit prime $l$, this defines a ring homomorphism
-
-$$
-\mathbb Z_l\longrightarrow B_{c,l}.
-$$
-
-It is defined to be the imported map `UpperTheory.Ring.Comp.zB` at $l$.
-
-## D46. `Formalism.Per.φB`
-
-For an explicit prime $l$, this defines a ring endomorphism
-
-$$
-B_{c,l}\longrightarrow B_{c,l}.
-$$
-
-It is the imported Frobenius endomorphism `Reformulated.AutPerF.Bcris.frob` specialized to $l$ and $O_l$.
-
-## D47. `Formalism.Per.IsCrisDR`
-
-For an explicit prime $l$ and an explicit ring homomorphism $f:B_{c,l}\to B_l$, this is a structure in `Prop` with the following two fields, in order.
-
-- `on0`: for every element $a$ of the subalgebra $Acris0(l)$,
-  
-
-$$
-f(a0B_l(a)) = pD_l(a),
-$$
-
-  where $a0B_l$ is D44, $pD_l$ is D32, and on the right $a$ is viewed as an element of $P_l$.
-
-- `bdd`: for every natural number $n$, there exists a natural number $N$ such that for every $x\in A_{c,l}$, there exist $y\in B^+_l$ and $a\in A_l$ satisfying
-  
-
-$$
-f(\operatorname{algebraMap}_{A_{c,l}\to B_{c,l}}(x))
-  =
-  \operatorname{algebraMap}_{B^+_l\to B_l}(y)
-$$
-
-  and
-  
-
-$$
-\operatorname{ev}_{l,n}\big((l\in B^+_l)^N\cdot y\big)
-  =
-  \operatorname{class}\big(\operatorname{algebraMap}_{A_l\to P_l}(a)\big)
-  \quad\text{in } P_l/(\ker P_l)^n.
-$$
-
-  Here $\operatorname{ev}_{l,n}$ is D25.
-
-## D48. `Formalism.Per.tm`
-
-For an implicit prime $l$ and an explicit element $x\in F_l$, this is an abbreviation for an element of $A_l$, namely the Teichmüller lift of $x$. It is defined as the Teichmüller map `WittVector.teichmuller` applied to $x$.
-
-## D49. `Formalism.Per.σF`
-
-For an implicit prime $l$ and an explicit element $g\in Gq(l)$, this defines a ring homomorphism
-
-$$
-F_l\longrightarrow F_l.
-$$
-
-It is defined to be the imported `Reformulated.AutPerF.Tilt.map` along the map $σO(g)$ from D6.
-
-## D50. `Formalism.Per.σA`
-
-For an implicit prime $l$ and an explicit element $g\in Gq(l)$, this defines a ring homomorphism
-
-$$
-A_l\longrightarrow A_l.
-$$
-
-It is defined to be the imported `Reformulated.AutPerF.Ainf.map` along $σO(g)$.
-
-## D51. `Formalism.Per.extP`
-
-For an implicit prime $l$ and an explicit ring endomorphism $f:A_l\to A_l$, this defines a ring homomorphism
-
-$$
-P_l\longrightarrow P_l.
-$$
-
-It is defined to be the imported extension map `Reformulated.AutPerF.AinfInv.extend` applied to $f$.
-
-## D52. `Formalism.Per.σDp`
-
-For an implicit prime $l$ and an explicit element $g\in Gq(l)$, this defines a ring homomorphism
-
-$$
-B^+_l\longrightarrow B^+_l.
-$$
-
-It is defined to be the imported `Reformulated.AutPerF.BdRPlus.map` along $σO(g)$.
-
-## D53. `Formalism.Per.σD`
-
-For an implicit prime $l$ and an explicit element $g\in Gq(l)$, this defines a ring homomorphism
-
-$$
-B_l\longrightarrow B_l.
-$$
-
-It is defined to be the imported map `UpperTheory.Ring.Comp.σD` at $g$.
-
-## D54. `Formalism.Per.σB`
-
-For an implicit prime $l$ and an explicit element $g\in Gq(l)$, this defines a ring homomorphism
-
-$$
-B_{c,l}\longrightarrow B_{c,l}.
-$$
-
-It is defined to be the imported `Reformulated.AutPerF.Bcris.map` along $σO(g)$, using the injectivity of the action of $g$ on $O_l$.
-
-## D55. `Formalism.Per.IsLog`
-
-For an explicit prime $l$, an explicit element $e\in F_l$, and an explicit element $y\in B^+_l$, this defines a proposition. It holds exactly when there exists a proof $h$ of
-
-$$
-\theta^+_l\big(\operatorname{algebraMap}_{A_l\to B^+_l}(\operatorname{tm}(e))\big)=1
-$$
-
-such that
-
-$$
-y=\operatorname{log}_{B^+_l}\big(\operatorname{algebraMap}_{A_l\to B^+_l}(\operatorname{tm}(e)),h\big).
-$$
-
-Here $\theta^+_l$ is the imported map `Reformulated.AutPerF.BdRPlus.theta` at $l$ and $O_l$, and $\operatorname{log}_{B^+_l}$ is the imported logarithmic map `Reformulated.AutPerF.BdRPlus.log`.
+<!-- lean: Formalism.Per.FilD -->
+**Definition (Integer-indexed filtration on \(B_{\mathrm{dR}}\)).** For \(n\in\mathbb N\), let \(\operatorname{Fil}_D^{\mathrm{nat}}(n)\) be the image of \(\operatorname{Fil}_n(B_{\mathrm{dR}}^+)\) under the localization map \(B_{\mathrm{dR}}^+\to B_{\mathrm{dR}}\), regarded as a \(B_{\mathrm{dR}}^+\)-submodule of \(B_{\mathrm{dR}}\). For \(a\in\mathbb Z\), define the \(B_{\mathrm{dR}}^+\)-submodule \(\operatorname{Fil}_D(a)\subseteq B_{\mathrm{dR}}\) as the colon submodule
+\[
+\operatorname{Fil}_D(a)
+=\bigl\{x\in B_{\mathrm{dR}}:x\cdot\operatorname{Fil}_D^{\mathrm{nat}}(\max(-a,0))\subseteq\operatorname{Fil}_D^{\mathrm{nat}}(\max(a,0))\bigr\}.
+\]
+
+<!-- lean: Formalism.Per.Acris0 -->
+**Definition (\(A_{\mathrm{cris}}^0\)).** Let \(A_{\mathrm{cris}}^0\) be the \(A_{\inf}\)-subalgebra of \(A_{\mathrm{loc}}\) generated by all divided powers \(\gamma_n(x)=x^n/n!\) (formed inside \(A_{\mathrm{loc}}\) from the image of \(x\)) with \(n\ge 0\), \(x\in A_{\inf}\), and \(\theta_A(x)=0\).
+
+<!-- lean: Formalism.Per.Acris -->
+**Definition (\(A_{\mathrm{cris}}\)).** Let \(A_{\mathrm{cris}}\) be the \(l\)-adic completion of \(A_{\mathrm{cris}}^0\) with respect to the ideal generated by \(l\).
+
+<!-- lean: Formalism.Per.instCommRingAcris -->
+**Instance.** The ring \(A_{\mathrm{cris}}\) is a commutative ring.
+
+<!-- lean: Formalism.Per.instAlgebraAcris0Acris -->
+**Instance.** The ring \(A_{\mathrm{cris}}\) is an \(A_{\mathrm{cris}}^0\)-algebra via the completion map.
+
+<!-- lean: Formalism.Per.instAlgebraAinfAcris -->
+**Instance.** The ring \(A_{\mathrm{cris}}\) is an \(A_{\inf}\)-algebra via \(A_{\inf}\to A_{\mathrm{cris}}^0\to A_{\mathrm{cris}}\).
+
+<!-- lean: Formalism.Per.Bcris -->
+**Definition (\(B_{\mathrm{cris}}\)).** Let \(B_{\mathrm{cris}}^+=A_{\mathrm{cris}}[1/l]\) be the localization of \(A_{\mathrm{cris}}\) away from \(l\), and let its multiplicative monoid of periods be the submonoid of \(B_{\mathrm{cris}}^+\) generated by the images of the crystalline logarithms \(\log([\varepsilon])\in A_{\mathrm{cris}}\) of Teichmüller lifts of primitive elements \(\varepsilon\) of the \(l\)-adic Tate module of \(O_l\) (elements whose \(l\)-th root in \(\mathbf F_l\) untilts to a value other than \(1\)). Then \(B_{\mathrm{cris}}\) is the localization of \(B_{\mathrm{cris}}^+\) at this multiplicative monoid of periods.
+
+<!-- lean: Formalism.Per.instCommRingBcris -->
+**Instance.** The ring \(B_{\mathrm{cris}}\) is a commutative ring.
+
+<!-- lean: Formalism.Per.instAlgebraAcrisBcris -->
+**Instance.** The ring \(B_{\mathrm{cris}}\) is an \(A_{\mathrm{cris}}\)-algebra.
+
+<!-- lean: Formalism.Per.aB -->
+**Definition (Map \(A_{\inf}\to B_{\mathrm{cris}}\)).** Let \(a_B:A_{\inf}\to B_{\mathrm{cris}}\) be the composite \(A_{\inf}\to A_{\mathrm{cris}}\to B_{\mathrm{cris}}\).
+
+<!-- lean: Formalism.Per.a0B -->
+**Definition (Map \(A_{\mathrm{cris}}^0\to B_{\mathrm{cris}}\)).** Let \(a_0:A_{\mathrm{cris}}^0\to B_{\mathrm{cris}}\) be the composite \(A_{\mathrm{cris}}^0\to A_{\mathrm{cris}}\to B_{\mathrm{cris}}\).
+
+<!-- lean: Formalism.Per.zB -->
+**Definition (Embedding of \(\mathbb Z_l\) into \(B_{\mathrm{cris}}\)).** Let \(z_B:\mathbb Z_l\to B_{\mathrm{cris}}\) be the composite of the canonical map \(\mathbb Z_l\to A_{\mathrm{cris}}\) with \(A_{\mathrm{cris}}\to B_{\mathrm{cris}}\).
+
+<!-- lean: Formalism.Per.φB -->
+**Definition (Frobenius on \(B_{\mathrm{cris}}\)).** Let \(\varphi_B:B_{\mathrm{cris}}\to B_{\mathrm{cris}}\) be the Frobenius endomorphism induced by the Frobenius on \(A_{\mathrm{cris}}\) and the period localization.
+
+<!-- lean: Formalism.Per.IsCrisDR -->
+**Definition (Crystalline de Rham comparison predicate).** Let \(\lambda:B_{\mathrm{cris}}\to B_{\mathrm{dR}}\) be a ring homomorphism. Let \(\alpha_A:A_{\inf}\to A_{\mathrm{loc}}\), \(\beta_C:A_{\mathrm{cris}}\to B_{\mathrm{cris}}\), and \(\iota_B:B_{\mathrm{dR}}^+\to B_{\mathrm{dR}}\) be the structure maps, and let \(q_n:A_{\mathrm{loc}}\to A_{\mathrm{loc}}/K^n\) be the quotient map. Then \(\lambda\) is crystalline de Rham if the following two conditions hold.
+
+1. For every \(a\in A_{\mathrm{cris}}^0\), viewed in \(A_{\mathrm{loc}}\), one has
+   \[
+   \lambda(a_0(a))=\rho_D(a).
+   \]
+
+2. For every \(n\in\mathbb N\), there exists \(N\in\mathbb N\) such that for every \(x\in A_{\mathrm{cris}}\), there exist \(y\in B_{\mathrm{dR}}^+\) and \(a\in A_{\inf}\) satisfying
+   \[
+   \lambda(\beta_C(x))=\iota_B(y)
+   \]
+   and
+   \[
+   \operatorname{ev}_n(l^N y)=q_n(\alpha_A(a)).
+   \]
+
+<!-- lean: Formalism.Per.IsCrisDR.on0 -->
+**Lemma (First projection of the predicate).** If \(\lambda:B_{\mathrm{cris}}\to B_{\mathrm{dR}}\) is crystalline de Rham, then for every \(a\in A_{\mathrm{cris}}^0\), one has \(\lambda(a_0(a))=\rho_D(a)\), where \(a\) is viewed in \(A_{\mathrm{loc}}\). This is immediate as the first defining field of the crystalline de Rham comparison predicate.
+
+<!-- lean: Formalism.Per.IsCrisDR.bdd -->
+**Lemma (Second projection of the predicate).** If \(\lambda:B_{\mathrm{cris}}\to B_{\mathrm{dR}}\) is crystalline de Rham, then for every \(n\in\mathbb N\) there exists \(N\in\mathbb N\) such that for every \(x\in A_{\mathrm{cris}}\) there exist \(y\in B_{\mathrm{dR}}^+\) and \(a\in A_{\inf}\) with
+\[
+\lambda(\beta_C(x))=\iota_B(y)
+\]
+and
+\[
+\operatorname{ev}_n(l^N y)=q_n(\alpha_A(a)).
+\]
+This is immediate as the second defining field of the crystalline de Rham comparison predicate.
+
+<!-- lean: Formalism.Per.tm -->
+**Definition (Teichmüller lift from the tilt).** Let \([\,\cdot\,]:\mathbf F_l\to A_{\inf}\) be the Teichmüller lift, sending \(e\in\mathbf F_l\) to its Teichmüller representative in \(A_{\inf}=W(\mathbf F_l)\).
+
+<!-- lean: Formalism.Per.σF -->
+**Definition (Galois action on the tilt).** For \(g\in G_l\), let \(\sigma_F(g):\mathbf F_l\to\mathbf F_l\) be the ring endomorphism induced by functoriality of the tilt from \(\sigma_O(g)\).
+
+<!-- lean: Formalism.Per.σA -->
+**Definition (Galois action on \(A_{\inf}\)).** For \(g\in G_l\), let \(\sigma_A(g):A_{\inf}\to A_{\inf}\) be the ring endomorphism induced by functoriality of Witt vectors from \(\sigma_O(g)\).
+
+<!-- lean: Formalism.Per.extP -->
+**Definition (Extension to \(A_{\mathrm{loc}}\)).** For any unital ring endomorphism \(\alpha:A_{\inf}\to A_{\inf}\), let \(\operatorname{ext}_P(\alpha):A_{\mathrm{loc}}\to A_{\mathrm{loc}}\) be its unique extension to the localization away from \(l\). Since \(\alpha\) fixes the integer \(l\), it is given by \(\operatorname{ext}_P(\alpha)(a/l^n)=\alpha(a)/l^n\).
+
+<!-- lean: Formalism.Per.σDp -->
+**Definition (Galois action on \(B_{\mathrm{dR}}^+\)).** For \(g\in G_l\), let \(\sigma_{D^+}(g):B_{\mathrm{dR}}^+\to B_{\mathrm{dR}}^+\) be the ring endomorphism induced by functoriality of the plus de Rham construction from \(\sigma_O(g)\).
+
+<!-- lean: Formalism.Per.σD -->
+**Definition (Galois action on \(B_{\mathrm{dR}}\)).** For \(g\in G_l\), let \(\sigma_D(g):B_{\mathrm{dR}}\to B_{\mathrm{dR}}\) be the ring endomorphism obtained by extending \(\sigma_{D^+}(g):B_{\mathrm{dR}}^+\to B_{\mathrm{dR}}^+\) to the fraction ring \(B_{\mathrm{dR}}\).
+
+<!-- lean: Formalism.Per.σB -->
+**Definition (Galois action on \(B_{\mathrm{cris}}\)).** For \(g\in G_l\), let \(\sigma_B(g):B_{\mathrm{cris}}\to B_{\mathrm{cris}}\) be the ring endomorphism induced by \(\sigma_O(g)\); it uses the injectivity of the automorphism \(g\) on \(O_l\).
+
+<!-- lean: Formalism.Per.IsLog -->
+**Definition (Logarithm condition).** For an element \(u\in B_{\mathrm{dR}}^+\) with \(\theta_+(u)=1\), its \(K\)-adic logarithm \(\log(u)\in B_{\mathrm{dR}}^+=\varprojlim_n A_{\mathrm{loc}}/K^n\) is the unique element whose \(n\)-th evaluation satisfies
+\[
+\operatorname{ev}_n(\log(u))
+=\sum_{k=1}^{n-1}\frac{(-1)^{k-1}}{k}\,\operatorname{ev}_n(u-1)^k
+\in A_{\mathrm{loc}}/K^n
+\]
+for every \(n\in\mathbb N\). For \(e\in\mathbf F_l\) and \(w\in B_{\mathrm{dR}}^+\), the predicate \(\operatorname{IsLog}(e,w)\) holds if there exists a proof that the image \(u\) of the Teichmüller lift \([e]\) in \(B_{\mathrm{dR}}^+\) satisfies \(\theta_+(u)=1\), and \(w=\log(u)\).

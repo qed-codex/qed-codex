@@ -1,415 +1,380 @@
 ---
 module: "src/Formalism/HarderNarasimhan/HarderNarasimhanProofs/SlopeIneqMean.lean"
-declarations: ["Formalism.HN.slopeIneqMean_of", "Formalism.HN.slope_inequality_mean"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "32584f366bd303f06fdecb3a7e85c125524daed978da8154ee2cde0b4e9c6cfa", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 10, "undecided": 8, "verified": 2, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is contained in a `noncomputable` section. It opens the namespaces `Module` and `NumberField`, and works inside the namespace `Formalism.HN`. Declarations D1–D8 are additionally in the subnamespace `Formalism.HN.PlaceOperatorNorms`; D9–D10 are in `Formalism.HN`.
+The main result of this module is the unconditional mean slope inequality for totally complex number fields: the proposition \(\operatorname{SlopeIneqMean}\) holds. The central idea is to prove the conditional implication “twisting invariance + place-lattice structure + abstract slope inequality \(\Longrightarrow\) mean slope inequality,” and then supply the three inputs from previously established parts of the development. The module also contains local lemmas identifying the realization of a Hermitian lattice with its complex place coordinates and controlling the resulting place-wise operator norms.
 
-In the subnamespace `PlaceOperatorNorms`, the ambient variables are types
+Throughout, \(K\) is a number field equipped with a star-ring structure. Let \(\operatorname{Pl}(K)\) be its set of infinite places, and for \(v\in\operatorname{Pl}(K)\) let \(v:K\to\mathbb C\) also denote its representative field embedding \(K\hookrightarrow\mathbb C\). We say \(K\) is totally complex if every infinite place of \(K\) is complex (equivalently, \(K\) has no real embedding). Let \(n_{\mathrm{Pl}}=|\operatorname{Pl}(K)|\). Let \(\mathcal O_K\) be the ring of integers, \(\Delta_K\) its discriminant, and \(d_K=[K:\mathbb Q]\).
 
-$$
-K,\ V,\ \iota,\ W,\ \kappa
-$$
+## 1. Realization and place-wise norms
 
-all lying in `Type` (universe $0$), with typeclass assumptions
+Let \(V\) be a \(K\)-vector space with finite basis \(b=(b_i)_{i\in\iota}\), where \(\iota\) is a finite index set. Let \(X=(X_v)_{v\in\operatorname{Pl}(K)}\) be a family of complex \(\iota\times\iota\) matrices. For \(x=\sum_{i\in\iota}a_i b_i\), define the complex coordinate vector
+\[
+\operatorname{vec}_{b,v}(x)=(v(a_i))_{i\in\iota},
+\]
+and set
+\[
+\xi_{b,X,v}(x)=X_v^{-1}\operatorname{vec}_{b,v}(x),
+\]
+where \(X_v^{-1}\) denotes the matrix inverse operation used in the definition of the coordinate map (the usual inverse when \(X_v\) is invertible).
 
-$$
-[Field\ K],\ [NumberField\ K],\ [StarRing\ K],
-$$
+The realization \(\mathcal R_{b,X}(x)\) is the element of the real Euclidean space on \(\operatorname{Pl}(K)\times\iota\times\{0,1\}\) whose coordinates are
+\[
+\mathcal R_{b,X}(x)(v,i,0)=\Re\bigl(\xi_{b,X,v}(x)_i\bigr),\qquad
+\mathcal R_{b,X}(x)(v,i,1)=\Im\bigl(\xi_{b,X,v}(x)_i\bigr).
+\]
+For a complex vector \(u=(u_j)_{j\in\kappa}\), put
+\[
+\operatorname{cn}(u)=\Bigl(\sum_{j\in\kappa}|u_j|^2\Bigr)^{1/2}.
+\]
+Define the place-wise norm
+\[
+\nu_{b,X,v}(x)=\operatorname{cn}\bigl(\xi_{b,X,v}(x)\bigr).
+\]
+For a \(K\)-linear map \(\phi:V\to W\), with \(W\) having basis \(b'=(b'_j)_{j\in\kappa}\), let \(T\) be the matrix of \(\phi\) relative to \(b,b'\), and let \(T^{(v)}\) be its entrywise image under the embedding \(v\). Define
+\[
+Q_v=(X'_v)^{-1}T^{(v)}X_v.
+\]
+Thus \(Q_v\) acts by first applying \(X_v\), then \(T^{(v)}\), then \((X'_v)^{-1}\). This is a \(\kappa\times\iota\) complex matrix, acting from \(\mathbb C^\iota\) to \(\mathbb C^\kappa\). Let
+\[
+\operatorname{op}_{b,X,b',X',v}(\phi)=\lVert Q_v\rVert_{\mathrm{op}}
+\]
+be the operator norm of the continuous \(\mathbb C\)-linear map \(\mathbb C^\iota\to\mathbb C^\kappa\) given by matrix multiplication by \(Q_v\), where \(\mathbb C^\iota\) and \(\mathbb C^\kappa\) carry their standard Euclidean norms.
 
-$$
-[AddCommGroup\ V],\ [Module\ K\ V],\ [Fintype\ \iota],\ [DecidableEq\ \iota],
-$$
+<!-- lean: Formalism.HN.PlaceOperatorNorms.realize_apply0 -->
+**Lemma 1 (Real part of the realization).** For every \(x\in V\), \(v\in\operatorname{Pl}(K)\), and \(i\in\iota\),
+\[
+\mathcal R_{b,X}(x)(v,i,0)=\Re\bigl(\xi_{b,X,v}(x)_i\bigr).
+\]
 
-$$
-[AddCommGroup\ W],\ [Module\ K\ W],\ [Fintype\ \kappa],\ [DecidableEq\ \kappa].
-$$
+This follows directly from the definition of the realization.
 
-Individual declarations use only the part of these assumptions that actually occurs in their statements; this is recorded below. Here `InfinitePlace K` means `NumberField.InfinitePlace K`, matrices are over $\mathbb C$, `Basis ι K V` is a $K$-basis of $V$, and $\mathfrak o_K$ denotes the ring of integers of $K$. The symbols `realize`, `fcoord`, `normAt`, `cnorm`, and `opNormAt` have the meanings from the reference material. All statements are mathematical propositions; the section is noncomputable.
+<!-- lean: Formalism.HN.PlaceOperatorNorms.realize_apply1 -->
+**Lemma 2 (Imaginary part of the realization).** For every \(x\in V\), \(v\in\operatorname{Pl}(K)\), and \(i\in\iota\),
+\[
+\mathcal R_{b,X}(x)(v,i,1)=\Im\bigl(\xi_{b,X,v}(x)_i\bigr).
+\]
 
-D9 and D10 have no ambient type variables of their own; they are global propositions in `Formalism.HN`.
+Again this follows directly from the definition of the realization.
 
----
-
-## D1. `Formalism.HN.PlaceOperatorNorms.realize_apply0`
-
-Let $K,V,\iota$ satisfy
-
-$$
-[Field\ K],\ [NumberField\ K],\ [StarRing\ K],\ [AddCommGroup\ V],\ [Module\ K\ V],\ [Fintype\ \iota],\ [DecidableEq\ \iota].
-$$
-
-Let $b$ be a $K$-basis of $V$ indexed by $\iota$, let
-
-$$
-X : \operatorname{InfinitePlace}(K)\to \operatorname{Matrix}_{\iota,\iota}(\mathbb C),
-$$
-
-let $x\in V$, let $v$ be an infinite place of $K$, and let $i\in\iota$. Then
-
-$$
-\bigl(\operatorname{realize}(b,X)(x)\bigr)(v,i,0)
+<!-- lean: Formalism.HN.PlaceOperatorNorms.norm_sq_realize -->
+**Lemma 3 (Squared norm of the realization).** For every \(x\in V\),
+\[
+\lVert \mathcal R_{b,X}(x)\rVert^2
 =
-\operatorname{Re}\bigl(\operatorname{fcoord}(b,X,v,x)(i)\bigr).
-$$
+\sum_{v\in\operatorname{Pl}(K)}\nu_{b,X,v}(x)^2.
+\]
 
-Here the left side is the coordinate of the Euclidean-space vector `realize b X x` at the triple $(v,i,0)$, where $0$ is the first element of `Fin 2`.
+Expanding the Euclidean norm over the coordinates \((v,i,0)\) and \((v,i,1)\), and using \(|z|^2=(\Re z)^2+(\Im z)^2\), gives the sum over \(v\) of the squared Euclidean norms of the vectors \(\xi_{b,X,v}(x)\).
 
-The proof unfolds the definitions of `realize` and `realizeRaw`. The map `realize` is the $L^2$-equivalence applied to the raw coordinate map, and `realizeRaw` uses the real part of the complex coordinate when the `Fin 2` coordinate is $0$. Simplification gives the stated equality.
+<!-- lean: Formalism.HN.PlaceOperatorNorms.cnorm_eq -->
+**Lemma 4 (The auxiliary norm is the Euclidean norm).** For every finite index set \(\kappa\) and every \(u\in\mathbb C^\kappa\),
+\[
+\operatorname{cn}(u)=\lVert u\rVert_2,
+\]
+the usual Euclidean norm on the complex coordinate space.
 
----
+This is exactly the definition of \(\operatorname{cn}\).
 
-## D2. `Formalism.HN.PlaceOperatorNorms.realize_apply1`
+<!-- lean: Formalism.HN.PlaceOperatorNorms.fcoord_map -->
+**Lemma 5 (Change of coordinates under a linear map).** Assume that \(X_v\) is invertible for every \(v\in\operatorname{Pl}(K)\). For every \(K\)-linear map \(\phi:V\to W\), every \(v\in\operatorname{Pl}(K)\), and every \(x\in V\),
+\[
+\xi_{b',X',v}(\phi x)=Q_v\,\xi_{b,X,v}(x),
+\]
+where \(Q_v=(X'_v)^{-1}T^{(v)}X_v\).
 
-With the same assumptions and parameters as D1, but with $1$ the second element of `Fin 2`,
+Proof. The coordinates of \(\phi x\) in the basis \(b'\), after applying the embedding \(v\), are obtained by applying the embedded matrix \(T^{(v)}\) to \(\operatorname{vec}_{b,v}(x)\):
+\[
+\operatorname{vec}_{b',v}(\phi x)=T^{(v)}\operatorname{vec}_{b,v}(x).
+\]
+Since \(X_v\) is invertible, \(\operatorname{vec}_{b,v}(x)=X_v\xi_{b,X,v}(x)\). Therefore, starting with \(\xi_{b,X,v}(x)\), first multiply by \(X_v\) to obtain \(\operatorname{vec}_{b,v}(x)\), then apply \(T^{(v)}\) to obtain \(\operatorname{vec}_{b',v}(\phi x)\), and finally multiply by \((X'_v)^{-1}\) to obtain \(\xi_{b',X',v}(\phi x)\). Thus
+\[
+\xi_{b',X',v}(\phi x)=(X'_v)^{-1}T^{(v)}X_v\,\xi_{b,X,v}(x)=Q_v\xi_{b,X,v}(x).
+\]
 
-$$
-\bigl(\operatorname{realize}(b,X)(x)\bigr)(v,i,1)
-=
-\operatorname{Im}\bigl(\operatorname{fcoord}(b,X,v,x)(i)\bigr).
-$$
-
-The proof is the same unfolding of `realize` and `realizeRaw`: at the second `Fin 2` coordinate, `realizeRaw` takes the imaginary part of the complex coordinate.
-
----
-
-## D3. `Formalism.HN.PlaceOperatorNorms.norm_sq_realize`
-
-Let $K,V,\iota$ satisfy
-
-$$
-[Field\ K],\ [NumberField\ K],\ [StarRing\ K],\ [AddCommGroup\ V],\ [Module\ K\ V],\ [Fintype\ \iota],\ [DecidableEq\ \iota].
-$$
-
-Let $b$ be a $K$-basis of $V$, let $X$ be as above, and let $x\in V$. Then
-
-$$
-\left\|\operatorname{realize}(b,X)(x)\right\|^2
-=
-\sum_{v\in\operatorname{InfinitePlace}(K)}
-\operatorname{normAt}(b,X,v,x)^2 .
-$$
-
-The proof uses the Euclidean-space norm formula as the square root of a sum of squares, squares both sides using nonnegativity, and rewrites `normAt` as `cnorm` of `fcoord`. The sum over $v$ and $\iota$ is split as a product sum. For each $v$, the `Fin 2` sum is expanded into the two coordinates; D1 and D2 identify those coordinates with the real and imaginary parts of `fcoord`. The identity
-
-$$
-(\operatorname{Re} z)^2+(\operatorname{Im} z)^2=\|z\|^2
-$$
-
-then gives the result after a ring simplification.
-
----
-
-## D4. `Formalism.HN.PlaceOperatorNorms.cnorm_eq`
-
-Let $\kappa$ be a type with a `Fintype` instance, and let $u:\kappa\to\mathbb C$. Then
-
-$$
-\operatorname{cnorm}(u)
-=
-\left\|\operatorname{WithLp.toLp}(2,u)\right\|,
-$$
-
-where the norm on the right is taken in the Euclidean space `EuclideanSpace ℂ κ`. The proof unfolds `cnorm` and the Euclidean-space norm formula; both sides are the square root of $\sum_i \|u_i\|^2$.
-
----
-
-## D5. `Formalism.HN.PlaceOperatorNorms.fcoord_map`
-
-Let $K,V,\iota,W,\kappa$ satisfy
-
-$$
-[Field\ K],\ [AddCommGroup\ V],\ [Module\ K\ V],\ [Fintype\ \iota],\ [DecidableEq\ \iota],
-$$
-
-$$
-[AddCommGroup\ W],\ [Module\ K\ W],\ [Fintype\ \kappa],\ [DecidableEq\ \kappa].
-$$
-
-Let $b$ be a basis of $V$, $b'$ a basis of $W$,
-
-$$
-X:\operatorname{InfinitePlace}(K)\to \operatorname{Matrix}_{\iota,\iota}(\mathbb C),\qquad
-X':\operatorname{InfinitePlace}(K)\to \operatorname{Matrix}_{\kappa,\kappa}(\mathbb C),
-$$
-
-let
-
-$$
-h_X:\forall v,\ \operatorname{IsUnit}\bigl((X v).\det\bigr),
-$$
-
-let $v$ be an infinite place, let $\varphi:V\to W$ be $K$-linear, and let $x\in V$. Then
-
-$$
-\operatorname{fcoord}(b',X',v,\varphi(x))
-=
-\left((X'_v)^{-1}\cdot
-\bigl(\operatorname{Mat}_{b,b'}(\varphi)\text{ with entries embedded by }v\bigr)
-\cdot X_v\right)
-\cdot
-\operatorname{fcoord}(b,X,v,x).
-$$
-
-Here $\operatorname{Mat}_{b,b'}(\varphi)$ is the matrix of $\varphi$ with respect to $b,b'$, with entries mapped to $\mathbb C$ by the embedding $v$, and the final dot is matrix-vector multiplication. The equality is in $\kappa\to\mathbb C$.
-
-The proof first shows the coordinate identity
-
-$$
-\operatorname{vecAt}(b',v,\varphi(x))
-=
-\bigl(\operatorname{Mat}_{b,b'}(\varphi)\text{ embedded by }v\bigr)
-\cdot
-\operatorname{vecAt}(b,v,x),
-$$
-
-using the matrix representation of $\varphi$ and the linearity of the embedding. Substituting this into the definition of `fcoord`, and using that $X_v$ is invertible by the hypothesis $h_X$, gives $(X_v)^{-1}X_v=I$ and hence the stated formula.
-
----
-
-## D6. `Formalism.HN.PlaceOperatorNorms.normAt_map_le`
-
-With the same type assumptions and parameters as D5, plus
-
-$$
-h_X:\forall v,\ \operatorname{IsUnit}\bigl((X v).\det\bigr),
-$$
-
-let $v$ be an infinite place, $\varphi:V\to W$ $K$-linear, and $x\in V$. Then
-
-$$
-\operatorname{normAt}(b',X',v,\varphi(x))
+<!-- lean: Formalism.HN.PlaceOperatorNorms.normAt_map_le -->
+**Lemma 6 (Place-wise norm bound for a linear map).** Assume that \(X_v\) is invertible for every \(v\in\operatorname{Pl}(K)\). For every \(K\)-linear map \(\phi:V\to W\), every \(v\in\operatorname{Pl}(K)\), and every \(x\in V\),
+\[
+\nu_{b',X',v}(\phi x)
 \le
-\operatorname{opNormAt}(b,X,b',X',v,\varphi)\,
-\operatorname{normAt}(b,X,v,x).
-$$
+\operatorname{op}_{b,X,b',X',v}(\phi)\,
+\nu_{b,X,v}(x).
+\]
 
-The proof rewrites `normAt` as `cnorm` of `fcoord` and applies D5 to express the left-hand `fcoord` as the matrix
+Proof. By Lemma 5,
+\[
+\xi_{b',X',v}(\phi x)=Q_v\xi_{b,X,v}(x).
+\]
+Taking Euclidean norms and using the defining property of the operator norm gives
+\[
+\lVert Q_v\xi_{b,X,v}(x)\rVert
+\le
+\lVert Q_v\rVert_{\mathrm{op}}
+\lVert \xi_{b,X,v}(x)\rVert.
+\]
+The left-hand side is \(\nu_{b',X',v}(\phi x)\), and the right-hand side is \(\operatorname{op}_{b,X,b',X',v}(\phi)\nu_{b,X,v}(x)\).
 
-$$
-(X'_v)^{-1}\operatorname{Mat}_{b,b'}(\varphi)X_v
-$$
-
-acting on `fcoord` of $x$. By D4, `cnorm` is the Euclidean norm. The definition of `opNormAt` is precisely the operator norm of the continuous linear map associated to this matrix, so the operator-norm inequality
-
-$$
-\|Au\|\le \|A\|\,\|u\|
-$$
-
-gives the result.
-
----
-
-## D7. `Formalism.HN.PlaceOperatorNorms.opNormAt_smul`
-
-Let $K,V,\iota,W,\kappa$ satisfy
-
-$$
-[Field\ K],\ [AddCommGroup\ V],\ [Module\ K\ V],\ [Fintype\ \iota],\ [DecidableEq\ \iota],
-$$
-
-$$
-[AddCommGroup\ W],\ [Module\ K\ W],\ [Fintype\ \kappa],\ [DecidableEq\ \kappa].
-$$
-
-Let $b,X,b',X'$ be as above, let
-
-$$
-h_{X'}:\forall v,\ \operatorname{IsUnit}\bigl((X' v).\det\bigr),
-$$
-
-let $c:\operatorname{InfinitePlace}(K)\to\mathbb R$ satisfy $c(v)>0$ for every $v$, let $v$ be an infinite place, and let $\varphi:V\to W$ be $K$-linear. Then
-
-$$
-\operatorname{opNormAt}\bigl(b,X,b',(c\cdot X'),v,\varphi\bigr)
+<!-- lean: Formalism.HN.PlaceOperatorNorms.opNormAt_smul -->
+**Lemma 7 (Effect of positive scaling).** Assume that \(X'_v\) is invertible for every \(v\in\operatorname{Pl}(K)\). Let \(c:\operatorname{Pl}(K)\to\mathbb R\) satisfy \(c(v)>0\) for all \(v\), and define \(X^c_w=c(w)X'_w\). Then for every \(v\in\operatorname{Pl}(K)\) and every \(K\)-linear map \(\phi:V\to W\),
+\[
+\operatorname{op}_{b,X,b',X^c,v}(\phi)
 =
-(c(v))^{-1}\,
-\operatorname{opNormAt}(b,X,b',X',v,\varphi),
-$$
+c(v)^{-1}\operatorname{op}_{b,X,b',X',v}(\phi).
+\]
 
-where the scalar multiplication on $X'$ is by the complex number $c(v)\in\mathbb C$, and the inverse on the right is the real inverse of the positive number $c(v)$.
-
-The proof uses that $(c(v)X'_v)^{-1}=c(v)^{-1}(X'_v)^{-1}$. In the matrix expression defining `opNormAt`, this pulls out a scalar factor $c(v)^{-1}$. The operator norm of a scalar multiple of a continuous linear map is the absolute value of the scalar times the original norm, and positivity of $c(v)$ makes that absolute value equal to $c(v)^{-1}$.
-
----
-
-## D8. `Formalism.HN.PlaceOperatorNorms.opNormAt_pos`
-
-With the same type assumptions as D7, let $b,X,b',X'$ be as above, assume
-
-$$
-h_X:\forall v,\ \operatorname{IsUnit}\bigl((X v).\det\bigr),\qquad
-h_{X'}:\forall v,\ \operatorname{IsUnit}\bigl((X' v).\det\bigr),
-$$
-
-let $v$ be an infinite place, let $\varphi:V\to W$ be $K$-linear, and assume $\varphi\ne 0$. Then
-
-$$
-0<\operatorname{opNormAt}(b,X,b',X',v,\varphi).
-$$
-
-The proof rewrites positivity of the norm as nonvanishing of the associated continuous linear map. If the norm were zero, the continuous linear map, and hence the matrix
-
-$$
-(X'_v)^{-1}\operatorname{Mat}_{b,b'}(\varphi)X_v,
-$$
-
-would be zero. Multiplying on the left by $X'_v$ and on the right by $X_v$, using invertibility from $h_X$ and $h_{X'}$, gives that the embedded matrix of $\varphi$ is zero. Since the complex embedding is injective on entries, the matrix of $\varphi$ is zero; injectivity of the matrix representation then gives $\varphi=0$, contradicting the hypothesis.
-
----
-
-## D9. `Formalism.HN.slopeIneqMean_of`
-
-This theorem has three explicit hypotheses:
-
-$$
-h_1:\operatorname{Twist},\qquad
-h_2:\operatorname{PlLat},\qquad
-h_3:\operatorname{SlopeIneq}_{\{0,0,0,0,0\}},
-$$
-
-where the subscript means that all five universe parameters of `Formalism.HN.SlopeIneq` are specialized to universe $0$. The conclusion is
-
-$$
-\operatorname{SlopeIneqMean}.
-$$
-
-Thus, from a proof of `Twist`, a proof of `PlLat`, and the abstract slope inequality `SlopeIneq` at universe level $0$, one obtains the full `SlopeIneqMean` proposition.
-
-The proof proceeds as follows.
-
-1. To prove `SlopeIneqMean`, one takes arbitrary data $K,V,\iota,W,\kappa$, bases $b,b'$, matrices $X,X'$, determinant-unit hypotheses $h_X,h_{X'}$, a $K$-linear map $\varphi:V\to W$, an $\mathfrak o_K$-submodule $A\subseteq V$, and hypotheses $A$ is finitely generated and $A$ maps to a nonzero submodule under $\varphi$.
-
-2. Since $A$ maps to a nonzero submodule, $\varphi\ne0$. D8 then gives
-
-$$
-0<\operatorname{opNormAt}(b,X,b',X',v,\varphi)
-$$
-
-for every infinite place $v$.
-
-3. Set
-
-$$
-s=\frac{\operatorname{htMap}(b,X,b',X',\varphi)}{2}.
-$$
-
-Expanding `htMap` as
-
-$$
-\frac1{n_{\mathrm{Pl}}(K)}\sum_v \log\bigl(\operatorname{opNormAt}(\dots,v,\varphi)^2\bigr)
+Proof. For the scaled family \(X^c\), the matrix \(Q_v(X^c)\) is obtained by replacing \(X'_v\) with \(c(v)X'_v\) in \(Q_v\):
+\[
+Q_v(X^c)
 =
-\frac2{n_{\mathrm{Pl}}(K)}\sum_v \log\bigl(\operatorname{opNormAt}(\dots,v,\varphi)\bigr),
-$$
+(c(v)X'_v)^{-1}T^{(v)}X_v
+=
+c(v)^{-1}(X'_v)^{-1}T^{(v)}X_v
+=
+c(v)^{-1}Q_v(X').
+\]
+Since \(c(v)>0\), the scalar \(c(v)^{-1}\) is positive, and the operator norm scales by that positive scalar. The invertibility of \(X'_v\) justifies the identity for the inverse of the scaled matrix.
 
-one obtains
+<!-- lean: Formalism.HN.PlaceOperatorNorms.opNormAt_pos -->
+**Lemma 8 (Strict positivity of the place-wise operator norm).** Assume that \(X_v\) and \(X'_v\) are invertible for every \(v\in\operatorname{Pl}(K)\). If \(\phi:V\to W\) is a nonzero \(K\)-linear map, then for every \(v\in\operatorname{Pl}(K)\),
+\[
+\operatorname{op}_{b,X,b',X',v}(\phi)>0.
+\]
 
-$$
-s=\frac1{n_{\mathrm{Pl}}(K)}\sum_v \log\bigl(\operatorname{opNormAt}(\dots,v,\varphi)\bigr).
-$$
+Proof. Suppose that the operator norm were zero. Then the continuous \(\mathbb C\)-linear map given by multiplication by \(Q_v\) is zero, so \(Q_v=0\). Since \(X_v\) and \(X'_v\) are invertible,
+\[
+T^{(v)}=X'_v Q_v X_v^{-1}=0.
+\]
+The place embedding \(v:K\to\mathbb C\) is injective, so \(T=0\). But \(T\) is the matrix of \(\phi\) relative to the bases \(b,b'\), hence \(\phi=0\), contradicting the hypothesis \(\phi\ne0\). Thus the operator norm is strictly positive.
 
-4. Define
+## 2. Slope-theoretic quantities
 
-$$
-c(v)=\operatorname{opNormAt}(b,X,b',X',v,\varphi)\,e^{-s}.
-$$
+Let \(E\) be a finite-dimensional real inner product space. For a \(\mathbb Z\)-submodule \(N\le E\), define its rank
+\[
+r(N)=\dim_{\mathbb Z}N.
+\]
+If \(N\) is discrete, choose a \(\mathbb Z\)-basis \(e_1,\dots,e_r\) of \(N\) and set
+\[
+\operatorname{covol}(N)=\sqrt{\det\bigl(\langle e_i,e_j\rangle\bigr)_{i,j=1}^r};
+\]
+if \(N\) is not discrete, set \(\operatorname{covol}(N)=0\). Define the degree and slope by
+\[
+\deg(N)=-\log\operatorname{covol}(N),\qquad
+\mu(N)=\frac{\deg(N)}{r(N)}.
+\]
+For an additive monoid homomorphism \(\rho:P\to E\) and an \(R\)-submodule \(L\le P\), put
+\[
+z_\rho(L)=\rho(L)\subseteq E
+\]
+viewed as a \(\mathbb Z\)-submodule, and write
+\[
+r_\rho(L)=r(z_\rho(L)),\qquad
+\mu(\rho,L)=\mu(z_\rho(L)).
+\]
+The map \(\rho\) is called a lattice map on \(L\) if \(\rho|_L\) is injective and \(z_\rho(L)\) is discrete in \(E\). We write \(\operatorname{IsLat}(\rho,L)\) for this condition.
 
-Then $c(v)>0$ for all $v$, and
-
-$$
-\frac1{n_{\mathrm{Pl}}(K)}\sum_v \log c(v)=0.
-$$
-
-5. Let $X''$ be the scaled family $X''(v)=c(v)X'(v)$. The determinants of $X''(v)$ are still units. By the `Twist` hypothesis $h_1$, with the average logarithmic shift equal to $0$, the `muMax` and `muMin` functions for `realize b' X''` agree with those for `realize b' X'` on every nonzero finitely generated submodule of $W$.
-
-6. D7 gives
-
-$$
-\operatorname{opNormAt}(b,X,b',X'',v,\varphi)=e^s.
-$$
-
-Using D6, for every $x\in V$ and every $v$,
-
-$$
-\operatorname{normAt}(b',X'',v,\varphi(x))
-\le
-e^s\,\operatorname{normAt}(b,X,v,x).
-$$
-
-Squaring and summing over $v$, then applying D3 to both sides, yields
-
-$$
-\|\operatorname{realize}(b',X'')(\varphi(x))\|
-\le
-e^s\,\|\operatorname{realize}(b,X)(x)\|.
-$$
-
-7. Use the `PlLat` hypothesis $h_2$ to know that $A$ is a lattice for `realize b X`, and that any finitely generated submodule $M\subseteq W$ is a lattice for `realize b' X''`.
-
-8. For any finitely generated $M\subseteq W$ with
-
-$$
-A.\operatorname{map}(\varphi)\le M,
-$$
-
-let $\psi:A\to M$ be the restriction of $\varphi$ to $A$, with codomain $M$. It is nonzero because $A.\operatorname{map}(\varphi)\ne\bot$, and its range mapped into $M$ is exactly $A.\operatorname{map}(\varphi)$. Apply the abstract `SlopeIneq` hypothesis $h_3$ to $\psi$ with constant $C=e^s$. This gives, for nonzero $\psi$,
-
-$$
-\operatorname{muMin}(\operatorname{realize} b X,A)-s
-\le
-\operatorname{muMin}(\operatorname{realize} b' X'',A.\operatorname{map}(\varphi)),
-$$
-
+For \(\mathbb Z\)-submodules \(N\le L\le E\), say that \(N\) is saturated in \(L\) if every \(x\in L\) lying in the real span of \(N\) already belongs to \(N\). Let \(q(L,N)\) be the image of \(L\) under the orthogonal projection onto the orthogonal complement of the real span of \(N\); this is a \(\mathbb Z\)-submodule of \(E\). Define
+\[
+\mu_{\max}(\rho,L)
+=
+\sup\{\mu(\rho,S):S\le L,\ S\ne0\},
+\]
 and
+\[
+\mu_{\min}(\rho,L)
+=
+\inf\{\mu(q(z_\rho(L),z_\rho(S))):
+S\le L,\ S\ne L,\ z_\rho(S)\text{ is saturated in }z_\rho(L)\}.
+\]
+For a real parameter \(\theta\), define
+\[
+\operatorname{step}(\rho,L,\theta)
+=
+\sup\{S\le L:S\ne0,\ \theta\le\mu_{\min}(\rho,S)\},
+\]
+where the supremum is taken in the lattice of \(R\)-submodules of \(P\).
 
-$$
-\operatorname{muMin}(\operatorname{realize} b X,A)
+Now return to the number field setting. For an \(\mathcal O_K\)-submodule \(A\le V\), let
+\[
+r_K(A)=\dim_K(KA),
+\]
+where \(KA\) is the \(K\)-span of \(A\) in \(V\). Define
+\[
+\mu^{\mathrm{def}}(b,X,A)
+=
+2\mu(\mathcal R_{b,X},A)-\log2+\frac{\log|\Delta_K|}{d_K},
+\]
+\[
+\mu^{\mathrm{def}}_{\max}(b,X,A)
+=
+2\mu_{\max}(\mathcal R_{b,X},A)-\log2+\frac{\log|\Delta_K|}{d_K},
+\]
+\[
+\mu^{\mathrm{def}}_{\min}(b,X,A)
+=
+2\mu_{\min}(\mathcal R_{b,X},A)-\log2+\frac{\log|\Delta_K|}{d_K}.
+\]
+Define the height
+\[
+\mathrm{ht}(b,X,A)
+=
+2^{n_{\mathrm{Pl}}r_K(A)}
+|\Delta_K|^{-r_K(A)/2}
+\operatorname{covol}\bigl(z_{\mathcal R_{b,X}}(A)\bigr).
+\]
+For a \(K\)-linear map \(\phi:V\to W\), define
+\[
+\mathrm{htMap}(b,X,b',X',\phi)
+=
+\frac1{n_{\mathrm{Pl}}}
+\sum_{v\in\operatorname{Pl}(K)}
+\log\bigl(\operatorname{op}_{b,X,b',X',v}(\phi)^2\bigr).
+\]
+
+The place-lattice property \(\operatorname{PlLat}\) is the proposition asserting that for every \(K\), every finite-dimensional \(K\)-vector space \(V\) equipped with a compatible \(\mathcal O_K\)-module structure, every finite basis \(b\) of \(V\), every family \(X=(X_v)\) of complex matrices with \(X_v\) invertible for all \(v\), and every finitely generated \(\mathcal O_K\)-submodule \(A\le V\), the map \(\mathcal R_{b,X}\) is a lattice map on \(A\), and one has
+\[
+r_{\mathcal R_{b,X}}(A)=d_K r_K(A),
+\]
+and
+\[
+\mathrm{ht}(b,X,A)>0.
+\]
+
+The twist property \(\operatorname{Twist}\) is the proposition asserting the following. Let \(K\) be totally complex. Let \(V\) be a \(K\)-vector space with a compatible \(\mathcal O_K\)-module structure, let \(b\) be a finite basis, and let \(X=(X_v)\) be a family of complex matrices with \(X_v\) invertible for every \(v\). Let \(c:\operatorname{Pl}(K)\to\mathbb R\) satisfy \(c(v)>0\) for all \(v\), and set \(X^c_v=c(v)X_v\). Put
+\[
+t=\frac1{n_{\mathrm{Pl}}}\sum_{v\in\operatorname{Pl}(K)}\log c(v).
+\]
+For every finitely generated \(\mathcal O_K\)-submodule \(L\le V\):
+- if \(L\ne0\), then
+\[
+\mu(\mathcal R_{b,X^c},L)=\mu(\mathcal R_{b,X},L)+t,
+\]
+\[
+\mu_{\max}(\mathcal R_{b,X^c},L)=\mu_{\max}(\mathcal R_{b,X},L)+t,
+\qquad
+\mu_{\min}(\mathcal R_{b,X^c},L)=\mu_{\min}(\mathcal R_{b,X},L)+t,
+\]
+and
+\[
+\mu^{\mathrm{def}}(b,X^c,L)=\mu^{\mathrm{def}}(b,X,L)+2t,
+\]
+\[
+\mu^{\mathrm{def}}_{\max}(b,X^c,L)=\mu^{\mathrm{def}}_{\max}(b,X,L)+2t,
+\qquad
+\mu^{\mathrm{def}}_{\min}(b,X^c,L)=\mu^{\mathrm{def}}_{\min}(b,X,L)+2t;
+\]
+- for every real \(\theta\),
+\[
+\operatorname{step}(\mathcal R_{b,X^c},L,\theta+t)
+=
+\operatorname{step}(\mathcal R_{b,X},L,\theta).
+\]
+
+The abstract slope inequality \(\operatorname{SlopeIneq}\) is the proposition asserting the following. Let \(R\) be a ring, let \(P,Q\) be \(R\)-modules, let \(E,F\) be finite-dimensional real inner product spaces, and let \(\rho:P\to E\), \(\rho':Q\to F\) be additive monoid homomorphisms. Let \(L\le P\), \(M\le Q\) be \(R\)-submodules, and assume \(\operatorname{IsLat}(\rho,L)\) and \(\operatorname{IsLat}(\rho',M)\). Let \(\phi:L\to M\) be \(R\)-linear, let \(C>0\), and suppose
+\[
+\lVert \rho'(\phi(x))\rVert\le C\lVert \rho(x)\rVert
+\]
+for all \(x\in L\), where \(\phi(x)\in M\subseteq Q\) is regarded in \(Q\). Then:
+- if \(\phi\ne0\), then
+\[
+\mu_{\min}(\rho,L)-\log C\le \mu_{\min}(\rho',\operatorname{im}\phi)
+\]
+and
+\[
+\mu_{\min}(\rho,L)\le \mu_{\max}(\rho',M)+\log C;
+\]
+- if \(\phi\) is injective and \(L\ne0\), then
+\[
+\mu_{\max}(\rho,L)\le \mu_{\max}(\rho',M)+\log C.
+\]
+Here \(\operatorname{im}\phi\) is the image submodule of \(M\).
+
+The mean slope inequality \(\operatorname{SlopeIneqMean}\) is the proposition asserting the following. Let \(K\) be a totally complex number field with a star-ring structure. Let \(V,W\) be \(K\)-vector spaces equipped with compatible \(\mathcal O_K\)-module structures, let \(b,b'\) be finite bases, and let \(X,X'\) be families of complex matrices with \(X_v\) and \(X'_v\) invertible for all \(v\). Let \(\phi:V\to W\) be \(K\)-linear, and let \(A\le V\) be a finitely generated \(\mathcal O_K\)-submodule such that \(\phi(A)\ne0\), where \(\phi(A)\) denotes the image of \(A\) under the \(\mathcal O_K\)-linear map obtained by restricting scalars from \(K\) to \(\mathcal O_K\). Set \(A'=\phi(A)\). Then
+\[
+\mu^{\mathrm{def}}_{\min}(b,X,A)-\mathrm{htMap}(b,X,b',X',\phi)
 \le
-\operatorname{muMax}(\operatorname{realize} b' X'',M)+s.
-$$
-
-If $\psi$ is injective, equivalently if $\varphi$ is injective on $A$, it also gives
-
-$$
-\operatorname{muMax}(\operatorname{realize} b X,A)
+\mu^{\mathrm{def}}_{\min}(b',X',A').
+\]
+Moreover, for every finitely generated \(\mathcal O_K\)-submodule \(B\le W\) with \(A'\le B\),
+\[
+\mu^{\mathrm{def}}_{\min}(b,X,A)
 \le
-\operatorname{muMax}(\operatorname{realize} b' X'',M)+s.
-$$
+\mu^{\mathrm{def}}_{\max}(b',X',B)+\mathrm{htMap}(b,X,b',X',\phi),
+\]
+and if \(\phi\) is injective on \(A\), then
+\[
+\mu^{\mathrm{def}}_{\max}(b,X,A)
+\le
+\mu^{\mathrm{def}}_{\max}(b',X',B)+\mathrm{htMap}(b,X,b',X',\phi).
+\]
 
-9. Replace `X''` by `X'` using the twist equality from step 5 for the nonzero finitely generated submodules $A.\operatorname{map}(\varphi)$ and $B$. Then convert from `muMin`, `muMax`, and `htMap` to `muMinDef`, `muMaxDef` using
+<!-- lean: Formalism.HN.slopeIneqMean_of -->
+**Theorem 9 (Conditional mean slope inequality).** Assume the twist property, the place-lattice property, and the abstract slope inequality. Then the mean slope inequality holds.
 
-$$
-\operatorname{muMinDef}=2\operatorname{muMin}-\log2+\frac{\log\operatorname{disc}(K)}{\operatorname{finrank}_{\mathbb Q}K},
-$$
+Proof. Let \(K,V,W,\iota,\kappa,b,X,b',X',\phi,A\) be as in the statement of the mean slope inequality. Put \(\rho=\mathcal R_{b,X}\), \(\rho'=\mathcal R_{b',X'}\), and \(A'=\phi(A)\). Since \(A'\ne0\), we have \(A\ne0\) and \(\phi\ne0\). By Lemma 8, for every \(v\in\operatorname{Pl}(K)\),
+\[
+\operatorname{op}_{b,X,b',X',v}(\phi)>0.
+\]
+Since \(K\) is totally complex, \(n_{\mathrm{Pl}}>0\). Set
+\[
+s=\frac12\mathrm{htMap}(b,X,b',X',\phi)
+=
+\frac1{n_{\mathrm{Pl}}}\sum_{v\in\operatorname{Pl}(K)}
+\log\operatorname{op}_{b,X,b',X',v}(\phi).
+\]
+The second equality uses \(\operatorname{op}_{b,X,b',X',v}(\phi)>0\) to rewrite \(\log(\operatorname{op}^2)=2\log\operatorname{op}\). Define
+\[
+c(v)=\operatorname{op}_{b,X,b',X',v}(\phi)e^{-s}>0,
+\]
+and set \(X''_v=c(v)X'_v\). The matrix \(X''_v\) is invertible because \(c(v)>0\) and \(X'_v\) is invertible. Also
+\[
+\frac1{n_{\mathrm{Pl}}}\sum_{v\in\operatorname{Pl}(K)}\log c(v)=0.
+\]
+Indeed, \(\log c(v)=\log\operatorname{op}_{b,X,b',X',v}(\phi)-s\), and summing over \(v\) gives \(\sum_v\log c(v)=n_{\mathrm{Pl}}s-n_{\mathrm{Pl}}s=0\). By the twist property applied to \(X'\) and the positive function \(c\), whose twist parameter is \(0\), for every nonzero finitely generated \(\mathcal O_K\)-submodule \(B\le W\),
+\[
+\mu_{\min}(\mathcal R_{b',X''},B)=\mu_{\min}(\rho',B),
+\qquad
+\mu_{\max}(\mathcal R_{b',X''},B)=\mu_{\max}(\rho',B).
+\]
 
-and the analogous formula for `muMaxDef`. Since `htMap` equals $2s$, the two required inequalities of `SlopeIneqMean` follow.
+For every \(v\), Lemma 7 gives
+\[
+\operatorname{op}_{b,X,b',X'',v}(\phi)=e^s,
+\]
+because \(c(v)^{-1}\operatorname{op}_{b,X,b',X',v}(\phi)=e^s\). Then Lemma 6 gives
+\[
+\nu_{b',X'',v}(\phi x)\le e^s\nu_{b,X,v}(x)
+\]
+for every \(x\in V\). Squaring and summing over \(v\), using Lemma 3, yields
+\[
+\lVert \mathcal R_{b',X''}(\phi x)\rVert
+\le
+e^s\lVert \mathcal R_{b,X}(x)\rVert,
+\]
+where the final inequality uses \(e^s>0\) to take square roots.
 
----
+Now fix a finitely generated \(\mathcal O_K\)-submodule \(B\le W\) with \(A'\le B\). The submodule \(A'\) is finitely generated because \(A\) is finitely generated and \(\phi\) is \(\mathcal O_K\)-linear, and \(B\ne0\) because \(A'\ne0\) and \(A'\le B\). The place-lattice property gives \(\operatorname{IsLat}(\rho,A)\) and \(\operatorname{IsLat}(\mathcal R_{b',X''},B)\). Define \(\psi:A\to B\) by \(\psi(x)=\phi(x)\). This is \(\mathcal O_K\)-linear because \(\phi\) is \(K\)-linear and \(A'\le B\). It is nonzero because \(A'\ne0\). The bound above applies to \(\psi\). Applying the abstract slope inequality with constant \(C=e^s\) gives
+\[
+\mu_{\min}(\rho,A)-s\le \mu_{\min}(\mathcal R_{b',X''},A'),
+\]
+\[
+\mu_{\min}(\rho,A)\le \mu_{\max}(\mathcal R_{b',X''},B)+s,
+\]
+and, if \(\phi\) is injective on \(A\),
+\[
+\mu_{\max}(\rho,A)\le \mu_{\max}(\mathcal R_{b',X''},B)+s.
+\]
+Here the image of \(\psi\) is \(A'\). Replacing \(\mathcal R_{b',X''}\) by \(\rho'=\mathcal R_{b',X'}\) using the twist equalities for the nonzero finitely generated submodules \(A'\) and \(B\), multiplying by \(2\), and using \(\mathrm{htMap}=2s\) together with the definitions of the \(\mu^{\mathrm{def}}\) quantities gives exactly the three inequalities in the mean slope inequality. This proves the theorem.
 
-## D10. `Formalism.HN.slope_inequality_mean`
+<!-- lean: Formalism.HN.slope_inequality_mean -->
+**Theorem 10 (Mean slope inequality).** The mean slope inequality holds for every totally complex number field.
 
-The theorem states
-
-$$
-\operatorname{SlopeIneqMean}.
-$$
-
-It is proved by applying D9. The three hypotheses of D9 are supplied as follows:
-
-- $h_1:\operatorname{Twist}$ is obtained from `Formalism.HN.twist_of`, applied to
-  `Formalism.HN.rescale_covolume_formula` (which gives `RescaleCovol`),
-  `Formalism.HN.place_lattice_structure` (which gives `PlLat`), and a proof of `ShiftInvariance`.
-- The required `ShiftInvariance` is obtained from `Formalism.HN.shiftInvariance_of`, applied to two copies of `Formalism.HN.slope_characterization` (each giving `MuChar`) and `Formalism.HN.polygon_slopes_characterization` (giving `HNSlopes`).
-- $h_2:\operatorname{PlLat}$ is `Formalism.HN.place_lattice_structure`.
-- $h_3:\operatorname{SlopeIneq}_{\{0,0,0,0,0\}}$ is `Formalism.HN.slope_inequality_general`, specialized to universe level $0$.
-
-Applying D9 with these three inputs yields `SlopeIneqMean`.
+Proof. By Theorem 9, it suffices to establish the twist property, the place-lattice property, and the abstract slope inequality. These are supplied by previously established parts of the development: the twist property follows from the covolume rescaling formula, the place-lattice structure, and the shift invariance of the slope, maximum, minimum, and step functions under adding a constant, which also gives the \(\mu^{\mathrm{def}}\) equalities by their definitions; the place-lattice property is the place-lattice structure theorem; and the abstract slope inequality is the general slope inequality. Applying Theorem 9 gives the mean slope inequality unconditionally.

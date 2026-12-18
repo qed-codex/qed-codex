@@ -1,96 +1,103 @@
 ---
 module: "src/Formalism/HarderNarasimhan/HarderNarasimhanProofs/ExistsSmulMemOfFinrankEq.lean"
-declarations: ["Formalism.HN.exists_smul_mem_of_finrank_eq", "Formalism.HN.real_saturation_property"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "b88516e14b69929ceee7e347b4bb319e3339c74c29d59d80b0eb21386b4fe869", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 3, "undecided": 1, "verified": 2, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `Formalism.HN`, with `Module` and `Submodule` opened, and it lies in a noncomputable section. There are no ambient variables or hypotheses shared by all declarations; each declaration introduces its own parameters. All type parameters are written with `Type*`, i.e. they may lie in arbitrary universes; none of the types in this module is required to lie specifically in `Type`. The module contains only three theorems. The reference notation `zl`, `Formalism.F.satur`, `Formalism.F.saturProps`, and `Formalism.F.discreteTopology_of_le` is used as in the reference material.
+The main result is the real saturation property for the Harder–Narasimhan formalism: given an additive map from an \(R\)-module to a finite-dimensional real inner product space, an \(R\)-submodule \(N\) of an \(R\)-submodule \(L\), and a lattice condition on the image of \(L\), one can find an \(R\)-submodule \(N'\) between \(N\) and \(L\) whose image is exactly the saturation of the image of \(N\) inside the image of \(L\). The proof combines an integer-rank saturation lemma with a description of image lattices. The central idea is to saturate the image lattice of \(N\) inside the image lattice of \(L\); equal ranks force the quotient to be torsion, and injectivity of the map on \(L\) allows that torsion relation to be lifted to a genuine \(R\)-submodule.
 
-## D1. `Formalism.HN.exists_smul_mem_of_finrank_eq` (theorem)
+<!-- lean: Formalism.HN.exists_smul_mem_of_finrank_eq -->
+**Theorem 1 (Integer saturation from equal rank).** Let \(G\) be an abelian group. Let \(M\) and \(Q\) be \(\mathbb Z\)-submodules of \(G\), with \(M\) finitely generated as a \(\mathbb Z\)-module. If \(Q\subseteq M\) and the \(\mathbb Z\)-ranks of \(M\) and \(Q\) are equal, then for every \(g\in M\) there is a nonzero integer \(k\) such that \(k g\in Q\).
 
-Let `E` be an arbitrary type with an additive commutative group structure. Let `S` and `N` be submodules of `E` over `ℤ`. Assume that `S`, viewed as a `ℤ`-module, is finite, that `N ≤ S`, and that
-
-$$
-\operatorname{finrank}_{\mathbb Z}(S)=\operatorname{finrank}_{\mathbb Z}(N).
-$$
-
-Then for every $x\in S$, there exists a nonzero integer $a$ such that $a\cdot x\in N$.
-
-The explicit parameters are `S`, `N`, the containment hypothesis `N ≤ S`, and the rank equality; the finiteness of `S` is an instance assumption. The conclusion introduces the point $x$.
-
-Proof: Let $P$ be the preimage of $N$ under the inclusion $S\hookrightarrow E$. Using `Submodule.comapSubtypeEquivOfLe` with $N\le S$, one obtains $\operatorname{finrank}_{\mathbb Z}(P)=\operatorname{finrank}_{\mathbb Z}(N)$. The rank formula for quotients gives
-
-$$
-\operatorname{finrank}_{\mathbb Z}(S/P)+\operatorname{finrank}_{\mathbb Z}(P)
+Proof. Let \(P\) be the preimage of \(Q\) under the inclusion \(M\to G\); equivalently,
+\[
+P=\{m\in M : m\in Q\}.
+\]
+Since \(Q\subseteq M\), the submodule \(P\) is just \(Q\) regarded inside \(M\), so \(P\) has the same \(\mathbb Z\)-rank as \(Q\). Hence the quotient \(M/P\) has \(\mathbb Z\)-rank zero:
+\[
+\operatorname{rank}_{\mathbb Z}(M/P)
 =
-\operatorname{finrank}_{\mathbb Z}(S).
-$$
+\operatorname{rank}_{\mathbb Z}M-\operatorname{rank}_{\mathbb Z}P
+=
+0.
+\]
+Because \(M\) is finitely generated as a \(\mathbb Z\)-module, so is \(M/P\). A finitely generated \(\mathbb Z\)-module of rank zero is torsion, so the class of \(g\) in \(M/P\) is annihilated by some nonzero integer \(k\). Thus \(k g\in P\subseteq Q\).
 
-Together with the assumed equality of ranks, this forces $\operatorname{finrank}_{\mathbb Z}(S/P)=0$. For $x\in S$, the class of $x$ in $S/P$ is therefore torsion: there is a nonzero integer $a$ with $a\cdot[x]=0$. Translating this back through the quotient says $a\cdot x\in P$, and by definition of $P$ this means $a\cdot x\in N$.
+Recall that for an additive homomorphism \(\phi:W\to H\) from an \(R\)-module \(W\) to a normed real inner product space \(H\), and an \(R\)-submodule \(D\subseteq W\), we write \(\operatorname{zl}(\phi,D)\) for the image \(\phi(D)\), regarded as a \(\mathbb Z\)-submodule of \(H\).
 
-## D2. `Formalism.HN.satR_mem_zl` (theorem)
+<!-- lean: Formalism.HN.satR_mem_zl -->
+**Lemma 2 (Membership in an image lattice).** Let \(R\) be a ring, \(W\) an \(R\)-module, \(H\) a normed real inner product space, \(\phi:W\to H\) an additive homomorphism, \(D\subseteq W\) an \(R\)-submodule, and \(z\in H\). Then \(z\in\operatorname{zl}(\phi,D)\) if and only if there exists \(d\in D\) such that \(\phi(d)=z\).
 
-Let `R` be a ring, let `V` be an additive commutative group with an `R`-module structure, and let `E` be a normed additive commutative group with a real inner product space structure. No finite-dimensionality of `E` is assumed. Let $\rho:V\to E$ be an additive homomorphism, let $N$ be an `R`-submodule of `V`, and let $y\in E$. Then
+Proof. By definition, \(\operatorname{zl}(\phi,D)\) is the set of all values \(\phi(d)\) with \(d\in D\), considered as a \(\mathbb Z\)-submodule. Membership is therefore exactly the existence of such a \(d\in D\).
 
-$$
-y\in \operatorname{zl}\rho N
-\quad\Longleftrightarrow\quad
-\exists x\in N,\ \rho(x)=y.
-$$
+<!-- lean: Formalism.HN.real_saturation_property -->
+**Theorem 3 (Real saturation property).** Let \(R\) be a ring, \(V\) an \(R\)-module, and \(K\) a finite-dimensional real inner product space with its norm topology. Let \(\rho:V\to K\) be an additive homomorphism. Let \(L\) and \(N\) be \(R\)-submodules of \(V\) with \(N\subseteq L\). Assume the lattice condition on \(L\): the restriction of \(\rho\) to \(L\) is injective, and the \(\mathbb Z\)-submodule \(\operatorname{zl}(\rho,L)\) is discrete in \(K\). Then there exists an \(R\)-submodule \(N'\subseteq V\) such that
+\[
+N\subseteq N'\subseteq L
+\qquad\text{and}\qquad
+\operatorname{zl}(\rho,N')
+=
+\operatorname{zl}(\rho,L)\cap \operatorname{span}_{\mathbb R}\bigl(\operatorname{zl}(\rho,N)\bigr),
+\]
+where the real span is taken inside \(K\).
 
-The proof is definitional: membership in $\operatorname{zl}\rho N$ is exactly membership in the image of the underlying additive subgroup of $N$ under $\rho$, converted to an integer submodule. No earlier result is used.
+Proof. Put
+\[
+A=\operatorname{zl}(\rho,L),\qquad
+B=\operatorname{zl}(\rho,N),\qquad
+S=A\cap \operatorname{span}_{\mathbb R}(B).
+\]
+Since \(N\subseteq L\), we have \(B\subseteq A\). The lattice condition says that \(\rho\) is injective on \(L\) and that \(A\) is discrete. The imported saturation property for the nested \(\mathbb Z\)-submodules \(B\subseteq A\), using discreteness of \(A\), gives
+\[
+B\subseteq S\subseteq A
+\qquad\text{and}\qquad
+\operatorname{rank}_{\mathbb Z}S=\operatorname{rank}_{\mathbb Z}B.
+\]
+Moreover \(S\subseteq A\) is discrete, and a discrete subgroup of the finite-dimensional real vector space \(K\) is finitely generated as a \(\mathbb Z\)-module. Therefore Theorem 1 applies to the pair \(S\) and \(B\): for every \(y\in S\) there exists a nonzero integer \(a\) such that \(a y\in B\). We use this fact below.
 
-## D3. `Formalism.HN.real_saturation_property` (theorem)
+Define
+\[
+N'=\{v\in L : \rho(v)\in S\}.
+\]
+We first check that \(N'\) is an \(R\)-submodule of \(V\). If \(v_1,v_2\in L\) and \(\rho(v_i)\in S\), then \(v_1+v_2\in L\) and
+\[
+\rho(v_1+v_2)=\rho(v_1)+\rho(v_2)\in S,
+\]
+because \(S\) is additive. Also \(0\in L\) and \(\rho(0)=0\in S\). For scalar closure, let \(c\in R\) and \(v\in L\) with \(\rho(v)\in S\). Then \(c v\in L\). By the fact above, choose a nonzero integer \(a\) with \(a\rho(v)\in B\). Since \(a\rho(v)\in B=\operatorname{zl}(\rho,N)\), there exists \(u\in N\) such that
+\[
+\rho(u)=a\rho(v).
+\]
+Now \(u\in N\subseteq L\) and \(a v\in L\), and
+\[
+\rho(u)=a\rho(v)=\rho(a v).
+\]
+Injectivity of \(\rho\) on \(L\) therefore gives \(u=a v\). Hence \(a v\in N\). Since \(N\) is an \(R\)-submodule,
+\[
+a(c v)=c(a v)\in N.
+\]
+Thus
+\[
+a\rho(c v)=\rho(a c v)\in B.
+\]
+Because \(a\neq 0\),
+\[
+\rho(c v)=\frac1a\,a\rho(c v)
+\]
+lies in the real span of \(B\). Also \(c v\in L\), so \(\rho(c v)\in A\). Hence \(\rho(c v)\in S\), proving scalar closure. Therefore \(N'\) is an \(R\)-submodule of \(V\).
 
-The declaration has type `SatR`. Unfolding it, the statement is as follows.
+We have \(N\subseteq N'\): if \(u\in N\), then \(u\in L\) and \(\rho(u)\in B\subseteq S\), so \(u\in N'\). Also \(N'\subseteq L\) by definition.
 
-Let `R`, `V`, and `E` be arbitrary universe-polymorphic types, with `R` a ring, `V` an additive commutative group and an `R`-module, `E` a normed additive commutative group, a real inner product space, and finite-dimensional over `ℝ`. Let $\rho:V\to E$ be an additive homomorphism, and let $L,N$ be `R`-submodules of `V`. Assume `IsLat ρ L`, meaning that $\rho$ is injective on $L$ and `zl ρ L` has the discrete topology, and assume $N\le L$. Then there exists an `R`-submodule $N'$ of $V$ such that
-
-$$
-N\le N',\qquad N'\le L,\qquad
-\operatorname{zl}\rho N'=\texttt{Formalism.F.satur}(\operatorname{zl}\rho L)(\operatorname{zl}\rho N).
-$$
-
-The theorem has no explicit arguments; all of the above is quantified inside `SatR`.
-
-Proof: Unfold `SatR` and introduce the data and hypotheses. From `IsLat ρ L`, obtain injectivity of $\rho$ on $L$ and discreteness of `zl ρ L`. First show `zl ρ N ≤ zl ρ L`: if $y\in \operatorname{zl}\rho N$, then by D2 there is $x\in N$ with $\rho(x)=y$; since $N\le L$, also $x\in L$, hence $y\in\operatorname{zl}\rho L$.
-
-Apply `Formalism.F.saturProps` to the integer submodules `zl ρ L` and `zl ρ N`, using the discreteness of `zl ρ L` and the containment just proved. Let
-
-$$
-S=\texttt{Formalism.F.satur}(\operatorname{zl}\rho L)(\operatorname{zl}\rho N).
-$$
-
-The relevant consequences used are that `zl ρ N ≤ S` and that
-
-$$
-\operatorname{finrank}_{\mathbb Z}(S)=\operatorname{finrank}_{\mathbb Z}(\operatorname{zl}\rho N).
-$$
-
-Since $S\le \operatorname{zl}\rho L$ by definition of `Formalism.F.satur`, apply `Formalism.F.discreteTopology_of_le` to obtain that $S$ is discrete. Then apply D1 to the integer submodules $S$ and `zl ρ N`, using the containment `zl ρ N ≤ S` and the rank equality above. Thus, for every $y\in S$, there is a nonzero integer $a$ with $a\cdot y\in \operatorname{zl}\rho N$.
-
-Now define
-
-$$
-N'=\{x\in V\mid x\in L\ \text{and}\ \rho(x)\in S\}.
-$$
-
-This is an `R`-submodule of $V$: closure under addition and zero follows from the submodule structures of $L$ and $S$ and additivity of $\rho$. For closure under an `R`-scalar $c$, take $x\in L$ with $\rho(x)\in S$. Then $c x\in L$, so $\rho(c x)\in \operatorname{zl}\rho L$. To see $\rho(c x)\in S$, use the description of $S$ as the intersection of `zl ρ L` with the real span of `zl ρ N` restricted to `ℤ`. Since $\rho(x)\in S$, D1 gives a nonzero integer $a$ with $a\cdot \rho(x)\in \operatorname{zl}\rho N$. By D2, choose $n\in N$ with $\rho(n)=a\cdot \rho(x)$. Since $n\in L$ and $a\cdot x\in L$, injectivity of $\rho$ on $L$ gives $n=a\cdot x$, hence $a\cdot x\in N$. Therefore $a\cdot(c x)=c\cdot(a x)\in N$. Applying $\rho$ and D2 shows $a\cdot \rho(c x)\in \operatorname{zl}\rho N$. Hence $(a:\mathbb R)\cdot \rho(c x)$ lies in the real span of `zl ρ N`; multiplying by the nonzero scalar $a^{-1}$ shows $\rho(c x)$ lies in that span. Together with $\rho(c x)\in \operatorname{zl}\rho L$, this gives $\rho(c x)\in S$. Thus $N'$ is an `R`-submodule.
-
-The containments are immediate: if $x\in N$, then $x\in L$ and $\rho(x)\in \operatorname{zl}\rho N\le S$, so $x\in N'$; and by definition every element of $N'$ lies in $L$.
-
-Finally prove
-
-$$
-\operatorname{zl}\rho N'=S.
-$$
-
-If $y\in \operatorname{zl}\rho N'$, D2 gives $x\in N'$ with $\rho(x)=y$. Since $x\in N'$, we have $\rho(x)\in S$, so $y\in S$. Conversely, if $y\in S$, then $y\in \operatorname{zl}\rho L$ because $S\le \operatorname{zl}\rho L$. By D2, choose $x\in L$ with $\rho(x)=y$. Since $y\in S$, the defining condition for $N'$ gives $x\in N'$, hence $y=\rho(x)\in \operatorname{zl}\rho N'$. Thus the desired equality holds, completing the proof of `SatR`.
+It remains to identify the image. If \(y\in\operatorname{zl}(\rho,N')\), then \(y=\rho(v)\) for some \(v\in N'\). By definition of \(N'\), we have \(v\in L\) and \(\rho(v)\in S\), so \(y\in S\). Conversely, if \(y\in S\), then \(y\in A=\operatorname{zl}(\rho,L)\), so \(y=\rho(v)\) for some \(v\in L\). Since \(y\in S\), this \(v\) lies in \(N'\), and therefore \(y\in\operatorname{zl}(\rho,N')\). Hence
+\[
+\operatorname{zl}(\rho,N')=S
+=
+\operatorname{zl}(\rho,L)\cap \operatorname{span}_{\mathbb R}\bigl(\operatorname{zl}(\rho,N)\bigr).
+\]
+This proves the real saturation property.

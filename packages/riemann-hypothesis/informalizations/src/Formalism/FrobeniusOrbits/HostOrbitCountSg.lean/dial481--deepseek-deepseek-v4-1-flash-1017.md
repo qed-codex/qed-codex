@@ -1,57 +1,49 @@
 ---
 module: "src/Formalism/FrobeniusOrbits/HostOrbitCountSg.lean"
-declarations: ["Formalism.FrobeniusOrbits.HostOrbitCountSg"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "aedd45f05fda8e5e5198efcf59e467e6254e3a8e87bf0e3f00369289d68ab9f4", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a `noncomputable section`. It opens the namespace `Formalism.FrobeniusOrbits`, and the declaration below lives in that namespace. The namespace is closed at the end of the module. No ambient variables, hypotheses, notation, or universe parameters are declared once for all. The declaration is a proposition-valued definition with no explicit arguments. It lies in the noncomputable section, though as a `Prop` it has no computational content. All types occurring in its statement are ordinary `Type`-valued types; no universe polymorphism is introduced by this module.
+The module introduces the host orbit count condition, a group-theoretic assertion about the size of the set of positions obtained by repeatedly acting by a specified element and then applying a place-adjusting map. It does not prove the condition; it packages it as a proposition.
 
-The statement uses the previously available objects `GG`, `Psi`, `placeOf`, and the group-theoretic order `orderOf` from the reference material. For an element `φ : GG e`, the notation `φ.1` denotes its first component in `G0 = ℤˣ × ℤˣ`, and `φ.2` denotes its second component in `HGrp e`.
+For a natural number \(e\), set
+\[
+G_0=(\mathbb Z^\times)\times(\mathbb Z^\times),
+\qquad
+H_e=\left(\mathbb Z/2^{e+2}\mathbb Z\right)^\times \big/\langle -1\rangle,
+\qquad
+G_e=G_0\times H_e .
+\]
+Thus an element \(g\in G_e\) has a first component \(g_0\in G_0\), which is a pair \((a,b)\in(\mathbb Z^\times)^2\), and a second component \(g_H\in H_e\). Let \(\Psi_e=\{((a,b),h)\in G_e : b=1\}\) be the kernel of the homomorphism \(G_e\to\mathbb Z^\times\) sending \(((a,b),h)\mapsto b\). Set \(c_e=((-1,-1),1)\in G_e\), and define the place map \(p_e\colon G_e\to G_e\) by
+\[
+p_e(g)=
+\begin{cases}
+g, & b=1,\\
+c_e g, & b\neq 1,
+\end{cases}
+\]
+where \(g_0=(a,b)\). Also let \(\operatorname{ord}\) denote the order of a group element.
 
-## D1. `Formalism.FrobeniusOrbits.HostOrbitCountSg`
-
-`HostOrbitCountSg` is the proposition defined as follows.
-
-For every natural number `e`, for every element `φ : GG e`, if
-
-$$
-\varphi.1 = ((1 : \mathbb Z^\times), (-1 : \mathbb Z^\times)),
-$$
-
-then for every `τ ∈ Psi e`, the following two assertions hold:
-
-1. 
-
-$$
-\operatorname{orderOf}(\varphi)
+<!-- lean: Formalism.FrobeniusOrbits.HostOrbitCountSg -->
+**Definition 1 (Host orbit count condition).** The host orbit count condition is the following assertion. For every \(e\in\mathbb N\), every \(\varphi\in G_e\) whose first component satisfies
+\[
+\varphi_0=(1,-1),
+\]
+and every \(\tau\in\Psi_e\), one has
+\[
+\operatorname{ord}(\varphi)
 =
-\operatorname{Nat.lcm}\bigl(2,\ \operatorname{orderOf}(\varphi.2)\bigr).
-$$
-
-That is, the order of `φ` in `GG e` equals the least common multiple of `2` and the order of the second component `φ.2` in `HGrp e`.
-
-2. 
-
-$$
-\left(\operatorname{Set.range}\bigl(i : \mathbb N \mapsto \operatorname{placeOf}(\varphi^i * \tau)\bigr)\right).\operatorname{ncard}
-=
-\operatorname{orderOf}(\varphi).
-$$
-
-That is, the natural-number cardinality (`ncard`) of the range of the sequence
-
-$$
-i \mapsto \operatorname{placeOf}(\varphi^i * \tau)
-$$
-
-equals the order of `φ`.
-
-Both conjuncts are under the same quantifier `∀ τ ∈ Psi e`. The definition has no explicit parameters and no proof; it simply names this proposition.
+\operatorname{lcm}\!\left(2,\operatorname{ord}(\varphi_H)\right),
+\]
+and the set of all positions
+\[
+\left\{\,p_e(\varphi^i\tau)\mid i\in\mathbb N\,\right\}
+\]
+has cardinality equal to \(\operatorname{ord}(\varphi)\).

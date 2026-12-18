@@ -1,137 +1,99 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/FockSpaceTableaux/LDrowLemmas.lean"
-declarations: ["Formalism.GradedWeylDivisibility.ldrow_rowAct_diag_eq", "Formalism.GradedWeylDivisibility.ldrow_prod_rowDeg", "Formalism.GradedWeylDivisibility.ldrow_aeval_monomial", "Formalism.GradedWeylDivisibility.ldrow_coeff_rowAct_diag", "Formalism.GradedWeylDivisibility.ldrow_weight_rowW"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "a63c3dee7dc0c926ff661c261c73fa758cccc0d85060e1ad6d678669b0df6774", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 6, "undecided": 1, "verified": 5, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `Formalism.GradedWeylDivisibility` and is contained in a `noncomputable section`. It opens the `MvPolynomial` and `Finset` namespaces. There are no definitions, structures, classes, or instances introduced in the module; the declarations are six lemmas/theorems.
+This module studies the action of a matrix on a multivariate polynomial ring whose variables are indexed by pairs consisting of a row index and a column index. The central idea is that a diagonal matrix acts by independently scaling each row of variables, so the action preserves each monomial’s exponent vector and multiplies its coefficient by a product of powers determined by the row sums of that exponent vector. The main results are the diagonal-action formula, the action on monomials, the resulting coefficient formula, the identification of row degrees with a natural weight, and the fact that the identity matrix acts as the identity algebra endomorphism.
 
-Throughout, $R$ is a universe-polymorphic type with a commutative ring structure, and $k,n$ are natural numbers. Thus the polynomial ring is
+Let \(R\) be a commutative ring, and let \(k,n\) be natural numbers. Consider the polynomial ring \(R[X]\) in variables \(X_{i,s}\), where \(i\in\{1,\dots,k\}\) and \(s\in\{1,\dots,n\}\). For a \(k\times k\) matrix \(G=(g_{i,j})\) over \(R\), define the row action \(\Phi_G\) to be the \(R\)-algebra endomorphism of \(R[X]\) determined on generators by
+\[
+\Phi_G(X_{i,s})=\sum_{j=1}^{k} g_{i,j}X_{j,s}.
+\]
+For a finitely supported exponent vector \(u=(u_{i,s})\), define the row degree of row \(i\) by
+\[
+d_i(u)=\sum_{s=1}^{n} u_{i,s}.
+\]
+Also let \(\eta_i\in\mathbb N^k\) be the standard row vector with \((\eta_i)_j=1\) when \(j=i\) and \(0\) otherwise, and define the row-weight map by \(\omega(i,s)=\eta_i\).
 
-$$
-R[X_v : v \in \operatorname{Fin} k \times \operatorname{Fin} n].
-$$
+<!-- lean: Formalism.GradedWeylDivisibility.ldrow_rowAct_diag_eq -->
+**Lemma 1 (Diagonal row action).** Let \(t=(t_1,\dots,t_k)\in R^k\), and let \(D_t\) be the diagonal matrix with diagonal entries \(t_i\). Then \(\Phi_{D_t}\) is the \(R\)-algebra endomorphism sending each generator \(X_{i,s}\) to \(t_iX_{i,s}\).
 
-The parameter $R$ in `rowAct` is explicit, while the size parameters $k,n$ are generally implicit; in D1 and D6 the parameter $n$ of `rowAct` is supplied explicitly. No type is required to lie in a fixed universe or in `Type` rather than an arbitrary universe. The notation $C$ denotes the coefficient map into a multivariate polynomial ring, $X_v$ denotes the variable indexed by $v$, and `monomial u c` denotes the monomial with exponent vector $u$ and coefficient $c$.
+*Proof.* For the diagonal matrix \(D_t\), the \((i,j)\)-entry is \(t_i\) when \(j=i\) and \(0\) otherwise. Hence the defining formula for the row action gives
+\[
+\Phi_{D_t}(X_{i,s})=\sum_{j=1}^{k}(D_t)_{i,j}X_{j,s}=t_iX_{i,s}.
+\]
+Because \(R\) is commutative, the row action is an \(R\)-algebra endomorphism, and an \(R\)-algebra endomorphism of a polynomial ring is determined by its values on the generators. Therefore the two maps agree on all of \(R[X]\). \(\square\)
 
-## D1. `Formalism.GradedWeylDivisibility.ldrow_rowAct_diag_eq`
+<!-- lean: Formalism.GradedWeylDivisibility.ldrow_prod_rowDeg -->
+**Lemma 2 (Product grouped by rows).** For every \(t=(t_1,\dots,t_k)\in R^k\) and every exponent vector \(u\),
+\[
+\prod_{i,s} t_i^{\,u_{i,s}}=\prod_{i=1}^{k} t_i^{\,d_i(u)}.
+\]
 
-Let $R$ be a commutative ring, let $k,n$ be natural numbers, and let $t : \operatorname{Fin} k \to R$. Then
+*Proof.* Regroup the finite product over all pairs \((i,s)\) according to the first index:
+\[
+\prod_{i,s} t_i^{\,u_{i,s}}
+=\prod_{i=1}^{k}\prod_{s=1}^{n} t_i^{\,u_{i,s}}.
+\]
+For each fixed \(i\), the repeated exponent law in the commutative ring \(R\) gives
+\[
+\prod_{s=1}^{n} t_i^{\,u_{i,s}}
+=t_i^{\,\sum_{s=1}^{n}u_{i,s}}
+=t_i^{\,d_i(u)}.
+\]
+Commutativity of \(R\) is used precisely to rearrange and combine the scalar factors. \(\square\)
 
-$$
-\operatorname{rowAct}_R^{\,n}(\operatorname{diag}(t))
-=
-\operatorname{aeval}_{v \mapsto C(t_{v_1})X_v}.
-$$
+<!-- lean: Formalism.GradedWeylDivisibility.ldrow_aeval_monomial -->
+**Lemma 3 (Action on monomials).** Let \(c\in R\) and let \(u\) be an exponent vector. Under the diagonal row action,
+\[
+\Phi_{D_t}\!\left(cX^u\right)
+=c\left(\prod_{i=1}^{k}t_i^{\,d_i(u)}\right)X^u.
+\]
 
-Here $\operatorname{diag}(t)$ is the diagonal $k \times k$ matrix with entries $t_i$ on the diagonal, and both sides are $R$-algebra endomorphisms of $R[X_v : v \in \operatorname{Fin} k \times \operatorname{Fin} n]$. The right-hand side is the algebra homomorphism determined by sending each variable $X_v$ to $C(t_{v_1})X_v$.
+*Proof.* By Lemma 1, the diagonal action sends \(X_{i,s}\) to \(t_iX_{i,s}\). Since it is an \(R\)-algebra homomorphism, it sends the scalar \(c\) to \(c\) and therefore
+\[
+\Phi_{D_t}(cX^u)
+=c\prod_{i,s}(t_iX_{i,s})^{u_{i,s}}
+=c\left(\prod_{i,s}t_i^{\,u_{i,s}}\right)X^u.
+\]
+By Lemma 2, the scalar product equals \(\prod_{i=1}^{k}t_i^{\,d_i(u)}\). Thus the exponent vector \(u\) is unchanged and the coefficient is multiplied by that product. Commutativity of \(R\) allows the scalar factors to be collected in front of the monomial. \(\square\)
 
-Proof: Unfold the definition of `rowAct`; the image of a variable is a sum over the row index $b$. For the diagonal matrix, all terms vanish except $b=v_1$, leaving exactly $C(t_{v_1})X_v$. The equality of algebra homomorphisms follows by checking the displayed variable images pointwise.
+<!-- lean: Formalism.GradedWeylDivisibility.ldrow_coeff_rowAct_diag -->
+**Lemma 4 (Coefficient formula for diagonal action).** For every polynomial \(f\in R[X]\), every exponent vector \(m\), and every \(t=(t_1,\dots,t_k)\in R^k\),
+\[
+[X^m]\Phi_{D_t}(f)
+=\bigl([X^m]f\bigr)\prod_{i=1}^{k}t_i^{\,d_i(m)}.
+\]
 
-## D2. `Formalism.GradedWeylDivisibility.ldrow_prod_rowDeg`
+*Proof.* Write \(f\) as a finite sum of monomials. By Lemma 3, the diagonal action sends a monomial \(cX^u\) to a scalar multiple of \(X^u\), so it never changes the exponent vector. Hence a monomial with exponent \(u\) contributes to the coefficient of \(X^m\) only when \(u=m\), and in that case its contribution is \(c\prod_{i=1}^{k}t_i^{\,d_i(m)}\). Summing these contributions over the monomial expansion of \(f\) gives the stated formula. The sum is finite, and \(R\)-linearity is available because \(R\) is commutative. \(\square\)
 
-Let $R$ be a commutative ring, let $k,n$ be natural numbers, let $t : \operatorname{Fin} k \to R$, and let
+<!-- lean: Formalism.GradedWeylDivisibility.ldrow_weight_rowW -->
+**Lemma 5 (Row degree as a weight).** For every exponent vector \(m\) and every row index \(a\),
+\[
+\sum_{i,s} m_{i,s}\,(\omega(i,s))_a=d_a(m).
+\]
 
-$$
-u : \operatorname{Fin} k \times \operatorname{Fin} n \to_{\mathrm{fin}} \mathbb{N}
-$$
+*Proof.* By definition \(\omega(i,s)=\eta_i\), and the \(a\)-th coordinate of \(\eta_i\) is \(1\) when \(i=a\) and \(0\) otherwise. Thus in the sum over all pairs \((i,s)\), only the terms with \(i=a\) survive. The remaining sum is
+\[
+\sum_{s=1}^{n} m_{a,s}=d_a(m).
+\]
+No ring structure is used here; this is a purely combinatorial identity of finite sums. \(\square\)
 
-be a finitely supported exponent vector. Then
+<!-- lean: Formalism.GradedWeylDivisibility.ldrow_rowAct_one -->
+**Lemma 6 (Identity matrix).** Let \(I_k\) be the \(k\times k\) identity matrix. Then the row action \(\Phi_{I_k}\) is the identity \(R\)-algebra endomorphism of \(R[X]\).
 
-$$
-\prod_{v \in \operatorname{supp} u} t_{v_1}^{u(v)}
-=
-\prod_{a \in \operatorname{Fin} k} t_a^{\operatorname{rowDeg}(u,a)}.
-$$
-
-Equivalently, in the notation of the source, the finitely supported product `u.prod (fun v e => t v.1 ^ e)` equals $\prod_{a:\operatorname{Fin}k} t_a^{\operatorname{rowDeg}(u,a)}$.
-
-Proof: Because the index type is finite, rewrite the finitely supported product as a product over all pairs, using exponent zero outside the support. Split the product over the product type $\operatorname{Fin} k \times \operatorname{Fin} n$ into an iterated product over the first coordinate $a$ and the second coordinate $s$. For each fixed $a$, the product
-
-$$
-\prod_{s \in \operatorname{Fin} n} t_a^{u(a,s)}
-$$
-
-equals $t_a^{\sum_s u(a,s)}$ by the product-of-powers identity. The sum $\sum_s u(a,s)$ is exactly `rowDeg u a`. This proves the stated equality.
-
-## D3. `Formalism.GradedWeylDivisibility.ldrow_aeval_monomial`
-
-Let $R$ be a commutative ring, let $k,n$ be natural numbers, let $t : \operatorname{Fin} k \to R$, let $u : \operatorname{Fin} k \times \operatorname{Fin} n \to_{\mathrm{fin}} \mathbb{N}$, and let $c \in R$. Then
-
-$$
-\operatorname{aeval}_{v \mapsto C(t_{v_1})X_v}\bigl(\operatorname{monomial}(u,c)\bigr)
-=
-\operatorname{monomial}\!\left(
-u,\,
-c \prod_{a \in \operatorname{Fin} k} t_a^{\operatorname{rowDeg}(u,a)}
-\right).
-$$
-
-Thus the evaluation map that sends $X_v$ to $C(t_{v_1})X_v$ preserves the exponent vector $u$ and multiplies the coefficient $c$ by the product of the row-wise powers of the entries of $t$.
-
-Proof: Expand the monomial and apply the evaluation map. The coefficient factor is the product over the support of $u$ of $C(t_{v_1})^{u(v)}$, which is the constant polynomial associated to $\prod_{v\in\operatorname{supp}u} t_{v_1}^{u(v)}$. By D2, this product equals $\prod_a t_a^{\operatorname{rowDeg}(u,a)}$. Combining this constant factor with the original coefficient $c$ and rearranging multiplication gives the claimed monomial.
-
-## D4. `Formalism.GradedWeylDivisibility.ldrow_coeff_rowAct_diag`
-
-Let $R$ be a commutative ring, let $k,n$ be natural numbers, let $t : \operatorname{Fin} k \to R$, let $f \in R[X_v : v \in \operatorname{Fin} k \times \operatorname{Fin} n]$, and let $m : \operatorname{Fin} k \times \operatorname{Fin} n \to_{\mathrm{fin}} \mathbb{N}$. Then
-
-$$
-\operatorname{coeff}_m\bigl(\operatorname{rowAct}_R^{\,n}(\operatorname{diag}(t))(f)\bigr)
-=
-\operatorname{coeff}_m(f)\cdot
-\prod_{a \in \operatorname{Fin} k} t_a^{\operatorname{rowDeg}(m,a)}.
-$$
-
-That is, applying `rowAct` with the diagonal matrix $\operatorname{diag}(t)$ multiplies the coefficient of each monomial $m$ by the same row-wise product.
-
-Proof: First replace `rowAct` with the evaluation map from D1. Then prove the coefficient formula by induction on the polynomial $f$, using the monomial-basis induction principle for multivariate polynomials. In the monomial case $f=\operatorname{monomial}(u,c)$, use D3 to compute the image. Extracting the coefficient of $m$ gives $c\prod_a t_a^{\operatorname{rowDeg}(u,a)}$ when $m=u$, and $0$ otherwise; comparing with $\operatorname{coeff}_m(f)$ gives the formula in both cases. For sums, use additivity of `rowAct` and of coefficient extraction, apply the induction hypotheses to the two summands, and combine using distributivity:
-
-$$
-(\operatorname{coeff}_m(p)+\operatorname{coeff}_m(q)) \cdot P
-=
-\operatorname{coeff}_m(p)\cdot P+\operatorname{coeff}_m(q)\cdot P,
-$$
-
-where $P=\prod_a t_a^{\operatorname{rowDeg}(m,a)}$.
-
-## D5. `Formalism.GradedWeylDivisibility.ldrow_weight_rowW`
-
-Let $k,n$ be natural numbers, let $m : \operatorname{Fin} k \times \operatorname{Fin} n \to_{\mathrm{fin}} \mathbb{N}$, and let $a \in \operatorname{Fin} k$. Then
-
-$$
-\operatorname{Finsupp.weight}(\operatorname{rowW} k n, m)(a)
-=
-\operatorname{rowDeg}(m,a).
-$$
-
-There is no ring parameter in this statement. The weighted degree of the exponent vector $m$ with respect to `rowW k n`, evaluated at the row index $a$, is exactly the total exponent in row $a$.
-
-Proof: Expand the definition of `Finsupp.weight`. Since the index type is finite, replace the finitely supported sum by a sum over all pairs $(b,s)\in \operatorname{Fin}k\times\operatorname{Fin}n$, using that missing terms have zero coefficient. Then the expression is a sum over $b\in\operatorname{Fin}k$ of an inner sum over $s\in\operatorname{Fin}n$. For $b\ne a$, every term of the inner sum vanishes because `rowW k n (b,s)` is the unit vector concentrated at $b$, hence is zero at $a$. For $b=a$, the corresponding coefficient is $1$, so the inner sum is $\sum_s m(a,s)$, which is `rowDeg m a`. Thus only the $b=a$ term contributes.
-
-## D6. `Formalism.GradedWeylDivisibility.ldrow_rowAct_one`
-
-Let $R$ be a commutative ring, and let $k,n$ be natural numbers. Then
-
-$$
-\operatorname{rowAct}_R^{\,n}\bigl(1_{\operatorname{Mat}_k(R)}\bigr)
-=
-\operatorname{id}_{R[X_v : v\in \operatorname{Fin}k\times\operatorname{Fin}n]}.
-$$
-
-Here $1_{\operatorname{Mat}_k(R)}$ is the $k\times k$ identity matrix. The equality is between $R$-algebra endomorphisms of the multivariate polynomial ring.
-
-Proof: By algebra-homomorphism extensionality for multivariate polynomials, it suffices to check the equality on each variable $X_v$. Applying `rowAct` with the identity matrix sends $X_v$ to
-
-$$
-\sum_{b\in\operatorname{Fin}k} C(1_{v_1,b})X_{(b,v_2)}.
-$$
-
-The identity-matrix entries $1_{v_1,b}$ vanish unless $b=v_1$, so the sum collapses to $X_v$. The identity algebra homomorphism also sends $X_v$ to $X_v$. Hence the two algebra homomorphisms agree on all variables and therefore are equal.
+*Proof.* On a generator \(X_{i,s}\), the defining formula gives
+\[
+\Phi_{I_k}(X_{i,s})
+=\sum_{j=1}^{k}\delta_{i,j}X_{j,s}
+=X_{i,s},
+\]
+where \(\delta_{i,j}\) is \(1\) when \(i=j\) and \(0\) otherwise. Since an \(R\)-algebra endomorphism of a polynomial ring is determined by its values on generators, \(\Phi_{I_k}\) is the identity on all of \(R[X]\). Commutativity of \(R\) is used to regard both maps as \(R\)-algebra endomorphisms. \(\square\)

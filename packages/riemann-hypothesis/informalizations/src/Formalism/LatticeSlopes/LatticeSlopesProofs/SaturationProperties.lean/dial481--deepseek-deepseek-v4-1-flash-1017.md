@@ -1,149 +1,88 @@
 ---
 module: "src/Formalism/LatticeSlopes/LatticeSlopesProofs/SaturationProperties.lean"
-declarations: ["Formalism.F.rank_eq_finrank_span", "Formalism.F.saturation_properties", "Formalism.F.covol_anti_same_rank"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "9259f4e92010784088c6f07c927817a6feae45b964fb8577e5ff90b5ea8f42cf", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 3, "undecided": 0, "verified": 3, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a noncomputable section in the namespace `Formalism.F`, with the namespaces `Module` and `Submodule` opened. There are no ambient variables stated once for all declarations; each theorem introduces its own type `E` and its own submodules. In every declaration, `E` is a universe-polymorphic type, not a type restricted to `Type`. It is equipped with a normed additive commutative group structure, a real inner product space structure, and finite-dimensionality over `ℝ`. A submodule written as `N`, `L`, etc. is a `ℤ`-submodule of `E`. The condition `DiscreteTopology N` means that the subtype topology on `N` is discrete. The function `rk` is `Formalism.F.rk`, so `rk N = Module.finrank ℤ N`. The functions `covol`, `satur`, and the propositions `IsSaturated`, `SaturProps`, `CovolAntiSameRank` are those from the reference material.
+This exposition presents three results about discrete ℤ-submodules of a finite-dimensional real inner product space. The central idea is that such a discrete submodule is a full-rank lattice inside its real span: its ℤ-rank equals the real dimension of that span. Saturation inside a lattice preserves the real span and therefore the rank, and covolume comparison for same-rank sublattices reduces to the determinant of an integer change-of-basis matrix, whose square is at least one.
 
----
-
-## D1. `Formalism.F.rank_eq_finrank_span`
-
-Let `E` be a universe-polymorphic type with a normed additive commutative group structure, a real inner product space structure, and finite dimension over `ℝ`. Let `N` be a `ℤ`-submodule of `E`, and assume that the subtype topology on `N` is discrete. Then
-
+Throughout, let $E$ be a finite-dimensional real inner product space with its norm topology. A ℤ-submodule of $E$ is an additive subgroup closed under integer multiplication. It is called discrete when the induced subspace topology on its underlying set is discrete. For a ℤ-submodule $N$, its rank $\operatorname{rk}(N)$ is its rank as a free ℤ-module, equivalently the cardinality of any ℤ-basis. For a subset $X\subseteq E$, write $\operatorname{span}_{\mathbb R}(X)$ for its real linear span. For ℤ-submodules $L,N\subseteq E$, define the saturation of $N$ in $L$ by
 $$
-\operatorname{rk}(N)
-=
-\dim_{\mathbb R}\bigl(\operatorname{span}_{\mathbb R}(N)\bigr),
+\operatorname{sat}_L(N)=L\cap \operatorname{span}_{\mathbb R}(N).
 $$
-
-where the right-hand side is the real finrank of the real-linear span in `E` of the underlying set of `N`, and `rk N = Module.finrank ℤ N`. In the statement, `E` and its structures are implicit, `N` is explicit, and the discreteness hypothesis is an implicit instance.
-
-Proof. Let $V=\operatorname{span}_{\mathbb R}(N)$ as a real subspace of `E`. Let $N'$ be the `ℤ`-submodule of $V$ obtained by pulling back `N` along the inclusion $V\hookrightarrow E$, with scalars restricted to `ℤ`. There is a `ℤ`-linear equivalence $N'\simeq N$ sending an element of $N'$ to its image in `E`; its inverse sends $y\in N$ to the same vector regarded as an element of $V$, using $y\in \operatorname{span}_{\mathbb R}(N)$.
-
-The proof transfers discreteness from `N` to `N'`: the natural map $N'\to N$ is continuous and injective, so `N'` is discrete. It then shows that `N'` is a `ℤ`-lattice in the real space $V$, using that the real span of $N'$ inside $V$ is all of $V$. The lattice rank theorem for `N'` gives
-
+A ℤ-submodule $M\subseteq L$ is saturated in $L$ if every $x\in L$ that lies in $\operatorname{span}_{\mathbb R}(M)$ already belongs to $M$. For a discrete ℤ-submodule $M$ with ℤ-basis $m_1,\dots,m_r$, its covolume is
 $$
-\operatorname{finrank}_{\mathbb Z}(N')=\dim_{\mathbb R}(V).
+\operatorname{covol}(M)=\sqrt{\det\bigl(\langle m_i,m_j\rangle\bigr)_{1\le i,j\le r}},
+$$
+where $\langle\cdot,\cdot\rangle$ is the inner product on $E$; this is independent of the choice of ℤ-basis, and for $r=0$ the empty determinant is $1$ by convention.
+
+<!-- lean: Formalism.F.rank_eq_finrank_span -->
+**Theorem 1 (Rank equals dimension of real span).** Let $E$ be a finite-dimensional real inner product space and let $N\subseteq E$ be a discrete ℤ-submodule. Then
+$$
+\operatorname{rk}(N)=\dim_{\mathbb R}\operatorname{span}_{\mathbb R}(N).
 $$
 
-The linear equivalence $N'\simeq N$ gives
+*Proof.* Set $V=\operatorname{span}_{\mathbb R}(N)$ and let $\widetilde N=\{x\in V:x\in N\}$. Then $\widetilde N$ is a ℤ-submodule of $V$, and the map $\widetilde N\to N$ sending a vector to itself in $E$ is a ℤ-linear isomorphism. Hence $\operatorname{rk}(\widetilde N)=\operatorname{rk}(N)$. Since $N$ is discrete and the map $\widetilde N\to N$ is a continuous bijection onto a discrete space, the subspace topology on $\widetilde N$ is discrete. Also $\widetilde N$ spans $V$ over $\mathbb R$ by the definition of $V$. Thus $\widetilde N$ is a discrete full-rank ℤ-submodule of the finite-dimensional real vector space $V$. By the standard lattice-rank theorem, a discrete ℤ-submodule of a finite-dimensional real vector space which spans that space over $\mathbb R$ has ℤ-rank equal to the real dimension. Therefore $\operatorname{rk}(\widetilde N)=\dim_{\mathbb R}(V)$, and so $\operatorname{rk}(N)=\dim_{\mathbb R}\operatorname{span}_{\mathbb R}(N)$. ∎
 
-$$
-\operatorname{finrank}_{\mathbb Z}(N)=\operatorname{finrank}_{\mathbb Z}(N').
-$$
+<!-- lean: Formalism.F.saturation_properties -->
+**Theorem 2 (Saturation properties).** Let $E$ be a finite-dimensional real inner product space, let $L,N\subseteq E$ be ℤ-submodules with $L$ discrete and $N\subseteq L$, and set $S=\operatorname{sat}_L(N)=L\cap\operatorname{span}_{\mathbb R}(N)$. Then $S$ is saturated in $L$, $N\subseteq S$, and $\operatorname{rk}(S)=\operatorname{rk}(N)$.
 
-Combining these equalities yields the claimed equality.
+*Proof.* By definition $S\subseteq L$. If $x\in N$, then $x\in L$ because $N\subseteq L$, and $x\in\operatorname{span}_{\mathbb R}(N)$ because $N$ is contained in its real span; hence $x\in S$. Thus $N\subseteq S$.
 
----
-
-## D2. `Formalism.F.saturation_properties`
-
-This theorem has no explicit arguments and asserts the proposition `Formalism.F.SaturProps`. Expanded, it says: for every universe-polymorphic real inner product space `E` finite-dimensional over `ℝ`, for all `ℤ`-submodules `L` and `N` of `E`, if `L` has discrete subtype topology and $N\le L$, then, with
-
-$$
-S=\operatorname{satur}(L,N),
-$$
-
-the following three statements hold:
-
-1. `S` is saturated relative to `L`: $S\le L$, and every $x\in L$ which lies in the real span of `S` already lies in `S`.
-2. $N\le S$.
-3. $\operatorname{rk}(S)=\operatorname{rk}(N)$.
-
-Here `satur L N` is the reference definition: the intersection of `L` with the `ℤ`-restriction of the real span of `N`.
-
-Proof. Let $S=\operatorname{satur}(L,N)$. From the definition, $S\le L$. Also $N\le S$, because $N\le L$ and every element of `N` lies in its real span.
-
-Next the proof shows
-
+To see that $S$ is saturated in $L$, suppose $x\in L$ and $x\in\operatorname{span}_{\mathbb R}(S)$. Since $S\subseteq\operatorname{span}_{\mathbb R}(N)$, we have $\operatorname{span}_{\mathbb R}(S)\subseteq\operatorname{span}_{\mathbb R}(N)$. Conversely $N\subseteq S$, so $\operatorname{span}_{\mathbb R}(N)\subseteq\operatorname{span}_{\mathbb R}(S)$. Therefore
 $$
 \operatorname{span}_{\mathbb R}(S)=\operatorname{span}_{\mathbb R}(N).
 $$
+Hence $x\in\operatorname{span}_{\mathbb R}(N)$, and together with $x\in L$ this gives $x\in L\cap\operatorname{span}_{\mathbb R}(N)=S$. Thus $S$ is saturated in $L$.
 
-The inclusion $\operatorname{span}_{\mathbb R}(S)\le \operatorname{span}_{\mathbb R}(N)$ follows because every element of $S$ already lies in the real span of `N`; equivalently, the real span of `S` is contained in that of `N`. The reverse inclusion follows from $N\le S$ and monotonicity of the real span.
+For the rank equality, note that $S\subseteq L$ and $N\subseteq L$, so the discreteness of $L$ implies that both $S$ and $N$ are discrete in their subspace topologies. Theorem 1, applied to the finite-dimensional real inner product space $E$ and to each of $S$ and $N$, gives
+$$
+\operatorname{rk}(S)=\dim_{\mathbb R}\operatorname{span}_{\mathbb R}(S)
+\quad\text{and}\quad
+\operatorname{rk}(N)=\dim_{\mathbb R}\operatorname{span}_{\mathbb R}(N).
+$$
+Since the two real spans are equal, $\operatorname{rk}(S)=\operatorname{rk}(N)$. ∎
 
-Now take $x\in L$ with $x\in \operatorname{span}_{\mathbb R}(S)$. By the span equality, $x\in \operatorname{span}_{\mathbb R}(N)$. Since also $x\in L$, it follows from the definition of $S$ that $x\in S$. Hence $S$ is saturated relative to `L`.
-
-For the rank equality, both `S` and `N` are subsets of the discrete submodule `L`, so their subtype topologies are discrete. Applying the preceding theorem `Formalism.F.rank_eq_finrank_span` to `S` and to `N` expresses both ranks as real finranks of their real spans. The span equality above then gives $\operatorname{rk}(S)=\operatorname{rk}(N)$.
-
----
-
-## D3. `Formalism.F.covol_anti_same_rank`
-
-This theorem has no explicit arguments and asserts the proposition `Formalism.F.CovolAntiSameRank`. Expanded, it says: for every universe-polymorphic real inner product space `E` finite-dimensional over `ℝ`, for all `ℤ`-submodules `N` and `N'` of `E`, if
-
-1. `N'` has discrete subtype topology,
-2. $N\le N'$,
-3. $\operatorname{rk}(N)=\operatorname{rk}(N')$,
-
-then
-
+<!-- lean: Formalism.F.covol_anti_same_rank -->
+**Theorem 3 (Covolume anti-monotonicity at equal rank).** Let $E$ be a finite-dimensional real inner product space, and let $N,N'\subseteq E$ be ℤ-submodules. Assume that $N'$ is discrete, that $N\subseteq N'$, and that $\operatorname{rk}(N)=\operatorname{rk}(N')$. Then
 $$
 \operatorname{covol}(N')\le \operatorname{covol}(N).
 $$
 
-Thus, under an inclusion of equal rank, the covolume of the larger submodule is at most the covolume of the smaller one.
-
-Proof. The discreteness of `N'` implies discreteness of `N`, since `N` is a subset of `N'`. Let $d=\operatorname{rk}(N')$. Choose a `ℤ`-basis $e$ of `N'`, indexed by the standard finite set of size $d$, and choose a `ℤ`-basis $f$ of `N`, reindexed by the same finite set using the equality of ranks. Since $N\le N'$, each $f_j$ is an element of `N'`. Define an integer matrix $M$ whose $i,j$-entry is the $i$-th coordinate of $f_j$ when expanded in the basis $e$ of `N'`.
-
-For every $j$, the vector $f_j$, regarded in `E`, satisfies
-
+*Proof.* Since $N\subseteq N'$ and $N'$ is discrete, the subspace topology on $N$ is also discrete. Let $r=\operatorname{rk}(N)=\operatorname{rk}(N')$. Choose a ℤ-basis $e_1,\dots,e_r$ of $N'$ and a ℤ-basis $f_1,\dots,f_r$ of $N$. By Theorem 1, for each of these discrete lattices the number of basis vectors equals the real dimension of its real span. Since the basis vectors span that real span over $\mathbb R$, they are ℝ-linearly independent. Consequently the Gram matrices
 $$
-f_j=\sum_i M_{i,j}\, e_i
+G_{N'}=(\langle e_i,e_j\rangle)_{1\le i,j\le r},
+\qquad
+G_N=(\langle f_i,f_j\rangle)_{1\le i,j\le r}
 $$
+are positive definite, so their determinants are positive (with determinant $1$ in the empty case $r=0$).
 
-with the integer coefficients $M_{i,j}$ regarded as real scalars. Applying the reference theorem `Formalism.F.gram_sum_smul_eq_transpose_mul` to the basis $e$ and the real-cast matrix of $M$ gives the Gram-matrix identity
-
+Because $f_j\in N\subseteq N'$ and $e_1,\dots,e_r$ form a ℤ-basis of $N'$, there are unique integers $a_{ij}$ such that
 $$
-G_f = M_{\mathbb R}^{T}\, G_e\, M_{\mathbb R},
+f_j=\sum_{i=1}^r a_{ij}e_i
+\qquad (1\le j\le r).
 $$
-
-where $G_e$ and $G_f$ are the Gram matrices of the images of the bases $e$ and $f$ in `E`, and $M_{\mathbb R}$ is $M$ with entries cast to `ℝ`.
-
-Taking determinants, using multiplicativity of determinant and invariance under transpose, and using that the determinant of the real-cast matrix equals the real cast of the integer determinant of $M$, gives
-
+Let $A=(a_{ij})$ be the corresponding integer matrix. Then
 $$
-\det(G_f)=\bigl((\det M)_{\mathbb R}\bigr)^2\det(G_e).
+G_N=A^{\mathsf T}G_{N'}A,
 $$
-
-The proof also uses the private auxiliary fact that, for a discrete `ℤ`-submodule of a finite-dimensional real inner product space, the images in `E` of any `ℤ`-basis are linearly independent over `ℝ`. This auxiliary fact is proved by comparing the `ℤ`-span of the basis with the submodule, passing to real spans, and then using `Formalism.F.rank_eq_finrank_span` together with the fact that a `ℤ`-basis has cardinality equal to the `ℤ`-finrank. Applying this fact to `N'` with basis $e$, and to `N` with basis $f$, shows that $G_e$ and $G_f$ are Gram matrices of real-linearly independent families. Hence both are positive definite and have positive determinants.
-
-Since $\det(G_f)>0$, the determinant formula forces $\det M\ne 0$. A nonzero integer has absolute value at least $1$, so its square is at least $1$. Therefore
-
+and taking determinants gives
 $$
-1\le \bigl((\det M)_{\mathbb R}\bigr)^2.
+\det(G_N)=(\det A)^2\det(G_{N'}).
 $$
-
-Finally, the covolume formulas are identified. Since `N'` is discrete and $e$ is its chosen `ℤ`-basis,
-
+Since both determinants on the left and on the right are positive, $\det A\ne 0$. As $A$ has integer entries, $\det A$ is a nonzero integer, so $(\det A)^2\ge 1$. Therefore
 $$
-\operatorname{covol}(N')=\sqrt{\det(G_e)}.
+\operatorname{covol}(N)
+=\sqrt{\det(G_N)}
+=|\det A|\,\sqrt{\det(G_{N'})}
+\ge \sqrt{\det(G_{N'})}
+=\operatorname{covol}(N').
 $$
-
-For `N`, the definition of covolume uses its chosen `ℤ`-basis; the reference theorem `Formalism.F.det_gram_basis_eq` shows that the determinant of the Gram matrix is independent of the choice of `ℤ`-basis of `N`, so
-
-$$
-\operatorname{covol}(N)=\sqrt{\det(G_f)}.
-$$
-
-Using $\det(G_f)=c^2\det(G_e)$ with $c^2\ge 1$ and $\det(G_e)>0$, we get
-
-$$
-\det(G_e)\le \det(G_f).
-$$
-
-The monotonicity of the real square root then gives
-
-$$
-\operatorname{covol}(N')\le \operatorname{covol}(N).
-$$
+Thus $\operatorname{covol}(N')\le \operatorname{covol}(N)$. ∎

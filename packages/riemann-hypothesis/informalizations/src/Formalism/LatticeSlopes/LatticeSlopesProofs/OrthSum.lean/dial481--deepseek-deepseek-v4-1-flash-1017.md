@@ -1,278 +1,201 @@
 ---
 module: "src/Formalism/LatticeSlopes/LatticeSlopesProofs/OrthSum.lean"
-declarations: ["Formalism.F.discreteTopology_span_range_and_covol", "Formalism.F.discreteTopology_sup_and_covol_sup", "Formalism.F.degree_le_rank_mul_maxSlope", "Formalism.F.degree_le_rank_mul_maxSlope_of_injective", "Formalism.F.orthogonal_sum_slope"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "734c50825c5a8416808cf607401068bac5f127a6228a3e130ac931ffebc3a808", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 6, "undecided": 1, "verified": 5, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in a noncomputable section, inside the namespace `Formalism.F`, with `Module` and `Submodule` opened. The ambient field is $\mathbb R$. The main ambient type is universe-polymorphic $E$, carrying the structures of a normed additive commutative group, a real inner-product space, and a finite-dimensional real vector space. No type in the module is forced to lie in `Type 0`; all ambient and index types are universe-polymorphic. The symbols $\sqcup$, $\bot$, and $\operatorname{span}_{\mathbb Z}$ refer to the usual supremum, zero submodule, and integer span of submodules. The module uses the earlier notions `covol`, `rk`, `deg`, `slope`, `slopes`, `muMax`, `IsSaturated`, `quot`, and the proposition-valued definitions `CovolEqGram`, `CovolPos`, `CovolBasic`, `GramDetLe`, `SlopeLeMuMax`, `SlopeInequality`, `DegQuot`, `MuMaxMono`, `OrthSum`, etc., as given in the reference material. All topology on a submodule is the subtype topology inherited from $E$.
+Throughout, $V$ is a finite-dimensional real inner product space, with inner product $\langle\cdot,\cdot\rangle$ and norm $\lVert\cdot\rVert$. An integer lattice is a $\mathbb Z$-submodule $L\subseteq V$ whose subspace topology is discrete. For such an $L$, let $r(L)=\dim_{\mathbb Z}L$, which is finite. If $\alpha_1,\dots,\alpha_r$ is a $\mathbb Z$-basis of $L$, the covolume is
+\[
+\operatorname{covol}(L)=\sqrt{\det\bigl(\langle \alpha_i,\alpha_j\rangle\bigr)},
+\]
+with $\operatorname{covol}(\{0\})=1$. The degree is $\delta(L)=-\log \operatorname{covol}(L)$, and for nonzero $L$ the slope is $\sigma(L)=\delta(L)/r(L)$. For a lattice $L$, let
+\[
+\mathcal S(L)=\{\sigma(N): N\subseteq L,\ N\neq \{0\}\}
+\]
+and let $\mu(L)=\sup \mathcal S(L)$, with the convention $\mu(\{0\})=0$. The main result is the orthogonal-sum theorem: for two discrete orthogonal lattices, the sum is discrete, degrees add, and, when both lattices are nonzero, the maximal slope of the sum is the maximum of the two maximal slopes. The central tools are the Gram determinant formula for covolumes, block-diagonal Gram matrices for orthogonal sums, and an orthogonal-projection argument that splits a submodule of a sum into a part in one summand and a quotient part mapping boundedly into the other.
 
-## D1. `Formalism.F.discreteTopology_span_range_and_covol`
-
-Let $E$ be a finite-dimensional real inner-product space. Let $\iota$ be a finite index type with decidable equality, and let $u:\iota\to E$. Assume that the family $u$ is linearly independent over $\mathbb R$. Then the $\mathbb Z$-submodule
-
-$$
-\operatorname{span}_{\mathbb Z}(\operatorname{range} u)
-$$
-
-has discrete topology as a subtype of $E$, and
-
-$$
-\operatorname{covol}\bigl(\operatorname{span}_{\mathbb Z}(\operatorname{range} u)\bigr)
-=
-\sqrt{\det\bigl((\langle u_i,u_j\rangle_{\mathbb R})_{i,j\in\iota}\bigr)}.
-$$
-
-The theorem has no other hypotheses.
-
-Proof: it first applies `discreteTopology_span_range_of_linearIndependent` to $u$ and the real linear-independence hypothesis to obtain discreteness of the $\mathbb Z$-span. Then it restricts the real linear independence of $u$ to $\mathbb Z$, obtaining a $\mathbb Z$-basis of the $\mathbb Z$-span via `Basis.span`. The universal statement `covol_eq_gram` is applied to this basis, giving `covol` as the square root of the determinant of the Gram matrix of the basis elements. Finally `Basis.span_apply` identifies the chosen basis elements with the original vectors $u_i$, yielding the displayed Gram determinant.
-
-## D2. `Formalism.F.discreteTopology_sup_and_covol_sup`
-
-Let $E$ be as above, and let $L_1,L_2\le E$ be $\mathbb Z$-submodules. Assume $L_1$ has discrete topology and $L_2$ has discrete topology; these are instance arguments. Assume the orthogonality condition
-
-$$
-\forall x\in L_1,\ \forall y\in L_2,\qquad \langle x,y\rangle_{\mathbb R}=0.
-$$
-
-Then
-
-$$
-\operatorname{DiscreteTopology}(L_1\sqcup L_2)
-$$
-
-and
-
-$$
-\operatorname{covol}(L_1\sqcup L_2)
-=
-\operatorname{covol}(L_1)\operatorname{covol}(L_2).
-$$
-
-Proof: choose finite $\mathbb Z$-bases $b_1$ and $b_2$ of $L_1$ and $L_2$, and let $v_1,v_2$ be their images in $E$. By `linearIndependent_coe_basis'''`, each $v_i$ is linearly independent over $\mathbb R$. The orthogonality hypothesis makes the real spans of $v_1$ and $v_2$ orthogonal, hence disjoint. Therefore the combined family $\operatorname{Sum.elim} v_1 v_2$ is real-linearly independent, using `LinearIndependent.sum_type`. By `span_range_coe_basis'`, the $\mathbb Z$-span of $v_1$ is $L_1$ and the $\mathbb Z$-span of $v_2$ is $L_2$, so the $\mathbb Z$-span of the combined family is $L_1\sqcup L_2$. Applying D1 to the combined family gives discreteness of $L_1\sqcup L_2$ and expresses its covolume as the square root of the determinant of the combined Gram matrix. The combined Gram matrix is block diagonal with diagonal blocks the Gram matrices of $v_1$ and $v_2$, because of orthogonality. The determinant of the first block is positive by `det_gram_basis_pos`. Using `covol_eq_gram` for $L_1$ and $L_2$, and the determinant formula for a block-diagonal matrix together with $\sqrt{\det A\det B}=\sqrt{\det A}\sqrt{\det B}$ when $\det A\ge 0$, one obtains the product formula.
-
-## D3. `Formalism.F.degree_le_rank_mul_maxSlope`
-
-Let $E$ be as above, and let $L,N\le E$ be $\mathbb Z$-submodules. Suppose $L$ has discrete topology, and suppose $N\le L$. Then
-
-$$
-\deg(N)\le \operatorname{rk}(N)\cdot \operatorname{muMax}(L),
-$$
-
-where $\operatorname{rk}(N)$ is regarded as a real number. The hypotheses $L$ discrete and $N\le L$ are explicit.
-
-Proof: first make the discreteness of $L$ available as an instance. If $N=\bot$, use the first part of `covol_basic_properties` to get $\operatorname{covol}(\bot)=1$, and $\operatorname{rk}(\bot)=0$; hence both sides are $0$. Otherwise $N\ne\bot$. Since $N\le L$, `discreteTopology_of_le` gives discreteness of $N$. The inequality
-
-$$
-\operatorname{slope}(N)\le \operatorname{muMax}(L)
-$$
-
-is obtained from `slopeLeMuMax_of` applied to `slopesBdd_of gram_det_le`. Since $N\ne\bot$, the rank $\operatorname{rk}(N)$ is positive, and so is its real coercion. Unfolding $\operatorname{slope}(N)=\deg(N)/\operatorname{rk}(N)$, multiplying the slope inequality by the positive real number $\operatorname{rk}(N)$, and simplifying gives the desired inequality.
-
-## D4. `Formalism.F.degree_le_rank_mul_maxSlope_of_injective`
-
-Let $E$ be as above, and let $Q,M\le E$ be $\mathbb Z$-submodules. Suppose $Q$ has discrete topology and $M$ has discrete topology. Let
-
-$$
-\psi:Q\to_{\mathbb Z} M
-$$
-
-be a $\mathbb Z$-linear map. Assume $\psi$ is injective and satisfies the norm bound
-
-$$
-\forall x:Q,\qquad \|(\psi x:M)\|_E\le \|x\|_E.
-$$
-
-Then
-
-$$
-\deg(Q)\le \operatorname{rk}(Q)\cdot \operatorname{muMax}(M).
-$$
-
-The discreteness proofs for $Q$ and $M$, the map $\psi$, injectivity, and the norm bound are explicit hypotheses.
-
-Proof: if $Q=\bot$, use `covol_basic_properties` and $\operatorname{rk}(\bot)=0$, as in D3. Otherwise $Q\ne\bot$. Apply `slopeInequality_of` to `slopeLeMuMax_of (slopesBdd_of gram_det_le)`, with ambient spaces both $E$, with submodules $Q$ and $M$, with the given discreteness assumptions, with the map $\psi$, and with constant $C=1$. The hypothesis of that result is exactly the norm bound on $\psi$, up to the factor $1$. The resulting inequality is
-
-$$
-\operatorname{slope}(Q)\le \operatorname{muMax}(M)+\log 1.
-$$
-
-Since $\log 1=0$, this gives $\operatorname{slope}(Q)\le \operatorname{muMax}(M)$. Because $Q\ne\bot$, $\operatorname{rk}(Q)>0$. Unfolding $\operatorname{slope}$ and multiplying by the positive real $\operatorname{rk}(Q)$ gives the stated degree bound.
-
-## D5. `Formalism.F.slope_le_max_maxSlope`
-
-Let $E$ be as above, and let $L_1,L_2,N\le E$ be $\mathbb Z$-submodules. Assume:
-1. $L_1$ has discrete topology;
-2. $L_2$ has discrete topology;
-3. $L_1$ and $L_2$ are orthogonal, i.e.
-   
-
-$$
-\forall x\in L_1,\ \forall y\in L_2,\qquad \langle x,y\rangle_{\mathbb R}=0;
-$$
-
-4. $L_1\sqcup L_2$ has discrete topology;
-5. $N\le L_1\sqcup L_2$;
-6. $N\ne\bot$.
-
-Then
-
-$$
-\operatorname{slope}(N)
-\le
-\max\bigl(\operatorname{muMax}(L_1),\operatorname{muMax}(L_2)\bigr).
-$$
-
-Proof: let $P$ be the orthogonal projection of $E$ onto the real span of $L_2$. The orthogonality of $L_1$ and $L_2$ implies that the real span of $L_1$ is contained in the orthogonal complement of the real span of $L_2$. Consequently:
-- $P$ vanishes on the real span of $L_1$;
-- $P$ fixes every element of $L_2$;
-- for every $x\in L_1\sqcup L_2$, one has $P x\in L_2$ and $x-Px\in L_1$;
-- $P$ is norm-nonincreasing: $\|P x\|\le \|x\|$.
-
-Set
-
-$$
-K=N\cap L_1.
-$$
-
-The proof shows that $K$ is saturated in $N$ in the sense of `IsSaturated N K`. Indeed, $K\le N$, and if $x\in N$ lies in the real span of $K$, then $P x=0$ because the real span of $K$ is contained in the real span of $L_1$. Since $x\in N\le L_1\sqcup L_2$, the earlier projection property gives $x-Px\in L_1$. With $P x=0$, this yields $x\in L_1$, hence $x\in N\cap L_1=K$.
-
-Applying `degree_quotient` to $N$ and $K$ gives, with $Q=\operatorname{quot}(N,K)$:
-
-$$
-\operatorname{DiscreteTopology}(Q),\qquad
-\operatorname{rk}(N)=\operatorname{rk}(K)+\operatorname{rk}(Q),\qquad
-\deg(N)=\deg(K)+\deg(Q).
-$$
-
-For $x\in N$, the projection identity
-
-$$
-P\bigl(\operatorname{proj}_{(\operatorname{span}_{\mathbb R}K)^\perp} x\bigr)=P x
-$$
-
-holds: writing this projection as $x-\operatorname{proj}_{\operatorname{span}_{\mathbb R}K}x$, the subtracted term lies in the real span of $K\subseteq \operatorname{span}_{\mathbb R}L_1$, where $P$ vanishes. This identity implies that $P$ maps $Q$ into $L_2$. The proof defines a $\mathbb Z$-linear map
-
-$$
-\psi:Q\to_{\mathbb Z} L_2,\qquad \psi(y)=P(y),
-$$
-
-using this containment. This map is injective: if $P(y)=0$, write $y$ as the projection of some $x\in N$ onto $(\operatorname{span}_{\mathbb R}K)^\perp$. Then $P x=0$, so $x\in L_1$ as above, hence $x\in K$, and therefore $y=0$. The map $\psi$ is norm-nonincreasing because $P$ is.
-
-Now apply D3 to $K\le L_1$:
-
-$$
-\deg(K)\le \operatorname{rk}(K)\operatorname{muMax}(L_1).
-$$
-
-Apply D4 to the injective norm-nonincreasing map $\psi:Q\to L_2$:
-
-$$
-\deg(Q)\le \operatorname{rk}(Q)\operatorname{muMax}(L_2).
-$$
-
-Since $N\ne\bot$, $\operatorname{rk}(N)>0$. The rank and degree decompositions give
-
-$$
-\deg(N)=\deg(K)+\deg(Q)
-\le \operatorname{rk}(K)\operatorname{muMax}(L_1)
-  +\operatorname{rk}(Q)\operatorname{muMax}(L_2).
-$$
-
-Using the nonnegativity of the natural ranks and the elementary inequalities
-
-$$
-\operatorname{muMax}(L_1)\le \max(\operatorname{muMax}(L_1),\operatorname{muMax}(L_2)),
+<!-- lean: Formalism.F.discreteTopology_span_range_and_covol -->
+**Theorem 1 (Gram formula for integer spans).** Let $I$ be a finite index set and let $u_i\in V$ for $i\in I$. If the family $(u_i)_{i\in I}$ is linearly independent over $\mathbb R$, then the integer span
+\[
+L=\operatorname{span}_{\mathbb Z}\{u_i:i\in I\}
+\]
+is discrete, and
+\[
+\operatorname{covol}(L)=\sqrt{\det G},
 \qquad
-\operatorname{muMax}(L_2)\le \max(\operatorname{muMax}(L_1),\operatorname{muMax}(L_2)),
-$$
+G=(\langle u_i,u_j\rangle)_{i,j\in I}.
+\]
 
-one bounds the right-hand side by
+**Proof.** Real linear independence implies integer linear independence by restricting scalars from $\mathbb R$ to $\mathbb Z$. Thus the $u_i$ form a $\mathbb Z$-basis of $L$. Since their real span has dimension $|I|$, the finite integer span is a discrete lattice. The Gram matrix of this basis is $G$, and the standard basis formula for covolume gives $\operatorname{covol}(L)=\sqrt{\det G}$. The determinant is positive when the rank is positive and equals $1$ in rank zero, so the square root is the positive real covolume.
 
-$$
-(\operatorname{rk}(K)+\operatorname{rk}(Q))
-\max(\operatorname{muMax}(L_1),\operatorname{muMax}(L_2))
-=
-\operatorname{rk}(N)\max(\operatorname{muMax}(L_1),\operatorname{muMax}(L_2)).
-$$
-
-Finally, unfolding $\operatorname{slope}(N)=\deg(N)/\operatorname{rk}(N)$ and using positivity of $\operatorname{rk}(N)$ gives the stated inequality.
-
-## D6. `Formalism.F.orthogonal_sum_slope`
-
-This theorem is the assertion that the proposition `Formalism.F.OrthSum` holds. Explicitly, for every finite-dimensional real inner-product space $E$, for all $\mathbb Z$-submodules $L_1,L_2\le E$, if $L_1$ has discrete topology, $L_2$ has discrete topology, and $L_1$ is orthogonal to $L_2$, then:
-
-$$
-\operatorname{DiscreteTopology}(L_1\sqcup L_2),
-$$
-
-$$
-\deg(L_1\sqcup L_2)=\deg(L_1)+\deg(L_2),
-$$
-
-and, if $L_1\ne\bot$ and $L_2\ne\bot$, then
-
-$$
-\operatorname{muMax}(L_1\sqcup L_2)
-=
-\max\bigl(\operatorname{muMax}(L_1),\operatorname{muMax}(L_2)\bigr).
-$$
-
-Proof: apply D2 to $L_1,L_2$ and the orthogonality hypothesis, obtaining discreteness of $L_1\sqcup L_2$ and
-
-$$
-\operatorname{covol}(L_1\sqcup L_2)
+<!-- lean: Formalism.F.discreteTopology_sup_and_covol_sup -->
+**Theorem 2 (Orthogonal sums multiply covolumes).** Let $L_1,L_2\subseteq V$ be discrete integer lattices. Assume that
+\[
+\langle x,y\rangle=0
+\]
+for all $x\in L_1$ and all $y\in L_2$. Then $L_1+L_2$ is discrete, and
+\[
+\operatorname{covol}(L_1+L_2)
 =
 \operatorname{covol}(L_1)\operatorname{covol}(L_2).
-$$
+\]
 
-For the degree additivity, use `covol_pos_of_discrete` to know $\operatorname{covol}(L_1)$ and $\operatorname{covol}(L_2)$ are positive, hence nonzero. Unfolding $\deg=-\log(\operatorname{covol})$, rewriting the covolume of the supremum as a product, and using $\log(ab)=\log a+\log b$ for positive $a,b$, gives
+**Proof.** Choose a $\mathbb Z$-basis $\alpha_1,\dots,\alpha_s$ of $L_1$ and a $\mathbb Z$-basis $\beta_1,\dots,\beta_t$ of $L_2$. Because the lattices are discrete, their basis vectors are real-linearly independent. Orthogonality of $L_1$ and $L_2$ implies that the real spans $\operatorname{span}_{\mathbb R}L_1$ and $\operatorname{span}_{\mathbb R}L_2$ are orthogonal, so the combined family $\alpha_1,\dots,\alpha_s,\beta_1,\dots,\beta_t$ is real-linearly independent. Its integer span is exactly $L_1+L_2$. By Theorem 1, $L_1+L_2$ is discrete and its covolume is the square root of the determinant of the Gram matrix of the combined basis. This Gram matrix is block diagonal:
+\[
+\begin{pmatrix}
+G_1 & 0\\
+0 & G_2
+\end{pmatrix},
+\]
+where $G_1$ and $G_2$ are the Gram matrices of the two bases. Hence
+\[
+\operatorname{covol}(L_1+L_2)
+=
+\sqrt{\det G_1\,\det G_2}
+=
+\sqrt{\det G_1}\sqrt{\det G_2}
+=
+\operatorname{covol}(L_1)\operatorname{covol}(L_2).
+\]
+The determinants are nonnegative, so the square-root factorization is valid.
 
-$$
-\deg(L_1\sqcup L_2)=\deg(L_1)+\deg(L_2).
-$$
+<!-- lean: Formalism.F.degree_le_rank_mul_maxSlope -->
+**Theorem 3 (Degree bound by rank times maximal slope).** Let $L\subseteq V$ be a discrete integer lattice and let $N\subseteq L$ be an integer submodule. Then
+\[
+\delta(N)\le r(N)\,\mu(L).
+\]
 
-For the $\operatorname{muMax}$ equality, assume $L_1\ne\bot$ and $L_2\ne\bot$. First prove
+**Proof.** If $N=\{0\}$, then $\operatorname{covol}(N)=1$, so $\delta(N)=0$ and $r(N)=0$, giving the claim. Assume $N\neq\{0\}$. Since $N\subseteq L$ and $L$ is discrete, $N$ is discrete as a subspace of $L$. The slope $\sigma(N)$ belongs to $\mathcal S(L)$ because $N\subseteq L$ and $N\neq\{0\}$. The slopes of nonzero submodules of a discrete lattice are bounded above by the Gram determinant bound, so the definition of $\mu(L)$ as a supremum gives
+\[
+\sigma(N)\le \mu(L).
+\]
+Because $N\neq\{0\}$, its rank satisfies $r(N)>0$. Multiplying the inequality by the positive number $r(N)$ and using $\sigma(N)=\delta(N)/r(N)$ yields
+\[
+\delta(N)=r(N)\sigma(N)\le r(N)\mu(L).
+\]
 
-$$
-\operatorname{muMax}(L_1\sqcup L_2)\le
-\max(\operatorname{muMax}(L_1),\operatorname{muMax}(L_2)).
-$$
+<!-- lean: Formalism.F.degree_le_rank_mul_maxSlope_of_injective -->
+**Theorem 4 (Injective norm-nonincreasing maps preserve the degree bound).** Let $Q,M\subseteq V$ be discrete integer lattices. Let $\psi:Q\to M$ be an injective $\mathbb Z$-linear map such that
+\[
+\lVert \psi(x)\rVert\le \lVert x\rVert
+\]
+for every $x\in Q$. Then
+\[
+\delta(Q)\le r(Q)\,\mu(M).
+\]
 
-Since $\operatorname{muMax}(L_1\sqcup L_2)$ is the supremum of the set of slopes of nonzero submodules of $L_1\sqcup L_2$, it suffices to show every such slope is at most the maximum. For any $N\le L_1\sqcup L_2$ with $N\ne\bot$, D5 gives
+**Proof.** If $Q=\{0\}$, then $\delta(Q)=0$ and $r(Q)=0$, so the inequality is immediate. Assume $Q\neq\{0\}$. Then $r(Q)>0$. The slope inequality for an injective $\mathbb Z$-linear map with norm bound $c$ gives $\sigma(Q)\le \mu(M)+\log c$; here the norm bound is $c=1$, so $\log c=0$ and therefore
+\[
+\sigma(Q)\le \mu(M).
+\]
+Multiplying by the positive rank $r(Q)$ gives
+\[
+\delta(Q)=r(Q)\sigma(Q)\le r(Q)\mu(M).
+\]
 
-$$
-\operatorname{slope}(N)\le
-\max(\operatorname{muMax}(L_1),\operatorname{muMax}(L_2)).
-$$
+<!-- lean: Formalism.F.slope_le_max_maxSlope -->
+**Theorem 5 (Slopes in an orthogonal sum are bounded by the two maximal slopes).** Let $L_1,L_2\subseteq V$ be discrete orthogonal integer lattices, and assume that $L_1+L_2$ is discrete. Let $N\subseteq L_1+L_2$ be a nonzero integer submodule. Then
+\[
+\sigma(N)\le \max\{\mu(L_1),\mu(L_2)\}.
+\]
 
-Taking the supremum over all such $N$ gives the first inequality. The set of slopes used here is nonempty because $L_1\ne\bot$ and $L_1\le L_1\sqcup L_2$.
+**Proof.** Because $V$ is finite-dimensional, it is complete, and every real subspace is closed; hence the orthogonal projections used below are defined. Let $p$ be the orthogonal projection onto $\operatorname{span}_{\mathbb R}L_2$. Orthogonality gives $p(s)=0$ for every $s\in \operatorname{span}_{\mathbb R}L_1$, and $p(t)=t$ for every $t\in \operatorname{span}_{\mathbb R}L_2$. Thus, for $x=s+t\in L_1+L_2$ with $s\in L_1$ and $t\in L_2$, one has $p(x)=t\in L_2$ and $x-p(x)=s\in L_1$.
 
-For the reverse inequality, use the monotonicity result `muMaxMono_of` applied to `slopesBdd_of gram_det_le`. Since $L_1\le L_1\sqcup L_2$ and $L_1\ne\bot$, monotonicity gives
+Let $K=N\cap L_1$. We claim that $K$ is saturated in $N$: if $x\in N$ and $x\in \operatorname{span}_{\mathbb R}K$, then $x\in K$. Indeed, $\operatorname{span}_{\mathbb R}K\subseteq \operatorname{span}_{\mathbb R}L_1$, so $p(x)=0$. Since $x\in N\subseteq L_1+L_2$, the property above gives $x-p(x)\in L_1$. With $p(x)=0$, this says $x\in L_1$, and since also $x\in N$, we get $x\in K$.
 
-$$
-\operatorname{muMax}(L_1)\le \operatorname{muMax}(L_1\sqcup L_2).
-$$
+Let $R$ be the image of $N$ under the orthogonal projection onto $(\operatorname{span}_{\mathbb R}K)^\perp$. The quotient theorem for a saturated submodule of a discrete lattice says that $R$ is discrete and that
+\[
+r(N)=r(K)+r(R),
+\qquad
+\delta(N)=\delta(K)+\delta(R).
+\]
+The assumption that $L_1+L_2$ is discrete makes $N$ discrete, so this quotient theorem applies.
 
-Similarly, since $L_2\le L_1\sqcup L_2$ and $L_2\ne\bot$,
+Define $\varphi:R\to L_2$ by $\varphi(y)=p(y)$. For $y\in R$, choose $x\in N$ with $y=\pi_{K^\perp}(x)$, where $\pi_{K^\perp}$ is the orthogonal projection onto $(\operatorname{span}_{\mathbb R}K)^\perp$. Since $p$ vanishes on $\operatorname{span}_{\mathbb R}K$, we have $p(y)=p(x)$. Because $x\in N\subseteq L_1+L_2$, the earlier property gives $p(x)\in L_2$, so $\varphi$ indeed maps into $L_2$. The map $\varphi$ is norm-nonincreasing because $p$ is an orthogonal projection, so $\lVert \varphi(y)\rVert\le \lVert y\rVert$.
 
-$$
-\operatorname{muMax}(L_2)\le \operatorname{muMax}(L_1\sqcup L_2).
-$$
+We next show that $\varphi$ is injective. Suppose $\varphi(y)=0$. Then $p(y)=0$, hence $p(x)=p(y)=0$. Therefore $x-p(x)=x$ lies in $L_1$. Since also $x\in N$, we have $x\in N\cap L_1=K$. Consequently $y=\pi_{K^\perp}(x)=0$. Thus $\varphi$ is injective.
 
-Therefore
-
-$$
-\max(\operatorname{muMax}(L_1),\operatorname{muMax}(L_2))
+Apply Theorem 3 to $K\subseteq L_1$:
+\[
+\delta(K)\le r(K)\mu(L_1).
+\]
+Apply Theorem 4 to the injective norm-nonincreasing map $\varphi:R\to L_2$:
+\[
+\delta(R)\le r(R)\mu(L_2).
+\]
+Combining these inequalities and the rank and degree relations for $N,K,R$ gives
+\[
+\delta(N)
+=
+\delta(K)+\delta(R)
 \le
-\operatorname{muMax}(L_1\sqcup L_2).
-$$
+r(K)\mu(L_1)+r(R)\mu(L_2)
+\le
+(r(K)+r(R))\max\{\mu(L_1),\mu(L_2)\}
+=
+r(N)\max\{\mu(L_1),\mu(L_2)\}.
+\]
+Since $N\neq\{0\}$, we have $r(N)>0$, so dividing by $r(N)$ yields
+\[
+\sigma(N)=\frac{\delta(N)}{r(N)}
+\le
+\max\{\mu(L_1),\mu(L_2)\}.
+\]
 
-Combining the two inequalities gives the required equality.
+<!-- lean: Formalism.F.orthogonal_sum_slope -->
+**Theorem 6 (Orthogonal sum theorem).** Let $L_1,L_2\subseteq V$ be discrete orthogonal integer lattices. Then:
+
+1. $L_1+L_2$ is discrete;
+2. $\delta(L_1+L_2)=\delta(L_1)+\delta(L_2)$;
+3. if $L_1\neq\{0\}$ and $L_2\neq\{0\}$, then
+\[
+\mu(L_1+L_2)=\max\{\mu(L_1),\mu(L_2)\}.
+\]
+
+**Proof.** The discreteness of $L_1+L_2$ follows from Theorem 2. The same theorem gives
+\[
+\operatorname{covol}(L_1+L_2)
+=
+\operatorname{covol}(L_1)\operatorname{covol}(L_2).
+\]
+Discrete lattices have positive covolume, so taking negative logarithms gives
+\[
+\delta(L_1+L_2)
+=
+-\log\bigl(\operatorname{covol}(L_1)\operatorname{covol}(L_2)\bigr)
+=
+-\log\operatorname{covol}(L_1)-\log\operatorname{covol}(L_2)
+=
+\delta(L_1)+\delta(L_2).
+\]
+
+Now assume $L_1\neq\{0\}$ and $L_2\neq\{0\}$. For the upper bound, let $N\subseteq L_1+L_2$ be any nonzero integer submodule. Theorem 5, applied with the already established discreteness of $L_1+L_2$, gives
+\[
+\sigma(N)\le \max\{\mu(L_1),\mu(L_2)\}.
+\]
+Taking the supremum over all such $N$ yields
+\[
+\mu(L_1+L_2)\le \max\{\mu(L_1),\mu(L_2)\}.
+\]
+For the reverse inequality, use monotonicity of the maximal slope under inclusion: if $A\subseteq B$ are nonzero discrete integer lattices, then every nonzero submodule of $A$ is also a nonzero submodule of $B$, so $\mathcal S(A)\subseteq\mathcal S(B)$ and hence $\mu(A)\le\mu(B)$. Since $L_1\subseteq L_1+L_2$ and $L_2\subseteq L_1+L_2$, we obtain
+\[
+\mu(L_1)\le \mu(L_1+L_2),
+\qquad
+\mu(L_2)\le \mu(L_1+L_2).
+\]
+Therefore
+\[
+\max\{\mu(L_1),\mu(L_2)\}\le \mu(L_1+L_2).
+\]
+Together with the upper bound, this proves
+\[
+\mu(L_1+L_2)=\max\{\mu(L_1),\mu(L_2)\}.
+\]
+Thus the orthogonal-sum statement holds.

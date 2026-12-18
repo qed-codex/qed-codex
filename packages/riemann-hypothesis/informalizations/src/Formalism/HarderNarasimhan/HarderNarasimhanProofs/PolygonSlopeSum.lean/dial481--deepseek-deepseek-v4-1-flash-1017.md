@@ -1,222 +1,432 @@
 ---
 module: "src/Formalism/HarderNarasimhan/HarderNarasimhanProofs/PolygonSlopeSum.lean"
-declarations: ["Formalism.HN.hnSum_mem_zl", "Formalism.HN.hnSum_zl_mono", "Formalism.HN.hnSum_zl_sup", "Formalism.HN.hnSum_rk_bot", "Formalism.HN.polygon_slope_sum"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "196cbfa01518934958ff5b2d979fe1e3448730994dc2ae2d7c610424a0b24f55", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 11, "undecided": 5, "verified": 5, "wrong": 1}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a noncomputable section in the namespace `Formalism.HN`; it opens `Module` and `Submodule`. All types are universe-polymorphic; no type is forced to lie in `Type` rather than an arbitrary universe.
+## Overview
 
-For D1–D3, the ambient data are arbitrary types $R,V,E$ with a ring structure on $R$, an additive commutative group structure on $V$, an $R$-module structure on $V$, a normed additive commutative group structure on $E$, a real inner-product-space structure on $E$, and an additive homomorphism $\rho:V\to E$. For D4–D6, there is the additional assumption that $E$ is finite-dimensional over $\mathbb R$.
+This module studies an additive map $\rho$ from an $R$-module $V$ to a finite-dimensional real inner product space $E$, together with the integer lattices obtained by taking images of submodules of $V$. The central result is the Harder–Narasimhan summation property, denoted here by $\mathrm{HNSum}$: it controls lower slope bounds for finite joins of admissible lattices and gives the expected additive behaviour of degree, maximal slope, and minimal slope for orthogonal direct sums.
 
-For D7–D11, the module uses separate universes $u,v,w,x$, with $R:\mathrm{Type}\ u$, $V:\mathrm{Type}\ v$, $E:\mathrm{Type}\ w$, the same ring/module/normed/inner-product assumptions, and the additional finite-dimensionality assumption on $E$. The universe $x$ occurs in the conclusion of D10 as the fourth universe parameter of `Formalism.HN.HNSum`. D11 has no explicit hypotheses: it is the closed proposition `Formalism.HN.HNSum`.
+The proof is assembled from elementary lattice lemmas about images, monotonicity, joins, heredity, orthogonality, rank of the zero lattice, rank additivity for orthogonal lattices under degree-supermodularity, and a splitting inequality. The final implication combines three global hypotheses—degree-supermodularity, the slope-characterization property, and the basic saturation properties—to obtain $\mathrm{HNSum}$. The last theorem of the module, the polygon slope sum theorem, supplies these three hypotheses from the imported Harder–Narasimhan results and hence establishes $\mathrm{HNSum}$ unconditionally.
 
-D1. `Formalism.HN.hnSum_mem_zl`
+## Setting and notation
 
-For a submodule $N\le V$ over $R$ and a vector $y\in E$,
+Let $R$ be a ring, let $V$ be a left $R$-module, and let $E$ be a real inner product space, finite-dimensional from Lemma 4 onward. Let
+\[
+\rho:V\longrightarrow E
+\]
+be an additive homomorphism.
 
-$$
-y\in \operatorname{zl}_\rho(N)
-\iff
-\exists x\in N,\ \rho(x)=y.
-$$
+For a submodule $N\subseteq V$, define the image lattice
+\[
+Z_\rho(N)=\{\rho(x)\mid x\in N\}\subseteq E,
+\]
+regarded as a $\mathbb Z$-submodule of $E$. Thus $y\in Z_\rho(N)$ exactly when $y=\rho(x)$ for some $x\in N$.
 
-The proof is exactly the definition of membership in the image submodule $\operatorname{zl}_\rho(N)$: it is definitional equality, with no further argument.
+A submodule $L\subseteq V$ is called a $\rho$-lattice if $\rho$ is injective on $L$ and $Z_\rho(L)$ is discrete in the subspace topology inherited from $E$.
 
-D2. `Formalism.HN.hnSum_zl_mono`
+For any $\mathbb Z$-submodule $\Lambda\subseteq E$, its rank is $\operatorname{rk}_F(\Lambda)=\operatorname{finrank}_{\mathbb Z}(\Lambda)$, its covolume is $\operatorname{covol}(\Lambda)=\sqrt{\det(\langle v_i,v_j\rangle)}$ for a $\mathbb Z$-basis $(v_i)$ when $\Lambda$ is discrete (and $0$ otherwise), its degree is $\operatorname{deg}_F(\Lambda)=-\log\operatorname{covol}(\Lambda)$, and its slope is $\operatorname{slope}_F(\Lambda)=\operatorname{deg}_F(\Lambda)/\operatorname{rk}_F(\Lambda)$ (taking value $0$ when $\operatorname{rk}_F(\Lambda)=0$). For a submodule $N\subseteq V$ we write
+\[
+\operatorname{rk}_\rho(N)=\operatorname{rk}_F(Z_\rho(N)),\qquad
+\operatorname{deg}_\rho(N)=\operatorname{deg}_F(Z_\rho(N)),\qquad
+\operatorname{slope}_\rho(N)=\operatorname{slope}_F(Z_\rho(N)).
+\]
+A submodule $S\subseteq L$ is *saturated* in $L$ (relative to $\rho$) when $Z_\rho(L)\cap\operatorname{span}_{\mathbb R}(Z_\rho(S))=Z_\rho(S)$. For $\mathbb Z$-submodules $B\subseteq A\subseteq E$, write $A/B$ for the projected quotient lattice obtained as the image of $A$ under orthogonal projection onto $(\operatorname{span}_{\mathbb R}B)^\perp$. The slope extrema are defined by
+\[
+\mu_{\max}(L)=\sup\{\operatorname{slope}_\rho(N):N\subseteq L,\ N\ne0\},
+\qquad
+\mu_{\min}(L)=\inf\{\operatorname{slope}_F(Z_\rho(L)/Z_\rho(N)):N\subsetneq L\text{ saturated in }L\}.
+\]
 
-For submodules $A,B\le V$ over $R$, if $A\le B$, then
+The global properties used in the module are the following.
 
-$$
-\operatorname{zl}_\rho(A)\le \operatorname{zl}_\rho(B).
-$$
+- **Degree-supermodularity.** For every ambient data, every additive map $\rho$, every $\rho$-lattice $L$, and all submodules $A,B\subseteq L$,
+  \[
+  \operatorname{rk}_\rho(A\vee B)+\operatorname{rk}_\rho(A\wedge B)
+  =\operatorname{rk}_\rho(A)+\operatorname{rk}_\rho(B),
+  \]
+  and
+  \[
+  \operatorname{deg}_\rho(A)+\operatorname{deg}_\rho(B)
+  \le
+  \operatorname{deg}_\rho(A\vee B)+\operatorname{deg}_\rho(A\wedge B).
+  \]
 
-The proof takes $y\in \operatorname{zl}_\rho(A)$, uses D1 to obtain $x\in A$ with $\rho(x)=y$, uses $A\le B$ to get $x\in B$, and applies D1 again to conclude $y\in \operatorname{zl}_\rho(B)$.
+- **Slope characterization.** For every $\rho$-lattice $L\neq 0$:
+  1. for every real $\theta$, $\mu_{\max}(L)\le \theta$ if and only if $\operatorname{deg}_\rho(N)\le \theta\operatorname{rk}_\rho(N)$ for every $N\subseteq L$;
+  2. for every real $\theta$, $\theta\le \mu_{\min}(L)$ if and only if
+     \[
+     \theta\bigl(\operatorname{rk}_\rho(L)-\operatorname{rk}_\rho(N)\bigr)
+     \le
+     \operatorname{deg}_\rho(L)-\operatorname{deg}_\rho(N)
+     \]
+     for every $N\subseteq L$;
+  3. there exists a nonzero saturated submodule $N\subseteq L$ with
+     $\operatorname{slope}_\rho(N)=\mu_{\max}(L)$;
+  4. $\mu_{\min}(L)\le \operatorname{slope}_\rho(L)\le \mu_{\max}(L)$.
 
-D3. `Formalism.HN.hnSum_zl_sup`
+- **Basic saturation properties.** For every $\rho$-lattice $L$:
+  1. every submodule $N\subseteq L$ is a $\rho$-lattice;
+  2. if $A\subseteq B\subseteq L$, then $\operatorname{rk}_\rho(A)\le \operatorname{rk}_\rho(B)$, and equality of ranks implies $\operatorname{deg}_\rho(A)\le \operatorname{deg}_\rho(B)$;
+  3. if $S\subseteq L$ is saturated, $S\subseteq N\subseteq L$, and $\operatorname{rk}_\rho(N)=\operatorname{rk}_\rho(S)$, then $N=S$;
+  4. for $N\subseteq L$, $\operatorname{rk}_\rho(N)=0$ if and only if $N=0$;
+  5. $\operatorname{deg}_\rho(0)=0$, and both $0$ and $L$ are saturated in $L$;
+  6. if $S\subseteq L$ is saturated, then the quotient integer lattice $Z_\rho(L)/Z_\rho(S)$ has rank $\operatorname{rk}_\rho(L)-\operatorname{rk}_\rho(S)$ and degree $\operatorname{deg}_\rho(L)-\operatorname{deg}_\rho(S)$, and moreover $\operatorname{rk}_\rho(S)\le \operatorname{rk}_\rho(L)$.
 
-For submodules $A,B\le V$ over $R$,
+- **Harder–Narasimhan summation property $\mathrm{HNSum}$.** For every ambient data and every additive map $\rho$:
+  1. if $L$ is a $\rho$-lattice, $s$ is a nonempty finite set, $(U_i)_{i\in s}$ is a family of nonzero submodules $U_i\subseteq L$, and $\theta\le \mu_{\min}(U_i)$ for all $i\in s$, then
+     \[
+     \theta\le \mu_{\min}\Bigl(\bigvee_{i\in s} U_i\Bigr);
+     \]
+  2. if $A,B$ are $\rho$-lattices with $\rho(A)$ orthogonal to $\rho(B)$, then $A\vee B$ is a $\rho$-lattice,
+     \[
+     \operatorname{deg}_\rho(A\vee B)=\operatorname{deg}_\rho(A)+\operatorname{deg}_\rho(B),
+     \]
+     and if moreover $A\neq 0$ and $B\neq 0$, then
+     \[
+     \mu_{\max}(A\vee B)=\max\bigl(\mu_{\max}(A),\mu_{\max}(B)\bigr),
+     \qquad
+     \mu_{\min}(A\vee B)=\min\bigl(\mu_{\min}(A),\mu_{\min}(B)\bigr).
+     \]
 
-$$
-\operatorname{zl}_\rho(A\sqcup B)
-=
-\operatorname{zl}_\rho(A)\sqcup \operatorname{zl}_\rho(B).
-$$
+## Elementary lattice lemmas
 
-The proof is by antisymmetry. For the forward inclusion, if $y\in \operatorname{zl}_\rho(A\sqcup B)$, D1 gives $x\in A\sqcup B$ with $\rho(x)=y$. Write $x=a+b$ with $a\in A$ and $b\in B$. Then $\rho(x)=\rho(a)+\rho(b)$, and the two summands lie in $\operatorname{zl}_\rho(A)$ and $\operatorname{zl}_\rho(B)$, respectively. For the reverse inclusion, use D2 with $A\le A\sqcup B$ and $B\le A\sqcup B$, and conclude by the universal property of the supremum.
+<!-- lean: Formalism.HN.hnSum_mem_zl -->
+**Lemma 1 (Membership in the image lattice).** For a submodule $N\subseteq V$ and a vector $y\in E$, one has
+\[
+y\in Z_\rho(N)\quad\Longleftrightarrow\quad \exists x\in N,\ \rho(x)=y.
+\]
+This is immediate from the definition of $Z_\rho(N)$.
 
-D4. `Formalism.HN.hnSum_isLat_mono`
+<!-- lean: Formalism.HN.hnSum_zl_mono -->
+**Lemma 2 (Monotonicity of the image lattice).** If $A\subseteq B$ are submodules of $V$, then
+\[
+Z_\rho(A)\subseteq Z_\rho(B).
+\]
+Indeed, if $y=\rho(x)$ with $x\in A$, then $x\in B$, so $y\in Z_\rho(B)$.
 
-Assume $E$ is finite-dimensional. Let $L,N\le V$ over $R$. If $L$ is a lattice for $\rho$, i.e. `Formalism.HN.IsLat ρ L`, and $N\le L$, then $N$ is also a lattice for $\rho$:
+<!-- lean: Formalism.HN.hnSum_zl_sup -->
+**Lemma 3 (Images commute with joins).** For submodules $A,B\subseteq V$,
+\[
+Z_\rho(A\vee B)=Z_\rho(A)\vee Z_\rho(B).
+\]
+For the inclusion from left to right, write an element of $A\vee B$ as $a+b$ with $a\in A$ and $b\in B$. By additivity of $\rho$,
+\[
+\rho(a+b)=\rho(a)+\rho(b),
+\]
+which lies in $Z_\rho(A)\vee Z_\rho(B)$. The reverse inclusion follows from Lemma 2 applied to $A\subseteq A\vee B$ and $B\subseteq A\vee B$.
 
-$$
-\operatorname{IsLat}_\rho(L)\land N\le L
-\implies
-\operatorname{IsLat}_\rho(N).
-$$
+<!-- lean: Formalism.HN.hnSum_isLat_mono -->
+**Lemma 4 (Heredity of admissible lattices).** Assume $E$ is finite-dimensional. If $L$ is a $\rho$-lattice and $N\subseteq L$, then $N$ is a $\rho$-lattice.
 
-The proof separates the two defining properties of `IsLat`. The injectivity on $N$ follows from injectivity on $L$ by restriction along $N\le L$. For discreteness, use D2 to define the continuous inclusion map
+Injectivity of $\rho$ on $N$ is the restriction of injectivity on $L$. For discreteness, the inclusion $Z_\rho(N)\subseteq Z_\rho(L)$ is continuous and injective; since $Z_\rho(L)$ is discrete, the subspace $Z_\rho(N)$ is discrete as well.
 
-$$
-\operatorname{zl}_\rho(N)\to \operatorname{zl}_\rho(L),\qquad
-y\mapsto y,
-$$
-
-whose codomain is discrete by the hypothesis on $L$. This map is injective because its underlying map on $E$ is the identity; hence the domain is discrete by `DiscreteTopology.of_continuous_injective`.
-
-D5. `Formalism.HN.hnSum_orth_zero`
-
-Assume $E$ is finite-dimensional. Let $A\le V$ be a lattice for $\rho$. Let $x\in A$. If
-
-$$
-\langle \rho(x),\rho(x)\rangle_{\mathbb R}=0,
-$$
-
+<!-- lean: Formalism.HN.hnSum_orth_zero -->
+**Lemma 5 (Orthogonality forces zero).** Assume $E$ is finite-dimensional. Let $A$ be a $\rho$-lattice. If $x\in A$ and
+\[
+\langle \rho(x),\rho(x)\rangle=0,
+\]
 then $x=0$.
-The proof uses `inner_self_eq_zero` to deduce $\rho(x)=0$. Since $x\in A$ and $0\in A$, and $\rho(0)=0$, the injectivity part of `IsLat ρ A` gives $x=0$.
 
-D6. `Formalism.HN.hnSum_orth`
+By positive definiteness of the real inner product, $\rho(x)=0$. Since $0\in A$ and $\rho(0)=0$, injectivity of $\rho$ on $A$ gives $x=0$.
 
-Assume $E$ is finite-dimensional. Let $A,B\le V$ be lattices for $\rho$. Suppose
+<!-- lean: Formalism.HN.hnSum_orth -->
+**Lemma 6 (Orthogonal sums of admissible lattices).** Assume $E$ is finite-dimensional. Let $A,B$ be $\rho$-lattices and suppose
+\[
+\langle \rho(x),\rho(y)\rangle=0
+\]
+for all $x\in A$ and $y\in B$. Then:
+1. $A\vee B$ is a $\rho$-lattice;
+2. $A\wedge B=0$;
+3. $\operatorname{deg}_\rho(A\vee B)=\operatorname{deg}_\rho(A)+\operatorname{deg}_\rho(B)$.
 
-$$
-\forall x\in A,\ \forall y\in B,\quad
-\langle \rho(x),\rho(y)\rangle_{\mathbb R}=0.
-$$
+We use the imported orthogonal-sum theorem for discrete integer lattices: if $\Lambda$ and $\Xi$ are discrete $\mathbb Z$-submodules of a finite-dimensional real inner product space and every vector of $\Lambda$ is orthogonal to every vector of $\Xi$, then $\Lambda+\Xi$ is discrete and
+\[
+\operatorname{deg}_F(\Lambda+\Xi)=\operatorname{deg}_F(\Lambda)+\operatorname{deg}_F(\Xi).
+\]
+Applying this to $\Lambda=Z_\rho(A)$ and $\Xi=Z_\rho(B)$ gives discreteness of $Z_\rho(A)\vee Z_\rho(B)$ and additivity of degree. By Lemma 3,
+\[
+Z_\rho(A\vee B)=Z_\rho(A)\vee Z_\rho(B),
+\]
+so $Z_\rho(A\vee B)$ is discrete and the degree formula follows.
 
+To prove injectivity of $\rho$ on $A\vee B$, take elements
+\[
+u=a+b,\qquad u'=a'+b'
+\]
+with $a,a'\in A$ and $b,b'\in B$. If $\rho(u)=\rho(u')$, then by additivity,
+\[
+\rho(a-a')=\rho(b'-b).
+\]
+The left-hand side lies in $\rho(A)$ and the right-hand side lies in $\rho(B)$, so their inner product with each other is zero. Hence
+\[
+\langle \rho(a-a'),\rho(a-a')\rangle=0.
+\]
+Lemma 5 applied to $A$ gives $a-a'=0$. Similarly,
+\[
+\langle \rho(b'-b),\rho(b'-b)\rangle=0,
+\]
+and Lemma 5 applied to $B$ gives $b'-b=0$. Thus $u=u'$.
+
+Finally, if $x\in A\wedge B$, then orthogonality of $\rho(A)$ and $\rho(B)$ gives $\langle \rho(x),\rho(x)\rangle=0$, and Lemma 5 applied to $A$ yields $x=0$. Hence $A\wedge B=0$.
+
+<!-- lean: Formalism.HN.hnSum_rk_bot -->
+**Lemma 7 (Rank of the zero lattice).** Assume $E$ is finite-dimensional. Then
+\[
+\operatorname{rk}_\rho(0)=0.
+\]
+Indeed, $Z_\rho(0)=0$, and the ambient rank of the zero integer lattice is $0$.
+
+<!-- lean: Formalism.HN.hnSum_orth_rk -->
+**Lemma 8 (Rank additivity for orthogonal lattices).** Assume $E$ is finite-dimensional and degree-supermodularity holds. Let $A,B$ be $\rho$-lattices with $\rho(A)$ orthogonal to $\rho(B)$. Then
+\[
+\operatorname{rk}_\rho(A\vee B)=\operatorname{rk}_\rho(A)+\operatorname{rk}_\rho(B).
+\]
+By Lemma 6, $A\vee B$ is a $\rho$-lattice and $A\wedge B=0$. Apply degree-supermodularity to the $\rho$-lattice $A\vee B$ and the submodules $A,B\subseteq A\vee B$. It gives
+\[
+\operatorname{rk}_\rho(A\vee B)+\operatorname{rk}_\rho(A\wedge B)
+=\operatorname{rk}_\rho(A)+\operatorname{rk}_\rho(B).
+\]
+Since $A\wedge B=0$ and $\operatorname{rk}_\rho(0)=0$ by Lemma 7, the desired equality follows.
+
+<!-- lean: Formalism.HN.hnSum_split -->
+**Lemma 9 (Splitting inequality).** Assume $E$ is finite-dimensional and degree-supermodularity holds. Let $A,B$ be $\rho$-lattices with $\rho(A)$ orthogonal to $\rho(B)$, and let $N\subseteq A\vee B$. Put
+\[
+Q=B\wedge(N\vee A).
+\]
 Then
-
-$$
-\operatorname{IsLat}_\rho(A\sqcup B)
-\land
-A\sqcap B=\bot
-\land
-\operatorname{deg}_\rho(A\sqcup B)
-=
-\operatorname{deg}_\rho(A)+\operatorname{deg}_\rho(B).
-$$
-
-The proof first rewrites the orthogonality hypothesis on the $\operatorname{zl}$-images using D1. It then applies the reference result `Formalism.F.orthSum` to the integer submodules $\operatorname{zl}_\rho(A)$ and $\operatorname{zl}_\rho(B)$, using discreteness from the two `IsLat` hypotheses. This gives discreteness of the supremum and the degree additivity after rewriting the supremum by D3. The injectivity of $\rho$ on $A\sqcup B$ is proved by decomposing two elements of $A\sqcup B$ as sums from $A$ and $B$, using the orthogonality and D5 to force the $A$-parts and $B$-parts to agree. The intersection $A\sqcap B$ is trivial: if $x\in A\sqcap B$, orthogonality gives $\langle \rho(x),\rho(x)\rangle=0$, so D5 gives $x=0$. Finally, degree additivity is obtained by unfolding `deg`, rewriting the supremum with D3, and using the additivity supplied by `Formalism.F.orthSum`.
-
-D7. `Formalism.HN.hnSum_rk_bot`
-
-For the zero submodule of $V$,
-
-$$
-\operatorname{rk}_\rho(\bot)=0.
-$$
-
-The proof first shows $\operatorname{zl}_\rho(\bot)=\bot$ by extensionality, using D1 and the fact that the only element of the zero submodule maps to zero. Then unfold $\operatorname{rk}_\rho$ as the reference rank of the $\operatorname{zl}$-image, rewrite the image of $\bot$ as $\bot$, and simplify.
-
-D8. `Formalism.HN.hnSum_orth_rk`
-
-Let `h1` be a proof of `Formalism.HN.DegSupermod`. Let $A,B\le V$ be lattices for $\rho$, and suppose
-
-$$
-\forall x\in A,\ \forall y\in B,\quad
-\langle \rho(x),\rho(y)\rangle_{\mathbb R}=0.
-$$
-
-Then
-
-$$
-\operatorname{rk}_\rho(A\sqcup B)
-=
-\operatorname{rk}_\rho(A)+\operatorname{rk}_\rho(B).
-$$
-
-The proof applies D6 to obtain that $A\sqcup B$ is a lattice and that $A\sqcap B=\bot$. It then applies the rank-supermodularity component of `h1` to the triple $(A\sqcup B,A,B)$, whose containment hypotheses are $A\le A\sqcup B$ and $B\le A\sqcup B$. This yields
-
-$$
-\operatorname{rk}_\rho(A\sqcup B)+\operatorname{rk}_\rho(A\sqcap B)
-=
-\operatorname{rk}_\rho(A)+\operatorname{rk}_\rho(B).
-$$
-
-Using $A\sqcap B=\bot$ and D7, the term $\operatorname{rk}_\rho(A\sqcap B)$ is $0$, giving the claim.
-
-D9. `Formalism.HN.hnSum_split`
-
-Let `h1` be a proof of `Formalism.HN.DegSupermod`. Let $A,B\le V$ be lattices for $\rho$, and suppose
-
-$$
-\forall x\in A,\ \forall y\in B,\quad
-\langle \rho(x),\rho(y)\rangle_{\mathbb R}=0.
-$$
-
-Let $N\le V$ with $N\le A\sqcup B$. Then
-
-$$
+\[
 \operatorname{deg}_\rho(N)
 \le
-\operatorname{deg}_\rho(N\sqcap A)
-+
-\operatorname{deg}_\rho\bigl(B\sqcap(N\sqcup A)\bigr)
-$$
-
+\operatorname{deg}_\rho(N\wedge A)+\operatorname{deg}_\rho(Q),
+\]
 and
-
-$$
+\[
 \operatorname{rk}_\rho(N)
 =
-\operatorname{rk}_\rho(N\sqcap A)
+\operatorname{rk}_\rho(N\wedge A)+\operatorname{rk}_\rho(Q).
+\]
+
+By Lemma 6, $M=A\vee B$ is a $\rho$-lattice. Since $Q\subseteq B$ and $B$ is a $\rho$-lattice, Lemma 4 shows that $Q$ is a $\rho$-lattice. Also $A$ is orthogonal to $Q$ because $Q\subseteq B$.
+
+We claim the modular identity
+\[
+N\vee A=A\vee Q.
+\]
+Since $A\subseteq N\vee A$, the modular law gives
+\[
+A\vee\bigl(B\wedge(N\vee A)\bigr)
+=(A\vee B)\wedge(N\vee A).
+\]
+Because $N\subseteq A\vee B$ and $A\subseteq A\vee B$, we have $N\vee A\subseteq A\vee B$, so the right-hand side is exactly $N\vee A$. Thus $N\vee A=A\vee Q$.
+
+Apply degree-supermodularity to the $\rho$-lattice $M=A\vee B$ and the submodules $N,A\subseteq M$. This yields
+\[
+\operatorname{rk}_\rho(N\vee A)+\operatorname{rk}_\rho(N\wedge A)
+=\operatorname{rk}_\rho(N)+\operatorname{rk}_\rho(A),
+\]
+and
+\[
+\operatorname{deg}_\rho(N)+\operatorname{deg}_\rho(A)
+\le
+\operatorname{deg}_\rho(N\vee A)+\operatorname{deg}_\rho(N\wedge A).
+\]
+Since $A$ and $Q$ are orthogonal $\rho$-lattices, Lemma 6 gives
+\[
+\operatorname{deg}_\rho(A\vee Q)=\operatorname{deg}_\rho(A)+\operatorname{deg}_\rho(Q),
+\]
+and Lemma 8 gives
+\[
+\operatorname{rk}_\rho(A\vee Q)=\operatorname{rk}_\rho(A)+\operatorname{rk}_\rho(Q).
+\]
+Using $N\vee A=A\vee Q$ and cancelling the common $\operatorname{rk}_\rho(A)$ and $\operatorname{deg}_\rho(A)$ terms gives the two asserted formulas.
+
+## From the global hypotheses to the summation property
+
+<!-- lean: Formalism.HN.hnSum_of -->
+**Theorem 10 (Degree-supermodularity, slope characterization, and saturation imply $\mathrm{HNSum}$).** Assume degree-supermodularity, the slope characterization, and the basic saturation properties. Then the Harder–Narasimhan summation property $\mathrm{HNSum}$ holds.
+
+We prove the two clauses of $\mathrm{HNSum}$ separately.
+
+### First clause: finite joins and lower slope bounds
+
+We first record an elementary consequence of the slope characterization and degree-supermodularity. Suppose $L$ is a $\rho$-lattice, $A,B\subseteq L$ are nonzero $\rho$-lattices, and $\theta\le \mu_{\min}(A)$ and $\theta\le \mu_{\min}(B)$. Put $M=A\vee B$. We claim
+\[
+\theta\le \mu_{\min}(M).
+\]
+By the slope characterization for $M$, it suffices to prove for every $N\subseteq M$ that
+\[
+\theta\bigl(\operatorname{rk}_\rho(M)-\operatorname{rk}_\rho(N)\bigr)
+\le
+\operatorname{deg}_\rho(M)-\operatorname{deg}_\rho(N).
+\]
+Let $Q_A=N\wedge A$ and $Q_B=B\wedge(N\vee A)$. The slope characterization applied to $A$ and $Q_A$ gives
+\[
+\theta\bigl(\operatorname{rk}_\rho(A)-\operatorname{rk}_\rho(Q_A)\bigr)
+\le
+\operatorname{deg}_\rho(A)-\operatorname{deg}_\rho(Q_A),
+\]
+and applied to $B$ and $Q_B$ gives
+\[
+\theta\bigl(\operatorname{rk}_\rho(B)-\operatorname{rk}_\rho(Q_B)\bigr)
+\le
+\operatorname{deg}_\rho(B)-\operatorname{deg}_\rho(Q_B).
+\]
+Degree-supermodularity applied to $L,N,A$ gives
+\[
+\operatorname{rk}_\rho(N\vee A)+\operatorname{rk}_\rho(Q_A)
+=\operatorname{rk}_\rho(N)+\operatorname{rk}_\rho(A),
+\]
+and
+\[
+\operatorname{deg}_\rho(N)+\operatorname{deg}_\rho(A)
+\le
+\operatorname{deg}_\rho(N\vee A)+\operatorname{deg}_\rho(Q_A).
+\]
+Degree-supermodularity applied to $L,B,N\vee A$ gives
+\[
+\operatorname{rk}_\rho\bigl(B\vee(N\vee A)\bigr)+\operatorname{rk}_\rho(Q_B)
+=\operatorname{rk}_\rho(B)+\operatorname{rk}_\rho(N\vee A),
+\]
+and
+\[
+\operatorname{deg}_\rho(B)+\operatorname{deg}_\rho(N\vee A)
+\le
+\operatorname{deg}_\rho\bigl(B\vee(N\vee A)\bigr)+\operatorname{deg}_\rho(Q_B).
+\]
+Since $N\subseteq M=A\vee B$, we have $B\vee(N\vee A)=M$. Adding the two rank identities after rearranging and using $B\vee(N\vee A)=M$ gives
+\[
+\bigl(\operatorname{rk}_\rho(A)-\operatorname{rk}_\rho(Q_A)\bigr)
 +
-\operatorname{rk}_\rho\bigl(B\sqcap(N\sqcup A)\bigr).
-$$
-
-The proof first uses D6 for $A,B$ to get that $A\sqcup B$ is a lattice. It sets $Q=B\sqcap(N\sqcup A)$ and uses D4 to show that $Q$ is a lattice, since $Q\le B$. The orthogonality between $A$ and $Q$ is inherited from the orthogonality between $A$ and $B$. The identity
-
-$$
-N\sqcup A
+\bigl(\operatorname{rk}_\rho(B)-\operatorname{rk}_\rho(Q_B)\bigr)
 =
-A\sqcup \bigl(B\sqcap(N\sqcup A)\bigr)
-$$
+\operatorname{rk}_\rho(M)-\operatorname{rk}_\rho(N).
+\]
+Adding the two degree inequalities gives
+\[
+\bigl(\operatorname{deg}_\rho(A)-\operatorname{deg}_\rho(Q_A)\bigr)
++
+\bigl(\operatorname{deg}_\rho(B)-\operatorname{deg}_\rho(Q_B)\bigr)
+\le
+\operatorname{deg}_\rho(M)-\operatorname{deg}_\rho(N).
+\]
+Combining these with the two slope-characterization inequalities yields the required inequality for $N$, hence $\theta\le \mu_{\min}(M)$.
 
-is established using the modular law and $N\le A\sqcup B$. Then the rank-supermodularity and degree-supermodularity components of `h1` are applied to the triple $(A\sqcup B,N,A)$. Rewriting $N\sqcup A$ by the displayed identity and using D6 and D8 for the orthogonal pair $A,Q$ gives the two stated inequalities after elementary arithmetic.
-
-D10. `Formalism.HN.hnSum_of`
-
-Let `h1` be a proof of `Formalism.HN.DegSupermod` in universes $u,v,w$, let `h2` be a proof of `Formalism.HN.MuChar` in universes $u,v,w$, and let `h3` be a proof of `Formalism.HN.SatBasic` in universes $u,v,w$. Then
-
-$$
-\texttt{Formalism.HN.HNSum}_{u,v,w,x}
-$$
-
-holds. The proof begins by introducing the quantified data and using classical logic. It establishes the two conjuncts of `HNSum` in order.
-
-For the first conjunct, the goal is a finite-supremum lower bound for `muMin`. The proof is by induction on the finite set $s$. The empty case is impossible because $s$ is assumed nonempty. In the insert step, one writes the supremum over $\operatorname{insert} a s$ as $A(a)\sqcup \bigsqcup_{i\in s} A(i)$. If $s$ is empty, the claim reduces to the hypothesis for $A(a)$. If $s$ is nonempty, the induction hypothesis supplies the required lower bound for the supremum over $s$; the hypotheses also show that this supremum is contained in $L$ and is nonzero. A private auxiliary lemma then combines the lower bound for $A(a)$ with the lower bound for the supremum over $s$ to give the lower bound for their supremum. That private lemma uses `h1` and `h2`: it applies the `MuChar` characterization of `muMin` for the three relevant submodules and the rank/degree supermodularity inequalities from `h1`, then finishes by arithmetic.
-
-For the second conjunct, let $A,B\le V$ be lattices for $\rho$ and orthogonal under $\rho$. D6 gives that $A\sqcup B$ is a lattice and gives degree additivity. For the maximum statement, assuming $A\neq\bot$ and $B\neq\bot$, one proves
-
-$$
-\operatorname{muMax}_\rho(A\sqcup B)
+Now let $L$ be a $\rho$-lattice, let $s$ be a nonempty finite set, let $(U_i)_{i\in s}$ be nonzero submodules $U_i\subseteq L$, and assume $\theta\le \mu_{\min}(U_i)$ for all $i\in s$. We prove
+\[
+\theta\le \mu_{\min}\Bigl(\bigvee_{i\in s}U_i\Bigr)
+\]
+by induction on the finite set $s$. The empty case is excluded by nonemptiness. For an insertion $s=\{a\}\cup t$, if $t$ is empty the join is just $U_a$ and the claim is the hypothesis. If $t$ is nonempty, the induction hypothesis gives
+\[
+\theta\le \mu_{\min}\Bigl(\bigvee_{i\in t}U_i\Bigr).
+\]
+Let $B=\bigvee_{i\in t}U_i$. Then $B$ is nonzero because $t$ is nonempty and each $U_i$ is nonzero, and $B\subseteq L$. Also $U_a\subseteq L$ is nonzero and $\theta\le \mu_{\min}(U_a)$. Applying the preliminary consequence to $U_a$ and $B$ gives
+\[
+\theta\le \mu_{\min}(U_a\vee B)
 =
-\max(\operatorname{muMax}_\rho(A),\operatorname{muMax}_\rho(B))
-$$
+\mu_{\min}\Bigl(\bigvee_{i\in \{a\}\cup t}U_i\Bigr).
+\]
+This proves the first clause of $\mathrm{HNSum}$.
 
-by antisymmetry. The inequality $\le$ uses the `MuChar` characterization of `muMax` for $A\sqcup B$: for $N\le A\sqcup B$, D9 splits $N$ into $N\sqcap A$ and $B\sqcap(N\sqcup A)$, and the `MuChar` characterizations for $A$ and $B$ bound the two pieces by the maximum. The reverse inequality uses the `MuChar` characterization for $A$ and $B$, together with the characterization for $A\sqcup B$ and the containments $N\le A\le A\sqcup B$ and $N\le B\le A\sqcup B$. For the minimum statement, one proves
+### Second clause: orthogonal sums
 
-$$
-\operatorname{muMin}_\rho(A\sqcup B)
+Let $A,B$ be $\rho$-lattices with $\rho(A)$ orthogonal to $\rho(B)$. By Lemma 6, $M=A\vee B$ is a $\rho$-lattice and
+\[
+\operatorname{deg}_\rho(M)=\operatorname{deg}_\rho(A)+\operatorname{deg}_\rho(B).
+\]
+It remains to prove the maximal- and minimal-slope formulas when $A$ and $B$ are nonzero.
+
+For the maximal slope, let
+\[
+C=\max\bigl(\mu_{\max}(A),\mu_{\max}(B)\bigr).
+\]
+For any $N\subseteq M$, Lemma 9 gives
+\[
+\operatorname{deg}_\rho(N)
+\le
+\operatorname{deg}_\rho(N\wedge A)+\operatorname{deg}_\rho(B\wedge(N\vee A)),
+\]
+and
+\[
+\operatorname{rk}_\rho(N)
 =
-\min(\operatorname{muMin}_\rho(A),\operatorname{muMin}_\rho(B)).
-$$
+\operatorname{rk}_\rho(N\wedge A)+\operatorname{rk}_\rho(B\wedge(N\vee A)).
+\]
+Since $C\ge \mu_{\max}(A)$ and $C\ge \mu_{\max}(B)$, the slope characterization gives
+\[
+\operatorname{deg}_\rho(N\wedge A)\le C\operatorname{rk}_\rho(N\wedge A),
+\]
+and
+\[
+\operatorname{deg}_\rho(B\wedge(N\vee A))
+\le
+C\operatorname{rk}_\rho(B\wedge(N\vee A)).
+\]
+Adding these inequalities and using the rank identity yields
+\[
+\operatorname{deg}_\rho(N)\le C\operatorname{rk}_\rho(N).
+\]
+Thus, by the slope characterization for $M$, $\mu_{\max}(M)\le C$.
 
-The inequality $\le$ uses a private auxiliary lemma stating that for nonzero orthogonal $A,B$, $\operatorname{muMin}_\rho(A\sqcup B)\le \operatorname{muMin}_\rho(A)$; applying it also with the orthogonality reversed and using commutativity of supremum gives the bound by the minimum. The reverse inequality uses the other private auxiliary lemma: if a real number is at most both $\operatorname{muMin}_\rho(A)$ and $\operatorname{muMin}_\rho(B)$, then it is at most $\operatorname{muMin}_\rho(A\sqcup B)$; taking the minimum gives the desired inequality.
+Conversely, for any $N\subseteq A$, we have $N\subseteq M$, so the slope characterization for $M$ gives
+\[
+\operatorname{deg}_\rho(N)\le \mu_{\max}(M)\operatorname{rk}_\rho(N).
+\]
+Hence $\mu_{\max}(A)\le \mu_{\max}(M)$ by the slope characterization for $A$. Similarly $\mu_{\max}(B)\le \mu_{\max}(M)$, so $C\le \mu_{\max}(M)$. Therefore
+\[
+\mu_{\max}(M)=\max\bigl(\mu_{\max}(A),\mu_{\max}(B)\bigr).
+\]
 
-D11. `Formalism.HN.polygon_slope_sum`
+For the minimal slope, we first show $\mu_{\min}(M)\le \mu_{\min}(A)$. Let $C=\mu_{\min}(M)$. For $N\subseteq A$, let $X=N\vee B$. By Lemma 6 and Lemma 8,
+\[
+\operatorname{deg}_\rho(X)=\operatorname{deg}_\rho(N)+\operatorname{deg}_\rho(B),
+\qquad
+\operatorname{rk}_\rho(X)=\operatorname{rk}_\rho(N)+\operatorname{rk}_\rho(B).
+\]
+Since $X\subseteq M$, the slope characterization for $M$ gives
+\[
+C\bigl(\operatorname{rk}_\rho(M)-\operatorname{rk}_\rho(X)\bigr)
+\le
+\operatorname{deg}_\rho(M)-\operatorname{deg}_\rho(X).
+\]
+Using $M=A\vee B$ together with Lemma 6 and Lemma 8 for $A,B$, this becomes
+\[
+C\bigl(\operatorname{rk}_\rho(A)-\operatorname{rk}_\rho(N)\bigr)
+\le
+\operatorname{deg}_\rho(A)-\operatorname{deg}_\rho(N).
+\]
+Thus $C\le \mu_{\min}(A)$ by the slope characterization for $A$. Hence
+\[
+\mu_{\min}(M)\le \mu_{\min}(A).
+\]
+By symmetry, using $B\neq 0$, we also get $\mu_{\min}(M)\le \mu_{\min}(B)$. Therefore
+\[
+\mu_{\min}(M)\le \min\bigl(\mu_{\min}(A),\mu_{\min}(B)\bigr).
+\]
 
-The proposition
+For the reverse inequality, put
+\[
+\theta=\min\bigl(\mu_{\min}(A),\mu_{\min}(B)\bigr).
+\]
+Then $\theta\le \mu_{\min}(A)$ and $\theta\le \mu_{\min}(B)$. Applying the preliminary consequence proved in the first part to the $\rho$-lattice $M=A\vee B$ and the nonzero submodules $A,B\subseteq M$ gives
+\[
+\theta\le \mu_{\min}(A\vee B)=\mu_{\min}(M).
+\]
+Hence
+\[
+\mu_{\min}(M)=\min\bigl(\mu_{\min}(A),\mu_{\min}(B)\bigr).
+\]
+This proves the second clause of $\mathrm{HNSum}$, and therefore $\mathrm{HNSum}$ holds.
 
-$$
-\texttt{Formalism.HN.HNSum}
-$$
+<!-- lean: Formalism.HN.polygon_slope_sum -->
+**Theorem 11 (Polygon slope sum).** The Harder–Narasimhan summation property $\mathrm{HNSum}$ holds.
 
-holds. The proof is the direct application of D10 `Formalism.HN.hnSum_of` to the three reference theorems `Formalism.HN.degree_supermodular`, `Formalism.HN.slope_characterization`, and `Formalism.HN.saturation_basic_properties`, which supply the `DegSupermod`, `MuChar`, and `SatBasic` hypotheses, respectively.
+The imported degree-supermodularity theorem gives degree-supermodularity, the imported slope-characterization theorem gives the slope characterization, and the imported saturation-basic-properties theorem gives the basic saturation properties. Applying Theorem 10 to these three global hypotheses yields $\mathrm{HNSum}$.

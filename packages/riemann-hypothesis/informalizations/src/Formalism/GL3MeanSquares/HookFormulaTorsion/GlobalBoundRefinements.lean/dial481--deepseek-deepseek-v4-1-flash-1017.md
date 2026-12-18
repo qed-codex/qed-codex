@@ -1,205 +1,568 @@
 ---
 module: "src/Formalism/GL3MeanSquares/HookFormulaTorsion/GlobalBoundRefinements.lean"
-declarations: ["Formalism.HermitianLattices.GlobalBoundRefinements.shortIntervalLowerBound", "Formalism.HermitianLattices.GlobalBoundRefinements.prime_divisor_count_absorption", "Formalism.HermitianLattices.GlobalBoundRefinements.shortIntervalImpliesProgressions_statement", "Formalism.HermitianLattices.GlobalBoundRefinements.parallelogram_maximum", "Formalism.HermitianLattices.GlobalBoundRefinements.prime_sums_short_interval_lower_bound_of_general", "Formalism.HermitianLattices.GlobalBoundRefinements.characters_cancel", "Formalism.HermitianLattices.GlobalBoundRefinements.triangular_sum_exponent_bound", "Formalism.HermitianLattices.GlobalBoundRefinements.dimension_mass_joint_bound", "Formalism.HermitianLattices.GlobalBoundRefinements.exponent_bounds", "Formalism.HermitianLattices.GlobalBoundRefinements.error_term_bound", "Formalism.HermitianLattices.GlobalBoundRefinements.discriminant_term_bound", "Formalism.HermitianLattices.GlobalBoundRefinements.hypotheses_of_third_theorem", "Formalism.HermitianLattices.GlobalBoundRefinements.valuation_formula", "Formalism.HermitianLattices.GlobalBoundRefinements.character_sum_lipschitz", "Formalism.HermitianLattices.GlobalBoundRefinements.rank_mul_pow_three_halves_le_fourth_power", "Formalism.HermitianLattices.GlobalBoundRefinements.kernel_description", "Formalism.HermitianLattices.GlobalBoundRefinements.inv_norm_sq_conj_ratio_pow_identities", "Formalism.HermitianLattices.GlobalBoundRefinements.moduli_minimum_bound", "Formalism.HermitianLattices.GlobalBoundRefinements.log_l_value_field_bound"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "855616371fa527841886bca5a55c141b249c338a52f1eea4e7234e83407ec4c6", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 19, "undecided": 0, "verified": 19, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a noncomputable section in the namespace `Formalism.HermitianLattices.GlobalBoundRefinements`. It opens `Finset`, `Filter`, `Topology`, and `ArithmeticFunction`; later parts also open `Formalism.HermitianLattices.GL2PrimeSums`, `NumberField`, and `Formalism.LogVandermondeBounds.StandardLattice`.
+This module collects quantitative refinements used in global bounds for Hermitian lattices and mean-square problems. The central analytic output is a short-interval lower bound for a weighted prime-counting approximation, together with an absorption estimate that removes an auxiliary prime-divisor count and doubles an error parameter. Around these are assembled independent finite-group, character, tableau, lattice, valuation, Lipschitz, and Euler-product estimates that feed into the same global argument.
 
-No ambient variables are introduced for all declarations. The local propositions named below are those defined in the reference material under the same namespace. The module proves those propositions, sometimes with private auxiliary lemmas.
+We define the logarithmic integral, main term, and relative error factor by
+\[
+\operatorname{Li}(Y)=\int_2^Y\frac{dt}{\log t},
+\qquad
+\mathcal E_{\theta}^{\beta}(Y)=\operatorname{Li}(Y)-\theta\,\operatorname{Li}(Y^{\beta}),
+\]
+and
+\[
+\varrho_{\alpha,\gamma}(B,Y)
+=\alpha\exp\!\left(-\gamma\frac{\log Y}{\log B}\right)
++\alpha\exp\!\left(-\gamma\sqrt{\log Y}\right).
+\]
 
-The following type parameters are required to lie in `Type` rather than an arbitrary universe: `T` in D4, `A` and `H` in D6, `ι` in D10, `Emb` in D13, `K` in D18, and `K` in D19. The other declarations have no explicit type-universe parameter.
+<!-- lean: Formalism.HermitianLattices.GlobalBoundRefinements.shortIntervalLowerBound -->
+**Theorem 1 (Short-interval lower bound).** For every quadruple of positive real constants \(C_0,C_r,c_r,c_b\), there exist a real number \(C_0'\ge C_0\) and a positive real number \(c\) such that the following holds. Let \(B\ge4\), \(1\le G\le B\), \(\beta\in\mathbb R\), \(\theta\in\{-1,0,1\}\), let \(\pi_1,\pi_2:\mathbb R\to\mathbb N\), and let \(\eta:\mathbb R\to\mathbb R\). Assume:
 
-## D1. `Formalism.HermitianLattices.GlobalBoundRefinements.shortIntervalLowerBound`
+- if \(\theta\ne0\), then \(1/2\le\beta<1\) and
+  \[
+  \frac{c_b}{B^2\log B}\le 1-\beta;
+  \]
+- for every \(Y\ge1\), one has \(\pi_2(Y)\le 2\sqrt{Y}\);
+- for every \(Y\), one has \(0\le\eta(Y)\le 3\log B\);
+- for every \(Y\) with \(B^{C_0}\le Y\),
+  \[
+  \left|G\bigl(\pi_1(Y)+\pi_2(Y)+\eta(Y)\bigr)-\mathcal E_{\theta}^{\beta}(Y)\right|
+  \le \varrho_{C_r,c_r}(B,Y)\mathcal E_{\theta}^{\beta}(Y).
+  \]
 
-The theorem proves the local proposition `Formalism.HermitianLattices.GlobalBoundRefinements.ShortIntervalLowerBound`. It has no additional explicit parameters; its type is exactly that named proposition.
+Then for every \(X\) with \(B^{C_0'}\le X\),
+\[
+cB^{-5}\frac{X}{\log X}\le \mathcal E_{\theta}^{\beta}(X),
+\]
+and for every \(h\le1\) satisfying
+\[
+\varrho_{C_r,c_r}(B,X)\le \frac{h}{100}
+\quad\text{and}\quad
+B^7\le hX^{1/3},
+\]
+one has
+\[
+chB^{-6}\frac{X}{\log X}
+\le \pi_1\bigl(X(1+h)\bigr)-\pi_1(X).
+\]
 
-**Proof.** Introduce positive constants $C_0, C_r, c_r, c_b$. Choose $C_m$ to be the maximum of $C_0$, $60$, and $2/c_b$, and take $c=1/100$. For given $B,G,\beta,\theta,\pi_1,\pi_2,\eta'$ satisfying the hypotheses, derive $B\ge1$, $\log B>0$, $B^{60}\le X$, $B^{C_0}\le X$, and $(2/c_b)\log B\le\log X$. Use the private lemma `exists_adjusted_exceptional_exponent` to replace $\beta$ by an adjusted $\beta'$ preserving all values of `Emain`, with the additional implication for $\theta=1$. Apply `Emain_lower_bound` for the lower bound on `Emain`. Apply the private lemma `exceptional_zero_contribution_bound` for the short-interval lower bound on $\pi_1(X(1+h))-\pi_1(X)$.
+*Proof.* Take \(C_0'=\max(C_0,60,2/c_b)\) and \(c=1/100\). The condition \(B^{C_0'}\le X\) and \(B\ge4\) imply both \(B^{60}\le X\) and
+\[
+\frac{2}{c_b}\log B\le\log X.
+\]
+If \(\theta=0\), replace \(\beta\) by \(1/2\); the main term is unchanged because the exceptional term vanishes. If \(\theta\ne0\), the stated lower bound on \(1-\beta\) and the displayed logarithmic inequality give
+\[
+\frac{2}{B^2}\le(1-\beta)\log X
+\]
+when \(\theta=1\). The ambient lower bound for the main term then gives the first conclusion. For the short interval, the proof decomposes the error contributions on \([X,X(1+h)]\), uses the root \(u\) with \(u^{12}=X\), bounds the \(\pi_2\)-term by \(2\sqrt{Y}\), the \(\eta\)-term by \(3\log B\), and absorbs all remaining terms by a numerical exponential inequality. The hypotheses \(h\le1\), \(\varrho\le h/100\), and \(B^7\le hX^{1/3}\) are used exactly to make that absorption valid. \(\square\)
 
-## D2. `Formalism.HermitianLattices.GlobalBoundRefinements.prime_divisor_count_absorption`
+<!-- lean: Formalism.HermitianLattices.GlobalBoundRefinements.prime_divisor_count_absorption -->
+**Theorem 2 (Absorption of the prime-divisor count).** For every quadruple of positive real constants \(C_0,C_r,c_r,c_b\), there exists \(C_0'\ge C_0\) such that the following holds. Let \(B\ge4\), \(1\le G\le B\), \(\beta\in\mathbb R\), \(\theta\in\{-1,0,1\}\), \(P:\mathbb R\to\mathbb R\), and \(\eta:\mathbb R\to\mathbb R\). Assume:
 
-The theorem proves the local proposition `Formalism.HermitianLattices.GlobalBoundRefinements.PrimeDivisorCountAbsorption`. It has no additional explicit parameters.
+- if \(\theta\ne0\), then \(1/2\le\beta<1\) and
+  \[
+  \frac{c_b}{B^2\log B}\le 1-\beta;
+  \]
+- \(0\le\eta(Y)\le3\log B\) for every \(Y\);
+- for every \(Y\) with \(B^{C_0}\le Y\),
+  \[
+  \left|G\bigl(P(Y)+\eta(Y)\bigr)-\mathcal E_{\theta}^{\beta}(Y)\right|
+  \le \varrho_{C_r,c_r}(B,Y)\mathcal E_{\theta}^{\beta}(Y).
+  \]
 
-**Proof.** Introduce positive $C_0,C_r,c_r,c_b$. Choose $C_m$ bounded below by $C_0$, $60$, $2/c_b$, $16c_r^2$, and $4800/C_r$. Derive the logarithmic inequalities $60\log B\le\log Y$, $C_m\le\log Y$, $16c_r^2\le\log Y$, and $4800/C_r\le\log Y$. Use `exists_adjusted_exceptional_exponent` and `Emain_lower_bound`. The private inequality `numerical_exponential_inequality` absorbs the contribution of $\eta'$ into the error term. Combining with the approximation hypothesis and the bound on $G\eta'(Y)$ gives the required comparison with error constant $2C_r$.
+Then for every \(Y\) with \(B^{C_0'}\le Y\),
+\[
+\left|GP(Y)-\mathcal E_{\theta}^{\beta}(Y)\right|
+\le \varrho_{2C_r,c_r}(B,Y)\mathcal E_{\theta}^{\beta}(Y).
+\]
 
-## D3. `Formalism.HermitianLattices.GlobalBoundRefinements.shortIntervalImpliesProgressions_statement`
+*Proof.* Choose \(C_0'\) larger than \(C_0\), \(60\), \(2/c_b\), \(16c_r^2\), and \(4800/C_r\). Then \(B^{60}\le Y\) and the logarithmic lower bounds needed for the numerical exponential inequality hold. Adjusting \(\beta\) as in Theorem 1 preserves the main term and gives the required exceptional-exponent inequality. The ambient lower bound yields
+\[
+\mathcal E_{\theta}^{\beta}(Y)\ge \frac1{100}B^{-5}\frac{Y}{\log Y}.
+\]
+The numerical inequality
+\[
+3e^{l}l\le C_re^{-c_r\sqrt L}
+\left(\frac1{100}e^{-5l}\frac{e^L}{L}\right),
+\qquad L=\log Y,\ l=\log B,
+\]
+together with \(G\le B\) and \(0\le\eta\le3\log B\), shows that the contribution of \(\eta\) is at most \(\varrho_{C_r,c_r}(B,Y)\mathcal E_{\theta}^{\beta}(Y)\). The original approximation and the triangle inequality give the result with error factor \(\varrho_{2C_r,c_r}=2\varrho_{C_r,c_r}\). \(\square\)
 
-The theorem proves the local proposition `Formalism.HermitianLattices.GlobalBoundRefinements.ShortIntervalImpliesProgressions`. It has no additional explicit parameters.
+<!-- lean: Formalism.HermitianLattices.GlobalBoundRefinements.shortIntervalImpliesProgressions_statement -->
+**Theorem 3 (Short intervals imply progressions).** Assume the short-interval lower-bound property of Theorem 1. Let \(C_0,C_r,c_r,c_b>0\), and assume the following progression asymptotic estimate for these constants: for every modulus \(m\ge3\) and every residue \(a\in\mathbb N\) coprime to \(m\), there exist \(\theta\in\{-1,0,1\}\), \(\beta\in\mathbb R\), and \(\eta:\mathbb R\to\mathbb R\) such that (i) if \(\theta\ne0\), then \(1/2\le\beta<1\) and \(c_b/((4m)^2\log(4m))\le 1-\beta\), (ii) \(0\le\eta(Y)\le 3\log(4m)\) for every \(Y\in\mathbb R\), and (iii) for every \(Y\ge(4m)^{C_0}\),
+\[
+\left|\varphi(m)\bigl(\pi(Y)+\eta(Y)\bigr)-\mathcal E_{\theta}^{\beta}(Y)\right|
+\le \varrho_{C_r,c_r}(4m,Y)\,\mathcal E_{\theta}^{\beta}(Y),
+\]
+where \(\pi(Z)=\#\{p\in\{1,\dots,\lfloor Z\rfloor\}:p\text{ prime and }p\equiv a\pmod{m}\}\). Then there exist \(C_0'>0\) and \(c>0\) such that the following prime-interval lower bound in arithmetic progressions holds. For every modulus \(m\ge3\), every residue \(a\) coprime to \(m\), every \(Y\ge(4m)^{C_0'}\), and every \(h\le1\) satisfying
+\[
+\varrho_{C_r,c_r}(4m,Y)\le \frac{h}{100}
+\quad\text{and}\quad
+(4m)^7\le hY^{1/3},
+\]
+one has
+\[
+ch(4m)^{-6}\frac{Y}{\log Y}
+\le \pi\bigl(Y(1+h)\bigr)-\pi(Y),
+\]
+where \(\pi(Z)\) is the number of primes \(p\le Z\) with \(p\equiv a\pmod{m}\).
 
-**Proof.** Assume the local `ShortIntervalLowerBound`. For positive $C_0,C_r,c_r,c_b$ and a proof of `PrimeCountAsymptoticInProgressions`, obtain $C_0'$ and $c$ from the short-interval bound. Given $m,a$ with $m\ge3$ and $\gcd(a,m)=1$, extract $\theta,\beta,\eta'$ from the progression asymptotic. Set $B=4m$, $G=\varphi(m)$, let $\pi_1(Y)$ count primes $p\le Y$ with $p\equiv a\pmod m$, take $\pi_2=0$, and use the given $\eta'$. Check $1\le G\le B$. Apply the short-interval lower bound to the interval from $Y$ to $Y(1+h)$. Split the integers from $1$ to $\lfloor Y(1+h)\rfloor$ into the two intervals and use disjointness of the filtered prime sets to convert the cardinality difference into the cardinality of the short interval.
+*Proof.* Apply the short-interval property with \(B=4m\), \(G=\varphi(m)\), \(\pi_1=\pi\), \(\pi_2=0\), and the auxiliary function \(\eta\) supplied by the progression asymptotic estimate. Since \(m\ge3\), one has \(1\le\varphi(m)\le m\le4m=B\), so the hypotheses of Theorem 1 are met. The resulting interval estimate is exactly the displayed difference of prime counts; the proof writes the count up to \(Y(1+h)\) as the disjoint union of the counts up to \(Y\) and on the remaining interval. \(\square\)
 
-## D4. `Formalism.HermitianLattices.GlobalBoundRefinements.parallelogram_maximum`
+<!-- lean: Formalism.HermitianLattices.GlobalBoundRefinements.parallelogram_maximum -->
+**Theorem 4 (Parallelogram maximum principle).** Let \(T\) be a finite additive commutative group, and let \(M,m:T\to\mathbb R\). Assume that for all \(P,Q\in T\) with \(Q\ne0\),
+\[
+M(P+Q)+M(P-Q)-2M(P)=2m(Q),
+\]
+and assume \(M(0)=0\). Then \(m(Q)=0\) for every nonzero \(Q\), and \(M(P)=0\) for every \(P\).
 
-The theorem proves the local proposition `Formalism.HermitianLattices.GlobalBoundRefinements.ParallelogramMax`. It has no additional explicit parameters.
+*Proof.* Summing the parallelogram identity over all \(P\) and using translation invariance of summation over the finite group gives
+\[
+2|T|\,m(Q)=0.
+\]
+Since \(|T|>0\), this forces \(m(Q)=0\). Now choose \(P\) at which \(M\) is maximal. For any \(R\), if \(R-P\ne0\), the parallelogram identity with \(Q=R-P\) and \(m(Q)=0\) gives
+\[
+M(R)+M(2P-R)=2M(P).
+\]
+Both terms on the left are at most \(M(P)\), so both equal \(M(P)\). Thus \(M\) is constant, and \(M(0)=0\) gives \(M\equiv0\). \(\square\)
 
-**Proof.** For a finite additive commutative group $T$, functions $M_0,m:T\to\mathbb R$, assume $M_0(P+Q)+M_0(P-Q)-2M_0(P)=2m(Q)$ for all $P,Q$ with $Q\ne0$, and $M_0(0)=0$. Sum the identity over all $P$. The sums of $M_0(P+Q)$ and $M_0(P-Q)$ equal the sum of $M_0$ by translation equivalences. Since the cardinality of $T$ is positive, conclude $m(Q)=0$ for every $Q\ne0$. Choose a point maximizing $M_0$. For any $R$, if $R-P\ne0$, the parallelogram identity and $m(R-P)=0$ force $M_0(R)=M_0(P)$. Hence $M_0$ is constant; since $M_0(0)=0$, it is identically zero.
+<!-- lean: Formalism.HermitianLattices.GlobalBoundRefinements.prime_sums_short_interval_lower_bound_of_general -->
+**Theorem 5 (Specialization to GL2 prime sums).** If the general short-interval lower-bound property of Theorem 1 holds, then the same property holds for the GL2 prime-sum formulation without the auxiliary additive term \(\eta\). Explicitly, for every positive \(C_0,C_r,c_r,c_b\), there exist \(C_0'\ge C_0\) and \(c>0\) such that for all \(B\ge4\), \(1\le G\le B\), \(\beta\), \(\theta\in\{-1,0,1\}\), and all \(\pi_1,\pi_2:\mathbb R\to\mathbb N\) satisfying the same conditions as in Theorem 1 except that the approximation is
+\[
+\left|G\bigl(\pi_1(Y)+\pi_2(Y)\bigr)-\mathcal E_{\theta}^{\beta}(Y)\right|
+\le \varrho_{C_r,c_r}(B,Y)\mathcal E_{\theta}^{\beta}(Y),
+\]
+the two conclusions of Theorem 1 hold without the \(\eta\)-term.
 
-## D5. `Formalism.HermitianLattices.GlobalBoundRefinements.prime_sums_short_interval_lower_bound_of_general`
+*Proof.* Set \(\eta\equiv0\). Since \(B\ge4\), we have \(0\le0\le3\log B\). The hypotheses and conclusion of Theorem 1 therefore apply verbatim. \(\square\)
 
-The theorem has one explicit hypothesis: a proof of the local proposition `Formalism.HermitianLattices.GlobalBoundRefinements.ShortIntervalLowerBound`. Its conclusion is `Formalism.HermitianLattices.GL2PrimeSums.ShortIntervalLowerBound`.
+<!-- lean: Formalism.HermitianLattices.GlobalBoundRefinements.characters_cancel -->
+**Theorem 6 (Cancellation of characters).** Let \(A,H\) be commutative groups, let \(\chi,m:A\to H\) be homomorphisms, let \(M,M',g\in\mathbb Z\), and let \(\varpi\in A\). If \(M'-M=g\), then
+\[
+\left((m\chi^{-M'})(\varpi)\,(m^{-1}\chi^{M})(\varpi)\right)^{-1}
+=\chi(\varpi)^{g},
+\]
+and
+\[
+\chi(\varpi)^{-g}
+\left((m\chi^{-M'})(\varpi)\,(m^{-1}\chi^{M})(\varpi)\right)^{-1}=1.
+\]
 
-**Proof.** Assume the local short-interval lower bound. For the `GL2PrimeSums` version, take the auxiliary function $\eta'$ to be identically zero. Since $B\ge4$, one has $\log B\ge0$, so the required bound $0\le\eta'(Y)\le3\log B$ holds. The approximation hypothesis simplifies because adding zero does not change the sum $\pi_1(Y)+\pi_2(Y)+\eta'(Y)$. The conclusion follows directly.
+*Proof.* Evaluating the product pointwise gives
+\[
+(m\chi^{-M'})(\varpi)(m^{-1}\chi^{M})(\varpi)
+=m(\varpi)\chi(\varpi)^{-M'}m(\varpi)^{-1}\chi(\varpi)^{M}.
+\]
+Commutativity of \(H\) lets the \(m\)-factors cancel, and the exponents combine to
+\[
+\chi(\varpi)^{-M'+M}=\chi(\varpi)^{-g}.
+\]
+Inverting gives the first identity; multiplying by \(\chi(\varpi)^{-g}\) gives the second. \(\square\)
 
-## D6. `Formalism.HermitianLattices.GlobalBoundRefinements.characters_cancel`
+<!-- lean: Formalism.HermitianLattices.GlobalBoundRefinements.triangular_sum_exponent_bound -->
+**Theorem 7 (Triangular sum exponent bound).** For \(m,n\in\mathbb N\) and real \(t,f,N,W,e\), if
+\[
+e\le 2W+fN,
+\]
+then
+\[
+me+n\frac{t+1}{2}\frac{m(m+1)}{2}
+\le
+\sum_{j=0}^{m-1}
+\left(
+2W+fN+n\frac{(t+1)(m+1)}4
+\right).
+\]
 
-The theorem proves the local proposition `Formalism.HermitianLattices.GlobalBoundRefinements.CharactersCancelScalar`. It has no additional explicit parameters.
+*Proof.* The summand is independent of \(j\), so the right-hand side equals
+\[
+m(2W+fN)+n\frac{(t+1)m(m+1)}4.
+\]
+The inequality \(e\le2W+fN\) and \(m\ge0\) give the claim after expanding the second term. \(\square\)
 
-**Proof.** Let $A,H$ be commutative groups, $\chi,m:A\to H$ homomorphisms, $M,M',g\in\mathbb Z$, and $\varpi\in A$, with $M'-M=g$. First record that $(\chi^n)(\varpi)=(\chi(\varpi))^n$ for every integer $n$. Compute
+<!-- lean: Formalism.HermitianLattices.GlobalBoundRefinements.dimension_mass_joint_bound -->
+**Theorem 8 (Dimension-mass joint bound).** Let \(f\in\mathbb N\), let \(D,M,I\in\mathbb R\), and let \(d,\Delta:\mathbb N\to\mathbb R\). Assume \(M>0\), \(I>0\), \(\Delta(\sigma)\ge0\) for every \(\sigma<f\),
+\[
+\frac23\Delta(\sigma)\le d(\sigma)
+\qquad(\sigma<f),
+\]
+and
+\[
+D=MI\prod_{\sigma<f}d(\sigma).
+\]
+Then
+\[
+\left(\frac23\right)^{f}MI\prod_{\sigma<f}\Delta(\sigma)\le D.
+\]
 
-$$
-(m\chi^{-M'})(\varpi)\,(m^{-1}\chi^M)(\varpi)=(\chi(\varpi))^{-g}.
-$$
+*Proof.* For each \(\sigma<f\), the nonnegative factors satisfy \(\frac23\Delta(\sigma)\le d(\sigma)\). Multiplying over \(\sigma<f\) gives
+\[
+\left(\frac23\right)^{f}\prod_{\sigma<f}\Delta(\sigma)
+\le \prod_{\sigma<f}d(\sigma).
+\]
+Multiplying by the positive number \(MI\) and using the definition of \(D\) gives the result. \(\square\)
 
-Taking inverses gives the first identity. Multiplying by $(\chi(\varpi))^{-g}$ and using cancellation gives the second identity.
+<!-- lean: Formalism.HermitianLattices.GlobalBoundRefinements.exponent_bounds -->
+**Theorem 9 (Tableau exponent range).** Let \(\mu\) be a Young diagram, \(T\) a semistandard Young tableau of shape \(\mu\), \(j\in\mathbb N\), and \(\mathrm{last},\mathrm{first},s,\nu\in\mathbb Z\). If
+\[
+\mathrm{first}=\mathrm{last}+\mu.\mathrm{rowLen}(0),\qquad
+\nu=\mathrm{first}+s,\qquad
+0\le s,\qquad
+0\le\nu,
+\]
+then
+\[
+\mathrm{last}\le \mathrm{last}+\#\{c\in\mu:T(c)=j\}\le \mathrm{first},
+\]
+and
+\[
+\max(\mathrm{first},0)\le\nu.
+\]
 
-## D7. `Formalism.HermitianLattices.GlobalBoundRefinements.triangular_sum_exponent_bound`
+*Proof.* The cells of \(\mu\) carrying the entry \(j\) inject into the columns of the first row: two such cells in the same column would have equal entries, contradicting the strict increase of entries down columns in a semistandard tableau. Hence their number is at most \(\mu.\mathrm{rowLen}(0)=\mathrm{first}-\mathrm{last}\). This gives the second displayed inequality, while the first is immediate from nonnegativity of the cardinality. Finally \(s\ge0\) gives \(\mathrm{first}\le\nu\), and \(\nu\ge0\) was assumed, so \(\max(\mathrm{first},0)\le\nu\). \(\square\)
 
-The theorem proves the local proposition `Formalism.HermitianLattices.GlobalBoundRefinements.TriangularSumExponentBound`. It has no additional explicit parameters.
+<!-- lean: Formalism.HermitianLattices.GlobalBoundRefinements.error_term_bound -->
+**Theorem 10 (Exponent budget and logarithmic bound).** Let \(\iota\) be a finite index set with cardinality \(K=|\iota|\), let \(W:\iota\to\mathbb R\), let \(n,m,t\in\mathbb N\), and let \(N,b,L,\ell,C\in\mathbb R\). Assume
+\[
+0\le W(\tau)\le2b
+\quad(\tau\in\iota),
+\]
+\[
+n\le K,\qquad
+1\le m,\qquad
+1\le t,\qquad
+0\le N\le b,\qquad
+tm\le b,
+\]
+and
+\[
+0\le\ell\le CmL.
+\]
+Then
+\[
+0\le
+\left(
+2\sum_{\tau\in\iota}W(\tau)
++KN
++n\frac{(t+1)(m+1)}4
+\right)\ell,
+\]
+and
+\[
+\left(
+2\sum_{\tau\in\iota}W(\tau)
++KN
++n\frac{(t+1)(m+1)}4
+\right)\ell
+\le
+6CKbmL.
+\]
 
-**Proof.** For $m,n_T\in\mathbb N$ and real $t,f,N,S,e_1$, assume $e_1\le2S+fN$. Rewrite the sum over $j<m$ of the constant expression as $m$ times that expression. Multiply the hypothesis by $m\ge0$. A ring identity shows that
+*Proof.* From \(W\le2b\) we get \(\sum W\le2Kb\), hence \(2\sum W\le4Kb\). Also \(KN\le Kb\), and
+\[
+n\frac{(t+1)(m+1)}4
+\le K\frac{(2t)(2m)}4
+=Ktm
+\le Kb.
+\]
+Thus the whole bracket is at most \(6Kb\). Multiplying by \(0\le\ell\le CmL\) gives the upper bound, and nonnegativity of the bracket and of \(\ell\) gives the lower bound. \(\square\)
 
-$$
-m\Bigl(2S+fN+n_T\frac{t+1}{4}(m+1)\Bigr)
+<!-- lean: Formalism.HermitianLattices.GlobalBoundRefinements.discriminant_term_bound -->
+**Theorem 11 (Discriminant term bound).** Let \(k,m\in\mathbb N\), let \(L,v\in\mathbb R\), and let \(\pi\) denote the usual constant \(3.14159\ldots\). If
+\[
+1\le m\le k,\qquad
+\pi\le v,\qquad
+\log v\le L,
+\]
+then
+\[
+-\frac{L+\log2}{2}
+\le
+-\frac{m-1}{2k}\log(2v)
+\le0.
+\]
+
+*Proof.* Put
+\[
+a=\frac{m-1}{2k}.
+\]
+The inequalities \(1\le m\le k\) imply \(0\le a\le1/2\). Also \(v\ge\pi>1\), so \(\log(2v)=\log2+\log v\) is nonnegative and
+\[
+\log(2v)\le \log2+L.
+\]
+Hence \(a\log(2v)\le\frac12(L+\log2)\), and negating gives the first inequality. The second inequality follows from \(a\ge0\) and \(\log(2v)\ge0\). \(\square\)
+
+<!-- lean: Formalism.HermitianLattices.GlobalBoundRefinements.hypotheses_of_third_theorem -->
+**Theorem 12 (Rank threshold inequality).** Let \(C,L\in\mathbb R\) and \(f,m,k\in\mathbb N\). Assume
+\[
+0\le C,\qquad
+1\le L,\qquad
+1\le f,\qquad
+2\le m,\qquad
+m\text{ even},\qquad
+m\le k.
+\]
+Set
+\[
+r=k+m-1,\qquad
+p=k+\left\lfloor\frac{m}2\right\rfloor-1,\qquad
+q=\left\lfloor\frac{m}2\right\rfloor.
+\]
+Then
+\[
+\exp(-r)\le\frac13,\qquad
+p+q=r,\qquad
+\min(p,q)=q,
+\]
+and
+\[
+\frac{Cq(pq)^3r\log r}{(1/3)^2}
+\le
+9Cr^{19}f^5L.
+\]
+
+*Proof.* The inequalities \(k\ge m\ge2\) give \(r\ge3\). Since \(\exp(r)\ge r+1\), we get \(\exp(-r)\le1/3\). The identities for \(p,q\) are immediate from \(m\) being even. For the last inequality, \(q\le r\) and \(p\le r\), so \(pq\le r^2\), hence \((pq)^3\le r^6\). Also \(\log r\le r\). Therefore the numerator is at most \(Cr^{9}\). Dividing by \((1/3)^2=1/9\) gives \(9Cr^{9}\). Since \(r\ge1\), \(r^{9}\le r^{19}\), and since \(f\ge1\) and \(L\ge1\), \(f^5L\ge1\). This gives the claim. \(\square\)
+
+<!-- lean: Formalism.HermitianLattices.GlobalBoundRefinements.valuation_formula -->
+**Theorem 13 (Valuation formula on a signed cycle).** Let \(E\) be a finite set, let \(\varphi\) and \(\varsigma\) be permutations of \(E\), let \(\kappa:E\to\mathbb Z/2\mathbb Z\), and let \(\tau_0\in E\). Put
+\[
+S=\{\tau\in E:\tau\text{ lies in the }\varphi\text{-cycle of }\tau_0\}.
+\]
+Assume \(S\cap\varsigma(S)=\varnothing\). Let \(i\in\mathbb Z\), and let \(v,s:E\to\mathbb Z\). Assume
+\[
+v(\tau)=i\quad(\tau\in S),\qquad
+v(\tau)=-i\quad(\tau\in\varsigma(S)),
+\]
+and \(v(\tau)=0\) for \(\tau\notin S\cup\varsigma(S)\). Then
+\[
+\sum_{\substack{\tau\in E\\\kappa(\tau)=0}}
+-s(\tau)v(\tau)
 =
-m(2S+fN)+n_T\frac{t+1}{2}\frac{m(m+1)}2.
-$$
+-i
+\left(
+\sum_{\substack{\tau\in S\\\kappa(\tau)=0}}s(\tau)
+-
+\sum_{\substack{\tau\in\varsigma(S)\\\kappa(\tau)=0}}s(\tau)
+\right).
+\]
 
-Combining the two inequalities gives the stated bound.
+*Proof.* The disjointness of \(S\) and \(\varsigma(S)\) lets us write
+\[
+v=i\mathbf1_{S}-i\mathbf1_{\varsigma(S)}.
+\]
+Multiplying by \(-s\), summing over the subset \(\kappa=0\), and using linearity of finite sums gives the displayed identity. \(\square\)
 
-## D8. `Formalism.HermitianLattices.GlobalBoundRefinements.dimension_mass_joint_bound`
-
-The theorem proves the local proposition `Formalism.HermitianLattices.GlobalBoundRefinements.DimensionMassJointBound`. It has no additional explicit parameters.
-
-**Proof.** Let $f\in\mathbb N$, $D_*,m,I\in\mathbb R$, and $d,\dim V:\mathbb N\to\mathbb R$. Assume $m>0$, $I>0$, $0\le\dim V(\rho)$ for $\rho<f$, $(1-1/3)\dim V(\rho)\le d(\rho)$ for $\rho<f$, and
-$D_*=mI\prod_{\rho<f}d(\rho)$.
-Since $1-1/3=2/3$, the product inequality
-
-$$
-\prod_{\rho<f}\left(\frac23\dim V(\rho)\right)\le\prod_{\rho<f}d(\rho)
-$$
-
-follows from the product comparison principle. Rewriting the left product as $(2/3)^f\prod_{\rho<f}\dim V(\rho)$ and multiplying by the positive factor $mI$ gives the conclusion.
-
-## D9. `Formalism.HermitianLattices.GlobalBoundRefinements.exponent_bounds`
-
-The theorem proves the local proposition `Formalism.HermitianLattices.GlobalBoundRefinements.TableauExponentRange`. It has no additional explicit parameters.
-
-**Proof.** Let $\mu$ be a Young diagram, $T$ a semistandard Young tableau, $j\in\mathbb Z$, and $L,F,s,\nu_1\in\mathbb Z$ with $F=L+\mu.\text{rowLen}(0)$, $\nu_1=F+s$, $s\ge0$, and $\nu_1\ge0$. Bound the number of cells of $\mu$ with entry $j$ by $\mu.\text{rowLen}(0)$. The map sending such a cell to its column index is injective because two cells in the same column with the same entry would violate the strict increase of semistandard tableaux down columns. The column index lies below the first row length because row lengths are antitone. The resulting cardinality bound, together with the defining relations and nonnegativity assumptions, yields
-
-$$
-L\le L+\#\{\text{cells with entry }j\}\le F
-$$
-
-and $\max(F,0)\le\nu_1$.
-
-## D10. `Formalism.HermitianLattices.GlobalBoundRefinements.error_term_bound`
-
-The theorem proves the local proposition `Formalism.HermitianLattices.GlobalBoundRefinements.ExponentBudgetLogBound`. It has no additional explicit parameters.
-
-**Proof.** Let $\iota$ be a finite type, $W:\iota\to\mathbb R$, $n_T,m,t\in\mathbb N$, and $N,b,L,\ell,C_0\in\mathbb R$. Assume $0\le W(\tau)\le2b$ for all $\tau$, $n_T\le|\iota|$, $1\le m$, $1\le t$, $0\le N\le b$, $tm\le b$, and $0\le\ell\le C_0mL$. Define
-
-$$
-S=2\sum_{\tau\in\iota}W(\tau)+|\iota|N+n_T\frac{t+1}{4}(m+1).
-$$
-
-Use the hypotheses to prove $0\le S$ and $S\le6|\iota|b$. Multiplying $S$ by $\ell\le C_0mL$ gives both required inequalities, including the final factor $6C_0|\iota|bmL$.
-
-## D11. `Formalism.HermitianLattices.GlobalBoundRefinements.discriminant_term_bound`
-
-The theorem proves the local proposition `Formalism.HermitianLattices.GlobalBoundRefinements.DiscriminantTermBound`. It has no additional explicit parameters.
-
-**Proof.** Let $k,m\in\mathbb N$ and $L,v_E\in\mathbb R$, with $1\le m\le k$, $\pi\le v_E$, and $\log v_E\le L$. Set $a=(m-1)/(2k)$. Then $0\le a\le1/2$. Also $v_E>0$, so $\log(2v_E)=\log2+\log v_E\ge0$, and $\log(2v_E)\le\log2+L$. Therefore
-
-$$
--\frac{L+\log2}{2}\le -a\log(2v_E)\le0.
-$$
-
-## D12. `Formalism.HermitianLattices.GlobalBoundRefinements.hypotheses_of_third_theorem`
-
-The theorem proves the local proposition `Formalism.HermitianLattices.GlobalBoundRefinements.RankThresholdInequalityEventually`. It has no additional explicit parameters.
-
-**Proof.** Let $C,L\in\mathbb R$, $f,m,k\in\mathbb N$, with $0\le C$, $1\le L$, $1\le f$, $2\le m$, $m$ even, and $m\le k$. Set $r=k+m-1$, $p=k+m/2-1$, $q=m/2$. Show $r\ge3$, hence $\exp(-r)\le1/3$. Evenness gives $p+q=r$. Since $k\ge1$, one has $q\le p$, so $\min(p,q)=q$. For the last inequality, use $q\le r$, $p\le r$, so $pq\le r^2$ and $(pq)^3\le r^6$. Also $\log r\le r$ and $1\le f^5L$. Hence
-
-$$
-q(pq)^3r\log r\le r^9.
-$$
-
-Dividing by $(1/3)^2=1/9$ gives the required bound $9Cr^{19}f^5L$.
-
-## D13. `Formalism.HermitianLattices.GlobalBoundRefinements.valuation_formula`
-
-The theorem proves the local proposition `Formalism.HermitianLattices.GlobalBoundRefinements.BRValuation`. It has no additional explicit parameters.
-
-**Proof.** Let `Emb` be a finite type, $\varphi,c$ permutations, $\kappa:\text{Emb}\to\mathbb Z/2$, and $\tau_0\in\text{Emb}$. Let $S$ be the cycle of $\tau_0$ under $\varphi$ and $T$ its image under $c$, assuming $S$ and $T$ are disjoint. Let $i\in\mathbb Z$ and $val,s':\text{Emb}\to\mathbb Z$. Assume $val=i$ on $S$, $val=-i$ on $T$, and $val=0$ outside $S\cup T$. Use the private sign-splitting sum lemma: write $val$ as the sum of its indicator contributions from $S$ and $T$, sum termwise over the set where $\kappa=0$, and rewrite the filtered universal sums as filtered sums over $S$ and $T$. This yields the stated signed-sum identity.
-
-## D14. `Formalism.HermitianLattices.GlobalBoundRefinements.character_sum_lipschitz`
-
-The theorem proves the local proposition `Formalism.HermitianLattices.GlobalBoundRefinements.LipschitzWeightedSums`. It has no additional explicit parameters.
-
-**Proof.** The proposition is the conjunction of a complex estimate for `Gchi` and a real estimate for `Gone`.
-
-For the complex part, assume $a:\mathbb N\to\mathbb C$, $S\in\mathbb C$, and $\sum_{n\le\lfloor y\rfloor}\|a_n\|\le2y$ for $y\ge0$. Derive the formula
-
-$$
-w\,\text{Gchi}(a,S,A/w)
+<!-- lean: Formalism.HermitianLattices.GlobalBoundRefinements.character_sum_lipschitz -->
+**Theorem 14 (Lipschitz bounds for weighted character sums).** Let \(a:\mathbb N\to\mathbb C\) and \(S\in\mathbb C\). Assume that for every \(y\ge0\),
+\[
+\sum_{n=1}^{\lfloor y\rfloor}\lVert a(n)\rVert\le 2y.
+\]
+For \(Z\in\mathbb R\), define
+\[
+G_{\mathrm{ch}}(a,S)(Z)
 =
-\sum_{n\le\lfloor A/w\rfloor} a_n\left(\frac An-w\right)-AS
-$$
+\sum_{n=1}^{\lfloor Z\rfloor}
+a(n)\left(\frac{Z}n-1\right)
+-ZS.
+\]
+Then for all \(A>0\) and \(0<w_0\le w_1\le w_2\le A\),
+\[
+\left\lVert
+w_2G_{\mathrm{ch}}(a,S)\left(\frac{A}{w_2}\right)
+-
+w_1G_{\mathrm{ch}}(a,S)\left(\frac{A}{w_1}\right)
+\right\rVert
+\le
+\frac{3A}{w_0}(w_2-w_1).
+\]
+Second, let \(a':\mathbb N\to\mathbb R\) satisfy \(a'(n)\ge0\) for all \(n\) and the same partial-sum bound
+\[
+\sum_{n=1}^{\lfloor y\rfloor}a'(n)\le2y
+\qquad(y\ge0).
+\]
+Define
+\[
+G_{\mathrm{one}}(a')(Z)
+=
+\sum_{n=1}^{\lfloor Z\rfloor}
+a'(n)\left(\frac{Z}n-1\right)
+-Z\bigl(\log Z-1-\gamma_{\mathrm{Eu}}\bigr),
+\]
+where \(\gamma_{\mathrm{Eu}}\) is Euler's constant. Then for all \(A>0\) and \(0<w_0\le w_1\le w_2\le A\),
+\[
+\left|
+w_2G_{\mathrm{one}}(a')\left(\frac{A}{w_2}\right)
+-
+w_1G_{\mathrm{one}}(a')\left(\frac{A}{w_1}\right)
+\right|
+\le
+\frac{3A}{w_0}(w_2-w_1).
+\]
 
-for $w>0$. With $0<w_0\le w_1\le w_2\le A$, split the sum at $\lfloor A/w_2\rfloor$ and $\lfloor A/w_1\rfloor$. On the intermediate range, $w_1\le A/n<w_2$. Bound the difference by $\|a_n\|(w_2-w_1)$, sum the norms, and use the growth assumption to obtain $3A/w_0(w_2-w_1)$.
+*Proof.* For the first part, rewrite \(wG_{\mathrm{ch}}(A/w)\) as
+\[
+\sum_{n=1}^{\lfloor A/w\rfloor}a(n)\left(\frac An-w\right)-AS.
+\]
+The \(S\)-terms cancel in the difference. Since \(A/w_2\le A/w_1\), split the sum at \(\lfloor A/w_2\rfloor\). On the common range the difference contributes \(a(n)(w_1-w_2)\), and on the added range \(\lfloor A/w_2\rfloor<n\le\lfloor A/w_1\rfloor\) one has \(w_1\le A/n\le w_2\), so the contribution is bounded by \(\lVert a(n)\rVert(w_2-w_1)\). The triangle inequality and the partial-sum hypothesis give the bound \(3Aw_0^{-1}(w_2-w_1)\). The second part is the same argument for real nonnegative \(a'\), with the additional logarithmic term \(A(\log w_2-\log w_1)\), bounded by \(A(w_2-w_1)/w_0\) using \(\log t\le t-1\). \(\square\)
 
-For the real part, assume $a_n\ge0$ and the same growth bound. Derive the analogous formula for $w\,\text{Gone}(a,A/w)$. Split the sum similarly. On the intermediate range the terms $A/n-w_1$ are nonnegative and at most $w_2-w_1$. Bound the logarithmic difference using $\log(w_2/w_1)\le(w_2-w_1)/w_0$. This again gives the bound $3A/w_0(w_2-w_1)$.
+<!-- lean: Formalism.HermitianLattices.GlobalBoundRefinements.rank_mul_pow_three_halves_le_fourth_power -->
+**Theorem 15 (Rank-power inequality).** Let \(f,m,k\in\mathbb N\) and \(L\in\mathbb R\). If
+\[
+2\le m,\qquad
+1\le f,\qquad
+1\le k,\qquad
+1\le L,
+\]
+then
+\[
+120(k+m-1)\left\lfloor\frac{m}2\right\rfloor^{3/2}
+\le
+120(k+m-1)^{19}f^5L.
+\]
 
-## D15. `Formalism.HermitianLattices.GlobalBoundRefinements.rank_mul_pow_three_halves_le_fourth_power`
+*Proof.* Put \(r=k+m-1\). Since \(m\ge2\), we have \(\lfloor m/2\rfloor\le r\), and \(r\ge1\). Hence
+\[
+\left\lfloor\frac{m}2\right\rfloor^{3/2}\le r^{3/2}\le r^2.
+\]
+Thus the left-hand side is at most \(120r^3\). Since \(r\ge1\), \(r^3\le r^{19}\), and since \(f\ge1\) and \(L\ge1\), \(f^5L\ge1\). This gives the claim. \(\square\)
 
-The theorem proves the local proposition `Formalism.HermitianLattices.GlobalBoundRefinements.RankMulPowThreeHalvesLeFourthPower`. It has no additional explicit parameters.
+<!-- lean: Formalism.HermitianLattices.GlobalBoundRefinements.kernel_description -->
+**Theorem 16 (Description of an indicator kernel).** Let \(q\) be prime, let \(n,n'\in\mathbb N\), let \(f^W:\{1,\dots,n'\}\to\mathbb Z\), \(x^0:\{1,\dots,n\}\to\mathbb Z\), and let \(X\) be an \(n'\times n\) matrix over \(\mathbb Q\). Assume that the reduction of \(x^0\) modulo \(q\) is not zero. Put \(e_j=x^0_j/q\) for \(j=1,\dots,n\). Let \(\operatorname{int}(X)\) mean that every entry of \(X\) is an integer. Define \(R\) to be the assertion that \(\operatorname{int}(X)\) holds and there exists \(z\in\mathbb Z\) such that
+\[
+\sum_{i=1}^{n'}f^W_i(Xx^0)_i=z,
+\qquad
+z\equiv1\pmod{q}.
+\]
+For a vector \(x^W\in(\mathbb Z/q\mathbb Z)^{n'}\), let \(U(x^W)\) be the conjunction of
+\[
+\sum_{i=1}^{n'}f^W_ix^W_i=1,
+\qquad
+\operatorname{int}(X),
+\]
+and, for every \(i\),
+\[
+(Xe)_i-\frac{\operatorname{rep}(x^W_i)}{q}\in\mathbb Z,
+\]
+where \(\operatorname{rep}\) denotes the representative in \(\{0,\dots,q-1\}\). For a vector \(f\in(\mathbb Z/q\mathbb Z)^{n}\), let \(K(f)\) be the conjunction of
+\[
+\sum_{j=1}^{n}f_jx^0_j=1\pmod{q},
+\qquad
+\operatorname{int}(X),
+\]
+and, for every \(j\), the existence of \(z_j\in\mathbb Z\) such that
+\[
+\sum_{i=1}^{n'}f^W_iX_{ij}=z_j,
+\qquad
+z_j\equiv f_j\pmod{q}.
+\]
+Then:
 
-**Proof.** Let $f,m,k\in\mathbb N$ and $L\in\mathbb R$, with $2\le m$, $1\le f$, $1\le k$, and $1\le L$. Set $r=k+m-1$. Show $m/2\le r$ and $r\ge1$. Therefore
+- if \(R\) holds, the set of \(x^W\) satisfying \(U\) has exactly one element, and the set of \(f\) satisfying \(K\) has exactly one element;
+- if \(R\) fails, both of these sets are empty.
 
-$$
-\left(\frac m2\right)^{3/2}\le r^{3/2}\le r^2.
-$$
+*Proof.* If \(\operatorname{int}(X)\) fails, both \(U\) and \(K\) fail for every vector, so both sets are empty. If \(\operatorname{int}(X)\) holds, choose an integer matrix \(Y\) representing \(X\). The condition \(U(x^W)\) is then equivalent to
+\[
+x^W_i\equiv\sum_{j=1}^{n}Y_{ij}x^0_j\pmod{q}
+\quad(i=1,\dots,n'),
+\]
+together with the scalar condition \(z\equiv1\pmod{q}\). Hence there is a unique solution exactly when the scalar condition holds, and no solution otherwise. Similarly, \(K(f)\) is equivalent to
+\[
+f_j\equiv\sum_{i=1}^{n'}f^W_iY_{ij}\pmod{q}
+\quad(j=1,\dots,n),
+\]
+together with the same scalar condition. This proves both alternatives. \(\square\)
 
-Multiplying by $r$ gives $r(m/2)^{3/2}\le r^3\le r^{19}$. Since $1\le f^5$ and $1\le L$, one has $r^{19}\le r^{19}f^5L$. Multiplying by $120$ gives the stated inequality.
+<!-- lean: Formalism.HermitianLattices.GlobalBoundRefinements.inv_norm_sq_conj_ratio_pow_identities -->
+**Theorem 17 (Inverse norm-square and conjugate-ratio identities).** Let \(z\in\mathbb C\setminus\{0\}\) and \(g\in\mathbb N\). Put \(N(z)=|z|^2\), regarded as a complex number when raised to powers. Then
+\[
+\left\lVert
+\bigl(N(z)^{g}\bigr)^{-1}
+\left(\frac{z}{\overline{z}}\right)^{g}
+\right\rVert
+=
+\bigl(N(z)^{g}\bigr)^{-1},
+\]
+\[
+\bigl(N(z)^{g}\bigr)^{-1}
+\left(\frac{z}{\overline{z}}\right)^{g}
+=
+\bigl(\overline{z}^{2g}\bigr)^{-1},
+\]
+and
+\[
+\bigl(N(z)^{g}\bigr)^{-1}
+\left(\frac{\overline{z}}{z}\right)^{g}
+=
+\bigl(z^{2g}\bigr)^{-1}.
+\]
 
-## D16. `Formalism.HermitianLattices.GlobalBoundRefinements.kernel_description`
+*Proof.* Since \(z\ne0\), the number \(z/\overline{z}\) has modulus \(1\), so its \(g\)-th power also has modulus \(1\). Also \(N(z)=z\overline{z}\). The first identity follows by taking norms. For the second and third, rewrite \(N(z)^{g}=(z\overline{z})^{g}\) and simplify the powers of \(z\) and \(\overline{z}\). \(\square\)
 
-The theorem proves the local proposition `Formalism.HermitianLattices.GlobalBoundRefinements.IndicatorKernelSum`. It has no additional explicit parameters.
+<!-- lean: Formalism.HermitianLattices.GlobalBoundRefinements.moduli_minimum_bound -->
+**Theorem 18 (Minimum of the moduli).** Let \(K\) be a totally complex number field, and let \(x\in\mathcal O_{K}\setminus\{0\}\). Then
+\[
+|\operatorname{InfPl}(K)|
+\le
+\sum_{w\in\operatorname{InfPl}(K)}w(x)^2,
+\]
+where \(\operatorname{InfPl}(K)\) is the set of infinite places of \(K\), and \(w(x)\) is the positive real absolute value of \(x\) at the place \(w\).
 
-**Proof.** Let $q$ be prime, $n,n'\in\mathbb N$, $f_W:\text{Fin}(n')\to\mathbb Z$, $x_0:\text{Fin}(n)\to\mathbb Z$, and $x$ an $n'\times n$ rational matrix. Assume the vector $(x_0\bmod q)$ is nonzero. If some entry of $x$ is not an integer, both `UKcond` and `KUcond` are empty, so both cardinalities are zero. Otherwise choose integer representatives $X_{ij}$ for the entries of $x$. Show that the right-hand-side condition is equivalent to an integer congruence $z\equiv1\pmod q$. Use the private lemma characterizing integrality of $a/q-r.\text{val}/q$ by the congruence $a\equiv r\pmod q$. This proves that, when the right-hand side holds, each of the two subtypes has a unique element; when it fails, each is empty. Apply the private cardinality lemmas for unique and empty subtypes.
+*Proof.* For every infinite place \(w\), the value \(w(x)\) is positive because \(x\ne0\). Since \(K\) is totally complex, every infinite place has multiplicity \(2\), so the product formula gives
+\[
+\prod_{w}w(x)^2
+=
+|N_{\mathbb Q}(x)|.
+\]
+The right-hand side is at least \(1\) because \(x\) is a nonzero algebraic integer. Hence
+\[
+\sum_{w}\log\bigl(w(x)^2\bigr)\ge0.
+\]
+Using \(1+\log t\le t\) for \(t>0\) with \(t=w(x)^2\), and summing over all infinite places, yields
+\[
+|\operatorname{InfPl}(K)|
+\le
+|\operatorname{InfPl}(K)|
++
+\sum_{w}\log\bigl(w(x)^2\bigr)
+\le
+\sum_{w}w(x)^2.
+\]
+This is the desired bound. \(\square\)
 
-## D17. `Formalism.HermitianLattices.GlobalBoundRefinements.inv_norm_sq_conj_ratio_pow_identities`
+<!-- lean: Formalism.HermitianLattices.GlobalBoundRefinements.log_l_value_field_bound -->
+**Theorem 19 (Logarithmic bound for an \(L\)-value Euler product).** Let \(K\) be a number field equipped with a star involution \(a\mapsto a^*\) that is CM-unramified, meaning that \(K\) is totally complex, every embedding \(\varphi:K\to\mathbb C\) satisfies \(\varphi(a^*)=\overline{\varphi(a)}\) for all \(a\in K\), and for every maximal ideal \(\mathfrak P\subset\mathcal O_{K}\) there exist \(\theta,t\in\mathcal O_{K}\) with \(t=\theta^*\) in \(K\) and \(\theta-t\notin\mathfrak P\). For an integer \(M\ge2\) and a maximal ideal \(\mathfrak P\subset\mathcal O_{K}\), define the local Euler factor
+\[
+E_{K,M}(\mathfrak P)
+=
+\begin{cases}
+\bigl(1-(-1)^{M}\bigl(\sqrt{\mathrm{N}(\mathfrak P)}\bigr)^{-M}\bigr)^{-1}, & \text{if }\mathfrak P^*=\mathfrak P,\\
+\bigl(1-\mathrm{N}(\mathfrak P)^{-M}\bigr)^{-1/2}, & \text{if }\mathfrak P^*\ne\mathfrak P,
+\end{cases}
+\]
+where \(\mathrm{N}(\mathfrak P)\) is the absolute norm of \(\mathfrak P\) and \(\mathfrak P^*\) is its conjugate ideal under the star involution. Then for every integer \(M\ge2\), the Euler product over maximal ideals of \(E_{K,M}(\mathfrak P)\) is multipliable. Let \(L(K,M)=\prod_{\mathfrak P}E_{K,M}(\mathfrak P)\) denote its value. Then
+\[
+0<L(K,M),
+\]
+and
+\[
+\left|\log L(K,M)\right|
+\le
+|\operatorname{InfPl}(K)|\log\zeta_R(M),
+\]
+where \(|\operatorname{InfPl}(K)|\) is the number of infinite places of \(K\) (equal to \([K:\mathbb Q]/2\) since \(K\) is totally complex), and
+\[
+\zeta_R(M)=\sum_{n=0}^{\infty}\frac{1}{(n+1)^{M}}.
+\]
 
-The theorem proves the local proposition `Formalism.HermitianLattices.GlobalBoundRefinements.InvNormSqConjRatioPowIdentities`. It has no additional explicit parameters.
-
-**Proof.** Let $z\in\mathbb C$ and $g\in\mathbb N$, with $z\ne0$. The conjugate of $z$ is nonzero and $\|z/\bar z\|=1$. Also $z^g$ and $\bar z^g$ are nonzero. The first identity follows by taking norms: the norm of $((\mathrm{normSq}\,z)^g)^{-1}$ is $((\mathrm{normSq}\,z)^g)^{-1}$, and the norm of $(z/\bar z)^g$ is $1$. For the second identity, use $\mathrm{normSq}\,z=z\bar z$, rewrite the powers, and simplify the quotient. The third identity is analogous, using the quotient $\bar z/z$.
-
-## D18. `Formalism.HermitianLattices.GlobalBoundRefinements.moduli_minimum_bound`
-
-The theorem proves the local proposition `Formalism.HermitianLattices.GlobalBoundRefinements.Ms_min`. It has no additional explicit parameters.
-
-**Proof.** Let $K$ be a totally complex number field and $x$ a nonzero algebraic integer of $K$. Every infinite place has multiplicity $2$. The product formula for infinite places gives
-
-$$
-\prod_w w(x)^2=|\mathrm{Norm}_{\mathbb Q}(x)|.
-$$
-
-Since $x$ is a nonzero algebraic integer, its norm is a nonzero integer, so the absolute norm is at least $1$; hence the logarithm of the product is nonnegative. For each place, $1+\log(t)\le t$ for $t>0$. Applying this to $t=w(x)^2$, summing over all infinite places, and using nonnegativity of the total logarithmic product gives
-
-$$
-\#\{\text{infinite places}\}\le\sum_w w(x)^2.
-$$
-
-## D19. `Formalism.HermitianLattices.GlobalBoundRefinements.log_l_value_field_bound`
-
-The theorem proves the local proposition `Formalism.HermitianLattices.GlobalBoundRefinements.LogLFunctionEulerBound`. It has no additional explicit parameters.
-
-**Proof.** Let $K$ be a CM unramified number field and $M\ge2$. For every maximal ideal $P$, use the private result `euler_factor_log_bound` to prove `eulerFac` is positive. Use `partial_sums_log_euler_factor_le` to bound partial sums of the absolute logarithms; hence the family of absolute logarithms is summable. Therefore the logarithms themselves are summable. The identity `Real.rexp_tsum_eq_tprod` identifies the exponential of the sum of the logarithms with `lValEta`. This proves positivity and, via `Real.multipliable_of_summable_log`, multipliability. For the logarithmic bound, rewrite the logarithm of `lValEta` as the sum of the logarithms, apply the triangle inequality for sums, and use the partial-sum bound to obtain the estimate by $fDeg(K)\log(zetaR(M))$.
+*Proof.* Each local Euler factor is positive. The imported partial-sum estimate for the logarithms of the local factors gives absolute summability of those logarithms. Hence the sum of the logarithms converges absolutely, the product is multipliable, and exponentiating the sum of logarithms gives the positive value \(L(K,M)\). The triangle inequality for the sum of the logarithms, together with the same partial-sum estimate, yields the stated bound by \(|\operatorname{InfPl}(K)|\log\zeta_R(M)\). \(\square\)

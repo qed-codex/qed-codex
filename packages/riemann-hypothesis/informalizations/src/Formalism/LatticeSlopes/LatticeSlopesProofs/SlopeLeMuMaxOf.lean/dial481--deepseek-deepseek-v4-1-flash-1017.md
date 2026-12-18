@@ -1,55 +1,68 @@
 ---
 module: "src/Formalism/LatticeSlopes/LatticeSlopesProofs/SlopeLeMuMaxOf.lean"
-declarations: ["Formalism.F.slopeLeMuMax_of", "Formalism.F.muMaxMono_of"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "47c023d8b388367f514fa17b457dd45618e648c0e57ff8e6f33045d7c1137a3f", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 2, "undecided": 0, "verified": 2, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module works in the namespace `Formalism.F` and has one universe parameter `u`. It introduces no new definitions, notation, structures, classes, or instances; it contains only the two theorems listed below. Both theorems are conditional consequences of the reference proposition `SlopesBdd.{u}`. The space quantified by `SlopesBdd.{u}`, `SlopeLeMuMax.{u}`, and `MuMaxMono.{u}` lies in `Type u`, and is equipped with the assumptions appearing in those reference declarations: a normed additive commutative group structure, a real inner product space structure, and finite-dimensionality over `ℝ`. The submodules involved are ℤ-submodules. Neither theorem is marked noncomputable.
+The central idea of this module is that a uniform boundedness assumption on slope sets turns the supremal slope into an upper bound and makes it monotone under inclusion. The module proves the two implications from this boundedness hypothesis; it does not prove the boundedness hypothesis itself.
 
-D1. `Formalism.F.slopeLeMuMax_of`
+Let \(E\) be a finite-dimensional real inner product space, regarded as a normed additive group. For a \(\mathbb{Z}\)-submodule \(M\subseteq E\), let \(\operatorname{rk}(M)\) denote its rank as a \(\mathbb{Z}\)-module. If \(M\) is discrete in the subspace topology inherited from \(E\), its covolume is
+\[
+\operatorname{covol}(M)=\sqrt{\det\bigl(\langle b_i,b_j\rangle\bigr)_{1\le i,j\le \operatorname{rk}(M)}},
+\]
+where \((b_i)\) is a \(\mathbb{Z}\)-basis of \(M\) (with \(\operatorname{covol}(\bot)=1\) for the zero submodule \(\bot=\{0\}\)); if \(M\) is not discrete, \(\operatorname{covol}(M)=0\). Its degree is \(\deg(M)=-\log\operatorname{covol}(M)\), and its slope is
+\[
+\operatorname{slope}(M)=\frac{\deg(M)}{\operatorname{rk}(M)}.
+\]
+For a \(\mathbb{Z}\)-submodule \(L\subseteq E\), define
+\[
+\operatorname{slopes}(L)
+=
+\{\operatorname{slope}(M)\mid M\le L,\ M\ne\bot\},
+\]
+where \(\bot\) is the zero submodule, and define
+\[
+\operatorname{muMax}(L)=\sup \operatorname{slopes}(L).
+\]
+Thus \(\operatorname{slopes}(L)\) is the set of slopes of all nonzero \(\mathbb{Z}\)-submodules of \(L\), and \(\operatorname{muMax}(L)\) is its supremum.
 
-For every universe `u`, this theorem takes as an explicit hypothesis the proposition `SlopesBdd.{u}`. Its conclusion is the proposition `SlopeLeMuMax.{u}`.
+The boundedness hypothesis is the following: for every finite-dimensional real inner product space \(E\) and every \(\mathbb{Z}\)-submodule \(L\subseteq E\) whose subspace topology is discrete, the set \(\operatorname{slopes}(L)\) is bounded above. The first result below says that under this hypothesis, every nonzero submodule \(N\le L\) has slope at most \(\operatorname{muMax}(L)\). The second says that \(\operatorname{muMax}\) is monotone with respect to inclusion: if \(N\le L\) and \(N\ne\bot\), then \(\operatorname{muMax}(N)\le\operatorname{muMax}(L)\).
 
-Concretely, assuming `SlopesBdd.{u}`, the theorem states: for every type `E` in `Type u` with a normed additive commutative group structure, a real inner product space structure, and finite-dimensionality over `ℝ`, and for every pair of ℤ-submodules `L` and `N` of `E`, if `L` has discrete topology, if `N ≤ L`, and if `N ≠ ⊥`, then
+<!-- lean: Formalism.F.slopeLeMuMax_of -->
+**Theorem 1 (Slope bounded by the supremal slope).** Assume the boundedness hypothesis above. Let \(E\) be a finite-dimensional real inner product space, let \(L\subseteq E\) be a \(\mathbb{Z}\)-submodule whose subspace topology is discrete, and let \(N\subseteq L\) be a nonzero \(\mathbb{Z}\)-submodule. Then
+\[
+\operatorname{slope}(N)\le \operatorname{muMax}(L).
+\]
 
-$$
-\operatorname{slope} N \le \operatorname{muMax} L.
-$$
+**Proof.** Since \(L\) is discrete, the boundedness hypothesis applied to \(E\) and \(L\) gives that \(\operatorname{slopes}(L)\) is bounded above. Because \(N\le L\) and \(N\ne\bot\), the slope \(\operatorname{slope}(N)\) belongs to \(\operatorname{slopes}(L)\). We use the standard supremum fact that if a set of real numbers is bounded above, then every element of the set is at most its supremum. Applying this to the bounded-above set \(\operatorname{slopes}(L)\) and its element \(\operatorname{slope}(N)\) gives
+\[
+\operatorname{slope}(N)\le \sup \operatorname{slopes}(L)=\operatorname{muMax}(L).
+\]
+Here the discreteness of \(L\) is used to invoke the boundedness hypothesis, the inclusion \(N\le L\) and the nonzero condition \(N\ne\bot\) are used to place \(\operatorname{slope}(N)\) in \(\operatorname{slopes}(L)\), and the boundedness of \(\operatorname{slopes}(L)\) is used to make the supremum an upper bound. \(\square\)
 
-Here `slope` and `muMax` are the reference definitions in `Formalism.F`.
+<!-- lean: Formalism.F.muMaxMono_of -->
+**Theorem 2 (Monotonicity of the supremal slope).** Assume the boundedness hypothesis above. Let \(E\) be a finite-dimensional real inner product space, let \(L\subseteq E\) be a \(\mathbb{Z}\)-submodule whose subspace topology is discrete, and let \(N\subseteq L\) be a nonzero \(\mathbb{Z}\)-submodule. Then
+\[
+\operatorname{muMax}(N)\le \operatorname{muMax}(L).
+\]
 
-Proof description: introduce the arbitrary space `E`, the submodules `L,N`, and the three hypotheses. Apply the assumed `SlopesBdd.{u}` to `E`, `L`, and the discreteness of `L` to obtain that `slopes L` is bounded above. The conditions `N ≤ L` and `N ≠ ⊥` show that `slope N` belongs to `slopes L`, because `N` itself witnesses the existential defining membership in `slopes L`. Since `muMax L` is defined as the supremum of `slopes L`, the standard supremum-membership lemma `le_csSup` gives
+**Proof.** Since \(L\) is discrete, the boundedness hypothesis applied to \(E\) and \(L\) gives that \(\operatorname{slopes}(L)\) is bounded above. Because \(N\ne\bot\), the slope \(\operatorname{slope}(N)\) belongs to \(\operatorname{slopes}(N)\), so \(\operatorname{slopes}(N)\) is nonempty. Moreover, \(\operatorname{slopes}(N)\subseteq\operatorname{slopes}(L)\): if an element of \(\operatorname{slopes}(N)\) has the form \(\operatorname{slope}(M)\) for some nonzero \(\mathbb{Z}\)-submodule \(M\le N\), then \(M\le N\le L\), so \(\operatorname{slope}(M)\in\operatorname{slopes}(L)\).
 
-$$
-\operatorname{slope} N \le \operatorname{sSup}(\operatorname{slopes} L)=\operatorname{muMax} L.
-$$
-
-D2. `Formalism.F.muMaxMono_of`
-
-For every universe `u`, this theorem takes as an explicit hypothesis the proposition `SlopesBdd.{u}`. Its conclusion is the proposition `MuMaxMono.{u}`.
-
-Concretely, assuming `SlopesBdd.{u}`, the theorem states: for every type `E` in `Type u` with a normed additive commutative group structure, a real inner product space structure, and finite-dimensionality over `ℝ`, and for every pair of ℤ-submodules `L` and `N` of `E`, if `L` has discrete topology, if `N ≤ L`, and if `N ≠ ⊥`, then
-
-$$
-\operatorname{muMax} N \le \operatorname{muMax} L.
-$$
-
-Proof description: introduce `E`, `L`, `N`, and the hypotheses. Apply `SlopesBdd.{u}` to `E`, `L`, and discreteness of `L` to get that `slopes L` is bounded above. The set `slopes N` is nonempty because `N ≠ ⊥` and `N ≤ N`, so `slope N` belongs to `slopes N`. Moreover, `slopes N` is contained in `slopes L`: if a real number is represented as `slope M` for some submodule `M ≤ N` with `M ≠ ⊥`, then transitivity gives `M ≤ L`, so the same number also belongs to `slopes L`. Thus every element of `slopes N` is bounded above by an element of `slopes L` (indeed it lies in `slopes L`). Applying the standard supremum comparison lemma `csSup_le_csSup` with boundedness of `slopes L`, nonemptiness of `slopes N`, and this comparison yields
-
-$$
-\operatorname{sSup}(\operatorname{slopes} N)\le \operatorname{sSup}(\operatorname{slopes} L).
-$$
-
-By the definition of `muMax`, this is exactly
-
-$$
-\operatorname{muMax} N \le \operatorname{muMax} L.
-$$
+We use the standard supremum comparison fact that if a set \(B\) of real numbers is bounded above, a set \(A\) is nonempty, and \(A\subseteq B\), then \(\sup A\le\sup B\). Applying this with \(A=\operatorname{slopes}(N)\) and \(B=\operatorname{slopes}(L)\) gives
+\[
+\operatorname{muMax}(N)
+=
+\sup \operatorname{slopes}(N)
+\le
+\sup \operatorname{slopes}(L)
+=
+\operatorname{muMax}(L).
+\]
+Here the discreteness of \(L\) is used to obtain boundedness of \(\operatorname{slopes}(L)\), the condition \(N\ne\bot\) is used to make \(\operatorname{slopes}(N)\) nonempty, and the inclusion \(N\le L\) is used to prove \(\operatorname{slopes}(N)\subseteq\operatorname{slopes}(L)\). \(\square\)

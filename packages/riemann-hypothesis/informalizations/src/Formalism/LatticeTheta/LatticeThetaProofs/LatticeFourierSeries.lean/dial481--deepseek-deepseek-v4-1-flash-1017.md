@@ -1,224 +1,109 @@
 ---
 module: "src/Formalism/LatticeTheta/LatticeThetaProofs/LatticeFourierSeries.lean"
-declarations: ["Formalism.H.coeff_integrand_periodic"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "a7bba59eb574c381b392548640f8b403696fd426b47849a424d2eab17de1b626", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 2, "undecided": 1, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is contained in the namespace `Formalism.H` and is a `noncomputable` section. It opens `MeasureTheory`, `Set`, and `Complex`, and uses the scoped notation `RealInnerProductSpace`, so $\langle x,y\rangle$ denotes the real inner product on $V$.
+The main result is a Fourier inversion theorem for a continuous function on a finite-dimensional real inner product space that is periodic under a full lattice. Under a summability hypothesis on the lattice Fourier coefficients, the Fourier series over the dual lattice converges to the function at every point, with normalization by the reciprocal covolume. The central idea is to choose an integral basis of the lattice, identify the quotient by the lattice with a unit torus, and apply the standard Fourier inversion theorem on that torus. The module first proves an auxiliary periodicity lemma for the integrands defining the coefficients.
 
-For D1 there is an ambient type $V$ in an arbitrary universe, with typeclass assumptions
+Throughout, \(V\) is a finite-dimensional real inner product space with a Borel measurable structure, and \(\langle\cdot,\cdot\rangle\) denotes its real inner product. For a \(\mathbb Z\)-submodule \(\Lambda\subset V\), its dual lattice is
+\[
+\Lambda^\vee=\{\mu\in V:\langle \mu,l\rangle\in\mathbb Z\ \text{for every }l\in\Lambda\}.
+\]
+A function \(G:V\to\mathbb C\) is \(\Lambda\)-periodic if \(G(l+x)=G(x)\) for all \(l\in\Lambda\) and \(x\in V\). An additive fundamental domain \(D\) for \(\Lambda\) is a set whose translates \(D+l\), \(l\in\Lambda\), tile \(V\) up to null sets. When \(\Lambda\) is a full lattice, its covolume \(\operatorname{covol}(\Lambda)\) is the volume of any such fundamental domain; it is nonzero.
 
-$$
-[\mathrm{NormedAddCommGroup}\ V],\quad [\mathrm{InnerProductSpace}\ \mathbb R\ V],\quad
-[\mathrm{FiniteDimensional}\ \mathbb R\ V],\quad
-[\mathrm{MeasurableSpace}\ V],\quad [\mathrm{BorelSpace}\ V].
-$$
-
-No type in these declarations is forced to lie in `Type` rather than an arbitrary universe; $V$ is allowed to lie in any universe. The complex numbers $\mathbb C$ are the usual ones.
-
-D2 redeclares $V$ as an explicit type parameter in an arbitrary universe, with the same five typeclass assumptions. Thus the ambient $V$ from D1 is not used in D2; D2 quantifies over $V$ explicitly.
-
-The notation `volume` is the canonical measure used in the reference statements, and $\mathrm{dual}\ \Lambda$ is the reference dual submodule of a $\mathbb Z$-submodule $\Lambda$.
-
----
-
-## D1. `Formalism.H.coeff_integrand_periodic`
-
-Let $V$ be as in the Setting. Let $\Lambda$ be a $\mathbb Z$-submodule of $V$. Let $G:V\to\mathbb C$. Assume
-
-$$
-\forall (l:\Lambda)\ \forall (x:V),\quad G((l:V)+x)=G(x),
-$$
-
-where $(l:V)$ is the coercion of $l\in\Lambda$ to $V$.
-
-Let $\mu:V$, assume $\mu\in \mathrm{dual}\ \Lambda$, let $l:\Lambda$, and let $y:V$. Then
-
-$$
-G((l:V)+y)\,
-\exp\!\left(-2\pi i\,\langle \mu,(l:V)+y\rangle\right)
+<!-- lean: Formalism.H.coeff_integrand_periodic -->
+**Lemma 1 (Periodicity of Fourier-coefficient integrands).** Let \(\Lambda\subset V\) be a \(\mathbb Z\)-submodule, let \(G:V\to\mathbb C\) be \(\Lambda\)-periodic, let \(\mu\in\Lambda^\vee\), let \(l\in\Lambda\), and let \(y\in V\). Then
+\[
+G(l+y)\,e^{-2\pi i\langle \mu,l+y\rangle}
 =
-G(y)\,
-\exp\!\left(-2\pi i\,\langle \mu,y\rangle\right),
-$$
+G(y)\,e^{-2\pi i\langle \mu,y\rangle}.
+\]
 
-where the inner products are real inner products, then viewed as complex numbers inside the exponential.
-
-Proof. Since $\mu\in \mathrm{dual}\ \Lambda$, applying the defining property of the dual to $l\in\Lambda$ shows that the real number $\langle \mu,l\rangle$ lies in the integer lattice. Hence there is $n\in\mathbb Z$ such that
-
-$$
-n=\langle \mu,l\rangle.
-$$
-
-Using the assumed periodicity of $G$, replace $G((l:V)+y)$ by $G(y)$. Expand the inner product on the second argument:
-
-$$
-\langle \mu,(l:V)+y\rangle
+Proof. By the periodicity hypothesis, \(G(l+y)=G(y)\). Since \(\mu\) belongs to the dual lattice and \(l\) belongs to \(\Lambda\), there is an integer \(n\) such that \(\langle\mu,l\rangle=n\). Using real bilinearity of the inner product in its second argument,
+\[
+\langle\mu,l+y\rangle=\langle\mu,l\rangle+\langle\mu,y\rangle=n+\langle\mu,y\rangle.
+\]
+Therefore
+\[
+e^{-2\pi i\langle \mu,l+y\rangle}
 =
-\langle \mu,l\rangle+\langle \mu,y\rangle
+e^{-2\pi i n}\,e^{-2\pi i\langle \mu,y\rangle}
 =
-n+\langle \mu,y\rangle.
-$$
+e^{-2\pi i\langle \mu,y\rangle},
+\]
+because \(n\in\mathbb Z\) and \(e^{-2\pi i n}=1\). Multiplying by \(G(l+y)=G(y)\) gives the claimed identity.
 
-Thus it remains to compare the two exponential factors. The integer-multiple identity
-
-$$
-\exp((-n)\cdot 2\pi i)=1
-$$
-
-is used: multiplying the right-hand exponential by this $1$, combining exponentials, casting the integer $n$ to $\mathbb C$, and simplifying the resulting exponents gives the required equality.
-
----
-
-## D2. `Formalism.H.lattice_fourier_series`
-
-For every type $V$ in an arbitrary universe, with
-
-$$
-[\mathrm{NormedAddCommGroup}\ V],\quad [\mathrm{InnerProductSpace}\ \mathbb R\ V],\quad
-[\mathrm{FiniteDimensional}\ \mathbb R\ V],\quad
-[\mathrm{MeasurableSpace}\ V],\quad [\mathrm{BorelSpace}\ V],
-$$
-
-the proposition `Formalism.H.LatticeFourierSeries V` holds.
-
-Explicitly, this says the following. Let $\Lambda$ be a $\mathbb Z$-submodule of $V$ with discrete topology and with the structure of a $\mathbb Z$-lattice, i.e. with `DiscreteTopology Λ` and `IsZLattice ℝ Λ`. Let $G:V\to\mathbb C$ be continuous and satisfy
-
-$$
-\forall (l:\Lambda)\ \forall (x:V),\quad G((l:V)+x)=G(x).
-$$
-
-Let $D\subseteq V$ be an additive fundamental domain for $\Lambda$ with respect to volume, i.e. `IsAddFundamentalDomain Λ D volume`. Assume that the family of Fourier integrals
-
-$$
-\mu\longmapsto
-\int_D G(y)\,
-\exp\!\left(-2\pi i\,\langle (\mu:V),y\rangle\right)\,dy,
-\qquad \mu\in \mathrm{dual}\ \Lambda,
-$$
-
-is summable. Then for every $x:V$, the series over $\mu\in\mathrm{dual}\ \Lambda$ with terms
-
-$$
-(\mathrm{covolume}(\Lambda):\mathbb C)^{-1}
+<!-- lean: Formalism.H.lattice_fourier_series -->
+**Theorem 2 (Lattice Fourier series).** Let \(V\) be a finite-dimensional real inner product space with a Borel measurable structure. Let \(\Lambda\subset V\) be a discrete \(\mathbb Z\)-submodule that is a full real lattice in \(V\), so that its covolume is nonzero. Let \(G:V\to\mathbb C\) be continuous and \(\Lambda\)-periodic. Let \(D\) be an additive fundamental domain for \(\Lambda\) with respect to volume. For each \(\mu\in\Lambda^\vee\), define
+\[
+a(\mu)=\int_D G(y)\,e^{-2\pi i\langle \mu,y\rangle}\,dy.
+\]
+Assume that the family \((a(\mu))_{\mu\in\Lambda^\vee}\) is summable. Then for every \(x\in V\), the family
+\[
 \left(
-\int_D G(y)\,
-\exp\!\left(-2\pi i\,\langle (\mu:V),y\rangle\right)\,dy
-\right)
-\exp\!\left(2\pi i\,\langle (\mu:V),x\rangle\right)
-$$
-
-has sum $G(x)$. Here `ZLattice.covolume Λ` is first regarded as a real number and then coerced to $\mathbb C$, and $(\mu:V)$ is the coercion from the dual lattice to $V$. This is the conclusion
-
-$$
-\operatorname{HasSum}
-\left(
-\mu\mapsto
-(\mathrm{covolume}(\Lambda):\mathbb C)^{-1}
-\left(
-\int_D G(y)e^{-2\pi i\langle \mu,y\rangle}\,dy
-\right)
+\frac{1}{\operatorname{covol}(\Lambda)}\,
+a(\mu)\,
 e^{2\pi i\langle \mu,x\rangle}
-\right)
-(G(x)).
-$$
-
-Proof. The proof establishes the expanded statement above. Start with $\Lambda$, $G$, $D$, the summability assumption, and $x$.
-
-First, use `ZLattice.module_free` and `ZLattice.module_finite` to regard $\Lambda$ as a finite free $\mathbb Z$-module. Choose a $\mathbb Z$-basis $b$ of $\Lambda$, and let $e$ be the associated real basis of $V$ obtained from `b.ofZLatticeBasis ℝ Λ`. The identity `b.ofZLatticeBasis_span ℝ Λ` gives
-
-$$
-\operatorname{span}_{\mathbb Z}(\operatorname{range} e)=\Lambda.
-$$
-
-Transfer the $\Lambda$-periodicity of $G$ across this equality, obtaining periodicity with respect to the $\mathbb Z$-span of $e$.
-
-Define
-
-$$
-c(\mu)=\int_D G(y)\exp(-2\pi i\langle \mu,y\rangle)\,dy
-\qquad(\mu:V).
-$$
-
-Also, `ZSpan.isAddFundamentalDomain e volume`, together with the span equality, shows that `ZSpan.fundamentalDomain e` is an additive fundamental domain for $\Lambda$. The standard measurable-action and invariant-measure instances for $\Lambda$ on $V$ are recorded. The covolume identity
-
-$$
-\mathrm{covolume}(\Lambda)=\mathrm{volume.real}(\mathrm{ZSpan.fundamentalDomain}\ e)
-$$
-
-is obtained from `ZLattice.covolume_eq_measure_fundamental_domain`. The covolume is nonzero by `ZLattice.covolume_ne_zero`, hence its complex coercion is nonzero.
-
-Next, form the continuous torus function
-
-$$
-g=\texttt{torusFunC } e\ G\ h_G\ h_{\mathrm{per}'},
-$$
-
-where $h_{\mathrm{per}'}$ is the transferred periodicity. For each integer coefficient vector $m$, D1 shows that the function
-
-$$
-y\mapsto G(y)\exp(-2\pi i\langle \mathrm{dualVec}(e,m),y\rangle)
-$$
-
-is periodic under $\Lambda$. Applying `hD.setIntegral_eq` with the fundamental domain `ZSpan.fundamentalDomain e` replaces the integral over $D$ by the integral over that fundamental domain. Then `integral_fundamentalDomain_eq` changes this to an integral over the box `boxIco`, and `mFourierCoeff_torusFunC` identifies the result with the torus Fourier coefficient. Also, `dualVec_mem e m` together with the span equality gives
-
-$$
-\mathrm{dualVec}(e,m)\in \mathrm{dual}\ \Lambda.
-$$
-
-Therefore, for every $m$,
-
-$$
-c(\mathrm{dualVec}(e,m))
+\right)_{\mu\in\Lambda^\vee}
+\]
+has sum \(G(x)\). Equivalently,
+\[
+\sum_{\mu\in\Lambda^\vee}
+\frac{1}{\operatorname{covol}(\Lambda)}\,
+a(\mu)\,
+e^{2\pi i\langle \mu,x\rangle}
 =
-\mathrm{covolume}(\Lambda)\cdot
-\mathrm{mFourierCoeff}(g,m).
-$$
+G(x)
+\]
+for every \(x\in V\).
 
-The map `dualEquiv e` is a bijection from integer coefficient vectors to the dual of the $\mathbb Z$-span of $e$. Composing with the equality of that span with $\Lambda$ gives a bijection
+Proof. The discrete full-lattice hypothesis gives a \(\mathbb Z\)-basis \(e_1,\dots,e_r\) of \(\Lambda\) which, regarded as vectors in \(V\), is also a real basis of \(V\). Hence \(\Lambda\) is the integer span of \(e_1,\dots,e_r\), and the quotient \(V/\Lambda\) is identified with the unit torus \(\mathbb T^r=\mathbb R^r/\mathbb Z^r\) by writing points of \(V\) in the basis \(e_1,\dots,e_r\) and reducing coordinates modulo \(\mathbb Z\).
 
-$$
-E:(\text{coefficient indices}\to\mathbb Z)\longrightarrow \mathrm{dual}\ \Lambda,
-$$
+Because \(G\) is \(\Lambda\)-periodic, it descends to a function \(g\) on \(\mathbb T^r\) by
+\[
+g(\pi(x))=G(x),
+\]
+where \(\pi:V\to V/\Lambda\cong\mathbb T^r\) is the quotient map. The continuity of \(G\) and the quotient construction imply that \(g\) is continuous on \(\mathbb T^r\).
 
-with $(E(m):V)=\mathrm{dualVec}(e,m)$. The summability assumption on $c$ over $\mathrm{dual}\ \Lambda$ pulls back along $E$ to summability of $m\mapsto c(\mathrm{dualVec}(e,m))$. Multiplying by the inverse covolume and using the coefficient identity above shows that the torus Fourier coefficients $m\mapsto \mathrm{mFourierCoeff}(g,m)$ are summable.
+Let \(D_0\) be the standard coordinate parallelepiped
+\[
+D_0=\left\{\sum_{i=1}^r t_i e_i:0\le t_i<1\right\}.
+\]
+This is an additive fundamental domain for \(\Lambda\). By Lemma 1, for every \(\mu\in\Lambda^\vee\), the integrand
+\[
+y\mapsto G(y)e^{-2\pi i\langle \mu,y\rangle}
+\]
+is \(\Lambda\)-periodic. Therefore its integral over the given fundamental domain \(D\) equals its integral over \(D_0\). Under the coordinate identification \(D_0\cong\mathbb T^r\), the volume scaling is exactly the covolume, so for the integer vector \(m\in\mathbb Z^r\) corresponding to \(\mu\in\Lambda^\vee\) through the dual-basis pairing, one has
+\[
+a(\mu)=\operatorname{covol}(\Lambda)\,\widehat g(m),
+\]
+where
+\[
+\widehat g(m)=\int_{\mathbb T^r} g(t)e^{-2\pi i\langle m,t\rangle}\,dt
+\]
+is the \(m\)-th Fourier coefficient of \(g\).
 
-Since $g$ is continuous and its Fourier coefficients are summable, the torus Fourier inversion theorem
-`UnitAddTorus.hasSum_mFourier_series_apply_of_summable` gives a HasSum for the Fourier series of $g$ at the torus point `torusProj (e.equivFunL x)`. Using `torusFun_proj` and the inverse property of `e.equivFunL`, the value of $g$ at this torus point is $G(x)$.
-
-Finally, transport this HasSum back along the bijection $E$, using `E.hasSum_iff`. For a term indexed by $m$, `mFourier_torusProj` rewrites the torus character at `torusProj (e.equivFunL x)` as
-
-$$
-\exp(2\pi i\langle \mathrm{dualVec}(e,m),x\rangle)
-=
-\exp(2\pi i\langle (E(m):V),x\rangle).
-$$
-
-Together with the identity
-
-$$
-c(\mathrm{dualVec}(e,m))
-=
-\mathrm{covolume}(\Lambda)\cdot
-\mathrm{mFourierCoeff}(g,m),
-$$
-
-and the nonzero covolume, each transported term becomes exactly
-
-$$
-(\mathrm{covolume}(\Lambda):\mathbb C)^{-1}
-\left(
-\int_D G(y)\exp(-2\pi i\langle (E(m):V),y\rangle)\,dy
-\right)
-\exp(2\pi i\langle (E(m):V),x\rangle).
-$$
-
-Thus the desired HasSum over $\mathrm{dual}\ \Lambda$ has sum $G(x)$, proving `Formalism.H.LatticeFourierSeries V`.
+The assumed summability of the family \((a(\mu))_{\mu\in\Lambda^\vee}\), together with the nonzero covolume supplied by the full-lattice hypothesis, implies that the Fourier coefficients \(\widehat g(m)\) are summable on \(\mathbb Z^r\). We now use the standard Fourier inversion theorem on the unit torus: if \(h\) is continuous on \(\mathbb T^r\) and its Fourier coefficients are summable, then for every \(t\in\mathbb T^r\),
+\[
+\sum_{m\in\mathbb Z^r}\widehat h(m)e^{2\pi i\langle m,t\rangle}=h(t).
+\]
+Applying this theorem to \(g\) at the torus point corresponding to \(x\) gives
+\[
+\sum_{m\in\mathbb Z^r}\widehat g(m)e^{2\pi i\langle m,\pi(x)\rangle}=g(\pi(x))=G(x).
+\]
+Transporting the sum back through the bijection between \(\mathbb Z^r\) and \(\Lambda^\vee\), and using \(a(\mu)=\operatorname{covol}(\Lambda)\widehat g(m)\), turns the left-hand side into
+\[
+\sum_{\mu\in\Lambda^\vee}
+\frac{1}{\operatorname{covol}(\Lambda)}\,
+a(\mu)\,
+e^{2\pi i\langle \mu,x\rangle}.
+\]
+Thus the desired Fourier series has sum \(G(x)\). This proves the theorem.
