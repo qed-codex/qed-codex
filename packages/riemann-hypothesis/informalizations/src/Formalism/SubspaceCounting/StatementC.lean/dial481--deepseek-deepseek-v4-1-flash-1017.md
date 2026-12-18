@@ -1,390 +1,173 @@
 ---
 module: "src/Formalism/SubspaceCounting/StatementC.lean"
-declarations: ["Formalism.G0.tailK", "Formalism.G0.VecStep", "Formalism.G0.ShrinkStep", "Formalism.G0.latestDegrees"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "efa5224ded65e19b69e19d06abc9a656948fccf61e73a08a2519c33662330b73", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 8, "undecided": 2, "verified": 4, "wrong": 2}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a `noncomputable section` inside the namespace `Formalism.G0`; consequently every definition below is noncomputable. It opens big-operator notation, used for finite sums and products. There are no file-level ambient variables or assumptions; each declaration introduces its own parameters.
+This module introduces eight definitions and proves no theorems. The main declarations are two propositions: the many-orbits condition, which packages a covering and quotient-length estimate for submodules over a discrete valuation ring, and the tail-sum proposition, which records combinatorial inequalities along paths of natural-number vectors. The remaining definitions supply the elementary symmetric sums, tail sums, step relations, path notion, and “latest degrees” list used by those two propositions.
 
-The only universe restriction occurs in `Formalism.G0.ManyOrbits`: its types `R` and `X` are declared with `{R X : Type}`, so they lie in `Type` (universe 0), not in arbitrary universes. The other declarations use only concrete types such as `ℕ`, `ℝ`, finite index types, lists, and function types.
+Throughout, for any natural number \(n\), write \(\mathrm{Fin}\,n=\{0,1,\dots,n-1\}\). A slot is one of the three labels \(\mathsf{base}\), \(\mathsf{ball}\), and \(\mathsf{dual}\). For \(V\in\mathbb N\) and a subset \(T\subseteq \mathrm{Fin}\,V\), let \(\sigma_T\) be the slot labeling that equals \(\mathsf{dual}\) on \(T\) and \(\mathsf{base}\) outside \(T\). If \(\sigma\) is a slot labeling and \(v\in \mathrm{Fin}\,V\), write \(\sigma[v\mapsto s]\) for the labeling obtained from \(\sigma\) by changing its value at \(v\) to \(s\).
 
-Several reference declarations are used by name but not defined in this module: `Formalism.G0.Slot`, `Formalism.G0.vertexLabel`, `Formalism.G0.prodIdealMap`, and `Formalism.G0.AllButLE`.
+We also use the following auxiliary construction in the many-orbits condition. For an \(R\)-module \(X\), a ring element \(\varpi\in R\), endomorphisms \(D_v\) of \(X\) indexed by \(\mathrm{Fin}V\), a natural number \(m\), a vector \(\mathbf s:\mathrm{Fin}V\to\mathbb N\), and a Boolean vector \(\epsilon:\mathrm{Fin}V\to\{\mathrm{false},\mathrm{true}\}\), let \(F_v=D_v^m\) if \(\epsilon_v=\mathrm{true}\) and \(F_v=\varpi^{\mathbf s_v}\mathrm{id}_X\) if \(\epsilon_v=\mathrm{false}\), and define
+\[
+\operatorname{monoOp}(\varpi,D,m,\mathbf s,\epsilon)=F_0\circ F_1\circ\cdots\circ F_{V-1}.
+\]
+For a submodule \(U\subseteq X\), define the submodule sum
+\[
+\operatorname{prodIdealMap}(\varpi,D,m,\mathbf s,U)=\sum_{\epsilon:\mathrm{Fin}\,V\to\{\mathrm{false},\mathrm{true}\}}\operatorname{monoOp}(\varpi,D,m,\mathbf s,\epsilon)(U).
+\]
 
----
+For a ring element \(\omega\), submodules \(A,P\subseteq X\), and natural numbers \(g,e\), write \(\mathrm{AllButLE}(\omega,A,P,g,e)\) for the assertion that there exists a finite set \(E\subseteq A\) with \(|E|\le g\) such that \(\omega^e x\in P+\operatorname{span}_R(E)\) for every \(x\in A\).
 
-## D1. `Formalism.G0.esymmR`
-
-For an implicit natural number `V`, an explicit function `κ : Fin V → ℝ`, and an explicit natural number `k`, the definition is
-
+<!-- lean: Formalism.G0.esymmR -->
+**Definition 1 (Elementary symmetric sum).** For \(V\in\mathbb N\), a real vector \(\kappa:\mathrm{Fin}V\to\mathbb R\), and \(k\in\mathbb N\), define
 $$
-\operatorname{esymmR}(\kappa,k)
+\operatorname{esymmR}(\kappa,k)=\sum_{\substack{W\subseteq \mathrm{Fin}V\\ |W|=k}}\prod_{v\in W}\kappa_v .
+$$
+Thus \(\operatorname{esymmR}(\kappa,k)\) is the \(k\)-th elementary symmetric sum of the coordinates of \(\kappa\). The empty sum convention gives \(\operatorname{esymmR}(\kappa,k)=0\) when \(k>V\), and the empty product convention gives \(\operatorname{esymmR}(\kappa,0)=1\).
+
+<!-- lean: Formalism.G0.ManyOrbits -->
+**Definition 2 (Many-orbits condition).** The proposition \(\mathrm{ManyOrbits}\) asserts the following. Let \(R\) be a commutative domain that is a discrete valuation ring, let \(X\) be an \(R\)-module, let \(V\in\mathbb N\), and let \(\pi\in R\) be irreducible. Suppose given:
+
+- a family of submodules \(L(\sigma)\subseteq X\) indexed by slot labelings \(\sigma:\mathrm{Fin}V\to\{\mathsf{base},\mathsf{ball},\mathsf{dual}\}\);
+- endomorphisms \(Y_v\) of \(X\) for \(v\in\mathrm{Fin}V\);
+- natural numbers \(m,\beta_0,c_0,S,d\);
+- functions \(a,b,c,S_\bullet:\mathrm{Fin}V\to\mathbb N\);
+- real numbers \(\kappa_v\) for \(v\in\mathrm{Fin}V\);
+- finite sets \(G(T)\subseteq X\) for finite \(T\subseteq\mathrm{Fin}V\).
+
+Assume the following conditions.
+
+1. The submodule \(M=L(\sigma_\emptyset)\) is free and finitely generated as an \(R\)-module, and \(\operatorname{rank}_R M=d\).
+2. \(1\le m\).
+3. The endomorphisms commute pairwise: \(Y_v\circ Y_w=Y_w\circ Y_v\) for all \(v,w\in\mathrm{Fin}V\).
+4. For all slot labelings \(\sigma\) and all \(v\in\mathrm{Fin}V\),
+   $$
+   L(\sigma[v\mapsto\mathsf{base}])\subseteq L(\sigma[v\mapsto\mathsf{ball}]),
+   \qquad
+   L(\sigma[v\mapsto\mathsf{dual}])\subseteq L(\sigma[v\mapsto\mathsf{base}]).
+   $$
+5. For all \(\sigma\) and \(v\), multiplication by \(\pi^{a_v}\) maps \(L(\sigma[v\mapsto\mathsf{ball}])\) into \(L(\sigma[v\mapsto\mathsf{base}])\).
+6. For all \(\sigma\) and \(v\), multiplication by \(\pi^{b_v}\) maps \(L(\sigma[v\mapsto\mathsf{base}])\) into \(L(\sigma[v\mapsto\mathsf{dual}])\).
+7. For all \(\sigma\) and \(v\), multiplication by \(\pi^{c_v}\) maps \(L(\sigma[v\mapsto\mathsf{ball}])\) into \(L(\sigma[v\mapsto\mathsf{dual}])\).
+8. For all \(\sigma\) and \(v\), the endomorphism \(Y_v\) maps \(L(\sigma[v\mapsto\mathsf{ball}])\) into \(L(\sigma[v\mapsto\mathsf{dual}])\).
+9. For every finite \(T\subseteq\mathrm{Fin}V\) with \(|T|\le \beta_0+2\), the following three statements hold:
+   - \(G(T)\subseteq L(\sigma_T)\) as subsets of \(X\);
+   - \(\displaystyle |G(T)|\le 2\Bigl(\prod_{v\in T}\kappa_v\Bigr)d\);
+   - for every \(x\in L(\sigma_T)\),
+     $$
+     \pi^{c_0}x\in
+     \sum_{v\in T} Y_v\bigl(L(\sigma_T[v\mapsto\mathsf{ball}])\bigr)
+     +\operatorname{span}_R(G(T)).
+     $$
+10. \(\kappa_v\ge 0\) for all \(v\).
+11. \(a_v+b_v\le c_v\) for all \(v\).
+12. \(S_v\le S\) for all \(v\).
+13. \(\displaystyle m\sum_{v\in\mathrm{Fin}V}\kappa_v\le \frac12\).
+
+With \(M=L(\sigma_\emptyset)\), let
+$$
+N=\operatorname{prodIdealMap}(\pi,Y,m,S_\bullet,M),
+\qquad
+\tau=\sum_{v\in\mathrm{Fin}V} m(c_v+c_0).
+$$
+Then the following three assertions hold.
+
+- For every natural number \(\beta\le \beta_0+1\), there exists a finite set \(C_\beta\subseteq M\) such that
+  $$
+  |C_\beta|\le 2\,m^{\beta+1}\operatorname{esymmR}(\kappa,\beta+1)d
+  $$
+  and, for every \(x\in M\),
+  $$
+  \pi^{\tau+\beta S}x\in N+\operatorname{span}_R(C_\beta).
+  $$
+- The relation \(\mathrm{AllButLE}(\pi,M,N,0,\sum_v S_v)\) holds. Equivalently, since the allowed cardinal is \(0\), this says
+  $$
+  \pi^{\sum_v S_v}M\subseteq N.
+  $$
+- There exists a natural number \(\ell\) such that
+  $$
+  \operatorname{length}_R\!\left(
+    M\Big/ \iota^{-1}\bigl(N\cap \pi^\tau M\bigr)
+  \right)=\ell,
+  $$
+  where \(\operatorname{length}_R\) denotes the \(R\)-module length, \(\iota:M\hookrightarrow X\) is the inclusion, and \(\pi^\tau M\) denotes the submodule of \(X\) obtained by multiplying elements of \(M\) by \(\pi^\tau\), and moreover
+  $$
+  \ell\le d\left(
+    \tau+4S\Bigl(m\sum_v\kappa_v\Bigr)
+    +V S\,
+    \frac{2\bigl(m\sum_v\kappa_v\bigr)^{\beta_0+1}}{(\beta_0+1)!}
+  \right).
+  $$
+
+<!-- lean: Formalism.G0.tailK -->
+**Definition 3 (Tail sum of a vector).** For \(K\in\mathbb N\), a vector \(\eta:\mathrm{Fin}K\to\mathbb N\), and \(u\in\mathbb N\), define
+$$
+\operatorname{tailK}(\eta,u)
 =
-\sum_{\substack{B \subseteq \mathrm{Fin}(V)\\ |B|=k}}
-\prod_{v\in B} \kappa(v).
+\sum_{\substack{\rho\in\mathrm{Fin}K\\ u\le \rho}}\eta_\rho .
 $$
+Here \(\rho\) is identified with its underlying natural number, so the sum is over all coordinates whose index is at least \(u\).
 
-Here the sum is over all finite subsets `B` of `Fin V` of cardinality `k`. The product is over the elements of `B`. The result is a real number. If there is no subset of cardinality `k`, this is the empty sum.
+<!-- lean: Formalism.G0.VecStep -->
+**Definition 4 (Vector step).** Let \(\alpha,\alpha':\mathrm{Fin}K\to\mathbb N\) and let \(B\in\mathbb N\). We say that \(\alpha'\) is obtained from \(\alpha\) by a vector step with budget \(B\), written \(\mathrm{VecStep}(\alpha,\alpha',B)\), if the following three conditions hold:
 
----
+1. \(\alpha_r\le \alpha'_r\) for every \(r\in\mathrm{Fin}K\);
+2. \(\alpha'_{r+1}\le \alpha_r\) for every \(r\) with \(r+1<K\);
+3. \(\displaystyle \sum_{r\in\mathrm{Fin}K}\alpha'_r\le \sum_{r\in\mathrm{Fin}K}\alpha_r+B\).
 
-## D2. `Formalism.G0.ManyOrbits`
-
-This is a proposition with no top-level parameters. It is defined by the following universally quantified statement.
-
-For every pair of types `R` and `X` in `Type`, with
-
+<!-- lean: Formalism.G0.ShrinkStep -->
+**Definition 5 (Shrinking step).** For vectors \(\delta,\delta':\mathrm{Fin}K\to\mathbb N\), a shrinking step from \(\delta\) to \(\delta'\), written \(\mathrm{ShrinkStep}(\delta,\delta')\), means that
 $$
-[\mathrm{CommRing}\ R],\quad
-[\mathrm{IsDomain}\ R],\quad
-[\mathrm{IsDiscreteValuationRing}\ R],\quad
-[\mathrm{AddCommGroup}\ X],\quad
-[\mathrm{Module}\ R\ X],
+\delta'_s\le \delta_s
 $$
+for every \(s\in\mathrm{Fin}K\).
 
-for every natural number `V` and every `π : R`, if `π` is irreducible, then for every
+<!-- lean: Formalism.G0.IsPath -->
+**Definition 6 (Path of vectors).** Let \(\mathsf{steps}\) be a finite list of steps, each either a prescribed natural-number budget or a shrinking step, and let \(\mathbf a^{(i)}:\mathrm{Fin}K\to\mathbb N\) be a sequence of vectors indexed by \(i\in\mathbb N\). We say that \(\mathbf a\) is a path for \(\mathsf{steps}\), written \(\mathrm{IsPath}(\mathsf{steps},\mathbf a)\), if
 
-- `L : (Fin V → Slot) → Submodule R X`,
-- `y : Fin V → Module.End R X`,
-- natural numbers `m, β₀, c₀, S, d`,
-- functions `a, b, c, Sv : Fin V → ℕ`,
-- function `κ : Fin V → ℝ`,
-- function `G : Finset (Fin V) → Finset X`,
+- \(\mathbf a^{(0)}=0\);
+- for every \(i\) with \(0\le i<\operatorname{length}(\mathsf{steps})\), the transition from \(\mathbf a^{(i)}\) to \(\mathbf a^{(i+1)}\) is a vector step with budget \(B\) if the \(i\)-th entry of \(\mathsf{steps}\) is \(\operatorname{some} B\), and is a shrinking step if the \(i\)-th entry of \(\mathsf{steps}\) is \(\operatorname{none}\). Here \(\operatorname{some} B\) denotes a prescribed natural-number budget \(B\) and \(\operatorname{none}\) denotes a shrinking step.
 
-the following assumptions are imposed in order.
-
-1. The submodule
-   
-
+<!-- lean: Formalism.G0.latestDegrees -->
+**Definition 7 (Latest degrees list).** For a step list \(\mathsf{steps}\) and \(r\in\mathbb N\), let
 $$
-M := L(\text{constant } \texttt{Slot.base})
+\operatorname{latestDegrees}(\mathsf{steps},r)
 $$
+be the list obtained by taking the first \(r\) entries of \(\mathsf{steps}\), deleting all shrinking steps, and then reversing the remaining list of natural numbers. Thus it records the numerical budgets among the first \(r\) steps in reverse chronological order.
 
-   is free and finite as an `R`-module. These are instance hypotheses.
-2. $\operatorname{finrank}_R(M)=d$.
-3. $1\le m$.
-4. For all vertices $v,w$, the endomorphisms $y(v)$ and $y(w)$ commute.
-5. For every labeling $\sigma:\mathrm{Fin}(V)\to\texttt{Slot}$ and vertex $v$,
-   
+<!-- lean: Formalism.G0.TailSums -->
+**Definition 8 (Tail-sum proposition).** The proposition \(\mathrm{TailSums}\) asserts the following. For every \(K\in\mathbb N\), every finite step list \(\mathsf{steps}\), and every path \(\mathbf a\) in \(\mathbb N^K\) for \(\mathsf{steps}\), the following two statements hold.
 
-$$
-L(\sigma[v\mapsto \texttt{Slot.base}])
+1. For every \(i\le \operatorname{length}(\mathsf{steps})\) and every \(u\in\mathbb N\),
+   $$
+   \operatorname{tailK}(\mathbf a^{(i)},u)
    \le
-   L(\sigma[v\mapsto \texttt{Slot.ball}]).
-$$
+   \sum\operatorname{drop}_u\!\bigl(\operatorname{latestDegrees}(\mathsf{steps},i)\bigr).
+   $$
 
-6. For every $\sigma$ and $v$,
-   
-
-$$
-L(\sigma[v\mapsto \texttt{Slot.dual}])
+2. For all \(i,j,u,q\in\mathbb N\) with \(i\le j\le \operatorname{length}(\mathsf{steps})\), if
+   $$
+   \operatorname{tailK}(\mathbf a^{(i)},u)+q
    \le
-   L(\sigma[v\mapsto \texttt{Slot.base}]).
-$$
-
-7. For every $\sigma$, every $v$, and every $x\in L(\sigma[v\mapsto \texttt{Slot.ball}])$,
-   
-
-$$
-\pi^{a(v)}\bullet x \in L(\sigma[v\mapsto \texttt{Slot.base}]).
-$$
-
-8. For every $\sigma$, every $v$, and every $x\in L(\sigma[v\mapsto \texttt{Slot.base}])$,
-   
-
-$$
-\pi^{b(v)}\bullet x \in L(\sigma[v\mapsto \texttt{Slot.dual}]).
-$$
-
-9. For every $\sigma$, every $v$, and every $x\in L(\sigma[v\mapsto \texttt{Slot.ball}])$,
-   
-
-$$
-\pi^{c(v)}\bullet x \in L(\sigma[v\mapsto \texttt{Slot.dual}]).
-$$
-
-10. For every $\sigma$, every $v$, and every $x\in L(\sigma[v\mapsto \texttt{Slot.ball}])$,
-    
-
-$$
-y(v)(x) \in L(\sigma[v\mapsto \texttt{Slot.dual}]).
-$$
-
-11. For every finite set $B\subseteq \mathrm{Fin}(V)$ with $|B|\le \beta_0+2$, the following three conditions hold:
-    - $G(B)$, regarded as a subset of $X$, is contained in $L(\operatorname{vertexLabel}(B))$;
-    - 
-
-$$
-|G(B)| \le 2\left(\prod_{v\in B}\kappa(v)\right)d,
-$$
-
-      with the left cardinality and the right side interpreted as real numbers;
-    - for every $x\in L(\operatorname{vertexLabel}(B))$,
-      
-
-$$
-\pi^{c_0}\bullet x
-      \in
-      \left(\bigsqcup_{v\in B}
-        \operatorname{map}_{y(v)}
-        \bigl(L(\operatorname{vertexLabel}(B)[v\mapsto \texttt{Slot.ball}])\bigr)
-      \right)
-      \sqcup
-      \operatorname{span}_R(G(B)).
-$$
-
-12. For every vertex $v$, $0\le \kappa(v)$.
-13. For every vertex $v$, $a(v)+b(v)\le c(v)$.
-14. For every vertex $v$, $Sv(v)\le S$.
-15. 
-
-$$
-m\cdot \sum_{v\in \mathrm{Fin}(V)} \kappa(v) \le \frac12,
-$$
-
-    where $m$ is regarded as a real number.
-
-Under these assumptions, define
-
-$$
-M := L(\text{constant } \texttt{Slot.base}),
-$$
-
-$$
-N := \operatorname{prodIdealMap}(\pi,y,m,Sv,M),
-$$
-
-and
-
-$$
-\tau := \sum_{v\in \mathrm{Fin}(V)} m\cdot(c(v)+c_0).
-$$
-
-The conclusion is the conjunction of the following three statements.
-
-1. For every natural number $\beta\le \beta_0+1$, there exists a finite set $C\subseteq X$ such that:
-   - $C\subseteq M$;
-   - 
-
-$$
-|C| \le 2\,m^{\beta+1}\,\operatorname{esymmR}(\kappa,\beta+1)\,d,
-$$
-
-     with $|C|$ and $m$ interpreted as real numbers;
-   - for every $x\in M$,
-     
-
-$$
-\pi^{\tau+\beta S}\bullet x
-     \in N \sqcup \operatorname{span}_R(C).
-$$
-
-2. 
-
-$$
-\operatorname{AllButLE}(\pi,M,N,0,\sum_{v} Sv(v)).
-$$
-
-3. There exists a natural number $\ell$ such that the module length
-   
-
-$$
-\operatorname{length}_R\!\left(
-     M \big/ \operatorname{comap}_{M\hookrightarrow X}
-     \bigl(N\cap (\pi^\tau)M\bigr)
-   \right)
-$$
-
-   is equal to $\ell$, where $(\pi^\tau)M$ means $(\operatorname{Ideal.span}\{\pi^\tau\})\bullet M$, and moreover
-   
-
-$$
-\ell
+   \sum\operatorname{drop}_u\!\bigl(\operatorname{latestDegrees}(\mathsf{steps},i)\bigr),
+   $$
+   then, with
+   $$
+   n=\#\{\text{entries among }i,i+1,\ldots,j-1\text{ of the form }\operatorname{some} B\},
+   $$
+   one has
+   $$
+   \operatorname{tailK}(\mathbf a^{(j)},u+n)+q
    \le
-   d\left(
-     \tau
-     +4S\left(m\sum_{v}\kappa(v)\right)
-     +V S\left(
-       \frac{2\left(m\sum_{v}\kappa(v)\right)^{\beta_0+1}}
-            {(\beta_0+1)!}
-     \right)
-   \right),
-$$
+   \sum\operatorname{drop}_{u+n}\!\bigl(\operatorname{latestDegrees}(\mathsf{steps},j)\bigr).
+   $$
 
-   with all arithmetic on the right side interpreted in $\mathbb{R}$.
-
----
-
-## D3. `Formalism.G0.tailK`
-
-For an implicit natural number `K`, an explicit function `α : Fin K → ℕ`, and an explicit natural number `u`, the definition is
-
-$$
-\operatorname{tailK}(\alpha,u)
-=
-\sum_{l\in \mathrm{Fin}(K)}
-\begin{cases}
-\alpha(l), & \text{if } u\le l,\\
-0, & \text{otherwise}.
-\end{cases}
-$$
-
-Here $l$ is identified with its underlying natural number value. The result is a natural number.
-
----
-
-## D4. `Formalism.G0.VecStep`
-
-For an implicit natural number `K`, explicit functions `α, α' : Fin K → ℕ`, and an explicit natural number `B`, the proposition `VecStep α α' B` asserts the conjunction of three conditions:
-
-1. For every $l\in \mathrm{Fin}(K)$,
-   
-
-$$
-\alpha(l)\le \alpha'(l).
-$$
-
-2. For every $l\in \mathrm{Fin}(K)$ and every proof $h$ that $l+1<K$,
-   
-
-$$
-\alpha'(\langle l+1,h\rangle)\le \alpha(l),
-$$
-
-   where $\langle l+1,h\rangle$ is the element of `Fin K` with value $l+1$.
-3. 
-
-$$
-\sum_{l\in \mathrm{Fin}(K)} \alpha'(l)
-   \le
-   \sum_{l\in \mathrm{Fin}(K)} \alpha(l) + B.
-$$
-
----
-
-## D5. `Formalism.G0.ShrinkStep`
-
-For an implicit natural number `K` and explicit functions `α, α' : Fin K → ℕ`, the proposition `ShrinkStep α α'` asserts
-
-$$
-\forall l\in \mathrm{Fin}(K),\quad \alpha'(l)\le \alpha(l).
-$$
-
-That is, $\alpha'$ is pointwise at most $\alpha$.
-
----
-
-## D6. `Formalism.G0.IsPath`
-
-For an implicit natural number `K`, an explicit list `steps : List (Option ℕ)`, and an explicit function `what₂ : ℕ → Fin K → ℕ`, the proposition `IsPath steps what₂` asserts:
-
-1. The initial function is zero:
-   
-
-$$
-what₂(0)=0.
-$$
-
-2. For every natural number $i$ with $i<\operatorname{length}(steps)$, the $i$-th entry of `steps` determines the transition from $what₂(i)$ to $what₂(i+1)$:
-   - if the $i$-th entry is `some B`, then
-     
-
-$$
-\operatorname{VecStep}(what₂(i), what₂(i+1), B);
-$$
-
-   - if the $i$-th entry is `none`, then
-     
-
-$$
-\operatorname{ShrinkStep}(what₂(i), what₂(i+1)).
-$$
-
-Indexing is zero-based. There is no condition imposed on `what₂(i)` for $i>\operatorname{length}(steps)$.
-
----
-
-## D7. `Formalism.G0.latestDegrees`
-
-For explicit parameters `steps : List (Option ℕ)` and `i : ℕ`, the definition is
-
-$$
-\operatorname{latestDegrees}(steps,i)
-=
-\operatorname{reverse}
-\bigl(
-  \operatorname{filterSome}
-  (\operatorname{take}(i, steps))
-\bigr).
-$$
-
-Precisely: take the first `i` entries of `steps`; discard all entries equal to `none`; collect the natural numbers `B` appearing as `some B`; then reverse the resulting list. The result is a list of natural numbers. If `i` exceeds the length of `steps`, the whole list is taken before filtering and reversing.
-
----
-
-## D8. `Formalism.G0.TailSums`
-
-This is a proposition with no top-level parameters. It asserts that for every implicit natural number `K`, every explicit list `steps : List (Option ℕ)`, and every explicit function `what₂ : ℕ → Fin K → ℕ`, if
-
-$$
-\operatorname{IsPath}(steps, what₂),
-$$
-
-then the following two statements hold.
-
-1. For every natural number $i$ with $i\le \operatorname{length}(steps)$ and every natural number $u$,
-   
-
-$$
-\operatorname{tailK}(what₂(i),u)
-   \le
-   \sum \bigl(\operatorname{drop}(u, \operatorname{latestDegrees}(steps,i))\bigr),
-$$
-
-   where `drop(u, list)` removes the first $u$ entries of the list and sums the remaining entries.
-
-2. For all natural numbers $i,j,u,X$, if
-   
-
-$$
-i\le j,\qquad j\le \operatorname{length}(steps),
-$$
-
-   and
-   
-
-$$
-\operatorname{tailK}(what₂(i),u)+X
-   \le
-   \sum \bigl(\operatorname{drop}(u, \operatorname{latestDegrees}(steps,i))\bigr),
-$$
-
-   then, defining
-   
-
-$$
-n
-   :=
-   \operatorname{length}\!\left(
-     \operatorname{filterSome}
-     \left(
-       \operatorname{take}\left(j-i,\operatorname{drop}(i,steps)\right)
-     \right)
-   \right),
-$$
-
-   which is the number of `some` entries in the segment of `steps` from index $i$ through index $j-1$, one has
-   
-
-$$
-\operatorname{tailK}(what₂(j),u+n)+X
-   \le
-   \sum \bigl(\operatorname{drop}(u+n, \operatorname{latestDegrees}(steps,j))\bigr).
-$$
+Here \(\operatorname{drop}_u(\Lambda)\) denotes the list obtained from a list \(\Lambda\) by deleting its first \(u\) entries, and the sum is taken over the remaining entries.

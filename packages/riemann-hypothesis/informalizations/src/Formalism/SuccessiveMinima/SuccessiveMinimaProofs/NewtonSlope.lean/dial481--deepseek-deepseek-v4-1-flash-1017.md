@@ -1,125 +1,62 @@
 ---
 module: "src/Formalism/SuccessiveMinima/SuccessiveMinimaProofs/NewtonSlope.lean"
-declarations: ["Formalism.FN.gNorm_bdd_of_conv", "Formalism.FN.wdeg_spec"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "779de0bc718872efcd41c7a176b119d14d8221f2ad544a6f8a4adf585000b633", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 2, "undecided": 0, "verified": 2, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is contained in the namespace `Formalism.FN` and opens the `Filter` and `Topology` namespaces. Throughout, $K$ is an implicit universe-polymorphic type with a `NormedField` structure. There are no additional ambient hypotheses on $K$. The theorems take a sequence $a:\mathbb N\to K$ and a real number $r$, both explicit.
+Let \(K\) be a normed field. For a sequence \(a=(a_k)_{k\ge 0}\) in \(K\) and a real number \(r\), define the weighted norms
+\[
+f_k=\lVert a_k\rVert\,r^k \qquad (k\ge 0).
+\]
+We say that \(a\) is convergent at \(r\) if \(f_k\to 0\) as \(k\to\infty\). Define the weighted supremum and weighted degree by
+\[
+G(a,r)=\sup_{k\ge 0} f_k,
+\qquad
+d(a,r)=\sup\{\,k\in\mathbb N : f_k=G(a,r)\,\}.
+\]
+The main results are that convergence at \(r\) forces the weighted norms to be bounded above, and that if \(r>0\), \(a\) is convergent at \(r\), and \(a\) is not the zero sequence, then the weighted supremum is positive and is attained at the weighted degree \(d(a,r)\). The central idea is that convergence to zero makes all sufficiently large weighted norms smaller than any fixed positive weighted norm, so a maximum must occur in a finite initial segment; the set of maximizers is then nonempty and bounded above, so its natural-number supremum is itself a maximizer.
 
-For a sequence $a:\mathbb N\to K$ and $r:\mathbb R$, write
+<!-- lean: Formalism.FN.gNorm_bdd_of_conv -->
+**Theorem 1 (Convergent weighted norms are bounded above).** Let \(K\) be a normed field, let \(a:\mathbb N\to K\), and let \(r\in\mathbb R\). If \(f_k=\lVert a_k\rVert r^k\) tends to \(0\) as \(k\to\infty\), then the set \(\{f_k:k\in\mathbb N\}\) is bounded above.
 
-$$
-f_{a,r}(k)=\|a_k\|\,r^k.
-$$
+**Proof.** Since \(f_k\to 0\), there is \(N\) such that \(f_k<1\) for all \(k\ge N\). The finitely many terms \(f_0,\dots,f_{N-1}\) have an upper bound \(C\) (take \(C=0\) if there are none). Then every \(f_k\) is at most \(\max(C,1)\), so the range is bounded above. \(\square\)
 
-The reference definition `Formalism.FN.ConvOn a r` means that $f_{a,r}(k)\to 0$ as $k\to\infty$. The reference definition `Formalism.FN.gNorm a r` is the supremum
+<!-- lean: Formalism.FN.wdeg_spec -->
+**Theorem 2 (The weighted supremum is attained at the weighted degree).** Let \(K\) be a normed field, let \(a:\mathbb N\to K\), and let \(r\in\mathbb R\). Suppose \(r>0\), \(a\) is convergent at \(r\), and \(a\) is not the zero sequence. Then
+\[
+\lVert a_{d(a,r)}\rVert\,r^{d(a,r)}=G(a,r)
+\qquad\text{and}\qquad
+G(a,r)>0.
+\]
 
-$$
-\operatorname{gNorm}(a,r)=\sup_{k\in\mathbb N} f_{a,r}(k),
-$$
+**Proof.** Since \(a\) is not the zero sequence, choose \(k_0\) with \(a_{k_0}\ne 0\). Because \(r>0\), we have \(r^{k_0}>0\), and since the norm of a nonzero element is positive, \(f_{k_0}=\lVert a_{k_0}\rVert r^{k_0}>0\). Since \(f_k\to 0\), there is \(M_0\) such that \(f_k<f_{k_0}\) for all \(k\ge M_0\). Put \(M=\max(M_0,k_0+1)\). Then \(k_0<M\), and \(f_k<f_{k_0}\) for every \(k\ge M\).
 
-and `Formalism.FN.wdeg a r` is the natural-number supremum of the set of indices at which this supremum is attained:
+On the finite nonempty set \(\{0,\dots,M-1\}\), choose \(k_1\) maximizing \(f\). Thus \(f_k\le f_{k_1}\) for \(k<M\), and also \(f_{k_0}\le f_{k_1}\). If \(k\ge M\), then
+\[
+f_k<f_{k_0}\le f_{k_1}.
+\]
+Hence \(f_{k_1}\) is an upper bound for all \(f_k\). By Theorem 1 the set of all \(f_k\) is bounded above, so \(G(a,r)\) is a finite supremum. Therefore
+\[
+G(a,r)=f_{k_1}.
+\]
 
-$$
-\operatorname{wdeg}(a,r)=\sup\{k\in\mathbb N: f_{a,r}(k)=\operatorname{gNorm}(a,r)\}.
-$$
-
-There are no new definitions, structures, classes, or instances in the module, and no noncomputable declarations. The only declarations are the two theorems below.
-
-## D1. `Formalism.FN.gNorm_bdd_of_conv`
-
-Let $K$ be a type with a `NormedField` structure. For every sequence $a:\mathbb N\to K$, every real number $r$, and every proof $h$ of `ConvOn a r`, the set
-
-$$
-\{\|a_k\|\,r^k : k\in\mathbb N\}
-$$
-
-is bounded above in $\mathbb R$.
-
-Equivalently, if the real sequence $k\mapsto \|a_k\|\,r^k$ tends to $0$, then there exists a real number $B$ such that
-
-$$
-\|a_k\|\,r^k\le B
-$$
-
-for all $k\in\mathbb N$. There is no hypothesis that $r>0$, and no hypothesis that $a\neq 0$.
-
-Proof: By definition, `ConvOn a r` is exactly the statement that the real sequence $k\mapsto \|a_k\|\,r^k$ tends to $0$. A real sequence that converges has bounded range; the theorem applies the general boundedness property of the range of a convergent sequence directly to this sequence. Thus the conclusion is immediate from the definition of `ConvOn`.
-
-## D2. `Formalism.FN.wdeg_spec`
-
-Let $K$ be a type with a `NormedField` structure. Let $a:\mathbb N\to K$ and $r:\mathbb R$. Suppose
-
-$$
-0<r,
-$$
-
-suppose `ConvOn a r` holds, and suppose $a\neq 0$ as a function $\mathbb N\to K$. Then
-
-$$
-\|a_{\operatorname{wdeg}(a,r)}\|\,r^{\operatorname{wdeg}(a,r)}
-=
-\operatorname{gNorm}(a,r),
-$$
-
-and
-
-$$
-0<\operatorname{gNorm}(a,r).
-$$
-
-Thus the first conclusion says that the index $\operatorname{wdeg}(a,r)$ really is one of the indices at which the supremum defining `gNorm` is attained, and the second says that this supremum is strictly positive.
-
-Proof: Put $f(k)=\|a_k\|\,r^k$. Since $a\neq 0$, there is some $k_0$ with $a_{k_0}\neq 0$. Because $r>0$, this gives $f(k_0)>0$.
-
-By `ConvOn a r`, the sequence $f(k)$ tends to $0$. Since $f(k_0)>0$, eventually $f(k)<f(k_0)$. More precisely, choose $M_0$ such that $f(k)<f(k_0)$ for all $k\ge M_0$, and set
-
-$$
-M=\max(M_0,k_0+1).
-$$
-
-Then $k_0<M$, and for every $k\ge M$, one has $f(k)<f(k_0)$.
-
-The finite set $\{0,1,\dots,M-1\}$ is nonempty, because it contains $k_0$. Since $f$ is real-valued, it attains a maximum on this finite set at some index $k_1<M$. We claim that $f(k)\le f(k_1)$ for every natural number $k$. If $k<M$, this follows from maximality of $k_1$ on the finite set. If $k\ge M$, then $f(k)<f(k_0)$, while $k_0<M$ and maximality of $k_1$ give $f(k_0)\le f(k_1)$; hence $f(k)<f(k_1)$. Therefore $f(k)\le f(k_1)$ for all $k$.
-
-It follows that
-
-$$
-\operatorname{gNorm}(a,r)=f(k_1).
-$$
-
-Indeed, the supremum is at most $f(k_1)$ because every $f(k)\le f(k_1)$, and it is at least $f(k_1)$ by definition of the supremum. This step uses D1, `Formalism.FN.gNorm_bdd_of_conv`, to know that the range of $f$ is bounded above, so that the supremum argument is valid.
-
-Now consider the set
-
-$$
-S=\{k\in\mathbb N: f(k)=\operatorname{gNorm}(a,r)\}.
-$$
-
-This set is nonempty because $k_1\in S$. It is bounded above by $M$: if $k\in S$ and $k\ge M$, then $f(k)<f(k_0)\le f(k_1)=\operatorname{gNorm}(a,r)$, contradicting $f(k)=\operatorname{gNorm}(a,r)$. Hence $S$ is a nonempty bounded-above subset of $\mathbb N$. Therefore its natural-number supremum belongs to $S$. Since `wdeg a r` is exactly this supremum, we obtain
-
-$$
-\|a_{\operatorname{wdeg}(a,r)}\|\,r^{\operatorname{wdeg}(a,r)}
-=
-f(\operatorname{wdeg}(a,r))
-=
-\operatorname{gNorm}(a,r),
-$$
-
-which is the first conjunct.
-
-For positivity, $f(k_0)>0$ and $f(k_0)\le f(k_1)=\operatorname{gNorm}(a,r)$. Hence
-
-$$
-0<\operatorname{gNorm}(a,r),
-$$
-
-which is the second conjunct.
+Let
+\[
+S=\{\,k\in\mathbb N : f_k=G(a,r)\,\}.
+\]
+Then \(k_1\in S\), so \(S\) is nonempty. If \(k\ge M\) and \(k\in S\), then \(f_k=G(a,r)=f_{k_1}\), but the inequality above gives \(f_k<f_{k_0}\le f_{k_1}=f_k\), a contradiction. Thus every element of \(S\) is less than \(M\), so \(S\) is bounded above. A nonempty bounded-above subset of \(\mathbb N\) has its supremum as an element, so \(d(a,r)\in S\). Therefore
+\[
+\lVert a_{d(a,r)}\rVert\,r^{d(a,r)}=f_{d(a,r)}=G(a,r).
+\]
+Finally,
+\[
+G(a,r)=f_{k_1}\ge f_{k_0}>0.
+\]
+Here \(a\ne 0\) was used to choose \(k_0\), \(r>0\) was used to make \(f_{k_0}\) positive, and convergence to zero was used to make all sufficiently large terms smaller than \(f_{k_0}\). \(\square\)

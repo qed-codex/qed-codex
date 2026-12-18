@@ -1,395 +1,152 @@
 ---
 module: "src/ReciprocityTheory/GaloisValuations/GlobalB.lean"
-declarations: ["ReciprocityTheory.Gal.mem_of_isIntegral_int"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "a00e2da9f43095aeb0ea09410c2a944b5ac4b001e84a0e498a4fdb7f57179a70", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 18, "undecided": 3, "verified": 1, "wrong": 14}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `ReciprocityTheory.Gal` and is noncomputable. It uses the usual notation for a number field $F$, its ring of integers $\mathcal O_F$, and the image of an element of $F$ in a field extension $\Omega$. For a valuation subring $A$ of $\Omega$, write $v_A$ for its valuation. For an $F$-algebra automorphism $g$ of $\Omega$, write $g\cdot A$ for the pointwise image valuation subring, and $g\cdot I$ for the pointwise action on ideals. Write $\operatorname{Aut}_F(\Omega)$ for the group of $F$-algebra automorphisms of $\Omega$. For a height-one prime $v$ of $\mathcal O_F$, write $\mathfrak p_v=v.asIdeal$.
+This module studies the action of the absolute Galois group of a number field on valuation subrings of an algebraic closure, and on the integral closure of the ring of integers. The two main results are: any two valuation subrings inducing the same prime ideal on the ring of integers are conjugate under the Galois action, and every valuation over a given prime admits a Frobenius lift fixing it and inducing the Frobenius on the residue field. The central idea is to compare valuations through their behavior on elements integral over $\mathbb Z$, and to package the prime below a valuation as a prime ideal in the integral closure of the ring of integers. The profinite Galois action on this integral closure then allows profinite conjugation and residue-field arguments to be applied.
 
-The module has three variable contexts. In the “den” part, $\Omega$ is a field; some results also assume that $F$ is a number field, that $\Omega$ is an $F$-algebra, and, for the main denominator results, that $\Omega$ is an algebraic closure of $F$. In the “places” and “profinite” parts, $F$ is a number field, $\Omega$ is a field and an $F$-algebra, and $\Omega$ is an algebraic closure of $F$. The theorem `ReciprocityTheory.Gal.smul_le_one_of_isIntegral` omits the number-field and algebraic-closure assumptions: it only needs $F$ and $\Omega$ to be fields with an $F$-algebra structure on $\Omega$.
+Throughout, $F$ is a number field with ring of integers $\mathcal O_F$, and $\Omega$ is an algebraic closure of $F$ when required. A valuation subring $A$ of a field is a subring such that every nonzero element or its inverse lies in $A$; we write $v_A$ for its valuation, normalized so that $x\in A$ exactly when $v_A(x)\le 1$. Its maximal ideal is $\mathfrak m_A=\{z\in A:v_A(z)<1\}$. For a valuation subring $A$, we write $\gamma\cdot A=\{\gamma a:a\in A\}$ for the pointwise action of a Galois automorphism $\gamma$.
 
-All field and number-field types are universe-polymorphic. No type in these declarations is required to lie specifically in `Type` rather than in an arbitrary universe.
+<!-- lean: ReciprocityTheory.Gal.isIntegral_int_of_isIntegral -->
+**Lemma 1 (Integrality over the ring of integers implies integrality over the integers).** Let $F$ be a number field with ring of integers $\mathcal O_F$, let $\Omega$ be a field with an $F$-algebra structure, and let $b\in\Omega$. If $b$ is integral over $\mathcal O_F$, then $b$ is integral over $\mathbb Z$.
 
-## D1. `ReciprocityTheory.Gal.isIntegral_int_of_isIntegral`
+Proof. The ring of integers $\mathcal O_F$ is integral over $\mathbb Z$. Since $b$ is integral over $\mathcal O_F$, transitivity of integrality implies that $b$ is integral over $\mathbb Z$.
 
-Let $\Omega$ be a field, let $F$ be a number field, and let $\Omega$ be an $F$-algebra. Let $b\in\Omega$. If $b$ is integral over $\mathcal O_F$, then $b$ is integral over $\mathbb Z$.
+<!-- lean: ReciprocityTheory.Gal.mem_of_isIntegral_int -->
+**Lemma 2 (Integral elements over the integers lie in every valuation subring).** Let $\Omega$ be a field, let $A$ be a valuation subring of $\Omega$, and let $b\in\Omega$. If $b$ is integral over $\mathbb Z$, then $b\in A$.
 
-The ambient field $\Omega$ is implicit. The number field $F$ is implicit, with its field, number-field, and $F$-algebra structures. The element $b$ is implicit. The only explicit hypothesis is that $b$ is integral over $\mathcal O_F$. The conclusion is that $b$ is integral over $\mathbb Z$.
+Proof. An element integral over $\mathbb Z$ is integral over $A$. A valuation subring is integrally closed in its fraction field $\Omega$, so every element of $\Omega$ integral over $A$ belongs to $A$.
 
-Proof: use transitivity of integrality along the tower $\mathbb Z\subseteq \mathcal O_F\subseteq \Omega$. Since $F$ is a number field, $\mathcal O_F$ is integral over $\mathbb Z$, and the hypothesis says $b$ is integral over $\mathcal O_F$. Hence $b$ is integral over $\mathbb Z$.
+<!-- lean: ReciprocityTheory.Gal.exists_den -->
+**Theorem 3 (Denominator with integral numerator and denominator).** Let $F$ be a number field, let $\Omega$ be an algebraic closure of $F$, let $A$ be a valuation subring of $\Omega$, and let $x\in\Omega$ satisfy $v_A(x)\le 1$. Then there exist $s,t\in\Omega$, both integral over $\mathbb Z$, such that $v_A(s)=1$ and $sx=t$.
 
-## D2. `ReciprocityTheory.Gal.mem_of_isIntegral_int`
+Proof. Since $x$ is algebraic over $F$, it is algebraic over $\mathbb Q$, and the subfield $E=\mathbb Q(x)$ is a number field. Write $x_E$ for the image of $x$ in $E$, and let $\mathcal O_E$ be the ring of integers of $E$. In $E$, consider the fractional ideal
+$$M=\mathcal O_E+\mathcal O_E x_E.$$
+Since $M$ contains $1$, it is nonzero, so its inverse $M^{-1}$ satisfies $M M^{-1}=1$. Because $1\in M$ and $x_E\in M$, the equality $M M^{-1}=M^{-1}+x_E M^{-1}$ and $1\in M M^{-1}$ give $\alpha,\beta\in M^{-1}$ with
+$$\alpha+x_E\beta=1.$$
+For every $u\in M^{-1}$, the inclusions $1\in M$ and $x_E\in M$ give $u\in\mathcal O_E$ and $u x_E\in\mathcal O_E$. Hence $u$ and $u x_E$ are integral over $\mathbb Z$ by Lemma 1. By Lemma 2 all these elements lie in $A$, so their $v_A$-valuations are at most $1$. If $v_A(\alpha)=1$ or $v_A(\beta)=1$, one takes $(s,t)=(\alpha,\alpha x)$ or $(s,t)=(\beta,\beta x)$. Otherwise both valuations are $<1$; then the nonarchimedean triangle inequality and $v_A(x)\le 1$ give $v_A(\alpha+x\beta)<1$, contradicting $\alpha+x\beta=1$.
 
-Let $\Omega$ be a field, let $A$ be a valuation subring of $\Omega$, and let $b\in\Omega$. If $b$ is integral over $\mathbb Z$, then $b\in A$.
-
-The ambient field $\Omega$ is implicit. The valuation subring $A$ is explicit. The element $b$ is implicit. The explicit hypothesis is that $b$ is integral over $\mathbb Z$. The conclusion is $b\in A$.
-
-Proof: first view $b$ as an element integral over $A$. Since a valuation subring is integrally closed in its fraction field, an element of $\Omega$ integral over $A$ belongs to $A$. Applying this to $b$ gives $b\in A$.
-
-## D3. `ReciprocityTheory.Gal.exists_den`
-
-Let $\Omega$ be a field, let $F$ be a number field, let $\Omega$ be an $F$-algebra, and assume $\Omega$ is an algebraic closure of $F$. Let $A$ be a valuation subring of $\Omega$, let $x\in\Omega$, and assume $v_A(x)\le 1$. Then there exist $s,t\in\Omega$ such that:
-
-- $s$ is integral over $\mathbb Z$;
-- $t$ is integral over $\mathbb Z$;
-- $v_A(s)=1$;
-- $sx=t$.
-
-The field $\Omega$ is implicit. The number field $F$ is explicit, together with its field, number-field, algebra, and algebraic-closure assumptions. The valuation subring $A$ is explicit. The element $x$ is implicit. The explicit hypothesis is $v_A(x)\le 1$. The conclusion is the existence of $s,t$ as above.
-
-Proof outline. Because $F\to\Omega$ is injective, $\Omega$ has characteristic zero. Since $\Omega$ is algebraic over $F$, $x$ is integral over $F$, hence over $\mathbb Q$. Let $E=\mathbb Q(x)$ be the intermediate field generated by $x$; it is finite-dimensional over $\mathbb Q$, hence a number field. Let $x_E$ be the image of $x$ in $E$. Consider the fractional ideal
-
-$$
-M=\mathcal O_E+x_E\mathcal O_E.
-$$
-
-One checks that $1\in M$ and $x_E\in M$, so $M\ne 0$, and therefore $MM^{-1}=1$. Since
-
-$$
-1\in MM^{-1}=M^{-1}+x_E M^{-1},
-$$
-
-there exist $\alpha,\beta\in M^{-1}$ with $\alpha+x_E\beta=1$. For every $\gamma\in M^{-1}$, the elements $\gamma$ and $\gamma x_E$ lie in $\mathcal O_E$, hence are integral over $\mathbb Z$. By D2, both $\gamma$ and $\gamma x$ lie in $A$, so $v_A(\gamma)\le 1$.
-
-If $v_A(\alpha)=1$, take $s=\alpha$ and $t=\alpha x$. If $v_A(\beta)=1$, take $s=\beta$ and $t=\beta x$. If neither valuation is $1$, then both are $<1$. The ultrametric addition inequality and $v_A(x)\le 1$ give
-
-$$
-v_A(\alpha+x\beta)<1.
-$$
-
-But $\alpha+x\beta=1$, whose valuation is $1$, a contradiction. Thus one of the two choices works.
-
-## D4. `ReciprocityTheory.Gal.le_of_valuation_lt_one_iff`
-
-Let $\Omega$ be a field, let $F$ be a number field, let $\Omega$ be an $F$-algebra, and assume $\Omega$ is an algebraic closure of $F$. Let $A,A'$ be valuation subrings of $\Omega$. Assume that for every $b\in\Omega$ integral over $\mathbb Z$,
-
-$$
-v_A(b)<1 \quad\Longleftrightarrow\quad v_{A'}(b)<1.
-$$
-
+<!-- lean: ReciprocityTheory.Gal.le_of_valuation_lt_one_iff -->
+**Theorem 4 (Comparison of valuation subrings by their integral elements).** Let $F$ be a number field, let $\Omega$ be an algebraic closure of $F$, and let $A,A'$ be valuation subrings of $\Omega$. Suppose that for every $b\in\Omega$ integral over $\mathbb Z$,
+$$v_A(b)<1 \quad\Longleftrightarrow\quad v_{A'}(b)<1.$$
 Then $A\subseteq A'$.
 
-The field $\Omega$ is implicit. The number field $F$ is explicit with its field, number-field, algebra, and algebraic-closure assumptions. The valuation subrings $A,A'$ are implicit. The explicit hypothesis is the pointwise equivalence above. The conclusion is $A\subseteq A'$.
+Proof. Let $x\in A$, so $v_A(x)\le 1$. By Theorem 3 choose $s,t$ integral over $\mathbb Z$ with $v_A(s)=1$ and $sx=t$. Then $s\ne0$. Since $s$ and $t$ are integral over $\mathbb Z$, Lemma 2 gives $s,t\in A'$, hence $v_{A'}(s)\le1$ and $v_{A'}(t)\le1$. The comparison hypothesis applied to $s$, together with $v_A(s)=1$ and hence $v_A(s)\not<1$, implies $v_{A'}(s)\not<1$. Thus $v_{A'}(s)=1$. Therefore
+$$v_{A'}(x)=v_{A'}(t)/v_{A'}(s)\le1,$$
+so $x\in A'$.
 
-Proof. Take $x\in A$. Then $v_A(x)\le 1$. Apply D3 to obtain $s,t\in\Omega$ integral over $\mathbb Z$ with $v_A(s)=1$ and $sx=t$. Since $v_A(s)=1$, $s\ne0$. By D2, $s\in A'$, so $v_{A'}(s)\le1$. The hypothesis applied to $s$ says that $v_{A'}(s)<1$ is equivalent to $v_A(s)<1$, which is false; hence $v_{A'}(s)$ is not $<1$. Together with $v_{A'}(s)\le1$, this gives $v_{A'}(s)=1$.
+<!-- lean: ReciprocityTheory.Gal.eq_of_valuation_lt_one_iff -->
+**Corollary 5 (Equality of valuation subrings).** Let $F$ be a number field, let $\Omega$ be an algebraic closure of $F$, and let $A,A'$ be valuation subrings of $\Omega$. If for every $b\in\Omega$ integral over $\mathbb Z$ one has $v_A(b)<1$ if and only if $v_{A'}(b)<1$, then $A=A'$.
 
-Now $x=t s^{-1}$. Using multiplicativity of valuations,
+Proof. Theorem 4 gives $A\subseteq A'$. Applying Theorem 4 to the reverse equivalence gives $A'\subseteq A$.
 
-$$
-v_{A'}(x)=v_{A'}(t)\,v_{A'}(s)^{-1}=v_{A'}(t).
-$$
+<!-- lean: ReciprocityTheory.Gal.smul_valuation_lt_one_iff -->
+**Theorem 6 (Effect of Galois action on valuations).** Let $F$ be a number field, let $\Omega$ be an algebraic closure of $F$, and let $G=\operatorname{Gal}(\Omega/F)$. For $\gamma\in G$, a valuation subring $A$ of $\Omega$, and $y\in\Omega$,
+$$v_{\gamma\cdot A}(y)<1 \quad\Longleftrightarrow\quad v_A(\gamma^{-1}y)<1.$$
 
-By D2, $t\in A'$, so $v_{A'}(t)\le1$. Hence $v_{A'}(x)\le1$, which means $x\in A'$. Therefore every element of $A$ lies in $A'$.
+Proof. For any valuation subring $B$ and any $z\in\Omega$, the inequality $v_B(z)<1$ is equivalent to $z\in\mathfrak m_B$. The automorphism $\gamma$ carries $\mathfrak m_A$ onto $\mathfrak m_{\gamma\cdot A}$. Hence $y$ lies in $\mathfrak m_{\gamma\cdot A}$ exactly when $\gamma^{-1}y$ lies in $\mathfrak m_A$. Translating back through the valuation characterization gives the stated equivalence.
 
-## D5. `ReciprocityTheory.Gal.eq_of_valuation_lt_one_iff`
+<!-- lean: ReciprocityTheory.Gal.smul_le_one_of_isIntegral -->
+**Lemma 7 (Integral elements lie in every Galois conjugate when they lie in one).** Let $F$ be a field, let $\Omega$ be a field with an $F$-algebra structure, and let $G=\operatorname{Gal}(\Omega/F)$. Let $\gamma\in G$ and let $A$ be a valuation subring of $\Omega$. Suppose every element of $\Omega$ integral over $\mathbb Z$ belongs to $A$. Then every element of $\Omega$ integral over $\mathbb Z$ belongs to $\gamma\cdot A$.
 
-With the same assumptions as D4, if for every $b\in\Omega$ integral over $\mathbb Z$,
+Proof. If $b$ is integral over $\mathbb Z$, then $\gamma^{-1}b$ is also integral over $\mathbb Z$, since $\gamma^{-1}$ is a ring automorphism fixing the image of $\mathbb Z$. By assumption $\gamma^{-1}b\in A$, so $b=\gamma(\gamma^{-1}b)\in\gamma\cdot A$.
 
-$$
-v_A(b)<1 \quad\Longleftrightarrow\quad v_{A'}(b)<1,
-$$
+<!-- lean: ReciprocityTheory.Gal.IntCl -->
+**Definition 8 (Integral closure of the ring of integers).** For a field $F$ and a field $\Omega$ with an $F$-algebra structure, let $\mathcal I$ be the integral closure of $\mathcal O_F$ in $\Omega$, regarded as an $\mathcal O_F$-subalgebra of $\Omega$. Thus $b\in\mathcal I$ if and only if $b$ is integral over $\mathcal O_F$.
 
-then $A=A'$.
+<!-- lean: ReciprocityTheory.Gal.valuation_le_one_intCl -->
+**Theorem 9 (Elements of the integral closure have valuation at most one).** Let $F$ be a number field, let $\Omega$ be an algebraic closure of $F$, let $A$ be a valuation subring of $\Omega$, and let $b\in\mathcal I$. Then $v_A(b)\le1$.
 
-The parameters and hypothesis are the same as in D4, except that the conclusion is equality of valuation subrings.
+Proof. By definition $b$ is integral over $\mathcal O_F$. Lemma 1 shows that $b$ is integral over $\mathbb Z$, and Lemma 2 then gives $b\in A$, equivalently $v_A(b)\le1$.
 
-Proof. Apply D4 to the given equivalence to obtain $A\subseteq A'$. Apply D4 again to the symmetric equivalence $v_{A'}(b)<1\iff v_A(b)<1$ to obtain $A'\subseteq A$. Antisymmetry gives $A=A'$.
+<!-- lean: ReciprocityTheory.Gal.primeBelow -->
+**Definition 10 (Ideal below a valuation subring).** Let $F$ be a number field, let $\Omega$ be an algebraic closure of $F$, and let $A$ be a valuation subring of $\Omega$. Define
+$$P_A=\{b\in\mathcal I: v_A(b)<1\}.$$
+This is an ideal of $\mathcal I$: it contains $0$ because $v_A(0)=0<1$, it is closed under addition by the nonarchimedean triangle inequality, and it is closed under multiplication by elements of $\mathcal I$ because Theorem 9 gives $v_A(c)\le1$ for every $c\in\mathcal I$.
 
-## D6. `ReciprocityTheory.Gal.smul_valuation_lt_one_iff`
+<!-- lean: ReciprocityTheory.Gal.mem_primeBelow -->
+**Lemma 11 (Membership in the ideal below).** With the notation of Definition 10, for every $b\in\mathcal I$,
+$$b\in P_A \quad\Longleftrightarrow\quad v_A(b)<1.$$
 
-Let $F$ be a number field, let $\Omega$ be an algebraic closure of $F$, let $g\in\operatorname{Aut}_F(\Omega)$, let $A$ be a valuation subring of $\Omega$, and let $y\in\Omega$. Then
+Proof. This is the defining condition of $P_A$.
 
-$$
-v_{g\cdot A}(y)<1 \quad\Longleftrightarrow\quad v_A(g^{-1}(y))<1.
-$$
+<!-- lean: ReciprocityTheory.Gal.isPrime_primeBelow -->
+**Proposition 12 (The ideal below is prime).** Let $F$ be a number field, let $\Omega$ be an algebraic closure of $F$, and let $A$ be a valuation subring of $\Omega$. Then $P_A$ is a prime ideal of $\mathcal I$.
 
-The automorphism $g$, the valuation subring $A$, and the element $y$ are explicit. The fields $F,\Omega$ are implicit with the full “places” assumptions.
+Proof. The ideal is not the unit ideal because $1\notin P_A$, since $v_A(1)=1$ is not $<1$. If $ab\in P_A$ and neither $a$ nor $b$ lies in $P_A$, then Lemma 11 and Theorem 9 imply $v_A(a)=v_A(b)=1$. Multiplicativity gives $v_A(ab)=1$, contradicting $ab\in P_A$. Hence at least one factor lies in $P_A$.
 
-Proof. Rewrite the condition $v_B(z)<1$ as saying that $z$ is a nonunit in the valuation subring $B$. Membership in $g\cdot A$ is equivalent to membership of $g^{-1}z$ in $A$. Applying this with $z=y$, and using that $g^{-1}$ is multiplicative, sends inverses to inverses, and is injective, gives the stated equivalence.
+<!-- lean: ReciprocityTheory.Gal.under_primeBelow -->
+**Theorem 13 (Contraction of the ideal below).** Let $F$ be a number field, let $\Omega$ be an algebraic closure of $F$, let $A$ be a valuation subring of $\Omega$, and let $\mathfrak p$ be a height-one (nonzero) prime ideal of $\mathcal O_F$. Let $\iota:\mathcal O_F\to\Omega$ be the canonical map, the composite of the inclusion $\mathcal O_F\subseteq F$ with the algebra map $F\to\Omega$. Suppose that for every $x\in\mathcal O_F$,
+$$v_A(\iota(x))<1 \quad\Longleftrightarrow\quad x\in\mathfrak p.$$
+Then the contraction of $P_A$ to $\mathcal O_F$ equals $\mathfrak p$.
 
-## D7. `ReciprocityTheory.Gal.smul_le_one_of_isIntegral`
+Proof. For $x\in\mathcal O_F$, the element $x$ lies in the contraction exactly when $\iota(x)\in P_A$. By Lemma 11 this is equivalent to $v_A(\iota(x))<1$, which by hypothesis is equivalent to $x\in\mathfrak p$.
 
-Let $F$ and $\Omega$ be fields with an $F$-algebra structure on $\Omega$. Let $g\in\operatorname{Aut}_F(\Omega)$. Let $A$ be a valuation subring of $\Omega$. Assume that every element of $\Omega$ integral over $\mathbb Z$ belongs to $A$. If $b\in\Omega$ is integral over $\mathbb Z$, then $b\in g\cdot A$.
+<!-- lean: ReciprocityTheory.Gal.primeBelow_smul -->
+**Theorem 14 (Galois equivariance of the ideal below).** Let $F$ be a number field, let $\Omega$ be an algebraic closure of $F$, let $G=\operatorname{Gal}(\Omega/F)$, let $\gamma\in G$, and let $A$ be a valuation subring of $\Omega$. Then
+$$P_{\gamma\cdot A}=\gamma\cdot P_A$$
+as ideals of $\mathcal I$, where the action on ideals is pointwise.
 
-The automorphism $g$ is explicit. The valuation subring $A$ is implicit. The explicit hypothesis is: for every $b\in\Omega$, if $b$ is integral over $\mathbb Z$, then $b\in A$. The element $b$ is implicit, and the explicit hypothesis on it is that it is integral over $\mathbb Z$. The conclusion is $b\in g\cdot A$. This theorem omits the number-field and algebraic-closure assumptions.
+Proof. For $b\in\mathcal I$, Theorem 6 gives that $b\in P_{\gamma\cdot A}$ if and only if $v_{\gamma\cdot A}(b)<1$, which is equivalent to $v_A(\gamma^{-1}b)<1$, and hence to $\gamma^{-1}b\in P_A$. Since $\gamma$ preserves $\mathcal I$, this is equivalent to $b\in\gamma\cdot P_A$.
 
-Proof. Membership in $g\cdot A$ is equivalent to $g^{-1}(b)\in A$. Since $b$ is integral over $\mathbb Z$, applying the $\mathbb Z$-algebra homomorphism underlying $g^{-1}$ shows that $g^{-1}(b)$ is also integral over $\mathbb Z$. The hypothesis then gives $g^{-1}(b)\in A$.
+<!-- lean: ReciprocityTheory.Gal.continuousSMul_intCl -->
+**Theorem 15 (Continuity of the Galois action on the integral closure).** Let $F$ be a number field, let $\Omega$ be an algebraic closure of $F$, and let $G=\operatorname{Gal}(\Omega/F)$. Equip $G$ with its profinite topology and $\mathcal I$ with the discrete topology. Then the action $G\times\mathcal I\to\mathcal I$, $(\gamma,b)\mapsto\gamma b$, is continuous.
 
-## D8. `ReciprocityTheory.Gal.IntCl`
+Proof. With the discrete topology on $\mathcal I$, it suffices to show that the preimage of every singleton $\{c\}$ is open. For $c\in\mathcal I$,
+$$\{(\gamma,b)\in G\times\mathcal I:\gamma b=c\}
+=\bigcup_{b\in\mathcal I}\{\gamma\in G:\gamma b=c\}\times\{b\}.$$
+For each $b\in\mathcal I$, the set $\{\gamma\in G:\gamma b=c\}$ is open because evaluation at $b$ is continuous for the Krull topology and $\{c\}$ is open in the discrete space $\mathcal I$. The singleton $\{b\}$ is open in $\mathcal I$. Hence each slice is open, and their union is open. Therefore the action is continuous.
 
-Under the full “places” assumptions, define
+<!-- lean: ReciprocityTheory.Gal.isInvariant_intCl -->
+**Theorem 16 (Invariants of the integral closure).** Let $F$ be a number field and let $\Omega$ be an algebraic closure of $F$. The fixed subalgebra of $\mathcal I$ under $G=\operatorname{Gal}(\Omega/F)$ is exactly the image of $\mathcal O_F$; equivalently, the invariant subalgebra is $\mathcal O_F$.
 
-$$
-\operatorname{IntCl}(F,\Omega)
-$$
+Proof. If $b\in\mathcal I$ is fixed by every element of $G$, then as an element of $\Omega$ it is fixed by the whole Galois group. Since $\Omega$ is an algebraic closure of the number field $F$, the fixed field of $G$ is $F$, so $b$ is the image of some $c\in F$. But $b$ is integral over $\mathcal O_F$, so $c$ is integral over $\mathcal O_F$. Since $\mathcal O_F$ is integrally closed in $F$, we have $c\in\mathcal O_F$. Thus $b$ lies in the image of $\mathcal O_F$. Conversely, elements of $\mathcal O_F$ are fixed because $G$ acts over $F$.
 
-to be the integral closure of $\mathcal O_F$ in $\Omega$. Thus it is the $\mathcal O_F$-subalgebra of $\Omega$ consisting of all elements of $\Omega$ integral over $\mathcal O_F$. The parameters $F$ and $\Omega$ are explicit. This is an abbreviation, not a new structure.
+<!-- lean: ReciprocityTheory.Gal.exists_smul_eq_of_over -->
+**Theorem 17 (Transitivity of the Galois action on valuations over a fixed prime).** Let $F$ be a number field, let $\Omega$ be an algebraic closure of $F$, let $G=\operatorname{Gal}(\Omega/F)$, and let $A,A'$ be valuation subrings of $\Omega$. Let $\mathfrak p$ be a height-one (nonzero) prime ideal of $\mathcal O_F$. Suppose that for every $x\in\mathcal O_F$,
+$$v_A(\iota(x))<1 \iff x\in\mathfrak p
+\quad\text{and}\quad
+v_{A'}(\iota(x))<1 \iff x\in\mathfrak p.$$
+Then there exists $\gamma\in G$ such that $\gamma\cdot A=A'$.
 
-## D9. `ReciprocityTheory.Gal.valuation_le_one_intCl`
+Proof. By Theorem 13, both $P_A$ and $P_{A'}$ contract to $\mathfrak p$ in $\mathcal O_F$. By profinite Galois transitivity on prime ideals of a ring with a continuous profinite group action and given invariant subring, applied to the continuous action of $G$ on $\mathcal I$ (Theorem 15), the invariant subalgebra $\mathcal O_F$ (Theorem 16), and the equality of contractions just obtained, there is $\gamma\in G$ with $\gamma\cdot P_A=P_{A'}$. For $b\in\Omega$ integral over $\mathbb Z$, the element $b$ is integral over $\mathcal O_F$, so $b\in\mathcal I$. Using Theorem 14 and Lemma 11,
+$$v_{\gamma\cdot A}(b)<1
+\iff b\in P_{\gamma\cdot A}
+\iff b\in\gamma\cdot P_A
+\iff b\in P_{A'}
+\iff v_{A'}(b)<1.$$
+Corollary 5 then gives $\gamma\cdot A=A'$.
 
-Let $A$ be a valuation subring of $\Omega$, and let $b\in\operatorname{IntCl}(F,\Omega)$. Then
+<!-- lean: ReciprocityTheory.Gal.exists_frob_over -->
+**Theorem 18 (Existence of a Frobenius lift at a valuation).** Let $F$ be a number field, let $\Omega$ be an algebraic closure of $F$, let $G=\operatorname{Gal}(\Omega/F)$, let $A$ be a valuation subring of $\Omega$, and let $\mathfrak p$ be a height-one (nonzero) prime ideal of $\mathcal O_F$. Suppose that for every $x\in\mathcal O_F$,
+$$v_A(\iota(x))<1 \iff x\in\mathfrak p.$$
+Put $q=\#(\mathcal O_F/\mathfrak p)$, the cardinality of the residue field. Then there exists $\sigma\in G$ such that
+$$\sigma\cdot A=A$$
+and, for every $x\in\Omega$ with $v_A(x)\le1$,
+$$v_A(\sigma x-x^q)<1.$$
 
-$$
-v_A(b)\le1,
-$$
+Proof. Let $P=P_A$. By Theorem 13, $P$ contracts to $\mathfrak p$. A nonzero prime ideal of the Dedekind domain $\mathcal O_F$ is maximal, so $\mathfrak p$ is maximal. Since $\mathcal I$ is integral over $\mathcal O_F$, the ideal $P$ is maximal, and the residue field $\mathcal I/P$ is an algebraic extension of the finite field $\mathcal O_F/\mathfrak p$. Let $\varphi$ be the Frobenius $(\mathcal O_F/\mathfrak p)$-algebra automorphism of the algebraic extension $\mathcal I/P$ over the finite field $\mathcal O_F/\mathfrak p$; on residue classes it sends $y$ to $y^q$.
 
-where $b$ is regarded as an element of $\Omega$.
+By surjectivity of the reduction homomorphism from the stabilizer of $P$ in the profinite Galois group $G$ onto $\operatorname{Aut}_{\mathcal O_F/\mathfrak p}(\mathcal I/P)$, there is $\sigma\in G$ stabilizing $P$ and inducing $\varphi$ on $\mathcal I/P$. Thus for every $b\in\mathcal I$,
+$$\sigma b-b^q\in P,$$
+so $v_A(\sigma b-b^q)<1$ by Lemma 11.
 
-The valuation subring $A$ is explicit, and the element $b$ is explicit. The fields $F,\Omega$ are implicit with the full “places” assumptions.
-
-Proof. By definition of $\operatorname{IntCl}(F,\Omega)$, the image of $b$ in $\Omega$ is integral over $\mathcal O_F$. By D1, it is integral over $\mathbb Z$. By D2, it belongs to $A$. Therefore its valuation with respect to $A$ is at most $1$.
-
-## D10. `ReciprocityTheory.Gal.primeBelow`
-
-Let $A$ be a valuation subring of $\Omega$. Define
-
-$$
-P_A=\{b\in\operatorname{IntCl}(F,\Omega)\mid v_A(b)<1\}.
-$$
-
-This is an ideal of $\operatorname{IntCl}(F,\Omega)$. The valuation subring $A$ is explicit. The fields $F,\Omega$ are implicit with the full “places” assumptions.
-
-The ideal axioms are as follows. If $a,b\in P_A$, then $v_A(a+b)<1$ by the ultrametric addition inequality. The element $0$ has valuation $0<1$. If $c\in\operatorname{IntCl}(F,\Omega)$ and $b\in P_A$, then
-
-$$
-v_A(cb)=v_A(c)v_A(b).
-$$
-
-By D9, $v_A(c)\le1$, so the product is $<1$. Hence $P_A$ is an ideal.
-
-## D11. `ReciprocityTheory.Gal.mem_primeBelow`
-
-For $A$ a valuation subring of $\Omega$ and $b\in\operatorname{IntCl}(F,\Omega)$,
-
-$$
-b\in P_A \quad\Longleftrightarrow\quad v_A(b)<1.
-$$
-
-The valuation subring $A$ and the element $b$ are implicit. The fields $F,\Omega$ are implicit with the full “places” assumptions. The proof is immediate from the definition of $P_A$.
-
-## D12. `ReciprocityTheory.Gal.isPrime_primeBelow`
-
-For every valuation subring $A$ of $\Omega$, the ideal $P_A$ of $\operatorname{IntCl}(F,\Omega)$ is prime. This is an instance. The valuation subring $A$ is explicit; $F,\Omega$ are implicit with the full “places” assumptions.
-
-Proof. First, $P_A$ is not the whole ring: if $1\in P_A$, then $v_A(1)<1$, which is impossible because $v_A(1)=1$. For the prime condition, suppose $a,b\in\operatorname{IntCl}(F,\Omega)$ and $ab\in P_A$. If neither $a$ nor $b$ belonged to $P_A$, then by D9 both $v_A(a)$ and $v_A(b)$ are $\le1$, and not being $<1$ makes both equal to $1$. Then
-
-$$
-v_A(ab)=v_A(a)v_A(b)=1,
-$$
-
-contradicting $ab\in P_A$. Hence at least one of $a,b$ lies in $P_A$.
-
-## D13. `ReciprocityTheory.Gal.under_primeBelow`
-
-Let $A$ be a valuation subring of $\Omega$, let $v$ be a height-one prime of $\mathcal O_F$, and assume that for every $x\in\mathcal O_F$,
-
-$$
-v_A(x)<1 \quad\Longleftrightarrow\quad x\in\mathfrak p_v,
-$$
-
-where $x$ is viewed in $\Omega$ through the structure map. Then the contraction of $P_A$ under $\mathcal O_F\to\operatorname{IntCl}(F,\Omega)$ equals $\mathfrak p_v$:
-
-$$
-P_A\cap \mathcal O_F=\mathfrak p_v.
-$$
-
-Here $A$ and $v$ are implicit, and the displayed hypothesis is explicit. The fields $F,\Omega$ are implicit with the full “places” assumptions.
-
-Proof. Extend both sides to elements $x\in\mathcal O_F$. Membership of $x$ in the contraction is equivalent to $x\in P_A$, which by D11 is equivalent to $v_A(x)<1$. The hypothesis identifies this with $x\in\mathfrak p_v$. Hence the two ideals of $\mathcal O_F$ coincide.
-
-## D14. `ReciprocityTheory.Gal.primeBelow_smul`
-
-Let $g\in\operatorname{Aut}_F(\Omega)$, and let $A$ be a valuation subring of $\Omega$. Then
-
-$$
-P_{g\cdot A}=g\cdot P_A.
-$$
-
-The automorphism $g$ and the valuation subring $A$ are explicit. The fields $F,\Omega$ are implicit with the full “places” assumptions.
-
-Proof. Take $b\in\operatorname{IntCl}(F,\Omega)$ and compare memberships. By D11,
-
-$$
-b\in P_{g\cdot A}\iff v_{g\cdot A}(b)<1.
-$$
-
-By D6, this is equivalent to $v_A(g^{-1}b)<1$, which by D11 is equivalent to $g^{-1}b\in P_A$. The latter is equivalent to $b\in g\cdot P_A$ by the pointwise-smul membership criterion for ideals.
-
-## D15. `ReciprocityTheory.Gal.continuousSMul_intCl`
-
-With the full “profinite” assumptions, equip $\operatorname{IntCl}(F,\Omega)$ with the bottom topology, which in this context is discrete. Then the scalar multiplication map
-
-$$
-\operatorname{Aut}_F(\Omega)\times \operatorname{IntCl}(F,\Omega)\to \operatorname{IntCl}(F,\Omega)
-$$
-
-is continuous. The parameters $F,\Omega$ are explicit.
-
-Proof. Since the target is discrete, it suffices to show that the preimage of every singleton is open. For a point $(g_0,b_0)$, take the neighborhood
-
-$$
-\{g\in\operatorname{Aut}_F(\Omega)\mid g(b_0)=g_0(b_0)\}\times\{b_0\}.
-$$
-
-The first factor is open by `ReciprocityTheory.Gal.isOpen_setOf_apply`; the second is open because the topology is discrete. On this neighborhood, if $g(b_0)=g_0(b_0)$ and $b=b_0$, then
-
-$$
-g\cdot b=g(b_0)=g_0(b_0)=g_0\cdot b_0.
-$$
-
-Thus every point has an open neighborhood on which scalar multiplication is constant, so the map is continuous.
-
-## D16. `ReciprocityTheory.Gal.isInvariant_intCl`
-
-With the full “profinite” assumptions, the action of $\operatorname{Aut}_F(\Omega)$ on $\operatorname{IntCl}(F,\Omega)$ has the property that every element fixed by all automorphisms lies in the image of $\mathcal O_F$. In other words,
-
-$$
-\operatorname{IntCl}(F,\Omega)^{\operatorname{Aut}_F(\Omega)}\subseteq \mathcal O_F
-$$
-
-inside $\Omega$. The parameters $F,\Omega$ are explicit.
-
-Proof. Let $b\in\operatorname{IntCl}(F,\Omega)$ be fixed by every $F$-automorphism of $\Omega$. Its image in $\Omega$ is fixed by every such automorphism. By `InfiniteGalois.mem_bot_iff_fixed`, this image lies in the bottom intermediate field of $\Omega$ over $F$, i.e. in the image of $F$. Thus there is $c\in F$ whose image in $\Omega$ is $b$. Since $b$ is integral over $\mathcal O_F$, the element $c$ is integral over $\mathcal O_F$. Because $\mathcal O_F$ is integrally closed in $F$, $c\in\mathcal O_F$. Hence $b$ is the image of an element of $\mathcal O_F$.
-
-## D17. `ReciprocityTheory.Gal.exists_smul_eq_of_over`
-
-Let $A,A'$ be valuation subrings of $\Omega$, and let $v$ be a height-one prime of $\mathcal O_F$. Assume that for every $x\in\mathcal O_F$,
-
-$$
-v_A(x)<1 \iff x\in\mathfrak p_v,
-$$
-
-and similarly
-
-$$
-v_{A'}(x)<1 \iff x\in\mathfrak p_v,
-$$
-
-where $x$ is viewed in $\Omega$. Then there exists $g\in\operatorname{Aut}_F(\Omega)$ such that
-
-$$
-g\cdot A=A'.
-$$
-
-Here $A,A',v$ are implicit; the two displayed hypotheses are explicit, in the order $A$ first and $A'$ second. The fields $F,\Omega$ are implicit with the full “profinite” assumptions.
-
-Proof. Put the discrete topology on $\operatorname{IntCl}(F,\Omega)$. Use D15 for continuity of the action and D16 for invariance of the integral closure. Let $Q=P_A$ and $Q'=P_{A'}$. By D13, both $Q$ and $Q'$ contract to $\mathfrak p_v$ in $\mathcal O_F$. The profinite invariance theorem `Algebra.IsInvariant.exists_smul_of_under_eq_of_profinite` then gives $g\in\operatorname{Aut}_F(\Omega)$ with
-
-$$
-g\cdot Q=Q'.
-$$
-
-To prove $g\cdot A=A'$, apply D5. Let $b\in\Omega$ be integral over $\mathbb Z$, and let $b'\in\operatorname{IntCl}(F,\Omega)$ be its image. By D14,
-
-$$
-P_{g\cdot A}=g\cdot P_A=g\cdot Q=Q'=P_{A'}.
-$$
-
-Thus $b'\in P_{g\cdot A}$ is equivalent to $b'\in P_{A'}$. By D11, this says
-
-$$
-v_{g\cdot A}(b)<1 \iff v_{A'}(b)<1.
-$$
-
-Since this holds for every $b$ integral over $\mathbb Z$, D5 gives $g\cdot A=A'$.
-
-## D18. `ReciprocityTheory.Gal.exists_frob_over`
-
-Let $A$ be a valuation subring of $\Omega$, let $v$ be a height-one prime of $\mathcal O_F$, and assume that for every $x\in\mathcal O_F$,
-
-$$
-v_A(x)<1 \iff x\in\mathfrak p_v,
-$$
-
-where $x$ is viewed in $\Omega$. Let
-
-$$
-q=\operatorname{card}(\mathcal O_F/\mathfrak p_v)
-$$
-
-be the cardinality of the residue field at $v$. Then there exists $\sigma\in\operatorname{Aut}_F(\Omega)$ such that:
-
-- $\sigma\cdot A=A$;
-- for every $x\in\Omega$ with $v_A(x)\le1$,
-
-$$
-v_A(\sigma(x)-x^q)<1.
-$$
-
-Here $A$ and $v$ are implicit; the displayed hypothesis is explicit. The fields $F,\Omega$ are implicit with the full “profinite” assumptions.
-
-Proof outline. Let $Q=P_A$. By D13, $Q$ contracts to $\mathfrak p_v$. Since $\mathfrak p_v$ is maximal and $\operatorname{IntCl}(F,\Omega)$ is integral over $\mathcal O_F$, the ideal $Q$ is maximal. Put
-
-$$
-k=\mathcal O_F/\mathfrak p_v,\qquad K=\operatorname{IntCl}(F,\Omega)/Q.
-$$
-
-The field $k$ is finite, and $K$ is algebraic over $k$. Let $\varphi$ be the Frobenius automorphism of $K$ over $k$, so $\varphi(z)=z^q$ for $z\in K$. Using profinite stabilizer surjectivity, choose $\sigma\in\operatorname{Aut}_F(\Omega)$ which stabilizes $Q$ and induces $\varphi$ on $K$. Hence for every $b\in\operatorname{IntCl}(F,\Omega)$,
-
-$$
-\sigma(b)-b^q\in Q.
-$$
-
-By D11,
-
-$$
-v_A(\sigma(b)-b^q)<1.
-$$
-
-Next show $\sigma\cdot A=A$. For any $b\in\Omega$ integral over $\mathbb Z$, let $b'\in\operatorname{IntCl}(F,\Omega)$ be its image. By D14,
-
-$$
-P_{\sigma\cdot A}=\sigma\cdot P_A=\sigma\cdot Q=Q=P_A.
-$$
-
-Thus membership of $b'$ in $P_{\sigma\cdot A}$ is equivalent to membership in $P_A$, so by D11,
-
-$$
-v_{\sigma\cdot A}(b)<1 \iff v_A(b)<1.
-$$
-
-Since this holds for all $b$ integral over $\mathbb Z$, D5 gives $\sigma\cdot A=A$.
-
-Finally take $x\in\Omega$ with $v_A(x)\le1$. By D3, choose $s,t\in\Omega$ integral over $\mathbb Z$ such that $v_A(s)=1$ and $sx=t$. From the congruence above applied to $s$ and $t$,
-
-$$
-v_A(\sigma(s)-s^q)<1,\qquad v_A(\sigma(t)-t^q)<1.
-$$
-
-By D2, $v_A(t)\le1$. Also $v_A(\sigma(s))=1$: it is $\le1$ because $\sigma(s)$ is integral over $\mathbb Z$; it cannot be $<1$, because $\sigma\cdot A=A$ and D6 would then imply $v_A(s)<1$, contradicting $v_A(s)=1$.
-
-Applying $\sigma$ to $sx=t$ gives
-
-$$
-\sigma(s)\sigma(x)=\sigma(t).
-$$
-
-The identity
-
-$$
-s^q\,\sigma(s)\,(\sigma(x)-x^q)
-=
-s^q(\sigma(t)-t^q)+t^q(s^q-\sigma(s))
-$$
-
-holds. The valuation of the right-hand side is $<1$: the first summand is $<1$ because $v_A(s^q)=1$ and $v_A(\sigma(t)-t^q)<1$; the second is $<1$ because $v_A(t^q)\le1$ and $v_A(\sigma(s)-s^q)<1$. The ultrametric addition inequality then makes the whole right-hand side have valuation $<1$, hence so does the left-hand side. Since
-
-$$
-v_A(s^q\,\sigma(s))=v_A(s)^q\,v_A(\sigma(s))=1,
-$$
-
-we conclude
-
-$$
-v_A(\sigma(x)-x^q)<1.
-$$
-
-Thus $\sigma$ has the required Frobenius property over $A$.
+Since $\sigma$ stabilizes $P$, Theorem 14 gives $P_{\sigma\cdot A}=\sigma\cdot P_A=P_A$. Hence for every $b\in\mathcal I$, the inequalities $v_{\sigma\cdot A}(b)<1$ and $v_A(b)<1$ are equivalent. Every element of $\Omega$ integral over $\mathbb Z$ lies in $\mathcal I$, so Corollary 5 gives $\sigma\cdot A=A$.
+
+Now take $x\in\Omega$ with $v_A(x)\le1$. By Theorem 3 choose $s,t$ integral over $\mathbb Z$ with $v_A(s)=1$ and $sx=t$. Since integrality over $\mathbb Z$ implies integrality over $\mathcal O_F$, we have $s,t\in\mathcal I$. From the congruence for integral elements,
+$$v_A(\sigma s-s^q)<1
+\quad\text{and}\quad
+v_A(\sigma t-t^q)<1.$$
+Also $v_A(\sigma s)=1$: since $s$ is integral over $\mathbb Z$ and $\sigma$ fixes $\mathbb Z$, the element $\sigma s$ is integral over $\mathbb Z$, so Lemma 2 gives $v_A(\sigma s)\le1$; if $v_A(\sigma s)<1$, then $v_{\sigma\cdot A}(\sigma s)<1$ because $\sigma\cdot A=A$, and Theorem 6 gives $v_A(\sigma^{-1}(\sigma s))=v_A(s)<1$, a contradiction. Moreover $v_A(t)\le1$ by Lemma 2.
+
+Using $\sigma(sx)=\sigma t$, i.e. $(\sigma s)(\sigma x)=\sigma t$, together with $sx=t$, the identity
+$$s^q(\sigma s)(\sigma x-x^q)=s^q(\sigma t-t^q)+t^q(s^q-\sigma s)$$
+holds. The first summand on the right has valuation $<1$ because $v_A(s)=1$ and $v_A(\sigma t-t^q)<1$. The second summand has valuation $<1$ because $v_A(t)\le1$ and $v_A(s^q-\sigma s)=v_A(\sigma s-s^q)<1$. By the nonarchimedean triangle inequality, the right-hand side has valuation $<1$. The left-hand side has a factor $s^q(\sigma s)$ of valuation $1$, so $v_A(\sigma x-x^q)<1$.

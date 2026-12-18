@@ -1,1353 +1,830 @@
 ---
 module: "src/Formalism/SharpRestriction/RamificationFrobenius/TotientGaloisClasses/FrameFacts.lean"
-declarations: ["Formalism.HC.Frame.natCard_MA", "Formalism.HC.Frame.card_MA", "Formalism.HC.Frame.card_GG", "Formalism.HC.Frame.index_Psi", "Formalism.HC.Frame.natCard_Psi", "Formalism.HC.Frame.cc_notMem_Psi", "Formalism.HC.Frame.iod_notMem_Psi", "Formalism.HC.Frame.sg_mem_Psi", "Formalism.HC.Frame.cc_mul_cc", "Formalism.HC.Frame.cc_ne_one", "Formalism.HC.Frame.sg_mul_sg", "Formalism.HC.Frame.sg_ne_one", "Formalism.HC.Frame.iod_ne_one", "Formalism.HC.Frame.cc_mul_iod", "Formalism.HC.Frame.orderOf_cc", "Formalism.HC.Frame.hostGroup", "Formalism.HC.Frame.iota_injective", "Formalism.HC.Frame.iotaInv_mul", "Formalism.HC.Frame.iotaInv_one", "Formalism.HC.Frame.iotaInv_inv", "Formalism.HC.Frame.iotaInv_pow", "Formalism.HC.Frame.iota_neg", "Formalism.HC.Frame.iota_nsmul", "Formalism.HC.Frame.iotaInv_eq_zero_iff", "Formalism.HC.Frame.orderOf_iota", "Formalism.HC.Frame.addOrderOf_iotaInv", "Formalism.HC.Frame.tau1_injective", "Formalism.HC.Frame.doubling_injective", "Formalism.HC.Frame.tau1_mem_Psi", "Formalism.HC.Frame.doubling_mem_character_set", "Formalism.HC.Frame.ramifiedTau1_ne_ramifiedTau2", "Formalism.HC.Frame.mem_Psi_iff_tau", "Formalism.HC.Frame.placeOf_mem_Psi", "Formalism.HC.Frame.placeOf_of_mem", "Formalism.HC.Frame.placeOf_of_notMem", "Formalism.HC.Frame.placeOf_snd", "Formalism.HC.Frame.hH_apply", "Formalism.HC.Frame.hH_iota", "Formalism.HC.Frame.hH_surj", "Formalism.HC.Frame.two_pow_dvd_ord", "Formalism.HC.Frame.two_pow_le_ord", "Formalism.HC.Frame.addOrderOf_dvd_ord", "Formalism.HC.Frame.orderOf_dvd_ord", "Formalism.HC.Frame.ord_nsmul", "Formalism.HC.Frame.n0_pos", "Formalism.HC.Frame.cyclic_order_dvd_exponent", "Formalism.HC.Frame.exponent_eq_index_mul_cyclic_order", "Formalism.HC.Frame.o_pos", "Formalism.HC.Frame.natCard_cyclic_subgroup", "Formalism.HC.Frame.index_A0_eq_o", "Formalism.HC.Frame.eq_zero_of_mem_cyclic_of_projection", "Formalism.HC.Frame.injOn_projection_cyclic_subgroup", "Formalism.HC.Frame.addOrderOf_h_dvd", "Formalism.HC.Frame.orderOf_hH_dvd", "Formalism.HC.Frame.orderOf_hH_iota", "Formalism.HC.Frame.addOrderOf_projection_of_mem_cyclic", "Formalism.HC.Frame.orderOf_H_dvd", "Formalism.HC.Frame.addOrderOf_h_dvd_two_pow", "Formalism.HC.Frame.cyclic_order_dvd_two_pow", "Formalism.HC.Frame.cyclic_order_le_two_pow", "Formalism.HC.Frame.cyclic_order_le_exponent", "Formalism.HC.Frame.ord_le_o_mul_two_pow", "Formalism.HC.Frame.exists_cyclic_order_eq_two_pow", "Formalism.HC.Frame.o_nsmul_of_h_eq_zero", "Formalism.HC.Frame.index_nsmul_mem_cyclic_subgroup", "Formalism.HC.Frame.addOrderOf_dvd_o_mul", "Formalism.HC.Frame.dig_zero", "Formalism.HC.Frame.dig_add", "Formalism.HC.Frame.digit_mem_cyclic_subgroup", "Formalism.HC.Frame.dig_eq_dig_iff", "Formalism.HC.Frame.dig_inj", "Formalism.HC.Frame.mem_cusp_forms_iff_automorphic_compact", "Formalism.HC.Frame.zsmul_generator_eq_zero_iff", "Formalism.HC.Frame.fst_sq", "Formalism.HC.Frame.cc_mem_zpowers_iff", "Formalism.HC.Frame.TwoGroup.orderOf_eq", "Formalism.HC.Frame.TwoGroup.addOrderOf_eq", "Formalism.HC.Frame.TwoGroup.even_orderOf", "Formalism.HC.Frame.TwoGroup.orderOf_le_iff", "Formalism.HC.Frame.TwoGroup.orderOf_GG", "Formalism.HC.Frame.TwoGroup.cc_mem_zpowers_iff", "Formalism.HC.Frame.even_orderOf_of_hH_ne_one", "Formalism.HC.Frame.hostOrders_of_le", "Formalism.HC.Frame.hostOrders_hH", "Formalism.HC.Frame.hostOrdersFrob", "Formalism.HC.Frame.twHom", "Formalism.HC.Frame.twHom_eq_one_iff", "Formalism.HC.Frame.chC_ne_one", "Formalism.HC.Frame.orderOf_of_fst_eq_conjugation", "Formalism.HC.Frame.hostOrbits'", "Formalism.HC.Frame.hostOrbits", "Formalism.HC.Frame.hostOrbitsPlaces", "Formalism.HC.Frame.hostOrbitCount", "Formalism.HC.Frame.hostOrbitCountSg", "Formalism.HC.Frame.InTranslate", "Formalism.HC.Frame.dig_eq_zsmul", "Formalism.HC.Frame.thick_key", "Formalism.HC.Frame.thick_part_one", "Formalism.HC.Frame.thick_part_two", "Formalism.HC.Frame.hostThickOrbit", "Formalism.HC.Frame.hostThickOrbitH"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "b90c2f58451e0b6081a9b8ef1215dcaa05eeadc654c7e4dd245708aed91bb292", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 110, "undecided": 8, "verified": 101, "wrong": 1}
 ---
 
-# Setting
+# Mathematical Exposition
+
+This module studies a finite group \(G\) constructed from a frame \(\varphi\), its subgroup \(\Psi\), the cyclic subgroup \(A_0\) of the additive group \(A\), and several character, orbit, and translate-counting invariants. The main structural theorem gives the group-theoretic package for \(\varphi\): the ambient group \(G\) has order \(4\,\mathrm{ord}\), the subgroup \(\Psi\) has index \(2\), the element \(cc\) has order \(2\), and \(\Psi\) is the kernel of the sign character \(ch_D\). The central analytic-combinatorial result is the character-sum formula for the complement of \(\Psi\), together with the orbit-counting and thick-orbit estimates that control intersections of a line with a set of translates of a finite digit set.
+
+Let \(\varphi\) be a frame. It has parameters \(e,\mathrm{ord}\in\mathbb N\), an additive commutative group \(A\) whose underlying type is \(\mathrm{Fin}(\mathrm{ord})\), a surjective additive homomorphism \(h:A\to H\), where
+\[
+H=U_{2^{e+2}}/\{\pm 1\},
+\qquad
+U_N=(\mathbb Z/N\mathbb Z)^\times,
+\]
+and an element \(a_0\in A\). The frame satisfies the generator-detection axiom: for every integer \(k\),
+\[
+h(k\cdot a_0)=0 \quad\Longrightarrow\quad k\cdot a_0=0.
+\]
+Write \(M=\operatorname{Multiplicative}(A)\), with canonical bijection \(\iota:A\to M\) and inverse \(\iota^{-1}:M\to A\). Let
+\[
+G_0=\mathbb Z^\times\times \mathbb Z^\times,
+\qquad
+G=G_0\times M,
+\]
+where \(\mathbb Z^\times=\{\pm1\}\). For \(g\in G\), write \(g=(g_0,g_M)\) with \(g_0\in G_0\) and \(g_M\in M\). If \(g_0=(q,d)\), then \(q,d\in\mathbb Z^\times\). Set
+\[
+c_0=(-1,-1),\qquad
+cc=(c_0,1),\qquad
+sg=((-1,1),1),\qquad
+iod=((1,-1),1).
+\]
+Define characters
+\[
+ch_D(q,d,v)=d,\qquad
+ch_Q(q,d,v)=q,\qquad
+ch_C(q,d,v)=d\ \text{viewed in }\mathbb C^\times,
+\]
+where \(v\in M\). Thus \(ch_D:G\to\mathbb Z^\times\), \(ch_Q:G\to\mathbb Z^\times\), and \(ch_C:G\to\mathbb C^\times\). Let
+\[
+\Psi=\ker ch_D\le G.
+\]
+Also define \(h_H:M\to H\) by first applying \(\iota^{-1}:M\to A\), then \(h:A\to H\), and finally identifying the additive group underlying \(H\) with its multiplicative group. For \(t\in A\), define
+\[
+\tau_1(t)=((1,1),\iota(t)),\qquad
+\tau_2(t)=((-1,1),\iota(t)).
+\]
+Let \(A_0=\mathbb Z a_0\) be the additive subgroup of integer multiples of \(a_0\),
+\[
+n_0=\operatorname{addOrder}(a_0),\qquad
+o=\mathrm{ord}/n_0,
+\]
+and \(\operatorname{dig}(s)=s\cdot a_0\) for \(s\in\mathbb N\). For \(g\in G\), set
+\[
+\operatorname{placeOf}(g)=
+\begin{cases}
+g,& d=1,\\
+cc\,g,& d\ne1.
+\end{cases}
+\]
+For \(u\in U_{2^{e+2}}\), let \(hcl(e,u)\) be the class of \(u\) in \(H\). A frame is a two-group frame if \(\mathrm{ord}=2^j\) for some \(j\in\mathbb N\). For \(g\in G\), \(\langle g\rangle\) denotes the cyclic subgroup generated by \(g\).
+
+<!-- lean: Formalism.HC.Frame.natCard_MA -->
+**Lemma (Cardinality of \(M\)).** The cardinality of \(M\) is \(\mathrm{ord}\).
+
+Indeed \(A\) has \(\mathrm{ord}\) elements, and \(M\) is the multiplicative copy of \(A\).
+
+<!-- lean: Formalism.HC.Frame.card_MA -->
+**Lemma (Finite-type cardinality of \(M\)).** When \(M\) is regarded as a finite type, its cardinality is \(\mathrm{ord}\).
+
+<!-- lean: Formalism.HC.Frame.card_GG -->
+**Lemma (Finite-type cardinality of \(G\)).** When \(G\) is regarded as a finite type, its cardinality is \(4\,\mathrm{ord}\).
+
+This follows from \(|G_0|=4\) and \(|M|=\mathrm{ord}\).
+
+<!-- lean: Formalism.HC.Frame.chD_apply -->
+**Lemma (Value of the sign character).** For every \(g=(q,d,v)\in G\), one has \(ch_D(g)=d\).
+
+<!-- lean: Formalism.HC.Frame.chQ_apply -->
+**Lemma (Value of the first-coordinate character).** For every \(g=(q,d,v)\in G\), one has \(ch_Q(g)=q\).
+
+<!-- lean: Formalism.HC.Frame.chC_apply -->
+**Lemma (Value of the complex sign character).** For every \(g=(q,d,v)\in G\), the complex number underlying \(ch_C(g)\) is the image of \(d\in\mathbb Z^\times\) under the natural map \(\mathbb Z^\times\to\mathbb C^\times\subseteq\mathbb C\).
+
+<!-- lean: Formalism.HC.Frame.index_Psi -->
+**Lemma (Index of \(\Psi\)).** The subgroup \(\Psi\) has index \(2\) in \(G\).
+
+The character \(ch_D:G\to\mathbb Z^\times\) is surjective, because every \(d\in\mathbb Z^\times\) occurs as \(ch_D(1,d,1)\). Hence the index of its kernel is \(|\mathbb Z^\times|=2\).
+
+<!-- lean: Formalism.HC.Frame.natCard_Psi -->
+**Lemma (Cardinality of \(\Psi\)).** The cardinality of \(\Psi\) is \(2\,\mathrm{ord}\).
+
+Since \(|G|=4\,\mathrm{ord}\) and \([G:\Psi]=2\), the subgroup has \(2\,\mathrm{ord}\) elements.
+
+<!-- lean: Formalism.HC.Frame.cc_notMem_Psi -->
+**Lemma (The element \(cc\) is not in \(\Psi\)).** One has \(cc\notin\Psi\).
+
+Indeed \(ch_D(cc)=-1\).
+
+<!-- lean: Formalism.HC.Frame.iod_notMem_Psi -->
+**Lemma (The element \(iod\) is not in \(\Psi\)).** One has \(iod\notin\Psi\).
+
+Indeed \(ch_D(iod)=-1\).
+
+<!-- lean: Formalism.HC.Frame.sg_mem_Psi -->
+**Lemma (The element \(sg\) lies in \(\Psi\)).** One has \(sg\in\Psi\).
 
-This is a noncomputable section in the namespace `Formalism.HC.Frame`. Throughout, $\varphi$ denotes a fixed object of type `Formalism.HC.Frame.Frame`. All types appearing below lie in `Type`; no additional universes occur. The imported notation is in force: $\varphi.A$ is the additive index type, $\varphi.MA$ is its multiplicative copy, $\varphi.GG=G_0\times \varphi.MA$ with $G_0=\mathbb Z^\times\times \mathbb Z^\times$, and $\varphi.\mathrm{Psi}$ is the subgroup of $\varphi.GG$ on which the second $\mathbb Z^\times$-coordinate is $1$. For $g:\varphi.GG$ write $g=((q,d),a)$ with $q,d\in\mathbb Z^\times$ and $a\in\varphi.MA$. Also $c_0=(-1,-1)$, $\varphi.cc=(c_0,1)$, $\varphi.sg=((-1,1),1)$, and $\varphi.iod=((1,-1),1)$. The maps $\varphi.chD$, $\varphi.chQ$, $\varphi.chC$, $\varphi.placeOf$, $\varphi.tau1$, $\varphi.tau2$, $\varphi.iota$, $\varphi.iotaInv$, $\varphi.h$, $\varphi.hH$, $\varphi.a0$, $\varphi.A0$, $\varphi.n0$, $\varphi.o$, and $\varphi.dig$ are the imported frame constructions. We use $\operatorname{Nat.card}$, $\operatorname{Fintype.card}$, $\operatorname{orderOf}$, and $\operatorname{addOrderOf}$ for cardinalities and orders.
+Indeed \(ch_D(sg)=1\).
 
-## D1. `Formalism.HC.Frame.natCard_MA`
+<!-- lean: Formalism.HC.Frame.cc_mul_cc -->
+**Lemma (The element \(cc\) is an involution).** One has \(cc^2=1\).
 
-For every frame $\varphi$,
+This is the direct computation \((-1,-1)^2=(1,1)\).
 
-$$
-\operatorname{Nat.card}(\varphi.MA)=\varphi.ord.
-$$
+<!-- lean: Formalism.HC.Frame.cc_ne_one -->
+**Lemma (The element \(cc\) is nontrivial).** One has \(cc\ne1\).
 
-Proof: $\varphi.MA$ is the multiplicative copy of $\varphi.A$, and $\varphi.A$ is identified with $\operatorname{Fin}(\varphi.ord)$, whose cardinality is $\varphi.ord$.
+Its second \(G_0\)-coordinate is \(-1\).
 
-## D2. `Formalism.HC.Frame.card_MA`
+<!-- lean: Formalism.HC.Frame.sg_mul_sg -->
+**Lemma (The element \(sg\) is an involution).** One has \(sg^2=1\).
 
-For every frame $\varphi$,
+<!-- lean: Formalism.HC.Frame.sg_ne_one -->
+**Lemma (The element \(sg\) is nontrivial).** One has \(sg\ne1\).
 
-$$
-\operatorname{Fintype.card}(\varphi.MA)=\varphi.ord.
-$$
+Its first \(G_0\)-coordinate is \(-1\).
 
-Proof: rewrite finite cardinality as `Nat.card` and apply D1.
+<!-- lean: Formalism.HC.Frame.iod_ne_one -->
+**Lemma (The element \(iod\) is nontrivial).** One has \(iod\ne1\).
 
-## D3. `Formalism.HC.Frame.card_GG`
+Its second \(G_0\)-coordinate is \(-1\).
 
-Assume a finite-type instance on $\varphi.GG$. Then
+<!-- lean: Formalism.HC.Frame.cc_mul_iod -->
+**Lemma (Product of the two non-\(\Psi\) sign elements).** One has \(cc\cdot iod=sg\).
 
-$$
-\operatorname{Fintype.card}(\varphi.GG)=4\varphi.ord.
-$$
+This is the direct computation \((-1,-1)(1,-1)=(-1,1)\).
 
-Proof: first compute $\operatorname{Nat.card}(\varphi.GG)=4\varphi.ord$ using the product cardinality formula, $\operatorname{Nat.card}(\mathbb Z^\times)=2$, and D1; then rewrite `Fintype.card` as `Nat.card`.
+<!-- lean: Formalism.HC.Frame.orderOf_cc -->
+**Lemma (Order of \(cc\)).** The order of \(cc\) is \(2\).
 
-## D4. `Formalism.HC.Frame.chD_apply`
+Since \(cc^2=1\) and \(cc\ne1\), the order is exactly \(2\).
 
-For $g=((q,d),a):\varphi.GG$,
+<!-- lean: Formalism.HC.Frame.hostGroup -->
+**Theorem (Group-theoretic structure of the frame).** The following hold simultaneously:
+\[
+|G|=4\,\mathrm{ord},\qquad [G:\Psi]=2,\qquad cc\notin\Psi,\qquad sg\in\Psi,\qquad \operatorname{order}(cc)=2.
+\]
+This is the conjunction of the preceding structural lemmas.
 
-$$
-\varphi.chD(g)=d.
-$$
+<!-- lean: Formalism.HC.Frame.iota_injective -->
+**Lemma (Injectivity of \(\iota\)).** The map \(\iota:A\to M\) is injective.
 
-Proof: immediate from the definition of `chD` as the second projection from $G_0$.
+<!-- lean: Formalism.HC.Frame.iotaInv_mul -->
+**Lemma (Additivity of \(\iota^{-1}\)).** For \(v,w\in M\),
+\[
+\iota^{-1}(vw)=\iota^{-1}(v)+\iota^{-1}(w).
+\]
 
-## D5. `Formalism.HC.Frame.chQ_apply`
+<!-- lean: Formalism.HC.Frame.iotaInv_one -->
+**Lemma (Value at the identity).** One has \(\iota^{-1}(1)=0\).
+
+<!-- lean: Formalism.HC.Frame.iotaInv_inv -->
+**Lemma (Inverse under \(\iota^{-1}\)).** For \(v\in M\),
+\[
+\iota^{-1}(v^{-1})=-\iota^{-1}(v).
+\]
 
-For $g=((q,d),a):\varphi.GG$,
+<!-- lean: Formalism.HC.Frame.iotaInv_pow -->
+**Lemma (Powers under \(\iota^{-1}\)).** For \(v\in M\) and \(i\in\mathbb N\),
+\[
+\iota^{-1}(v^i)=i\cdot \iota^{-1}(v).
+\]
 
-$$
-\varphi.chQ(g)=q.
-$$
+<!-- lean: Formalism.HC.Frame.iota_neg -->
+**Lemma (Negation under \(\iota\)).** For \(t\in A\),
+\[
+\iota(-t)=\iota(t)^{-1}.
+\]
 
-Proof: immediate from the definition of `chQ` as the first projection from $G_0$.
+<!-- lean: Formalism.HC.Frame.iota_nsmul -->
+**Lemma (Natural scalar multiples under \(\iota\)).** For \(i\in\mathbb N\) and \(t\in A\),
+\[
+\iota(i\cdot t)=\iota(t)^i.
+\]
 
-## D6. `Formalism.HC.Frame.chC_apply`
+<!-- lean: Formalism.HC.Frame.iotaInv_eq_zero_iff -->
+**Lemma (Kernel of \(\iota^{-1}\)).** For \(v\in M\),
+\[
+\iota^{-1}(v)=0 \iff v=1.
+\]
+
+<!-- lean: Formalism.HC.Frame.orderOf_iota -->
+**Lemma (Order under \(\iota\)).** For \(t\in A\),
+\[
+\operatorname{order}(\iota(t))=\operatorname{addOrder}(t).
+\]
 
-For $g=((q,d),a):\varphi.GG$,
+<!-- lean: Formalism.HC.Frame.addOrderOf_iotaInv -->
+**Lemma (Additive order under \(\iota^{-1}\)).** For \(v\in M\),
+\[
+\operatorname{addOrder}(\iota^{-1}(v))=\operatorname{order}(v).
+\]
+
+<!-- lean: Formalism.HC.Frame.tau1_injective -->
+**Lemma (Injectivity of the first lift).** The map \(\tau_1:A\to G\) is injective.
 
-$$
-(\varphi.chC(g):\mathbb C)=\bigl((d:\mathbb Z):\mathbb C\bigr).
-$$
+It is the composite of the injective maps \(t\mapsto \iota(t)\) and \(v\mapsto((1,1),v)\).
+
+<!-- lean: Formalism.HC.Frame.doubling_injective -->
+**Lemma (Injectivity of the second lift).** The map \(\tau_2:A\to G\) is injective.
+
+<!-- lean: Formalism.HC.Frame.tau1_mem_Psi -->
+**Lemma (The first lift lands in \(\Psi\)).** For every \(t\in A\), \(\tau_1(t)\in\Psi\).
 
-Proof: immediate from the definition of `chC` as the complex embedding of `chD`.
+<!-- lean: Formalism.HC.Frame.doubling_mem_character_set -->
+**Lemma (The second lift lands in \(\Psi\)).** For every \(t\in A\), \(\tau_2(t)\in\Psi\).
 
-## D7. `Formalism.HC.Frame.index_Psi`
+<!-- lean: Formalism.HC.Frame.ramifiedTau1_ne_ramifiedTau2 -->
+**Lemma (The two lifts have disjoint images).** For all \(t,t'\in A\),
+\[
+\tau_1(t)\ne\tau_2(t').
+\]
+Their first \(G_0\)-coordinates are \((1,1)\) and \((-1,1)\), respectively.
 
-The subgroup index satisfies
+<!-- lean: Formalism.HC.Frame.mem_Psi_iff_tau -->
+**Lemma (Description of \(\Psi\) by the two lifts).** For \(g\in G\),
+\[
+g\in\Psi \iff \bigl(\exists t\in A,\ g=\tau_1(t)\bigr)\ \text{or}\ \bigl(\exists t\in A,\ g=\tau_2(t)\bigr).
+\]
+Indeed \(\Psi\) is defined by \(ch_D(g)=1\), so the second \(G_0\)-coordinate of \(g\) is \(1\), while the first is either \(1\) or \(-1\).
 
-$$
-\varphi.\mathrm{Psi}.\mathrm{index}=2.
-$$
+<!-- lean: Formalism.HC.Frame.placeOf_mem_Psi -->
+**Lemma (The place map lands in \(\Psi\)).** For every \(g\in G\), \(\operatorname{placeOf}(g)\in\Psi\).
 
-Proof: `chD` is surjective because every $u:\mathbb Z^\times$ is the image of $((1,u),1)$. Hence the index of its kernel is the cardinality of $\mathbb Z^\times$, which is $2$.
+<!-- lean: Formalism.HC.Frame.placeOf_of_mem -->
+**Lemma (The place map fixes \(\Psi\)).** If \(g\in\Psi\), then \(\operatorname{placeOf}(g)=g\).
 
-## D8. `Formalism.HC.Frame.natCard_Psi`
+<!-- lean: Formalism.HC.Frame.placeOf_of_notMem -->
+**Lemma (The place map on the complement of \(\Psi\)).** If \(g\notin\Psi\), then
+\[
+\operatorname{placeOf}(g)=cc\,g.
+\]
 
-$$
-\operatorname{Nat.card}(\varphi.\mathrm{Psi})=2\varphi.ord.
-$$
+<!-- lean: Formalism.HC.Frame.placeOf_snd -->
+**Lemma (The place map preserves the \(M\)-coordinate).** For every \(g\in G\),
+\[
+(\operatorname{placeOf}(g))_M=g_M.
+\]
 
-Proof: use the subgroup identity $\operatorname{card}(\mathrm{Psi})\cdot \mathrm{index}(\mathrm{Psi})=\operatorname{card}(\varphi.GG)$, D7, and the auxiliary computation $\operatorname{Nat.card}(\varphi.GG)=4\varphi.ord$.
+<!-- lean: Formalism.HC.Frame.hH_apply -->
+**Lemma (Value of \(h_H\)).** For \(v\in M\),
+\[
+h_H(v)=h(\iota^{-1}(v)).
+\]
 
-## D9. `Formalism.HC.Frame.cc_notMem_Psi`
+<!-- lean: Formalism.HC.Frame.hH_iota -->
+**Lemma (Value of \(h_H\) on the image of \(\iota\)).** For \(t\in A\),
+\[
+h_H(\iota(t))=h(t).
+\]
 
-$$
-\varphi.cc\notin\varphi.\mathrm{Psi}.
-$$
-
-Proof: $\varphi.cc$ has second $\mathbb Z^\times$-coordinate $-1$, whereas membership in $\varphi.\mathrm{Psi}$ means that coordinate is $1$. Use $(-1:\mathbb Z^\times)\ne1$.
-
-## D10. `Formalism.HC.Frame.iod_notMem_Psi`
-
-$$
-\varphi.iod\notin\varphi.\mathrm{Psi}.
-$$
-
-Proof: $\varphi.iod$ also has second $\mathbb Z^\times$-coordinate $-1$, so the argument of D9 applies.
-
-## D11. `Formalism.HC.Frame.sg_mem_Psi`
-
-$$
-\varphi.sg\in\varphi.\mathrm{Psi}.
-$$
-
-Proof: $\varphi.sg$ has second $\mathbb Z^\times$-coordinate $1$.
-
-## D12. `Formalism.HC.Frame.cc_mul_cc`
-
-$$
-\varphi.cc\cdot\varphi.cc=1.
-$$
-
-Proof: both coordinates of $c_0=(-1,-1)$ square to $1$, and the $\varphi.MA$-coordinate is trivial.
-
-## D13. `Formalism.HC.Frame.cc_ne_one`
-
-$$
-\varphi.cc\ne1.
-$$
-
-Proof: if $\varphi.cc=1$, then it would belong to $\varphi.\mathrm{Psi}$, contradicting D9.
-
-## D14. `Formalism.HC.Frame.sg_mul_sg`
-
-$$
-\varphi.sg\cdot\varphi.sg=1.
-$$
-
-Proof: compute in $G_0\times\varphi.MA$; both $(-1,1)$ and $1$ square to $1$, and the $\varphi.MA$-coordinate is trivial.
-
-## D15. `Formalism.HC.Frame.sg_ne_one`
-
-$$
-\varphi.sg\ne1.
-$$
-
-Proof: the first $\mathbb Z^\times$-coordinate of $\varphi.sg$ is $-1$, not $1$.
-
-## D16. `Formalism.HC.Frame.iod_ne_one`
-
-$$
-\varphi.iod\ne1.
-$$
-
-Proof: the second $\mathbb Z^\times$-coordinate of $\varphi.iod$ is $-1$, not $1$.
-
-## D17. `Formalism.HC.Frame.cc_mul_iod`
-
-$$
-\varphi.cc\cdot\varphi.iod=\varphi.sg.
-$$
-
-Proof: in $G_0$, $(-1,-1)\cdot(1,-1)=(-1,1)$, and the $\varphi.MA$-coordinate is trivial.
-
-## D18. `Formalism.HC.Frame.orderOf_cc`
-
-$$
-\operatorname{orderOf}(\varphi.cc)=2.
-$$
-
-Proof: D12 gives $\varphi.cc^2=1$, and D13 gives $\varphi.cc\ne1$; apply the criterion for order two.
-
-## D19. `Formalism.HC.Frame.hostGroup`
-
-The following conjunction holds:
-
-$$
-\operatorname{Nat.card}(\varphi.GG)=4\varphi.ord,
-$$
-
-$$
-\varphi.\mathrm{Psi}.\mathrm{index}=2,
-$$
-
-$$
-\varphi.cc\notin\varphi.\mathrm{Psi},
-$$
-
-$$
-\varphi.sg\in\varphi.\mathrm{Psi},
-$$
-
-$$
-\operatorname{orderOf}(\varphi.cc)=2.
-$$
-
-Proof: assemble the auxiliary cardinality computation for $\varphi.GG$, D7, D9, D11, and D18.
-
-## D20. `Formalism.HC.Frame.iota_injective`
-
-The map $\varphi.iota:\varphi.A\to\varphi.MA$ is injective.
-Proof: $\varphi.iota$ is the multiplicative-of-add map, whose injectivity is standard.
-
-## D21. `Formalism.HC.Frame.iotaInv_mul`
-
-For all $a,b:\varphi.MA$,
-
-$$
-\varphi.iotaInv(ab)=\varphi.iotaInv(a)+\varphi.iotaInv(b).
-$$
-
-Proof: immediate from the definition of `iotaInv` as the additive coordinate map.
-
-## D22. `Formalism.HC.Frame.iotaInv_one`
-
-$$
-\varphi.iotaInv(1)=0.
-$$
-
-Proof: immediate from the definition.
-
-## D23. `Formalism.HC.Frame.iotaInv_inv`
-
-For every $a:\varphi.MA$,
-
-$$
-\varphi.iotaInv(a^{-1})=-\varphi.iotaInv(a).
-$$
-
-Proof: immediate from the definition.
-
-## D24. `Formalism.HC.Frame.iotaInv_pow`
-
-For every $a:\varphi.MA$ and $i:\mathbb N$,
-
-$$
-\varphi.iotaInv(a^i)=i\bullet\varphi.iotaInv(a).
-$$
-
-Proof: immediate from the definition.
-
-## D25. `Formalism.HC.Frame.iota_neg`
-
-For every $t:\varphi.A$,
-
-$$
-\varphi.iota(-t)=(\varphi.iota(t))^{-1}.
-$$
-
-Proof: immediate from the definition.
-
-## D26. `Formalism.HC.Frame.iota_nsmul`
-
-For every $i:\mathbb N$ and $t:\varphi.A$,
-
-$$
-\varphi.iota(i\bullet t)=(\varphi.iota(t))^i.
-$$
-
-Proof: immediate from the definition.
-
-## D27. `Formalism.HC.Frame.iotaInv_eq_zero_iff`
-
-For every $a:\varphi.MA$,
-
-$$
-\varphi.iotaInv(a)=0\iff a=1.
-$$
-
-Proof: this is the standard zero criterion for the multiplicative-to-additive equivalence.
-
-## D28. `Formalism.HC.Frame.orderOf_iota`
-
-For every $t:\varphi.A$,
-
-$$
-\operatorname{orderOf}(\varphi.iota(t))=\operatorname{addOrderOf}(t).
-$$
-
-Proof: use the standard equality between order in the multiplicative copy and additive order.
-
-## D29. `Formalism.HC.Frame.addOrderOf_iotaInv`
-
-For every $a:\varphi.MA$,
-
-$$
-\operatorname{addOrderOf}(\varphi.iotaInv(a))=\operatorname{orderOf}(a).
-$$
-
-Proof: apply the previous order identity to the additive element associated with $a$, and use symmetry.
-
-## D30. `Formalism.HC.Frame.tau1_injective`
-
-The map $\varphi.tau1:\varphi.A\to\varphi.GG$ is injective.
-Proof: equality of `tau1` values gives equality of their $\varphi.MA$-coordinates; D20 then gives equality of the inputs.
-
-## D31. `Formalism.HC.Frame.doubling_injective`
-
-The map $\varphi.tau2:\varphi.A\to\varphi.GG$ is injective.
-Proof: the same argument as D30, comparing the $\varphi.MA$-coordinate and using D20.
-
-## D32. `Formalism.HC.Frame.tau1_mem_Psi`
-
-For every $t:\varphi.A$,
-
-$$
-\varphi.tau1(t)\in\varphi.\mathrm{Psi}.
-$$
-
-Proof: the second $\mathbb Z^\times$-coordinate of $\varphi.tau1(t)$ is $1$.
-
-## D33. `Formalism.HC.Frame.doubling_mem_character_set`
-
-For every $t:\varphi.A$,
-
-$$
-\varphi.tau2(t)\in\varphi.\mathrm{Psi}.
-$$
-
-Proof: the second $\mathbb Z^\times$-coordinate of $\varphi.tau2(t)$ is $1$.
-
-## D34. `Formalism.HC.Frame.ramifiedTau1_ne_ramifiedTau2`
-
-For all $t,t':\varphi.A$,
-
-$$
-\varphi.tau1(t)\ne\varphi.tau2(t').
-$$
-
-Proof: equality would force the first $G_0$-coordinate $(1,1)$ to equal $(-1,1)$, hence $(-1:\mathbb Z^\times)=1$, a contradiction.
-
-## D35. `Formalism.HC.Frame.mem_Psi_iff_tau`
-
-For every $g:\varphi.GG$,
-
-$$
-g\in\varphi.\mathrm{Psi}
+<!-- lean: Formalism.HC.Frame.hH_surj -->
+**Lemma (Surjectivity of \(h_H\)).** The homomorphism \(h_H:M\to H\) is surjective.
+
+This uses the surjectivity of \(h:A\to H\) and the bijectivity of \(\iota:A\to M\).
+
+<!-- lean: Formalism.HC.Frame.two_pow_dvd_ord -->
+**Lemma (The \(2\)-part of \(\mathrm{ord}\)).** One has \(2^e\mid \mathrm{ord}\).
+
+The group \(H\) has cardinality \(2^e\). Since \(h_H:M\to H\) is surjective, \(|H|\) divides \(|M|=\mathrm{ord}\).
+
+<!-- lean: Formalism.HC.Frame.two_pow_le_ord -->
+**Lemma (Lower bound for \(\mathrm{ord}\)).** One has \(2^e\le \mathrm{ord}\).
+
+<!-- lean: Formalism.HC.Frame.addOrderOf_dvd_ord -->
+**Lemma (Additive orders divide the frame order).** For every \(t\in A\),
+\[
+\operatorname{addOrder}(t)\mid \mathrm{ord}.
+\]
+This follows because \(A\) has cardinality \(\mathrm{ord}\).
+
+<!-- lean: Formalism.HC.Frame.orderOf_dvd_ord -->
+**Lemma (Group orders divide the frame order).** For every \(v\in M\),
+\[
+\operatorname{order}(v)\mid \mathrm{ord}.
+\]
+
+<!-- lean: Formalism.HC.Frame.ord_nsmul -->
+**Lemma (The frame order annihilates \(A\)).** For every \(t\in A\),
+\[
+\mathrm{ord}\cdot t=0.
+\]
+
+<!-- lean: Formalism.HC.Frame.n0_pos -->
+**Lemma (Positivity of the cyclic order).** One has \(0<n_0\).
+
+<!-- lean: Formalism.HC.Frame.cyclic_order_dvd_exponent -->
+**Lemma (The cyclic order divides \(\mathrm{ord}\)).** One has \(n_0\mid \mathrm{ord}\).
+
+<!-- lean: Formalism.HC.Frame.exponent_eq_index_mul_cyclic_order -->
+**Lemma (Factorization of \(\mathrm{ord}\)).** One has
+\[
+\mathrm{ord}=o\,n_0.
+\]
+
+<!-- lean: Formalism.HC.Frame.o_pos -->
+**Lemma (Positivity of the index \(o\)).** One has \(0<o\).
+
+<!-- lean: Formalism.HC.Frame.natCard_cyclic_subgroup -->
+**Lemma (Cardinality of \(A_0\)).** The cardinality of \(A_0\) is \(n_0\).
+
+A cyclic subgroup generated by an element of additive order \(n_0\) has exactly \(n_0\) elements.
+
+<!-- lean: Formalism.HC.Frame.index_A0_eq_o -->
+**Lemma (Index of \(A_0\)).** The index of \(A_0\) in \(A\) is \(o\).
+
+Indeed \(|A|=[A:A_0]\,|A_0|=\mathrm{ord}\), \(|A_0|=n_0\), and \(\mathrm{ord}=o n_0\).
+
+<!-- lean: Formalism.HC.Frame.eq_zero_of_mem_cyclic_of_projection -->
+**Lemma (Kernel of \(h\) meets \(A_0\) trivially).** If \(t\in A_0\) and \(h(t)=0\), then \(t=0\).
+
+Write \(t=k\cdot a_0\). The generator-detection axiom gives \(k\cdot a_0=0\), hence \(t=0\).
+
+<!-- lean: Formalism.HC.Frame.injOn_projection_cyclic_subgroup -->
+**Lemma (\(h\) is injective on \(A_0\)).** The restriction \(h|_{A_0}:A_0\to H\) is injective.
+
+If \(h(x)=h(y)\) with \(x,y\in A_0\), then \(x-y\in A_0\) and \(h(x-y)=0\), so the previous lemma gives \(x=y\).
+
+<!-- lean: Formalism.HC.Frame.addOrderOf_h_dvd -->
+**Lemma (Orders of images divide orders).** For every \(t\in A\),
+\[
+\operatorname{addOrder}(h(t))\mid \operatorname{addOrder}(t).
+\]
+
+<!-- lean: Formalism.HC.Frame.orderOf_hH_dvd -->
+**Lemma (Orders under \(h_H\) divide orders).** For every \(v\in M\),
+\[
+\operatorname{order}(h_H(v))\mid \operatorname{order}(v).
+\]
+
+<!-- lean: Formalism.HC.Frame.orderOf_hH_iota -->
+**Lemma (Order of \(h_H\) on the image of \(\iota\)).** For every \(t\in A\),
+\[
+\operatorname{order}(h_H(\iota(t)))=\operatorname{addOrder}(h(t)).
+\]
+
+<!-- lean: Formalism.HC.Frame.addOrderOf_projection_of_mem_cyclic -->
+**Lemma (Projection preserves order on \(A_0\)).** If \(t\in A_0\), then
+\[
+\operatorname{addOrder}(h(t))=\operatorname{addOrder}(t).
+\]
+The general order-divisibility lemma gives \(\operatorname{addOrder}(h(t))\mid \operatorname{addOrder}(t)\). For the reverse divisibility, let \(k=\operatorname{addOrder}(h(t))\). Then \(k\cdot h(t)=0\). Since \(h\) is additive, \(h(k\cdot t)=k\cdot h(t)=0\). Also \(k\cdot t\in A_0\). The kernel-triviality lemma for \(h\) on \(A_0\) gives \(k\cdot t=0\), hence \(\operatorname{addOrder}(t)\mid k=\operatorname{addOrder}(h(t))\). Therefore the two orders are equal.
+
+<!-- lean: Formalism.HC.Frame.orderOf_H_dvd -->
+**Lemma (Orders in \(H\) divide \(2^e\)).** For every \(x\in H\),
+\[
+\operatorname{order}(x)\mid 2^e.
+\]
+This uses \(|H|=2^e\).
+
+<!-- lean: Formalism.HC.Frame.addOrderOf_h_dvd_two_pow -->
+**Lemma (Projected orders divide \(2^e\)).** For every \(t\in A\),
+\[
+\operatorname{addOrder}(h(t))\mid 2^e.
+\]
+
+<!-- lean: Formalism.HC.Frame.cyclic_order_dvd_two_pow -->
+**Lemma (The cyclic order divides \(2^e\)).** One has
+\[
+n_0\mid 2^e.
+\]
+Since \(a_0\in A_0\), projection preserves its order, and that order lies in \(H\).
+
+<!-- lean: Formalism.HC.Frame.cyclic_order_le_two_pow -->
+**Lemma (Upper bound by \(2^e\)).** One has \(n_0\le 2^e\).
+
+<!-- lean: Formalism.HC.Frame.cyclic_order_le_exponent -->
+**Lemma (The cyclic order is at most \(\mathrm{ord}\)).** One has \(n_0\le \mathrm{ord}\).
+
+<!-- lean: Formalism.HC.Frame.ord_le_o_mul_two_pow -->
+**Lemma (Bound for \(\mathrm{ord}\) in terms of \(o\) and \(2^e\)).** One has
+\[
+\mathrm{ord}\le o\,2^e.
+\]
+Indeed \(\mathrm{ord}=o n_0\) and \(n_0\le 2^e\).
+
+<!-- lean: Formalism.HC.Frame.exists_cyclic_order_eq_two_pow -->
+**Lemma (The cyclic order is a power of two).** There exists \(j\le e\) such that
+\[
+n_0=2^j.
+\]
+This follows from \(n_0\mid 2^e\).
+
+<!-- lean: Formalism.HC.Frame.o_nsmul_of_h_eq_zero -->
+**Lemma (Vanishing projection forces \(o\)-torsion).** If \(h(t)=0\), then
+\[
+o\cdot t=0.
+\]
+The quotient \(A/A_0\) has order \(o\), so \(o\cdot t\in A_0\). Also \(h(o\cdot t)=o\,h(t)=0\), so injectivity of \(h\) on \(A_0\) gives \(o\cdot t=0\).
+
+<!-- lean: Formalism.HC.Frame.index_nsmul_mem_cyclic_subgroup -->
+**Lemma (The index scalar sends \(A\) into \(A_0\)).** For every \(t\in A\),
+\[
+o\cdot t\in A_0.
+\]
+The quotient \(A/A_0\) has order \(o\), so \(o\cdot t\) is zero in the quotient.
+
+<!-- lean: Formalism.HC.Frame.addOrderOf_dvd_o_mul -->
+**Lemma (Order divisibility by \(o\) times the projected order).** For every \(t\in A\),
+\[
+\operatorname{addOrder}(t)\mid o\,\operatorname{addOrder}(h(t)).
+\]
+Let \(k=\operatorname{addOrder}(h(t))\). Then \(h(k\cdot t)=0\), so \(o\cdot(k\cdot t)=0\) by the previous lemma. Hence \((o k)\cdot t=0\), proving the divisibility.
+
+<!-- lean: Formalism.HC.Frame.dig_zero -->
+**Lemma (The zeroth digit).** One has \(\operatorname{dig}(0)=0\).
+
+<!-- lean: Formalism.HC.Frame.dig_add -->
+**Lemma (Digits are additive in the index).** For \(s,s'\in\mathbb N\),
+\[
+\operatorname{dig}(s+s')=\operatorname{dig}(s)+\operatorname{dig}(s').
+\]
+
+<!-- lean: Formalism.HC.Frame.digit_mem_cyclic_subgroup -->
+**Lemma (Digits lie in \(A_0\)).** For every \(s\in\mathbb N\), \(\operatorname{dig}(s)\in A_0\).
+
+<!-- lean: Formalism.HC.Frame.dig_eq_dig_iff -->
+**Lemma (Equality of digits is congruence modulo \(n_0\)).** For \(s,s'\in\mathbb N\),
+\[
+\operatorname{dig}(s)=\operatorname{dig}(s') \iff s\equiv s'\pmod{n_0}.
+\]
+
+<!-- lean: Formalism.HC.Frame.dig_injOn -->
+**Lemma (Digits are injective on the fundamental range).** The map \(\operatorname{dig}\) is injective on \(\{0,1,\dots,n_0-1\}\).
+
+<!-- lean: Formalism.HC.Frame.dig_inj -->
+**Lemma (Injectivity of digits below \(n_0\)).** If \(s<n_0\), \(s'<n_0\), and \(\operatorname{dig}(s)=\operatorname{dig}(s')\), then \(s=s'\).
+
+<!-- lean: Formalism.HC.Frame.mem_cusp_forms_iff_automorphic_compact -->
+**Lemma (Parametrization of \(A_0\) by reduced digits).** For \(t\in A\),
+\[
+t\in A_0 \iff \exists s<n_0,\ t=\operatorname{dig}(s).
+\]
+Every element of \(A_0\) is \(k\cdot a_0\); reducing \(k\) modulo \(n_0\) gives a representative \(s<n_0\) with \(k\cdot a_0=s\cdot a_0\).
+
+<!-- lean: Formalism.HC.Frame.zsmul_generator_eq_zero_iff -->
+**Lemma (Integer multiples of \(a_0\)).** For \(k\in\mathbb Z\),
+\[
+k\cdot a_0=0 \iff n_0\mid k.
+\]
+
+<!-- lean: Formalism.HC.Frame.fst_sq -->
+**Lemma (The first component is an involution).** For every \(g\in G\), the \(G_0\)-component \(g_0\) satisfies
+\[
+g_0^2=1.
+\]
+Both coordinates of \(g_0\) lie in \(\mathbb Z^\times=\{\pm1\}\).
+
+<!-- lean: Formalism.HC.Frame.cc_mem_zpowers_iff -->
+**Lemma (Characterization of generators of \(cc\)).** For \(g\in G\),
+\[
+cc\in\langle g\rangle \iff g_0=c_0\ \text{and}\ \operatorname{order}(g_M)\ \text{is odd}.
+\]
+If \(cc=g^k\), then \(g_0^k=c_0\), forcing \(g_0=c_0\) and \(k\) odd, while \(g_M^k=1\) forces \(\operatorname{order}(g_M)\mid k\), hence odd order. Conversely, if \(g_0=c_0\) and \(\operatorname{order}(g_M)\) is odd, then \(g^{\operatorname{order}(g_M)}=cc\).
+
+<!-- lean: Formalism.HC.Frame.TwoGroup.orderOf_eq -->
+**Lemma (Orders in a two-group frame are powers of two).** Assume \(\mathrm{ord}=2^j\) for some \(j\). For every \(v\in M\), there exists \(i\) such that
+\[
+\operatorname{order}(v)=2^i.
+\]
+Indeed \(\operatorname{order}(v)\mid \mathrm{ord}=2^j\).
+
+<!-- lean: Formalism.HC.Frame.TwoGroup.addOrderOf_eq -->
+**Lemma (Additive orders in a two-group frame are powers of two).** Assume \(\mathrm{ord}=2^j\) for some \(j\). For every \(t\in A\), there exists \(i\) such that
+\[
+\operatorname{addOrder}(t)=2^i.
+\]
+
+<!-- lean: Formalism.HC.Frame.TwoGroup.even_orderOf -->
+**Lemma (Nontrivial elements have even order in a two-group frame).** Assume \(\mathrm{ord}=2^j\) for some \(j\). If \(v\in M\) and \(v\ne1\), then \(\operatorname{order}(v)\) is even.
+
+If \(\operatorname{order}(v)=2^i\), then \(i\ne0\), since order \(1\) would force \(v=1\).
+
+<!-- lean: Formalism.HC.Frame.TwoGroup.orderOf_le_iff -->
+**Lemma (Order bound in a two-group frame).** Assume \(\mathrm{ord}=2^j\) for some \(j\). For \(v\in M\) and \(r\in\mathbb N\),
+\[
+\operatorname{order}(v)\le 2^r \iff v^{2^r}=1.
+\]
+
+<!-- lean: Formalism.HC.Frame.TwoGroup.orderOf_GG -->
+**Lemma (Element orders in a two-group frame are powers of two).** Assume \(\mathrm{ord}=2^j\) for some \(j\). For every \(g\in G\), there exists \(i\) such that
+\[
+\operatorname{order}(g)=2^i.
+\]
+Here \(|G|=4\,\mathrm{ord}=2^{j+2}\).
+
+<!-- lean: Formalism.HC.Frame.TwoGroup.cc_mem_zpowers_iff -->
+**Lemma (The only generator of \(cc\) in a two-group frame).** Assume \(\mathrm{ord}=2^j\) for some \(j\). For \(g\in G\),
+\[
+cc\in\langle g\rangle \iff g=cc.
+\]
+If \(cc=g^k\), then \(g_0=c_0\) and \(g_M^k=1\). In a two-group frame, \(\operatorname{order}(g_M)\) is a power of \(2\); being odd forces it to be \(1\), hence \(g_M=1\) and \(g=cc\).
+
+<!-- lean: Formalism.HC.Frame.even_orderOf_of_hH_ne_one -->
+**Lemma (Nontrivial image under \(h_H\) forces even order).** If \(v\in M\) and \(h_H(v)\ne1\), then \(\operatorname{order}(v)\) is even.
+
+The order of \(h_H(v)\) divides \(2^e\) and is nontrivial, so it is divisible by \(2\). It also divides \(\operatorname{order}(v)\), so \(\operatorname{order}(v)\) is even.
+
+<!-- lean: Formalism.HC.Frame.hostOrders_of_le -->
+**Lemma (Small projected order forces a signed residue).** Let \(u\in U_{2^{e+2}}\), \(l\in\mathbb Z\), and suppose \(u\equiv l\pmod{2^{e+2}}\). If \(h_H(v)=hcl(e,u)\) and \(\operatorname{order}(v)\le 2^j\), then
+\[
+l\equiv \pm1 \pmod{2^{e+2-j}},
+\]
+where the exponent \(e+2-j\) is understood as natural subtraction.
+
+We use the external Frobenius-orbit order criterion: for \(u\equiv l\pmod{2^{e+2}}\), one has
+\[
+\operatorname{order}(hcl(e,u))\le 2^j
 \iff
-\bigl(\exists t:\varphi.A,\ g=\varphi.tau1(t)\bigr)
-\ \lor\
-\bigl(\exists t:\varphi.A,\ g=\varphi.tau2(t)\bigr).
-$$
-
-Proof: membership in $\varphi.\mathrm{Psi}$ means the second $\mathbb Z^\times$-coordinate is $1$. The first $\mathbb Z^\times$-coordinate is either $1$ or $-1$; in the first case $g$ is a `tau1`, and in the second a `tau2`. The reverse implication uses D32 and D33.
-
-## D36. `Formalism.HC.Frame.placeOf_mem_Psi`
-
-For every $g:\varphi.GG$,
-
-$$
-\varphi.placeOf(g)\in\varphi.\mathrm{Psi}.
-$$
-
-Proof: if the second $\mathbb Z^\times$-coordinate of $g$ is $1$, then `placeOf` fixes $g$, which lies in $\varphi.\mathrm{Psi}$. Otherwise that coordinate is $-1$, and multiplying by $\varphi.cc$ changes it to $1$; the membership criterion gives the result.
-
-## D37. `Formalism.HC.Frame.placeOf_of_mem`
-
-For $g:\varphi.GG$, if $g\in\varphi.\mathrm{Psi}$, then
-
-$$
-\varphi.placeOf(g)=g.
-$$
-
-Proof: under the hypothesis, the defining condition of `placeOf` is true.
-
-## D38. `Formalism.HC.Frame.placeOf_of_notMem`
-
-For $g:\varphi.GG$, if $g\notin\varphi.\mathrm{Psi}$, then
-
-$$
-\varphi.placeOf(g)=\varphi.cc\cdot g.
-$$
-
-Proof: the defining condition of `placeOf` is false under the hypothesis.
-
-## D39. `Formalism.HC.Frame.placeOf_snd`
-
-For every $g:\varphi.GG$,
-
-$$
-(\varphi.placeOf(g))_{MA}=g_{MA}.
-$$
-
-Equivalently, the $\varphi.MA$-coordinate of `placeOf(g)` equals that of $g$.
-Proof: in the first case `placeOf(g)=g`; in the second case `placeOf(g)=cc·g`, and `cc` has trivial $\varphi.MA$-coordinate.
-
-## D40. `Formalism.HC.Frame.hH_apply`
-
-For every $a:\varphi.MA$,
-
-$$
-\varphi.hH(a)=\operatorname{toMul}\bigl(\varphi.h(\varphi.iotaInv(a))\bigr).
-$$
-
-Proof: immediate from the definition of `hH`.
-
-## D41. `Formalism.HC.Frame.hH_iota`
-
-For every $t:\varphi.A$,
-
-$$
-\varphi.hH(\varphi.iota(t))=\operatorname{toMul}(\varphi.h(t)).
-$$
-
-Proof: immediate from the definition of `hH` and $\varphi.iotaInv(\varphi.iota(t))=t$.
-
-## D42. `Formalism.HC.Frame.hH_surj`
-
-The homomorphism $\varphi.hH:\varphi.MA\to HGrp(\varphi.e)$ is surjective.
-Proof: given $y$, use surjectivity of $\varphi.h$ on the additive copy to find $t:\varphi.A$ with $\varphi.h(t)=\operatorname{ofMul}(y)$. Then $\varphi.iota(t)$ maps to $y$.
-
-## D43. `Formalism.HC.Frame.two_pow_dvd_ord`
-
-$$
-2^{\varphi.e}\mid\varphi.ord.
-$$
-
-Proof: by the cardinality-divisibility lemma applied to the surjection $\varphi.hH$, the cardinality of $HGrp(\varphi.e)$ divides the cardinality of $\varphi.MA$. Use $\operatorname{Nat.card}(HGrp(e))=2^e$ and D1.
-
-## D44. `Formalism.HC.Frame.two_pow_le_ord`
-
-$$
-2^{\varphi.e}\le\varphi.ord.
-$$
-
-Proof: apply the natural-number divisibility-to-inequality lemma to D43 and positivity of $\varphi.ord$.
-
-## D45. `Formalism.HC.Frame.addOrderOf_dvd_ord`
-
-For every $t:\varphi.A$,
-
-$$
-\operatorname{addOrderOf}(t)\mid\varphi.ord.
-$$
-
-Proof: use the standard divisibility of an element order by the cardinality, together with $\operatorname{Nat.card}(\varphi.A)=\varphi.ord$.
-
-## D46. `Formalism.HC.Frame.orderOf_dvd_ord`
-
-For every $a:\varphi.MA$,
-
-$$
-\operatorname{orderOf}(a)\mid\varphi.ord.
-$$
-
-Proof: use the standard divisibility of an element order by the cardinality, together with D1.
-
-## D47. `Formalism.HC.Frame.ord_nsmul`
-
-For every $t:\varphi.A$,
-
-$$
-\varphi.ord\bullet t=0.
-$$
-
-Proof: D45 gives $\operatorname{addOrderOf}(t)\mid\varphi.ord$; rewrite divisibility as the vanishing of the corresponding natural multiple.
-
-## D48. `Formalism.HC.Frame.n0_pos`
-
-$$
-0<\varphi.n0.
-$$
-
-Proof: $\varphi.n0=\operatorname{addOrderOf}(\varphi.a0)$, and an additive order is positive.
-
-## D49. `Formalism.HC.Frame.cyclic_order_dvd_exponent`
-
-$$
-\varphi.n0\mid\varphi.ord.
-$$
-
-Proof: apply D45 to $\varphi.a0$.
-
-## D50. `Formalism.HC.Frame.exponent_eq_index_mul_cyclic_order`
-
-$$
-\varphi.ord=\varphi.o\cdot\varphi.n0.
-$$
-
-Proof: $\varphi.o=\varphi.ord/\varphi.n0$; since D49 says $\varphi.n0\mid\varphi.ord$, use the division-multiplication cancellation law.
-
-## D51. `Formalism.HC.Frame.o_pos`
-
-$$
-0<\varphi.o.
-$$
-
-Proof: $\varphi.o=\varphi.ord/\varphi.n0$, the numerator is positive, the denominator divides it, and $\varphi.n0>0$ by D48.
-
-## D52. `Formalism.HC.Frame.natCard_cyclic_subgroup`
-
-$$
-\operatorname{Nat.card}(\varphi.A0)=\varphi.n0.
-$$
-
-Proof: $\varphi.A0$ is the cyclic subgroup generated by $\varphi.a0$; use the standard cardinality of integer multiples.
-
-## D53. `Formalism.HC.Frame.index_A0_eq_o`
-
-$$
-\varphi.A0.\mathrm{index}=\varphi.o.
-$$
-
-Proof: use the subgroup identity $\operatorname{card}(\varphi.A0)\cdot \mathrm{index}(\varphi.A0)=\operatorname{card}(\varphi.A)$, D52, $\operatorname{Nat.card}(\varphi.A)=\varphi.ord$, and D50; cancel the positive factor $\varphi.n0$.
-
-## D54. `Formalism.HC.Frame.eq_zero_of_mem_cyclic_of_projection`
-
-For $t:\varphi.A$, if $t\in\varphi.A0$ and $\varphi.h(t)=0$, then
-
-$$
-t=0.
-$$
-
-Proof: write $t=k\bullet\varphi.a0$ using membership in the cyclic subgroup, then apply the frame axiom saying that a multiple of $a0$ with zero image under $h$ is zero.
-
-## D55. `Formalism.HC.Frame.injOn_projection_cyclic_subgroup`
-
-The map $\varphi.h$ is injective on the subset $\varphi.A0$.
-Proof: if $x,y\in\varphi.A0$ and $\varphi.h(x)=\varphi.h(y)$, then $x-y\in\varphi.A0$ and $\varphi.h(x-y)=0$; D54 gives $x-y=0$.
-
-## D56. `Formalism.HC.Frame.addOrderOf_h_dvd`
-
-For every $t:\varphi.A$,
-
-$$
-\operatorname{addOrderOf}(\varphi.h(t))\mid\operatorname{addOrderOf}(t).
-$$
-
-Proof: apply the standard order-divisibility lemma to the additive homomorphism $\varphi.h$.
-
-## D57. `Formalism.HC.Frame.orderOf_hH_dvd`
-
-For every $a:\varphi.MA$,
-
-$$
-\operatorname{orderOf}(\varphi.hH(a))\mid\operatorname{orderOf}(a).
-$$
-
-Proof: apply the standard order-divisibility lemma to the monoid homomorphism $\varphi.hH$.
-
-## D58. `Formalism.HC.Frame.orderOf_hH_iota`
-
-For every $t:\varphi.A$,
-
-$$
-\operatorname{orderOf}(\varphi.hH(\varphi.iota(t)))
-=
-\operatorname{addOrderOf}(\varphi.h(t)).
-$$
-
-Proof: rewrite $\varphi.hH(\varphi.iota(t))$ using D41, then use the standard equality between multiplicative order and additive order.
-
-## D59. `Formalism.HC.Frame.addOrderOf_projection_of_mem_cyclic`
-
-For $t:\varphi.A$, if $t\in\varphi.A0$, then
-
-$$
-\operatorname{addOrderOf}(\varphi.h(t))
-=
-\operatorname{addOrderOf}(t).
-$$
-
-Proof: one divisibility is D56. For the reverse, show that $\operatorname{addOrderOf}(\varphi.h(t))\bullet t$ is zero: it lies in $\varphi.A0$, and its image under $h$ is zero by the definition of order; then apply D54.
-
-## D60. `Formalism.HC.Frame.orderOf_H_dvd`
-
-For every $x:HGrp(\varphi.e)$,
-
-$$
-\operatorname{orderOf}(x)\mid 2^{\varphi.e}.
-$$
-
-Proof: use the standard divisibility of an element order by the cardinality, and $\operatorname{Nat.card}(HGrp(e))=2^e$.
-
-## D61. `Formalism.HC.Frame.addOrderOf_h_dvd_two_pow`
-
-For every $t:\varphi.A$,
-
-$$
-\operatorname{addOrderOf}(\varphi.h(t))\mid 2^{\varphi.e}.
-$$
-
-Proof: rewrite $\operatorname{addOrderOf}(\varphi.h(t))$ as $\operatorname{orderOf}(\varphi.hH(\varphi.iota(t)))$ using D58, then apply D60.
-
-## D62. `Formalism.HC.Frame.cyclic_order_dvd_two_pow`
-
-$$
-\varphi.n0\mid 2^{\varphi.e}.
-$$
-
-Proof: apply D61 to $a0$, after rewriting $\operatorname{addOrderOf}(\varphi.h(a0))$ as $\operatorname{addOrderOf}(a0)$ using D59, since $a0\in\varphi.A0$.
-
-## D63. `Formalism.HC.Frame.cyclic_order_le_two_pow`
-
-$$
-\varphi.n0\le 2^{\varphi.e}.
-$$
-
-Proof: apply the divisibility-to-inequality lemma to D62 and positivity of $2^{\varphi.e}$.
-
-## D64. `Formalism.HC.Frame.cyclic_order_le_exponent`
-
-$$
-\varphi.n0\le\varphi.ord.
-$$
-
-Proof: apply the divisibility-to-inequality lemma to D49 and positivity of $\varphi.ord$.
-
-## D65. `Formalism.HC.Frame.ord_le_o_mul_two_pow`
-
-$$
-\varphi.ord\le\varphi.o\cdot 2^{\varphi.e}.
-$$
-
-Proof: rewrite $\varphi.ord=\varphi.o\cdot\varphi.n0$ using D50 and apply D63.
-
-## D66. `Formalism.HC.Frame.exists_cyclic_order_eq_two_pow`
-
-There exists $j:\mathbb N$ with $j\le\varphi.e$ and
-
-$$
-\varphi.n0=2^j.
-$$
-
-Proof: D62 says $\varphi.n0\mid 2^{\varphi.e}$; apply the characterization of divisors of a prime power with prime $2$.
-
-## D67. `Formalism.HC.Frame.o_nsmul_of_h_eq_zero`
-
-For $t:\varphi.A$, if $\varphi.h(t)=0$, then
-
-$$
-\varphi.o\bullet t=0.
-$$
-
-Proof: first show $\varphi.o\bullet t\in\varphi.A0$ using the quotient description of the index of $\varphi.A0$ and D53. Its image under $h$ is zero, so D54 applies.
-
-## D68. `Formalism.HC.Frame.index_nsmul_mem_cyclic_subgroup`
-
-For every $t:\varphi.A$,
-
-$$
-\varphi.o\bullet t\in\varphi.A0.
-$$
-
-Proof: this is the auxiliary fact used in D67, obtained from $\varphi.A0.\mathrm{index}=\varphi.o$ and the fact that the index annihilates the quotient.
-
-## D69. `Formalism.HC.Frame.addOrderOf_dvd_o_mul`
-
-For every $t:\varphi.A$,
-
-$$
-\operatorname{addOrderOf}(t)
-\mid
-\varphi.o\cdot\operatorname{addOrderOf}(\varphi.h(t)).
-$$
-
-Proof: it suffices to show $(\varphi.o\cdot\operatorname{addOrderOf}(\varphi.h(t)))\bullet t=0$. Rewrite as $\varphi.o\bullet(\operatorname{addOrderOf}(\varphi.h(t))\bullet t)$, and apply D67 to $\operatorname{addOrderOf}(\varphi.h(t))\bullet t$.
-
-## D70. `Formalism.HC.Frame.dig_zero`
-
-$$
-\varphi.dig(0)=0.
-$$
-
-Proof: $\varphi.dig(0)=0\bullet\varphi.a0=0$.
-
-## D71. `Formalism.HC.Frame.dig_add`
-
-For all $s,s':\mathbb N$,
-
-$$
-\varphi.dig(s+s')=\varphi.dig(s)+\varphi.dig(s').
-$$
-
-Proof: use the additive scalar identity for the generator $\varphi.a0$.
-
-## D72. `Formalism.HC.Frame.digit_mem_cyclic_subgroup`
-
-For every $s:\mathbb N$,
-
-$$
-\varphi.dig(s)\in\varphi.A0.
-$$
-
-Proof: $\varphi.dig(s)=s\bullet\varphi.a0$, and the cyclic subgroup is closed under natural multiples.
-
-## D73. `Formalism.HC.Frame.dig_eq_dig_iff`
-
-For all $s,s':\mathbb N$,
-
-$$
-\varphi.dig(s)=\varphi.dig(s')
+l\equiv \pm1\pmod{2^{e+2-j}}.
+\]
+Since \(\operatorname{order}(h_H(v))\mid \operatorname{order}(v)\le 2^j\), the criterion applies.
+
+<!-- lean: Formalism.HC.Frame.hostOrders_hH -->
+**Lemma (Order criterion for \(h_H\)).** With \(u\equiv l\pmod{2^{e+2}}\) and \(h_H(v)=hcl(e,u)\),
+\[
+\operatorname{order}(h_H(v))\le 2^j
 \iff
-s\equiv s'\pmod{\varphi.n0}.
-$$
-
-Proof: use the standard equality criterion for natural multiples of an element of additive order $\varphi.n0$.
-
-## D74. `Formalism.HC.Frame.dig_injOn`
-
-The map $\varphi.dig$ is injective on the set of natural numbers less than $\varphi.n0$.
-Proof: if $s,s'<\varphi.n0$ and $\varphi.dig(s)=\varphi.dig(s')$, D73 gives congruence modulo $\varphi.n0$; reducing both sides modulo $\varphi.n0$ yields $s=s'$.
-
-## D75. `Formalism.HC.Frame.dig_inj`
-
-For $s,s':\mathbb N$, if $s<\varphi.n0$, $s'<\varphi.n0$, and $\varphi.dig(s)=\varphi.dig(s')$, then $s=s'$.
-Proof: apply D74 to the two membership facts in the set of naturals less than $\varphi.n0$.
-
-## D76. `Formalism.HC.Frame.mem_cusp_forms_iff_automorphic_compact`
-
-For every $t:\varphi.A$,
-
-$$
-t\in\varphi.A0
-\iff
-\exists s<\varphi.n0,\quad t=\varphi.dig(s).
-$$
-
-Proof: if $t\in\varphi.A0$, write $t=k\bullet a0$ with $k:\mathbb Z$, reduce $k$ modulo $\varphi.n0$ to a natural number $s<\varphi.n0$, and use the modular scalar identity. Conversely, D72 gives $\varphi.dig(s)\in\varphi.A0$.
-
-## D77. `Formalism.HC.Frame.zsmul_generator_eq_zero_iff`
-
-For every $k:\mathbb Z$,
-
-$$
-k\bullet\varphi.a0=0
-\iff
-(\varphi.n0:\mathbb Z)\mid k.
-$$
-
-Proof: this is the standard integer-multiple criterion for the additive order of $\varphi.a0$.
-
-## D78. `Formalism.HC.Frame.fst_sq`
-
-For every $g:\varphi.GG$,
-
-$$
-(g_{G_0})^2=1.
-$$
-
-Equivalently, the $G_0$-coordinate of $g$ squares to the identity.
-Proof: $G_0=\mathbb Z^\times\times\mathbb Z^\times$, and each unit squares to $1$.
-
-## D79. `Formalism.HC.Frame.cc_mem_zpowers_iff`
-
-For every $g:\varphi.GG$,
-
-$$
-\varphi.cc\in\operatorname{zpowers}(g)
-\iff
-g_{G_0}=c_0
-\ \land\
-\operatorname{Odd}(\operatorname{orderOf}(g_{MA})).
-$$
-
-Proof: in $G_0$ every element has exponent $2$, so powers are $1$ for even exponents and the element itself for odd exponents. If $\varphi.cc=g^k$, then the first coordinate forces $k$ odd and $g_{G_0}=c_0$, while the second coordinate gives $g_{MA}^k=1$, hence $\operatorname{orderOf}(g_{MA})\mid k$, so that order is odd. Conversely, if $g_{G_0}=c_0$ and $\operatorname{orderOf}(g_{MA})$ is odd, taking $k=\operatorname{orderOf}(g_{MA})$ gives $g^k=\varphi.cc$.
-
-## D80. `Formalism.HC.Frame.TwoGroup.orderOf_eq`
-
-Assume $\varphi$ satisfies the predicate `TwoGroup`. For every $a:\varphi.MA$, there exists $i:\mathbb N$ such that
-
-$$
-\operatorname{orderOf}(a)=2^i.
-$$
-
-Proof: write $\varphi.ord=2^j$. D46 gives $\operatorname{orderOf}(a)\mid\varphi.ord$, so $\operatorname{orderOf}(a)\mid 2^j$; apply the divisor description of prime powers.
-
-## D81. `Formalism.HC.Frame.TwoGroup.addOrderOf_eq`
-
-Assume `TwoGroup` for $\varphi$. For every $t:\varphi.A$, there exists $i:\mathbb N$ such that
-
-$$
-\operatorname{addOrderOf}(t)=2^i.
-$$
-
-Proof: D45 gives $\operatorname{addOrderOf}(t)\mid\varphi.ord$, and $\varphi.ord$ is a power of $2$; apply the divisor description of prime powers.
-
-## D82. `Formalism.HC.Frame.TwoGroup.even_orderOf`
-
-Assume `TwoGroup` for $\varphi$. For $a:\varphi.MA$, if $a\ne1$, then
-
-$$
-\operatorname{Even}(\operatorname{orderOf}(a)).
-$$
-
-Proof: D80 writes $\operatorname{orderOf}(a)=2^i$. If $i=0$, then $\operatorname{orderOf}(a)=1$, so $a=1$, contradiction. Hence $i>0$, and $2^i$ is even.
-
-## D83. `Formalism.HC.Frame.TwoGroup.orderOf_le_iff`
-
-Assume `TwoGroup` for $\varphi$. For $a:\varphi.MA$ and $j:\mathbb N$,
-
-$$
-\operatorname{orderOf}(a)\le 2^j
-\iff
-a^{2^j}=1.
-$$
-
-Proof: D80 writes $\operatorname{orderOf}(a)=2^i$. The inequality is equivalent to $2^i\mid 2^j$, which is equivalent to $a^{2^j}=1$ by the standard order-divisibility criterion; use monotonicity of powers of $2$.
-
-## D84. `Formalism.HC.Frame.TwoGroup.orderOf_GG`
-
-Assume `TwoGroup` for $\varphi$. For every $g:\varphi.GG$, there exists $i:\mathbb N$ such that
-
-$$
-\operatorname{orderOf}(g)=2^i.
-$$
-
-Proof: write $\varphi.ord=2^j$. Since $\operatorname{orderOf}(g)\mid\operatorname{Nat.card}(\varphi.GG)=4\varphi.ord=2^{j+2}$, apply the divisor description of prime powers.
-
-## D85. `Formalism.HC.Frame.TwoGroup.cc_mem_zpowers_iff`
-
-Assume `TwoGroup` for $\varphi$. For every $g:\varphi.GG$,
-
-$$
-\varphi.cc\in\operatorname{zpowers}(g)
-\iff
-g=\varphi.cc.
-$$
-
-Proof: use D79. If $\varphi.cc\in\operatorname{zpowers}(g)$, then $g_{G_0}=c_0$ and $\operatorname{orderOf}(g_{MA})$ is odd. By D80, $\operatorname{orderOf}(g_{MA})=2^i$; being odd forces $i=0$, so $\operatorname{orderOf}(g_{MA})=1$, hence $g_{MA}=1$. Therefore $g=\varphi.cc$. The reverse implication is immediate.
-
-## D86. `Formalism.HC.Frame.even_orderOf_of_hH_ne_one`
-
-For $a:\varphi.MA$, if $\varphi.hH(a)\ne1$, then
-
-$$
-\operatorname{Even}(\operatorname{orderOf}(a)).
-$$
-
-Proof: D60 and the divisor description of prime powers give $\operatorname{orderOf}(\varphi.hH(a))=2^i$. If $i=0$, then $\varphi.hH(a)=1$, contradiction; hence $i>0$. D57 says $\operatorname{orderOf}(\varphi.hH(a))\mid\operatorname{orderOf}(a)$, so $2\mid\operatorname{orderOf}(a)$.
-
-## D87. `Formalism.HC.Frame.hostOrders_of_le`
-
-Let $a:\varphi.MA$, $j:\mathbb N$, $l:\mathbb Z$, and $u$ a unit of $\mathbb Z/2^{\varphi.e+2}\mathbb Z$. Assume
-
-$$
-u\equiv l\pmod{2^{\varphi.e+2}},
-$$
-
-$\varphi.hH(a)=\mathrm{hcl}(\varphi.e,u)$, and $\operatorname{orderOf}(a)\le2^j$. Then
-
-$$
-l\equiv1\pmod{2^{\varphi.e+2-j}}
-\quad\text{or}\quad
-l\equiv-1\pmod{2^{\varphi.e+2-j}}.
-$$
-
-Proof: D57 gives $\operatorname{orderOf}(\varphi.hH(a))\le\operatorname{orderOf}(a)$, so $\operatorname{orderOf}(\varphi.hH(a))\le2^j$. Rewrite $\varphi.hH(a)=\mathrm{hcl}(\varphi.e,u)$ and apply the imported theorem `Formalism.FrobeniusOrbits.hostOrders`.
-
-## D88. `Formalism.HC.Frame.hostOrders_hH`
-
-Let $a:\varphi.MA$, $j:\mathbb N$, $l:\mathbb Z$, and $u$ a unit of $\mathbb Z/2^{\varphi.e+2}\mathbb Z$. Assume
-
-$$
-u\equiv l\pmod{2^{\varphi.e+2}}
-$$
-
-and $\varphi.hH(a)=\mathrm{hcl}(\varphi.e,u)$. Then
-
-$$
-\operatorname{orderOf}(\varphi.hH(a))\le2^j
-\iff
-\left(
-l\equiv1\pmod{2^{\varphi.e+2-j}}
-\ \lor\
-l\equiv-1\pmod{2^{\varphi.e+2-j}}
-\right).
-$$
-
-Proof: rewrite $\varphi.hH(a)=\mathrm{hcl}(\varphi.e,u)$ and apply the imported `hostOrders` theorem.
-
-## D89. `Formalism.HC.Frame.hostOrdersFrob`
-
-For every $g:\varphi.GG$, the following conjunction holds:
-
-$$
-\operatorname{orderOf}(g_{MA})\mid\operatorname{orderOf}(g),
-$$
-
-$$
-\operatorname{orderOf}(g)\mid2\cdot\operatorname{orderOf}(g_{MA}),
-$$
-
-and for every $j:\mathbb N$, $l:\mathbb Z$, and unit $u$ of $\mathbb Z/2^{\varphi.e+2}\mathbb Z$, if
-
-$$
-u\equiv l\pmod{2^{\varphi.e+2}},
-$$
-
-$\varphi.hH(g_{MA})=\mathrm{hcl}(\varphi.e,u)$, and $\operatorname{orderOf}(g)\le2^j$, then
-
-$$
-l\equiv1\pmod{2^{\varphi.e+2-j}}
-\quad\text{or}\quad
-l\equiv-1\pmod{2^{\varphi.e+2-j}}.
-$$
-
-Proof: D78 gives $\operatorname{orderOf}(g_{G_0})\mid2$. The product order formula says $\operatorname{orderOf}(g)=\operatorname{lcm}(\operatorname{orderOf}(g_{G_0}),\operatorname{orderOf}(g_{MA}))$. Hence $\operatorname{orderOf}(g_{MA})\mid\operatorname{orderOf}(g)$, and $\operatorname{orderOf}(g)\mid2\cdot\operatorname{orderOf}(g_{MA})$. For the last statement, use $\operatorname{orderOf}(g_{MA})\mid\operatorname{orderOf}(g)$, then D87 applied to $g_{MA}$.
-
-## D90. `Formalism.HC.Frame.hostPartner`
-
-Let $\tau:\varphi.GG$ with $\tau\in\varphi.\mathrm{Psi}$. Then the map
-
-$$
-g\longmapsto \varphi.cc\cdot g\cdot\tau
-$$
-
-is a bijection from the complement of $\varphi.\mathrm{Psi}$ in $\varphi.GG$ onto $\varphi.\mathrm{Psi}$.
-Proof: an auxiliary fact says $\varphi.cc\cdot g\in\varphi.\mathrm{Psi}$ if and only if $g\notin\varphi.\mathrm{Psi}$. Since $\tau\in\varphi.\mathrm{Psi}$, multiplying by $\tau$ preserves $\varphi.\mathrm{Psi}$. Injectivity follows by cancellation. For surjectivity, given $y\in\varphi.\mathrm{Psi}$, take $\varphi.cc\cdot y\cdot\tau^{-1}$; the auxiliary fact shows it lies outside $\varphi.\mathrm{Psi}$, and direct computation sends it to $y$.
-
-## D91. `Formalism.HC.Frame.twHom`
-
-For a multiplicative character $\chi:\varphi.GG\to\mathbb C^\times$, the definition assigns a monoid homomorphism
-
-$$
-\varphi.\mathrm{twHom}(\chi):\varphi.GG\to\mathbb C
-$$
-
-given on $g$ by
-
-$$
-g\longmapsto (\varphi.chC(g):\mathbb C)\cdot \overline{\chi(g)},
-$$
-
-where $\overline{\chi(g)}$ is the complex conjugate of $\chi(g)$ viewed as a complex number. Equivalently, it is the pointwise product of the complex coercion of $\varphi.chC$ with the conjugate character of $\chi$.
-
-## D92. `Formalism.HC.Frame.twHom_eq_one_iff`
-
-For every $\chi:\varphi.GG\to\mathbb C^\times$,
-
-$$
-\varphi.\mathrm{twHom}(\chi)=1
-\iff
-\chi=\varphi.chC.
-$$
-
-Proof: if $\varphi.\mathrm{twHom}(\chi)=1$, evaluate at an arbitrary $g$. Then $\varphi.chC(g)\cdot\overline{\chi(g)}=1$. Since $\varphi.chC(g)$ is a real unit $\pm1$, it is fixed by conjugation, and conjugation gives $\chi(g)=\varphi.chC(g)$; hence the characters are equal. Conversely, if $\chi=\varphi.chC$, then $\varphi.chC(g)\cdot\overline{\varphi.chC(g)}=1$ because $\varphi.chC(g)=\pm1$.
-
-## D93. `Formalism.HC.Frame.chC_ne_one`
-
-$$
-\varphi.chC\ne1.
-$$
-
-Proof: evaluate at $\varphi.iod$; the value of `chC` is $-1$ in $\mathbb C$, not $1$.
-
-## D94. `Formalism.HC.Frame.hostCharSum`
-
-The following two statements hold.
-
-First, for every $\chi:\varphi.GG\to\mathbb C^\times$,
-
-$$
-\sum_{\substack{g\in\varphi.GG\\ g\notin\varphi.\mathrm{Psi}}}
-\overline{\chi(g)}
+l\equiv \pm1\pmod{2^{e+2-j}}.
+\]
+This is the same external Frobenius-orbit order criterion applied directly to \(h_H(v)\).
+
+<!-- lean: Formalism.HC.Frame.hostOrdersFrob -->
+**Lemma (Order relations for Frobenius-type elements).** For every \(g\in G\),
+\[
+\operatorname{order}(g_M)\mid \operatorname{order}(g),
+\qquad
+\operatorname{order}(g)\mid 2\,\operatorname{order}(g_M).
+\]
+Moreover, if \(u\equiv l\pmod{2^{e+2}}\), \(h_H(g_M)=hcl(e,u)\), and \(\operatorname{order}(g)\le 2^j\), then
+\[
+l\equiv \pm1\pmod{2^{e+2-j}}.
+\]
+The order of \(g=(g_0,g_M)\) is \(\operatorname{lcm}(\operatorname{order}(g_0),\operatorname{order}(g_M))\), and \(\operatorname{order}(g_0)\mid2\). The last assertion follows from \(\operatorname{order}(g_M)\mid \operatorname{order}(g)\le 2^j\) and the previous criterion.
+
+<!-- lean: Formalism.HC.Frame.hostPartner -->
+**Lemma (Pairing the complement of \(\Psi\) with \(\Psi\)).** For every \(\tau\in\Psi\), the map
+\[
+g\longmapsto cc\,g\,\tau
+\]
+is a bijection from \(G\setminus\Psi\) onto \(\Psi\).
+
+Multiplication by \(cc\) flips the sign coordinate \(d\), so it sends the complement of \(\Psi\) into \(\Psi\). The inverse is \(y\mapsto cc\,y\,\tau^{-1}\), using \(cc^2=1\).
+
+<!-- lean: Formalism.HC.Frame.twHom -->
+**Definition (Twisted character).** For a character \(\chi:G\to\mathbb C^\times\), define
+\[
+tw(\chi)(g)=ch_C(g)\,\overline{\chi(g)},
+\]
+where \(ch_C(g)\) is viewed in \(\mathbb C\). This is a monoid homomorphism \(G\to\mathbb C\) under multiplication.
+
+<!-- lean: Formalism.HC.Frame.twHom_eq_one_iff -->
+**Lemma (Trivial twisted character).** For every character \(\chi:G\to\mathbb C^\times\),
+\[
+tw(\chi)=1 \iff \chi=ch_C.
+\]
+The values of \(ch_C\) lie in \(\{\pm1\}\), hence are real, and the identity \(ch_C(g)\overline{\chi(g)}=1\) for all \(g\) forces \(\chi(g)=ch_C(g)\).
+
+<!-- lean: Formalism.HC.Frame.chC_ne_one -->
+**Lemma (The complex sign character is nontrivial).** One has \(ch_C\ne1\).
+
+At \(iod\), \(ch_C(iod)=-1\).
+
+<!-- lean: Formalism.HC.Frame.hostCharSum -->
+**Theorem (Character sum over the complement of \(\Psi\)).** For every character \(\chi:G\to\mathbb C^\times\),
+\[
+\sum_{g\in G\setminus\Psi}\overline{\chi(g)}
 =
 \begin{cases}
-2\varphi.ord, & \chi=1,\\
--2\varphi.ord, & \chi=\varphi.chC,\\
-0, & \text{otherwise},
+2\,\mathrm{ord}, & \chi=1,\\
+-2\,\mathrm{ord}, & \chi=ch_C,\\
+0, & \text{otherwise}.
 \end{cases}
-$$
-
-with the right-hand side regarded in $\mathbb C$.
-
-Second, for every $g=((q,d),a):\varphi.GG$,
-
-$$
-4\cdot \mathbf 1_{q=1,\ d=-1}
+\]
+Moreover, for every \(g=(q,d,v)\in G\),
+\[
+4\cdot \mathbf{1}_{g_0=(1,-1)}
 =
-(1-d_{\mathbb Z})(1+q_{\mathbb Z}),
-$$
+(1-ch_D(g))(1+ch_Q(g)),
+\]
+where the right-hand side is computed in \(\mathbb Z\).
 
-where $q_{\mathbb Z}$ and $d_{\mathbb Z}$ are the integer representatives of the units $q,d$, and $\mathbf 1$ is the integer indicator of the condition $q=1$ and $d=-1$.
+For the first formula, let \(f(g)=\overline{\chi(g)}\). Split the sum over \(G\) into \(\Psi\) and its complement. The full sum \(\sum_G f(g)\) is \(4\,\mathrm{ord}\) when \(\chi=1\) and \(0\) otherwise. The twisted sum \(\sum_G ch_C(g)f(g)=\sum_G tw(\chi)(g)\) is \(4\,\mathrm{ord}\) when \(\chi=ch_C\) and \(0\) otherwise. Solving the resulting two linear equations for the complement sum gives the stated values. The second identity is a direct check of the four possible pairs \((q,d)\in\{\pm1\}^2\).
 
-Proof: for the first part, set $f(g)=\overline{\chi(g)}$. Split the full sum of $f$ into the sum over $\varphi.\mathrm{Psi}$ and its complement. Compare the sum over $\varphi.\mathrm{Psi}$ with minus the sum over the complement: the difference is the sum of $\varphi.\mathrm{twHom}(\chi)$, because `chC` is $1$ on $\varphi.\mathrm{Psi}$ and $-1$ outside. The total sums of $f$ and of $\varphi.\mathrm{twHom}(\chi)$ are given by the standard sum-of-characters formula: they are $4\varphi.ord$ at the trivial character and at $\varphi.chC$ respectively, and $0$ otherwise. Solving the two linear equations gives the displayed complement sum. For the second part, split into the four possible sign choices for $q$ and $d$, and simplify.
+<!-- lean: Formalism.HC.Frame.pow_mul_mem_Psi_iff -->
+**Lemma (Parity criterion for membership in \(\Psi\)).** If \(g\notin\Psi\), \(\tau\in\Psi\), and \(i\in\mathbb N\), then
+\[
+g^i\tau\in\Psi \iff i\ \text{is even}.
+\]
+Since \(g\notin\Psi\), its sign coordinate is \(-1\); since \(\tau\in\Psi\), its sign coordinate is \(1\). The sign coordinate of \(g^i\tau\) is \((-1)^i\).
 
-## D95. `Formalism.HC.Frame.pow_mul_mem_Psi_iff`
+<!-- lean: Formalism.HC.Frame.orderOf_of_fst_eq_conjugation -->
+**Lemma (Order when the first coordinate is \(c_0\)).** If \(g_0=c_0\), then
+\[
+\operatorname{order}(g)=\operatorname{lcm}\bigl(2,\operatorname{order}(g_M)\bigr).
+\]
+The order of \(c_0\) in \(G_0\) is \(2\), and the order of a product is the least common multiple of the component orders.
 
-Let $g:\varphi.GG$ with $g\notin\varphi.\mathrm{Psi}$, let $\tau:\varphi.GG$ with $\tau\in\varphi.\mathrm{Psi}$, and let $i:\mathbb N$. Then
+<!-- lean: Formalism.HC.Frame.hostOrbits' -->
+**Lemma (Orbit parity and order in the two distinguished cases).** If \(g_0=c_0\) or \(g_0=(1,-1)\), then for every \(\tau\in\Psi\) and \(i\in\mathbb N\),
+\[
+g^i\tau\in\Psi \iff i\ \text{is even}.
+\]
+If additionally \(g_0=c_0\) and \(\operatorname{order}(g_M)\) is even, then
+\[
+\operatorname{order}(g)=\operatorname{order}(g_M).
+\]
 
-$$
-g^i\tau\in\varphi.\mathrm{Psi}
+<!-- lean: Formalism.HC.Frame.hostOrbits -->
+**Lemma (Orbit parity and order in a two-group frame).** Assume \(\mathrm{ord}=2^j\) for some \(j\). If \(g_0=c_0\) or \(g_0=(1,-1)\), then for every \(\tau\in\Psi\) and \(i\in\mathbb N\),
+\[
+g^i\tau\in\Psi \iff i\ \text{is even}.
+\]
+If \(g_0=c_0\) and \(g_M\ne1\), then \(\operatorname{order}(g_M)\) is even and
+\[
+\operatorname{order}(g)=\operatorname{order}(g_M).
+\]
+The evenness follows from the two-group hypothesis; then the lcm formula simplifies.
+
+<!-- lean: Formalism.HC.Frame.hostOrbitsPlaces -->
+**Lemma (Places along the distinguished orbits).** If \(g_0=c_0\) or \(g_0=(1,-1)\), then for every \(\tau\in\Psi\) and \(i\in\mathbb N\),
+\[
+(\operatorname{placeOf}(g^i\tau))_M=g_M^i\tau_M.
+\]
+If \(g_0=c_0\), then
+\[
+(\operatorname{placeOf}(g^i\tau))_0=\tau_0.
+\]
+If \(g_0=(1,-1)\), then
+\[
+(\operatorname{placeOf}(g^i\tau))_0=
+\bigl(1\text{ if }i\text{ is even, otherwise }(-1,1)\bigr)\tau_0.
+\]
+The \(M\)-coordinate is preserved by \(\operatorname{placeOf}\). The \(G_0\)-coordinate is computed by checking whether \(g^i\tau\) lies in \(\Psi\), which depends on the parity of \(i\).
+
+<!-- lean: Formalism.HC.Frame.hostOrbitCount -->
+**Lemma (Orbit size when the first coordinate is \(c_0\)).** If \(g_0=c_0\) and \(\tau\in\Psi\), then
+\[
+\left|\{\operatorname{placeOf}(g^i\tau):i\in\mathbb N\}\right|
+=
+\operatorname{order}(g_M).
+\]
+Along this orbit, the \(M\)-coordinate is \(g_M^i\tau_M\). The powers \(g_M^i\) have exactly \(\operatorname{order}(g_M)\) distinct values.
+
+<!-- lean: Formalism.HC.Frame.orbEmb -->
+**Definition (Orbit embedding).** For \(\tau\in G\), define
+\[
+\operatorname{orbEmb}_\tau(\varepsilon,v)
+=
+\bigl((\text{if }\varepsilon=1\text{ then }1\text{ else }(-1,1))\tau_0,\; v\tau_M\bigr),
+\]
+where \(\varepsilon\in\mathbb Z^\times\) and \(v\in M\).
+
+<!-- lean: Formalism.HC.Frame.orbEmb_injective -->
+**Lemma (The orbit embedding is injective).** For every \(\tau\in G\), the map \(\operatorname{orbEmb}_\tau:\mathbb Z^\times\times M\to G\) is injective.
+
+The first coordinate distinguishes the sign \(\varepsilon\), and the second coordinate can be cancelled by multiplication by \(\tau_M\).
+
+<!-- lean: Formalism.HC.Frame.hostOrbitCountSg -->
+**Lemma (Orbit size when the first coordinate is \((1,-1)\)).** If \(g_0=(1,-1)\) and \(\tau\in\Psi\), then
+\[
+\operatorname{order}(g)=\operatorname{lcm}\bigl(2,\operatorname{order}(g_M)\bigr),
+\]
+and
+\[
+\left|\{\operatorname{placeOf}(g^i\tau):i\in\mathbb N\}\right|
+=
+\operatorname{order}(g).
+\]
+The orbit map factors through the injective orbit embedding \(\operatorname{orbEmb}_\tau\) applied to the powers of \((-1,g_M)\). The order of \((-1,g_M)\) is \(\operatorname{lcm}(2,\operatorname{order}(g_M))\).
+
+<!-- lean: Formalism.HC.Frame.InTranslate -->
+**Definition (Translate membership).** For a finite set \(T\subseteq\mathbb N\) and \(u_0,x\in A\), define
+\[
+\operatorname{InTranslate}(T,u_0,x)
 \iff
-\operatorname{Even}(i).
-$$
+\exists s\in T,\ x=\operatorname{dig}(s)+u_0.
+\]
 
-Proof: membership in $\varphi.\mathrm{Psi}$ is the condition that the second $\mathbb Z^\times$-coordinate is $1$. Since $g\notin\varphi.\mathrm{Psi}$, that coordinate of $g$ is $-1$; since $\tau\in\varphi.\mathrm{Psi}$, that coordinate of $\tau$ is $1$. Thus the coordinate of $g^i\tau$ is $(-1)^i$, which equals $1$ exactly when $i$ is even.
+<!-- lean: Formalism.HC.Frame.dig_eq_zsmul -->
+**Lemma (Digits as integer multiples).** For every \(s\in\mathbb N\),
+\[
+\operatorname{dig}(s)=(s:\mathbb Z)\cdot a_0.
+\]
 
-## D96. `Formalism.HC.Frame.orderOf_of_fst_eq_conjugation`
+<!-- lean: Formalism.HC.Frame.thick_key -->
+**Theorem (No three thick translates).** Let \(T\subseteq\mathbb N\) be finite and \(L\in\mathbb N\). Assume
+\[
+\forall s\in T,\quad 4Ls<n_0,
+\]
+and assume \(T\) is \(L\)-relation-free: for any three distinct \(s_1,s_2,s_3\in T\) and any nonzero integers \(i,j\) with \(|i|,|j|\le L\) and \(i\ne j\),
+\[
+j(s_2-s_1)\ne i(s_3-s_1).
+\]
+Let \(u_0,t,x\in A\) with
+\[
+4L<\operatorname{addOrder}(x).
+\]
+If \(i_0,\alpha,\beta,\gamma\in\mathbb Z\) satisfy \(\alpha,\gamma\in[i_0,i_0+L)\), \(\alpha<\beta<\gamma\), and
+\[
+\operatorname{InTranslate}(T,u_0,t+\alpha x),\qquad
+\operatorname{InTranslate}(T,u_0,t+\beta x),\qquad
+\operatorname{InTranslate}(T,u_0,t+\gamma x),
+\]
+then a contradiction follows.
 
-For $g:\varphi.GG$, if $g_{G_0}=c_0$, then
+Choose \(s_1,s_2,s_3\in T\) with
+\[
+t+\alpha x=\operatorname{dig}(s_1)+u_0,\quad
+t+\beta x=\operatorname{dig}(s_2)+u_0,\quad
+t+\gamma x=\operatorname{dig}(s_3)+u_0.
+\]
+Subtracting the equations gives
+\[
+(\beta-\alpha)x=(s_2-s_1)a_0,
+\qquad
+(\gamma-\alpha)x=(s_3-s_1)a_0.
+\]
+If two of the \(s_r\) coincide, a small nonzero multiple of \(x\) would vanish, contradicting \(4L<\operatorname{addOrder}(x)\). Otherwise, eliminating \(x\) yields
+\[
+\bigl((\gamma-\alpha)(s_2-s_1)-(\beta-\alpha)(s_3-s_1)\bigr)a_0=0.
+\]
+By the integer-multiple criterion for \(a_0\), the integer coefficient is divisible by \(n_0\). The bounds \(4Ls<n_0\) for \(s\in T\) and \(\gamma-\alpha,\beta-\alpha\le L\) make the absolute value of this coefficient strictly less than \(n_0\), so it must be zero. This gives the forbidden relation
+\[
+(\gamma-\alpha)(s_2-s_1)=(\beta-\alpha)(s_3-s_1),
+\]
+contradicting the \(L\)-relation-free hypothesis.
 
-$$
-\operatorname{orderOf}(g)=\operatorname{lcm}\bigl(2,\operatorname{orderOf}(g_{MA})\bigr).
-$$
+<!-- lean: Formalism.HC.Frame.thick_part_one -->
+**Theorem (At most two thick translates in a short interval).** Under the hypotheses
+\[
+\forall s\in T,\quad 4Ls<n_0,
+\]
+and the \(L\)-relation-free condition on \(T\), let \(u_0,t,x\in A\) satisfy \(4L<\operatorname{addOrder}(x)\). For every \(i_0\in\mathbb Z\), the set
+\[
+\{i\in[i_0,i_0+L):\operatorname{InTranslate}(T,u_0,t+i x)\}
+\]
+has cardinality at most \(2\).
 
-Proof: first show $\operatorname{orderOf}(c_0)=2$ in $G_0$, using $c_0^2=1$ and $c_0\ne1$. Then use the product order formula for $G_0\times\varphi.MA$.
+If three such indices existed, order them as \(\alpha<\beta<\gamma\) and apply the no-three-thick-translates theorem.
 
-## D97. `Formalism.HC.Frame.hostOrbits'`
+<!-- lean: Formalism.HC.Frame.thick_part_two -->
+**Theorem (At most one thick translate on a short line).** Assume
+\[
+\forall s\in T,\quad 4Ls<n_0.
+\]
+Let \(u_0,t,x\in A\) and suppose
+\[
+\operatorname{addOrder}(h(x))\le 4L.
+\]
+Then the set
+\[
+\{y\in A:\ \exists i\in\mathbb Z,\ y=t+i x,\ \operatorname{InTranslate}(T,u_0,y)\}
+\]
+has cardinality at most \(1\).
 
-Let $g:\varphi.GG$ and assume
+If two points \(t+i_1x\) and \(t+i_2x\) lie in the translate set, choose \(s_1,s_2\in T\) with
+\[
+t+i_1x=\operatorname{dig}(s_1)+u_0,\qquad
+t+i_2x=\operatorname{dig}(s_2)+u_0.
+\]
+Subtracting gives
+\[
+(i_2-i_1)x=(s_2-s_1)a_0.
+\]
+Let \(k=\operatorname{addOrder}(h(x))\). Multiplying this equation by \(k\) and applying \(h\) yields
+\[
+h\bigl(k(s_2-s_1)a_0\bigr)=k(i_2-i_1)h(x)=0.
+\]
+The element \(k(s_2-s_1)a_0\) lies in \(A_0\), so the kernel-triviality lemma for \(h\) on \(A_0\) gives
+\[
+k(s_2-s_1)a_0=0.
+\]
+By the integer-multiple criterion for \(a_0\), one obtains \(n_0\mid k(s_2-s_1)\). The inequalities \(4Ls<n_0\) for \(s\in T\) and \(k\le 4L\) give \(|k(s_2-s_1)|<n_0\), so \(s_1=s_2\). Hence the two points \(t+i_1x\) and \(t+i_2x\) are equal.
 
-$$
-g_{G_0}=c_0
-\quad\text{or}\quad
-g_{G_0}=(1,-1).
-$$
-
-Then:
-1. for every $\tau\in\varphi.\mathrm{Psi}$ and every $i:\mathbb N$,
-
-$$
-g^i\tau\in\varphi.\mathrm{Psi}
-\iff
-\operatorname{Even}(i);
-$$
-
-2. if $g_{G_0}=c_0$ and $\operatorname{Even}(\operatorname{orderOf}(g_{MA}))$, then
-
-$$
-\operatorname{orderOf}(g)=\operatorname{orderOf}(g_{MA}).
-$$
-
-Proof: the first part is D95, since the assumed form of $g_{G_0}$ implies $g\notin\varphi.\mathrm{Psi}$. For the second part, D96 gives $\operatorname{orderOf}(g)=\operatorname{lcm}(2,\operatorname{orderOf}(g_{MA}))$; if $\operatorname{orderOf}(g_{MA})$ is even, this lcm equals $\operatorname{orderOf}(g_{MA})$.
-
-## D98. `Formalism.HC.Frame.hostOrbits`
-
-Assume `TwoGroup` for $\varphi$. Let $g:\varphi.GG$ and assume
-
-$$
-g_{G_0}=c_0
-\quad\text{or}\quad
-g_{G_0}=(1,-1).
-$$
-
-Then:
-1. for every $\tau\in\varphi.\mathrm{Psi}$ and every $i:\mathbb N$,
-
-$$
-g^i\tau\in\varphi.\mathrm{Psi}
-\iff
-\operatorname{Even}(i);
-$$
-
-2. if $g_{G_0}=c_0$ and $g_{MA}\ne1$, then
-
-$$
-\operatorname{Even}(\operatorname{orderOf}(g_{MA}))
-\quad\text{and}\quad
-\operatorname{orderOf}(g)=\operatorname{orderOf}(g_{MA}).
-$$
-
-Proof: the first part is again D95. For the second, D82 (the two-group property) gives evenness of $\operatorname{orderOf}(g_{MA})$ from $g_{MA}\ne1$; then apply D97.
-
-## D99. `Formalism.HC.Frame.hostOrbitsPlaces`
-
-Let $g:\varphi.GG$ and assume
-
-$$
-g_{G_0}=c_0
-\quad\text{or}\quad
-g_{G_0}=(1,-1).
-$$
-
-Let $\tau\in\varphi.\mathrm{Psi}$ and $i:\mathbb N$. Then:
-
-$$
-\bigl(\varphi.placeOf(g^i\tau)\bigr)_{MA}=g_{MA}^i\tau_{MA},
-$$
-
-if $g_{G_0}=c_0$ then
-
-$$
-\bigl(\varphi.placeOf(g^i\tau)\bigr)_{G_0}=\tau_{G_0},
-$$
-
-and if $g_{G_0}=(1,-1)$ then
-
-$$
-\bigl(\varphi.placeOf(g^i\tau)\bigr)_{G_0}
-=
-\bigl(\text{if }\operatorname{Even}(i)\text{ then }1\text{ else }\varphi.sg_{G_0}\bigr)\cdot\tau_{G_0}.
-$$
-
-Proof: the $\varphi.MA$-coordinate formula is D39. For the $G_0$-coordinate formulas, use D95 to decide whether $g^i\tau\in\varphi.\mathrm{Psi}$. If it is in $\varphi.\mathrm{Psi}$, then `placeOf` is the identity; if not, `placeOf` multiplies by $\varphi.cc$. Then compute the sign using the parity of $i$, with the auxiliary fact that powers of $c_0$ and of $(1,-1)$ alternate between the identity and the element itself.
-
-## D100. `Formalism.HC.Frame.hostOrbitCount`
-
-Let $g:\varphi.GG$ with $g_{G_0}=c_0$, and let $\tau\in\varphi.\mathrm{Psi}$. Then
-
-$$
-\operatorname{ncard}\{\varphi.placeOf(g^i\tau)\mid i:\mathbb N\}
-=
-\operatorname{orderOf}(g_{MA}).
-$$
-
-Proof: by D99, in the case $g_{G_0}=c_0$ the point $\varphi.placeOf(g^i\tau)$ is $(\tau_{G_0},g_{MA}^i\tau_{MA})$. Thus the range is the image under the injective map $y\mapsto(\tau_{G_0},y\tau_{MA})$ of the range of $i\mapsto g_{MA}^i$. The cardinality of the latter range is $\operatorname{orderOf}(g_{MA})$.
-
-## D101. `Formalism.HC.Frame.orbEmb`
-
-For $\tau:\varphi.GG$ and $x=(s,a)$ with $s:\mathbb Z^\times$ and $a:\varphi.MA$, the definition is
-
-$$
-\varphi.orbEmb(\tau)(x)
-=
-\bigl((\text{if }s=1\text{ then }(1,1)\text{ else }(-1,1))\cdot\tau_{G_0},
-\ a\cdot\tau_{MA}\bigr),
-$$
-
-an element of $\varphi.GG$.
-
-## D102. `Formalism.HC.Frame.orbEmb_injective`
-
-For every $\tau:\varphi.GG$, the map $\varphi.orbEmb(\tau)$ is injective.
-Proof: if two values agree, comparing $\varphi.MA$-coordinates gives equality of the $a$-parts. Comparing $G_0$-coordinates and cancelling $\tau_{G_0}$ gives
-
-$$
-(\text{if }s=1\text{ then }(1,1)\text{ else }(-1,1))
-=
-(\text{if }s'=1\text{ then }(1,1)\text{ else }(-1,1)).
-$$
-
-Since $s,s'\in\mathbb Z^\times$ are each $1$ or $-1$, and $(-1,1)\ne(1,1)$, this forces $s=s'$.
-
-## D103. `Formalism.HC.Frame.hostOrbitCountSg`
-
-Let $g:\varphi.GG$ with $g_{G_0}=(1,-1)$, and let $\tau\in\varphi.\mathrm{Psi}$. Then
-
-$$
-\operatorname{orderOf}(g)
-=
-\operatorname{lcm}\bigl(2,\operatorname{orderOf}(g_{MA})\bigr)
-$$
-
+<!-- lean: Formalism.HC.Frame.hostThickOrbit -->
+**Theorem (Thick-orbit bounds).** Under the hypotheses
+\[
+\forall s\in T,\quad 4Ls<n_0
+\]
+and the \(L\)-relation-free condition on \(T\), for all \(u_0,t,x\in A\):
+\[
+4L<\operatorname{addOrder}(x)
+\Longrightarrow
+\forall i_0\in\mathbb Z,\ 
+\left|\{i\in[i_0,i_0+L):\operatorname{InTranslate}(T,u_0,t+i x)\}\right|\le 2,
+\]
 and
+\[
+\operatorname{addOrder}(x)\le 4L
+\Longrightarrow
+\left|\{y:\exists i\in\mathbb Z,\ y=t+i x,\ \operatorname{InTranslate}(T,u_0,y)\}\right|\le 1.
+\]
+The first assertion is the short-interval theorem. For the second, \(\operatorname{addOrder}(h(x))\mid \operatorname{addOrder}(x)\le 4L\), so the short-line theorem applies.
 
-$$
-\operatorname{ncard}\{\varphi.placeOf(g^i\tau)\mid i:\mathbb N\}
-=
-\operatorname{orderOf}(g).
-$$
-
-Proof: the $G_0$-coordinate of $g$ is $(1,-1)$, whose order in $G_0$ is $2$; the product order formula gives the displayed lcm. For the orbit count, D99 identifies $\varphi.placeOf(g^i\tau)$ with $\varphi.orbEmb(\tau)(((-1),g_{MA})^i)$. By D102, `orbEmb` is injective, so the cardinality equals the order of $((-1),g_{MA})$, which is $\operatorname{lcm}(\operatorname{orderOf}(-1),\operatorname{orderOf}(g_{MA}))=\operatorname{lcm}(2,\operatorname{orderOf}(g_{MA}))$. This equals $\operatorname{orderOf}(g)$ by the first part.
-
-## D104. `Formalism.HC.Frame.InTranslate`
-
-For $T:\operatorname{Finset}\mathbb N$ and $u_0,x:\varphi.A$, the predicate $\varphi.\mathrm{InTranslate}(T,u_0,x)$ is defined by
-
-$$
-\exists s\in T,\quad x=\varphi.dig(s)+u_0.
-$$
-
-## D105. `Formalism.HC.Frame.dig_eq_zsmul`
-
-For every $s:\mathbb N$,
-
-$$
-\varphi.dig(s)=(s:\mathbb Z)\bullet\varphi.a0.
-$$
-
-Proof: this is the symmetry of the natural-cast scalar action.
-
-## D106. `Formalism.HC.Frame.thick_key`
-
-Let $L:\mathbb N$, $T:\operatorname{Finset}\mathbb N$, and assume
-
-$$
-\forall s\in T,\quad 4Ls<\varphi.n0
-$$
-
-and $\mathrm{NoRel}(T,L)$. Let $u_0,t,x:\varphi.A$, assume
-
-$$
-4L<\operatorname{addOrderOf}(x),
-$$
-
-let $i_0,a,b,c:\mathbb Z$, and assume
-
-$$
-a\in[i_0,i_0+L),\quad c\in[i_0,i_0+L),\quad a<b,\quad b<c,
-$$
-
+<!-- lean: Formalism.HC.Frame.hostThickOrbitH -->
+**Theorem (Thick-orbit bounds using the projected order).** Under the hypotheses
+\[
+\forall s\in T,\quad 4Ls<n_0
+\]
+and the \(L\)-relation-free condition on \(T\), for all \(u_0,t,x\in A\):
+\[
+4L<\operatorname{addOrder}(h(x))
+\Longrightarrow
+\forall i_0\in\mathbb Z,\ 
+\left|\{i\in[i_0,i_0+L):\operatorname{InTranslate}(T,u_0,t+i x)\}\right|\le 2,
+\]
 and
-
-$$
-\varphi.\mathrm{InTranslate}(T,u_0,t+a\bullet x),
-$$
-
-$$
-\varphi.\mathrm{InTranslate}(T,u_0,t+b\bullet x),
-$$
-
-$$
-\varphi.\mathrm{InTranslate}(T,u_0,t+c\bullet x).
-$$
-
-Then a contradiction follows.
-Proof: choose $s_1,s_2,s_3\in T$ witnessing the three translate statements. Subtracting pairs of equations gives
-
-$$
-(b-a)\bullet x=(s_2-s_1)\bullet a0,\quad
-(c-a)\bullet x=(s_3-s_1)\bullet a0,\quad
-(c-b)\bullet x=(s_3-s_2)\bullet a0.
-$$
-
-If two of the $s_i$ are equal, then a nonzero small multiple of $x$ is zero, contradicting $\operatorname{addOrderOf}(x)>4L$. Hence $s_1,s_2,s_3$ are distinct. Combining the equations gives a relation
-
-$$
-\bigl((c-a)(s_2-s_1)-(b-a)(s_3-s_1)\bigr)\bullet a0=0.
-$$
-
-By D77, $\varphi.n0$ divides the integer coefficient. The bounds from the hypothesis on $T$ and from the interval give that the absolute value of that coefficient is strictly less than $\varphi.n0$; hence the coefficient is zero. This contradicts $\mathrm{NoRel}(T,L)$.
-
-## D107. `Formalism.HC.Frame.thick_part_one`
-
-Let $L:\mathbb N$, $T:\operatorname{Finset}\mathbb N$, and assume
-
-$$
-\forall s\in T,\quad 4Ls<\varphi.n0
-$$
-
-and $\mathrm{NoRel}(T,L)$. Let $u_0,t,x:\varphi.A$, assume $4L<\operatorname{addOrderOf}(x)$, and let $i_0:\mathbb Z$. Then
-
-$$
-\left|
-\left\{\,i\in[i_0,i_0+L)
-\ \middle|\
-\varphi.\mathrm{InTranslate}(T,u_0,t+i\bullet x)
-\,\right\}
-\right|
-\le2.
-$$
-
-Proof: suppose the displayed set has at least three elements. Then the finite-set three-element lemma gives three distinct indices $p,q,r$ in the interval satisfying the translate condition. Ordering them as $a<b<c$, D106 gives a contradiction.
-
-## D108. `Formalism.HC.Frame.thick_part_two`
-
-Let $L:\mathbb N$, $T:\operatorname{Finset}\mathbb N$, and assume
-
-$$
-\forall s\in T,\quad 4Ls<\varphi.n0.
-$$
-
-Let $u_0,t,x:\varphi.A$, assume
-
-$$
-\operatorname{addOrderOf}(\varphi.h(x))\le4L.
-$$
-
-Then
-
-$$
-\operatorname{ncard}
-\left\{
-y:\varphi.A
-\ \middle|\
-(\exists i:\mathbb Z,\ y=t+i\bullet x)
-\ \land\
-\varphi.\mathrm{InTranslate}(T,u_0,y)
-\right\}
-\le1.
-$$
-
-Proof: take two such points $t+i\bullet x$ and $t+j\bullet x$, with witnesses $s_1,s_2\in T$. Subtracting the two translate equations gives
-
-$$
-(j-i)\bullet x=(s_2-s_1)\bullet a0.
-$$
-
-Let $m=\operatorname{addOrderOf}(\varphi.h(x))$. Applying the projection $h$ and multiplying by $m$ shows that $m\bullet((s_2-s_1)\bullet a0)=0$; D54 then gives $\varphi.n0\mid m(s_2-s_1)$. The bounds $4Ls_i<\varphi.n0$ and $m\le4L$ show $|m(s_2-s_1)|<\varphi.n0$, so $s_1=s_2$, and hence the two points are equal.
-
-## D109. `Formalism.HC.Frame.hostThickOrbit`
-
-Let $L:\mathbb N$, $T:\operatorname{Finset}\mathbb N$, and assume
-
-$$
-\forall s\in T,\quad 4Ls<\varphi.n0
-$$
-
-and $\mathrm{NoRel}(T,L)$. For all $u_0,t,x:\varphi.A$, the following conjunction holds:
-
-$$
-4L<\operatorname{addOrderOf}(x)
-\Rightarrow
-\forall i_0:\mathbb Z,\ 
-\left|
-\left\{\,i\in[i_0,i_0+L)
-\ \middle|\
-\varphi.\mathrm{InTranslate}(T,u_0,t+i\bullet x)
-\,\right\}
-\right|\le2,
-$$
-
-and
-
-$$
-\operatorname{addOrderOf}(x)\le4L
-\Rightarrow
-\operatorname{ncard}
-\left\{
-y:\varphi.A
-\ \middle|\
-(\exists i:\mathbb Z,\ y=t+i\bullet x)
-\land
-\varphi.\mathrm{InTranslate}(T,u_0,y)
-\right\}
-\le1.
-$$
-
-Proof: the first implication is D107. For the second, D56 gives $\operatorname{addOrderOf}(\varphi.h(x))\mid\operatorname{addOrderOf}(x)$, so $\operatorname{addOrderOf}(\varphi.h(x))\le4L$; then apply D108.
-
-## D110. `Formalism.HC.Frame.hostThickOrbitH`
-
-Let $L:\mathbb N$, $T:\operatorname{Finset}\mathbb N$, and assume
-
-$$
-\forall s\in T,\quad 4Ls<\varphi.n0
-$$
-
-and $\mathrm{NoRel}(T,L)$. For all $u_0,t,x:\varphi.A$, the following conjunction holds:
-
-$$
-4L<\operatorname{addOrderOf}(\varphi.h(x))
-\Rightarrow
-\forall i_0:\mathbb Z,\ 
-\left|
-\left\{\,i\in[i_0,i_0+L)
-\ \middle|\
-\varphi.\mathrm{InTranslate}(T,u_0,t+i\bullet x)
-\,\right\}
-\right|\le2,
-$$
-
-and
-
-$$
-\operatorname{addOrderOf}(\varphi.h(x))\le4L
-\Rightarrow
-\operatorname{ncard}
-\left\{
-y:\varphi.A
-\ \middle|\
-(\exists i:\mathbb Z,\ y=t+i\bullet x)
-\land
-\varphi.\mathrm{InTranslate}(T,u_0,y)
-\right\}
-\le1.
-$$
-
-Proof: for the first implication, D56 gives $\operatorname{addOrderOf}(\varphi.h(x))\mid\operatorname{addOrderOf}(x)$, hence $4L<\operatorname{addOrderOf}(x)$; apply D107. The second implication is exactly D108.
+\[
+\operatorname{addOrder}(h(x))\le 4L
+\Longrightarrow
+\left|\{y:\exists i\in\mathbb Z,\ y=t+i x,\ \operatorname{InTranslate}(T,u_0,y)\}\right|\le 1.
+\]
+For the first implication, \(\operatorname{addOrder}(h(x))\mid \operatorname{addOrder}(x)\), so \(4L<\operatorname{addOrder}(h(x))\) implies \(4L<\operatorname{addOrder}(x)\). The second implication is exactly the short-line theorem.

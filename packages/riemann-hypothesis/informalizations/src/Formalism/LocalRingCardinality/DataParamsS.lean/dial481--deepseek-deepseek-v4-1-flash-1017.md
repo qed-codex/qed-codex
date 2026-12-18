@@ -1,48 +1,59 @@
 ---
 module: "src/Formalism/LocalRingCardinality/DataParamsS.lean"
-declarations: ["Formalism.BasicNotions.SizeData₂.hsSq", "Formalism.BasicNotions.SizeData₂.hsDiag"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "dcd6b42cacf1048e2932843dfe57429db331d06add294d6cfa0de2dcccdeb9e9", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 2, "undecided": 0, "verified": 2, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is contained in a `noncomputable` section. It opens the namespace `Formalism.BasicNotions.SizeData₂` and introduces no local notation, variables, instances, or hypotheses of its own.
+We define two real-valued kernels on words for a fixed arithmetic datum \(D\) and a size datum \(\mathcal L\) over \(D\). Both kernels depend only on \(D\) and are independent of \(\mathcal L\): the first is a two-word squared Hilbert–Schmidt kernel, and the second is a one-word diagonal kernel obtained by projecting onto the ramified subspace, subtracting the identity, projecting again, and taking the squared Hilbert–Schmidt norm.
 
-Both declarations depend on an ambient object `D` of type `Formalism.BasicNotions.D7`; the type `Formalism.BasicNotions.D7` lies in `Type 1`. The associated type `Formalism.BasicNotions.SizeData₂ D` lies in `Type`. The word type `D.what₂.Word` is the `Word` field of the `Rows.Data` object `D.what₂`, and is a `Type`. The results are real numbers.
+Let \(D\) be an arithmetic datum, and let \(\mathcal L\) be a size datum for \(D\). Denote by \(\mathrm{Word}(D)\) the finite set of words of \(D\). For each word \(u \in \mathrm{Word}(D)\), the spectral datum of \(D\) provides:
+- a finite-dimensional complex inner-product space \(C_u\);
+- a continuous complex-linear comparison map \(P_u : C_u \to \mathfrak H\) into the ambient complex Hilbert space \(\mathfrak H\);
+- two positive real volume factors \(v_N(u)\) and \(v_H(u)\) and a positive integer dimension factor \(d_\Pi(u)\).
 
-No additional assumptions are imposed beyond being able to form `Formalism.BasicNotions.SizeData₂ D` and to choose elements of `D.what₂.Word`.
+Put
+\[
+c(u) = \frac{v_N(u)v_H(u)}{d_\Pi(u)}.
+\]
+For words \(u, u' \in \mathrm{Word}(D)\), define the normalized comparison operator
+\[
+K_D(u, u') = (c(u)c(u'))^{-1/2}\, P_u^* \circ P_{u'} : C_{u'} \to C_u,
+\]
+where \(P_u^* : \mathfrak H \to C_u\) is the Hilbert-space adjoint of \(P_u\).
 
-## D1. `Formalism.BasicNotions.SizeData₂.hsSq`
+For a finite-dimensional complex inner-product space \(X\), a complex inner-product space \(Y\), and a continuous complex-linear map \(A : X \to Y\), write
+\[
+\mathcal{HS}(A) = \Re \sum_{i=1}^{m} \langle A e_i, A e_i \rangle,
+\]
+where \((e_i)_{i=1}^{m}\) is an orthonormal basis of \(X\); this is the squared Hilbert–Schmidt norm of \(A\).
 
-This definition has the following parameters, in order:
+To define the ramified subspace for a word \(u\), recall that the column datum of \(u\) supplies a finite-dimensional complex subspace \(M_u\) of the level-\(0\) function space \(\mathrm{cls}_0(u) \to Y_0(u) \to \mathbb C\), together with a family of finite fields \(F_v\) and representations \(\rho_{T,v}\) of \(F_v^\times\) on that function space stabilizing \(M_u\), and the arithmetic datum \(D\) gives a complex-linear isomorphism \(\Phi_u : C_u \xrightarrow{\sim} M_u\). Inside the function space, let \(M_{\mathrm{ram}}(u)\) be the intersection of \(M_u\) with the kernels of the averaging operators
+\[
+N_v = \sum_{c \in F_v^\times} \rho_{T,v}(c)
+\]
+over all indices \(v\) of the column datum of \(u\). Let \(R_D(u) = \Phi_u^{-1}\bigl(M_{\mathrm{ram}}(u)\bigr) \subseteq C_u\), and let \(\Pi_D(u) : C_u \to C_u\) be the orthogonal projection of \(C_u\) onto \(R_D(u)\).
 
-1. An implicit parameter `D` of type `Formalism.BasicNotions.D7`.
-2. An explicit parameter `_L` of type `Formalism.BasicNotions.SizeData₂ D`. This parameter is not used in the definition.
-3. An explicit parameter `u` of type `D.what₂.Word`.
-4. An explicit parameter `u'` of type `D.what₂.Word`.
+<!-- lean: Formalism.BasicNotions.SizeData₂.hsSq -->
+**Definition 1 (Two-word squared Hilbert–Schmidt kernel).** For an arithmetic datum \(D\), a size datum \(\mathcal L\) for \(D\), and words \(u, u' \in \mathrm{Word}(D)\), define
+\[
+\mathrm{hsSq}_D(u, u') = \mathcal{HS}\bigl(K_D(u, u')\bigr),
+\]
+the squared Hilbert–Schmidt norm of the normalized comparison operator \(K_D(u, u') : C_{u'} \to C_u\). The parameter \(\mathcal L\) does not appear in the formula.
 
-It returns a real number. For every such `D`, `_L`, `u`, and `u'`, the value of
-`Formalism.BasicNotions.SizeData₂.hsSq _L u u'` is defined to be exactly
-`Formalism.MainNotions.S.hsSqD D u u'`.
-
-Thus the definition is a direct alias for `Formalism.MainNotions.S.hsSqD`, with the size-data parameter `_L` ignored. There is no proof component; the defining expression is the right-hand side just stated.
-
-## D2. `Formalism.BasicNotions.SizeData₂.hsDiag`
-
-This definition has the following parameters, in order:
-
-1. An implicit parameter `D` of type `Formalism.BasicNotions.D7`.
-2. An explicit parameter `_L` of type `Formalism.BasicNotions.SizeData₂ D`. This parameter is not used in the definition.
-3. An explicit parameter `u` of type `D.what₂.Word`.
-
-It returns a real number. For every such `D`, `_L`, and `u`, the value of
-`Formalism.BasicNotions.SizeData₂.hsDiag _L u` is defined to be exactly
-`Formalism.MainNotions.S.hsDiagD D u`.
-
-Thus the definition is a direct alias for `Formalism.MainNotions.S.hsDiagD`, with the size-data parameter `_L` ignored. There is no proof component; the defining expression is the right-hand side just stated.
+<!-- lean: Formalism.BasicNotions.SizeData₂.hsDiag -->
+**Definition 2 (Diagonal projected squared Hilbert–Schmidt kernel).** For an arithmetic datum \(D\), a size datum \(\mathcal L\) for \(D\), and a word \(u \in \mathrm{Word}(D)\), define
+\[
+\mathrm{hsDiag}_D(u)
+=
+\mathcal{HS}\!\left(
+\Pi_D(u) \circ \bigl(K_D(u, u) - \operatorname{id}_{C_u}\bigr) \circ \Pi_D(u)
+\right).
+\]
+Thus, starting from a vector in \(C_u\), one applies the orthogonal projection \(\Pi_D(u)\), then \(K_D(u, u) - \operatorname{id}_{C_u}\), then \(\Pi_D(u)\) once more, and finally takes the squared Hilbert–Schmidt norm. The parameter \(\mathcal L\) does not appear in the formula.

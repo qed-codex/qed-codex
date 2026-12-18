@@ -1,423 +1,435 @@
 ---
 module: "src/Formalism/LogVandermondeBounds/LogVandermondeProofs/LogRatioLowerBoundOfLogVandermondeGap.lean"
-declarations: ["Formalism.LogVandermondeBounds.StandardLattice.hasSum_inv_succ_sq", "Formalism.LogVandermondeBounds.StandardLattice.zetaR_nonneg_le_two", "Formalism.LogVandermondeBounds.StandardLattice.log_zetaR_le_one", "Formalism.LogVandermondeBounds.StandardLattice.sum_log_factorial", "Formalism.LogVandermondeBounds.StandardLattice.log_dimVN", "Formalism.LogVandermondeBounds.StandardLattice.place_bound", "Formalism.LogVandermondeBounds.StandardLattice.logRatioLowerBound_of_logVandermondeGap"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "732dbfd24626239c16ece3152251c3cfcea1ed458cce01ac0e51f7b316588e94", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 7, "undecided": 0, "verified": 7, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `Formalism.LogVandermondeBounds.StandardLattice` and opens `Finset`. There are no ambient variables, section variables, or typeclass assumptions. All numerical objects are the concrete types $\mathbb N$, $\mathbb R$, and functions $\mathbb N\to\mathbb R$; these are ordinary types, not universe-polymorphic variables. Finite sums are over `range` and `Ico`. The module itself contains only lemmas/theorems, not definitions, structures, classes, or instances, so none of its declarations is marked noncomputable. Some referenced objects such as `zetaR`, `dimVN`, and `rowPar` are noncomputable definitions, but this module only states properties about them.
+**Overview.** The main theorem is the implication from the Vandermonde place condition to the log-ratio lower-bound condition. In explicit form, for every $\varepsilon\in(0,1/52)$ and every $C_0\ge0$, the constant
+\[
+C=30+\frac{2+2C_0}{\varepsilon}
+\]
+works. The central idea is to combine a place-wise Vandermonde gap estimate with the logarithmic dimension formula, a factorial telescoping identity, elementary zeta-function bounds, and elementary exponential estimates for $x^\varepsilon$.
 
-D1. `Formalism.LogVandermondeBounds.StandardLattice.hasSum_inv_succ_sq` (theorem)
-
-Statement: The series
-
-$$
-\sum_{n=0}^{\infty}\frac{1}{((n:\mathbb R)+1)^2}
-$$
-
-has sum $\frac{\pi^2}{6}$, in the `HasSum` sense.
-
-Proof: It starts from the standard Mathlib identity for $\sum_{n\ge0}1/n^2=\pi^2/6$, called `hasSum_zeta_two`, and uses the index-shifting lemma `hasSum_nat_add_iff' 1` to shift the index by $1$. A final simplification gives the stated shifted series.
-
-D2. `Formalism.LogVandermondeBounds.StandardLattice.zetaR_nonneg_le_two` (theorem)
-
-Statement: For every natural number $M$ with $2\le M$,
-
-$$
-0\le \operatorname{zetaR}(M)\quad\text{and}\quad \operatorname{zetaR}(M)\le 2.
-$$
-
-Here $\operatorname{zetaR}(M)=\sum_{n=0}^{\infty}1/((n:\mathbb R)+1)^M$, as in the reference material.
-
-Proof: For every $n$, the term $1/((n:\mathbb R)+1)^M$ is nonnegative. Since $(n:\mathbb R)+1\ge1$ and $M\ge2$,
-
-$$
-\frac1{((n:\mathbb R)+1)^M}\le \frac1{((n:\mathbb R)+1)^2}.
-$$
-
-Thus D1 gives summability of the comparison series and hence summability of the `zetaR` series. Nonnegativity of the sum follows from nonnegativity of every term. The inequality $\operatorname{zetaR}(M)\le \pi^2/6$ follows from the comparison test for `HasSum`. Finally $\pi^2/6\le2$ is obtained from positivity of $\pi$ and the standard upper bound `Real.pi_lt_d2` by elementary arithmetic.
-
-D3. `Formalism.LogVandermondeBounds.StandardLattice.log_zetaR_le_one` (theorem)
-
-Statement: For every natural number $M$ with $2\le M$,
-
-$$
-\log(\operatorname{zetaR}(M))\le 1.
-$$
-
-Proof: Apply D2 to get $0\le \operatorname{zetaR}(M)\le2$. If $\operatorname{zetaR}(M)=0$, then $\log 0=0\le1$. Otherwise $\operatorname{zetaR}(M)>0$, so monotonicity of the logarithm gives
-
-$$
-\log(\operatorname{zetaR}(M))\le \log 2.
-$$
-
-The standard inequality $\log t\le t-1$ for $t>0$, applied to $t=2$, gives $\log2\le1$. Hence the result.
-
-D4. `Formalism.LogVandermondeBounds.StandardLattice.sum_log_factorial` (theorem)
-
-Statement: For natural numbers $k,r$ with $k\le r$,
-
-$$
-\sum_{M\in \operatorname{Ico}(k+1,r+1)} \log\bigl(((M-1)!)_{\mathbb R}\bigr)
-+
-\sum_{i\in \operatorname{range} k} \log\bigl((i!)_{\mathbb R}\bigr)
-=
-\sum_{i\in \operatorname{range} r} \log\bigl((i!)_{\mathbb R}\bigr).
-$$
-
-Here each factorial is cast to a real number.
-
-Proof: The proof is by induction on $r$ using $k\le r$. In the base case $r=k$, the first sum is empty and the two remaining sums are the same. In the successor step, from $r$ to $r+1$, the left-hand first sum is extended by the term with $M=r+1$, namely $\log(r!)$, and the right-hand sum over `range` is extended by the same term $\log(r!)$. The induction hypothesis and ring simplification finish the identity.
-
-D5. `Formalism.LogVandermondeBounds.StandardLattice.log_dimVN` (theorem)
-
-Statement: For every sequence $x:\mathbb N\to\mathbb R$ and every $N\in\mathbb N$, if
-
-$$
-0<\operatorname{vandN}(x,N),
-$$
-
-then
-
-$$
-0<\operatorname{dimVN}(x,N)
-$$
-
+**Notation.** All logarithms are natural logarithms. For a real sequence $s=(s_0,s_1,\ldots)$ and an integer $N\ge0$, write
+\[
+\operatorname{Vand}_N(s)=\prod_{0\le i<N}\prod_{i<j<N}(s_i-s_j)=\prod_{0\le i<j<N}(s_i-s_j),
+\]
 and
+\[
+\operatorname{Dim}_N(s)=\frac{\operatorname{Vand}_N(s)}{\prod_{i=0}^{N-1} i!}.
+\]
+For $k\ge1$ and real sequences $v,b$, define the row-parity sequence
+\[
+\operatorname{rowPar}_k(v,b)_i=
+\begin{cases}
+v_i,& i<k-1,\\
+-b_{\,i-(k-1)},& i\ge k-1.
+\end{cases}
+\]
+For an integer $M\ge1$, put
+\[
+\zeta_R(M)=\sum_{n=0}^{\infty}\frac{1}{(n+1)^M}.
+\]
 
-$$
-\log(\operatorname{dimVN}(x,N))
+For real numbers $x,\Delta,a,B$, natural numbers $k,m$, and real sequences $u,v,b,w$, the place data condition
+$\operatorname{PlaceData}(x,\Delta,a,B;k,m;u,v,b,w)$ means the following inequalities hold:
+1. For $0\le i<k-1$, one has $0\le v_i\le 4k\Delta$.
+2. For $i+1<k-1$, one has $v_i-v_{i+1}=4\Delta$.
+3. For $0\le i<k-1$, one has $v_i<u_i$ and $u_{i+1}<v_i$.
+4. One has $-b_0<u_{k-1}$.
+5. Either
+   \[
+   u_0\le 2a,\qquad -a\le u_{k-1},
+   \]
+   or
+   \[
+   4k\Delta\le u_0-v_0,\qquad u_0-v_0\le 8k\Delta,\qquad
+   u_{k-1}=v_{k-2}-\frac12.
+   \]
+6. For $0\le j<m$, one has $b_j<w_j$ and
+   \[
+   |w_j-b_j|\le \frac{b_j}{x}.
+   \]
+7. For $j+1<m$, one has $w_j<b_{j+1}$ and $1\le b_{j+1}-b_j$.
+8. One has
+   \[
+   4k\Delta\le \frac{b_0}{x}.
+   \]
+9. One has $w_{m-1}\le 2B$.
+
+The Vandermonde place condition is the following assertion. For every $\varepsilon>0$, every real $x\ge1$, every $k,m\in\mathbb N$, every real $\Delta$, and all real sequences $u,v,b,w$, if
+\[
+k\ge2,\qquad m\ge1,\qquad \Delta\ge1,
+\]
+and
+\[
+\operatorname{PlaceData}\!\left(x,\Delta,x e^{x^\varepsilon},e^{x^\varepsilon};k,m;u,v,b,w\right)
+\]
+holds, then
+\[
+\operatorname{Vand}_k(u)>0,\qquad
+\operatorname{Vand}_{k-1+m}\!\left(\operatorname{rowPar}_k(v,b)\right)>0,
+\]
+and
+\[
+\begin{aligned}
+&(k-1)\sum_{j=0}^{m-1}\log b_j
+-2k\log\!\left(8x e^{x^\varepsilon}\right)
+-2k(1+\log k)\\
+&\qquad\le
+\log \operatorname{Vand}_{k-1+m}\!\left(\operatorname{rowPar}_k(v,b)\right)
+-\log \operatorname{Vand}_k(u).
+\end{aligned}
+\]
+
+<!-- lean: Formalism.LogVandermondeBounds.StandardLattice.hasSum_inv_succ_sq -->
+**Lemma 1 (Euler’s sum for reciprocal squares).** For $n\ge0$,
+\[
+\sum_{n=0}^{\infty}\frac{1}{(n+1)^2}=\frac{\pi^2}{6}.
+\]
+
+Indeed, this is the standard identity $\sum_{m=1}^{\infty}m^{-2}=\pi^2/6$ after the change of index $m=n+1$.
+
+<!-- lean: Formalism.LogVandermondeBounds.StandardLattice.zetaR_nonneg_le_two -->
+**Lemma 2 (Bounds for Riemann zeta values).** For every integer $M\ge2$,
+\[
+0\le \zeta_R(M)\le 2.
+\]
+
+All summands of $\zeta_R(M)$ are nonnegative, so $\zeta_R(M)\ge0$. Since $n+1\ge1$ and $M\ge2$, we have $(n+1)^M\ge(n+1)^2$, hence
+\[
+\frac{1}{(n+1)^M}\le \frac{1}{(n+1)^2}.
+\]
+Summing and applying Lemma 1 gives $\zeta_R(M)\le \pi^2/6<2$.
+
+<!-- lean: Formalism.LogVandermondeBounds.StandardLattice.log_zetaR_le_one -->
+**Lemma 3 (Logarithm of a Riemann zeta value).** For every integer $M\ge2$,
+\[
+\log \zeta_R(M)\le 1.
+\]
+
+The first term of $\zeta_R(M)$ is $1$ and all terms are nonnegative, so $\zeta_R(M)>0$. By Lemma 2, $\zeta_R(M)\le2$. Thus
+\[
+\log \zeta_R(M)\le \log 2\le 1,
+\]
+where the last inequality follows from $\log t\le t-1$ at $t=2$.
+
+<!-- lean: Formalism.LogVandermondeBounds.StandardLattice.sum_log_factorial -->
+**Lemma 4 (Factorial logarithmic telescoping).** For natural numbers $k,r$ with $k\le r$,
+\[
+\sum_{M=k+1}^{r}\log\bigl((M-1)!\bigr)
++\sum_{i=0}^{k-1}\log(i!)
 =
-\log(\operatorname{vandN}(x,N))
--
-\sum_{i\in \operatorname{range}N}\log\bigl((i!)_{\mathbb R}\bigr).
-$$
+\sum_{i=0}^{r-1}\log(i!).
+\]
 
-Proof: Let
+Proceed by induction on $r\ge k$. The case $r=k$ is immediate. In the induction step from $r$ to $r+1$, the left side gains the term $\log(r!)$, while the right side also gains exactly $\log(r!)$.
 
-$$
-F=\prod_{i\in \operatorname{range}N}(i!)_{\mathbb R}.
-$$
-
-Every factorial is positive, so $F>0$. Since $\operatorname{dimVN}(x,N)=\operatorname{vandN}(x,N)/F$ and $\operatorname{vandN}(x,N)>0$, the quotient is positive. Taking logarithms,
-
-$$
-\log(\operatorname{dimVN}(x,N))
+<!-- lean: Formalism.LogVandermondeBounds.StandardLattice.log_dimVN -->
+**Lemma 5 (Logarithm of the normalized Vandermonde).** Let $s$ be a real sequence and let $N\ge0$. If $\operatorname{Vand}_N(s)>0$, then
+\[
+\operatorname{Dim}_N(s)>0
+\]
+and
+\[
+\log \operatorname{Dim}_N(s)
 =
-\log(\operatorname{vandN}(x,N))-\log F.
-$$
+\log \operatorname{Vand}_N(s)
+-\sum_{i=0}^{N-1}\log(i!).
+\]
 
-Using the logarithm of a product and positivity of each factorial gives $\log F=\sum_{i<N}\log((i!)_{\mathbb R})$.
+The denominator $\prod_{i=0}^{N-1}i!$ is positive because each factorial is positive. Hence the quotient is positive. Taking logarithms of
+\[
+\operatorname{Dim}_N(s)=\frac{\operatorname{Vand}_N(s)}{\prod_{i=0}^{N-1}i!}
+\]
+and using the product rule for logarithms gives the displayed identity.
 
-D6. `Formalism.LogVandermondeBounds.StandardLattice.place_bound` (theorem)
-
-Statement: Assume `VandPlace`. Let $\varepsilon,x,C_0\in\mathbb R$ with
-
-$$
-0<\varepsilon,\qquad 1\le x,\qquad 0\le C_0.
-$$
-
-Let $k,m\in\mathbb N$, $\Delta\in\mathbb R$, and $u,v,b,w:\mathbb N\to\mathbb R$. Assume
-
-$$
-2\le k,\qquad 1\le m,\qquad 1\le \Delta,\qquad (k:\mathbb R)\le x^{C_0},
-$$
-
-and assume
-
-$$
-\operatorname{PlaceData}\bigl(x,\Delta,x\exp(x^\varepsilon),\exp(x^\varepsilon),k,m,u,v,b,w\bigr).
-$$
-
+<!-- lean: Formalism.LogVandermondeBounds.StandardLattice.place_bound -->
+**Lemma 6 (Place-wise bound).** Assume the Vandermonde place condition. Let $\varepsilon>0$, let $x\ge1$, let $C_0\ge0$, let $k,m\in\mathbb N$, let $\Delta\in\mathbb R$, and let $u,v,b,w:\mathbb N\to\mathbb R$. Suppose
+\[
+k\ge2,\qquad m\ge1,\qquad \Delta\ge1,\qquad k\le x^{C_0},
+\]
+and
+\[
+\operatorname{PlaceData}\!\left(x,\Delta,x e^{x^\varepsilon},e^{x^\varepsilon};k,m;u,v,b,w\right).
+\]
 Then
+\[
+\operatorname{Vand}_k(u)>0,
+\qquad
+\operatorname{Vand}_{k-1+m}\!\left(\operatorname{rowPar}_k(v,b)\right)>0,
+\qquad
+\forall j<m,\quad w_j>0,
+\]
+and, writing $L=x^\varepsilon$,
+\[
+\begin{aligned}
+k\sum_{j=0}^{m-1}\log w_j
+&\le
+\log \operatorname{Vand}_{k-1+m}\!\left(\operatorname{rowPar}_k(v,b)\right)
+-\log \operatorname{Vand}_k(u)\\
+&\qquad
++kL\left(20+\frac{2+2C_0}{\varepsilon}\right)
++2mL.
+\end{aligned}
+\]
 
-$$
-0<\operatorname{vandN}(u,k),
-$$
+The Vandermonde place condition gives the two positivity statements and the gap inequality involving $\sum_j\log b_j$. From the place data,
+\[
+4k\Delta\le \frac{b_0}{x}.
+\]
+Since $k\ge2$ and $\Delta\ge1$, this gives $b_0\ge8x>0$. Also $b_{j+1}-b_j\ge1$ whenever $j+1<m$, so $b_j\ge b_0>0$ for $j<m$. Because $b_j<w_j$, we get $w_j>0$.
 
-$$
-0<\operatorname{vandN}(\operatorname{rowPar}(k,v,b),k-1+m),
-$$
+Moreover $w_{j+1}>b_{j+1}>w_j$ for $j+1<m$, so the sequence $w_j$ is increasing up to $m-1$. Together with $w_{m-1}\le2e^L$, this yields
+\[
+w_j\le2e^L\qquad (j<m).
+\]
+Hence
+\[
+\log w_j\le \log2+L\le1+L.
+\]
+Similarly, from $b_j<w_j\le2e^L$, we get
+\[
+\log b_j\le1+L.
+\]
+Thus
+\[
+\sum_{j=0}^{m-1}\log b_j\le m(1+L)\le2mL,
+\]
+since $L\ge1$ and $m\ge1$.
 
-$$
-\forall j,\ j<m\implies 0<w(j),
-$$
-
-and
-
-$$
-(k:\mathbb R)\sum_{j\in\operatorname{range}m}\log(w(j))
+Also, for each $j+1<m$, the inequality $w_j<b_{j+1}$ gives
+\[
+\sum_{j=0}^{m-1}\bigl(\log w_j-\log b_j\bigr)
 \le
-\log\bigl(\operatorname{vandN}(\operatorname{rowPar}(k,v,b),k-1+m)\bigr)
--\log\bigl(\operatorname{vandN}(u,k)\bigr)
-+
-k\,x^\varepsilon\left(20+\frac{2+2C_0}{\varepsilon}\right)
-+
-2m\,x^\varepsilon.
-$$
+\log w_{m-1}-\log b_0
+\le 1+L,
+\]
+because $w_{m-1}\le2e^L$ and $b_0\ge1$.
 
-Proof: The hypothesis `VandPlace` is applied to $\varepsilon,x,k,m,\Delta,u,v,b,w$ and the given `PlaceData` hypothesis. This directly supplies the two Vandermonde positivity facts and the gap inequality
-
-$$
-((k:\mathbb R)-1)\sum_{j<m}\log(b(j))
--2k\log(8x\exp(x^\varepsilon))
--2k(1+\log k)
-\le
-\log\operatorname{vandN}(\operatorname{rowPar}(k,v,b),k-1+m)
--\log\operatorname{vandN}(u,k).
-$$
-
-From the `PlaceData` hypothesis one uses its last four fields: bounds relating $b$ and $w$, monotonicity/step conditions on $b$, the lower bound $k(4\Delta)\le b(0)/x$, and the upper bound $w(m-1)\le2\exp(x^\varepsilon)$.
-
-Set $L=x^\varepsilon$. The proof establishes $x>0$, $L\ge1$, $k>0$, $k\ge2$, the estimates
-
-$$
-\log x\le \frac{L}{\varepsilon},\qquad
-\log k\le C_0\frac{L}{\varepsilon},\qquad
-\log(8x\exp L)\le 7+\frac{L}{\varepsilon}+L,\qquad
-\log2\le1.
-$$
-
-Since $k\ge2$ and $\Delta\ge1$, $k(4\Delta)\ge8$, and the bound $k(4\Delta)\le b(0)/x$ gives $b(0)\ge8x$, hence $b(0)\ge1$. The step conditions on $b$ show $b(0)\le b(j)$ for $j<m$, so all relevant $b(j)$ are positive. Then the bounds relating $w$ and $b$ show all $w(j)$ are positive. The same bounds show $w$ is nondecreasing on $j<m$, and the top bound gives $w(j)\le2\exp L$ for $j<m$. Consequently
-
-$$
-\log(b(j))\le1+L
-$$
-
-for $j<m$, and
-
-$$
-\sum_{j<m}\log(b(j))\le m(1+L).
-$$
-
-Also, a telescoping argument using $w(j)<b(j+1)$ for $j+1<m$ gives
-
-$$
-\sum_{j<m}(\log w(j)-\log b(j))
-\le \log w(m-1)-\log b(0)
-\le1+L.
-$$
-
-Writing
-
-$$
-\sum_{j<m}\log w(j)
+Let
+\[
+E=\sum_{j=0}^{m-1}\bigl(\log w_j-\log b_j\bigr).
+\]
+Then
+\[
+k\sum_{j=0}^{m-1}\log w_j
 =
-\sum_{j<m}\log b(j)
-+
-\sum_{j<m}(\log w(j)-\log b(j)),
-$$
+(k-1)\sum_{j=0}^{m-1}\log b_j
++\sum_{j=0}^{m-1}\log b_j
++kE.
+\]
+The Vandermonde place condition bounds the first term. Also
+\[
+\log\!\left(8xe^L\right)\le 7+\frac{L}{\varepsilon}+L,
+\]
+because $\log x\le L/\varepsilon$, and
+\[
+\log k\le C_0\frac{L}{\varepsilon},
+\]
+because $k\le x^{C_0}$ and $\log x\le L/\varepsilon$. Combining these estimates with $\sum_j\log b_j\le2mL$ and $kE\le2kL$, and using $16k+4kL\le20kL$ for $L\ge1$, gives the displayed inequality.
 
-combining with the `VandPlace` gap inequality and the estimates above yields the stated final inequality.
+For the final theorem, the log-ratio lower-bound condition is the following assertion. For every $\varepsilon>0$ with $\varepsilon<1/52$ and every $C_0\ge0$, there exists a real constant $C$ such that for every $x\ge1$, writing
+\[
+L=x^\varepsilon,\qquad B=e^L,\qquad a=xB,
+\]
+and for all choices of
+\[
+f,m,k\in\mathbb N,\quad
+v_E,\Delta,g_1,g_2,D_*,d_*,\mu_k,\mu_r,I_\sigma,I_{\mathrm{pi}}\in\mathbb R,
+\]
+all sequences $u_\rho,v_\rho,b_\rho,w_\rho:\mathbb N\to\mathbb R$ for $\rho\in\mathbb N$, and all $\ell_{\mathrm{val}}:\mathbb N\to\mathbb R$, the following assumptions imply the displayed inequality.
 
-D7. `Formalism.LogVandermondeBounds.StandardLattice.logRatioLowerBound_of_logVandermondeGap` (theorem)
-
-Statement: If `VandPlace` holds, then `LogRatioLowerBound` holds. Thus the theorem has one explicit hypothesis, a proof of `VandPlace`, and its conclusion is the proposition `LogRatioLowerBound`.
-
-Proof: The proof unfolds `LogRatioLowerBound`. Let $\varepsilon,C_0\in\mathbb R$ satisfy
-
-$$
-0<\varepsilon,\qquad \varepsilon<\frac1{52},\qquad 0\le C_0.
-$$
-
-The condition $\varepsilon<1/52$ is not used later. Choose
-
-$$
-C=30+\frac{2+2C_0}{\varepsilon}.
-$$
-
-Now take $x\ge1$, set
-
-$$
-L=x^\varepsilon,\qquad B=\exp L,\qquad a=xB,
-$$
-
-and consider arbitrary data
-
-$$
-f,m,k,\ v_E,\Delta,g_1,g_2,\ u,v,b,w,\ D^\star,d^\star,\operatorname{mass}_k,\operatorname{mass}_r,\operatorname{Isig},\operatorname{Ipi},\operatorname{Lval}
-$$
-
-satisfying the hypotheses listed in the definition of `LogRatioLowerBound`. In particular, for each $\rho<f$ there is a `PlaceData` instance for $u(\rho),v(\rho),b(\rho),w(\rho)$.
-
-The proof proceeds as follows.
-
-1. For each $\rho<f$, apply D6 (`place_bound`) to the `PlaceData` instance for $(u(\rho),v(\rho),b(\rho),w(\rho))$. Let
-
-$$
-K=\frac{2+2C_0}{\varepsilon}.
-$$
-
-This gives positivity of the relevant Vandermonde determinants, positivity of each $w(\rho,j)$, and the inequality
-
-$$
-k\sum_{j<m}\log(w(\rho,j))
-\le
-\log\operatorname{vandN}(\operatorname{rowPar}(k,v(\rho),b(\rho)),k-1+m)
--\log\operatorname{vandN}(u(\rho),k)
-+
-kL(20+K)+2mL.
-$$
-
-Summing over $\rho<f$ gives a global upper bound for
-
-$$
-T=\sum_{\rho<f}\sum_{j<m}\log(w(\rho,j)).
-$$
-
-2. One records the basic positivity and size estimates for $v_E$:
-
-$$
-v_E>0,\qquad \ell:=\log\left(\frac{v_E}{\pi}\right)\ge0,\qquad \ell\le L,
-$$
-
-and also $\log(2v_E)\le1+L$, $\log2\le1$, and $\log(2/3)\ge-1/2$.
-
-3. For each
-
-$$
-M\in\operatorname{Ico}(k+1,k-1+m+1),
-$$
-
-the hypothesis on $\operatorname{Lval}(M)$ gives
-
-$$
-0<\operatorname{Lval}(M),\qquad
-|\log\operatorname{Lval}(M)|\le f\log(\operatorname{zetaR}(M)).
-$$
-
-Using D3, $\log(\operatorname{zetaR}(M))\le1$, so $\log\operatorname{Lval}(M)\ge -f$. The proof also shows each product
-
-$$
-\bigl((M-1)!\bigr)_{\mathbb R}\left(\frac{v_E}{\pi}\right)^M
-$$
-
-is positive, and the logarithm of the corresponding term appearing in the definition of $\operatorname{mass}_r$ is
-
-$$
-f\log\bigl(((M-1)!)_{\mathbb R}\bigr)
-+
-fM\ell-\frac f2\log(2v_E)
-+
-\log\operatorname{Lval}(M).
-$$
-
-Since $M\ge k$, $\ell\ge0$, and $\log(2v_E)\le1+L$, each such term is bounded below by
-
-$$
-f k\ell-\frac f2(1+L)-f.
-$$
-
-There are $m-1$ such $M$, so
-
-$$
-(m-1)\left(f k\ell-\frac f2(1+L)-f\right)
-\le
-\sum_{M}\left(fM\ell-\frac f2\log(2v_E)+\log\operatorname{Lval}(M)\right).
-$$
-
-4. Taking logarithms in the hypothesis defining $\operatorname{mass}_r$, and using positivity of all factors, gives an expression for $\log\operatorname{mass}_r$ involving
-
-$$
-f\sum_M\log\bigl(((M-1)!)_{\mathbb R}\bigr)
-$$
-
-and the sum just bounded. D4 (`sum_log_factorial`), applied with $k$ and $r=k-1+m$, is used to combine the factorial sums with the factorial sums that will arise from `dimVN`.
-
-5. For each $\rho<f$, D5 (`log_dimVN`) is applied to both
-
-$$
-\operatorname{rowPar}(k,v(\rho),b(\rho)),\quad k-1+m
-$$
-
+First,
+\[
+f\ge1,\qquad m\ge1,\qquad k\ge2,\qquad k\le x^{C_0},
+\]
 and
-
-$$
-u(\rho),\quad k,
-$$
-
-using the positivity obtained from D6. Taking logarithms of the hypothesis
-
-$$
-\left(\frac23\right)^f\operatorname{mass}_r\operatorname{Isig}
-\prod_{\rho<f}\operatorname{dimVN}(\operatorname{rowPar}(k,v(\rho),b(\rho)),k-1+m)
-\le D^\star
-$$
-
-and of the defining equality for $d^\star$ gives lower bounds for $\log D^\star$ and an exact formula for $\log d^\star$. Subtracting these expressions, the factorial terms cancel by D4, leaving a lower bound for
-
-$$
-\log\left(\frac{D^\star}{d^\star}\right)
-$$
-
-in terms of
-
-$$
-f\log(2/3),\quad
-\log\operatorname{mass}_r-\log\operatorname{mass}_k,\quad
-\log\operatorname{Isig}-\log\operatorname{Ipi},
-$$
-
-and the sum over $\rho$ of the Vandermonde gap terms.
-
-6. The hypothesis `hidx` is converted into a lower bound
-
-$$
-\log\operatorname{Isig}-\log\operatorname{Ipi}
-\ge
--2f\log2+fkm(\log g_1+\log g_2),
-$$
-
-using $\log(2/3)$ and dropping the nonnegative extra term coming from $m(m-1)/2$.
-
-7. Combining the bound from step 5, the lower bound for the $\operatorname{mass}_r$ sum from step 3, and the bound on $\log\operatorname{Isig}-\log\operatorname{Ipi}$ from step 6, one uses the summed place-bound inequality from step 1 to bound the Vandermonde gap sum below by
-
-$$
-kT-f\bigl(kL(20+K)+2mL\bigr).
-$$
-
-Elementary inequalities including $\ell\le L$, $m\le m^2$, $L\ge1$, $kL\ge1$, $\log2\le1$, $\log(2/3)\ge-1/2$, and $K\ge0$ absorb lower-order terms and yield
-
-$$
-\log\left(\frac{D^\star}{d^\star}\right)
-\ge
-kT+fkm\ell+fkm(\log g_1+\log g_2)
--
-(30+K)\bigl(fkL+fm^2L\bigr).
-$$
-
-8. Finally, use
-
-$$
-\log\left(w(\rho,j)\frac{v_E}{\pi}\right)
+\[
+v_E\ge\pi,\qquad \log v_E\le L.
+\]
+Also
+\[
+\Delta\ge1,\qquad g_1\ge1,\qquad g_2\ge1.
+\]
+For every $0\le\rho<f$,
+\[
+\operatorname{PlaceData}(x,\Delta,a,B;k,m;u_\rho,v_\rho,b_\rho,w_\rho)
+\]
+holds. Furthermore,
+\[
+\mu_k>0,\qquad \mu_r>0,\qquad I_\sigma>0,\qquad I_{\mathrm{pi}}>0.
+\]
+For every integer $M$ with $k+1\le M\le k+m-1$,
+\[
+\ell_{\mathrm{val}}(M)>0,
+\qquad
+\left|\log \ell_{\mathrm{val}}(M)\right|
+\le f\log\zeta_R(M).
+\]
+The product relation is
+\[
+\mu_r
 =
-\log(w(\rho,j))+\ell.
-$$
-
-The left-hand side of the desired inequality becomes
-
-$$
-\frac1f T+m\ell+m(\log g_1+\log g_2)
--
-C\left(L+\frac{m^2L}{k}\right).
-$$
-
-Multiplying by $fk>0$, substituting $C=30+K$, and applying the lower bound from step 7 gives exactly the required inequality
-
-$$
-\sum_{j<m}\frac1f\sum_{\rho<f}\log\left(w(\rho,j)\frac{v_E}{\pi}\right)
+\mu_k
+\prod_{M=k+1}^{k+m-1}
+\frac{\left((M-1)!(v_E/\pi)^M\right)^f}{\sqrt{(2v_E)^f}}\,
+\ell_{\mathrm{val}}(M).
+\]
+The index inequality is
+\[
+\frac{1}{2^{2f}}\,(g_1g_2)^{\frac{f m(2k+m-1)}{2}}
+\le
+\frac{I_\sigma}{I_{\mathrm{pi}}}.
+\]
+The lower bound for $D_*$ is
+\[
+\left(\frac23\right)^f \mu_r I_\sigma
+\prod_{\rho=0}^{f-1}
+\operatorname{Dim}_{k-1+m}\!\left(\operatorname{rowPar}_k(v_\rho,b_\rho)\right)
+\le
+D_*,
+\]
+and
+\[
+d_*=\mu_k I_{\mathrm{pi}}
+\prod_{\rho=0}^{f-1}\operatorname{Dim}_k(u_\rho).
+\]
+Under these assumptions, the conclusion is
+\[
+\begin{aligned}
+&\sum_{j=0}^{m-1}\frac{1}{f}\sum_{\rho=0}^{f-1}
+\log\!\left(\frac{w_\rho(j)v_E}{\pi}\right)
 +m(\log g_1+\log g_2)
--
-C\left(L+\frac{m^2L}{k}\right)
-\le
-\frac1{fk}\log\left(\frac{D^\star}{d^\star}\right).
-$$
+-C\left(L+\frac{m^2L}{k}\right)\\
+&\qquad\le
+\frac{1}{fk}\log\frac{D_*}{d_*}.
+\end{aligned}
+\]
 
-This completes the proof.
+<!-- lean: Formalism.LogVandermondeBounds.StandardLattice.logRatioLowerBound_of_logVandermondeGap -->
+**Theorem 7 (Log-ratio lower bound from a Vandermonde gap).** Assume the Vandermonde place condition. Then the log-ratio lower-bound condition holds. More explicitly, for every $\varepsilon\in(0,1/52)$ and every $C_0\ge0$, the constant
+\[
+C=30+\frac{2+2C_0}{\varepsilon}
+\]
+works in the above assertion for all admissible data.
+
+Fix $\varepsilon\in(0,1/52)$ and $C_0\ge0$, and set
+\[
+K=\frac{2+2C_0}{\varepsilon},\qquad C=30+K.
+\]
+Let $x\ge1$ and all data satisfy the hypotheses of the log-ratio lower-bound condition. Put $L=x^\varepsilon$ and
+\[
+T=\sum_{\rho=0}^{f-1}\sum_{j=0}^{m-1}\log w_\rho(j).
+\]
+Applying Lemma 6 to each $\rho<f$ gives $w_\rho(j)>0$, positivity of the relevant Vandermonde products, and
+\[
+\begin{aligned}
+k\sum_{j=0}^{m-1}\log w_\rho(j)
+&\le
+\log \operatorname{Vand}_{k-1+m}\!\left(\operatorname{rowPar}_k(v_\rho,b_\rho)\right)
+-\log \operatorname{Vand}_k(u_\rho)\\
+&\qquad
++kL(20+K)+2mL.
+\end{aligned}
+\]
+Summing over $\rho=0,\dots,f-1$ yields
+\[
+\begin{aligned}
+kT
+&\le
+\sum_{\rho=0}^{f-1}
+\left(
+\log \operatorname{Vand}_{k-1+m}\!\left(\operatorname{rowPar}_k(v_\rho,b_\rho)\right)
+-\log \operatorname{Vand}_k(u_\rho)
+\right)\\
+&\qquad
++f\bigl(kL(20+K)+2mL\bigr).
+\end{aligned}
+\]
+
+The left side of the $D_*$ lower bound is positive: $\mu_r>0$, $I_\sigma>0$, and the normalized Vandermonde dimensions are positive. Hence $D_*>0$. Similarly $d_*>0$ by the formula for $d_*$. Taking logarithms in the $D_*$ lower bound and subtracting the logarithm of the formula for $d_*$ gives
+\[
+\begin{aligned}
+\log\frac{D_*}{d_*}
+&\ge
+f\log\frac23
++\left(\log\mu_r-\log\mu_k\right)
++\left(\log I_\sigma-\log I_{\mathrm{pi}}\right)\\
+&\qquad
++\sum_{\rho=0}^{f-1}
+\left(
+\log \operatorname{Dim}_{k-1+m}\!\left(\operatorname{rowPar}_k(v_\rho,b_\rho)\right)
+-\log \operatorname{Dim}_k(u_\rho)
+\right).
+\end{aligned}
+\]
+Using Lemma 5 for each normalized Vandermonde and taking logarithms in the product formula for $\mu_r$, the factorial contributions cancel exactly by Lemma 4 with $r=k-1+m$ and the given $k$. Thus
+\[
+\begin{aligned}
+\log\frac{D_*}{d_*}
+&\ge
+f\log\frac23
++
+\sum_{M=k+1}^{k+m-1}
+\left(
+f M\log\frac{v_E}{\pi}
+-\frac f2\log(2v_E)
++\log\ell_{\mathrm{val}}(M)
+\right)\\
+&\qquad
++\left(\log I_\sigma-\log I_{\mathrm{pi}}\right)
++\sum_{\rho=0}^{f-1}
+\left(
+\log \operatorname{Vand}_{k-1+m}\!\left(\operatorname{rowPar}_k(v_\rho,b_\rho)\right)
+-\log \operatorname{Vand}_k(u_\rho)
+\right).
+\end{aligned}
+\]
+Now use the remaining estimates. For each $M$ in the product range, Lemma 3 and the bound on $\ell_{\mathrm{val}}(M)$ give
+\[
+\log\ell_{\mathrm{val}}(M)\ge -f\log\zeta_R(M)\ge -f.
+\]
+Also $\log(2v_E)\le1+L$ by $\log v_E\le L$ and $\log2\le1$. The index inequality gives
+\[
+\log I_\sigma-\log I_{\mathrm{pi}}
+\ge
+-2f\log2
++\frac{f m(2k+m-1)}{2}(\log g_1+\log g_2).
+\]
+The summed place bound controls the Vandermonde-difference sum. Since $L\ge1$, $m\ge1$, $g_1,g_2\ge1$, and $0\le\log(v_E/\pi)\le L$, absorbing the remaining elementary terms gives
+\[
+\log\frac{D_*}{d_*}
+\ge
+kT
++fkm\log\frac{v_E}{\pi}
++fkm(\log g_1+\log g_2)
+-(30+K)(fkL+fm^2L).
+\]
+Finally divide by $fk>0$. Since
+\[
+\frac{T}{f}
++m\log\frac{v_E}{\pi}
+=
+\sum_{j=0}^{m-1}\frac1f\sum_{\rho=0}^{f-1}
+\log\!\left(\frac{w_\rho(j)v_E}{\pi}\right),
+\]
+we obtain exactly
+\[
+\begin{aligned}
+&\sum_{j=0}^{m-1}\frac{1}{f}\sum_{\rho=0}^{f-1}
+\log\!\left(\frac{w_\rho(j)v_E}{\pi}\right)
++m(\log g_1+\log g_2)
+-C\left(L+\frac{m^2L}{k}\right)\\
+&\qquad\le
+\frac{1}{fk}\log\frac{D_*}{d_*}.
+\end{aligned}
+\]
+This proves the log-ratio lower-bound condition with the stated constant $C$.

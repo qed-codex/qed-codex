@@ -1,227 +1,101 @@
 ---
 module: "src/Formalism/SatakeDualWeyl/StatementE.lean"
-declarations: ["Formalism.UG.qV", "Formalism.UG.IsUnifV", "Formalism.UG.ordV", "Formalism.UG.diagPow", "Formalism.UG.IsUpperB", "Formalism.UG.chiDelta"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "8b765f946009aa56f2712ef13bd2f53260f7d4e16f44760183fd32887393aeff", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 14, "undecided": 6, "verified": 6, "wrong": 2}
 ---
 
-# Setting
-
-This module is a noncomputable section in the namespace `Formalism.UG`. It opens `NumberField` and `IsDedekindDomain`. The ambient variables declared once are:
-
-- a type $F$ in the lowest universe Type, with a field structure and a number-field structure;
-- an element $v$ of `HeightOneSpectrum (𝓞 F)`, i.e. a height-one spectrum of the ring of integers $\mathcal O_F$ of $F$.
-
-For the ambient $F,v$, write:
-- $F_v = v.adicCompletion F$, the $v$-adic completion of $F$;
-- $O_v = \texttt{Formalism.UG.Ov}(F,v)$, the subring of $v$-adic integers;
-- $q_v = \texttt{Formalism.UG.qV}(F,v)$, the absolute norm of the ideal `v.asIdeal`.
-
-Also write $GL_n(F_v)$ for the general linear group of invertible $n\times n$ matrices over $F_v$, and $GL_n(O_v)$ for the subgroup `GLint (Fin n) (Ov F v)` of integral matrices. The reference definitions `Hecke`, `conv`, `hAct`, `Tj`, and `GLint` are used below with their reference meanings.
-
-For D1–D8, the ambient $F$ and $v$ are explicit parameters of the declaration. For D5–D8, the natural number $n$ is an implicit parameter. For D9–D14, the declarations are closed propositions of type `Prop` with no ambient parameters; each quantifies over its own $F$ and $v$ internally. All type parameters appearing below are in the lowest universe Type.
-
-## D1. `Formalism.UG.Ov`
-
-This is an abbreviation. Its explicit parameters are $F$, with field and number-field assumptions, and $v$, a height-one spectrum of $\mathcal O_F$. It defines a subring of $F_v$, namely the subring obtained from the adic completion integers `v.adicCompletionIntegers F` by taking its underlying subring. Thus $O_v \le F_v$ is the ring of $v$-adic integers in the completion.
-
-## D2. `Formalism.UG.qV`
-
-This definition has the same explicit parameters $F$ and $v$, with the same field and number-field assumptions on $F$. It defines a natural number:
-
-$$
-q_v = \operatorname{Ideal.absNorm}(v.asIdeal),
-$$
-
-the absolute norm of the ideal `v.asIdeal`.
-
-## D3. `Formalism.UG.IsUnifV`
-
-This definition has explicit parameters $F$, $v$, and an element $\varpi \in F_v$. It defines a proposition $\operatorname{IsUnifV}(\varpi)$: the valuation of $\varpi$ under `Valued.v` is equal to the element of $\operatorname{WithZero}(\operatorname{Multiplicative}\mathbb Z)$ corresponding to $-1$. Equivalently, in the multiplicative notation for the valuation, $\varpi$ has valuation the multiplicative version of $-1$.
-
-## D4. `Formalism.UG.ordV`
-
-This definition has explicit parameters $F$, $v$, and $x \in F_v$. It defines an integer $\operatorname{ordV}(x)$. If `Valued.v x = 0`, then $\operatorname{ordV}(x)=0$. Otherwise, remove the `WithZero` zero from `Valued.v x`, convert the resulting multiplicative integer to an additive integer, and take the negative:
-
-$$
-\operatorname{ordV}(x)
-=
--\operatorname{Multiplicative.toAdd}\bigl(\operatorname{WithZero.unzero}(\operatorname{Valued.v}(x))\bigr).
-$$
-
-The branch condition uses the proof that `Valued.v x` is nonzero.
-
-## D5. `Formalism.UG.diagPow`
-
-This definition has explicit parameters $F$, $v$, an element $\varpi \in F_v$, and a function $a:\operatorname{Fin}n\to\mathbb Z$. The natural number $n$ is an implicit parameter. It defines the $n\times n$ matrix over $F_v$
-
-$$
-\operatorname{diagPow}(\varpi,a)
-=
-\operatorname{diag}(\varpi^{a_0},\ldots,\varpi^{a_{n-1}}),
-$$
-
-i.e. the diagonal matrix whose $i$-th diagonal entry is $\varpi^{a_i}$. The exponent is an integer power.
-
-## D6. `Formalism.UG.IsUpperB`
-
-This definition has explicit parameters $F$, $v$, and an invertible matrix $b\in GL_n(F_v)$. The natural number $n$ is implicit. It defines the proposition $\operatorname{IsUpperB}(b)$: for all indices $i,j\in\operatorname{Fin}n$, if $j<i$, then the $(i,j)$-entry of the underlying matrix of $b$ is zero. Thus $b$ is upper triangular in the sense that all entries strictly below the diagonal vanish.
-
-## D7. `Formalism.UG.chiDelta`
-
-This definition has explicit parameters $F$, $v$, a complex vector $\alpha:\operatorname{Fin}n\to\mathbb C$, and an invertible matrix $b\in GL_n(F_v)$. The natural number $n$ is implicit. For each $i\in\operatorname{Fin}n$, let
-
-$$
-d_i=\operatorname{ordV}\bigl((b)_{ii}\bigr),
-$$
-
-where $(b)_{ii}$ is the $i$-th diagonal entry of the underlying matrix of $b$. Then
-
-$$
-\chi_\Delta(\alpha,b)
-=
-\prod_{i\in\operatorname{Fin}n}
-\left(
-\alpha_i^{d_i}
-\cdot
-q_v^{\, -d_i\cdot \frac{n-1-2i}{2}}
-\right).
-$$
-
-Here $\alpha_i^{d_i}$ is an integer power in $\mathbb C$, while the power of $q_v$ is a complex power: $q_v$ is cast to $\mathbb C$, and $n$ and $i$ are cast to $\mathbb C$ in the exponent.
-
-## D8. `Formalism.UG.IsSpherical`
-
-This definition has explicit parameters $F$, $v$, a complex vector $\alpha:\operatorname{Fin}n\to\mathbb C$, and a function $\varphi:GL_n(F_v)\to\mathbb C$. The natural number $n$ is implicit. It defines the proposition $\operatorname{IsSpherical}(\alpha,\varphi)$: for all $b,g,k\in GL_n(F_v)$, if $b$ is upper triangular (`IsUpperB b`) and $k$ belongs to the integral subgroup $GL_n(O_v)$, then
-
-$$
-\varphi(bgk)=\chi_\Delta(\alpha,b)\,\varphi(g).
-$$
-
-Thus $\varphi$ is left quasi-invariant under upper triangular matrices with character $\chi_\Delta(\alpha,\cdot)$ and right invariant under the integral subgroup.
-
-## D9. `Formalism.UG.CartanDecomp`
-
-This is a closed proposition with no parameters. It states:
-
-For every field $F$ in Type with a number-field structure, every height-one spectrum $v$ of $\mathcal O_F$, every $n\in\mathbb N$, and every $\varpi\in F_v$, if $\varpi\in O_v$ and $\operatorname{IsUnifV}(\varpi)$, then for every $g\in GL_n(F_v)$ there exist:
-- an antitone function $a:\operatorname{Fin}n\to\mathbb Z$;
-- matrices $k_1,k_2\in GL_n(O_v)$ (i.e. in `GLint (Fin n) (Ov F v)`),
-
-such that, as matrices over $F_v$,
-
-$$
-g = k_1\,\operatorname{diagPow}(\varpi,a)\,k_2.
-$$
-
-Here “antitone” means nonincreasing on $\operatorname{Fin}n$.
-
-## D10. `Formalism.UG.CartanUnique`
-
-This is a closed proposition with no parameters. It states:
-
-For every field $F$ in Type with a number-field structure, every height-one spectrum $v$ of $\mathcal O_F$, every $n\in\mathbb N$, and every $\varpi\in F_v$, if $\varpi\in O_v$ and $\operatorname{IsUnifV}(\varpi)$, then for all antitone functions $a,a':\operatorname{Fin}n\to\mathbb Z$, and all $k_1,k_2\in GL_n(O_v)$, if
-
-$$
-k_1\,\operatorname{diagPow}(\varpi,a)\,k_2
-=
-\operatorname{diagPow}(\varpi,a')
-$$
-
-as matrices over $F_v$, then $a=a'$. Notice that the right-hand side is the pure diagonal matrix for $a'$, with no further integral factors.
-
-## D11. `Formalism.UG.HeckeCommGL`
-
-This is a closed proposition with no parameters. It states:
-
-For every field $F$ in Type with a number-field structure, every height-one spectrum $v$ of $\mathcal O_F$, every $n\in\mathbb N$, and every commutative ring $k$ in Type, for all functions $f_1,f_2$ belonging to the reference-defined Hecke submodule
-
-$$
-\operatorname{Hecke}\bigl(k, GL_n(O_v)\bigr),
-$$
-
-one has
-
-$$
-\operatorname{conv}_{GL_n(O_v)}(f_1,f_2)
-=
-\operatorname{conv}_{GL_n(O_v)}(f_2,f_1)
-$$
-
-as functions $GL_n(F_v)\to k$. Here `conv` is the reference-defined convolution with respect to the subgroup $GL_n(O_v)$.
-
-## D12. `Formalism.UG.SphericalExists`
-
-This is a closed proposition with no parameters. It states:
-
-For every field $F$ in Type with a number-field structure, every height-one spectrum $v$ of $\mathcal O_F$, every $n\in\mathbb N$, and every $\alpha:\operatorname{Fin}n\to\mathbb C$, if $\alpha_i\neq 0$ for every $i$, then there exists a function
-
-$$
-\varphi:GL_n(F_v)\to\mathbb C
-$$
-
-such that:
-1. $\varphi$ is spherical for $\alpha$, i.e. $\operatorname{IsSpherical}(\alpha,\varphi)$;
-2. $\varphi(1)=1$, where $1$ on the left is the identity matrix and $1$ on the right is the complex number one;
-3. for every $\psi:GL_n(F_v)\to\mathbb C$, if $\psi$ is spherical for $\alpha$, then
-
-$$
-\psi(g)=\psi(1)\,\varphi(g)
-$$
-
-for all $g\in GL_n(F_v)$. Equivalently, $\psi=\psi(1)\cdot\varphi$ as functions.
-
-## D13. `Formalism.UG.SatakeTj`
-
-This is a closed proposition with no parameters. It states:
-
-For every field $F$ in Type with a number-field structure, every height-one spectrum $v$ of $\mathcal O_F$, every $n\in\mathbb N$, and every $\varpi\in F_v$, if $\varpi\in O_v$ and $\operatorname{IsUnifV}(\varpi)$, then for every $\alpha:\operatorname{Fin}n\to\mathbb C$ with $\alpha_i\neq 0$ for all $i$, for every spherical function $\varphi:GL_n(F_v)\to\mathbb C$ for $\alpha$, and for every $j\in\mathbb N$ with $j\le n$,
-
-$$
-\operatorname{hAct}_{GL_n(O_v)}
-\bigl(T_j^{\mathbb C,n,O_v,\varpi},\varphi\bigr)
-=
-\left(
-q_v^{\,j(n-j)/2}
-\cdot
-e_j(\alpha)
-\right)\cdot \varphi,
-$$
-
-where:
-- $T_j^{\mathbb C,n,O_v,\varpi}$ is the reference-defined `Tj` with coefficient ring $\mathbb C$, degree $n$, subring $O_v$, uniformizer $\varpi$, and index $j$;
-- `hAct` is the reference-defined Hecke action;
-- $q_v$ is cast to $\mathbb C$, and the exponent $j(n-j)/2$ is a complex exponent with $j,n$ cast to $\mathbb C$;
-- $e_j(\alpha)$ is the $j$-th elementary symmetric function of the multiset of all values $\alpha_i$, i.e. $\operatorname{Multiset.esymm}$ applied to the multiset $\alpha(\operatorname{Fin}n)$ at index $j$;
-- scalar multiplication is pointwise on complex-valued functions.
-
-## D14. `Formalism.UG.TjCosets`
-
-This is a closed proposition with no parameters. It states:
-
-For every field $F$ in Type with a number-field structure, every height-one spectrum $v$ of $\mathcal O_F$, every $n\in\mathbb N$, and every $\varpi\in F_v$, if $\varpi\in O_v$ and $\operatorname{IsUnifV}(\varpi)$, then for every $j\in\mathbb N$ with $j\le n$, let
-
-$$
-S=
-\left\{
-x\in GL_n(F_v)/GL_n(O_v)
-\;\middle|\;
-T_j^{\mathbb Z,n,O_v,\varpi}(x.\mathrm{out})\neq 0
-\right\},
-$$
-
-where $x.\mathrm{out}$ is a chosen representative of the quotient class $x$, and $T_j^{\mathbb Z,n,O_v,\varpi}$ is the reference-defined integer-valued `Tj`. Then, in $\mathbb Z$,
-
-$$
-|S|\cdot
-\prod_{i=0}^{j-1}\bigl(q_v^{i+1}-1\bigr)
-=
-\prod_{i=0}^{j-1}\bigl(q_v^{n-i}-1\bigr),
-$$
-
-where $|S|$ is the natural cardinality of the set $S$, cast to $\mathbb Z$, and $q_v$ is viewed as an integer. The products are over $i\in\operatorname{Finset.range}j$, i.e. $i=0,\ldots,j-1$.
+# Mathematical Exposition
+
+This statement-only module sets up the local Cartan and Satake statements for $\mathrm{GL}_n$ over the completion of a number field at a finite place. The central objects are the local adic integers, the residue cardinality, a uniformizer, an integer valuation, diagonal power matrices, upper triangular matrices, a spherical character, and the corresponding spherical Hecke algebra. The final six declarations are named propositions stated without proof in this module: the Cartan decomposition, Cartan uniqueness, commutativity of the spherical Hecke algebra, existence and uniqueness of spherical functions, the Satake eigenvalue formula, and a double-coset count.
+
+Let $F$ be a number field with ring of integers $\mathcal O_F$, and let $v$ be a height-one prime of $\mathcal O_F$, viewed as a finite place. Write $F_v$ for the completion of $F$ at $v$, equipped with its multiplicative discrete valuation $|\cdot|_v : F_v \to \{0\} \cup \{t^m : m \in \mathbb Z\}$, where the value group $\{t^m : m \in \mathbb Z\}$ is a multiplicative copy of $\mathbb Z$ (with $t^{m_1} t^{m_2} = t^{m_1+m_2}$ and $0 < t^m < t^{m'}$ for $m < m'$).
+
+<!-- lean: Formalism.UG.Ov -->
+**Definition 1 (Local integral subring).** The local integral subring $\mathcal O_v\subset F_v$ is the subring of adic integers in the completion, equivalently the underlying subring of the adic completion of $\mathcal O_F$ at $v$.
+
+<!-- lean: Formalism.UG.qV -->
+**Definition 2 (Residue cardinality).** The integer $q_v$ is the absolute norm of the prime ideal underlying $v$. It is the cardinality of the residue field of $v$.
+
+<!-- lean: Formalism.UG.IsUnifV -->
+**Definition 3 (Uniformizer predicate).** An element $\varpi\in F_v$ is a uniformizer at $v$ if its valuation corresponds to $-1$ in the value group:
+$$ |\varpi|_v = t^{-1}. $$
+
+<!-- lean: Formalism.UG.ordV -->
+**Definition 4 (Integer valuation).** For $z\in F_v$, define $\operatorname{ord}_v(z)=0$ if $|z|_v=0$. If $|z|_v\ne0$ and $|z|_v=t^{-m}$ with $m\in\mathbb Z$, set $\operatorname{ord}_v(z)=m$. Thus $\operatorname{ord}_v$ is the normalized integer valuation, with $\operatorname{ord}_v(\varpi)=1$ for a uniformizer $\varpi$.
+
+<!-- lean: Formalism.UG.diagPow -->
+**Definition 5 (Diagonal power matrix).** For $\omega\in F_v$ and $\mathbf a=(a_0,\ldots,a_{n-1})\in\mathbb Z^n$, let
+$$ D_{\omega}(\mathbf a)=\operatorname{diag}(\omega^{a_0},\ldots,\omega^{a_{n-1}})\in \mathrm{Matrix}_{n\times n}(F_v), $$
+the diagonal matrix over $F_v$ with $i$-th diagonal entry $\omega^{a_i}$, where the powers are integer powers.
+
+<!-- lean: Formalism.UG.IsUpperB -->
+**Definition 6 (Upper triangular general linear matrix).** For $b\in\mathrm{GL}_n(F_v)$, write $[b]$ for the underlying matrix in $\mathrm{Matrix}_{n\times n}(F_v)$. The matrix $b$ is upper triangular if $[b]_{ij}=0$ whenever $j<i$, where $[b]_{ij}$ is the entry in row $i$ and column $j$.
+
+<!-- lean: Formalism.UG.chiDelta -->
+**Definition 7 (Spherical character factor).** For $\alpha=(\alpha_0,\ldots,\alpha_{n-1})\in\mathbb C^n$ and $b\in\mathrm{GL}_n(F_v)$ with underlying diagonal entries $[b]_{ii}$, define
+$$ \chi_\alpha(b)=\prod_{i=0}^{n-1} \alpha_i^{\operatorname{ord}_v([b]_{ii})}\, q_v^{-\operatorname{ord}_v([b]_{ii})\cdot\frac{n-1-2i}{2}}, $$
+where $q_v$ is viewed as a complex number and $i$ in the exponent $\frac{n-1-2i}{2}$ is identified with its complex image.
+
+For commutative rings $A$ and $B$, a ring homomorphism $\phi:A\to B$, and a natural number $n$, let $\mathrm{bc}(\phi):\mathrm{GL}_n(A)\to\mathrm{GL}_n(B)$ be the monoid homomorphism obtained by applying $\phi$ entrywise to matrices. For a field $L$, a subring $\mathcal R\subseteq L$, and a natural number $n$, the subgroup $\mathrm{GLint}_n(\mathcal R)\subseteq\mathrm{GL}_n(L)$ is the range of $\mathrm{bc}$ applied to the inclusion $\mathcal R\hookrightarrow L$; thus it consists of general linear matrices over $L$ that come from invertible matrices over $\mathcal R$.
+
+<!-- lean: Formalism.UG.IsSpherical -->
+**Definition 8 (Spherical function with parameter $\alpha$).** A function $\varphi:\mathrm{GL}_n(F_v)\to\mathbb C$ is spherical with parameter $\alpha\in\mathbb C^n$ if, for every upper triangular $b\in\mathrm{GL}_n(F_v)$, every $\gamma\in\mathrm{GL}_n(F_v)$, and every $\kappa\in\mathrm{GLint}_n(\mathcal O_v)$,
+$$ \varphi(b \gamma \kappa)=\chi_\alpha(b)\varphi(\gamma). $$
+
+<!-- lean: Formalism.UG.CartanDecomp -->
+**Definition 9 (Named proposition: Cartan decomposition).** The named proposition asserts: for every number field $F$, finite place $v$, natural number $n$, and $\varpi\in\mathcal O_v$ that is a uniformizer at $v$, every $\gamma\in\mathrm{GL}_n(F_v)$ admits a nonincreasing vector $\mathbf a\in\mathbb Z^n$ and matrices $\kappa_1,\kappa_2\in\mathrm{GLint}_n(\mathcal O_v)$ such that
+$$ [\gamma]=[\kappa_1]\,D_{\varpi}(\mathbf a)\,[\kappa_2]. $$
+Here nonincreasing means $a_0\ge a_1\ge\cdots\ge a_{n-1}$. This proposition is stated without proof.
+
+<!-- lean: Formalism.UG.CartanUnique -->
+**Definition 10 (Named proposition: Cartan uniqueness).** The named proposition asserts: for every number field $F$, finite place $v$, natural number $n$, and $\varpi\in\mathcal O_v$ that is a uniformizer at $v$, if $\mathbf a,\mathbf a'\in\mathbb Z^n$ are nonincreasing and $\lambda_1,\lambda_2\in\mathrm{GLint}_n(\mathcal O_v)$ satisfy
+$$ [\lambda_1]\,D_{\varpi}(\mathbf a)\,[\lambda_2]=D_{\varpi}(\mathbf a'), $$
+then $\mathbf a=\mathbf a'$.
+
+For a group $G$, a subgroup $K\le G$, and a commutative ring $R$, a function $f:G\to R$ is bi-invariant under $K$ if
+$$ f(u \eta w)=f(\eta) $$
+for all $u,w\in K$ and $\eta\in G$. The predicate $\operatorname{FinDosetSupp}_K(f)$ holds if there exists a finite subset $S\subseteq G$ such that for every $\eta\in G$ with $f(\eta)\ne0$, there exist $s\in S$ and $u,w\in K$ with
+$$ \eta=u s w. $$
+The Hecke module $\operatorname{Hecke}_R(K)$ is the $R$-submodule of all functions $f:G\to R$ that are bi-invariant under $K$ and satisfy $\operatorname{FinDosetSupp}_K(f)$. For functions $f_1,f_2:G\to R$, their convolution is
+$$ (f_1\star f_2)(\eta)=\operatorname{finsum}_{c} f_1(\operatorname{out}(c))\, f_2(\operatorname{out}(c)^{-1}\eta), $$
+where $c$ ranges over the quotient of $G$ by $K$ and $\operatorname{out}(c)$ is the chosen representative of the coset $c$ in $G/K$.
+
+<!-- lean: Formalism.UG.HeckeCommGL -->
+**Definition 11 (Named proposition: commutativity of the spherical Hecke algebra).** The named proposition asserts: for every number field $F$, finite place $v$, natural number $n$, and commutative ring $R$, the convolution product on the Hecke module $\operatorname{Hecke}_R(\mathrm{GLint}_n(\mathcal O_v))$ of $\mathrm{GL}_n(F_v)$ is commutative. Thus, for all $f_1,f_2\in\operatorname{Hecke}_R(\mathrm{GLint}_n(\mathcal O_v))$,
+$$ f_1\star f_2=f_2\star f_1. $$
+
+<!-- lean: Formalism.UG.SphericalExists -->
+**Definition 12 (Named proposition: existence and uniqueness of spherical functions).** The named proposition asserts: for every number field $F$, finite place $v$, natural number $n$, and $\alpha\in\mathbb C^n$ with all $\alpha_i\ne0$, there exists a spherical function $\varphi:\mathrm{GL}_n(F_v)\to\mathbb C$ with $\varphi(1)=1$, and every spherical function $\psi$ with the same parameter $\alpha$ satisfies
+$$ \psi(\gamma)=\psi(1)\varphi(\gamma)\qquad\text{for all }\gamma\in\mathrm{GL}_n(F_v). $$
+
+For a group $G$, a subgroup $K\le G$, a commutative ring $R$, an $R$-module $W$, a function $f:G\to R$, and a function $\Phi:G\to W$, define the Hecke action
+$$ (\operatorname{hAct}_K(f,\Phi))(\eta)=\operatorname{finsum}_{d} f(\operatorname{out}(d))\bullet\Phi(\eta\,\operatorname{out}(d)), $$
+where $d$ ranges over the quotient of $G$ by $K$, $\operatorname{out}(d)$ is the chosen representative of the coset $d$ in $G/K$, and $\bullet$ denotes scalar multiplication.
+
+For a field $L$, a natural number $n$, an element $\omega\in L$, and a natural number $j$, let $\operatorname{diagJ}_{j,n}(\omega)$ be the $n\times n$ matrix over $L$ whose $i$-th diagonal entry is $\omega$ if $i<j$ and $1$ if $i\ge j$, with all off-diagonal entries $0$. For a field $L$, a subring $\mathcal R\subseteq L$, an element $\omega\in L$, natural numbers $n$ and $j$, and a commutative ring $R$, let
+$$ T_{j,n}^{(R,L,\mathcal R,\omega)}:\mathrm{GL}_n(L)\to R $$
+be the indicator function of the set of matrices $\gamma\in\mathrm{GL}_n(L)$ for which there exist $\mu_1,\mu_2\in\mathrm{GLint}_n(\mathcal R)$ such that
+$$ [\gamma]=[\mu_1]\,\operatorname{diagJ}_{j,n}(\omega)\,[\mu_2]. $$
+Thus $T_{j,n}^{(R,L,\mathcal R,\omega)}$ equals $1$ on this set and $0$ outside it. For $\alpha=(\alpha_0,\ldots,\alpha_{n-1})$, write $e_j(\alpha)$ for the $j$-th elementary symmetric sum, namely the sum over $j$-element subsets $S\subseteq\{0,\ldots,n-1\}$ of $\prod_{i\in S}\alpha_i$:
+$$ e_j(\alpha)=\sum_{\substack{S\subseteq\{0,\ldots,n-1\}\\ |S|=j}}\prod_{i\in S}\alpha_i. $$
+
+<!-- lean: Formalism.UG.SatakeTj -->
+**Definition 13 (Named proposition: Satake eigenvalue formula).** The named proposition asserts: for every number field $F$, finite place $v$, natural number $n$, and $\varpi\in\mathcal O_v$ that is a uniformizer at $v$, every $\alpha\in\mathbb C^n$ with all $\alpha_i\ne0$, every spherical function $\varphi$ with parameter $\alpha$, and every natural number $j\le n$, the Hecke action satisfies
+$$ T_{j,n}^{(\mathbb C,F_v,\mathcal O_v,\varpi)}\triangleright\varphi
+= q_v^{\frac{j(n-j)}{2}} e_j(\alpha_0,\ldots,\alpha_{n-1})\,\varphi, $$
+where $\triangleright$ denotes the Hecke action $\operatorname{hAct}$. This is an equality of functions on $\mathrm{GL}_n(F_v)$.
+
+<!-- lean: Formalism.UG.TjCosets -->
+**Definition 14 (Named proposition: double-coset count).** The named proposition (stated without proof) asserts: for every number field $F$, finite place $v$, natural number $n$, and $\varpi\in\mathcal O_v$ that is a uniformizer at $v$, and every natural number $j\le n$,
+$$ \#\{x\in \mathrm{GL}_n(F_v)/\mathrm{GLint}_n(\mathcal O_v): T_{j,n}^{(\mathbb Z,F_v,\mathcal O_v,\varpi)}(\operatorname{out}(x))\ne0\}
+\cdot \prod_{i=0}^{j-1}(q_v^{i+1}-1)
+= \prod_{i=0}^{j-1}(q_v^{n-i}-1), $$
+where $\operatorname{out}(x)$ is a chosen representative of the coset $x$ and the cardinality is viewed as an integer. The value $T_{j,n}^{(\mathbb Z,F_v,\mathcal O_v,\varpi)}(\operatorname{out}(x))$ is independent of the chosen representative: the defining set of $T_{j,n}^{(\mathbb Z,F_v,\mathcal O_v,\varpi)}$ is invariant under left and right multiplication by $\mathrm{GLint}_n(\mathcal O_v)$, since for $\gamma\in\mathrm{GL}_n(F_v)$ with $[\gamma]=[\mu_1]\operatorname{diagJ}_{j,n}(\varpi)[\mu_2]$ and $\kappa\in\mathrm{GLint}_n(\mathcal O_v)$ one has
+$$ [\kappa\gamma]=([\kappa][\mu_1])\operatorname{diagJ}_{j,n}(\varpi)[\mu_2],\qquad
+[\gamma\kappa]=[\mu_1]\operatorname{diagJ}_{j,n}(\varpi)([\mu_2][\kappa]), $$
+with $[\kappa][\mu_1],[\mu_2][\kappa]\in\mathrm{GLint}_n(\mathcal O_v)$.

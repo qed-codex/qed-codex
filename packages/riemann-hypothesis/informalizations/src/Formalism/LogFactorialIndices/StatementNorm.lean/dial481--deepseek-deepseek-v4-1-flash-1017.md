@@ -1,186 +1,100 @@
 ---
 module: "src/Formalism/LogFactorialIndices/StatementNorm.lean"
-declarations: ["Formalism.LatticeIndexTer.NormRelVal"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "1f2dac90f1c5b0ad5ae398f163f9bf980811fa7e3fd0ac5146b81a9317f4bec9", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 5, "undecided": 2, "verified": 1, "wrong": 2}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is inside a noncomputable section and the namespace `Formalism.LatticeIndexTer`. It opens the scoped notation `ComplexConjugate`, so complex conjugation is available. There are no ambient variables or assumptions declared once for all declarations. All five declarations are noncomputable definitions whose type is `Prop`; they have no external arguments. Every quantified type in every declaration lies in Lean’s `Type` (universe 0), not in an arbitrary universe.
+Five propositions are stated below without proof. The culminating statement is the logarithmic product formula, relating the sum of the archimedean logarithms of a nonzero number-field element to a finitely supported sum over height-one primes of the ring of integers. The preceding propositions isolate determinant norm relations, a ratio form of such a relation, a valuation compatibility consequence, and a local integrality criterion for bilinear forms.
 
-## D1. `Formalism.LatticeIndexTer.NormRel`
-
-`NormRel` is the proposition:
-
-For every type $L$ in `Type` with a field structure, every ring homomorphism $\sigma:L\to\mathbb C$, and every ring homomorphism $c:L\to L$, if for every $x\in L$,
-
-$$
-\sigma(c(x))=\overline{\sigma(x)},
-$$
-
-then for every natural number $D$, every $D\times D$ matrix $Y$ over $L$, and every $D\times D$ matrix $G$ over $\mathbb C$,
-
-$$
-\det\big((\sigma(Y))\,G\,(\sigma(Y))^*\big)
+<!-- lean: Formalism.LatticeIndexTer.NormRel -->
+**Proposition 1 (Determinant norm relation).** Let $K$ be a field, let $\tau:K\to\mathbb C$ be a field homomorphism, and let $\alpha:K\to K$ be a ring endomorphism such that
+\[
+\tau(\alpha(x))=\overline{\tau(x)}
+\]
+for every $x\in K$. For every natural number $n$, every matrix $A\in M_n(K)$, and every matrix $B\in M_n(\mathbb C)$, let $\tau(A)$ denote the entrywise image of $A$ under $\tau$, and let $\tau(A)^*$ denote its conjugate transpose. Then
+\[
+\det\bigl(\tau(A)\,B\,\tau(A)^*\bigr)
 =
-\sigma\big(\det(Y)\cdot c(\det(Y))\big)\cdot \det(G).
-$$
+\tau\bigl(\det A\cdot \alpha(\det A)\bigr)\det B.
+\]
 
-Here $\sigma(Y)$ is the matrix obtained by applying $\sigma$ entrywise to $Y$, and $(\sigma(Y))^*$ is its conjugate transpose. The symbol $c(\det(Y))$ means the ring homomorphism $c$ applied to $\det(Y)$, and the product $\det(Y)\cdot c(\det(Y))$ is taken in $L$.
-
-## D2. `Formalism.LatticeIndexTer.NormRelDiv`
-
-`NormRelDiv` is the proposition:
-
-For every type $L$ in `Type` with a field structure, every ring homomorphism $\sigma:L\to\mathbb C$, and every ring homomorphism $c:L\to L$, if for every $x\in L$,
-
-$$
-\sigma(c(x))=\overline{\sigma(x)},
-$$
-
-then for every natural number $D$, every $D\times D$ matrix $Y$ over $L$, every $D\times D$ matrix $G$ over $\mathbb C$, every real number $\kappa$, and every $z_0,z_\mu\in L$, if
-
-$$
-\kappa\ne 0,\qquad z_0\ne 0,\qquad
-\det(G)=\kappa\,\sigma(z_0),
-$$
-
+<!-- lean: Formalism.LatticeIndexTer.NormRelDiv -->
+**Proposition 2 (Ratio form of the determinant norm relation).** Let $K$ be a field, let $\tau:K\to\mathbb C$ be a field homomorphism, and let $\alpha:K\to K$ be a ring endomorphism such that
+\[
+\tau(\alpha(x))=\overline{\tau(x)}
+\]
+for every $x\in K$. Let $n$ be a natural number, let $A\in M_n(K)$, and let $B\in M_n(\mathbb C)$. Let $\lambda$ be a nonzero real number, regarded as a complex number, and let $u,w\in K$. Assume that $u\neq 0$,
+\[
+\det B=\lambda\,\tau(u),
+\]
 and
-
-$$
-\det\big((\sigma(Y))\,G\,(\sigma(Y))^*\big)=\kappa\,\sigma(z_\mu),
-$$
-
-where $\kappa$ is viewed as a complex number, then
-
-$$
-\det(Y)\cdot c(\det(Y))=\frac{z_\mu}{z_0}.
-$$
-
-The division $z_\mu/z_0$ is taken in the field $L$.
-
-## D3. `Formalism.LatticeIndexTer.NormRelVal`
-
-`NormRelVal` is the proposition:
-
-For every type $L$ in `Type` with a field structure, and every ring homomorphism $c:L\to L$, if for every $x\in L$,
-
-$$
-c(c(x))=x,
-$$
-
-then for every pair of additive valuations $v,v'$ from $L$ to `WithTop ℤ`, if for every $x\in L$,
-
-$$
-v'(c(x))=v(x),
-$$
-
-then for every $y,z_0,z_\mu\in L$, if
-
-$$
-z_0\ne 0,\qquad c(z_0)=z_0,\qquad c(z_\mu)=z_\mu,\qquad
-y\cdot c(y)=\frac{z_\mu}{z_0},
-$$
-
-then both equations
-
-$$
-v(y)+v'(y)+v(z_0)=v(z_\mu)
-$$
-
-and
-
-$$
-v(y)+v'(y)+v'(z_0)=v'(z_\mu)
-$$
-
-hold, with the additions taking place in `WithTop ℤ`.
-
-## D4. `Formalism.LatticeIndexTer.IntegralityLocal`
-
-`IntegralityLocal` is the proposition:
-
-For all types $O,K,U,Xm,Zp,E$ in `Type`, with the following assumptions in order:
-- $O$ is a commutative ring, an integral domain, and a discrete valuation ring;
-- $K$ is a field;
-- $K$ is an $O$-algebra;
-- $K$ is a fraction ring of $O$;
-- $U$ is an additive commutative group, a $K$-module, and an $O$-module, with a scalar tower $O,K,U$;
-- $Xm$ is an additive commutative group, a $K$-module, and an $O$-module, with a scalar tower $O,K,Xm$;
-- $Zp$ is an additive commutative group and a $K$-module;
-- $E$ is an additive commutative group and a $K$-module;
-
-then for every $K$-linear map
-
-$$
-P:U\to \operatorname{Hom}_K(Xm,K),
-$$
-
-equivalently a $K$-bilinear form $P:U\times Xm\to K$, every $K$-linear map
-
-$$
-B:U\to \operatorname{Hom}_K(E,K),
-$$
-
-equivalently a $K$-bilinear form $B:U\times E\to K$, every $K$-linear map $pr:Xm\to Zp$, every $K$-submodule $Z\subseteq Zp$, every $K$-linear map $\iota:Zp\to E$, every unit $\zeta\in O^\times$, every $O$-submodule $N\subseteq U$, every $O$-submodule $Mt\subseteq Xm$, every set $abelian_2\subseteq Zp$, every $\varpi\in O$, and every integer $s$, the following hypotheses imply the stated conclusion.
-
-The hypotheses, in order, are:
-1. $\varpi$ is irreducible in $O$.
-2. For all $\varphi\in U$ and $F\in Xm$, if $pr(F)\in Z$, then
-
-$$
-P(\varphi,F)=\zeta\cdot B(\varphi,\iota(pr(F)))
-$$
-
-in $K$, where $\zeta$ is identified with its image under the algebra map $O\to K$.
-3. For all $\varphi\in N$ and $F\in Mt$, there exists $o\in O$ such that
-
-$$
-P(\varphi,F)=\varpi^s\cdot o
-$$
-
-in $K$, where $\varpi$ and $o$ are identified with their images under the algebra map $O\to K$, and $s\in\mathbb Z$ is the integer exponent.
-4. For all $l\in abelian_2$, one has $l\in Z$, and there exists $F\in Mt$ such that $pr(F)=l$.
-
-Under these hypotheses, the conclusion is: for all $\varphi\in N$ and all $l\in abelian_2$, there exists $o\in O$ such that
-
-$$
-B\big(\varpi^{-s}\cdot \varphi,\ \iota(l)\big)=o
-$$
-
-in $K$, where $\varpi^{-s}$ denotes the image in $K$ of $\varpi$ raised to the integer power $-s$, and the scalar multiplication $\varpi^{-s}\cdot\varphi$ is the $K$-module action on $U$.
-
-## D5. `Formalism.LatticeIndexTer.LogProductFormula`
-
-`LogProductFormula` is the proposition:
-
-For every type $L$ in `Type` with a field structure and a number-field structure, and for every $x\in L$, if $x\ne 0$, then
-
-$$
-\sum_{\sigma:L\to\mathbb C}\log\|\sigma(x)\|
+\[
+\det\bigl(\tau(A)\,B\,\tau(A)^*\bigr)
 =
-\sum_{\mathfrak p}^{\mathrm{fs}}
-\left(\operatorname{count}_{L,\mathfrak p}(I_x):\mathbb R\right)
-\cdot
-\log\left(\operatorname{absNorm}(\mathfrak p.asIdeal):\mathbb R\right),
-$$
+\lambda\,\tau(w).
+\]
+Then
+\[
+\det A\cdot \alpha(\det A)=\frac{w}{u}.
+\]
 
-where:
-- the left sum is over all ring homomorphisms $\sigma:L\to\mathbb C$, and $\|\cdot\|$ is the complex norm;
-- $R_L$ denotes `NumberField.RingOfIntegers L`;
-- $I_x$ is the principal fractional ideal
+<!-- lean: Formalism.LatticeIndexTer.NormRelVal -->
+**Proposition 3 (Valuation compatibility consequence).** Let $K$ be a field and let $\alpha:K\to K$ be a ring endomorphism satisfying $\alpha(\alpha(x))=x$ for every $x\in K$. Let $v$ and $v'$ be additive valuations on $K$ with values in $\mathbb Z\cup\{+\infty\}$, and assume that
+\[
+v'(\alpha(x))=v(x)
+\]
+for every $x\in K$. Let $y,u,w\in K$ satisfy $u\neq 0$, $\alpha(u)=u$, $\alpha(w)=w$, and
+\[
+y\,\alpha(y)=\frac{w}{u}.
+\]
+Then
+\[
+v(y)+v'(y)+v(u)=v(w)
+\]
+and
+\[
+v(y)+v'(y)+v'(u)=v'(w).
+\]
 
-$$
-I_x=\operatorname{spanSingleton}\big(\operatorname{nonZeroDivisors}(R_L),x\big);
-$$
+<!-- lean: Formalism.LatticeIndexTer.IntegralityLocal -->
+**Proposition 4 (Local integrality for bilinear forms).** Let $R$ be a commutative domain that is a discrete valuation ring, and let $K$ be its field of fractions, with the induced $R$-algebra structure. Let $U$ and $X$ be $K$-vector spaces that are also $R$-modules with compatible scalar actions, and let $Q$ and $E$ be $K$-vector spaces. Let
+\[
+P:U\times X\to K,\qquad B:U\times E\to K
+\]
+be $K$-bilinear forms, let $\pi:X\to Q$ and $\iota:Q\to E$ be $K$-linear maps, and let $Z\subseteq Q$ be a $K$-subspace. Let $\zeta$ be a unit of $R$, let $N\subseteq U$ and $M\subseteq X$ be $R$-submodules, let $\mathcal A\subseteq Q$ be a set, let $\varpi\in R$, and let $s\in\mathbb Z$. Write $\bar\zeta$, $\bar\varpi$, and $\bar r$ for the images in $K$ of $\zeta$, $\varpi$, and an element $r\in R$ under the structure map.
 
-- the right sum is a finite-support sum over all height-one prime spectra $\mathfrak p$ of `IsDedekindDomain.HeightOneSpectrum R_L`;
-- $\operatorname{count}_{L,\mathfrak p}(I_x)$ is the integer count of $\mathfrak p$ in the fractional ideal $I_x$, coerced to a real number;
-- $\mathfrak p.asIdeal$ is the underlying ideal of $\mathfrak p$, and `Ideal.absNorm` is its absolute norm, coerced to a real number;
-- $\log$ is `Real.log`.
+Assume the following four conditions.
+
+1. $\varpi$ is irreducible in $R$.
+2. For all $\phi\in U$ and $\xi\in X$, if $\pi(\xi)\in Z$, then
+\[
+P(\phi,\xi)=\bar\zeta\,B\bigl(\phi,\iota(\pi(\xi))\bigr).
+\]
+3. For all $\phi\in N$ and $\xi\in M$, there exists $r\in R$ such that
+\[
+P(\phi,\xi)=\bar\varpi^{\,s}\,\bar r.
+\]
+4. Every $l\in\mathcal A$ lies in $Z$ and has the form $l=\pi(\xi)$ for some $\xi\in M$.
+
+Then for every $\phi\in N$ and every $l\in\mathcal A$, there exists $r\in R$ such that
+\[
+B\bigl(\bar\varpi^{-s}\phi,\iota(l)\bigr)=\bar r.
+\]
+
+<!-- lean: Formalism.LatticeIndexTer.LogProductFormula -->
+**Proposition 5 (Logarithmic product formula).** Let $L$ be a number field, let $\mathcal O_L$ be its ring of integers, and let $x\in L$ be nonzero. Let $I=x\mathcal O_L$ be the principal fractional ideal of $\mathcal O_L$ generated by $x$. For each nonzero prime ideal $\mathfrak p$ of $\mathcal O_L$, let $c_{\mathfrak p}\in\mathbb Z$ be the exponent of $\mathfrak p$ in the prime factorization of $I$ (the $\mathfrak p$-adic valuation of $x$), and let $N(\mathfrak p)=[\mathcal O_L:\mathfrak p]$ be the absolute norm of $\mathfrak p$. Then
+\[
+\sum_{\sigma:L\to\mathbb C}\log\lVert\sigma(x)\rVert
+=
+\sum_{\mathfrak p}^{(\mathrm{fin})}
+c_{\mathfrak p}\,
+\log N(\mathfrak p),
+\]
+where the left-hand sum is over all field homomorphisms $\sigma:L\to\mathbb C$ and the right-hand sum is the finitely supported sum over all nonzero prime ideals of $\mathcal O_L$.

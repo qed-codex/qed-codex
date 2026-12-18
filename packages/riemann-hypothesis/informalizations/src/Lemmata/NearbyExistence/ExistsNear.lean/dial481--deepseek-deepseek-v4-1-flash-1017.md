@@ -1,80 +1,37 @@
 ---
 module: "src/Lemmata/NearbyExistence/ExistsNear.lean"
-declarations: ["Bl.NearbyExistence.goal1"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "07ecd9b989a066942108d8c1e06048fcc3b408d5e0d89f30b8c463ec4ad6aeb9", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `Bl.NearbyExistence`. There are no ambient variables outside the single theorem; all parameters are bound in that theorem. The base field $F$ is a type in the small universe `Type` (Lean universe $0$), equipped with `Field F` and `NumberField F` instances. The ring of integers is $\mathcal O_F = \operatorname{NumberField.RingOfIntegers} F$, and $v$ is a height-one spectrum of $\mathcal O_F$, in the same small universe. The adic completion is $F_v = \operatorname{IsDedekindDomain.HeightOneSpectrum.adicCompletion} F v$, and its subring of adic completion integers is $\mathcal O_{F,v} = \operatorname{IsDedekindDomain.HeightOneSpectrum.adicCompletionIntegers} F v$. The valuation on $F_v$ is denoted `Valued.v`, and $1$ is the unit in its value monoid. No definitions in the listed declaration are noncomputable.
+**Overview.** The module proves an approximation theorem for the ring of integers inside the completed ring of integers at a height-one prime of a number field. It shows that if $F$ is a number field, $O_F$ its ring of integers, $v$ a height-one prime of $O_F$, and $x$ an element of the $v$-adic completion of $F$ satisfying $|x|_v\le1$, then some algebraic integer $r\in O_F$ satisfies $|x-r|_v<1$. The central idea is to approximate $x$ first by an element $y\in F$ within the open unit ball using density of $F$ in its completion, then observe that the integrality condition $|x|_v\le1$ forces $y$ to be integral at $v$, and finally replace $y$ by an element of $O_F$ within the open unit ball; the two approximations are combined by the ultrametric inequality.
 
-## D1. `Bl.NearbyExistence.goal1`
+Let $F$ be a number field with ring of integers $O_F$. Let $v$ be a height-one prime of $O_F$ (equivalently, a nonzero prime ideal, since $O_F$ is Dedekind). Write $\widehat F_v$ for the $v$-adic completion of $F$, and write $|\cdot|_v$ for the associated nonarchimedean absolute value on $\widehat F_v$. When $y\in F$, we also write $y$ for its image in $\widehat F_v$ under the canonical embedding. Let
+$$ \widehat O_v = \{z\in\widehat F_v : |z|_v\le1\} $$
+be the completed ring of integers; for $x\in\widehat O_v$ we write $x$ also for its underlying element of $\widehat F_v$. For $r\in O_F$, we write $r$ also for its image in $\widehat F_v$, obtained by composing the inclusion $O_F\subset F$ with the canonical embedding $F\to\widehat F_v$.
 
-The theorem has implicit type parameter $F$, implicit typeclass assumptions `Field F` and `NumberField F`, and explicit parameters $v$ and $x$. Here
+<!-- lean: Bl.NearbyExistence.goal1 -->
+**Theorem 1 (Approximation of completed integers by algebraic integers).** Let $F$ be a number field, let $O_F$ be its ring of integers, let $v$ be a height-one prime of $O_F$, and let $x\in\widehat O_v$. Then there exists $r\in O_F$ such that
+$$ |x-r|_v < 1. $$
 
-$$
-v : \operatorname{HeightOneSpectrum}(\mathcal O_F),
-$$
+**Proof.** Since $F$ is dense in its $v$-adic completion $\widehat F_v$, the open unit ball centered at $x$ contains a point of the image of $F$. Hence there exists $y\in F$ such that
+$$ |x-y|_v<1. $$
+Here we use the density of the canonical embedding $F\to\widehat F_v$.
 
-and
+Because $x\in\widehat O_v$, we have $|x|_v\le1$. The nonarchimedean ultrametric inequality gives
+$$ |y|_v = |x-(x-y)|_v \le \max(|x|_v, |x-y|_v) \le 1. $$
+Thus $y$ is integral at $v$. Since $F$ is a number field, $O_F$ is a Dedekind domain, and we may apply the integral approximation property at the height-one prime $v$: every element of $F$ with $v$-adic absolute value at most $1$ admits an element of $O_F$ whose $v$-adic distance from it is less than $1$. Applying this to $y$, we obtain $r\in O_F$ with
+$$ |y-r|_v<1. $$
 
-$$
-x : \{ z \in F_v \mid z \in \mathcal O_{F,v} \},
-$$
-
-i.e. $x$ is an element of the adic completion together with a proof that it belongs to the adic completion integers. The theorem states that there exists $r \in \mathcal O_F$ such that
-
-$$
-\operatorname{Valued.v}\!\left(x - \operatorname{algebraMap}_{\mathcal O_F \to F_v}(r)\right) < 1.
-$$
-
-In the Lean statement, $x$ is packaged as a subtype element; in the formula one uses its underlying element of $F_v$. The map $\operatorname{algebraMap}_{\mathcal O_F \to F_v}$ is the canonical algebra map from the ring of integers into the adic completion. The existential quantifier is over $r \in \mathcal O_F$.
-
-For the proof, the module first establishes an auxiliary near-approximation fact: for every $x \in F_v$, there exists $y \in F$ such that
-
-$$
-\operatorname{Valued.v}\!\left(x - \operatorname{algebraMap}_{F \to F_v}(y)\right) < 1.
-$$
-
-This is proved by showing that the set
-
-$$
-\{ z \in F_v \mid \operatorname{Valued.v}(x-z) < 1 \}
-$$
-
-is a neighborhood of $x$ (using `Valued.mem_nhds`, `Valuation.restrict_lt_one_iff`, and `Valuation.map_sub_swap`), and then using density of the image of $F$ in $F_v$ (`IsDedekindDomain.HeightOneSpectrum.denseRange_algebraMap`) via `mem_closure_iff_nhds` to choose $y$ in that neighborhood.
-
-Now let $x \in F_v$ be integral, so $\operatorname{Valued.v}(x) \le 1$, as supplied by the subtype proof. Choose $y \in F$ with $\operatorname{Valued.v}(x - y) < 1$. Writing $y = x - (x-y)$ and applying the nonarchimedean inequality for valuations (`Valuation.map_sub`) gives
-
-$$
-\operatorname{Valued.v}(y) \le \max(\operatorname{Valued.v}(x), \operatorname{Valued.v}(x-y)) \le 1.
-$$
-
-Using `IsDedekindDomain.HeightOneSpectrum.valuedAdicCompletion_eq_valuation'`, this is converted to the field valuation $v.valuation_F(y) \le 1$.
-
-Then the theorem applies
-`IsDedekindDomain.HeightOneSpectrum.exists_valuation_sub_lt_of_integer` to $v$, $y$, and the bound $v.valuation_F(y) \le 1$ with threshold $1$. This produces $a \in \mathcal O_F$ such that the field valuation of $y-a$ (equivalently $a-y$) is less than $1$.
-
-To finish, the proof rewrites, using compatibility of the algebra maps $\mathcal O_F \to F \to F_v$ and additivity of the algebra map,
-
-$$
-x - \operatorname{algebraMap}_{\mathcal O_F \to F_v}(a)
-=
-\bigl(x - \operatorname{algebraMap}_{F \to F_v}(y)\bigr)
-+
-\operatorname{algebraMap}_{F \to F_v}\!\left(y - \operatorname{algebraMap}_{\mathcal O_F \to F}(a)\right).
-$$
-
-The first summand has valuation $<1$ by the choice of $y$. The second summand has valuation $<1$ by the choice of $a$, after converting its completion valuation to the field valuation using `valuedAdicCompletion_eq_valuation'` and using `Valuation.map_sub_swap` as needed. Finally, the nonarchimedean additivity property `Valuation.map_add_lt` gives
-
-$$
-\operatorname{Valued.v}\!\left(x - \operatorname{algebraMap}_{\mathcal O_F \to F_v}(a)\right) < 1.
-$$
-
-Thus $r=a$ witnesses the existential conclusion.
+In $\widehat F_v$ we have the identity
+$$ x-r = (x-y)+(y-r). $$
+Both summands on the right have $v$-adic absolute value strictly less than $1$. By the nonarchimedean ultrametric inequality, the sum also has $v$-adic absolute value strictly less than $1$. Therefore
+$$ |x-r|_v<1, $$
+as required.

@@ -1,448 +1,142 @@
 ---
 module: "src/Formalism/SharpRestriction/GlobalSchurBounds/GeneralLinearActions/FrameTransport.lean"
-declarations: ["Formalism.MainNotions.GlobalTheoryTheory.GenusMassVolumes.GaugeFam", "Formalism.MainNotions.GlobalTheoryTheory.GenusMassVolumes.FrameRel", "Formalism.MainNotions.GlobalTheoryTheory.GenusMassVolumes.GaugeFam.IsHaar", "Formalism.MainNotions.GlobalTheoryTheory.GenusMassVolumes.GaugeFam.BasisInv", "Formalism.MainNotions.GlobalTheoryTheory.GenusMassVolumes.GaugeFam.StepCompat", "Formalism.MainNotions.GlobalTheoryTheory.GenusMassVolumes.GaugeFam.IsGauge"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "90fd12884a77fbea7ce726fbd504c569403bd6d678a348245deb1eaed165c630", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 11, "undecided": 4, "verified": 6, "wrong": 1}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a noncomputable section in the namespace  
-`Formalism.MainNotions.GlobalTheoryTheory.GenusMassVolumes`.  
-It opens the scoped tensor-product notation and the namespaces `NumberField`, `IsDedekindDomain`, `MeasureTheory`, and `Topology`.
+This module sets up gauge families of measures on adelic unitary groups attached to a fixed number field and a fixed algebra endomorphism, together with three compatibility conditions: a Haar condition, a change-of-basis condition, and a step-compatibility condition. Their conjunction is called a gauge condition. The module also defines a frame-transport principle and the associated extended and real covolumes. The only two theorem statements are the elementary characterizations of the extended covolume: if a fundamental domain exists, the covolume is the measure of a fundamental domain; and if all fundamental domains have the same measure, then that common measure is the covolume.
 
-All type variables appearing in the declarations are declared in `Type` (universe 0), not in an arbitrary universe. The basic data are types $F,E:\mathrm{Type}$, with assumptions
+Throughout, \(F\) is a number field, \(E\) is a field with an \(F\)-algebra structure, and \(\sigma:E\to E\) is an \(F\)-algebra endomorphism. Write \(A_F\) for the adele ring of \(F\), \(A_{F,\infty}\) for its infinite adele ring, and \(A_{F,\mathrm{fin}}\) for its finite adele ring. For a finite place \(v\) of \(F\), \(F_v\) denotes the completion.
 
-$$
-[\mathrm{Field}\ F],\quad [\mathrm{NumberField}\ F],\quad [\mathrm{Field}\ E],\quad [\mathrm{Algebra}\ F\ E],
-$$
+For a commutative \(F\)-algebra \(R\), put \(E_R=R\otimes_F E\), and let \(E\to E_R\) be the right inclusion \(e\mapsto 1\otimes e\). For a matrix \(g\) over \(E_R\), let \(g^*\) be the transpose of the matrix obtained by applying \(\mathrm{id}_R\otimes\sigma\) entrywise. For \(M\ge 0\) and \(J\in M_M(E)\), let \(J_R\) be the entrywise image of \(J\) in \(M_M(E_R)\). Define
+\[
+H_J(R)=\{\,g\in \mathrm{GL}_M(E_R): g^*J_Rg=J_R\,\}.
+\]
+A matrix \(J\) is called \(\sigma\)-Hermitian nondegenerate if \(\sigma(J_{ji})=J_{ij}\) for all \(i,j\) and \(\det J\ne 0\). The finite subgroup \(H_{\mathrm{fin},J}(R)\) is the image in \(H_J(R)\) of the unitary group
+\[
+U_J(E)=\{\,g\in \mathrm{GL}_M(E): g^*Jg=J\,\}
+\]
+under the inclusion \(E\to E_R\). For a vector \(x_0\in E^M\), let \(x_{0,R}\) be its image in \(E_R^M\), and let \(H_{\mathrm{stab},J,x_0}(R)\) be its stabilizer in \(H_J(R)\) under matrix-vector multiplication. Put
+\[
+H_{\mathrm{stab,fin},J,x_0}(R)=H_{\mathrm{fin},J}(R)\cap H_{\mathrm{stab},J,x_0}(R).
+\]
 
-and an $F$-algebra endomorphism $\sigma:E\to_{\mathrm{alg}[F]} E$. There is no `NumberField E` assumption.
+For \(J\in M_M(E)\), define the Hermitian form
+\[
+h_{J,R}(u,v)=\sum_{i,j}(\mathrm{id}_R\otimes\sigma)(u_i)\,(J_R)_{ij}\,v_j
+\]
+on \(E_R^M\), and the associated quadratic form
+\[
+q_{J,R}(u)=\frac12\operatorname{tr}_{E_R/R}\bigl(h_{J,R}(u,u)\bigr).
+\]
+An additive character of \(A_F\) is called admissible if it is continuous, takes values of modulus \(1\), is trivial on the diagonal image of \(F\), and is nontrivial. For an admissible character \(\psi\) and \(\beta\in F\), the \(X,\beta\) measure condition on a measure \(\nu_X\) on \(X=(A_F\otimes_F E)^M\) is the imported adelic fibre condition: \(\nu_X\) is supported on the set where \(q_{J,A_F}\) equals \(\beta\), it admits self-dual local measures at the infinite place and at all finite places with respect to \(\psi\), these local measures fit into fibre families over the corresponding quadratic maps, and for suitable test functions the global integral against \(\nu_X\) factors as the product of the infinite integral and the product of the finite local integrals at the fibre \(\beta\).
 
-After the structure `GaugeFam`, the module fixes implicit variables $F,E,\sigma$ with the above assumptions. The declarations D2–D6 and D8–D11 use these implicit variables; D1 and D7 bind $F,E,\sigma$ explicitly. D3–D6 also take an explicit gauge family $G$.
+A set \(\mathcal F\subseteq H_J(A_F)\) is a fundamental domain for \(H_{\mathrm{fin},J}\) in \(H_J(A_F)\) with respect to a measure \(\nu\) if it is a fundamental domain for the action of that subgroup. For a subgroup \(K\le H_J(A_F)\), the covolume \(\operatorname{covol}(K,H_J(A_F),\nu)\) is the \(\nu\)-measure of a fundamental domain when one exists; it is the standard extended nonnegative real covolume.
 
-Write $i_R$ for the reference homomorphism `inclR R`, and for $g\in \mathrm{HA}(R,\sigma,J)$ write $A_J(g)$ for the underlying general-linear matrix `HA.mat R σ J g`, viewed as a matrix over $R\otimes_F E$. The notation $\mathrm{AF}(F)$, $\mathrm{Ainf}(F)$, $\mathrm{Af}(F)$, $\mathrm{HA}(R,\sigma,J)$, `HFinIn`, `Hstab`, `HstabFin`, `hE`, `IsHermND`, `IsFDH`, `IsHaarH`, `IsCharAF`, `IsXbetaMeasure`, `IsCompatible`, `AllSome`, `cT`, `covolume`, and `IsFundamentalDomain` refers to the corresponding reference declarations.
+<!-- lean: Formalism.MainNotions.GlobalTheoryTheory.GenusMassVolumes.GaugeFam -->
+**Definition 1 (Gauge family).** A gauge family for \((F,E,\sigma)\) consists of a measure \(\mu_{M,J}\) on \(H_J(A_F)\) for every \(M\in\mathbb N\) and every \(J\in M_M(E)\). The structure itself imposes no compatibility conditions on these measures.
 
----
+<!-- lean: Formalism.MainNotions.GlobalTheoryTheory.GenusMassVolumes.FrameRel -->
+**Definition 2 (Frame relation).** Let \(J\) and \(J'\) be matrices of sizes \(M\) and \(M'\), and let \(B\) be an \(M\times M'\) matrix over \(E\). For \(g\in H_J(A_F)\) and \(g'\in H_{J'}(A_F)\), say that \(g\) and \(g'\) are \(B\)-frame related if
+\[
+g\,B_{A_F}=B_{A_F}\,g',
+\]
+where \(B_{A_F}\) is obtained from \(B\) by applying the inclusion \(E\to A_F\otimes_F E\) entrywise, and \(g,g'\) are regarded as their underlying matrices.
 
-## D1. `Formalism.MainNotions.GlobalTheoryTheory.GenusMassVolumes.GaugeFam`
+<!-- lean: Formalism.MainNotions.GlobalTheoryTheory.GenusMassVolumes.GaugeFam.IsHaar -->
+**Definition 3 (Haar condition).** A gauge family \(G\) satisfies the Haar condition if for every \(M\) and every \(\sigma\)-Hermitian nondegenerate \(J\in M_M(E)\), the measure \(\mu_{M,J}\) is a Haar measure on \(H_J(A_F)\).
 
-This is a structure with explicit parameters $F,E:\mathrm{Type}$, implicit typeclass assumptions
+<!-- lean: Formalism.MainNotions.GlobalTheoryTheory.GenusMassVolumes.GaugeFam.BasisInv -->
+**Definition 4 (Basis-change compatibility).** A gauge family \(G\) satisfies basis-change compatibility if for every \(M\), every \(\sigma\)-Hermitian nondegenerate \(J\in M_M(E)\), every \(P\in \mathrm{GL}_M(E)\), and every \(J'\) with
+\[
+J'=P^*JP,
+\]
+where \(P^*\) is the transpose of \(\sigma(P)\), the following holds: there exists a group isomorphism
+\[
+e:H_J(A_F)\to H_{J'}(A_F)
+\]
+such that every \(g\in H_J(A_F)\) is \(P\)-frame related to \(e(g)\); moreover, every such frame-compatible isomorphism \(e\) transports the measure \(\mu_{M,J}\) to \(\mu_{M,J'}\), i.e.
+\[
+e_*\mu_{M,J}=\mu_{M,J'}.
+\]
 
-$$
-[\mathrm{Field}\ F],\ [\mathrm{NumberField}\ F],\ [\mathrm{Field}\ E],\ [\mathrm{Algebra}\ F\ E],
-$$
-
-and explicit parameter $\sigma:E\to_{\mathrm{alg}[F]} E$.
-
-It has one field:
-
-- $\mu$: for every natural number $M$ and every $M\times M$ matrix $J$ over $E$, a measure on the type
-  
-
-$$
-\mathrm{HA}(\mathrm{AF}(F),\sigma,J).
-$$
-
-  Thus the field has type
-  
-
-$$
-\forall M:\mathbb N,\ \forall J:\mathrm{Matrix}(\mathrm{Fin}\,M,\mathrm{Fin}\,M,E),\ 
-  \mathrm{Measure}\bigl(\mathrm{HA}(\mathrm{AF}(F),\sigma,J)\bigr).
-$$
-
-There are no further fields or conditions.
-
----
-
-## D2. `Formalism.MainNotions.GlobalTheoryTheory.GenusMassVolumes.FrameRel`
-
-This is a definition with ambient implicit $F,E,\sigma$, implicit natural numbers $M,M'$, and explicit parameters
-
-$$
-J:\mathrm{Matrix}(\mathrm{Fin}\,M,\mathrm{Fin}\,M,E),\quad
-J':\mathrm{Matrix}(\mathrm{Fin}\,M',\mathrm{Fin}\,M',E),
-$$
-
-$$
-B:\mathrm{Matrix}(\mathrm{Fin}\,M,\mathrm{Fin}\,M',E),\quad
-g:\mathrm{HA}(\mathrm{AF}(F),\sigma,J),\quad
-g':\mathrm{HA}(\mathrm{AF}(F),\sigma,J').
-$$
-
-It defines a proposition `FrameRel J J' B g g'`, namely the matrix equation over $\mathrm{AF}(F)\otimes_F E$:
-
-$$
-A_J(g)\cdot \bigl(B.\mathrm{map}(i_{\mathrm{AF}(F)})\bigr)
+<!-- lean: Formalism.MainNotions.GlobalTheoryTheory.GenusMassVolumes.GaugeFam.StepCompat -->
+**Definition 5 (Step compatibility).** A gauge family \(G\) satisfies step compatibility if for every \(M\), every \(\sigma\)-Hermitian nondegenerate \(J\in M_{M+1}(E)\), every \(\sigma\)-Hermitian nondegenerate \(J'\in M_M(E)\), every \(x_0\in E^{M+1}\), every \(\beta\in F^\times\), and every \(B\in M_{M+1,M}(E)\) satisfying
+\[
+3\le M+1,\qquad h_J(x_0,x_0)=\beta,\qquad h_J(x_0,B e_j)=0\ \text{for all }j,
+\]
+and
+\[
+J'=B^*JB,
+\]
+the following holds. There exists an admissible additive character \(\psi\) of \(A_F\), and for every admissible \(\psi\), there exists a measure \(\nu_X\) on \(X=(A_F\otimes_F E)^{M+1}\) satisfying the \(X,\beta\) measure condition for \(J,\psi,\beta\), and for every such \(\nu_X\), there exists a group isomorphism
+\[
+e:H_{\mathrm{stab},J,x_0}(A_F)\to H_{J'}(A_F)
+\]
+such that every \(g\in H_{\mathrm{stab},J,x_0}(A_F)\) is \(B\)-frame related to \(e(g)\), and for every such \(e\) the following disintegration identity holds. Let \(\mu_{M,J}'\) be the pushforward of \(\mu_{M,J'}\) along \(e^{-1}\) to \(H_{\mathrm{stab},J,x_0}(A_F)\). Then for every measurable \(f:H_J(A_F)\to[0,\infty]\) and every section \(s\) of the orbit map \(g\mapsto g\cdot x_{0,A_F}\),
+\[
+\int_{H_J(A_F)} f\,d\mu_{M+1,J}
 =
-\bigl(B.\mathrm{map}(i_{\mathrm{AF}(F)})\bigr)\cdot A_{J'}(g'),
-$$
-
-where $B.\mathrm{map}(i_{\mathrm{AF}(F)})$ is the matrix obtained by applying $i_{\mathrm{AF}(F)}$ entrywise to $B$, and $A_J(g)$, $A_{J'}(g')$ are the underlying matrices of $g,g'$.
-
----
-
-## D3. `Formalism.MainNotions.GlobalTheoryTheory.GenusMassVolumes.GaugeFam.IsHaar`
-
-Let $G:\mathrm{GaugeFam}(F,E,\sigma)$ be explicit. The definition `GaugeFam.IsHaar G` is the proposition:
-
-For every natural number $M$ and every $M\times M$ matrix $J$ over $E$, if `IsHermND σ J` holds, then
-
-$$
-\mathrm{IsHaarH}(F,E,\sigma,M,J,G.\mu(M,J))
-$$
-
-holds. Equivalently, the measure assigned by $G$ to every Hermitian nonsingular matrix $J$ is a Haar measure on $\mathrm{HA}(\mathrm{AF}(F),\sigma,J)$.
-
----
-
-## D4. `Formalism.MainNotions.GlobalTheoryTheory.GenusMassVolumes.GaugeFam.BasisInv`
-
-Let $G:\mathrm{GaugeFam}(F,E,\sigma)$ be explicit. The definition `GaugeFam.BasisInv G` is the proposition:
-
-For every natural number $M$, every pair of $M\times M$ matrices $J,J'$ over $E$, and every $P\in \mathrm{GL}(M,E)$, if
-
-$$
-\mathrm{IsHermND}(\sigma,J)
-$$
-
-and
-
-$$
-J'=\operatorname{cT}_\sigma(P)\cdot J\cdot P
-$$
-
-(where $P$ is viewed as an $M\times M$ matrix over $E$, and $\operatorname{cT}_\sigma$ is transpose after applying $\sigma$), then the following `AllSome` statement holds:
-
-- The first predicate is on a group isomorphism
-  
-
-$$
-e:\mathrm{HA}(\mathrm{AF}(F),\sigma,J)\simeq_* \mathrm{HA}(\mathrm{AF}(F),\sigma,J')
-$$
-
-  and says that for every $g$ in the source,
-  
-
-$$
-\mathrm{FrameRel}(J,J',P,g,e(g)).
-$$
-
-- The second predicate says that the pushforward measure satisfies
-  
-
-$$
-(G.\mu(M,J)).\mathrm{map}(e)=G.\mu(M,J').
-$$
-
-Thus `AllSome` asserts that there exists such a compatible isomorphism $e$, and that every such compatible isomorphism pushes $G.\mu(M,J)$ to $G.\mu(M,J')$.
-
----
-
-## D5. `Formalism.MainNotions.GlobalTheoryTheory.GenusMassVolumes.GaugeFam.StepCompat`
-
-Let $G:\mathrm{GaugeFam}(F,E,\sigma)$ be explicit. The definition `GaugeFam.StepCompat G` is the following proposition.
-
-For every natural number $M$, every matrix
-
-$$
-J:\mathrm{Matrix}(\mathrm{Fin}(M+1),\mathrm{Fin}(M+1),E),
-$$
-
-every matrix
-
-$$
-J':\mathrm{Matrix}(\mathrm{Fin}\,M,\mathrm{Fin}\,M,E),
-$$
-
-every
-
-$$
-x:\mathrm{Fin}\,1\to \mathrm{Fin}(M+1)\to E,
-$$
-
-every $\beta:F$, and every matrix
-
-$$
-B:\mathrm{Matrix}(\mathrm{Fin}(M+1),\mathrm{Fin}\,M,E),
-$$
-
-assume the following hypotheses in order:
-
-1. $3\le M+1$;
-2. `IsHermND σ J`;
-3. $\beta\ne 0$;
-4. $h_E^\sigma(J)(x(0),x(0))=\mathrm{algebraMap}_F^E(\beta)$;
-5. for every $j:\mathrm{Fin}\,M$,
-   
-
-$$
-h_E^\sigma(J)(x(0),\,B_{\cdot,j})=0,
-$$
-
-   i.e. $x(0)$ is orthogonal to every column of $B$ under the Hermitian form;
-6. $J'=\operatorname{cT}_\sigma(B)\cdot J\cdot B$;
-7. `IsHermND σ J'`.
-
-Under these hypotheses, the following nested `AllSome` statement holds:
-
-- First, applied to the predicate `IsCharAF F` on additive characters $\psi:\mathrm{AF}(F)\to\mathbb C$: there exists such a character $\psi$, and every such $\psi$ satisfies the next statement.
-- Next, applied to the predicate
-  
-
-$$
-\nu_X\mapsto \mathrm{IsXbetaMeasure}(F,E,\sigma,M+1,J,\psi,\beta,\nu_X)
-$$
-
-  on measures $\nu_X$ on
-  
-
-$$
-\mathrm{Fin}\,1\to \mathrm{Fin}(M+1)\to \mathrm{AF}(F)\otimes_F E,
-$$
-
-  there exists such a measure $\nu_X$, and every such $\nu_X$ satisfies the next statement.
-- Next, applied to the predicate on a group isomorphism
-  
-
-$$
-e:\mathrm{Hstab}(\mathrm{AF}(F),\sigma,J,x)\simeq_* \mathrm{HA}(\mathrm{AF}(F),\sigma,J')
-$$
-
-  saying that for every $g$ in the stabilizer,
-  
-
-$$
-\mathrm{FrameRel}\bigl(J,J',B,\,(g:\mathrm{HA}(\mathrm{AF}(F),\sigma,J)),\,e(g)\bigr),
-$$
-
-  there exists such an isomorphism $e$, and every such $e$ satisfies
-  
-
-$$
-\mathrm{IsCompatible}\bigl(F,E,\sigma,M+1,J,x,\,
-  G.\mu(M+1,J),\,
-  (G.\mu(M,J')).\mathrm{map}(e^{-1}),\,
-  \nu_X\bigr).
-$$
-
-Here $e^{-1}$ denotes the inverse group isomorphism $e.\mathrm{symm}$, mapping $\mathrm{HA}(\mathrm{AF}(F),\sigma,J')$ back to the stabilizer subgroup.
-
----
-
-## D6. `Formalism.MainNotions.GlobalTheoryTheory.GenusMassVolumes.GaugeFam.IsGauge`
-
-Let $G:\mathrm{GaugeFam}(F,E,\sigma)$ be explicit. The definition `GaugeFam.IsGauge G` is the conjunction
-
-$$
-G.\mathrm{IsHaar}\ \wedge\ G.\mathrm{BasisInv}\ \wedge\ G.\mathrm{StepCompat}.
-$$
-
-That is, it asserts the three properties D3, D4, and D5 for the same gauge family $G$.
-
----
-
-## D7. `Formalism.MainNotions.GlobalTheoryTheory.GenusMassVolumes.FrameTransport`
-
-This is a definition with explicit parameters $F,E:\mathrm{Type}$, typeclass assumptions
-
-$$
-[\mathrm{Field}\ F],\ [\mathrm{NumberField}\ F],\ [\mathrm{Field}\ E],\ [\mathrm{Algebra}\ F\ E],
-$$
-
-and explicit $\sigma:E\to_{\mathrm{alg}[F]} E$. It defines a proposition `FrameTransport F E σ`.
-
-The proposition says: for every natural number $M$, every matrix
-
-$$
-J:\mathrm{Matrix}(\mathrm{Fin}(M+1),\mathrm{Fin}(M+1),E),
-$$
-
-every matrix
-
-$$
-J':\mathrm{Matrix}(\mathrm{Fin}\,M,\mathrm{Fin}\,M,E),
-$$
-
-every $x:\mathrm{Fin}\,1\to \mathrm{Fin}(M+1)\to E$, every $\beta:F$, and every
-
-$$
-B:\mathrm{Matrix}(\mathrm{Fin}(M+1),\mathrm{Fin}\,M,E),
-$$
-
-if the following hypotheses hold:
-
-1. `IsHermND σ J`;
-2. $\beta\ne 0$;
-3. $h_E^\sigma(J)(x(0),x(0))=\mathrm{algebraMap}_F^E(\beta)$;
-4. for every $j:\mathrm{Fin}\,M$,
-   
-
-$$
-h_E^\sigma(J)(x(0),B_{\cdot,j})=0;
-$$
-
-5. $J'=\operatorname{cT}_\sigma(B)\cdot J\cdot B$;
-6. `IsHermND σ J'`;
-
-then for every group isomorphism
-
-$$
-e:\mathrm{Hstab}(\mathrm{AF}(F),\sigma,J,x)\simeq_*
-\mathrm{HA}(\mathrm{AF}(F),\sigma,J')
-$$
-
-such that for every $g$ in the stabilizer,
-
-$$
-\mathrm{FrameRel}\bigl(J,J',B,\,(g:\mathrm{HA}(\mathrm{AF}(F),\sigma,J)),\,e(g)\bigr),
-$$
-
-and for every measure $\mu''$ on $\mathrm{HA}(\mathrm{AF}(F),\sigma,J')$, if
-
-$$
-\mathrm{IsHaarH}(F,E,\sigma,M,J',\mu'')
-$$
-
-holds, then:
-
-1. the pushforward measure $(\mu''.\mathrm{map}(e^{-1}))$ is a Haar measure on the stabilizer type;
-2. for every set $\mathcal F''$ on $\mathrm{HA}(\mathrm{AF}(F),\sigma,J')$, if
-   
-
-$$
-\mathrm{IsFDH}(F,E,\sigma,M,J',\mu'',\mathcal F'')
-$$
-
-   holds, then
-   
-
-$$
-\mathrm{IsFundamentalDomain}
-   \bigl(\mathrm{HstabFin}(\mathrm{AF}(F),\sigma,J,x),\,
-   e^{-1}(\mathcal F''),\,
-   \mu''.\mathrm{map}(e^{-1})\bigr)
-$$
-
-   holds, and moreover
-   
-
-$$
-\mu''.\mathrm{map}(e^{-1})\bigl(e^{-1}(\mathcal F'')\bigr)
-   =
-   \mu''(\mathcal F'').
-$$
-
-There is no $3\le M+1$ hypothesis in `FrameTransport`.
-
----
-
-## D8. `Formalism.MainNotions.GlobalTheoryTheory.GenusMassVolumes.volHE`
-
-With implicit $F,E,\sigma$, let $G:\mathrm{GaugeFam}(F,E,\sigma)$ be explicit, let $M:\mathbb N$, and let $J$ be an $M\times M$ matrix over $E$. The definition
-
-$$
-\mathrm{volHE}(G,M,J):\mathrm{ENNReal}
-$$
-
-is the covolume
-
-$$
-\operatorname{covolume}
-\bigl(
-\mathrm{HFinIn}(\mathrm{AF}(F),\sigma,J),\,
-\mathrm{HA}(\mathrm{AF}(F),\sigma,J),\,
-G.\mu(M,J)
-\bigr).
-$$
-
-Thus it is the extended nonnegative real covolume of the subgroup `HFinIn` inside the group `HA`, computed with respect to the measure $G.\mu(M,J)$.
-
----
-
-## D9. `Formalism.MainNotions.GlobalTheoryTheory.GenusMassVolumes.volH`
-
-With the same implicit $F,E,\sigma$ and explicit $G,M,J$, the definition
-
-$$
-\mathrm{volH}(G,M,J):\mathbb R
-$$
-
-is
-
-$$
-(\mathrm{volHE}(G,M,J)).\mathrm{toReal},
-$$
-
-i.e. the real number obtained from the extended nonnegative real number `volHE G M J` by the canonical `toReal` conversion.
-
----
-
-## D10. `Formalism.MainNotions.GlobalTheoryTheory.GenusMassVolumes.volHE_spec`
-
-Let $G:\mathrm{GaugeFam}(F,E,\sigma)$, $M:\mathbb N$, and $J$ an $M\times M$ matrix over $E$. Assume
-
-$$
-h:\exists \mathcal F,\ 
-\mathrm{IsFDH}(F,E,\sigma,M,J,G.\mu(M,J),\mathcal F).
-$$
-
-Then the theorem concludes
-
-$$
-\exists \mathcal F,\ 
-\mathrm{IsFDH}(F,E,\sigma,M,J,G.\mu(M,J),\mathcal F)
-\ \wedge\
-\mathrm{volHE}(G,M,J)=G.\mu(M,J)(\mathcal F).
-$$
-
-Proof outline: from the hypothesis $h$, the proof forms the statement that the measure $G.\mu(M,J)$ has a fundamental domain. It then applies the reference result `HasFundamentalDomain.ExistsIsFundamentalDomain` to choose a fundamental domain and to obtain its fundamental-domain property. Finally, it unfolds the definitions of `volHE` and `covolume` and uses the chosen fundamental-domain property to identify the covolume with the measure of the chosen fundamental domain.
-
----
-
-## D11. `Formalism.MainNotions.GlobalTheoryTheory.GenusMassVolumes.volHE_eq`
-
-Let $G:\mathrm{GaugeFam}(F,E,\sigma)$, $M:\mathbb N$, $J$ an $M\times M$ matrix over $E$, and $c:\mathrm{ENNReal}$. Assume
-
-$$
-h:
-\mathrm{AllSome}
-\bigl(
-\mathcal F\mapsto \mathrm{IsFDH}(F,E,\sigma,M,J,G.\mu(M,J),\mathcal F)
-\bigr)
-\bigl(
-\mathcal F\mapsto G.\mu(M,J)(\mathcal F)=c
-\bigr).
-$$
-
-Then the theorem concludes
-
-$$
-\mathrm{volHE}(G,M,J)=c.
-$$
-
-Proof outline: the first component of the `AllSome` hypothesis supplies a fundamental domain. Applying `volHE_spec` to that existence statement gives a set $\mathcal F$ together with
-
-$$
-\mathrm{IsFDH}(F,E,\sigma,M,J,G.\mu(M,J),\mathcal F)
-$$
-
-and
-
-$$
-\mathrm{volHE}(G,M,J)=G.\mu(M,J)(\mathcal F).
-$$
-
-The second component of the `AllSome` hypothesis, applied to this $\mathcal F$ and its fundamental-domain property, gives
-
-$$
-G.\mu(M,J)(\mathcal F)=c.
-$$
-
-Rewriting the equality from `volHE_spec` by this last equality yields `volHE G M J = c`.
+\int_X\int_{H_{\mathrm{stab},J,x_0}(A_F)} f(s(y)h')\,d\mu_{M,J}'(h')\,d\nu_X(y).
+\]
+
+<!-- lean: Formalism.MainNotions.GlobalTheoryTheory.GenusMassVolumes.GaugeFam.IsGauge -->
+**Definition 6 (Gauge condition).** A gauge family \(G\) is a gauge if it satisfies the Haar condition, basis-change compatibility, and step compatibility.
+
+<!-- lean: Formalism.MainNotions.GlobalTheoryTheory.GenusMassVolumes.FrameTransport -->
+**Definition 7 (Frame transport).** The endomorphism \(\sigma\) has frame transport if the following holds. For every \(M\), every \(\sigma\)-Hermitian nondegenerate \(J\in M_{M+1}(E)\), every \(\sigma\)-Hermitian nondegenerate \(J'\in M_M(E)\), every \(x_0\in E^{M+1}\), every \(\beta\in F^\times\), and every \(B\in M_{M+1,M}(E)\) satisfying
+\[
+h_J(x_0,x_0)=\beta,\qquad h_J(x_0,B e_j)=0\ \text{for all }j,
+\qquad J'=B^*JB,
+\]
+and for every group isomorphism
+\[
+e:H_{\mathrm{stab},J,x_0}(A_F)\to H_{J'}(A_F)
+\]
+that is \(B\)-frame compatible, and for every Haar measure \(\nu\) on \(H_{J'}(A_F)\), the pushforward of \(\nu\) along \(e^{-1}\) is a Haar measure on \(H_{\mathrm{stab},J,x_0}(A_F)\). Moreover, for every fundamental domain \(\mathcal F'\) for \(H_{\mathrm{fin},J'}\) in \(H_{J'}(A_F)\) with respect to \(\nu\), its preimage \(e^{-1}\mathcal F'\) is a fundamental domain for \(H_{\mathrm{stab,fin},J,x_0}\) in \(H_{\mathrm{stab},J,x_0}(A_F)\) with respect to that pushforward measure, and
+\[
+(e^{-1})_*\nu\,(e^{-1}\mathcal F')=\nu(\mathcal F').
+\]
+
+<!-- lean: Formalism.MainNotions.GlobalTheoryTheory.GenusMassVolumes.volHE -->
+**Definition 8 (Extended covolume).** For a gauge family \(G\), \(M\in\mathbb N\), and \(J\in M_M(E)\), define the extended covolume
+\[
+\operatorname{vol}^{\mathrm{E}}_G(M,J)
+=
+\operatorname{covol}\!\left(H_{\mathrm{fin},J}(A_F),H_J(A_F),\mu_{M,J}\right)
+\in[0,\infty].
+\]
+
+<!-- lean: Formalism.MainNotions.GlobalTheoryTheory.GenusMassVolumes.volH -->
+**Definition 9 (Real covolume).** For a gauge family \(G\), \(M\in\mathbb N\), and \(J\in M_M(E)\), define the real covolume \(\operatorname{vol}_G(M,J)\in\mathbb R\) to be the real value of the extended nonnegative real covolume \(\operatorname{vol}^{\mathrm{E}}_G(M,J)\in[0,\infty]\) (taking \(0\) if \(\operatorname{vol}^{\mathrm{E}}_G(M,J)=\infty\)).
+
+<!-- lean: Formalism.MainNotions.GlobalTheoryTheory.GenusMassVolumes.volHE_spec -->
+**Theorem 10 (Covolume is the measure of a fundamental domain).** Let \(G\) be a gauge family, \(M\in\mathbb N\), and \(J\in M_M(E)\). If there exists a fundamental domain for \(H_{\mathrm{fin},J}\) in \(H_J(A_F)\) with respect to \(\mu_{M,J}\), then there exists such a fundamental domain \(\mathcal F\) satisfying
+\[
+\operatorname{vol}^{\mathrm{E}}_G(M,J)=\mu_{M,J}(\mathcal F).
+\]
+
+*Proof.* The existence hypothesis says that the subgroup has a fundamental domain. By the definition of covolume, the covolume of a subgroup with a fundamental domain is the measure of that fundamental domain. Choosing such a fundamental domain gives the required equality. \(\square\)
+
+<!-- lean: Formalism.MainNotions.GlobalTheoryTheory.GenusMassVolumes.volHE_eq -->
+**Theorem 11 (Covolume determined by a common fundamental-domain measure).** Let \(G\) be a gauge family, \(M\in\mathbb N\), \(J\in M_M(E)\), and \(c\in[0,\infty]\). Suppose that there exists a fundamental domain for \(H_{\mathrm{fin},J}\) in \(H_J(A_F)\) with respect to \(\mu_{M,J}\), and that every such fundamental domain \(\mathcal F\) satisfies
+\[
+\mu_{M,J}(\mathcal F)=c.
+\]
+Then
+\[
+\operatorname{vol}^{\mathrm{E}}_G(M,J)=c.
+\]
+
+*Proof.* By Theorem 10, choose a fundamental domain \(\mathcal F\) with
+\[
+\operatorname{vol}^{\mathrm{E}}_G(M,J)=\mu_{M,J}(\mathcal F).
+\]
+The hypothesis that every fundamental domain has measure \(c\) gives \(\mu_{M,J}(\mathcal F)=c\). Hence the extended covolume equals \(c\). \(\square\)

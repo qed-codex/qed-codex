@@ -1,403 +1,132 @@
 ---
 module: "src/Formalism/QuotientMetricDivisors/LatticeGlueUnique.lean"
-declarations: ["Formalism.DivisionValues.glueLat", "Formalism.DivisionValues.LatticeGlue", "Formalism.DivisionValues.LatticeGlueUnique", "Formalism.DivisionValues.LatticeGlueIndep", "Formalism.DivisionValues.LatticeGlueSemi", "Formalism.DivisionValues.StepBGlue"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "7a192dec04c7444ef3ae92b0d305f2cb5fb269ef5b81b666951cd2cc4627dc56", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 7, "undecided": 1, "verified": 6, "wrong": 0}
 ---
 
-# Setting
-
-The module is in the namespace `Formalism.DivisionValues`, inside a `noncomputable section`. Thus every declaration below is noncomputable. No ambient variables are declared once for all; each declaration introduces its own binders. The module opens `Module`, `NumberField`, and `IsDedekindDomain`, and opens scoped `Matrix` notation.
-
-For a number field $K$, write $\mathcal O_K$ for `NumberField.RingOfIntegers K`, denoted in the source by `𝓞 K`. For a height-one prime $w$ of $\mathcal O_K$, write $w.asIdeal$ for its underlying ideal. All submodules occurring below are $\mathcal O_K$-submodules of $K$-vector spaces of the form $\mathrm{Fin}(n)\to K$. The type $K$ is required to lie in `Type` (universe $0$); similarly, whenever a quantified type `Tup` appears, it is required to lie in `Type` (universe $0$).
-
-For brevity, in the statements below:
-- $\operatorname{loc}_2(p,M)$ abbreviates `Formalism.HermitianLatticesTheory.localization₂ p M`;
-- $\operatorname{loc}(p,M)$ abbreviates `Formalism.HermitianLatticesTheory.loc (K := K) p M`;
-- $\operatorname{matLat}(\phi,M)$ abbreviates `Formalism.DivisionValues.matLat φ M`.
-
-These are only citations/abbreviations; their definitions are in the reference material.
-
----
-
-## D1. `Formalism.DivisionValues.glueLat`
-
-This is a definition with parameters $K$ (implicit), the typeclass arguments `[Field K]` and `[NumberField K]` (instance implicit), $D:\mathbb N$ (implicit), and $L$ (explicit), where
-
-$$
-L:\operatorname{HeightOneSpectrum}(\mathcal O_K)\to \operatorname{Submodule}_{\mathcal O_K}(\mathrm{Fin}(D)\to K).
-$$
-
-It defines
-
-$$
-\operatorname{glueLat}(L)
-=
-\bigcap_{w:\operatorname{HeightOneSpectrum}(\mathcal O_K)}
-\operatorname{loc}_2\bigl(w.asIdeal,\,L(w)\bigr),
-$$
-
-i.e. the infimum (intersection) of the submodules $\operatorname{loc}_2(w.asIdeal,L(w))$ over all height-one primes $w$ of $\mathcal O_K$. The result is again an $\mathcal O_K$-submodule of $\mathrm{Fin}(D)\to K$.
-
----
-
-## D2. `Formalism.DivisionValues.LatticeGlue`
-
-This is a parameterless proposition. It states:
-
-For every type $K$ in `Type` with `[Field K]` and `[NumberField K]`, every $D:\mathbb N$, every submodule
-
-$$
-L_0\subseteq \mathrm{Fin}(D)\to K
-$$
-
-over $\mathcal O_K$, and every family
-
-$$
-L:\operatorname{HeightOneSpectrum}(\mathcal O_K)\to \operatorname{Submodule}_{\mathcal O_K}(\mathrm{Fin}(D)\to K),
-$$
-
-if
-1. $L_0$ satisfies `Submodule.IsLattice K L0`;
-2. for every height-one prime $w$, $L(w)$ satisfies `Submodule.IsLattice K (L w)`;
-3. the set
-
-$$
-\{\,w:\operatorname{HeightOneSpectrum}(\mathcal O_K)\mid
-\operatorname{loc}_2(w.asIdeal,L(w))
-\neq
-\operatorname{loc}_2(w.asIdeal,L_0)\,\}
-$$
-
-is finite,
-
-then:
-1. `Submodule.IsLattice K (glueLat L)` holds;
-2. for every height-one prime $w$,
-
-$$
-\operatorname{loc}_2\bigl(w.asIdeal,\operatorname{glueLat}(L)\bigr)
-=
-\operatorname{loc}_2\bigl(w.asIdeal,L(w)\bigr).
-$$
-
-There are no top-level parameters; all variables are quantified inside the proposition.
-
----
-
-## D3. `Formalism.DivisionValues.LatticeGlueUnique`
-
-This is a parameterless proposition. It states:
-
-For every type $K$ in `Type` with `[Field K]` and `[NumberField K]`, every $D:\mathbb N$, and every pair of $\mathcal O_K$-submodules
-
-$$
-R,R'\subseteq \mathrm{Fin}(D)\to K,
-$$
-
-the following three assertions hold:
-
-1. If for every height-one prime $w$,
-
-$$
-\operatorname{loc}_2(w.asIdeal,R)
-=
-\operatorname{loc}_2(w.asIdeal,R'),
-$$
-
-then $R=R'$.
-
-2. If for every height-one prime $w$,
-
-$$
-\operatorname{loc}_2(w.asIdeal,R)
-\le
-\operatorname{loc}_2(w.asIdeal,R'),
-$$
-
-then $R\le R'$.
-
-3. For the constant family $w\mapsto R$,
-
-$$
-\operatorname{glueLat}(w\mapsto R)=R.
-$$
-
-No lattice hypotheses are required in this proposition. There are no top-level parameters.
-
----
-
-## D4. `Formalism.DivisionValues.LatticeGlueIndep`
-
-This is a parameterless proposition. It states:
-
-For every type $K$ in `Type` with `[Field K]` and `[NumberField K]`, every $D:\mathbb N$, every pair of $\mathcal O_K$-submodules
-
-$$
-L_0,L_1\subseteq \mathrm{Fin}(D)\to K,
-$$
-
-if $L_0$ and $L_1$ both satisfy `Submodule.IsLattice K`, then for every set
-
-$$
-S\subseteq \operatorname{HeightOneSpectrum}(\mathcal O_K)
-$$
-
-with $S$ finite, there exists a unique $\mathcal O_K$-submodule
-
-$$
-R\subseteq \mathrm{Fin}(D)\to K
-$$
-
-such that:
-1. `Submodule.IsLattice K R` holds;
-2. for every $w\in S$,
-
-$$
-\operatorname{loc}_2(w.asIdeal,R)
-=
-\operatorname{loc}_2(w.asIdeal,L_1);
-$$
-
-3. for every $w\notin S$,
-
-$$
-\operatorname{loc}_2(w.asIdeal,R)
-=
-\operatorname{loc}_2(w.asIdeal,L_0).
-$$
-
-There are no top-level parameters.
-
----
-
-## D5. `Formalism.DivisionValues.LatticeGlueSemi`
-
-This is a parameterless proposition. It states:
-
-For every type $K$ in `Type` with `[Field K]`, `[NumberField K]`, and `[StarRing K]`, and every $D:\mathbb N$, the following two assertions hold.
-
-First, for every $\mathcal O_K$-submodule
-
-$$
-L_0\subseteq \mathrm{Fin}(D)\to K
-$$
-
-and every family
-
-$$
-L:\operatorname{HeightOneSpectrum}(\mathcal O_K)\to
-\operatorname{Submodule}_{\mathcal O_K}(\mathrm{Fin}(D)\to K),
-$$
-
-if
-1. $L_0$ satisfies `Submodule.IsLattice K L0`;
-2. for every height-one prime $w$, $L(w)$ satisfies `Submodule.IsLattice K (L w)`;
-3. for every height-one prime $w$, $L(\operatorname{conjPl}(w))=L(w)$;
-4. the set
-
-$$
-\{\,w:\operatorname{HeightOneSpectrum}(\mathcal O_K)\mid
-\operatorname{loc}(w.asIdeal,L(w))
-\neq
-\operatorname{loc}(w.asIdeal,L_0)\,\}
-$$
-
-is finite,
-
-then:
-1. `Submodule.IsLattice K (glueLat L)` holds;
-2. for every height-one prime $w$,
-
-$$
-\operatorname{loc}\bigl(w.asIdeal,\operatorname{glueLat}(L)\bigr)
-=
-\operatorname{loc}\bigl(w.asIdeal,L(w)\bigr);
-$$
-
-3. $\operatorname{glueLat}(L)$ equals the infimum
-
-$$
-\bigcap_{w:\operatorname{HeightOneSpectrum}(\mathcal O_K)}
-\operatorname{loc}\bigl(w.asIdeal,L(w)\bigr).
-$$
-
-Second, for every pair of $\mathcal O_K$-submodules
-
-$$
-R,R'\subseteq \mathrm{Fin}(D)\to K,
-$$
-
-if for every height-one prime $w$,
-
-$$
-\operatorname{loc}(w.asIdeal,R)
-=
-\operatorname{loc}(w.asIdeal,R'),
-$$
-
-then $R=R'$.
-
-There are no top-level parameters.
-
----
-
-## D6. `Formalism.DivisionValues.StepBGlue`
-
-This is a parameterless proposition. It states:
-
-For every type $K$ in `Type` with `[Field K]`, `[NumberField K]`, and `[StarRing K]`, every $D:\mathbb N$, every type $\mathrm{Tup}$ in `Type`, every $\mu_0:\mathrm{Tup}$, and every function
-
-$$
-\mu:\operatorname{HeightOneSpectrum}(\mathcal O_K)\to \mathrm{Tup},
-$$
-
-if
-1. for every height-one prime $w$, $\mu(\operatorname{conjPl}(w))=\mu(w)$;
-2. the set $\{\,w:\operatorname{HeightOneSpectrum}(\mathcal O_K)\mid \mu(w)\neq \mu_0\,\}$ is finite,
-
-then for every family
-
-$$
-\mathrm{abelian}_2:\mathrm{Tup}\to
-\operatorname{Submodule}_{\mathcal O_K}(\mathrm{Fin}(D)\to K)
-$$
-
-satisfying `Submodule.IsLattice K (abelian₂ t)` for every $t:\mathrm{Tup}$, and for every family of $D\times D$ matrices
-
-$$
-\iota:\mathrm{Tup}\to \operatorname{Matrix}(\mathrm{Fin}(D),\mathrm{Fin}(D),K)
-$$
-
-such that $\det(\iota(t))$ is a unit in $K$ for every $t:\mathrm{Tup}$, the following hold.
-
-First, there exists a unique $\mathcal O_K$-submodule
-
-$$
-R\subseteq \mathrm{Fin}(D)\to K
-$$
-
-such that for every height-one prime $w$,
-
-$$
-\operatorname{loc}_2(w.asIdeal,R)
-=
-\operatorname{loc}_2\left(
-w.asIdeal,\,
-\operatorname{matLat}\bigl(\iota(\mu(w)),\mathrm{abelian}_2(\mu(w))\bigr)
-\right).
-$$
-
-Second, for every $\mathcal O_K$-submodule
-
-$$
-R\subseteq \mathrm{Fin}(D)\to K,
-$$
-
-if for every height-one prime $w$,
-
-$$
-\operatorname{loc}_2(w.asIdeal,R)
-=
-\operatorname{loc}_2\left(
-w.asIdeal,\,
-\operatorname{matLat}\bigl(\iota(\mu(w)),\mathrm{abelian}_2(\mu(w))\bigr)
-\right),
-$$
-
-then:
-1. `Submodule.IsLattice K R` holds;
-2. $R=\operatorname{glueLat}\bigl(w\mapsto \operatorname{matLat}(\iota(\mu(w)),\mathrm{abelian}_2(\mu(w)))\bigr)$;
-3. for every height-one prime $w$,
-
-$$
-\operatorname{loc}(w.asIdeal,R)
-=
-\operatorname{loc}\left(
-w.asIdeal,\,
-\operatorname{matLat}\bigl(\iota(\mu(w)),\mathrm{abelian}_2(\mu(w))\bigr)
-\right);
-$$
-
-4. the set
-
-$$
-\{\,w:\operatorname{HeightOneSpectrum}(\mathcal O_K)\mid
-\operatorname{loc}_2(w.asIdeal,R)
-\neq
-\operatorname{loc}_2\left(
-w.asIdeal,\,
-\operatorname{matLat}(\iota(\mu_0),\mathrm{abelian}_2(\mu_0))
-\right)\,\}
-$$
-
+# Mathematical Exposition
+
+This module records local-to-global gluing assertions for lattices in finite powers of a number field. The central object is the intersection of all prime localizations of a family of lattices; the main assertions say that, under suitable finiteness and symmetry hypotheses, this intersection is again a lattice, recovers the prescribed localizations, and is uniquely determined by them. The module states these assertions as propositions; it does not supply their proofs.
+
+Let \(K\) be a number field with ring of integers \(O_K\). For \(D\ge 0\), write \(V_D=K^D\), viewed as an \(O_K\)-module, and let \(\mathcal P_K\) be the set of height-one primes of \(O_K\), equivalently the nonzero prime ideals of \(O_K\). For \(\mathfrak p\in\mathcal P_K\) and an \(O_K\)-submodule \(L\subseteq V_D\), define the prime localization
+\[
+\ell_{\mathfrak p}(L)=\{x\in V_D:\exists s\in O_K\setminus\mathfrak p,\; sx\in L\}.
+\]
+This is the localization of \(L\) at the complement of \(\mathfrak p\).
+
+When \(K\) is equipped with a star-ring structure, let \(\sigma\) be the automorphism of \(O_K\) induced by the star operation, and write \(\sigma(\mathfrak p)\) for the image of \(\mathfrak p\) under \(\sigma\). Let \(S_{\mathfrak p}\) be the multiplicative submonoid of \(O_K\) generated by those \(s\in O_K\) such that \(s\notin\mathfrak p\) and \(\sigma(s)\notin\mathfrak p\). Define the Hermitian localization
+\[
+\lambda_{\mathfrak p}(L)=\{x\in V_D:\exists s\in S_{\mathfrak p},\; sx\in L\}.
+\]
+For a matrix \(A\) with \(d'\) rows and \(d\) columns over \(K\), and a submodule \(L\subseteq K^d\), set
+\[
+\Phi_A(L)=\{Av:v\in L\}\subseteq K^{d'}.
+\]
+Thus \(\Phi_A(L)\) is the image of \(L\) under the linear map \(v\mapsto Av\). An \(O_K\)-submodule \(L\subseteq V_D\) is called an \(O_K\)-lattice (or simply a lattice) if it is finitely generated over \(O_K\) and its \(K\)-span equals \(V_D\).
+
+<!-- lean: Formalism.DivisionValues.glueLat -->
+**Definition 1 (Glue of a local family).** For a family \((L_{\mathfrak p})_{\mathfrak p\in\mathcal P_K}\) of \(O_K\)-submodules of \(V_D\), define
+\[
+\operatorname{Glue}(L_\bullet)=\bigcap_{\mathfrak p\in\mathcal P_K}\ell_{\mathfrak p}(L_{\mathfrak p}).
+\]
+
+<!-- lean: Formalism.DivisionValues.LatticeGlue -->
+**Proposition 1 (Local gluing of lattices).** Let \(K\) be a number field, let \(D\ge0\), let \(L_0\subseteq V_D\) be a lattice, and let \((L_{\mathfrak p})_{\mathfrak p\in\mathcal P_K}\) be a family of \(O_K\)-submodules of \(V_D\) such that every \(L_{\mathfrak p}\) is a lattice. Suppose the set
+\[
+\{\mathfrak p\in\mathcal P_K:\ell_{\mathfrak p}(L_{\mathfrak p})\ne\ell_{\mathfrak p}(L_0)\}
+\]
+is finite. Then \(\operatorname{Glue}(L_\bullet)\) is a lattice, and for every \(\mathfrak p\in\mathcal P_K\),
+\[
+\ell_{\mathfrak p}(\operatorname{Glue}(L_\bullet))=\ell_{\mathfrak p}(L_{\mathfrak p}).
+\]
+
+<!-- lean: Formalism.DivisionValues.LatticeGlueUnique -->
+**Proposition 2 (Uniqueness and recovery from localizations).** Let \(K\) be a number field, let \(D\ge0\), and let \(P,P'\subseteq V_D\) be \(O_K\)-submodules. Then:
+
+1. If \(\ell_{\mathfrak p}(P)=\ell_{\mathfrak p}(P')\) for every \(\mathfrak p\in\mathcal P_K\), then \(P=P'\).
+2. If \(\ell_{\mathfrak p}(P)\subseteq\ell_{\mathfrak p}(P')\) for every \(\mathfrak p\in\mathcal P_K\), then \(P\subseteq P'\).
+3. If \(P_\bullet\) is the constant family with \(P_{\mathfrak p}=P\) for all \(\mathfrak p\), then
+\[
+\operatorname{Glue}(P_\bullet)=P.
+\]
+
+<!-- lean: Formalism.DivisionValues.LatticeGlueIndep -->
+**Proposition 3 (Gluing prescribed local changes on a finite set).** Let \(K\) be a number field, let \(D\ge0\), and let \(Q_0,Q_1\subseteq V_D\) be lattices. Let \(\Sigma\subseteq\mathcal P_K\) be a finite set. Then there exists a unique \(O_K\)-submodule \(Q\subseteq V_D\) such that \(Q\) is a lattice,
+\[
+\ell_{\mathfrak p}(Q)=\ell_{\mathfrak p}(Q_1)\quad\text{for all }\mathfrak p\in\Sigma,
+\]
+and
+\[
+\ell_{\mathfrak p}(Q)=\ell_{\mathfrak p}(Q_0)\quad\text{for all }\mathfrak p\notin\Sigma.
+\]
+
+<!-- lean: Formalism.DivisionValues.LatticeGlueSemi -->
+**Proposition 4 (Hermitian gluing and uniqueness).** Assume \(K\) carries a star-ring structure, with \(\sigma\) as above, and let \(D\ge0\).
+
+1. Let \(F_0\subseteq V_D\) be a lattice, and let \((F_{\mathfrak p})_{\mathfrak p\in\mathcal P_K}\) be a family of lattices in \(V_D\) such that
+\[
+F_{\sigma(\mathfrak p)}=F_{\mathfrak p}
+\]
+for every \(\mathfrak p\in\mathcal P_K\). Suppose the set
+\[
+\{\mathfrak p\in\mathcal P_K:\lambda_{\mathfrak p}(F_{\mathfrak p})\ne\lambda_{\mathfrak p}(F_0)\}
+\]
+is finite. Then \(\operatorname{Glue}(F_\bullet)\) is a lattice,
+\[
+\lambda_{\mathfrak p}(\operatorname{Glue}(F_\bullet))=\lambda_{\mathfrak p}(F_{\mathfrak p})
+\]
+for every \(\mathfrak p\in\mathcal P_K\), and
+\[
+\operatorname{Glue}(F_\bullet)=\bigcap_{\mathfrak p\in\mathcal P_K}\lambda_{\mathfrak p}(F_{\mathfrak p}).
+\]
+
+2. If \(G,G'\subseteq V_D\) satisfy
+\[
+\lambda_{\mathfrak p}(G)=\lambda_{\mathfrak p}(G')
+\]
+for every \(\mathfrak p\in\mathcal P_K\), then \(G=G'\).
+
+<!-- lean: Formalism.DivisionValues.StepBGlue -->
+**Proposition 5 (Gluing matrix-transformed families with finite deviation).** Assume \(K\) carries a star-ring structure, with \(\sigma\) as above. Let \(D\ge0\), let \(\mathcal T\) be an index set, let \(u_0\in\mathcal T\), and let \(u:\mathcal P_K\to\mathcal T\) satisfy
+\[
+u(\sigma(\mathfrak p))=u(\mathfrak p)
+\]
+for every \(\mathfrak p\in\mathcal P_K\), and suppose the set
+\[
+\{\mathfrak p\in\mathcal P_K:u(\mathfrak p)\ne u_0\}
+\]
+is finite. For every \(t\in\mathcal T\), let \(E_t\subseteq V_D\) be a lattice, and let \(\iota_t\in M_D(K)\) be an invertible matrix, equivalently \(\det(\iota_t)\ne0\). Then:
+
+1. There exists a unique \(O_K\)-submodule \(U\subseteq V_D\) such that for every \(\mathfrak p\in\mathcal P_K\),
+\[
+\ell_{\mathfrak p}(U)=\ell_{\mathfrak p}\bigl(\Phi_{\iota_{u(\mathfrak p)}}(E_{u(\mathfrak p)})\bigr).
+\]
+
+2. Any \(O_K\)-submodule \(U\subseteq V_D\) satisfying this local equality is a lattice, equals
+\[
+\operatorname{Glue}\bigl(\mathfrak p\mapsto \Phi_{\iota_{u(\mathfrak p)}}(E_{u(\mathfrak p)})\bigr),
+\]
+satisfies
+\[
+\lambda_{\mathfrak p}(U)=\lambda_{\mathfrak p}\bigl(\Phi_{\iota_{u(\mathfrak p)}}(E_{u(\mathfrak p)})\bigr)
+\]
+for every \(\mathfrak p\in\mathcal P_K\), and the set
+\[
+\{\mathfrak p\in\mathcal P_K:\ell_{\mathfrak p}(U)\ne\ell_{\mathfrak p}\bigl(\Phi_{\iota_{u_0}}(E_{u_0})\bigr)\}
+\]
 is finite.
 
-There are no top-level parameters.
-
----
-
-## D7. `Formalism.DivisionValues.DivIntoDualGlue`
-
-This is a parameterless proposition. It states:
-
-For every type $K$ in `Type` with `[Field K]`, `[NumberField K]`, and `[StarRing K]`, every $D:\mathbb N$, every type $\mathrm{Tup}$ in `Type`, every $\mu_0:\mathrm{Tup}$, and every function
-
-$$
-\mu:\operatorname{HeightOneSpectrum}(\mathcal O_K)\to \mathrm{Tup},
-$$
-
-if the set $\{\,w:\operatorname{HeightOneSpectrum}(\mathcal O_K)\mid \mu(w)\neq \mu_0\,\}$ is finite, then for every function
-
-$$
-n:\mathrm{Tup}\to \mathbb N
-$$
-
-and every family of $\mathcal O_K$-submodules
-
-$$
-M:\prod_{t:\mathrm{Tup}}
-\operatorname{Submodule}_{\mathcal O_K}(\mathrm{Fin}(n(t))\to K),
-$$
-
-if `Submodule.IsLattice K (M t)` holds for every $t:\mathrm{Tup}$, then for every family of matrices
-
-$$
-\pi:\prod_{t:\mathrm{Tup}}
-\operatorname{Matrix}(\mathrm{Fin}(D),\mathrm{Fin}(n(t)),K)
-$$
-
-such that the map given by multiplication by $\pi(t)$ is surjective for every $t:\mathrm{Tup}$, and for every family of $D\times D$ matrices
-
-$$
-\iota:\mathrm{Tup}\to \operatorname{Matrix}(\mathrm{Fin}(D),\mathrm{Fin}(D),K)
-$$
-
-such that $\det(\iota(t))$ is a unit in $K$ for every $t:\mathrm{Tup}$, there exists a unique $\mathcal O_K$-submodule
-
-$$
-R\subseteq \mathrm{Fin}(D)\to K
-$$
-
-such that:
-1. `Submodule.IsLattice K R` holds;
-2. for every height-one prime $w$,
-
-$$
-\operatorname{loc}_2(w.asIdeal,R)
-=
-\operatorname{loc}_2\left(
-w.asIdeal,\,
-\operatorname{matLat}\left(
-\iota(\mu(w)),\,
-\operatorname{matLat}\left(\pi(\mu(w)),M(\mu(w))\right)
-\right)
-\right).
-$$
-
-There are no top-level parameters.
+<!-- lean: Formalism.DivisionValues.DivIntoDualGlue -->
+**Proposition 6 (Gluing through surjective projections and invertible matrices).** Assume \(K\) carries a star-ring structure. Let \(D\ge0\), let \(\mathcal U\) be an index set, let \(v_0\in\mathcal U\), and let \(v:\mathcal P_K\to\mathcal U\) be such that the set
+\[
+\{\mathfrak p\in\mathcal P_K:v(\mathfrak p)\ne v_0\}
+\]
+is finite. For every \(t\in\mathcal U\), let \(n_t\ge0\), let \(N_t\subseteq K^{n_t}\) be a lattice, let \(\pi_t\in M_{D\times n_t}(K)\) be such that the linear map \(x\mapsto \pi_t x\) from \(K^{n_t}\) to \(K^D\) is surjective, and let \(\kappa_t\in M_D(K)\) be invertible. Then there exists a unique \(O_K\)-submodule \(Z\subseteq V_D\) such that \(Z\) is a lattice and, for every \(\mathfrak p\in\mathcal P_K\),
+\[
+\ell_{\mathfrak p}(Z)=\ell_{\mathfrak p}\Bigl(\Phi_{\kappa_{v(\mathfrak p)}}\bigl(\Phi_{\pi_{v(\mathfrak p)}}(N_{v(\mathfrak p)})\bigr)\Bigr).
+\]

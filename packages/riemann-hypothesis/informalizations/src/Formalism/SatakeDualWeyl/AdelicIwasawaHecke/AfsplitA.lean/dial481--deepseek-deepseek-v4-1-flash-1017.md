@@ -1,245 +1,135 @@
 ---
 module: "src/Formalism/SatakeDualWeyl/AdelicIwasawaHecke/AfsplitA.lean"
-declarations: ["Formalism.UG.P.afsplit_add_apply", "Formalism.UG.P.afsplit_mul_apply", "Formalism.UG.P.afsplit_sub_apply", "Formalism.UG.P.afsplit_one_apply", "Formalism.UG.P.afsplit_zero_apply", "Formalism.UG.P.afsplit_smul_apply", "Formalism.UG.P.afsplitF", "Formalism.UG.P.afsplitF_self", "Formalism.UG.P.afsplitF_ne", "Formalism.UG.P.afsplitI", "Formalism.UG.P.afsplitI_self", "Formalism.UG.P.afsplitI_ne", "Formalism.UG.P.afsplitI_mul", "Formalism.UG.P.afsplitI_eval", "Formalism.UG.P.afsplitI_mem_intAd"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "f371a503e0eaab9dbba6274799433f8eaaa29fac912b6ba6bc407bf388186071", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 15, "undecided": 0, "verified": 15, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-Let $F$ be a field and a number field. In this module $F$ is an ordinary type in `Type` (universe $0$), not a universe-polymorphic type. Let $\mathcal O_F$ denote the ring of integers of $F$, and let
+Let \(F\) be a number field, let \(\mathcal O_F\) be its ring of integers, and let \(\mathbb A_F\) be the finite adele ring of \(F\). For each height-one prime \(\mathfrak p\) of \(\mathcal O_F\), let \(F_{\mathfrak p}\) be the adic completion of \(F\) at \(\mathfrak p\), and let \(\mathcal O_{F,\mathfrak p}\subseteq F_{\mathfrak p}\) be the subring of integral elements in that completion. Thus \(\mathbb A_F\) is the restricted product of the local fields \(F_{\mathfrak p}\) with respect to the integral subrings \(\mathcal O_{F,\mathfrak p}\). For \(a\in \mathbb A_F\), write \(a_{\mathfrak p}\in F_{\mathfrak p}\) for its component at \(\mathfrak p\). The integral adele subring \(\mathbb A_F^{\mathrm{int}}\subseteq \mathbb A_F\) consists of those finite adeles all of whose local components are integral.
 
-$$
-H=\operatorname{HeightOneSpectrum}(\mathcal O_F)
-$$
+This module develops the elementary structure of finite adeles as a restricted product and constructs, for each height-one prime \(\mathfrak p\), the split map \(s_{\mathfrak p}:F_{\mathfrak p}\to \mathbb A_F\), which places a local element in the \(\mathfrak p\)-component and zero in every other component. The main results are that \(s_{\mathfrak p}\) is \(F\)-linear, has support exactly at \(\mathfrak p\), is multiplicative on its own local field, satisfies the projection formula \(s_{\mathfrak p}(a_{\mathfrak p})=s_{\mathfrak p}(1_{F_{\mathfrak p}})a\), and sends integral local elements into the integral adele subring.
+
+<!-- lean: Formalism.UG.P.afsplit_add_apply -->
+**Lemma 1 (Pointwise addition of finite adeles).** For \(a,b\in \mathbb A_F\) and every height-one prime \(\mathfrak p\) of \(\mathcal O_F\),
+\[
+(a+b)_{\mathfrak p}=a_{\mathfrak p}+b_{\mathfrak p}.
+\]
 
-be the type of height-one spectra of $\mathcal O_F$. For $v\in H$, write
+Indeed, the finite adele ring is defined as a restricted subring of the product \(\prod_{\mathfrak p}F_{\mathfrak p}\), so addition is inherited componentwise.
+
+<!-- lean: Formalism.UG.P.afsplit_mul_apply -->
+**Lemma 2 (Pointwise multiplication of finite adeles).** For \(a,b\in \mathbb A_F\) and every height-one prime \(\mathfrak p\) of \(\mathcal O_F\),
+\[
+(ab)_{\mathfrak p}=a_{\mathfrak p}b_{\mathfrak p}.
+\]
 
-$$
-F_v=v.\mathrm{adicCompletion}(F)
-$$
+Multiplication is likewise inherited from the product of the local fields.
+
+<!-- lean: Formalism.UG.P.afsplit_sub_apply -->
+**Lemma 3 (Pointwise subtraction of finite adeles).** For \(a,b\in \mathbb A_F\) and every height-one prime \(\mathfrak p\) of \(\mathcal O_F\),
+\[
+(a-b)_{\mathfrak p}=a_{\mathfrak p}-b_{\mathfrak p}.
+\]
 
-for the completion of $F$ at $v$, and write
+This follows from the componentwise definition of subtraction in the product.
 
-$$
-\mathcal O_v=v.\mathrm{adicCompletionIntegers}(F)
-$$
+<!-- lean: Formalism.UG.P.afsplit_one_apply -->
+**Lemma 4 (Unit component of the finite adele ring).** For every height-one prime \(\mathfrak p\) of \(\mathcal O_F\), the unit \(1_{\mathbb A_F}\) has component
+\[
+(1_{\mathbb A_F})_{\mathfrak p}=1_{F_{\mathfrak p}}.
+\]
 
-for the corresponding subring of adic integers in $F_v$.
+The identity of the restricted product is the tuple of local identities.
 
-Throughout, $\mathbb A$ denotes the finite adele ring
+<!-- lean: Formalism.UG.P.afsplit_zero_apply -->
+**Lemma 5 (Zero component of the finite adele ring).** For every height-one prime \(\mathfrak p\) of \(\mathcal O_F\), the zero adele has component
+\[
+(0_{\mathbb A_F})_{\mathfrak p}=0_{F_{\mathfrak p}}.
+\]
 
-$$
-\mathbb A=\operatorname{FiniteAdeleRing}(\mathcal O_F,F).
-$$
+The zero of the restricted product is the tuple of local zeros.
 
-For $a\in \mathbb A$ and $v\in H$, $a_v$ denotes the $v$-coordinate of $a$, an element of $F_v$. Ring operations on $\mathbb A$ are coordinatewise, inherited from the dependent product over $H$, subject to the finite-adele almost-integrality condition. The module is inside a noncomputable section; in particular, the two definitions below are noncomputable. The declarations live in the namespace `Formalism.UG.P`, with `Formalism.UG` opened.
+<!-- lean: Formalism.UG.P.afsplit_smul_apply -->
+**Lemma 6 (Pointwise scalar multiplication of finite adeles).** Let \(c\in F\), let \(a\in \mathbb A_F\), and let \(\mathfrak p\) be a height-one prime of \(\mathcal O_F\). Then
+\[
+(c\cdot a)_{\mathfrak p}=c\cdot a_{\mathfrak p}.
+\]
 
-The type $H$, the completions $F_v$, their subrings $\mathcal O_v$, the finite adele ring $\mathbb A$, and the subring `Formalism.UG.intAd F` all occur as ordinary types in these statements.
+Here \(F\) acts on \(\mathbb A_F\) through the algebra structure, and at each component this action is the usual \(F\)-scalar action on \(F_{\mathfrak p}\). The identity follows from the componentwise multiplication formula together with the fact that the diagonal image of \(c\) has component \(c\) at every prime.
 
----
+<!-- lean: Formalism.UG.P.afsplitF -->
+**Definition 1 (Split function at a height-one prime).** For a height-one prime \(\mathfrak p\) of \(\mathcal O_F\), define the split function
+\[
+s_{\mathfrak p}:F_{\mathfrak p}\to \mathbb A_F
+\]
+by setting \(s_{\mathfrak p}(x)\) to be the finite adele whose \(\mathfrak p\)-component is \(x\) and whose \(\mathfrak q\)-component is \(0\) for every height-one prime \(\mathfrak q\neq \mathfrak p\). This tuple lies in \(\mathbb A_F\) because all but the \(\mathfrak p\)-component are zero, and zero is integral in every local completion.
 
-## D1. `Formalism.UG.P.afsplit_add_apply`
+<!-- lean: Formalism.UG.P.afsplitF_self -->
+**Lemma 7 (Value of the split function at its own prime).** For every height-one prime \(\mathfrak p\) and every \(x\in F_{\mathfrak p}\),
+\[
+s_{\mathfrak p}(x)_{\mathfrak p}=x.
+\]
 
-For every $a,b\in\mathbb A$ and every $w\in H$,
+This is immediate from the definition of \(s_{\mathfrak p}\).
 
-$$
-(a+b)_w=a_w+b_w.
-$$
+<!-- lean: Formalism.UG.P.afsplitF_ne -->
+**Lemma 8 (Value of the split function away from its prime).** Let \(\mathfrak p,\mathfrak q\) be height-one primes with \(\mathfrak q\neq \mathfrak p\). For every \(x\in F_{\mathfrak p}\),
+\[
+s_{\mathfrak p}(x)_{\mathfrak q}=0.
+\]
 
-Thus addition in the finite adele ring is computed coordinatewise. The proof is by reflexivity: the ring structure on $\mathbb A$ is defined so that this equality holds definitionally.
+Again this is immediate from the definition: the split adele has zero component at every prime different from \(\mathfrak p\).
 
----
+<!-- lean: Formalism.UG.P.afsplitI -->
+**Definition 2 (Split map as an \(F\)-linear map).** For each height-one prime \(\mathfrak p\), the split function \(s_{\mathfrak p}\) is \(F\)-linear. It therefore defines an \(F\)-linear map
+\[
+s_{\mathfrak p}:F_{\mathfrak p}\to \mathbb A_F.
+\]
 
-## D2. `Formalism.UG.P.afsplit_mul_apply`
+To see additivity, let \(x,y\in F_{\mathfrak p}\). At the prime \(\mathfrak p\), both \(s_{\mathfrak p}(x+y)\) and \(s_{\mathfrak p}(x)+s_{\mathfrak p}(y)\) have component \(x+y\). At every \(\mathfrak q\neq \mathfrak p\), both have component \(0\). Thus the maps agree componentwise. For \(F\)-linearity, at \(\mathfrak p\) both sides have component \(c\cdot x\), while at every other prime both sides have component \(0\).
 
-For every $a,b\in\mathbb A$ and every $w\in H$,
+<!-- lean: Formalism.UG.P.afsplitI_self -->
+**Lemma 9 (The linear split map evaluated at its own prime).** For every height-one prime \(\mathfrak p\) and every \(x\in F_{\mathfrak p}\),
+\[
+s_{\mathfrak p}(x)_{\mathfrak p}=x.
+\]
 
-$$
-(ab)_w=a_w b_w.
-$$
+This is the same evaluation formula as Lemma 7, now read for the \(F\)-linear map \(s_{\mathfrak p}\).
 
-Thus multiplication in the finite adele ring is computed coordinatewise. The proof is by reflexivity.
+<!-- lean: Formalism.UG.P.afsplitI_ne -->
+**Lemma 10 (The linear split map evaluated away from its prime).** Let \(\mathfrak p,\mathfrak q\) be height-one primes with \(\mathfrak q\neq \mathfrak p\). For every \(x\in F_{\mathfrak p}\),
+\[
+s_{\mathfrak p}(x)_{\mathfrak q}=0.
+\]
 
----
+This is the same support statement as Lemma 8, now read for the \(F\)-linear map \(s_{\mathfrak p}\).
 
-## D3. `Formalism.UG.P.afsplit_sub_apply`
+<!-- lean: Formalism.UG.P.afsplitI_mul -->
+**Lemma 11 (Multiplicativity of the split map at its own prime).** For every height-one prime \(\mathfrak p\) and all \(x,y\in F_{\mathfrak p}\),
+\[
+s_{\mathfrak p}(xy)=s_{\mathfrak p}(x)s_{\mathfrak p}(y).
+\]
 
-For every $a,b\in\mathbb A$ and every $w\in H$,
+Indeed, at the prime \(\mathfrak p\), the left-hand side has component \(xy\), while the right-hand side has component \(x\cdot y\). At every \(\mathfrak q\neq \mathfrak p\), both \(s_{\mathfrak p}(x)\) and \(s_{\mathfrak p}(y)\) have zero \(\mathfrak q\)-component, hence so does their product, and \(s_{\mathfrak p}(xy)\) also has zero \(\mathfrak q\)-component. Thus the two adeles agree componentwise.
 
-$$
-(a-b)_w=a_w-b_w.
-$$
+<!-- lean: Formalism.UG.P.afsplitI_eval -->
+**Lemma 12 (Projection formula for the split map).** For every height-one prime \(\mathfrak p\) and every finite adele \(a\in \mathbb A_F\),
+\[
+s_{\mathfrak p}(a_{\mathfrak p})=s_{\mathfrak p}(1_{F_{\mathfrak p}})\,a.
+\]
 
-Subtraction in the finite adele ring is computed coordinatewise. The proof is by reflexivity.
+At the prime \(\mathfrak p\), the left-hand side has component \(a_{\mathfrak p}\), while the right-hand side has component \(1_{F_{\mathfrak p}}\cdot a_{\mathfrak p}=a_{\mathfrak p}\). At every \(\mathfrak q\neq \mathfrak p\), the left-hand side has component \(0\), and the right-hand side has component \(0\cdot a_{\mathfrak q}=0\) because \(s_{\mathfrak p}(1_{F_{\mathfrak p}})\) vanishes at \(\mathfrak q\). Hence the two finite adeles coincide.
 
----
+<!-- lean: Formalism.UG.P.afsplitI_mem_intAd -->
+**Lemma 13 (Integral local elements split into integral adeles).** Let \(\mathfrak p\) be a height-one prime and let \(x\in \mathcal O_{F,\mathfrak p}\). Then
+\[
+s_{\mathfrak p}(x)\in \mathbb A_F^{\mathrm{int}}.
+\]
 
-## D4. `Formalism.UG.P.afsplit_one_apply`
-
-For every $w\in H$,
-
-$$
-(1_{\mathbb A})_w=1_{F_w}.
-$$
-
-The multiplicative identity of the finite adele ring has identity in every coordinate. The proof is by reflexivity.
-
----
-
-## D5. `Formalism.UG.P.afsplit_zero_apply`
-
-For every $w\in H$,
-
-$$
-(0_{\mathbb A})_w=0_{F_w}.
-$$
-
-The zero of the finite adele ring has zero in every coordinate. The proof is by reflexivity.
-
----
-
-## D6. `Formalism.UG.P.afsplit_smul_apply`
-
-For every scalar $c\in F$, every $a\in\mathbb A$, and every $w\in H$,
-
-$$
-(c\cdot a)_w=c\cdot a_w.
-$$
-
-Here the left scalar multiplication is the $F$-algebra action on $\mathbb A$, and the right scalar multiplication is the $F$-algebra action on $F_w$. The proof rewrites scalar multiplication in $\mathbb A$ as multiplication by the algebra-map image of $c$, applies the coordinate multiplication formula D2, rewrites scalar multiplication in $F_w$ as multiplication by the algebra-map image of $c$, and observes that the two coordinate algebra maps agree definitionally. Thus the proof uses D2 and the definition of scalar multiplication.
-
----
-
-## D7. `Formalism.UG.P.afsplitF`
-
-For each $v\in H$ and each $x\in F_v$, the definition produces an element
-
-$$
-\operatorname{afsplitF}(v,x)\in\mathbb A
-$$
-
-whose underlying dependent function is the singleton function at $v$ with value $x$. Explicitly, for every $w\in H$,
-
-$$
-\operatorname{afsplitF}(v,x)_w=
-\begin{cases}
-x,& w=v,\\
-0,& w\neq v.
-\end{cases}
-$$
-
-The parameters $v$ and $x$ are explicit; $F$ is implicit. To show this is a finite adele, the definition checks the almost-integrality condition. The complement of the singleton $\{v\}$ is cofinite, and on that complement the coordinate is zero; since zero belongs to every adic integer ring $\mathcal O_w$, the finite-adele condition holds. The definition uses classical logic and is noncomputable.
-
----
-
-## D8. `Formalism.UG.P.afsplitF_self`
-
-For every $v\in H$ and $x\in F_v$,
-
-$$
-\operatorname{afsplitF}(v,x)_v=x.
-$$
-
-The proof uses the singleton-function evaluation lemma `Pi.single_eq_same`: the singleton function at $v$ evaluated at $v$ is its assigned value.
-
----
-
-## D9. `Formalism.UG.P.afsplitF_ne`
-
-For every $v,w\in H$, every hypothesis $w\neq v$, and every $x\in F_v$,
-
-$$
-\operatorname{afsplitF}(v,x)_w=0.
-$$
-
-The proof uses the singleton-function evaluation lemma `Pi.single_eq_of_ne`: a singleton function at $v$ evaluated at a different index $w\neq v$ is zero.
-
----
-
-## D10. `Formalism.UG.P.afsplitI`
-
-For each $v\in H$, the definition gives an $F$-linear map
-
-$$
-\operatorname{afsplitI}_v\colon F_v\longrightarrow \mathbb A
-$$
-
-whose value at $x\in F_v$ is $\operatorname{afsplitF}(v,x)$. The parameter $v$ is explicit; $F$ is implicit. The map is defined by supplying the function $x\mapsto \operatorname{afsplitF}(v,x)$ and proving additivity and $F$-scalar homogeneity.
-
-For additivity, take $x,y\in F_v$ and compare coordinates at an arbitrary $w\in H$. If $w=v$, both sides have coordinate $x+y$, using D1 and D8. If $w\neq v$, both sides have coordinate $0$, using D1 and D9. For scalar homogeneity, take $c\in F$ and $x\in F_v$. If $w=v$, both sides have coordinate $c\cdot x$, using D6 and D8. If $w\neq v$, both sides have coordinate $0$, using D6 and D9 together with the fact that scalar multiplication of zero is zero. This definition is noncomputable.
-
----
-
-## D11. `Formalism.UG.P.afsplitI_self`
-
-For every $v\in H$ and $x\in F_v$,
-
-$$
-(\operatorname{afsplitI}_v(x))_v=x.
-$$
-
-The proof is exactly D8.
-
----
-
-## D12. `Formalism.UG.P.afsplitI_ne`
-
-For every $v,w\in H$, every hypothesis $w\neq v$, and every $x\in F_v$,
-
-$$
-(\operatorname{afsplitI}_v(x))_w=0.
-$$
-
-The proof is exactly D9.
-
----
-
-## D13. `Formalism.UG.P.afsplitI_mul`
-
-For every $v\in H$ and $x,y\in F_v$,
-
-$$
-\operatorname{afsplitI}_v(xy)
-=
-\operatorname{afsplitI}_v(x)\operatorname{afsplitI}_v(y).
-$$
-
-Thus $\operatorname{afsplitI}_v$ preserves multiplication, where the multiplication on the left is in $F_v$ and the multiplication on the right is in $\mathbb A$. The proof compares coordinates. If $w=v$, both sides have coordinate $xy$, using D2 and D11. If $w\neq v$, both sides have coordinate $0$, using D2 and D12.
-
----
-
-## D14. `Formalism.UG.P.afsplitI_eval`
-
-For every $v\in H$ and every $a\in\mathbb A$,
-
-$$
-\operatorname{afsplitI}_v(a_v)
-=
-\operatorname{afsplitI}_v(1)\cdot a,
-$$
-
-where $1$ is the multiplicative identity of $F_v$ and the product on the right is in $\mathbb A$. The proof compares coordinates. If $w=v$, then the left coordinate is $a_v$, while the right coordinate is $1\cdot a_v=a_v$, using D2 and D11. If $w\neq v$, the left coordinate is $0$, while the right coordinate is $0\cdot a_w=0$, using D2 and D12.
-
----
-
-## D15. `Formalism.UG.P.afsplitI_mem_intAd`
-
-For every $v\in H$, every $x\in F_v$, and every hypothesis
-
-$$
-x\in v.\mathrm{adicCompletionIntegers}(F),
-$$
-
-one has
-
-$$
-\operatorname{afsplitI}_v(x)\in \texttt{Formalism.UG.intAd}(F).
-$$
-
-That is, the image of an adic integer at the place $v$ under the splitting map lies in the integral finite adele subring from the reference material. The proof checks membership coordinatewise. For coordinate $w=v$, D11 gives $(\operatorname{afsplitI}_v(x))_v=x$, which is integral by the hypothesis. For $w\neq v$, D12 gives $(\operatorname{afsplitI}_v(x))_w=0$, and zero is integral. Hence every coordinate lies in the corresponding adic completion integers, which verifies membership in `Formalism.UG.intAd F`.
+At the prime \(\mathfrak p\), the component of \(s_{\mathfrak p}(x)\) is \(x\), which is integral by hypothesis. At every \(\mathfrak q\neq \mathfrak p\), the component is \(0\), which is integral in \(F_{\mathfrak q}\). Therefore every component of \(s_{\mathfrak p}(x)\) is integral, so \(s_{\mathfrak p}(x)\) lies in the integral adele subring.

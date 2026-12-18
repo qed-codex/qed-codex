@@ -1,204 +1,103 @@
 ---
 module: "src/Formalism/Statement.lean"
-declarations: ["Formalism.LamF", "Formalism.gammaF", "Formalism.fact_prime_seven", "Formalism.quadraticCharFour", "Formalism.quadraticCharThree", "Formalism.quadraticCharacterMod7"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "b24812d63b3f1c56f7aa9d26e57fc585af55b9ac79f644065766aa50adc2d7ff", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 11, "undecided": 4, "verified": 6, "wrong": 1}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is contained in the namespace `Formalism` and in a `noncomputable` section. It opens `Complex`, `MeasureTheory`, `Set`, `Filter`, and `Topology`. Only inside the definition `Formalism.LamF` is `ArithmeticFunction` opened locally, so that `Λ` there denotes the von Mangoldt function.
+This module introduces analytic notation for a Landau-type formulation for Dirichlet characters and records several named propositions without proof. The named propositions are definitions of statements; they are not proved in the module. The only proved fact recorded is that \(7\) is prime.
 
-There are no ambient section variables. Throughout, `N : ℕ`, `χ : DirichletCharacter ℂ N` is a complex-valued Dirichlet character modulo `N`, `n : ℕ`, `x : ℝ`, `σ, σ₀, ε, C : ℝ`, and `s : ℂ`. The assumption `[NeZero N]` means `N ≠ 0`. The types `ℕ`, `ℝ`, `ℂ`, and `DirichletCharacter ℂ N` are data types in `Type`; the propositions below are in `Prop`. The notation `DirichletCharacter.LFunction χ` denotes the complex L-function of `χ`, and `riemannZeta` denotes the Riemann zeta function. The definitions are noncomputable.
+Throughout, \(N\) is a natural number and \(\chi\) is a complex-valued Dirichlet character modulo \(N\). The letter \(n\) denotes a natural number; \(x\), \(\sigma\), \(\sigma_0\), \(C\), and \(\varepsilon\) denote real numbers; and \(s\) denotes a complex number. For a complex number \(z\), write \(\Re z\) and \(\Im z\) for its real and imaginary parts. Let \(\Lambda\) denote the von Mangoldt function, \(L(\chi, s)\) the Dirichlet \(L\)-function attached to \(\chi\), \(L'(\chi, s)\) its complex derivative with respect to \(s\), \(\zeta\) the Riemann zeta function, \(\log\) the natural logarithm on \(\mathbb R\), and \(\gamma\) the Euler–Mascheroni constant. The Riemann Hypothesis is the statement that every complex number \(s\) satisfying \(\zeta(s)=0\), \(s\ne 1\), and \(s\notin\{-2,-4,-6,\dots\}\) has \(\Re(s)=1/2\). Division in formulas involving \(L(\chi, 1)\) follows the total division convention of the complex field, under which a quotient with zero denominator equals \(0\).
 
-## D1. `Formalism.LamF`
+<!-- lean: Formalism.LamF -->
+**Definition 1 (Weighted von Mangoldt coefficient).** For a natural number \(n\), define
+\[
+\lambda_\chi(n)=\Lambda(n)\bigl(1+\Re(\chi(n))\bigr).
+\]
+This is a real number.
 
-`Formalism.LamF` is a definition with implicit parameter `N : ℕ`, explicit parameter `χ : DirichletCharacter ℂ N`, and explicit parameter `n : ℕ`. There is no `[NeZero N]` assumption. It returns a real number and is defined by
+<!-- lean: Formalism.S -->
+**Definition 2 (Partial weighted harmonic sum).** For a real number \(x\), define
+\[
+S_\chi(x)=\sum_{n=1}^{\lfloor x\rfloor}\lambda_\chi(n)\left(\frac{x}{n}-1\right),
+\]
+where \(\lfloor x\rfloor\) is the natural-number floor of \(x\), the sum is over natural numbers \(n\) with \(1\le n\le \lfloor x\rfloor\), and the sum is empty when \(\lfloor x\rfloor<1\).
 
-$$
-\operatorname{LamF}(\chi,n)=\Lambda(n)\,(1+\operatorname{Re}(\chi(n))),
-$$
-
-where `Λ` is the von Mangoldt function from `ArithmeticFunction` and `χ(n)` is the complex value of the Dirichlet character at `n`.
-
-## D2. `Formalism.S`
-
-`Formalism.S` is a definition with implicit parameter `N : ℕ`, explicit parameter `χ : DirichletCharacter ℂ N`, and explicit parameter `x : ℝ`. There is no `[NeZero N]` assumption. It returns a real number and is defined by the finite sum
-
-$$
-S(\chi,x)=\sum_{n\in \operatorname{Icc}(1,\lfloor x\rfloor_{\mathbb N})}
-\operatorname{LamF}(\chi,n)\left(\frac{x}{n}-1\right),
-$$
-
-where $\lfloor x\rfloor_{\mathbb N}$ is the natural-number floor of `x`, and `Icc(1,⌊x⌋₊)` is the set of natural numbers from `1` to that floor inclusive. If the floor is less than `1`, the sum is empty. Division by `n` is real division after coercing `n` to `ℝ`.
-
-## D3. `Formalism.gammaF`
-
-`Formalism.gammaF` is a definition with implicit parameter `N : ℕ`, an implicit instance assumption `[NeZero N]`, and explicit parameter `χ : DirichletCharacter ℂ N`. It returns a real number and is defined by
-
-$$
-\gamma_F(\chi)
-=
-\gamma
-+
-\operatorname{Re}\!\left(
-\frac{L'_{\chi}(1)}{L_{\chi}(1)}
+<!-- lean: Formalism.gammaF -->
+**Definition 3 (Character Euler constant).** For nonzero \(N\), define
+\[
+\gamma_\chi=\gamma
++\Re\left(
+\frac{L'(\chi, 1)}
+{L(\chi, 1)}
 \right),
-$$
+\]
+where the quotient uses the total division convention of \(\mathbb C\), so it is defined even when the denominator vanishes.
 
-where $\gamma$ is `Real.eulerMascheroniConstant`, $L_{\chi}$ is `DirichletCharacter.LFunction χ`, and the derivative is the complex derivative at the complex number `1`. The quotient is a complex number, and its real part is taken before adding $\gamma$.
+<!-- lean: Formalism.G -->
+**Definition 4 (Landau test function).** For nonzero \(N\) and real \(x\), define
+\[
+G_\chi(x)=S_\chi(x)-x\log x+(1+\gamma_\chi)x.
+\]
 
-## D4. `Formalism.G`
+<!-- lean: Formalism.fact_prime_seven -->
+**Theorem 1 (Seven is prime).** The natural number \(7\) is prime.
 
-`Formalism.G` is a definition with implicit parameter `N : ℕ`, an implicit instance assumption `[NeZero N]`, explicit parameter `χ : DirichletCharacter ℂ N`, and explicit parameter `x : ℝ`. It returns a real number and is defined by
+*Proof.* Verified directly by numerical arithmetic. \(\square\)
 
-$$
-G(\chi,x)=S(\chi,x)-x\log x+(1+\gamma_F(\chi))x,
-$$
+<!-- lean: Formalism.quadraticCharFour -->
+**Definition 5 (Quadratic character modulo four).** Define \(\chi_4\) to be the complex-valued Dirichlet character modulo \(4\) obtained from the unique nonprincipal integer-valued Dirichlet character modulo \(4\) via the inclusion \(\mathbb Z \hookrightarrow \mathbb C\); explicitly, \(\chi_4(n)=1\) for \(n\equiv 1\pmod 4\), \(\chi_4(n)=-1\) for \(n\equiv 3\pmod 4\), and \(\chi_4(n)=0\) for even \(n\).
 
-where $\log$ is `Real.log`. No positivity assumption on `x` is included.
+<!-- lean: Formalism.quadraticCharThree -->
+**Definition 6 (Quadratic character modulo three).** Define \(\chi_3\) to be the complex-valued Dirichlet character modulo \(3\) obtained from the quadratic (Legendre) character on \(\mathbb Z/3\mathbb Z\) via the inclusion \(\mathbb Z \hookrightarrow \mathbb C\); explicitly, \(\chi_3(n)=1\) for \(n\equiv 1\pmod 3\), \(\chi_3(n)=-1\) for \(n\equiv 2\pmod 3\), and \(\chi_3(n)=0\) when \(3\mid n\).
 
-## D5. `Formalism.fact_prime_seven`
+<!-- lean: Formalism.quadraticCharacterMod7 -->
+**Definition 7 (Quadratic character modulo seven).** Define \(\chi_7\) to be the complex-valued Dirichlet character modulo \(7\) obtained from the quadratic (Legendre) character on \(\mathbb Z/7\mathbb Z\) via the inclusion \(\mathbb Z \hookrightarrow \mathbb C\); explicitly, \(\chi_7(n)=1\) when \(n\) is a nonzero quadratic residue modulo \(7\), \(\chi_7(n)=-1\) when \(n\) is a quadratic nonresidue modulo \(7\), and \(\chi_7(n)=0\) when \(7\mid n\).
 
-`Formalism.fact_prime_seven` is an instance of the proposition
+<!-- lean: Formalism.LandauStep -->
+**Proposition 1 (Fixed-exponent Landau-step statement).** Stated without proof, this proposition asserts the following. Let \(N\) be a nonzero natural number and let \(\chi\) be a Dirichlet character modulo \(N\) such that \(\chi\ne 1\), where \(1\) is the principal character, and \(\Im(\chi(n))=0\) for every natural number \(n\). Let \(\sigma_0\) be a real number with \(0<\sigma_0<1\). Suppose that:
 
-$$
-\operatorname{Fact}(\operatorname{Nat.Prime}(7)).
-$$
+1. \(L(\chi, \sigma)\ne 0\) for every real \(\sigma\) with \(\sigma_0<\sigma<1\);
+2. there exists a real number \(C\) such that for every real \(x\ge 1\),
+\[
+-C x^{\sigma_0}\le G_\chi(x).
+\]
 
-It has no parameters. Its proof is by numerical normalization (`norm_num`), which directly verifies that `7` is prime. It uses no earlier declarations from this module.
-
-## D6. `Formalism.quadraticCharFour`
-
-`Formalism.quadraticCharFour` is a definition with no parameters. It has type `DirichletCharacter ℂ 4`. It is defined as the result of applying the `ringHomComp` operation to `ZMod.χ₄` and the canonical ring homomorphism from `ℤ` to `ℂ`, namely `Int.castRingHom ℂ`. Thus it is the complex-valued Dirichlet character modulo `4` obtained by composing the character `ZMod.χ₄` with integer cast into `ℂ`.
-
-## D7. `Formalism.quadraticCharThree`
-
-`Formalism.quadraticCharThree` is a definition with no parameters. It has type `DirichletCharacter ℂ 3`. It is defined as the result of applying `ringHomComp` to `quadraticChar (ZMod 3)` and `Int.castRingHom ℂ`. Thus it is the complex-valued Dirichlet character modulo `3` obtained by composing the quadratic character of the finite field `ZMod 3` with the canonical ring homomorphism from `ℤ` to `ℂ`.
-
-## D8. `Formalism.quadraticCharacterMod7`
-
-`Formalism.quadraticCharacterMod7` is a definition with no parameters. It has type `DirichletCharacter ℂ 7`. It is defined as the result of applying `ringHomComp` to `quadraticChar (ZMod 7)` and `Int.castRingHom ℂ`. Thus it is the complex-valued Dirichlet character modulo `7` obtained by composing the quadratic character of the finite field `ZMod 7` with the canonical ring homomorphism from `ℤ` to `ℂ`.
-
-## D9. `Formalism.LandauStep`
-
-`Formalism.LandauStep` is a definition of a proposition, with no top-level parameters. It is the proposition stating the following.
-
-For every natural number `N` with `N ≠ 0`, for every complex-valued Dirichlet character `χ` modulo `N`, if `χ` is not the trivial character and if
-
-$$
-\operatorname{Im}(\chi(n))=0
-$$
-
-for every natural number `n`, then for every real number `σ₀`, if
-
-$$
-0<\sigma_0<1,
-$$
-
-and if
-
-$$
-L_\chi(\sigma)\neq 0
-$$
-
-for every real number `σ` with `σ₀ < σ < 1` (where `σ` is regarded as a complex number in the L-function), and if there exists a real number `C` such that
-
-$$
--Cx^{\sigma_0}\le G(\chi,x)
-$$
-
-for every real `x` with `1 ≤ x`, then for every complex number `s`, if
-
-$$
-\sigma_0<\operatorname{Re}(s),
-$$
-
-then both
-
-$$
-\zeta(s)\neq 0
+Then for every complex number \(s\) with \(\sigma_0<\Re(s)\), both
+\[
+\zeta(s)\ne 0
 \quad\text{and}\quad
-L_\chi(s)\neq 0.
-$$
+L(\chi, s)\ne 0.
+\]
 
-Here `ζ` is `riemannZeta`. This declaration is only the definition of the proposition; no proof is supplied.
+<!-- lean: Formalism.LandauStepEps -->
+**Proposition 2 (Epsilon-exponent Landau-step statement).** Stated without proof, this proposition asserts the following. Let \(N\) be a nonzero natural number and let \(\chi\) be a Dirichlet character modulo \(N\) such that \(\chi\ne 1\), where \(1\) is the principal character, and \(\Im(\chi(n))=0\) for every natural number \(n\). Let \(\sigma_0\) be a real number with \(0\le \sigma_0<1\). Suppose that:
 
-## D10. `Formalism.LandauStepEps`
+1. \(L(\chi, \sigma)\ne 0\) for every real \(\sigma\) with \(\sigma_0<\sigma<1\);
+2. for every real \(\varepsilon>0\) there exists a real number \(C\) such that for every real \(x\ge 1\),
+\[
+-C x^{\sigma_0+\varepsilon}\le G_\chi(x).
+\]
 
-`Formalism.LandauStepEps` is a definition of a proposition, with no top-level parameters. It is the proposition stating the following.
-
-For every natural number `N` with `N ≠ 0`, for every complex-valued Dirichlet character `χ` modulo `N`, if `χ` is not the trivial character and if
-
-$$
-\operatorname{Im}(\chi(n))=0
-$$
-
-for every natural number `n`, then for every real number `σ₀`, if
-
-$$
-0\le \sigma_0<1,
-$$
-
-and if
-
-$$
-L_\chi(\sigma)\neq 0
-$$
-
-for every real number `σ` with `σ₀ < σ < 1` (again regarding `σ` as a complex number), and if for every real `ε` with `0 < ε` there exists a real number `C` such that
-
-$$
--Cx^{\sigma_0+\varepsilon}\le G(\chi,x)
-$$
-
-for every real `x` with `1 ≤ x`, then for every complex number `s`, if
-
-$$
-\sigma_0<\operatorname{Re}(s),
-$$
-
-then both
-
-$$
-\zeta(s)\neq 0
+Then for every complex number \(s\) with \(\sigma_0<\Re(s)\), both
+\[
+\zeta(s)\ne 0
 \quad\text{and}\quad
-L_\chi(s)\neq 0.
-$$
+L(\chi, s)\ne 0.
+\]
 
-This declaration is only the definition of the proposition; no proof is supplied.
-
-## D11. `Formalism.RHofG`
-
-`Formalism.RHofG` is a definition with implicit parameter `N : ℕ`, implicit instance assumption `[NeZero N]`, and explicit parameter `χ : DirichletCharacter ℂ N`. It returns a proposition. For a fixed `χ`, `RHofG(χ)` is the implication
-
-if for every real `ε > 0` there exists a real number `C` such that
-
-$$
--Cx^{1/2+\varepsilon}\le G(\chi,x)
-$$
-
-for every real `x` with `1 ≤ x`, then
-
-$$
-\operatorname{RiemannHypothesis}
-$$
-
-holds and, for every complex number `s` with
-
-$$
-\frac12<\operatorname{Re}(s),
-$$
-
-one has
-
-$$
-L_\chi(s)\neq 0.
-$$
-
-Here `RiemannHypothesis` is the Riemann hypothesis proposition from the ambient library. This declaration is only the definition of the proposition; no proof is supplied.
+<!-- lean: Formalism.RHofG -->
+**Proposition 3 (Lower bound for the Landau test function implying the Riemann Hypothesis).** Stated without proof, this proposition asserts the following for a nonzero natural number \(N\) and a Dirichlet character \(\chi\) modulo \(N\). Suppose that for every real \(\varepsilon>0\) there exists a real number \(C\) such that for every real \(x\ge 1\),
+\[
+-C x^{1/2+\varepsilon}\le G_\chi(x).
+\]
+Then the Riemann Hypothesis holds, and for every complex number \(s\) with \(1/2<\Re(s)\),
+\[
+L(\chi, s)\ne 0.
+\]

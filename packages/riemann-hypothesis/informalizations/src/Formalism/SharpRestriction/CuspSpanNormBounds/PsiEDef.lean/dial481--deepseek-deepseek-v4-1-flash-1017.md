@@ -1,149 +1,75 @@
 ---
 module: "src/Formalism/SharpRestriction/CuspSpanNormBounds/PsiEDef.lean"
-declarations: ["Formalism.MainNotions.S.Loc.resChar"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "bcb12d67b45ec2862935b15ccda45b12a510a56df9bfdbf4a7e5db6a1e7c417c", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 3, "undecided": 1, "verified": 1, "wrong": 1}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a noncomputable section in the namespace `Formalism.MainNotions.S.Loc`. It opens the namespaces `ValuativeRel`, `IsDedekindDomain`, and `NumberField`. Thus the notation for ring of integers and for the valuative order comes from those namespaces.
+This module is purely definitional: it states no theorem or lemma. It introduces three notions used to describe local behaviour of a number-field endomorphism at a height-one prime: the residue characteristic at a prime, a splitting datum for a two-dimensional algebra equipped with an automorphism, and a local-at-prime datum containing a nonarchimedean local field, a rank-two algebra, embeddings, a trace character, and an optional splitting. No existence of such data is asserted.
 
-All type variables and type-valued fields appearing below lie in `Type` (universe 0), not in a higher universe. In particular, `F`, `Fp`, `Ep`, and `E` are types in `Type`. Typeclass assumptions such as “is a field”, “has a valuative relation”, “is a number field”, and algebra structures are instance implicit assumptions. The explicit parameters are those written as ordinary arguments in the declarations.
+<!-- lean: Formalism.MainNotions.S.Loc.resChar -->
+**Definition 1 (Residue characteristic).** Let $L$ be a number field, let $\mathcal O_L$ be its ring of integers, and let $\mathfrak q$ be a height-one prime of $\mathcal O_L$. The residue characteristic $r(\mathfrak q)$ is the characteristic, as a natural number, of the residue ring $\mathcal O_L/\mathfrak q$.
 
-## D1. `Formalism.MainNotions.S.Loc.resChar`
+<!-- lean: Formalism.MainNotions.S.Loc.SplitAt -->
+**Definition 2 (Splitting at a natural number).** Let $K$ be a field equipped with a valuation relation, let $\mathcal O_K$ be its ring of integers, let $A$ be a commutative ring that is a $K$-algebra, let $\tau$ be a $K$-algebra automorphism of $A$, and let $m$ be a natural number. A splitting datum at $m$ for $(K,A,\tau)$ consists of:
 
-This defines a noncomputable function. It has an implicit type parameter `F` in `Type`, with instance assumptions that `F` is a field and a number field. It has an explicit parameter `p`, a height-one spectrum of the ring of integers `𝓞 F` of `F`.
+- a $K$-algebra equivalence $\phi:A\to K\times K$;
+- the equivariance condition $\phi(\tau(w))=\operatorname{swap}(\phi(w))$ for every $w\in A$, where $\operatorname{swap}(u,v)=(v,u)$ on $K\times K$;
+- an element $q$ of $\mathcal O_K$;
+- a proof that $q$ is irreducible in $\mathcal O_K$;
+- the equality $(q:K)=m$ in $K$, meaning that the image of $q$ under the canonical map $\mathcal O_K\to K$ equals the image of the natural number $m$ in $K$.
 
-The value `resChar p` is the natural number equal to the characteristic of the quotient ring
+<!-- lean: Formalism.MainNotions.S.Loc.LocAt -->
+**Definition 3 (Local data at a prime).** Let $F$ and $E$ be number fields, let $E$ be an $F$-algebra, let $\sigma:E\to E$ be an $F$-algebra endomorphism, and let $\mathfrak p$ be a height-one prime of $\mathcal O_F$. A local datum at $\mathfrak p$ for $\sigma$ consists of the following data and conditions.
 
-$$
-\mathcal O_F / \mathfrak p,
-$$
-
-where $\mathfrak p$ is the ideal underlying `p` (`p.asIdeal`). In other words, it is the characteristic of the residue ring at `p`.
-
-## D2. `Formalism.MainNotions.S.Loc.SplitAt`
-
-This is a structure. Its explicit parameters are types `Fp` and `Ep` in `Type`, followed by an algebra automorphism `cj : Ep ≃ₐ[Fp] Ep` and a natural number `ell`. The instance assumptions, in order, are:
-
-1. `Fp` is a field.
-2. `Fp` has a valuative relation.
-3. `Ep` is a commutative ring.
-4. `Ep` is an algebra over `Fp`.
-
-The fields of the structure, in order, are:
-
-1. `e`: an `Fp`-algebra equivalence from `Ep` to the product ring `Fp × Fp`.
-2. `e_cj`: for every `x : Ep`, one has
-   
-
-$$
-e(cj(x)) = \operatorname{swap}(e(x)),
-$$
-
-   where `swap` interchanges the two coordinates of `Fp × Fp`. Thus `e` conjugates `cj` to coordinate swap.
-3. `q`: an element of the ring of integers `𝒪[Fp]` of `Fp`.
-4. `q_irr`: the element `q` is irreducible.
-5. `q_eq`: the image of `q` in `Fp` equals the image of the natural number `ell` in `Fp`.
-
-## D3. `Formalism.MainNotions.S.Loc.LocAt`
-
-This is a structure. Its explicit parameters are types `F` and `E` in `Type`, an `F`-algebra endomorphism `sig : E →ₐ[F] E`, and a height-one spectrum `p` of the ring of integers `𝓞 F`. The instance assumptions, in order, are:
-
-1. `F` is a field.
-2. `F` is a number field.
-3. `E` is a field.
-4. `E` is a number field.
-5. `E` is an algebra over `F`.
-
-The fields of the structure, in order, are as follows.
-
-1. `Fp`: a type in `Type`.
-2. `fpF`: an instance field asserting that `Fp` is a field.
-3. `fpV`: an instance field giving `Fp` a valuative relation.
-4. `fpT`: an instance field giving `Fp` a topology.
-5. `Ep`: a type in `Type`.
-6. `epR`: an instance field asserting that `Ep` is a commutative ring.
-7. `epA`: an instance field making `Ep` an algebra over `Fp`.
-8. `epT`: an instance field giving `Ep` a topology.
-9. `epM`: an instance field giving `Ep` a measurable space structure.
-10. `lf`: a proof that `Fp` is a nonarchimedean local field.
-11. `char0`: a proof that `Fp` has characteristic zero.
-12. `ιF`: a ring homomorphism from `F` to `Fp`.
-13. `ιE`: a ring homomorphism from `E` to `Ep`.
-14. `compat`: for every `a : F`,
-    
-
-$$
-\iota_E(\operatorname{algebraMap}_{F \to E}(a))
-    =
-    \operatorname{algebraMap}_{Fp \to Ep}(\iota_F(a)).
-$$
-
-    Thus the maps from `F` and `E` into `Fp` and `Ep` are compatible with the algebra maps.
-15. `dense`: the range of `ιF` is dense in `Fp` with respect to the topology on `Fp`.
-16. `val`: for all `x, y : F`,
-    
-
-$$
-\iota_F(x) \le_{\mathrm v} \iota_F(y)
-    \quad\Longleftrightarrow\quad
-    p.\mathrm{valuation}_F(x) \le p.\mathrm{valuation}_F(y),
-$$
-
-    where $\le_{\mathrm v}$ is the valuative order on `Fp` and $p.\mathrm{valuation}_F$ is the valuation on `F` associated to `p`.
-17. `free`: `Ep` is a free module over `Fp`.
-18. `rank`: the `Fp`-finrank of `Ep` is equal to `2`.
-19. `span`: the `Fp`-linear span of the range of `ιE` is the whole of `Ep`.
-20. `top`: the topology on `Ep` is the module topology for the `Fp`-module structure on `Ep`.
-21. `borel`: the measurable space structure on `Ep` is a Borel space, i.e. its measurable sets are generated by the topology.
-22. `cj`: an `Fp`-algebra automorphism of `Ep`.
-23. `cj_ιE`: for every `x : E`,
-    
-
-$$
-cj(\iota_E(x)) = \iota_E(sig(x)).
-$$
-
-    Thus `cj` intertwines `ιE` with the endomorphism `sig`.
-24. `O`: a subring of `Ep`.
-25. `O_def`: for every `x : Ep`,
-    
-
-$$
-x \in O \quad\Longleftrightarrow\quad x \text{ is integral over } \mathcal O[Fp],
-$$
-
-    where `𝒪[Fp]` is the ring of integers of `Fp`.
-26. `ellPrime`: a proof, packaged as a `Fact`, that `resChar p` is prime.
-27. `qlA`: an instance field giving `Fp` the structure of an algebra over the $r$-adic field $\mathbb Q_r$, where $r = \operatorname{resChar}(p)$.
-28. `qlCont`: the algebra map $\mathbb Q_r \to Fp$ is continuous.
-29. `qlFin`: `Fp` is finite-dimensional over $\mathbb Q_r$.
-30. `psiE`: an additive character from the additive group of `Ep` to the multiplicative monoid of complex numbers.
-31. `psiE_def`: for every `y : Ep`, there exists a rational number `a` such that:
-    - the denominator of `a` is a power of $r = \operatorname{resChar}(p)$, i.e. there exists a natural number `n` with `a.den = r^n`;
-    - regarding `Ep` as an algebra over $\mathbb Q_r$ via the composite map $\mathbb Q_r \to Fp \to Ep$, the $r$-adic norm of
-      
-
-$$
-\operatorname{Trace}_{\mathbb Q_r}^{Ep}(y) - a
-$$
-
-      is at most $1$, where `a` is embedded in $\mathbb Q_r$;
-    - the value of the additive character satisfies
-      
-
-$$
-\psi_E(y) = \exp(2\pi i\, a),
-$$
-
-      where `a` is embedded in $\mathbb C$.
-32. `split`: an optional element of the structure `SplitAt Fp Ep cj (resChar p)`. That is, it is either `none` or `some s`, where `s` is a `SplitAt` structure for the parameters `Fp`, `Ep`, `cj`, and `resChar p`.
-
-Finally, after the structure is declared, an attribute command registers the instance fields `fpF`, `fpV`, `fpT`, `epR`, `epA`, `epT`, `epM`, and `qlA` as global instances.
+- A field $K_{\mathfrak p}$ equipped with a valuation relation and a topology. It is required to be a nonarchimedean local field and to have characteristic zero.
+- A commutative ring $A_{\mathfrak p}$ equipped with a $K_{\mathfrak p}$-algebra structure, a topology, and a measurable-space structure.
+- Ring homomorphisms $\iota_F:F\to K_{\mathfrak p}$ and $\iota_E:E\to A_{\mathfrak p}$ satisfying the compatibility
+  $$
+  \iota_E(\operatorname{algebraMap}_{F\to E}(c))
+  =
+  \operatorname{algebraMap}_{K_{\mathfrak p}\to A_{\mathfrak p}}(\iota_F(c))
+  $$
+  for every $c\in F$. Here $\operatorname{algebraMap}_{F\to E}$ is the structure map of the $F$-algebra $E$, and $\operatorname{algebraMap}_{K_{\mathfrak p}\to A_{\mathfrak p}}$ is the structure map of the $K_{\mathfrak p}$-algebra $A_{\mathfrak p}$.
+- The image of $\iota_F$ is dense in $K_{\mathfrak p}$.
+- The map $\iota_F$ preserves the valuation order relative to $\mathfrak p$: for all $u,v\in F$,
+  $$
+  \iota_F(u)\preceq_{K_{\mathfrak p}}\iota_F(v)
+  \quad\Longleftrightarrow\quad
+  v_{\mathfrak p}(u)\le v_{\mathfrak p}(v),
+  $$
+  where $\preceq_{K_{\mathfrak p}}$ is the valuation-order relation on $K_{\mathfrak p}$ and $v_{\mathfrak p}$ is the $\mathfrak p$-adic valuation on $F$.
+- The $K_{\mathfrak p}$-module $A_{\mathfrak p}$ is free, and its rank is two:
+  $$
+  \operatorname{finrank}_{K_{\mathfrak p}} A_{\mathfrak p}=2.
+  $$
+- The $K_{\mathfrak p}$-linear span of the image of $\iota_E$ is all of $A_{\mathfrak p}$.
+- The topology on $A_{\mathfrak p}$ is the module topology for its $K_{\mathfrak p}$-module structure.
+- The measurable-space structure on $A_{\mathfrak p}$ is its Borel $\sigma$-algebra induced by the topology.
+- A $K_{\mathfrak p}$-algebra automorphism $\tau_{\mathfrak p}$ of $A_{\mathfrak p}$ satisfying
+  $$
+  \tau_{\mathfrak p}(\iota_E(x))=\iota_E(\sigma(x))
+  $$
+  for every $x\in E$.
+- A subring $O$ of $A_{\mathfrak p}$ defined by
+  $$
+  O=\{z\in A_{\mathfrak p} : z \text{ is integral over } \mathcal O_{K_{\mathfrak p}}\},
+  $$
+  where $\mathcal O_{K_{\mathfrak p}}$ is the ring of integers of $K_{\mathfrak p}$ and integrality is taken in the $K_{\mathfrak p}$-algebra $A_{\mathfrak p}$.
+- A proof that $r(\mathfrak p)$ is prime, where $r$ is the residue characteristic from Definition 1.
+- A $\mathbb Q_{r(\mathfrak p)}$-algebra structure on $K_{\mathfrak p}$, where $\mathbb Q_{r(\mathfrak p)}$ is the field of $r(\mathfrak p)$-adic numbers, such that the structure map $\mathbb Q_{r(\mathfrak p)}\to K_{\mathfrak p}$ is continuous and $K_{\mathfrak p}$ is finite-dimensional over $\mathbb Q_{r(\mathfrak p)}$.
+- An additive character $\psi:A_{\mathfrak p}\to\mathbb C$, meaning a homomorphism from the additive group of $A_{\mathfrak p}$ to the multiplicative monoid of $\mathbb C$.
+- The following trace-character condition: for every $y\in A_{\mathfrak p}$ there exist $a\in\mathbb Q$ and $k\in\mathbb N$ such that
+  $$
+  \operatorname{den}(a)=r(\mathfrak p)^k,\qquad
+  \left\lVert \operatorname{Tr}_{A_{\mathfrak p}/\mathbb Q_{r(\mathfrak p)}}(y)-a\right\rVert\le 1,\qquad
+  \psi(y)=\exp(2\pi i a).
+  $$
+  Here $\operatorname{den}(a)$ is the denominator of $a$ in lowest terms; the trace is taken with respect to the $\mathbb Q_{r(\mathfrak p)}$-algebra structure on $A_{\mathfrak p}$ obtained by first applying the structure map $\mathbb Q_{r(\mathfrak p)}\to K_{\mathfrak p}$ and then the structure map $K_{\mathfrak p}\to A_{\mathfrak p}$; the norm is the $r(\mathfrak p)$-adic norm on $\mathbb Q_{r(\mathfrak p)}$; and $a$ is embedded in $\mathbb Q_{r(\mathfrak p)}$ in the inequality and in $\mathbb C$ in the equality.
+- An optional splitting datum: either no splitting datum, or a splitting datum at $r(\mathfrak p)$ for $(K_{\mathfrak p},A_{\mathfrak p},\tau_{\mathfrak p})$ in the sense of Definition 2.

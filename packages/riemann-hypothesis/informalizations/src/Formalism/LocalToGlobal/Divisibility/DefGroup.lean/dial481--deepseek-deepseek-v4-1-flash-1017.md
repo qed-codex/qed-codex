@@ -1,1985 +1,960 @@
 ---
 module: "src/Formalism/LocalToGlobal/Divisibility/DefGroup.lean"
-declarations: ["Formalism.L2.DIV.blk2", "Formalism.L2.DIV.blkOf", "Formalism.L2.DIV.edgeSum", "Formalism.L2.DIV.supEdge", "Formalism.L2.DIV.instDecidableRelFinSupEdge", "Formalism.L2.DIV.symEdge", "Formalism.L2.DIV.instDecidableRelFinSymEdge", "Formalism.L2.DIV.Pl", "Formalism.L2.DIV.kP", "Formalism.L2.DIV.intGL", "Formalism.L2.DIV.intGL_injective", "Formalism.L2.DIV.stdSpace", "Formalism.L2.DIV.stdSpace_gram", "Formalism.L2.DIV.IsTypeDatum", "Formalism.L2.DIV.G0", "Formalism.L2.DIV.LevelP", "Formalism.L2.DIV.LevelP.triv", "Formalism.L2.DIV.LevelP.full", "Formalism.L2.DIV.IsGenericPsi", "Formalism.L2.DIV.mul3"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "4ba05188dd52fd503b92954e5948db629794d4f482b3d7dcf45008f416cca908", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 127, "undecided": 100, "verified": 20, "wrong": 7}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The whole module is a noncomputable section in the namespace `Formalism.L2.DIV`. It opens `NumberField`, `IsDedekindDomain`, `Matrix`, `Formalism.UG`, `Formalism.BasicNotions`, `Formalism.L2.Herm`, and the scoped notation for tensor products. All type variables occurring in this module are Lean types in `Type` (the first universe), not arbitrary universe variables.
+This module develops matrix and adelic infrastructure for level structures on reductive groups over a quadratic CM extension \(E/F\) of number fields. Its main constructions are: block-triangular subgroups of general linear groups and their determinant characters; upper unitriangular groups with additive characters obtained by summing selected matrix entries; residue maps from an integral adelic subring to residue fields at height-one primes; reduction of adelic matrices at those primes; and the level subgroup and level character used to form a double-coset class set. The main structural results are that the comparison map at a nonzero ideal is bijective, that the level character is a well-defined multiplicative character on the level subgroup, and that the principal congruence subgroup at a finite set of primes is contained in the corresponding level subgroup.
 
-Throughout, $\mathrm{GL}(\mathrm{Fin}\,n,R)$ means the group of units of the matrix monoid of $\mathrm{Fin}\,n$-by-$\mathrm{Fin}\,n$ matrices over $R$. For a number field $E$, $\mathfrak o_E$ denotes its ring of integers, and $\mathrm{Pl}(E)$ denotes the type of height-one spectra of $\mathfrak o_E$. For $\mathrm{PP}\in \mathrm{Pl}(E)$, $k_{\mathrm{PP}}$ denotes the residue field $\mathfrak o_E/\mathrm{PP}.\mathrm{asIdeal}$. Also $\mathrm{Af}(F)$ is the finite adele ring of $F$, and $\mathrm{intAf}(F,E)$ is the subring of $E\otimes_F \mathrm{Af}(F)$ from the reference material. The symbols `UJ`, `UPts`, `ratPts`, `UAf`, `UFin`, `UF`, `HSpace`, `CMData`, `IsTotDef`, `IsTotPosDef`, `dualSet`, `globLat`, `hatL`, `latS`, `levelVL`, etc. have the meanings from the reference material.
+## Block-triangular matrix groups
 
-The module has several variable contexts:
-
-- **Fin context** (D1–D19): a commutative ring $\kappa$ and a natural number $n$.
-- **Unipotent context** (D20–D35): a commutative ring $\kappa$, a natural number $r$, and for D35 also a commutative ring $LL$, a group $G$, and an additive character.
-- **Residue context** (D36–D58): fields $F,E$ with number-field structures and an $F$-algebra structure on $E$.
-- **Spaces context** (D64–D73): fields $F,E$, number-field structures, a star ring structure on $E$, and an $F$-algebra structure on $E$, with $n:\mathbb N$.
-- **G0 context** (D74–D87): a number field $E$, sometimes with star ring structure for D76.
-- **Level context** (D88–D116): fields $F,E$, number-field structures, star ring structure on $E$, an $F$-algebra structure, $n:\mathbb N$, a commutative ring $LL$.
-- **Class context** (D117–D127): the same as the Level context.
-
-I write “implicit” for parameters supplied by section variables rather than as explicit value arguments.
-
----
-
-D1. `Formalism.L2.DIV.blk2`
-
-In the Fin context, with $r:\mathbb N$ and $a:\mathrm{Fin}\,n$ explicit, define
-
-$$
-\mathrm{blk2}(r,a)=0\quad\text{if }a.\mathrm{val}<r,\qquad
-\mathrm{blk2}(r,a)=1\quad\text{otherwise}.
-$$
-
-Thus it is a two-block labelling of $\mathrm{Fin}\,n$ with first block size $r$.
-
----
-
-D2. `Formalism.L2.DIV.blkOf`
-
-In the Fin context, with $r,t:\mathbb N$ and $a:\mathrm{Fin}\,n$ explicit, define
-
-$$
-\mathrm{blkOf}(r,t,a)=
+<!-- lean: Formalism.L2.DIV.blk2 -->
+<!-- lean: Formalism.L2.DIV.blkOf -->
+**Definition (Two-step and refined block index functions).** Let \(N_{\mathrm{mat}}\) be a natural number and let \(r_{\mathrm{blk}},t_{\mathrm{blk}}\) be natural numbers. The two-step index function \(B^{(2)}_{r_{\mathrm{blk}}}\) on \(\mathrm{Fin}(N_{\mathrm{mat}})\) is defined by
+\[
+B^{(2)}_{r_{\mathrm{blk}}}(i)=
 \begin{cases}
-0,& a.\mathrm{val}<r,\\
-\dfrac{a.\mathrm{val}-r}{t}+1,& a.\mathrm{val}\ge r,
+0,& \mathrm{val}(i)<r_{\mathrm{blk}},\\
+1,& \mathrm{val}(i)\ge r_{\mathrm{blk}}.
 \end{cases}
-$$
-
-where the division is natural-number division. This gives blocks of size $t$ after the initial block of size $r$.
-
----
-
-D3. `Formalism.L2.DIV.blockTri`
-
-In the Fin context, for an explicit $b:\mathrm{Fin}\,n\to\mathbb N$, define a subgroup
-
-$$
-\mathrm{blockTri}(b)\le \mathrm{GL}(\mathrm{Fin}\,n,\kappa)
-$$
-
-whose carrier consists of all units $g$ whose underlying matrix satisfies
-
-$$
-b(j)<b(i)\implies g_{ij}=0.
-$$
-
-This is the subgroup of block-upper-triangular matrices with block labels $b$. Its subgroup proof uses the standard facts that the identity matrix is block triangular, the product of block-triangular matrices is block triangular, and the inverse of a block-triangular unit matrix is block triangular.
-
----
-
-D4. `Formalism.L2.DIV.mem_blockTri`
-
-For $b:\mathrm{Fin}\,n\to\mathbb N$ and $g\in\mathrm{GL}(\mathrm{Fin}\,n,\kappa)$,
-
-$$
-g\in \mathrm{blockTri}(b)
-\iff
-\forall i\,j:\mathrm{Fin}\,n,\quad b(j)<b(i)\implies g_{ij}=0.
-$$
-
-The proof is exactly the defining equivalence for the carrier of `blockTri`.
-
----
-
-D5. `Formalism.L2.DIV.blockTri_blkOf_le`
-
-For explicit $r,t:\mathbb N$,
-
-$$
-\mathrm{blockTri}(\mathrm{blkOf}(r,t))\le \mathrm{blockTri}(\mathrm{blk2}(r)).
-$$
-
-Thus matrices block triangular for the finer $t$-block labelling are also block triangular for the two-block labelling. The proof takes $g$ in the finer subgroup and shows that $\mathrm{blk2}(r)(j)<\mathrm{blk2}(r)(i)$ implies $\mathrm{blkOf}(r,t)(j)<\mathrm{blkOf}(r,t)(i)$, then applies the membership criterion D4.
-
----
-
-D6. `Formalism.L2.DIV.submatrix_mul_of_zero`
-
-In the Fin context, let $\iota$ be a type with a finite type structure, let $e:\iota\to\mathrm{Fin}\,n$ be injective, and let $M,N$ be $\mathrm{Fin}\,n\times\mathrm{Fin}\,n$ matrices over $\kappa$. Suppose
-
-$$
-\forall i,j:\iota,\ \forall l:\mathrm{Fin}\,n,\quad
-l\notin \mathrm{range}(e)\implies M_{e(i),l}N_{l,e(j)}=0.
-$$
-
-Then
-
-$$
-(MN).\mathrm{submatrix}(e,e)
-=
-M.\mathrm{submatrix}(e,e)\,N.\mathrm{submatrix}(e,e).
-$$
-
-The proof compares matrix entries and uses the finite sum over $l$. Terms with $l\notin\mathrm{range}(e)$ vanish by hypothesis; terms with $l=e(k)$ are reindexed using injectivity of $e$.
-
----
-
-D7. `Formalism.L2.DIV.blkMat`
-
-In the Fin context, for explicit $b:\mathrm{Fin}\,n\to\mathbb N$ and $c:\mathbb N$, there is a monoid homomorphism
-
-$$
-\mathrm{blkMat}(b,c):
-\mathrm{blockTri}(b)\longrightarrow
-\mathrm{Matrix}\bigl(\{a:\mathrm{Fin}\,n\mid b(a)=c\},
-\{a:\mathrm{Fin}\,n\mid b(a)=c\},\kappa\bigr).
-$$
-
-It sends $g$ to the submatrix of its underlying matrix restricted to the indices whose block label is $c$. The identity and multiplication laws are proved using D6 and the block-triangular zero conditions.
-
----
-
-D8. `Formalism.L2.DIV.blkDet`
-
-For explicit $b:\mathrm{Fin}\,n\to\mathbb N$ and $c:\mathbb N$, define
-
-$$
-\mathrm{blkDet}(b,c):\mathrm{blockTri}(b)\to \kappa^\times
-$$
-
-as the determinant of the $c$-block submatrix `blkMat(b,c)`, regarded as a unit of $\kappa$. Thus its underlying scalar is
-
-$$
-g\mapsto \det\bigl((g_{ij})_{b(i)=c,\ b(j)=c}\bigr).
-$$
-
----
-
-D9. `Formalism.L2.DIV.blkR`
-
-For explicit $r:\mathbb N$ and $hr:r\le n$, there is a monoid homomorphism
-
-$$
-\mathrm{blkR}(hr):\mathrm{blockTri}(\mathrm{blk2}(r))
-\longrightarrow \mathrm{GL}(\mathrm{Fin}\,r,\kappa).
-$$
-
-It sends $g$ to the top-left $r\times r$ submatrix, using the embedding $\mathrm{Fin}\,r\hookrightarrow\mathrm{Fin}\,n$ supplied by $hr$. The proof that this submatrix is invertible and multiplicative uses D6.
-
----
-
-D10. `Formalism.L2.DIV.ext1`
-
-For a group $G$, a type $N$ with one and multiplication, an explicit subgroup $P\le G$, an explicit function $f:P\to N$, and $x:G$, define
-
-$$
-\mathrm{ext1}(P,f,x)=
+\]
+The refined index function \(B^{(\mathrm{ref})}_{r_{\mathrm{blk}},t_{\mathrm{blk}}}\) is defined by
+\[
+B^{(\mathrm{ref})}_{r_{\mathrm{blk}},t_{\mathrm{blk}}}(i)=
 \begin{cases}
-f(\langle x,h\rangle),& h:x\in P,\\
+0,& \mathrm{val}(i)<r_{\mathrm{blk}},\\
+\left\lfloor (\mathrm{val}(i)-r_{\mathrm{blk}})/t_{\mathrm{blk}}\right\rfloor+1,& \mathrm{val}(i)\ge r_{\mathrm{blk}}.
+\end{cases}
+\]
+Thus the first \(r_{\mathrm{blk}}\) indices form one block and the remaining indices are divided into consecutive blocks of size \(t_{\mathrm{blk}}\).
+
+<!-- lean: Formalism.L2.DIV.blockTri -->
+**Definition (Block-triangular subgroup).** Let \(\mathcal{R}_{\mathrm{mat}}\) be a commutative ring, let \(N_{\mathrm{mat}}\) be a natural number, and let \(B_{\mathrm{blk}}:\mathrm{Fin}(N_{\mathrm{mat}})\to\mathbb{N}\) be a block index. The block-triangular subgroup \(G_{\mathrm{tri}}(B_{\mathrm{blk}})\) is the subgroup of \(\mathrm{GL}_{N_{\mathrm{mat}}}(\mathcal{R}_{\mathrm{mat}})\) consisting of matrices \(g\) such that
+\[
+B_{\mathrm{blk}}(j)<B_{\mathrm{blk}}(i)\quad\Longrightarrow\quad g_{ij}=0.
+\]
+Equivalently, entries are allowed only on or above the block diagonal determined by \(B_{\mathrm{blk}}\).
+
+<!-- lean: Formalism.L2.DIV.mem_blockTri -->
+**Lemma (Membership in the block-triangular subgroup).** For a matrix \(g\in\mathrm{GL}_{N_{\mathrm{mat}}}(\mathcal{R}_{\mathrm{mat}})\), one has \(g\in G_{\mathrm{tri}}(B_{\mathrm{blk}})\) if and only if \(g_{ij}=0\) for every pair of indices with \(B_{\mathrm{blk}}(j)<B_{\mathrm{blk}}(i)\).
+
+<!-- lean: Formalism.L2.DIV.blockTri_blkOf_le -->
+**Lemma (Refined block-triangularity implies two-step block-triangularity).** For all natural numbers \(r_{\mathrm{blk}},t_{\mathrm{blk}}\),
+\[
+G_{\mathrm{tri}}\big(B^{(\mathrm{ref})}_{r_{\mathrm{blk}},t_{\mathrm{blk}}}\big)
+\le
+G_{\mathrm{tri}}\big(B^{(2)}_{r_{\mathrm{blk}}}\big).
+\]
+Indeed, if \(B^{(2)}_{r_{\mathrm{blk}}}(j)<B^{(2)}_{r_{\mathrm{blk}}}(i)\), then \(B^{(\mathrm{ref})}_{r_{\mathrm{blk}},t_{\mathrm{blk}}}(j)<B^{(\mathrm{ref})}_{r_{\mathrm{blk}},t_{\mathrm{blk}}}(i)\), so the refined zero condition gives the required two-step zero condition.
+
+<!-- lean: Formalism.L2.DIV.submatrix_mul_of_zero -->
+**Lemma (Submatrix of a product when mixed products vanish).** Let \(e:\iota\to\mathrm{Fin}(N_{\mathrm{mat}})\) be an injective map, and let \(M,N\) be \(N_{\mathrm{mat}}\times N_{\mathrm{mat}}\) matrices over \(\mathcal{R}_{\mathrm{mat}}\). Suppose that for all \(i,j\in\iota\) and all \(l\notin e(\iota)\),
+\[
+M_{e(i),l}\,N_{l,e(j)}=0.
+\]
+Then
+\[
+(MN)_{e(i),e(j)}=(M_eN_e)_{ij},
+\]
+where \(M_e\) and \(N_e\) are the submatrices obtained by restricting rows and columns along \(e\). In other words, the submatrix of the product equals the product of the submatrices.
+
+<!-- lean: Formalism.L2.DIV.blkMat -->
+**Definition (Diagonal block map).** For a block index \(B_{\mathrm{blk}}\) and a natural number \(c_{\mathrm{blk}}\), there is a monoid homomorphism
+\[
+G_{\mathrm{tri}}(B_{\mathrm{blk}})\longrightarrow
+\mathrm{Mat}_{\{a:B_{\mathrm{blk}}(a)=c_{\mathrm{blk}}\}}(\mathcal{R}_{\mathrm{mat}})
+\]
+sending \(g\) to the submatrix \((g_{ij})\) with \(i,j\) ranging over the block \(B_{\mathrm{blk}}=c_{\mathrm{blk}}\). The block-triangular hypothesis guarantees that this submatrix is multiplicative.
+
+<!-- lean: Formalism.L2.DIV.blkDet -->
+**Definition (Determinant of a diagonal block).** For a block index \(B_{\mathrm{blk}}\) and a natural number \(c_{\mathrm{blk}}\), the determinant of the block \(B_{\mathrm{blk}}=c_{\mathrm{blk}}\) defines a monoid homomorphism
+\[
+G_{\mathrm{tri}}(B_{\mathrm{blk}})\longrightarrow \mathcal{R}_{\mathrm{mat}}^\times.
+\]
+
+<!-- lean: Formalism.L2.DIV.blkR -->
+**Definition (Upper-left block homomorphism).** Let \(r_{\mathrm{blk}}\le N_{\mathrm{mat}}\). The map
+\[
+G_{\mathrm{tri}}\big(B^{(2)}_{r_{\mathrm{blk}}}\big)\longrightarrow
+\mathrm{GL}_{r_{\mathrm{blk}}}(\mathcal{R}_{\mathrm{mat}})
+\]
+sends a block-triangular matrix to its upper-left \(r_{\mathrm{blk}}\times r_{\mathrm{blk}}\) submatrix. It is a monoid homomorphism.
+
+<!-- lean: Formalism.L2.DIV.ext1 -->
+**Definition (Extension by the identity outside a subgroup).** Let \(G\) be a group, let \(N\) be a type with an identity \(1\) and a multiplication, let \(P\le G\) be a subgroup, and let \(f:P\to N\) be a function. Define \(\widetilde f:G\to N\) by
+\[
+\widetilde f(x)=
+\begin{cases}
+f(x),& x\in P,\\
 1,& x\notin P.
 \end{cases}
-$$
+\]
 
-This is defined using classical choice. It extends $f$ by the identity outside $P$.
+<!-- lean: Formalism.L2.DIV.extendOne_of_mem -->
+**Lemma (Extension agrees on the subgroup).** If \(x\in P\), then
+\[
+\widetilde f(x)=f(x).
+\]
 
----
+<!-- lean: Formalism.L2.DIV.blockDiagonalExtendByOnePrimeField_one -->
+**Lemma (Extension by the identity sends the identity to the identity).** Let \(N\) be a type with a multiplication and an identity, let \(P\le G\) be a subgroup, and let \(f:P\to N\) be a monoid homomorphism. Then
+\[
+\widetilde f(1)=1.
+\]
 
-D11. `Formalism.L2.DIV.extendOne_of_mem`
+<!-- lean: Formalism.L2.DIV.extendMatrixByIdentityAlongIndices_mul -->
+**Lemma (Extension by the identity is multiplicative on the subgroup).** Let \(N\) be a type with a multiplication and an identity, let \(P\le G\) be a subgroup, and let \(f:P\to N\) be a monoid homomorphism. If \(x,y\in P\), then
+\[
+\widetilde f(xy)=\widetilde f(x)\widetilde f(y).
+\]
 
-For $f:P\to N$ and $x:G$ with explicit hypothesis $h:x\in P$,
+<!-- lean: Formalism.L2.DIV.extendOne_inv -->
+**Lemma (Extension by the identity commutes with inverses).** Let \(N\) be a group, let \(P\le G\) be a subgroup, and let \(f:P\to N\) be a group homomorphism. If \(x\in P\), then
+\[
+\widetilde f(x^{-1})=\widetilde f(x)^{-1}.
+\]
 
-$$
-\mathrm{ext1}(P,f,x)=f(\langle x,h\rangle).
-$$
+<!-- lean: Formalism.L2.DIV.upperLeftBlock -->
+**Definition (Upper-left block on all matrices).** Let \(r_{\mathrm{blk}}\le N_{\mathrm{mat}}\). The upper-left block map is the extension by the identity outside \(G_{\mathrm{tri}}(B^{(2)}_{r_{\mathrm{blk}}})\) of the upper-left block homomorphism:
+\[
+\mathrm{GL}_{N_{\mathrm{mat}}}(\mathcal{R}_{\mathrm{mat}})
+\longrightarrow
+\mathrm{GL}_{r_{\mathrm{blk}}}(\mathcal{R}_{\mathrm{mat}}).
+\]
 
-The proof uses the defining `dif_pos` branch of D10.
+<!-- lean: Formalism.L2.DIV.dBlk -->
+**Definition (Diagonal block determinant on all matrices).** For a block index \(B_{\mathrm{blk}}\) and a natural number \(c_{\mathrm{blk}}\), the diagonal block determinant map is the extension by the identity outside \(G_{\mathrm{tri}}(B_{\mathrm{blk}})\) of the block determinant homomorphism:
+\[
+\mathrm{GL}_{N_{\mathrm{mat}}}(\mathcal{R}_{\mathrm{mat}})
+\longrightarrow
+\mathcal{R}_{\mathrm{mat}}^\times.
+\]
 
----
+<!-- lean: Formalism.L2.DIV.upper_block_val_submatrix -->
+**Lemma (Upper-left block agrees with the submatrix on block-triangular matrices).** If \(g\in G_{\mathrm{tri}}(B^{(2)}_{r_{\mathrm{blk}}})\), then the upper-left block of \(g\) equals the submatrix obtained by restricting to the first \(r_{\mathrm{blk}}\) rows and columns.
 
-D12. `Formalism.L2.DIV.blockDiagonalExtendByOnePrimeField_one`
+<!-- lean: Formalism.L2.DIV.diag_block_det_val -->
+**Lemma (Diagonal block determinant agrees with the block determinant).** If \(g\in G_{\mathrm{tri}}(B_{\mathrm{blk}})\), then the value of the diagonal block determinant at \(c_{\mathrm{blk}}\) equals the determinant of the submatrix on the block \(B_{\mathrm{blk}}=c_{\mathrm{blk}}\).
 
-For a group $G$, a type $N$ with `MulOneClass`, a subgroup $P\le G$, and a monoid homomorphism $f:P\to N$,
-
-$$
-\mathrm{ext1}(P,f,1)=1.
-$$
-
-The proof applies D11 to $1\in P$ and then uses $f(1)=1$.
-
----
-
-D13. `Formalism.L2.DIV.extendMatrixByIdentityAlongIndices_mul`
-
-For a group $G$, a type $N$ with `MulOneClass`, a subgroup $P\le G$, a monoid homomorphism $f:P\to N$, and $x,y:G$ with $x,y\in P$,
-
-$$
-\mathrm{ext1}(P,f,xy)
+<!-- lean: Formalism.L2.DIV.diag_block_det_mul -->
+**Lemma (Multiplicativity of diagonal block determinants).** If \(x,y\in G_{\mathrm{tri}}(B_{\mathrm{blk}})\), then
+\[
+\mathrm{dBlk}_{B_{\mathrm{blk}},c_{\mathrm{blk}}}(xy)
 =
-\mathrm{ext1}(P,f,x)\,\mathrm{ext1}(P,f,y).
-$$
+\mathrm{dBlk}_{B_{\mathrm{blk}},c_{\mathrm{blk}}}(x)\,
+\mathrm{dBlk}_{B_{\mathrm{blk}},c_{\mathrm{blk}}}(y).
+\]
 
-The proof rewrites the three relevant values by D11, uses that $P$ is closed under multiplication, and then uses multiplicativity of $f$.
+## Upper unitriangular groups and additive characters
 
----
+<!-- lean: Formalism.L2.DIV.unip -->
+**Definition (Upper unitriangular subgroup).** Let \(\mathcal{R}_{\mathrm{uni}}\) be a commutative ring and let \(r_{\mathrm{uni}}\) be a natural number. The subgroup \(U_{r_{\mathrm{uni}}}(\mathcal{R}_{\mathrm{uni}})\le \mathrm{GL}_{r_{\mathrm{uni}}}(\mathcal{R}_{\mathrm{uni}})\) consists of upper-triangular matrices with all diagonal entries equal to \(1\).
 
-D14. `Formalism.L2.DIV.extendOne_inv`
+<!-- lean: Formalism.L2.DIV.unip_lower -->
+**Lemma (Entries below the diagonal vanish).** If \(g\in U_{r_{\mathrm{uni}}}(\mathcal{R}_{\mathrm{uni}})\) and \(j<i\), then \(g_{ij}=0\).
 
-For groups $G,N$, a subgroup $P\le G$, a monoid homomorphism $f:P\to N$, and $x:G$ with $x\in P$,
+<!-- lean: Formalism.L2.DIV.unip_diag -->
+**Lemma (Diagonal entries are one).** If \(g\in U_{r_{\mathrm{uni}}}(\mathcal{R}_{\mathrm{uni}})\), then \(g_{ii}=1\) for every \(i\).
 
-$$
-\mathrm{ext1}(P,f,x^{-1})=(\mathrm{ext1}(P,f,x))^{-1}.
-$$
-
-The proof rewrites by D11 for $x$ and $x^{-1}$, uses $P$ closed under inverse, and uses $f(x^{-1})=f(x)^{-1}$.
-
----
-
-D15. `Formalism.L2.DIV.upperLeftBlock`
-
-For explicit $r:\mathbb N$ and $hr:r\le n$, define
-
-$$
-\mathrm{upperLeftBlock}(hr):\mathrm{GL}(\mathrm{Fin}\,n,\kappa)
-\to \mathrm{GL}(\mathrm{Fin}\,r,\kappa)
-$$
-
-by
-
-$$
-\mathrm{upperLeftBlock}(hr)
-=
-\mathrm{ext1}\bigl(\mathrm{blockTri}(\mathrm{blk2}(r)),\mathrm{blkR}(hr)\bigr).
-$$
-
-Thus it returns the top-left block for matrices in $\mathrm{blockTri}(\mathrm{blk2}(r))$, and the identity matrix outside that subgroup.
-
----
-
-D16. `Formalism.L2.DIV.dBlk`
-
-For explicit $b:\mathrm{Fin}\,n\to\mathbb N$ and $c:\mathbb N$, define
-
-$$
-\mathrm{dBlk}(b,c):\mathrm{GL}(\mathrm{Fin}\,n,\kappa)\to\kappa^\times
-$$
-
-by
-
-$$
-\mathrm{dBlk}(b,c)
-=
-\mathrm{ext1}\bigl(\mathrm{blockTri}(b),\mathrm{blkDet}(b,c)\bigr).
-$$
-
-It is the determinant of the $c$-block for matrices in the block-triangular subgroup, and $1$ outside it.
-
----
-
-D17. `Formalism.L2.DIV.upper_block_val_submatrix`
-
-For $hr:r\le n$, $g:\mathrm{GL}(\mathrm{Fin}\,n,\kappa)$, and $h:g\in\mathrm{blockTri}(\mathrm{blk2}(r))$,
-
-$$
-\bigl(\mathrm{upperLeftBlock}(hr,g)\bigr)_{ij}
-=
-g_{\mathrm{castLE}(hr,i),\mathrm{castLE}(hr,j)}
-$$
-
-for $i,j:\mathrm{Fin}\,r$. Equivalently, the underlying matrix of the upper-left block is exactly the corresponding submatrix of $g$. The proof unfolds D15 and applies D11 at the membership $h$.
-
----
-
-D18. `Formalism.L2.DIV.diag_block_det_val`
-
-For $b:\mathrm{Fin}\,n\to\mathbb N$, $c:\mathbb N$, $g:\mathrm{GL}(\mathrm{Fin}\,n,\kappa)$, and $h:g\in\mathrm{blockTri}(b)$,
-
-$$
-\bigl(\mathrm{dBlk}(b,c,g):\kappa\bigr)
-=
-\det\left(g_{ij}\right)_{i,j:\{a:\mathrm{Fin}\,n\mid b(a)=c\}}.
-$$
-
-The proof unfolds D16 and applies D11 at $h$.
-
----
-
-D19. `Formalism.L2.DIV.diag_block_det_mul`
-
-For $b:\mathrm{Fin}\,n\to\mathbb N$, $c:\mathbb N$, and $x,y:\mathrm{GL}(\mathrm{Fin}\,n,\kappa)$ with $x,y\in\mathrm{blockTri}(b)$,
-
-$$
-\mathrm{dBlk}(b,c,xy)
-=
-\mathrm{dBlk}(b,c,x)\,\mathrm{dBlk}(b,c,y).
-$$
-
-The proof is D13 applied to the monoid homomorphism `blkDet`.
-
----
-
-D20. `Formalism.L2.DIV.unip`
-
-For explicit $\kappa:\mathrm{Type}$ with commutative ring structure and explicit $r:\mathbb N$, define
-
-$$
-\mathrm{unip}(\kappa,r)\le \mathrm{GL}(\mathrm{Fin}\,r,\kappa)
-$$
-
-with carrier
-
-$$
-\left\{g\ \middle|\ 
-g\in\mathrm{blockTri}(a\mapsto a.\mathrm{val})
-\quad\text{and}\quad
-\forall i,\ g_{ii}=1
-\right\}.
-$$
-
-Thus it is the subgroup of upper-unitriangular matrices: all entries below the diagonal vanish and all diagonal entries are $1$.
-
----
-
-D21. `Formalism.L2.DIV.unip_lower`
-
-For $g\in\mathrm{unip}(\kappa,r)$ and $i,j:\mathrm{Fin}\,r$ with $j<i$,
-
-$$
-g_{ij}=0.
-$$
-
-The proof applies the block-triangular part of membership in D20 to the inequality $j.\mathrm{val}<i.\mathrm{val}$.
-
----
-
-D22. `Formalism.L2.DIV.unip_diag`
-
-For $g\in\mathrm{unip}(\kappa,r)$ and $i:\mathrm{Fin}\,r$,
-
-$$
-g_{ii}=1.
-$$
-
-The proof is the second component of membership in D20.
-
----
-
-D23. `Formalism.L2.DIV.unip_mul_entry`
-
-Let $x,y\in\mathrm{unip}(\kappa,r)$, $i,j:\mathrm{Fin}\,r$, and suppose $i<j$ and
-
-$$
-\forall l,\quad i<l<j\implies x_{il}y_{lj}=0.
-$$
-
-Then
-
-$$
+<!-- lean: Formalism.L2.DIV.unip_mul_entry -->
+**Lemma (Addition formula for entries above the diagonal).** Let \(x,y\in U_{r_{\mathrm{uni}}}(\mathcal{R}_{\mathrm{uni}})\) and suppose \(i<j\). If
+\[
+x_{i\ell}y_{\ell j}=0
+\]
+for every \(\ell\) with \(i<\ell<j\), then
+\[
 (xy)_{ij}=x_{ij}+y_{ij}.
-$$
+\]
+The proof uses the vanishing of entries below the diagonal and the unit diagonal entries.
 
-The proof expands $(xy)_{ij}=\sum_l x_{il}y_{lj}$. The only nonzero contributions are the diagonal terms $l=i$ and $l=j$, using D22 and D21. The middle terms vanish by the hypothesis, the terms below $i$ vanish because $x$ is upper triangular, and the terms above $j$ vanish because $y$ is upper triangular.
+<!-- lean: Formalism.L2.DIV.unipCol -->
+**Definition (Unitriangular subgroup with a zero column segment).** For natural numbers \(a_{\mathrm{col}},c_{\mathrm{col}}\), the subgroup
+\[
+U_{r_{\mathrm{uni}}}(a_{\mathrm{col}},c_{\mathrm{col}})
+\le
+U_{r_{\mathrm{uni}}}(\mathcal{R}_{\mathrm{uni}})
+\]
+consists of upper unitriangular matrices whose entry in column \(c_{\mathrm{col}}\) vanishes in every row \(i\) with \(a_{\mathrm{col}}\le i<c_{\mathrm{col}}\).
 
----
+<!-- lean: Formalism.L2.DIV.unipCol_le -->
+**Lemma (The zero-column subgroup is unitriangular).** For all \(r_{\mathrm{uni}},a_{\mathrm{col}},c_{\mathrm{col}}\),
+\[
+U_{r_{\mathrm{uni}}}(a_{\mathrm{col}},c_{\mathrm{col}})
+\le
+U_{r_{\mathrm{uni}}}(\mathcal{R}_{\mathrm{uni}}).
+\]
 
-D24. `Formalism.L2.DIV.unipCol`
-
-For explicit $\kappa:\mathrm{Type}$ with commutative ring structure and explicit $r,a,c:\mathbb N$, define
-
-$$
-\mathrm{unipCol}(\kappa,r,a,c)\le \mathrm{GL}(\mathrm{Fin}\,r,\kappa)
-$$
-
-with carrier consisting of all $g\in\mathrm{unip}(\kappa,r)$ such that
-
-$$
-a\le i.\mathrm{val}<c,\quad j.\mathrm{val}=c
-\implies g_{ij}=0.
-$$
-
-Thus it imposes extra zeroes in column $c$ for rows $i$ with $a\le i<c$.
-
----
-
-D25. `Formalism.L2.DIV.unipCol_le`
-
-For $r,a,c:\mathbb N$,
-
-$$
-\mathrm{unipCol}(\kappa,r,a,c)\le \mathrm{unip}(\kappa,r).
-$$
-
-The proof projects the first component of the defining carrier condition.
-
----
-
-D26. `Formalism.L2.DIV.edgeSum`
-
-In the Unipotent context, for an explicit decidable relation $Ed:\mathrm{Fin}\,r\to\mathrm{Fin}\,r\to\mathrm{Prop}$ and $g\in\mathrm{GL}(\mathrm{Fin}\,r,\kappa)$, define
-
-$$
-\mathrm{edgeSum}(Ed,g)
-=
-\sum_{i:\mathrm{Fin}\,r}\sum_{j:\mathrm{Fin}\,r}
+<!-- lean: Formalism.L2.DIV.edgeSum -->
+**Definition (Edge sum).** Let \(E_{\mathrm{edge}}\) be a decidable relation on the index set \(\mathrm{Fin}(r_{\mathrm{uni}})\). For \(g\in\mathrm{GL}_{r_{\mathrm{uni}}}(\mathcal{R}_{\mathrm{uni}})\), define
+\[
+S_{E_{\mathrm{edge}}}(g)=\sum_{i}\sum_{j}
 \begin{cases}
-g_{ij},& Ed(i,j),\\
-0,& \neg Ed(i,j).
+g_{ij},& E_{\mathrm{edge}}(i,j),\\
+0,& \text{otherwise}.
 \end{cases}
-$$
+\]
 
----
+<!-- lean: Formalism.L2.DIV.supEdge -->
+**Definition (Superdiagonal edge relation).** For \(i,j\in\mathrm{Fin}(r_{\mathrm{uni}})\), write \(\mathrm{val}(i)\) for the underlying natural number of \(i\). The superdiagonal relation is
+\[
+E_{\mathrm{sup}}(i,j)\quad\Longleftrightarrow\quad \mathrm{val}(j)=\mathrm{val}(i)+1.
+\]
 
-D27. `Formalism.L2.DIV.supEdge`
-
-For $i,j:\mathrm{Fin}\,r$, define
-
-$$
-\mathrm{supEdge}(i,j)\iff j.\mathrm{val}=i.\mathrm{val}+1.
-$$
-
-This is the superdiagonal relation.
-
----
-
-D28. `Formalism.L2.DIV.instDecidableRelFinSupEdge`
-
-There is an instance making `supEdge` decidable: for each $i,j:\mathrm{Fin}\,r$, decidability of $j.\mathrm{val}=i.\mathrm{val}+1$ is used. The instance is constructed by reducing to the standard decidable equality on natural numbers.
-
----
-
-D29. `Formalism.L2.DIV.symEdge`
-
-For $\rho,k:\mathbb N$ and $i,j:\mathrm{Fin}\,r$, define
-
-$$
-\mathrm{symEdge}(\rho,k,i,j)
-\iff
-\bigl(j.\mathrm{val}=i.\mathrm{val}+1
-\land i.\mathrm{val}+1\ne\rho
-\land i.\mathrm{val}+1\ne\rho+k\bigr)
-$$
-
+<!-- lean: Formalism.L2.DIV.symEdge -->
+**Definition (Symmetric edge relation).** For natural numbers \(\rho_{\mathrm{sym}},k_{\mathrm{sym}}\), the symmetric edge relation \(E_{\mathrm{sym}}(\rho_{\mathrm{sym}},k_{\mathrm{sym}})\) on \(\mathrm{Fin}(r_{\mathrm{uni}})\) is defined by
+\[
+E_{\mathrm{sym}}(\rho_{\mathrm{sym}},k_{\mathrm{sym}})(i,j)
+\]
+if and only if either
+\[
+\mathrm{val}(j)=\mathrm{val}(i)+1,\quad \mathrm{val}(i)+1\ne \rho_{\mathrm{sym}},\quad \mathrm{val}(i)+1\ne \rho_{\mathrm{sym}}+k_{\mathrm{sym}},
+\]
 or
+\[
+\mathrm{val}(i)+1=\rho_{\mathrm{sym}},\quad \mathrm{val}(j)=\rho_{\mathrm{sym}}+k_{\mathrm{sym}}.
+\]
+Thus one removes the two superdiagonal edges whose targets are \(\rho_{\mathrm{sym}}\) and \(\rho_{\mathrm{sym}}+k_{\mathrm{sym}}\), and inserts the long edge from \(\rho_{\mathrm{sym}}-1\) to \(\rho_{\mathrm{sym}}+k_{\mathrm{sym}}\).
 
-$$
-\bigl(i.\mathrm{val}+1=\rho
-\land j.\mathrm{val}=\rho+k\bigr).
-$$
-
-This is a modified edge relation with one long edge from $\rho-1$ to $\rho+k$.
-
----
-
-D30. `Formalism.L2.DIV.instDecidableRelFinSymEdge`
-
-For each $\rho,k:\mathbb N$, there is an instance making `symEdge(ρ,k)` decidable, constructed from decidable equalities and inequalities on natural numbers.
-
----
-
-D31. `Formalism.L2.DIV.edgeHom`
-
-In the Unipotent context, let $Ed$ be a decidable relation on $\mathrm{Fin}\,r$, let $H\le\mathrm{GL}(\mathrm{Fin}\,r,\kappa)$, and assume:
-1. $Ed(i,j)\implies i\ne j$ for all $i,j$;
-2. for all $x,y\in H$, all $i,j$, if $Ed(i,j)$, then
-
-$$
+<!-- lean: Formalism.L2.DIV.edgeHom -->
+**Definition (Edge-sum character).** Let \(H\le \mathrm{GL}_{r_{\mathrm{uni}}}(\mathcal{R}_{\mathrm{uni}})\), let \(E_{\mathrm{edge}}\) be a decidable edge relation, and suppose:
+1. if \(E_{\mathrm{edge}}(i,j)\), then \(i\ne j\);
+2. for all \(x,y\in H\) and all edges \(i,j\),
+\[
 (xy)_{ij}=x_{ij}+y_{ij}.
-$$
-
-Then there is a monoid homomorphism
-
-$$
-\mathrm{edgeHom}(Ed,H):H\to \mathrm{Multiplicative}(\kappa),
-$$
-
-sending $g$ to the multiplicative wrapper of the additive sum $\mathrm{edgeSum}(Ed,g)$. The identity law follows because the relevant entries of the identity matrix are zero by the $i\ne j$ condition; the multiplication law follows from the additive-entry hypothesis.
-
----
-
-D32. `Formalism.L2.DIV.supHom`
-
-For explicit $\kappa:\mathrm{Type}$ with commutative ring structure and explicit $r:\mathbb N$, define
-
-$$
-\mathrm{supHom}(\kappa,r):\mathrm{unip}(\kappa,r)\to \mathrm{Multiplicative}(\kappa)
-$$
-
-as $\mathrm{edgeHom}$ for the superdiagonal relation `supEdge`. The required hypotheses are supplied by D21–D23: superdiagonal indices are distinct, and D23 gives additivity of superdiagonal entries.
-
----
-
-D33. `Formalism.L2.DIV.unipSym`
-
-For explicit $\kappa:\mathrm{Type}$ with commutative ring structure and explicit $r,\rho,k:\mathbb N$, define
-
-$$
-\mathrm{unipSym}(\kappa,r,\rho,k)
-=
-\mathrm{unipCol}(\kappa,r,\rho,\rho+k).
-$$
-
----
-
-D34. `Formalism.L2.DIV.symHom`
-
-For explicit $\kappa:\mathrm{Type}$ with commutative ring structure and explicit $r,\rho,k:\mathbb N$, define
-
-$$
-\mathrm{symHom}(\kappa,r,\rho,k):
-\mathrm{unipSym}(\kappa,r,\rho,k)\to \mathrm{Multiplicative}(\kappa)
-$$
-
-as $\mathrm{edgeHom}$ for the relation `symEdge(ρ,k)`. The hypotheses again come from D21–D23 and the extra column-zero condition in D24.
-
----
-
-D35. `Formalism.L2.DIV.addCharHom`
-
-In the Unipotent context, let $LL$ be a commutative ring, let $G$ be a group, let $\psi$ be an additive character of $\kappa$ into $LL$, and let $f:G\to \mathrm{Multiplicative}(\kappa)$ be a monoid homomorphism. Then
-
-$$
-\mathrm{addCharHom}(\psi,f):G\to LL^\times
-$$
-
-is the composition of $\psi$, regarded as a monoid homomorphism from $\mathrm{Multiplicative}(\kappa)$ to $LL$, with $f$, followed by the inclusion into units $LL^\times$.
-
----
-
-D36. `Formalism.L2.DIV.oToS`
-
-In the Residue context, for explicit $F,E$, define a ring homomorphism
-
-$$
-\mathrm{oToS}:\mathfrak o_E\to \mathrm{intAf}(F,E)
-$$
-
-by sending $b\in\mathfrak o_E$ to the element of $\mathrm{intAf}(F,E)$ whose underlying tensor is
-
-$$
-(\mathrm{algebraMap}\ \mathfrak o_E\ E\, b)\otimes_F 1_{\mathrm{Af}(F)}.
-$$
-
-The proof that this lies in $\mathrm{intAf}(F,E)$ uses the reference theorem `Formalism.UG.CS.incl_int`.
-
----
-
-D37. `Formalism.L2.DIV.idS`
-
-For an explicit ideal $I\trianglelefteq \mathfrak o_E$, define
-
-$$
-\mathrm{idS}(I)=I\cdot \mathrm{intAf}(F,E)
-$$
-
-as the ideal of $\mathrm{intAf}(F,E)$ obtained by mapping $I$ along `oToS`.
-
----
-
-D38. `Formalism.L2.DIV.cmpS`
-
-For an explicit ideal $I\trianglelefteq\mathfrak o_E$, define the ring homomorphism
-
-$$
-\mathrm{cmpS}(I):
-\mathfrak o_E/I\longrightarrow \mathrm{intAf}(F,E)/\mathrm{idS}(I)
-$$
-
-induced by `oToS`, using the universal property of quotient rings. It is the quotient map associated to the inclusion $I\le \mathrm{comap}(\mathrm{idS}(I))$.
-
----
-
-D39. `Formalism.L2.DIV.oToS_coe`
-
-For $b\in\mathfrak o_E$,
-
-$$
-\bigl(\mathrm{oToS}(b):E\otimes_F \mathrm{Af}(F)\bigr)
-=
-(\mathrm{algebraMap}\ \mathfrak o_E\ E\, b)\otimes_F 1.
-$$
-
-The proof is immediate from the definition.
-
----
-
-D40. `Formalism.L2.DIV.cmpS_surj`
-
-For an ideal $I\trianglelefteq \mathfrak o_E$ with $I\ne 0$, the map
-
-$$
-\mathrm{cmpS}(I):\mathfrak o_E/I\to \mathrm{intAf}(F,E)/\mathrm{idS}(I)
-$$
-
-is surjective. The proof is classical. Let $\pi$ be the quotient map from $\mathrm{intAf}(F,E)$ to its quotient by $\mathrm{idS}(I)$, and let $T$ be the subring of $\mathrm{intAf}(F,E)$ obtained by pulling back the range of $\pi\circ\mathrm{oToS}$. Every element of the image of `oToS` lies in $T$. The absolute norm $D=\mathrm{absNorm}(I)$ is nonzero and lies in `idS(I)`. Using the integral adele approximation theorem `Formalism.UG.P.integral_adele_approximation_holds`, every generator coming from the integral adeles can be approximated modulo $D$ by a rational integer; the error term is a multiple of $D$, hence dies in the quotient. Therefore every element of $\mathrm{intAf}(F,E)$ is congruent modulo $\mathrm{idS}(I)$ to an element in the range of `oToS`. Hence every quotient class is hit by `cmpS`.
-
----
-
-D41. `Formalism.L2.DIV.cmpS_inj`
-
-For an ideal $I\trianglelefteq \mathfrak o_E$ with $I\ne 0$, the map
-
-$$
-\mathrm{cmpS}(I):\mathfrak o_E/I\to \mathrm{intAf}(F,E)/\mathrm{idS}(I)
-$$
-
-is injective. The proof uses the quotient-map injectivity criterion. Given $b\in\mathfrak o_E$ whose image in the quotient is zero, one has $\mathrm{oToS}(b)\in\mathrm{idS}(I)$. One forms the one-dimensional lattice $\Lambda$ as the image of $I$ under the constant linear map $\mathfrak o_E\to \mathrm{Fin}\,1\to E$. This lattice is finite over $\mathfrak o_E$, spans $E$, and one applies the reference theorem `Formalism.UG.P.global_lattice_one_holds` to identify the global lattice with $\Lambda$. The membership of the constant vector $b$ in the global lattice gives an element $a\in I$ with the same image as $b$ in $E$; injectivity of $\mathfrak o_E\to E$ gives $a=b$. Thus $b\in I$.
-
----
-
-D42. `Formalism.L2.DIV.cmpS_bij`
-
-For $I\trianglelefteq\mathfrak o_E$ with $I\ne 0$,
-
-$$
-\mathrm{cmpS}(I)
-$$
-
-is bijective. The proof combines D41 for injectivity and D40 for surjectivity.
-
----
-
-D43. `Formalism.L2.DIV.Pl`
-
-The type abbreviation
-
-$$
-\mathrm{Pl}(E)=\mathrm{HeightOneSpectrum}(\mathfrak o_E).
-$$
-
-It is a type in `Type`.
-
----
-
-D44. `Formalism.L2.DIV.kP`
-
-For $\mathrm{PP}:\mathrm{Pl}(E)$, the type abbreviation
-
-$$
-kP(\mathrm{PP})=\mathfrak o_E/\mathrm{PP}.\mathrm{asIdeal}.
-$$
-
-This is the residue field at $\mathrm{PP}$.
-
----
-
-D45. `Formalism.L2.DIV.resS`
-
-In the Residue context, for explicit $F$ and $\mathrm{PP}:\mathrm{Pl}(E)$, define the ring homomorphism
-
-$$
-\mathrm{resS}(F,\mathrm{PP}):\mathrm{intAf}(F,E)\to kP(\mathrm{PP})
-$$
-
-as the composite of the quotient map
-
-$$
-\mathrm{intAf}(F,E)\to \mathrm{intAf}(F,E)/\mathrm{idS}(\mathrm{PP}.\mathrm{asIdeal})
-$$
-
-with the inverse of the bijection `cmpS` from D42. Since $\mathrm{PP}$ is a height-one prime, its ideal is nonzero, so D42 applies.
-
----
-
-D46. `Formalism.L2.DIV.resS_oToS`
-
-For $\mathrm{PP}:\mathrm{Pl}(E)$ and $a\in\mathfrak o_E$,
-
-$$
-\mathrm{resS}(F,\mathrm{PP})(\mathrm{oToS}(a))
-=
-\mathrm{Ideal.Quotient.mk}(\mathrm{PP}.\mathrm{asIdeal},a).
-$$
-
-The proof unfolds D45 and uses the defining property of the inverse equivalence: after applying `cmpS`, both sides are the quotient class of $a$.
-
----
-
-D47. `Formalism.L2.DIV.intGL`
-
-For explicit $F,E$ and explicit $n:\mathbb N$, define
-
-$$
-\mathrm{intGL}(F,E,n):
-\mathrm{GL}(\mathrm{Fin}\,n,\mathrm{intAf}(F,E))
-\to
-\mathrm{GL}(\mathrm{Fin}\,n,E\otimes_F \mathrm{Af}(F))
-$$
-
-by applying the ring homomorphism given by the inclusion $\mathrm{intAf}(F,E)\hookrightarrow E\otimes_F\mathrm{Af}(F)$ to matrix entries.
-
----
-
-D48. `Formalism.L2.DIV.frGL`
-
-For $\beta\in\mathrm{GL}(\mathrm{Fin}\,n,E\otimes_F\mathrm{Af}(F))$, define
-
-$$
-\mathrm{frGL}(\beta):
-\mathrm{GL}(\mathrm{Fin}\,n,\mathrm{intAf}(F,E))
-\to
-\mathrm{GL}(\mathrm{Fin}\,n,E\otimes_F\mathrm{Af}(F))
-$$
-
-as the composition of `intGL(F,E,n)` with conjugation by $\beta$. Thus $y\mapsto \beta\, \mathrm{intGL}(y)\,\beta^{-1}$.
-
----
-
-D49. `Formalism.L2.DIV.intGL_injective`
-
-For all $F,E,n$, the map
-
-$$
-\mathrm{intGL}(F,E,n)
-$$
-
-is injective. The proof uses extensionality of units and of matrices: equality of images in the larger matrix group implies equality of every matrix entry after applying the inclusion, and the inclusion of $\mathrm{intAf}(F,E)$ into the tensor product is injective.
-
----
-
-D50. `Formalism.L2.DIV.frGL_injective`
-
-For every $\beta$,
-
-$$
-\mathrm{frGL}(\beta)
-$$
-
-is injective. The proof composes injectivity of conjugation by $\beta$ with D49.
-
----
-
-D51. `Formalism.L2.DIV.St`
-
-For $\beta\in\mathrm{GL}(\mathrm{Fin}\,n,E\otimes_F\mathrm{Af}(F))$, define
-
-$$
-\mathrm{St}(\beta)=\mathrm{range}(\mathrm{frGL}(\beta))
-\le
-\mathrm{GL}(\mathrm{Fin}\,n,E\otimes_F\mathrm{Af}(F)).
-$$
-
-So it is the conjugate of the integral matrix group by $\beta$.
-
----
-
-D52. `Formalism.L2.DIV.pullFr`
-
-For $\beta$, define a monoid isomorphism
-
-$$
-\mathrm{pullFr}(\beta):\mathrm{St}(\beta)\simeq
-\mathrm{GL}(\mathrm{Fin}\,n,\mathrm{intAf}(F,E))
-$$
-
-as the inverse of the injective monoid homomorphism `frGL(β)` onto its range, using D50.
-
----
-
-D53. `Formalism.L2.DIV.frGL_pullFr`
-
-For $\beta$ and $x\in\mathrm{St}(\beta)$,
-
-$$
-\mathrm{frGL}(\beta)(\mathrm{pullFr}(\beta)(x))=x.
-$$
-
-The proof uses the range-equivalence property of the inverse of an injective homomorphism.
-
----
-
-D54. `Formalism.L2.DIV.pullFr_frGL`
-
-For $\beta$ and $y\in\mathrm{GL}(\mathrm{Fin}\,n,\mathrm{intAf}(F,E))$,
-
-$$
-\mathrm{pullFr}(\beta)(\langle \mathrm{frGL}(\beta)(y),\langle y,rfl\rangle\rangle)=y.
-$$
-
-The proof uses the inverse property on the domain side.
-
----
-
-D55. `Formalism.L2.DIV.redAt`
-
-For $\beta$ and $\mathrm{PP}:\mathrm{Pl}(E)$, define
-
-$$
-\mathrm{redAt}(\beta,\mathrm{PP}):\mathrm{St}(\beta)\to
-\mathrm{GL}(\mathrm{Fin}\,n,kP(\mathrm{PP}))
-$$
-
-as the composition of `pullFr(β)` with entrywise reduction by `resS(F,PP)`.
-
----
-
-D56. `Formalism.L2.DIV.redFn`
-
-For $\beta$ and $\mathrm{PP}$, define
-
-$$
-\mathrm{redFn}(\beta,\mathrm{PP}):
-\mathrm{GL}(\mathrm{Fin}\,n,E\otimes_F\mathrm{Af}(F))
-\to
-\mathrm{GL}(\mathrm{Fin}\,n,kP(\mathrm{PP}))
-$$
-
-by extending `redAt(β,PP)` by the identity outside $\mathrm{St}(\beta)$, using D10.
-
----
-
-D57. `Formalism.L2.DIV.redFn_frGL`
-
-For $\beta$, $\mathrm{PP}$, and $y\in\mathrm{GL}(\mathrm{Fin}\,n,\mathrm{intAf}(F,E))$,
-
-$$
-\mathrm{redFn}(\beta,\mathrm{PP})(\mathrm{frGL}(\beta)(y))
-=
-\mathrm{bc}(\mathrm{resS}(F,\mathrm{PP}))(y).
-$$
-
-The proof uses D11 at the membership $\mathrm{frGL}(\beta)(y)\in\mathrm{St}(\beta)$, then D54 to identify the pulled-back element with $y$.
-
----
-
-D58. `Formalism.L2.DIV.redFn_int`
-
-For $\mathrm{PP}:\mathrm{Pl}(E)$ and $g\in\mathrm{GL}(\mathrm{Fin}\,n,\mathfrak o_E)$,
-
-$$
-\mathrm{redFn}(1,\mathrm{PP})
-\bigl(\mathrm{intGL}(F,E,n)(\mathrm{bc}(\mathrm{oToS})(g))\bigr)
-=
-\mathrm{bc}(\mathrm{Ideal.Quotient.mk}(\mathrm{PP}.\mathrm{asIdeal}))(g).
-$$
-
-The proof observes that the left input equals $\mathrm{frGL}(1)(\mathrm{bc}(\mathrm{oToS})(g))$, applies D57, and then compares entries using D46.
-
----
-
-D59. `Formalism.L2.DIV.IsFrame`
-
-For $\beta\in\mathrm{GL}(\mathrm{Fin}\,n,E\otimes_F\mathrm{Af}(F))$ and a lattice
-
-$$
-\Lambda\le \mathfrak o_E^{\,n},
-$$
-
-define $\mathrm{IsFrame}(\beta,\Lambda)$ to mean:
-
-$$
-\forall x:\mathrm{Fin}\,n\to E\otimes_F\mathrm{Af}(F),\quad
-x\in \mathrm{hatL}(\Lambda)
-\iff
-\forall i:\mathrm{Fin}\,n,\quad
-\bigl((\beta^{-1})x\bigr)_i\in \mathrm{intAf}(F,E).
-$$
-
-Thus $\beta$ identifies the integral lattice generated by $\Lambda$ with the standard integral adelic lattice.
-
----
-
-D60. `Formalism.L2.DIV.parah`
-
-For $\beta$, $\mathrm{PP}:\mathrm{Pl}(E)$, and $b:\mathrm{Fin}\,n\to\mathbb N$, define
-
-$$
-\mathrm{parah}(\beta,\mathrm{PP},b)\le
-\mathrm{GL}(\mathrm{Fin}\,n,E\otimes_F\mathrm{Af}(F))
-$$
-
-as the image in the ambient group of the preimage under
-
-$$
-\mathrm{redAt}(\beta,\mathrm{PP}):\mathrm{St}(\beta)\to
-\mathrm{GL}(\mathrm{Fin}\,n,kP(\mathrm{PP}))
-$$
-
-of the block-triangular subgroup `blockTri(b)`.
-
----
-
-D61. `Formalism.L2.DIV.mem_parah`
-
-For $\beta,\mathrm{PP},b$ and $x$ in the ambient matrix group,
-
-$$
-x\in\mathrm{parah}(\beta,\mathrm{PP},b)
-\iff
-x\in\mathrm{St}(\beta)
-\ \text{and}\
-\mathrm{redFn}(\beta,\mathrm{PP})(x)\in\mathrm{blockTri}(b).
-$$
-
-The proof unfolds D60. One direction takes an element of $\mathrm{St}(\beta)$ whose reduction lies in the block-triangular subgroup; the other uses the same membership and D11 to identify the extension value.
-
----
-
-D62. `Formalism.L2.DIV.princAt`
-
-For $\beta$ and $\mathrm{PP}$, define
-
-$$
-\mathrm{princAt}(\beta,\mathrm{PP})\le
-\mathrm{GL}(\mathrm{Fin}\,n,E\otimes_F\mathrm{Af}(F))
-$$
-
-as the image in the ambient group of the kernel of
-
-$$
-\mathrm{redAt}(\beta,\mathrm{PP}):\mathrm{St}(\beta)\to
-\mathrm{GL}(\mathrm{Fin}\,n,kP(\mathrm{PP})).
-$$
-
----
-
-D63. `Formalism.L2.DIV.mem_princAt`
-
-For $x$ in the ambient matrix group,
-
-$$
-x\in\mathrm{princAt}(\beta,\mathrm{PP})
-\iff
-x\in\mathrm{St}(\beta)
-\ \text{and}\
-\mathrm{redFn}(\beta,\mathrm{PP})(x)=1.
-$$
-
-The proof is analogous to D61, using the kernel condition instead of block triangularity.
-
----
-
-D64. `Formalism.L2.DIV.stdSpace`
-
-In the Spaces context, for explicit $n:\mathbb N$ and $\mathrm{neg}:\mathrm{Bool}$, define
-
-$$
-\mathrm{stdSpace}(n,\mathrm{neg}):\mathrm{HSpace}(E)
-$$
-
-as the standard example from the reference material
-`Formalism.BasicNotions.Examples₂.stdSpace`, with $hstar=\mathrm{star\_isIntegral}$, $N=n$, constant sign vector $i\mapsto\mathrm{neg}$, and signature
-
-$$
-p=\begin{cases}0,& \mathrm{neg}=\mathrm{true},\\ n,& \mathrm{neg}=\mathrm{false},\end{cases}
+\]
+Then the edge sum defines a monoid homomorphism
+\[
+H\longrightarrow \mathrm{Multiplicative}(\mathcal{R}_{\mathrm{uni}}),
 \qquad
-q=\begin{cases}n,& \mathrm{neg}=\mathrm{true},\\0,& \mathrm{neg}=\mathrm{false}.\end{cases}
-$$
+g\longmapsto \mathrm{ofAdd}\big(S_{E_{\mathrm{edge}}}(g)\big),
+\]
+where \(\mathrm{Multiplicative}(\mathcal{R}_{\mathrm{uni}})\) is the additive group of \(\mathcal{R}_{\mathrm{uni}}\) written multiplicatively, and \(\mathrm{ofAdd}\) is the canonical map from the additive group to this multiplicative notation. The irreflexivity hypothesis ensures that the identity has zero edge sum.
 
-Its underlying space is $\mathrm{Fin}\,n\to E$, its lattice is the standard lattice, and its form is diagonal with sign `sgn(neg)`.
+<!-- lean: Formalism.L2.DIV.supHom -->
+**Definition (Superdiagonal character of the unitriangular group).** The superdiagonal edge-sum construction gives a monoid homomorphism
+\[
+U_{r_{\mathrm{uni}}}(\mathcal{R}_{\mathrm{uni}})
+\longrightarrow
+\mathrm{Multiplicative}(\mathcal{R}_{\mathrm{uni}}),
+\qquad
+g\longmapsto \mathrm{ofAdd}\left(\sum_{i,j:\ \mathrm{val}(j)=\mathrm{val}(i)+1} g_{ij}\right).
+\]
+It is multiplicative because, for superdiagonal entries, there are no intermediate indices, so the addition formula applies.
 
----
-
-D65. `Formalism.L2.DIV.stdSpace_gram`
-
-For all $n$ and `neg`,
-
-$$
-(\mathrm{stdSpace}(n,\mathrm{neg})).\mathrm{gram}
+<!-- lean: Formalism.L2.DIV.unipSym -->
+**Definition (Symmetric unitriangular subgroup).** For natural numbers \(r_{\mathrm{uni}},\rho_{\mathrm{sym}},k_{\mathrm{sym}}\),
+\[
+U^{\mathrm{sym}}_{r_{\mathrm{uni}}}(\rho_{\mathrm{sym}},k_{\mathrm{sym}})
 =
-\mathrm{diagonal}\bigl(i\mapsto (\mathrm{sgn}(\mathrm{neg}):E)\bigr).
-$$
+U_{r_{\mathrm{uni}}}(\rho_{\mathrm{sym}},\rho_{\mathrm{sym}}+k_{\mathrm{sym}}).
+\]
 
-The proof compares entries using the reference theorem
-`Formalism.BasicNotions.Examples₂.stdSpace_gram_apply` and the formula for the diagonal matrix.
+<!-- lean: Formalism.L2.DIV.symHom -->
+**Definition (Symmetric edge-sum character).** The symmetric edge relation gives a monoid homomorphism
+\[
+U^{\mathrm{sym}}_{r_{\mathrm{uni}}}(\rho_{\mathrm{sym}},k_{\mathrm{sym}})
+\longrightarrow
+\mathrm{Multiplicative}(\mathcal{R}_{\mathrm{uni}}),
+\qquad
+g\longmapsto \mathrm{ofAdd}\big(S_{E_{\mathrm{sym}}(\rho_{\mathrm{sym}},k_{\mathrm{sym}})}(g)\big).
+\]
 
----
+<!-- lean: Formalism.L2.DIV.addCharHom -->
+**Definition (Transport of an additive character).** Let \(\psi\) be an additive character from the additive group of \(\mathcal{R}_{\mathrm{uni}}\) to the multiplicative monoid of a commutative ring \(\mathcal{L}\) (so \(\psi(x+y)=\psi(x)\psi(y)\) and \(\psi(0)=1\)), and let \(f:G\to\mathrm{Multiplicative}(\mathcal{R}_{\mathrm{uni}})\) be a monoid homomorphism. Then
+\[
+g\longmapsto \psi(f(g)),
+\]
+viewing \(f(g)\) as an element of the additive group of \(\mathcal{R}_{\mathrm{uni}}\), is a monoid homomorphism \(G\to\mathcal{L}^\times\).
 
-D66. `Formalism.L2.DIV.IsDefUnimod`
+## Residue maps from integral adeles to local residue fields
 
-For $\mathrm{hc}:\mathrm{CMData}(F,E)$, a matrix
+Let \(F\subseteq E\) be number fields. Write \(\mathcal{O}_E\) for the ring of integers of \(E\), \(\mathbb{A}_F\) for the finite adele ring of \(F\), and
+\[
+\mathcal{A}_{F,E}=E\otimes_F\mathbb{A}_F.
+\]
+Let \(\mathcal{I}_{F,E}\) be the subring of \(\mathcal{A}_{F,E}\) generated by \(\mathcal{O}_E\otimes 1\) and \(1\otimes \mathbb{A}_{F,\mathrm{int}}\), where \(\mathbb{A}_{F,\mathrm{int}}\) is the subring of integral finite adeles of \(F\). For a ring homomorphism \(\phi\), write \(\mathrm{bc}(\phi)\) for the induced monoid homomorphism on general linear groups obtained by applying \(\phi\) entrywise. For a commutative \(F\)-algebra \(R\), write \(\mathrm{inclE}_R:E\to E\otimes_F R\) for \(e\mapsto e\otimes1\). For a submodule \(\Lambda\subseteq E^n\), let \(\mathrm{latS}(\mathcal{I}_{F,E},\Lambda)\) be the \(\mathcal{I}_{F,E}\)-submodule of \((E\otimes_F\mathbb{A}_F)^n\) spanned by the entrywise images of elements of \(\Lambda\) under \(\mathrm{inclE}_{\mathbb{A}_F}\). For \(g\in\mathrm{GL}_n(\mathcal{A}_{F,E})\), let
+\[
+\mathrm{globLat}(g,\Lambda)=\{x\in E^n:\ g^{-1}\cdot \mathrm{inclE}_{\mathbb{A}_F}(x)\in \mathrm{latS}(\mathcal{I}_{F,E},\Lambda)\}.
+\]
 
-$$
-J:\mathrm{Matrix}(\mathrm{Fin}\,n,\mathrm{Fin}\,n,E),
-$$
+<!-- lean: Formalism.L2.DIV.oToS -->
+**Definition (Integral element to integral adelic element).** The ring homomorphism
+\[
+\iota_{F,E}:\mathcal{O}_E\longrightarrow \mathcal{I}_{F,E}
+\]
+is defined by \(\iota_{F,E}(b)=b\otimes 1\).
 
-and a lattice
+<!-- lean: Formalism.L2.DIV.idS -->
+**Definition (Ideal generated by an integral ideal).** For an ideal \(I\subseteq\mathcal{O}_E\), let
+\[
+I_{\mathrm{id}}=\iota_{F,E}(I)\mathcal{I}_{F,E}
+\]
+be the ideal of \(\mathcal{I}_{F,E}\) generated by the image of \(I\).
 
-$$
-L\le \mathfrak o_E^{\,n},
-$$
+<!-- lean: Formalism.L2.DIV.cmpS -->
+**Definition (Comparison map on quotients).** The ring homomorphism \(\iota_{F,E}\) induces a ring homomorphism
+\[
+\mathrm{cmp}_{F,I}:\mathcal{O}_E/I\longrightarrow \mathcal{I}_{F,E}/I_{\mathrm{id}}.
+\]
 
-`IsDefUnimod(hc,J,L)` is a proposition with the following fields, in order:
-1. `herm`: $J$ is Hermitian for the involution `hc.sig`, i.e. $\mathrm{IsHerm}(\mathrm{hc.sig},J)$.
-2. `unit`: the determinant of $J$ is a unit in $E$.
-3. `tdef`: $\mathrm{IsTotDef}(\mathrm{hc.sig},J)$.
-4. `lat`: $L$ is an $E$-lattice in $E^n$.
-5. `selfdual`: the dual set of $L$ with respect to $J$ and `hc.sig` is exactly $L$ as a set:
+<!-- lean: Formalism.L2.DIV.oToS_coe -->
+**Lemma (Description of the integral embedding).** For \(b\in\mathcal{O}_E\),
+\[
+\iota_{F,E}(b)=b\otimes 1
+\]
+as an element of \(E\otimes_F\mathbb{A}_F\), where \(b\in\mathcal{O}_E\) is viewed in \(E\) via the canonical inclusion.
 
-$$
-\mathrm{dualSet}(\mathrm{hc.sig},J,L)=L.
-$$
+<!-- lean: Formalism.L2.DIV.cmpS_surj -->
+**Theorem (Surjectivity at a nonzero ideal).** If \(I\ne 0\), then \(\mathrm{cmp}_{F,I}\) is surjective. The proof uses the absolute norm \(D=\mathrm{absNorm}(I)\) and integral-adele approximation over \(F\): for a nonzero integer \(D\) and an integral finite adele \(y\in\mathbb{A}_{F,\mathrm{int}}\), there exist \(r\in\mathcal{O}_F\) and \(y'\in\mathbb{A}_{F,\mathrm{int}}\) such that
+\[
+y=r+D y'
+\]
+in \(\mathbb{A}_F\), where \(r\in\mathcal{O}_F\) is embedded diagonally into \(\mathbb{A}_F\). This approximation is applied to the integral finite adele occurring in the second generating set of \(\mathcal{I}_{F,E}\), reducing an arbitrary element of \(\mathcal{I}_{F,E}\) modulo \(I_{\mathrm{id}}\) to an element in the image of \(\iota_{F,E}\).
 
----
+<!-- lean: Formalism.L2.DIV.cmpS_inj -->
+**Theorem (Injectivity at a nonzero ideal).** If \(I\ne 0\), then \(\mathrm{cmp}_{F,I}\) is injective. The proof uses the global-lattice-one theorem: when a lattice \(\Lambda\subseteq E^1\) is finitely generated over \(\mathcal{O}_E\) and spans \(E^1\) over \(E\), the global lattice \(\mathrm{globLat}(1,\Lambda)\) equals \(\Lambda\). Applying this to the image of the nonzero ideal \(I\) in \(E^1\) shows that an element of \(\mathcal{O}_E\) mapped into \(I_{\mathrm{id}}\) already lies in \(I\).
 
-D67. `Formalism.L2.DIV.IsPosUnimod`
+<!-- lean: Formalism.L2.DIV.cmpS_bij -->
+**Theorem (Bijectivity at a nonzero ideal).** If \(I\ne 0\), then \(\mathrm{cmp}_{F,I}\) is bijective.
 
-For `hc`, $J$, and $L$, define
+<!-- lean: Formalism.L2.DIV.Pl -->
+**Definition (Height-one primes).** The set \(\mathrm{Pl}(E)\) is the set of height-one primes of \(\mathcal{O}_E\), equivalently the nonzero prime ideals of \(\mathcal{O}_E\).
 
-$$
-\mathrm{IsPosUnimod}(\mathrm{hc},J,L)
+<!-- lean: Formalism.L2.DIV.kP -->
+**Definition (Residue field at a height-one prime).** For \(\mathfrak{p}\in\mathrm{Pl}(E)\), the residue field is
+\[
+k_{\mathfrak{p}}=\mathcal{O}_E/\mathfrak{p}.
+\]
+
+<!-- lean: Formalism.L2.DIV.resS -->
+**Definition (Residue map).** For \(\mathfrak{p}\in\mathrm{Pl}(E)\), the ideal \(\mathfrak{p}\) is nonzero, so \(\mathrm{cmp}_{F,\mathfrak{p}}\) is bijective. The residue map
+\[
+\mathrm{res}_{F,\mathfrak{p}}:\mathcal{I}_{F,E}\longrightarrow k_{\mathfrak{p}}
+\]
+is the inverse of this bijection on the quotient, composed with the quotient map \(\mathcal{I}_{F,E}\to \mathcal{I}_{F,E}/\mathfrak{p}_{\mathrm{id}}\).
+
+<!-- lean: Formalism.L2.DIV.resS_oToS -->
+**Lemma (Residue of an integral element).** For \(a\in\mathcal{O}_E\),
+\[
+\mathrm{res}_{F,\mathfrak{p}}(\iota_{F,E}(a))=a\bmod \mathfrak{p}.
+\]
+
+## Reduction of adelic matrices
+
+Let \(\mathcal{A}_{F,E}=E\otimes_F\mathbb{A}_F\) and \(\mathcal{I}_{F,E}\) be as above.
+
+<!-- lean: Formalism.L2.DIV.intGL -->
+**Definition (Entrywise inclusion of integral adelic matrices).** For a natural number \(n\), the inclusion \(\mathcal{I}_{F,E}\subseteq\mathcal{A}_{F,E}\) induces a monoid homomorphism
+\[
+\mathrm{intGL}_{F,E,n}:\mathrm{GL}_n(\mathcal{I}_{F,E})\longrightarrow \mathrm{GL}_n(\mathcal{A}_{F,E})
+\]
+by applying the inclusion entrywise.
+
+<!-- lean: Formalism.L2.DIV.frGL -->
+**Definition (Conjugation of integral adelic matrices).** For \(\beta\in\mathrm{GL}_n(\mathcal{A}_{F,E})\), define
+\[
+\mathrm{frGL}_\beta:\mathrm{GL}_n(\mathcal{I}_{F,E})\longrightarrow \mathrm{GL}_n(\mathcal{A}_{F,E}),
+\qquad
+y\longmapsto \beta\,\mathrm{intGL}_{F,E,n}(y)\,\beta^{-1}.
+\]
+Thus \(\mathrm{frGL}_\beta\) is conjugation by \(\beta\) after the entrywise inclusion.
+
+<!-- lean: Formalism.L2.DIV.intGL_injective -->
+**Lemma (Injectivity of the entrywise inclusion).** The map \(\mathrm{intGL}_{F,E,n}\) is injective.
+
+<!-- lean: Formalism.L2.DIV.frGL_injective -->
+**Lemma (Injectivity of conjugated inclusion).** For every \(\beta\in\mathrm{GL}_n(\mathcal{A}_{F,E})\), the map \(\mathrm{frGL}_\beta\) is injective, because conjugation by \(\beta\) is an automorphism.
+
+<!-- lean: Formalism.L2.DIV.St -->
+**Definition (Conjugated integral adelic subgroup).** For \(\beta\in\mathrm{GL}_n(\mathcal{A}_{F,E})\), let
+\[
+\mathrm{St}(\beta)=\mathrm{im}(\mathrm{frGL}_\beta)
+=\beta\,\mathrm{GL}_n(\mathcal{I}_{F,E})\,\beta^{-1}.
+\]
+
+<!-- lean: Formalism.L2.DIV.pullFr -->
+**Definition (Inverse parametrization of the conjugated subgroup).** Since \(\mathrm{frGL}_\beta\) is injective onto \(\mathrm{St}(\beta)\), it induces a group isomorphism
+\[
+\mathrm{pullFr}_\beta:\mathrm{St}(\beta)\longrightarrow \mathrm{GL}_n(\mathcal{I}_{F,E}).
+\]
+
+<!-- lean: Formalism.L2.DIV.frGL_pullFr -->
+**Lemma (Left inverse on the image).** For \(x\in\mathrm{St}(\beta)\),
+\[
+\mathrm{frGL}_\beta(\mathrm{pullFr}_\beta(x))=x.
+\]
+
+<!-- lean: Formalism.L2.DIV.pullFr_frGL -->
+**Lemma (Right inverse on the integral matrices).** For \(y\in\mathrm{GL}_n(\mathcal{I}_{F,E})\),
+\[
+\mathrm{pullFr}_\beta(\mathrm{frGL}_\beta(y))=y.
+\]
+
+<!-- lean: Formalism.L2.DIV.redAt -->
+**Definition (Reduction on the conjugated subgroup).** For \(\beta\in\mathrm{GL}_n(\mathcal{A}_{F,E})\) and \(\mathfrak{p}\in\mathrm{Pl}(E)\), the reduction map
+\[
+\mathrm{redAt}_{\beta,\mathfrak{p}}:\mathrm{St}(\beta)\longrightarrow \mathrm{GL}_n(k_{\mathfrak{p}})
+\]
+is the composite of \(\mathrm{pullFr}_\beta\) with entrywise application of \(\mathrm{res}_{F,\mathfrak{p}}\).
+
+<!-- lean: Formalism.L2.DIV.redFn -->
+**Definition (Reduction extended by the identity).** For \(\beta\in\mathrm{GL}_n(\mathcal{A}_{F,E})\) and \(\mathfrak{p}\in\mathrm{Pl}(E)\), the map
+\[
+\mathrm{red}_{\beta,\mathfrak{p}}:\mathrm{GL}_n(\mathcal{A}_{F,E})\longrightarrow \mathrm{GL}_n(k_{\mathfrak{p}})
+\]
+is the extension by the identity outside \(\mathrm{St}(\beta)\) of \(\mathrm{redAt}_{\beta,\mathfrak{p}}\).
+
+<!-- lean: Formalism.L2.DIV.redFn_frGL -->
+**Lemma (Reduction of conjugated integral matrices).** For \(y\in\mathrm{GL}_n(\mathcal{I}_{F,E})\),
+\[
+\mathrm{red}_{\beta,\mathfrak{p}}(\mathrm{frGL}_\beta(y))
 =
-\mathrm{IsDefUnimod}(\mathrm{hc},J,L)
-\land
-\mathrm{IsTotPosDef}(\mathrm{hc.sig},J).
-$$
+\mathrm{bc}(\mathrm{res}_{F,\mathfrak{p}})(y),
+\]
+where the right-hand side is entrywise reduction modulo \(\mathfrak{p}\).
 
----
-
-D68. `Formalism.L2.DIV.UR`
-
-For `hc` and $J$, define the subgroup abbreviation
-
-$$
-\mathrm{UR}(\mathrm{hc},J)=\mathrm{UJ}(\mathrm{hc.sig},J)
-\le \mathrm{GL}(\mathrm{Fin}\,n,E).
-$$
-
----
-
-D69. `Formalism.L2.DIV.UA`
-
-For `hc` and $J$, define
-
-$$
-\mathrm{UA}(\mathrm{hc},J)=\mathrm{UPts}(\mathrm{hc.sig},J,\mathrm{Af}(F))
-\le \mathrm{GL}(\mathrm{Fin}\,n,E\otimes_F\mathrm{Af}(F)).
-$$
-
----
-
-D70. `Formalism.L2.DIV.UQ`
-
-For `hc` and $J$, define
-
-$$
-\mathrm{UQ}(\mathrm{hc},J)
+<!-- lean: Formalism.L2.DIV.redFn_int -->
+**Lemma (Reduction of integral elements at \(\beta=1\)).** For \(g\in\mathrm{GL}_n(\mathcal{O}_E)\),
+\[
+\mathrm{red}_{1,\mathfrak{p}}\big(\mathrm{intGL}_{F,E,n}(\mathrm{bc}(\iota_{F,E})(g))\big)
 =
-(\mathrm{ratPts}(\mathrm{hc.sig},J,\mathrm{Af}(F))).\mathrm{subgroupOf}
-(\mathrm{UA}(\mathrm{hc},J)),
-$$
-
-a subgroup of `UA(hc,J)`.
-
----
-
-D71. `Formalism.L2.DIV.UA_gram`
-
-For an $\mathrm{HSpace}(E)$ object $S$,
-
-$$
-\mathrm{UA}(\mathrm{hc},S.\mathrm{gram})=\mathrm{UAf}(\mathrm{hc},S).
-$$
-
-The proof is by reflexivity of the definitions.
-
----
-
-D72. `Formalism.L2.DIV.UQ_gram`
-
-For $S$,
-
-$$
-\mathrm{UQ}(\mathrm{hc},S.\mathrm{gram})=\mathrm{UFin}(\mathrm{hc},S).
-$$
-
-The proof is by reflexivity.
-
----
-
-D73. `Formalism.L2.DIV.UR_gram`
-
-For $S$,
-
-$$
-\mathrm{UR}(\mathrm{hc},S.\mathrm{gram})=\mathrm{UF}(\mathrm{hc},S).
-$$
-
-The proof is by reflexivity.
-
----
-
-D74. `Formalism.L2.DIV.primesOf`
-
-In the G0 context, for $a\in\mathfrak o_E$, define a finite set
-
-$$
-\mathrm{primesOf}(a)\subseteq \mathrm{Pl}(E)
-$$
-
-by $\varnothing$ if $a=0$, and otherwise the finite set of height-one primes dividing the principal ideal $(a)$. The construction is classical, using the finite set of factors of the ideal $\mathrm{span}\{a\}$.
-
----
-
-D75. `Formalism.L2.DIV.mem_primesOf`
-
-For $a\in\mathfrak o_E$ and $\mathrm{PP}:\mathrm{Pl}(E)$,
-
-$$
-\mathrm{PP}\in\mathrm{primesOf}(a)
-\iff
-a\ne0\ \text{and}\ a\in \mathrm{PP}.\mathrm{asIdeal}.
-$$
-
-The proof splits on $a=0$. In the nonzero case it uses that membership in the finite set of prime factors of $(a)$ is equivalent to the divisibility $(a)\subseteq \mathrm{PP}.\mathrm{asIdeal}$, i.e. $a\in\mathrm{PP}.\mathrm{asIdeal}$.
-
----
-
-D76. `Formalism.L2.DIV.IsTypeDatum`
-
-For a star ring structure on $E$, explicit $gp:\mathrm{Fin}\,2\to\mathbb N$, and explicit $pb:\mathrm{Fin}\,2\to\mathfrak o_E$, `IsTypeDatum(gp,pb)` is a proposition with fields in order:
-1. `prime`: for each $i:\mathrm{Fin}\,2$, $gp(i)$ is prime.
-2. `ne`: $gp(0)\ne gp(1)$.
-3. `norm`: for each $i$,
-
-$$
-(pb(i):E)\,\mathrm{star}(pb(i):E)=(gp(i):E).
-$$
-
-4. `deg1`: for each $i$ and $\mathrm{PP}:\mathrm{Pl}(E)$, if $pb(i)\in\mathrm{PP}.\mathrm{asIdeal}$, then the cardinality of the residue field $kP(\mathrm{PP})$ is $gp(i)$.
-5. `unram`: for each $i$ and $\mathrm{PP}$, if $pb(i)\in\mathrm{PP}.\mathrm{asIdeal}$, then $pb(i)\notin(\mathrm{PP}.\mathrm{asIdeal})^2$.
-6. `split`: for each $i$, $\mathrm{PP}$, if $pb(i)\in\mathrm{PP}.\mathrm{asIdeal}$, then every $c\in\mathfrak o_E$ with $c:E=\mathrm{star}(pb(i):E)$ satisfies $c\notin\mathrm{PP}.\mathrm{asIdeal}$.
-
----
-
-D77. `Formalism.L2.DIV.G0`
-
-For $Pg:\mathrm{Finset}(\mathrm{Pl}(E))$ and $r:\mathbb N$, define the type abbreviation
-
-$$
-G0(Pg,r)=\prod_{\mathrm{PP}\in Pg}\mathrm{GL}(\mathrm{Fin}\,r,kP(\mathrm{PP})).
-$$
-
-Equivalently, it is the type of functions assigning to each $\mathrm{PP}\in Pg$ a matrix in the corresponding residue-field general linear group.
-
----
-
-D78. `Formalism.L2.DIV.LevelP`
-
-For $Pg:\mathrm{Finset}(\mathrm{Pl}(E))$, $r:\mathbb N$, and a commutative ring $LL$, `LevelP(Pg,r,LL)` is a structure with fields in order:
-1. `H`: a subgroup of $G0(Pg,r)$.
-2. `chi`: a monoid homomorphism $H\to LL^\times$.
-
----
-
-D79. `Formalism.L2.DIV.LevelP.triv`
-
-For $Pg,r,LL$, define the trivial level:
-
-$$
-\mathrm{LevelP.triv}(Pg,r,LL)=\langle \bot,1\rangle,
-$$
-
-with bottom subgroup and trivial character.
-
----
-
-D80. `Formalism.L2.DIV.LevelP.full`
-
-For $Pg,r,LL$, define the full level:
-
-$$
-\mathrm{LevelP.full}(Pg,r,LL)=\langle \top,1\rangle,
-$$
-
-with top subgroup and trivial character.
-
----
-
-D81. `Formalism.L2.DIV.LevelP.conj`
-
-For $P:\mathrm{LevelP}(Pg,r,LL)$, define
-
-$$
-\mathrm{LevelP.conj}(P)=\langle P.H,P.chi^{-1}\rangle,
-$$
-
-with the same subgroup and inverse character (pointwise inverse in $LL^\times$).
-
----
-
-D82. `Formalism.L2.DIV.LevelP.prj`
-
-For a family of subgroups
-
-$$
-Hl:\forall \mathrm{PP}\in Pg,\ \mathrm{Subgroup}(\mathrm{GL}(\mathrm{Fin}\,r,kP(\mathrm{PP}))),
-$$
-
-and a prime $\mathrm{PP}\in Pg$, define
-
-$$
-\mathrm{LevelP.prj}(Hl,\mathrm{PP}):
-\left(\prod_{\mathrm{PP}\in Pg} Hl(\mathrm{PP})\right)
-\to Hl(\mathrm{PP})
-$$
-
-as the projection onto the $\mathrm{PP}$-component, with codomain restricted to the chosen local subgroup.
-
----
-
-D83. `Formalism.L2.DIV.LevelP.ofLocal`
-
-Given local subgroups $Hl$ as in D82 and local characters
-
-$$
-cl:\forall \mathrm{PP}\in Pg,\ Hl(\mathrm{PP})\to LL^\times,
-$$
-
-define the level
-
-$$
-\mathrm{LevelP.ofLocal}(Hl,cl)
-$$
-
-with subgroup
-
-$$
-H=\prod_{\mathrm{PP}\in Pg} Hl(\mathrm{PP})
-$$
-
-and character
-
-$$
-chi=\prod_{\mathrm{PP}\in Pg} (cl(\mathrm{PP})\circ \mathrm{LevelP.prj}(Hl,\mathrm{PP})).
-$$
-
-The product is the pointwise product of monoid homomorphisms into $LL^\times$.
-
----
-
-D84. `Formalism.L2.DIV.P0`
-
-For $Pg:\mathrm{Finset}(\mathrm{Pl}(E))$, $r:\mathbb N$, and a family of additive characters
-
-$$
-\psi:\forall \mathrm{PP}:\mathrm{Pl}(E),\ \mathrm{AddChar}(kP(\mathrm{PP}),LL),
-$$
-
-define
-
-$$
-P0(Pg,r,\psi)=\mathrm{LevelP.ofLocal}
-\bigl(\mathrm{PP}\mapsto \mathrm{unip}(kP(\mathrm{PP}),r)\bigr)
-\bigl(\mathrm{PP}\mapsto
-\mathrm{addCharHom}(\psi(\mathrm{PP}),\mathrm{supHom}(kP(\mathrm{PP}),r))\bigr).
-$$
-
-Thus at every prime in $Pg$ the local subgroup is the unipotent group, and the local character is the additive character composed with the superdiagonal sum.
-
----
-
-D85. `Formalism.L2.DIV.Psharp`
-
-For $Pg$, $r,k:\mathbb N$, and $\psi$ as in D84, define
-
-$$
-Psharp(Pg,r,k,\psi)=\mathrm{LevelP.ofLocal}
-\bigl(\mathrm{PP}\mapsto \mathrm{unipCol}(kP(\mathrm{PP}),r,0,k)\bigr)
-$$
-
-with local character
-
-$$
-\mathrm{PP}\mapsto
-\bigl(\mathrm{addCharHom}(\psi(\mathrm{PP}),\mathrm{supHom}(kP(\mathrm{PP}),r))\bigr)
-\circ \mathrm{inclusion}(\mathrm{unipCol\_le}(r,0,k)).
-$$
-
-So the character is restricted from the unipotent group to the smaller column-zero subgroup.
-
----
-
-D86. `Formalism.L2.DIV.PsharpSym`
-
-For $Pg$, $r,\rho,k:\mathbb N$, and $\psi$, define
-
-$$
-PsharpSym(Pg,r,\rho,k,\psi)=\mathrm{LevelP.ofLocal}
-\bigl(\mathrm{PP}\mapsto \mathrm{unipSym}(kP(\mathrm{PP}),r,\rho,k)\bigr)
-$$
-
-with local character
-
-$$
-\mathrm{PP}\mapsto
-\mathrm{addCharHom}(\psi(\mathrm{PP}),\mathrm{symHom}(kP(\mathrm{PP}),r,\rho,k)).
-$$
-
----
-
-D87. `Formalism.L2.DIV.IsGenericPsi`
-
-For $Pg$ and $\psi$,
-
-$$
-\mathrm{IsGenericPsi}(Pg,\psi)
-\iff
-\forall \mathrm{PP}\in Pg,\ \psi(\mathrm{PP})\ne 1,
-$$
-
-i.e. every local additive character at a prime in $Pg$ is nontrivial.
-
----
-
-D88. `Formalism.L2.DIV.LevDat`
-
-For a number field $E$, a commutative ring $LL$, and $n:\mathbb N$, `LevDat(E,LL,n)` is a structure with fields in order:
-1. `r`: a natural number.
-2. `hr`: a proof $r\le n$.
-3. `t`: a natural number.
-4. `s`: a natural number.
-5. `Pg`: a finite set of height-one primes of $E$.
-6. `Q`: a finite set of height-one primes of $E$.
-7. `P`: a level `LevelP(Pg,r,LL)`.
-8. `cg`: a function
-
-$$
-\mathbb N\to \forall \mathrm{PP}:\mathrm{Pl}(E),\ (kP(\mathrm{PP}))^\times\to LL^\times.
-$$
-
-9. `xq`: a function
-
-$$
-\forall \mathrm{PP}:\mathrm{Pl}(E),\ (kP(\mathrm{PP}))^\times\to LL^\times.
-$$
-
----
-
-D89. `Formalism.L2.DIV.Kg`
-
-For `hc`, $J$, $\beta$, and a finite set $T\subseteq\mathrm{Pl}(E)$, define
-
-$$
-\mathrm{Kg}(\mathrm{hc},J,\beta,T)
+\mathrm{bc}(\mathrm{quot}_{\mathfrak{p}})(g),
+\]
+where \(\mathrm{quot}_{\mathfrak{p}}\) is reduction modulo \(\mathfrak{p}\).
+
+<!-- lean: Formalism.L2.DIV.IsFrame -->
+**Definition (Frame condition for a lattice).** For \(\beta\in\mathrm{GL}_n(\mathcal{A}_{F,E})\) and a lattice \(\Lambda\subseteq E^n\), the matrix \(\beta\) is a frame for \(\Lambda\) if, for every \(x\in\mathcal{A}_{F,E}^n\),
+\[
+x\in \widehat{\Lambda}
+\quad\Longleftrightarrow\quad
+\text{every coordinate of }\beta^{-1}x\text{ lies in }\mathcal{I}_{F,E}.
+\]
+Here \(\widehat{\Lambda}=\mathrm{latS}(\mathcal{I}_{F,E},\Lambda)\) is the adelic lattice generated by \(\Lambda\) inside \(\mathcal{A}_{F,E}^n\).
+
+<!-- lean: Formalism.L2.DIV.parah -->
+**Definition (Parabolic reduction subgroup at one prime).** For \(\beta\in\mathrm{GL}_n(\mathcal{A}_{F,E})\), \(\mathfrak{p}\in\mathrm{Pl}(E)\), and a block index \(B_{\mathrm{blk}}\), let
+\[
+\mathrm{Par}(\beta,\mathfrak{p},B_{\mathrm{blk}})
+\]
+be the image in \(\mathrm{GL}_n(\mathcal{A}_{F,E})\) of the preimage under \(\mathrm{redAt}_{\beta,\mathfrak{p}}\) of \(G_{\mathrm{tri}}(B_{\mathrm{blk}})\).
+
+<!-- lean: Formalism.L2.DIV.mem_parah -->
+**Lemma (Membership in the parabolic reduction subgroup).** For \(x\in\mathrm{GL}_n(\mathcal{A}_{F,E})\),
+\[
+x\in\mathrm{Par}(\beta,\mathfrak{p},B_{\mathrm{blk}})
+\quad\Longleftrightarrow\quad
+x\in\mathrm{St}(\beta)\text{ and }
+\mathrm{red}_{\beta,\mathfrak{p}}(x)\in G_{\mathrm{tri}}(B_{\mathrm{blk}}).
+\]
+
+<!-- lean: Formalism.L2.DIV.princAt -->
+**Definition (Principal reduction subgroup at one prime).** For \(\beta\in\mathrm{GL}_n(\mathcal{A}_{F,E})\) and \(\mathfrak{p}\in\mathrm{Pl}(E)\), let
+\[
+\mathrm{Princ}(\beta,\mathfrak{p})
+\]
+be the image in \(\mathrm{GL}_n(\mathcal{A}_{F,E})\) of the kernel of \(\mathrm{redAt}_{\beta,\mathfrak{p}}\).
+
+<!-- lean: Formalism.L2.DIV.mem_princAt -->
+**Lemma (Membership in the principal reduction subgroup).** For \(x\in\mathrm{GL}_n(\mathcal{A}_{F,E})\),
+\[
+x\in\mathrm{Princ}(\beta,\mathfrak{p})
+\quad\Longleftrightarrow\quad
+x\in\mathrm{St}(\beta)\text{ and }
+\mathrm{red}_{\beta,\mathfrak{p}}(x)=1.
+\]
+
+## Hermitian spaces and unitary subgroups
+
+Let \(\mathcal{C}\) be CM data for \(E/F\): \(E\) is a quadratic CM extension of a totally real number field \(F\), the involution \(\sigma\) of \(\mathcal{C}\) fixes exactly \(F\), and the extension is unramified CM. For a matrix \(J\) over \(E\) and a ring homomorphism \(\sigma:E\to E\) over \(F\), write
+\[
+cT_\sigma(M)=\overline{M}^{\,t}
+\]
+for the transpose of the matrix obtained by applying \(\sigma\) entrywise, and
+\[
+h_{\sigma,J}(x,y)=\sum_{i,j}\sigma(x_i)J_{ij}y_j.
+\]
+Also write
+\[
+UJ(\sigma,J)=\{g\in\mathrm{GL}_n(E):cT_\sigma(g)Jg=J\}.
+\]
+For a commutative \(F\)-algebra \(R\), let \(\mathrm{sigR}(\sigma,R):E\otimes_F R\to E\otimes_F R\) be the ring homomorphism induced by \(\sigma\) on the first tensor factor and the identity on \(R\). For a matrix \(J\) over \(E\), let \(J\otimes1\) be the matrix over \(E\otimes_F R\) obtained by applying \(e\mapsto e\otimes1\) entrywise. Set
+\[
+\mathrm{UPts}(\sigma,J,R)=\mathrm{UJ}(\mathrm{sigR}(\sigma,R),J\otimes1).
+\]
+
+<!-- lean: Formalism.L2.DIV.stdSpace -->
+**Definition (Standard diagonal Hermitian space).** For a natural number \(n_{\mathrm{std}}\) and a Boolean sign \(neg\), the standard space \(\mathrm{Std}(n_{\mathrm{std}},neg)\) is the Hermitian space on \(E^{n_{\mathrm{std}}}\) with diagonal form
+\[
+(x,y)\longmapsto \sum_{i=1}^{n_{\mathrm{std}}} \mathrm{sgn}(neg)\,\overline{x_i}y_i,
+\]
+where \(\mathrm{sgn}(neg)=-1\) if \(neg\) is true and \(\mathrm{sgn}(neg)=1\) otherwise. Its signature is \((0,n_{\mathrm{std}})\) when \(neg\) is true and \((n_{\mathrm{std}},0)\) otherwise, and its standard lattice is \(\mathcal{O}_E^{n_{\mathrm{std}}}\).
+
+<!-- lean: Formalism.L2.DIV.stdSpace_gram -->
+**Lemma (Gram matrix of the standard space).** The Gram matrix of \(\mathrm{Std}(n_{\mathrm{std}},neg)\) is the diagonal matrix with every diagonal entry equal to \(\mathrm{sgn}(neg)\).
+
+<!-- lean: Formalism.L2.DIV.IsDefUnimod -->
+**Definition (Definite unimodular lattice datum).** For CM data \(\mathcal{C}\), a matrix \(J\in\mathrm{Mat}_n(E)\), and a lattice \(\Lambda\subseteq E^n\), the property \(\mathrm{IsDefUnimod}(\mathcal{C},J,\Lambda)\) means:
+1. \(J\) is Hermitian with respect to the CM involution \(\sigma\);
+2. \(\det J\) is a unit;
+3. \(\mathrm{IsTotDef}(\sigma,J)\) holds, meaning \(F\) is totally real and \(J\) is definite at every real embedding of \(F\);
+4. \(\Lambda\) is an \(\mathcal{O}_E\)-lattice in \(E^n\);
+5. \(\Lambda\) is self-dual:
+\[
+\{y\in E^n:\ h_{\sigma,J}(x,y)\in\mathcal{O}_E\text{ for all }x\in\Lambda\}=\Lambda.
+\]
+
+<!-- lean: Formalism.L2.DIV.IsPosUnimod -->
+**Definition (Positive definite unimodular lattice datum).** A datum \((\mathcal{C},J,\Lambda)\) is positive unimodular if it is definite unimodular and \(\mathrm{IsTotPosDef}(\sigma,J)\) holds, meaning \(J\) is totally positive definite at every real embedding.
+
+<!-- lean: Formalism.L2.DIV.UR -->
+**Definition (Unitary subgroup over \(E\)).** For CM data \(\mathcal{C}\) with involution \(\sigma\) and a matrix \(J\),
+\[
+UR(\mathcal{C},J)=UJ(\sigma,J)\le \mathrm{GL}_n(E).
+\]
+Thus \(UR(\mathcal{C},J)\) is the group of \(E\)-linear automorphisms preserving the Hermitian form \(J\).
+
+<!-- lean: Formalism.L2.DIV.UA -->
+**Definition (Unitary subgroup over the adelic tensor product).** For CM data \(\mathcal{C}\) and a matrix \(J\),
+\[
+UA(\mathcal{C},J)=\mathrm{UPts}(\sigma,J,\mathbb{A}_F)
+\le
+\mathrm{GL}_n(E\otimes_F\mathbb{A}_F).
+\]
+
+<!-- lean: Formalism.L2.DIV.UQ -->
+**Definition (Rational points inside the adelic unitary group).** For a commutative \(F\)-algebra \(R\), let
+\[
+\mathrm{ratPts}(\sigma,J,R)=\mathrm{bc}(\mathrm{inclE}_R)\bigl(UJ(\sigma,J)\bigr)\le \mathrm{GL}_n(E\otimes_F R)
+\]
+be the image of \(UJ(\sigma,J)\) under the entrywise inclusion \(E\to E\otimes_F R\). For CM data \(\mathcal{C}\) and a matrix \(J\), let \(UQ(\mathcal{C},J)\) be the subgroup of \(UA(\mathcal{C},J)\) consisting of elements whose underlying matrix in \(\mathrm{GL}_n(\mathcal{A}_{F,E})\) lies in \(\mathrm{ratPts}(\sigma,J,\mathbb{A}_F)\). Thus \(UQ(\mathcal{C},J)\) is the subgroup of \(UA(\mathcal{C},J)\) consisting of the rational points.
+
+<!-- lean: Formalism.L2.DIV.UA_gram -->
+**Theorem (Adelic unitary group of a Gram matrix).** For CM data \(\mathcal{C}\) and a Hermitian space \(S\) with Gram matrix \(G_S\), define
+\[
+UAf(\mathcal{C},S)=\mathrm{UPts}(\sigma,G_S,\mathbb{A}_F).
+\]
+Then
+\[
+UA(\mathcal{C},G_S)=UAf(\mathcal{C},S).
+\]
+
+<!-- lean: Formalism.L2.DIV.UQ_gram -->
+**Theorem (Rational points of a Gram matrix).** For CM data \(\mathcal{C}\) and a Hermitian space \(S\) with Gram matrix \(G_S\), let \(UFin(\mathcal{C},S)\) be the subgroup of \(UAf(\mathcal{C},S)\) consisting of elements lying in \(\mathrm{ratPts}(\sigma,G_S,\mathbb{A}_F)\). Then
+\[
+UQ(\mathcal{C},G_S)=UFin(\mathcal{C},S).
+\]
+
+<!-- lean: Formalism.L2.DIV.UR_gram -->
+**Theorem (Unitary group of a Gram matrix).** For CM data \(\mathcal{C}\) and a Hermitian space \(S\) with Gram matrix \(G_S\), define
+\[
+UF(\mathcal{C},S)=UJ(\sigma,G_S).
+\]
+Then
+\[
+UR(\mathcal{C},G_S)=UF(\mathcal{C},S).
+\]
+
+## Prime sets, level data, and local levels
+
+<!-- lean: Formalism.L2.DIV.G0 -->
+**Definition (Product of local general linear groups).** For a finite set \(Pg\) of height-one primes and a natural number \(r\),
+\[
+G0(Pg,r)=\prod_{\mathfrak{p}\in Pg}\mathrm{GL}_r(k_{\mathfrak{p}}).
+\]
+
+<!-- lean: Formalism.L2.DIV.primesOf -->
+**Definition (Primes containing an integral element).** For \(a\in\mathcal{O}_E\), let \(\mathrm{primesOf}(a)\) be the empty set if \(a=0\), and otherwise the finite set of height-one primes \(\mathfrak{p}\) such that \(a\in\mathfrak{p}\).
+
+<!-- lean: Formalism.L2.DIV.mem_primesOf -->
+**Lemma (Membership in the prime set of an element).** For \(a\in\mathcal{O}_E\) and \(\mathfrak{p}\in\mathrm{Pl}(E)\),
+\[
+\mathfrak{p}\in\mathrm{primesOf}(a)
+\quad\Longleftrightarrow\quad
+a\ne 0\text{ and }a\in\mathfrak{p}.
+\]
+
+<!-- lean: Formalism.L2.DIV.IsTypeDatum -->
+**Definition (Type datum for two primes).** A pair of functions
+\[
+gp:\{0,1\}\to\mathbb{N},\qquad pb:\{0,1\}\to\mathcal{O}_E
+\]
+is a type datum if:
+1. \(gp_i\) is prime for \(i=0,1\);
+2. \(gp_0\ne gp_1\);
+3. \((pb_i)(\overline{pb_i})=gp_i\) in \(E\);
+4. for every height-one prime \(\mathfrak{p}\) containing \(pb_i\), the residue field has cardinality \(gp_i\);
+5. \(pb_i\notin\mathfrak{p}^2\) for every such \(\mathfrak{p}\);
+6. for every such \(\mathfrak{p}\) and every \(c\in\mathcal{O}_E\) whose image in \(E\) equals \(\overline{pb_i}\), one has \(c\notin\mathfrak{p}\).
+
+<!-- lean: Formalism.L2.DIV.LevelP -->
+**Definition (Level structure).** For a finite set \(Pg\) of height-one primes, a natural number \(r\), and a commutative ring \(\mathcal{L}\), a level \(\mathcal{P}\) consists of a subgroup
+\[
+H_{\mathcal{P}}\le G0(Pg,r)
+\]
+and a monoid homomorphism
+\[
+\chi_{\mathcal{P}}:H_{\mathcal{P}}\longrightarrow \mathcal{L}^\times.
+\]
+
+<!-- lean: Formalism.L2.DIV.LevelP.conj -->
+**Definition (Conjugate level).** The conjugate of a level \(\mathcal{P}\) is the level with the same subgroup \(H_{\mathcal{P}}\) and character \(\chi_{\mathcal{P}}^{-1}\).
+
+<!-- lean: Formalism.L2.DIV.LevelP.triv -->
+**Definition (Trivial level).** The trivial level has subgroup \(\{1\}\) and trivial character.
+
+<!-- lean: Formalism.L2.DIV.LevelP.full -->
+**Definition (Full level).** The full level has subgroup \(G0(Pg,r)\) and trivial character.
+
+<!-- lean: Formalism.L2.DIV.LevelP.prj -->
+**Definition (Projection to a local component).** For local subgroups \(Hl_{\mathfrak{p}}\le \mathrm{GL}_r(k_{\mathfrak{p}})\), the projection from the product subgroup
+\[
+\prod_{\mathfrak{p}\in Pg} Hl_{\mathfrak{p}}
+\]
+to the component at \(\mathfrak{p}\) is the coordinate projection.
+
+<!-- lean: Formalism.L2.DIV.LevelP.ofLocal -->
+**Definition (Level assembled from local data).** Given local subgroups \(Hl_{\mathfrak{p}}\le \mathrm{GL}_r(k_{\mathfrak{p}})\) and local characters
+\[
+cl_{\mathfrak{p}}:Hl_{\mathfrak{p}}\to\mathcal{L}^\times,
+\]
+the level assembled from this local data has subgroup \(\prod_{\mathfrak{p}\in Pg}Hl_{\mathfrak{p}}\) and character
+\[
+\chi=\prod_{\mathfrak{p}\in Pg} cl_{\mathfrak{p}}\circ \mathrm{prj}_{\mathfrak{p}}.
+\]
+
+<!-- lean: Formalism.L2.DIV.P0 -->
+**Definition (Principal unipotent level).** For a finite set \(Pg\), a natural number \(r\), and additive characters \(\psi_{\mathfrak{p}}\) of \(k_{\mathfrak{p}}\), the level \(P0(Pg,r,\psi)\) is assembled from the local subgroups \(U_r(k_{\mathfrak{p}})\) and the local characters
+\[
+\mathrm{addCharHom}\big(\psi_{\mathfrak{p}},\mathrm{supHom}(k_{\mathfrak{p}},r)\big).
+\]
+
+<!-- lean: Formalism.L2.DIV.Psharp -->
+**Definition (Zero-column level).** For natural numbers \(r,k\), the level \(P\sharp(Pg,r,k,\psi)\) is assembled from the local subgroups \(U_r(0,k)(k_{\mathfrak{p}})\) and the restrictions of the superdiagonal characters to those subgroups.
+
+<!-- lean: Formalism.L2.DIV.PsharpSym -->
+**Definition (Symmetric level).** For natural numbers \(r,\rho,k\), the level \(P\sharp\mathrm{Sym}(Pg,r,\rho,k,\psi)\) is assembled from the local subgroups \(U^{\mathrm{sym}}_r(\rho,k)(k_{\mathfrak{p}})\) and the symmetric edge-sum characters
+\[
+\mathrm{addCharHom}\big(\psi_{\mathfrak{p}},\mathrm{symHom}(k_{\mathfrak{p}},r,\rho,k)\big).
+\]
+
+<!-- lean: Formalism.L2.DIV.IsGenericPsi -->
+**Definition (Generic additive characters).** A family \(\psi\) of additive characters is generic on \(Pg\) if \(\psi_{\mathfrak{p}}\ne 1\) for every \(\mathfrak{p}\in Pg\).
+
+## Level data, parabolic level subgroups, and the level character
+
+<!-- lean: Formalism.L2.DIV.LevDat -->
+**Definition (Level datum).** A level datum \(D\) of size \(n\) over a commutative ring \(\mathcal{L}\) consists of:
+1. a natural number \(r_D\le n\);
+2. natural numbers \(t_D\) and \(s_D\);
+3. finite sets \(Pg_D\) and \(Q_D\) of height-one primes;
+4. a level \(\mathcal{P}_D\) on \(Pg_D\) of rank \(r_D\);
+5. for each natural number \(c\) and each height-one prime \(\mathfrak{p}\), a monoid homomorphism
+\[
+cg_D(c,\mathfrak{p}):k_{\mathfrak{p}}^\times\to\mathcal{L}^\times;
+\]
+6. for each height-one prime \(\mathfrak{p}\), a monoid homomorphism
+\[
+xq_D(\mathfrak{p}):k_{\mathfrak{p}}^\times\to\mathcal{L}^\times.
+\]
+
+<!-- lean: Formalism.L2.DIV.Kg -->
+**Definition (Principal congruence subgroup at a finite prime set).** For CM data \(\mathcal{C}\), a matrix \(J\), an adelic matrix \(\beta\), and a finite set \(T\) of height-one primes, define
+\[
+Kg(\mathcal{C},J,\beta,T)
 =
-\mathrm{UA}(\mathrm{hc},J)\cap \mathrm{St}(\beta)
+UA(\mathcal{C},J)\cap \mathrm{St}(\beta)\cap
+\bigcap_{\mathfrak{p}\in T}\mathrm{Princ}(\beta,\mathfrak{p}).
+\]
+
+<!-- lean: Formalism.L2.DIV.parLev -->
+**Definition (Parabolic level subgroup).** For CM data \(\mathcal{C}\), a matrix \(J\), an adelic matrix \(\beta\), and a level datum \(D\), define
+\[
+\mathrm{ParLev}(\mathcal{C},J,\beta,D)
+=
+UA(\mathcal{C},J)\cap \mathrm{St}(\beta)
 \cap
-\bigcap_{\mathrm{PP}\in T}\mathrm{princAt}(\beta,\mathrm{PP}).
-$$
-
-Equivalently, it consists of elements lying in `UA`, in `St(β)`, and reducing to the identity at every prime in $T$.
-
----
-
-D90. `Formalism.L2.DIV.parLev`
-
-For `hc`, $J$, $\beta$, and $D:\mathrm{LevDat}(E,LL,n)$, define
-
-$$
-\mathrm{parLev}(\mathrm{hc},J,\beta,D)
-=
-\mathrm{UA}(\mathrm{hc},J)\cap \mathrm{St}(\beta)
+\bigcap_{\mathfrak{p}\in Pg_D}\mathrm{Par}\big(\beta,\mathfrak{p},B^{(\mathrm{ref})}_{r_D,t_D}\big)
 \cap
-\bigcap_{\mathrm{PP}\in D.Pg}
-\mathrm{parah}(\beta,\mathrm{PP},\mathrm{blkOf}(D.r,D.t))
-\cap
-\bigcap_{\mathrm{PP}\in D.Q}
-\mathrm{parah}(\beta,\mathrm{PP},\mathrm{blk2}(D.r)).
-$$
+\bigcap_{\mathfrak{p}\in Q_D}\mathrm{Par}\big(\beta,\mathfrak{p},B^{(2)}_{r_D}\big).
+\]
 
----
-
-D91. `Formalism.L2.DIV.rTup`
-
-For $\beta$, $D$, and $x$ in the ambient matrix group, define
-
-$$
-\mathrm{rTup}(\beta,D,x):G0(D.Pg,D.r)
-$$
-
+<!-- lean: Formalism.L2.DIV.rTup -->
+**Definition (Upper-left reduction tuple).** For \(\beta\), a level datum \(D\), and \(x\in\mathrm{GL}_n(\mathcal{A}_{F,E})\), define
+\[
+rTup_\beta^D(x)\in G0(Pg_D,r_D)
+\]
 by
-
-$$
-\mathrm{rTup}(\beta,D,x)(\mathrm{PP})
+\[
+rTup_\beta^D(x)_{\mathfrak{p}}
 =
-\mathrm{upperLeftBlock}(D.hr,\mathrm{redFn}(\beta,\mathrm{PP},x)).
-$$
+\mathrm{upperLeftBlock}_{r_D\le n}\big(\mathrm{red}_{\beta,\mathfrak{p}}(x)\big).
+\]
+Here \(\mathrm{upperLeftBlock}_{r_D\le n}\) is the extension by the identity outside \(G_{\mathrm{tri}}(B^{(2)}_{r_D})\) of the upper-left block homomorphism. On \(\mathrm{ParLev}(\mathcal{C},J,\beta,D)\), the reduction lies in \(G_{\mathrm{tri}}(B^{(2)}_{r_D})\), so this value is the literal upper-left \(r_D\times r_D\) block.
 
-Thus it is the tuple of the upper-left $D.r$-blocks of the reductions at all primes in $D.Pg$.
+<!-- lean: Formalism.L2.DIV.parLev_UA -->
+**Lemma (Parabolic level lies in the adelic unitary group).** If \(x\in\mathrm{ParLev}(\mathcal{C},J,\beta,D)\), then \(x\in UA(\mathcal{C},J)\).
 
----
+<!-- lean: Formalism.L2.DIV.parLev_St -->
+**Lemma (Parabolic level lies in the conjugated integral group).** If \(x\in\mathrm{ParLev}(\mathcal{C},J,\beta,D)\), then \(x\in\mathrm{St}(\beta)\).
 
-D92. `Formalism.L2.DIV.parLev_UA`
+<!-- lean: Formalism.L2.DIV.parLev_g -->
+**Lemma (Block-triangularity at primes of \(Pg\)).** If \(x\in\mathrm{ParLev}(\mathcal{C},J,\beta,D)\) and \(\mathfrak{p}\in Pg_D\), then
+\[
+\mathrm{red}_{\beta,\mathfrak{p}}(x)\in G_{\mathrm{tri}}\big(B^{(\mathrm{ref})}_{r_D,t_D}\big).
+\]
 
-For $x$, if $x\in\mathrm{parLev}(\mathrm{hc},J,\beta,D)$, then
+<!-- lean: Formalism.L2.DIV.parLev_q -->
+**Lemma (Block-triangularity at primes of \(Q\)).** If \(x\in\mathrm{ParLev}(\mathcal{C},J,\beta,D)\) and \(\mathfrak{p}\in Q_D\), then
+\[
+\mathrm{red}_{\beta,\mathfrak{p}}(x)\in G_{\mathrm{tri}}\big(B^{(2)}_{r_D}\big).
+\]
 
-$$
-x\in\mathrm{UA}(\mathrm{hc},J).
-$$
-
-The proof extracts the first component of the intersection defining `parLev`.
-
----
-
-D93. `Formalism.L2.DIV.parLev_St`
-
-For $x$, if $x\in\mathrm{parLev}(\mathrm{hc},J,\beta,D)$, then
-
-$$
-x\in\mathrm{St}(\beta).
-$$
-
-The proof extracts the second component of the intersection.
-
----
-
-D94. `Formalism.L2.DIV.parLev_g`
-
-For $x\in\mathrm{parLev}(\mathrm{hc},J,\beta,D)$ and $\mathrm{PP}\in D.Pg$,
-
-$$
-\mathrm{redFn}(\beta,\mathrm{PP},x)\in
-\mathrm{blockTri}(\mathrm{blkOf}(D.r,D.t)).
-$$
-
-The proof uses the intersection over $D.Pg$ and D61.
-
----
-
-D95. `Formalism.L2.DIV.parLev_q`
-
-For $x\in\mathrm{parLev}(\mathrm{hc},J,\beta,D)$ and $\mathrm{PP}\in D.Q$,
-
-$$
-\mathrm{redFn}(\beta,\mathrm{PP},x)\in
-\mathrm{blockTri}(\mathrm{blk2}(D.r)).
-$$
-
-The proof uses the intersection over $D.Q$ and D61.
-
----
-
-D96. `Formalism.L2.DIV.redFn_mul`
-
-For $x,y$ in the ambient matrix group, if $x,y\in\mathrm{St}(\beta)$, then for every $\mathrm{PP}$,
-
-$$
-\mathrm{redFn}(\beta,\mathrm{PP},xy)
+<!-- lean: Formalism.L2.DIV.redFn_mul -->
+**Lemma (Multiplicativity of reduction on \(\mathrm{St}(\beta)\)).** If \(x,y\in\mathrm{St}(\beta)\), then for every \(\mathfrak{p}\),
+\[
+\mathrm{red}_{\beta,\mathfrak{p}}(xy)
 =
-\mathrm{redFn}(\beta,\mathrm{PP},x)\,
-\mathrm{redFn}(\beta,\mathrm{PP},y).
-$$
+\mathrm{red}_{\beta,\mathfrak{p}}(x)\,
+\mathrm{red}_{\beta,\mathfrak{p}}(y).
+\]
 
-The proof applies D13 to the subgroup $\mathrm{St}(\beta)$ and the monoid homomorphism `redAt(β,PP)`.
+<!-- lean: Formalism.L2.DIV.redFn_one -->
+**Lemma (Reduction of the identity).** For every \(\mathfrak{p}\),
+\[
+\mathrm{red}_{\beta,\mathfrak{p}}(1)=1.
+\]
 
----
-
-D97. `Formalism.L2.DIV.redFn_one`
-
-For every $\mathrm{PP}$,
-
-$$
-\mathrm{redFn}(\beta,\mathrm{PP},1)=1.
-$$
-
-The proof applies D12 to the subgroup $\mathrm{St}(\beta)$.
-
----
-
-D98. `Formalism.L2.DIV.redFn_inv`
-
-For $x$ with $x\in\mathrm{St}(\beta)$ and every $\mathrm{PP}$,
-
-$$
-\mathrm{redFn}(\beta,\mathrm{PP},x^{-1})
+<!-- lean: Formalism.L2.DIV.redFn_inv -->
+**Lemma (Reduction of inverses).** If \(x\in\mathrm{St}(\beta)\), then for every \(\mathfrak{p}\),
+\[
+\mathrm{red}_{\beta,\mathfrak{p}}(x^{-1})
 =
-(\mathrm{redFn}(\beta,\mathrm{PP},x))^{-1}.
-$$
+\mathrm{red}_{\beta,\mathfrak{p}}(x)^{-1}.
+\]
 
-The proof applies D14 to the subgroup $\mathrm{St}(\beta)$.
+<!-- lean: Formalism.L2.DIV.rTup_one -->
+**Lemma (Reduction tuple of the identity).** \(rTup_\beta^D(1)=1\).
 
----
+<!-- lean: Formalism.L2.DIV.rTup_mul -->
+**Lemma (Multiplicativity of the reduction tuple).** If \(x,y\in\mathrm{ParLev}(\mathcal{C},J,\beta,D)\), then
+\[
+rTup_\beta^D(xy)=rTup_\beta^D(x)\,rTup_\beta^D(y).
+\]
+The proof uses multiplicativity of reduction on \(\mathrm{St}(\beta)\) and the fact that the refined block-triangular condition implies the two-step condition.
 
-D99. `Formalism.L2.DIV.rTup_one`
+<!-- lean: Formalism.L2.DIV.rTup_inv -->
+**Lemma (Inversion of the reduction tuple).** If \(x\in\mathrm{ParLev}(\mathcal{C},J,\beta,D)\), then
+\[
+rTup_\beta^D(x^{-1})=rTup_\beta^D(x)^{-1}.
+\]
 
-For $\beta,D$,
+<!-- lean: Formalism.L2.DIV.rHom -->
+**Definition (Reduction homomorphism from the parabolic level).** The reduction tuple defines a group homomorphism
+\[
+rHom_D:\mathrm{ParLev}(\mathcal{C},J,\beta,D)\longrightarrow G0(Pg_D,r_D),
+\qquad
+x\longmapsto rTup_\beta^D(x).
+\]
 
-$$
-\mathrm{rTup}(\beta,D,1)=1.
-$$
-
-The proof uses function extensionality over primes, D97, and D12 to show that the upper-left block of the identity reduction is the identity.
-
----
-
-D100. `Formalism.L2.DIV.rTup_mul`
-
-If $x,y\in\mathrm{parLev}(\mathrm{hc},J,\beta,D)$, then
-
-$$
-\mathrm{rTup}(\beta,D,xy)
+<!-- lean: Formalism.L2.DIV.lev -->
+**Definition (Level subgroup).** For CM data \(\mathcal{C}\), a matrix \(J\), an adelic matrix \(\beta\), and a level datum \(D\), define
+\[
+\mathrm{Lev}(\mathcal{C},J,\beta,D)
 =
-\mathrm{rTup}(\beta,D,x)\,\mathrm{rTup}(\beta,D,y).
-$$
+\{x\in \mathrm{ParLev}(\mathcal{C},J,\beta,D):
+rTup_\beta^D(x)\in H_{\mathcal{P}_D}\}.
+\]
+This is a subgroup of the parabolic level subgroup.
 
-The proof uses function extensionality. At each prime it applies D96 with the `St(β)` membership from D93, then D13 to the block-triangular subgroups, using D94 and D5 to know that the reductions lie in the appropriate block-triangular groups.
-
----
-
-D101. `Formalism.L2.DIV.rTup_inv`
-
-If $x\in\mathrm{parLev}(\mathrm{hc},J,\beta,D)$, then
-
-$$
-\mathrm{rTup}(\beta,D,x^{-1})
+<!-- lean: Formalism.L2.DIV.levFn -->
+**Definition (Level function).** For \(x\in\mathrm{GL}_n(\mathcal{A}_{F,E})\), define
+\[
+\mathrm{levFn}_D(x)
 =
-(\mathrm{rTup}(\beta,D,x))^{-1}.
-$$
-
-The proof uses function extensionality, D98, and D14 on the relevant block-triangular subgroup, with D94 and D5 to verify membership.
-
----
-
-D102. `Formalism.L2.DIV.rHom`
-
-For `hc`, $J$, $\beta$, and $D$, define the monoid homomorphism
-
-$$
-\mathrm{rHom}(\mathrm{hc},J,\beta,D):
-\mathrm{parLev}(\mathrm{hc},J,\beta,D)\to G0(D.Pg,D.r)
-$$
-
-by sending $x$ to $\mathrm{rTup}(\beta,D,x)$. The identity and multiplication laws are D99 and D100.
-
----
-
-D103. `Formalism.L2.DIV.lev`
-
-For `hc`, $J$, $\beta$, and $D$, define a subgroup
-
-$$
-\mathrm{lev}(\mathrm{hc},J,\beta,D)
-\le
-\mathrm{GL}(\mathrm{Fin}\,n,E\otimes_F\mathrm{Af}(F))
-$$
-
-with carrier
-
-$$
-\left\{x\ \middle|\ 
-x\in\mathrm{parLev}(\mathrm{hc},J,\beta,D)
-\quad\text{and}\quad
-\mathrm{rTup}(\beta,D,x)\in D.P.H
-\right\}.
-$$
-
-The subgroup laws use D99–D101 and the fact that $D.P.H$ is a subgroup.
-
----
-
-D104. `Formalism.L2.DIV.levFn`
-
-For $\beta,D$ and any ambient $x$, define an element of $LL^\times$ by
-
-$$
-\mathrm{levFn}(\beta,D,x)
-=
-\mathrm{ext1}(D.P.H,D.P.chi,\mathrm{rTup}(\beta,D,x))
+\widetilde{\chi}_{\mathcal{P}_D}\big(rTup_\beta^D(x)\big)
 \cdot
-\prod_{\mathrm{PP}\in D.Pg}\prod_{c\in\{0,\dots,D.s-1\}}
-D.cg(c+1,\mathrm{PP})
-\bigl(
-\mathrm{dBlk}(\mathrm{blkOf}(D.r,D.t),c+1,
-\mathrm{redFn}(\beta,\mathrm{PP},x))
-\bigr)
+\prod_{\mathfrak{p}\in Pg_D}\prod_{c=0}^{s_D-1}
+cg_D(c+1,\mathfrak{p})\big(\mathrm{dBlk}_{B^{(\mathrm{ref})}_{r_D,t_D},c+1}(\mathrm{red}_{\beta,\mathfrak{p}}(x))\big)
 \cdot
-\prod_{\mathrm{PP}\in D.Q}
-D.xq(\mathrm{PP})
-\bigl(
-\mathrm{dBlk}(\mathrm{blk2}(D.r),1,
-\mathrm{redFn}(\beta,\mathrm{PP},x))
-\bigr).
-$$
+\prod_{\mathfrak{p}\in Q_D}
+xq_D(\mathfrak{p})\big(\mathrm{dBlk}_{B^{(2)}_{r_D},1}(\mathrm{red}_{\beta,\mathfrak{p}}(x))\big),
+\]
+where \(\widetilde{\chi}_{\mathcal{P}_D}\) is the extension by the identity outside \(H_{\mathcal{P}_D}\) of \(\chi_{\mathcal{P}_D}\), and \(\mathrm{dBlk}\) is the diagonal block determinant map extended by the identity outside the relevant block-triangular subgroup.
 
-Here the products are taken in the commutative monoid $LL^\times$. The first factor extends the character on $D.P.H$ by $1$ outside the subgroup.
+<!-- lean: Formalism.L2.DIV.mul3 -->
+**Lemma (Commuting three factors in a commutative monoid).** In any commutative monoid, for elements \(a,a',b,b',c,c'\),
+\[
+a a' (b b') (c c')=a b c (a' b' c').
+\]
 
----
+<!-- lean: Formalism.L2.DIV.levChar -->
+**Definition (Level character).** The level function defines a group homomorphism
+\[
+\ell_D:\mathrm{Lev}(\mathcal{C},J,\beta,D)\longrightarrow \mathcal{L}^\times,
+\qquad
+x\longmapsto \mathrm{levFn}_D(x).
+\]
+The proof uses multiplicativity of \(rTup_\beta^D\), multiplicativity of reduction on \(\mathrm{St}(\beta)\), multiplicativity of diagonal block determinants, and the commutation lemma above.
 
-D105. `Formalism.L2.DIV.mul3`
+<!-- lean: Formalism.L2.DIV.levChar_apply -->
+**Lemma (Value of the level character).** For \(x\in\mathrm{Lev}(\mathcal{C},J,\beta,D)\),
+\[
+\ell_D(x)=\mathrm{levFn}_D(x).
+\]
 
-For any commutative monoid $M$ and $a,a',b,b',c,c'\in M$,
+<!-- lean: Formalism.L2.DIV.mem_lev -->
+**Lemma (Membership in the level subgroup).** For \(x\in\mathrm{GL}_n(\mathcal{A}_{F,E})\),
+\[
+x\in\mathrm{Lev}(\mathcal{C},J,\beta,D)
+\quad\Longleftrightarrow\quad
+x\in\mathrm{ParLev}(\mathcal{C},J,\beta,D)
+\text{ and }
+rTup_\beta^D(x)\in H_{\mathcal{P}_D}.
+\]
 
-$$
-a a' (b b') (c c')
+<!-- lean: Formalism.L2.DIV.mem_parLev -->
+**Lemma (Membership in the parabolic level subgroup).** For \(x\in\mathrm{GL}_n(\mathcal{A}_{F,E})\),
+\[
+x\in\mathrm{ParLev}(\mathcal{C},J,\beta,D)
+\]
+if and only if all four conditions hold:
+1. \(x\in UA(\mathcal{C},J)\);
+2. \(x\in\mathrm{St}(\beta)\);
+3. for every \(\mathfrak{p}\in Pg_D\), \(\mathrm{red}_{\beta,\mathfrak{p}}(x)\in G_{\mathrm{tri}}(B^{(\mathrm{ref})}_{r_D,t_D})\);
+4. for every \(\mathfrak{p}\in Q_D\), \(\mathrm{red}_{\beta,\mathfrak{p}}(x)\in G_{\mathrm{tri}}(B^{(2)}_{r_D})\).
+
+<!-- lean: Formalism.L2.DIV.lev_le_parLev -->
+**Lemma (The level subgroup lies in the parabolic level).** \(\mathrm{Lev}(\mathcal{C},J,\beta,D)\le \mathrm{ParLev}(\mathcal{C},J,\beta,D)\).
+
+<!-- lean: Formalism.L2.DIV.lev_le_UA -->
+**Lemma (The level subgroup lies in the adelic unitary group).** \(\mathrm{Lev}(\mathcal{C},J,\beta,D)\le UA(\mathcal{C},J)\).
+
+<!-- lean: Formalism.L2.DIV.Kg_le_lev -->
+**Theorem (Principal congruence is contained in the level).** If \(Pg_D\subseteq T\) and \(Q_D\subseteq T\), then
+\[
+Kg(\mathcal{C},J,\beta,T)\le \mathrm{Lev}(\mathcal{C},J,\beta,D).
+\]
+Indeed, an element of \(Kg\) reduces to the identity at every prime in \(T\), hence lies in all required parabolic reduction subgroups and has reduction tuple \(1\), which lies in \(H_{\mathcal{P}_D}\).
+
+<!-- lean: Formalism.L2.DIV.datX -->
+**Definition (Level datum with repeated determinant layers).** Given \(r,t,m\), finite sets \(Pg,Q\), a level \(\mathcal{P}\) on \(Pg\) of rank \(r\), local determinant characters \(\chi\), and local quotient characters \(\xi\), define a level datum of size \(r+m t\) with
+\[
+r_D=r,\quad t_D=t,\quad s_D=m,\quad Pg_D=Pg,\quad Q_D=Q,\quad \mathcal{P}_D=\mathcal{P},
+\]
+\[
+cg_D=\chi,\qquad xq_D(\mathfrak{p})=\xi(\mathfrak{p})^{-1}.
+\]
+
+<!-- lean: Formalism.L2.DIV.datV -->
+**Definition (Level datum with one determinant layer and conjugate level).** Given \(r,t,j\), finite sets \(Pg,Q\), a level \(\mathcal{P}\) on \(Pg\) of rank \(r\), local determinant characters \(\chi\), and local quotient characters \(\xi\), define a level datum of size \(r+t\) with
+\[
+r_D=r,\quad t_D=t,\quad s_D=1,\quad Pg_D=Pg,\quad Q_D=Q,\quad \mathcal{P}_D=\mathcal{P}^{\mathrm{conj}},
+\]
+\[
+cg_D(c,\mathfrak{p})=(\chi(j,\mathfrak{p}))^{-1},\qquad xq_D=\xi.
+\]
+
+<!-- lean: Formalism.L2.DIV.levX -->
+**Definition (Repeated-layer level subgroup).** The subgroup \(\mathrm{levX}\) is the level subgroup \(\mathrm{Lev}(\mathcal{C},J,\beta,\mathrm{datX})\) associated to the level datum constructed by \(\mathrm{datX}\).
+
+<!-- lean: Formalism.L2.DIV.levV -->
+**Definition (One-layer conjugate level subgroup).** The subgroup \(\mathrm{levV}\) is the level subgroup \(\mathrm{Lev}(\mathcal{C},J,\beta,\mathrm{datV})\) associated to the level datum constructed by \(\mathrm{datV}\).
+
+## Double-coset classes and induced characters
+
+<!-- lean: Formalism.L2.DIV.Cl -->
+**Definition (Double-coset class set).** For CM data \(\mathcal{C}\), a matrix \(J\), and a subgroup \(K\le\mathrm{GL}_n(\mathcal{A}_{F,E})\), let
+\[
+Cl(\mathcal{C},J,K)
 =
-a b c (a' b' c').
-$$
+UQ(\mathcal{C},J)\backslash UA(\mathcal{C},J)/(K\cap UA(\mathcal{C},J)),
+\]
+the set of double cosets of \(UQ(\mathcal{C},J)\) and \(K\cap UA(\mathcal{C},J)\) inside \(UA(\mathcal{C},J)\).
 
-The proof rearranges products using commutativity and associativity.
+<!-- lean: Formalism.L2.DIV.rep -->
+**Definition (Representative of a double-coset class).** For \(c\in Cl(\mathcal{C},J,K)\), let \(\mathrm{rep}(c)\in UA(\mathcal{C},J)\) be a chosen representative of the double coset \(c\).
 
----
+<!-- lean: Formalism.L2.DIV.mk_rep -->
+**Lemma (The representative represents the class).** For every \(c\in Cl(\mathcal{C},J,K)\),
+\[
+[\mathrm{rep}(c)]=c
+\]
+in the double-coset quotient.
 
-D106. `Formalism.L2.DIV.levChar`
-
-For `hc`, $J$, $\beta$, and $D$, define a monoid homomorphism
-
-$$
-\mathrm{levChar}(\mathrm{hc},J,\beta,D):
-\mathrm{lev}(\mathrm{hc},J,\beta,D)\to LL^\times
-$$
-
-by sending $x$ to $\mathrm{levFn}(\beta,D,x)$. The identity law uses D99, D97, D12, and the fact that `dBlk` sends the identity to $1$. The multiplication law uses D100, D13, D96, D19, multiplicativity of the local characters, and D105 to rearrange the three product factors.
-
----
-
-D107. `Formalism.L2.DIV.levChar_apply`
-
-For $x\in\mathrm{lev}(\mathrm{hc},J,\beta,D)$,
-
-$$
-\mathrm{levChar}(\mathrm{hc},J,\beta,D)(x)
+<!-- lean: Formalism.L2.DIV.latAt -->
+**Definition (Lattice transformed by a class representative).** For a lattice \(\Lambda\subseteq E^n\) and \(c\in Cl(\mathcal{C},J,K)\), let
+\[
+\mathrm{latAt}(\Lambda,c)
 =
-\mathrm{levFn}(\beta,D,x).
-$$
+\mathrm{globLat}(\mathrm{rep}(c),\Lambda),
+\]
+where \(\mathrm{globLat}\) is the global lattice defined above.
 
-The proof is by reflexivity of the definition.
+<!-- lean: Formalism.L2.DIV.conjIn -->
+**Definition (Conjugation of the rational unitary group into the adelic group).** For an adelic matrix \(y\in\mathrm{GL}_n(\mathcal{A}_{F,E})\), define
+\[
+\mathrm{conjIn}_y:UR(\mathcal{C},J)\longrightarrow \mathrm{GL}_n(\mathcal{A}_{F,E})
+\]
+by
+\[
+\gamma\longmapsto y^{-1}\,\mathrm{inclE}_{\mathbb{A}_F}(\gamma)\,y,
+\]
+where \(\mathrm{inclE}_{\mathbb{A}_F}:E\to E\otimes_F\mathbb{A}_F\) is the map \(e\mapsto e\otimes1\), applied entrywise to matrices.
 
----
-
-D108. `Formalism.L2.DIV.mem_lev`
-
-For any ambient $x$,
-
-$$
-x\in\mathrm{lev}(\mathrm{hc},J,\beta,D)
-\iff
-x\in\mathrm{parLev}(\mathrm{hc},J,\beta,D)
-\ \text{and}\
-\mathrm{rTup}(\beta,D,x)\in D.P.H.
-$$
-
-The proof is the defining equivalence for the carrier.
-
----
-
-D109. `Formalism.L2.DIV.mem_parLev`
-
-For any ambient $x$,
-
-$$
-x\in\mathrm{parLev}(\mathrm{hc},J,\beta,D)
-\iff
-x\in\mathrm{UA}(\mathrm{hc},J)
-\land x\in\mathrm{St}(\beta)
-\land
-(\forall \mathrm{PP}\in D.Pg,\ 
-\mathrm{redFn}(\beta,\mathrm{PP},x)\in
-\mathrm{blockTri}(\mathrm{blkOf}(D.r,D.t)))
-\land
-(\forall \mathrm{PP}\in D.Q,\ 
-\mathrm{redFn}(\beta,\mathrm{PP},x)\in
-\mathrm{blockTri}(\mathrm{blk2}(D.r))).
-$$
-
-The forward direction uses D92–D95. The reverse direction uses D61 and the definition of `parLev` as an intersection of `iInf`-indexed subgroups.
-
----
-
-D110. `Formalism.L2.DIV.lev_le_parLev`
-
-$$
-\mathrm{lev}(\mathrm{hc},J,\beta,D)\le
-\mathrm{parLev}(\mathrm{hc},J,\beta,D).
-$$
-
-The proof takes the first component of D108.
-
----
-
-D111. `Formalism.L2.DIV.lev_le_UA`
-
-$$
-\mathrm{lev}(\mathrm{hc},J,\beta,D)\le
-\mathrm{UA}(\mathrm{hc},J).
-$$
-
-The proof applies D110 and D92.
-
----
-
-D112. `Formalism.L2.DIV.Kg_le_lev`
-
-Let $T\subseteq\mathrm{Pl}(E)$, and suppose $D.Pg\subseteq T$ and $D.Q\subseteq T$. Then
-
-$$
-\mathrm{Kg}(\mathrm{hc},J,\beta,T)
-\le
-\mathrm{lev}(\mathrm{hc},J,\beta,D).
-$$
-
-The proof takes $x\in\mathrm{Kg}$. From the principal-at-$T$ intersection, it obtains
-
-$$
-\mathrm{redFn}(\beta,\mathrm{PP},x)=1
-$$
-
-for every $\mathrm{PP}\in T$. In particular this holds on $D.Pg$ and $D.Q$, so the `parah` conditions for `parLev` are satisfied because $1$ lies in every block-triangular subgroup. It also shows that $\mathrm{rTup}(\beta,D,x)=1$, hence lies in $D.P.H$. Thus $x\in\mathrm{lev}$.
-
----
-
-D113. `Formalism.L2.DIV.datX`
-
-For $r,t,m:\mathbb N$, $Pg,Q:\mathrm{Finset}(\mathrm{Pl}(E))$, a level $P:\mathrm{LevelP}(Pg,r,LL)$, a family
-
-$$
-\chi:\mathbb N\to\forall \mathrm{PP}:\mathrm{Pl}(E),\ (kP(\mathrm{PP}))^\times\to LL^\times,
-$$
-
-and a family
-
-$$
-\xi:\forall \mathrm{PP}:\mathrm{Pl}(E),\ (kP(\mathrm{PP}))^\times\to LL^\times,
-$$
-
-define a datum $D:\mathrm{LevDat}(E,LL,r+m t)$ with:
-- $D.r=r$,
-- $D.hr$ the proof $r\le r+m t$,
-- $D.t=t$,
-- $D.s=m$,
-- $D.Pg=Pg$,
-- $D.Q=Q$,
-- $D.P=P$,
-- $D.cg=\chi$,
-- $D.xq(\mathrm{PP})=(\xi(\mathrm{PP}))^{-1}$.
-
----
-
-D114. `Formalism.L2.DIV.datV`
-
-For $r,t,j:\mathbb N$, $Pg,Q$, $P$, $\chi$, and $\xi$ as above, define a datum
-
-$$
-D:\mathrm{LevDat}(E,LL,r+t)
-$$
-
-with:
-- $D.r=r$,
-- $D.hr$ the proof $r\le r+t$,
-- $D.t=t$,
-- $D.s=1$,
-- $D.Pg=Pg$,
-- $D.Q=Q$,
-- $D.P=P.\mathrm{conj}$ (same subgroup, inverse character),
-- $D.cg(c,\mathrm{PP})=(\chi(j,\mathrm{PP}))^{-1}$ for all $c$,
-- $D.xq=\xi$.
-
----
-
-D115. `Formalism.L2.DIV.levX`
-
-For `hc`, $r,t,m:\mathbb N$, a matrix
-
-$$
-J:\mathrm{Matrix}(\mathrm{Fin}(r+m t),\mathrm{Fin}(r+m t),E),
-$$
-
-a frame
-
-$$
-\beta:\mathrm{GL}(\mathrm{Fin}(r+m t),E\otimes_F\mathrm{Af}(F)),
-$$
-
-finite sets $Pg,Q$, a level $P:\mathrm{LevelP}(Pg,r,LL)$, and families $\chi,\xi$, define
-
-$$
-\mathrm{levX}(\mathrm{hc},r,t,m,J,\beta,Pg,Q,P,\chi,\xi)
+<!-- lean: Formalism.L2.DIV.conjIn_apply -->
+**Lemma (Formula for the conjugation map).** For \(y\in\mathrm{GL}_n(\mathcal{A}_{F,E})\) and \(\gamma\in UR(\mathcal{C},J)\),
+\[
+\mathrm{conjIn}_y(\gamma)
 =
-\mathrm{lev}(\mathrm{hc},J,\beta,\mathrm{datX}(r,t,m,Pg,Q,P,\chi,\xi)).
-$$
+y^{-1}\,\mathrm{inclE}_{\mathbb{A}_F}(\gamma)\,y.
+\]
 
-It is a subgroup of $\mathrm{GL}(\mathrm{Fin}(r+m t),E\otimes_F\mathrm{Af}(F))$.
-
----
-
-D116. `Formalism.L2.DIV.levV`
-
-For `hc`, $r,t,j:\mathbb N$, a matrix
-
-$$
-J:\mathrm{Matrix}(\mathrm{Fin}(r+t),\mathrm{Fin}(r+t),E),
-$$
-
-a frame
-
-$$
-\beta:\mathrm{GL}(\mathrm{Fin}(r+t),E\otimes_F\mathrm{Af}(F)),
-$$
-
-finite sets $Pg,Q$, a level $P:\mathrm{LevelP}(Pg,r,LL)$, and families $\chi,\xi$, define
-
-$$
-\mathrm{levV}(\mathrm{hc},r,t,j,J,\beta,Pg,Q,P,\chi,\xi)
-=
-\mathrm{lev}(\mathrm{hc},J,\beta,\mathrm{datV}(r,t,j,Pg,Q,P,\chi,\xi)).
-$$
-
-It is a subgroup of $\mathrm{GL}(\mathrm{Fin}(r+t),E\otimes_F\mathrm{Af}(F))$.
-
----
-
-D117. `Formalism.L2.DIV.Cl`
-
-For `hc`, $J$, and a subgroup
-
-$$
-K\le \mathrm{GL}(\mathrm{Fin}\,n,E\otimes_F\mathrm{Af}(F)),
-$$
-
-define the type abbreviation
-
-$$
-\mathrm{Cl}(\mathrm{hc},J,K)
-=
-\mathrm{ClassSet}\bigl(\mathrm{UQ}(\mathrm{hc},J),\ 
-K.\mathrm{subgroupOf}(\mathrm{UA}(\mathrm{hc},J))\bigr).
-$$
-
-This is the double-coset quotient of $\mathrm{UA}(\mathrm{hc},J)$ by the subgroup $\mathrm{UQ}(\mathrm{hc},J)$ and the subgroup $K\cap \mathrm{UA}(\mathrm{hc},J)$.
-
----
-
-D118. `Formalism.L2.DIV.rep`
-
-For a class $c:\mathrm{Cl}(\mathrm{hc},J,K)$, define
-
-$$
-\mathrm{rep}(c):\mathrm{UA}(\mathrm{hc},J)
-$$
-
-as `Quotient.out c`, a chosen representative of the double coset.
-
----
-
-D119. `Formalism.L2.DIV.mk_rep`
-
-For $c:\mathrm{Cl}(\mathrm{hc},J,K)$,
-
-$$
-\mathrm{Quotient.mk}''(\mathrm{rep}(c))=c.
-$$
-
-The proof is `Quotient.out_eq`.
-
----
-
-D120. `Formalism.L2.DIV.latAt`
-
-For a lattice $L\le \mathfrak o_E^{\,n}$ and a class $c:\mathrm{Cl}(\mathrm{hc},J,K)$, define
-
-$$
-\mathrm{latAt}(L,c)
-=
-\mathrm{globLat}\bigl((\mathrm{rep}(c):\mathrm{UA}(\mathrm{hc},J)),L\bigr),
-$$
-
-the lattice obtained by acting on $L$ by the representative of $c$.
-
----
-
-D121. `Formalism.L2.DIV.conjIn`
-
-For $y\in\mathrm{GL}(\mathrm{Fin}\,n,E\otimes_F\mathrm{Af}(F))$, define a monoid homomorphism
-
-$$
-\mathrm{conjIn}(\mathrm{hc},J,y):
-\mathrm{UR}(\mathrm{hc},J)\to
-\mathrm{GL}(\mathrm{Fin}\,n,E\otimes_F\mathrm{Af}(F))
-$$
-
-by first including $\mathrm{UR}(\mathrm{hc},J)\le\mathrm{GL}(\mathrm{Fin}\,n,E)$ into the finite adelic matrix group via `inclE`, and then conjugating by $y^{-1}$:
-
-$$
-\gamma\mapsto y^{-1}\,\mathrm{bc}(\mathrm{inclE})(\gamma)\,y.
-$$
-
----
-
-D122. `Formalism.L2.DIV.conjIn_apply`
-
-For $y$ and $\gamma\in\mathrm{UR}(\mathrm{hc},J)$,
-
-$$
-\mathrm{conjIn}(\mathrm{hc},J,y,\gamma)
-=
-y^{-1}\,\mathrm{bc}(\mathrm{inclE})(\gamma)\,y.
-$$
-
-The proof is immediate from D121.
-
----
-
-D123. `Formalism.L2.DIV.Gam`
-
-For a class $c:\mathrm{Cl}(\mathrm{hc},J,K)$, define
-
-$$
+<!-- lean: Formalism.L2.DIV.Gam -->
+**Definition (Stabilizer subgroup of a class).** For \(c\in Cl(\mathcal{C},J,K)\), let \(y=\mathrm{rep}(c)\) and define
+\[
 \mathrm{Gam}(c)
 =
-K.\mathrm{comap}\bigl(\mathrm{conjIn}(\mathrm{hc},J,\mathrm{rep}(c))\bigr)
-\le \mathrm{UR}(\mathrm{hc},J).
-$$
+\{\gamma\in UR(\mathcal{C},J): \mathrm{conjIn}_y(\gamma)\in K\}.
+\]
+Equivalently, \(\mathrm{Gam}(c)\) is the preimage of \(K\) under \(\mathrm{conjIn}_y\).
 
-Thus $\gamma\in\mathrm{UR}$ lies in `Gam(c)` iff the conjugate of $\gamma$ by the representative of $c$ lies in $K$.
+<!-- lean: Formalism.L2.DIV.gamTo -->
+**Definition (Map from the stabilizer to \(K\)).** For \(c\in Cl(\mathcal{C},J,K)\), the conjugation map restricts to a group homomorphism
+\[
+\mathrm{gamTo}(c):\mathrm{Gam}(c)\longrightarrow K,
+\qquad
+\gamma\longmapsto \mathrm{conjIn}_{\mathrm{rep}(c)}(\gamma).
+\]
 
----
+<!-- lean: Formalism.L2.DIV.gamChar -->
+**Definition (Character on the stabilizer induced from \(K\)).** For a character \(\lambda:K\to\mathcal{L}^\times\) and \(c\in Cl(\mathcal{C},J,K)\), define
+\[
+\mathrm{gamChar}(\lambda,c)=\lambda\circ \mathrm{gamTo}(c):
+\mathrm{Gam}(c)\longrightarrow \mathcal{L}^\times.
+\]
 
-D124. `Formalism.L2.DIV.gamTo`
+<!-- lean: Formalism.L2.DIV.minkExp -->
+**Definition (Minkowski exponent).** For natural numbers \(N,p\),
+\[
+\mathrm{minkExp}(N,p)=\sum_{i=0}^{N}\left\lfloor\frac{N}{p^i(p-1)}\right\rfloor,
+\]
+where the quotient is natural-number division, so it is the floor of the rational quotient and the result is a natural number; \(p-1\) is natural subtraction.
 
-For $c$, define a monoid homomorphism
+<!-- lean: Formalism.L2.DIV.minkNum -->
+**Definition (Minkowski number).** For a natural number \(N\),
+\[
+\mathrm{minkNum}(N)=\prod_{\substack{p\le N+1\\ p\text{ prime}}} p^{\mathrm{minkExp}(N,p)}.
+\]
 
-$$
-\mathrm{gamTo}(c):\mathrm{Gam}(c)\to K
-$$
+<!-- lean: Formalism.L2.DIV.instDecidableRelFinSupEdge -->
+**Instance (Decidability of the superdiagonal edge relation).** For every \(r\), the superdiagonal edge relation on \(\mathrm{Fin}(r)\) is decidable.
 
-by sending $\gamma$ to the element of $K$ obtained from the defining membership of `Gam(c)`, i.e.
-
-$$
-\gamma\mapsto \mathrm{conjIn}(\mathrm{hc},J,\mathrm{rep}(c),\gamma).
-$$
-
----
-
-D125. `Formalism.L2.DIV.gamChar`
-
-For a commutative ring $LL$, a character
-
-$$
-\lambda:K\to LL^\times,
-$$
-
-and $c:\mathrm{Cl}(\mathrm{hc},J,K)$, define
-
-$$
-\mathrm{gamChar}(\lambda,c):\mathrm{Gam}(c)\to LL^\times
-$$
-
-as the composition $\lambda\circ\mathrm{gamTo}(c)$.
-
----
-
-D126. `Formalism.L2.DIV.minkExp`
-
-For natural numbers $N,p$, define
-
-$$
-\mathrm{minkExp}(N,p)
-=
-\sum_{i=0}^{N}
-\left\lfloor \frac{N}{p^i(p-1)}\right\rfloor,
-$$
-
-with natural-number division. The sum is over $i\in\{0,\dots,N\}$.
-
----
-
-D127. `Formalism.L2.DIV.minkNum`
-
-For $N:\mathbb N$, define
-
-$$
-\mathrm{minkNum}(N)
-=
-\prod_{\substack{p<N+2\\ p\ \mathrm{prime}}}
-p^{\mathrm{minkExp}(N,p)}.
-$$
-
-The product is over the primes in the finite set of natural numbers less than $N+2$.
+<!-- lean: Formalism.L2.DIV.instDecidableRelFinSymEdge -->
+**Instance (Decidability of the symmetric edge relation).** For every \(r,\rho,k\), the symmetric edge relation \(E_{\mathrm{sym}}(\rho,k)\) on \(\mathrm{Fin}(r)\) is decidable.

@@ -1,135 +1,87 @@
 ---
 module: "src/Formalism/ZetaNonvanishingGeneralWeights.lean"
-declarations: ["Formalism.spreadWeightedAverage", "Formalism.ZetaNonvanishingGeneralWeights", "Formalism.ZetaNonvanishingSpreadWeights"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "91db661021ee209c5fc6d88bda3a5f373204eefadbc820f60807819d4d9bd1a3", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 3, "undecided": 0, "verified": 3, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is contained in `namespace Formalism`. It begins with `open Complex Set` and a `noncomputable section`, so all three declarations are noncomputable in the Lean sense. There are no ambient variables or hypotheses declared once for all declarations; each declaration introduces its own parameters or quantifiers.
+The module introduces a weighted-average construction built from an auxiliary function \(\operatorname{Gz}\) and states two conditional nonvanishing assertions for the Riemann zeta function \(\zeta\). The central idea is that sufficiently strong upper bounds for certain weighted averages of \(\operatorname{Gz}\) are postulated to force \(\zeta\) to have no zeros to the right of a given vertical line. The two nonvanishing items are proposition-valued definitions, not proved theorems.
 
-All numerical objects are the standard concrete types: natural numbers `ℕ`, real numbers `ℝ`, and complex numbers `ℂ`. Finite index sets are written `Fin m`, the type of natural numbers less than `m`; an element `j : Fin m` has an underlying zero-based natural value, also denoted `j` when coerced to `ℕ`. Function types such as `Fin m → ℝ` and `ℝ → ℝ` are ordinary function types. No universe-polymorphic parameters occur.
+For real \(v\), let \(\Lambda\) denote the von Mangoldt function, \(\gamma\) the Euler–Mascheroni constant, \(\log\) the natural logarithm, and \(\lfloor v\rfloor\) the natural-number floor of \(v\) (equal to \(0\) when \(v<0\)). Set
+\[
+\operatorname{Sz}(v)=
+\sum_{1\le d\le \lfloor v\rfloor}
+\Lambda(d)
+\left(\frac{v}{d}-1\right),
+\]
+and
+\[
+\operatorname{Gz}(v)=
+\operatorname{Sz}(v)-v\log v
++(1+\gamma)v.
+\]
+For a natural number \(k\), sequences \(b=(b_i)_{i=0}^{k-1}\) and \(\varpi=(\varpi_i)_{i=0}^{k-1}\) of real numbers, real \(u\), and function \(g:\mathbb R\to\mathbb R\), define
+\[
+\operatorname{wavg}_k(b,\varpi,u,g)
+=\sum_{i=0}^{k-1}\varpi_i\,\frac{u}{b_i}\,g(b_i),
+\]
+where division by zero is interpreted as \(0\), and the sum is empty when \(k=0\).
 
-In formulas below, `∑_{j : Fin m}` denotes a finite sum over `Fin m`, `|·|` denotes real absolute value, `s.re` denotes the real part of a complex number `s`, and real powers such as `x^{a}` are Lean’s real exponentiation. The declarations use the reference names `Formalism.wavg`, `Formalism.Gz`, and `riemannZeta`.
+<!-- lean: Formalism.spreadWeightedAverage -->
+**Definition 1 (Spread weighted average).** For \(m\in\mathbb N\), \(t\in\mathbb R\), and \(f:\mathbb R\to\mathbb R\), define
+\[
+\operatorname{Sp}_m(t,f)
+=\operatorname{wavg}_m\left(
+\left(\frac{t}{1+(j+1)/m}\right)_{j=0}^{m-1},
+\left(\frac1m\right)_{j=0}^{m-1},
+t,f
+\right).
+\]
+Equivalently, with division by zero interpreted as \(0\),
+\[
+\operatorname{Sp}_m(t,f)
+=\sum_{j=0}^{m-1}
+\frac1m\,
+\frac{t}{t/(1+(j+1)/m)}\,
+f\left(\frac{t}{1+(j+1)/m}\right),
+\]
+with the empty sum when \(m=0\). If \(m>0\) and \(t\ne0\), then, since \(1+(j+1)/m\ne0\), the factor \(t/(t/(1+(j+1)/m))\) equals \(1+(j+1)/m\), so
+\[
+\operatorname{Sp}_m(t,f)
+=\frac1m\sum_{j=0}^{m-1}
+\left(1+\frac{j+1}{m}\right)
+f\left(\frac{t}{1+(j+1)/m}\right).
+\]
+When \(t=0\), the totalized formula gives \(\operatorname{Sp}_m(0,f)=0\) for every \(m\).
 
-## D1. `Formalism.spreadWeightedAverage`
+<!-- lean: Formalism.ZetaNonvanishingGeneralWeights -->
+**Definition 2 (General weighted-average nonvanishing proposition).** The proposition asserts the following. For every real \(r\) with \(r=1\) or \(r=-1\), and every real \(\theta\) with \(0\le\theta<1\), suppose that for every \(\varepsilon>0\) there exist real numbers \(C\) and \(x_0\) such that for every real \(x\ge x_0\) there exist a natural number \(q\) and real sequences \(a=(a_l)_{l=0}^{q-1}\) and \(\omega=(\omega_l)_{l=0}^{q-1}\) satisfying
+\[
+0\le \omega_l,\qquad
+\sum_{l=0}^{q-1}\omega_l=1,\qquad
+\frac{x}{2}\le a_l\le x,\qquad
+\left|\frac{a_l}{x}-1\right|\le x^{\theta-1+\varepsilon}
+\]
+for every \(l\), together with
+\[
+r\,\operatorname{wavg}_q(a,\omega,x,\operatorname{Gz})
+\le C\,x^{\theta+\varepsilon}.
+\]
+Then for every complex number \(s\) with \(\theta<\Re(s)\), one has \(\zeta(s)\ne0\).
 
-For explicit parameters `m : ℕ`, `x : ℝ`, and `f : ℝ → ℝ`, the definition produces a real number
-`Formalism.spreadWeightedAverage m x f : ℝ`.
+<!-- lean: Formalism.ZetaNonvanishingSpreadWeights -->
+**Definition 3 (Spread weighted-average nonvanishing proposition).** The proposition asserts the following. For every real \(\rho\) with \(\rho=1\) or \(\rho=-1\), and every real \(\phi\) with \(0\le\phi<1\), suppose that for every \(\delta>0\) there exist real numbers \(D\) and \(y_0\) such that for every real \(y\ge y_0\) there exists a positive integer \(n\), viewed as a real number in the inequality \(y^{1-\phi-\delta}\le n\), satisfying
+\[
+y^{1-\phi-\delta}\le n,
+\qquad
+\rho\,\operatorname{Sp}_n(y,\operatorname{Gz})\le D\,y^{\phi+\delta}.
+\]
+Then for every complex number \(z\) with \(\phi<\Re(z)\), one has \(\zeta(z)\ne0\).
 
-It is defined by specializing `Formalism.wavg` as follows. Let
-`xs : Fin m → ℝ` be the function
-
-$$
-xs(j)=\frac{x}{1+\frac{(j:\mathbb N)+1}{m}},
-$$
-
-where `(j : ℕ)` is the underlying natural number of `j : Fin m`, and let
-`ω : Fin m → ℝ` be the constant weight function
-
-$$
-\omega(j)=\frac1m.
-$$
-
-Then
-
-$$
-\texttt{Formalism.spreadWeightedAverage}\ m\ x\ f
-  =
-  \texttt{Formalism.wavg}\ xs\ \omega\ x\ f.
-$$
-
-All three parameters `m`, `x`, and `f` are explicit. There are no assumptions. In particular, no positivity assumption is imposed on `m` or `x`; Lean’s real division is total, so the definition also makes sense when `m = 0`, in which case the finite index type `Fin m` is empty.
-
-## D2. `Formalism.ZetaNonvanishingGeneralWeights`
-
-`Formalism.ZetaNonvanishingGeneralWeights` is a closed proposition, with no explicit parameters. It states the following.
-
-For every real number `s₀` satisfying `s₀ = 1` or `s₀ = -1`, and for every real number `θ` satisfying
-
-$$
-0 \le \theta \quad\text{and}\quad \theta < 1,
-$$
-
-if the following hypothesis holds:
-
-> For every real `ε` with `0 < ε`, there exist real numbers `C` and `x₀` such that for every real `x` with `x₀ ≤ x`, there exist a natural number `m` and functions `xs, ω : Fin m → ℝ` satisfying
-> 1. `0 ≤ ω(j)` for every `j : Fin m`;
-> 2. $\sum_{j : Fin m} \omega(j) = 1$;
-> 3. for every `j : Fin m`, $\frac{x}{2} \le xs(j)$ and $xs(j) \le x$;
-> 4. for every `j : Fin m`,
->    
-
-$$
->      \left|\frac{xs(j)}{x}-1\right| \le x^{\theta-1+\varepsilon};
->
-$$
-
-> 5. 
-
-$$
->      s₀ \cdot \texttt{Formalism.wavg}\ xs\ \omega\ x\ \texttt{Formalism.Gz}
->      \le C \cdot x^{\theta+\varepsilon},
->
-$$
-
->    where `Formalism.wavg` is evaluated with function argument `Formalism.Gz`;
-
-then for every complex number `s` satisfying
-
-$$
-\theta < s.re,
-$$
-
-one has
-
-$$
-\texttt{riemannZeta}(s) \ne 0.
-$$
-
-This declaration is a definition of a proposition, not a theorem; no proof is supplied.
-
-## D3. `Formalism.ZetaNonvanishingSpreadWeights`
-
-`Formalism.ZetaNonvanishingSpreadWeights` is a closed proposition, with no explicit parameters. It states the following.
-
-For every real number `s₀` satisfying `s₀ = 1` or `s₀ = -1`, and for every real number `θ` satisfying
-
-$$
-0 \le \theta \quad\text{and}\quad \theta < 1,
-$$
-
-if the following hypothesis holds:
-
-> For every real `ε` with `0 < ε`, there exist real numbers `C` and `x₀` such that for every real `x` with `x₀ ≤ x`, there exists a natural number `m` satisfying
-> 1. `0 < m`;
-> 2. $x^{1-\theta-\varepsilon} \le m$, where `m` is regarded as a real number in this inequality;
-> 3. 
-
-$$
->      s₀ \cdot \texttt{Formalism.spreadWeightedAverage}\ m\ x\ \texttt{Formalism.Gz}
->      \le C \cdot x^{\theta+\varepsilon},
->
-$$
-
->    where `Formalism.spreadWeightedAverage` is evaluated with function argument `Formalism.Gz`;
-
-then for every complex number `s` satisfying
-
-$$
-\theta < s.re,
-$$
-
-one has
-
-$$
-\texttt{riemannZeta}(s) \ne 0.
-$$
-
-This declaration is a definition of a proposition, not a theorem; no proof is supplied.
+The module contains these definitions and the two proposition-valued nonvanishing definitions. It contains no proofs of the two nonvanishing propositions.

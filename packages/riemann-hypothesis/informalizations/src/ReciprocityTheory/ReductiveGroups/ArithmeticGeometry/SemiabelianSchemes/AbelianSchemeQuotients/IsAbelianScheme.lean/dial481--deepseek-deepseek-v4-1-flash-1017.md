@@ -1,96 +1,41 @@
 ---
 module: "src/ReciprocityTheory/ReductiveGroups/ArithmeticGeometry/SemiabelianSchemes/AbelianSchemeQuotients/IsAbelianScheme.lean"
-declarations: ["ReciprocityTheory.ChartRestriction.G.Semi.IsAbelianScheme"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "a313c1c897358a3c08b0ffc667de395489d7bfd9cb46bab19d19bba4daf412c9", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 3, "undecided": 0, "verified": 1, "wrong": 2}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is written in universe `u`, inside the namespace `ReciprocityTheory.ChartRestriction.G.Semi`. There is an implicit ambient variable `S : Scheme.{u}`. In declarations depending on `S`, the category `Over S` is the category of schemes over `S`; for an object `A` of `Over S`, the notation `A.hom` means its structural morphism to `S`. For a morphism `q` in an overcategory, `q.left` means its underlying morphism of schemes. The notation `𝟙_` denotes the monoidal unit, which in these overcategories is the terminal object, and `η` denotes the unit morphism of a group object. `IsMonHom` means morphism of monoid objects, and `IsCommMonObj` means commutative monoid object. `Spec (CommRingCat.of K)` denotes the spectrum of the field `K`. No new local notation is introduced. The three declarations below are a Prop-valued class, a data structure, and a Prop-valued class; no noncomputable definitions occur in this module.
+This material is definitional. It introduces three notions: abelian schemes over an arbitrary base, torus-extension data for a group scheme over a field, and semi-abelian group schemes over an arbitrary base. The central idea is that a semi-abelian group scheme is a commutative, smooth, separated, quasi-compact, geometrically connected group scheme whose every geometric fibre is an extension of an abelian scheme by a split torus with finite free character group. No theorem is asserted beyond these definitions.
 
-# D1. `ReciprocityTheory.ChartRestriction.G.Semi.IsAbelianScheme`
+Throughout, a group scheme over a base is a group object in the category of schemes over that base. For a commutative ring $R$ and an abelian group $Y$, let $R[Y]$ denote the group ring of the additive group $Y$ with coefficients in $R$. The split affine torus over $\operatorname{Spec} R$ associated to $Y$ is $\operatorname{Spec}(R[Y])$ with its natural morphism to $\operatorname{Spec} R$. For a scheme $V$, the split torus $\mathbf T_V(Y)$ over $V$ associated to $Y$ is the base change of $\operatorname{Spec}(\mathbb Z[Y])\to \operatorname{Spec}\mathbb Z$ along the unique morphism from $V$ to the terminal copy of $\operatorname{Spec}\mathbb Z$. It carries its standard group-scheme structure. For a field $K$, we write $\mathbf T_K(Y)$ for $\mathbf T_{\operatorname{Spec}K}(Y)$.
 
-This is a Prop-valued class on an object `A : Over S`, with an implicit instance `[GrpObj A]`. It has exactly the following fields, in order:
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Semi.IsAbelianScheme -->
+**Definition 1 (Abelian scheme).** Let $S$ be a scheme and let $A$ be a group scheme over $S$. Then $A$ is an abelian scheme over $S$ if it satisfies the following four conditions: $A$ is commutative as a group scheme; the structure morphism $A\to S$ is smooth; it is proper; and it is geometrically connected.
 
-1. `comm`: `IsCommMonObj A`, meaning that `A` is a commutative monoid object for its given group-object structure.
-2. `smooth`: `Smooth A.hom`, meaning that the structural morphism from `A` to `S` is smooth.
-3. `proper`: `IsProper A.hom`, meaning that the structural morphism from `A` to `S` is proper.
-4. `geomConnected`: `GeometricallyConnected A.hom`, meaning that the structural morphism from `A` to `S` is geometrically connected.
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Semi.TorusExtension -->
+**Definition 2 (Torus-extension data over a field).** Let $K$ be a field and let $H$ be a group scheme over $\operatorname{Spec}K$. Torus-extension data for $H$ consist of the following.
 
-The class has no further fields and no data beyond these four propositions.
+First, a finitely generated free abelian group $X$.
 
-# D2. `ReciprocityTheory.ChartRestriction.G.Semi.TorusExtension`
+Second, an abelian scheme $B$ over $\operatorname{Spec}K$, together with a homomorphism of group schemes $q:H\to B$ whose underlying morphism is flat, surjective, and quasi-compact.
 
-This is a structure. Its parameters are:
+Third, a homomorphism of group schemes $i:\mathbf T_K(X)\to H$ from the split torus over $\operatorname{Spec}K$ associated to $X$ into $H$.
 
-- an implicit field `K : Type u`, with an implicit instance `[Field K]`;
-- an explicit object `G : Over (Spec (CommRingCat.of K))`, with an implicit instance `[GrpObj G]`.
-
-The structure has the following fields, in order:
-
-1. `X`: a type in `Type u`.
-2. `addCommGroup`: an instance field giving `AddCommGroup X`.
-3. `free`: an instance field giving `Module.Free ℤ X`; thus `X` is a free module over the integers.
-4. `finite`: an instance field giving `Module.Finite ℤ X`; thus `X` is a finite module over the integers. Together with the previous fields, `X` is a finite free abelian group, i.e. a finite free `ℤ`-module.
-5. `B`: an object of `Over (Spec (CommRingCat.of K))`.
-6. `grpB`: an instance field giving `GrpObj B`.
-7. `isAbelian`: a proof that `B` is an abelian scheme in the sense of D1, using the group-object structure `grpB`.
-8. `q`: a morphism `G ⟶ B` in the overcategory over `Spec (CommRingCat.of K)`.
-9. `q_hom`: a proof that `q` is a morphism of monoid objects, i.e. `IsMonHom q`.
-10. `q_flat`: a proof that the underlying scheme morphism `q.left` is flat.
-11. `q_surjective`: a proof that the underlying scheme morphism `q.left` is surjective.
-12. `q_quasiCompact`: a proof that the underlying scheme morphism `q.left` is quasi-compact.
-13. `i`: a morphism
-    
-
-$$
-\operatorname{splitTorus}(\operatorname{Spec}K, X) \longrightarrow G
-$$
-
-    in the overcategory over `Spec K`, where the split torus is taken with its standard group-object structure.
-14. `i_hom`: a proof that `i` is a morphism of monoid objects, i.e. `IsMonHom i`.
-15. `isKernel`: a proof that the square
-    
-
+Finally, the requirement that $i$ exhibit $\mathbf T_K(X)$ as the kernel of $q$. Explicitly, let $\mathbf 1$ be the unit object over $\operatorname{Spec}K$, namely $\operatorname{Spec}K$ with its identity morphism, and let $\eta:\mathbf 1\to B$ be the identity section of $B$. Then the square
 $$
 \begin{array}{ccc}
-    \operatorname{splitTorus}(\operatorname{Spec}K, X) & \xrightarrow{i} & G\\
-    \downarrow{\operatorname{toUnit}} & & \downarrow{q}\\
-    \mathbf{1} & \xrightarrow{\eta} & B
-    \end{array}
+\mathbf T_K(X) & \xrightarrow{\,i\,} & H\\
+\downarrow & & \downarrow{\,q\,}\\
+\mathbf 1 & \xrightarrow{\,\eta\,} & B
+\end{array}
 $$
+is a pullback square. Equivalently, the composite of $i$ followed by $q$ agrees with the composite of the canonical structure map $\mathbf T_K(X)\to \mathbf 1$ followed by $\eta$, and the square identifies $\mathbf T_K(X)$ with the fibre of $q$ over the identity section of $B$. Thus the data encode an extension of the abelian scheme $B$ by the split torus $\mathbf T_K(X)$.
 
-    is a pullback square. Here `toUnit` is the unique morphism from the split torus object to the terminal/monoidal unit object of the overcategory, and `η` is the unit morphism of the group object `B`. Equivalently, the split torus is identified as the kernel of `q` via the given pullback condition.
-
-# D3. `ReciprocityTheory.ChartRestriction.G.Semi.IsSemiAbelian`
-
-This is a Prop-valued class on an object `G : Over S`, with an implicit instance `[GrpObj G]`. It has exactly the following fields, in order:
-
-1. `comm`: `IsCommMonObj G`, meaning that `G` is a commutative monoid object.
-2. `smooth`: `Smooth G.hom`, meaning that the structural morphism from `G` to `S` is smooth.
-3. `separated`: `IsSeparated G.hom`, meaning that the structural morphism from `G` to `S` is separated.
-4. `quasiCompact`: `QuasiCompact G.hom`, meaning that the structural morphism from `G` to `S` is quasi-compact.
-5. `geomConnected`: `GeometricallyConnected G.hom`, meaning that the structural morphism from `G` to `S` is geometrically connected.
-6. `fibres`: for every type `Ω : Type u` equipped with a field structure `[Field Ω]` and an algebraically closed field structure `[IsAlgClosed Ω]`, and for every morphism
-   
-
-$$
-p : \operatorname{Spec}(\Omega) \longrightarrow S,
-$$
-
-   the pullback `(Over.pullback p).obj G`, considered with its induced group-object structure over `Spec Ω`, admits a torus extension in the sense of D2. Formally, this field asserts
-   
-
-$$
-\operatorname{Nonempty}\bigl(\operatorname{TorusExtension}((\operatorname{Over.pullback}\ p).\mathrm{obj}\ G)\bigr).
-$$
-
-   The field `Ω` is required to lie in `Type u`.
-
-The class has no further fields.
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Semi.IsSemiAbelian -->
+**Definition 3 (Semi-abelian group scheme).** Let $W$ be a scheme and let $J$ be a group scheme over $W$. Then $J$ is semi-abelian over $W$ if it satisfies the following conditions: $J$ is commutative as a group scheme; the structure morphism $J\to W$ is smooth; it is separated; it is quasi-compact; and it is geometrically connected. In addition, for every algebraically closed field $\Omega$ and every morphism $p:\operatorname{Spec}\Omega\to W$, the base change $p^*J$ over $\operatorname{Spec}\Omega$ admits a torus-extension structure in the sense of Definition 2. That is, every geometric fibre of $J$ is an extension of an abelian scheme by a split torus associated to a finitely generated free abelian group.

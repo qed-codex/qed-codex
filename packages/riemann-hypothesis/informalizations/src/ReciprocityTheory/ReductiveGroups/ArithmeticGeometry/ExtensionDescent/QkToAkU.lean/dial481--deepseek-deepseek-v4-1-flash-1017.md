@@ -1,54 +1,33 @@
 ---
 module: "src/ReciprocityTheory/ReductiveGroups/ArithmeticGeometry/ExtensionDescent/QkToAkU.lean"
-declarations: ["ReciprocityTheory.ChartRestriction.G.Out.QkToAkU"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "1b3ce3646febd2429e482c8f8d81678d01b95ed559738fed5e280b8ab79338c9", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a `noncomputable section` with `autoImplicit` disabled. All declarations are in the namespace `ReciprocityTheory.ChartRestriction.G.Out`. The module opens `CategoryTheory`, `CategoryTheory.Limits`, `AlgebraicGeometry`, `MonoidalCategory`, `CartesianMonoidalCategory`, and `MonObj`; inside the namespace it also opens `Semi`. It uses the local instance `Over.cartesianMonoidalCategory`. No module-wide variables or notation are introduced.
+This module defines the uniformized quotient-to-abelian condition, a predicate that links a \(k\)-torsion point on the polarized abelian variety \(A\) to a \(k\)-th quotient point of the underlying degeneration datum over a field extension \(F\) of the fraction field \(K = \operatorname{Frac} R\). The condition requires that, for every generating line-bundle isomorphism identifying the pullback of the polarizing bundle on \(A\) with the pullback of the line bundle on the uniformizing group scheme \(G\), the quotient-to-abelian compatibility holds with respect to the induced expansion relation between sections on \(A_F\) and families of sections on the abelian part of the degeneration datum.
 
-The parameters $R$ and $F$ appearing in D1 are ordinary types in `Type` (universe 0). The definition D1 is noncomputable.
+We fix the following setup and notation. Let \(R\) be an integral domain with fraction field \(K = \operatorname{Frac} R\), and let \(I \subseteq R\) be an ideal. Let \(D\) be a degeneration datum for \(I\) over \(R\), with underlying pre-degeneration datum \(D_{\mathrm{pre}}\), character group \(X\), and abelian scheme \(B\) equipped with a polarizing line bundle \(L_B\). Let \(A\) be a polarized abelian variety over \(\operatorname{Spec} K\) with polarizing line bundle \(L_A\), and let \(G\) be a commutative group scheme over \(\operatorname{Spec} R\) with generic fiber \(G_K = G \times_{\operatorname{Spec} R} \operatorname{Spec} K\) and projection \(\operatorname{pr}_G : G_K \to G\). Let \(U\) be uniformizing data for \((I, D, A, G)\), supplying in particular a line bundle \(L_G\) on \(G\) and a uniformization morphism \(\gamma : G_K \to A\) over \(\operatorname{Spec} K\). Let \(F\) be a field equipped with a \(K\)-algebra structure, and let \(k \in \mathbb{N}\).
 
-## D1. `ReciprocityTheory.ChartRestriction.G.Out.QkToAkU`
+Given a line-bundle isomorphism \(w : \gamma^* L_A \xrightarrow{\sim} \operatorname{pr}_G^* L_G\) on \(G_K\), a section \(t\) of the \(k\)-th power bundle \(L_A^{\otimes k}\) pulled back to \(\operatorname{Spec} F \times_{\operatorname{Spec} K} A\), and a \(k\)-family of sections \(s = (s_\alpha)_{\alpha \in X}\) on \(\operatorname{Spec} F \times_{\operatorname{Spec} R} B\) associated to \(D_{\mathrm{pre}}\), we say that \(t\) *expands to* \(s\) *relative to* \(w\) if there exists a section \(\sigma'\) of the pullback of \(L_G^{\otimes k}\) to \(\operatorname{Spec} F \times_{\operatorname{Spec} K} G_K\) such that:
 
-This is a definition, not a theorem. It takes the following parameters, in order.
+1. on \(\operatorname{Spec} F \times_{\operatorname{Spec} K} G_K\), the pullback of \(\sigma'\) equals the \(k\)-th power of the pullback of \(w\) multiplied by the pullback of \(t\) along \(\operatorname{id}_{\operatorname{Spec} F} \times \gamma\); and
+2. there exist \(n \in \mathbb{N}\), scalars \(c_1, \dots, c_n \in F\), sections \(\sigma_1, \dots, \sigma_n\) of \(L_G^{\otimes k}\) on \(G\), and \(X\)-indexed families \(f_1, \dots, f_n\) of sections on \(B\) such that each \(\sigma_i\) expands to \(f_i\) at every thickening order \(e \in \mathbb{N}\) under the uniformizing data \(U\), \(\sigma' = \sum_{i=1}^n c_i \,\operatorname{pr}_G^*(\sigma_i)\) on \(\operatorname{Spec} F \times_{\operatorname{Spec} K} G_K\), and \(s_\alpha = \sum_{i=1}^n c_i \, f_{i,\alpha}|_{\operatorname{Spec} F \times_{\operatorname{Spec} R} B}\) for every \(\alpha \in X\).
 
-1. Implicit $R : \mathrm{Type}$, with assumptions `[CommRing R]` and `[IsDomain R]`.
-2. Implicit $I : \mathrm{Ideal}(R)$.
-3. Implicit $D : \mathrm{DegData}(R,I)$.
-4. Implicit $A : \mathrm{PolAV}(\operatorname{Spec}(\operatorname{CommRingCat.of}(\operatorname{FractionRing} R)))$.
-5. Implicit $G : \mathrm{Over}(\operatorname{Spec}(\operatorname{CommRingCat.of} R))$, with assumptions `[GrpObj G]` and `[IsCommMonObj G]`.
-6. Explicit $U : \mathrm{UnifPre}(I,D,A,G)$.
-7. Explicit $F : \mathrm{Type}$, with assumptions `[Field F]` and `[Algebra (FractionRing R) F]`.
-8. Explicit $k : \mathbb{N}$.
-9. Explicit $p : \mathrm{QkPt}(D.\mathrm{toPre},F,k)$.
-10. Explicit $x : \mathrm{TFK}_R(F) \to A.A$, a morphism in the over category over $\operatorname{Spec}(\operatorname{FractionRing} R)$.
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Out.QkToAkU -->
+**Definition 1 (Uniformized quotient-to-abelian condition).** Let \(p\) be a \(k\)-th quotient point for the pre-degeneration datum \(D_{\mathrm{pre}}\) over \(F\), with character component \(y \in X\), underlying point \(b : \operatorname{Spec} F \to B\), and family of generating sections \((s^p_\alpha)_{\alpha \in X}\). Let \(x : \operatorname{Spec} F \to A\) be an \(F\)-point of \(A\).
 
-It returns a proposition.
+The *uniformized quotient-to-abelian condition* holds for \((U, F, k, p, x)\) if, for every generating line-bundle isomorphism
+\[
+w : \gamma^* L_A \xrightarrow{\sim} \operatorname{pr}_G^* L_G
+\]
+on \(G_K\), the quotient-to-abelian condition holds for \((D_{\mathrm{pre}}, F, A, k, p, x)\) with respect to the expansion relation relative to \(w\). Explicitly:
 
-The proposition `QkToAkU(U,F,k,p,x)` is defined as follows. Let $w$ range over isomorphisms of line-bundle structures
-
-$$
-w : \mathrm{LB.Iso}\bigl(A.L.\mathrm{pull}(U.\mathrm{gen}.\mathrm{hom}.\mathrm{left}),\;
-U.LG.L.\mathrm{pull}(\operatorname{pullback}.\mathrm{fst}(G.\mathrm{hom},jK_R))\bigr).
-$$
-
-For every such $w$, if $w$ is generating, i.e. if `w.IsGen` holds, then the predicate
-
-$$
-\operatorname{QkToAk}\bigl(D.\mathrm{toPre},\,F,\,A,\,k,\,
-U.\mathrm{ExpandsF}(F,k,w),\,p,\,x\bigr)
-$$
-
-holds.
-
-Here $U.\mathrm{ExpandsF}(F,k,w)$ is the binary predicate obtained by fixing $k$ and $w$ in `UnifPre.ExpandsF`: it takes a section of the $k$-th power line bundle on $\mathrm{TFK}_R(F)$ and a family over $D.\mathrm{toPre}$, and returns a proposition. Thus the definition says: for every generating isomorphism $w$ between the two pulled-back line-bundle structures, the relation `QkToAk` holds for the predicate `ExpandsF` specialised to that $w$, with the point $p$ and the morphism $x$.
-
-There is no proof; the declaration is a definition by universal quantification.
+1. \(x^k = 1\) in the group of \(F\)-points of \(A\); and
+2. for every element \(\theta\) of the theta group of \(L_A^{\otimes k}\) over \(\operatorname{Spec} F\) whose underlying point is \(x\), there exists a generating section \(w_p\) of the line bundle on \(\operatorname{Spec} F\) associated to \(b\) and \(k\) such that whenever sections \(t, t'\) of \(L_A^{\otimes k}\) on \(\operatorname{Spec} F \times_{\operatorname{Spec} K} A\) expand relative to \(w\) to \(k\)-families \(s, s'\) on \(\operatorname{Spec} F \times_{\operatorname{Spec} R} B\) and \(t'\) is the image of \(t\) under the theta-group action of \(\theta\), the families \(s\) and \(s'\) satisfy the translation-compatibility relation for \((p, w_p)\): for every \(\alpha \in X\) and every generating section \(u\) of the difference bundle associated to \((y, \alpha, b, k)\) whose pullback along the identity section is compatible with \(s^p_\alpha \cdot w_p\), the component \(s'_{\alpha + y}\) equals the translate of \(s_\alpha\) by \(b\) multiplied by \(u\).

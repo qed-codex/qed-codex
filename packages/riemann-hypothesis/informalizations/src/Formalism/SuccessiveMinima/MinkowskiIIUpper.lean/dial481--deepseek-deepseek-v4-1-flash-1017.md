@@ -1,33 +1,29 @@
 ---
 module: "src/Formalism/SuccessiveMinima/MinkowskiIIUpper.lean"
-declarations: ["Formalism.FN.minkowskiIIUpper"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "c0af48c3afbe73f79e58c9f092f2a2dff93e7c46534d2e211bec4a01aa3afe22", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is contained in the namespace `Formalism.FN`. It introduces no ambient variables, assumptions, notation, or local definitions. The only declaration is a closed theorem: it has no explicit parameters, no hypotheses, and no universe binders of its own. The proposition it proves is fixed by the definition of `Formalism.FN.MinkowskiIIUpper`; any types quantified inside that proposition are ordinary `Type`, not arbitrary universe-polymorphic `Type u`. No `noncomputable` annotation appears.
+This module proves the upper half of Minkowski’s second theorem for a lattice in a finite-dimensional real normed vector space. The main result compares the Haar measure of a compact convex symmetric body, the product of its successive minima with respect to a discrete lattice, and the covolume of that lattice. The proof invokes an auxiliary upper-bound criterion together with a Minkowski core statement, the existence of vectors realizing the successive minima, and the existence of an adapted basis.
 
-## D1. `Formalism.FN.minkowskiIIUpper`
+Let $E$ be a finite-dimensional real normed vector space equipped with a Borel measurable structure, let $\mu$ be an additive Haar measure on $E$, and let $L$ be a discrete full $\mathbb Z$-lattice in $E$, meaning a $\mathbb Z$-submodule of $E$ whose induced topology is discrete and whose $\mathbb R$-span is all of $E$. Put $d=\dim_{\mathbb R}E$. For a set $K\subseteq E$ and $i\in\mathbb N$, define
+\[
+\lambda_i(L,K)=\inf\{t\ge 0 : i\le \dim_{\mathbb R}\operatorname{span}_{\mathbb R}(L\cap tK)\},
+\]
+where $tK=\{ty:y\in K\}$. This is the $i$-th successive minimum of $K$ with respect to $L$. Let $\mu_{\mathbb R}(K)$ denote the real-valued measure of $K$ determined by $\mu$, and let $\operatorname{covolume}_\mu(L)$ denote the covolume of $L$ with respect to $\mu$.
 
-The theorem has no explicit arguments or hypotheses. Its conclusion is the proposition
+<!-- lean: Formalism.FN.minkowskiIIUpper -->
+**Theorem 1 (Minkowski’s second theorem, upper bound).** Let $E$ be a finite-dimensional real normed vector space equipped with a Borel measurable structure, let $\mu$ be an additive Haar measure on $E$, and let $L$ be a discrete full $\mathbb Z$-lattice in $E$ (that is, a discrete $\mathbb Z$-submodule of $E$ with $\operatorname{span}_{\mathbb R}(L)=E$). Let $K\subseteq E$ be compact, convex over $\mathbb R$, symmetric in the sense that $x\in K$ implies $-x\in K$, and suppose that $0$ lies in the interior of $K$. Then
+\[
+\mu_{\mathbb R}(K)\prod_{i=1}^{d}\lambda_i(L,K)\le 2^d\operatorname{covolume}_\mu(L),
+\]
+where $d=\dim_{\mathbb R}E$.
 
-$$
-\texttt{Formalism.FN.MinkowskiIIUpper}.
-$$
-
-Equivalently, the declaration states exactly that `Formalism.FN.MinkowskiIIUpper` holds.
-
-The proof is a direct application of `Formalism.FN.minkowskiIIUpper_of`, whose three hypotheses are a proof of `Formalism.FN.MinkCore`, a proof of `Formalism.FN.SuccMinFacts`, and a proof of `Formalism.FN.AdaptedBasis`. The proof supplies these in the following order.
-
-1. It forms a proof of `Formalism.FN.MinkCore` by applying `Formalism.FN.minkCore_of` to `Formalism.FN.partialBoxVolumeMonotoneStep`, which has type `Formalism.FN.GjLevel`, and `Formalism.FN.partialBoxVolumeScaling`, which has type `Formalism.FN.GjScale`.
-2. It supplies `Formalism.FN.existsSuccessiveMinimaVectors` as a proof of `Formalism.FN.SuccMinFacts`.
-3. It supplies `Formalism.FN.existsAdaptedBasis` as a proof of `Formalism.FN.AdaptedBasis`.
-
-Applying `Formalism.FN.minkowskiIIUpper_of` to these three facts yields exactly `Formalism.FN.MinkowskiIIUpper`, which is the claimed conclusion. No further cases, parameters, or side conditions are involved.
+Proof. First, the Minkowski core volume bound is established by applying the Minkowski core reduction to two previously proved box-lattice volume estimates: the level-monotonicity inequality and the scaling inequality. The proof then applies the auxiliary upper-bound criterion for Minkowski’s second theorem to three inputs: this Minkowski core volume bound, the existence of vectors realizing the successive minima, and the existence of an adapted lattice basis. The compactness, convexity, symmetry, and interior-point hypotheses are the geometric hypotheses under which the criterion is applied. The Borel structure makes the compact set $K$ measurable for the Haar measure, while the finite-dimensional real structure defines the dimension $d$ and the real spans occurring in the successive minima. The additive Haar measure and the discrete full $\mathbb Z$-lattice $L$ provide the measure and covolume data appearing in the inequality. Applying the criterion yields the displayed bound.

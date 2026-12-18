@@ -1,84 +1,41 @@
 ---
 module: "src/Lemmata/GeneralBFactSecondTail/Imports.lean"
-declarations: ["Bl.general_b_fact_second''''''.goal1"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "370666fbd17b873f295d4229e90797ec776b7db25d5802f881b02f9a60f784fb", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module uses two universes, $u_1$ and $u_2$, and works inside the namespace `Bl.general_b_fact_second''''''`. It introduces no global variables or notation. The only declaration is a theorem, so there is no noncomputable definition to record.
+The sole result is a clearing-denominators theorem for the \(K\)-linear span of an integral submodule. Let \(K\) be a number field and let \(O\) be its ring of integers. If \(V\) carries compatible \(O\)-module and \(K\)-vector-space structures, then every element of the \(K\)-linear span of an \(O\)-submodule \(A\subseteq V\) can be returned to \(A\) by multiplying it by a single nonzero element of \(O\). The proof is an induction on the \(K\)-linear span: addition multiplies the two clearing denominators, while scalar multiplication clears the denominator of the scalar using that \(K\) is the fraction field of \(O\).
 
-The ambient data are:
+Throughout, \(\iota:O\to K\) denotes the inclusion. The compatibility of the \(O\)-module and \(K\)-vector-space structures on \(V\) means that for \(a\in O\), \(\lambda\in K\), and \(v\in V\),
+\[
+a\cdot(\lambda\cdot v)=(\iota(a)\lambda)\cdot v.
+\]
+In particular, the \(O\)-action is the restriction of the \(K\)-action along \(\iota\).
 
-- a type $K : \mathrm{Type}\,u_1$ with a field structure and a number-field structure;
-- its ring of integers $\mathcal O_K = \operatorname{NumberField.RingOfIntegers} K$, also living in $\mathrm{Type}\,u_1$;
-- a type $V : \mathrm{Type}\,u_2$ with an additive commutative group structure;
-- a $K$-module structure on $V$;
-- an $\mathcal O_K$-module structure on $V$;
-- a scalar tower compatibility between the $\mathcal O_K$-action and the $K$-action on $V$.
+<!-- lean: Bl.general_b_fact_second''''''.goal1 -->
+**Theorem 1 (Clearing denominators for the integral span).** Let \(K\) be a number field, let \(O\) be its ring of integers, and let \(V\) be an abelian group equipped with a \(K\)-vector-space structure and a compatible \(O\)-module structure. Let \(A\subseteq V\) be an \(O\)-submodule, and let \(x\in V\) lie in the \(K\)-linear span of \(A\). Then there exists a nonzero \(\delta\in O\) such that \(\delta\cdot x\in A\).
 
-No type is restricted to $\mathrm{Type}$; both $K$ and $V$ are universe-polymorphic. In the theorem, $K$, $V$, and all typeclass arguments are implicit, while the submodule $A$ and the vector $x$ are explicit.
+*Proof.* Induct on the construction of \(x\) in the \(K\)-linear span of \(A\).
 
-## D1. `Bl.general_b_fact_second''''''.goal1`
+If \(x\in A\), take \(\delta=1\). If \(x=0\), again take \(\delta=1\), since \(0\in A\).
 
-For every universe-polymorphic field and number field $K$, every additive commutative group $V$ carrying compatible module structures over $K$ and over the ring of integers $\mathcal O_K$, every $\mathcal O_K$-submodule $A$ of $V$, and every $x \in V$, the theorem states:
+For the addition step, suppose \(x=y+z\), where \(y\) and \(z\) lie in the \(K\)-linear span of \(A\). By induction, there are nonzero \(\delta_y,\delta_z\in O\) with \(\delta_y\cdot y\in A\) and \(\delta_z\cdot z\in A\). Let \(\delta=\delta_y\delta_z\). Since \(O\) is an integral domain, \(\delta\neq 0\). Because \(A\) is an \(O\)-submodule, both \(\delta_z\cdot(\delta_y\cdot y)\) and \(\delta_y\cdot(\delta_z\cdot z)\) belong to \(A\). By the module axioms and commutativity of \(O\),
+\[
+\delta\cdot(y+z)
+=\delta_z\cdot(\delta_y\cdot y)+\delta_y\cdot(\delta_z\cdot z),
+\]
+so \(\delta\cdot x\in A\).
 
-If $x$ belongs to the $K$-linear span of the underlying set of $A$, then there exists a nonzero element $d \in \mathcal O_K$ such that
-
-$$
-d \bullet x \in A,
-$$
-
-where $\bullet$ denotes the given $\mathcal O_K$-module action on $V$.
-
-Precisely, the conclusion is
-
-$$
-\exists d : \mathcal O_K,\quad d \neq 0 \ \wedge\ d \bullet x \in A.
-$$
-
-The hypothesis is that
-
-$$
-x \in \operatorname{span}_K(A),
-$$
-
-where $A$ is viewed as a subset of $V$ and the span is taken over the field $K$, not over $\mathcal O_K$.
-
-The proof proceeds by induction on the membership $x \in \operatorname{span}_K(A)$, using `Submodule.span_induction`.
-
-- In the generator case, $x \in A$. The witness $d=1$ is nonzero, and $1 \bullet x = x \in A$.
-- In the zero case, $x=0$. Again $d=1$ works, since $1 \bullet 0 = 0 \in A$.
-- In the addition case, suppose $y,z \in \operatorname{span}_K(A)$ have witnesses $d_1,d_2$, respectively, so $d_1 \bullet y \in A$ and $d_2 \bullet z \in A$. The proof chooses $d_1 d_2$, which is nonzero because $\mathcal O_K$ has no zero divisors. It rewrites
-  
-
-$$
-(d_1d_2)\bullet y = d_2\bullet(d_1\bullet y),
-  \qquad
-  (d_1d_2)\bullet z = d_1\bullet(d_2\bullet z),
-$$
-
-  using associativity of scalar multiplication and commutativity of multiplication in $\mathcal O_K$. Therefore
-  
-
-$$
-(d_1d_2)\bullet(y+z)
-  =
-  d_2\bullet(d_1\bullet y) + d_1\bullet(d_2\bullet z),
-$$
-
-  and both summands lie in $A$ because $A$ is closed under $\mathcal O_K$-scalar multiplication and addition.
-- In the scalar case, suppose $y \in \operatorname{span}_K(A)$ has witness $d$, so $d\bullet y \in A$, and let $c \in K$. Using that $K$ is the localization of $\mathcal O_K$ at its nonzero divisors, the proof writes $c$ as a fraction $n/m$, where $n \in \mathcal O_K$ and $m$ is a nonzero element of $\mathcal O_K$. The witness chosen is $m d$, which is nonzero. The key equality is
-  
-
-$$
-(m d)\bullet(c\bullet y) = n\bullet(d\bullet y).
-$$
-
-  It is obtained by rewriting the $\mathcal O_K$-action through the compatible $K$-action, using the relation expressing $c$ in terms of $n$ and $m$. Since $d\bullet y \in A$, closure of $A$ under the $\mathcal O_K$-action gives $n\bullet(d\bullet y)\in A$, so $m d$ is the required nonzero scalar.
+For the scalar step, suppose \(x=c\cdot y\) with \(c\in K\) and \(y\) in the \(K\)-linear span of \(A\). By induction, there is a nonzero \(\delta_y\in O\) with \(\delta_y\cdot y\in A\). Since \(K\) is the fraction field of \(O\), write \(c=n/m\) with \(n\in O\) and nonzero \(m\in O\), equivalently \(\iota(m)c=\iota(n)\). Let \(\delta=m\delta_y\). Since \(O\) is an integral domain and both \(m\) and \(\delta_y\) are nonzero, \(\delta\neq 0\). Using the compatibility of the \(O\)-module and \(K\)-vector-space structures and the commutativity of \(O\),
+\[
+\delta\cdot(c\cdot y)
+=n\cdot(\delta_y\cdot y).
+\]
+The right-hand side lies in \(A\) because \(A\) is an \(O\)-submodule and \(\delta_y\cdot y\in A\). Hence \(\delta\cdot x\in A\). This completes the induction. \(\square\)

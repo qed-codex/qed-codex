@@ -1,388 +1,243 @@
 ---
 module: "src/ReciprocityTheory/GaloisValuations/ContinuousConstSMulQuotient.lean"
-declarations: ["ReciprocityTheory.Gal.H1ur", "ReciprocityTheory.Gal.continuous_mkQ"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "1f64162f8ccd0e2ef03322d9378131f9d5473f40f4a76f7892659e2fbb4c81a7", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 20, "undecided": 10, "verified": 2, "wrong": 8}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `ReciprocityTheory.Gal` and is a `noncomputable section`; all definitions below are noncomputable. All type variables are universe-polymorphic; none is forced to lie in `Type` rather than in an arbitrary universe.
+The central construction of this module is a family of continuous group-cohomology cup products in bidegrees $(1,1)$, $(0,2)$, and $(2,0)$, obtained from a continuous equivariant bilinear pairing of representations. The main point is that the naive formulas on continuous cocycles are continuous 2-cocycles and that they descend to cohomology because cup products with coboundaries become 2-coboundaries. The module then applies the same cohomological language to define local condition families, Selmer submodules, Sha-type local-vanishing submodules, restriction kernels for a subgroup, and Greenberg Selmer submodules attached to a stable submodule of a coefficient module.
 
-The ambient variables are:
+Throughout, $R$ is a commutative ring. Let $G$ be a group equipped with a topology, and let $M$ be a topological $R$-module: an additive abelian group with an $R$-module structure, a topology for which addition is continuous, and continuous multiplication by each constant scalar. A representation $\rho:G\to \operatorname{Aut}_R(M)$ is a homomorphism into the $R$-linear automorphisms of $M$. We say that $\rho$ has continuous action if the map $G\times M\to M$, $(g,m)\mapsto \rho(g)m$, is continuous.
 
-- $R$, a commutative ring.
-- $G$, a group with a topology.
-- $M$, an abelian group with an $R$-module structure, a topology making it a topological additive group, and continuous constant scalar multiplication by $R$.
-- $\rho : \operatorname{Representation}_R(G,M)$, the representation used in most statements.
-
-We use the reference declarations `Z1`, `Z2`, `H0`, `H1`, `H2`, `resH1`, `resH2`, `mapH1`, etc., without restating them.
-
-For D1–D9, the Cup section additionally fixes:
-
-- $M'$, an abelian group with the same type of structure as $M$ over $R$, and a representation $\rho' : \operatorname{Representation}_R(G,M')$.
-- $P$, an abelian group with the same type of structure as $M$ over $R$, and a representation $\rho_P : \operatorname{Representation}_R(G,P)$.
-- An $R$-bilinear map $b : M \to_R M' \to_R P$, together with
-  - $h_b$: continuity of the map $(x,y) \mapsto b(x)(y)$;
-  - $h_{be}$: equivariance $b(\rho_g x)(\rho'_g y)=\rho_{P,g}(b(x)(y))$ for all $g,x,y$.
-- For D1–D3 only, $h_{\rho'} : \operatorname{ContAction}(\rho')$, meaning that the action map of $\rho'$ is continuous.
-
-For D10–D14, the Local section fixes an index type $I$, a family of topological groups $D_i$, and continuous homomorphisms $\phi_i : D_i \to G$.
-
-For D15–D20, the Inertia section fixes a topological group $D$, a representation $\rho_D : \operatorname{Representation}_R(D,M)$, a subgroup $J \le D$, a submodule $M_+ \le M$, and the stability hypothesis $h_{M_+} : \forall g,\ M_+ \le M_+.\mathrm{comap}(\rho_{D,g})$.
-
----
-
-## D1. `ReciprocityTheory.Gal.cupCocycleZ1Z1`
-
-Over the ambient variables, the explicit parameters are $\rho,\rho',\rho_P,b,h_b,h_{be},h_{\rho'}$. The types $R,G,M,M',P$ and all typeclass assumptions are implicit.
-
-The declaration defines an $R$-bilinear map
-
+For a representation $\rho$ on $M$, the continuous cochain groups used here are as follows. The continuous 1-cocycles are
 $$
-Z^1(\rho) \longrightarrow \operatorname{Lin}_R\bigl(Z^1(\rho'),\, Z^2(\rho_P)\bigr).
+Z^1(\rho)=\left\{z:G\to M\ \middle|\ z\text{ continuous and }z(gh)=z(g)+\rho(g)z(h)\ \forall g,h\in G\right\}.
+$$
+The continuous 2-cocycles are
+$$
+Z^2(\rho)=\left\{z:G\times G\to M\ \middle|\ z\text{ continuous and }\rho(g)z(h,k)-z(gh,k)+z(g,hk)-z(g,h)=0\ \forall g,h,k\in G\right\}.
+$$
+The degree-zero cohomology is the invariant submodule
+$$
+H^0(\rho)=M^\rho=\{m\in M:\rho(g)m=m\ \forall g\in G\}.
+$$
+The coboundary maps are
+$$
+d^0_\rho(a)(g)=\rho(g)a-a,
+\qquad
+d^1_\rho(c)(g,h)=\rho(g)c(h)-c(gh)+c(g),
+$$
+where $a\in M$ and $c:G\to M$ is continuous. Put $B^1(\rho)=d^0_\rho(M)$ and $B^2(\rho)=d^1_\rho(C(G,M))$, where $C(G,M)$ denotes the continuous maps $G\to M$. The cohomology modules are
+$$
+H^1(\rho)=Z^1(\rho)/(B^1(\rho)\cap Z^1(\rho)),
+\qquad
+H^2(\rho)=Z^2(\rho)/(B^2(\rho)\cap Z^2(\rho)).
+$$
+For a continuous homomorphism $\phi:H\to G$, restriction of cocycles by $\phi$ induces linear maps
+$$
+\operatorname{res}^1_{\rho,\phi}:H^1(\rho)\to H^1(\rho\circ\phi),
+\qquad
+\operatorname{res}^2_{\rho,\phi}:H^2(\rho)\to H^2(\rho\circ\phi),
+$$
+where $(\rho\circ\phi)(h)=\rho(\phi(h))$.
+
+Let $M'$ and $P$ be further topological $R$-modules, with representations $\rho'$ on $M'$ and $\rho_P$ on $P$. Let $b:M\times M'\to P$ be an $R$-bilinear pairing, regarded as a linear map $M\to \operatorname{Lin}_R(M',P)$. Assume the associated map $M\times M'\to P$ is continuous, and assume the equivariance identity
+$$
+b(\rho(g)x,\rho'(g)y)=\rho_P(g)b(x,y)
+$$
+for all $g\in G$, $x\in M$, and $y\in M'$.
+
+<!-- lean: ReciprocityTheory.Gal.cupCocycleZ1Z1 -->
+**Definition (First cup product on cocycles).** Assume $\rho'$ has continuous action. For $x\in Z^1(\rho)$ and $y\in Z^1(\rho')$, define a 2-cochain $x\smile y:G\times G\to P$ by
+$$
+(x\smile y)(g,h)=b\bigl(x(g),\rho'(g)y(h)\bigr).
+$$
+Then $x\smile y$ is a continuous 2-cocycle for $\rho_P$. The construction is $R$-linear in $x$ and in $y$, hence gives a linear map
+$$
+Z^1(\rho)\to \operatorname{Lin}_R\bigl(Z^1(\rho'),Z^2(\rho_P)\bigr).
+$$
+Continuity follows from continuity of $x$, $y$, $b$, and the continuous action of $\rho'$. The 2-cocycle identity follows from the 1-cocycle identities for $x$ and $y$, the additivity of $b$, and the equivariance identity for $b$.
+
+<!-- lean: ReciprocityTheory.Gal.cupCocycleZ1Z1_apply -->
+**Theorem (Value of the first cup product on cocycles).** Under the hypotheses of the preceding definition, for $x\in Z^1(\rho)$, $y\in Z^1(\rho')$, and $g,h\in G$, one has
+$$
+(x\smile y)(g,h)=b\bigl(x(g),\rho'(g)y(h)\bigr).
 $$
 
-For $x \in Z^1(\rho)$ and $y \in Z^1(\rho')$, the image is the element of $Z^2(\rho_P)$ whose underlying $2$-cochain is
-
+<!-- lean: ReciprocityTheory.Gal.cupProductH1H1 -->
+**Definition (Cup product on first cohomology).** Assume $\rho'$ has continuous action. The cup product on cocycles descends to an $R$-bilinear map
 $$
-(g,h) \longmapsto b\bigl(x(g)\bigr)\bigl(\rho'_g(y(h))\bigr).
+H^1(\rho)\times H^1(\rho')\to H^2(\rho_P),
+$$
+equivalently a linear map
+$$
+H^1(\rho)\to \operatorname{Lin}_R\bigl(H^1(\rho'),H^2(\rho_P)\bigr).
+$$
+Indeed, if $x=d^0_\rho(a)$ is a coboundary, then $x\smile y=d^1_{\rho_P}(c)$ with $c(h)=b(a,y(h))$, which is continuous because $y$ and $b$ are continuous. If instead $y=d^0_{\rho'}(a')$ is a coboundary, then $x\smile y=d^1_{\rho_P}(c')$ with
+$$
+c'(g)=-b\bigl(x(g),\rho'(g)a'\bigr),
+$$
+whose continuity uses the continuous action of $\rho'$. Hence the pairing is well defined on both quotient cohomology modules.
+
+<!-- lean: ReciprocityTheory.Gal.cupCocycleH0Z2 -->
+**Definition (Cup product of an invariant and a 2-cocycle).** For $m\in H^0(\rho)$ and $f\in Z^2(\rho')$, define a 2-cochain $m\smile f:G\times G\to P$ by
+$$
+(m\smile f)(g,h)=b\bigl(m,f(g,h)\bigr).
+$$
+Then $m\smile f$ is a continuous 2-cocycle for $\rho_P$, and the construction is $R$-linear in $m$ and in $f$. Continuity follows from continuity of $f$ and $b$. The cocycle identity follows from that of $f$ together with the invariance of $m$ and the equivariance identity for $b$.
+
+<!-- lean: ReciprocityTheory.Gal.cupCocycleH0Z2_apply -->
+**Theorem (Value of the invariant-2-cocycle cup product).** For $m\in H^0(\rho)$, $f\in Z^2(\rho')$, and $(g,h)\in G\times G$,
+$$
+(m\smile f)(g,h)=b\bigl(m,f(g,h)\bigr).
 $$
 
-Continuity of this cochain uses $h_b$, continuity of $x$ and $y$, and $h_{\rho'}$. The $2$-cocycle identity uses the $1$-cocycle identities for $x,y$ and the equivariance $h_{be}$.
-
----
-
-## D2. `ReciprocityTheory.Gal.cupCocycleZ1Z1_apply`
-
-With the same parameters as D1, for all $h_{\rho'} : \operatorname{ContAction}(\rho')$, $x \in Z^1(\rho)$, $y \in Z^1(\rho')$, and $g,h \in G$, one has
-
+<!-- lean: ReciprocityTheory.Gal.cupProductH0H2 -->
+**Definition (Cup product from zeroth to second cohomology).** The preceding construction descends to an $R$-bilinear map
 $$
-\bigl(\operatorname{cupCocycleZ1Z1}(h_{\rho'})(x)(y)\bigr)(g,h)
+H^0(\rho)\times H^2(\rho')\to H^2(\rho_P).
+$$
+If $f=d^1_{\rho'}(c)$ is a 2-coboundary, then $m\smile f=d^1_{\rho_P}(c_m)$ with $c_m(g)=b(m,c(g))$. Here continuity of $c_m$ follows from continuity of $c$ and $b$, and the coboundary identity uses the invariance of $m$ together with the equivariance of $b$. Thus the pairing is well defined on the quotient $H^2(\rho')$.
+
+<!-- lean: ReciprocityTheory.Gal.cupCocycleZ2H0 -->
+**Definition (Cup product of a 2-cocycle and an invariant).** For $f\in Z^2(\rho)$ and $n\in H^0(\rho')$, define a 2-cochain $f\smile n:G\times G\to P$ by
+$$
+(f\smile n)(g,h)=b\bigl(f(g,h),n\bigr).
+$$
+Then $f\smile n$ is a continuous 2-cocycle for $\rho_P$, and the construction is $R$-linear in $f$ and in $n$. Continuity follows from continuity of $f$ and $b$. The cocycle identity follows from that of $f$ together with the invariance of $n$ and the equivariance identity for $b$.
+
+<!-- lean: ReciprocityTheory.Gal.cupCocycleZ2H0_apply -->
+**Theorem (Value of the 2-cocycle-invariant cup product).** For $f\in Z^2(\rho)$, $n\in H^0(\rho')$, and $(g,h)\in G\times G$,
+$$
+(f\smile n)(g,h)=b\bigl(f(g,h),n\bigr).
+$$
+
+<!-- lean: ReciprocityTheory.Gal.cupProductH2H0 -->
+**Definition (Cup product from second and zeroth cohomology).** The preceding construction descends to an $R$-bilinear map
+$$
+H^2(\rho)\times H^0(\rho')\to H^2(\rho_P).
+$$
+If $f=d^1_\rho(c)$ is a 2-coboundary, then $f\smile n=d^1_{\rho_P}(c_n)$ with $c_n(g)=b(c(g),n)$. Continuity of $c_n$ follows from continuity of $c$ and $b$, and the coboundary identity uses the invariance of $n$ together with the equivariance of $b$. Thus the pairing is well defined on the quotient $H^2(\rho)$.
+
+Now let $I$ be an index set, let $\{D_i\}_{i\in I}$ be groups each equipped with a topology, and let $\phi_i:D_i\to G$ be continuous homomorphisms. Write $\rho\circ\phi_i$ for the representation of $D_i$ on $M$ given by $d\mapsto \rho(\phi_i(d))$.
+
+<!-- lean: ReciprocityTheory.Gal.LocCond -->
+**Definition (Local condition family).** A local condition family for $\rho$ along the maps $\phi_i$ is a family
+$$
+L=(L_i)_{i\in I},
+\qquad
+L_i\le H^1(\rho\circ\phi_i),
+$$
+where each $L_i$ is an $R$-submodule of the corresponding first cohomology module.
+
+<!-- lean: ReciprocityTheory.Gal.Sel -->
+**Definition (Selmer submodule).** Given a local condition family $L=(L_i)_{i\in I}$, the associated Selmer submodule is
+$$
+\operatorname{Sel}(L)
 =
-b\bigl(x(g)\bigr)\bigl(\rho'_g(y(h))\bigr).
-$$
-
-This is a `[simp]` theorem. Its proof is immediate by reflexivity, because the underlying function was defined by exactly this formula.
-
----
-
-## D3. `ReciprocityTheory.Gal.cupProductH1H1`
-
-With the same explicit parameters $\rho,\rho',\rho_P,b,h_b,h_{be},h_{\rho'}$, this defines an $R$-bilinear map
-
-$$
-H^1(\rho) \longrightarrow \operatorname{Lin}_R\bigl(H^1(\rho'),\, H^2(\rho_P)\bigr).
-$$
-
-It is induced from D1 after quotienting the two $Z^1$-modules by their $B^1$-submodules. On representatives, if $x \in Z^1(\rho)$ and $y \in Z^1(\rho')$, then
-
-$$
-[x]\smile [y]
+\left\{x\in H^1(\rho):\operatorname{res}^1_{\rho,\phi_i}(x)\in L_i\ \text{for every }i\in I\right\}
 =
-\bigl[(g,h)\mapsto b(x(g))(\rho'_g(y(h)))\bigr]
-\in H^2(\rho_P).
+\bigcap_{i\in I}\left(\operatorname{res}^1_{\rho,\phi_i}\right)^{-1}(L_i).
+$$
+It is an $R$-submodule of $H^1(\rho)$.
+
+<!-- lean: ReciprocityTheory.Gal.mem_Sel -->
+**Theorem (Membership in the Selmer submodule).** For $x\in H^1(\rho)$ and a local condition family $L=(L_i)_{i\in I}$,
+$$
+x\in \operatorname{Sel}(L)
+\quad\Longleftrightarrow\quad
+\operatorname{res}^1_{\rho,\phi_i}(x)\in L_i
+\ \text{for every }i\in I.
 $$
 
-The quotienting is well-defined in the first variable: if $x(g)=\rho_g(m)-m$ is a coboundary, then the resulting $2$-cocycle is the coboundary of
-
+<!-- lean: ReciprocityTheory.Gal.Sha1 -->
+**Definition (First Sha submodule).** The first local-vanishing submodule is
 $$
-h \longmapsto b(m)(y(h)).
-$$
-
-It is well-defined in the second variable: if $y(h)=\rho'_h(m)-m$, then the resulting $2$-cocycle is the coboundary of
-
-$$
-g \longmapsto -\,b(x(g))(\rho'_g(m)).
-$$
-
----
-
-## D4. `ReciprocityTheory.Gal.cupCocycleH0Z2`
-
-The explicit parameters are $\rho,\rho',\rho_P,b,h_b,h_{be}$. There is no $h_{\rho'}$ here.
-
-The declaration defines an $R$-bilinear map
-
-$$
-H^0(\rho) \longrightarrow \operatorname{Lin}_R\bigl(Z^2(\rho'),\, Z^2(\rho_P)\bigr).
-$$
-
-For $m \in H^0(\rho)$ and $f \in Z^2(\rho')$, the image is the element of $Z^2(\rho_P)$ whose underlying $2$-cochain is
-
-$$
-(g,h) \longmapsto b(m)(f(g,h)).
-$$
-
-Continuity uses $h_b$ and continuity of $f$. The $2$-cocycle identity uses the $2$-cocycle identity of $f$, the equivariance $h_{be}$, and the invariance of $m$ under $\rho$.
-
----
-
-## D5. `ReciprocityTheory.Gal.cupCocycleH0Z2_apply`
-
-With the same parameters as D4, for $m \in H^0(\rho)$, $f \in Z^2(\rho')$, and $p \in G \times G$,
-
-$$
-\bigl(\operatorname{cupCocycleH0Z2}(m)(f)\bigr)(p)
+\operatorname{Sha}^1
 =
-b(m)(f(p)).
+\bigcap_{i\in I}\ker\left(\operatorname{res}^1_{\rho,\phi_i}\right)
+\le H^1(\rho).
 $$
+Thus its elements are the first cohomology classes whose restriction along every $\phi_i$ vanishes.
 
-This is a `[simp]` theorem, proved by reflexivity.
-
----
-
-## D6. `ReciprocityTheory.Gal.cupProductH0H2`
-
-With explicit parameters $\rho,\rho',\rho_P,b,h_b,h_{be}$, this defines an $R$-bilinear map
-
+<!-- lean: ReciprocityTheory.Gal.Sha2 -->
+**Definition (Second Sha submodule).** The second local-vanishing submodule is
 $$
-H^0(\rho) \longrightarrow \operatorname{Lin}_R\bigl(H^2(\rho'),\, H^2(\rho_P)\bigr).
-$$
-
-It is induced from D4 after quotienting the second argument by $B^2$. On representatives $m \in H^0(\rho)$ and $f \in Z^2(\rho')$, the image is
-
-$$
-[m]\smile [f]
+\operatorname{Sha}^2
 =
-\bigl[(g,h)\mapsto b(m)(f(g,h))\bigr].
+\bigcap_{i\in I}\ker\left(\operatorname{res}^2_{\rho,\phi_i}\right)
+\le H^2(\rho).
 $$
+Thus its elements are the second cohomology classes whose restriction along every $\phi_i$ vanishes.
 
-It is well-defined on the second argument: if $f=d^1 c$ for a continuous $1$-cochain $c$, then the resulting $2$-cocycle is the coboundary of
+Next let $K$ be a group equipped with a topology, let $N$ be a topological $R$-module, and let $\rho_K$ be a representation of $K$ on $N$. Let $J\le K$ be a subgroup, and let $\iota_J:J\to K$ be the inclusion.
 
+<!-- lean: ReciprocityTheory.Gal.H1ur -->
+**Definition (Unramified first cohomology with respect to a subgroup).** The subgroup-$J$ unramified part of the first cohomology is
 $$
-g \longmapsto b(m)(c(g)),
-$$
-
-using the invariance of $m$.
-
----
-
-## D7. `ReciprocityTheory.Gal.cupCocycleZ2H0`
-
-With explicit parameters $\rho,\rho',\rho_P,b,h_b,h_{be}$, this defines an $R$-bilinear map
-
-$$
-Z^2(\rho) \longrightarrow \operatorname{Lin}_R\bigl(H^0(\rho'),\, Z^2(\rho_P)\bigr).
-$$
-
-For $f \in Z^2(\rho)$ and $m \in H^0(\rho')$, the image is the element of $Z^2(\rho_P)$ whose underlying $2$-cochain is
-
-$$
-(g,h) \longmapsto b(f(g,h))(m).
-$$
-
-Continuity uses $h_b$ and continuity of $f$. The $2$-cocycle identity uses the $2$-cocycle identity of $f$, the equivariance $h_{be}$, and the invariance of $m$ under $\rho'$.
-
----
-
-## D8. `ReciprocityTheory.Gal.cupCocycleZ2H0_apply`
-
-With the same parameters as D7, for $f \in Z^2(\rho)$, $m \in H^0(\rho')$, and $p \in G \times G$,
-
-$$
-\bigl(\operatorname{cupCocycleZ2H0}(f)(m)\bigr)(p)
+H^1_{\mathrm{ur}}(\rho_K,J)
 =
-b(f(p))(m).
+\ker\left(\operatorname{res}^1_{\rho_K,\iota_J}\right)
+\le H^1(\rho_K).
 $$
+It consists of the first cohomology classes whose restriction to $J$ vanishes.
 
-This is a `[simp]` theorem, proved by reflexivity.
-
----
-
-## D9. `ReciprocityTheory.Gal.cupProductH2H0`
-
-With explicit parameters $\rho,\rho',\rho_P,b,h_b,h_{be}$, this defines an $R$-bilinear map
-
+<!-- lean: ReciprocityTheory.Gal.continuous_mkQ -->
+**Theorem (Continuity of the quotient map).** Let $N_0\le N$ be an $R$-submodule. With the quotient topology on $N/N_0$, the quotient map
 $$
-H^2(\rho) \longrightarrow \operatorname{Lin}_R\bigl(H^0(\rho'),\, H^2(\rho_P)\bigr).
+q_{N_0}:N\to N/N_0
 $$
+is continuous.
 
-It is induced from D7 after quotienting the first argument by $B^2$. On representatives $f \in Z^2(\rho)$ and $m \in H^0(\rho')$, the image is
+<!-- lean: ReciprocityTheory.Gal.continuousConstSMul_quotient -->
+**Theorem (Continuous constant scalar multiplication on a quotient).** Let $S\le N$ be an $R$-submodule. If $N$ has continuous multiplication by every constant scalar, then the quotient $N/S$, with the quotient topology, also has continuous multiplication by every constant scalar.
 
+<!-- lean: ReciprocityTheory.Gal.toQuotientH1 -->
+**Definition (Induced map on first cohomology from a quotient).** Let $N_+\le N$ be an $R$-submodule stable under $\rho_K$, meaning that
 $$
-[f]\smile [m]
-=
-\bigl[(g,h)\mapsto b(f(g,h))(m)\bigr].
+\rho_K(k)(N_+)\subseteq N_+
+\qquad\text{for every }k\in K.
 $$
-
-It is well-defined on the first argument: if $f=d^1 c$ for a continuous $1$-cochain $c$, then the resulting $2$-cocycle is the coboundary of
-
+Let $\bar\rho_K$ be the quotient representation on $N/N_+$, defined by
 $$
-g \longmapsto b(c(g))(m),
+\bar\rho_K(k)(n+N_+)=\rho_K(k)n+N_+.
 $$
-
-using the invariance of $m$.
-
----
-
-## D10. `ReciprocityTheory.Gal.LocCond`
-
-Let $I$ be an index type, let $D_i$ be topological groups, and let $\phi_i : D_i \to G$ be homomorphisms. The abbreviation `LocCond` is the dependent function type
-
+The quotient map $q_+:N\to N/N_+$ is continuous and satisfies
 $$
-\prod_{i\in I} \operatorname{Submodule}_R\bigl(H^1(\rho \circ \phi_i)\bigr).
+q_+\bigl(\rho_K(k)n\bigr)=\bar\rho_K(k)q_+(n).
 $$
-
-Thus an element $L$ of `LocCond rho phi` assigns to each $i$ an $R$-submodule $L_i \subseteq H^1(\rho\circ\phi_i)$.
-
-The explicit parameters are $\rho$ and $\phi$. The index type $I$ and the family $D$ are implicit. The continuity proofs $h_\phi$ are not parameters of `LocCond` itself. `LocCond` is an abbreviation, not a submodule.
-
----
-
-## D11. `ReciprocityTheory.Gal.Sel`
-
-Given $\rho$, $\phi$, continuity proofs $h_\phi$, and $L : \operatorname{LocCond}(\rho,\phi)$, this defines the $R$-submodule
-
+Hence it induces a linear map
 $$
-\operatorname{Sel}(\rho,\phi,h_\phi,L)
-=
-\bigcap_{i\in I}
-\bigl(\operatorname{resH}^1_{\rho,\phi_i,h_{\phi_i}}\bigr)^{-1}(L_i)
-\subseteq H^1(\rho).
+q_{+,*}:H^1(\rho_K)\to H^1(\bar\rho_K),
 $$
+sending the class of a 1-cocycle $z:K\to N$ to the class of $q_+\circ z$. In words, one first applies $z$ and then the quotient map.
 
-Here $\operatorname{resH}^1_{\rho,\phi_i,h_{\phi_i}} : H^1(\rho)\to H^1(\rho\circ\phi_i)$ is the restriction map. The explicit parameters are $\rho,\phi,h_\phi,L$.
-
----
-
-## D12. `ReciprocityTheory.Gal.mem_Sel`
-
-For $L : \operatorname{LocCond}(\rho,\phi)$, $x \in H^1(\rho)$, and continuity proofs $h_\phi$, one has
-
+<!-- lean: ReciprocityTheory.Gal.greenbergSelmer -->
+**Definition (Greenberg Selmer submodule).** With the same stable submodule $N_+\le N$ and subgroup $J\le K$, the Greenberg Selmer submodule is
 $$
-x \in \operatorname{Sel}(\rho,\phi,h_\phi,L)
-\iff
-\forall i,\quad
-\operatorname{resH}^1_{\rho,\phi_i,h_{\phi_i}}(x) \in L_i.
-$$
-
-The proof is by simplification: unfold `Sel`, rewrite membership in an indexed infimum as membership in every factor, and rewrite membership in a comap as the condition that the image lies in the submodule.
-
----
-
-## D13. `ReciprocityTheory.Gal.Sha1`
-
-Given $\rho$, $\phi$, and continuity proofs $h_\phi$, this defines
-
-$$
-\operatorname{Sha}^1(\rho,\phi,h_\phi)
-=
-\bigcap_{i\in I}
-\ker\bigl(\operatorname{resH}^1_{\rho,\phi_i,h_{\phi_i}}\bigr)
-\subseteq H^1(\rho).
-$$
-
-The explicit parameters are $\rho,\phi,h_\phi$.
-
----
-
-## D14. `ReciprocityTheory.Gal.Sha2`
-
-Given $\rho$, $\phi$, and continuity proofs $h_\phi$, this defines
-
-$$
-\operatorname{Sha}^2(\rho,\phi,h_\phi)
-=
-\bigcap_{i\in I}
-\ker\bigl(\operatorname{resH}^2_{\rho,\phi_i,h_{\phi_i}}\bigr)
-\subseteq H^2(\rho).
-$$
-
-The explicit parameters are $\rho,\phi,h_\phi$.
-
----
-
-## D15. `ReciprocityTheory.Gal.H1ur`
-
-Let $D$ be a topological group, $\rho_D : \operatorname{Representation}_R(D,M)$, and $J \le D$ a subgroup. This defines
-
-$$
-H^1_{\mathrm{ur}}(\rho_D,J)
-=
-\ker\bigl(\operatorname{resH}^1_{\rho_D,J\hookrightarrow D}\bigr)
-\subseteq H^1(\rho_D),
-$$
-
-where the restriction is along the continuous inclusion $J \to D$. The explicit parameters are $\rho_D$ and $J$.
-
----
-
-## D16. `ReciprocityTheory.Gal.continuous_mkQ`
-
-For any submodule $M_+ \le M$, the quotient map
-
-$$
-M \longrightarrow M/M_+
-$$
-
-is continuous. The explicit parameter is $M_+$. The surrounding section variables $\rho_D$, $J$, and $h_{M_+}$ are not part of the statement.
-
-The proof is a tactic block using `first`: it tries the lemma `continuous_quot_mk` and, if needed, the lemma `continuous_coinduced_rng`; either one establishes continuity of the canonical quotient map.
-
----
-
-## D17. `ReciprocityTheory.Gal.continuousConstSMul_quotient`
-
-For any submodule $N \le M$, the quotient $M/N$ has continuous constant scalar multiplication by $R$. This is an instance, with explicit parameter $N$.
-
-The proof fixes $c \in R$. It uses that the quotient map $M \to M/N$ is a quotient map, via `Submodule.isQuotientMap_mkQ N`. By the universal property of quotient maps, continuity of the scalar action on $M/N$ reduces to continuity of its composite with the quotient map. That composite is the quotient map after the continuous map $x \mapsto c\cdot x$, hence is continuous by `continuous_const_smul c`.
-
----
-
-## D18. `ReciprocityTheory.Gal.toQuotientH1`
-
-Given $\rho_D$, a submodule $M_+ \le M$, and the stability hypothesis $h_{M_+}$, this defines the linear map
-
-$$
-H^1(\rho_D)
-\longrightarrow
-H^1(\rho_D.\mathrm{quotient}(M_+,h_{M_+})).
-$$
-
-It is the map induced by the quotient linear map $M \to M/M_+$ using `mapH1`. Its continuity hypothesis is D16 applied to $M_+$, and its equivariance condition is definitional. On a $1$-cocycle $x$, it sends the class of $x$ to the class of the cocycle
-
-$$
-g \longmapsto \operatorname{mkQ}_{M_+}(x(g))
-$$
-
-for the quotient representation. The explicit parameters are $\rho_D,M_+,h_{M_+}$.
-
----
-
-## D19. `ReciprocityTheory.Gal.greenbergSelmer`
-
-Given $\rho_D$, a subgroup $J \le D$, a submodule $M_+ \le M$, and $h_{M_+}$, this defines the $R$-submodule
-
-$$
-\operatorname{greenbergSelmer}
+H^1_{\mathrm{Gr}}(\rho_K,N_+,J)
 =
 \ker\left(
-\operatorname{resH}^1_{\rho_D.\mathrm{quotient}(M_+,h_{M_+}),\,J\hookrightarrow D}
+\operatorname{res}^1_{\bar\rho_K,\iota_J}
 \circ
-\operatorname{toQuotientH1}
+q_{+,*}
 \right)
-\subseteq H^1(\rho_D).
+\le H^1(\rho_K).
 $$
+Thus a class lies in this submodule exactly when its image in $H^1(\bar\rho_K)$ restricts to zero on $J$. The composition means: first apply $q_{+,*}$, then restrict along $\iota_J$.
 
-Thus it consists of those classes in $H^1(\rho_D)$ whose image in the cohomology of the quotient representation restricts to zero on the subgroup $J$. The explicit parameters are $\rho_D,J,M_+,h_{M_+}$.
-
----
-
-## D20. `ReciprocityTheory.Gal.strictGreenbergSelmer`
-
-Given $\rho_D$, a submodule $M_+ \le M$, and $h_{M_+}$, this defines
-
+<!-- lean: ReciprocityTheory.Gal.strictGreenbergSelmer -->
+**Definition (Strict Greenberg Selmer submodule).** With the same data, the strict Greenberg Selmer submodule is
 $$
-\operatorname{strictGreenbergSelmer}
+H^1_{\mathrm{Gr},\mathrm{str}}(\rho_K,N_+)
 =
-\ker\bigl(\operatorname{toQuotientH1}\bigr)
-\subseteq H^1(\rho_D).
+\ker\left(q_{+,*}\right)
+\le H^1(\rho_K).
 $$
-
-It consists of those classes in $H^1(\rho_D)$ whose image in $H^1$ of the quotient representation is zero. The explicit parameters are $\rho_D,M_+,h_{M_+}$. The subgroup $J$ is not involved.
+It consists of the first cohomology classes of $\rho_K$ whose image in $H^1(\bar\rho_K)$ is zero.

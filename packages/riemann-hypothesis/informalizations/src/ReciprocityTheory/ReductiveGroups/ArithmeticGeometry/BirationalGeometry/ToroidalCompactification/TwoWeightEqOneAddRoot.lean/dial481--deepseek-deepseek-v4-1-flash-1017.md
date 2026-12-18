@@ -1,652 +1,184 @@
 ---
 module: "src/ReciprocityTheory/ReductiveGroups/ArithmeticGeometry/BirationalGeometry/ToroidalCompactification/TwoWeightEqOneAddRoot.lean"
-declarations: ["ReciprocityTheory.ChartRestriction.G.Geo.Tor.unitOn"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "23f8f21e0b921c7b9875a67e3955b14b9740271be79ca237ec5c9418280cf38a", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 19, "undecided": 3, "verified": 1, "wrong": 15}
 ---
 
-# Setting
-
-The module is a noncomputable section in the namespace `ReciprocityTheory.ChartRestriction.G.Geo.Tor`. It works with an ambient type $E$ in `Type` (Type 0) equipped with `Field E`, `NumberField E`, and `IsCMField E`. The ring of integers is denoted $\mathcal O_E$, and the CM complex conjugation is `IsCMField.complexConj E`. The maximal real subfield is `maximalRealSubfield E`.
-
-There is also an ambient scheme variable $S$ with $S:\mathrm{Scheme}_{0}$, i.e. a scheme in `Scheme.{0}`. In the Lie-theoretic section, there is an additional ambient type $k$ in `Type` (Type 0) with `Field k`.
-
-All ordinary type parameters appearing below—such as $E,k,O,R,B,B',Q,\mathrm{La}$—are required to lie in `Type` (Type 0). Schemes are required to lie in `Scheme.{0}`. The type field `La` of `Datum` is in `Type` (Type 0), so the structure `Datum H` itself lives one universe higher. The module is noncomputable throughout.
-
-The reference declarations `Sp`, `spMap`, `PSpace`, `IsProjOver`, `IsQProjOver`, `IsNormalScheme`, `IsCompletedStrictHens`, `abLocus`, `OAct`, `IsGrpPullback`, `resG`, `secOn`, `LBIso`, `Rigidified`, `Sym`, `powOver`, `nonzeroLocus`, `RelAmple`, `translDiff`, `KTriv`, `PolAV`, `overRes`, `overResι`, `unitRes`, `WeilIs`, `IsAbelianScheme`, `TorusExtension`, `IsSemiAbelian`, `LB.linCombIso`, `LB.Gen.Maps`, `CubeMap`, `rigPull_le`, `rigPullOf`, `CubeMap.theta_le`, `CubeMap.thetaPull`, `CubeMap.rigLB`, `CubeMap.IsPullCubical`, `RigLB.IsSymmetric`, `foldr_padd_comp`, `foldr_padd_pre`, `x3`, `x4`, `eSec`, `RigLB`, `cubeLB`, `abelian₂`, `Theta`, `thK`, `thφ`, `thε`, `faceMap`, and `CubicalStr` are used as black boxes with their given meanings.
-
----
-
-## D1. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.Host` (structure)
-
-For an explicit type $E$ in `Type` (Type 0), with implicit assumptions `Field E`, `NumberField E`, and `IsCMField E`, a `Host E` is a structure with the following fields, in order.
-
-1. `d`: a natural number.
-2. `d_mod`: a proof that $d \bmod 16 = 7$.
-3. `d_prime`: a proof that $d$ is prime.
-4. `rt`: an element of $\mathcal O_E$.
-5. `rt_sq`: a proof that $\mathrm{rt}^2 = -d$ in $\mathcal O_E$.
-6. `w0`: an element of $\mathcal O_E$.
-7. `two_weight_eq_one_add_root`: a proof that $2 w_0 = 1 + \mathrm{rt}$ in $\mathcal O_E$.
-8. `bar`: a ring automorphism of $\mathcal O_E$.
-9. `bar_eq`: for every $a\in\mathcal O_E$, after coercing $\mathrm{bar}(a)$ to $E$, one has
-   
-
-$$
-\mathrm{bar}(a) = \mathrm{complexConj}_E(a).
-$$
-
-10. `unram`: a proof that the algebra $\mathcal O_{\mathrm{maximalRealSubfield}(E)}\to\mathcal O_E$ is unramified.
-11. `rt0`: a complex number.
-12. `sqrt_neg_disc_sq`: a proof that $\mathrm{rt}_0^2 = -d$ in $\mathbb C$.
-
----
-
-## D2. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.Datum` (structure)
-
-For an explicit `H : Host E`, a `Datum H` is a structure with the following fields, in order.
-
-1. `La`: a type in `Type` (Type 0).
-2. `acg`: an instance giving `AddCommGroup La`.
-3. `mod`: an instance giving `Module (𝓞 E) La`.
-4. `fin`: a proof that `La` is finite as a module over $\mathcal O_E$.
-5. `proj`: a proof that `La` is projective as a module over $\mathcal O_E$.
-6. `EF`: a $\mathbb Z$-bilinear form on `La`.
-7. `alt`: for every $x\in\mathrm{La}$, $EF(x,x)=0$.
-8. `unimod`: the induced $\mathbb Z$-linear map from `La` to its $\mathbb Z$-linear dual is bijective.
-9. `adj`: for every $a\in\mathcal O_E$ and all $x,y\in\mathrm{La}$,
-   
-
-$$
-EF(a\cdot x,y)=EF(x,\mathrm{bar}(a)\cdot y).
-$$
-
-10. `p`: a natural number.
-11. `q`: a natural number.
-12. `rank`: the $\mathcal O_E$-rank of `La` equals $p+q$.
-13. `dom`: there exists an $\mathbb R$-linear endomorphism $J$ of $\mathbb R\otimes_{\mathbb Z}\mathrm{La}$ such that:
-    - $J(Jx)=-x$ for all $x$;
-    - $EF_{\mathbb R}(Jx,Jy)=EF_{\mathbb R}(x,y)$ for all $x,y$, where $EF_{\mathbb R}$ is the real base change of $EF$;
-    - for every nonzero $x$, $0<EF_{\mathbb R}(Jx,x)$;
-    - for every $a\in\mathcal O_E$, every $\mathbb R$-linear $A$ on $\mathbb R\otimes_{\mathbb Z}\mathrm{La}$ satisfying $A(1\otimes x)=1\otimes(a\cdot x)$ for all $x\in\mathrm{La}$, and every complex number $z$ satisfying
-      
-
-$$
-z=\sum_{\substack{\tau:E\to\mathbb C\\ \tau(\mathrm{rt})=\mathrm{rt}_0}}
-      \bigl(p\,\tau(a)+q\,\overline{\tau(a)}\bigr),
-$$
-
-      one has
-      
-
-$$
-J\circ A=A\circ J,\qquad
-      \operatorname{tr}(A)=2\operatorname{Re}(z),\qquad
-      \operatorname{tr}(J\circ A)=-2\operatorname{Im}(z).
-$$
-
-      Here $p,q$ are viewed in $\mathbb C$, and the sum runs over all ring homomorphisms $\tau:E\to\mathbb C$ with $\tau(\mathrm{rt})=\mathrm{rt}_0$.
-
-The fields `acg` and `mod` are registered as instances.
-
----
-
-## D3. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.Level` (structure)
-
-For an explicit `H : Host E`, a `Level H` is a structure with the following fields, in order.
-
-1. `M`: a natural number.
-2. `three_le`: a proof that $3\le M$.
-3. `odd`: a proof that $M$ is odd.
-4. `Mb`: an ideal of $\mathcal O_E$.
-5. `fromK`: a proof that `Mb` equals the ideal generated by the set of elements $a\in\mathcal O_E$ such that $a\in\mathrm{Mb}$ and $a$ lies in the $\mathbb Z$-subalgebra of $\mathcal O_E$ generated by $H.w_0$.
-6. `prod`: a proof that
-   
-
-$$
-\mathrm{Mb}\cdot \mathrm{bar}(\mathrm{Mb})
-   =
-   \operatorname{span}\{(M: \mathcal O_E)\},
-$$
-
-   where $\mathrm{bar}(\mathrm{Mb})$ is the image ideal of `Mb` under the ring automorphism `H.bar`.
-7. `coprime`: a proof that
-   
-
-$$
-\mathrm{Mb}\sqcup \mathrm{bar}(\mathrm{Mb})=\top.
-$$
-
-8. `A`: a natural number.
-9. `A_pos`: a proof that $0<A$.
-
----
-
-## D4. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.Level.M'` (def)
-
-For implicit `H : Host E` and an explicit level $l:\mathrm{Level}(H)$, define
-
-$$
-l.M' = \operatorname{lcm}(l.M,l.A),
-$$
-
-the least common multiple of the natural numbers $l.M$ and $l.A$.
-
----
-
-## D5. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.Level.Dvd` (def)
-
-For implicit `H : Host E` and explicit levels $l,l_2:\mathrm{Level}(H)$, the proposition
-
-$$
-l \mid l_2
-$$
-
-is defined to mean the conjunction of the following three conditions:
-
-1. $l.M$ divides $l_2.M$ in $\mathbb N$;
-2. the ideal $l_2.\mathrm{Mb}$ is contained in the ideal $l.\mathrm{Mb}$;
-3. $l.A$ divides $l_2.A$ in $\mathbb N$.
-
----
-
-## D6. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.Level.GoodAt` (def)
-
-For implicit `H : Host E`, an explicit level $l:\mathrm{Level}(H)$, and an explicit natural number $p$, the proposition $l.\mathrm{GoodAt}(p)$ is defined as
-
-$$
-3\le \frac{l.M}{p^{v_p(l.M)}},
-$$
-
-where $v_p(l.M)$ is the exponent of $p$ in the prime factorization of $l.M$. There is no assumption that $p$ is prime.
-
----
-
-## D7. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.SAB` (structure)
-
-For an explicit `H : Host E` and an explicit scheme $S:\mathrm{Scheme}_{0}$, a `SAB H S` is a structure with the following fields, in order.
-
-1. `G`: an object of the slice category `Over S`.
-2. `grp`: an instance giving `GrpObj G`.
-3. `comm`: an instance giving `IsCommMonObj G`.
-4. `semi`: a proof of `IsSemiAbelian G`.
-5. `act`: an object `OAct (𝓞 E) G`, i.e. an action of $\mathcal O_E$ on the group object $G$ by group-scheme endomorphisms.
-6. `PP`: a rigidified line bundle `RigLB G` on $G$.
-7. `cub`: a cubical structure `CubicalStr G PP`.
-8. `sym`: a proof that `PP` satisfies `RigLB.IsSymmetric`.
-9. `adj`: for every $a\in\mathcal O_E$, an `LBIso` between the two line bundles obtained by applying `cubeLB` to $G$ with the following two pairs of morphisms:
-   - first pair: $(\mathrm{fst}_{G,G}\circ \mathrm{act}(a),\ \mathrm{snd}_{G,G})$;
-   - second pair: $(\mathrm{fst}_{G,G},\ \mathrm{snd}_{G,G}\circ \mathrm{act}(\mathrm{bar}(a)))$,
-   both applied to `PP.L`.
-10. `prim`: an `LBIso` between `PP.L` and the line bundle obtained by applying `cubeLB` to $G$ with the pair of morphisms $(\mathrm{id}_G,\ \mathrm{act}(H.w_0))$ and line bundle `PP.L`.
-
-The fields `grp` and `comm` are registered as instances.
-
----
-
-## D8. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.SABMap` (structure)
-
-For implicit `H : Host E`, implicit `S' : Scheme.{0}`, the ambient implicit $S:\mathrm{Scheme}_{0}$, and explicit objects
-
-$$
-t':\mathrm{SAB}(H,S'),\qquad t:\mathrm{SAB}(H,S),\qquad f:S'\to S,
-$$
-
-a `SABMap t' t f` is a structure with the following fields, in order.
-
-1. `cm`: a `CubeMap t'.G t.G`.
-2. `cart`: a proof of `IsGrpPullback t'.G t.G f cm.F`; thus the underlying morphism `cm.F` is a group pullback along $f$.
-3. `base`: a proof that `cm.e = f`, after identifying the unit object over $S'$ with $S'$ and the unit object over $S$ with $S$.
-4. `act`: for every $a\in\mathcal O_E$,
-   
-
-$$
-(t'.\mathrm{act}.\mathrm{act}(a))_{\mathrm{left}}\circ cm.F
-   =
-   cm.F\circ (t.\mathrm{act}.\mathrm{act}(a))_{\mathrm{left}}.
-$$
-
-   In other words, `cm.F` is equivariant for the two $\mathcal O_E$-actions.
-5. `lin`: a proof of `cm.IsPullCubical t'.cub t.cub`.
-
----
-
-## D9. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.SABMap.φ` (abbrev)
-
-For implicit `H`, implicit `S'`, implicit $S$, implicit $t'$, implicit $t$, implicit $f$, and an explicit map $m:\mathrm{SABMap}(t',t,f)$, the abbreviation
-
-$$
-m.\varphi
-$$
-
-is the underlying scheme morphism
-
-$$
-m.cm.F : t'.G_{\mathrm{left}}\to t.G_{\mathrm{left}}.
-$$
-
----
-
-## D10. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.unitOn` (def)
-
-For an implicit type $R$ in `Type` (Type 0) with `CommRing R`, and an explicit unit $u:R^\times$, the definition `unitOn u` produces a unit of the global sections
-
-$$
-\Gamma(\operatorname{Spec}R,\top)^\times.
-$$
-
-It is obtained by transporting $u$ along the canonical ring isomorphism between $R$ and $\Gamma(\operatorname{Spec}R,\top)$, in the direction $R\to\Gamma(\operatorname{Spec}R,\top)$ (via the inverse of `Scheme.ΓSpecIso`).
-
----
-
-## D11. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.epsPt` (abbrev)
-
-In the Lie section, for an implicit field $k$ in `Type` (Type 0), ambient implicit $S$, and an explicit morphism $t:\operatorname{Sp}k\to S$, the abbreviation `epsPt t` is the object of `Over S` whose underlying scheme is
-
-$$
-\operatorname{Sp}(k[\varepsilon]/(\varepsilon^2)),
-$$
-
-the spectrum of the dual numbers over $k$, and whose structure morphism to $S$ is the composition
-
-$$
-\operatorname{Sp}(k[\varepsilon]/(\varepsilon^2))
-\longrightarrow \operatorname{Sp}k
-\longrightarrow S,
-$$
-
-where the first map is induced by the algebra map $k\to k[\varepsilon]/(\varepsilon^2)$.
-
----
-
-## D12. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.epsScale` (def)
-
-For an implicit field $k$ in `Type` (Type 0) and an explicit element $c\in k$, the definition `epsScale c` is the ring endomorphism of the dual numbers $k[\varepsilon]/(\varepsilon^2)$ induced by the $k$-linear map $c\cdot \mathrm{id}$ on the square-zero component. Concretely, on $a+b\varepsilon$ it sends
-
-$$
-a+b\varepsilon\longmapsto a+c\,b\,\varepsilon.
-$$
-
----
-
-## D13. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.IsLieEigen` (def)
-
-For implicit types and structures
-
-$$
-O \text{ with } \mathtt{CommRing},\qquad
-G:\mathrm{Over}\,S \text{ with } \mathtt{GrpObj},
-$$
-
-implicit field $k$, implicit scheme $S$, and explicit data
-
-$$
-\mathrm{act}:\mathrm{OAct}(O,G),\quad
-t:\operatorname{Sp}k\to S,\quad
-\tau:O\to k,\quad
-v:\mathrm{epsPt}(t)\to G,
-$$
-
-the proposition `IsLieEigen act t τ v` says the following two conditions hold.
-
-1. After reducing $v$ modulo $\varepsilon$, i.e. precomposing its underlying morphism with the map
-   
-
-$$
-\operatorname{Sp}k\longrightarrow \operatorname{Sp}(k[\varepsilon]/(\varepsilon^2))
-$$
-
-   induced by the projection $k[\varepsilon]/(\varepsilon^2)\to k$, one obtains the identity element of the group
-   
-
-$$
-\operatorname{Hom}_{\mathrm{Over}\,S}(\mathrm{Over.mk}(t),G).
-$$
-
-2. For every $a\in O$, composing $v$ with the action $\mathrm{act}(a)$ on the target equals precomposing $v$ with the map on spectra induced by `epsScale (τ a)`. Equivalently,
-   
-
-$$
-\mathrm{act}(a)\circ v
-   =
-   v\circ \operatorname{Spec}(\mathrm{epsScale}(\tau(a))).
-$$
-
----
-
-## D14. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.LieMult` (def)
-
-For implicit $O$ with `CommRing O`, implicit $G:\mathrm{Over}\,S$ with `GrpObj G`, implicit field $k$, implicit scheme $S$, and explicit data
-
-$$
-\mathrm{act}:\mathrm{OAct}(O,G),\quad
-t:\operatorname{Sp}k\to S,\quad
-\tau:O\to k,\quad
-n:\mathbb N,
-$$
-
-the proposition `LieMult act t τ n` says that there exists a family
-
-$$
-v:\mathrm{Fin}(n)\to \operatorname{Hom}_{\mathrm{Over}\,S}(\mathrm{epsPt}(t),G)
-$$
-
-such that:
-
-1. every $v_i$ satisfies `IsLieEigen act t τ (v i)`;
-2. for every $w:\mathrm{epsPt}(t)\to G$ satisfying `IsLieEigen act t τ w`, there is a unique coefficient vector
-   
-
-$$
-c:\mathrm{Fin}(n)\to k
-$$
-
-   for which there exists a family
-   
-
-$$
-u:\mathrm{Fin}(n)\to \operatorname{Hom}_{\mathrm{Over}\,S}(\mathrm{epsPt}(t),G)
-$$
-
-   such that for every $i$,
-   
-
-$$
-(u_i)_{\mathrm{left}}
-   =
-   \operatorname{Spec}(\mathrm{epsScale}(c_i))\circ (v_i)_{\mathrm{left}},
-$$
-
-   and such that $w$ equals the product in the group $\operatorname{Hom}_{\mathrm{Over}\,S}(\mathrm{epsPt}(t),G)$ of the list $u_0,u_1,\dots,u_{n-1}$.
-
-Thus $n$ is the dimension of the $\tau$-eigenspace, with $v$ a basis in the sense of unique coefficients.
-
----
-
-## D15. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.DetCond` (def)
-
-For implicit `H : Host E`, an explicit datum $D:\mathrm{Datum}(H)$, an implicit group object $G:\mathrm{Over}\,S$ with `GrpObj G`, an explicit action
-
-$$
-\mathrm{act}:\mathrm{OAct}(\mathcal O_E,G),
-$$
-
-an explicit morphism $t:\operatorname{Sp}k\to S$, and an explicit element $\rho\in k$, the proposition `DetCond D act t ρ` says:
-for every ring homomorphism
-
-$$
-\tau:\mathcal O_E\to k,
-$$
-
-one has both implications
-
-$$
-\tau(H.\mathrm{rt})=\rho \implies \mathrm{LieMult}(\mathrm{act},t,\tau,D.p),
-$$
-
-and
-
-$$
-\tau(H.\mathrm{rt})\ne \rho \implies \mathrm{LieMult}(\mathrm{act},t,\tau,D.q).
-$$
-
-Thus the $\tau$-eigenspace has dimension $D.p$ exactly when $\tau(H.\mathrm{rt})=\rho$, and dimension $D.q$ otherwise.
-
----
-
-## D16. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.Base` (structure)
-
-For implicit `H : Host E`, an explicit level $l:\mathrm{Level}(H)$, an explicit type $B$ in `Type` (Type 0) with `CommRing B`, a `Base l B` is a structure with the following fields, in order.
-
-1. `unit`: for every natural number $n>0$, the image of $n$ in $B$ is a unit.
-2. `ρ`: an element of $B$.
-3. `ρ_sq`: a proof that
-   
-
-$$
-\rho^2=-(H.d)
-$$
-
-   in $B$, where $H.d$ is cast to $B$.
-4. `ζ`: an element of $B$.
-5. `ζ_prim`: a proof that $\zeta$ is a primitive $l.A$-th root of unity in $B$.
-
----
-
-## D17. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.TateIso` (structure)
-
-For implicit `H : Host E`, explicit datum $D:\mathrm{Datum}(H)$, explicit type $k$ in `Type` (Type 0) with `Field k`, explicit type $Q$ in `Type` (Type 0) with `Group Q`, explicit function
-
-$$
-\mathrm{act}:\mathcal O_E\to Q\to Q,
-$$
-
-and explicit predicate
-
-$$
-e:\mathbb N\to Q\to Q\to k^\times\to \mathrm{Prop},
-$$
-
-a `TateIso D k Q act e` is a structure with the following fields, in order.
-
-1. `ζ`: a sequence $\mathbb N\to k^\times$.
-2. `ζ_prim`: for every $n>0$, $\zeta_n$ is a primitive $n$-th root of unity in $k$.
-3. `ζ_pow`: for all $n,m>0$,
-   
-
-$$
-\zeta_{nm}^{\,m}=\zeta_n.
-$$
-
-4. `ev`: a function $\mathbb N\to \mathrm{La}\to Q$.
-5. `add`: for every $n$ and $a,b\in\mathrm{La}$,
-   
-
-$$
-ev_n(a+b)=ev_n(a)\,ev_n(b).
-$$
-
-6. `lin`: for every $n$, $c\in\mathcal O_E$, and $a\in\mathrm{La}$,
-   
-
-$$
-ev_n(c\cdot a)=\mathrm{act}(c)(ev_n(a)).
-$$
-
-7. `ker`: for every $n>0$ and $a\in\mathrm{La}$,
-   
-
-$$
-ev_n(a)=1 \iff \exists b\in\mathrm{La},\ a=n\cdot b.
-$$
-
-8. `onto`: for every $n>0$ and $x\in Q$,
-   
-
-$$
-x^n=1 \iff \exists a\in\mathrm{La},\ ev_n(a)=x.
-$$
-
-9. `tower`: for every $n,m>0$ and $a\in\mathrm{La}$,
-   
-
-$$
-(ev_{nm}(a))^m=ev_n(a).
-$$
-
-10. `isom`: for every $n>0$ and $a,b\in\mathrm{La}$,
-    
-
-$$
-e\bigl(n,ev_n(a),ev_n(b),\zeta_n^{D.EF(a,b)}\bigr).
-$$
-
----
-
-## D18. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.Obj` (structure)
-
-For implicit `H : Host E`, explicit datum $D:\mathrm{Datum}(H)$, explicit level $l:\mathrm{Level}(H)$, implicit type $B$ in `Type` (Type 0) with `CommRing B`, explicit base $b:\mathrm{Base}(l,B)$, ambient implicit $S$, and explicit morphism $s:S\to\operatorname{Sp}B$, an `Obj D l b s` is a structure with the following fields, in order.
-
-1. `t`: a `SAB H S`.
-2. `proper`: a proof that the structure morphism $t.G_{\mathrm{hom}}$ is proper.
-3. `ample`: a proof of `Out.RelAmple t.G t.PP.L`.
-4. `ktriv`: a proof of `Out.KTriv t.G t.PP.L`.
-5. `eta`: a function from $D.\mathrm{La}$ to morphisms
-   
-
-$$
-\mathbf 1_{\mathrm{Over}\,S}\to t.G,
-$$
-
-   i.e. sections of $t.G$ over $S$.
-6. `eta_add`: for every $a,c\in D.\mathrm{La}$,
-   
-
-$$
-\eta(a+c)=\eta(a)\eta(c)
-$$
-
-   in the group of sections.
-7. `eta_ker`: for every $a$ in the submodule
-   
-
-$$
-l.\mathrm{Mb}\cdot \top\subseteq D.\mathrm{La},
-$$
-
-   one has $\eta(a)=1$.
-8. `etaA`: another function from $D.\mathrm{La}$ to sections $\mathbf 1_{\mathrm{Over}\,S}\to t.G$.
-9. `etaA_add`: for every $a,c\in D.\mathrm{La}$,
-   
-
-$$
-\eta_A(a+c)=\eta_A(a)\eta_A(c).
-$$
-
-10. `etaA_ker`: for every $a\in D.\mathrm{La}$,
-    
-
-$$
-\eta_A(l.A\cdot a)=1.
-$$
-
-11. `geom`: for every algebraically closed field $k$ in `Type` (Type 0), every morphism
-    
-
-$$
-x:\operatorname{Sp}k\to S,
-$$
-
-    and every ring homomorphism $\beta:B\to k$ satisfying
-    
-
-$$
-x\circ s=\operatorname{Sp}(\beta),
-$$
-
-    the following hold:
-    - `DetCond D t.act x (β b.ρ)` holds;
-    - there exists a `TateIso` $I$ with parameters $D$, $k$, the group
-      
-
-$$
-Q=\operatorname{Hom}_{\mathrm{Over}\,S}(\mathrm{Over.mk}(x),t.G),
-$$
-
-      the action
-      
-
-$$
-(a,g)\mapsto g\circ t.\mathrm{act}.\mathrm{act}(a),
-$$
-
-      and the predicate
-      
-
-$$
-e(n,g,g',c)=\mathrm{Out.WeilIs}(t.G,t.PP.L,n,g,g',\mathrm{unitOn}(c)),
-$$
-
-      such that:
-      1. $(I.\zeta_{l.A}:k)=\beta(b.\zeta)$;
-      2. for every $a\in D.\mathrm{La}$,
-         
-
-$$
-\mathrm{toUnit}(\mathrm{Over.mk}(x))\circ \eta_A(a)
-         =
-         I.ev_{l.A}(a);
-$$
-
-      3. for every $a$ in the submodule
-         
-
-$$
-\mathrm{bar}(l.\mathrm{Mb})\cdot \top\subseteq D.\mathrm{La},
-$$
-
-         one has
-         
-
-$$
-\mathrm{toUnit}(\mathrm{Over.mk}(x))\circ \eta(a)
-         =
-         I.ev_{l.M}(a).
-$$
-
-      Here $\mathrm{toUnit}(\mathrm{Over.mk}(x))$ is the unique morphism from $\mathrm{Over.mk}(x)$ to the terminal object over $S$, used to pull the sections back to the point $x$.
-
----
-
-## D19. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.ObjMap` (structure)
-
-For implicit `H : Host E`, implicit datum $D:\mathrm{Datum}(H)$, implicit level $l:\mathrm{Level}(H)$, implicit types $B,B'$ in `Type` (Type 0) with `CommRing B` and `CommRing B'`, implicit bases
-
-$$
-b:\mathrm{Base}(l,B),\qquad b':\mathrm{Base}(l,B'),
-$$
-
-implicit schemes $S'$ in `Scheme.{0}` and ambient implicit $S$, implicit morphisms
-
-$$
-s':S'\to\operatorname{Sp}B',\qquad s:S\to\operatorname{Sp}B,
-$$
-
-and explicit objects
-
-$$
-o':\mathrm{Obj}(D,l,b',s'),\qquad o:\mathrm{Obj}(D,l,b,s),\qquad f:S'\to S,
-$$
-
-an `ObjMap o' o f` extends the map
-
-$$
-\mathrm{SABMap}(o'.t,o.t,f).
-$$
-
-Thus it contains the inherited fields `cm`, `cart`, `base`, `act`, and `lin` from D8, with $t'=o'.t$ and $t=o.t$. In addition, it has the following two new fields, in order.
-
-1. `eta`: for every $a\in D.\mathrm{La}$,
-   
-
-$$
-(o'.\eta(a))_{\mathrm{left}}\circ cm.F
-   =
-   f\circ (o.\eta(a))_{\mathrm{left}}.
-$$
-
-2. `etaA`: for every $a\in D.\mathrm{La}$,
-   
-
-$$
-(o'.\eta_A(a))_{\mathrm{left}}\circ cm.F
-   =
-   f\circ (o.\eta_A(a))_{\mathrm{left}}.
-$$
-
-Here `cm.F` is the underlying morphism of the inherited cube map, and the equalities state that the sections `eta` and `etaA` are compatible with $f$ and with `cm.F`.
+# Mathematical Exposition
+
+This module is purely definitional: it contains no theorems or proofs. It sets up the data used in the toroidal compactification of a CM Shimura variety in the case where the host element $w_H$ satisfies $2w_H = 1 + r_H$. The central definitions are a CM host datum, a polarized $\mathcal O_E$-module datum with prescribed Hodge traces, level data, semiabelian group data with a rigid cubical line bundle, infinitesimal eigenvector and determinant conditions, base-ring data, Tate-isomorphism data, and compactified objects together with their morphisms. Throughout, morphism composition is written in standard order: $g \circ f$ means first $f$, then $g$.
+
+We use the following conventions and terminology.
+- For a commutative ring $R$, $\operatorname{Spec} R$ denotes its affine scheme, with $\Gamma(\operatorname{Spec} R, \mathcal O) \cong R$ canonically; for a ring homomorphism $f : R \to R'$, $\operatorname{Spec}(f) : \operatorname{Spec} R' \to \operatorname{Spec} R$ denotes the induced scheme morphism.
+- A *group scheme* over a base scheme $S$ is a group object in the category of schemes over $S$. An *action* of a commutative ring $O$ on a group scheme $G$ assigns to each $o \in O$ a group endomorphism $[o]$ of $G$ such that $[1] = \operatorname{id}_G$, $[o + o'] = [o][o']$ in the group law of $G$, and $[oo'] = [o'] \circ [o]$ (first $[o]$, then $[o']$).
+- A *line-bundle datum* on a scheme $Y$ is a Čech datum consisting of an index set $I$, an open cover $\{U_i\}_{i \in I}$, and transition units $g_{ij} \in \mathcal O_Y(U_i \cap U_j)^\times$ satisfying $g_{ii} = 1$, $g_{ij} g_{ji} = 1$, and the cocycle relation $g_{ij} g_{jk} = g_{ik}$ on triple overlaps. A *generating section* of a line-bundle datum is a family of local units $s_i \in \mathcal O_Y(U_i)^\times$ satisfying $s_i = g_{ij} s_j$ on overlaps. Two line-bundle data $L, M$ are *isomorphic* ($L \simeq M$) if their quotient $M \div L$ admits a generating section. A *cubical line bundle* $\Theta_G(x_1, \dots, x_n; L)$ attached to morphisms $x_1, \dots, x_n : T \to G$ is the alternating tensor product of pullbacks of $L$ along all partial sums of the $x_i$.
+- A *torus extension* of a group scheme $G$ over a field $K$ consists of a finitely generated free abelian group $X$, an abelian scheme $B$ over $\operatorname{Spec} K$, a flat, surjective, quasi-compact group homomorphism $q : G \to B$, and a group homomorphism $i : \mathbb T_X(\operatorname{Spec} K) \to G$ realizing the split torus as the kernel of $q$ (via a cartesian square). A group scheme $G \to S$ is *semiabelian* if it is commutative, smooth, separated, quasi-compact, geometrically connected, and every geometric fibre of $G$ admits a torus extension.
+- A morphism $\varphi : G' \to G$ over $f : S' \to S$ is a *group pullback* if the resulting square is cartesian and $\varphi$ preserves multiplication of points. A cube map $m : G' \to G$ is *pull-cubical* from a cubical structure $c'$ on $G'$ to a cubical structure $c$ on $G$ if $m$ pulls back the rigidification and theta data of $c$ to those of $c'$ via a generating section of the quotient line-bundle datum.
+- For an abelian scheme $A \to S$ and a line-bundle datum $L$ on $A$: $L$ is *relatively ample* if over every affine open $U \subseteq S$ there exist $N \ge 1$ and global sections $s_0, \dots, s_M$ of $L^{\otimes N}|_{A_U}$ whose nonvanishing loci cover $A_U$, are affine, and have coordinate rings generated over $\mathcal O_S(U)$ by the ratios $s_j / s_i$; $L$ has *trivial kernel* (principal polarization) if for every affine $S$-scheme $T$ and $T$-point $x : T \to A$, whenever the translation difference $t_x^* L \otimes L^{-1}$ is Zariski-locally trivial on $T$, $x$ equals the identity section; and the *Weil-pairing relation* $\operatorname{Weil}(A, L, k, x, y, c)$ holds for $k \in \mathbb Z$, $T$-points $x, y : T \to A$, and a global unit $c \in \Gamma(T, \mathcal O_T)^\times$ if Zariski-locally on $T$ both $x$ and $y$ lift to the theta group of $(A, L^{\otimes k})$ and the theta-group commutator of any such lifts equals $c$.
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.Host -->
+**Definition 1 (CM host datum).** Let $E$ be a CM number field with ring of integers $\mathcal O_E$ and maximal real subfield $E^+$. A *host datum* $H$ for $E$ consists of a prime $d_H$ with $d_H \equiv 7 \pmod{16}$, elements $r_H, w_H \in \mathcal O_E$ such that
+\[
+r_H^2 = -d_H, \qquad 2w_H = 1 + r_H,
+\]
+a ring automorphism $\sigma_H$ of $\mathcal O_E$ whose induced map on $E$ is complex conjugation, the condition that $\mathcal O_E$ is unramified over $\mathcal O_{E^+}$, and a complex number $r_{H,\mathbb C} \in \mathbb C$ with
+\[
+r_{H,\mathbb C}^2 = -d_H.
+\]
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.Datum -->
+**Definition 2 (Polarized CM module datum).** Fix a host datum $H$ for $E$. A *datum* $D$ for $H$ consists of a finitely generated projective $\mathcal O_E$-module $L_D$, a $\mathbb Z$-bilinear alternating form
+\[
+B_D : L_D \times L_D \to \mathbb Z
+\]
+such that $x \mapsto B_D(x, -)$ is a bijection $L_D \xrightarrow{\sim} \operatorname{Hom}_{\mathbb Z}(L_D, \mathbb Z)$, natural numbers $p_D, q_D$, and the existence of an $\mathbb R$-linear endomorphism $J_D$ of $V_D = \mathbb R \otimes_{\mathbb Z} L_D$, subject to the following conditions:
+\[
+\operatorname{rank}_{\mathcal O_E}(L_D) = p_D + q_D,
+\]
+and for all $c \in \mathcal O_E$ and $x, y \in L_D$,
+\[
+B_D(cx, y) = B_D(x, \sigma_H(c) y).
+\]
+Extending $B_D$ $\mathbb R$-bilinearly to $V_D$, the endomorphism $J_D$ satisfies
+\[
+J_D^2 = -1, \qquad B_D(J_D x, J_D y) = B_D(x, y),
+\]
+and $B_D(J_D x, x) > 0$ for every nonzero $x \in V_D$. Finally, for every $c \in \mathcal O_E$, every $\mathbb R$-linear endomorphism $U : V_D \to V_D$ satisfying $U(1 \otimes x) = 1 \otimes (cx)$, and every $t \in \mathbb C$ of the form
+\[
+t = \sum_{\substack{\tau : E \hookrightarrow \mathbb C \\ \tau(r_H) = r_{H,\mathbb C}}}
+\bigl(p_D \tau(c) + q_D \overline{\tau(c)}\bigr),
+\]
+one has
+\[
+J_D U = U J_D, \qquad \operatorname{tr}(U) = 2\Re(t), \qquad \operatorname{tr}(J_D U) = -2\Im(t).
+\]
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.Level -->
+**Definition 3 (Level data).** Fix a host datum $H$. A *level* $\ell$ consists of a natural number $M_\ell$, an ideal $\mathfrak m_\ell \subset \mathcal O_E$, and a natural number $A_\ell$, such that $M_\ell \ge 3$, $M_\ell$ is odd, $A_\ell > 0$,
+\[
+\mathfrak m_\ell = \operatorname{span}_{\mathcal O_E}\{a \in \mathfrak m_\ell : a \in \mathbb Z[w_H]\},
+\]
+\[
+\mathfrak m_\ell \, \sigma_H(\mathfrak m_\ell) = (M_\ell), \qquad \mathfrak m_\ell + \sigma_H(\mathfrak m_\ell) = \mathcal O_E.
+\]
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.Level.M' -->
+**Definition 4 (Level modulus).** For a level $\ell$, the *level modulus* is $M'_\ell = \operatorname{lcm}(M_\ell, A_\ell)$.
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.Level.Dvd -->
+**Definition 5 (Divisibility of levels).** For levels $\ell$ and $\ell_2$ of the same host datum, write $\ell \preceq \ell_2$ when
+\[
+M_\ell \mid M_{\ell_2}, \qquad \mathfrak m_{\ell_2} \subseteq \mathfrak m_\ell, \qquad A_\ell \mid A_{\ell_2}.
+\]
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.Level.GoodAt -->
+**Definition 6 (Goodness at a natural number).** Let $\ell$ be a level and let $p \in \mathbb N$. The level $\ell$ is *good at $p$* when
+\[
+3 \le \frac{M_\ell}{p^{v_p(M_\ell)}},
+\]
+where $v_p(M_\ell)$ is the $p$-adic valuation (exponent of $p$ in the factorization) of $M_\ell$.
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.SAB -->
+**Definition 7 (Semiabelian scheme with rigid cubical line bundle).** Fix a host datum $H$ and a base scheme $S$. A *semiabelian (SAB) datum* $T$ over $S$ consists of a commutative semiabelian group scheme $G \to S$; an action $\mathrm{act}$ of $\mathcal O_E$ on $G$ (writing $[a] = \mathrm{act}(a)$); a rigid line-bundle datum $P = (L, r)$ on $G$ (a line-bundle datum $L$ together with a generating section $r$ of $e_G^* L$); a cubical structure $C$ on $(G, P)$; and a symmetry condition on $P$. In addition, for every $a \in \mathcal O_E$ there is a line-bundle isomorphism
+\[
+\Theta_G\bigl([a] \circ \operatorname{pr}_1,\, \operatorname{pr}_2;\, L\bigr)
+\;\simeq\;
+\Theta_G\bigl(\operatorname{pr}_1,\, [\sigma_H(a)] \circ \operatorname{pr}_2;\, L\bigr),
+\]
+where $\operatorname{pr}_1, \operatorname{pr}_2 : G \times_S G \to G$ are the two projections, together with a primitivity isomorphism
+\[
+L \;\simeq\; \Theta_G\bigl(\operatorname{id}_G,\, [w_H];\, L\bigr).
+\]
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.SABMap -->
+**Definition 8 (Maps of semiabelian data).** Let $T'$ be a semiabelian datum over $S'$ (with group scheme $G'$ and $\mathcal O_E$-action $[a]'$), let $T$ be a semiabelian datum over $S$ (with group scheme $G$ and $\mathcal O_E$-action $[a]$), and let $f : S' \to S$ be a morphism. A *morphism of semiabelian data* (SAB morphism) from $T'$ to $T$ over $f$ consists of a cube map between $G'$ and $G$ with underlying morphism $F : G' \to G$ such that:
+- $F$ is a group pullback of $G$ along $f$;
+- the base morphism of the cube map equals $f$;
+- for every $a \in \mathcal O_E$, $F \circ [a]' = [a] \circ F$;
+- the cube map is pull-cubical from the cubical structure of $T'$ to that of $T$.
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.SABMap.φ -->
+**Definition 9 (Underlying morphism of a map of semiabelian data).** For an SAB morphism from $T'$ to $T$ over $f$, its *underlying morphism* is the scheme morphism $F : G' \to G$.
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.unitOn -->
+**Definition 10 (Global unit on an affine scheme).** Let $R$ be a commutative ring and let $u \in R^\times$. Under the canonical isomorphism $\Gamma(\operatorname{Spec} R, \mathcal O) \cong R$, the element $u$ determines a global unit $\tilde u \in \Gamma(\operatorname{Spec} R, \mathcal O)^\times$.
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.epsPt -->
+**Definition 11 (First-order infinitesimal point).** Let $k$ be a field and let $t : \operatorname{Spec} k \to S$ be a morphism. Write $k[\varepsilon]/(\varepsilon^2)$ for the ring of dual numbers over $k$. The *first-order infinitesimal point* over $t$ is the $S$-scheme
+\[
+\mathcal E_t = \operatorname{Spec}\bigl(k[\varepsilon]/(\varepsilon^2)\bigr) \longrightarrow S
+\]
+whose structure morphism is the composite $t \circ \operatorname{Spec}(k \hookrightarrow k[\varepsilon]/(\varepsilon^2))$.
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.epsScale -->
+**Definition 12 (Scaling the nilpotent coordinate).** For $c \in k$, the *scaling endomorphism* $\mu_c : k[\varepsilon]/(\varepsilon^2) \to k[\varepsilon]/(\varepsilon^2)$ is the $k$-algebra endomorphism fixing $k$ and sending $\varepsilon \mapsto c\varepsilon$.
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.IsLieEigen -->
+**Definition 13 (Infinitesimal eigenvector).** Let $O$ be a commutative ring, let $G$ be a group scheme over $S$ with an action $\mathrm{act}$ of $O$, let $t : \operatorname{Spec} k \to S$ be a field-valued point, let $\tau : O \to k$ be a ring homomorphism, and let $v : \mathcal E_t \to G$ be an $S$-morphism. We say that $v$ is an *infinitesimal eigenvector* for $\tau$ if its reduction modulo $\varepsilon$ is the identity section over $t$,
+\[
+v \circ \operatorname{red}_k = 1_t,
+\]
+where $\operatorname{red}_k : \operatorname{Spec} k \to \mathcal E_t$ is induced by $k[\varepsilon]/(\varepsilon^2) \to k$ ($\varepsilon \mapsto 0$), and for every $a \in O$,
+\[
+\mathrm{act}(a) \circ v = v \circ \operatorname{Spec}\bigl(\mu_{\tau(a)}\bigr).
+\]
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.LieMult -->
+**Definition 14 (Multiplicity of an infinitesimal character).** In the setting of Definition 13, let $n \in \mathbb N$. The character $\tau$ has *multiplicity $n$* in the infinitesimal fibre if there exist infinitesimal eigenvectors $v_1, \dots, v_n : \mathcal E_t \to G$ for $\tau$ such that every infinitesimal eigenvector $w : \mathcal E_t \to G$ for $\tau$ admits a unique tuple $(c_1, \dots, c_n) \in k^n$ for which there exist $S$-morphisms $u_1, \dots, u_n : \mathcal E_t \to G$ whose underlying scheme morphisms satisfy
+\[
+u_i = v_i \circ \operatorname{Spec}(\mu_{c_i}) \qquad (i = 1, \dots, n)
+\]
+and whose group product is $w = u_1 \cdots u_n$.
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.DetCond -->
+**Definition 15 (Determinant condition).** Let $D$ be a datum for $H$, let $G$ be a group scheme over $S$ with an action $\mathrm{act}$ of $\mathcal O_E$, let $t : \operatorname{Spec} k \to S$, and let $\rho \in k$. The *determinant condition* holds when, for every ring homomorphism $\tau : \mathcal O_E \to k$, the multiplicity of $\tau$ in the infinitesimal fibre is $p_D$ if $\tau(r_H) = \rho$, and is $q_D$ if $\tau(r_H) \ne \rho$.
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.Base -->
+**Definition 16 (Base ring data for a level).** Let $\ell$ be a level and let $B$ be a commutative ring. *Base data* $b = (\rho_b, \zeta_b)$ on $B$ consist of the condition that every positive integer is a unit in $B$, an element $\rho_b \in B$ with $\rho_b^2 = -d_H$ in $B$, and an element $\zeta_b \in B$ which is a primitive $A_\ell$-th root of unity.
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.TateIso -->
+**Definition 17 (Tate module isomorphism data).** Let $D$ be a datum for $H$, let $k$ be a field, let $Q$ be a group with an action $\mathrm{act}_Q : \mathcal O_E \to Q \to Q$, and let $e$ be a family of relations $e(n, q, q', c)$ for $n \in \mathbb N$, $q, q' \in Q$, and $c \in k^\times$. *Tate-isomorphism data* $I = (\zeta_I, \operatorname{ev}_I)$ consist of:
+- elements $\zeta_I(n) \in k^\times$ that are primitive $n$-th roots of unity for every $n > 0$, satisfying $\zeta_I(nm)^m = \zeta_I(n)$ for all $n, m > 0$;
+- maps $\operatorname{ev}_I(n) : L_D \to Q$ such that
+\[
+\operatorname{ev}_I(n, a + b) = \operatorname{ev}_I(n, a) \operatorname{ev}_I(n, b), \qquad
+\operatorname{ev}_I(n, ca) = \mathrm{act}_Q(c)\bigl(\operatorname{ev}_I(n, a)\bigr)
+\]
+for all $c \in \mathcal O_E$ and $a, b \in L_D$;
+- kernel and surjectivity on $n$-torsion for all $n > 0$:
+\[
+\operatorname{ev}_I(n, a) = 1 \iff \exists b \in L_D,\ a = nb, \qquad
+x^n = 1 \iff \exists a \in L_D,\ x = \operatorname{ev}_I(n, a);
+\]
+- tower compatibility $\operatorname{ev}_I(nm, a)^m = \operatorname{ev}_I(n, a)$ for all $n, m > 0$;
+- pairing compatibility $e\bigl(n, \operatorname{ev}_I(n, a), \operatorname{ev}_I(n, b), \zeta_I(n)^{B_D(a, b)}\bigr)$ for all $n > 0$ and $a, b \in L_D$.
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.Obj -->
+**Definition 18 (Compactified object).** Fix a host datum $H$, a datum $D$ for $H$, a level $\ell$ for $H$, a commutative ring $B$, base data $b = (\rho_b, \zeta_b)$ on $B$, and a structure morphism $s : S \to \operatorname{Spec} B$. A *compactified object* $Y$ over $s$ consists of:
+1. An SAB datum $T$ over $S$, with underlying group scheme $G \to S$ and line-bundle datum $L$, such that $G \to S$ is proper and $L$ is relatively ample with trivial kernel.
+2. Group homomorphisms $\eta, \eta_A : L_D \to G(S)$ into the group of $S$-sections of $G$ such that $\eta(a) = 1$ for all $a \in \mathfrak m_\ell L_D$ and $\eta_A(A_\ell a) = 1$ for all $a \in L_D$.
+3. For every algebraically closed field $k$, every geometric point $x : \operatorname{Spec} k \to S$, and every ring homomorphism $\beta : B \to k$ satisfying $s \circ x = \operatorname{Spec}(\beta)$:
+   - the determinant condition holds for $(D, \mathrm{act}_T, x, \beta(\rho_b))$;
+   - there exist Tate-isomorphism data $I = (\zeta_I, \operatorname{ev}_I)$ for the group $Q = G_x(k)$ of $S$-morphisms $\operatorname{Spec} k \to G$ over $x$, equipped with the $\mathcal O_E$-action $g \mapsto [a] \circ g$ and the Weil-pairing relation $e_Q(n, g, g', c) = \operatorname{Weil}(G, L, n, g, g', \tilde c)$, such that
+   \[
+   \zeta_I(A_\ell) = \beta(\zeta_b),
+   \]
+   \[
+   \eta_A(a) \circ u_x = \operatorname{ev}_I(A_\ell, a) \qquad (\forall a \in L_D),
+   \]
+   \[
+   \eta(a) \circ u_x = \operatorname{ev}_I(M_\ell, a) \qquad (\forall a \in \sigma_H(\mathfrak m_\ell) L_D),
+   \]
+   where $u_x : \operatorname{Spec} k \to S$ is the structure morphism $x$ viewed as the unique $S$-morphism to the terminal $S$-scheme.
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.ObjMap -->
+**Definition 19 (Morphisms of compactified objects).** Let $Y'$ be a compactified object over $s' : S' \to \operatorname{Spec} B'$ (with base data $b'$), let $Y$ be a compactified object over $s : S \to \operatorname{Spec} B$ (with base data $b$), and let $f : S' \to S$ be a morphism. A *morphism of compactified objects* from $Y'$ to $Y$ over $f$ extends an SAB morphism from $T'$ to $T$ over $f$ (with underlying morphism $F : G' \to G$) and satisfies the section compatibilities
+\[
+F \circ \eta_{Y'}(a) = \eta_Y(a) \circ f, \qquad F \circ \eta_{A,Y'}(a) = \eta_{A,Y}(a) \circ f
+\]
+for every $a \in L_D$.

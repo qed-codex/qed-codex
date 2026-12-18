@@ -1,455 +1,302 @@
 ---
 module: "src/Formalism/SatakeDualWeyl/AdelicIwasawaHecke/SatakeMat.lean"
-declarations: ["Formalism.UG.P.satakePairs", "Formalism.UG.P.satake_exists_perm"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "5863a9fc68895a35628f88e37cbbf3883d35996b73fa9c6b71003fa9a284aaa8", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 31, "undecided": 19, "verified": 2, "wrong": 10}
 ---
 
-# Setting
+# Mathematical Exposition
 
-This is a noncomputable section in the namespace `Formalism.UG.P`, with `Matrix` and `Formalism.UG` opened. Throughout, `L` is a field type, `O` is a subring of `L`, and `n` is a natural number. In the declarations, `L` and `n` are implicit parameters; `O` is explicit whenever it occurs, except that in the source it is temporarily made implicit before `satakeD_mul_inv` and `satakeD_inv_mul`, and then made explicit again before `satakeGL`. We write `Fin n` for the finite type of natural numbers less than `n`, and `Finset (Fin n)` for finite subsets of it. Matrices are over `L` unless stated otherwise; membership “in `O`” for an element of `L` means membership in the subring `O`. The group `GL (Fin n) L` is the group of invertible `n × n` matrices over `L`. All declarations are noncomputable.
+This module constructs the explicit upper-triangular coset representatives $G(\pi,S,c)=(1+N(S,c))D(\pi,S)$ for the Satake double cosets in $\mathrm{GL}_n(L)$ and establishes their matrix, double-coset, and integrality properties. The main results are: the cardinality of the set of upper off-diagonal Satake pairs $\mathcal P(S)$ equals the inversion count $\nu(I_n,S)$; every representative $G(\pi,S,c)$ lies in the double coset $\Gamma_O D_j(\pi)\Gamma_O$ with $j=|S|$; integrality of $G(\pi,S,c)^{-1}G(\pi,S',c')$ forces $S\subseteq S'$ when $\pi^{-1}\notin O$ and forces $\pi^{-1}(c'_p-c_p)\in O$ when $S=S'$; and consequently the residue-parametrized representatives $R_{\varpi,j}(S,r)$ are pairwise distinct modulo $\Gamma_O$.
 
-## D1. `Formalism.UG.P.satakePairs`
+Throughout, let $L$ be a field, let $O\subseteq L$ be a subring, and let $n$ be a natural number. Write $I_n=\{0,\ldots,n-1\}$ for the ordered index set, and write $\mathrm{GL}_n(L)$ for the general linear group of $n\times n$ matrices over $L$. For a unit $g\in\mathrm{GL}_n(L)$, we also write $g$ for its underlying matrix. Let $\Gamma_O\subseteq \mathrm{GL}_n(L)$ be the image of the natural coefficient-extension map from the general linear group of matrices over $O$ to $\mathrm{GL}_n(L)$; this is the integral general linear subgroup.
 
-Abbreviation. For an implicit natural number `n` and an explicit finite set `S` of elements of `Fin n`, `satakePairs S` is the type of ordered pairs `(a,l)` with `a,l ∈ Fin n` such that
-- `a ∈ S`,
-- `l ∉ S`,
-- `a < l`.
+For finite subsets $T,S$ of an ordered set, define
+\[
+\nu(T,S)=\sum_{a\in S}\#\{l\in T\setminus S: a<l\}.
+\]
+For a natural number $j$ and $\pi\in L$, let $D_j(\pi)$ be the $n\times n$ diagonal matrix whose $i$-th diagonal entry is $\pi$ if $i<j$ and is $1$ otherwise, where $i<j$ is understood through the natural value of $i\in I_n$.
 
-Thus it is the subtype of `Fin n × Fin n` consisting of such pairs. It is a type, not a proposition. Neither `L` nor `O` occurs in it.
+<!-- lean: Formalism.UG.P.satakePairs -->
+**Definition 1 (Satake pairs).** For a subset $S\subseteq I_n$, let
+\[
+\mathcal P(S)=\{(a,l)\in I_n^2: a\in S,\ l\notin S,\ a<l\}.
+\]
+Thus $\mathcal P(S)$ consists of the upper off-diagonal pairs whose row lies in $S$ and whose column lies outside $S$.
 
-## D2. `Formalism.UG.P.satakePairs_card`
+<!-- lean: Formalism.UG.P.satakePairs_card -->
+**Theorem 2 (Counting Satake pairs).** For every $S\subseteq I_n$,
+\[
+\#\mathcal P(S)=\nu(I_n,S).
+\]
+Indeed, partition the pairs by their first coordinate $a\in S$; for each such $a$, the second coordinate runs over exactly the elements $l\notin S$ with $a<l$.
 
-Theorem. For every finite set `S` of `Fin n`,
-
-$$
-\operatorname{Fintype.card}(\mathrm{satakePairs}(S))
-=
-\mathrm{satakeInv}(\operatorname{univ}, S),
-$$
-
-where `univ` is the full finite set `Fin n` and `satakeInv` is the reference quantity `Formalism.UG.P.satakeInv`.
-
-Proof: The proof unfolds `satakeInv` and counts the subtype of pairs by the first projection to `S`. It uses `Finset.card_eq_sum_card_fiberwise` with the first projection, then for each `a ∈ S` identifies the possible second coordinates with the filtered set of `l ∉ S` satisfying `a < l`. It uses injectivity of `l ↦ (a,l)` via `Finset.card_image_of_injective` and an extensional membership check.
-
-## D3. `Formalism.UG.P.satakeN`
-
-Definition. Parameters: explicit `O : Subring L`, implicit `n : ℕ`, explicit `S : Finset (Fin n)`, explicit `c : satakePairs S → O`. It returns an `n × n` matrix over `L`. Its entry at row `a` and column `l` is
-
-$$
+<!-- lean: Formalism.UG.P.satakeN -->
+**Definition 3 (Upper nilpotent coefficient matrix).** For $S\subseteq I_n$ and a function $c:\mathcal P(S)\to O$, define the $n\times n$ matrix $N(S,c)$ over $L$ by
+\[
+N(S,c)_{a,l}=
 \begin{cases}
-(c(a,l) : L), & \text{if } a\in S,\ l\notin S,\ a<l,\\
-0, & \text{otherwise}.
+c_{a,l}, & (a,l)\in\mathcal P(S),\\
+0, & (a,l)\notin\mathcal P(S),
 \end{cases}
-$$
+\]
+where $c_{a,l}$ denotes $c(a,l)$ regarded as an element of $L$.
 
-Here `(a,l)` is regarded as an element of `satakePairs S` using the displayed hypotheses. Thus `satakeN O S c` is supported strictly above the diagonal, with nonzero possible entries only from `S` to its complement.
+<!-- lean: Formalism.UG.P.satakeN_mem -->
+**Lemma 4 (Entries of the coefficient matrix).** For every $S$, every $c:\mathcal P(S)\to O$, and all $a,l\in I_n$, the entry $N(S,c)_{a,l}$ lies in $O$. This is immediate from the definition, since $c_{a,l}\in O$ and $0\in O$.
 
-## D4. `Formalism.UG.P.satakeD`
+<!-- lean: Formalism.UG.P.satakeN_mul_self -->
+**Lemma 5 (Two coefficient matrices multiply to zero).** For any $c,c':\mathcal P(S)\to O$,
+\[
+N(S,c)N(S,c')=0.
+\]
+Indeed, the $(a,l)$-entry is $\sum_{b}N(S,c)_{a,b}N(S,c')_{b,l}$. If $b\in S$, then $N(S,c)_{a,b}=0$ because its column index $b$ must lie outside $S$; if $b\notin S$, then $N(S,c')_{b,l}=0$ because its row index $b$ must lie in $S$. Hence every summand vanishes.
 
-Definition. Parameters: implicit `L`, implicit `n`, explicit `π : L`, explicit `S : Finset (Fin n)`. It returns the diagonal `n × n` matrix over `L` whose diagonal entry at `a` is
+<!-- lean: Formalism.UG.P.satakeN_mul_diag -->
+**Lemma 6 (Diagonal of a product of coefficient matrices).** For any $S,S'\subseteq I_n$, any $c:\mathcal P(S)\to O$, any $c':\mathcal P(S')\to O$, and every $a\in I_n$,
+\[
+(N(S,c)N(S',c'))_{a,a}=0.
+\]
+For the sum over $b$, if $a<b$ then the second factor $N(S',c')_{b,a}$ vanishes because it would require $b<a$; if $a\not<b$, then the first factor $N(S,c)_{a,b}$ vanishes because it requires $a<b$. Thus all terms are zero.
 
-$$
+<!-- lean: Formalism.UG.P.satakeN_diag -->
+**Lemma 7 (Diagonal of the coefficient matrix).** For every $S$, every $c:\mathcal P(S)\to O$, and every $a\in I_n$,
+\[
+N(S,c)_{a,a}=0.
+\]
+This follows because the defining condition for a nonzero entry includes $a<a$, which is impossible.
+
+<!-- lean: Formalism.UG.P.satakeN_lower -->
+**Lemma 8 (Lower entries of the coefficient matrix).** If $l<a$, then
+\[
+N(S,c)_{a,l}=0.
+\]
+Indeed, a nonzero entry would require $a<l$, contradicting $l<a$.
+
+<!-- lean: Formalism.UG.P.satakeD -->
+**Definition 9 (Diagonal matrix attached to a subset).** For $\pi\in L$ and $S\subseteq I_n$, let $D(\pi,S)$ be the diagonal matrix with
+\[
+D(\pi,S)_{a,a}=
 \begin{cases}
 \pi, & a\in S,\\
 1, & a\notin S.
 \end{cases}
-$$
+\]
 
-No `O` occurs in this declaration.
+<!-- lean: Formalism.UG.P.satakeD_mul_inv -->
+**Lemma 10 (First inverse identity for the diagonal matrix).** If $\pi\neq 0$ and $S\subseteq I_n$, then
+\[
+D(\pi,S)D(\pi^{-1},S)=1.
+\]
+On each diagonal entry, the product is $\pi\pi^{-1}=1$ if the index lies in $S$, and $1\cdot 1=1$ otherwise. The hypothesis $\pi\neq 0$ is used exactly to make $\pi^{-1}$ exist.
 
-## D5. `Formalism.UG.P.satakeN_mem`
+<!-- lean: Formalism.UG.P.satakeD_inv_mul -->
+**Lemma 11 (Second inverse identity for the diagonal matrix).** If $\pi\neq 0$ and $S\subseteq I_n$, then
+\[
+D(\pi^{-1},S)D(\pi,S)=1.
+\]
+The proof is the same diagonal computation as in Lemma 10.
 
-Theorem. Let `O : Subring L`, `S : Finset (Fin n)`, `c : satakePairs S → O`, and `a,l : Fin n`. Then
+<!-- lean: Formalism.UG.P.satakeGL -->
+**Definition 12 (Satake matrix).** For $\pi\in L$ with $\pi\neq 0$, for $S\subseteq I_n$, and for $c:\mathcal P(S)\to O$, define
+\[
+G(\pi,S,c)=(1+N(S,c))D(\pi,S)\in \mathrm{GL}_n(L).
+\]
+Its inverse is
+\[
+G(\pi,S,c)^{-1}=D(\pi^{-1},S)(1-N(S,c)).
+\]
+Indeed, $N(S,c)^2=0$ by Lemma 5, so $(1+N(S,c))(1-N(S,c))=1$ and $(1-N(S,c))(1+N(S,c))=1$; the inverse of $D(\pi,S)$ is $D(\pi^{-1},S)$ by Lemmas 10 and 11.
 
-$$
-(\mathrm{satakeN}_O(S,c))_{a,l} \in O,
-$$
-
-where the left side is regarded as an element of `L`.
-
-Proof: Unfold the defining conditional of `satakeN`. In the nonzero case the entry is the coercion to `L` of `c(a,l) : O`, hence lies in `O`; in the zero case it is `0`, which lies in `O`.
-
-## D6. `Formalism.UG.P.satakeN_mul_self`
-
-Theorem. Let `S : Finset (Fin n)` and `c,c' : satakePairs S → O`. Then
-
-$$
-\mathrm{satakeN}_O(S,c)\cdot \mathrm{satakeN}_O(S,c') = 0,
-$$
-
-the zero `n × n` matrix over `L`.
-
-Proof: Extensionality on entries and the matrix multiplication formula reduce to a sum over `b : Fin n`. If `b ∈ S`, the first factor entry at `(a,b)` vanishes because `satakeN` requires the column index to be outside `S`. If `b ∉ S`, the second factor entry at `(b,l)` vanishes because `satakeN` requires the row index to be in `S`. Hence every summand is zero.
-
-## D7. `Formalism.UG.P.satakeN_mul_diag`
-
-Theorem. Let `S,S' : Finset (Fin n)`, `c : satakePairs S → O`, `c' : satakePairs S' → O`, and `a : Fin n`. Then
-
-$$
-(\mathrm{satakeN}_O(S,c)\cdot \mathrm{satakeN}_O(S',c'))_{a,a}=0.
-$$
-
-Proof: Use the matrix multiplication formula and split on whether `a < b`. If `a < b`, then the second factor entry at `(b,a)` vanishes because it would require `b < a`, contradicting asymmetry of `<`. If not `a < b`, the first factor entry at `(a,b)` vanishes because it would require `a < b`.
-
-## D8. `Formalism.UG.P.satakeN_diag`
-
-Theorem. For `S : Finset (Fin n)`, `c : satakePairs S → O`, and `a : Fin n`,
-
-$$
-(\mathrm{satakeN}_O(S,c))_{a,a}=0.
-$$
-
-Proof: The defining condition for a nonzero entry includes `a < a`, which is impossible.
-
-## D9. `Formalism.UG.P.satakeN_lower`
-
-Theorem. For `S : Finset (Fin n)`, `c : satakePairs S → O`, and `a,l : Fin n` with `l < a`,
-
-$$
-(\mathrm{satakeN}_O(S,c))_{a,l}=0.
-$$
-
-Proof: A nonzero entry would require `a < l`, contradicting `l < a` by asymmetry of `<`.
-
-## D10. `Formalism.UG.P.satakeD_mul_inv`
-
-Theorem. For nonzero `π : L` and `S : Finset (Fin n)`,
-
-$$
-\mathrm{satakeD}(\pi,S)\cdot \mathrm{satakeD}(\pi^{-1},S)=1,
-$$
-
-the identity `n × n` matrix over `L`. Here `O` is not a parameter.
-
-Proof: Multiplication of diagonal matrices is diagonal multiplication. The resulting diagonal matrix has entries `π · π^{-1}` on `S` and `1 · 1` off `S`; using `π ≠ 0`, both are `1`. Thus it is the identity diagonal matrix.
-
-## D11. `Formalism.UG.P.satakeD_inv_mul`
-
-Theorem. For nonzero `π : L` and `S : Finset (Fin n)`,
-
-$$
-\mathrm{satakeD}(\pi^{-1},S)\cdot \mathrm{satakeD}(\pi,S)=1.
-$$
-
-Proof: The same diagonal-entry computation as in D10, in the reverse order.
-
-## D12. `Formalism.UG.P.satakeGL`
-
-Definition. Parameters: explicit `O : Subring L`, implicit `L`, implicit `n`, implicit `π : L`, explicit `hπ : π ≠ 0`, explicit `S : Finset (Fin n)`, explicit `c : satakePairs S → O`. It defines an element of `GL (Fin n) L`, i.e. an invertible `n × n` matrix over `L`, by
-
-$$
-\text{value matrix} = (1+\mathrm{satakeN}_O(S,c))\,\mathrm{satakeD}(\pi,S),
-$$
-
-with inverse matrix
-
-$$
-\mathrm{satakeD}(\pi^{-1},S)\,(1-\mathrm{satakeN}_O(S,c)).
-$$
-
-The unit axioms hold because `satakeN` squares to zero (D6), so `(1+N)(1-N)=1` and `(1-N)(1+N)=1`, and because `satakeD(π,S)` and `satakeD(π^{-1},S)` are inverse diagonal matrices (D10, D11).
-
-## D13. `Formalism.UG.P.satakeGL_apply`
-
-Theorem. For nonzero `π : L`, `S : Finset (Fin n)`, `c : satakePairs S → O`, and `a,l : Fin n`, the matrix entry of `satakeGL O hπ S c` at `(a,l)` is
-
-$$
-\bigl((1)_{a,l} + (\mathrm{satakeN}_O(S,c))_{a,l}\bigr)
-\cdot
+<!-- lean: Formalism.UG.P.satakeGL_apply -->
+**Lemma 13 (Entries of the Satake matrix).** For all $a,l\in I_n$,
+\[
+G(\pi,S,c)_{a,l}
+=
+\bigl(\delta_{a,l}+N(S,c)_{a,l}\bigr)
 \begin{cases}
 \pi, & l\in S,\\
 1, & l\notin S.
 \end{cases}
-$$
+\]
+This is the usual formula for right multiplication by a diagonal matrix: the $l$-th column is scaled by the $l$-th diagonal entry of $D(\pi,S)$.
 
-Here `(1)_{a,l}` is the Kronecker delta: `1` if `a=l` and `0` otherwise.
+<!-- lean: Formalism.UG.P.satakeGL_lower -->
+**Lemma 14 (Lower entries of the Satake matrix).** If $l<a$, then
+\[
+G(\pi,S,c)_{a,l}=0.
+\]
+For $l<a$, the Kronecker term $\delta_{a,l}$ is zero, and $N(S,c)_{a,l}=0$ by Lemma 8; hence the product is zero.
 
-Proof: Unfold the value matrix as `(1+N)·satakeD(π,S)` and use the formula for multiplying by a diagonal matrix, together with `Matrix.add_apply`.
-
-## D14. `Formalism.UG.P.satakeGL_lower`
-
-Theorem. For nonzero `π : L`, `S : Finset (Fin n)`, `c : satakePairs S → O`, and `a,l : Fin n` with `l < a`,
-
-$$
-(\mathrm{satakeGL}_O(hπ,S,c))_{a,l}=0.
-$$
-
-Proof: Use D13. Since `l < a`, the identity entry `(1)_{a,l}` is zero. By D9, the `satakeN` entry is zero. Thus the sum is zero and the product is zero.
-
-## D15. `Formalism.UG.P.satakeGL_diag`
-
-Theorem. For nonzero `π : L`, `S : Finset (Fin n)`, `c : satakePairs S → O`, and `a : Fin n`,
-
-$$
-(\mathrm{satakeGL}_O(hπ,S,c))_{a,a}
-=
+<!-- lean: Formalism.UG.P.satakeGL_diag -->
+**Lemma 15 (Diagonal of the Satake matrix).** For every $a\in I_n$,
+\[
+G(\pi,S,c)_{a,a}=
 \begin{cases}
 \pi, & a\in S,\\
 1, & a\notin S.
 \end{cases}
-$$
+\]
+Here $\delta_{a,a}=1$ and $N(S,c)_{a,a}=0$ by Lemma 7.
 
-Proof: Use D13. The identity entry at `(a,a)` is `1`, and by D8 the `satakeN` entry is zero. Hence the diagonal entry is exactly the diagonal entry of `satakeD(π,S)`.
+<!-- lean: Formalism.UG.P.satake_mem_glint -->
+**Lemma 16 (Integrality criterion).** Let $g\in\mathrm{GL}_n(L)$. If every entry of $g$ and every entry of $g^{-1}$ lies in $O$, then $g\in\Gamma_O$. Indeed, form matrices $M,M'$ over $O$ with those entries. The coefficient-extension map from matrices over $O$ to matrices over $L$ is injective because $O\subseteq L$. The images of $M$ and $M'$ are $g$ and $g^{-1}$, so $MM'=1$ and $M'M=1$ over $O$. Thus $M$ is a unit over $O$ mapping to $g$, so $g\in\Gamma_O$.
 
-## D16. `Formalism.UG.P.satake_mem_glint`
+<!-- lean: Formalism.UG.P.satake_glint_entry -->
+**Lemma 17 (Entries of integral elements).** If $g\in\Gamma_O$, then every entry of $g$ lies in $O$. Indeed, $g$ is the image of a unit over $O$, so its entries are images of elements of $O$.
 
-Theorem. Let `g : GL (Fin n) L`. Suppose
+<!-- lean: Formalism.UG.P.satakeU -->
+**Definition 18 (Unipotent factor).** For $S\subseteq I_n$ and $c:\mathcal P(S)\to O$, define
+\[
+U(S,c)=1+N(S,c)\in\mathrm{GL}_n(L).
+\]
+Since $N(S,c)^2=0$ by Lemma 5, its inverse is $1-N(S,c)$.
 
-$$
-\forall a,b,\quad (g)_{a,b}\in O
-$$
+<!-- lean: Formalism.UG.P.satakeU_mem -->
+**Lemma 19 (The unipotent factor is integral).** For every $S$ and $c:\mathcal P(S)\to O$,
+\[
+U(S,c)\in\Gamma_O.
+\]
+The entries of $U(S,c)=1+N(S,c)$ and of its inverse $1-N(S,c)$ are sums or differences of $0$, $1$, and entries of $N(S,c)$. By Lemma 4 all entries of $N(S,c)$ lie in $O$, and $O$ is closed under addition and subtraction and contains $0,1$. Lemma 16 then gives $U(S,c)\in\Gamma_O$.
 
-and
+<!-- lean: Formalism.UG.P.satakeP -->
+**Definition 20 (Permutation matrix).** For a permutation $\sigma$ of $I_n$, let $P(\sigma)\in\mathrm{GL}_n(L)$ be the permutation matrix whose row $a$ has a single $1$ in column $\sigma(a)$ and zeros elsewhere. Its inverse is $P(\sigma^{-1})$.
 
-$$
-\forall a,b,\quad (g^{-1})_{a,b}\in O,
-$$
+<!-- lean: Formalism.UG.P.permMatrix_mem_integralGL -->
+**Lemma 21 (Permutation matrices are integral).** For every permutation $\sigma$ of $I_n$,
+\[
+P(\sigma)\in\Gamma_O.
+\]
+The entries of $P(\sigma)$ and of $P(\sigma^{-1})$ are all $0$ or $1$, hence lie in $O$; Lemma 16 applies.
 
-where `g^{-1}` is the inverse in `GL (Fin n) L` and entries are regarded in `L`. Then
+<!-- lean: Formalism.UG.P.satake_exists_perm -->
+**Lemma 22 (Permutation moving a subset to an initial segment).** For every $S\subseteq I_n$, there exists a permutation $\sigma$ of $I_n$ such that for every $a\in I_n$,
+\[
+a\in S \iff \sigma(a)<|S|.
+\]
+Indeed, identify $S$ with the initial segment $\{0,\ldots,|S|-1\}$ by a bijection, extend that bijection to a permutation of $I_n$ by matching the complement of $S$ with the remaining indices, and use $|S|\le n$.
 
-$$
-g \in \mathrm{GLint}(\mathrm{Fin}\ n,O).
-$$
+<!-- lean: Formalism.UG.P.satakeGL_mem_doset -->
+**Theorem 23 (Double-coset form of the Satake matrix).** Let $\pi\neq 0$, let $S\subseteq I_n$, and let $c:\mathcal P(S)\to O$. There exist $u,v\in\Gamma_O$ such that
+\[
+G(\pi,S,c)=u\,D_{|S|}(\pi)\,v
+\]
+as matrices over $L$. More explicitly, choose $\sigma$ as in Lemma 22. Then conjugation by $P(\sigma)$ sends the diagonal matrix $D_{|S|}(\pi)$ to $D(\pi,S)$, because the diagonal entry at $a$ becomes the entry at $\sigma(a)$, and by Lemma 22 this is $\pi$ exactly when $a\in S$. Hence
+\[
+G(\pi,S,c)=U(S,c)P(\sigma)D_{|S|}(\pi)P(\sigma^{-1}).
+\]
+By Lemma 19, $U(S,c)\in\Gamma_O$, and by Lemma 21, $P(\sigma),P(\sigma^{-1})\in\Gamma_O$. Thus $u=U(S,c)P(\sigma)$ and $v=P(\sigma^{-1})$ lie in $\Gamma_O$.
 
-Here `GLint` is the reference subgroup of `GL (Fin n) L` defined as the range of the coefficient extension `O → L`.
-
-Proof: Let `φ` be the injective ring homomorphism from matrices over `O` to matrices over `L` induced by the inclusion `O → L`. Using the two entrywise hypotheses, construct matrices `M,M'` over `O` whose images under `φ` are `g` and `g^{-1}`. Since `g·g^{-1}=1` and `g^{-1}·g=1`, injectivity of `φ` gives `M·M'=1` and `M'·M=1` over `O`. Thus `M` is a unit of the matrix ring over `O`, and `g` is the image of that unit. Therefore `g` lies in the range of the coefficient-extension map, i.e. in `GLint`.
-
-## D17. `Formalism.UG.P.satake_glint_entry`
-
-Theorem. Let `g : GL (Fin n) L` and suppose `g ∈ GLint (Fin n,O)`. Then for all `a,b : Fin n`,
-
-$$
-(g)_{a,b}\in O.
-$$
-
-Proof: Unfold `GLint` as the range of the coefficient-extension map. Choose an invertible matrix `x` over `O` mapping to `g`. Each entry of `g` is the image in `L` of the corresponding entry of `x`, hence lies in `O`.
-
-## D18. `Formalism.UG.P.satakeU`
-
-Definition. Parameters: explicit `O : Subring L`, implicit `n`, explicit `S : Finset (Fin n)`, explicit `c : satakePairs S → O`. It defines an element of `GL (Fin n) L` whose value matrix is
-
-$$
-1+\mathrm{satakeN}_O(S,c)
-$$
-
-and whose inverse matrix is
-
-$$
-1-\mathrm{satakeN}_O(S,c).
-$$
-
-The unit axioms hold because `satakeN` squares to zero (D6).
-
-## D19. `Formalism.UG.P.satakeU_mem`
-
-Theorem. For `S : Finset (Fin n)` and `c : satakePairs S → O`,
-
-$$
-\mathrm{satakeU}_O(S,c)\in \mathrm{GLint}(\mathrm{Fin}\ n,O).
-$$
-
-Proof: Apply D16. The entries of `1+N` and `1-N` are sums or differences of an identity entry, which is `0` or `1` in `O`, and an entry of `satakeN`, which lies in `O` by D5. Hence both the matrix and its inverse have all entries in `O`.
-
-## D20. `Formalism.UG.P.satakeP`
-
-Definition. Parameter: implicit `L`, implicit `n`, explicit `σ : Equiv.Perm (Fin n)`. It defines an element of `GL (Fin n) L` whose value matrix is the permutation matrix associated to `σ`, and whose inverse matrix is the permutation matrix associated to `σ.symm`. The unit axioms follow from the composition laws for permutation matrices: the matrix of `σ` composed with the matrix of `σ.symm` is the identity, and similarly in the reverse order. No `O` occurs.
-
-## D21. `Formalism.UG.P.permMatrix_mem_integralGL`
-
-Theorem. For every permutation `σ` of `Fin n`,
-
-$$
-\mathrm{satakeP}_L(\sigma)\in \mathrm{GLint}(\mathrm{Fin}\ n,O).
-$$
-
-Proof: Apply D16. The entries of the permutation matrix of `σ` and of its inverse permutation matrix are each either `0` or `1`; both lie in the subring `O`.
-
-## D22. `Formalism.UG.P.satake_exists_perm`
-
-Theorem. For every `S : Finset (Fin n)`, there exists a permutation `σ` of `Fin n` such that for every `a : Fin n`,
-
-$$
-a\in S
-\quad\Longleftrightarrow\quad
-(\sigma(a) : \mathbb N) < S.\mathrm{card}.
-$$
-
-Equivalently, `σ` maps `S` onto the initial segment `{0,1,...,|S|-1}` of `Fin n`.
-
-Proof: Use the canonical equivalence between the subtype `S` and `Fin (S.card)`, compose with the order-preserving embedding `Fin (S.card) → Fin n` using `S.card ≤ n`, and extend this embedding of the subtype to a permutation of `Fin n` by `extendSubtype`. For `a ∈ S`, the extended permutation agrees with the original embedding and satisfies the inequality; for `a ∉ S`, it avoids the initial segment.
-
-## D23. `Formalism.UG.P.satakeGL_mem_doset`
-
-Theorem. For nonzero `π : L`, `S : Finset (Fin n)`, and `c : satakePairs S → O`, there exist `a,b ∈ GLint (Fin n,O)` such that the matrix of `satakeGL O hπ S c` equals
-
-$$
-a \cdot \mathrm{diagJ}(n,\pi,S.\mathrm{card}) \cdot b,
-$$
-
-where the product is in `n × n` matrices over `L`. Here `diagJ(n,π,j)` is the reference diagonal matrix with entry `π` when the index is `< j` and `1` otherwise.
-
-Proof: Use D22 to choose a permutation `σ` mapping `S` onto the initial segment of size `|S|`. Take
-
-$$
-a=\mathrm{satakeU}_O(S,c)\cdot \mathrm{satakeP}(\sigma),
-\qquad
-b=\mathrm{satakeP}(\sigma^{-1}).
-$$
-
-Both lie in `GLint` by D19 and D21 and closure under multiplication. The matrix identity reduces to
-
-$$
-\mathrm{satakeD}(\pi,S)
+<!-- lean: Formalism.UG.P.satakeGL_inv_mul_apply -->
+**Theorem 24 (Entries of an inverse product).** Let $\pi\neq 0$, let $S,S'\subseteq I_n$, let $c:\mathcal P(S)\to O$, let $c':\mathcal P(S')\to O$, and let $a,l\in I_n$. Then
+\[
+\bigl(G(\pi,S,c)^{-1}G(\pi,S',c')\bigr)_{a,l}
 =
-P_\sigma \cdot \mathrm{diagJ}(n,\pi,|S|)\cdot P_\sigma^{-1},
-$$
-
-which is checked entrywise: the left entry is `π` exactly when the row lies in `S`, while the right entry is `π` exactly when `σ(row) < |S|`; these conditions are equivalent by the choice of `σ`.
-
-## D24. `Formalism.UG.P.satakeGL_inv_mul_apply`
-
-Theorem. For nonzero `π : L`, finite sets `S,S'`, coefficient functions `c : satakePairs S → O`, `c' : satakePairs S' → O`, and indices `a,l : Fin n`, the entry of
-
-$$
-(\mathrm{satakeGL}_O(hπ,S,c))^{-1}\cdot \mathrm{satakeGL}_O(hπ,S',c')
-$$
-
-at `(a,l)` equals
-
-$$
 \begin{cases}
 \pi^{-1}, & a\in S,\\
 1, & a\notin S,
 \end{cases}
-\;\cdot\;
-\bigl((1-\mathrm{satakeN}_O(S,c))\cdot(1+\mathrm{satakeN}_O(S',c'))\bigr)_{a,l}
-\;\cdot\;
+\cdot
+\bigl((1-N(S,c))(1+N(S',c'))\bigr)_{a,l}
+\cdot
 \begin{cases}
 \pi, & l\in S',\\
 1, & l\notin S'.
 \end{cases}
-$$
+\]
+This follows by substituting the inverse formula from Definition 12,
+\[
+G(\pi,S,c)^{-1}G(\pi,S',c')
+=
+D(\pi^{-1},S)(1-N(S,c))(1+N(S',c'))D(\pi,S'),
+\]
+and extracting entries. The left factor comes from the diagonal matrix $D(\pi^{-1},S)$ multiplying on the left, and the right factor comes from $D(\pi,S')$ multiplying on the right.
 
-Proof: Unfold the inverse and value matrices of `satakeGL`, use associativity of matrix multiplication, and use the formula for multiplication by the diagonal matrices `satakeD(π^{-1},S)` on the left and `satakeD(π,S')` on the right.
+<!-- lean: Formalism.UG.P.satake_subset_of_mem -->
+**Theorem 25 (Integrality forces subset inclusion).** Let $\pi\neq 0$, and assume $\pi^{-1}\notin O$. Let $S,S'\subseteq I_n$, let $c:\mathcal P(S)\to O$, and let $c':\mathcal P(S')\to O$. If
+\[
+G(\pi,S,c)^{-1}G(\pi,S',c')\in\Gamma_O,
+\]
+then $S\subseteq S'$.
 
-## D25. `Formalism.UG.P.satake_subset_of_mem`
+Suppose for contradiction that some $a\in S$ does not lie in $S'$. By Lemma 17, the $(a,a)$-entry of the integral product lies in $O$. By Theorem 24, this entry equals
+\[
+\pi^{-1}\cdot \bigl((1-N(S,c))(1+N(S',c'))\bigr)_{a,a}\cdot 1,
+\]
+because $a\in S$ and $a\notin S'$. Expanding the middle factor on the diagonal gives
+\[
+1+N(S',c')_{a,a}-N(S,c)_{a,a}-(N(S,c)N(S',c'))_{a,a}.
+\]
+The first term is $1$; the two single $N$-terms vanish by Lemma 7; and the product term vanishes by Lemma 6. Thus the middle diagonal entry is $1$, so the $(a,a)$-entry of the product is $\pi^{-1}$. Hence $\pi^{-1}\in O$, contradicting the hypothesis $\pi^{-1}\notin O$. Therefore $S\subseteq S'$.
 
-Theorem. Let `π : L` satisfy `π ≠ 0` and `π^{-1} ∉ O`. Let `S,S' : Finset (Fin n)`, `c : satakePairs S → O`, `c' : satakePairs S' → O`. If
+<!-- lean: Formalism.UG.P.satake_entry_of_mem -->
+**Theorem 26 (Integrality forces coefficient congruence).** Let $\pi\neq 0$, let $S\subseteq I_n$, let $c,c':\mathcal P(S)\to O$, and assume
+\[
+G(\pi,S,c)^{-1}G(\pi,S,c')\in\Gamma_O.
+\]
+Then for every $p=(a,l)\in\mathcal P(S)$,
+\[
+\pi^{-1}\bigl(c'_p-c_p\bigr)\in O,
+\]
+where $c'_p-c_p$ is computed in $L$.
 
-$$
-(\mathrm{satakeGL}_O(hπ,S,c))^{-1}\cdot \mathrm{satakeGL}_O(hπ,S',c')
-\in \mathrm{GLint}(\mathrm{Fin}\ n,O),
-$$
+Fix $p=(a,l)\in\mathcal P(S)$. The $(a,l)$-entry of the integral product lies in $O$ by Lemma 17. By Theorem 24, since $a\in S$ and $l\notin S$, this entry is
+\[
+\pi^{-1}\bigl((1-N(S,c))(1+N(S,c'))\bigr)_{a,l}.
+\]
+Because $a<l$, the Kronecker term in the expansion of $(1-N(S,c))(1+N(S,c'))$ vanishes. The product $N(S,c)N(S,c')$ is zero by Lemma 5, and the remaining off-diagonal contributions are $N(S,c')_{a,l}=c'_p$ and $-N(S,c)_{a,l}=-c_p$. Hence the middle entry is $c'_p-c_p$, so the full entry is $\pi^{-1}(c'_p-c_p)$, and it lies in $O$.
 
-then `S ⊆ S'`.
+<!-- lean: Formalism.UG.P.satakeRes -->
+**Definition 27 (Residue type).** For an element $\varpi\in O$, let
+\[
+R_\varpi=O/(\varpi),
+\]
+where $(\varpi)$ is the principal ideal generated by $\varpi$ in $O$.
 
-Proof: Suppose `a ∈ S` but `a ∉ S'`. By D17, the `(a,a)` entry of the relative matrix lies in `O`. By D24, this entry equals
+<!-- lean: Formalism.UG.P.satakeSec -->
+**Definition 28 (Section of the residue map).** For $\varpi\in O$, let
+\[
+s_\varpi:R_\varpi\to O
+\]
+be a section of the quotient map $O\to O/(\varpi)$; thus $s_\varpi(r)$ is a chosen representative of the residue class $r$.
 
-$$
-\pi^{-1}\cdot
-\bigl((1-\mathrm{satakeN}_O(S,c))(1+\mathrm{satakeN}_O(S',c'))\bigr)_{a,a}
-\cdot 1.
-$$
+<!-- lean: Formalism.UG.P.satakeSec_mk -->
+**Lemma 29 (The section maps back to the residue class).** For every $\varpi\in O$ and every $r\in R_\varpi$, the quotient class of $s_\varpi(r)$ is $r$. This is exactly the defining property of the section.
 
-A direct diagonal computation, using D8 and D7, shows the middle diagonal entry is `1`. Hence `π^{-1} ∈ O`, contradicting the hypothesis.
+<!-- lean: Formalism.UG.P.satakeRep -->
+**Definition 30 (Residue representative).** Let $\varpi\in O$, put $\rho=\iota(\varpi)\in L$ for the inclusion $\iota:O\to L$, and assume $\rho\neq 0$. Fix a natural number $j$. For a pair
+\[
+i=(S,r),
+\]
+where $S\subseteq I_n$ satisfies $|S|=j$ and $r:\mathcal P(S)\to R_\varpi$ is a residue-valued coefficient function, define
+\[
+R_{\varpi,j}(i)=G\bigl(\rho,S,s_\varpi\circ r\bigr)\in\mathrm{GL}_n(L).
+\]
+Thus $R_{\varpi,j}(i)$ is the Satake matrix whose coefficients are the chosen representatives of the residue classes $r(p)$.
 
-## D26. `Formalism.UG.P.satake_entry_of_mem`
+<!-- lean: Formalism.UG.P.satakeRep_inj -->
+**Theorem 31 (Injectivity on integral left cosets).** Let $\varpi\in O$, put $\rho=\iota(\varpi)\in L$, and assume $\rho\neq 0$ and $\rho^{-1}\notin O$. Fix $j\in\mathbb N$. Let
+\[
+i=(S,r),\qquad i'=(S',r')
+\]
+be pairs as in Definition 30, with $|S|=|S'|=j$ and $r:\mathcal P(S)\to R_\varpi$, $r':\mathcal P(S')\to R_\varpi$. If
+\[
+R_{\varpi,j}(i)^{-1}R_{\varpi,j}(i')\in\Gamma_O,
+\]
+then $i=i'$.
 
-Theorem. Let `π ≠ 0`, let `S : Finset (Fin n)`, let `c,c' : satakePairs S → O`, and suppose
+Write $c=s_\varpi\circ r$ and $c'=s_\varpi\circ r'$. By Theorem 25 applied to $c,c'$, the integrality of $R_{\varpi,j}(i)^{-1}R_{\varpi,j}(i')$ gives $S\subseteq S'$. Since $|S|=|S'|=j$, we get $S=S'$.
 
-$$
-(\mathrm{satakeGL}_O(hπ,S,c))^{-1}\cdot \mathrm{satakeGL}_O(hπ,S,c')
-\in \mathrm{GLint}(\mathrm{Fin}\ n,O).
-$$
-
-Then for every `p : satakePairs S`,
-
-$$
-\pi^{-1}\cdot\bigl((c'(p):L)-(c(p):L)\bigr)\in O.
-$$
-
-Proof: Write `p=(a,l)`, so `a∈S`, `l∉S`, and `a<l`. By D17, the `(a,l)` entry of the relative matrix lies in `O`. Apply D24: since `a∈S` and `l∉S`, the outer diagonal factors are `π^{-1}` and `1`. Expand
-
-$$
-(1-N_c)(1+N_{c'})=1+N_{c'}-N_c-N_cN_{c'}.
-$$
-
-At the off-diagonal position `(a,l)`, the identity entry is zero; D6 gives `N_cN_{c'}=0`; and the remaining `N` entries are exactly `c'(p)` and `-c(p)`. Thus the entry is `π^{-1}(c'(p)-c(p))`, which lies in `O`.
-
-## D27. `Formalism.UG.P.satakeRes`
-
-Abbreviation. Parameters: explicit `O : Subring L`, explicit `π : O`. It returns the quotient type
-
-$$
-O\big/\langle \pi\rangle,
-$$
-
-where `⟨π⟩` is the ideal of `O` generated by the singleton `{π}`. It is a type. No nonzero hypothesis on `π` is assumed.
-
-## D28. `Formalism.UG.P.satakeSec`
-
-Definition. Parameters: explicit `O : Subring L`, explicit `π : O`, explicit `r : satakeRes O π`. It returns an element of `O` chosen as a representative of the quotient class `r` under the quotient map `O → O/⟨π⟩`, using `Function.surjInv` for the surjectivity of that quotient map. It is noncomputable and not canonical.
-
-## D29. `Formalism.UG.P.satakeSec_mk`
-
-Theorem. For `π : O` and `r : satakeRes O π`, the quotient class of `satakeSec O π r` is `r`:
-
-$$
-[\mathrm{satakeSec}_O(\pi,r)] = r
-\quad\text{in } O/\langle \pi\rangle.
-$$
-
-Proof: This is the defining property of `Function.surjInv`: applying the surjectivity inverse of the quotient map to `r` gives a preimage of `r`.
-
-## D30. `Formalism.UG.P.satakeRep`
-
-Definition. Parameters: explicit `O : Subring L`, explicit `π : O`, explicit `hπ : (\pi:L)\neq 0`, explicit `j : ℕ`, and explicit
-
-$$
-i : \sum_{S:\{S:\mathrm{Finset}(\mathrm{Fin}\ n)\mid S.\mathrm{card}=j\}}
-\mathrm{satakePairs}(S)\to \mathrm{satakeRes}(O,\pi).
-$$
-
-Thus `i` consists of a finite set `S` of cardinality `j` together with a function from `satakePairs S` to the quotient `O/⟨π⟩`. The definition returns an element of `GL (Fin n) L`:
-
-$$
-\mathrm{satakeGL}_O(hπ,S,\; p\mapsto \mathrm{satakeSec}_O(\pi,i_2(p))).
-$$
-
-In words, each quotient coefficient is first lifted to a representative in `O` using `satakeSec`, and then the resulting `satakeGL` matrix is formed.
-
-## D31. `Formalism.UG.P.satakeRep_inj`
-
-Theorem. Let `π : O` satisfy `(\pi:L)\neq 0` and `(\pi:L)^{-1}\notin O`. Fix `j : ℕ`, and let
-
-$$
-i,i' :
-\sum_{S:\{S:\mathrm{Finset}(\mathrm{Fin}\ n)\mid S.\mathrm{card}=j\}}
-\mathrm{satakePairs}(S)\to \mathrm{satakeRes}(O,\pi).
-$$
-
-If
-
-$$
-(\mathrm{satakeRep}_O(\pi,hπ,j,i))^{-1}
-\cdot
-\mathrm{satakeRep}_O(\pi,hπ,j,i')
-\in \mathrm{GLint}(\mathrm{Fin}\ n,O),
-$$
-
-then `i = i'`.
-
-Proof: Write `i=(S,r)` and `i'=(S',r')`. By D25 applied to the representatives given by `satakeSec`, the hypothesis implies `S ⊆ S'`. Since both `S` and `S'` have cardinality `j`, they are equal. After substituting `S'=S`, D26 gives, for every `p : satakePairs S`,
-
-$$
-\pi^{-1}\bigl(\mathrm{satakeSec}(\pi,r'(p))-\mathrm{satakeSec}(\pi,r(p))\bigr)\in O.
-$$
-
-Multiplying by `π` in `L` shows that the difference of the two chosen representatives lies in the ideal `⟨π⟩`. Therefore their quotient classes are equal, i.e. `r'(p)=r(p)` for all `p` by D29. Hence `r=r'`, and therefore `i=i'`.
+Now fix $p\in\mathcal P(S)$. By Theorem 26,
+\[
+\rho^{-1}\bigl(c'_p-c_p\bigr)\in O.
+\]
+Let $y\in O$ be this element. Then in $O$,
+\[
+c'_p-c_p=\varpi y,
+\]
+because $\rho=\iota(\varpi)$ and $\rho^{-1}$ is the inverse of $\iota(\varpi)$ in $L$; the hypothesis $\rho\neq0$ is used here. Hence $c'_p-c_p\in(\varpi)$, so $c'_p$ and $c_p$ have the same class in $R_\varpi$. By Lemma 29, the class of $c_p=s_\varpi(r(p))$ is $r(p)$, and the class of $c'_p=s_\varpi(r'(p))$ is $r'(p)$. Therefore $r(p)=r'(p)$ for every $p\in\mathcal P(S)$. Since also $S=S'$, we conclude $r=r'$ and hence $i=i'$.

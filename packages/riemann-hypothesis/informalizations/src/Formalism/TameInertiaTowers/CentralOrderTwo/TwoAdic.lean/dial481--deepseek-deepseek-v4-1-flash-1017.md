@@ -1,315 +1,146 @@
 ---
 module: "src/Formalism/TameInertiaTowers/CentralOrderTwo/TwoAdic.lean"
-declarations: ["Formalism.TwoAdicCyclotomicDecomposition.TwoAdicValuation.vEq", "Formalism.TwoAdicCyclotomicDecomposition.TwoAdicValuation.vNat", "Formalism.TwoAdicCyclotomicDecomposition.TwoAdicValuation.pow_sub_one_ne", "Formalism.TwoAdicCyclotomicDecomposition.TwoAdicValuation.sq_split", "Formalism.TwoAdicCyclotomicDecomposition.TwoAdicValuation.val_even", "Formalism.TwoAdicCyclotomicDecomposition.TwoAdicValuation.val_odd", "Formalism.TwoAdicCyclotomicDecomposition.TwoAdicValuation.powEq", "Formalism.TwoAdicCyclotomicDecomposition.twoAdicVal", "Formalism.TwoAdicCyclotomicDecomposition.twoAdicOrder"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "27ad8f63b368fd55da7714a91035887cc193de908093c2e99cfdc5a57813c46d", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 10, "undecided": 0, "verified": 9, "wrong": 1}
 ---
 
-# Setting
+# Mathematical Exposition
 
-This module introduces no new definitions, structures, classes, or notation. The first eight lemmas are in the namespace `Formalism.TwoAdicCyclotomicDecomposition.TwoAdicValuation`; the last two theorems are in the parent namespace `Formalism.TwoAdicCyclotomicDecomposition` and use the earlier lemmas by their short names.
+This module proves two main results. First, for an odd integer \(x\) with \(x^2\ne1\) and every positive integer \(u\), it gives the exact \(2\)-adic valuation of \(x^u-1\), with separate formulas according as \(u\) is even or odd, together with a logarithmic upper bound. Second, it computes the multiplicative order of \(x\) modulo \(2^M\) as a power of \(2\) determined by \(M\) and \(\nu_2(x^2-1)\). The central idea is to translate the congruence \(x^u\equiv1\pmod{2^N}\) into the inequality \(N\le\nu_2(x^u-1)\), then apply the valuation formula to the special exponents \(u=2^j\).
 
-There are no ambient section variables or global hypotheses. Every declaration explicitly quantifies its parameters. All quantified types lie in `Type`; there are no universe parameters. In several proofs the primality of $2$ is installed as a local instance, but this is not an assumption in any statement.
+For a nonzero integer \(r\), let \(\nu_2(r)\) be the largest nonnegative integer \(k\) such that \(2^k\mid r\). For a positive natural number \(q\), the same notation \(\nu_2(q)\) denotes the largest \(k\) with \(2^k\mid q\). For a nonzero integer \(z\), let \(\operatorname{mult}_2(z)\in\mathbb N\cup\{\infty\}\) be the supremum of all \(k\) such that \(2^k\mid z\). We write \(\lfloor\log_2 u\rfloor\) for the greatest integer \(k\) with \(2^k\le u\). For a natural number \(M\) and an odd integer \(y\), let \(\operatorname{ord}_{2^M}(y)\) denote the multiplicative order of the residue class of \(y\) modulo \(2^M\); since \(y\) is odd, this residue class is a unit.
 
-For readability, write
+<!-- lean: Formalism.TwoAdicCyclotomicDecomposition.TwoAdicValuation.vEq -->
+**Lemma 1 (The integer valuation is the multiplicity).** If \(z\) is a nonzero integer, then \(\nu_2(z)\), viewed as an extended natural number, equals \(\operatorname{mult}_2(z)\).
 
-$$
-v_2^{\mathrm{int}}(z)=\operatorname{padicValInt}(2,z)\in\mathbb N
-\quad (z\in\mathbb Z),
-\qquad
-v_2^{\mathrm{nat}}(e)=\operatorname{padicValNat}(2,e)\in\mathbb N
-\quad (e\in\mathbb N).
-$$
+**Proof.** This is the standard identification of the \(2\)-adic valuation on \(\mathbb Z\) with the multiplicity of \(2\) in \(z\). The hypothesis \(z\ne0\) ensures that the multiplicity is finite and that both sides are defined. \(\square\)
 
-Also write $\operatorname{ord}(x)$ for the multiplicative order of $x$, and $[a]_{2^N}$ for the class of an integer $a$ in $\mathbb Z/2^N\mathbb Z$.
+<!-- lean: Formalism.TwoAdicCyclotomicDecomposition.TwoAdicValuation.vNat -->
+**Lemma 2 (The natural valuation is the multiplicity).** If \(q\) is a nonzero natural number, then \(\nu_2(q)\), viewed as an extended natural number, equals the multiplicity of \(2\) in \(q\) regarded as an integer.
 
----
+**Proof.** This is the natural-number case of the same identification. The hypothesis \(q\ne0\) ensures that the multiplicity is finite. \(\square\)
 
-## D1. `Formalism.TwoAdicCyclotomicDecomposition.TwoAdicValuation.vEq`
+<!-- lean: Formalism.TwoAdicCyclotomicDecomposition.TwoAdicValuation.pow_sub_one_ne -->
+**Lemma 3 (Powers do not equal one).** Let \(w\) be an integer with \(w^2\ne1\), and let \(r\) be a positive natural number. Then \(w^r-1\ne0\).
 
-For every integer $z$ and every hypothesis $z\neq 0$,
+**Proof.** If \(w^r-1=0\), then \(w^r=1\). Taking absolute values gives \(|w|^r=1\). Since \(r>0\) and \(|w|\ge0\), this forces \(|w|=1\), hence \(w^2=1\), contradicting the hypothesis. Thus \(w^r\ne1\). \(\square\)
 
-$$
-\bigl(v_2^{\mathrm{int}}(z):\mathbb N_\infty\bigr)
-=
-\operatorname{emultiplicity}_{\mathbb Z}(2,z),
-$$
+<!-- lean: Formalism.TwoAdicCyclotomicDecomposition.TwoAdicValuation.geom_odd -->
+**Lemma 4 (Parity of a geometric sum).** Let \(b\) be an odd integer and let \(h\) be a natural number. Define \(S_h=\sum_{i=0}^{h-1}b^i\), with \(S_0=0\). Then \(S_h\) is odd if and only if \(h\) is odd.
 
-where the $2$ on the right is regarded as an integer. The parameters $z$ and the nonzero hypothesis are explicit.
+**Proof.** Induct on \(h\). The base case \(S_0=0\) is even, matching the evenness of \(0\). For the induction step, \(S_{h+1}=S_h+b^h\). Since \(b\) is odd, every power \(b^h\) is odd, so adding \(b^h\) flips parity. Thus \(S_{h+1}\) is odd exactly when \(S_h\) is even, which by the induction hypothesis is exactly when \(h\) is even, equivalently when \(h+1\) is odd. \(\square\)
 
-Proof: the proof installs primality of $2$. It rewrites the integer valuation as the natural valuation of $|z|$, applies the standard identity relating natural valuation and extended multiplicity, and then uses the compatibility of extended multiplicity with absolute value on integers. The final equality is definitional.
+<!-- lean: Formalism.TwoAdicCyclotomicDecomposition.TwoAdicValuation.sq_split -->
+**Lemma 5 (Valuation of a difference of squares).** If \(c\) is an integer with \(c^2\ne1\), then
+\[
+\nu_2(c^2-1)=\nu_2(c-1)+\nu_2(c+1).
+\]
 
----
+**Proof.** Since \(c^2\ne1\), we have \(c\ne1\) and \(c\ne-1\), so both \(c-1\) and \(c+1\) are nonzero. The identity \(c^2-1=(c-1)(c+1)\) and additivity of \(\nu_2\) on products of nonzero integers give the result. \(\square\)
 
-## D2. `Formalism.TwoAdicCyclotomicDecomposition.TwoAdicValuation.vNat`
+<!-- lean: Formalism.TwoAdicCyclotomicDecomposition.TwoAdicValuation.val_even -->
+**Lemma 6 (Even-exponent valuation formula).** Let \(d\) be an odd integer with \(d^2\ne1\), and let \(s\) be a positive even natural number. Then
+\[
+\nu_2(d^s-1)+1=\nu_2(d^2-1)+\nu_2(s).
+\]
 
-For every natural number $e$ and every hypothesis $e\neq 0$,
+**Proof.** We use the standard two-adic lifting formula: for an odd integer \(d\) with \(d^2\ne1\) and a positive even integer \(s\),
+\[
+\nu_2(d^s-1)=\nu_2(d-1)+\nu_2(d+1)+\nu_2(s)-1.
+\]
+The hypotheses that \(d\) is odd and \(s\) is positive and even are exactly those needed for this formula; the condition \(d^2\ne1\) ensures the displayed valuations are finite and the factors are nonzero. By Lemma 5, \(\nu_2(d^2-1)=\nu_2(d-1)+\nu_2(d+1)\). Substituting and rearranging gives the claimed identity. \(\square\)
 
-$$
-\bigl(v_2^{\mathrm{nat}}(e):\mathbb N_\infty\bigr)
-=
-\operatorname{emultiplicity}_{\mathbb Z}(2,(e:\mathbb Z)).
-$$
+<!-- lean: Formalism.TwoAdicCyclotomicDecomposition.TwoAdicValuation.val_odd -->
+**Lemma 7 (Odd-exponent valuation formula).** Let \(f\) be an odd integer with \(f^2\ne1\), and let \(t\) be an odd natural number. Then
+\[
+\nu_2(f^t-1)=\nu_2(f-1).
+\]
 
-The parameters $e$ and the nonzero hypothesis are explicit.
+**Proof.** Since \(t\) is odd, it is positive. By Lemma 4, the geometric sum
+\[
+T=1+f+\cdots+f^{t-1}
+\]
+is odd. Hence \(T\ne0\) and \(\nu_2(T)=0\). Also \(f^2\ne1\) gives \(f-1\ne0\). Factoring \(f^t-1=(f-1)T\) and using additivity of \(\nu_2\) on nonzero products yields
+\[
+\nu_2(f^t-1)=\nu_2(f-1)+\nu_2(T)=\nu_2(f-1).
+\]
+\(\square\)
 
-Proof: the proof installs primality of $2$, applies the standard identity relating natural valuation and extended multiplicity for nonzero natural numbers, and then rewrites the extended multiplicity of the coerced natural number as the extended multiplicity of the corresponding integer. The final equality is definitional.
+<!-- lean: Formalism.TwoAdicCyclotomicDecomposition.TwoAdicValuation.powEq -->
+**Lemma 8 (Congruence criterion).** Let \(N\) and \(m\) be natural numbers, and let \(g\) be an integer with \(g^m-1\ne0\). Then
+\[
+(g\bmod 2^N)^m=1\ \text{in}\ \mathbb Z/2^N\mathbb Z
+\quad\Longleftrightarrow\quad
+N\le\nu_2(g^m-1).
+\]
 
----
+**Proof.** The congruence \((g\bmod 2^N)^m=1\) is equivalent to \(g^m\equiv1\pmod{2^N}\), hence to \(2^N\mid g^m-1\). Since \(g^m-1\ne0\), divisibility by \(2^N\) is equivalent to \(N\le\nu_2(g^m-1)\). \(\square\)
 
-## D3. `Formalism.TwoAdicCyclotomicDecomposition.TwoAdicValuation.pow_sub_one_ne`
-
-For every integer $a$, every hypothesis $a^2\neq 1$, every natural number $e$, and every hypothesis $0<e$,
-
-$$
-a^e-1\neq 0.
-$$
-
-All parameters $a$, the hypothesis $a^2\neq 1$, the exponent $e$, and the positivity hypothesis are explicit.
-
-Proof: assume $a^e-1=0$, so $a^e=1$. Taking absolute values gives $|a|^e=1$. Since $|a|\ge 0$ and $e>0$, it follows that $|a|=1$. Hence $a^2=|a|^2=1$, contradicting the hypothesis $a^2\neq 1$.
-
----
-
-## D4. `Formalism.TwoAdicCyclotomicDecomposition.TwoAdicValuation.geom_odd`
-
-For every integer $a$, every hypothesis that $a$ is odd, and every natural number $n$,
-
-$$
-\operatorname{Odd}\!\left(\sum_{i=0}^{n-1} a^i\right)
-\longleftrightarrow
-\operatorname{Odd}(n).
-$$
-
-The parameters $a$, the oddness hypothesis on $a$, and $n$ are explicit. The sum is the finite sum over $i=0,\dots,n-1$, with the empty sum interpreted as $0$.
-
-Proof: induction on $n$. The case $n=0$ is immediate. In the successor step, write
-
-$$
-\sum_{i=0}^{n} a^i
-=
-\left(\sum_{i=0}^{n-1} a^i\right)+a^n.
-$$
-
-Since $a$ is odd, $a^n$ is odd, hence not even. The proof combines the induction hypothesis with the parity rule for adding an odd number and the parity rule for adding one to a natural number.
-
----
-
-## D5. `Formalism.TwoAdicCyclotomicDecomposition.TwoAdicValuation.sq_split`
-
-For every integer $a$ and every hypothesis $a^2\neq 1$,
-
-$$
-v_2^{\mathrm{int}}(a^2-1)
-=
-v_2^{\mathrm{int}}(a-1)+v_2^{\mathrm{int}}(a+1).
-$$
-
-Both parameters $a$ and the hypothesis $a^2\neq 1$ are explicit.
-
-Proof: the hypothesis $a^2\neq 1$ implies $a-1\neq 0$ and $a+1\neq 0$. The proof factors
-
-$$
-a^2-1=(a-1)(a+1)
-$$
-
-and applies the additivity of the integer $2$-adic valuation on a product of two nonzero integers. Primality of $2$ is installed locally but is not part of the statement.
-
----
-
-## D6. `Formalism.TwoAdicCyclotomicDecomposition.TwoAdicValuation.val_even`
-
-For every integer $a$, every hypothesis that $a$ is odd, every hypothesis $a^2\neq 1$, every natural number $e$, every hypothesis $0<e$, and every hypothesis that $e$ is even,
-
-$$
-v_2^{\mathrm{int}}(a^e-1)+1
-=
-v_2^{\mathrm{int}}(a^2-1)+v_2^{\mathrm{nat}}(e).
-$$
-
-All parameters $a$, oddness of $a$, $a^2\neq 1$, $e$, positivity of $e$, and evenness of $e$ are explicit.
-
-Proof: the proof installs primality of $2$. It first uses D3 to obtain $a^e-1\neq 0$, and directly proves $a-1\neq 0$ and $a+1\neq 0$. Since $a$ is odd, $2$ divides $a-1$ but $2$ does not divide $a$. With these divisibility facts and evenness of $e$, the proof applies the standard integer $2$-adic LTE formula for $a^e-1^e$. It rewrites the resulting extended-multiplicity terms as integer and natural valuations using D1 and D2, and then replaces the valuation of $a^2-1$ by the sum of the valuations of $a-1$ and $a+1$ using D5. The final step is arithmetic.
-
----
-
-## D7. `Formalism.TwoAdicCyclotomicDecomposition.TwoAdicValuation.val_odd`
-
-For every integer $a$, every hypothesis that $a$ is odd, every hypothesis $a^2\neq 1$, every natural number $e$, and every hypothesis that $e$ is odd,
-
-$$
-v_2^{\mathrm{int}}(a^e-1)
-=
-v_2^{\mathrm{int}}(a-1).
-$$
-
-All parameters $a$, oddness of $a$, $a^2\neq 1$, $e$, and oddness of $e$ are explicit.
-
-Proof: the proof installs primality of $2$ and shows $a-1\neq 0$. It applies D4 to $a$ and the odd exponent $e$, obtaining that the geometric sum
-
-$$
-S=\sum_{i=0}^{e-1}a^i
-$$
-
-is odd. Hence $S\neq 0$ and $2$ does not divide $S$. The proof rewrites
-
-$$
-a^e-1=(a-1)S
-$$
-
-and applies additivity of the $2$-adic valuation on the product $(a-1)S$. Since $S$ is odd, its valuation is zero, so the valuation of $a^e-1$ equals the valuation of $a-1$.
-
----
-
-## D8. `Formalism.TwoAdicCyclotomicDecomposition.TwoAdicValuation.powEq`
-
-For every natural numbers $N$ and $m$, every integer $a$, and every hypothesis $a^m-1\neq 0$,
-
-$$
-([a]_{2^N})^m=1
-\longleftrightarrow
-N\le v_2^{\mathrm{int}}(a^m-1).
-$$
-
-All parameters $N$, $m$, $a$, and the nonzero hypothesis are explicit.
-
-Proof: the proof installs primality of $2$. It translates the equality $([a]_{2^N})^m=1$ into the statement that the integer $a^m-1$ maps to zero in $\mathbb Z/2^N\mathbb Z$. By the standard integer congruence criterion in `ZMod`, this is equivalent to $2^N\mid a^m-1$. Finally, the standard valuation-divisibility criterion for $2$-adic valuations gives the equivalence with $N\le v_2^{\mathrm{int}}(a^m-1)$, using the nonzero hypothesis to exclude the zero case. No earlier declaration from this module is used.
-
----
-
-## D9. `Formalism.TwoAdicCyclotomicDecomposition.twoAdicVal`
-
-The theorem has no explicit parameters. Its conclusion is the proposition `Formalism.TwoAdicCyclotomicDecomposition.TwoAdicVal`. Concretely, it states the following.
-
-For every integer $a$, if $a$ is odd and $a^2\neq 1$, then for every natural number $e$ with $0<e$,
-
-$$
-v_2^{\mathrm{int}}(a^e-1)
-=
+<!-- lean: Formalism.TwoAdicCyclotomicDecomposition.twoAdicVal -->
+**Theorem 9 (The two-adic valuation formula for odd bases).** Let \(x\) be an odd integer with \(x^2\ne1\), and let \(u\) be a positive natural number. Then
+\[
+\nu_2(x^u-1)=
 \begin{cases}
-v_2^{\mathrm{int}}(a^2-1)+v_2^{\mathrm{nat}}(e)-1,
-& \text{if }e\text{ is even},\\[2mm]
-v_2^{\mathrm{int}}(a-1),
-& \text{if }e\text{ is odd},
+\nu_2(x^2-1)+\nu_2(u)-1, & u\ \text{even},\\[2mm]
+\nu_2(x-1), & u\ \text{odd},
 \end{cases}
-$$
+\]
+and moreover
+\[
+\nu_2(x^u-1)\le \nu_2(x^2-1)+\lfloor\log_2 u\rfloor.
+\]
 
-and also
+**Proof.** If \(u\) is even, Lemma 6 gives
+\[
+\nu_2(x^u-1)+1=\nu_2(x^2-1)+\nu_2(u),
+\]
+which is the stated equality after rearranging. For the inequality, \(u>0\) implies \(2^{\nu_2(u)}\le u\), so \(\nu_2(u)\le\lfloor\log_2 u\rfloor\); hence the even-case equality gives the claimed upper bound.
 
-$$
-v_2^{\mathrm{int}}(a^e-1)
-\le
-v_2^{\mathrm{int}}(a^2-1)+\lfloor \log_2 e\rfloor.
-$$
+If \(u\) is odd, Lemma 7 gives \(\nu_2(x^u-1)=\nu_2(x-1)\). By Lemma 5,
+\[
+\nu_2(x^2-1)=\nu_2(x-1)+\nu_2(x+1),
+\]
+so \(\nu_2(x-1)\le\nu_2(x^2-1)\). Since \(u>0\), we also have \(\lfloor\log_2 u\rfloor\ge0\), and the inequality follows. \(\square\)
 
-Here $\lfloor \log_2 e\rfloor$ is the natural logarithm base $2$.
-
-Proof: the proof introduces $a$, the oddness hypothesis, the hypothesis $a^2\neq 1$, $e$, and the positivity hypothesis, and splits on whether $e$ is even.
-
-If $e$ is even, D6 gives
-
-$$
-v_2^{\mathrm{int}}(a^e-1)+1
-=
-v_2^{\mathrm{int}}(a^2-1)+v_2^{\mathrm{nat}}(e).
-$$
-
-Rearranging gives the displayed equality in the even case. The standard bound $v_2^{\mathrm{nat}}(e)\le \lfloor \log_2 e\rfloor$ then yields the required inequality.
-
-If $e$ is odd, D7 gives
-
-$$
-v_2^{\mathrm{int}}(a^e-1)
-=
-v_2^{\mathrm{int}}(a-1),
-$$
-
-which is the displayed equality in the odd case. D5 gives
-
-$$
-v_2^{\mathrm{int}}(a^2-1)
-=
-v_2^{\mathrm{int}}(a-1)+v_2^{\mathrm{int}}(a+1).
-$$
-
-Since all valuations are natural numbers, this implies the required inequality
-
-$$
-v_2^{\mathrm{int}}(a^e-1)
-\le
-v_2^{\mathrm{int}}(a^2-1)+\lfloor \log_2 e\rfloor.
-$$
-
-The proof finishes by arithmetic.
-
----
-
-## D10. `Formalism.TwoAdicCyclotomicDecomposition.twoAdicOrder`
-
-The theorem has no explicit parameters. Its conclusion is the proposition `Formalism.TwoAdicCyclotomicDecomposition.TwoAdicOrder`. Concretely, it states the following.
-
-For every natural number $N$ and every integer $a$, if $a$ is odd and $a^2\neq 1$, then
-
-$$
-\operatorname{ord}\bigl([a]_{2^N}\bigr)
-=
+<!-- lean: Formalism.TwoAdicCyclotomicDecomposition.twoAdicOrder -->
+**Theorem 10 (Order modulo powers of two).** Let \(M\) be a natural number and let \(y\) be an odd integer with \(y^2\ne1\). Then
+\[
+\operatorname{ord}_{2^M}(y)=
 \begin{cases}
-1, & \text{if }[a]_{2^N}=1,\\[2mm]
-2^{\max\left(1,\;N+1-v_2^{\mathrm{int}}(a^2-1)\right)},
-& \text{otherwise},
+1, & y\equiv1\pmod{2^M},\\[2mm]
+2^{\max\{1,\;M+1-\nu_2(y^2-1)\}}, & y\not\equiv1\pmod{2^M}.
 \end{cases}
-$$
+\]
 
-where the subtraction $N+1-v_2^{\mathrm{int}}(a^2-1)$ is natural-number subtraction and $\operatorname{ord}$ is taken in the multiplicative monoid $\mathbb Z/2^N\mathbb Z$.
+**Proof.** Let \(V=\nu_2(y^2-1)\) and \(K=\max\{1,M+1-V\}\). If \(y\equiv1\pmod{2^M}\), its residue class is the identity, so its order is \(1\).
 
-Proof: the proof introduces $N$, $a$, the oddness hypothesis, and the hypothesis $a^2\neq 1$, and installs primality of $2$. It splits on whether $[a]_{2^N}=1$.
+Assume now \(y\not\equiv1\pmod{2^M}\). Since \(K\ge1\), write \(K=n+1\) with \(n\ge0\). We will show
+\[
+y^{2^n}\not\equiv1\pmod{2^M}
+\qquad\text{and}\qquad
+y^{2^{n+1}}\equiv1\pmod{2^M}.
+\]
+Because \(y\) is odd, its residue class is a unit modulo \(2^M\). The elementary order criterion says that if an element \(h\) satisfies \(h^{2^n}\ne1\) and \(h^{2^{n+1}}=1\), then its order is \(2^{n+1}\). Thus these two congruences will prove that the order is \(2^K\).
 
-If $[a]_{2^N}=1$, then its multiplicative order is $1$, matching the first branch.
+For every \(j\ge1\), Lemma 6 applied to \(d=y\) and \(s=2^j\) gives
+\[
+\nu_2(y^{2^j}-1)+1=V+j. \tag{1}
+\]
+Also, Lemma 3 ensures \(y^{2^j}-1\ne0\), so Lemma 8 converts the relevant congruences modulo \(2^M\) into the inequalities \(M\le\nu_2(y^{2^j}-1)\).
 
-Otherwise, put
+If \(n=0\), then \(K=1\), so \(M+1-V\le1\), hence \(M\le V\). Therefore \(y^2\equiv1\pmod{2^M}\) by Lemma 8, while \(y\not\equiv1\pmod{2^M}\) by assumption. The order criterion gives order \(2=2^K\).
 
-$$
-V=v_2^{\mathrm{int}}(a^2-1),
-\qquad
-K=\max(1,N+1-V).
-$$
-
-For every $j\ge 1$, D6 with exponent $2^j$ gives
-
-$$
-v_2^{\mathrm{int}}(a^{2^j}-1)+1=V+j,
-$$
-
-because $v_2^{\mathrm{nat}}(2^j)=j$. Also, D8 together with D3 gives, for every $j$,
-
-$$
-([a]_{2^N})^{2^j}=1
-\longleftrightarrow
-N\le v_2^{\mathrm{int}}(a^{2^j}-1).
-$$
-
-Since $K\ge 1$, write $K=n+1$. The proof applies the standard criterion for an element to have order a prime power, with prime $2$, to show that the order is $2^{n+1}=2^K$. It checks the two required power conditions as follows.
-
-- For the exponent $2^n$: if $n=0$, then the class is not $1$ by the branch assumption. If $n>0$, then $K>1$, so $K=N+1-V$. The valuation identity for $j=n$ gives
-  
-
-$$
-v_2^{\mathrm{int}}(a^{2^n}-1)=N-1,
-$$
-
-  so the power is not $1$.
-- For the exponent $2^{n+1}$: since $K\ge N+1-V$, the valuation identity for $j=n+1$ gives
-  
-
-$$
-v_2^{\mathrm{int}}(a^{2^{n+1}}-1)\ge N,
-$$
-
-  so the corresponding power is $1$.
-
-Thus the order is $2^K=2^{\max(1,N+1-V)}$, matching the second branch.
+If \(n>0\), then \(K>1\), so the maximum defining \(K\) must be \(M+1-V\); hence \(K=n+1=M+1-V\), that is, \(M=V+n\). Taking \(j=n\) in (1) gives
+\[
+\nu_2(y^{2^n}-1)=V+n-1<M,
+\]
+so \(y^{2^n}\not\equiv1\pmod{2^M}\). Taking \(j=n+1\) in (1) gives
+\[
+\nu_2(y^{2^{n+1}}-1)=V+n=M,
+\]
+so \(y^{2^{n+1}}\equiv1\pmod{2^M}\). The order criterion now gives order \(2^{n+1}=2^K\). This proves the stated formula in all cases. \(\square\)

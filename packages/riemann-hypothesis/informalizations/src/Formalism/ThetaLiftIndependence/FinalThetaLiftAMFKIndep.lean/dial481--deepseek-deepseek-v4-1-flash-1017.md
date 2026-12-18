@@ -1,23 +1,36 @@
 ---
 module: "src/Formalism/ThetaLiftIndependence/FinalThetaLiftAMFKIndep.lean"
-declarations: ["Formalism.ThetaLiftIndependence.final_gaussOp"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "258416ad67e4db31d15820b52125b5d06ca1406950f64fa9a6005f3ba423e324", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `Formalism.ThetaLiftIndependence`. It introduces no ambient variables, no typeclass assumptions, and no local notation. Its only declaration is a theorem; it introduces no data, no definitions, and no noncomputable declarations. The theorem itself has no explicit parameters, no implicit parameters, no universe parameters, and no hypotheses. Its statement is the closed proposition `Formalism.ThetaLiftIndependence.GaussOp`, as defined in the reference material.
+The module records the Gauss operator identity: for a finite field, a complex vector space, a nontrivial additive character, and a representation of the unit group, the two Gauss operators built from these data compose to scalar multiplication by the cardinality of the field on every vector whose unweighted unit-orbit sum vanishes. The proof invokes the previously established comparison identity for Gauss operators.
 
-## D1. `Formalism.ThetaLiftIndependence.final_gaussOp`
+Let $\mathbb F$ be a finite field, let $V$ be a complex vector space, let $\psi$ be an additive character of $\mathbb F$ with values in $\mathbb C$, and let $\rho$ be a monoid homomorphism from the unit group $\mathbb F^\times$ to the monoid of complex-linear endomorphisms of $V$ under composition. Let $\iota:\mathbb F^\times\to\mathbb F$ be the inclusion. Define
+$$
+G_{\psi,\rho}=\sum_{c\in\mathbb F^\times}\psi(\iota(c))\,\rho(c),
+\qquad
+G_{\psi,\rho}^*=\sum_{c\in\mathbb F^\times}\psi(-\iota(c))\,\rho(c^{-1}).
+$$
+These are finite sums of complex-linear endomorphisms of $V$, hence complex-linear endomorphisms of $V$. Let $N=|\mathbb F|$, and let $\nu$ be the image of $N$ in $\mathbb C$.
 
-This is a theorem. It has no parameters and no hypotheses. Its conclusion is the proposition
+<!-- lean: Formalism.ThetaLiftIndependence.final_gaussOp -->
+**Theorem 1 (Gauss operator identity).** Assume $\psi\neq 1$, where $1$ denotes the constant additive character. For every $v\in V$ satisfying
+$$
+\sum_{c\in\mathbb F^\times}\rho(c)v=0,
+$$
+one has
+$$
+G_{\psi,\rho}\bigl(G_{\psi,\rho}^*(v)\bigr)=\nu v,
+\qquad
+G_{\psi,\rho}^*\bigl(G_{\psi,\rho}(v)\bigr)=\nu v.
+$$
 
-`Formalism.ThetaLiftIndependence.GaussOp`.
-
-The proof is immediate: it uses exactly the earlier result `Formalism.ThetaLiftIndependence.gaussOp_eq`, whose statement is precisely `Formalism.ThetaLiftIndependence.GaussOp`. Thus the theorem is proved directly by that result, with no additional arguments, cases, or auxiliary lemmas.
+**Proof.** This is the previously established Gauss-operator comparison identity, applied to the finite field $\mathbb F$, the complex vector space $V$, the additive character $\psi$, and the representation $\rho$.

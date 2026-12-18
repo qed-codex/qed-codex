@@ -1,444 +1,399 @@
 ---
 module: "src/Formalism/LogVandermondeBounds/LogVandermondeProofs/RamifiedLatticeOperatorIdentity.lean"
-declarations: ["Formalism.LogVandermondeBounds.product_first_zeroth_parts.up_down_operators_adjoint", "Formalism.LogVandermondeBounds.product_first_zeroth_parts.down_up_composition_formula", "Formalism.LogVandermondeBounds.product_first_zeroth_parts.up_down_composition_formula", "Formalism.LogVandermondeBounds.product_first_zeroth_parts.ramified_lattice_operator_identity"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "d65f7f71fef53cc695535766c15a32159a5feb703f53fdf980c7ec8cfa432809", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 30, "undecided": 0, "verified": 4, "wrong": 26}
 ---
 
-# Setting
-
-The module is in the namespace `Formalism.LogVandermondeBounds.product_first_zeroth_parts` and opens `Finset`. It uses the reference declarations `pair`, `opU`, `opD`, `diaP`, `diaV`, `nmP`, `nmV`, `trV`, `trP`, `AdjointReformulated`, `DualCompositionReformulated`, `CompositionWithDual`, and `UnitsSumZero` from the same namespace.
-
-The section `SlopeTestRemainingChoices` has ambient variables: $k$ is a type in an arbitrary universe with `Field k`, `Fintype k`, and `DecidableEq k`; $r:\mathbb N$; and $R$ is a type in an arbitrary universe with `CommRing R`. Each declaration uses only the subset of these assumptions that occurs in its statement. In particular, the `pair` lemmas before `opU_eq_opD` and the coordinate lemma `exists_coord_ne_zero` only need $k$ to be a field. The definitions `pairL`, `pairTwoLinear` and their application lemmas also only need $k$ to be a field.
-
-The closed theorems D26, D27, D28, and D30 prove the reference propositions `AdjointReformulated`, `DualCompositionReformulated`, `CompositionWithDual`, and `UnitsSumZero`. Those propositions quantify over small types $k,R:\mathrm{Type}$ (universe $0$) and include their own finiteness, decidable-equality, and commutative-ring assumptions. D29 restates the ambient variables explicitly and is universe-polymorphic.
-
-All sums are finite sums. `univ` denotes the finite universal set, $k^\times$ the unit group of $k$, and $\bullet$ the scalar action on functions. No global `noncomputable` command is used; classical logic is invoked locally in the proof of `trV_eq_zero`.
-
----
-
-## D1. `Formalism.LogVandermondeBounds.product_first_zeroth_parts.pair_comm`
-
-For a field $k$, a natural $r$, and $f,x:\mathrm{Fin}(r)\to k$,
-
-$$
-\operatorname{pair}(f,x)=\operatorname{pair}(x,f).
-$$
-
-The proof unfolds `pair` and applies commutativity of multiplication in each summand.
-
-## D2. `Formalism.LogVandermondeBounds.product_first_zeroth_parts.pair_smul_left`
-
-For a field $k$, $c:k$, $r:\mathbb N$, and $f,x:\mathrm{Fin}(r)\to k$,
-
-$$
-\operatorname{pair}(c\bullet f,x)=c\,\operatorname{pair}(f,x).
-$$
-
-The proof unfolds `pair`, pulls the scalar $c$ out of the finite sum, and uses associativity of multiplication.
-
-## D3. `Formalism.LogVandermondeBounds.product_first_zeroth_parts.pair_smul_right`
-
-For a field $k$, $c:k$, $r:\mathbb N$, and $f,x:\mathrm{Fin}(r)\to k$,
-
-$$
-\operatorname{pair}(f,c\bullet x)=c\,\operatorname{pair}(f,x).
-$$
-
-The proof uses D1 to move `pair`, then D2, then D1 again.
-
-## D4. `Formalism.LogVandermondeBounds.product_first_zeroth_parts.pair_zero_right`
-
-For a field $k$, $r:\mathbb N$, and $f:\mathrm{Fin}(r)\to k$,
-
-$$
-\operatorname{pair}(f,0)=0.
-$$
-
-The proof unfolds `pair`; every summand has a zero factor.
-
-## D5. `Formalism.LogVandermondeBounds.product_first_zeroth_parts.pair_add_left`
-
-For a field $k$, $r:\mathbb N$, and $f,g,x:\mathrm{Fin}(r)\to k$,
-
-$$
-\operatorname{pair}(f+g,x)=\operatorname{pair}(f,x)+\operatorname{pair}(g,x).
-$$
-
-The proof unfolds `pair`, uses distributivity in each coordinate, and uses additivity of finite sums.
-
-## D6. `Formalism.LogVandermondeBounds.product_first_zeroth_parts.pair_single_left`
-
-For a field $k$, $r:\mathbb N$, $i:\mathrm{Fin}(r)$, $t:k$, and $x:\mathrm{Fin}(r)\to k$,
-
-$$
-\operatorname{pair}(\mathrm{single}_i(t),x)=t\,x_i.
-$$
-
-The proof evaluates the sum by isolating the $i$-th term; all other terms vanish.
-
-## D7. `Formalism.LogVandermondeBounds.product_first_zeroth_parts.ne_zero_of_pair_eq_one`
-
-For a field $k$, $r:\mathbb N$, and $f,x:\mathrm{Fin}(r)\to k$, if
-
-$$
-\operatorname{pair}(f,x)=1,
-$$
-
-then $x\ne 0$. The proof assumes $x=0$, applies D4 to get $\operatorname{pair}(f,0)=0$, and contradicts $0\ne 1$.
-
-## D8. `Formalism.LogVandermondeBounds.product_first_zeroth_parts.opU_eq_opD`
-
-Let $k$ be a finite field with decidable equality, $r:\mathbb N$, $R$ a commutative ring, and $\psi:(\mathrm{Fin}(r)\to k)\to R$. Then as functions
-
-$$
-\operatorname{opU}\psi=\operatorname{opD}\psi.
-$$
-
-The proof extends to an arbitrary argument $f$, unfolds both operators, and shows the two filtered sums have the same filter using D1, since $\operatorname{pair}(f,x)=1$ is equivalent to $\operatorname{pair}(x,f)=1$.
-
-## D9. `Formalism.LogVandermondeBounds.product_first_zeroth_parts.nmP_eq_nmV`
-
-Let $k$ be a finite field with decidable equality, $r:\mathbb N$, $R$ a commutative ring, and $\phi:(\mathrm{Fin}(r)\to k)\to R$. Then as functions
-
-$$
-\operatorname{nmP}\phi=\operatorname{nmV}\phi.
-$$
-
-The proof extends to $f$, unfolds both definitions, and reindexes the sum over $k^\times$ by the inverse map $c\mapsto c^{-1}$.
-
-## D10. `Formalism.LogVandermondeBounds.product_first_zeroth_parts.comm_U`
-
-Let $k$ be a finite field with decidable equality, $r:\mathbb N$, $R$ a commutative ring, $c:k^\times$, and $\psi:(\mathrm{Fin}(r)\to k)\to R$. Then as functions
-
-$$
-\operatorname{opU}(\operatorname{diaV}_c\psi)
-=
-\operatorname{diaP}_c(\operatorname{opU}\psi).
-$$
-
-The proof extends to $f$ and changes variables by the bijection $x\mapsto c^{-1}\bullet x$, with inverse $y\mapsto c\bullet y$. The condition $\operatorname{pair}(f,x)=1$ is transformed using D2 and D3 and the identities $c^{-1}c=1$ and $cc^{-1}=1$.
-
-## D11. `Formalism.LogVandermondeBounds.product_first_zeroth_parts.comm_U_apply`
-
-With the same assumptions as D10, for every $f:\mathrm{Fin}(r)\to k$,
-
-$$
-\operatorname{opU}(\operatorname{diaV}_c\psi)(f)
-=
-\operatorname{diaP}_c(\operatorname{opU}\psi)(f).
-$$
-
-This is the pointwise version of D10, obtained by applying D10 to $f$.
-
-## D12. `Formalism.LogVandermondeBounds.product_first_zeroth_parts.nmP_opU`
-
-Let $k$ be a finite field with decidable equality, $r:\mathbb N$, $R$ a commutative ring, $\psi:(\mathrm{Fin}(r)\to k)\to R$, and $f:\mathrm{Fin}(r)\to k$. Then
-
-$$
-\operatorname{nmP}(\operatorname{opU}\psi)(f)
-=
-\sum_{\substack{x:\mathrm{Fin}(r)\to k\\ \operatorname{pair}(f,x)=1}}
-\operatorname{nmV}\psi(x).
-$$
-
-The proof unfolds `nmP`, rewrites each $\operatorname{diaP}_c(\operatorname{opU}\psi)(f)$ using D11, unfolds `opU` and `nmV`, and interchanges the two finite sums.
-
-## D13. `Formalism.LogVandermondeBounds.product_first_zeroth_parts.exists_coord_ne_zero`
-
-For a field $k$, $r:\mathbb N$, and $x:\mathrm{Fin}(r)\to k$, if $x\ne 0$, then there exists $i:\mathrm{Fin}(r)$ with $x_i\ne 0$. The proof argues by contradiction: if every coordinate is zero, then $x$ is the zero function.
-
-## D14. `Formalism.LogVandermondeBounds.product_first_zeroth_parts.nmV_eq_image`
-
-Let $k$ be a finite field with decidable equality, $r:\mathbb N$, $R$ a commutative ring, $\psi:(\mathrm{Fin}(r)\to k)\to R$, and $x:\mathrm{Fin}(r)\to k$ with $x\ne 0$. Then
-
-$$
-\operatorname{nmV}\psi(x)
-=
-\sum_{y\in \operatorname{im}\bigl(c:k^\times\mapsto (c^{-1}:k)\bullet x\bigr)}
-\psi(y).
-$$
-
-The proof chooses a nonzero coordinate of $x$ using D13. It unfolds `nmV` and applies the finite-sum image formula. The map $c\mapsto c^{-1}\bullet x$ is injective on $k^\times$, because equality at the chosen nonzero coordinate gives equality of the scalars $c^{-1}$ and $d^{-1}$, hence $c=d$.
-
-## D15. `Formalism.LogVandermondeBounds.product_first_zeroth_parts.mem_image_orbit`
-
-Let $k$ be a finite field with decidable equality, $r:\mathbb N$, and $x,y:\mathrm{Fin}(r)\to k$. Then
-
-$$
-y\in \operatorname{im}\bigl(c:k^\times\mapsto (c^{-1}:k)\bullet x\bigr)
-\iff
-\exists u:k^\times,\ u\bullet x=y.
-$$
-
-The proof unfolds membership in the image. One direction uses $u=c^{-1}$; the other uses $c=u^{-1}$.
-
-## D16. `Formalism.LogVandermondeBounds.product_first_zeroth_parts.mem_image_line`
-
-Let $k$ be a finite field with decidable equality, $r:\mathbb N$, and $x:\mathrm{Fin}(r)\to k$ with $x\ne 0$. For $y:\mathrm{Fin}(r)\to k$,
-
-$$
-y\in \operatorname{im}\bigl(c:k^\times\mapsto (c^{-1}:k)\bullet x\bigr)
-\iff
-y\ne 0\ \text{and}\ \exists c:k,\ y=c\bullet x.
-$$
-
-The proof uses D15. If $y=u\bullet x$ with $u$ a unit, then $y\ne 0$ because $x\ne 0$ and $u$ is invertible. Conversely, if $y=c\bullet x$ and $y\ne 0$, then $c\ne 0$, so $c$ is a unit.
-
-## D17. `Formalism.LogVandermondeBounds.product_first_zeroth_parts.trV_eq_zero`
-
-Let $k$ be a finite field with decidable equality, $r:\mathbb N$, $R$ a commutative ring, and $\psi:(\mathrm{Fin}(r)\to k)\to R$. If
-
-$$
-\forall y,\quad y\ne 0\implies \operatorname{nmV}\psi(y)=0,
-$$
-
+# Mathematical Exposition
+
+Let \(k\) be a finite field, let \(X=k^r\), and let \(R\) be a commutative ring. Write \(q=|k|\), and write \(q_R\in R\) for the image of \(q\) under the canonical map \(\mathbb N\to R\). The main result is the ramified lattice operator identity: if a function \(\psi:X\to R\) has zero sum over every nonzero dilation orbit, then the up operator followed by the down operator acts on \(\psi\) by the scalar \(q_R^{r-1}\) away from zero, while its up-dilation sum and nonzero trace vanish; the dual statement holds with the roles of the up and down operators exchanged. The central computation is the pointwise dual composition formula
+\[
+D(U\psi)(x)=q_R^{\,r-1}\psi(x)-q_R^{\,r-2}N_V\psi(x)+q_R^{\,r-2}T\psi
+\]
+for \(r\ge 2\) and \(x\ne 0\), obtained by counting solutions \(f\) to the two dot-product equations \(\beta(f,x)=1\) and \(\beta(f,y)=1\), according to whether \(y\) is \(x\), another scalar multiple of \(x\), or not on the line \(kx\).
+
+For \(f,x\in X\), define the dot product
+\[
+\beta(f,x)=\sum_{i=1}^r f_i x_i.
+\]
+For functions \(\psi,\phi:X\to R\), define
+\[
+U(\psi)(f)=\sum_{\substack{x\in X\\ \beta(f,x)=1}}\psi(x),
+\qquad
+D(\phi)(x)=\sum_{\substack{f\in X\\ \beta(f,x)=1}}\phi(f).
+\]
+For \(c\in k^\times\), define dilation operators
+\[
+V_c(\psi)(x)=\psi(c^{-1}x),
+\qquad
+P_c(\phi)(f)=\phi(cf),
+\]
+where scalar multiplication is coordinatewise. Define the dilation sums
+\[
+N_P(\phi)(f)=\sum_{c\in k^\times}\phi(cf),
+\qquad
+N_V(\psi)(x)=\sum_{c\in k^\times}\psi(c^{-1}x),
+\]
+and the nonzero trace
+\[
+T(\psi)=\sum_{\substack{x\in X\\ x\ne 0}}\psi(x).
+\]
+All sums are finite because \(k\) is finite. The field structure is used for division by nonzero coordinates and determinants and for the action of \(k^\times\); the commutativity of \(R\) is used to reorder finite sums and scalar factors.
+
+<!-- lean: Formalism.LogVandermondeBounds.product_first_zeroth_parts.pair_comm -->
+**Lemma (Symmetry of the dot product).** For all \(f,x\in X\),
+\[
+\beta(f,x)=\beta(x,f).
+\]
+
+This follows by expanding the finite sum and using commutativity of multiplication in \(k\).
+
+<!-- lean: Formalism.LogVandermondeBounds.product_first_zeroth_parts.pair_smul_left -->
+**Lemma (Scaling in the first variable).** For \(c\in k\) and \(f,x\in X\),
+\[
+\beta(cf,x)=c\,\beta(f,x).
+\]
+
+This is immediate from distributivity and associativity in the definition of \(\beta\).
+
+<!-- lean: Formalism.LogVandermondeBounds.product_first_zeroth_parts.pair_smul_right -->
+**Lemma (Scaling in the second variable).** For \(c\in k\) and \(f,x\in X\),
+\[
+\beta(f,cx)=c\,\beta(f,x).
+\]
+
+This follows from the first-variable scaling and symmetry of \(\beta\).
+
+<!-- lean: Formalism.LogVandermondeBounds.product_first_zeroth_parts.pair_zero_right -->
+**Lemma (The dot product with zero).** For every \(f\in X\),
+\[
+\beta(f,0)=0.
+\]
+
+Every coordinate of \(0\) is zero, so every summand in \(\beta(f,0)\) is zero.
+
+<!-- lean: Formalism.LogVandermondeBounds.product_first_zeroth_parts.pair_add_left -->
+**Lemma (Additivity in the first variable).** For \(f,g,x\in X\),
+\[
+\beta(f+g,x)=\beta(f,x)+\beta(g,x).
+\]
+
+This is the distributivity of multiplication over addition, summed over the coordinates.
+
+<!-- lean: Formalism.LogVandermondeBounds.product_first_zeroth_parts.pair_single_left -->
+**Lemma (Standard basis pairing).** Let \(i\) be a coordinate and let \(t\in k\). Let \(e_i(t)\in X\) be the vector whose \(i\)-th coordinate is \(t\) and whose other coordinates are \(0\). Then for every \(x\in X\),
+\[
+\beta(e_i(t),x)=t\,x_i.
+\]
+
+Only the \(i\)-th summand is nonzero.
+
+<!-- lean: Formalism.LogVandermondeBounds.product_first_zeroth_parts.ne_zero_of_pair_eq_one -->
+**Lemma (A unit pairing forces a nonzero second vector).** If \(f,x\in X\) satisfy \(\beta(f,x)=1\), then \(x\ne 0\).
+
+If \(x=0\), then \(\beta(f,x)=\beta(f,0)=0\) by the zero-pairing lemma, contradicting \(1\ne 0\).
+
+<!-- lean: Formalism.LogVandermondeBounds.product_first_zeroth_parts.opU_eq_opD -->
+**Lemma (The up and down operators coincide).** For every \(\psi:X\to R\),
+\[
+U(\psi)=D(\psi).
+\]
+
+Indeed, for each \(f\in X\),
+\[
+U(\psi)(f)=\sum_{\beta(f,x)=1}\psi(x)
+=\sum_{\beta(x,f)=1}\psi(x)=D(\psi)(f),
+\]
+using symmetry of \(\beta\).
+
+<!-- lean: Formalism.LogVandermondeBounds.product_first_zeroth_parts.nmP_eq_nmV -->
+**Lemma (The two dilation sums coincide).** For every \(\phi:X\to R\),
+\[
+N_P(\phi)=N_V(\phi).
+\]
+
+For each \(f\in X\),
+\[
+N_P(\phi)(f)=\sum_{c\in k^\times}\phi(cf).
+\]
+The substitution \(c\mapsto c^{-1}\) is a permutation of the finite group \(k^\times\), so this equals
+\[
+\sum_{c\in k^\times}\phi(c^{-1}f)=N_V(\phi)(f).
+\]
+
+<!-- lean: Formalism.LogVandermondeBounds.product_first_zeroth_parts.comm_U -->
+**Lemma (Commutation with dilations).** For every \(c\in k^\times\) and \(\psi:X\to R\),
+\[
+U(V_c\psi)=P_c(U\psi).
+\]
+In words: applying \(V_c\) first and then \(U\) gives the same result as applying \(U\) first and then \(P_c\).
+
+For fixed \(f\in X\), the left-hand side is
+\[
+\sum_{\beta(f,x)=1}\psi(c^{-1}x).
+\]
+The map \(x\mapsto c^{-1}x\) is a bijection from the set \(\{\beta(f,x)=1\}\) onto the set \(\{\beta(cf,y)=1\}\), because
+\[
+\beta(cf,c^{-1}x)=c\,\beta(f,c^{-1}x)=c\,c^{-1}\beta(f,x)=\beta(f,x).
+\]
+Hence the sum equals
+\[
+\sum_{\beta(cf,y)=1}\psi(y)=U(\psi)(cf)=P_c(U\psi)(f).
+\]
+
+<!-- lean: Formalism.LogVandermondeBounds.product_first_zeroth_parts.comm_U_apply -->
+**Lemma (Pointwise commutation with dilations).** For every \(c\in k^\times\), \(\psi:X\to R\), and \(f\in X\),
+\[
+U(V_c\psi)(f)=P_c(U\psi)(f).
+\]
+
+This is the preceding equality evaluated at \(f\).
+
+<!-- lean: Formalism.LogVandermondeBounds.product_first_zeroth_parts.nmP_opU -->
+**Lemma (Dilation sum after applying the up operator).** For every \(\psi:X\to R\) and \(f\in X\),
+\[
+N_P(U\psi)(f)=\sum_{\substack{x\in X\\ \beta(f,x)=1}}N_V\psi(x).
+\]
+
+Using the pointwise commutation with dilations,
+\[
+N_P(U\psi)(f)
+=\sum_{c\in k^\times}P_c(U\psi)(f)
+=\sum_{c\in k^\times}U(V_c\psi)(f).
+\]
+Expanding \(U(V_c\psi)(f)\) and exchanging the two finite sums gives
+\[
+\sum_{\substack{x\in X\\ \beta(f,x)=1}}\sum_{c\in k^\times}\psi(c^{-1}x)
+=\sum_{\substack{x\in X\\ \beta(f,x)=1}}N_V\psi(x).
+\]
+
+<!-- lean: Formalism.LogVandermondeBounds.product_first_zeroth_parts.exists_coord_ne_zero -->
+**Lemma (A nonzero vector has a nonzero coordinate).** If \(x\in X\) and \(x\ne 0\), then there is a coordinate \(i\) with \(x_i\ne 0\).
+
+If all coordinates of \(x\) were zero, then \(x=0\).
+
+<!-- lean: Formalism.LogVandermondeBounds.product_first_zeroth_parts.nmV_eq_image -->
+**Lemma (The dilation sum is the sum over a dilation orbit).** Let \(\psi:X\to R\) and let \(x\in X\) with \(x\ne 0\). Put
+\[
+O_x=\{c^{-1}x:c\in k^\times\}.
+\]
+Then
+\[
+N_V\psi(x)=\sum_{y\in O_x}\psi(y).
+\]
+
+Choose a coordinate \(i\) with \(x_i\ne 0\). If \(c^{-1}x=d^{-1}x\), then comparing \(i\)-th coordinates and cancelling \(x_i\ne 0\) gives \(c^{-1}=d^{-1}\), hence \(c=d\). Thus the map \(c\mapsto c^{-1}x\) is injective on \(k^\times\), so summing over \(c\in k^\times\) is the same as summing over the image \(O_x\).
+
+<!-- lean: Formalism.LogVandermondeBounds.product_first_zeroth_parts.mem_image_orbit -->
+**Lemma (Membership in a dilation orbit).** For \(x,y\in X\),
+\[
+y\in O_x \quad\Longleftrightarrow\quad \exists u\in k^\times,\; u x=y.
+\]
+
+Indeed, \(y=c^{-1}x\) for some \(c\in k^\times\) iff \(y=ux\) for \(u=c^{-1}\in k^\times\).
+
+<!-- lean: Formalism.LogVandermondeBounds.product_first_zeroth_parts.mem_image_line -->
+**Lemma (Orbits are punctured lines).** If \(x\ne 0\), then for every \(y\in X\),
+\[
+y\in O_x \quad\Longleftrightarrow\quad y\ne 0\ \text{and}\ \exists c\in k,\; y=cx.
+\]
+
+If \(y=ux\) with \(u\in k^\times\), then \(y\ne 0\) because \(u\ne 0\) and \(x\ne 0\). Conversely, if \(y=cx\ne 0\), then \(c\ne 0\), so \(c\in k^\times\), and \(y\in O_x\).
+
+<!-- lean: Formalism.LogVandermondeBounds.product_first_zeroth_parts.trV_eq_zero -->
+**Lemma (Zero dilation sums imply zero nonzero trace).** Let \(\psi:X\to R\). If \(N_V\psi(y)=0\) for every \(y\ne 0\), then
+\[
+T\psi=0.
+\]
+
+The nonzero vectors of \(X\) are partitioned into the orbits \(O_x\) under the action of \(k^\times\). For each nonzero representative \(x\), the sum of \(\psi\) over \(O_x\) is \(N_V\psi(x)\) by the orbit-sum lemma, and this is \(0\) by hypothesis. Summing over all orbits gives \(T\psi=0\).
+
+<!-- lean: Formalism.LogVandermondeBounds.product_first_zeroth_parts.card_fiber_mul -->
+**Lemma (Fiber cardinality for a surjective additive map).** Let \(W\) be a finite abelian group and let \(\ell:X\to W\) be a surjective additive map. For every \(w\in W\),
+\[
+\#\{f\in X:\ell(f)=w\}\cdot |W|=q^r.
+\]
+
+Choose \(f_0\) with \(\ell(f_0)=w\), using surjectivity. Translation \(f\mapsto f-f_0\) is a bijection from the fiber over \(w\) to the fiber over \(0\), with inverse \(f\mapsto f+f_0\). Thus all fibers have the same cardinality. Since \(X\) is the disjoint union of the fibers over \(W\), its cardinality \(q^r\) equals \(|W|\) times the common fiber cardinality.
+
+<!-- lean: Formalism.LogVandermondeBounds.product_first_zeroth_parts.pairL -->
+**Definition (Pairing with a fixed vector as an additive map).** For \(x\in X\), let
+\[
+L_x:X\to k,\qquad L_x(f)=\beta(f,x).
+\]
+This is an additive homomorphism, since \(L_x(0)=0\) and \(L_x(f+g)=L_x(f)+L_x(g)\).
+
+<!-- lean: Formalism.LogVandermondeBounds.product_first_zeroth_parts.pairL_apply -->
+**Lemma (Evaluation of the fixed-vector pairing map).** For all \(x,f\in X\),
+\[
+L_x(f)=\beta(f,x).
+\]
+
+This is the defining formula.
+
+<!-- lean: Formalism.LogVandermondeBounds.product_first_zeroth_parts.pairTwoLinear -->
+**Definition (Pair of pairings as an additive map).** For \(x,y\in X\), let
+\[
+M_{x,y}:X\to k^2,\qquad M_{x,y}(f)=(\beta(f,x),\beta(f,y)).
+\]
+This is an additive homomorphism, because both components are additive in \(f\).
+
+<!-- lean: Formalism.LogVandermondeBounds.product_first_zeroth_parts.pairTwoLinear_apply -->
+**Lemma (Evaluation of the paired pairing map).** For all \(x,y,f\in X\),
+\[
+M_{x,y}(f)=(\beta(f,x),\beta(f,y)).
+\]
+
+This is the defining formula.
+
+<!-- lean: Formalism.LogVandermondeBounds.product_first_zeroth_parts.count1 -->
+**Lemma (One linear equation has \(q^{r-1}\) solutions).** Let \(x\in X\) with \(x\ne 0\). For every \(a\in k\),
+\[
+\#\{f\in X:\beta(f,x)=a\}=q^{r-1}.
+\]
+
+Choose a coordinate \(i\) with \(x_i\ne 0\). The map \(L_x\) is surjective: for any \(a\in k\), the standard basis vector \(e_i(a/x_i)\) satisfies
+\[
+\beta(e_i(a/x_i),x)=\frac{a}{x_i}\,x_i=a.
+\]
+Applying the fiber-cardinality lemma with \(W=k\), \(\ell=L_x\), and \(w=a\), we get
+\[
+\#\{f:\beta(f,x)=a\}\cdot q=q^r.
+\]
+Since \(q>0\), division gives \(q^{r-1}\).
+
+<!-- lean: Formalism.LogVandermondeBounds.product_first_zeroth_parts.count2 -->
+**Lemma (Two independent linear equations have \(q^{r-2}\) solutions).** Let \(r\ge 2\), let \(x\in X\) with \(x\ne 0\), and suppose \(y\in X\) is not a scalar multiple of \(x\), i.e. \(y\ne cx\) for every \(c\in k\). Then for all \(a,b\in k\),
+\[
+\#\{f\in X:\beta(f,x)=a,\ \beta(f,y)=b\}=q^{r-2}.
+\]
+
+The hypothesis \(x\ne 0\) and the failure of \(y\) to be a scalar multiple of \(x\) imply that \(x\) and \(y\) are linearly independent. Hence some \(2\times 2\) minor is nonzero:
+\[
+x_i y_j-x_j y_i\ne 0
+\]
+for suitable coordinates \(i,j\). This nonzero determinant allows one to solve the two equations
+\[
+\beta(f,x)=a,\qquad \beta(f,y)=b
+\]
+by choosing only the \(i\)-th and \(j\)-th coordinates of \(f\). Thus \(M_{x,y}:X\to k^2\) is surjective. Applying the fiber-cardinality lemma with \(W=k^2\), \(\ell=M_{x,y}\), and \(w=(a,b)\), we get
+\[
+\#\{f:M_{x,y}(f)=(a,b)\}\cdot q^2=q^r.
+\]
+Since \(q>0\), the fiber has cardinality \(q^{r-2}\).
+
+<!-- lean: Formalism.LogVandermondeBounds.product_first_zeroth_parts.DU_formula -->
+**Lemma (Pointwise dual composition formula).** Let \(r\ge 2\), let \(\psi:X\to R\), and let \(x\in X\) with \(x\ne 0\). Then
+\[
+D(U\psi)(x)=q_R^{\,r-1}\psi(x)-q_R^{\,r-2}N_V\psi(x)+q_R^{\,r-2}T\psi.
+\]
+
+Expand
+\[
+D(U\psi)(x)
+=\sum_{\substack{f\in X\\ \beta(f,x)=1}}U\psi(f)
+=\sum_{\substack{f\in X\\ \beta(f,x)=1}}\sum_{\substack{y\in X\\ \beta(f,y)=1}}\psi(y).
+\]
+Exchanging the finite sums, this is
+\[
+\sum_{y\in X}C_{x,y}\psi(y),
+\qquad
+C_{x,y}=\#\{f\in X:\beta(f,x)=1,\ \beta(f,y)=1\}.
+\]
+Classify \(y\) relative to the line \(kx\). If \(y=x\), the two equations are identical, so \(C_{x,x}=q^{r-1}\) by the one-equation count. If \(y=cx\) with \(c\ne 1\), including \(c=0\), then \(\beta(f,y)=c\beta(f,x)=c\), which cannot equal \(1\) when \(\beta(f,x)=1\); hence \(C_{x,y}=0\). If \(y\) is not a scalar multiple of \(x\), then the two-equation count gives \(C_{x,y}=q^{r-2}\). Therefore
+\[
+D(U\psi)(x)=q_R^{\,r-1}\psi(x)
++q_R^{\,r-2}\sum_{\substack{y\in X\\ y\notin kx}}\psi(y),
+\]
+where the sum is over vectors not on the line \(kx\). Since the nonzero vectors split into the dilation orbit \(O_x\) and its complement, and since \(N_V\psi(x)=\sum_{y\in O_x}\psi(y)\), we have
+\[
+T\psi=N_V\psi(x)+\sum_{y\notin kx}\psi(y).
+\]
+Substitution gives the claimed formula.
+
+<!-- lean: Formalism.LogVandermondeBounds.product_first_zeroth_parts.up_down_operators_adjoint -->
+**Theorem (Adjointness of the up and down operators).** For every finite field \(k\), every \(r\), every commutative ring \(R\), and all \(\psi,\phi:X\to R\),
+\[
+\sum_{f\in X}U\psi(f)\,\phi(f)=\sum_{x\in X}\psi(x)\,D\phi(x).
+\]
+
+Expanding both sides gives the same double sum over pairs \((f,x)\) with \(\beta(f,x)=1\):
+\[
+\sum_{\beta(f,x)=1}\psi(x)\phi(f).
+\]
+The commutativity of \(R\) allows the factors to be reordered.
+
+<!-- lean: Formalism.LogVandermondeBounds.product_first_zeroth_parts.down_up_composition_formula -->
+**Theorem (Dual composition formula).** For every finite field \(k\), every \(r\ge 2\), every commutative ring \(R\), every \(\psi:X\to R\), and every \(x\in X\) with \(x\ne 0\),
+\[
+D(U\psi)(x)=q_R^{\,r-1}\psi(x)-q_R^{\,r-2}N_V\psi(x)+q_R^{\,r-2}T\psi.
+\]
+
+This is the universal form of the pointwise dual composition formula proved above.
+
+<!-- lean: Formalism.LogVandermondeBounds.product_first_zeroth_parts.up_down_composition_formula -->
+**Theorem (Composition with the dual).** For every finite field \(k\), every \(r\ge 2\), every commutative ring \(R\), every \(\phi:X\to R\), and every \(f\in X\) with \(f\ne 0\),
+\[
+U(D\phi)(f)=q_R^{\,r-1}\phi(f)-q_R^{\,r-2}N_P\phi(f)+q_R^{\,r-2}T\phi.
+\]
+
+Since \(U=D\) and \(N_P=N_V\), this is the dual composition formula applied to \(\phi\), with the variable \(f\) in place of \(x\).
+
+<!-- lean: Formalism.LogVandermondeBounds.product_first_zeroth_parts.ram_V -->
+**Lemma (Vanishing on nonzero dilation orbits).** Let \(\psi:X\to R\) and suppose
+\[
+N_V\psi(y)=0\qquad\text{for every }y\ne 0.
+\]
+Then:
+1. \(N_P(U\psi)(f)=0\) for every \(f\in X\);
+2. \(T\psi=0\);
+3. if \(r\ge 2\), then for every \(x\in X\) with \(x\ne 0\),
+\[
+D(U\psi)(x)=q_R^{\,r-1}\psi(x).
+\]
+
+The second assertion is the lemma that zero dilation sums imply zero nonzero trace. For the first, use the formula for the dilation sum after applying \(U\):
+\[
+N_P(U\psi)(f)=\sum_{\substack{x\in X\\ \beta(f,x)=1}}N_V\psi(x).
+\]
+If \(\beta(f,x)=1\), then \(x\ne 0\) by the unit-pairing lemma, so each summand vanishes by hypothesis. For the third, apply the pointwise dual composition formula and substitute \(N_V\psi(x)=0\) and \(T\psi=0\), using \(x\ne 0\) and \(r\ge 2\).
+
+<!-- lean: Formalism.LogVandermondeBounds.product_first_zeroth_parts.ramified_lattice_operator_identity -->
+**Theorem (Ramified lattice operator identity).** Let \(k\) be a finite field, let \(r\ge 0\), and let \(R\) be a commutative ring.
+
+1. If \(\psi:X\to R\) satisfies
+\[
+N_V\psi(y)=0\qquad\text{for every }y\ne 0,
+\]
 then
-
-$$
-\operatorname{trV}\psi=0.
-$$
-
-The proof uses classical logic and decomposes the sum defining `trV` over the orbit quotient of $k^\times$ acting on nonzero functions. For each orbit representative $x_0$, the fiber over its orbit is exactly the image $\{(c^{-1}:k)\bullet x_0:c\in k^\times\}$, by D15. The sum over that fiber is $\operatorname{nmV}\psi(x_0)$, by D14, and this is zero by hypothesis. Hence every fiber contributes zero.
-
-## D18. `Formalism.LogVandermondeBounds.product_first_zeroth_parts.card_fiber_mul`
-
-Let $k$ be a finite field, $r:\mathbb N$, and $W$ an additive commutative group with finite type and decidable equality. Let
-
-$$
-L:(\mathrm{Fin}(r)\to k)\to_+ W
-$$
-
-be a surjective additive homomorphism, and let $w:W$. Then
-
-$$
-\left|\{f:\mathrm{Fin}(r)\to k\mid L(f)=w\}\right|\cdot |W|
-=
-|k|^r.
-$$
-
-The proof first shows all fibers of $L$ have the same cardinality: if $L(f_0)=w$, translation $f\mapsto f-f_0$ gives a bijection between the fiber over $w$ and the fiber over $0$. It then partitions the whole domain $(\mathrm{Fin}(r)\to k)$ into the fibers of $L$ and sums their cardinalities. The total number of functions is $|k|^r$, and there are $|W|$ nonempty fibers because $L$ is surjective.
-
-## D19. `Formalism.LogVandermondeBounds.product_first_zeroth_parts.pairL`
-
-For a field $k$ and $r:\mathbb N$, the explicit parameter is $x:\mathrm{Fin}(r)\to k$. The definition produces an additive monoid homomorphism
-
-$$
-\operatorname{pairL}(x):(\mathrm{Fin}(r)\to k)\to_+ k.
-$$
-
-Its underlying function is $f\mapsto \operatorname{pair}(f,x)$. The zero-map property is that $\operatorname{pair}(0,x)=0$, and additivity is that $\operatorname{pair}(f+g,x)=\operatorname{pair}(f,x)+\operatorname{pair}(g,x)$, using D5.
-
-## D20. `Formalism.LogVandermondeBounds.product_first_zeroth_parts.pairL_apply`
-
-For a field $k$, $r:\mathbb N$, and $x,f:\mathrm{Fin}(r)\to k$,
-
-$$
-\operatorname{pairL}(x)(f)=\operatorname{pair}(f,x).
-$$
-
-This is the definitional evaluation of D19.
-
-## D21. `Formalism.LogVandermondeBounds.product_first_zeroth_parts.pairTwoLinear`
-
-For a field $k$ and $r:\mathbb N$, the explicit parameters are $x,y:\mathrm{Fin}(r)\to k$. The definition produces an additive monoid homomorphism
-
-$$
-\operatorname{pairTwoLinear}(x,y):(\mathrm{Fin}(r)\to k)\to_+ (k\times k).
-$$
-
-Its underlying function is
-
-$$
-f\mapsto (\operatorname{pair}(f,x),\operatorname{pair}(f,y)).
-$$
-
-The zero and addition properties follow from D4 and D5.
-
-## D22. `Formalism.LogVandermondeBounds.product_first_zeroth_parts.pairTwoLinear_apply`
-
-For a field $k$, $r:\mathbb N$, and $x,y,f:\mathrm{Fin}(r)\to k$,
-
-$$
-\operatorname{pairTwoLinear}(x,y)(f)
-=
-(\operatorname{pair}(f,x),\operatorname{pair}(f,y)).
-$$
-
-This is the definitional evaluation of D21.
-
-## D23. `Formalism.LogVandermondeBounds.product_first_zeroth_parts.count1`
-
-Let $k$ be a finite field with decidable equality, $r:\mathbb N$, $x:\mathrm{Fin}(r)\to k$ with $x\ne 0$, and $a:k$. Then
-
-$$
-\left|\{f:\mathrm{Fin}(r)\to k\mid \operatorname{pair}(f,x)=a\}\right|
-=
-|k|^{r-1}.
-$$
-
-The proof chooses a nonzero coordinate $x_i$ using D13. For every $a:k$, the homomorphism `pairL x` is surjective: a preimage is the single-coordinate function supported at $i$ with value $a/x_i$, by D6. Applying D18 to `pairL x` with $W=k$ gives
-
-$$
-\left|\{f\mid \operatorname{pair}(f,x)=a\}\right|\cdot |k|
-=
-|k|^r.
-$$
-
-Since $|k|>0$, cancellation yields $|k|^{r-1}$. The existence of $i$ also gives $r>0$, so $(r-1)+1=r$.
-
-## D24. `Formalism.LogVandermondeBounds.product_first_zeroth_parts.count2`
-
-Let $k$ be a finite field with decidable equality, $2\le r$, and $x,y:\mathrm{Fin}(r)\to k$. Assume $x\ne 0$ and that $y$ is not a scalar multiple of $x$, i.e.
-
-$$
-\forall c:k,\quad y\ne c\bullet x.
-$$
-
-For $a,b:k$,
-
-$$
-\left|\{f:\mathrm{Fin}(r)\to k\mid
-\operatorname{pair}(f,x)=a\ \text{and}\ \operatorname{pair}(f,y)=b\}\right|
-=
-|k|^{r-2}.
-$$
-
-The proof first shows that some determinant $x_i y_j-x_j y_i$ is nonzero; otherwise $y$ would be a scalar multiple of $x$. Using such $i,j$, the map `pairTwoLinear x y` is surjective: the two linear equations
-
-$$
-\operatorname{pair}(f,x)=a,\qquad \operatorname{pair}(f,y)=b
-$$
-
-are solved by a linear combination of the single-coordinate functions at $i$ and $j$, divided by the nonzero determinant. Applying D18 to `pairTwoLinear x y` with $W=k\times k$ gives
-
-$$
-\left|\{f\mid \operatorname{pair}(f,x)=a\land \operatorname{pair}(f,y)=b\}\right|\cdot |k|^2
-=
-|k|^r.
-$$
-
-Cancelling $|k|^2>0$ yields $|k|^{r-2}$.
-
-## D25. `Formalism.LogVandermondeBounds.product_first_zeroth_parts.DU_formula`
-
-Let $k$ be a finite field with decidable equality, $r:\mathbb N$, $R$ a commutative ring, $2\le r$, $\psi:(\mathrm{Fin}(r)\to k)\to R$, $x:\mathrm{Fin}(r)\to k$, and $x\ne 0$. Write $N=|k|$, coerced to $R$. Then
-
-$$
-\operatorname{opD}(\operatorname{opU}\psi)(x)
-=
-N^{r-1}\psi(x)
--
-N^{r-2}\operatorname{nmV}\psi(x)
-+
-N^{r-2}\operatorname{trV}\psi.
-$$
-
-The proof expands $\operatorname{opD}(\operatorname{opU}\psi)(x)$ as a double sum over $y$ and $f$ with
-
-$$
-\operatorname{pair}(f,x)=1,\qquad \operatorname{pair}(f,y)=1.
-$$
-
-For fixed $y$, the coefficient of $\psi(y)$ is the number of such $f$.
-If $y=x$, this number is $N^{r-1}$ by D23.
-If $y$ is not on the line $k\bullet x$, this number is $N^{r-2}$ by D24.
-If $y=c\bullet x$ with $c\ne 1$, no $f$ satisfies both conditions, because the second condition would force $c=1$. Thus the sum becomes
-
-$$
-N^{r-1}\psi(x)+N^{r-2}\sum_{\substack{y\\ y\notin k\bullet x}}\psi(y).
-$$
-
-Using D16, the sum defining `trV` is split into the line $k\bullet x$ and its complement. The line sum is $\operatorname{nmV}\psi(x)$ by D14. Therefore the complement sum is $\operatorname{trV}\psi-\operatorname{nmV}\psi(x)$, and substitution gives the stated formula.
-
-## D26. `Formalism.LogVandermondeBounds.product_first_zeroth_parts.up_down_operators_adjoint`
-
-The theorem has no explicit parameters. Its conclusion is exactly the reference proposition `AdjointReformulated`: for every finite field $k$ with decidable equality, natural $r$, commutative ring $R$, and $\psi,\phi:(\mathrm{Fin}(r)\to k)\to R$,
-
-$$
-\sum_f \operatorname{opU}\psi(f)\,\phi(f)
-=
-\sum_x \psi(x)\,\operatorname{opD}\phi(x).
-$$
-
-The proof unfolds `opU` and `opD`, rewrites the filtered sums, interchanges the two finite sums, and for each pair $(x,f)$ compares the condition $\operatorname{pair}(f,x)=1$ on both sides; the two sides differ only by commutativity of multiplication in $R$.
-
-## D27. `Formalism.LogVandermondeBounds.product_first_zeroth_parts.down_up_composition_formula`
-
-The theorem has no explicit parameters. Its conclusion is exactly the reference proposition `DualCompositionReformulated`: for every finite field $k$ with decidable equality, natural $r$, commutative ring $R$, if $2\le r$, then for every $\psi:(\mathrm{Fin}(r)\to k)\to R$ and every nonzero $x:\mathrm{Fin}(r)\to k$,
-
-$$
-\operatorname{opD}(\operatorname{opU}\psi)(x)
-=
-N^{r-1}\psi(x)-N^{r-2}\operatorname{nmV}\psi(x)+N^{r-2}\operatorname{trV}\psi,
-$$
-
-where $N=|k|$ coerced to $R$. The proof is a direct application of D25.
-
-## D28. `Formalism.LogVandermondeBounds.product_first_zeroth_parts.up_down_composition_formula`
-
-The theorem has no explicit parameters. Its conclusion is exactly the reference proposition `CompositionWithDual`: for every finite field $k$ with decidable equality, natural $r$, commutative ring $R$, if $2\le r$, then for every $\phi:(\mathrm{Fin}(r)\to k)\to R$ and every nonzero $f:\mathrm{Fin}(r)\to k$,
-
-$$
-\operatorname{opU}(\operatorname{opD}\phi)(f)
-=
-N^{r-1}\phi(f)-N^{r-2}\operatorname{nmP}\phi(f)+N^{r-2}\operatorname{trP}\phi,
-$$
-
-where $N=|k|$ coerced to $R$. The proof rewrites $\operatorname{opD}\phi$ as $\operatorname{opU}\phi$ using D8, rewrites $\operatorname{opU}(\operatorname{opU}\phi)$ as $\operatorname{opD}(\operatorname{opU}\phi)$ using D8, and rewrites `nmP` to `nmV` using D9. Then it applies D25. The expressions `trP` and `trV` have the same defining formula, so they match definitionally.
-
-## D29. `Formalism.LogVandermondeBounds.product_first_zeroth_parts.ram_V`
-
-Let $k$ be a finite field with decidable equality, $r:\mathbb N$, $R$ a commutative ring, $\psi:(\mathrm{Fin}(r)\to k)\to R$, and assume
-
-$$
-\forall y,\quad y\ne 0\implies \operatorname{nmV}\psi(y)=0.
-$$
-
-Then the following three statements hold:
-1. $\forall f:\mathrm{Fin}(r)\to k,\ \operatorname{nmP}(\operatorname{opU}\psi)(f)=0$.
-2. $\operatorname{trV}\psi=0$.
-3. If $2\le r$, then for every nonzero $x:\mathrm{Fin}(r)\to k$,
-
-$$
-\operatorname{opD}(\operatorname{opU}\psi)(x)
-=
-N^{r-1}\psi(x),
-$$
-
-where $N=|k|$ coerced to $R$.
-
-The proof first obtains $\operatorname{trV}\psi=0$ from D17. For the first statement, it rewrites $\operatorname{nmP}(\operatorname{opU}\psi)(f)$ using D12 as a sum over $x$ with $\operatorname{pair}(f,x)=1$ of $\operatorname{nmV}\psi(x)$. Each such $x$ is nonzero by D7, so every summand is zero by the hypothesis. For the third statement, it applies D25 and then uses the hypothesis at $x$ and the already established $\operatorname{trV}\psi=0$; the remaining terms simplify to $N^{r-1}\psi(x)$.
-
-## D30. `Formalism.LogVandermondeBounds.product_first_zeroth_parts.ramified_lattice_operator_identity`
-
-The theorem has no explicit parameters. Its conclusion is exactly the reference proposition `UnitsSumZero`. The proof introduces the quantified finite field $k$, natural $r$, and commutative ring $R$. The first part of `UnitsSumZero` is exactly D29. For the second part, assume $\phi:(\mathrm{Fin}(r)\to k)\to R$ satisfies
-
-$$
-\forall f,\quad f\ne 0\implies \operatorname{nmP}\phi(f)=0.
-$$
-
-Using D9, this gives
-
-$$
-\forall y,\quad y\ne 0\implies \operatorname{nmV}\phi(y)=0.
-$$
-
-Apply D29 to $\phi$. The first conclusion of D29 gives $\operatorname{nmP}(\operatorname{opU}\phi)(f)=0$ for all $f$; rewriting with D9 and D8 gives $\operatorname{nmV}(\operatorname{opD}\phi)(x)=0$ for all $x$. The second conclusion gives $\operatorname{trV}\phi=0$, hence also $\operatorname{trP}\phi=0$ because `trP` and `trV` have the same defining formula. The third conclusion of D29 gives, for $2\le r$ and nonzero $f$,
-
-$$
-\operatorname{opD}(\operatorname{opU}\phi)(f)=N^{r-1}\phi(f).
-$$
-
-Rewriting the left side using D8 gives
-
-$$
-\operatorname{opU}(\operatorname{opD}\phi)(f)=N^{r-1}\phi(f).
-$$
-
-These are precisely the three assertions required for the second part of `UnitsSumZero`.
+\[
+N_P(U\psi)(f)=0\quad\text{for every }f\in X,
+\qquad
+T\psi=0,
+\]
+and, when \(r\ge 2\),
+\[
+D(U\psi)(x)=q_R^{\,r-1}\psi(x)\qquad\text{for every }x\ne 0.
+\]
+
+2. If \(\phi:X\to R\) satisfies
+\[
+N_P\phi(f)=0\qquad\text{for every }f\ne 0,
+\]
+then
+\[
+N_V(D\phi)(x)=0\quad\text{for every }x\in X,
+\qquad
+T\phi=0,
+\]
+and, when \(r\ge 2\),
+\[
+U(D\phi)(f)=q_R^{\,r-1}\phi(f)\qquad\text{for every }f\ne 0.
+\]
+
+The first part is the preceding vanishing-orbit lemma. For the second part, the equality \(N_P=N_V\) converts the hypothesis \(N_P\phi=0\) off zero into \(N_V\phi=0\) off zero. Applying the vanishing-orbit lemma to \(\phi\) gives \(N_P(U\phi)=0\), \(T\phi=0\), and \(D(U\phi)(f)=q_R^{r-1}\phi(f)\) for \(f\ne 0\) when \(r\ge 2\). Since \(U=D\), we have \(U\phi=D\phi\), so \(N_P(D\phi)=0\), and then \(N_P=N_V\) gives \(N_V(D\phi)=0\). Also \(U(D\phi)=D(U\phi)\) because \(U=D\), so the scalar identity for \(U(D\phi)\) follows from the scalar identity for \(D(U\phi)\).

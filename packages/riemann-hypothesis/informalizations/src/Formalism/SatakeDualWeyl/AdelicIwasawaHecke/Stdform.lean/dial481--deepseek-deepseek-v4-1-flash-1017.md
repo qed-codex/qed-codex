@@ -1,455 +1,232 @@
 ---
 module: "src/Formalism/SatakeDualWeyl/AdelicIwasawaHecke/Stdform.lean"
-declarations: ["Formalism.UG.P.stdform_normSq", "Formalism.UG.P.stdform_ext", "Formalism.UG.P.stdform_sig_one", "Formalism.UG.P.stdform_sig_neg_one", "Formalism.UG.P.definite_form_signature", "Formalism.UG.P.standard_hermitian_form_definite"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "d4a15ef9d8d0c1ae3d076991a39d1aa488da1000cba3c31d1f58be33bea4fd35", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 20, "undecided": 14, "verified": 6, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in a `noncomputable section`, opens `Matrix` and `Formalism.UG`, and works in the namespace `Formalism.UG.P`. All types appearing in the declarations are ordinary types in `Type` (universe 0), not universe-polymorphic. The symbols $\mathbb C$, $\mathbb R$, and $\mathbb Q$ denote the complex, real, and rational numbers. The notation $\overline z$ denotes complex conjugation, implemented by `starRingEnd ℂ` (or `star` on $\mathbb C$). For a finite type $n$, $\#n$ denotes its cardinality, `Fintype.card n`. Matrices are written as $n\times n$ matrices over the indicated ring. The notation $P^H$ denotes conjugate transpose. The matrix $J_{p,q}$ is the block diagonal matrix with identity on $\operatorname{Fin}p$ and negative identity on $\operatorname{Fin}q$. The symbol $GL$ denotes the general linear group of invertible matrices. All sums are finite sums over the indicated finite types.
+**Overview.** The module develops the real quadratic form attached to a complex matrix and uses it to prove two definiteness criteria. The central idea is to pass from a Hermitian form over a number field, together with a compatible complex embedding, to the ordinary real quadratic form of a complex matrix; definiteness is then equivalent to the complex matrix having purely positive or purely negative signature. The main results are the definiteness–signature criterion for such Hermitian forms and the total definiteness of the standard forms \(\mathrm{Id}_I\) and \(-\mathrm{Id}_I\) over a totally real base field.
 
-The ambient section variables are as follows. In the main “Stdform” section, $n$ is a finite type with decidable equality. In its “Emb” subsection, $E$ is a field. In the “Inv” section, $n$ is finite with decidable equality, $F$ and $E$ are fields, and $E$ is an $F$-algebra. In the “Sign” section, $n$ is finite with decidable equality. The definitions in the module are noncomputable.
+For a finite index set \(I\), a complex matrix \(A=(A_{ij})\), and a vector \(v\in\mathbb C^I\), define the complex quadratic form
+\[
+Q_A(v)=\Re\left(\sum_{i,j\in I}\overline{v_i}\,A_{ij}\,v_j\right).
+\]
+We write \(\langle u,v\rangle=\sum_i \overline{u_i}v_i\) for the standard complex inner product and \(\operatorname{reindex}_e A\) for the matrix obtained from \(A\) by a bijection \(e:I\to I'\), namely \((\operatorname{reindex}_e A)_{ab}=A_{e^{-1}(a),e^{-1}(b)}\).
 
----
+<!-- lean: Formalism.UG.P.stdformQ -->
+**Definition 1 (Complex quadratic form).** For a complex matrix \(A\) on a finite index set \(I\), the associated real-valued quadratic form is \(Q_A(v)=\Re\left(\sum_{i,j}\overline{v_i}A_{ij}v_j\right)\).
 
-## D1. `Formalism.UG.P.stdformQ`
+<!-- lean: Formalism.UG.P.stdform_continuous_Q -->
+**Theorem 2 (Continuity).** For every complex matrix \(A\) on a finite index set \(I\), the map \(v\mapsto Q_A(v)\) is continuous on \(\mathbb C^I\).
 
-Let $n$ be a finite type with decidable equality. This definition takes an $n\times n$ complex matrix $M$ and a vector $y:n\to\mathbb C$. It returns the real number
+*Proof.* The formula is a finite sum of products of continuous coordinate functions and constants, followed by the continuous real-part map.
 
-$$
-\operatorname{stdformQ}(M,y)
+<!-- lean: Formalism.UG.P.stdform_Q_dot -->
+**Theorem 3 (Inner-product formula).** For every complex matrix \(A\) and every \(v\in\mathbb C^I\),
+\[
+Q_A(v)=\Re\langle v,Av\rangle,
+\]
+where \(\langle u,w\rangle=\sum_i\overline{u_i}w_i\).
+
+*Proof.* Expand \(\langle v,Av\rangle\) as \(\sum_i\overline{v_i}\sum_j A_{ij}v_j\) and take real parts.
+
+<!-- lean: Formalism.UG.P.stdform_Q_reindex -->
+**Theorem 4 (Reindexing invariance).** Let \(e:I\to I'\) be a bijection of finite index sets. For every complex matrix \(A\) on \(I\) and every \(v\in\mathbb C^I\),
+\[
+Q_{\operatorname{reindex}_e A}(v\circ e^{-1})=Q_A(v),
+\]
+where \(v\circ e^{-1}\) denotes the vector \(k\mapsto v(e^{-1}(k))\).
+
+*Proof.* Change summation variables from \(a,b\in I'\) to \(e(i),e(j)\in I'\). The entries and the vector components match by definition of \(\operatorname{reindex}_e A\).
+
+<!-- lean: Formalism.UG.P.stdform_Q_real -->
+**Theorem 5 (Real decomposition).** Suppose \(A\) is a complex matrix all of whose entries are real. Then for every \(v\in\mathbb C^I\),
+\[
+Q_A(v)=Q_A(\Re v)+Q_A(\Im v),
+\]
+where \(\Re v\) and \(\Im v\) are the coordinatewise real and imaginary parts, embedded into \(\mathbb C\).
+
+*Proof.* Expand the real part of each product \(\overline{v_i}A_{ij}v_j\). Since \(A_{ij}\) is real, the imaginary part of \(v_i\) contributes only to the \(Q_A(\Im v)\) term and the real part only to the \(Q_A(\Re v)\) term.
+
+<!-- lean: Formalism.UG.P.stdform_normSq -->
+**Lemma 6 (Norm-square identity).** For every \(z\in\mathbb C\),
+\[
+\Re(\overline z\,z)=|z|^2.
+\]
+
+*Proof.* This is the identity \(|z|^2=(\Re z)^2+(\Im z)^2\).
+
+<!-- lean: Formalism.UG.P.stdform_psd -->
+**Theorem 7 (Positive semidefiniteness from a dense field image).** Let \(L\) be a field, let \(\tau:L\to\mathbb C\) be a ring homomorphism, let \(G\) be a complex matrix on a finite index set \(I\), and let \(c\in\mathbb R\). Suppose every entry of \(G\) lies in the image of \(\tau\), and suppose that
+\[
+c\,Q_G(\tau x)>0
+\]
+for every nonzero \(x\in L^I\). Then
+\[
+c\,Q_G(y)\ge 0
+\]
+for every \(y\in\mathbb C^I\).
+
+*Proof.* The set \(\{y:cQ_G(y)\ge0\}\) is closed by Theorem 2. The hypothesis shows it contains all vectors \(\tau x\) with \(x\in L^I\). If some \(\tau(e_0)\) is non-real, then the real span of \(1\) and \(\tau(e_0)\) is all of \(\mathbb C\); using rational coefficients in this span and taking products over coordinates gives a dense subset of \(\mathbb C^I\) contained in the closed set, hence the inequality holds everywhere. If all \(\tau(e)\) are real, then \(G\) has real entries. Rational vectors give a dense subset of the real vectors satisfying the inequality, and continuity extends it to all real vectors. Theorem 5 then gives the inequality for arbitrary complex vectors by splitting into real and imaginary parts.
+
+<!-- lean: Formalism.UG.P.stdform_ext -->
+**Theorem 8 (Extension of a real embedding).** Let \(F\subseteq E\) be number fields and let \(\iota:F\to\mathbb R\) be a ring homomorphism. Then there exists a ring homomorphism \(\tau:E\to\mathbb C\) such that
+\[
+\tau\circ\alpha_{F,E}=\rho\circ\iota,
+\]
+where \(\alpha_{F,E}:F\to E\) is the inclusion and \(\rho:\mathbb R\to\mathbb C\) is the inclusion.
+
+*Proof.* Since \(E\) is algebraic over \(\mathbb Q\), it is algebraic over \(F\). Because \(\mathbb C\) is algebraically closed, the embedding \(\rho\circ\iota:F\to\mathbb C\) extends to an embedding of \(E\) into \(\mathbb C\).
+
+For a commutative ring \(R\), an endomorphism \(\sigma:R\to R\), an \(R\)-matrix \(J=(J_{ij})\), and vectors \(x,y\in R^I\), set
+\[
+H_\sigma(J;x,y)=\sum_{i,j}\sigma(x_i)J_{ij}y_j.
+\]
+We call \(J\) \(\sigma\)-Hermitian if \(\sigma(J_{ij})=J_{ji}\) for all \(i,j\). For a field extension \(F\subseteq E\), write \(\alpha_{F,E}:F\to E\) for the structure map.
+
+<!-- lean: Formalism.UG.P.stdform_conj -->
+**Theorem 9 (Conjugation law).** Let \(F\subseteq E\) be fields, let \(\sigma:E\to E\) be an \(F\)-algebra endomorphism, and let \(\tau:E\to\mathbb C\) be a ring homomorphism. If
+\[
+\tau\circ\sigma=\overline{\cdot}\circ\tau,
+\]
+where the right-hand side means applying \(\tau\) and then complex conjugation, then
+\[
+\tau(\sigma(e))=\overline{\tau(e)}
+\]
+for every \(e\in E\).
+
+*Proof.* This is the equality of functions \(\tau\circ\sigma=\overline{\cdot}\circ\tau\) evaluated at \(e\).
+
+<!-- lean: Formalism.UG.P.stdform_invol -->
+**Theorem 10 (Involution property).** Under the hypotheses of Theorem 9, \(\sigma(\sigma(e))=e\) for every \(e\in E\).
+
+*Proof.* Apply \(\tau\) to \(\sigma(\sigma(e))\). By Theorem 9 twice,
+\[
+\tau(\sigma(\sigma(e)))=\overline{\tau(\sigma(e))}=\overline{\overline{\tau(e)}}=\tau(e).
+\]
+Since a field homomorphism \(\tau:E\to\mathbb C\) is injective, \(\sigma(\sigma(e))=e\).
+
+<!-- lean: Formalism.UG.P.stdform_hform_map -->
+**Theorem 11 (Complex realization of a Hermitian form).** Under the hypotheses of Theorem 9, for every \(E\)-matrix \(J\) and every \(x\in E^I\),
+\[
+\tau(H_\sigma(J;x,x))
 =
-\operatorname{Re}\left(\sum_{i\in n}\sum_{j\in n}\overline{y_i}\,M_{ij}\,y_j\right).
-$$
-
-The type $n$ and its instances are implicit; the parameters $M$ and $y$ are explicit. The definition is noncomputable.
-
----
-
-## D2. `Formalism.UG.P.stdform_continuous_Q`
-
-For every $n\times n$ complex matrix $M$, the function
-
-$$
-y\mapsto \operatorname{stdformQ}(M,y)
-$$
-
-is continuous from $\mathbb C^n$ (with the product topology) to $\mathbb R$.
-
-Proof: unfold the definition of `stdformQ`. A finite sum of continuous functions is continuous. Each summand is built from coordinate projections, constant functions, complex conjugation, multiplication, and the real-part map; each of these is continuous. Thus the whole expression is continuous.
-
----
-
-## D3. `Formalism.UG.P.stdform_Q_dot`
-
-For every $n\times n$ complex matrix $M$ and vector $y:n\to\mathbb C$,
-
-$$
-\operatorname{stdformQ}(M,y)
-=
-\operatorname{Re}\bigl(\langle y, M y\rangle\bigr),
-$$
-
-where the dot product is $\langle y,z\rangle=\sum_i \overline{y_i}z_i$.
-
-Proof: expand the matrix-vector product and the dot product, then rearrange the finite sums and multiplication. This gives exactly the double sum from the definition of `stdformQ`, followed by taking the real part.
-
----
-
-## D4. `Formalism.UG.P.stdform_Q_reindex`
-
-Let $m$ be another finite type with decidable equality, let $M$ be an $n\times n$ complex matrix, let $e:n\simeq m$ be an equivalence, and let $y:n\to\mathbb C$. Then
-
-$$
-\operatorname{stdformQ}\bigl(M.\mathrm{reindex}(e,e),\, y\circ e^{-1}\bigr)
-=
-\operatorname{stdformQ}(M,y).
-$$
-
-Here $(M.\mathrm{reindex}(e,e))_{k,\ell}=M_{e^{-1}(k),e^{-1}(\ell)}$, and $y\circ e^{-1}$ is the vector $k\mapsto y(e^{-1}(k))$.
-
-Proof: unfold `stdformQ`. Use finite-sum reindexing along the equivalence $e^{-1}$ twice, once for the outer sum and once for the inner sum. The entries of the reindexed matrix are exactly the corresponding entries of $M$.
-
----
-
-## D5. `Formalism.UG.P.stdform_Q_real`
-
-Let $M$ be an $n\times n$ complex matrix whose entries are all real, in the sense that $(M_{ij})_{\mathrm{im}}=0$ for all $i,j$. Then for every $y:n\to\mathbb C$,
-
-$$
-\operatorname{stdformQ}(M,y)
-=
-\operatorname{stdformQ}(M,\operatorname{Re}\circ y)
-+
-\operatorname{stdformQ}(M,\operatorname{Im}\circ y),
-$$
-
-where $\operatorname{Re}\circ y$ maps $i$ to $(\operatorname{Re} y_i:\mathbb C)$, and similarly for the imaginary part.
-
-Proof: unfold `stdformQ` and take the real part of the double sum. Use the identities for the real and imaginary parts of a product in $\mathbb C$, together with the assumption that the imaginary part of every $M_{ij}$ is zero. Distribute the finite sum and identify the two resulting sums with the two `stdformQ` terms.
-
----
-
-## D6. `Formalism.UG.P.stdform_normSq`
-
-For every complex number $z$,
-
-$$
-\operatorname{Re}(\overline z\,z)=\|z\|^2,
-$$
-
-where $\|z\|^2$ is `Complex.normSq z`.
-
-Proof: expand $z=a+bi$, use $\overline z=a-bi$, compute the real part of $(a-bi)(a+bi)$, and compare with the defining formula for `Complex.normSq`. This is finished by elementary ring manipulation.
-
----
-
-## D7. `Formalism.UG.P.stdform_psd`
-
-Let $E$ be a field, let $n$ be finite with decidable equality, let $\tau:E\to\mathbb C$ be a ring homomorphism, let $M$ be an $n\times n$ complex matrix, and suppose every entry of $M$ lies in the image of $\tau$: for all $i,j$, there exists $e\in E$ with $\tau(e)=M_{ij}$. Let $c\in\mathbb R$. Assume
-
-$$
-\forall x:n\to E,\quad x\neq 0\implies 0<c\cdot \operatorname{stdformQ}(M,\tau\circ x),
-$$
-
-where $(\tau\circ x)_i=\tau(x_i)$. Then
-
-$$
-\forall y:n\to\mathbb C,\quad 0\le c\cdot \operatorname{stdformQ}(M,y).
-$$
-
-Proof: define $f(y)=c\cdot\operatorname{stdformQ}(M,y)$. By D2, $f$ is continuous. The set $S=\{y:0\le f(y)\}$ is closed. The hypothesis gives $f(\tau(x))\ge 0$ for every $x\neq 0$, and $x=0$ gives $f(0)=0$, so $S$ contains all vectors of the form $(\tau(x_i))$. One shows that these vectors are dense in $\mathbb C^n$. If $\tau(E)$ contains a non-real element $e_0$, then the map $(a,b)\in\mathbb R^2\mapsto a+b e_0$ is surjective onto $\mathbb C$, and rational pairs give a dense subset; taking products over $n$ gives a dense set of vectors of the form $\tau(x)$. If all $\tau(E)$ are real, then all entries of $M$ are real, and one uses D5 to reduce to real and imaginary parts; rational vectors in $\mathbb R^n$ are dense. Since $S$ is closed and contains a dense subset, it contains all of $\mathbb C^n$, which is the desired inequality.
-
----
-
-## D8. `Formalism.UG.P.stdform_ext`
-
-Let $F$ and $E$ be fields, let $F$ and $E$ be number fields, and let $E$ be an $F$-algebra. For every ring homomorphism $\iota:F\to\mathbb R$, there exists a ring homomorphism $\tau:E\to\mathbb C$ such that
-
-$$
-\tau\circ(\operatorname{algebraMap}F E)
-=
-(\operatorname{algebraMap}\mathbb R\mathbb C)\circ\iota.
-$$
-
-Proof: regard $\mathbb C$ as an $F$-algebra via the composite $F\xrightarrow{\iota}\mathbb R\to\mathbb C$. Since $E$ is a number field, it is algebraic over $\mathbb Q$, hence algebraic over $F$. Because $\mathbb C$ is algebraically closed, the chosen algebraic closure lift `IsAlgClosed.lift` gives an $F$-algebra homomorphism $E\to\mathbb C$. Its underlying ring homomorphism is $\tau$. The commutativity of the $F$-algebra structure gives exactly the stated equality with $\iota$.
-
----
-
-## D9. `Formalism.UG.P.stdform_conj`
-
-Let $n$ be finite with decidable equality, let $F,E$ be fields with $E$ an $F$-algebra, let $\sigma:E\to_{\mathbb A[F]}E$ be an $F$-algebra endomorphism, let $\tau:E\to\mathbb C$ be a ring homomorphism, and assume
-
-$$
-\tau\circ\sigma=\overline{\ \cdot\ }\circ\tau,
-$$
-
-i.e. $\tau(\sigma(e))=\overline{\tau(e)}$ for all $e$. Then for every $e\in E$,
-
-$$
-\tau(\sigma(e))=\overline{\tau(e)}.
-$$
-
-Proof: apply the assumed equality of ring homomorphisms to $e$.
-
----
-
-## D10. `Formalism.UG.P.stdform_invol`
-
-With the same hypotheses as D9, for every $e\in E$,
-
-$$
-\sigma(\sigma(e))=e.
-$$
-
-Proof: the ring homomorphism $\tau$ is injective. Compute
-
-$$
-\tau(\sigma(\sigma(e)))
-=
-\overline{\tau(\sigma(e))}
-=
-\overline{\overline{\tau(e)}}
-=
-\tau(e),
-$$
-
-using D9 twice. Injectivity of $\tau$ then gives $\sigma(\sigma(e))=e$.
-
----
-
-## D11. `Formalism.UG.P.stdform_hform_map`
-
-With the same hypotheses as D9, let $J$ be an $n\times n$ matrix over $E$, let $x:n\to E$, and let
-
-$$
-\operatorname{hform}(\sigma,J,x,x)
-=
-\sum_{i,j}\sigma(x_i)J_{ij}x_j.
-$$
-
-Then
-
-$$
-\tau\bigl(\operatorname{hform}(\sigma,J,x,x)\bigr)
-=
-\sum_{i,j}\overline{\tau(x_i)}\,(J.\mathrm{map}\,\tau)_{ij}\,\tau(x_j),
-$$
-
-where $J.\mathrm{map}\,\tau$ is the matrix with entries $\tau(J_{ij})$.
-
-Proof: expand `hform`, apply $\tau$ to the finite sum and to each product, and use D9 to replace $\tau(\sigma(x_i))$ by $\overline{\tau(x_i)}$. The entry $\tau(J_{ij})$ is exactly $(J.\mathrm{map}\,\tau)_{ij}$.
-
----
-
-## D12. `Formalism.UG.P.stdform_hform_fixed`
-
-With the same hypotheses as D9, let $J$ be an $n\times n$ matrix over $E$, and assume $J$ is Hermitian with respect to $\sigma$:
-
-$$
-\operatorname{IsHerm}(\sigma,J),
-$$
-
-equivalently $\sigma(J_{ij})=J_{ji}$ for all $i,j$. Then for every $x:n\to E$,
-
-$$
-\sigma\bigl(\operatorname{hform}(\sigma,J,x,x)\bigr)
-=
-\operatorname{hform}(\sigma,J,x,x).
-$$
-
-Proof: expand $\sigma(\operatorname{hform})$. Apply $\sigma$ to the sum and product, use D10 to replace $\sigma(\sigma(x_i))$ by $x_i$, and use the Hermitian condition $\sigma(J_{ij})=J_{ji}$. After swapping the two finite summation indices, the resulting expression is the same as the original `hform`.
-
----
-
-## D13. `Formalism.UG.P.stdform_Q_eq`
-
-With the same hypotheses as D9, let $J$ be an $n\times n$ matrix over $E$, let $\iota:F\to\mathbb R$ be a ring homomorphism, and assume
-
-$$
-\tau\circ(\operatorname{algebraMap}F E)
-=
-(\operatorname{algebraMap}\mathbb R\mathbb C)\circ\iota.
-$$
-
-Let $x:n\to E$, $a\in F$, and assume
-
-$$
-\operatorname{algebraMap}F E(a)=\operatorname{hform}(\sigma,J,x,x).
-$$
-
-Then
-
-$$
-\operatorname{stdformQ}(J.\mathrm{map}\,\tau,\tau\circ x)=\iota(a).
-$$
-
-Proof: by D11, the left-hand side is the real part of
-
-$$
-\tau(\operatorname{hform}(\sigma,J,x,x)).
-$$
-
-Using the assumed equality $\operatorname{hform}(\sigma,J,x,x)=\operatorname{algebraMap}F E(a)$ and the compatibility of $\tau$ with $\iota$, this real part is $\iota(a)$.
-
----
-
-## D14. `Formalism.UG.P.stdform_sig_diag`
-
-Let $n$ be finite with decidable equality, let $p,q\in\mathbb N$, let $M$ be an $n\times n$ complex matrix, let $e:n\simeq \operatorname{Fin}p\oplus\operatorname{Fin}q$, let $P\in GL(\operatorname{Fin}p\oplus\operatorname{Fin}q,\mathbb C)$, and assume
-
-$$
-P^H\,(M.\mathrm{reindex}(e,e))\,P=J_{p,q}.
-$$
-
-Then for every $y:n\to\mathbb C$, there exists $x:\operatorname{Fin}p\oplus\operatorname{Fin}q\to\mathbb C$ such that:
-1. if $y\neq 0$, then $x\neq 0$;
-2. 
-
-$$
-\operatorname{stdformQ}(M,y)
-=
-\sum_{i\in\operatorname{Fin}p}\|x_{\mathrm{inl}(i)}\|^2
--
-\sum_{j\in\operatorname{Fin}q}\|x_{\mathrm{inr}(j)}\|^2.
-$$
-
-Here $\|z\|^2$ is `Complex.normSq z`.
-
-Proof: put $y'=y\circ e^{-1}$. Since $P$ is invertible, choose $x$ with $y'=P x$. Then use D4 to replace $M,y$ by the reindexed matrix and $y'$. Use D3 to write `stdformQ` as the real part of a dot product. Substitute $y'=P x$, use the assumed equality $P^H(M.\mathrm{reindex}(e,e))P=J_{p,q}$, and expand the block diagonal matrix $J_{p,q}$. The diagonal entries contribute $+1$ on the $\operatorname{Fin}p$ block and $-1$ on the $\operatorname{Fin}q$ block; D6 converts $\operatorname{Re}(\overline z z)$ to `Complex.normSq z`. The implication $y\neq0\Rightarrow x\neq0$ follows from invertibility of $P$ and the bijection $e$.
-
----
-
-## D15. `Formalism.UG.P.stdform_sig_pos`
-
-Let $p\in\mathbb N$, let $M$ be an $n\times n$ complex matrix, and assume $M$ has signature $(p,0)$, i.e. `HasSignature M p 0`. Then for every nonzero $y:n\to\mathbb C$,
-
-$$
-0<\operatorname{stdformQ}(M,y).
-$$
-
-Proof: unfold `HasSignature M p 0` to obtain $e$ and $P$ as in D14. Apply D14 to get $x$ with $y\neq0\Rightarrow x\neq0$ and the diagonal formula. Since $q=0$, the negative sum is empty. Because $x\neq0$, some coordinate in the $\operatorname{Fin}p$ block is nonzero; its squared norm is positive, all other squared norms are nonnegative, so the whole sum is positive.
-
----
-
-## D16. `Formalism.UG.P.stdform_sig_neg`
-
-Let $q\in\mathbb N$, let $M$ be an $n\times n$ complex matrix, and assume $M$ has signature $(0,q)$, i.e. `HasSignature M 0 q`. Then for every nonzero $y:n\to\mathbb C$,
-
-$$
-\operatorname{stdformQ}(M,y)<0.
-$$
-
-Proof: unfold `HasSignature M 0 q` to obtain $e$ and $P$ as in D14. Apply D14 to get $x$ with $y\neq0\Rightarrow x\neq0$ and the diagonal formula. Since $p=0$, the positive sum is empty. Because $x\neq0$, some coordinate in the $\operatorname{Fin}q$ block is nonzero, so the negative sum is strictly negative. Hence `stdformQ` is negative.
-
----
-
-## D17. `Formalism.UG.P.stdform_sig_one`
-
-The identity matrix has signature $(\#n,0)$:
-
-$$
-\operatorname{HasSignature}(1_n,\#n,0).
-$$
-
-Proof: choose an equivalence $e:n\simeq \operatorname{Fin}(\#n)\oplus\operatorname{Fin}0$ and take $P=1$. After reindexing, the identity matrix is the identity matrix on $\operatorname{Fin}(\#n)\oplus\operatorname{Fin}0$. Its conjugate transpose times itself is again the identity, which is exactly $J_{\#n,0}$. This is checked entrywise on the two summands.
-
----
-
-## D18. `Formalism.UG.P.stdform_sig_neg_one`
-
-The negative identity matrix has signature $(0,\#n)$:
-
-$$
-\operatorname{HasSignature}(-1_n,0,\#n).
-$$
-
-Proof: choose an equivalence $e:n\simeq \operatorname{Fin}0\oplus\operatorname{Fin}(\#n)$ and take $P=1$. After reindexing, the negative identity matrix is the negative identity on $\operatorname{Fin}0\oplus\operatorname{Fin}(\#n)$, which is exactly $J_{0,\#n}$. This is checked entrywise.
-
----
-
-## D19. `Formalism.UG.P.definite_form_signature`
-
-This theorem has type `Formalism.UG.DefSig`. Explicitly, it states the following.
-
-Let $F,E$ be fields, let $E$ be an $F$-algebra, let $n$ be finite with decidable equality, let $\sigma:E\to_{\mathbb A[F]}E$ be an $F$-algebra endomorphism, let $J$ be an $n\times n$ matrix over $E$, let $\iota:F\to\mathbb R$ be a ring homomorphism, and let $\tau:E\to\mathbb C$ be a ring homomorphism. Assume:
-1. $\tau\circ\sigma=\overline{\ \cdot\ }\circ\tau$;
-2. $\tau\circ(\operatorname{algebraMap}F E)=(\operatorname{algebraMap}\mathbb R\mathbb C)\circ\iota$;
-3. every fixed point of $\sigma$ lies in the image of $F$: for all $e\in E$, if $\sigma(e)=e$, then there exists $a\in F$ with $\operatorname{algebraMap}F E(a)=e$;
-4. $J$ is Hermitian with respect to $\sigma$, i.e. `IsHerm σ J`;
-5. the determinant of $J$ is a unit.
-
-Then
-
-$$
-\operatorname{IsDefiniteAt}(\sigma,J,\iota)
+\sum_{i,j}\overline{\tau(x_i)}\,\tau(J_{ij})\,\tau(x_j).
+\]
+
+*Proof.* Expand \(H_\sigma(J;x,x)\), apply the ring homomorphism \(\tau\) to the finite sum, use multiplicativity, and replace \(\tau(\sigma(x_i))\) by \(\overline{\tau(x_i)}\) using Theorem 9.
+
+<!-- lean: Formalism.UG.P.stdform_hform_fixed -->
+**Theorem 12 (Fixedness of Hermitian diagonal values).** Under the hypotheses of Theorem 9, if \(J\) is \(\sigma\)-Hermitian, then
+\[
+\sigma(H_\sigma(J;x,x))=H_\sigma(J;x,x)
+\]
+for every \(x\in E^I\).
+
+*Proof.* Apply \(\sigma\) to the sum. By Theorem 10, \(\sigma(\sigma(x_i))=x_i\). By \(\sigma\)-Hermiticity, \(\sigma(J_{ij})=J_{ji}\). After swapping the summation indices, the sum is unchanged.
+
+<!-- lean: Formalism.UG.P.stdform_Q_eq -->
+**Theorem 13 (Equality of quadratic values).** Under the hypotheses of Theorem 9, let \(\iota:F\to\mathbb R\) be a ring homomorphism satisfying
+\[
+\tau\circ\alpha_{F,E}=\rho\circ\iota.
+\]
+If \(a\in F\) satisfies
+\[
+\alpha_{F,E}(a)=H_\sigma(J;x,x),
+\]
+then
+\[
+Q_{\tau(J)}(\tau x)=\iota(a).
+\]
+
+*Proof.* By Theorem 11, the real part defining \(Q_{\tau(J)}(\tau x)\) equals the real part of \(\tau(H_\sigma(J;x,x))\). Using \(\alpha_{F,E}(a)=H_\sigma(J;x,x)\) and the compatibility of \(\tau\) with \(\iota\), this becomes the real number \(\iota(a)\), whose real part is itself.
+
+For a complex matrix \(M\), let \(M^*\) denote its conjugate transpose. For \(p,q\ge0\), let
+\[
+J_{p,q}=\operatorname{diag}(I_p,-I_q)
+\]
+be the block diagonal matrix with \(p\) entries \(1\) and \(q\) entries \(-1\), indexed by the disjoint union \(I_{p,q}=\{1,\dots,p\}\sqcup\{1,\dots,q\}\). We say that a complex matrix \(M\) on \(I\) has signature \((p,q)\), written \(\operatorname{Sig}(M;p,q)\), if there exist a bijection \(e:I\to I_{p,q}\) and an invertible complex matrix \(U\) on \(I_{p,q}\) such that
+\[
+U^*(\operatorname{reindex}_e M)U=J_{p,q}.
+\]
+
+<!-- lean: Formalism.UG.P.stdform_sig_diag -->
+**Theorem 14 (Diagonalization formula).** Let \(M\) be a complex matrix on \(I\), let \(e:I\to I_{p,q}\) be a bijection, and let \(U\) be an invertible complex matrix on \(I_{p,q}\). Suppose
+\[
+U^*(\operatorname{reindex}_e M)U=J_{p,q}.
+\]
+Then for every \(y\in\mathbb C^I\) there exists \(x=(x^+,x^-)\in\mathbb C^p\times\mathbb C^q\cong \mathbb C^{I_{p,q}}\) such that \(y\ne0\) implies \(x\ne0\), and
+\[
+Q_M(y)=\sum_{i=1}^{p}|x^+_i|^2
+-\sum_{j=1}^{q}|x^-_j|^2.
+\]
+
+*Proof.* Put \(x=U^{-1}(y\circ e^{-1})\). By Theorem 4, \(Q_M(y)=Q_{\operatorname{reindex}_e M}(y\circ e^{-1})\). Theorem 3 and the identity \(U^*(\operatorname{reindex}_e M)U=J_{p,q}\) reduce this to the quadratic form of \(J_{p,q}\) at \(x\), which is the displayed difference of norm squares. Since \(U\) is invertible and \(e\) is bijective, \(y\ne0\) implies \(x\ne0\).
+
+<!-- lean: Formalism.UG.P.stdform_sig_pos -->
+**Theorem 15 (Positive signature implies positive definiteness).** If a complex matrix \(M\) has signature \((p,0)\), then \(Q_M(y)>0\) for every nonzero \(y\in\mathbb C^I\).
+
+*Proof.* Apply Theorem 14 with \(q=0\). If \(y\ne0\), then \(x\ne0\), so some component of \(x^+\in\mathbb C^p\) is nonzero. All norm squares are nonnegative and at least one is positive.
+
+<!-- lean: Formalism.UG.P.stdform_sig_neg -->
+**Theorem 16 (Negative signature implies negative definiteness).** If a complex matrix \(M\) has signature \((0,q)\), then \(Q_M(y)<0\) for every nonzero \(y\in\mathbb C^I\).
+
+*Proof.* Apply Theorem 14 with \(p=0\). If \(y\ne0\), then \(x\ne0\), so some component of \(x^-\in\mathbb C^q\) is nonzero. Thus the negative sum is strictly negative.
+
+<!-- lean: Formalism.UG.P.stdform_sig_one -->
+**Theorem 17 (Signature of the identity).** The identity matrix \(\mathrm{Id}_I\) has signature \((|I|,0)\).
+
+*Proof.* Use a bijection \(I\to \{1,\dots,|I|\}\sqcup\varnothing\) and \(U=\mathrm{Id}\). Then \(J_{|I|,0}\) is the identity matrix.
+
+<!-- lean: Formalism.UG.P.stdform_sig_neg_one -->
+**Theorem 18 (Signature of the negative identity).** The matrix \(-\mathrm{Id}_I\) has signature \((0,|I|)\).
+
+*Proof.* Use a bijection \(I\to \varnothing\sqcup\{1,\dots,|I|\}\) and \(U=\mathrm{Id}\). Then \(J_{0,|I|}\) is \(-\mathrm{Id}_I\).
+
+Let \(F\) be a field, let \(E\) be a commutative ring with an \(F\)-algebra structure, and let \(\alpha_{F,E}:F\to E\) be the structure map. For an \(F\)-algebra endomorphism \(\sigma:E\to E\), an \(E\)-matrix \(J\), and a ring homomorphism \(\iota:F\to\mathbb R\), say that \(J\) is positive definite at \(\iota\) if for every nonzero \(x\in E^I\) there exists \(a\in F\) with
+\[
+\alpha_{F,E}(a)=H_\sigma(J;x,x)
+\quad\text{and}\quad
+\iota(a)>0.
+\]
+Define negative definiteness at \(\iota\) by the same condition with \(\iota(a)<0\). Write \(\operatorname{Def}_\iota(\sigma,J)\) if one of these two alternatives holds. Write \(\operatorname{TotDef}(\sigma,J)\) if \(F\) is totally real and \(\operatorname{Def}_\iota(\sigma,J)\) holds for every ring homomorphism \(\iota:F\to\mathbb R\).
+
+We write \(\mathrm{DefSig}\) for the following assertion. For all fields \(F,E\) with an \(F\)-algebra structure on \(E\), finite \(I\), \(F\)-algebra endomorphism \(\sigma:E\to E\), \(E\)-matrix \(J\), and ring homomorphisms \(\iota:F\to\mathbb R\), \(\tau:E\to\mathbb C\), if
+\[
+\tau\circ\sigma=\overline{\cdot}\circ\tau,
+\qquad
+\tau\circ\alpha_{F,E}=\rho\circ\iota,
+\]
+where \(\rho:\mathbb R\to\mathbb C\) is the inclusion, and if every fixed point of \(\sigma\) lies in \(\alpha_{F,E}(F)\), \(J\) is \(\sigma\)-Hermitian, and \(\det J\) is a unit, then
+\[
+\operatorname{Def}_\iota(\sigma,J)
 \iff
-\Bigl(
-\operatorname{HasSignature}(J.\mathrm{map}\,\tau,\#n,0)
-\ \lor\
-\operatorname{HasSignature}(J.\mathrm{map}\,\tau,0,\#n)
-\Bigr).
-$$
+\operatorname{Sig}(\tau(J);|I|,0)
+\ \text{or}\
+\operatorname{Sig}(\tau(J);0,|I|).
+\]
+Here \(\tau(J)\) is the complex matrix with entries \(\tau(J_{ij})\).
 
-Here `IsDefiniteAt` is the disjunction: either the quadratic form $x\mapsto \operatorname{hform}(\sigma,J,x,x)$ is positive at every nonzero $x$, with values in $F$ whose image under $\iota$ is positive, or it is negative at every nonzero $x$, with values whose image under $\iota$ is negative.
+<!-- lean: Formalism.UG.P.definite_form_signature -->
+**Theorem 19 (Definiteness–signature criterion).** The assertion \(\mathrm{DefSig}\) holds. Explicitly, under the hypotheses just stated, a Hermitian form is definite at \(\iota\) if and only if its complex realization has purely positive signature \((|I|,0)\) or purely negative signature \((0,|I|)\).
 
-Proof.
+*Proof.* Suppose first that the form is definite at \(\iota\). For every nonzero \(x\in E^I\), the fixed-point hypothesis and Theorem 12 provide \(a\in F\) with \(\alpha_{F,E}(a)=H_\sigma(J;x,x)\). By Theorem 13, \(Q_{\tau(J)}(\tau x)=\iota(a)\). Since \(\tau\) is injective, \(\tau x\ne0\). Thus in the positive definite case \(Q_{\tau(J)}(\tau x)>0\) for all nonzero \(x\), and Theorem 7 with \(c=1\) gives \(Q_{\tau(J)}\ge0\) everywhere. The complex matrix \(\tau(J)\) is Hermitian and has nonzero determinant because \(J\) is Hermitian and \(\det J\) is a unit. By Sylvester’s law of inertia, \(\tau(J)\) admits a signature decomposition; positive semidefiniteness rules out any negative directions, so the signature is \((|I|,0)\). In the negative definite case the same argument with \(c=-1\) gives \(Q_{\tau(J)}\le0\) everywhere, and the signature is \((0,|I|)\).
 
-First, from Hermitianness of $J$, one obtains the entrywise relation $\sigma(J_{ij})=J_{ji}$. For every $x:n\to E$, D12 shows that $\operatorname{hform}(\sigma,J,x,x)$ is fixed by $\sigma$. By assumption 3, it therefore lies in the image of $F$: there exists $a\in F$ with
+Conversely, if \(\tau(J)\) has signature \((|I|,0)\), then for every nonzero \(x\in E^I\) the fixed-point hypothesis and Theorem 12 provide \(a\in F\) with \(\alpha_{F,E}(a)=H_\sigma(J;x,x)\). Theorem 13 gives \(Q_{\tau(J)}(\tau x)=\iota(a)\), and Theorem 15 gives \(\iota(a)>0\). Hence the form is positive definite at \(\iota\). The negative signature case is identical, using Theorem 16.
 
-$$
-\operatorname{algebraMap}F E(a)=\operatorname{hform}(\sigma,J,x,x).
-$$
+We write \(\mathrm{StdFormDef}\) for the following assertion. For all number fields \(F,E\) with an \(F\)-algebra structure on \(E\), finite \(I\), and \(F\)-algebra endomorphism \(\sigma:E\to E\), if for every ring homomorphism \(\tau:E\to\mathbb C\),
+\[
+\tau\circ\sigma=\overline{\cdot}\circ\tau,
+\]
+and if every fixed point of \(\sigma\) lies in \(\alpha_{F,E}(F)\), and if \(F\) is totally real, then \(\mathrm{Id}_I\) is \(\sigma\)-Hermitian, and both \(\operatorname{TotDef}(\sigma,\mathrm{Id}_I)\) and \(\operatorname{TotDef}(\sigma,-\mathrm{Id}_I)\) hold.
 
-Also, if $x\neq0$, then $\tau\circ x\neq0$ because $\tau$ is injective.
+<!-- lean: Formalism.UG.P.standard_hermitian_form_definite -->
+**Theorem 20 (Definiteness of the standard Hermitian forms).** The assertion \(\mathrm{StdFormDef}\) holds. Explicitly, under the stated number-field hypotheses, the identity matrix is Hermitian for \(\sigma\), and both the identity matrix and its negative are totally definite for \(\sigma\).
 
-Assume first that the form is positive definite. For every nonzero $x$, choose $a$ as above with $\iota(a)>0$. By D13,
-
-$$
-\operatorname{stdformQ}(J.\mathrm{map}\,\tau,\tau\circ x)=\iota(a)>0.
-$$
-
-Thus the hypothesis of D7 holds with $c=1$. D7 gives that $y\mapsto \operatorname{stdformQ}(J.\mathrm{map}\,\tau,y)$ is nonnegative for all $y$. The matrix $J.\mathrm{map}\,\tau$ is Hermitian with respect to complex conjugation, and its determinant is a unit because $\tau$ preserves determinants and $J$ has unit determinant. Apply `signature_exists` to obtain a signature $(p,q)$ of $J.\mathrm{map}\,\tau$. Apply `sig_data` to get $\#n=p+q$ and a matrix $Q$ with
-
-$$
-Q^H (J.\mathrm{map}\,\tau) Q=J_{p,q}.
-$$
-
-If $q>0$, take the standard basis vector at the first negative coordinate and let $z=Qz_0$. Then `sig_quad` gives $z^H (J.\mathrm{map}\,\tau) z=-1$, so its real part is $-1$, contradicting nonnegativity from D7. Hence $q=0$. Then $p=\#n$, so $J.\mathrm{map}\,\tau$ has signature $(\#n,0)$. This gives the left disjunct.
-
-The negative definite case is analogous. For nonzero $x$, D13 gives $\operatorname{stdformQ}(J.\mathrm{map}\,\tau,\tau\circ x)=\iota(a)<0$. Apply D7 with $c=-1$ to get $\operatorname{stdformQ}(J.\mathrm{map}\,\tau,y)\le0$ for all $y$. Obtain a signature $(p,q)$ and $Q$ as above. If $p>0$, take the first positive standard basis vector and let $z=Qz_0$. Then `sig_quad` gives $z^H (J.\mathrm{map}\,\tau) z=1$, so its real part is $1$, contradicting nonpositivity. Hence $p=0$, so $q=\#n$, giving the right disjunct.
-
-Conversely, suppose $J.\mathrm{map}\,\tau$ has signature $(\#n,0)$. For any nonzero $x$, choose $a$ with $\operatorname{hform}(\sigma,J,x,x)=\operatorname{algebraMap}F E(a)$. By D13,
-
-$$
-\operatorname{stdformQ}(J.\mathrm{map}\,\tau,\tau\circ x)=\iota(a).
-$$
-
-Since $x\neq0$, $\tau\circ x\neq0$. By D15, the left-hand side is positive. Hence $\iota(a)>0$, so the form is positive definite. If instead the signature is $(0,\#n)$, D16 gives that the left-hand side is negative, so $\iota(a)<0$, and the form is negative definite. Thus `IsDefiniteAt` holds.
-
----
-
-## D20. `Formalism.UG.P.standard_hermitian_form_definite`
-
-This theorem has type `Formalism.UG.StdFormDef`. Explicitly, it states the following.
-
-Let $F,E$ be number fields, let $E$ be an $F$-algebra, let $n$ be finite with decidable equality, and let $\sigma:E\to_{\mathbb A[F]}E$ be an $F$-algebra endomorphism. Assume:
-1. for every ring homomorphism $\tau:E\to\mathbb C$,
-   
-
-$$
-\tau\circ\sigma=\overline{\ \cdot\ }\circ\tau;
-$$
-
-2. every fixed point of $\sigma$ lies in the image of $F$;
-3. $F$ is totally real, i.e. `NumberField.IsTotallyReal F`.
-
-Then
-
-$$
-\operatorname{IsHerm}(\sigma,1_n)
-\ \land\
-\operatorname{IsTotDef}(\sigma,1_n)
-\ \land\
-\operatorname{IsTotDef}(\sigma,-1_n).
-$$
-
-Here `IsTotDef` means that $F$ is totally real and that for every $\iota:F\to\mathbb R$, the form is definite at $\iota$ (either positive definite or negative definite).
-
-Proof.
-
-The identity matrix is Hermitian with respect to $\sigma$: this is exactly `cT_one`.
-
-The negative identity matrix is also Hermitian with respect to $\sigma$. Indeed, `cT σ (-1)` has entries $\sigma((-1)_{ji})$. If $i=j$, this is $\sigma(-1)=-1$; if $i\neq j$, this is $\sigma(0)=0$. Thus `cT σ (-1) = -1`.
-
-Now fix a real embedding $\iota:F\to\mathbb R$. By D8, choose $\tau:E\to\mathbb C$ with
-
-$$
-\tau\circ(\operatorname{algebraMap}F E)
-=
-(\operatorname{algebraMap}\mathbb R\mathbb C)\circ\iota.
-$$
-
-For the identity matrix, apply D19 with $J=1$. The Hermitian condition holds as above, and the determinant of $1$ is a unit. The signature condition needed is
-
-$$
-\operatorname{HasSignature}((1_n).\mathrm{map}\,\tau,\#n,0).
-$$
-
-Since $\tau(1)=1$, $(1_n).\mathrm{map}\,\tau=1_n$, and D17 gives exactly this signature. Hence D19 yields that the form for $1_n$ is positive definite at $\iota$. Since $\iota$ was arbitrary, $\operatorname{IsTotDef}(\sigma,1_n)$ holds, using the assumed total reality of $F$.
-
-For the negative identity matrix, apply D19 with $J=-1_n$. The Hermitian condition holds as above. The determinant of $-1_n$ is a unit, since it is a nonzero element of a field. We need
-
-$$
-\operatorname{HasSignature}((-1_n).\mathrm{map}\,\tau,0,\#n).
-$$
-
-Because $\tau(-1)=-1$, $(-1_n).\mathrm{map}\,\tau=-1_n$, and D18 gives this signature. Therefore D19 yields that the form for $-1_n$ is negative definite at $\iota$. Since $\iota$ was arbitrary, $\operatorname{IsTotDef}(\sigma,-1_n)$ holds, again using the assumed total reality of $F$.
-
-Combining the Hermitian identity, the total definiteness of $1_n$, and the total definiteness of $-1_n$, gives the stated conjunction.
+*Proof.* The identity matrix is \(\sigma\)-Hermitian because \(\sigma(1)=1\) and transposition fixes it. The negative identity is \(\sigma\)-Hermitian because \(\sigma(-1)=-1\) and the off-diagonal entries vanish. Let \(\iota:F\to\mathbb R\) be any real embedding. By Theorem 8, choose \(\tau:E\to\mathbb C\) extending \(\iota\). For \(J=\mathrm{Id}_I\), all hypotheses of Theorem 19 hold: the compatibility with \(\tau\) is assumed, the fixed-point condition is assumed, \(\mathrm{Id}_I\) is Hermitian, and its determinant is a unit. Theorem 17 gives that \(\tau(\mathrm{Id}_I)=\mathrm{Id}\) has signature \((|I|,0)\), so Theorem 19 yields \(\operatorname{Def}_\iota(\sigma,\mathrm{Id}_I)\). Thus \(\operatorname{TotDef}(\sigma,\mathrm{Id}_I)\) holds because \(F\) is totally real. For \(J=-\mathrm{Id}_I\), the same argument applies with Theorem 18: \(\tau(-\mathrm{Id}_I)=-\mathrm{Id}\) has signature \((0,|I|)\), and \(\det(-\mathrm{Id}_I)\) is nonzero. Hence \(\operatorname{Def}_\iota(\sigma,-\mathrm{Id}_I)\) holds for every \(\iota\), giving \(\operatorname{TotDef}(\sigma,-\mathrm{Id}_I)\).

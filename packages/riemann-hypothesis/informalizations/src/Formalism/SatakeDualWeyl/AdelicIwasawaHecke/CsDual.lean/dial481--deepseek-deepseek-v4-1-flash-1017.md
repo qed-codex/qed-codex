@@ -1,507 +1,286 @@
 ---
 module: "src/Formalism/SatakeDualWeyl/AdelicIwasawaHecke/CsDual.lean"
-declarations: ["Formalism.UG.P.csDual_hform_add_left", "Formalism.UG.P.csDual_hform_zero_left", "Formalism.UG.P.csDual_hform_smul_left", "Formalism.UG.P.csDual_sig_incl", "Formalism.UG.P.csDual_sig_C", "Formalism.UG.P.csDual_sig_mem", "Formalism.UG.P.csDual_int_coe", "Formalism.UG.P.dual_lattice_bound_holds"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "5e57c254dd800f2a6008fa9ee524bf2b212a71e1323628e50ddbaf89f8ee80de", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 11, "undecided": 2, "verified": 8, "wrong": 1}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a `noncomputable section`. It lives in the namespace `Formalism.UG.P` and opens `Formalism.UG`; it also uses the ambient opens `Matrix`, `TensorProduct`, `NumberField`, and `IsDedekindDomain`. All type variables mentioned below are Lean types in `Type`, not universe-polymorphic.
+The main result of this module is that a span-recovery property for adelic lattices implies a dual lattice bound. The central idea is to combine an explicit hermitian form on finite vectors with the tensor-product endomorphism induced by an \(F\)-algebra endomorphism of a number field. A lower-bound property of adelic lattices supplies a nonzero integral scalar that clears the lattice, while a denominator argument for the inverse of the matrix \(J\) clears the entries of \(J^{-1}\). The span-recovery property then converts the dual integrality condition into membership in the transformed global lattice.
 
-For the adelic sections, fix number fields $F$ and $E$ with an algebra structure $F \to E$, and a finite decidable index type $n$. Write
+Let \(R\) be a commutative ring, let \(I\) be a finite set, let \(\tau:R\to R\) be a ring homomorphism, let \(K=(K_{ij})\in M_I(R)\), and let \(u,y\in R^I\). Define
+\[
+H_\tau(K;u,y)=\sum_{i\in I}\sum_{j\in I}\tau(u_i)K_{ij}y_j .
+\]
 
-$$
-\mathcal A=E\otimes_F \operatorname{FiniteAdeleRing}(\mathcal O_F,F),
-$$
+<!-- lean: Formalism.UG.P.csDual_hform_add_left -->
+**Lemma 1 (Additivity in the first vector).** For every \(u,v,y\in R^I\),
+\[
+H_\tau(K;u+v,y)=H_\tau(K;u,y)+H_\tau(K;v,y).
+\]
 
-where $\mathcal O_F$ denotes the ring of integers of $F$. Put
+Indeed, \(\tau\) is additive, so \(\tau((u+v)_i)=\tau(u_i)+\tau(v_i)\); distributing the product and using additivity of finite sums gives the identity.
 
-$$
-\mathcal S=\operatorname{tensInt}\bigl(\operatorname{FiniteAdeleRing}(\mathcal O_F,F)\bigr)(\operatorname{intOE}E)(\operatorname{intAd}F),
-$$
+<!-- lean: Formalism.UG.P.csDual_hform_zero_left -->
+**Lemma 2 (Zero in the first vector).** For every \(y\in R^I\),
+\[
+H_\tau(K;0,y)=0.
+\]
 
-a subring of $\mathcal A$, and let
+This follows immediately because \(\tau(0)=0\) and every summand vanishes.
 
-$$
-\iota=\operatorname{inclE}_{F,E,\operatorname{FiniteAdeleRing}(\mathcal O_F,F)}
-\colon E\to \mathcal A
-$$
+<!-- lean: Formalism.UG.P.csDual_hform_smul_left -->
+**Lemma 3 (Scalar homogeneity in the first vector).** For every \(a\in R\) and \(u,y\in R^I\),
+\[
+H_\tau(K;a u,y)=\tau(a)H_\tau(K;u,y).
+\]
 
-be the inclusion $a\mapsto a\otimes 1$. These notations are local to the adelic parts of the module. The notation `hform`, `sigR`, `levelafC`, `globLat`, `latS`, `UPts`, and `cT` is used as defined in the reference material.
+Indeed, \(\tau((a u)_i)=\tau(a)\tau(u_i)\), and the scalar \(\tau(a)\) factors out of the finite sum.
 
----
+Now let \(F\) and \(E\) be number fields, with \(E\) equipped with an \(F\)-algebra structure. Write \(\mathcal{O}_F\) and \(\mathcal{O}_E\) for their rings of integers, and let \(\mathbb{A}_F\) be the finite adele ring of \(F\). Put
+\[
+T=E\otimes_F \mathbb{A}_F.
+\]
+Let \(\iota:E\to T\) be the inclusion \(a\mapsto a\otimes 1\). For an \(F\)-algebra endomorphism \(\sigma:E\to E\), let
+\[
+\Sigma_\sigma:T\to T,\qquad \Sigma_\sigma(x\otimes a)=\sigma(x)\otimes a.
+\]
+For \(d\in\mathcal{O}_F\), let \(\ell_d=1\otimes d\in T\), where \(d\) is viewed in \(\mathbb{A}_F\) through its natural image.
 
-## D1. `Formalism.UG.P.csDual_hform_add_left`
+<!-- lean: Formalism.UG.P.csDual_sig_incl -->
+**Lemma 4 (Compatibility of the induced endomorphism with the inclusion of \(E\)).** For every \(a\in E\),
+\[
+\Sigma_\sigma(\iota(a))=\iota(\sigma(a)).
+\]
 
-Let $A$ be a commutative ring in `Type`, let $n$ be a finite type, let $\tau\colon A\to A$ be a ring homomorphism, let $J$ be an $n\times n$ matrix over $A$, and let $u,v,y\colon n\to A$. Then
+Indeed, \(\iota(a)=a\otimes 1\), so \(\Sigma_\sigma(a\otimes 1)=\sigma(a)\otimes 1=\iota(\sigma(a))\).
 
-$$
-\operatorname{hform}\tau J (u+v)\, y
+<!-- lean: Formalism.UG.P.csDual_sig_C -->
+**Lemma 5 (The induced endomorphism fixes the base level elements).** For every \(d\in\mathcal{O}_F\),
+\[
+\Sigma_\sigma(\ell_d)=\ell_d.
+\]
+
+Indeed, \(\ell_d=1\otimes d\). Since \(\sigma\) is an \(F\)-algebra endomorphism, it fixes \(F\), and it does not affect the second tensor factor.
+
+Let \(\mathcal{O}_F^{\mathrm{ad}}\subset\mathbb{A}_F\) be the subring of integral finite adeles, namely those elements whose component at every finite place lies in the corresponding adic integer ring. Let \(\mathcal{S}\subset T\) be the subring generated by the two sets
+\[
+\{\,x\otimes 1:x\in\mathcal{O}_E\,\}
+\quad\text{and}\quad
+\{\,1\otimes y:y\in\mathcal{O}_F^{\mathrm{ad}}\,\}.
+\]
+
+<!-- lean: Formalism.UG.P.csDual_sig_mem -->
+**Lemma 6 (The induced endomorphism preserves the integral tensor subring).** If \(s\in\mathcal{S}\), then \(\Sigma_\sigma(s)\in\mathcal{S}\).
+
+It suffices to check the two types of generators. If \(x\in\mathcal{O}_E\), then \(x\) is integral over \(\mathbb{Z}\). Since \(\sigma\) is a ring homomorphism, \(\sigma(x)\) is also integral over \(\mathbb{Z}\). Because \(\mathcal{O}_E\) is the integral closure of \(\mathbb{Z}\) in \(E\), we have \(\sigma(x)\in\mathcal{O}_E\), hence
+\[
+\Sigma_\sigma(x\otimes 1)=\sigma(x)\otimes 1\in\mathcal{S}.
+\]
+If \(y\in\mathcal{O}_F^{\mathrm{ad}}\), then
+\[
+\Sigma_\sigma(1\otimes y)=1\otimes y\in\mathcal{S}.
+\]
+Since \(\mathcal{S}\) is generated as a ring by these two families and \(\Sigma_\sigma\) is a ring homomorphism, it maps all of \(\mathcal{S}\) into itself.
+
+For \(J\in M_I(E)\), write \(J^\iota\) for the matrix with entries \(\iota(J_{ij})\).
+
+<!-- lean: Formalism.UG.P.csDual_hform_incl -->
+**Lemma 7 (Compatibility of the hermitian form with the inclusion).** For every \(J\in M_I(E)\) and \(y,x\in E^I\),
+\[
+H_{\Sigma_\sigma}\bigl(J^\iota;\iota(y),\iota(x)\bigr)
 =
-\operatorname{hform}\tau J u\, y+\operatorname{hform}\tau J v\, y.
-$$
+\iota\bigl(H_\sigma(J;y,x)\bigr),
+\]
+where \(\iota(y)\) and \(\iota(x)\) denote the vectors obtained by applying \(\iota\) componentwise.
 
-Here $u+v$ is pointwise addition of vectors.
-
-Proof: unfold the definition of `hform`, use additivity of $\tau$, distributivity of multiplication over addition, and the fact that finite sums split additively.
-
----
-
-## D2. `Formalism.UG.P.csDual_hform_zero_left`
-
-Let $A$ be a commutative ring in `Type`, let $n$ be finite, let $\tau\colon A\to A$ be a ring homomorphism, let $J$ be an $n\times n$ matrix over $A$, and let $y\colon n\to A$. Then
-
-$$
-\operatorname{hform}\tau J 0\, y=0,
-$$
-
-where $0$ is the zero vector $n\to A$.
-
-Proof: unfold `hform`; the left vector is zero, so each summand is zero.
-
----
-
-## D3. `Formalism.UG.P.csDual_hform_smul_left`
-
-Let $A$ be a commutative ring in `Type`, let $n$ be finite, let $\tau\colon A\to A$ be a ring homomorphism, let $J$ be an $n\times n$ matrix over $A$, let $a\in A$, and let $u,y\colon n\to A$. Then
-
-$$
-\operatorname{hform}\tau J (a\cdot u)\, y
+Expanding the left side and using Lemma 4 gives
+\[
+\sum_{i,j}\Sigma_\sigma(\iota(y_i))\,\iota(J_{ij})\,\iota(x_j)
 =
-\tau(a)\operatorname{hform}\tau J u\, y,
-$$
-
-where $a\cdot u$ is pointwise scalar multiplication of the vector $u$ by $a$.
-
-Proof: unfold `hform`, use multiplicativity $\tau(a u_i)=\tau(a)\tau(u_i)$, factor $\tau(a)$ out of each inner sum, and then factor it out of the finite sum.
-
----
-
-## D4. `Formalism.UG.P.csDual_sig_incl`
-
-In the adelic setting above, let $\sigma\colon E\to_{\mathbb Q} E$ be an $F$-algebra homomorphism, and let $a\in E$. Then
-
-$$
-\operatorname{sigR}\sigma\bigl(\operatorname{FiniteAdeleRing}(\mathcal O_F,F)\bigr)(\iota(a))
+\sum_{i,j}\iota(\sigma(y_i))\,\iota(J_{ij})\,\iota(x_j)
 =
-\iota(\sigma(a)).
-$$
+\sum_{i,j}\iota(\sigma(y_i)J_{ij}x_j).
+\]
+Since \(\iota\) is a ring homomorphism and additive, this equals \(\iota(H_\sigma(J;y,x))\).
 
-Proof: `sigR σ R` acts on a tensor by applying $\sigma$ to the first factor and the identity to the second factor, while $\iota(a)=a\otimes 1$. Hence the left side is $\sigma(a)\otimes 1$, which is exactly $\iota(\sigma(a))$.
+<!-- lean: Formalism.UG.P.csDual_span -->
+**Lemma 8 (The hermitian form sends the integral span into the integral subring).** Let \(M\) be an \(\mathcal{O}_E\)-submodule of \(E^I\), let \(x\in E^I\), and suppose that
+\[
+H_\sigma(J;y,x)\in\mathcal{O}_E
+\]
+for every \(y\in M\), where \(\mathcal{O}_E\) is identified with its image in \(E\). If \(s\in T^I\) lies in the \(\mathcal{S}\)-submodule generated by the componentwise \(\iota\)-image of \(M\), then
+\[
+H_{\Sigma_\sigma}(J^\iota;s,\iota(x))\in\mathcal{S}.
+\]
 
----
-
-## D5. `Formalism.UG.P.csDual_sig_C`
-
-In the adelic setting, let $\sigma\colon E\to_{\mathbb Q}E$ be an $F$-algebra homomorphism, and let $c\in\mathcal O_F$. Then
-
-$$
-\operatorname{sigR}\sigma\bigl(\operatorname{FiniteAdeleRing}(\mathcal O_F,F)\bigr)
-\bigl(\operatorname{levelafC}E c\bigr)
+We argue by induction on the \(\mathcal{S}\)-span. For a generator \(s=\iota(y)\) with \(y\in M\), Lemma 7 gives
+\[
+H_{\Sigma_\sigma}(J^\iota;\iota(y),\iota(x))
 =
-\operatorname{levelafC}E c.
-$$
-
-Proof: by definition,
-
-$$
-\operatorname{levelafC}E c
+\iota(H_\sigma(J;y,x)).
+\]
+By hypothesis \(H_\sigma(J;y,x)\in\mathcal{O}_E\), so its \(\iota\)-image lies in \(\mathcal{S}\). For the zero vector, Lemma 2 gives \(0\in\mathcal{S}\). For a sum, Lemma 1 and closure of \(\mathcal{S}\) under addition apply. Finally, if \(a\in\mathcal{S}\) and the claim holds for \(s\), then Lemma 3 gives
+\[
+H_{\Sigma_\sigma}(J^\iota;a s,\iota(x))
 =
-1_E\otimes \operatorname{algebraMap}(\mathcal O_F,\operatorname{FiniteAdeleRing}(\mathcal O_F,F))\,c.
-$$
+\Sigma_\sigma(a)H_{\Sigma_\sigma}(J^\iota;s,\iota(x)).
+\]
+Lemma 6 gives \(\Sigma_\sigma(a)\in\mathcal{S}\), and the induction hypothesis gives the second factor in \(\mathcal{S}\); hence the product lies in \(\mathcal{S}\).
 
-The map `sigR σ` sends $x\otimes y$ to $\sigma(x)\otimes y$. Since $\sigma(1)=1$ and the second tensor factor is unchanged, the tensor is fixed.
-
----
-
-## D6. `Formalism.UG.P.csDual_sig_mem`
-
-In the adelic setting, let $\sigma\colon E\to_{\mathbb Q}E$ be an $F$-algebra homomorphism. If $s\in\mathcal S$, then
-
-$$
-\operatorname{sigR}\sigma\bigl(\operatorname{FiniteAdeleRing}(\mathcal O_F,F)\bigr)(s)\in\mathcal S.
-$$
-
-In other words, `sigR σ` preserves the subring $\mathcal S$.
-
-Proof: $\mathcal S$ is the subring generated by two kinds of elements:
-
-$$
-x\otimes 1 \quad (x\in \operatorname{intOE}E),
-\qquad
-1\otimes y \quad (y\in \operatorname{intAd}F).
-$$
-
-One proves that `sigR σ` maps each generating set into $\mathcal S$ and then uses that $\mathcal S$ is a subring. For a generator $x\otimes 1$ with $x\in\operatorname{intOE}E$, the element $x$ is integral over $\mathbb Z$; since $\sigma$ is a ring homomorphism and $E$ is a number field, $\sigma(x)$ is again integral over $\mathbb Z$, hence lies in $\operatorname{intOE}E$. Thus
-
-$$
-\operatorname{sigR}\sigma(x\otimes 1)=\sigma(x)\otimes 1\in\mathcal S.
-$$
-
-For a generator $1\otimes y$, the map `sigR σ` fixes the second tensor factor, so
-
-$$
-\operatorname{sigR}\sigma(1\otimes y)=1\otimes y\in\mathcal S.
-$$
-
-Since these generators lie in the preimage of $\mathcal S$ under `sigR σ`, the whole closure $\mathcal S$ does as well.
-
----
-
-## D7. `Formalism.UG.P.csDual_hform_incl`
-
-In the adelic setting, let $\sigma\colon E\to_{\mathbb Q}E$ be an $F$-algebra homomorphism, let $J$ be an $n\times n$ matrix over $E$, and let $y,x\colon n\to E$. Then
-
-$$
-\operatorname{hform}
-\bigl(\operatorname{sigR}\sigma(\operatorname{FiniteAdeleRing}(\mathcal O_F,F))\bigr)
-\bigl(J.\mathrm{map}\,\iota\bigr)
-(\iota\circ y)
-(\iota\circ x)
+<!-- lean: Formalism.UG.P.csDual_expand -->
+**Lemma 9 (Expansion of a matrix-vector product after scalar multiplication).** For every \(Q\in M_I(E)\), \(v\in T^I\), \(a,b\in T\), and \(k\in I\),
+\[
+a b\,\bigl(Q^\iota v\bigr)_k
 =
-\iota\bigl(\operatorname{hform}\sigma J y x\bigr),
-$$
+\sum_{i\in I}\bigl(b\,\iota(Q_{ki})\bigr)(a v_i).
+\]
 
-where $(\iota\circ y)_i=\iota(y_i)$ and similarly for $x$.
+Indeed, \(\bigl(Q^\iota v\bigr)_k=\sum_i \iota(Q_{ki})v_i\). Multiplying by \(ab\) and using commutativity and associativity in \(T\), the summand becomes \(b\,\iota(Q_{ki})\,a v_i\).
 
-Proof: expand `hform`. By D4, `sigR σ (ι(y_i)) = ι(σ(y_i))`. Since $\iota$ is a ring homomorphism, each summand becomes the image under $\iota$ of the corresponding summand in $\operatorname{hform}\sigma J y x$. Summing gives the claimed identity.
+<!-- lean: Formalism.UG.P.csDual_int_coe -->
+**Lemma 10 (Images of algebraic integers are integral over the integers).** For every \(r\in\mathcal{O}_F\), the element \(\operatorname{alg}_{\mathcal{O}_F}^E(r)\) is integral over \(\mathbb{Z}\).
 
----
+Every element of \(\mathcal{O}_F\) is integral over \(\mathbb{Z}\), and the algebra map \(\mathcal{O}_F\to E\) preserves integrality.
 
-## D8. `Formalism.UG.P.csDual_span`
-
-In the adelic setting, let $\sigma\colon E\to_{\mathbb Q}E$ be an $F$-algebra homomorphism, let $J$ be an $n\times n$ matrix over $E$, let $M$ be a submodule of $n\to E$ over $\mathcal O_E$, and let $x\colon n\to E$. Assume
-
-$$
-\forall y\in M,\qquad
-\operatorname{hform}\sigma J y x
-\in
-\operatorname{range}\bigl(\operatorname{algebraMap}(\mathcal O_E,E)\bigr).
-$$
-
-Let $u\colon n\to\mathcal A$. If
-
-$$
-u\in
-\operatorname{span}_{\mathcal S}
-\bigl(\{\,i\mapsto \iota(y_i)\mid y\in M\,\}\bigr),
-$$
-
-then
-
-$$
-\operatorname{hform}
-\bigl(\operatorname{sigR}\sigma(\operatorname{FiniteAdeleRing}(\mathcal O_F,F))\bigr)
-\bigl(J.\mathrm{map}\,\iota\bigr)
-u
-(\iota\circ x)
-\in\mathcal S.
-$$
-
-Proof: proceed by induction on the span over $\mathcal S$.
-
-- For a generator $i\mapsto\iota(y_i)$ with $y\in M$, use D7 to rewrite the expression as
-  
-
-$$
-\iota\bigl(\operatorname{hform}\sigma J y x\bigr).
-$$
-
-  By the hypothesis, $\operatorname{hform}\sigma J y x$ is in the range of $\mathcal O_E\to E$, so its $\iota$-image lies in the generating set $x\otimes 1$ used to define $\mathcal S$.
-
-- For the zero vector, use D2 and the fact that $0\in\mathcal S$.
-
-- For a sum $u+v$, use D1 and closure of $\mathcal S$ under addition.
-
-- For a scalar multiple $a\cdot u$ with $a\in\mathcal S$, use D3 to write the value as
-  
-
-$$
-\bigl(\operatorname{sigR}\sigma(a)\bigr)\,
-  \operatorname{hform}
-  \bigl(\operatorname{sigR}\sigma\bigr)(J.\mathrm{map}\,\iota)u(\iota\circ x).
-$$
-
-  By D6, $\operatorname{sigR}\sigma(a)\in\mathcal S$, and by the induction hypothesis the second factor is in $\mathcal S$. Their product is therefore in $\mathcal S$.
-
----
-
-## D9. `Formalism.UG.P.csDual_expand`
-
-In the adelic setting, let $M$ be an $n\times n$ matrix over $E$, let $v\colon n\to\mathcal A$, let $a,b\in\mathcal A$, and let $k\in n$. Then
-
-$$
-a\,b\,\bigl((M.\mathrm{map}\,\iota)\ast v\bigr)_k
+We now define the two global properties. For an \(\mathcal{O}_E\)-submodule \(\Lambda\subseteq E^I\), let \(\operatorname{latS}(\mathcal{S},\Lambda)\) be the \(\mathcal{S}\)-submodule of \(T^I\) generated by the componentwise \(\iota\)-image of \(\Lambda\). For \(g\in GL_I(T)\), define
+\[
+\operatorname{globLat}(g,\Lambda)
 =
-\sum_{i\in n}
-\bigl(b\,\iota(M_{k i})\bigr)\,(a\,v_i),
-$$
+\{\,x\in E^I:g^{-1}\iota(x)\in\operatorname{latS}(\mathcal{S},\Lambda)\,\},
+\]
+where \(g^{-1}\iota(x)\) denotes matrix-vector multiplication. This is an \(\mathcal{O}_E\)-submodule of \(E^I\).
 
-where $(M.\mathrm{map}\,\iota)\ast v$ is the matrix-vector product with entries
+For a matrix \(A\) over \(T\), let \(A^{\Sigma_\sigma}\) be the transpose of the matrix obtained by applying \(\Sigma_\sigma\) entrywise. Define \(U(\sigma,J)\) to be the subgroup of \(GL_I(T)\) consisting of those \(g\) such that
+\[
+g^{\Sigma_\sigma}\,J^\iota\,g=J^\iota.
+\]
 
-$$
-\bigl((M.\mathrm{map}\,\iota)\ast v\bigr)_k
+The span-recovery property asserts that for all number fields \(F,E\) with an \(F\)-algebra structure on \(E\), all finite index sets \(I\), all \(\mathcal{O}_E\)-submodules \(\Lambda\subseteq E^I\) that are finite over \(\mathcal{O}_E\) and span \(E^I\) over \(E\), all \(g\in GL_I(T)\), and all \(u\in T^I\),
+\[
+u\in \operatorname{span}_{\mathcal{S}}\bigl(\iota(\operatorname{globLat}(g,\Lambda))\bigr)
+\iff
+g^{-1}u\in\operatorname{latS}(\mathcal{S},\Lambda).
+\]
+Here \(\operatorname{span}_{\mathcal{S}}\) denotes the \(\mathcal{S}\)-submodule generated by the componentwise \(\iota\)-image.
+
+The dual-bound property asserts that for all such data \(F,E,I\), all \(\sigma\in\operatorname{End}_F(E)\), all \(J\in M_I(E)\), and all \(\Lambda\subseteq E^I\), if \(\det J\) is a unit in \(E\), and if \(\Lambda\) is finite over \(\mathcal{O}_E\) and spans \(E^I\) over \(E\), then there exists a nonzero \(e\in\mathcal{O}_E\) such that for every \(g\in U(\sigma,J)\) and every \(x\in E^I\), the condition
+\[
+H_\sigma(J;y,x)\in\mathcal{O}_E
+\quad\text{for all }y\in\operatorname{globLat}(g,\Lambda)
+\]
+implies
+\[
+e\cdot x\in\operatorname{globLat}(g,\Lambda),
+\]
+where \(e\cdot x\) means componentwise multiplication by the image of \(e\) in \(E\).
+
+<!-- lean: Formalism.UG.P.dual_lattice_bound_holds -->
+**Theorem 11 (Span recovery implies the dual lattice bound).** The span-recovery property implies the dual-bound property.
+
+Assume the span-recovery property. Let \(F,E,I,\sigma,J,\Lambda\) satisfy the hypotheses of the dual-bound property. Thus \(\det J\) is a unit, \(\Lambda\) is finite over \(\mathcal{O}_E\), and \(\Lambda\) spans \(E^I\) over \(E\). We must construct a nonzero \(e\in\mathcal{O}_E\) that works uniformly for all \(g\in U(\sigma,J)\) and all \(x\in E^I\).
+
+By the lower-bound property of the adelic lattice, which follows from the fact that \(\Lambda\) spans \(E^I\) over \(E\), there exists a nonzero \(c\in\mathcal{O}_F\) such that
+\[
+\ell_c\cdot \mathcal{S}^I\subseteq \operatorname{latS}(\mathcal{S},\Lambda),
+\]
+where \(\mathcal{S}^I\) denotes vectors with all coordinates in \(\mathcal{S}\) and \(\ell_c\cdot\) denotes componentwise multiplication by \(\ell_c\).
+
+Since \(\det J\) is a unit, \(J^{-1}\) exists. By the denominator property applied to the entries of \(J^{-1}\), there exists a nonzero integer \(m\) such that
+\[
+m\,(J^{-1})_{ki}\in\mathcal{O}_E
+\]
+for all \(k,i\in I\).
+
+Define
+\[
+e=\operatorname{alg}_{\mathcal{O}_F}^E(c^2)\cdot m\in E.
+\]
+By Lemma 10, \(\operatorname{alg}_{\mathcal{O}_F}^E(c^2)\) is integral over \(\mathbb{Z}\), and \(m\) is integral over \(\mathbb{Z}\), so \(e\) is integral over \(\mathbb{Z}\). Since \(\mathcal{O}_E\) is the integral closure of \(\mathbb{Z}\) in \(E\), we have \(e\in\mathcal{O}_E\). Also \(e\neq 0\): \(c\neq 0\) implies \(c^2\neq 0\), the map \(\mathcal{O}_F\to E\) is injective, \(m\neq 0\), and \(E\) has characteristic zero. Let \(e_E=\operatorname{alg}_{\mathcal{O}_E}^E(e)\) be the image of \(e\) in \(E\).
+
+Fix \(g\in U(\sigma,J)\) and \(x\in E^I\) satisfying
+\[
+H_\sigma(J;y,x)\in\mathcal{O}_E
+\quad\text{for all }y\in\operatorname{globLat}(g,\Lambda).
+\]
+Put
+\[
+z=g^{-1}\iota(x)\in T^I,
+\]
+so that \(\iota(x)=g z\).
+
+We first claim that for every \(r\in\operatorname{latS}(\mathcal{S},\Lambda)\),
+\[
+H_{\Sigma_\sigma}(J^\iota;r,z)\in\mathcal{S}.
+\]
+Indeed, by span recovery applied to \(u=g r\), the fact that \(g^{-1}(g r)=r\in\operatorname{latS}(\mathcal{S},\Lambda)\) gives
+\[
+g r\in\operatorname{span}_{\mathcal{S}}\bigl(\iota(\operatorname{globLat}(g,\Lambda))\bigr).
+\]
+Lemma 8, applied to \(M=\operatorname{globLat}(g,\Lambda)\) and the vector \(g r\), yields
+\[
+H_{\Sigma_\sigma}(J^\iota;g r,\iota(x))\in\mathcal{S}.
+\]
+Since \(\iota(x)=g z\), the change-of-basis identity
+\[
+H_{\Sigma_\sigma}(J^\iota;g r,g z)
 =
-\sum_i \iota(M_{k i})\,v_i.
-$$
-
-Proof: expand the matrix-vector product and the dot product. The left side becomes a finite sum of terms
-
-$$
-a\,b\,\iota(M_{k i})\,v_i.
-$$
-
-Using commutativity and associativity in $\mathcal A$, this is rearranged as
-
-$$
-(b\,\iota(M_{k i}))\,(a\,v_i),
-$$
-
-and the sum is unchanged.
-
----
-
-## D10. `Formalism.UG.P.csDual_int_coe`
-
-In the adelic setting, let $d\in\mathcal O_F$. Then
-
-$$
-\operatorname{IsIntegral}_{\mathbb Z}
-\bigl(\operatorname{algebraMap}(\mathcal O_F,E)(d)\bigr).
-$$
-
-That is, the image of any algebraic integer of $F$ under the structure map $F\to E$ is integral over $\mathbb Z$.
-
-Proof: $d\in\mathcal O_F$ is integral over $\mathbb Z$ by definition of the ring of integers of a number field. The algebra map $\mathcal O_F\to E$ is a ring homomorphism, and integrality is preserved under ring homomorphisms. Hence $\operatorname{algebraMap}(\mathcal O_F,E)(d)$ is integral over $\mathbb Z$.
-
----
-
-## D11. `Formalism.UG.P.dual_lattice_bound_holds`
-
-Assume the proposition `Formalism.UG.CS.SpanRecover`. Then the proposition `Formalism.UG.CS.DualBound` holds. Explicitly, `DualBound` says the following.
-
-Let $F,E$ be number fields with an algebra structure $F\to E$, let $n$ be finite and decidable, let $\sigma\colon E\to_{\mathbb Q}E$ be an $F$-algebra homomorphism, let $J$ be an $n\times n$ matrix over $E$, and let $\Lambda$ be a submodule of $n\to E$ over $\mathcal O_E$. Assume:
-
-1. $J.\det$ is a unit in $E$;
-2. $\Lambda$ is finite as an $\mathcal O_E$-module;
-3. $\operatorname{span}_E(\Lambda)=\top$ inside $n\to E$.
-
-Then there exists $e\in\mathcal O_E$ with $e\neq 0$ such that for every
-
-$$
-g\in \operatorname{UPts}\sigma J\bigl(\operatorname{FiniteAdeleRing}(\mathcal O_F,F)\bigr)
-$$
-
-and every $x\colon n\to E$, if
-
-$$
-\forall y\in\operatorname{globLat}g\Lambda,\qquad
-\operatorname{hform}\sigma J y x
-\in
-\operatorname{range}\bigl(\operatorname{algebraMap}(\mathcal O_E,E)\bigr),
-$$
-
-then
-
-$$
-\operatorname{algebraMap}(\mathcal O_E,E)(e)\cdot x
-\in
-\operatorname{globLat}g\Lambda.
-$$
-
-Proof: Assume `SpanRecover`. Fix the data $F,E,n,\sigma,J,\Lambda$ and the three hypotheses above.
-
-1. Apply `adelstabL_lower` to $\Lambda$ and the spanning hypothesis. This produces $c\in\mathcal O_F$ with $c\neq 0$ such that for every vector $v\colon n\to\mathcal A$ whose coordinates all lie in $\mathcal S$, the vector
-   
-
-$$
-i\mapsto \operatorname{levelafC}E c\cdot v_i
-$$
-
-   lies in
-   
-
-$$
-\operatorname{latS}_{F,\operatorname{FiniteAdeleRing}(\mathcal O_F,F),\mathcal S}(\Lambda).
-$$
-
-2. Apply `adelstabL_den` to the finite family of entries $(J^{-1})_{ij}$. This gives a nonzero integer $m$ such that every product
-   
-
-$$
-m\,(J^{-1})_{ij}
-$$
-
-   is integral over $\mathbb Z$.
-
-3. Define
-   
-
-$$
-e=\bigl\langle \operatorname{algebraMap}(\mathcal O_F,E)(c\cdot c)\cdot m,\ h_{\mathrm{int}}\bigr\rangle
-   \in\mathcal O_E,
-$$
-
-   where $h_{\mathrm{int}}$ is the proof that the displayed element of $E$ is integral over $\mathbb Z$. Integrality follows from D10 applied to $c\cdot c$, multiplied by the integrality of the integer $m$ viewed in $E$. The element $e$ is nonzero: $\operatorname{algebraMap}(\mathcal O_F,E)(c\cdot c)\neq 0$ by `adelstab_algebraMap_ne_zero` and $c\neq 0$, and $m\neq 0$.
-
-4. Now fix $g\in\operatorname{UPts}\sigma J(\operatorname{FiniteAdeleRing}(\mathcal O_F,F))$ and $x\colon n\to E$ satisfying the dual condition. Put
-   
-
-$$
-z=g^{-1}\cdot \iota(x),
-$$
-
-   where $\iota(x)$ means the vector $i\mapsto \iota(x_i)$. We must prove
-   
-
-$$
-g^{-1}\cdot \iota(e\cdot x)\in
-   \operatorname{latS}_{F,\operatorname{FiniteAdeleRing}(\mathcal O_F,F),\mathcal S}(\Lambda).
-$$
-
-5. First show that for every $w$ in that same `latS`,
-   
-
-$$
-\operatorname{hform}
-   \bigl(\operatorname{sigR}\sigma(\operatorname{FiniteAdeleRing}(\mathcal O_F,F))\bigr)
-   (J.\mathrm{map}\,\iota)
-   w\,z
-   \in\mathcal S.
-$$
-
-   Indeed, `SpanRecover` identifies $g w$ as an element of the $\mathcal S$-span of the $\iota$-image of `globLat g Λ`. Applying D8 with $M=\operatorname{globLat}g\Lambda$ and the dual condition on $x$ gives
-   
-
-$$
-\operatorname{hform}
-   \bigl(\operatorname{sigR}\sigma\bigr)
-   (J.\mathrm{map}\,\iota)
-   (g w)\,(\iota\circ x)
-   \in\mathcal S.
-$$
-
-   Using the defining relation $g\in\operatorname{UPts}\sigma J$, namely
-   
-
-$$
-\operatorname{cT}(\operatorname{sigR}\sigma)(g)
-   \,(J.\mathrm{map}\,\iota)\,g
-   =
-   J.\mathrm{map}\,\iota,
-$$
-
-   together with the identity `hform_mulVec`, this becomes
-   
-
-$$
-\operatorname{hform}
-   \bigl(\operatorname{sigR}\sigma\bigr)
-   (J.\mathrm{map}\,\iota)
-   w\,z
-   \in\mathcal S.
-$$
-
-6. Next, apply the lower bound from step 1 to the vector $v_i=\delta_{i}$ (the $i$-th standard basis vector, whose entries are $1$ or $0$ and hence lie in $\mathcal S$). Using `sf_single`, D5, and D3, this gives
-   
-
-$$
-\operatorname{levelafC}E c\cdot
-   \bigl((J.\mathrm{map}\,\iota)\ast z\bigr)_i
-   \in\mathcal S
-$$
-
-   for every $i\in n$.
-
-7. The matrix $J^{-1}$ satisfies
-   
-
-$$
-(J^{-1}.\mathrm{map}\,\iota)\,(J.\mathrm{map}\,\iota)=1,
-$$
-
-   using $J.\det$ being a unit. Hence
-   
-
-$$
-(J^{-1}.\mathrm{map}\,\iota)\ast
-   \bigl((J.\mathrm{map}\,\iota)\ast z\bigr)
-   =
-   z.
-$$
-
-   Apply D9 with $M=J^{-1}$, $v=(J.\mathrm{map}\,\iota)\ast z$, $a=\operatorname{levelafC}E c$, and $b=\iota(m)$. For each $k\in n$, this expresses
-   
-
-$$
-\operatorname{levelafC}E c\cdot \iota(m)\cdot z_k
-$$
-
-   as a finite sum of terms
-   
-
-$$
-\bigl(\iota(m\,(J^{-1})_{k i})\bigr)\,
-   \bigl(\operatorname{levelafC}E c\cdot
-   ((J.\mathrm{map}\,\iota)\ast z)_i\bigr).
-$$
-
-   The first factor is in $\mathcal S$ by `adelstabL_incl_int`, since $m(J^{-1})_{k i}$ is integral over $\mathbb Z$. The second factor is in $\mathcal S$ by step 6. Thus
-   
-
-$$
-\operatorname{levelafC}E c\cdot \iota(m)\cdot z_k
-   \in\mathcal S
-$$
-
-   for every $k$.
-
-8. Apply the lower bound from step 1 once more, now to the vector whose $k$-th coordinate is
-   
-
-$$
-\operatorname{levelafC}E c\cdot \iota(m)\cdot z_k.
-$$
-
-   This gives
-   
-
-$$
-\operatorname{levelafC}E c\cdot
-   \bigl(\operatorname{levelafC}E c\cdot \iota(m)\cdot z\bigr)
-   \in
-   \operatorname{latS}_{F,\operatorname{FiniteAdeleRing}(\mathcal O_F,F),\mathcal S}(\Lambda).
-$$
-
-   By `adelstab_incl_C`,
-   
-
-$$
-\operatorname{levelafC}E c
-   =
-   \iota\bigl(\operatorname{algebraMap}(\mathcal O_F,E)(c)\bigr).
-$$
-
-   Therefore the vector above is exactly
-   
-
-$$
-g^{-1}\cdot \iota(e\cdot x),
-$$
-
-   because $e$ is the element of $\mathcal O_E$ corresponding to $c\cdot c\cdot m$ in $E$. Hence
-   
-
-$$
-\operatorname{algebraMap}(\mathcal O_E,E)(e)\cdot x
-   \in
-   \operatorname{globLat}g\Lambda.
-$$
-
-   This proves `DualBound` from `SpanRecover`.
+H_{\Sigma_\sigma}\bigl(g^{\Sigma_\sigma}J^\iota g;r,z\bigr)
+\]
+holds by expanding the sums. Because \(g\in U(\sigma,J)\), we have \(g^{\Sigma_\sigma}J^\iota g=J^\iota\). Hence the claim follows.
+
+For each standard basis vector \(e_i\in T^I\), its coordinates lie in \(\mathcal{S}\), so \(\ell_c e_i\in\operatorname{latS}(\mathcal{S},\Lambda)\) by the lower-bound property. Applying the claim to \(r=\ell_c e_i\) and using Lemma 5 gives
+\[
+H_{\Sigma_\sigma}(J^\iota;\ell_c e_i,z)
+=
+\ell_c\,(J^\iota z)_i\in\mathcal{S}
+\]
+for every \(i\in I\).
+
+Now apply Lemma 9 with \(Q=J^{-1}\), \(v=J^\iota z\), \(a=\ell_c\), and \(b=\iota(m)\). For each \(k\in I\),
+\[
+\ell_c\,\iota(m)\,\bigl((J^{-1})^\iota(J^\iota z)\bigr)_k
+=
+\sum_{i\in I}\bigl(\iota(m)\iota((J^{-1})_{ki})\bigr)\bigl(\ell_c(J^\iota z)_i\bigr).
+\]
+Since \(J^{-1}J=1\), we have \((J^{-1})^\iota J^\iota=1\), so the left side is \(\ell_c\iota(m)z_k\). For each \(i\), the denominator choice gives \(m(J^{-1})_{ki}\in\mathcal{O}_E\), hence
+\[
+\iota(m)\iota((J^{-1})_{ki})
+=
+\iota(m(J^{-1})_{ki})\in\mathcal{S}.
+\]
+The second factor \(\ell_c(J^\iota z)_i\) lies in \(\mathcal{S}\) by the previous paragraph. Therefore each summand lies in \(\mathcal{S}\), and so
+\[
+\ell_c\iota(m)z_k\in\mathcal{S}
+\]
+for every \(k\in I\).
+
+Let \(r'\) be the vector with components \(\ell_c\iota(m)z_k\). The previous paragraph shows \(r'\in\mathcal{S}^I\), so the lower-bound property gives
+\[
+\ell_c r'\in\operatorname{latS}(\mathcal{S},\Lambda),
+\]
+that is,
+\[
+\ell_c^2\iota(m)z\in\operatorname{latS}(\mathcal{S},\Lambda).
+\]
+
+Finally, using that \(\iota\) is a ring homomorphism, that \(\iota(\operatorname{alg}_{\mathcal{O}_F}^E(c^2))=\ell_{c^2}=\ell_c^2\), and that \(\iota(x)=g z\), we compute
+\[
+g^{-1}\iota(e_E x)
+=
+g^{-1}\iota(e_E)\iota(x)
+=
+\ell_c^2\iota(m)\,g^{-1}\iota(x)
+=
+\ell_c^2\iota(m)z.
+\]
+The right side lies in \(\operatorname{latS}(\mathcal{S},\Lambda)\), so by the definition of \(\operatorname{globLat}(g,\Lambda)\),
+\[
+e_E x\in\operatorname{globLat}(g,\Lambda).
+\]
+Thus the chosen nonzero \(e\in\mathcal{O}_E\) works for every \(g\in U(\sigma,J)\) and every \(x\) satisfying the integrality condition. This proves the dual-bound property.

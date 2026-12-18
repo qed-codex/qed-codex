@@ -1,648 +1,537 @@
 ---
 module: "src/Formalism/LocalRingCardinality/DataArith.lean"
-declarations: ["Formalism.BasicNotions.lw", "Formalism.BasicNotions.sizeOfVal", "Formalism.BasicNotions.HLat", "Formalism.BasicNotions.HLat.Good", "Formalism.BasicNotions.HLat.rank", "Formalism.BasicNotions.HLat.mu", "Formalism.BasicNotions.HLat.muMax", "Formalism.BasicNotions.HLat.muMin", "Formalism.BasicNotions.HLat.lcv", "Formalism.BasicNotions.HLat.dualL", "Formalism.BasicNotions.HLat.dualB", "Formalism.BasicNotions.HLat.dualX", "Formalism.BasicNotions.HLat.muDual", "Formalism.BasicNotions.HLat.muMaxDual", "Formalism.BasicNotions.HLat.muMinDual", "Formalism.BasicNotions.bridge_dual_mu", "Formalism.BasicNotions.RankBoundMonotoneInDimension", "Formalism.BasicNotions.bSize", "Formalism.BasicNotions.sizeBudget", "Formalism.BasicNotions.rankBudget", "Formalism.BasicNotions.budgetNc", "Formalism.BasicNotions.FactNc"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "a103a8f8bf84b424883c436184517b0b2b7a04513806e9e35e0d2648f404ec3b", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 48, "undecided": 24, "verified": 22, "wrong": 2}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module lives in the namespace `Formalism.BasicNotions`, with nested namespaces `HLat` and `DivData`. It is a `noncomputable section`, so every definition is noncomputable. It opens `Module`, `NumberField`, and `IsDedekindDomain`. The declaration `FactUnitNormalisation` uses classical logic.
+We set up the numerical and lattice-theoretic data underlying the local ring cardinality estimates: additive valuations at height-one primes, local normalization factors at finite places, Hermitian lattice data with their slope and covolume invariants, dual lattices and dual frames, families of lattices and weighted frames, division data, and counting budgets. Alongside these definitions, we state several propositions without proof: unit and integral valuation bridges, a unit-normalization product formula, height–slope and dual-slope bridges, a dual containment criterion, monotonicity of a rank bound in the dimension, a dual-slope upper bound, and a simplified counting-budget identity.
 
-All new type parameters in this module are required to lie in `Type`, not in an arbitrary universe. In particular, the parameters denoted by `R`, `L`, `K`, `V`, `W`, `n`, `ι`, and `Words` are all of type `Type`. The structure fields `HLat.V` and `HLat.ι` are also of type `Type`.
+## Valuations on fraction fields
 
-There are several ambient sections. In the valuation section, `R` is a commutative ring and a Dedekind domain, `L` is a field, an `R`-algebra, and a fraction ring of `R`. In the places section, `K` is a field and a number field. In the frame section, `K` is a field, a number field, and a star ring, and `Words` is a finite type. These assumptions are repeated where needed below. The module has no theorem or instance declarations apart from the instance-field registrations in `HLat`; the listed declarations are definitions, propositions, and one structure.
-
-## D1. `Formalism.BasicNotions.vAdd`
-
-Implicit parameters: `R` and `L` as in the valuation section. Explicit parameters: a height-one spectrum `w` of `R` and an element `x` of `L`. The value is an integer
-
-$$
-\operatorname{vAdd}(w,x)
+<!-- lean: Formalism.BasicNotions.vAdd -->
+**Definition 1 (Additive valuation).** Let \(\mathcal D\) be a Dedekind domain with fraction field \(\mathcal F\), and let \(\mathfrak w\) be a height-one prime ideal of \(\mathcal D\). Let \(v_{\mathfrak w}:\mathcal F\to \mathbb Z_{\mathrm{mul}}\cup\{0\}\) be the multiplicative \(\mathfrak w\)-adic valuation on \(\mathcal F\) (taking \(0\) to \(0\) and a nonzero element \(x\) to the multiplicative element corresponding to \(-\operatorname{ord}_{\mathfrak w}(x)\in\mathbb Z\)), and let \(\log_0:\mathbb Z_{\mathrm{mul}}\cup\{0\}\to\mathbb Z\) be the map sending \(0\mapsto 0\) and each multiplicative element of \(n\in\mathbb Z\) to \(n\). For \(x\in\mathcal F\), define
+\[
+\nu_{\mathfrak w}(x)
 =
--\operatorname{WithZero.log}\bigl(w.\mathrm{valuation}(L,x)\bigr).
-$$
+-\log_0\bigl(v_{\mathfrak w}(x)\bigr).
+\]
 
-Thus it is the negative logarithm of the valuation at `w`, evaluated at `x`.
-
-## D2. `Formalism.BasicNotions.idxW`
-
-Implicit parameters: `R` and `L` as in D1, plus a type `n` with a finite type structure and decidable equality. Explicit parameters: `w` a height-one spectrum of `R`, and `γ` a square matrix indexed by `n` with entries in `L`. The value is
-
-$$
-\operatorname{idxW}(w,\gamma)
+<!-- lean: Formalism.BasicNotions.idxW -->
+**Definition 2 (Index of a matrix at a height-one prime).** Let \(\iota\) be a finite index set, and let \(\gamma\) be a square matrix over \(\mathcal F\) indexed by \(\iota\). Define
+\[
+\operatorname{idx}_{\mathfrak w}(\gamma)
 =
-\operatorname{vAdd}(w,\det \gamma).
-$$
+\nu_{\mathfrak w}(\det \gamma).
+\]
 
-So it applies `vAdd` at `w` to the determinant of `γ`.
+<!-- lean: Formalism.BasicNotions.bridge_ccb_unit -->
+**Proposition 3 (Unit valuation bridge).** For every Dedekind domain \(\mathcal D\) with fraction field \(\mathcal F\), every height-one prime \(\mathfrak w\), and every nonzero \(x\in\mathcal F\),
+\[
+v_{\mathfrak w}(x)=1
+\iff
+\nu_{\mathfrak w}(x)=0.
+\]
+*(Stated without proof.)*
 
-## D3. `Formalism.BasicNotions.bridge_ccb_unit`
+<!-- lean: Formalism.BasicNotions.bridge_ccb_integral -->
+**Proposition 4 (Integral valuation bridge).** For every Dedekind domain \(\mathcal D\) with fraction field \(\mathcal F\), every height-one prime \(\mathfrak w\), and every \(x\in\mathcal F\),
+\[
+v_{\mathfrak w}(x)\le 1
+\iff
+0\le \nu_{\mathfrak w}(x).
+\]
+*(Stated without proof.)*
 
-This is a proposition. It quantifies over types `R` and `L` with the valuation-section structures, over `w` a height-one spectrum of `R`, and over `x` in `L`. It states: if `x` is nonzero, then
+## Local factors at finite places
 
-$$
-w.\mathrm{valuation}(L,x)=1
-\quad\Longleftrightarrow\quad
-\operatorname{vAdd}(w,x)=0.
-$$
+Let \(K\) be a number field with ring of integers \(\mathcal O_K\). For a height-one prime \(\mathfrak p\) of \(\mathcal O_K\), write \(\operatorname{absNorm}(\mathfrak p)\) for the absolute norm of the ideal \(\mathfrak p\).
 
-## D4. `Formalism.BasicNotions.bridge_ccb_integral`
-
-This is a proposition. With the same quantified data as D3, it states for every `w` and every `x` in `L` that
-
-$$
-w.\mathrm{valuation}(L,x)\le 1
-\quad\Longleftrightarrow\quad
-0\le \operatorname{vAdd}(w,x).
-$$
-
-No nonzero hypothesis on `x` is required.
-
-## D5. `Formalism.BasicNotions.lw`
-
-Explicit parameters: a number field `K` and a height-one spectrum `w` of the ring of integers of `K`. The value is the real number
-
-$$
-\operatorname{lw}(K,w)
+<!-- lean: Formalism.BasicNotions.lw -->
+**Definition 5 (Normalized logarithm of the norm).** Define
+\[
+l(\mathfrak p)
 =
-\frac{
-\log\bigl(\operatorname{absNorm}(w.\mathrm{asIdeal}):\mathbb R\bigr)
-}{
-(\operatorname{finrank}_{\mathbb Q}K:\mathbb R)
-}.
-$$
+\frac{\log \operatorname{absNorm}(\mathfrak p)}{[K:\mathbb Q]}.
+\]
 
-Here `w.asIdeal` is the ideal underlying `w`, and its absolute norm is coerced to a real number.
-
-## D6. `Formalism.BasicNotions.eWL`
-
-Explicit parameters: a number field `K` and a height-one spectrum `w` of its ring of integers. The value is the natural number
-
-$$
-\operatorname{eWL}(K,w)
+<!-- lean: Formalism.BasicNotions.eWL -->
+**Definition 6 (Ramification index).** Define
+\[
+e(\mathfrak p)
 =
-w.\mathrm{asIdeal}.\operatorname{ramificationIdx}(\mathbb Z).
-$$
+\operatorname{ramificationIdx}(\mathfrak p,\mathbb Z),
+\]
+the ramification index of \(\mathfrak p\) over \(\mathbb Z\).
 
-It is the ramification index of the ideal underlying `w` over the integers.
+<!-- lean: Formalism.BasicNotions.unitRule -->
+**Definition 7 (Unit scaling rule).** Define
+\[
+U_{\mathfrak p}(y)=e(\mathfrak p)\,y
+\qquad (y\in\mathbb R).
+\]
 
-## D7. `Formalism.BasicNotions.unitRule`
+<!-- lean: Formalism.BasicNotions.sizeOfVal -->
+**Definition 8 (Size of a valuation).** Define
+\[
+S_{\mathfrak p}(y)=2\,l(\mathfrak p)\,y
+\qquad (y\in\mathbb R).
+\]
 
-Explicit parameters: a number field `K`, a height-one spectrum `w` of its ring of integers, and a real number `y`. The value is
+<!-- lean: Formalism.BasicNotions.bridge_unit_rule -->
+**Proposition 9 (Valuation of a rational prime).** Let \(\ell\) be a prime, and let \(\mathfrak p\) be a height-one prime of \(\mathcal O_K\) such that the image of \(\ell\) in \(\mathcal O_K\) belongs to \(\mathfrak p\). Then
+\[
+\nu_{\mathfrak p}(\ell)=e(\mathfrak p),
+\]
+where \(\ell\) is viewed as an element of \(K\) via the natural map. *(Stated without proof.)*
 
-$$
-\operatorname{unitRule}(K,w,y)
+<!-- lean: Formalism.BasicNotions.FactUnitNormalisation -->
+**Proposition 10 (Unit normalization).** For every prime \(p\),
+\[
+\sum_{\mathfrak p:\;p\in\mathfrak p}
+2\,l(\mathfrak p)\,e(\mathfrak p)
 =
-(\operatorname{eWL}(K,w):\mathbb R)\cdot y.
-$$
+2\log p,
+\]
+where the sum is over the height-one primes \(\mathfrak p\) of \(\mathcal O_K\) containing the image of \(p\), and only finitely many terms are nonzero. *(Stated without proof.)*
 
-## D8. `Formalism.BasicNotions.sizeOfVal`
+## Hermitian lattices and their invariants
 
-Explicit parameters: a number field `K`, a height-one spectrum `w` of its ring of integers, and a real number `y`. The value is
+<!-- lean: Formalism.BasicNotions.HLat -->
+**Definition 11 (Hermitian lattice data).** Let \(K\) be a number field with a fixed star-ring structure. A Hermitian lattice datum \(A\) over \(K\) consists of:
 
-$$
-\operatorname{sizeOfVal}(K,w,y)
+- a \(K\)-vector space \(V_A\);
+- an \(\mathcal O_K\)-module structure on \(V_A\), compatible with the \(K\)-vector space structure in the sense of a scalar tower;
+- a finite index set \(\iota_A\);
+- a \(K\)-basis \(b_A\) of \(V_A\) indexed by \(\iota_A\);
+- for every infinite place \(\sigma\) of \(K\), a complex square matrix \(X_{A,\sigma}\) indexed by \(\iota_A\);
+- an \(\mathcal O_K\)-submodule \(L_A\subseteq V_A\).
+
+<!-- lean: Formalism.BasicNotions.HLat.Good -->
+**Definition 12 (Good Hermitian lattice).** A Hermitian lattice datum \(A\) is good if:
+
+1. for every infinite place \(\sigma\), the determinant \(\det X_{A,\sigma}\) is invertible;
+2. \(L_A\) is finitely generated as an \(\mathcal O_K\)-module;
+3. \(L_A\) spans \(V_A\) over \(K\).
+
+<!-- lean: Formalism.BasicNotions.HLat.rank -->
+**Definition 13 (Rank).** The rank of \(A\) is
+\[
+\operatorname{rank}(A)
 =
-2\cdot \operatorname{lw}(K,w)\cdot y.
-$$
+\dim_K\bigl(\operatorname{span}_K L_A\bigr).
+\]
 
-## D9. `Formalism.BasicNotions.bridge_unit_rule`
+We recall the numerical constructions used below. Let \(\Sigma_K\) denote the set of infinite places of \(K\). For a Hermitian lattice datum \(A\), the realization map
+\[
+\rho_A=\operatorname{realize}(b_A,X_A):V_A\to E_A
+\]
+sends \(x\in V_A\) to the real vector indexed by \((\sigma,i,0)\) and \((\sigma,i,1)\), where the first coordinate is the real part and the second coordinate is the imaginary part of the \(i\)-th coordinate of
+\[
+X_{A,\sigma}^{-1}\operatorname{vec}_{b_A,\sigma}(x),
+\]
+with \(\operatorname{vec}_{b_A,\sigma}(x)\) the coordinate vector of \(x\) in the basis \(b_A\), embedded into \(\mathbb C\) via \(\sigma\). The target \(E_A\) is the real Euclidean space \(\mathbb R^{\Sigma_K\times \iota_A\times\{0,1\}}\) with its usual Euclidean norm.
 
-This is a proposition. It quantifies over a number field `K`, a natural number `l`, and a height-one spectrum `w` of the ring of integers of `K`. It states: if `l` is prime and the image of `l` in the ring of integers belongs to the ideal underlying `w`, then
-
-$$
-\operatorname{vAdd}\bigl(w,(l:K)\bigr)
+For an additive map \(\rho:V\to E\) into a real inner-product space and an \(\mathcal O_K\)-submodule \(N\subseteq V\), let
+\[
+\operatorname{zl}(\rho,N)=\rho(N),
+\]
+viewed as an integer submodule of \(E\). For an integer submodule \(I\subseteq E\), let \(\operatorname{rk}_{\mathbb Z}(I)=\dim_{\mathbb Z} I\). If \(I\) is discrete and \(i_1,\dots,i_r\) is a \(\mathbb Z\)-basis of \(I\), set
+\[
+\operatorname{covol}(I)=\sqrt{\det\bigl(\langle i_j,i_k\rangle\bigr)},
+\]
+and set \(\operatorname{covol}(I)=0\) if \(I\) is not discrete. Also set
+\[
+\deg(I)=-\log \operatorname{covol}(I),
+\qquad
+\operatorname{slope}(I)=\frac{\deg(I)}{\operatorname{rk}_{\mathbb Z}(I)}.
+\]
+For \(\rho:V\to E\) and an \(\mathcal O_K\)-submodule \(N\subseteq V\), put
+\[
+\operatorname{slope}_{\mathrm{HN}}(\rho,N)
 =
-(\operatorname{eWL}(K,w):\mathbb Z).
-$$
-
-Here `l` is first regarded as a natural number and then viewed in the field `K`.
-
-## D10. `Formalism.BasicNotions.FactUnitNormalisation`
-
-This is a proposition, defined using classical logic. It quantifies over a number field `K` and a prime natural number `p`. It states
-
-$$
-\sum^{f}_{w}
-\begin{cases}
-2\cdot \operatorname{lw}(K,w)\cdot (\operatorname{eWL}(K,w):\mathbb R),
-& \text{if }(p:\mathcal O_K)\in w.\mathrm{asIdeal},\\
-0, & \text{otherwise},
-\end{cases}
+\operatorname{slope}\bigl(\operatorname{zl}(\rho,N)\bigr).
+\]
+Define
+\[
+\operatorname{muMax}(\rho,L)
 =
-2\log p.
-$$
-
-The sum is a finite sum over all height-one spectra of the ring of integers of `K`; the condition is that the image of `p` in the ring of integers lies in the ideal underlying `w`.
-
-## D11. `Formalism.BasicNotions.HLat`
-
-This is a structure. Its explicit type parameter is `K`, with implicit assumptions that `K` is a field, a number field, and a star ring. Its fields, in order, are:
-
-1. `V : Type`.
-2. `addV : AddCommGroup V`, an instance field.
-3. `modV : Module K V`, an instance field.
-4. `modOV : Module (\mathcal O_K) V`, an instance field.
-5. `towV : IsScalarTower (\mathcal O_K) K V`, an instance field.
-6. `ι : Type`.
-7. `finι : Fintype ι`, an instance field.
-8. `decι : DecidableEq ι`, an instance field.
-9. `b : Basis ι K V`.
-10. `X : InfinitePlace K → Matrix ι ι ℂ`.
-11. `L : Submodule (\mathcal O_K) V`.
-
-After the structure is defined, the fields `addV`, `modV`, `modOV`, `towV`, `finι`, and `decι` are registered as instances.
-
-## D12. `Formalism.BasicNotions.HLat.Good`
-
-For an implicit number field and star ring `K` and an explicit object `A` of type `HLat K`, this is the proposition
-
-$$
-\bigl(\forall v,\ \operatorname{IsUnit}(\det(A.X(v)))\bigr)
-\;\wedge\;
-A.L.\mathrm{FG}
-\;\wedge\;
-\operatorname{span}_K(A.L)=\top.
-$$
-
-Thus every matrix `A.X v` has unit determinant, the submodule `A.L` is finitely generated, and the `K`-span of `A.L` is all of `A.V`.
-
-## D13. `Formalism.BasicNotions.HLat.rank`
-
-For an implicit `K` and explicit `A : HLat K`, this is the natural number
-
-$$
-A.\mathrm{rank}
+\sup\bigl\{
+\operatorname{slope}_{\mathrm{HN}}(\rho,N)
+:\;
+N\subseteq L,\; N\neq 0
+\bigr\}.
+\]
+For integer submodules \(I\subseteq J\subseteq E\), say that \(I\) is saturated in \(J\) if every \(x\in J\) that lies in the real span of \(I\) already belongs to \(I\). For an \(\mathcal O_K\)-submodule \(N\subseteq L\), the condition \(\operatorname{IsSat}(\rho,L,N)\) means that \(N\subseteq L\) and \(\operatorname{zl}(\rho,N)\) is saturated in \(\operatorname{zl}(\rho,L)\). For integer submodules \(I\subseteq J\), let \(J/I\) denote the image of \(J\) under the orthogonal projection onto the orthogonal complement of the real span of \(I\). Define
+\[
+\operatorname{muMin}(\rho,L)
 =
-\texttt{Formalism.HN.rkK}(A.L).
-$$
+\inf\bigl\{
+\operatorname{slope}\bigl(\operatorname{zl}(\rho,L)/\operatorname{zl}(\rho,N)\bigr)
+:\;
+\operatorname{IsSat}(\rho,L,N),\; N\neq L
+\bigr\}.
+\]
+Finally, let
+\[
+\operatorname{logDisc}(K)=\log|\operatorname{disc}(K)|,
+\qquad
+[K:\mathbb Q]=\dim_{\mathbb Q}K.
+\]
 
-## D14. `Formalism.BasicNotions.HLat.mu`
-
-For an implicit `K` and explicit `A : HLat K`, this is the real number
-
-$$
-A.\mathrm{mu}
+<!-- lean: Formalism.BasicNotions.HLat.mu -->
+**Definition 14 (Slope invariant).** Define
+\[
+\mu(A)
 =
-\texttt{Formalism.HN.muDef}(A.b,A.X,A.L).
-$$
+2\,\operatorname{slope}_{\mathrm{HN}}(\rho_A,L_A)
+-\log 2
++\frac{\operatorname{logDisc}(K)}{[K:\mathbb Q]}.
+\]
 
-## D15. `Formalism.BasicNotions.HLat.muMax`
-
-For an implicit `K` and explicit `A : HLat K`, this is the real number
-
-$$
-A.\mathrm{muMax}
+<!-- lean: Formalism.BasicNotions.HLat.muMax -->
+**Definition 15 (Maximum slope invariant).** Define
+\[
+\mu_{\max}(A)
 =
-\texttt{Formalism.HN.muMaxDef}(A.b,A.X,A.L).
-$$
+2\,\operatorname{muMax}(\rho_A,L_A)
+-\log 2
++\frac{\operatorname{logDisc}(K)}{[K:\mathbb Q]}.
+\]
 
-## D16. `Formalism.BasicNotions.HLat.muMin`
-
-For an implicit `K` and explicit `A : HLat K`, this is the real number
-
-$$
-A.\mathrm{muMin}
+<!-- lean: Formalism.BasicNotions.HLat.muMin -->
+**Definition 16 (Minimum slope invariant).** Define
+\[
+\mu_{\min}(A)
 =
-\texttt{Formalism.HN.muMinDef}(A.b,A.X,A.L).
-$$
+2\,\operatorname{muMin}(\rho_A,L_A)
+-\log 2
++\frac{\operatorname{logDisc}(K)}{[K:\mathbb Q]}.
+\]
 
-## D17. `Formalism.BasicNotions.HLat.lcv`
-
-For an implicit `K` and explicit `A : HLat K`, this is the real number
-
-$$
-A.\mathrm{lcv}
+Let \(n_{\mathrm{pl}}(K)\) be the number of infinite places of \(K\). For a basis \(b\), a frame \(X\), and an \(\mathcal O_K\)-submodule \(L\), define
+\[
+\operatorname{ht}(b,X,L)
 =
-\frac{2}{(\operatorname{finrank}_{\mathbb Q}K:\mathbb R)}
-\cdot
-\log\bigl(\texttt{Formalism.HN.ht}(A.b,A.X,A.L)\bigr).
-$$
+2^{n_{\mathrm{pl}}(K)\operatorname{rank}(A)}
+|\operatorname{disc}(K)|^{-\operatorname{rank}(A)/2}
+\operatorname{covol}\bigl(\operatorname{zl}(\operatorname{realize}(b,X),L)\bigr),
+\]
+where \(\operatorname{rank}(A)=\dim_K(\operatorname{span}_K L)\).
 
-## D18. `Formalism.BasicNotions.HLat.dualL`
-
-For an implicit `K` and explicit `A : HLat K`, this is the submodule
-
-$$
-A.\mathrm{dualL}
-:
-\operatorname{Submodule}(\mathcal O_K,\operatorname{Module.Dual}_K(A.V)),
-$$
-
-defined by
-
-$$
-A.\mathrm{dualL}
+<!-- lean: Formalism.BasicNotions.HLat.lcv -->
+**Definition 17 (Logarithmic covolume invariant).** Define
+\[
+\operatorname{lcv}(A)
 =
-\texttt{Formalism.HN.dualLat}(A.L).
-$$
+\frac{2}{[K:\mathbb Q]}
+\log \operatorname{ht}(b_A,X_A,L_A).
+\]
 
-## D19. `Formalism.BasicNotions.HLat.dualB`
-
-For an implicit `K` and explicit `A : HLat K`, this is the basis
-
-$$
-A.\mathrm{dualB}
-:
-\operatorname{Basis}(A.\iota,K,\operatorname{Module.Dual}_K(A.V)),
-$$
-
-defined by
-
-$$
-A.\mathrm{dualB}=A.b.\mathrm{dualBasis}.
-$$
-
-## D20. `Formalism.BasicNotions.HLat.dualX`
-
-For an implicit `K` and explicit `A : HLat K`, this is the function
-
-$$
-A.\mathrm{dualX}
-:
-\operatorname{InfinitePlace} K
-\to
-\operatorname{Matrix}(A.\iota,A.\iota,\mathbb C),
-$$
-
-defined by
-
-$$
-A.\mathrm{dualX}
+<!-- lean: Formalism.BasicNotions.HLat.dualL -->
+**Definition 18 (Dual lattice).** The dual lattice of \(A\) is
+\[
+L_A^\vee
 =
-\texttt{Formalism.HN.dualFrame}(A.X).
-$$
+\bigl\{
+f\in V_A^*
+:\;
+f(x)\in \mathcal O_K \text{ for all } x\in L_A
+\bigr\},
+\]
+where \(\mathcal O_K\) is viewed as a subset of \(K\) via the algebra map.
 
-## D21. `Formalism.BasicNotions.HLat.muDual`
+<!-- lean: Formalism.BasicNotions.HLat.dualB -->
+**Definition 19 (Dual basis).** Let \(b_A^\vee\) be the basis of \(V_A^*\) dual to \(b_A\).
 
-For an implicit `K` and explicit `A : HLat K`, this is the real number
-
-$$
-A.\mathrm{muDual}
+<!-- lean: Formalism.BasicNotions.HLat.dualX -->
+**Definition 20 (Dual frame).** For each infinite place \(\sigma\), define
+\[
+X_{A,\sigma}^\vee
 =
-\texttt{Formalism.HN.muDef}
-(A.\mathrm{dualB},A.\mathrm{dualX},A.\mathrm{dualL}).
-$$
+\bigl(X_{A,\sigma}^{\mathsf T}\bigr)^{-1}.
+\]
 
-## D22. `Formalism.BasicNotions.HLat.muMaxDual`
-
-For an implicit `K` and explicit `A : HLat K`, this is the real number
-
-$$
-A.\mathrm{muMaxDual}
+<!-- lean: Formalism.BasicNotions.HLat.muDual -->
+**Definition 21 (Dual slope invariant).** Let \(\rho_A^\vee=\operatorname{realize}(b_A^\vee,X_A^\vee)\). Define
+\[
+\mu^\vee(A)
 =
-\texttt{Formalism.HN.muMaxDef}
-(A.\mathrm{dualB},A.\mathrm{dualX},A.\mathrm{dualL}).
-$$
+2\,\operatorname{slope}_{\mathrm{HN}}\bigl(\rho_A^\vee,L_A^\vee\bigr)
+-\log 2
++\frac{\operatorname{logDisc}(K)}{[K:\mathbb Q]}.
+\]
 
-## D23. `Formalism.BasicNotions.HLat.muMinDual`
-
-For an implicit `K` and explicit `A : HLat K`, this is the real number
-
-$$
-A.\mathrm{muMinDual}
+<!-- lean: Formalism.BasicNotions.HLat.muMaxDual -->
+**Definition 22 (Dual maximum slope invariant).** Define
+\[
+\mu_{\max}^\vee(A)
 =
-\texttt{Formalism.HN.muMinDef}
-(A.\mathrm{dualB},A.\mathrm{dualX},A.\mathrm{dualL}).
-$$
+2\,\operatorname{muMax}\bigl(\rho_A^\vee,L_A^\vee\bigr)
+-\log 2
++\frac{\operatorname{logDisc}(K)}{[K:\mathbb Q]}.
+\]
 
-## D24. `Formalism.BasicNotions.bridge_hn_mu`
-
-This is a proposition. It quantifies over a number field and star ring `K` which is totally complex, and over `A : HLat K`. It states: if `A.Good` and `0 < A.rank`, then
-
-$$
-A.\mathrm{mu}
+<!-- lean: Formalism.BasicNotions.HLat.muMinDual -->
+**Definition 23 (Dual minimum slope invariant).** Define
+\[
+\mu_{\min}^\vee(A)
 =
--\frac{A.\mathrm{lcv}}{(A.\mathrm{rank}:\mathbb R)}.
-$$
+2\,\operatorname{muMin}\bigl(\rho_A^\vee,L_A^\vee\bigr)
+-\log 2
++\frac{\operatorname{logDisc}(K)}{[K:\mathbb Q]}.
+\]
 
-## D25. `Formalism.BasicNotions.bridge_dual_mu`
-
-This is a proposition. With the same assumptions on `K` as in D24, and for `A : HLat K`, it states: if `A.Good` and `0 < A.rank`, then
-
-$$
-A.\mathrm{muMinDual}=-A.\mathrm{muMax}.
-$$
-
-## D26. `Formalism.BasicNotions.bridge_ccb_dual`
-
-This is a proposition. It quantifies over a number field `K`, types `V` and `W`, submodules `A` of `V` and `N` of `W` over the ring of integers, and a `K`-linear map
-
-$$
-B:W\to \operatorname{Module.Dual}_K(V).
-$$
-
-On `V` and `W` one assumes additive commutative group structures, `K`-module structures, module structures over the ring of integers, and scalar-tower structures from the ring of integers through `K`.
-
-The proposition asserts the equivalence of the following two statements.
-
-1. There exists an `\mathcal O_K`-linear map
-
-$$
-\beta:N\to \operatorname{Module.Dual}_{\mathcal O_K}(A)
-$$
-
-such that for every `φ` in `N` and every `F` in `A`,
-
-$$
-\operatorname{algebraMap}_{\mathcal O_K\to K}
-\bigl(\beta(\varphi)(F)\bigr)
+<!-- lean: Formalism.BasicNotions.bridge_hn_mu -->
+**Proposition 24 (Height–slope bridge).** Let \(K\) be totally complex. For every Hermitian lattice datum \(A\) over \(K\), if \(A\) is good and \(\operatorname{rank}(A)>0\), then
+\[
+\mu(A)
 =
-B(\varphi)(F).
-$$
+-\frac{\operatorname{lcv}(A)}{\operatorname{rank}(A)}.
+\]
+*(Stated without proof.)*
 
-2. The image of `N` under `B`, after restricting scalars to `\mathcal O_K`, is contained in `Formalism.HN.dualLat(A)`:
-
-$$
-N.\mathrm{map}\bigl(B.\mathrm{restrictScalars}(\mathcal O_K)\bigr)
-\le
-\texttt{Formalism.HN.dualLat}(A).
-$$
-
-## D27. `Formalism.BasicNotions.dU`
-
-Implicit parameters: a number field and star ring `K`, and a finite type `Words`. Explicit parameters: `Nu : Words → HLat K` and `u : Words`. The value is the natural number
-
-$$
-\operatorname{dU}(Nu,u)=(Nu(u)).\mathrm{rank}.
-$$
-
-## D28. `Formalism.BasicNotions.Rsum`
-
-With the same implicit parameters as D27, and explicit `Nu : Words → HLat K`, the value is the natural number
-
-$$
-\operatorname{Rsum}(Nu)
+<!-- lean: Formalism.BasicNotions.bridge_dual_mu -->
+**Proposition 25 (Dual slope bridge).** Let \(K\) be totally complex. For every Hermitian lattice datum \(A\) over \(K\), if \(A\) is good and \(\operatorname{rank}(A)>0\), then
+\[
+\mu_{\min}^\vee(A)
 =
-\sum_{u\in Words}\operatorname{dU}(Nu,u).
-$$
+-\mu_{\max}(A).
+\]
+*(Stated without proof.)*
 
-The sum is over the finite type `Words`.
+<!-- lean: Formalism.BasicNotions.bridge_ccb_dual -->
+**Proposition 26 (Dual containment bridge).** Let \(K\) be a number field, let \(V\) and \(W\) be \(K\)-vector spaces with compatible \(\mathcal O_K\)-module structures, let \(M\subseteq V\) and \(N\subseteq W\) be \(\mathcal O_K\)-submodules, and let \(B:W\to V^*\) be a \(K\)-linear map. Then there exists an \(\mathcal O_K\)-linear map
+\[
+\beta:N\to \operatorname{Hom}_{\mathcal O_K}(M,\mathcal O_K)
+\]
+such that for all \(\varphi\in N\) and \(F\in M\), the image of \(\beta(\varphi)(F)\) under the inclusion \(\mathcal O_K\hookrightarrow K\) equals \(B(\varphi)(F)\), if and only if the image of \(N\) under the \(\mathcal O_K\)-linear restriction of \(B\) is contained in the dual lattice \(M^\vee\). *(Stated without proof.)*
 
-## D29. `Formalism.BasicNotions.sFrame`
+## Families of lattices and their frames
 
-With the same implicit parameters as D27, and explicit `Nu : Words → HLat K` and `h : Words → ℝ`, the value is the real number
+Let \(U\) be a finite set of words, and let \(\mathcal A:U\to \mathrm{HLat}_K\) be a family of Hermitian lattice data, written \(u\mapsto \mathcal A_u\).
 
-$$
-\operatorname{sFrame}(Nu,h)
+<!-- lean: Formalism.BasicNotions.dU -->
+**Definition 27 (Rank of a member of a family).** For \(u\in U\), define
+\[
+d_U(\mathcal A,u)=\operatorname{rank}(\mathcal A_u).
+\]
+
+<!-- lean: Formalism.BasicNotions.Rsum -->
+**Definition 28 (Total rank).** Define
+\[
+\operatorname{Rsum}(\mathcal A)=\sum_{u\in U} d_U(\mathcal A,u).
+\]
+
+<!-- lean: Formalism.BasicNotions.sFrame -->
+**Definition 29 (Weighted slope average).** For \(h:U\to\mathbb R\), define
+\[
+\operatorname{sFrame}(\mathcal A,h)
 =
-\frac{
-\sum_{u\in Words}
-(\operatorname{dU}(Nu,u):\mathbb R)
-\bigl((Nu(u)).\mathrm{mu}-h(u)\bigr)
-}{
-(\operatorname{Rsum}(Nu):\mathbb R)
-}.
-$$
+\frac{\sum_{u\in U} d_U(\mathcal A,u)\bigl(\mu(\mathcal A_u)-h(u)\bigr)}
+{\operatorname{Rsum}(\mathcal A)}.
+\]
 
-## D30. `Formalism.BasicNotions.uFrame`
-
-This definition has the same implicit parameters as D27, an additional implicit assumption that `Words` is nonempty, and explicit parameters `Nu : Words → HLat K` and `h : Words → ℝ`. The value is
-
-$$
-\operatorname{uFrame}(Nu,h)
+<!-- lean: Formalism.BasicNotions.uFrame -->
+**Definition 30 (Frame discrepancy).** If \(U\) is nonempty, define
+\[
+\operatorname{uFrame}(\mathcal A,h)
 =
-\max_{u\in Words}
-\bigl((Nu(u)).\mathrm{muMax}-h(u)\bigr)
+\max_{u\in U}\bigl(\mu_{\max}(\mathcal A_u)-h(u)\bigr)
 -
-\operatorname{sFrame}(Nu,h).
-$$
+\operatorname{sFrame}(\mathcal A,h).
+\]
 
-The maximum is the finite maximum over the nonempty finite type `Words`.
+## Division data
 
-## D31. `Formalism.BasicNotions.DivData`
+<!-- lean: Formalism.BasicNotions.DivData -->
+**Definition 31 (Division data).** Let \(K\) be a number field with a star-ring structure, and let \(U\) be a finite set. A division datum \(D\) over \(K\) consists of:
 
-This is a structure. Its explicit parameters are a number field and star ring `K` and a finite type `Words`. Its fields, in order, are:
+- a reference Hermitian lattice datum \(A_{\mathrm{ref}}\);
+- a family \(\mathcal A=(\mathcal A_u)_{u\in U}\) of Hermitian lattice data;
+- for each \(u\in U\), a \(K\)-linear map
+  \[
+  \beta_u:V_{\mathcal A_u}\to V_{A_{\mathrm{ref}}}^*;
+  \]
+- a function \(h:U\to\mathbb R\);
+- a real number \(H(D)\);
+- the inequality
+  \[
+  \operatorname{sFrame}(\mathcal A,h)+\mu_{\max}(A_{\mathrm{ref}})\le H(D);
+  \]
+- a real number \(\eta_F(D)\);
+- a natural number \(D_{\mathrm{all}}(D)\);
+- a real number \(\delta_P(D)\) with \(\delta_P(D)\le 1\).
 
-1. `RR : HLat K`.
-2. `Nu : Words → HLat K`.
-3. `Bk : ∀ u : Words,\ (Nu(u)).V →ₗ[K] \operatorname{Module.Dual}_K(RR.V)`.
-4. `h : Words → ℝ`.
-5. `HH : ℝ`.
-6. `HH_ge : \operatorname{sFrame}(Nu,h)+RR.\mathrm{muMax}\le HH`.
-7. `etaF : ℝ`.
-8. `Dall : ℕ`.
-9. `delP : ℝ`.
-10. `delP_le_one : delP\le 1`.
+<!-- lean: Formalism.BasicNotions.DivData.Drows -->
+**Definition 32 (Number of rows).** Define
+\[
+\operatorname{Drows}(D)=\operatorname{rank}(A_{\mathrm{ref}}).
+\]
 
-All fields are ordinary structure fields; none are registered as instances.
+<!-- lean: Formalism.BasicNotions.DivData.cc -->
+**Definition 33 (Reference dual lattice).** Define
+\[
+\operatorname{cc}(D)=L_{A_{\mathrm{ref}}}^\vee.
+\]
 
-## D32. `Formalism.BasicNotions.DivData.Drows`
+<!-- lean: Formalism.BasicNotions.DivData.d -->
+**Definition 34 (Rank of the \(u\)-th member).** For \(u\in U\), define
+\[
+d(D,u)=d_U(\mathcal A,u)=\operatorname{rank}(\mathcal A_u).
+\]
 
-For implicit `K` and `Words` and explicit `D : DivData K Words`, the value is the natural number
+<!-- lean: Formalism.BasicNotions.DivData.R -->
+**Definition 35 (Total rank of the family).** Define
+\[
+R(D)=\operatorname{Rsum}(\mathcal A)=\sum_{u\in U} d(D,u).
+\]
 
-$$
-D.\mathrm{Drows}=D.RR.\mathrm{rank}.
-$$
+<!-- lean: Formalism.BasicNotions.DivData.s -->
+**Definition 36 (Weighted average of the family).** Define
+\[
+s(D)=\operatorname{sFrame}(\mathcal A,h).
+\]
 
-## D33. `Formalism.BasicNotions.DivData.cc`
+<!-- lean: Formalism.BasicNotions.DivData.uF -->
+**Definition 37 (Frame discrepancy of the family).** If \(U\) is nonempty, define
+\[
+uF(D)=\operatorname{uFrame}(\mathcal A,h).
+\]
 
-For implicit `K` and `Words` and explicit `D : DivData K Words`, the value is the submodule
+<!-- lean: Formalism.BasicNotions.DivData.AllGood -->
+**Definition 38 (All members good).** The condition \(\operatorname{AllGood}(D)\) holds if \(A_{\mathrm{ref}}\) is good and every \(\mathcal A_u\) is good.
 
-$$
-D.\mathrm{cc}
-:
-\operatorname{Submodule}
-\bigl(\mathcal O_K,\operatorname{Module.Dual}_K(D.RR.V)\bigr),
-$$
+<!-- lean: Formalism.BasicNotions.DivData.OneMapIntoCC -->
+**Definition 39 (Maps into the reference dual lattice).** The condition \(\operatorname{OneMapIntoCC}(D)\) holds if, for every \(u\in U\), the image of \(L_{\mathcal A_u}\) under the \(\mathcal O_K\)-linear restriction of \(\beta_u\) is contained in \(\operatorname{cc}(D)\).
 
-defined by
-
-$$
-D.\mathrm{cc}=D.RR.\mathrm{dualL}.
-$$
-
-## D34. `Formalism.BasicNotions.DivData.d`
-
-For implicit `K` and `Words`, explicit `D : DivData K Words`, and explicit `u : Words`, the value is the natural number
-
-$$
-D.\mathrm{d}(u)=\operatorname{dU}(D.Nu,u).
-$$
-
-## D35. `Formalism.BasicNotions.DivData.R`
-
-For implicit `K` and `Words` and explicit `D : DivData K Words`, the value is the natural number
-
-$$
-D.R=\operatorname{Rsum}(D.Nu).
-$$
-
-## D36. `Formalism.BasicNotions.DivData.s`
-
-For implicit `K` and `Words` and explicit `D : DivData K Words`, the value is the real number
-
-$$
-D.s=\operatorname{sFrame}(D.Nu,D.h).
-$$
-
-## D37. `Formalism.BasicNotions.DivData.uF`
-
-For implicit `K` and `Words`, an implicit assumption that `Words` is nonempty, and explicit `D : DivData K Words`, the value is the real number
-
-$$
-D.\mathrm{uF}
+For the height bound we use the map height \(\operatorname{htMap}\). For bases \(b,b'\), frames \(X,X'\), and a \(K\)-linear map \(\phi:V\to W\), at an infinite place \(\sigma\) set
+\[
+\operatorname{opNormAt}(b,X,b',X',\sigma,\phi)
 =
-\operatorname{uFrame}(D.Nu,D.h).
-$$
+\left\lVert
+X'^{-1}_{\sigma}\cdot \operatorname{Mat}_{b,b'}(\phi)_{\sigma}\cdot X_{\sigma}
+\right\rVert_{\mathrm{op}},
+\]
+where \(\operatorname{Mat}_{b,b'}(\phi)_{\sigma}\) is the matrix of \(\phi\) with respect to \(b,b'\), with entries embedded into \(\mathbb C\) via \(\sigma\), and the norm is the operator norm on the Euclidean spaces. Then define
+\[
+\operatorname{htMap}(b,X,b',X',\phi)
+=
+\frac{1}{n_{\mathrm{pl}}(K)}
+\sum_{\sigma}
+\log\Bigl(
+\operatorname{opNormAt}(b,X,b',X',\sigma,\phi)^2
+\Bigr).
+\]
 
-## D38. `Formalism.BasicNotions.DivData.AllGood`
-
-For implicit `K` and `Words` and explicit `D : DivData K Words`, this is the proposition
-
-$$
-D.RR.\mathrm{Good}
-\;\wedge\;
-\forall u : Words,\ (D.Nu(u)).\mathrm{Good}.
-$$
-
-## D39. `Formalism.BasicNotions.DivData.OneMapIntoCC`
-
-For implicit `K` and `Words` and explicit `D : DivData K Words`, this is the proposition
-
-$$
-\forall u : Words,\ 
-(D.Nu(u)).L.\mathrm{map}
-\bigl((D.Bk(u)).\mathrm{restrictScalars}(\mathcal O_K)\bigr)
-\le
-D.\mathrm{cc}.
-$$
-
-Here `D.cc` is the submodule `D.RR.dualL` of the dual of `D.RR.V`.
-
-## D40. `Formalism.BasicNotions.DivData.HBound`
-
-For implicit `K` and `Words` and explicit `D : DivData K Words`, this is the proposition
-
-$$
-\forall u : Words,\ 
-\texttt{Formalism.HN.htMap}
+<!-- lean: Formalism.BasicNotions.DivData.HBound -->
+**Definition 40 (Height bound).** The condition \(\operatorname{HBound}(D)\) holds if, for every \(u\in U\),
+\[
+\operatorname{htMap}
 \bigl(
-(D.Nu(u)).b,\,
-(D.Nu(u)).X,\,
-D.RR.\mathrm{dualB},\,
-D.RR.\mathrm{dualX},\,
-D.Bk(u)
+b_{\mathcal A_u},X_{\mathcal A_u},
+b_{A_{\mathrm{ref}}}^\vee,X_{A_{\mathrm{ref}}}^\vee,
+\beta_u
 \bigr)
-\le
-D.h(u).
-$$
+\le h(u).
+\]
 
-## D41. `Formalism.BasicNotions.DivData.DelPNonneg`
+<!-- lean: Formalism.BasicNotions.DivData.DelPNonneg -->
+**Definition 41 (Nonnegative \(\delta_P\)).** The condition \(\operatorname{DelPNonneg}(D)\) holds if
+\[
+0\le \delta_P(D).
+\]
 
-For implicit `K` and `Words` and explicit `D : DivData K Words`, this is the proposition
+## Dimension monotonicity, dual-slope bounds, and counting budgets
 
-$$
-0\le D.\mathrm{delP}.
-$$
-
-## D42. `Formalism.BasicNotions.RankBoundMonotoneInDimension`
-
-This is a proposition. It states that for all real numbers `a`, `q`, `η` and natural numbers `D`, `Dall`, if
-
-$$
-0<D,\qquad D\le Dall,\qquad 0\le \eta,
-$$
-
-and
-
-$$
-a\le \frac{(1+\eta)q^2}{(Dall:\mathbb R)},
-$$
-
+<!-- lean: Formalism.BasicNotions.RankBoundMonotoneInDimension -->
+**Proposition 42 (Monotonicity of the rank bound in the dimension).** For all real numbers \(a,q,\eta\) and natural numbers \(d,d_{\mathrm{all}}\), if
+\[
+0<d,
+\qquad
+d\le d_{\mathrm{all}},
+\qquad
+0\le \eta,
+\qquad
+a\le \frac{(1+\eta)q^2}{d_{\mathrm{all}}},
+\]
 then
+\[
+a\le \frac{(1+\eta)q^2}{d}.
+\]
+*(Stated without proof.)*
 
-$$
-a\le \frac{(1+\eta)q^2}{(D:\mathbb R)}.
-$$
+<!-- lean: Formalism.BasicNotions.FactHHcc -->
+**Proposition 43 (Dual-slope upper bound).** Let \(K\) be totally complex. For every finite set \(U\) and every division datum \(D\) over \(K\), if \(A_{\mathrm{ref}}\) is good and \(\operatorname{rank}(A_{\mathrm{ref}})>0\), then
+\[
+s(D)-\mu_{\min}^\vee(A_{\mathrm{ref}})
+\le
+H(D).
+\]
+*(Stated without proof.)*
 
-## D43. `Formalism.BasicNotions.FactHHcc`
+<!-- lean: Formalism.BasicNotions.bSize -->
+**Definition 44 (Exponential size factor).** Define
+\[
+\operatorname{bSize}(x,\varepsilon)=\exp(x^\varepsilon).
+\]
 
-This is a proposition. It quantifies over a number field and star ring `K` which is totally complex, a finite type `Words`, and `D : DivData K Words`. It states: if `D.RR.Good` and `0 < D.RR.rank`, then
+For the counting budgets we use a parameter package of ranks. A parameter package \(\mathcal R\) consists of a frame, used only through its order \(n_{\mathcal R}\), and natural numbers \(k_{\mathcal R},m_{\mathcal R},t_{\mathcal R}\) satisfying: \(k_{\mathcal R}\) is even, \(m_{\mathcal R}\) is even, \(t_{\mathcal R}\) is odd, \(2\le m_{\mathcal R}\), \(m_{\mathcal R}+3\le k_{\mathcal R}\), \(k_{\mathcal R}+m_{\mathcal R}+4\le t_{\mathcal R}\), \(3m_{\mathcal R}<t_{\mathcal R}\), \(m_{\mathcal R}\le 2n_{\mathcal R}\), \(2n_{\mathcal R}\le k_{\mathcal R}\), and
+\[
+m_{\mathcal R}^2\le k_{\mathcal R}+m_{\mathcal R}(t_{\mathcal R}+1).
+\]
+Set \(f_{\mathcal R}=2n_{\mathcal R}\).
 
-$$
-D.s-D.RR.\mathrm{muMinDual}\le D.HH.
-$$
-
-## D44. `Formalism.BasicNotions.bSize`
-
-For explicit real parameters `x` and `ε`, the value is
-
-$$
-\operatorname{bSize}(x,\varepsilon)
+<!-- lean: Formalism.BasicNotions.sizeBudget -->
+**Definition 45 (Size budget).** Define
+\[
+\operatorname{sizeBudget}(\mathcal R,x,\varepsilon)
 =
-\exp(x^{\varepsilon}).
-$$
+f_{\mathcal R}\,m_{\mathcal R}\,
+\operatorname{bSize}(x,\varepsilon)\,
+x^\varepsilon.
+\]
 
-## D45. `Formalism.BasicNotions.sizeBudget`
-
-For an explicit `R` of the reference type `Formalism.BasicNotions.Ranks` and explicit real parameters `x` and `ε`, the value is the real number
-
-$$
-\operatorname{sizeBudget}(R,x,\varepsilon)
+<!-- lean: Formalism.BasicNotions.rankBudget -->
+**Definition 46 (Rank budget).** Define
+\[
+\operatorname{rankBudget}(\mathcal R,x,\varepsilon)
 =
-(R.f:\mathbb R)\cdot R.m
-\cdot
-\operatorname{bSize}(x,\varepsilon)
-\cdot
-x^{\varepsilon}.
-$$
+n_{\mathcal R}\,x^{-\varepsilon}.
+\]
 
-The natural-number fields `R.f` and `R.m` are coerced to real numbers.
-
-## D46. `Formalism.BasicNotions.rankBudget`
-
-For an explicit `R : Formalism.BasicNotions.Ranks` and explicit real parameters `x` and `ε`, the value is the real number
-
-$$
-\operatorname{rankBudget}(R,x,\varepsilon)
-=
-(R.n:\mathbb R)\cdot x^{-\varepsilon}.
-$$
-
-## D47. `Formalism.BasicNotions.budgetNc`
-
-For an explicit `R : Formalism.BasicNotions.Ranks`, explicit real parameters `x` and `ε`, and an explicit natural number `T2card`, the value is the real number
-
-$$
-\operatorname{budgetNc}(R,x,\varepsilon,T2card)
+<!-- lean: Formalism.BasicNotions.budgetNc -->
+**Definition 47 (Counting budget).** For a natural number \(T_2\), define
+\[
+\operatorname{budgetNc}(\mathcal R,x,\varepsilon,T_2)
 =
 \frac{
-(T2card:\mathbb R)\cdot R.k
-\cdot
-\operatorname{bSize}(x,\varepsilon)
-\cdot
-x^{\varepsilon}
+T_2\,k_{\mathcal R}\,
+\operatorname{bSize}(x,\varepsilon)\,
+x^\varepsilon
 }{
-(R.n:\mathbb R)\cdot
-\operatorname{rankBudget}(R,x,\varepsilon)
+n_{\mathcal R}\,
+\operatorname{rankBudget}(\mathcal R,x,\varepsilon)
 }.
-$$
+\]
 
-The natural-number fields `R.k` and `R.n` are coerced to real numbers.
-
-## D48. `Formalism.BasicNotions.FactNc`
-
-This is a proposition. It quantifies over `R : Formalism.BasicNotions.Ranks`, real numbers `x` and `ε`, and a natural number `T2card`. It states: if `0 < x`, then
-
-$$
-\operatorname{budgetNc}(R,x,\varepsilon,T2card)
+<!-- lean: Formalism.BasicNotions.FactNc -->
+**Proposition 48 (Simplified counting budget).** For every parameter package \(\mathcal R\), real numbers \(x,\varepsilon\), and natural number \(T_2\), if \(0<x\), then
+\[
+\operatorname{budgetNc}(\mathcal R,x,\varepsilon,T_2)
 =
 \frac{
-(T2card:\mathbb R)\cdot R.k
-\cdot
-\operatorname{bSize}(x,\varepsilon)
-\cdot
+T_2\,k_{\mathcal R}\,
+\operatorname{bSize}(x,\varepsilon)\,
 x^{2\varepsilon}
 }{
-(R.n:\mathbb R)^2
+n_{\mathcal R}^2
 }.
-$$
-
-The equality is an equality of real numbers, with the natural-number fields of `R` coerced to real numbers.
+\]
+*(Stated without proof.)*

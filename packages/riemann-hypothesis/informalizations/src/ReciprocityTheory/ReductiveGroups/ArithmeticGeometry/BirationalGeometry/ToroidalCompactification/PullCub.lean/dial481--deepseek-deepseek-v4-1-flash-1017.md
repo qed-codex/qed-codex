@@ -1,854 +1,390 @@
 ---
 module: "src/ReciprocityTheory/ReductiveGroups/ArithmeticGeometry/BirationalGeometry/ToroidalCompactification/PullCub.lean"
-declarations: ["ReciprocityTheory.ChartRestriction.G.Geo.Tor.exists_chart", "ReciprocityTheory.ChartRestriction.G.Geo.Tor.mem_pull", "ReciprocityTheory.ChartRestriction.G.Geo.Tor.mem_pull₂", "ReciprocityTheory.ChartRestriction.G.Geo.Tor.pullCubComp", "ReciprocityTheory.ChartRestriction.G.Geo.Tor.pullCubCancel"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "474a7dd25361427ffe5e131eb42a20bbf7cf747fa51567fcdd6a35713c643b48", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 31, "undecided": 23, "verified": 5, "wrong": 3}
 ---
 
-# Setting
+# Mathematical Exposition
 
-This module is a noncomputable section in the namespace `ReciprocityTheory.ChartRestriction.G.Geo.Tor`. It opens the namespaces `AlgebraicGeometry`, `CategoryTheory`, `Limits`, `TopologicalSpace`, `Opposite`, and `ReciprocityTheory.ChartRestriction.G.Semi`.
+This module studies pullback compatibility for cubical structures on commutative group schemes. The main results are the composition theorem and the cancellation theorem for pull-cubical structures: if a cubical structure is pulled back successively along two cube maps, then the composite pullback is again pull-cubical, and conversely one can cancel a known pullback factor. The central device is the reduction of pullback compatibility to two conditions on section families: a relative generation condition and a relative map condition. These conditions are stable under the sheaf-theoretic gluing needed for composition and cancellation.
 
-All scheme variables occurring in the module are schemes in the universe `Scheme.{0}`. For a scheme $X$, an open $U\subseteq X$, and a point $x\in X$, we write $\Gamma(X,U)^\times$ for the group of units of sections over $U$, and $X_x$ for the stalk `X.presheaf.stalk x`; its unit group is denoted $X_x^\times$. For a morphism $f:Y\to X$, $f^{-1}U$ denotes the preimage open `f ⁻¹ᵁ U`. We use the operations `res` and `pullU` from the reference material: `res` restricts units along an inclusion of opens, and `pullU f U` pulls units back along $f$. Composition is categorical composition; $f\gg g$ means first $f$, then $g$.
+Throughout, \(X,X',X'',Y,Z\) are schemes, \(\Gamma(X,U)^\times\) denotes the group of units in the structure sheaf on an open subset \(U\subset X\), and \(\mathcal O_{Y,y}^\times\) denotes the unit group of the stalk at \(y\in Y\).
 
-The objects `LB`, `LB.IsLB`, `LB.Gen`, `LB.Iso`, `LB.pull`, `LB.wchart`, `LB.LinComb`, `LB.div`, `RigLB`, `CubicalStr`, `CubeMap`, `eSec`, `x3`, `thφ`, `thε`, etc. are those from the reference material. In particular, for $w:\mathrm{LB.Iso}(L',L.\mathrm{pull}(F))$, the field $w.s$ is indexed by pairs $(j,k)$ with $j$ an index of $L.\mathrm{pull}(F)$ and $k$ an index of $L'$.
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.gm -->
+**Definition 1 (Germ map induced by a morphism).** Let \(f:Y\to X\), \(y\in Y\), and let \(U\subset X\) be open. For \(a\in\Gamma(X,U)^\times\), define \(\gamma_f^y(U)(a)\in\mathcal O_{Y,y}^\times\) to be the germ at \(y\) of the pulled-back section \(f^\sharp a\) on \(f^{-1}U\) when \(f(y)\in U\); if \(f(y)\notin U\), define it to be \(1\). This gives a group homomorphism
+\[
+\gamma_f^y(U):\Gamma(X,U)^\times\longrightarrow \mathcal O_{Y,y}^\times .
+\]
 
-The one-point type is written $PUnit$, with unique element $*$.
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.gm_val -->
+**Theorem 2 (Value on a section).** Let \(f:Y\to X\), \(y\in Y\), \(U\subset X\) open, and assume \(f(y)\in U\). For every \(a\in\Gamma(X,U)^\times\),
+\[
+\gamma_f^y(U)(a)=\operatorname{germ}_{Y,y}(f^\sharp a).
+\]
+This is immediate from the definition.
 
----
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.gm_res -->
+**Theorem 3 (Compatibility with restriction).** Let \(f:Y\to X\), \(y\in Y\), and let \(V\subset U\) be open subsets of \(X\) with \(f(y)\in V\). For \(a\in\Gamma(X,U)^\times\),
+\[
+\gamma_f^y(V)\bigl(\rho_{V\subset U}a\bigr)=\gamma_f^y(U)(a),
+\]
+where \(\rho_{V\subset U}\) is restriction of units. Both sides are the germ at \(y\) of the same pulled-back section; the proof uses naturality of pullback of sheaves and compatibility of germs with restriction.
 
-### D1. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.gm`
-
-For implicit schemes $X,Y:\mathrm{Scheme}.{0}$, and explicit data
-
-$$
-f:Y\to X,\qquad y:Y,\qquad U:X\text{ open},
-$$
-
-the definition `gm` gives a monoid homomorphism
-
-$$
-\operatorname{gm}(f,y,U):\Gamma(X,U)^\times \longrightarrow Y_y^\times .
-$$
-
-If $h:f(y)\in U$, then for a unit $a\in\Gamma(X,U)^\times$,
-
-$$
-\operatorname{gm}(f,y,U)(a)
-$$
-
-is the germ at $y$ on $f^{-1}U$ of the pulled-back section $\operatorname{pullU}(f,U)(a)$, viewed as a unit in the stalk. If $f(y)\notin U$, then $\operatorname{gm}(f,y,U)$ is the trivial homomorphism sending every unit to $1$. The definition is noncomputable and uses classical decidability for the membership test.
-
----
-
-### D2. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.gm_val`
-
-Let $X,Y$ be schemes, $f:Y\to X$, $y:Y$, $U:X$ open, $h:f(y)\in U$, and $a\in\Gamma(X,U)^\times$. Then
-
-$$
-(\operatorname{gm}(f,y,U)(a)).\mathrm{val}
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.gm_pull -->
+**Theorem 4 (Compatibility with composition).** Let \(f:Z\to Y\), \(g:Y\to X\), \(z\in Z\), and let \(U\subset X\) be open with \(g(f(z))\in U\). For \(a\in\Gamma(X,U)^\times\),
+\[
+\gamma_f^z(g^{-1}U)\bigl(\operatorname{pu}_g(U)a\bigr)
 =
-(Y.\mathrm{presheaf}.\mathrm{germ}(f^{-1}U,y,h))((f.\mathrm{app}\,U)(a.\mathrm{val})).
-$$
+\gamma_{g\circ f}^z(U)(a),
+\]
+where \(\operatorname{pu}_g(U)\) is pullback of units along \(g\). This follows from the identity \((g\circ f)^\sharp = f^\sharp\circ g^\sharp\) on sections and from the definition of germs.
 
-Here the right side is the germ at $y$ of the section obtained by applying $f$ to the underlying section $a.\mathrm{val}$. The proof is by unfolding `gm`, using the hypothesis $h$, and unfolding `pullU`.
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.unit_ext -->
+**Theorem 5 (Separation of units by germs).** Let \(V\subset X\) be open and \(a,b\in\Gamma(X,V)^\times\). If for every \(x\in V\),
+\[
+\gamma_{\mathrm{id}_X}^x(V)(a)=\gamma_{\mathrm{id}_X}^x(V)(b),
+\]
+then \(a=b\). The proof applies section extensionality for the structure sheaf: equality of all germs in \(V\) forces equality of sections.
 
----
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.glue_unit -->
+**Theorem 6 (Gluing compatible units).** Let \(V\subset X\) be open and let \(\{W_i\}_{i\in J}\) be opens with \(W_i\subset V\) for all \(i\) and \(V\subset\bigcup_i W_i\). Suppose \(u_i\in\Gamma(X,W_i)^\times\) satisfy
+\[
+\gamma_{\mathrm{id}_X}^x(W_i)(u_i)=\gamma_{\mathrm{id}_X}^x(W_j)(u_j)
+\]
+for all \(i,j\) and all \(x\in W_i\cap W_j\). Then there exists \(s\in\Gamma(X,V)^\times\) such that \(s|_{W_i}=u_i\) for every \(i\). The proof glues the sections \(u_i\) by the sheaf property, glues the inverse sections using the homomorphism property of germs, and checks that the two glued sections multiply to \(1\).
 
-### D3. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.gm_res`
+Recall that a chart datum on \(X\) consists of an index set \(I\), opens \(U_i\subset X\), and units \(c_{ij}\in\Gamma(X,U_i\cap U_j)^\times\). It is a local-covering chart datum if \(X=\bigcup_i U_i\), \(c_{ii}=1\), and \(c_{ij}c_{jk}=c_{ik}\) on \(U_i\cap U_j\cap U_k\). We write \(L=(I,U_i,c_{ij})\) for such data.
 
-Let $f:Y\to X$, $y:Y$, and let $U,V:X$ be opens with $hle:V\le U$. Assume $h:f(y)\in V$ and $a\in\Gamma(X,U)^\times$. Then
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.exists_chart -->
+**Theorem 7 (Every point lies in a chart).** If \(L=(I,U_i,c_{ij})\) is a local-covering chart datum on \(X\), then for every \(x\in X\) there exists \(i\in I\) with \(x\in U_i\). This is exactly the covering condition.
 
-$$
-\operatorname{gm}(f,y,V)(\operatorname{res}_{V\le U}(a))
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.gm_cocycle -->
+**Theorem 8 (Cocycle identity in stalks).** Let \(L=(I,U_i,c_{ij})\) be a local-covering chart datum on \(X\), let \(f:Y\to X\), \(y\in Y\), and \(i,j,k\in I\). Assume \(f(y)\in U_i\cap U_j\cap U_k\). Then
+\[
+\gamma_f^y(U_i\cap U_j)(c_{ij})\,
+\gamma_f^y(U_j\cap U_k)(c_{jk})
 =
-\operatorname{gm}(f,y,U)(a).
-$$
+\gamma_f^y(U_i\cap U_k)(c_{ik}).
+\]
+The proof restricts all three transition units to \(U_i\cap U_j\cap U_k\), where the cocycle identity holds, and uses Theorem 3 to compare germs.
 
-The proof compares underlying stalk values using `gm_val` at $V$ and at $U$. It uses naturality of $f$ on the inclusion $V\le U$, the germ restriction formula for $f^{-1}V\le f^{-1}U$, and cancellation of the two section maps.
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.gm_self -->
+**Theorem 9 (Self-transition is trivial).** With the same notation, if \(f(y)\in U_i\), then
+\[
+\gamma_f^y(U_i\cap U_i)(c_{ii})=1.
+\]
+This follows by restricting \(c_{ii}=1\) to \(U_i\cap U_i\) and applying the homomorphism property.
 
----
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.mem_pull -->
+**Theorem 10 (Membership in a pulled chart).** Let \(F:X'\to X\) and let \(L=(I,U_i,c_{ij})\) be a chart datum on \(X\). The pullback \(F^*L\) has opens \(U_{F^*L,J}=F^{-1}U_{J(\ast)}\) indexed by one-point families \(J:\{\ast\}\to I\). For \(x\in X'\) and \(J:\{\ast\}\to I\),
+\[
+x\in U_{F^*L,J}
+\quad\Longleftrightarrow\quad
+F(x)\in U_{J(\ast)}.
+\]
+This is the defining formula for the pulled-back opens.
 
-### D4. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.gm_pull`
+A section family for a chart datum \(L=(I,U_i,c_{ij})\) is a choice of units \(s_i\in\Gamma(X,U_i)^\times\). It is a generator if
+\[
+s_i=c_{ij}s_j
+\]
+on \(U_i\cap U_j\) for all \(i,j\).
 
-Let $f:Z\to Y$, $g:Y\to X$, $z:Z$, $U:X$ open, $h:g(f(z))\in U$, and $a\in\Gamma(X,U)^\times$. Then
+Let \(F:X'\to X\), let \(L=(I,U_i,c_{ij})\) be a chart datum on \(X\), and let \(L'=(I',U'_k,c'_{k\ell})\) be a chart datum on \(X'\). For \(j,j'\in I\), write \(F^*c_{jj'}\) for the pullback \(\operatorname{pu}_F(U_j\cap U_{j'})(c_{jj'})\), viewed on \(F^{-1}(U_j\cap U_{j'})\). The relative chart \((F^*L)/L'\) has index pairs \((j,k)\in I\times I'\), opens \(F^{-1}U_j\cap U'_k\), and transition units \(F^*c_{jj'}(c'_{kk'})^{-1}\). A relative isomorphism datum \(w:L'\to F^*L\) is a section family for this relative chart; we write its component on \(F^{-1}U_j\cap U'_k\) as \(w_{j,k}\).
 
-$$
-\operatorname{gm}(f,z,g^{-1}U)(\operatorname{pullU}(g,U)(a))
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.gw -->
+**Definition 11 (Relative transition factor).** For a relative isomorphism datum \(w:L'\to F^*L\), a morphism \(f:Y\to X'\), a point \(y\in Y\), and indices \(j\in I\), \(k\in I'\), define
+\[
+gw_w(f,y,j,k)
 =
-\operatorname{gm}(f\gg g,z,U)(a).
-$$
+\gamma_f^y\bigl(F^{-1}U_j\cap U'_k\bigr)(w_{j,k}).
+\]
+This is a unit in the stalk \(\mathcal O_{Y,y}^\times\).
 
-The proof takes underlying values using `gm_val` on both sides, unfolds `pullU`, and observes that the two expressions are definitionally the same germ.
-
----
-
-### D5. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.unit_ext`
-
-Let $V:X$ be open and $a,b\in\Gamma(X,V)^\times$. Suppose that for every $x\in V$,
-
-$$
-\operatorname{gm}(\mathrm{id}_X,x,V)(a)
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.PGen -->
+**Definition 12 (Relative generation condition).** Let \(w:L'\to F^*L\). The condition \(\mathrm{PG}(w)\) holds if for every \(Y\), every \(f:Y\to X'\), every \(y\in Y\), every \(j,j'\in I\), and every \(k,k'\in I'\), assuming
+\[
+F(f(y))\in U_j\cap U_{j'},\qquad f(y)\in U'_k\cap U'_{k'},
+\]
+one has
+\[
+gw_w(f,y,j,k)
 =
-\operatorname{gm}(\mathrm{id}_X,x,V)(b).
-$$
+\gamma_{F\circ f}^y(U_j\cap U_{j'})(c_{jj'})
+\,
+\gamma_f^y(U'_k\cap U'_{k'})(c'_{kk'})^{-1}
+\,
+gw_w(f,y,j',k').
+\]
 
-Then $a=b$. The proof extends the two units to sections, uses the sheaf section extensionality principle on $V$, and for each $x\in V$ applies the hypothesis after taking underlying values. `gm_val` identifies those values with the corresponding germs at $x$, so the germs of the two sections agree everywhere and hence the sections agree.
-
----
-
-### D6. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.glue_unit`
-
-Let $J$ be a type, $V:X$ open, $W:J\to X.\mathrm{Opens}$, and assume
-
-$$
-\forall i,\ W_i\le V,\qquad V\le \bigcup_i W_i.
-$$
-
-Let $u_i\in\Gamma(X,W_i)^\times$ for each $i$. Suppose the family is compatible in the sense that for all $i,j$ and all $x\in W_i\cap W_j$,
-
-$$
-\operatorname{gm}(\mathrm{id}_X,x,W_i)(u_i)
-=
-\operatorname{gm}(\mathrm{id}_X,x,W_j)(u_j).
-$$
-
-Then there exists $s\in\Gamma(X,V)^\times$ such that for every $i$,
-
-$$
-\operatorname{res}_{W_i\le V}(s)=u_i.
-$$
-
-The proof first converts the compatibility hypothesis into compatibility of the underlying sections using `gm_val`. It applies the sheaf gluing theorem once to the sections $u_i$ and once to the inverse sections $u_i^{-1}$, obtaining sections $s$ and $s'$. A section extensionality argument on $V$, using the cover $V\le\bigcup_i W_i$, shows $s\cdot s'=1$. The resulting unit has the required restrictions.
-
----
-
-### D7. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.exists_chart`
-
-Let $L$ be an `LB` on $X$, suppose $L.\mathrm{IsLB}$ holds, and let $x:X$. Then there exists an index $i$ of $L$ such that $x\in L.U_i$. The proof uses the cover condition $\bigcup_i L.U_i=X$ from `L.IsLB` and the characterization of membership in a union of opens.
-
----
-
-### D8. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.gm_cocycle`
-
-Let $L$ be an `LB` on $X$, suppose $L.\mathrm{IsLB}$, let $f:Y\to X$, $y:Y$, and let $i,j,k$ be indices of $L$. Assume
-
-$$
-f(y)\in L.U_i,\qquad f(y)\in L.U_j,\qquad f(y)\in L.U_k.
-$$
-
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.gm_div_g -->
+**Theorem 13 (Transition of the relative chart).** Let \(F:X'\to X\), \(f:Y\to X'\), \(y\in Y\), \(j,j'\in I\), and \(k,k'\in I'\). Assume
+\[
+F(f(y))\in U_j\cap U_{j'},\qquad f(y)\in U'_k\cap U'_{k'}.
+\]
 Then
-
-$$
-\operatorname{gm}(f,y,L.U_i\cap L.U_j)(L.g_{ij})
-\cdot
-\operatorname{gm}(f,y,L.U_j\cap L.U_k)(L.g_{jk})
+\[
+\gamma_f^y\bigl((F^{-1}U_j\cap U'_k)\cap(F^{-1}U_{j'}\cap U'_{k'})\bigr)
+\bigl((F^*c_{jj'})(c'_{kk'})^{-1}\bigr)
 =
-\operatorname{gm}(f,y,L.U_i\cap L.U_k)(L.g_{ik}).
-$$
+\gamma_{F\circ f}^y(U_j\cap U_{j'})(c_{jj'})
+\,
+\gamma_f^y(U'_k\cap U'_{k'})(c'_{kk'})^{-1}.
+\]
+The proof restricts to the large intersection, uses multiplicativity and inversion in the stalk, and applies Theorems 3 and 4 to separate the pulled-back \(L\)-transition from the \(L'\)-transition.
 
-The proof restricts all three units to the triple intersection
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.isGen_iff -->
+**Theorem 14 (Generation is equivalent to relative generation).** For \(w:L'\to F^*L\), the relative datum \(w\) is a generator of \((F^*L)/L'\) if and only if \(\mathrm{PG}(w)\) holds. In one direction, apply \(\gamma_f^y\) to the generator identity and use Theorem 13. In the other direction, use Theorem 5 to reduce the generator identity to equality of all germs, and then invoke \(\mathrm{PG}(w)\) at \(f=\mathrm{id}\) together with Theorem 13.
 
-$$
-L.U_i\cap L.U_j\cap L.U_k
-$$
+For a finite set \(K\), morphisms \(\phi_k:Y\to X\), and integers \(\epsilon_k\), the linear-combination chart \(L[\phi,\epsilon]\) on \(Y\) has index set \(I^K\), opens
+\[
+W_L(\phi,p)=\bigcap_{k\in K}\phi_k^{-1}U_{p_k},
+\]
+and transition units obtained by restricting the products \(\prod_{k\in K}\operatorname{pu}_{\phi_k}(c_{p_k p'_k})^{\epsilon_k}\).
 
-using `gm_res`, applies `map_mul`, and then uses the cocycle identity in the structure `L.IsLB`.
-
----
-
-### D9. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.gm_self`
-
-Let $L$ be an `LB` on $X$, suppose $L.\mathrm{IsLB}$, let $f:Y\to X$, $y:Y$, and let $i$ be an index of $L$. Assume $f(y)\in L.U_i$. Then
-
-$$
-\operatorname{gm}(f,y,L.U_i\cap L.U_i)(L.g_{ii})=1.
-$$
-
-The proof rewrites from the diagonal intersection $L.U_i\cap L.U_i$ to $L.U_i$ using `gm_res`, applies the condition $L.g_{ii}=1$ from `L.IsLB`, and uses that the unit homomorphism sends $1$ to $1$.
-
----
-
-### D10. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.mem_pull`
-
-Let $L$ be an `LB` on $X$, let $F:X'\to X$, let $x:X'$, and let $J:PUnit\to L.\iota$. Then
-
-$$
-x\in (L.\mathrm{pull}(F)).U_J
-\iff
-F(x)\in L.U_{J(*)}.
-$$
-
-The proof is a direct simplification of the definition of `LB.pull` as a one-index `LinComb` and of `LB.wchart`.
-
----
-
-### D11. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.gw`
-
-Let $X,X'$ be schemes, $L$ an `LB` on $X$, $L'$ an `LB` on $X'$, $F:X'\to X$, and
-
-$$
-w:\mathrm{LB.Iso}(L',L.\mathrm{pull}(F)).
-$$
-
-The parameters $X,X',L,L',F$ are implicit. The explicit parameters are
-
-$$
-f:Y\to X',\qquad y:Y,\qquad j:L.\iota,\qquad k:L'.\iota.
-$$
-
-The definition gives an element
-
-$$
-\operatorname{gw}(w,f,y,j,k)\in Y_y^\times
-$$
-
-by applying `gm` to the unit
-
-$$
-w.s((\lambda *\mapsto j),k)
-$$
-
-on the open
-
-$$
-(L.\mathrm{pull}(F)).U_{\lambda *\mapsto j}\cap L'.U_k,
-$$
-
-with morphism $f$ and point $y$.
-
----
-
-### D12. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.PGen`
-
-Let $w:\mathrm{LB.Iso}(L',L.\mathrm{pull}(F))$. The explicit parameter is $w$. The proposition `PGen w` says that for every scheme $Y$, every morphism $f:Y\to X'$, every $y:Y$, every $j,j':L.\iota$, and every $k,k':L'.\iota$, if
-
-$$
-F(f(y))\in L.U_j,\quad F(f(y))\in L.U_{j'},\quad
-f(y)\in L'.U_k,\quad f(y)\in L'.U_{k'},
-$$
-
-then
-
-$$
-\operatorname{gw}(w,f,y,j,k)
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.PMaps -->
+**Definition 15 (Relative map condition).** Let \(w:L'\to F^*L\). Let \(K\) be finite, let \(\phi':K\to\operatorname{Hom}(Y',X')\), \(\phi:K\to\operatorname{Hom}(Y,X)\), and \(\epsilon:K\to\mathbb Z\). Let \(a\) be a section family for \(L'[\phi',\epsilon]\), let \(t\) be a section family for \(L[\phi,\epsilon]\), and let \(h:Y'\to Y\). The condition \(\mathrm{PM}(w;\phi',\phi,\epsilon,a,t,h)\) holds if for every \(Z\), every \(r:Z\to Y'\), every \(z\in Z\), every \(p:K\to I\), and every \(q:K\to I'\), assuming
+\[
+F(\phi'_k(r(z)))\in U_{p_k},\qquad \phi'_k(r(z))\in U'_{q_k}
+\]
+for all \(k\), one has
+\[
+\gamma_{h\circ r}^z\bigl(W_L(\phi,p)\bigr)(t_p)
 =
-\operatorname{gm}(f\gg F,y,L.U_j\cap L.U_{j'})(L.g_{jj'})
-\cdot
-\bigl(\operatorname{gm}(f,y,L'.U_k\cap L'.U_{k'})(L'.g_{kk'})\bigr)^{-1}
-\cdot
-\operatorname{gw}(w,f,y,j',k').
-$$
+\left(\prod_{k\in K} gw_w(\phi'_k\circ r,z,p_k,q_k)^{\epsilon_k}\right)
+\gamma_r^z\bigl(W_{L'}(\phi',q)\bigr)(a_q).
+\]
+Here the convention of Definition 1 is used if the relevant point does not lie in the displayed open.
 
----
+For chart data \(A,B\) on the same scheme with index sets \(I_A\) and \(I_B\), an isomorphism datum \(u:A\to B\) is a section family for the relative chart \(B/A\). For section families \(\alpha\) for \(A\) and \(\beta\) for \(B\), we write \(\mathrm{Maps}(u,\alpha,\beta)\) if for every pair \(p=(i_B,i_A)\in I_B\times I_A\), the component \(\beta_{i_B}\) restricted to the relative component equals \(u_p\) multiplied by the restricted component \(\alpha_{i_A}\).
 
-### D13. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.gm_div_g`
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.maps_iff -->
+**Theorem 16 (Maps are equivalent to relative maps).** Let \(w:L'\to F^*L\), let \(K\) be finite, and let \(\phi':K\to\operatorname{Hom}(Y',X')\), \(\phi:K\to\operatorname{Hom}(Y,X)\), \(\epsilon:K\to\mathbb Z\). Let \(a\) be a section family for \(L'[\phi',\epsilon]\), \(t\) a section family for \(L[\phi,\epsilon]\), and \(b\) a section family for \((F^*L)[\phi',\epsilon]\). Let \(h:Y'\to Y\). Assume the chart containment
+\[
+W_{F^*L}(\phi',j)\subset h^{-1}W_L(\phi,\bar j),
+\qquad \bar j(k)=j(k)(\ast),
+\]
+for every \(j:K\to\{\ast\}\to I\), and assume \(b_j\) is the restriction of the pullback along \(h\) of \(t_{\bar j}\). Then
+\[
+\mathrm{Maps}\bigl(\operatorname{linCombIso}(w,\phi',\epsilon),a,b\bigr)
+\quad\Longleftrightarrow\quad
+\mathrm{PM}(w;\phi',\phi,\epsilon,a,t,h),
+\]
+where \(\operatorname{linCombIso}(w,\phi',\epsilon)\) is the induced relative isomorphism between \(L'[\phi',\epsilon]\) and \((F^*L)[\phi',\epsilon]\). The proof applies \(\gamma\) to the defining identity of \(\mathrm{Maps}\), uses Theorems 3 and 4 to pass between the charts, and conversely uses Theorem 5 to recover equality of sections from equality of all germs.
 
-Let $f:Y\to X'$, $y:Y$, $j,j':L.\iota$, $k,k':L'.\iota$, and assume
-
-$$
-F(f(y))\in L.U_j,\quad F(f(y))\in L.U_{j'},\quad
-f(y)\in L'.U_k,\quad f(y)\in L'.U_{k'}.
-$$
-
-Put
-
-$$
-A=(L.\mathrm{pull}(F)).U_{\lambda *\mapsto j}\cap L'.U_k,\qquad
-B=(L.\mathrm{pull}(F)).U_{\lambda *\mapsto j'}\cap L'.U_{k'}.
-$$
-
-Then
-
-$$
-\operatorname{gm}\bigl(f,y,A\cap B\bigr)
-\left((\mathrm{LB.div}(L.\mathrm{pull}(F),L')).g_{((\lambda *\mapsto j),k),((\lambda *\mapsto j'),k')}\right)
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.Tri -->
+**Definition 17 (Compatible triple of relative isomorphisms).** Let \(F:X'\to X\), \(F':X''\to X'\), and let \(L=(I,U_i,c_{ij})\), \(L'=(I',U'_i,c'_{ij})\), and \(L''=(I'',U''_k,c''_{k\ell})\) be chart data on \(X,X',X''\). Let
+\[
+w:L'\to F^*L,\qquad
+w':L''\to F'^*L',\qquad
+w'':L''\to (F\circ F')^*L.
+\]
+We write \(\mathrm{Tri}(w,w',w'')\) if for every \(f:Y\to X''\), \(y\in Y\), \(j\in I\), \(i\in I'\), \(k\in I''\), assuming
+\[
+F(F'(f(y)))\in U_j,\qquad F'(f(y))\in U'_i,\qquad f(y)\in U''_k,
+\]
+one has
+\[
+gw_{w''}(f,y,j,k)
 =
-\operatorname{gm}(f\gg F,y,L.U_j\cap L.U_{j'})(L.g_{jj'})
-\cdot
-\bigl(\operatorname{gm}(f,y,L'.U_k\cap L'.U_{k'})(L'.g_{kk'})\bigr)^{-1}.
-$$
+gw_w(F'\circ f,y,j,i)\,
+gw_{w'}(f,y,i,k).
+\]
 
-The proof unfolds the definition of `LB.div`, splits the product and inverse using `map_mul` and `map_inv`, restricts to the common quadruple intersection using `gm_res`, and evaluates the pullback factor using `gm_pull`. The remaining factor is the inverse of the corresponding $L'$-unit.
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.mem_pull₂ -->
+**Theorem 18 (Membership in a double pullback).** Let \(F:X'\to X\), \(F':X''\to X'\). For the pullback \((F\circ F')^*L\), for \(x\in X''\) and \(J:\{\ast\}\to I\),
+\[
+x\in U_{(F\circ F')^*L,J}
+\quad\Longleftrightarrow\quad
+F(F'(x))\in U_{J(\ast)}.
+\]
+This follows from the definition of pullback of chart data, applied twice.
 
----
-
-### D14. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.isGen_iff`
-
-For $w:\mathrm{LB.Iso}(L',L.\mathrm{pull}(F))$,
-
-$$
-w.\mathrm{IsGen}
-\iff
-\operatorname{PGen}(w).
-$$
-
-Here $w.\mathrm{IsGen}$ is the generator condition for the element $w$ of `LB.Gen (LB.div (L.pull F) L')`.
-
-Proof. If $w$ is a generator, take arbitrary $Y,f,y,j,j',k,k'$ satisfying the four membership hypotheses. Let
-
-$$
-W=((L.\mathrm{pull}(F)).U_{\lambda *\mapsto j}\cap L'.U_k)
-\cap
-((L.\mathrm{pull}(F)).U_{\lambda *\mapsto j'}\cap L'.U_{k'}).
-$$
-
-Apply the generator identity of $w$ at the two indices $((\lambda *\mapsto j),k)$ and $((\lambda *\mapsto j'),k')$, then apply $\operatorname{gm}(f,y,W)$. Rewriting with `map_mul`, `gm_res`, and `gm_div_g` gives exactly `PGen w`.
-
-Conversely, assume `PGen w`. To prove the generator identity for arbitrary indices $p,q$ of `LB.div (L.pull F) L'`, it suffices by `unit_ext` to compare germs at each point $x$ of the intersection of the two opens. Write $p=((\lambda *\mapsto j),k)$ and $q=((\lambda *\mapsto j'),k')$. The point $x$ supplies the four membership hypotheses. The hypothesis `PGen w` gives the desired equality at the stalk; rewriting `gm_div_g` turns it into the generator identity after restriction to the intersection. This proves `w.IsGen`.
-
----
-
-### D15. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.PMaps`
-
-Let $w:\mathrm{LB.Iso}(L',L.\mathrm{pull}(F))$. The explicit parameter $w$ is followed by implicit $K$ with a `Fintype K` instance, implicit schemes $Y,Y'$, and explicit parameters
-
-$$
-\varphi':K\to (Y'\to X'),\qquad
-\varphi:K\to (Y\to X),\qquad
-\varepsilon:K\to\mathbb Z,
-$$
-
-$$
-a\in\mathrm{LB.Gen}(\mathrm{LB.LinComb}(L',\varphi',\varepsilon)),\qquad
-t\in\mathrm{LB.Gen}(\mathrm{LB.LinComb}(L,\varphi,\varepsilon)),\qquad
-h:Y'\to Y.
-$$
-
-The proposition `PMaps w φ' φ ε a t h` says that for every scheme $Z$, every $r:Z\to Y'$, every $z:Z$, every $p:K\to L.\iota$, and every $q:K\to L'.\iota$, if
-
-$$
-\forall k,\ F(\varphi'_k(r(z)))\in L.U_{p(k)},
-\qquad
-\forall k,\ \varphi'_k(r(z))\in L'.U_{q(k)},
-$$
-
-then
-
-$$
-\operatorname{gm}(r\gg h,z,\operatorname{wchart}(L,\varphi,p))(t.s_p)
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.indep_comp -->
+**Theorem 19 (Independence in the first factor).** Let \(F:X'\to X\), \(F':X''\to X'\). Let \(w:L'\to F^*L\), \(w':L''\to F'^*L'\), and assume \(\mathrm{PG}(w)\), \(\mathrm{PG}(w')\), that \(L\) is local-covering, and that \(L''\) is local-covering. For \(f:Y\to X''\), \(y\in Y\), \(j\in I\), \(i,i'\in I'\), and \(k\in I''\), assuming
+\[
+F(F'(f(y)))\in U_j,\qquad
+F'(f(y))\in U'_i\cap U'_{i'},\qquad
+f(y)\in U''_k,
+\]
+one has
+\[
+gw_w(F'\circ f,y,j,i)\,gw_{w'}(f,y,i,k)
 =
-\left(\prod_{k} \operatorname{gw}(w,r\gg\varphi'_k,z,p(k),q(k))^{\varepsilon(k)}\right)
-\cdot
-\operatorname{gm}(r,z,\operatorname{wchart}(L',\varphi',q))(a.s_q).
-$$
+gw_w(F'\circ f,y,j,i')\,gw_{w'}(f,y,i',k).
+\]
+The proof applies \(\mathrm{PG}(w)\) with repeated indices \(i,i'\) and \(\mathrm{PG}(w')\) with repeated indices \(k,k\), then uses the local-covering hypotheses for \(L\) and \(L''\) and Theorem 9 to replace the self-transition factors by \(1\).
 
----
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.indep_cancel -->
+**Theorem 20 (Independence in the second factor).** With the same notation, let \(w:L'\to F^*L\) and \(w'':L''\to(F\circ F')^*L\). Assume \(\mathrm{PG}(w)\), \(\mathrm{PG}(w'')\), that \(L'\) is local-covering, and that \(L''\) is local-covering. For \(f:Y\to X''\), \(y\in Y\), \(j,j'\in I\), \(i\in I'\), and \(k\in I''\), assuming
+\[
+F(F'(f(y)))\in U_j\cap U_{j'},\qquad
+F'(f(y))\in U'_i,\qquad
+f(y)\in U''_k,
+\]
+one has
+\[
+gw_w(F'\circ f,y,j,i)^{-1}\,gw_{w''}(f,y,j,k)
+=
+gw_w(F'\circ f,y,j',i)^{-1}\,gw_{w''}(f,y,j',k).
+\]
+The proof applies \(\mathrm{PG}(w)\) and \(\mathrm{PG}(w'')\) with repeated indices, then uses Theorem 9 for the local-covering chart data \(L'\) and \(L''\) and cancels the resulting trivial factors.
 
-### D16. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.maps_iff`
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.exists_comp -->
+**Theorem 21 (Existence of a composite relative isomorphism).** Let \(F:X'\to X\), \(F':X''\to X'\). Assume \(L'\) is local-covering. Let \(w:L'\to F^*L\) and \(w':L''\to F'^*L'\) satisfy \(\mathrm{PG}(w)\) and \(\mathrm{PG}(w')\). Assume \(L\) and \(L''\) are local-covering. Then there exists
+\[
+w'':L''\to (F\circ F')^*L
+\]
+such that \(\mathrm{Tri}(w,w',w'')\) holds. The proof constructs each component \(w''_{j,k}\) by gluing, over the open cover of \((F\circ F')^{-1}U_j\cap U''_k\) by the opens \(F'^{-1}U'_i\), the local units obtained by restricting to
+\[
+\bigl((F\circ F')^{-1}U_j\cap U''_k\bigr)\cap F'^{-1}U'_i
+\]
+the product \((F')^*w_{j,i}\cdot w'_{i,k}\), where \((F')^*w_{j,i}\) is the pullback along \(F'\) of the section \(w_{j,i}\) on \(F^{-1}U_j\cap U'_i\), and \(w'_{i,k}\) is the section on \(F'^{-1}U'_i\cap U''_k\). The local-covering hypothesis for \(L'\) supplies the cover and Theorem 7 supplies a chart through each point; Theorem 19 shows that the local units agree on overlaps; Theorem 6 performs the gluing. The triple identity follows from the construction.
 
-Let $w:\mathrm{LB.Iso}(L',L.\mathrm{pull}(F))$, let $K$ be a finite type, let
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.exists_cancel -->
+**Theorem 22 (Existence of a cancelled relative isomorphism).** Let \(F:X'\to X\), \(F':X''\to X'\). Assume \(L\) is local-covering. Let \(w:L'\to F^*L\) and \(w'':L''\to(F\circ F')^*L\) satisfy \(\mathrm{PG}(w)\) and \(\mathrm{PG}(w'')\). Assume \(L'\) and \(L''\) are local-covering. Then there exists
+\[
+w':L''\to F'^*L'
+\]
+such that \(\mathrm{Tri}(w,w',w'')\) holds. The proof glues, over the open cover of \((F'^*L')\)-components by the opens \(F'^{-1}(F^{-1}U_j)\), the local units obtained by restricting to
+\[
+\bigl(U_{F'^*L',I}\cap U''_k\bigr)\cap F'^{-1}(F^{-1}U_j)
+\]
+the product \(\bigl((F')^*w_{j,i}\bigr)^{-1}\cdot w''_{j,k}\), where \(i=I(\ast)\), \((F')^*w_{j,i}\) is the pullback along \(F'\) of the section \(w_{j,i}\) on \(F^{-1}U_j\cap U'_i\), and \(w''_{j,k}\) is the section on \((F\circ F')^{-1}U_j\cap U''_k\). The local-covering hypothesis for \(L\) supplies the cover and Theorem 7 supplies a chart through each point; Theorem 20 gives agreement on overlaps; Theorem 6 performs the gluing.
 
-$$
-\varphi':K\to(Y'\to X'),\quad
-\varphi:K\to(Y\to X),\quad
-\varepsilon:K\to\mathbb Z,
-$$
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.Tri.pgen_comp -->
+**Theorem 23 (Relative generation passes to the composite).** Let \(\mathrm{Tri}(w,w',w'')\). Assume \(L'\) is local-covering, \(\mathrm{PG}(w)\), and \(\mathrm{PG}(w')\). Then \(\mathrm{PG}(w'')\). The proof chooses, for each point, an index \(i\) with \(F'(f(y))\in U'_i\) using Theorem 7. The triple identity rewrites both sides through \(i\), and \(\mathrm{PG}(w)\), \(\mathrm{PG}(w')\) together with Theorem 9 for \(L'\) reduce the required identity to a rearrangement in a commutative group.
 
-let
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.Tri.pgen_cancel -->
+**Theorem 24 (Relative generation cancels).** Let \(\mathrm{Tri}(w,w',w'')\). Assume \(L\) is local-covering, \(\mathrm{PG}(w)\), and \(\mathrm{PG}(w'')\). Then \(\mathrm{PG}(w')\). The proof chooses an index \(j\) with \(F(F'(f(y)))\in U_j\) using Theorem 7. The triple identity is used twice, and \(\mathrm{PG}(w)\), \(\mathrm{PG}(w'')\), together with Theorem 9 for \(L\), reduce the identity to a rearrangement in a commutative group.
 
-$$
-a\in\mathrm{LB.Gen}(\mathrm{LB.LinComb}(L',\varphi',\varepsilon)),\quad
-t\in\mathrm{LB.Gen}(\mathrm{LB.LinComb}(L,\varphi,\varepsilon)),
-$$
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.Tri.prod -->
+**Theorem 25 (Product form of the triple identity).** Let \(\mathrm{Tri}(w,w',w'')\). Let \(K\) be finite, let \(Y'\) and \(Y''\) be schemes, let
+\[
+\phi':K\to\operatorname{Hom}(Y',X'),\qquad
+\phi'':K\to\operatorname{Hom}(Y'',X''),
+\]
+with integer exponents \(\epsilon:K\to\mathbb Z\), and let \(h':Y''\to Y'\). Assume
+\[
+F'\circ\phi''_k=\phi'_k\circ h'
+\]
+for every \(k\in K\). For every scheme \(Z\), morphism \(r:Z\to Y''\), point \(z\in Z\), and index maps \(p:K\to I\), \(i:K\to I'\), \(q:K\to I''\), assuming the memberships
+\[
+F(F'(\phi''_k(r(z))))\in U_{p_k},\qquad
+F'(\phi''_k(r(z)))\in U'_{i_k},\qquad
+\phi''_k(r(z))\in U''_{q_k}
+\]
+for all \(k\), one has
+\[
+\prod_{k\in K} gw_{w''}(\phi''_k\circ r,z,p_k,q_k)^{\epsilon_k}
+=
+\left(\prod_{k\in K} gw_w(\phi'_k\circ h'\circ r,z,p_k,i_k)^{\epsilon_k}\right)
+\left(\prod_{k\in K} gw_{w'}(\phi''_k\circ r,z,i_k,q_k)^{\epsilon_k}\right).
+\]
+The proof applies the triple identity pointwise and uses the compatibility \(F'\circ\phi''_k=\phi'_k\circ h'\) to identify the middle maps; multiplicativity of \(\gamma\) converts the pointwise product into the displayed product.
 
-and let $h:Y'\to Y$. Let
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.pt_eq -->
+**Theorem 26 (Pointwise compatibility).** Under the same hypothesis \(F'\circ\phi''_k=\phi'_k\circ h'\), for every \(k\) and every \(y\in Y''\),
+\[
+\phi'_k(h'(y))=F'(\phi''_k(y)).
+\]
+This follows by evaluating the equality of morphisms at \(y\).
 
-$$
-b\in\mathrm{LB.Gen}(\mathrm{LB.LinComb}(L.\mathrm{pull}(F),\varphi',\varepsilon)).
-$$
-
-Assume
-
-$$
-\forall j:K\to PUnit\to L.\iota,\quad
-\operatorname{wchart}(L.\mathrm{pull}(F),\varphi',j)
-\le
-h^{-1}\operatorname{wchart}(L,\varphi,\lambda k.\,j(k,*))
-$$
-
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.Tri.pmaps_comp -->
+**Theorem 27 (Relative maps compose).** Let \(\mathrm{Tri}(w,w',w'')\). Assume \(L'\) is local-covering and
+\[
+F'\circ\phi''_k=\phi'_k\circ h'
+\]
+for all \(k\). Suppose
+\[
+\mathrm{PM}(w;\phi',\phi,\epsilon,t',t,h)
+\]
 and
-
-$$
-\forall j,\quad
-b.s_j
-=
-\operatorname{res}\bigl(\operatorname{pullU}(h,\operatorname{wchart}(L,\varphi,\lambda k.\,j(k,*)))(t.s_{\lambda k.\,j(k,*)})\bigr).
-$$
-
+\[
+\mathrm{PM}(w';\phi'',\phi',\epsilon,t'',t',h').
+\]
 Then
-
-$$
-\mathrm{LB.Gen.Maps}(\mathrm{LB.linCombIso}(w,\varphi',\varepsilon),a,b)
-\iff
-\operatorname{PMaps}(w,\varphi',\varphi,\varepsilon,a,t,h).
-$$
-
-Proof. In the forward direction, evaluate `Gen.Maps` at the pair of index functions $((\lambda k\,* \mapsto p(k)),q)$, apply `gm` at an arbitrary point, and rewrite using `map_mul`, `gm_res`, the hypothesis on $b$, `gm_pull`, and the auxiliary calculation for `linCombIso`: on the relevant open, the stalk of the `linCombIso` section is the product $\prod_k \operatorname{gw}(w,\cdot,p(k),q(k))^{\varepsilon(k)}$. This yields `PMaps`.
-
-Conversely, assume `PMaps`. To prove `Gen.Maps`, use `unit_ext` and compare germs at a point $x$ in the relevant intersection. Set $p$ and $q$ from the index pair at $x$, use the membership conditions coming from `mem_wchart_lemma`, and apply `PMaps` at $Y'$, $r=\mathrm{id}_{Y'}$, and $z=x$. The same rewriting sequence, now in reverse, gives the generator-map equality.
-
----
-
-### D17. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.Tri`
-
-Let
-
-$$
-w:\mathrm{LB.Iso}(L',L.\mathrm{pull}(F)),\quad
-w':\mathrm{LB.Iso}(L'',L'.\mathrm{pull}(F')),\quad
-w'':\mathrm{LB.Iso}(L'',L.\mathrm{pull}(F'\gg F)).
-$$
-
-The parameters $w,w',w''$ are explicit; the schemes $X,X',X''$, the `LB`s $L,L',L''$, and the morphisms $F,F'$ are implicit. The proposition `Tri w w' w''` says that for every scheme $Y$, every $f:Y\to X''$, every $y:Y$, every $j:L.\iota$, $i:L'.\iota$, $k:L''.\iota$, if
-
-$$
-F(F'(f(y)))\in L.U_j,\qquad
-F'(f(y))\in L'.U_i,\qquad
-f(y)\in L''.U_k,
-$$
-
-then
-
-$$
-\operatorname{gw}(w'',f,y,j,k)
-=
-\operatorname{gw}(w,f\gg F',y,j,i)
-\cdot
-\operatorname{gw}(w',f,y,i,k).
-$$
-
----
-
-### D18. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.mem_pull₂`
-
-Let $x:X''$ and $J:PUnit\to L.\iota$. Then
-
-$$
-x\in (L.\mathrm{pull}(F'\gg F)).U_J
-\iff
-F(F'(x))\in L.U_{J(*)}.
-$$
-
-The proof is the same direct simplification as for `mem_pull`, now for the composite morphism $F'\gg F$.
-
----
-
-### D19. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.indep_comp`
-
-Let $w:\mathrm{LB.Iso}(L',L.\mathrm{pull}(F))$, $w':\mathrm{LB.Iso}(L'',L'.\mathrm{pull}(F'))$, assume `PGen w` and `PGen w'`, assume $L.\mathrm{IsLB}$ and $L''.\mathrm{IsLB}$. Let $f:Y\to X''$, $y:Y$, $j:L.\iota$, $i,i':L'.\iota$, $k:L''.\iota$, and assume
-
-$$
-F(F'(f(y)))\in L.U_j,\quad
-F'(f(y))\in L'.U_i,\quad
-F'(f(y))\in L'.U_{i'},\quad
-f(y)\in L''.U_k.
-$$
-
-Then
-
-$$
-\operatorname{gw}(w,f\gg F',y,j,i)\operatorname{gw}(w',f,y,i,k)
-=
-\operatorname{gw}(w,f\gg F',y,j,i')\operatorname{gw}(w',f,y,i',k).
-$$
-
-The proof applies `PGen w` with the two $L'$-indices $i,i'$ and the same $j$, and applies `PGen w'` with the two $L'$-indices $i,i'$ and the same $k$. The resulting expression contains the inverse of the $L'$-cocycle factor from the first relation and the same factor from the second, so those cancel. The self-cocycle factors for $L$ and $L''$ are $1$ by `gm_self`.
-
----
-
-### D20. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.indep_cancel`
-
-Let $w:\mathrm{LB.Iso}(L',L.\mathrm{pull}(F))$, $w'':\mathrm{LB.Iso}(L'',L.\mathrm{pull}(F'\gg F))$, assume `PGen w` and `PGen w''`, assume $L'.\mathrm{IsLB}$ and $L''.\mathrm{IsLB}$. Let $f:Y\to X''$, $y:Y$, $j,j':L.\iota$, $i:L'.\iota$, $k:L''.\iota$, and assume
-
-$$
-F(F'(f(y)))\in L.U_j,\quad
-F(F'(f(y)))\in L.U_{j'},\quad
-F'(f(y))\in L'.U_i,\quad
-f(y)\in L''.U_k.
-$$
-
-Then
-
-$$
-\bigl(\operatorname{gw}(w,f\gg F',y,j,i)\bigr)^{-1}
-\operatorname{gw}(w'',f,y,j,k)
-=
-\bigl(\operatorname{gw}(w,f\gg F',y,j',i)\bigr)^{-1}
-\operatorname{gw}(w'',f,y,j',k).
-$$
-
-The proof applies `PGen w` with the two $L$-indices $j,j'$ and the same $i$, and applies `PGen w''` with the two $L$-indices $j,j'$ and the same $k$. After substitution, the self-cocycle factors for $L'$ and $L''$ are $1$ by `gm_self`; the remaining common $L$-cocycle factor cancels by group algebra.
-
----
-
-### D21. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.exists_comp`
-
-Assume $L'.\mathrm{IsLB}$. Let
-
-$$
-w:\mathrm{LB.Iso}(L',L.\mathrm{pull}(F)),\quad
-w':\mathrm{LB.Iso}(L'',L'.\mathrm{pull}(F')),
-$$
-
-assume `PGen w` and `PGen w'`, and assume $L.\mathrm{IsLB}$ and $L''.\mathrm{IsLB}$. Then there exists
-
-$$
-w'':\mathrm{LB.Iso}(L'',L.\mathrm{pull}(F'\gg F))
-$$
-
-such that `Tri w w' w''` holds.
-
-The proof constructs $w''$ indexwise. For each index $p=(J,k)$ of `LB.div (L.pull (F'≫F)) L''`, one must produce a unit on
-
-$$
-(L.\mathrm{pull}(F'\gg F)).U_J\cap L''.U_k.
-$$
-
-Using the cover $L'.U_i$ and `exists_chart`, one glues local sections over the opens
-
-$$
-\bigl((L.\mathrm{pull}(F'\gg F)).U_J\cap L''.U_k\bigr)\cap F'^{-1}(L'.U_i).
-$$
-
-On such a local piece the section is the product of the pullback of $w.s(J,i)$ and the restriction of $w'.s(i,k)$. The compatibility of these local sections is proved using `indep_comp` after computing their germs. The gluing is supplied by `glue_unit`. The resulting $w''$ is then checked to satisfy `Tri` by comparing germs and using the same local formula.
-
----
-
-### D22. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.exists_cancel`
-
-Assume $L.\mathrm{IsLB}$. Let
-
-$$
-w:\mathrm{LB.Iso}(L',L.\mathrm{pull}(F)),\quad
-w'':\mathrm{LB.Iso}(L'',L.\mathrm{pull}(F'\gg F)),
-$$
-
-assume `PGen w` and `PGen w''`, and assume $L'.\mathrm{IsLB}$ and $L''.\mathrm{IsLB}$. Then there exists
-
-$$
-w':\mathrm{LB.Iso}(L'',L'.\mathrm{pull}(F'))
-$$
-
-such that `Tri w w' w''` holds.
-
-The proof is dual to the previous one. For each index $p=(I,k)$ of `LB.div (L'.pull F') L''`, one glues local sections over the cover $L.U_j$ of $X$. On the piece
-
-$$
-\bigl((L'.\mathrm{pull}(F')).U_I\cap L''.U_k\bigr)\cap F'^{-1}(F^{-1}(L.U_j))
-$$
-
-the local section is
-
-$$
-\bigl(\text{pullback of }w.s((\lambda *\mapsto j),I(*))\bigr)^{-1}
-\cdot
-\text{restriction of }w''.s((\lambda *\mapsto j),k).
-$$
-
-Compatibility follows from `indep_cancel`. `glue_unit` produces the required unit for each index, and the resulting $w'$ satisfies `Tri`.
-
----
-
-### D23. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.Tri.pgen_comp`
-
-Let `Tri w w' w''`, assume $L'.\mathrm{IsLB}$, `PGen w`, and `PGen w'`. Then `PGen w''`.
-
-Proof. Let $Y,f,y,j,j',k,k'$ satisfy the four membership hypotheses. Using $L'.\mathrm{IsLB}$ and `exists_chart`, choose $i:L'.\iota$ with $F'(f(y))\in L'.U_i$. The relation `Tri` at $(j,i,k)$ and at $(j',i,k')$ expresses $\operatorname{gw}(w'',\dots,j,k)$ and $\operatorname{gw}(w'',\dots,j',k')$ in terms of $\operatorname{gw}(w,\dots,j,i)$, $\operatorname{gw}(w',\dots,i,k)$, and their primed analogues. Apply `PGen w` with $j,j'$ and the same $i$, and `PGen w'` with $i,i$ and $k,k'$. The self-cocycle factor for $L'$ is $1$ by `gm_self`. The resulting identity is exactly the defining relation for `PGen w''`; it is checked by the elementary commutative-group rearrangement
-
-$$
-b\cdot 1^{-1}\cdot p \cdot (1\cdot c^{-1}\cdot q)=b\cdot c^{-1}\cdot(pq).
-$$
-
----
-
-### D24. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.Tri.pgen_cancel`
-
-Let `Tri w w' w''`, assume $L.\mathrm{IsLB}$, `PGen w`, and `PGen w''`. Then `PGen w'`.
-
-Proof. Let $Y,f,y,i,i',k,k'$ satisfy the four membership hypotheses. Using $L.\mathrm{IsLB}$ and `exists_chart`, choose $j:L.\iota$ with $F(F'(f(y)))\in L.U_j$. The relation `Tri` at $(j,i,k)$ gives
-
-$$
-(\operatorname{gw}(w,\dots,j,i))^{-1}\operatorname{gw}(w'',\dots,j,k)
-=
-\operatorname{gw}(w',\dots,i,k),
-$$
-
-and similarly with $i',k'$. Apply `PGen w''` with $j,j$ and $k,k'$, and `PGen w` with $j,j$ and $i,i'$. The self-cocycle factor for $L$ is $1$ by `gm_self`. The remaining identity is exactly `PGen w'`; it follows from the commutative-group rearrangement
-
-$$
-(1\cdot a^{-1}\cdot p)^{-1}(1\cdot d^{-1}\cdot q)=a\cdot d^{-1}\cdot(p^{-1}q).
-$$
-
----
-
-### D25. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.Tri.prod`
-
-Let `Tri w w' w''`. Let $K$ be a finite type, let $\varepsilon:K\to\mathbb Z$, and let
-
-$$
-\varphi:K\to(Y\to X),\quad
-\varphi':K\to(Y'\to X'),\quad
-\varphi'':K\to(Y''\to X''),
-$$
-
-with $h:Y'\to Y$ and $h':Y''\to Y'$. Assume
-
-$$
-\forall k,\quad \varphi''_k\gg F' = h'\gg \varphi'_k.
-$$
-
-Let $Z$ be a scheme, $r:Z\to Y''$, $z:Z$, $p:K\to L.\iota$, $i:K\to L'.\iota$, $q:K\to L''.\iota$. Assume
-
-$$
-\forall k,\ F(F'(\varphi''_k(r(z))))\in L.U_{p(k)},
-$$
-
-$$
-\forall k,\ F'(\varphi''_k(r(z)))\in L'.U_{i(k)},
-$$
-
-$$
-\forall k,\ \varphi''_k(r(z))\in L''.U_{q(k)}.
-$$
-
-Then
-
-$$
-\prod_k \operatorname{gw}(w'',r\gg\varphi''_k,z,p(k),q(k))^{\varepsilon(k)}
-=
-\left(\prod_k \operatorname{gw}(w,(r\gg h')\gg\varphi'_k,z,p(k),i(k))^{\varepsilon(k)}\right)
-\cdot
-\left(\prod_k \operatorname{gw}(w',r\gg\varphi''_k,z,i(k),q(k))^{\varepsilon(k)}\right).
-$$
-
-The proof applies `Tri` pointwise to each factor with $f=r\gg\varphi''_k$, then uses the hypothesis $\varphi''_k\gg F'=h'\gg\varphi'_k$ to identify the first factor with the one involving $(r\gg h')\gg\varphi'_k$. Finally it combines the two products via the product-of-powers rule.
-
----
-
-### D26. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.pt_eq`
-
-Assume $\forall k,\ \varphi''_k\gg F'=h'\gg\varphi'_k$. For every $k:K$ and $y:Y''$,
-
-$$
-\varphi'_k(h'(y))=F'(\varphi''_k(y)).
-$$
-
-The proof rewrites both sides using composition of morphisms on points and the assumed equality of composites.
-
----
-
-### D27. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.Tri.pmaps_comp`
-
-Let `Tri w w' w''`, assume $L'.\mathrm{IsLB}$, and assume
-
-$$
-\forall k,\quad \varphi''_k\gg F'=h'\gg\varphi'_k.
-$$
-
-Suppose
-
-$$
-H:\operatorname{PMaps}(w,\varphi',\varphi,\varepsilon,t',t,h)
-$$
-
+\[
+\mathrm{PM}(w'';\phi'',\phi,\epsilon,t'',t,h\circ h')
+\]
+holds. The proof chooses charts \(U'_i\) covering the relevant points using the local-covering hypothesis for \(L'\), applies the two relative map conditions, and combines them with Theorem 25. The composition \(h\circ h'\) is the one obtained by applying \(h'\) first and then \(h\).
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.Tri.pmaps_cancel -->
+**Theorem 28 (Relative maps cancel).** Let \(\mathrm{Tri}(w,w',w'')\). Assume \(L\) is local-covering and \(F'\circ\phi''_k=\phi'_k\circ h'\) for all \(k\). Suppose
+\[
+\mathrm{PM}(w;\phi',\phi,\epsilon,t',t,h)
+\]
 and
-
-$$
-H':\operatorname{PMaps}(w',\varphi'',\varphi',\varepsilon,t'',t',h').
-$$
-
+\[
+\mathrm{PM}(w'';\phi'',\phi,\epsilon,t'',t,h\circ h').
+\]
 Then
+\[
+\mathrm{PM}(w';\phi'',\phi',\epsilon,t'',t',h')
+\]
+holds. The proof chooses charts \(U_j\) covering the relevant points using the local-covering hypothesis for \(L\), applies the two relative map conditions, and cancels the common factor using Theorem 25.
 
-$$
-\operatorname{PMaps}(w'',\varphi'',\varphi,\varepsilon,t'',t,h'\gg h).
-$$
+Now let \(G\) be a commutative group scheme over a scheme \(S\), with identity section \(e_G:S\to G\). Let \(G^3=G\times_S(G\times_S G)\), and let \(\pi_{G,0},\pi_{G,1},\pi_{G,2}:G^3\to G\) be the three projections. For a subset \(I\subseteq\{0,1,2\}\), let \(\theta_G(I):G^3\to G\) be the product in the group law of \(G\) of the projections \(\pi_{G,k}\) for \(k\in I\), and set \(\varepsilon_\theta(I)=(-1)^{3-|I|}\). The theta chart \(\Theta(G,L)\) is the linear-combination chart \(L[\theta_G,\varepsilon_\theta]\) on \(G^3\).
 
-Proof. Take arbitrary $Z,r,z,p,q$ and the two membership hypotheses. Using $L'.\mathrm{IsLB}$ and `exists_chart`, choose $i(k):L'.\iota$ with $F'(\varphi''_k(r(z)))\in L'.U_{i(k)}$. The equality `pt_eq` transfers the needed membership statements to $(r\gg h')\gg\varphi'_k$. Apply `Tri.prod` to split the product of `gw`'s, then apply $H$ at $(r\gg h')$ with indices $p,i$, and $H'$ at $r$ with indices $i,q$. The resulting right-hand sides multiply associatively to the required expression.
+A rigidified chart datum \(\mathcal L\) on \(G\) consists of a local-covering chart datum \(L_{\mathcal L}\) on \(G\) together with a generator \(\mathrm{rig}_{\mathcal L}\) of the pullback \(e_G^*L_{\mathcal L}\). A cubical structure \(c\) on a rigidified chart datum \(\mathcal L\) consists of a generator \(t_c\) of the theta chart \(\Theta(G,L_{\mathcal L})\) satisfying the standard face, swap-symmetry (in the first two and last two coordinates), and cocycle identities. A cubical morphism \(m:G'\to G\) between commutative group schemes over \(S'\) and \(S\) consists of morphisms \(F_m:G'\to G\), \(F_{3,m}:G'^3\to G^3\), and \(e_m:S'\to S\) satisfying identity-section compatibility \(F_m\circ e_{G'}=e_G\circ e_m\) and partial-sum compatibility \(F_m\circ\theta_{G'}(I)=\theta_G(I)\circ F_{3,m}\) for every \(I\subseteq\{0,1,2\}\).
 
----
+Given a cubical morphism \(m:G'\to G\) and cubical structures \(c'\) on \(\mathcal L'\) (over \(G'\)) and \(c\) on \(\mathcal L\) (over \(G\)), let \(\mathrm{rigPull}_m(\mathcal L)\) denote the generator of \((F_m^*L_{\mathcal L})[e_{G'},1]\) obtained by pulling back \(\mathrm{rig}_{\mathcal L}\) along \(e_m\), and let \(\mathrm{thetaPull}_m(L_{\mathcal L},t_c)\) denote the generator of \((F_m^*L_{\mathcal L})[\theta_{G'},\varepsilon_\theta]\) obtained by pulling back \(t_c\) along \(F_{3,m}\). We say that \(m\) *pulls back \(c\) to \(c'\)* (or is *pull-cubical* for \((c',c)\)) if there exists a relative isomorphism datum \(w:L_{\mathcal L'}\to F_m^*L_{\mathcal L}\) such that \(w\) is a generator, the rigidification condition
+\[
+\mathrm{Maps}\bigl(\operatorname{linCombIso}(w,e_{G'},1),\,\mathrm{rig}_{\mathcal L'},\,\mathrm{rigPull}_m(\mathcal L)\bigr)
+\]
+holds, and the theta condition
+\[
+\mathrm{Maps}\bigl(\operatorname{linCombIso}(w,\theta_{G'},\varepsilon_\theta),\,t_{c'},\,\mathrm{thetaPull}_m(L_{\mathcal L},t_c)\bigr)
+\]
+holds.
 
-### D28. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.Tri.pmaps_cancel`
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.isPullCubical_iff -->
+**Theorem 29 (Characterization of pull-cubical structures).** Let \(S,S'\) be schemes, let \(G\) and \(G'\) be commutative group schemes over \(S\) and \(S'\), and let \(m:G'\to G\) be a cubical morphism. Let \(\mathcal L\) and \(\mathcal L'\) be rigidified chart data on \(G\) and \(G'\) with underlying chart data \(L=L_{\mathcal L}\) and \(L'=L_{\mathcal L'}\), and let \(c,c'\) be cubical structures on them. Then \(m\) pulls back \(c\) to \(c'\) if and only if there exists
+\[
+w:L'\to F_m^*L
+\]
+such that:
+1. \(\mathrm{PG}(w)\) holds;
+2. with singleton index set \(K=\{\ast\}\), the relative map condition
+\[
+\mathrm{PM}(w;\,e_{G'},e_G,1,\mathrm{rig}_{\mathcal L'},\mathrm{rig}_{\mathcal L},e_m)
+\]
+holds;
+3. the relative map condition
+\[
+\mathrm{PM}(w;\,\theta_{G'},\theta_G,\varepsilon_\theta,t_{c'},t_c,F_{3,m})
+\]
+holds.
 
-Let `Tri w w' w''`, assume $L.\mathrm{IsLB}$, and assume
+The proof unfolds the definition of pullback compatibility, which asks for a generating relative isomorphism \(w\) together with the two \(\mathrm{Maps}\) conditions for the rigidification and theta generators. Theorem 14 replaces the generation condition by \(\mathrm{PG}(w)\), and Theorem 16 replaces the two \(\mathrm{Maps}\) conditions by the two relative map conditions; the required chart containments and restriction identities are precisely the defining identities for \(\mathrm{rigPull}_m\) and \(\mathrm{thetaPull}_m\).
 
-$$
-\forall k,\quad \varphi''_k\gg F'=h'\gg\varphi'_k.
-$$
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.pullCubComp -->
+**Theorem 30 (Composition of pull-cubical structures).** Let \(S,S',S''\) be schemes, let \(G,G',G''\) be commutative group schemes over them, and let
+\[
+m:G'\to G,\qquad m':G''\to G',\qquad n:G''\to G
+\]
+be cubical morphisms such that
+\[
+F_n=F_m\circ F_{m'},\qquad
+F_{3,n}=F_{3,m}\circ F_{3,m'},\qquad
+e_n=e_m\circ e_{m'}.
+\]
+Let \(\mathcal L,\mathcal L',\mathcal L''\) be rigidified chart data on \(G,G',G''\), and let \(c,c',c''\) be cubical structures on them. If \(m\) pulls back \(c\) to \(c'\) and \(m'\) pulls back \(c'\) to \(c''\), then \(n\) pulls back \(c\) to \(c''\).
 
-Suppose
+The proof applies Theorem 29 to \(m\) and \(m'\), obtaining relative isomorphisms \(w\) and \(w'\) satisfying the relative generation and map conditions. The rigidified chart data supply the local-covering hypotheses. Theorem 21 produces \(w''\) with \(\mathrm{Tri}(w,w',w'')\). Theorem 23 gives \(\mathrm{PG}(w'')\), and Theorem 27 gives the two required relative map conditions for \(w''\), using identity-section and partial-sum compatibility of \(m'\) together with the factorization of \(n\). Applying Theorem 29 once more gives the conclusion.
 
-$$
-H:\operatorname{PMaps}(w,\varphi',\varphi,\varepsilon,t',t,h)
-$$
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.pullCubCancel -->
+**Theorem 31 (Cancellation of pull-cubical structures).** With the same notation and the same factorization identities
+\[
+F_n=F_m\circ F_{m'},\qquad
+F_{3,n}=F_{3,m}\circ F_{3,m'},\qquad
+e_n=e_m\circ e_{m'},
+\]
+if \(m\) pulls back \(c\) to \(c'\) and \(n\) pulls back \(c\) to \(c''\), then \(m'\) pulls back \(c'\) to \(c''\).
 
-and
-
-$$
-H'':\operatorname{PMaps}(w'',\varphi'',\varphi,\varepsilon,t'',t,h'\gg h).
-$$
-
-Then
-
-$$
-\operatorname{PMaps}(w',\varphi'',\varphi',\varepsilon,t'',t',h').
-$$
-
-Proof. Take arbitrary $Z,r,z,p,q$ and memberships. Using $L.\mathrm{IsLB}$ and `exists_chart`, choose $j(k):L.\iota$ with $F(F'(\varphi''_k(r(z))))\in L.U_{j(k)}$. The equality `pt_eq` transfers the relevant memberships to $(r\gg h')\gg\varphi'_k$. Let $e_1$ be the equality from $H$ at $(r\gg h')$ with indices $j,p$, and $e_2$ the equality from $H''$ at $r$ with indices $j,q$. Rewrite $e_2$ and `Tri.prod` into $e_1$. Both sides acquire the same left factor, which is cancelled, yielding exactly the `PMaps` relation for $w'$.
-
----
-
-### D29. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.isPullCubical_iff`
-
-Let $G$ and $G'$ be commutative group objects over schemes $S$ and $S'$, respectively. Let $m:\mathrm{CubeMap}(G',G)$, let $L$ be a `RigLB` for $G$, let $L'$ be a `RigLB` for $G'$, let $c$ be a `CubicalStr` for $G,L$, and let $c'$ be a `CubicalStr` for $G',L'$. Then
-
-$$
-m.\mathrm{IsPullCubical}(c',c)
-\iff
-\exists w:\mathrm{LB.Iso}(L'.L,L.L.\mathrm{pull}(m.F)),
-$$
-
-such that
-
-$$
-\operatorname{PGen}(w),
-$$
-
-$$
-\operatorname{PMaps}\bigl(w,\ (\lambda *\mapsto eSec(G')),\ (\lambda *\mapsto eSec(G)),\ (\lambda *\mapsto 1),\ L'.rig,\ L.rig,\ m.e\bigr),
-$$
-
-and
-
-$$
-\operatorname{PMaps}\bigl(w,\ thφ(G',x3(G')),\ thφ(G,x3(G)),\ thε,\ c'.t,\ c.t,\ m.F3\bigr).
-$$
-
-Proof. The definition of `CubeMap.IsPullCubical` is an existential over $w$ together with `w.IsGen` and two `LB.Gen.Maps` conditions. Rewrite the existential by `exists_congr`. Replace `w.IsGen` by `PGen w` using `isGen_iff`. For the first `Gen.Maps`, apply `maps_iff` with $K=PUnit$, the constant families $eSec(G')$, $eSec(G)$, exponent $1$, sections $L'.rig$, $L.rig$, and $h=m.e$. The required open inequality is `rigPull_le`, and the section compatibility is by the definition of `rigPull`. For the second `Gen.Maps`, apply `maps_iff` with the families $thφ(G',x3(G'))$, $thφ(G,x3(G))$, exponent $thε$, sections $c'.t$, $c.t$, and $h=m.F3$. The required open inequality is `CubeMap.theta_le`, and the section compatibility is by the definition of `thetaPull`.
-
----
-
-### D30. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.pullCubComp`
-
-The theorem has no explicit parameters. Its conclusion is the proposition
-
-$$
-\mathrm{PullCubCompSt}.
-$$
-
-Concretely, it says the following. For all schemes $S,S',S''$ in `Scheme.{0}`, all commutative group objects $G$ over $S$, $G'$ over $S'$, $G''$ over $S''$, all cube maps
-
-$$
-m:\mathrm{CubeMap}(G',G),\quad
-m':\mathrm{CubeMap}(G'',G'),\quad
-n:\mathrm{CubeMap}(G'',G),
-$$
-
-all rigs
-
-$$
-L:\mathrm{RigLB}(G),\quad
-L':\mathrm{RigLB}(G'),\quad
-L'':\mathrm{RigLB}(G''),
-$$
-
-and all cubical structures
-
-$$
-c:\mathrm{CubicalStr}(G,L),\quad
-c':\mathrm{CubicalStr}(G',L'),\quad
-c'':\mathrm{CubicalStr}(G'',L''),
-$$
-
-if
-
-$$
-n.F=m'.F\gg m.F,\qquad
-n.F3=m'.F3\gg m.F3,\qquad
-n.e=m'.e\gg m.e,
-$$
-
-and if
-
-$$
-m.\mathrm{IsPullCubical}(c',c),\qquad
-m'.\mathrm{IsPullCubical}(c'',c'),
-$$
-
-then
-
-$$
-n.\mathrm{IsPullCubical}(c'',c).
-$$
-
-Proof. Introduce the quantified data and typeclass assumptions. Destructure the cube map $n$ into its fields and substitute the three given equalities into the goal. Rewrite the two pull-cubical hypotheses and the goal using `isPullCubical_iff`. From the first hypothesis obtain $w$ with `PGen w` and the two `PMaps` conditions; from the second obtain $w'$ with `PGen w'` and its two `PMaps` conditions. Apply `exists_comp` to $w,w'$ using the `IsLB` fields of $L'$, $L$, and $L''$. This produces $w''$ and `Tri w w' w''`. Then:
-- `Tri.pgen_comp` gives `PGen w''`.
-- `Tri.pmaps_comp` applied to the unit-section conditions gives the `PMaps` condition for $n.e$; the required composite equality is supplied by $m'.e\_comm$.
-- `Tri.pmaps_comp` applied to the theta-section conditions gives the `PMaps` condition for $n.F3$; the required composite equality is supplied by $m'.psum\_comm$ on each finite subset.
-Finally rewrite back using `isPullCubical_iff`.
-
----
-
-### D31. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.pullCubCancel`
-
-The theorem has no explicit parameters. Its conclusion is the proposition
-
-$$
-\mathrm{PullCubCancelSt}.
-$$
-
-Concretely, it says the following. For all schemes $S,S',S''$ in `Scheme.{0}`, all commutative group objects $G$ over $S$, $G'$ over $S'$, $G''$ over $S''$, all cube maps
-
-$$
-m:\mathrm{CubeMap}(G',G),\quad
-m':\mathrm{CubeMap}(G'',G'),\quad
-n:\mathrm{CubeMap}(G'',G),
-$$
-
-all rigs
-
-$$
-L:\mathrm{RigLB}(G),\quad
-L':\mathrm{RigLB}(G'),\quad
-L'':\mathrm{RigLB}(G''),
-$$
-
-and all cubical structures
-
-$$
-c:\mathrm{CubicalStr}(G,L),\quad
-c':\mathrm{CubicalStr}(G',L'),\quad
-c'':\mathrm{CubicalStr}(G'',L''),
-$$
-
-if
-
-$$
-n.F=m'.F\gg m.F,\qquad
-n.F3=m'.F3\gg m.F3,\qquad
-n.e=m'.e\gg m.e,
-$$
-
-and if
-
-$$
-m.\mathrm{IsPullCubical}(c',c),\qquad
-n.\mathrm{IsPullCubical}(c'',c),
-$$
-
-then
-
-$$
-m'.\mathrm{IsPullCubical}(c'',c').
-$$
-
-Proof. Introduce the quantified data and typeclass assumptions. Destructure $n$ and substitute the three equalities. Rewrite the pull-cubical hypotheses and the goal using `isPullCubical_iff`. From $m.\mathrm{IsPullCubical}(c',c)$ obtain $w$ with `PGen w` and its two `PMaps` conditions; from $n.\mathrm{IsPullCubical}(c'',c)$ obtain $w''$ with `PGen w''` and its two `PMaps` conditions. Apply `exists_cancel` to $w,w''$ using the `IsLB` fields of $L$, $L'$, and $L''$. This produces $w'$ and `Tri w w' w''`. Then:
-- `Tri.pgen_cancel` gives `PGen w'`.
-- `Tri.pmaps_cancel` applied to the unit-section conditions gives the `PMaps` condition for $m'.e$; the required composite equality is supplied by $m'.e\_comm$.
-- `Tri.pmaps_cancel` applied to the theta-section conditions gives the `PMaps` condition for $m'.F3$; the required composite equality is supplied by $m'.psum\_comm$ on each finite subset.
-Finally rewrite back using `isPullCubical_iff`.
+The proof applies Theorem 29 to \(m\) and \(n\), obtaining \(w\) and \(w''\) satisfying the relative generation and map conditions. The rigidified chart data supply the local-covering hypotheses. Theorem 22 produces \(w'\) with \(\mathrm{Tri}(w,w',w'')\). Theorem 24 gives \(\mathrm{PG}(w')\), and Theorem 28 gives the two required relative map conditions for \(w'\), again using the compatibility identities for \(m'\) and the factorization of \(n\). Applying Theorem 29 gives the conclusion.

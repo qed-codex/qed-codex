@@ -1,229 +1,122 @@
 ---
 module: "src/Formalism/WeaklyAdmissibleFiltrations/StatementPC.lean"
-declarations: ["Formalism.WeaklyAdmissibleFiltrations.PotCrysData", "Formalism.WeaklyAdmissibleFiltrations.PotCrysData.resH", "Formalism.WeaklyAdmissibleFiltrations.PotCrysData.Dpcris", "Formalism.WeaklyAdmissibleFiltrations.PotCrysData.IsPotCrys", "Formalism.WeaklyAdmissibleFiltrations.PotCrysData.Iner", "Formalism.WeaklyAdmissibleFiltrations.PotCrysData.Eig", "Formalism.WeaklyAdmissibleFiltrations.PotCrysData.IsFrob", "Formalism.WeaklyAdmissibleFiltrations.FrobStable"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "6d23460999dd203cc9f6fd18a975b4db60f4fc4d262772c1fa1ea064227c863f", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 9, "undecided": 1, "verified": 8, "wrong": 0}
 ---
 
-# Setting
-
-The module is in a `noncomputable section`. It is contained in the namespace `Formalism.WeaklyAdmissibleFiltrations`; the declarations D2–D8 are additionally inside the namespace `Formalism.WeaklyAdmissibleFiltrations.PotCrysData`. The module opens `Module` and `TensorProduct`.
-
-All type parameters appearing below are explicitly types in `Type` (that is, in the lowest universe, not arbitrary universe variables).
-
-The common ambient data are:
-
-- a group $G$;
-- fields $Q_p,K_0,K,K_0',K'$;
-- algebra structures making $K_0$ and $K$ into $Q_p$-algebras, $K$ into a $K_0$-algebra, with scalar tower $Q_p\to K_0\to K$; and similarly $K_0'$ and $K'$ into $Q_p$-algebras, $K'$ into a $K_0'$-algebra, with scalar tower $Q_p\to K_0'\to K'$;
-- commutative rings $B$ and $BdR$;
-- algebra structures on $B$ over $Q_p$, $K_0$, and $K_0'$, with the corresponding scalar towers $Q_p\to K_0\to B$ and $Q_p\to K_0'\to B$;
-- algebra structures on $BdR$ over $Q_p$, $K_0$, $K$, $K_0'$, and $K'$, with scalar towers $Q_p\to K\to BdR$, $K_0\to K\to BdR$, $Q_p\to K_0\to BdR$, $Q_p\to K'\to BdR$, $K_0'\to K'\to BdR$, and $Q_p\to K_0'\to BdR$.
-
-For D2–D4 and D6–D7 one also fixes a field $LL$, an additive commutative group $V$ with an $LL$-module structure and a $Q_p$-module structure, a scalar tower $Q_p\to LL\to V$, and a representation $\rho$ of $G$ on $V$ over $LL$. The notation $V\otimes_{Q_p}B$ denotes the tensor product over $Q_p$. The notation $LL^\times$ denotes the units of $LL$.
-
-For D2–D8 one fixes a `PotCrysData` $PC$, whose parameters are as in D1. In D5 and D8 the unused representation $\rho$ does not occur.
-
-All definitions in the module are noncomputable.
-
----
-
-## D1. `Formalism.WeaklyAdmissibleFiltrations.PotCrysData`
-
-This is a structure. Its explicit parameters, in order, are:
-
-- $G$, a type with a group structure;
-- $Q_p,K_0,K,K_0',K'$, all fields;
-- $B,BdR$, both commutative rings.
-
-The implicit assumptions, in order, are:
-
-- $G$ is a group;
-- $Q_p,K_0,K,K_0',K'$ are fields;
-- $K_0$ and $K$ are $Q_p$-algebras, $K$ is a $K_0$-algebra, and $Q_p\to K_0\to K$ is a scalar tower;
-- $K_0'$ and $K'$ are $Q_p$-algebras, $K'$ is a $K_0'$-algebra, and $Q_p\to K_0'\to K'$ is a scalar tower;
-- $B$ and $BdR$ are commutative rings;
-- $B$ is a $Q_p$-algebra and a $K_0$-algebra, with scalar tower $Q_p\to K_0\to B$;
-- $B$ is also a $K_0'$-algebra, with scalar tower $Q_p\to K_0'\to B$;
-- $BdR$ is a $Q_p$-algebra, a $K_0$-algebra, and a $K$-algebra, with scalar towers $Q_p\to K\to BdR$, $K_0\to K\to BdR$, and $Q_p\to K_0\to BdR$;
-- $BdR$ is also a $K_0'$-algebra and a $K'$-algebra, with scalar towers $Q_p\to K'\to BdR$, $K_0'\to K'\to BdR$, and $Q_p\to K_0'\to BdR$.
-
-The fields, in order, are:
-
-1. $H$: a subgroup of $G$.
-2. `normal`: a proof that $H$ is normal in $G$.
-3. `finiteIndex`: a proof that $H$ has finite index in $G$.
-4. $PD$: a `PeriodData` for $G$ with parameters $Q_p,K_0,K,B,BdR$.
-5. $PD'$: a `PeriodData` for the subgroup $H$ with parameters $Q_p,K_0',K',B,BdR$.
-6. `actB_eq`: for every $h\in H$ and $b\in B$, the action of $PD'$ at $h$ on $b$ equals the action of $PD$ at the image of $h$ in $G$ on $b$.
-7. `actdR_eq`: for every $h\in H$ and $b\in BdR$, the action of $PD'$ at $h$ on $b$ equals the action of $PD$ at the image of $h$ in $G$ on $b$.
-8. `φ_eq`: for every $b\in B$, the $\varphi$-map of $PD'$ and the $\varphi$-map of $PD$ agree at $b$.
-9. `ι_eq`: for every $b\in B$, the embeddings into $BdR$ from $PD'$ and $PD$ agree at $b$.
-10. `Fil_eq`: for every integer $a$, the underlying subset of $BdR$ of the $a$-th filtration submodule of $PD'$ equals that of $PD$.
-11. `p_eq`: the primes $p$ of $PD'$ and $PD$ are equal.
-12. `t_eq`: the elements $t$ of $PD'$ and $PD$ are equal.
-13. `χ_eq`: for every $h\in H$, the character of $PD'$ at $h$ equals the character of $PD$ at the image of $h$ in $G$.
-14. `stableK₀'`: for every $g\in G$ and $c\in K_0'$, there exists $c'\in K_0'$ such that
-    
-
-$$
-PD.\mathrm{actB}(g)\bigl(\operatorname{algebraMap}_{K_0'\to B}(c)\bigr)
-      =
-      \operatorname{algebraMap}_{K_0'\to B}(c').
-$$
-
-    Thus the image of $K_0'$ in $B$ is stable under the $G$-action coming from $PD$.
-
----
-
-## D2. `Formalism.WeaklyAdmissibleFiltrations.PotCrysData.resH`
-
-Fix $PC$ and a representation $\rho$ of $G$ on $V$ over $LL$, with the common assumptions above. The explicit parameters are $PC$ and $\rho$.
-
-The declaration defines a representation of the subgroup $PC.H$ on $V$ over $LL$, obtained by restricting $\rho$ along the inclusion $PC.H\to G$. It is denoted $PC.\mathrm{resH}(\rho)$.
-
----
-
-## D3. `Formalism.WeaklyAdmissibleFiltrations.PotCrysData.Dpcris`
-
-Fix $PC$, $LL$, $V$, and a representation $\rho$ as above. The explicit parameters are $PC$ and $\rho$.
-
-The declaration defines an $LL$-submodule of $V\otimes_{Q_p}B$, namely
-
-$$
-\operatorname{Dcris}\bigl(PC.PD',\; PC.\mathrm{resH}(\rho)\bigr).
-$$
-
-Here `Dcris` is the reference declaration applied to the period datum $PD'$ for the subgroup $H$ and to the restricted representation. The resulting submodule is denoted $PC.\mathrm{Dpcris}(\rho)$.
-
----
-
-## D4. `Formalism.WeaklyAdmissibleFiltrations.PotCrysData.IsPotCrys`
-
-Fix $PC$, $LL$, $V$, and $\rho$. The explicit parameters are $PC$ and $\rho$.
-
-The declaration defines a proposition:
-
-$$
-\mathrm{IsPotCrys}(PC,\rho)
-  :=
-  \operatorname{IsCrys}\bigl(PC.PD',\; PC.\mathrm{resH}(\rho)\bigr).
-$$
-
-Thus it is exactly the reference crystalline condition `IsCrys` for the restricted representation and the period datum $PD'$ attached to $H$.
-
----
-
-## D5. `Formalism.WeaklyAdmissibleFiltrations.PotCrysData.Iner`
-
-This declaration depends only on $PC$; it does not use $LL$, $V$, or $\rho$. It defines a subgroup of $G$.
-
-Its carrier is the set of all $g\in G$ such that for every $c\in K_0'$,
-
-$$
-PC.PD.\mathrm{actB}(g)\bigl(\operatorname{algebraMap}_{K_0'\to B}(c)\bigr)
-  =
-  \operatorname{algebraMap}_{K_0'\to B}(c).
-$$
-
-In other words, $g$ fixes pointwise the image of $K_0'$ in $B$ under the $G$-action coming from $PC.PD$. This is the subgroup denoted $PC.\mathrm{Iner}$.
-
-The subgroup axioms are verified as follows. The identity element fixes everything. If $a$ and $b$ lie in the carrier, then for every $c$, the multiplicativity of the action gives
-
-$$
-\mathrm{actB}(ab)(c)=\mathrm{actB}(a)(\mathrm{actB}(b)(c)),
-$$
-
-and the defining equalities for $b$ and then $a$ show that $ab$ lies in the carrier. If $a$ lies in the carrier, then for every $c$, applying the defining equality for $a$ and using that the action is by algebra automorphisms shows that $a^{-1}$ also fixes $c$. Thus the carrier is closed under the group operations.
-
----
-
-## D6. `Formalism.WeaklyAdmissibleFiltrations.PotCrysData.Eig`
-
-Fix $PC$, a representation $\rho$, a subgroup $I$ of $G$, and a multiplicative character
-
-$$
-a\colon I\to LL^\times.
-$$
-
-The explicit parameters are $PC$, $\rho$, $I$, and $a$, in that order.
-
-The declaration defines an $LL$-submodule of $V\otimes_{Q_p}B$:
-
-$$
-PC.\mathrm{Dpcris}(\rho)
-  \cap
-  \bigcap_{g\in I}
-  \ker\!\left(
-    \mathrm{actVB}(PC.PD,\rho,g)
-    -
-    a(g)\cdot \mathrm{id}
-  \right).
-$$
-
-Here $\mathrm{actVB}(PC.PD,\rho,g)$ is the reference action of $g$ on $V\otimes_{Q_p}B$, and $a(g)\in LL^\times$ is regarded as an element of $LL$. Thus the submodule consists of elements of $PC.\mathrm{Dpcris}(\rho)$ on which every $g\in I$ acts by the scalar $a(g)$. It is denoted $PC.\mathrm{Eig}(\rho,I,a)$.
-
----
-
-## D7. `Formalism.WeaklyAdmissibleFiltrations.PotCrysData.InertiaThrough`
-
-Fix $PC$, $\rho$, and a finite set
-
-$$
-\mathrm{Sig}
-$$
-
-of multiplicative characters $PC.\mathrm{Iner}\to LL^\times$. The explicit parameters are $PC$, $\rho$, and $\mathrm{Sig}$, in that order.
-
-The declaration defines a proposition, which is the conjunction of three conditions:
-
-1. For every $a\in \mathrm{Sig}$ and every $g\in PC.\mathrm{Iner}$, if the image of $g$ in $G$ lies in $PC.H$, then $a(g)=1$ in $LL^\times$. Thus every character in $\mathrm{Sig}$ is trivial on $PC.\mathrm{Iner}\cap PC.H$.
-
-2. For every $a\in \mathrm{Sig}$, the order of $a$, regarded as an element of the pointwise monoid of monoid homomorphisms $PC.\mathrm{Iner}\to LL^\times$, is coprime to $PC.PD.p$.
-
-3. The submodule $PC.\mathrm{Dpcris}(\rho)$ equals the supremum of the eigenspaces $PC.\mathrm{Eig}(\rho,PC.\mathrm{Iner},a)$ over all $a\in \mathrm{Sig}$:
-   
-
-$$
-PC.\mathrm{Dpcris}(\rho)
-     =
-     \bigvee_{a\in \mathrm{Sig}}
-     PC.\mathrm{Eig}(\rho,PC.\mathrm{Iner},a).
-$$
-
----
-
-## D8. `Formalism.WeaklyAdmissibleFiltrations.PotCrysData.IsFrob`
-
-This declaration depends only on $PC$ and on an explicit element $F\in G$. It does not use $LL$, $V$, or $\rho$.
-
-It defines a proposition: for every $c\in K_0'$,
-
-$$
-PC.PD.\mathrm{actB}(F)\bigl(\operatorname{algebraMap}_{K_0'\to B}(c)\bigr)
-  =
-  \operatorname{algebraMap}_{K_0'\to B}\bigl(PC.PD'.\sigma(c)\bigr).
-$$
-
-Here $PC.PD'.\sigma$ is the field automorphism of $K_0'$ coming from the period datum $PD'$. There is no additional hypothesis that $F$ lies in $H$ or normalizes $H$.
-
----
-
-## D9. `Formalism.WeaklyAdmissibleFiltrations.FrobStable`
-
-Let $G$ be a group, let $LL$ be a field, let $I$ be a subgroup of $G$, let $F\in G$, and let $\mathrm{Sig}$ be a finite set of multiplicative characters $I\to LL^\times$. The explicit parameters are $I$, $F$, and $\mathrm{Sig}$, in that order.
-
-The declaration defines a proposition: for every $a\in \mathrm{Sig}$, there exists $b\in \mathrm{Sig}$ such that for all $g,h\in I$,
-
-$$
-(h:G)=F^{-1}gF
-  \quad\Longrightarrow\quad
-  b(g)=a(h).
-$$
-
-Equivalently, whenever an element $h\in I$ is obtained from $g\in I$ by conjugation by $F^{-1}$ on the left and $F$ on the right, the value of $b$ at $g$ equals the value of $a$ at $h$. There is no assumption that conjugation by $F$ preserves $I$; the condition only applies to those pairs $(g,h)$ for which the displayed equality holds in $G$.
+# Mathematical Exposition
+
+This module is definitions-only: it introduces potentially crystalline data, restricted representations, potential crystalline submodules, the potential crystallinity condition, the inertia subgroup, eigencomponents, an inertia decomposition condition, a Frobenius condition at a group element, and Frobenius stability of a finite character set. It contains no theorem statements or proofs; the conditions below are propositions, not established results.
+
+Fix a base field \(F_0\), fields \(K_0,K,K_0',K'\), and commutative rings \(B,B_{\mathrm{dR}}\). The coefficient system carries the following algebra and scalar-tower structures: \(K_0\) and \(K\) are \(F_0\)-algebras with \(K\) a \(K_0\)-algebra and the scalar tower \(F_0\to K_0\to K\); similarly \(K'\) is a \(K_0'\)-algebra over \(F_0\) with tower \(F_0\to K_0'\to K'\). The ring \(B\) is a \(K_0\)-algebra and a \(K_0'\)-algebra over \(F_0\), with the scalar towers \(F_0\to K_0\to B\) and \(F_0\to K_0'\to B\). The ring \(B_{\mathrm{dR}}\) is a \(K_0\)-algebra, a \(K\)-algebra, a \(K_0'\)-algebra, and a \(K'\)-algebra over \(F_0\), with the scalar towers \(F_0\to K_0\to K\to B_{\mathrm{dR}}\) and \(F_0\to K_0'\to K'\to B_{\mathrm{dR}}\). Here \(\mathrm{alg}_{A\to R}\) denotes the algebra structure map \(A\to R\).
+
+We use the imported notion of a period datum over a group \(\Gamma\). Such a datum \(P\) consists of a prime \(p\), finite-dimensionality of \(K_0\) and \(K\) over \(F_0\), a bijective \(F_0\)-algebra endomorphism \(\sigma\) of \(K_0\), an action \(\alpha\) of \(\Gamma\) by \(K_0\)-algebra automorphisms of \(B\) whose fixed elements are exactly the image of \(K_0\), an injective \(F_0\)-algebra endomorphism \(\Phi\) of \(B\) commuting with \(\alpha\) and satisfying \(\Phi(\mathrm{alg}_{K_0\to B}(c))=\mathrm{alg}_{K_0\to B}(\sigma(c))\), an action \(\delta\) of \(\Gamma\) by \(K\)-algebra automorphisms of \(B_{\mathrm{dR}}\) whose fixed elements are exactly the image of \(K\), an injective \(K_0\)-algebra map \(\iota:B\to B_{\mathrm{dR}}\) satisfying \(\iota(\alpha_g(b))=\delta_g(\iota(b))\), a decreasing exhaustive separated multiplicative \(\mathbb Z\)-filtration \(\mathrm{Fil}\) of \(B_{\mathrm{dR}}\) by \(K\)-submodules with \(1\in\mathrm{Fil}(0)\) and stable under \(\delta\), a character \(\chi:\Gamma\to F_0^\times\), and a unit \(t\in B\) such that \(\alpha_g(t)=\chi(g)t\), \(\Phi(t)=pt\), \(\iota(t)\in\mathrm{Fil}(1)\setminus\mathrm{Fil}(2)\), and whenever \(b\in B\) is fixed by \(\Phi\) and \(\iota(b)\in\mathrm{Fil}(0)\), then \(b\) lies in the image of \(F_0\). For a second period datum \(P'\), we write its corresponding objects as \(p',\sigma',\alpha',\Phi',\delta',\iota',\mathrm{Fil}',\chi',t'\).
+
+Let \(P\) be a period datum over a group \(\Gamma\), with coefficient fields \(K_0,K\). Let \(L\) be an \(F_0\)-algebra, let \(V\) be an \(L\)-vector space that is also an \(F_0\)-module such that \(F_0\to L\to V\) is a scalar tower, and let \(\rho\) be an \(L\)-linear representation of \(\Gamma\) on \(V\). For \(g\in\Gamma\), let \(\mathrm{act}^{P}_{V,B}(g)\) be the \(L\)-linear endomorphism of \(V\otimes_{F_0}B\) induced by applying \(\rho(g)\) to the first tensor factor and the action \(\alpha_g\) of \(P\) on \(B\) to the second factor. Define
+\[
+D_{\mathrm{cris}}(P,\rho)=\bigcap_{g\in\Gamma}\ker\bigl(\mathrm{act}^{P}_{V,B}(g)-\operatorname{id}\bigr).
+\]
+The crystallinity condition \(\mathrm{IsCrys}(P,\rho)\) is the equality
+\[
+\dim_L D_{\mathrm{cris}}(P,\rho)=[K_0:F_0]\dim_L V,
+\]
+where \(K_0\) is the first coefficient field of \(P\).
+
+<!-- lean: Formalism.WeaklyAdmissibleFiltrations.PotCrysData -->
+**Definition 1 (Potentially crystalline datum).** Let \(G\) be a group. A potentially crystalline datum \(\mathcal P\) for \(G\) consists of a normal finite-index subgroup \(H\le G\), a period datum \(P\) over \(G\) with coefficient fields \(K_0,K\), a period datum \(P'\) over \(H\) with coefficient fields \(K_0',K'\), and the following compatibilities. For \(h\in H\) and \(b\in B\), the actions on \(B\) agree:
+\[
+\alpha'_h(b)=\alpha_h(b).
+\]
+For \(h\in H\) and \(b\in B_{\mathrm{dR}}\), the actions on \(B_{\mathrm{dR}}\) agree:
+\[
+\delta'_h(b)=\delta_h(b).
+\]
+The endomorphisms \(\Phi'\) and \(\Phi\) agree as maps \(B\to B\), the maps \(\iota'\) and \(\iota\) agree as maps \(B\to B_{\mathrm{dR}}\), the filtrations satisfy \(\mathrm{Fil}'(a)=\mathrm{Fil}(a)\) for every integer \(a\), the primes satisfy \(p'=p\), the chosen units satisfy \(t'=t\), and the characters satisfy \(\chi'_h=\chi_h\) for every \(h\in H\). Finally, the action of \(G\) on \(B\) preserves the image of \(K_0'\): for every \(g\in G\) and \(c\in K_0'\), there exists \(c'\in K_0'\) such that
+\[
+\alpha_g(\mathrm{alg}_{K_0'\to B}(c))=\mathrm{alg}_{K_0'\to B}(c').
+\]
+
+<!-- lean: Formalism.WeaklyAdmissibleFiltrations.PotCrysData.resH -->
+**Definition 2 (Restricted representation).** Let \(\mathcal P\) be a potentially crystalline datum for \(G\), let \(L\) be a field, let \(V\) be an \(L\)-vector space, and let \(\rho\) be an \(L\)-linear representation of \(G\) on \(V\). The restricted representation \(\rho_H\) of \(H\) on \(V\) is the composition \(\rho\circ\iota_H\), where \(\iota_H:H\to G\) is the inclusion map. It is an \(L\)-linear representation of \(H\) on \(V\).
+
+<!-- lean: Formalism.WeaklyAdmissibleFiltrations.PotCrysData.Dpcris -->
+**Definition 3 (Potential crystalline submodule).** With \(\mathcal P\) and \(\rho\) as in Definition 2, assume additionally that \(L\) is an \(F_0\)-algebra, that \(V\) is an \(F_0\)-module, and that the \(F_0\)-module structure on \(V\) is compatible with the \(L\)-module structure, so that \(F_0\to L\to V\) is a scalar tower. Define
+\[
+D_{\mathrm{pcris}}(\mathcal P,\rho)=D_{\mathrm{cris}}(P',\rho_H).
+\]
+Explicitly,
+\[
+D_{\mathrm{pcris}}(\mathcal P,\rho)
+=
+\bigcap_{h\in H}\ker\bigl(\mathrm{act}^{P'}_{V,B}(h)-\operatorname{id}\bigr),
+\]
+where the action on the second tensor factor is the action of \(P'\) on \(B\) and the action on the first factor is \(\rho_H(h)=\rho(h)\). This is an \(L\)-submodule of \(V\otimes_{F_0}B\).
+
+<!-- lean: Formalism.WeaklyAdmissibleFiltrations.PotCrysData.IsPotCrys -->
+**Definition 4 (Potential crystallinity condition).** With \(\mathcal P,L,V,\rho\) satisfying the additional assumptions of Definition 3, the condition \(\mathrm{IsPotCrys}(\mathcal P,\rho)\) is the crystallinity condition for the period datum \(P'\) and the restricted representation \(\rho_H\):
+\[
+\mathrm{IsPotCrys}(\mathcal P,\rho)
+\quad\text{is the statement}\quad
+\dim_L D_{\mathrm{pcris}}(\mathcal P,\rho)
+=
+[K_0':F_0]\dim_L V.
+\]
+This is a proposition, not a proved theorem.
+
+<!-- lean: Formalism.WeaklyAdmissibleFiltrations.PotCrysData.Iner -->
+**Definition 5 (Inertia subgroup of the coefficient action).** For a potentially crystalline datum \(\mathcal P\), define
+\[
+I_{\mathrm{ner}}(\mathcal P)
+=
+\{\,g\in G:\alpha_g(\mathrm{alg}_{K_0'\to B}(c))=\mathrm{alg}_{K_0'\to B}(c)
+\text{ for every }c\in K_0'\,\}.
+\]
+Here \(\alpha\) is the action of \(P\) on \(B\). This is a subgroup of \(G\).
+
+<!-- lean: Formalism.WeaklyAdmissibleFiltrations.PotCrysData.Eig -->
+**Definition 6 (Eigencomponent for a character).** Let \(\mathcal P,L,V,\rho\) satisfy the additional assumptions of Definition 3, let \(I\le G\) be a subgroup, and let \(a:I\to L^\times\) be a character. Define
+\[
+\mathrm{Eig}_{\mathcal P,\rho}(I,a)
+=
+D_{\mathrm{pcris}}(\mathcal P,\rho)
+\cap
+\bigcap_{g\in I}
+\ker\bigl(\mathrm{act}^{P}_{V,B}(g)-a(g)\operatorname{id}\bigr),
+\]
+where \(a(g)\) is viewed as an \(L\)-scalar. This is an \(L\)-submodule of \(V\otimes_{F_0}B\).
+
+<!-- lean: Formalism.WeaklyAdmissibleFiltrations.PotCrysData.InertiaThrough -->
+**Definition 7 (Inertia decomposition through a finite character set).** Let \(\mathcal P,L,V,\rho\) satisfy the additional assumptions of Definition 3, and let \(\Sigma\) be a finite set of characters \(I_{\mathrm{ner}}(\mathcal P)\to L^\times\). The condition \(\mathrm{InertiaThrough}(\mathcal P,\rho,\Sigma)\) holds if:
+
+1. for every \(a\in\Sigma\), the restriction of \(a\) to \(I_{\mathrm{ner}}(\mathcal P)\cap H\) is trivial;
+2. for every \(a\in\Sigma\), the order of \(a\) is coprime to the prime \(p\) of \(P\);
+3. the potential crystalline submodule decomposes as the sum of the corresponding eigencomponents:
+\[
+D_{\mathrm{pcris}}(\mathcal P,\rho)
+=
+\sum_{a\in\Sigma}\mathrm{Eig}_{\mathcal P,\rho}\bigl(I_{\mathrm{ner}}(\mathcal P),a\bigr).
+\]
+This is a proposition.
+
+<!-- lean: Formalism.WeaklyAdmissibleFiltrations.PotCrysData.IsFrob -->
+**Definition 8 (Frobenius condition at a group element).** Let \(\mathcal P\) be a potentially crystalline datum and let \(F\in G\). The condition \(\mathrm{IsFrob}(\mathcal P,F)\) holds if for every \(c\in K_0'\),
+\[
+\alpha_F(\mathrm{alg}_{K_0'\to B}(c))
+=
+\mathrm{alg}_{K_0'\to B}(\sigma'(c)),
+\]
+where \(\alpha\) is the action of \(P\) on \(B\), and \(\sigma'\) is the bijective \(F_0\)-algebra endomorphism of \(K_0'\) that is part of the period datum \(P'\). This is a proposition.
+
+<!-- lean: Formalism.WeaklyAdmissibleFiltrations.FrobStable -->
+**Definition 9 (Frobenius stability of a finite character set).** Let \(G\) be a group, let \(L\) be a field, let \(I\le G\) be a subgroup, let \(F\in G\), and let \(\Sigma\) be a finite set of characters \(I\to L^\times\). The set \(\Sigma\) is Frobenius stable if for every \(a\in\Sigma\) there exists \(b\in\Sigma\) such that for all \(g,h\in I\),
+\[
+h=F^{-1}gF
+\quad\Longrightarrow\quad
+b(g)=a(h).
+\]
+This is a proposition.

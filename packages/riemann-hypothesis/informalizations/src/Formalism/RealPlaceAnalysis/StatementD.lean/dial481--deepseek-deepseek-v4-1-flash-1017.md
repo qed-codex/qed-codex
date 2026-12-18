@@ -1,125 +1,82 @@
 ---
 module: "src/Formalism/RealPlaceAnalysis/StatementD.lean"
-declarations: ["Formalism.REAL.rhoS", "Formalism.REAL.OperatorMatrixNormSqBound"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "40ab7db2e0ecbcc9085d2a703063aad53b85426abc2eb3fe5b352b06a6719c81", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 3, "undecided": 1, "verified": 2, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-All declarations are in the namespace `Formalism.REAL`. The module opens `Finset` and is a `noncomputable section`; consequently all three definitions below are noncomputable. There are no ambient section variables. Finite sums are over the finite type $\mathrm{Fin}(n)$, whose elements are ordered by their natural values. Norms are the normed-group norms, and in D2 the type $H$ is required to lie in `Type` (the small universe), not in an arbitrary universe. The expression $H\to_L[\mathbb C]H$ denotes continuous complex-linear endomorphisms of $H$, equipped with the operator norm.
+## Overview
 
-## D1. `Formalism.REAL.rhoS`
+The module defines a shift vector $\rho_n$ on the index set $\{0,\ldots,n-1\}$ and states two universal inequalities. The first is an operator-matrix norm-square bound: it controls a parameter $p$ by the dimension, an ellipticity constant $A$, a scale $t$, and a family of continuous linear operators acting on a complex inner product space. The second is a dominance-order inequality: if an antitone real vector $\lambda$ exceeds an antitone real vector $\mu$ by a nonnegative combination of positive-root vectors $e_a-e_b$ with $a<b$, then after shifting both vectors by $\rho_n$, the squared Euclidean norm of $\mu+\rho_n$ is at most that of $\lambda+\rho_n$. The module states these two propositions but does not prove them.
 
-This defines, for each explicit natural number parameter $n$, a real-valued function on $\mathrm{Fin}(n)$. For $a\in \mathrm{Fin}(n)$,
+## The shift vector
 
-$$
-\rho_S(n)(a)=\frac{n-1}{2}-a,
-$$
+For a natural number $n$, write $[n]=\{0,1,\ldots,n-1\}$.
 
-where $n$ and $a$ are regarded as real numbers (with $a$ first regarded as its underlying natural number). There are no hypotheses. For $n=0$, this is the empty function.
+<!-- lean: Formalism.REAL.rhoS -->
+**Definition 1 (The shift vector).** The vector $\rho_n\in\mathbb R^{[n]}$ is defined by
+\[
+\rho_n(i)=\frac{n-1}{2}-i \qquad (i\in[n]).
+\]
+Equivalently, its entries are $\frac{n-1}{2},\frac{n-3}{2},\ldots,-\frac{n-1}{2}$.
 
-## D2. `Formalism.REAL.OperatorMatrixNormSqBound`
+## Operator matrix norm-square bound
 
-This defines a proposition. It is the following universal statement.
+Let $H$ be a complex inner product space, with norm induced by the inner product. For a natural number $m$, let $[m]=\{0,\ldots,m-1\}$. Let $A,p,t$ be real numbers, let $w\in H$, let $x=(x_j)_{j\in[m]}$ and $z=(z_i)_{i\in[m]}$ be families of vectors in $H$, and let $R_{ij}:H\to H$ be continuous complex-linear operators for $i,j\in[m]$. The operator norm of $R_{ij}$ is denoted $\lVert R_{ij}\rVert$.
 
-For every type $H$ in `Type`, with a normed additive commutative group structure and a complex inner-product-space structure over $\mathbb C$, and for every natural number $n$, real numbers $A,p,t$, vector $W'\in H$, functions $x,z:\mathrm{Fin}(n)\to H$, and family
-
-$$
-R:\mathrm{Fin}(n)\to \mathrm{Fin}(n)\to \mathcal L_{\mathbb C}(H,H)
-$$
-
-of continuous complex-linear endomorphisms of $H$, if the following hypotheses hold, in order:
-
-1. $0<A$;
-2. $0\le p$;
-3. $0\le t$;
-4. $p\le \|W'\|$, where the norm is the norm on $H$;
-5. for every $a\in \mathrm{Fin}(n)$,
-   
-
-$$
-z_a=\sum_{b\in \mathrm{Fin}(n)} R_{ab}(x_b);
-$$
-
-6. for every $a,b\in \mathrm{Fin}(n)$,
-   
-
-$$
-\|R_{ab}\|\le 2n,
-$$
-
-   where the norm is the operator norm;
-7. 
-
-$$
-\frac{A}{2}\|W'\|^2\le \sum_{a\in \mathrm{Fin}(n)}\|z_a\|^2;
-$$
-
-8. 
-
-$$
-\sum_{b\in \mathrm{Fin}(n)}\|x_b\|^2\le t p,
-$$
-
+<!-- lean: Formalism.REAL.OperatorMatrixNormSqBound -->
+**Definition 2 (Operator matrix norm-square bound proposition).** The proposition is the following universal assertion: whenever
+\[
+0<A,\qquad 0\le p,\qquad 0\le t,\qquad p\le \lVert w\rVert,
+\]
+whenever
+\[
+z_i=\sum_{j\in[m]} R_{ij}(x_j)\qquad (i\in[m]),
+\]
+whenever
+\[
+\lVert R_{ij}\rVert\le 2m \qquad (i,j\in[m]),
+\]
+and whenever
+\[
+\frac A2\,\lVert w\rVert^2\le \sum_{i\in[m]}\lVert z_i\rVert^2,
+\qquad
+\sum_{j\in[m]}\lVert x_j\rVert^2\le t p,
+\]
 then
+\[
+p\le \frac{8m^4 t}{A}.
+\]
+This proposition is stated, not proved, in the module.
 
-$$
-p\le \frac{8n^4 t}{A}.
-$$
+## Dominance-order norm inequality
 
-There are no external parameters to this definition; all variables above are quantified inside the proposition. The two structures on $H$ are typeclass assumptions, while $H,n,A,p,t,W',x,z,R$ are explicitly quantified. No proof is involved; this is a definition of a proposition.
+For a natural number $n$, let $e_i\in\mathbb R^{[n]}$ denote the standard basis vector with a $1$ in position $i$ and $0$ elsewhere. For $a,b\in[n]$, write
+\[
+r_{a,b}=e_a-e_b.
+\]
+A vector $v\in\mathbb R^{[n]}$ is antitone if $a\le b$ implies $v_b\le v_a$. For $v\in\mathbb R^{[n]}$, its squared Euclidean norm is
+\[
+\sum_{i\in[n]} v_i^2.
+\]
 
-## D3. `Formalism.REAL.DomCas`
-
-This defines a proposition. It is the following universal statement.
-
-For every natural number $n$, every pair of functions
-
-$$
-\ell,\mu:\mathrm{Fin}(n)\to\mathbb R,
-$$
-
-and every real-valued matrix
-
-$$
-c:\mathrm{Fin}(n)\to\mathrm{Fin}(n)\to\mathbb R,
-$$
-
-if the following hypotheses hold, in order:
-
-1. $\ell$ is antitone, meaning that if $a\le b$ in $\mathrm{Fin}(n)$, then $\ell(b)\le \ell(a)$;
-2. $\mu$ is antitone, meaning that if $a\le b$ in $\mathrm{Fin}(n)$, then $\mu(b)\le \mu(a)$;
-3. $0\le c_{ab}$ for all $a,b\in\mathrm{Fin}(n)$;
-4. as functions $\mathrm{Fin}(n)\to\mathbb R$,
-   
-
-$$
-\ell-\mu
-   =
-   \sum_{a\in\mathrm{Fin}(n)}
-   \sum_{b\in\mathrm{Fin}(n)}
-   \begin{cases}
-   c_{ab}\cdot \mathrm{root}(a,b), & a<b,\\
-   0, & \text{otherwise},
-   \end{cases}
-$$
-
-   where subtraction and scalar multiplication are pointwise, $a<b$ is the strict order on $\mathrm{Fin}(n)$, and `root` is `Formalism.REAL.root`;
-
+<!-- lean: Formalism.REAL.DomCas -->
+**Definition 3 (Dominance-order norm inequality proposition).** The proposition is the following universal assertion: for every natural number $n$, every antitone vectors $\lambda,\mu\in\mathbb R^{[n]}$, and every real $n\times n$ matrix $c=(c_{ab})$ with $c_{ab}\ge0$ for all $a,b\in[n]$, if
+\[
+\lambda-\mu
+=
+\sum_{\substack{a,b\in[n]\\ a<b}} c_{ab}\,(e_a-e_b),
+\]
 then
-
-$$
-\mathrm{nsq}\bigl(\mu+\rho_S(n)\bigr)
+\[
+\sum_{i\in[n]}\bigl(\mu_i+\rho_n(i)\bigr)^2
 \le
-\mathrm{nsq}\bigl(\ell+\rho_S(n)\bigr),
-$$
-
-where `nsq` is `Formalism.REAL.nsq`, $\rho_S(n)$ is the function from D1, and addition is pointwise.
-
-There are no external parameters to this definition; all variables above are quantified inside the proposition. No proof is involved; this is a definition of a proposition.
+\sum_{i\in[n]}\bigl(\lambda_i+\rho_n(i)\bigr)^2.
+\]
+Thus, when $\lambda-\mu$ is a nonnegative combination of the positive-root vectors $e_a-e_b$ with $a<b$, shifting both antitone vectors by $\rho_n$ makes the squared Euclidean norm of $\mu+\rho_n$ no larger than that of $\lambda+\rho_n$. This proposition is also stated, not proved, in the module.

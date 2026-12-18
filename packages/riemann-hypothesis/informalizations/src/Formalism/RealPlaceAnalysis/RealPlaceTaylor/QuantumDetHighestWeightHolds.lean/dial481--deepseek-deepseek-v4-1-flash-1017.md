@@ -1,228 +1,199 @@
 ---
 module: "src/Formalism/RealPlaceAnalysis/RealPlaceTaylor/QuantumDetHighestWeightHolds.lean"
-declarations: ["Formalism.REAL.shiftedGenerator_eq_smul_add", "Formalism.REAL.rttRelation", "Formalism.REAL.quantumMinorRowSkew_holds", "Formalism.REAL.prod_ofFn_apply_eq_zero", "Formalism.REAL.quantumDetHighestWeight_holds"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "f8bf0d16812bcdef087b46cff035735eaf8204fb8f9566be4a324b1d458bd79d", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 6, "undecided": 1, "verified": 5, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-All declarations are in the namespace `Formalism.REAL`. The module opens `Finset` and is written inside a `noncomputable section`. It introduces no new definitions, structures, classes, or instances; the module consists only of the six theorems listed below. All referenced notions such as `Tm`, `GlRel`, `RTT`, `qminor`, `qdet`, `QSkewRow`, `IsHW`, and `QDetHW` have the meanings given in the reference material.
+The central objects are shifted matrix generators built from a matrix over a complex algebra, together with a quadratic “global” commutation relation among the matrix entries. The module proves the basic identity expressing a shifted generator as the original entry plus a scalar diagonal term, derives the RTT commutation relation for these shifted generators, proves row skew-symmetry of quantum minors under permutation of row labels, and establishes the highest-weight action of the quantum determinant. Two elementary lemmas on products of endomorphisms acting on a common eigenvector are used to isolate the identity permutation in the determinant sum.
 
-Universe restrictions in the statements are as follows. In D1 the ring $A$ may lie in an arbitrary universe. In D2 and D3 the quantified ring $A$ is required to lie in `Type` (that is, `Type 0`), because this is how `RTT` and `QSkewRow` are defined. In D4 and D5 the vector space $V$ may lie in an arbitrary universe. In D6 the vector space $V$ is required to lie in `Type` (`Type 0`), because this is how `QDetHW` is defined.
-
----
-
-## D1. `Formalism.REAL.shiftedGenerator_eq_smul_add`
-
-Let $A$ be a type in an arbitrary universe with a ring structure and an algebra structure over $\mathbb C$. Let $n$ be a natural number, let
-
+Let \(\mathbb C\) be the complex numbers. Let \(R\) be a unital ring equipped with a \(\mathbb C\)-algebra structure, so that complex scalars act centrally. For an \(n\times n\) matrix \(M=(M_{pq})_{p,q=0}^{n-1}\) with entries in \(R\), define the shifted generator by
 $$
-E : \operatorname{Fin} n \to \operatorname{Fin} n \to A
-$$
-
-be an $n \times n$ matrix over $A$, let $r \in \mathbb C$, and let $p,q \in \operatorname{Fin} n$. Then
-
-$$
-\operatorname{Tm}(E,r,p,q)
+T(M,r)_{pq}
 =
-\bigl(\text{if }p=q\text{ then }r\text{ else }0\bigr)\bullet 1_A + E_{p,q},
+\begin{cases}
+r\,1_R+M_{pq}, & p=q,\\
+M_{pq}, & p\neq q,
+\end{cases}
 $$
-
-where $\bullet$ is the scalar action of $\mathbb C$ on $A$ induced by the algebra structure, and $1_A$ is the unit of $A$.
-
-Proof: unfold the definition of `Tm` and split into the two cases $p=q$ and $p\ne q$. In the equal case, the complex scalar $r$ is converted from the algebra map into scalar multiplication of $1_A$; in the unequal case both diagonal terms are zero. This uses the identity `Algebra.algebraMap_eq_smul_one`.
-
----
-
-## D2. `Formalism.REAL.rttRelation`
-
-The theorem has no explicit parameters; its conclusion is the closed proposition `Formalism.REAL.RTT`. Equivalently, for every type $A$ in `Type` with a ring structure and a $\mathbb C$-algebra structure, every $n$, every matrix
-
+or equivalently
 $$
-E : \operatorname{Fin} n \to \operatorname{Fin} n \to A
+T(M,r)_{pq}=M_{pq}+r\delta_{pq}1_R,
 $$
-
-satisfying `GlRel E`, every $x,y \in \mathbb C$, and every $a,b,c,d \in \operatorname{Fin} n$, one has
-
+where \(\delta_{pq}\) is the Kronecker delta. We say that \(M\) satisfies the global relation if, for all indices \(a,b,c,d\),
 $$
-(x-y)_A\Bigl(T_x(a,b)T_y(c,d)-T_y(c,d)T_x(a,b)\Bigr)
+M_{ab}M_{cd}-M_{cd}M_{ab}
 =
-T_x(c,b)T_y(a,d)-T_y(c,b)T_x(a,d),
+\delta_{bc}M_{ad}-\delta_{da}M_{cb}.
 $$
 
-where $(x-y)_A$ denotes the image of $x-y$ under the algebra map $\mathbb C \to A$, and
-
+<!-- lean: Formalism.REAL.shiftedGenerator_eq_smul_add -->
+**Theorem 1 (Shifted generator as scalar diagonal plus matrix).**  
+Let \(R\) be a unital ring with a \(\mathbb C\)-algebra structure, let \(M\) be an \(n\times n\) matrix over \(R\), let \(r\in\mathbb C\), and let \(p,q\) be indices. Then
 $$
-T_x(a,b):=\operatorname{Tm}(E,x,a,b).
-$$
-
-Proof: assume the data and the relation `GlRel E`. From the defining relation for `GlRel`, rewrite the commutator of $E_{a,b}$ and $E_{c,d}$ into the oriented form
-
-$$
-E_{a,b}E_{c,d}
+T(M,r)_{pq}
 =
-E_{c,d}E_{a,b}
-+
-\bigl(\text{if }c=b\text{ then }E_{a,d}\text{ else }0\bigr)
--
-\bigl(\text{if }a=d\text{ then }E_{c,b}\text{ else }0\bigr).
+(\text{if }p=q\text{ then }r\text{ else }0)\,1_R+M_{pq}.
 $$
 
-Then use D1 to replace every shifted generator `Tm` by its scalar diagonal part plus the corresponding $E$-entry. Expand all sums and products, substitute the oriented relation above, split the finite equality cases among the indices $a,b,c,d$, and simplify the resulting algebra expressions using the $\mathbb C$-module structure.
+Indeed, this is exactly the definition of \(T\), using that the algebra structure identifies the complex scalar \(r\) with the central element \(r1_R\).
 
----
-
-## D3. `Formalism.REAL.quantumMinorRowSkew_holds`
-
-The theorem has no explicit parameters; its conclusion is the closed proposition `Formalism.REAL.QSkewRow`. Equivalently, for every type $A$ in `Type` with a ring structure and a $\mathbb C$-algebra structure, every $n,t$, every matrix
-
+<!-- lean: Formalism.REAL.rttRelation -->
+**Theorem 2 (RTT relation).**  
+Let \(R\) be a unital ring with a \(\mathbb C\)-algebra structure, let \(M\) be an \(n\times n\) matrix over \(R\) satisfying the global relation, and let \(x,y\in\mathbb C\). For all indices \(a,b,c,d\),
 $$
-E : \operatorname{Fin} n \to \operatorname{Fin} n \to A,
-$$
-
-every pair of maps $a,b:\operatorname{Fin} t\to \operatorname{Fin} n$, every permutation $\tau$ of $\operatorname{Fin} t$, and every $u\in\mathbb C$, one has
-
-$$
-\operatorname{qminor}(E,a\circ \tau,b,u)
+\begin{aligned}
+&(x-y)\bigl(T(M,x)_{ab}T(M,y)_{cd}-T(M,y)_{cd}T(M,x)_{ab}\bigr)\\
+&\qquad
 =
-(\operatorname{sgn}\tau)_A\cdot \operatorname{qminor}(E,a,b,u),
+T(M,x)_{cb}T(M,y)_{ad}-T(M,y)_{cb}T(M,x)_{ad}.
+\end{aligned}
 $$
 
-where $(\operatorname{sgn}\tau)_A$ is the integer sign of $\tau$ cast into the ring $A$. Here $a\circ\tau$ is the row map $k\mapsto a(\tau(k))$.
-
-Proof: unfold the definition of `qminor` and multiply the sum on the right by the sign of $\tau$. Reindex the permutation sum by left multiplication by $\tau$. The comparison of terms uses multiplicativity of the permutation sign and the fact that the sign of $\tau$ cancels against the sign of $\tau$ composed with the summation variable. After reindexing, the row indices are exactly those appearing in the left-hand quantum minor.
-
----
-
-## D4. `Formalism.REAL.prod_ofFn_apply_of_eigen`
-
-Let $V$ be a type in an arbitrary universe with an additive commutative group structure and a $\mathbb C$-module structure. For every natural number $m$, every family
-
+Because scalar diagonal shifts are central, the cross terms in
 $$
-F:\operatorname{Fin} m\to \operatorname{End}_{\mathbb C}(V),
+T(M,x)_{ab}T(M,y)_{cd}-T(M,y)_{cd}T(M,x)_{ab}
 $$
-
-every $c:\operatorname{Fin} m\to\mathbb C$, and every $v\in V$, if
-
+cancel, leaving the unshifted commutator
 $$
-F_k(v)=c_k\bullet v
-\qquad\text{for all }k\in\operatorname{Fin} m,
+M_{ab}M_{cd}-M_{cd}M_{ab}.
 $$
-
-then
-
+By the global relation this equals \(\delta_{bc}M_{ad}-\delta_{da}M_{cb}\). On the other hand, expanding the right-hand side gives
 $$
-\left(\prod_{k\in\operatorname{Fin} m} F_k\right)(v)
+(x-y)\bigl(\delta_{cb}M_{ad}-\delta_{ad}M_{cb}\bigr)
 =
-\left(\prod_{k\in\operatorname{Fin} m} c_k\right)\bullet v.
+(x-y)\bigl(\delta_{bc}M_{ad}-\delta_{da}M_{cb}\bigr),
+$$
+which proves the identity.
+
+For \(t\ge 0\), let \(S_t\) be the symmetric group on \(t\) letters, and write \(\operatorname{sgn}(\sigma)\) for the sign of a permutation \(\sigma\in S_t\), identified with \(+1\) or \(-1\) in the coefficient ring. Given a matrix \(M\) over \(R\), row maps \(\alpha,\beta:\{0,\dots,t-1\}\to\{0,\dots,n-1\}\), and \(u\in\mathbb C\), define the quantum minor
+$$
+\mathcal Q(M;\alpha,\beta;u)
+=
+\sum_{\sigma\in S_t}
+\operatorname{sgn}(\sigma)
+\prod_{k=0}^{t-1}
+T(M,u-k)_{\alpha(\sigma(k)),\beta(k)}.
+$$
+The product is taken in the increasing order \(k=0,1,\dots,t-1\) in the ring \(R\). For a permutation \(\tau\in S_t\), the composition \(\alpha\circ\tau\) means \((\alpha\circ\tau)(k)=\alpha(\tau(k))\).
+
+<!-- lean: Formalism.REAL.quantumMinorRowSkew_holds -->
+**Theorem 3 (Row skew-symmetry of quantum minors).**  
+Let \(R\) be a unital ring with a \(\mathbb C\)-algebra structure, let \(M\) be an \(n\times n\) matrix over \(R\), let \(\alpha,\beta:\{0,\dots,t-1\}\to\{0,\dots,n-1\}\), let \(\tau\in S_t\), and let \(u\in\mathbb C\). Then
+$$
+\mathcal Q(M;\alpha\circ\tau,\beta;u)
+=
+\operatorname{sgn}(\tau)\,
+\mathcal Q(M;\alpha,\beta;u).
 $$
 
-The product of endomorphisms is the product of the list `List.ofFn F` in the endomorphism monoid, i.e. composition in the indicated order. For $m=0$, the empty product is the identity endomorphism.
-
-Proof: induction on $m$. The case $m=0$ is immediate: the empty endomorphism product is the identity and the empty scalar product is $1$. For $m+1$, write the list product as $F_0$ followed by the product of the tail. Apply the induction hypothesis to the tail family $i\mapsto F_{i+1}$ and the tail scalars $i\mapsto c_{i+1}$, obtaining the tail product applied to $v$ as the corresponding scalar multiple of $v$. Then apply $F_0$, use linearity to pass the scalar through, use the hypothesis $F_0(v)=c_0\bullet v$, and finally identify the product over $\operatorname{Fin}(m+1)$ with $c_0$ times the tail product.
-
----
-
-## D5. `Formalism.REAL.prod_ofFn_apply_eq_zero`
-
-Let $V$ be a type in an arbitrary universe with an additive commutative group structure and a $\mathbb C$-module structure. For every natural number $m$, every family
-
+Expanding the left side, the term indexed by \(\sigma\in S_t\) contains
 $$
-F:\operatorname{Fin} m\to \operatorname{End}_{\mathbb C}(V),
+\operatorname{sgn}(\sigma)
+\prod_{k=0}^{t-1}
+T(M,u-k)_{\alpha(\tau(\sigma(k))),\beta(k)}.
+$$
+Reindex the sum by \(\rho=\tau\circ\sigma\). As \(\sigma\) runs over \(S_t\), so does \(\rho\), and
+$$
+\operatorname{sgn}(\sigma)=\operatorname{sgn}(\tau)\operatorname{sgn}(\rho)
+$$
+because \(\operatorname{sgn}(\tau)^2=1\). The factor \(\operatorname{sgn}(\tau)\) is central in \(R\), so it may be pulled out of the sum. The remaining sum is precisely \(\mathcal Q(M;\alpha,\beta;u)\).
+
+<!-- lean: Formalism.REAL.prod_ofFn_apply_of_eigen -->
+**Theorem 4 (Product of endomorphisms on a common eigenvector).**  
+Let \(W\) be a complex vector space, let \(F_0,\dots,F_{m-1}\) be endomorphisms of \(W\), let \(c_0,\dots,c_{m-1}\in\mathbb C\), and let \(w\in W\). Suppose that
+$$
+F_k(w)=c_k w
+\qquad\text{for every }k.
+$$
+Then
+$$
+(F_0\circ F_1\circ\cdots\circ F_{m-1})(w)
+=
+\left(\prod_{k=0}^{m-1}c_k\right)w.
+$$
+Here the composition \(F_0\circ F_1\circ\cdots\circ F_{m-1}\) means that \(F_{m-1}\) acts first, then \(F_{m-2}\), and so on, with \(F_0\) acting last.
+
+For \(m=0\), both the composition and the scalar product are the identity operation. For \(m>0\), the induction step writes the product as \(F_0\) applied to the product of the remaining endomorphisms. By induction the tail acts on \(w\) as multiplication by \(\prod_{k=1}^{m-1}c_k\), and then linearity and \(F_0(w)=c_0w\) give the claim.
+
+<!-- lean: Formalism.REAL.prod_ofFn_apply_eq_zero -->
+**Theorem 5 (Vanishing of a product after a zero factor).**  
+Let \(U\) be a complex vector space, let \(G_0,\dots,G_{m-1}\) be endomorphisms of \(U\), let \(d_0,\dots,d_{m-1}\in\mathbb C\), let \(z\in U\), and let \(j\in\{0,\dots,m-1\}\). Suppose that
+$$
+G_j(z)=0
+$$
+and that
+$$
+G_k(z)=d_k z
+\qquad\text{for every }k>j.
+$$
+Then
+$$
+(G_0\circ G_1\circ\cdots\circ G_{m-1})(z)=0.
 $$
 
-every $c:\operatorname{Fin} m\to\mathbb C$, every $v\in V$, and every $j\in\operatorname{Fin} m$, if
+The tail \(G_{j+1}\circ\cdots\circ G_{m-1}\) acts on \(z\) as multiplication by the scalar \(\prod_{k=j+1}^{m-1}d_k\), by Theorem 4. Applying \(G_j\) to this scalar multiple of \(z\) gives \(0\), since \(G_j(z)=0\). All earlier endomorphisms send \(0\) to \(0\), so the whole product annihilates \(z\).
 
+For a matrix \(Z\) of endomorphisms of a complex vector space \(V\), a vector \(v\in V\), and a weight \(\nu:\{0,\dots,n-1\}\to\mathbb C\), say that \(v\) is a highest-weight vector of weight \(\nu\) for \(Z\) if
 $$
-F_j(v)=0
+Z_{aa}(v)=\nu_a v
+\qquad\text{for all }a,
 $$
-
 and
-
 $$
-F_k(v)=c_k\bullet v
-\qquad\text{for all }k\in\operatorname{Fin} m\text{ with }j<k,
+Z_{ab}(v)=0
+\qquad\text{whenever }a<b.
 $$
-
-then
-
+The quantum determinant of \(Z\) is
 $$
-\left(\prod_{k\in\operatorname{Fin} m} F_k\right)(v)=0,
-$$
-
-where the product is again the list product `List.ofFn F` in the endomorphism monoid.
-
-Proof: induction on $m$. There is no case $m=0$, since no $j:\operatorname{Fin}0$ exists. For $m+1$, split on the index $j$. If $j=0$, use D4 on the tail family $i\mapsto F_{i+1}$ to evaluate the tail product on $v$; the required eigenvector hypotheses hold because every successor index is $>0$. Then apply $F_0$, pass the scalar through, use $F_0(v)=0$, and conclude that the whole product annihilates $v$. If $j$ is a successor $j'+1$, apply the induction hypothesis to the tail family $i\mapsto F_{i+1}$, the tail scalars, and the index $j'$. The tail product annihilates $v$; applying $F_0$ to zero gives zero.
-
----
-
-## D6. `Formalism.REAL.quantumDetHighestWeight_holds`
-
-The theorem has no explicit parameters; its conclusion is the closed proposition `Formalism.REAL.QDetHW`. Equivalently, for every type $V$ in `Type` with an additive commutative group structure and a $\mathbb C$-module structure, every $n$, every family
-
-$$
-E:\operatorname{Fin} n\to \operatorname{Fin} n\to \operatorname{End}_{\mathbb C}(V),
-$$
-
-every $\nu:\operatorname{Fin} n\to\mathbb C$, and every $v\in V$, if `GlRel E` holds and `IsHW E ν v` holds, then for every $u\in\mathbb C$,
-
-$$
-\operatorname{qdet}(E,u)(v)
+\operatorname{qdet}(Z;u)
 =
-\left(\prod_{k\in\operatorname{Fin} n}(u-k+\nu_k)\right)\bullet v.
+\mathcal Q(Z;\mathrm{id},\mathrm{id};u)
+=
+\sum_{\sigma\in S_n}
+\operatorname{sgn}(\sigma)
+\prod_{k=0}^{n-1}
+T(Z,u-k)_{\sigma(k),k},
+$$
+where \(\mathrm{id}\) denotes the identity permutation.
+
+<!-- lean: Formalism.REAL.quantumDetHighestWeight_holds -->
+**Theorem 6 (Quantum determinant on a highest-weight vector).**  
+Let \(V\) be a complex vector space, let \(Z\) be an \(n\times n\) matrix of endomorphisms of \(V\) satisfying the global relation, let \(\nu:\{0,\dots,n-1\}\to\mathbb C\), and let \(v\in V\) be a highest-weight vector of weight \(\nu\) for \(Z\). Then for every \(u\in\mathbb C\),
+$$
+\operatorname{qdet}(Z;u)(v)
+=
+\left(\prod_{k=0}^{n-1}(u-k+\nu_k)\right)v.
 $$
 
-Here `qdet E u` is an element of $\operatorname{End}_{\mathbb C}(V)$, so the left side is its value on $v$. The assumption `GlRel E` is present in the statement but is not used in the proof.
-
-Proof: from `IsHW E ν v`, obtain the diagonal relations
-
+Expand \(\operatorname{qdet}(Z;u)\) as a sum over permutations \(\sigma\in S_n\). For the identity permutation, the \(k\)-th factor is the diagonal entry \(T(Z,u-k)_{k,k}\), which acts on \(v\) by
 $$
-E_{k,k}(v)=\nu_k\bullet v
+T(Z,u-k)_{k,k}(v)
+=
+(u-k+\nu_k)v.
 $$
+Theorem 4 therefore shows that the identity term contributes the scalar \(\prod_{k=0}^{n-1}(u-k+\nu_k)\) times \(v\).
 
-for all $k$, and the upper-triangular vanishing relations
-
+Now let \(\sigma\neq\mathrm{id}\). Choose the largest index \(j\) such that \(\sigma(j)\neq j\). Then \(\sigma(k)=k\) for every \(k>j\). We claim \(\sigma(j)<j\): if \(\sigma(j)>j\), then \(\sigma(\sigma(j))=\sigma(j)\) because \(\sigma(j)>j\), and injectivity of \(\sigma\) would force \(\sigma(j)=j\), a contradiction. Hence \(\sigma(j)<j\). For this \(j\), the entry \(T(Z,u-j)_{\sigma(j),j}\) has row index strictly smaller than column index, so by the highest-weight condition its action on \(v\) is zero:
 $$
-E_{j,k}(v)=0
-\qquad\text{whenever }j<k.
+T(Z,u-j)_{\sigma(j),j}(v)=0.
 $$
-
-For each $k$, this gives
-
+For every \(k>j\), we have \(\sigma(k)=k\), so
 $$
-\operatorname{Tm}(E,u-k,k,k)(v)=(u-k+\nu_k)\bullet v.
+T(Z,u-k)_{\sigma(k),k}(v)
+=
+T(Z,u-k)_{k,k}(v)
+=
+(u-k+\nu_k)v.
 $$
-
-For $j<k$, it also gives
-
+Theorem 5 applied to the endomorphisms
 $$
-\operatorname{Tm}(E,u-k,j,k)(v)=0.
+F_k=T(Z,u-k)_{\sigma(k),k}
 $$
-
-Unfold `qdet` and `qminor`, and apply the resulting sum of endomorphisms to $v$. The sum is over permutations $\sigma$ of $\operatorname{Fin} n$. Use `Finset.sum_eq_single` at the identity permutation. For the identity permutation, the corresponding product is
-
-$$
-\prod_{k\in\operatorname{Fin} n}\operatorname{Tm}(E,u-k,k,k),
-$$
-
-and D4 evaluates its action on $v$ as
-
-$$
-\left(\prod_{k\in\operatorname{Fin} n}(u-k+\nu_k)\right)\bullet v.
-$$
-
-The sign of the identity permutation is $1$.
-
-For any non-identity permutation $\sigma$, choose the largest index $j$ such that $\sigma(j)\ne j$. Then $\sigma(j)<j$, and every $k>j$ satisfies $\sigma(k)=k$. Apply D5 to the family
-
-$$
-F_k=\operatorname{Tm}(E,u-k,\sigma(k),k)
-$$
-
-with the index $j$ and the scalars $c_k=u-k+\nu_k$. The condition $F_j(v)=0$ follows from the off-diagonal vanishing at the pair $(\sigma(j),j)$, since $\sigma(j)<j$. For every $k>j$, the equality $\sigma(k)=k$ reduces $F_k(v)$ to the diagonal eigenvector relation. Therefore D5 shows that the entire product for $\sigma$ annihilates $v$. Hence every non-identity permutation contributes zero, and only the identity term remains, giving the stated formula.
+shows that the entire product indexed by \(\sigma\) annihilates \(v\). Thus every nonidentity permutation contributes zero. Summing the endomorphisms and evaluating at \(v\) leaves only the identity contribution, which gives the stated scalar multiple of \(v\).

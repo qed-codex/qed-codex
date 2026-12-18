@@ -1,253 +1,126 @@
 ---
 module: "src/Formalism/SuccessiveMinima/SuccessiveMinimaProofs/MeasureEqCovolumeMulVolumeImage.lean"
-declarations: ["Formalism.FN.measure_eq_covolume_mul_volume_image", "Formalism.FN.minkowskiIIUpper_of"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "2351a676329309d016afad7281c7c86750074467e06d51f9627b0a72500461f1", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 2, "undecided": 0, "verified": 2, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is contained in the namespace `Formalism.FN` and is a noncomputable section. It opens `MeasureTheory`, `Module`, `Metric`, and `Set`, and opens the scopes `Pointwise` and `ENNReal`. No file-level variables are declared. The module introduces no definitions, structures, classes, or instances; it contains only the two theorems below. All types explicitly appearing in these statements lie in `Type` (universe 0), not in an arbitrary universe. The symbol `volume` denotes Lebesgue measure on the relevant finite-dimensional real coordinate space, and `ZLattice.covolume L μ` denotes the covolume of the $\mathbb Z$-lattice $L$ with respect to the additive Haar measure $\mu$.
+This module establishes two results. The first is a change-of-variables formula for additive Haar measure on a finite-dimensional real normed vector space equipped with a full discrete \(\mathbb Z\)-lattice: the measure of a set equals the lattice covolume times the Lebesgue volume of its coordinates in the real basis induced by a \(\mathbb Z\)-basis of the lattice. The second is a conditional derivation of the upper bound in Minkowski’s second theorem, assuming three formal conditions: a Minkowski core volume inequality, the existence of successive-minima vectors with an extremal span property, and the existence of an adapted lattice basis.
 
-D1. `Formalism.FN.measure_eq_covolume_mul_volume_image`
+Throughout, \(\operatorname{vol}_J\) denotes product Lebesgue measure on \(J\to\mathbb R\) for a finite index set \(J\), normalized so that the unit cube has volume \(1\). For an additive Haar measure \(\mu\) (taking values in \([0,\infty]\)), \(\mu_{\mathbb R}(S)\in[0,\infty)\) denotes the real-valued measure of \(S\), equal to \(\mu(S)\) when \(\mu(S)<\infty\) and \(0\) if \(\mu(S)=\infty\). A full \(\mathbb Z\)-lattice in a finite-dimensional real normed space \(E\) means a discrete \(\mathbb Z\)-submodule \(L\subseteq E\) whose \(\mathbb R\)-span is all of \(E\). For such a lattice \(L\) and additive Haar measure \(\mu\), \(\operatorname{covol}(L,\mu)\) denotes the covolume of \(L\) relative to \(\mu\), equivalently the \(\mu\)-measure of a fundamental domain for \(L\).
 
-Let $E$ be a type in `Type`, equipped with the following assumptions: $E$ is a normed additive commutative group, a real normed space, finite-dimensional over $\mathbb R$, a measurable space, and a Borel space. Let $\mu$ be a measure on $E$ which is an additive Haar measure. Let $L$ be a $\mathbb Z$-submodule of $E$, with discrete topology and with the property of being a $\mathbb Z$-lattice in the real vector space $E$. Let $\iota$ be a finite type in `Type`, and let $b$ be a $\mathbb Z$-basis of $L$ indexed by $\iota$. Let $S$ be any subset of $E$.
+<!-- lean: Formalism.FN.measure_eq_covolume_mul_volume_image -->
+**Theorem 1 (Haar measure as covolume times coordinate volume).** Let \(V\) be a finite-dimensional real normed vector space equipped with its Borel \(\sigma\)-algebra. Let \(\mu\) be an additive Haar measure on \(V\). Let \(M\subset V\) be a discrete full \(\mathbb Z\)-lattice in \(V\) (a discrete \(\mathbb Z\)-submodule with \(\operatorname{span}_{\mathbb R}(M)=V\)). Let \(\iota\) be a finite index set, and let \(b\) be a \(\mathbb Z\)-basis of \(M\) indexed by \(\iota\). Let \(B\) be the real basis of \(V\) induced by \(b\), and let \(\Phi:V\to(\iota\to\mathbb R)\) be the coordinate map of \(B\). Then for every subset \(S\subset V\),
+\[
+\mu(S)=\operatorname{covol}(M,\mu)\,
+\operatorname{vol}_\iota(\Phi(S)),
+\]
+where the nonnegative real number \(\operatorname{covol}(M,\mu)\) is viewed in \([0,\infty]\).
 
-Let $B = b.\mathrm{ofZLatticeBasis}\ \mathbb R\ L$ be the real basis of $E$ associated to $b$, and let $\operatorname{coord}_B : E \to (\iota \to \mathbb R)$ be its coordinate map, i.e. the map `(b.ofZLatticeBasis ℝ L).equivFun`. Then, with equality in the extended nonnegative reals,
+**Proof.** The coordinate map \(\Phi\) is a linear homeomorphism. Hence the pushforward \(\Phi_*\mu\) is an additive Haar measure on \(\mathbb R^\iota\). By uniqueness of additive Haar measure on \(\mathbb R^\iota\), there is a scalar \(c\) such that \(\Phi_*\mu=c\,\operatorname{vol}_\iota\). Equivalently, for every \(T\subset V\),
+\[
+\mu(T)=c\,\operatorname{vol}_\iota(\Phi(T)).
+\]
+To determine \(c\), take a fundamental domain \(\mathcal F\) for \(M\) adapted to \(B\). Its image \(\Phi(\mathcal F)\) is the half-open unit cube in \(\mathbb R^\iota\), which has volume \(1\). Therefore
+\[
+c=c\,\operatorname{vol}_\iota(\Phi(\mathcal F))=\mu(\mathcal F).
+\]
+Since \(\mathcal F\) is a fundamental domain for \(M\), its \(\mu\)-measure is the covolume \(\operatorname{covol}(M,\mu)\). Thus \(c=\operatorname{covol}(M,\mu)\), and the displayed formula follows for arbitrary \(S\). The finite-dimensionality and Borel structure make \(\Phi\) a measurable linear homeomorphism; the additive Haar hypothesis provides the pushforward and uniqueness of Haar measure; the full-lattice condition and the \(\mathbb Z\)-basis identify the scalar with the covolume.
 
-$$
-\mu(S)
+For the second theorem, we use the following notions. For a finite-dimensional real normed space \(E\), a discrete full \(\mathbb Z\)-lattice \(L\subset E\), a set \(K\subset E\), and \(i\in\mathbb N\), the \(i\)-th successive minimum is
+\[
+\operatorname{succMin}(L,K,i)
 =
-\operatorname{ENNReal.ofReal}\bigl(\operatorname{covol}(L,\mu)\bigr)
-\cdot
-\operatorname{volume}\bigl(\operatorname{coord}_B(S)\bigr).
-$$
+\inf\{t\ge 0:\dim_{\mathbb R}\operatorname{span}_{\mathbb R}(L\cap tK)\ge i\},
+\]
+where \(tK=\{t x:x\in K\}\).
 
-Here $\operatorname{volume}$ is Lebesgue measure on $\iota \to \mathbb R$. The explicit arguments of the theorem are $\mu$, $L$, $b$, and $S$; $E$, $\iota$, and all typeclass assumptions are implicit.
+The Minkowski core condition \(\mathrm{MinkCore}\) is the following assertion. For every \(m\in\mathbb N\), every bounded open convex symmetric set \(D\subset\mathbb R^m\), and every positive nondecreasing sequence \(\alpha_0,\dots,\alpha_{m-1}\), suppose that for every \(j\) and every \(x,y\in\alpha_jD\), if \(x_i-y_i\in\mathbb Z\) for all \(i\), then \(x_i=y_i\) for all \(i\ge j\). Then
+\[
+\operatorname{vol}_m(D)_{\mathbb R}\prod_{i=0}^{m-1}\alpha_i\le 1.
+\]
 
-Proof. Set $B = b.\mathrm{ofZLatticeBasis}\ \mathbb R\ L$. Let $f : E \to (\iota \to \mathbb R)$ be the measurable equivalence whose underlying map is $B.\mathrm{equivFun}$, obtained from the homeomorphism and measurable equivalence attached to the linear equivalence $B.\mathrm{equivFunL}$. The pushforward $\mu \circ f^{-1}$ is an additive Haar measure on $\iota \to \mathbb R$. By uniqueness of additive Haar measure, there is a scalar $c$ such that the pushforward is $c$ times Lebesgue measure. Hence, for every $T \subseteq E$,
+The successive-minima existence condition \(\mathrm{SuccMinFacts}\) asserts: for every finite-dimensional real normed space \(E\), every discrete full \(\mathbb Z\)-lattice \(L\subset E\), and every compact convex symmetric \(K\subset E\) with \(0\in\operatorname{int}K\), there exist \(v_0,\dots,v_{n-1}\in L\), where \(n=\dim_{\mathbb R}E\), such that the \(v_i\) are real linearly independent, \(v_i\in\lambda_iK\) with \(\lambda_i=\operatorname{succMin}(L,K,i+1)\), all \(\lambda_i>0\), the sequence \(\lambda_i\) is nondecreasing, and for every \(i\) and every \(u\in L\cap\lambda_i\operatorname{int}K\), one has
+\[
+u\in\operatorname{span}_{\mathbb R}(v_0,\dots,v_{i-1}),
+\]
+with the empty span understood as \(\{0\}\).
 
-$$
-\mu(T) = c \cdot \operatorname{volume}\bigl(B.\mathrm{equivFun}(T)\bigr),
-$$
+The adapted-basis condition \(\mathrm{AdaptedBasis}\) asserts: for every \(E,L\) as above and every real linearly independent sequence \(v_0,\dots,v_{n-1}\in L\), there exists a \(\mathbb Z\)-basis \(g_0,\dots,g_{n-1}\) of \(L\) such that for every \(j\),
+\[
+\operatorname{span}_{\mathbb R}(g_0,\dots,g_j)
+=
+\operatorname{span}_{\mathbb R}(v_0,\dots,v_j),
+\]
+where the \(g_i\) are regarded as elements of \(E\).
 
-using that $B.\mathrm{equivFun}$ is injective.
-
-Let $D$ be the fundamental domain `ZSpan.fundamentalDomain B` for the integer lattice generated by $B$. Its image under $B.\mathrm{equivFun}$ is the unit half-open cube
-
-$$
-\prod_{\iota} [0,1),
-$$
-
-which has Lebesgue volume $1$. Applying the previous formula to $T=D$ gives $c = \mu(D)$. By `ZLattice.covolume_eq_measure_fundamentalDomain` together with `ZLattice.isAddFundamentalDomain`, the measure $\mu(D)$ equals the cast to $\mathrm{ENNReal}$ of `ZLattice.covolume L μ`. The fundamental domain is bounded, so its measure is finite, justifying the cast. Substituting this value of $c$ back and taking $T=S$ gives the stated identity.
-
-D2. `Formalism.FN.minkowskiIIUpper_of`
-
-This theorem has three explicit hypotheses, in order:
-1. $hc$ is the proposition `Formalism.FN.MinkCore`.
-2. $hs$ is the proposition `Formalism.FN.SuccMinFacts`.
-3. $ha$ is the proposition `Formalism.FN.AdaptedBasis`.
-
-The conclusion is the proposition `Formalism.FN.MinkowskiIIUpper`. Thus the theorem states that if `MinkCore`, `SuccMinFacts`, and `AdaptedBasis` all hold, then `MinkowskiIIUpper` holds. There are no other explicit parameters and no implicit type parameters in the theorem’s own signature; the type variables occur inside the named propositions.
-
-Proof. To prove `MinkowskiIIUpper`, fix a finite-dimensional real normed vector space $E$ in `Type` with measurable and Borel structure, an additive Haar measure $\mu$ on $E$, a $\mathbb Z$-lattice $L \subseteq E$, and a compact convex symmetric set $K \subseteq E$ with $0$ in its interior. Put $d = \operatorname{finrank}_{\mathbb R} E$ and, for $i : \mathrm{Fin}(d)$,
-
-$$
-\lambda_i = \operatorname{succMin} L K ((i:\mathbb N)+1).
-$$
-
-The desired inequality is
-
-$$
-\mu_{\mathrm{real}}(K) \prod_{i:\mathrm{Fin}(d)} \lambda_i
+The Minkowski second upper-bound condition \(\mathrm{MinkowskiIIUpper}\) asserts: for every \(E\), every additive Haar measure \(\nu\), every discrete full lattice \(L\subset E\), and every compact convex symmetric \(K\subset E\) with \(0\in\operatorname{int}K\), with \(n=\dim_{\mathbb R}E\) and \(\lambda_i=\operatorname{succMin}(L,K,i+1)\),
+\[
+\nu_{\mathbb R}(K)\prod_{i=0}^{n-1}\lambda_i
 \le
-2^d \operatorname{covol}(L,\mu).
-$$
+2^n\operatorname{covol}(L,\nu).
+\]
 
-First apply `SuccMinFacts` to $L$ and $K$. This gives a map $v : \mathrm{Fin}(d) \to E$ such that:
-- $v$ is linearly independent over $\mathbb R$;
-- each $v_i$ lies in $L$;
-- each $v_i$ lies in $\lambda_i \cdot K$;
-- every $\lambda_i$ is positive;
-- the sequence $\lambda_i$ is monotone in the order on $\mathrm{Fin}(d)$;
-- for every $i$, if $u \in L$ and $u \in \lambda_i \cdot \operatorname{int} K$, then
-  
+<!-- lean: Formalism.FN.minkowskiIIUpper_of -->
+**Theorem 2 (Conditional upper bound of Minkowski’s second theorem).** If \(\mathrm{MinkCore}\), \(\mathrm{SuccMinFacts}\), and \(\mathrm{AdaptedBasis}\) all hold, then \(\mathrm{MinkowskiIIUpper}\) holds.
 
-$$
-u \in \operatorname{span}_{\mathbb R}\bigl(v '' \{k \mid k < i\}\bigr).
-$$
+**Proof.** Assume the three conditions. Fix \(E,\nu,L,K\) as in \(\mathrm{MinkowskiIIUpper}\), put \(n=\dim_{\mathbb R}E\), and set \(\lambda_i=\operatorname{succMin}(L,K,i+1)\). By \(\mathrm{SuccMinFacts}\), choose real linearly independent vectors \(v_0,\dots,v_{n-1}\in L\) with \(v_i\in\lambda_iK\), positive nondecreasing \(\lambda_i\), and the extremal span property. By \(\mathrm{AdaptedBasis}\), choose a \(\mathbb Z\)-basis \(g_0,\dots,g_{n-1}\) of \(L\) whose flag spans agree with those of the \(v_i\). Let \(A\) be the induced real basis of \(E\), so \(A_i=g_i\) as elements of \(E\), and let \(\Psi:E\to(\{0,\dots,n-1\}\to\mathbb R)\) be the coordinate map of \(A\). Define
+\[
+C=\Psi\!\left(\tfrac12\operatorname{int}K\right)\subset\mathbb R^n.
+\]
 
-The membership $v_i \in \lambda_i \cdot K$ is obtained but is not used later in the proof.
+We verify that \(C\) and the sequence \(\lambda_i\) satisfy \(\mathrm{MinkCore}\). The set \(C\) is open because \(\operatorname{int}K\) is open, scaling by \(1/2\) is a homeomorphism, and \(\Psi\) is a linear homeomorphism. It is convex because \(\operatorname{int}K\) is convex (here \(0\in\operatorname{int}K\) ensures nonempty interior), scaling preserves convexity, and linear images preserve convexity. It is symmetric: negation is a homeomorphism sending \(K\) to \(K\), hence sending \(\operatorname{int}K\) to itself, and then linearity of \(\Psi\) gives symmetry of \(C\). It is bounded: \(K\) is compact hence bounded, \(\operatorname{int}K\subset K\), scaling preserves boundedness, and continuous linear images of bounded sets are bounded.
 
-Next apply `AdaptedBasis` to $L$ and $v$. This gives a $\mathbb Z$-basis $b$ of $L$ such that for every $j$,
+Now let \(j\in\{0,\dots,n-1\}\) and let \(r,s\in\lambda_jC\) satisfy \(r_i-s_i\in\mathbb Z\) for all \(i\). Write \(r=\lambda_j\Psi(\frac12 a)\) and \(s=\lambda_j\Psi(\frac12 a')\) with \(a,a'\in\operatorname{int}K\), and set
+\[
+u=\lambda_j\left(\tfrac12a-\tfrac12a'\right).
+\]
+Then \(\Psi(u)=r-s\), so the coordinates of \(\Psi(u)\) are integers. Since \(g_i\) is a \(\mathbb Z\)-basis of \(L\) and \(A_i=g_i\), the identity \(u=\sum_i \Psi(u)_iA_i\) expresses \(u\) as an integral combination of the \(g_i\), hence \(u\in L\). Also \(\frac12a-\frac12a'\in\operatorname{int}K\): indeed \(a'\in\operatorname{int}K\) implies \(-a'\in\operatorname{int}K\) by symmetry, and convexity gives \(\frac12a+\frac12(-a')\in\operatorname{int}K\). Thus \(u\in L\cap\lambda_j\operatorname{int}K\). The extremal property from \(\mathrm{SuccMinFacts}\) gives
+\[
+u\in\operatorname{span}_{\mathbb R}(v_0,\dots,v_{j-1}).
+\]
+For each \(k<j\), the adapted-basis property gives \(v_k\in\operatorname{span}_{\mathbb R}(A_0,\dots,A_k)\subseteq\operatorname{span}_{\mathbb R}(A_0,\dots,A_{j-1})\). Hence
+\[
+\operatorname{span}_{\mathbb R}(v_0,\dots,v_{j-1})
+\subseteq
+\operatorname{span}_{\mathbb R}(A_0,\dots,A_{j-1}).
+\]
+Therefore the \(\Psi\)-coordinates of \(u\) vanish in positions \(i\ge j\). Since \(\Psi(u)=r-s\), we get \(r_i=s_i\) for all \(i\ge j\). Thus \(\mathrm{MinkCore}\) applies to \(C\) and the sequence \(\lambda_i\), giving
+\[
+\operatorname{vol}_n(C)_{\mathbb R}\prod_{i=0}^{n-1}\lambda_i\le 1. \tag{1}
+\]
 
-$$
-\operatorname{span}_{\mathbb R}\bigl((b_i)_{i \le j}\bigr)
+Apply Theorem 1 to \(\nu\), the lattice \(L\), the basis \(g\), and the set \(\frac12\operatorname{int}K\). Since \(A\) is the induced real basis, this gives, in extended nonnegative reals,
+\[
+\nu\!\left(\tfrac12\operatorname{int}K\right)
 =
-\operatorname{span}_{\mathbb R}\bigl(v_i)_{i \le j}\bigr).
-$$
-
-Let $B = b.\mathrm{ofZLatticeBasis}\ \mathbb R\ L$, so $B$ is a real basis of $E$ indexed by $\mathrm{Fin}(d)$, and $B_i = (b_i : E)$ under the coercion $L \subseteq E$.
-
-Define
-
-$$
-C
+\operatorname{covol}(L,\nu)\,\operatorname{vol}_n(C).
+\]
+Taking real measures and using the scaling rule for additive Haar measure,
+\[
+\nu_{\mathbb R}\!\left(\tfrac12\operatorname{int}K\right)
 =
-B.\mathrm{equivFun}\bigl((1/2)\cdot \operatorname{int} K\bigr)
-\subseteq \mathrm{Fin}(d) \to \mathbb R.
-$$
-
-One checks that $C$ is open, convex, symmetric, and bounded:
-- $C$ is open because $B.\mathrm{equivFun}$ is a homeomorphism, $\operatorname{int} K$ is open, and scaling by $1/2$ is open;
-- $C$ is convex because $\operatorname{int} K$ is convex, scaling by $1/2$ preserves convexity, and $B.\mathrm{equivFun}$ is linear;
-- $C$ is symmetric because if $a \in \operatorname{int} K$, then $-a \in \operatorname{int} K$; this follows from symmetry of $K$ and the maximality of the interior;
-- $C$ is bounded because $K$ is compact and hence bounded, $\operatorname{int} K \subseteq K$, scaling preserves boundedness, and $B.\mathrm{equivFun}$ is Lipschitz.
-
-Next verify the integer-separation hypothesis required by `MinkCore`. Fix $j : \mathrm{Fin}(d)$ and points $x,y \in \lambda_j \cdot C$. Write
-
-$$
-x = \lambda_j \cdot B\bigl((1/2)a\bigr),
-\qquad
-y = \lambda_j \cdot B\bigl((1/2)a'\bigr)
-$$
-
-with $a,a' \in \operatorname{int} K$. Assume that for every coordinate $i$,
-
-$$
-x_i - y_i \in \mathbb Z.
-$$
-
-Set
-
-$$
-u = \lambda_j \cdot \bigl((1/2)a - (1/2)a'\bigr).
-$$
-
-By convexity and symmetry, $(1/2)a - (1/2)a' \in \operatorname{int} K$, so $u \in \lambda_j \cdot \operatorname{int} K$. Also
-
-$$
-B.\mathrm{equivFun}(u) = x - y,
-$$
-
-so the coordinates of $u$ in the basis $B$ are exactly $x_i - y_i$, which are integers. Since $B_i = (b_i : E)$ and $b$ is a $\mathbb Z$-basis of $L$, this implies $u \in L$. The span property from `SuccMinFacts` gives
-
-$$
-u \in \operatorname{span}_{\mathbb R}\bigl(v '' \{k \mid k < j\}\bigr).
-$$
-
-By the adapted-basis property, this span is contained in
-
-$$
-\operatorname{span}_{\mathbb R}\bigl(B '' \{k \mid k < j\}\bigr).
-$$
-
-Since $B$ is a basis, all coordinates of $u$ in indices $i \ge j$ vanish. But those coordinates are $x_i - y_i$. Therefore $x_i = y_i$ for every $i \ge j$. This verifies the separation hypothesis of `MinkCore`.
-
-Applying `MinkCore` to $d$, the set $C$, and the function $\lambda$ yields
-
-$$
-\bigl(\operatorname{volume} C\bigr)_{\mathrm{toReal}}
-\cdot
-\prod_{i:\mathrm{Fin}(d)} \lambda_i
-\le 1.
-$$
-
-Now apply D1, `Formalism.FN.measure_eq_covolume_mul_volume_image`, to the same $\mu$, $L$, the basis $b$, and
-
-$$
-S = (1/2)\cdot \operatorname{int} K.
-$$
-
-Since $B.\mathrm{equivFun}(S) = C$, this gives
-
-$$
-\mu(S)
+\left(\tfrac12\right)^n\nu_{\mathbb R}(\operatorname{int}K),
+\]
+we obtain
+\[
+\nu_{\mathbb R}(\operatorname{int}K)
 =
-\operatorname{ENNReal.ofReal}\bigl(\operatorname{covol}(L,\mu)\bigr)
-\cdot
-\operatorname{volume}(C).
-$$
-
-Taking real parts,
-
-$$
-(\mu S)_{\mathrm{toReal}}
+2^n\operatorname{covol}(L,\nu)\operatorname{vol}_n(C)_{\mathbb R}. \tag{2}
+\]
+Because \(K\) is compact and convex, its frontier has \(\nu\)-measure zero; compactness also makes \(\nu(K)\) finite. Hence \(\nu_{\mathbb R}(K)=\nu_{\mathbb R}(\operatorname{int}K)\). Multiplying (2) by the nonnegative product \(\prod_i\lambda_i\) and using (1), and using that the covolume is nonnegative, yields
+\[
+\nu_{\mathbb R}(K)\prod_{i=0}^{n-1}\lambda_i
 =
-\operatorname{covol}(L,\mu)
-\cdot
-\bigl(\operatorname{volume} C\bigr)_{\mathrm{toReal}}.
-$$
-
-On the other hand, the scaling property of additive Haar measure gives
-
-$$
-\mu(S)
-=
-\operatorname{ENNReal.ofReal}\bigl((1/2)^d\bigr)
-\cdot
-\mu(\operatorname{int} K),
-$$
-
-hence
-
-$$
-(\mu S)_{\mathrm{toReal}}
-=
-(1/2)^d
-\cdot
-(\mu(\operatorname{int} K))_{\mathrm{toReal}}.
-$$
-
-Combining the last two identities yields
-
-$$
-(\mu(\operatorname{int} K))_{\mathrm{toReal}}
-=
-2^d
-\cdot
-\operatorname{covol}(L,\mu)
-\cdot
-\bigl(\operatorname{volume} C\bigr)_{\mathrm{toReal}}.
-$$
-
-Because $K$ is compact, $\mu(K)$ is finite. Because $K$ is convex, its frontier has $\mu$-measure zero. Since
-
-$$
-K \subseteq \operatorname{int} K \cup \operatorname{frontier} K,
-$$
-
-we get
-
-$$
-\mu(K) \le \mu(\operatorname{int} K).
-$$
-
-The interior is contained in $K$, so $\mu(\operatorname{int} K)$ is also finite, and therefore
-
-$$
-\mu_{\mathrm{real}}(K) \le (\mu(\operatorname{int} K))_{\mathrm{toReal}}.
-$$
-
-Finally, using nonnegativity of $\prod_i \lambda_i$ and of $\operatorname{covol}(L,\mu)$,
-
-$$
-\mu_{\mathrm{real}}(K) \prod_i \lambda_i
+2^n\operatorname{covol}(L,\nu)
+\left(\operatorname{vol}_n(C)_{\mathbb R}\prod_{i=0}^{n-1}\lambda_i\right)
 \le
-(\mu(\operatorname{int} K))_{\mathrm{toReal}} \prod_i \lambda_i
-=
-2^d \operatorname{covol}(L,\mu)
-\left(
-\bigl(\operatorname{volume} C\bigr)_{\mathrm{toReal}}
-\prod_i \lambda_i
-\right)
-\le
-2^d \operatorname{covol}(L,\mu)\cdot 1.
-$$
-
-This is exactly the inequality asserted by `MinkowskiIIUpper`, completing the proof.
+2^n\operatorname{covol}(L,\nu).
+\]
+This is exactly \(\mathrm{MinkowskiIIUpper}\).

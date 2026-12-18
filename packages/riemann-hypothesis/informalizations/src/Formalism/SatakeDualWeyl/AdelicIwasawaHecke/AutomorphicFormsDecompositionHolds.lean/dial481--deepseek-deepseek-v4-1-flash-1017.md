@@ -1,283 +1,144 @@
 ---
 module: "src/Formalism/SatakeDualWeyl/AdelicIwasawaHecke/AutomorphicFormsDecompositionHolds.lean"
-declarations: ["Formalism.UG.P.exists_rep", "Formalism.UG.P.mk_of_eq", "Formalism.UG.P.automorphic_forms_level_finite_holds"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "ed67cf3a90bbe3c7860df5862fc5ae66107be8ab8478ee5523d5db9849d2f594", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 7, "undecided": 4, "verified": 3, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-This module is a noncomputable section in the namespace `Formalism.UG.P`, with `Formalism.UG` opened. The reference notions `Formalism.UG.ClassSet`, `Formalism.UG.AMFK`, `Formalism.UG.stabAt`, and `Formalism.UG.AMFKFinite` are used as defined in the reference material.
+Let \(G\) be a group and let \(\Gamma,K\le G\) be subgroups. Write \(\mathcal C=\Gamma\backslash G/K\) for the set of double cosets and, for \(g\in G\), write \([g]=\Gamma g K\). For \(y\in G\), let
+\[
+\operatorname{Stab}_{\Gamma,K}(y)=\{\gamma\in\Gamma:y^{-1}\gamma y\in K\},
+\]
+where \(\gamma\) is identified with its image in \(G\). For a commutative ring \(k\), a \(k\)-module \(W\), and a representation \(\rho_K\) of \(K\) on \(W\), let \(\mathcal A_{\Gamma,K,\rho_K}\) be the \(k\)-submodule of all functions \(f:G\to W\) satisfying
+\[
+f(\gamma g\kappa)=\rho_K(\kappa^{-1})\bigl(f(g)\bigr)
+\]
+for all \(\gamma\in\Gamma\), \(g\in G\), and \(\kappa\in K\). This is the space of automorphic forms of level \(K\) with values in \(W\), left-invariant under \(\Gamma\) and right-equivariant under \(K\) through \(\rho_K\).
 
-Throughout the `Rep` section, $G$ is a type in `Type` with a group structure. The subgroups $\Gamma,K\le G$ are explicit parameters when they occur. The group structure on $G$ is implicit. In the declarations below, $k$ is a type in `Type` with a commutative ring structure, and $W$ is a type in `Type` with an additive commutative group structure and a $k$-module structure. These structure assumptions are implicit. The source uses `Type`, not an arbitrary universe, for $G,k,W$. The definitions and proofs are noncomputable; in particular, `extend` uses classical choice.
+The main result is the finite-generation theorem: if the double-coset set \(\mathcal C\) is finite and \(k\) is Noetherian and \(W\) is a finitely generated \(k\)-module, then \(\mathcal A_{\Gamma,K,\rho_K}\) is a finitely generated \(k\)-module. The central idea is to choose one representative from each double coset and to show that every element of \(\mathcal A_{\Gamma,K,\rho_K}\) is determined by its values on those representatives; the resulting evaluation map is an injection into a finite direct sum of copies of \(W\).
 
-## D1. `Formalism.UG.P.mem_AMFK_iff`
+<!-- lean: Formalism.UG.P.mem_AMFK_iff -->
+**Lemma 1 (Membership criterion for the automorphic-form space).** Let \(k\) be a commutative ring, let \(W\) be a \(k\)-module, let \(\rho_K\) be a representation of \(K\) on \(W\), and let \(f:G\to W\). Then \(f\in\mathcal A_{\Gamma,K,\rho_K}\) if and only if
+\[
+f(\gamma g\kappa)=\rho_K(\kappa^{-1})\bigl(f(g)\bigr)
+\]
+for all \(\gamma\in\Gamma\), \(g\in G\), and \(\kappa\in K\).
 
-Let $G$ be a group, let $\Gamma,K\le G$, let $k$ be a commutative ring, let $W$ be a $k$-module, let $\rho_K$ be a representation of $K$ on $W$, and let $f:G\to W$. Then
+This is precisely the defining transformation law of \(\mathcal A_{\Gamma,K,\rho_K}\). The left \(\Gamma\)-action is untwisted, while the right \(K\)-action is twisted by the inverse of \(\rho_K\).
 
-$$
-f\in \operatorname{AMFK}(k,\Gamma,K,\rho_K)
-$$
+<!-- lean: Formalism.UG.P.exists_rep -->
+**Lemma 2 (Decomposition relative to a double-coset section).** Let \(s:\mathcal C\to G\) satisfy \([s(c)]=c\) for every \(c\in\mathcal C\). Then for every \(g\in G\) there exist \(\gamma\in\Gamma\) and \(\kappa\in K\) such that
+\[
+g=\gamma\, s([g])\,\kappa.
+\]
 
-if and only if
+Indeed, the hypothesis gives \([s([g])]=[g]\). By the definition of double cosets, two elements \(x,y\in G\) have the same \(\Gamma\)-\(K\)-double coset exactly when \(y=\gamma x\kappa\) for some \(\gamma\in\Gamma\) and \(\kappa\in K\). Applying this with \(x=s([g])\) and \(y=g\) gives the asserted decomposition.
 
-$$
-\forall \gamma\in\Gamma,\ \forall g\in G,\ \forall \kappa\in K,\qquad
-f(\gamma g\kappa)=\rho_K(\kappa^{-1})(f(g)),
-$$
+<!-- lean: Formalism.UG.P.mk_of_eq -->
+**Lemma 3 (Double coset of a represented element).** Let \(s:\mathcal C\to G\) satisfy \([s(c)]=c\) for every \(c\in\mathcal C\). Let \(c\in\mathcal C\), \(g\in G\), \(\gamma\in\Gamma\), and \(\kappa\in K\). If
+\[
+g=\gamma\,s(c)\,\kappa,
+\]
+then \([g]=c\).
 
-where $\gamma,\kappa$ are viewed as elements of $G$. The parameters $\Gamma,K,\rho_K,f$ are explicit; $G,k,W$ and the structure assumptions are implicit.
+Since \(g\) lies in the double coset \(\Gamma s(c)K\), its double coset is \([s(c)]\), which is \(c\) by the section hypothesis.
 
-The proof is immediate from the defining membership condition of `Formalism.UG.AMFK`.
-
-## D2. `Formalism.UG.P.exists_rep`
-
-Let $G$ be a group and $\Gamma,K\le G$. Let
-
-$$
-s:\operatorname{ClassSet}(\Gamma,K)\to G
-$$
-
-be a choice function on double cosets satisfying
-
-$$
-h_s(c):\quad \operatorname{DoubleCoset.mk}_{\Gamma,K}(s(c))=c
-$$
-
-for every double coset $c$. Then for every $g\in G$, there exists a pair $p=(\gamma,\kappa)\in \Gamma\times K$ such that
-
-$$
-g=(\gamma:G)\, s\bigl(\operatorname{DoubleCoset.mk}_{\Gamma,K}(g)\bigr)\,(\kappa:G).
-$$
-
-The parameters $\Gamma,K,s,h_s,g$ are explicit; $G$ and its group structure are implicit.
-
-The proof applies the characterization of equality of double cosets, `DoubleCoset.eq`, to the equality $h_s(\operatorname{DoubleCoset.mk}(g))$. This produces a left multiplier in $\Gamma$ and a right multiplier in $K$. Those witnesses are packaged as an element of $\Gamma\times K$.
-
-## D3. `Formalism.UG.P.mk_of_eq`
-
-Let $s:\operatorname{ClassSet}(\Gamma,K)\to G$ satisfy
-
-$$
-h_s(c):\quad \operatorname{DoubleCoset.mk}_{\Gamma,K}(s(c))=c
-$$
-
-for all $c$. Let $c$ be a double coset, let $g\in G$, let $\gamma\in\Gamma$, let $\kappa\in K$, and assume
-
-$$
-e:\quad g=(\gamma:G)\,s(c)\,(\kappa:G).
-$$
-
-Then
-
-$$
-\operatorname{DoubleCoset.mk}_{\Gamma,K}(g)=c.
-$$
-
-The parameters $\Gamma,K,s,h_s,c,g,\gamma,\kappa,e$ are explicit; $G$ and its group structure are implicit.
-
-The proof rewrites the right-hand side $c$ using the chosen representative $s(c)$, then applies `DoubleCoset.eq`. The witnesses used are $\gamma^{-1}\in\Gamma$ and $\kappa^{-1}\in K$. After substituting the assumed equality $e$, the required double-coset relation reduces to a group identity and is verified by grouping.
-
-## D4. `Formalism.UG.P.rho_eq_of_eq`
-
-Let $k$ be a commutative ring, let $W$ be a $k$-module, and let
-
-$$
-\rho:\Gamma\to \operatorname{Aut}_k(W)
-$$
-
-be a representation of $\Gamma$ on $W$. Let $x\in G$, let $w\in W$, and assume
-
-$$
-h_w:\quad \forall \gamma\in \operatorname{stabAt}(\Gamma,K,x),\quad \rho(\gamma)(w)=w.
-$$
-
-Let $\gamma,\gamma'\in\Gamma$ and $\kappa,\kappa'\in K$. If
-
-$$
-e:\quad (\gamma:G)\,x\,(\kappa:G)=(\gamma':G)\,x\,(\kappa':G),
-$$
-
+<!-- lean: Formalism.UG.P.rho_eq_of_eq -->
+**Lemma 4 (Independence of the \(\Gamma\)-factor under a stabilizer condition).** Let \(\sigma\) be a representation of \(\Gamma\) on a \(k\)-module \(W\). Let \(y\in G\) and \(v\in W\). Suppose that
+\[
+\sigma(\gamma)v=v
+\]
+for every \(\gamma\in\Gamma\) with \(y^{-1}\gamma y\in K\). If \(\gamma,\gamma'\in\Gamma\), \(\kappa,\kappa'\in K\), and
+\[
+\gamma y\kappa=\gamma' y\kappa',
+\]
 then
+\[
+\sigma(\gamma)v=\sigma(\gamma')v.
+\]
 
-$$
-\rho(\gamma)(w)=\rho(\gamma')(w).
-$$
+From the equality \(\gamma y\kappa=\gamma' y\kappa'\) one obtains
+\[
+y^{-1}\bigl(\gamma'^{-1}\gamma\bigr)y=\kappa'\kappa^{-1}.
+\]
+The right-hand side lies in \(K\), so \(\gamma'^{-1}\gamma\in\operatorname{Stab}_{\Gamma,K}(y)\). By hypothesis, \(\sigma(\gamma'^{-1}\gamma)v=v\). Using multiplicativity of \(\sigma\),
+\[
+\sigma(\gamma)v
+=\sigma\bigl(\gamma'(\gamma'^{-1}\gamma)\bigr)v
+=\sigma(\gamma')\bigl(\sigma(\gamma'^{-1}\gamma)v\bigr)
+=\sigma(\gamma')v.
+\]
 
-The parameters $\Gamma,K,\rho,x,w,h_w,\gamma,\gamma',\kappa,\kappa',e$ are explicit; $G,k,W$ and the structure assumptions are implicit.
+<!-- lean: Formalism.UG.P.extend -->
+**Definition 1 (Extension from double-coset representatives).** Let \(s:\mathcal C\to G\) satisfy \([s(c)]=c\) for every \(c\in\mathcal C\). Let \(\sigma\) be a representation of \(\Gamma\) on \(W\), and let \(w:\mathcal C\to W\). For each \(g\in G\), choose a decomposition
+\[
+g=\gamma\,s([g])\,\kappa
+\]
+with \(\gamma\in\Gamma\) and \(\kappa\in K\), as provided by Lemma 2, and define
+\[
+E_{s,\sigma,w}(g)=\sigma(\gamma)\bigl(w([g])\bigr).
+\]
+This gives a function \(E_{s,\sigma,w}:G\to W\) depending on the chosen decompositions.
 
-The proof derives from $e$ the group equality
+<!-- lean: Formalism.UG.P.extend_eq -->
+**Theorem 1 (Evaluation formula for the extension).** Let \(s:\mathcal C\to G\) satisfy \([s(c)]=c\) for every \(c\in\mathcal C\). Let \(\sigma\) be a representation of \(\Gamma\) on \(W\), and let \(w:\mathcal C\to W\). Suppose that for every \(c\in\mathcal C\) and every \(\gamma\in\operatorname{Stab}_{\Gamma,K}(s(c))\),
+\[
+\sigma(\gamma)\bigl(w(c)\bigr)=w(c).
+\]
+Then for every \(c\in\mathcal C\), \(g\in G\), \(\gamma\in\Gamma\), and \(\kappa\in K\) with
+\[
+g=\gamma\,s(c)\,\kappa,
+\]
+one has
+\[
+E_{s,\sigma,w}(g)=\sigma(\gamma)\bigl(w(c)\bigr).
+\]
 
-$$
-\gamma=\gamma' x \kappa' \kappa^{-1} x^{-1}.
-$$
+By Lemma 3, \([g]=c\). Let the chosen decomposition used in Definition 1 be
+\[
+g=\alpha\,s([g])\,\beta=\alpha\,s(c)\,\beta
+\]
+with \(\alpha\in\Gamma\) and \(\beta\in K\). Then
+\[
+\alpha\,s(c)\,\beta=\gamma\,s(c)\,\kappa.
+\]
+Lemma 4, applied with \(y=s(c)\) and \(v=w(c)\), uses the stabilizer hypothesis to give
+\[
+\sigma(\alpha)\bigl(w(c)\bigr)=\sigma(\gamma)\bigl(w(c)\bigr).
+\]
+Therefore
+\[
+E_{s,\sigma,w}(g)
+=\sigma(\alpha)\bigl(w([g])\bigr)
+=\sigma(\alpha)\bigl(w(c)\bigr)
+=\sigma(\gamma)\bigl(w(c)\bigr).
+\]
 
-It follows that
+<!-- lean: Formalism.UG.P.automorphic_forms_level_finite_holds -->
+**Theorem 2 (Finite generation of automorphic forms at finite level).** Let \(G\) be a group, let \(\Gamma,K\le G\) be subgroups, let \(k\) be a commutative Noetherian ring, let \(W\) be a finitely generated \(k\)-module, and let \(\rho_K\) be a representation of \(K\) on \(W\). If the double-coset set \(\mathcal C=\Gamma\backslash G/K\) is finite, then \(\mathcal A_{\Gamma,K,\rho_K}\) is a finitely generated \(k\)-module.
 
-$$
-x^{-1}(\gamma'^{-1}\gamma)x=\kappa'\kappa^{-1}\in K,
-$$
+Choose a section \(r:\mathcal C\to G\) with \([r(c)]=c\) for every \(c\in\mathcal C\), and define the evaluation map
+\[
+L:\mathcal A_{\Gamma,K,\rho_K}\longrightarrow \{\mathcal C\to W\},
+\qquad
+L(f)(c)=f(r(c)).
+\]
+This map is \(k\)-linear. It is injective: if \(L(f)=L(g)\), then for any \(x\in G\), Lemma 2 gives \(\gamma\in\Gamma\) and \(\kappa\in K\) with
+\[
+x=\gamma\,r([x])\,\kappa.
+\]
+Using the transformation law of Lemma 1,
+\[
+f(x)=\rho_K(\kappa^{-1})\bigl(f(r([x]))\bigr)
+=\rho_K(\kappa^{-1})\bigl(g(r([x]))\bigr)
+=g(x).
+\]
+Hence \(f=g\), so \(L\) is injective.
 
-so $\gamma'^{-1}\gamma\in \operatorname{stabAt}(\Gamma,K,x)$. Applying $h_w$ gives
-
-$$
-\rho(\gamma'^{-1}\gamma)(w)=w.
-$$
-
-Using multiplicativity of the representation,
-
-$$
-\rho(\gamma)(w)
-=\rho(\gamma')(\rho(\gamma'^{-1}\gamma)(w))
-=\rho(\gamma')(w).
-$$
-
-## D5. `Formalism.UG.P.extend`
-
-Let $\Gamma,K\le G$, let $k$ be a commutative ring, and let $W$ be a $k$-module. Let
-
-$$
-s:\operatorname{ClassSet}(\Gamma,K)\to G
-$$
-
-satisfy
-
-$$
-h_s(c):\quad \operatorname{DoubleCoset.mk}_{\Gamma,K}(s(c))=c,
-$$
-
-let $\rho$ be a representation of $\Gamma$ on $W$, and let
-
-$$
-w:\operatorname{ClassSet}(\Gamma,K)\to W.
-$$
-
-For $g\in G$, define
-
-$$
-\operatorname{extend}(s,h_s,\rho,w)(g)\in W
-$$
-
-as follows. Choose a pair $p=(\gamma,\kappa)\in\Gamma\times K$ satisfying
-
-$$
-g=(\gamma:G)\,s\bigl(\operatorname{DoubleCoset.mk}_{\Gamma,K}(g)\bigr)\,(\kappa:G),
-$$
-
-which exists by D2. Then set
-
-$$
-\operatorname{extend}(s,h_s,\rho,w)(g)
-:=\rho(\gamma)\bigl(w(\operatorname{DoubleCoset.mk}_{\Gamma,K}(g))\bigr).
-$$
-
-The choice of $p$ is made by classical choice, so the definition is noncomputable. The parameters $\Gamma,K,s,h_s,\rho,w,g$ are explicit; $G,k,W$ and the structure assumptions are implicit.
-
-## D6. `Formalism.UG.P.extend_eq`
-
-Use the same data as in D5: $\Gamma,K\le G$, a commutative ring $k$, a $k$-module $W$, a section $s:\operatorname{ClassSet}(\Gamma,K)\to G$ with
-
-$$
-h_s(c):\quad \operatorname{DoubleCoset.mk}_{\Gamma,K}(s(c))=c,
-$$
-
-a representation $\rho$ of $\Gamma$ on $W$, and $w:\operatorname{ClassSet}(\Gamma,K)\to W$. Assume
-
-$$
-h_w:\quad \forall c,\ \forall \gamma\in \operatorname{stabAt}(\Gamma,K,s(c)),\quad
-\rho(\gamma)(w(c))=w(c).
-$$
-
-Let $c$ be a double coset, $g\in G$, $\gamma\in\Gamma$, $\kappa\in K$, and assume
-
-$$
-e:\quad g=(\gamma:G)\,s(c)\,(\kappa:G).
-$$
-
-Then
-
-$$
-\operatorname{extend}(s,h_s,\rho,w)(g)=\rho(\gamma)(w(c)).
-$$
-
-The parameters $\Gamma,K,s,h_s,\rho,w,h_w,c,g,\gamma,\kappa,e$ are explicit; $k,W$ and the structure assumptions are implicit.
-
-The proof first applies D3 to the equality $e$ and obtains
-
-$$
-\operatorname{DoubleCoset.mk}_{\Gamma,K}(g)=c.
-$$
-
-Let $p=(\gamma_0,\kappa_0)\in\Gamma\times K$ be the pair chosen in the definition of `extend`, so that
-
-$$
-g=(\gamma_0:G)\,s(\operatorname{DoubleCoset.mk}_{\Gamma,K}(g))\,(\kappa_0:G).
-$$
-
-After rewriting $\operatorname{DoubleCoset.mk}(g)=c$, both the chosen representation and $e$ express $g$ as a left $\Gamma$-multiple times $s(c)$ times a right $K$-multiple. Applying D4 with $x=s(c)$, $w=w(c)$, and invariance hypothesis $h_w(c)$, gives
-
-$$
-\rho(\gamma_0)(w(c))=\rho(\gamma)(w(c)).
-$$
-
-By the definition of `extend`, the left-hand side is $\operatorname{extend}(s,h_s,\rho,w)(g)$, so the claimed equality follows.
-
-## D7. `Formalism.UG.P.automorphic_forms_level_finite_holds`
-
-This theorem has no explicit parameters. It proves the closed proposition
-
-$$
-\texttt{Formalism.UG.AMFKFinite}.
-$$
-
-Equivalently, it establishes the statement defined as `Formalism.UG.AMFKFinite` in the reference material.
-
-The proof proceeds as follows. Fix a group $G$, subgroups $\Gamma,K\le G$, a commutative Noetherian ring $k$, a finite $k$-module $W$, a representation $\rho_K$ of $K$ on $W$, and the hypothesis that the double-coset set $\operatorname{ClassSet}(\Gamma,K)$ is finite. The goal is to show that $\operatorname{AMFK}(k,\Gamma,K,\rho_K)$ is a finite $k$-module.
-
-First, for each double coset $c$, choose a representative $g\in G$ with
-
-$$
-\operatorname{DoubleCoset.mk}_{\Gamma,K}(g)=c.
-$$
-
-This gives a function $s:\operatorname{ClassSet}(\Gamma,K)\to G$ with
-
-$$
-h_s(c):\quad \operatorname{DoubleCoset.mk}_{\Gamma,K}(s(c))=c.
-$$
-
-Define a $k$-linear map
-
-$$
-L:\operatorname{AMFK}(k,\Gamma,K,\rho_K)\longrightarrow
-\bigl(\operatorname{ClassSet}(\Gamma,K)\to W\bigr)
-$$
-
-by evaluation at the chosen representatives:
-
-$$
-L(f)(c)=f(s(c)).
-$$
-
-The map $L$ is obtained as a product of the coordinate projections at the points $s(c)$, composed with the inclusion of $\operatorname{AMFK}$ into all functions $G\to W$.
-
-Next, $L$ is injective. Suppose $L(f)=L(g)$. For an arbitrary $x\in G$, D2 gives a pair $p=(\gamma,\kappa)\in\Gamma\times K$ such that
-
-$$
-x=(\gamma:G)\,s(\operatorname{DoubleCoset.mk}_{\Gamma,K}(x))\,(\kappa:G).
-$$
-
-Applying D1 to both $f$ and $g$ with left multiplier $\gamma$, middle point $s(\operatorname{DoubleCoset.mk}(x))$, and right multiplier $\kappa$, one obtains
-
-$$
-f(x)=\rho_K(\kappa^{-1})(f(s(\operatorname{DoubleCoset.mk}(x)))),
-$$
-
-and similarly for $g$. Since $L(f)=L(g)$, the values at the chosen representative agree, so $f(x)=g(x)$. Thus $f=g$ as functions, hence as elements of the submodule $\operatorname{AMFK}$. Therefore $L$ is injective.
-
-The codomain $\operatorname{ClassSet}(\Gamma,K)\to W$ is a finite $k$-module: the index set $\operatorname{ClassSet}(\Gamma,K)$ is finite by hypothesis, and $W$ is a finite $k$-module by assumption. Since $k$ is Noetherian, an injective linear map into a finite $k$-module has finite domain. Applying the finite-module criterion for injective linear maps to $L$ and its injectivity shows that $\operatorname{AMFK}(k,\Gamma,K,\rho_K)$ is a finite $k$-module. This proves `Formalism.UG.AMFKFinite`.
+Since \(\mathcal C\) is finite and \(W\) is a finitely generated \(k\)-module, the module of functions \(\mathcal C\to W\) is a finitely generated \(k\)-module. The Noetherian hypothesis on \(k\) ensures that its submodules are finitely generated as well; equivalently, the image of \(L\), and hence \(\mathcal A_{\Gamma,K,\rho_K}\), is a finitely generated \(k\)-module.

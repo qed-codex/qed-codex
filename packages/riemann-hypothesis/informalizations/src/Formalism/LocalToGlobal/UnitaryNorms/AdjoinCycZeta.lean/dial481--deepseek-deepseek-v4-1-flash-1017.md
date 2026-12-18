@@ -1,447 +1,171 @@
 ---
 module: "src/Formalism/LocalToGlobal/UnitaryNorms/AdjoinCycZeta.lean"
-declarations: ["Formalism.HC.HostRaw.EQ", "Formalism.HC.HostRaw.FI", "Formalism.HC.HostRaw.FQ", "Formalism.HC.HostRaw.mem_EQ", "Formalism.HC.HostRaw.ActsAs", "Formalism.HC.HostRaw.CondEQ", "Formalism.HC.HostRaw.nonempty_emb", "Formalism.HC.HostRaw.exists_aut", "Formalism.HC.HostRaw.range_eq", "Formalism.HC.HostRaw.aut_mem_F", "Formalism.HC.HostRaw.map_FI", "Formalism.HC.HostRaw.mem_F_iff", "Formalism.HC.HostRaw.map_K", "Formalism.HC.HostRaw.mem_K_iff", "Formalism.HC.HostRaw.FQ_le_EQ", "Formalism.HC.HostRaw.KQ_le_EQ", "Formalism.HC.HostRaw.fin_EQ", "Formalism.HC.HostRaw.normal_EQ", "Formalism.HC.HostRaw.fin_FQ", "Formalism.HC.HostRaw.FQ_real", "Formalism.HC.HostRaw.actsAs_of_one", "Formalism.HC.HostRaw.ActsAs.unique", "Formalism.HC.HostRaw.ActsAs.label_unique", "Formalism.HC.HostRaw.ActsAs.sqrt_d", "Formalism.HC.HostRaw.adjoin_cycZeta", "Formalism.HC.HostRaw.EQ_le_cycQ", "Formalism.HC.HostRaw.artin", "Formalism.HC.HostRaw.artin_apply"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "dc7be0b3be3ab0de9ee125d9576d07621d6d472b50096c31d75c017cdf575517", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 31, "undecided": 3, "verified": 28, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a noncomputable section. It works in the namespace `Formalism.HC.HostRaw`, with `open IntermediateField NumberField` and `open Formalism.FrobeniusOrbits Formalism.L2.Host`.
+Throughout, fix a host datum. It provides a number field \(E\) that is finite Galois over \(\mathbb Q\), with Galois group \(G_E\), and an isomorphism \(\gamma:G_E\to\Gamma\) onto the abelian host group \(\Gamma\), a product of two copies of \(\{\pm1\}\) with the multiplicative group of an additive commutative group. It also provides natural-number parameters \(q\) and \(d\), a positive integer \(Q_S\) coprime to \(qd\) and divisible by \(2^{e+2}\) (where \(e\ge 2\) is the level parameter of the frame), an element \(\alpha\in E\) with \(\alpha^2=-d\), the conductor parameter \(N=Q_S q d\), the cyclotomic field \(C_N\) of \(N\)-th roots of unity with a chosen primitive root \(\zeta\), a \(\mathbb Q\)-embedding \(\iota:E\to C_N\), and a homomorphism \(\rho:(\mathbb Z/N\mathbb Z)^\times\to\Gamma\). Write \(\sigma_g=\gamma^{-1}(g)\) for \(g\in\Gamma\). The host data satisfy the compatibility \(\sigma(\alpha)=\varepsilon(\gamma(\sigma))\alpha\) for all \(\sigma\in G_E\), where \(\varepsilon(h)\) is the second coordinate of the first component of \(h\in\Gamma\), and the cyclotomic compatibility: if \(\tau\) is an automorphism of \(C_N\) with \(\tau(\zeta)=\zeta^u\) for a unit \(u\) modulo \(N\), then \(\iota(\sigma_{\rho(u)}x)=\tau(\iota x)\) for all \(x\in E\).
 
-Throughout, $\varphi$ is a `Frame` (implicitly quantified), and $H$ is a `HostRaw \varphi`. From the reference material, $H$ supplies in particular $H.E$, $H.F$, $H.K$, $H.\mathrm{condN}$, $H.\mathrm{gal}$, $H.\mathrm{sqd}$, $H.\mathrm{art}$, $H.\mathrm{cycEmb}$, and $H.\mathrm{cycZeta}$. Also $Qb$ is the algebraic closure of $\mathbb Q$, $Fld$ is the type of intermediate fields $\mathbb Q\subseteq Qb$, and `cycQ`, `KQ`, `mus`, `sqrts`, `IsCond`, and `restr` are as in the reference material.
+The central object is the conjugate-compositum field \(L\): the compositum in \(\overline{\mathbb Q}\) of all conjugates of \(E\). The main results show that all embeddings of \(E\) have the same range \(L\), that \(E\) is isomorphic to \(L\), that \(L\) is finite and normal over \(\mathbb Q\), and that the Artin map describes the Galois action on \(L\) through the cyclotomic character. The central idea is that any two embeddings of the finite Galois field \(E\) differ by an automorphism of \(E\), so the compositum of conjugates is canonically isomorphic to \(E\) itself.
 
-All ordinary mathematical objects in this module live in Lean’s `Type` (universe 0): $H.E$, $Qb$, intermediate fields such as $H.EQ$ and $H.FQ$, and the automorphism/equivalence types. The structure `HostRaw \varphi` itself is in `Type 1` because it contains a field $E:\mathrm{Type}$. The parameter $H$ is explicit in D1–D22, implicit in D23–D26, and explicit again in D27–D31. The parameter $\varphi$ is implicit throughout.
+<!-- lean: Formalism.HC.HostRaw.EQ -->
+**Definition 1 (The conjugate-compositum field \(L\)).** Let
+\[
+L=\bigvee_{j:E\hookrightarrow\overline{\mathbb Q}} j(E),
+\]
+the compositum in \(\overline{\mathbb Q}\) of the images of all \(\mathbb Q\)-embeddings \(j:E\to\overline{\mathbb Q}\).
 
-D1. `Formalism.HC.HostRaw.EQ`
-
-For $\varphi$ and $H$, this is the noncomputable definition
-
-$$
-H.EQ \;=\; \bigvee_{j:H.E\to_{\mathbb Q}Qb} j.\mathrm{fieldRange}
-$$
-
-in the type $Fld$ of intermediate fields $\mathbb Q\subseteq Qb$. The supremum is over all $\mathbb Q$-algebra homomorphisms $j$ from $H.E$ to $Qb$, and $j.\mathrm{fieldRange}$ is the image intermediate field of $j$. Here $H$ is explicit; $\varphi$ is implicit.
-
-D2. `Formalism.HC.HostRaw.FI`
-
-For $H$, this is the intermediate field $\mathbb Q\subseteq H.E$ whose underlying subfield is $H.F$ (the maximal real subfield of $H.E$). It is obtained from the subfield $H.F$ by giving it the rational algebra structure inherited from $H.E$; the required proof that every rational scalar lies in $H.F$ is supplied by the fact that subfields contain the rationals. Thus
-
-$$
-H.FI : \mathrm{IntermediateField}\ \mathbb Q\ H.E.
-$$
-
-The parameter $H$ is explicit.
-
-D3. `Formalism.HC.HostRaw.FQ`
-
-For $H$, this is the noncomputable definition
-
-$$
-H.FQ \;=\; \bigvee_{j:H.E\to_{\mathbb Q}Qb} (H.FI).\mathrm{map}(j)
-$$
-
-in $Fld$. It is the supremum, over all embeddings $j:H.E\to_{\mathbb Q}Qb$, of the image of the intermediate field $H.FI$ under $j$. The parameter $H$ is explicit.
-
-D4. `Formalism.HC.HostRaw.mem_EQ`
-
-For every $\mathbb Q$-algebra homomorphism $j:H.E\to_{\mathbb Q}Qb$ and every $x:H.E$,
-
-$$
-j(x)\in H.EQ.
-$$
-
-Here $H.EQ$ is viewed as a subset of $Qb$. The proof uses the definition of $H.EQ$ as the supremum of the intermediate fields $j.\mathrm{fieldRange}$: the element $j(x)$ lies in $j.\mathrm{fieldRange}$, and every member of this range lies in the supremum. The parameter $H$ is explicit; $j$ and $x$ are explicit.
-
-D5. `Formalism.HC.HostRaw.ActsAs`
-
-For $H$, a $\mathbb Q$-algebra homomorphism
-
-$$
-s:H.EQ\to_{\mathbb Q}Qb
-$$
-
-and an element $g:\varphi.GG$, the proposition $H.\mathrm{ActsAs}(s,g)$ is defined to mean: for every $j:H.E\to_{\mathbb Q}Qb$ and every $x:H.E$,
-
-$$
-s\bigl(\langle j(x),\,H.\mathrm{mem\_EQ}(j,x)\rangle\bigr)
-=
-j\bigl(H.\mathrm{gal}^{-1}(g)(x)\bigr).
-$$
-
-Thus $s$ acts on the element of $H.EQ$ represented by $j(x)$ exactly as $j$ acts after applying the automorphism of $H.E$ corresponding to $g$ under $H.\mathrm{gal}^{-1}$. The parameters $s$ and $g$ are explicit; $H$ is explicit.
-
-D6. `Formalism.HC.HostRaw.CondEQ`
-
-For $H$, this is the proposition
-
-$$
-H.\mathrm{CondEQ} \;=\; \mathrm{IsCond}(H.EQ,H.\mathrm{condN}),
-$$
-
-using the reference predicate `IsCond`. The parameter $H$ is explicit.
-
-D7. `Formalism.HC.HostRaw.nonempty_emb`
-
-For $H$, there exists a $\mathbb Q$-algebra homomorphism $H.E\to_{\mathbb Q}Qb$:
-
-$$
-\mathrm{Nonempty}(H.E\to_{\mathbb Q}Qb).
-$$
-
-The proof uses `IsAlgClosed.lift`, which gives an embedding of the field $H.E$ into the algebraically closed field $Qb$. The parameter $H$ is explicit.
-
-D8. `Formalism.HC.HostRaw.exists_aut`
-
-For $H$ and two $\mathbb Q$-algebra homomorphisms $j,j':H.E\to_{\mathbb Q}Qb$, there exists a $\mathbb Q$-algebra automorphism $\sigma:H.E\simeq_{\mathbb Q}H.E$ such that for every $x:H.E$,
-
-$$
-j'(x)=j(\sigma(x)).
-$$
-
-The proof uses the Galois hypothesis $H.\mathrm{galois}$. The map
-
-$$
-\sigma\mapsto j\circ \sigma
-$$
-
-from automorphisms of $H.E$ to embeddings $H.E\to Qb$ is injective because $j$ is injective. It is bijective by comparing cardinalities using `AlgHom.card` and `IsGalois.card_aut_eq_finrank`. Hence the embedding $j'$ occurs as $j\circ\sigma$ for some $\sigma$, which gives the stated pointwise equality. The parameters $j$ and $j'$ are explicit; $H$ is explicit.
-
-D9. `Formalism.HC.HostRaw.range_eq`
-
-For every $j:H.E\to_{\mathbb Q}Qb$,
-
-$$
-j.\mathrm{fieldRange}=H.EQ.
-$$
-
-The proof has two inclusions. The inclusion $j.\mathrm{fieldRange}\le H.EQ$ is immediate from the definition of $H.EQ$ as the supremum. Conversely, for any other embedding $j'$, D8 gives $\sigma$ with $j'(x)=j(\sigma(x))$ for all $x$, so $j'.\mathrm{fieldRange}\le j.\mathrm{fieldRange}$. Taking the supremum over all $j'$ gives $H.EQ\le j.\mathrm{fieldRange}$. The parameter $j$ is explicit; $H$ is explicit.
-
-D10. `Formalism.HC.HostRaw.aut_mem_F`
-
-For every $\sigma:H.E\simeq_{\mathbb Q}H.E$ and every $x:H.E$, if $x\in H.F$, then
-
-$$
-\sigma(x)\in H.F.
-$$
-
-The proof uses the description of membership in the maximal real subfield $H.F$: to check $\sigma(x)\in H.F$, one checks that for every complex embedding $\psi:H.E\to\mathbb C$, the value $\psi(\sigma(x))$ is real; this follows by applying the hypothesis $x\in H.F$ to the composite embedding $\psi\circ\sigma$. The parameters $\sigma$ and $x$ are explicit; the hypothesis $x\in H.F$ is explicit.
-
-D11. `Formalism.HC.HostRaw.map_FI`
-
-For every $j:H.E\to_{\mathbb Q}Qb$,
-
-$$
-(H.FI).\mathrm{map}(j)=H.FQ.
-$$
-
-The proof is analogous to D9. One inclusion follows from the definition of $H.FQ$ as a supremum. For the reverse inclusion, given another embedding $j'$, D8 supplies $\sigma$ with $j'(x)=j(\sigma(x))$. If $x\in H.FI$, then D10 gives $\sigma(x)\in H.FI$, so every element of the image of $H.FI$ under $j'$ lies in the image under $j$. Taking the supremum over $j'$ gives the result. The parameter $j$ is explicit; $H$ is explicit.
-
-D12. `Formalism.HC.HostRaw.mem_F_iff`
-
-For every $j:H.E\to_{\mathbb Q}Qb$ and every $x:H.E$,
-
-$$
-x\in H.F \quad\Longleftrightarrow\quad j(x)\in H.FQ.
-$$
-
-The proof rewrites $H.FQ$ as $(H.FI).\mathrm{map}(j)$ using D11, then uses the characterization of membership in an image intermediate field. The forward direction sends $x$ to its image $j(x)$. The reverse direction uses injectivity of $j$ to identify a preimage in $H.FI$ with $x$. The parameters $j$ and $x$ are explicit; $H$ is explicit.
-
-D13. `Formalism.HC.HostRaw.map_K`
-
-For every $j:H.E\to_{\mathbb Q}Qb$,
-
-$$
-(H.K).\mathrm{map}(j)=KQ(H.d).
-$$
-
-Here $H.K$ is the intermediate field $\mathbb Q(H.\mathrm{sqd})$, and $KQ(H.d)$ is the reference quadratic field generated by a square root of $-H.d$. The proof first computes
-
-$$
-j(H.\mathrm{sqd})^2=-(H.d)
-$$
-
-in $Qb$, using $H.\mathrm{sqd}^2=-(H.d)$ in $H.E$. It then applies the reference result `Formalism.L2.Host.sqQ_eq` to identify the image of the adjoining field $\mathbb Q(H.\mathrm{sqd})$ with the field generated by this square root. The parameter $j$ is explicit; $H$ is explicit.
-
-D14. `Formalism.HC.HostRaw.mem_K_iff`
-
-For every $j:H.E\to_{\mathbb Q}Qb$ and every $x:H.E$,
-
-$$
-x\in H.K \quad\Longleftrightarrow\quad j(x)\in KQ(H.d).
-$$
-
-The proof rewrites $KQ(H.d)$ as $(H.K).\mathrm{map}(j)$ using D13, then argues as in D12 using injectivity of $j$. The parameters $j$ and $x$ are explicit; $H$ is explicit.
-
-D15. `Formalism.HC.HostRaw.FQ_le_EQ`
-
-For $H$,
-
-$$
-H.FQ\le H.EQ
-$$
-
-as intermediate fields of $Qb$. The proof takes the supremum defining $H.FQ$: each image field $(H.FI).\mathrm{map}(j)$ is contained in $H.EQ$ because every element of the form $j(x)$ lies in $H.EQ$ by D4. Hence the supremum is contained in $H.EQ$. The parameter $H$ is explicit.
-
-D16. `Formalism.HC.HostRaw.KQ_le_EQ`
-
-For $H$,
-
-$$
-KQ(H.d)\le H.EQ.
-$$
-
-The proof chooses an embedding $j:H.E\to_{\mathbb Q}Qb$ using D7. By D13, $KQ(H.d)=(H.K).\mathrm{map}(j)$. Every element of this image is $j(x)$ for some $x\in H.K$, hence lies in $H.EQ$ by D4. The parameter $H$ is explicit.
-
-D17. `Formalism.HC.HostRaw.jOf`
-
-For every $j:H.E\to_{\mathbb Q}Qb$, this is a $\mathbb Q$-algebra equivalence
-
-$$
-H.jOf(j):H.E\simeq_{\mathbb Q}H.EQ,
-$$
-
-where $H.EQ$ is viewed as a type via its coercion to a subtype of $Qb$. It maps $x:H.E$ to the element $\langle j(x),H.\mathrm{mem\_EQ}(j,x)\rangle$ of $H.EQ$. The proof of bijectivity is as follows: injectivity follows from injectivity of $j$; surjectivity follows from D9, which says $j.\mathrm{fieldRange}=H.EQ$, so every element of $H.EQ$ is $j(x)$ for some $x$. The parameters $H$ and $j$ are explicit.
-
-D18. `Formalism.HC.HostRaw.jOf_coe`
-
-For every $j:H.E\to_{\mathbb Q}Qb$ and every $x:H.E$,
-
-$$
-\bigl(H.jOf(j)(x):Qb\bigr)=j(x).
-$$
-
-This is the defining formula of D17 and holds by reflexivity. The parameters $j$ and $x$ are explicit; $H$ is explicit.
-
-D19. `Formalism.HC.HostRaw.fin_EQ`
-
-For $H$, this is the instance
-
-$$
-\mathrm{FiniteDimensional}\ \mathbb Q\ H.EQ.
-$$
-
-The proof chooses an embedding $j$ using D7 and transports finite-dimensionality across the algebra equivalence $H.jOf(j)$ from D17; $H.E$ is finite-dimensional over $\mathbb Q$ because it is a number field. The parameter $H$ is explicit.
-
-D20. `Formalism.HC.HostRaw.normal_EQ`
-
-For $H$, this is the instance
-
-$$
-\mathrm{Normal}\ \mathbb Q\ H.EQ.
-$$
-
-The proof chooses an embedding $j$ using D7, uses the Galois hypothesis $H.\mathrm{galois}$ for $H.E$, and transports normality across the algebra equivalence $H.jOf(j)$ from D17 using `Normal.of_algEquiv`. The parameter $H$ is explicit.
-
-D21. `Formalism.HC.HostRaw.fin_FQ`
-
-For $H$, this is the instance
-
-$$
-\mathrm{FiniteDimensional}\ \mathbb Q\ H.FQ.
-$$
-
-The proof uses the inclusion $H.FQ\le H.EQ$ from D15. This inclusion is injective as a ring map, and $H.EQ$ is finite-dimensional over $\mathbb Q$ by D19, so $H.FQ$ is finite-dimensional over $\mathbb Q$. The parameter $H$ is explicit.
-
-D22. `Formalism.HC.HostRaw.FQ_real`
-
-For every ring homomorphism $\tau:Qb\to\mathbb C$ and every $y:Qb$, if $y\in H.FQ$, then
-
-$$
-\overline{\tau(y)}=\tau(y),
-$$
-
-where complex conjugation is `starRingEnd ℂ`. In other words, every embedding of $H.FQ$ into $\mathbb C$ has real image. The proof chooses an embedding $j:H.E\to_{\mathbb Q}Qb$ using D7 and rewrites $y$ as $j(x)$ for some $x\in H.FI$ using D11. The element $x$ lies in the maximal real subfield $H.F$, so applying its defining reality property to the composite embedding $\tau\circ j$ gives the conclusion. The parameters $\tau$ and $y$ are explicit; the hypothesis $y\in H.FQ$ is explicit; $H$ is explicit.
-
-D23. `Formalism.HC.HostRaw.actsAs_of_one`
-
-Here $H$ is implicit. Let $s:H.EQ\to_{\mathbb Q}Qb$, $g:\varphi.GG$, and let $j:H.E\to_{\mathbb Q}Qb$. Suppose that for every $x:H.E$,
-
-$$
-s\bigl(\langle j(x),H.\mathrm{mem\_EQ}(j,x)\rangle\bigr)
-=
-j\bigl(H.\mathrm{gal}^{-1}(g)(x)\bigr).
-$$
-
-Then
-
-$$
-H.\mathrm{ActsAs}(s,g).
-$$
-
-The proof checks the defining property of `ActsAs` for an arbitrary embedding $j'$. By D8, there is $\sigma:H.E\simeq_{\mathbb Q}H.E$ with $j'(x)=j(\sigma(x))$ for all $x$. Substituting this into the hypothesis and using that all automorphisms of $H.E$ commute with one another (the reference result `Formalism.HC.HostRaw.gal_comm`) gives the required equality for $j'$. The parameters $j$ and the hypothesis are explicit; $s$, $g$, and $H$ are implicit.
-
-D24. `Formalism.HC.HostRaw.ActsAs.unique`
-
-Here $H$ is implicit. For $s,s':H.EQ\to_{\mathbb Q}Qb$ and $g:\varphi.GG$, if
-
-$$
-H.\mathrm{ActsAs}(s,g)
-\quad\text{and}\quad
-H.\mathrm{ActsAs}(s',g),
-$$
-
-then
-
-$$
-s=s'.
-$$
-
-The proof chooses an embedding $j$ using D7. Since $H.jOf(j)$ is surjective, every $y:H.EQ$ is of the form $H.jOf(j)(x)$. Evaluating the two `ActsAs` hypotheses at $j$ and $x$ gives the same value $j(H.\mathrm{gal}^{-1}(g)(x))$, so $s(y)=s'(y)$ for all $y$. The parameters $s,s',g$ and the two hypotheses are explicit in the statement; $H$ is implicit.
-
-D25. `Formalism.HC.HostRaw.ActsAs.label_unique`
-
-Here $H$ is implicit. For $s:H.EQ\to_{\mathbb Q}Qb$ and $g,g':\varphi.GG$, if
-
-$$
-H.\mathrm{ActsAs}(s,g)
-\quad\text{and}\quad
-H.\mathrm{ActsAs}(s,g'),
-$$
-
-then
-
-$$
-g=g'.
-$$
-
-The proof chooses an embedding $j$ using D7. For every $x:H.E$, the two `ActsAs` hypotheses give
-
-$$
-j\bigl(H.\mathrm{gal}^{-1}(g)(x)\bigr)
-=
-s\bigl(\langle j(x),\dots\rangle\bigr)
-=
-j\bigl(H.\mathrm{gal}^{-1}(g')(x)\bigr).
-$$
-
-Since $j$ is injective, $H.\mathrm{gal}^{-1}(g)(x)=H.\mathrm{gal}^{-1}(g')(x)$ for all $x$. Thus $H.\mathrm{gal}^{-1}(g)=H.\mathrm{gal}^{-1}(g')$, and applying the injective map $H.\mathrm{gal}^{-1}$ gives $g=g'$. The parameters $s,g,g'$ and the two hypotheses are explicit; $H$ is implicit.
-
-D26. `Formalism.HC.HostRaw.ActsAs.sqrt_d`
-
-Here $H$ is implicit. Let $s:H.EQ\to_{\mathbb Q}Qb$, $g:\varphi.GG$, and suppose
-
-$$
-H.\mathrm{ActsAs}(s,g).
-$$
-
-Let $x:H.EQ$, and suppose
-
-$$
-(x:Qb)\in \mathrm{sqrts}(-(H.d:\mathbb Z)),
-$$
-
-i.e. $x^2=-H.d$ in $Qb$. Then
-
-$$
-s(x)=\bigl((g_{1,2}:\mathbb Z^\times):\mathbb Z\bigr)\cdot x
-$$
-
-in $Qb$, where $g_{1,2}$ is the second $\mathbb Z^\times$-component of $g$ (the first component of $g$ lies in $\mathbb Z^\times\times\mathbb Z^\times$). The proof chooses an embedding $j$ using D7 and writes $x=j(y)$ for some $y:H.E$. From $x^2=-H.d$ and $H.\mathrm{sqd}^2=-H.d$, injectivity of $j$ gives $y^2=H.\mathrm{sqd}^2$, hence $y=H.\mathrm{sqd}$ or $y=-H.\mathrm{sqd}$. In either case, the defining `ActsAs` equality and the reference hypothesis $H.\mathrm{gal\_sqd}$ compute $s(x)$ as the stated integer multiple of $x$. The parameters $s,g$, the hypothesis $H.\mathrm{ActsAs}(s,g)$, $x$, and the square-root membership are explicit; $H$ is implicit.
-
-D27. `Formalism.HC.HostRaw.actsAs_gal`
-
-Here $H$ is explicit. Let $j:H.E\to_{\mathbb Q}Qb$ and $\sigma:H.E\simeq_{\mathbb Q}H.E$. Define
-
-$$
-s=j\circ\sigma\circ (H.jOf(j))^{-1}
-$$
-
-as a $\mathbb Q$-algebra homomorphism $H.EQ\to_{\mathbb Q}Qb$. Then
-
-$$
-H.\mathrm{ActsAs}(s,H.\mathrm{gal}(\sigma)).
-$$
-
-The proof applies D23 with the fixed embedding $j$. For $x:H.E$, the inverse equivalence $(H.jOf(j))^{-1}$ sends $H.jOf(j)(x)$ back to $x$, so $s$ sends the element represented by $j(x)$ to $j(\sigma(x))$. Since $H.\mathrm{gal}^{-1}(H.\mathrm{gal}(\sigma))=\sigma$, this is exactly the required equality. The parameters $j$ and $\sigma$ are explicit; $H$ is explicit.
-
-D28. `Formalism.HC.HostRaw.adjoin_cycZeta`
-
-Here $H$ is explicit. Let $H.\mathrm{cycZeta}$ be the chosen primitive root in the cyclotomic field `Cond.Cyc H.condN`. Then the intermediate field of `Cond.Cyc H.condN` generated over $\mathbb Q$ by the singleton $\{H.\mathrm{cycZeta}\}$ is the whole field:
-
-$$
-\mathrm{IntermediateField.adjoin}_{\mathbb Q}(\{H.\mathrm{cycZeta}\})=\top.
-$$
-
-The proof uses the reference fact that $H.\mathrm{cycZeta}$ is primitive of order $H.\mathrm{condN}$, hence the cyclotomic extension is generated by it, via `IsCyclotomicExtension.adjoin_primitive_root_eq_top`. It then compares the algebra-adjoin with the intermediate-field adjoin. The parameter $H$ is explicit.
-
-D29. `Formalism.HC.HostRaw.EQ_le_cycQ`
-
-Here $H$ is explicit. Then
-
-$$
-H.EQ\le \mathrm{cycQ}(H.\mathrm{condN})
-$$
-
-as intermediate fields of $Qb$. The proof chooses a $\mathbb Q$-algebra homomorphism
-
-$$
-\kappa:\mathrm{Cond.Cyc}(H.\mathrm{condN})\to_{\mathbb Q}Qb
-$$
-
-using algebraic closedness. The image of the primitive root $\kappa(H.\mathrm{cycZeta})$ is again primitive of order $H.\mathrm{condN}$. Using D28 and the reference identification `Formalism.L2.Host.cycQ_eq`, one obtains
-
-$$
-\kappa.\mathrm{fieldRange}=\mathrm{cycQ}(H.\mathrm{condN}).
-$$
-
-By D9 applied to $\kappa\circ H.\mathrm{cycEmb}$, the field $H.EQ$ is the image of $H.E$ under $\kappa\circ H.\mathrm{cycEmb}$. Therefore $H.EQ$ is contained in the image of $\kappa$, namely $\mathrm{cycQ}(H.\mathrm{condN})$. The parameter $H$ is explicit.
-
-D30. `Formalism.HC.HostRaw.artin`
-
-Here $H$ is explicit. Let $s:Qb\simeq_{\mathbb Q}Qb$, let $u$ be a unit of $\mathbb Z/H.\mathrm{condN}\mathbb Z$, and suppose
-
-$$
-\forall z\in \mathrm{mus}(H.\mathrm{condN}),\quad
-s(z)=z^{u_{\mathrm{val}}},
-$$
-
-where $u_{\mathrm{val}}$ is the natural representative of $u$. Then
-
-$$
-H.\mathrm{ActsAs}\bigl(\mathrm{restr}(H.EQ,s),\,H.\mathrm{art}(u)\bigr).
-$$
-
-The proof chooses a lift
-
-$$
-\kappa:\mathrm{Cond.Cyc}(H.\mathrm{condN})\to_{\mathbb Q}Qb.
-$$
-
-Using the reference result `Formalism.FrobeniusOrbits.Cond.aut`, choose an automorphism $\tau$ of the cyclotomic field such that $\tau(w)=w^{u_{\mathrm{val}}}$ for every $H.\mathrm{condN}$-th root of unity $w$. The hypothesis on $s$ and the primitivity of $H.\mathrm{cycZeta}$ imply that
-
-$$
-s\circ\kappa=\kappa\circ\tau
-$$
-
-on the whole cyclotomic field, because the two sides agree on the generator $H.\mathrm{cycZeta}$ and the cyclotomic field is generated by it. One then applies D23 with the embedding $\kappa\circ H.\mathrm{cycEmb}$. For $x:H.E$, the equality $s(\kappa(H.\mathrm{cycEmb}(x)))=\kappa(\tau(H.\mathrm{cycEmb}(x)))$ and the defining property $H.\mathrm{art\_spec}$ of $H.\mathrm{art}$ give
-
-$$
-s(\kappa(H.\mathrm{cycEmb}(x)))
-=
-\kappa\bigl(H.\mathrm{cycEmb}(H.\mathrm{gal}^{-1}(H.\mathrm{art}(u))(x))\bigr).
-$$
-
-This is precisely the `ActsAs` condition. The parameters $s$, $u$, the hypothesis on $s$, and (implicitly) $H$ are explicit in the statement.
-
-D31. `Formalism.HC.HostRaw.artin_apply`
-
-Here $H$ is explicit. Let $s:Qb\simeq_{\mathbb Q}Qb$, let $u$ be a unit of $\mathbb Z/H.\mathrm{condN}\mathbb Z$, suppose
-
-$$
-\forall z\in \mathrm{mus}(H.\mathrm{condN}),\quad
-s(z)=z^{u_{\mathrm{val}}},
-$$
-
-and let $j:H.E\to_{\mathbb Q}Qb$ and $x:H.E$. Then
-
-$$
-s(j(x))=j\bigl(H.\mathrm{gal}^{-1}(H.\mathrm{art}(u))(x)\bigr).
-$$
-
-This is the explicit evaluation of the `ActsAs` conclusion from D30 at the embedding $j$ and the element $x$. The proof is immediate from D30 by unfolding the restriction map and the definition of `ActsAs`. The parameters $s$, $u$, the hypothesis on $s$, $j$, and $x$ are explicit; $H$ is explicit.
+<!-- lean: Formalism.HC.HostRaw.FI -->
+**Definition 2 (The maximal real subfield as an intermediate field).** Let \(F\) be the maximal real subfield of \(E\), consisting of those \(x\in E\) such that \(\overline{\psi(x)}=\psi(x)\) for every complex embedding \(\psi:E\to\mathbb C\). We view \(F\) as an intermediate field \(\mathbb Q\subseteq F\subseteq E\).
+
+<!-- lean: Formalism.HC.HostRaw.FQ -->
+**Definition 3 (The conjugate-compositum of the real subfield).** Let
+\[
+M=\bigvee_{j:E\hookrightarrow\overline{\mathbb Q}} j(F)\subseteq\overline{\mathbb Q}.
+\]
+
+<!-- lean: Formalism.HC.HostRaw.mem_EQ -->
+**Lemma 4 (Every embedding lands in \(L\)).** For every embedding \(j:E\hookrightarrow\overline{\mathbb Q}\) and every \(x\in E\), one has \(j(x)\in L\). Indeed, \(j(x)\in j(E)\), and \(j(E)\) is one of the fields joined to form \(L\).
+
+<!-- lean: Formalism.HC.HostRaw.ActsAs -->
+**Definition 5 (An algebra homomorphism acts on \(L\) as a host element).** Let \(\lambda:L\to\overline{\mathbb Q}\) be a \(\mathbb Q\)-algebra homomorphism and \(g\in\Gamma\). We say that \(\lambda\) acts as \(g\) if for every embedding \(j:E\hookrightarrow\overline{\mathbb Q}\) and every \(x\in E\),
+\[
+\lambda(j(x))=j(\sigma_g(x)),
+\]
+where on the left \(j(x)\) is regarded as an element of \(L\) via Lemma 4.
+
+<!-- lean: Formalism.HC.HostRaw.CondEQ -->
+**Definition 6 (The conductor condition for \(L\)).** Let \(\mu_N=\{z\in\overline{\mathbb Q}:z^N=1\}\) be the set of \(N\)-th roots of unity, and let \(\mathbb Q(\mu_N)\) be the subfield of \(\overline{\mathbb Q}\) they generate. The condition \(\operatorname{Cond}(L,N)\) means that \(L\subseteq\mathbb Q(\mu_N)\) and, for every positive integer \(m\), if \(L\subseteq\mathbb Q(\mu_m)\), then \(N\mid m\). The proposition \(\operatorname{CondEQ}\) asserts \(\operatorname{Cond}(L,N)\).
+
+<!-- lean: Formalism.HC.HostRaw.nonempty_emb -->
+**Lemma 7 (Existence of an embedding into \(\overline{\mathbb Q}\)).** There exists a \(\mathbb Q\)-embedding \(E\to\overline{\mathbb Q}\). This follows because \(\overline{\mathbb Q}\) is algebraically closed and contains a copy of the algebraic number field \(E\).
+
+<!-- lean: Formalism.HC.HostRaw.exists_aut -->
+**Theorem 8 (Any two embeddings differ by an automorphism of \(E\)).** For any two embeddings \(j,j':E\hookrightarrow\overline{\mathbb Q}\), there exists \(\sigma\in G_E\) such that \(j'(x)=j(\sigma x)\) for all \(x\in E\). Since \(E/\mathbb Q\) is finite separable, the set of embeddings has cardinal \([E:\mathbb Q]\), equal to \(|G_E|\) because \(E/\mathbb Q\) is Galois. The map \(\sigma\mapsto j\circ\sigma\) is injective, because \(j\) is injective, and hence bijective by equality of finite cardinalities. Thus \(j'=j\circ\sigma\) for some \(\sigma\in G_E\).
+
+<!-- lean: Formalism.HC.HostRaw.range_eq -->
+**Theorem 9 (All embeddings have the same range \(L\)).** For every embedding \(j:E\hookrightarrow\overline{\mathbb Q}\), one has \(j(E)=L\). By definition \(j(E)\subseteq L\). Conversely, if \(j'\) is any embedding, Theorem 8 gives \(j'=j\circ\sigma\), so \(j'(E)\subseteq j(E)\). Taking the compositum over all \(j'\) gives \(L\subseteq j(E)\), hence equality.
+
+<!-- lean: Formalism.HC.HostRaw.aut_mem_F -->
+**Lemma 10 (The maximal real subfield is stable under all automorphisms of \(E\)).** For every \(\sigma\in G_E\) and \(x\in F\), one has \(\sigma x\in F\). Indeed, for any complex embedding \(\psi:E\to\mathbb C\), the composition \(\psi\circ\sigma\) is again a complex embedding. Since \(x\in F\), we have \(\overline{\psi(\sigma x)}=\psi(\sigma x)\), so \(\sigma x\) satisfies the defining reality condition.
+
+<!-- lean: Formalism.HC.HostRaw.map_FI -->
+**Theorem 11 (Every embedding carries \(F\) onto the same subfield \(M\)).** For every embedding \(j:E\hookrightarrow\overline{\mathbb Q}\), one has \(j(F)=M\). By definition \(j(F)\subseteq M\). For any other embedding \(j'\), Theorem 8 writes \(j'=j\circ\sigma\). Then \(j'(F)=j(\sigma F)\subseteq j(F)\) by Lemma 10. Taking the compositum over all \(j'\) gives \(M\subseteq j(F)\), hence equality.
+
+<!-- lean: Formalism.HC.HostRaw.mem_F_iff -->
+**Corollary 12 (Membership in \(F\) via an embedding).** For every embedding \(j:E\hookrightarrow\overline{\mathbb Q}\) and \(x\in E\), one has \(x\in F\) if and only if \(j(x)\in M\). By Theorem 11, \(j(F)=M\). If \(x\in F\), then \(j(x)\in M\). Conversely, if \(j(x)\in j(F)\), injectivity of \(j\) gives \(x\in F\).
+
+<!-- lean: Formalism.HC.HostRaw.map_K -->
+**Theorem 13 (The image of \(\mathbb Q(\alpha)\) is the field generated by all square roots of \(-d\)).** Let
+\[
+K=\mathbb Q(\alpha),\qquad
+K_{\bar{\mathbb Q}}=\mathbb Q\bigl(\{\beta\in\overline{\mathbb Q}:\beta^2=-d\}\bigr).
+\]
+For every embedding \(j:E\hookrightarrow\overline{\mathbb Q}\), one has \(j(K)=K_{\bar{\mathbb Q}}\). Since \(\alpha^2=-d\), also \(j(\alpha)^2=-d\). The square roots of \(-d\) in \(\overline{\mathbb Q}\) are exactly \(j(\alpha)\) and \(-j(\alpha)\), so the field they generate is \(\mathbb Q(j(\alpha))=j(\mathbb Q(\alpha))\).
+
+<!-- lean: Formalism.HC.HostRaw.mem_K_iff -->
+**Corollary 14 (Membership in \(\mathbb Q(\alpha)\) via an embedding).** For every embedding \(j:E\hookrightarrow\overline{\mathbb Q}\) and \(x\in E\), one has \(x\in K\) if and only if \(j(x)\in K_{\bar{\mathbb Q}}\). This follows from Theorem 13 and injectivity of \(j\).
+
+<!-- lean: Formalism.HC.HostRaw.FQ_le_EQ -->
+**Proposition 15 (\(M\) is contained in \(L\)).** One has \(M\subseteq L\). For each embedding \(j\), \(j(F)\subseteq j(E)\), and \(j(E)\subseteq L\) by Lemma 4. Taking the compositum over all \(j\) gives \(M\subseteq L\).
+
+<!-- lean: Formalism.HC.HostRaw.KQ_le_EQ -->
+**Proposition 16 (\(K_{\bar{\mathbb Q}}\) is contained in \(L\)).** One has \(K_{\bar{\mathbb Q}}\subseteq L\). Choose an embedding \(j\) by Lemma 7. By Theorem 13, \(K_{\bar{\mathbb Q}}=j(K)\). Since \(K\subseteq E\), we have \(j(K)\subseteq j(E)\subseteq L\) by Lemma 4.
+
+<!-- lean: Formalism.HC.HostRaw.jOf -->
+**Definition 17 (The isomorphism \(E\simeq L\) induced by an embedding).** For an embedding \(j:E\hookrightarrow\overline{\mathbb Q}\), define \(j_L:E\to L\) by \(j_L(x)=j(x)\), with values in \(L\) via Lemma 4. It is a \(\mathbb Q\)-algebra isomorphism onto \(L\): it is injective because \(j\) is injective, and it is surjective because \(j(E)=L\) by Theorem 9.
+
+<!-- lean: Formalism.HC.HostRaw.jOf_coe -->
+**Lemma 18 (The isomorphism \(j_L\) agrees with \(j\)).** For every embedding \(j\) and every \(x\in E\), the element \(j_L(x)\in L\), viewed in \(\overline{\mathbb Q}\), is \(j(x)\). This is immediate from the definition of \(j_L\).
+
+<!-- lean: Formalism.HC.HostRaw.fin_EQ -->
+**Proposition 19 (\(L\) is finite-dimensional over \(\mathbb Q\)).** One has \([L:\mathbb Q]<\infty\). Choose an embedding \(j\) by Lemma 7. The isomorphism \(j_L:E\to L\) is \(\mathbb Q\)-linear, so \([L:\mathbb Q]=[E:\mathbb Q]\), finite because \(E\) is a number field.
+
+<!-- lean: Formalism.HC.HostRaw.normal_EQ -->
+**Proposition 20 (\(L\) is normal over \(\mathbb Q\)).** The extension \(L/\mathbb Q\) is normal. Choose an embedding \(j\) and use the \(\mathbb Q\)-algebra isomorphism \(j_L:E\to L\). Since \(E/\mathbb Q\) is Galois, hence normal, normality is transported by the isomorphism \(j_L\).
+
+<!-- lean: Formalism.HC.HostRaw.fin_FQ -->
+**Proposition 21 (\(M\) is finite-dimensional over \(\mathbb Q\)).** One has \([M:\mathbb Q]<\infty\). By Proposition 15, \(M\subseteq L\). The inclusion \(M\hookrightarrow L\) is injective and \(\mathbb Q\)-linear, and \(L\) is finite-dimensional over \(\mathbb Q\) by Proposition 19; hence \(M\) is finite-dimensional over \(\mathbb Q\).
+
+<!-- lean: Formalism.HC.HostRaw.FQ_real -->
+**Proposition 22 (Elements of \(M\) are totally real).** For every ring homomorphism \(\theta:\overline{\mathbb Q}\to\mathbb C\) and every \(y\in M\), one has \(\overline{\theta(y)}=\theta(y)\). By Theorem 11, write \(y=j(x)\) with \(x\in F\). Since \(x\) lies in the maximal real subfield, for the complex embedding \(\theta\circ j:E\to\mathbb C\) we have \(\overline{\theta(j(x))}=\theta(j(x))\). Thus \(\theta(y)\) is real.
+
+<!-- lean: Formalism.HC.HostRaw.actsAs_of_one -->
+**Theorem 23 (Checking the action on one embedding suffices).** Let \(\lambda:L\to\overline{\mathbb Q}\) be a \(\mathbb Q\)-algebra homomorphism and \(g\in\Gamma\). Suppose there exists an embedding \(j:E\hookrightarrow\overline{\mathbb Q}\) such that
+\[
+\lambda(j(x))=j(\sigma_g(x))
+\]
+for all \(x\in E\). Then \(\lambda\) acts as \(g\) on \(L\), that is, the same identity holds for every embedding \(j'\) in place of \(j\). Indeed, for another embedding \(j'\), Theorem 8 gives \(j'=j\circ\sigma\) for some \(\sigma\in G_E\). For \(x\in E\),
+\[
+\lambda(j'(x))=\lambda(j(\sigma x))=j(\sigma_g(\sigma x)).
+\]
+The desired right-hand side is \(j'(\sigma_g(x))=j(\sigma(\sigma_g x))\). Since \(G_E\) is abelian, \(\sigma_g\) and \(\sigma\) commute, so the two expressions agree.
+
+<!-- lean: Formalism.HC.HostRaw.ActsAs.unique -->
+**Theorem 24 (An action is determined by its label).** If \(\lambda,\lambda':L\to\overline{\mathbb Q}\) both act as the same \(g\in\Gamma\), then \(\lambda=\lambda'\). Choose an embedding \(j\) by Lemma 7. Since \(j_L:E\to L\) is surjective, every element of \(L\) is \(j_L(x)=j(x)\) for some \(x\in E\). Both \(\lambda\) and \(\lambda'\) send \(j(x)\) to \(j(\sigma_g(x))\), so they agree on all of \(L\).
+
+<!-- lean: Formalism.HC.HostRaw.ActsAs.label_unique -->
+**Theorem 25 (The label of an action is unique).** If a fixed \(\lambda:L\to\overline{\mathbb Q}\) acts as both \(g\) and \(g'\) in \(\Gamma\), then \(g=g'\). Choose an embedding \(j\). For every \(x\in E\),
+\[
+j(\sigma_g(x))=\lambda(j(x))=j(\sigma_{g'}(x)).
+\]
+Since \(j\) is injective, \(\sigma_g(x)=\sigma_{g'}(x)\) for all \(x\), so \(\sigma_g=\sigma_{g'}\). Since \(\gamma\) is an isomorphism, \(g=g'\).
+
+<!-- lean: Formalism.HC.HostRaw.ActsAs.sqrt_d -->
+**Theorem 26 (The action on square roots of \(-d\) is by a sign).** Let \(\lambda:L\to\overline{\mathbb Q}\) act as \(g\in\Gamma\). If \(x\in L\) satisfies \(x^2=-d\), then
+\[
+\lambda(x)=\varepsilon(g)x,
+\]
+where \(\varepsilon(g)\in\{\pm1\}\) is the second coordinate of the first component of \(g\), viewed in \(\overline{\mathbb Q}\). Choose an embedding \(j\) and \(y\in E\) with \(x=j(y)\), possible by Theorem 9. Then \(j(y^2)=x^2=-d=j(\alpha^2)\). Since \(j\) is injective, \(y^2=\alpha^2\), so \(y=\alpha\) or \(y=-\alpha\). The host compatibility gives \(\sigma_g(\alpha)=\varepsilon(g)\alpha\). If \(y=\alpha\), then
+\[
+\lambda(x)=\lambda(j(\alpha))=j(\sigma_g(\alpha))
+=j(\varepsilon(g)\alpha)=\varepsilon(g)x.
+\]
+If \(y=-\alpha\), then \(x=-j(\alpha)\) and the same computation with the minus sign gives \(\lambda(x)=\varepsilon(g)x\).
+
+<!-- lean: Formalism.HC.HostRaw.actsAs_gal -->
+**Theorem 27 (Every automorphism of \(E\) acts on \(L\) through the chosen embedding).** Let \(j:E\hookrightarrow\overline{\mathbb Q}\) be an embedding and \(\sigma\in G_E\). Define \(\lambda:L\to\overline{\mathbb Q}\) by \(\lambda=j\circ\sigma\circ j_L^{-1}\), where \(j_L:E\to L\) is the isomorphism from Definition 17. Then \(\lambda\) acts as \(\gamma(\sigma)\in\Gamma\). For \(x\in E\),
+\[
+\lambda(j_L(x))=j(\sigma x).
+\]
+Since \(\gamma^{-1}(\gamma(\sigma))=\sigma\), this is the defining identity for action as \(\gamma(\sigma)\) on the single embedding \(j\). By Theorem 23, it holds for all embeddings.
+
+<!-- lean: Formalism.HC.HostRaw.adjoin_cycZeta -->
+**Theorem 28 (The chosen primitive root generates the cyclotomic field).** In the cyclotomic field \(C_N\), the subfield generated over \(\mathbb Q\) by the chosen primitive \(N\)-th root \(\zeta\) is the whole field:
+\[
+\mathbb Q(\zeta)=C_N.
+\]
+This is the standard generation property of a cyclotomic extension: a primitive \(N\)-th root generates the cyclotomic field of \(N\)-th roots of unity.
+
+<!-- lean: Formalism.HC.HostRaw.EQ_le_cycQ -->
+**Theorem 29 (\(L\) lies in the cyclotomic field generated by \(N\)-th roots of unity).** One has \(L\subseteq\mathbb Q(\mu_N)\) inside \(\overline{\mathbb Q}\). Choose an embedding \(\kappa:C_N\to\overline{\mathbb Q}\). Since \(\zeta\) is primitive of order \(N\), \(\kappa(\zeta)\) is a primitive \(N\)-th root of unity, and by Theorem 28 transported by \(\kappa\), \(\kappa(C_N)=\mathbb Q(\kappa(\zeta))=\mathbb Q(\mu_N)\). The composition \(\kappa\circ\iota:E\to\overline{\mathbb Q}\) is an embedding, so by Theorem 9 its range is \(L\). Therefore \(L=\kappa(\iota(E))\subseteq\kappa(C_N)=\mathbb Q(\mu_N)\).
+
+<!-- lean: Formalism.HC.HostRaw.artin -->
+**Theorem 30 (The Artin map realizes the cyclotomic action on \(L\)).** Let \(\eta:\overline{\mathbb Q}\to\overline{\mathbb Q}\) be a \(\mathbb Q\)-automorphism and let \(u\in(\mathbb Z/N\mathbb Z)^\times\). Suppose that for every \(z\in\mu_N\),
+\[
+\eta(z)=z^u,
+\]
+where \(z^u\) means \(z^{\operatorname{val}(u)}\) for the chosen integer representative of \(u\). Then the restriction \(\eta|_L:L\to\overline{\mathbb Q}\) acts as \(\rho(u)\in\Gamma\). Choose an embedding \(\kappa:C_N\to\overline{\mathbb Q}\). By the standard cyclotomic automorphism property, there is a \(\mathbb Q\)-automorphism \(\tau\) of \(C_N\) with \(\tau(\zeta)=\zeta^u\). Since \(\zeta\) generates \(C_N\) by Theorem 28, and since \(\eta\) and \(\kappa\circ\tau\) agree on \(\kappa(\zeta)\), they agree on all of \(C_N\): \(\eta\circ\kappa=\kappa\circ\tau\). For \(x\in E\), the host cyclotomic compatibility gives
+\[
+\iota(\sigma_{\rho(u)}x)=\tau(\iota x).
+\]
+Applying \(\kappa\),
+\[
+\eta(\kappa(\iota x))=\kappa(\tau(\iota x))
+=\kappa(\iota(\sigma_{\rho(u)}x)).
+\]
+Thus \(\eta|_L\) acts as \(\rho(u)\) on the single embedding \(\kappa\circ\iota\). By Theorem 23, it acts as \(\rho(u)\) on all embeddings.
+
+<!-- lean: Formalism.HC.HostRaw.artin_apply -->
+**Corollary 31 (Pointwise form of the Artin action).** Under the hypotheses of Theorem 30, for every embedding \(j:E\hookrightarrow\overline{\mathbb Q}\) and every \(x\in E\),
+\[
+\eta(j(x))=j(\sigma_{\rho(u)}(x)).
+\]
+This is exactly the defining identity of the action asserted in Theorem 30.

@@ -1,448 +1,309 @@
 ---
 module: "src/Formalism/LocalRingCardinality/DataKap.lean"
-declarations: ["Formalism.BasicNotions.DV.eQ", "Formalism.BasicNotions.DV.sigPar", "Formalism.BasicNotions.DV.aPlusQ", "Formalism.BasicNotions.DV.aMinusQ", "Formalism.BasicNotions.DV.aPlus", "Formalism.BasicNotions.DV.aMinus", "Formalism.BasicNotions.DV.KapDef", "Formalism.BasicNotions.DV.eQ_cast", "Formalism.BasicNotions.DV.eQ_int", "Formalism.BasicNotions.DV.sigPar_int", "Formalism.BasicNotions.DV.nV_cast", "Formalism.BasicNotions.DV.aPlusQ_eq", "Formalism.BasicNotions.DV.aPlusQ_int", "Formalism.BasicNotions.DV.aMinusQ_int", "Formalism.BasicNotions.DV.aPlusQ_last", "Formalism.BasicNotions.DV.aMinusQ_last", "Formalism.BasicNotions.DV.exists_blocks", "Formalism.BasicNotions.DV.lamTr", "Formalism.BasicNotions.DV.LamDef", "Formalism.BasicNotions.DV.LamScalar", "Formalism.BasicNotions.DV.lamTr_of_scalar", "Formalism.BasicNotions.DV.lamProd"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "83207091b4c0bd88f7158d515e1fa40a9378713d3bda9da2d952ba5df75f8aaa", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 33, "undecided": 11, "verified": 22, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-This module is a noncomputable section in the namespace `Formalism.BasicNotions`, with `BigOperators` open. The declarations D1–D22 are in the namespace `Formalism.BasicNotions.DV`; D23–D27 are in `Formalism.BasicNotions.RowSide`; D28–D33 are in `Formalism.BasicNotions` with the displayed prefixes. All definitions are noncomputable.
+We develop the numerical constants used in a sharp row-lattice bound. Rational parameter arrays parametrized by a tuple are converted into integer block arrays, a normalized trace on isotypic components is defined, and a positive constant is extracted from the determinant of a base-level Gram operator divided by a product of lambda factors. The main theorem shows that, when the ambient row dimension is positive, the existence of some sharp lattice-bound constant is equivalent to the sharp lattice-bound condition holding for the single extracted constant.
 
-Most declarations take an ambient object `D : Formalism.BasicNotions.D7`, a structure in `Type 1`. Its row data are denoted `D.what₂`, its ranks data by `D.R`, and its parameter map by `D.hc`. In D23–D27 there are also ambient variables `D : D7`, a type `EE` lying in `Type` (not `Type 1`), with implicit assumptions that `EE` is a complex normed additive group, a complex inner product space, and finite-dimensional over `ℂ`, and an explicit `S : RowSide D EE`. The structure `RowSide D EE` itself lies in `Type 1`. Natural-number subtraction is truncated subtraction, as usual in Lean.
+We fix an ambient arithmetic datum \(D\). Its rank datum supplies natural numbers \(k, m, t, r, n_V\) satisfying \(m \ge 2\), \(m + 3 \le k\), \(t\) odd, and
+\[
+r = k + m - 1, \qquad n_V = r + t.
+\]
+Write \(\operatorname{Fin}(n) = \{0, \ldots, n-1\}\). The arithmetic datum \(D\) further supplies:
+- a set of archimedean indices \(\mathcal T\), a set of finite types \(\mathrm{FT}\), a set of tuples \(\mathrm{Tup}\), and a base tuple \(\mu_0 \in \mathrm{Tup}\);
+- for each \(\tau \in \mathcal T\), rational parameters
+\[
+v_i(\tau)\quad (0 \le i < k - 1), \qquad
+b_j(\tau)\quad (0 \le j < m), \qquad
+e_j(\tau)\quad (0 \le j < m),
+\]
+such that all \(v_i(\tau), b_j(\tau), e_j(\tau)\) are integers and satisfy the gap inequalities \(e_j(\tau) - b_j(\tau) \ge (t+3)/2\) and \(b_{j+1}(\tau) - e_j(\tau) \ge (t+3)/2\);
+- for each \(j \in \mathbb N\), a finite-dimensional complex inner-product space \(M_j\), and for each \(\pi \in \mathrm{FT}\), an isotypic subspace \(V_{j,\pi} \subseteq M_j\) with orthogonal projection \(P_{j,\pi} : M_j \to M_j\);
+- for each \(\mu \in \mathrm{Tup}\) and \(j \in \mathbb N\), a finite-dimensional complex inner-product space \(W_{\mu,j}\), a complex-linear map \(\Theta_{\mu,j} : W_{\mu,j} \to M_j\) with adjoint \(\Theta_{\mu,j}^* : M_j \to W_{\mu,j}\), and real scalar parameters \(\ell_{\mu,j,\pi}\) for \(\pi \in \mathrm{FT}\);
+- integer arrays \(\mathrm{kaBig}_{j,\tau} : \operatorname{Fin}(k + j - 1) \to \mathbb Z\) and \(\mathrm{kaSmall}_{j,\tau} : \operatorname{Fin}(m - j) \to \mathbb Z\), with block sizes
+\[
+\operatorname{sigW}(j) = (k + j - 1,\; m - j).
+\]
 
-## D1. `Formalism.BasicNotions.DV.eQ`
+<!-- lean: Formalism.BasicNotions.DV.eQ -->
+**Definition 1 (The size function).** For \(j \in \mathbb N\) and \(\tau \in \mathcal T\), define
+\[
+\epsilon_j(\tau) =
+\begin{cases}
+e_{j-1}(\tau), & 1 \le j \le m,\\
+0, & \text{otherwise}.
+\end{cases}
+\]
 
-For explicit parameters `D : D7`, `j : ℕ`, and `τ : D.what₂.Tau`, the value `eQ D j τ` is a rational number. If `1 ≤ j` and `j ≤ D.R.m`, it is the `j-1`-th entry of the finite sequence `(D.hc τ).e` on `Fin D.R.m`, namely `(D.hc τ).e ⟨j-1, _⟩`; otherwise it is `0`.
+<!-- lean: Formalism.BasicNotions.DV.sigPar -->
+**Definition 2 (The signed parameter function).** For \(i \in \mathbb N\) and \(\tau \in \mathcal T\), define
+\[
+\varsigma_\tau(i) =
+\begin{cases}
+v_i(\tau), & i < k - 1,\\
+-b_{\,i-(k-1)}(\tau), & k - 1 \le i < k - 1 + m,\\
+0, & \text{otherwise}.
+\end{cases}
+\]
 
-## D2. `Formalism.BasicNotions.DV.sigPar`
-
-For explicit `D : D7`, `τ : D.what₂.Tau`, and `i : ℕ`, the value `sigPar D τ i : ℚ` is defined piecewise. If `i < D.R.k - 1`, it is the `i`-th entry of `(D.hc τ).v` on `Fin (D.R.k - 1)`. Otherwise, if `i - (D.R.k - 1) < D.R.m`, it is the negative of the entry of `(D.hc τ).b` at index `i - (D.R.k - 1)` in `Fin D.R.m`. Otherwise it is `0`.
-
-## D3. `Formalism.BasicNotions.DV.aPlusQ`
-
-For explicit `D : D7`, `j : ℕ`, `τ : D.what₂.Tau`, and `i : ℕ`,
-
-$$
-aPlusQ(D,j,\tau,i)
+<!-- lean: Formalism.BasicNotions.DV.aPlusQ -->
+**Definition 3 (The plus numbers).** For \(j, i \in \mathbb N\) and \(\tau \in \mathcal T\), define
+\[
+a_j^+(\tau, i)
 =
-sigPar(D,\tau,i)+eQ(D,j,\tau)
--\frac{D.R.nV-1-2i}{2}
--\frac{(D.R.k+j-1)-(D.R.m-j)}{2},
-$$
-
-with all displayed natural numbers coerced to `ℚ` in the rational expression. The result lies in `ℚ`.
-
-## D4. `Formalism.BasicNotions.DV.aMinusQ`
-
-For explicit `D : D7`, `j : ℕ`, `τ : D.what₂.Tau`, and `c : ℕ`,
-
-$$
-aMinusQ(D,j,\tau,c)
-=
-\left(\begin{cases}
-(D.hc\,\tau).b_{j+c}, & j+c<D.R.m,\\
-0, & \text{otherwise}
-\end{cases}\right)
--eQ(D,j,\tau)
--\frac{D.R.t+1+2c}{2},
-$$
-
-where the first term uses the entry of `(D.hc τ).b` at index `j+c` in `Fin D.R.m`, and all natural numbers are coerced to `ℚ`. The result lies in `ℚ`.
-
-## D5. `Formalism.BasicNotions.DV.aPlus`
-
-For explicit `D : D7`, `j : ℕ`, `τ : D.what₂.Tau`, and `i : ℕ`, `aPlus D j τ i : ℝ` is the real coercion of the rational number `aPlusQ D j τ i`.
-
-## D6. `Formalism.BasicNotions.DV.aMinus`
-
-For explicit `D : D7`, `j : ℕ`, `τ : D.what₂.Tau`, and `c : ℕ`, `aMinus D j τ c : ℝ` is the real coercion of the rational number `aMinusQ D j τ c`.
-
-## D7. `Formalism.BasicNotions.DV.KapDef`
-
-For explicit `D : D7`, `KapDef D` is the proposition asserting that for every natural `j` with `1 ≤ j` and `j ≤ D.R.m`, and for every `τ : D.what₂.Tau`, both of the following hold:
-
-1. For every `i : Fin (D.R.sigW j).1`, the integer `D.what₂.kaBig j τ i`, coerced to `ℚ`, equals `aPlusQ D j τ i`.
-2. For every `c : Fin (D.R.sigW j).2`, the integer `D.what₂.kaSmall j τ c`, coerced to `ℚ`, equals `- aMinusQ D j τ c`.
-
-## D8. `Formalism.BasicNotions.DV.eQ_cast`
-
-For explicit `D : D7`, `j : ℕ`, and `τ : D.what₂.Tau`,
-
-$$
-((eQ(D,j,\tau):\mathbb Q):\mathbb R) = wSz(D,j,\tau).
-$$
-
-The proof unfolds both `eQ` and the reference definition `wSz`, splits on the same condition `1 ≤ j ∧ j ≤ D.R.m`, and simplifies in both branches.
-
-## D9. `Formalism.BasicNotions.DV.eQ_int`
-
-For explicit `D : D7`, `j : ℕ`, and `τ : D.what₂.Tau`, there exists an integer `z` such that
-
-$$
-eQ(D,j,\tau)=z.
-$$
-
-The proof splits on the defining condition of `eQ`. In the true branch it uses the integrality field `(D.hc τ).e_int` for the relevant entry of `e`; in the false branch it uses `z=0`.
-
-## D10. `Formalism.BasicNotions.DV.sigPar_int`
-
-For explicit `D : D7`, `τ : D.what₂.Tau`, and `i : ℕ`, there exists an integer `z` such that
-
-$$
-sigPar(D,\tau,i)=z.
-$$
-
-The proof splits on the two defining cases. In the `v` case it uses `(D.hc τ).v_int`. In the `b` case it uses `(D.hc τ).b_int` for the index `i-(D.R.k-1)` and then takes the negative of that integer because the definition has a minus sign. In the final case it uses `0`.
-
-## D11. `Formalism.BasicNotions.DV.nV_cast`
-
-For explicit `R : Ranks`,
-
-$$
-(R.nV:\mathbb Q)=(R.k:\mathbb Q)+(R.m:\mathbb Q)-1+(R.t:\mathbb Q).
-$$
-
-The proof uses the definitions `R.nV = R.r + R.t` and `R.r = R.k + R.m - 1`; since `two_le_m` implies `1 ≤ R.k + R.m`, the natural subtraction cast is handled correctly, and the equality is finished by ring simplification.
-
-## D12. `Formalism.BasicNotions.DV.aPlusQ_eq`
-
-For explicit `D : D7`, `j : ℕ`, `τ : D.what₂.Tau`, and `i : ℕ`,
-
-$$
-aPlusQ(D,j,\tau,i)
-=
-sigPar(D,\tau,i)+eQ(D,j,\tau)
--\bigl((D.R.k:\mathbb Q)+j-1-1-i\bigr)
--\frac{(D.R.t:\mathbb Q)+1}{2}.
-$$
-
-The proof unfolds `aPlusQ`, rewrites using `nV_cast`, and simplifies by ring.
-
-## D13. `Formalism.BasicNotions.DV.aPlusQ_int`
-
-For explicit `D : D7`, `j : ℕ`, `τ : D.what₂.Tau`, and `i : ℕ`, there exists an integer `z` such that
-
-$$
-aPlusQ(D,j,\tau,i)=z.
-$$
-
-The proof obtains an integer for `sigPar(D,τ,i)` from `sigPar_int`, an integer for `eQ(D,j,τ)` from `eQ_int`, and writes the odd integer `D.R.t` as `2s+1` using `D.R.t_odd`. It then chooses
-
-$$
-a+b-\bigl((D.R.k:\mathbb Z)+j-1-1-i\bigr)-(s+1),
-$$
-
-where `a` and `b` represent the two integral values. The equality follows by `aPlusQ_eq`, substitution, casting, and ring simplification.
-
-## D14. `Formalism.BasicNotions.DV.aMinusQ_int`
-
-For explicit `D : D7`, `j : ℕ`, `τ : D.what₂.Tau`, and `c : ℕ`, there exists an integer `z` such that
-
-$$
-aMinusQ(D,j,\tau,c)=z.
-$$
-
-The proof first notes that the conditional `b`-term in `aMinusQ` is an integer, using `(D.hc τ).b_int` when the condition holds and `0` otherwise. It also obtains an integer for `eQ(D,j,τ)` and writes `D.R.t = 2s+1`. The chosen integer is
-
-$$
-a-b-(s+1+c),
-$$
-
-where `a` represents the conditional `b`-term and `b` represents `eQ`. The equality follows by unfolding `aMinusQ`, substituting, casting, and ring simplification.
-
-## D15. `Formalism.BasicNotions.DV.aPlusQ_last`
-
-For explicit `D : D7`, `j : ℕ`, assumptions `h1 : 1 ≤ j` and `h2 : j ≤ D.R.m`, and `τ : D.what₂.Tau`,
-
-$$
-1 \le aPlusQ(D,j,\tau,D.R.k+j-1-1).
-$$
-
-The proof derives `5 ≤ D.R.k` from `m_add_three_le_k` and `two_le_m`, checks the two defining inequalities in `sigPar` at the index `D.R.k+j-1-1`, and identifies the relevant `b`-index as `j-1`. It rewrites by `aPlusQ_eq`, evaluates `sigPar` and `eQ` in that case, and uses `gap_be` for `j-1`, namely
-
-$$
-\frac{D.R.t+3}{2}\le e_{j-1}-b_{j-1},
-$$
-
-to finish by linear arithmetic.
-
-## D16. `Formalism.BasicNotions.DV.aMinusQ_last`
-
-For explicit `D : D7`, `j : ℕ`, assumptions `h1 : 1 ≤ j` and `h2 : j < D.R.m`, and `τ : D.what₂.Tau`,
-
-$$
-1 \le aMinusQ(D,j,\tau,0).
-$$
-
-The proof uses `gap_eb` for the index `j-1`, with the side condition `(j-1)+1 < D.R.m`, and identifies the `b`-entry at index `j+0` with that at index `j`. After unfolding `aMinusQ` and `eQ`, it evaluates the defining cases and finishes by linear arithmetic.
-
-## D17. `Formalism.BasicNotions.DV.exists_blocks`
-
-For explicit `D : D7`, there exist functions
-
-$$
-kb : \forall j,\ D.what₂.Tau \to \operatorname{Fin}(D.R.sigW j).1 \to \mathbb Z
-$$
-
-and
-
-$$
-ks : \forall j,\ D.what₂.Tau \to \operatorname{Fin}(D.R.sigW j).2 \to \mathbb Z
-$$
-
-such that for every `j` and every `τ : D.what₂.Tau`,
-
-$$
-(\forall i: \operatorname{Fin}(D.R.sigW j).1,\ (kb(j,\tau,i):\mathbb Q)=aPlusQ(D,j,\tau,i))
-$$
-
-and
-
-$$
-(\forall c: \operatorname{Fin}(D.R.sigW j).2,\ (ks(j,\tau,c):\mathbb Q)=-aMinusQ(D,j,\tau,c)).
-$$
-
-The proof chooses `kb` using the integer witnesses from `aPlusQ_int`, and chooses `ks` as the negative of the integer witnesses from `aMinusQ_int`. It verifies the required equalities by the specification of those chosen witnesses.
-
-## D18. `Formalism.BasicNotions.DV.lamTr`
-
-For explicit `D : D7`, `μ : D.what₂.Tup`, `j : ℕ`, and `π : D.what₂.FT`, `lamTr D μ j π` is the real number
-
-$$
-\frac{
-\operatorname{Re}\!\left(
-\operatorname{tr}_{\mathbb C}\bigl(
-(D.what₂.thetaP\ \mu\ j)
-\circ (D.what₂.thetaT\ \mu\ j)
-\circ \operatorname{starProjection}_{D.what₂.isot\ j\ \pi}
-\bigr)
-\right)
-}{
-(\operatorname{finrank}_{\mathbb C}(D.what₂.isot\ j\ \pi):\mathbb R)
-}.
-$$
-
-Here the trace is taken on the complex vector space `D.what₂.Mj j`, and `starProjection` is the orthogonal projection onto the submodule `D.what₂.isot j π`.
-
-## D19. `Formalism.BasicNotions.DV.LamDef`
-
-For explicit `D : D7`, `LamDef D` is the proposition asserting that for all `μ : D.what₂.Tup` and `j : ℕ` with `1 ≤ j` and `j ≤ D.R.m`, and for every `π : D.what₂.FT`, if `D.what₂.isot j π ≠ ⊥`, then
-
-$$
-D.what₂.lamP\ \mu\ j\ \pi = lamTr(D,\mu,j,\pi).
-$$
-
-## D20. `Formalism.BasicNotions.DV.LamScalar`
-
-For explicit `D : D7`, `LamScalar D` is the proposition asserting that for all `μ : D.what₂.Tup` and `j : ℕ` with `1 ≤ j` and `j ≤ D.R.m`, and for every `π : D.what₂.FT`, there exists a real number `c` such that for every `x ∈ D.what₂.isot j π`,
-
-$$
-D.what₂.thetaP\ \mu\ j\bigl(D.what₂.thetaT\ \mu\ j(x)\bigr)=(c:\mathbb C)\bullet x.
-$$
-
-## D21. `Formalism.BasicNotions.DV.lamTr_of_scalar`
-
-For explicit `D : D7`, `μ : D.what₂.Tup`, `j : ℕ`, `π : D.what₂.FT`, and `c : ℝ`, suppose
-
-$$
-h_0 : D.what₂.isot\ j\ \pi \ne \bot
-$$
-
-and
-
-$$
-h_c : \forall x\in D.what₂.isot\ j\ \pi,\quad
-D.what₂.thetaP\ \mu\ j\bigl(D.what₂.thetaT\ \mu\ j(x)\bigr)=(c:\mathbb C)\bullet x.
-$$
-
-Then
-
-$$
-lamTr(D,\mu,j,\pi)=c.
-$$
-
-The proof sets `W = D.what₂.isot j π`. It uses that the orthogonal projection onto `W` is a linear projection with range `W` and fixes `W`. From `h_c`, the composite map
-
-$$
-D.what₂.thetaP\ \mu\ j\circ D.what₂.thetaT\ \mu\ j\circ \operatorname{starProjection}_W
-$$
-
-equals `c` times the projection onto `W`. Because `W ≠ ⊥`, its complex dimension is positive and hence nonzero as a real number. The trace of a projection is its dimension; therefore the trace of the composite is `c` times the dimension. Taking the real part and dividing by the dimension gives `c`.
-
-## D22. `Formalism.BasicNotions.DV.lamProd`
-
-For explicit `D : D7`, an implicit natural number `n`, and explicit `ty : Fin n → D.what₂.FT`, `lamProd D ty` is the real number
-
-$$
-\prod_{\sigma:\operatorname{Fin} n}\ \prod_{j\in \{1,\dots,D.R.m\}}
-D.what₂.lamP\ D.what₂.mu0\ j\ (ty(\sigma)).
-$$
-
-Thus only the base tuple `D.what₂.mu0` is used.
-
-## D23. `Formalism.BasicNotions.RowSide.iiStar`
-
-In the ambient RowSide context, with explicit `S : RowSide D EE`, `S.iiStar` is the complex linear endomorphism of `EE` defined by
-
-$$
-S.iiStar
-=
-S.iotaQ(D.what₂.mu0)\circ \operatorname{adjoint}\bigl(S.iotaQ(D.what₂.mu0)\bigr).
-$$
-
-Here `S.iotaQ(D.what₂.mu0)` is a linear map from the submodule `S.Qsp D.what₂.mu0` to `EE`, and its adjoint goes from `EE` back to that submodule.
-
-## D24. `Formalism.BasicNotions.RowSide.kapRatio`
-
-In the ambient RowSide context, for an implicit natural number `n` and explicit `ty : Fin n → D.what₂.FT`,
-
-$$
-S.kapRatio(ty)
-=
-\frac{\operatorname{Re}(\det(S.iiStar))}{DV.lamProd(D,ty)}.
-$$
-
-The determinant is the complex determinant of the endomorphism `S.iiStar` of `EE`, and the result is a real number.
-
-## D25. `Formalism.BasicNotions.RowSide.kapOf`
-
-In the ambient RowSide context, for an implicit natural number `n` and explicit `ty : Fin n → D.what₂.FT`,
-
-$$
-S.kapOf(ty)
+\varsigma_\tau(i) + \epsilon_j(\tau)
+- \frac{n_V - 1 - 2i}{2}
+- \frac{(k + j - 1) - (m - j)}{2} \in \mathbb Q.
+\]
+
+<!-- lean: Formalism.BasicNotions.DV.aMinusQ -->
+**Definition 4 (The minus numbers).** For \(j, c \in \mathbb N\) and \(\tau \in \mathcal T\), define
+\[
+a_j^-(\tau, c)
 =
 \begin{cases}
-S.kapRatio(ty)^{(n:\mathbb R)^{-1}}, & 0 < S.kapRatio(ty),\\
-1, & \text{otherwise}.
+b_{j+c}(\tau), & j + c < m,\\
+0, & j + c \ge m,
 \end{cases}
-$$
+- \epsilon_j(\tau) - \frac{t + 1 + 2c}{2} \in \mathbb Q.
+\]
 
-The power is real exponentiation.
+<!-- lean: Formalism.BasicNotions.DV.aPlus -->
+**Definition 5 (The real plus numbers).** For \(j, i \in \mathbb N\) and \(\tau \in \mathcal T\), let \(\alpha_j^+(\tau, i) \in \mathbb R\) be the image of \(a_j^+(\tau, i)\) under the inclusion \(\mathbb Q \hookrightarrow \mathbb R\).
 
-## D26. `Formalism.BasicNotions.RowSide.kapOf_pos`
+<!-- lean: Formalism.BasicNotions.DV.aMinus -->
+**Definition 6 (The real minus numbers).** For \(j, c \in \mathbb N\) and \(\tau \in \mathcal T\), let \(\alpha_j^-(\tau, c) \in \mathbb R\) be the image of \(a_j^-(\tau, c)\) under the inclusion \(\mathbb Q \hookrightarrow \mathbb R\).
 
-In the ambient RowSide context, for explicit `S : RowSide D EE`, implicit `n`, and explicit `ty : Fin n → D.what₂.FT`,
-
-$$
-0 < S.kapOf(ty).
-$$
-
-The proof splits on whether `0 < S.kapRatio(ty)`. In the positive case it uses positivity of real powers of positive reals. In the other case it uses `0 < 1`.
-
-## D27. `Formalism.BasicNotions.RowSide.RowLatticeBoundForBasis.kap_eq`
-
-In the ambient RowSide context, let `S : RowSide D EE` be implicit, let `n : ℕ`, let `b` be an orthonormal basis of `EE` indexed by `Fin n`, let `ty : Fin n → D.what₂.FT`, and let `kap : ℝ`. If
-
-$$
-h : S.RowLatticeBoundForBasis(b,ty,kap)
-$$
-
+<!-- lean: Formalism.BasicNotions.DV.KapDef -->
+**Definition 7 (The integer block condition).** The integer block condition for \(D\) holds if for every \(j\) with \(1 \le j \le m\) and every \(\tau \in \mathcal T\),
+\[
+\mathrm{kaBig}_{j,\tau}(i) = a_j^+(\tau, i) \quad (0 \le i < k + j - 1),
+\]
 and
+\[
+\mathrm{kaSmall}_{j,\tau}(c) = -a_j^-(\tau, c) \quad (0 \le c < m - j),
+\]
+with all equalities in \(\mathbb Q\).
 
-$$
-hn : 0<n,
-$$
+<!-- lean: Formalism.BasicNotions.DV.eQ_cast -->
+**Theorem 8 (Real cast of the size function).** For every \(j \in \mathbb N\) and \(\tau \in \mathcal T\), the image of \(\epsilon_j(\tau)\) in \(\mathbb R\) equals the real-valued size \(\omega_j(\tau)\) defined by \(e_{j-1}(\tau)\) for \(1 \le j \le m\) and \(0\) otherwise:
+\[
+\epsilon_j(\tau) = \omega_j(\tau) \quad \text{in }\mathbb R.
+\]
+Indeed, both functions are defined by the same case distinction, so inclusion into \(\mathbb R\) preserves the value.
 
-then
+<!-- lean: Formalism.BasicNotions.DV.eQ_int -->
+**Theorem 9 (The size function is integral).** For every \(j \in \mathbb N\) and \(\tau \in \mathcal T\), there exists an integer \(z \in \mathbb Z\) such that \(\epsilon_j(\tau) = z\) in \(\mathbb Q\). If \(1 \le j \le m\), this is the integrality of \(e_{j-1}(\tau)\); otherwise it is \(0\).
 
-$$
-kap = S.kapOf(ty).
-$$
+<!-- lean: Formalism.BasicNotions.DV.sigPar_int -->
+**Theorem 10 (The signed parameter function is integral).** For every \(i \in \mathbb N\) and \(\tau \in \mathcal T\), there exists an integer \(z \in \mathbb Z\) such that \(\varsigma_\tau(i) = z\) in \(\mathbb Q\). In the first branch this is the integrality of \(v_i(\tau)\); in the second branch it is the negative of the integer \(b_{i-(k-1)}(\tau)\); in the remaining case it is \(0\).
 
-The proof unpacks `h`. For each `σ : Fin n`, define
+<!-- lean: Formalism.BasicNotions.DV.nV_cast -->
+**Theorem 11 (Rational cast of the rank volume).** One has
+\[
+n_V = k + m - 1 + t \quad \text{in }\mathbb Q.
+\]
+This follows from \(n_V = r + t\) and \(r = k + m - 1\), since \(m \ge 2\) ensures \(k + m \ge 1\).
 
-$$
-P_\sigma=\prod_{j=1}^{D.R.m} D.what₂.lamP(D.what₂.mu0,j,ty(\sigma)).
-$$
+<!-- lean: Formalism.BasicNotions.DV.aPlusQ_eq -->
+**Theorem 12 (Simplified form of the plus numbers).** For all \(j, i \in \mathbb N\) and \(\tau \in \mathcal T\),
+\[
+a_j^+(\tau, i)
+=
+\varsigma_\tau(i) + \epsilon_j(\tau)
+- (k + j - 2 - i)
+- \frac{t + 1}{2} \quad \text{in }\mathbb Q.
+\]
+Using Theorem 11, substituting \(n_V = k + m - 1 + t\) into Definition 3 cancels the \(m\)-dependent term and yields the displayed formula.
 
-Using the eigenvalue part of `h` at `μ = D.what₂.mu0` and the normalization `ρ(D.what₂.mu0)=1`, one obtains
+<!-- lean: Formalism.BasicNotions.DV.aPlusQ_int -->
+**Theorem 13 (The plus numbers are integral).** For every \(j, i \in \mathbb N\) and \(\tau \in \mathcal T\), there exists an integer \(z \in \mathbb Z\) such that \(a_j^+(\tau, i) = z\) in \(\mathbb Q\). By Theorems 9 and 10, \(\epsilon_j(\tau)\) and \(\varsigma_\tau(i)\) are integers. Since \(t\) is odd, write \(t = 2s + 1\); then \((t+1)/2 = s + 1\) is an integer. The remaining term \(k + j - 2 - i\) is an integer, so \(a_j^+(\tau, i)\) is integral.
 
-$$
-S.iiStar(b_\sigma)=(kap\cdot P_\sigma)\bullet b_\sigma.
-$$
+<!-- lean: Formalism.BasicNotions.DV.aMinusQ_int -->
+**Theorem 14 (The minus numbers are integral).** For every \(j, c \in \mathbb N\) and \(\tau \in \mathcal T\), there exists an integer \(z \in \mathbb Z\) such that \(a_j^-(\tau, c) = z\) in \(\mathbb Q\). The \(b\)-term is either an integer \(b_{j+c}(\tau)\) or \(0\), \(\epsilon_j(\tau)\) is integral by Theorem 9, and writing \(t = 2s + 1\) gives \((t + 1 + 2c)/2 = s + 1 + c \in \mathbb Z\).
 
-The bijectivity part of `h` is used to show each `P_\sigma` is nonzero: if some `P_\sigma` were zero, then the adjoint of `S.iotaQ(D.what₂.mu0)` would kill `b_σ`, and bijectivity would force `b_σ` to have zero inner product with itself, contradicting orthonormality. Hence in the orthonormal basis `b`, the matrix of `S.iiStar` is diagonal with entries `kap P_\sigma`. Therefore
+<!-- lean: Formalism.BasicNotions.DV.aPlusQ_last -->
+**Theorem 15 (The last plus number is at least one).** Let \(1 \le j \le m\). For every \(\tau \in \mathcal T\),
+\[
+1 \le a_j^+(\tau, k + j - 2).
+\]
+At \(i = k + j - 2\), the inequalities \(k \ge 5\) and \(1 \le j \le m\) place \(i\) in the second branch of \(\varsigma_\tau\), giving \(\varsigma_\tau(i) = -b_{j-1}(\tau)\) and \(\epsilon_j(\tau) = e_{j-1}(\tau)\). The linear term \(k + j - 2 - i\) in Theorem 12 vanishes, so
+\[
+a_j^+(\tau, k + j - 2) = e_{j-1}(\tau) - b_{j-1}(\tau) - \frac{t + 1}{2} \ge \frac{t + 3}{2} - \frac{t + 1}{2} = 1.
+\]
 
-$$
-\det(S.iiStar)=kap^n\prod_\sigma P_\sigma
-$$
+<!-- lean: Formalism.BasicNotions.DV.aMinusQ_last -->
+**Theorem 16 (The zeroth minus number is at least one).** Let \(1 \le j < m\). For every \(\tau \in \mathcal T\),
+\[
+1 \le a_j^-(\tau, 0).
+\]
+Since \(1 \le j < m\), we have \(j + 0 < m\), so Definition 4 and the gap inequality \(b_j(\tau) - e_{j-1}(\tau) \ge (t+3)/2\) give
+\[
+a_j^-(\tau, 0) = b_j(\tau) - e_{j-1}(\tau) - \frac{t + 1}{2} \ge 1.
+\]
 
-as a complex number. Since the product is nonzero, the definition of `kapRatio` gives
+<!-- lean: Formalism.BasicNotions.DV.exists_blocks -->
+**Theorem 17 (Integer blocks representing the plus and minus numbers).** For every arithmetic datum \(D\), there exist integer arrays
+\[
+\mathrm{kb}_{j,\tau} : \operatorname{Fin}(k + j - 1) \to \mathbb Z, \qquad
+\mathrm{ks}_{j,\tau} : \operatorname{Fin}(m - j) \to \mathbb Z
+\]
+such that for all \(j \in \mathbb N\) and \(\tau \in \mathcal T\),
+\[
+\mathrm{kb}_{j,\tau}(i) = a_j^+(\tau, i) \quad (0 \le i < k + j - 1), \qquad
+\mathrm{ks}_{j,\tau}(c) = -a_j^-(\tau, c) \quad (0 \le c < m - j),
+\]
+with equalities in \(\mathbb Q\). For each entry, choose the integer representative given by Theorem 13 or the negative of the integer representative given by Theorem 14.
 
-$$
-S.kapRatio(ty)=kap^n.
-$$
+<!-- lean: Formalism.BasicNotions.DV.lamTr -->
+**Definition 18 (Normalized trace on an isotypic component).** For \(\mu \in \mathrm{Tup}\), \(j \in \mathbb N\), and \(\pi \in \mathrm{FT}\), define
+\[
+\mathcal L(\mu, j, \pi)
+=
+\frac{\operatorname{Re}\operatorname{tr}_{M_j}\bigl(\Theta_{\mu,j} \circ \Theta_{\mu,j}^* \circ P_{j,\pi}\bigr)}{\dim_{\mathbb C} V_{j,\pi}},
+\]
+with the convention that division by \(0\) yields \(0\).
 
-The positivity `0<kap` from `h` and `hn : 0<n` then imply that the positive branch in the definition of `kapOf` applies, and real-power inversion gives `(kap^n)^{1/n}=kap`.
+<!-- lean: Formalism.BasicNotions.DV.LamDef -->
+**Definition 19 (Lambda agreement condition).** The lambda agreement condition for \(D\) holds if for every \(\mu \in \mathrm{Tup}\), every \(j\) with \(1 \le j \le m\), and every \(\pi \in \mathrm{FT}\) with \(V_{j,\pi} \ne 0\),
+\[
+\ell_{\mu,j,\pi} = \mathcal L(\mu, j, \pi).
+\]
 
-## D28. `Formalism.BasicNotions.kapSharp`
+<!-- lean: Formalism.BasicNotions.DV.LamScalar -->
+**Definition 20 (Scalar action condition).** The scalar action condition for \(D\) holds if for every \(\mu \in \mathrm{Tup}\), every \(j\) with \(1 \le j \le m\), and every \(\pi \in \mathrm{FT}\), there exists \(c \in \mathbb R\) such that
+\[
+\Theta_{\mu,j}\bigl(\Theta_{\mu,j}^* x\bigr) = c\, x \qquad \text{for all } x \in V_{j,\pi}.
+\]
 
-For explicit `D : D7`,
+<!-- lean: Formalism.BasicNotions.DV.lamTr_of_scalar -->
+**Theorem 21 (Scalar action computes the normalized trace).** Let \(\mu \in \mathrm{Tup}\), \(j \in \mathbb N\), \(\pi \in \mathrm{FT}\), and \(c \in \mathbb R\). Suppose \(V_{j,\pi} \ne 0\) and \(\Theta_{\mu,j}(\Theta_{\mu,j}^* x) = c\, x\) for all \(x \in V_{j,\pi}\). Then
+\[
+\mathcal L(\mu, j, \pi) = c.
+\]
+Indeed, since \(P_{j,\pi}\) projects onto \(V_{j,\pi}\), we have \(\Theta_{\mu,j} \circ \Theta_{\mu,j}^* \circ P_{j,\pi} = c\, P_{j,\pi}\). Because the trace of an orthogonal projection is the dimension of its range, \(\operatorname{tr}_{M_j}(c P_{j,\pi}) = c \dim_{\mathbb C} V_{j,\pi}\). Since \(V_{j,\pi} \ne 0\), taking real parts and dividing by \(\dim_{\mathbb C} V_{j,\pi} > 0\) yields \(c\).
 
-$$
-kapSharp(D)=(RowSide.sharp(D)).kapOf(D.what₂.ft).
-$$
+<!-- lean: Formalism.BasicNotions.DV.lamProd -->
+**Definition 22 (Product of lambda factors).** For \(n \in \mathbb N\) and a labelling \(ty : \operatorname{Fin}(n) \to \mathrm{FT}\), define
+\[
+\operatorname{lamProd}_D(ty) = \prod_{q=0}^{n-1} \prod_{j=1}^{m} \ell_{\mu_0, j, ty(q)} \in \mathbb R.
+\]
 
-Here `RowSide.sharp D` is the reference row-side object on `D.what₂.EE`, and `D.what₂.ft` is the map `Fin D.what₂.Drows → D.what₂.FT`.
+Let \(H\) be a finite-dimensional complex inner-product space and let \(S\) be a row side on \(D\) and \(H\). For each \(\mu \in \mathrm{Tup}\), \(S\) supplies a finite-dimensional complex inner-product space \(\operatorname{Amb}_\mu\), a linear operator \(e_\mu\) on \(\operatorname{Amb}_\mu\), and a linear map \(\iota_\mu : \operatorname{Amb}_\mu \to H\). Put
+\[
+X_\mu = \operatorname{ran} e_\mu, \qquad
+U_\mu = X_\mu \cap \ker \iota_\mu, \qquad
+Q_\mu = X_\mu \cap U_\mu^\perp,
+\]
+let \(\iota_\mu^Q : Q_\mu \to H\) be the restriction of \(\iota_\mu\) to \(Q_\mu\), and set
+\[
+I_{S,\mu} = \iota_\mu^Q \circ (\iota_\mu^Q)^* : H \to H.
+\]
 
-## D29. `Formalism.BasicNotions.BaseLevelRowSide.kap0`
+<!-- lean: Formalism.BasicNotions.RowSide.iiStar -->
+**Definition 23 (The base-level Gram operator).** Define
+\[
+I_S = I_{S,\mu_0} = \iota_{\mu_0}^Q \circ (\iota_{\mu_0}^Q)^* : H \to H,
+\]
+where \((\iota_{\mu_0}^Q)^*\) is the Hilbert-space adjoint of \(\iota_{\mu_0}^Q\).
 
-For implicit `D : D7` and explicit `X : BaseLevelRowSide D`,
+<!-- lean: Formalism.BasicNotions.RowSide.kapRatio -->
+**Definition 24 (The row-lattice ratio).** For \(n \in \mathbb N\) and \(ty : \operatorname{Fin}(n) \to \mathrm{FT}\), define
+\[
+\operatorname{kapRatio}_S(ty) = \frac{\operatorname{Re}\det I_S}{\operatorname{lamProd}_D(ty)}.
+\]
 
-$$
-X.kap0=X.s.kapOf(D.what₂.ft0).
-$$
+<!-- lean: Formalism.BasicNotions.RowSide.kapOf -->
+**Definition 25 (The extracted row-lattice constant).** For \(n \in \mathbb N\) and \(ty : \operatorname{Fin}(n) \to \mathrm{FT}\), define
+\[
+\operatorname{kapOf}_S(ty) =
+\begin{cases}
+\operatorname{kapRatio}_S(ty)^{1/n}, & \operatorname{kapRatio}_S(ty) > 0,\\
+1, & \operatorname{kapRatio}_S(ty) \le 0,
+\end{cases}
+\]
+with the convention \(x^{1/0} = x^0 = 1\) when \(n = 0\).
 
-Here `X.s : RowSide D D.what₂.EE0`, and `D.what₂.ft0 : Fin D.what₂.D0 → D.what₂.FT`.
+<!-- lean: Formalism.BasicNotions.RowSide.kapOf_pos -->
+**Theorem 26 (Positivity of the extracted constant).** For every \(n \in \mathbb N\), every \(ty : \operatorname{Fin}(n) \to \mathrm{FT}\), and every row side \(S\),
+\[
+0 < \operatorname{kapOf}_S(ty).
+\]
+If \(\operatorname{kapRatio}_S(ty) > 0\), then any real power of a positive real number is positive; otherwise the value is \(1 > 0\).
 
-## D30. `Formalism.BasicNotions.DV.KapRBase`
+We recall the row-lattice-bound condition. Let \(L\) be the coefficient number field of \(D\), let \(\iota_L : L \hookrightarrow \mathbb C\) be its chosen complex embedding, and let \(\mathrm{Pl}_L\) be its index set of finite places equipped with the involution \(w \mapsto \bar w\), the tuple assignment \(w \mapsto \mu_w \in \mathrm{Tup}\), and the additive valuation \(\operatorname{val}_w\) on \(L\) at each \(w \in \mathrm{Pl}_L\). For a function \(\rho : \mathrm{Tup} \to \mathbb R\), the local-unit condition \(\operatorname{RhoUnit}_D(\rho)\) holds if for every \(w \in \mathrm{Pl}_L\) there exists a rational number \(r \in \mathbb Q\) such that
+\[
+r = \bigl(\rho(\mu_w)\bigr)^2 \quad \text{in }\mathbb R, \qquad
+\operatorname{val}_w(r) = 0, \qquad
+\operatorname{val}_{\bar w}(r) = 0,
+\]
+where \(r\) is embedded into \(L\) via \(\mathbb Q \hookrightarrow L\) in the last two equalities.
 
-For implicit `D : D7` and explicit `X : DivX D`, `KapRBase D X` is the proposition
+Let \(b = (b_\sigma)_{\sigma \in \operatorname{Fin}(n)}\) be an orthonormal basis of \(H\), let \(ty : \operatorname{Fin}(n) \to \mathrm{FT}\), and let \(\kappa \in \mathbb R\). The row-lattice-bound condition for \(S, b, ty, \kappa\) states that:
+1. \(\iota_\mu^Q : Q_\mu \to H\) is bijective for every \(\mu \in \mathrm{Tup}\);
+2. \(\kappa > 0\);
+3. there exists a function \(\rho : \mathrm{Tup} \to \mathbb R\) with \(\rho(\mu_0) = 1\), \(\rho(\mu) > 0\) for all \(\mu \in \mathrm{Tup}\), and \(\operatorname{RhoUnit}_D(\rho)\);
+4. for every \(\mu \in \mathrm{Tup}\) and every \(\sigma \in \operatorname{Fin}(n)\),
+\[
+I_{S,\mu}(b_\sigma) = \kappa\, \rho(\mu) \left(\prod_{j=1}^{m} \ell_{\mu, j, ty(\sigma)}\right) b_\sigma.
+\]
 
-$$
-X.kapR(D.what₂.embLL)=kapSharp(D).
-$$
+<!-- lean: Formalism.BasicNotions.RowSide.RowLatticeBoundForBasis.kap_eq -->
+**Theorem 27 (Uniqueness of the row-lattice-bound constant).** Let \(S\) be a row side on \(D\) and \(H\), let \(b\) be an orthonormal basis of \(H\) indexed by \(\operatorname{Fin}(n)\), let \(ty : \operatorname{Fin}(n) \to \mathrm{FT}\), and let \(\kappa \in \mathbb R\). If \(S\) satisfies the row-lattice-bound condition for \(b, ty, \kappa\) and \(n > 0\), then
+\[
+\kappa = \operatorname{kapOf}_S(ty).
+\]
+For each \(\sigma \in \operatorname{Fin}(n)\), set \(A_\sigma = \prod_{j=1}^{m} \ell_{\mu_0, j, ty(\sigma)}\). Evaluating condition 4 at \(\mu_0\) and using \(\rho(\mu_0) = 1\) gives \(I_S(b_\sigma) = \kappa A_\sigma b_\sigma\). We claim \(A_\sigma \ne 0\): if \(A_\sigma = 0\), then \(I_S(b_\sigma) = 0\), hence \(\|(\iota_{\mu_0}^Q)^* b_\sigma\|^2 = \langle I_S(b_\sigma), b_\sigma \rangle = 0\), so \((\iota_{\mu_0}^Q)^* b_\sigma = 0\). By surjectivity of \(\iota_{\mu_0}^Q\), for every \(v = \iota_{\mu_0}^Q(y) \in H\) we have \(\langle b_\sigma, v \rangle = \langle (\iota_{\mu_0}^Q)^* b_\sigma, y \rangle = 0\), forcing \(b_\sigma = 0\), contradicting \(\|b_\sigma\| = 1\).
 
-Thus it says that the distinguished real number attached by `X.kapR` to the chosen embedding `D.what₂.embLL` equals `kapSharp D`.
+In the orthonormal basis \(b\), the operator \(I_S\) is diagonal with entries \(\kappa A_\sigma\), so
+\[
+\operatorname{Re}\det I_S = \kappa^n \prod_{\sigma \in \operatorname{Fin}(n)} A_\sigma.
+\]
+Since \(\prod_\sigma A_\sigma \ne 0\), we obtain \(\operatorname{kapRatio}_S(ty) = \kappa^n\). Because \(\kappa > 0\) and \(n > 0\), we have \(\kappa^n > 0\) and \((\kappa^n)^{1/n} = \kappa\), so \(\operatorname{kapOf}_S(ty) = \kappa\).
 
-## D31. `Formalism.BasicNotions.SharpLatticeBoundForNumber`
+The arithmetic datum \(D\) provides a sharp row side \(\mathcal S_D\) on a finite-dimensional complex inner-product space \(E_{\mathrm{sh}}\) of dimension \(D_{\mathrm{rows}}\), equipped with an orthonormal basis \(b_{\mathrm{sh}}\) indexed by \(\operatorname{Fin}(D_{\mathrm{rows}})\) and a labelling \(\mathrm{ft}_{\mathrm{sh}} : \operatorname{Fin}(D_{\mathrm{rows}}) \to \mathrm{FT}\). It also provides a base-level complex inner-product space \(E_0\) with an orthonormal basis \(b_0\) and labelling \(\mathrm{ft}_0\).
 
-For explicit `D : D7`, `SharpLatticeBoundForNumber D` is the proposition
+<!-- lean: Formalism.BasicNotions.kapSharp -->
+**Definition 28 (The sharp row-side constant).** Define
+\[
+\kappa_D = \operatorname{kapOf}_{\mathcal S_D}(\mathrm{ft}_{\mathrm{sh}}).
+\]
 
-$$
-SharpLatticeBound(D,kapSharp(D)).
-$$
+<!-- lean: Formalism.BasicNotions.BaseLevelRowSide.kap0 -->
+**Definition 29 (The base-level extracted constant).** A base-level row side \(B\) consists in particular of a row side \(S_B\) on \(D\) and \(E_0\). Define
+\[
+\kappa_0(B) = \operatorname{kapOf}_{S_B}(\mathrm{ft}_0).
+\]
 
-## D32. `Formalism.BasicNotions.BaseLevelRowSide.BaseLevelSideLevelOneCondition`
+<!-- lean: Formalism.BasicNotions.DV.KapRBase -->
+**Definition 30 (Base compatibility of the divisor’s scaling function).** Let \(Y\) be a divisor datum for \(D\), which supplies a real-valued scaling function \(\kappa_Y\) on the set of ring homomorphisms \(L \to \mathbb C\). The base compatibility condition states that
+\[
+\kappa_Y(\iota_L) = \kappa_D,
+\]
+where \(\iota_L : L \hookrightarrow \mathbb C\) is the chosen complex embedding of \(L\).
 
-For implicit `D : D7` and explicit `X : BaseLevelRowSide D`, the proposition `BaseLevelSideLevelOneCondition D X` is defined as
+<!-- lean: Formalism.BasicNotions.SharpLatticeBoundForNumber -->
+**Definition 31 (The number-specific sharp lattice bound).** Let \(\operatorname{SharpLatticeBound}(D, \kappa)\) denote the row-lattice-bound condition for \(\mathcal S_D\), \(b_{\mathrm{sh}}\), \(\mathrm{ft}_{\mathrm{sh}}\), and \(\kappa\). The number-specific sharp lattice bound for \(D\) is the condition
+\[
+\operatorname{SharpLatticeBound}(D, \kappa_D).
+\]
 
-$$
-X.L1c0(X.kap0).
-$$
+<!-- lean: Formalism.BasicNotions.BaseLevelRowSide.BaseLevelSideLevelOneCondition -->
+**Definition 32 (The base-level level-one condition).** For a base-level row side \(B\), the base-level level-one condition is the row-lattice-bound condition for \(S_B\), \(b_0\), \(\mathrm{ft}_0\), and \(\kappa_0(B)\).
 
-Equivalently, it asserts the reference row-lattice bound condition for the base-level row side `X.s`, the orthonormal basis `D.what₂.onb0`, the type map `D.what₂.ft0`, and the constant `X.kap0`.
-
-## D33. `Formalism.BasicNotions.SharpLatticeBound.iff_def`
-
-For implicit `D : D7` and explicit `hn : 0 < D.what₂.Drows`,
-
-$$
-(\exists kap:\mathbb R,\ SharpLatticeBound(D,kap))
+<!-- lean: Formalism.BasicNotions.SharpLatticeBound.iff_def -->
+**Theorem 33 (Existence of a sharp lattice bound is equivalent to the number-specific bound).** Assume \(D_{\mathrm{rows}} > 0\). Then
+\[
+\bigl(\exists \kappa \in \mathbb R,\ \operatorname{SharpLatticeBound}(D, \kappa)\bigr)
 \iff
-SharpLatticeBoundForNumber(D).
-$$
-
-In the forward direction, if `SharpLatticeBound(D,kap)` holds, D27 applied to the row side `RowSide.sharp D`, the basis `D.what₂.onb`, the type map `D.what₂.ft`, and the hypothesis `hn` gives
-
-$$
-kap=(RowSide.sharp(D)).kapOf(D.what₂.ft)=kapSharp(D).
-$$
-
-Thus the same bound holds at `kapSharp(D)`, which is exactly `SharpLatticeBoundForNumber D`. In the backward direction, from `SharpLatticeBoundForNumber D` one chooses `kap = kapSharp(D)`.
+\operatorname{SharpLatticeBound}(D, \kappa_D).
+\]
+If \(\kappa \in \mathbb R\) satisfies \(\operatorname{SharpLatticeBound}(D, \kappa)\), then Theorem 27 applied to \(\mathcal S_D\), \(b_{\mathrm{sh}}\), \(\mathrm{ft}_{\mathrm{sh}}\), and \(D_{\mathrm{rows}} > 0\) yields \(\kappa = \kappa_D\), so \(\operatorname{SharpLatticeBound}(D, \kappa_D)\) holds. Conversely, taking \(\kappa = \kappa_D\) immediately gives the existential statement.

@@ -1,542 +1,228 @@
 ---
 module: "src/Formalism/PeriodIntegrals/UnitaryGroupMassFormula/MirabolicIndex/RowMulOfMirab.lean"
-declarations: ["PI.MirabolicIndex₂.eLast", "PI.MirabolicIndex₂.isMirab_iff", "PI.MirabolicIndex₂.one_last", "PI.MirabolicIndex₂.row_mul_eq", "PI.MirabolicIndex₂.row_ne_zero", "PI.MirabolicIndex₂.exists_row", "PI.MirabolicIndex₂.rowMap", "PI.MirabolicIndex₂.mirab_mul_inv", "PI.MirabolicIndex₂.row_mul_of_mirab", "PI.MirabolicIndex₂.card_nonzero", "PI.MirabolicIndex₂.card_GL_eq", "PI.MirabolicIndex₂.card_mirab", "PI.MirabolicIndex₂.Pairs", "PI.MirabolicIndex₂.uniMat", "PI.MirabolicIndex₂.uniMat_det", "PI.MirabolicIndex₂.uniGL", "PI.MirabolicIndex₂.uniGL_coe", "PI.MirabolicIndex₂.isUniU_uniGL", "PI.MirabolicIndex₂.uniEquiv", "PI.MirabolicIndex₂.card_pairs", "PI.MirabolicIndex₂.card_uni", "PI.MirabolicIndex₂.mirabIndex"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "8097cf65cf882f59b3343793d6c69774af611642376a1d3b0e252ba9b9f2a484", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 25, "undecided": 2, "verified": 22, "wrong": 1}
 ---
 
-# Setting
+# Mathematical Exposition
 
-All declarations are in the namespace `PI.MirabolicIndex₂`. The module opens `Finset`, `Matrix`, and `PI.MirabIndex`; hence names such as `IsMirab`, `IsUniU`, and `MirabIndex` refer to the corresponding objects from `PI.MirabIndex`.
+Fix a finite field \(k\) with \(q=|k|\), let \(n\ge 0\), and let \(I_n=\{0,1,\dots,n\}\). Matrices are indexed by \(I_n\), so their last index is \(n\). Let \(\mathrm{GL}_{n+1}(k)\) be the group of invertible \((n+1)\times(n+1)\) matrices over \(k\). The main result is the mirabolic index identity: the number of invertible matrices whose last row is the standard last basis row equals the number of unit upper triangular invertible matrices multiplied by \(\prod_{i=1}^{n}(q^i-1)\). The central idea is to study the last-row map from \(\mathrm{GL}_{n+1}(k)\) to the set of nonzero vectors; every nonzero vector occurs as a last row, and all fibers are equinumerous with the standard-last-row set. The unit upper triangular matrices are then parameterized by their freely chosen strictly upper triangular entries.
 
-After the first theorem, a type $k$ in `Type` is fixed implicitly, together with a field structure and a finite type structure on $k$. Thus, for declarations involving matrices over $k$, the field $k$ is an implicit parameter with assumptions `[Field k]` and `[Fintype k]`. The declarations `PI.MirabolicIndex₂.prod_sub_pow`, `PI.MirabolicIndex₂.Pairs`, `PI.MirabolicIndex₂.card_pairs`, and `PI.MirabolicIndex₂.mirabIndex` do not depend on this ambient $k$.
+<!-- lean: PI.MirabolicIndex₂.prod_sub_pow -->
+**Lemma 1 (Factorization of a product of differences).** For natural numbers \(Q\) and \(N\),
+\[
+\prod_{i=0}^{N-1}\left(Q^{N+1}-Q^{i+1}\right)
+=
+Q^{\frac{(N+1)N}{2}}\prod_{i=1}^{N}(Q^i-1).
+\]
+Indeed, for each \(i<N\), \(Q^{N+1}-Q^{i+1}=Q^{i+1}(Q^{N-i}-1)\), and \(\sum_{i=0}^{N-1}(i+1)=\frac{(N+1)N}{2}\). The remaining product \(\prod_{i=0}^{N-1}(Q^{N-i}-1)\) is the same as \(\prod_{i=1}^{N}(Q^i-1)\).
 
-For $n:\mathbb N$, the index type is $\operatorname{Fin}(n+1)$, and $\operatorname{last}_n$ denotes its last element. A row of a matrix is a function on $\operatorname{Fin}(n+1)$. The notation $\mathrm{GL}_{n+1}(k)$ means the group of invertible $(n+1)\times(n+1)$ matrices over $k$, coerced to matrices when needed. Also, $\operatorname{Ico}(1,n+1)=\{1,2,\dots,n\}$. Cardinalities written as `Nat.card` are ordinary finite cardinalities. The noncomputable definitions in the module are `PI.MirabolicIndex₂.fiberEquiv`, `PI.MirabolicIndex₂.uniGL`, and `PI.MirabolicIndex₂.uniEquiv`.
+<!-- lean: PI.MirabolicIndex₂.eLast -->
+**Definition 2 (Standard last row vector).** For a field \(k\) and \(n\ge 0\), let \(E_n\in k^{I_n}\) be the row vector with entries
+\[
+(E_n)_j=\begin{cases}1,&j=n,\\0,&j\ne n.\end{cases}
+\]
 
----
+<!-- lean: PI.MirabolicIndex₂.isMirab_iff -->
+**Lemma 3 (Entrywise characterization of the standard last row).** Let \(k\) be a finite field, \(n\ge 0\), and \(H\) an \((n+1)\times(n+1)\) matrix over \(k\). The last row of \(H\) is \(E_n\) if and only if
+\[
+H_{n,j}=\begin{cases}1,&j=n,\\0,&j\ne n.\end{cases}
+\]
+This is immediate from the definition of \(E_n\) by comparing entries.
 
-## D1. `PI.MirabolicIndex₂.prod_sub_pow`
+<!-- lean: PI.MirabolicIndex₂.one_last -->
+**Lemma 4 (Last row of the identity matrix).** Let \(k\) be a finite field and \(n\ge 0\). The last row of the identity matrix \(\mathrm{Id}_{n+1}\) is \(E_n\).
 
-For natural numbers $q$ and $n$,
+<!-- lean: PI.MirabolicIndex₂.row_mul_eq -->
+**Lemma 5 (Right multiplication depends only on the last row).** Let \(k\) be a finite field, \(n\ge 0\), and let \(A,B,C\) be \((n+1)\times(n+1)\) matrices over \(k\). If the last row of \(A\) equals the last row of \(B\), then the last row of \(AC\) equals the last row of \(BC\). Indeed,
+\[
+(AC)_{n,j}=\sum_{t\in I_n}A_{n,t}C_{t,j}
+=\sum_{t\in I_n}B_{n,t}C_{t,j}=(BC)_{n,j}.
+\]
 
-$$
-\prod_{i=0}^{n-1}\left(q^{n+1}-q^{i+1}\right)
+<!-- lean: PI.MirabolicIndex₂.row_ne_zero -->
+**Lemma 6 (The last row of an invertible matrix is nonzero).** Let \(k\) be a finite field, \(n\ge 0\), and \(G\in\mathrm{GL}_{n+1}(k)\). Then the last row of \(G\) is not the zero vector. If it were zero, then the determinant of \(G\) would be zero, contradicting invertibility over the field \(k\), where an invertible matrix has nonzero determinant.
+
+<!-- lean: PI.MirabolicIndex₂.exists_row -->
+**Lemma 7 (Every nonzero vector occurs as a last row).** Let \(k\) be a finite field, \(n\ge 0\), and let \(V\in k^{I_n}\) be nonzero. Then there exists \(J\in\mathrm{GL}_{n+1}(k)\) whose last row is \(V\). Choose a coordinate \(p\) with \(V_p\ne 0\), swap \(p\) with the last coordinate, build a lower triangular matrix whose last row is \(V\) after this column permutation and whose last diagonal entry is \(V_p\ne 0\), and then permute columns back. The resulting matrix has nonzero determinant and hence lies in \(\mathrm{GL}_{n+1}(k)\).
+
+<!-- lean: PI.MirabolicIndex₂.rowMap -->
+**Definition 8 (Last-row map).** Define the last-row map
+\[
+R_n:\mathrm{GL}_{n+1}(k)\to \{V\in k^{I_n}:V\ne 0\},
+\qquad
+R_n(G)=\text{the last row of }G.
+\]
+Lemma 6 shows that the target is correct: the last row of an invertible matrix is always nonzero.
+
+<!-- lean: PI.MirabolicIndex₂.mirab_mul_inv -->
+**Lemma 9 (Quotient of matrices with the same last row).** Let \(k\) be a finite field, \(n\ge 0\), and let \(H,G\in\mathrm{GL}_{n+1}(k)\). If \(H\) and \(G\) have the same last row, then \(HG^{-1}\) has last row \(E_n\). Indeed,
+\[
+\text{last row}(HG^{-1})
+=
+\text{last row}(H)\,G^{-1}
+=
+\text{last row}(G)\,G^{-1}
+=
+\text{last row}(\mathrm{Id}_{n+1})
+=
+E_n,
+\]
+using Lemma 5 and Lemma 4.
+
+<!-- lean: PI.MirabolicIndex₂.row_mul_of_mirab -->
+**Lemma 10 (Multiplying a standard-last-row matrix on the right).** Let \(k\) be a finite field, \(n\ge 0\), and let \(P,G\in\mathrm{GL}_{n+1}(k)\). If the last row of \(P\) is \(E_n\), then the last row of \(PG\) equals the last row of \(G\). This follows because
+\[
+\text{last row}(PG)=E_nG=\text{last row}(G),
+\]
+since \(E_n\) is the last row of the identity matrix.
+
+<!-- lean: PI.MirabolicIndex₂.fiberEquiv -->
+**Definition 11 (Equivalence of last-row fibers).** Let \(k\) be a finite field, \(n\ge 0\), and let \(V\in k^{I_n}\) be nonzero. Choose \(G_V\in\mathrm{GL}_{n+1}(k)\) with last row \(V\), which exists by Lemma 7. Then right multiplication by \(G_V^{-1}\) gives a bijection
+\[
+\{H\in\mathrm{GL}_{n+1}(k):R_n(H)=V\}
+\longrightarrow
+\{P\in\mathrm{GL}_{n+1}(k):\text{the last row of }P\text{ is }E_n\},
+\qquad
+H\mapsto HG_V^{-1}.
+\]
+Its inverse sends \(P\) to \(PG_V\). Lemma 9 shows that \(HG_V^{-1}\) has last row \(E_n\), and Lemma 10 shows that \(PG_V\) has last row \(V\). The two maps are inverse to one another because \(G_VG_V^{-1}=G_V^{-1}G_V=\mathrm{Id}_{n+1}\).
+
+<!-- lean: PI.MirabolicIndex₂.card_nonzero -->
+**Theorem 12 (Number of nonzero vectors).** Let \(k\) be a finite field and \(n\ge 0\). The number of nonzero vectors in \(k^{I_n}\) is
+\[
+q^{n+1}-1.
+\]
+There are \(q^{n+1}\) all vectors, and exactly one of them is zero.
+
+<!-- lean: PI.MirabolicIndex₂.card_GL_eq -->
+**Theorem 13 (Cardinality of the general linear group in terms of standard last rows).** Let \(k\) be a finite field and \(n\ge 0\). Then
+\[
+|\mathrm{GL}_{n+1}(k)|
+=
+(q^{n+1}-1)\,
+|\{P\in\mathrm{GL}_{n+1}(k):\text{the last row of }P\text{ is }E_n\}|.
+\]
+The last-row map \(R_n\) partitions \(\mathrm{GL}_{n+1}(k)\) into fibers over the nonzero vectors. Lemma 7 shows that every nonzero vector occurs, and Definition 11 shows that every fiber has the same cardinality as the standard-last-row set. Theorem 12 counts the nonzero vectors as \(q^{n+1}-1\).
+
+<!-- lean: PI.MirabolicIndex₂.card_mirab -->
+**Theorem 14 (Cardinality of standard-last-row matrices).** Let \(k\) be a finite field and \(n\ge 0\). Then
+\[
+|\{P\in\mathrm{GL}_{n+1}(k):\text{the last row of }P\text{ is }E_n\}|
 =
 q^{\frac{(n+1)n}{2}}
-\prod_{i=1}^{n}\left(q^i-1\right).
-$$
-
-The parameters $q,n$ are explicit. The theorem uses no earlier declaration from this module.
-
-Proof: for each $i<n$,
-
-$$
-q^{n+1}-q^{i+1}=q^{i+1}\left(q^{n-i}-1\right),
-$$
-
-because $i+1+(n-i)=n+1$. Multiplying these factorizations splits the left-hand product into a product of powers and the remaining product. The product of powers is
-
-$$
-q^{\sum_{i=0}^{n-1}(i+1)}=q^{(n+1)n/2},
-$$
-
-using the standard sum of $1,2,\dots,n$. The remaining product
-
-$$
-\prod_{i=0}^{n-1}\left(q^{n-i}-1\right)
-$$
-
-is reindexed by reversing the range to obtain $\prod_{i=1}^{n}(q^i-1)$. This proves the identity.
-
----
-
-## D2. `PI.MirabolicIndex₂.eLast`
-
-For $n:\mathbb N$, `eLast n` is the vector $e_n:\operatorname{Fin}(n+1)\to k$ defined by
-
-$$
-e_n(j)=
-\begin{cases}
-1,& j=\operatorname{last}_n,\\
-0,& j\neq \operatorname{last}_n.
-\end{cases}
-$$
-
-The parameter $n$ is explicit, and the ambient field $k$ is implicit. This is a computable definition.
-
----
-
-## D3. `PI.MirabolicIndex₂.isMirab_iff`
-
-For $n:\mathbb N$ and an $(n+1)\times(n+1)$ matrix $h$ over $k$,
-
-$$
-\operatorname{IsMirab}(h)
-\iff
-h(\operatorname{last}_n,-)=e_n.
-$$
-
-Both $n$ and $h$ are explicit parameters.
-
-Proof: unfolding `PI.MirabIndex.IsMirab` gives that its condition is exactly the pointwise statement
-
-$$
-h(\operatorname{last}_n,j)=
-\begin{cases}
-1,&j=\operatorname{last}_n,\\
-0,&j\neq\operatorname{last}_n,
-\end{cases}
-$$
-
-for every $j$. This is precisely equality of the last row with `eLast n`. The forward implication uses function extensionality, and the reverse implication uses congruence at each coordinate.
-
----
-
-## D4. `PI.MirabolicIndex₂.one_last`
-
-For every $n:\mathbb N$, the last row of the identity matrix on $\operatorname{Fin}(n+1)$ is `eLast n`:
-
-$$
-(1_{n+1})(\operatorname{last}_n,-)=e_n.
-$$
-
-The parameter $n$ is explicit.
-
-Proof: apply function extensionality in the column $j$. If $j=\operatorname{last}_n$, both sides are $1$. If $j\neq\operatorname{last}_n$, both sides are $0$. This uses the definition of `eLast`.
-
----
-
-## D5. `PI.MirabolicIndex₂.row_mul_eq`
-
-Let $a,b,c$ be $(n+1)\times(n+1)$ matrices over $k$. Suppose
-
-$$
-a(\operatorname{last}_n,-)=b(\operatorname{last}_n,-).
-$$
-
-Then
-
-$$
-(ac)(\operatorname{last}_n,-)=(bc)(\operatorname{last}_n,-).
-$$
-
-Here $n$ is explicit, $a$ and $b$ are implicit, and $c$ and the row-equality hypothesis are explicit.
-
-Proof: from the hypothesis, for every column $x$,
-
-$$
-a(\operatorname{last}_n,x)=b(\operatorname{last}_n,x).
-$$
-
-For each column $j$, the matrix multiplication formula expresses $(ac)(\operatorname{last}_n,j)$ and $(bc)(\operatorname{last}_n,j)$ as sums over $x$. Replacing $a(\operatorname{last}_n,x)$ by $b(\operatorname{last}_n,x)$ in the sum gives equality. Function extensionality then gives equality of the whole last rows.
-
----
-
-## D6. `PI.MirabolicIndex₂.row_ne_zero`
-
-For $n:\mathbb N$ and $h\in \mathrm{GL}_{n+1}(k)$, the last row of the matrix of $h$ is not the zero vector:
-
-$$
-h(\operatorname{last}_n,-)\neq 0.
-$$
-
-Both $n$ and $h$ are explicit.
-
-Proof: suppose the last row were zero. Then the determinant of the matrix of $h$ would be zero, by the criterion that a matrix with a zero row has determinant zero. But the determinant of an invertible matrix is a unit, hence nonzero. Contradiction.
-
----
-
-## D7. `PI.MirabolicIndex₂.exists_row`
-
-For $n:\mathbb N$ and a vector $v:\operatorname{Fin}(n+1)\to k$ with $v\neq 0$, there exists $g\in\mathrm{GL}_{n+1}(k)$ such that
-
-$$
-g(\operatorname{last}_n,-)=v.
-$$
-
-The parameters $n$, $v$, and the proof $v\neq0$ are explicit.
-
-Proof: choose an index $p$ with $v(p)\neq0$. Let $\sigma$ be the transposition swapping $p$ and $\operatorname{last}_n$. Define an $(n+1)\times(n+1)$ matrix $M$ by taking its last row to be $v\circ\sigma$, and for every non-last row $i$, putting $1$ in column $i$ and $0$ elsewhere. This matrix is triangular with respect to the reversed order, so its determinant is the product of its diagonal entries. The diagonal entries are all $1$ except the last one, which is $v(p)\neq0$; hence $\det M\neq0$.
-
-Now permute the columns of $M$ by $\sigma$, producing $N(i,j)=M(i,\sigma(j))$. The determinant of $N$ is $\det M$ multiplied by the sign of $\sigma$, so it is also nonzero. Therefore $N$ represents an element $g\in\mathrm{GL}_{n+1}(k)$. Since $\sigma$ is an involution, the last row of $N$ is
-
-$$
-N(\operatorname{last}_n,j)=M(\operatorname{last}_n,\sigma(j))
-=v(\sigma(\sigma(j)))=v(j).
-$$
-
-Thus $g$ has last row $v$.
-
----
-
-## D8. `PI.MirabolicIndex₂.rowMap`
-
-For $n:\mathbb N$ and $h\in\mathrm{GL}_{n+1}(k)$, `rowMap n h` is the element of the subtype of nonzero vectors
-
-$$
-\{v:\operatorname{Fin}(n+1)\to k \mid v\neq0\}
-$$
-
-whose underlying vector is the last row of $h$, with the proof of nonzero supplied by `PI.MirabolicIndex₂.row_ne_zero`.
-
-Both $n$ and $h$ are explicit. This is a computable definition.
-
----
-
-## D9. `PI.MirabolicIndex₂.mirab_mul_inv`
-
-For $n:\mathbb N$ and $h,g\in\mathrm{GL}_{n+1}(k)$, suppose the last rows of $h$ and $g$ agree:
-
-$$
-h(\operatorname{last}_n,-)=g(\operatorname{last}_n,-).
-$$
-
-Then
-
-$$
-\operatorname{IsMirab}\bigl((h g^{-1}):\text{matrix over }k\bigr).
-$$
-
-The parameters $n,h,g$ and the row-equality hypothesis are explicit.
-
-Proof: by `PI.MirabolicIndex₂.isMirab_iff`, it suffices to prove that the last row of $h g^{-1}$ is `eLast n`. The matrix of $h g^{-1}$ is the product of the matrices of $h$ and $g^{-1}$. By `PI.MirabolicIndex₂.row_mul_eq`, the hypothesis on the last rows of $h$ and $g$ allows replacing $h$'s last row by $g$'s last row in the product. Thus the last row becomes that of $g g^{-1}$, which is the identity. By `PI.MirabolicIndex₂.one_last`, the last row of the identity is `eLast n`. Hence $h g^{-1}$ is Mirab.
-
----
-
-## D10. `PI.MirabolicIndex₂.row_mul_of_mirab`
-
-For $n:\mathbb N$, $p,g\in\mathrm{GL}_{n+1}(k)$, if
-
-$$
-\operatorname{IsMirab}(p:\text{matrix over }k),
-$$
-
-then
-
-$$
-((p g):\text{matrix over }k)(\operatorname{last}_n,-)
-=
-(g:\text{matrix over }k)(\operatorname{last}_n,-).
-$$
-
-The parameters $n,p,g$ and the Mirab hypothesis are explicit.
-
-Proof: by `PI.MirabolicIndex₂.isMirab_iff`, the last row of $p$ is `eLast n`. By `PI.MirabolicIndex₂.one_last`, the last row of the identity matrix is also `eLast n`. Hence the last rows of $p$ and of the identity agree. Applying `PI.MirabolicIndex₂.row_mul_eq` to the product with $g$ gives that the last row of $p g$ equals the last row of $1\cdot g=g$.
-
----
-
-## D11. `PI.MirabolicIndex₂.fiberEquiv`
-
-For $n:\mathbb N$ and a nonzero vector $v:\operatorname{Fin}(n+1)\to k$, there is a noncomputable equivalence
-
-$$
-\{h\in\mathrm{GL}_{n+1}(k)\mid \operatorname{rowMap}_n(h)=v\}
-\;\simeq\;
-\{h\in\mathrm{GL}_{n+1}(k)\mid \operatorname{IsMirab}(h:\text{matrix over }k)\}.
-$$
-
-The parameters $n$ and $v$ are explicit. This definition is noncomputable.
-
-Construction: choose $g\in\mathrm{GL}_{n+1}(k)$ with last row $v$, using `PI.MirabolicIndex₂.exists_row`. The forward map sends $h$ in the fiber to $h g^{-1}$. Since $h$ has last row $v$ and $g$ has last row $v$, `PI.MirabolicIndex₂.mirab_mul_inv` shows that $h g^{-1}$ is Mirab. The inverse map sends a Mirab element $p$ to $p g$. Since $p$ is Mirab, `PI.MirabolicIndex₂.row_mul_of_mirab` shows that the last row of $p g$ is the last row of $g$, namely $v$, so $p g$ lies in the fiber over $v$.
-
-The left and right inverse laws follow from the group identities $(h g^{-1})g=h$ and $(p g)g^{-1}=p$, together with subtype extensionality.
-
----
-
-## D12. `PI.MirabolicIndex₂.card_nonzero`
-
-For $n:\mathbb N$,
-
-$$
-\operatorname{Nat.card}\{v:\operatorname{Fin}(n+1)\to k\mid v\neq0\}
-=
-\operatorname{Fintype.card}(k)^{n+1}-1.
-$$
-
-The parameter $n$ is explicit.
-
-Proof: the nonzero vectors form the complement of the singleton zero vector inside the finite type of all functions $\operatorname{Fin}(n+1)\to k$. The cardinality of the complement of a singleton is the total cardinality minus $1$. The total number of functions is
-
-$$
-|\operatorname{Fin}(n+1)\to k|=|k|^{n+1}.
-$$
-
-Thus the cardinality is $|k|^{n+1}-1$.
-
----
-
-## D13. `PI.MirabolicIndex₂.card_GL_eq`
-
-For $n:\mathbb N$,
-
-$$
-\operatorname{Nat.card}(\mathrm{GL}_{n+1}(k))
-=
-\bigl(\operatorname{Fintype.card}(k)^{n+1}-1\bigr)
-\cdot
-\operatorname{Nat.card}
-\{h\in\mathrm{GL}_{n+1}(k)\mid \operatorname{IsMirab}(h:\text{matrix over }k)\}.
-$$
-
-The parameter $n$ is explicit.
-
-Proof: partition $\mathrm{GL}_{n+1}(k)$ according to the value of `rowMap n`. This gives an equivalence
-
-$$
-\mathrm{GL}_{n+1}(k)
-\simeq
-\sum_{v:\{v\mid v\neq0\}}
-\{h\in\mathrm{GL}_{n+1}(k)\mid \operatorname{rowMap}_n(h)=v\}.
-$$
-
-Taking cardinalities and summing over $v$, each fiber has cardinality equal to the cardinality of the Mirab subtype by the equivalence `PI.MirabolicIndex₂.fiberEquiv`. Therefore the total cardinality of the general linear group is the number of nonzero vectors times the cardinality of the Mirab subtype. The number of nonzero vectors is computed by `PI.MirabolicIndex₂.card_nonzero`.
-
----
-
-## D14. `PI.MirabolicIndex₂.card_mirab`
-
-For $n:\mathbb N$,
-
-$$
-\operatorname{Nat.card}
-\{h\in\mathrm{GL}_{n+1}(k)\mid \operatorname{IsMirab}(h:\text{matrix over }k)\}
-=
-\operatorname{Fintype.card}(k)^{\frac{(n+1)n}{2}}
-\prod_{i=1}^{n}\left(\operatorname{Fintype.card}(k)^i-1\right).
-$$
-
-The parameter $n$ is explicit.
-
-Proof: begin with `PI.MirabolicIndex₂.card_GL_eq`. Rewrite the cardinality of $\mathrm{GL}_{n+1}(k)$ over a finite field using the standard formula
-
-$$
+\prod_{i=1}^{n}(q^i-1).
+\]
+The standard formula for the general linear group over a finite field with \(q\) elements states that
+\[
 |\mathrm{GL}_{n+1}(k)|
 =
-\prod_{i=0}^{n}\left(|k|^{n+1}-|k|^i\right).
-$$
-
-Separate the $i=0$ factor, which is $|k|^{n+1}-1$, from the remaining product over $i=0,\dots,n-1$:
-
-$$
+\prod_{i=0}^{n}\left(q^{n+1}-q^i\right).
+\]
+Separating the \(i=0\) factor gives
+\[
 |\mathrm{GL}_{n+1}(k)|
 =
-(|k|^{n+1}-1)
-\prod_{i=0}^{n-1}\left(|k|^{n+1}-|k|^{i+1}\right).
-$$
-
-Apply `PI.MirabolicIndex₂.prod_sub_pow` with $q=|k|$ to the second factor. The equality from `PI.MirabolicIndex₂.card_GL_eq` becomes
-
-$$
-(|k|^{n+1}-1)\,
-|k|^{\frac{(n+1)n}{2}}
-\prod_{i=1}^{n}(|k|^i-1)
+(q^{n+1}-1)\prod_{i=0}^{n-1}\left(q^{n+1}-q^{i+1}\right).
+\]
+By Lemma 1 with \(Q=q\) and \(N=n\), the remaining product is
+\[
+q^{\frac{(n+1)n}{2}}\prod_{i=1}^{n}(q^i-1).
+\]
+Combining this with Theorem 13 yields
+\[
+(q^{n+1}-1)\,
+|\{P:\text{last row }P=E_n\}|
 =
-(|k|^{n+1}-1)\,
-\operatorname{Nat.card}\{\text{Mirab elements}\}.
-$$
+(q^{n+1}-1)\,
+q^{\frac{(n+1)n}{2}}
+\prod_{i=1}^{n}(q^i-1).
+\]
+Since \(k\) is a finite field, \(q>1\), so \(q^{n+1}-1>0\), and cancellation gives the claimed formula.
 
-Since $k$ is a finite field, $|k|>1$, so $|k|^{n+1}-1$ is nonzero. Cancelling this positive factor yields the claimed formula for the number of Mirab elements.
+<!-- lean: PI.MirabolicIndex₂.Pairs -->
+**Definition 15 (Strict upper triangular positions).** Let
+\[
+\mathcal P_n=\{(i,j)\in I_n\times I_n:i<j\}.
+\]
+These are the positions strictly above the main diagonal in an \((n+1)\times(n+1)\) matrix.
 
----
-
-## D15. `PI.MirabolicIndex₂.Pairs`
-
-For $n:\mathbb N$, `Pairs n` is the type of ordered pairs of indices $i<j$ in $\operatorname{Fin}(n+1)$:
-
-$$
-\operatorname{Pairs}_n
-=
-\{p:\operatorname{Fin}(n+1)\times\operatorname{Fin}(n+1)
-\mid p_1<p_2\}.
-$$
-
-The parameter $n$ is explicit. This is an abbreviation; it does not depend on the ambient field $k$.
-
----
-
-## D16. `PI.MirabolicIndex₂.uniMat`
-
-For $n:\mathbb N$ and a function $f:\operatorname{Pairs}_n\to k$, `uniMat f` is the $(n+1)\times(n+1)$ matrix $U_f$ defined by
-
-$$
-(U_f)_{ij}=
+<!-- lean: PI.MirabolicIndex₂.uniMat -->
+**Definition 16 (Unit upper triangular matrix from upper entries).** For a field \(k\), \(n\ge 0\), and a function \(\phi:\mathcal P_n\to k\), define the matrix \(M_\phi\) by
+\[
+(M_\phi)_{i,j}=
 \begin{cases}
-1,& i=j,\\
-f(i,j),& i<j,\\
-0,& \text{otherwise (i.e. }j<i\text{)}.
+1,&i=j,\\
+\phi(i,j),&i<j,\\
+0,&j<i.
 \end{cases}
-$$
+\]
+Thus \(M_\phi\) has diagonal entries \(1\), entries below the diagonal \(0\), and freely chosen entries above the diagonal.
 
-The parameter $n$ is implicit, and $f$ is explicit. This is a computable definition. It encodes an upper unitriangular matrix: diagonal entries are $1$, entries above the diagonal are prescribed by $f$, and entries below the diagonal are $0$.
+<!-- lean: PI.MirabolicIndex₂.uniMat_upper -->
+**Lemma 17 (The constructed matrix is upper triangular).** Let \(k\) be a finite field, \(n\ge 0\), and \(\psi:\mathcal P_n\to k\). The matrix \(M_\psi\) is upper triangular: whenever \(j<i\), its \((i,j)\)-entry is \(0\). This is immediate from Definition 16.
 
----
+<!-- lean: PI.MirabolicIndex₂.uniMat_det -->
+**Lemma 18 (Determinant of the constructed matrix).** Let \(k\) be a finite field, \(n\ge 0\), and \(\chi:\mathcal P_n\to k\). Then
+\[
+\det(M_\chi)=1.
+\]
+Indeed, \(M_\chi\) is upper triangular by Lemma 17, so its determinant is the product of its diagonal entries, all of which are \(1\).
 
-## D17. `PI.MirabolicIndex₂.uniMat_upper`
+<!-- lean: PI.MirabolicIndex₂.uniGL -->
+**Definition 19 (Invertible matrix from upper entries).** Let \(k\) be a finite field, \(n\ge 0\), and \(\eta:\mathcal P_n\to k\). Since \(\det(M_\eta)=1\ne 0\), the matrix \(M_\eta\) is invertible. Let \(G_\eta\in\mathrm{GL}_{n+1}(k)\) be the corresponding invertible matrix, with underlying matrix \(M_\eta\).
 
-For $n:\mathbb N$ and $f:\operatorname{Pairs}_n\to k$, the matrix `uniMat f` is upper triangular: whenever $j<i$,
+<!-- lean: PI.MirabolicIndex₂.uniGL_coe -->
+**Lemma 20 (Underlying matrix of the constructed invertible matrix).** Let \(k\) be a finite field, \(n\ge 0\), and \(\theta:\mathcal P_n\to k\). The underlying matrix of \(G_\theta\) is exactly \(M_\theta\).
 
-$$
-(U_f)_{ij}=0.
-$$
+<!-- lean: PI.MirabolicIndex₂.isUniU_uniGL -->
+**Lemma 21 (The constructed matrix is unit upper triangular).** A matrix is unit upper triangular if all of its diagonal entries are \(1\) and all entries below the main diagonal are \(0\). Let \(k\) be a finite field, \(n\ge 0\), and \(\iota:\mathcal P_n\to k\). Then \(G_\iota\) is unit upper triangular. Indeed, its underlying matrix is \(M_\iota\), which has diagonal entries \(1\) and vanishes below the diagonal by Definition 16 and Lemma 17.
 
-The parameter $n$ is implicit, and $f$ is explicit.
+<!-- lean: PI.MirabolicIndex₂.uniEquiv -->
+**Definition 22 (Equivalence between unit upper triangular matrices and upper entries).** Let \(k\) be a finite field and \(n\ge 0\). Let
+\[
+U_n=\{U\in\mathrm{GL}_{n+1}(k):U\text{ is unit upper triangular}\}.
+\]
+There is a bijection
+\[
+U_n\longrightarrow \{\text{functions }\mathcal P_n\to k\},
+\qquad
+U\longmapsto \bigl((i,j)\mapsto U_{i,j}\bigr),
+\]
+which records the entries strictly above the diagonal. Its inverse sends a function to the matrix \(G_\eta\) of Definition 19. This is a bijection because a unit upper triangular matrix is completely determined by its above-diagonal entries: its diagonal entries are \(1\) and its below-diagonal entries are \(0\).
 
-Proof: if $j<i$, then $i\neq j$ and $i<j$ is false. Therefore the piecewise definition of `uniMat` immediately gives entry $0$.
+<!-- lean: PI.MirabolicIndex₂.card_pairs -->
+**Theorem 23 (Number of strict upper triangular positions).** For \(n\ge 0\),
+\[
+|\mathcal P_n|=\frac{(n+1)n}{2}.
+\]
+Indeed, each pair \((i,j)\) with \(i<j\) is determined by \(j\in I_n\) and a choice of \(i\in\{0,\dots,j-1\}\), so the number is \(\sum_{j=0}^{n}j=\frac{n(n+1)}{2}\).
 
----
+<!-- lean: PI.MirabolicIndex₂.card_uni -->
+**Theorem 24 (Number of unit upper triangular invertible matrices).** Let \(k\) be a finite field and \(n\ge 0\). Then
+\[
+|U_n|=q^{\frac{(n+1)n}{2}}.
+\]
+By Definition 22, \(U_n\) is in bijection with all functions \(\mathcal P_n\to k\). Each of the \(|\mathcal P_n|\) positions has \(q\) possible values, and Theorem 23 gives \(|\mathcal P_n|=\frac{(n+1)n}{2}\).
 
-## D18. `PI.MirabolicIndex₂.uniMat_det`
-
-For $n:\mathbb N$ and $f:\operatorname{Pairs}_n\to k$,
-
-$$
-\det(\operatorname{uniMat} f)=1.
-$$
-
-The parameter $n$ is implicit, and $f$ is explicit.
-
-Proof: by `PI.MirabolicIndex₂.uniMat_upper`, the matrix is upper triangular. The determinant of an upper triangular matrix is the product of its diagonal entries. By definition, every diagonal entry of `uniMat f` is $1$. Hence the determinant is the product of $n+1$ copies of $1$, namely $1$.
-
----
-
-## D19. `PI.MirabolicIndex₂.uniGL`
-
-For $n:\mathbb N$ and $f:\operatorname{Pairs}_n\to k$, `uniGL f` is the noncomputable element of $\mathrm{GL}_{n+1}(k)$ whose underlying matrix is `uniMat f`.
-
-The parameter $n$ is implicit, and $f$ is explicit. This definition is noncomputable. It is constructed using the general construction of an invertible matrix from a matrix with nonzero determinant; the required nonzero determinant is supplied by `PI.MirabolicIndex₂.uniMat_det`, which gives determinant $1$, and $1\neq0$ in a field.
-
----
-
-## D20. `PI.MirabolicIndex₂.uniGL_coe`
-
-For $n:\mathbb N$ and $f:\operatorname{Pairs}_n\to k$, the matrix underlying `uniGL f` is exactly `uniMat f`:
-
-$$
-(\operatorname{uniGL} f:\text{matrix over }k)=\operatorname{uniMat} f.
-$$
-
-The parameter $n$ is implicit, and $f$ is explicit.
-
-Proof: this holds by definition of `uniGL`.
-
----
-
-## D21. `PI.MirabolicIndex₂.isUniU_uniGL`
-
-For $n:\mathbb N$ and $f:\operatorname{Pairs}_n\to k$,
-
-$$
-\operatorname{IsUniU}((\operatorname{uniGL} f:\text{matrix over }k)).
-$$
-
-The parameter $n$ is implicit, and $f$ is explicit.
-
-Proof: by `PI.MirabolicIndex₂.uniGL_coe`, it suffices to prove that `uniMat f` is `IsUniU`. The definition of `IsUniU` requires diagonal entries to be $1$ and entries below the diagonal to be $0$. The diagonal condition is immediate from the definition of `uniMat`. The below-diagonal condition is exactly `PI.MirabolicIndex₂.uniMat_upper`.
-
----
-
-## D22. `PI.MirabolicIndex₂.uniEquiv`
-
-For $n:\mathbb N$, there is a noncomputable equivalence
-
-$$
-\{u\in\mathrm{GL}_{n+1}(k)\mid \operatorname{IsUniU}(u:\text{matrix over }k)\}
-\;\simeq\;
-(\operatorname{Pairs}_n\to k).
-$$
-
-The parameter $n$ is explicit. This definition is noncomputable.
-
-The forward map sends a unitriangular invertible matrix $u$ to the function on pairs $(i,j)$ with $i<j$ given by the matrix entry $u_{ij}$. The inverse map sends a function $f:\operatorname{Pairs}_n\to k$ to `uniGL f`, together with the proof that it is `IsUniU` supplied by `PI.MirabolicIndex₂.isUniU_uniGL`.
-
-To prove the left inverse, take $u$ satisfying `IsUniU`. The matrix `uniGL` built from its above-diagonal entries has the same entries as $u$: diagonal entries are $1$ on both sides, above-diagonal entries are prescribed identically, and below-diagonal entries are $0$ on both sides by the `IsUniU` condition and by `uniMat_upper`. Matrix extensionality and `GeneralLinearGroup.ext` show equality of the group elements. To prove the right inverse, take $f$ and a pair $(i,j)$ with $i<j$. Evaluating `uniMat f` at $(i,j)$ gives $f(i,j)$, because $i\neq j$ and $i<j$. Hence the round trip on functions is the identity.
-
----
-
-## D23. `PI.MirabolicIndex₂.card_pairs`
-
-For $n:\mathbb N$,
-
-$$
-\operatorname{Fintype.card}(\operatorname{Pairs}_n)
+<!-- lean: PI.MirabolicIndex₂.mirabIndex -->
+**Theorem 25 (Mirabolic index identity).** For every finite field \(k\) and every \(n\ge 0\),
+\[
+|\{P\in\mathrm{GL}_{n+1}(k):\text{the last row of }P\text{ is }E_n\}|
 =
-\frac{(n+1)n}{2}.
-$$
-
-The parameter $n$ is explicit. This theorem does not depend on the ambient field $k$.
-
-Proof: there is an equivalence
-
-$$
-\operatorname{Pairs}_n
-\simeq
-\sum_{j:\operatorname{Fin}(n+1)}
-\{i:\operatorname{Fin}(n+1)\mid i<j\},
-$$
-
-sending a pair $(i,j)$ with $i<j$ to the second coordinate $j$ together with $i$. For a fixed $j$, the type of $i<j$ is equivalent to $\operatorname{Fin}(j)$, whose cardinality is $j$. Therefore
-
-$$
-|\operatorname{Pairs}_n|
+|U_n|\prod_{i=1}^{n}(q^i-1).
+\]
+Equivalently, combining Theorem 14 and Theorem 24,
+\[
+|\{P\in\mathrm{GL}_{n+1}(k):\text{the last row of }P\text{ is }E_n\}|
 =
-\sum_{j=0}^{n} j
-=
-\frac{(n+1)n}{2},
-$$
-
-using the standard formula for the sum of the first $n$ positive integers.
-
----
-
-## D24. `PI.MirabolicIndex₂.card_uni`
-
-For $n:\mathbb N$,
-
-$$
-\operatorname{Nat.card}
-\{u\in\mathrm{GL}_{n+1}(k)\mid \operatorname{IsUniU}(u:\text{matrix over }k)\}
-=
-\operatorname{Fintype.card}(k)^{\frac{(n+1)n}{2}}.
-$$
-
-The parameter $n$ is explicit.
-
-Proof: by the equivalence `PI.MirabolicIndex₂.uniEquiv`, the set of unitriangular invertible matrices has the same cardinality as the function type $\operatorname{Pairs}_n\to k$. The cardinality of this function type is
-
-$$
-|k|^{|\operatorname{Pairs}_n|}.
-$$
-
-By `PI.MirabolicIndex₂.card_pairs`, $|\operatorname{Pairs}_n|=(n+1)n/2$. Hence the cardinality is $|k|^{(n+1)n/2}$.
-
----
-
-## D25. `PI.MirabolicIndex₂.mirabIndex`
-
-The proposition `PI.MirabIndex.MirabIndex` holds. Equivalently, for every type $k$ with `Field k` and `Fintype k`, and for every $n:\mathbb N$,
-
-$$
-\operatorname{Nat.card}
-\{h\in\mathrm{GL}_{n+1}(k)\mid \operatorname{IsMirab}(h:\text{matrix over }k)\}
-=
-\operatorname{Nat.card}
-\{u\in\mathrm{GL}_{n+1}(k)\mid \operatorname{IsUniU}(u:\text{matrix over }k)\}
-\cdot
-\prod_{i=1}^{n}\left(\operatorname{Fintype.card}(k)^i-1\right).
-$$
-
-The theorem has no explicit parameters; the quantification over $k$ and $n$ is part of the proposition `PI.MirabIndex.MirabIndex`.
-
-Proof: unfold the definition of `PI.MirabIndex.MirabIndex` and introduce an arbitrary finite field $k$ and natural number $n$. Use `PI.MirabolicIndex₂.card_mirab` to compute the number of Mirab elements, and `PI.MirabolicIndex₂.card_uni` to compute the number of unitriangular elements. Both sides become
-
-$$
-\operatorname{Fintype.card}(k)^{\frac{(n+1)n}{2}}
-\prod_{i=1}^{n}\left(\operatorname{Fintype.card}(k)^i-1\right),
-$$
-
-so the desired equality follows.
+q^{\frac{(n+1)n}{2}}\prod_{i=1}^{n}(q^i-1),
+\qquad
+|U_n|=q^{\frac{(n+1)n}{2}}.
+\]
+Thus the standard-last-row cardinality equals the unit upper triangular cardinality multiplied by \(\prod_{i=1}^{n}(q^i-1)\).

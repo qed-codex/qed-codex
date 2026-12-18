@@ -1,370 +1,216 @@
 ---
 module: "src/Formalism/LocalRingCardinality/DataSpaces.lean"
-declarations: ["Formalism.BasicNotions.sigYD"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "41b29e2cae71528657e1a14d368f71ad05f09a9672d4a14265ce8ec80309b1da", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 19, "undecided": 6, "verified": 1, "wrong": 12}
 ---
 
-# Setting
+# Mathematical Exposition
 
-This module is a noncomputable section in the namespace `Formalism.BasicNotions`, with subnamespaces `Formalism.BasicNotions.HSpace` and `Formalism.BasicNotions.Spaces` used for some declarations. It opens `NumberField` and `IsDedekindDomain`, and uses scoped tensor-product notation. For a number field $E$, write $\mathcal O_E$ for its ring of integers. For types $F,E$, the tensor product notation $E\otimes_F A$ is used.
+We introduce the data structures for CM number fields, Hermitian spaces equipped with signatures and unimodular lattices, and a parametrized package of Hermitian spaces. The main constructions are a CM datum on a quadratic extension \(F \subset E\), a Hermitian space datum with a chosen frame, signature map, and unimodular lattice, and a space package collecting families \(X_j\), \(Y_j\), \(W_j\), and \(V_j\) of Hermitian spaces together with isometric embeddings, anisotropic vectors, hyperbolic pairs, and finite-adelic congruence conditions, followed by several structural propositions on positive definiteness and signatures stated without proof.
 
-Every type parameter written as `Type` in the declarations below lies in Lean’s `Type` (universe 0), not in an arbitrary universe. Thus $F$, $E$, and the carrier type $V$ of an `HSpace` are all in `Type`.
+Let \(E\) be a number field with involution \(a \mapsto a^*\), and let \(\mathcal O_E\) be its ring of integers. An embedding of \(E\) is a ring homomorphism \(\varphi : E \to \mathbb C\). For a complex number \(z\), write \(\overline z\) for its complex conjugate. Write \(\operatorname{Fin}(n) = \{0, \dots, n-1\}\).
 
-The module contains no theorems or instances among the listed declarations; all listed items are structures or definitions.
+For a Hermitian form \(h\) on an \(E\)-vector space \(U\) and an \(\mathcal O_E\)-submodule \(L \subseteq U\), define the dual lattice
+\[
+L_h^\vee = \{\, x \in U : h(y, x) \in \mathcal O_E \text{ for every } y \in L \,\}.
+\]
+Then \(L\) is unimodular for \(h\) if \(L_h^\vee = L\).
 
-For D15–D19 the section variables are: an explicit `R : Formalism.BasicNotions.Ranks`, and explicit types `F E : Type`, with implicit assumptions `Field F`, `NumberField F`, `Field E`, `NumberField E`, `StarRing E`, and `Algebra F E`.
+For a complex matrix \(J\) and natural numbers \(p, q\), let \(J_{p,q}\) be the block diagonal matrix with an identity block of size \(p\) and a negative identity block of size \(q\). The signature condition \(\operatorname{HasSignature}(J; p, q)\) means that there exist a bijection \(\varepsilon\) from the index set of \(J\) to \(\operatorname{Fin}(p) \oplus \operatorname{Fin}(q)\) and an invertible complex matrix \(P\) indexed by \(\operatorname{Fin}(p) \oplus \operatorname{Fin}(q)\) such that
+\[
+P^* \operatorname{reindex}_{\varepsilon,\varepsilon}(J) P = J_{p,q},
+\]
+where \(\operatorname{reindex}_{\varepsilon,\varepsilon}(J)\) is obtained by reindexing both rows and columns of \(J\) via \(\varepsilon\), and \(P^*\) is the conjugate transpose of \(P\).
 
-## D1. `Formalism.BasicNotions.CMData`
+For a Hermitian form \(h\) on an \(E\)-vector space \(U\) and a natural number \(n\), an \(\mathcal O_E\)-submodule \(L \subseteq U\) is an orthonormal \(\mathcal O_E\)-lattice of rank \(n\) for \(h\) if there exist \(u_0, \dots, u_{n-1} \in U\) such that \((u_i)_{i \in \operatorname{Fin}(n)}\) is an \(E\)-basis of \(U\), spans \(L\) over \(\mathcal O_E\), and satisfies \(h(u_i, u_j) = \delta_{ij}\) for all \(i, j \in \operatorname{Fin}(n)\).
 
-For explicit type parameters $F$ and $E$ in `Type`, with implicit assumptions that $F$ and $E$ are fields, $F$ and $E$ are number fields, $E$ has a star operation, and $E$ is an $F$-algebra, this is a structure whose type is a proposition. It has the following fields, in order:
+For a ring homomorphism \(\sigma : A \to A\) and a matrix \(M\) over \(A\), let \(\operatorname{cT}(\sigma)(M)\) be the transpose of the matrix obtained by applying \(\sigma\) entrywise to \(M\).
 
-- `cmUnram`: the proposition `Formalism.HermitianLatticesTheory.IsCMUnram E`.
-- `totReal`: the proposition `NumberField.IsTotallyReal F`.
-- `deg2`: the equality $\operatorname{finrank}_F E = 2$.
-- `fixed`: for every $a:E$, the equivalence
-  
+A rank datum \(\mathcal R\) supplies a frame with order parameter \(\operatorname{ord} \in \mathbb N\) and natural numbers \(k_{\mathcal R}, m_{\mathcal R}, t_{\mathcal R}\) with \(k_{\mathcal R}\) and \(m_{\mathcal R}\) even and \(t_{\mathcal R}\) odd, satisfying \(2 \le m_{\mathcal R}\), \(m_{\mathcal R} + 3 \le k_{\mathcal R}\), \((k_{\mathcal R} + m_{\mathcal R} - 1) + 5 \le t_{\mathcal R}\), \(3m_{\mathcal R} < t_{\mathcal R}\), \(m_{\mathcal R} \le 2\operatorname{ord}\), \(2\operatorname{ord} \le k_{\mathcal R}\), and \(m_{\mathcal R}^2 \le k_{\mathcal R} + m_{\mathcal R}(t_{\mathcal R} + 1)\). From \(\mathcal R\) one defines
+\[
+r_{\mathcal R} = k_{\mathcal R} + m_{\mathcal R} - 1, \qquad
+r_{S,\mathcal R} = \frac{m_{\mathcal R}}{2} - 1, \qquad
+n_{V,\mathcal R} = r_{\mathcal R} + t_{\mathcal R},
+\]
+\[
+N_{\mathcal R}(j) = k_{\mathcal R} + j(t_{\mathcal R} + 1), \qquad
+\operatorname{rankY}_{\mathcal R}(j) = r_{\mathcal R} + j\, t_{\mathcal R}, \qquad
+\operatorname{rankX}'_{\mathcal R} = r_{\mathcal R} + m_{\mathcal R} t_{\mathcal R},
+\]
+\[
+\operatorname{sigY}_0(\mathcal R) = (k_{\mathcal R} + r_{S,\mathcal R},\; r_{S,\mathcal R} + 1), \qquad
+\operatorname{sigW}_{\mathcal R}(j) = (k_{\mathcal R} + j - 1,\; m_{\mathcal R} - j),
+\]
+with natural-number subtraction and division.
 
-$$
-\operatorname{star} a = a \Longleftrightarrow a \in \operatorname{range}(\operatorname{algebraMap} F E).
-$$
+<!-- lean: Formalism.BasicNotions.CMData -->
+**Definition 1 (CM data).** Let \(F\) and \(E\) be number fields, with an involution \(*\) on \(E\) and an \(F\)-algebra structure on \(E\). A CM datum on \(F \subset E\) consists of the following four conditions:
 
-Thus an element of `CMData F E` consists of proofs of these four statements.
+1. \(E\) is an unramified CM field, meaning that:
+   (a) \(E\) is totally complex;
+   (b) for every embedding \(\varphi : E \to \mathbb C\) and every \(a \in E\), \(\varphi(a^*) = \overline{\varphi(a)}\);
+   (c) for every maximal ideal \(\mathfrak p\) of \(\mathcal O_E\), there exist \(\theta, \eta \in \mathcal O_E\) such that \(\eta = \theta^*\) in \(E\) and \(\theta - \eta \notin \mathfrak p\).
+2. \(F\) is totally real.
+3. The field extension degree satisfies \([E : F] = 2\).
+4. For every \(a \in E\), \(a^* = a\) if and only if \(a\) lies in the image of \(F \hookrightarrow E\).
 
-## D2. `Formalism.BasicNotions.CMData.sig`
+<!-- lean: Formalism.BasicNotions.CMData.sig -->
+**Definition 2 (CM involution as an \(F\)-algebra endomorphism).** Given a CM datum \(c\) on \(F \subset E\), the map \(\sigma_c : E \to E\) is the \(F\)-algebra endomorphism sending \(a\) to \(a^*\). It is \(F\)-linear because the fixed field of \(*\) is exactly the image of \(F\).
 
-For implicit $F,E$ with the assumptions of D1, and an explicit argument $hc : \texttt{CMData } F E$, this defines an $F$-algebra endomorphism $E \to E$. Its underlying ring homomorphism is the star involution on $E$, regarded as a ring homomorphism. The proof that it commutes with the algebra map from $F$ is obtained from the `fixed` field of $hc$: the star operation fixes every element in the image of $F$ in $E$.
+<!-- lean: Formalism.BasicNotions.HSpace -->
+**Definition 3 (Hermitian space with signature and lattice).** A Hermitian space datum \(H\) over \(E\) consists of the following data:
 
-## D3. `Formalism.BasicNotions.HSpace`
+1. A finite-dimensional \(E\)-vector space \(U_H\) with a compatible \(\mathcal O_E\)-module structure (scalar multiplication by \(\mathcal O_E\) agrees with restriction of scalars from \(E\)).
+2. A Hermitian sesquilinear form \(\beta_H : U_H \times U_H \to E\) (conjugate-linear in the first variable and \(E\)-linear in the second) that is Hermitian-symmetric (\(\beta_H(x, y) = \beta_H(y, x)^*\)) and nondegenerate.
+3. A natural number \(n_H = \dim_E U_H\).
+4. An \(E\)-basis \(\operatorname{frame}_H\) of \(U_H\) indexed by \(\operatorname{Fin}(n_H)\).
+5. A signature map \(\operatorname{sig}_H : (E \to \mathbb C) \to \mathbb N \times \mathbb N\).
+6. An \(\mathcal O_E\)-lattice \(L_{0,H} \subseteq U_H\)—that is, a finitely generated \(\mathcal O_E\)-submodule spanning \(U_H\) over \(E\)—that is unimodular for \(\beta_H\).
 
-For an explicit type parameter $E$ in `Type`, with implicit assumptions `Field E`, `NumberField E`, and `StarRing E`, this is a structure in `Type`. Its fields, in order, are:
+<!-- lean: Formalism.BasicNotions.HSpace.gram -->
+**Definition 4 (Gram matrix).** For a Hermitian space datum \(H\), its Gram matrix \(\Gamma_H\) is the \(n_H \times n_H\) matrix over \(E\) with \((i, j)\)-entry
+\[
+(\Gamma_H)_{ij} = \beta_H\bigl(\operatorname{frame}_H(i), \operatorname{frame}_H(j)\bigr).
+\]
 
-- `V`: a type in `Type`.
-- `acg`: an instance field giving `AddCommGroup V`.
-- `modE`: an instance field giving `Module E V`.
-- `modO`: an instance field giving `Module (𝓞 E) V`.
-- `tower`: an instance field giving `IsScalarTower (𝓞 E) E V`.
-- `fd`: an instance field giving `FiniteDimensional E V`.
+<!-- lean: Formalism.BasicNotions.HSpace.hD -->
+**Definition 5 (Opposite-pairing function).** For a Hermitian space datum \(H\), the opposite pairing \(\delta_H : U_H \times U_H \to E\) is defined by
+\[
+\delta_H(x, y) = \beta_H(y, x).
+\]
 
-These five instance fields are registered as typeclass instances.
+<!-- lean: Formalism.BasicNotions.HSpace.SigOK -->
+**Definition 6 (Signature compatibility).** A Hermitian space datum \(H\) is signature-valid if, for every embedding \(\varphi : E \to \mathbb C\), the matrix obtained by applying \(\varphi\) entrywise to \(\Gamma_H\) has signature \(\operatorname{sig}_H(\varphi)\) in the sense of \(\operatorname{HasSignature}\).
 
-- `hT`: a map $V \to V \to E$ which is star-linear in the first variable and $E$-linear in the second variable; equivalently, an $E$-valued sesquilinear form on $V$.
-- `herm`: the proposition `hT.IsSymm`, asserting Hermitian symmetry of `hT`.
-- `nondeg`: the proposition `hT.Nondegenerate`, asserting nondegeneracy of `hT`.
-- `rank`: a natural number.
-- `rank_eq`: the equality $\operatorname{finrank}_E V = \texttt{rank}$.
-- `frame`: a basis of $V$ over $E$ indexed by $\operatorname{Fin}(\texttt{rank})$.
-- `sig`: a function from ring homomorphisms $E \to \mathbb C$ to pairs of natural numbers.
-- `L0`: a submodule of $V$ over the ring of integers $\mathcal O_E$.
-- `standardTuple_isLattice`: the proposition `Submodule.IsLattice E L0`.
-- `baseLattice_isUnimodular`: the proposition `Formalism.HermitianLatticesTheory.IsUnimodular hT L0`.
+<!-- lean: Formalism.BasicNotions.HSpace.IsDefinite -->
+**Definition 7 (Definite at every embedding).** A Hermitian space datum \(H\) is definite at every embedding if for every embedding \(\varphi : E \to \mathbb C\),
+\[
+\operatorname{sig}_H(\varphi) = (n_H, 0) \quad\text{or}\quad \operatorname{sig}_H(\varphi) = (0, n_H).
+\]
+The sign may depend on \(\varphi\).
 
-## D4. `Formalism.BasicNotions.HSpace.gram`
+<!-- lean: Formalism.BasicNotions.HSpace.IsPosDef -->
+**Definition 8 (Positive definite at every embedding).** A Hermitian space datum \(H\) is positive definite at every embedding if for every embedding \(\varphi : E \to \mathbb C\),
+\[
+\operatorname{sig}_H(\varphi) = (n_H, 0).
+\]
 
-For implicit $E$ with the assumptions of D3 and an explicit $S : \texttt{HSpace } E$, this defines a square matrix over $E$, indexed by $\operatorname{Fin}(S.\texttt{rank})$. Its entry in row $i$ and column $j$ is
+<!-- lean: Formalism.BasicNotions.HSpace.IsDefOneSign -->
+**Definition 9 (One sign at all embeddings).** A Hermitian space datum \(H\) has one sign at all embeddings if either
+\[
+\forall \varphi,\ \operatorname{sig}_H(\varphi) = (n_H, 0),
+\qquad\text{or}\qquad
+\forall \varphi,\ \operatorname{sig}_H(\varphi) = (0, n_H).
+\]
 
-$$
-S.\texttt{hT}\,(S.\texttt{frame}\,i)\,(S.\texttt{frame}\,j).
-$$
+<!-- lean: Formalism.BasicNotions.HSpace.IsIsomEmb -->
+**Definition 10 (Isometric embedding).** Let \(H\) and \(H'\) be Hermitian space data over \(E\). An \(E\)-linear map \(\kappa : U_H \to U_{H'}\) is an isometric embedding if \(\beta_{H'}(\kappa x, \kappa y) = \beta_H(x, y)\) for all \(x, y \in U_H\).
 
-## D5. `Formalism.BasicNotions.HSpace.hD`
-
-For implicit $E$ with the assumptions of D3, an explicit $S : \texttt{HSpace } E$, and explicit $x,y : S.V$, this defines an element of $E$ by
-
-$$
-S.\texttt{hD}\,x\,y = S.\texttt{hT}\,y\,x.
-$$
-
-Thus it is the same form as `hT` with the two arguments interchanged.
-
-## D6. `Formalism.BasicNotions.HSpace.SigOK`
-
-For implicit $E$ with the assumptions of D3 and an explicit $S : \texttt{HSpace } E$, this is the proposition: for every ring homomorphism $\tau : E \to \mathbb C$, the matrix obtained from $S.\texttt{gram}$ by applying $\tau$ to every entry has signature $(S.\texttt{sig}\,\tau).1$ and $(S.\texttt{sig}\,\tau).2$ in the sense of `Formalism.UG.HasSignature`. That is, for every $\tau$,
-
-$$
-\texttt{Formalism.UG.HasSignature}
-\bigl(S.\texttt{gram with entries mapped by }\tau\bigr)
-(S.\texttt{sig}\,\tau).1
-(S.\texttt{sig}\,\tau).2
-$$
-
-holds.
-
-## D7. `Formalism.BasicNotions.HSpace.IsDefinite`
-
-For implicit $E$ with the assumptions of D3 and an explicit $S : \texttt{HSpace } E$, this is the proposition: for every $\tau : E \to \mathbb C$, either
-
-$$
-S.\texttt{sig}\,\tau = (S.\texttt{rank}, 0)
-$$
-
-or
-
-$$
-S.\texttt{sig}\,\tau = (0, S.\texttt{rank}).
-$$
-
-## D8. `Formalism.BasicNotions.HSpace.IsPosDef`
-
-For implicit $E$ with the assumptions of D3 and an explicit $S : \texttt{HSpace } E$, this is the proposition: for every $\tau : E \to \mathbb C$,
-
-$$
-S.\texttt{sig}\,\tau = (S.\texttt{rank}, 0).
-$$
-
-## D9. `Formalism.BasicNotions.HSpace.IsDefOneSign`
-
-For implicit $E$ with the assumptions of D3 and an explicit $S : \texttt{HSpace } E$, this is the proposition that either:
-
-- for every $\tau : E \to \mathbb C$, $S.\texttt{sig}\,\tau = (S.\texttt{rank}, 0)$, or
-- for every $\tau : E \to \mathbb C$, $S.\texttt{sig}\,\tau = (0, S.\texttt{rank})$.
-
-This is a disjunction of two uniform sign conditions, not a pointwise disjunction.
-
-## D10. `Formalism.BasicNotions.HSpace.IsIsomEmb`
-
-For implicit $E$ with the assumptions of D3, explicit $S,S' : \texttt{HSpace } E$, and an explicit $E$-linear map $\iota : S.V \to S'.V$, this is the proposition: for every $x,y : S.V$,
-
-$$
-S'.\texttt{hT}\,(\iota x)\,(\iota y) = S.\texttt{hT}\,x\,y.
-$$
-
-No injectivity or surjectivity of $\iota$ is part of this definition.
-
-## D11. `Formalism.BasicNotions.sigYD`
-
-For an explicit $R : \texttt{Formalism.BasicNotions.Ranks}$ and an explicit $j : \mathbb N$, this defines a pair of natural numbers:
-
-$$
-\texttt{sigYD}\,R\,j =
+<!-- lean: Formalism.BasicNotions.sigYD -->
+**Definition 11 (Signature formula for the intermediate spaces).** For a rank datum \(\mathcal R\) and \(j \in \mathbb N\), define
+\[
+\operatorname{sigYD}_{\mathcal R}(j)
+=
 \left(
-R.\texttt{rankY}\,j - \frac{R.m - j}{2},
-\frac{R.m - j}{2}
-\right).
-$$
+\operatorname{rankY}_{\mathcal R}(j) - \left\lfloor\frac{m_{\mathcal R} - j}{2}\right\rfloor,\;
+\left\lfloor\frac{m_{\mathcal R} - j}{2}\right\rfloor
+\right),
+\]
+where the subtraction is truncated natural-number subtraction.
 
-The subtraction and division are natural-number subtraction and division.
+<!-- lean: Formalism.BasicNotions.Spaces -->
+**Definition 12 (Parametrized space package).** Fix a rank datum \(\mathcal R\) and number fields \(F \subset E\) with an involution on \(E\). A space package \(\mathcal S\) over \((\mathcal R, F, E)\) consists of the following data and conditions.
 
-## D12. `Formalism.BasicNotions.Spaces`
+1. A CM datum \(c_{\mathcal S}\) on \(F \subset E\), with endomorphism \(\sigma_{c_{\mathcal S}}\).
+2. A prime natural number \(T_{\mathcal S}\).
+3. A sequence \(X_j^{\mathcal S}\) of signature-valid Hermitian space data over \(E\) such that for \(j \le m_{\mathcal R}\), \(n_{X_j^{\mathcal S}} = N_{\mathcal R}(j)\) and \(X_j^{\mathcal S}\) is definite at every embedding.
+4. A signature-valid Hermitian space datum \(X'_{\mathcal S}\) with \(n_{X'_{\mathcal S}} = \operatorname{rankX}'_{\mathcal R}\), an \(E\)-linear isometric embedding \(\iota_{X'}^{\mathcal S} : U_{X'_{\mathcal S}} \to U_{X_{m_{\mathcal R}}^{\mathcal S}}\), and a vector \(z_{\mathcal S} \in U_{X_{m_{\mathcal R}}^{\mathcal S}}\) satisfying
+   \[
+   \beta_{X_{m_{\mathcal R}}^{\mathcal S}}(z_{\mathcal S}, z_{\mathcal S}) \ne 0
+   \qquad\text{and}\qquad
+   \beta_{X_{m_{\mathcal R}}^{\mathcal S}}(\iota_{X'}^{\mathcal S} x, z_{\mathcal S}) = 0
+   \]
+   for all \(x \in U_{X'_{\mathcal S}}\).
+5. A sequence \(Y_j^{\mathcal S}\) of signature-valid Hermitian space data over \(E\) such that \(n_{Y_j^{\mathcal S}} = \operatorname{rankY}_{\mathcal R}(j)\) for \(j \le m_{\mathcal R}\).
+6. For each \(j \in \mathbb N\), an \(E\)-linear map \(\iota_{XY,j}^{\mathcal S} : U_{X_j^{\mathcal S}} \to U_{Y_j^{\mathcal S}}\) that is an isometric embedding whenever \(j < m_{\mathcal R}\).
+7. An \(E\)-linear equivalence \(e_{Ym}^{\mathcal S} : U_{X'_{\mathcal S}} \xrightarrow{\sim} U_{Y_{m_{\mathcal R}}^{\mathcal S}}\) that is an isometric embedding.
+8. A vector \(z_{m,\mathcal S} \in U_{Y_0^{\mathcal S}}\) satisfying \(\beta_{Y_0^{\mathcal S}}(z_{m,\mathcal S}, z_{m,\mathcal S}) = -T_{\mathcal S}\) in \(E\) and \(\beta_{Y_0^{\mathcal S}}(\iota_{XY,0}^{\mathcal S} x, z_{m,\mathcal S}) = 0\) for all \(x \in U_{X_0^{\mathcal S}}\).
+9. Families \(a_i^{\mathcal S}, b_i^{\mathcal S} \in U_{Y_0^{\mathcal S}}\) (\(i \in \operatorname{Fin}(r_{S,\mathcal R})\)) satisfying
+   \[
+   \beta_{Y_0^{\mathcal S}}(a_i^{\mathcal S}, a_{i'}^{\mathcal S}) = 0, \qquad
+   \beta_{Y_0^{\mathcal S}}(b_i^{\mathcal S}, b_{i'}^{\mathcal S}) = 0, \qquad
+   \beta_{Y_0^{\mathcal S}}(a_i^{\mathcal S}, b_{i'}^{\mathcal S}) = \delta_{i,i'},
+   \]
+   and orthogonal to both \(\iota_{XY,0}^{\mathcal S}(U_{X_0^{\mathcal S}})\) and \(z_{m,\mathcal S}\).
+10. The base signature condition \(\operatorname{sig}_{Y_0^{\mathcal S}}(\varphi) = \operatorname{sigY}_0(\mathcal R)\) for every embedding \(\varphi : E \to \mathbb C\).
+11. A sequence \(W_j^{\mathcal S}\) of signature-valid Hermitian space data over \(E\) such that for \(1 \le j \le m_{\mathcal R}\), \(n_{W_j^{\mathcal S}} = r_{\mathcal R}\) and \(\operatorname{sig}_{W_j^{\mathcal S}}(\varphi) = \operatorname{sigW}_{\mathcal R}(j)\) for every embedding \(\varphi : E \to \mathbb C\).
+12. The base isometric graded condition: let \(\mathbb A_F^{\mathrm{fin}}\) be the finite adele ring of \(F\), let \(\operatorname{incl}_E : E \to E \otimes_F \mathbb A_F^{\mathrm{fin}}\) send \(a \mapsto a \otimes 1\), and let \(\sigma_{\mathbb A} = \sigma_{c_{\mathcal S}} \otimes \mathrm{id}_{\mathbb A_F^{\mathrm{fin}}}\). For every \(j\) with \(1 \le j \le m_{\mathcal R}\), there exist a bijection \(\epsilon_j : \operatorname{Fin}(n_{Y_0^{\mathcal S}}) \to \operatorname{Fin}(n_{W_j^{\mathcal S}})\) and an invertible matrix \(g_j \in \mathrm{GL}_{n_{W_j^{\mathcal S}}}(E \otimes_F \mathbb A_F^{\mathrm{fin}})\) such that
+    \[
+    \operatorname{cT}(\sigma_{\mathbb A})(g_j)\,
+    \operatorname{reindex}_{\epsilon_j,\epsilon_j}(\Gamma_{Y_0^{\mathcal S}})^{\operatorname{incl}_E}
+    \, g_j
+    =
+    \Gamma_{W_j^{\mathcal S}}^{\operatorname{incl}_E},
+    \]
+    where the superscript \(\operatorname{incl}_E\) denotes entrywise application of \(\operatorname{incl}_E\).
+13. A sequence \(V_j^{\mathcal S}\) of signature-valid Hermitian space data over \(E\) with \(n_{V_j^{\mathcal S}} = n_{V,\mathcal R}\) for \(1 \le j \le m_{\mathcal R}\), together with a sign flag \(\eta_j^{\mathcal S} \in \{\mathrm{true}, \mathrm{false}\}\) such that for \(1 \le j \le m_{\mathcal R}\), the lattice \(L_{0,V_j^{\mathcal S}}\) is an orthonormal \(\mathcal O_E\)-lattice of rank \(n_{V,\mathcal R}\) for the form
+    \[
+    h_j^{\mathcal S} =
+    \begin{cases}
+    -\beta_{V_j^{\mathcal S}}, & \text{if } \eta_j^{\mathcal S} \text{ is true},\\
+    \beta_{V_j^{\mathcal S}}, & \text{if } \eta_j^{\mathcal S} \text{ is false}.
+    \end{cases}
+    \]
 
-For an explicit $R : \texttt{Formalism.BasicNotions.Ranks}$ and explicit types $F,E$ in `Type`, with implicit assumptions `Field F`, `NumberField F`, `Field E`, `NumberField E`, `StarRing E`, and `Algebra F E`, this is a structure in `Type`. Its fields, in order, are:
+<!-- lean: Formalism.BasicNotions.Spaces.bridge_hD -->
+**Definition 13 (Opposite pairing symmetry condition).** This condition states that for every number field \(E\) with involution, every Hermitian space datum \(H\) over \(E\), and all \(x, y \in U_H\),
+\[
+\delta_H(x, y) = \beta_H(x, y)^*,
+\]
+equivalently \(\beta_H(y, x) = \beta_H(x, y)^*\).
 
-- `cm`: an element of `CMData F E`.
-- `T`: a natural number.
-- `T_prime`: the proposition that `T` is prime.
-- `X`: a function $\mathbb N \to \texttt{HSpace } E$.
-- `X_sig`: for every $j$, the proposition $(X\,j).\texttt{SigOK}$.
-- `X_rank`: for every $j$, if $j \le R.m$, then $(X\,j).\texttt{rank} = R.N\,j$.
-- `X_def`: for every $j$, if $j \le R.m$, then $(X\,j).\texttt{IsDefinite}$.
-- `X'`: an element of `HSpace E`.
-- `X'_sig`: the proposition $X'.\texttt{SigOK}$.
-- `X'_rank`: the equality $X'.\texttt{rank} = R.\texttt{rankX}'$.
-- `iX'`: an $E$-linear map from $X'.V$ to $(X\,R.m).V$.
-- `iX'_isom`: the proposition $\texttt{HSpace.IsIsomEmb } X' (X\,R.m)\, iX'$.
-- `z`: an element of $(X\,R.m).V$.
-- `z_anis`: the inequality $(X\,R.m).\texttt{hT}\,z\,z \ne 0$.
-- `z_orth`: for every $x : X'.V$, the equality $(X\,R.m).\texttt{hT}\,(iX'\,x)\,z = 0$.
-- `Y`: a function $\mathbb N \to \texttt{HSpace } E$.
-- `Y_sig`: for every $j$, the proposition $(Y\,j).\texttt{SigOK}$.
-- `Y_rank`: for every $j$, if $j \le R.m$, then $(Y\,j).\texttt{rank} = R.\texttt{rankY}\,j$.
-- `iXY`: for every $j$, an $E$-linear map $(X\,j).V \to (Y\,j).V$.
-- `iXY_isom`: for every $j$, if $j < R.m$, then $\texttt{HSpace.IsIsomEmb } (X\,j)\,(Y\,j)\,(iXY\,j)$.
-- `eYm`: an $E$-linear equivalence $X'.V \simeq (Y\,R.m).V$.
-- `eYm_isom`: the proposition $\texttt{HSpace.IsIsomEmb } X' (Y\,R.m)\, eYm.\texttt{toLinearMap}$.
-- `zm`: an element of $(Y\,0).V$.
-- `zm_norm`: the equality $(Y\,0).\texttt{hT}\,zm\,zm = -(T : E)$, where $T$ is cast into $E$.
-- `zm_orth`: for every $x : (X\,0).V$, the equality $(Y\,0).\texttt{hT}\,(iXY\,0\,x)\,zm = 0$.
-- `hypE`: a function $\operatorname{Fin}(R.\texttt{rS}) \to (Y\,0).V$.
-- `hypF`: a function $\operatorname{Fin}(R.\texttt{rS}) \to (Y\,0).V$.
-- `hyp_ee`: for all $i,i' : \operatorname{Fin}(R.\texttt{rS})$,
-  
+<!-- lean: Formalism.BasicNotions.Spaces.bridge_sigRank -->
+**Definition 14 (Signature rank sum condition).** This condition states that for every number field \(E\) with involution, every signature-valid Hermitian space datum \(H\) over \(E\), and every embedding \(\varphi : E \to \mathbb C\),
+\[
+\bigl(\operatorname{sig}_H(\varphi)\bigr)_1 + \bigl(\operatorname{sig}_H(\varphi)\bigr)_2 = n_H.
+\]
 
-$$
-(Y\,0).\texttt{hT}\,(\texttt{hypE}\,i)\,(\texttt{hypE}\,i') = 0.
-$$
+<!-- lean: Formalism.BasicNotions.BaseSpacePosDef -->
+**Definition 15 (Positive definiteness of the base space).** For a fixed rank datum \(\mathcal R\) and number fields \(F \subset E\) with involution, this condition states that for every space package \(\mathcal S\) over \((\mathcal R, F, E)\), the base space \(X_0^{\mathcal S}\) is positive definite at every embedding.
 
-- `hyp_ff`: for all $i,i' : \operatorname{Fin}(R.\texttt{rS})$,
-  
+<!-- lean: Formalism.BasicNotions.FactXmDef -->
+**Definition 16 (Definiteness of the top intermediate spaces and signature equivalence).** For a fixed rank datum \(\mathcal R\) and number fields \(F \subset E\) with involution, this condition states that for every space package \(\mathcal S\) over \((\mathcal R, F, E)\):
+1. \(X'_{\mathcal S}\) is definite at every embedding;
+2. \(Y_{m_{\mathcal R}}^{\mathcal S}\) is definite at every embedding;
+3. for every embedding \(\varphi : E \to \mathbb C\),
+\[
+\operatorname{sig}_{X_{m_{\mathcal R}}^{\mathcal S}}(\varphi) = \bigl(N_{\mathcal R}(m_{\mathcal R}), 0\bigr)
+\iff
+\operatorname{sig}_{X'_{\mathcal S}}(\varphi) = (\operatorname{rankX}'_{\mathcal R}, 0).
+\]
 
-$$
-(Y\,0).\texttt{hT}\,(\texttt{hypF}\,i)\,(\texttt{hypF}\,i') = 0.
-$$
-
-- `hyp_ef`: for all $i,i' : \operatorname{Fin}(R.\texttt{rS})$,
-  
-
-$$
-(Y\,0).\texttt{hT}\,(\texttt{hypE}\,i)\,(\texttt{hypF}\,i') =
-  \begin{cases}
-  1, & i=i',\\
-  0, & i\ne i'.
-  \end{cases}
-$$
-
-- `hyp_orthX`: for all $i : \operatorname{Fin}(R.\texttt{rS})$ and $x : (X\,0).V$, both
-  
-
-$$
-(Y\,0).\texttt{hT}\,(iXY\,0\,x)\,(\texttt{hypE}\,i) = 0
-$$
-
-  and
-  
-
-$$
-(Y\,0).\texttt{hT}\,(iXY\,0\,x)\,(\texttt{hypF}\,i) = 0.
-$$
-
-- `hyp_orthz`: for every $i : \operatorname{Fin}(R.\texttt{rS})$, both
-  
-
-$$
-(Y\,0).\texttt{hT}\,zm\,(\texttt{hypE}\,i) = 0
-$$
-
-  and
-  
-
-$$
-(Y\,0).\texttt{hT}\,zm\,(\texttt{hypF}\,i) = 0.
-$$
-
-- `baseSpace_signature_eq`: for every $\tau : E \to \mathbb C$,
-  
-
-$$
-(Y\,0).\texttt{sig}\,\tau = R.\texttt{sigY0}.
-$$
-
-- `W`: a function $\mathbb N \to \texttt{HSpace } E$.
-- `W_sig`: for every $j$, the proposition $(W\,j).\texttt{SigOK}$.
-- `W_rank`: for every $j$, if $1 \le j$ and $j \le R.m$, then $(W\,j).\texttt{rank} = R.r$.
-- `W_sigval`: for every $j$, if $1 \le j$ and $j \le R.m$, then for every $\tau : E \to \mathbb C$,
-  
-
-$$
-(W\,j).\texttt{sig}\,\tau = R.\texttt{sigW}\,j.
-$$
-
-- `baseSpace_isometric_graded`: for every $j$, if $1 \le j$ and $j \le R.m$, then there exist an equivalence
-  
-
-$$
-e : \operatorname{Fin}((Y\,0).\texttt{rank}) \simeq \operatorname{Fin}((W\,j).\texttt{rank})
-$$
-
-  and an invertible matrix $g$ over
-  
-
-$$
-A = E \otimes_F \operatorname{FiniteAdeleRing}(\mathcal O_F,F),
-$$
-
-  indexed by $\operatorname{Fin}((W\,j).\texttt{rank})$, such that
-  
-
-$$
-\operatorname{cT}_{\sigma}(g)\,
-  \bigl(\text{the }(e,e)\text{-reindexed Gram matrix of }Y\,0
-  \text{ with entries sent by }\operatorname{incl}\bigr)\,
-  g
-  =
-  \bigl(\text{the Gram matrix of }W\,j
-  \text{ with entries sent by }\operatorname{incl}\bigr),
-$$
-
-  where $\sigma = \texttt{Formalism.UG.sigR}(S.\texttt{cm}.\texttt{sig}, A)$, the map $\operatorname{incl}$ is `Formalism.UG.inclE` for $A$, and $\operatorname{cT}_{\sigma}$ applies $\sigma$ to every entry and then transposes.
-- `V`: a function $\mathbb N \to \texttt{HSpace } E$.
-- `V_sig`: for every $j$, the proposition $(V\,j).\texttt{SigOK}$.
-- `V_rank`: for every $j$, if $1 \le j$ and $j \le R.m$, then $(V\,j).\texttt{rank} = R.nV$.
-- `Vneg`: a function $\mathbb N \to \operatorname{Bool}$.
-- `V_std`: for every $j$, if $1 \le j$ and $j \le R.m$, then
-  
-
-$$
-\texttt{Formalism.HermitianLatticesTheory.IsOrthoLattice}\,
-  h_j\,(V\,j).\texttt{L0}\,R.nV
-$$
-
-  holds, where $h_j$ is $-(V\,j).\texttt{hT}$ if `Vneg j` is true, and is $(V\,j).\texttt{hT}$ otherwise.
-
-## D13. `Formalism.BasicNotions.Spaces.bridge_hD`
-
-This is a closed proposition. It states: for every type $E$ in `Type` with `Field E`, `NumberField E`, and `StarRing E`, for every $S : \texttt{HSpace } E$, and for every $x,y : S.V$,
-
-$$
-S.\texttt{hD}\,x\,y = \operatorname{star}(S.\texttt{hT}\,x\,y).
-$$
-
-Since $S.\texttt{hD}\,x\,y = S.\texttt{hT}\,y\,x$, this is equivalently the statement
-
-$$
-S.\texttt{hT}\,y\,x = \operatorname{star}(S.\texttt{hT}\,x\,y)
-$$
-
-for all $x,y$.
-
-## D14. `Formalism.BasicNotions.Spaces.bridge_sigRank`
-
-This is a closed proposition. It states: for every type $E$ in `Type` with `Field E`, `NumberField E`, and `StarRing E`, for every $S : \texttt{HSpace } E$, if $S.\texttt{SigOK}$ holds, then for every $\tau : E \to \mathbb C$,
-
-$$
-(S.\texttt{sig}\,\tau).1 + (S.\texttt{sig}\,\tau).2 = S.\texttt{rank}.
-$$
-
-## D15. `Formalism.BasicNotions.BaseSpacePosDef`
-
-With the section variables $R,F,E$ and their assumptions, this is the proposition: for every $S : \texttt{Spaces } R F E$, the space $S.X\,0$ is positive definite, i.e.
-
-$$
-(S.X\,0).\texttt{IsPosDef}.
-$$
-
-## D16. `Formalism.BasicNotions.FactXmDef`
-
-With the section variables $R,F,E$ and their assumptions, this is the proposition: for every $S : \texttt{Spaces } R F E$,
-
-- $S.X'$ is definite, i.e. $S.X'.\texttt{IsDefinite}$;
-- $S.Y\,R.m$ is definite, i.e. $(S.Y\,R.m).\texttt{IsDefinite}$;
-- for every $\tau : E \to \mathbb C$, the equivalence
-  
-
-$$
-(S.X\,R.m).\texttt{sig}\,\tau = (R.N\,R.m, 0)
-  \Longleftrightarrow
-  S.X'.\texttt{sig}\,\tau = (R.\texttt{rankX}', 0)
-$$
-
-  holds.
-
-## D17. `Formalism.BasicNotions.FactVSig`
-
-With the section variables $R,F,E$ and their assumptions, this is the proposition: for every $S : \texttt{Spaces } R F E$, every natural number $j$, if $1 \le j$ and $j \le R.m$, then for every $\tau : E \to \mathbb C$,
-
-$$
-(S.V\,j).\texttt{sig}\,\tau =
+<!-- lean: Formalism.BasicNotions.FactVSig -->
+**Definition 17 (Signatures of the orthonormal-lattice spaces).** For a fixed rank datum \(\mathcal R\) and number fields \(F \subset E\) with involution, this condition states that for every space package \(\mathcal S\), every \(j\) with \(1 \le j \le m_{\mathcal R}\), and every embedding \(\varphi : E \to \mathbb C\),
+\[
+\operatorname{sig}_{V_j^{\mathcal S}}(\varphi) =
 \begin{cases}
-(0, R.nV), & \text{if } S.\texttt{Vneg}\,j \text{ is true},\\
-(R.nV, 0), & \text{otherwise}.
+(0, n_{V,\mathcal R}), & \text{if } \eta_j^{\mathcal S} \text{ is true},\\
+(n_{V,\mathcal R}, 0), & \text{if } \eta_j^{\mathcal S} \text{ is false}.
 \end{cases}
-$$
+\]
 
-## D18. `Formalism.BasicNotions.FactWmPosDef`
+<!-- lean: Formalism.BasicNotions.FactWmPosDef -->
+**Definition 18 (Positive definiteness of the top graded space).** For a fixed rank datum \(\mathcal R\) and number fields \(F \subset E\) with involution, this condition states that for every space package \(\mathcal S\) over \((\mathcal R, F, E)\), the space \(W_{m_{\mathcal R}}^{\mathcal S}\) is positive definite at every embedding.
 
-With the section variables $R,F,E$ and their assumptions, this is the proposition: for every $S : \texttt{Spaces } R F E$, the space $S.W\,R.m$ is positive definite, i.e.
-
-$$
-(S.W\,R.m).\texttt{IsPosDef}.
-$$
-
-## D19. `Formalism.BasicNotions.FactSigYD`
-
-With the section variables $R,F,E$ and their assumptions, this is the proposition consisting of the conjunction of the following two equalities:
-
-- $\texttt{sigYD}\,R\,0 = R.\texttt{sigY0}$;
-- $\texttt{sigYD}\,R\,R.m = (R.\texttt{rankY}\,R.m, 0)$.
+<!-- lean: Formalism.BasicNotions.FactSigYD -->
+**Definition 19 (Endpoint signatures for the intermediate signature formula).** For a rank datum \(\mathcal R\), this condition states the two endpoint equalities
+\[
+\operatorname{sigYD}_{\mathcal R}(0) = \operatorname{sigY}_0(\mathcal R),
+\qquad
+\operatorname{sigYD}_{\mathcal R}(m_{\mathcal R}) = \bigl(\operatorname{rankY}_{\mathcal R}(m_{\mathcal R}), 0\bigr).
+\]

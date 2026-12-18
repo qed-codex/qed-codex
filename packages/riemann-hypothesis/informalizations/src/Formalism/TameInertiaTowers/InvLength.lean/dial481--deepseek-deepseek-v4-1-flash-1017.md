@@ -1,43 +1,32 @@
 ---
 module: "src/Formalism/TameInertiaTowers/InvLength.lean"
-declarations: ["Formalism.TwoAdicCyclotomicDecomposition.InvLength"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "d49592c68d2501e98594acb55202049a20bbeeff2f95df6f2a120a3db3f40fd7", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `Formalism.TwoAdicCyclotomicDecomposition`. It has no ambient variables, parameters, hypotheses, or notation declarations. The only declaration is a proposition-valued definition, `Formalism.TwoAdicCyclotomicDecomposition.InvLength`. It is not marked noncomputable.
+**Overview.** This module defines a single proposition, \(\mathrm{InvLength}\), and does not prove it. The proposition asserts that for every natural number \(N\) and every integer \(u\ne 1\), the number of residue classes \(x \in \mathbb{Z}/2^N\mathbb{Z}\) satisfying \((u-1)x \equiv 0 \pmod{2^N}\) equals \(2^{\min(N, v_2(u-1))}\), where \(v_2(u-1)\) denotes the \(2\)-adic valuation of \(u-1\). Equivalently, it gives the cardinality of the kernel of multiplication by \(u-1\) on \(\mathbb{Z}/2^N\mathbb{Z}\), with the exponent governed by the smaller of \(N\) and \(v_2(u-1)\).
 
-The types occurring in the definition are concrete: the natural numbers, the integers, and for each natural number $N$, the quotient ring $\mathbb{Z}/2^N\mathbb{Z}$, denoted in Lean by `ZMod (2 ^ N)`. This ring lies in `Type`, as does the subtype of its elements satisfying the stated equation. The notation `Nat.card` denotes natural-number cardinality. The expression `padicValInt 2 (u - 1)` denotes the natural-number $2$-adic valuation of the nonzero integer $u-1$.
-
-## D1. `Formalism.TwoAdicCyclotomicDecomposition.InvLength`
-
-`Formalism.TwoAdicCyclotomicDecomposition.InvLength` is defined to be the following proposition.
-
-For every natural number $N$ and every integer $u$, if $u \neq 1$, then the cardinality of the set
-
-$$
-\left\{x \in \mathbb{Z}/2^N\mathbb{Z} \;\middle|\; ((u-1)\bmod 2^N)\cdot x = 0 \text{ in } \mathbb{Z}/2^N\mathbb{Z}\right\}
-$$
-
-is equal to
-
-$$
-2^{\min\left(N,\; \operatorname{padicValInt}(2,u-1)\right)}.
-$$
-
-More precisely, the set whose cardinality is taken is the subtype of elements $x$ of `ZMod (2 ^ N)` satisfying the equation
-
-$$
-((u-1 : \mathbb{Z}) : \text{ZMod } (2^N)) \cdot x = 0,
-$$
-
-where the integer $u-1$ is first reduced modulo $2^N$, and multiplication is the multiplication in $\mathbb{Z}/2^N\mathbb{Z}$. Its cardinality is measured by `Nat.card`. The right-hand side is the natural number $2$ raised to the minimum of $N$ and the $2$-adic valuation of the nonzero integer $u-1$.
-
-The definition has no explicit parameters: both $N$ and $u$ are bound inside the proposition, and the assumption $u \neq 1$ is also part of the quantified statement. Since this is a definition of a proposition rather than a theorem, there is no proof to describe.
+<!-- lean: Formalism.TwoAdicCyclotomicDecomposition.InvLength -->
+**Definition 1 (Cardinality of the kernel of multiplication by a difference modulo a power of two).** Let \(N \in \mathbb{N}\) and let \(u \in \mathbb{Z}\) with \(u \ne 1\). In the residue class ring \(\mathbb{Z}/2^N\mathbb{Z}\), consider the set
+\[
+K_{N,u}
+=
+\left\{
+x \in \mathbb{Z}/2^N\mathbb{Z}
+: \left((u-1)\bmod 2^N\right)x = 0
+\right\}.
+\]
+The proposition \(\mathrm{InvLength}\) asserts that
+\[
+|K_{N,u}|
+=
+2^{\min\left(N,\, v_2(u-1)\right)}
+\]
+for all such \(N\) and \(u\), where \(|K_{N,u}|\) denotes the cardinality of \(K_{N,u}\) and \(v_2(u-1)\) is the \(2\)-adic valuation of the integer \(u-1\).

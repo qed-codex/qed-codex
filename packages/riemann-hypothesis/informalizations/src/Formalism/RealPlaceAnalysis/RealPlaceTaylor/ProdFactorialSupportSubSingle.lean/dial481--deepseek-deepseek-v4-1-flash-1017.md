@@ -1,373 +1,320 @@
 ---
 module: "src/Formalism/RealPlaceAnalysis/RealPlaceTaylor/ProdFactorialSupportSubSingle.lean"
-declarations: ["Formalism.REAL.fischerInner_add_left", "Formalism.REAL.fischerInner_add_right", "Formalism.REAL.fischerInner_neg_left", "Formalism.REAL.fischerInner_neg_right", "Formalism.REAL.fischerInner_eq_star", "Formalism.REAL.fischerInner_pderiv_left", "Formalism.REAL.fischerInner_X_mul_left", "Formalism.REAL.fischerInner_oscillatorLower", "Formalism.REAL.fischerInner_oscillatorRaise", "Formalism.REAL.signMatch_mul_left", "Formalism.REAL.signMatch_mul_right", "Formalism.REAL.fischerAdjointness_holds"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "84645afe45d6b8960869c34508dba75fb00829df1b054e8accbbeaa50cfb04a1", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 19, "undecided": 2, "verified": 12, "wrong": 5}
 ---
 
-# Setting
-
-The module is in the namespace `Formalism.REAL`, opens `MvPolynomial`, and lies in a `noncomputable section`; in particular the two definitions D4 and D5 are noncomputable.
-
-For D1–D14, fix an arbitrary type $\sigma$ in any universe. Write $\mathbb C[\sigma]$ for the polynomial ring in variables indexed by $\sigma$ over $\mathbb C$. For $f,g\in\mathbb C[\sigma]$, write
-
-$$
-\langle f,g\rangle_F := \texttt{fockF}(f,g).
-$$
-
-For an exponent vector $m:\sigma\to_0\mathbb N$, let
-
-$$
-P(m):=\left(\prod_{k\in \operatorname{supp} m} (m_k)!\right)\in\mathbb C,
-$$
-
-the natural product of factorials cast to $\mathbb C$. Complex conjugation is denoted by an overline. Coefficients are written $f_m$ or $\operatorname{coeff}(f,m)$. All finite sets are Lean `Finset`s. The type parameter $\sigma$ is arbitrary, not restricted to the lowest universe.
-
-For D15–D19, fix natural numbers $M,n'$, maps $\epsilon:\operatorname{Fin}M\to \mathrm{Bool}$ and $\epsilon':\operatorname{Fin}n'\to\mathrm{Bool}$, and polynomials in variables $\operatorname{Fin}M\times \operatorname{Fin}n'$. The finite types $\operatorname{Fin}M$, $\operatorname{Fin}n'$, and $\operatorname{Fin}M\times\operatorname{Fin}n'$ lie in `Type`. I use the reference-material functions `sgn`, `sgnv`, `bop`, `bpl`, `Eg`, `Eg'`, and the proposition `FockAdj` without restating their definitions.
-
-## D1. `Formalism.REAL.fischerInner_eq_sum_of_subset`
-
-Let $\sigma$ be arbitrary, let $f,g\in\mathbb C[\sigma]$, let $s$ be a finite set of finitely supported functions $\sigma\to\mathbb N$, and assume
-
-$$
-\operatorname{supp}(f)\subseteq s.
-$$
-
-Then
-
-$$
-\langle f,g\rangle_F
-=
-\sum_{m\in s} f_m\,\overline{g_m}\,P(m).
-$$
-
-All parameters $f,g,s$ and the hypothesis $h:\operatorname{supp}(f)\subseteq s$ are explicit; $\sigma$ is implicit.
-
-Proof: unfold the defining sum of `fockF`, which is over $\operatorname{supp}(f)$, and apply `Finset.sum_subset` using the inclusion $h$. For any $m\in s$ outside $\operatorname{supp}(f)$, the coefficient $f_m$ is zero by `MvPolynomial.notMem_support_iff`, so that term vanishes.
-
-## D2. `Formalism.REAL.fischerInner_add_left`
-
-For $f_1,f_2,g\in\mathbb C[\sigma]$,
-
-$$
-\langle f_1+f_2,g\rangle_F
-=
-\langle f_1,g\rangle_F+\langle f_2,g\rangle_F.
-$$
-
-The polynomials $f_1,f_2,g$ are explicit; $\sigma$ is implicit.
-
-Proof: use D1 with $s=\operatorname{supp}(f_1)\cup\operatorname{supp}(f_2)$ for the sum $f_1+f_2$, using that the support of a sum is contained in the union of the supports. Also apply D1 to $f_1$ and to $f_2$ with the same finite set $s$, using the two subset inclusions into the union. Rewrite by `Finset.sum_add_distrib`, then for each $m\in s$ use `coeff_add` and distributivity/ring operations.
-
-## D3. `Formalism.REAL.fischerInner_add_right`
-
-For $f,g_1,g_2\in\mathbb C[\sigma]$,
-
-$$
-\langle f,g_1+g_2\rangle_F
-=
-\langle f,g_1\rangle_F+\langle f,g_2\rangle_F.
-$$
-
-The polynomials $f,g_1,g_2$ are explicit; $\sigma$ is implicit.
-
-Proof: unfold `fockF`, rewrite the sum using `Finset.sum_add_distrib`, and for each $m\in\operatorname{supp}(f)$ use `coeff_add` and `star_add` together with ring distributivity.
-
-## D4. `Formalism.REAL.fischerInnerLeftHom`
-
-For a fixed polynomial $g\in\mathbb C[\sigma]$, this definition gives an additive monoid homomorphism
-
-$$
-L_g:\mathbb C[\sigma]\to\mathbb C
-$$
-
-from the additive monoid of polynomials to the additive monoid of complex numbers, defined by
-
-$$
-L_g(f)=\langle f,g\rangle_F.
-$$
-
-The parameter $g$ is explicit; $\sigma$ is implicit. There are no further assumptions. The definition is noncomputable. Its additivity proof is exactly D2, used through `AddMonoidHom.mk'`.
-
-## D5. `Formalism.REAL.fischerInnerRightHom`
-
-For a fixed polynomial $f\in\mathbb C[\sigma]$, this definition gives an additive monoid homomorphism
-
-$$
-R_f:\mathbb C[\sigma]\to\mathbb C,
-\qquad
-R_f(g)=\langle f,g\rangle_F.
-$$
-
-The parameter $f$ is explicit; $\sigma$ is implicit. There are no further assumptions. The definition is noncomputable. Its additivity proof is exactly D3.
-
-## D6. `Formalism.REAL.fischerInner_sum_left`
-
-Let $\iota$ be an arbitrary type, let $s$ be a finite set of elements of $\iota$, let $h:\iota\to\mathbb C[\sigma]$, and let $g\in\mathbb C[\sigma]$. Then
-
-$$
-\left\langle \sum_{a\in s} h(a),\,g\right\rangle_F
-=
-\sum_{a\in s}\langle h(a),g\rangle_F.
-$$
-
-The parameters $s,h,g$ are explicit; $\sigma$ and $\iota$ are implicit.
-
-Proof: this is `map_sum` applied to the additive homomorphism $L_g$ from D4.
-
-## D7. `Formalism.REAL.fischerInner_sum_right`
-
-Let $\iota$ be an arbitrary type, let $s$ be a finite set of elements of $\iota$, let $f\in\mathbb C[\sigma]$, and let $h:\iota\to\mathbb C[\sigma]$. Then
-
-$$
-\left\langle f,\,\sum_{a\in s} h(a)\right\rangle_F
-=
-\sum_{a\in s}\langle f,h(a)\rangle_F.
-$$
-
-The parameters $s,f,h$ are explicit; $\sigma$ and $\iota$ are implicit.
-
-Proof: this is `map_sum` applied to the additive homomorphism $R_f$ from D5.
-
-## D8. `Formalism.REAL.fischerInner_neg_left`
-
-For $f,g\in\mathbb C[\sigma]$,
-
-$$
-\langle -f,g\rangle_F=-\langle f,g\rangle_F.
-$$
-
-Proof: apply `map_neg` to the additive homomorphism $L_g$ from D4.
-
-## D9. `Formalism.REAL.fischerInner_neg_right`
-
-For $f,g\in\mathbb C[\sigma]$,
-
-$$
-\langle f,-g\rangle_F=-\langle f,g\rangle_F.
-$$
-
-Proof: apply `map_neg` to the additive homomorphism $R_f$ from D5.
-
-## D10. `Formalism.REAL.fischerInner_eq_star`
-
-For $f,g\in\mathbb C[\sigma]$,
-
-$$
-\langle f,g\rangle_F
-=
-\overline{\langle g,f\rangle_F}.
-$$
-
-The parameters $f,g$ are explicit; $\sigma$ is implicit.
-
-Proof: use D1 for the pair $(f,g)$ and for the pair $(g,f)$, both with the finite set $\operatorname{supp}(f)\cup\operatorname{supp}(g)$, using the appropriate subset inclusions. Rewrite the conjugate of the finite sum by `star_sum`. For each $m$ in the union, use the identities for conjugation of products and of natural-number casts, $\overline{\overline{x}}=x$, and ring commutativity to show the terms agree.
-
-## D11. `Formalism.REAL.fischerInner_monomial_left`
-
-Let $u:\sigma\to_0\mathbb N$, $c\in\mathbb C$, and $g\in\mathbb C[\sigma]$. Then
-
-$$
-\langle cX^u,g\rangle_F
-=
-c\,\overline{g_u}\,P(u).
-$$
-
-The parameters $u,c,g$ are explicit; $\sigma$ is implicit.
-
-Proof: apply D1 with $s=\{u\}$, using `support_monomial_subset`. The sum over the singleton reduces to the term at $u$, and `coeff_monomial` evaluates the coefficient as $c$ because $u=u$.
-
-## D12. `Formalism.REAL.prod_factorial_support_sub_single`
-
-Assume a decidable equality on $\sigma$. Let $u:\sigma\to_0\mathbb N$, let $v:\sigma$, and assume
-
-$$
-u_v\ne 0.
-$$
-
-Let $\delta_v=\mathrm{single}(v,1)$, the finitely supported function equal to $1$ at $v$ and $0$ elsewhere. Then
-
-$$
-\prod_{k\in\operatorname{supp} u}(u_k)!
-=
-u_v\cdot
-\prod_{k\in\operatorname{supp}(u-\delta_v)}
-\bigl((u-\delta_v)_k\bigr)!.
-$$
-
-Here subtraction is the natural-valued pointwise subtraction on finitely supported functions; since $u_v\ne0$, the coefficient at $v$ decreases by $1$, while coefficients away from $v$ are unchanged. The parameters $u,v$ and the hypothesis $u_v\ne0$ are explicit; the decidable equality on $\sigma$ is an instance argument.
-
-Proof: first show $\operatorname{supp}(u-\delta_v)\subseteq \operatorname{supp}(u)$. Then use `Finset.prod_subset` to replace the product over $\operatorname{supp}(u-\delta_v)$ by the same product over $\operatorname{supp}(u)$, because outside $\operatorname{supp}(u-\delta_v)$ the factors are $0!=1$. Since $u_v\ne0$, $v\in\operatorname{supp}(u)$. Use `Finset.mul_prod_erase` to split off the factor at $v$ in both products. On the erased support, every index $k$ satisfies $k\ne v$, so the coefficients of $u-\delta_v$ and $u$ agree. Finally use the factorial recurrence
-
-$$
-(u_v)! = u_v\cdot (u_v-1)!
-$$
-
-for $u_v>0$, i.e. `Nat.mul_factorial_pred`.
-
-## D13. `Formalism.REAL.fischerInner_pderiv_left`
-
-Assume a decidable equality on $\sigma$. Let $v:\sigma$ and $f,g\in\mathbb C[\sigma]$. Then
-
-$$
-\langle \partial_v f,g\rangle_F
-=
-\langle f,X_v g\rangle_F,
-$$
-
-where $\partial_v$ is formal partial differentiation with respect to $v$ and $X_v$ is the variable polynomial.
-
-Proof: induct on $f$ using `MvPolynomial.induction_on'`.
-
-For the monomial case $f=cX^u$: rewrite $\partial_v(cX^u)$ and apply D11 to both sides, together with the coefficient formula `coeff_X_mul'`. If $u_v=0$, then $v\notin\operatorname{supp}(u)$, and both sides simplify to $0$. If $u_v\ne0$, rewrite the product of factorials using D12 and then finish by casting to $\mathbb C$ and ring normalization.
-
-For the additive case $f=p+q$: use the induction hypotheses for $p$ and $q$, the additivity of `pderiv`, and D2 to distribute $\langle\cdot,g\rangle_F$ over the sum. This gives the result for $p+q$.
-
-## D14. `Formalism.REAL.fischerInner_X_mul_left`
-
-Assume a decidable equality on $\sigma$. Let $v:\sigma$ and $f,g\in\mathbb C[\sigma]$. Then
-
-$$
-\langle X_v f,g\rangle_F
-=
-\langle f,\partial_v g\rangle_F.
-$$
-
-The parameters $v,f,g$ are explicit; the decidable equality on $\sigma$ is an instance argument.
-
-Proof: use D10 twice and D13. More explicitly,
-
-$$
-\langle X_v f,g\rangle_F
-=
-\overline{\langle g,X_v f\rangle_F}
-=
-\overline{\langle \partial_v g,f\rangle_F}
-=
-\langle f,\partial_v g\rangle_F.
-$$
-
-The middle equality is D13 applied with $f$ replaced by $g$ and $g$ replaced by $f$.
-
-## D15. `Formalism.REAL.fischerInner_oscillatorLower`
-
-Let $M,n'\in\mathbb N$, $\epsilon:\operatorname{Fin}M\to\mathrm{Bool}$, $\epsilon':\operatorname{Fin}n'\to\mathrm{Bool}$, $i\in\operatorname{Fin}M$, $a\in\operatorname{Fin}n'$, and $f,g$ be complex polynomials in variables $\operatorname{Fin}M\times\operatorname{Fin}n'$. Then
-
-$$
-\langle \mathrm{bop}_{\epsilon,\epsilon',i,a}(f),g\rangle_F
-=
-s_{i,a}\,\langle f,\mathrm{bpl}_{\epsilon,\epsilon',i,a}(g)\rangle_F,
-$$
-
-where
-
-$$
-s_{i,a}=
+# Mathematical Exposition
+
+The module studies the Fischer pairing on complex multivariate polynomials with factorial weights. Its main result is Fock adjointness: the lowering and raising oscillator operators are adjoint up to explicit signs, and the two families of pair operators obtained by summing these oscillator operators satisfy the corresponding adjointness identities. The central idea is that the factorial weight makes partial differentiation adjoint to multiplication by the corresponding variable, and the sign identities then combine the one-variable adjointness relations into the full oscillator adjointness theorem.
+
+Standing notation. Let \(\mathcal I\) be an index set for the variables. A multi-index is a finitely supported function \(m:\mathcal I\to\mathbb N\). For a polynomial \(f\), let \(f_m\) be its coefficient at the monomial \(x^m\). Put
+\[
+W(m)=\prod_{k\in\operatorname{supp}(m)} (m_k)!,
+\]
+viewed as a complex number. The Fischer pairing is
+\[
+F(f,g)=\sum_{m\in\operatorname{supp}(f)} f_m\,\overline{g_m}\,W(m),
+\]
+where the sum is finite and \(\overline{\phantom{x}}\) denotes complex conjugation. Thus \(F\) is additive in each variable, conjugate-symmetric, and weighted by the factorial product.
+
+<!-- lean: Formalism.REAL.fischerInner_eq_sum_of_subset -->
+**Lemma 1 (Finite-subset formula for the Fischer pairing).** Let \(f,g\) be complex polynomials and let \(S\) be a finite set of multi-indices containing \(\operatorname{supp}(f)\). Then
+\[
+F(f,g)=\sum_{m\in S} f_m\,\overline{g_m}\,W(m).
+\]
+
+Indeed, for \(m\in S\) outside \(\operatorname{supp}(f)\), the coefficient \(f_m\) is zero, so extending the defining sum from \(\operatorname{supp}(f)\) to \(S\) adds only zero terms.
+
+<!-- lean: Formalism.REAL.fischerInner_add_left -->
+**Lemma 2 (Additivity in the first argument).** For complex polynomials \(f_1,f_2,g\),
+\[
+F(f_1+f_2,g)=F(f_1,g)+F(f_2,g).
+\]
+
+Use Lemma 1 with \(S=\operatorname{supp}(f_1)\cup\operatorname{supp}(f_2)\). The coefficient of \(f_1+f_2\) at \(m\) is the sum of the two coefficients, and the finite sum splits accordingly.
+
+<!-- lean: Formalism.REAL.fischerInner_add_right -->
+**Lemma 3 (Additivity in the second argument).** For complex polynomials \(f,g_1,g_2\),
+\[
+F(f,g_1+g_2)=F(f,g_1)+F(f,g_2).
+\]
+
+This follows directly from the defining formula and the additivity of complex conjugation.
+
+<!-- lean: Formalism.REAL.fischerInnerLeftHom -->
+**Definition 4 (Left additive homomorphism determined by a polynomial).** For a fixed complex polynomial \(g\), the map
+\[
+L_g(f)=F(f,g)
+\]
+is the additive homomorphism from the additive group of complex polynomials to \(\mathbb C\). Its additivity is Lemma 2.
+
+<!-- lean: Formalism.REAL.fischerInnerRightHom -->
+**Definition 5 (Right additive homomorphism determined by a polynomial).** For a fixed complex polynomial \(f\), the map
+\[
+R_f(g)=F(f,g)
+\]
+is the additive homomorphism from the additive group of complex polynomials to \(\mathbb C\). Its additivity is Lemma 3.
+
+<!-- lean: Formalism.REAL.fischerInner_sum_left -->
+**Lemma 6 (Finite sums in the first argument).** Let \(T\) be a finite set, and let \(p_a\) be complex polynomials indexed by \(a\in T\). For every complex polynomial \(g\),
+\[
+F\!\left(\sum_{a\in T}p_a,g\right)=\sum_{a\in T}F(p_a,g).
+\]
+
+This is the finite-sum property of the additive homomorphism \(L_g\).
+
+<!-- lean: Formalism.REAL.fischerInner_sum_right -->
+**Lemma 7 (Finite sums in the second argument).** Let \(T\) be a finite set, and let \(p_a\) be complex polynomials indexed by \(a\in T\). For every complex polynomial \(f\),
+\[
+F\!\left(f,\sum_{a\in T}p_a\right)=\sum_{a\in T}F(f,p_a).
+\]
+
+This is the finite-sum property of the additive homomorphism \(R_f\).
+
+<!-- lean: Formalism.REAL.fischerInner_neg_left -->
+**Lemma 8 (Negatives in the first argument).** For complex polynomials \(f,g\),
+\[
+F(-f,g)=-F(f,g).
+\]
+
+This follows from the additivity in the first argument, or directly from the defining sum.
+
+<!-- lean: Formalism.REAL.fischerInner_neg_right -->
+**Lemma 9 (Negatives in the second argument).** For complex polynomials \(f,g\),
+\[
+F(f,-g)=-F(f,g).
+\]
+
+This follows from the additivity in the second argument, or directly from the defining sum.
+
+<!-- lean: Formalism.REAL.fischerInner_eq_star -->
+**Lemma 10 (Conjugate symmetry).** For complex polynomials \(f,g\),
+\[
+F(f,g)=\overline{F(g,f)}.
+\]
+
+Using Lemma 1 with \(S=\operatorname{supp}(f)\cup\operatorname{supp}(g)\), compare the two sums termwise. The weight \(W(m)\) is a real number, and
+\[
+f_m\,\overline{g_m}=\overline{g_m\,\overline{f_m}},
+\]
+so conjugation interchanges the two sides.
+
+<!-- lean: Formalism.REAL.fischerInner_monomial_left -->
+**Lemma 11 (Pairing against a monomial on the left).** Let \(u\) be a multi-index, \(c\in\mathbb C\), and let \(g\) be a complex polynomial. Then
+\[
+F(c x^u,g)=c\,\overline{g_u}\,W(u).
+\]
+
+Apply Lemma 1 with \(S=\{u\}\). The only possibly nonzero term is the coefficient at \(u\), where the coefficient of \(c x^u\) is \(c\).
+
+<!-- lean: Formalism.REAL.prod_factorial_support_sub_single -->
+**Lemma 12 (Factorial weight after removing one from a multi-index).** Assume the index set has decidable equality. Let \(u\) be a multi-index and let \(v\) be an index with \(u(v)\neq0\). Let \(e_v\) be the multi-index equal to \(1\) at \(v\) and \(0\) elsewhere. Then
+\[
+\prod_{k\in\operatorname{supp}(u)} u(k)! =
+u(v)\prod_{k\in\operatorname{supp}(u-e_v)} (u-e_v)(k)!.
+\]
+
+Since \(u(v)\neq0\), the index \(v\) belongs to \(\operatorname{supp}(u)\). The support of \(u-e_v\) is contained in the support of \(u\). For \(k\neq v\), the values of \(u-e_v\) and \(u\) agree, while at \(v\) the value is \(u(v)-1\). Splitting off the factor at \(v\) gives \(u(v)!\), and the identity \(u(v)! = u(v)\,(u(v)-1)!\) proves the claim.
+
+<!-- lean: Formalism.REAL.fischerInner_pderiv_left -->
+**Lemma 13 (Adjointness of partial derivative and variable multiplication).** Assume the index set has decidable equality. For an index \(v\) and complex polynomials \(f,g\),
+\[
+F(\partial_v f,g)=F(f,x_v g),
+\]
+where \(\partial_v\) is the partial derivative in the variable \(x_v\).
+
+Proceed by induction on \(f\). It suffices to check a monomial \(c x^u\). If \(u(v)=0\), both sides vanish. If \(u(v)\neq0\), then
+\[
+\partial_v(c x^u)=c\,u(v)\,x^{u-e_v}.
+\]
+Using Lemma 11 on both sides and Lemma 12 to compare the factorial weights gives the identity. The additive case follows from Lemma 2.
+
+<!-- lean: Formalism.REAL.fischerInner_X_mul_left -->
+**Lemma 14 (Adjointness of variable multiplication and partial derivative).** Assume the index set has decidable equality. For an index \(v\) and complex polynomials \(f,g\),
+\[
+F(x_v f,g)=F(f,\partial_v g).
+\]
+
+By conjugate symmetry, Lemma 10,
+\[
+F(x_v f,g)=\overline{F(g,x_v f)}.
+\]
+Lemma 13 gives \(F(\partial_v g,f)=F(g,x_v f)\). Applying conjugate symmetry once more yields
+\[
+\overline{F(g,x_v f)}
+=\overline{F(\partial_v g,f)}
+=F(f,\partial_v g).
+\]
+
+Now let \(M,N\) be natural numbers, let \(\varepsilon:\{1,\dots,M\}\to\{\text{true},\text{false}\}\) and \(\varepsilon':\{1,\dots,N\}\to\{\text{true},\text{false}\}\) be Boolean assignments, and let \(i,j\in\{1,\dots,M\}\), \(a,b\in\{1,\dots,N\}\). Write \(x_{i,a}\) for the variable indexed by \((i,a)\). Define
+\[
+\delta_{\varepsilon,\varepsilon'}(i,a)=
 \begin{cases}
-1\in\mathbb C,&\text{if }\mathrm{sgnv}(\epsilon,\epsilon',i,a)\text{ is true},\\
--1\in\mathbb C,&\text{otherwise}.
+\text{true}, & \varepsilon(i)=\varepsilon'(a),\\
+\text{false}, & \varepsilon(i)\neq\varepsilon'(a),
 \end{cases}
-$$
+\]
+and
+\[
+\tau_{\varepsilon,\varepsilon'}(i,a)=
+\begin{cases}
+1, & \delta_{\varepsilon,\varepsilon'}(i,a)=\text{true},\\
+-1, & \delta_{\varepsilon,\varepsilon'}(i,a)=\text{false}.
+\end{cases}
+\]
+Also define the real signs
+\[
+\chi_\varepsilon(i,j)=
+\begin{cases}
+1, & \varepsilon(i)=\varepsilon(j),\\
+-1, & \varepsilon(i)\neq\varepsilon(j),
+\end{cases}
+\qquad
+\chi_{\varepsilon'}(a,b)=
+\begin{cases}
+1, & \varepsilon'(a)=\varepsilon'(b),\\
+-1, & \varepsilon'(a)\neq\varepsilon'(b).
+\end{cases}
+\]
+These real signs are regarded as complex numbers when they appear in pairing identities. Define the two families of linear endomorphisms of the complex polynomial ring in the variables \(x_{i,a}\) by
+\[
+B^{\mathrm{op}}_{i,a}=
+\begin{cases}
+\partial_{i,a}, & \delta_{\varepsilon,\varepsilon'}(i,a)=\text{true},\\
+x_{i,a}\cdot, & \delta_{\varepsilon,\varepsilon'}(i,a)=\text{false},
+\end{cases}
+\qquad
+B^{\mathrm{pl}}_{i,a}=
+\begin{cases}
+x_{i,a}\cdot, & \delta_{\varepsilon,\varepsilon'}(i,a)=\text{true},\\
+-\partial_{i,a}, & \delta_{\varepsilon,\varepsilon'}(i,a)=\text{false}.
+\end{cases}
+\]
+Here \(x_{i,a}\cdot\) denotes multiplication by \(x_{i,a}\), and \(\partial_{i,a}\) is the partial derivative in \(x_{i,a}\).
 
-All displayed parameters are explicit; $M,n'$ are implicit natural-number parameters.
-
-Proof: unfold `bop` and `bpl` and split on the Boolean condition $\mathrm{sgnv}(\epsilon,\epsilon',i,a)$.
-
-If the condition is true, then `bop` is the formal partial derivative $\partial_{(i,a)}$ and `bpl` is multiplication by the variable $X_{(i,a)}$. The sign is $1$, and the identity is exactly D13 with $v=(i,a)$.
-
-If the condition is false, then `bop` is multiplication by $X_{(i,a)}$, while `bpl` is the negative of $\partial_{(i,a)}$. The sign is $-1$. Use D14 to rewrite
-
-$$
-\langle X_{(i,a)}f,g\rangle_F=\langle f,\partial_{(i,a)}g\rangle_F,
-$$
-
-and use D9 to account for the negative derivative inside the second argument. Ring normalization finishes.
-
-## D16. `Formalism.REAL.fischerInner_oscillatorRaise`
-
-With the same parameters as D15,
-
-$$
-\langle \mathrm{bpl}_{\epsilon,\epsilon',i,a}(f),g\rangle_F
+<!-- lean: Formalism.REAL.fischerInner_oscillatorLower -->
+**Lemma 15 (Oscillator lowering identity).** For all \(i,a\) and complex polynomials \(f,g\),
+\[
+F(B^{\mathrm{op}}_{i,a} f,g)
 =
-s_{i,a}\,\langle f,\mathrm{bop}_{\epsilon,\epsilon',i,a}(g)\rangle_F,
-$$
+\tau_{\varepsilon,\varepsilon'}(i,a)\,
+F(f,B^{\mathrm{pl}}_{i,a} g).
+\]
 
-where $s_{i,a}$ is the same complex sign $1$ or $-1$ determined by $\mathrm{sgnv}(\epsilon,\epsilon',i,a)$.
+If \(\delta_{\varepsilon,\varepsilon'}(i,a)\) is true, then \(B^{\mathrm{op}}_{i,a}=\partial_{i,a}\), \(B^{\mathrm{pl}}_{i,a}=x_{i,a}\cdot\), and the sign is \(1\); the identity is Lemma 13. If the sign is false, then \(B^{\mathrm{op}}_{i,a}=x_{i,a}\cdot\), \(B^{\mathrm{pl}}_{i,a}=-\partial_{i,a}\), and the sign is \(-1\); Lemma 14 and Lemma 9 give the result.
 
-Proof: unfold `bop` and `bpl` and split on $\mathrm{sgnv}(\epsilon,\epsilon',i,a)$.
-
-If true, then `bpl` is multiplication by $X_{(i,a)}$, `bop` is $\partial_{(i,a)}$, and the sign is $1$. The identity is D14.
-
-If false, then `bpl` is $-\partial_{(i,a)}$, `bop` is multiplication by $X_{(i,a)}$, and the sign is $-1$. Use D13 to move the derivative from the left argument to the right, and use D8 to move the negative sign on the left outside $\langle\cdot,g\rangle_F$. Ring normalization finishes.
-
-## D17. `Formalism.REAL.signMatch_mul_left`
-
-Let $\epsilon:\operatorname{Fin}M\to\mathrm{Bool}$, $\epsilon':\operatorname{Fin}n'\to\mathrm{Bool}$, $i,j\in\operatorname{Fin}M$, and $a\in\operatorname{Fin}n'$. In $\mathbb C$,
-
-$$
-(\text{sign of }\mathrm{sgnv}(\epsilon,\epsilon',i,a))
-\cdot
-(\text{sign of }\mathrm{sgnv}(\epsilon,\epsilon',j,a))
+<!-- lean: Formalism.REAL.fischerInner_oscillatorRaise -->
+**Lemma 16 (Oscillator raising identity).** For all \(i,a\) and complex polynomials \(f,g\),
+\[
+F(B^{\mathrm{pl}}_{i,a} f,g)
 =
-\iota(\operatorname{sgn}_\epsilon(i,j)),
-$$
+\tau_{\varepsilon,\varepsilon'}(i,a)\,
+F(f,B^{\mathrm{op}}_{i,a} g).
+\]
 
-where each first factor is the complex number $1$ if the corresponding `sgnv` is true and $-1$ otherwise, $\operatorname{sgn}_\epsilon(i,j)\in\mathbb R$ is $1$ if $\epsilon_i=\epsilon_j$ and $-1$ otherwise, and $\iota:\mathbb R\to\mathbb C$ is the canonical cast.
+If \(\delta_{\varepsilon,\varepsilon'}(i,a)\) is true, this is Lemma 14 with sign \(1\). If it is false, then \(B^{\mathrm{pl}}_{i,a}=-\partial_{i,a}\), \(B^{\mathrm{op}}_{i,a}=x_{i,a}\cdot\), and Lemma 13 together with Lemma 8 gives the sign \(-1\).
 
-Proof: unfold `sgnv` and `sgn`. Generalize the three Boolean values $\epsilon_i,\epsilon_j,\epsilon'_a$ and split into all cases; in each case `norm_num` verifies the equality.
-
-## D18. `Formalism.REAL.signMatch_mul_right`
-
-Let $\epsilon:\operatorname{Fin}M\to\mathrm{Bool}$, $\epsilon':\operatorname{Fin}n'\to\mathrm{Bool}$, $i\in\operatorname{Fin}M$, and $a,b\in\operatorname{Fin}n'$. In $\mathbb C$,
-
-$$
-(\text{sign of }\mathrm{sgnv}(\epsilon,\epsilon',i,b))
-\cdot
-(\text{sign of }\mathrm{sgnv}(\epsilon,\epsilon',i,a))
+<!-- lean: Formalism.REAL.signMatch_mul_left -->
+**Lemma 17 (Sign product identity on the first index).** For all \(i,j,a\),
+\[
+\tau_{\varepsilon,\varepsilon'}(i,a)\,
+\tau_{\varepsilon,\varepsilon'}(j,a)
 =
-\iota(\operatorname{sgn}_{\epsilon'}(a,b)),
-$$
+\chi_\varepsilon(i,j).
+\]
 
-where again the left factors are the complex signs $1$ or $-1$ determined by the corresponding `sgnv` values, and $\operatorname{sgn}_{\epsilon'}(a,b)\in\mathbb R$ is $1$ if $\epsilon'_a=\epsilon'_b$ and $-1$ otherwise.
+For fixed \(a\), the factor \(\tau_{\varepsilon,\varepsilon'}(i,a)\) is \(+1\) exactly when \(\varepsilon(i)=\varepsilon'(a)\), and \(-1\) otherwise. If \(\varepsilon(i)=\varepsilon(j)\), the two factors have the same relation to \(\varepsilon'(a)\), so their product is \(+1\). If \(\varepsilon(i)\neq\varepsilon(j)\), exactly one of them equals \(\varepsilon'(a)\), so the product is \(-1\). This is precisely \(\chi_\varepsilon(i,j)\).
 
-Proof: unfold `sgnv` and `sgn`. Generalize the three Boolean values $\epsilon_i,\epsilon'_a,\epsilon'_b$ and split into all cases; `norm_num` checks each case.
-
-## D19. `Formalism.REAL.fischerAdjointness_holds`
-
-This theorem has no explicit arguments and concludes the proposition
-
-$$
-\texttt{FockAdj}.
-$$
-
-Thus it asserts that all adjointness identities collected in `FockAdj` hold.
-
-Proof: expand `FockAdj` and fix arbitrary $M,n'$, $\epsilon,\epsilon'$, and $f,g$. The conclusion is a triple conjunction.
-
-The first conjunct is exactly D15, applied for every $i\in\operatorname{Fin}M$ and $a\in\operatorname{Fin}n'$.
-
-For the second conjunct, fix $i,j$. Expand `Eg` as the finite sum of compositions of the corresponding `bpl` and `bop` operators. Use the additivity results D6 and D7 to pull $\langle\cdot,\cdot\rangle_F$ through the finite sum and through the composition. For each summand indexed by $a$, first apply D16 to the outer `bpl` operator, then apply D15 to the inner `bop` operator. This produces the product of the two complex signs. D17 identifies that product with the complex cast of $\operatorname{sgn}_\epsilon(i,j)$. This yields
-
-$$
-\langle Eg_{\epsilon,\epsilon'}(i,j)(f),g\rangle_F
+<!-- lean: Formalism.REAL.signMatch_mul_right -->
+**Lemma 18 (Sign product identity on the second index).** For all \(i,a,b\),
+\[
+\tau_{\varepsilon,\varepsilon'}(i,b)\,
+\tau_{\varepsilon,\varepsilon'}(i,a)
 =
-\iota(\operatorname{sgn}_\epsilon(i,j))\,
-\langle f,Eg_{\epsilon,\epsilon'}(j,i)(g)\rangle_F.
-$$
+\chi_{\varepsilon'}(a,b).
+\]
 
-For the third conjunct, fix $a,b$. Expand `Eg'` as the negative of a finite sum of compositions of the corresponding `bpl` and `bop` operators. Use D8 and D9 to handle the outer negative signs, and D6 and D7 to distribute $\langle\cdot,\cdot\rangle_F$ through the finite sum. For each summand indexed by $i$, apply D16 to the `bpl` factor and then D15 to the `bop` factor, producing a product of two complex signs. D18 identifies that product with the complex cast of $\operatorname{sgn}_{\epsilon'}(a,b)$. Moving the overall negative sign through the finite sum gives
+For fixed \(i\), the product is \(+1\) exactly when \(\varepsilon'(a)\) and \(\varepsilon'(b)\) are either both equal to \(\varepsilon(i)\) or both different from \(\varepsilon(i)\), which is equivalent to \(\varepsilon'(a)=\varepsilon'(b)\). Otherwise the product is \(-1\). This is precisely \(\chi_{\varepsilon'}(a,b)\).
 
-$$
-\langle Eg'_{\epsilon,\epsilon'}(a,b)(f),g\rangle_F
+For \(i,j\in\{1,\dots,M\}\) and \(a,b\in\{1,\dots,N\}\), define the endomorphisms
+\[
+E_{ij}=\sum_{a=1}^{N} B^{\mathrm{pl}}_{i,a}\circ B^{\mathrm{op}}_{j,a},
+\qquad
+E'_{ab}=-\sum_{i=1}^{M} B^{\mathrm{pl}}_{i,b}\circ B^{\mathrm{op}}_{i,a}.
+\]
+All products of endomorphisms are compositions, with the right factor applied first; for example, \(B^{\mathrm{pl}}_{i,a}\circ B^{\mathrm{op}}_{j,a}\) applies \(B^{\mathrm{op}}_{j,a}\) first, then \(B^{\mathrm{pl}}_{i,a}\). The Fock adjointness property is the assertion that for every choice of \(M,N,\varepsilon,\varepsilon'\) and complex polynomials \(f,g\), the oscillator lowering identity of Lemma 15 holds for all \(i,a\), and for all \(i,j,a,b\),
+\[
+F(E_{ij} f,g)=\chi_\varepsilon(i,j)\,F(f,E_{ji}g),
+\qquad
+F(E'_{ab} f,g)=\chi_{\varepsilon'}(a,b)\,F(f,E'_{ba}g).
+\]
+
+<!-- lean: Formalism.REAL.fischerAdjointness_holds -->
+**Theorem 19 (Fock adjointness).** The Fock adjointness property holds.
+
+The first family of identities is exactly Lemma 15. For the \(E_{ij}\)-identity, use the definitions of \(E_{ij}\) and additivity of \(F\) in the first argument, then Lemma 16 with \(B^{\mathrm{pl}}_{i,a}\) acting on \(B^{\mathrm{op}}_{j,a}f\):
+\[
+F(E_{ij}f,g)
 =
-\iota(\operatorname{sgn}_{\epsilon'}(a,b))\,
-\langle f,Eg'_{\epsilon,\epsilon'}(b,a)(g)\rangle_F.
-$$
-
-Together these three conjuncts prove `FockAdj`.
+\sum_a F\bigl(B^{\mathrm{pl}}_{i,a}(B^{\mathrm{op}}_{j,a}f),g\bigr)
+=
+\sum_a \tau_{\varepsilon,\varepsilon'}(i,a)\,
+F\bigl(B^{\mathrm{op}}_{j,a}f,B^{\mathrm{op}}_{i,a}g\bigr).
+\]
+Applying Lemma 15 to \(F(B^{\mathrm{op}}_{j,a}f,B^{\mathrm{op}}_{i,a}g)\) gives
+\[
+F(E_{ij}f,g)
+=
+\sum_a
+\tau_{\varepsilon,\varepsilon'}(i,a)\,
+\tau_{\varepsilon,\varepsilon'}(j,a)\,
+F\bigl(f,B^{\mathrm{pl}}_{j,a}(B^{\mathrm{op}}_{i,a}g)\bigr).
+\]
+By Lemma 17, the product of signs is \(\chi_\varepsilon(i,j)\). Additivity of \(F\) in the second argument, Lemma 7, then yields
+\[
+F(E_{ij}f,g)
+=
+\chi_\varepsilon(i,j)\,
+F\!\left(f,\sum_a B^{\mathrm{pl}}_{j,a}(B^{\mathrm{op}}_{i,a}g)\right)
+=
+\chi_\varepsilon(i,j)\,F(f,E_{ji}g).
+\]
+For the \(E'_{ab}\)-identity, use the definition of \(E'_{ab}\) and additivity together with negativity in the first argument:
+\[
+F(E'_{ab}f,g)
+=
+-\sum_i F\bigl(B^{\mathrm{pl}}_{i,b}(B^{\mathrm{op}}_{i,a}f),g\bigr).
+\]
+Lemma 16 gives
+\[
+F(E'_{ab}f,g)
+=
+-\sum_i
+\tau_{\varepsilon,\varepsilon'}(i,b)\,
+F\bigl(B^{\mathrm{op}}_{i,a}f,B^{\mathrm{op}}_{i,b}g\bigr),
+\]
+and Lemma 15 gives
+\[
+F(E'_{ab}f,g)
+=
+-\sum_i
+\tau_{\varepsilon,\varepsilon'}(i,b)\,
+\tau_{\varepsilon,\varepsilon'}(i,a)\,
+F\bigl(f,B^{\mathrm{pl}}_{i,a}(B^{\mathrm{op}}_{i,b}g)\bigr).
+\]
+By Lemma 18, the product of signs is \(\chi_{\varepsilon'}(a,b)\). Using additivity and negativity in the second argument, Lemma 7 and Lemma 9, we obtain
+\[
+F(E'_{ab}f,g)
+=
+\chi_{\varepsilon'}(a,b)\,
+F\!\left(f,-\sum_i B^{\mathrm{pl}}_{i,a}(B^{\mathrm{op}}_{i,b}g)\right)
+=
+\chi_{\varepsilon'}(a,b)\,F(f,E'_{ba}g).
+\]
+Thus all three components of Fock adjointness hold.

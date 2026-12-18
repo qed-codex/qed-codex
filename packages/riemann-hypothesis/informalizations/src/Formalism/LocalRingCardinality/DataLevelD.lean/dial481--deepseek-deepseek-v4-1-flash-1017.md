@@ -1,38 +1,38 @@
 ---
 module: "src/Formalism/LocalRingCardinality/DataLevelD.lean"
-declarations: ["Formalism.BasicNotions.LevelData"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "e2f911c06248a68d70bc72514d99e26a49575e6835051dff40bf5440aeef5041", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-This module is contained in the namespace `Formalism.BasicNotions`. It has no ambient variables or sections. It contains a single definition, `Formalism.BasicNotions.LevelData`. The source declares it as a plain `def`, not as a theorem, and does not add a `noncomputable` modifier. Its only explicit parameter is a datum `D` of type `Formalism.BasicNotions.D7`; `D7` itself lies in `Type 1`.
+We define the global level-data structure for an arithmetic context. An arithmetic context fixes the ambient arithmetic and representation-theoretic parameters, together with a finite index set of words and, for each word, a column chain, column data, and a lattice assignment. The level-data structure is then the dependent product, over all words, of the column-level structures built from those per-word data.
 
-Inside the body, the definition locally installs the instance `D.host.cmStar` as the `StarRing` structure on `D.host.E`. This is the CM star-ring instance attached to the host. All other field, number-field, algebra, finiteness, and related assumptions needed by the `ColLevel` structure are supplied by the fields of `D` and `D.host`.
+<!-- lean: Formalism.BasicNotions.LevelData -->
+**Definition 1 (Level data of an arithmetic context).** Let $D$ be an arithmetic context. It supplies:
+- a rank datum $R$, with base rank $k \in \mathbb N$ and degree parameter $f \in \mathbb N$;
+- a CM number field $E$ with maximal real subfield $F$, equipped with the CM involution $\sigma \colon E \to E$ from the host;
+- a space family $\mathrm{sp}$ over $F$ and $E$, whose $i$-th Hermitian space is denoted $X_i$, with base Hermitian space $X_0$ of rank $k$, base Gram matrix $J_0 \in M_k(E)$, and coordinate isomorphism $\mathrm{crd}_0 \colon V(X_0) \xrightarrow{\sim} E^k$;
+- a pair of selected primes $g \colon \{0,1\} \to \mathbb N$;
+- a finite set of words $W$ and, for each $u \in W$, a column chain $C_u$, column data $A_u$ at a positive integer level $T_u$, and a lattice assignment $L_u$ that sends each level index $i$ and each class $c$ of $C_u$ at level $i$ to an $\mathcal O_E$-submodule of the underlying vector space of $X_i$.
 
-## D1. `Formalism.BasicNotions.LevelData`
+For each word $u \in W$, a column-level structure for $(R, F, E, \mathrm{sp}, g, C_u, A_u, L_u)$ consists of the following data and conditions:
+- a finitely generated $\mathcal O_E$-submodule $L_b \subseteq E^k$ spanning $E^k$ over $E$ that is integral with respect to the Hermitian form of $J_0$, satisfies $T_u \cdot L_b^\vee \subseteq L_b$ for its Hermitian dual $L_b^\vee$, and has additive index $[L_b^\vee : L_b] = T_u^{2f}$;
+- for every finite place $v$ of $F$, a local level subgroup $U_{\mathrm{loc}}(v) \le \mathrm{GL}_k(E \otimes_F F_v)$ contained in both the local unitary group $U(J_0)(F_v)$ and the local stabilizer of $L_b$, with equality to the local stabilizer of $L_b$ whenever $v$ does not divide $g(0)$, $g(1)$, or $T_u$;
+- for each $i \in \{0,1\}$ and every finite place $v$ of $F$ dividing $g(i)$, a ring isomorphism $s_{i,v} \colon E \otimes_F F_v \xrightarrow{\sim} F_v \times F_v$ intertwining $\sigma \otimes \mathrm{id}_{F_v}$ with coordinate swap, together with a local frame matrix $F_{i,v} \in \mathrm{GL}_k(F_v)$ such that an element $x \in U(J_0)(F_v)$ lies in $U_{\mathrm{loc}}(v)$ if and only if $F_{i,v}^{-1} \, (\mathrm{pr}_1 \circ s_{i,v})(x) \, F_{i,v}$ belongs to the local Iwahori subgroup $\mathrm{Iw}_{F,k}(v) \le \mathrm{GL}_k(F_v)$;
+- for every finite place $v$ of $F$ dividing $T_u$, a finite $\mathcal O_{E,v}$-module $M_v$ of cardinality $T_u$ and a nonzero $\mathcal O_{E,v}$-linear map $f_v$ from the $v$-adic localization of $L_b^\vee$ to $M_v$ annihilating $T_u$ and the $v$-adic localization of $L_b$, such that $U_{\mathrm{loc}}(v)$ is the intersection of the local stabilizer of $L_b$ with the stabilizer of $f_v$;
+- a compact open subgroup $U \le \mathrm{GL}_k(E \otimes_F \mathbb A_{F,f})$ of the finite-adelic unitary group $U(J_0)(\mathbb A_{F,f})$ consisting of those elements whose $v$-adic projection lies in $U_{\mathrm{loc}}(v)$ for every finite place $v$ of $F$;
+- a finite place $w_1$ of $F$ dividing $g(0)$;
+- adelic representatives $y(c) \in U(J_0)(\mathbb A_{F,f})$ indexed by the level-$0$ classes $c$ of $C_u$, inducing a bijection onto the double-coset class set $U(J_0)(F) \backslash U(J_0)(\mathbb A_{F,f}) / U$ and transporting the finite-adelic localization of $\mathrm{crd}_0(L_u(0,c))$ onto that of $L_b$ via $y(c)^{-1}$;
+- for each level-$0$ class $c$ of $C_u$, an injective group homomorphism from the stabilizer group $\mathrm{stab}_0(C_u, c)$ into the global unitary group $U(J_0)(F)$ whose image consists of those $\gamma \in U(J_0)(F)$ embedding into $y(c) U y(c)^{-1}$ and whose action preserves $\mathrm{crd}_0(L_u(0,c))$.
 
-For each explicit parameter `D : Formalism.BasicNotions.D7`, the declaration defines a type `Formalism.BasicNotions.LevelData D`, lying in `Type 1`. It is not a proposition. A term of this type is exactly a dependent function assigning, to every word `u : D.what₂.Word`, a `Formalism.BasicNotions.ColLevel` with the following parameters, in order:
-
-- the rank data is `D.R`;
-- the base field is `D.host.F`, with its field and number-field structures;
-- the extension field is `D.host.E`, with its field and number-field structures;
-- the `StarRing` structure on `D.host.E` is the locally installed instance `D.host.cmStar`;
-- the algebra structure of `D.host.E` over `D.host.F` is the one carried by the host data;
-- the spaces are `D.sp`;
-- the two global primes are `D.host.g : Fin 2 → ℕ`;
-- the index type is `D.what₂.Tau`, equipped with the `Fintype` instance carried by the rows data `D.what₂`;
-- the parameter map from indices to `HCParam D.R` is `D.hcW u`;
-- the column chain is `(D.mem u).C`;
-- the columns-at-`T` datum is `(D.mem u).A`;
-- the level lattice datum is `D.clsLat u`.
-
-The last item has the required meaning: for each index `i`, it assigns to each class `c` in `(D.mem u).C.cls i` a submodule of `(D.sp.X i).V` over the ring of integers of `D.host.E`.
-
-Thus `Formalism.BasicNotions.LevelData D` is the type of families of local level data, one `ColLevel` for each word `u` of `D.what₂.Word`, using the corresponding member `D.mem u` and the level lattices `D.clsLat u`. There is no proof component; the declaration constructs a dependent function type.
+The level-data type of $D$ is the dependent product
+$$
+\prod_{u \in W} \operatorname{ColLevel}(R, F, E, \mathrm{sp}, g, C_u, A_u, L_u).
+$$
+Thus an element of the level-data type assigns to every word $u \in W$ one column-level structure compatible with $C_u$, $A_u$, and $L_u$.

@@ -1,553 +1,219 @@
 ---
 module: "src/Formalism/LocalRingCardinality/HostCls.lean"
-declarations: ["Formalism.BasicNotions.primeClass_eq_ramified_iff", "Formalism.BasicNotions.primeClass_eq_ramQ_iff", "Formalism.BasicNotions.primeClass_eq_ramD_iff", "Formalism.BasicNotions.primeClass_eq_splitK_iff", "Formalism.BasicNotions.primeClass_eq_signal_iff", "Formalism.BasicNotions.primeClass_eq_inert_iff", "Formalism.BasicNotions.primeClass_two", "Formalism.BasicNotions.primeClass_q", "Formalism.BasicNotions.primeClass_d", "Formalism.BasicNotions.dvd_condN_iff_primeClass", "Formalism.BasicNotions.not_dvd_condN_iff_primeClass", "Formalism.BasicNotions.not_dvd_of_splitK", "Formalism.BasicNotions.not_dvd_of_signal", "Formalism.BasicNotions.not_dvd_conductor_of_inert", "Formalism.BasicNotions.jacobi_d_eq_one_or", "Formalism.BasicNotions.primeClass_eq_splitK_iff'", "Formalism.BasicNotions.primeClass_eq_signal_iff'", "Formalism.BasicNotions.primeClass_eq_inert_iff_symbols", "Formalism.BasicNotions.Ranks.n_eq_ord", "Formalism.BasicNotions.Ranks.f_eq_ord", "Formalism.BasicNotions.Ranks.n_pos'", "Formalism.BasicNotions.Ranks.two_pow_le_n", "Formalism.BasicNotions.Ranks.baseRank_le_rank", "Formalism.BasicNotions.Host.four_le_two_pow", "Formalism.BasicNotions.Host.four_le_n'", "Formalism.BasicNotions.Host.psAt_prime", "Formalism.BasicNotions.Host.MuCond.even_im_hermitian_sub", "Formalism.BasicNotions.Host.finrank_E'"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "cb27ac6f744041f30536572042c6ca039cb8b4d76f0d88b9dc95d5832db89763", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 28, "undecided": 0, "verified": 28, "wrong": 0}
 ---
 
-# Setting
-
-This module is contained in the namespace `Formalism.BasicNotions` and opens `NumberField`, `Formalism.FrobeniusOrbits`, and `Formalism.HC`. It introduces no new definitions, structures, classes, or instances; all listed declarations are theorems. Consequently there is no new computability status to record, although some reference objects used in the statements, such as `primeClass`, are noncomputable.
-
-The first block works with an implicit `φ : Formalism.HC.Frame`, an explicit `H : Formalism.HC.HostRaw φ`, and an implicit `p : ℕ`. After D11, the parameter `H` is made implicit for D12–D18. The `Ranks` block has an explicit parameter `R : Formalism.BasicNotions.Ranks`. The `Host` block has implicit `R : Formalism.BasicNotions.Ranks` and explicit `H : Formalism.BasicNotions.Host R`, except D27 where `H` is implicit. D27 also quantifies over an implicit type `ι : Type` with a `Fintype ι` instance, implicit functions `g : ι → R.GG` and `e : ι → ℚ`.
-
-The types `Formalism.HC.Frame`, `Formalism.BasicNotions.Ranks`, and `Formalism.BasicNotions.PrimeClass` lie in `Type`. The structures `Formalism.HC.HostRaw φ` and `Formalism.BasicNotions.Host R` lie in `Type 1`. The type `ι` in D27 is a term of `Type`, not a universe-polymorphic variable.
-
-The notation `H.condN`, `H.small`, and `H.psAt` is the reference notation attached to `HostRaw`; the module only states theorems about these objects.
-
----
-
-## D1. `Formalism.BasicNotions.primeClass_eq_ramified_iff`
-
-For an implicit frame `φ`, an explicit `H : HostRaw φ`, and an implicit `p : ℕ`, the theorem states
-
-$$
-\operatorname{primeClass}(H,p)=\mathrm{ram2}
-\quad\Longleftrightarrow\quad
-p\in H.\mathrm{small}.
-$$
-
-There are no additional hypotheses.
-
-Proof: unfold the defining case split of `primeClass`. If the first condition holds, the value is `ram2`; if it fails, the value is not `ram2`. The remaining cases are handled by splitting on all the subsequent conditions.
-
----
-
-## D2. `Formalism.BasicNotions.primeClass_eq_ramQ_iff`
-
-With the same implicit/explicit parameters as D1, the theorem states
-
-$$
-\operatorname{primeClass}(H,p)=\mathrm{ramQ}
-\quad\Longleftrightarrow\quad
-p=H.q.
-$$
-
-There are no additional hypotheses.
-
-Proof: one first uses an internal auxiliary fact that if $p\in H.\mathrm{small}$, then $p\neq H.q$ and $p\neq H.d$. This follows from $H.QS\_coprime$ and membership in the prime factors of `H.QS`: if $p=H.q$ or $p=H.d$, then that prime would divide both `H.QS` and `H.q * H.d`, contradicting coprimality. Then one unfolds the case split for `primeClass` and checks that the `ramQ` branch is exactly the branch $p=H.q$.
-
----
-
-## D3. `Formalism.BasicNotions.primeClass_eq_ramD_iff`
-
-With the same implicit/explicit parameters as D1, the theorem states
-
-$$
-\operatorname{primeClass}(H,p)=\mathrm{ramD}
-\quad\Longleftrightarrow\quad
-p=H.d.
-$$
-
-There are no additional hypotheses.
-
-Proof: again use the auxiliary fact that membership in `H.small` excludes both $H.q$ and $H.d$. Also use that $H.q\neq H.d$, derived from the prime and congruence conditions in `HostHyp` (in particular $q\%8=3$ and $d\%16=7$). Unfolding the defining case split then identifies the `ramD` branch exactly with $p=H.d$.
-
----
-
-## D4. `Formalism.BasicNotions.primeClass_eq_splitK_iff`
-
-With the same implicit/explicit parameters as D1, the theorem states
-
-$$
-\operatorname{primeClass}(H,p)=\mathrm{splitK}
-$$
-
-if and only if all of the following hold:
-
-$$
-p\notin H.\mathrm{small},\qquad
-p\neq H.q,\qquad
-p\neq H.d,\qquad
-\operatorname{jacobiSym}(-(H.d),p)=1.
-$$
-
-There are no additional hypotheses.
-
-Proof: unfold the definition of `primeClass` and split on its successive conditions. The `splitK` branch is precisely reached after the first three exceptional cases fail and the Jacobi symbol equals $1$.
-
----
-
-## D5. `Formalism.BasicNotions.primeClass_eq_signal_iff`
-
-With the same implicit/explicit parameters as D1, the theorem states
-
-$$
-\operatorname{primeClass}(H,p)=\mathrm{signal}
-$$
-
-if and only if
-
-$$
-p\notin H.\mathrm{small},\quad
-p\neq H.q,\quad
-p\neq H.d,\quad
-\operatorname{jacobiSym}(-(H.d),p)\neq 1,\quad
-H.\mathrm{psAt}(p)=1.
-$$
-
-There are no additional hypotheses.
-
-Proof: unfold `primeClass` and split on its defining conditions. The `signal` branch is reached after the first three exceptional cases and the Jacobi-symbol branch fail, and exactly when `H.psAt p = 1`.
-
----
-
-## D6. `Formalism.BasicNotions.primeClass_eq_inert_iff`
-
-With the same implicit/explicit parameters as D1, the theorem states
-
-$$
-\operatorname{primeClass}(H,p)=\mathrm{inertClass}
-$$
-
-if and only if
-
-$$
-p\notin H.\mathrm{small},\quad
-p\neq H.q,\quad
-p\neq H.d,\quad
-\operatorname{jacobiSym}(-(H.d),p)\neq 1,\quad
-H.\mathrm{psAt}(p)\neq 1.
-$$
-
-There are no additional hypotheses.
-
-Proof: unfold `primeClass` and split on its defining conditions. The final `inertClass` branch is exactly the case in which all previous exceptional branches fail.
-
----
-
-## D7. `Formalism.BasicNotions.primeClass_two`
-
-For an implicit frame `φ` and explicit `H : HostRaw φ`,
-
-$$
-\operatorname{primeClass}(H,2)=\mathrm{ram2}.
-$$
-
-Proof: apply D1 and prove $2\in H.\mathrm{small}$. Since `H.small` is the set of prime factors of `H.QS`, it suffices to show that $2$ is prime, divides `H.QS`, and `H.QS ≠ 0`. The divisibility $2\mid H.QS$ follows from `H.tower_dvd`, which gives $2^{e+2}\mid H.QS$, using that the exponent is positive. Positivity/nonzeroness of `H.QS` is `H.QS_pos`.
-
----
-
-## D8. `Formalism.BasicNotions.primeClass_q`
-
-For an implicit frame `φ` and explicit `H : HostRaw φ`,
-
-$$
-\operatorname{primeClass}(H,H.q)=\mathrm{ramQ}.
-$$
-
-Proof: apply D2 to the equality $H.q=H.q$.
-
----
-
-## D9. `Formalism.BasicNotions.primeClass_d`
-
-For an implicit frame `φ` and explicit `H : HostRaw φ`,
-
-$$
-\operatorname{primeClass}(H,H.d)=\mathrm{ramD}.
-$$
-
-Proof: apply D3 to the equality $H.d=H.d$.
-
----
-
-## D10. `Formalism.BasicNotions.dvd_condN_iff_primeClass`
-
-For an implicit frame `φ`, explicit `H : HostRaw φ`, implicit `p : ℕ`, and explicit hypothesis `hp : p.Prime`, the theorem states
-
-$$
-p\mid H.\mathrm{condN}
-\quad\Longleftrightarrow\quad
-\operatorname{primeClass}(H,p)=\mathrm{ram2}
-\ \lor\ 
-\operatorname{primeClass}(H,p)=\mathrm{ramQ}
-\ \lor\ 
-\operatorname{primeClass}(H,p)=\mathrm{ramD}.
-$$
-
-Proof: use `H.hyp` to obtain that $H.q$ and $H.d$ are prime, and use `H.QS_pos` for nonzeroness of `H.QS`. Since $H.\mathrm{condN}=H.QS\cdot H.q\cdot H.d$, the prime $p$ divides `H.condN` exactly when $p$ is in the prime factors of `H.QS`, or $p=H.q$, or $p=H.d$. This uses the prime-divisibility facts for products and `Nat.prime_dvd_prime_iff_eq`. Combining this with D1, D2, and D3 gives the stated equivalence.
-
----
-
-## D11. `Formalism.BasicNotions.not_dvd_condN_iff_primeClass`
-
-For an implicit frame `φ`, explicit `H : HostRaw φ`, implicit `p : ℕ`, and explicit hypothesis `hp : p.Prime`, the theorem states
-
-$$
-\neg\, p\mid H.\mathrm{condN}
-\quad\Longleftrightarrow\quad
-\operatorname{primeClass}(H,p)=\mathrm{splitK}
-\ \lor\ 
-\operatorname{primeClass}(H,p)=\mathrm{signal}
-\ \lor\ 
-\operatorname{primeClass}(H,p)=\mathrm{inertClass}.
-$$
-
-Proof: rewrite the divisibility condition using D10, then unfold the definition of `primeClass` and split on its cases. The negation of the three ramified cases is exactly the disjunction of the three remaining cases.
-
----
-
-## D12. `Formalism.BasicNotions.not_dvd_of_splitK`
-
-For implicit `φ`, `H`, and `p`, with explicit hypotheses
-
-$$
-hp : p.\mathrm{Prime},\qquad h : \operatorname{primeClass}(H,p)=\mathrm{splitK},
-$$
-
-the theorem concludes
-
-$$
-\neg\, p\mid H.\mathrm{condN}.
-$$
-
-Proof: apply D11 to `hp`, then choose the first disjunct `splitK` using `h`.
-
----
-
-## D13. `Formalism.BasicNotions.not_dvd_of_signal`
-
-For implicit `φ`, `H`, and `p`, with explicit hypotheses
-
-$$
-hp : p.\mathrm{Prime},\qquad h : \operatorname{primeClass}(H,p)=\mathrm{signal},
-$$
-
-the theorem concludes
-
-$$
-\neg\, p\mid H.\mathrm{condN}.
-$$
-
-Proof: apply D11 to `hp`, then choose the second disjunct `signal` using `h`.
-
----
-
-## D14. `Formalism.BasicNotions.not_dvd_conductor_of_inert`
-
-For implicit `φ`, `H`, and `p`, with explicit hypotheses
-
-$$
-hp : p.\mathrm{Prime},\qquad h : \operatorname{primeClass}(H,p)=\mathrm{inertClass},
-$$
-
-the theorem concludes
-
-$$
-\neg\, p\mid H.\mathrm{condN}.
-$$
-
-Proof: apply D11 to `hp`, then choose the third disjunct `inertClass` using `h`.
-
----
-
-## D15. `Formalism.BasicNotions.jacobi_d_eq_one_or`
-
-For implicit `φ` and `H`, implicit `p : ℕ`, and explicit hypotheses
-
-$$
-hp : p.\mathrm{Prime},\qquad hd : p\neq H.d,
-$$
-
-the theorem states
-
-$$
-\operatorname{jacobiSym}(-(H.d),p)=1
-\quad\lor\quad
-\operatorname{jacobiSym}(-(H.d),p)=-1.
-$$
-
-Proof: `H.hyp` gives that $H.d$ is prime. Since $p$ is prime and $p\neq H.d$, $p$ and $H.d$ are coprime, so the relevant Jacobi symbol is defined as a unit sign. Apply the reference result `jacobiSym.eq_one_or_neg_one` to conclude that the value is either $1$ or $-1$.
-
----
-
-## D16. `Formalism.BasicNotions.primeClass_eq_splitK_iff'`
-
-For implicit `φ`, `H`, and `p`, with explicit hypothesis `hp : p.Prime`, the theorem states
-
-$$
-\operatorname{primeClass}(H,p)=\mathrm{splitK}
-\quad\Longleftrightarrow\quad
-\neg\, p\mid H.\mathrm{condN}
-\ \land\
-\operatorname{jacobiSym}(-(H.d),p)=1.
-$$
-
-Proof: start from D4. Use the internal auxiliary equivalence, valid for prime $p$,
-
-$$
-\neg\, p\mid H.\mathrm{condN}
-\ \Longleftrightarrow\
-p\notin H.\mathrm{small}\land p\neq H.q\land p\neq H.d.
-$$
-
-This auxiliary equivalence is obtained from D10 together with D1, D2, and D3. Substituting it into D4 and simplifying gives the stated form.
-
----
-
-## D17. `Formalism.BasicNotions.primeClass_eq_signal_iff'`
-
-For implicit `φ`, `H`, and `p`, with explicit hypothesis `hp : p.Prime`, the theorem states
-
-$$
-\operatorname{primeClass}(H,p)=\mathrm{signal}
-\quad\Longleftrightarrow\quad
-\neg\, p\mid H.\mathrm{condN}
-\ \land\
-\operatorname{jacobiSym}(-(H.d),p)=-1
-\ \land\
-H.\mathrm{psAt}(p)=1.
-$$
-
-Proof: start from D5. Replace the condition $p\notin H.\mathrm{small}\land p\neq H.q\land p\neq H.d$ by $\neg p\mid H.\mathrm{condN}$, using the same auxiliary equivalence as in D16. For prime $p$ with $p\neq H.d$, D15 gives that the Jacobi symbol is either $1$ or $-1$, so the condition “not equal to $1$” is equivalent to “equal to $-1$.” Rearranging yields the stated equivalence.
-
----
-
-## D18. `Formalism.BasicNotions.primeClass_eq_inert_iff_symbols`
-
-For implicit `φ`, `H`, and `p`, with explicit hypothesis `hp : p.Prime`, the theorem states
-
-$$
-\operatorname{primeClass}(H,p)=\mathrm{inertClass}
-\quad\Longleftrightarrow\quad
-\neg\, p\mid H.\mathrm{condN}
-\ \land\
-\operatorname{jacobiSym}(-(H.d),p)=-1
-\ \land\
-H.\mathrm{psAt}(p)=-1.
-$$
-
-Proof: start from D6. Again replace the conjunction $p\notin H.\mathrm{small}\land p\neq H.q\land p\neq H.d$ by $\neg p\mid H.\mathrm{condN}$, using the same auxiliary equivalence as in D16. As in D17, D15 converts “Jacobi symbol not equal to $1$” into “Jacobi symbol equal to $-1$” under the relevant non-equality. Finally use the internal fact that if $p$ is prime and $p\nmid H.\mathrm{condN}$, then $p$ is coprime to `H.condN`; in the definition of `H.psAt`, the value comes from an element of the unit group $\mathbb{Z}^\times$, hence is either $1$ or $-1$. Therefore `H.psAt p ≠ 1` is equivalent to `H.psAt p = -1`.
-
----
-
-## D19. `Formalism.BasicNotions.Ranks.n_eq_ord`
-
-For explicit `R : Ranks`,
-
-$$
-R.n=R.\mathrm{ord}.
-$$
-
-Proof: by definition, `R.n` is defined to be `R.ord`.
-
----
-
-## D20. `Formalism.BasicNotions.Ranks.f_eq_ord`
-
-For explicit `R : Ranks`,
-
-$$
-R.f=2\cdot R.\mathrm{ord}.
-$$
-
-Proof: by definition `R.f=2\cdot R.n`, and D19 gives `R.n=R.ord`.
-
----
-
-## D21. `Formalism.BasicNotions.Ranks.n_pos'`
-
-For explicit `R : Ranks`,
-
-$$
-0<R.n.
-$$
-
-Proof: it suffices to show $0<R.\mathrm{ord}$. The structure `Ranks` supplies $2\le R.m$ and $R.m\le R.f=2\cdot R.\mathrm{ord}$. Hence $2\le 2\cdot R.\mathrm{ord}$, so $R.\mathrm{ord}>0$. Since `R.n = R.ord`, the result follows.
-
----
-
-## D22. `Formalism.BasicNotions.Ranks.two_pow_le_n`
-
-For explicit `R : Ranks`,
-
-$$
-2^{R.e}\le R.n.
-$$
-
-Proof: use D21 to know $R.n>0$. The frame part of `R` gives
-
-$$
-2^{R.e}\mid R.\mathrm{ord}.
-$$
-
-Since `R.n=R.ord`, the divisibility becomes $2^{R.e}\mid R.n$. A positive divisor of a positive natural number is at most it, so $2^{R.e}\le R.n$.
-
----
-
-## D23. `Formalism.BasicNotions.Ranks.baseRank_le_rank`
-
-For explicit `R : Ranks`,
-
-$$
-R.n_0\le R.n.
-$$
-
-Proof: the frame part of `R` gives `R.toFrame.cyclic_order_le_exponent`, namely $R.n_0\le R.\mathrm{ord}$. Since `R.n=R.ord`, this is exactly $R.n_0\le R.n$.
-
----
-
-## D24. `Formalism.BasicNotions.Host.four_le_two_pow`
-
-For implicit `R : Ranks` and explicit `H : Host R`, the theorem states
-
-$$
-4\le 2^{R.e}.
-$$
-
-The parameter `H` is explicit even though it does not occur in the conclusion.
-
-Proof: the host structure supplies `H.two_le_e : 2 ≤ R.e`. Since $4=2^2$, monotonicity of powers of $2$ gives $2^2\le 2^{R.e}$.
-
----
-
-## D25. `Formalism.BasicNotions.Host.four_le_n'`
-
-For implicit `R : Ranks` and explicit `H : Host R`, the theorem states
-
-$$
-4\le R.n.
-$$
-
-The parameter `H` is explicit even though it does not occur in the conclusion.
-
-Proof: apply D24 to get $4\le 2^{R.e}$, and apply D22 to get $2^{R.e}\le R.n$. Transitivity gives $4\le R.n$.
-
----
-
-## D26. `Formalism.BasicNotions.Host.psAt_prime`
-
-For implicit `R : Ranks`, explicit `H : Host R`, implicit `p : ℕ`, and explicit hypotheses
-
-$$
-hp : p.\mathrm{Prime},\qquad h : \neg\, p\mid H.\mathrm{condN},
-$$
-
-the theorem states
-
-$$
-H.\mathrm{psAt}(p)
-=
-\operatorname{jacobiSym}(-(H.q),p).
-$$
-
-Proof: from `h` and primality of $p$, $p$ is coprime to `H.condN`. Use `H.hyp` to get that $H.q$ is prime and $H.q\%8=3$, hence $H.q\%4=3$. Since `2` divides `H.QS` via `H.tower_dvd`, if $p=2$ then $p$ would divide `H.condN`, contradicting `h`; thus $p\neq2$, and $p$ is odd. Also $H.q$ is odd.
-
-Using the definition of `H.psAt` and the reference property `flPS` (the `PsQ` property of `HostRaw`), rewrite $H.\mathrm{psAt}(p)$ as
-
-$$
-\operatorname{jacobiSym}(p,H.q).
-$$
-
-The coprimality with `H.condN` permits reducing $p$ modulo `H.condN`; because $H.q$ divides `H.condN`, this reduces the first argument modulo $H.q$. Since $p$ is odd, $p\bmod 4$ is either $1$ or $3$. In the two cases, use the formulas for $\chi_4$, the multiplicativity/sign rule for the Jacobi symbol at negative arguments, and quadratic reciprocity for the relevant residue classes of $p$ and $H.q$ modulo $4$. This yields
-
-$$
-\operatorname{jacobiSym}(p,H.q)
-=
-\operatorname{jacobiSym}(-(H.q),p).
-$$
-
----
-
-## D27. `Formalism.BasicNotions.Host.MuCond.even_im_hermitian_sub`
-
-Let `R : Ranks` and `H : Host R` be implicit. Let `ι : Type` be an implicit type with a `Fintype ι` instance. Let
-
-$$
-g:\iota\to R.GG,\qquad e:\iota\to\mathbb{Q}
-$$
-
-be implicit. The theorem has explicit hypotheses
-
-$$
-h : H.\mathrm{MuCond}(g,e),
-$$
-
-meaning that for every root of unity $\zeta$ in $H.E$,
-
-$$
-\prod_{\tau\in\iota} H.\mathrm{emb}(g(\tau))(\zeta)^{(e(\tau)).\mathrm{num}}=1,
-$$
-
-and
-
-$$
-he : \forall \tau:\iota,\ \exists z:\mathbb{Z},\ e(\tau)=z.
-$$
-
-It concludes
-
-$$
-\exists z:\mathbb{Z},\quad
-\sum_{\tau\in\iota} e(\tau)=2z.
-$$
-
-Thus the sum of the integer-valued exponents $e(\tau)$ is even.
-
-Proof: evaluate the `MuCond` hypothesis at the root of unity $\zeta=-1$. Each embedding $H.\mathrm{emb}(g(\tau))$ is a ring homomorphism, so it sends $-1$ to $-1$. Hence
-
-$$
-\prod_{\tau\in\iota} (-1)^{(e(\tau)).\mathrm{num}}=1
-$$
-
-in a characteristic-zero field. Use the internal lemma that if a finite product of powers of $-1$ equals $1$, then the sum of the integer exponents is even. Applying this to the exponents $(e(\tau)).\mathrm{num}$ gives an integer $w$ such that
-
-$$
-\sum_{\tau\in\iota} (e(\tau)).\mathrm{num}=2w.
-$$
-
-Because `he` says every $e(\tau)$ is an integer, the numerator $(e(\tau)).\mathrm{num}$ equals $e(\tau)$ as a rational number. Casting the integer equality to $\mathbb{Q}$ and replacing each numerator by $e(\tau)$ yields
-
-$$
-\sum_{\tau\in\iota} e(\tau)=2w.
-$$
-
----
-
-## D28. `Formalism.BasicNotions.Host.finrank_E'`
-
-For implicit `R : Ranks` and explicit `H : Host R`,
-
-$$
-\operatorname{finrank}_{\mathbb{Q}}(H.E)=2\cdot R.f.
-$$
-
-Proof: the `HostDer` part of `H` gives the reference field `H.der.finrank_E`, namely
-
-$$
-\operatorname{finrank}_{\mathbb{Q}}(H.E)=4\cdot R.\mathrm{ord}.
-$$
-
-By definition, $R.f=2\cdot R.n=2\cdot R.\mathrm{ord}$. Therefore
-
-$$
-4\cdot R.\mathrm{ord}=2\cdot(2\cdot R.\mathrm{ord})=2\cdot R.f,
-$$
-
-which gives the stated equality.
+# Mathematical Exposition
+
+The main result is a six-way classification of natural numbers defined by a raw arithmetic host datum, together with exact criteria for conductor divisibility and for the split, signal, and inert classes in terms of Jacobi symbols and Frobenius signs. The module also proves basic rank and degree inequalities for the host CM number field.
+
+## Raw host data and prime classes
+
+Fix a frame \(\varphi\), with exponent \(\varepsilon_\varphi\), and a raw host \(H\) over \(\varphi\). Its arithmetic parameters consist of a positive integer \(S_H\) and two distinct primes \(q_H\) and \(d_H\) satisfying \(2^{\varepsilon_\varphi+2}\mid S_H\), \(\gcd(S_H,q_Hd_H)=1\), and \(q_H\equiv 3\pmod 4\). Set the conductor
+\[
+C_H=S_H q_H d_H,
+\]
+and let \(\operatorname{Sm}_H\) be the set of prime divisors of \(S_H\). We write
+\[
+J_H(p)=\left(\frac{-d_H}{p}\right)
+\]
+for the Jacobi symbol. The raw host also supplies an Artin map from the units modulo \(C_H\) to a finite group whose first factor is \((\mathbb Z^\times)^2\). For \(p\) coprime to \(C_H\), let \(\pi_H(p)\) be the integer underlying the first coordinate of the first component of the Artin image of the unit class of \(p\) modulo \(C_H\); if \(p\) is not coprime to \(C_H\), set \(\pi_H(p)=0\). Thus \(\pi_H(p)\in\{1,-1\}\) whenever \(\gcd(p,C_H)=1\) (in particular, for every prime \(p\nmid C_H\)).
+
+The prime class \(\operatorname{pc}_H(p)\) is the following six-way label:
+\[
+\operatorname{pc}_H(p)=
+\begin{cases}
+R_2, & p\in \operatorname{Sm}_H,\\
+R_q, & p\notin \operatorname{Sm}_H,\ p=q_H,\\
+R_d, & p\notin \operatorname{Sm}_H,\ p\neq q_H,\ p=d_H,\\
+\mathrm{Split}, & p\notin \operatorname{Sm}_H,\ p\neq q_H,d_H,\ J_H(p)=1,\\
+\mathrm{Signal}, & p\notin \operatorname{Sm}_H,\ p\neq q_H,d_H,\ J_H(p)\neq 1,\ \pi_H(p)=1,\\
+\mathrm{Inert}, & \text{otherwise}.
+\end{cases}
+\]
+
+<!-- lean: Formalism.BasicNotions.primeClass_eq_ramified_iff -->
+**Theorem (Characterization of the small class).** For every natural number \(p\),
+\[
+\operatorname{pc}_H(p)=R_2 \quad\Longleftrightarrow\quad p\in \operatorname{Sm}_H.
+\]
+This is immediate from the first clause in the definition.
+
+<!-- lean: Formalism.BasicNotions.primeClass_eq_ramQ_iff -->
+**Theorem (Characterization of the \(q\)-ramified class).** For every natural number \(p\),
+\[
+\operatorname{pc}_H(p)=R_q \quad\Longleftrightarrow\quad p=q_H.
+\]
+Since \(\gcd(S_H,q_Hd_H)=1\), no prime divisor of \(S_H\) equals \(q_H\). Hence the first clause cannot apply when \(p=q_H\), and the second clause gives the result.
+
+<!-- lean: Formalism.BasicNotions.primeClass_eq_ramD_iff -->
+**Theorem (Characterization of the \(d\)-ramified class).** For every natural number \(p\),
+\[
+\operatorname{pc}_H(p)=R_d \quad\Longleftrightarrow\quad p=d_H.
+\]
+The host hypothesis gives \(q_H\neq d_H\), and \(\gcd(S_H,q_Hd_H)=1\) gives \(d_H\notin\operatorname{Sm}_H\). The definition then gives the equivalence.
+
+<!-- lean: Formalism.BasicNotions.primeClass_eq_splitK_iff -->
+**Theorem (Characterization of the split class).** For every natural number \(p\),
+\[
+\operatorname{pc}_H(p)=\mathrm{Split}
+\Longleftrightarrow
+p\notin\operatorname{Sm}_H,\quad p\neq q_H,\quad p\neq d_H,\quad J_H(p)=1.
+\]
+This is exactly the fourth clause of the definition.
+
+<!-- lean: Formalism.BasicNotions.primeClass_eq_signal_iff -->
+**Theorem (Characterization of the signal class).** For every natural number \(p\),
+\[
+\operatorname{pc}_H(p)=\mathrm{Signal}
+\Longleftrightarrow
+p\notin\operatorname{Sm}_H,\quad p\neq q_H,\quad p\neq d_H,\quad J_H(p)\neq 1,\quad \pi_H(p)=1.
+\]
+This is exactly the fifth clause of the definition.
+
+<!-- lean: Formalism.BasicNotions.primeClass_eq_inert_iff -->
+**Theorem (Characterization of the inert class).** For every natural number \(p\),
+\[
+\operatorname{pc}_H(p)=\mathrm{Inert}
+\Longleftrightarrow
+p\notin\operatorname{Sm}_H,\quad p\neq q_H,\quad p\neq d_H,\quad J_H(p)\neq 1,\quad \pi_H(p)\neq 1.
+\]
+This is the remaining case of the definition.
+
+<!-- lean: Formalism.BasicNotions.primeClass_two -->
+**Theorem (Two is small).** \(\operatorname{pc}_H(2)=R_2\). Since \(2^{\varepsilon_\varphi+2}\mid S_H\), the prime \(2\) divides \(S_H\). As \(S_H>0\), \(2\) is a prime divisor of \(S_H\), so \(2\in\operatorname{Sm}_H\).
+
+<!-- lean: Formalism.BasicNotions.primeClass_q -->
+**Theorem (\(q\) is \(q\)-ramified).** \(\operatorname{pc}_H(q_H)=R_q\). By \(\gcd(S_H,q_Hd_H)=1\), we have \(q_H\notin\operatorname{Sm}_H\), so the second clause applies.
+
+<!-- lean: Formalism.BasicNotions.primeClass_d -->
+**Theorem (\(d\) is \(d\)-ramified).** \(\operatorname{pc}_H(d_H)=R_d\). Again \(d_H\notin\operatorname{Sm}_H\), and \(q_H\neq d_H\), so the third clause applies.
+
+<!-- lean: Formalism.BasicNotions.dvd_condN_iff_primeClass -->
+**Theorem (Conductor divisibility and ramified classes).** Let \(p\) be prime. Then
+\[
+p\mid C_H
+\Longleftrightarrow
+\operatorname{pc}_H(p)\in\{R_2,R_q,R_d\}.
+\]
+Indeed, \(C_H=S_Hq_Hd_H\). Since \(p\) is prime, \(p\mid C_H\) if and only if \(p\mid S_H\), \(p\mid q_H\), or \(p\mid d_H\). The first condition is \(p\in\operatorname{Sm}_H\), because \(S_H>0\). The other two are \(p=q_H\) and \(p=d_H\), because \(q_H\) and \(d_H\) are prime. The previous characterizations of the three classes give the result.
+
+<!-- lean: Formalism.BasicNotions.not_dvd_condN_iff_primeClass -->
+**Theorem (Conductor nondivisibility and nonramified classes).** Let \(p\) be prime. Then
+\[
+p\nmid C_H
+\Longleftrightarrow
+\operatorname{pc}_H(p)\in\{\mathrm{Split},\mathrm{Signal},\mathrm{Inert}\}.
+\]
+This is the complement of the preceding conductor-divisibility theorem, using the fact that the six classes exhaust all cases.
+
+<!-- lean: Formalism.BasicNotions.not_dvd_of_splitK -->
+**Theorem (Split primes avoid the conductor).** If \(p\) is prime and \(\operatorname{pc}_H(p)=\mathrm{Split}\), then \(p\nmid C_H\). This follows from the preceding theorem.
+
+<!-- lean: Formalism.BasicNotions.not_dvd_of_signal -->
+**Theorem (Signal primes avoid the conductor).** If \(p\) is prime and \(\operatorname{pc}_H(p)=\mathrm{Signal}\), then \(p\nmid C_H\). This follows from the preceding theorem.
+
+<!-- lean: Formalism.BasicNotions.not_dvd_conductor_of_inert -->
+**Theorem (Inert primes avoid the conductor).** If \(p\) is prime and \(\operatorname{pc}_H(p)=\mathrm{Inert}\), then \(p\nmid C_H\). This follows from the preceding theorem.
+
+<!-- lean: Formalism.BasicNotions.jacobi_d_eq_one_or -->
+**Theorem (The Jacobi symbol is a sign).** Let \(p\) be prime with \(p\neq d_H\). Then
+\[
+J_H(p)=1 \quad\text{or}\quad J_H(p)=-1.
+\]
+The host hypothesis makes \(d_H\) prime. Since \(p\) is prime and \(p\neq d_H\), the integer \(-d_H\) is coprime to \(p\). The sign lemma for the Jacobi symbol then gives the conclusion.
+
+<!-- lean: Formalism.BasicNotions.primeClass_eq_inert_iff_symbols -->
+**Theorem (Inert classes in terms of signs).** Let \(p\) be prime. Then
+\[
+\operatorname{pc}_H(p)=\mathrm{Inert}
+\Longleftrightarrow
+p\nmid C_H,\quad J_H(p)=-1,\quad \pi_H(p)=-1.
+\]
+By the conductor-nondivisibility theorem, \(p\nmid C_H\) is equivalent to \(p\notin\operatorname{Sm}_H\), \(p\neq q_H\), and \(p\neq d_H\). Under this condition, \(p\neq d_H\), so the Jacobi symbol is \(\pm1\); hence \(J_H(p)\neq1\) is equivalent to \(J_H(p)=-1\). Also \(\pi_H(p)=\pm1\) when \(p\nmid C_H\), so \(\pi_H(p)\neq1\) is equivalent to \(\pi_H(p)=-1\). Substitution into the characterization of the inert class gives the result.
+
+<!-- lean: Formalism.BasicNotions.primeClass_eq_signal_iff' -->
+**Theorem (Signal classes in terms of signs).** Let \(p\) be prime. Then
+\[
+\operatorname{pc}_H(p)=\mathrm{Signal}
+\Longleftrightarrow
+p\nmid C_H,\quad J_H(p)=-1,\quad \pi_H(p)=1.
+\]
+Again \(p\nmid C_H\) is equivalent to the three exclusion conditions \(p\notin\operatorname{Sm}_H\), \(p\neq q_H\), \(p\neq d_H\). Since then \(p\neq d_H\), the sign theorem replaces \(J_H(p)\neq1\) by \(J_H(p)=-1\). The characterization of the signal class then gives the equivalence.
+
+<!-- lean: Formalism.BasicNotions.primeClass_eq_splitK_iff' -->
+**Theorem (Split classes in terms of signs).** Let \(p\) be prime. Then
+\[
+\operatorname{pc}_H(p)=\mathrm{Split}
+\Longleftrightarrow
+p\nmid C_H,\quad J_H(p)=1.
+\]
+This follows from the characterization of the split class together with the equivalence between \(p\nmid C_H\) and the three exclusion conditions \(p\notin\operatorname{Sm}_H\), \(p\neq q_H\), \(p\neq d_H\).
+
+## Rank data
+
+A rank datum \(R\) consists of a frame \(\varphi_R\), natural numbers \(k_R,m_R,t_R\), and the following inequalities: \(k_R\) and \(m_R\) are even, \(t_R\) is odd, \(2\le m_R\), \(m_R+3\le k_R\), \(k_R+m_R+4\le t_R\), \(3m_R<t_R\), \(m_R\le 2\operatorname{ord}(\varphi_R)\), \(2\operatorname{ord}(\varphi_R)\le k_R\), and \(m_R^2\le k_R+m_R(t_R+1)\). Write \(o_R=\operatorname{ord}(\varphi_R)\) and \(\varepsilon_R=\varepsilon_{\varphi_R}\) for the order and exponent of \(\varphi_R\). The rank and doubled rank of \(R\) are defined by
+\[
+n_R=o_R,\qquad f_R=2n_R.
+\]
+The frame \(\varphi_R\) includes a finite abelian group of order \(o_R\) with a specified base element \(g_0\), whose additive order we denote by \(n_{0,R}\).
+
+<!-- lean: Formalism.BasicNotions.Ranks.n_eq_ord -->
+**Theorem (Rank equals frame order).** \(n_R=o_R\). This holds by definition of \(n_R\).
+
+<!-- lean: Formalism.BasicNotions.Ranks.f_eq_ord -->
+**Theorem (Doubling rank formula).** \(f_R=2o_R\). This follows immediately from \(f_R=2n_R\) and \(n_R=o_R\).
+
+<!-- lean: Formalism.BasicNotions.Ranks.n_pos' -->
+**Theorem (Positivity of the rank).** \(0<n_R\). Since \(2\le m_R\) and \(m_R\le 2o_R=2n_R\), we get \(2\le 2n_R\), hence \(n_R>0\).
+
+<!-- lean: Formalism.BasicNotions.Ranks.two_pow_le_n -->
+**Theorem (Power-of-two lower bound).** \(2^{\varepsilon_R}\le n_R\). The frame supplies the divisibility \(2^{\varepsilon_R}\mid o_R\). Since \(n_R=o_R\) is positive, this divisibility implies \(2^{\varepsilon_R}\le n_R\).
+
+<!-- lean: Formalism.BasicNotions.Ranks.baseRank_le_rank -->
+**Theorem (Base rank is at most the rank).** \(n_{0,R}\le n_R\). By the frame axiom bounding the additive order of \(g_0\) by the group order \(o_R\), we have \(n_{0,R}\le o_R=n_R\).
+
+## Extended host data
+
+Let \(\mathcal H\) be an extended host over \(R\). Its underlying raw host has parameters \(q_{\mathcal H},d_{\mathcal H},S_{\mathcal H},C_{\mathcal H}\) and satisfies \(2\le\varepsilon_R\). The extended host further provides a Galois CM number field \(E_{\mathcal H}/\mathbb Q\) of degree
+\[
+\dim_{\mathbb Q} E_{\mathcal H}=4o_R,
+\]
+a fixed complex embedding \(\varphi_0:E_{\mathcal H}\hookrightarrow\mathbb C\), and a group isomorphism \(\operatorname{gal}_{\mathcal H}:\operatorname{Gal}(E_{\mathcal H}/\mathbb Q)\xrightarrow{\sim} G_R\) onto the finite Galois-parameter group \(G_R\) of \(\varphi_R\). For each \(g\in G_R\), let \(\sigma_g=\operatorname{gal}_{\mathcal H}^{-1}(g)\in\operatorname{Gal}(E_{\mathcal H}/\mathbb Q)\), and define the complex embedding \(\operatorname{emb}_{\mathcal H}(g)=\varphi_0\circ\sigma_g:E_{\mathcal H}\hookrightarrow\mathbb C\).
+
+<!-- lean: Formalism.BasicNotions.Host.four_le_two_pow -->
+**Theorem (Four is at most a power of two).** \(4\le 2^{\varepsilon_R}\). Since \(2\le\varepsilon_R\), we have \(2^2\le 2^{\varepsilon_R}\).
+
+<!-- lean: Formalism.BasicNotions.Host.four_le_n' -->
+**Theorem (Four is at most the rank).** \(4\le n_R\). This follows from \(4\le 2^{\varepsilon_R}\) and \(2^{\varepsilon_R}\le n_R\).
+
+<!-- lean: Formalism.BasicNotions.Host.psAt_prime -->
+**Theorem (Prime Frobenius values are quadratic characters).** Let \(p\) be prime with \(p\nmid C_{\mathcal H}\). Then
+\[
+\pi_{\mathcal H}(p)=\left(\frac{-q_{\mathcal H}}{p}\right).
+\]
+The defining property of the Frobenius values gives \(\pi_{\mathcal H}(p)=\left(\frac{p}{q_{\mathcal H}}\right)\). Since \(p\nmid C_{\mathcal H}\) and \(2\mid S_{\mathcal H}\mid C_{\mathcal H}\), we have \(p\neq2\), so \(p\) is odd. The host hypothesis gives \(q_{\mathcal H}\equiv3\pmod4\). Quadratic reciprocity for these odd primes converts \(\left(\frac{p}{q_{\mathcal H}}\right)\) into \(\left(\frac{-q_{\mathcal H}}{p}\right)\).
+
+<!-- lean: Formalism.BasicNotions.Host.MuCond.even_im_hermitian_sub -->
+**Theorem (Evenness of integral sums under the multiplicity condition).** Let \(\iota\) be a finite type, let \(g:\iota\to G_R\), and let \(e:\iota\to\mathbb Q\). Assume the multiplicity condition \(\mathrm{MuCond}_{\mathcal H}(g,e)\): for every root of unity \(\zeta\in E_{\mathcal H}\),
+\[
+\prod_{\tau\in\iota}\operatorname{emb}_{\mathcal H}(g_\tau)(\zeta)^{\operatorname{num}(e_\tau)}=1,
+\]
+where \(\operatorname{num}(e_\tau)\) is the numerator of the rational number \(e_\tau\). If every \(e_\tau\) is an integer, then there exists an integer \(w\) such that
+\[
+\sum_{\tau\in\iota} e_\tau=2w.
+\]
+Apply the multiplicity condition to \(\zeta=-1\), which is a root of unity. Each embedding sends \(-1\) to \(-1\), so the product becomes
+\[
+\prod_{\tau\in\iota}(-1)^{\operatorname{num}(e_\tau)}.
+\]
+Because each \(e_\tau\) is an integer, \(\operatorname{num}(e_\tau)=e_\tau\). Hence the product equals \((-1)^{\sum_\tau e_\tau}\). It is equal to \(1\) in \(\mathbb C\), so the exponent \(\sum_\tau e_\tau\) is even.
+
+<!-- lean: Formalism.BasicNotions.Host.finrank_E' -->
+**Theorem (Degree formula).** \(\dim_{\mathbb Q}E_{\mathcal H}=2f_R\). Since \(\dim_{\mathbb Q}E_{\mathcal H}=4o_R\) and \(f_R=2o_R\), we have \(\dim_{\mathbb Q}E_{\mathcal H}=2f_R\).

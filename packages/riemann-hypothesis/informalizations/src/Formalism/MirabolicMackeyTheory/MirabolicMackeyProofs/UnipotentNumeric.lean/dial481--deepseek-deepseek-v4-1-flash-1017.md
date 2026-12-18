@@ -1,269 +1,294 @@
 ---
 module: "src/Formalism/MirabolicMackeyTheory/MirabolicMackeyProofs/UnipotentNumeric.lean"
-declarations: ["Formalism.EigenvalueLevelCeiling.depth_cases", "Formalism.EigenvalueLevelCeiling.unipotent_numeric", "Formalism.EigenvalueLevelCeiling.budget_numeric", "Formalism.EigenvalueLevelCeiling.share_numeric", "Formalism.EigenvalueLevelCeiling.level_pair", "Formalism.EigenvalueLevelCeiling.normaliser_pair", "Formalism.EigenvalueLevelCeiling.unit_change'"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "fcfc2795ab8cf0a2e3bc39ad3524ade983ff33d9c158f878a065182b4f822393", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 7, "undecided": 0, "verified": 7, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module works in the namespace `Formalism.EigenvalueLevelCeiling`. It introduces no ambient variables, no notation, and no definitions, structures, classes, instances, or noncomputable declarations. Every listed declaration is a closed theorem whose conclusion is one of the propositions from the reference material: `DepthCases`, `UnipNum`, `BudgetNum`, `ShareNum`, `LevelPair`, `NormaliserPair`, or `UnitChange`. Thus the theorem declarations themselves have no explicit parameters.
+We establish seven elementary numerical and bookkeeping assertions used in the eigenvalue-level ceiling argument: a depth-case inequality, a unipotent bound, a budget bound, a share bound, a level-pair inequality, a normaliser-pair valuation identity, and a unit-change identity. The arguments rely only on linear arithmetic, positivity and monotonicity of multiplication, and the additivity and star-compatibility of principal-ideal valuations.
 
-The only universe restriction occurring in these conclusions is in `NormaliserPair`: the quantified field $K$ is a type in `Type` (universe $0$), equipped with field, number-field, and star-ring structures. All other quantified variables in the seven conclusions are real numbers, natural numbers, or integers, as specified below. No declaration is marked noncomputable.
+We use the total real division convention \(x/0=0\); in the statements where a denominator is assumed positive, this coincides with ordinary division.
 
-D1. `Formalism.EigenvalueLevelCeiling.depth_cases`
+For a number field \(\mathbb{K}\) with a star-ring structure, a height-one prime \(\mathfrak{p}\) of its ring of integers, and nonzero \(a\in\mathbb{K}\), let \(v_{\mathfrak{p}}(a)\) denote the exponent of \(\mathfrak{p}\) in the principal fractional ideal \(a\mathcal{O}_{\mathbb{K}}\). The star operation induces a ring automorphism of \(\mathcal{O}_{\mathbb{K}}\); write \(\mathfrak{p}^{c}\) for the image of \(\mathfrak{p}\) under this automorphism, and write \(x^{*}\) for the star of \(x\in\mathbb{K}\).
 
-This theorem has no parameters. Its conclusion is the proposition `Formalism.EigenvalueLevelCeiling.DepthCases`. Expanded, it asserts that for all real $e, ec, F$, the following five statements hold:
+<!-- lean: Formalism.EigenvalueLevelCeiling.depth_cases -->
+**Theorem 1 (Depth-case inequalities).** Let \(e_D,e_{D,c},\Phi_D\) be real numbers. Then the following five assertions hold.
 
-1. For every real $a$,
-   
+(i) For every real \(a_D\), if \(e_D\le \Phi_D+a_D+1\) and \(e_{D,c}\le \Phi_D+a_D+1\), then
+\[
+e_D+e_{D,c}-2\Phi_D\le 2a_D+2.
+\]
 
-$$
-e\le F+a+1 \implies ec\le F+a+1 \implies e+ec-2F\le 2a+2.
-$$
+(ii) If \(e_D=0\), \(e_{D,c}=0\), and \(0\le\Phi_D\), then
+\[
+e_D+e_{D,c}-2\Phi_D\le 0.
+\]
 
-2. If $e=0$, $ec=0$, and $0\le F$, then
-   
-
-$$
-e+ec-2F\le 0.
-$$
-
-3. For all real $s,T,\beta$,
-   
-
-$$
-e\le s+T+1 \implies ec\le s+T+1 \implies -2\beta\le F \implies F\le 0 \implies
-   e+ec-2F\le 2(s+T+1)+4\beta.
-$$
-
-4. For all real $s,T$,
-   
-
-$$
-e\le s+T+1 \implies ec\le s+T+1 \implies F=0 \implies
-   e+ec-2F\le 2s+2T+2.
-$$
-
-5. For all real $T,nn,nnc,g2$,
-   
-
-$$
-e\le 2T-nn \implies ec\le 2T-nnc \implies nn+nnc=-2F \implies
-   e+ec-2F+2g2\le 4T+2g2.
-$$
-
-Proof: the proof unfolds `DepthCases`, introduces $e,ec,F$, and then proves each of the five conjuncts separately. In each conjunct it introduces the local variables and hypotheses shown in the statement and concludes by linear arithmetic. No earlier named result from this module is used.
-
-D2. `Formalism.EigenvalueLevelCeiling.unipotent_numeric`
-
-This theorem has no parameters. Its conclusion is the proposition `Formalism.EigenvalueLevelCeiling.UnipNum`. Expanded, it asserts that for all real $f,r,d,dK,\delta q$, if
-
-$$
-0\le f,\qquad 1\le r,\qquad 0\le d,\qquad \frac{dK}{\delta q}\le 3d,
-$$
-
+(iii) For all real \(s,t,\beta_D\), if
+\[
+e_D\le s+t+1,\qquad
+e_{D,c}\le s+t+1,\qquad
+-2\beta_D\le\Phi_D,\qquad
+\Phi_D\le0,
+\]
 then
+\[
+e_D+e_{D,c}-2\Phi_D\le 2(s+t+1)+4\beta_D.
+\]
 
-$$
-\frac{f\,r\,(r-1)}{2}\left(d+\frac{dK}{\delta q}\right)
-\le 2 f r^2 d.
-$$
-
-Proof: after unfolding `UnipNum` and introducing the variables and hypotheses, the proof sets $r_0=r-1$ and obtains $0\le r_0$ from $1\le r$. It shows that
-
-$$
-A=\frac{f\,r\,(r-1)}{2}
-$$
-
-is nonnegative. From $\frac{dK}{\delta q}\le 3d$ it obtains
-
-$$
-d+\frac{dK}{\delta q}\le 4d.
-$$
-
-Multiplying by the nonnegative $A$ gives
-
-$$
-\frac{f\,r\,(r-1)}{2}\left(d+\frac{dK}{\delta q}\right)
-\le \frac{f\,r\,(r-1)}{2}(4d).
-$$
-
-It also records $0\le f r d$. Finally it uses the polynomial identity
-
-$$
-\frac{f\,r\,(r-1)}{2}(4d)=2f r^2 d-2(f r d)
-$$
-
-and linear arithmetic to finish.
-
-D3. `Formalism.EigenvalueLevelCeiling.budget_numeric`
-
-This theorem has no parameters. Its conclusion is the proposition `Formalism.EigenvalueLevelCeiling.BudgetNum`. Expanded, it asserts that for all real $dK,\delta q,D,B$, if
-
-$$
-0<\delta q,\qquad 0<D,\qquad 0\le B,\qquad \frac{dK}{\delta q}\le 3D,
-$$
-
+(iv) For all real \(s,t\), if
+\[
+e_D\le s+t+1,\qquad
+e_{D,c}\le s+t+1,\qquad
+\Phi_D=0,
+\]
 then
+\[
+e_D+e_{D,c}-2\Phi_D\le 2s+2t+2.
+\]
 
-$$
-\frac{2(2(dK\,B))}{\delta q\,D}\le 12B.
-$$
-
-Proof: after unfolding `BudgetNum` and introducing the variables and hypotheses, the proof multiplies the desired inequality by the positive quantity $\delta q\,D$. From $\frac{dK}{\delta q}\le 3D$ and $0<\delta q$ it obtains
-
-$$
-dK\le 3D\,\delta q.
-$$
-
-Multiplying by $B\ge 0$ gives
-
-$$
-dK\,B\le 3D\,\delta q\,B.
-$$
-
-Linear arithmetic then proves the multiplied inequality, hence the original one.
-
-D4. `Formalism.EigenvalueLevelCeiling.share_numeric`
-
-This theorem has no parameters. Its conclusion is the proposition `Formalism.EigenvalueLevelCeiling.ShareNum`. Expanded, it asserts that for all real $dK,d_0,d,U,\delta q,ep,y,del$, if
-
-$$
-0<U,\quad 0<\delta q,\quad 0\le dK,\quad 0\le d_0,\quad 0\le ep,\quad ep\le y,\quad y\le \frac18,
-$$
-
-$$
-0\le del,\quad del\le \frac14,
-$$
-
-$$
-(1-ep)dK\le U d_0,\qquad (1-y)U\le \delta q,\qquad (1-del)d_0\le d,
-$$
-
+(v) For all real \(t,n_D,n_{D,c},g_D\), if
+\[
+e_D\le 2t-n_D,\qquad
+e_{D,c}\le 2t-n_{D,c},\qquad
+n_D+n_{D,c}=-2\Phi_D,
+\]
 then
+\[
+e_D+e_{D,c}-2\Phi_D+2g_D\le 4t+2g_D.
+\]
 
-$$
-\frac{dK}{\delta q}\le 2d.
-$$
+**Proof.** Each clause is a direct linear consequence of the displayed hypotheses. For example, in (v) the first two inequalities give
+\[
+e_D+e_{D,c}\le 4t-(n_D+n_{D,c})=4t+2\Phi_D,
+\]
+so subtracting \(2\Phi_D\) and adding \(2g_D\) gives the stated bound. The other clauses are obtained similarly by adding the given upper bounds and simplifying.
 
-Proof: after unfolding `ShareNum` and introducing all variables and hypotheses, the proof multiplies the goal by the positive number $\delta q$. It derives three lower bounds:
+<!-- lean: Formalism.EigenvalueLevelCeiling.unipotent_numeric -->
+**Theorem 2 (Unipotent numerical bound).** For all real \(f_U,r_U,d_U,\kappa_U,\Delta_U\), if
+\[
+0\le f_U,\qquad 1\le r_U,\qquad 0\le d_U,\qquad \frac{\kappa_U}{\Delta_U}\le 3d_U,
+\]
+then
+\[
+\frac{f_U r_U(r_U-1)}{2}\left(d_U+\frac{\kappa_U}{\Delta_U}\right)\le 2 f_U r_U^2 d_U.
+\]
 
-$$
-\frac78 dK\le U d_0,
-$$
+**Proof.** Set
+\[
+A_U=\frac{f_U r_U(r_U-1)}{2}.
+\]
+Since \(0\le f_U\) and \(1\le r_U\), we have \(A_U\ge0\). The hypothesis \(\kappa_U/\Delta_U\le 3d_U\) and \(0\le d_U\) give
+\[
+d_U+\frac{\kappa_U}{\Delta_U}\le 4d_U.
+\]
+Multiplying by \(A_U\ge0\),
+\[
+A_U\left(d_U+\frac{\kappa_U}{\Delta_U}\right)\le 4A_U d_U.
+\]
+Now
+\[
+4A_U d_U=2f_U r_U^2 d_U-2f_U r_U d_U,
+\]
+and \(f_U r_U d_U\ge0\), so the right-hand side is at most \(2f_U r_U^2 d_U\). This proves the claim.
 
-because $ep\le y\le \frac18$ and $(1-ep)dK\le U d_0$;
+<!-- lean: Formalism.EigenvalueLevelCeiling.budget_numeric -->
+**Theorem 3 (Budget numerical bound).** For all real \(\kappa_B,\Delta_B,D_B,B_B\), if
+\[
+0<\Delta_B,\qquad 0<D_B,\qquad 0\le B_B,\qquad \frac{\kappa_B}{\Delta_B}\le 3D_B,
+\]
+then
+\[
+\frac{4\kappa_B B_B}{\Delta_B D_B}\le 12B_B.
+\]
 
-$$
-\frac78 U\le \delta q,
-$$
+**Proof.** Since \(\Delta_B>0\), the inequality \(\kappa_B/\Delta_B\le 3D_B\) is equivalent to
+\[
+\kappa_B\le 3D_B\Delta_B.
+\]
+Multiplying by \(B_B\ge0\),
+\[
+\kappa_B B_B\le 3D_B\Delta_B B_B.
+\]
+Hence
+\[
+4\kappa_B B_B\le 12D_B\Delta_B B_B.
+\]
+Because \(\Delta_B D_B>0\), dividing by \(\Delta_B D_B\) yields the desired inequality.
 
-because $y\le \frac18$ and $(1-y)U\le \delta q$;
-and
+<!-- lean: Formalism.EigenvalueLevelCeiling.share_numeric -->
+**Theorem 4 (Share numerical bound).** For all real
+\(\kappa_S,d_{0,S},d_S,U_S,\Delta_S,\epsilon_S,y_S,\delta_S\), if
+\[
+0<U_S,\quad 0<\Delta_S,\quad 0\le\kappa_S,\quad 0\le d_{0,S},\quad
+0\le\epsilon_S,\quad \epsilon_S\le y_S,\quad y_S\le \frac18,
+\]
+\[
+0\le\delta_S,\quad \delta_S\le \frac14,\quad
+(1-\epsilon_S)\kappa_S\le U_S d_{0,S},\quad
+(1-y_S)U_S\le \Delta_S,\quad
+(1-\delta_S)d_{0,S}\le d_S,
+\]
+then
+\[
+\frac{\kappa_S}{\Delta_S}\le 2d_S.
+\]
 
-$$
-\frac34 d_0\le d,
-$$
+**Proof.** From \(\epsilon_S\le y_S\le 1/8\) and \(\kappa_S\ge0\),
+\[
+\frac78\kappa_S\le (1-\epsilon_S)\kappa_S\le U_S d_{0,S}.
+\]
+From \(y_S\le 1/8\) and \(U_S>0\),
+\[
+\frac78 U_S\le (1-y_S)U_S\le \Delta_S.
+\]
+From \(\delta_S\le 1/4\) and \(d_{0,S}\ge0\),
+\[
+\frac34 d_{0,S}\le (1-\delta_S)d_{0,S}\le d_S.
+\]
+In particular, \(d_S\ge0\). Thus \(U_S\le \frac87\Delta_S\) and \(d_{0,S}\le \frac43 d_S\). Since \(U_S,d_{0,S},\Delta_S,d_S\) are nonnegative, multiplying gives
+\[
+U_S d_{0,S}\le \frac{32}{21}\Delta_S d_S.
+\]
+Combining with \(\frac78\kappa_S\le U_S d_{0,S}\),
+\[
+\frac78\kappa_S\le \frac{32}{21}\Delta_S d_S,
+\]
+so
+\[
+\kappa_S\le \frac{256}{147}\Delta_S d_S\le 2\Delta_S d_S,
+\]
+because \(\frac{256}{147}<2\) and \(\Delta_S d_S\ge0\). Finally, \(\Delta_S>0\), so \(\kappa_S/\Delta_S\le 2d_S\).
 
-because $del\le \frac14$ and $(1-del)d_0\le d$.
-It also obtains $0\le d$. Multiplying the second bound by $d\ge 0$ and the third bound by $U\ge 0$, it finishes by nonlinear arithmetic.
-
-D5. `Formalism.EigenvalueLevelCeiling.level_pair`
-
-This theorem has no parameters. Its conclusion is the proposition `Formalism.EigenvalueLevelCeiling.LevelPair`. Expanded, it asserts that for all real
-
-$$
-en,enc,T,vs,vsc,nn,nnc,frn,Dp,Dm,F,
-$$
-
+<!-- lean: Formalism.EigenvalueLevelCeiling.level_pair -->
+**Theorem 5 (Level-pair inequalities).** For all real
+\[
+e_L,e_{L,c},T_L,v_{L,s},v_{L,sc},n_L,n_{L,c},f_{L,rn},D_{L,p},D_{L,m},F_L,
+\]
 if
-
-$$
-en\le T+1,\qquad enc\le T+1,\qquad 1\le T,\qquad 0\le frn,
-$$
-
-$$
-vs=nn+frn,\qquad vsc=nnc+frn,\qquad nn+nnc=Dp+Dm,\qquad F=-\frac{Dp+Dm}{2},
-$$
-
+\[
+e_L\le T_L+1,\qquad e_{L,c}\le T_L+1,\qquad 1\le T_L,\qquad 0\le f_{L,rn},
+\]
+\[
+v_{L,s}=n_L+f_{L,rn},\qquad
+v_{L,sc}=n_{L,c}+f_{L,rn},
+\]
+\[
+n_L+n_{L,c}=D_{L,p}+D_{L,m},\qquad
+F_L=-\frac{D_{L,p}+D_{L,m}}{2},
+\]
 then
-
-$$
-(en-vs\le 2T-nn)
-$$
-
+\[
+e_L-v_{L,s}\le 2T_L-n_L,\qquad
+e_{L,c}-v_{L,sc}\le 2T_L-n_{L,c},
+\]
+\[
+n_L+n_{L,c}=-2F_L,
+\]
 and
+\[
+(e_L-v_{L,s})+(e_{L,c}-v_{L,sc})-2F_L\le 4T_L.
+\]
 
-$$
-(enc-vsc\le 2T-nnc)
-$$
+**Proof.** Substitute \(v_{L,s}=n_L+f_{L,rn}\). Since \(e_L\le T_L+1\), \(T_L\ge1\), and \(f_{L,rn}\ge0\),
+\[
+e_L-v_{L,s}=e_L-n_L-f_{L,rn}
+\le T_L+1-n_L-f_{L,rn}
+\le 2T_L-n_L.
+\]
+The second inequality is identical. Next,
+\[
+n_L+n_{L,c}=D_{L,p}+D_{L,m}=-2F_L.
+\]
+Finally, adding the first two inequalities gives
+\[
+(e_L-v_{L,s})+(e_{L,c}-v_{L,sc})
+\le 4T_L-(n_L+n_{L,c})
+=4T_L+2F_L,
+\]
+so subtracting \(2F_L\) yields the last bound.
 
-and
-
-$$
-nn+nnc=-2F
-$$
-
-and
-
-$$
-(en-vs)+(enc-vsc)-2F\le 4T.
-$$
-
-Proof: after unfolding `LevelPair` and introducing the variables and hypotheses, the proof substitutes the equalities $vs=nn+frn$, $vsc=nnc+frn$, and $F=-(Dp+Dm)/2$. Each of the four resulting conjuncts is then proved by linear arithmetic. The first two use $1\le T$ to get $en\le 2T$ and $enc\le 2T$, together with $0\le frn$. The third uses $nn+nnc=Dp+Dm$ and the relation between $F$ and $Dp+Dm$. The fourth cancels $nn+nnc$ against $Dp+Dm$ and uses the bounds on $en,enc$ and $0\le frn$.
-
-D6. `Formalism.EigenvalueLevelCeiling.normaliser_pair`
-
-This theorem has no parameters. Its conclusion is the proposition `Formalism.EigenvalueLevelCeiling.NormaliserPair`. Expanded, it asserts the following. Let $K$ be a type in `Type` equipped with field, number-field, and star-ring structures. Let $w$ be a height-one spectrum of the ring of integers of $K$, let $\pi\in K$ be nonzero, and let $D_p,D_m$ be natural numbers. Write $\overline w$ for `Formalism.DivisionValues.conjPl w` and $v_w(a)$ for `Formalism.DivisionValues.vw w a`, the integer valuation at $w$. Then
-
-$$
-v_w\bigl((\pi^*)^{D_p}\pi^{D_m}\bigr)
+<!-- lean: Formalism.EigenvalueLevelCeiling.normaliser_pair -->
+**Theorem 6 (Normaliser-pair valuation identity).** Let \(K_N\) be a number field with a star-ring structure, let \(w_N\) be a height-one prime of its ring of integers, and let \(\pi_N\in K_N\) be nonzero. For all natural numbers \(p_N,m_N\),
+\[
+v_{w_N}\big((\pi_N^*)^{p_N}\pi_N^{m_N}\big)
 +
-v_{\overline w}\bigl((\pi^*)^{D_p}\pi^{D_m}\bigr)
+v_{w_N^c}\big((\pi_N^*)^{p_N}\pi_N^{m_N}\big)
 =
-(D_p+D_m)\,v_w(\pi\pi^*),
-$$
+(p_N+m_N)\,v_{w_N}(\pi_N\pi_N^*).
+\]
 
-where $\pi^*$ denotes the star of $\pi$, and the right-hand side uses the natural numbers $D_p,D_m$ cast to integers.
+**Proof.** The basic valuation properties give
+\[
+v_{w_N}(xy)=v_{w_N}(x)+v_{w_N}(y)
+\]
+for nonzero \(x,y\), and
+\[
+v_{w_N^c}(a)=v_{w_N}(a^*)
+\]
+for nonzero \(a\). Also \(v_{w_N}(1)=0\), so induction gives \(v_{w_N}(x^n)=n v_{w_N}(x)\) for every natural number \(n\) and nonzero \(x\). Since \(\pi_N\neq0\) and the star operation is an involution, \(\pi_N^*\neq0\); hence all powers appearing below are nonzero.
 
-Proof: after introducing $K$, its structures, $w$, $\pi$, the hypothesis $\pi\ne0$, and $D_p,D_m$, the proof invokes `Formalism.DivisionValues.valuation_basic_properties K w`. From these basic valuation properties it uses additivity of $v_w$ on products of nonzero elements, the conjugation identity relating $v_w$ on a star to $v_{\overline w}$, and $v_w(1)=0$. It first records that $\pi^*\ne0$.
+Now
+\[
+v_{w_N}\big((\pi_N^*)^{p_N}\pi_N^{m_N}\big)
++
+v_{w_N^c}\big((\pi_N^*)^{p_N}\pi_N^{m_N}\big)
+=
+v_{w_N}\big((\pi_N^*)^{p_N}\pi_N^{m_N}\big)
++
+v_{w_N}\big(\pi_N^{p_N}(\pi_N^*)^{m_N}\big).
+\]
+Using additivity and the power rule,
+\[
+v_{w_N}\big((\pi_N^*)^{p_N}\pi_N^{m_N}\big)
+=p_N v_{w_N}(\pi_N^*)+m_N v_{w_N}(\pi_N),
+\]
+and
+\[
+v_{w_N}\big(\pi_N^{p_N}(\pi_N^*)^{m_N}\big)
+=p_N v_{w_N}(\pi_N)+m_N v_{w_N}(\pi_N^*).
+\]
+Adding,
+\[
+(p_N+m_N)\big(v_{w_N}(\pi_N)+v_{w_N}(\pi_N^*)\big)
+=
+(p_N+m_N)v_{w_N}(\pi_N\pi_N^*),
+\]
+which is the desired identity.
 
-Next it proves by induction on $n$ that for every nonzero $x$,
-
-$$
-v_w(x^n)=n\,v_w(x).
-$$
-
-The base case uses $v_w(1)=0$. The successor step writes $x^{n+1}=x^n x$, applies additivity of $v_w$ to the nonzero factors $x^n$ and $x$, and then uses the induction hypothesis.
-
-The proof then rewrites the second summand $v_{\overline w}((\pi^*)^{D_p}\pi^{D_m})$ using the conjugation identity, so that it becomes a valuation at $w$ of the star of the argument. It simplifies stars of products and powers, so that the two summands become valuations of $(\pi^*)^{D_p}\pi^{D_m}$ and $(\pi^*)^{D_m}\pi^{D_p}$. It splits both products using additivity, rewrites $v_w(\pi\pi^*)$ using additivity, applies the power formula to $\pi$ and $\pi^*$ with exponents $D_p$ and $D_m$, and finishes by ring arithmetic.
-
-D7. `Formalism.EigenvalueLevelCeiling.unit_change'`
-
-This theorem has no parameters. Its conclusion is the proposition `Formalism.EigenvalueLevelCeiling.UnitChange`. Expanded, it asserts that for all real $\rho,x,y,d,r,k,\delta,\varepsilon$, if
-
-$$
-0<\rho,\qquad 0<\delta,
-$$
-
+<!-- lean: Formalism.EigenvalueLevelCeiling.unit_change' -->
+**Theorem 7 (Unit-change identity).** For all real
+\(\rho_C,x_C,y_C,d_C,r_C,k_C,\delta_C,\epsilon_C\), if
+\[
+0<\rho_C,\qquad 0<\delta_C,
+\]
 then
-
-$$
-(x+y)d+\frac{r+ky}{\delta}+\varepsilon
+\[
+\left((x_C+y_C)d_C+\frac{r_C+k_C y_C}{\delta_C}\right)+\epsilon_C
 =
-\rho\left(
-\left(\frac{x}{\rho}+\frac{y}{\rho}\right)d
-+
-\frac{\frac{r}{\rho}+k\frac{y}{\rho}}{\delta}
-+
-\frac{\varepsilon}{\rho}
+\rho_C\left(
+\left(\left(\frac{x_C}{\rho_C}+\frac{y_C}{\rho_C}\right)d_C
++\frac{\frac{r_C}{\rho_C}+k_C\frac{y_C}{\rho_C}}{\delta_C}\right)
++\frac{\epsilon_C}{\rho_C}
 \right).
-$$
+\]
 
-Proof: after unfolding `UnitChange` and introducing the variables and hypotheses, the proof records that $\rho\ne0$ and $\delta\ne0$. It then clears denominators using these nonzero hypotheses and simplifies the resulting field expression; the remaining algebraic identity is proved by ring arithmetic. No earlier named result from this module is used.
+**Proof.** Since \(\rho_C>0\) and \(\delta_C>0\), both are nonzero. Computing the right-hand side termwise gives
+\[
+\rho_C\left(\frac{x_C}{\rho_C}+\frac{y_C}{\rho_C}\right)d_C=(x_C+y_C)d_C,
+\]
+\[
+\rho_C\left(\frac{\frac{r_C}{\rho_C}+k_C\frac{y_C}{\rho_C}}{\delta_C}\right)
+=\frac{r_C+k_C y_C}{\delta_C},
+\]
+and
+\[
+\rho_C\frac{\epsilon_C}{\rho_C}=\epsilon_C.
+\]
+Adding these three identities yields the stated equality.

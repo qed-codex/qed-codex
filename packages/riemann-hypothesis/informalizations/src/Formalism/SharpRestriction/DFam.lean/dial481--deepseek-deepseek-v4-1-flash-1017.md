@@ -1,27 +1,24 @@
 ---
 module: "src/Formalism/SharpRestriction/DFam.lean"
-declarations: ["Formalism.MainNotions.DFam"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "a86ac05268d73567d788ceab555625283d6392ca275ae1fa548e63a1636fc647", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a noncomputable section. It works in the namespace `Formalism.MainNotions` and opens the namespace `Formalism.BasicNotions`. There are no ambient variables, no additional assumptions, and no local notation. The only declaration is a definition of a type. The type `Formalism.MainNotions.DFam` lies in `Type 1`, not in `Type` or a higher universe. The reference type `Formalism.BasicNotions.Fam ε` also lies in `Type 1` for each real number ε.
+The module defines the type of admissible $\varepsilon$-parametrized families: for every real $\varepsilon$ with $0<\varepsilon<1/52$, one chooses a family of type $\mathrm{Fam}\,\varepsilon$. There are no theorems or proofs; the mathematical content is this dependent function type together with the imported structure $\mathrm{Fam}$ that it uses.
 
-## D1. `Formalism.MainNotions.DFam`
+For a real number $\varepsilon$, an admissible $\varepsilon$-parametrized family of type $\mathrm{Fam}(\varepsilon)$ consists of the following data:
+- for each real number $x$, an arithmetic--analytic global context $D(x)$;
+- for each real number $x$, a size datum $L(x)$ attached to $D(x)$, which in particular carries a scale triple $(x_{L(x)}, \varepsilon_{L(x)}, J_{L(x)}) \in \mathbb{R}^3$ satisfying $x_{L(x)} > 1$, $0 < \varepsilon_{L(x)} < 1/52$, and $J_{L(x)} \ge 1$;
+- a real threshold $x_1 > 1$;
+- the condition that for every real $x > x_1$, the scale coordinate $x_{L(x)}$ of $L(x)$ equals $x$;
+- the condition that for every real $x$, the scale coordinate $\varepsilon_{L(x)}$ of $L(x)$ equals $\varepsilon$.
 
-`Formalism.MainNotions.DFam` is a definition with no explicit parameters. It defines the type of all dependent functions that assign, to each real number ε, to each proof that $0<\varepsilon$, and to each proof that $\varepsilon<1/52$, an element of the family type `Formalism.BasicNotions.Fam` at ε.
-
-Equivalently, an element of `Formalism.MainNotions.DFam` is a function
-
-$$
-F : \prod_{\varepsilon:\mathbb R} \Bigl(0<\varepsilon \to \varepsilon<\frac1{52} \to \mathrm{Fam}(\varepsilon)\Bigr).
-$$
-
-The real parameter ε is an explicit argument, and the two inequality proofs are also explicit arguments. There are no further conditions on ε. The resulting type is in `Type 1` because each `Formalism.BasicNotions.Fam ε` is in `Type 1`. The definition is introduced inside the noncomputable section.
+<!-- lean: Formalism.MainNotions.DFam -->
+**Definition 1 (Epsilon-parametrized family type).** The type $\mathrm{DFam}$ consists of all dependent functions assigning to each real number $\varepsilon$ satisfying $0<\varepsilon<1/52$ an admissible family of type $\mathrm{Fam}(\varepsilon)$. Equivalently, an element of $\mathrm{DFam}$ is a choice of a family in $\mathrm{Fam}(\varepsilon)$ for every admissible parameter $\varepsilon \in (0,1/52)$.

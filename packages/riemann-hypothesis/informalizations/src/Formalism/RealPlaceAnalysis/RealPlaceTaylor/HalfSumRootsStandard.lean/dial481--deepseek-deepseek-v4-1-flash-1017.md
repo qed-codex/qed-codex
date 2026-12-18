@@ -1,281 +1,156 @@
 ---
 module: "src/Formalism/RealPlaceAnalysis/RealPlaceTaylor/HalfSumRootsStandard.lean"
-declarations: ["Formalism.REAL.rho_card_le", "Formalism.REAL.rho_rhoN_bound", "Formalism.REAL.half_sum_roots_standard", "Formalism.REAL.rho_nsq_root", "Formalism.REAL.omega_eigenvalue_holds", "Formalism.REAL.unitary_spectral_gap"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "ecce1e2aff033079ca6b5406c13254c6f6a3096421b8304d053e306d8e075714", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 6, "undecided": 0, "verified": 6, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is placed in the namespace `Formalism.REAL`, opens `Finset`, and lies inside a `noncomputable section`. It introduces no new definitions, structures, classes, or instances; it contains only the six lemmas/theorems listed below. No ambient variables are declared once for all: each declaration quantifies its own natural number `n`, index type `Fin n`, predicates, Boolean labels, real-valued functions, etc.
+This module proves two elementary counting estimates for a finite ordered set with a two-coloring, a half-sum identity relating the two color imbalances, a squared-norm expansion for root vectors, an eigenvalue identity, and a spectral-gap estimate. The central idea is to split the index set according to order and color, express the resulting counts as simple differences, and combine them with the elementary expansion of the squared Euclidean norm under adding a root vector \(e_a-e_b\). The main named results are the standard half-sum identity, the eigenvalue identity, and the unitary spectral gap.
 
-For a natural number `n`, `univ` means the finite set of all elements of `Fin n`. The notation `#{b | P b}` denotes the cardinality of the finite set obtained by filtering `univ` by `P`, and cardinalities are sometimes cast to real numbers. All function addition and subtraction below is pointwise. The declarations refer to the reference definitions `rhoC`, `rhoN`, `nsq`, `root`, and to the reference propositions `RhoStd`, `OmEigen`, `UGap`, exactly as given in the reference material.
+**Notation and standing objects.** Let \(I_n=\{0,1,\ldots,n-1\}\), ordered as usual. In arithmetic formulas, \(n\) is identified with its image in \(\mathbb R\), and an index \(a\in I_n\) is also identified with its numerical value. Let \(\varepsilon:I_n\to\{\text{two colors}\}\) be a coloring. For \(a\in I_n\), define
+\[
+\nu_\varepsilon(a)=\frac{\#\{b\in I_n:a<b,\ \varepsilon(b)\ne\varepsilon(a)\}
+-\#\{b\in I_n:b<a,\ \varepsilon(b)\ne\varepsilon(a)\}}{2},
+\]
+\[
+\chi_\varepsilon(a)=\frac{\#\{b\in I_n:a<b,\ \varepsilon(b)=\varepsilon(a)\}
+-\#\{b\in I_n:b<a,\ \varepsilon(b)=\varepsilon(a)\}}{2},
+\]
+where cardinalities are regarded as real numbers in the fractions. We also write \(\nu_\varepsilon\) and \(\chi_\varepsilon\) for the corresponding functions on \(I_n\). For \(u:I_n\to\mathbb R\), set
+\[
+Q(u)=\sum_{i\in I_n} u_i^2.
+\]
+For \(a\in I_n\), let \(e_a\) be the unit vector at \(a\), and for \(a,b\in I_n\) put \(R_{a,b}=e_a-e_b\). All vector operations are pointwise.
 
-No universe-polymorphic type parameter is introduced in this module. The types occurring are `ℕ`, `Fin n`, `ℝ`, `Bool`, `Prop`, and function types over these, all in ordinary `Type`.
+<!-- lean: Formalism.REAL.rho_card_le -->
+**Lemma 1 (Counting bound).** For every \(n\) and every subset \(P\subseteq I_n\), the cardinality of \(P\), regarded as a real number, is at most \(n\).
 
----
+*Proof.* Since \(P\subseteq I_n\) and \(I_n\) has \(n\) elements, \(\#P\le n\). Casting this inequality to \(\mathbb R\) preserves it. \(\square\)
 
-## D1. `Formalism.REAL.rho_card_le`
+<!-- lean: Formalism.REAL.rho_rhoN_bound -->
+**Lemma 2 (Imbalance bound).** For every coloring \(\varepsilon\) and every \(a\in I_n\),
+\[
+-\frac n2\le \nu_\varepsilon(a)\le \frac n2.
+\]
 
-For every natural number `n`, every predicate `p : Fin n → Prop`, and every decidability instance for `p`, the real number
+*Proof.* Let
+\[
+D_+=\#\{b\in I_n:a<b,\ \varepsilon(b)\ne\varepsilon(a)\},\qquad
+D_-=\#\{b\in I_n:b<a,\ \varepsilon(b)\ne\varepsilon(a)\}.
+\]
+Then \(\nu_\varepsilon(a)=(D_+-D_-)/2\). By Lemma 1, \(D_+\le n\) and \(D_-\le n\), and both \(D_+\) and \(D_-\) are nonnegative. Hence
+\[
+D_+-D_-\ge -D_-\ge -n,\qquad D_+-D_-\le D_+\le n.
+\]
+Dividing by \(2\) gives the claimed two-sided bound. \(\square\)
 
-$$
-\#\{b:\operatorname{Fin} n \mid p(b)\}
-$$
+<!-- lean: Formalism.REAL.half_sum_roots_standard -->
+**Theorem 3 (Standard half-sum identity).** For every \(n\), every coloring \(\varepsilon\), and every \(a\in I_n\),
+\[
+\chi_\varepsilon(a)+\nu_\varepsilon(a)=\frac{n-1}{2}-a.
+\]
 
-is at most `n`:
+*Proof.* Let
+\[
+E_+=\#\{b\in I_n:a<b,\ \varepsilon(b)=\varepsilon(a)\},\qquad
+E_-=\#\{b\in I_n:b<a,\ \varepsilon(b)=\varepsilon(a)\},
+\]
+and let \(D_+,D_-\) be the different-color counts from Lemma 2. Then
+\[
+\chi_\varepsilon(a)=\frac{E_+-E_-}{2},\qquad
+\nu_\varepsilon(a)=\frac{D_+-D_-}{2}.
+\]
+For each \(b\) with \(a<b\), exactly one of \(\varepsilon(b)=\varepsilon(a)\) and \(\varepsilon(b)\ne\varepsilon(a)\) holds, so
+\[
+E_++D_+=\#\{b\in I_n:a<b\}.
+\]
+Similarly,
+\[
+E_-+D_-=\#\{b\in I_n:b<a\}.
+\]
+In \(I_n\), the number of indices above \(a\) is \(n-1-a\), and the number of indices below \(a\) is \(a\). Therefore
+\[
+\chi_\varepsilon(a)+\nu_\varepsilon(a)
+=\frac{(n-1-a)-a}{2}
+=\frac{n-1}{2}-a.
+\]
+This proves the identity. \(\square\)
 
-$$
-\bigl(\#\{b:\operatorname{Fin} n \mid p(b)\}\bigr)_{\mathbb R} \le (n)_{\mathbb R}.
-$$
+<!-- lean: Formalism.REAL.rho_nsq_root -->
+**Lemma 4 (Effect of a root on squared norm).** Let \(x:I_n\to\mathbb R\), and let \(a,b\in I_n\) be distinct. Then
+\[
+Q(x+R_{a,b})=Q(x)+2(x_a-x_b)+2.
+\]
 
-The natural number `n` is implicit; the predicate `p` and its decidability instance are explicit/instance parameters.
+*Proof.* Since \(R_{a,b}=e_a-e_b\), the \(a\)-th coordinate of \(x+R_{a,b}\) is \(x_a+1\), the \(b\)-th coordinate is \(x_b-1\), and all other coordinates are unchanged. The distinctness \(a\ne b\) ensures these are two different coordinates. Hence
+\[
+Q(x+R_{a,b})
+=\sum_{i\ne a,b} x_i^2+(x_a+1)^2+(x_b-1)^2
+=Q(x)+2x_a+1-2x_b+1,
+\]
+which is \(Q(x)+2(x_a-x_b)+2\). \(\square\)
 
-Proof: The proof uses `Finset.card_filter_le` to show that filtering `univ` cannot increase its cardinality. Since `univ` on `Fin n` has cardinality `n`, this gives the inequality in `ℕ`. The proof then casts this natural-number inequality to `ℝ` using `exact_mod_cast`.
-
----
-
-## D2. `Formalism.REAL.rho_rhoN_bound`
-
-For every natural number `n`, every label function `ε : Fin n → Bool`, and every index `a : Fin n`, the real number `rhoN ε a` satisfies
-
-$$
--\frac{(n)_{\mathbb R}}{2} \le \operatorname{rhoN}(\varepsilon,a)
-\quad\text{and}\quad
-\operatorname{rhoN}(\varepsilon,a) \le \frac{(n)_{\mathbb R}}{2}.
-$$
-
-Equivalently, the theorem states the conjunction
-
-$$
--\frac{(n)_{\mathbb R}}{2} \le \operatorname{rhoN}(\varepsilon,a)
-\;\land\;
-\operatorname{rhoN}(\varepsilon,a) \le \frac{(n)_{\mathbb R}}{2}.
-$$
-
-Proof: The proof unfolds `rhoN` and writes it as half the difference of the two filtered cardinalities appearing in its definition:
-
-$$
-\operatorname{rhoN}(\varepsilon,a)
-=
-\frac{A-B}{2},
-$$
-
-where
-
-$$
-A=\#\{b \mid a<b \land \varepsilon(b)\ne \varepsilon(a)\},
-\quad
-B=\#\{b \mid b<a \land \varepsilon(b)\ne \varepsilon(a)\}.
-$$
-
-It applies D1, `rho_card_le`, to both predicates `b ↦ a<b ∧ ε b ≠ ε a` and `b ↦ b<a ∧ ε b ≠ ε a`, obtaining `A ≤ n` and `B ≤ n` in `ℝ`. It also applies `Nat.cast_nonneg` to obtain `0 ≤ A` and `0 ≤ B`. From these four inequalities, linear arithmetic gives
-
-$$
--\frac{n}{2}\le \frac{A-B}{2}\le \frac{n}{2}.
-$$
-
-The proof uses D1 twice, then `Nat.cast_nonneg` twice, and finishes by `linarith`.
-
----
-
-## D3. `Formalism.REAL.half_sum_roots_standard`
-
-The theorem asserts `RhoStd`. Explicitly, for every natural number `n`, every label function `ε : Fin n → Bool`, and every index `a : Fin n`,
-
-$$
-\operatorname{rhoC}(\varepsilon,a)+\operatorname{rhoN}(\varepsilon,a)
-=
-\frac{(n)_{\mathbb R}-1}{2}-(a)_{\mathbb R}.
-$$
-
-Proof: The proof unfolds `rhoC` and `rhoN` and introduces the four cardinalities
-
-$$
-\begin{aligned}
-A&=\#\{b \mid a<b \land \varepsilon(b)=\varepsilon(a)\},\\
-B&=\#\{b \mid a<b \land \varepsilon(b)\ne \varepsilon(a)\},\\
-C&=\#\{b \mid b<a \land \varepsilon(b)=\varepsilon(a)\},\\
-D&=\#\{b \mid b<a \land \varepsilon(b)\ne \varepsilon(a)\}.
-\end{aligned}
-$$
-
-Then
-
-$$
-\operatorname{rhoC}(\varepsilon,a)=\frac{A-C}{2},
-\qquad
-\operatorname{rhoN}(\varepsilon,a)=\frac{B-D}{2}.
-$$
-
-The proof first shows, by a pointwise case split on `a < b` and on `ε b = ε a`, that
-
-$$
-A+B=\#\{b \mid a<b\}.
-$$
-
-Similarly, by a pointwise case split on `b < a` and on `ε b = ε a`, it shows
-
-$$
-C+D=\#\{b \mid b<a\}.
-$$
-
-Next it identifies these two cardinalities. The set `{b | a < b}` is `Ioi a`, so `Fin.card_Ioi` gives
-
-$$
-\#\{b \mid a<b\}=n-1-a.
-$$
-
-The set `{b | b < a}` is `Iio a`, so `Fin.card_Iio` gives
-
-$$
-\#\{b \mid b<a\}=a.
-$$
-
-After casting these natural-number identities to real numbers, the proof obtains
-
-$$
-A+B+a+1=n,
-\qquad
-C+D=a.
-$$
-
-Using these and the fact `a < n` from `a.isLt`, linear arithmetic yields
-
-$$
-\frac{A-C}{2}+\frac{B-D}{2}
-=
-\frac{(A+B)-(C+D)}{2}
-=
-\frac{(n-1-a)-a}{2}
-=
-\frac{n-1}{2}-a.
-$$
-
-This is exactly the desired equality.
-
----
-
-## D4. `Formalism.REAL.rho_nsq_root`
-
-For every natural number `n`, every real-valued function `x : Fin n → ℝ`, and every pair of indices `a b : Fin n`, if `a ≠ b`, then
-
-$$
-\operatorname{nsq}\bigl(x+\operatorname{root}(a,b)\bigr)
-=
-\operatorname{nsq}(x)+2\bigl(x(a)-x(b)\bigr)+2.
-$$
-
-Proof: The proof establishes a pointwise identity. Writing `e_a` and `e_b` for the single-coordinate functions appearing in `root a b`, so that
-
-$$
-\operatorname{root}(a,b)=e_a-e_b,
-$$
-
-it shows for each index `i` that
-
-$$
-\bigl(x+(e_a-e_b)\bigr)(i)^2
-=
-x(i)^2+(2x(i)+1)e_a(i)+(1-2x(i))e_b(i).
-$$
-
-This is checked by case splits on whether `i=a` and whether `i=b`; the case `i=a=b` is impossible because `a ≠ b`, and all remaining cases simplify and then use `ring`.
-
-Then the proof unfolds `root`, `nsq`, and `dot`, rewrites the defining sum using this pointwise identity, splits the sum twice using distributivity, simplifies the single-coordinate evaluations, and finishes with `ring`. No earlier declaration from this module is used.
-
----
-
-## D5. `Formalism.REAL.omega_eigenvalue_holds`
-
-The theorem asserts `OmEigen`. Explicitly, for every natural number `n`, every label function `ε : Fin n → Bool`, every real-valued function `λ : Fin n → ℝ`, and every pair of indices `a b : Fin n`, if `a ≠ b`, then
-
-$$
+<!-- lean: Formalism.REAL.omega_eigenvalue_holds -->
+**Theorem 5 (Eigenvalue identity).** Let \(\lambda:I_n\to\mathbb R\), let \(\varepsilon\) be a coloring, and let \(a,b\in I_n\) be distinct. Then
+\[
 \frac{
-\begin{aligned}
-&\Bigl(
-\operatorname{nsq}\bigl(\lambda+\rho_N-\rho_C+\operatorname{root}(a,b)+\rho_C\bigr)
--\operatorname{nsq}(\rho_C)
-\Bigr)
--(n)_{\mathbb R}\\
-&\quad
--\Bigl(
-\operatorname{nsq}\bigl(\lambda+\rho_N-\rho_C+\rho_C\bigr)
--\operatorname{nsq}(\rho_C)
-\Bigr)
-\end{aligned}
+\bigl(Q(((\lambda+\nu_\varepsilon-\chi_\varepsilon)+R_{a,b})+\chi_\varepsilon)-Q(\chi_\varepsilon)-n\bigr)
+-\bigl(Q((\lambda+\nu_\varepsilon-\chi_\varepsilon)+\chi_\varepsilon)-Q(\chi_\varepsilon)\bigr)
 }{2}
 =
-\bigl(\lambda(a)+\rho_N(a)\bigr)
--\bigl(\lambda(b)+\rho_N(b)\bigr)
-+1-\frac{(n)_{\mathbb R}}{2},
-$$
+\bigl((\lambda_a+\nu_\varepsilon(a))-(\lambda_b+\nu_\varepsilon(b))+1\bigr)-\frac n2.
+\]
 
-where `ρ_C = rhoC ε` and `ρ_N = rhoN ε`, and all operations on functions are pointwise.
+*Proof.* Put \(Y=\lambda+\nu_\varepsilon\). Since \(-\chi_\varepsilon+\chi_\varepsilon=0\) pointwise,
+\[
+((\lambda+\nu_\varepsilon-\chi_\varepsilon)+R_{a,b})+\chi_\varepsilon=Y+R_{a,b},
+\]
+and
+\[
+(\lambda+\nu_\varepsilon-\chi_\varepsilon)+\chi_\varepsilon=Y.
+\]
+By Lemma 4 applied to \(Y\), using \(a\ne b\),
+\[
+Q(Y+R_{a,b})=Q(Y)+2(Y_a-Y_b)+2.
+\]
+Substituting this into the numerator gives
+\[
+\bigl(Q(Y)+2(Y_a-Y_b)+2-Q(\chi_\varepsilon)-n\bigr)
+-\bigl(Q(Y)-Q(\chi_\varepsilon)\bigr)
+=2(Y_a-Y_b)+2-n.
+\]
+Dividing by \(2\) yields
+\[
+Y_a-Y_b+1-\frac n2.
+\]
+Finally \(Y_a-Y_b=(\lambda_a+\nu_\varepsilon(a))-(\lambda_b+\nu_\varepsilon(b))\), which is the right-hand side. \(\square\)
 
-Proof: The proof first rewrites
+<!-- lean: Formalism.REAL.unitary_spectral_gap -->
+**Theorem 6 (Unitary spectral gap).** Let \(\lambda:I_n\to\mathbb R\), let \(\varepsilon\) be a coloring, let \(g\in\mathbb R\), and let \(a,b\in I_n\). If \(a<b\), \(\varepsilon(a)\ne\varepsilon(b)\), and \(g\le\lambda_a-\lambda_b\), then
+\[
+g-2n\le \bigl((\lambda_a+\nu_\varepsilon(a))-(\lambda_b+\nu_\varepsilon(b))+1\bigr)-\frac n2.
+\]
 
-$$
-\lambda+\rho_N-\rho_C+\operatorname{root}(a,b)+\rho_C
-=
-\bigl(\lambda+\rho_N-\rho_C+\rho_C\bigr)+\operatorname{root}(a,b)
-$$
-
-using associativity and commutativity of addition (`abel`). It then applies D4, `rho_nsq_root`, with
-
-$$
-x=\lambda+\rho_N-\rho_C+\rho_C
-$$
-
-and with the distinct indices `a,b`. After this substitution, the two occurrences of `nsq x` cancel in the displayed numerator. The proof simplifies the pointwise function additions and subtractions, and finally uses `ring` to reduce the resulting expression to
-
-$$
-(\lambda(a)+\rho_N(a))-(\lambda(b)+\rho_N(b))+1-\frac{n}{2}.
-$$
-
-Thus D5 uses D4, and the distinctness hypothesis `a ≠ b` is exactly the hypothesis needed for D4.
-
----
-
-## D6. `Formalism.REAL.unitary_spectral_gap`
-
-The theorem asserts `UGap`. Explicitly, for every natural number `n`, every label function `ε : Fin n → Bool`, every real-valued function `λ : Fin n → ℝ`, every real number `g`, and every pair of indices `a b : Fin n`, if
-
-$$
-a<b,
-\qquad
-\varepsilon(a)\ne \varepsilon(b),
-\qquad
-g \le \lambda(a)-\lambda(b),
-$$
-
-then
-
-$$
-g-2(n)_{\mathbb R}
-\le
-\bigl(\lambda(a)+\rho_N(a)\bigr)
--\bigl(\lambda(b)+\rho_N(b)\bigr)
-+1-\frac{(n)_{\mathbb R}}{2},
-$$
-
-where `ρ_N = rhoN ε`.
-
-Proof: The proof ignores the first two hypotheses `a < b` and `ε a ≠ ε b`; only the spectral-gap hypothesis `g ≤ λ a - λ b` is used. It applies D2, `rho_rhoN_bound`, to `a` to get the lower bound
-
-$$
--\frac{n}{2}\le \rho_N(a),
-$$
-
-and applies D2 to `b` to get the upper bound
-
-$$
-\rho_N(b)\le \frac{n}{2}.
-$$
-
-It also records `0 ≤ n` from `Nat.cast_nonneg`. Combining these inequalities with `g ≤ λ(a)-λ(b)` by linear arithmetic gives the claimed inequality.
+*Proof.* By Lemma 2,
+\[
+\nu_\varepsilon(a)\ge -\frac n2,\qquad \nu_\varepsilon(b)\le \frac n2,
+\]
+so \(\nu_\varepsilon(a)-\nu_\varepsilon(b)\ge -n\). The hypothesis \(g\le\lambda_a-\lambda_b\) gives \(\lambda_a-\lambda_b\ge g\). Therefore
+\[
+(\lambda_a+\nu_\varepsilon(a))-(\lambda_b+\nu_\varepsilon(b))+1-\frac n2
+=(\lambda_a-\lambda_b)+(\nu_\varepsilon(a)-\nu_\varepsilon(b))+1-\frac n2
+\ge g-n+1-\frac n2.
+\]
+Thus the right-hand side is at least \(g+1-\frac{3n}{2}\). Since \(n\ge0\), we have \(1+\frac n2\ge0\), and hence
+\[
+g+1-\frac{3n}{2}
+=g-2n+\left(1+\frac n2\right)
+\ge g-2n.
+\]
+This proves the claimed lower bound. \(\square\)

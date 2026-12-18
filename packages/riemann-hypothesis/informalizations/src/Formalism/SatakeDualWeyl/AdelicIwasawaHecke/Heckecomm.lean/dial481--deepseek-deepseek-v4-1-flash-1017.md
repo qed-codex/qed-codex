@@ -1,319 +1,111 @@
 ---
 module: "src/Formalism/SatakeDualWeyl/AdelicIwasawaHecke/Heckecomm.lean"
-declarations: ["Formalism.UG.P.heckecomm_theta_one", "Formalism.UG.P.heckecomm_theta_inv", "Formalism.UG.P.heckecomm_tr", "Formalism.UG.P.heckecomm_tr_val", "Formalism.UG.P.heckecomm_tr_mul", "Formalism.UG.P.heckecomm_tr_tr", "Formalism.UG.P.hecke_algebra_GL_comm_of_cartan"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "1fb383c8f5bf395fca47a980cdbd1f2a4bd208e3fd7a38b0e2ef787e5c81c806", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 11, "undecided": 4, "verified": 7, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-This module is a noncomputable section. It lies in the namespace `Formalism.UG.P`, opens `NumberField`, `IsDedekindDomain`, and `Formalism.UG`, and uses declarations from the `Formalism.UG` namespace without qualification. All type parameters occurring in the listed declarations are in Lean’s `Type` (universe 0), not in an arbitrary universe.
+The main result is that the Hecke algebra of $\mathrm{GL}_n$ over the $v$-adic completion of a number field is commutative, for every $n$ and every height-one prime $v$, provided the Cartan decomposition is available. The proof uses the Gelfand trick: an involutive anti-automorphism $\theta$ of a group that preserves a subgroup $H$ and sends each group element into its double coset $H g H$ forces convolution of $H$-bi-invariant functions to commute. For $\mathrm{GL}_n$ the required anti-automorphism is matrix transpose; the Cartan decomposition shows that the transpose of every element lies in the same integral double coset.
 
-We use the following notation. For a group $G$, $K\le G$, and $y\in G/K$, write $y.\mathrm{out}$ for the chosen representative of the coset $y$. A function $f:G\to k$ is $K$-bi-invariant when $f(a g b)=f(g)$ for all $a,b\in K$ and $g\in G$; this is the predicate `Formalism.UG.IsBiInv K f`. The convolution operation is `Formalism.UG.conv K`. For a commutative ring $R$, $GL_n(R)$ denotes the group of units of $n\times n$ matrices over $R$. The subgroup `Formalism.UG.GLint (Fin n) O` consists of the matrices in $GL_n(L)$ coming from $GL_n(O)$ under the coefficient inclusion $O\hookrightarrow L$. For a number field $F$, $\mathcal O_F$ denotes its ring of integers, $v$ a height-one spectrum of $\mathcal O_F$, $v.\mathrm{adicCompletion}(F)$ the corresponding adic completion, and `Formalism.UG.Ov F v` the relevant subring of integral elements.
+Let $F$ be a number field with ring of integers $\mathcal O_F$. For a height-one prime $v$ of $\mathcal O_F$, let $F_v$ be the $v$-adic completion and let $O_v\subset F_v$ be its valuation ring, the adic completion integers. An element $\varpi_v\in F_v$ is a uniformizer if $\varpi_v\in O_v$ and its valuation is the chosen positive generator of the value group; in the formal predicate this is expressed by requiring its valuation to be the element corresponding to $-1$ in the multiplicative copy of $\mathbb Z$. For an integer vector $\alpha=(\alpha_1,\ldots,\alpha_n)$, write $\operatorname{diag}(\varpi_v^\alpha)$ for the diagonal matrix with entries $\varpi_v^{\alpha_1},\ldots,\varpi_v^{\alpha_n}$.
 
-## D1. `Formalism.UG.P.heckecomm_theta_one`
+The Cartan decomposition property is the following assertion: for every number field $F$, height-one prime $v$, integer $n\ge0$, every uniformizer $\varpi_v\in F_v$, and every $g\in\mathrm{GL}_n(F_v)$, there are a weakly decreasing integer vector $\alpha$ and elements $k_1,k_2\in\mathrm{GL}_n(O_v)$ such that
+$$g=k_1\operatorname{diag}(\varpi_v^\alpha)k_2.$$
 
-Let $G$ be a group and let $\theta:G\to G$ be an anti-multiplicative map, meaning
+Extension of scalars along a ring homomorphism $R\to S$ applies entrywise to matrices and gives a group homomorphism $\mathrm{GL}_n(R)\to\mathrm{GL}_n(S)$. For a subring $O$ of a field $L$, the integral general linear group $\mathrm{GL}_n(O)$ is the image of this homomorphism for the inclusion $O\hookrightarrow L$; it is a subgroup of $\mathrm{GL}_n(L)$. For the valuation ring $O_v$ we write $\mathcal K_v=\mathrm{GL}_n(O_v)\subset\mathrm{GL}_n(F_v)$.
 
-$$
-\theta(xy)=\theta(y)\theta(x)
-$$
+Let $G$ be a group, $H\le G$, and $B$ a commutative ring. A function $\phi:G\to B$ is $H$-bi-invariant if $\phi(h_1 g h_2)=\phi(g)$ for all $h_1,h_2\in H$ and $g\in G$. It has finite double-coset support if there is a finite set $S\subset G$ such that $\phi(g)\ne0$ implies $g\in H s H$ for some $s\in S$. The Hecke module $\mathcal H_B(H)$ is the $B$-submodule of all $H$-bi-invariant functions with finite double-coset support. For functions $\phi_1,\phi_2:G\to B$, their convolution is
+$$(\phi_1*_H\phi_2)(g)=\sum_{\Gamma\in G/H}\phi_1(r_\Gamma)\phi_2(r_\Gamma^{-1}g),$$
+where $r_\Gamma$ is the chosen representative of the left coset $\Gamma$ and the sum is the finitary sum over cosets, which is the usual finite sum on Hecke elements.
 
-for all $x,y\in G$. Then
+The assertion that the Hecke algebra is commutative is: for every number field $F$, height-one prime $v$, integer $n\ge0$, commutative ring $C$, and all $\psi_1,\psi_2\in\mathcal H_C(\mathcal K_v)$, one has $\psi_1*_{\mathcal K_v}\psi_2=\psi_2*_{\mathcal K_v}\psi_1$.
 
-$$
-\theta(1)=1.
-$$
+<!-- lean: Formalism.UG.P.heckecomm_theta_one -->
+**Lemma 1 (Unit of an anti-endomorphism).** Let $G$ be a group and let $\theta:G\to G$ satisfy $\theta(xy)=\theta(y)\theta(x)$ for all $x,y\in G$. Then $\theta(1)=1$.
 
-Proof: apply the anti-multiplicativity to $1,1$. This gives $\theta(1)=\theta(1)\theta(1)$. Also $\theta(1)=\theta(1)\cdot 1$. Thus $\theta(1)\theta(1)=\theta(1)\cdot 1$, and left cancellation in the group gives $\theta(1)=1$.
+Proof. Applying the anti-homomorphism property to $1\cdot1=1$ gives $\theta(1)=\theta(1)\theta(1)$. Cancelling $\theta(1)$ on the left yields $\theta(1)=1$.
 
-## D2. `Formalism.UG.P.heckecomm_theta_inv`
+<!-- lean: Formalism.UG.P.heckecomm_theta_inv -->
+**Lemma 2 (Inverse under an anti-endomorphism).** Let $G$ be a group and let $\theta:G\to G$ satisfy $\theta(xy)=\theta(y)\theta(x)$ for all $x,y\in G$. Then for every $x\in G$,
+$$\theta(x^{-1})=(\theta(x))^{-1}.$$
 
-Let $G$ be a group, $\theta:G\to G$ anti-multiplicative as in D1, and let $x\in G$. Then
+Proof. Using the anti-homomorphism property and Lemma 1,
+$$\theta(x^{-1})\theta(x)=\theta(xx^{-1})=\theta(1)=1.$$
+Hence $\theta(x^{-1})$ is a left inverse of $\theta(x)$, so it equals $(\theta(x))^{-1}$.
 
-$$
-\theta(x^{-1})=(\theta x)^{-1}.
-$$
+<!-- lean: Formalism.UG.P.heckecomm_coset_inv -->
+**Lemma 3 (Coset representative identity).** Let $G$ be a group, let $H\le G$, and let $\theta:G\to G$ be an anti-automorphism satisfying $\theta(\theta(x))=x$ for all $x\in G$ and $\theta(H)\subseteq H$. Fix $h\in G$ and a coset $\Gamma\in G/H$. Let $c$ be the chosen representative of $\Gamma$, and let $d$ be the chosen representative of the coset $h\theta(c)^{-1}H$. Then
+$$\theta(h)\theta(d)^{-1}H=\Gamma.$$
 
-Proof: use anti-multiplicativity on $x$ and $x^{-1}$:
+Proof. Since $d$ represents $h\theta(c)^{-1}H$, there exists $k\in H$ with $d=h\theta(c)^{-1}k$. Using the anti-homomorphism property, Lemma 2, and the involution property,
+$$\theta(d)=\theta(k)\theta(\theta(c)^{-1})\theta(h)=\theta(k)c^{-1}\theta(h).$$
+Thus
+$$\theta(h)\theta(d)^{-1}=\theta(h)\theta(h)^{-1}c\theta(k)^{-1}=c\theta(k)^{-1}.$$
+Because $k\in H$ and $\theta(H)\subseteq H$, the factor $\theta(k)^{-1}$ lies in $H$. Hence $\theta(h)\theta(d)^{-1}H=cH=\Gamma$.
 
-$$
-\theta(x^{-1})\theta(x)=\theta(xx^{-1})=\theta(1).
-$$
+<!-- lean: Formalism.UG.P.heckecomm_gelfand -->
+**Theorem 4 (Gelfand commutativity criterion).** Let $G$ be a group, let $H\le G$, and let $\theta:G\to G$ be an anti-automorphism satisfying $\theta(\theta(x))=x$ for all $x\in G$ and $\theta(H)\subseteq H$. Assume that for every $g\in G$ there exist $p,q\in H$ with
+$$\theta(g)=pgq.$$
+Let $A$ be a commutative ring, and let $\phi_1,\phi_2:G\to A$ be $H$-bi-invariant functions. Then
+$$\phi_1*_H\phi_2=\phi_2*_H\phi_1.$$
 
-By D1, $\theta(1)=1$. Hence $\theta(x^{-1})$ is a left inverse of $\theta(x)$, so it equals $(\theta x)^{-1}$.
+Proof. First observe that every $H$-bi-invariant function $\phi:G\to A$ satisfies $\phi(\theta(x))=\phi(x)$: writing $\theta(x)=pxq$ with $p,q\in H$, bi-invariance gives $\phi(\theta(x))=\phi(x)$. In particular, the convolution $\phi_1*_H\phi_2$ is $H$-bi-invariant, so it is unchanged under $\theta$.
 
-## D3. `Formalism.UG.P.heckecomm_coset_inv`
+Fix $g\in G$. On the coset space $G/H$, define
+$$e(\Gamma)=g\theta(r_\Gamma)^{-1}H.$$
+By Lemma 3, $e$ is a bijection; its inverse is $\Gamma\mapsto \theta(g)\theta(r_\Gamma)^{-1}H$. Change the summation index in $(\phi_2*_H\phi_1)(g)$ by $e$. For a coset $\Gamma$ with representative $c$, write $r_{e(\Gamma)}=g\theta(c)^{-1}k$ with $k\in H$. Then
+$$r_{e(\Gamma)}^{-1}g=k^{-1}\theta(c),$$
+so bi-invariance gives $\phi_1(r_{e(\Gamma)}^{-1}g)=\phi_1(\theta(c))=\phi_1(c)$. Also, dropping $k\in H$ by right $H$-invariance of $\phi_2$, then applying $\phi_2(x)=\phi_2(\theta(x))$ together with the anti-homomorphism property, Lemma 2, and the involution property $\theta(\theta(c))=c$, we get
+$$\phi_2(r_{e(\Gamma)})=\phi_2(g\theta(c)^{-1}k)=\phi_2(g\theta(c)^{-1})=\phi_2(\theta(g\theta(c)^{-1}))=\phi_2(c^{-1}\theta(g)).$$
+Since $A$ is commutative, the summand for $\Gamma$ in the reindexed $(\phi_2*_H\phi_1)(g)$ equals the summand for $\Gamma$ in $(\phi_1*_H\phi_2)(\theta(g))$. Therefore
+$$(\phi_1*_H\phi_2)(\theta(g))=(\phi_2*_H\phi_1)(g).$$
+But $\phi_1*_H\phi_2$ is $H$-bi-invariant, so $(\phi_1*_H\phi_2)(\theta(g))=(\phi_1*_H\phi_2)(g)$. Hence the two convolutions agree at $g$. Since $g$ was arbitrary, they are equal.
 
-Let $G$ be a group, $K\le G$, and $\theta:G\to G$. Assume:
+<!-- lean: Formalism.UG.P.heckecomm_tr -->
+**Definition 5 (Transpose involution on the general linear group).** Let $R$ be a commutative ring and $n\ge0$. For $X\in\mathrm{GL}_n(R)$ with underlying matrix $M$, define $\tau(X)\in\mathrm{GL}_n(R)$ to be the unit represented by the transpose matrix $M^{\mathsf T}$. Its inverse is represented by the transpose of the matrix of $X^{-1}$.
 
-1. $\theta$ is anti-multiplicative: $\theta(xy)=\theta(y)\theta(x)$ for all $x,y\in G$;
-2. $\theta$ is involutive: $\theta(\theta x)=x$ for all $x\in G$;
-3. $\theta$ maps $K$ into $K$: if $x\in K$, then $\theta x\in K$.
+<!-- lean: Formalism.UG.P.heckecomm_tr_val -->
+**Lemma 6 (Underlying matrix of the transpose).** For every $X\in\mathrm{GL}_n(R)$, the underlying matrix of $\tau(X)$ is the transpose of the underlying matrix of $X$.
 
-Let $h\in G$ and $y\in G/K$. Then, in $G/K$,
+Proof. This is immediate from the definition.
 
-$$
-\operatorname{class}\!\left(
-\theta(h)\,
-\left(
-\theta\!\left(
-\operatorname{out}\!\left(
-\operatorname{class}\!\left(h\,(\theta(\operatorname{out} y))^{-1}\right)
-\right)
-\right)
-\right)^{-1}
-\right)
-= y.
-$$
+<!-- lean: Formalism.UG.P.heckecomm_tr_mul -->
+**Lemma 7 (Transpose reverses multiplication).** For all $X,Y\in\mathrm{GL}_n(R)$,
+$$\tau(XY)=\tau(Y)\tau(X).$$
 
-Equivalently, if $q$ is the chosen representative of the coset of $h(\theta(\operatorname{out} y))^{-1}$, then the coset of $\theta(h)(\theta q)^{-1}$ is $y$.
+Proof. On underlying matrices, $(XY)^{\mathsf T}=Y^{\mathsf T}X^{\mathsf T}$.
 
-Proof: choose $c\in K$ such that
+<!-- lean: Formalism.UG.P.heckecomm_tr_tr -->
+**Lemma 8 (Transpose is an involution).** For every $X\in\mathrm{GL}_n(R)$,
+$$\tau(\tau(X))=X.$$
 
-$$
-q=h(\theta(\operatorname{out} y))^{-1}c.
-$$
+Proof. Taking the transpose twice leaves a matrix unchanged.
 
-Rewrite the desired coset equality using this representative and the quotient equality criterion. Use anti-multiplicativity, the inverse formula from D2, and involution to simplify. The remaining membership condition is exactly $\theta(c)\in K$, which follows from the hypothesis that $\theta$ preserves $K$. A final group calculation finishes the proof.
+<!-- lean: Formalism.UG.P.heckecomm_tr_mem -->
+**Lemma 9 (Transpose preserves the integral general linear group).** Let $L$ be a field, let $O\subseteq L$ be a subring, and let $n\ge0$. If $X\in\mathrm{GL}_n(O)$ is viewed inside $\mathrm{GL}_n(L)$, then $\tau(X)\in\mathrm{GL}_n(O)$.
 
-## D4. `Formalism.UG.P.heckecomm_gelfand`
+Proof. Write $X$ as the image of some $Y\in\mathrm{GL}_n(O)$ under entrywise extension of scalars. The transpose of $Y$ has entries in $O$ and is invertible over $O$, because the inverse is the transpose of $Y^{-1}$. Hence $\tau(X)$ is the image of the integral unit $\tau(Y)$, so it lies in $\mathrm{GL}_n(O)$.
 
-Let $G$ be a group, $k$ a commutative ring, $K\le G$, and $\theta:G\to G$. Assume:
+<!-- lean: Formalism.UG.P.heckecomm_tr_dc -->
+**Lemma 10 (Transpose lies in the integral double coset under Cartan decomposition).** Assume the Cartan decomposition property. Let $F$ be a number field, let $v$ be a height-one prime, let $n\ge0$, and let $g\in\mathrm{GL}_n(F_v)$. Then there exist $U,V\in\mathcal K_v$ such that
+$$\tau(g)=UgV.$$
 
-1. $\theta$ is anti-multiplicative: $\theta(xy)=\theta(y)\theta(x)$ for all $x,y\in G$;
-2. $\theta$ is involutive: $\theta(\theta x)=x$ for all $x\in G$;
-3. $\theta$ maps $K$ into $K$;
-4. for every $g\in G$, there exist $a,b\in K$ such that
-   
+Proof. Choose a uniformizer $\varpi_v\in F_v$. By the Cartan decomposition, there are a weakly decreasing integer vector $\alpha$ and $k_1,k_2\in\mathcal K_v$ such that
+$$g=k_1Dk_2,\qquad D=\operatorname{diag}(\varpi_v^\alpha).$$
+The matrix $D$ is diagonal, hence symmetric, so $\tau(D)=D$. Using Lemma 7,
+$$\tau(g)=\tau(k_2)D\tau(k_1).$$
+From $g=k_1Dk_2$ we have $D=k_1^{-1}gk_2^{-1}$. Substituting,
+$$\tau(g)=\tau(k_2)k_1^{-1}\,g\,k_2^{-1}\tau(k_1).$$
+Set $U=\tau(k_2)k_1^{-1}$ and $V=k_2^{-1}\tau(k_1)$. By Lemma 9, $\tau(k_1)$ and $\tau(k_2)$ lie in $\mathcal K_v$; since $\mathcal K_v$ is a subgroup, $U,V\in\mathcal K_v$. Thus $\tau(g)=UgV$.
 
-$$
-\theta(g)=a\,g\,b.
-$$
+<!-- lean: Formalism.UG.P.hecke_algebra_GL_comm_of_cartan -->
+**Theorem 11 (Commutativity of the Hecke algebra from Cartan decomposition).** Assume the Cartan decomposition property. Then the Hecke algebra is commutative: for every number field $F$, height-one prime $v$, integer $n\ge0$, commutative ring $C$, and all $\psi_1,\psi_2\in\mathcal H_C(\mathcal K_v)$,
+$$\psi_1*_{\mathcal K_v}\psi_2=\psi_2*_{\mathcal K_v}\psi_1.$$
 
-Let $f_1,f_2:G\to k$. If $f_1$ and $f_2$ are $K$-bi-invariant, then
-
-$$
-\operatorname{conv}_K(f_1,f_2)
-=
-\operatorname{conv}_K(f_2,f_1)
-$$
-
-as functions $G\to k$. Here $\operatorname{conv}_K$ is the reference convolution `Formalism.UG.conv K`.
-
-Proof: first show that every $K$-bi-invariant function $f:G\to k$ satisfies $f(\theta x)=f(x)$. Indeed, by the double-coset hypothesis write $\theta x=a x b$ with $a,b\in K$, and use bi-invariance.
-
-Next, the reference result `Formalism.UG.P.conv_biInv` says that the convolution of two $K$-bi-invariant functions is again $K$-bi-invariant. Fix $g\in G$. Applying the previous paragraph to the convolution rewrites the left-hand side at $g$ as the same convolution evaluated at $\theta(g)$.
-
-Define a map on cosets
-
-$$
-e(y)=\operatorname{class}\!\left(g\,(\theta(\operatorname{out} y))^{-1}\right),
-\qquad y\in G/K.
-$$
-
-Its proposed inverse is
-
-$$
-e^{-1}(y)=\operatorname{class}\!\left(\theta(g)\,(\theta(\operatorname{out} y))^{-1}\right).
-$$
-
-D3, applied first with $h=g$ and then with $h=\theta(g)$ together with involution, proves that these two maps are inverse bijections of $G/K$.
-
-Reindex the sum defining $\operatorname{conv}_K(f_2,f_1)$ along this coset equivalence $e$. For each coset $y$, choose $c\in K$ representing the chosen representative of $e(y)$:
-
-$$
-\operatorname{out}(e(y))=g(\theta(\operatorname{out} y))^{-1}c.
-$$
-
-Using the bi-invariance of $f_1$ and $f_2$, the identity $f(\theta x)=f(x)$, anti-multiplicativity, involution, and D2, the corresponding summands agree. Therefore the two finite sums are equal for every $g$, giving equality of functions.
-
-## D5. `Formalism.UG.P.heckecomm_tr`
-
-Let $R$ be a commutative ring and $n$ a natural number. The definition is a function
-
-$$
-\operatorname{heckecomm\_tr}: GL_n(R)\to GL_n(R).
-$$
-
-For $g\in GL_n(R)$, the element $\operatorname{heckecomm\_tr}(g)$ is the unit of the matrix ring whose underlying matrix is the transpose
-
-$$
-(g)^T
-$$
-
-of the underlying matrix of $g$. Its inverse component is declared to be the transpose of the underlying matrix of $g^{-1}$, namely $(g^{-1})^T$. This gives a unit because transpose reverses multiplication:
-
-$$
-g^T (g^{-1})^T=(g^{-1}g)^T=1^T=1,
-\qquad
-(g^{-1})^T g^T=(g g^{-1})^T=1^T=1.
-$$
-
-The parameters $R$ and $n$ are implicit; the argument $g$ is explicit.
-
-## D6. `Formalism.UG.P.heckecomm_tr_val`
-
-Let $R$ be a commutative ring, $n$ a natural number, and $g\in GL_n(R)$. The underlying matrix of $\operatorname{heckecomm\_tr}(g)$ is exactly
-
-$$
-(g)^T.
-$$
-
-This is true by definitional equality.
-
-## D7. `Formalism.UG.P.heckecomm_tr_mul`
-
-Let $R$ be a commutative ring, $n$ a natural number, and $x,y\in GL_n(R)$. Then
-
-$$
-\operatorname{heckecomm\_tr}(xy)
-=
-\operatorname{heckecomm\_tr}(y)\operatorname{heckecomm\_tr}(x).
-$$
-
-Thus the map is anti-multiplicative.
-
-Proof: compare the two sides as units of the matrix ring. It suffices to compare their underlying matrices. By D6, the underlying matrix of the left side is $(xy)^T$. By D6 and the multiplication rule in $GL_n(R)$, the underlying matrix of the right side is $y^T x^T$. These are equal by the standard identity $(xy)^T=y^T x^T$.
-
-## D8. `Formalism.UG.P.heckecomm_tr_tr`
-
-Let $R$ be a commutative ring, $n$ a natural number, and $x\in GL_n(R)$. Then
-
-$$
-\operatorname{heckecomm\_tr}(\operatorname{heckecomm\_tr}(x))=x.
-$$
-
-Thus the transpose map is an involution on $GL_n(R)$.
-
-Proof: compare underlying matrices using D6. The underlying matrix of the double transpose is $(x^T)^T=x^T{}^T=x$.
-
-## D9. `Formalism.UG.P.heckecomm_tr_mem`
-
-Let $L$ be a field, $O\subseteq L$ a subring, $n$ a natural number, and $x\in GL_n(L)$. If
-
-$$
-x\in \operatorname{GLint}_n(O),
-$$
-
-then
-
-$$
-\operatorname{heckecomm\_tr}(x)\in \operatorname{GLint}_n(O).
-$$
-
-In other words, transposition preserves the subgroup of integral matrices.
-
-Proof: since $x\in \operatorname{GLint}_n(O)$, choose $h\in GL_n(O)$ whose image under the coefficient inclusion $O\hookrightarrow L$ is $x$. Then $\operatorname{heckecomm\_tr}(h)\in GL_n(O)$, because transposition of an $O$-integral matrix is again $O$-integral. Its image under the coefficient inclusion is the transpose of the image of $h$, namely $\operatorname{heckecomm\_tr}(x)$. Hence $\operatorname{heckecomm\_tr}(x)$ lies in the image of $GL_n(O)$, which is exactly $\operatorname{GLint}_n(O)$.
-
-## D10. `Formalism.UG.P.heckecomm_tr_dc`
-
-Assume `Formalism.UG.CartanDecomp`. Let $F$ be a number field, $v$ a height-one spectrum of $\mathcal O_F$, $n$ a natural number, and
-
-$$
-g\in GL_n\bigl(v.\mathrm{adicCompletion}(F)\bigr).
-$$
-
-Then there exist
-
-$$
-a,b\in \operatorname{GLint}_n(\operatorname{Ov} F v)
-$$
-
-such that, after coercing $a$ and $b$ to $GL_n(v.\mathrm{adicCompletion}(F))$,
-
-$$
-\operatorname{heckecomm\_tr}(g)=a\,g\,b.
-$$
-
-Thus every transpose $g^T$ lies in the double coset $K g K$, where $K=\operatorname{GLint}_n(\operatorname{Ov} F v)$.
-
-Proof: choose a uniformizer $\pi$ at $v$, using the reference result `v.valuation_exists_uniformizer F`. One checks that $\pi$ lies in $\operatorname{Ov} F v$ and satisfies `Formalism.UG.IsUnifV F v π`.
-
-Apply the Cartan decomposition hypothesis to $g$ with this uniformizer. This gives an antitone exponent vector $r:\operatorname{Fin} n\to\mathbb Z$ and matrices $k_1,k_2\in\operatorname{GLint}_n(\operatorname{Ov} F v)$ such that
-
-$$
-g=k_1 D k_2,
-$$
-
-where $D$ is the diagonal matrix with diagonal entries $\pi^{r_i}$. Equivalently, set
-
-$$
-D=k_1^{-1}g k_2^{-1};
-$$
-
-then $D$ is that diagonal matrix. Since $D$ is diagonal, it is equal to its transpose, so by D5–D6,
-
-$$
-\operatorname{heckecomm\_tr}(D)=D.
-$$
-
-Using anti-multiplicativity from D7 and involution from D8,
-
-$$
-\operatorname{heckecomm\_tr}(g)
-=
-\operatorname{heckecomm\_tr}(k_1Dk_2)
-=
-\operatorname{heckecomm\_tr}(k_2)\operatorname{heckecomm\_tr}(D)\operatorname{heckecomm\_tr}(k_1)
-=
-\operatorname{heckecomm\_tr}(k_2)\,D\,\operatorname{heckecomm\_tr}(k_1).
-$$
-
-Substitute $D=k_1^{-1}g k_2^{-1}$:
-
-$$
-\operatorname{heckecomm\_tr}(g)
-=
-\bigl(\operatorname{heckecomm\_tr}(k_2)k_1^{-1}\bigr)
-\,
-g
-\,
-\bigl(k_2^{-1}\operatorname{heckecomm\_tr}(k_1)\bigr).
-$$
-
-By D9, $\operatorname{heckecomm\_tr}(k_1)$ and $\operatorname{heckecomm\_tr}(k_2)$ lie in $\operatorname{GLint}_n(\operatorname{Ov} F v)$. Since this is a subgroup, the two bracketed factors also lie in it. These are the required $a$ and $b$.
-
-## D11. `Formalism.UG.P.hecke_algebra_GL_comm_of_cartan`
-
-Assume `Formalism.UG.CartanDecomp`. Then `Formalism.UG.HeckeCommGL` holds.
-
-Explicitly, `Formalism.UG.HeckeCommGL` asserts the following. For every number field $F$, every height-one spectrum $v$ of $\mathcal O_F$, every natural number $n$, every commutative ring $k$, and every pair of elements $f_1,f_2$ of the Hecke $k$-module
-
-$$
-\operatorname{Hecke}\bigl(k,\operatorname{GLint}_n(\operatorname{Ov} F v)\bigr),
-$$
-
-one has
-
-$$
-\operatorname{conv}_{K}(f_1,f_2)
-=
-\operatorname{conv}_{K}(f_2,f_1),
-$$
-
-where $K=\operatorname{GLint}_n(\operatorname{Ov} F v)$.
-
-Proof: take arbitrary $F,v,n,k,f_1,f_2$ as above, with $f_1,f_2\in\operatorname{Hecke}(k,K)$. Membership in the Hecke module gives in particular that $f_1$ and $f_2$ are $K$-bi-invariant.
-
-Apply D4 with
-
-$$
-G=GL_n\bigl(v.\mathrm{adicCompletion}(F)\bigr),\qquad
-K=\operatorname{GLint}_n(\operatorname{Ov} F v),\qquad
-\theta=\operatorname{heckecomm\_tr}.
-$$
-
-The hypotheses of D4 are supplied as follows:
-
-1. anti-multiplicativity of $\theta$ is D7;
-2. involutivity of $\theta$ is D8;
-3. preservation of $K$ by $\theta$ is D9;
-4. the double-coset condition $\forall g,\exists a,b\in K,\ \theta(g)=a g b$ is exactly D10, using the assumed Cartan decomposition.
-
-D4 then gives $\operatorname{conv}_K(f_1,f_2)=\operatorname{conv}_K(f_2,f_1)$. Since the data were arbitrary, this proves `Formalism.UG.HeckeCommGL`.
+Proof. Apply Theorem 4 to the group $G=\mathrm{GL}_n(F_v)$, the subgroup $H=\mathcal K_v$, and the anti-automorphism $\theta=\tau$. Lemma 7 shows that $\tau$ reverses multiplication, Lemma 8 shows that $\tau$ is an involution, Lemma 9 shows that $\tau(\mathcal K_v)\subseteq\mathcal K_v$, and Lemma 10 supplies the required double-coset property: for every $g\in\mathrm{GL}_n(F_v)$ there exist $U,V\in\mathcal K_v$ with $\tau(g)=UgV$. Functions in $\mathcal H_C(\mathcal K_v)$ are $\mathcal K_v$-bi-invariant by definition. Theorem 4 therefore gives $\psi_1*_{\mathcal K_v}\psi_2=\psi_2*_{\mathcal K_v}\psi_1$.

@@ -1,98 +1,88 @@
 ---
 module: "src/Formalism/SharpRestriction/CuspSpanNormBounds/DataS.lean"
-declarations: ["Formalism.MainNotions.S.Draft.SData"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "95b8e1632696cdc070ec8a5bbc3ec41dc984ee2da76e9af3e296d560aada4871", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-This module is a noncomputable section inside the namespace `Formalism.MainNotions.S.Draft`. It opens the namespaces `Formalism.BasicNotions` and `NumberField`. The only declaration is the structure `Formalism.MainNotions.S.Draft.SData`.
+This module contains no theorem or proof. Its only declaration is a bundled data structure, the S-datum, which packages the parameters and analytic objects used in a later sharp-restriction cusp-span norm-bounds construction. The central idea is to record, in one structure, the combinatorial rank data, the HC parameters, the local field data at each height-one prime, and the Hilbert-space, term, pair, volume, and counting data needed for that construction.
 
-All type parameters and type-valued fields mentioned below are in the lowest universe `Type` unless stated otherwise; the structure `SData` itself lies in `Type 1`. The reference structures `Formalism.BasicNotions.Ranks` and `Formalism.BasicNotions.HCParam R` lie in `Type`, while `Formalism.MainNotions.S.Loc.LocAt` lies in `Type 1`.
+Throughout, a frame \(\mathcal F\) consists of natural numbers \(e\) and \(\operatorname{ord}(\mathcal F)\), an abelian group structure on the finite index set \(\{0,\ldots,\operatorname{ord}(\mathcal F)-1\}\), a surjective additive group homomorphism \(h_0\) from this group to the additive form of the quotient group \((\mathbb Z/2^{e+2}\mathbb Z)^\times/\langle -1\rangle\), and a distinguished element \(g_0\in\{0,\ldots,\operatorname{ord}(\mathcal F)-1\}\) such that \(h_0(a\cdot g_0)=0\) implies \(a\cdot g_0=0\) for every \(a\in\mathbb Z\). A rank datum \(R\) consists of a frame \(\mathcal F\) together with natural numbers \(k,m,t\) satisfying: \(k\) and \(m\) are even, \(t\) is odd, \(2\le m\), \(m+3\le k\), \((k+m-1)+5\le t\), \(3m<t\), \(m\le 2\operatorname{ord}(\mathcal F)\), \(2\operatorname{ord}(\mathcal F)\le k\), and \(m^2\le k+m(t+1)\). We write
+\[
+r=\frac m2-1.
+\]
 
-## D1. `Formalism.MainNotions.S.Draft.SData`
+For a rank datum \(R\), an HC parameter consists of rational numbers \(x_i\) for \(0\le i<k\), \(y_i\) for \(0\le i<k-1\), and \(b_j,e_j\) for \(0\le j<m\), satisfying:
+\(y_i<x_i\) for \(0\le i<k-1\);
+\(x_{i+1}<y_i\) for \(0\le i<k-1\);
+\(-b_0<x_{k-1}\);
+\((t+3)/2\le e_j-b_j\) for all \(j\);
+\((t+3)/2\le b_{j+1}-e_j\) whenever \(j+1<m\);
+each \(e_j\) is an integer;
+each \(x_i\) is an integer plus \(1/2\);
+each \(y_i\) and each \(b_j\) is an integer.
 
-`SData` is a structure in `Type 1`. Its explicit parameters, in order, are:
+For a number field \(E\) and a natural number \(i\), a point of weight \(i\) is a finite list of pairs \((x,n)\) with \(x\in E\setminus\{0\}\), \(n\in\mathbb N\), \(n\ge 1\), and \(\sum n=i\).
 
-1. $R$, of type `Formalism.BasicNotions.Ranks`;
-2. $F$, a type in `Type`;
-3. $E$, a type in `Type`;
-4. an $F$-algebra endomorphism $\mathrm{sig}:E\to E$;
-5. $\mathrm{Word}$, a type in `Type`;
-6. $\mathrm{Tau}$, a type in `Type`;
-7. $hc:\mathrm{Word}\to\mathrm{Tau}\to\mathrm{HCParam}(R)$.
+At a height-one prime \(p\) of the ring of integers of \(F\), a local datum consists of the following. There is a nonarchimedean local field \(F_p\) of characteristic zero, equipped with a valuative relation \(\le_p\) and a topology. There is a commutative ring \(E_p\) with a topology, a measurable-space structure, and an \(F_p\)-algebra structure. There are ring homomorphisms \(\iota_F:F\to F_p\) and \(\iota_E:E\to E_p\) such that for every \(a\in F\), the image of \(a\) under \(F\to E\to E_p\) equals its image under \(F\to F_p\to E_p\); the map \(\iota_F\) has dense range; and for all \(x,y\in F\), the valuative relation \(\iota_F(x)\le_p \iota_F(y)\) in \(F_p\) is equivalent to \(v_p(x)\le v_p(y)\) for the \(p\)-adic valuation on \(F\). The ring \(E_p\) is free of rank two over \(F_p\), the \(F_p\)-linear span of \(\iota_E(E)\) is all of \(E_p\), the topology on \(E_p\) is the \(F_p\)-module topology, and \(E_p\) is a Borel space. There is an \(F_p\)-algebra automorphism \(J\) of \(E_p\) satisfying \(J(\iota_E(x))=\iota_E(\sigma(x))\) for all \(x\in E\). There is a subring \(O_p\subseteq E_p\) consisting exactly of the elements integral over the valuation ring \(\mathcal O_{F_p}\) of \(F_p\). Let \(q_p\) be the residue characteristic of \(p\); it is prime. The field \(F_p\) is an algebra over the \(q_p\)-adic field \(\mathbb Q_{q_p}\), the structure map is continuous, and \(F_p\) is finite-dimensional over \(\mathbb Q_{q_p}\). There is an additive character \(\psi_p:E_p\to\mathbb C\) (that is, a homomorphism from the additive group of \(E_p\) to the multiplicative monoid of \(\mathbb C\)) such that for every \(y\in E_p\) there exists a rational number \(\alpha\) whose denominator is a power of \(q_p\), the \(q_p\)-adic norm of \(\operatorname{Tr}_{E_p/\mathbb Q_{q_p}}(y)-\alpha\) is at most \(1\), and \(\psi_p(y)=\exp(2\pi i\alpha)\). Finally, there is an optional splitting datum \(\mathrm{SplitAt}(F_p,E_p,J,q_p)\), which—when present—consists of an \(F_p\)-algebra isomorphism \(e:E_p\xrightarrow{\sim} F_p\times F_p\) intertwining \(J\) with the coordinate swap (\(e(J(x))=(b,a)\) whenever \(e(x)=(a,b)\)) together with an irreducible element \(q\in\mathcal O_{F_p}\) whose image in \(F_p\) equals \(q_p\).
 
-Its implicit instance parameters, in the order they occur, are: $F$ is a field; $F$ is a number field; $E$ is a field; $E$ is a number field; and $E$ is an $F$-algebra. The parameters other than these instance assumptions are explicit.
+<!-- lean: Formalism.MainNotions.S.Draft.SData -->
+**Definition 1 (S-datum).** Let \(R\) be a rank datum, let \(F\) and \(E\) be number fields, let \(E\) be an \(F\)-algebra, let \(\sigma:E\to E\) be an \(F\)-algebra endomorphism, let \(W\) and \(\Theta\) be arbitrary types, and let \(h:W\times\Theta\to\mathrm{HCParam}(R)\) assign an HC parameter to each pair \((w,\theta)\). Write \(x_{w,\theta,i}\) and \(y_{w,\theta,i}\) for the \(x\)- and \(y\)-coordinates of \(h(w,\theta)\). An S-datum over this data consists of the following:
 
-The fields of `SData`, in order, are the following.
+- For each natural number \(n\) and each Boolean string \(\varepsilon:\{0,\ldots,n-1\}\to\mathrm{Bool}\), a nonnegative real number \(c_{n,\varepsilon}\) with \(c_{n,\varepsilon}>0\).
 
-- `cdScale`: for every natural number $n$ and every function $\varepsilon:\mathrm{Fin}(n)\to\mathrm{Bool}$, a nonnegative real number $\mathrm{cdScale}(n,\varepsilon)$.
-- `cdScale_pos`: for every $n$ and $\varepsilon$, $\mathrm{cdScale}(n,\varepsilon)>0$ in the nonnegative reals.
-- `Del`: a rational number.
-- `Del_pos`: $0<\mathrm{Del}$.
-- `cloud_gap`: for every word $w$, every $\tau$, every natural $l$, and every proof $h:l+1<R.k-1$, the $l$-th entry of the $v$-family of $hc(w,\tau)$ minus the $(l+1)$-st entry equals $4\mathrm{Del}$. More explicitly,
-  
+- A positive rational number \(\Delta\).
 
-$$
-(hc(w,\tau)).v_l-(hc(w,\tau)).v_{l+1}=4\mathrm{Del},
-$$
+- For all \(w\in W\), \(\theta\in\Theta\), and natural numbers \(l\) with \(l+1<k-1\),
+\[
+y_{w,\theta,l}-y_{w,\theta,l+1}=4\Delta.
+\]
 
-  where $v_l$ is indexed in $\mathrm{Fin}(R.k-1)$ and $v_{l+1}$ is indexed using $h$. The proof that $l<R.k-1$ is supplied from $h$.
-- `letter`: a function $\mathrm{Word}\to(\mathrm{Fin}(R.k-2)\to\mathrm{Bool})$.
-- `letter_inj`: the function `letter` is injective: if two words give the same Boolean function on $\mathrm{Fin}(R.k-2)$, then the words are equal.
-- `u_letter`: for every word $w$, every $\tau$, every natural $l$, and every proof $h:l<R.k-2$, the $(l+1)$-st entry of the $u$-family of $hc(w,\tau)$ equals the $l$-th entry of its $v$-family, minus $1/2$, and then minus $\mathrm{Del}$ if the Boolean value `letter(w,l)` is true, otherwise minus $0$. That is,
-  
+- A Boolean-valued letter map \(\ell:W\to\{0,\ldots,k-3\}\to\mathrm{Bool}\), such that the induced map \(W\to\mathrm{Bool}^{k-2}\) is injective.
 
-$$
-(hc(w,\tau)).u_{l+1}
-  =
-  (hc(w,\tau)).v_l-\frac12-
-  \begin{cases}
-  \mathrm{Del}, & \text{if } \mathrm{letter}(w)(l)=\mathrm{true},\\
-  0, & \text{otherwise}.
-  \end{cases}
-$$
+- For all \(w\in W\), \(\theta\in\Theta\), and \(l<k-2\),
+\[
+x_{w,\theta,l+1}=y_{w,\theta,l}-\frac12-\Delta\cdot \mathbf 1_{\ell(w,l)},
+\]
+where \(\mathbf 1_{\ell(w,l)}\) is \(1\) when \(\ell(w,l)\) is true and \(0\) otherwise.
 
-  The indices $l+1$ in $\mathrm{Fin}(R.k)$, $l$ in $\mathrm{Fin}(R.k-1)$, and $l$ in $\mathrm{Fin}(R.k-2)$ are justified by $h$.
-- `HH`: a type.
-- `hhN`: an instance field giving $HH$ the structure of a normed additive commutative group.
-- `hhI`: an instance field giving $HH$ the structure of an inner product space over $\mathbb C$.
-- `hhF`: an instance field making $HH$ finite-dimensional over $\mathbb C$.
-- `Cu`: a type family assigning to each word $u$ a type $Cu(u)$.
-- `cuN`: for each $u$, an instance field giving $Cu(u)$ the structure of a normed additive commutative group.
-- `cuI`: for each $u$, an instance field giving $Cu(u)$ the structure of an inner product space over $\mathbb C$.
-- `cuF`: for each $u$, an instance field making $Cu(u)$ finite-dimensional over $\mathbb C$.
-- `Pu`: for each word $u$, a continuous $\mathbb C$-linear map $Cu(u)\to HH$.
-- `volN`: a function $\mathrm{Word}\to\mathbb R$.
-- `volH`: a function $\mathrm{Word}\to\mathbb R$.
-- `volN_pos`: for every word $u$, $0<\mathrm{volN}(u)$.
-- `volH_pos`: for every word $u$, $0<\mathrm{volH}(u)$.
-- `Term`: a type family assigning to each ordered pair of words $u,u'$ a type $\mathrm{Term}(u,u')$.
-- `aTerm`: for each $u,u'$ and each term $t:\mathrm{Term}(u,u')$, a continuous $\mathbb C$-linear map $Cu(u')\to Cu(u)$.
-- `isId`: for each term $t:\mathrm{Term}(u,u')$, with $u,u'$ implicit, a proposition.
-- `inS`: for each term $t:\mathrm{Term}(u,u')$, with $u,u'$ implicit, a proposition.
-- `relevant`: for each term $t:\mathrm{Term}(u,u')$, with $u,u'$ implicit, a proposition.
-- `FeqF`: for each term $t:\mathrm{Term}(u,u')$, with $u,u'$ implicit, a proposition.
-- `Gterm`: for each term $t:\mathrm{Term}(u,u')$, with $u,u'$ implicit, an element of $F$.
-- `atP`: for each height-one spectrum $p$ of the ring of integers of $F$, an element of `Formalism.MainNotions.S.Loc.LocAt F E sig p`. The parameter $p$ is explicit.
-- `PlF`: a type.
-- `BBne`: for each term $t:\mathrm{Term}(u,u')$, with $u,u'$ implicit, and each element of `PlF`, a proposition.
-- `generic`: for each term $t:\mathrm{Term}(u,u')$, with $u,u'$ implicit, a proposition.
-- `Pair`: a type family assigning to each ordered pair of words $u,u'$ a type $\mathrm{Pair}(u,u')$.
-- `pfst`: for each pair $P:\mathrm{Pair}(u,u')$, with $u,u'$ implicit, a term of type $\mathrm{Term}(u,u')$.
-- `psnd`: for each pair $P:\mathrm{Pair}(u,u')$, with $u,u'$ implicit, a term of type $\mathrm{Term}(u,u')$.
-- `s0`: for each pair $P:\mathrm{Pair}(u,u')$, with $u,u'$ implicit, a natural number.
-- `scalarPair`: for each pair $P:\mathrm{Pair}(u,u')$, with $u,u'$ implicit, a proposition.
-- `pval`: for each pair $P:\mathrm{Pair}(u,u')$, with $u,u'$ implicit, a complex number.
-- `ptOf`: for each term $t:\mathrm{Term}(u,u')$, with $u,u'$ implicit, a point of `Formalism.MainNotions.S.Point E (R.rS + 1)`.
-- `cTerm`: for each term $t:\mathrm{Term}(u,u')$, with $u,u'$ implicit, a complex number.
-- `massPair`: for each pair $P:\mathrm{Pair}(u,u')$, with $u,u'$ implicit, a real number.
-- `meanCount`: a function $\mathrm{Word}\to\mathrm{Word}\to \mathrm{Point}(E,R.rS+1)\to\mathbb R$.
+- A finite-dimensional complex inner product space \(\mathcal H\).
 
-After the structure declaration, the fields `hhN`, `hhI`, `hhF`, `cuN`, `cuI`, and `cuF` are registered as instances.
+- For each \(w\in W\), a finite-dimensional complex inner product space \(C_w\).
+
+- For each \(w\in W\), a bounded complex-linear map \(P_w:C_w\to\mathcal H\).
+
+- For each \(w\in W\), positive real numbers \(\nu_w\) and \(\eta_w\).
+
+- For each pair \(w,w'\in W\), a type \(\mathcal T_{w,w'}\) of terms.
+
+- For each term \(a\in\mathcal T_{w,w'}\), a bounded complex-linear map
+\[
+A_a:C_{w'}\to C_w.
+\]
+
+- For each term \(a\), four propositions \(\mathrm{isId}(a)\), \(\mathrm{inS}(a)\), \(\mathrm{relevant}(a)\), and \(\mathrm{FeqF}(a)\), and an element \(G_a\in F\).
+
+- For each height-one prime \(p\) of the ring of integers of \(F\), a local datum \(\mathcal L_p\) at \(p\), as described above.
+
+- A type \(X\).
+
+- For each term \(a\) and each \(x\in X\), a proposition \(\mathrm{BBne}(a,x)\); and for each term \(a\), a proposition \(\mathrm{generic}(a)\).
+
+- For each pair \(w,w'\in W\), a type \(\mathcal P_{w,w'}\) of pairs.
+
+- For each pair \(\pi\in\mathcal P_{w,w'}\), a first term \(a_1(\pi)\in\mathcal T_{w,w'}\), a second term \(a_2(\pi)\in\mathcal T_{w,w'}\), a natural number \(s_0(\pi)\), a proposition \(\mathrm{scalarPair}(\pi)\), a complex number \(\mathrm{pval}(\pi)\), and a real number \(\mathrm{mass}(\pi)\).
+
+- For each term \(a\), a point \(\mathrm{pt}(a)\) of weight \(r+1\) for \(E\), and a complex number \(\gamma(a)\).
+
+- A function
+\[
+\mathrm{meanCount}:W\times W\times \mathrm{Point}(E,r+1)\to\mathbb R,
+\]
+sending \((w,w',Q)\) to the real number \(\mathrm{meanCount}(w,w',Q)\).

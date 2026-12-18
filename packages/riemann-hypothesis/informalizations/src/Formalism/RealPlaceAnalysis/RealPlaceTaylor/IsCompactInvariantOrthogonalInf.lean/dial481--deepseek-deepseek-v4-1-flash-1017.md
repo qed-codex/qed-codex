@@ -1,618 +1,216 @@
 ---
 module: "src/Formalism/RealPlaceAnalysis/RealPlaceTaylor/IsCompactInvariantOrthogonalInf.lean"
-declarations: ["Formalism.REAL.mem_compactSpan_self", "Formalism.REAL.compactSpan_le_of_mem", "Formalism.REAL.compactSpan_isCompactInvariant", "Formalism.REAL.kWtBound_of", "Formalism.REAL.kDecomp_of", "Formalism.REAL.compactSpan_le_isotypicPart", "Formalism.REAL.isotypicPart_le", "Formalism.REAL.kIsoSplit_of", "Formalism.REAL.abs_compactHalfSum_le", "Formalism.REAL.compactCasimirValue_le", "Formalism.REAL.kCasBound_of"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "ecc3f4b4f9e9f63c94b6e3cc95e8c3c910c0a134a0c5507c9be19c58dbc01299", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 14, "undecided": 1, "verified": 11, "wrong": 2}
 ---
 
-# Setting
+# Mathematical Exposition
 
-All declarations are in the namespace `Formalism.REAL`. The module is a noncomputable section and opens scoped notation for inner product spaces and finite sets. There are no global variables or global hypotheses: each theorem introduces its own variables.
+This module develops the highest-weight and Casimir-operator machinery for a finite family of complex linear endomorphisms \(F_{ab}\) indexed by an ordered finite set and preserving two blocks determined by a label function \(\epsilon\). The main results are: finite-dimensional stable submodules decompose orthogonally into cyclic spans of highest-weight vectors; the isotypic parts attached to a set of weights and its complement split a finite-dimensional stable submodule orthogonally; and the Casimir operator is scalar on highest-weight cyclic spans, yielding a weight bound and a uniform norm bound for its expectation. The central idea is to use highest-weight vectors, their cyclic spans under the block-preserving operators, and stability of orthogonal complements under the block-adjointness condition to run a finite-dimensional induction.
 
-Throughout, $n$ is a natural number, $\varepsilon : \mathrm{Fin}(n)\to \mathrm{Bool}$, and $F$ is a family $F_{ab}$ of complex linear endomorphisms of $V$. In the algebraic statements, $V$ is an arbitrary-universe type with an additive commutative group structure and a complex module structure. In the analytic statements, $V$ is an arbitrary-universe type with a normed additive commutative group structure and a complex inner-product-space structure, except that D7 quantifies over $V:\mathrm{Type}$ (universe $0$). The propositions `Formalism.REAL.KWtBound`, `Formalism.REAL.KCasBound`, `Formalism.REAL.KHiExist`, `Formalism.REAL.KOrth`, `Formalism.REAL.KDecomp`, `Formalism.REAL.KIsoSplit`, and `Formalism.REAL.KCasSpan` also quantify over $V:\mathrm{Type}$ in their reference definitions. Notation used below includes $\langle x,y\rangle_{\mathbb C}$ for the complex inner product, $\|x\|$ for the norm, $K^\perp$ for orthogonal complement, $\sqcap,\sqcup$ for infimum/supremum of submodules, $\bigsqcup_i$ for suprema, and $T^c$ for set complement.
+**Setting and notation.** Let \(I_n\) be the ordered set with \(n\) elements, and let \(\epsilon:I_n\to\{0,1\}\) assign a block label to each index. Write \(\epsilon_a=\epsilon(a)\). Let \(V\) be a complex vector space; when an inner product or norm appears, \(V\) is a complex inner product space. For each \(a,b\in I_n\), let \(F_{ab}:V\to V\) be complex linear. We write \(F_{ab}F_{cd}=F_{ab}\circ F_{cd}\), meaning apply \(F_{cd}\) first and then \(F_{ab}\).
 
-The module introduces no new definitions; all listed declarations are theorems.
+The block commutation relation is: for all \(a,b,c,d\in I_n\), if \(\epsilon_a=\epsilon_b\) and \(\epsilon_c=\epsilon_d\), then
+\[
+F_{ab}F_{cd}-F_{cd}F_{ab}=\delta_{bc}F_{ad}-\delta_{da}F_{cb},
+\]
+where \(\delta\) is the Kronecker delta. The block-adjointness condition is: for all \(a,b\in I_n\) with \(\epsilon_a=\epsilon_b\), and all \(x,y\in V\),
+\[
+\langle F_{ab}x,y\rangle=\langle x,F_{ba}y\rangle.
+\]
+A complex submodule \(S\le V\) is stable if \(F_{ab}S\subseteq S\) whenever \(\epsilon_a=\epsilon_b\). For \(K\le V\), \(K^\perp\) denotes its orthogonal complement.
 
----
+A vector \(w\in V\) has weight \(\mu:I_n\to\mathbb R\) if \(F_{aa}w=\mu_a w\) for every \(a\), where \(\mu_a\) is viewed as a real scalar. It is a highest-weight vector of weight \(\mu\) if it has weight \(\mu\) and \(F_{ab}w=0\) whenever \(a<b\) and \(\epsilon_a=\epsilon_b\). For \(x\in V\), let \(Z_x\) be the smallest stable submodule containing \(x\), i.e. the intersection of all stable submodules containing \(x\). The Casimir operator is
+\[
+\mathcal C=\sum_{\substack{a,b\in I_n\\ \epsilon_a=\epsilon_b}} F_{ab}\circ F_{ba},
+\]
+where each summand applies \(F_{ba}\) first and then \(F_{ab}\).
 
-## D1. `Formalism.REAL.mem_compactSpan_self`
+Define \(\rho:I_n\to\mathbb R\) by
+\[
+\rho_a=\frac12\Bigl(\#\{b\in I_n:a<b,\ \epsilon_b=\epsilon_a\}
+-\#\{b\in I_n:b<a,\ \epsilon_b=\epsilon_a\}\Bigr).
+\]
+For \(u:I_n\to\mathbb R\), put \(q(u)=\sum_a u_a^2\), and for a weight \(\mu\) put
+\[
+\kappa(\mu)=q(\mu+\rho)-q(\rho).
+\]
 
-Let $V$ be an additive commutative group and a complex module. Let $n$, $\varepsilon$, $F$, and $x\in V$. Then
+We record the following global properties used below. The Casimir-span property \(P_{\mathrm{Cas}}\) says that whenever the block commutation relation holds, \(x\) is highest weight \(\mu\), and \(y\in Z_x\), then \(\mathcal C y=\kappa(\mu)y\). The weight-bound property \(P_{\mathrm{Wt}}\) says that under block commutation and block-adjointness, if \(x\) is highest weight \(\mu\), \(y\in Z_x\) is nonzero, and \(y\) has weight \(\nu\), then \(q(\nu)\le\kappa(\mu)\). The highest-weight existence property \(P_{\mathrm{Hi}}\) says that under block commutation and block-adjointness, every nonzero finite-dimensional stable submodule contains a nonzero highest-weight vector. The orthogonality property \(P_{\mathrm{Orth}}\) says that under block commutation and block-adjointness, cyclic spans of highest-weight vectors with distinct weights are orthogonal. The decomposition property \(P_{\mathrm{Dec}}\) says that under block commutation and block-adjointness, every finite-dimensional stable submodule is the join of finitely many pairwise orthogonal cyclic spans of nonzero highest-weight vectors. For a set \(T\subseteq\mathbb R^{I_n}\) of weights, the isotypic part \(\mathcal I_T(S)\) is the join of all \(Z_y\) with \(y\in S\) highest weight and with some weight in \(T\). The isotypic-splitting property \(P_{\mathrm{Iso}}\) says that, under block commutation and block-adjointness, for every finite-dimensional stable \(S\) and every \(T\), the submodules \(\mathcal I_T(S)\) and \(\mathcal I_{T^c}(S)\) are orthogonal and their join is \(S\). Finally, the Casimir-bound property \(P_{\mathrm{CasB}}\) says that under block commutation and block-adjointness, for every finite-dimensional stable \(S\) and every \(R\ge0\), if every nonzero weight vector \(y\in S\) with weight \(\mu\) satisfies \(|\mu_a|\le R\) for all \(a\), then for every \(y\in S\),
+\[
+\operatorname{Re}\langle y,\mathcal C y\rangle\le n(R+n)^2\lVert y\rVert^2,
+\]
+where \(n\) is viewed as a real number.
 
-$$
-x\in \operatorname{kSpan}\,\varepsilon\,F\,x .
-$$
+<!-- lean: Formalism.REAL.mem_compactSpan_self -->
+**Lemma 1 (Every vector lies in its cyclic span).** Let \(V\) be a complex vector space, and let \(n,\epsilon,F\) be as above. For every \(x\in V\), one has \(x\in Z_x\).
 
-Proof: By definition, $\operatorname{kSpan}\,\varepsilon\,F\,x$ is the infimum of all complex submodules $S\le V$ such that $x\in S$ and $S$ is stable under $\varepsilon,F$. Membership in this infimum means membership in every such $S$. For any such $S$, the required condition is exactly the first part of its defining property, namely $x\in S$.
+**Proof.** By definition, \(Z_x\) is the intersection of all stable submodules containing \(x\). Each such submodule contains \(x\), so \(x\) belongs to their intersection. \(\square\)
 
----
+<!-- lean: Formalism.REAL.compactSpan_le_of_mem -->
+**Lemma 2 (Minimality of the cyclic span).** If \(S\le V\) is stable and \(x\in S\), then \(Z_x\le S\).
 
-## D2. `Formalism.REAL.compactSpan_le_of_mem`
+**Proof.** The stable submodule \(S\) is one of the submodules whose intersection defines \(Z_x\). Hence the intersection is contained in \(S\). \(\square\)
 
-Let $V$ be an additive commutative group and a complex module. Let $n$, $\varepsilon$, $F$, $x\in V$, and let $S\le V$ be a complex submodule. Assume
+<!-- lean: Formalism.REAL.compactSpan_isCompactInvariant -->
+**Lemma 3 (The cyclic span is stable).** For every \(x\in V\), the submodule \(Z_x\) is stable.
 
-$$
-x\in S
-\qquad\text{and}\qquad
-\operatorname{KStable}\,\varepsilon\,F\,S .
-$$
+**Proof.** Let \(y\in Z_x\) and let \(\epsilon_a=\epsilon_b\). For every stable submodule \(S\) containing \(x\), we have \(y\in S\), hence \(F_{ab}y\in S\) by stability of \(S\). Therefore \(F_{ab}y\) lies in every stable submodule containing \(x\), so \(F_{ab}y\in Z_x\). \(\square\)
 
-Then
-
-$$
-\operatorname{kSpan}\,\varepsilon\,F\,x \le S .
-$$
-
-Proof: The submodule $S$ satisfies the two defining conditions used in the infimum defining $\operatorname{kSpan}\,\varepsilon\,F\,x$. Therefore the infimum of all such submodules is contained in $S$.
-
----
-
-## D3. `Formalism.REAL.compactSpan_isCompactInvariant`
-
-Let $V$ be an additive commutative group and a complex module. Let $n$, $\varepsilon$, $F$, and $x\in V$. Then
-
-$$
-\operatorname{KStable}\,\varepsilon\,F\,\bigl(\operatorname{kSpan}\,\varepsilon\,F\,x\bigr).
-$$
-
-Proof: Let $a,b$ satisfy $\varepsilon(a)=\varepsilon(b)$, and let $y\in \operatorname{kSpan}\,\varepsilon\,F\,x$. One must show $F_{ab}y\in \operatorname{kSpan}\,\varepsilon\,F\,x$. By definition of the infimum, it suffices to show $F_{ab}y\in S$ for every complex submodule $S$ with $x\in S$ and $\operatorname{KStable}\,\varepsilon\,F\,S$. Since $y\in \operatorname{kSpan}\,\varepsilon\,F\,x$, the membership $y\in S$ holds for every such $S$. The stability of $S$, together with $\varepsilon(a)=\varepsilon(b)$, gives $F_{ab}y\in S$. Hence $F_{ab}y$ lies in every defining $S$, so it lies in the compact span.
-
----
-
-## D4. `Formalism.REAL.inner_compactCasimir_self`
-
-Let $V$ be a normed additive commutative group and a complex inner-product space. Let $n$, $\varepsilon$, $F$, assume
-
-$$
-\operatorname{KUnit}\,\varepsilon\,F,
-$$
-
-and let $y\in V$. Then
-
-$$
-\langle y,\operatorname{CasK}\,\varepsilon\,F\,y\rangle_{\mathbb C}
+<!-- lean: Formalism.REAL.inner_compactCasimir_self -->
+**Lemma 4 (Casimir expectation as a sum of squared norms).** Let \(V\) be a complex inner product space, and assume the block-adjointness condition. For every \(y\in V\),
+\[
+\langle y,\mathcal C y\rangle
 =
-\left(
-\sum_{a\in \mathrm{Fin}(n)}
-\sum_{b\in \mathrm{Fin}(n)}
-\begin{cases}
-\|F_{ba}y\|^2, & \varepsilon(a)=\varepsilon(b),\\
-0, & \varepsilon(a)\ne \varepsilon(b)
-\end{cases}
-\right)_{\mathbb C}.
-$$
+\Bigl(\sum_{\substack{a,b\in I_n\\ \epsilon_a=\epsilon_b}}
+\lVert F_{ba}y\rVert^2\Bigr),
+\]
+where the real number on the right is viewed as a complex number.
 
-Here the right-hand side is a real sum, cast into $\mathbb C$.
-
-Proof: Expand $\operatorname{CasK}$. For each pair $(a,b)$, if $\varepsilon(a)\ne \varepsilon(b)$, the corresponding summand is zero. If $\varepsilon(a)=\varepsilon(b)$, the unitarity assumption `KUnit` applied to the indices $b,a$, using the symmetry of equality, gives
-
-$$
-\langle y, F_{ab}(F_{ba}y)\rangle_{\mathbb C}
+**Proof.** Expand \(\mathcal C\) and use additivity of the inner product. For a pair with \(\epsilon_a=\epsilon_b\), the block-adjointness condition applied with indices \(b,a\) gives
+\[
+\langle y,F_{ab}(F_{ba}y)\rangle
 =
-\langle F_{ba}y, F_{ba}y\rangle_{\mathbb C}.
-$$
-
-The latter equals $\|F_{ba}y\|^2$ as a complex number. Summing over $a,b$ gives the stated identity.
-
----
-
-## D5. `Formalism.REAL.kWtBound_of`
-
-Assume `Formalism.REAL.KCasSpan`. Then `Formalism.REAL.KWtBound` holds.
-
-Explicitly, let $V:\mathrm{Type}$ be a normed additive commutative group and a complex inner-product space. Let $n$, $\varepsilon$, $F$, $\mu,\nu:\mathrm{Fin}(n)\to\mathbb R$, and $x,y\in V$. Assume
-
-$$
-\operatorname{KRel}\,\varepsilon\,F,\qquad
-\operatorname{KUnit}\,\varepsilon\,F,\qquad
-\operatorname{KHighest}\,\varepsilon\,F\,\mu\,x,
-$$
-
-$$
-y\in \operatorname{kSpan}\,\varepsilon\,F\,x,\qquad
-y\ne 0,\qquad
-\operatorname{IsWeight}\,F\,\nu\,y.
-$$
-
-Then
-
-$$
-\operatorname{nsq}(\nu)\le \operatorname{ckv}\,\varepsilon\,\mu .
-$$
-
-Proof: Use the assumed `KCasSpan` with $y\in \operatorname{kSpan}\,\varepsilon\,F\,x$ and `KHighest` to obtain
-
-$$
-\operatorname{CasK}\,\varepsilon\,F\,y
+\langle F_{ba}y,F_{ba}y\rangle
 =
-(\operatorname{ckv}\,\varepsilon\,\mu)_{\mathbb C}\cdot y.
-$$
+\lVert F_{ba}y\rVert^2.
+\]
+Pairs with \(\epsilon_a\ne\epsilon_b\) contribute zero by the definition of \(\mathcal C\). \(\square\)
 
-Then use D4, `Formalism.REAL.inner_compactCasimir_self`, to compute
+<!-- lean: Formalism.REAL.kWtBound_of -->
+**Theorem 5 (The Casimir-span hypothesis implies the weight bound).** If \(P_{\mathrm{Cas}}\) holds, then \(P_{\mathrm{Wt}}\) holds.
 
-$$
-\langle y,\operatorname{CasK}\,\varepsilon\,F\,y\rangle_{\mathbb C}
-$$
-
-as the complex cast of
-
-$$
-\sum_{a,b}\begin{cases}
-\|F_{ba}y\|^2,&\varepsilon(a)=\varepsilon(b),\\
-0,&\varepsilon(a)\ne\varepsilon(b).
-\end{cases}
-$$
-
-Combining these gives the real identity
-
-$$
-\operatorname{ckv}\,\varepsilon\,\mu\,\|y\|^2
+**Proof.** Assume the block commutation relation and block-adjointness, let \(x\) be highest weight \(\mu\), let \(0\ne y\in Z_x\) have weight \(\nu\). By \(P_{\mathrm{Cas}}\), using the block commutation relation and the highest-weight hypothesis, \(\mathcal C y=\kappa(\mu)y\). Lemma 4, which uses block-adjointness, gives
+\[
+\kappa(\mu)\lVert y\rVert^2
 =
-\sum_{a,b}\begin{cases}
-\|F_{ba}y\|^2,&\varepsilon(a)=\varepsilon(b),\\
-0,&\varepsilon(a)\ne\varepsilon(b).
-\end{cases}
-$$
-
-On the other hand, since $y$ is a weight vector of weight $\nu$, for each $a$,
-
-$$
-F_{aa}y=(\nu(a))_{\mathbb C}\cdot y,
-$$
-
-so
-
-$$
-\|F_{aa}y\|^2=(\nu(a))^2\|y\|^2.
-$$
-
-Each diagonal term is one summand in the nonnegative double sum, hence
-
-$$
-\operatorname{nsq}(\nu)\|y\|^2
+\sum_{\substack{a,b\in I_n\\ \epsilon_a=\epsilon_b}}
+\lVert F_{ba}y\rVert^2.
+\]
+Since \(y\) has weight \(\nu\), \(F_{aa}y=\nu_a y\), so
+\[
+q(\nu)\lVert y\rVert^2
+=
+\sum_a \lVert F_{aa}y\rVert^2
 \le
-\sum_{a,b}\begin{cases}
-\|F_{ba}y\|^2,&\varepsilon(a)=\varepsilon(b),\\
-0,&\varepsilon(a)\ne\varepsilon(b).
-\end{cases}
-$$
-
-Thus $\operatorname{nsq}(\nu)\|y\|^2\le \operatorname{ckv}\,\varepsilon\,\mu\,\|y\|^2$. Since $y\ne 0$, $\|y\|^2>0$, and the desired inequality follows by division.
-
----
-
-## D6. `Formalism.REAL.isCompactInvariant_orthogonal_inf`
-
-Let $V$ be a normed additive commutative group and a complex inner-product space. Let $n$, $\varepsilon$, $F$, assume
-
-$$
-\operatorname{KUnit}\,\varepsilon\,F,
-$$
-
-and let $K,S\le V$ be complex submodules. Assume
-
-$$
-\operatorname{KStable}\,\varepsilon\,F\,K
-\qquad\text{and}\qquad
-\operatorname{KStable}\,\varepsilon\,F\,S.
-$$
-
-Then
-
-$$
-\operatorname{KStable}\,\varepsilon\,F\,(K^\perp \sqcap S).
-$$
-
-Proof: Let $a,b$ satisfy $\varepsilon(a)=\varepsilon(b)$, and let $y\in K^\perp\sqcap S$. One must show $F_{ab}y\in K^\perp\sqcap S$. The component $F_{ab}y\in S$ follows immediately from stability of $S$. For the orthogonal component, take $z\in K$. Using `KUnit` with indices $a,b$ and the equality $\varepsilon(a)=\varepsilon(b)$, we have
-
-$$
-\langle F_{ab}y,z\rangle_{\mathbb C}
+\sum_{\substack{a,b\in I_n\\ \epsilon_a=\epsilon_b}}
+\lVert F_{ba}y\rVert^2
 =
-\langle y,F_{ba}z\rangle_{\mathbb C}.
-$$
+\kappa(\mu)\lVert y\rVert^2.
+\]
+Because \(y\ne0\), \(\lVert y\rVert^2>0\), so \(q(\nu)\le\kappa(\mu)\). \(\square\)
 
-Stability of $K$ gives $F_{ba}z\in K$. Since $y\in K^\perp$, the inner product with $F_{ba}z$ is zero. Hence $\langle F_{ab}y,z\rangle_{\mathbb C}=0$ for every $z\in K$, so $F_{ab}y\in K^\perp$. Therefore $F_{ab}y\in K^\perp\sqcap S$.
+<!-- lean: Formalism.REAL.isCompactInvariant_orthogonal_inf -->
+**Lemma 6 (Stability of the orthogonal intersection).** Assume the block-adjointness condition. If \(K\) and \(S\) are stable submodules, then \(K^\perp\cap S\) is stable.
 
----
+**Proof.** Let \(y\in K^\perp\cap S\) and let \(\epsilon_a=\epsilon_b\). Since \(S\) is stable, \(F_{ab}y\in S\). To see that \(F_{ab}y\in K^\perp\), take \(z\in K\). By block-adjointness,
+\[
+\langle z,F_{ab}y\rangle=\langle F_{ba}z,y\rangle.
+\]
+Since \(K\) is stable and \(\epsilon_b=\epsilon_a\), we have \(F_{ba}z\in K\). Because \(y\in K^\perp\), the last inner product is zero. Thus \(F_{ab}y\in K^\perp\), and so \(F_{ab}y\in K^\perp\cap S\). \(\square\)
 
-## D7. `Formalism.REAL.compactDecomposition_of_finrank`
+<!-- lean: Formalism.REAL.compactDecomposition_of_finrank -->
+**Theorem 7 (Finite-dimensional highest-weight decomposition).** Assume \(P_{\mathrm{Hi}}\). Let \(V\) be a complex inner product space, and assume the block commutation relation and block-adjointness. Let \(d\) be a natural number and let \(S\le V\) be a stable submodule with \(\dim_{\mathbb C}S=d\) and finite complex dimension. Then there exist a natural number \(m\), nonzero vectors \(x_i\in S\), and weights \(\mu_i\), such that each \(x_i\) is highest weight \(\mu_i\), the cyclic spans \(Z_{x_i}\) are pairwise orthogonal, and
+\[
+\bigvee_{i} Z_{x_i}=S.
+\]
 
-Assume `Formalism.REAL.KHiExist`. Let $V:\mathrm{Type}$ be a normed additive commutative group and a complex inner-product space. Let $n$, $\varepsilon$, $F$, and assume
+**Proof.** Induct on \(d\). If \(S=0\), take \(m=0\); the empty join is \(0\). If \(S\ne0\), \(P_{\mathrm{Hi}}\), which uses the block commutation relation and block-adjointness, gives a nonzero highest-weight vector \(x\in S\) with weight \(\mu\). Let \(Z=Z_x\). Lemma 2 gives \(Z\le S\), so \(Z\) is finite-dimensional because \(S\) is. Lemma 3 says \(Z\) is stable, and Lemma 6, using block-adjointness, says \(Z^\perp\cap S\) is stable. This intersection is strictly smaller than \(S\): if \(Z^\perp\cap S=S\), then \(x\in Z^\perp\), and since \(x\in Z\) and \(x\ne0\), positive-definiteness of the inner product gives a contradiction. Hence \(\dim_{\mathbb C}(Z^\perp\cap S)<d\). By induction, \(Z^\perp\cap S\) is the join of finitely many pairwise orthogonal cyclic spans of nonzero highest-weight vectors. Adding \(x\) to this family gives the desired family. The standard orthogonal projection onto the finite-dimensional subspace \(Z\) gives \(S=Z+(Z^\perp\cap S)\), which yields the required join equality. \(\square\)
 
-$$
-\operatorname{KRel}\,\varepsilon\,F,
+<!-- lean: Formalism.REAL.kDecomp_of -->
+**Theorem 8 (Decomposition from highest-weight existence and orthogonality).** If \(P_{\mathrm{Hi}}\) and \(P_{\mathrm{Orth}}\) hold, then \(P_{\mathrm{Dec}}\) holds.
+
+**Proof.** Let \(S\) be a finite-dimensional stable submodule under the block commutation and block-adjointness hypotheses. Apply Theorem 7 with \(d=\dim_{\mathbb C}S\). The resulting finite family of highest-weight vectors has pairwise orthogonal cyclic spans whose join is \(S\), which is precisely the conclusion of \(P_{\mathrm{Dec}}\). \(\square\)
+
+<!-- lean: Formalism.REAL.compactSpan_le_isotypicPart -->
+**Lemma 9 (A highest-weight cyclic span lies in its isotypic part).** Let \(V\) be a complex vector space, let \(T\subseteq\mathbb R^{I_n}\) be a set of weights, and let \(S\le V\). If \(y\in S\), \(\mu\in T\), and \(y\) is highest weight \(\mu\), then \(Z_y\le\mathcal I_T(S)\).
+
+**Proof.** By definition, \(\mathcal I_T(S)\) is the join of the cyclic spans \(Z_z\) over all highest-weight vectors \(z\in S\) whose weight lies in \(T\). The vector \(y\) is one such vector, so \(Z_y\) is one of the submodules in the join. \(\square\)
+
+<!-- lean: Formalism.REAL.isotypicPart_le -->
+**Lemma 10 (The isotypic part lies in the ambient stable submodule).** If \(S\le V\) is stable, then \(\mathcal I_T(S)\le S\).
+
+**Proof.** Every generator \(y\) used in the definition of \(\mathcal I_T(S)\) lies in \(S\). By Lemma 2, \(Z_y\le S\). Therefore the join of all such cyclic spans is contained in \(S\). \(\square\)
+
+<!-- lean: Formalism.REAL.kIsoSplit_of -->
+**Theorem 11 (Isotypic splitting).** If \(P_{\mathrm{Dec}}\) and \(P_{\mathrm{Orth}}\) hold, then \(P_{\mathrm{Iso}}\) holds.
+
+**Proof.** Let \(S\) be finite-dimensional and stable, and let \(T\) be a set of weights. To prove orthogonality of \(\mathcal I_T(S)\) and \(\mathcal I_{T^c}(S)\), it suffices to check generators: take \(y\in S\) highest weight \(\mu\in T\) and \(z\in S\) highest weight \(\nu\in T^c\). Then \(\mu\ne\nu\), so \(P_{\mathrm{Orth}}\), which uses block commutation and block-adjointness, implies that every vector in \(Z_y\) is orthogonal to every vector in \(Z_z\). Passing to joins gives \(\mathcal I_T(S)\perp\mathcal I_{T^c}(S)\).
+
+For the join equality, use \(P_{\mathrm{Dec}}\) to write
+\[
+S=\bigvee_i Z_{x_i},
+\]
+where each \(x_i\in S\) is a nonzero highest-weight vector with weight \(\mu_i\). If \(\mu_i\in T\), Lemma 9 gives \(Z_{x_i}\le\mathcal I_T(S)\); otherwise \(Z_{x_i}\le\mathcal I_{T^c}(S)\). Hence \(S\le \mathcal I_T(S)\vee\mathcal I_{T^c}(S)\). The reverse inclusion follows from Lemma 10 and stability of \(S\). \(\square\)
+
+<!-- lean: Formalism.REAL.abs_compactHalfSum_le -->
+**Lemma 12 (Bound for the half-sum of root counts).** For every \(n\), every \(\epsilon:I_n\to\{0,1\}\), and every \(a\in I_n\),
+\[
+|\rho_a|\le n,
+\]
+where \(n\) is viewed as a real number.
+
+**Proof.** Let
+\[
+A=\#\{b\in I_n:a<b,\ \epsilon_b=\epsilon_a\},\qquad
+B=\#\{b\in I_n:b<a,\ \epsilon_b=\epsilon_a\}.
+\]
+Both \(A\) and \(B\) lie between \(0\) and \(n\). Hence \(|A-B|\le n\), and therefore
+\[
+|\rho_a|=\frac12|A-B|\le \frac n2\le n.
+\]
+\(\square\)
+
+<!-- lean: Formalism.REAL.compactCasimirValue_le -->
+**Lemma 13 (Bound for the Casimir eigenvalue).** For every \(n\), \(\epsilon\), weight \(\mu:I_n\to\mathbb R\), and real \(R\), if \(|\mu_a|\le R\) for all \(a\), then
+\[
+\kappa(\mu)\le n(R+n)^2.
+\]
+
+**Proof.** Since
+\[
+\kappa(\mu)=q(\mu+\rho)-q(\rho)\le q(\mu+\rho),
+\]
+it suffices to bound \(q(\mu+\rho)\). For each \(a\), Lemma 12 gives \(|\rho_a|\le n\), so
+\[
+|\mu_a+\rho_a|\le |\mu_a|+|\rho_a|\le R+n.
+\]
+Thus \((\mu_a+\rho_a)^2\le (R+n)^2\) for each \(a\), and summing over the \(n\) indices gives
+\[
+q(\mu+\rho)\le n(R+n)^2.
+\]
+\(\square\)
+
+<!-- lean: Formalism.REAL.kCasBound_of -->
+**Theorem 14 (Uniform Casimir bound on a stable finite-dimensional submodule).** If \(P_{\mathrm{Dec}}\), \(P_{\mathrm{Cas}}\), and \(P_{\mathrm{Orth}}\) hold, then \(P_{\mathrm{CasB}}\) holds.
+
+**Proof.** Let \(S\) be finite-dimensional and stable, let \(R\ge0\), and assume every nonzero weight vector \(y\in S\) with weight \(\mu\) satisfies \(|\mu_a|\le R\) for all \(a\). Take \(y\in S\). By \(P_{\mathrm{Dec}}\), using block commutation and block-adjointness, there are nonzero highest-weight vectors \(x_i\in S\) with weights \(\mu_i\) such that the cyclic spans \(Z_{x_i}\) are pairwise orthogonal and \(S=\bigvee_i Z_{x_i}\). Since the family is finite, write \(y=\sum_i v_i\) with \(v_i\in Z_{x_i}\). By \(P_{\mathrm{Cas}}\), \(\mathcal C v_i=\kappa(\mu_i)v_i\) for each \(i\), so
+\[
+\mathcal C y=\sum_i \kappa(\mu_i)v_i.
+\]
+Orthogonality of the \(Z_{x_i}\) gives
+\[
+\lVert y\rVert^2=\sum_i \lVert v_i\rVert^2,
 \qquad
-\operatorname{KUnit}\,\varepsilon\,F.
-$$
-
-Then for every $d:\mathbb N$ and every complex submodule $S\le V$, if
-
-$$
-\operatorname{finrank}_{\mathbb C}(S)=d,
-\qquad
-\operatorname{FiniteDimensional}_{\mathbb C}(S),
-\qquad
-\operatorname{KStable}\,\varepsilon\,F\,S,
-$$
-
-then there exist $m:\mathbb N$, $x:\mathrm{Fin}(m)\to V$, and $\mu:\mathrm{Fin}(m)\to \mathrm{Fin}(n)\to\mathbb R$ such that:
-
-1. For every $i\in\mathrm{Fin}(m)$,
-   
-
-$$
-x_i\in S,\qquad x_i\ne 0,\qquad
-   \operatorname{KHighest}\,\varepsilon\,F\,(\mu_i)\,x_i.
-$$
-
-2. For every $i\ne i'$, every $y\in \operatorname{kSpan}\,\varepsilon\,F\,x_i$, and every $z\in \operatorname{kSpan}\,\varepsilon\,F\,x_{i'}$,
-   
-
-$$
-\langle y,z\rangle_{\mathbb C}=0.
-$$
-
-3. The span equality
-   
-
-$$
-\bigsqcup_{i\in\mathrm{Fin}(m)}
-   \operatorname{kSpan}\,\varepsilon\,F\,x_i
-   =
-   S
-$$
-
-   holds.
-
-Proof: Strong induction on $d$. If $S=0$, take $m=0$; the empty supremum is $0=S$. Otherwise use `KHiExist` to find a nonzero $x\in S$ with some highest weight $\mu$. Let
-
-$$
-K=\operatorname{kSpan}\,\varepsilon\,F\,x.
-$$
-
-By D2, $K\le S$. The submodule $K$ is finite-dimensional because it is contained in the finite-dimensional $S$. Consider
-
-$$
-W=K^\perp\sqcap S.
-$$
-
-By D3, $K$ is stable; by D6, $W$ is stable. Also $W<S$: if $W=S$, then $x\in W$ and $x\in K$, so $x$ would be orthogonal to itself, contradicting $x\ne 0$. Hence $\operatorname{finrank}_{\mathbb C}(W)<d$. Apply the induction hypothesis to $W$, obtaining a family $x_j$ and weights $\mu_j$ satisfying the three properties inside $W$. Then append $x$ to this family and prepend $\mu$ to the weights. The nonzero/highest-weight conditions follow from the choice of $x$ and the induction hypothesis. Orthogonality follows because all old $x_j$ lie in $W=K^\perp\sqcap S$, hence their compact spans are orthogonal to $K$, while the old spans are pairwise orthogonal by induction. Finally, the induction hypothesis gives that the supremum of the old compact spans is $W$. Since $K\le S$, the orthogonal projection identity
-
-$$
-S=K\sqcup (K^\perp\sqcap S)
-$$
-
-holds, so the new supremum is $K\sqcup W=S$. This proves the decomposition.
-
----
-
-## D8. `Formalism.REAL.kDecomp_of`
-
-Assume `Formalism.REAL.KHiExist` and `Formalism.REAL.KOrth`. Then `Formalism.REAL.KDecomp` holds.
-
-Explicitly, for every $V:\mathrm{Type}$ with a normed additive commutative group and complex inner-product-space structure, every $n$, $\varepsilon$, $F$, and every complex submodule $S\le V$, if
-
-$$
-\operatorname{FiniteDimensional}_{\mathbb C}(S),
-\qquad
-\operatorname{KRel}\,\varepsilon\,F,
-\qquad
-\operatorname{KUnit}\,\varepsilon\,F,
-\qquad
-\operatorname{KStable}\,\varepsilon\,F\,S,
-$$
-
-then there exist $m:\mathbb N$, $x:\mathrm{Fin}(m)\to V$, and $\mu:\mathrm{Fin}(m)\to \mathrm{Fin}(n)\to\mathbb R$ satisfying exactly the three conditions stated in D7, with the final span equality
-
-$$
-\bigsqcup_i \operatorname{kSpan}\,\varepsilon\,F\,x_i = S.
-$$
-
-Proof: Apply D7, `Formalism.REAL.compactDecomposition_of_finrank`, with $d=\operatorname{finrank}_{\mathbb C}(S)$. The equality $\operatorname{finrank}_{\mathbb C}(S)=d$ is definitional for this choice, and the other hypotheses are exactly those given. The hypothesis `KOrth` is not used in the proof.
-
----
-
-## D9. `Formalism.REAL.compactSpan_le_isotypicPart`
-
-Let $V$ be an additive commutative group and a complex module. Let $n$, $\varepsilon$, $F$, let $T\subseteq \mathrm{Fin}(n)\to\mathbb R$, let $S\le V$ be a complex submodule, let $y\in V$, and let $\mu:\mathrm{Fin}(n)\to\mathbb R$. Assume
-
-$$
-y\in S,\qquad
-\mu\in T,\qquad
-\operatorname{KHighest}\,\varepsilon\,F\,\mu\,y.
-$$
-
-Then
-
-$$
-\operatorname{kSpan}\,\varepsilon\,F\,y
-\le
-\operatorname{isoPart}\,\varepsilon\,F\,T\,S.
-$$
-
-Proof: By definition, $\operatorname{isoPart}\,\varepsilon\,F\,T\,S$ is the supremum of all $\operatorname{kSpan}\,\varepsilon\,F\,z$ where $z\in S$ and there exists a weight $\nu\in T$ for which $\operatorname{KHighest}\,\varepsilon\,F\,\nu\,z$. The pair consisting of $y$ and the weight $\mu$, together with the three assumptions, is exactly such a witness. Hence the compact span of $y$ is one of the submodules in the supremum, so it is contained in the supremum.
-
----
-
-## D10. `Formalism.REAL.isotypicPart_le`
-
-Let $V$ be an additive commutative group and a complex module. Let $n$, $\varepsilon$, $F$, $T\subseteq \mathrm{Fin}(n)\to\mathbb R$, and $S\le V$. Assume
-
-$$
-\operatorname{KStable}\,\varepsilon\,F\,S.
-$$
-
-Then
-
-$$
-\operatorname{isoPart}\,\varepsilon\,F\,T\,S \le S.
-$$
-
-Proof: The isotypic part is a supremum of compact spans $\operatorname{kSpan}\,\varepsilon\,F\,y$ for generators $y\in S$. For each such $y$, D2, `Formalism.REAL.compactSpan_le_of_mem`, applied to $y\in S$ and to the stability of $S$, gives
-
-$$
-\operatorname{kSpan}\,\varepsilon\,F\,y\le S.
-$$
-
-Taking the supremum over all these submodules gives $\operatorname{isoPart}\,\varepsilon\,F\,T\,S\le S$.
-
----
-
-## D11. `Formalism.REAL.kIsoSplit_of`
-
-Assume `Formalism.REAL.KDecomp` and `Formalism.REAL.KOrth`. Then `Formalism.REAL.KIsoSplit` holds.
-
-Explicitly, let $V:\mathrm{Type}$ be a normed additive commutative group and a complex inner-product space. Let $n$, $\varepsilon$, $F$, $S\le V$, and $T\subseteq \mathrm{Fin}(n)\to\mathbb R$. Assume
-
-$$
-\operatorname{FiniteDimensional}_{\mathbb C}(S),\qquad
-\operatorname{KRel}\,\varepsilon\,F,\qquad
-\operatorname{KUnit}\,\varepsilon\,F,\qquad
-\operatorname{KStable}\,\varepsilon\,F\,S.
-$$
-
-Then:
-
-1. For every $y\in \operatorname{isoPart}\,\varepsilon\,F\,T\,S$ and every $z\in \operatorname{isoPart}\,\varepsilon\,F\,T^c\,S$,
-   
-
-$$
-\langle y,z\rangle_{\mathbb C}=0.
-$$
-
-2. The supremum equality
-   
-
-$$
-\operatorname{isoPart}\,\varepsilon\,F\,T\,S
-   \sqcup
-   \operatorname{isoPart}\,\varepsilon\,F\,T^c\,S
-   =
-   S
-$$
-
-   holds.
-
-Proof: For orthogonality, both isotypic parts are suprema of compact spans of highest-weight vectors. A generator for the first has weight $\mu\in T$, and a generator for the second has weight $\nu\in T^c$. Hence $\mu\ne\nu$. The assumed `KOrth` then gives that every element of the first compact span is orthogonal to every element of the second compact span. Passing to the suprema over all generators gives orthogonality of the two isotypic parts.
-
-For the span equality, use `KDecomp` to write $S$ as the finite supremum of pairwise orthogonal compact spans $\operatorname{kSpan}\,\varepsilon\,F\,x_i$, where each $x_i$ has a highest weight $\mu_i$. For each $i$, either $\mu_i\in T$ or $\mu_i\in T^c$. In the first case D9 gives
-
-$$
-\operatorname{kSpan}\,\varepsilon\,F\,x_i
-\le
-\operatorname{isoPart}\,\varepsilon\,F\,T\,S,
-$$
-
-and in the second case D9 gives the analogous inclusion into $\operatorname{isoPart}\,\varepsilon\,F\,T^c\,S$. Therefore
-
-$$
-S=\bigsqcup_i \operatorname{kSpan}\,\varepsilon\,F\,x_i
-\le
-\operatorname{isoPart}\,\varepsilon\,F\,T\,S
-\sqcup
-\operatorname{isoPart}\,\varepsilon\,F\,T^c\,S.
-$$
-
-Conversely, D10 applied to the stable submodule $S$ gives both isotypic parts contained in $S$, so their supremum is contained in $S$. Hence the desired equality holds.
-
----
-
-## D12. `Formalism.REAL.abs_compactHalfSum_le`
-
-Let $n:\mathbb N$, $\varepsilon:\mathrm{Fin}(n)\to\mathrm{Bool}$, and $a\in\mathrm{Fin}(n)$. Then
-
-$$
-|\operatorname{rhoC}\,\varepsilon\,a|\le n.
-$$
-
-Here $n$ on the right is regarded as a real number.
-
-Proof: By definition,
-
-$$
-\operatorname{rhoC}\,\varepsilon\,a
+\langle y,\mathcal C y\rangle
 =
-\frac{p-q}{2},
-$$
-
-where
-
-$$
-p=\#\{b\mid a<b\ \text{and}\ \varepsilon(b)=\varepsilon(a)\},
-$$
-
-$$
-q=\#\{b\mid b<a\ \text{and}\ \varepsilon(b)=\varepsilon(a)\}.
-$$
-
-Both $p$ and $q$ are cardinalities of subsets of $\mathrm{Fin}(n)$, hence $0\le p,q\le n$. Therefore $p-q$ lies between $-n$ and $n$, so
-
-$$
-\left|\frac{p-q}{2}\right|\le n.
-$$
-
----
-
-## D13. `Formalism.REAL.compactCasimirValue_le`
-
-Let $n:\mathbb N$, $\varepsilon:\mathrm{Fin}(n)\to\mathrm{Bool}$, $\mu:\mathrm{Fin}(n)\to\mathbb R$, and $R:\mathbb R$. Assume
-
-$$
-\forall a\in\mathrm{Fin}(n),\qquad |\mu(a)|\le R.
-$$
-
-Then
-
-$$
-\operatorname{ckv}\,\varepsilon\,\mu
-\le
-n\,(R+n)^2,
-$$
-
-where $n$ on the right is regarded as a real number.
-
-Proof: By definition,
-
-$$
-\operatorname{ckv}\,\varepsilon\,\mu
-=
-\operatorname{nsq}(\mu+\operatorname{rhoC}\varepsilon)
--
-\operatorname{nsq}(\operatorname{rhoC}\varepsilon).
-$$
-
-The second term is nonnegative, so it suffices to bound the first term. For each $a$, D12 gives
-
-$$
-|\operatorname{rhoC}\,\varepsilon\,a|\le n,
-$$
-
-and the hypothesis gives $|\mu(a)|\le R$. Hence
-
-$$
-|\mu(a)+\operatorname{rhoC}\,\varepsilon\,a|
-\le
-|\mu(a)|+|\operatorname{rhoC}\,\varepsilon\,a|
-\le
-R+n.
-$$
-
+\sum_i \kappa(\mu_i)\lVert v_i\rVert^2.
+\]
+Each \(x_i\) is a nonzero weight vector in \(S\) with weight \(\mu_i\), so the assumed weight bound gives \(|\mu_i,a|\le R\) for all \(a\). Lemma 13 yields
+\[
+\kappa(\mu_i)\le n(R+n)^2.
+\]
 Therefore
-
-$$
-(\mu(a)+\operatorname{rhoC}\,\varepsilon\,a)^2
+\[
+\operatorname{Re}\langle y,\mathcal C y\rangle
 \le
-(R+n)^2.
-$$
-
-Summing over all $a\in\mathrm{Fin}(n)$ gives
-
-$$
-\operatorname{nsq}(\mu+\operatorname{rhoC}\varepsilon)
-\le
-n(R+n)^2.
-$$
-
-Subtracting the nonnegative term $\operatorname{nsq}(\operatorname{rhoC}\varepsilon)$ yields the claimed inequality.
-
----
-
-## D14. `Formalism.REAL.kCasBound_of`
-
-Assume `Formalism.REAL.KDecomp`, `Formalism.REAL.KCasSpan`, and `Formalism.REAL.KOrth`. Then `Formalism.REAL.KCasBound` holds.
-
-Explicitly, let $V:\mathrm{Type}$ be a normed additive commutative group and a complex inner-product space. Let $n$, $\varepsilon$, $F$, $S\le V$, and $R:\mathbb R$. Assume
-
-$$
-\operatorname{FiniteDimensional}_{\mathbb C}(S),\qquad
-\operatorname{KRel}\,\varepsilon\,F,\qquad
-\operatorname{KUnit}\,\varepsilon\,F,\qquad
-\operatorname{KStable}\,\varepsilon\,F\,S,
-$$
-
-$$
-0\le R,
-$$
-
-and assume that every weight $\mu$ of every nonzero $y\in S$ satisfies
-
-$$
-\forall a\in\mathrm{Fin}(n),\qquad |\mu(a)|\le R.
-$$
-
-Then for every $y\in S$,
-
-$$
-\operatorname{Re}\langle y,\operatorname{CasK}\,\varepsilon\,F\,y\rangle_{\mathbb C}
-\le
-n\,(R+n)^2\,\|y\|^2.
-$$
-
-Proof: Use `KDecomp` to write $S$ as a finite supremum of pairwise orthogonal compact spans $\operatorname{kSpan}\,\varepsilon\,F\,x_i$, where each $x_i\in S$ is nonzero and has a highest weight $\mu_i$. Since $y\in S$, express $y$ as a finite sum
-
-$$
-y=\sum_i v_i,
-$$
-
-with $v_i\in \operatorname{kSpan}\,\varepsilon\,F\,x_i$. Using `KCasSpan`, on each compact span we have
-
-$$
-\operatorname{CasK}\,\varepsilon\,F\,v_i
+n(R+n)^2\sum_i \lVert v_i\rVert^2
 =
-(\operatorname{ckv}\,\varepsilon\,\mu_i)_{\mathbb C}\cdot v_i.
-$$
-
-Therefore
-
-$$
-\operatorname{CasK}\,\varepsilon\,F\,y
-=
-\sum_i (\operatorname{ckv}\,\varepsilon\,\mu_i)_{\mathbb C}\cdot v_i.
-$$
-
-The pairwise orthogonality of the compact spans makes all cross terms in the inner product vanish, giving
-
-$$
-\langle y,\operatorname{CasK}\,\varepsilon\,F\,y\rangle_{\mathbb C}
-=
-\sum_i
-(\operatorname{ckv}\,\varepsilon\,\mu_i)_{\mathbb C}\cdot
-\|v_i\|^2
-$$
-
-and
-
-$$
-\|y\|^2=\sum_i \|v_i\|^2.
-$$
-
-For each $i$, the weight-bound hypothesis applied to the nonzero highest-weight vector $x_i$ gives
-
-$$
-\forall a,\qquad |\mu_i(a)|\le R.
-$$
-
-Then D13, `Formalism.REAL.compactCasimirValue_le`, gives
-
-$$
-\operatorname{ckv}\,\varepsilon\,\mu_i
-\le
-n(R+n)^2.
-$$
-
-Summing over $i$ yields
-
-$$
-\operatorname{Re}\langle y,\operatorname{CasK}\,\varepsilon\,F\,y\rangle_{\mathbb C}
-\le
-n(R+n)^2\sum_i \|v_i\|^2
-=
-n(R+n)^2\|y\|^2.
-$$
-
-The proof does not use the assumptions `KOrth` or $0\le R$.
+n(R+n)^2\lVert y\rVert^2.
+\]
+This is exactly the conclusion of \(P_{\mathrm{CasB}}\). \(\square\)

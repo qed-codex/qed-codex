@@ -1,587 +1,393 @@
 ---
 module: "src/Formalism/SharpRestriction/RamificationFrobenius/TotientGaloisClasses/ZsmulGeneratorEqZeroOfProjection.lean"
-declarations: ["Formalism.HC.Idx", "Formalism.HC.instFintypeIdx", "Formalism.HC.instDecidableEqIdx", "Formalism.HC.Frame", "Formalism.HC.Frame.A", "Formalism.HC.Frame.instAddCommGroupA", "Formalism.HC.Frame.instDecidableEqA", "Formalism.HC.Frame.A.ofVal", "Formalism.HC.Frame.natCard_A", "Formalism.HC.Frame.ord_pos", "Formalism.HC.Frame.h", "Formalism.HC.Frame.h_surj", "Formalism.HC.Frame.a0", "Formalism.HC.Frame.A0", "Formalism.HC.Frame.zsmul_generator_eq_zero_of_image", "Formalism.HC.Frame.n0", "Formalism.HC.Frame.o", "Formalism.HC.Frame.dig", "Formalism.HC.Frame.dig_def", "Formalism.HC.Frame.ofNat", "Formalism.HC.Frame.MA", "Formalism.HC.Frame.GG", "Formalism.HC.Frame.hH", "Formalism.HC.Frame.iota", "Formalism.HC.Frame.iotaInv", "Formalism.HC.Frame.sg", "Formalism.HC.Frame.cc", "Formalism.HC.Frame.iod", "Formalism.HC.Frame.chD", "Formalism.HC.Frame.chQ", "Formalism.HC.Frame.Psi", "Formalism.HC.Frame.mem_Psi_iff", "Formalism.HC.Frame.placeOf", "Formalism.HC.Frame.tau1", "Formalism.HC.Frame.tau2", "Formalism.HC.Frame.TwoGroup", "Formalism.HC.Frame.iota_add", "Formalism.HC.Frame.iota_zero", "Formalism.HC.Frame.iotaInv_iota", "Formalism.HC.Frame.iota_iotaInv", "Formalism.HC.Frame.iota_bijective", "Formalism.HC.Frame.natCard_GG"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "1afb361532184f2a86006da4e3cded65ff43822ede3cbbc2ce4c1689cd153205", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 52, "undecided": 10, "verified": 42, "wrong": 0}
 ---
 
-# Setting
-
-The module is a noncomputable section in the namespace `Formalism.HC`, and it opens the namespace `Formalism.FrobeniusOrbits`. The reference declarations `Formalism.FrobeniusOrbits.HGrp`, `G0`, and `c0` are therefore available by their short names. No special notation is introduced.
-
-All types introduced in this module lie in `Type`, not in a higher universe. The standard constructions `Additive` and `Multiplicative` are used to pass between additive and multiplicative notation. Inside the namespace `Formalism.HC.Frame`, a frame parameter $\varphi$ is in force. The frame parameter is explicit except for `Formalism.HC.Frame.A.val`, `Formalism.HC.Frame.A.val_lt`, `Formalism.HC.Frame.A.ofVal`, `Formalism.HC.Frame.A.val_ofVal`, `Formalism.HC.Frame.mem_Psi_iff`, and `Formalism.HC.Frame.placeOf`, where it is implicit.
-
----
-
-## D1. `Formalism.HC.Idx`
-
-For a natural number $n$, which is an explicit parameter, `Idx n` is the standard finite type whose elements are the natural numbers less than $n$. Equivalently, it has elements $0,1,\dots,n-1$. It is a type in `Type`.
-
----
-
-## D2. `Formalism.HC.instFintypeIdx`
-
-For every natural number $n$, there is a `Fintype` instance on `Idx n`, inherited from the standard finite type with $n$ elements. Its cardinality is $n$.
-
----
-
-## D3. `Formalism.HC.instDecidableEqIdx`
-
-For every natural number $n$, there is a `DecidableEq` instance on `Idx n`, inherited from the standard finite type with $n$ elements.
-
----
-
-## D4. `Formalism.HC.Frame`
-
-`Frame` is a structure in `Type`, with no parameters. Its fields, in order, are:
-
-1. `e : ℕ`.
-2. `ord : ℕ`.
-3. `grp : AddCommGroup (Idx ord)`, an additive commutative group structure on `Idx ord`.
-4. `h0`, an additive homomorphism from `Idx ord`, equipped with the additive group structure `grp`, to the additive group associated to the multiplicative group `HGrp e`. The additive group structure on the domain is the field `grp`.
-5. `projection_surjective_field`, the assertion that `h0` is surjective.
-6. `gen0 : Idx ord`, a chosen element.
-7. `zsmul_generator_eq_zero_of_projection`, the assertion that, using the additive group structure `grp`, for every integer $k$, if
-   
-
-$$
-h_0(k\cdot \mathrm{gen0})=0,
-$$
-
-   then
-   
-
-$$
-k\cdot \mathrm{gen0}=0.
-$$
-
-   The scalar multiplication and zero are those of the additive group structure `grp`.
-
----
-
-## D5. `Formalism.HC.Frame.A`
-
-For a frame $\varphi$, which is an explicit parameter, $\varphi.A$ is defined to be the type `Idx φ.ord`, the standard finite type with $\varphi.\mathrm{ord}$ elements. It is a type in `Type`.
-
----
-
-## D6. `Formalism.HC.Frame.instAddCommGroupA`
-
-For every frame $\varphi$, there is an `AddCommGroup` instance on $\varphi.A$. It is exactly the additive commutative group structure stored in the frame field $\varphi.\mathrm{grp}$.
-
----
-
-## D7. `Formalism.HC.Frame.instFintypeA`
-
-For every frame $\varphi$, there is a `Fintype` instance on $\varphi.A$, inherited from the standard finite type with $\varphi.\mathrm{ord}$ elements. Its cardinality is $\varphi.\mathrm{ord}$.
-
----
-
-## D8. `Formalism.HC.Frame.instDecidableEqA`
-
-For every frame $\varphi$, there is a `DecidableEq` instance on $\varphi.A$, inherited from the standard finite type with $\varphi.\mathrm{ord}$ elements.
-
----
-
-## D9. `Formalism.HC.Frame.A.val`
-
-For a frame $\varphi$, which is an implicit parameter, and an element $t:\varphi.A$, which is an explicit parameter, `A.val t` is the natural number underlying $t$. Thus it is the value of $t$ viewed as a natural number less than $\varphi.\mathrm{ord}$.
-
----
-
-## D10. `Formalism.HC.Frame.A.val_lt`
-
-For a frame $\varphi$, which is implicit, and an element $t:\varphi.A$, which is explicit, the natural number $\operatorname{val}(t)$ satisfies
-
-$$
-\operatorname{val}(t) < \varphi.\mathrm{ord}.
-$$
-
-The proof is the standard fact that an element of the finite type with $\varphi.\mathrm{ord}$ elements has value less than $\varphi.\mathrm{ord}$.
-
----
-
-## D11. `Formalism.HC.Frame.A.val_injective`
-
-For a frame $\varphi$, which is explicit, the function
-
-$$
-\operatorname{val}:\varphi.A\to \mathbb N
-$$
-
-is injective. The proof takes two elements $s,t:\varphi.A$ with equal natural values and uses extensionality for finite-type elements to conclude $s=t$.
-
----
-
-## D12. `Formalism.HC.Frame.A.ofVal`
-
-For a frame $\varphi$, which is implicit, a natural number $u$, which is explicit, and a proof $h:u<\varphi.\mathrm{ord}$, which is explicit, `A.ofVal u h` is the element of $\varphi.A$ whose natural value is $u$.
-
----
-
-## D13. `Formalism.HC.Frame.A.val_ofVal`
-
-For a frame $\varphi$, which is implicit, a natural number $u$, which is explicit, and a proof $h:u<\varphi.\mathrm{ord}$, which is explicit, one has
-
-$$
-\operatorname{val}(\operatorname{ofVal}(u,h)) = u.
-$$
-
-The proof is definitional. This theorem is marked as a simplification lemma.
-
----
-
-## D14. `Formalism.HC.Frame.card_A`
-
-For a frame $\varphi$, which is explicit, the cardinality of the finite type $\varphi.A$ is
-
-$$
-\operatorname{Fintype.card}(\varphi.A)=\varphi.\mathrm{ord}.
-$$
-
-The proof uses the standard cardinality of the finite type with $\varphi.\mathrm{ord}$ elements.
-
----
-
-## D15. `Formalism.HC.Frame.natCard_A`
-
-For a frame $\varphi$, which is explicit, the natural cardinality of $\varphi.A$ is
-
-$$
-\operatorname{Nat.card}(\varphi.A)=\varphi.\mathrm{ord}.
-$$
-
-The proof rewrites natural cardinality of a finite type as its finite-type cardinality and then applies D14.
-
----
-
-## D16. `Formalism.HC.Frame.ord_pos`
-
-For a frame $\varphi$, which is explicit,
-
-$$
-0<\varphi.\mathrm{ord}.
-$$
-
-The proof applies the standard positivity fact for finite types to the zero element of the additive group $\varphi.A$. The zero element exists because $\varphi.A$ carries the additive commutative group structure from D6.
-
----
-
-## D17. `Formalism.HC.Frame.h`
-
-For a frame $\varphi$, which is explicit, $\varphi.h$ is the additive homomorphism
-
-$$
-\varphi.h:\varphi.A\to \operatorname{Additive}(\mathrm{HGrp}\,\varphi.e)
-$$
-
-given by the frame field $\varphi.h_0$. The domain uses the additive group structure on $\varphi.A$ from D6.
-
----
-
-## D18. `Formalism.HC.Frame.h_surj`
-
-For a frame $\varphi$, which is explicit, the additive homomorphism $\varphi.h$ is surjective. The proof is exactly the frame field `projection_surjective_field`.
-
----
-
-## D19. `Formalism.HC.Frame.a0`
-
-For a frame $\varphi$, which is explicit, $\varphi.a_0$ is the element of $\varphi.A$ given by the frame field $\varphi.\mathrm{gen0}$.
-
----
-
-## D20. `Formalism.HC.Frame.A0`
-
-For a frame $\varphi$, which is explicit, $\varphi.A_0$ is the additive subgroup of $\varphi.A$ generated by the integer multiples of $\varphi.a_0$, that is,
-
-$$
-\varphi.A_0 = \{\, k\cdot \varphi.a_0 \mid k\in\mathbb Z \,\}.
-$$
-
-The scalar multiplication is that of the additive group $\varphi.A$.
-
----
-
-## D21. `Formalism.HC.Frame.zsmul_generator_eq_zero_of_image`
-
-For a frame $\varphi$, which is explicit, an integer $k$, which is explicit, and a hypothesis
-
-$$
-h_k:\varphi.h(k\cdot \varphi.a_0)=0,
-$$
-
-the conclusion is
-
-$$
-k\cdot \varphi.a_0=0.
-$$
-
-The proof applies the frame field `zsmul_generator_eq_zero_of_projection` to $k$ and $h_k$, using the definitions $\varphi.h=\varphi.h_0$ and $\varphi.a_0=\varphi.\mathrm{gen0}$.
-
----
-
-## D22. `Formalism.HC.Frame.n0`
-
-For a frame $\varphi$, which is explicit, $\varphi.n_0$ is the additive order of the element $\varphi.a_0$ in the additive group $\varphi.A$:
-
-$$
-\varphi.n_0=\operatorname{addOrderOf}(\varphi.a_0).
-$$
-
----
-
-## D23. `Formalism.HC.Frame.o`
-
-For a frame $\varphi$, which is explicit, $\varphi.o$ is the natural-number quotient
-
-$$
-\varphi.o=\varphi.\mathrm{ord}/\varphi.n_0.
-$$
-
----
-
-## D24. `Formalism.HC.Frame.dig`
-
-For a frame $\varphi$, which is explicit, and a natural number $s$, which is explicit, $\varphi.\operatorname{dig}(s)$ is the element of $\varphi.A$ defined by
-
-$$
-\varphi.\operatorname{dig}(s)=s\cdot \varphi.a_0,
-$$
-
-where the scalar multiplication is natural-number scalar multiplication in the additive group $\varphi.A$.
-
----
-
-## D25. `Formalism.HC.Frame.dig_def`
-
-For a frame $\varphi$, which is explicit, and a natural number $s$, which is explicit,
-
-$$
-\varphi.\operatorname{dig}(s)=s\cdot \varphi.a_0.
-$$
-
-The proof is definitional.
-
----
-
-## D26. `Formalism.HC.Frame.ofNat`
-
-For a frame $\varphi$, which is explicit, and a natural number $u$, which is explicit, $\varphi.\operatorname{ofNat}(u)$ is the element of $\varphi.A$ obtained by reducing $u$ modulo $\varphi.\mathrm{ord}$ and viewing the residue as an element of the finite type $\varphi.A$. More precisely, it is `A.ofVal` applied to $u\bmod \varphi.\mathrm{ord}$, using the proof from `Nat.mod_lt` and the positivity $\varphi.\mathrm{ord}>0$ from D16.
-
----
-
-## D27. `Formalism.HC.Frame.val_ofNat`
-
-For a frame $\varphi$, which is explicit, and a natural number $u$, which is explicit,
-
-$$
-\operatorname{val}(\varphi.\operatorname{ofNat}(u))=u\bmod \varphi.\mathrm{ord}.
-$$
-
-The proof is definitional.
-
----
-
-## D28. `Formalism.HC.Frame.val_ofNat_of_lt`
-
-For a frame $\varphi$, which is explicit, a natural number $u$, which is implicit, and a hypothesis $h:u<\varphi.\mathrm{ord}$, which is explicit,
-
-$$
-\operatorname{val}(\varphi.\operatorname{ofNat}(u))=u.
-$$
-
-The proof rewrites D27 and then applies the equality $u\bmod \varphi.\mathrm{ord}=u$, valid because $u<\varphi.\mathrm{ord}$.
-
----
-
-## D29. `Formalism.HC.Frame.ofNat_val`
-
-For a frame $\varphi$, which is explicit, and an element $t:\varphi.A$, which is explicit,
-
-$$
-\varphi.\operatorname{ofNat}(\operatorname{val}(t))=t.
-$$
-
-The proof uses injectivity of the value map D11 to reduce to equality of natural values. The left value is computed by D27, and the equality of residues follows from D10, which gives $\operatorname{val}(t)<\varphi.\mathrm{ord}$. This theorem is marked as a simplification lemma.
-
----
-
-## D30. `Formalism.HC.Frame.MA`
-
-For a frame $\varphi$, which is explicit, $\varphi.MA$ is the abbreviation for the multiplicative group associated to the additive group $\varphi.A$. Thus its underlying type is $\varphi.A$, and its multiplication corresponds to addition in $\varphi.A$. It is a type in `Type`.
-
----
-
-## D31. `Formalism.HC.Frame.GG`
-
-For a frame $\varphi$, which is explicit, $\varphi.GG$ is the abbreviation
-
-$$
-\varphi.GG=G_0\times \varphi.MA,
-$$
-
-where $G_0$ is the reference type `Formalism.FrobeniusOrbits.G0`. Thus an element is a pair $(g_0,m)$ with $g_0:G_0$ and $m:\varphi.MA$. It is a type in `Type`.
-
----
-
-## D32. `Formalism.HC.Frame.hH`
-
-For a frame $\varphi$, which is explicit, $\varphi.hH$ is a multiplicative monoid homomorphism
-
-$$
-\varphi.hH:\varphi.MA\to \mathrm{HGrp}\,\varphi.e.
-$$
-
-It sends an element $a:\varphi.MA$ to the multiplicative version of the additive homomorphism $\varphi.h$ applied to the additive element underlying $a$. That is, $\varphi.hH(a)$ is the multiplicative element corresponding to $\varphi.h(a.\mathrm{toAdd})$. The proofs that this map preserves the identity and multiplication follow from additivity of $\varphi.h$ and the standard conversion between additive and multiplicative notation.
-
----
-
-## D33. `Formalism.HC.Frame.iota`
-
-For a frame $\varphi$, which is explicit, and an element $t:\varphi.A$, which is explicit, $\varphi.\iota(t)$ is the element of $\varphi.MA$ obtained by converting $t$ from additive notation to multiplicative notation.
-
----
-
-## D34. `Formalism.HC.Frame.iotaInv`
-
-For a frame $\varphi$, which is explicit, and an element $a:\varphi.MA$, which is explicit, $\varphi.\iota^{-1}(a)$ is the element of $\varphi.A$ underlying $a$, obtained by converting from multiplicative notation back to additive notation.
-
----
-
-## D35. `Formalism.HC.Frame.sg`
-
-For a frame $\varphi$, which is explicit, $\varphi.sg$ is the element of $\varphi.GG$ equal to
-
-$$
-((-1,1),1),
-$$
-
-where $(-1,1)$ is an element of $G_0=\mathbb Z^\times\times \mathbb Z^\times$, and the second $1$ is the identity of $\varphi.MA$.
-
----
-
-## D36. `Formalism.HC.Frame.cc`
-
-For a frame $\varphi$, which is explicit, $\varphi.cc$ is the element of $\varphi.GG$ equal to
-
-$$
-(c_0,1),
-$$
-
-where $c_0$ is the reference element `Formalism.FrobeniusOrbits.c0` of $G_0$, and $1$ is the identity of $\varphi.MA$.
-
----
-
-## D37. `Formalism.HC.Frame.iod`
-
-For a frame $\varphi$, which is explicit, $\varphi.iod$ is the element of $\varphi.GG$ equal to
-
-$$
-((1,-1),1),
-$$
-
-where $(1,-1)$ is an element of $G_0$, and the second $1$ is the identity of $\varphi.MA$.
-
----
-
-## D38. `Formalism.HC.Frame.chD`
-
-For a frame $\varphi$, which is explicit, $\varphi.chD$ is a multiplicative monoid homomorphism
-
-$$
-\varphi.chD:\varphi.GG\to \mathbb Z^\times.
-$$
-
-It is the composition of the first projection $\varphi.GG=G_0\times\varphi.MA\to G_0$ with the second projection $G_0=\mathbb Z^\times\times\mathbb Z^\times\to\mathbb Z^\times$. Concretely, if $g=((a,b),m)$, then
-
-$$
-\varphi.chD(g)=b.
-$$
-
----
-
-## D39. `Formalism.HC.Frame.chQ`
-
-For a frame $\varphi$, which is explicit, $\varphi.chQ$ is a multiplicative monoid homomorphism
-
-$$
-\varphi.chQ:\varphi.GG\to \mathbb Z^\times.
-$$
-
-It is the composition of the first projection $\varphi.GG=G_0\times\varphi.MA\to G_0$ with the first projection $G_0=\mathbb Z^\times\times\mathbb Z^\times\to\mathbb Z^\times$. Concretely, if $g=((a,b),m)$, then
-
-$$
-\varphi.chQ(g)=a.
-$$
-
----
-
-## D40. `Formalism.HC.Frame.chC`
-
-For a frame $\varphi$, which is explicit, $\varphi.chC$ is a multiplicative monoid homomorphism
-
-$$
-\varphi.chC:\varphi.GG\to \mathbb C^\times.
-$$
-
-It is the composition of $\varphi.chD$ with the map on units induced by the ring homomorphism $\mathbb Z\to\mathbb C$. Concretely, $\varphi.chC(g)$ is the complex unit corresponding to the integer unit $\varphi.chD(g)$.
-
----
-
-## D41. `Formalism.HC.Frame.Psi`
-
-For a frame $\varphi$, which is explicit, $\varphi.Psi$ is the subgroup of $\varphi.GG$ equal to the kernel of $\varphi.chD$:
-
-$$
-\varphi.Psi=\ker(\varphi.chD).
-$$
-
-It is a multiplicative subgroup of $\varphi.GG$.
-
----
-
-## D42. `Formalism.HC.Frame.mem_Psi_iff`
-
-For a frame $\varphi$, which is implicit, and an element $g:\varphi.GG$, which is explicit,
-
-$$
-g\in \varphi.Psi \quad\Longleftrightarrow\quad g_{1,2}=1,
-$$
-
-where $g_{1,2}$ denotes the second component of the $G_0$-part of $g$. Equivalently, $g\in\varphi.Psi$ exactly when $\varphi.chD(g)=1$. The proof unfolds $\varphi.Psi$ as the kernel of $\varphi.chD$, uses the characterization of kernel membership, and then identifies $\varphi.chD(g)$ with that second component by definitional equality.
-
----
-
-## D43. `Formalism.HC.Frame.placeOf`
-
-For a frame $\varphi$, which is implicit, and an element $g:\varphi.GG$, which is explicit, $\varphi.\operatorname{placeOf}(g)$ is defined by cases:
-
-$$
-\varphi.\operatorname{placeOf}(g)=
+# Mathematical Exposition
+
+## Overview
+
+For \(e\in\mathbb N\), let
+\[
+H_e=\left(\mathbb Z/2^{e+2}\mathbb Z\right)^\times/\langle -1\rangle
+\]
+be the quotient of the unit group of \(\mathbb Z/2^{e+2}\mathbb Z\) by the subgroup generated by \(-1\). The module constructs a finite additive frame around such a group: a finite additive commutative group \(A_\varphi\), a surjective additive projection \(h_\varphi:A_\varphi\to H_{e_\varphi}\), and a distinguished element \(a_{0,\varphi}\in A_\varphi\) such that for every integer \(k\), if \(h_\varphi(k\cdot a_{0,\varphi})=0\) then \(k\cdot a_{0,\varphi}=0\). From this data it develops canonical representatives modulo the order \(\operatorname{ord}_\varphi\), the cyclic subgroup generated by \(a_{0,\varphi}\), its additive order, a multiplicative model \(M_\varphi\), the product group \(\Gamma_\varphi=\Gamma_0\times M_\varphi\), three characters on \(\Gamma_\varphi\), the kernel subgroup \(\Psi_\varphi\), normalization and embedding maps, and the cardinality formula \(\#\Gamma_\varphi=4\operatorname{ord}_\varphi\). The main structural result is that the additive-to-multiplicative identification \(\iota_\varphi:A_\varphi\to M_\varphi\) is a bijective homomorphism.
+
+## Ambient objects and notation
+
+We write \(\mathbb Z^\times=\{\pm1\}\) for the unit group of the integers and \(\mathbb C^\times\) for the unit group of the complex numbers. Let
+\[
+\Gamma_0=\mathbb Z^\times\times\mathbb Z^\times,\qquad c_0=(-1,-1)\in\Gamma_0.
+\]
+For each natural number \(e\), \(H_e\) denotes the multiplicative group defined above.
+
+<!-- lean: Formalism.HC.Idx -->
+**Definition (Index type).** For \(n\in\mathbb N\), let \(\mathrm{Idx}(n)\) be the finite set \(\{0,1,\ldots,n-1\}\), equivalently the standard finite type \(\mathrm{Fin}(n)\).
+
+<!-- lean: Formalism.HC.instDecidableEqIdx -->
+**Definition (Decidable equality on index types).** For every \(n\in\mathbb N\), equality of elements of \(\mathrm{Idx}(n)\) is decidable.
+
+<!-- lean: Formalism.HC.instFintypeIdx -->
+**Definition (Finite type structure on index types).** For every \(n\in\mathbb N\), the index type \(\mathrm{Idx}(n)\) is finite.
+
+<!-- lean: Formalism.HC.Frame -->
+**Definition (Frame).** A frame \(\varphi\) consists of the following data:
+- a natural number \(e_\varphi\);
+- a natural number \(\operatorname{ord}_\varphi\);
+- an additive commutative group structure on \(\mathrm{Idx}(\operatorname{ord}_\varphi)\);
+- an additive homomorphism
+  \[
+  h_\varphi:A_\varphi\longrightarrow H_{e_\varphi},
+  \]
+  where the target is written additively, which is surjective;
+- a distinguished element \(a_{0,\varphi}\in A_\varphi\);
+- the property that for every integer \(k\),
+  \[
+  h_\varphi(k\cdot a_{0,\varphi})=0 \quad\Longrightarrow\quad k\cdot a_{0,\varphi}=0.
+  \]
+
+<!-- lean: Formalism.HC.Frame.A -->
+**Definition (Underlying set of a frame).** For a frame \(\varphi\), set
+\[
+A_\varphi=\mathrm{Idx}(\operatorname{ord}_\varphi).
+\]
+
+<!-- lean: Formalism.HC.Frame.instAddCommGroupA -->
+**Definition (Additive commutative group structure on \(A_\varphi\)).** For every frame \(\varphi\), the set \(A_\varphi\) carries the additive commutative group structure prescribed by the frame.
+
+<!-- lean: Formalism.HC.Frame.instFintypeA -->
+**Definition (Finite type structure on \(A_\varphi\)).** For every frame \(\varphi\), the set \(A_\varphi\) is finite, inherited from \(\mathrm{Idx}(\operatorname{ord}_\varphi)\).
+
+<!-- lean: Formalism.HC.Frame.instDecidableEqA -->
+**Definition (Decidable equality on \(A_\varphi\)).** For every frame \(\varphi\), equality of elements of \(A_\varphi\) is decidable.
+
+<!-- lean: Formalism.HC.Frame.A.val -->
+**Definition (Canonical representative).** For a frame \(\varphi\) and \(t\in A_\varphi\), let
+\[
+\mathrm{val}_\varphi(t)\in\{0,1,\ldots,\operatorname{ord}_\varphi-1\}
+\]
+be the canonical representative of \(t\) as an element of \(\mathrm{Idx}(\operatorname{ord}_\varphi)\).
+
+<!-- lean: Formalism.HC.Frame.A.val_lt -->
+**Lemma (Canonical representatives lie below the order).** For every frame \(\varphi\) and every \(t\in A_\varphi\),
+\[
+\mathrm{val}_\varphi(t)<\operatorname{ord}_\varphi.
+\]
+This is immediate from the definition of the standard finite type \(\mathrm{Idx}(\operatorname{ord}_\varphi)\).
+
+<!-- lean: Formalism.HC.Frame.A.val_injective -->
+**Lemma (Canonical representative map is injective).** For every frame \(\varphi\), the map
+\[
+\mathrm{val}_\varphi:A_\varphi\longrightarrow\mathbb N
+\]
+is injective.
+Indeed, two elements of the finite type with the same underlying natural number are equal.
+
+<!-- lean: Formalism.HC.Frame.A.ofVal -->
+**Definition (Element from a representative).** For a frame \(\varphi\), a natural number \(u\), and a proof \(u<\operatorname{ord}_\varphi\), let
+\[
+\mathrm{ofVal}_\varphi(u)\in A_\varphi
+\]
+be the element of \(\mathrm{Idx}(\operatorname{ord}_\varphi)\) represented by \(u\).
+
+<!-- lean: Formalism.HC.Frame.A.val_ofVal -->
+**Lemma (Element from a representative has the prescribed value).** For every frame \(\varphi\), every \(u\in\mathbb N\), and every proof \(u<\operatorname{ord}_\varphi\),
+\[
+\mathrm{val}_\varphi\bigl(\mathrm{ofVal}_\varphi(u)\bigr)=u.
+\]
+This is the definition of \(\mathrm{ofVal}_\varphi\).
+
+<!-- lean: Formalism.HC.Frame.card_A -->
+**Theorem (Finite cardinality of the underlying set).** For every frame \(\varphi\),
+\[
+\#A_\varphi=\operatorname{ord}_\varphi.
+\]
+This follows because \(A_\varphi=\mathrm{Idx}(\operatorname{ord}_\varphi)=\mathrm{Fin}(\operatorname{ord}_\varphi)\).
+
+<!-- lean: Formalism.HC.Frame.natCard_A -->
+**Theorem (Natural cardinality of the underlying set).** For every frame \(\varphi\), the natural-number cardinality of \(A_\varphi\) is
+\[
+|A_\varphi|=\operatorname{ord}_\varphi.
+\]
+This is the same cardinality statement as above, using that \(A_\varphi\) is finite.
+
+<!-- lean: Formalism.HC.Frame.ord_pos -->
+**Lemma (The order is positive).** For every frame \(\varphi\),
+\[
+0<\operatorname{ord}_\varphi.
+\]
+Indeed, the distinguished element \(a_{0,\varphi}\) belongs to \(A_\varphi=\mathrm{Fin}(\operatorname{ord}_\varphi)\), so \(\operatorname{ord}_\varphi\) cannot be zero.
+
+<!-- lean: Formalism.HC.Frame.h -->
+**Definition (Projection homomorphism).** For every frame \(\varphi\), the projection is the additive homomorphism
+\[
+h_\varphi:A_\varphi\longrightarrow H_{e_\varphi},
+\]
+where \(H_{e_\varphi}\) is written additively; it is the homomorphism included in the frame data.
+
+<!-- lean: Formalism.HC.Frame.h_surj -->
+**Theorem (Projection is surjective).** For every frame \(\varphi\), the homomorphism \(h_\varphi\) is surjective.
+This is exactly the surjectivity assumed in the frame data.
+
+<!-- lean: Formalism.HC.Frame.a0 -->
+**Definition (Distinguished generator).** For every frame \(\varphi\), let
+\[
+a_{0,\varphi}\in A_\varphi
+\]
+be the distinguished element included in the frame data.
+
+<!-- lean: Formalism.HC.Frame.A0 -->
+**Definition (Cyclic subgroup generated by the distinguished element).** For every frame \(\varphi\), let
+\[
+B_\varphi=\langle a_{0,\varphi}\rangle_{\mathbb Z}
+=\{k\cdot a_{0,\varphi}:k\in\mathbb Z\}
+\]
+be the additive subgroup of \(A_\varphi\) generated by \(a_{0,\varphi}\).
+
+<!-- lean: Formalism.HC.Frame.zsmul_generator_eq_zero_of_image -->
+**Theorem (Zero image of a multiple of the generator).** For every frame \(\varphi\) and every integer \(k\),
+\[
+h_\varphi(k\cdot a_{0,\varphi})=0 \quad\Longrightarrow\quad k\cdot a_{0,\varphi}=0.
+\]
+This is the zero-image property required in the definition of a frame.
+
+<!-- lean: Formalism.HC.Frame.n0 -->
+**Definition (Additive order of the distinguished generator).** For every frame \(\varphi\), let
+\[
+n_{0,\varphi}
+\]
+be the additive order of \(a_{0,\varphi}\) in the finite additive group \(A_\varphi\).
+
+<!-- lean: Formalism.HC.Frame.o -->
+**Definition (Index quotient).** For every frame \(\varphi\), let
+\[
+o_\varphi=\frac{\operatorname{ord}_\varphi}{n_{0,\varphi}}
+\]
+be the natural-number quotient of the order by the additive order of \(a_{0,\varphi}\).
+
+<!-- lean: Formalism.HC.Frame.dig -->
+**Definition (Natural multiples of the distinguished generator).** For every frame \(\varphi\), define
+\[
+\mathrm{dig}_\varphi:\mathbb N\longrightarrow A_\varphi,
+\qquad
+\mathrm{dig}_\varphi(q)=q\cdot a_{0,\varphi}.
+\]
+
+<!-- lean: Formalism.HC.Frame.dig_def -->
+**Lemma (Definition of the digit map).** For every frame \(\varphi\) and every \(q\in\mathbb N\),
+\[
+\mathrm{dig}_\varphi(q)=q\cdot a_{0,\varphi}.
+\]
+This is the definition of \(\mathrm{dig}_\varphi\).
+
+<!-- lean: Formalism.HC.Frame.ofNat -->
+**Definition (Reduction modulo the order).** For every frame \(\varphi\) and every \(u\in\mathbb N\), define
+\[
+\mathrm{ofNat}_\varphi(u)
+=\mathrm{ofVal}_\varphi\bigl(u\bmod \operatorname{ord}_\varphi\bigr)\in A_\varphi.
+\]
+
+<!-- lean: Formalism.HC.Frame.val_ofNat -->
+**Lemma (Value of the reduction).** For every frame \(\varphi\) and every \(u\in\mathbb N\),
+\[
+\mathrm{val}_\varphi\bigl(\mathrm{ofNat}_\varphi(u)\bigr)
+=u\bmod \operatorname{ord}_\varphi.
+\]
+This follows directly from the definition of \(\mathrm{ofNat}_\varphi\).
+
+<!-- lean: Formalism.HC.Frame.val_ofNat_of_lt -->
+**Lemma (Reduction below the order is identity on representatives).** For every frame \(\varphi\), every \(u\in\mathbb N\), and every proof \(u<\operatorname{ord}_\varphi\),
+\[
+\mathrm{val}_\varphi\bigl(\mathrm{ofNat}_\varphi(u)\bigr)=u.
+\]
+Indeed, \(u\bmod \operatorname{ord}_\varphi=u\) when \(u<\operatorname{ord}_\varphi\).
+
+<!-- lean: Formalism.HC.Frame.ofNat_val -->
+**Lemma (Every element is represented by its value).** For every frame \(\varphi\) and every \(t\in A_\varphi\),
+\[
+\mathrm{ofNat}_\varphi\bigl(\mathrm{val}_\varphi(t)\bigr)=t.
+\]
+Since \(\mathrm{val}_\varphi(t)<\operatorname{ord}_\varphi\), the reduction does not change the representative, and \(\mathrm{val}_\varphi\) is injective.
+
+<!-- lean: Formalism.HC.Frame.MA -->
+**Definition (Multiplicative model).** For every frame \(\varphi\), let \(M_\varphi\) be the multiplicative version of the additive group \(A_\varphi\): its underlying set is \(A_\varphi\), multiplication corresponds to addition in \(A_\varphi\), and the identity corresponds to \(0\in A_\varphi\).
+
+<!-- lean: Formalism.HC.Frame.GG -->
+**Definition (Auxiliary product group).** For every frame \(\varphi\), let
+\[
+\Gamma_\varphi=\Gamma_0\times M_\varphi
+=(\mathbb Z^\times\times\mathbb Z^\times)\times M_\varphi.
+\]
+
+<!-- lean: Formalism.HC.Frame.hH -->
+**Definition (Monoid homomorphism to \(H_e\)).** For every frame \(\varphi\), define a monoid homomorphism
+\[
+\tilde h_\varphi:M_\varphi\longrightarrow H_{e_\varphi}
+\]
+as follows. If \(a\in M_\varphi\) corresponds to the additive element \(a^+\in A_\varphi\), set
+\[
+\tilde h_\varphi(a)=h_\varphi(a^+)\in H_{e_\varphi}.
+\]
+It is a monoid homomorphism because \(h_\varphi\) is additive and multiplication in \(M_\varphi\) corresponds to addition in \(A_\varphi\).
+
+<!-- lean: Formalism.HC.Frame.iota -->
+**Definition (Additive-to-multiplicative identification).** For every frame \(\varphi\), define
+\[
+\iota_\varphi:A_\varphi\longrightarrow M_\varphi
+\]
+by sending an additive element to the corresponding element of the multiplicative model.
+
+<!-- lean: Formalism.HC.Frame.iotaInv -->
+**Definition (Inverse identification).** For every frame \(\varphi\), define
+\[
+\bar\iota_\varphi:M_\varphi\longrightarrow A_\varphi
+\]
+by sending a multiplicative element to its underlying additive element.
+
+<!-- lean: Formalism.HC.Frame.sg -->
+**Definition (First sign element).** For every frame \(\varphi\), let
+\[
+\mathrm{sg}_\varphi=((-1,1),1)\in\Gamma_\varphi,
+\]
+where the last \(1\) is the identity of \(M_\varphi\).
+
+<!-- lean: Formalism.HC.Frame.cc -->
+**Definition (Central sign element).** For every frame \(\varphi\), let
+\[
+c_\varphi=(c_0,1)=((-1,-1),1)\in\Gamma_\varphi,
+\]
+where again the last \(1\) is the identity of \(M_\varphi\).
+
+<!-- lean: Formalism.HC.Frame.iod -->
+**Definition (Second sign element).** For every frame \(\varphi\), let
+\[
+d_\varphi=((1,-1),1)\in\Gamma_\varphi.
+\]
+
+<!-- lean: Formalism.HC.Frame.chD -->
+**Definition (Second coordinate character).** For every frame \(\varphi\), define
+\[
+\chi_{D,\varphi}:\Gamma_\varphi\longrightarrow\mathbb Z^\times
+\]
+by
+\[
+\chi_{D,\varphi}\bigl(((u,v),m)\bigr)=v.
+\]
+It is a monoid homomorphism by projection onto the second coordinate of \(\Gamma_0\).
+
+<!-- lean: Formalism.HC.Frame.chQ -->
+**Definition (First coordinate character).** For every frame \(\varphi\), define
+\[
+\chi_{Q,\varphi}:\Gamma_\varphi\longrightarrow\mathbb Z^\times
+\]
+by
+\[
+\chi_{Q,\varphi}\bigl(((u,v),m)\bigr)=u.
+\]
+It is a monoid homomorphism by projection onto the first coordinate of \(\Gamma_0\).
+
+<!-- lean: Formalism.HC.Frame.chC -->
+**Definition (Complex character).** Let \(\epsilon_{\mathbb C}:\mathbb Z^\times\to\mathbb C^\times\) be the inclusion of the integer units into the complex units. For every frame \(\varphi\), define
+\[
+\chi_{C,\varphi}=\epsilon_{\mathbb C}\circ\chi_{D,\varphi}:\Gamma_\varphi\longrightarrow\mathbb C^\times.
+\]
+Thus \(\chi_{C,\varphi}(((u,v),m))\) is the complex unit corresponding to \(v\).
+
+<!-- lean: Formalism.HC.Frame.Psi -->
+**Definition (Kernel subgroup).** For every frame \(\varphi\), let
+\[
+\Psi_\varphi=\ker\chi_{D,\varphi}
+=\{g\in\Gamma_\varphi:\chi_{D,\varphi}(g)=1\}.
+\]
+
+<!-- lean: Formalism.HC.Frame.mem_Psi_iff -->
+**Lemma (Membership in the kernel subgroup).** For every frame \(\varphi\) and every \(g=((u,v),m)\in\Gamma_\varphi\),
+\[
+g\in\Psi_\varphi \quad\Longleftrightarrow\quad v=1.
+\]
+Indeed, \(\Psi_\varphi\) is the kernel of \(\chi_{D,\varphi}\), and \(\chi_{D,\varphi}(g)=v\).
+
+<!-- lean: Formalism.HC.Frame.placeOf -->
+**Definition (Normalization map).** For every frame \(\varphi\), define
+\[
+\mathrm{pl}_\varphi:\Gamma_\varphi\longrightarrow\Gamma_\varphi
+\]
+by
+\[
+\mathrm{pl}_\varphi(g)=
 \begin{cases}
-g, & \text{if } g_{1,2}=1,\\
-\varphi.cc\cdot g, & \text{otherwise}.
+g, & \text{if } g=((u,v),m)\text{ and }v=1,\\
+c_\varphi g, & \text{if } g=((u,v),m)\text{ and }v\ne1.
 \end{cases}
-$$
+\]
 
-The multiplication is the group multiplication in $\varphi.GG$.
+<!-- lean: Formalism.HC.Frame.tau1 -->
+**Definition (First embedding).** For every frame \(\varphi\), define
+\[
+\tau_{1,\varphi}:A_\varphi\longrightarrow\Gamma_\varphi,
+\qquad
+\tau_{1,\varphi}(t)=((1,1),\iota_\varphi(t)).
+\]
 
----
+<!-- lean: Formalism.HC.Frame.tau2 -->
+**Definition (Second embedding).** For every frame \(\varphi\), define
+\[
+\tau_{2,\varphi}:A_\varphi\longrightarrow\Gamma_\varphi,
+\qquad
+\tau_{2,\varphi}(t)=((-1,1),\iota_\varphi(t)).
+\]
 
-## D44. `Formalism.HC.Frame.tau1`
+<!-- lean: Formalism.HC.Frame.TwoGroup -->
+**Definition (Power-of-two order condition).** For a frame \(\varphi\), the proposition \(\operatorname{TwoGroup}(\varphi)\) means
+\[
+\exists j\in\mathbb N,\qquad \operatorname{ord}_\varphi=2^j.
+\]
 
-For a frame $\varphi$, which is explicit, and an element $t:\varphi.A$, which is explicit, $\varphi.\tau_1(t)$ is the element of $\varphi.GG$ equal to
+<!-- lean: Formalism.HC.Frame.iota_add -->
+**Theorem (Identification is a homomorphism).** For every frame \(\varphi\) and all \(x,y\in A_\varphi\),
+\[
+\iota_\varphi(x+y)=\iota_\varphi(x)\iota_\varphi(y).
+\]
+This holds by the definition of multiplication in the multiplicative model \(M_\varphi\).
 
-$$
-((1,1),\varphi.\iota(t)),
-$$
+<!-- lean: Formalism.HC.Frame.iota_zero -->
+**Theorem (Identification preserves identity).** For every frame \(\varphi\),
+\[
+\iota_\varphi(0)=1.
+\]
+The additive identity of \(A_\varphi\) corresponds to the multiplicative identity of \(M_\varphi\).
 
-where $(1,1)$ is the identity of $G_0=\mathbb Z^\times\times\mathbb Z^\times$, and $\varphi.\iota(t)$ is the corresponding element of $\varphi.MA$.
+<!-- lean: Formalism.HC.Frame.iotaInv_iota -->
+**Theorem (Left inverse law).** For every frame \(\varphi\) and every \(t\in A_\varphi\),
+\[
+\bar\iota_\varphi(\iota_\varphi(t))=t.
+\]
+This is immediate from the definitions of \(\iota_\varphi\) and \(\bar\iota_\varphi\).
 
----
+<!-- lean: Formalism.HC.Frame.iota_iotaInv -->
+**Theorem (Right inverse law).** For every frame \(\varphi\) and every \(a\in M_\varphi\),
+\[
+\iota_\varphi(\bar\iota_\varphi(a))=a.
+\]
+This is immediate from the definitions of \(\iota_\varphi\) and \(\bar\iota_\varphi\).
 
-## D45. `Formalism.HC.Frame.tau2`
+<!-- lean: Formalism.HC.Frame.iota_bijective -->
+**Theorem (Identification is bijective).** For every frame \(\varphi\), the map
+\[
+\iota_\varphi:A_\varphi\longrightarrow M_\varphi
+\]
+is bijective.
+Indeed, \(M_\varphi\) has the same underlying set as \(A_\varphi\), and \(\iota_\varphi\) is the identity on underlying sets after changing additive notation to multiplicative notation.
 
-For a frame $\varphi$, which is explicit, and an element $t:\varphi.A$, which is explicit, $\varphi.\tau_2(t)$ is the element of $\varphi.GG$ equal to
-
-$$
-((-1,1),\varphi.\iota(t)),
-$$
-
-where $(-1,1)$ is an element of $G_0=\mathbb Z^\times\times\mathbb Z^\times$, and $\varphi.\iota(t)$ is the corresponding element of $\varphi.MA$.
-
----
-
-## D46. `Formalism.HC.Frame.TwoGroup`
-
-For a frame $\varphi$, which is explicit, $\varphi.TwoGroup$ is the proposition
-
-$$
-\exists j:\mathbb N,\quad \varphi.\mathrm{ord}=2^j.
-$$
-
-Thus it asserts that $\varphi.\mathrm{ord}$ is a power of two.
-
----
-
-## D47. `Formalism.HC.Frame.iota_add`
-
-For a frame $\varphi$, which is explicit, and elements $s,t:\varphi.A$, which are explicit,
-
-$$
-\varphi.\iota(s+t)=\varphi.\iota(s)\cdot \varphi.\iota(t).
-$$
-
-The proof is definitional: $\iota$ converts additive notation to multiplicative notation, and multiplication in $\varphi.MA$ corresponds to addition in $\varphi.A$.
-
----
-
-## D48. `Formalism.HC.Frame.iota_zero`
-
-For a frame $\varphi$, which is explicit,
-
-$$
-\varphi.\iota(0)=1,
-$$
-
-where $0$ is the zero of the additive group $\varphi.A$, and $1$ is the identity of the multiplicative group $\varphi.MA$. The proof is definitional.
-
----
-
-## D49. `Formalism.HC.Frame.iotaInv_iota`
-
-For a frame $\varphi$, which is explicit, and an element $t:\varphi.A$, which is explicit,
-
-$$
-\varphi.\iota^{-1}(\varphi.\iota(t))=t.
-$$
-
-The proof is definitional. This theorem is marked as a simplification lemma.
-
----
-
-## D50. `Formalism.HC.Frame.iota_iotaInv`
-
-For a frame $\varphi$, which is explicit, and an element $a:\varphi.MA$, which is explicit,
-
-$$
-\varphi.\iota(\varphi.\iota^{-1}(a))=a.
-$$
-
-The proof is definitional. This theorem is marked as a simplification lemma.
-
----
-
-## D51. `Formalism.HC.Frame.iota_bijective`
-
-For a frame $\varphi$, which is explicit, the function
-
-$$
-\varphi.\iota:\varphi.A\to \varphi.MA
-$$
-
-is bijective. The proof is the standard bijectivity of the conversion from additive notation to multiplicative notation.
-
----
-
-## D52. `Formalism.HC.Frame.natCard_GG`
-
-For a frame $\varphi$, which is explicit, the natural cardinality of $\varphi.GG$ is
-
-$$
-\operatorname{Nat.card}(\varphi.GG)=4\cdot \varphi.\mathrm{ord}.
-$$
-
-The proof proceeds as follows. First, unfold $\varphi.GG$ as $G_0\times \varphi.MA$ and apply the product formula for natural cardinality, so the cardinality is the product of the cardinalities of $G_0$ and $\varphi.MA$. The reference type $G_0$ is a product of two copies of $\mathbb Z^\times$; using the product formula, the cardinality of the finite unit group of $\mathbb Z$, and the fact that $\mathbb Z^\times$ has two elements, one obtains
-
-$$
-\operatorname{Nat.card}(G_0)=4.
-$$
-
-The cardinality of $\varphi.MA$ is $\varphi.\mathrm{ord}$ by D15. Combining these gives $4\cdot\varphi.\mathrm{ord}$.
+<!-- lean: Formalism.HC.Frame.natCard_GG -->
+**Theorem (Cardinality of the auxiliary product group).** For every frame \(\varphi\), the natural-number cardinality of \(\Gamma_\varphi\) is
+\[
+\#\Gamma_\varphi=4\operatorname{ord}_\varphi.
+\]
+Indeed, \(\Gamma_\varphi=\Gamma_0\times M_\varphi\). The group \(\Gamma_0=(\mathbb Z^\times)^2\) has \(4\) elements because \(\mathbb Z^\times=\{\pm1\}\), while \(M_\varphi\) has \(\operatorname{ord}_\varphi\) elements by the cardinality theorem for \(A_\varphi\). Hence the product has \(4\operatorname{ord}_\varphi\) elements.

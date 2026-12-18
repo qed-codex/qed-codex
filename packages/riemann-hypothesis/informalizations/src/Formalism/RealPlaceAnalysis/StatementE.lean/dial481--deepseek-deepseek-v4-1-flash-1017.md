@@ -1,232 +1,121 @@
 ---
 module: "src/Formalism/RealPlaceAnalysis/StatementE.lean"
-declarations: ["Formalism.REAL.Tm", "Formalism.REAL.qminor", "Formalism.REAL.qdet", "Formalism.REAL.RTT", "Formalism.REAL.QSkewRow", "Formalism.REAL.QSkewCol", "Formalism.REAL.QDetCentral", "Formalism.REAL.QDetHW"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "6b5a0d6ba90e56f4196f94184d5cf9754e7cabbc010c4ad1019b445775350b89", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 9, "undecided": 1, "verified": 8, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `Formalism.REAL`, opens `Finset`, and lies in a `noncomputable` section; all declarations below are noncomputable definitions. There are no ambient free variables. The symbol $\mathbb C$ denotes the complex numbers, and $\mathrm{Fin}(n)$ denotes the finite type of natural numbers less than $n$.
+This module is statement-only: it introduces a shifted matrix construction, quantum minors, and the quantum determinant, and then states, without proof, six algebraic properties of the quantum determinant as proposition-valued definitions.
 
-In D1–D3, the ring $A$ is a type in an arbitrary universe, equipped with a ring structure and a $\mathbb C$-algebra structure. In D4–D7 and D9, the quantified type $A$ is explicitly in `Type` (universe 0), not an arbitrary universe; in D8 the quantified type $V$ is also in `Type` (universe 0). The ring $A$ is not assumed commutative. Finite sums and products are taken in the indicated order; in particular, products in $A$ are ordered. The map $\mathbb C\to A$ is the algebra structure map, written `algebraMap` in the source. The symbol $\operatorname{sign}(\sigma)$ denotes the integer sign of a permutation, cast into $A$.
+Throughout, let $[n]=\{0,1,\ldots,n-1\}$ for $n\in\mathbb N$, and let $\delta_{ij}$ be the Kronecker delta. For a unital ring $A$ equipped with a $\mathbb C$-algebra structure, write $c1_A$ for the image of $c\in\mathbb C$ under the structure map. We use two imported conditions. An $[n]\times[n]$ matrix $E=(E_{ij})$ over $A$ satisfies the *general linear commutation relation* if for all $i,j,k,l\in[n]$,
+\[
+E_{ij}E_{kl}-E_{kl}E_{ij}
+=\delta_{jk}E_{il}-\delta_{li}E_{kj}.
+\]
+For a complex vector space $V$, a matrix $E=(E_{ij})$ of complex-linear endomorphisms of $V$, weights $\lambda:[n]\to\mathbb C$, and a vector $v\in V$, we say that $v$ is a *highest-weight vector* of weight $\lambda$ for $E$ if
+\[
+E_{ii}v=\lambda_i v\quad\text{for all }i\in[n],
+\qquad
+E_{ij}v=0\quad\text{for all }i<j.
+\]
 
-No theorem or instance declarations occur in the module; D1–D9 are all definitions. D4–D9 are closed propositions, with all variables bound inside the definition.
+<!-- lean: Formalism.REAL.Tm -->
+**Definition 1 (Shifted matrix).** Let $A$ be a unital $\mathbb C$-algebra, let $E=(E_{ij})_{i,j\in[n]}$ be an $[n]\times[n]$ matrix over $A$, and let $u\in\mathbb C$. The shifted matrix $\mathcal T(E,u)$ is the $[n]\times[n]$ matrix over $A$ with entries
+\[
+\mathcal T(E,u)_{ij}=u1_A\,\delta_{ij}+E_{ij},
+\qquad i,j\in[n].
+\]
 
----
-
-## D1. `Formalism.REAL.Tm`
-
-For an arbitrary-universe type $A$ with a ring structure and a $\mathbb C$-algebra structure, an implicit natural number $n$, an explicit matrix $E:\mathrm{Fin}(n)\to\mathrm{Fin}(n)\to A$, an explicit complex number $u$, and explicit indices $a,b:\mathrm{Fin}(n)$, the definition is
-
-$$
-\operatorname{Tm}(E,u,a,b)
+<!-- lean: Formalism.REAL.qminor -->
+**Definition 2 (Quantum minor).** Let $A$ be a unital $\mathbb C$-algebra, let $E$ be an $[n]\times[n]$ matrix over $A$, let $\alpha:[t]\to[n]$ and $\beta:[t]\to[n]$ be row and column selections, and let $u\in\mathbb C$. The quantum minor $\mathcal Q_E^{\alpha,\beta}(u)$ is
+\[
+\mathcal Q_E^{\alpha,\beta}(u)
 =
-\begin{cases}
-\operatorname{algebraMap}_{\mathbb C\to A}(u)+E(a,b), & a=b,\\
-0+E(a,b), & a\neq b.
-\end{cases}
-$$
-
-Equivalently,
-
-$$
-\operatorname{Tm}(E,u,a,b)
-=
-\bigl(\text{if }a=b\text{ then }\operatorname{algebraMap}(u)\text{ else }0\bigr)+E(a,b).
-$$
-
-The parameters $A$, the ring and algebra structures, and $n$ are implicit; $E,u,a,b$ are explicit.
-
----
-
-## D2. `Formalism.REAL.qminor`
-
-For an arbitrary-universe type $A$ with a ring structure and a $\mathbb C$-algebra structure, implicit natural numbers $n,t$, an explicit matrix $E:\mathrm{Fin}(n)\to\mathrm{Fin}(n)\to A$, explicit row and column maps
-
-$$
-a,b:\mathrm{Fin}(t)\to\mathrm{Fin}(n),
-$$
-
-and an explicit complex number $u$, the definition is
-
-$$
-\operatorname{qminor}(E,a,b,u)
-=
-\sum_{\sigma\in \operatorname{Perm}(\mathrm{Fin}(t))}
-\left(\operatorname{sign}(\sigma)\right)_A
+\sum_{\sigma\in S_t}
+\operatorname{sgn}(\sigma)1_A
 \prod_{k=0}^{t-1}
-\operatorname{Tm}\!\left(E,\,u-k,\,a(\sigma(k)),\,b(k)\right).
-$$
+\mathcal T(E,u-k)_{\alpha(\sigma(k)),\beta(k)},
+\]
+where $S_t$ is the symmetric group on $[t]$, the sign is embedded in $A$ through $1_A$, and the product is taken in the displayed increasing order of $k$.
 
-Here $\left(\operatorname{sign}(\sigma)\right)_A$ is the integer sign of $\sigma$ cast into $A$. The product is the ordered product over $k:\mathrm{Fin}(t)$ in increasing order $0,1,\dots,t-1$, where $k$ is viewed as a complex number in $u-k$. There are no injectivity or size assumptions on $a,b$. The parameters $A,n,t$ and typeclass assumptions are implicit; $E,a,b,u$ are explicit.
-
----
-
-## D3. `Formalism.REAL.qdet`
-
-For an arbitrary-universe type $A$ with a ring structure and a $\mathbb C$-algebra structure, an implicit natural number $n$, an explicit matrix $E:\mathrm{Fin}(n)\to\mathrm{Fin}(n)\to A$, and an explicit complex number $u$, the definition is
-
-$$
-\operatorname{qdet}(E,u)=\operatorname{qminor}(E,\operatorname{id},\operatorname{id},u),
-$$
-
-where $\operatorname{id}:\mathrm{Fin}(n)\to\mathrm{Fin}(n)$ is the identity map.
-
-Explicitly, this is the sum over permutations $\sigma$ of $\mathrm{Fin}(n)$ of
-
-$$
-\operatorname{sign}(\sigma)_A
+<!-- lean: Formalism.REAL.qdet -->
+**Definition 3 (Quantum determinant).** Let $A$ be a unital $\mathbb C$-algebra, let $E$ be an $[n]\times[n]$ matrix over $A$, and let $u\in\mathbb C$. The quantum determinant $\mathcal D_E(u)$ is the quantum minor with identity row and column selections:
+\[
+\mathcal D_E(u)
+=
+\mathcal Q_E^{\operatorname{id}_{[n]},\operatorname{id}_{[n]}}(u)
+=
+\sum_{\sigma\in S_n}
+\operatorname{sgn}(\sigma)1_A
 \prod_{k=0}^{n-1}
-\operatorname{Tm}\!\left(E,\,u-k,\,\sigma(k),\,k\right).
-$$
+\mathcal T(E,u-k)_{\sigma(k),k}.
+\]
 
-The parameters $A$ and $n$ are implicit; $E,u$ are explicit.
-
----
-
-## D4. `Formalism.REAL.RTT`
-
-`Formalism.REAL.RTT` is a closed proposition with no explicit parameters. It states:
-
-For every type $A$ in universe 0 with a ring structure and a $\mathbb C$-algebra structure, every natural number $n$, every matrix $E:\mathrm{Fin}(n)\to\mathrm{Fin}(n)\to A$ satisfying `Formalism.REAL.GlRel E`, every complex numbers $x,y$, and every $a,b,c,d:\mathrm{Fin}(n)$,
-
-$$
-\operatorname{algebraMap}(x-y)\,
-\Bigl(
-\operatorname{Tm}(E,x,a,b)\operatorname{Tm}(E,y,c,d)
+<!-- lean: Formalism.REAL.RTT -->
+**Definition 4 (The RTT relation).** The RTT relation is the proposition that for every unital $\mathbb C$-algebra $A$, every $n$, every $[n]\times[n]$ matrix $E$ over $A$ satisfying the general linear commutation relation, every $x,y\in\mathbb C$, and all $a,b,c,d\in[n]$,
+\[
+(x-y)1_A
+\bigl(
+\mathcal T(E,x)_{ab}\mathcal T(E,y)_{cd}
 -
-\operatorname{Tm}(E,y,c,d)\operatorname{Tm}(E,x,a,b)
-\Bigr)
+\mathcal T(E,y)_{cd}\mathcal T(E,x)_{ab}
+\bigr)
 =
-\operatorname{Tm}(E,x,c,b)\operatorname{Tm}(E,y,a,d)
+\mathcal T(E,x)_{cb}\mathcal T(E,y)_{ad}
 -
-\operatorname{Tm}(E,y,c,b)\operatorname{Tm}(E,x,a,d).
-$$
+\mathcal T(E,y)_{cb}\mathcal T(E,x)_{ad}.
+\]
 
-The equality is in $A$. The hypothesis `Formalism.REAL.GlRel E` is the reference property from the surrounding development.
-
----
-
-## D5. `Formalism.REAL.QSkewRow`
-
-`Formalism.REAL.QSkewRow` is a closed proposition with no explicit parameters. It states:
-
-For every type $A$ in universe 0 with a ring structure and a $\mathbb C$-algebra structure, every natural numbers $n,t$, every matrix $E:\mathrm{Fin}(n)\to\mathrm{Fin}(n)\to A$, every row and column maps
-
-$$
-a,b:\mathrm{Fin}(t)\to\mathrm{Fin}(n),
-$$
-
-every permutation $\tau\in\operatorname{Perm}(\mathrm{Fin}(t))$, and every complex number $u$,
-
-$$
-\operatorname{qminor}(E,\,a\circ \tau,\,b,\,u)
+<!-- lean: Formalism.REAL.QSkewRow -->
+**Definition 5 (Row alternation of quantum minors).** Row alternation is the proposition that for every unital $\mathbb C$-algebra $A$, every $n,t$, every $[n]\times[n]$ matrix $E$ over $A$, every row and column selections $\alpha,\beta:[t]\to[n]$, every permutation $\rho\in S_t$, and every $u\in\mathbb C$,
+\[
+\mathcal Q_E^{\alpha\circ\rho,\beta}(u)
 =
-\left(\operatorname{sign}(\tau)\right)_A
-\operatorname{qminor}(E,a,b,u).
-$$
+\operatorname{sgn}(\rho)1_A\,
+\mathcal Q_E^{\alpha,\beta}(u),
+\]
+where $\alpha\circ\rho$ means first apply $\rho$, then $\alpha$.
 
-There is no `GlRel` hypothesis in this definition. Here $a\circ\tau$ means the row map $k\mapsto a(\tau(k))$.
-
----
-
-## D6. `Formalism.REAL.QSkewCol`
-
-`Formalism.REAL.QSkewCol` is a closed proposition with no explicit parameters. It states:
-
-For every type $A$ in universe 0 with a ring structure and a $\mathbb C$-algebra structure, every natural numbers $n,t$, and every matrix $E:\mathrm{Fin}(n)\to\mathrm{Fin}(n)\to A$, if `Formalism.REAL.GlRel E` holds, then for every row and column maps
-
-$$
-a,b:\mathrm{Fin}(t)\to\mathrm{Fin}(n),
-$$
-
-every permutation $\tau\in\operatorname{Perm}(\mathrm{Fin}(t))$, and every complex number $u$,
-
-$$
-\operatorname{qminor}(E,\,a,\,b\circ \tau,\,u)
+<!-- lean: Formalism.REAL.QSkewCol -->
+**Definition 6 (Column alternation of quantum minors).** Column alternation is the proposition that for every unital $\mathbb C$-algebra $A$, every $n,t$, every $[n]\times[n]$ matrix $E$ over $A$ satisfying the general linear commutation relation, every row and column selections $\alpha,\beta:[t]\to[n]$, every permutation $\rho\in S_t$, and every $u\in\mathbb C$,
+\[
+\mathcal Q_E^{\alpha,\beta\circ\rho}(u)
 =
-\left(\operatorname{sign}(\tau)\right)_A
-\operatorname{qminor}(E,a,b,u).
-$$
+\operatorname{sgn}(\rho)1_A\,
+\mathcal Q_E^{\alpha,\beta}(u),
+\]
+where $\beta\circ\rho$ means first apply $\rho$, then $\beta$.
 
-Here $b\circ\tau$ means the column map $k\mapsto b(\tau(k))$. The `GlRel E` hypothesis occurs before $a,b,\tau,u$.
+<!-- lean: Formalism.REAL.QDetCentral -->
+**Definition 7 (Centrality of the quantum determinant).** Centrality is the proposition that for every unital $\mathbb C$-algebra $A$, every $n$, every $[n]\times[n]$ matrix $E$ over $A$ satisfying the general linear commutation relation, every $u\in\mathbb C$, and all $c,d\in[n]$,
+\[
+\mathcal D_E(u)E_{cd}=E_{cd}\mathcal D_E(u).
+\]
 
----
-
-## D7. `Formalism.REAL.QDetCentral`
-
-`Formalism.REAL.QDetCentral` is a closed proposition with no explicit parameters. It states:
-
-For every type $A$ in universe 0 with a ring structure and a $\mathbb C$-algebra structure, every natural number $n$, and every matrix $E:\mathrm{Fin}(n)\to\mathrm{Fin}(n)\to A$, if `Formalism.REAL.GlRel E` holds, then for every complex number $u$ and every $c,d:\mathrm{Fin}(n)$,
-
-$$
-\operatorname{qdet}(E,u)\,E(c,d)
+<!-- lean: Formalism.REAL.QDetHW -->
+**Definition 8 (Highest-weight action of the quantum determinant).** The highest-weight action property is the proposition that for every complex vector space $V$, every $n$, every $[n]\times[n]$ matrix $E$ of complex-linear endomorphisms of $V$, every weight vector $\lambda:[n]\to\mathbb C$, and every $v\in V$, if $E$ satisfies the general linear commutation relation and $v$ is a highest-weight vector of weight $\lambda$ for $E$, then for every $u\in\mathbb C$,
+\[
+\mathcal D_E(u)v
 =
-E(c,d)\,\operatorname{qdet}(E,u).
-$$
+\left(\prod_{k=0}^{n-1}(u-k+\lambda_k)\right)v.
+\]
 
-The equality is in $A$.
-
----
-
-## D8. `Formalism.REAL.QDetHW`
-
-`Formalism.REAL.QDetHW` is a closed proposition with no explicit parameters. It states:
-
-For every type $V$ in universe 0 with an additive commutative group structure and a $\mathbb C$-module structure, every natural number $n$, every family
-
-$$
-E:\mathrm{Fin}(n)\to\mathrm{Fin}(n)\to \operatorname{End}_{\mathbb C}(V),
-$$
-
-every weight vector $\nu:\mathrm{Fin}(n)\to\mathbb C$, and every $v\in V$, if `Formalism.REAL.GlRel E` holds and `Formalism.REAL.IsHW E ν v` holds, then for every complex number $u$,
-
-$$
-\bigl(\operatorname{qdet}(E,u)\bigr)(v)
-=
-\left(\prod_{k\in\mathrm{Fin}(n)} \bigl(u-k+\nu(k)\bigr)\right)\bullet v.
-$$
-
-Here $\operatorname{qdet}(E,u)$ is an element of $\operatorname{End}_{\mathbb C}(V)$, so it acts on $v$. The product is a product of complex numbers, with $k$ viewed as a complex number; the result multiplies $v$ by complex scalar multiplication. The hypotheses `GlRel E` and `IsHW E ν v` are the reference properties from the surrounding development.
-
----
-
-## D9. `Formalism.REAL.QComatrix`
-
-`Formalism.REAL.QComatrix` is a closed proposition with no explicit parameters. It states:
-
-For every type $A$ in universe 0 with a ring structure and a $\mathbb C$-algebra structure, every natural number $m$, and every matrix
-
-$$
-E:\mathrm{Fin}(m+1)\to\mathrm{Fin}(m+1)\to A,
-$$
-
-if `Formalism.REAL.GlRel E` holds, then for every complex number $u$ and every $i,l:\mathrm{Fin}(m+1)$,
-
-$$
-\sum_{j\in\mathrm{Fin}(m+1)}
-(-1)^{i+j}_A\,
-\operatorname{qminor}\!\left(E,\,
-\operatorname{Fin.succAbove}(j),\,
-\operatorname{Fin.succAbove}(i),\,u\right)
-\operatorname{Tm}\!\left(E,\,u-m,\,j,\,l\right)
+<!-- lean: Formalism.REAL.QComatrix -->
+**Definition 9 (Comatrix identity for the quantum determinant).** For $j\in[m+1]$, let $\iota_j:[m]\to[m+1]$ be the strictly increasing injection onto $[m+1]\setminus\{j\}$ (so $\iota_j(k)=k$ for $k<j$ and $\iota_j(k)=k+1$ for $k\ge j$). The comatrix identity is the proposition that for every unital $\mathbb C$-algebra $A$, every $m$, every $[m+1]\times[m+1]$ matrix $E$ over $A$ satisfying the general linear commutation relation, every $u\in\mathbb C$, and all $i,l\in[m+1]$,
+\[
+\sum_{j=0}^{m}
+(-1)^{i+j}1_A\,
+\mathcal Q_E^{\iota_j,\iota_i}(u)\,
+\mathcal T(E,u-m)_{j,l}
 =
 \begin{cases}
-\operatorname{qdet}(E,u), & i=l,\\
-0, & i\neq l.
+\mathcal D_E(u), & i=l,\\[2mm]
+0, & i\ne l.
 \end{cases}
-$$
-
-Here $(-1)^{i+j}_A$ means $(-1)^{(i:\mathbb N)+(j:\mathbb N)}$ cast into $A$. The maps
-
-$$
-\operatorname{Fin.succAbove}(j),\ \operatorname{Fin.succAbove}(i)
-$$
-
-are the increasing embeddings $\mathrm{Fin}(m)\to\mathrm{Fin}(m+1)$ obtained by omitting $j$ and $i$, respectively. Thus the `qminor` in the sum is used with size parameter $t=m$, row map omitting $j$, and column map omitting $i$. The final factor is $\operatorname{Tm}(E,u-m,j,l)$, where $m$ is viewed as a complex number.
+\]

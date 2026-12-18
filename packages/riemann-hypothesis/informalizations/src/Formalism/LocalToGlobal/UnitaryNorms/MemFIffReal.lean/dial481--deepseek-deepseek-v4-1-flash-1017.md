@@ -1,369 +1,203 @@
 ---
 module: "src/Formalism/LocalToGlobal/UnitaryNorms/MemFIffReal.lean"
-declarations: ["Formalism.L2.Host.realPl", "Formalism.L2.Host.RealPlBij"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "f61a849978e7e01725bc43d216e07a3789a6e8575b44da5a3b0a5c056856cb13", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 28, "undecided": 20, "verified": 2, "wrong": 6}
 ---
 
-# Setting
-
-The module is a noncomputable section in the namespace `Formalism.L2.Host`. It opens `NumberField`, `IsDedekindDomain`, `Formalism.BasicNotions`, and `Formalism.FrobeniusOrbits`.
-
-Throughout, $R$ denotes an element of `Ranks`, $H$ denotes an element of `Host R`, and $D$ denotes an element of `D7`. The types `Host R` and `D7` lie in `Type 1`. The structures `Frame H` and `HostTied D` lie in `Type`. All definitions in the module are noncomputable. No additional ambient assumptions are introduced beyond those in each declaration.
-
-For readability, for a host $H$ write
-- $E_H$ for $H.E$,
-- $F_H$ for $H.F$,
-- $K_H$ for $H.K$,
-- $\mathrm{EQ}_H$ for $H.EQ$,
-- $\mathrm{FQ}_H$ for $H.FQ$,
-- $d_H$ for $H.d$,
-- $\mathrm{conj}_H$ for $H.conj$,
-- $\mathrm{emb}_H(g,x)$ for $H.emb\,g\,x$,
-- $s_H$ for $H.sqrtMinusD$,
-- $\mathrm{galE}_H(\sigma)$ for $H.galE\,\sigma$,
-- $\mathrm{ActsAs}_H(s,g)$ for $H.ActsAs\,s\,g$.
-
-Let $Qb$ denote `Formalism.L2.Host.Qb`, the algebraic closure of $\mathbb Q$, and let $\mathrm{Fld}$ denote an intermediate field of $Qb$ over $\mathbb Q$. For a frame $T$ over $H$, write $j_T$ for its first field, $\iota_T$ for its second field, $\mathrm{iso}_T$ for its associated equivalence, $\mathrm{carry}_T$ for its carry map, and $sQ_T$ for its action map.
-
-In the `Frame` namespace, $R$ and $H$ are implicit variables and $T$ is explicit. In the `HostTied` namespace, $D$ is implicit and $T$ is explicit.
-
-## D1. `Formalism.L2.Host.Frame`
-
-For an implicit $R$ and an explicit $H$, the structure `Frame H` consists of three fields, in order:
-
-1. $j_T : E_H \to_{\mathbb Q} Qb$, a $\mathbb Q$-algebra homomorphism.
-2. $\iota_T : Qb \to \mathbb C$, a ring homomorphism.
-3. A proof that for every $x\in E_H$,
-   
-
-$$
-\iota_T(j_T(x)) = H.\varphi_0(x).
-$$
-
-## D2. `Formalism.L2.Host.Frame.range`
-
-For implicit $R$, implicit $H$, and explicit $T$, the field range of $j_T$ equals $\mathrm{EQ}_H$:
-
-$$
-\operatorname{fieldRange}(j_T) = \mathrm{EQ}_H .
-$$
-
-The proof is exactly `Formalism.HC.HostRaw.range_eq` applied to $j_T$.
-
-## D3. `Formalism.L2.Host.Frame.iso`
-
-For implicit $R$, implicit $H$, and explicit $T$, the definition `T.iso` is a $\mathbb Q$-algebra equivalence
-
-$$
-E_H \simeq_{\mathbb Q} \mathrm{EQ}_H,
-$$
-
-defined as $H.jOf(j_T)$.
-
-## D4. `Formalism.L2.Host.Frame.iso_coe`
-
-For implicit $R$, implicit $H$, explicit $T$, and $x\in E_H$, the underlying element of $Qb$ represented by $\mathrm{iso}_T(x)$ is
-
-$$
-(\mathrm{iso}_T(x) : Qb) = j_T(x).
-$$
-
-The proof is by reflexivity.
-
-## D5. `Formalism.L2.Host.Frame.galOf`
-
-For implicit $R$, implicit $H$, and explicit $T$, the fixing subgroup of the field range of $j_T$ equals the fixing subgroup of $\mathrm{EQ}_H$:
-
-$$
-\operatorname{fixingSubgroup}\bigl(\operatorname{fieldRange}(j_T)\bigr)
-= \operatorname{GalOf}(\mathrm{EQ}_H).
-$$
-
-The proof rewrites using D2.
-
-## D6. `Formalism.L2.Host.Frame.mem_F`
-
-For implicit $R$, implicit $H$, explicit $T$, and $x\in E_H$,
-
-$$
-x\in F_H \iff j_T(x)\in \mathrm{FQ}_H.
-$$
-
-The proof is `Formalism.HC.HostRaw.mem_F_iff` applied to $j_T$ and $x$.
-
-## D7. `Formalism.L2.Host.Frame.mem_K`
-
-For implicit $R$, implicit $H$, explicit $T$, and $x\in E_H$,
-
-$$
-x\in K_H \iff j_T(x)\in \mathrm{KQ}(d_H).
-$$
-
-The proof is `Formalism.HC.HostRaw.mem_K_iff` applied to $j_T$ and $x$.
-
-## D8. `Formalism.L2.Host.Frame.conj`
-
-For implicit $R$, implicit $H$, explicit $T$, and $x\in E_H$,
-
-$$
-\iota_T\bigl(j_T(\mathrm{conj}_H(x))\bigr)
-= \overline{\iota_T(j_T(x))},
-$$
-
-where the bar denotes complex conjugation. The proof applies `Formalism.HC.HostAx.conjE_apply` to the composite ring homomorphism $\iota_T\circ j_T$.
-
-## D9. `Formalism.L2.Host.Frame.mem_F_iff_real`
-
-For implicit $R$, implicit $H$, explicit $T$, and $x\in E_H$,
-
-$$
-x\in F_H
-\iff
-\overline{\iota_T(j_T(x))} = \iota_T(j_T(x)).
-$$
-
-The proof uses D8 and `Formalism.HC.HostAx.conjE_mem_hostF_iff`. The forward implication applies the composite map; the reverse implication uses injectivity of $j_T$ and $\iota_T$.
-
-## D10. `Formalism.L2.Host.Frame.sqrtMinusD`
-
-For implicit $R$, implicit $H$, and explicit $T$,
-
-$$
-\iota_T\bigl(j_T(s_H)\bigr)
-= \mathrm i \sqrt{d_H},
-$$
-
-where $\sqrt{d_H}$ is the real square root cast into $\mathbb C$. The proof rewrites using the frame condition and then applies $H.\varphi_0\in H.cmType$, using that $s_H=H.sqd$.
-
-## D11. `Formalism.L2.Host.Frame.carry`
-
-For implicit $R$, implicit $H$, explicit $T$, and an automorphism $\sigma\in \operatorname{Gal}(E_H/\mathbb Q)$, the definition $\mathrm{carry}_T(\sigma)$ is the $\mathbb Q$-algebra homomorphism
-
-$$
-\mathrm{EQ}_H \to_{\mathbb Q} Qb
-$$
-
-given by
-
-$$
-x \mapsto j_T\bigl(\sigma(\mathrm{iso}_T^{-1}(x))\bigr).
-$$
-
-Equivalently, it is obtained by transporting the action of $\sigma$ through $\mathrm{iso}_T$.
-
-## D12. `Formalism.L2.Host.Frame.carry_iso`
-
-For implicit $R$, implicit $H$, explicit $T$, $\sigma\in \operatorname{Gal}(E_H/\mathbb Q)$, and $x\in E_H$,
-
-$$
-\mathrm{carry}_T(\sigma)\bigl(\mathrm{iso}_T(x)\bigr)
-= j_T(\sigma(x)).
-$$
-
-The proof is by simplification of the definition of `carry`.
-
-## D13. `Formalism.L2.Host.Frame.galE_acts`
-
-For implicit $R$, implicit $H$, explicit $T$, and $\sigma\in \operatorname{Gal}(E_H/\mathbb Q)$,
-
-$$
-\mathrm{ActsAs}_H\bigl(\mathrm{carry}_T(\sigma),\ \mathrm{galE}_H(\sigma)\bigr).
-$$
-
-The proof is exactly `Formalism.HC.HostRaw.actsAs_gal` applied to $j_T$ and $\sigma$.
-
-## D14. `Formalism.L2.Host.Frame.sQ`
-
-For implicit $R$, implicit $H$, explicit $T$, and $g\in R.GG$, the definition $sQ_T(g)$ is the $\mathbb Q$-algebra homomorphism
-
-$$
-\mathrm{EQ}_H \to_{\mathbb Q} Qb
-$$
-
-defined by
-
-$$
-sQ_T(g) = \mathrm{carry}_T\bigl(H.\mathrm{sigmaOf}(g)\bigr).
-$$
-
-Since $H.\mathrm{sigmaOf}(g)=H.gal^{-1}(g)$, this is the action corresponding to $g$.
-
-## D15. `Formalism.L2.Host.Frame.sQ_acts`
-
-For implicit $R$, implicit $H$, explicit $T$, and $g\in R.GG$,
-
-$$
-\mathrm{ActsAs}_H\bigl(sQ_T(g),\, g\bigr).
-$$
-
-The proof applies D13 to $H.\mathrm{sigmaOf}(g)$, then uses that $H.galE(H.\mathrm{sigmaOf}(g))=g$.
-
-## D16. `Formalism.L2.Host.Frame.sQ_injective`
-
-For implicit $R$, implicit $H$, and explicit $T$, the map
-
-$$
-sQ_T : R.GG \to \operatorname{Hom}_{\mathbb Q}(\mathrm{EQ}_H,Qb)
-$$
-
-is injective. The proof assumes $sQ_T(g)=sQ_T(g')$, uses D15 for both, applies injectivity of $j_T$ to obtain $H.gal^{-1}(g)=H.gal^{-1}(g')$, and then uses injectivity of $H.gal^{-1}$ to conclude $g=g'$.
-
-## D17. `Formalism.L2.Host.Frame.label`
-
-For implicit $R$, implicit $H$, explicit $T$, and any $\mathbb Q$-algebra homomorphism
-
-$$
-s:\mathrm{EQ}_H\to_{\mathbb Q}Qb,
-$$
-
-there exists a unique $g\in R.GG$ such that
-
-$$
-\mathrm{ActsAs}_H(s,g).
-$$
-
-The proof forms $f'=s\circ \mathrm{iso}_T$, then uses $H.jOf(f')$ and $\mathrm{iso}_T$ to construct an automorphism $\sigma$ of $E_H$ with $\mathrm{carry}_T(\sigma)=s$. Existence follows from D13 applied to $\sigma$; uniqueness follows from `Formalism.HC.HostRaw.ActsAs.label_unique`.
-
-## D18. `Formalism.L2.Host.Frame.emb_eq`
-
-For implicit $R$, implicit $H$, explicit $T$, $g\in R.GG$, and $x\in E_H$,
-
-$$
-\mathrm{emb}_H(g,x)
-= \iota_T\bigl(sQ_T(g)(\mathrm{iso}_T(x))\bigr).
-$$
-
-The proof unfolds $sQ_T$, uses D12, and then uses the frame condition involving $H.\varphi_0$.
-
-## D19. `Formalism.L2.Host.Frame.emb_eq_of_acts`
-
-For implicit $R$, implicit $H$, explicit $T$, implicit $g\in R.GG$, implicit
-
-$$
-s:\mathrm{EQ}_H\to_{\mathbb Q}Qb,
-$$
-
-and a hypothesis $hs:\mathrm{ActsAs}_H(s,g)$, for every $x\in E_H$,
-
-$$
-\mathrm{emb}_H(g,x)
-= \iota_T\bigl(s(\mathrm{iso}_T(x))\bigr).
-$$
-
-The proof applies the definition of $\mathrm{ActsAs}_H$ to $j_T$ and $x$, obtaining
-
-$$
-s(\mathrm{iso}_T(x)) = j_T(H.gal^{-1}(g)(x)),
-$$
-
-and then uses the frame condition.
-
-## D20. `Formalism.L2.Host.Frame.sQ_sqrt_d`
-
-For implicit $R$, implicit $H$, explicit $T$, $g\in R.GG$, $x\in \mathrm{EQ}_H$, and a hypothesis that the underlying element of $x$ in $Qb$ satisfies
-
-$$
-x^2 = -d_H,
-$$
-
-one has
-
-$$
-sQ_T(g)(x)
-= \bigl((g_{1,2}:\mathbb Z^\times):\mathbb Qb\bigr)\cdot x,
-$$
-
-where $g_{1,2}$ is the second integer-unit component of the first factor of $g$. The proof applies D15 and `Formalism.HC.HostRaw.ActsAs.sqrt_d`.
-
-## D21. `Formalism.L2.Host.Frame.exists`
-
-For implicit $R$ and explicit $H$, there exists a frame over $H$:
-
-$$
-\operatorname{Nonempty}(\mathrm{Frame}(H)).
-$$
-
-The proof chooses a $\mathbb Q$-algebra embedding $j:E_H\to_{\mathbb Q}Qb$ using `IsAlgClosed.lift`. It then puts the induced $E_H$-algebra structure on $Qb$ and the algebra structure on $\mathbb C$ induced by $H.\varphi_0$. Since $Qb$ is algebraic over $\mathbb Q$, it shows $E_H$ is algebraic over $Qb$, and chooses an $E_H$-algebra homomorphism $\iota:Qb\to\mathbb C$ using `IsAlgClosed.lift`. The required commutation condition follows from the commutativity of $\iota$ with the algebra structure.
-
-## D22. `Formalism.L2.Host.realPl`
-
-For implicit $R$, explicit $H$, and $g\in R.Psi$, the definition `realPl H g` is the infinite place of $F_H$ defined by
-
-$$
-\operatorname{InfinitePlace.mk}\bigl(\mathrm{emb}_H(g)\circ \iota_{F_H}\bigr),
-$$
-
-where $\iota_{F_H}$ is the inclusion of $F_H$ into $E_H$. In words, it is the place of the real subfield obtained by restricting the embedding $\mathrm{emb}_H(g)$ to $F_H$.
-
-## D23. `Formalism.L2.Host.RealPlBij`
-
-For implicit $R$ and explicit $H$, the definition `RealPlBij H` is the proposition that the map
-
-$$
-\mathrm{realPl}_H : R.Psi \to \operatorname{InfinitePlace}(F_H)
-$$
-
-is bijective.
-
-## D24. `Formalism.L2.Host.HostTied`
-
-For explicit $D$, the structure `HostTied D` consists of three fields, in order:
-
-1. $fr:\mathrm{Frame}(D.host)$.
-2. $jLL : D.what_2.LL \to Qb$, a ring homomorphism.
-3. A proof that for every $y\in D.what_2.LL$,
-   
-
-$$
-fr.\iota(jLL(y)) = D.what_2.embLL(y).
-$$
-
-## D25. `Formalism.L2.Host.HostTied.embE`
-
-For implicit $D$, explicit $T$, and $x\in D.host.E$,
-
-$$
-T.jLL\bigl(D.embE(x)\bigr) = T.fr.j(x).
-$$
-
-The proof applies injectivity of $T.fr.\iota$. Using the third field of `HostTied` at $y=D.embE(x)$, the left side becomes $D.what_2.embLL(D.embE(x))$, which by `D.embE_φ₀` equals $D.host.\varphi_0(x)$. The frame condition for $T.fr$ gives the same value for $T.fr.\iota(T.fr.j(x))$. Injectivity of $T.fr.\iota$ yields the equality.
-
-## D26. `Formalism.L2.Host.HostTied.LLQ`
-
-For implicit $D$ and explicit $T$, the definition `T.LLQ` is the intermediate field of $Qb$ over $\mathbb Q$ given by the field range of the ring homomorphism $jLL$, regarded as a $\mathbb Q$-algebra homomorphism:
-
-$$
-T.LLQ = \operatorname{fieldRange}(jLL_{\mathbb Q}).
-$$
-
-## D27. `Formalism.L2.Host.HostTied.EQ_le_LLQ`
-
-For implicit $D$ and explicit $T$,
-
-$$
-\mathrm{EQ}_{D.host} \le T.LLQ.
-$$
-
-The proof takes $y\in \mathrm{EQ}_{D.host}$. By D2 applied to $T.fr$, $y$ lies in the field range of $T.fr.j$, so $y=T.fr.j(x)$ for some $x\in D.host.E$. By D25, $T.fr.j(x)=T.jLL(D.embE(x))$, so $y$ lies in the field range of $jLL$, which is $T.LLQ$.
-
-## D28. `Formalism.L2.Host.HostTied.exists`
-
-For explicit $D$, there exists a `HostTied D`:
-
-$$
-\operatorname{Nonempty}(\mathrm{HostTied}(D)).
-$$
-
-The proof chooses a $\mathbb Q$-algebra embedding $jLL:D.what_2.LL\to_{\mathbb Q}Qb$ using `IsAlgClosed.lift`, and uses it to put an algebra structure on $Qb$. It puts the algebra structure on $\mathbb C$ induced by $D.what_2.embLL$. Since $Qb$ is algebraic over $\mathbb Q$, it shows $D.what_2.LL$ is algebraic over $Qb$, and chooses an algebra homomorphism $\iota:Qb\to\mathbb C$ over $D.what_2.LL$. It defines
-
-$$
-j:D.host.E \to_{\mathbb Q} Qb
-$$
-
-as the composite of $jLL$ with $D.embE$, viewed as a $\mathbb Q$-algebra homomorphism. The frame condition follows from `D.embE_φ₀`. The resulting `HostTied` uses this frame, the chosen $jLL$, and the commutation property of $\iota$.
+# Mathematical Exposition
+
+Fix a ranks datum \(R\), whose underlying frame carries a finite abelian group \(A_R\) of positive order \(n_R\) (written multiplicatively) and the group
+\[
+G_R=G_0\times A_R,
+\qquad
+G_0=\mathbb Z^\times\times\mathbb Z^\times,
+\]
+together with the subgroup
+\[
+\Psi_R=\{g\in G_R:\text{ the second component of the }G_0\text{-factor of }g\text{ is }1\}.
+\]
+Let \(\overline{\mathbb Q}\) be the algebraic closure of \(\mathbb Q\). For a host \(H\) over \(R\), let \(E\) be its Galois number field, let \(\gamma_H:\operatorname{Aut}_{\mathbb Q}(E)\to G_R\) be its Galois identification, let \(\varphi_H:E\to\mathbb C\) be its fixed complex embedding, let \(c_H=\gamma_H^{-1}((-1,-1),1)\) be its complex conjugation automorphism on \(E\), let \(d_H\in\mathbb N\) be its quadratic parameter, and let \(a_H\in E\) be its chosen square root of \(-d_H\) (so \(a_H^2=-d_H\) and \(\varphi_H(a_H)=i\sqrt{d_H}\)). For \(g\in G_R\), set \(\sigma_g=\gamma_H^{-1}(g)\), and define \(\mathrm{emb}_H(g)=\varphi_H\circ\sigma_g:E\to\mathbb C\). The field \(E_H^{\mathrm{EQ}}\subset\overline{\mathbb Q}\) is the compositum of the images \(e(E)\) over all \(\mathbb Q\)-algebra embeddings \(e:E\to\overline{\mathbb Q}\). The field \(F_H^{\mathrm Q}\subset\overline{\mathbb Q}\) is the compositum of the images \(e(F_H)\), where \(F_H\subset E\) is the maximal real subfield of \(E\). The field \(K_H^{\mathrm Q}\subset\overline{\mathbb Q}\) is generated over \(\mathbb Q\) by all square roots of \(-d_H\), and \(K_H=\mathbb Q(a_H)\subset E\). For a \(\mathbb Q\)-algebra homomorphism \(\lambda:E_H^{\mathrm{EQ}}\to\overline{\mathbb Q}\) and \(g\in G_R\), say that \(\lambda\) acts as \(g\) if
+\[
+\lambda(e(x))=e(\sigma_g(x))
+\]
+for every \(\mathbb Q\)-embedding \(e:E\to\overline{\mathbb Q}\) and every \(x\in E\).
+
+The main results are: every host admits a frame; the range of any frame embedding is exactly \(E_H^{\mathrm{EQ}}\); frames transport the host action to \(E_H^{\mathrm{EQ}}\) and give a unique label \(g\in G_R\) for every \(\mathbb Q\)-algebra homomorphism \(E_H^{\mathrm{EQ}}\to\overline{\mathbb Q}\) acting compatibly; and every global arithmetic datum \(D\) coupling a host with a larger Galois number field and compatible complex embeddings (as in Definition 24) admits a tied host extending the frame to that larger field.
+
+<!-- lean: Formalism.L2.Host.Frame -->
+**Definition 1 (Frame).** A frame \(T\) for \(H\) consists of a \(\mathbb Q\)-algebra embedding \(j_T:E\to\overline{\mathbb Q}\) and a ring homomorphism \(\iota_T:\overline{\mathbb Q}\to\mathbb C\) such that
+\[
+\iota_T(j_T(x))=\varphi_H(x)
+\]
+for every \(x\in E\).
+
+<!-- lean: Formalism.L2.Host.Frame.range -->
+**Theorem 2 (Range of a frame).** For every frame \(T\) for \(H\), the image \(j_T(E)\) is exactly the field \(E_H^{\mathrm{EQ}}\).
+
+<!-- lean: Formalism.L2.Host.Frame.iso -->
+**Definition 3 (Frame equivalence).** The frame equivalence \(\Phi_T:E\to E_H^{\mathrm{EQ}}\) is the \(\mathbb Q\)-algebra equivalence defined by \(\Phi_T(x)=j_T(x)\), with codomain restricted to \(E_H^{\mathrm{EQ}}\).
+
+<!-- lean: Formalism.L2.Host.Frame.iso_coe -->
+**Lemma 4 (Underlying value of the frame equivalence).** For every \(x\in E\), the element \(\Phi_T(x)\in E_H^{\mathrm{EQ}}\subset\overline{\mathbb Q}\) is equal to \(j_T(x)\).
+
+<!-- lean: Formalism.L2.Host.Frame.galOf -->
+**Proposition 5 (Fixing subgroup of the frame range).** Let \(\operatorname{GalOf}(L)\) denote the subgroup of \(\operatorname{Aut}_{\mathbb Q}(\overline{\mathbb Q})\) fixing \(L\) pointwise. Then the fixing subgroup of \(j_T(E)\) equals \(\operatorname{GalOf}(E_H^{\mathrm{EQ}})\). This follows immediately from Theorem 2.
+
+<!-- lean: Formalism.L2.Host.Frame.mem_F -->
+**Proposition 6 (Real elements via a frame).** For \(x\in E\), one has \(x\in F_H\) if and only if \(j_T(x)\in F_H^{\mathrm Q}\).
+
+<!-- lean: Formalism.L2.Host.Frame.mem_K -->
+**Proposition 7 (Elements of the quadratic field via a frame).** For \(x\in E\), one has \(x\in K_H\) if and only if \(j_T(x)\in K_H^{\mathrm Q}\).
+
+<!-- lean: Formalism.L2.Host.Frame.conj -->
+**Proposition 8 (Conjugation under a frame).** For every \(x\in E\),
+\[
+\iota_T(j_T(c_H x))=\overline{\iota_T(j_T x)},
+\]
+where the bar denotes complex conjugation. This is the host conjugation axiom applied to the embedding \(\iota_T\circ j_T\).
+
+<!-- lean: Formalism.L2.Host.Frame.mem_F_iff_real -->
+**Theorem 9 (Real subfield characterized by real values).** For \(x\in E\), one has \(x\in F_H\) if and only if \(\iota_T(j_T(x))\) is fixed by complex conjugation.
+
+*Proof.* By Proposition 8, \(\iota_T(j_T(c_H x))=\overline{\iota_T(j_T x)}\). If \(x\in F_H\), then \(c_H x=x\), so the value is real. Conversely, if \(\overline{\iota_T(j_T x)}=\iota_T(j_T x)\), then Proposition 8 gives \(\iota_T(j_T(c_H x))=\iota_T(j_T x)\). The maps \(j_T\) and \(\iota_T\) are injective field homomorphisms, hence \(c_H x=x\), so \(x\) lies in the fixed field \(F_H\). \(\square\)
+
+<!-- lean: Formalism.L2.Host.Frame.sqrtMinusD -->
+**Theorem 10 (Image of a chosen square root of minus \(d\)).** For the chosen square root \(a_H\in E\) of \(-d_H\), one has
+\[
+\iota_T(j_T(a_H))=i\sqrt{d_H},
+\]
+where \(i\) is the imaginary unit and \(\sqrt{d_H}\) is the nonnegative real square root. Indeed, the frame compatibility gives \(\iota_T(j_T(a_H))=\varphi_H(a_H)\), and the host axiom for the complex embedding gives \(\varphi_H(a_H)=i\sqrt{d_H}\).
+
+<!-- lean: Formalism.L2.Host.Frame.carry -->
+**Definition 11 (Carried automorphism).** For \(\sigma\in\operatorname{Aut}_{\mathbb Q}(E)\), define \(C_T(\sigma):E_H^{\mathrm{EQ}}\to\overline{\mathbb Q}\) by
+\[
+C_T(\sigma)(x)=j_T\bigl(\sigma(\Phi_T^{-1}(x))\bigr).
+\]
+Thus one first applies \(\Phi_T^{-1}\), then \(\sigma\), then \(j_T\). This is a \(\mathbb Q\)-algebra homomorphism.
+
+<!-- lean: Formalism.L2.Host.Frame.carry_iso -->
+**Lemma 12 (Carried automorphism on the embedded copy).** For every \(\sigma\in\operatorname{Aut}_{\mathbb Q}(E)\) and every \(x\in E\),
+\[
+C_T(\sigma)(\Phi_T(x))=j_T(\sigma(x)).
+\]
+
+<!-- lean: Formalism.L2.Host.Frame.galE_acts -->
+**Proposition 13 (Carried automorphisms realize the host action).** For every \(\sigma\in\operatorname{Aut}_{\mathbb Q}(E)\), the map \(C_T(\sigma)\) acts as \(\gamma_H(\sigma)\). This is exactly the host action axiom for the embedding \(j_T\).
+
+<!-- lean: Formalism.L2.Host.Frame.sQ -->
+**Definition 14 (Action map on the host closure).** For \(g\in G_R\), define
+\[
+s_{T,Q}(g)=C_T(\sigma_g).
+\]
+Equivalently, \(s_{T,Q}(g)(x)=j_T(\sigma_g(\Phi_T^{-1}(x)))\) for \(x\in E_H^{\mathrm{EQ}}\).
+
+<!-- lean: Formalism.L2.Host.Frame.sQ_acts -->
+**Proposition 15 (The action map realizes the given element).** For every \(g\in G_R\), the homomorphism \(s_{T,Q}(g)\) acts as \(g\). This follows from Proposition 13 and \(\gamma_H(\sigma_g)=g\).
+
+<!-- lean: Formalism.L2.Host.Frame.sQ_injective -->
+**Theorem 16 (Injectivity of the action map).** The map \(g\mapsto s_{T,Q}(g)\) from \(G_R\) to \(\mathbb Q\)-algebra homomorphisms \(E_H^{\mathrm{EQ}}\to\overline{\mathbb Q}\) is injective.
+
+*Proof.* Suppose \(s_{T,Q}(g)=s_{T,Q}(h)\). For every \(x\in E\), Proposition 15 applied to both \(g\) and \(h\), using the embedding \(j_T\), gives
+\[
+j_T(\sigma_g x)=s_{T,Q}(g)(j_T x)=s_{T,Q}(h)(j_T x)=j_T(\sigma_h x).
+\]
+Since \(j_T\) is injective, \(\sigma_g x=\sigma_h x\) for all \(x\), hence \(\sigma_g=\sigma_h\). Applying the injective map \(\gamma_H\) gives \(g=h\). \(\square\)
+
+<!-- lean: Formalism.L2.Host.Frame.label -->
+**Theorem 17 (Unique label of a homomorphism).** For every \(\mathbb Q\)-algebra homomorphism \(\lambda:E_H^{\mathrm{EQ}}\to\overline{\mathbb Q}\), there exists a unique \(g\in G_R\) such that \(\lambda\) acts as \(g\).
+
+*Proof.* Let \(\lambda'=\lambda\circ\Phi_T:E\to\overline{\mathbb Q}\). The host's identification of \(E\) with \(E_H^{\mathrm{EQ}}\) along \(\lambda'\) gives an equivalence \(\alpha:E\to E_H^{\mathrm{EQ}}\) whose underlying value at \(x\) is \(\lambda'(x)\). Define \(\sigma=\Phi_T^{-1}\circ\alpha\in\operatorname{Aut}_{\mathbb Q}(E)\). Then for \(x\in E\),
+\[
+C_T(\sigma)(\Phi_T(x))=j_T(\sigma(x))
+=j_T(\Phi_T^{-1}(\alpha(x)))=\alpha(x)=\lambda(\Phi_T(x)).
+\]
+Thus \(C_T(\sigma)=\lambda\). Set \(g=\gamma_H(\sigma)\). Then \(\lambda=C_T(\sigma)=s_{T,Q}(g)\), so by Proposition 15, \(\lambda\) acts as \(g\). The host supplies uniqueness of the acting label, so this \(g\) is unique. \(\square\)
+
+<!-- lean: Formalism.L2.Host.Frame.emb_eq -->
+**Theorem 18 (Formula for the complex embedding).** For every \(g\in G_R\) and \(x\in E\),
+\[
+\mathrm{emb}_H(g)(x)=\iota_T\bigl(s_{T,Q}(g)(\Phi_T(x))\bigr).
+\]
+
+*Proof.* By definition \(s_{T,Q}(g)=C_T(\sigma_g)\). Lemma 12 gives \(s_{T,Q}(g)(\Phi_T(x))=j_T(\sigma_g x)\). Applying \(\iota_T\) and the frame compatibility yields \(\iota_T(j_T(\sigma_g x))=\varphi_H(\sigma_g x)=\mathrm{emb}_H(g)(x)\). \(\square\)
+
+<!-- lean: Formalism.L2.Host.Frame.emb_eq_of_acts -->
+**Corollary 19 (Formula for any acting homomorphism).** Let \(\lambda:E_H^{\mathrm{EQ}}\to\overline{\mathbb Q}\) act as \(g\in G_R\). Then for every \(x\in E\),
+\[
+\mathrm{emb}_H(g)(x)=\iota_T(\lambda(\Phi_T(x))).
+\]
+
+*Proof.* Since \(\lambda\) acts as \(g\), evaluating at the embedding \(j_T\) gives \(\lambda(j_T x)=j_T(\sigma_g x)\). Because \(\Phi_T(x)\) has underlying value \(j_T(x)\), we obtain \(\iota_T(\lambda(\Phi_T(x)))=\iota_T(j_T(\sigma_g x))=\varphi_H(\sigma_g x)=\mathrm{emb}_H(g)(x)\). \(\square\)
+
+<!-- lean: Formalism.L2.Host.Frame.sQ_sqrt_d -->
+**Theorem 20 (Action on square roots of minus \(d\)).** Let \(g\in G_R\), and let \(x\in E_H^{\mathrm{EQ}}\) satisfy \(x^2=-d_H\) in \(\overline{\mathbb Q}\). Let \(v(g)\in\mathbb Z^\times\) be the second component of the \(G_0\)-factor of \(g\), viewed as an element of \(\overline{\mathbb Q}\). Then
+\[
+s_{T,Q}(g)(x)=v(g)x.
+\]
+This follows from Proposition 15 and the host action axiom describing how \(g\) permutes square roots of \(-d_H\).
+
+<!-- lean: Formalism.L2.Host.Frame.exists -->
+**Theorem 21 (Existence of frames).** Every host \(H\) admits a frame.
+
+*Proof.* Choose a \(\mathbb Q\)-algebra embedding \(j:E\to\overline{\mathbb Q}\), possible because \(\overline{\mathbb Q}\) is algebraically closed. Since \(\overline{\mathbb Q}\) is algebraic over \(\mathbb Q\), it is algebraic over \(E\) via \(j\). The algebraically closed field \(\mathbb C\) therefore admits an \(E\)-embedding \(\iota:\overline{\mathbb Q}\to\mathbb C\) extending \(\varphi_H:E\to\mathbb C\). Then \(\iota(j(x))=\varphi_H(x)\) for all \(x\in E\), so \((j,\iota)\) is a frame. \(\square\)
+
+<!-- lean: Formalism.L2.Host.realPl -->
+**Definition 22 (Real place induced by a host element).** For \(g\in\Psi_R\), let \(\mathrm{realPl}_H(g)\) be the infinite place of \(F_H\) represented by the embedding \(F_H\hookrightarrow E\xrightarrow{\mathrm{emb}_H(g)}\mathbb C\).
+
+<!-- lean: Formalism.L2.Host.RealPlBij -->
+**Definition 23 (Real-place bijectivity condition).** The proposition \(\mathrm{RealPlBij}(H)\) states that the map
+\[
+g\mapsto \mathrm{realPl}_H(g)
+\]
+is a bijection from \(\Psi_R\) onto the set of infinite places of \(F_H\). This is a condition on \(H\); it is not proved in the present module.
+
+<!-- lean: Formalism.L2.Host.HostTied -->
+**Definition 24 (Tied host).** Let \(D\) be a global \(D7\)-datum, which supplies a ranks datum \(R_D\), a host \(H_D\) over \(R_D\) with number field \(E_D\) and fixed complex embedding \(\varphi_{0,D}:E_D\to\mathbb C\), a totally complex Galois number field \(L\) with a complex embedding \(\mathrm{emb}_L:L\to\mathbb C\), and a ring homomorphism \(\mathrm{emb}_{E,L}:E_D\to L\) such that
+\[
+\mathrm{emb}_L\circ\mathrm{emb}_{E,L}=\varphi_{0,D}.
+\]
+A tied host \(U\) over \(D\) consists of a frame \(T_U\) for \(H_D\), a ring homomorphism \(j_{L,U}:L\to\overline{\mathbb Q}\), and the compatibility
+\[
+\iota_{T_U}(j_{L,U}(y))=\mathrm{emb}_L(y)
+\]
+for every \(y\in L\).
+
+<!-- lean: Formalism.L2.Host.HostTied.embE -->
+**Proposition 25 (Compatibility on the host field).** For every \(x\in E_D\),
+\[
+j_{L,U}(\mathrm{emb}_{E,L}(x))=j_{T_U}(x).
+\]
+
+*Proof.* Apply the injective map \(\iota_{T_U}\). By the tied-host compatibility and the defining identity \(\mathrm{emb}_L\circ\mathrm{emb}_{E,L}=\varphi_{0,D}\),
+\[
+\iota_{T_U}(j_{L,U}(\mathrm{emb}_{E,L}(x)))
+=\mathrm{emb}_L(\mathrm{emb}_{E,L}(x))
+=\varphi_{0,D}(x)
+=\iota_{T_U}(j_{T_U}(x)).
+\]
+Injectivity of \(\iota_{T_U}\) gives the claim. \(\square\)
+
+<!-- lean: Formalism.L2.Host.HostTied.LLQ -->
+**Definition 26 (Field generated by the extended embedding).** Let \(L_U\) be the image \(j_{L,U}(L)\subset\overline{\mathbb Q}\), regarded as an intermediate field of \(\overline{\mathbb Q}/\mathbb Q\).
+
+<!-- lean: Formalism.L2.Host.HostTied.EQ_le_LLQ -->
+**Theorem 27 (Containment of the host closure).** One has
+\[
+E_D^{\mathrm{EQ}}\le L_U.
+\]
+
+*Proof.* Let \(y\in E_D^{\mathrm{EQ}}\). By Theorem 2 applied to the frame \(T_U\), the element \(y\) lies in \(j_{T_U}(E_D)\), say \(y=j_{T_U}(x)\). Proposition 25 gives \(y=j_{L,U}(\mathrm{emb}_{E,L}(x))\), so \(y\in L_U\). \(\square\)
+
+<!-- lean: Formalism.L2.Host.HostTied.exists -->
+**Theorem 28 (Existence of tied hosts).** Every \(D7\)-datum \(D\) admits a tied host.
+
+*Proof.* Choose a \(\mathbb Q\)-algebra embedding \(j_L:L\to\overline{\mathbb Q}\). Since \(\overline{\mathbb Q}\) is algebraic over \(L\) via \(j_L\) and \(\mathbb C\) is algebraically closed, there is an \(L\)-embedding \(\iota:\overline{\mathbb Q}\to\mathbb C\) extending \(\mathrm{emb}_L:L\to\mathbb C\). Define \(j_T=j_L\circ\mathrm{emb}_{E,L}:E_D\to\overline{\mathbb Q}\); this is a \(\mathbb Q\)-algebra embedding. For \(x\in E_D\),
+\[
+\iota(j_T(x))=\mathrm{emb}_L(\mathrm{emb}_{E,L}(x))=\varphi_{0,D}(x),
+\]
+so \((j_T,\iota)\) is a frame for \(H_D\). Together with \(j_L\), this frame satisfies the tied-host compatibility, hence gives a tied host over \(D\). \(\square\)

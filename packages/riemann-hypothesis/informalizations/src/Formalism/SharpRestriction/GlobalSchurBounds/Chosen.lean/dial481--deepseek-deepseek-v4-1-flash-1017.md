@@ -1,423 +1,259 @@
 ---
 module: "src/Formalism/SharpRestriction/GlobalSchurBounds/Chosen.lean"
-declarations: ["Formalism.MainNotions.GamL", "Formalism.MainNotions.ThickSetLowerBound", "Formalism.MainNotions.ChTT_at", "Formalism.MainNotions.largeOrderResiduePrimes", "Formalism.MainNotions.badTops", "Formalism.MainNotions.BoundsAtX", "Formalism.MainNotions.ChQD_at", "Formalism.MainNotions.ChProviso_at", "Formalism.MainNotions.ChCode_at", "Formalism.MainNotions.ThickSetEventually", "Formalism.MainNotions.ChosenTT", "Formalism.MainNotions.ChosenQD", "Formalism.MainNotions.ChosenProviso", "Formalism.MainNotions.ChosenCode"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "aa13b839b16742df7a43d28f0f97584b473c805d91849a9a913a2cac5aa40b15", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 21, "undecided": 6, "verified": 14, "wrong": 1}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module lies in the namespace `Formalism.MainNotions`, opens `Formalism.BasicNotions`, and is entirely noncomputable. All declarations below are definitions; there are no theorems or instances in this module. The module uses classical choice/decidability in the definitions of `largeOrderResiduePrimes` and `badTops`.
+This module is purely definitional: it introduces a hierarchy of uniform and eventual conditions for a family of arithmetic parameters, culminating in the final existence predicate \(\mathrm{ChosenEx}\). The central idea is to isolate, as separate predicates, the thick-set lower bound, cardinality control for top sets, an estimate for “bad” orbits, analytic bounds for Dirichlet characters, a thin-character estimate, a dimension proviso, and a code-size condition; the final predicate asserts that all of these hold eventually along a parameter family with positive constants. No theorem is proved in the module.
 
-There are two ambient contexts.
+We fix a basic datum \(D\), which consists of a rank datum, a host, and a row datum. The rank datum supplies integers \(m_D, n_D, k_D\) with \(f_D = 2n_D\), a finite additive group \(\mathcal H_D\), and a finite group \(\mathcal G_D\). The host supplies a finite subset
+\[
+TT_D \subseteq \mathcal H_D,
+\]
+a finite set of natural numbers \(T2_D\), real constants \(n0_D, Lw_D, CT2_D\), integers \(q_D, d_D, QS_D\), and a prime-classification map \(p\mapsto \mathrm{cls}_D(p)\), with values among the split, signal, inert, ramified-at-\(2\), ramified-at-\(q\), and ramified-at-\(d\) classes. The inert class is denoted \(\mathrm{inert}\).
 
-1. In the section `AtRecord`, the first ambient variable is an implicit $D:\texttt{D7}$. The type `D7` lies in `Type 1`. Initially there is also an explicit $L:\texttt{SizeData}_2(D)$. The type `SizeData₂ D` lies in `Type`. Within this section, $L$ is later made implicit for D5–D6, then explicit again for D10–D11. The definitions D8–D9 explicitly bind their own $D:\texttt{D7}$, so the ambient $D$ is not an additional parameter there.
+For a prime \(p\), let \(h_D(p)\in\mathcal H_D\) be the chosen additive Frobenius lift attached to \(p\), and let
+\[
+o_D(p)=\operatorname{ord}\bigl(h_D(p)\bigr)
+\]
+be its additive order. The signal class is denoted \(\mathrm{signal}\). The row datum supplies a finite set of words \(\mathcal W_D\), a real number \(\Delta_D\), and, for each word \(u\in\mathcal W_D\), a complex subspace \(M_{D,u}\) whose dimension is
+\[
+d_{D,u}=\dim_{\mathbb C} M_{D,u}.
+\]
+It also supplies the reciprocity modulus
+\[
+\operatorname{condN}_D=QS_D\,q_D\,d_D.
+\]
 
-2. In the section `Family`, there is an implicit real number $\varepsilon:\mathbb R$ and an explicit family $Fm:\texttt{FamP}(\varepsilon)$. The type `FamP ε` lies in `Type 1`. For each real $x$, `Fm.Ix x` is a type; for each $i:\texttt{Fm.Ix}(x)$, one has $Fm.D(x,i):\texttt{D7}$ and $Fm.L(x,i):\texttt{SizeData}_2(Fm.D(x,i))$. Also $Fm.Gx(x,i):\texttt{G.Inst}(Fm.D(x,i),Fm.L(x,i))$. The type `G.Inst D L` lies in `Type`, and `G.HH D` is an abbreviation for $D.R.A$, also in `Type`.
+A size datum \(L\) for \(D\) supplies real scale parameters \(x_L > 1\) and \(\varepsilon_L \in (0, 1/52)\), from which we form
+\[
+\ell_L = x_L^{\varepsilon_L},\qquad
+\delta_L = x_L^{-\varepsilon_L/8},\qquad
+\xi_L = \exp\bigl(x_L^{\varepsilon_L/3}\bigr),
+\]
+together with a positive real constant \(c_L\) stored in \(L\).
 
-Notation used below: $\log$ and $\exp$ are real logarithm and exponential; $x^y$ is real exponentiation; $\|z\|$ is complex norm; $\#S$ is finite cardinality; $\operatorname{addOrderOf}$ is the order of a group element; and $\lceil y\rceil_{\mathbb N}$ is the natural-number ceiling.
+For an orbit instance \(X\) for \(D\) and \(L\), let
+\[
+bs_X:\mathcal H_D\times \mathcal H_D\to \mathcal H_D
+\]
+be its binary operation. For a prime \(p\), define the step element
+\[
+\sigma_D(p)=
+\begin{cases}
+2h_D(p),& \mathrm{cls}_D(p)=\mathrm{signal},\\
+h_D(p),& \text{otherwise},
+\end{cases}
+\]
+where \(2h_D(p)\) is the double in the additive group \(\mathcal H_D\). The symbol \(\mathrm{Good}_X(p,t)\) denotes the imported orbit-goodness predicate from the growth-bound construction; it is the interval-tile condition for the orbit generated by \(h_D(p)\) with the numerical parameters extracted from \(L\). It is used only through its truth value.
 
----
+Finally, for \(y\in\mathbb R\), let \(\Lambda\) be the von Mangoldt function and \(\gamma\) the Euler–Mascheroni constant. Put
+\[
+G(y)=\sum_{n=1}^{\lfloor y\rfloor}\Lambda(n)\max\!\left(\frac{y}{n}-1,0\right)
+-y(\log y-1-\gamma).
+\]
+For a Dirichlet character \(\chi\), define
+\[
+\operatorname{sumLam}_\chi(y)=\sum_{n=1}^{\lfloor y\rfloor}
+\Lambda(n)\chi(n)\max\!\left(\frac{y}{n}-1,0\right),
+\]
+and let
+\[
+g_\chi(y)=
+\begin{cases}
+G(y),& \chi=1,\\[2mm]
+\operatorname{sumLam}_\chi(y)+y\,\dfrac{L'(\chi,1)}{L(\chi,1)},& \chi\neq 1.
+\end{cases}
+\]
+We write \(\operatorname{logDer}(\chi)=L'(\chi,1)/L(\chi,1)\).
 
-## D1. `Formalism.MainNotions.GamL`
+<!-- lean: Formalism.MainNotions.GamL -->
+**Definition 1 (The gamma factor of a size datum).** For a basic datum \(D\) and a size datum \(L\) for \(D\), define
+\[
+\Gamma_L(L)=\exp\!\left(c_L\,m_D^5\,f_D\,\ell_L\right).
+\]
 
-Parameters: implicit $D:\texttt{D7}$, explicit $L:\texttt{SizeData}_2(D)$.
+<!-- lean: Formalism.MainNotions.ThickSetLowerBound -->
+**Definition 2 (Thick-set lower bound).** The thick-set lower bound for \(D\) and \(L\) is the inequality
+\[
+\frac{n0_D\exp\!\left(-CT2_D\sqrt{\log(n0_D)\log(Lw_D)}\right)}{Lw_D}
+\le \operatorname{card}(T2_D).
+\]
+The size datum \(L\) occurs as a parameter but does not enter the inequality itself.
 
-Define
+<!-- lean: Formalism.MainNotions.ChTT_at -->
+**Definition 3 (Top-set cardinality condition).** For \(D\) and \(L\), the top-set cardinality condition is
+\[
+\frac{\delta_L\,n_D}{2}\le \operatorname{card}(TT_D)
+\le 2\,\delta_L\,n_D.
+\]
 
-$$
-\operatorname{GamL}(L)
+<!-- lean: Formalism.MainNotions.largeOrderResiduePrimes -->
+**Definition 4 (Large-order inert primes).** For \(D\) and \(L\), let \(\mathcal P_L\) be the finite set of natural numbers \(p\) with
+\[
+0\le p<\lceil \xi_L\rceil
+\]
+such that \(p\) is prime, \(\mathrm{cls}_D(p)=\mathrm{inert}\), and
+\[
+x_L^{\varepsilon_L/4}\le o_D(p).
+\]
+Thus \(\mathcal P_L\) consists of small inert primes whose Frobenius lift has large additive order.
+
+<!-- lean: Formalism.MainNotions.badTops -->
+**Definition 5 (Bad top elements).** For an orbit instance \(X\) for \(D,L\) and a natural number \(p\), define
+\[
+\mathrm{badTops}_X(p)
 =
-\exp\!\left(L.\mathrm{CGam}\cdot (D.R.m)^5\cdot D.R.f\cdot L.sc.L\right),
-$$
+\left\{t\in TT_D:\ \neg\,\mathrm{Good}_X\!\left(p,\,bs_X(\sigma_D(p),t)\right)\right\}.
+\]
+These are the top elements whose orbit under the step element fails the imported goodness condition.
 
-where $D.R.m$ and $D.R.f$ are coerced to real numbers and $L.sc.L$ is the real number from the scale associated to $L$.
+<!-- lean: Formalism.MainNotions.ChBad_at -->
+**Definition 6 (Bad-orbit estimate).** For an orbit instance \(X\) and a real constant \(C_b\), the bad-orbit estimate is
+\[
+\sum_{p\in\mathcal P_L}\frac{\log p}{p}\,\operatorname{card}\bigl(\mathrm{badTops}_X(p)\bigr)
+\le
+4\left(C_b\,x_L^{-2}\right)\delta_L\,n_D
+\sum_{p\in\mathcal P_L}\frac{\log p}{p}.
+\]
 
----
+<!-- lean: Formalism.MainNotions.BoundsAtX -->
+**Definition 7 (Analytic bounds for induced characters).** Let \(x,\varepsilon,C\in\mathbb R\), let \(f:\mathbb N\to\mathbb C\), and let \(M\in\mathbb N\). The predicate \(\mathrm{BoundsAtX}(x,\varepsilon,C,f,M)\) asserts that for every positive integer \(N\), every Dirichlet character \(\chi\) modulo \(N\), if \(\chi\) is primitive and satisfies
+\[
+\chi(a)=f(a)\qquad\text{for all }a\text{ coprime to }M,
+\]
+then
+\[
+\lVert g_\chi(x)\rVert\le x^{1/2+\varepsilon}
+\qquad\text{and}\qquad
+\lVert \operatorname{logDer}(\chi)\rVert\le C\log x.
+\]
 
-## D2. `Formalism.MainNotions.ThickSetLowerBound`
-
-Parameters: implicit $D:\texttt{D7}$, explicit $L_0:\texttt{SizeData}_2(D)$.
-
+<!-- lean: Formalism.MainNotions.ChQD_at -->
+**Definition 8 (Quadratic Dirichlet bounds).** For a basic datum \(D\) and reals \(x,\varepsilon,C\), define for any integer \(r\) and natural number \(a\)
+\[
+\kappa(r,a)=\left(\frac{r}{a/2^{v_2(a)}}\right)\kappa_2(r)^{v_2(a)},
+\]
+where \(v_2(a)\) is the exponent of \(2\) in \(a\), \(\left(\frac{\cdot}{\cdot}\right)\) is the Jacobi symbol, and
+\[
+\kappa_2(r)=
+\begin{cases}
+0,& r\text{ even},\\
+1,& r\equiv 1\text{ or }7\pmod 8,\\
+-1,& \text{otherwise}.
+\end{cases}
+\]
 Define
-
-$$
-\operatorname{ThickSetLowerBound}(L_0)
-:=
-D.\mathrm{host}.\mathrm{secondSet\_card\_lower\_bound}.
-$$
-
-The argument $L_0$ is not used in the body.
-
----
-
-## D3. `Formalism.MainNotions.ChTT_at`
-
-Parameters: implicit $D:\texttt{D7}$, explicit $L:\texttt{SizeData}_2(D)$.
-
-Define $\operatorname{ChTT\_at}$ to be the proposition
-
-$$
-\frac{L.sc.\delta_1\cdot D.R.n}{2}
-\le
-\#(D.\mathrm{host}.\mathrm{TT})
-\le
-2\cdot L.sc.\delta_1\cdot D.R.n,
-$$
-
-where the cardinality is coerced to a real number.
-
----
-
-## D4. `Formalism.MainNotions.largeOrderResiduePrimes`
-
-Parameters: implicit $D:\texttt{D7}$, explicit $L:\texttt{SizeData}_2(D)$.
-
-Define the finite set of natural numbers
-
-$$
-S_L
-=
-\left\{
-p\in\mathbb N
-\;\middle|\;
-p<\left\lceil L.sc.X'\right\rceil_{\mathbb N},\quad
-p\ \text{prime},\quad
-\texttt{G.IsResidueClassZero}(D,p),\quad
-L.sc.x^{\,L.sc.\varepsilon/4}
-\le
-(\operatorname{addOrderOf}(\texttt{G.hP}(D,p)):\mathbb R)
-\right\}.
-$$
-
-Equivalently, one starts with the finite range $0\le p<\lceil L.sc.X'\rceil_{\mathbb N}$ and filters by the displayed conditions. The predicate `G.IsResidueClassZero` and the element `G.hP D p` are as in the reference material.
-
----
-
-## D5. `Formalism.MainNotions.badTops`
-
-Parameters: implicit $D:\texttt{D7}$, implicit $L:\texttt{SizeData}_2(D)$, explicit $X:\texttt{G.Inst}(D,L)$, explicit $p:\mathbb N$.
-
-Define
-
-$$
-\operatorname{badTops}(X,p)
-=
-\left\{
-t\in D.\mathrm{host}.\mathrm{TT}
-\;\middle|\;
-\neg\,
-\texttt{G.Good}\!\left(X,p,\;X.bs(\texttt{G.stepP}(D,p),t)\right)
-\right\}.
-$$
-
-This is a finite subset of `G.HH D`, i.e. of $D.R.A$.
-
----
-
-## D6. `Formalism.MainNotions.ChBad_at`
-
-Parameters: implicit $D:\texttt{D7}$, implicit $L:\texttt{SizeData}_2(D)$, explicit $X:\texttt{G.Inst}(D,L)$, explicit $C_b:\mathbb R$.
-
-Let $S_L=\texttt{largeOrderResiduePrimes}(L)$. Define $\operatorname{ChBad\_at}(X,C_b)$ to be the proposition
-
-$$
-\sum_{p\in S_L}
-\frac{\log p}{p}\,
-\#(\operatorname{badTops}(X,p))
-\le
-4\left(C_b\,L.sc.x^{-2}\right)\,
-L.sc.\delta_1\,
-D.R.n\,
-\sum_{p\in S_L}\frac{\log p}{p},
-$$
-
-where all arithmetic is real, the cardinalities are coerced to real numbers, and the sums are finite sums over $S_L$.
-
----
-
-## D7. `Formalism.MainNotions.BoundsAtX`
-
-Parameters: explicit $x:\mathbb R$, explicit $\varepsilon:\mathbb R$, explicit $C:\mathbb R$, explicit $f:\mathbb N\to\mathbb C$, explicit $M:\mathbb N$.
-
-Define $\operatorname{BoundsAtX}(x,\varepsilon,C,f,M)$ to be the proposition that for every natural number $N$ with $N\ne 0$, and every Dirichlet character $\chi$ modulo $N$,
-
-$$
-\texttt{GlobalTheoryTheory.Induces}(\chi,f,M)
-$$
-
-implies
-
-$$
-\|\texttt{GlobalTheoryTheory.gChi}(\chi,x)\|
-\le
-x^{\,1/2+\varepsilon}
-$$
-
+\[
+\mathrm{psDir}_D(a)=\kappa(-q_D,a),\qquad
+\mathrm{chDir}_D(a)=\kappa(-d_D,a).
+\]
+The quadratic Dirichlet bound \(\mathrm{ChQD}_D(x,\varepsilon,C)\) is the conjunction of the three estimates
+\[
+\mathrm{BoundsAtX}\!\left(x,\varepsilon,C,\mathrm{psDir}_D,8q_Dd_D\right),
+\]
+\[
+\mathrm{BoundsAtX}\!\left(x,\varepsilon,C,\mathrm{chDir}_D,8q_Dd_D\right),
+\]
 and
+\[
+\mathrm{BoundsAtX}\!\left(x,\varepsilon,C,\mathrm{chDir}_D\cdot \mathrm{psDir}_D,8q_Dd_D\right),
+\]
+where the third function is the pointwise product.
 
-$$
-\|\texttt{GlobalTheoryTheory.logDerivativeAtOne}(\chi)\|
+<!-- lean: Formalism.MainNotions.ChThin_at -->
+**Definition 9 (Thin-character estimate).** For a basic datum \(D\) and reals \(x,\varepsilon,c\), the predicate \(\mathrm{ChThin}_D(x,\varepsilon,c)\) asserts that for every positive integer \(N\), every Dirichlet character \(\chi\) modulo \(N\) that is primitive and is induced from the reciprocity map of \(D\), and every real \(y\) with
+\[
+\frac{\exp\bigl(x^{\varepsilon/3}\bigr)}{3}\le y,
+\]
+one has
+\[
+\lVert g_\chi(y)\rVert
 \le
-C\log x.
-$$
+y\exp\!\left(-c\,x^{\varepsilon/8}\right).
+\]
+Here “induced from the reciprocity map of \(D\)” means that there exists a multiplicative complex-valued character \(\psi\) of the finite group \(\mathcal G_D\) such that
+\[
+\chi(a)=\psi\!\left(\mathrm{art}_D([a])\right)
+\]
+for every \(a\) coprime to \(\operatorname{condN}_D\), where \(\mathrm{art}_D\) is the reciprocity map from \((\mathbb Z/\operatorname{condN}_D\mathbb Z)^\times\) to \(\mathcal G_D\).
 
-This definition has no dependence on the ambient $D$ or $L$.
-
----
-
-## D8. `Formalism.MainNotions.ChQD_at`
-
-Parameters: explicit $D:\texttt{D7}$, explicit $x:\mathbb R$, explicit $\varepsilon:\mathbb R$, explicit $C:\mathbb R$.
-
-Let $q=D.\mathrm{host}.q$ and $d=D.\mathrm{host}.d$. Define
-
-$$
-\operatorname{ChQD\_at}(D,x,\varepsilon,C)
-$$
-
-to be the conjunction of the following three propositions:
-
-1. $\operatorname{BoundsAtX}\!\left(x,\varepsilon,C,\texttt{psDir}(q),8qd\right)$;
-2. $\operatorname{BoundsAtX}\!\left(x,\varepsilon,C,\texttt{chDir}(d),8qd\right)$;
-3. $\operatorname{BoundsAtX}\!\left(x,\varepsilon,C,\;\lambda a\mapsto \texttt{chDir}(d)(a)\cdot\texttt{psDir}(q)(a),\;8qd\right)$.
-
-Here `psDir` and `chDir` are the reference definitions from `GlobalTheoryTheory`.
-
----
-
-## D9. `Formalism.MainNotions.ChThin_at`
-
-Parameters: explicit $D:\texttt{D7}$, explicit $x:\mathbb R$, explicit $\varepsilon:\mathbb R$, explicit $c:\mathbb R$.
-
-Define $\operatorname{ChThin\_at}(D,x,\varepsilon,c)$ to be the proposition that for every natural $N\ne0$, every Dirichlet character $\chi$ modulo $N$, and every real $y$,
-
-$$
-\texttt{GlobalTheoryTheory.IsCharED}(D,\chi)
-\;\Longrightarrow\;
-\frac{\exp\!\left(x^{\varepsilon/3}\right)}{3}\le y
-\;\Longrightarrow\;
-\|\texttt{GlobalTheoryTheory.gChi}(\chi,y)\|
-\le
-y\,\exp\!\left(-c\,x^{\varepsilon/8}\right).
-$$
-
----
-
-## D10. `Formalism.MainNotions.ChProviso_at`
-
-Parameters: implicit $D:\texttt{D7}$, explicit $L:\texttt{SizeData}_2(D)$, explicit $C_0:\mathbb R$.
-
-Define $\operatorname{ChProviso\_at}(L,C_0)$ to be the proposition
-
-$$
-\forall u:D.\mathrm{what}_2.\mathrm{Word},
-\qquad
+<!-- lean: Formalism.MainNotions.ChProviso_at -->
+**Definition 10 (Dimension proviso).** For a size datum \(L\) and a real constant \(C_0\), the dimension proviso is
+\[
 C_0^{-1}
 \le
-\frac{(D.\mathrm{duS}(u):\mathbb R)\cdot \operatorname{GamL}(L)^2}{D.\mathrm{what}_2.\mathrm{Dstar}}
+\frac{d_{D,u}\,\Gamma_L(L)^2}{\Delta_D}
 \le
-C_0.
-$$
+C_0
+\qquad\text{for every word }u\in\mathcal W_D.
+\]
+Here \(d_{D,u}=\dim_{\mathbb C}M_{D,u}\) is the dimension of the subspace attached to \(u\).
 
-Here `D.duS u` is a natural number, coerced to real.
-
----
-
-## D11. `Formalism.MainNotions.ChCode_at`
-
-Parameters: implicit $D:\texttt{D7}$, explicit $L:\texttt{SizeData}_2(D)$, explicit $C_0:\mathbb R$, explicit $C_H:\mathbb R$.
-
-Define
-
-$$
-\operatorname{ChCode\_at}(L,C_0,C_H)
-:=
-C_0\cdot \operatorname{GamL}(L)^2\cdot L.sc.x^{C_H}
+<!-- lean: Formalism.MainNotions.ChCode_at -->
+**Definition 11 (Code-size condition).** For a size datum \(L\) and real constants \(C_0,C_H\), the code-size condition is
+\[
+C_0\,\Gamma_L(L)^2\,x_L^{C_H}
 \le
-(\# D.\mathrm{what}_2.\mathrm{Word}:\mathbb R).
-$$
+\operatorname{card}(\mathcal W_D).
+\]
 
----
+<!-- lean: Formalism.MainNotions.ThickSetEventually -->
+**Definition 12 (Eventual thick-set lower bound).** Let \(\varepsilon\) be a real number and let \(F\) be a parameter family for exponent \(\varepsilon\). For each real \(x\) and each index \(i\in I_x\), the family supplies a basic datum \(D_{x,i}\) and a size datum \(L_{x,i}\) for \(D_{x,i}\). The eventual thick-set lower bound asserts that there exists \(x_0\in\mathbb R\) such that for all \(x\ge x_0\) and all \(i\in I_x\), the thick-set lower bound holds for \(D_{x,i}\) and \(L_{x,i}\).
 
-## D12. `Formalism.MainNotions.ThickSetEventually`
+<!-- lean: Formalism.MainNotions.ChosenTT -->
+**Definition 13 (Eventual top-set cardinality).** For the same family \(F\), the eventual top-set cardinality condition asserts that there exists \(x_0\in\mathbb R\) such that for all \(x\ge x_0\) and all \(i\in I_x\), the top-set cardinality condition holds for \(L_{x,i}\).
 
-Parameters: implicit $\varepsilon:\mathbb R$, explicit $Fm:\texttt{FamP}(\varepsilon)$.
+<!-- lean: Formalism.MainNotions.ChosenBad -->
+**Definition 14 (Eventual bad-orbit estimate).** For a real constant \(C_b\), the eventual bad-orbit estimate asserts that there exists \(x_0\in\mathbb R\) such that for all \(x\ge x_0\) and all \(i\in I_x\), the bad-orbit estimate holds for the orbit instance \(X_{x,i}\) supplied by the family, with constant \(C_b\).
 
-Define
+<!-- lean: Formalism.MainNotions.ChosenQD -->
+**Definition 15 (Eventual quadratic Dirichlet bounds).** For a real constant \(C_5\), the eventual quadratic Dirichlet bound asserts that there exists \(x_0\in\mathbb R\) such that for all \(x\ge x_0\) and all \(i\in I_x\), the quadratic Dirichlet bound holds for \(D_{x,i}\) with parameters \(x\), the family exponent \(\varepsilon\), and \(C_5\).
 
-$$
-\operatorname{ThickSetEventually}(Fm)
-:=
-\exists x_0:\mathbb R,\;
-\forall x\ge x_0,\;
-\forall i:\texttt{Fm.Ix}(x),\;
-\operatorname{ThickSetLowerBound}(Fm.L(x,i)).
-$$
+<!-- lean: Formalism.MainNotions.ChosenThin -->
+**Definition 16 (Eventual thin-character estimate).** For a real constant \(c_6\), the eventual thin-character estimate asserts that there exists \(x_0\in\mathbb R\) such that for all \(x\ge x_0\) and all \(i\in I_x\), the thin-character estimate holds for \(D_{x,i}\) with parameters \(x\), the family exponent \(\varepsilon\), and \(c_6\).
 
----
+<!-- lean: Formalism.MainNotions.ChosenProviso -->
+**Definition 17 (Eventual dimension proviso).** For a real constant \(C_0\), the eventual dimension proviso asserts that there exists \(x_0\in\mathbb R\) such that for all \(x\ge x_0\) and all \(i\in I_x\), the dimension proviso holds for \(L_{x,i}\) with constant \(C_0\).
 
-## D13. `Formalism.MainNotions.ChosenTT`
+<!-- lean: Formalism.MainNotions.ChosenCode -->
+**Definition 18 (Eventual code-size condition).** For real constants \(C_0,C_H\), the eventual code-size condition asserts that there exists \(x_0\in\mathbb R\) such that for all \(x\ge x_0\) and all \(i\in I_x\), the code-size condition holds for \(L_{x,i}\) with constants \(C_0,C_H\).
 
-Parameters: implicit $\varepsilon:\mathbb R$, explicit $Fm:\texttt{FamP}(\varepsilon)$.
+<!-- lean: Formalism.MainNotions.Chosen -->
+**Definition 19 (Chosen parameter condition).** For a parameter family \(F\) of exponent \(\varepsilon\) and real constants \(C_H,C_0,C_5,c_6,C_b\), the chosen parameter condition is the conjunction of the seven eventual conditions:
+\[
+\mathrm{ThickSetEventually}
+\wedge
+\mathrm{ChosenTT}
+\wedge
+\mathrm{ChosenBad}(C_b)
+\wedge
+\mathrm{ChosenQD}(C_5)
+\wedge
+\mathrm{ChosenThin}(c_6)
+\wedge
+\mathrm{ChosenProviso}(C_0)
+\wedge
+\mathrm{ChosenCode}(C_0,C_H).
+\]
 
-Define
+<!-- lean: Formalism.MainNotions.ChosenE -->
+**Definition 20 (Existence of positive auxiliary constants).** For real constants \(C_0,C_H\), the predicate \(\mathrm{ChosenE}(C_0,C_H)\) asserts that there exist real constants \(C_5,c_6,C_b\) such that
+\[
+0<C_5,\qquad 0<c_6,\qquad 0<C_b,
+\]
+and the chosen parameter condition holds with constants \(C_H,C_0,C_5,c_6,C_b\).
 
-$$
-\operatorname{ChosenTT}(Fm)
-:=
-\exists x_0:\mathbb R,\;
-\forall x\ge x_0,\;
-\forall i:\texttt{Fm.Ix}(x),\;
-\operatorname{ChTT\_at}(Fm.L(x,i)).
-$$
-
----
-
-## D14. `Formalism.MainNotions.ChosenBad`
-
-Parameters: implicit $\varepsilon:\mathbb R$, explicit $Fm:\texttt{FamP}(\varepsilon)$, explicit $C_b:\mathbb R$.
-
-Define
-
-$$
-\operatorname{ChosenBad}(Fm,C_b)
-:=
-\exists x_0:\mathbb R,\;
-\forall x\ge x_0,\;
-\forall i:\texttt{Fm.Ix}(x),\;
-\operatorname{ChBad\_at}(Fm.Gx(x,i),C_b).
-$$
-
-Here the implicit $D$ and $L$ of `ChBad_at` are those of $Fm.Gx(x,i)$, namely $Fm.D(x,i)$ and $Fm.L(x,i)$.
-
----
-
-## D15. `Formalism.MainNotions.ChosenQD`
-
-Parameters: implicit $\varepsilon:\mathbb R$, explicit $Fm:\texttt{FamP}(\varepsilon)$, explicit $C_5:\mathbb R$.
-
-Define
-
-$$
-\operatorname{ChosenQD}(Fm,C_5)
-:=
-\exists x_0:\mathbb R,\;
-\forall x\ge x_0,\;
-\forall i:\texttt{Fm.Ix}(x),\;
-\operatorname{ChQD\_at}(Fm.D(x,i),x,\varepsilon,C_5).
-$$
-
----
-
-## D16. `Formalism.MainNotions.ChosenThin`
-
-Parameters: implicit $\varepsilon:\mathbb R$, explicit $Fm:\texttt{FamP}(\varepsilon)$, explicit $c_6:\mathbb R$.
-
-Define
-
-$$
-\operatorname{ChosenThin}(Fm,c_6)
-:=
-\exists x_0:\mathbb R,\;
-\forall x\ge x_0,\;
-\forall i:\texttt{Fm.Ix}(x),\;
-\operatorname{ChThin\_at}(Fm.D(x,i),x,\varepsilon,c_6).
-$$
-
----
-
-## D17. `Formalism.MainNotions.ChosenProviso`
-
-Parameters: implicit $\varepsilon:\mathbb R$, explicit $Fm:\texttt{FamP}(\varepsilon)$, explicit $C_0:\mathbb R$.
-
-Define
-
-$$
-\operatorname{ChosenProviso}(Fm,C_0)
-:=
-\exists x_0:\mathbb R,\;
-\forall x\ge x_0,\;
-\forall i:\texttt{Fm.Ix}(x),\;
-\operatorname{ChProviso\_at}(Fm.L(x,i),C_0).
-$$
-
----
-
-## D18. `Formalism.MainNotions.ChosenCode`
-
-Parameters: implicit $\varepsilon:\mathbb R$, explicit $Fm:\texttt{FamP}(\varepsilon)$, explicit $C_0:\mathbb R$, explicit $C_H:\mathbb R$.
-
-Define
-
-$$
-\operatorname{ChosenCode}(Fm,C_0,C_H)
-:=
-\exists x_0:\mathbb R,\;
-\forall x\ge x_0,\;
-\forall i:\texttt{Fm.Ix}(x),\;
-\operatorname{ChCode\_at}(Fm.L(x,i),C_0,C_H).
-$$
-
----
-
-## D19. `Formalism.MainNotions.Chosen`
-
-Parameters: implicit $\varepsilon:\mathbb R$, explicit $Fm:\texttt{FamP}(\varepsilon)$, and explicit real parameters in the order $C_H,C_0,C_5,c_6,C_b$.
-
-Define
-
-$$
-\operatorname{Chosen}(Fm,C_H,C_0,C_5,c_6,C_b)
-$$
-
-to be the conjunction
-
-$$
-\begin{aligned}
-&\operatorname{ThickSetEventually}(Fm)\\
-&\land \operatorname{ChosenTT}(Fm)\\
-&\land \operatorname{ChosenBad}(Fm,C_b)\\
-&\land \operatorname{ChosenQD}(Fm,C_5)\\
-&\land \operatorname{ChosenThin}(Fm,c_6)\\
-&\land \operatorname{ChosenProviso}(Fm,C_0)\\
-&\land \operatorname{ChosenCode}(Fm,C_0,C_H).
-\end{aligned}
-$$
-
----
-
-## D20. `Formalism.MainNotions.ChosenE`
-
-Parameters: implicit $\varepsilon:\mathbb R$, explicit $Fm:\texttt{FamP}(\varepsilon)$, explicit $C_0:\mathbb R$, explicit $C_H:\mathbb R$.
-
-Define
-
-$$
-\operatorname{ChosenE}(Fm,C_0,C_H)
-:=
-\exists C_5,c_6,C_b:\mathbb R,\;
-0<C_5\land 0<c_6\land 0<C_b
-\land
-\operatorname{Chosen}(Fm,C_H,C_0,C_5,c_6,C_b).
-$$
-
----
-
-## D21. `Formalism.MainNotions.ChosenEx`
-
-Parameters: implicit $\varepsilon:\mathbb R$, explicit $Fm:\texttt{FamP}(\varepsilon)$, explicit $C_H:\mathbb R$.
-
-Define
-
-$$
-\operatorname{ChosenEx}(Fm,C_H)
-:=
-\exists C_0:\mathbb R,\;
-1\le C_0\land \operatorname{ChosenE}(Fm,C_0,C_H).
-$$
+<!-- lean: Formalism.MainNotions.ChosenEx -->
+**Definition 21 (Final existence condition).** For a real constant \(C_H\), the predicate \(\mathrm{ChosenEx}(C_H)\) asserts that there exists a real constant \(C_0\) with
+\[
+1\le C_0
+\]
+such that \(\mathrm{ChosenE}(C_0,C_H)\) holds. This is the final condition of the module: it guarantees a uniform positive proviso constant \(C_0\), positive auxiliary constants \(C_5,c_6,C_b\), and all seven eventual conditions along the parameter family.

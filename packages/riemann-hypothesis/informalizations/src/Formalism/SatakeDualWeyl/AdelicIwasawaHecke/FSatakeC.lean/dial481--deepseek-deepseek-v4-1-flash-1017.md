@@ -1,452 +1,368 @@
 ---
 module: "src/Formalism/SatakeDualWeyl/AdelicIwasawaHecke/FSatakeC.lean"
-declarations: ["Formalism.UG.P.fSatake_borel_one", "Formalism.UG.P.fSatake_tMat_apply_lt"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "300d5007cab033b9600c548dc842a86936ddbb8a6e24881df1ba394a7c0bff24", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 12, "undecided": 1, "verified": 2, "wrong": 9}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is opened after `open Formalism.UG`, is inside a `noncomputable section`, and all declarations below live in the namespace `Formalism.UG.P`.
+## Overview
 
-The ambient parameters, implicit throughout unless stated otherwise, are:
+This module develops the elementary matrix-cell decomposition for a unitary group attached to a valued field with an involution, together with its consequences for spherical functions. The central results are: every element of the Borel subgroup times the maximal compact subgroup admits a cell decomposition
+\[
+b k = T(a)\,u\,k',
+\]
+where \(T(a)\) is a standard diagonal torus element, \(u\) is unipotent upper triangular, and \(k'\) lies in the maximal compact subgroup; the exponent vector \(a\) in this decomposition is unique; and spherical functions are constant on each such cell up to an explicitly computed character value. The final theorem is a vanishing statement: under the global spherical-existence hypothesis, a spherical function vanishes off the Borel-times-maximal-compact set.
 
-- $L$, a type in Lean’s `Type` (not an arbitrary universe), with `[Field L]` and `[Valued L (WithZero (Multiplicative ℤ))]`.
-- $\sigma : L \to L$, a ring homomorphism.
-- $n : \mathbb N$.
+The module does not prove the global spherical-existence hypothesis itself; that hypothesis is assumed in the final vanishing theorem.
 
-Write $v$ for the valuation $\mathrm{Valued.v}$, $\mathcal O_L$ for the valuation ring `Formalism.UG.intL L`, and $\operatorname{ordL}$ for the associated integer order. Write
+## Setting and notation
 
-$$
-G_{\sigma,n}:=\mathrm{GU}(\sigma,n),\qquad K_{\sigma,n}:=\mathrm{KU}(\sigma,n).
-$$
+Let \(L\) be a field equipped with a discrete multiplicative valuation \(v:L\to\Gamma\cup\{0\}\), where \(\Gamma\cong\mathbb Z\) is written multiplicatively with generator \(\gamma<1\) (corresponding to \(-1\in\mathbb Z\)). Define the additive valuation \(\operatorname{ord}:L\to\mathbb Z\) by setting \(\operatorname{ord}(0)=0\) and, for \(x\neq 0\), letting \(\operatorname{ord}(x)\) be the unique integer such that
+\[
+v(x)=\gamma^{\operatorname{ord}(x)}.
+\]
+Then the valuation ring is
+\[
+O_L=\{x\in L:\operatorname{ord}(x)\ge 0\}.
+\]
+Let \(\mathfrak m_L=\{x\in L:v(x)<1\}=\{0\}\cup\{x\in L:\operatorname{ord}(x)>0\}\) be its maximal ideal.
 
-For $b\in G_{\sigma,n}$, write $M(b)$ for its underlying matrix in $\mathrm{Mat}_{n\times n}(L)$. In the source this is the local notation `⟪b⟫`. The predicates `IsBorelU`, `IsUnipU`, `IsUnramInv`, `IsSphericalU`, and the propositions `SphericalExistsU`, as well as `tMat`, are used as in the reference material. All powers $\varpi^a$ are integer powers. In D11, $q$ is regarded as a complex number.
+Fix a ring endomorphism \(\sigma:L\to L\) and a natural number \(n\). Let \(J\) be the anti-identity matrix of size \(n\), so \(J_{ij}=1\) if \(i+j+1=n\) and \(J_{ij}=0\) otherwise. For a matrix \(M\), put
+\[
+M^\ast={}^t\sigma(M),
+\]
+the transpose of the matrix obtained by applying \(\sigma\) entrywise. Define
+\[
+G_{\sigma,n}=\{g\in GL_n(L): g^\ast J g=J\}.
+\]
+This is a subgroup of \(GL_n(L)\). We write \(G=G_{\sigma,n}\).
 
-The listed declarations are all theorems. The module also contains private proof helpers, but they are not among the declarations to be reproduced.
+Let \(\mathcal B\) be the set of upper triangular elements of \(G\):
+\[
+\mathcal B=\{b\in G: b_{ij}=0\text{ whenever }j<i\}.
+\]
+Let
+\[
+\mathcal K=G\cap GL_n(O_L)
+\]
+be the maximal compact subgroup of integral points. Let \(\mathcal U\) be the unipotent upper triangular subgroup:
+\[
+\mathcal U=\{u\in \mathcal B: u_{ii}=1\text{ for all }i\}.
+\]
 
----
+For \(\varpi\in L\), \(m\in\mathbb N\), and \(a=(a_0,\dots,a_{m-1})\in\mathbb Z^m\), define the diagonal matrix \(T_{\varpi,n,m}(a)\) by
+\[
+T_{\varpi,n,m}(a)_{ii}=
+\begin{cases}
+\varpi^{a_i}, & i<m,\\
+\varpi^{-a_{n-1-i}}, & n-m\le i<n,\\
+1, & \text{otherwise},
+\end{cases}
+\]
+with the understanding that the first and last cases are used only when the indicated index ranges make sense. In all applications below, \(2m\le n\), so the two nontrivial ranges are disjoint.
 
-## D1. `Formalism.UG.P.fSatake_borel_of_diag`
+A uniformizer is an element \(\varpi\in L\) with \(\operatorname{ord}(\varpi)=1\), equivalently \(v(\varpi)=\gamma\). We say that \((\varpi,\sigma,q)\) is unramified-involution data if:
 
-Implicit parameters: $d\in G_{\sigma,n}$ and $e:\mathrm{Fin}(n)\to L$. Explicit parameter: the hypothesis
+1. \(\sigma^2=\mathrm{id}\);
+2. \(\sigma\) preserves the valuation: \(\operatorname{ord}(\sigma(x))=\operatorname{ord}(x)\) for all \(x\in L\);
+3. \(\sigma(\varpi)=\varpi\);
+4. \(\operatorname{ord}(\varpi)=1\);
+5. there exists \(x\in O_L\) such that \(\sigma(x)-x\) is a unit of \(O_L\);
+6. \(q\ge 2\), and the residue field \(O_L/\mathfrak m_L\) has cardinality \(q^2\).
 
-$$
-hd : M(d)=\operatorname{diag}(e).
-$$
+Let \(q_{\mathbb C}\) denote the image of the natural number \(q\) in \(\mathbb C\). For \(\alpha:\{0,\dots,m-1\}\to\mathbb C\) and \(b\in G\), define
+\[
+\chi_{q,\alpha}(b)=
+\prod_{i=0}^{m-1}
+\alpha_i^{\operatorname{ord}(b_{ii})}
+q_{\mathbb C}^{-\operatorname{ord}(b_{ii})(n-1-2i)},
+\]
+with the convention that the factor is \(1\) if \(i\ge n\); in the applications below \(2m\le n\), so \(i<n\) automatically.
 
-Conclusion: $\mathrm{IsBorelU}(d)$.
+A function \(\phi:G\to\mathbb C\) is \((q,\alpha)\)-spherical if for all \(b\in\mathcal B\), \(k\in\mathcal K\), and \(g\in G\),
+\[
+\phi(b g k)=\chi_{q,\alpha}(b)\,\phi(g).
+\]
 
-Proof: Unfold `IsBorelU`. If $j<i$, then $i\neq j$, so the $(i,j)$-entry of a diagonal matrix is zero. Thus $M(d)_{ij}=0$ for all $j<i$, which is precisely the Borel/upper-triangular condition.
+The global spherical-existence property is the following statement. For every complete valued field \(L\) with the above structure, every uniformizer \(\varpi\), every endomorphism \(\sigma\), every \(q,n,m\) satisfying the unramified-involution conditions and \(2m\le n\le 2m+1\), and every \(\alpha:\{0,\dots,m-1\}\to\mathbb C\) with all \(\alpha_i\neq 0\), there exists a \((q,\alpha)\)-spherical function \(\phi_0\) such that \(\phi_0(1)=1\), and every \((q,\alpha)\)-spherical function \(\psi\) is a scalar multiple of \(\phi_0\):
+\[
+\psi(g)=\psi(1)\,\phi_0(g)\qquad(g\in G).
+\]
+This property is assumed, not proved, in the final theorem below.
 
----
+## Matrix and diagonal facts
 
-## D2. `Formalism.UG.P.fSatake_borel_one`
+<!-- lean: Formalism.UG.P.fSatake_borel_of_diag -->
+**Theorem 1 (Diagonal elements are upper triangular).** Let \(d\in G\) and suppose that the matrix of \(d\) is diagonal, say \(d_{\mathrm{mat}}=\operatorname{diag}(e_0,\dots,e_{n-1})\). Then \(d\in\mathcal B\).
 
-No explicit parameters. Conclusion:
+*Proof.* If \(j<i\), then the \((i,j)\)-entry of a diagonal matrix is \(0\). Hence \(d\) is upper triangular. \(\square\)
 
-$$
-\mathrm{IsBorelU}(1),
-$$
+<!-- lean: Formalism.UG.P.fSatake_borel_one -->
+**Theorem 2 (The identity is upper triangular).** The identity element of \(G\) lies in \(\mathcal B\).
 
-where $1$ is the identity element of $G_{\sigma,n}$.
+*Proof.* The identity matrix is diagonal, so this follows from Theorem 1 with all diagonal entries equal to \(1\). \(\square\)
 
-Proof: Apply D1 with $d=1$ and $e$ the constant function $1$. The matrix of the identity is the diagonal matrix with all diagonal entries $1$.
+<!-- lean: Formalism.UG.P.fSatake_ne_zero_of_borel -->
+**Theorem 3 (Upper triangular unitary elements have nonzero diagonal entries).** If \(b\in\mathcal B\), then \(b_{ii}\neq 0\) for every \(i\).
 
----
+*Proof.* Since \(b\) is upper triangular, its determinant is the product of its diagonal entries:
+\[
+\det(b)=\prod_{i=0}^{n-1} b_{ii}.
+\]
+Because \(b\in G\subseteq GL_n(L)\), the determinant is nonzero. If some \(b_{ii}\) were zero, the product would be zero, a contradiction. \(\square\)
 
-## D3. `Formalism.UG.P.fSatake_ne_zero_of_borel`
+<!-- lean: Formalism.UG.P.fSatake_tMat_apply_lt -->
+**Theorem 4 (The standard diagonal torus has the prescribed entry).** Let \(\varpi\in L\), \(m\in\mathbb N\), and \(a:\{0,\dots,m-1\}\to\mathbb Z\). If \(j<m\) and \(j<n\), then
+\[
+T_{\varpi,n,m}(a)_{jj}=\varpi^{a_j}.
+\]
 
-Implicit parameter: $b\in G_{\sigma,n}$. Explicit parameters: $hb:\mathrm{IsBorelU}(b)$ and $i:\mathrm{Fin}(n)$.
+*Proof.* This is immediate from the first case in the definition of \(T_{\varpi,n,m}(a)\). \(\square\)
 
-Conclusion:
+<!-- lean: Formalism.UG.P.fSatake_borel_tMat -->
+**Theorem 5 (Standard diagonal matrices are upper triangular).** Let \(t\in G\). If the matrix of \(t\) is \(T_{\varpi,n,m}(a)\), then \(t\in\mathcal B\).
 
-$$
-M(b)_{ii}\neq 0.
-$$
+*Proof.* The matrix \(T_{\varpi,n,m}(a)\) is diagonal, so Theorem 1 applies. \(\square\)
 
-Proof: Suppose $M(b)_{ii}=0$. Since $b$ is Borel, $M(b)$ is upper triangular, so its determinant is the product of its diagonal entries. The determinant is a unit because $M(b)$ is the matrix of an invertible element of $G_{\sigma,n}$. But the product has a zero factor at $i$, hence the determinant is zero, contradiction.
+<!-- lean: Formalism.UG.P.fSatake_tMat_exists -->
+**Theorem 6 (Existence of standard diagonal elements in the unitary group).** Assume that \((\varpi,\sigma,q)\) is unramified-involution data and that \(2m\le n\). Then for every \(a:\{0,\dots,m-1\}\to\mathbb Z\), there exists \(t\in G\) whose matrix is \(T_{\varpi,n,m}(a)\).
 
----
-
-## D4. `Formalism.UG.P.fSatake_tMat_apply_lt`
-
-Explicit parameter: $\varpi:L$. Implicit parameter: $m:\mathbb N$. Explicit parameters: $a:\mathrm{Fin}(m)\to\mathbb Z$, $j:\mathrm{Fin}(m)$, and $hj:(j:\mathbb N)<n$.
-
-Conclusion:
-
-$$
-\operatorname{tMat}(\varpi,n,m,a)_{\langle j,hj\rangle,\langle j,hj\rangle}
+*Proof.* Write \(d_i=T_{\varpi,n,m}(a)_{ii}\). Since \(\varpi\neq 0\), all \(d_i\) are nonzero. Because \(\sigma(\varpi)=\varpi\), we have \(\sigma(d_i)=d_i\) for every \(i\). The condition \(2m\le n\) ensures that the first and last blocks do not overlap. Consequently, whenever \(i+j+1=n\), the construction of \(T_{\varpi,n,m}(a)\) gives
+\[
+d_i d_j=1.
+\]
+Indeed, a first-block entry \(\varpi^{a_i}\) is paired with a last-block entry \(\varpi^{-a_i}\), and the middle entries are \(1\). Therefore
+\[
+(T_{\varpi,n,m}(a))^\ast J\,T_{\varpi,n,m}(a)
 =
-\varpi^{a_j}.
-$$
-
-Proof: Unfold the definition of `tMat`. Since $j<m$, the first branch of the definition applies at the index $\langle j,hj\rangle$, giving exactly $\varpi^{a_j}$.
-
----
-
-## D5. `Formalism.UG.P.fSatake_borel_tMat`
-
-Implicit parameters: $\varpi:L$, $m:\mathbb N$, $a:\mathrm{Fin}(m)\to\mathbb Z$, and $t\in G_{\sigma,n}$. Explicit parameter:
-
-$$
-ht : M(t)=\operatorname{tMat}(\varpi,n,m,a).
-$$
-
-Conclusion: $\mathrm{IsBorelU}(t)$.
-
-Proof: The matrix `tMat` is diagonal by definition. Rewriting $M(t)$ as this diagonal matrix and applying D1 gives the Borel property.
-
----
-
-## D6. `Formalism.UG.P.fSatake_tMat_exists`
-
-Implicit parameters: $\varpi:L$ and $q,m:\mathbb N$. Explicit parameters: $hU:\mathrm{IsUnramInv}(\varpi,\sigma,q)$, $hm:2m\le n$, and $a:\mathrm{Fin}(m)\to\mathbb Z$.
-
-Conclusion:
-
-$$
-\exists t\in G_{\sigma,n},\quad M(t)=\operatorname{tMat}(\varpi,n,m,a).
-$$
-
-Proof: From $hU$, extract
-
-$$
-v(\varpi)=\mathrm{ofAdd}(-1),\qquad \sigma(\varpi)=\varpi.
-$$
-
-In particular $\varpi\neq 0$. For every index $i$, pair $i$ with $j=n-1-i$. Whenever $(i:\mathbb N)+j+1=n$, the construction of `tMat` gives
-
-$$
-\operatorname{tMat}(\varpi,n,m,a)_{ii}\operatorname{tMat}(\varpi,n,m,a)_{jj}=1.
-$$
-
-Hence every diagonal entry of `tMat` is nonzero. Also $\sigma$ fixes every diagonal entry because it fixes $\varpi$. Thus `tMat` is diagonal and invertible, with inverse the diagonal matrix of reciprocal diagonal entries. This gives an element $t\in GL_n(L)$. Its diagonal entries satisfy the anti-diagonal relation, so the GU condition
-
-$$
-cT_\sigma(\operatorname{tMat})\,\mathrm{antiJ}\, \operatorname{tMat}=\mathrm{antiJ}
-$$
-
-holds. Therefore $t\in G_{\sigma,n}$, and its matrix is `tMat`.
-
----
-
-## D7. `Formalism.UG.P.fSatake_diag_mem_K`
-
-Implicit parameters: $d\in G_{\sigma,n}$ and $e:\mathrm{Fin}(n)\to L$. Explicit parameters:
-
-$$
-hd:M(d)=\operatorname{diag}(e),\qquad
-hd':M(d^{-1})=\operatorname{diag}(i\mapsto e_i^{-1}),
-$$
-
-and
-
-$$
-hv:\forall i,\ v(e_i)=1.
-$$
-
-Conclusion:
-
-$$
-d\in K_{\sigma,n}.
-$$
-
-Proof: The condition $v(e_i)=1$ implies $e_i\neq 0$, and both $e_i$ and $e_i^{-1}$ lie in $\mathcal O_L$. Form the diagonal matrices
-
-$$
-D=\operatorname{diag}(e_i),\qquad D'=\operatorname{diag}(e_i^{-1})
-$$
-
-over $\mathcal O_L$. They are mutual inverses. The hypotheses $hd,hd'$ identify the image of this unit matrix under the map induced by $\mathcal O_L\subseteq L$ with the matrix of $d$. Hence $d$ lies in `intPts`, and since $K_{\sigma,n}$ is the subgroup of $G_{\sigma,n}$ cut out by `intPts`, we get $d\in K_{\sigma,n}$.
-
----
-
-## D8. `Formalism.UG.P.fSatake_K_int`
-
-Implicit parameter: $k\in G_{\sigma,n}$. Explicit parameters: $hk:k\in K_{\sigma,n}$ and $i,j:\mathrm{Fin}(n)$.
-
-Conclusion:
-
-$$
-M(k)_{ij}\in \mathcal O_L.
-$$
-
-Proof: Unpack $k\in K_{\sigma,n}$. This gives $k\in G_{\sigma,n}$ and $k\in\mathrm{intPts}$. By definition, `intPts` is the intersection of $G_{\sigma,n}$ with the range of the map on $GL_n$ induced by $\mathcal O_L\subseteq L$. Thus there is a matrix over $\mathcal O_L$ whose image is $M(k)$. Each entry of that matrix lies in $\mathcal O_L$, so each entry of $M(k)$ lies in $\mathcal O_L$.
-
----
-
-## D9. `Formalism.UG.P.fSatake_cell_exists`
-
-Implicit parameters: $\varpi:L$ and $q,m:\mathbb N$. Explicit parameters: $hU:\mathrm{IsUnramInv}(\varpi,\sigma,q)$, $hm:2m\le n$, $hm':n\le 2m+1$, $hb:\mathrm{IsBorelU}(b)$, and $hk:k\in K_{\sigma,n}$, where $b,k\in G_{\sigma,n}$ are implicit.
-
-Conclusion:
-
-$$
-\exists a:\mathrm{Fin}(m)\to\mathbb Z,\ \exists u\in G_{\sigma,n},\ 
-\mathrm{IsUnipU}(u)\land
-\exists k'\in K_{\sigma,n},\quad
-M(bk)=\operatorname{tMat}(\varpi,n,m,a)\,M(u)\,M(k').
-$$
-
-Proof: From $hU$, obtain the uniformizer condition on $\varpi$ and $\sigma(\varpi)=\varpi$. Choose
-
-$$
-a_i=\operatorname{ordL}\bigl(M(b)_{ii}\bigr)\qquad (i<m),
-$$
-
-which is meaningful because $2m\le n$ gives $m\le n$. By D6 choose $t\in G_{\sigma,n}$ with
-
-$$
-M(t)=\operatorname{tMat}(\varpi,n,m,a).
-$$
-
-By D5, $t$ is Borel. Define
-
-$$
-e_i=M(b)_{ii}\,M(t)_{ii}^{-1}.
-$$
-
-Using the GU condition for $b$ and the anti-diagonal relation for `tMat`, one proves
-
-$$
-\sigma(e_i)e_j=1\qquad\text{whenever }(i:\mathbb N)+j+1=n.
-$$
-
-Therefore the diagonal matrix $D=\operatorname{diag}(e)$ satisfies the GU condition. The valuations of the $e_i$ are all $1$: for $i<m$ this follows by cancellation from the choice of $a_i$ and the power relation for `tMat`; for $i\ge m$, pair $i$ with $j=n-1-i$. If $j<m$, the known value $v(e_j)=1$ gives $v(e_i)=1$. If also $j\ge m$, then the anti-diagonal relation gives $e_i e_i=1$ in the value group, whose only solution is $1$. Hence $D\in K_{\sigma,n}$ by D7.
-
-Now set
-
-$$
-u=t^{-1}bD^{-1}.
-$$
-
-Using closure of the Borel condition under multiplication and inversion, $u$ is Borel. Its diagonal entries are $1$ by construction, so $\mathrm{IsUnipU}(u)$. Set
-
-$$
-k'=Dk\in K_{\sigma,n}.
-$$
-
-Then, as group elements,
-
-$$
-bk=t\,u\,Dk=t\,u\,k',
-$$
-
-and taking matrices gives the required equality. The proof uses D3 for nonvanishing of diagonal entries of $b$, D4 for diagonal entries of `tMat`, D5, D6, D7, and the Borel closure properties.
-
----
-
-## D10. `Formalism.UG.P.fSatake_cell_unique`
-
-Implicit parameters: $\varpi:L$, $q,m:\mathbb N$, $a,a':\mathrm{Fin}(m)\to\mathbb Z$, and $u,u',k,k'\in G_{\sigma,n}$. Explicit parameters:
-
-$$
-hU:\mathrm{IsUnramInv}(\varpi,\sigma,q),\qquad hm:2m\le n,
-$$
-
-$$
-hu:\mathrm{IsUnipU}(u),\quad hu':\mathrm{IsUnipU}(u'),\quad
-hk:k\in K_{\sigma,n},\quad hk':k'\in K_{\sigma,n},
-$$
-
-and the matrix equality
-
-$$
-h:\quad
-\operatorname{tMat}(\varpi,n,m,a)M(u)M(k)
+\operatorname{diag}(d_i)\,J\,\operatorname{diag}(d_i)
+=J,
+\]
+because the only nonzero entries of \(J\) occur at anti-diagonal positions, where \(d_i d_j=1\). Hence \(T_{\varpi,n,m}(a)\in G\). Its inverse is the diagonal matrix with entries \(d_i^{-1}\). \(\square\)
+
+<!-- lean: Formalism.UG.P.fSatake_diag_mem_K -->
+**Theorem 7 (Integral diagonal elements belong to the maximal compact subgroup).** Let \(d\in G\), and suppose that
+\[
+d_{\mathrm{mat}}=\operatorname{diag}(e_0,\dots,e_{n-1}),
+\qquad
+(d^{-1})_{\mathrm{mat}}=\operatorname{diag}(e_0^{-1},\dots,e_{n-1}^{-1}),
+\]
+and that \(v(e_i)=1\) for all \(i\). Then \(d\in\mathcal K\).
+
+*Proof.* The condition \(v(e_i)=1\) means that \(e_i\ne 0\) and both \(e_i\) and \(e_i^{-1}\) lie in \(O_L\). Hence the diagonal matrix \(\operatorname{diag}(e_i)\) belongs to \(GL_n(O_L)\). Since \(d\in G\) and its matrix is this integral diagonal matrix, it lies in \(G\cap GL_n(O_L)=\mathcal K\). \(\square\)
+
+<!-- lean: Formalism.UG.P.fSatake_K_int -->
+**Theorem 8 (Entries of integral points lie in the valuation ring).** If \(k\in\mathcal K\), then \(k_{ij}\in O_L\) for all \(i,j\).
+
+*Proof.* By definition \(\mathcal K=G\cap GL_n(O_L)\), so the matrix of \(k\) has all entries in \(O_L\). \(\square\)
+
+## The cell decomposition
+
+<!-- lean: Formalism.UG.P.fSatake_cell_exists -->
+**Theorem 9 (Cell decomposition for Borel times maximal compact).** Assume that \((\varpi,\sigma,q)\) is unramified-involution data and that
+\[
+2m\le n\le 2m+1.
+\]
+Let \(b\in\mathcal B\) and \(k\in\mathcal K\). Then there exist \(a:\{0,\dots,m-1\}\to\mathbb Z\), \(u\in\mathcal U\), and \(k'\in\mathcal K\) such that
+\[
+(b k)_{\mathrm{mat}}
 =
-\operatorname{tMat}(\varpi,n,m,a')M(u')M(k').
-$$
+T_{\varpi,n,m}(a)\,u_{\mathrm{mat}}\,k'_{\mathrm{mat}}.
+\]
 
-Conclusion:
+*Proof.* By Theorem 3, every diagonal entry \(b_{ii}\) is nonzero. For \(i=0,\dots,m-1\), set
+\[
+a_i=\operatorname{ord}(b_{ii}).
+\]
+Since \(2m\le n\), we have \(i<n\). By Theorem 6, choose \(t\in G\) with matrix \(T_{\varpi,n,m}(a)\). For \(i<m\), its diagonal entries are
+\[
+t_{ii}=\varpi^{a_i}=\varpi^{\operatorname{ord}(b_{ii})}.
+\]
+Define
+\[
+d_i=b_{ii}\,t_{ii}^{-1}.
+\]
+Let \(D\in G\) be the diagonal element with matrix \(\operatorname{diag}(d_0,\dots,d_{n-1})\). We claim that \(D\in\mathcal K\).
 
-$$
-a=a'.
-$$
+First, \(D\in G\). Indeed, for an anti-diagonal pair \(i+j+1=n\), the defining relation for \(b\in G\) and the upper triangularity of \(b\) give
+\[
+\sigma(b_{ii})\,b_{jj}=1.
+\]
+Similarly, by the construction of \(T_{\varpi,n,m}(a)\),
+\[
+t_{ii}\,t_{jj}=1
+\]
+for the same pair. Since \(\sigma(t_{ii})=t_{ii}\), it follows that
+\[
+\sigma(d_i)\,d_j
+=
+\sigma(b_{ii})\,b_{jj}\,(t_{ii}\,t_{jj})^{-1}
+=1.
+\]
+Thus \(D\) satisfies the anti-diagonal relation defining \(G\).
 
-Proof: Use D6 to choose $t,t'\in G_{\sigma,n}$ with
+Next, all \(d_i\) are units in \(O_L\). For \(i<m\), this is immediate:
+\[
+\operatorname{ord}(d_i)
+=
+\operatorname{ord}(b_{ii})-\operatorname{ord}(t_{ii})
+=
+a_i-a_i=0.
+\]
+For \(i\ge m\), pair \(i\) with \(j=n-1-i\). The inequality \(n\le 2m+1\) ensures that either \(j<m\), or else \(i=j=m\) and \(n=2m+1\). If \(j<m\), then \(\operatorname{ord}(d_j)=0\), and the relation \(\sigma(d_i)d_j=1\), together with \(\sigma\)-invariance of the valuation, gives \(\operatorname{ord}(d_i)=0\). In the middle case \(i=j=m\), the relation \(\sigma(d_i)d_i=1\) gives \(2\operatorname{ord}(d_i)=0\), hence \(\operatorname{ord}(d_i)=0\). Thus every \(d_i\) is a unit of \(O_L\). By Theorem 7, \(D\in\mathcal K\).
 
-$$
-M(t)=\operatorname{tMat}(\varpi,n,m,a),\qquad
-M(t')=\operatorname{tMat}(\varpi,n,m,a').
-$$
+Now define
+\[
+u=t^{-1}bD^{-1},\qquad k'=Dk.
+\]
+Since \(t,D\in\mathcal B\) and \(\mathcal B\) is a subgroup, \(u\in\mathcal B\). Its diagonal entries are
+\[
+u_{ii}
+=
+t_{ii}^{-1}\,b_{ii}\,d_i^{-1}
+=
+t_{ii}^{-1}\,b_{ii}\,(b_{ii}t_{ii}^{-1})^{-1}
+=
+1.
+\]
+Hence \(u\in\mathcal U\). Also \(k'\in\mathcal K\), because \(\mathcal K\) is a subgroup. Finally,
+\[
+t\,u\,k'
+=
+t\,(t^{-1}bD^{-1})\,(Dk)
+=
+bk.
+\]
+Taking matrices gives the desired decomposition. \(\square\)
 
-From the given matrix equality, obtain the group identity
+<!-- lean: Formalism.UG.P.fSatake_cell_unique -->
+**Theorem 10 (Uniqueness of the diagonal exponent).** Assume that \((\varpi,\sigma,q)\) is unramified-involution data and that \(2m\le n\). Let \(a,a':\{0,\dots,m-1\}\to\mathbb Z\), let \(u,u'\in\mathcal U\), and let \(k,k'\in\mathcal K\). If
+\[
+T_{\varpi,n,m}(a)\,u_{\mathrm{mat}}\,k_{\mathrm{mat}}
+=
+T_{\varpi,n,m}(a')\,u'_{\mathrm{mat}}\,k'_{\mathrm{mat}},
+\]
+then \(a=a'\).
 
-$$
-(t'u')^{-1}(tu)=k'k^{-1}.
-$$
+*Proof.* By Theorem 6, choose \(t,t'\in G\) with matrices \(T_{\varpi,n,m}(a)\) and \(T_{\varpi,n,m}(a')\), respectively. The matrix equality is equivalent to
+\[
+t u k=t' u' k'
+\]
+in \(G\). Rearranging gives
+\[
+w:=(t'u')^{-1}(t u)=k'k^{-1}.
+\]
+Thus \(w\in\mathcal K\). On the other hand, \(t,t'\) are diagonal and hence upper triangular, while \(u,u'\) are upper triangular. Therefore \(w\) is upper triangular as well.
 
-The right-hand side lies in $K_{\sigma,n}$, so
+For \(j<m\), compare diagonal entries in
+\[
+t u=t'u'\,w.
+\]
+Because \(u,u'\) are unipotent and diagonal matrices multiply diagonally,
+\[
+(t u)_{jj}=\varpi^{a_j},
+\qquad
+(t'u')_{jj}=\varpi^{a'_j}.
+\]
+Since \(w\) is upper triangular, the diagonal entry of the product \(t'u'\,w\) is the product of the diagonal entries, so
+\[
+\varpi^{a_j}=\varpi^{a'_j}\,w_{jj}.
+\]
+Hence
+\[
+\operatorname{ord}(w_{jj})=a_j-a'_j.
+\]
+Because \(w\in\mathcal K\), Theorem 8 gives \(w_{jj}\in O_L\), so \(\operatorname{ord}(w_{jj})\ge 0\). Thus \(a'_j\le a_j\).
 
-$$
-w:=(t'u')^{-1}(tu)\in K_{\sigma,n}.
-$$
+To get the reverse inequality, let \(j'=n-1-j\). Since \(w\in G\) and \(w\) is upper triangular, the anti-diagonal relation gives
+\[
+\sigma(w_{jj})\,w_{j'j'}=1.
+\]
+Taking \(\operatorname{ord}\) and using that \(\sigma\) preserves the valuation,
+\[
+\operatorname{ord}(w_{jj})+\operatorname{ord}(w_{j'j'})=0.
+\]
+Again \(w_{j'j'}\in O_L\), so \(\operatorname{ord}(w_{j'j'})\ge 0\). Therefore \(\operatorname{ord}(w_{jj})\le 0\). Combined with \(\operatorname{ord}(w_{jj})\ge 0\), we get \(\operatorname{ord}(w_{jj})=0\), hence \(a_j=a'_j\). Since \(j<m\) was arbitrary, \(a=a'\). \(\square\)
 
-Fix $j:\mathrm{Fin}(m)$. Since $2m\le n$, the index $i=\langle j,hj\rangle\in\mathrm{Fin}(n)$ is valid. Compare the $(i,i)$-entries in the identity $tu=t'u'w$. Because $u,u'$ are unipotent and $t,t'$ are diagonal, this gives
-
-$$
-M(w)_{ii}=\varpi^{a_j-a'_j}.
-$$
-
-Since $w\in K_{\sigma,n}$, D8 gives $M(w)_{ii}\in\mathcal O_L$, hence
-
-$$
-\operatorname{ordL}(M(w)_{ii})\ge 0.
-$$
-
-Also `fSatake_unit_diag` applied to the Borel element $w$ gives
-
-$$
-\sigma(M(w)_{ii})\,M(w)_{i^{\mathrm{rev}},i^{\mathrm{rev}}}=1.
-$$
-
-The involution $\sigma$ preserves valuation by $hU$, so taking `ordL` yields
-
-$$
-\operatorname{ordL}(M(w)_{ii})
-+
-\operatorname{ordL}(M(w)_{i^{\mathrm{rev}},i^{\mathrm{rev}}})=0.
-$$
-
-Both terms are nonnegative by D8. Hence both are zero, and in particular
-
-$$
-\operatorname{ordL}(M(w)_{ii})=0.
-$$
-
-Therefore $a_j-a'_j=0$. Since $j<m$ was arbitrary, $a=a'$. The proof uses D3, D6, D8, and the reference order/Borel-diagonal results.
-
----
-
-## D11. `Formalism.UG.P.fSatake_phi_cell`
-
-Implicit parameters: $\varpi:L$, $q,m:\mathbb N$, $\alpha:\mathrm{Fin}(m)\to\mathbb C$, $\phi:G_{\sigma,n}\to\mathbb C$, $x,u,k\in G_{\sigma,n}$, and $a:\mathrm{Fin}(m)\to\mathbb Z$. Explicit parameters:
-
-$$
-hU:\mathrm{IsUnramInv}(\varpi,\sigma,q),\qquad hm:2m\le n,
-$$
-
-$$
-h\phi:\mathrm{IsSphericalU}(q,\alpha,\phi),\qquad
-hu:\mathrm{IsUnipU}(u),\qquad hk:k\in K_{\sigma,n},
-$$
-
-and
-
-$$
-hx:M(x)=\operatorname{tMat}(\varpi,n,m,a)M(u)M(k).
-$$
-
-Conclusion:
-
-$$
+<!-- lean: Formalism.UG.P.fSatake_phi_cell -->
+**Theorem 11 (Spherical functions on a cell are determined by the diagonal exponent).** Assume that \((\varpi,\sigma,q)\) is unramified-involution data and that \(2m\le n\). Let \(\alpha:\{0,\dots,m-1\}\to\mathbb C\), let \(\phi:G\to\mathbb C\) be \((q,\alpha)\)-spherical, and let \(x,u,k\in G\). Suppose \(u\in\mathcal U\), \(k\in\mathcal K\), and
+\[
+x_{\mathrm{mat}}
+=
+T_{\varpi,n,m}(a)\,u_{\mathrm{mat}}\,k_{\mathrm{mat}}
+\]
+for some \(a:\{0,\dots,m-1\}\to\mathbb Z\). Then
+\[
 \phi(x)
 =
 \left(
-\prod_{i:\mathrm{Fin}(m)}
+\prod_{i=0}^{m-1}
 \alpha_i^{a_i}\,
-q^{-a_i\,(n-1-2i)}
-\right)\phi(1).
-$$
+q_{\mathbb C}^{-a_i(n-1-2i)}
+\right)
+\phi(1).
+\]
 
-Proof: Use D6 to choose $t\in G_{\sigma,n}$ with
+*Proof.* By Theorem 6, choose \(t\in G\) with matrix \(T_{\varpi,n,m}(a)\). Then \(x=t u k\) in \(G\). Since \(t u\in\mathcal B\) and \(k\in\mathcal K\), the spherical property gives
+\[
+\phi(x)=\chi_{q,\alpha}(t u)\,\phi(1).
+\]
+For \(i<m\), the diagonal entry of \(t u\) is
+\[
+(t u)_{ii}=t_{ii}u_{ii}=\varpi^{a_i}.
+\]
+Because \(\operatorname{ord}(\varpi)=1\), we have \(\operatorname{ord}((t u)_{ii})=a_i\). Substituting into the definition of \(\chi_{q,\alpha}\) yields
+\[
+\chi_{q,\alpha}(t u)
+=
+\prod_{i=0}^{m-1}
+\alpha_i^{a_i}\,
+q_{\mathbb C}^{-a_i(n-1-2i)}.
+\]
+This proves the formula. \(\square\)
 
-$$
-M(t)=\operatorname{tMat}(\varpi,n,m,a).
-$$
-
-By D5, $t$ is Borel. The hypothesis $hu$ gives that $u$ is Borel, so $tu$ is Borel. From $hx$, the matrices of $x$ and $tuk$ agree; since both are units, $x=tuk$ in $G_{\sigma,n}$. Apply the spherical property $h\phi$ with $b=tu$, $g=1$, and the given $k$. This gives
-
-$$
-\phi(x)=\chi\Delta(tu)\phi(1).
-$$
-
-It remains to compute $\chi\Delta(tu)$. For $i<m$, the diagonal entry of $tu$ is $M(t)_{ii}M(u)_{ii}=\varpi^{a_i}$, because $u$ is unipotent. From $hU$, $\varpi$ is a uniformizer, so
-
-$$
-\operatorname{ordL}(\varpi^{a_i})=a_i.
-$$
-
-Substituting these orders into the defining product for `chiDeltaU` yields the displayed product.
-
----
-
-## D12. `Formalism.UG.P.fSatake_vanish`
-
-Explicit parameter: $hSph:\mathrm{SphericalExistsU}$. Instance assumption: `[CompleteSpace L]`. Implicit parameters: $\varpi:L$, $q,m:\mathbb N$, $\alpha:\mathrm{Fin}(m)\to\mathbb C$, and $\phi:G_{\sigma,n}\to\mathbb C$. Explicit parameters:
-
-$$
-hU:\mathrm{IsUnramInv}(\varpi,\sigma,q),\qquad hm:2m\le n,\qquad hm':n\le 2m+1,
-$$
-
-$$
-h\alpha:\forall i,\ \alpha_i\neq 0,\qquad
-h\phi:\mathrm{IsSphericalU}(q,\alpha,\phi),
-$$
-
-and $x:G_{\sigma,n}$, together with
-
-$$
-hx:\neg\exists b,k\in G_{\sigma,n},\ 
-\mathrm{IsBorelU}(b)\land k\in K_{\sigma,n}\land x=bk.
-$$
-
-Conclusion:
-
-$$
+<!-- lean: Formalism.UG.P.fSatake_vanish -->
+**Theorem 12 (Vanishing of spherical functions outside the Borel–maximal compact set).** Assume the global spherical-existence property. Let \(L\) be complete, let \((\varpi,\sigma,q)\) be unramified-involution data, and suppose
+\[
+2m\le n\le 2m+1.
+\]
+Let \(\alpha:\{0,\dots,m-1\}\to\mathbb C\) with \(\alpha_i\neq 0\) for all \(i\), let \(\phi:G\to\mathbb C\) be \((q,\alpha)\)-spherical, and let \(x\in G\). If \(x\) is not of the form \(b k\) with \(b\in\mathcal B\) and \(k\in\mathcal K\), then
+\[
 \phi(x)=0.
-$$
+\]
 
-Proof: Since $L$ is complete, apply $hSph$ to the current data. This gives a spherical function $\phi_0$ with $\phi_0(1)=1$ and the uniqueness property that every spherical function $\psi$ satisfies
+*Proof.* By the global spherical-existence property, applied to the complete field \(L\) and the given data, there is a \((q,\alpha)\)-spherical function \(\phi_0\) with \(\phi_0(1)=1\) such that every \((q,\alpha)\)-spherical function \(\psi\) satisfies
+\[
+\psi(g)=\psi(1)\,\phi_0(g)
+\]
+for all \(g\in G\).
 
-$$
-\psi(g)=\psi(1)\phi_0(g)
-$$
-
-for all $g\in G_{\sigma,n}$.
-
-Let $BK$ denote the set of elements of the form $bk$ with $b\in G_{\sigma,n}$ Borel and $k\in K_{\sigma,n}$. Define
-
-$$
+Let
+\[
 \psi(g)=
 \begin{cases}
-\phi(g),& g\in BK,\\
-0,& g\notin BK.
+\phi(g), & g\in\mathcal B\mathcal K,\\
+0, & g\notin\mathcal B\mathcal K,
 \end{cases}
-$$
+\]
+where \(\mathcal B\mathcal K=\{b k:b\in\mathcal B,\ k\in\mathcal K\}\). We claim that \(\psi\) is \((q,\alpha)\)-spherical. Indeed, for \(b\in\mathcal B\), \(k\in\mathcal K\), and \(g\in G\), we have \(g\in\mathcal B\mathcal K\) if and only if \(b g k\in\mathcal B\mathcal K\), because \(\mathcal B\) and \(\mathcal K\) are subgroups. If \(g\in\mathcal B\mathcal K\), the spherical property of \(\phi\) gives
+\[
+\psi(b g k)=\phi(b g k)=\chi_{q,\alpha}(b)\phi(g)=\chi_{q,\alpha}(b)\psi(g).
+\]
+If \(g\notin\mathcal B\mathcal K\), then \(b g k\notin\mathcal B\mathcal K\), and both sides are zero. Thus \(\psi\) is spherical.
 
-The set $BK$ is stable under left multiplication by Borel elements and right multiplication by elements of $K_{\sigma,n}$. Consequently, for Borel $b$ and $k\in K_{\sigma,n}$,
-
-$$
-bgk\in BK \iff g\in BK.
-$$
-
-Using this equivalence and the spherical property of $\phi$, one checks that $\psi$ is spherical: if $g\in BK$, the equality is exactly the spherical identity for $\phi$; if $g\notin BK$, then $bgk\notin BK$, so both sides are zero.
-
-Also $1\in BK$ because the identity is Borel by D2 and lies in $K_{\sigma,n}$. Hence
-
-$$
-\psi(1)=\phi(1).
-$$
-
-The hypothesis $hx$ says exactly that $x\notin BK$, so
-
-$$
-\psi(x)=0.
-$$
-
-By the uniqueness property for $hSph$, applied to $\psi$ and to $\phi$,
-
-$$
-\psi(x)=\psi(1)\phi_0(x),\qquad
-\phi(x)=\phi(1)\phi_0(x).
-$$
-
-Since $\psi(1)=\phi(1)$, we get $\phi(x)=\psi(x)=0$.
+Also \(\psi(1)=\phi(1)\), since \(1=1\cdot 1\in\mathcal B\mathcal K\). For the given \(x\notin\mathcal B\mathcal K\), we have \(\psi(x)=0\). By the uniqueness part of the global spherical-existence property,
+\[
+\psi=\psi(1)\phi_0=\phi(1)\phi_0=\phi.
+\]
+Therefore
+\[
+\phi(x)=\psi(x)=0.
+\]
+This proves the vanishing statement. \(\square\)

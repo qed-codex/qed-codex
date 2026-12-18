@@ -1,832 +1,420 @@
 ---
 module: "src/Formalism/LocalRingCardinality/DataForced.lean"
-declarations: ["Formalism.BasicNotions.nP_neZero", "Formalism.BasicNotions.lpFeasible_shift_sub", "Formalism.BasicNotions.lpF_shift", "Formalism.BasicNotions.fockDeg", "Formalism.BasicNotions.cls_ramD", "Formalism.BasicNotions.addVal_natCast_nonneg", "Formalism.BasicNotions.resChar_conj", "Formalism.BasicNotions.SizeData₂.FockDegSize"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "cdc743f6a5b3d4b18cbd8f37deed76157e73e2b787f98a2b79b15390cc04345b", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 39, "undecided": 31, "verified": 8, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-This module is a noncomputable section in the namespace `Formalism.BasicNotions`. It opens `Formalism.FrobeniusOrbits` and `Formalism.MainNotions.G`, and uses scoped `BigOperators`. All declarations below are noncomputable as part of that section.
+We develop the Frobenius orbit action on place pairs, prove its periodicity and the shift invariance of a linear-programming orbit functional, and define the forced local values assigned to primes and places in a size datum. We establish the case-splitting and above-scale vanishing properties of these forced values, prove that conjugate places share the same residue characteristic and therefore the same forced value, show that replacing the place function of a size datum by the forced value satisfies the forced-value condition, and formulate the Fock-degree, ramified, and inert size bounds.
 
-The ambient objects are as follows. $D$ denotes an element of `Formalism.BasicNotions.D7`; this type lies in `Type 1`. $L$ denotes an element of `Formalism.BasicNotions.SizeData₂ D`; this type lies in `Type`. We write
+Fix an ambient arithmetic datum \(D\). Its rank parameters are natural numbers \(k,m,n\) with \(f_D=2n\), and its host data supply a host prime \(\delta_D\), two distinguished primes \(g_0,g_1\) with \(\mathrm{gt}_D=\{g_0,g_1\}\), a prime-class function \(\mathrm{cls}_D\) taking values in the six classes
+\[
+\mathrm{splitK},\quad \mathrm{signal},\quad \mathrm{inertClass},\quad \mathrm{ram2},\quad \mathrm{ramQ},\quad \mathrm{ramD},
+\]
+and a finite additive abelian group \(A\) of order \(n\). Let \(M_A\) be the multiplicative copy of \(A\) with canonical isomorphism \(\iota:A\xrightarrow{\sim} M_A\), let \(G_0=(\mathbb Z^\times)^2\), and set \(G=G_0\times M_A\) and \(\mathbb B=\{0,1\}\). Let \(\chi:G\to\mathbb Z^\times\) be the second projection on \(G_0\), so that \(\Psi=\ker\chi\) is an index-two subgroup of \(G\). Define
+\[
+\tau_1(u)=((1,1),\iota(u)),\qquad \tau_2(u)=((-1,1),\iota(u))
+\qquad (u\in A).
+\]
+Set
+\[
+\mathrm{Sg}(p)\iff \mathrm{cls}_D(p)=\mathrm{signal},\qquad
+\mathrm{Zero}(p)\iff \mathrm{cls}_D(p)=\mathrm{inertClass}.
+\]
+The row data of \(D\) provide a finite index set \(\mathcal T_D\) with a bijection \(\theta_D:\mathcal T_D\xrightarrow{\sim}\Psi\), a set \(\mathcal P_D\) of places of the ambient number field \(LL\), a conjugation involution \(w\mapsto\overline w\) on \(\mathcal P_D\), and for each \(w\in\mathcal P_D\) its prime residue characteristic \(\operatorname{resChar}(w)\), its additive valuation \(v_w:LL\to\mathbb Z\cup\{\infty\}\), and its positive ramification index \(\operatorname{ramIdx}(w)\). They also provide a base tuple \(\mu_0\) and a tuple \(\mu_w\) for each place \(w\in\mathcal P_D\).
 
-$$
-HH(D):=D.R.A,
-$$
-
-which is a type, and $z$ usually denotes an element of $\mathrm{Bool}\times HH(D)$. Also $j,p,e,c,a,b$ denote natural numbers, $w$ denotes an element of $D.what₂.places.Pl$, and $\tau$ denotes an element of $D.what₂.Tau$. The notation and earlier results such as $D.R.Psi$, $D.R.GG$, $D.R.tau1$, $D.R.tau2$, $D.eTau$, $wj$, $partner$, $hP$, $nP$, `Formalism.MainNotions.G.IsResidueClassZero`, `Formalism.MainNotions.G.IsSg`, `lpF`, `lpFeasible`, `Formalism.BasicNotions.SizeData₂.lifts`, and `Formalism.BasicNotions.SizeData₂.gTypes` are those of the reference material.
-
----
-
-## D1. `Formalism.BasicNotions.plGG_mem_Psi`
-
-For every $D:D7$ and every $z:\mathrm{Bool}\times HH(D)$,
-
-$$
-plGG(D,z)\in D.R.Psi.
-$$
-
-Here $plGG(D,z)$ is $D.R.tau2(z_2)$ if $z_1=\mathrm{true}$, and is $D.R.tau1(z_2)$ if $z_1=\mathrm{false}$. The proof unfolds $plGG$, splits on the Boolean coordinate, and uses `Formalism.HC.Frame.mem_Psi_iff`: both $D.R.tau1(t)$ and $D.R.tau2(t)$ have second component $1$ in $G_0$, hence lie in $D.R.Psi$.
-
----
-
-## D2. `Formalism.BasicNotions.tauPl`
-
-For $D:D7$ and $z:\mathrm{Bool}\times HH(D)$, this defines
-
-$$
-tauPl(D,z):D.what₂.Tau
-$$
-
-to be the inverse image under the equivalence
-
-$$
-D.eTau:D.what₂.Tau\simeq D.R.Psi
-$$
-
-of the element of $D.R.Psi$ with underlying element $plGG(D,z)$, using D1 as the membership proof. Thus $tauPl(D,z)$ is characterized by
-
-$$
-D.eTau(tauPl(D,z)) = plGG(D,z)
-$$
-
-as elements of $D.R.Psi$.
-
----
-
-## D3. `Formalism.BasicNotions.wPl`
-
-For $D:D7$, $j:\mathbb N$, and $z:\mathrm{Bool}\times HH(D)$, this defines
-
-$$
-wPl(D,j,z):\mathbb R
-$$
-
-by
-
-$$
-wPl(D,j,z):=wj(D,j,tauPl(D,z)).
-$$
-
-Here $wj(D,j,\tau)$ is the reference function which equals the $j-1$-st coordinate of $D.hc(\tau).e$ when $j-1<D.R.m$, and equals $0$ otherwise.
-
----
-
-## D4. `Formalism.BasicNotions.posPl`
-
-For $D:D7$, $p,e:\mathbb N$, and $z:\mathrm{Bool}\times HH(D)$, this defines
-
-$$
-posPl(D,p,z,e):\mathrm{Bool}\times HH(D).
-$$
-
-Using the reference definition
-
-$$
-partner(D,p,t,e)=\bigl(\mathrm{decide}(IsSg(D,p)\land \mathrm{Odd}(e)),\; t+e\cdot hP(D,p)\bigr),
-$$
-
-the definition is
-
-$$
-posPl(D,p,z,e)
-=
-\bigl(z_1\oplus \mathrm{decide}(IsSg(D,p)\land\mathrm{Odd}(e)),\;
-z_2+e\cdot hP(D,p)\bigr),
-$$
-
-where $\oplus$ is Boolean exclusive or. In words, it changes the Boolean coordinate according to whether $p$ is a signal prime and $e$ is odd, and translates the $HH(D)$-coordinate by $e$ times $hP(D,p)$.
-
----
-
-## D5. `Formalism.BasicNotions.positionPlace_conjugate_partner`
-
-For every $D:D7$, $p:\mathbb N$, $t:HH(D)$, and $e:\mathbb N$,
-
-$$
-posPl(D,p,(\mathrm{false},t),e)=partner(D,p,t,e).
-$$
-
-The proof unfolds $posPl$ and simplifies the Boolean exclusive-or with `false`: the first coordinate of $posPl(D,p,(\mathrm{false},t),e)$ is exactly the first coordinate of $partner(D,p,t,e)$, and the second coordinates are identical by definition.
-
----
-
-## D6. `Formalism.BasicNotions.posPl_zero`
-
-For every $D:D7$, $p:\mathbb N$, and $z:\mathrm{Bool}\times HH(D)$,
-
-$$
-posPl(D,p,z,0)=z.
-$$
-
-Indeed, $partner(D,p,z_2,0)=(\mathrm{false},z_2)$, because $0$ is not odd and $0\cdot hP(D,p)=0$. Then Boolean exclusive-or with `false` leaves $z_1$ unchanged.
-
----
-
-## D7. `Formalism.BasicNotions.posPl_add`
-
-For every $D:D7$, $p,a,b:\mathbb N$, and $z:\mathrm{Bool}\times HH(D)$,
-
-$$
-posPl\bigl(D,p,posPl(D,p,z,a),b\bigr)
-=
-posPl(D,p,z,a+b).
-$$
-
-The proof splits into the two coordinates. For the Boolean coordinate it uses associativity of Boolean exclusive-or and the parity identity $\mathrm{Odd}(a+b)\leftrightarrow \mathrm{Odd}(a)\oplus\mathrm{Odd}(b)$, with a case distinction on $IsSg(D,p)$. For the $HH(D)$-coordinate it uses $a\cdot hP+b\cdot hP=(a+b)\cdot hP$, together with associativity of addition in $HH(D)$.
-
----
-
-## D8. `Formalism.BasicNotions.nP_neZero`
-
-This is an instance: for every $D:D7$ and $p:\mathbb N$,
-
-$$
-nP(D,p)\neq 0.
-$$
-
-The number $nP(D,p)$ is the reference quantity equal to
-
-$$
+For a prime \(p\), let \(\mathrm{frobSet}(D,p)\subseteq G\) be the set of elements \(g\in G\) such that there exist a prime ideal \(\mathfrak P\) of the ring of integers \(\mathcal O_E\) of the host number field \(E\) lying over \((p)\) and a Galois automorphism \(\sigma\in\operatorname{Gal}(E/\mathbb Q)\) that is an arithmetic Frobenius at \(\mathfrak P\) and corresponds to \(g\) under the host Galois identification \(\operatorname{Gal}(E/\mathbb Q)\xrightarrow{\sim} G\). Choose an element \(\gamma_p\in\mathrm{frobSet}(D,p)\) (when this set is nonempty, and a fixed element of \(G\) otherwise), and define \(h_p\in A\) as the image under \(\iota^{-1}:M_A\to A\) of the \(M_A\)-component of \(\gamma_p\). Define the parity bit
+\[
+\mathrm{odd}_p(e)=
 \begin{cases}
-2\cdot \operatorname{addOrderOf}(2\cdot hP(D,p)), & IsSg(D,p),\\
-\operatorname{addOrderOf}(hP(D,p)), & \text{otherwise}.
+1,& \mathrm{Sg}(p)\text{ and }e\text{ is odd},\\
+0,&\text{otherwise},
 \end{cases}
-$$
-
-The proof unfolds this definition and splits on $IsSg(D,p)$. In the first case it uses that $2>0$ and that every additive order is positive; in the second case it uses positivity of the additive order.
-
----
-
-## D9. `Formalism.BasicNotions.posPl_period`
-
-For every $D:D7$, $p:\mathbb N$, and $z:\mathrm{Bool}\times HH(D)$,
-
-$$
-posPl(D,p,z,nP(D,p))=z.
-$$
-
-The proof establishes two facts. First,
-
-$$
-\neg\bigl(IsSg(D,p)\land \mathrm{Odd}(nP(D,p))\bigr).
-$$
-
-Second,
-
-$$
-nP(D,p)\cdot hP(D,p)=0.
-$$
-
-If $IsSg(D,p)$ holds, then $nP(D,p)=2\cdot\operatorname{addOrderOf}(2\cdot hP(D,p))$ is even and $nP(D,p)\cdot hP(D,p)=0$ follows by rewriting multiplication by $2$. If not, then $nP(D,p)=\operatorname{addOrderOf}(hP(D,p))$, so the second fact is the defining property of additive order. These two facts make both coordinates of $posPl(D,p,z,nP(D,p))$ equal those of $z$.
-
----
-
-## D10. `Formalism.BasicNotions.posPl_mul_period`
-
-For every $D:D7$, $p:\mathbb N$, $z:\mathrm{Bool}\times HH(D)$, and $c:\mathbb N$,
-
-$$
-posPl(D,p,z,nP(D,p)\cdot c)=z.
-$$
-
-The proof is by induction on $c$. The zero case is D6. The successor case rewrites $nP(D,p)(c+1)$ as $nP(D,p)c+nP(D,p)$, uses D7 to split the iterated $posPl$, then applies the induction hypothesis and D9.
-
----
-
-## D11. `Formalism.BasicNotions.posPl_mod`
-
-For every $D:D7$, $p:\mathbb N$, $z:\mathrm{Bool}\times HH(D)$, and $e:\mathbb N$,
-
-$$
-posPl(D,p,z,e\bmod nP(D,p))=posPl(D,p,z,e).
-$$
-
-The proof writes $e$ as $(e/nP(D,p))\cdot nP(D,p)+e\bmod nP(D,p)$, uses D7 to combine the iterated action, and then uses D10 to remove the multiple of the period.
-
----
-
-## D12. `Formalism.BasicNotions.lpFeasible_shift_sub`
-
-Let $l,d:\mathbb N$ with $d\neq 0$, let $Ds:\mathbb Z/d\mathbb Z\to\mathbb R$, and let $c\in\mathbb Z/d\mathbb Z$. Then
-
-$$
-lpFeasible\bigl(l,d,s\mapsto Ds(s+c)\bigr)
-\subseteq
-lpFeasible(l,d,Ds).
-$$
-
-Equivalently, if $y$ is feasible for the shifted data $s\mapsto Ds(s+c)$, then $y$ is feasible for $Ds$. The proof takes a witness family $xs$ for the shifted problem and defines a new family by $xs'(s,i)=xs(s-c,i)$. Nonnegativity and the support condition are inherited. The capacity inequalities are checked after replacing $s$ by $s-c$, using $(s-(i))-c=(s-c)-i$. The final sum is reindexed by translation $s\mapsto s-c$.
-
----
-
-## D13. `Formalism.BasicNotions.lpF_shift`
-
-Let $l,d:\mathbb N$ with $d\neq 0$, $Ds:\mathbb Z/d\mathbb Z\to\mathbb R$, and $c\in\mathbb Z/d\mathbb Z$. Then
-
-$$
-lpF\bigl(l,d,s\mapsto Ds(s+c)\bigr)=lpF(l,d,Ds).
-$$
-
-The proof first proves equality of the two feasible sets by applying D12 in both directions, using shifts by $c$ and by $-c$. Then the total sum $\sum_s Ds(s+c)$ is reindexed by translation $s\mapsto s+c$. The definition of $lpF$ is then unfolded and these two equalities are substituted.
-
----
-
-## D14. `Formalism.BasicNotions.FOrb`
-
-For $D:D7$, $j,p:\mathbb N$, and $z:\mathrm{Bool}\times HH(D)$, this defines
-
-$$
-FOrb(D,j,p,z):\mathbb R
-$$
-
-by
-
-$$
-FOrb(D,j,p,z)
-=
-lpF\Bigl(p,\; nP(D,p),\;
-s\mapsto ((D.R.k:\mathbb R)-1)\cdot wPl(D,j,posPl(D,p,z,s.\mathrm{val}))\Bigr),
-$$
-
-where $s$ runs over $\mathbb Z/nP(D,p)\mathbb Z$ and $s.\mathrm{val}$ is its natural representative. The required nonzero condition for $nP(D,p)$ is supplied by D8.
-
----
-
-## D15. `Formalism.BasicNotions.FOrb_step`
-
-For every $D:D7$, $j,p,e:\mathbb N$, and $z:\mathrm{Bool}\times HH(D)$,
-
-$$
-FOrb(D,j,p,posPl(D,p,z,e))=FOrb(D,j,p,z).
-$$
-
-The proof unfolds $FOrb$ and applies the shift-invariance D13 with shift $e$ modulo $nP(D,p)$. It then checks pointwise that the shifted argument is the same as applying $posPl$ first by $e$. This uses D7, reduction modulo the period via D11, and commutativity of addition of natural numbers in the index.
-
----
-
-## D16. `Formalism.BasicNotions.FInert`
-
-For $D:D7$ and $j,p:\mathbb N$, this defines
-
-$$
-FInert(D,j,p):\mathbb R.
-$$
-
-If
-
-$$
-IsResidueClassZero(D,p)\ \land\ hP(D,p)=0,
-$$
-
-then
-
-$$
-FInert(D,j,p)
-=
-\sum_{\tau:D.what₂.Tau}
-\frac{((D.R.k:\mathbb R)-1)\,wj(D,j,\tau)}
-     {(p:\mathbb R)^2-1}.
-$$
-
-Otherwise,
-
-$$
-FInert(D,j,p)
-=
-\frac{\sum_{z:\mathrm{Bool}\times HH(D)}FOrb(D,j,p,z)}
-     {(nP(D,p):\mathbb R)}.
-$$
-
-The definition is made using classical logic.
-
----
-
-## D17. `Formalism.BasicNotions.FRamD`
-
-For $D:D7$ and $j:\mathbb N$,
-
-$$
-FRamD(D,j):\mathbb R
-$$
-
-is defined by
-
-$$
-FRamD(D,j)
-=
--\frac{(D.R.k:\mathbb R)-1}{2}
-\cdot
-\sum_{t:HH(D)}
-\min\bigl(wPl(D,j,(\mathrm{false},t)),\;
-          wPl(D,j,(\mathrm{true},t))\bigr).
-$$
-
----
-
-## D18. `Formalism.BasicNotions.fockDeg`
-
-For $D:D7$ and $j:\mathbb N$,
-
-$$
-fockDeg(D,j):\mathbb Z
-$$
-
-is defined by
-
-$$
-fockDeg(D,j)
-=
-\sum_{\tau:D.what₂.Tau}
-\left(
-\sum_{a\in \mathrm{Fin}((D.R.sigW\,j)_1)}
- |D.what₂.kaBig\,j\,\tau\,a|
-+
-\sum_{a\in \mathrm{Fin}((D.R.sigW\,j)_2)}
- |D.what₂.kaSmall\,j\,\tau\,a|
-\right),
-$$
-
-where the absolute value is the integer absolute value and the sums are finite sums over the indicated `Fin` types.
-
----
-
-## D19. `Formalism.BasicNotions.FTypeG`
-
-For $D:D7$ and $j:\mathbb N$,
-
-$$
-FTypeG(D,j):\mathbb R
-=
--\frac{(fockDeg(D,j):\mathbb R)}{2}.
-$$
-
----
-
-## D20. `Formalism.BasicNotions.FvalP`
-
-For $D:D7$, $L:\mathrm{SizeData}_2(D)$, and $j,p:\mathbb N$,
-
-$$
-FvalP(L,j,p):\mathbb R
-$$
-
-is defined by the following nested case distinction:
-
-$$
-FvalP(L,j,p)=
+\]
+and for \(t\in A\) and \(e\in\mathbb N\), set
+\[
+\operatorname{partner}(D,p,t,e)=(\mathrm{odd}_p(e),\,t+e\,h_p).
+\]
+Define the additive period
+\[
+n_p=
 \begin{cases}
-FTypeG(D,j), & p\in L.gTypes,\\[2mm]
-FRamD(D,j), & p\notin L.gTypes\ \text{and}\ D.host.cls(p)=ramD,\\[2mm]
-FInert(D,j,p), &
-\begin{array}{l}
-p\notin L.gTypes,\ D.host.cls(p)\neq ramD,\\
-\bigl(IsResidueClassZero(D,p)\lor IsSg(D,p)\bigr),\\
-(p:\mathbb R)\le L.sc.X''(D.R.n),
-\end{array}\\[4mm]
+2\operatorname{addOrderOf}(2h_p),& \mathrm{Sg}(p),\\
+\operatorname{addOrderOf}(h_p),& \text{otherwise}.
+\end{cases}
+\]
+For each \(\rho\in\mathcal T_D\), the base parameter \(h_\rho\) has rational coordinates \(e_{\rho,i}\) (\(0\le i<m\)). For \(j\in\mathbb N\) and \(\rho\in\mathcal T_D\), set
+\[
+\mathrm{wj}_D(j,\rho)=
+\begin{cases}
+e_{\rho,\,j\dot-1},& j\dot-1<m,\\
+0,& j\dot-1\ge m,
+\end{cases}
+\]
+where \(j\dot-1=\max(j-1,0)\) is truncated subtraction and \(e_{\rho,\,j\dot-1}\) is regarded as a real number. For a size datum \(L\), let \(\xi_L>1\) and \(\varepsilon_L>0\) be its scale parameters, let \(Sc_L\) and \(\eta_L\) be its real size parameters, let \(\mathrm{supp}_L\subseteq\mathcal P_D\) be its finite support, and let \(F_L(j,w)\) be its real-valued place function. Define
+\[
+X''_L(N)=\xi_L\,N\,\exp\!\bigl(\xi_L^{\varepsilon_L/3}\bigr),
+\qquad
+\beta_L=\xi_L\exp\!\bigl(\xi_L^{\varepsilon_L}-\xi_L^{\varepsilon_L/3}\bigr),
+\]
+and set \(\mathrm{lifts}_D=\{j\in\mathbb N\mid 1\le j\le m\}\). For \(\ell,d\in\mathbb N\) with \(d\neq0\) and \(\Delta:\mathbb Z/d\mathbb Z\to\mathbb R\), define \(\mathcal F(\ell,d,\Delta)\) to be the set of \(\eta\in\mathbb R\) for which there exist nonnegative reals \(x_{s,i}\), indexed by \(s\in\mathbb Z/d\mathbb Z\) and \(i\in\mathbb N\), such that \(x_{s,i}=0\) whenever \(i\) is even or \(d\le i\), and
+\[
+\sum_{i=0}^{d-1}\ell^i x_{s,i}+\sum_{i=0}^{d-1}x_{s-i,i}\le \Delta_s
+\quad\text{for all }s,
+\qquad
+\eta=\sum_{s\in\mathbb Z/d\mathbb Z}\sum_{i=0}^{d-1}x_{s,i}.
+\]
+Define
+\[
+\Lambda(\ell,d,\Delta)=
+\frac{\ell}{\ell^2-1}\sum_{s\in\mathbb Z/d\mathbb Z}\Delta_s
+-\sup \mathcal F(\ell,d,\Delta).
+\]
+
+<!-- lean: Formalism.BasicNotions.plGG_mem_Psi -->
+**Theorem (The place map lands in the kernel subgroup).** For \(z=(b,u)\in\mathbb B\times A\), define
+\[
+\pi_D(z)=
+\begin{cases}
+\tau_2(u),& b=1,\\
+\tau_1(u),& b=0.
+\end{cases}
+\]
+Then \(\pi_D(z)\in\Psi\).
+
+Proof. Both \(\tau_1(u)\) and \(\tau_2(u)\) have second \(G_0\)-coordinate equal to \(1\), hence lie in the kernel of \(\chi\). Therefore every \(\pi_D(z)\) lies in \(\Psi\).
+
+<!-- lean: Formalism.BasicNotions.tauPl -->
+**Definition (Parameter label of a place pair).** Using the equivalence \(\theta_D:\mathcal T_D\to\Psi\), define
+\[
+\tau\mathrm{Pl}_D(z)=\theta_D^{-1}(\pi_D(z))\in\mathcal T_D.
+\]
+This is well defined by the preceding theorem.
+
+<!-- lean: Formalism.BasicNotions.wPl -->
+**Definition (Weight of a place pair).** For \(j\in\mathbb N\) and \(z\in\mathbb B\times A\), set
+\[
+\mathrm{WPl}_{D,j}(z)=\mathrm{wj}_D(j,\tau\mathrm{Pl}_D(z)).
+\]
+
+<!-- lean: Formalism.BasicNotions.posPl -->
+**Definition (Position action).** For \(p\in\mathbb N\), \(z=(b,u)\in\mathbb B\times A\), and \(e\in\mathbb N\), define
+\[
+\sigma_{D,p}^e(z)=\bigl(b\oplus \mathrm{odd}_p(e),\;u+e\,h_p\bigr),
+\]
+where \(\oplus\) is addition modulo \(2\).
+
+<!-- lean: Formalism.BasicNotions.positionPlace_conjugate_partner -->
+**Theorem (Recovering the partner map).** For \(t\in A\) and \(e\in\mathbb N\),
+\[
+\sigma_{D,p}^e(0,t)=\operatorname{partner}(D,p,t,e).
+\]
+Proof. This is immediate from the definitions, since \(0\oplus \mathrm{odd}_p(e)=\mathrm{odd}_p(e)\).
+
+<!-- lean: Formalism.BasicNotions.posPl_zero -->
+**Theorem (The action at zero).** For every \(z\in\mathbb B\times A\),
+\[
+\sigma_{D,p}^0(z)=z.
+\]
+Proof. The bit \(\mathrm{odd}_p(0)\) is \(0\), and \(0\cdot h_p=0\).
+
+<!-- lean: Formalism.BasicNotions.posPl_add -->
+**Theorem (Additivity of the action).** For all \(z\in\mathbb B\times A\) and \(a,b\in\mathbb N\),
+\[
+\sigma_{D,p}^b(\sigma_{D,p}^a(z))=\sigma_{D,p}^{a+b}(z).
+\]
+Proof. The \(A\)-coordinate adds the increments \(a h_p\) and \(b h_p\), giving \((a+b)h_p\). The parity bits add modulo \(2\), using that an integer sum is odd exactly when the two summands have opposite parity. If \(\mathrm{Sg}(p)\) fails, all parity bits vanish.
+
+<!-- lean: Formalism.BasicNotions.nP_neZero -->
+**Theorem (Nonvanishing of the period).** The natural number \(n_p\) is nonzero; indeed \(n_p>0\).
+
+Proof. Because \(A\) is a finite additive group, every element of \(A\) has finite, positive additive order. In particular, \(\operatorname{addOrderOf}(h_p)>0\) and \(\operatorname{addOrderOf}(2h_p)>0\). If \(\mathrm{Sg}(p)\) holds, \(n_p=2\operatorname{addOrderOf}(2h_p)>0\); otherwise \(n_p=\operatorname{addOrderOf}(h_p)>0\). Hence \(n_p>0\).
+
+<!-- lean: Formalism.BasicNotions.posPl_period -->
+**Theorem (Periodicity of the action).** For every \(z\in\mathbb B\times A\),
+\[
+\sigma_{D,p}^{n_p}(z)=z.
+\]
+Proof. If \(\mathrm{Sg}(p)\) holds, then \(n_p=2\operatorname{addOrderOf}(2h_p)\), so \(n_p h_p=\operatorname{addOrderOf}(2h_p)(2h_p)=0\); also \(n_p\) is even, so the parity bit is \(0\). If \(\mathrm{Sg}(p)\) fails, then \(n_p h_p=\operatorname{addOrderOf}(h_p)h_p=0\) and the parity bit vanishes by definition. Thus both coordinates return to their original values.
+
+<!-- lean: Formalism.BasicNotions.posPl_mul_period -->
+**Theorem (Multiples of the period).** For every \(z\in\mathbb B\times A\) and \(c\in\mathbb N\),
+\[
+\sigma_{D,p}^{n_p c}(z)=z.
+\]
+Proof. Induct on \(c\). The case \(c=0\) is the zero-action theorem. For the successor step, use additivity to write \(\sigma_{D,p}^{n_p(c+1)}\) as the \(n_p\)-fold action after \(\sigma_{D,p}^{n_p c}\); the induction hypothesis and periodicity finish.
+
+<!-- lean: Formalism.BasicNotions.posPl_mod -->
+**Theorem (Reduction modulo the period).** For every \(e\in\mathbb N\),
+\[
+\sigma_{D,p}^{e\bmod n_p}(z)=\sigma_{D,p}^{e}(z).
+\]
+Proof. Write \(e=(e/n_p)n_p+(e\bmod n_p)\). By additivity, applying the action \(e\) times is the same as first applying a multiple of \(n_p\), which is the identity by the preceding theorem, and then applying \(e\bmod n_p\).
+
+<!-- lean: Formalism.BasicNotions.lpFeasible_shift_sub -->
+**Theorem (Feasible sets are monotone under shifts of the data).** Let \(\ell,d\in\mathbb N\) with \(d\neq0\), let \(\Delta:\mathbb Z/d\to\mathbb R\), and let \(\gamma\in\mathbb Z/d\). Then
+\[
+\mathcal F(\ell,d,\Delta\circ(+\gamma))\subseteq\mathcal F(\ell,d,\Delta),
+\]
+where \((\Delta\circ(+\gamma))(s)=\Delta(s+\gamma)\).
+Proof. Suppose \(\eta\) is represented by a family \(x_{s,i}\) for the shifted data \(\Delta_{s+\gamma}\). Define \(x'_{s,i}=x_{s-\gamma,i}\). The support and nonnegativity conditions are inherited. The inequality for \(x'\) at \(s\) is exactly the inequality for \(x\) at \(s-\gamma\), because the right side becomes \(\Delta_{s-\gamma+\gamma}=\Delta_s\). The total sum is unchanged by reindexing \(s\mapsto s-\gamma\). The hypothesis \(d\neq0\) ensures that \(\mathbb Z/d\) is finite and these reindexings are legitimate.
+
+<!-- lean: Formalism.BasicNotions.lpF_shift -->
+**Theorem (Shift invariance of the linear-programming functional).** Let \(\ell,d\in\mathbb N\) with \(d\neq0\), let \(\Delta:\mathbb Z/d\to\mathbb R\), and let \(\gamma\in\mathbb Z/d\). Then
+\[
+\Lambda(\ell,d,\Delta\circ(+\gamma))=\Lambda(\ell,d,\Delta).
+\]
+Proof. The preceding theorem applied to \(\gamma\) and to \(-\gamma\) gives equality of the two feasible sets. The sum of \(\Delta\) over \(\mathbb Z/d\) is unchanged by the shift \(s\mapsto s+\gamma\). Hence both terms in \(\Lambda\) agree.
+
+<!-- lean: Formalism.BasicNotions.FOrb -->
+**Definition (Orbit value).** For \(j,p\in\mathbb N\) and \(z\in\mathbb B\times A\), define
+\[
+\Phi_{D,j,p}(z)=
+\Lambda\!\left(p,n_p,\; s\mapsto (k-1)\mathrm{WPl}_{D,j}(\sigma_{D,p}^{\tilde s}(z))\right).
+\]
+Here \(s\in\mathbb Z/n_p\mathbb Z\) and \(\tilde s\in\{0,\dots,n_p-1\}\) is its canonical natural representative. This is well defined by periodicity.
+
+<!-- lean: Formalism.BasicNotions.FOrb_step -->
+**Theorem (Invariance of the orbit value).** For every \(e\in\mathbb N\),
+\[
+\Phi_{D,j,p}(\sigma_{D,p}^e(z))=\Phi_{D,j,p}(z).
+\]
+Proof. By additivity and reduction modulo \(n_p\), the profile \(s\mapsto \mathrm{WPl}_{D,j}(\sigma_{D,p}^{\tilde s}(\sigma_{D,p}^e(z)))\) is the shift by \(e\bmod n_p\) of the profile \(s\mapsto \mathrm{WPl}_{D,j}(\sigma_{D,p}^{\tilde s}(z))\). The shift-invariance theorem for \(\Lambda\) then gives the equality.
+
+<!-- lean: Formalism.BasicNotions.FInert -->
+**Definition (Inert value).** For \(j,p\in\mathbb N\), define
+\[
+\mathrm{Inert}_{D,j}(p)=
+\begin{cases}
+\displaystyle \sum_{\rho\in\mathcal T_D}\frac{(k-1)\mathrm{wj}_D(j,\rho)}{p^2-1},
+& \mathrm{Zero}(p)\text{ and }h_p=0,\\[1.2ex]
+\displaystyle \frac{\sum_{z\in\mathbb B\times A}\Phi_{D,j,p}(z)}{n_p},
+& \text{otherwise}.
+\end{cases}
+\]
+
+<!-- lean: Formalism.BasicNotions.FRamD -->
+**Definition (Ramified value at the host prime).** For \(j\in\mathbb N\), define
+\[
+\mathrm{Ram}_{D,j}=
+-\frac{k-1}{2}\sum_{u\in A}
+\min\!\bigl(\mathrm{WPl}_{D,j}(0,u),\,\mathrm{WPl}_{D,j}(1,u)\bigr).
+\]
+
+<!-- lean: Formalism.BasicNotions.fockDeg -->
+**Definition (Fock degree).** For each \(j\in\mathbb N\) and \(\rho\in\mathcal T_D\), the row data supply integer weight-parameter families \(\kappa^{\mathrm{big}}_{D,j,\rho}(a)\) for \(0\le a<k+j-1\) and \(\kappa^{\mathrm{small}}_{D,j,\rho}(a)\) for \(0\le a<m-j\). Define
+\[
+\mathrm{Fock}_{D,j}
+=
+\sum_{\rho\in\mathcal T_D}
+\left(
+\sum_{a=0}^{k+j-2}\bigl|\kappa^{\mathrm{big}}_{D,j,\rho}(a)\bigr|
++
+\sum_{a=0}^{m-j-1}\bigl|\kappa^{\mathrm{small}}_{D,j,\rho}(a)\bigr|
+\right)\in\mathbb Z.
+\]
+
+<!-- lean: Formalism.BasicNotions.FTypeG -->
+**Definition (Fock-type value).** Define
+\[
+\mathrm{Type}_{D,j}=-\frac{\mathrm{Fock}_{D,j}}{2}\in\mathbb R.
+\]
+
+<!-- lean: Formalism.BasicNotions.FvalP -->
+**Definition (Prime-by-prime forced value).** For a size datum \(L\), \(j\in\mathbb N\), and \(p\in\mathbb N\), define
+\[
+\mathrm{ValP}_{L,j}(p)=
+\begin{cases}
+\mathrm{Type}_{D,j}, & p\in\mathrm{gt}_D,\\[0.6ex]
+\mathrm{Ram}_{D,j}, & p\notin\mathrm{gt}_D\text{ and }\mathrm{cls}_D(p)=\mathrm{ramD},\\[0.6ex]
+\mathrm{Inert}_{D,j}(p),
+& p\notin\mathrm{gt}_D,\ \mathrm{cls}_D(p)\neq\mathrm{ramD},\\[-0.2ex]
+& \quad \bigl(\mathrm{Zero}(p)\text{ or }\mathrm{Sg}(p)\bigr)
+\text{ and }p\le X''_L(n),\\[0.6ex]
 0, & \text{otherwise}.
 \end{cases}
-$$
+\]
 
----
+<!-- lean: Formalism.BasicNotions.Fval -->
+**Definition (Forced value at a place).** For a place \(w\in\mathcal P_D\), define
+\[
+\mathrm{Val}_{L,j}(w)=\mathrm{ValP}_{L,j}(\operatorname{resChar}(w)).
+\]
 
-## D21. `Formalism.BasicNotions.Fval`
+<!-- lean: Formalism.BasicNotions.SizeData₂.FDef -->
+**Definition (The forced-value condition).** A size datum \(L\) satisfies the forced-value condition if for every \(j\in\mathrm{lifts}_D\) and every place \(w\in\mathcal P_D\),
+\[
+F_L(j,w)=\mathrm{Val}_{L,j}(w).
+\]
 
-For $D:D7$, $L:\mathrm{SizeData}_2(D)$, $j:\mathbb N$, and $w:D.what₂.places.Pl$,
+<!-- lean: Formalism.BasicNotions.posPl_fix -->
+**Theorem (A fixed point forces divisibility by the period).** If \(y\in\mathbb B\times A\) and \(c\in\mathbb N\) satisfy
+\[
+\sigma_{D,p}^c(y)=y,
+\]
+then \(n_p\mid c\).
 
-$$
-Fval(L,j,w):\mathbb R
+Proof. Write \(y=(b,u)\). Equality of the parity bits gives that, if \(\mathrm{Sg}(p)\) holds, then \(c\) is even; if \(\mathrm{Sg}(p)\) fails, there is no parity condition. Equality of the \(A\)-coordinates gives \(c\,h_p=0\). If \(\mathrm{Sg}(p)\) holds, write \(c=2a\); then \(a(2h_p)=0\), so \(\operatorname{addOrderOf}(2h_p)\mid a\), and hence \(n_p=2\operatorname{addOrderOf}(2h_p)\mid c\). If \(\mathrm{Sg}(p)\) fails, then \(\operatorname{addOrderOf}(h_p)\mid c\), so \(n_p\mid c\).
+
+<!-- lean: Formalism.BasicNotions.posPl_inj -->
+**Theorem (Injectivity on one period).** If \(r,s<n_p\) and
+\[
+\sigma_{D,p}^r(z)=\sigma_{D,p}^s(z),
+\]
+then \(r=s\).
+
+Proof. Assume \(r\le s\) and write \(s=r+c\). The equality becomes
+\[
+\sigma_{D,p}^c(\sigma_{D,p}^r(z))=\sigma_{D,p}^r(z).
+\]
+By the fixed-point divisibility theorem, \(n_p\mid c\). Since \(s<n_p\) and \(r\ge0\), we have \(c=s-r<n_p\), hence \(c=0\). Thus \(r=s\). The case \(s\le r\) is symmetric.
+
+<!-- lean: Formalism.BasicNotions.sum_orbits -->
+**Theorem (Orbit-sum identity).** Let \(T\subseteq\mathbb B\times A\) be a complete set of representatives for the action \(\sigma_{D,p}\): every \(z\) has a unique \(r\in T\) and some \(e\in\mathbb N\) with \(\sigma_{D,p}^e(r)=z\). Then
+\[
+\frac{1}{n_p}\sum_{z\in\mathbb B\times A}\Phi_{D,j,p}(z)
 =
-FvalP\bigl(L,j,D.what₂.places.resChar(w)\bigr).
-$$
+\sum_{r\in T}\Phi_{D,j,p}(r).
+\]
+Proof. By reduction modulo the period, every \(z\) is represented as \(\sigma_{D,p}^e(r)\) with \(r\in T\) and \(0\le e<n_p\). By injectivity on one period, this representation is unique on the range \(0\le e<n_p\). Hence the map \((r,e)\mapsto\sigma_{D,p}^e(r)\) is a bijection from \(T\times\{0,\dots,n_p-1\}\) to \(\mathbb B\times A\). Summing \(\Phi_{D,j,p}\) over the right side and using invariance of the orbit value, each \(r\) contributes \(n_p\Phi_{D,j,p}(r)\). Dividing by the nonzero integer \(n_p\) gives the identity.
 
----
+<!-- lean: Formalism.BasicNotions.cls_ramD -->
+**Theorem (The ramified class occurs only at the host prime).** If
+\[
+\mathrm{cls}_D(p)=\mathrm{ramD},
+\]
+then \(p=\delta_D\).
 
-## D22. `Formalism.BasicNotions.SizeData₂.FDef`
+Proof. The prime-class function is defined by a nested case distinction: first small primes, then the host prime \(q\), then the host prime \(d=\delta_D\), then a Jacobi-symbol split class, then a signal class, and finally the inert class. The value \(\mathrm{ramD}\) can only be produced by the branch \(p=\delta_D\). Hence the equality forces \(p=\delta_D\).
 
-For $D:D7$ and $L:\mathrm{SizeData}_2(D)$, the predicate
+<!-- lean: Formalism.BasicNotions.FvalP_g -->
+**Theorem (Value at the two primes \(g_0\) and \(g_1\)).** If \(p\in\mathrm{gt}_D\), then
+\[
+\mathrm{ValP}_{L,j}(p)=\mathrm{Type}_{D,j}.
+\]
+Proof. This is the first branch in the definition of \(\mathrm{ValP}\).
 
-$$
-FDef(L)
-$$
+<!-- lean: Formalism.BasicNotions.FvalP_d -->
+**Theorem (Value at the ramified host prime).** If \(p\notin\mathrm{gt}_D\) and \(\mathrm{cls}_D(p)=\mathrm{ramD}\), then
+\[
+\mathrm{ValP}_{L,j}(p)=\mathrm{Ram}_{D,j}.
+\]
+Proof. The first branch fails by \(p\notin\mathrm{gt}_D\), and the second branch is satisfied by \(\mathrm{cls}_D(p)=\mathrm{ramD}\).
 
-is the statement
+<!-- lean: Formalism.BasicNotions.FvalP_inert -->
+**Theorem (Value at inert or signal primes below the scale).** If \(p\notin\mathrm{gt}_D\), and either \(\mathrm{Zero}(p)\) or \(\mathrm{Sg}(p)\) holds, and \(p\le X''_L(n)\), then
+\[
+\mathrm{ValP}_{L,j}(p)=\mathrm{Inert}_{D,j}(p).
+\]
+Proof. The first branch fails by \(p\notin\mathrm{gt}_D\). The class is inert or signal, hence is not \(\mathrm{ramD}\), so the second branch fails. The third branch is exactly the stated condition.
 
-$$
-\forall j\in SizeData₂.lifts(D),\ \forall w:D.what₂.places.Pl,\quad
-L.F(j,w)=Fval(L,j,w).
-$$
-
-Recall that $SizeData₂.lifts(D)=\{1,2,\dots,D.R.m\}$.
-
----
-
-## D23. `Formalism.BasicNotions.posPl_fix`
-
-For $D:D7$, $p,c:\mathbb N$, $y:\mathrm{Bool}\times HH(D)$, if
-
-$$
-posPl(D,p,y,c)=y,
-$$
-
+<!-- lean: Formalism.BasicNotions.FvalP_split -->
+**Theorem (Vanishing at split and auxiliary ramified classes).** If \(p\notin\mathrm{gt}_D\) and
+\[
+\mathrm{cls}_D(p)\in\{\mathrm{splitK},\mathrm{ram2},\mathrm{ramQ}\},
+\]
 then
+\[
+\mathrm{ValP}_{L,j}(p)=0.
+\]
+Proof. The first branch fails by \(p\notin\mathrm{gt}_D\). The class is neither \(\mathrm{ramD}\) nor inert/signal, so the second and third branches fail. Hence the final branch gives \(0\).
 
-$$
-nP(D,p)\mid c.
-$$
-
-The proof compares both coordinates. The Boolean coordinate implies
-
-$$
-\neg\bigl(IsSg(D,p)\land\mathrm{Odd}(c)\bigr).
-$$
-
-The $HH(D)$-coordinate gives $c\cdot hP(D,p)=0$. If $IsSg(D,p)$ holds, then $c$ is even, say $c=2a$; the last equality becomes $a\cdot(2\cdot hP(D,p))=0$, so the additive order of $2\cdot hP(D,p)$ divides $a$, and hence $nP(D,p)=2\cdot\operatorname{addOrderOf}(2\cdot hP(D,p))$ divides $c$. If $IsSg(D,p)$ fails, then $nP(D,p)=\operatorname{addOrderOf}(hP(D,p))$, which divides $c$ directly from $c\cdot hP(D,p)=0$.
-
----
-
-## D24. `Formalism.BasicNotions.posPl_inj`
-
-For $D:D7$, $p:\mathbb N$, $z:\mathrm{Bool}\times HH(D)$, and $a,b:\mathbb N$, if
-
-$$
-a<nP(D,p),\qquad b<nP(D,p),
-$$
-
-and
-
-$$
-posPl(D,p,z,a)=posPl(D,p,z,b),
-$$
-
+<!-- lean: Formalism.BasicNotions.FvalP_above -->
+**Theorem (Vanishing above the scale).** If
+\[
+X''_L(n)<p,\qquad p\notin\mathrm{gt}_D,\qquad p\neq\delta_D,
+\]
 then
-
-$$
-a=b.
-$$
-
-The proof first proves the auxiliary statement: if $a\le b$, $b<nP(D,p)$, and $posPl(D,p,z,a)=posPl(D,p,z,b)$, then $a=b$. Write $b=a+c$; D7 gives
-
-$$
-posPl(D,p,posPl(D,p,z,a),c)=posPl(D,p,z,a).
-$$
-
-D23 then gives $nP(D,p)\mid c$. Since $c<nP(D,p)$, we get $c=0$, hence $a=b$. The general case follows by applying this to the smaller of $a,b$, according to whether $a\le b$ or $b\le a$.
-
----
-
-## D25. `Formalism.BasicNotions.sum_orbits`
-
-Let $D:D7$, $j,p:\mathbb N$, and let $T$ be a finite set of elements of $\mathrm{Bool}\times HH(D)$. Assume that every $z$ has a unique representative $r\in T$ lying in its orbit under $posPl(D,p,\cdot)$:
-
-$$
-\forall z,\ \exists! r,\quad
-r\in T\ \land\ \exists e:\mathbb N,\ posPl(D,p,r,e)=z.
-$$
-
-Then
-
-$$
-\frac{\sum_{z:\mathrm{Bool}\times HH(D)}FOrb(D,j,p,z)}
-     {(nP(D,p):\mathbb R)}
-=
-\sum_{r\in T}FOrb(D,j,p,r).
-$$
-
-The proof considers the finite product $T\times\{0,\dots,nP(D,p)-1\}$ and maps $(r,a)\mapsto posPl(D,p,r,a)$. This map is bijective onto all $z$: injectivity uses the uniqueness of the representative $r$ together with D24, and surjectivity uses D11 to replace an arbitrary exponent by its remainder modulo $nP(D,p)$. Therefore the sum over all $z$ equals the double sum over $T$ and the range of $nP(D,p)$. For each fixed $r$, D15 says every term in the inner sum is $FOrb(D,j,p,r)$, so the inner sum is $nP(D,p)$ copies of $FOrb(D,j,p,r)$. Dividing by $nP(D,p)\neq 0$ gives the claim.
-
----
-
-## D26. `Formalism.BasicNotions.cls_ramD`
-
-For $D:D7$ and $p:\mathbb N$, if
-
-$$
-D.host.cls(p)=ramD,
-$$
-
-then
-
-$$
-p=D.host.d.
-$$
-
-The proof unfolds `D.host.cls` and the reference definition of `primeClass`. That definition is a nested case distinction: first for primes in the small set, then for $p=q$, then for $p=d$, then according to a Jacobi symbol, then according to $psAt$. Splitting all these cases, the only branch in which the value is $ramD$ is the branch $p=d$; all other branch conditions contradict the assumed equality. Hence $p=D.host.d$.
-
----
-
-## D27. `Formalism.BasicNotions.FvalP_g`
-
-Let $D:D7$, $L:\mathrm{SizeData}_2(D)$, $j:\mathbb N$, $p:\mathbb N$, and assume
-
-$$
-p\in L.gTypes.
-$$
-
-Then
-
-$$
-FvalP(L,j,p)=FTypeG(D,j).
-$$
-
-This is the first branch of the definition D20, so the proof is immediate from the defining `if` condition.
-
----
-
-## D28. `Formalism.BasicNotions.FvalP_d`
-
-Let $D:D7$, $L:\mathrm{SizeData}_2(D)$, $j,p:\mathbb N$. Assume
-
-$$
-p\notin L.gTypes
-$$
-
-and
-
-$$
-D.host.cls(p)=ramD.
-$$
-
-Then
-
-$$
-FvalP(L,j,p)=FRamD(D,j).
-$$
-
-The proof unfolds D20, uses the first assumption to fail the first condition, and then uses the second assumption to enter the second branch.
-
----
-
-## D29. `Formalism.BasicNotions.FvalP_inert`
-
-Let $D:D7$, $L:\mathrm{SizeData}_2(D)$, $j,p:\mathbb N$. Assume
-
-$$
-p\notin L.gTypes,\qquad
-IsResidueClassZero(D,p)\lor IsSg(D,p),
-$$
-
-and
-
-$$
-(p:\mathbb R)\le L.sc.X''(D.R.n).
-$$
-
-Then
-
-$$
-FvalP(L,j,p)=FInert(D,j,p).
-$$
-
-The proof first observes that $D.host.cls(p)\neq ramD$, because the class is either `inertClass` or `signal`, not `ramD`. Then D20 is unfolded and the first condition is negated, the second is negated, and the third is satisfied.
-
----
-
-## D30. `Formalism.BasicNotions.FvalP_split`
-
-Let $D:D7$, $L:\mathrm{SizeData}_2(D)$, $j,p:\mathbb N$. Assume
-
-$$
-p\notin L.gTypes
-$$
-
-and
-
-$$
-D.host.cls(p)=splitK\ \lor\
-D.host.cls(p)=ram2\ \lor\
-D.host.cls(p)=ramQ.
-$$
-
-Then
-
-$$
-FvalP(L,j,p)=0.
-$$
-
-The proof notes that the class is not $ramD$. It also notes that the third branch condition of D20 cannot hold: if the class were `inertClass` or `signal`, it would contradict being one of `splitK`, `ram2`, `ramQ`. Therefore all three nontrivial branches of D20 fail, and the result is $0$.
-
----
-
-## D31. `Formalism.BasicNotions.FvalP_above`
-
-Let $D:D7$, $L:\mathrm{SizeData}_2(D)$, $j,p:\mathbb N$. Assume
-
-$$
-L.sc.X''(D.R.n)<(p:\mathbb R),\qquad
-p\notin L.gTypes,\qquad
-p\neq D.host.d.
-$$
-
-Then
-
-$$
-FvalP(L,j,p)=0.
-$$
-
-The proof unfolds D20. The first branch fails by $p\notin L.gTypes$. The second branch would imply $D.host.cls(p)=ramD$, hence $p=D.host.d$ by D26, contradicting the third assumption. The third branch would imply $(p:\mathbb R)\le L.sc.X''(D.R.n)$, contradicting the first assumption. Hence the final branch $0$ is taken.
-
----
-
-## D32. `Formalism.BasicNotions.addVal_natCast_nonneg`
-
-Let $K$ be a field and let
-
-$$
-v:K\to \mathbb Z\cup\{+\infty\}
-$$
-
-be an additive valuation with values in `WithTop ℤ`. For every $n:\mathbb N$,
-
-$$
-0\le v(n),
-$$
-
-where $n$ is regarded as an element of $K$ by the natural cast. The proof is by induction on $n$. For $n=0$, the value is at least $0$. For the successor step, write $n+1=n+1$ in $K$. We have $v(n)\ge0$ by induction and $v(1)=0$. Hence $0\le \min(v(n),v(1))$. The additive valuation inequality for sums gives
-
-$$
-\min(v(n),v(1))\le v(n+1),
-$$
-
-so $0\le v(n+1)$.
-
----
-
-## D33. `Formalism.BasicNotions.resChar_conj`
-
-For every $D:D7$ and $w:D.what₂.places.Pl$,
-
-$$
-D.what₂.places.resChar(D.what₂.places.conj(w))
-=
-D.what₂.places.resChar(w).
-$$
-
-The proof is by contradiction. Put
-
-$$
-q=D.what₂.places.resChar(\mathrm{conj}(w)),\qquad
-p=D.what₂.places.resChar(w),
-$$
-
-and let $v=D.what₂.places.val(\mathrm{conj}(w))$. If $q\neq p$, both are distinct primes. Using the residue-characteristic property of the valuation, $v(q)>0$. Using the conjugation compatibility of the valuation and the fact that conjugation fixes natural numbers, $v(p)>0$. Since $p$ and $q$ are distinct primes, choose $c$ with $pc\equiv1\pmod q$, and let $m=(pc)/q$. Then
-
-$$
-pc-qm=1
-$$
-
-as natural numbers. Both $v(pc)$ and $v(qm)$ are positive: their values are sums of a positive term with a nonnegative term, and nonnegativity of the valuation on natural numbers is D32. The valuation inequality for subtraction would give
-
-$$
-\min(v(pc),v(qm))\le v(1)=0,
-$$
-
-contradicting the positivity of the minimum. Hence $q=p$.
-
----
-
-## D34. `Formalism.BasicNotions.Fval_conj`
-
-For every $D:D7$, $L:\mathrm{SizeData}_2(D)$, $j:\mathbb N$, and $w:D.what₂.places.Pl$,
-
-$$
-Fval(L,j,\mathrm{conj}(w))=Fval(L,j,w).
-$$
-
-The proof unfolds $Fval$ and applies D33 to replace the residue characteristic of the conjugate place by that of the original place.
-
----
-
-## D35. `Formalism.BasicNotions.SizeData₂.withFval`
-
-Let $D:D7$, $L:\mathrm{SizeData}_2(D)$. Suppose
-
-$$
-hs:\quad \forall j,w,\quad w\notin L.supp\Rightarrow Fval(L,j,w)=0,
-$$
-
-and
-
-$$
-hu:\quad \forall w,\quad
-D.what₂.muAt(w)=D.what₂.mu0\Rightarrow
-\forall j,\ 1\le j\le D.R.m\Rightarrow Fval(L,j,w)=0.
-$$
-
-Then
-
-$$
-L.withFval(hs,hu)
-$$
-
-is a new `SizeData₂ D`. It is obtained from $L$ by replacing the field $F$ with
-
-$$
-(j,w)\mapsto Fval(L,j,w),
-$$
-
-and updating the associated proof fields as follows:
-- `F_supp` is proved by $hs$;
-- `untwisted` keeps the first component of the old untwisted conclusion, namely $D.what₂.Aj(j,w)=0$, and uses $hu$ for the new second component $Fval(L,j,w)=0$;
-- `F_conj` is proved by D34;
-- `F_above` is proved by D31.
-All other fields of the `SizeData₂ D` structure are unchanged.
-
----
-
-## D36. `Formalism.BasicNotions.SizeData₂.withFval_FDef`
-
-With the same data $D,L,hs,hu$ as in D35,
-
-$$
-FDef\bigl(L.withFval(hs,hu)\bigr)
-$$
-
-holds. The proof is immediate by definition: the $F$-field of $L.withFval(hs,hu)$ is exactly $Fval(L,j,w)$, and the auxiliary data used in `Fval` are unchanged by this construction, so the defining equality of `FDef` holds for every $j$ and $w$.
-
----
-
-## D37. `Formalism.BasicNotions.SizeData₂.FockDegSize`
-
-For $D:D7$, $L:\mathrm{SizeData}_2(D)$, and $C:\mathbb R$, the predicate
-
-$$
-FockDegSize(L,C)
-$$
-
-is the statement
-
-$$
-\forall j\in SizeData₂.lifts(D),
-$$
-
-$$
+\[
+\mathrm{ValP}_{L,j}(p)=0.
+\]
+Proof. The first branch fails by \(p\notin\mathrm{gt}_D\). If the second branch held, then \(\mathrm{cls}_D(p)=\mathrm{ramD}\), and the ramified-class theorem would give \(p=\delta_D\), contrary to the hypothesis. The third branch fails because it requires \(p\le X''_L(n)\), whereas \(X''_L(n)<p\). Thus only the final branch remains.
+
+<!-- lean: Formalism.BasicNotions.addVal_natCast_nonneg -->
+**Theorem (Natural numbers have nonnegative valuation).** Let \(K\) be a field and let \(v:K\to\mathbb Z\cup\{\infty\}\) be an additive valuation on \(K\). For every natural number \(N\),
+\[
+0\le v(N).
+\]
+Proof. Use induction on \(N\). For \(N=0\), \(v(0)=\infty\ge0\). For the successor step,
+\[
+v(N+1)\ge \min(v(N),v(1)).
+\]
+The induction hypothesis gives \(v(N)\ge0\), and \(v(1)=0\). Hence \(\min(v(N),v(1))=0\), so \(v(N+1)\ge0\).
+
+<!-- lean: Formalism.BasicNotions.resChar_conj -->
+**Theorem (Conjugate places have the same residue characteristic).** For every place \(w\in\mathcal P_D\),
+\[
+\operatorname{resChar}(\overline w)=\operatorname{resChar}(w).
+\]
+Proof. Let \(p=\operatorname{resChar}(w)\) and \(q=\operatorname{resChar}(\overline w)\). Suppose \(p\neq q\). Since \(p,q\) are distinct primes, they are coprime; choose \(c\) with \(pc\equiv1\pmod q\). Write \(pc=qN+1\). Put \(v=v_{\overline w}\). The normalization gives \(v(q)=\operatorname{ramIdx}(\overline w)>0\). Also
+\[
+v(p)=v_{\overline w}(p)=v_w(\overline p)=v_w(p)=\operatorname{ramIdx}(w)>0,
+\]
+because \(p\) is a natural number and conjugation fixes it. By the preceding theorem, \(v(c)\ge0\) and \(v(N)\ge0\), so \(v(pc)>0\) and \(v(qN)>0\). But \(pc-qN=1\), hence the ultrametric inequality gives
+\[
+v(1)=v(pc-qN)\ge \min(v(pc),v(qN))>0.
+\]
+This contradicts \(v(1)=0\). Therefore \(p=q\).
+
+<!-- lean: Formalism.BasicNotions.Fval_conj -->
+**Theorem (Conjugation invariance of the forced value).** For every place \(w\in\mathcal P_D\),
+\[
+\mathrm{Val}_{L,j}(\overline w)=\mathrm{Val}_{L,j}(w).
+\]
+Proof. By definition, \(\mathrm{Val}_{L,j}\) at a place depends only on its residue characteristic. The conjugate-place theorem gives \(\operatorname{resChar}(\overline w)=\operatorname{resChar}(w)\).
+
+<!-- lean: Formalism.BasicNotions.SizeData₂.withFval -->
+**Definition (Replacing the place function by the forced value).** Let \(L\) be a size datum. Suppose:
+1. for all \(j\) and all places \(w\), if \(w\notin\mathrm{supp}_L\), then \(\mathrm{Val}_{L,j}(w)=0\);
+2. for all places \(w\) with \(\mu_w=\mu_0\) and all \(j\in\mathrm{lifts}_D\), one has \(\mathrm{Val}_{L,j}(w)=0\).
+
+Define \(L^{\mathrm F}\) to be the size datum obtained from \(L\) by replacing its place function \(F_L\) by
+\[
+F_{L^{\mathrm F}}(j,w)=\mathrm{Val}_{L,j}(w),
+\]
+leaving all other fields unchanged. The support condition for \(F_{L^{\mathrm F}}\) follows from the first hypothesis. The untwisted condition follows from the second hypothesis together with the unchanged first component. Conjugation invariance follows from the conjugation-invariance theorem. The above-the-scale vanishing condition follows from the vanishing-above-the-scale theorem.
+
+<!-- lean: Formalism.BasicNotions.SizeData₂.withFval_FDef -->
+**Theorem (The replacement satisfies the forced-value condition).** Under the two hypotheses of the preceding definition, the size datum \(L^{\mathrm F}\) satisfies the forced-value condition. That is, for every \(j\in\mathrm{lifts}_D\) and every place \(w\),
+\[
+F_{L^{\mathrm F}}(j,w)=\mathrm{Val}_{L^{\mathrm F},j}(w).
+\]
+Proof. By construction, \(F_{L^{\mathrm F}}(j,w)=\mathrm{Val}_{L,j}(w)\). The datum \(L^{\mathrm F}\) has the same scale and the same set \(\mathrm{gt}_D\) as \(L\), and the prime-by-prime forced value depends on a size datum only through those data. Hence \(\mathrm{Val}_{L^{\mathrm F},j}(w)=\mathrm{Val}_{L,j}(w)\) for all \(j,w\).
+
+<!-- lean: Formalism.BasicNotions.SizeData₂.FockDegSize -->
+**Definition (Fock-degree size bound).** For a real constant \(C\), a size datum \(L\) satisfies the Fock-degree size bound if for every \(j\in\mathrm{lifts}_D\),
+\[
 \left|
-(fockDeg(D,j):\mathbb R)
+\mathrm{Fock}_{D,j}
 -
-\sum_{\tau:D.what₂.Tau}
-\bigl((D.R.k:\mathbb R)-1\bigr)wj(D,j,\tau)
+\sum_{\rho\in\mathcal T_D}(k-1)\mathrm{wj}_D(j,\rho)
 \right|
 \le
-C\cdot (D.R.f:\mathbb R)\cdot
-\left(
-(D.R.k:\mathbb R)L.Sc+(D.R.m:\mathbb R)L.etaSz
-\right).
-$$
+C\,f_D\,\bigl(k\,Sc_L+m\,\eta_L\bigr).
+\]
 
----
-
-## D38. `Formalism.BasicNotions.SizeData₂.FRamDSize`
-
-For $D:D7$ and $L:\mathrm{SizeData}_2(D)$, the predicate
-
-$$
-FRamDSize(L)
-$$
-
-is the statement
-
-$$
-\forall j\in SizeData₂.lifts(D),\quad
-|FRamD(D,j)|
+<!-- lean: Formalism.BasicNotions.SizeData₂.FRamDSize -->
+**Definition (Ramified size bound).** A size datum \(L\) satisfies the ramified size bound if for every \(j\in\mathrm{lifts}_D\),
+\[
+\bigl|\mathrm{Ram}_{D,j}\bigr|
 \le
-(D.R.f:\mathbb R)\cdot D.R.k\cdot L.sc.b'.
-$$
+f_D\,k\,\beta_L.
+\]
 
----
-
-## D39. `Formalism.BasicNotions.FInertGe`
-
-For $D:D7$, the predicate
-
-$$
-FInertGe(D)
-$$
-
-is the statement: for every $j\in SizeData₂.lifts(D)$, every prime $p:\mathbb N$, if
-
-$$
-IsResidueClassZero(D,p)\lor IsSg(D,p)
-$$
-
-and
-
-$$
-\forall \tau:D.what₂.Tau,\quad 0\le wj(D,j,\tau),
-$$
-
-then
-
-$$
-\sum_{\tau:D.what₂.Tau}
-\frac{\bigl((D.R.k:\mathbb R)-1\bigr)wj(D,j,\tau)}
-     {(p:\mathbb R)^2-1}
+<!-- lean: Formalism.BasicNotions.FInertGe -->
+**Definition (Inert lower bound).** The arithmetic datum \(D\) satisfies the inert lower bound if for every \(j\in\mathrm{lifts}_D\), every prime \(p\) with \(\mathrm{Zero}(p)\) or \(\mathrm{Sg}(p)\), and with the fixed weights satisfying
+\[
+0\le \mathrm{wj}_D(j,\rho)\quad\text{for all }\rho\in\mathcal T_D,
+\]
+one has
+\[
+\sum_{\rho\in\mathcal T_D}\frac{(k-1)\mathrm{wj}_D(j,\rho)}{p^2-1}
 \le
-FInert(D,j,p).
-$$
+\mathrm{Inert}_{D,j}(p).
+\]

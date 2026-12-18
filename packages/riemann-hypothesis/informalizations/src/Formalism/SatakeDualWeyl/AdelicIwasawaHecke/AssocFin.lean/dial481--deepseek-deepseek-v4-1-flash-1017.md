@@ -1,128 +1,56 @@
 ---
 module: "src/Formalism/SatakeDualWeyl/AdelicIwasawaHecke/AssocFin.lean"
-declarations: ["Formalism.UG.P.finite_supp_translate", "Formalism.UG.P.finite_supp_inv"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "c7e78ab2cccded43089c900b8e653d69badb2051eaa99dbf76fb84f10e856bb6", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 4, "undecided": 0, "verified": 2, "wrong": 2}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a `noncomputable` section in the namespace `Formalism.UG.P`, and it opens `Formalism.UG`. Throughout, let $G$ be a type in `Type` (universe $0$) with a group structure, and let $K$ be an explicit subgroup of $G$. No normality of $K$ is assumed. The quotient $G \! / \! K$ is the type of left cosets of $K$ in $G$, and $K$ acts on it by left multiplication.
+The main results concern a subgroup \(K\) of a group \(G\) acting by left multiplication on the left-coset space \(G/K\). The central idea is that if \(K\) is commensurated, then every \(K\)-orbit of a coset is finite; consequently, functions whose support is contained in finitely many double cosets \(K s K\) have finite support after translation or inversion of the chosen coset representatives.
 
-The module uses two private auxiliary definitional equalities about this action: for $g,x:G$, the coset $g \cdot (xK)$ is $(gx)K$, and for $k:K$, the coset $k \cdot (xK)$ is $(k x)K$.
+Throughout, \(G\) is a group and \(K\le G\). The set \(G/K\) denotes the left cosets of \(K\). For each coset \(x\in G/K\), let \(\rho(x)\in G\) be a chosen representative, so that \(x=\rho(x)K\). The subgroup \(K\) acts on \(G/K\) by left multiplication, \(u\cdot xK=(ux)K\). We call \(K\) commensurated if for every \(t\in G\), the subgroup \(K\cap tKt^{-1}\) has finite index in \(K\). For a set \(V\) with a distinguished element \(0_V\), and a function \(f:G\to V\), write \(\operatorname{supp}(f)=\{w\in G: f(w)\neq 0_V\}\). We say that \(f\) has finite double-coset support if there is a finite subset \(S\subseteq G\) such that \(\operatorname{supp}(f)\subseteq\bigcup_{u\in S} K u K\).
 
-All type parameters in the declarations below lie in `Type` (universe $0$). In particular, $G$ and the coefficient type $k$ are types in `Type`. The hypotheses `IsCommensurated K` and `FinDosetSupp K f` are the reference notions of `Formalism.UG.IsCommensurated` and `Formalism.UG.FinDosetSupp`.
+<!-- lean: Formalism.UG.P.stabilizer_coset_eq -->
+**Lemma 1 (Stabilizer of a left coset).** Let \(s\in G\). Under the left action of \(K\) on \(G/K\), the stabilizer of the coset \(sK\) is the subgroup \(K\cap sKs^{-1}\) of \(K\). Equivalently, an element \(u\in K\) stabilizes \(sK\) if and only if \(s^{-1}us\in K\).
 
----
+Proof. For \(u\in K\), one has \(u\cdot sK=sK\) exactly when \(usK=sK\), which is equivalent to \(s^{-1}us\in K\). This condition says \(u=s(s^{-1}us)s^{-1}\in sKs^{-1}\), and since \(u\in K\), it is equivalent to \(u\in K\cap sKs^{-1}\). \(\square\)
 
-## D1. `Formalism.UG.P.stabilizer_coset_eq`
+<!-- lean: Formalism.UG.P.orbit_coset_finite -->
+**Theorem 2 (Finiteness of a coset orbit under a commensurated subgroup).** If \(K\) is commensurated, then for every \(r\in G\), the \(K\)-orbit of \(rK\) in \(G/K\) is finite.
 
-Let $G$ be a group, $K\le G$, and let $s:G$. The theorem states that the stabilizer in $K$ of the left coset $sK\in G/K$, under the left action of $K$ on $G/K$, is equal to the subgroup of $K$ consisting of those $k\in K$ which lie in the conjugate $sKs^{-1}$. Precisely,
+Proof. By the orbit-stabilizer theorem, the orbit of \(rK\) is in bijection with \(K/\operatorname{Stab}_K(rK)\), where \(\operatorname{Stab}_K(rK)\) is the stabilizer of \(rK\) in \(K\). By Lemma 1, \(\operatorname{Stab}_K(rK)=K\cap rKr^{-1}\). Since \(K\) is commensurated, the index of \(K\cap rKr^{-1}\) in \(K\) is finite. Hence \(K/\operatorname{Stab}_K(rK)\) is finite, and therefore the orbit of \(rK\) is finite. \(\square\)
 
-$$
-\operatorname{Stab}_{K}(sK)
-=
-\{\, k\in K \mid k\in sKs^{-1} \,\}.
-$$
+<!-- lean: Formalism.UG.P.finite_supp_translate -->
+**Theorem 3 (Finiteness of a translated support over cosets).** Let \(K\) be commensurated. Let \(V\) be a set with a distinguished element \(0_V\), and let \(f:G\to V\) have finite double-coset support. For every \(h\in G\), the set
+\[
+T_h=\{x\in G/K: f(h\rho(x))\neq 0_V\}
+\]
+is finite.
 
-In Lean notation, the right-hand side is
+Proof. Choose a finite subset \(S\subseteq G\) such that \(\operatorname{supp}(f)\subseteq\bigcup_{q\in S} K q K\). For each \(q\in S\), Theorem 2 shows that the \(K\)-orbit of \(qK\) is finite. If \(x\in T_h\), then \(h\rho(x)\in\operatorname{supp}(f)\), so there exist \(q\in S\) and \(a,b\in K\) with \(h\rho(x)=a q b\). Hence
+\[
+x=\rho(x)K=h^{-1}a q bK=h^{-1}a qK
+\]
+because \(b\in K\). Thus \(x\) is obtained from \(qK\) by first acting by \(a\in K\), then by \(h^{-1}\). Therefore \(x\) lies in the image of the orbit of \(qK\) under left multiplication by \(h^{-1}\). The set \(T_h\) is contained in the union over the finite set \(S\) of these finite images, so \(T_h\) is finite. \(\square\)
 
-$$
-(K.\mathrm{map}(\operatorname{conj}_s)).\mathrm{subgroupOf}(K),
-$$
+<!-- lean: Formalism.UG.P.finite_supp_inv -->
+**Theorem 4 (Finiteness of an inverse-translated support over cosets).** Let \(K\) be commensurated. Let \(W\) be a set with a distinguished element \(0_W\), and let \(\phi:G\to W\) have finite double-coset support. For every \(g\in G\), the set
+\[
+U_g=\{y\in G/K: \phi(\rho(y)^{-1}g)\neq 0_W\}
+\]
+is finite.
 
-where $\operatorname{conj}_s(t)=s t s^{-1}$, and `subgroupOf K` views the image as a subgroup of $K$ by intersecting with $K$.
-
-The parameters are: $G$ implicit with its group instance implicit; $K$ explicit; $s$ explicit.
-
-Proof: For $k\in K$, $k$ stabilizes $sK$ exactly when $k\cdot sK=sK$, equivalently $(ks)^{-1}s\in K$, i.e. $s^{-1}k^{-1}s\in K$. Taking inverses, this is equivalent to $s^{-1}ks\in K$. If this holds, then $k=s(s^{-1}ks)s^{-1}\in sKs^{-1}$. Conversely, if $k=s t s^{-1}$ with $t\in K$, then $s^{-1}k^{-1}s=t^{-1}\in K$, so $k$ stabilizes $sK$. The proof uses the two quotient-action computations and quotient equality in $G/K$.
-
----
-
-## D2. `Formalism.UG.P.orbit_coset_finite`
-
-Let $G$ be a group, $K\le G$, assume `IsCommensurated K`, and let $s:G$. The theorem states that the orbit of the coset $sK$ under the left action of $K$ on $G/K$ is finite:
-
-$$
-\operatorname{Orb}_{K}(sK)
-=
-\{\, k\cdot sK \mid k\in K \,\}
-$$
-
-is a finite set of cosets.
-
-The parameters are: $G$ implicit with group instance implicit; $K$ explicit; the commensuration hypothesis $h_K:\text{IsCommensurated }K$ explicit; $s$ explicit.
-
-Proof: The hypothesis `IsCommensurated K` applied to $s$ gives that the relative index of $sKs^{-1}$ with $K$ is nonzero, equivalently that the index in $K$ of the subgroup from D1 is nonzero. By D1, this subgroup is exactly the stabilizer of $sK$. A nonzero index gives that the quotient of $K$ by this stabilizer is finite. The orbit-stabilizer equivalence identifies the $K$-orbit of $sK$ with that quotient, so the orbit is finite.
-
----
-
-## D3. `Formalism.UG.P.finite_supp_translate`
-
-Let $G$ be a group, $K\le G$, assume `IsCommensurated K`, let $k$ be a type in `Type` with a zero element, let $f:G\to k$, assume `FinDosetSupp K f`, and let $h:G$. The theorem states that the set of left cosets $x\in G/K$ for which the translated representative value $f(h\cdot x.\mathrm{out})$ is nonzero is finite:
-
-$$
-\{\, x\in G/K \mid f(h\cdot x.\mathrm{out})\neq 0 \,\}
-$$
-
-is finite. Here $x.\mathrm{out}$ denotes the chosen representative of the coset $x$.
-
-The parameters are: $G$ implicit with group instance implicit; $K$ explicit; $h_K:\text{IsCommensurated }K$ explicit; $k$ implicit with `Zero k` instance implicit; $f$ explicit; $h_f:\text{FinDosetSupp }K f$ explicit; $h$ explicit. No additive structure on $k$ is assumed.
-
-Proof: From `FinDosetSupp K f`, choose a finite set $S\subseteq G$ such that every nonzero value of $f$ occurs on an element of a double coset $K s K$ with $s\in S$. For each $s\in S$, D2 gives that the $K$-orbit of $sK$ is finite. Its image under the left translation by $h^{-1}$ is therefore finite. The union over the finite set $S$ of these finitely many images is finite.
-
-To see the union covers the target set, suppose $f(h\cdot x.\mathrm{out})\neq0$. By the choice of $S$, there are $s\in S$ and $a,b\in K$ such that
-
-$$
-h\cdot x.\mathrm{out}=a s b.
-$$
-
-Then, in the quotient $G/K$, the coset $x$ equals
-
-$$
-x = h^{-1}\cdot (a\cdot sK),
-$$
-
-because $b\in K$ does not change the left coset. Thus $x$ lies in the image under $h^{-1}$ of the orbit of $sK$. Hence the target set is contained in the finite union and is finite.
-
----
-
-## D4. `Formalism.UG.P.finite_supp_inv`
-
-Let $G$ be a group, $K\le G$, assume `IsCommensurated K`, let $k$ be a type in `Type` with a zero element, let $f:G\to k$, assume `FinDosetSupp K f`, and let $g:G$. The theorem states that the set of left cosets $y\in G/K$ for which $f(y.\mathrm{out}^{-1}\cdot g)$ is nonzero is finite:
-
-$$
-\{\, y\in G/K \mid f(y.\mathrm{out}^{-1}\cdot g)\neq 0 \,\}
-$$
-
-is finite. Again $y.\mathrm{out}$ denotes the chosen representative of the coset $y$.
-
-The parameters are: $G$ implicit with group instance implicit; $K$ explicit; $h_K:\text{IsCommensurated }K$ explicit; $k$ implicit with `Zero k` instance implicit; $f$ explicit; $h_f:\text{FinDosetSupp }K f$ explicit; $g$ explicit.
-
-Proof: As in D3, choose a finite set $S\subseteq G$ such that every nonzero value of $f$ lies in some double coset $K s K$ with $s\in S$. For each $s\in S$, apply D2 to the element $s^{-1}$. Thus the $K$-orbit of $s^{-1}K$ is finite. Its image under the left translation by $g$ is finite, and the union over $s\in S$ of these finitely many images is finite.
-
-If $f(y.\mathrm{out}^{-1}\cdot g)\neq0$, then by the choice of $S$ there are $s\in S$ and $a,b\in K$ such that
-
-$$
-y.\mathrm{out}^{-1}\cdot g = a s b.
-$$
-
-Solving,
-
-$$
-y.\mathrm{out}=g\cdot (a s b)^{-1}
-= g\, b^{-1} s^{-1} a^{-1}.
-$$
-
-Since $a^{-1}\in K$, in the quotient $G/K$ this gives
-
-$$
-y = g\cdot\bigl(b^{-1}\cdot s^{-1}K\bigr).
-$$
-
-Thus $y$ lies in the image under $g$ of the orbit of $s^{-1}K$. Therefore the target set is contained in the finite union and is finite.
+Proof. Choose a finite subset \(S'\subseteq G\) such that \(\operatorname{supp}(\phi)\subseteq\bigcup_{p\in S'} K p K\). For each \(p\in S'\), Theorem 2 applied to \(p^{-1}\) shows that the \(K\)-orbit of \(p^{-1}K\) is finite. If \(y\in U_g\), then \(\rho(y)^{-1}g\in\operatorname{supp}(\phi)\), so there exist \(p\in S'\) and \(c,d\in K\) with \(\rho(y)^{-1}g=c p d\). Then
+\[
+\rho(y)=g d^{-1}p^{-1}c^{-1}.
+\]
+Since \(c^{-1}\in K\),
+\[
+y=\rho(y)K=g d^{-1}p^{-1}c^{-1}K=g d^{-1}p^{-1}K.
+\]
+Thus \(y\) is obtained from \(p^{-1}K\) by first acting by \(d^{-1}\in K\), then by \(g\). Therefore \(y\) lies in the image of the orbit of \(p^{-1}K\) under left multiplication by \(g\). The set \(U_g\) is contained in the union over the finite set \(S'\) of these finite images, so \(U_g\) is finite. \(\square\)

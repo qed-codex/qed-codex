@@ -1,196 +1,177 @@
 ---
 module: "src/Formalism/TameInertiaTowers/StatementField.lean"
-declarations: ["Formalism.TwoAdicCyclotomicDecomposition.HypOdd", "Formalism.TwoAdicCyclotomicDecomposition.HypQD", "Formalism.TwoAdicCyclotomicDecomposition.HypQD.toHypOdd"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "24aaf9380e72268caef5399860cc1c8acb05269bdefb4ce4e54a5eb17c36f77f", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 15, "undecided": 11, "verified": 3, "wrong": 1}
 ---
 
-# Setting
+# Mathematical Exposition
 
-All declarations live in the namespace `Formalism.TwoAdicCyclotomicDecomposition`. The module is in a noncomputable section. It opens `NumberField` and `Ideal`, and uses scoped `Pointwise` notation. There are no module-level variables; each declaration quantifies its own parameters.
+This module sets up the formal statement of a two-adic cyclotomic layer: a number field generated over \(\mathbb Q\) by a primitive \(2^n\)-th root of unity \(\zeta\) together with square roots \(a,b\) of \(-q\) and \(-d\). The central device is a parameter map from the Galois group to the product
+\[
+U_n=(\mathbb Z/2^n\mathbb Z)^\times \times \mathbb Z^\times \times \mathbb Z^\times,
+\]
+recording the exponent of an automorphism on \(\zeta\) and the signs by which it fixes or changes \(a\) and \(b\). The module then states, as named propositions rather than proved theorems, a package of expected Galois-theoretic, conjugation-theoretic, decomposition, inertia, Frobenius, and \(2\)-adic ramification properties of such layers. The only proved assertion in the module is that the residue hypothesis \(q\equiv3\pmod 8\), \(d\equiv7\pmod 8\) implies the odd-prime hypothesis.
 
-The notation $\operatorname{Gal}(L/\mathbb{Q})$ denotes the automorphism group of $L$ over $\mathbb{Q}$, $\mathcal O_L$ denotes the ring of integers of $L$, and $\operatorname{maximalRealSubfield}(L)$ denotes the maximal real subfield of $L$. The reference declarations `GalL`, `JJ`, `D2`, `I2`, `Iq`, `Id`, `u5`, etc. are used as named in the statements below.
+Throughout, for \(n\in\mathbb N\), write
+\[
+U_n=(\mathbb Z/2^n\mathbb Z)^\times \times \mathbb Z^\times \times \mathbb Z^\times,
+\]
+where \(\mathbb Z^\times=\{\pm1\}\), and write elements as \(g=(g_1,g_2,g_3)\). Let
+\[
+j_n=(-1,-1,-1)\in U_n.
+\]
+For natural numbers \(q,d\), define subgroups
+\[
+H_q(n)=\langle(1,-1,1)\rangle\subseteq U_n,\qquad
+H_d(n)=\langle(1,1,-1)\rangle\subseteq U_n,
+\]
+\[
+I_2(n)=\{(u,1,1):u\in(\mathbb Z/2^n\mathbb Z)^\times\},
+\]
+\[
+D_2(n)=\{(u,v,1):u\in(\mathbb Z/2^n\mathbb Z)^\times,\ v\in\mathbb Z^\times\}.
+\]
+For a number field \(L\), let \(\mathcal O_L\) be its ring of integers and \(L^+\) its maximal real subfield. For a rational prime \(r\), let \(e_L(r)\), \(f_L(r)\), and \(g_L(r)\) denote respectively the ramification index of \((r)\) in \(\mathcal O_L\), its inertia degree, and the number of primes of \(\mathcal O_L\) above \((r)\). For an odd prime \(p\), \(\left(\frac{m}{p}\right)\) denotes the Jacobi symbol.
 
-In `IsLayer`, `sgn`, and `galMap`, the field type $L$ is universe-polymorphic (`Type*`). In the later `Layer...` propositions D7–D15, the quantified field type $L$ is explicitly a type in `Type` (universe $0$). Where a `NumberField L` structure is present, it supplies the algebra structure over $\mathbb Q$. When $h$ is a proof of `IsLayer`, the notation $h_1$ below denotes its first conjunct, namely the primitive-root proof required by `galMap`.
+<!-- lean: Formalism.TwoAdicCyclotomicDecomposition.IsLayer -->
+**Definition 1 (Layer).** Let \(n,q,d\in\mathbb N\), let \(L\) be a field with a \(\mathbb Q\)-algebra structure, and let \(\zeta,a,b\in L\). The assertion that \((\zeta,a,b)\) is an \(n,q,d\)-layer for \(L\) means:
+1. \(\zeta\) is a primitive \(2^n\)-th root of unity;
+2. \(a^2=-q\) in \(L\);
+3. \(b^2=-d\) in \(L\);
+4. \(\mathbb Q(\zeta,a,b)=L\).
 
-## D1. `Formalism.TwoAdicCyclotomicDecomposition.IsLayer`
+<!-- lean: Formalism.TwoAdicCyclotomicDecomposition.sgn -->
+**Definition 2 (Sign of an automorphism on an element).** Let \(L\) be a field with a \(\mathbb Q\)-algebra structure, let \(\sigma\in\operatorname{Gal}(L/\mathbb Q)\), and let \(x\in L\). Define \(\varepsilon_x(\sigma)\in\mathbb Z^\times\) by
+\[
+\varepsilon_x(\sigma)=
+\begin{cases}
+1, & \sigma x=x,\\
+-1, & \sigma x\ne x.
+\end{cases}
+\]
 
-This definition has explicit natural-number parameters $n,q,d$, an implicit universe-polymorphic field type $L$ with a field structure and an algebra structure over $\mathbb Q$, and explicit elements $\zeta,a,b:L$. It defines the proposition that all of the following hold:
-
-1. $\zeta$ is a primitive $2^n$-th root of unity: `IsPrimitiveRoot ζ (2 ^ n)`.
-2. $a^2 = -q$ in $L$, with $q$ coerced to $L$.
-3. $b^2 = -d$ in $L$, with $d$ coerced to $L$.
-4. The intermediate field generated over $\mathbb Q$ by the set $\{\zeta,a,b\}$ is the top intermediate field; equivalently, $L$ is generated over $\mathbb Q$ by $\zeta,a,b$.
-
-## D2. `Formalism.TwoAdicCyclotomicDecomposition.sgn`
-
-This definition has an implicit universe-polymorphic field type $L$ with a field structure and an algebra structure over $\mathbb Q$, and explicit parameters $\sigma:\operatorname{Gal}(L/\mathbb{Q})$ and $x:L$. It returns an element of $\mathbb Z^\times$, using classical logic: the value is $1$ if $\sigma x = x$, and is $-1$ otherwise.
-
-## D3. `Formalism.TwoAdicCyclotomicDecomposition.galMap`
-
-This definition has implicit parameters $n:\mathbb N$, a universe-polymorphic field type $L$ with field and $\mathbb Q$-algebra structures, and $\zeta:L$. It has explicit parameters a proof $h_\zeta$ that $\zeta$ is a primitive $2^n$-th root of unity, elements $a,b:L$, and an automorphism $\sigma:\operatorname{Gal}(L/\mathbb{Q})$. It returns an element of `GalL n`, i.e. a triple in
-
-$$
-(\mathbb Z/2^n\mathbb Z)^\times \times \mathbb Z^\times \times \mathbb Z^\times.
-$$
-
-The first coordinate is the unit modulo $2^n$ associated to $\sigma$ by the primitive-root automorphism map $h_\zeta.\mathrm{autToPow}$ over $\mathbb Q$; equivalently, if $\sigma(\zeta)=\zeta^k$, it is the class of $k$. The second coordinate is `sgn σ a`, namely $1$ if $\sigma$ fixes $a$ and $-1$ otherwise. The third coordinate is `sgn σ b`, defined similarly for $b$.
-
-## D4. `Formalism.TwoAdicCyclotomicDecomposition.HypOdd`
-
-For natural numbers $q,d$, this proposition states:
-
-$$
-q \text{ is prime},\quad d \text{ is prime},\quad q\ne d,\quad q\ne 2,\quad d\ne 2.
-$$
-
-The order of the conjuncts is exactly as listed.
-
-## D5. `Formalism.TwoAdicCyclotomicDecomposition.HypQD`
-
-For natural numbers $q,d$, this proposition states:
-
-$$
-q \text{ is prime},\quad d \text{ is prime},\quad q \bmod 8 = 3,\quad d \bmod 8 = 7.
-$$
-
-## D6. `Formalism.TwoAdicCyclotomicDecomposition.HypQD.toHypOdd`
-
-This theorem takes natural numbers $q,d$ and a hypothesis $h:\text{HypQD }q\,d$, and concludes $\text{HypOdd }q\,d$. The proof unpacks $h$ into the primality of $q$, the primality of $d$, the congruence $q\equiv 3\pmod 8$, and the congruence $d\equiv 7\pmod 8$. It then constructs the five components of `HypOdd`: the two prime facts are used directly, and the three inequalities $q\ne d$, $q\ne 2$, and $d\ne 2$ are derived from the displayed congruences using `omega`.
-
-## D7. `Formalism.TwoAdicCyclotomicDecomposition.LayerExists`
-
-This proposition states: for every triple of natural numbers $n,q,d$, there exist a type $L$ in `Type` (universe $0$), a field structure on $L$, a number-field structure on $L$, and elements $\zeta,a,b:L$, such that `IsLayer n q d ζ a b` holds. The number-field structure supplies the algebra structure over $\mathbb Q$.
-
-## D8. `Formalism.TwoAdicCyclotomicDecomposition.LayerGalois`
-
-This proposition states: for all natural numbers $n,q,d$, if $1\le n$ and $\text{HypOdd }q\,d$, then for every type $L$ in `Type` with field and number-field structures, every $\zeta,a,b:L$, and every $h:\text{IsLayer }n\,q\,d\,\zeta\,a\,b$, the following four assertions hold:
-
-1. $L$ is Galois over $\mathbb Q$.
-2. $\dim_{\mathbb Q} L = 2^{n+1}$.
-3. For all $\sigma,\tau:\operatorname{Gal}(L/\mathbb{Q})$,
-
-$$
-\operatorname{galMap}_{h_1}(a,b)(\sigma\tau)
+<!-- lean: Formalism.TwoAdicCyclotomicDecomposition.galMap -->
+**Definition 3 (Galois parameter map).** Let \(n\in\mathbb N\), let \(L\) be a field with a \(\mathbb Q\)-algebra structure, and let \(\zeta,a,b\in L\) with \(\zeta\) primitive of order \(2^n\). For \(\sigma\in\operatorname{Gal}(L/\mathbb Q)\), let \(\theta_\zeta(\sigma)\in(\mathbb Z/2^n\mathbb Z)^\times\) be the unique unit such that
+\[
+\sigma(\zeta)=\zeta^{\theta_\zeta(\sigma)}.
+\]
+Define
+\[
+\rho_{\zeta,a,b}(\sigma)
 =
-\operatorname{galMap}_{h_1}(a,b)(\sigma)\,
-\operatorname{galMap}_{h_1}(a,b)(\tau),
-$$
+\bigl(\theta_\zeta(\sigma),\ \varepsilon_a(\sigma),\ \varepsilon_b(\sigma)\bigr)
+\in U_n.
+\]
 
-where the multiplication on the right is in `GalL n`.
-4. The map
+<!-- lean: Formalism.TwoAdicCyclotomicDecomposition.HypOdd -->
+**Definition 4 (Odd-prime hypothesis).** For \(q,d\in\mathbb N\), the assertion \(\operatorname{HypOdd}(q,d)\) means that \(q\) and \(d\) are primes, \(q\ne d\), \(q\ne2\), and \(d\ne2\).
 
-$$
-\sigma\mapsto \operatorname{galMap}_{h_1}(a,b)(\sigma)
-$$
+<!-- lean: Formalism.TwoAdicCyclotomicDecomposition.HypQD -->
+**Definition 5 (Residue hypothesis).** For \(q,d\in\mathbb N\), the assertion \(\operatorname{HypQD}(q,d)\) means that \(q\) and \(d\) are primes,
+\[
+q\equiv3\pmod 8,\qquad d\equiv7\pmod 8.
+\]
 
-from $\operatorname{Gal}(L/\mathbb{Q})$ to `GalL n` is bijective.
+<!-- lean: Formalism.TwoAdicCyclotomicDecomposition.HypQD.toHypOdd -->
+**Lemma 1 (The residue hypothesis implies the odd-prime hypothesis).** For all \(q,d\in\mathbb N\), if \(\operatorname{HypQD}(q,d)\), then \(\operatorname{HypOdd}(q,d)\).
 
-## D9. `Formalism.TwoAdicCyclotomicDecomposition.LayerConj`
+*Proof.* Assume \(q,d\) are primes with \(q\equiv3\pmod8\) and \(d\equiv7\pmod8\). If \(q=2\), then \(q\equiv2\pmod8\), contradicting \(q\equiv3\pmod8\); hence \(q\ne2\). Similarly, if \(d=2\), then \(d\equiv2\pmod8\), contradicting \(d\equiv7\pmod8\); hence \(d\ne2\). If \(q=d\), then their residues modulo \(8\) would be equal, contradicting \(3\ne7\pmod8\); hence \(q\ne d\). Therefore all conditions in \(\operatorname{HypOdd}(q,d)\) hold. \(\square\)
 
-This proposition states: for all natural numbers $n,q,d$, if $1\le n$ and $\text{HypOdd }q\,d$, then for every type $L$ in `Type` with field and number-field structures, every $\zeta,a,b:L$, every $h:\text{IsLayer }n\,q\,d\,\zeta\,a\,b$, every ring homomorphism $\varphi:L\to\mathbb C$, and every $\sigma:\operatorname{Gal}(L/\mathbb{Q})$, the following are equivalent:
+<!-- lean: Formalism.TwoAdicCyclotomicDecomposition.LayerExists -->
+**Definition 6 (Layer existence proposition).** The proposition \(\operatorname{LayerExists}\) asserts that for every \(n,q,d\in\mathbb N\) there exist a number field \(L\) and elements \(\zeta,a,b\in L\) such that \((\zeta,a,b)\) is an \(n,q,d\)-layer for \(L\).
 
-1. For every $x:L$, $\varphi(\sigma x)=\overline{\varphi(x)}$, where the bar denotes complex conjugation.
-2. $\operatorname{galMap}_{h_1}(a,b)(\sigma)=\text{JJ }n$.
+<!-- lean: Formalism.TwoAdicCyclotomicDecomposition.LayerGalois -->
+**Definition 7 (Galois structure proposition).** The proposition \(\operatorname{LayerGalois}\) asserts the following. Let \(n,q,d\in\mathbb N\) with \(1\le n\) and \(\operatorname{HypOdd}(q,d)\). Let \(L\) be a number field, and let \(\zeta,a,b\in L\) be an \(n,q,d\)-layer. Then:
+1. \(L/\mathbb Q\) is Galois;
+2. \([L:\mathbb Q]=2^{n+1}\);
+3. \(\rho_{\zeta,a,b}\) is multiplicative: for all \(\sigma,\tau\in\operatorname{Gal}(L/\mathbb Q)\),
+\[
+\rho_{\zeta,a,b}(\sigma\tau)
+=
+\rho_{\zeta,a,b}(\sigma)\rho_{\zeta,a,b}(\tau);
+\]
+4. \(\rho_{\zeta,a,b}\) is bijective.
 
-## D10. `Formalism.TwoAdicCyclotomicDecomposition.LayerReal`
+Thus, under these hypotheses, \(\rho_{\zeta,a,b}\) is an isomorphism of groups from \(\operatorname{Gal}(L/\mathbb Q)\) to \(U_n\).
 
-This proposition states: for all natural numbers $n,q,d$, if $1\le n$ and $\text{HypOdd }q\,d$, then for every type $L$ in `Type` with field and number-field structures, every $\zeta,a,b:L$, and every $h:\text{IsLayer }n\,q\,d\,\zeta\,a\,b$, the following hold:
-
-1. $L$ is a CM field.
-2. For every $x:L$, $x$ belongs to $\operatorname{maximalRealSubfield}(L)$ if and only if for every $\sigma:\operatorname{Gal}(L/\mathbb{Q})$, the condition
-
-$$
-\operatorname{galMap}_{h_1}(a,b)(\sigma)=\text{JJ }n
-$$
-
-implies $\sigma x=x$.
-3. $\dim_{\mathbb Q}\operatorname{maximalRealSubfield}(L)=2^n$.
-
-## D11. `Formalism.TwoAdicCyclotomicDecomposition.LayerDecompTwo`
-
-This proposition states: for all natural numbers $n,q,d$, if $1\le n$ and $\text{HypQD }q\,d$, then for every type $L$ in `Type` with field and number-field structures, every $\zeta,a,b:L$, every $h:\text{IsLayer }n\,q\,d\,\zeta\,a\,b$, every ideal $P$ of $\mathcal O_L$ that is prime and lies over the ideal $(2)$ of $\mathbb Z$, and every $\sigma:\operatorname{Gal}(L/\mathbb{Q})$,
-
-$$
-\sigma\in \operatorname{Stab}_{\operatorname{Gal}(L/\mathbb{Q})}(P)
-$$
-
-if and only if
-
-$$
-\operatorname{galMap}_{h_1}(a,b)(\sigma)\in \text{D2 }n.
-$$
-
-Here the stabilizer is taken for the natural Galois action on ideals.
-
-## D12. `Formalism.TwoAdicCyclotomicDecomposition.LayerInertiaTwo`
-
-This proposition states: for all natural numbers $n,q,d$, if $1\le n$ and $\text{HypQD }q\,d$, then for every type $L$ in `Type` with field and number-field structures, every $\zeta,a,b:L$, every $h:\text{IsLayer }n\,q\,d\,\zeta\,a\,b$, every prime ideal $P$ of $\mathcal O_L$ lying over $(2)$, and every $\sigma:\operatorname{Gal}(L/\mathbb{Q})$, the following are equivalent:
-
-1. For every $x:\mathcal O_L$, $\sigma\cdot x-x\in P$.
-2. $\operatorname{galMap}_{h_1}(a,b)(\sigma)\in \text{I2 }n$.
-
-## D13. `Formalism.TwoAdicCyclotomicDecomposition.LayerInertiaTame`
-
-This proposition states: for all natural numbers $n,q,d$, if $1\le n$ and $\text{HypOdd }q\,d$, then for every type $L$ in `Type` with field and number-field structures, every $\zeta,a,b:L$, and every $h:\text{IsLayer }n\,q\,d\,\zeta\,a\,b$, both of the following hold:
-
-1. For every prime ideal $P$ of $\mathcal O_L$ lying over the ideal $(q)$ of $\mathbb Z$, and every $\sigma:\operatorname{Gal}(L/\mathbb{Q})$,
-
-$$
-\bigl(\forall x:\mathcal O_L,\ \sigma\cdot x-x\in P\bigr)
+<!-- lean: Formalism.TwoAdicCyclotomicDecomposition.LayerConj -->
+**Definition 8 (Conjugation proposition).** The proposition \(\operatorname{LayerConj}\) asserts the following. Let \(n,q,d\in\mathbb N\) with \(1\le n\) and \(\operatorname{HypOdd}(q,d)\). Let \(L\) be a number field, let \(\zeta,a,b\in L\) be an \(n,q,d\)-layer, let \(\varphi:L\to\mathbb C\) be a ring homomorphism, and let \(\sigma\in\operatorname{Gal}(L/\mathbb Q)\). Then
+\[
+\bigl(\forall x\in L,\ \varphi(\sigma x)=\overline{\varphi(x)}\bigr)
 \iff
-\operatorname{galMap}_{h_1}(a,b)(\sigma)\in \text{Iq }n.
-$$
+\rho_{\zeta,a,b}(\sigma)=j_n.
+\]
+Here \(\overline{\cdot}\) denotes complex conjugation.
 
-2. For every prime ideal $P$ of $\mathcal O_L$ lying over the ideal $(d)$ of $\mathbb Z$, and every $\sigma:\operatorname{Gal}(L/\mathbb{Q})$,
-
-$$
-\bigl(\forall x:\mathcal O_L,\ \sigma\cdot x-x\in P\bigr)
+<!-- lean: Formalism.TwoAdicCyclotomicDecomposition.LayerReal -->
+**Definition 9 (Real-subfield proposition).** The proposition \(\operatorname{LayerReal}\) asserts the following. Let \(n,q,d\in\mathbb N\) with \(1\le n\) and \(\operatorname{HypOdd}(q,d)\). Let \(L\) be a number field, and let \(\zeta,a,b\in L\) be an \(n,q,d\)-layer. Then:
+1. \(L\) is a CM field;
+2. for every \(x\in L\),
+\[
+x\in L^+
 \iff
-\operatorname{galMap}_{h_1}(a,b)(\sigma)\in \text{Id }n.
-$$
+\forall \sigma\in\operatorname{Gal}(L/\mathbb Q),\quad
+\rho_{\zeta,a,b}(\sigma)=j_n\implies \sigma x=x;
+\]
+3. \([L^+:\mathbb Q]=2^n\).
 
-## D14. `Formalism.TwoAdicCyclotomicDecomposition.LayerFrob`
+<!-- lean: Formalism.TwoAdicCyclotomicDecomposition.LayerDecompTwo -->
+**Definition 10 (Decomposition group at \(2\) proposition).** The proposition \(\operatorname{LayerDecompTwo}\) asserts the following. Let \(n,q,d\in\mathbb N\) with \(1\le n\) and \(\operatorname{HypQD}(q,d)\). Let \(L\) be a number field, let \(\zeta,a,b\in L\) be an \(n,q,d\)-layer, let \(P_{\mathrm{dec}}\) be a prime ideal of \(\mathcal O_L\) lying over \((2)\), and let \(\sigma\in\operatorname{Gal}(L/\mathbb Q)\). Then
+\[
+\sigma\in\operatorname{Stab}_{\operatorname{Gal}(L/\mathbb Q)}(P_{\mathrm{dec}})
+\iff
+\rho_{\zeta,a,b}(\sigma)\in D_2(n).
+\]
+Here the stabilizer is taken for the Galois action on ideals.
 
-This proposition states: for all natural numbers $n,q,d$, if $1\le n$ and $\text{HypOdd }q\,d$, then for every type $L$ in `Type` with field and number-field structures, every $\zeta,a,b:L$, every $h:\text{IsLayer }n\,q\,d\,\zeta\,a\,b$, every natural number $p$ that is prime, with $p\ne2$, $p\ne q$, and $p\ne d$, and every prime ideal $P$ of $\mathcal O_L$ lying over $(p)$, the following hold:
+<!-- lean: Formalism.TwoAdicCyclotomicDecomposition.LayerInertiaTwo -->
+**Definition 11 (Inertia group at \(2\) proposition).** The proposition \(\operatorname{LayerInertiaTwo}\) asserts the following. Let \(n,q,d\in\mathbb N\) with \(1\le n\) and \(\operatorname{HypQD}(q,d)\). Let \(L\) be a number field, let \(\zeta,a,b\in L\) be an \(n,q,d\)-layer, let \(P_{\mathrm{in}}\) be a prime ideal of \(\mathcal O_L\) lying over \((2)\), and let \(\sigma\in\operatorname{Gal}(L/\mathbb Q)\). Then
+\[
+\bigl(\forall x\in\mathcal O_L,\ \sigma\cdot x-x\in P_{\mathrm{in}}\bigr)
+\iff
+\rho_{\zeta,a,b}(\sigma)\in I_2(n).
+\]
 
-1. There exists $\sigma:\operatorname{Gal}(L/\mathbb{Q})$ such that $\sigma$ is an arithmetic Frobenius at $P$ over $\mathbb Z$.
-2. For every $\sigma:\operatorname{Gal}(L/\mathbb{Q})$, $\sigma$ is an arithmetic Frobenius at $P$ over $\mathbb Z$ if and only if, writing
+<!-- lean: Formalism.TwoAdicCyclotomicDecomposition.LayerInertiaTame -->
+**Definition 12 (Tame inertia proposition).** The proposition \(\operatorname{LayerInertiaTame}\) asserts the following. Let \(n,q,d\in\mathbb N\) with \(1\le n\) and \(\operatorname{HypOdd}(q,d)\). Let \(L\) be a number field, and let \(\zeta,a,b\in L\) be an \(n,q,d\)-layer. Then:
+1. for every prime ideal \(P_q\) of \(\mathcal O_L\) lying over \((q)\) and every \(\sigma\in\operatorname{Gal}(L/\mathbb Q)\),
+\[
+\bigl(\forall x\in\mathcal O_L,\ \sigma\cdot x-x\in P_q\bigr)
+\iff
+\rho_{\zeta,a,b}(\sigma)\in H_q(n);
+\]
+2. for every prime ideal \(P_d\) of \(\mathcal O_L\) lying over \((d)\) and every \(\sigma\in\operatorname{Gal}(L/\mathbb Q)\),
+\[
+\bigl(\forall x\in\mathcal O_L,\ \sigma\cdot x-x\in P_d\bigr)
+\iff
+\rho_{\zeta,a,b}(\sigma)\in H_d(n).
+\]
 
-$$
-\operatorname{galMap}_{h_1}(a,b)(\sigma)=(u,s,t)
-$$
+<!-- lean: Formalism.TwoAdicCyclotomicDecomposition.LayerFrob -->
+**Definition 13 (Frobenius proposition).** The proposition \(\operatorname{LayerFrob}\) asserts the following. Let \(n,q,d\in\mathbb N\) with \(1\le n\) and \(\operatorname{HypOdd}(q,d)\). Let \(L\) be a number field, let \(\zeta,a,b\in L\) be an \(n,q,d\)-layer, and let \(p\) be a prime with \(p\ne2\), \(p\ne q\), and \(p\ne d\). For every prime ideal \(P_p\) of \(\mathcal O_L\) lying over \((p)\):
+1. there exists \(\sigma\in\operatorname{Gal}(L/\mathbb Q)\) that is an arithmetic Frobenius at \(P_p\);
+2. for every \(\sigma\in\operatorname{Gal}(L/\mathbb Q)\), \(\sigma\) is an arithmetic Frobenius at \(P_p\) if and only if
+\[
+(\rho_{\zeta,a,b}(\sigma))_1=p\pmod{2^n},
+\]
+\[
+(\rho_{\zeta,a,b}(\sigma))_2=\left(\frac{-q}{p}\right),
+\qquad
+(\rho_{\zeta,a,b}(\sigma))_3=\left(\frac{-d}{p}\right),
+\]
+where the second and third components are regarded as elements of \(\mathbb Z^\times\subset\mathbb Z\).
 
-with $u\in(\mathbb Z/2^n\mathbb Z)^\times$ and $s,t\in\mathbb Z^\times$, one has:
-
-$$
-u \equiv p \pmod{2^n},
-$$
-
-$$
-s = \left(\frac{-q}{p}\right),
-$$
-
+<!-- lean: Formalism.TwoAdicCyclotomicDecomposition.LayerEFGTwo -->
+**Definition 14 (\(2\)-adic EFG proposition).** The proposition \(\operatorname{LayerEFGTwo}\) asserts the following. Let \(n,q,d\in\mathbb N\) with \(1\le n\) and \(\operatorname{HypQD}(q,d)\). Let \(L\) be a number field, and let \(\zeta,a,b\in L\) be an \(n,q,d\)-layer. Then
+\[
+e_L(2)=2^{n-1},\qquad f_L(2)=2,\qquad g_L(2)=2,
+\]
 and
-
-$$
-t = \left(\frac{-d}{p}\right),
-$$
-
-where the right-hand sides are Jacobi symbols evaluated as integers, and $s,t$ are identified with their integer values.
-
-## D15. `Formalism.TwoAdicCyclotomicDecomposition.LayerEFGTwo`
-
-This proposition states: for all natural numbers $n,q,d$, if $1\le n$ and $\text{HypQD }q\,d$, then for every type $L$ in `Type` with field and number-field structures, every $\zeta,a,b:L$, and every proof of $\text{IsLayer }n\,q\,d\,\zeta\,a\,b$, the following six assertions hold, in this order:
-
-1. The ramification index of $(2)$ in $\mathcal O_L$ is $2^{n-1}$.
-2. The inertia degree of $(2)$ in $\mathcal O_L$ is $2$.
-3. The number of prime ideals of $\mathcal O_L$ over $(2)$ is $2$.
-4. The number of prime ideals of $\mathcal O_{\operatorname{maximalRealSubfield}(L)}$ over $(2)$ is $1$.
-5. The ramification index of $(2)$ in $\mathcal O_{\operatorname{maximalRealSubfield}(L)}$ is $2^{n-1}$.
-6. The inertia degree of $(2)$ in $\mathcal O_{\operatorname{maximalRealSubfield}(L)}$ is $2$.
+\[
+g_{L^+}(2)=1,\qquad e_{L^+}(2)=2^{n-1},\qquad f_{L^+}(2)=2.
+\]

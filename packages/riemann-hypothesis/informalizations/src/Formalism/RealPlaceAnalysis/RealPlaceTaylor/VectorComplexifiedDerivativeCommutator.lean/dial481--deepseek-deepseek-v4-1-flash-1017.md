@@ -1,509 +1,351 @@
 ---
 module: "src/Formalism/RealPlaceAnalysis/RealPlaceTaylor/VectorComplexifiedDerivativeCommutator.lean"
-declarations: ["Formalism.REAL.vector_right_derivative_extends", "Formalism.REAL.vector_right_derivative_left_invariant", "Formalism.REAL.rdSmoothV_of", "Formalism.REAL.rdLinV_of", "Formalism.REAL.rdBracketV_of", "Formalism.REAL.eabGlV_of", "Formalism.REAL.rdVPair_of"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "2995f45e0ad03efd1d32373846fbeb9446c4ee747c9b3e75623ce9f7fc7dfcb5", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 13, "undecided": 6, "verified": 7, "wrong": 0}
 ---
 
-# Setting
-
-All declarations live in the namespace `Formalism.REAL`. The module is a noncomputable section. It opens `Matrix`, `Filter`, and `Topology`, and opens the scoped notation `ContDiff`. It locally activates the matrix instances for normed additive commutative group and normed space, so matrix spaces carry their usual normed vector-space structure for differentiability and derivatives.
-
-Write $M_n$ for the matrix algebra $\mathrm{Mat}_{n\times n}(\mathbb C)$. For $\varepsilon:\mathrm{Fin}\,n\to\mathrm{Bool}$, the reference definitions give $J_m(\varepsilon)$, and the predicates `inG ε X` and `inUJ ε g`. In words, `inG ε X` means
-
-$$
-X^\* J_m(\varepsilon)+J_m(\varepsilon)X=0,
-$$
-
-and `inUJ ε g` means
-
-$$
-g^\* J_m(\varepsilon)g=J_m(\varepsilon).
-$$
-
-Here $X^\*$ is the conjugate transpose. The two “complex parts” used below are
-
-$$
-\operatorname{cpart1}_\varepsilon(Z)
-=\frac12\bigl(Z-J_m(\varepsilon)Z^\*J_m(\varepsilon)\bigr),
-$$
-
-$$
-\operatorname{cpart2}_\varepsilon(Z)
-=\frac{1}{2i}\bigl(Z+J_m(\varepsilon)Z^\*J_m(\varepsilon)\bigr).
-$$
-
-For a function $f:M_n\to E$, where $E$ is a type with a normed additive commutative group structure and a complex normed vector-space structure, the right derivative is
-
-$$
-\operatorname{RdV}_X f(g)
-=\left.\frac{d}{dt}\right|_{t=0}
-f\bigl(g\exp((t:\mathbb C)\cdot X)\bigr),
-$$
-
-where $t$ is real and is embedded in $\mathbb C$. The complexified derivative is
-
-$$
-\operatorname{EcV}_\varepsilon(Z,f)(g)
-=\operatorname{RdV}_{\operatorname{cpart1}_\varepsilon(Z)}f(g)
-+i\cdot \operatorname{RdV}_{\operatorname{cpart2}_\varepsilon(Z)}f(g).
-$$
-
-For indices $a,b:\mathrm{Fin}\,n$, the elementary derivative is
-
-$$
-\operatorname{EabV}_\varepsilon(a,b,f)(g)
-=\operatorname{EcV}_\varepsilon\bigl(\text{the matrix with }1\text{ at }(a,b)\text{ and }0\text{ elsewhere},f\bigr)(g),
-$$
-
-which is `Matrix.single a b 1` in the reference material.
-
-The predicate `SmoothOnGV ε f` means: for every $g_0$ with `inUJ ε g₀`, there are an open set $U\subseteq M_n$ and a function $F:M_n\to E$ such that $g_0\in U$, $F$ is $C^\infty$ on $U$ over $\mathbb R$, and $f=F$ on $U\cap\{g:\text{inUJ }\varepsilon\,g\}$.
-
-In declarations D6–D11 the section variables are implicitly fixed: $n:\mathbb N$, $\varepsilon:\mathrm{Fin}\,n\to\mathrm{Bool}$, and a type $E$ lying in `Type` (i.e. Type 0), equipped with `NormedAddCommGroup E` and `NormedSpace ℂ E`. In D13 the two auxiliary types $E$ and $E'$ also lie in `Type`, not in an arbitrary universe.
-
----
-
-## D1. `Formalism.REAL.vector_right_derivative_extends`
-
-The theorem asserts the proposition `Formalism.REAL.RdExtV`. Spelled out, for every $n$, every $\varepsilon:\mathrm{Fin}\,n\to\mathrm{Bool}$, every type $E$ in `Type` with `NormedAddCommGroup E` and `NormedSpace ℂ E`, every $f,F:M_n\to E$, every open $U\subseteq M_n$, and every $g,X\in M_n$, if
-
-1. $g\in U$,
-2. `inUJ ε g`,
-3. $F$ is $C^\infty$ on $U$ over $\mathbb R$,
-4. for every $h\in U$, if `inUJ ε h`, then $f(h)=F(h)$,
-5. `inG ε X`,
-
-then
-
-$$
-\operatorname{RdV}_X f(g)
-= \bigl(D_{\mathbb R}F\bigr)(g)(gX).
-$$
-
-Here $D_{\mathbb R}F(g)$ is the real Fréchet derivative of $F$ at $g$.
-
-Proof outline: the proof unfolds $\operatorname{RdV}$. It uses `hasDerivAt_mul_exp_smul_zero` to see that
-
-$$
-t\mapsto g\exp((t:\mathbb C)X)
-$$
-
-has derivative $gX$ at $0$, with value $g$ at $0$. Since $F$ is $C^\infty$ on the open set $U$, it is differentiable at $g$, so the chain rule gives the derivative of $t\mapsto F(g\exp(tX))$ at $0$ as $D_{\mathbb R}F(g)(gX)$. By continuity of the exponential curve, for $t$ near $0$ the point $g\exp(tX)$ lies in $U$. For such $t$, the hypotheses `inUJ ε g` and `inG ε X` imply that the exponential factor stays in the indefinite unitary group, using `exp_indefinite_unitary_holds` and `indefinite_unitary_mul_mem`; hence $f=F$ on that curve near $0$. Therefore the derivative of $f$ along the curve equals that of $F$, yielding the stated equality.
-
----
-
-## D2. `Formalism.REAL.vector_right_derivative_left_invariant`
-
-The theorem asserts the proposition `Formalism.REAL.RdLeftV`. Spelled out, for every $n$, every type $E$ in `Type` with `NormedAddCommGroup E` and `NormedSpace ℂ E`, every $f:M_n\to E$, and every $X,h,g\in M_n$,
-
-$$
-\operatorname{RdV}_X\bigl(x\mapsto f(hx)\bigr)(g)
-=
-\operatorname{RdV}_X f(hg).
-$$
-
-There are no smoothness or Lie-algebra hypotheses.
-
-Proof: unfold both sides. The identity follows immediately from associativity of matrix multiplication:
-
-$$
-(h g)\exp(tX)=h\bigl(g\exp(tX)\bigr).
-$$
-
----
-
-## D3. `Formalism.REAL.rdSmoothV_of`
-
-Given a proof $h$ of `Formalism.REAL.RdExtV`, the theorem proves `Formalism.REAL.RdSmoothV`. Spelled out, for every $n$, every $\varepsilon$, every type $E$ in `Type` with `NormedAddCommGroup E` and `NormedSpace ℂ E`, every $f:M_n\to E$, and every $X\in M_n$, if `SmoothOnGV ε f` and `inG ε X`, then
-
-$$
-\text{SmoothOnGV ε (RdV X f)}.
-$$
-
-That is, the function $g\mapsto \operatorname{RdV}_X f(g)$ is again locally $C^\infty$ on the indefinite unitary set.
-
-Proof outline: fix $g_0$ with `inUJ ε g₀`. From `SmoothOnGV ε f`, choose an open neighbourhood $U$ of $g_0$ and a smooth extension $F$ of $f$ on $U$. The proof uses the same open set $U$ and defines the extension
-
-$$
-G(x)=D_{\mathbb R}F(x)(xX).
-$$
-
-The derivative map $x\mapsto D_{\mathbb R}F(x)$ is $C^\infty$ on $U$ because $F$ is $C^\infty$ on the open set $U$, using `contDiffOn_infty_iff_fderiv_of_isOpen`. Right multiplication by $X$ is a continuous linear map and is smooth. Hence $G$ is $C^\infty$ on $U$. For $x\in U$ with `inUJ ε x`, the already proved extension theorem D1 gives
-
-$$
-\operatorname{RdV}_X f(x)=D_{\mathbb R}F(x)(xX)=G(x).
-$$
-
-Thus `RdV X f` has the required local smooth extension at every point of the indefinite unitary set.
-
----
-
-## D4. `Formalism.REAL.rdLinV_of`
-
-Given a proof $h$ of `Formalism.REAL.RdExtV`, the theorem proves `Formalism.REAL.RdLinV`. Spelled out, for every $n,\varepsilon,E,f,f',X,Y,r,c,g$, if
-
-- `SmoothOnGV ε f`,
-- `SmoothOnGV ε f'`,
-- `inG ε X`,
-- `inG ε Y`,
-- `inUJ ε g`,
-
-then all three equalities hold:
-
-1. 
-
-$$
-\operatorname{RdV}_{X+Y}f(g)
-=\operatorname{RdV}_X f(g)+\operatorname{RdV}_Y f(g).
-$$
-
-2. If $r_{\mathbb C}$ denotes the image of the real number $r$ in $\mathbb C$, then
-
-$$
-\operatorname{RdV}_{r_{\mathbb C}X}f(g)
-=r_{\mathbb C}\cdot \operatorname{RdV}_X f(g),
-$$
-
-where the scalar on the right acts on the vector space $E$.
-3. For complex $c$,
-
-$$
-\operatorname{RdV}_X\bigl(f+c\,f'\bigr)(g)
-=\operatorname{RdV}_X f(g)+c\cdot \operatorname{RdV}_X f'(g).
-$$
-
-Proof outline: choose local smooth extensions $F$ and $F'$ of $f$ and $f'$ near $g$. The extension theorem D1 expresses each right derivative as the Fréchet derivative of the corresponding extension at $g$, applied to $g$ times the matrix direction. For the first equality, use that $X+Y$ is again `inG` (via `lie_algebra_add_mem`), and use additivity of the Fréchet derivative in its argument. For the second, use `lie_algebra_real_smul_mem` and real/complex scalar linearity of the derivative. For the third, use the smooth extension $F+cF'$ on the intersection of the two open neighbourhoods and the derivative rule for sums and constant scalar multiples. The three statements are proved in that order.
-
----
-
-## D5. `Formalism.REAL.rdBracketV_of`
-
-Given $h:\text{RdExtV}$ and a proof `_hs : RdSmoothV`, the theorem proves `Formalism.REAL.RdBracketV`. Spelled out, for every $n,\varepsilon,E,f,X,Y,g$, if
-
-- `SmoothOnGV ε f`,
-- `inG ε X`,
-- `inG ε Y`,
-- `inUJ ε g`,
-
-then
-
-$$
-\operatorname{RdV}_X(\operatorname{RdV}_Y f)(g)
--
-\operatorname{RdV}_Y(\operatorname{RdV}_X f)(g)
-=
-\operatorname{RdV}_{XY-YX}f(g).
-$$
-
-The proof does not use the supplied `_hs : RdSmoothV`.
-
-Proof outline: choose a local smooth extension $F$ of $f$ near $g$. Define
-
-$$
-G_X(y)=D_{\mathbb R}F(y)(yX),\qquad
-G_Y(y)=D_{\mathbb R}F(y)(yY).
-$$
-
-These are smooth on the same open set. Applying D1 first to $\operatorname{RdV}_Y f$ and then to $X$ expresses $\operatorname{RdV}_X(\operatorname{RdV}_Y f)(g)$ as the derivative at $g$ of $y\mapsto D_{\mathbb R}F(y)(yY)$ in direction $gX$. Similarly, $\operatorname{RdV}_Y(\operatorname{RdV}_X f)(g)$ is the derivative of $y\mapsto D_{\mathbb R}F(y)(yX)$ in direction $gY$. The product rule gives
-
-$$
-D_{\mathbb R}F(g)(gX\,Y)
-+
-D^2_{\mathbb R}F(g)(gX)(gY),
-$$
-
-and similarly with $X$ and $Y$ interchanged. Since $F$ is $C^\infty$ on an open neighbourhood of $g$, its second derivative is symmetric at $g$: the two mixed second derivatives cancel. Finally, a private computation shows that the commutator $XY-YX$ is again `inG` when $X$ and $Y$ are, and D1 gives
-
-$$
-\operatorname{RdV}_{XY-YX}f(g)
-=D_{\mathbb R}F(g)\bigl(g(XY-YX)\bigr).
-$$
-
-Expanding $g(XY-YX)=gXY-gYX$ and cancelling the symmetric second derivatives yields the desired equality.
-
----
-
-## D6. `Formalism.REAL.vector_right_derivative_neg`
-
-In the section variables $n,\varepsilon,E$, let `hl : RdLinV`, let $f:M_n\to E$, and let $B,g\in M_n$. If
-
-- `SmoothOnGV ε f`,
-- `inG ε B`,
-- `inUJ ε g`,
-
-then
-
-$$
-\operatorname{RdV}_{-B}f(g)
-=
--\operatorname{RdV}_{B}f(g).
-$$
-
-Here $f$, $B$, and $g$ are implicit arguments of the lemma; `hl`, the smoothness hypothesis, `inG ε B`, and `inUJ ε g` are explicit.
-
-Proof: use the second component of the linearity proposition `hl` with $X=B$, $Y=B$, $r=-1$, and $c=0$. Since the real number $-1$ maps to the complex scalar $-1$, and $(-1)_{\mathbb C}\cdot B=-B$, the scalar-linearity identity gives the result.
-
----
-
-## D7. `Formalism.REAL.vector_right_derivative_add`
-
-In the same section variables, let `hl : RdLinV`, $f:M_n\to E$, and $A,B,g\in M_n$. If
-
-- `SmoothOnGV ε f`,
-- `inG ε A`,
-- `inG ε B`,
-- `inUJ ε g`,
-
-then
-
-$$
-\operatorname{RdV}_{A+B}f(g)
-=
-\operatorname{RdV}_{A}f(g)+\operatorname{RdV}_{B}f(g).
-$$
-
-Again $f,A,B,g$ are implicit; `hl` and the three hypotheses are explicit.
-
-Proof: this is exactly the first component of `hl`, applied with $X=A$, $Y=B$, $r=0$, and $c=0$.
-
----
-
-## D8. `Formalism.REAL.vector_right_derivative_sub`
-
-In the same section variables, let `hl : RdLinV`, $f:M_n\to E$, and $A,B,g\in M_n$. If
-
-- `SmoothOnGV ε f`,
-- `inG ε A`,
-- `inG ε B`,
-- `inUJ ε g`,
-
-then
-
-$$
-\operatorname{RdV}_{A-B}f(g)
-=
-\operatorname{RdV}_{A}f(g)-\operatorname{RdV}_{B}f(g).
-$$
-
-Proof: first check directly from the defining equation of `inG` that $-B$ is again `inG` when $B$ is. Rewrite $A-B$ as $A+(-B)$. Apply the addition result D7 to $A$ and $-B$, apply the negation result D6 to $B$, and rearrange using the identity $u-v=u+(-v)$.
-
----
-
-## D9. `Formalism.REAL.vector_complexified_derivative_sub`
-
-In the same section variables, let `hl : RdLinV`, $f:M_n\to E$, $g\in M_n$, and $Z,W\in M_n$. If
-
-- `SmoothOnGV ε f`,
-- `inUJ ε g`,
-
-then
-
-$$
-\operatorname{EcV}_\varepsilon(Z-W,f)(g)
-=
-\operatorname{EcV}_\varepsilon(Z,f)(g)
--
-\operatorname{EcV}_\varepsilon(W,f)(g).
-$$
-
-Here $f$ and $g$ are implicit arguments; `hl`, the smoothness hypothesis, `inUJ ε g`, and the matrices $Z,W$ are explicit.
-
-Proof outline: first compute that `cpart1` and `cpart2` are additive in their matrix argument:
-
-$$
-\operatorname{cpart1}_\varepsilon(Z-W)
-=\operatorname{cpart1}_\varepsilon(Z)-\operatorname{cpart1}_\varepsilon(W),
-$$
-
-and similarly for `cpart2`. The definitions of `cpart1` and `cpart2` are linear in $Z$. Also, for every $Z$, both `cpart1 ε Z` and `cpart2 ε Z` are `inG`; this is checked by direct expansion using $J_m(\varepsilon)^2=1$ and $J_m(\varepsilon)^*=J_m(\varepsilon)$. Then the subtraction rule D8 is applied to the `cpart1` directions and to the `cpart2` directions. Finally, use $i(u-v)=iu-iv$ and rearrange.
-
----
-
-## D10. `Formalism.REAL.vector_complexified_derivative_zero`
-
-In the same section variables, for every $\varepsilon$, every $f:M_n\to E$, and every $g\in M_n$,
-
-$$
-\operatorname{EcV}_\varepsilon(0,f)(g)=0.
-$$
-
-Here $\varepsilon,f,g$ are explicit arguments; $n$ and $E$ are implicit. There are no smoothness or group-membership hypotheses.
-
-Proof: by definition,
-
-$$
-\operatorname{cpart1}_\varepsilon(0)=0,\qquad
-\operatorname{cpart2}_\varepsilon(0)=0.
-$$
-
-Therefore both right derivatives are derivatives of the constant curve $t\mapsto f(g\exp(t\cdot 0))=f(g)$, hence both vanish. Thus the complexified derivative is zero.
-
----
-
-## D11. `Formalism.REAL.vector_complexified_derivative_commutator`
-
-Let `hl : RdLinV`, `hb : RdBracketV`, and `hs : RdSmoothV`. For fixed $n,\varepsilon,E$, let $f:M_n\to E$, $Z,W,g\in M_n$. If
-
-- `SmoothOnGV ε f`,
-- `inUJ ε g`,
-
-then
-
-$$
-\operatorname{EcV}_\varepsilon\bigl(Z,\operatorname{EcV}_\varepsilon(W,f)\bigr)(g)
--
-\operatorname{EcV}_\varepsilon\bigl(W,\operatorname{EcV}_\varepsilon(Z,f)\bigr)(g)
-=
-\operatorname{EcV}_\varepsilon(ZW-WZ,f)(g).
-$$
-
-Here `hl`, `hb`, `hs`, $\varepsilon$, $f$, $Z,W,g$, the smoothness hypothesis, and `inUJ ε g` are explicit; $n$ and $E$ are implicit.
-
-Proof outline: decompose
-
-$$
-Z=A_1+iA_2,\qquad W=B_1+iB_2,
-$$
-
-where $A_1=\operatorname{cpart1}_\varepsilon(Z)$, $A_2=\operatorname{cpart2}_\varepsilon(Z)$, $B_1=\operatorname{cpart1}_\varepsilon(W)$, and $B_2=\operatorname{cpart2}_\varepsilon(W)$. All four matrices are `inG`. The complexified derivative is linear in its direction, so the left-hand side expands into four terms of the form
-
-$$
-\operatorname{RdV}_{A_i}\bigl(\operatorname{RdV}_{B_j}f\bigr)(g)
-$$
-
-with signs and powers of $i$. The bracket identity `hb` replaces each difference
-
-$$
-\operatorname{RdV}_{A_i}\bigl(\operatorname{RdV}_{B_j}f\bigr)(g)
--
-\operatorname{RdV}_{B_j}\bigl(\operatorname{RdV}_{A_i}f\bigr)(g)
-$$
-
-by
-
-$$
-\operatorname{RdV}_{A_iB_j-B_jA_i}f(g).
-$$
-
-The smoothness proposition `hs` is used to know that the inner derivatives such as $\operatorname{RdV}_{B_j}f$ are again `SmoothOnGV`, so that `hl` may be applied to split derivatives of complexified expressions. The linearity `hl` also supplies additivity and scalar linearity in the direction and in the function.
-
-A direct expansion of the commutator of $A_1+iA_2$ and $B_1+iB_2$ gives
-
-$$
-[A_1,B_1]-[A_2,B_2]
-+i\bigl([A_1,B_2]+[A_2,B_1]\bigr).
-$$
-
-The private auxiliary computations show that the `cpart1` of $ZW-WZ$ is exactly the first term and the `cpart2` of $ZW-WZ$ is exactly the second term, using the fact that all $A_i,B_j$ are `inG`. Substituting these identifications and using the subtraction and addition rules D8 and D7 for right derivatives reassembles the right-hand side as
-
-$$
-\operatorname{EcV}_\varepsilon(ZW-WZ,f)(g).
-$$
-
----
-
-## D12. `Formalism.REAL.eabGlV_of`
-
-Given `hl : RdLinV`, `hb : RdBracketV`, and `hs : RdSmoothV`, the theorem proves `Formalism.REAL.EabGlV`. Spelled out, for every $n,\varepsilon,E$, every $f:M_n\to E$, every $a,b,c,d:\mathrm{Fin}\,n$, and every $g\in M_n$, if
-
-- `SmoothOnGV ε f`,
-- `inUJ ε g`,
-
-then
-
-$$
-\operatorname{EabV}_\varepsilon(a,b,\operatorname{EabV}_\varepsilon(c,d,f))(g)
--
-\operatorname{EabV}_\varepsilon(c,d,\operatorname{EabV}_\varepsilon(a,b,f))(g)
-$$
-
-equals
-
-$$
-\begin{cases}
-\operatorname{EabV}_\varepsilon(a,d,f)(g),& b=c,\\
-0,& b\neq c,
-\end{cases}
--
-\begin{cases}
-\operatorname{EabV}_\varepsilon(c,b,f)(g),& d=a,\\
-0,& d\neq a.
-\end{cases}
-$$
-
-The zeroes are the zero vector of $E$.
-
-Proof outline: unfold `EabV` to write everything in terms of `EcV` in the elementary matrix directions
-
-$$
-Z=\text{the matrix with }1\text{ at }(a,b)\text{ and }0\text{ elsewhere},
-$$
-
-$$
-W=\text{the matrix with }1\text{ at }(c,d)\text{ and }0\text{ elsewhere}.
-$$
-
-Apply the commutator identity D11 to $Z$ and $W$. Then apply the subtraction identity D9 to split
-
-$$
-\operatorname{EcV}_\varepsilon(ZW-WZ,f)(g)
-$$
-
-into $\operatorname{EcV}_\varepsilon(ZW,f)(g)-\operatorname{EcV}_\varepsilon(WZ,f)(g)$. The products of elementary matrices are computed as
-
-$$
-ZW=
-\begin{cases}
-\text{the matrix with }1\text{ at }(a,d)\text{ and }0\text{ elsewhere},& b=c,\\
-0,& b\neq c,
-\end{cases}
-$$
-
-and
-
-$$
-WZ=
-\begin{cases}
-\text{the matrix with }1\text{ at }(c,b)\text{ and }0\text{ elsewhere},& d=a,\\
-0,& d\neq a.
-\end{cases}
-$$
-
-Finally, split into the cases $b=c$ and $d=a$. In the zero cases, use D10 to see that the corresponding complexified derivative is zero.
-
----
-
-## D13. `Formalism.REAL.rdVPair_of`
-
-Given $h:\text{RdExtV}$, the theorem proves `Formalism.REAL.RdVPair`. Spelled out, for every $n,\varepsilon$, every types $E,E'$ in `Type` with `NormedAddCommGroup` and `NormedSpace ℂ`, every continuous complex-linear map
-
-$$
-\phi:E\to_{\mathbb C}E',
-$$
-
-every $f:M_n\to E$, and every $X,g\in M_n$, if
-
-- `SmoothOnGV ε f`,
-- `inG ε X`,
-- `inUJ ε g`,
-
-then the following conjunction holds:
-
-1. `SmoothOnGV ε (x ↦ φ(f(x)))`.
-2. 
-
-$$
-\phi\bigl(\operatorname{RdV}_X f(g)\bigr)
-=
-\operatorname{RdV}_X\bigl(x\mapsto \phi(f(x))\bigr)(g).
-$$
-
-Proof outline: for smoothness, take a local smooth extension $F$ of $f$ near any point of the indefinite unitary set. Restrict the continuous complex-linear map $\phi$ to a real-linear continuous map. The composition $\phi\circ F$ is $C^\infty$ on the same open set, and on the intersection with the indefinite unitary set it agrees with $x\mapsto \phi(f(x))$. Hence the first assertion.
-
-For the derivative identity, choose a local smooth extension $F$ of $f$ near $g$. Apply the extension theorem D1 twice: once to $f$ with extension $F$, and once to $\phi\circ f$ with extension $\phi\circ F$. This expresses both right derivatives as Fréchet derivatives applied to $gX$. The derivative of $\phi\circ F$ at $g$ is the real-linear composition of the derivative of $\phi$ (which is $\phi$ itself, restricted to real scalars) with the real Fréchet derivative of $F$ at $g$. Applying this derivative to $gX$ gives exactly $\phi$ applied to the derivative of $F$ at $g$ in direction $gX$, proving the desired equality.
+# Mathematical Exposition
+
+The central results of this module are the commutator formula for the complexified right derivative on the indefinite unitary group,
+\[
+D^c_Z(D^c_W f)(g)-D^c_W(D^c_Z f)(g)=D^c_{ZW-WZ}f(g),
+\]
+and its matrix-unit form, which gives the usual \(\mathfrak{gl}_n\)-commutation relations among the elementary complexified derivatives. The main idea is to reduce right derivatives along the indefinite unitary group to ordinary real Fréchet derivatives of local smooth extensions; then real linearity, smoothness closure, and symmetry of second Fréchet derivatives yield the bracket formula. The module also establishes the extension formula, left invariance, real linearity, smoothness closure, compatibility with continuous complex-linear maps, and the matrix-unit commutation relations.
+
+## Notation and basic objects
+
+Fix \(n\in\mathbb N\) and a sign pattern \(\varepsilon:\{1,\dots,n\}\to\{1,-1\}\). Let
+\[
+J_\varepsilon=\operatorname{diag}(\varepsilon(1),\dots,\varepsilon(n))
+\]
+be the corresponding diagonal sign matrix, and let \(M_n=M_n(\mathbb C)\) be the algebra of \(n\times n\) complex matrices. For \(X\in M_n\), write \(X^*\) for its conjugate transpose.
+
+Define the real Lie algebra
+\[
+\mathfrak g_\varepsilon=\{X\in M_n:X^*J_\varepsilon+J_\varepsilon X=0\}
+\]
+and the indefinite unitary group
+\[
+\mathcal U_\varepsilon=\{g\in M_n:g^*J_\varepsilon g=J_\varepsilon\}.
+\]
+One checks directly that \(\mathfrak g_\varepsilon\) is closed under addition, real scalar multiplication, and the commutator \(X Y-Y X\). Also \(J_\varepsilon^2=1\).
+
+Let \(E\) be a complex normed vector space. All derivatives below are real derivatives. For a function \(f:M_n\to E\), a matrix \(X\in M_n\), and \(g\in M_n\), define the right derivative
+\[
+D_X f(g)=\left.\frac{d}{dt}\right|_{t=0} f\bigl(g\exp(tX)\bigr),
+\]
+where \(\exp\) is the matrix exponential and \(t\in\mathbb R\). We write \(D_X f\) for the function \(g\mapsto D_X f(g)\).
+
+A function \(f:M_n\to E\) is smooth on \(\mathcal U_\varepsilon\) if for every \(g_0\in\mathcal U_\varepsilon\) there are an open set \(U\subseteq M_n\) containing \(g_0\) and a real \(C^\infty\) map \(F:U\to E\) such that \(f=F\) on \(U\cap\mathcal U_\varepsilon\).
+
+Define the two real-linear projections
+\[
+P_{1,\varepsilon}(Z)=\frac12\bigl(Z-J_\varepsilon Z^*J_\varepsilon\bigr),\qquad
+P_{2,\varepsilon}(Z)=\frac1{2i}\bigl(Z+J_\varepsilon Z^*J_\varepsilon\bigr).
+\]
+Then \(P_{1,\varepsilon}(Z),P_{2,\varepsilon}(Z)\in\mathfrak g_\varepsilon\) and
+\[
+Z=P_{1,\varepsilon}(Z)+iP_{2,\varepsilon}(Z).
+\]
+For \(Z\in M_n\), define the complexified right derivative
+\[
+D^c_Z f(g)=D_{P_{1,\varepsilon}(Z)}f(g)+iD_{P_{2,\varepsilon}(Z)}f(g).
+\]
+For indices \(a,b\), let \(\operatorname{sm}_{ab}\) be the matrix unit with entry \(1\) in position \((a,b)\) and all other entries \(0\), and set
+\[
+\mathcal E_{ab}f(g)=D^c_{\operatorname{sm}_{ab}}f(g).
+\]
+Write \(\delta_{bc}\) for the Kronecker delta.
+
+We shall use the following properties.
+
+- Extension property \(\operatorname{Ext}\): whenever \(U\subseteq M_n\) is open, \(g\in U\cap\mathcal U_\varepsilon\), \(F:U\to E\) is real \(C^\infty\), \(f=F\) on \(U\cap\mathcal U_\varepsilon\), and \(X\in\mathfrak g_\varepsilon\), then
+  \[
+  D_X f(g)=dF_g(gX).
+  \]
+- Left invariance \(\operatorname{Left}\): for all \(h\in M_n\),
+  \[
+  D_X(f\circ L_h)(g)=D_X f(hg),
+  \]
+  where \(L_h(x)=hx\).
+- Smoothness closure \(\operatorname{SmCl}\): if \(f\) is smooth on \(\mathcal U_\varepsilon\) and \(X\in\mathfrak g_\varepsilon\), then \(D_X f\) is smooth on \(\mathcal U_\varepsilon\).
+- Real linearity \(\operatorname{Lin}\): for smooth \(f,f'\), \(X,Y\in\mathfrak g_\varepsilon\), \(g\in\mathcal U_\varepsilon\), \(r\in\mathbb R\), and \(c\in\mathbb C\),
+  \[
+  D_{X+Y}f(g)=D_X f(g)+D_Y f(g),
+  \]
+  \[
+  D_{rX}f(g)=rD_X f(g),
+  \]
+  \[
+  D_X(f+c f')(g)=D_X f(g)+cD_X f'(g).
+  \]
+- Bracket property \(\operatorname{Br}\): for smooth \(f\), \(X,Y\in\mathfrak g_\varepsilon\), and \(g\in\mathcal U_\varepsilon\),
+  \[
+  D_X(D_Y f)(g)-D_Y(D_X f)(g)=D_{XY-YX}f(g).
+  \]
+- Matrix-unit commutation \(\operatorname{MatComm}\): for smooth \(f\), \(g\in\mathcal U_\varepsilon\), and indices \(a,b,c,d\),
+  \[
+  \mathcal E_{ab}(\mathcal E_{cd}f)(g)-\mathcal E_{cd}(\mathcal E_{ab}f)(g)
+  =\delta_{bc}\mathcal E_{ad}f(g)-\delta_{da}\mathcal E_{cb}f(g).
+  \]
+- Pair compatibility \(\operatorname{Pair}\): for complex normed spaces \(E,E'\), a continuous complex-linear map \(\varphi:E\to E'\), smooth \(f\), \(X\in\mathfrak g_\varepsilon\), and \(g\in\mathcal U_\varepsilon\), the function \(\varphi\circ f\) is smooth on \(\mathcal U_\varepsilon\) and
+  \[
+  \varphi\bigl(D_X f(g)\bigr)=D_X(\varphi\circ f)(g).
+  \]
+
+## Main results
+
+<!-- lean: Formalism.REAL.vector_right_derivative_extends -->
+**Theorem 1 (Extension formula for right derivatives).** The extension property \(\operatorname{Ext}\) holds. That is, if \(U\subseteq M_n\) is open, \(g\in U\cap\mathcal U_\varepsilon\), \(F:U\to E\) is real \(C^\infty\), \(f=F\) on \(U\cap\mathcal U_\varepsilon\), and \(X\in\mathfrak g_\varepsilon\), then
+\[
+D_X f(g)=dF_g(gX).
+\]
+
+**Proof.** Since \(g\in\mathcal U_\varepsilon\) and \(X\in\mathfrak g_\varepsilon\), the curve \(t\mapsto g\exp(tX)\) lies in \(\mathcal U_\varepsilon\) for all real \(t\). Near \(t=0\) it also lies in \(U\), because \(g\in U\) and \(U\) is open. On that neighborhood, \(f\) and \(F\) agree on \(\mathcal U_\varepsilon\), so the derivative of \(f(g\exp(tX))\) at \(0\) equals that of \(F(g\exp(tX))\). The derivative of \(t\mapsto g\exp(tX)\) at \(0\) is \(gX\), so the chain rule gives \(dF_g(gX)\). Hence \(D_X f(g)=dF_g(gX)\). \(\square\)
+
+<!-- lean: Formalism.REAL.vector_right_derivative_left_invariant -->
+**Theorem 2 (Left invariance of right derivatives).** The left invariance property \(\operatorname{Left}\) holds. For every \(h\in M_n\),
+\[
+D_X(f\circ L_h)(g)=D_X f(hg),
+\]
+where \(L_h(x)=hx\).
+
+**Proof.** Both sides are the derivative at \(0\) of
+\[
+f\bigl(h\,g\exp(tX)\bigr),
+\]
+using associativity of matrix multiplication. \(\square\)
+
+<!-- lean: Formalism.REAL.rdSmoothV_of -->
+**Theorem 3 (Smoothness of right derivatives).** If the extension property \(\operatorname{Ext}\) holds, then the smoothness closure property \(\operatorname{SmCl}\) holds: for every smooth \(f\) on \(\mathcal U_\varepsilon\) and every \(X\in\mathfrak g_\varepsilon\), the function \(D_X f\) is smooth on \(\mathcal U_\varepsilon\).
+
+**Proof.** Fix \(g_0\in\mathcal U_\varepsilon\). Choose an open set \(U\) containing \(g_0\) and a real \(C^\infty\) map \(F:U\to E\) extending \(f\) on \(U\cap\mathcal U_\varepsilon\). Define
+\[
+G(y)=dF_y(yX).
+\]
+Since \(F\) is real \(C^\infty\), the map \(y\mapsto dF_y\) is real \(C^\infty\), and \(y\mapsto yX\) is real linear and smooth; hence \(G\) is real \(C^\infty\) on \(U\). For \(y\in U\cap\mathcal U_\varepsilon\), the extension property gives
+\[
+D_X f(y)=dF_y(yX)=G(y).
+\]
+Thus \(D_X f\) agrees with the smooth extension \(G\) near \(g_0\). Since \(g_0\) was arbitrary, \(D_X f\) is smooth on \(\mathcal U_\varepsilon\). \(\square\)
+
+<!-- lean: Formalism.REAL.rdLinV_of -->
+**Theorem 4 (Real linearity of right derivatives).** If the extension property \(\operatorname{Ext}\) holds, then the real linearity property \(\operatorname{Lin}\) holds. Explicitly, for smooth \(f,f'\), \(X,Y\in\mathfrak g_\varepsilon\), \(g\in\mathcal U_\varepsilon\), \(r\in\mathbb R\), and \(c\in\mathbb C\),
+\[
+D_{X+Y}f(g)=D_X f(g)+D_Y f(g),
+\]
+\[
+D_{rX}f(g)=rD_X f(g),
+\]
+\[
+D_X(f+c f')(g)=D_X f(g)+cD_X f'(g).
+\]
+
+**Proof.** Choose a local real \(C^\infty\) extension \(F\) of \(f\) around \(g\), and a local real \(C^\infty\) extension \(F'\) of \(f'\) around \(g\).
+
+For the first law, \(X+Y\in\mathfrak g_\varepsilon\), and the extension formula gives
+\[
+D_{X+Y}f(g)=dF_g(g(X+Y))=dF_g(gX)+dF_g(gY)=D_X f(g)+D_Y f(g).
+\]
+For the second law, \(rX\in\mathfrak g_\varepsilon\) for real \(r\), and
+\[
+D_{rX}f(g)=dF_g(g(rX))=r\,dF_g(gX)=rD_X f(g).
+\]
+For the third law, the function \(F+cF'\) is a real \(C^\infty\) extension of \(f+c f'\) near \(g\). Hence
+\[
+D_X(f+c f')(g)=d(F+cF')_g(gX)
+=dF_g(gX)+c\,dF'_g(gX)
+=D_X f(g)+cD_X f'(g).
+\]
+All three identities use the extension formula and the corresponding linearity of the Fréchet derivative. \(\square\)
+
+<!-- lean: Formalism.REAL.rdBracketV_of -->
+**Theorem 5 (Bracket property of right derivatives).** If the extension property \(\operatorname{Ext}\) and the smoothness closure property \(\operatorname{SmCl}\) hold, then the bracket property \(\operatorname{Br}\) holds. Thus for smooth \(f\), \(X,Y\in\mathfrak g_\varepsilon\), and \(g\in\mathcal U_\varepsilon\),
+\[
+D_X(D_Y f)(g)-D_Y(D_X f)(g)=D_{XY-YX}f(g).
+\]
+
+**Proof.** Choose a local real \(C^\infty\) extension \(F\) of \(f\) around \(g\). By smoothness closure, \(D_Y f\) and \(D_X f\) are smooth, and by the extension formula they are represented near \(g\) by
+\[
+G_Y(y)=dF_y(yY),\qquad G_X(y)=dF_y(yX).
+\]
+Applying the extension formula to \(D_Y f\) in the direction \(X\), and to \(D_X f\) in the direction \(Y\), gives
+\[
+D_X(D_Y f)(g)=dF_g(gXY)+d^2F_g(gX,gY),
+\]
+\[
+D_Y(D_X f)(g)=dF_g(gYX)+d^2F_g(gY,gX).
+\]
+Because \(F\) is real \(C^\infty\), its second Fréchet derivative at \(g\) is symmetric, so the two second-derivative terms agree. Therefore
+\[
+D_X(D_Y f)(g)-D_Y(D_X f)(g)
+=dF_g(gXY-gYX)
+=dF_g(g(XY-YX)).
+\]
+Since \(X,Y\in\mathfrak g_\varepsilon\), the commutator \(XY-YX\) lies in \(\mathfrak g_\varepsilon\). The extension formula applied in the direction \(XY-YX\) gives
+\[
+dF_g(g(XY-YX))=D_{XY-YX}f(g).
+\]
+This proves the bracket formula. \(\square\)
+
+<!-- lean: Formalism.REAL.vector_right_derivative_neg -->
+**Theorem 6 (Negation in the direction).** Assume the real linearity property \(\operatorname{Lin}\). Let \(f\) be smooth on \(\mathcal U_\varepsilon\), let \(B\in\mathfrak g_\varepsilon\), and let \(g\in\mathcal U_\varepsilon\). Then
+\[
+D_{-B}f(g)=-D_B f(g).
+\]
+
+**Proof.** Apply the real scalar law in \(\operatorname{Lin}\) with \(X=B\) and \(r=-1\). \(\square\)
+
+<!-- lean: Formalism.REAL.vector_right_derivative_add -->
+**Theorem 7 (Additivity in the direction).** Assume the real linearity property \(\operatorname{Lin}\). Let \(f\) be smooth on \(\mathcal U_\varepsilon\), let \(A,B\in\mathfrak g_\varepsilon\), and let \(g\in\mathcal U_\varepsilon\). Then
+\[
+D_{A+B}f(g)=D_A f(g)+D_B f(g).
+\]
+
+**Proof.** This is the addition law in \(\operatorname{Lin}\) applied to \(X=A\) and \(Y=B\). \(\square\)
+
+<!-- lean: Formalism.REAL.vector_right_derivative_sub -->
+**Theorem 8 (Subtraction in the direction).** Assume the real linearity property \(\operatorname{Lin}\). Let \(f\) be smooth on \(\mathcal U_\varepsilon\), let \(A,B\in\mathfrak g_\varepsilon\), and let \(g\in\mathcal U_\varepsilon\). Then
+\[
+D_{A-B}f(g)=D_A f(g)-D_B f(g).
+\]
+
+**Proof.** Since \(B\in\mathfrak g_\varepsilon\), also \(-B\in\mathfrak g_\varepsilon\). By Theorem 7 and Theorem 6,
+\[
+D_{A-B}f(g)=D_{A+(-B)}f(g)=D_A f(g)+D_{-B}f(g)=D_A f(g)-D_B f(g).
+\]
+\(\square\)
+
+<!-- lean: Formalism.REAL.vector_complexified_derivative_sub -->
+**Theorem 9 (Subtraction for complexified derivatives).** Assume the real linearity property \(\operatorname{Lin}\). Let \(f\) be smooth on \(\mathcal U_\varepsilon\), let \(g\in\mathcal U_\varepsilon\), and let \(Z,W\in M_n\). Then
+\[
+D^c_{Z-W}f(g)=D^c_Z f(g)-D^c_W f(g).
+\]
+
+**Proof.** The projections satisfy
+\[
+P_{1,\varepsilon}(Z-W)=P_{1,\varepsilon}(Z)-P_{1,\varepsilon}(W),
+\]
+\[
+P_{2,\varepsilon}(Z-W)=P_{2,\varepsilon}(Z)-P_{2,\varepsilon}(W).
+\]
+All four projected matrices lie in \(\mathfrak g_\varepsilon\). By the definition of \(D^c\) and Theorem 8,
+\[
+\begin{aligned}
+D^c_{Z-W}f(g)
+&=D_{P_{1,\varepsilon}(Z)-P_{1,\varepsilon}(W)}f(g)
++iD_{P_{2,\varepsilon}(Z)-P_{2,\varepsilon}(W)}f(g)\\
+&=\bigl(D_{P_{1,\varepsilon}(Z)}f(g)-D_{P_{1,\varepsilon}(W)}f(g)\bigr)
++i\bigl(D_{P_{2,\varepsilon}(Z)}f(g)-D_{P_{2,\varepsilon}(W)}f(g)\bigr)\\
+&=D^c_Z f(g)-D^c_W f(g).
+\end{aligned}
+\]
+\(\square\)
+
+<!-- lean: Formalism.REAL.vector_complexified_derivative_zero -->
+**Theorem 10 (Vanishing of the complexified derivative in the zero direction).** For every \(f:M_n\to E\) and \(g\in M_n\),
+\[
+D^c_0 f(g)=0.
+\]
+
+**Proof.** Both projections of \(0\) vanish, so \(P_{1,\varepsilon}(0)=P_{2,\varepsilon}(0)=0\). Also \(D_0 f(g)\) is the derivative at \(0\) of the constant curve \(t\mapsto f(g)\), hence is \(0\). Therefore \(D^c_0 f(g)=0\). \(\square\)
+
+<!-- lean: Formalism.REAL.vector_complexified_derivative_commutator -->
+**Theorem 11 (Commutator formula for complexified derivatives).** Assume the real linearity property \(\operatorname{Lin}\), the bracket property \(\operatorname{Br}\), and the smoothness closure property \(\operatorname{SmCl}\). Let \(f\) be smooth on \(\mathcal U_\varepsilon\), let \(g\in\mathcal U_\varepsilon\), and let \(Z,W\in M_n\). Then
+\[
+D^c_Z(D^c_W f)(g)-D^c_W(D^c_Z f)(g)=D^c_{ZW-WZ}f(g).
+\]
+
+**Proof.** Write
+\[
+A=P_{1,\varepsilon}(Z),\quad B=P_{2,\varepsilon}(Z),\quad
+C=P_{1,\varepsilon}(W),\quad H=P_{2,\varepsilon}(W).
+\]
+Then \(A,B,C,H\in\mathfrak g_\varepsilon\), \(Z=A+iB\), and \(W=C+iH\). Viewing each \(D_X\) as the operator \(f\mapsto D_X f\), the linearity property in the function variable shows that each \(D_X\) is complex-linear. Hence
+\[
+D^c_Z=D_A+iD_B,\qquad D^c_W=D_C+iD_H.
+\]
+Expanding the commutator gives
+\[
+\begin{aligned}
+[D^c_Z,D^c_W]
+&=(D_A+iD_B)(D_C+iD_H)-(D_C+iD_H)(D_A+iD_B)\\
+&=(D_A D_C-D_C D_A)-(D_B D_H-D_H D_B)\\
+&\quad+i\bigl((D_A D_H-D_H D_A)+(D_B D_C-D_C D_B)\bigr).
+\end{aligned}
+\]
+Here products of operators are composed with the right factor applied first. The bracket property gives
+\[
+D_A D_C-D_C D_A=D_{AC-CA},\quad
+D_B D_H-D_H D_B=D_{BH-HB},
+\]
+\[
+D_A D_H-D_H D_A=D_{AH-HA},\quad
+D_B D_C-D_C D_B=D_{BC-CB}.
+\]
+Therefore
+\[
+[D^c_Z,D^c_W]f
+=D_{AC-CA-(BH-HB)}f+iD_{AH-HA+BC-CB}f.
+\]
+On the other hand,
+\[
+ZW-WZ=(AC-CA-(BH-HB))+i(AH-HA+BC-CB).
+\]
+The two matrices in the real and imaginary parts belong to \(\mathfrak g_\varepsilon\), so the projections of \(ZW-WZ\) recover them. Thus the last display is exactly \(D^c_{ZW-WZ}f(g)\). \(\square\)
+
+<!-- lean: Formalism.REAL.eabGlV_of -->
+**Theorem 12 (Matrix-unit commutation relations).** Assume the real linearity property \(\operatorname{Lin}\), the bracket property \(\operatorname{Br}\), and the smoothness closure property \(\operatorname{SmCl}\). Then the matrix-unit commutation property \(\operatorname{MatComm}\) holds: for smooth \(f\), \(g\in\mathcal U_\varepsilon\), and indices \(a,b,c,d\),
+\[
+\mathcal E_{ab}(\mathcal E_{cd}f)(g)-\mathcal E_{cd}(\mathcal E_{ab}f)(g)
+=\delta_{bc}\mathcal E_{ad}f(g)-\delta_{da}\mathcal E_{cb}f(g).
+\]
+
+**Proof.** By Theorem 11 applied to \(Z=\operatorname{sm}_{ab}\) and \(W=\operatorname{sm}_{cd}\),
+\[
+\mathcal E_{ab}(\mathcal E_{cd}f)(g)-\mathcal E_{cd}(\mathcal E_{ab}f)(g)
+=D^c_{\operatorname{sm}_{ab}\operatorname{sm}_{cd}-\operatorname{sm}_{cd}\operatorname{sm}_{ab}}f(g).
+\]
+The matrix units satisfy
+\[
+\operatorname{sm}_{ab}\operatorname{sm}_{cd}=\delta_{bc}\operatorname{sm}_{ad},
+\qquad
+\operatorname{sm}_{cd}\operatorname{sm}_{ab}=\delta_{da}\operatorname{sm}_{cb}.
+\]
+Hence the direction is
+\[
+\delta_{bc}\operatorname{sm}_{ad}-\delta_{da}\operatorname{sm}_{cb}.
+\]
+Using Theorem 9 for subtraction and Theorem 10 for the zero direction, this gives
+\[
+\delta_{bc}D^c_{\operatorname{sm}_{ad}}f(g)-\delta_{da}D^c_{\operatorname{sm}_{cb}}f(g)
+=\delta_{bc}\mathcal E_{ad}f(g)-\delta_{da}\mathcal E_{cb}f(g).
+\]
+\(\square\)
+
+<!-- lean: Formalism.REAL.rdVPair_of -->
+**Theorem 13 (Compatibility with continuous complex-linear maps).** If the extension property \(\operatorname{Ext}\) holds, then the pair compatibility property \(\operatorname{Pair}\) holds. Thus for complex normed spaces \(E,E'\), a continuous complex-linear map \(\varphi:E\to E'\), smooth \(f\), \(X\in\mathfrak g_\varepsilon\), and \(g\in\mathcal U_\varepsilon\), the function \(\varphi\circ f\) is smooth on \(\mathcal U_\varepsilon\) and
+\[
+\varphi\bigl(D_X f(g)\bigr)=D_X(\varphi\circ f)(g).
+\]
+
+**Proof.** Let \(g_0\in\mathcal U_\varepsilon\), and choose a local real \(C^\infty\) extension \(F\) of \(f\) on an open set \(U\) containing \(g_0\). Since \(\varphi\) is continuous and complex-linear, it is real-linear and real \(C^\infty\); hence \(\varphi\circ F\) is a real \(C^\infty\) extension of \(\varphi\circ f\) on \(U\). Therefore \(\varphi\circ f\) is smooth on \(\mathcal U_\varepsilon\).
+
+Now fix \(g\in\mathcal U_\varepsilon\) and \(X\in\mathfrak g_\varepsilon\). Applying the extension formula to \(f\) gives
+\[
+D_X f(g)=dF_g(gX).
+\]
+Applying it to \(\varphi\circ f\) with the extension \(\varphi\circ F\) gives
+\[
+D_X(\varphi\circ f)(g)=d(\varphi\circ F)_g(gX).
+\]
+By the chain rule for the continuous linear map \(\varphi\),
+\[
+d(\varphi\circ F)_g(gX)=\varphi\bigl(dF_g(gX)\bigr)=\varphi\bigl(D_X f(g)\bigr).
+\]
+This is the required identity. \(\square\)

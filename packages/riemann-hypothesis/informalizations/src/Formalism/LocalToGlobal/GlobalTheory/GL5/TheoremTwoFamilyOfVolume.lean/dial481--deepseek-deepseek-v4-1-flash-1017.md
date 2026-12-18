@@ -1,90 +1,122 @@
 ---
 module: "src/Formalism/LocalToGlobal/GlobalTheory/GL5/TheoremTwoFamilyOfVolume.lean"
-declarations: ["Formalism.L2.GlobalTheoryTheory.GenusMassVolumes.theorem_two_of_volume_ratio", "Formalism.L2.GlobalTheoryTheory.GenusMassVolumes.landherrSmall_of_hasse"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "7855f9540f6dd742aa026004171ed458396ffadd6ce0ced7b1fb2ecc1b080644", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 3, "undecided": 0, "verified": 2, "wrong": 1}
 ---
 
-# Setting
+# Mathematical Exposition
 
-This module is a `noncomputable section` in the namespace `Formalism.L2.GlobalTheoryTheory.GenusMassVolumes`. It opens `Formalism.BasicNotions` and `Formalism.MainNotions.StandardLattice`. Thus names such as `VolTie`, `Conclusion2`, `VolumeMass`, `LandherrSmall`, `OrthoFam`, `DefiniteVolumeEqMass`, and `FamilyMassVolumeBounds` refer to declarations in those opened namespaces, while `VolRatioTrue`, `VolRatioTrueF`, `TiedRealF`, `LandherrHasse`, and the three theorem names below belong to the module namespace. There are no module-level ambient variables or notation.
+The module proves three implications in the global genus-mass and volume comparison. The central result is a volume-ratio theorem: a volume-ratio hypothesis together with a volume-normalization tie implies the sharp genus-two conclusion for an arithmetic datum. A second result extracts a small-rank orthonormal-family statement from a Hasse-type orthonormal-basis hypothesis. The third result applies the volume-ratio theorem memberwise to a real-parameter family, assuming real ties and definite volume-mass equalities, and concludes volume-mass bounds for every member of the family.
 
-The structure `Formalism.BasicNotions.D7` lives in `Type 1`; the structure `Formalism.MainNotions.FamP eps` also lives in `Type 1`; and `Formalism.BasicNotions.HSpace E` lives in `Type 1`. For a term $D$ of type `D7`, the star-ring instance on $D.host.E$ used in `VolRatioTrue`, `VolTie`, `Conclusion2`, `LandherrHasse`, `LandherrSmall`, and `DefiniteVolumeEqMass` is `D.host.cmStar`. The module declares only theorems, not definitions, structures, classes, or instances.
+An arithmetic datum $D$ is one of the structured data used in the global genus-mass comparison. It carries a rank datum with order parameter $n_D$ and degree parameter $f_D=2n_D$, a host CM number field $E_D$ with maximal real subfield $F_D$ and conjugation $\sigma_D$, a CM type of complex embeddings $\rho:E_D\to\mathbb C$, a positive volume function $\operatorname{vol}_D$ on Hermitian spaces over $E_D$, fixed Haar measures $\operatorname{cd}_D(P,Q)$ on the indefinite unitary groups $U_{P,Q}=\{g\in \mathrm{GL}_{P+Q}(\mathbb C):g^*J_{P,Q}g=J_{P,Q}\}$ where $J_{P,Q}=\operatorname{diag}(1_P,-1_Q)$, and the remaining adelic, lattice, place, and parameter data required by the setup.
 
-## D1. `Formalism.L2.GlobalTheoryTheory.GenusMassVolumes.theorem_two_of_volume_ratio`
+A Hermitian space $W$ over $E_D$ consists of a finite-dimensional $E_D$-vector space $V_W$, a nondegenerate Hermitian form $h_W:V_W\times V_W\to E_D$, a basis, a standard lattice $L_{0,W}$, a rank $r_W$, and a signature map $\operatorname{sig}_W:\operatorname{Hom}(E_D,\mathbb C)\to\mathbb N^2$. We say that $W$ is signature-valid if, for every embedding $\tau:E_D\to\mathbb C$, the Hermitian form $\tau h_W$ has signature $\operatorname{sig}_W(\tau)$. An isometric embedding $\iota:W'\to W$ means a linear map such that $h_W(\iota u,\iota v)=h_{W'}(u,v)$ for all $u,v\in V_{W'}$.
 
-Let $D$ be a term of type `Formalism.BasicNotions.D7`. Let $h_V$ be a proof of `VolRatioTrue D`, and let $h_T$ be a proof of `VolTie D`. The theorem concludes `Conclusion2 D`.
+For a number field $K$, let $\mathcal O_K$ be its ring of integers. The standard Hermitian form on $K^M$ is $\langle x,y\rangle=\sum_{j=1}^M \overline{x_j}y_j$, and the standard lattice is $\mathcal O_K^M$. The standard mass $\operatorname{massI}_D(M)$ is the Hermitian-lattice mass of this standard pair over $E_D$: if $S$ is a set of isomorphism class representatives of lattices in its genus, then $\operatorname{massI}_D(M)=\sum_{L\in S}1/|\operatorname{Aut}(L)|$, and it is $0$ if no such representatives exist.
 
-For clarity, with the star-ring instance on $D.host.E$:
+Let $f(K)$ be the number of infinite places of $K$, and put
+\[
+v_{\mathrm{inv}}(K)=\frac{|\Delta_K|^{1/(2f(K))}}{2},
+\]
+where $\Delta_K$ is the discriminant. For a nonzero prime ideal $P$ of $\mathcal O_K$, with absolute norm $N(P)$, define
+\[
+\epsilon_K(M,P)=
+\begin{cases}
+\left(1-(-1)^M N(P)^{-M/2}\right)^{-1}, & P=\overline P,\\[2mm]
+\left(1-N(P)^{-M}\right)^{-1/2}, & P\ne \overline P.
+\end{cases}
+\]
+Then
+\[
+L(K,M)=\prod_{P}\epsilon_K(M,P),
+\qquad
+\mathcal R(K,M)=
+\frac{\left((M-1)!\left(v_{\mathrm{inv}}(K)/\pi\right)^M\right)^{f(K)}}
+{\sqrt{\left(2v_{\mathrm{inv}}(K)\right)^{f(K)}}}\,L(K,M).
+\]
+The number $\mathcal R(K,M)$ is the right-hand mass ratio used in the volume conclusions.
 
-- `VolRatioTrue D` says that for every `HSpace D.host.E` object $W$, every $P,Q:\mathbb N$, if $W.SigOK$, if every complex embedding $\tau$ satisfies $W.sig(\tau)=(P,Q)$, if $3\le W.rank$, and if for a Boolean value $s$ one has $1\le P$ when $s$ is true and $1\le Q$ when $s$ is false, then there exist $x\in W.V$ with $W.hT(x,x)=1$ when $s$ is true and $W.hT(x,x)=-1$ when $s$ is false, together with a subspace $W'$ and a $D.host.E$-linear map $\iota:W'.V\to W.V$ such that $\iota$ is an isometric embedding of $W'$ into $W$, the range of $\iota$ is the kernel of the linear functional $y\mapsto W.hT(x,y)$, $W'$ is `SigOK`, the signature of $W'$ is $(P-1,Q)$ when $s$ is true and $(P,Q-1)$ when $s$ is false, and for all measures and fundamental domains as in `IsVolMeas` for $W$ and $W'$, the quotient of the two measure volumes equals `massRatioRightSide D.host.E W.rank`.
+For a Hermitian space $W$ over $E_D$ with Gram matrix $J_W$ in its basis, let $H(D,W)$ be the adelic unitary group of $J_W$, consisting of invertible $r_W\times r_W$ matrices $h$ over $\mathbb A_{F_D}\otimes_{F_D}E_D$ preserving $J_W$ under the involution $\operatorname{id}\otimes\sigma_D$. Write $h_{\mathrm{fin}}$ for the finite-adelic projection of $h$ in $M_{r_W}(\mathbb A_{F_D,\mathrm{fin}}\otimes_{F_D}E_D)$, and for any ring homomorphism $\theta_\rho:\mathbb A_{F_D,\infty}\otimes_{F_D}E_D\to\mathbb C$, write $h_{\infty,\rho}$ for the complex matrix obtained by applying $\theta_\rho$ entrywise to the archimedean projection of $h$. Let $\widehat{\mathcal O}_{F_D}\subset \mathbb A_{F_D,\mathrm{fin}}$ be the subring of everywhere-integral finite adeles, let $L_{0,W}^{\mathrm{coord}}\subset E_D^{r_W}$ be the coordinate vectors of elements of $L_{0,W}$ in the basis of $W$, and let $\widehat L_{0,W}\subset (\mathbb A_{F_D,\mathrm{fin}}\otimes_{F_D}E_D)^{r_W}$ be the additive subgroup generated by tensors $a\otimes x$ with $a\in\widehat{\mathcal O}_{F_D}$ and $x\in L_{0,W}^{\mathrm{coord}}$. The lattice-stabilizer condition on $h\in H(D,W)$ is that $h_{\mathrm{fin}}y\in \widehat L_{0,W}$ if and only if $y\in\widehat L_{0,W}$ for all $y\in (\mathbb A_{F_D,\mathrm{fin}}\otimes_{F_D}E_D)^{r_W}$.
 
-- `VolTie D` says that for every $W$, $P,Q$ with $W.SigOK$ and $W.sig(\tau)=(P,Q)$ for all $\tau$, there exists a measure $\mu$ on the associated adelic space satisfying `IsVolMeas D W P Q`; and for every such $\mu$ there exists a fundamental domain $\mathcal F$ for the corresponding subgroup such that $\mu(\mathcal F)=\operatorname{ENNReal.ofReal}(D.vol W)$.
+A standard volume measure on $W$ of signature $(P,Q)$ is a Haar measure $\mu$ on $H(D,W)$ satisfying the following conditions. There exists a family of ring homomorphisms $\theta_\rho:\mathbb A_{F_D,\infty}\otimes_{F_D}E_D\to\mathbb C$, indexed by the CM type $\rho$ of $D$, such that each $\theta_\rho$ extends the embedding $\rho:E_D\to\mathbb C$ and is continuous on $\mathbb A_{F_D,\infty}\otimes 1$. For every such family $(\theta_\rho)$, there exists a family of complex $(P+Q)\times r_W$ matrices $A_\rho$ such that $A_\rho^*J_{P,Q}A_\rho=\rho(J_W)$ for every $\rho$. Finally, for every such family $(A_\rho)$ and every family of measurable subsets $B_\rho\subseteq U_{P,Q}$, the $\mu$-measure of the set of $h\in H(D,W)$ satisfying the lattice-stabilizer condition and the archimedean matching condition that for every $\rho$ there exists $b\in B_\rho$ with $b A_\rho=A_\rho h_{\infty,\rho}$ equals $\prod_\rho \operatorname{cd}_D(P,Q)(B_\rho)$.
 
-- `Conclusion2 D` has the same quantified existence statement as `VolRatioTrue D`, except that the final measure-volume quotient is replaced by the equality
-  
+For predicates $P$ and $Q$ on a type, write $\operatorname{AllSome}(P,Q)$ for the statement that there exists an element satisfying $P$, and every element satisfying $P$ satisfies $Q$.
 
-$$
-D.vol(W)/D.vol(W')=\text{massRatioRightSide}(D.host.E,W.rank).
-$$
+The volume-ratio condition $\operatorname{VR}(D)$ is the following statement. For every Hermitian space $W$, every $P,Q\in\mathbb N$, if $W$ is signature-valid, $\operatorname{sig}_W(\tau)=(P,Q)$ for all $\tau$, and $r_W\ge3$, then for each sign $s\in\{+,-\}$ with $P\ge1$ when $s=+$ and $Q\ge1$ when $s=-$, there exist $v\in V_W$, an isometric embedding $\iota:W'\to W$, and the following data. One has $h_W(v,v)=s$, the image of $\iota$ is the kernel of $h_W(v,\cdot)$, the space $W'$ is signature-valid, and $\operatorname{sig}_{W'}$ equals $(P-1,Q)$ for $s=+$ and $(P,Q-1)$ for $s=-$. Finally, for every standard volume measure $\mu$ on $W$, standard volume measure $\mu'$ on $W'$, fundamental domain $\mathcal F$ for $\mu$, and fundamental domain $\mathcal F'$ for $\mu'$, one has
+\[
+\frac{\mu(\mathcal F)}{\mu'(\mathcal F')}=\mathcal R(E_D,r_W).
+\]
 
-Proof. First introduce the local star-ring instance on $D.host.E$. To prove `Conclusion2 D`, fix $W$, $P$, $Q$, proofs that $W$ is `SigOK` and has signature $(P,Q)$, the rank bound $3\le W.rank$, a Boolean $s$, and the corresponding positivity condition on $P$ or $Q$. Apply $h_V$ to obtain $x$, $W'$, $\iota$, the isometric-embedding property, the range-kernel equality, `SigOK` for $W'$, the signature of $W'$, and the measure-ratio formula for all compatible measures and fundamental domains.
+The volume tie $\operatorname{VT}(D)$ is the following statement. For every signature-valid $W$ and $P,Q$ with $\operatorname{sig}_W(\tau)=(P,Q)$ for all $\tau$, there exists a standard volume measure $\mu$ on $W$; and for every standard volume measure $\mu$ on $W$ there exists a fundamental domain, and every fundamental domain $\mathcal F$ for $\mu$ satisfies
+\[
+\mu(\mathcal F)=\operatorname{vol}_D(W).
+\]
 
-It remains to prove the real volume ratio $D.vol(W)/D.vol(W')$. Apply $h_T$ to $W,P,Q$. Its first `AllSome` component gives a measure $\mu$ satisfying `IsVolMeas D W P Q`, and the second component applied to $\mu$ gives a fundamental domain $\mathcal F_0$ with $\mu(\mathcal F_0)=\operatorname{ENNReal.ofReal}(D.vol W)$. Rewrite the signature of $W'$ to the pair $P'=\text{if }s\text{ then }P-1\text{ else }P$ and $Q'=\text{if }s\text{ then }Q\text{ else }Q-1$ by cases on $s$. Apply $h_T$ again to $W',P',Q'$, obtaining a measure $\mu'$ satisfying `IsVolMeas D W' P' Q'` and a fundamental domain $\mathcal F_1$ with $\mu'(\mathcal F_1)=\operatorname{ENNReal.ofReal}(D.vol W')$.
+The conclusion $\operatorname{C2}(D)$ is the same statement as $\operatorname{VR}(D)$ with the final measure ratio replaced by the volume ratio
+\[
+\frac{\operatorname{vol}_D(W)}{\operatorname{vol}_D(W')}=\mathcal R(E_D,r_W).
+\]
 
-Apply the measure-ratio formula from $h_V$ to $\mu,\mathcal F_0,\mu',\mathcal F_1$ and the four compatibility hypotheses. This gives
+<!-- lean: Formalism.L2.GlobalTheoryTheory.GenusMassVolumes.theorem_two_of_volume_ratio -->
+**Theorem 1 (Volume ratio implies the volume conclusion).** Let $D$ be an arithmetic datum. If $\operatorname{VR}(D)$ and $\operatorname{VT}(D)$ hold, then $\operatorname{C2}(D)$ holds.
 
-$$
-(\mu(\mathcal F_0)).toReal/(\mu'(\mathcal F_1)).toReal
-=\text{massRatioRightSide}(D.host.E,W.rank).
-$$
+Proof. Fix a signature-valid $W$, integers $P,Q$ with $\operatorname{sig}_W=(P,Q)$, rank $r_W\ge3$, a sign $s$, and the corresponding lower bound on $P$ or $Q$. The volume-ratio hypothesis gives $v$, $W'$, and $\iota$ with the required kernel, signature, and measure-ratio property. The volume tie applied to $W$ gives a standard volume measure $\mu$ and a fundamental domain $\mathcal F$ with $\mu(\mathcal F)=\operatorname{vol}_D(W)$. The volume tie applied to $W'$ gives a standard volume measure $\mu'$ and a fundamental domain $\mathcal F'$ with $\mu'(\mathcal F')=\operatorname{vol}_D(W')$. Substituting these two equalities into the measure-ratio identity supplied by $\operatorname{VR}(D)$ gives the volume-ratio identity required by $\operatorname{C2}(D)$. The positivity of $\operatorname{vol}_D(W)$ and $\operatorname{vol}_D(W')$ is used here to pass from equality of extended nonnegative reals to equality of positive real numbers.
 
-Using the two measure equalities and the positivity of $D.vol W$ and $D.vol W'$ from the fields of `D7`, the numerator and denominator rewrite to $D.vol W$ and $D.vol W'$. The result is exactly the final equality required by `Conclusion2 D`.
+The Hasse hypothesis $\operatorname{HH}(D)$ is the following statement. For every signature-valid $W$ with $\operatorname{sig}_W(\tau)=(r_W,0)$ for all $\tau$, there exists a linearly independent family $b:\operatorname{Fin}(r_W)\to V_W$ such that
+\[
+h_W(b_a,b_c)=\delta_{a c}
+\]
+for all $a,c$.
 
-## D2. `Formalism.L2.GlobalTheoryTheory.GenusMassVolumes.landherrSmall_of_hasse`
+For a Hermitian space $W$ and $n\in\mathbb N$, let $\operatorname{OrthoFam}(W,n)$ mean that there exists a family $e:\operatorname{Fin}(n)\to V_W$ such that $h_W(e_i,e_j)=\delta_{ij}$ for all $i,j$.
 
-Let $D$ be a term of type `Formalism.BasicNotions.D7`, and let $h$ be a proof of `LandherrHasse D`. The theorem concludes `LandherrSmall D`.
+The small-rank Landherr conclusion $\operatorname{LS}(D)$ is the following statement. For every signature-valid $W$ with $\operatorname{sig}_W(\tau)=(r_W,0)$ for all $\tau$, if $r_W\le2$, then $\operatorname{OrthoFam}(W,r_W)$ holds.
 
-Here, with the star-ring instance on $D.host.E$:
+<!-- lean: Formalism.L2.GlobalTheoryTheory.GenusMassVolumes.landherrSmall_of_hasse -->
+**Theorem 2 (Hasse orthonormal bases imply small-rank orthonormal families).** Let $D$ be an arithmetic datum. If $\operatorname{HH}(D)$ holds, then $\operatorname{LS}(D)$ holds.
 
-- `LandherrHasse D` says that for every `HSpace D.host.E` object $W$, if $W.SigOK$ and every complex embedding $\tau$ satisfies $W.sig(\tau)=(W.rank,0)$, then there exists a family $b:\operatorname{Fin}(W.rank)\to W.V$ which is linearly independent over $D.host.E$ and satisfies
-  
+Proof. Let $W$ be signature-valid with $\operatorname{sig}_W(\tau)=(r_W,0)$ for all $\tau$, and suppose $r_W\le2$. The Hasse hypothesis applies to this $W$ and supplies a linearly independent family $b:\operatorname{Fin}(r_W)\to V_W$ satisfying $h_W(b_a,b_c)=\delta_{a c}$. This same family is exactly a witness for $\operatorname{OrthoFam}(W,r_W)$.
 
-$$
-W.hT(b_i,b_j)=\begin{cases}1,&i=j,\\0,&i\ne j.\end{cases}
-$$
+Let $\varepsilon$ be a real number. A family $\mathfrak F$ of type $\operatorname{FamP}(\varepsilon)$ consists of a threshold $x_1>1$, index types $I_x$ for real $x$, member data $D_{x,i}$ for $i\in I_x$, size data, parameter choices, constants, and the compatibility conditions required by the definition. We write $D_{x,i}$ for the member data at parameter $x$ and index $i$.
 
-- `LandherrSmall D` says that for every $W$ with $W.SigOK$, every complex embedding satisfying $W.sig(\tau)=(W.rank,0)$, and $W.rank\le 2$, one has `OrthoFam W W.rank`. By definition, `OrthoFam W W.rank` means that there exists a family $e:\operatorname{Fin}(W.rank)\to W.V$ satisfying
-  
+The general-signature volume tie $\operatorname{VTG}(D)$ generalizes $\operatorname{VT}(D)$ to Hermitian spaces $W$ with arbitrary place-dependent signatures $(P_\rho,Q_\rho)=\operatorname{sig}_W(\rho)$: for every signature-valid $W$, there exists a general-signature standard volume measure $\mu$ on $H(D,W)$ (defined identically to the constant-signature case, with $J_{P_\rho,Q_\rho}$ and $\operatorname{cd}_D(P_\rho,Q_\rho)$ at each $\rho$), and for every such $\mu$ there exists a fundamental domain, and every fundamental domain $\mathcal F$ for $\mu$ satisfies $\mu(\mathcal F)=\operatorname{vol}_D(W)$. Restricting $\operatorname{VTG}(D)$ to spaces of constant signature $(P,Q)$ yields $\operatorname{VT}(D)$. An arithmetic datum $D$ satisfies the real-tie condition $\operatorname{RealTied}(D)$ if it satisfies the CD-scale tie, the discrete-series formal-degree compatibility at each place of the CM type, the global formal-degree tie, and $\operatorname{VTG}(D)$. The family real-tie condition $\operatorname{TiedRealF}(\mathfrak F)$ means that $\operatorname{RealTied}(D_{x,i})$ holds for every $x$ and every $i\in I_x$.
 
-$$
-W.hT(e_i,e_j)=\begin{cases}1,&i=j,\\0,&i\ne j.\end{cases}
-$$
+The family volume-ratio condition $\operatorname{VRF}(\mathfrak F)$ means that $\operatorname{VR}(D_{x,i})$ holds for every $x$ and every $i\in I_x$.
 
-Proof. Introduce the local star-ring instance. To prove `LandherrSmall D`, fix $W$, assume $W.SigOK$, assume all signatures are $(W.rank,0)$, and assume the rank bound $W.rank\le 2$. Apply the hypothesis `LandherrHasse D` to $W$ and these two signature hypotheses. This produces a family $b$, a proof that $b$ is linearly independent, and the orthonormality condition for $b$. The conclusion `OrthoFam W W.rank` only asks for the existence of a family with the same orthonormality condition. Therefore the family $b$ witnesses `OrthoFam W W.rank`; the linear-independence component and the rank bound are unused.
+The definite volume-mass condition $\operatorname{DVE}(D)$ is the following statement. For every signature-valid $W$ with $\operatorname{sig}_W(\tau)=(r_W,0)$ for all $\tau$, one has
+\[
+\operatorname{vol}_D(W)=\operatorname{massI}_D(r_W).
+\]
 
-## D3. `Formalism.L2.GlobalTheoryTheory.GenusMassVolumes.theorem_two_family_of_volume`
+The volume-mass equality condition $\operatorname{VEQ}(D)$ consists of $\operatorname{DVE}(D)$ together with the following statement: for every signature-valid $W$ and $P,Q$ with $\operatorname{sig}_W(\tau)=(P,Q)$ for all $\tau$ and $P\ge2$, one has
+\[
+\operatorname{vol}_D(W)=\operatorname{massI}_D(P+Q).
+\]
 
-Let $\varepsilon$ be a real number, treated as an implicit parameter. Let $Fm$ be a term of type `Formalism.MainNotions.FamP ε`. Let $h_R$ be a proof of `TiedRealF Fm`, let $h_V$ be a proof of `VolRatioTrueF Fm`, and let $v_0$ be a proof that for every $x:\mathbb R$ and every $i:Fm.Ix(x)$, the predicate `DefiniteVolumeEqMass (Fm.D x i)` holds. The theorem concludes `FamilyMassVolumeBounds Fm`.
+The mass-ratio condition $\operatorname{MR}(D)$ states that for every integer $M\ge3$,
+\[
+\frac{\operatorname{massI}_D(M)}{\operatorname{massI}_D(M-1)}=\mathcal R(E_D,M).
+\]
 
-For reference:
+The Gram-determinant and kernel-dual-lattice condition $\operatorname{GD}(D)$ states that for every integer $M\ge2$,
+\[
+\left|\log L(E_D,M)\right|\le f_D\log\zeta_M,
+\]
+where $f_D=2n_D$ is the degree parameter of the rank datum of $D$, and
+\[
+\zeta_M=\sum_{k=0}^{\infty}\frac{1}{(k+1)^M}.
+\]
 
-- `TiedRealF Fm` means that for every $x$ and $i:Fm.Ix(x)$, one has `RealTied (Fm.D x i)`.
+The volume-mass bound $\operatorname{VM}(D)$ is the conjunction of $\operatorname{C2}(D)$, $\operatorname{VEQ}(D)$, $\operatorname{MR}(D)$, and $\operatorname{GD}(D)$.
 
-- `VolRatioTrueF Fm` means that for every $x$ and $i:Fm.Ix(x)$, one has `VolRatioTrue (Fm.D x i)`.
+The family volume-mass bounds $\operatorname{FMVB}(\mathfrak F)$ mean that $\operatorname{VM}(D_{x,i})$ holds for every $x$ and every $i\in I_x$.
 
-- For a `D7` object $D$, `DefiniteVolumeEqMass D` says, with the star-ring instance on $D.host.E$, that for every `HSpace D.host.E` object $W$, if $W.SigOK$ and every complex embedding $\tau$ satisfies $W.sig(\tau)=(W.rank,0)$, then
-  
+<!-- lean: Formalism.L2.GlobalTheoryTheory.GenusMassVolumes.theorem_two_family_of_volume -->
+**Theorem 3 (Family volume bounds from definite volume equalities).** Let $\varepsilon$ be real and let $\mathfrak F$ be a family of type $\operatorname{FamP}(\varepsilon)$. Assume $\operatorname{TiedRealF}(\mathfrak F)$, $\operatorname{VRF}(\mathfrak F)$, and $\operatorname{DVE}(D_{x,i})$ for every $x$ and every $i\in I_x$. Then $\operatorname{FMVB}(\mathfrak F)$ holds.
 
-$$
-D.vol W = \text{massI}(D,W.rank).
-$$
-
-- `FamilyMassVolumeBounds Fm` means that for every $x$ and $i:Fm.Ix(x)$, the predicate `VolumeMass (Fm.D x i)` holds.
-
-Proof. Fix $x$ and $i:Fm.Ix(x)$. The hypothesis $h_V$ gives `VolRatioTrue (Fm.D x i)`. The hypothesis $h_R x i$ is a term of `RealTied (Fm.D x i)`, whose `vol` field is a proof of `VolTieG (Fm.D x i)`. Apply `Formalism.L2.Theta.VolTieG.volTie` to this field to obtain `VolTie (Fm.D x i)`. Now apply the earlier theorem D1, `theorem_two_of_volume_ratio`, to $D=Fm.D x i$, the proof of `VolRatioTrue (Fm.D x i)`, and the just-obtained proof of `VolTie (Fm.D x i)`. This yields `Conclusion2 (Fm.D x i)`. Together with $v_0 x i$, which is a proof of `DefiniteVolumeEqMass (Fm.D x i)`, apply the reference theorem `Formalism.MainNotions.StandardLattice.volumeMass_of_definiteVolume` to obtain `VolumeMass (Fm.D x i)`. Since $x$ and $i$ were arbitrary, this proves `FamilyMassVolumeBounds Fm`.
+Proof. Fix $x$ and $i\in I_x$. The real-tie hypothesis supplies $\operatorname{VTG}(D_{x,i})$, whose constant-signature specialization is the volume tie $\operatorname{VT}(D_{x,i})$, and the family volume-ratio hypothesis supplies $\operatorname{VR}(D_{x,i})$. Theorem 1 therefore gives $\operatorname{C2}(D_{x,i})$. The definite volume hypothesis gives $\operatorname{DVE}(D_{x,i})$. Since $\operatorname{C2}(D)$ and $\operatorname{DVE}(D)$ together imply $\operatorname{VM}(D)$ by the assembly theorem for definite volume equality, applying that implication to $D_{x,i}$ yields $\operatorname{VM}(D_{x,i})$. Since $x$ and $i$ were arbitrary, $\operatorname{FMVB}(\mathfrak F)$ follows.

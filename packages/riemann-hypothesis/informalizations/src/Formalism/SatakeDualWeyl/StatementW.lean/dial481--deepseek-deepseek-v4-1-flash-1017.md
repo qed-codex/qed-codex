@@ -1,206 +1,124 @@
 ---
 module: "src/Formalism/SatakeDualWeyl/StatementW.lean"
-declarations: ["Formalism.UG.dwAct", "Formalism.UG.DwActMul", "Formalism.UG.DwStable", "Formalism.UG.WeylGLStable", "Formalism.UG.WeylGLStableLocal"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "d358d19fc3a33ff3821c5b295559ba398fc7142de894f62750ece4acf060a9b6", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 10, "undecided": 5, "verified": 5, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a `noncomputable` section, so all definitions below are noncomputable. It opens `MvPolynomial` and places every declaration in the namespace `Formalism.UG`; the full names are as listed in the headings.
+This module introduces the row action of \(\mathrm{GL}_r(R)\) on a polynomial ring with \(r\) rows and \(n\) columns, together with the one-column projection and the dual Weyl and Weyl submodules. Its main statements are the proposition that the row action is multiplicative with identity, the stability of the dual Weyl and Weyl submodules under this action (globally and over local rings), the equivariance of the one-column projection, the identifications of the one-column dual Weyl and Weyl submodules with homogeneous and multinomial-monomial submodules, and injectivity of the one-column projection. The module only records these as proposition-valued definitions; it does not prove them.
 
-Throughout, for a commutative ring $R$ and a type $S$, $R[X_s : s\in S]$ denotes the multivariate polynomial ring `MvPolynomial S R`. The notation `→ₐ[R]` denotes an $R$-algebra homomorphism. For a natural number $r$, `Fin r` is the finite type with $r$ elements, and `GL (Fin r) R` is the general linear group of invertible $r\times r$ matrices over $R$; elements of this group are implicitly viewed as matrices when used in matrix operations.
+For \(r,n\in\mathbb N\), write
+\[
+R[x_{i,j}]=R[x_{i,j}: i\in\mathrm{Fin}(r),\ j\in\mathrm{Fin}(n)]
+\]
+for the polynomial ring in the displayed variables. For an \(r\times r\) matrix \(M\) over \(R\), let \(\sigma_M\) be the \(R\)-algebra endomorphism determined by
+\[
+\sigma_M(x_{i,j})=\sum_{b\in\mathrm{Fin}(r)} M_{i,b}\,x_{b,j}.
+\]
 
-Every type parameter named `R` in these declarations is required to lie in `Type` (the small universe, i.e. `Type 0`), not in an arbitrary universe. The commutative-ring structure on `R` is an implicit instance parameter; in D6 there is also an implicit local-ring instance.
+<!-- lean: Formalism.UG.dwAct -->
+**Definition (row action by an invertible matrix).** Let \(R\) be a commutative ring, let \(r,n\in\mathbb N\), and let \(g\in\mathrm{GL}_r(R)\). Define
+\[
+\rho_g=\sigma_{g^{-1}},
+\]
+so that \(\rho_g\) is the \(R\)-algebra endomorphism of \(R[x_{i,j}]\) with
+\[
+\rho_g(x_{i,j})=\sum_{b\in\mathrm{Fin}(r)} (g^{-1})_{i,b}\,x_{b,j}.
+\]
 
-There are no theorem or instance declarations in this module. All ten declarations are definitions; D3–D10 define propositions rather than asserting proofs of them.
+<!-- lean: Formalism.UG.oneCol -->
+**Definition (one-column projection).** Let \(R\) be a commutative ring and \(r\in\mathbb N\). Let
+\[
+\varepsilon_r:R[x_{i,j}: i\in\mathrm{Fin}(r),\ j\in\mathrm{Fin}(1)]\longrightarrow R[y_i: i\in\mathrm{Fin}(r)]
+\]
+be the \(R\)-algebra homomorphism determined by \(\varepsilon_r(x_{i,0})=y_i\). Equivalently, \(\varepsilon_r\) is induced by the projection \((i,0)\mapsto i\) on the variable set.
 
-## D1. `Formalism.UG.dwAct`
+<!-- lean: Formalism.UG.DwActMul -->
+**Proposition (multiplicativity and identity of the row action).** For every commutative ring \(R\), every \(r,n\in\mathbb N\), and every \(g,h\in\mathrm{GL}_r(R)\), the proposition asserts that
+\[
+\rho_{gh}=\rho_g\circ\rho_h
+\]
+where the right-hand side applies \(\rho_h\) first and then \(\rho_g\), and that \(\rho_1=\mathrm{id}\).
 
-For an explicit type $R$ in `Type`, an implicit commutative ring structure on $R$, explicit natural numbers $r,n$, and an explicit element $g\in \operatorname{GL}(\mathrm{Fin}\,r,R)$, this defines an $R$-algebra endomorphism
+For the next proposition, let \(\nu:\mathrm{Fin}(n)\to\mathbb N\). Let \(P_\nu\) be the \(R\)-submodule of \(R[x_{i,j}]\) consisting of weighted-homogeneous polynomials whose monomials \(x^\alpha=\prod_{i,j}x_{i,j}^{\alpha_{i,j}}\) satisfy
+\[
+\sum_{i\in\mathrm{Fin}(r)}\alpha_{i,j}=\nu_j
+\]
+for every column \(j\in\mathrm{Fin}(n)\). For each ordered pair of columns \(l,j\in\mathrm{Fin}(n)\) with \(l<j\), introduce a new variable \(t\) and let
+\[
+\kappa_{l,j}:R[x_{i,j}]\longrightarrow R[x_{i,j},t]
+\]
+be the \(R\)-algebra homomorphism that fixes all variables except those in column \(j\), where it sends \(x_{i,j}\mapsto x_{i,j}+t x_{i,l}\) for every row \(i\). Let \(\iota:R[x_{i,j}]\to R[x_{i,j},t]\) be the inclusion. Define
+\[
+D_{r,n}(\nu)=P_\nu\cap\bigcap_{\substack{l,j\in\mathrm{Fin}(n)\\ l<j}}\ker(\kappa_{l,j}-\iota).
+\]
 
-$$
-\mathrm{dwAct}_{R,r,n}(g): R[X_{a,s}:a\in \mathrm{Fin}\,r,\ s\in \mathrm{Fin}\,n]
-  \longrightarrow
-  R[X_{a,s}:a\in \mathrm{Fin}\,r,\ s\in \mathrm{Fin}\,n].
-$$
+<!-- lean: Formalism.UG.DwStable -->
+**Proposition (stability of the dual Weyl submodule).** For every commutative ring \(R\), every \(r,n\in\mathbb N\), every \(\nu:\mathrm{Fin}(n)\to\mathbb N\), every \(g\in\mathrm{GL}_r(R)\), and every \(f\in D_{r,n}(\nu)\), the proposition asserts that
+\[
+\rho_g(f)\in D_{r,n}(\nu).
+\]
 
-It is defined as the map `Formalism.GradedWeylDivisibility.rowAct R` applied to the inverse matrix $g^{-1}$, viewed as an $r\times r$ matrix over $R$. The parameter $n$ is passed explicitly to that referenced map.
+For the next proposition, let \(n\le r\). For \(s=1,\dots,n\), let
+\[
+\Delta_s=\det(x_{i,j})_{0\le i,j<s}
+\]
+be the \(s\times s\) minor using the first \(s\) rows and first \(s\) columns. For \(\nu=(\nu_1,\dots,\nu_n)\in\mathbb N^n\), put \(\nu_{n+1}=0\) and define
+\[
+p_\nu=\prod_{s=1}^{n}\Delta_s^{\nu_s-\nu_{s+1}},
+\]
+where the exponent is the truncated natural-number difference. For row indices \(a,b\in\mathrm{Fin}(r)\), an exponent \(q\in\mathbb N\), and a polynomial \(f\in R[x_{i,j}]\), let \(T_{a,b,q}(f)\) be the coefficient of \(u^q\) in the polynomial obtained from \(f\) by the substitution
+\[
+x_{b,j}\longmapsto x_{b,j}+u x_{a,j}\qquad\text{for every column }j,
+\]
+fixing all other variables. Thus \(T_{a,b,q}\) is an \(R\)-linear row-division operator. Define \(W_{r,n}(\nu)\) to be the \(R\)-linear span of all polynomials obtained from \(p_\nu\) by finite compositions, in any order, of these operators \(T_{a,b,q}\).
 
-## D2. `Formalism.UG.oneCol`
+<!-- lean: Formalism.UG.WeylGLStable -->
+**Proposition (stability of the Weyl submodule).** For every commutative ring \(R\), every \(r,n\in\mathbb N\) with \(n\le r\), every \(\nu:\mathrm{Fin}(n)\to\mathbb N\), every \(g\in\mathrm{GL}_r(R)\), and every \(f\in W_{r,n}(\nu)\), the proposition asserts that
+\[
+\rho_g(f)\in W_{r,n}(\nu).
+\]
 
-For an explicit type $R$ in `Type`, an implicit commutative ring structure on $R$, and an explicit natural number $r$, this defines an $R$-algebra homomorphism
+<!-- lean: Formalism.UG.WeylGLStableLocal -->
+**Proposition (local stability of the Weyl submodule).** For every local commutative ring \(R\), every \(r,n\in\mathbb N\) with \(n\le r\), every \(\nu:\mathrm{Fin}(n)\to\mathbb N\), every \(g\in\mathrm{GL}_r(R)\), and every \(f\in W_{r,n}(\nu)\), the proposition asserts that
+\[
+\rho_g(f)\in W_{r,n}(\nu).
+\]
 
-$$
-\mathrm{oneCol}_{R,r}:
-  R[X_{a,b}:a\in \mathrm{Fin}\,r,\ b\in \mathrm{Fin}\,1]
-  \longrightarrow
-  R[X_a:a\in \mathrm{Fin}\,r].
-$$
+For the next proposition, for \(g\in\mathrm{GL}_r(R)\), let
+\[
+\pi_g:R[y_i: i\in\mathrm{Fin}(r)]\longrightarrow R[y_i: i\in\mathrm{Fin}(r)]
+\]
+be the \(R\)-algebra endomorphism determined by
+\[
+\pi_g(y_i)=\sum_{j\in\mathrm{Fin}(r)}(g^{-1})_{i,j}\,y_j.
+\]
 
-It is the variable-renaming map induced by the first projection
+<!-- lean: Formalism.UG.OneColAct -->
+**Proposition (equivariance of the one-column projection).** For every commutative ring \(R\), every \(r\in\mathbb N\), every \(g\in\mathrm{GL}_r(R)\), and every \(f\in R[x_{i,j}: i\in\mathrm{Fin}(r),\ j\in\mathrm{Fin}(1)]\), the proposition asserts that
+\[
+\varepsilon_r(\rho_g(f))=\pi_g(\varepsilon_r(f)).
+\]
 
-$$
-\mathrm{Fin}\,r\times \mathrm{Fin}\,1 \to \mathrm{Fin}\,r,\qquad (a,b)\mapsto a.
-$$
+For the next proposition, let \(\mathcal H_k\) denote the \(R\)-submodule of \(R[y_i: i\in\mathrm{Fin}(r)]\) consisting of homogeneous polynomials of total degree \(k\).
 
-Equivalently, it sends the variable indexed by $(a,b)$ to the variable indexed by $a$.
+<!-- lean: Formalism.UG.DualWeylOne -->
+**Proposition (one-column dual Weyl identification).** For every commutative ring \(R\) and every \(r,k\in\mathbb N\), the proposition asserts that the image of \(D_{r,1}(k)\) under the linear map underlying \(\varepsilon_r\) is \(\mathcal H_k\). Here \(D_{r,1}(k)\) means \(D_{r,n}(\nu)\) with \(n=1\) and with \(\nu\) the constant weight \(k\) on the unique element of \(\mathrm{Fin}(1)\).
 
-## D3. `Formalism.UG.DwActMul`
+For the next proposition, let \(S_k\) be the \(R\)-submodule of \(R[y_i: i\in\mathrm{Fin}(r)]\) spanned by all \(\operatorname{mult}(\alpha)y^\alpha\), where \(\alpha\in\mathbb N^r\), \(|\alpha|=\sum_i\alpha_i=k\), \(y^\alpha=\prod_i y_i^{\alpha_i}\), and \(\operatorname{mult}(\alpha)\) is the multinomial coefficient of \(\alpha\).
 
-This declaration has no parameters; it defines a closed proposition. The proposition states that for every type $R$ in `Type`, every implicit commutative ring structure on $R$, every $r,n\in\mathbb{N}$, and every $g,h\in \operatorname{GL}(\mathrm{Fin}\,r,R)$, the following two equalities of $R$-algebra endomorphisms of
+<!-- lean: Formalism.UG.WeylOne -->
+**Proposition (one-column Weyl identification).** For every commutative ring \(R\), every \(r,k\in\mathbb N\) with \(1\le r\), the proposition asserts that the image of \(W_{r,1}(k)\) under the linear map underlying \(\varepsilon_r\) is \(S_k\). Here \(W_{r,1}(k)\) means \(W_{r,n}(\nu)\) with \(n=1\), with \(1\le r\), and with \(\nu\) the constant weight \(k\) on the unique element of \(\mathrm{Fin}(1)\).
 
-$$
-R[X_{a,s}:a\in \mathrm{Fin}\,r,\ s\in \mathrm{Fin}\,n]
-$$
-
-both hold:
-
-$$
-\mathrm{dwAct}_{R,r,n}(g h)
-  =
-  \mathrm{dwAct}_{R,r,n}(g)\circ \mathrm{dwAct}_{R,r,n}(h),
-$$
-
-and
-
-$$
-\mathrm{dwAct}_{R,r,n}(1)
-  =
-  \operatorname{id}_{R[X_{a,s}:a\in \mathrm{Fin}\,r,\ s\in \mathrm{Fin}\,n]}.
-$$
-
-Here $1$ is the identity element of $\operatorname{GL}(\mathrm{Fin}\,r,R)$, and the right-hand side of the second equality is the identity $R$-algebra endomorphism.
-
-## D4. `Formalism.UG.DwStable`
-
-This declaration has no parameters; it defines a closed proposition. The proposition states that for every type $R$ in `Type`, every implicit commutative ring structure on $R$, every $r,n\in\mathbb{N}$, every weight function $\nu:\mathrm{Fin}\,n\to\mathbb{N}$, and every $g\in \operatorname{GL}(\mathrm{Fin}\,r,R)$, the following stability property holds:
-
-$$
-\forall f\in R[X_{a,s}:a\in \mathrm{Fin}\,r,\ s\in \mathrm{Fin}\,n],
-  \quad
-  f\in \mathrm{dualWeyl}_{R,r,n}(\nu)
-  \implies
-  \mathrm{dwAct}_{R,r,n}(g)(f)\in \mathrm{dualWeyl}_{R,r,n}(\nu).
-$$
-
-Here $\mathrm{dualWeyl}_{R,r,n}(\nu)$ is the referenced submodule `Formalism.GradedWeylDivisibility.dualWeyl R r n ν`.
-
-## D5. `Formalism.UG.WeylGLStable`
-
-This declaration has no parameters; it defines a closed proposition. The proposition states that for every type $R$ in `Type`, every implicit commutative ring structure on $R$, every $r,n\in\mathbb{N}$, every explicit proof $h_n:n\le r$, every weight function $\nu:\mathrm{Fin}\,n\to\mathbb{N}$, and every $g\in \operatorname{GL}(\mathrm{Fin}\,r,R)$, the following stability property holds:
-
-$$
-\forall f\in R[X_{a,s}:a\in \mathrm{Fin}\,r,\ s\in \mathrm{Fin}\,n],
-  \quad
-  f\in \mathrm{weyl}_{R,r,n}(h_n,\nu)
-  \implies
-  \mathrm{dwAct}_{R,r,n}(g)(f)\in \mathrm{weyl}_{R,r,n}(h_n,\nu).
-$$
-
-Here $\mathrm{weyl}_{R,r,n}(h_n,\nu)$ is the referenced submodule `Formalism.GradedWeylDivisibility.weyl R r n hn ν`.
-
-## D6. `Formalism.UG.WeylGLStableLocal`
-
-This declaration has no parameters; it defines a closed proposition. It is the same statement as D5, except that the commutative ring $R$ is additionally assumed to be a local ring. Thus it states that for every type $R$ in `Type`, every implicit commutative ring structure on $R$, every implicit local-ring structure on $R$, every $r,n\in\mathbb{N}$, every explicit proof $h_n:n\le r$, every weight function $\nu:\mathrm{Fin}\,n\to\mathbb{N}$, and every $g\in \operatorname{GL}(\mathrm{Fin}\,r,R)$,
-
-$$
-\forall f\in R[X_{a,s}:a\in \mathrm{Fin}\,r,\ s\in \mathrm{Fin}\,n],
-  \quad
-  f\in \mathrm{weyl}_{R,r,n}(h_n,\nu)
-  \implies
-  \mathrm{dwAct}_{R,r,n}(g)(f)\in \mathrm{weyl}_{R,r,n}(h_n,\nu).
-$$
-
-## D7. `Formalism.UG.OneColAct`
-
-This declaration has no parameters; it defines a closed proposition. The proposition states that for every type $R$ in `Type`, every implicit commutative ring structure on $R$, every $r\in\mathbb{N}$, every $g\in \operatorname{GL}(\mathrm{Fin}\,r,R)$, and every polynomial
-
-$$
-f\in R[X_{a,b}:a\in \mathrm{Fin}\,r,\ b\in \mathrm{Fin}\,1],
-$$
-
-the following diagram commutes:
-
-$$
-\mathrm{oneCol}_{R,r}\bigl(\mathrm{dwAct}_{R,r,1}(g)(f)\bigr)
-  =
-  \mathrm{polyAct}_{R,\mathrm{Fin}\,r}(g)\bigl(\mathrm{oneCol}_{R,r}(f)\bigr).
-$$
-
-Here $\mathrm{polyAct}_{R,\mathrm{Fin}\,r}(g)$ is the referenced algebra endomorphism `Formalism.UG.polyAct R (Fin r) g`.
-
-## D8. `Formalism.UG.DualWeylOne`
-
-This declaration has no parameters; it defines a closed proposition. The proposition states that for every type $R$ in `Type`, every implicit commutative ring structure on $R$, and every $r,k\in\mathbb{N}$, the image of the submodule
-
-$$
-\mathrm{dualWeyl}_{R,r,1}(\nu_k),
-  \qquad \nu_k:\mathrm{Fin}\,1\to\mathbb{N},\ \nu_k(\ast)=k,
-$$
-
-under the underlying $R$-linear map of $\mathrm{oneCol}_{R,r}$ is exactly the referenced submodule
-
-$$
-\mathrm{nabla}_{R,\mathrm{Fin}\,r}(k).
-$$
-
-In symbols:
-
-$$
-\operatorname{im}_{\mathrm{oneCol}_{R,r}}
-  \bigl(\mathrm{dualWeyl}_{R,r,1}(\nu_k)\bigr)
-  =
-  \mathrm{nabla}_{R,\mathrm{Fin}\,r}(k).
-$$
-
-Here $\mathrm{nabla}_{R,\mathrm{Fin}\,r}(k)$ is `Formalism.UG.nabla R (Fin r) k`.
-
-## D9. `Formalism.UG.WeylOne`
-
-This declaration has no parameters; it defines a closed proposition. The proposition states that for every type $R$ in `Type`, every implicit commutative ring structure on $R$, every $r,k\in\mathbb{N}$, and every explicit proof $h_r:1\le r$, the image of the submodule
-
-$$
-\mathrm{weyl}_{R,r,1}(h_r,\nu_k),
-  \qquad \nu_k:\mathrm{Fin}\,1\to\mathbb{N},\ \nu_k(\ast)=k,
-$$
-
-under the underlying $R$-linear map of $\mathrm{oneCol}_{R,r}$ is exactly the referenced submodule
-
-$$
-\mathrm{weylSub}_{R,\mathrm{Fin}\,r}(k).
-$$
-
-In symbols:
-
-$$
-\operatorname{im}_{\mathrm{oneCol}_{R,r}}
-  \bigl(\mathrm{weyl}_{R,r,1}(h_r,\nu_k)\bigr)
-  =
-  \mathrm{weylSub}_{R,\mathrm{Fin}\,r}(k).
-$$
-
-Here $\mathrm{weylSub}_{R,\mathrm{Fin}\,r}(k)$ is `Formalism.UG.weylSub R (Fin r) k`.
-
-## D10. `Formalism.UG.OneColInj`
-
-This declaration has no parameters; it defines a closed proposition. The proposition states that for every type $R$ in `Type`, every implicit commutative ring structure on $R$, and every $r\in\mathbb{N}$, the algebra homomorphism
-
-$$
-\mathrm{oneCol}_{R,r}:
-  R[X_{a,b}:a\in \mathrm{Fin}\,r,\ b\in \mathrm{Fin}\,1]
-  \longrightarrow
-  R[X_a:a\in \mathrm{Fin}\,r]
-$$
-
-is injective as a function. Equivalently,
-
-$$
-\forall r,\quad
-  \operatorname{Function.Injective}(\mathrm{oneCol}_{R,r}).
-$$
+<!-- lean: Formalism.UG.OneColInj -->
+**Proposition (injectivity of the one-column projection).** For every commutative ring \(R\) and every \(r\in\mathbb N\), the proposition asserts that
+\[
+\varepsilon_r:R[x_{i,j}: i\in\mathrm{Fin}(r),\ j\in\mathrm{Fin}(1)]\longrightarrow R[y_i: i\in\mathrm{Fin}(r)]
+\]
+is injective.

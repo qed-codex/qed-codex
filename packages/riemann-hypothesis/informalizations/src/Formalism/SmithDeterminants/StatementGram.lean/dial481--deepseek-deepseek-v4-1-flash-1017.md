@@ -1,549 +1,135 @@
 ---
 module: "src/Formalism/SmithDeterminants/StatementGram.lean"
-declarations: ["Formalism.A.famZ", "Formalism.A.famG"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "a222e960c9f653fd132af43d28821955d95b44ede44135f30fa279c55e8ee047", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 11, "undecided": 4, "verified": 2, "wrong": 5}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `Formalism.A`, inside a `noncomputable` section. It opens `Finset` and the scoped notation `ComplexOrder`. The definitions are therefore presented as noncomputable Lean definitions.
+The module introduces a factorial-weighted Fock pairing on multivariate polynomials with integer coefficients and with Gaussian-integer coefficients. For a variable set $\Sigma$, write $\mathbb Z[\Sigma]$ for the multivariate polynomial ring over $\mathbb Z$, and let $\mathbb G$ denote the Gaussian integers with its conjugation $z\mapsto \overline z$, its integer real and imaginary parts $\operatorname{Re}z,\operatorname{Im}z$, and its standard embedding $\iota_{\mathbb G}:\mathbb G\to\mathbb C$. For a polynomial $P$, let $\operatorname{supp}(P)$ be the finite set of exponent vectors with nonzero coefficient, and let $P_\nu$ be the coefficient of the monomial $X^\nu$. For a finitely supported exponent vector $\nu$, let $\deg(\nu)=\sum_x \nu(x)$ be its total degree. A polynomial is homogeneous of degree $e$ when every monomial in its support has total degree $e$. The main assertions are two universally quantified proposition schemata: one for integer Gram matrices and one for Gaussian-integer Gram matrices. They assert divisibility of entries by monomial factorials, positive definiteness after coefficient casting, determinant positivity and bounds, and $p$-adic valuation inequalities. The module defines these propositions but does not assert or prove them.
 
-For D1–D9, the type parameters are universe-polymorphic: `σ` and, when present, `ι` are arbitrary types in any universe (`Type*`). In D10 and D11, however, the quantified index type `ι` is required to lie in `Type` itself, not in an arbitrary universe. The type `Fin k` also lies in `Type`.
+<!-- lean: Formalism.A.mfact -->
+**Definition 1 (Monomial factorial weight).** For a finitely supported exponent vector $w$ on $\Sigma$, set
+$$ \operatorname{mfact}(w)=\prod_{x\in\Sigma} w(x)!, $$
+where only finitely many factors differ from $1$.
 
-Throughout, `MvPolynomial σ R` denotes the multivariate polynomial ring with variables indexed by `σ` and coefficients in `R`. An element of `σ →₀ ℕ` is a finitely supported exponent vector. For a polynomial `f`, `f.support` is the finite set of exponent vectors with nonzero coefficient, and `f.coeff m` is the coefficient of the monomial with exponent vector `m`. The expression `monomial (α a) 1` denotes the monomial with exponent vector `α a` and coefficient `1`.
+<!-- lean: Formalism.A.fockZ -->
+**Definition 2 (Integer Fock pairing).** For $F_{\mathbb Z},H_{\mathbb Z}\in\mathbb Z[\Sigma]$, define
+$$ \operatorname{fockZ}(F_{\mathbb Z},H_{\mathbb Z})=\sum_{u\in\operatorname{supp}(F_{\mathbb Z})} (F_{\mathbb Z})_u (H_{\mathbb Z})_u \operatorname{mfact}(u)\in\mathbb Z. $$
 
-`GaussianInt` denotes the Gaussian integers. It has the conjugation operation `star`, the map `GaussianInt.toComplex` into the complex numbers, and real and imaginary part projections `.re` and `.im` to `ℤ`. The notation `padicValInt p z` denotes the `p`-adic valuation of an integer `z`, while `padicValNat p n` denotes the `p`-adic valuation of a natural number `n`. `Matrix.PosDef` denotes positive definiteness of a matrix over an ordered or complex base field, including the Hermitian condition in the complex case. `LinearIndependent R v` denotes linear independence of a family over the ring or semiring `R`.
+<!-- lean: Formalism.A.gramZ -->
+**Definition 3 (Integer Gram matrix).** For a family $P_{\mathbb Z}:\Lambda\to\mathbb Z[\Sigma]$, define the $\Lambda\times\Lambda$ matrix $\operatorname{gramZ}(P_{\mathbb Z})$ by
+$$ \operatorname{gramZ}(P_{\mathbb Z})_{i,j}=\operatorname{fockZ}(P_{\mathbb Z}(i),P_{\mathbb Z}(j)). $$
 
----
+<!-- lean: Formalism.A.l1Z -->
+**Definition 4 (Integer coefficient $\ell^1$-norm).** For $Q_{\mathbb Z}\in\mathbb Z[\Sigma]$, set
+$$ \operatorname{l1Z}(Q_{\mathbb Z})=\sum_{v\in\operatorname{supp}(Q_{\mathbb Z})} |(Q_{\mathbb Z})_v|\in\mathbb Z. $$
 
-## D1. `Formalism.A.mfact`
+<!-- lean: Formalism.A.famZ -->
+**Definition 5 (Integer monomial translate family).** Given $A_{\mathbb Z}:\Lambda\to\mathbb Z[\Sigma]$ and $\beta_{\mathbb Z}:\Lambda\to(\Sigma\to_0\mathbb N)$, define for $i\in\Lambda$
+$$ \operatorname{famZ}(A_{\mathbb Z},\beta_{\mathbb Z})(i)=A_{\mathbb Z}(i)X^{\beta_{\mathbb Z}(i)}, $$
+where $X^{\beta_{\mathbb Z}(i)}$ is the monomial with exponent vector $\beta_{\mathbb Z}(i)$ and coefficient $1$.
 
-For an arbitrary type `σ` and an exponent vector `g : σ →₀ ℕ`, define
+<!-- lean: Formalism.A.fockG -->
+**Definition 6 (Gaussian Fock pairing).** For $F_{\mathbb G},H_{\mathbb G}\in\mathbb G[\Sigma]$, define
+$$ \operatorname{fockG}(F_{\mathbb G},H_{\mathbb G})=\sum_{r\in\operatorname{supp}(F_{\mathbb G})} (F_{\mathbb G})_r \overline{(H_{\mathbb G})_r} \operatorname{mfact}(r)\in\mathbb G, $$
+where $\operatorname{mfact}(r)$ is regarded as a Gaussian integer.
 
-$$
-\operatorname{mfact}(g)=\prod_{x\in \operatorname{supp}(g)} (g(x))! \in \mathbb{N}.
-$$
+<!-- lean: Formalism.A.gramG -->
+**Definition 7 (Gaussian Gram matrix).** For a family $P_{\mathbb G}:\Lambda\to\mathbb G[\Sigma]$, define the $\Lambda\times\Lambda$ matrix $\operatorname{gramG}(P_{\mathbb G})$ by
+$$ \operatorname{gramG}(P_{\mathbb G})_{i,j}=\operatorname{fockG}(P_{\mathbb G}(i),P_{\mathbb G}(j)). $$
 
-The type parameter `σ` is implicit. The argument `g : σ →₀ ℕ` is explicit. Equivalently, since variables outside the support have exponent `0` and `0! = 1`, this is the product of factorials of the finitely many exponents of `g`. This is a definition; no proof is supplied.
+<!-- lean: Formalism.A.l1G -->
+**Definition 8 (Gaussian coefficient $\ell^1$-norm).** For $Q_{\mathbb G}\in\mathbb G[\Sigma]$, set
+$$ \operatorname{l1G}(Q_{\mathbb G})=\sum_{t\in\operatorname{supp}(Q_{\mathbb G})} |\iota_{\mathbb G}((Q_{\mathbb G})_t)|\in\mathbb R, $$
+where the modulus is the complex modulus.
 
----
+<!-- lean: Formalism.A.famG -->
+**Definition 9 (Gaussian monomial translate family).** Given $A_{\mathbb G}:\Lambda\to\mathbb G[\Sigma]$ and $\beta_{\mathbb G}:\Lambda\to(\Sigma\to_0\mathbb N)$, define for $i\in\Lambda$
+$$ \operatorname{famG}(A_{\mathbb G},\beta_{\mathbb G})(i)=A_{\mathbb G}(i)X^{\beta_{\mathbb G}(i)}. $$
 
-## D2. `Formalism.A.fockZ`
+For a prime $p$ and an integer $N$, let $\operatorname{padicValInt}(p,N)$ denote the exponent of $p$ in $N$; for a natural number $n$, let $\operatorname{padicValNat}(p,n)$ denote the analogous exponent. The real logarithm $\log$ is used with the formal convention $\log 0=0$. A square matrix is positive definite when its quadratic or Hermitian form is positive on every nonzero vector; in the Gaussian case this is applied after applying $\iota_{\mathbb G}$ entrywise.
 
-For an arbitrary type `σ` and polynomials `f g : MvPolynomial σ ℤ`, define
+<!-- lean: Formalism.A.GramZ -->
+**Proposition 10 (Integer Gram determinant assertion).** The proposition states that for every choice of $k,s\in\mathbb N$, every finite index set $\Lambda$, every family $E_{\mathbb Z}:\Lambda\to\mathbb Z[\mathrm{Fin}\,k]$, every degree map $e_{\mathbb Z}:\Lambda\to\mathbb N$, and every exponent map $\alpha_{\mathbb Z}:\Lambda\to(\mathrm{Fin}\,k\to_0\mathbb N)$ satisfying
 
-$$
-\operatorname{fockZ}(f,g)
-=
-\sum_{m\in \operatorname{supp}(f)}
-f.\operatorname{coeff}(m)\; g.\operatorname{coeff}(m)\; (\operatorname{mfact}(m) : \mathbb{Z})
-\in \mathbb{Z}.
-$$
+1. $E_{\mathbb Z}(i)$ is homogeneous of degree $e_{\mathbb Z}(i)$ for every $i\in\Lambda$;
+2. $\deg(\alpha_{\mathbb Z}(i))+e_{\mathbb Z}(i)=s$ for every $i\in\Lambda$;
+3. $\operatorname{l1Z}(E_{\mathbb Z}(i))\le k^{e_{\mathbb Z}(i)}$ for every $i\in\Lambda$, with the right side regarded as an integer;
+4. the family $\operatorname{famZ}(E_{\mathbb Z},\alpha_{\mathbb Z})$ is linearly independent over $\mathbb Z$;
 
-The type parameter `σ` is implicit. The arguments `f` and `g` are explicit. This is an integer-valued factorial-weighted pairing of the exponent-vector coefficients. This is a definition; no proof is supplied.
+if $M_{\mathbb Z}=\operatorname{gramZ}(\operatorname{famZ}(E_{\mathbb Z},\alpha_{\mathbb Z}))$, then:
 
----
+(i) for all $i,j\in\Lambda$, the integer $\operatorname{mfact}(\alpha_{\mathbb Z}(i))$ divides $M_{\mathbb Z}(i,j)$;
 
-## D3. `Formalism.A.gramZ`
+(ii) the matrix obtained from $M_{\mathbb Z}$ by casting entries to real numbers is positive definite;
 
-For arbitrary types `σ` and `ι`, and a family
+(iii) $0<\det M_{\mathbb Z}$;
 
-$$
-f : ι \to MvPolynomial σ ℤ,
-$$
+(iv) $\det M_{\mathbb Z}\le \prod_{i\in\Lambda} M_{\mathbb Z}(i,i)$;
 
-define the matrix
+(v) for every $i\in\Lambda$,
+$$ M_{\mathbb Z}(i,i)\le \operatorname{mfact}(\alpha_{\mathbb Z}(i))(k^2s)^{e_{\mathbb Z}(i)}; $$
 
-$$
-\operatorname{gramZ}(f) : \operatorname{Matrix}(ι,ι,\mathbb{Z})
-$$
+(vi) $\prod_{i\in\Lambda}\operatorname{mfact}(\alpha_{\mathbb Z}(i))$ divides $\det M_{\mathbb Z}$;
 
-by
+(vii) the integer quotient satisfies
+$$ 0<\frac{\det M_{\mathbb Z}}{\prod_{i\in\Lambda}\operatorname{mfact}(\alpha_{\mathbb Z}(i))}; $$
 
-$$
-(\operatorname{gramZ}(f))_{a,b}
-=
-\operatorname{fockZ}(f(a),f(b)).
-$$
+(viii)
+$$ \frac{\det M_{\mathbb Z}}{\prod_{i\in\Lambda}\operatorname{mfact}(\alpha_{\mathbb Z}(i))}
+\le \prod_{i\in\Lambda}(k^2s)^{e_{\mathbb Z}(i)}; $$
 
-The type parameters `σ` and `ι` are implicit. The family `f` is explicit. No finiteness assumptions on `ι` are made in this definition. This is a definition; no proof is supplied.
+(ix) for every prime $p$,
+$$ \operatorname{padicValInt}(p,\det M_{\mathbb Z})
+\le \sum_{i\in\Lambda}\left(
+\operatorname{padicValNat}(p,\operatorname{mfact}(\alpha_{\mathbb Z}(i)))
++ e_{\mathbb Z}(i)\frac{\log(k^2s)}{\log p}
+\right), $$
+as a real inequality;
 
----
+(x) for every $i\in\Lambda$, $\operatorname{mfact}(\alpha_{\mathbb Z}(i))$ divides $s!$.
 
-## D4. `Formalism.A.l1Z`
+In (vii) and (viii), the quotient is the integer quotient, which is exact by (vi). In the logarithm, the integer $k^2s$ is regarded as a real number.
 
-For an arbitrary type `σ` and a polynomial `f : MvPolynomial σ ℤ`, define
+<!-- lean: Formalism.A.GramGauss -->
+**Proposition 11 (Gaussian Gram determinant assertion).** The proposition states that for every choice of $k,s\in\mathbb N$, every finite index set $\Lambda$, every family $E_{\mathbb G}:\Lambda\to\mathbb G[\mathrm{Fin}\,k]$, every degree map $e_{\mathbb G}:\Lambda\to\mathbb N$, and every exponent map $\alpha_{\mathbb G}:\Lambda\to(\mathrm{Fin}\,k\to_0\mathbb N)$ satisfying
 
-$$
-\operatorname{l1Z}(f)
-=
-\sum_{m\in \operatorname{supp}(f)}
-|f.\operatorname{coeff}(m)|
-\in \mathbb{Z}.
-$$
+1. $E_{\mathbb G}(i)$ is homogeneous of degree $e_{\mathbb G}(i)$ for every $i\in\Lambda$;
+2. $\deg(\alpha_{\mathbb G}(i))+e_{\mathbb G}(i)=s$ for every $i\in\Lambda$;
+3. $\operatorname{l1G}(E_{\mathbb G}(i))\le k^{e_{\mathbb G}(i)}$ for every $i\in\Lambda$, with the right side regarded as a real number;
+4. the family $\operatorname{famG}(E_{\mathbb G},\alpha_{\mathbb G})$ is linearly independent over $\mathbb G$;
 
-Here `|·|` is the absolute value on `ℤ`, so the sum is again an integer. The type parameter `σ` is implicit. The argument `f` is explicit. This is a definition; no proof is supplied.
+if $M_{\mathbb G}=\operatorname{gramG}(\operatorname{famG}(E_{\mathbb G},\alpha_{\mathbb G}))$, then:
 
----
+(i) for all $i,j\in\Lambda$, the Gaussian integer $\operatorname{mfact}(\alpha_{\mathbb G}(i))$ divides $M_{\mathbb G}(i,j)$;
 
-## D5. `Formalism.A.famZ`
-
-For arbitrary types `σ` and `ι`, a family
-
-$$
-E : ι \to MvPolynomial σ ℤ,
-$$
-
-a family of exponent vectors
-
-$$
-\alpha : ι \to (σ \to₀ \mathbb{N}),
-$$
-
-and an index `a : ι`, define
-
-$$
-\operatorname{famZ}(E,\alpha,a)
-=
-E(a)\cdot \operatorname{monomial}(\alpha(a),1)
-\in MvPolynomial σ ℤ.
-$$
-
-Thus `famZ` multiplies the polynomial `E a` by the monomial with exponent vector `α a` and coefficient `1`. The type parameters `σ` and `ι` are implicit. The arguments `E`, `α`, and `a` are explicit. This is a definition; no proof is supplied.
-
----
-
-## D6. `Formalism.A.fockG`
-
-For an arbitrary type `σ` and polynomials
-
-$$
-f g : MvPolynomial σ \operatorname{GaussianInt},
-$$
-
-define
-
-$$
-\operatorname{fockG}(f,g)
-=
-\sum_{m\in \operatorname{supp}(f)}
-f.\operatorname{coeff}(m)\;
-\operatorname{star}(g.\operatorname{coeff}(m))\;
-(\operatorname{mfact}(m) : \operatorname{GaussianInt})
-\in \operatorname{GaussianInt}.
-$$
-
-Here `star` is the conjugation on the Gaussian integers. The type parameter `σ` is implicit. The arguments `f` and `g` are explicit. This is a Gaussian-integer-valued Hermitian factorial-weighted pairing. This is a definition; no proof is supplied.
-
----
-
-## D7. `Formalism.A.gramG`
-
-For arbitrary types `σ` and `ι`, and a family
-
-$$
-f : ι \to MvPolynomial σ \operatorname{GaussianInt},
-$$
-
-define the matrix
-
-$$
-\operatorname{gramG}(f) : \operatorname{Matrix}(ι,ι,\operatorname{GaussianInt})
-$$
-
-by
-
-$$
-(\operatorname{gramG}(f))_{a,b}
-=
-\operatorname{fockG}(f(a),f(b)).
-$$
-
-The type parameters `σ` and `ι` are implicit. The family `f` is explicit. No finiteness assumptions on `ι` are made in this definition. This is a definition; no proof is supplied.
-
----
-
-## D8. `Formalism.A.l1G`
-
-For an arbitrary type `σ` and a polynomial
-
-$$
-f : MvPolynomial σ \operatorname{GaussianInt},
-$$
-
-define
-
-$$
-\operatorname{l1G}(f)
-=
-\sum_{m\in \operatorname{supp}(f)}
-\left\|\operatorname{GaussianInt.toComplex}(f.\operatorname{coeff}(m))\right\|
-\in \mathbb{R}.
-$$
-
-Here `GaussianInt.toComplex` maps a Gaussian integer to a complex number, and the norm is the usual complex Euclidean norm. The type parameter `σ` is implicit. The argument `f` is explicit. This is a definition; no proof is supplied.
-
----
-
-## D9. `Formalism.A.famG`
-
-For arbitrary types `σ` and `ι`, a family
-
-$$
-E : ι \to MvPolynomial σ \operatorname{GaussianInt},
-$$
-
-a family of exponent vectors
-
-$$
-\alpha : ι \to (σ \to₀ \mathbb{N}),
-$$
-
-and an index `a : ι`, define
-
-$$
-\operatorname{famG}(E,\alpha,a)
-=
-E(a)\cdot \operatorname{monomial}(\alpha(a),1)
-\in MvPolynomial σ \operatorname{GaussianInt}.
-$$
-
-Thus `famG` is the Gaussian-coefficient analogue of `famZ`. The type parameters `σ` and `ι` are implicit. The arguments `E`, `α`, and `a` are explicit. This is a definition; no proof is supplied.
-
----
-
-## D10. `Formalism.A.GramZ`
-
-`Formalism.A.GramZ` is a nullary definition whose value is a proposition. It states the following.
-
-For every pair of natural numbers `k` and `s`, for every type `ι` in `Type` equipped with a `Fintype` instance and a `DecidableEq` instance, for every family
-
-$$
-E : ι \to MvPolynomial (\operatorname{Fin} k) \mathbb{Z},
-$$
-
-every function `e : ι → ℕ`, and every family
-
-$$
-\alpha : ι \to (\operatorname{Fin} k \to₀ \mathbb{N}),
-$$
-
-if the following hypotheses hold:
-
-1. For every `a : ι`, the polynomial `E a` is homogeneous of degree `e a`.
-2. For every `a : ι`,
-   
-
-$$
-\operatorname{Finsupp.degree}(\alpha(a)) + e(a) = s,
-$$
-
-   where `Finsupp.degree` is the total degree of the exponent vector.
-3. For every `a : ι`,
-   
-
-$$
-\operatorname{l1Z}(E(a)) \le (k : \mathbb{Z})^{e(a)}.
-$$
-
-4. The family
-   
-
-$$
-a \mapsto \operatorname{famZ}(E,\alpha,a)
-$$
-
-   is linearly independent over `ℤ`,
-
-then the following conjunction holds, in this order:
-
-1. For all `a b : ι`,
-   
-
-$$
-(\operatorname{mfact}(\alpha(a)) : \mathbb{Z})
-   \mid
-   \operatorname{gramZ}(\operatorname{famZ}(E,\alpha))_{a,b}.
-$$
-
-2. The matrix obtained from
-   
-
-$$
-\operatorname{gramZ}(\operatorname{famZ}(E,\alpha))
-$$
-
-   by casting every integer entry to a real number via the canonical map `ℤ → ℝ` is positive definite.
-3. The integer determinant satisfies
-   
-
-$$
-0 <
-   \det(\operatorname{gramZ}(\operatorname{famZ}(E,\alpha))).
-$$
-
-4. The determinant is at most the product of the diagonal entries:
-   
-
-$$
-\det(\operatorname{gramZ}(\operatorname{famZ}(E,\alpha)))
-   \le
-   \prod_{a\in ι}
-   \operatorname{gramZ}(\operatorname{famZ}(E,\alpha))_{a,a}.
-$$
-
-5. For every `a : ι`,
-   
-
-$$
-\operatorname{gramZ}(\operatorname{famZ}(E,\alpha))_{a,a}
-   \le
-   (\operatorname{mfact}(\alpha(a)) : \mathbb{Z})
-   \cdot
-   \bigl((k : \mathbb{Z})^2 \cdot s\bigr)^{e(a)}.
-$$
-
-6. The product of the factorials divides the determinant:
-   
-
-$$
-\left(\prod_{a\in ι} (\operatorname{mfact}(\alpha(a)) : \mathbb{Z})\right)
-   \mid
-   \det(\operatorname{gramZ}(\operatorname{famZ}(E,\alpha))).
-$$
-
-7. With integer division,
-   
-
-$$
-0 <
-   \frac{
-   \det(\operatorname{gramZ}(\operatorname{famZ}(E,\alpha)))
-   }{
-   \prod_{a\in ι} (\operatorname{mfact}(\alpha(a)) : \mathbb{Z})
-   }.
-$$
-
-8. Still with integer division,
-   
-
-$$
-\frac{
-   \det(\operatorname{gramZ}(\operatorname{famZ}(E,\alpha)))
-   }{
-   \prod_{a\in ι} (\operatorname{mfact}(\alpha(a)) : \mathbb{Z})
-   }
-   \le
-   \prod_{a\in ι}
-   \bigl((k : \mathbb{Z})^2 \cdot s\bigr)^{e(a)}.
-$$
-
-9. For every natural prime `p`,
-   
-
-$$
-(\operatorname{padicValInt} p
-   \det(\operatorname{gramZ}(\operatorname{famZ}(E,\alpha))) : \mathbb{R})
-   \le
-   \sum_{a\in ι}
-   \left(
-   (\operatorname{padicValNat} p (\operatorname{mfact}(\alpha(a))) : \mathbb{R})
-   +
-   (e(a) : \mathbb{R})
-   \cdot
-   \frac{\log((k : \mathbb{R})^2 \cdot s)}{\log p}
-   \right),
-$$
-
-   where `log` is the real logarithm.
-10. For every `a : ι`,
-    
-
-$$
-\operatorname{mfact}(\alpha(a)) \mid s!,
-$$
-
-    as a divisibility relation in the natural numbers.
-
-This declaration is a definition of a proposition, not a theorem; no proof is supplied.
-
----
-
-## D11. `Formalism.A.GramGauss`
-
-`Formalism.A.GramGauss` is a nullary definition whose value is a proposition. It states the following.
-
-For every pair of natural numbers `k` and `s`, for every type `ι` in `Type` equipped with a `Fintype` instance and a `DecidableEq` instance, for every family
-
-$$
-E : ι \to MvPolynomial (\operatorname{Fin} k) \operatorname{GaussianInt},
-$$
-
-every function `e : ι → ℕ`, and every family
-
-$$
-\alpha : ι \to (\operatorname{Fin} k \to₀ \mathbb{N}),
-$$
-
-if the following hypotheses hold:
-
-1. For every `a : ι`, the polynomial `E a` is homogeneous of degree `e a`.
-2. For every `a : ι`,
-   
-
-$$
-\operatorname{Finsupp.degree}(\alpha(a)) + e(a) = s,
-$$
-
-   where `Finsupp.degree` is the total degree of the exponent vector.
-3. For every `a : ι`,
-   
-
-$$
-\operatorname{l1G}(E(a)) \le (k : \mathbb{R})^{e(a)}.
-$$
-
-4. The family
-   
-
-$$
-a \mapsto \operatorname{famG}(E,\alpha,a)
-$$
-
-   is linearly independent over `GaussianInt`,
-
-then the following conjunction holds, in this order:
-
-1. For all `a b : ι`,
-   
-
-$$
-(\operatorname{mfact}(\alpha(a)) : \operatorname{GaussianInt})
-   \mid
-   \operatorname{gramG}(\operatorname{famG}(E,\alpha))_{a,b}.
-$$
-
-2. The matrix obtained from
-   
-
-$$
-\operatorname{gramG}(\operatorname{famG}(E,\alpha))
-$$
-
-   by applying `GaussianInt.toComplex` to every entry is positive definite over the complex numbers.
-3. For every `a : ι`, the diagonal entry
-   
-
-$$
-G_{a,a}
-   :=
-   \operatorname{gramG}(\operatorname{famG}(E,\alpha))_{a,a}
-$$
-
-   has imaginary part zero:
-   
-
-$$
-\operatorname{im}(G_{a,a}) = 0,
-$$
-
-   and its real part satisfies
-   
-
-$$
-\operatorname{re}(G_{a,a})
-   \le
-   (\operatorname{mfact}(\alpha(a)) : \mathbb{Z})
-   \cdot
-   \bigl((k : \mathbb{Z})^2 \cdot s\bigr)^{e(a)}.
-$$
-
-4. There exists an integer `N : ℤ` such that all of the following hold:
-   - The determinant of the Gaussian-integer Gram matrix is the image of `N`:
-     
-
-$$
-\det(\operatorname{gramG}(\operatorname{famG}(E,\alpha)))
-     =
-     (N : \operatorname{GaussianInt}).
-$$
-
-   - The integer `N` is positive:
-     
-
-$$
-0 < N.
-$$
-
-   - The integer `N` is at most the product of the real parts of the diagonal entries:
-     
-
-$$
-N
-     \le
-     \prod_{a\in ι}
-     \operatorname{re}\left(
-       \operatorname{gramG}(\operatorname{famG}(E,\alpha))_{a,a}
-     \right).
-$$
-
-   - The product of factorials divides `N`:
-     
-
-$$
-\left(\prod_{a\in ι} (\operatorname{mfact}(\alpha(a)) : \mathbb{Z})\right)
-     \mid
-     N.
-$$
-
-   - With integer division,
-     
-
-$$
-0 <
-     \frac{
-       N
-     }{
-       \prod_{a\in ι} (\operatorname{mfact}(\alpha(a)) : \mathbb{Z})
-     }.
-$$
-
-   - Still with integer division,
-     
-
-$$
-\frac{
-       N
-     }{
-       \prod_{a\in ι} (\operatorname{mfact}(\alpha(a)) : \mathbb{Z})
-     }
-     \le
-     \prod_{a\in ι}
-     \bigl((k : \mathbb{Z})^2 \cdot s\bigr)^{e(a)}.
-$$
-
-   - For every natural prime `p`,
-     
-
-$$
-(\operatorname{padicValInt} p N : \mathbb{R})
-     \le
-     \sum_{a\in ι}
-     \left(
-     (\operatorname{padicValNat} p (\operatorname{mfact}(\alpha(a))) : \mathbb{R})
-     +
-     (e(a) : \mathbb{R})
-     \cdot
-     \frac{\log((k : \mathbb{R})^2 \cdot s)}{\log p}
-     \right),
-$$
-
-     where `log` is the real logarithm.
-
-This declaration is a definition of a proposition, not a theorem; no proof is supplied.
+(ii) the matrix obtained from $M_{\mathbb G}$ by applying $\iota_{\mathbb G}$ entrywise is positive definite;
+
+(iii) for every $i\in\Lambda$,
+$$ \operatorname{Im}(M_{\mathbb G}(i,i))=0
+\quad\text{and}\quad
+\operatorname{Re}(M_{\mathbb G}(i,i))
+\le \operatorname{mfact}(\alpha_{\mathbb G}(i))(k^2s)^{e_{\mathbb G}(i)}; $$
+
+(iv) there exists an integer $N$ such that $\det M_{\mathbb G}=N\cdot 1_{\mathbb G}$ and
+$$ 0<N,\qquad
+N\le \prod_{i\in\Lambda}\operatorname{Re}(M_{\mathbb G}(i,i)), $$
+$$ \prod_{i\in\Lambda}\operatorname{mfact}(\alpha_{\mathbb G}(i))\mid N, $$
+$$ 0<
+\frac{N}{\prod_{i\in\Lambda}\operatorname{mfact}(\alpha_{\mathbb G}(i))}
+\le
+\prod_{i\in\Lambda}(k^2s)^{e_{\mathbb G}(i)}, $$
+and for every prime $p$,
+$$ \operatorname{padicValInt}(p,N)
+\le \sum_{i\in\Lambda}\left(
+\operatorname{padicValNat}(p,\operatorname{mfact}(\alpha_{\mathbb G}(i)))
++ e_{\mathbb G}(i)\frac{\log(k^2s)}{\log p}
+\right). $$
+
+In (iv), the quotient is the integer quotient, which is exact by the divisibility assertion. In the logarithm, the integer $k^2s$ is regarded as a real number.

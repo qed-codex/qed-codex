@@ -1,880 +1,372 @@
 ---
 module: "src/ReciprocityTheory/GaloisValuations/Global.lean"
-declarations: ["ReciprocityTheory.Gal.cycZ"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "6b7fa844a7151f56736d027ced90f31991bee1e62fcc795f45e1dfbf24ac0923", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 43, "undecided": 31, "verified": 1, "wrong": 11}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a `noncomputable section` in the namespace `ReciprocityTheory.Gal`. It opens `NumberField`, `IsDedekindDomain`, `Pointwise`, and `Formalism.ConjugateSelfDual`.
+Let \(F\) be a number field and let \(\Omega\) be a field equipped with an \(F\)-algebra structure. Write
+\[
+G=\operatorname{Aut}_F(\Omega)
+\]
+for the group of \(F\)-algebra automorphisms of \(\Omega\). For a valuation subring \(A\subseteq\Omega\), let \(v_A\) be the associated valuation, normalized so that \(x\in A\) exactly when \(v_A(x)\le 1\). For \(\sigma\in G\), write \(\sigma A=\{\sigma(a):a\in A\}\). When continuity is discussed, \(G\) carries its natural pointwise topology as a subgroup of the homeomorphisms of \(\Omega\).
 
-Throughout, $F$ and $\Omega$ are fields with $F$ a number field and $\Omega$ an $F$-algebra. More precisely, $F,\Omega$ are universe-polymorphic types, with `[Field F]`, `[NumberField F]`, `[Field Ω]`, and `[Algebra F Ω]`. No declaration forces any type to lie in a specific universe rather than an arbitrary universe.
+The module develops decomposition and inertia theory for valuation subrings of \(\Omega\), constructs cyclotomic characters and Frobenius elements at height-one primes of the ring of integers of a number field, and proves closedness of decomposition and inertia subgroups when \(\Omega\) is an algebraic closure of \(F\). The central ideas are the congruence definition of Frobenius, the comparison of the cyclotomic character with reduction modulo powers of a prime, and the closedness of stabilizers of finite subextensions.
 
-Write
+<!-- lean: ReciprocityTheory.Gal.Dec -->
+**Definition 1 (Decomposition subgroup).** For any number field \(F\), any field \(\Omega\) with an \(F\)-algebra structure, and any valuation subring \(A\subseteq\Omega\), the decomposition subgroup is
+\[
+\operatorname{Dec}(A)=\{\sigma\in G:\sigma A=A\}.
+\]
+It is the stabilizer of \(A\) under the action of \(G\) on valuation subrings.
 
-$$
-G(F,\Omega)=\operatorname{Aut}_F(\Omega),
-$$
+<!-- lean: ReciprocityTheory.Gal.mem_Dec -->
+**Lemma 2 (Membership in the decomposition subgroup).** Let \(F\) be a number field. For \(\sigma\in G\),
+\[
+\sigma\in \operatorname{Dec}(A)\quad\Longleftrightarrow\quad \sigma A=A.
+\]
+This is immediate from the definition.
 
-the group of $F$-algebra automorphisms of $\Omega$. For a valuation subring $A$ of $\Omega$, $A.valuation$ is its valuation, and $A.decompositionSubgroup(F)$ is its decomposition subgroup in $G(F,\Omega)$. For a height-one prime $v$ of $\mathcal O_F$, write
+<!-- lean: ReciprocityTheory.Gal.apply_mem_iff_of_mem_Dec -->
+**Lemma 3 (Decomposition preserves membership in the valuation ring).** Let \(F\) be a number field. If \(\sigma\in\operatorname{Dec}(A)\), then for every \(x\in\Omega\),
+\[
+\sigma x\in A\quad\Longleftrightarrow\quad x\in A.
+\]
+Indeed, \(\sigma A=A\), so applying \(\sigma\) gives \(\sigma x\in \sigma A=A\) exactly when \(x\in A\).
 
-$$
-\mathfrak p_v=v.\mathrm{asIdeal},\qquad 
-N(v)=\operatorname{normV}(v)=\#(\mathcal O_F/\mathfrak p_v).
-$$
+<!-- lean: ReciprocityTheory.Gal.valuation_lt_one_iff' -->
+**Lemma 4 (Characterization of valuation less than one).** For any field \(\Omega\), any valuation subring \(A\subseteq\Omega\), and any \(y\in\Omega\),
+\[
+v_A(y)<1
+\quad\Longleftrightarrow\quad
+y\in A\ \text{and}\ \bigl(y=0\ \text{or}\ y^{-1}\notin A\bigr).
+\]
+If \(y=0\), both sides hold. If \(y\ne0\), then \(v_A(y)\le1\) means \(y\in A\), and \(v_A(y)<1\) is equivalent to \(v_A(y^{-1})>1\), which by the same valuation-ring property is equivalent to \(y^{-1}\notin A\).
 
-Say that $A$ lies over $v$, written `IsPlaceOver A v`, when
+<!-- lean: ReciprocityTheory.Gal.valuation_apply_lt_one_iff -->
+**Lemma 5 (Decomposition preserves the maximal ideal).** Let \(F\) be a number field. If \(\sigma\in\operatorname{Dec}(A)\), then for every \(y\in\Omega\),
+\[
+v_A(\sigma y)<1\quad\Longleftrightarrow\quad v_A(y)<1.
+\]
+Using Lemma 4, this follows from Lemma 3 together with the identities \(\sigma(y^{-1})=(\sigma y)^{-1}\) and \(\sigma y=0\iff y=0\).
 
-$$
-A.valuation(\iota(x))<1 \iff x\in \mathfrak p_v
-$$
+<!-- lean: ReciprocityTheory.Gal.mul_inv_apply -->
+**Lemma 6 (Inverse cancellation).** Let \(F\) be a number field. For \(\sigma\in G\) and \(x\in\Omega\),
+\[
+\sigma\bigl(\sigma^{-1}x\bigr)=x.
+\]
+This is the usual group-action identity.
 
-for every $x\in\mathcal O_F$, where $\iota:\mathcal O_F\to\Omega$ is induced by the algebra map $F\to\Omega$.
-
-The inertia set is
-
-$$
+For a valuation subring \(A\subseteq\Omega\), define the inertia set
+\[
 \operatorname{Inertia}(A)
 =
-\{\sigma\in A.decompositionSubgroup(F)\mid
-\forall x,\ A.valuation(x)\le 1\Rightarrow
-A.valuation(\sigma x-x)<1\}.
-$$
-
-For $q\in\mathbb N$, $\operatorname{IsFrob}(A,q,\sigma)$ means
-
-$$
-\sigma\in A.decompositionSubgroup(F)
-$$
-
-and for every $x\in\Omega$ with $A.valuation(x)\le 1$,
-
-$$
-A.valuation(\sigma x-x^q)<1.
-$$
-
-The reference cyclotomic character $\operatorname{cyc}_{F,\Omega,l}$ maps $G(F,\Omega)$ to the units of $\overline{\mathbb Q}_l=\operatorname{PadicAlgCl}_l$, and $\operatorname{cycZ}_{F,\Omega,l}$ maps $G(F,\Omega)$ to $\mathbb Z_l^\times$. Also $\operatorname{red}_r:\mathbb Z_l\to\mathbb Z/l^r\mathbb Z$ denotes reduction modulo $l^r$.
-
-In declarations D19–D28, $S$ is a set of height-one primes of $\mathcal O_F$. In declarations where indicated, the extra assumption `[IsAlgClosure F Ω]` is in force. Whenever $l$ is said to be prime, this means the typeclass assumption `[Fact l.Prime]` is present.
-
----
-
-## D1. `ReciprocityTheory.Gal.Dec`
-
-For a valuation subring $A$ of $\Omega$, the definition `Dec A` is the subgroup of $G(F,\Omega)$ equal to the decomposition subgroup $A.decompositionSubgroup(F)$. The parameter $A$ is explicit; $F$ and $\Omega$ are ambient implicit parameters.
-
----
-
-## D2. `ReciprocityTheory.Gal.mem_Dec`
-
-For $A$ and $\sigma\in G(F,\Omega)$,
-
-$$
-\sigma\in \operatorname{Dec}(A)
-\iff
-\sigma\cdot A=A,
-$$
-
-where the action is the pointwise action of automorphisms on valuation subrings. The proof is by definition.
-
----
-
-## D3. `ReciprocityTheory.Gal.apply_mem_iff_of_mem_Dec`
-
-Let $A$ be a valuation subring, let $\sigma\in G(F,\Omega)$, and assume
-
-$$
-h_\sigma:\sigma\in \operatorname{Dec}(A).
-$$
-
-Then for every $x\in\Omega$,
-
-$$
-\sigma x\in A \iff x\in A.
-$$
-
-Indeed, $h_\sigma$ gives $\sigma\cdot A=A$. The pointwise membership equivalence
-
-$$
-\sigma x\in \sigma\cdot A \iff x\in A
-$$
-
-then becomes the stated equivalence after replacing $\sigma\cdot A$ by $A$.
-
----
-
-## D4. `ReciprocityTheory.Gal.valuation_lt_one_iff'`
-
-For a valuation subring $A$ of $\Omega$ and $y\in\Omega$,
-
-$$
-A.valuation(y)<1
-\iff
-y\in A\ \text{and}\ (y=0\ \text{or}\ y^{-1}\notin A).
-$$
-
-The proof separates the case $y=0$, where both sides are immediate, from $y\ne 0$. In the nonzero case it uses the equivalence between $A.valuation(y)\le 1$ and $y\in A$, together with the criterion for $1<A.valuation(y)$ in terms of $y^{-1}\notin A$.
-
----
-
-## D5. `ReciprocityTheory.Gal.valuation_apply_lt_one_iff`
-
-Let $A$ be a valuation subring, let $\sigma\in G(F,\Omega)$, and assume
-
-$$
-h_\sigma:\sigma\in \operatorname{Dec}(A).
-$$
-
-Then for every $y\in\Omega$,
-
-$$
-A.valuation(\sigma y)<1
-\iff
-A.valuation(y)<1.
-$$
-
-The proof rewrites both sides using D4, uses that $(\sigma y)^{-1}=\sigma(y^{-1})$, applies D3 to both $y$ and $y^{-1}$, and uses injectivity of $\sigma$ for the zero condition.
-
----
-
-## D6. `ReciprocityTheory.Gal.mul_inv_apply`
-
-For $\sigma\in G(F,\Omega)$ and $x\in\Omega$,
-
-$$
-\sigma\big((\sigma^{-1})x\big)=x.
-$$
-
-The proof uses multiplication of algebra automorphisms, inverse cancellation, and the identity automorphism.
-
----
-
-## D7. `ReciprocityTheory.Gal.Ine`
-
-For a valuation subring $A$ of $\Omega$, the definition `Ine A` is the subgroup of $G(F,\Omega)$ whose underlying set is $\operatorname{Inertia}(A)$. Thus $\sigma\in \operatorname{Ine}(A)$ exactly when
-
-$$
-\sigma\in A.decompositionSubgroup(F)
-$$
-
-and for every $x\in\Omega$ with $A.valuation(x)\le 1$,
-
-$$
-A.valuation(\sigma x-x)<1.
-$$
-
-The subgroup laws are verified as follows: the identity lies in the decomposition subgroup and fixes every $x$; closure under products uses the identity
-
-$$
-(\sigma\tau)x-x=\sigma(\tau x-x)+(\sigma x-x)
-$$
-
-together with D5 and the additive inequality for valuations; closure under inverses uses the identity
-
-$$
-\sigma^{-1}x-x=-\sigma\big(\sigma^{-1}x-\sigma^{-1}x\big)
-$$
-
-and the decomposition-subgroup action on the valuation-one locus.
-
----
-
-## D8. `ReciprocityTheory.Gal.mem_Ine`
-
-For $A$ and $\sigma\in G(F,\Omega)$,
-
-$$
-\sigma\in \operatorname{Ine}(A)
-\iff
-\sigma\in \operatorname{Inertia}(A).
-$$
-
-This is by definition.
-
----
-
-## D9. `ReciprocityTheory.Gal.Ine_le_Dec`
-
-For every valuation subring $A$,
-
-$$
-\operatorname{Ine}(A)\le \operatorname{Dec}(A).
-$$
-
-Indeed, an element of $\operatorname{Ine}(A)$ belongs to $\operatorname{Inertia}(A)$, whose first component is membership in the decomposition subgroup.
-
----
-
-## D10. `ReciprocityTheory.Gal.conj_mem_Ine`
-
-Let $g,\sigma\in G(F,\Omega)$. Assume
-
-$$
-g\in \operatorname{Dec}(A)
-\quad\text{and}\quad
-\sigma\in \operatorname{Ine}(A).
-$$
-
-Then
-
-$$
-g\sigma g^{-1}\in \operatorname{Ine}(A).
-$$
-
-The proof first notes that the decomposition subgroup is closed under the displayed conjugation. For the inertia inequality, take $x$ with $A.valuation(x)\le 1$, put $y=g^{-1}x$, and use D3 to get $A.valuation(y)\le 1$. Then
-
-$$
-(g\sigma g^{-1})x-x
-=
-g(\sigma y-y).
-$$
-
-Using D5 for $g\in \operatorname{Dec}(A)$, the desired valuation inequality follows from the inertia inequality for $\sigma$ at $y$.
-
----
-
-## D11. `ReciprocityTheory.Gal.normal_Ine_subgroupOf`
-
-For every valuation subring $A$,
-
-$$
-(\operatorname{Ine}(A)).subgroupOf(\operatorname{Dec}(A))
-$$
-
-is a normal subgroup of $\operatorname{Dec}(A)$. The proof takes $n$ in this subgroup and $g\in \operatorname{Dec}(A)$, rewrites the subgroup-membership condition, and applies D10 to show $g n g^{-1}\in \operatorname{Ine}(A)$.
-
----
-
-## D12. `ReciprocityTheory.Gal.cycZ`
-
-For a prime $l$, the definition
-
-$$
-\operatorname{cycZ}_{F,\Omega,l}:G(F,\Omega)\longrightarrow \mathbb Z_l^\times
-$$
-
-is the monoid homomorphism obtained by composing the cyclotomic character of $\Omega$ at $l$ with the action homomorphism
-
-$$
-G(F,\Omega)\longrightarrow \operatorname{Aut}(\Omega).
-$$
-
-The parameters $F$ and $\Omega$ are explicit in this definition, and $l$ is an explicit prime parameter.
-
----
-
-## D13. `ReciprocityTheory.Gal.cyc_eq_map_cycZ`
-
-For a prime $l$ and $\sigma\in G(F,\Omega)$,
-
-$$
-\operatorname{cyc}_{F,\Omega,l}(\sigma)
-=
-\operatorname{Units.map}\Big(
-\mathbb Z_l \to \overline{\mathbb Q}_l
-\Big)
-\big(\operatorname{cycZ}_{F,\Omega,l}(\sigma)\big),
-$$
-
-where the ring map $\mathbb Z_l\to \overline{\mathbb Q}_l$ is the composite of the coefficient embedding $\mathbb Z_l\hookrightarrow \mathbb Q_l$ and the algebra map $\mathbb Q_l\to \operatorname{PadicAlgCl}_l$. The proof is definitional.
-
----
-
-## D14. `ReciprocityTheory.Gal.continuous_cycZ`
-
-For a prime $l$, the function
-
-$$
-\operatorname{cycZ}_{F,\Omega,l}:G(F,\Omega)\to \mathbb Z_l^\times
-$$
-
-is continuous. The proof is the continuity of the cyclotomic character supplied by the reference theorem `cyclotomicCharacter.continuous`.
-
----
-
-## D15. `ReciprocityTheory.Gal.cycMod`
-
-For a prime $l$ and $r\in\mathbb N$, the definition
-
-$$
-\operatorname{cycMod}_{F,\Omega,l,r}:G(F,\Omega)\longrightarrow
-(\mathbb Z/l^r\mathbb Z)^\times
-$$
-
-is the monoid homomorphism obtained by reducing $\operatorname{cycZ}_{F,\Omega,l}$ modulo $l^r$ using the ring homomorphism
-
-$$
-\operatorname{PadicInt.toZModPow}(r):\mathbb Z_l\to \mathbb Z/l^r\mathbb Z
-$$
-
-and then inducing on units. The parameters $F,\Omega,l,r$ are explicit.
-
----
-
-## D16. `ReciprocityTheory.Gal.IsCC`
-
-For $c\in G(F,\Omega)$, the proposition `IsCC c` means that there exists a ring homomorphism
-
-$$
+\left\{
+\sigma\in\operatorname{Dec}(A):
+\forall x\in\Omega,\ v_A(x)\le1\Rightarrow v_A(\sigma x-x)<1
+\right\}.
+\]
+Thus inertia elements act trivially on the residue field.
+
+<!-- lean: ReciprocityTheory.Gal.Ine -->
+**Definition 7 (Inertia subgroup).** Let \(F\) be a number field. The inertia subgroup \(I(A)\subseteq G\) is the subgroup whose underlying set is \(\operatorname{Inertia}(A)\).
+
+It is indeed a subgroup. The identity lies in \(\operatorname{Inertia}(A)\). If \(\sigma,\tau\in\operatorname{Inertia}(A)\), then for \(x\) with \(v_A(x)\le1\),
+\[
+(\sigma\tau)x-x=\sigma(\tau x-x)+(\sigma x-x),
+\]
+and both summands have valuation \(<1\), so the sum does as well. If \(\sigma\in\operatorname{Inertia}(A)\), then \(\sigma^{-1}\in\operatorname{Dec}(A)\). For \(x\) with \(v_A(x)\le1\), put \(y=\sigma^{-1}x\). Lemma 3 gives \(v_A(y)\le1\), hence \(v_A(\sigma y-y)<1\), and therefore
+\[
+v_A(\sigma^{-1}x-x)=v_A(-(\sigma y-y))<1.
+\]
+
+<!-- lean: ReciprocityTheory.Gal.mem_Ine -->
+**Lemma 8 (Membership in inertia).** Let \(F\) be a number field. For \(\sigma\in G\),
+\[
+\sigma\in I(A)\quad\Longleftrightarrow\quad \sigma\in\operatorname{Inertia}(A).
+\]
+This is the definition of \(I(A)\).
+
+<!-- lean: ReciprocityTheory.Gal.Ine_le_Dec -->
+**Lemma 9 (Inertia lies in decomposition).** Let \(F\) be a number field. Then
+\[
+I(A)\le \operatorname{Dec}(A).
+\]
+Indeed, every element of \(\operatorname{Inertia}(A)\) is by definition in \(\operatorname{Dec}(A)\).
+
+<!-- lean: ReciprocityTheory.Gal.conj_mem_Ine -->
+**Lemma 10 (Decomposition normalizes inertia).** Let \(F\) be a number field. If \(g\in\operatorname{Dec}(A)\) and \(\sigma\in I(A)\), then
+\[
+g\sigma g^{-1}\in I(A).
+\]
+First, \(g\sigma g^{-1}\in\operatorname{Dec}(A)\) because \(\operatorname{Dec}(A)\) is a subgroup. Let \(x\in\Omega\) with \(v_A(x)\le1\), and set \(y=g^{-1}x\). Since \(g\in\operatorname{Dec}(A)\), Lemma 3 gives \(v_A(y)\le1\). Hence \(v_A(\sigma y-y)<1\). Because \(g\in\operatorname{Dec}(A)\), Lemma 5 gives
+\[
+v_A\bigl(g(\sigma y-y)\bigr)<1.
+\]
+But \(g(\sigma y-y)=g\sigma g^{-1}x-x\), so \(g\sigma g^{-1}\in I(A)\).
+
+<!-- lean: ReciprocityTheory.Gal.normal_Ine_subgroupOf -->
+**Theorem 11 (Inertia is normal in decomposition).** Let \(F\) be a number field. The subgroup \(I(A)\) is normal in \(\operatorname{Dec}(A)\). This follows directly from Lemma 10.
+
+For a prime number \(l\), write \(\mathbb Z_l\) for the ring of \(l\)-adic integers and \(\mathbb Q_l^{\mathrm{alg}}\) for the algebraic closure of \(\mathbb Q_l\) used in the module. Let
+\[
+\chi_l:G\longrightarrow (\mathbb Q_l^{\mathrm{alg}})^\times
+\]
+be the cyclotomic character obtained by composing the cyclotomic character of \(\operatorname{Aut}(\Omega)\) with the action homomorphism \(G\to\operatorname{Aut}(\Omega)\).
+
+<!-- lean: ReciprocityTheory.Gal.cycZ -->
+**Definition 12 (Integral cyclotomic character).** For any number field \(F\), any field \(\Omega\) with an \(F\)-algebra structure, and any prime \(l\), the integral cyclotomic character is the monoid homomorphism
+\[
+\chi_{\mathbb Z,l}:G\longrightarrow \mathbb Z_l^\times
+\]
+obtained by composing the cyclotomic character of \(\operatorname{Aut}(\Omega)\) with the action \(G\to\operatorname{Aut}(\Omega)\).
+
+<!-- lean: ReciprocityTheory.Gal.cyc_eq_map_cycZ -->
+**Lemma 13 (Relation between the cyclotomic characters).** Let \(F\) be a number field. For every prime \(l\) and every \(\sigma\in G\), \(\chi_l(\sigma)\) is the image of \(\chi_{\mathbb Z,l}(\sigma)\) under the unit-group map induced by the composite
+\[
+\mathbb Z_l\longrightarrow \mathbb Q_l\longrightarrow \mathbb Q_l^{\mathrm{alg}},
+\]
+where the first map is the natural inclusion of \(\mathbb Z_l\) into \(\mathbb Q_l\) and the second is the algebra map.
+
+<!-- lean: ReciprocityTheory.Gal.continuous_cycZ -->
+**Theorem 14 (Continuity of the integral cyclotomic character).** Let \(F\) be a number field. For every prime \(l\), the map
+\[
+\chi_{\mathbb Z,l}:G\to\mathbb Z_l^\times
+\]
+is continuous. This is the continuity of the cyclotomic character composed with the continuous action map.
+
+<!-- lean: ReciprocityTheory.Gal.cycMod -->
+**Definition 15 (Modular cyclotomic character).** For any number field \(F\), any prime \(l\), and any \(r\ge0\), the modular cyclotomic character is the monoid homomorphism
+\[
+\chi_{l,r}:G\longrightarrow (\mathbb Z/l^r\mathbb Z)^\times
+\]
+obtained by reducing \(\chi_{\mathbb Z,l}\) modulo \(l^r\).
+
+<!-- lean: ReciprocityTheory.Gal.IsCC -->
+**Definition 16 (Complex conjugation element).** For any number field \(F\) and any field \(\Omega\) with an \(F\)-algebra structure, an element \(c\in G\) is a complex conjugation if there exists a ring homomorphism
+\[
 j:\Omega\longrightarrow \mathbb C
-$$
-
-such that for every $x\in\Omega$,
-
-$$
-j(c x)=\overline{j(x)},
-$$
-
-where the bar denotes complex conjugation. No further condition on $j$ is imposed.
-
----
-
-## D17. `ReciprocityTheory.Gal.placeOf`
-
-For a height-one prime $v$ of $\mathcal O_F$, the definition
-
-$$
-\operatorname{placeOf}_\Omega(v)
-$$
-
-is a valuation subring of $\Omega$ chosen by classical choice as an $A$ satisfying `IsPlaceOver A v`, with default the top valuation subring if no such $A$ exists. The parameter $\Omega$ is explicit, and $v$ is explicit. Later, D36 shows that the chosen $A$ always satisfies the condition under the ambient assumptions.
-
----
-
-## D18. `ReciprocityTheory.Gal.frobOf`
-
-For a height-one prime $v$ of $\mathcal O_F$, the definition
-
-$$
-\operatorname{frobOf}_\Omega(v)
-$$
-
-is an element of $G(F,\Omega)$ chosen by classical choice as a $\sigma$ satisfying
-
-$$
-\operatorname{IsFrob}(\operatorname{placeOf}_\Omega(v),N(v),\sigma),
-$$
-
-with default the identity automorphism if no such $\sigma$ exists. The parameter $\Omega$ is explicit, and $v$ is explicit. Later, D39 shows that the chosen $\sigma$ satisfies this condition under the additional assumption `[IsAlgClosure F Ω]`.
-
----
-
-## D19. `ReciprocityTheory.Gal.NS`
-
-Let $S$ be a set of height-one primes of $\mathcal O_F$. The definition
-
-$$
-\operatorname{NS}_\Omega(S)
-$$
-
-is the topological closure in $G(F,\Omega)$ of the normal closure of the subgroup generated by all inertia subgroups $\operatorname{Inertia}(A)$, where $v\notin S$ and $A$ ranges over valuation subrings of $\Omega$ satisfying `IsPlaceOver A v`. Equivalently, it is the topological closure of
-
-$$
-\operatorname{normalClosure}\left(
-\bigcup_{v\notin S}\ \bigcup_{\substack{A\\ \operatorname{IsPlaceOver}(A,v)}}
-\operatorname{Inertia}(A)
-\right).
-$$
-
-The parameter $\Omega$ is explicit, and $S$ is explicit.
-
----
-
-## D20. `ReciprocityTheory.Gal.normal_NS`
-
-For every set $S$ of height-one primes, the subgroup $\operatorname{NS}_\Omega(S)$ is normal in $G(F,\Omega)$. The proof unfolds the definition and uses that the topological closure of a normal subgroup is normal.
-
----
-
-## D21. `ReciprocityTheory.Gal.isClosed_NS`
-
-For every set $S$ of height-one primes, the subset
-
-$$
-\operatorname{NS}_\Omega(S)\subseteq G(F,\Omega)
-$$
-
-is closed. The proof uses that a subgroup is closed after taking its topological closure.
-
----
-
-## D22. `ReciprocityTheory.Gal.GS`
-
-For a set $S$ of height-one primes, the abbreviation
-
-$$
-\operatorname{GS}_\Omega(S)
-$$
-
-is the quotient group
-
-$$
-G(F,\Omega)/\operatorname{NS}_\Omega(S).
-$$
-
-The parameter $\Omega$ is explicit, and $S$ is explicit.
-
----
-
-## D23. `ReciprocityTheory.Gal.toGS`
-
-For a set $S$, the definition
-
-$$
-\operatorname{toGS}_\Omega(S):G(F,\Omega)\to \operatorname{GS}_\Omega(S)
-$$
-
-is the canonical quotient monoid homomorphism onto the quotient by $\operatorname{NS}_\Omega(S)$. The parameter $\Omega$ is explicit, and $S$ is explicit.
-
----
-
-## D24. `ReciprocityTheory.Gal.continuous_toGS`
-
-For every set $S$, the quotient map
-
-$$
-\operatorname{toGS}_\Omega(S):G(F,\Omega)\to \operatorname{GS}_\Omega(S)
-$$
-
-is continuous. The proof is the continuity of the canonical quotient map.
-
----
-
-## D25. `ReciprocityTheory.Gal.locHom`
-
-For a valuation subring $A$ of $\Omega$, the definition
-
-$$
-\operatorname{locHom}_S(A):\operatorname{Dec}(A)\longrightarrow \operatorname{GS}_\Omega(S)
-$$
-
-is the monoid homomorphism obtained by restricting $\operatorname{toGS}_\Omega(S)$ to $\operatorname{Dec}(A)$ along the subgroup inclusion. The set $S$ is the ambient parameter from the section.
-
----
-
-## D26. `ReciprocityTheory.Gal.continuous_locHom`
-
-For every valuation subring $A$, the homomorphism
-
-$$
-\operatorname{locHom}_S(A):\operatorname{Dec}(A)\to \operatorname{GS}_\Omega(S)
-$$
-
-is continuous. The proof composes the continuity of $\operatorname{toGS}_\Omega(S)$ with the continuity of the subtype inclusion of $\operatorname{Dec}(A)$.
-
----
-
-## D27. `ReciprocityTheory.Gal.UnramOutside`
-
-Let $H$ be a group and let
-
-$$
-\rho:G(F,\Omega)\to H
-$$
-
-be a monoid homomorphism. The proposition `UnramOutside S ρ` means
-
-$$
-\forall \sigma\in \operatorname{NS}_\Omega(S),\quad \rho(\sigma)=1.
-$$
-
-The group $H$ is universe-polymorphic.
-
----
-
-## D28. `ReciprocityTheory.Gal.unramOutside_iff`
-
-Let $H$ be a group with a topology that is Hausdorff, and let
-
-$$
-\rho:G(F,\Omega)\to H
-$$
-
-be a continuous monoid homomorphism. Then
-
-$$
-\operatorname{UnramOutside}_S(\rho)
-\iff
-\forall v\notin S,\ \forall A,\ 
-\operatorname{IsPlaceOver}(A,v)
-\Rightarrow
-\forall \sigma\in \operatorname{Inertia}(A),\ 
-\rho(\sigma)=1.
-$$
-
-For the forward direction, each inertia element appearing on the right belongs to the union used to define $\operatorname{NS}_\Omega(S)$, hence to its normal closure and its topological closure, so $\rho$ kills it. For the reverse direction, the hypothesis shows that the normal closure of the generating union lies in the kernel of $\rho$. The kernel is closed because $\rho$ is continuous and $H$ is Hausdorff. Therefore the topological closure $\operatorname{NS}_\Omega(S)$ also lies in the kernel, which is exactly the assertion that $\rho$ kills every element of $\operatorname{NS}_\Omega(S)$.
-
----
-
-## D29. `ReciprocityTheory.Gal.valuation_natCast_le_one`
-
-For a valuation subring $A$ of $\Omega$ and $n\in\mathbb N$,
-
-$$
-A.valuation(n:\Omega)\le 1.
-$$
-
-The proof uses the equivalence between valuation at most $1$ and membership in $A$, together with the fact that natural numbers embed into every valuation subring.
-
----
-
-## D30. `ReciprocityTheory.Gal.not_valuation_lt_one_of_isPlaceOver`
-
-Let $l\in\mathbb N$, let $A$ be a valuation subring of $\Omega$, and let $v$ be a height-one prime of $\mathcal O_F$. Assume
-
-$$
-l\notin \mathfrak p_v
-$$
-
-(where $l$ is viewed in $\mathcal O_F$) and
-
-$$
-\operatorname{IsPlaceOver}(A,v).
-$$
-
-Then for every $n\in\mathbb N$,
-
-$$
-\neg\big(A.valuation((l^n:\mathbb N):\Omega)<1\big).
-$$
-
-If the valuation were $<1$, the place-over condition would imply that the element $(l^n:\mathbb N)$ lies in $\mathfrak p_v$. Since $\mathfrak p_v$ is prime, this would imply $l\in\mathfrak p_v$, contradicting the hypothesis.
-
----
-
-## D31. `ReciprocityTheory.Gal.cycZ_toZModPow_eq`
-
-Assume `[IsAlgClosure F Ω]`. Let $l$ be prime, let $A$ be a valuation subring of $\Omega$, and let $v$ be a height-one prime with
-
-$$
-l\notin\mathfrak p_v
-\quad\text{and}\quad
-\operatorname{IsPlaceOver}(A,v).
-$$
-
-Let $\sigma\in G(F,\Omega)$ and $q\in\mathbb N$, and assume
-
-$$
-\forall x\in\Omega,\quad
-A.valuation(x)\le 1
-\Rightarrow
-A.valuation(\sigma x-x^q)<1.
-$$
-
-Then for every $n\in\mathbb N$,
-
-$$
-\operatorname{red}_n\big((\operatorname{cycZ}_{F,\Omega,l}(\sigma):\mathbb Z_l^\times):\mathbb Z_l\big)
+\]
+such that
+\[
+j(c x)=\overline{j(x)}
+\]
+for every \(x\in\Omega\).
+
+For a height-one prime \(\mathfrak p\) of the ring of integers \(\mathcal O_F\) of a number field \(F\), write \(N(\mathfrak p)=|\mathcal O_F/\mathfrak p|\) for its norm. We say that a valuation subring \(A\subseteq\Omega\) lies over \(\mathfrak p\), written \(A\mid\mathfrak p\), if for every \(x\in\mathcal O_F\),
+\[
+v_A(x)<1\quad\Longleftrightarrow\quad x\in\mathfrak p,
+\]
+where \(x\) is viewed in \(\Omega\) through the \(F\)-algebra structure. For \(q\in\mathbb N\), an element \(\sigma\in G\) is a \(q\)-Frobenius for \(A\) if \(\sigma\in\operatorname{Dec}(A)\) and for every \(x\in\Omega\) with \(v_A(x)\le1\),
+\[
+v_A(\sigma x-x^q)<1.
+\]
+
+<!-- lean: ReciprocityTheory.Gal.placeOf -->
+**Definition 17 (Chosen place above a prime).** For a number field \(F\) and a height-one prime \(\mathfrak p\) of \(\mathcal O_F\), let \(A_{\mathfrak p}\) be the valuation subring of \(\Omega\) chosen by classical choice to lie over \(\mathfrak p\), with the top valuation subring as default. The existence of such a valuation subring is proved in Theorem 35.
+
+<!-- lean: ReciprocityTheory.Gal.frobOf -->
+**Definition 18 (Chosen Frobenius above a prime).** For a number field \(F\) and a height-one prime \(\mathfrak p\) of \(\mathcal O_F\), let \(\varphi_{\mathfrak p}\in G\) be the element chosen by classical choice to be a \(N(\mathfrak p)\)-Frobenius for \(A_{\mathfrak p}\), with the identity as default. The existence of such an element is proved in Theorem 38.
+
+<!-- lean: ReciprocityTheory.Gal.NS -->
+**Definition 19 (Subgroup unramified outside a set of primes).** Let \(F\) be a number field, let \(\Omega\) be an \(F\)-algebra field, and let \(S\) be a set of height-one primes of \(\mathcal O_F\). Define
+\[
+\operatorname{NS}(S)
 =
-\operatorname{red}_n(q:\mathbb Z_l).
-$$
+\overline{
+\left\langle
+\bigcup_{\mathfrak p\notin S}
+\bigcup_{A:\ A\mid\mathfrak p}
+\operatorname{Inertia}(A)
+\right\rangle^{\mathrm{norm}}
+},
+\]
+where \(\langle\ \cdot\ \rangle^{\mathrm{norm}}\) denotes the normal closure in \(G\), and the outer bar denotes topological closure in \(G\).
 
-The proof chooses a primitive $l^n$-th root of unity $\zeta$ in $\Omega$. The cyclotomic-character specification gives
+<!-- lean: ReciprocityTheory.Gal.normal_NS -->
+**Lemma 20 (Normality of the unramified-outside subgroup).** For any \(S\), the subgroup \(\operatorname{NS}(S)\) is normal in \(G\). Indeed, it is the topological closure of a normal subgroup, and the topological closure of a normal subgroup is normal.
 
-$$
+<!-- lean: ReciprocityTheory.Gal.isClosed_NS -->
+**Theorem 21 (Closedness of the unramified-outside subgroup).** Let \(F\) be a number field. For every set \(S\) of height-one primes of \(\mathcal O_F\), the subgroup \(\operatorname{NS}(S)\) is closed in \(G\). This is immediate because it is defined as a topological closure.
+
+<!-- lean: ReciprocityTheory.Gal.GS -->
+**Definition 22 (Quotient by the unramified-outside subgroup).** For any \(S\), set
+\[
+G_S=G/\operatorname{NS}(S).
+\]
+
+<!-- lean: ReciprocityTheory.Gal.toGS -->
+**Definition 23 (Quotient map).** Let
+\[
+\pi_S:G\longrightarrow G_S
+\]
+be the canonical quotient homomorphism.
+
+<!-- lean: ReciprocityTheory.Gal.continuous_toGS -->
+**Lemma 24 (Continuity of the quotient map).** Let \(F\) be a number field. The quotient map \(\pi_S:G\to G_S\) is continuous. This is the standard continuity of the quotient map.
+
+<!-- lean: ReciprocityTheory.Gal.locHom -->
+**Definition 25 (Local restriction map).** For a valuation subring \(A\subseteq\Omega\), define
+\[
+\operatorname{loc}_A:\operatorname{Dec}(A)\longrightarrow G_S
+\]
+as the composite of the inclusion \(\operatorname{Dec}(A)\hookrightarrow G\) followed by the quotient map \(\pi_S:G\to G_S\).
+
+<!-- lean: ReciprocityTheory.Gal.continuous_locHom -->
+**Lemma 26 (Continuity of the local restriction map).** Let \(F\) be a number field. For every valuation subring \(A\subseteq\Omega\), the map \(\operatorname{loc}_A\) is continuous. It is a composite of the continuous inclusion \(\operatorname{Dec}(A)\hookrightarrow G\) and the continuous quotient map \(\pi_S\).
+
+<!-- lean: ReciprocityTheory.Gal.UnramOutside -->
+**Definition 27 (Unramified outside \(S\)).** Let \(H\) be a group and let \(\rho:G\to H\) be a homomorphism. We say that \(\rho\) is unramified outside \(S\) if
+\[
+\rho(\sigma)=1
+\]
+for every \(\sigma\in\operatorname{NS}(S)\).
+
+<!-- lean: ReciprocityTheory.Gal.unramOutside_iff -->
+**Theorem 28 (Criterion for being unramified outside \(S\)).** Let \(F\) be a number field, let \(H\) be a Hausdorff topological group, and let \(\rho:G\to H\) be a continuous homomorphism. Then \(\rho\) is unramified outside \(S\) if and only if for every \(\mathfrak p\notin S\), every valuation subring \(A\) lying over \(\mathfrak p\), and every \(\sigma\in\operatorname{Inertia}(A)\), one has
+\[
+\rho(\sigma)=1.
+\]
+If the latter condition holds, then the kernel of \(\rho\) is a closed normal subgroup containing every \(\operatorname{Inertia}(A)\) with \(\mathfrak p\notin S\). Hence it contains their normal closure, and by closedness it contains its topological closure \(\operatorname{NS}(S)\). Thus \(\rho\) is trivial on \(\operatorname{NS}(S)\). Conversely, each \(\operatorname{Inertia}(A)\) with \(\mathfrak p\notin S\) is contained in \(\operatorname{NS}(S)\) by construction, so triviality on \(\operatorname{NS}(S)\) gives the displayed condition.
+
+<!-- lean: ReciprocityTheory.Gal.valuation_natCast_le_one -->
+**Lemma 29 (Natural numbers have valuation at most one).** For any field \(\Omega\), any valuation subring \(A\subseteq\Omega\), and any \(n\in\mathbb N\),
+\[
+v_A(n)\le1.
+\]
+Indeed, every natural number lies in the prime subring, hence in \(A\), and \(A=\{x:v_A(x)\le1\}\).
+
+<!-- lean: ReciprocityTheory.Gal.not_valuation_lt_one_of_isPlaceOver -->
+**Lemma 30 (Prime-to-\(\mathfrak p\) powers are not in the maximal ideal).** Let \(F\) be a number field. Let \(l\in\mathbb N\), let \(A\subseteq\Omega\) be a valuation subring, and let \(\mathfrak p\) be a height-one prime of \(\mathcal O_F\). If \(l\notin\mathfrak p\) and \(A\) lies over \(\mathfrak p\), then for every \(n\in\mathbb N\),
+\[
+v_A(l^n)\not<1.
+\]
+If \(v_A(l^n)<1\), then the defining property of lying over \(\mathfrak p\) would give \(l^n\in\mathfrak p\). Since \(\mathfrak p\) is prime, this implies \(l\in\mathfrak p\), contrary to the hypothesis.
+
+<!-- lean: ReciprocityTheory.Gal.cycZ_toZModPow_eq -->
+**Theorem 31 (Cyclotomic character modulo powers of \(l\)).** Let \(F\) be a number field, let \(\Omega\) be an algebraic closure of \(F\), let \(l\) be a prime, let \(A\subseteq\Omega\) lie over \(\mathfrak p\), and assume \(l\notin\mathfrak p\). Let \(\sigma\in G\) and \(q\in\mathbb N\). Suppose that for every \(x\in\Omega\) with \(v_A(x)\le1\),
+\[
+v_A(\sigma x-x^q)<1.
+\]
+Then for every \(n\ge0\),
+\[
+\chi_{\mathbb Z,l}(\sigma)\equiv q \pmod{l^n}
+\]
+in \(\mathbb Z/l^n\mathbb Z\). Equivalently, the reduction of the \(l\)-adic unit \(\chi_{\mathbb Z,l}(\sigma)\) modulo \(l^n\) equals the reduction of \(q\) modulo \(l^n\).
+
+For the proof, choose a primitive \(l^n\)-th root of unity \(\zeta\) in \(\Omega\). The cyclotomic character gives
+\[
 \sigma\zeta=\zeta^m,
-$$
+\]
+where \(m\) is the reduction of \(\chi_{\mathbb Z,l}(\sigma)\) modulo \(l^n\). The hypothesis gives \(v_A(\sigma\zeta-\zeta^q)<1\), so \(\zeta^m\equiv\zeta^q\) modulo the maximal ideal of \(A\). Because \(l\notin\mathfrak p\), Lemma 30 shows that \(l^n\) is not in the maximal ideal, so \(\zeta\) remains a primitive \(l^n\)-th root of unity modulo that ideal. Hence \(m\equiv q\pmod{l^n}\).
 
-where $m$ is the natural representative of $\operatorname{red}_n(\operatorname{cycZ}_{F,\Omega,l}(\sigma))$. The root of unity $\zeta$ has valuation at most $1$, so the assumed Frobenius inequality gives
+<!-- lean: ReciprocityTheory.Gal.eq_of_isPlaceOver -->
+**Lemma 32 (A valuation ring lies over at most one prime).** Let \(F\) be a number field. If a valuation subring \(A\subseteq\Omega\) lies over both \(\mathfrak p\) and \(\mathfrak p'\), then \(\mathfrak p=\mathfrak p'\). Indeed, for every \(x\in\mathcal O_F\),
+\[
+x\in\mathfrak p
+\Longleftrightarrow
+v_A(x)<1
+\Longleftrightarrow
+x\in\mathfrak p',
+\]
+so the two prime ideals are equal.
 
-$$
-A.valuation(\zeta^m-\zeta^q)<1.
-$$
-
-Both $\zeta^m$ and $\zeta^q$ are $l^n$-th roots of unity. The element $l^n$ is not in the maximal ideal, so D30 supplies the needed valuation condition for the root-of-unity comparison lemma `eq_of_pow_eq_one`. Hence $\zeta^m=\zeta^q$. Since $\zeta$ is a primitive $l^n$-th root, this gives $m\equiv q\pmod{l^n}$, which is exactly the asserted equality after reduction modulo $l^n$.
-
----
-
-## D32. `ReciprocityTheory.Gal.eq_of_isPlaceOver`
-
-Let $A$ be a valuation subring of $\Omega$, and let $v,v'$ be height-one primes of $\mathcal O_F$. If
-
-$$
-\operatorname{IsPlaceOver}(A,v)
-\quad\text{and}\quad
-\operatorname{IsPlaceOver}(A,v'),
-$$
-
-then
-
-$$
-v=v'.
-$$
-
-The proof shows $\mathfrak p_v=\mathfrak p_{v'}$ by extensionality: for each $x\in\mathcal O_F$, the two place-over equivalences identify $x\in\mathfrak p_v$ with the same inequality $A.valuation(\iota x)<1$, hence with $x\in\mathfrak p_{v'}$. Height-one primes are then equal by extensionality.
-
----
-
-## D33. `ReciprocityTheory.Gal.inv_mul_mem_Ine_of_isFrob`
-
-Let $A$ be a valuation subring, $q\in\mathbb N$, and $\sigma,\tau\in G(F,\Omega)$. Assume
-
-$$
-\operatorname{IsFrob}(A,q,\sigma)
-\quad\text{and}\quad
-\operatorname{IsFrob}(A,q,\tau).
-$$
-
-Then
-
-$$
-\sigma^{-1}\tau\in \operatorname{Ine}(A).
-$$
-
-The proof extracts from the two Frobenius hypotheses that $\sigma,\tau\in\operatorname{Dec}(A)$, hence also $\sigma^{-1}\tau\in\operatorname{Dec}(A)$. For $x$ with $A.valuation(x)\le 1$, one uses D5 for $\sigma$ and computes
-
-$$
-\sigma((\sigma^{-1}\tau)x-x)
+<!-- lean: ReciprocityTheory.Gal.inv_mul_mem_Ine_of_isFrob -->
+**Lemma 33 (Two Frobenius elements differ by inertia).** Let \(F\) be a number field. If \(\sigma\) and \(\tau\) are \(q\)-Frobenius elements for the same valuation subring \(A\), then
+\[
+\sigma^{-1}\tau\in I(A).
+\]
+Both \(\sigma\) and \(\tau\) lie in \(\operatorname{Dec}(A)\), so \(\sigma^{-1}\tau\in\operatorname{Dec}(A)\). For \(x\) with \(v_A(x)\le1\),
+\[
+\sigma\bigl((\sigma^{-1}\tau)x-x\bigr)
 =
 (\tau x-x^q)-(\sigma x-x^q).
-$$
+\]
+The two terms on the right have valuation \(<1\), hence so does their difference. Since \(\sigma\in\operatorname{Dec}(A)\), Lemma 5 gives \(v_A((\sigma^{-1}\tau)x-x)<1\). Thus \(\sigma^{-1}\tau\in\operatorname{Inertia}(A)=I(A)\).
 
-The valuation of the right-hand side is $<1$ by the two Frobenius inequalities and the ultrametric inequality. D5 then gives the required inertia inequality for $\sigma^{-1}\tau$.
-
----
-
-## D34. `ReciprocityTheory.Gal.isFrob_mul_of_mem_Ine`
-
-Let $A$ be a valuation subring, $q\in\mathbb N$, $\sigma\in G(F,\Omega)$, and $\iota\in G(F,\Omega)$. Assume
-
-$$
-\operatorname{IsFrob}(A,q,\sigma)
-\quad\text{and}\quad
-\iota\in\operatorname{Ine}(A).
-$$
-
-Then
-
-$$
-\operatorname{IsFrob}(A,q,\sigma\iota).
-$$
-
-The proof uses that $\sigma$ lies in the decomposition subgroup and that $\iota$, being in inertia, also lies in the decomposition subgroup; hence $\sigma\iota$ lies in the decomposition subgroup. For $x$ with $A.valuation(x)\le 1$, it computes
-
-$$
-(\sigma\iota)x-x^q
+<!-- lean: ReciprocityTheory.Gal.isFrob_mul_of_mem_Ine -->
+**Lemma 34 (Multiplying a Frobenius by inertia).** Let \(F\) be a number field. If \(\sigma\) is a \(q\)-Frobenius for \(A\) and \(\eta\in I(A)\), then \(\sigma\eta\) is also a \(q\)-Frobenius for \(A\). The product lies in \(\operatorname{Dec}(A)\). For \(x\) with \(v_A(x)\le1\),
+\[
+(\sigma\eta)x-x^q
 =
-\sigma(\iota x-x)+(\sigma x-x^q).
-$$
+\sigma(\eta x-x)+(\sigma x-x^q).
+\]
+Since \(\eta\in I(A)\), we have \(v_A(\eta x-x)<1\), and because \(\sigma\in\operatorname{Dec}(A)\), Lemma 5 gives \(v_A(\sigma(\eta x-x))<1\). The second summand has valuation \(<1\) by the Frobenius property of \(\sigma\). Their sum also has valuation \(<1\).
 
-The first term has valuation $<1$ by applying D5 to $\sigma$ and the inertia inequality for $\iota$; the second has valuation $<1$ by the Frobenius inequality for $\sigma$. Their sum has valuation $<1$ by the ultrametric inequality.
+<!-- lean: ReciprocityTheory.Gal.exists_isPlaceOver -->
+**Theorem 35 (Existence of a place above a prime).** Let \(F\) be a number field. For every height-one prime \(\mathfrak p\) of \(\mathcal O_F\), there exists a valuation subring \(A\subseteq\Omega\) lying over \(\mathfrak p\). The local ring of \(\mathcal O_F\) at \(\mathfrak p\) maps into \(\Omega\); by the standard extension theorem for local subrings of a field, this local subring is contained in a valuation subring \(A\subseteq\Omega\). The construction gives exactly the condition \(v_A(x)<1\iff x\in\mathfrak p\) for \(x\in\mathcal O_F\).
 
----
+<!-- lean: ReciprocityTheory.Gal.isPlaceOver_placeOf -->
+**Corollary 36 (The chosen place lies above the prime).** Let \(F\) be a number field. For every height-one prime \(\mathfrak p\) of \(\mathcal O_F\), the chosen valuation subring \(A_{\mathfrak p}\) lies over \(\mathfrak p\). This follows from the choice defining \(A_{\mathfrak p}\) together with Theorem 35.
 
-## D35. `ReciprocityTheory.Gal.exists_isPlaceOver`
+<!-- lean: ReciprocityTheory.Gal.exists_smul_eq_of_isPlaceOver -->
+**Theorem 37 (Transitivity of the Galois action on places).** Let \(F\) be a number field and let \(\Omega\) be an algebraic closure of \(F\). If valuation subrings \(A,A'\subseteq\Omega\) both lie over the same height-one prime \(\mathfrak p\), then there exists \(\sigma\in G\) such that
+\[
+\sigma A=A'.
+\]
+This follows from the Galois transitivity result for valuations over a fixed prime: the valuation subrings \(A\) and \(A'\) induce prime ideals \(P_A\) and \(P_{A'}\) in the integral closure \(\mathcal I\) of \(\mathcal O_F\) in \(\Omega\) that both contract to \(\mathfrak p\); by profinite Galois transitivity on prime ideals of \(\mathcal I\) lying over \(\mathfrak p\), there exists \(\sigma\in G\) with \(\sigma\cdot P_A=P_{A'}\), which implies that \(\sigma A\) and \(A'\) agree on the valuation-less-than-one locus of elements integral over \(\mathbb Z\) and therefore \(\sigma A=A'\).
 
-For every height-one prime $v$ of $\mathcal O_F$, there exists a valuation subring $A$ of $\Omega$ such that
+<!-- lean: ReciprocityTheory.Gal.exists_isFrob -->
+**Theorem 38 (Existence of a Frobenius element).** Let \(F\) be a number field and let \(\Omega\) be an algebraic closure of \(F\). If a valuation subring \(A\subseteq\Omega\) lies over \(\mathfrak p\), then there exists \(\sigma\in G\) such that \(\sigma\) is an \(N(\mathfrak p)\)-Frobenius for \(A\). This is the standard existence of a lift of the Frobenius automorphism of the residue field to the algebraic closure.
 
-$$
-\operatorname{IsPlaceOver}(A,v).
-$$
+<!-- lean: ReciprocityTheory.Gal.isFrob_frobOf -->
+**Corollary 39 (The chosen Frobenius is a Frobenius).** Let \(F\) be a number field and let \(\Omega\) be an algebraic closure of \(F\). For every height-one prime \(\mathfrak p\), the chosen element \(\varphi_{\mathfrak p}\) is an \(N(\mathfrak p)\)-Frobenius for \(A_{\mathfrak p}\). This follows from the choice defining \(\varphi_{\mathfrak p}\), Corollary 36, and Theorem 38.
 
-The parameter $\Omega$ is explicit. The proof starts with the valuation subring of $F$ attached to $v$, maps it into $\Omega$, observes that the image is a local subring, and extends it to a valuation subring $B$ of $\Omega$ using the existence of a valuation subring above a local subring. It then checks the place-over condition for $B$: the forward implication is proved by contradiction using that the inverse of an element of $F$ with valuation $1$ lies in the local subring, and the reverse implication is proved by a unit/nonunit argument in the local subring. Thus $B$ lies over $v$.
+<!-- lean: ReciprocityTheory.Gal.cyc_eq_one_of_mem_Ine -->
+**Theorem 40 (Cyclotomic character is trivial on inertia).** Let \(F\) be a number field and let \(\Omega\) be an algebraic closure of \(F\). Let \(l\) be a prime, let \(A\subseteq\Omega\) lie over \(\mathfrak p\), and assume \(l\notin\mathfrak p\). If \(\sigma\in I(A)\), then
+\[
+\chi_l(\sigma)=1.
+\]
+Indeed, \(\sigma\in\operatorname{Inertia}(A)\) means that for every \(x\) with \(v_A(x)\le1\), \(v_A(\sigma x-x)<1\). Applying Theorem 31 with \(q=1\) gives \(\chi_{\mathbb Z,l}(\sigma)\equiv1\pmod{l^n}\) for every \(n\). Since the reduction maps separate points of \(\mathbb Z_l\), we get \(\chi_{\mathbb Z,l}(\sigma)=1\). Lemma 13 then gives \(\chi_l(\sigma)=1\).
 
----
+<!-- lean: ReciprocityTheory.Gal.cycZ_of_isFrob -->
+**Theorem 41 (Cyclotomic character of a Frobenius element).** Let \(F\) be a number field and let \(\Omega\) be an algebraic closure of \(F\). Let \(l\) be a prime, let \(A\subseteq\Omega\) lie over \(\mathfrak p\), and assume \(l\notin\mathfrak p\). If \(\sigma\) is an \(N(\mathfrak p)\)-Frobenius for \(A\), then
+\[
+\chi_{\mathbb Z,l}(\sigma)=N(\mathfrak p)
+\]
+in \(\mathbb Z_l\). The Frobenius property is exactly the hypothesis of Theorem 31 with \(q=N(\mathfrak p)\). Hence \(\chi_{\mathbb Z,l}(\sigma)\equiv N(\mathfrak p)\pmod{l^n}\) for every \(n\), and the reduction maps separate points of \(\mathbb Z_l\).
 
-## D36. `ReciprocityTheory.Gal.isPlaceOver_placeOf`
+We now turn to closedness. We use the following elementary observation. Since \(\Omega\) is algebraic over \(F\), for each \(x\in\Omega\) the extension \(F(x)/F\) is finite. The fixing subgroup of \(F(x)\) in \(G\) is open. Consequently, for any property \(P\) of elements of \(\Omega\), the set
+\[
+\{\tau\in G:P(\tau x)\}
+\]
+is closed: if \(\sigma\) lies outside it, then the open neighborhood
+\[
+\{\tau\in G:\sigma^{-1}\tau\ \text{fixes}\ F(x)\}
+\]
+consists of elements \(\tau\) with \(\tau x=\sigma x\), hence also outside the set.
 
-For every height-one prime $v$ of $\mathcal O_F$,
-
-$$
-\operatorname{IsPlaceOver}(\operatorname{placeOf}_\Omega(v),v).
-$$
-
-The proof is the defining property of classical choice, applied after D35 has shown that the choice predicate is nonempty.
-
----
-
-## D37. `ReciprocityTheory.Gal.exists_smul_eq_of_isPlaceOver`
-
-Assume `[IsAlgClosure F Ω]`. Let $A,A'$ be valuation subrings of $\Omega$, and let $v$ be a height-one prime. If
-
-$$
-\operatorname{IsPlaceOver}(A,v)
-\quad\text{and}\quad
-\operatorname{IsPlaceOver}(A',v),
-$$
-
-then there exists $\sigma\in G(F,\Omega)$ such that
-
-$$
-\sigma\cdot A=A'.
-$$
-
-The proof invokes the reference result `exists_smul_eq_of_over` with the two place-over hypotheses.
-
----
-
-## D38. `ReciprocityTheory.Gal.exists_isFrob`
-
-Assume `[IsAlgClosure F Ω]`. Let $A$ be a valuation subring of $\Omega$, and let $v$ be a height-one prime. If
-
-$$
-\operatorname{IsPlaceOver}(A,v),
-$$
-
-then there exists $\sigma\in G(F,\Omega)$ such that
-
-$$
-\operatorname{IsFrob}(A,N(v),\sigma).
-$$
-
-The proof invokes the reference result `exists_frob_over` with the place-over hypothesis.
-
----
-
-## D39. `ReciprocityTheory.Gal.isFrob_frobOf`
-
-Assume `[IsAlgClosure F Ω]`. For every height-one prime $v$,
-
-$$
-\operatorname{IsFrob}
-\big(
-\operatorname{placeOf}_\Omega(v),
-N(v),
-\operatorname{frobOf}_\Omega(v)
-\big).
-$$
-
-The proof is the defining property of the classical choice in `frobOf`, using D36 to know that $\operatorname{placeOf}_\Omega(v)$ lies over $v$, and D38 to know that a Frobenius element exists.
-
----
-
-## D40. `ReciprocityTheory.Gal.cyc_eq_one_of_mem_Ine`
-
-Assume `[IsAlgClosure F Ω]`. Let $l$ be prime, let $A$ be a valuation subring, and let $v$ be a height-one prime with
-
-$$
-l\notin\mathfrak p_v
-\quad\text{and}\quad
-\operatorname{IsPlaceOver}(A,v).
-$$
-
-If
-
-$$
-\sigma\in\operatorname{Ine}(A),
-$$
-
-then
-
-$$
-\operatorname{cyc}_{F,\Omega,l}(\sigma)=1.
-$$
-
-The proof extracts the inertia inequality from $\sigma\in\operatorname{Ine}(A)$. Applying D31 with $q=1$ and every $n$, it obtains
-
-$$
-\operatorname{red}_n(\operatorname{cycZ}_{F,\Omega,l}(\sigma))
-=
-\operatorname{red}_n(1)
-$$
-
-for all $n$. The reduction maps jointly detect equality in $\mathbb Z_l$, so the underlying element of $\operatorname{cycZ}_{F,\Omega,l}(\sigma)$ is $1$. Hence the unit is $1$, and D13 gives $\operatorname{cyc}_{F,\Omega,l}(\sigma)=1$.
-
----
-
-## D41. `ReciprocityTheory.Gal.cycZ_of_isFrob`
-
-Assume `[IsAlgClosure F Ω]`. Let $l$ be prime, let $A$ be a valuation subring, and let $v$ be a height-one prime with
-
-$$
-l\notin\mathfrak p_v
-\quad\text{and}\quad
-\operatorname{IsPlaceOver}(A,v).
-$$
-
-If
-
-$$
-\operatorname{IsFrob}(A,N(v),\sigma),
-$$
-
-then, viewing $\operatorname{cycZ}_{F,\Omega,l}(\sigma)$ as an element of $\mathbb Z_l$ by forgetting the unit,
-
-$$
-(\operatorname{cycZ}_{F,\Omega,l}(\sigma):\mathbb Z_l)
-=
-(N(v):\mathbb Z_l).
-$$
-
-The proof extracts the Frobenius inequality from the hypothesis, applies D31 with $q=N(v)$, and uses that the reduction maps modulo all $l^n$ jointly detect equality in $\mathbb Z_l$.
-
----
-
-## D42. `ReciprocityTheory.Gal.isClosed_Dec`
-
-Assume `[IsAlgClosure F Ω]`. For every valuation subring $A$ of $\Omega$, the decomposition subgroup
-
-$$
-\operatorname{Dec}(A)\subseteq G(F,\Omega)
-$$
-
-is closed.
-
-The proof uses a private closure lemma: under `[IsAlgClosure F Ω]`, for every $x\in\Omega$ and every predicate $P$ on $\Omega$, the set
-
-$$
-\{\tau\in G(F,\Omega)\mid P(\tau x)\}
-$$
-
-is closed. Indeed, $F(x)$ is a finite extension of $F$, so its fixing subgroup is open in $G(F,\Omega)$. If $\sigma$ is outside the set, then the open coset $\sigma\cdot \operatorname{Fix}(F(x))$ is a neighborhood of $\sigma$ on which $\tau x=\sigma x$, hence it remains outside the set. Thus the complement is open.
-
-Then one shows
-
-$$
+<!-- lean: ReciprocityTheory.Gal.isClosed_Dec -->
+**Theorem 42 (Decomposition subgroup is closed).** Let \(F\) be a number field and let \(\Omega\) be an algebraic closure of \(F\). For every valuation subring \(A\subseteq\Omega\), the decomposition subgroup \(\operatorname{Dec}(A)\) is closed in \(G\). Indeed,
+\[
 \operatorname{Dec}(A)
 =
 \bigcap_{x\in\Omega}
-\{\tau\in G(F,\Omega)\mid \tau x\in A\iff x\in A\}.
-$$
+\{\tau\in G:\tau x\in A\Longleftrightarrow x\in A\}.
+\]
+Each set in the intersection is closed by the observation above, applied to the property \(P(y)=(y\in A\Longleftrightarrow x\in A)\). An intersection of closed sets is closed.
 
-The forward inclusion is D3. For the reverse inclusion, if $\tau$ preserves membership in $A$ for every $x$, then for arbitrary $y$, applying the preservation to $\tau^{-1}y$ and using pointwise smul membership gives $y\in \tau\cdot A\iff y\in A$; hence $\tau\cdot A=A$, and D2 gives $\tau\in\operatorname{Dec}(A)$. Each set in the intersection is closed by the private closure lemma with $P(y)=(y\in A\iff x\in A)$. Therefore the intersection, and hence $\operatorname{Dec}(A)$, is closed.
-
----
-
-## D43. `ReciprocityTheory.Gal.isClosed_Ine`
-
-Assume `[IsAlgClosure F Ω]`. For every valuation subring $A$ of $\Omega$, the inertia subgroup
-
-$$
-\operatorname{Ine}(A)\subseteq G(F,\Omega)
-$$
-
-is closed.
-
-By definition,
-
-$$
-\operatorname{Ine}(A)
+<!-- lean: ReciprocityTheory.Gal.isClosed_Ine -->
+**Theorem 43 (Inertia subgroup is closed).** Let \(F\) be a number field and let \(\Omega\) be an algebraic closure of \(F\). For every valuation subring \(A\subseteq\Omega\), the inertia subgroup \(I(A)\) is closed in \(G\). Indeed,
+\[
+I(A)
 =
-\operatorname{Dec}(A)\cap
+\operatorname{Dec}(A)
+\cap
 \bigcap_{x\in\Omega}
-\{\tau\in G(F,\Omega)\mid
-A.valuation(x)\le 1
-\Rightarrow
-A.valuation(\tau x-x)<1\}.
-$$
-
-The subgroup $\operatorname{Dec}(A)$ is closed by D42. For each fixed $x$, the set
-
-$$
-\{\tau\in G(F,\Omega)\mid
-A.valuation(x)\le 1
-\Rightarrow
-A.valuation(\tau x-x)<1\}
-$$
-
-is closed by the private closure lemma used in D42, applied with the predicate
-
-$$
-P(y)= \big(A.valuation(x)\le 1\Rightarrow A.valuation(y-x)<1\big).
-$$
-
-Therefore $\operatorname{Ine}(A)$, being an intersection of closed sets, is closed.
+\left\{
+\tau\in G:
+v_A(x)\le1\Rightarrow v_A(\tau x-x)<1
+\right\}.
+\]
+Each set in the intersection is closed by the observation above, applied to the property
+\[
+P(y)=\bigl(v_A(x)\le1\Rightarrow v_A(y-x)<1\bigr).
+\]
+Together with Theorem 42, this proves that \(I(A)\) is closed.

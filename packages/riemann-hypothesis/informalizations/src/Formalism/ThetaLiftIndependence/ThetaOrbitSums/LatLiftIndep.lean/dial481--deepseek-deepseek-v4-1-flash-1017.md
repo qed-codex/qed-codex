@@ -1,192 +1,225 @@
 ---
 module: "src/Formalism/ThetaLiftIndependence/ThetaOrbitSums/LatLiftIndep.lean"
-declarations: ["Formalism.ThetaLiftIndependence.LatticeLiftIndependence.gmap_mul", "Formalism.ThetaLiftIndependence.LatticeLiftIndependence.gmap_one", "Formalism.ThetaLiftIndependence.LatticeLiftIndependence.gmap_inv_gmap", "Formalism.ThetaLiftIndependence.LatticeLiftIndependence.conj_mem_autL", "Formalism.ThetaLiftIndependence.LatticeLiftIndependence.conjEquiv", "Formalism.ThetaLiftIndependence.LatticeLiftIndependence.latWt_gmap", "Formalism.ThetaLiftIndependence.latLiftIndep"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "43f74fdf65eb13b40b40553e151237c00bf327f138fa973d31121ed0b774c1d8", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 8, "undecided": 1, "verified": 7, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a `noncomputable` section. It first enters the namespace `Formalism.ThetaLiftIndependence`, then the nested namespace `LatticeLiftIndependence` for D1–D7. D8 is stated after closing that nested namespace, so it belongs directly to `Formalism.ThetaLiftIndependence`. The module opens `Formalism.HermitianLatticesTheory`; for D8 it also opens the nested `LatticeLiftIndependence` namespace.
+The main result is the independence of the lattice-lift sum from the choice of representatives of isometry classes in a genus. The central idea is that conjugation by a form-preserving linear automorphism gives a bijection between the automorphism groups of two lattices, so the reciprocal automorphism-count weights are preserved; the two representative sets are then identified through these isometries, and the invariance of the two auxiliary functions makes the corresponding summands equal.
 
-All type variables are universe-polymorphic. No type is required to lie specifically in `Type` rather than in a higher universe.
+Throughout, let \(R\) be a commutative ring, let \(K\) be a field equipped with a star operation, and suppose \(R\) acts on \(K\) by an algebra structure. Let \(V\) be an additive commutative group with compatible \(K\)-module and \(R\)-module structures, so that \(V\) is a scalar-tower module over \(R\to K\). For a \(K\)-linear automorphism \(g\) of \(V\) and an \(R\)-submodule \(L\subseteq V\), define
+\[
+g\cdot L \;=\; \{\, g(x) : x\in L \,\},
+\]
+the image of \(L\) under \(g\), viewed as an \(R\)-submodule using the \(R\)-module structure on \(V\). This is the map denoted \(g\mapsto g\cdot L\) in the formal development.
 
-For D1–D3 the ambient variables are `R`, `K`, and `V`. The assumptions are: `R` is a commutative ring; `K` is a field with a star-ring structure; `K` is an `R`-algebra; `V` is an additive commutative group; `V` is a `K`-module and an `R`-module; and the `R`-action is compatible with the `K`-action through a scalar tower from `R` to `K` to `V`. These ambient variables and instances are implicit.
-
-For D4–D7 the ambient variables are `K` and `V`. The assumptions are: `K` is a field, a number field, and a star ring; `V` is an additive commutative group; `V` is a `K`-module and a module over the ring of integers of `K`; and there is a scalar tower from the ring of integers of `K` to `K` to `V`. Write $O_K$ for the ring of integers of $K$, i.e. `NumberField.RingOfIntegers K`.
-
-The module relies on the reference declarations `Formalism.HermitianLatticesTheory.gmap`, `Formalism.HermitianLatticesTheory.isom`, `Formalism.ThetaLiftIndependence.autL`, `Formalism.ThetaLiftIndependence.latWt`, `Formalism.ThetaLiftIndependence.IsClassReps`, `Formalism.ThetaLiftIndependence.latLift`, and `Formalism.ThetaLiftIndependence.LatLiftIndep`. These are not redefined here.
-
----
-
-## D1. `Formalism.ThetaLiftIndependence.LatticeLiftIndependence.gmap_mul`
-
-Assume the ambient variables and instances for the `Gen` section described above. Let $a$ and $b$ be $K$-linear automorphisms of $V$. Let $L$ be an $R$-submodule of $V$. Then
-
-$$
-\operatorname{gmap}(a\circ b,L)
+For a sesquilinear form
+\[
+h\colon V\times V\to K
+\]
+that is semilinear in the first variable with respect to the star operation and linear in the second, let
+\[
+\operatorname{Iso}(h)
 =
-\operatorname{gmap}\bigl(a,\operatorname{gmap}(b,L)\bigr).
-$$
-
-Here the product of automorphisms is composition: $a\circ b$ means first apply $b$, then $a$. The explicit parameters are $a$, $b$, and $L$; the ambient variables are implicit.
-
-Proof: unfold the definition of `gmap`, use the fact that the image of an image under a composite linear map is the image under the composite, and then close by reflexivity.
-
----
-
-## D2. `Formalism.ThetaLiftIndependence.LatticeLiftIndependence.gmap_one`
-
-With the same ambient variables and instances as D1, let $L$ be an $R$-submodule of $V$. Then
-
-$$
-\operatorname{gmap}(\operatorname{id}_V,L)=L,
-$$
-
-where $\operatorname{id}_V$ is the identity $K$-linear automorphism of $V$. The explicit parameter is $L$; the identity automorphism and ambient variables are implicit.
-
-Proof: prove equality of submodules by extensionality and simplify using the definition of `gmap`. The identity map fixes every element, so its image of $L$ is $L$.
-
----
-
-## D3. `Formalism.ThetaLiftIndependence.LatticeLiftIndependence.gmap_inv_gmap`
-
-With the same ambient variables and instances as D1, let $g$ be a $K$-linear automorphism of $V$, and let $L$ be an $R$-submodule of $V$. Then
-
-$$
-\operatorname{gmap}\bigl(g^{-1},\operatorname{gmap}(g,L)\bigr)=L.
-$$
-
-The explicit parameters are $g$ and $L$; ambient variables are implicit.
-
-Proof: use D1 backwards to rewrite the left side as
-
-$$
-\operatorname{gmap}(g^{-1}\circ g,L).
-$$
-
-Since $g^{-1}\circ g=\operatorname{id}_V$, D2 gives the result $L$.
-
----
-
-## D4. `Formalism.ThetaLiftIndependence.LatticeLiftIndependence.conj_mem_autL`
-
-Assume the ambient variables and instances for the `Lat` section. Let $h$ be the reference sesquilinear form on $V$. Let $g$ be a $K$-linear automorphism of $V$, with hypothesis $hg$ that $g\in\operatorname{isom}(h)$. Let $M$ be an $O_K$-submodule of $V$. Let $a$ be a $K$-linear automorphism of $V$, with hypothesis $ha$ that $a\in\operatorname{autL}(h,M)$. Then
-
-$$
-g\circ a\circ g^{-1}\in
-\operatorname{autL}\bigl(h,\operatorname{gmap}(g,M)\bigr).
-$$
-
-The explicit parameters are $h$, $hg$, and $ha$. The parameters $g$, $M$, and $a$ are implicit.
-
-Proof: membership in $\operatorname{autL}(h,\operatorname{gmap}(g,M))$ has two parts. First, $g\circ a\circ g^{-1}$ belongs to $\operatorname{isom}(h)$. This follows from subgroup closure: $g$ and $a$ are in $\operatorname{isom}(h)$, and $g^{-1}$ is in $\operatorname{isom}(h)$ by inverse closure. Second, applying the map $g\circ a\circ g^{-1}$ to the lattice $\operatorname{gmap}(g,M)$ gives back $\operatorname{gmap}(g,M)$. Using D1 and D3, this image reduces to
-
-$$
-\operatorname{gmap}\bigl(g,\operatorname{gmap}(a,M)\bigr).
-$$
-
-Since $ha$ says $\operatorname{gmap}(a,M)=M$, this becomes $\operatorname{gmap}(g,M)$.
-
----
-
-## D5. `Formalism.ThetaLiftIndependence.LatticeLiftIndependence.conjEquiv`
-
-Assume the ambient variables and instances for the `Lat` section. Let $h$ be the reference sesquilinear form. Let $g$ be a $K$-linear automorphism of $V$ (implicit), with hypothesis $hg$ that $g\in\operatorname{isom}(h)$. Let $M$ be an $O_K$-submodule of $V$. The definition produces an equivalence between the type of elements of $\operatorname{autL}(h,M)$ and the type of elements of $\operatorname{autL}(h,\operatorname{gmap}(g,M))$:
-
-$$
-\operatorname{conjEquiv}(h,hg,M):
-\operatorname{autL}(h,M)\;\simeq\;
-\operatorname{autL}\bigl(h,\operatorname{gmap}(g,M)\bigr).
-$$
-
-The forward map sends an element $a$ to $g\circ a\circ g^{-1}$; its membership in the target is exactly D4. The inverse map sends an element $b$ to $g^{-1}\circ b\circ g$; its membership in the source follows by applying D4 to $g^{-1}$ and $b$, then using D3 to rewrite $\operatorname{gmap}(g^{-1},\operatorname{gmap}(g,M))$ back to $M$. The left and right inverse laws are proved by subtype extensionality and associativity of composition. The explicit parameters are $h$, $hg$, and $M$; $g$ is implicit.
-
----
-
-## D6. `Formalism.ThetaLiftIndependence.LatticeLiftIndependence.latWt_gmap`
-
-Assume the ambient variables and instances for the `Lat` section. Let $h$ be the reference sesquilinear form. Let $g$ be a $K$-linear automorphism of $V$ (implicit), with hypothesis $hg$ that $g\in\operatorname{isom}(h)$. Let $M$ be an $O_K$-submodule of $V$. Then
-
-$$
-\operatorname{latWt}\bigl(h,\operatorname{gmap}(g,M)\bigr)
+\left\{\, g\in \operatorname{GL}_K(V) :
+h(gx,gy)=h(x,y)\ \text{for all }x,y\in V \,\right\}.
+\]
+This is a subgroup of the \(K\)-linear automorphism group of \(V\). For an \(R\)-submodule \(M\subseteq V\), define
+\[
+\operatorname{Aut}(h,M)
 =
-\operatorname{latWt}(h,M).
-$$
+\left\{\, a\in \operatorname{Iso}(h) : a\cdot M=M \,\right\}.
+\]
+Thus \(\operatorname{Aut}(h,M)\) consists of the \(h\)-isometries that stabilize \(M\).
 
-The explicit parameters are $h$, $hg$, and $M$; $g$ is implicit.
+For a submonoid \(S\subseteq R\) and an \(R\)-submodule \(L\subseteq V\), set
+\[
+\operatorname{locS}(S,L)
+=
+\left\{\, x\in V : \exists s\in S,\ s x\in L \,\right\}.
+\]
+This is an \(R\)-submodule of \(V\). For a maximal ideal \(\mathfrak p\subseteq R\), let \(H(\mathfrak p)\) be the submonoid of \(R\) generated by those \(s\in R\) such that \(s\notin\mathfrak p\) and no \(t\in\mathfrak p\) satisfies
+\[
+\operatorname{alg}(t)=\operatorname{star}(\operatorname{alg}(s)),
+\]
+where \(\operatorname{alg}\colon R\to K\) is the structure map. Then define
+\[
+\operatorname{loc}(\mathfrak p,L)
+=
+\operatorname{locS}(H(\mathfrak p),L).
+\]
+This is the localization of \(L\) at \(\mathfrak p\) used in the definition of the genus.
 
-Proof: unfold `latWt`. The equivalence from D5 gives an equality of natural cardinalities between $\operatorname{autL}(h,M)$ and $\operatorname{autL}(h,\operatorname{gmap}(g,M))$, using the cardinality transport for equivalences. Since `latWt` is the complex inverse of that cardinality, the two weights are equal.
+Two \(R\)-submodules \(L,M\subseteq V\) are in the same genus with respect to \(h\) if for every maximal ideal \(\mathfrak p\subseteq R\) there exists \(g\in\operatorname{Iso}(h)\) such that
+\[
+g\cdot \operatorname{loc}(\mathfrak p,L)
+=
+\operatorname{loc}(\mathfrak p,M).
+\]
+An \(R\)-submodule \(M\subseteq V\) is called an \(R\)-lattice in \(V\) if \(M\) is finitely generated as an \(R\)-module and its \(K\)-span equals \(V\). We write the genus relation as \(\operatorname{SameGenus}(h,L,M)\). The genus of \(L\) is then
+\[
+\operatorname{Genus}(h,L)
+=
+\left\{\, M :
+M\ \text{is an }R\text{-lattice in }V
+\ \text{and}\ 
+\operatorname{SameGenus}(h,L,M)
+\,\right\}.
+\]
 
----
+A finite set \(s\) of \(R\)-submodules is a set of class representatives for \(\operatorname{Genus}(h,L)\) if:
 
-## D7. `Formalism.ThetaLiftIndependence.LatticeLiftIndependence.reps_inv`
+1. every \(M\in s\) belongs to \(\operatorname{Genus}(h,L)\);
+2. every \(M\in\operatorname{Genus}(h,L)\) has a unique \(N\in s\) for which there exists \(g\in\operatorname{Iso}(h)\) with \(g\cdot N=M\).
 
-Assume the ambient variables and instances for the `Lat` section. Let $h$ be the reference sesquilinear form, let $L$ be an $O_K$-submodule of $V$, and let $s$ be a finite set of $O_K$-submodules of $V$ (implicit) satisfying $hs:\operatorname{IsClassReps}(h,L,s)$. Let $N$, $N'$, and $N''$ be $O_K$-submodules of $V$ (implicit), with hypotheses $hN$ that $N\in s$ and $hN''$ that $N''\in s$. Let $g$ and $g'$ be $K$-linear automorphisms of $V$ (implicit), with hypotheses $hg$ that $g\in\operatorname{isom}(h)$ and $hg'$ that $g'\in\operatorname{isom}(h)$. Suppose
-
-$$
-\operatorname{gmap}(g,N')=N
+For an \(R\)-submodule \(M\subseteq V\), define the weight
+\[
+w_h(M)
+=
+\left|\operatorname{Aut}(h,M)\right|^{-1},
+\]
+where \(\left|\operatorname{Aut}(h,M)\right|\) is the cardinality of the set \(\operatorname{Aut}(h,M)\) viewed as a complex number (taken to be \(0\) when \(\operatorname{Aut}(h,M)\) is infinite, with \(0^{-1}=0\)). For a finite set \(s\) of \(R\)-submodules and functions \(f,\Theta\) from the set of \(R\)-submodules of \(V\) to \(\mathbb C\), define the lattice lift
+\[
+\Lambda_h(s,f,\Theta)
+=
+\sum_{M\in s} w_h(M)\, f(M)\, \Theta(M).
+\]
+Finally, the functions \(f\) and \(\Theta\) are called \(h\)-isometry invariant if
+\[
+f(g\cdot M)=f(M)
 \qquad\text{and}\qquad
-\operatorname{gmap}(g',N'')=N'.
-$$
+\Theta(g\cdot M)=\Theta(M)
+\]
+for every \(g\in\operatorname{Iso}(h)\) and every \(R\)-submodule \(M\subseteq V\).
 
-Then
-
-$$
-N''=N.
-$$
-
-The explicit parameters are $h$, $L$, $hs$, $hN$, $hN''$, $hg$, $hg'$, $e$, and $e'$. The parameters $s$, $N$, $N'$, $N''$, $g$, and $g'$ are implicit.
-
-Proof: apply the uniqueness clause of $hs$ to $N$. Since $hN$ gives $N\in s$, and $hs$ includes that every member of $s$ lies in the genus, $N$ is in the genus of $L$. The identity automorphism shows that $N$ itself is a representative for $N$ in $s$, so the unique representative is $N$. On the other hand, $g\circ g'$ lies in $\operatorname{isom}(h)$ by subgroup closure. Using D1 and the two given equalities, $g\circ g'$ maps $N''$ to $N$. Thus $N''$ is also a representative for $N$ in $s$. Uniqueness forces $N''=N$.
-
----
-
-## D8. `Formalism.ThetaLiftIndependence.latLiftIndep`
-
-The theorem has no explicit parameters. Its conclusion is exactly the named proposition
-
-$$
-\texttt{Formalism.ThetaLiftIndependence.LatLiftIndep}.
-$$
-
-No additional hypotheses are introduced by the theorem itself; the hypotheses are those appearing in the definition of `LatLiftIndep` from the reference material.
-
-Proof: work classically and introduce the data appearing in the definition of `LatLiftIndep`. For each member $N$ of the first finite set $s$, use the second class-representative hypothesis and the fact that $N$ lies in the genus to choose an element $i(N)$ of the second finite set $s'$, together with an automorphism $g\in\operatorname{isom}(h)$, such that $\operatorname{gmap}(g,i(N))=N$. Similarly, for each member $N$ of $s'$, choose $j(N)\in s$ and an automorphism $g'\in\operatorname{isom}(h)$ such that $\operatorname{gmap}(g',j(N))=N$. D7 shows that $j(i(N))=N$ for all $N\in s$, and that $i(j(N))=N$ for all $N\in s'$. Hence $i$ and $j$ are inverse bijections between $s$ and $s'$.
-
-Now unfold `latLift`, which is the finite sum over $N\in s$ of
-
-$$
-\operatorname{latWt}(h,N)\, f(N)\, \Theta(N).
-$$
-
-Apply the finite-sum reindexing theorem along the bijection $i$, with inverse $j$. For each $N\in s$, choose $g\in\operatorname{isom}(h)$ with $\operatorname{gmap}(g,i(N))=N$. Rewriting $N$ backwards as $\operatorname{gmap}(g,i(N))$, D6 gives
-
-$$
-\operatorname{latWt}\bigl(h,\operatorname{gmap}(g,i(N))\bigr)
+<!-- lean: Formalism.ThetaLiftIndependence.LatticeLiftIndependence.gmap_mul -->
+**Lemma 1 (Composition law for lattice images).** Let \(R\) be a commutative ring, \(K\) a field with a star operation, and \(V\) a scalar-tower module over \(R\to K\). For \(K\)-linear automorphisms \(\alpha,\beta\) of \(V\) and an \(R\)-submodule \(L\subseteq V\), the image of \(L\) under the composite that applies \(\beta\) first and then \(\alpha\) satisfies
+\[
+(\alpha\circ\beta)\cdot L
 =
-\operatorname{latWt}(h,i(N)).
-$$
+\alpha\cdot(\beta\cdot L).
+\]
 
-The invariance hypotheses for $f$ and $\Theta$ give
+*Proof.* This is immediate from the definition of the image of a submodule: applying \(\beta\) to \(L\) and then applying \(\alpha\) is the same as applying the composite map to \(L\). The scalar-tower hypothesis ensures that both sides are \(R\)-submodules of \(V\). \(\square\)
 
-$$
-f\bigl(\operatorname{gmap}(g,i(N))\bigr)=f(i(N)),
-\qquad
-\Theta\bigl(\operatorname{gmap}(g,i(N))\bigr)=\Theta(i(N)).
-$$
+<!-- lean: Formalism.ThetaLiftIndependence.LatticeLiftIndependence.gmap_one -->
+**Lemma 2 (Identity law for lattice images).** In the same setting, for every \(R\)-submodule \(L\subseteq V\),
+\[
+\operatorname{id}_V\cdot L = L.
+\]
 
-Therefore the summand for $N$ in the first sum equals the summand for $i(N)$ in the second sum. The reindexing bijection proves
+*Proof.* The identity map fixes every element of \(L\). \(\square\)
 
-$$
-\operatorname{latLift}(h,s,f,\Theta)
+<!-- lean: Formalism.ThetaLiftIndependence.LatticeLiftIndependence.gmap_inv_gmap -->
+**Lemma 3 (Inverse law for lattice images).** In the same setting, for every \(K\)-linear automorphism \(\gamma\) of \(V\) and every \(R\)-submodule \(L\subseteq V\),
+\[
+\gamma^{-1}\cdot(\gamma\cdot L)=L.
+\]
+
+*Proof.* By Lemma 1, the left-hand side is \((\gamma^{-1}\circ\gamma)\cdot L=\operatorname{id}_V\cdot L\), which equals \(L\) by Lemma 2. \(\square\)
+
+Now let \(K\) be a number field, let \(R=\mathcal O_K\) be its ring of integers, and let \(V\) be a \(K\)-vector space that is also an \(R\)-module with scalar tower over \(R\to K\). Let
+\[
+h\colon V\times V\to K
+\]
+be a sesquilinear form as above.
+
+<!-- lean: Formalism.ThetaLiftIndependence.LatticeLiftIndependence.conj_mem_autL -->
+**Lemma 4 (Conjugates of lattice automorphisms).** Let \(g\in\operatorname{Iso}(h)\), let \(M\subseteq V\) be an \(R\)-submodule, and let \(a\in\operatorname{Aut}(h,M)\). Then the conjugate \(g\circ a\circ g^{-1}\), which applies \(g^{-1}\) first, then \(a\), then \(g\), belongs to \(\operatorname{Aut}(h,g\cdot M)\).
+
+*Proof.* Since \(\operatorname{Iso}(h)\) is a subgroup, \(g\), \(a\), and \(g^{-1}\) lie in \(\operatorname{Iso}(h)\), hence so does \(g\circ a\circ g^{-1}\). For the lattice condition, using Lemma 1 and Lemma 3,
+\[
+(g\circ a\circ g^{-1})\cdot(g\cdot M)
 =
-\operatorname{latLift}(h,s',f,\Theta).
-$$
+g\cdot\bigl(a\cdot(g^{-1}\cdot(g\cdot M))\bigr)
+=
+g\cdot(a\cdot M)
+=
+g\cdot M.
+\]
+The last equality uses \(a\in\operatorname{Aut}(h,M)\), that is, \(a\cdot M=M\). Thus \(g\circ a\circ g^{-1}\) stabilizes \(g\cdot M\). \(\square\)
 
-This establishes the proposition `Formalism.ThetaLiftIndependence.LatLiftIndep`.
+<!-- lean: Formalism.ThetaLiftIndependence.LatticeLiftIndependence.conjEquiv -->
+**Definition 5 (Conjugation equivalence).** Let \(g\in\operatorname{Iso}(h)\) and let \(M\subseteq V\) be an \(R\)-submodule. Conjugation by \(g\),
+\[
+a\longmapsto g\circ a\circ g^{-1},
+\]
+defines a bijection
+\[
+\operatorname{Aut}(h,M)\;\longrightarrow\;\operatorname{Aut}(h,g\cdot M),
+\]
+with inverse given by conjugation by \(g^{-1}\).
+
+*Proof.* Lemma 4 shows that the forward map lands in \(\operatorname{Aut}(h,g\cdot M)\). For the inverse map, since \(g^{-1}\in\operatorname{Iso}(h)\), applying Lemma 4 with \(g^{-1}\) and with the lattice \(g\cdot M\) shows that \(b\mapsto g^{-1}\circ b\circ g\) lands in \(\operatorname{Aut}(h,g^{-1}\cdot(g\cdot M))=\operatorname{Aut}(h,M)\), using Lemma 3. The two maps are mutually inverse by associativity and the identities \(g\circ g^{-1}=\operatorname{id}_V\) and \(g^{-1}\circ g=\operatorname{id}_V\). \(\square\)
+
+<!-- lean: Formalism.ThetaLiftIndependence.LatticeLiftIndependence.latWt_gmap -->
+**Lemma 6 (Invariance of the weight under isometries).** Let \(g\in\operatorname{Iso}(h)\) and let \(M\subseteq V\) be an \(R\)-submodule. Then
+\[
+w_h(g\cdot M)=w_h(M).
+\]
+
+*Proof.* By Definition 5, conjugation by \(g\) gives a bijection between \(\operatorname{Aut}(h,M)\) and \(\operatorname{Aut}(h,g\cdot M)\). Hence these two sets have the same cardinality. The weight \(w_h\) is the reciprocal of that cardinality, so the weights are equal. \(\square\)
+
+<!-- lean: Formalism.ThetaLiftIndependence.LatticeLiftIndependence.reps_inv -->
+**Lemma 7 (Uniqueness along a chain of isometries).** Let \(L\subseteq V\) be an \(R\)-submodule and let \(s\) be a finite set of class representatives for \(\operatorname{Genus}(h,L)\). Suppose \(N,N''\in s\). Suppose also that there exist an \(R\)-submodule \(N'\subseteq V\) and isometries \(g,g'\in\operatorname{Iso}(h)\) such that
+\[
+g\cdot N'=N
+\qquad\text{and}\qquad
+g'\cdot N''=N'.
+\]
+Then \(N''=N\).
+
+*Proof.* Because \(s\) consists of class representatives, for the element \(N\in\operatorname{Genus}(h,L)\) there is a unique representative in \(s\) of the isometry class of \(N\). The element \(N\) itself represents its class, using the identity isometry. On the other hand, the composite \(g\circ g'\) applies \(g'\) first and then \(g\), and by Lemma 1,
+\[
+(g\circ g')\cdot N''
+=
+g\cdot(g'\cdot N'')
+=
+g\cdot N'
+=
+N.
+\]
+Thus \(N''\in s\) also represents the same isometry class as \(N\). Uniqueness of the representative forces \(N''=N\). \(\square\)
+
+<!-- lean: Formalism.ThetaLiftIndependence.latLiftIndep -->
+**Theorem 8 (Independence of the lattice lift from class representatives).** Let \(K\) be a number field, let \(R=\mathcal O_K\) be its ring of integers, and let \(V\) be a \(K\)-vector space and \(R\)-module with scalar tower over \(R\to K\). Let \(h\) be a sesquilinear form on \(V\), let \(L\subseteq V\) be an \(R\)-submodule, and let \(f,\Theta\) be functions from the set of \(R\)-submodules of \(V\) to \(\mathbb C\). Assume that \(f\) and \(\Theta\) are invariant under every element of \(\operatorname{Iso}(h)\). If \(s\) and \(s'\) are two finite sets of class representatives for \(\operatorname{Genus}(h,L)\), then
+\[
+\Lambda_h(s,f,\Theta)=\Lambda_h(s',f,\Theta).
+\]
+
+*Proof.* For each \(N\in s\), the first defining property of class representatives gives \(N\in\operatorname{Genus}(h,L)\). Since \(s'\) is a set of class representatives, there exists a unique \(N'\in s'\) and an isometry \(g\in\operatorname{Iso}(h)\) such that
+\[
+g\cdot N'=N.
+\]
+Choose one such \(N'\) and call it \(i(N)\). Similarly, for each \(N'\in s'\), choose \(j(N')\in s\) and \(g'\in\operatorname{Iso}(h)\) such that
+\[
+g'\cdot j(N')=N'.
+\]
+
+We show that \(i\) and \(j\) are mutually inverse bijections between \(s\) and \(s'\). Fix \(N\in s\), put \(N_1=i(N)\), and put \(N_2=j(N_1)\). Then there are isometries \(g,g'\in\operatorname{Iso}(h)\) with \(g\cdot N_1=N\) and \(g'\cdot N_2=N_1\). Applying Lemma 7 to the chain \(N_2\mapsto N_1\mapsto N\) gives \(N_2=N\). Hence \(j(i(N))=N\). The same argument with the roles of \(s\) and \(s'\) interchanged gives \(i(j(N'))=N'\) for every \(N'\in s'\). Thus \(i\colon s\to s'\) is a bijection with inverse \(j\).
+
+Now fix \(N\in s\), let \(N'=i(N)\), and let \(g\in\operatorname{Iso}(h)\) satisfy \(g\cdot N'=N\). Then, using Lemma 6 and the invariance of \(f\) and \(\Theta\) under \(g\),
+\[
+w_h(N)f(N)\Theta(N)
+=
+w_h(g\cdot N')\,f(g\cdot N')\,\Theta(g\cdot N')
+=
+w_h(N')\,f(N')\,\Theta(N').
+\]
+Thus the summand indexed by \(N\in s\) equals the summand indexed by \(i(N)\in s'\). Summing over the bijection \(i\colon s\to s'\) gives
+\[
+\Lambda_h(s,f,\Theta)
+=
+\sum_{N\in s} w_h(N)f(N)\Theta(N)
+=
+\sum_{N'\in s'} w_h(N')f(N')\Theta(N')
+=
+\Lambda_h(s',f,\Theta).
+\]
+This proves the claimed independence. \(\square\)

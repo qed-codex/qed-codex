@@ -1,183 +1,162 @@
 ---
 module: "src/Formalism/RealPlaceAnalysis/SmoothVectorGrowthBound.lean"
-declarations: ["Formalism.REAL.hh", "Formalism.REAL.Eword", "Formalism.REAL.CasF", "Formalism.REAL.toM", "Formalism.REAL.HhLip", "Formalism.REAL.IntRdZero"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "7a845b1c68c0d2377260fbbd5095ed6e0f78c61ba22b5be32a7504fc153343b3", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 7, "undecided": 1, "verified": 6, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `Formalism.REAL`, opens `MeasureTheory`, and is a `noncomputable section`; all declarations below are elaborated in a noncomputable context. No global ambient variables are declared; each declaration quantifies its own parameters as described.
+This module introduces a logarithmic norm on complex matrices, a family of word operators built from elementary matrix directions, a Casimir-type sum of these operators, and the map from the unitary subgroup to the underlying matrix. It then states three global propositions: a smoothness and derivative bound for the logarithmic norm, the vanishing of the integral of a derivative for smooth functions that vanish wherever the squared Frobenius norm exceeds a threshold, and a weighted growth and adjunction property for a finite-dimensional smooth invariant space. The module defines these propositions but does not prove them.
 
-For a natural number $n$, write
+Throughout, fix a natural number \(n\), let \(M_n(\mathbb C)\) denote the complex \(n\times n\) matrices, and let \(\varepsilon:\{1,\dots,n\}\to\{\mathrm{true},\mathrm{false}\}\) be a sign vector. Let \(\Delta_\varepsilon\in M_n(\mathbb C)\) be the diagonal matrix whose \(r\)-th diagonal entry is \(1\) if \(\varepsilon(r)=\mathrm{true}\) and \(-1\) otherwise. For a matrix \(A\), let \(A^*\) be its conjugate transpose. Define
+\[
+N(A)=\sum_{r,s=1}^n |A_{rs}|^2,
+\]
+the squared Frobenius norm of \(A\). Let
+\[
+V_\varepsilon=\{A\in M_n(\mathbb C): A^*\Delta_\varepsilon A=\Delta_\varepsilon\},
+\]
+and let \(U_\varepsilon\subset GL_n(\mathbb C)\) be the subgroup of units whose underlying matrix lies in \(V_\varepsilon\). Let \(\mu_\varepsilon\) be Haar measure on \(U_\varepsilon\) with the Borel structure inherited from the matrix entries. For \(g\in U_\varepsilon\), let \(\rho_\varepsilon(g)\in M_n(\mathbb C)\) be the underlying matrix of \(g\). Let
+\[
+\mathfrak g_\varepsilon=\{X\in M_n(\mathbb C): X^*\Delta_\varepsilon+\Delta_\varepsilon X=0\}.
+\]
+For a complex-valued function \(f\) on \(M_n(\mathbb C)\), a matrix \(X\), and \(A\in M_n(\mathbb C)\), define
+\[
+D_X f(A)=\left.\frac{d}{dt}\right|_{t=0} f(A e^{tX}),
+\]
+where \(e^{tX}\) is the matrix exponential.
 
-$$
-M_n=\operatorname{Matrix}(\operatorname{Fin} n,\operatorname{Fin} n,\mathbb C).
-$$
+For \(Z\in M_n(\mathbb C)\), set
+\[
+P_\varepsilon(Z)=\frac12\bigl(Z-\Delta_\varepsilon Z^*\Delta_\varepsilon\bigr),
+\qquad
+Q_\varepsilon(Z)=\frac{1}{2\mathrm{i}}\bigl(Z+\Delta_\varepsilon Z^*\Delta_\varepsilon\bigr).
+\]
+Define
+\[
+(\Theta_\varepsilon(Z)f)(A)=D_{P_\varepsilon(Z)}f(A)+\mathrm{i}\,D_{Q_\varepsilon(Z)}f(A).
+\]
+Let \(S_{r,s}\in M_n(\mathbb C)\) be the elementary matrix with \(1\) in the \((r,s)\)-entry and \(0\) elsewhere, and define
+\[
+(\mathcal E_{r,s}f)(A)=(\Theta_\varepsilon(S_{r,s})f)(A).
+\]
+Also define the sign
+\[
+\sigma_\varepsilon(r,s)=
+\begin{cases}
+1, & \varepsilon(r)=\varepsilon(s),\\
+-1, & \varepsilon(r)\ne \varepsilon(s).
+\end{cases}
+\]
 
-For $\varepsilon:\operatorname{Fin} n\to \mathrm{Bool}$, $UJ_\varepsilon$ denotes the reference subgroup `UJ ε` of units of $M_n$, viewed as a type. Integrals written over $UJ_\varepsilon$ are with respect to the reference measure `muG ε`. The norm $\|\cdot\|$ on complex numbers is the usual complex absolute value, and $\overline{\cdot}$ denotes complex conjugation (`starRingEnd ℂ`). All matrix types and function spaces occurring below are concrete objects of `Type` (indeed `Type 0`); no universe-polymorphic parameters occur in this module.
+A function \(f:M_n(\mathbb C)\to\mathbb C\) is smooth on \(V_\varepsilon\), written \(\mathrm{Sm}_\varepsilon(f)\), if for every \(A_0\in V_\varepsilon\) there exist an open set \(U\subset M_n(\mathbb C)\) containing \(A_0\) and a complex-valued \(C^\infty\) function \(F\) on \(U\) such that \(f(A)=F(A)\) for all \(A\in U\cap V_\varepsilon\).
 
-## D1. `Formalism.REAL.hh`
+<!-- lean: Formalism.REAL.hh -->
+**Definition 1 (Logarithmic norm of a complex matrix).** For \(A\in M_n(\mathbb C)\), define
+\[
+h(A)=\log N(A),
+\]
+where \(\log\) is the real logarithm, taken with the total convention \(\log 0=0\). When \(n\ge 1\), the value \(N(A)\) is positive on \(V_\varepsilon\) (for \(n=0\), the unique \(0\times 0\) matrix lies in \(V_\varepsilon\) and has \(N(A)=0\)).
 
-For each natural number $n$ (implicit) and each matrix $g\in M_n$ (explicit), `hh` is the real number
+For a real number \(a\) and a complex-valued function \(w\) on \(M_n(\mathbb C)\), write \(I_{a,\varepsilon}(w)\) for the assertion that the function
+\[
+g\longmapsto \exp\bigl(2a\,h(\rho_\varepsilon(g))\bigr)\,|w(\rho_\varepsilon(g))|^2
+\]
+is integrable on \(U_\varepsilon\) with respect to \(\mu_\varepsilon\).
 
-$$
-hh(g)=\log(hs(g)),
-$$
-
-where $\log$ is `Real.log` and `hs` is the reference function `Formalism.REAL.hs`. There are no additional assumptions. This is a noncomputable definition.
-
-## D2. `Formalism.REAL.Eword`
-
-For each natural number $n$ (implicit) and each $\varepsilon:\operatorname{Fin} n\to\mathrm{Bool}$ (explicit), `Eword ε` is a recursively defined map
-
-$$
-\operatorname{List}(\operatorname{Fin} n\times \operatorname{Fin} n)\to
-\bigl((M_n\to\mathbb C)\to(M_n\to\mathbb C)\bigr).
-$$
-
-It is defined by recursion on the list:
-- For the empty list, $Eword(\varepsilon,[])$ is the identity map on functions $M_n\to\mathbb C$.
-- If the list is $(a,b)::w$, then
-
-$$
-Eword(\varepsilon,(a,b)::w)(f)
+<!-- lean: Formalism.REAL.Eword -->
+**Definition 2 (Word operator built from elementary directions).** For a finite word \(\omega\) in pairs \((r,s)\), define an operator \(\mathcal W_\varepsilon(\omega)\) on complex-valued functions on \(M_n(\mathbb C)\) by
+\[
+\mathcal W_\varepsilon(\varnothing)f=f,
+\qquad
+\mathcal W_\varepsilon((r,s)\cdot \omega)f
 =
-Eab(\varepsilon,a,b)\bigl(Eword(\varepsilon,w)(f)\bigr),
-$$
+\mathcal E_{r,s}\bigl(\mathcal W_\varepsilon(\omega)f\bigr).
+\]
+Thus if \(\omega=((r_1,s_1),\dots,(r_m,s_m))\), then
+\[
+\mathcal W_\varepsilon(\omega)f
+=
+\mathcal E_{r_1,s_1}\bigl(\mathcal E_{r_2,s_2}\bigl(\cdots
+\mathcal E_{r_m,s_m}f\bigr)\bigr),
+\]
+so the rightmost elementary operator acts first.
 
-as an equality of functions $M_n\to\mathbb C$, where `Eab` is the reference declaration `Formalism.REAL.Eab`.
+<!-- lean: Formalism.REAL.CasF -->
+**Definition 3 (Casimir-type sum of elementary operators).** For a complex-valued function \(f\) and \(A\in M_n(\mathbb C)\), define
+\[
+(\mathcal C_\varepsilon f)(A)
+=
+\sum_{r,s=1}^n \mathcal E_{r,s}\bigl(\mathcal E_{s,r}f\bigr)(A).
+\]
+Here \(\mathcal E_{s,r}f\) is applied first, and then \(\mathcal E_{r,s}\).
 
-Thus the head pair is applied outermost, after the tail word has been applied to $f$. There are no additional assumptions.
+<!-- lean: Formalism.REAL.toM -->
+**Definition 4 (Underlying matrix of a unitary element).** For \(g\in U_\varepsilon\), let
+\[
+\rho_\varepsilon(g)\in M_n(\mathbb C)
+\]
+be the underlying matrix of the unit \(g\).
 
-## D3. `Formalism.REAL.CasF`
+<!-- lean: Formalism.REAL.HhLip -->
+**Definition 5 (Smoothness and derivative bound for the logarithmic norm).** Let \(\hat h(A)=h(A)\) regarded as a complex number. The proposition \(\mathrm{HhLip}\) asserts that for every \(n\) and every sign vector \(\varepsilon\),
 
-For each natural number $n$ (implicit), each $\varepsilon:\operatorname{Fin} n\to\mathrm{Bool}$ (explicit), and each function $f:M_n\to\mathbb C$ (explicit), `CasF ε f` is the function $M_n\to\mathbb C$ defined by
+1. \(\hat h\) is smooth on \(V_\varepsilon\), i.e. \(\mathrm{Sm}_\varepsilon(\hat h)\) holds;
+2. for every \(X\in\mathfrak g_\varepsilon\) and every \(A\in V_\varepsilon\),
+\[
+|D_X\hat h(A)|\le 2\sqrt{N(X)}.
+\]
 
-$$
-g\mapsto
-\sum_{a\in\operatorname{Fin} n}
-\sum_{b\in\operatorname{Fin} n}
-\Bigl(Eab(\varepsilon,a,b)\bigl(Eab(\varepsilon,b,a)(f)\bigr)\Bigr)(g).
-$$
+<!-- lean: Formalism.REAL.IntRdZero -->
+**Definition 6 (Vanishing of the integral of a derivative).** The proposition \(\mathrm{IntRdZero}\) asserts the following. For every \(n\), every sign vector \(\varepsilon\), every complex-valued function \(\varphi\) on \(M_n(\mathbb C)\), every \(X\in\mathfrak g_\varepsilon\), and every real number \(R\), if
 
-Here `Eab` is the reference declaration `Formalism.REAL.Eab`. There are no additional assumptions.
-
-## D4. `Formalism.REAL.toM`
-
-For each natural number $n$ (implicit), each $\varepsilon:\operatorname{Fin} n\to\mathrm{Bool}$ (implicit), and each $g\in UJ_\varepsilon$ (explicit), `toM g` is the underlying matrix in $M_n$ obtained by coercing the subgroup element $g$ first to a unit of $M_n$ and then to its underlying matrix. It is an abbreviation, so it is definitionally transparent and introduces no new mathematical data. There are no additional assumptions.
-
-## D5. `Formalism.REAL.HhLip`
-
-`HhLip` is a proposition with no explicit parameters. It asserts that for every natural number $n$ and every $\varepsilon:\operatorname{Fin} n\to\mathrm{Bool}$, both of the following hold:
-
-1. The complex-valued function
-
-$$
-x\mapsto (hh(x):\mathbb C)
-$$
-
-on $M_n$ satisfies `SmoothOnG ε`.
-
-2. For all matrices $X,g\in M_n$, if `inG ε X` and `inUJ ε g`, then
-
-$$
-\left\|Rd\,X\,\bigl(x\mapsto (hh(x):\mathbb C)\bigr)\,g\right\|
-\le
-2\sqrt{hs(X)}.
-$$
-
-Here `Rd` is the reference declaration `Formalism.REAL.Rd`, and the norm on the left is the complex norm. This declaration is a proposition-valued definition, not a theorem or proof of the proposition.
-
-## D6. `Formalism.REAL.IntRdZero`
-
-`IntRdZero` is a proposition with no explicit parameters. It asserts that for every natural number $n$, every $\varepsilon:\operatorname{Fin} n\to\mathrm{Bool}$, every function $\varphi:M_n\to\mathbb C$, every matrix $X\in M_n$, and every real number $R$, if
-
-1. `SmoothOnG ε φ`,
-2. `inG ε X`,
-3. for every matrix $g\in M_n$, if `inUJ ε g` and $hs(g)>R$, then $\varphi(g)=0$,
+1. \(\mathrm{Sm}_\varepsilon(\varphi)\) holds;
+2. \(\varphi(A)=0\) for every \(A\in V_\varepsilon\) with \(N(A)>R\),
 
 then
+\[
+\int_{U_\varepsilon} D_X\varphi(\rho_\varepsilon(g))\,d\mu_\varepsilon(g)=0.
+\]
 
-$$
-\int_{h:UJ_\varepsilon} Rd\,X\,\varphi\,(toM(h))\,d(muG\,\varepsilon)=0.
-$$
+<!-- lean: Formalism.REAL.SmoothVectorGrowthBound -->
+**Definition 7 (Weighted growth and adjunction for a smooth invariant finite-dimensional space).** The proposition \(\mathrm{SmoothVectorGrowthBound}\) asserts the following. For every \(n\), every sign vector \(\varepsilon\), every finite-dimensional complex linear subspace \(W\) of the space of complex-valued functions on \(M_n(\mathbb C)\), every \(c\in\mathbb C\), and every real \(a\ge0\), suppose that:
 
-The integral is over the group type $UJ_\varepsilon$ and is complex-valued. This declaration is a proposition-valued definition, not a theorem or proof.
+1. every \(w\in W\) satisfies \(\mathrm{Sm}_\varepsilon(w)\);
+2. for every \(w\in W\) and all indices \(r,s\) with \(\varepsilon(r)=\varepsilon(s)\), there exists \(w'\in W\) such that
+\[
+\mathcal E_{r,s}w(A)=w'(A)
+\]
+for every \(A\in V_\varepsilon\);
+3. for every \(w\in W\) and every \(A\in V_\varepsilon\),
+\[
+(\mathcal C_\varepsilon w)(A)=c\,w(A);
+\]
+4. for every \(w\in W\), the weighted integrability condition \(I_{a,\varepsilon}(w)\) holds.
 
-## D7. `Formalism.REAL.SmoothVectorGrowthBound`
+Then for every pair of words \(\omega_1,\omega_2\) and every \(f,f'\in W\),
 
-`SmoothVectorGrowthBound` is a proposition with no explicit parameters. It asserts the following.
-
-For every natural number $n$, every $\varepsilon:\operatorname{Fin} n\to\mathrm{Bool}$, every complex submodule
-
-$$
-W\subseteq (M_n\to\mathbb C),
-$$
-
-every complex number $c$, and every real number $a$, assume:
-
-1. $W$ is finite-dimensional over $\mathbb C$.
-2. $0\le a$.
-3. Every $w\in W$ satisfies `SmoothOnG ε w`.
-4. For every $w\in W$, every $i,j\in\operatorname{Fin} n$ with $\varepsilon(i)=\varepsilon(j)$, there exists $w'\in W$ such that for every matrix $x\in M_n$ with `inUJ ε x`,
-
-$$
-Eab(\varepsilon,i,j)(w)(x)=w'(x).
-$$
-
-5. For every $w\in W$ and every matrix $x\in M_n$ with `inUJ ε x`,
-
-$$
-CasF(\varepsilon,w)(x)=c\,w(x).
-$$
-
-6. For every $w\in W$, the real-valued function on $UJ_\varepsilon$
-
-$$
-h\mapsto \exp\bigl(2a\,hh(toM(h))\bigr)\,\|w(toM(h))\|^2
-$$
-
-is integrable with respect to `muG ε`.
-
-Under these assumptions, for every pair of lists $w_1,w_2$ of pairs from $\operatorname{Fin} n$, and every $f,f'\in W$ (where $f,f':M_n\to\mathbb C$ and $f\in W$, $f'\in W$), the following three assertions hold:
-
-1. `SmoothOnG ε (Eword ε w₁ f)`.
-
-2. The real-valued function on $UJ_\varepsilon$
-
-$$
-h\mapsto
-\exp\bigl(2a\,hh(toM(h))\bigr)\,
-\|Eword(\varepsilon,w_1)(f)(toM(h))\|^2
-$$
-
-is integrable with respect to `muG ε`.
-
-3. For every $i,j\in\operatorname{Fin} n$,
-
-$$
+1. \(\mathrm{Sm}_\varepsilon(\mathcal W_\varepsilon(\omega_1)f)\) holds;
+2. \(I_{a,\varepsilon}(\mathcal W_\varepsilon(\omega_1)f)\) holds;
+3. for all indices \(r,s\),
+\[
 \begin{aligned}
-&\int_{h:UJ_\varepsilon}
-Eab(\varepsilon,i,j)\bigl(Eword(\varepsilon,w_1)(f)\bigr)(toM(h))
-\cdot
-\overline{Eword(\varepsilon,w_2)(f')(toM(h))}
-\,d(muG\,\varepsilon)\\
-&=
-(sgn(\varepsilon,i,j):\mathbb C)
-\int_{h:UJ_\varepsilon}
-Eword(\varepsilon,w_1)(f)(toM(h))
-\cdot
-\overline{Eab(\varepsilon,j,i)\bigl(Eword(\varepsilon,w_2)(f')\bigr)(toM(h))}
-\,d(muG\,\varepsilon),
+&\int_{U_\varepsilon}
+\mathcal E_{r,s}\bigl(\mathcal W_\varepsilon(\omega_1)f\bigr)(\rho_\varepsilon(g))
+\,
+\overline{\bigl(\mathcal W_\varepsilon(\omega_2)f'\bigr)(\rho_\varepsilon(g))}
+\,d\mu_\varepsilon(g)\\
+&\qquad
+=
+\sigma_\varepsilon(r,s)
+\int_{U_\varepsilon}
+\bigl(\mathcal W_\varepsilon(\omega_1)f\bigr)(\rho_\varepsilon(g))
+\,
+\overline{\mathcal E_{s,r}\bigl(\mathcal W_\varepsilon(\omega_2)f'\bigr)(\rho_\varepsilon(g))}
+\,d\mu_\varepsilon(g).
 \end{aligned}
-$$
-
-where `sgn` is the reference function `Formalism.REAL.sgn` and its real value is coerced to $\mathbb C$.
-
-This declaration is a proposition-valued definition, not a theorem or proof.
+\]

@@ -1,433 +1,276 @@
 ---
 module: "src/ReciprocityTheory/Hypotheses/GalCohDefs.lean"
-declarations: ["ReciprocityTheory.Gal.continuousConstSMul_of_discrete"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "741350735ea4e244b4abe6155f2625f880e7a2c8c8a157317886f5b36257e805", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 29, "undecided": 26, "verified": 1, "wrong": 2}
 ---
 
-# Setting
-
-The entire module is in a noncomputable section. It lives in the namespace `ReciprocityTheory.Gal` and opens `NumberField`, `IsDedekindDomain`, `Representation`, and `Formalism.ConjugateSelfDual`. All type variables are universe-polymorphic; no declaration in this module forces an ambient type to lie specifically in `Type` rather than in an arbitrary universe.
-
-The module has three main variable blocks.
-
-- In the coefficient section, there are implicit types $R$, $\Gamma$, and $M$, with $R$ a commutative ring, $\Gamma$ a group, $M$ an additive commutative group, and $M$ an $R$-module. Declarations use only the variables that actually occur in them.
-- In the cup-product section, $R$ is a commutative ring with a topology and discrete topology, $\Gamma$ is a group, and $M$ is an additive commutative group with an $R$-module structure, a topology, and discrete topology. Additional declarations introduce a group $D$ with a topology, or a family of groups $D_i$ with topologies.
-- In the field section, $F$ and $\Omega$ are fields, $F$ is a number field, and $\Omega$ is an $F$-algebra. Later, $l$ is a prime natural number and $r$ is a natural number. The reference abbreviation $G F \Omega$ is used for the group of $F$-algebra automorphisms of $\Omega$.
-
-# D1. `ReciprocityTheory.Gal.continuousConstSMul_of_discrete`
-
-This is an instance with priority $100$. For arbitrary types $R$ and $M$, assume $R$ acts on $M$, $M$ has a topology, and $M$ has the discrete topology. Then there is an instance of `ContinuousConstSMul R M`: for every $r : R$, the map $M \to M$, $m \mapsto r \cdot m$, is continuous.
-
-The proof uses `continuous_of_discreteTopology`: the map $M \to M$ has discrete domain, so it is continuous.
-
-# D2. `ReciprocityTheory.Gal.charRep`
-
-Implicit parameters are a type $R$ with a commutative ring structure and a type $\Gamma$ with a group structure. The explicit parameter is a monoid homomorphism $\chi : \Gamma \to R^\times$. The ambient type $M$ is not used in this declaration.
-
-It defines a representation of $\Gamma$ on the $R$-module $R$ over $R$. For $g : \Gamma$, the corresponding $R$-linear endomorphism of $R$ is
-
-$$
-x \longmapsto (\chi g)x,
-$$
-
-where $\chi g \in R^\times$ is regarded as an element of $R$. The representation laws hold because $\chi(1)=1$ and $R$ is commutative.
-
-# D3. `ReciprocityTheory.Gal.charRep_apply`
-
-With the same implicit $R$ and $\Gamma$, let $\chi : \Gamma \to R^\times$, $g : \Gamma$, and $x : R$. Then
-
-$$
-(\operatorname{charRep}\chi)(g)(x) = (\chi g)x.
-$$
-
-The proof is by definitional equality.
-
-# D4. `ReciprocityTheory.Gal.TDual`
-
-The explicit parameters are a commutative ring $R$ and an additive commutative group $M$ with an $R$-module structure. It defines
-
-$$
-\operatorname{TDual} R M := \operatorname{Module.Dual} R M,
-$$
-
-the type of $R$-linear maps $M \to R$.
-
-# D5. `ReciprocityTheory.Gal.instAddCommGroupTDual`
-
-For the same implicit $R$ and $M$, the type $\operatorname{TDual} R M$ has an additive commutative group structure, inherited from the additive commutative group structure on $R$-linear maps $M \to R$. The proof is by `inferInstanceAs` from `Module.Dual R M`.
-
-# D6. `ReciprocityTheory.Gal.instModuleTDual`
-
-For the same implicit $R$ and $M$, the type $\operatorname{TDual} R M$ has an $R$-module structure, inherited from the $R$-module structure on $R$-linear maps $M \to R$. The proof is by `inferInstanceAs` from `Module.Dual R M`.
-
-# D7. `ReciprocityTheory.Gal.instTopologicalSpaceTDual`
-
-For the same implicit $R$ and $M$, $\operatorname{TDual} R M$ is equipped with the bottom topology in the lattice of topologies. In this context this is the discrete topology; the next declaration records that explicitly.
-
-# D8. `ReciprocityTheory.Gal.instDiscreteTopologyTDual`
-
-For the same implicit $R$ and $M$, the topology on $\operatorname{TDual} R M$ is discrete. The proof is by reflexivity, since the topology was defined as the bottom topology and `DiscreteTopology` is witnessed by that equality.
-
-# D9. `ReciprocityTheory.Gal.instFunLikeTDual`
-
-For the same implicit $R$ and $M$, $\operatorname{TDual} R M$ has a `FunLike` instance to functions $M \to R$, inherited from the corresponding instance for $M \to_R R$. The proof is by `inferInstanceAs`.
-
-# D10. `ReciprocityTheory.Gal.TDual.mk`
-
-Implicit parameters are $R$ and $M$ as above. The explicit parameter is an $R$-linear map $\varphi : M \to_R R$. It defines an element
-
-$$
-\operatorname{TDual.mk}\varphi : \operatorname{TDual} R M
-$$
-
-by regarding $\varphi$ as an element of the dual. This is the identity map on underlying linear maps.
-
-# D11. `ReciprocityTheory.Gal.TDual.mk_apply`
-
-For $\varphi : M \to_R R$ and $m : M$,
-
-$$
-(\operatorname{TDual.mk}\varphi)(m) = \varphi(m).
-$$
-
-The proof is by definitional equality.
-
-# D12. `ReciprocityTheory.Gal.TDual.add_apply`
-
-For $\varphi,\psi : \operatorname{TDual} R M$ and $m : M$,
-
-$$
-(\varphi+\psi)(m) = \varphi(m)+\psi(m).
-$$
-
-The proof is by definitional equality.
-
-# D13. `ReciprocityTheory.Gal.TDual.smul_apply`
-
-For $c : R$, $\varphi : \operatorname{TDual} R M$, and $m : M$,
-
-$$
-(c\cdot \varphi)(m) = c\,\varphi(m).
-$$
-
-The proof is by definitional equality.
-
-# D14. `ReciprocityTheory.Gal.TDual.ext`
-
-For $\varphi,\psi : \operatorname{TDual} R M$, if $\varphi(m)=\psi(m)$ for every $m : M$, then $\varphi=\psi$. The proof is linear-map extensionality.
-
-# D15. `ReciprocityTheory.Gal.twDual`
-
-Implicit parameters are $R$, $\Gamma$, and $M$ as in the coefficient section. Explicit parameters are $\chi : \Gamma \to R^\times$ and a representation $\rho : \Gamma \to \operatorname{End}_R(M)$.
-
-It defines a representation
-
-$$
-\operatorname{twDual}\chi\rho : \Gamma \to \operatorname{End}_R(\operatorname{TDual} R M)
-$$
-
-on the dual. For $g : \Gamma$, $\varphi : \operatorname{TDual} R M$, and $m : M$, the action is
-
-$$
-(\operatorname{twDual}\chi\rho)(g)(\varphi)(m)
-= (\chi g)\,\varphi(\rho(g^{-1})m).
-$$
-
-Each map is $R$-linear. The representation laws use $\chi(1)=1$, $\rho(1)=\mathrm{id}$, the identity $(gh)^{-1}=h^{-1}g^{-1}$, multiplicativity of $\rho$ and $\chi$, and associativity of multiplication in $R$.
-
-# D16. `ReciprocityTheory.Gal.twDual_apply`
-
-For $\chi : \Gamma \to R^\times$, $\rho$ a representation on $M$, $g : \Gamma$, $\varphi : \operatorname{TDual} R M$, and $m : M$,
-
-$$
-(\operatorname{twDual}\chi\rho)(g)(\varphi)(m)
-= (\chi g)\,\varphi(\rho(g^{-1})m).
-$$
-
-The proof is by definitional equality.
-
-# D17. `ReciprocityTheory.Gal.evalPair`
-
-With implicit $R$ and $M$, it defines the evaluation pairing
-
-$$
-\operatorname{evalPair} : M \to_R (\operatorname{TDual} R M \to_R R),
-$$
-
-given by
-
-$$
-\operatorname{evalPair}(m)(\varphi)=\varphi(m).
-$$
-
-It is $R$-linear in the first variable and then in the second, and is obtained from `LinearMap.applyₗ`.
-
-# D18. `ReciprocityTheory.Gal.evalPair_apply`
-
-For $m : M$ and $\varphi : \operatorname{TDual} R M$,
-
-$$
-\operatorname{evalPair}(m)(\varphi)=\varphi(m).
-$$
-
-The proof is by definitional equality.
-
-# D19. `ReciprocityTheory.Gal.evalPair_equiv`
-
-Let $\chi : \Gamma \to R^\times$, $\rho$ a representation of $\Gamma$ on $M$, $g : \Gamma$, $m : M$, and $\varphi : \operatorname{TDual} R M$. Then
-
-$$
-\operatorname{evalPair}(\rho(g)m)((\operatorname{twDual}\chi\rho)(g)\varphi)
+# Mathematical Exposition
+
+This module sets up the coefficient-level constructions used in a Galois-cohomology reciprocity formalism. Its central construction is the twisted dual of a representation by a multiplicative character, together with the evaluation pairing and its equivariance law. From these it obtains cup-product maps involving twisted-dual cohomology and an annihilator condition expressed by the vanishing of a cup product. The module also defines the local degree at a finite place, the condition that an automorphism acts as complex conjugation at an infinite place, the mod \(l^r\) cyclotomic representation, and its Tate dual; finally it records that restricting a continuous action along a continuous homomorphism preserves continuity.
+
+Throughout, \(R\) is a commutative ring, \(\Gamma\) is a group, and \(M\) is an \(R\)-module. A representation of \(\Gamma\) on \(M\) over \(R\) is a group homomorphism \(\rho:\Gamma\to \operatorname{GL}_R(M)\). For a character \(\chi:\Gamma\to R^\times\), write \(\rho^\vee_\chi\) for the twisted dual representation defined below. The algebraic dual of \(M\) is denoted \(M^\vee=\operatorname{Hom}_R(M,R)\).
+
+<!-- lean: ReciprocityTheory.Gal.continuousConstSMul_of_discrete -->
+**Theorem 1 (Continuous scalar multiplication on a discrete space).** Let \(R\) be a type acting on a topological space \(M\) by scalars. If \(M\) is discrete, then scalar multiplication is continuous in the second variable: for every \(r\in R\), the map \(m\mapsto r\cdot m\) is continuous.
+
+Indeed, every map from a discrete space to a topological space is continuous, so each map \(m\mapsto r\cdot m\) is continuous.
+
+<!-- lean: ReciprocityTheory.Gal.charRep -->
+**Definition 2 (Character representation).** Let \(R\) be a commutative ring, \(\Gamma\) a group, and \(\chi:\Gamma\to R^\times\) a multiplicative character. The character representation \(\rho_\chi\) of \(\Gamma\) on the \(R\)-module \(R\) is defined by
+\[
+\rho_\chi(g)(x)=\chi(g)x
+\]
+for \(g\in\Gamma\) and \(x\in R\). Each \(\rho_\chi(g)\) is \(R\)-linear, and the representation laws follow from \(\chi(1)=1\) and \(\chi(gh)=\chi(g)\chi(h)\).
+
+<!-- lean: ReciprocityTheory.Gal.charRep_apply -->
+**Lemma 3 (Value of the character representation).** For \(g\in\Gamma\) and \(x\in R\),
+\[
+\rho_\chi(g)(x)=\chi(g)x.
+\]
+
+<!-- lean: ReciprocityTheory.Gal.TDual -->
+**Definition 4 (Algebraic dual).** For an \(R\)-module \(M\), the algebraic dual is
+\[
+M^\vee=\operatorname{Hom}_R(M,R).
+\]
+
+<!-- lean: ReciprocityTheory.Gal.instAddCommGroupTDual -->
+**Instance 5 (Additive group structure on the dual).** The dual \(M^\vee\) is an additive commutative group under pointwise addition:
+\[
+(\xi+\eta)(m)=\xi(m)+\eta(m).
+\]
+
+<!-- lean: ReciprocityTheory.Gal.instModuleTDual -->
+**Instance 6 (Module structure on the dual).** The dual \(M^\vee\) is an \(R\)-module under pointwise scalar multiplication:
+\[
+(c\xi)(m)=c\,\xi(m).
+\]
+
+<!-- lean: ReciprocityTheory.Gal.instTopologicalSpaceTDual -->
+**Instance 7 (Topological structure on the dual).** The dual \(M^\vee\) is equipped with the topology that makes it discrete.
+
+<!-- lean: ReciprocityTheory.Gal.instDiscreteTopologyTDual -->
+**Theorem 8 (The dual is discrete).** With the topology just described, \(M^\vee\) is a discrete topological space.
+
+<!-- lean: ReciprocityTheory.Gal.instFunLikeTDual -->
+**Instance 9 (Evaluation as a function).** Elements of \(M^\vee\) are regarded as functions \(M\to R\); the underlying function of \(\xi\in M^\vee\) is \(m\mapsto \xi(m)\).
+
+<!-- lean: ReciprocityTheory.Gal.TDual.mk -->
+**Definition 10 (Canonical map to the dual).** Every \(R\)-linear functional \(\lambda:M\to R\) determines an element \(\operatorname{mk}(\lambda)\in M^\vee\). This map is the identity identification
+\[
+\operatorname{Hom}_R(M,R)\longrightarrow M^\vee.
+\]
+
+<!-- lean: ReciprocityTheory.Gal.TDual.mk_apply -->
+**Lemma 11 (Canonical map evaluates as the functional).** For \(\lambda\in\operatorname{Hom}_R(M,R)\) and \(m\in M\),
+\[
+\operatorname{mk}(\lambda)(m)=\lambda(m).
+\]
+
+<!-- lean: ReciprocityTheory.Gal.TDual.add_apply -->
+**Lemma 12 (Pointwise addition).** For \(\xi,\eta\in M^\vee\) and \(m\in M\),
+\[
+(\xi+\eta)(m)=\xi(m)+\eta(m).
+\]
+
+<!-- lean: ReciprocityTheory.Gal.TDual.smul_apply -->
+**Lemma 13 (Pointwise scalar multiplication).** For \(c\in R\), \(\xi\in M^\vee\), and \(m\in M\),
+\[
+(c\xi)(m)=c\,\xi(m).
+\]
+
+<!-- lean: ReciprocityTheory.Gal.TDual.ext -->
+**Theorem 14 (Extensionality for the dual).** If \(\xi,\eta\in M^\vee\) satisfy \(\xi(m)=\eta(m)\) for every \(m\in M\), then \(\xi=\eta\).
+
+This is the usual extensionality of functions.
+
+<!-- lean: ReciprocityTheory.Gal.twDual -->
+**Definition 15 (Twisted dual representation).** Let \(\chi:\Gamma\to R^\times\) be a character and let \(\rho:\Gamma\to \operatorname{GL}_R(M)\) be a representation. The twisted dual \(\rho^\vee_\chi\) is the representation of \(\Gamma\) on \(M^\vee\) defined by
+\[
+(\rho^\vee_\chi(g)\xi)(m)=\chi(g)\,\xi(\rho(g^{-1})m).
+\]
+Each \(\rho^\vee_\chi(g)\) is \(R\)-linear. The identity and multiplication laws follow from \(\rho(gh)=\rho(g)\rho(h)\), \(\rho(g^{-1})=\rho(g)^{-1}\), and \(\chi(gh)=\chi(g)\chi(h)\).
+
+<!-- lean: ReciprocityTheory.Gal.twDual_apply -->
+**Lemma 16 (Value of the twisted dual action).** For \(g\in\Gamma\), \(\xi\in M^\vee\), and \(m\in M\),
+\[
+(\rho^\vee_\chi(g)\xi)(m)=\chi(g)\,\xi(\rho(g^{-1})m).
+\]
+
+<!-- lean: ReciprocityTheory.Gal.evalPair -->
+**Definition 17 (Evaluation pairing).** The evaluation pairing is the \(R\)-linear map
+\[
+\mathrm{ev}:M\longrightarrow \operatorname{Hom}_R(M^\vee,R),
+\]
+equivalently the \(R\)-bilinear pairing \(M\times M^\vee\to R\), defined by
+\[
+\mathrm{ev}(m)(\xi)=\xi(m).
+\]
+
+<!-- lean: ReciprocityTheory.Gal.evalPair_apply -->
+**Lemma 18 (Evaluation formula).** For \(m\in M\) and \(\xi\in M^\vee\),
+\[
+\mathrm{ev}(m)(\xi)=\xi(m).
+\]
+
+<!-- lean: ReciprocityTheory.Gal.evalPair_equiv -->
+**Theorem 19 (Equivariance of the evaluation pairing).** For \(g\in\Gamma\), \(m\in M\), and \(\xi\in M^\vee\),
+\[
+\mathrm{ev}\bigl(\rho(g)m\bigr)\bigl(\rho^\vee_\chi(g)\xi\bigr)
 =
-(\operatorname{charRep}\chi)(g)(\operatorname{evalPair}(m)(\varphi)).
-$$
-
-Equivalently, the pairing is equivariant with respect to the twisted dual representation and the character representation.
-
-The proof expands the definitions. The left side becomes
-
-$$
-(\chi g)\,\varphi(\rho(g^{-1})\rho(g)m).
-$$
-
-Using the representation identity $\rho(g^{-1})\rho(g)m=m$, this becomes $(\chi g)\varphi(m)$. The right side is also $(\chi g)\varphi(m)$ by the definition of `charRep`. The proof uses `evalPair_apply`, `twDual_apply`, `charRep_apply`, and the inverse law for the representation.
-
-# D20. `ReciprocityTheory.Gal.ContAction.comp'`
-
-In the cup-product setting, let $R$ be a commutative ring with discrete topology, let $\Gamma$ be a group with a topology, and let $M$ be an additive commutative group with an $R$-module structure, a topology, and discrete topology. Let $D$ be a group with a topology. Let $\rho$ be a representation of $\Gamma$ on $M$. Assume $h : \operatorname{ContAction}\rho$, meaning the action map $\Gamma \times M \to M$, $(\gamma,m)\mapsto \rho(\gamma)m$, is continuous. Let $\phi : D \to \Gamma$ be a monoid homomorphism and assume $h_\phi : \operatorname{Continuous}\phi$. Then
-
-$$
-\operatorname{ContAction}(\rho\circ\phi)
-$$
-
-holds.
-
-The proof composes the continuous action map of $\rho$ with the continuous map
-
-$$
-D\times M \to \Gamma\times M,\qquad (d,m)\mapsto (\phi(d),m).
-$$
-
-The latter is continuous because $\phi$ is continuous and the second projection is continuous. The proof uses continuity of composition and product maps.
-
-# D21. `ReciprocityTheory.Gal.cupH0H2TwistedDual`
-
-In the cup-product setting, let $D$ be a group with a topology. Let
-
-$$
-\chi : \Gamma \to R^\times,\qquad
-\rho : \Gamma \to \operatorname{End}_R(M),\qquad
-\phi : D \to \Gamma.
-$$
-
-It defines an $R$-bilinear map
-
-$$
-H^0(\rho\circ\phi)
-\to_R
-\bigl(H^2((\operatorname{twDual}\chi\rho)\circ\phi)
-\to_R H^2((\operatorname{charRep}\chi)\circ\phi)\bigr).
-$$
-
-It is obtained by applying the reference cup product `cupProductH0H2` to the first representation $\rho\circ\phi$, the second representation $(\operatorname{twDual}\chi\rho)\circ\phi$, the target representation $(\operatorname{charRep}\chi)\circ\phi$, and the pairing `evalPair`. The continuity condition for `evalPair` is automatic from the discrete topologies. The compatibility condition required by `cupProductH0H2` is
-
-$$
-\operatorname{evalPair}\bigl(\rho(\phi d)x\bigr)
-\bigl((\operatorname{twDual}\chi\rho)(\phi d)y\bigr)
+\chi(g)\,\mathrm{ev}(m)(\xi).
+\]
+Equivalently,
+\[
+\mathrm{ev}\bigl(\rho(g)m,\rho^\vee_\chi(g)\xi\bigr)
 =
-(\operatorname{charRep}\chi)(\phi d)\bigl(\operatorname{evalPair}(x)(y)\bigr)
-$$
+\rho_\chi(g)\bigl(\mathrm{ev}(m,\xi)\bigr).
+\]
 
-for $d : D$, $x : M$, and $y : \operatorname{TDual} R M$, which is exactly `evalPair_equiv`.
-
-# D22. `ReciprocityTheory.Gal.cup20`
-
-With the same data as D21, it defines an $R$-bilinear map
-
-$$
-H^2(\rho\circ\phi)
-\to_R
-\bigl(H^0((\operatorname{twDual}\chi\rho)\circ\phi)
-\to_R H^2((\operatorname{charRep}\chi)\circ\phi)\bigr).
-$$
-
-It is obtained from the reference cup product `cupProductH2H0` using the same three representations, the pairing `evalPair`, the automatic continuity of `evalPair`, and the compatibility supplied by `evalPair_equiv`.
-
-# D23. `ReciprocityTheory.Gal.cupH1H1TwistedDual`
-
-With the same data as D21, let
-
-$$
-h_\rho : \operatorname{ContAction}(\rho\circ\phi).
-$$
-
-It defines an $R$-bilinear map
-
-$$
-H^1((\operatorname{twDual}\chi\rho)\circ\phi)
-\to_R
-\bigl(H^1(\rho\circ\phi)
-\to_R H^2((\operatorname{charRep}\chi)\circ\phi)\bigr).
-$$
-
-It is obtained from the reference cup product `cupProductH1H1` applied to the first representation $(\operatorname{twDual}\chi\rho)\circ\phi$, the second representation $\rho\circ\phi$, the target representation $(\operatorname{charRep}\chi)\circ\phi$, and the pairing `evalPair.flip`, which sends $(\varphi,m)$ to $\varphi(m)$. The continuity of the pairing is automatic from discreteness. The compatibility condition is again `evalPair_equiv`, with the two arguments in the flipped order. The hypothesis $h_\rho$ is required as the continuous-action hypothesis for the second representation.
-
-# D24. `ReciprocityTheory.Gal.perpCond`
-
-In the cup-product setting, let $I$ be a type, and for each $i : I$ let $D_i$ be a group with a topology. Let
-
-$$
-\phi_i : D_i \to \Gamma,\qquad
-h_{\rho,i} : \operatorname{ContAction}(\rho\circ\phi_i),
-$$
-
-and let
-
-$$
-L_i \le H^1(\rho\circ\phi_i)
-$$
-
-be a family of $R$-submodules. It defines a family of $R$-submodules
-
-$$
-\operatorname{perpCond}\chi\rho\phi h_\rho L
-$$
-
-indexed by $i$, where the $i$-th submodule lies in
-
-$$
-H^1((\operatorname{twDual}\chi\rho)\circ\phi_i).
-$$
-
-For fixed $i$, it is the intersection over all $x\in L_i$ of the kernels of the linear maps
-
-$$
-y \longmapsto \operatorname{cupH1H1TwistedDual}\chi\rho(\phi_i)(h_{\rho,i})(y)(x).
-$$
-
-Equivalently, it is the annihilator of $L_i$ under the cup product with values in $H^2((\operatorname{charRep}\chi)\circ\phi_i)$.
-
-# D25. `ReciprocityTheory.Gal.mem_perpCond`
-
-With the data of D24, for each $i : I$ and each
-
-$$
-y \in H^1((\operatorname{twDual}\chi\rho)\circ\phi_i),
-$$
-
-one has
-
-$$
-y \in \operatorname{perpCond}\chi\rho\phi h_\rho L_i
-$$
-
-if and only if, for every $x\in L_i$,
-
-$$
-\operatorname{cupH1H1TwistedDual}\chi\rho(\phi_i)(h_{\rho,i})(y)(x)=0.
-$$
-
-The proof unfolds `perpCond` as an intersection of kernels, uses membership in an indexed infimum, membership in a kernel, and the definition of `LinearMap.flip`.
-
-# D26. `ReciprocityTheory.Gal.locDeg`
-
-Let $F$ be a number field. For a height-one prime $v$ of the ring of integers $\mathcal O_F$, it defines the local degree
-
-$$
-\operatorname{locDeg}(v)
+Indeed, by Lemma 16 the left-hand side is
+\[
+\chi(g)\,\xi\bigl(\rho(g^{-1})\rho(g)m\bigr)
 =
-\operatorname{ramificationIdx}_{\mathbb Z}(v.\mathrm{asIdeal})
-\cdot
-\operatorname{inertiaDeg}_{\mathbb Z}(v.\mathrm{asIdeal}),
-$$
+\chi(g)\,\xi(m),
+\]
+using \(\rho(g^{-1})\rho(g)=\mathrm{id}_M\), while the right-hand side is \(\chi(g)\xi(m)\) by Lemma 3.
 
-a natural number. The parameter $v$ is explicit and $F$ is implicit. The field $\Omega$ from the ambient field section is not used in this declaration.
+For a topological group \(\Lambda\) acting continuously on a topological \(R\)-module \(N\) by a representation \(\theta\), let \(H^0(\theta)=N^\Lambda\) be the invariant submodule. Let \(Z^1(\theta)\) be the continuous 1-cocycles
+\[
+Z^1(\theta)=\{c:\Lambda\to N\mid c(gh)=c(g)+\theta(g)c(h)\},
+\]
+and let \(B^1(\theta)\) be the coboundaries \(g\mapsto \theta(g)n-n\). Then \(H^1(\theta)=Z^1(\theta)/B^1(\theta)\). Let \(Z^2(\theta)\) be the continuous 2-cocycles satisfying
+\[
+\theta(g)f(h,k)-f(gh,k)+f(g,hk)-f(g,h)=0,
+\]
+and let \(B^2(\theta)=d^1(C^1(\Lambda,N))\) for
+\[
+d^1(c)(g,h)=\theta(g)c(h)-c(gh)+c(g).
+\]
+Then \(H^2(\theta)=Z^2(\theta)/(B^2(\theta)\cap Z^2(\theta))\). The action is continuous if the map \(\Lambda\times N\to N\), \((g,n)\mapsto \theta(g)n\), is continuous.
 
-# D27. `ReciprocityTheory.Gal.IsCCAt`
+We use the standard cup product on continuous cochains. In the three cases below it is induced by the evaluation pairing and its flip; the explicit formulas on cocycle representatives are stated in each definition.
 
-Let $F$ be a number field, let $\Omega$ be a field with an $F$-algebra structure, let $w$ be an infinite place of $F$, and let $c : G F \Omega$. The proposition
+<!-- lean: ReciprocityTheory.Gal.cupH0H2TwistedDual -->
+**Definition 20 (Cup product of an invariant with a twisted-dual 2-class).** Let \(R\) and \(M\) be discrete, let \(\Gamma\) be a group, let \(D\) be a group with a topology, let \(\chi:\Gamma\to R^\times\), let \(\rho:\Gamma\to \operatorname{GL}_R(M)\), and let \(\phi:D\to\Gamma\) be a homomorphism. The cup product with the evaluation pairing gives an \(R\)-linear map
+\[
+C_{02}:H^0(\rho\circ\phi)\longrightarrow
+\operatorname{Hom}_R\!\left(
+H^2\bigl((\rho^\vee_\chi)\circ\phi\bigr),
+H^2(\rho_\chi\circ\phi)
+\right).
+\]
+On an invariant \(m\in H^0(\rho\circ\phi)\) and a 2-cocycle representative \(f\) for the twisted dual, it is represented by
+\[
+(d_1,d_2)\longmapsto \mathrm{ev}\bigl(m,f(d_1,d_2)\bigr)=f(d_1,d_2)(m).
+\]
 
-$$
-\operatorname{IsCCAt}(w,c)
-$$
+<!-- lean: ReciprocityTheory.Gal.cup20 -->
+**Definition 21 (Cup product of a 2-class with a twisted-dual invariant).** With the same data, the reverse cup product gives an \(R\)-linear map
+\[
+C_{20}:H^2(\rho\circ\phi)\longrightarrow
+\operatorname{Hom}_R\!\left(
+H^0\bigl((\rho^\vee_\chi)\circ\phi\bigr),
+H^2(\rho_\chi\circ\phi)
+\right).
+\]
+On a 2-cocycle representative \(f\) for \(\rho\circ\phi\) and an invariant \(\xi\in H^0((\rho^\vee_\chi)\circ\phi)\), it is represented by
+\[
+(d_1,d_2)\longmapsto \mathrm{ev}\bigl(f(d_1,d_2),\xi\bigr)=\xi\bigl(f(d_1,d_2)\bigr).
+\]
 
-says that there exists a ring homomorphism $j : \Omega \to \mathbb C$ such that:
+<!-- lean: ReciprocityTheory.Gal.cupH1H1TwistedDual -->
+**Definition 22 (Cup product of two 1-classes).** Assume moreover that the action of \(D\) on \(M\) via \(\rho\circ\phi\) is continuous. The flipped evaluation pairing \(\mathrm{ev}^{\mathrm{flip}}(\xi,m)=\xi(m)\) gives an \(R\)-linear map
+\[
+C_{11}:H^1\bigl((\rho^\vee_\chi)\circ\phi\bigr)\longrightarrow
+\operatorname{Hom}_R\!\left(
+H^1(\rho\circ\phi),
+H^2(\rho_\chi\circ\phi)
+\right).
+\]
+On a cocycle representative \(y\) for the twisted dual and a cocycle representative \(x\) for \(\rho\circ\phi\), the resulting 2-cocycle is
+\[
+(d_1,d_2)\longmapsto
+y(d_1)\bigl(\rho(\phi(d_1))x(d_2)\bigr).
+\]
 
-1. for every $x : \Omega$,
-   
+<!-- lean: ReciprocityTheory.Gal.perpCond -->
+**Definition 23 (Annihilator of a family of subgroups under the cup product).** Let \(I\) be an index type. For each \(i\in I\), let \(E_i\) be a group with a topology, let \(\psi_i:E_i\to\Gamma\) be a homomorphism, and suppose the action \(\rho\circ\psi_i\) is continuous. Let \(L_i\subseteq H^1(\rho\circ\psi_i)\) be an \(R\)-submodule. The annihilator \(P_i\subseteq H^1((\rho^\vee_\chi)\circ\psi_i)\) is
+\[
+P_i=\bigcap_{x\in L_i}\ker\bigl(y\mapsto C_{11,i}(y)(x)\bigr),
+\]
+where \(C_{11,i}\) is the cup product of Definition 22 for \(\psi_i\). Thus \(P_i\) consists of twisted-dual classes whose cup product with every element of \(L_i\) vanishes.
 
-$$
-j(c(x)) = \overline{j(x)},
-$$
+<!-- lean: ReciprocityTheory.Gal.mem_perpCond -->
+**Theorem 24 (Membership in the annihilator).** In the setting of Definition 23, for \(i\in I\) and \(y\in H^1((\rho^\vee_\chi)\circ\psi_i)\),
+\[
+y\in P_i
+\quad\Longleftrightarrow\quad
+C_{11,i}(y)(x)=0\ \text{for every }x\in L_i.
+\]
 
-   where the bar denotes complex conjugation;
-2. the infinite place of $F$ induced by the composition
-   
+Indeed, \(P_i\) is the intersection over \(x\in L_i\) of the kernels of the linear functionals \(y\mapsto C_{11,i}(y)(x)\), and an element lies in the intersection exactly when it lies in every one of those kernels.
 
-$$
-F \xrightarrow{\ \operatorname{algebraMap}\ } \Omega \xrightarrow{\ j\ } \mathbb C
-$$
+<!-- lean: ReciprocityTheory.Gal.locDeg -->
+**Definition 25 (Local degree at a finite place).** Let \(F\) be a number field and let \(v\) be a height-one prime of its ring of integers \(\mathcal O_F\). Let \(e(v)\) be the ramification index and \(f(v)\) the inertia degree of \(v\) over \(\mathbb Z\). The local degree is
+\[
+\delta(v)=e(v)f(v)\in\mathbb N.
+\]
 
-   is exactly $w$.
+<!-- lean: ReciprocityTheory.Gal.IsCCAt -->
+**Definition 26 (Complex conjugation at an infinite place).** Let \(F\) be a number field, let \(\Omega\) be a field equipped with an \(F\)-algebra structure, and let
+\[
+G_{F,\Omega}=\operatorname{Aut}_F(\Omega)
+\]
+be the group of \(F\)-algebra automorphisms of \(\Omega\). Let \(w\) be an infinite place of \(F\), and let \(c\in G_{F,\Omega}\). We say that \(c\) is complex conjugation at \(w\) if there exists a field embedding \(j:\Omega\to\mathbb C\) such that
+\[
+j(c(x))=\overline{j(x)}\qquad\text{for all }x\in\Omega,
+\]
+and the infinite place induced by \(j\circ\iota_{F\to\Omega}\) is \(w\), where \(\iota_{F\to\Omega}:F\to\Omega\) is the structure map. This property is denoted \(\mathrm{CC}_w(c)\).
 
-The parameters $w$ and $c$ are explicit; $F$ and $\Omega$ are implicit.
+<!-- lean: ReciprocityTheory.Gal.muRep -->
+**Definition 27 (The mod \(l^r\) cyclotomic representation).** Let \(F\) be a number field, let \(\Omega\) be a field equipped with an \(F\)-algebra structure, let \(l\) be a prime, and let \(r\ge 0\). Let
+\[
+\kappa_{l,r}:G_{F,\Omega}\longrightarrow
+(\mathbb Z/l^r\mathbb Z)^\times
+\]
+be the mod \(l^r\) cyclotomic character, obtained by reducing the \(l\)-adic cyclotomic character modulo \(l^r\). The representation \(\mu_{l,r}\) of \(G_{F,\Omega}\) on \(\mathbb Z/l^r\mathbb Z\) is the character representation associated to \(\kappa_{l,r}\):
+\[
+\mu_{l,r}(c)(a)=\kappa_{l,r}(c)a
+\]
+for \(c\in G_{F,\Omega}\) and \(a\in\mathbb Z/l^r\mathbb Z\).
 
-# D28. `ReciprocityTheory.Gal.muRep`
-
-Let $F$ be a number field, let $\Omega$ be a field with an $F$-algebra structure, let $l$ be a prime natural number, and let $r$ be a natural number. It defines the abbreviation
-
-$$
-\operatorname{muRep} : 
-\operatorname{Representation}\bigl(\mathbb Z/l^r\mathbb Z\bigr)
-(G F \Omega)
-\bigl(\mathbb Z/l^r\mathbb Z\bigr)
-$$
-
-by
-
-$$
-\operatorname{muRep} = \operatorname{charRep}(\operatorname{cycMod} F \Omega l r).
-$$
-
-Thus $g : G F \Omega$ acts on $x \in \mathbb Z/l^r\mathbb Z$ by multiplication by the unit $\operatorname{cycMod} F \Omega l r(g)$, regarded as an element of $\mathbb Z/l^r\mathbb Z$. The parameters $F,\Omega,l,r$ are explicit, and the primality of $l$ is an assumption.
-
-# D29. `ReciprocityTheory.Gal.tateDual`
-
-Let $F$ be a number field, $\Omega$ a field with an $F$-algebra structure, $l$ a prime, and $r$ a natural number. Let $R=\mathbb Z/l^r\mathbb Z$. Let $M$ be an additive commutative group with an $R$-module structure, and let
-
-$$
-\rho : \operatorname{Representation} R (G F \Omega) M
-$$
-
-be a representation. It defines the abbreviation
-
-$$
-\operatorname{tateDual}\rho
-:
-\operatorname{Representation} R (G F \Omega) (\operatorname{TDual} R M)
-$$
-
-by
-
-$$
-\operatorname{tateDual}\rho
+<!-- lean: ReciprocityTheory.Gal.tateDual -->
+**Definition 28 (Tate dual representation).** Let \(Q\) be a \(\mathbb Z/l^r\mathbb Z\)-module and let
+\[
+\sigma:G_{F,\Omega}\to
+\operatorname{GL}_{\mathbb Z/l^r\mathbb Z}(Q)
+\]
+be a representation. The Tate dual \(\sigma^\vee_{\kappa_{l,r}}\) is the twisted dual representation on
+\[
+Q^\vee=\operatorname{Hom}_{\mathbb Z/l^r\mathbb Z}(Q,\mathbb Z/l^r\mathbb Z)
+\]
+defined by
+\[
+\bigl(\sigma^\vee_{\kappa_{l,r}}(c)\xi\bigr)(q)
 =
-\operatorname{twDual}(\operatorname{cycMod} F \Omega l r)\rho.
-$$
+\kappa_{l,r}(c)\,\xi\bigl(\sigma(c^{-1})q\bigr).
+\]
 
-Explicitly, for $g : G F \Omega$, $\varphi : \operatorname{TDual} R M$, and $m : M$,
+<!-- lean: ReciprocityTheory.Gal.ContAction.comp' -->
+**Theorem 29 (Continuity of a restricted action).** Let \(R\) be a commutative ring with a discrete topology, let \(M\) be a topological \(R\)-module with a discrete topology, let \(\Gamma\) and \(D\) be groups with topologies, let \(\rho\) be a representation of \(\Gamma\) on \(M\), and let \(\varphi:D\to\Gamma\) be a continuous homomorphism. If the action map
+\[
+\Gamma\times M\to M,\qquad (g,m)\mapsto \rho(g)m,
+\]
+is continuous, then the action map
+\[
+D\times M\to M,\qquad (d,m)\mapsto \rho(\varphi(d))m,
+\]
+is continuous.
 
-$$
-(\operatorname{tateDual}\rho)(g)(\varphi)(m)
-=
-(\operatorname{cycMod} F \Omega l r(g))\,
-\varphi(\rho(g^{-1})m),
-$$
-
-where the cyclotomic character value is regarded as an element of $R$. The parameters $F,\Omega,l,r,M$ are implicit and $\rho$ is explicit.
+Indeed, the map \((d,m)\mapsto(\varphi(d),m)\) is continuous because \(\varphi\) and the projection are continuous. Composing it with the continuous action map of \(\rho\) gives the action of \(\rho\circ\varphi\).

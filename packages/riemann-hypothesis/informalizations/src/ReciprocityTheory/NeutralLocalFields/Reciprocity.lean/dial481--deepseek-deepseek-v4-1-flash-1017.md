@@ -1,737 +1,336 @@
 ---
 module: "src/ReciprocityTheory/NeutralLocalFields/Reciprocity.lean"
-declarations: ["Neutral.B1.IsFiniteAbelian", "Neutral.B1.isFiniteAbelian_bot", "Neutral.B1.Ideles", "Neutral.B1.diagUnits", "Neutral.B1.IdeleClassGroup", "Neutral.B1.IsUniformiserAt", "Neutral.B1.exists_isUniformiserAt"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "cf3b49c8e3405a3c31d48e9e7257375f95f74a7383d5fb348a6a923770efffc4", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 41, "undecided": 22, "verified": 7, "wrong": 12}
 ---
 
-# Setting
+# Mathematical Exposition
 
-All declarations are in the namespace `Neutral.B1` and in a `noncomputable` section. The namespaces `NumberField`, `IsDedekindDomain`, `ValuativeRel`, and `Topology` are open.
+This module sets up the formal vocabulary for local and global class field theory. It introduces finite abelian extensions inside an algebraic closure, the natural map from an absolute Galois group to its abelianization, restriction of abelianized Galois elements to finite abelian extensions, local Frobenius lifts and local Artin maps, ideles and the idele class group, ray units, local ideles supported at one place, local norm groups, decomposition groups, a local composite of an idele-class-group homomorphism, and the Chebotarev density statement. The proved results are elementary: the trivial intermediate extension is finite abelian; restriction to a finite abelian extension factors through the abelianization; the identity idele lies in ray units; local ideles are supported at one place and have the expected component; a local idele at \(-1\) lies in ray units but is nontrivial; and every completion has a uniformizer. The substantive reciprocity, existence, local-global compatibility, and Chebotarev statements are introduced as propositions and are not proved in this module.
 
-The module has three ambient contexts:
+<!-- lean: Neutral.B1.IsFiniteAbelian -->
+**Definition 1 (Finite abelian intermediate extension).** Let \(F\) be a field and let \(\overline F\) be an algebraic closure of \(F\). For an intermediate field \(E\) with \(F\subseteq E\subseteq \overline F\), we say that \(E\) is finite abelian over \(F\) if \(E/F\) is finite-dimensional, is Galois, and its automorphism group \(\operatorname{Gal}(E/F)\) is commutative.
 
-- In the Galois section, there is a type $F$ in a universe (`Type*`) with a field structure. The type $F$ is an explicit section parameter; the field structure is instance-implicit.
-- In the local section, there is a type $K$ in a universe with a field structure, a `ValuativeRel K` structure, and a topological-space structure. The type $K$ is an explicit section parameter; the structures are instance-implicit. For `LocalReciprocity` and `LocalExistence`, an additional instance `IsNonarchimedeanLocalField K` is assumed.
-- In the global and Chebotarev sections, there is a type $K$ in a universe with field and number-field structures. The type $K$ is an explicit section parameter; the structures are instance-implicit.
+<!-- lean: Neutral.B1.isFiniteAbelian_bot -->
+**Lemma 2 (The bottom field is finite abelian).** The bottom intermediate field \(F\subseteq \overline F\) is finite abelian over \(F\).
 
-All type parameters written as `Type*` are universe-polymorphic. The abbreviations `Ideles` and `IdeleClassGroup` are declared as `Type _`, i.e. types in the universe of the adele ring, not propositions. All definitions are noncomputable because of the surrounding `noncomputable section`; `finiteSingle` additionally uses classical choice.
+*Proof.* The extension \(F/F\) is finite and Galois. Every \(F\)-automorphism of the bottom field is the identity: every element of the bottom field is the image of an element of \(F\) under the algebra map, and automorphisms commute with that map. Hence the automorphism group is trivial and therefore commutative. \(\square\)
 
-## D1. `Neutral.B1.IsFiniteAbelian`
+<!-- lean: Neutral.B1.toAb -->
+**Definition 3 (Natural map to the abelianization).** For a field \(F\), let \(G_F\) be its absolute Galois group and let \(G_F^{\mathrm{ab}}\) be its abelianization. The natural quotient homomorphism \(\operatorname{ab}_F:G_F\to G_F^{\mathrm{ab}}\) sends an element of \(G_F\) to its class in the abelianization.
 
-This is a `Prop`-valued structure. For an ambient field $F$, it is a structure on an intermediate field
+<!-- lean: Neutral.B1.abRestrict -->
+**Definition 4 (Restriction to a finite abelian extension).** Let \(E\) be a finite abelian intermediate field over \(F\). There is a homomorphism
+\[
+\rho_{F,E}:G_F^{\mathrm{ab}}\longrightarrow \operatorname{Gal}(E/F)
+\]
+characterized as the factorization through \(\operatorname{ab}_F\) of the restriction homomorphism \(G_F\to \operatorname{Gal}(E/F)\). The target is commutative, and the kernel of restriction is the closed fixing subgroup of \(E\), so the quotient lift exists.
 
-$$
-L : \operatorname{IntermediateField}(F,\overline F),
-$$
+<!-- lean: Neutral.B1.abRestrict_mk -->
+**Theorem 5 (Restriction after abelianization).** For every \(g\in G_F\),
+\[
+\rho_{F,E}\bigl(\operatorname{ab}_F(g)\bigr)=g|_E,
+\]
+where \(g|_E\) is the restriction of \(g\) to \(E\).
 
-where $\overline F$ is `AlgebraicClosure F`. The parameter $L$ is explicit. Its fields, in order, are:
+*Proof.* This is the defining property of the quotient lift: after composing the quotient map \(\operatorname{ab}_F\) with \(\rho_{F,E}\), one obtains the original restriction homomorphism. \(\square\)
 
-1. `finiteDimensional`: $L$ is finite-dimensional over $F$.
-2. `isGalois`: the extension $F \subseteq L$ is Galois.
-3. `comm`: any two $F$-algebra automorphisms of $L$ commute under multiplication.
+<!-- lean: Neutral.B1.integersBar -->
+**Definition 6 (Integral closure of the valuation ring in an algebraic closure).** Let \(K\) be a field equipped with a valuation, and let \(\mathcal O_K\) be its valuation ring. Let \(\overline K\) be an algebraic closure of \(K\). We write \(\overline{\mathcal O}_K\) for the integral closure of \(\mathcal O_K\) in \(\overline K\), regarded as a subalgebra of \(\overline K\) over \(\mathcal O_K\).
 
-## D2. `Neutral.B1.isFiniteAbelian_bot`
-
-For any field $F$, the bottom intermediate field
-
-$$
-\bot \subseteq \overline F
-$$
-
-satisfies `IsFiniteAbelian F ⊥`.
-
-Proof: the finite-dimensional and Galois fields are supplied by typeclass inference. For commutativity, the proof shows that every $F$-algebra automorphism of the bottom field is the identity: every element of the bottom field is of the form $\operatorname{algebraMap}(r)$ for some $r \in F$, and an $F$-algebra automorphism fixes such elements by `AlgEquiv.commutes`. Hence every automorphism equals $1$, so any two automorphisms commute.
-
-## D3. `Neutral.B1.toAb`
-
-For a field $F$, this is the canonical monoid homomorphism
-
-$$
-\operatorname{toAb}_F : \operatorname{Gal}(\overline F/F) \longrightarrow \operatorname{Gal}(\overline F/F)^{\mathrm{ab}}
-$$
-
-from the absolute Galois group of $F$ to its abelianization, defined as the quotient map.
-
-## D4. `Neutral.B1.abRestrict`
-
-For a field $F$, an intermediate field $L$ of $\overline F$, and a proof
-
-$$
-h : \texttt{IsFiniteAbelian}(F,L),
-$$
-
-this defines a monoid homomorphism
-
-$$
-\texttt{abRestrict}(F,L,h) :
-\operatorname{Gal}(\overline F/F)^{\mathrm{ab}}
-\longrightarrow (L \simeq_F L).
-$$
-
-It is induced by restricting an element of the absolute Galois group to $L$. The construction uses the finite-dimensionality and Galois hypotheses from $h$, and uses $h.\text{comm}$ to regard $(L \simeq_F L)$ as commutative during the quotient lift. The compatibility condition is that the kernel of the restriction homomorphism is closed, because it is the fixing subgroup of $L$, and contains the commutator subgroup.
-
-## D5. `Neutral.B1.abRestrict_mk`
-
-Let $L$ be an intermediate field, $h : \texttt{IsFiniteAbelian}(F,L)$, and let
-
-$$
-g : \overline F \simeq_F \overline F.
-$$
-
-With the Galois instance supplied by $h$, one has
-
-$$
-\texttt{abRestrict}(F,L,h)(\operatorname{toAb}_F(g))
+<!-- lean: Neutral.B1.maxIdealBar -->
+**Definition 7 (Maximal-ideal set in the integral closure).** With the notation of Definition 6, define
+\[
+\mathfrak m_{\overline K}
 =
-\operatorname{restrictNormalHom}_L(g),
-$$
+\bigl\{y\in \overline{\mathcal O}_K:\ y=0\text{ or }y^{-1}\notin \overline{\mathcal O}_K\bigr\}.
+\]
+Thus \(\mathfrak m_{\overline K}\) consists of the elements of the integral closure whose inverse is not integral, together with \(0\).
 
-i.e. the induced map sends the abelianized class of $g$ to the restriction of $g$ to $L$.
+<!-- lean: Neutral.B1.IsUniformiser -->
+**Definition 8 (Uniformizer of a valued field).** An element \(\pi\in K\) is a uniformizer if \(\pi\in\mathcal O_K\) and \(\pi\), regarded as an element of the valuation ring \(\mathcal O_K\), is irreducible.
 
-Proof: unfold `abRestrict` and `toAb`, then apply the quotient-lift computation `QuotientGroup.lift_mk'`, which says that lifting a quotient class represented by $g$ gives the original map evaluated at $g$.
+<!-- lean: Neutral.B1.IsFrobeniusLift -->
+**Definition 9 (Frobenius lift).** Let \(K\) be a valued field with residue field \(\kappa_K\), and let \(q_K=\#\kappa_K\). An element \(g\in\operatorname{Gal}(\overline K/K)\) is a Frobenius lift if for every \(x\in\overline{\mathcal O}_K\),
+\[
+g(x)-x^{q_K}\in\mathfrak m_{\overline K}.
+\]
 
-## D6. `Neutral.B1.integersBar`
+<!-- lean: Neutral.B1.normGroup -->
+**Definition 10 (Norm group of an intermediate field).** Let \(J\) be an intermediate field \(K\subseteq J\subseteq \overline K\). The norm group \(N_{J/K}(J^\times)\subseteq K^\times\) is the image of the norm map on units \(J^\times\to K^\times\).
 
-For a field $K$ with the local-section structures, this defines the subalgebra
+<!-- lean: Neutral.B1.IsLocalArtinMap -->
+**Definition 11 (Local Artin map).** Let \(K\) be a valued topological field and let
+\[
+\operatorname{Art}_K:K^\times\longrightarrow G_K^{\mathrm{ab}}
+\]
+be a homomorphism. We say that \(\operatorname{Art}_K\) is a local Artin map if:
 
-$$
-\texttt{integersBar}(K)
-\subseteq \operatorname{AlgebraicClosure}(K)
-$$
+1. \(\operatorname{Art}_K\) is continuous;
+2. \(\operatorname{Art}_K\) is injective;
+3. \(\operatorname{Art}_K\) has dense range;
+4. for every uniformizer \(\pi\in K^\times\) and every \(g\in G_K\) satisfying \(\operatorname{ab}_K(g)=\operatorname{Art}_K(\pi)\), the element \(g\) is a Frobenius lift;
+5. for every finite abelian intermediate field \(J\), the composite
+\[
+K^\times\xrightarrow{\operatorname{Art}_K}G_K^{\mathrm{ab}}\xrightarrow{\rho_{K,J}}\operatorname{Gal}(J/K)
+\]
+is surjective and has kernel \(N_{J/K}(J^\times)\).
 
-over $\mathcal O[K]$ given by the integral closure of $\mathcal O[K]$ in $\operatorname{AlgebraicClosure}(K)$.
+<!-- lean: Neutral.B1.LocalReciprocity -->
+**Definition 12 (Local reciprocity, as a proposition).** For a nonarchimedean local field \(K\), the proposition of local reciprocity asserts that there exists a local Artin map
+\[
+\operatorname{Art}_K:K^\times\longrightarrow G_K^{\mathrm{ab}}.
+\]
+This is stated as a proposition and is not proved in the module.
 
-## D7. `Neutral.B1.maxIdealBar`
+<!-- lean: Neutral.B1.LocalExistence -->
+**Definition 13 (Local existence, as a proposition).** For a nonarchimedean local field \(K\), the proposition of local existence asserts that for every open finite-index subgroup \(H\subseteq K^\times\), there exists a finite abelian intermediate field \(J\) such that
+\[
+N_{J/K}(J^\times)=H.
+\]
+This is stated as a proposition and is not proved in the module.
 
-For the same $K$, this defines the subset
+<!-- lean: Neutral.B1.Ideles -->
+**Definition 14 (Idele group).** Let \(M\) be a number field and let \(\mathbb A_M\) be its adele ring. The idele group is
+\[
+\mathbb I_M=\mathbb A_M^\times.
+\]
 
-$$
-\texttt{maxIdealBar}(K)\subseteq \operatorname{AlgebraicClosure}(K)
-$$
+<!-- lean: Neutral.B1.diagUnits -->
+**Definition 15 (Diagonal embedding of principal ideles).** The diagonal embedding
+\[
+d_M:M^\times\longrightarrow \mathbb I_M
+\]
+sends \(x\in M^\times\) to the idele whose every component is \(x\).
 
-consisting of those $y$ such that
+<!-- lean: Neutral.B1.IdeleClassGroup -->
+**Definition 16 (Idele class group).** The idele class group is the quotient
+\[
+C_M=\mathbb I_M/d_M(M^\times).
+\]
+We write \(\operatorname{pr}_M:\mathbb I_M\to C_M\) for the quotient map and write \([a]=\operatorname{pr}_M(a)\) for the class of an idele \(a\).
 
-$$
-y \in \texttt{integersBar}(K)
+<!-- lean: Neutral.B1.IsUnramifiedIn -->
+**Definition 17 (Unramified in an extension at a finite place).** Let \(N\) be a number field, let \(v\) be a height-one prime of its ring of integers \(\mathcal O_N\) with corresponding prime ideal \(\mathfrak p_v\subseteq \mathcal O_N\), and let \(L\) be a field with an \(N\)-algebra structure. We say that \(v\) is unramified in \(L\) if for every prime ideal \(Q\) of the ring of integers \(\mathcal O_L\) lying over \(\mathfrak p_v\), the ramification index of \(Q\) over \(\mathcal O_N\) satisfies
+\[
+e(Q/\mathfrak p_v)=1.
+\]
+
+<!-- lean: Neutral.B1.IsFrobAt -->
+**Definition 18 (Frobenius at a prime).** Let \(M\) be a number field, let \(L/M\) be a finite-dimensional field extension, let \(\tau\in\operatorname{Gal}(L/M)\), and let \(Q\subseteq\mathcal O_L\) be a prime ideal. We say that \(\tau\) is a Frobenius at \(Q\) if the automorphism induced by \(\tau\) on the ring of integers \(\mathcal O_L\) over \(\mathcal O_M\) is an arithmetic Frobenius at \(Q\).
+
+<!-- lean: Neutral.B1.IsComplexConjugationAt -->
+**Definition 19 (Complex conjugation at an infinite place).** Let \(P\) be a number field, let \(w\) be an infinite place of \(P\), let \(L\) be a field with a \(P\)-algebra structure, and let \(\tau\in\operatorname{Gal}(L/P)\). We say that \(\tau\) is complex conjugation at \(w\) if for every complex embedding \(\varphi:L\to\mathbb C\) extending \(w\), meaning that
+\[
+\varphi\circ \operatorname{alg}_{P\to L}=w_{\mathrm{emb}},
+\]
+where \(w_{\mathrm{emb}}\) is the embedding \(P\to\mathbb C\) specified by \(w\), and for every \(x\in L\),
+\[
+\overline{\varphi(x)}=\varphi(\tau x).
+\]
+
+<!-- lean: Neutral.B1.IsUniformiserAt -->
+**Definition 20 (Uniformizer at a finite place).** Let \(M\) be a number field, let \(v\) be a finite place, and let \(M_v\) be the completion. An element \(x\in M_v\) is a uniformizer at \(v\) if \(x\) lies in the valuation ring \(\mathcal O_v\subseteq M_v\) and is irreducible as an element of \(\mathcal O_v\).
+
+<!-- lean: Neutral.B1.IsSupportedAt -->
+**Definition 21 (Idele supported at one finite place).** Let \(a\in\mathbb I_M\). We say that \(a\) is supported at the finite place \(v\) if:
+
+1. for every infinite place \(w\), the archimedean component \(a_w\) equals \(1\);
+2. for every finite place \(v'\neq v\), the finite component \(a_{v'}\) equals \(1\).
+
+The component \(a_v\) is unrestricted.
+
+<!-- lean: Neutral.B1.IsGlobalArtinMap -->
+**Definition 22 (Global Artin map).** A homomorphism
+\[
+\operatorname{Art}:C_M\longrightarrow G_M^{\mathrm{ab}}
+\]
+is a global Artin map if:
+
+1. \(\operatorname{Art}\) is continuous;
+2. \(\operatorname{Art}\) is surjective;
+3. the kernel of \(\operatorname{Art}\) is the connected component of the identity in \(C_M\);
+4. for every finite abelian intermediate field \(L\), every finite place \(v\) unramified in \(L\), and every idele \(a\) supported at \(v\),
+   - if \(a_v\) is a uniformizer at \(v\), then for every prime \(Q\subseteq\mathcal O_L\) lying over \(v\), the element
+     \[
+     \rho_{M,L}\bigl(\operatorname{Art}([a])\bigr)
+     \]
+     is a Frobenius at \(Q\);
+   - if the valuation of \(a_v\) is \(1\), then
+     \[
+     \rho_{M,L}\bigl(\operatorname{Art}([a])\bigr)=1;
+     \]
+5. for every finite abelian intermediate field \(L\), every real infinite place \(w\), and every idele \(a\) whose finite components are all \(1\), whose archimedean components at all \(w'\neq w\) are \(1\), and whose \(w\)-component is \(-1\), the element
+   \[
+   \rho_{M,L}\bigl(\operatorname{Art}([a])\bigr)
+   \]
+   is complex conjugation at \(w\).
+
+<!-- lean: Neutral.B1.GlobalReciprocity -->
+**Definition 23 (Global reciprocity, as a proposition).** The proposition of global reciprocity asserts that there exists a global Artin map
+\[
+\operatorname{Art}:C_M\longrightarrow G_M^{\mathrm{ab}}.
+\]
+This is stated as a proposition and is not proved in the module.
+
+<!-- lean: Neutral.B1.GlobalExistence -->
+**Definition 24 (Global existence, as a proposition).** The proposition of global existence asserts that for every global Artin map \(\operatorname{Art}:C_M\to G_M^{\mathrm{ab}}\) and every open finite-index subgroup \(H\subseteq C_M\), there exists a finite abelian intermediate field \(L\) such that
+\[
+\ker\!\left(\rho_{M,L}\circ \operatorname{Art}\right)=H.
+\]
+This is stated as a proposition and is not proved in the module.
+
+<!-- lean: Neutral.B1.rayUnits -->
+**Definition 25 (Ray units).** Let \(m_0\) be an ideal of \(\mathcal O_M\) and let \(m_\infty\) be a set of infinite places of \(M\). Define the ray units
+\[
+R_{m_0,m_\infty}\subseteq \mathbb I_M
+\]
+to be the set of ideles \(a\) such that:
+
+1. for every \(w\in m_\infty\), the archimedean component \(a_w\) is a square in \(M_w\);
+2. for every finite place \(v\), the component \(a_v\) has valuation \(1\), and there exists \(x\in m_0\) such that
+\[
+\nu_v(a_v-1)\le \nu_v(x),
+\]
+where \(\nu_v\) is the valuation on \(M_v\) and \(x\) is viewed in \(M_v\).
+
+<!-- lean: Neutral.B1.one_mem_rayUnits -->
+**Lemma 26 (The identity idele lies in ray units).** For every ideal \(m_0\) of \(\mathcal O_M\) and every set \(m_\infty\) of infinite places,
+\[
+1\in R_{m_0,m_\infty}.
+\]
+
+*Proof.* The archimedean components of \(1\) are \(1\), hence squares. For every finite place \(v\), the valuation of \(1\) is \(1\). Choosing \(x=0\in m_0\), both \(1-1=0\) and the image of \(x\) are zero, so the required valuation inequality holds. \(\square\)
+
+<!-- lean: Neutral.B1.finiteSingle -->
+**Definition 27 (Single-component map into the finite adele ring).** Let \(v\) be a finite place of \(M\). There is a monoid homomorphism
+\[
+j_v:M_v\longrightarrow \mathbb A_M^{\mathrm{fin}}
+\]
+from the multiplicative monoid of \(M_v\) to the multiplicative monoid of the finite adele ring, sending \(x\in M_v\) to the finite adele whose \(v\)-component is \(x\) and whose \(v'\)-component is \(1\) for every \(v'\neq v\).
+
+<!-- lean: Neutral.B1.localIdele -->
+**Definition 28 (Local idele at a finite place).** Let \(v\) be a finite place of \(M\). There is a group homomorphism
+\[
+\iota_v:M_v^\times\longrightarrow \mathbb I_M
+\]
+sending a local unit \(x\in M_v^\times\) to the idele with all archimedean components equal to \(1\) and finite part \(j_v(x)\).
+
+<!-- lean: Neutral.B1.localIdele_snd_self -->
+**Lemma 29 (The component at the given place of a local idele).** For every finite place \(v\) and every \(x\in M_v^\times\),
+\[
+(\iota_v(x))_v=x.
+\]
+
+*Proof.* This is immediate from the definition of \(j_v\) as a single-component product. \(\square\)
+
+<!-- lean: Neutral.B1.localIdele_isSupportedAt -->
+**Lemma 30 (Local ideles are supported at their place).** For every finite place \(v\) and every \(x\in M_v^\times\), the idele \(\iota_v(x)\) is supported at \(v\).
+
+*Proof.* All archimedean components are \(1\) by construction. For every finite place \(v'\neq v\), the \(v'\)-component of \(j_v(x)\) is \(1\). \(\square\)
+
+<!-- lean: Neutral.B1.valued_algebraMap_eq_one -->
+**Lemma 31 (Units outside the prime ideal have valuation one).** Let \(v\) be a finite place of \(M\), let \(y\in\mathcal O_M\), and suppose \(y\notin\mathfrak p_v\). Then the image of \(y\) in \(M_v\) has valuation \(1\).
+
+*Proof.* The valuation on the adic completion restricts to the valuation on \(M\), and an element of \(\mathcal O_M\) outside the prime ideal \(\mathfrak p_v\) has valuation \(1\). The hypothesis \(y\notin\mathfrak p_v\) is exactly what identifies the image as a unit. \(\square\)
+
+<!-- lean: Neutral.B1.mem_rayUnits_of_isSupportedAt -->
+**Lemma 32 (A supported unit is a ray unit).** Let \(m_0\) be an ideal of \(\mathcal O_M\), let \(m_\infty\) be a set of infinite places, let \(a\in\mathbb I_M\), and let \(v\) be a finite place. Assume that \(a\) is supported at \(v\), that \(m_0\not\le \mathfrak p_v\), and that
+\[
+\nu_v(a_v)=1.
+\]
+Then \(a\in R_{m_0,m_\infty}\).
+
+*Proof.* Since \(a\) is supported at \(v\), every archimedean component of \(a\) is \(1\), hence every archimedean component in \(m_\infty\) is a square. For the finite place \(v\), the valuation of \(a_v\) is \(1\). Because \(m_0\not\le \mathfrak p_v\), choose \(y\in m_0\) with \(y\notin\mathfrak p_v\). By Lemma 31, \(\nu_v(y)=1\). The nonarchimedean inequality gives
+\[
+\nu_v(a_v-1)\le \max\bigl(\nu_v(a_v),\nu_v(1)\bigr)=1=\nu_v(y),
+\]
+so the required congruence holds at \(v\). For every \(v'\neq v\), the support hypothesis gives \(a_{v'}=1\), and choosing \(x=0\in m_0\) makes both sides of the valuation inequality equal to the valuation of zero. Hence \(a\in R_{m_0,m_\infty}\). \(\square\)
+
+<!-- lean: Neutral.B1.localIdele_neg_one_mem_rayUnits -->
+**Lemma 33 (The local idele at \(-1\) is a nontrivial ray unit).** Let \(m_0\) be an ideal of \(\mathcal O_M\), let \(m_\infty\) be a set of infinite places, and let \(v\) be a finite place with \(m_0\not\le \mathfrak p_v\). Then
+\[
+\iota_v(-1)\in R_{m_0,m_\infty}
 \quad\text{and}\quad
-\bigl(y=0 \text{ or } y^{-1}\notin \texttt{integersBar}(K)\bigr).
-$$
-
-It is a set, not an ideal structure.
-
-## D8. `Neutral.B1.IsUniformiser`
-
-For $\pi \in K$, the predicate `IsUniformiser(K,π)` holds iff there exists a proof $h_\pi : \pi \in \mathcal O[K]$ such that the element
-
-$$
-\langle \pi, h_\pi\rangle \in \mathcal O[K]
-$$
-
-is irreducible.
-
-## D9. `Neutral.B1.IsFrobeniusLift`
-
-For an automorphism
-
-$$
-g : \operatorname{AlgebraicClosure}(K)\simeq_K \operatorname{AlgebraicClosure}(K),
-$$
-
-the predicate `IsFrobeniusLift(K,g)` holds iff for every
-
-$$
-x\in \texttt{integersBar}(K),
-$$
-
-one has
-
-$$
-g(x)-x^{\operatorname{Nat.card}(\mathfrak k[K])}
-\in \texttt{maxIdealBar}(K),
-$$
-
-where $\mathfrak k[K]$ is the residue field appearing in the source. Thus $g$ acts as a lift of Frobenius on integral elements modulo `maxIdealBar`.
-
-## D10. `Neutral.B1.normGroup`
-
-For an intermediate field $L$ of $\operatorname{AlgebraicClosure}(K)$ over $K$, this defines the subgroup
-
-$$
-\texttt{normGroup}(K,L)\le K^\times
-$$
-
-equal to the range of the map on units induced by the algebra norm
-
-$$
-\operatorname{Norm}_{L/K}: L \to K.
-$$
-
-Thus it is the subgroup of $K^\times$ consisting of norms of units of $L$.
-
-## D11. `Neutral.B1.IsLocalArtinMap`
-
-For a monoid homomorphism
-
-$$
-\operatorname{Art}: K^\times \to \operatorname{Gal}(\overline K/K)^{\mathrm{ab}},
-$$
-
-the predicate `IsLocalArtinMap(K,Art)` is the conjunction of the following conditions, in order:
-
-1. $\operatorname{Art}$ is continuous.
-2. $\operatorname{Art}$ is injective.
-3. The range of $\operatorname{Art}$ is dense.
-4. For every unit $\pi \in K^\times$, if its underlying element is a uniformiser of $K$, then for every
-   
-
-$$
-g : \overline K \simeq_K \overline K
-$$
-
-   with $\operatorname{toAb}_K(g)=\operatorname{Art}(\pi)$, the automorphism $g$ is a Frobenius lift.
-5. For every intermediate field $L$ and every $h:\texttt{IsFiniteAbelian}(K,L)$, the composite
-   
-
-$$
-K^\times \xrightarrow{\operatorname{Art}}
-   \operatorname{Gal}(\overline K/K)^{\mathrm{ab}}
-   \xrightarrow{\texttt{abRestrict}(K,L,h)}
-   (L\simeq_K L)
-$$
-
-   is surjective, and its kernel is exactly `normGroup(K,L)`.
-
-## D12. `Neutral.B1.LocalReciprocity`
-
-Assume $K$ is a nonarchimedean local field. Then `LocalReciprocity(K)` is the proposition that there exists a monoid homomorphism
-
-$$
-\operatorname{Art}: K^\times \to \operatorname{Gal}(\overline K/K)^{\mathrm{ab}}
-$$
-
-satisfying `IsLocalArtinMap(K,Art)`.
-
-## D13. `Neutral.B1.LocalExistence`
-
-Assume $K$ is a nonarchimedean local field. Then `LocalExistence(K)` is the proposition that for every subgroup
-
-$$
-H\le K^\times,
-$$
-
-if $H$ is open in $K^\times$ and has finite index in $K^\times$, then there exist an intermediate field $L$ and a proof
-
-$$
-h:\texttt{IsFiniteAbelian}(K,L)
-$$
-
-such that
-
-$$
-\texttt{normGroup}(K,L)=H.
-$$
-
-## D14. `Neutral.B1.Ideles`
-
-For a number field $K$, `Ideles(K)` is the abbreviation
-
-$$
-\texttt{Ideles}(K) := \bigl(\operatorname{AdeleRing}(\mathcal O_K,K)\bigr)^\times,
-$$
-
-the type of units of the adele ring of $K$. It is a type in the universe of the adele ring.
-
-## D15. `Neutral.B1.diagUnits`
-
-For a number field $K$, this defines the monoid homomorphism
-
-$$
-\texttt{diagUnits}(K): K^\times \to \texttt{Ideles}(K)
-$$
-
-induced on units by the algebra map
-
-$$
-K \to \operatorname{AdeleRing}(\mathcal O_K,K).
-$$
-
-It sends a unit $k\in K^\times$ to the principal idele represented by the diagonal adele with all components given by $k$.
-
-## D16. `Neutral.B1.IdeleClassGroup`
-
-For a number field $K$, this is the abbreviation
-
-$$
-\texttt{IdeleClassGroup}(K)
-:=
-\texttt{Ideles}(K)\big/\bigl(\texttt{diagUnits}(K)\bigr).\mathrm{range},
-$$
-
-the quotient of the idele group by the subgroup of principal ideles. It is a type.
-
-## D17. `Neutral.B1.IsUnramifiedIn`
-
-For a number field $K$, a height-one prime $v$ of $\mathcal O_K$, a field $L$ with an algebra structure over $K$, the predicate
-
-$$
-\texttt{IsUnramifiedIn}(K,v,L)
-$$
-
-holds iff for every prime ideal $Q$ of $\mathcal O_L$ lying over $v.\mathrm{asIdeal}$, the ramification index
-
-$$
-Q.\mathrm{ramificationIdx}(\mathcal O_K)
-$$
-
-equals $1$.
-
-## D18. `Neutral.B1.IsFrobAt`
-
-Let $L/K$ be finite-dimensional, let
-
-$$
-\tau : L \simeq_K L,
-$$
-
-and let $Q$ be an ideal of $\mathcal O_L$. Then `IsFrobAt(K,L,τ,Q)` holds iff the induced automorphism of $\mathcal O_L$ over $\mathcal O_K$, obtained via `galRestrict` and viewed as an algebra homomorphism, is arithmetic Frobenius at $Q$.
-
-## D19. `Neutral.B1.IsComplexConjugationAt`
-
-Let $w$ be an infinite place of $K$, let $L/K$ be a field extension, and let
-
-$$
-\tau : L \simeq_K L.
-$$
-
-Then `IsComplexConjugationAt(K,w,L,τ)` holds iff for every ring homomorphism
-
-$$
-\varphi : L \to \mathbb C
-$$
-
-whose restriction along $K\to L$ equals the chosen embedding $w.\mathrm{embedding}$, and for every $x\in L$,
-
-$$
-\overline{\varphi(x)} = \varphi(\tau x),
-$$
-
-where the bar denotes complex conjugation. Thus $\tau$ induces complex conjugation at $w$ under every complex embedding of $L$ extending $w$.
-
-## D20. `Neutral.B1.IsUniformiserAt`
-
-For a height-one prime $v$ and an element $x$ of the $v$-adic completion $K_v$, the predicate `IsUniformiserAt(K,v,x)` holds iff there exists a proof
-
-$$
-h_x : x \in v.\mathrm{adicCompletionIntegers}(K)
-$$
-
-such that the element $\langle x,h_x\rangle$ is irreducible in the ring $v.\mathrm{adicCompletionIntegers}(K)$.
-
-## D21. `Neutral.B1.IsSupportedAt`
-
-For an idele $a$ and a height-one prime $v$, the predicate `IsSupportedAt(K,a,v)` holds iff:
-
-1. For every infinite place $w$ of $K$, the infinite component $a_w$ equals $1$.
-2. For every height-one prime $v'\neq v$, the finite component $a_{v'}$ equals $1$.
-
-Thus $a$ is trivial at infinity and at all finite places except possibly $v$.
-
-## D22. `Neutral.B1.IsGlobalArtinMap`
-
-For a monoid homomorphism
-
-$$
-\operatorname{Art}: \texttt{IdeleClassGroup}(K)
-\to \operatorname{Gal}(\overline K/K)^{\mathrm{ab}},
-$$
-
-the predicate `IsGlobalArtinMap(K,Art)` is the conjunction of the following conditions, in order:
-
-1. $\operatorname{Art}$ is continuous.
-2. $\operatorname{Art}$ is surjective.
-3. The kernel of $\operatorname{Art}$ equals the connected component of the identity in `IdeleClassGroup(K)`.
-4. For every intermediate field $L$, every $h:\texttt{IsFiniteAbelian}(K,L)$, every height-one prime $v$ of $\mathcal O_K$, if $v$ is unramified in $L$, then for every idele $a$ supported at $v$:
-   - if the $v$-component $a_v$ is a uniformiser at $v$, then for every prime ideal $Q$ of $\mathcal O_L$ lying over $v.\mathrm{asIdeal}$, the automorphism
-     
-
-$$
-\texttt{abRestrict}(K,L,h)\bigl(\operatorname{Art}([a])\bigr)
-$$
-
-     is Frobenius at $Q$;
-   - if the valuation of $a_v$ is $1$, then
-     
-
-$$
-\texttt{abRestrict}(K,L,h)\bigl(\operatorname{Art}([a])\bigr)=1.
-$$
-
-5. For every intermediate field $L$, every $h:\texttt{IsFiniteAbelian}(K,L)$, every real infinite place $w$ of $K$, and every idele $a$ satisfying:
-   - all finite components of $a$ are $1$;
-   - all infinite components of $a$ except the $w$-component are $1$;
-   - the $w$-component is $-1$;
-   then the automorphism
-   
-
-$$
-\texttt{abRestrict}(K,L,h)\bigl(\operatorname{Art}([a])\bigr)
-$$
-
-   is complex conjugation at $w$ on $L$.
-
-Here $[a]$ denotes the class of $a$ in `IdeleClassGroup(K)`.
-
-## D23. `Neutral.B1.GlobalReciprocity`
-
-For a number field $K$, `GlobalReciprocity(K)` is the proposition that there exists a monoid homomorphism
-
-$$
-\operatorname{Art}: \texttt{IdeleClassGroup}(K)
-\to \operatorname{Gal}(\overline K/K)^{\mathrm{ab}}
-$$
-
-satisfying `IsGlobalArtinMap(K,Art)`.
-
-## D24. `Neutral.B1.GlobalExistence`
-
-For a number field $K$, `GlobalExistence(K)` is the proposition that for every monoid homomorphism
-
-$$
-\operatorname{Art}: \texttt{IdeleClassGroup}(K)
-\to \operatorname{Gal}(\overline K/K)^{\mathrm{ab}},
-$$
-
-if `IsGlobalArtinMap(K,Art)` holds, then for every subgroup
-
-$$
-H\le \texttt{IdeleClassGroup}(K),
-$$
-
-if $H$ is open and has finite index in `IdeleClassGroup(K)`, then there exist an intermediate field $L$ and a proof
-
-$$
-h:\texttt{IsFiniteAbelian}(K,L)
-$$
-
-such that
-
-$$
-\ker\left(
-\texttt{abRestrict}(K,L,h)\circ \operatorname{Art}
-\right)=H.
-$$
-
-## D25. `Neutral.B1.rayUnits`
-
-Let $m_0$ be an ideal of $\mathcal O_K$ and let $m_\infty$ be a set of infinite places of $K$. Then `rayUnits(K,m₀,mInf)` is the set of ideles $a$ such that:
-
-1. For every $w\in m_\infty$, the infinite component $a_w$ is a square.
-2. For every height-one prime $v$ of $\mathcal O_K$,
-   
-
-$$
-\operatorname{val}_v(a_v)=1,
-$$
-
-   and there exists $x\in m_0$ such that
-   
-
-$$
-\operatorname{val}_v(a_v-1)
-   \le
-   \operatorname{val}_v\bigl(\operatorname{algebraMap}_{K\to K_v}(x)\bigr),
-$$
-
-   where $x$ is viewed in $K$ and then in the $v$-adic completion.
-
-## D26. `Neutral.B1.one_mem_rayUnits`
-
-For any ideal $m_0$ and any set $m_\infty$ of infinite places, the identity idele $1$ belongs to `rayUnits(K,m₀,mInf)`.
-
-Proof: for each $w\in m_\infty$, $1$ is a square. For each finite place $v$, the valuation of $1$ is $1$ by `map_one`; choosing $x=0\in m_0$, the required inequality for $1-1=0$ holds by simplification.
-
-## D27. `Neutral.B1.finiteSingle`
-
-For a height-one prime $v$, this defines a monoid homomorphism
-
-$$
-\texttt{finiteSingle}(K,v):
-v.\mathrm{adicCompletion}(K)
-\longrightarrow
-\operatorname{FiniteAdeleRing}(\mathcal O_K,K).
-$$
-
-It sends $x$ to the restricted-product element whose $v$-coordinate is $x$ and whose other finite-place coordinates are $1$. It is defined using classical choice and is a monoid homomorphism.
-
-## D28. `Neutral.B1.localIdele`
-
-For a height-one prime $v$, this defines a monoid homomorphism
-
-$$
-\texttt{localIdele}(K,v):
-(v.\mathrm{adicCompletion}(K))^\times
-\longrightarrow
-\texttt{Ideles}(K).
-$$
-
-It is induced on units by the monoid homomorphism
-
-$$
-x \mapsto \bigl(1,\ \texttt{finiteSingle}(K,v)(x)\bigr)
-$$
-
-from $v.\mathrm{adicCompletion}(K)$ to the adele ring. Thus a local unit $x$ maps to the idele with infinite part $1$ and finite part supported only at $v$, with $v$-coordinate $x$.
-
-## D29. `Neutral.B1.localIdele_snd_self`
-
-For a height-one prime $v$ and a unit
-
-$$
-x\in (v.\mathrm{adicCompletion}(K))^\times,
-$$
-
-the $v$-th finite component of the idele `localIdele(K,v,x)` equals $x$:
-
-$$
-\bigl(\texttt{localIdele}(K,v,x)\bigr)_{v}=x.
-$$
-
-Proof: unfold the construction to the restricted-product single-coordinate element, then apply `Pi.mulSingle_eq_same`.
-
-## D30. `Neutral.B1.localIdele_isSupportedAt`
-
-For a height-one prime $v$ and a local unit $x$, the idele `localIdele(K,v,x)` is supported at $v$:
-
-$$
-\texttt{IsSupportedAt}(K,\texttt{localIdele}(K,v,x),v).
-$$
-
-Proof: the infinite components are $1$ by definition. For a finite place $v'\neq v$, the finite coordinate is $1$ by `Pi.mulSingle_eq_of_ne`.
-
-## D31. `Neutral.B1.valued_algebraMap_eq_one`
-
-Let $v$ be a height-one prime, let $y\in \mathcal O_K$, and assume
-
-$$
-y\notin v.\mathrm{asIdeal}.
-$$
-
-Then the $v$-adic valuation of the image of $y$ in the $v$-adic completion is $1$:
-
-$$
-\operatorname{val}_v\bigl(\operatorname{algebraMap}_{K\to K_v}(y)\bigr)=1.
-$$
-
-Proof: rewrite the element as the image from $\mathcal O_K$ to the completion, then use
-`HeightOneSpectrum.valuedAdicCompletion_eq_valuation'` and
-`HeightOneSpectrum.valuation_eq_one_iff_notMem`, together with $y\notin v.\mathrm{asIdeal}$.
-
-## D32. `Neutral.B1.mem_rayUnits_of_isSupportedAt`
-
-Let $m_0$ be an ideal, $m_\infty$ a set of infinite places, $a$ an idele, $v$ a height-one prime. Assume:
-
-1. `IsSupportedAt(K,a,v)`;
-2. $\neg\, m_0 \le v.\mathrm{asIdeal}$;
-3. $\operatorname{val}_v(a_v)=1$.
-
-Then
-
-$$
-a\in \texttt{rayUnits}(K,m_0,m_\infty).
-$$
-
-Proof: the infinite-place square condition follows from support, since all infinite components are $1$. For the finite condition at a place $v'$:
-
-- If $v'=v$, use $\neg\,m_0\le v.\mathrm{asIdeal}$ to choose $y\in m_0$ with $y\notin v.\mathrm{asIdeal}$. By D31, $\operatorname{val}_v(y)=1$. The ultrametric inequality gives
-  
-
-$$
-\operatorname{val}_v(a_v-1)
-  \le \max(\operatorname{val}_v(a_v),\operatorname{val}_v(1))=1,
-$$
-
-  so it is bounded by $\operatorname{val}_v(y)$.
-- If $v'\neq v$, use support to get $a_{v'}=1$, choose $x=0\in m_0$, and the required inequality for $1-1=0$ holds by simplification.
-
-## D33. `Neutral.B1.localIdele_neg_one_mem_rayUnits`
-
-Let $m_0$ be an ideal, $m_\infty$ a set of infinite places, and $v$ a height-one prime. If
-
-$$
-\neg\, m_0 \le v.\mathrm{asIdeal},
-$$
-
-then
-
-$$
-\texttt{localIdele}(K,v,-1)\in \texttt{rayUnits}(K,m_0,m_\infty)
-$$
-
-and
-
-$$
-\texttt{localIdele}(K,v,-1)\neq 1.
-$$
-
-Proof: membership follows from D32 using `localIdele_isSupportedAt`, the hypothesis $\neg\,m_0\le v.\mathrm{asIdeal}$, and the fact that the valuation of $-1$ is $1$. For nonidentity, if `localIdele(K,v,-1)` were equal to $1$, applying the $v$-th finite component and D29 would give $-1=1$ in $K_v$. Then the image of $2$ under $K\to K_v$ would be $0$, contradicting injectivity of the map $K\to K_v$ and $2\neq 0$.
-
-## D34. `Neutral.B1.RayClassFieldExistence`
-
-For a number field $K$, `RayClassFieldExistence(K)` is the proposition that for every monoid homomorphism
-
-$$
-\operatorname{Art}: \texttt{IdeleClassGroup}(K)
-\to \operatorname{Gal}(\overline K/K)^{\mathrm{ab}},
-$$
-
-if `IsGlobalArtinMap(K,Art)` holds, then for every nonzero ideal $m_0$ of $\mathcal O_K$, and every set $m_\infty$ of infinite places all of which are real, there exist an intermediate field $L$ and a proof
-
-$$
-h:\texttt{IsFiniteAbelian}(K,L)
-$$
-
-such that:
-
-1. For every idele $a$,
-   
-
-$$
-\texttt{abRestrict}(K,L,h)\bigl(\operatorname{Art}([a])\bigr)=1
-$$
-
-   iff there exist $k\in K^\times$ and $u\in \texttt{rayUnits}(K,m_0,m_\infty)$ with
-   
-
-$$
-a=\texttt{diagUnits}(K,k)\cdot u.
-$$
-
-2. For every height-one prime $v$ with $\neg\,m_0\le v.\mathrm{asIdeal}$, the place $v$ is unramified in $L$.
-
-## D35. `Neutral.B1.localNormGroup`
-
-For a height-one prime $v$ and a field $L$ with an algebra structure over $K$, this defines the subgroup
-
-$$
-\texttt{localNormGroup}(K,v,L)\le (K_v)^\times
-$$
-
-equal to the range of the map on units induced by the algebra norm
-
-$$
-\operatorname{Norm}_{(L\otimes_K K_v)/K_v}:
-L\otimes_K K_v \to K_v,
-$$
-
-where $K_v=v.\mathrm{adicCompletion}(K)$. No finite-dimensional hypothesis is included in this declaration.
-
-## D36. `Neutral.B1.decompGroup`
-
-Let $L/K$ be finite-dimensional and let $Q$ be an ideal of $\mathcal O_L$. Then
-
-$$
-\texttt{decompGroup}(K,L,Q)\le (L\simeq_K L)
-$$
-
-is the subgroup of $K$-automorphisms of $L$ whose induced automorphism of $\mathcal O_L$ over $\mathcal O_K$ stabilizes $Q$. Equivalently, it is the preimage under `galRestrict` of the stabilizer of $Q$ in the group of $\mathcal O_K$-algebra automorphisms of $\mathcal O_L$.
-
-## D37. `Neutral.B1.localComposite`
-
-Given a global Artin map candidate
-
-$$
-\operatorname{Art}: \texttt{IdeleClassGroup}(K)
-\to \operatorname{Gal}(\overline K/K)^{\mathrm{ab}},
-$$
-
-an intermediate field $L$, a proof $h:\texttt{IsFiniteAbelian}(K,L)$, and a height-one prime $v$, this defines the monoid homomorphism
-
-$$
-\texttt{localComposite}(K,\operatorname{Art},L,h,v):
-(K_v)^\times \to (L\simeq_K L)
-$$
-
-as the composite
-
-$$
-(K_v)^\times
-\xrightarrow{\texttt{localIdele}(K,v)}
-\texttt{Ideles}(K)
-\xrightarrow{\text{quotient}}
-\texttt{IdeleClassGroup}(K)
-\xrightarrow{\operatorname{Art}}
-\operatorname{Gal}(\overline K/K)^{\mathrm{ab}}
-\xrightarrow{\texttt{abRestrict}(K,L,h)}
-(L\simeq_K L).
-$$
-
-## D38. `Neutral.B1.exists_isUniformiserAt`
-
-For every height-one prime $v$ of $\mathcal O_K$, there exists a unit
-
-$$
-\pi\in (K_v)^\times
-$$
-
-such that `IsUniformiserAt(K,v,π)` holds.
-
-Proof: use `IsDiscreteValuationRing.exists_irreducible` on the discrete valuation ring $v.\mathrm{adicCompletionIntegers}(K)$ to obtain an irreducible element $\varpi$. Its underlying element of $K_v$ is nonzero because $\varpi$ is irreducible. Convert it to a unit of $K_v$, and use the membership proof and irreducibility of $\varpi$ as the required witnesses.
-
-## D39. `Neutral.B1.LocalGlobalCompatibility`
-
-For a number field $K$, `LocalGlobalCompatibility(K)` is the proposition that for every monoid homomorphism
-
-$$
-\operatorname{Art}: \texttt{IdeleClassGroup}(K)
-\to \operatorname{Gal}(\overline K/K)^{\mathrm{ab}},
-$$
-
-if `IsGlobalArtinMap(K,Art)` holds, then for every intermediate field $L$, every $h:\texttt{IsFiniteAbelian}(K,L)$, and every height-one prime $v$, the following hold:
-
-1. The kernel of `localComposite(K,Art,L,h,v)` is `localNormGroup(K,v,L)`.
-2. For every prime ideal $Q$ of $\mathcal O_L$ lying over $v.\mathrm{asIdeal}$, the range of `localComposite(K,Art,L,h,v)` is `decompGroup(K,L,Q)`.
-3. For every uniformiser $\pi$ at $v$ in $K_v^\times$, and every prime ideal $Q$ of $\mathcal O_L$ lying over $v.\mathrm{asIdeal}$, the automorphism
-   
-
-$$
-\texttt{localComposite}(K,\operatorname{Art},L,h,v)(\pi)
-$$
-
-   is Frobenius at $Q$.
-
-The finite-dimensionality instance needed for the Frobenius statement is supplied by $h$.
-
-## D40. `Neutral.B1.frobeniusSet`
-
-Let $L/K$ be finite-dimensional and let $C$ be a conjugacy class of $K$-automorphisms of $L$. Then
-
-$$
-\texttt{frobeniusSet}(K,L,C)\subseteq \operatorname{HeightOneSpectrum}(\mathcal O_K)
-$$
-
-is the set of height-one primes $v$ such that:
-
-1. $v$ is unramified in $L$;
-2. there exists a prime ideal $Q$ of $\mathcal O_L$ lying over $v.\mathrm{asIdeal}$;
-3. there exists $\sigma$ in the carrier of the conjugacy class $C$ such that $\sigma$ is Frobenius at $Q$.
-
-## D41. `Neutral.B1.ChebotarevDensity'`
-
-Let $L$ be a number field, finite-dimensional and Galois over $K$, and let $C$ be a conjugacy class of $K$-automorphisms of $L$. Then `ChebotarevDensity'(K,L,C)` is the proposition that the set `frobeniusSet(K,L,C)` has Dirichlet density
-
-$$
-\frac{|\operatorname{carrier}(C)|}{|\operatorname{Gal}(L/K)|},
-$$
-
-where both cardinalities are natural numbers cast to real numbers. Formally this is the predicate
-`NumberField.Set.HasDirichletDensity` applied to `frobeniusSet(K,L,C)` and the real number
-
-$$
-\frac{\operatorname{Nat.card}(C.\mathrm{carrier})}{\operatorname{Nat.card}(L\simeq_K L)}.
-$$
+\iota_v(-1)\neq 1.
+\]
+
+*Proof.* The idele \(\iota_v(-1)\) is supported at \(v\) by Lemma 30, and its \(v\)-component is \(-1\), which has valuation \(1\). Lemma 32 therefore gives membership in the ray units. If \(\iota_v(-1)=1\), then its \(v\)-component would satisfy \(-1=1\) in \(M_v\), so \(2=0\) in \(M_v\). The natural map \(M\to M_v\) is injective, so \(2=0\) in \(M\), contradicting that \(M\) is a number field and hence has characteristic zero. Thus \(\iota_v(-1)\neq 1\). \(\square\)
+
+<!-- lean: Neutral.B1.RayClassFieldExistence -->
+**Definition 34 (Ray class field existence, as a proposition).** Let \(\operatorname{Art}:C_M\to G_M^{\mathrm{ab}}\) be a global Artin map. The ray class field existence proposition asserts that for every nonzero ideal \(m_0\) of \(\mathcal O_M\) and every set \(m_\infty\) of real infinite places, there exists a finite abelian intermediate field \(L\) such that:
+
+1. for every idele \(a\in\mathbb I_M\),
+   \[
+   \rho_{M,L}\bigl(\operatorname{Art}([a])\bigr)=1
+   \iff
+   a=d_M(k)u
+   \text{ for some }k\in M^\times\text{ and }u\in R_{m_0,m_\infty};
+   \]
+2. for every finite place \(v\) with \(m_0\not\le \mathfrak p_v\), the place \(v\) is unramified in \(L\).
+
+This is stated as a proposition and is not proved in the module.
+
+<!-- lean: Neutral.B1.localNormGroup -->
+**Definition 35 (Local norm group).** Let \(v\) be a finite place of \(M\) and let \(L/M\) be a field extension. The local norm group
+\[
+N_v(L)\subseteq M_v^\times
+\]
+is the image of the norm map on units of the \(M_v\)-algebra \(M_v\otimes_M L\):
+\[
+N_v(L)
+=
+N_{M_v\otimes_M L/M_v}\bigl((M_v\otimes_M L)^\times\bigr).
+\]
+
+<!-- lean: Neutral.B1.decompGroup -->
+**Definition 36 (Decomposition group at a prime).** Let \(L/M\) be a finite-dimensional field extension and let \(Q\subseteq\mathcal O_L\) be a prime ideal. The decomposition group
+\[
+D_Q\subseteq\operatorname{Gal}(L/M)
+\]
+is the preimage under the restriction map \(\operatorname{Gal}(L/M)\to\operatorname{Aut}_{\mathcal O_M}(\mathcal O_L)\) of the stabilizer of \(Q\) in \(\operatorname{Aut}_{\mathcal O_M}(\mathcal O_L)\).
+
+<!-- lean: Neutral.B1.localComposite -->
+**Definition 37 (Local composite from a homomorphism of the idele class group).** Let \(M\) be a number field, let \(\operatorname{Art}:C_M\to G_M^{\mathrm{ab}}\) be any group homomorphism, let \(L\) be a finite abelian intermediate field, and let \(v\) be a finite place. Define
+\[
+\Phi_{v,L}:M_v^\times\longrightarrow \operatorname{Gal}(L/M)
+\]
+as the composite in the following order: first send a local unit \(x\) to the local idele \(\iota_v(x)\); then pass to the idele class group via \(\operatorname{pr}_M\); then apply \(\operatorname{Art}\); finally restrict to \(L\) via \(\rho_{M,L}\). Explicitly,
+\[
+\Phi_{v,L}
+=
+\rho_{M,L}\circ \operatorname{Art}\circ \operatorname{pr}_M\circ \iota_v.
+\]
+
+<!-- lean: Neutral.B1.exists_isUniformiserAt -->
+**Lemma 38 (Existence of uniformizers in completions).** For every finite place \(v\) of \(M\), there exists \(\varpi\in M_v^\times\) such that the underlying element of \(M_v\) is a uniformizer at \(v\).
+
+*Proof.* The ring of integers \(\mathcal O_v\) of the completion is a discrete valuation ring. A discrete valuation ring has an irreducible element, say \(\varpi_0\). Since irreducible elements are nonzero, \(\varpi_0\) has nonzero underlying element in \(M_v\), and therefore defines a unit \(\varpi\in M_v^\times\). Its underlying element is irreducible in \(\mathcal O_v\), hence is a uniformizer at \(v\). \(\square\)
+
+<!-- lean: Neutral.B1.LocalGlobalCompatibility -->
+**Definition 39 (Local-global compatibility, as a proposition).** For every global Artin map \(\operatorname{Art}:C_M\to G_M^{\mathrm{ab}}\), every finite abelian intermediate field \(L\), and every finite place \(v\), the local-global compatibility proposition asserts:
+
+1. \(\ker(\Phi_{v,L})=N_v(L)\);
+2. for every prime \(Q\subseteq\mathcal O_L\) lying over \(v\), the image of \(\Phi_{v,L}\) is the decomposition group \(D_Q\);
+3. for every uniformizer \(\varpi\) at \(v\) and every prime \(Q\subseteq\mathcal O_L\) lying over \(v\), the element \(\Phi_{v,L}(\varpi)\) is a Frobenius at \(Q\).
+
+This is stated as a proposition and is not proved in the module.
+
+<!-- lean: Neutral.B1.frobeniusSet -->
+**Definition 40 (Set of places with Frobenius in a conjugacy class).** Let \(L/M\) be a finite-dimensional field extension and let \(C\) be a conjugacy class in \(\operatorname{Gal}(L/M)\). Define
+\[
+\operatorname{Frob}(L/M,C)
+\]
+to be the set of finite places \(v\) of \(M\) such that \(v\) is unramified in \(L\), and there exist a prime \(Q\subseteq\mathcal O_L\) lying over \(v\) and an element \(\sigma\in C\) such that \(\sigma\) is a Frobenius at \(Q\).
+
+<!-- lean: Neutral.B1.ChebotarevDensity' -->
+**Definition 41 (Chebotarev density, as a proposition).** Let \(L/M\) be a finite Galois extension of number fields and let \(C\) be a conjugacy class in \(\operatorname{Gal}(L/M)\). The Chebotarev density proposition \(\operatorname{Cheb}(L/M,C)\) asserts that the set \(\operatorname{Frob}(L/M,C)\) has Dirichlet density
+\[
+\frac{|C|}{|\operatorname{Gal}(L/M)|}.
+\]
+This is stated as a proposition and is not proved in the module.

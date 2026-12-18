@@ -1,418 +1,163 @@
 ---
 module: "src/Formalism/SatakeDualWeyl/AdelicIwasawaHecke/CsCovol.lean"
-declarations: ["Formalism.UG.P.csCovol_sq_eq_det_gram", "Formalism.UG.P.csCovol_int_mult", "Formalism.UG.P.csCovol_mem_zmap", "Formalism.UG.P.covolume_of_dual_holds"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "6ecb42e51708b5cc2348348c8ce96a98fd7ecfb44d60d2eaf2b0435a05c04af4", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 8, "undecided": 4, "verified": 4, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a `noncomputable` section. It opens `Module`, `NumberField`, and `Matrix`, and all declarations below live in the namespace `Formalism.UG.P`. The notation `𝓞 K` means the ring of integers of the number field `K`; `discr K` is its integer discriminant; `Algebra.trace ℚ K` is the field trace from `K` to `ℚ`. For a natural number `N`, `EuclideanSpace ℝ (Fin N)` is real Euclidean space of dimension `N`, with inner product `inner ℝ`. The declarations use `ZLattice.covolume`, `Formalism.HermitianLatticesTheory.zmap`, and `Formalism.HermitianLatticesTheory.dual` as in the reference material.
+The main result is the proposition **CovolOfDual**: for a number field \(K\), a finite-dimensional \(K\)-vector space \(V\) equipped with a conjugate-linear form \(h\), and an additive embedding \(\iota:V\to \mathbb R^N\) that realizes the trace pairing as the Euclidean inner product, the covolumes of all integral lattices \(M\subseteq V\) whose \(h\)-dual is scaled into \(M\) by a fixed nonzero integral element are uniformly bounded. The central idea is to express the squared covolume as the determinant of a Gram matrix, then use an integral column relation forced by the scaling of the dual to bound that determinant.
 
-The main section fixes type variables `K` and `V` in Lean’s `Type` (universe `0`, not arbitrary universes), with assumptions that `K` is a field, a number field, and a star ring; that `V` is an additive commutative group and a module over `K` and over `𝓞 K`; and that the scalar tower `𝓞 K → K → V` is compatible. It also fixes a star-sesquilinear form
+We use the following notation. For a number field \(K\), let \(\mathcal O_K\) be its ring of integers and \(\Delta_K\) its discriminant. For a conjugate-linear map \(h:V\to \operatorname{Hom}_K(V,K)\), write \(h(x,y)\) for the value of \(h(x)\) at \(y\). For an \(\mathcal O_K\)-submodule \(M\subseteq V\), define its \(h\)-dual by
+\[
+M^\vee_h=\{x\in V:h(y,x)\in \mathcal O_K\text{ for every }y\in M\}.
+\]
+For an additive homomorphism \(\iota:V\to W\) and an \(\mathcal O_K\)-submodule \(M\subseteq V\), let \(\iota(M)_{\mathbb Z}\) be the \(\mathbb Z\)-submodule of \(W\) consisting of all \(\iota(y)\) with \(y\in M\).
 
-$$
-h : V \to V \to K
-$$
+<!-- lean: Formalism.UG.P.csCovol_sq_eq_det_gram -->
+**Lemma 1 (Covolume squared equals Gram determinant).** Let \(N\) be a natural number, and let \(L\subseteq \mathbb R^N\) be a discrete \(\mathbb Z\)-submodule whose \(\mathbb R\)-span is all of \(\mathbb R^N\) (a full-rank \(\mathbb Z\)-lattice in \(\mathbb R^N\)). Let \(b_1,\dots,b_N\) be a \(\mathbb Z\)-basis of \(L\). Then
+\[
+\operatorname{covol}(L)^2=\det\bigl((\langle b_i,b_j\rangle)_{i,j=1}^N\bigr),
+\]
+where \(\operatorname{covol}(L)\) is taken with respect to Lebesgue volume on \(\mathbb R^N\).
 
-which is conjugate-linear in the first variable and linear in the second, a natural number `N`, and an additive homomorphism
+Proof. Choose an orthonormal basis of the ambient Euclidean space. The standard change-of-basis formula for covolume gives \(\operatorname{covol}(L)=|\det A|\operatorname{vol}(F)\), where \(A\) is the matrix of the basis \(b_1,\dots,b_N\) in the orthonormal basis and \(F\) is the fundamental domain of the standard lattice. The standard fundamental domain has volume \(1\). The Gram matrix of the \(b_i\) is \(A^T A\), so its determinant is \(\det(A)^2\). Hence the squared covolume equals the Gram determinant.
 
-$$
-\iota : V \to \mathbb R^N.
-$$
+<!-- lean: Formalism.UG.P.csCovol_det_le -->
+**Lemma 2 (Determinant inequality for rational Gram matrices).** Let \(A\) be an \(N\times N\) rational matrix with \(\det A>0\). Let \(d\) be a nonzero integer and let \(P\) be an \(N\times N\) integer matrix. If
+\[
+A\,P=d\,I_N
+\]
+where \(P\) is viewed as a rational matrix, then
+\[
+\det A\le |d|^N.
+\]
 
-The theorem D5 does not use `h` in its statement; D6 and D7 do.
+Proof. Taking determinants gives \(\det A\cdot \det P=d^N\). Since \(d\neq0\), \(\det P\neq0\); because \(P\) has integer entries, \(|\det P|\ge1\). Since \(\det A>0\), we get
+\[
+\det A=\frac{|d|^N}{|\det P|}\le |d|^N.
+\]
 
----
+<!-- lean: Formalism.UG.P.csCovol_int_mult -->
+**Lemma 3 (Nonzero integral multiple in a principal ideal).** Let \(F\) be a number field and let \(u\in\mathcal O_F\) be nonzero. Then there exist a nonzero integer \(r\) and an element \(c\in\mathcal O_F\) such that
+\[
+r\cdot 1_{\mathcal O_F}=c\,u.
+\]
+In other words, the principal ideal \((u)\) contains a nonzero integer multiple of \(1\).
 
-## D1. `Formalism.UG.P.csCovol_sq_eq_det_gram`
+Proof. The integer norm \(N_{\mathbb Z}^{\mathcal O_F}(u)\) is a nonzero integer and is divisible by \(u\) in \(\mathcal O_F\). Taking \(r\) to be this integer norm gives the claim.
 
-Let `N` be a natural number, and let `L` be a ℤ-submodule of the Euclidean space `ℝ^N`. Assume `L` has a discrete topology and is an `ℝ`-lattice in the sense of `IsZLattice ℝ L`. Let `b` be a ℤ-basis of `L` indexed by `Fin N`. Then
+<!-- lean: Formalism.UG.P.csCovol_discr_mul -->
+**Lemma 4 (Discriminant times a trace-integral element is integral).** Let \(L\) be a number field and let \(z\in L\). Suppose that for every \(a\in\mathcal O_L\), the trace \(\operatorname{Tr}_{L/\mathbb Q}(a z)\) is an integer, i.e. lies in the image of \(\mathbb Z\) in \(\mathbb Q\). Then
+\[
+\Delta_L z\in \mathcal O_L,
+\]
+where \(\Delta_L\) is the discriminant of \(L\).
 
-$$
-\operatorname{covolume}(L)^2
+Proof. The hypothesis says that \(z\) lies in the \(\mathbb Z\)-trace dual of \(\mathcal O_L\). The standard trace-dual integrality theorem states that if a finitely generated \(\mathbb Z\)-module with an integral basis has trace dual containing \(z\), then \(\Delta_L z\) is integral. Since \(\mathcal O_L\) contains an integral basis, the conclusion follows.
+
+<!-- lean: Formalism.UG.P.csCovol_mem_zmap -->
+**Lemma 5 (Membership in the image lattice).** Let \(K\) be a number field with a star-ring structure, let \(V\) be an additive group with compatible \(K\)- and \(\mathcal O_K\)-module structures, let \(N\) be a natural number, let \(\iota:V\to\mathbb R^N\) be an additive homomorphism, let \(M\subseteq V\) be an \(\mathcal O_K\)-submodule, and let \(v\in\mathbb R^N\). Then
+\[
+v\in \iota(M)_{\mathbb Z}\quad\Longleftrightarrow\quad \exists y\in M,\ \iota(y)=v.
+\]
+
+Proof. This is immediate from the definition of \(\iota(M)_{\mathbb Z}\) as the image of \(M\) under \(\iota\).
+
+<!-- lean: Formalism.UG.P.csCovol_expand -->
+**Lemma 6 (Integer expansion for the trace pairing).** Let \(K\) be a number field with a star-ring structure, let \(V\) be a compatible \(K\)- and \(\mathcal O_K\)-module, and let \(h:V\to\operatorname{Hom}_K(V,K)\) be conjugate-linear. Let \(\iota:V\to\mathbb R^N\) be additive and satisfy
+\[
+\langle \iota(x),\iota(y)\rangle
 =
-\det\!\left(\operatorname{inner}_{\mathbb R}(b_i,b_j)\right)_{i,j\in \mathrm{Fin}(N)}.
-$$
-
-Here the matrix on the right is over `ℝ`, and `b_i` is the element of `ℝ^N` corresponding to the basis element.
-
-Proof: Let `b₀` be the standard orthonormal basis of `ℝ^N`. Use the covolume formula
-`ZLattice.covolume_eq_det_mul_measureReal` with the two bases `b` and `b₀`. The fundamental domain of the standard basis has real volume `1`; this follows from `ZSpan.fundamentalDomain_ae_parallelepiped` and `OrthonormalBasis.volume_parallelepiped`. Thus the covolume equals the absolute value of the determinant of the coordinate matrix of `b` relative to `b₀`. Squaring removes the absolute value. The Gram matrix of the `b_i` is the transpose of that coordinate matrix multiplied by itself. Taking determinants and using multiplicativity and transpose-invariance of determinant gives the stated identity.
-
----
-
-## D2. `Formalism.UG.P.csCovol_det_le`
-
-Let `N` be a natural number, let `G` be an `N × N` matrix over `ℚ`, and assume `0 < det G`. Let `D` be a nonzero integer. Let `P` be an `N × N` matrix over `ℤ`, and assume
-
-$$
-G \cdot P_{\mathbb Q} = D\,I_N
-$$
-
-where `P_{\mathbb Q}` is `P` with entries cast to `ℚ`, and `I_N` is the identity matrix. Then
-
-$$
-\det G \le |D|^N
-$$
-
-in `ℚ`.
-
-Proof: Take determinants of the matrix identity. The determinant of `D I_N` is `D^N`, and the determinant of `P_{\mathbb Q}` is the cast to `ℚ` of the integer determinant of `P`. If `det P` were zero, then the right-hand side would be zero, contradicting `D ≠ 0`; hence `det P` is a nonzero integer, so `|det P| ≥ 1`. Taking absolute values in the determinant identity gives
-
-$$
-(\det G)\,|\det P| = |D|^N,
-$$
-
-using `det G > 0`. Since `|\det P| ≥ 1`, it follows that
-
-$$
-\det G \le (\det G)|\det P| = |D|^N.
-$$
-
----
-
-## D3. `Formalism.UG.P.csCovol_int_mult`
-
-Let `K` be a number field and let `e ∈ 𝓞 K` with `e ≠ 0`. Then there exist a nonzero integer `n` and an element `c ∈ 𝓞 K` such that
-
-$$
-\operatorname{algebraMap}_{\mathbb Z,\mathfrak O_K}(n) = c e.
-$$
-
-Here the left side is the canonical image of the integer `n` in the ring of integers.
-
-Proof: Apply `Algebra.dvd_algebraMap_intNorm_self` to `e`, which shows that the image of the integer norm `Algebra.intNorm ℤ (𝓞 K) e` is divisible by `e`. This gives the element `c`. The integer norm is nonzero because `e ≠ 0`, using `Algebra.intNorm_ne_zero`. Taking `n` to be that integer norm gives the required equality, with commutativity of multiplication in `𝓞 K` used to match the order.
-
----
-
-## D4. `Formalism.UG.P.csCovol_discr_mul`
-
-Let `K` be a number field and let `z ∈ K`. Assume that for every `a ∈ 𝓞 K`,
-
-$$
-\operatorname{trace}_{K/\mathbb Q}(a z) \in \operatorname{range}(\mathbb Z \to \mathbb Q),
-$$
-
-where `a` is viewed in `K`. Then
-
-$$
-(\operatorname{discr} K) z \in \operatorname{range}(\mathfrak O_K \to K),
-$$
-
-where `discr K` is first viewed as a rational number and then as an element of `K`.
-
-Proof: The hypothesis says exactly that `z` lies in the trace dual of the unit submodule of `K` over `𝓞 K`: use `Submodule.mem_traceDual` and `Submodule.mem_one` to translate the condition. The element `1` lies in that unit submodule. Applying `isIntegral_discr_mul_of_mem_traceDual` with the integral basis `NumberField.integralBasis K`, whose basis elements are integral by `NumberField.RingOfIntegers.isIntegral_coe`, shows that `(discr K) z` is integral over `ℤ`. Rewriting the discriminant cast and the scalar action identifies this integral element with the product in the statement. Hence it lies in the image of the ring of integers.
-
----
-
-## D5. `Formalism.UG.P.csCovol_mem_zmap`
-
-Let `K` and `V` satisfy the ambient hypotheses, let `N` be a natural number, let
-
-$$
-\iota : V \to \mathbb R^N
-$$
-
-be additive, let `M` be an `𝓞 K`-submodule of `V`, and let `v ∈ ℝ^N`. Then
-
-$$
-v \in \operatorname{zmap}(\iota,M)
-\iff
-\exists y \in M,\ \iota(y)=v.
-$$
-
-The form `h` from the ambient section is not a parameter of this theorem because it does not occur in the statement.
-
-Proof: This is just the definition of `Formalism.HermitianLatticesTheory.zmap`: it is the integer submodule obtained from the image under `ι` of the additive subgroup underlying `M`. Membership in that image is exactly the existence of a preimage in `M`.
-
----
-
-## D6. `Formalism.UG.P.csCovol_expand`
-
-Let `h` be the ambient star-sesquilinear form, let `N` be a natural number, and let `ι : V → ℝ^N` be additive. Assume
-
-$$
-\operatorname{inner}_{\mathbb R}(\iota x,\iota y)
+\operatorname{Tr}_{K/\mathbb Q}(h(x,y))
+\]
+for all \(x,y\in V\), with the trace regarded as a real number. Let \(M\subseteq V\) be an \(\mathcal O_K\)-submodule, let \(b_1,\dots,b_N\) be a \(\mathbb Z\)-basis of \(\iota(M)_{\mathbb Z}\), and let \(m_1,\dots,m_N\in V\) satisfy \(\iota(m_i)=b_i\). If \(z\in M\), then there exist integers \(a_1,\dots,a_N\) such that for every \(w\in V\),
+\[
+\operatorname{Tr}_{K/\mathbb Q}(h(w,z))
 =
-\operatorname{trace}_{K/\mathbb Q}(h(x,y))
-$$
-
-for all `x,y ∈ V`, where the rational trace is cast to `ℝ`. Let `M` be an `𝓞 K`-submodule of `V`, let `b` be a ℤ-basis of `zmap(ι,M)` indexed by `Fin N`, let `m : Fin N → V`, and assume
-
-$$
-\iota(m_i)=b_i
-$$
-
-for every `i`. Finally let `z ∈ M`. Then there exists a function
-
-$$
-a : \operatorname{Fin} N \to \mathbb Z
-$$
-
-such that for every `w ∈ V`,
-
-$$
-\operatorname{trace}_{K/\mathbb Q}(h(w,z))
-=
-\sum_j (a_j:\mathbb Q)\operatorname{trace}_{K/\mathbb Q}(h(w,m_j)),
-$$
-
+\sum_{j=1}^N a_j\operatorname{Tr}_{K/\mathbb Q}(h(w,m_j)),
+\]
 and also
-
-$$
-\operatorname{trace}_{K/\mathbb Q}(h(z,w))
+\[
+\operatorname{Tr}_{K/\mathbb Q}(h(z,w))
 =
-\sum_j (a_j:\mathbb Q)\operatorname{trace}_{K/\mathbb Q}(h(m_j,w)).
-$$
+\sum_{j=1}^N a_j\operatorname{Tr}_{K/\mathbb Q}(h(m_j,w)).
+\]
 
-Proof: Since `z ∈ M`, the vector `ι z` lies in `zmap(ι,M)`. Express it in the ℤ-basis `b`:
+Proof. Since \(\iota(z)\in\iota(M)_{\mathbb Z}\), write \(\iota(z)=\sum_{j=1}^N a_j b_j\) with \(a_j\in\mathbb Z\). Taking the inner product with \(\iota(w)\) and using the trace-inner product identity gives the first formula. Taking the inner product of \(\iota(z)\) with \(\iota(w)\) and using the same identity gives the second formula.
 
-$$
-\iota z = \sum_j a_j b_j,
-\qquad
-a_j = b.\mathrm{repr}(\iota z)_j \in \mathbb Z.
-$$
-
-Using the lifts `m_j` with `ι(m_j)=b_j`, this becomes `ι z = Σ_j a_j ι(m_j)`. For the first identity, compute
-
-$$
-\operatorname{inner}(\iota w,\iota z)
+<!-- lean: Formalism.UG.P.csCovol_column -->
+**Lemma 7 (Integral column relation).** Keep the notation and hypotheses of Lemma 6. Let \(e\in\mathcal O_K\), and suppose that for every \(x\in M^\vee_h\) one has \(e x\in M\). Let \(n\in\mathbb Z\) and \(c\in\mathcal O_K\) satisfy
+\[
+n\cdot 1_{\mathcal O_K}=c\,e.
+\]
+Let \(G\) be the rational \(N\times N\) matrix with entries
+\[
+G_{ik}=\operatorname{Tr}_{K/\mathbb Q}(h(m_i,m_k)),
+\]
+and assume \(\det G\neq0\). Then for each \(j\in\{1,\dots,N\}\) there exist integers \(a_1,\dots,a_N\) such that, over \(\mathbb Q\),
+\[
+G
+\begin{pmatrix}
+a_1\\
+\vdots\\
+a_N
+\end{pmatrix}
 =
-\sum_j a_j \operatorname{inner}(\iota w,\iota m_j).
-$$
+n\Delta_K\,e_j,
+\]
+where \(e_j\) is the \(j\)-th standard basis vector.
 
-The hypothesis identifying inner products with traces turns this into the first stated trace equality. For the second identity, compute instead
+Proof. Since \(G\) is invertible, solve \(G v=e_j\) over \(\mathbb Q\) and set \(x=\sum_k v_k m_k\). For \(w\in M\) and \(a\in\mathcal O_K\), let \(a^\star\) be the conjugate of \(a\), so that \(a^\star w\in M\). Lemma 6 applied to \(a^\star w\), together with \(G v=e_j\), shows that \(\operatorname{Tr}_{K/\mathbb Q}(a\,h(w,x))\) is an integer for every \(a\in\mathcal O_K\). By Lemma 4, \(\Delta_K h(w,x)\in\mathcal O_K\). Hence \(\Delta_K x\in M^\vee_h\). The dual-scaling hypothesis gives \(e\Delta_K x\in M\), and the relation \(n\cdot1=c e\) gives \(n\Delta_K x\in M\). Applying Lemma 6 to \(z=n\Delta_K x\) and evaluating against \(m_i\) gives the displayed column relation.
 
-$$
-\operatorname{inner}(\iota z,\iota w)
+<!-- lean: Formalism.UG.P.covolume_of_dual_holds -->
+**Theorem 8 (Uniform covolume bound for scaled dual lattices).** Let \(K\) be a number field with a star-ring structure \(a\mapsto a^\star\), let \(V\) be a finite-dimensional \(K\)-vector space with compatible \(\mathcal O_K\)-module structure, and let \(h:V\to\operatorname{Hom}_K(V,K)\) be conjugate-linear. Assume \(h\) is Hermitian-symmetric (\(h(y,x)=h(x,y)^\star\) for all \(x,y\in V\)) and that
+\[
+\operatorname{Tr}_{K/\mathbb Q}(h(x,x))>0
+\]
+for every nonzero \(x\in V\). Let \(N\) be a natural number and let \(\iota:V\to\mathbb R^N\) be additive such that
+\[
+\langle \iota(x),\iota(y)\rangle
 =
-\sum_j a_j \operatorname{inner}(\iota m_j,\iota w),
-$$
-
-using linearity in the first argument and integer scalar multiplication. The resulting equality is first obtained in `ℝ`; since both sides are casts of rational numbers, it is promoted to an equality in `ℚ`.
-
----
-
-## D7. `Formalism.UG.P.csCovol_column`
-
-Let `h`, `N`, `ι`, `M`, `b`, `m`, and the hypothesis
-
-$$
-\operatorname{inner}(\iota x,\iota y)
-=
-\operatorname{trace}_{K/\mathbb Q}(h(x,y))
-$$
-
-be as in D6. Let `e ∈ 𝓞 K`. Assume that for every `x ∈ dual(h,M)`,
-
-$$
-(e:K)\,x \in M.
-$$
-
-Let `n ∈ ℤ` and `c ∈ 𝓞 K` satisfy
-
-$$
-\operatorname{algebraMap}_{\mathbb Z,\mathfrak O_K}(n)=c e.
-$$
-
-Let `G` be the rational matrix
-
-$$
-G_{ik}
-=
-\operatorname{trace}_{K/\mathbb Q}(h(m_i,m_k)),
-\qquad i,k\in \operatorname{Fin}N,
-$$
-
-and assume `det G ≠ 0`. For each `j ∈ Fin N`, there exists a function
-
-$$
-a : \operatorname{Fin}N \to \mathbb Z
-$$
-
-such that
-
-$$
-G\, (a_k:\mathbb Q)_{k}
-=
-\bigl(n\cdot \operatorname{discr} K:\mathbb Q\bigr)\, e_j,
-$$
-
-where `e_j` is the standard basis vector with `1` in position `j` and `0` elsewhere.
-
-Proof: Since `G` has nonzero determinant, it is invertible over `ℚ`. For fixed `j`, let
-
-$$
-c = G^{-1}e_j \in \mathbb Q^N,
-$$
-
-so that `G c = e_j`. Define
-
-$$
-x = \sum_k (c_k:K)\, m_k \in V.
-$$
-
-By linearity of `h` in its second variable and the definition of `G`, one obtains
-
-$$
-\operatorname{trace}_{K/\mathbb Q}(h(m_i,x))
-=
-(Gc)_i
-=
-\delta_{ij}
-$$
-
-for every `i`.
-
-Next, one shows that for every `w ∈ M`,
-
-$$
-(\operatorname{discr} K)\,h(w,x)
-$$
-
-lies in the image of `𝓞 K` in `K`. For `a ∈ 𝓞 K`, let `a'` be the algebraic integer `star(a)` viewed in `𝓞 K`. Since `a' w ∈ M`, apply D6 to the element `a' w`. Evaluating the second expansion from D6 at `x` gives an integer value for
-
-$$
-\operatorname{trace}(h(a'w,x)).
-$$
-
-Using semilinearity of `h`, this equals
-
-$$
-\operatorname{trace}(a\,h(w,x)).
-$$
-
-Thus the hypothesis of D4 is satisfied for `z = h(w,x)`, and D4 gives the claim.
-
-It follows that
-
-$$
-(\operatorname{discr} K)\,x \in \operatorname{dual}(h,M),
-$$
-
-because for every `w ∈ M`, the value `h(w,(\operatorname{discr} K)x)` is `(\operatorname{discr} K)h(w,x)`, which lies in the unit submodule. Applying the assumed dual condition gives
-
-$$
-(e:K)(\operatorname{discr} K)x \in M.
-$$
-
-Multiplying by `c` and using `\operatorname{algebraMap}(n)=ce` yields
-
-$$
-(n\operatorname{discr} K)\,x \in M.
-$$
-
-Now apply D6 to this element of `M`, obtaining integer coefficients `a_k`. Evaluating the resulting expansion at `m_i` gives
-
-$$
-\operatorname{trace}(h(m_i,(n\operatorname{discr} K)x))
-=
-\sum_k a_k \operatorname{trace}(h(m_i,m_k)).
-$$
-
-The left side is `(n\operatorname{discr} K)\delta_{ij}`, while the right side is the `i`-th entry of `G a`. Hence
-
-$$
-G a = (n\operatorname{discr} K)e_j
-$$
-
-over `ℚ`, as required.
-
----
-
-## D8. `Formalism.UG.P.covolume_of_dual_holds`
-
-This theorem has no explicit parameters. It asserts the proposition
-
-$$
-\texttt{Formalism.UG.CS.CovolOfDual}.
-$$
-
-Thus it proves the covolume bound for lattices whose dual is scaled into the lattice, in the precise quantified form given by that reference proposition.
-
-Proof: Introduce the quantified data from `Formalism.UG.CS.CovolOfDual`: a number field `K`, a finite-dimensional `K`-vector space `V` with the stated module and scalar-tower structure, a star-sesquilinear form `h` which is symmetric and positive definite in the trace sense, an embedding `ι : V → ℝ^N` preserving the inner product through the trace form, and a nonzero `e ∈ 𝓞 K`.
-
-Use D3 to choose a nonzero integer `n` and `c ∈ 𝓞 K` with
-
-$$
-\operatorname{algebraMap}(n)=c e.
-$$
-
-Set
-
-$$
-D = n\cdot \operatorname{discr} K.
-$$
-
-This is nonzero because `n ≠ 0` and the discriminant of a number field is nonzero. Choose the constant
-
-$$
-C=|D|^N
-$$
-
-in `ℝ`.
-
-Now let `M` be any `𝓞 K`-submodule of `V` which is a lattice in the relevant sense, and assume the dual-scaling condition: every element of `dual(h,M)` scaled by `e` lies in `M`, together with the required discrete and `IsZLattice` instances for `zmap(ι,M)`. One must show
-
-$$
-\operatorname{covolume}(\operatorname{zmap}(\iota,M)) \le C.
-$$
-
-First choose a ℤ-basis `b` of `zmap(ι,M)` indexed by `Fin N`. Its rank is `N`: this follows from `ZLattice.rank` and the fact that the real Euclidean space has dimension `N`. For each basis vector `b_i`, use D5 to choose `m_i ∈ M` with `ι(m_i)=b_i`. Define the rational Gram matrix
-
-$$
-G_{ik}
-=
-\operatorname{trace}_{K/\mathbb Q}(h(m_i,m_k)).
-$$
-
-By D1 applied to `b`, the square of the covolume of `zmap(ι,M)` equals the determinant of the real Gram matrix of the `b_i`. By the inner-product hypothesis and the choices `ι(m_i)=b_i`, this real Gram matrix is the cast to `ℝ` of `G`. Hence
-
-$$
-\operatorname{covolume}(\operatorname{zmap}(\iota,M))^2
-=
-\det G
-$$
-
-as real numbers. Since the covolume is positive, `det G > 0`; in particular `det G ≠ 0`.
-
-For each column index `j`, apply D7 with the given dual-scaling hypothesis, the integers `n`, `c`, the equality from D3, and the nonzero determinant of `G`. This produces an integer vector `a^j` such that
-
-$$
-G a^j = D e_j
-$$
-
-over `ℚ`. Form the integer matrix `P` whose `j`-th column is `a^j`. Then
-
-$$
-G \cdot P_{\mathbb Q} = D I_N.
-$$
-
-Apply D2 to obtain
-
-$$
-\det G \le |D|^N.
-$$
-
-Combining with the identity for the covolume gives
-
-$$
-\operatorname{covolume}(\operatorname{zmap}(\iota,M))^2
-\le |D|^N.
-$$
-
-Finally, since `D` is a nonzero integer, `|D| ≥ 1`, so `|D|^N ≥ 1`. The positivity of the covolume and the square bound imply
-
-$$
-\operatorname{covolume}(\operatorname{zmap}(\iota,M))
-\le |D|^N
-= C.
-$$
-
-This proves `Formalism.UG.CS.CovolOfDual`.
+\operatorname{Tr}_{K/\mathbb Q}(h(x,y))
+\]
+for all \(x,y\in V\). For every nonzero \(e\in\mathcal O_K\) there exists a real constant \(C\) such that for every \(\mathcal O_K\)-submodule \(M\subseteq V\) that is a \(K\)-lattice in \(V\) (finitely generated over \(\mathcal O_K\) and spanning \(V\) over \(K\)) and satisfies
+\[
+e\,M^\vee_h\subseteq M,
+\]
+if \(\iota(M)_{\mathbb Z}\) is a discrete \(\mathbb Z\)-submodule whose \(\mathbb R\)-span is all of \(\mathbb R^N\), then
+\[
+\operatorname{covol}(\iota(M)_{\mathbb Z})\le C.
+\]
+In fact, if \(n\) is a nonzero integer and \(c\in\mathcal O_K\) satisfy \(n\cdot1=c e\), the proof gives \(C=|n\Delta_K|^N\). Thus the proposition CovolOfDual holds.
+
+Proof. Fix nonzero \(e\in\mathcal O_K\). Lemma 3 gives a nonzero integer \(n\) and \(c\in\mathcal O_K\) with \(n\cdot1=c e\). Put \(D=n\Delta_K\); since \(n\neq0\) and \(\Delta_K\neq0\), we have \(D\neq0\). Let \(M\) satisfy the stated hypotheses. By Lemma 5 and the real \(\mathbb Z\)-lattice condition, \(\iota(M)_{\mathbb Z}\) has rank \(N\). Choose a \(\mathbb Z\)-basis \(b_1,\dots,b_N\), and for each \(i\) choose \(m_i\in M\) with \(\iota(m_i)=b_i\), again by Lemma 5. Define
+\[
+G_{ik}=\operatorname{Tr}_{K/\mathbb Q}(h(m_i,m_k)).
+\]
+Lemma 1 and the trace-inner product identity give
+\[
+\operatorname{covol}(\iota(M)_{\mathbb Z})^2=\det G
+\]
+as real numbers. Since the covolume is positive, \(\det G>0\). Lemma 7, applied with the above \(e,n,c\) and with \(j=1,\dots,N\), produces integer column vectors whose columns form an integer matrix \(P\) satisfying
+\[
+G\,P=D\,I_N
+\]
+over \(\mathbb Q\). Lemma 2 then gives
+\[
+\det G\le |D|^N.
+\]
+Therefore
+\[
+\operatorname{covol}(\iota(M)_{\mathbb Z})^2\le |D|^N.
+\]
+Since \(|D|\ge1\), it follows that
+\[
+\operatorname{covol}(\iota(M)_{\mathbb Z})\le |D|^N.
+\]
+Taking \(C=|D|^N\) completes the proof of CovolOfDual.

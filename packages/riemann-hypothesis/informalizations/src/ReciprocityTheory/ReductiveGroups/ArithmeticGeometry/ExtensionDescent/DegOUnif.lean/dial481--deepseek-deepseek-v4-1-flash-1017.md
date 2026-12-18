@@ -1,120 +1,90 @@
 ---
 module: "src/ReciprocityTheory/ReductiveGroups/ArithmeticGeometry/ExtensionDescent/DegOUnif.lean"
-declarations: ["ReciprocityTheory.ChartRestriction.G.Out.TorusEndOf"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "36919f514f7a121084ae87eb45c42c7e1001df97bf4e9b412542c35bc148e015", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 2, "undecided": 1, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a `noncomputable section` with `autoImplicit false`, in the namespace `ReciprocityTheory.ChartRestriction.G.Out`. It opens the categories and algebraic geometry namespaces listed in the source and enables the local instance `Over.cartesianMonoidalCategory`. Ambient variables are
+This material introduces two definitions and no theorems. The first defines when an endomorphism of a split torus realizes a prescribed map on the torus’s canonical character units. The second defines \(O\)-linearity of a uniformization pre-datum: three actions—on a group scheme, on a degeneration datum, and on a polarized abelian variety—must be compatible after fraction-field base change, after each thick quotient base change, and on the kernel torus with the star-twisted character action.
 
-$$
-\{R:\mathsf{Type}\},\quad [\mathrm{CommRing}\ R],\quad [\mathrm{IsDomain}\ R],\quad \{I:\mathrm{Ideal}\ R\}.
-$$
+Throughout, \(f\circ g\) means first apply \(g\), then apply \(f\).
 
-Here $R$ lies in `Type` (universe $0$). The declarations below are noncomputable as part of this section. I write $f \mathbin{;} g$ for the composite “first $f$, then $g$” (the Lean notation $f \gg g$).
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Out.TorusEndOf -->
+**Definition 1 (Torus endomorphism realizing a character map).** Let \(S\) be a scheme and \(M\) an additive abelian group. For a commutative ring \(R\), write \(R[M]\) for the group ring of the additive group \(M\). The split torus over \(S\) with character group \(M\) is
+\[
+T_S(M)=\operatorname{Spec}\mathbb Z[M]\times_{\operatorname{Spec}\mathbb Z}S.
+\]
+For each \(\chi\in M\), let \(u_\chi\) be the canonical global unit on \(T_S(M)\) corresponding to the basis element \(e_\chi\) of the group ring, transported through the identification of global sections of the affine split torus and pulled back along the base change to \(S\).
 
-## D1. `ReciprocityTheory.ChartRestriction.G.Out.TorusEndOf`
+Given a function \(h:M\to M\) and an \(S\)-morphism \(\theta:T_S(M)\to T_S(M)\), say that \(\theta\) realizes \(h\) on character units if for every \(\chi\in M\),
+\[
+\theta^*u_\chi = u_{h(\chi)}
+\]
+as global units on \(T_S(M)\). This property is the definition of torus endomorphism realizing a character map.
 
-This is a proposition-valued definition. Its parameters are:
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Out.UnifPre.OLinear -->
+**Definition 2 (\(O\)-linear uniformization data).** Let \(R\) be a commutative domain, \(I\subset R\) an ideal, and \(O\) a ring with involution \(\star\). Let \(D\) be a degeneration datum over \((R,I)\). Its underlying pre-degeneration datum contains a polarized abelian variety \(\mathcal P\) over \(\operatorname{Spec}R\), with underlying abelian scheme \(\mathcal P_{\mathrm{ab}}\), and a finite free abelian group \(X\), the character group. Suppose \(X\) is a left \(O\)-module.
 
-- implicit $S : \mathrm{Scheme}_{\{0\}}$;
-- explicit $X : \mathsf{Type}$ (so $X$ lies in universe $0$);
-- implicit instance $[ \mathrm{AddCommGroup}\ X ]$;
-- explicit $h : X \to X$;
-- explicit $t : \mathrm{splitTorus}(S,X) \longrightarrow \mathrm{splitTorus}(S,X)$, a morphism in the slice category $\mathrm{Over}(S)$.
+Let \(A\) be a polarized abelian variety over \(\operatorname{Spec}\operatorname{Frac}R\), with underlying abelian scheme \(A_{\mathrm{ab}}\). Let \(G\) be a commutative group scheme over \(\operatorname{Spec}R\). Let \(U\) be a uniformization pre-datum for \(I,D,A,G\). In particular, \(G\) is smooth and separated over \(\operatorname{Spec}R\), and \(U\) supplies:
 
-The definition states, for every $\chi : X$, an equality in the units of global sections of the underlying scheme of $\mathrm{splitTorus}(S,X)$.
+- an isomorphism
+  \[
+  \gamma:j_R^*G\to A_{\mathrm{ab}}
+  \]
+  of group schemes over \(\operatorname{Spec}\operatorname{Frac}R\), where \(j_R:\operatorname{Spec}\operatorname{Frac}R\to\operatorname{Spec}R\) is induced by the localization map;
 
-Let $T$ be the underlying scheme of $\mathrm{splitTorus}(S,X)$, and let $t.\mathrm{left} : T \to T$ be the underlying scheme morphism of $t$. For each $\chi : X$, the element
+- for every integer \(e\ge 0\), with
+  \[
+  s_e:\operatorname{Spec}\bigl(R/I^{e+1}\bigr)\to\operatorname{Spec}R
+  \]
+  the quotient morphism, put \(G_e=s_e^*G\) and \(\mathcal P_e=s_e^*\mathcal P_{\mathrm{ab}}\). The datum supplies a flat, surjective, affine group homomorphism
+  \[
+  q_e:G_e\to \mathcal P_e
+  \]
+  and a group homomorphism
+  \[
+  i_e:\mathcal T_e\to G_e,
+  \]
+  where
+  \[
+  \mathcal T_e=T_{\operatorname{Spec}(R/I^{e+1})}(X)
+  \]
+  is the split torus over \(\operatorname{Spec}(R/I^{e+1})\) with character group \(X\). Moreover, \(\mathcal T_e\) is the kernel of \(q_e\) over the unit section.
 
-$$
-\mathrm{charUnit}(S,X,\chi) \in \Gamma(T,\top)^{\times}
-$$
+Let \(\iota_D\) be an \(O\)-action on the degeneration datum \(D\) compatible with the given module structure on \(X\), and let \(\iota_D^{\mathcal P}(a)\) denote the induced endomorphism of \(\mathcal P_{\mathrm{ab}}\). Let \(\iota_A\) be an \(O\)-action on the polarized abelian variety \(A\), with induced endomorphisms \(\iota_A(a)\) of \(A_{\mathrm{ab}}\). Let \(\iota_G\) be a ring action of \(O\) on \(G\) by group endomorphisms, with \(\iota_G(a)\) the endomorphism of \(G\) attached to \(a\in O\).
 
-is pulled back along $t.\mathrm{left}$ to a unit on $(t.\mathrm{left})^{-1}(\top)$, and then restricted along the canonical inclusion $\top \le (t.\mathrm{left})^{-1}(\top)$ to a global unit. The predicate `TorusEndOf S X h t` says that for every $\chi : X$,
+The triple \((\iota_D,\iota_A,\iota_G)\) is \(O\)-linear for \(U\) if the following three conditions hold.
 
-$$
-\operatorname{res}_{\top \le (t.\mathrm{left})^{-1}(\top)}
-\bigl( \operatorname{pullU}_{t.\mathrm{left},\top}( \mathrm{charUnit}(S,X,\chi)) \bigr)
-=
-\mathrm{charUnit}(S,X,h(\chi)).
-$$
+1. **Fraction-field compatibility.** For every \(a\in O\),
+   \[
+   \gamma\circ j_R^*\iota_G(a)=\iota_A(a)\circ\gamma
+   \]
+   as morphisms \(j_R^*G\to A_{\mathrm{ab}}\).
 
-Here $\operatorname{pullU}$ is the unit pullback along a scheme morphism, and $\operatorname{res}$ is restriction of units along an inclusion of opens. The proof obligation inside the restriction is the canonical proof that $t.\mathrm{left}$ maps into $\top$, i.e. that $(t.\mathrm{left})^{-1}(\top)=\top$.
+2. **Coordinate quotient compatibility.** For every \(e\ge 0\) and every \(a\in O\),
+   \[
+   q_e\circ s_e^*\iota_G(a)
+   =
+   s_e^*\iota_D^{\mathcal P}(a)\circ q_e
+   \]
+   as morphisms \(G_e\to\mathcal P_e\).
 
-Thus `TorusEndOf S X h t` records that the endomorphism $t$ of the split torus acts on the character units by the map $h$ on characters. No additivity or other condition on $h$ is assumed.
+3. **Kernel torus compatibility.** For every \(e\ge 0\) and every \(a\in O\), there exists an endomorphism \(\tau_{e,a}\) of \(\mathcal T_e\) such that \(\tau_{e,a}\) realizes the character map
+   \[
+   \chi\mapsto \star(a)\cdot\chi
+   \]
+   on character units in the sense of Definition 1, and
+   \[
+   s_e^*\iota_G(a)\circ i_e
+   =
+   i_e\circ\tau_{e,a}
+   \]
+   as morphisms \(\mathcal T_e\to G_e\).
 
-## D2. `ReciprocityTheory.ChartRestriction.G.Out.UnifPre.OLinear`
-
-This is a structure whose type is a proposition. Its parameters, in order, are:
-
-- explicit $O : \mathsf{Type}$ (universe $0$);
-- implicit $[ \mathrm{Ring}\ O ]$;
-- implicit $[ \mathrm{StarRing}\ O ]$;
-- implicit $D : \mathrm{DegData}(R,I)$;
-- implicit $[ \mathrm{Module}\ O\ D.\mathrm{toPre}.X ]$;
-- implicit $A : \mathrm{PolAV}(\operatorname{Spec}(\operatorname{FractionRing} R))$;
-- implicit $G : \mathrm{Over}(\operatorname{Spec} R)$;
-- implicit $[ \mathrm{GrpObj}\ G ]$;
-- implicit $[ \mathrm{IsCommMonObj}\ G ]$;
-- explicit $U : \mathrm{UnifPre}(I,D,A,G)$;
-- explicit $\iota_D : D.\mathrm{OAct}(O)$;
-- explicit $\iota_A : A.\mathrm{OAct}(O)$;
-- explicit $\iota_G : \mathrm{RingAct}(G,O)$.
-
-Here $D.\mathrm{OAct}(O)$ is the abbreviation for $D.\mathrm{toPre}.\mathrm{OAct}(O)$. The structure has three fields, all propositions.
-
-1. `ext`: for every $a : O$,
-
-$$
-(\operatorname{Over.pullback}(jK(R)))(\iota_G.\mathrm{act}(a)) \mathbin{;} U.\mathrm{gen}.\mathrm{hom}
-=
-U.\mathrm{gen}.\mathrm{hom} \mathbin{;} \iota_A.\mathrm{act}(a).
-$$
-
-This is an equality of morphisms over $\operatorname{Spec}(\operatorname{FractionRing} R)$. It says that the action of $a$ on $G$, after base change along the canonical morphism $jK(R) : \operatorname{Spec}(\operatorname{FractionRing} R)\to \operatorname{Spec} R$, is compatible with the comparison isomorphism $U.\mathrm{gen}$ between $(\operatorname{Over.pullback}(jK(R))).\mathrm{obj}(G)$ and $A.A$, and with the action of $a$ on $A.A$.
-
-2. `q_lin`: for every $e : \mathbb{N}$ and every $a : O$,
-
-$$
-(\operatorname{Over.pullback}(\mathrm{thick}(R,I,e)))(\iota_G.\mathrm{act}(a))
-\mathbin{;} (U.\mathrm{gt}(e)).q
-=
-(U.\mathrm{gt}(e)).q
-\mathbin{;}
-(\operatorname{Over.pullback}(\mathrm{thick}(R,I,e)))(\iota_D.\mathrm{onB}.\mathrm{act}(a)).
-$$
-
-Here $\mathrm{thick}(R,I,e)$ is the morphism
-$\operatorname{Spec}(R/I^{e+1})\to \operatorname{Spec} R$. This is an equality of morphisms over $\operatorname{Spec}(R/I^{e+1})$. It says that the thickening morphism $q = (U.\mathrm{gt}(e)).q$ from the thickened $G$ to the thickened $D.\mathrm{toPre}.P.A$ intertwines the base-changed action of $a$ on $G$ with the base-changed action of $a$ on $D.\mathrm{toPre}.P.A$.
-
-3. `i_lin`: for every $e : \mathbb{N}$ and every $a : O$, there exists an endomorphism
-
-$$
-t : \mathrm{splitTorus}\bigl(\operatorname{Spec}(R/I^{e+1}), D.\mathrm{toPre}.X\bigr)
-\longrightarrow
-\mathrm{splitTorus}\bigl(\operatorname{Spec}(R/I^{e+1}), D.\mathrm{toPre}.X\bigr)
-$$
-
-such that both of the following hold:
-   - $\mathrm{TorusEndOf}(D.\mathrm{toPre}.X, \chi \mapsto \star a \cdot \chi, t)$, i.e. $t$ acts on character units by the character map $\chi \mapsto \star a \cdot \chi$, where the scalar action is the $O$-module structure on $D.\mathrm{toPre}.X$;
-   - 
-
-$$
-(U.\mathrm{gt}(e)).i
-\mathbin{;}
-(\operatorname{Over.pullback}(\mathrm{thick}(R,I,e)))(\iota_G.\mathrm{act}(a))
-=
-t
-\mathbin{;}
-(U.\mathrm{gt}(e)).i.
-$$
-
-This second equality is an equality of morphisms over $\operatorname{Spec}(R/I^{e+1})$. It says that the kernel morphism $i = (U.\mathrm{gt}(e)).i$ from the split torus to the thickened $G$ intertwines the base-changed action of $a$ on $G$ with the chosen endomorphism $t$ on the split torus.
+The endomorphism \(\tau_{e,a}\) is allowed to depend on \(e\) and \(a\). The structure defines the property that given actions satisfy these compatibilities; it does not assert that such actions or such torus endomorphisms exist.
