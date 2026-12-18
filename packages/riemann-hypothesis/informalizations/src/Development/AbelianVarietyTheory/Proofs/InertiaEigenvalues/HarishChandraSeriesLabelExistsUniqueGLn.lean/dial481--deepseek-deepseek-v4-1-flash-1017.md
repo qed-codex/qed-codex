@@ -79,23 +79,32 @@ By the standard decomposition theorem for characters of finite groups, every cha
 
 We now fix a prime $g$ and write $F=\mathbb F_g=\mathbb Z/g\mathbb Z$. For $d\ge0$, write $G_d=\operatorname{GL}_d(F)$. A cusp parameter is a pair $c=(d,\xi)$ where $\xi:G_d\to\mathbb C$; its degree is $d$. For a finite list $\mathcal C$ of cusp parameters, the total degree is the sum of the degrees of its entries.
 
-An irreducible character on $G_d$ is cuspidal if $d>0$, it is irreducible, and its proper two-block Harish-Chandra restrictions vanish at the identity pair $(1,1)$ for every $1\le a<d$. A polynomial $P\in F[X]$ is prime-labelled of degree $d$ if it is monic, irreducible, has nonzero constant coefficient, and has degree $d$.
+An irreducible character on $G_d$ is cuspidal if $d>0$, it is irreducible, and its proper two-block Harish-Chandra restrictions vanish at the identity pair $(1,1)$ for every $1\le a<d$, where for $a,b,n\ge 0$ we let $P_{a,n}\subset G_n$ be the parabolic subgroup of matrices $x$ with $x_{ij}=0$ whenever $j<a\le i$, write $\operatorname{tl}_a(x)$ and $\operatorname{br}_{a,b}(x)$ for the $a\times a$ top-left and $b\times b$ bottom-right blocks of $x$, and define
 
-A label datum $L$ for $g$ consists of a multiplicative homomorphism from the algebraic closure of $F$ to $\mathbb C$ that is injective on nonzero elements, together with compatible elements $\gamma_d$ of order $g^d-1$ satisfying
+$$
+\operatorname{res}_{a,b}\chi(h_1,h_2)
+=
+g^{-ab}\sum_{\substack{x\in P_{a,n}\\ \operatorname{tl}_a(x)=h_1,\ \operatorname{br}_{a,b}(x)=h_2}}\chi(x)
+\qquad (h_1\in G_a,\ h_2\in G_b).
+$$
+
+A polynomial $P\in F[X]$ is prime-labelled of degree $d$ if it is monic, irreducible, has nonzero constant coefficient, and has degree $d$.
+
+A label datum $L=(\iota,(\gamma_d)_{d\ge 1})$ for $g$ consists of a multiplicative homomorphism $\iota:\overline F\to\mathbb C$ from the algebraic closure $\overline F$ of $F$ that is injective on nonzero elements, together with elements $\gamma_d\in\overline F$ of multiplicative order $g^d-1$ (for $d>0$) satisfying
 
 $$
 \gamma_{de}^{(g^{de}-1)/(g^d-1)}=\gamma_d
 $$
 
-for all positive $d,e$. This datum is used to attach cuspidal characters to prime polynomials.
+for all positive $d,e$. For $d\ge 1$ and $x,z\in\overline F$, define $\Theta_L(d,x)(z)=\iota(x)^k$ if $z=\gamma_d^k$ for some $k\in\mathbb N$ (choosing a witness $k$), and $\Theta_L(d,x)(z)=0$ otherwise.
 
-For a prime polynomial $P$ of degree $d$ and a function $\xi:G_d\to\mathbb C$, we say that $P$ is a cusp polynomial for $\xi$ if $P$ is prime-labelled of degree $d$, $\xi$ is cuspidal, and for every root $x$ of $P$ in the chosen algebraic closure, every $y\in G_d$ with irreducible characteristic polynomial, and every root $z$ of the characteristic polynomial of $y$, one has
+For a prime polynomial $P$ of degree $d$ and a function $\xi:G_d\to\mathbb C$, we say that $P$ is a cusp polynomial for $\xi$ if $P$ is prime-labelled of degree $d$, $\xi$ is cuspidal, and for every root $x$ of $P$ in $\overline F$, every $y\in G_d$ with irreducible characteristic polynomial, and every root $z\in\overline F$ of the characteristic polynomial of $y$, one has
 
 $$
-\xi(y)=(-1)^{d-1}\sum_{i=0}^{d-1}\Theta_L(d,x)(z^{g^i}),
+\xi(y)=(-1)^{d-1}\sum_{i=0}^{d-1}\Theta_L(d,x)(z^{g^i}).
 $$
 
-where $\Theta_L(d,x)$ is the theta factor determined by the label datum $L$. For a cusp parameter $c=(d,\xi)$, we say that $P$ is a cusp polynomial for $c$ when $P$ is a cusp polynomial for $\xi$.
+For a cusp parameter $c=(d,\xi)$, we say that $P$ is a cusp polynomial for $c$ when $P$ is a cusp polynomial for $\xi$.
 
 The property Green is the following. For every prime $g$, every label datum $L$, and every $d>0$, there exists a map $\tau_d:F[X]\to(G_d\to\mathbb C)$ such that:
 
@@ -108,7 +117,15 @@ $$
 2. $\tau_d$ is injective on prime-labelled polynomials of degree $d$;
 3. every cuspidal character $\chi:G_d\to\mathbb C$ is $\tau_d(P)$ for some prime-labelled $P$ of degree $d$.
 
-Given a finite list $\mathcal Q=((P_1,c_1),\dots,(P_r,c_r))$ of pairs, with $c_i=(d_i,\xi_i)$, let $H_{\mathcal Q}$ be the Harish-Chandra product character on $G_D$, where $D=\sum_i d_i$, recursively attached to the list of cusp parameters $c_1,\dots,c_r$. The empty list gives the constant character $1$; adjoining a cusp parameter uses the imported Harish-Chandra product operation. The resulting character is invariant under permutations of the list.
+For $a,b,n\ge 0$ and functions $\alpha:G_a\to\mathbb C$, $\beta:G_b\to\mathbb C$, define the two-block Harish-Chandra product $\operatorname{hc}_{a,b}(\alpha,\beta)_n:G_n\to\mathbb C$ by
+
+$$
+\operatorname{hc}_{a,b}(\alpha,\beta)_n(x)
+=
+|P_{a,n}|^{-1}\sum_{\substack{y\in G_n\\ y^{-1}xy\in P_{a,n}}}\alpha\bigl(\widetilde{\operatorname{tl}}_a(y^{-1}xy)\bigr)\,\beta\bigl(\widetilde{\operatorname{br}}_{a,b}(y^{-1}xy)\bigr),
+$$
+
+where $\widetilde{M}\in G_m$ equals $M$ when $M$ is invertible and $1$ otherwise. For a finite list $C=((d_1,\xi_1),\dots,(d_r,\xi_r))$ of cusp parameters, define the iterated Harish-Chandra product $H_C:G_n\to\mathbb C$ recursively by $H_\varnothing(x)=1$ and $H_{(d,\xi)::C'}=\operatorname{hc}_{d,\deg(C')}(\xi,H_{C'})$ (at level $n$, with $H_{C'}$ evaluated at level $\deg(C')$). Given a finite list $\mathcal Q=((P_1,c_1),\dots,(P_r,c_r))$ of pairs with $c_i=(d_i,\xi_i)$, write $H_{\mathcal Q}=H_{(c_1,\dots,c_r)}$ on $G_D$ where $D=\sum_i d_i$. The resulting character is invariant under permutations of the list.
 
 For $n\ge0$ and a function $\chi:G_n\to\mathbb C$, a polynomial $f\in F[X]$ is a label for $\chi$ if there exists a finite list $\mathcal Q=((P_1,c_1),\dots,(P_r,c_r))$ such that each $P_i$ is a cusp polynomial for $c_i$, the total degree of the cusp parameters is $n$, the product of the $P_i$ is $f$, and
 
@@ -198,7 +215,7 @@ $$
 \langle \chi,H_C\rangle_{G_n}\ne0.
 $$
 
-Write each $c\in C$ as $c=(d,\xi)$. Since $\xi$ is cuspidal, Green's surjectivity clause gives a prime-labelled polynomial $P$ of degree $d$ with $\xi=\tau_d(P)$. Then Green's first clause shows that $P$ is a cusp polynomial for $\xi$. Consequently the existential condition in the definition of $\operatorname{lab}(L,c)$ is satisfied, and the chosen polynomial $\operatorname{lab}(L,c)$ is itself a cusp polynomial for $\xi$. Form the list $\mathcal Q$ consisting of the pairs $(\operatorname{lab}(L,c),c)$ for $c\in C$. Each first component is a cusp polynomial for its second component, the total degree is $n$, and the second projections are exactly the list $C$. Let $f$ be the product of the first components. The Harish-Chandra product character associated to $\mathcal Q$ is $H_C$, so the pairing with $\chi$ is nonzero. Therefore $f$ is a label for $\chi$. Green is used to attach a prime polynomial to each cuspidal character $\xi$ occurring in $C$.
+Write each $c\in C$ as $c=(d,\xi)$. Since $\xi$ is cuspidal, Green's surjectivity clause gives a prime-labelled polynomial $P$ of degree $d$ with $\xi=\tau_d(P)$. Then Green's first clause shows that $P$ is a cusp polynomial for $\xi$. Consequently the existential condition in the definition of $\operatorname{lab}(L,c)$ is satisfied, and the chosen polynomial $\operatorname{lab}(L,c)$ is itself a cusp polynomial for $\xi$. Form the list $\mathcal Q$ consisting of the pairs $(\operatorname{lab}(L,c),c)$ for $c\in C$. Each first component is a cusp polynomial for its second component, the total degree is $n$, and the second projections are exactly the list $C$. Let $f$ be the product of the first components. The Harish-Chandra product character $H_{\mathcal Q}$ equals $H_C$, so the pairing with $\chi$ is nonzero. Therefore $f$ is a label for $\chi$. Green is used to assign a prime polynomial to each cuspidal character $\xi$ occurring in $C$.
 
 <!-- lean: GlobalTheory.GLq.Label.exists_section -->
 **Theorem 16 (Global section from Green).** Let $L$ be a label datum and assume Green. Then there exists a choice $t$, assigning to every polynomial $P\in F[X]$ a function $t(P):G_{\deg P}\to\mathbb C$, such that for every prime-labelled polynomial $P$,

@@ -11,7 +11,7 @@ license: "CC-BY-4.0"
 
 # Mathematical Exposition
 
-The module is a definitional setup for a matrix-level hierarchy and a Bessel-type transform. Its central idea is to embed matrices and vectors of size $d_{k,r'}=2r'+k+1$ into larger spaces by inserting $i$ identity coordinates on both sides, and then to record the compatibility of this embedding with several distinguished matrix sets, a real potential, an elliptic coordinate, and an operator space. The module then defines a family of admissible operators, positivity subsets, radial transforms, linearity and composition properties of radial parts, an isometry identity for the transform, section-existence data, and several two-by-two matrices of operators together with auxiliary polynomials and cut intervals. No theorems are asserted; all declarations are definitions or named properties.
+The module is a definitional setup for a matrix-level hierarchy and a Bessel-type transform. Its central idea is to embed matrices and vectors of size $d_{k,r'}=2r'+k+1$ into larger spaces by inserting $i$ identity coordinates on both sides, and then to record the compatibility of this embedding with the matrix sets $U(H_{k,r})$, $\mathcal N_{k,r}$, and $\mathcal U^W_{k,r}(z)$, a real potential, an elliptic coordinate, and an operator space. The module then defines a family of admissible operators, positivity subsets, radial transforms, linearity and composition properties of radial parts, an isometry identity for the transform, section-existence data, and several two-by-two matrices of operators together with auxiliary polynomials and cut intervals. No theorems are asserted; all declarations are definitions or named properties.
 
 Throughout, all finite index sets are identified with $\{0,\ldots,n-1\}$, and $M_n(\mathbb C)$ denotes complex $n\times n$ matrices. For $k,r\in\mathbb N$ put
 
@@ -51,7 +51,7 @@ $$
 U(A)=\{g: g^* A g=A\},
 $$
 
-where $g^*$ is the conjugate transpose. The distinguished matrix $H_{k,r}\in M_{d_{k,r}}(\mathbb C)$ is defined by
+where $g^*$ is the conjugate transpose. The Hermitian form matrix $H_{k,r}\in M_{d_{k,r}}(\mathbb C)$ is defined by
 
 $$
 (H_{k,r})_{i,j}=

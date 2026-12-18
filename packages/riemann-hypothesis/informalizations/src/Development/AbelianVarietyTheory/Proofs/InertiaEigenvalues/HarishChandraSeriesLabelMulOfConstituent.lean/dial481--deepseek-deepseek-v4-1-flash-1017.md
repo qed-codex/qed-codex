@@ -11,7 +11,7 @@ license: "CC-BY-4.0"
 
 # Mathematical Exposition
 
-The main result of this module is a multiplication theorem for labels attached to Harish-Chandra products for the finite groups $\mathrm{GL}_n(\mathbb F_p)$. In brief: if two irreducible characters $\alpha$ and $\beta$ have labels $f_1$ and $f_2$, and an irreducible character $\chi$ pairs nontrivially with the Harish-Chandra product of $\alpha$ and $\beta$, then $\chi$ has label $f_1f_2$. The central idea is to decompose characters into irreducible summands, use orthogonality to count occurrences of a fixed irreducible character, remove one detected summand, and then apply additivity and associativity of the Harish-Chandra product to transfer the nonzero pairing to a concatenated list of packets.
+The main result of this module is a multiplication theorem for polynomial labels of irreducible characters in Harish-Chandra products for the finite groups $\mathrm{GL}_n(\mathbb F_p)$. In brief: if two irreducible characters $\alpha$ and $\beta$ have labels $f_1$ and $f_2$, and an irreducible character $\chi$ pairs nontrivially with the Harish-Chandra product of $\alpha$ and $\beta$, then $\chi$ has label $f_1f_2$. The central idea is to decompose characters into irreducible summands, use orthogonality to count occurrences of a fixed irreducible character, remove one detected summand, and then apply additivity and associativity of the Harish-Chandra product to transfer the nonzero pairing to a concatenated list of packets.
 
 For a finite group $G$, let
 
@@ -75,13 +75,15 @@ $$
 \mathcal G_n=\mathrm{GL}_n(\mathbb F_p)
 $$
 
-for each $n\ge 0$. A packet is a pair $(d,\eta)$ with $d\ge0$ and $\eta:\mathcal G_d\to\mathbb C$; its degree is $d$. For a list $\Lambda$ of packets, write $\deg(\Lambda)$ for the sum of the degrees of its entries. For functions $\eta$ on $\mathcal G_a$ and $\theta$ on $\mathcal G_b$, let
+for each $n\ge 0$. A packet is a pair $(d,\eta)$ with $d\ge0$ and $\eta:\mathcal G_d\to\mathbb C$; its degree is $d$. For a list $\Lambda$ of packets, write $\deg(\Lambda)$ for the sum of the degrees of its entries. For $a,b,n\ge 0$, let $P_{a,n}\subset\mathcal G_n$ be the parabolic subgroup of matrices $x$ with $x_{ij}=0$ whenever $j<a\le i$, write $\operatorname{tl}_a(x)$ and $\operatorname{br}_{a,b}(x)$ for the $a\times a$ top-left and $b\times b$ bottom-right blocks of $x$, and write $\widetilde{M}\in\mathcal G_m$ for $M$ if $M$ is invertible and $1$ otherwise. For functions $\eta$ on $\mathcal G_a$ and $\theta$ on $\mathcal G_b$, define the Harish-Chandra product $\operatorname{HC}_{a,b}(\eta,\theta)_n:\mathcal G_n\to\mathbb C$ at level $n$ by
 
 $$
-\operatorname{HC}_{a,b}(\eta,\theta)_n
+\operatorname{HC}_{a,b}(\eta,\theta)_n(x)
+=
+|P_{a,n}|^{-1}\sum_{\substack{y\in\mathcal G_n\\ y^{-1}xy\in P_{a,n}}}\eta\bigl(\widetilde{\operatorname{tl}}_a(y^{-1}xy)\bigr)\,\theta\bigl(\widetilde{\operatorname{br}}_{a,b}(y^{-1}xy)\bigr).
 $$
 
-denote the Harish-Chandra product at level $n$. For a list $\Lambda=(\pi_1,\dots,\pi_r)$ of packets, define the list product $\operatorname{HCList}(\Lambda)_n$ recursively by
+For a list $\Lambda=(\pi_1,\dots,\pi_r)$ of packets, define the list product $\operatorname{HCList}(\Lambda)_n$ recursively by
 
 $$
 \operatorname{HCList}(\varnothing)_n(x)=1
@@ -158,13 +160,28 @@ $$
 
 The hypotheses that the entries are characters ensure that all list products occurring here are characters and class functions, so the Harish-Chandra associativity-commutativity theorem applies.
 
-Fix a label datum $\mathcal L$ for the prime $p$. Such a datum consists of an injective multiplicative Teichmüller lift from the nonzero elements of an algebraic closure of $\mathbb F_p$ to $\mathbb C^\times$, together with compatible generators of the multiplicative groups of the fields $\mathbb F_{p^d}$. For a function $u:\mathcal G_n\to\mathbb C$ and a polynomial $f\in(\mathbb Z/p\mathbb Z)[X]$, say that $u$ has label $f$ with respect to $\mathcal L$ if there exists a finite list
+Fix a label datum $\mathcal L=(\iota,(\gamma_d)_{d\ge 1})$ for the prime $p$, consisting of a multiplicative homomorphism $\iota:\overline{\mathbb F}_p\to\mathbb C$ injective on nonzero elements together with elements $\gamma_d\in\overline{\mathbb F}_p$ of multiplicative order $p^d-1$ (for $d>0$) satisfying $\gamma_{de}^{(p^{de}-1)/(p^d-1)}=\gamma_d$ for all $d,e>0$. For $d\ge 1$ and $x,z\in\overline{\mathbb F}_p$, set $\theta_{\mathcal L,d}(x,z)=\iota(x)^k$ if $z=\gamma_d^k$ for some $k\in\mathbb N$ (choosing a witness $k$) and $0$ otherwise. For $\xi:\mathcal G_d\to\mathbb C$, the two-block restriction is
+
+$$
+\operatorname{res}_{a,b}\xi(h_1,h_2)
+=
+p^{-ab}\sum_{\substack{x\in P_{a,d}\\ \operatorname{tl}_a(x)=h_1,\ \operatorname{br}_{a,b}(x)=h_2}}\xi(x)
+\qquad (h_1\in\mathcal G_a,\ h_2\in\mathcal G_b),
+$$
+
+and $\xi$ is cuspidal if $d>0$, $\xi$ is an irreducible character, and $\operatorname{res}_{a,d-a}\xi(1,1)=0$ for all $0<a<d$. A pair $(r,(d,\xi))$ satisfies the cusp condition for $\mathcal L$ if $r\in(\mathbb Z/p\mathbb Z)[X]$ is monic, irreducible, of degree $d$, with $r(0)\ne 0$, $\xi$ is cuspidal, and for every root $x\in\overline{\mathbb F}_p$ of $r$, every $y\in\mathcal G_d$ with irreducible characteristic polynomial, and every root $z\in\overline{\mathbb F}_p$ of that characteristic polynomial,
+
+$$
+\xi(y)=(-1)^{d-1}\sum_{i=0}^{d-1}\theta_{\mathcal L,d}(x,z^{p^i}).
+$$
+
+For a function $u:\mathcal G_n\to\mathbb C$ and a polynomial $f\in(\mathbb Z/p\mathbb Z)[X]$, say that $u$ has label $f$ with respect to $\mathcal L$ if there exists a finite list
 
 $$
 Q=((r_1,\pi_1),\dots,(r_s,\pi_s)),
 $$
 
-where each $r_i$ is a polynomial and each pair $(r_i,\pi_i)$ satisfies the cusp condition associated with $\mathcal L$ (meaning $r_i$ is monic, irreducible, of degree $\deg(\pi_i)$, with nonzero constant term, and the function in $\pi_i$ is a cuspidal irreducible character satisfying Green's character formula determined by $\mathcal L$ and $r_i$), such that
+where each $r_i$ is a polynomial and each pair $(r_i,\pi_i)$ satisfies the cusp condition for $\mathcal L$, such that
 
 $$
 \deg(\pi_1)+\cdots+\deg(\pi_s)=n,
@@ -257,4 +274,4 @@ $$
 \deg(P_{\mathrm{pk}})+\deg(Q_{\mathrm{pk}})=a+b=n,
 $$
 
-and the product of the polynomials attached to $P\mathbin{+\!+}Q$ is $f_1f_2$. Therefore the list $P\mathbin{+\!+}Q$ witnesses that $\chi$ has label $f_1f_2$.
+and the product of the first-component polynomials in $P\mathbin{+\!+}Q$ is $f_1f_2$. Therefore the list $P\mathbin{+\!+}Q$ witnesses that $\chi$ has label $f_1f_2$.

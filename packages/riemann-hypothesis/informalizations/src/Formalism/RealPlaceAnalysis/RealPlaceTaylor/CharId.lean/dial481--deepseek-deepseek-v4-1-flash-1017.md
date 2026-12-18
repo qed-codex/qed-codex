@@ -19,7 +19,7 @@ The main result is the **characteristic identity**: for a matrix \(E=(E_{ab})_{a
 \qquad
 \eta_s=\nu_s+(n-1-s),
 \]
-evaluated at the associated matrix operator annihilates the cyclic submodule \(\mathrm{cyc}(E,v)\), defined as the smallest \(\mathbb C\)-submodule of \(V\) containing \(v\) and stable under every \(E_{ab}\). The proof reduces the statement to a finite tail filtration \(F_j\), proves an annihilation lemma on \(F_j\) by induction, and then uses a commutator identity for the coefficient endomorphisms \(P_{ab}\).
+evaluated at the matrix operator \(M\) (defined in Section 1) annihilates the cyclic submodule \(\mathrm{cyc}(E,v)\), defined as the smallest \(\mathbb C\)-submodule of \(V\) containing \(v\) and stable under every \(E_{ab}\). The proof reduces the statement to a finite tail filtration \(F_j\), proves an annihilation lemma on \(F_j\) by induction, and then uses a commutator identity for the coefficient endomorphisms \(P_{ab}\).
 
 ## 1. The matrix operator and its powers
 
@@ -28,7 +28,7 @@ For \(E=(E_{ab})_{a,b\in J_n}\), define a complex-linear endomorphism \(M\) of \
 (M y)_a=\sum_{b\in J_n} E_{ab}(y_b),
 \qquad y\in V^n,\ a\in J_n.
 \]
-This is the matrix operator attached to \(E\).
+This is the matrix operator of \(E\).
 
 Define iterated coefficients \(E^{(k)}_{ab}\) by
 \[

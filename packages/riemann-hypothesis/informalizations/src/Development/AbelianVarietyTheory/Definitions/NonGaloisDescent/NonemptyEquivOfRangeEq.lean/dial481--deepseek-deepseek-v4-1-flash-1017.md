@@ -138,7 +138,7 @@ E_{\sigma,\tau}(v)
 \qquad v\in V.
 $$
 
-This is a complex-linear endomorphism of $V$ associated with the character of $\tau$.
+This is a complex-linear endomorphism of $V$ determined by the character of $\tau$.
 
 ## Smooth fixed vectors and projection onto fixed vectors
 

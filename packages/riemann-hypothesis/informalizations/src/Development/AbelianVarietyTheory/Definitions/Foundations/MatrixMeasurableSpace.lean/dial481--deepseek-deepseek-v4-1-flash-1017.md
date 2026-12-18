@@ -38,7 +38,7 @@ $$
 \operatorname{mod}_k(u)\in\mathbb R_{>0},
 $$
 
-the Haar modulus of multiplication by $u$ on the additive group of $k$. Equivalently, it is the normalized absolute value attached to the local field.
+the Haar modulus of multiplication by $u$ on the additive group of $k$. Equivalently, it is the normalized absolute value of the local field.
 
 <!-- lean: GlobalTheory.SplitWeil.resCard -->
 The residue cardinal is the natural number

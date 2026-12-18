@@ -199,7 +199,7 @@ Assume now that
 =
 \operatorname{Tr}_{K/\mathbb Q}(h(x,y))
 \]
-for all \(x,y\in V\), where the rational trace is regarded as a real number. Let \(M\subseteq V\) be an \(\mathcal O_K\)-submodule such that \(\iota_*(M)\) is discrete and is a full \(\mathbb Z\)-lattice in \(\mathbb R^N\). Then there exists a real basis \(b\) of \(\mathbb R^N\) such that
+for all \(x,y\in V\), where the rational trace is regarded as a real number. Let \(M\subseteq V\) be an \(\mathcal O_K\)-submodule such that \(\iota_*(M)\) is discrete and is a full \(\mathbb Z\)-lattice in \(\mathbb R^N\). For a discrete full \(\mathbb Z\)-lattice \(\Lambda\subset\mathbb R^N\), let \(\operatorname{cov}(\Lambda)\) denote its covolume (`ZLattice.covolume`), i.e., the Lebesgue volume of a fundamental domain of \(\Lambda\) in \(\mathbb R^N\) (equivalently, \(\sqrt{\det(\langle b_i,b_j\rangle)}\) for any \(\mathbb Z\)-basis \((b_i)\) of \(\Lambda\)). Then there exists a real basis \(b\) of \(\mathbb R^N\) such that
 \[
 \iota_*(\mathcal D_h(M))=\operatorname{span}_{\mathbb Z}\{b\},
 \]

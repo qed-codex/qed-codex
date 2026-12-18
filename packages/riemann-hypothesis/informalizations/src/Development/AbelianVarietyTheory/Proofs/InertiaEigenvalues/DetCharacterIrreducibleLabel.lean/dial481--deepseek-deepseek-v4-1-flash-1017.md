@@ -11,7 +11,7 @@ license: "CC-BY-4.0"
 
 # Mathematical Exposition
 
-Let $g$ be a prime natural number, let $k=\mathbb F_g$ be the field with $g$ elements, and let $K=\overline{k}$ be an algebraic closure of $k$. The main results in this development are the factorization of determinants of block upper triangular matrices over $k$, the irreducibility of one-dimensional complex characters of finite groups, and a description of the level-one generator in a label datum together with its associated theta values. The central idea is to reduce determinant computations to block decompositions and to use the elementary simplicity of one-dimensional representations.
+Let $g$ be a prime natural number, let $k=\mathbb F_g$ be the field with $g$ elements, and let $K=\overline{k}$ be an algebraic closure of $k$. The main results in this development are the factorization of determinants of block upper triangular matrices over $k$, the irreducibility of one-dimensional complex characters of finite groups, and a description of the level-one generator in a label datum together with its theta kernel values $\Theta_L(1,x,\alpha_1^m)$. The central idea is to reduce determinant computations to block decompositions and to use the elementary simplicity of one-dimensional representations.
 
 ## Label data and the level-one generator
 
@@ -130,7 +130,7 @@ $$
 \det M=\det T_a(M)\,\det B_{a,b}(M).
 $$
 
-Since $P$ is invertible, $\det M\ne0$, so both block determinants on the right are nonzero. Applying the determinant-of-associated-matrix lemma to each block gives that the determinants of $\iota(T_a(M))$ and $\iota(B_{a,b}(M))$ are exactly these two block determinants in $k^\times$. Multiplying the two equalities and using the block determinant identity gives the claim. This uses both the lower-left zero hypothesis and invertibility of $P$. $\square$
+Since $P$ is invertible, $\det M\ne0$, so both block determinants on the right are nonzero. Applying the preceding determinant lemma for $\iota$ to each block gives that the determinants of $\iota(T_a(M))$ and $\iota(B_{a,b}(M))$ are exactly these two block determinants in $k^\times$. Multiplying the two equalities and using the block determinant identity gives the claim. This uses both the lower-left zero hypothesis and invertibility of $P$. $\square$
 
 ## Positive determinant-multiple functions
 

@@ -11,7 +11,7 @@ license: "CC-BY-4.0"
 
 # Mathematical Exposition
 
-The construction builds split tori over arbitrary schemes by first forming the affine group scheme associated to a group algebra, then base-changing from the terminal scheme \(\operatorname{Spec}\mathbb Z\) to the given scheme. It also defines the multiplicative group as the split torus with character group \(\mathbb Z\), the type of characters of a group scheme, the \(N\)-th power endomorphism, and the corresponding \(N\)-torsion fiber product. The central mechanism is the Hopf-algebra structure on a group algebra: its dual group law makes the spectrum a group scheme, and base change preserves that group-object structure.
+The construction builds split tori over arbitrary schemes by first forming the affine group scheme \(\operatorname{Spec} R[X]_{\mathrm{gp}}\) of a group algebra, then base-changing from the terminal scheme \(\operatorname{Spec}\mathbb Z\) to the given scheme. It also defines the multiplicative group as the split torus with character group \(\mathbb Z\), the type of characters of a group scheme, the \(N\)-th power endomorphism, and the corresponding \(N\)-torsion fiber product. The central mechanism is the Hopf-algebra structure on a group algebra: its dual group law makes the spectrum a group scheme, and base change preserves that group-object structure.
 
 Let \(\mathbb Z_U\) be a fixed commutative ring isomorphic to the ring of integers. Its spectrum is terminal among schemes, so every scheme \(S\) has a unique morphism \(S\to\operatorname{Spec}\mathbb Z_U\). This morphism is the chosen base map for the construction over an arbitrary scheme.
 

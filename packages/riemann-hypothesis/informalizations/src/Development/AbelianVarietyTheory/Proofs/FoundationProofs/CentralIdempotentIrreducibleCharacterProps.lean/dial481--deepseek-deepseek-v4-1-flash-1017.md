@@ -13,13 +13,13 @@ license: "CC-BY-4.0"
 
 ## Overview
 
-This module develops the elementary algebra of the character idempotents attached to finite-dimensional complex representations of a finite group. The central objects are the convolution algebra of complex-valued functions on the group and the operators obtained by summing a function against a representation. The main results are:
+This module develops the elementary algebra of the character idempotents $Z_{\chi_V}$ and $E_V$ of finite-dimensional complex representations of a finite group. The central objects are the convolution algebra of complex-valued functions on the group and the operators obtained by summing a function against a representation. The main results are:
 
 - the inverse-character formula $\chi_V(g^{-1})=\overline{\chi_V(g)}$;
 - the identity $T_\rho(a\star b)=T_\rho(a)T_\rho(b)$, identifying convolution with composition of the corresponding operators;
 - a rank–trace formula for convolution-idempotent functions;
 - the identification of the character idempotent with its group-algebra action;
-- the projection, centrality, orthogonality, and trace-evaluation properties of the idempotent attached to an irreducible representation.
+- the projection, centrality, orthogonality, and trace-evaluation properties of the character idempotent $\zeta_V = Z_{\chi_V}$ of an irreducible representation $V$.
 
 The guiding idea is that for an irreducible complex representation $V$, the function
 

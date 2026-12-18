@@ -17,7 +17,7 @@ $$
 E_\lambda(T)=\ker(T-\lambda I)
 $$
 
-be the eigenspace of $T$ for the eigenvalue $\lambda$. An endomorphism is semisimple when the associated module over $\mathbb C[X]$, with $X$ acting as $T$, is semisimple. In finite dimensions this is equivalent to diagonalizability, and also to the minimal polynomial having distinct roots. We use the standard fact that an endomorphism annihilated by a squarefree polynomial is semisimple.
+be the eigenspace of $T$ for the eigenvalue $\lambda$. An endomorphism is semisimple when $V$, viewed as a $\mathbb C[X]$-module with $X$ acting as $T$, is semisimple. In finite dimensions this is equivalent to diagonalizability, and also to the minimal polynomial having distinct roots. We use the standard fact that an endomorphism annihilated by a squarefree polynomial is semisimple.
 
 The main result constructs a pure pair from a diagonal operator with geometrically spaced eigenvalue moduli and a nilpotent coordinate shift. The central idea is that the absolute eigenspaces of the diagonal operator are coordinate layers, while powers of the shift move one layer bijectively to another. The exposition also establishes the basic permanence properties of semisimple endomorphisms under algebra homomorphisms, products, tensor products, and duality, together with the functoriality of absolute eigenspaces under intertwining linear maps and equivalences.
 

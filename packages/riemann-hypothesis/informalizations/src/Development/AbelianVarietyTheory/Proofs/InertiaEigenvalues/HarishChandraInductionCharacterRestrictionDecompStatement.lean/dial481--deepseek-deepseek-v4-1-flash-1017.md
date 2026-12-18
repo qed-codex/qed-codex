@@ -46,7 +46,17 @@ $$
 
 where $x\in G_a$, $y\in G_b$, and $z$ ranges over all $a\times b$ matrices over $k$. This is the average of $\phi$ over the unipotent radical $U_{a,b}$.
 
-Harish-Chandra induction $\operatorname{HCInd}_{a,b}$ sends functions on $H_{a,b}$ to functions on $G_n$ by normalized parabolic induction: extend a function from $H_{a,b}$ to $P_{a,b}$ by making it trivial on $U_{a,b}$, then induce to $G_n$. On a product $\alpha(x)\beta(y)$ of characters, this is the character of the corresponding parabolically induced representation.
+For $g\in P_{a,b}$, write $\operatorname{tl}_a(g)\in G_a$ and $\operatorname{br}_{a,b}(g)\in G_b$ for its upper-left $a\times a$ and lower-right $b\times b$ diagonal blocks. Harish-Chandra induction $\operatorname{HCInd}_{a,b}$ sends a function $f:H_{a,b}\to\mathbb C$ to the function on $G_n$ defined by
+
+$$
+(\operatorname{HCInd}_{a,b} f)(x)
+=
+\frac{1}{|P_{a,b}|}
+\sum_{\substack{y\in G_n\\ y^{-1}xy\in P_{a,b}}}
+f\bigl(\operatorname{tl}_a(y^{-1}xy),\,\operatorname{br}_{a,b}(y^{-1}xy)\bigr).
+$$
+
+Equivalently, one extends $f$ from $H_{a,b}$ to $P_{a,b}$ trivially on $U_{a,b}$ and induces to $G_n$; on a product $\alpha(x)\beta(y)$ of characters, this is the character of the corresponding parabolically induced representation.
 
 _Lemma._ Let $E$ be a finite-dimensional complex representation of $G_n$ with character $\phi$. Then $\operatorname{Res}_{a,b}\phi$ is the character of the subspace $E^{U_{a,b}}$ fixed by $U_{a,b}$, viewed as a representation of $H_{a,b}$.
 

@@ -204,7 +204,7 @@ H_{a,b}(\alpha,\beta,n)(x)
 T_{a,b}\bigl((s,t)\mapsto \alpha(s)\beta(t),n\bigr)(x).
 $$
 
-Thus $H_{a,b}$ is the Hecke operator attached to the product function.
+Thus $H_{a,b}(\alpha,\beta,n)$ is $T_{a,b}$ evaluated on the product function $(s,t)\mapsto \alpha(s)\beta(t)$.
 
 <!-- lean: GlobalTheory.GLm.HcAssoc.ext0 -->
 Define the extended-by-zero block product

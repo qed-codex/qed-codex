@@ -11,7 +11,7 @@ license: "CC-BY-4.0"
 
 # Mathematical Exposition
 
-This module establishes that the Harish-Chandra product attached to a list of character packets on general linear groups over a prime field is again a character at the total degree of the list, and that this product is invariant under permutation of the list. The central idea is to prove the character property by induction on the list using the Harish-Chandra induction character-restriction decomposition, and to prove permutation invariance by induction on the permutation, with adjacent swaps handled by the associativity and commutativity of the Harish-Chandra exterior product for class functions.
+This module establishes that the iterated Harish-Chandra product $\mathcal H_L(\deg(L))$ of a list $L$ of character packets on general linear groups over a prime field is again a character at the total degree of the list, and that this product is invariant under permutation of the list. The central idea is to prove the character property by induction on the list using the Harish-Chandra induction character-restriction decomposition, and to prove permutation invariance by induction on the permutation, with adjacent swaps handled by the associativity and commutativity of the Harish-Chandra exterior product for class functions.
 
 Throughout, a character of a group $H$ means the trace function of a finite-dimensional complex representation $\rho:H\to \mathrm{GL}(V)$, namely $x\mapsto \operatorname{tr}(\rho(x))$. A class function on $H$ is a function $\chi:H\to\mathbb C$ satisfying $\chi(yxy^{-1})=\chi(x)$ for all $x,y\in H$.
 
@@ -19,9 +19,13 @@ Fix a prime $g$. Put $\mathbb F_g=\mathbb Z/g\mathbb Z$ and, for $n\in\mathbb N$
 $$G_g(n)=\mathrm{GL}_n(\mathbb F_g).$$
 A packet is a pair $(d,\phi)$ with $d\in\mathbb N$ and $\phi:G_g(d)\to\mathbb C$. Let $\mathcal P_g$ denote the type of such packets. For a list $L$ of packets, define its degree by
 $$\deg(L)=\sum_{(d,\phi)\in L} d.$$
-For natural numbers $a,b$, functions $\phi:G_g(a)\to\mathbb C$ and $\psi:G_g(b)\to\mathbb C$, and $n\in\mathbb N$, let
-$$\operatorname{HC}_g(a,b;\phi,\psi;n)$$
-denote the complex-valued function on $G_g(n)$ obtained by applying the Harish-Chandra induction construction to the pointwise product $(x,y)\mapsto \phi(x)\psi(y)$ on $G_g(a)\times G_g(b)$.
+For $a,n\in\mathbb N$, let $P_a^{(n)}=\{u\in G_g(n) : u_{i,j}=0\text{ whenever }j<a\le i<n\}$ be the standard block upper-triangular parabolic subgroup of $G_g(n)$, and for $u\in G_g(n)$ write $\operatorname{tl}_a(u)\in G_g(a)$ and $\operatorname{br}_{a,b}(u)\in G_g(b)$ for the invertible parts of the top-left $a\times a$ block and the $b\times b$ block starting at index $(a,a)$ (extended by zero outside $n$ and mapped to the identity if non-invertible). For natural numbers $a,b$, functions $\phi:G_g(a)\to\mathbb C$ and $\psi:G_g(b)\to\mathbb C$, and $n\in\mathbb N$, define the two-block Harish-Chandra product $\operatorname{HC}_g(a,b;\phi,\psi;n):G_g(n)\to\mathbb C$ by
+$$\operatorname{HC}_g(a,b;\phi,\psi;n)(x)
+=
+\frac{1}{|P_a^{(n)}|}
+\sum_{\substack{y\in G_g(n)\\ y^{-1}xy\in P_a^{(n)}}}
+\phi\bigl(\operatorname{tl}_a(y^{-1}xy)\bigr)\,
+\psi\bigl(\operatorname{br}_{a,b}(y^{-1}xy)\bigr).$$
 
 The list product $\mathcal H_L(n)$ is defined recursively as follows. For the empty list $\varnothing$, $\mathcal H_{\varnothing}(n)$ is the constant function $\mathbf 1$ on $G_g(n)$. If $L$ is obtained by prepending a packet $(d,\phi)$ to a tail $M$, then for every $n$ and every $u\in G_g(n)$,
 

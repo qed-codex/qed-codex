@@ -461,13 +461,13 @@ $$
 be a bijection. Let $\beta_e(j)=a$ when $e^{-1}(j)=(a,i)$.
 
 <!-- lean: GlobalTheory.LocGL.unipRad_eq_of_le -->
-For a block-labeling $c:\operatorname{Fin}(N)\to\mathbb N$, if
+Let $\operatorname{unipRad}(e)\subseteq\operatorname{GL}_N(F)$ be the unipotent radical of the standard block upper-triangular parabolic for $e$, consisting of all $g\in\operatorname{GL}_N(F)$ such that $g_{e(a,i),e(b,j)}=0$ whenever $b<a$ and $g_{e(a,i),e(a,j)}=\delta_{ij}$ for all $a<h$ and $i,j<d(a)$. For a block-labeling $c:\operatorname{Fin}(N)\to\mathbb N$, define the strict unipotent radical $\operatorname{unipRadical}(c)=\{g\in\operatorname{GL}_N(F) : g_{ij}=\delta_{ij}\text{ whenever }c_j\le c_i\}$. If
 
 $$
 c_j\le c_i\quad\Longleftrightarrow\quad \beta_e(j)\le \beta_e(i)
 $$
 
-for all $i,j$, then the unipotent radical attached to $e$ equals the strict unipotent radical attached to $c$.
+for all $i,j$, then the unipotent radical $\operatorname{unipRad}(e)$ equals $\operatorname{unipRadical}(c)$.
 
 <!-- lean: GlobalTheory.LocGL.unipRad_eq_unipRadical -->
 Taking $c=\beta_e$ gives
@@ -477,7 +477,7 @@ $$
 $$
 
 <!-- lean: GlobalTheory.LocGL.unipRad_two_eq -->
-For the standard two-block decomposition with $r+t=N$, the unipotent radical attached to the standard sum equals the strict unipotent radical attached to the two-block labeling
+For the standard two-block decomposition with $r+t=N$, the unipotent radical of the standard sum equals the strict unipotent radical of the two-block labeling
 
 $$
 \operatorname{twoBlocks}(N,r)(i)=
@@ -558,7 +558,7 @@ $$
 \det_{\chi'}(g)=\det_{\chi}(r_S(g)),
 $$
 
-where $\det_{\chi'}$ and $\det_{\chi}$ denote the determinant characters associated with $\chi'$ and $\chi$, respectively.
+where $\det_{\chi'}(g)=\chi'(\det g)$ and $\det_{\chi}(h)=\chi(\det h)$ denote the determinant characters of $\chi'$ and $\chi$, respectively.
 
 <!-- lean: GlobalTheory.LocGL.IsTameLift.isTame -->
 Every tame lift is a tame character, meaning that $\chi'(x)=1$ whenever $v(x-1)<1$.
@@ -624,7 +624,7 @@ $$
 $$
 
 <!-- lean: GlobalTheory.LocGL.IsTameLift.extendsCentral -->
-When $S$ is nonempty, if $\rho$ has central character $\omega_0$ on $\kappa^\times$, and $\omega$ is a tame lift of $\omega_0$, then $\omega$ extends the central action of $\rho$.
+A representation $\rho$ of $G_S(F)$ on $W$ has **central character** $\omega_0:F^\times\to\mathbb C^\times$ if $\rho(\operatorname{sc}_S(z))w=\omega_0(z)w$ for all $z\in F^\times$ and $w\in W$. When $S$ is nonempty, if $\rho$ has central character $\omega_0$ on $\kappa^\times$, and $\omega$ is a tame lift of $\omega_0$, then $\omega$ extends the central action of $\rho$.
 
 <!-- lean: GlobalTheory.LocGL.exists_hasCentralChar -->
 Every finite-dimensional irreducible complex representation of $G_S(F)$, for a commutative ring $F$, has a central character.

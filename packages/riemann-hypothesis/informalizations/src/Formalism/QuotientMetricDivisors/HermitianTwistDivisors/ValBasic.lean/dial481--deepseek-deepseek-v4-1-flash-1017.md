@@ -26,7 +26,7 @@ The induced action on prime exponents is also compatible with conjugation. If $J
 $$ \operatorname{ord}_{\bar{\mathfrak p}}\bigl(C(J)\bigr)=\operatorname{ord}_{\mathfrak p}(J), $$
 where $\operatorname{ord}_{\mathfrak p}$ denotes the exponent of $\mathfrak p$ in the prime factorization of a fractional ideal. The proof uses the Dedekind-domain characterization of exponents: for a nonzero ideal and a height-one prime, $\operatorname{ord}_{\mathfrak p}(J)\ge n$ exactly when $\mathfrak p^n\mid J$. The hypothesis $J\neq 0$ ensures that both $J$ and $C(J)$ are nonzero, so this characterization applies on both sides.
 
-## 2. The valuation attached to a prime
+## 2. The valuation at a prime
 
 For a height-one prime $\mathfrak p$ and $a\in K$, define
 $$ v_{\mathfrak p}(a)=\operatorname{ord}_{\mathfrak p}\bigl((a)\bigr), $$

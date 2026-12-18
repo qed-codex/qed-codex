@@ -15,7 +15,7 @@ The main result is the group-algebra identity
 \[
 \sum_{i\in I} e_{\rho_i}=1,
 \]
-where the \(e_{\rho_i}\) are the central idempotents attached to a complete set of pairwise non-isomorphic strongly irreducible finite-dimensional complex representations of a finite group. The central idea is Schur’s lemma and character orthogonality: the central idempotent of one irreducible representation acts as the identity on equivalent irreducible representations and as zero on non-equivalent ones. Summing over a complete set therefore gives the identity on every simple module, and semisimplicity of the complex group algebra upgrades this to the identity in the group algebra itself.
+where the \(e_{\rho_i}\) are the central idempotents of a complete set of pairwise non-isomorphic strongly irreducible finite-dimensional complex representations of a finite group. The central idea is Schur’s lemma and character orthogonality: the central idempotent of one irreducible representation acts as the identity on equivalent irreducible representations and as zero on non-equivalent ones. Summing over a complete set therefore gives the identity on every simple module, and semisimplicity of the complex group algebra upgrades this to the identity in the group algebra itself.
 
 ## Definitions
 
@@ -23,7 +23,7 @@ Let \(G\) be a finite group and let \(\rho\) be a finite-dimensional complex rep
 \[
 \chi_\rho(g)=\operatorname{tr}\bigl(\rho(g)\bigr)
 \]
-be its character. The central idempotent attached to \(\rho\) is the element of the complex group algebra \(\mathbb C[G]\) given by
+be its character. The central idempotent of \(\rho\) is the element of the complex group algebra \(\mathbb C[G]\) given by
 \[
 e_\rho
 =

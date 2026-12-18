@@ -28,7 +28,7 @@ Indeed, the $p$-adic absolute value is obtained from the valuation by a strictly
 
 <!-- lean: GlobalTheory.SplitWeil.padic_isValuativeTopology -->
 <!-- lean: GlobalTheory.SplitWeil.padic_isNonarchimedeanLocalField -->
-The topology on $\mathbb Q_p$ is the valuative topology attached to $v_p$, and $\mathbb Q_p$ is a nonarchimedean local field.
+The topology on $\mathbb Q_p$ is the valuative topology induced by $v_p$, and $\mathbb Q_p$ is a nonarchimedean local field.
 
 ## 2. General nonarchimedean local fields
 
@@ -87,7 +87,7 @@ so $x+y\in B_s$. Also $v(-x)=v(x)$, so $-x\in B_s$.
 <!-- lean: GlobalTheory.SplitWeil.nabs_mul -->
 <!-- lean: GlobalTheory.SplitWeil.nabs_one -->
 <!-- lean: GlobalTheory.SplitWeil.nabs_pos -->
-Let $\omega:k^\times\to\mathbb R_{>0}$ be the positive real Haar modulus: $\omega(s)$ is the factor by which multiplication by $s$ scales Haar measure. Equivalently, $\omega(s)$ is the positive real number associated with the distribution character of the local field. It satisfies
+Let $\omega:k^\times\to\mathbb R_{>0}$ be the positive real Haar modulus: $\omega(s)$ is the factor by which multiplication by $s$ scales additive Haar measure, i.e., the positive real value of the distributive Haar character of $k$ at $s$, characterized by $\nu(sA)=\omega(s)\nu(A)$ for every measurable set $A\subseteq k$ and every additive Haar measure $\nu$. It satisfies
 
 $$
 \omega(xy)=\omega(x)\omega(y),\qquad \omega(1)=1,\qquad \omega(x)>0,

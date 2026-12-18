@@ -65,7 +65,7 @@ $$
 z(\chi)=\frac{\chi(1)}{|H|}\sum_{x\in H}\chi(x^{-1})\,x\in\mathbb C[H].
 $$
 
-This is the standard central element attached to $\chi$ in the character theory of finite groups.
+This is the standard central element of $\chi$ in the character theory of finite groups.
 
 ## 2. Truncations, parabolic matrices, and induction operators
 
@@ -427,7 +427,7 @@ $$
 \Theta_{\mathcal L,d}\!\left(\rho,\zeta^{q^i}\right).
 $$
 
-This is the character formula attached to the label $P$.
+This is the character formula for the label $P$.
 
 <!-- lean: GlobalTheory.GLq.HasLabel -->
 Let $\chi:G_n\to\mathbb C$ and $f\in F[X]$. Say that $\chi$ **has label $f$** if there exists a finite list
@@ -513,6 +513,6 @@ $$
 E_k(f)=\mathcal E_{\mathcal L_k,r,f},
 $$
 
-where the right-hand side is the label E-series at level $r$ attached to $\mathcal L_k$.
+where the right-hand side is the label E-series at level $r$ for $\mathcal L_k$.
 
 This is the compatibility statement between the externally defined E-series and the E-series constructed from label data.

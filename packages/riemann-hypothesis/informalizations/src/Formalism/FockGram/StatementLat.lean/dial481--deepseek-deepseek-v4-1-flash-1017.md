@@ -14,7 +14,7 @@ license: "CC-BY-4.0"
 The module defines Gram matrices and orthogonal sums for bilinear and sesquilinear forms, and states (as propositions, without proofs in this file) a family of identities about them: the change-of-basis formula and its determinant form, the orthogonal-sum and tensor-product formulas for Gram matrices, integer index formulas for submodules and dual lattices, and the covolume formula for the integer lattice spanned by a real basis. The organizing principle is that forming a Gram matrix is natural under change of basis, direct sums, tensor products, and passage to dual lattices.
 
 <!-- lean: Formalism.E.sgram -->
-**Definition 1 (Sesquilinear Gram matrix).** Let $K$ be a commutative semiring with involution $x\mapsto x^\star$, let $M$ be a $K$-module, and let $\Phi:M\times M\to K$ be a form that is star-linear in its first argument and linear in its second. For any family $u:I\to M$, the associated sesquilinear Gram matrix is
+**Definition 1 (Sesquilinear Gram matrix).** Let $K$ be a commutative semiring with involution $x\mapsto x^\star$, let $M$ be a $K$-module, and let $\Phi:M\times M\to K$ be a form that is star-linear in its first argument and linear in its second. For any family $u:I\to M$, its sesquilinear Gram matrix with respect to $\Phi$ is
 
 $$
 S_{\Phi}(u)_{ij}=\Phi(u_i,u_j),
@@ -22,7 +22,7 @@ S_{\Phi}(u)_{ij}=\Phi(u_i,u_j),
 $$
 
 <!-- lean: Formalism.E.bgram -->
-**Definition 2 (Bilinear Gram matrix).** Let $K$ be a commutative semiring, let $M$ be a $K$-module, and let $\Phi:M\times M\to K$ be a bilinear form. For any family $u:I\to M$, the associated bilinear Gram matrix is
+**Definition 2 (Bilinear Gram matrix).** Let $K$ be a commutative semiring, let $M$ be a $K$-module, and let $\Phi:M\times M\to K$ be a bilinear form. For any family $u:I\to M$, its bilinear Gram matrix with respect to $\Phi$ is
 
 $$
 T_{\Phi}(u)_{ij}=\Phi(u_i,u_j),

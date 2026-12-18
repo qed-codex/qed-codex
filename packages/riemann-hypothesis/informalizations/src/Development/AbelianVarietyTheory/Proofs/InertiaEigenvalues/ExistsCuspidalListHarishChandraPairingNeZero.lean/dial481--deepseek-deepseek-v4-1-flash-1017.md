@@ -147,15 +147,19 @@ $$
 \Delta(M)=\sum_{\pi\in M} d_\pi.
 $$
 
-Let $\alpha:\mathbf G_r\to\mathbb C$ and $\beta:\mathbf G_s\to\mathbb C$. The Harish-Chandra product of $\alpha$ and $\beta$ is a function
+For $0\le r\le n$, let $P_{r,n}=\{x\in\mathbf G_n : x_{i,j}=0\text{ for }j<r\le i<n\}$ be the standard block upper-triangular parabolic subgroup of $\mathbf G_n$, and for $x\in\mathbf G_n$ write $\operatorname{tl}_r(x)\in\mathbf G_r$ and $\operatorname{br}_{r,s}(x)\in\mathbf G_s$ for the invertible parts of the top-left $r\times r$ block and the $s\times s$ block starting at index $(r,r)$ (extended by zero outside $n$ and defaulting to the identity if non-invertible). Let $\alpha:\mathbf G_r\to\mathbb C$ and $\beta:\mathbf G_s\to\mathbb C$. The Harish-Chandra product of $\alpha$ and $\beta$ is the function
 
 $$
 \mathcal J_{r,s}(\alpha,\beta;n):\mathbf G_n\to\mathbb C,
+\qquad
+\mathcal J_{r,s}(\alpha,\beta;n)(x)
+=
+\frac{1}{|P_{r,n}|}\sum_{\substack{y\in\mathbf G_n\\ y^{-1}xy\in P_{r,n}}}
+\alpha\bigl(\operatorname{tl}_r(y^{-1}xy)\bigr)\,
+\beta\bigl(\operatorname{br}_{r,s}(y^{-1}xy)\bigr).
 $$
 
-obtained by applying the Harish-Chandra induction operator to the kernel $(u,v)\mapsto \alpha(u)\beta(v)$ on $\mathbf G_r\times\mathbf G_s$.
-
-For a list $M$ of packets, define the associated list product $\mathcal L(M;n)$ recursively by:
+For a list $M$ of packets, define the iterated Harish-Chandra list product $\mathcal L(M;n)$ recursively by:
 - for the empty list, $\mathcal L(\varnothing;n)$ is the constant function $1$ on $\mathbf G_n$;
 - if $\pi=(d_\pi,\varphi_\pi)$ and $M'$ is a list, then
 

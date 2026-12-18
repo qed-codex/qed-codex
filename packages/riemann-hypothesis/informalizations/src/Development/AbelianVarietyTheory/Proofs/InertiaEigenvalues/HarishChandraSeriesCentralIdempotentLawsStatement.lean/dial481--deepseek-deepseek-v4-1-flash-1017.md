@@ -11,25 +11,50 @@ license: "CC-BY-4.0"
 
 # Mathematical Exposition
 
-The main result is the Harish-Chandra series central idempotent laws. For a prime $g\ge 5$, a label datum $L$, and under the Green hypothesis, the Harish-Chandra series elements attached to polynomials over $\mathbb F_g$ are central idempotents in the complex group algebra of $\mathrm{GL}_n(\mathbb F_g)$; distinct polynomial labels give orthogonal idempotents, the only possible nonzero labels are monic polynomials of degree $n$ with nonzero constant term, and the sum over that finite set of labels is the identity.
+The main result is the Harish-Chandra series central idempotent laws. For a prime $g\ge 5$, a label datum $L$, and under the Green hypothesis, the Harish-Chandra series elements $E_L^{(n)}(f)$ indexed by polynomials $f\in\mathbb F_g[X]$ are central idempotents in the complex group algebra $\mathbb C[\mathrm{GL}_n(\mathbb F_g)]$; distinct polynomial labels give orthogonal idempotents, the only possible nonzero labels are monic polynomials of degree $n$ with nonzero constant term, and the sum over that finite set of labels is the identity.
 
-For a prime $g$, a label datum for $g$ consists of a multiplicative homomorphism from the algebraic closure $\overline{\mathbb F}_g$ of $\mathbb F_g$ to $\mathbb C$, injective on nonzero elements, together with a sequence $(u_r)_{r\ge1}$ in $\overline{\mathbb F}_g$ such that $u_r$ has multiplicative order $g^r-1$ and
+For a prime $\ell$ and $n\ge 0$, put $G_{\ell,n}=\mathrm{GL}_n(\mathbb F_\ell)$. A label datum $M=(\iota,(u_r)_{r\ge 1})$ for $\ell$ consists of a multiplicative homomorphism $\iota:\overline{\mathbb F}_\ell\to\mathbb C$ (from the algebraic closure $\overline{\mathbb F}_\ell$ of $\mathbb F_\ell$) that is injective on nonzero elements, together with a sequence $(u_r)_{r\ge1}$ in $\overline{\mathbb F}_\ell$ such that $u_r$ has multiplicative order $\ell^r-1$ and
 
 $$
-u_{rs}^{(g^{rs}-1)/(g^r-1)}=u_r
+u_{rs}^{(\ell^{rs}-1)/(\ell^r-1)}=u_r
 $$
 
-for all positive integers $r,s$.
+for all positive integers $r,s$. Given $M$ and $d\ge 1$, define $\theta_{M,d}:\overline{\mathbb F}_\ell\times\overline{\mathbb F}_\ell\to\mathbb C$ by $\theta_{M,d}(x,z)=\iota(x)^k$ if $z=u_d^k$ for some $k\in\mathbb N$ (choosing a witness $k$, noting that $\iota(x)^{\ell^d-1}=1$ for $x\in\mathbb F_{\ell^d}^\times$), and $\theta_{M,d}(x,z)=0$ otherwise.
 
-A polynomial $P\in\mathbb F_\ell[X]$ is prime-labelled of degree $d$ if it is monic, irreducible, of degree $d$, with nonzero constant term. A complex-valued function $\chi$ on $\mathrm{GL}_d(\mathbb F_\ell)$ is cuspidal if $d>0$, $\chi$ is an irreducible character, and its proper two-block Harish-Chandra restrictions vanish at the identity pair; it is a cuspidal character for $(M,P)$ if in addition $P$ is prime-labelled of degree $d$ and $\chi$ satisfies Green's character formula determined by $M$ and $P$ on elements with irreducible characteristic polynomial.
+For $a,b,n\ge 0$, let $P_{a,n}\subset G_{\ell,n}$ be the subgroup of matrices $x$ whose entries $x_{ij}$ vanish whenever $j<a\le i$, and write $\mathrm{tl}_a(x)$ and $\mathrm{br}_{a,b}(x)$ for the $a\times a$ top-left and $b\times b$ bottom-right blocks of $x$ (extended by zero outside the matrix bounds). The two-block Harish-Chandra restriction of $\chi:G_{\ell,n}\to\mathbb C$ is
 
-The Green hypothesis is the following. For every prime $\ell$, every label datum $M$ for $\ell$, and every positive integer $d$, there is a map $\tau$ from $\mathbb F_\ell[X]$ to complex-valued functions on $\mathrm{GL}_d(\mathbb F_\ell)$ such that $\tau$ carries prime-labelled polynomials of degree $d$ injectively onto the cuspidal characters of $\mathrm{GL}_d(\mathbb F_\ell)$, with each $\tau(P)$ a cuspidal character for $(M,P)$ whose value at the identity is
+$$
+\operatorname{res}_{a,b}\chi(h_1,h_2)=\ell^{-ab}\sum_{\substack{x\in P_{a,n}\\ \mathrm{tl}_a(x)=h_1,\ \mathrm{br}_{a,b}(x)=h_2}}\chi(x)
+\qquad (h_1\in G_{\ell,a},\ h_2\in G_{\ell,b}),
+$$
+
+and for $\alpha:G_{\ell,a}\to\mathbb C$ and $\beta:G_{\ell,b}\to\mathbb C$, the two-block Harish-Chandra product $\operatorname{hc}_{a,b}(\alpha,\beta):G_{\ell,n}\to\mathbb C$ is
+
+$$
+\operatorname{hc}_{a,b}(\alpha,\beta)(x)=|P_{a,n}|^{-1}\sum_{\substack{y\in G_{\ell,n}\\ y^{-1}xy\in P_{a,n}}}\alpha(\widetilde{\mathrm{tl}}_a(y^{-1}xy))\,\beta(\widetilde{\mathrm{br}}_{a,b}(y^{-1}xy)),
+$$
+
+where $\widetilde{M}\in G_{\ell,m}$ equals $M$ if $M$ is invertible and $1$ otherwise. For a finite list $Q=((d_1,\xi_1),\dots,(d_k,\xi_k))$ of pairs $(d_i,\xi_i)$ with $\xi_i:G_{\ell,d_i}\to\mathbb C$, the iterated Harish-Chandra product $\operatorname{hcL}(Q,n):G_{\ell,n}\to\mathbb C$ is defined recursively by $\operatorname{hcL}([],n)(x)=1$ and $\operatorname{hcL}((d_1,\xi_1)::Q',n)=\operatorname{hc}_{d_1,\sum_{i\ge 2}d_i}(\xi_1,\operatorname{hcL}(Q',\sum_{i\ge 2}d_i))$.
+
+A polynomial $P\in\mathbb F_\ell[X]$ is prime-labelled of degree $d$ if it is monic, irreducible, of degree $d$, with nonzero constant term. A function $\chi:G_{\ell,d}\to\mathbb C$ is an irreducible character if it is the character of a simple finite-dimensional complex representation of $G_{\ell,d}$, and is cuspidal if $d>0$, $\chi$ is an irreducible character, and $\operatorname{res}_{a,d-a}\chi(1,1)=0$ for all $0<a<d$. It is a cuspidal character for $(M,P)$ if $P$ is prime-labelled of degree $d$, $\chi$ is cuspidal, and for every root $x\in\overline{\mathbb F}_\ell$ of $P$, every $y\in G_{\ell,d}$ whose characteristic polynomial is irreducible over $\mathbb F_\ell$, and every root $z\in\overline{\mathbb F}_\ell$ of that characteristic polynomial,
+
+$$
+\chi(y)=(-1)^{d-1}\sum_{i=0}^{d-1}\theta_{M,d}(x,z^{\ell^i}).
+$$
+
+The Green hypothesis is the following. For every prime $\ell$, every label datum $M$ for $\ell$, and every positive integer $d$, there is a map $\tau$ from $\mathbb F_\ell[X]$ to complex-valued functions on $G_{\ell,d}$ such that $\tau$ carries prime-labelled polynomials of degree $d$ injectively onto the cuspidal characters of $G_{\ell,d}$, with each $\tau(P)$ a cuspidal character for $(M,P)$ whose value at the identity is
 
 $$
 \prod_{i=1}^{d-1}(\ell^i-1).
 $$
 
-Put $G_{g,n}=\mathrm{GL}_n(\mathbb F_g)$. A polynomial $f\in\mathbb F_g[X]$ is a label for a function $\chi:G_{g,n}\to\mathbb C$ (with respect to $L$) if $f$ is the product of prime-labelled polynomials $P_i$ paired with cuspidal characters $\xi_i$ for $(L,P_i)$ of total degree $n$ whose iterated Harish-Chandra product has nonzero inner product with $\chi$. For each irreducible character $\chi$ of $G_{g,n}$, let $z_\chi$ be its associated central idempotent in $\mathbb C[G_{g,n}]$. Define
+For $\alpha,\beta:G_{g,n}\to\mathbb C$, define the pairing $\langle\alpha,\beta\rangle=|G_{g,n}|^{-1}\sum_{x\in G_{g,n}}\alpha(x)\beta(x^{-1})$. A polynomial $f\in\mathbb F_g[X]$ is a label for $\chi:G_{g,n}\to\mathbb C$ (with respect to $L$) if there exists a finite list of pairs $(P_i,(d_i,\xi_i))$ such that each $\xi_i$ is a cuspidal character for $(L,P_i)$, $\sum_i d_i=n$, $f=\prod_i P_i$, and $\langle\chi,\operatorname{hcL}(((d_i,\xi_i)),n)\rangle\ne 0$. For each $\chi:G_{g,n}\to\mathbb C$, define the element $z_\chi\in\mathbb C[G_{g,n}]$ by
+
+$$
+z_\chi=\frac{\chi(1)}{|G_{g,n}|}\sum_{x\in G_{g,n}}\chi(x^{-1})[x],
+$$
+
+where $[x]$ denotes the basis element of $\mathbb C[G_{g,n}]$ corresponding to $x$. Define
 
 $$
 E_L^{(n)}(f)

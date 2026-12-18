@@ -19,7 +19,7 @@ $$
 
 with distinct primes $q_i\equiv 3 \pmod 4$. The central device is the sign vector $s_\alpha(\sigma)\in(\mathbb Z^\times)^k$, which records which chosen square roots an automorphism $\sigma$ fixes. The module states Galois and Kummer descriptions, Frobenius formulas, an existence assertion, and host specializations concerning complex conjugation, quadratic subfields, ramification, inertia, decomposition groups, roots of unity, and CM types of complex embeddings. It only defines these predicates and propositions; no proofs are given in this module.
 
-Notation. Let $I_k=\{0,\ldots,k-1\}$, and let $\mathbb Z^\times=\{\pm1\}$, with coordinatewise multiplication in $(\mathbb Z^\times)^k$. For an odd positive integer $m$, write $(n/m)$ for the Jacobi symbol. For $i\in I_3$, let $e_i\in(\mathbb Z^\times)^3$ be the vector with $-1$ in coordinate $i$ and $+1$ elsewhere; let $\mathrm{cc}=(-1,-1,-1)$ and $\mathbf 1=(1,1,1)$. For $g\in(\mathbb Z^\times)^3$ and $T\subseteq I_3$, put $\eta_T(g)=\prod_{i\in T}g_i$. For a number field $E$, $\mathcal O_E$ denotes its ring of integers, $\operatorname{Gal}(E/\mathbb Q)$ its automorphism group over $\mathbb Q$, and $E^+$ its maximal real subfield when $E$ is CM. A prime ideal $P\subset\mathcal O_E$ lies over a prime $p$ if $P\cap\mathbb Z=(p)$. The decomposition group is $\operatorname{Dec}_P=\{\sigma:\sigma(P)=P\}$, and the inertia group is $\operatorname{Iner}_P=\{\sigma:\sigma(x)-x\in P\text{ for all }x\in\mathcal O_E\}$. An arithmetic Frobenius at $P$ over $\mathbb Z$ is an automorphism inducing the arithmetic Frobenius on the residue field $\mathcal O_E/P$ over its prime field. The complex conjugate of an embedding $\psi:K\to\mathbb C$ is $\bar\psi(x)=\overline{\psi(x)}$.
+Notation. Let $I_k=\{0,\ldots,k-1\}$, and let $\mathbb Z^\times=\{\pm1\}$, with coordinatewise multiplication in $(\mathbb Z^\times)^k$. For an odd positive integer $m$, write $(n/m)$ for the Jacobi symbol. For $i\in I_3$, let $e_i\in(\mathbb Z^\times)^3$ be the vector with $-1$ in coordinate $i$ and $+1$ elsewhere; let $\mathrm{cc}=(-1,-1,-1)$ and $\mathbf 1=(1,1,1)$. For $g\in(\mathbb Z^\times)^3$ and $T\subseteq I_3$, put $\eta_T(g)=\prod_{i\in T}g_i$. For a number field $E$, $\mathcal O_E$ denotes its ring of integers, $\operatorname{Gal}(E/\mathbb Q)$ its automorphism group over $\mathbb Q$, and $E^+$ its maximal real subfield when $E$ is CM. A prime ideal $P\subset\mathcal O_E$ lies over a prime $p$ if $P\cap\mathbb Z=(p)$. The decomposition group is $\operatorname{Dec}_P=\{\sigma:\sigma(P)=P\}$, and the inertia group is $\operatorname{Iner}_P=\{\sigma:\sigma(x)-x\in P\text{ for all }x\in\mathcal O_E\}$. An arithmetic Frobenius at $P$ over $\mathbb Z$ is an automorphism $\sigma\in\operatorname{Gal}(E/\mathbb Q)$ such that $\sigma(x)-x^{|\mathbb Z/(P\cap\mathbb Z)|}\in P$ for all $x\in\mathcal O_E$. The complex conjugate of an embedding $\psi:K\to\mathbb C$ is $\bar\psi(x)=\overline{\psi(x)}$.
 
 <!-- lean: Formalism.Q3.IsMQ -->
 **Definition 1 (Multiquadratic presentation).** Let $E$ be a field with a $\mathbb Q$-algebra structure, let $a=(a_i)_{i\in I_k}$ be an integer tuple, and let $\alpha_i\in E$. We say that $a,\alpha$ give a multiquadratic presentation of $E$ if
@@ -251,7 +251,7 @@ $$
 This is the reverse inclusion to the preceding definition; together they say that the image of $\operatorname{Dec}_P$ under the sign map is exactly $D_i(q)$.
 
 <!-- lean: Formalism.Q3.HostUnramOutside -->
-**Definition 17 (Unramified outside the $q_i$).** The proposition HostUnramOutside asserts: for every $q$ satisfying $\operatorname{Hyp3}(q)$, every number field $E$ with host presentation $\alpha$, every prime $p$ distinct from all $q_i$, and every prime ideal $P\subset\mathcal O_E$ over $p$, the ramification index satisfies
+**Definition 17 (Unramified outside the $q_i$).** The proposition HostUnramOutside asserts: for every $q$ satisfying $\operatorname{Hyp3}(q)$, every number field $E$ with host presentation $\alpha$, every prime $p$ distinct from all $q_i$, and every prime ideal $P\subset\mathcal O_E$ over $p$, the ramification index $e(P/p)$ of $P$ over $p\mathbb Z$ satisfies
 
 $$
 e(P/p)=1.
@@ -275,7 +275,7 @@ $$
 $$
 
 from $\operatorname{Gal}(E/\mathbb Q)$ to the set of complex embeddings of $E$ is bijective.
-2. For all $\sigma,\tau\in\operatorname{Gal}(E/\mathbb Q)$ with $s_\alpha(\tau)=\mathrm{cc}$, the embedding attached to the composite $\tau\circ\sigma$, first applying $\sigma$ and then $\tau$, is the complex conjugate of the embedding attached to $\sigma$:
+2. For all $\sigma,\tau\in\operatorname{Gal}(E/\mathbb Q)$ with $s_\alpha(\tau)=\mathrm{cc}$, the embedding $\phi_0\circ\tau\circ\sigma$ (first applying $\sigma$ and then $\tau$) is the complex conjugate of $\phi_0\circ\sigma$:
 
 $$
 \phi_0\circ\tau\circ\sigma=\overline{\phi_0\circ\sigma}.

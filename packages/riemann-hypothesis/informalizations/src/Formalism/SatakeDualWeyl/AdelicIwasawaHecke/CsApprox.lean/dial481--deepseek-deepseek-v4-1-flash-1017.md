@@ -19,7 +19,7 @@ Let \(F\) be a number field with ring of integers \(O_F\). For a height-one prim
 \[
 \nu_v(\iota_v(r))=\operatorname{ord}_v(r).
 \]
-Indeed, the embedding \(O_F\to F_v\) factors through \(F\), and the valuation on the completion restricts to the normalized integer valuation attached to \(v\) on the ring of integers.
+Indeed, the embedding \(O_F\to F_v\) factors through \(F\), and the valuation on the completion restricts to the integer valuation \(\operatorname{ord}_v\) on the ring of integers.
 
 **Lemma (local approximation).** Let \(v\) be a height-one prime, let \(d\in O_F\) be nonzero, and let \(x\in O_v\). Then there exists \(s\in O_F\) such that
 \[

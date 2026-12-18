@@ -86,7 +86,7 @@ shows that the coefficient of $x^{k+1}$ in the displayed sum is exactly $m(m-1)_
 
 ## 2. The subring $A_{\mathrm{cris}}^0$
 
-Let $A_{\inf}=A_{\inf}(p,R)$, and let $\theta:A_{\inf}\to R$ be the fixed map to $R$. Let $A_{\inf}[p^{-1}]$ be the localization in which $p$ is inverted. The ring $A_{\mathrm{cris}}^0$ is the subalgebra of $A_{\inf}[p^{-1}]$ generated over $A_{\inf}$ by the divided powers $\Gamma_n(x)$ attached to elements $x\in A_{\inf}$ with $\theta(x)=0$. Although $p$ is a unit in the ambient localization $A_{\inf}[p^{-1}]$, it need not be a unit in $A_{\mathrm{cris}}^0$.
+Let $A_{\inf}=A_{\inf}(p,R)$, and let $\theta:A_{\inf}\to R$ be the fixed map to $R$. Let $A_{\inf}[p^{-1}]$ be the localization in which $p$ is inverted. The ring $A_{\mathrm{cris}}^0$ is the subalgebra of $A_{\inf}[p^{-1}]$ generated over $A_{\inf}$ by the divided powers $\Gamma_n(x)=x^n/n!$ for $n\ge 0$ and $x\in A_{\inf}$ with $\theta(x)=0$. Although $p$ is a unit in the ambient localization $A_{\inf}[p^{-1}]$, it need not be a unit in $A_{\mathrm{cris}}^0$.
 
 <!-- lean: Reformulated.AutPerF.AcrisZero.coe_gamma -->
 **Lemma 4 (Underlying value of a divided power).** For $n\ge 0$, $x\in A_{\inf}$, and $\theta(x)=0$, the image of $\Gamma_n(x)\in A_{\mathrm{cris}}^0$ in $A_{\inf}[p^{-1}]$ is the divided power of the image of $x$. This is the defining identification of $\Gamma_n(x)$.
@@ -233,6 +233,8 @@ f(x)-g(x)=p^n(f(y)-g(y)),
 $$
 
 so $f(x)-g(x)\in p^n S$ for every $n$. Since $S$ is $p$-adically Hausdorff, this forces $f(x)-g(x)=0$. $\square$
+
+For $u\in A_{\inf}$ with $\theta(u)=1$, let $\log u\in A_{\mathrm{cris}}$ be its crystalline logarithm, characterized modulo $p^n$ by $\operatorname{ev}_n(\log u)=\sum_{k=0}^{p^n-1}(-1)^k k!\,\Gamma_{k+1}(u-1)\pmod{p^n}$.
 
 <!-- lean: Reformulated.AutPerF.Acris.exists_quot -->
 **Theorem 19 (Truncated logarithm quotient).** Let $u\in A_{\inf}$ satisfy $\theta(u)=1$, and let $n\ge 0$. Define

@@ -35,7 +35,7 @@ where $A$ is $a\times a$ and $D$ is $b\times b$. Let $\tau_a(M)$ denote the top-
 
 For $M\in \operatorname{Mat}_n(k)$, let $\Gamma_n(M)\in G_n$ be the unit corresponding to $M$ if $M$ is invertible, and let $\Gamma_n(M)=1$ otherwise. For a group element $x$, we always apply $\Gamma$ to the underlying matrix of $x$ or to one of its blocks.
 
-The central result is a Frobenius reciprocity formula for a Hecke operator attached to the parabolic subgroup of block upper triangular matrices. It states that, for every class function $\chi$ on $G_{a+b}$ and every complex-valued function $\Phi$ on $G_a\times G_b$,
+The central result is a Frobenius reciprocity formula for the parabolic Hecke operator $\mathcal H_{a,b}$ defined below from the block upper-triangular parabolic subgroup. It states that, for every class function $\chi$ on $G_{a+b}$ and every complex-valued function $\Phi$ on $G_a\times G_b$,
 
 $$
 \langle \chi,\mathcal H_{a,b}(\Phi)\rangle

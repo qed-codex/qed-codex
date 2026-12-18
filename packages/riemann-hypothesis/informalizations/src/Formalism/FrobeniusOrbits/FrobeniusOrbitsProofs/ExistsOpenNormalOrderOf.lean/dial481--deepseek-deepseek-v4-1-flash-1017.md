@@ -31,7 +31,7 @@ Let $y=xN$ be the image of $x$ in $G/N$. Since the quotient map sends $x$ to $y$
 
 *Proof.* Fix a prime $g$, such a group $H$, and a finite-order element $z\in H$. By Theorem 1, there is an open normal subgroup $K\trianglelefteq H$ such that the image $zK$ in $H/K$ has the same order as $z$. By the index hypothesis applied to $K$, there is $u$ with $[H:K]=g^{u}$. Since $K$ is normal, the quotient $H/K$ has cardinality $[H:K]=g^{u}$. The order of $zK$ divides the cardinality of the finite quotient $H/K$, hence $\operatorname{ord}(zK)\mid g^{u}$. Thus $\operatorname{ord}(z)\mid g^{u}$. Because $g$ is prime, every divisor of a power of $g$ is itself a power of $g$. Therefore $\operatorname{ord}(z)=g^{v}$ for some $v$. $\square$
 
-We now turn to the arithmetic layer setting. For natural numbers $q,d$, the odd-prime condition means that $q$ and $d$ are distinct odd primes. For a number field $L$ and elements $\zeta,a,b\in L$, the layer condition for $(e+2,q,d)$ means that $\zeta$ is a primitive $2^{e+2}$-th root of unity, $a^2=-q$, $b^2=-d$, and $L=\mathbb Q(\zeta,a,b)$. The associated host field is $E=\mathbb Q(a,b,\zeta+\zeta^{-1})\subseteq L$. The odd-prime and layer conditions, together with the imported degree computation, give
+We now turn to the arithmetic layer setting. For natural numbers $q,d$, the odd-prime condition means that $q$ and $d$ are distinct odd primes. For a number field $L$ and elements $\zeta,a,b\in L$, the layer condition for $(e+2,q,d)$ means that $\zeta$ is a primitive $2^{e+2}$-th root of unity, $a^2=-q$, $b^2=-d$, and $L=\mathbb Q(\zeta,a,b)$. The host field is $E=\mathbb Q(a,b,\zeta+\zeta^{-1})\subseteq L$. The odd-prime and layer conditions, together with the imported degree computation, give
 
 $$
 [E:\mathbb Q]=2^{e+2}.
@@ -46,7 +46,7 @@ $$
 2^{e+2}k<g-1.
 $$
 
-Let $\Gamma\le \mathrm{GL}_{k}(E)$ be a subgroup of the general linear group over the associated field $E$. If every element of $\Gamma$ has order a power of $g$, then $\Gamma$ is the trivial subgroup.
+Let $\Gamma\le \mathrm{GL}_{k}(E)$ be a subgroup of the general linear group over the host field $E$. If every element of $\Gamma$ has order a power of $g$, then $\Gamma$ is the trivial subgroup.
 
 *Proof.* We first record the following auxiliary fact.
 

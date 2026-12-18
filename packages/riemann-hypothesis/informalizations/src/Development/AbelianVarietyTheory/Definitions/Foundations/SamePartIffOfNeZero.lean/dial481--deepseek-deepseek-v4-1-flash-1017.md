@@ -252,7 +252,7 @@ $$
 \chi=(\chi_{i,j})_{i\in I,\ j\in\operatorname{Fin} m}
 $$
 
-be a family of units in $\mathbb F_p^\times$, and let $F=(F_i)_{i\in I}$ be a family of polynomials. The good condition for $F$ with characters $\chi$ is defined by requiring the standard goodness condition both for $\chi$ and for the reciprocal character family $\chi^{-1}$.
+be a family of units in $\mathbb F_p^\times$, and let $F=(F_i)_{i\in I}$ be a family of polynomials. The base goodness condition for $F$ with respect to $N$ and $\chi$ requires that: (i) each $F_i$ is monic of degree $N$ with $F_i(0)\ne0$ and squarefree; (ii) $\operatorname{RootsApart}(N,F_i)$ holds for every $i\in I$; (iii) $\operatorname{RootsAvoid}(\chi_{i,j},F_i)$ holds for every $i\in I$ and $j\in\operatorname{Fin} m$; (iv) for every $a\ge1$ with $2a\le N$, some $F_i$ has no divisor of degree $a$; and (v) some $F_i$ satisfies $\operatorname{HasPrimeFactor}(N,F_i)$. The good condition for $F$ with characters $\chi$ requires this base goodness condition both for $\chi$ and for the reciprocal character family $\chi^{-1}$.
 
 <!-- lean: GlobalTheory.BadShare.good_iff -->
 **Theorem 6.1** (explicit form of goodness). The family $F$ is good for $N$ and $\chi$ if and only if all of the following hold:

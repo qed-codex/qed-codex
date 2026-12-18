@@ -15,7 +15,7 @@ Over a commutative ring, matrix multiplication controls three related actions: t
 
 Throughout, let $O$ be a commutative ring and let $I$ be a finite index set with decidable equality. Let $O[X_i : i\in I]$ be the polynomial ring in variables indexed by $I$. For an $I\times I$ matrix $M$ over $O$, define the $O$-algebra endomorphism $L_M$ of $O[X_i : i\in I]$ by
 $$L_M(X_i)=\sum_{j\in I} M_{i j}X_j .$$
-This is the linear substitution associated with $M$. Let $\mathrm{Id}_I$ denote the identity matrix, and let $G$ be the group of invertible $I\times I$ matrices over $O$. In all compositions below, $(F\circ H)(x)=F(H(x))$, so the right-hand map is applied first.
+This is the linear substitution determined by $M$. Let $\mathrm{Id}_I$ denote the identity matrix, and let $G$ be the group of invertible $I\times I$ matrices over $O$. In all compositions below, $(F\circ H)(x)=F(H(x))$, so the right-hand map is applied first.
 
 **Lemma 1 (Composition of linear substitutions).** For all $I\times I$ matrices $M,N$ over $O$,
 $$L_M\circ L_N=L_{N M}.$$
@@ -30,7 +30,7 @@ $$(L_M\circ L_N)(X_i)
 $$
 The finiteness of $I$ is used to interchange the finite sums, and commutativity of $O$ ensures that the coefficients behave as required in the polynomial algebra. $\square$
 
-**Lemma 2 (Identity substitution).** The substitution associated with the identity matrix is the identity:
+**Lemma 2 (Identity substitution).** The linear substitution $L_{\mathrm{Id}_I}$ for the identity matrix is the identity:
 $$L_{\mathrm{Id}_I}=\mathrm{id}.$$
 
 *Proof.* On a generator $X_i$,

@@ -196,7 +196,7 @@ $$
 \sum_{r,s=1}^{D}\overline{u_r}\,\Gamma_{rs}\,v_s.
 $$
 
-Thus $G_{\Gamma}$ is the Gram determinant of the chosen vectors with respect to the sesquilinear form attached to $\Gamma$.
+Thus $G_{\Gamma}$ is the Gram determinant of the chosen vectors with respect to the sesquilinear form $\langle\cdot,\cdot\rangle_{\Gamma}$.
 
 <!-- lean: UpperTheory.Reformulated.B.SelectionLemmas.quotGram -->
 **Definition 21 (Quotient Gram matrix).** Let $P$ be a $D\times n$ matrix over $K$ and let $H$ be an $n\times n$ matrix over $K$. Define

@@ -23,7 +23,7 @@ to identify the original character with the induced character.
 
 ## Definitions
 
-Let $L$ be a field and $H$ a group. A function $\theta:H\to L$ is an $L$-character if there exist a natural number $n$ and a finite-dimensional representation of $H$ on $L^n$ whose character is $\theta$.
+Let $L$ be a field and $H$ a group. For a finite-dimensional representation $\rho$ of $H$ on an $L$-vector space $V$, its character is $\chi_\rho(g)=\operatorname{tr}(\rho(g))$ ($g\in H$). A function $\theta:H\to L$ is an $L$-character if there exist a natural number $n$ and a finite-dimensional representation $\sigma$ of $H$ on $L^n$ whose character $\chi_\sigma$ is $\theta$.
 
 Let $H\le G$ be a finite subgroup and let $\alpha:H\to L$. Let $\tilde\alpha:G\to L$ be the extension of $\alpha$ by zero outside $H$. The induced character is
 

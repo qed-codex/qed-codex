@@ -62,7 +62,7 @@ For an intermediate field \(\mathcal K\subseteq\Omega\), let
 \[
 \operatorname{Gal}(\Omega/\mathcal K)
 \]
-be the subgroup of \(\operatorname{Aut}(\Omega/\mathbb Q)\) consisting of automorphisms fixing \(\mathcal K\) pointwise. This is the fixing subgroup associated to \(\mathcal K\).
+be the subgroup of \(\operatorname{Aut}(\Omega/\mathbb Q)\) consisting of automorphisms fixing \(\mathcal K\) pointwise. This is the fixing subgroup of \(\mathcal K\).
 
 If \(\sigma\in\operatorname{Aut}(\Omega/\mathbb Q)\), its restriction to \(\mathcal K\) is the \(\mathbb Q\)-algebra homomorphism
 \[
@@ -86,7 +86,7 @@ and let \(h_e\) denote the quotient map from units modulo \(2^{e+2}\) to \(H_e\)
 \[
 G_e=(\mathbb Z^\times)^2\times H_e.
 \]
-The first two factors are the sign characters attached to the two quadratic fields \(\mathbb Q(\sqrt{-q})\) and \(\mathbb Q(\sqrt{-d})\); the third factor records the action on the real \(2\)-power cyclotomic part, modulo the sign ambiguity coming from \(\zeta\mapsto\zeta^{-1}\).
+The first two factors record the sign characters for the two quadratic fields \(\mathbb Q(\sqrt{-q})\) and \(\mathbb Q(\sqrt{-d})\); the third factor records the action on the real \(2\)-power cyclotomic part, modulo the sign ambiguity coming from \(\zeta\mapsto\zeta^{-1}\).
 
 For a \(\mathbb Q\)-algebra homomorphism
 \[

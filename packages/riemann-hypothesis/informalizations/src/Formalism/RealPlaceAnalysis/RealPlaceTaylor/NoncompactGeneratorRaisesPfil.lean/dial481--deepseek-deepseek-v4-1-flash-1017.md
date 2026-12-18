@@ -106,7 +106,7 @@ For (6), the filtration is directed by monotonicity. The submodule \(\bigcup_j P
 
 ## 3. The Casimir operator on the cyclic submodule
 
-The Casimir operator associated with the family \(L\) is defined by
+The Casimir operator of the family \(L\) is defined by
 \[
 \operatorname{Cas}(L)=\sum_{a,b\in I} L_{ab}L_{ba}.
 \]

@@ -95,7 +95,7 @@ L\bigl(\sigma(hn)v\bigr)
 $$
 
 <!-- lean: Formalism.QuantumDeterminants.pairing -->
-**Definition (Pairing).** For a complex-linear map $L:V\to W$, the associated functional $\ell_L\in (V\otimes W^*)^*$ is defined on elementary tensors by
+**Definition (Pairing).** For a complex-linear map $L:V\to W$, the functional $\ell_L\in (V\otimes W^*)^*$ is defined on elementary tensors by
 
 $$
 \ell_L(v\otimes w)=w(Lv),

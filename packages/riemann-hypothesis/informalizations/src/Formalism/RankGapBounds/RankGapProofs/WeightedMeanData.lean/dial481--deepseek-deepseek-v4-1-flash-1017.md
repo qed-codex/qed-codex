@@ -13,7 +13,7 @@ license: "CC-BY-4.0"
 
 ## Overview
 
-The module develops finite weighted and unweighted averaging inequalities, proves a logarithmic comparison estimate, defines a collection of auxiliary quantities attached to a Hida-type data structure, and culminates in an algebraic identity relating a divergence-type sum to a main term and explicit counting/error constants. The central result is the key identity for the data object \(D\): under positivity of \(v_D\), \(f\), and the logarithmic weights \(\omega_D(u_0,j,\rho)\), the quantity
+The module develops finite weighted and unweighted averaging inequalities, proves a logarithmic comparison estimate, defines a collection of auxiliary quantities for a Hida-type data structure, and culminates in an algebraic identity relating a divergence-type sum to a main term and explicit counting/error constants. The central result is the key identity for the data object \(D\): under positivity of \(v_D\), \(f\), and the logarithmic weights \(\omega_D(u_0,j,\rho)\), the quantity
 \[
 S_{\mathrm{Div},D}-A_D A_2(D,C,u_0)+m A_D\ell_{g,D}
 \]
@@ -180,7 +180,18 @@ a function \(a_{T,D}:\mathcal T\to\mathbb R\), and a function
 \[
 \omega_D:\Lambda\to\mathrm{Fin}(m)\to\mathrm{Fin}(f)\to\mathbb R.
 \]
-It also has imported fields denoted here by \(d_D,T_D,\mu_D,\mu^{\max}_D,h_D,s_D,\delta_D,\eta_D,\epsilon_D\); these are the fields named `d`, `T`, `muN`, `muMaxN`, `h`, `s`, `delBar`, `etaBar`, and `eBar` in the imported source.
+It also carries functions
+\[
+d_D,\ T_D,\ \mu_D,\ \mu^{\max}_D,\ h_D : \prod_{u_0\in\Lambda} \bigl(W(u_0)\to\mathbb R\bigr)
+\]
+and real scalars \(\delta_D,\eta_D,\epsilon_D\in\mathbb R\) (corresponding to the fields `d`, `T`, `muN`, `muMaxN`, `h`, `delBar`, `etaBar`, and `eBar`), from which one defines for each \(u_0\in\Lambda\) the weighted mean
+\[
+s_D(u_0)=M_{d_D(u_0,\cdot)}\bigl(u\mapsto \mu_D(u_0,u)-h_D(u_0,u)\bigr)
+\]
+and the quantity
+\[
+\mathrm{uF}_D(u_0)=\sup_{u\in W(u_0)}\bigl(\mu^{\max}_D(u_0,u)-h_D(u_0,u)\bigr)-s_D(u_0).
+\]
 
 A constants object \(C\) supplies real numbers
 \[
@@ -347,18 +358,18 @@ This is just the distributivity of finite sums:
 A_D g.
 \]
 
-**Lemma 16 (Nonnegativity of the imported \(u_F\)-quantity).** Assume \(\mathcal H(D,C)\). For every \(u_0\in\Lambda\), the imported quantity `Data.uF` at \(u_0\) is nonnegative.
+**Lemma 16 (Nonnegativity of \(\mathrm{uF}_D\)).** Assume \(\mathcal H(D,C)\). For every \(u_0\in\Lambda\), one has \(\mathrm{uF}_D(u_0)\ge 0\).
 
-Write \(\mathrm{uF}_D(u_0)\) for `Data.uF`. Its defining formula is
+Recall that
 \[
 \mathrm{uF}_D(u_0)
 =
 \sup_{u\in W(u_0)}
 \bigl(\mu^{\max}_D(u_0,u)-h_D(u_0,u)\bigr)
 -
-s_D(u_0).
+s_D(u_0),
 \]
-The imported term \(s_D\) is the weighted mean of \(\mu_D(u_0,u)-h_D(u_0,u)\) with weights \(d_D(u_0,u)\). Under the Hida setting, \(d_D(u_0,u)>0\) and \(\mu_D(u_0,u)\le\mu^{\max}_D(u_0,u)\) for all \(u\in W(u_0)\). Hence each \(\mu_D(u_0,u)-h_D(u_0,u)\) is at most the corresponding \(\mu^{\max}_D(u_0,u)-h_D(u_0,u)\). Since \(W(u_0)\) is finite and nonempty, the supremum is a maximum, and Lemma 5 gives
+where \(s_D(u_0)\) is the weighted mean of \(\mu_D(u_0,u)-h_D(u_0,u)\) with weights \(d_D(u_0,u)\). Under the Hida setting, \(d_D(u_0,u)>0\) and \(\mu_D(u_0,u)\le\mu^{\max}_D(u_0,u)\) for all \(u\in W(u_0)\). Hence each \(\mu_D(u_0,u)-h_D(u_0,u)\) is at most the corresponding \(\mu^{\max}_D(u_0,u)-h_D(u_0,u)\). Since \(W(u_0)\) is finite and nonempty, the supremum is a maximum, and Lemma 5 gives
 \[
 s_D(u_0)
 \le

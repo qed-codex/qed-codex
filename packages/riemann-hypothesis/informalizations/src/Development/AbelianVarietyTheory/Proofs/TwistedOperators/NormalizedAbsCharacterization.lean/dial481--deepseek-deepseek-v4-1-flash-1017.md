@@ -11,7 +11,7 @@ license: "CC-BY-4.0"
 
 # Mathematical Exposition
 
-Let $k$ be a nonarchimedean local field, with valuation $v$ written multiplicatively, ring of integers $\mathcal O_k$, maximal ideal $\mathfrak m_k$, and finite residue field $\kappa$. Put $q=|\kappa|$. Let $N\colon k^\times\to\mathbb R$ be the normalized absolute value used in the development: it is the real-valued distinguished Haar character on $k^\times$, equivalently the factor by which multiplication by $x$ scales Haar measure when $\mathcal O_k$ has measure $1$. Thus, with such a normalized Haar measure $\mu$, one has $N(x)=\mu(x\mathcal O_k)/\mu(\mathcal O_k)$.
+Let $k$ be a nonarchimedean local field, with valuation $v$ written multiplicatively, ring of integers $\mathcal O_k$, maximal ideal $\mathfrak m_k$, and finite residue field $\kappa$. Put $q=|\kappa|$. Let $N\colon k^\times\to\mathbb R$ be the normalized absolute value, defined as the real-valued additive Haar module on $k^\times$: for any nonzero additive Haar measure $\mu$ on $k$, $N(x)=\mu(x\mathcal O_k)/\mu(\mathcal O_k)$ is the factor by which multiplication by $x$ scales $\mu$.
 
 The main result of the module is the characterization theorem for $N$: it is multiplicative and positive, its order relation exactly reflects the valuation order, it equals $1$ precisely on the valuation-one units, it sends any uniformizer to $q^{-1}$, it is locally constant, and $q>1$. The central idea is to compare $N$ with the valuation by using Haar measures of balls $x\mathcal O_k$, and to prove local constancy from the nonarchimedean ultrametric inequality.
 

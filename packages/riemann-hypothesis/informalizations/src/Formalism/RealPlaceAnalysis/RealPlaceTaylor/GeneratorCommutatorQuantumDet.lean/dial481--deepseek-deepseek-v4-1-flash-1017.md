@@ -11,7 +11,7 @@ license: "CC-BY-4.0"
 
 # Mathematical Exposition
 
-This module studies a quantum determinant attached to a matrix of generators satisfying a general linear commutation relation. The two main results are: under alternating hypotheses on the quantum minors, the quantum determinant is central, and the quantum cofactor/comatrix identity holds. The central idea is to compute the commutator of a generator with the determinant by expanding the determinant over permutations and applying a telescoping product-commutator identity; the alternating property then kills the correction terms. A separate combinatorial decomposition of permutations according to their last value gives the last-column expansion and hence the comatrix identity.
+This module studies a quantum determinant of a matrix of generators satisfying a general linear commutation relation. The two main results are: under alternating hypotheses on the quantum minors, the quantum determinant is central, and the quantum cofactor/comatrix identity holds. The central idea is to compute the commutator of a generator with the determinant by expanding the determinant over permutations and applying a telescoping product-commutator identity; the alternating property then kills the correction terms. A separate combinatorial decomposition of permutations according to their last value gives the last-column expansion and hence the comatrix identity.
 
 ## 1. Product replacement identities
 

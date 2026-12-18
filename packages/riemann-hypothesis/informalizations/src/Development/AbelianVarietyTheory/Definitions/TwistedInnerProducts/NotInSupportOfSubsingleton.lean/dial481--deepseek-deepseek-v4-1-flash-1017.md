@@ -31,35 +31,17 @@ $$
 \varepsilon\colon \coprod_{a\in A}B_a\;\cong\;X.
 $$
 
-The corresponding Levi subgroup is
+The corresponding standard parabolic subgroup $P_\varepsilon \subseteq G_X$ consists of block upper triangular matrices $g \in G_X$ satisfying $g_{\varepsilon(a,i),\,\varepsilon(b,j)} = 0$ whenever $b < a$. Its Levi subgroup is
 
 $$
 L_\varepsilon=\prod_{a\in A}GL_{B_a}(K),
 $$
 
-and the corresponding unipotent radical is denoted $U_\varepsilon$. The block-diagonal embedding $L_\varepsilon\hookrightarrow G_X$ is denoted $\iota_\varepsilon$.
+with Levi projection $\pi_\varepsilon\colon P_\varepsilon\to L_\varepsilon$ extracting the diagonal blocks and block-diagonal embedding $\iota_\varepsilon\colon L_\varepsilon\hookrightarrow G_X$. The unipotent radical $U_\varepsilon \subseteq P_\varepsilon$ is the kernel of $\pi_\varepsilon$, consisting of matrices in $P_\varepsilon$ whose diagonal blocks are all identity matrices.
 
-All representations below are complex representations. A representation is smooth if every vector has open stabilizer. For a representation $\Pi$ of $G_X$ on $V$, the Jacquet module
+All representations below are complex representations. For representations $\mathcal R$ on $V$ and $\mathcal S$ on $W$ of a group $G$, $\operatorname{Intertwining}(\mathcal R,\mathcal S)$ denotes the space of $\mathbb C$-linear maps $f\colon V\to W$ satisfying $f(\mathcal R(g)v)=\mathcal S(g)f(v)$ for all $g\in G$ and $v\in V$. We say $\mathcal R$ is a **subquotient** of $\mathcal S$ if there exist a subrepresentation $T$ of $\mathcal S$ and a surjective intertwining map $T\to\mathcal R$. A representation is **irreducible** if its lattice of subrepresentations is simple (in particular, $0$ and the whole space are distinct and are its only subrepresentations).
 
-$$
-\operatorname{Jac}_\varepsilon(\Pi)
-$$
-
-is the quotient of $V$ by the span of all vectors $\Pi(u)v-v$ with $u\in U_\varepsilon$. For a representation $\Sigma$ of $L_\varepsilon$, the normalized parabolic induction
-
-$$
-\operatorname{Ind}_\varepsilon(\Sigma)
-$$
-
-is the smooth part of the induced representation twisted by the square root of the modulus character of the parabolic.
-
-The determinant representation attached to a character $\chi\colon K^\times\to\mathbb C^\times$ is
-
-$$
-\Delta_{X,\chi}(g)=\chi(\det g)
-$$
-
-on $\mathbb C$. When $X=\{1,\dots,M\}$, we write $\Delta_{M,\chi}$. The modulus character of the parabolic associated to $\varepsilon\colon \coprod_{a\in A}B_a\cong X$ is the map $\delta_\varepsilon\colon L_\varepsilon\to\mathbb R_{>0}$ defined by
+A representation is **smooth** if every vector has open stabilizer; a character $\chi\colon K^\times\to\mathbb C^\times$ is **smooth** if $\ker\chi$ is open in $K^\times$. The modulus character of $P_\varepsilon$ is the homomorphism $\delta_\varepsilon\colon L_\varepsilon\to\mathbb R_{>0}$ defined by
 
 $$
 \delta_\varepsilon(g)=\prod_{a\in A}\lvert\det(g_a)\rvert_K^{\,m_a},
@@ -67,7 +49,38 @@ $$
 m_a=\sum_{b>a}\lvert B_b\rvert-\sum_{b<a}\lvert B_b\rvert.
 $$
 
-The Levi determinant character attached to $\varepsilon$ and $\chi$ is
+For a representation $\Pi$ of $G_X$ on $V$, the normalized Jacquet module
+
+$$
+\operatorname{Jac}_\varepsilon(\Pi)
+$$
+
+is the quotient space $V/U_\varepsilon V$, where $U_\varepsilon V = \operatorname{span}_{\mathbb C}\{\Pi(u)v-v : u\in U_\varepsilon,\ v\in V\}$, equipped with the $L_\varepsilon$-action
+
+$$
+g\cdot (v + U_\varepsilon V) = \delta_\varepsilon(g)^{-1/2}\bigl(\Pi(\iota_\varepsilon(g))v + U_\varepsilon V\bigr).
+$$
+
+For a representation $\Sigma$ of $L_\varepsilon$ on $W$, the normalized parabolic induction
+
+$$
+\operatorname{Ind}_\varepsilon(\Sigma)
+$$
+
+is the smooth part (under right translation $(g\cdot f)(x)=f(xg)$) of the space of functions $f\colon G_X\to W$ satisfying
+
+$$
+f(px)=\delta_\varepsilon(\pi_\varepsilon(p))^{1/2}\,\Sigma(\pi_\varepsilon(p))f(x)
+\qquad (p\in P_\varepsilon,\ x\in G_X).
+$$
+
+For a character $\chi\colon K^\times\to\mathbb C^\times$, the determinant representation $\Delta_{X,\chi}$ on $\mathbb C$ is defined by
+
+$$
+\Delta_{X,\chi}(g)=\chi(\det g).
+$$
+
+When $X=\{1,\dots,M\}$, we write $\Delta_{M,\chi}$. The Levi determinant character for $\varepsilon$ and $\chi$ is
 
 $$
 \operatorname{detLevi}_{\varepsilon,\chi}(g)
@@ -86,17 +99,17 @@ $$
 
 The support of $\Pi$ is written $\operatorname{Supp}(\Pi)$.
 
-A representation $\Pi$ of $G_X$ is cuspidal if it is smooth and for every parabolic data $\varepsilon$ with $U_\varepsilon\neq \{1\}$, the Jacquet module $\operatorname{Jac}_\varepsilon(\Pi)$ is the zero vector space. A cuspidal support of an irreducible representation $\Pi$ is data consisting of positive integers $d_a$, irreducible cuspidal representations $\Upsilon_a$ of $GL_{d_a}(K)$, and an equivalence $\varepsilon\colon\coprod_a \{1,\dots,d_a\}\cong X$ such that $\Pi$ is a subquotient of the normalized parabolic product of the $\Upsilon_a$.
+A representation $\Pi$ of $G_X$ is **cuspidal** if it is smooth and for every parabolic data $\varepsilon$ with $U_\varepsilon\neq \{1\}$, the Jacquet module $\operatorname{Jac}_\varepsilon(\Pi)$ is the zero vector space. Given representations $\Upsilon_a$ of $GL_{d_a}(K)$ and an equivalence $\varepsilon\colon\coprod_a \{1,\dots,d_a\}\cong X$, their **normalized parabolic product** is $\operatorname{Ind}_\varepsilon(\bigotimes_a \Upsilon_a)$, where $\bigotimes_a \Upsilon_a$ is the external tensor product representation of $L_\varepsilon=\prod_a GL_{d_a}(K)$. A **cuspidal support** of an irreducible representation $\Pi$ consists of positive integers $d_a$, irreducible cuspidal representations $\Upsilon_a$ of $GL_{d_a}(K)$, and an equivalence $\varepsilon\colon\coprod_a \{1,\dots,d_a\}\cong X$ such that $\Pi$ is a subquotient of $\operatorname{Ind}_\varepsilon(\bigotimes_a \Upsilon_a)$.
 
-A representation of $G_X$ is spherical if it has a nonzero vector fixed by $GL_X(\mathcal O_K)$. For $\alpha\in\mathbb C^\times$, the unramified character $\operatorname{unr}_K(\alpha)\colon K^\times\to\mathbb C^\times$ is
+A representation of $G_X$ is **spherical** if it has a nonzero vector fixed by $GL_X(\mathcal O_K)$. For $\alpha\in\mathbb C^\times$, the unramified character $\operatorname{unr}_K(\alpha)\colon K^\times\to\mathbb C^\times$ is
 
 $$
 \operatorname{unr}_K(\alpha)(x)=\alpha^{\operatorname{ord}_K(x)}.
 $$
 
-For a finite ordered set $X$, a representation $\Pi$ of $G_X$ has Satake parameter $a\colon X\to\mathbb C^\times$ if it is irreducible, spherical, and is a subquotient of the principal series induced from the unramified characters $\operatorname{unr}_K(a_i)$.
+For a finite linearly ordered set $X$, the **principal series** induced from characters $\chi_i\colon K^\times\to\mathbb C^\times$ ($i\in X$) is $\operatorname{Ind}_{\varepsilon_B}(\operatorname{ofChar}(\prod_{i\in X}\chi_i))$, where $\varepsilon_B\colon \coprod_{i\in X}\{*\}\cong X$ is the Borel parabolic into one-element blocks and $\prod_{i\in X}\chi_i$ acts on the diagonal torus $L_{\varepsilon_B}\cong (K^\times)^X$ by $(t_i)\mapsto \prod_i \chi_i(t_i)$. A representation $\Pi$ of $G_X$ has **Satake parameter** $a\colon X\to\mathbb C^\times$ if it is irreducible, spherical, and is a subquotient of the principal series induced from the unramified characters $\operatorname{unr}_K(a_i)$.
 
-For a group $G$, a character $\lambda\colon G\to\mathbb C^\times$ gives a one-dimensional representation $\operatorname{ofChar}(\lambda)$ on $\mathbb C$ by $g\cdot z=\lambda(g)z$. The generalized Jordan–Hölder multiplicity of a representation $\mathcal R$ in a representation $\mathcal S$ is denoted $\operatorname{mult}(\mathcal R,\mathcal S)$.
+For a group $G$, a character $\lambda\colon G\to\mathbb C^\times$ gives a one-dimensional representation $\operatorname{ofChar}(\lambda)$ on $\mathbb C$ by $g\cdot z=\lambda(g)z$. The **generalized Jordan–Hölder multiplicity** $\operatorname{mult}(\mathcal R,\mathcal S)\in \mathbb N\cup\{\infty\}$ of a representation $\mathcal R$ in a representation $\mathcal S$ is the supremum over all $r\in\mathbb N$ for which there exist subrepresentations $T_0\subseteq S_0\subseteq T_1\subseteq S_1\subseteq\cdots\subseteq T_{r-1}\subseteq S_{r-1}$ of $\mathcal S$ such that each quotient $S_i/T_i$ is isomorphic to $\mathcal R$.
 
 ## Jacquet reciprocity
 

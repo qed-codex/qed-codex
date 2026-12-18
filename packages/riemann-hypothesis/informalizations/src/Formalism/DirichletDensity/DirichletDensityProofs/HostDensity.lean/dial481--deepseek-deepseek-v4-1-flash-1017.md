@@ -11,7 +11,7 @@ license: "CC-BY-4.0"
 
 # Mathematical Exposition
 
-The main result is that an arithmetic density hypothesis for the quadratic characters attached to a triple of distinct primes $q_0,q_1,q_2\equiv 3\pmod 4$ implies the corresponding host-density statement for a number field and a host tuple. The central bridge is a Frobenius–character equivalence: for primes $p$ not among the $q_i$, a condition on all arithmetic Frobenius elements above $p$ is equivalent to prescribed values of the Jacobi symbols $(p/q_i)$.
+The main result is that an arithmetic density hypothesis for the quadratic characters of a triple of distinct primes $q_0,q_1,q_2\equiv 3\pmod 4$ implies the corresponding host-density statement for a number field and a host tuple. The central bridge is a Frobenius–character equivalence: for primes $p$ not among the $q_i$, a condition on all arithmetic Frobenius elements above $p$ is equivalent to prescribed values of the Jacobi symbols $(p/q_i)$.
 
 For a set $A\subseteq\mathbb N$, Dirichlet density $\delta$ means
 $$

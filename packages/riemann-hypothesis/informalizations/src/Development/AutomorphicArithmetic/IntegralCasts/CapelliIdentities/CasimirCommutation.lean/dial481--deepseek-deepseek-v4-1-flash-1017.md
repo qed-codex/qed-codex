@@ -11,7 +11,7 @@ license: "CC-BY-4.0"
 
 # Mathematical Exposition
 
-The main result is a commutation identity for a Casimir-type element attached to a two-valued labelling and a family of ring elements satisfying a general-linear relation. It states that if two indices have the same label, then the Casimir-type sum commutes with the corresponding entry of the family. The proof is purely algebraic: expand the commutator, apply the general-linear relation to two products, and use the equal labels to cancel four finite sums.
+The main result is a commutation identity for a Casimir-type element defined from a two-valued labelling and a family of ring elements satisfying a general-linear relation. It states that if two indices have the same label, then the Casimir-type sum commutes with the corresponding entry of the family. The proof is purely algebraic: expand the commutator, apply the general-linear relation to two products, and use the equal labels to cancel four finite sums.
 
 Let $R$ be a (not necessarily commutative) ring with identity, let $I=\{0,\ldots,n-1\}$ be a finite index set, and let $\varepsilon:I\to\{\mathrm{false},\mathrm{true}\}$ be a two-valued labelling. Let $E=(E_{ij})_{i,j\in I}$ be a family of elements of $R$.
 

@@ -75,7 +75,7 @@ Conversely, if $\mathfrak w'=\mathfrak w$, the contractions are clearly equal. I
 
 (i) For every number field $K$, every ring automorphism $\sigma$ of $K$, and every nonzero prime ideal $\mathfrak p$ of $\mathcal O_K$, there is a unique nonzero prime ideal $\mathfrak q$ of $\mathcal O_K$ satisfying $\operatorname{Conj}_\sigma(\mathfrak p,\mathfrak q)$.
 
-(ii) Let $\mathcal R$ be a parameter object and let $H$ be a host for $\mathcal R$, with associated number field $E$ and distinguished automorphism $\kappa_H$ of $E$ over $\mathbb Q$. For nonzero primes $\mathfrak w,\mathfrak w'$ of $\mathcal O_E$, the relation
+(ii) Let $\mathcal R$ be a rank-parameter datum and let $H$ be a host structure for $\mathcal R$, whose underlying Galois number field is $E/\mathbb Q$ with conjugation automorphism $\kappa_H \in \operatorname{Gal}(E/\mathbb Q)$ (corresponding to complex conjugation under the host Galois identification). For nonzero primes $\mathfrak w,\mathfrak w'$ of $\mathcal O_E$, the host conjugate-place relation
 
 $$
 \forall x,y\in\mathcal O_E,\quad y=\kappa_H(x)\Rightarrow (x\in\mathfrak w\Longleftrightarrow y\in\mathfrak w')

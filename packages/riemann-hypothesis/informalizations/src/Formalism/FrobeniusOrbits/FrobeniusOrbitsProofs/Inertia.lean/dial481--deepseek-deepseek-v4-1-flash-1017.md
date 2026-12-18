@@ -50,7 +50,7 @@ $$
 c_e=((-1,-1),1)\in\mathcal G_e
 $$
 
-be the distinguished class with sign $-1$ on both $a$ and $b$ and trivial cyclotomic part.
+be the class with sign $-1$ on both $a$ and $b$ and trivial cyclotomic part.
 
 <!-- lean: Formalism.FrobeniusOrbits.Inertia.two_mem_of_pow -->
 **Lemma 1 (Power criterion for a prime ideal).** Let $R$ be a commutative domain, let $J$ be an ideal of $R$, let $i\ge0$, and let $\eta\in R$. If $\eta^{2^i}=1$, $\eta\ne1$, and $\eta-1\in J$, then $2\in J$.

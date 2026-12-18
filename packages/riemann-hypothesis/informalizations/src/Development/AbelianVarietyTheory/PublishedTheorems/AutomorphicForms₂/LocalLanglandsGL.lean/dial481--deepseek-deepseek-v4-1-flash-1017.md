@@ -13,7 +13,7 @@ license: "CC-BY-4.0"
 
 This account concerns the local Langlands correspondence for $\mathrm{GL}_n$ over the nonarchimedean local field $K=E_w$ obtained by completing a number field $E$ at a finite place $w$. The central statement is the published local Langlands proposition for $\mathrm{GL}$: for every such local datum there is a unique reciprocity map $r$ from irreducible smooth complex representations of all $\mathrm{GL}_n(K)$ to isomorphism classes of Weil–Deligne representations, subject to a list of local laws, and these maps are compatible under change of fields. The development defines the laws, records the consequence of each law, and proves the elementary identities relating local Artin reciprocity, unramified characters, twists, and residue cardinalities.
 
-Fix a number field $E$, a finite place $w$ of $E$, an algebraic closure $\Omega$ of $E$, a valuation ring $A$ of $\Omega$, and a place $h$ of $\Omega$ over $w$. Put $K=E_w$. Let $W=W_h$ be the Weil group, with degree homomorphism $\deg:W\to\mathbb{Z}$. Let $q_w=\#(\mathcal O_E/w)$. A Weil–Deligne representation over $W$ is a finite-dimensional complex representation $\rho$ of $W$, together with a nilpotent endomorphism $N$, satisfying
+Fix a number field $E$, a finite place $w$ of $E$, an algebraic closure $\Omega$ of $E$, a valuation ring $A$ of $\Omega$ with valuation $v_A$, and a place $h$ of $\Omega$ over $w$. Put $K=E_w$. Let $W=W_h$ be the Weil group, with degree homomorphism $\deg:W\to\mathbb{Z}$. Let $q_w=\#(\mathcal O_E/w)$. A Weil–Deligne representation over $W$ is a finite-dimensional complex representation $\rho$ of $W$, together with a nilpotent endomorphism $N$, satisfying
 
 $$
 \rho(\sigma)N=q_w^{\deg\sigma}N\rho(\sigma),
@@ -21,7 +21,7 @@ $$
 
 with the usual smoothness and semisimplicity conditions. Let $\mathcal{WD}$ denote the set of isomorphism classes of Weil–Deligne representations. Let $\mathrm{Irr}(K)$ be the disjoint union over $n\ge0$ of isomorphism classes of irreducible smooth complex representations of $\mathrm{GL}_n(K)$. For an actual representation $\pi$, write $\mathrm{cl}(\pi)$ for its class in $\mathrm{Irr}(K)$.
 
-We write $x\boxplus y$ for the direct sum of Weil–Deligne classes, $0_{\mathcal{WD}}$ for the zero class, $x\boxtimes y$ for their tensor product, $x^\vee$ for the dual, and $x\langle \xi\rangle$ for the twist by a smooth character $\xi:W\to\mathbb{C}^\times$. For $c\in\mathbb{C}^\times$, let $\mathrm{unr}_K(c)$ be the unramified character of $K^\times$ sending a uniformizer to $c$, and let $\mathrm{unr}_W(c)$ be the unramified character of $W$ sending $\sigma$ to $c^{\deg\sigma}$. For real $s$, the Tate twist is $x(s)=x\langle \mathrm{unr}_W(q_w^s)\rangle$. We write $\mathbf{1}_\xi$ for the one-dimensional Weil–Deligne class defined by a smooth character $\xi$, and $\mathrm{sp}_\ell$ for the special Weil–Deligne representation of dimension $\ell$. For a Weil–Deligne class $x$ and $\sigma\in W$, let $\operatorname{eig}(x,\sigma)$ be the multiset of eigenvalues of $x(\sigma)$, and let $\operatorname{charpol}(x,\sigma)$ be its characteristic polynomial.
+We write $x\boxplus y$ for the direct sum of Weil–Deligne classes, $0_{\mathcal{WD}}$ for the zero class, $x\boxtimes y$ for their tensor product, $x^\vee$ for the dual, and $x\langle \xi\rangle$ for the twist by a smooth character $\xi:W\to\mathbb{C}^\times$. For a smooth character $\chi:K^\times\to\mathbb{C}^\times$ and $n\ge 0$, write $\det_n\chi$ for the one-dimensional representation of $\mathrm{GL}_n(K)$ on $\mathbb{C}$ given by $g\mapsto \chi(\det g)$, and for $x\in\mathrm{Irr}(K)$ represented by $\pi$ on $\mathrm{GL}_n(K)$, write $x\cdot\chi\in\mathrm{Irr}(K)$ for the class of the twisted representation $g\mapsto \chi(\det g)\pi(g)$. For $c\in\mathbb{C}^\times$, let $\mathrm{unr}_K(c)$ be the unramified character of $K^\times$ sending a uniformizer to $c$, and let $\mathrm{unr}_W(c)$ be the unramified character of $W$ sending $\sigma$ to $c^{\deg\sigma}$. For real $s$, the Tate twist is $x(s)=x\langle \mathrm{unr}_W(q_w^s)\rangle$. We write $\mathbf{1}_\xi$ for the one-dimensional Weil–Deligne class defined by a smooth character $\xi$ (with zero monodromy), and $\mathrm{sp}_\ell$ for the special Weil–Deligne representation of dimension $\ell$. For a Weil–Deligne class $x$ and $\sigma\in W$, let $\operatorname{eig}(x,\sigma)$ be the multiset of eigenvalues of $x(\sigma)$, and let $\operatorname{charpol}(x,\sigma)$ be its characteristic polynomial.
 
 <!-- lean: GlobalTheory.LocLanglands.cls -->
 **Definition 1 (Class of an irreducible representation).** For a nonarchimedean local field $k$ and an irreducible smooth representation $\pi$ of $\mathrm{GL}_n(k)$, the class $\mathrm{cl}(\pi)$ is the element of $\mathrm{Irr}(k)$ represented by $\pi$ in degree $n$.
@@ -79,10 +79,10 @@ r(\mathrm{cl}\pi')=r(\mathrm{cl}\pi)^\vee.
 $$
 
 8. An element $x\in\mathrm{Irr}(K)$ is cuspidal if and only if $r(x)$ is irreducible.
-9. A segment is a positive dimension $d$, a cuspidal irreducible class of $\mathrm{GL}_d(K)$, and a positive length $\ell$. If a representation $x$ is the Langlands quotient attached to a multiset of segments $\Delta_1,\dots,\Delta_m$, with lengths $\ell_i$, then
+9. A segment is a positive dimension $d$, a cuspidal irreducible class of $\mathrm{GL}_d(K)$, and a positive length $\ell$. If a representation $x$ is the Langlands quotient of a multiset of segments $\Delta_1,\dots,\Delta_m$, with lengths $\ell_i$, then
 
 $$
-r(x)=\bigoplus_{i=1}^{m}\left(r(\mathrm{first}(\Delta_i))\Bigl(\frac{\ell_i-1}{2}\Bigr)\boxtimes \mathrm{sp}_{\ell_i}\right),
+r(x)=\sum_{i=1}^{m}{}^{\boxplus}\left(r(\mathrm{first}(\Delta_i))\Bigl(\frac{\ell_i-1}{2}\Bigr)\boxtimes \mathrm{sp}_{\ell_i}\right),
 $$
 
 where $\mathrm{first}(\Delta_i)$ is the cuspidal starting class of the segment.
@@ -91,7 +91,7 @@ where $\mathrm{first}(\Delta_i)$ is the cuspidal starting class of the segment.
 $$
 r(\mathrm{cl}(\det{}_n\chi))
 =
-\bigoplus_{j=0}^{n-1}\mathbf{1}_{\chi\circ a}\Bigl(\frac{n-1}{2}-j\Bigr).
+\sum_{j=0}^{n-1}{}^{\boxplus}\,\mathbf{1}_{\chi\circ a}\Bigl(\frac{n-1}{2}-j\Bigr).
 $$
 
 11. If $\pi$ is equivalent to the normalized parabolic induction of $\pi_1\boxtimes\pi_2$ from $\mathrm{GL}_{m_1}(K)\times\mathrm{GL}_{m_2}(K)$ to $\mathrm{GL}_{m_1+m_2}(K)$, then
@@ -110,7 +110,7 @@ $$
 
 13. An element $x\in\mathrm{Irr}(K)$ is spherical if and only if $r(x)$ is unramified.
 14. If $x$ is spherical with Satake parameters $\alpha_1,\dots,\alpha_n$, then $r(x)$ is the diagonal Weil–Deligne class with entries $\alpha_i^{-1}$.
-15. Let $U_1$ be the principal congruence subgroup of $\mathrm{GL}_n(\mathcal O_K)$. The space of $U_1$-fixed vectors in $x$ is nonzero if and only if $r(x)$ is tame.
+15. Let $U_1=\{g\in\mathrm{GL}_n(\mathcal O_K): g\equiv I_n \pmod{\mathfrak m_K}\}$ be the principal congruence subgroup of $\mathrm{GL}_n(\mathcal O_K)$, where $\mathfrak m_K$ is the maximal ideal of $\mathcal O_K$. The space of $U_1$-fixed vectors in $x$ is nonzero if and only if $r(x)$ is tame.
 
 <!-- lean: GlobalTheory.LocLanglands.Laws.bij -->
 **Lemma 1 (Bijectivity).** If $r$ satisfies the local Langlands laws, then $r$ is a bijection.
@@ -164,10 +164,10 @@ $$
 **Lemma 9 (Cuspidality).** If $r$ satisfies the local Langlands laws, then $x\in\mathrm{Irr}(K)$ is cuspidal if and only if $r(x)$ is irreducible.
 
 <!-- lean: GlobalTheory.LocLanglands.Laws.langlands -->
-**Lemma 10 (Langlands classification).** If $r$ satisfies the local Langlands laws, then for every multiset of segments $\Delta_1,\dots,\Delta_m$ and every $x\in\mathrm{Irr}(K)$ that is the Langlands quotient attached to this multiset,
+**Lemma 10 (Langlands classification).** If $r$ satisfies the local Langlands laws, then for every multiset of segments $\Delta_1,\dots,\Delta_m$ and every $x\in\mathrm{Irr}(K)$ that is the Langlands quotient of this multiset,
 
 $$
-r(x)=\bigoplus_{i=1}^{m}\left(r(\mathrm{first}(\Delta_i))\Bigl(\frac{\ell_i-1}{2}\Bigr)\boxtimes \mathrm{sp}_{\ell_i}\right),
+r(x)=\sum_{i=1}^{m}{}^{\boxplus}\left(r(\mathrm{first}(\Delta_i))\Bigl(\frac{\ell_i-1}{2}\Bigr)\boxtimes \mathrm{sp}_{\ell_i}\right),
 $$
 
 where $\ell_i$ is the length of $\Delta_i$.
@@ -178,7 +178,7 @@ where $\ell_i$ is the length of $\Delta_i$.
 $$
 r(\mathrm{cl}(\det{}_n\chi))
 =
-\bigoplus_{j=0}^{n-1}\mathbf{1}_{\chi\circ a}\Bigl(\frac{n-1}{2}-j\Bigr).
+\sum_{j=0}^{n-1}{}^{\boxplus}\,\mathbf{1}_{\chi\circ a}\Bigl(\frac{n-1}{2}-j\Bigr).
 $$
 
 <!-- lean: GlobalTheory.LocLanglands.Laws.supp -->
@@ -211,10 +211,10 @@ z\in A \iff \phi(z)\in A',\qquad
 i(\iota_E^K(x))=\iota_{E'}^{K'}(j(x)),
 $$
 
-where $\iota$ denotes the natural embeddings, and for every $n$, every irreducible $\pi$ of $\mathrm{GL}_n(K)$, every irreducible $\pi'$ of $\mathrm{GL}_n(K')$, and every complex-linear isomorphism $e:\pi\to\pi'\circ \mathrm{map}(i)$ intertwining the actions, there exist Weil–Deligne representatives $b$ of $r(\mathrm{cl}\pi)$ and $b'$ of $r'(\mathrm{cl}\pi')$ such that $b.N=b'.N$ and $b.\rho(\sigma)=b'.\rho(\sigma')$ whenever $\phi(\sigma z)=\sigma'(\phi(z))$ for all $z\in\Omega$.
+where $\iota$ denotes the natural embeddings, and for every $n$, every irreducible $\pi$ of $\mathrm{GL}_n(K)$, every irreducible $\pi'$ of $\mathrm{GL}_n(K')$, and every complex-linear isomorphism $e:\pi\to\pi'\circ \mathrm{map}(i)$ intertwining the actions (where $\mathrm{map}(i):\mathrm{GL}_n(K)\to\mathrm{GL}_n(K')$ applies $i$ entrywise), there exist Weil–Deligne representatives $b=(\rho_b,N_b)$ of $r(\mathrm{cl}\pi)$ and $b'=(\rho_{b'},N_{b'})$ of $r'(\mathrm{cl}\pi')$ on $\mathbb{C}^n$ such that $N_b=N_{b'}$ and $\rho_b(\sigma)=\rho_{b'}(\sigma')$ whenever $\phi(\sigma z)=\sigma'(\phi(z))$ for all $z\in\Omega$.
 
 <!-- lean: GlobalTheory.Published.LocalLanglandsGL -->
-**Definition 8 (Published local Langlands statement for $\mathrm{GL}$).** The statement asserts two things. First, for every local datum $(E,\Omega,A,w,h)$, there exists a unique map $r:\mathrm{Irr}(K)\to\mathcal{WD}$ satisfying the local reciprocity condition. Second, any two local reciprocities attached to two local data are field compatible.
+**Definition 8 (Published local Langlands statement for $\mathrm{GL}$).** The statement asserts two things. First, for every local datum $(E,\Omega,A,w,h)$, there exists a unique map $r:\mathrm{Irr}(K)\to\mathcal{WD}$ satisfying the local reciprocity condition. Second, any two local reciprocities for two local data are field compatible.
 
 <!-- lean: GlobalTheory.LocLanglands.lpChar_lpOfChar -->
 **Theorem 1 (Tensor with a one-dimensional representation is twist).** Let $x\in\mathcal{WD}$ and let $\xi:W\to\mathbb{C}^\times$ be smooth. Then

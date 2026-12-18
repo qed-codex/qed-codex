@@ -70,7 +70,7 @@ $$
 
 Thus the endomorphism substitutes each variable by the corresponding row linear form.
 
-When the same coefficient ring and matrix are used as in the row-product construction, the row product attached to a multiset is exactly the image under this substitution endomorphism of the monomial whose exponent at each index is the multiplicity of that index in the multiset.
+When the same coefficient ring and matrix are used as in the row-product construction, the row product of a multiset is exactly the image under this substitution endomorphism of the monomial whose exponent at each index is the multiplicity of that index in the multiset.
 
 <!-- lean: Formalism.E.genMat -->
 **Definition 4 (Generic square matrix).** Let $\Lambda$ be any index set. Let $w_{ij}$ be the polynomial variables indexed by pairs $(i,j)\in\Lambda\times\Lambda$ over the integers. The generic square matrix is

@@ -23,7 +23,13 @@ $$
 Equivalently, the $d$ characters $\theta^{g^0},\theta^{g^1},\ldots,\theta^{g^{d-1}}$ are pairwise distinct. For $d=1$ the condition is vacuous.
 
 <!-- lean: GlobalTheory.Published.GreenRegularCharacters -->
-**Definition 2 (Green regular-character assertion).** Let $g$ be prime and let $d\ge 1$. Put $\mathbb F_g=\mathbb Z/g\mathbb Z$ and $G_{g,d}=\mathrm{GL}_d(\mathbb F_g)$. Call a complex-valued function $\chi$ on $G_{g,d}$ cuspidal if $d>0$, $\chi$ is irreducible, and for every $a$ with $0<a<d$ the restriction operator $\operatorname{Res}_{a,d-a}\chi$ vanishes at $(1,1)$. The assertion is that for every field $K$ with an $\mathbb F_g$-algebra structure and $\dim_{\mathbb F_g}K=d$, there exists a map
+**Definition 2 (Green regular-character assertion).** Let $g$ be prime and let $d\ge 1$. Put $\mathbb F_g=\mathbb Z/g\mathbb Z$ and $G_{g,d}=\mathrm{GL}_d(\mathbb F_g)$. For $0<a<d$, define the parabolic restriction operator $\operatorname{Res}_{a,d-a}$ on functions $\chi:G_{g,d}\to\mathbb C$ by
+$$
+(\operatorname{Res}_{a,d-a}\chi)(h_1,h_2)
+=g^{-a(d-a)}\sum_{\substack{x\in G_{g,d}\\ x=\begin{pmatrix}h_1&*\\0&h_2\end{pmatrix}}}\chi(x)
+\qquad (h_1\in G_{g,a},\; h_2\in G_{g,d-a}).
+$$
+Call a complex-valued function $\chi$ on $G_{g,d}$ cuspidal if $d>0$, $\chi$ is the character of an irreducible finite-dimensional complex representation of $G_{g,d}$, and for every $a$ with $0<a<d$ we have $(\operatorname{Res}_{a,d-a}\chi)(1,1)=0$. The assertion is that for every field $K$ with an $\mathbb F_g$-algebra structure and $\dim_{\mathbb F_g}K=d$, there exists a map
 
 $$
 \tau:\{\text{multiplicative characters }K^\times\to\mathbb C^\times\}\longrightarrow \{G_{g,d}\to\mathbb C\}

@@ -13,7 +13,7 @@ license: "CC-BY-4.0"
 
 Throughout, $k$ is a commutative ring. All index sets are finite, and matrices are indexed by finite sets. For a finite set $S$, let $\operatorname{GL}_S(k)$ be the group of invertible $S\times S$ matrices over $k$. If $g\in \operatorname{GL}_S(k)$, write $g_{st}$ for its $(s,t)$-entry. Let $\delta_{uv}$ denote the identity matrix entries.
 
-The module constructs block upper and lower parabolics in $\operatorname{GL}_S(k)$, their Levi factors, unipotent radicals, normalizers, and the associated two-block and Borel specializations. The main structural results are the block determinant formula, the Levi decomposition of a parabolic, the fact that the parabolic normalizes its unipotent radical, the determinant formulas for the Levi and two-block embeddings, and the continuity of the Levi embedding, two-block Levi identification, and torus identification.
+The module constructs block upper and lower parabolics in $\operatorname{GL}_S(k)$, their Levi factors, unipotent radicals, normalizers, and their two-block and Borel specializations. The main structural results are the block determinant formula, the Levi decomposition of a parabolic, the fact that the parabolic normalizes its unipotent radical, the determinant formulas for the Levi and two-block embeddings, and the continuity of the Levi embedding, two-block Levi identification, and torus identification.
 
 ## 1. Block decomposition and the upper parabolic
 

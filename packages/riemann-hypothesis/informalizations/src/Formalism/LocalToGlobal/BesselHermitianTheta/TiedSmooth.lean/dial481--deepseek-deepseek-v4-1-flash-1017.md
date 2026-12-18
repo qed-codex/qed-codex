@@ -13,23 +13,23 @@ license: "CC-BY-4.0"
 
 ## Overview
 
-This module introduces a class of smooth automorphic functions attached to an arithmetic datum, a Hermitian space, and a family of complex ring homomorphisms. The central construction is a family of differential operators on the arithmetic group: one first lifts selected matrix components to group elements, differentiates along one-parameter subgroups coming from the matrix exponential, complexifies these derivatives, and then packages the resulting operators into a “Gelfand” operator used to express finite z-finiteness. The main results are the projection theorems for the smooth automorphic predicate: every smooth automorphic function is automorphic, and it satisfies the stated smoothness, finite z-finiteness, and polynomial growth properties. The module also defines a theta smoothness condition identifying the image of a theta evaluation map with these smooth automorphic functions.
+This module introduces a class of smooth automorphic functions for an arithmetic datum, a Hermitian space, and a family of complex ring homomorphisms. The central construction is a family of differential operators on the arithmetic group: one first lifts selected matrix components to group elements, differentiates along one-parameter subgroups coming from the matrix exponential, complexifies these derivatives, and then packages the resulting operators into a “Gelfand” operator used to express finite z-finiteness. The main results are the projection theorems for the smooth automorphic predicate: every smooth automorphic function is automorphic, and it satisfies the stated smoothness, finite z-finiteness, and polynomial growth properties. The module also defines a theta smoothness condition identifying the image of a theta evaluation map with these smooth automorphic functions.
 
 ## Setup and notation
 
-Fix an arithmetic datum \(\mathfrak{D}\), a family of ring homomorphisms
+Fix an arithmetic datum \(\mathfrak{D}\) with totally real field \(F\), CM extension \(E/F\), CM involution \(\sigma=\mathfrak{D}.sp.cm.sig\) on \(E\), adele ring \(A_F=A_\infty(F)\times A_{F,f}\) (with infinite adele ring \(A_\infty(F)\) and finite adele ring \(A_{F,f}\)), and complex embeddings \(\tau_E(\tau):E\to\mathbb{C}\) indexed by a finite set \(\mathcal{T}\). Fix also a family of ring homomorphisms
 \[
 \theta=(\theta_\tau)_{\tau\in\mathcal{T}}, \qquad \theta_\tau : A_\infty(F)\otimes_F E \to \mathbb{C},
 \]
-indexed by a finite set \(\mathcal{T}\), and a Hermitian space \(V\) of rank \(r\). Let \(\mathcal{G}\) be the adelic unitary group attached to \(V\), and let \(\mathcal{H}\subseteq \mathcal{G}\) be the archimedean component subgroup appearing in the growth condition. For \(\tau\in\mathcal{T}\), let
+and a Hermitian space \(V\) of rank \(r\) with \(r\times r\) Gram matrix \(V.\mathrm{gram}\in M_r(E)\). Let \(\mathcal{G}=\mathrm{GA}(\mathfrak{D},V)\) be the adelic unitary group of \(V\) (the subgroup of \(GL_r(A_F\otimes_F E)\) preserving \(V.\mathrm{gram}\) with respect to \(\mathrm{id}_{A_F}\otimes\sigma\)), and let \(\mathcal{H}=\mathrm{GinfC}(V)\subseteq \mathcal{G}\) be the infinite-adelic kernel (the kernel of the finite-adelic projection \(\mathcal{G}\to GL_r(A_{F,f}\otimes_F E)\)). For \(\tau\in\mathcal{T}\), let
 \[
 Q_\tau=\operatorname{gramAt}(\mathfrak{D},V,\tau)\in M_r(\mathbb{C})
 \]
-be the \(\tau\)-component Gram matrix of \(V\). For \(g\in\mathcal{G}\), let
+be the \(\tau\)-component Gram matrix of \(V\) (the entrywise image of \(V.\mathrm{gram}\) under \(\tau_E(\tau):E\to\mathbb{C}\)). For \(g\in\mathcal{G}\), let
 \[
 M_\tau(g)=\operatorname{infMat}\bigl(\mathfrak{D}.sp.cm.sig,V.gram,\theta_\tau,g\bigr)\in M_r(\mathbb{C})
 \]
-be the \(\tau\)-component matrix of \(g\). Write \(Z^*\) for the conjugate transpose of a matrix \(Z\), and \(I_r\) for the identity matrix.
+be the \(\tau\)-component matrix of \(g\), obtained by applying \(\theta_\tau\) entrywise to the infinite-adelic matrix of \(g\). Write \(Z^*\) for the conjugate transpose of a matrix \(Z\), and \(I_r\) for the identity matrix. An infinite family \(\theta=(\theta_\tau)_{\tau\in\mathcal T}\) is called admissible (`IsInfFam`) if for every \(\tau\in\mathcal T\), \(\theta_\tau(1\otimes x)=\tau_E(\tau)(x)\) for all \(x\in E\) and \(a\mapsto\theta_\tau(a\otimes 1)\) is continuous on \(A_\infty(F)\).
 
 ## The \(\tau\)-coordinate lift
 
