@@ -38,7 +38,7 @@ Twisting is associative in the characters: if $\chi,\psi:G\to F^\times$, then tw
 <!-- lean: GlobalTheory.SmGL.ofChar -->
 <!-- lean: GlobalTheory.SmGL.ofChar_apply -->
 <!-- lean: GlobalTheory.SmGL.isIrreducible_ofChar -->
-For a multiplicative character $\chi:G\to F^\times$, let $\mathbf{1}_F$ denote the trivial one-dimensional representation of $G$ on $F$. The character representation associated to $\chi$ is
+For a multiplicative character $\chi:G\to F^\times$, let $\mathbf{1}_F$ denote the trivial one-dimensional representation of $G$ on $F$. The character representation of $\chi$ is
 
 $$
 \chi\cdot \mathbf{1}_F,
@@ -91,7 +91,7 @@ $$
 S/(S\cap T)
 $$
 
-carries a natural representation of $G$, induced by the action on $S$. This is the subquotient associated to the pair $S,T$. If $T\subseteq S$, this is simply $S/T$.
+carries a natural representation of $G$, induced by the action on $S$. This is the subquotient of the pair $S,T$. If $T\subseteq S$, this is simply $S/T$.
 
 <!-- lean: GlobalTheory.SmGL.OccursTimes -->
 <!-- lean: GlobalTheory.SmGL.jhMult -->
@@ -215,7 +215,7 @@ $$
 which is open because both factors are open. Since the stabilizer is a subgroup containing an open neighborhood of the identity, it is open. Thus every vector has open stabilizer.
 
 <!-- lean: GlobalTheory.SmGL.isSmooth_ofChar_iff -->
-For the character representation associated to $\chi$, smoothness of the representation is equivalent to smoothness of the character. Indeed, the stabilizer of $1\in F$ is $\ker\chi$, so smoothness of the representation implies that $\ker\chi$ is open; conversely, if $\chi$ is smooth, then $\chi\cdot \mathbf{1}_F$ is the twist of the smooth trivial representation by $\chi$, hence is smooth.
+For the character representation of $\chi$, smoothness of the representation is equivalent to smoothness of the character. Indeed, the stabilizer of $1\in F$ is $\ker\chi$, so smoothness of the representation implies that $\ker\chi$ is open; conversely, if $\chi$ is smooth, then $\chi\cdot \mathbf{1}_F$ is the twist of the smooth trivial representation by $\chi$, hence is smooth.
 
 <!-- lean: GlobalTheory.SmGL.IsSubquotient.isSmooth -->
 Subquotients of smooth representations are smooth. If $\sigma$ is a subquotient of $\rho$, realized as a quotient of a subrepresentation $S\subseteq\rho$ by a surjective intertwining map $f:S\to\sigma$, then for $w=f(v)$, the stabilizer of $v$ under $\rho$ is contained in the stabilizer of $w$ under $\sigma$. Since the former is open, the latter is open by the topological-group argument above.

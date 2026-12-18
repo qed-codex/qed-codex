@@ -31,11 +31,25 @@ $$
 \deg L=\sum_{(d,\chi)\in L}d.
 $$
 
-To each such list $L$ one associates a Harish-Chandra product $\mathcal H_L$ on $\Gamma_{\deg L}$, defined recursively: $\mathcal H_\varnothing$ is the constant function $1$ on $\Gamma_0$, and if $L=(d,\chi)::M$ with $e=\deg M$, then $\mathcal H_L$ is the Harish-Chandra product of $\chi$ and $\mathcal H_M$ on $\Gamma_{d+e}$.
+For $0\le a\le n$, let $P_{a,n-a}\le \Gamma_n$ be the standard block upper-triangular parabolic subgroup consisting of matrices $x\in\Gamma_n$ whose lower-left $(n-a)\times a$ block vanishes (i.e., $x_{i,j}=0$ for $j<a\le i<n$). For $x\in P_{a,n-a}$, write $\operatorname{tl}_a(x)\in\Gamma_a$ and $\operatorname{br}_{a,n-a}(x)\in\Gamma_{n-a}$ for its upper-left $a\times a$ and lower-right $(n-a)\times(n-a)$ diagonal blocks (extended by zero outside $n$ and mapped to $\Gamma_b$ via unit-part extraction when $b\ne n-a$). The two-block Harish-Chandra restriction of $\chi:\Gamma_n\to\mathbb C$ to $\Gamma_a\times\Gamma_{n-a}$ is
+$$
+\operatorname{res}_{a,n-a}(\chi)(h_1,h_2)
+=
+\ell^{-a(n-a)}\sum_{\substack{x\in P_{a,n-a}\\ \operatorname{tl}_a(x)=h_1,\,\operatorname{br}_{a,n-a}(x)=h_2}}\chi(x).
+$$
+Given $\alpha:\Gamma_a\to\mathbb C$ and $\beta:\Gamma_b\to\mathbb C$, their two-block Harish-Chandra product $\operatorname{hc}_{a,b}(\alpha,\beta):\Gamma_{a+b}\to\mathbb C$ is
+$$
+\operatorname{hc}_{a,b}(\alpha,\beta)(x)
+=
+\frac{1}{|P_{a,b}|}\sum_{\substack{y\in\Gamma_{a+b}\\ y^{-1}xy\in P_{a,b}}}
+\alpha\bigl(\operatorname{tl}_a(y^{-1}xy)\bigr)\,\beta\bigl(\operatorname{br}_{a,b}(y^{-1}xy)\bigr).
+$$
 
-A function $\chi$ on $\Gamma_d$ is cuspidal if $d>0$, $\chi$ is an irreducible character, and for every $0<a<d$ the Harish-Chandra restriction of $\chi$ to the standard parabolic of type $(a,d-a)$, evaluated at the identity of its Levi factor, is zero.
+To each list $L$ of entries we define the iterated Harish-Chandra product $\mathcal H_L$ on $\Gamma_{\deg L}$ recursively: $\mathcal H_\varnothing$ is the constant function $1$ on $\Gamma_0$, and if $L=(d,\chi)::M$ with $e=\deg M$, then $\mathcal H_L=\operatorname{hc}_{d,e}(\chi,\mathcal H_M)$ on $\Gamma_{d+e}$.
 
-The main result is an orthogonality theorem for these Harish-Chandra products attached to lists of cuspidal entries: two products have pairing zero unless the lists differ by a permutation, and a self-pairing is normalized to $1$ when the list has no repeated entries. The proof reduces the pairing by Harish-Chandra reciprocity to a sum over subsets of indices, evaluates the singleton contributions by irreducible character orthogonality, and uses induction on the list.
+A function $\chi$ on $\Gamma_d$ is cuspidal if $d>0$, $\chi$ is an irreducible character (the character of a simple finite-dimensional complex representation of $\Gamma_d$), and for every $0<a<d$ the Harish-Chandra restriction satisfies $\operatorname{res}_{a,d-a}(\chi)(1,1)=0$.
+
+The main result is an orthogonality theorem for the Harish-Chandra products $\mathcal H_L$ of lists of cuspidal entries: two products have pairing zero unless the lists differ by a permutation, and a self-pairing is normalized to $1$ when the list has no repeated entries. The proof reduces the pairing by Harish-Chandra reciprocity to a sum over subsets of indices, evaluates the singleton contributions by irreducible character orthogonality, and uses induction on the list.
 
 ## Pairing properties
 

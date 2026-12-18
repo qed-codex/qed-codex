@@ -86,7 +86,7 @@ Since \(\rho(v)(a)=1\) exactly when \(v_1=a\), this gives
 \[
 \operatorname{wt}_\rho(m)(a)=\sum_{j\in\mathrm{Fin}(n)}m((a,j))=W_a(m).
 \]
-Thus the coordinate row weights \(W_a\) are exactly the components of the vector-valued weight associated with \(\rho\).
+Thus the coordinate row weights \(W_a\) are exactly the components of the vector-valued weight \(\operatorname{wt}_\rho\).
 
 ## Separation of weighted homogeneous components
 

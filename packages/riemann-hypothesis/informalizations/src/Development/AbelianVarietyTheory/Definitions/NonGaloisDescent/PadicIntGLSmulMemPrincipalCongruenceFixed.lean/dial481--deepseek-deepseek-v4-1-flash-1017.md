@@ -25,7 +25,7 @@ V^{\Gamma(1)}
 \{v\in V:\pi(i_n(h))v=v\text{ for every }h\in\ker r_n\}.
 $$
 
-The main themes of the module are: the structure of these fixed spaces, the determinant representations attached to characters of $K^\times$ and $k^\times$, the construction of cuspidal irreducible characters of $G_1=k^\times$ from label data, and the resulting statements about parabolic vectors, maps to induced representations, and the labeling idempotents.
+The main themes of the module are: the structure of these fixed spaces, the determinant representations of characters of $K^\times$ and $k^\times$, the construction of cuspidal irreducible characters of $G_1=k^\times$ from label data, and the resulting statements about parabolic vectors, maps to induced representations, and the labeling idempotents.
 
 ## 1. Reduction, fixed vectors, and the section
 
@@ -441,7 +441,7 @@ Z(\alpha)=\sum_{s\in G}[s]\,\frac{\alpha(1)}{|G|}\alpha(s^{-1})
 \in \mathbb C[G].
 $$
 
-For a label datum $L$, an integer $n$, and a polynomial $f\in k[X]$, we say that a function $\alpha:G_n\to\mathbb C$ satisfies the label condition for $L$ and $f$ if there exists a finite list of pairs $(P_j,\sigma_j)$ such that each $\sigma_j:G_{d_j}\to\mathbb C$ is $L$-cuspidal of type $P_j$, $\sum_j d_j=n$, $f=\prod_j P_j$, and $\langle \alpha,\operatorname{hcL}(\sigma_1,\dots,\sigma_k)\rangle\ne0$, where $\operatorname{hcL}(\sigma_1,\dots,\sigma_k):G_n\to\mathbb C$ is the iterated Harish-Chandra induction of the $\sigma_j$ to $G_n$. Define
+For $a,b,n\ge0$ and an $n\times n$ matrix $A$ over $k$, let $\operatorname{TL}_a(A)\in M_a(k)$ be its upper-left $a\times a$ block, let $\operatorname{BR}_{a,b}(A)\in M_b(k)$ be its $b\times b$ block starting at offset $(a,a)$ (zero-padded when indices exceed $n$), and for $B\in M_m(k)$ let $\operatorname{toG}(B)\in G_m$ be $B$ if $B$ is invertible and $1$ otherwise. For functions $\alpha:G_a\to\mathbb C$, $\beta:G_b\to\mathbb C$, the Harish-Chandra induction $\operatorname{hc}_{a,b}^{(n)}(\alpha,\beta):G_n\to\mathbb C$ is the normalized parabolic average $|\mathcal P_{a,n}|^{-1}\sum_{w\in G_n, w^{-1}xw\in\mathcal P_{a,n}}\alpha(\operatorname{toG}(\operatorname{TL}_a(w^{-1}xw)))\beta(\operatorname{toG}(\operatorname{BR}_{a,b}(w^{-1}xw)))$, where $\mathcal P_{a,n}=\{g\in G_n : g_{ij}=0\text{ whenever }j<a\le i\}$ is the upper block-triangular subgroup for $(a,n-a)$; for a list $(\sigma_1,\dots,\sigma_k)$ of functions on $G_{d_1},\dots,G_{d_k}$, the iterated Harish-Chandra induction $\operatorname{hcL}(\sigma_1,\dots,\sigma_k):G_n\to\mathbb C$ is defined recursively by $\operatorname{hcL}(\varnothing)=1$ and $\operatorname{hcL}(\sigma_1,\sigma_2,\dots,\sigma_k)=\operatorname{hc}_{d_1,e}^{(n)}(\sigma_1,\operatorname{hcL}(\sigma_2,\dots,\sigma_k))$ with $e=\sum_{j\ge2}d_j$. For a label datum $L$, an integer $n$, and a polynomial $f\in k[X]$, we say that a function $\alpha:G_n\to\mathbb C$ satisfies the label condition for $L$ and $f$ if there exists a finite list of pairs $(P_j,\sigma_j)$ such that each $\sigma_j:G_{d_j}\to\mathbb C$ is $L$-cuspidal of type $P_j$, $\sum_j d_j=n$, $f=\prod_j P_j$, and $\langle \alpha,\operatorname{hcL}(\sigma_1,\dots,\sigma_k)\rangle\ne0$. Define
 
 $$
 e_L(n,f)=\sum_{\alpha} Z(\alpha),
@@ -519,13 +519,13 @@ $$
 Thus $(L,\chi,c)$ is a character label.
 
 <!-- lean: GlobalTheory.GLp.Model.hasLab_inhabited -->
-**Theorem (existence of labeled representations).** Let $L_0$ be the canonical label datum. For every character $\chi:k^\times\to\mathbb C^\times$, there exists a polynomial $f\in k[X]$ such that $\rho_{1,T_\chi}$ has the labeling property for $L_0$ and $f$. By the existence theorem, choose $c$ with $(L_0,\chi,c)$ a character label, and take $f=X-c$. The labeling theorem for tame determinant representations then gives the claim.
+**Theorem (existence of labeled representations).** Let $L_0$ be the canonical label datum (constructed by lifting roots of unity from $E$ to algebraic integers in $\mathbb C$ via a reduction homomorphism $\mathcal O_{\mathbb C}\to E$, where $\mathcal O_{\mathbb C}$ is the ring of algebraic integers in $\mathbb C$). For every character $\chi:k^\times\to\mathbb C^\times$, there exists a polynomial $f\in k[X]$ such that $\rho_{1,T_\chi}$ has the labeling property for $L_0$ and $f$. By the existence theorem, choose $c$ with $(L_0,\chi,c)$ a character label, and take $f=X-c$. The labeling theorem for tame determinant representations then gives the claim.
 
 ## 6. Formal compatibility lemmas
 
 The following compatibility statements are used to make the constructions well behaved with respect to equality.
 
-- If two finite-dimensional complex representations are equal as representation maps, then their associated finite-dimensional representation objects are equal.
+- If two finite-dimensional complex representations are equal as representation maps, then the corresponding finite-dimensional representation objects are equal.
 - For $p$-adic integers, if two elements of norm $1$ are equal, then the $p$-adic units constructed from them are equal.
 - Block-diagonal formation respects equality of the two blocks: if $x=x'$ and $y=y'$, then
 

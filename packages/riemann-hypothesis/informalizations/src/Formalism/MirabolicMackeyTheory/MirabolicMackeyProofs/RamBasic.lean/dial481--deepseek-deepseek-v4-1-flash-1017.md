@@ -34,9 +34,9 @@ with the natural logarithm. When \(K\) is equipped with a star-ring structure, l
 
 **Lemma (Residue characteristic lies in the prime).** For every height-one prime \(\mathfrak p\), the canonical image of \(\chi(\mathfrak p)\) in \(\mathcal O_K\) belongs to \(\mathfrak p\). In the quotient \(\mathcal O_K/\mathfrak p\), the class of \(\chi(\mathfrak p)\) is zero by the definition of characteristic, so the integer \(\chi(\mathfrak p)\) lies in the ideal.
 
-**Auxiliary Lemma (Exponent in the principal ideal).** Let \(K\) be a number field with a star-ring structure and let \(x\in \mathcal O_K\) be nonzero. Then \(v_{\mathfrak p}(x)\) equals the exponent of \(\mathfrak p\) in the factorization of the principal ideal \((x)\). This follows by identifying the principal ideal \((x)\) with its associated fractional ideal and comparing the two descriptions of the \(\mathfrak p\)-adic count.
+**Auxiliary Lemma (Exponent in the principal ideal).** Let \(K\) be a number field with a star-ring structure and let \(x\in \mathcal O_K\) be nonzero. Then \(v_{\mathfrak p}(x)\) equals the exponent of \(\mathfrak p\) in the factorization of the principal ideal \((x)\). This follows by identifying the principal ideal \((x)\) with the corresponding fractional ideal \((x)\mathcal O_K\) and comparing the two descriptions of the \(\mathfrak p\)-adic count.
 
-**Lemma (Integer valuation formula).** Let \(K\) be a number field with a star-ring structure, let \(\mathfrak p\) be a height-one prime, and let \(x\in \mathcal O_K\) be nonzero. In multiplicative notation for the integer valuation associated to \(\mathfrak p\), one has
+**Lemma (Integer valuation formula).** Let \(K\) be a number field with a star-ring structure, let \(\mathfrak p\) be a height-one prime, and let \(x\in \mathcal O_K\) be nonzero. In multiplicative notation for the \(\mathfrak p\)-adic integer valuation \(\operatorname{val}_{\mathfrak p}\) on \(\mathcal O_K\) (`intValuation`), one has
 \[
 \operatorname{val}_{\mathfrak p}(x)=\exp\bigl(-v_{\mathfrak p}(x)\bigr).
 \]

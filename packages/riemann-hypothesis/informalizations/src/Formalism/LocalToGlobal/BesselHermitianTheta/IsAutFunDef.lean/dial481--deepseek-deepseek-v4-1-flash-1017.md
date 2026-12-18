@@ -65,7 +65,7 @@ be finite-dimensional over \(\mathbb C\).
 
 The basic consequences are as follows. If \(\varphi\) is automorphic, then it is left-invariant under \(G_Q(V)\): for all \(\gamma\in G_Q(V)\) and \(g\in G_V\), \(\varphi(\gamma g)=\varphi(g)\). If \(\varphi\) is automorphic, then there exists an open subgroup \(U\le G_V\) such that for all \(k\in U\cap K_V^{\mathrm{fin}}\) and all \(g\in G_V\), \(\varphi(gk)=\varphi(g)\). If \(\varphi\) is automorphic, then \(\varphi\) is continuous. These three statements are exactly the corresponding fields of the automorphic predicate. If \(\varphi\) is extended automorphic, then the span of the right translates \(\rho_k\varphi\) with \(k\in K_V^{\mathrm{inf}}\) is finite-dimensional over \(\mathbb C\); this is the additional finite-dimensionality field. Consequently, every extended automorphic function is automorphic, by forgetting the extra finite-dimensionality condition.
 
-The module also defines isotropic frames and associated subgroups. Let \(C\) be an \(n_V\times r\) matrix over \(E\). It is an isotropic frame if \(r>0\), the \(r\) columns of \(C\) are linearly independent over \(E\), and
+The module also defines isotropic frames and their unipotent subgroups \(N_I(V,C)\) and \(N_{I,Q}(V,C)\). Let \(C\) be an \(n_V\times r\) matrix over \(E\). It is an isotropic frame if \(r>0\), the \(r\) columns of \(C\) are linearly independent over \(E\), and
 \[
 (\sigma(C))^T J_V C=0,
 \]

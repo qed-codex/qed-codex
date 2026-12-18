@@ -218,7 +218,7 @@ $$
 By induction using $q(1)$ and the multiplication closure, $q(x^r)$ holds for every $r\ge 0$. Hence $q(x^{-1})$. Thus the set is a subgroup. $\square$
 
 <!-- lean: GlobalTheory.GLm.ParBasic.toG_val -->
-**Lemma 13** (underlying matrix of the associated unit).: If $X\in M_n$ is a unit, then
+**Lemma 13** (underlying matrix of $\gamma(X)$).: If $X\in M_n$ is a unit, then
 
 $$
 \operatorname{mat}(\gamma(X))=X.

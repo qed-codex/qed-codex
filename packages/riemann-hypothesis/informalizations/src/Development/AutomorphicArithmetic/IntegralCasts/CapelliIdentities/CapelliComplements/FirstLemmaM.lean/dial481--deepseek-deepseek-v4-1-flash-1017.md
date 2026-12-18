@@ -11,7 +11,7 @@ license: "CC-BY-4.0"
 
 # Mathematical Exposition
 
-The module constructs a canonical subring of a non-Archimedean normed field: the set of elements whose norm is at most $1$. The central idea is that the ultrametric triangle inequality makes the closed unit ball closed under addition, while multiplicativity of the norm makes it closed under multiplication. This unit ball is the basic “ring of integral elements” attached to the normed field.
+The module constructs a canonical subring of a non-Archimedean normed field: the set of elements whose norm is at most $1$. The central idea is that the ultrametric triangle inequality makes the closed unit ball closed under addition, while multiplicativity of the norm makes it closed under multiplication. This unit ball is the basic “ring of integral elements” of the normed field.
 
 <!-- lean: Bl.FirstLemmaM.goal1 -->
 **Definition 1 (The unit-ball subring).** Let $K$ be a normed field whose norm satisfies the ultrametric inequality

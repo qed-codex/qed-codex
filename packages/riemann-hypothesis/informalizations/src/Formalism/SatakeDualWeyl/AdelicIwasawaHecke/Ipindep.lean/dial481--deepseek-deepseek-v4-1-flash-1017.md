@@ -108,7 +108,7 @@ B(\rho(\gamma)f(\sigma(c)),\rho(\gamma)f'(\sigma(c)))
 =
 B(f(\sigma(c)),f'(\sigma(c))).
 \]
-Thus the summand of `ipAMF` attached to the class \(c\) is the same for the two representative maps. Since the class set is finite, summing over all classes gives
+Thus the summand of `ipAMF` at the class \(c\) is the same for the two representative maps. Since the class set is finite, summing over all classes gives
 \[
 \texttt{ipAMF}\,B\,\sigma\,f\,f'
 =

@@ -72,7 +72,7 @@ P_a(M)_{s,t}
 \prod_{i\in s}\left(\sum_{j\in S} M_{ij}X_j\right),
 $$
 
-the coefficient of the monomial associated with $t$ in the product of the linear forms determined by the rows of $M$ at the elements of $s$. This is the matrix of the $a$-th symmetric power of the linear endomorphism represented by $M$, with rows indexed by $s$ and columns by $t$.
+the coefficient of the monomial $\prod_{v\in S} X_v^{\operatorname{mult}_v(t)}$ in the product of the linear forms determined by the rows of $M$ at the elements of $s$. This is the matrix of the $a$-th symmetric power of the linear endomorphism represented by $M$, with rows indexed by $s$ and columns by $t$.
 
 <!-- lean: Formalism.E.symGram -->
 **Definition 6 (Gram matrix on symmetric powers).** For a finite set $S$ and a matrix $G=(G_{ij})_{i,j\in S}$, define
@@ -150,7 +150,7 @@ $$
 Q_a\bigl(\operatorname{Gram}_R(e)\bigr),
 $$
 
-where the left-hand Gram matrix is indexed by $\operatorname{Sym}^a(S)$, and the right-hand matrix is the symmetric-power Gram matrix associated with the matrix $G_{ij}=\mathcal B_R(e_i,e_j)$.
+where the left-hand Gram matrix is indexed by $\operatorname{Sym}^a(S)$, and the right-hand matrix is the symmetric-power Gram matrix $Q_a(G)$ of $G=\operatorname{Gram}_R(e)$ with entries $G_{ij}=\mathcal B_R(e_i,e_j)$.
 
 <!-- lean: Formalism.E.DetSymPow -->
 **Assertion 12 (Determinant of a symmetric power).** For a finite set $S$ and a nonnegative integer $a$, put

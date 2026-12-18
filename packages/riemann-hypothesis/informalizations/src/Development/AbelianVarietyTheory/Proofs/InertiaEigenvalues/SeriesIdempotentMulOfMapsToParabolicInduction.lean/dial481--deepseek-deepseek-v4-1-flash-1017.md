@@ -11,7 +11,7 @@ license: "CC-BY-4.0"
 
 # Mathematical Exposition
 
-The main result of this module is a factorization theorem for the idempotent projectors attached to a Serre system: if an irreducible $p$-adic representation $\pi$ maps, in a suitable parabolic sense, to a tensor product of two representations $\sigma$ and $\rho$, then every Serre polynomial for $\pi$ factors as a product of a Serre polynomial for $\sigma$ and a Serre polynomial for $\rho$. The central technical device is a normalized averaging idempotent over the unipotent radical of a maximal parabolic subgroup; the proof shows that this average kills mixed terms except when the polynomial labels multiply correctly.
+The main result of this module is a factorization theorem for the idempotent projectors of a Serre system: if an irreducible $p$-adic representation $\pi$ maps, in a suitable parabolic sense, to a tensor product of two representations $\sigma$ and $\rho$, then every Serre polynomial for $\pi$ factors as a product of a Serre polynomial for $\sigma$ and a Serre polynomial for $\rho$. The central technical device is a normalized averaging idempotent over the unipotent radical of a maximal parabolic subgroup; the proof shows that this average kills mixed terms except when the polynomial labels multiply correctly.
 
 Let $p$ be prime and let $\mathbb F=\mathbb Z/p\mathbb Z$. For $m\ge 0$, write
 
@@ -30,16 +30,18 @@ x & B\\
 \end{pmatrix}.
 $$
 
-More generally, if $\tau:\operatorname{Fin}(k)\sqcup\operatorname{Fin}(l)\to\operatorname{Fin}(n)$ is a reindexing, write $\operatorname{par}_{\tau}(x,B,y)$ for the corresponding reindexed block matrix. We denote by $[h]$ the basis element of the complex group algebra $\mathbb C[G_n]$ attached to $h\in G_n$. Define the normalized unipotent average
+More generally, if $\tau:\operatorname{Fin}(k)\sqcup\operatorname{Fin}(l)\to\operatorname{Fin}(n)$ is a reindexing, write $\operatorname{par}_{\tau}(x,B,y)$ for the corresponding reindexed block matrix. We denote by $[h]$ the basis element of the complex group algebra $\mathbb C[G_n]$ corresponding to $h\in G_n$. Define the normalized unipotent average
 
 $$
 U_{k,l}^{n,\tau}
 =
 p^{-kl}\sum_{B\in M_{k,l}}[\operatorname{par}_{\tau}(1,B,1)]
-\in \mathbb C[G_n].
+\in \mathbb C[G_n],
 $$
 
-A Serre system for $\mathbb F$ is a family of group-algebra elements $E_n(f)\in \mathbb C[G_n]$, indexed by $n\ge0$ and $f\in\mathbb F[X]$, satisfying the following properties: each $E_n(f)$ is an idempotent; every $E_n(f)$ is central in $\mathbb C[G_n]$; distinct labels are orthogonal, so $E_n(f)E_n(f')=0$ when $f\ne f'$; for every $n$ there is a finite set of polynomials whose $E_n$-idempotents sum to $1$; and the usual label condition holds: if $E_n(f)\ne0$, then $f$ is monic, has degree $n$, and has nonzero constant coefficient. There is also a multiplication axiom: for $n=a+b$, if a vector is fixed by all parabolic matrices whose lower-left $b\times a$ block vanishes and whose two diagonal blocks are identity, and if it is fixed by the two block-diagonal averages attached to labels $f_1$ and $f_2$, then it is fixed by the idempotent attached to the product label $f_1f_2$.
+and write $U_{a,b}=U_{a,b}^{a+b,\tau_0}$ for the canonical ordering $\tau_0:\operatorname{Fin}(a)\sqcup\operatorname{Fin}(b)\to\operatorname{Fin}(a+b)$.
+
+A Serre system for $\mathbb F$ is a family of group-algebra elements $E_n(f)\in \mathbb C[G_n]$, indexed by $n\ge0$ and $f\in\mathbb F[X]$, satisfying the following properties: each $E_n(f)$ is an idempotent; every $E_n(f)$ is central in $\mathbb C[G_n]$; distinct labels are orthogonal, so $E_n(f)E_n(f')=0$ when $f\ne f'$; for every $n$ there is a finite set of polynomials whose $E_n$-idempotents sum to $1$; and the usual label condition holds: if $E_n(f)\ne0$, then $f$ is monic, has degree $n$, and has nonzero constant coefficient. There is also a multiplication axiom: for $n=a+b$, any representation $\rho$ of $G_n$, and any vector $v$ fixed by all parabolic matrices whose lower-left $b\times a$ block vanishes and whose two diagonal blocks are identity, if $\sum_{x\in G_a} E_a(f_1)_x\,\rho(\operatorname{blk}_{a,b}(x,1))v=v$ and $\sum_{y\in G_b} E_b(f_2)_y\,\rho(\operatorname{blk}_{a,b}(1,y))v=v$, then $\rho(E_n(f_1f_2))v=v$.
 
 For $m\ge0$, let $H_m=\operatorname{GL}(m,\mathbb Q_p)$, let $\operatorname{inc}_m:\operatorname{GL}(m,\mathbb Z_p)\to H_m$ be the natural inclusion, let $\operatorname{red}_m:\operatorname{GL}(m,\mathbb Z_p)\to G_m$ be reduction modulo $p$, and let
 
@@ -127,7 +129,7 @@ U_{a,b}\,\iota_A(E_a(f_1))\,\iota_B(E_b(f_2))\,E_{a+b}(F)
 \right)u=0,
 $$
 
-where $\iota_A:G_a\to G_{a+b}$ and $\iota_B:G_b\to G_{a+b}$ are the block embeddings $x\mapsto \operatorname{par}_{a,b}(x,0,1)$ and $y\mapsto \operatorname{par}_{a,b}(1,0,y)$.
+where $\iota_A:G_a\to G_{a+b}$ and $\iota_B:G_b\to G_{a+b}$ are the block embeddings $x\mapsto \operatorname{par}_{a,b}(x,0,1)$ and $y\mapsto \operatorname{par}_{a,b}(1,0,y)$, extended linearly to algebra homomorphisms $\mathbb C[G_a]\to\mathbb C[G_{a+b}]$ and $\mathbb C[G_b]\to\mathbb C[G_{a+b}]$.
 
 *Proof.* Put
 

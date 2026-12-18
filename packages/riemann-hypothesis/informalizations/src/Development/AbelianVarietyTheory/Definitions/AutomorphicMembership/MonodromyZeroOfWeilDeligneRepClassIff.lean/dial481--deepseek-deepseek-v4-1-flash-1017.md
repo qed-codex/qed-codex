@@ -11,23 +11,23 @@ license: "CC-BY-4.0"
 
 # Mathematical Exposition
 
-This module develops the theory of finite-dimensional complex Weil–Deligne representations attached to a place of a number field, together with the isomorphism classes of such representations and the operations and invariants that descend to those classes. The central result is the monodromy-zero criterion: for a Weil–Deligne representation $X$, the associated isomorphism class has zero monodromy if and only if the monodromy operator $N_X$ is zero. The main construction is to quotient the finite-dimensional representations by isomorphism after putting each representation into a standard model on $\mathbb C^n$, so that dimension, direct sums, twists, tensor products, duals, characteristic polynomials, eigenvalue multisets, and the properties of being unramified, monodromy-zero, or tempered are all well defined on classes. The special representations $\mathrm{Sp}_n$ and several temperedness examples illustrate the theory.
+This module develops the theory of finite-dimensional complex Weil–Deligne representations at a place of a number field, together with the isomorphism classes of such representations and the operations and invariants that descend to those classes. The central result is the monodromy-zero criterion: for a Weil–Deligne representation $X$, its isomorphism class has zero monodromy if and only if the monodromy operator $N_X$ is zero. The main construction is to quotient the finite-dimensional representations by isomorphism after putting each representation into a standard model on $\mathbb C^n$, so that dimension, direct sums, twists, tensor products, duals, characteristic polynomials, eigenvalue multisets, and the properties of being unramified, monodromy-zero, or tempered are all well defined on classes. The special representations $\mathrm{Sp}_n$ and several temperedness examples illustrate the theory.
 
 ## 1. Setting, smoothness, and inertia
 
-Let $E$ be a number field, let $\Omega$ be a field extension of $E$, let $A$ be a valuation subring of $\Omega$, and let $w$ be a height-one prime of the ring of integers $\mathcal O_E$. Assume that $A$ lies over $w$: for every $x\in \mathcal O_E$, one has $v_A(\operatorname{alg}(x))<1$ if and only if $x\in w$. Here $v_A$ is the valuation attached to $A$ and $\operatorname{alg}:E\to \Omega$ is the structure map. Write
+Let $E$ be a number field, let $\Omega$ be a field extension of $E$, let $A$ be a valuation subring of $\Omega$, and let $w$ be a height-one prime of the ring of integers $\mathcal O_E$. Assume that $A$ lies over $w$: for every $x\in \mathcal O_E$, one has $v_A(\operatorname{alg}(x))<1$ if and only if $x\in w$. Here $v_A$ is the valuation of the valuation subring $A$ and $\operatorname{alg}:E\to \Omega$ is the structure map. Write
 
 $$
 G=\operatorname{Aut}_E(\Omega)
 $$
 
-for the group of $E$-algebra automorphisms of $\Omega$. Let $W\subseteq G$ be the Weil subgroup determined by the place-over datum, and let $I\subseteq G$ be the inertia subgroup at $A$. There is a canonical inclusion $I\to W$. Put
+for the group of $E$-algebra automorphisms of $\Omega$. Put
 
 $$
 q=\#(\mathcal O_E/w).
 $$
 
-This is a positive integer greater than $1$. For $\sigma\in W$, write $\deg(\sigma)\in\mathbb Z$ for its degree. Choose a Frobenius element $\gamma\in W$, so $\deg(\gamma)=1$.
+This is a positive integer greater than $1$. Let $I\subseteq G$ be the inertia subgroup at $A$, consisting of those $\sigma\in G$ such that $\sigma(A)=A$ and $\sigma$ induces the identity on the residue field of $A$, and let $W\subseteq G$ be the Weil subgroup, consisting of those $\sigma\in G$ with $\sigma(A)=A$ whose induced automorphism on the residue field of $A$ is an integer power $x\mapsto x^{q^n}$ of the $q$-power Frobenius. There is a canonical inclusion $I\to W$. For $\sigma\in W$, write $\deg(\sigma)\in\mathbb Z$ for this integer exponent $n$. Choose a Frobenius element $\gamma\in W$, so $\deg(\gamma)=1$.
 
 For $c\in\mathbb C^\times$, define the unramified character
 

@@ -11,7 +11,7 @@ license: "CC-BY-4.0"
 
 # Mathematical Exposition
 
-Let $F$ be a number field, $A_F$ its finite adele ring, and for each height-one prime $v$ of the ring of integers let $F_v$ be the corresponding completion and $O_v\subset F_v$ the adic completion integers, equivalently the valuation ring of the $v$-adic valuation. The finite adele ring is the restricted product of the $F_v$ with distinguished open subgroups $O_v$. Let
+Let $F$ be a number field, $A_F$ its finite adele ring, and for each height-one prime $v$ of the ring of integers let $F_v$ be the corresponding completion and $O_v\subset F_v$ the adic completion integers, equivalently the valuation ring of the $v$-adic valuation. The finite adele ring is the restricted product of the $F_v$ with respect to the open subgroups $O_v$. Let
 
 $$
 I=\{a\in A_F : a_v\in O_v \text{ for every }v\}
@@ -22,7 +22,7 @@ be the set of integral finite adeles. The two main results are that $I$ is open 
 <!-- lean: GlobalTheory.IntegralNeighbourhoodZero.isOpen_integral -->
 **Theorem 1.** Let $F$ be a field which is a number field. With the notation above, the set $I$ of integral finite adeles is open in $A_F$.
 
-*Proof.* For each height-one prime $v$, the $v$-adic valuation on $F_v$ is nontrivial, and $O_v$ is its valuation ring; the valuation ring of a nontrivially valued field is open in the valuation topology. The restricted-product openness criterion says that in a restricted product with distinguished open subgroups, the set of elements whose component at every index lies in a prescribed open subset is open provided the prescribed subset equals the distinguished subgroup for all but finitely many indices. Applying this criterion with the prescribed open subset $O_v$ for every $v$, which is exactly the distinguished subgroup at every index, shows that the set of restricted-product elements all of whose components lie in $O_v$ is open. This set is precisely $I$. Hence $I$ is open. $\square$
+*Proof.* For each height-one prime $v$, the $v$-adic valuation on $F_v$ is nontrivial, and $O_v$ is its valuation ring; the valuation ring of a nontrivially valued field is open in the valuation topology. The restricted-product openness criterion says that in a restricted product with respect to open subgroups $A_v$, the set of elements whose component at every index lies in a prescribed open subset is open provided the prescribed subset equals $A_v$ for all but finitely many indices. Applying this criterion with the prescribed open subset $O_v$ for every $v$ shows that the set of restricted-product elements all of whose components lie in $O_v$ is open. This set is precisely $I$. Hence $I$ is open. $\square$
 
 <!-- lean: GlobalTheory.IntegralNeighbourhoodZero.nsmul_integral_mem_nhds_zero -->
 **Theorem 2.** Let $F$ be a field which is a number field, and let $M$ be a positive integer. Then the set

@@ -11,7 +11,7 @@ license: "CC-BY-4.0"
 
 # Mathematical Exposition
 
-This module studies a finite-dimensional complex matrix model attached to a pair of natural numbers \(P,Q\). It packages the imported subgroup `Upq P Q` of the complex general linear group as a group \(G_{P,Q}\), equips it with its inherited topology and Borel measurable structure, and introduces the real matrix space \(\mathfrak g_{P,Q}\) cut out by the equation \(X^*J_{P,Q}+J_{P,Q}X=0\). The central constructions are an Ω-Lebesgue measure on \(\mathfrak g_{P,Q}\), a small-exponential-ball density called Ω-density, and a `CDHaar` datum bundling compatible Haar measures. The main results assert that any such datum gives Haar measures on all \(G_{P,Q}\), probability measures on the slices \(G_{N,0}\), and a common nonzero finite density constant for the pair \(G_{P,Q}\) and \(G_{P+Q,0}\).
+This module studies a finite-dimensional complex matrix model for a pair of natural numbers \(P,Q\). It packages the imported subgroup `Upq P Q` of the complex general linear group as a group \(G_{P,Q}\), equips it with its inherited topology and Borel measurable structure, and introduces the real matrix space \(\mathfrak g_{P,Q}\) cut out by the equation \(X^*J_{P,Q}+J_{P,Q}X=0\). The central constructions are an Ω-Lebesgue measure on \(\mathfrak g_{P,Q}\), a small-exponential-ball density called Ω-density, and a `CDHaar` datum bundling compatible Haar measures. The main results assert that any such datum gives Haar measures on all \(G_{P,Q}\), probability measures on the slices \(G_{N,0}\), and a common nonzero finite density constant for the pair \(G_{P,Q}\) and \(G_{P+Q,0}\).
 
 Let \(J_{P,Q}\) denote the imported block matrix `Jpq P Q`,
 $$

@@ -58,7 +58,7 @@ $$
 $$
 
 <!-- lean: GlobalTheory.LocLanglands.IsTateEps -->
-**Definition 6 (Tate epsilon factor).** Let $\psi:k\to S^1$ be an additive character and $\chi:k^\times\to\mathbb C^\times$ a multiplicative character. A complex number $e$ is a Tate epsilon factor for the pair $(\psi,\chi)$ if there exist $c\in k^\times$, $a\in\mathbb N$, and a finite set $S\subset k^\times$ such that $c$ is a conductor of $\psi$, $\chi$ has exponent $a$, $S$ represents the shell of level $a$ relative to $c$, and
+**Definition 6 (Tate epsilon factor).** Let $\psi:k\to S^1$ be an additive character and $\chi:k^\times\to\mathbb C^\times$ a multiplicative character. A complex number $e$ is a Tate epsilon factor for the pair $(\psi,\chi)$, written $\operatorname{IsTateEps}(\psi,\chi,e)$, if there exist $c\in k^\times$, $a\in\mathbb N$, and a finite set $S\subset k^\times$ such that $c$ is a conductor of $\psi$, $\chi$ has exponent $a$, $S$ represents the shell of level $a$ relative to $c$, and
 
 $$
 e=q_k^{-a/2}\sum_{s\in S}\chi(s)^{-1}\psi(s).
@@ -125,7 +125,7 @@ $$
 \ell(\pi(u)v)=\psi_{\mathrm{std}}(u)\ell(v)
 $$
 
-for every $u\in N_r$ and $v\in V$, where $\psi_{\mathrm{std}}$ is the standard Whittaker character of $N_r$ obtained from the superdiagonal entries.
+for every $u\in N_r$ and $v\in V$, where $\psi_{\mathrm{std}}(u)=\psi\bigl(\sum_{i=0}^{r-2}u_{i,i+1}\bigr)$ is the standard Whittaker character of $N_r$ obtained from the sum of its superdiagonal entries.
 
 <!-- lean: GlobalTheory.LocLanglands.HasPairEps -->
 **Definition 14 (Pair epsilon identity).** Let $\psi:k\to S^1$ be an additive character. Let $\pi$ be a complex representation of $GL_{m+1}(k)$ on $V$, let $\tau$ be a complex representation of $GL_m(k)$ on $V'$, and let $\eta\in\mathbb C$. The pair $(\pi,\tau)$ has pair epsilon factor $\eta$ if, for every central character $\omega$ of $\tau$, every Whittaker functional $\ell$ for $\pi$ with respect to $\psi$, every Whittaker functional $\ell'$ for $\tau$ with respect to $\psi^{-1}$, every right-invariant integral $T$, and all $s\in V$, $s'\in V'$,
@@ -143,13 +143,13 @@ $$
 *Proof.* Every element of $GL_0(k)$ equals the identity, so the translated function $g\mapsto f(gx)$ is the same as $f$.
 
 <!-- lean: GlobalTheory.LocLanglands.hasPairEps_zero_iff -->
-**Theorem 16 (Pair epsilon in size zero).** Let $\psi$ be an additive character of $k$, let $\chi:k^\times\to\mathbb C^\times$ be a multiplicative character, and let $\eta\in\mathbb C$. Let $\pi$ be the determinant representation of $GL_1(k)$ on $\mathbb C$ attached to $\chi$, and let $\tau$ be the trivial determinant representation of $GL_0(k)$ on $\mathbb C$. Then the pair epsilon identity holds for $(\pi,\tau,\eta)$ if and only if $\eta=1$.
+**Theorem 16 (Pair epsilon in size zero).** Let $\psi$ be an additive character of $k$, let $\chi:k^\times\to\mathbb C^\times$ be a multiplicative character, and let $\eta\in\mathbb C$. Let $\pi$ be the one-dimensional determinant representation of $GL_1(k)$ on $\mathbb C$ given by $\pi(g)z=\chi(\det g)z$, and let $\tau$ be the trivial one-dimensional representation of $GL_0(k)$ on $\mathbb C$ given by $\tau(g)z=z$. Then the pair epsilon identity holds for $(\pi,\tau,\eta)$ if and only if $\eta=1$.
 
 *Proof.* Since $GL_0(k)$ is trivial, every $g\in GL_0(k)$ equals $1$, and hence $\tilde g=1$. Also $\operatorname{corner}(1)=1$ and $\widetilde{\operatorname{corner}(1)}=1$. Thus the two test functions appearing in the defining identity of $\operatorname{HasPairEps}$ coincide. Applying the evaluation integral at $1$ to a test function whose value at $1$ is nonzero gives $1=\eta$. Conversely, if $\eta=1$, the two sides of the defining identity are equal.
 
 ## 3. Local Artin maps
 
-Let $\Omega$ be a field, let $A\subset\Omega$ be a valuation subring, let $E$ be a number field with an embedding $E\to\Omega$, and assume that $\Omega$ is an algebraic closure of $E$. Let $w$ be a height-one place of the ring of integers of $E$, and let $h$ witness that $A$ lies over $w$, meaning that for every $x$ in the ring of integers of $E$, the valuation at $A$ of $x$ is less than $1$ exactly when $x$ belongs to $w$. Let $E_w$ be the completion at $w$. Let $G(E,\Omega)$ be the group of $E$-automorphisms of $\Omega$, and let $W_w\le G(E,\Omega)$ be the Weil group attached to $w$. Let $\mathcal I_A\le G(E,\Omega)$ be the inertia subgroup at $A$, with natural inclusion $\iota:\mathcal I_A\to W_w$. Let $\nu_w$ be the normalized additive valuation on $E_w^\times$, and let $\deg:W_w\to\mathbb Z$ be the degree character.
+Let $\Omega$ be a field, let $A\subset\Omega$ be a valuation subring, let $E$ be a number field with an embedding $E\to\Omega$, and assume that $\Omega$ is an algebraic closure of $E$. Let $w$ be a height-one place of the ring of integers of $E$, and let $h$ witness that $A$ lies over $w$, meaning that for every $x$ in the ring of integers of $E$, the valuation at $A$ of $x$ is less than $1$ exactly when $x$ belongs to $w$. Let $E_w$ be the completion at $w$. Let $G(E,\Omega)$ be the group of $E$-automorphisms of $\Omega$, and let $W_w\le G(E,\Omega)$ be the local Weil group of $A$ over $w$ (the subgroup of the decomposition group of $A$ in $G(E,\Omega)$ whose elements act on the residue field of $A$ as integer powers of the Frobenius automorphism). Let $\mathcal I_A\le G(E,\Omega)$ be the inertia subgroup at $A$, with natural inclusion $\iota:\mathcal I_A\to W_w$. Let $\nu_w$ be the normalized additive valuation on $E_w^\times$, and let $\deg:W_w\to\mathbb Z$ be the degree character (assigning to $\sigma\in W_w$ the integer exponent of Frobenius induced on the residue field of $A$).
 
 Let $\mathbb I_E$ be the idele group of $E$, let $\mathrm{loc}_w:E_w^\times\to\mathbb I_E$ be the local idele embedding at $w$, and let $\mathrm{ab}:G(E,\Omega)\to G(E,\Omega)^{\mathrm{ab}}$ be the abelianization map. A global Artin map is a homomorphism $\mathrm{art}:\mathbb I_E\to G(E,\Omega)^{\mathrm{ab}}$ satisfying the standard global reciprocity axioms: it is an open quotient map, has the prescribed reciprocity kernel, and is compatible with local inertia and Frobenius data. A character of a topological group is smooth if its kernel is open. For a character of $W_w$, smoothness means that the set of inertia elements on which the character is trivial is open.
 
@@ -207,7 +207,7 @@ $$
 
 ## 4. Local extension and induction
 
-Let $K$ be a number field with an embedding $K\to\Omega$, let $L$ be a field with an embedding $L\to\Omega$, and let $v$ be a height-one place of $K$ with witness $h$ that $A$ lies over $v$. Let $W_h$ be the corresponding Weil group. A Weil–Deligne representation over $h$ is an isomorphism class of finite-dimensional complex Weil–Deligne representations of $W_h$ with nilpotent monodromy; it has a dimension and a direct sum.
+Let $K$ be a number field with an embedding $K\to\Omega$, let $L$ be a field with an embedding $\operatorname{alg}_{L\to\Omega}:L\to\Omega$, and let $v$ be a height-one place of $K$ with witness $h$ that $A$ lies over $v$. Let $W_h$ be the corresponding Weil group. A Weil–Deligne representation over $h$ is an isomorphism class of finite-dimensional complex Weil–Deligne representations of $W_h$ with nilpotent monodromy; it has a dimension and a direct sum.
 
 <!-- lean: GlobalTheory.LocLanglands.IsLocalExt -->
 **Definition 24 (Local extension condition).** The field $L$ is locally contained in the Weil group at $K$ if, for every $\sigma\in G(K,\Omega)$, there exists $\gamma\in W_h$ such that for every $x\in L$,
@@ -282,9 +282,9 @@ $$
 \varepsilon\bigl(L,v,h,\psi,\mathrm{WD}(\chi\circ\alpha)\bigr)
 $$
 
-is a Tate epsilon factor for the pair $(\psi,\chi)$. Here $\mathrm{WD}(\chi\circ\alpha)$ is the Weil–Deligne representation attached to the smooth character $\chi\circ\alpha$.
+is a Tate epsilon factor for the pair $(\psi,\chi)$. Here $\mathrm{WD}(\chi\circ\alpha)$ is the one-dimensional Weil–Deligne representation on $\mathbb C$ with Weil-group action $\rho(\sigma)z=(\chi(\alpha(\sigma)))z$ and zero monodromy $N=0$.
 
-*Induction.* Let $K,L$ be number fields with embeddings into $\Omega$ as algebraic closures, with a $K$-algebra structure on $L$ and with the scalar tower $K\to L\to\Omega$. Let $v$ be a height-one place of $K$, let $v'$ be a height-one place of $L$, and let $h,h'$ witness that $A$ lies over $v$ and $v'$. Assume $\operatorname{IsLocalExt}(L,h)$. Let $\psi:K_v\to S^1$ be a continuous nontrivial additive character, and let $\psi':L_{v'}\to S^1$ be a continuous additive character satisfying
+*Induction.* Let $K,L$ be number fields with embeddings into $\Omega$ as algebraic closures, with a $K$-algebra structure on $L$ and with the scalar tower $K\to L\to\Omega$. Let $v$ be a height-one place of $K$, let $v'$ be a height-one place of $L$, and let $h,h'$ witness that $A$ lies over $v$ and $v'$. Write $\operatorname{alg}_{K_v}:K\to K_v$ and $\operatorname{alg}_{L_{v'}}:L\to L_{v'}$ for the canonical completion embeddings, and $\operatorname{Tr}_{L/K}:L\to K$ for the field trace. Assume $\operatorname{IsLocalExt}(L,h)$. Let $\psi:K_v\to S^1$ be a continuous nontrivial additive character, and let $\psi':L_{v'}\to S^1$ be a continuous additive character satisfying
 
 $$
 \psi'(\operatorname{alg}_{L_{v'}}(z))

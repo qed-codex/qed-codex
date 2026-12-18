@@ -92,7 +92,7 @@ $$ (1-\sqrt{2\delta})\operatorname{Re}\operatorname{tr}Q\le \operatorname{Re}\op
 where $\mathrm{Id}$ is the identity matrix.
 
 <!-- lean: Formalism.CyclotomicNorms.monicOf -->
-**Definition 13 (Monic polynomial attached to coefficients).** For a field $F$, a natural number $N$, and a coefficient vector $\mathbf a=(a_0,\dots,a_{N-1})\in F^N$, define
+**Definition 13 (Monic polynomial from coefficients).** For a field $F$, a natural number $N$, and a coefficient vector $\mathbf a=(a_0,\dots,a_{N-1})\in F^N$, define
 $$ \mu_{\mathbf a}(X)=X^N+\sum_{i=0}^{N-1}a_iX^i. $$
 This is a monic polynomial, with the usual interpretation when $N=0$.
 

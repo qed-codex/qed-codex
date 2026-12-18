@@ -32,7 +32,7 @@ $$
 g=u\,M(\tau,d)\,u'
 $$
 
-with $u,u'\in U_n(F)$, and the monomial factor $M(\tau,d)$ is uniquely determined by $g$. The proof has two parts. First, column reduction by upper unitriangular column operations produces a matrix whose columns have distinguished nonzero entries in distinct rows. Second, a comparison of entries shows that the monomial middle factor is unique.
+with $u,u'\in U_n(F)$, and the monomial factor $M(\tau,d)$ is uniquely determined by $g$. The proof has two parts. First, column reduction by upper unitriangular column operations produces a matrix whose columns have lowest nonzero entries in distinct rows. Second, a comparison of entries shows that the monomial middle factor is unique.
 
 ## Auxiliary lemmas
 
@@ -179,7 +179,7 @@ $$
 u_{a,b}=\frac{H_{a,\sigma^{-1}(b)}}{H_{b,\sigma^{-1}(b)}}.
 $$
 
-The denominator is nonzero because the distinguished nonzero entry in column $\sigma^{-1}(b)$ occurs in row $b$. For $a>b$, the numerator vanishes by the column-reduction property, since $\sigma(\sigma^{-1}(b))=b<a$. Thus $u$ is upper triangular. Its diagonal entries are $1$, so $u\in U_n(F)$ by Lemma 4.
+The denominator is nonzero because $H_{b,\sigma^{-1}(b)}=H_{\sigma(\sigma^{-1}(b)),\sigma^{-1}(b)}\ne 0$ by the column-reduction property. For $a>b$, the numerator vanishes by the column-reduction property, since $\sigma(\sigma^{-1}(b))=b<a$. Thus $u$ is upper triangular. Its diagonal entries are $1$, so $u\in U_n(F)$ by Lemma 4.
 
 For every $a,c$, using Lemma 2,
 

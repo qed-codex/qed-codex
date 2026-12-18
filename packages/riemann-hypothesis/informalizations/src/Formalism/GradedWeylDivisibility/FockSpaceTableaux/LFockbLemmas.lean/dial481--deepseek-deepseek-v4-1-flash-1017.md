@@ -13,7 +13,7 @@ license: "CC-BY-4.0"
 
 The main result is a self-pairing identity for the Fock pairing on complex multivariate polynomials. For a polynomial \(f\) in variables indexed by an arbitrary type \(\sigma\), the pairing of \(f\) with itself is the complex number obtained by summing, over the finitely many monomials occurring in \(f\), the squared modulus of the corresponding coefficient multiplied by the factorial weight of the exponent vector. In particular, the self-pairing is the image under the inclusion \(\mathbb R \hookrightarrow \mathbb C\) of a real sum.
 
-Let \(f\) be a complex multivariate polynomial, and for a monomial exponent vector \(m\) write \(f_m\) for the coefficient of \(m\) in \(f\). The support of \(m\) is the finite set of variables in which the exponent is nonzero, and the associated monomial weight is
+Let \(f\) be a complex multivariate polynomial, and for a monomial exponent vector \(m\) write \(f_m\) for the coefficient of \(m\) in \(f\). The support of \(m\) is the finite set of variables in which the exponent is nonzero, and its monomial factorial weight is
 
 \[
 m!=\prod_{k\in \operatorname{supp}(m)} m_k! .

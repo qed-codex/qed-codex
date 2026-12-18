@@ -455,7 +455,7 @@ $$
 \tau_i:\mathbb F_p[X]\to \mathrm{GL}_N(p)\to\mathbb C
 $$
 
-and channels $ch_i:\{1,\dots,m\}\to\mathbb F_p^\times$, let $\mathcal G_{p,N,ch}$ be the imported finite good set of tuples $(F_i)$ in the product of the squarefree sets $\mathcal S_{p,N}$ satisfying the goodness condition determined by the channels. Define
+and channels $ch_i:\{1,\dots,m\}\to\mathbb F_p^\times$, define the **prime-to-$\ell$ part** of a nonzero element $x\in\overline{\mathbb F}_p^\times$ of finite multiplicative order $\ell^b r$ (with $\ell$ prime and $\gcd(\ell,r)=1$) to be $x^{\ell^b c}$, where $c\in\{0,\dots,r-1\}$ satisfies $\ell^b c\equiv 1\pmod r$, and write $v_\ell(n)$ for the $\ell$-adic valuation of a positive integer $n$ (the largest exponent $k$ with $\ell^k\mid n$). Let $\mathcal G_{p,N,ch}$ be the finite good set of tuples $(F_i)\in\prod_{i\in I}\mathcal S_{p,N}$ satisfying: (i) for every $i\in I$, distinct roots of $F_i$ in $\overline{\mathbb F}_p$ have distinct prime-to-$\ell$ parts for every prime $\ell$ outside the bad-prime set $\mathcal B(N)$ ($\ell=p$ or $p^e<\ell^{4v_\ell(p^e-1)}$ for some $1\le e\le N$); (ii) for every $i\in I$, $j\in\{1,\dots,m\}$, prime $\ell\ne p$, and root $x$ of $F_i$, the prime-to-$\ell$ part of $x$ differs from those of $ch_{i,j}$ and $ch_{i,j}^{-1}$ (viewed in $\overline{\mathbb F}_p$ via $\mathbb F_p\hookrightarrow\overline{\mathbb F}_p$); (iii) there is no $a\ge1$ with $2a\le N$ such that every $F_i$ has a divisor of degree $a$; and (iv) some $F_i$ has an irreducible divisor $h$ of prime degree with $N<2\deg h$ and $\deg h+3\le N$. Define
 
 $$
 E_{\mathrm{good}}(\gamma)
@@ -464,7 +464,7 @@ E_{\mathrm{good}}(\gamma)
 \prod_{i\in I}\zeta(\tau_i(F_i))(\gamma_i).
 $$
 
-This is the good-sum construction attached to the families and channels.
+This is the good-sum construction for the families and channels.
 
 <!-- lean: GlobalTheory.BadShare.Basic.not_isSeries_zero -->
 If $N=0$, no series exists: since the constant polynomial $1$ belongs to $\mathcal S_{p,0}$, a series would require a generic representation and hence a level $L$, but the defining inequality $s_L+k_L<0$ is impossible.

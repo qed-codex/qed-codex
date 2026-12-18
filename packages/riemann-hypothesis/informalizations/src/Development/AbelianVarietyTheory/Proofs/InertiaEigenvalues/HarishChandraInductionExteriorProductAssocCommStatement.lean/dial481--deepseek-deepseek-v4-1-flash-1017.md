@@ -33,7 +33,7 @@ $$
 
 for all $x,y\in G_n$.
 
-Given natural numbers $a,b,n$ and functions
+For $a,n\ge 0$, let $P_a^{(n)}=\{u\in G_n : u_{i,j}=0\text{ whenever }j<a\le i<n\}$ be the standard block upper-triangular parabolic subgroup of $G_n$. For $u\in G_n$, write $\operatorname{tl}_a(u)\in G_a$ and $\operatorname{br}_{a,b}(u)\in G_b$ for the invertible parts of the top-left $a\times a$ block and the $b\times b$ block starting at index $(a,a)$ (extended by zero outside $n$ and mapped to the identity if non-invertible). Given natural numbers $a,b,n$ and functions
 
 $$
 \alpha:G_a\to\mathbb C,\qquad \beta:G_b\to\mathbb C,
@@ -42,16 +42,21 @@ $$
 form their exterior product on the product group $G_a\times G_b$ by
 
 $$
-(x,y)\mapsto \alpha(x)\beta(y).
+(x,y)\mapsto \alpha(x)\beta(y),
 $$
 
-Let
+and define its Harish-Chandra induction $I_{a,b}(\alpha,\beta;n):G_n\to\mathbb C$ by
 
 $$
-I_{a,b}(\alpha,\beta;n):G_n\to\mathbb C
+I_{a,b}(\alpha,\beta;n)(x)
+=
+\frac{1}{|P_a^{(n)}|}
+\sum_{\substack{y\in G_n\\ y^{-1}xy\in P_a^{(n)}}}
+\alpha\bigl(\operatorname{tl}_a(y^{-1}xy)\bigr)\,
+\beta\bigl(\operatorname{br}_{a,b}(y^{-1}xy)\bigr).
 $$
 
-be the result of applying Harish-Chandra induction to this exterior product, so that $I_{a,b}(\alpha,\beta;n)$ is a complex-valued function on $G_n$. Equivalently, $I_{a,b}(\alpha,\beta;n)$ is the induced product of $\alpha$ and $\beta$ in degree $n$. The theorem below concerns this operation only when the degrees are compatible with the sums appearing in its statement.
+The theorem below concerns this operation when the degrees are compatible with the sums appearing in its statement.
 
 ## Main theorem
 

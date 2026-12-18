@@ -11,11 +11,11 @@ license: "CC-BY-4.0"
 
 # Mathematical Exposition
 
-This module develops the arithmetic and local-field bookkeeping for a “host” construction attached to two distinct odd primes \(q,d\) and an integer \(e\ge 0\). The central objects are a modulus
+This module develops the arithmetic and local-field bookkeeping for a “host” construction built from two distinct odd primes \(q,d\) and an integer \(e\ge 0\). The central objects are a modulus
 \[
 N_{e,q,d}=2^{e+2}qd,
 \]
-a reciprocity homomorphism from the unit group modulo \(N_{e,q,d}\) to a product of sign groups and a \(2\)-adic quotient group, and the associated Dirichlet characters. The main results establish:
+a reciprocity homomorphism from the unit group modulo \(N_{e,q,d}\) to a product of sign groups and a \(2\)-adic quotient group, and the resulting Dirichlet characters. The main results establish:
 
 - existence and uniqueness of Frobenius units at each prime;
 - the inertia–conductor correspondence for Dirichlet characters;
@@ -78,7 +78,7 @@ Let \(E_0=(\mathbb Z/2\mathbb Z)\times(\mathbb Z/2\mathbb Z)\), and let \(H\) be
 \[
 r:(\mathbb Z/N\mathbb Z)^\times \longrightarrow \operatorname{Multiplicative}(E_0\times H),
 \]
-and an additive character \(\psi:E_0\times H\to\mathbb C^\times\). The associated Dirichlet character \(\chi_{r,\psi}\) is defined on a unit \(u\) by first applying \(r\), then applying \(\psi\):
+and an additive character \(\psi:E_0\times H\to\mathbb C^\times\). The Dirichlet character \(\chi_{r,\psi}\) is defined on a unit \(u\) by first applying \(r\), then applying \(\psi\):
 \[
 \chi_{r,\psi}(u)=\psi\bigl(\operatorname{toAdd}(r(u))\bigr).
 \]
@@ -103,7 +103,11 @@ For a subgroup \(I\) of \(E_0\times H\), the coset mean of \(\psi\) over a coset
 \]
 If \(\psi\) is trivial on \(I\), this mean equals \(\psi(h)\). If \(\psi\) is not trivial on \(I\), the mean is \(0\).
 
-For the arithmetic data \(\operatorname{cftData}(q_1,d,r)\), the primitive-value function has the following ramified behaviour. If \(p\) is prime and \(i\ge 1\), then under triviality of \(\psi\) on the inertia subgroup at \(p\),
+For the arithmetic data \(\operatorname{cftData}(q_1,d,r)\) (which packages the primes \(q_1,d\), the inertia subgroups \(\operatorname{inertia}_p\), and the Frobenius elements \(\operatorname{frob}_p=\operatorname{toAdd}(r(\operatorname{frobUnit}(N,p)))\)), the primitive-value function is defined for \(n\in\mathbb N\) by
+\[
+\operatorname{primVal}(n)=\prod_{p\mid n}\operatorname{cosetMean}\bigl(\operatorname{inertia}_p,v_p(n)\cdot\operatorname{frob}_p,\psi\bigr),
+\]
+where the product runs over prime divisors \(p\) of \(n\) and \(v_p(n)\) is the \(p\)-adic valuation of \(n\). It has the following ramified behaviour. If \(p\) is prime and \(i\ge 1\), then under triviality of \(\psi\) on the inertia subgroup at \(p\),
 \[
 \operatorname{primVal}(p^i)=\psi(\operatorname{frob}_p)^i,
 \]
@@ -118,11 +122,11 @@ Moreover, for \(N>0\) and \(n\ne 0\), the primitive value at \(n\) equals the pr
 
 ## 4. Host arithmetic setup
 
-Throughout the host construction one assumes the imported condition \(\operatorname{HostHyp}(q,d)\). Its relevant consequences used below are that \(q\) and \(d\) are distinct odd primes, with
+Throughout the host construction one assumes the condition \(\operatorname{HostHyp}(q,d)\), which states that \(q\) and \(d\) are primes satisfying
 \[
-q\equiv 3\pmod 8,\qquad d\equiv 7\pmod 8,
+q\equiv 3\pmod 8,\qquad d\equiv 7\pmod{16},\qquad \left(\frac{-d}{q}\right)=1.
 \]
-together with the reciprocity relation built into the hypothesis. In particular,
+In particular, \(d\equiv 7\pmod 8\) and
 \[
 q\ne 2,\qquad d\ne 2,\qquad q\ne d.
 \]
@@ -192,7 +196,7 @@ is defined on a unit \(u\) by reducing \(u\) modulo \(d\), \(q\), and \(2^{e+2}\
 \operatorname{sQ}_q(u\bmod q)\bigr),\qquad
 \operatorname{hcl}_e(u\bmod 2^{e+2}),
 \]
-where \(\operatorname{hcl}_e\) is the imported quotient map from units modulo \(2^{e+2}\) to the \(2\)-adic quotient group, and \(HA_e\) is its additive notation.
+where \(H_e=(\mathbb Z/2^{e+2}\mathbb Z)^\times/\langle -1\rangle\) is the \(2\)-adic quotient group, \(\operatorname{hcl}_e:(\mathbb Z/2^{e+2}\mathbb Z)^\times\to H_e\) is the canonical quotient map, and \(HA_e\) is \(H_e\) written additively.
 
 More generally, if
 \[
@@ -281,7 +285,26 @@ If \(d\) is coprime to \(2^{e+2}\), the Frobenius element at \(d\) is
 \]
 Combining these statements gives the imported local condition \(\operatorname{HostLocal}\) for the host data.
 
-The host data also satisfy the imported condition \(\operatorname{HostFacts}\), which packages the local facts at \(2,q,d\) and at unramified primes. Moreover, the imported balance identity
+The host data also satisfy the condition \(\operatorname{HostFacts}\) (primality and distinctness of \(q,d\) from \(2\) and each other, trivial inertia outside \(\{2,q,d\}\), first \(E_0\)-coordinate vanishing on inertia and Frobenius at \(2\) and \(q\), and \(\operatorname{inertia}_d=\{0,\operatorname{sgc0}\}\)). To state the balance identity, write \(\operatorname{InPhi}(g)\) for the condition that the first \(E_0\)-coordinate of \(g\in E_0\times H\) is \(0\), \(\Phi_{\mathrm{set}}=\{g\in E_0\times H:\operatorname{InPhi}(g)\}\), and \(\operatorname{partner}(t,g)=((1,1),0)+g+((0,0),t)\) for \(t\in H\). Call a prime \(p\) inert for \(D\) if \(p\notin\{2,q,d\}\) and \(\neg\operatorname{InPhi}(\operatorname{frob}_p)\). For \(N\in\mathbb N\), \(a\in\mathbb R\), \(t\in H\), \(w:E_0\times H\to\mathbb R\), and \(\ell:\operatorname{AddChar}(E_0\times H,\mathbb C)\to\mathbb C\), define
+\[
+\operatorname{ASK}(D,N,a,t,w)
+=
+\sum_{\substack{p\le N\\ p\text{ inert}}}2\log p\sum_{\substack{1\le i\le N\\ \neg\operatorname{InPhi}(i\cdot\operatorname{frob}_p)}}\max\!\left(\frac{a}{p^i}-w(\operatorname{partner}(t,i\cdot\operatorname{frob}_p)),0\right)
++
+\log d\sum_{i=1}^{N}\sum_{\substack{g-\,i\cdot\operatorname{frob}_d\in\operatorname{inertia}_d\\ \neg\operatorname{InPhi}(g)}}\max\!\left(\frac{a}{d^i}-w(\operatorname{partner}(t,g)),0\right),
+\]
+\[
+\operatorname{MAIN}(\ell,a,w)
+=
+a\left(\log a-1-\gamma+\ell(\chi_C)-\frac{1}{|\Phi_{\mathrm{set}}|}\sum_{\rho\in\Phi_{\mathrm{set}}}\log w(\rho)\right),
+\]
+where \(\gamma\) is the Euler–Mascheroni constant, and
+\[
+\operatorname{De}(D,\ell,a,t,w)
+=
+\frac{1}{|\Phi_{\mathrm{set}}|}\sum_{\neg\operatorname{InPhi}(g)}\sum_{\psi}\overline{\psi(g)}\,w(\operatorname{partner}(t,g))\,G_\psi\!\left(\frac{a}{w(\operatorname{partner}(t,g))}\right),
+\]
+where \(\Lambda\) is the von Mangoldt function, \(\gamma\) is the Euler–Mascheroni constant, \(G_0(y) = G_z(y) = \sum_{1\le n\le y}\Lambda(n)(y/n-1) - y\log y + (1+\gamma)y\), and for \(\psi\ne 0\), \(G_\psi(y)=\sum_{1\le n\le y}\Lambda(n)\operatorname{primVal}(n)(y/n-1)+y\,\ell(\psi)\). Then the balance identity
 \[
 \operatorname{ASK}(\operatorname{hostData},N,a,t,w)
 -
@@ -289,7 +312,7 @@ The host data also satisfy the imported condition \(\operatorname{HostFacts}\), 
 =
 \operatorname{De}(\operatorname{hostData},\ell,a,t,w)
 \]
-holds under the stated positivity assumptions \(0<a\), positivity of the weight function \(w\), and the lower bound \(a/w(\rho)\le N\) for all \(\rho\) in the relevant set.
+holds under the stated positivity assumptions \(0<a\), \(w(\rho)>0\) for all \(\rho\in\Phi_{\mathrm{set}}\), and \(a/w(\rho)\le N\) for all \(\rho\in\Phi_{\mathrm{set}}\).
 
 ## 7. The special character \(\chi_C\) and its conductor
 
@@ -332,12 +355,12 @@ is injective: if two additive characters give the same Dirichlet character, then
 
 ## 8. The Galois-to-product map
 
-There is a homomorphism
+Let \(GG_e=(\mathbb Z^\times\times\mathbb Z^\times)\times H_e\). There is a homomorphism
 \[
 \operatorname{galoisToProduct}_e:
 GG_e\longrightarrow E_0\times HA_e
 \]
-from the imported Galois group \(GG_e\) to the product group, written additively on the target. It satisfies
+from \(GG_e\) to the product group, written additively on the target. It satisfies
 \[
 \operatorname{galoisToProduct}_e(gg')
 =
@@ -371,7 +394,7 @@ is equivalent to \(s=1\). Consequently, the first coordinate of \(\operatorname{
 
 The map sends the special sign element \(\operatorname{sg}_e=((-1,1),1)\in GG_e\) to \(\operatorname{sg}=((0,1),0)\), and sends the element \(((1,-1),1)\) to \(\operatorname{sgc0}=((1,0),0)\).
 
-If \(\operatorname{HostHyp}(q,d)\) and \(\operatorname{IsLayer}(e+2,q,d,\zeta,a,b)\) hold, and \(\sigma,\tau\) are automorphisms of the imported field \(E_{\zeta,a,b}\), then the map \(\operatorname{galE}_{e,\zeta,a,b}\) is multiplicative:
+For a number field \(L\) and elements \(\zeta,a,b\in L\), the condition \(\operatorname{IsLayer}(n,q,d,\zeta,a,b)\) states that \(\zeta\) is a primitive \(2^n\)-th root of unity, \(a^2=-q\), \(b^2=-d\), and \(L=\mathbb Q(\zeta,a,b)\). Write \(E_{\zeta,a,b}=\mathbb Q(a,b,\zeta+\zeta^{-1})\subseteq L\). For \(\sigma\in\operatorname{Gal}(E_{\zeta,a,b}/\mathbb Q)\), define \(\operatorname{galE}_{e,\zeta,a,b}(\sigma)\in GG_e\) to have sign components \((\operatorname{sgn}(\sigma,a),\operatorname{sgn}(\sigma,b))\) (where \(\operatorname{sgn}(\sigma,x)=\pm 1\) according as \(\sigma(x)=\pm x\)) and \(H_e\)-component \(\operatorname{hcl}_e(u)\) for a unit \(u\in(\mathbb Z/2^{e+2}\mathbb Z)^\times\) satisfying \(\sigma(\zeta+\zeta^{-1})=\zeta^u+\zeta^{-u}\) (or \(1\) if none exists). If \(\operatorname{HostHyp}(q,d)\) and \(\operatorname{IsLayer}(e+2,q,d,\zeta,a,b)\) hold, and \(\sigma,\tau\) are automorphisms of \(E_{\zeta,a,b}\), then the map \(\operatorname{galE}_{e,\zeta,a,b}\) is multiplicative:
 \[
 \operatorname{galE}_{e,\zeta,a,b}(\sigma\tau)
 =
@@ -421,7 +444,7 @@ is equivalent to
 \]
 Thus arithmetic inertia is exactly the preimage of the host inertia subgroup under the composition “first \(\operatorname{galE}\), then \(\operatorname{galoisToProduct}\)”.
 
-For Frobenius, suppose \(\sigma_0\) is an arithmetic Frobenius at \(P\), and suppose
+For Frobenius, recall that \(\sigma\) is an *arithmetic Frobenius at \(P\)* if \(\sigma(x)-x^p\in P\) for every integral element \(x\in\mathcal O_{E_{\zeta,a,b}}\). Suppose \(\sigma_0\) is an arithmetic Frobenius at \(P\), and suppose
 \[
 \operatorname{galoisToProduct}_e
 \bigl(

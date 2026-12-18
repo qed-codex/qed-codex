@@ -78,4 +78,4 @@ where \(\varepsilon_{a,b}\) denotes the exponent vector having coefficient \(1\)
 =
 \Delta.
 \]
-Indeed, row weight is additive over sums of exponent vectors, and a single exponent vector \(\varepsilon_{a,b}\) has row weight \(\mathbf e_a\). Summing over all \(k\) and \(p\) therefore gives exactly the displayed sum. The inequalities \(s_k\le n\) are used to place each \(p\) into the full column set. Thus the exponent vector associated with the bideterminant has row weight equal to the weighted degree of the bideterminant.
+Indeed, row weight is additive over sums of exponent vectors, and a single exponent vector \(\varepsilon_{a,b}\) has row weight \(\mathbf e_a\). Summing over all \(k\) and \(p\) therefore gives exactly the displayed sum. The inequalities \(s_k\le n\) are used to place each \(p\) into the full column set. Thus the exponent vector \(E\) of the bideterminant \(B\) has row weight equal to the weighted degree \(\Delta\) of \(B\).

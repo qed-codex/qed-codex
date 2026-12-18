@@ -19,7 +19,7 @@ $$
 \mathbb A_F=\mathbb A_{F,\infty}\times\mathbb A_{F,f},
 $$
 
-for the finite adele ring, the infinite adele ring, and the full adele ring, respectively. The main result of the module is that the adelic unitary spaces attached to number fields are locally compact, second-countable, and Hausdorff. The proof reduces these properties to local properness and compactness of completions, countability of finite places, restricted-product criteria, and the product decomposition of adeles.
+for the finite adele ring, the infinite adele ring, and the full adele ring, respectively. The main result of the module is that the adelic unitary groups over number fields are locally compact, second-countable, and Hausdorff. The proof reduces these properties to local properness and compactness of completions, countability of finite places, restricted-product criteria, and the product decomposition of adeles.
 
 <!-- lean: GlobalTheory.AdelicUnitaryTop.secondCountable_restrictedProduct -->
 **Lemma 1 (Second countability of restricted products).** Let $I$ be a countable index set. For each $i\in I$, let $X_i$ be a second-countable topological space and let $U_i\subseteq X_i$ be open. Then the restricted product $\prod^r_{i\in I}(X_i,U_i)$ is second-countable.
@@ -50,7 +50,7 @@ The first factor is a finite product of second-countable spaces, and the second 
 <!-- lean: GlobalTheory.AdelicUnitaryTop.locallyCompact_finiteAdele -->
 **Theorem 5 (Local compactness of finite adeles).** Let $F$ be a number field. The finite adele ring $\mathbb A_{F,f}$ is locally compact.
 
-*Proof.* By definition, $\mathbb A_{F,f}$ is the restricted product of the locally compact fields $F_v$ with respect to the distinguished subgroups $\mathfrak o_v$. Each $F_v$ is proper by Theorem 2, hence locally compact. Each $\mathfrak o_v$ is compact by Theorem 3 and open in $F_v$ because it is the valuation ring of a nontrivial valuation. The restricted-product local-compactness criterion for additive groups says that if every factor is locally compact and the distinguished subgroups are compact and open, then the restricted product is locally compact. Applying this criterion gives local compactness of $\mathbb A_{F,f}$.
+*Proof.* By definition, $\mathbb A_{F,f}$ is the restricted product of the locally compact fields $F_v$ with respect to the local integer rings $\mathfrak o_v$. Each $F_v$ is proper by Theorem 2, hence locally compact. Each $\mathfrak o_v$ is compact by Theorem 3 and open in $F_v$ because it is the valuation ring of a nontrivial valuation. The restricted-product local-compactness criterion for additive groups says that if every factor is locally compact and the restricting subgroups $\mathfrak o_v$ are compact and open, then the restricted product is locally compact. Applying this criterion gives local compactness of $\mathbb A_{F,f}$.
 
 <!-- lean: GlobalTheory.AdelicUnitaryTop.secondCountable_finiteAdele -->
 **Theorem 6 (Second countability of finite adeles).** Let $F$ be a number field. The finite adele ring $\mathbb A_{F,f}$ is second-countable.
@@ -103,14 +103,14 @@ where $R^{[E:F]}$ is the product of $[E:F]$ copies of $R$.
 
 *Proof.* The map is a ring homomorphism because $\sigma$ is an $F$-algebra endomorphism and the first tensor factor is fixed. It is $R$-linear. Choose an $F$-basis of $E$; the matrix of $\sigma$ has entries in $F$, hence acts by scalars in $R$ on the corresponding $R$-basis $1\otimes e_i$ of $R\otimes_F E$. Therefore $\sigma_R$ is an $R$-linear endomorphism of a finite free $R$-module and is continuous for the module topology.
 
-For a commutative $F$-algebra $R$ that is a topological ring, an $F$-algebra endomorphism $\sigma$ of $E$, a natural number $M$, and an $M\times M$ matrix $J$ over $E$, let $J_R$ denote the base change of $J$ to $M_M(R\otimes_F E)$ under $e\mapsto 1\otimes e$. The associated unitary group $\mathrm H(R,\sigma,J)$ is the subgroup
+For a commutative $F$-algebra $R$ that is a topological ring, an $F$-algebra endomorphism $\sigma$ of $E$, a natural number $M$, and an $M\times M$ matrix $J$ over $E$, let $J_R$ denote the base change of $J$ to $M_M(R\otimes_F E)$ under $e\mapsto 1\otimes e$. The unitary group $\mathrm H(R,\sigma,J)$ is the subgroup
 $$
 \mathrm H(R,\sigma,J) = \bigl\{\, g \in GL_M(R\otimes_F E) : \sigma_R(g)^T J_R g = J_R \,\bigr\},
 $$
 where $\sigma_R(g)$ applies $\sigma_R$ entrywise to $g$, equipped with the subspace topology inherited from $GL_M(R\otimes_F E)$ (with the $R$-module topology on $R\otimes_F E$).
 
 <!-- lean: GlobalTheory.AdelicUnitaryTop.lcsc_HA -->
-**Theorem 15 (Topological properties of the associated unitary groups).** Let $E/F$ be finite-dimensional. Let $R$ be a commutative $F$-algebra and a topological ring that is locally compact, second-countable, and Hausdorff. Let $\sigma$ be an $F$-algebra endomorphism of $E$, let $M$ be a natural number, and let $J$ be an $M\times M$ matrix over $E$. Then $\mathrm H(R,\sigma,J)$ is locally compact, second-countable, and Hausdorff.
+**Theorem 15 (Topological properties of unitary groups).** Let $E/F$ be finite-dimensional. Let $R$ be a commutative $F$-algebra and a topological ring that is locally compact, second-countable, and Hausdorff. Let $\sigma$ be an $F$-algebra endomorphism of $E$, let $M$ be a natural number, and let $J$ be an $M\times M$ matrix over $E$. Then $\mathrm H(R,\sigma,J)$ is locally compact, second-countable, and Hausdorff.
 
 *Proof.* This is the local-compactness theorem for the unitary groups $\mathrm H(R,\sigma,J)$ over locally compact, second-countable, Hausdorff $F$-algebras $R$. Its hypotheses are exactly the topological hypotheses on $R$ together with the algebraic data $E/F$, $\sigma$, and $J$. Applying it under the stated assumptions gives all three conclusions simultaneously.
 

@@ -35,7 +35,7 @@ $$
 The result is an element of $(\mathcal Q_\ell)^\times$. This is exactly the composition in the Lean definition `cyc F Ω l`.
 
 <!-- lean: Formalism.ConjugateSelfDual.IsPlaceOver -->
-**Definition 4 (Place lying over a height-one prime).** Let $F$ be a field, let $\mathcal O_F$ be the ring `NumberField.RingOfIntegers F` (the integral closure of $\mathbb Z$ in $F$), let $\Omega$ be a field with an $F$-algebra structure, let $A$ be a valuation subring of $\Omega$ with associated valuation $\nu_A$, and let $\mathfrak p$ be a height-one prime of $\mathcal O_F$. The valuation subring $A$ lies over $\mathfrak p$ if, for every $x \in \mathcal O_F$, one has
+**Definition 4 (Place lying over a height-one prime).** Let $F$ be a field, let $\mathcal O_F$ be the ring `NumberField.RingOfIntegers F` (the integral closure of $\mathbb Z$ in $F$), let $\Omega$ be a field with an $F$-algebra structure, let $A$ be a valuation subring of $\Omega$ with valuation $\nu_A$, and let $\mathfrak p$ be a height-one prime of $\mathcal O_F$. The valuation subring $A$ lies over $\mathfrak p$ if, for every $x \in \mathcal O_F$, one has
 
 $$
 \nu_A(x) < 1 \quad \Longleftrightarrow \quad x \in \mathfrak p,

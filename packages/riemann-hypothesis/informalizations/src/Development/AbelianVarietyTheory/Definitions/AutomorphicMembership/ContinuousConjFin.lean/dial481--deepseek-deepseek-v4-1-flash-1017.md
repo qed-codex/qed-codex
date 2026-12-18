@@ -21,10 +21,10 @@ $$
 \mathcal C_E=\prod_{\omega\in\Sigma_\infty}\mathbb C
 $$
 
-be the complex vector space of tuples indexed by infinite places. Let $\pi_\infty:\mathbb A_E\to\mathcal C_E$ be the projection of the full adele ring onto its infinite component.
+be the complex vector space of tuples indexed by infinite places. Let $\pi_\infty:\mathbb A_E\to\mathcal C_E$ be the projection of the full adele ring onto its infinite component, and let $\operatorname{diag}:E\to\mathbb A_E$ denote the diagonal embedding sending $k\in E$ to the principal adele whose component at every place is $k$ (and similarly $\operatorname{diag}:E\to\mathbb A_E^{\mathrm{fin}}$ for the diagonal embedding into the finite adele ring).
 
 <!-- lean: GlobalTheory.CuspRep.coord -->
-For a complex embedding $\tau:E\hookrightarrow\mathbb C$, let $\omega_\tau$ be the associated infinite place. Define the coordinate map
+For a complex embedding $\tau:E\hookrightarrow\mathbb C$, let $\omega_\tau\in\Sigma_\infty$ be the infinite place induced by $\tau$. Define the coordinate map
 
 $$
 \varepsilon_\tau:\mathcal C_E\to\mathbb C
@@ -476,7 +476,7 @@ $$
 <!-- lean: GlobalTheory.CuspRep.mulChi_one -->
 3. $M_1=\operatorname{id}$.
 
-Let $\rho_g$ denote the right regular action of $g\in G_a$ on functions.
+Let $\rho_g:\mathcal H_a\to\mathcal H_a$ denote the right regular action of $g\in G_a$, defined by $(\rho_g\phi)(h)=\phi(hg)$ for $h\in G_a$.
 
 <!-- lean: GlobalTheory.CuspRep.rt_mulChi -->
 **Lemma 5.5.** For every $g\in G_a$ and $\phi\in\mathcal H_a$,
@@ -629,7 +629,7 @@ Moreover, $\sigma^* v'$ is uniquely characterized by this relation: if finite pl
 The map $v\mapsto\sigma^*v$ is injective: if $\sigma^*v=\sigma^*w$, then $v(\sigma k)=w(\sigma k)$ for all $k$, and surjectivity of $\sigma$ gives $v=w$.
 
 <!-- lean: GlobalTheory.CuspRep.conjLoc -->
-For each finite place $v$, let $\widehat E_v$ be the completion of $E$ at $v$. There is a continuous ring homomorphism
+For each finite place $v$, let $\widehat E_v$ be the completion of $E$ at $v$, and write $\widehat k_v\in\widehat E_v$ for the image of $k\in E$ under the canonical embedding $E\hookrightarrow\widehat E_v$. There is a continuous ring homomorphism
 
 $$
 \sigma_v:\widehat E_{\sigma^*v}\to\widehat E_v

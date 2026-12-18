@@ -52,7 +52,7 @@ J_{N,\psi}=V/T_{N,\psi}.
 $$
 
 <!-- lean: GlobalTheory.PRep.Jacquet -->
-For the trivial character, write $J_N=J_{N,1}=V/T_{N,1}$. This is the Jacquet module attached to $N$.
+For the trivial character, write $J_N=J_{N,1}=V/T_{N,1}$. This is the Jacquet module of $\rho$ with respect to $N$.
 
 Let $N_G(N)=\{q\in G:qNq^{-1}=N\}$ be the normalizer of $N$.
 

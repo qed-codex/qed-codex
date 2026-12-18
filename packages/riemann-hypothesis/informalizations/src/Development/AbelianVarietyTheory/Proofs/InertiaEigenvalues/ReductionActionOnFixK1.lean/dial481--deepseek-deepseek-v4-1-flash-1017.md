@@ -11,7 +11,7 @@ license: "CC-BY-4.0"
 
 # Mathematical Exposition
 
-The main result of this module is that the finite group $\mathrm{GL}_n(\mathbb F_p)$ acts on the principal-congruence fixed subspace of a complex representation of $\mathrm{GL}_n(\mathbb Q_p)$, via a chosen lift of the reduction map, and that the associated complex monoid algebra acts by endomorphisms on that fixed subspace. The central idea is that although the chosen lift is not a group homomorphism, its action on vectors fixed by the principal congruence subgroup is independent of the choice of lift and becomes multiplicative.
+The main result of this module is that the finite group $\mathrm{GL}_n(\mathbb F_p)$ acts on the principal-congruence fixed subspace of a complex representation of $\mathrm{GL}_n(\mathbb Q_p)$, via a chosen lift of the reduction map, and that the complex monoid algebra $\mathbb C[\mathrm{GL}_n(\mathbb F_p)]$ acts by endomorphisms on that fixed subspace. The central idea is that although the chosen lift is not a group homomorphism, its action on vectors fixed by the principal congruence subgroup is independent of the choice of lift and becomes multiplicative.
 
 Let $p$ be a prime and $n$ a natural number. Let $V$ be a complex vector space and let $\pi$ be a complex representation of $\mathrm{GL}_n(\mathbb Q_p)$ on $V$. We use the convention $\pi(ab)=\pi(a)\circ\pi(b)$, so the factor $b$ acts first. Write
 

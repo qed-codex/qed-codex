@@ -14,7 +14,7 @@ license: "CC-BY-4.0"
 The main result is the covolume–Gram determinant formula: for a lattice spanned by an integral basis of a finite-dimensional real inner product space, its covolume equals the square root of the determinant of the Gram matrix of that basis. The central idea is to compare the given basis with an orthonormal basis. The covolume is then the absolute determinant of the change-of-basis matrix, while the Gram determinant is the square of that determinant.
 
 <!-- lean: Formalism.E.covolumeEqSqrtDetGram -->
-**Theorem 1 (Covolume–Gram determinant formula).** Let $E$ be a finite-dimensional real inner product space, equipped with its Borel structure and the associated volume. Let $I$ be a finite index set and let $(b_i)_{i\in I}$ be an $\mathbb R$-basis of $E$. Then
+**Theorem 1 (Covolume–Gram determinant formula).** Let $E$ be a finite-dimensional real inner product space, equipped with its Borel structure and canonical volume measure. Let $I$ be a finite index set and let $(b_i)_{i\in I}$ be an $\mathbb R$-basis of $E$. Then
 
 $$
 \operatorname{covol}\!\left(\sum_{i\in I}\mathbb Z\, b_i\right)

@@ -11,7 +11,7 @@ license: "CC-BY-4.0"
 
 # Mathematical Exposition
 
-The central object of this module is a real-valued degree functional on polynomials in variables indexed by a finite set of “blocks” and a finite position set of size $N$. The module states—without proving them—seven named propositions about this functional. The main proposition, recorded as the flag degree formula, predicts that the value of this functional on powers of a negative linear form is a factorial times a Weyl-type product. The remaining six propositions isolate structural properties of the degree functional: antisymmetry under swapping variables within a block, annihilation by positive power sums and by positive-degree elementary symmetric polynomials, a normalization at a distinguished monomial, multiplicativity over disjoint unions of blocks, and vanishing on homogeneous polynomials whose total degree differs from the dimension parameter.
+The central object of this module is a real-valued degree functional on polynomials in variables indexed by a finite set of “blocks” and a finite position set of size $N$. The module states—without proving them—seven named propositions about this functional. The main proposition, recorded as the flag degree formula, predicts that the value of this functional on powers of a negative linear form is a factorial times a Weyl-type product. The remaining six propositions isolate structural properties of the degree functional: antisymmetry under swapping variables within a block, annihilation by positive power sums and by positive-degree elementary symmetric polynomials, a normalization at the monomial $\prod_{r\in I}\prod_{a=0}^{N-1}(-z_{r,a})^{N-1-a}$, multiplicativity over disjoint unions of blocks, and vanishing on homogeneous polynomials whose total degree differs from the dimension parameter.
 
 <!-- lean: Formalism.DegreeFormula.dimFl -->
 **Definition 1 (Dimension parameter).** Let $I$ be a finite set and let $N$ be a natural number. The dimension parameter is
@@ -21,7 +21,7 @@ d_{I,N}=|I|\cdot \frac{N(N-1)}{2}.
 $$
 
 <!-- lean: Formalism.DegreeFormula.permExp -->
-**Definition 2 (Permutation exponent).** For each block $r\in I$, let $\sigma_r$ be a permutation of the position set $\{0,\dots,N-1\}$. The associated exponent vector $e_\sigma$ on $I\times\{0,\dots,N-1\}$ is defined by
+**Definition 2 (Permutation exponent).** For each block $r\in I$, let $\sigma_r$ be a permutation of the position set $\{0,\dots,N-1\}$. The exponent vector $e_\sigma$ on $I\times\{0,\dots,N-1\}$ is defined by
 
 $$
 e_\sigma(r,a)=N-1-\sigma_r(a),
@@ -99,7 +99,7 @@ D_{I,N}\!\left(\left(\sum_{a=0}^{N-1}z_{r,a}^{m}\right)P\right)=0.
 $$
 
 <!-- lean: Formalism.DegreeFormula.DegFlPoint -->
-**Definition 10 (Normalization).** The distinguished monomial is
+**Definition 10 (Normalization).** Consider the monomial
 
 $$
 \prod_{r\in I}\prod_{a=0}^{N-1}(-z_{r,a})^{N-1-a},

@@ -19,7 +19,7 @@ Throughout, fix an ambient arithmetic datum \(\mathcal D\) with rank integers \(
 \[
 x=\mathcal S.sc.x,\qquad \ell=\mathcal S.sc.L,\qquad \beta=\mathcal S.sc.b=\exp(\ell),\qquad C_t=\mathcal S.Ct,\qquad \delta_2=\mathcal S.de2.
 \]
-Let \(h_0\) be the height bound associated to \(\mathcal S\), and let \(\Delta\) be the real cast of the rational quantity \(\mathcal D.s.Del\). Let \(C_{nW}\) be the real parameter supplied by the parameter choice. Define the width function
+Let \(h_0 = \mathcal S.\mathrm{etaSz} / m\) be the height bound of \(\mathcal S\), and let \(\Delta\) be the real cast of the rational quantity \(\mathcal D.s.Del\). Let \(C_{nW}\) be the real parameter supplied by the parameter choice. Define the width function
 \[
 g(C)=C\,r\left(f+f^2(k-1)^3\frac{\ell^2}{m}\right).
 \]

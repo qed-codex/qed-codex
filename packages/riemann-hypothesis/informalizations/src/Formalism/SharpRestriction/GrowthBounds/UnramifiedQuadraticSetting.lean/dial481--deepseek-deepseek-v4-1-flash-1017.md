@@ -80,15 +80,21 @@ For each \(s\in S\), define the row
 \]
 Thus the odd rows are reversed and negated.
 
-Given a weight \(\lambda:I\to\mathbb Z\) and an \(O\)-lattice \(\Lambda\le K^{m+1}\), the module \(H_0(\lambda,\Lambda)\) is defined as follows. If \(\lambda\) is antitone, \(H_0\) is the intersection, over all invertible matrices \(G\) with \(\Lambda\) equal to the \(O\)-column span of \(G\), of the Weyl-divisibility submodule attached to \(m\), \(\lambda\), and \(G\). If \(\lambda\) is not antitone, \(H_0\) is the zero submodule. It is a submodule of the polynomial ring over \(K\) in variables indexed by \(I\times I\).
-
-Given a base-weight matrix \(\lambda_0\) and a family of \(O\)-lattices \(\Lambda_s\le K^{m+1}\), the tensor module \(H_{\mathrm{ten}}\) is the tensor product over \(s\in S\) of the modules \(H_0(\lambda_s,\Lambda_s)\). It is a submodule of the polynomial ring over \(K\) in variables indexed by \(S\times(I\times I)\).
-
-For a weight \(\lambda:I\to\mathbb Z\), define
+For any commutative ring \(R\) and nonincreasing tuple \(\nu:I\to\mathbb N\), the **dual Weyl module** \(\operatorname{dualWeyl}_R(m+1,m+1,\nu)\) is the \(R\)-submodule of the polynomial ring \(R[X_{a,b} : a,b\in I]\) consisting of polynomials that are column-weighted homogeneous of degree \(\nu(b)\) in the \(b\)-th column variables \(\{X_{a,b}:a\in I\}\) for every \(b\in I\), and invariant under all column-addition substitutions \(X_{a,j}\mapsto X_{a,j}+t\,X_{a,l}\) (with an indeterminate \(t\)) for \(l<j\). For an invertible matrix \(G\in\mathrm{GL}_{m+1}(K)\), let \(\operatorname{rowAct}_G\) be the \(K\)-algebra automorphism of \(K[X_{a,b}]\) sending \(X_{a,b}\mapsto\sum_{c\in I} G_{ac}X_{c,b}\). For a weight \(\lambda:I\to\mathbb Z\) with \(\nu(\lambda)(t)=\max(\lambda(t)-\lambda(m),0)\), the twisted Weyl lattice \(\nabla_{L,\mathrm{tw}}(O,K,m,\lambda,G)\) is the \(O\)-submodule
 \[
-\nu(t)=\max(\lambda(t)-\lambda(m),0),\qquad t\in I.
+\nabla_{L,\mathrm{tw}}(O,K,m,\lambda,G)
+=
+\bigl\{F\in K[X_{a,b}] : (\det G)^{\lambda(m)}\,\operatorname{rowAct}_G(F)\in \operatorname{im}\bigl(\operatorname{dualWeyl}_O(m+1,m+1,\nu(\lambda))\to K[X_{a,b}]\bigr)\bigr\}.
 \]
-Given \(\lambda_0\), the space \(V_{\mathrm{sp}}\) is the tensor product over \(s\in S\) of the dual Weyl modules with weight \(\nu(\lambda_s)\) when \(\lambda_s\) is antitone, and is the zero submodule otherwise. It is a \(K\)-subspace of the same ambient polynomial ring. Its \(K\)-dimension is denoted \(\dim V\).
+Given a weight \(\lambda:I\to\mathbb Z\) and an \(O\)-lattice \(\Lambda\le K^{m+1}\), the module \(H_0(\lambda,\Lambda)\) is defined as follows. If \(\lambda\) is antitone, \(H_0(\lambda,\Lambda)\) is the intersection, over all invertible matrices \(G\) with \(\Lambda=\operatorname{colspan}_O(G)\), of \(\nabla_{L,\mathrm{tw}}(O,K,m,\lambda,G)\). If \(\lambda\) is not antitone, \(H_0(\lambda,\Lambda)\) is the zero submodule. It is an \(O\)-submodule of \(K[X_{a,b} : a,b\in I]\).
+
+Given a base-weight matrix \(\lambda_0\) and a family of \(O\)-lattices \(\Lambda_s\le K^{m+1}\), the tensor module \(H_{\mathrm{ten}}\) is the \(O\)-submodule of \(K[X_{s,a,b} : s\in S,\ a,b\in I]\) spanned by products \(\prod_{s\in S} F_s(X_{s,\cdot,\cdot})\) with \(F_s\in H_0(\lambda_s,\Lambda_s)\).
+
+For a weight \(\lambda:I\to\mathbb Z\), recall
+\[
+\nu(\lambda)(t)=\max(\lambda(t)-\lambda(m),0),\qquad t\in I.
+\]
+Given \(\lambda_0\), the space \(V_{\mathrm{sp}}\) is the \(K\)-subspace of \(K[X_{s,a,b}]\) spanned by products \(\prod_{s\in S} F_s(X_{s,\cdot,\cdot})\) where each \(F_s\) lies in \(\operatorname{dualWeyl}_K(m+1,m+1,\nu(\lambda_s))\) when \(\lambda_s\) is antitone, and \(0\) otherwise. Its \(K\)-dimension is denoted \(\dim V\).
 
 If \(M\) is an \(O\)-submodule of the ambient polynomial ring, then its image in \(V_{\mathrm{sp}}\), or equivalently its intersection with \(V_{\mathrm{sp}}\), is denoted by the pullback along the inclusion \(V_{\mathrm{sp}}\hookrightarrow\) the ambient ring. For a Hida setting, a base-weight matrix \(\lambda_0\), and a \(W\)-lattice \(L\le Q^{m+1}\), the module \(H_L\) is obtained by applying this pullback to \(H_{\mathrm{ten}}\) with each \(\Lambda_s\) equal to the \(s\)-th extension of \(L\) by the twist.
 
@@ -133,11 +139,15 @@ This is an integer.
 
 If \(c\in K\) and \(M\) is an \(O\)-submodule of a \(K\)-module \(X\), then \(cM\) denotes the image of \(M\) under multiplication by \(c\).
 
+For an \(O\)-submodule \(M\) of a \(K\)-vector space \(X\), its **dual lattice** in the \(K\)-dual \(X^*=\operatorname{Hom}_K(X,K)\) is
+\[
+\operatorname{dual}(M)=\{\varphi\in X^* : \varphi(v)\in \operatorname{im}(O\to K)\text{ for all }v\in M\}.
+\]
 Define
 \[
 \operatorname{Re}_r(\lambda_0,e)=w^{-\operatorname{Ar}_r(\lambda_0)}H_{L,e},
 \]
-where \(w\) is viewed in \(K\). Define \(\operatorname{Re}'_r(\lambda_0,e)\) similarly, replacing \(H_{L,e}\) by the imported dual-lattice construction over \(O\) and \(K\) applied to \(H_{L,e}\), and then scaling by \(w^{-\operatorname{Ar}_r(\lambda_0)}\).
+where \(w\) is viewed in \(K\). Define \(\operatorname{Re}'_r(\lambda_0,e)=w^{-\operatorname{Ar}_r(\lambda_0)}\operatorname{dual}(H_{L,e})\), scaling the dual lattice of \(H_{L,e}\) in \(V_{\mathrm{sp}}^*\) by \(w^{-\operatorname{Ar}_r(\lambda_0)}\).
 
 For vectors \(v\in V_{\mathrm{sp}}\) and linear functionals \(\psi\) on \(V_{\mathrm{sp}}\), set
 \[
@@ -264,7 +274,13 @@ Finally define
 \]
 where \(\mathrm{e}=\exp(1)\).
 
-For a finite set \(T\subseteq\{0,\ldots,N-1\}\), natural numbers \(L_2,K_0,\rho\), and real parameters \(\delta,h,x\), the predicate \(\operatorname{IsGoodOrbit}\) is the imported good-orbit interval tile condition applied to \(N\), to the image of \(T\) under the inclusion of indices into the natural numbers, to \(L_2,K_0,\rho\), and to the four quantities
+For natural numbers \(n,i,L\), define the cyclic window \(\operatorname{window}(n,i,L)=\{(i+j)\bmod n : 0\le j<L\}\). For natural numbers \(r,u,s,c\), define the cell \(\operatorname{cell}(r,u,s,c)=[s(6r+1)u+(c-1)u,\ s(6r+1)u+cu)\cap\mathbb N\). A finite set \(T'\subseteq\mathbb N\) is **marked** at \((r,u,s)\) if for every \(1\le c\le 6r+1\), \(T'\cap\operatorname{cell}(r,u,s,c)=\varnothing\) when \(c\) is odd, and \(T'\cap\operatorname{cell}(r,u,s,c)=\{x\}\) for some even \(x\) when \(c\) is even. The **good-orbit interval tile condition** \(\operatorname{GoodOrbitIntervalTileCondition}(n,T',L_2,K_0,r,u,M_0,G',N_1)\) asserts that:
+
+- for every \(i<n\), \(|T'\cap\operatorname{window}(n,i,L_2)|\le K_0\);
+- for every \(s_0<\lfloor n/((6r+1)u)\rfloor\), there exists \(j\le M_0\) such that \(T'\) is marked at \((r,u,(s_0+j)\bmod \lfloor n/((6r+1)u)\rfloor)\);
+- for every \(i<n\), \(|T'\cap\operatorname{window}(n,i,G')|\le N_1\).
+
+For a finite set \(T\subseteq\{0,\ldots,N-1\}\), natural numbers \(L_2,K_0,\rho\), and real parameters \(\delta,h,x\), the predicate \(\operatorname{IsGoodOrbit}\) is \(\operatorname{GoodOrbitIntervalTileCondition}\) applied to \(N\), to the image of \(T\) under the inclusion of indices into \(\mathbb N\), to \(L_2,K_0,\rho\), and to the four quantities
 \[
 \operatorname{goodU}(\delta),\quad
 \operatorname{orbitSmallMultiplicity}(\rho,h,x),\quad

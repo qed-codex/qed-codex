@@ -13,7 +13,7 @@ license: "CC-BY-4.0"
 
 ## Overview
 
-The module establishes a uniqueness theorem for cuspidal complex-valued functions on general linear groups over prime fields in the regime $p\ge 5$. If a function $\chi$ on $\mathrm{GL}_d(\mathbb F_p)$ is a cusp attached to a polynomial label $P$, then the label is unique; and if the global Green correspondence is assumed, then the cuspidal function attached to a fixed label is unique. The proof is a direct application of the cusp-pair uniqueness lemma already established in the development.
+The module establishes a uniqueness theorem for cuspidal complex-valued functions on general linear groups over prime fields in the regime $p\ge 5$. If $(P,\chi)$ is a cusp pair for a label datum $L$ (meaning $P$ labels the cuspidal function $\chi$ on $\mathrm{GL}_d(\mathbb F_p)$), then the polynomial label $P$ is unique; and if the Green property is assumed, then the cuspidal function $\chi$ labeled by $P$ is unique. The proof is a direct application of the cusp-pair uniqueness lemma already established in the development.
 
 ## Notation and definitions
 

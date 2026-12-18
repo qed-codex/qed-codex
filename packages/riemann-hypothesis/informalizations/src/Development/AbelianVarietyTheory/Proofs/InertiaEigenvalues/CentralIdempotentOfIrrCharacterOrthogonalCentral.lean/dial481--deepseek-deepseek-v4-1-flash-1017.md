@@ -12,7 +12,7 @@ license: "CC-BY-4.0"
 # Mathematical Exposition
 
 ## Overview
-Let $G$ be a finite group. The main result is an orthogonality theorem for the central idempotents in the complex group algebra $\mathbb{C}[G]$ attached to irreducible characters of $G$. For an irreducible character $\chi$, define the group-algebra element
+Let $G$ be a finite group. The main result is an orthogonality theorem for the central idempotents $Z_\chi$ in the complex group algebra $\mathbb{C}[G]$ of irreducible characters $\chi$ of $G$. For an irreducible character $\chi$, define the group-algebra element
 $$Z_\chi=\sum_{g\in G}\frac{\chi(e_G)}{|G|}\chi(g^{-1})u_g,$$
 where $u_g$ is the standard basis element corresponding to $g$. The theorem states that $Z_\chi$ is a central idempotent, that distinct irreducible characters give orthogonal idempotents, and that the normalized character pairing is orthonormal. The central idea is the usual Fourier decomposition of the finite group algebra over $\mathbb{C}$ into character idempotents.
 

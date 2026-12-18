@@ -13,13 +13,13 @@ license: "CC-BY-4.0"
 
 ## Overview
 
-The module proves the Harder–Narasimhan slope package for admissible submodules in the project’s setting: a ring acting on an additive group, an additive map to a finite-dimensional real inner-product space, and the associated rank, degree, slope, saturation, and Harder–Narasimhan step constructions. The main conditional theorem says that four structural assertions—the existence and universal property of the Harder–Narasimhan step, the slope characterizations of the minimal and maximal slopes, degree supermodularity, and basic saturation properties—imply the full slope list package. The unconditional theorem then discharges those four assertions using the project’s established Harder–Narasimhan step theorem, slope characterization, degree supermodularity, and saturation basic properties.
+The module proves the Harder–Narasimhan slope package for admissible submodules in the project’s setting: a ring acting on an additive group, an additive map to a finite-dimensional real inner-product space, and the rank, degree, slope, saturation, and Harder–Narasimhan step constructions defined below. The main conditional theorem says that four structural assertions—the existence and universal property of the Harder–Narasimhan step, the slope characterizations of the minimal and maximal slopes, degree supermodularity, and basic saturation properties—imply the full slope list package. The unconditional theorem then discharges those four assertions using the project’s established Harder–Narasimhan step theorem, slope characterization, degree supermodularity, and saturation basic properties.
 
 The central idea is that the Harder–Narasimhan step
 \[
 H_\theta=\sup\{M\le L:M\ne 0,\ \theta\le \mu^-_\rho(M)\}
 \]
-is the supremum of the nonzero submodules of \(L\) whose minimal slope is at least \(\theta\). The \(j\)-th slope is the threshold at which the rank of \(H_\theta\) first exceeds \(j\). The proof identifies the slope list as the inverse of the rank function \(\theta\mapsto \operatorname{rk}_\rho(H_\theta)\), uses saturation to make this inverse well behaved, and uses finite indicator-sum comparisons to identify the associated Harder–Narasimhan polygon with degree.
+is the supremum of the nonzero submodules of \(L\) whose minimal slope is at least \(\theta\). The \(j\)-th slope is the threshold at which the rank of \(H_\theta\) first exceeds \(j\). The proof identifies the slope list as the inverse of the rank function \(\theta\mapsto \operatorname{rk}_\rho(H_\theta)\), uses saturation to make this inverse well behaved, and uses finite indicator-sum comparisons to identify the Harder–Narasimhan polygon with degree.
 
 ## Ambient setting and notation
 
@@ -53,7 +53,7 @@ s_j
 =
 \sup\{\theta\in\mathbb R: j<\operatorname{rk}_\rho(H_\theta)\}.
 \]
-Equivalently, the slope list is indexed by the finite set of integers \(j\) with \(0\le j<\operatorname{rk}_\rho(L)\). The associated Harder–Narasimhan polygon is
+Equivalently, the slope list is indexed by the finite set of integers \(j\) with \(0\le j<\operatorname{rk}_\rho(L)\). The Harder–Narasimhan polygon of \(L\) is
 \[
 P_L(k)
 =

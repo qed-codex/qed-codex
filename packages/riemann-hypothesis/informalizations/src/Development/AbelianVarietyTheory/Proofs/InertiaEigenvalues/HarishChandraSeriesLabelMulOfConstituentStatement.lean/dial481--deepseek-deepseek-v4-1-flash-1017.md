@@ -25,9 +25,32 @@ $$
 
 For characters this is the usual Hermitian pairing.
 
-Fix a label datum $L$ for $g$. It consists of a multiplicative homomorphism from the algebraic closure $\overline{\mathbb F}_g$ of $\mathbb F_g$ to $\mathbb C$, injective on nonzero elements, together with compatible elements of $\overline{\mathbb F}_g$ of multiplicative orders $g^d-1$ for $d>0$. It supplies the fixed normalization used to define labels. A cuspidal pair for $L$ is a pair $(P,(d,\xi))$ where $P\in\mathbb F_g[X]$ is monic, irreducible, of degree $d$, with nonzero constant term, and $\xi:\operatorname{GL}_d(\mathbb F_g)\to\mathbb C$ is a cuspidal irreducible character satisfying Green's character formula determined by $L$ and $P$. For an irreducible character $\psi$ of $\operatorname{GL}_m(\mathbb F_g)$ and a polynomial $f$ over $\mathbb F_g$, $\psi$ has label $f$ with respect to $L$ if there is a finite list of cuspidal pairs for $L$, of total degree $m$, whose first-component product is $f$ and such that $\psi$ has nonzero inner product with the Harish-Chandra class function attached to the list of cusp parameters.
+For $a,b,n\ge 0$, let $P_{a,n}\subset\operatorname{GL}_n(\mathbb F_g)$ be the parabolic subgroup of matrices $x$ with $x_{ij}=0$ whenever $j<a\le i$, write $\operatorname{tl}_a(x)$ and $\operatorname{br}_{a,b}(x)$ for the $a\times a$ top-left and $b\times b$ bottom-right blocks of $x$, and write $\widetilde{M}\in\operatorname{GL}_m(\mathbb F_g)$ for $M$ if $M$ is invertible and $1$ otherwise. For $\xi:\operatorname{GL}_d(\mathbb F_g)\to\mathbb C$, define the two-block restriction
 
-Given $\alpha$ on $\operatorname{GL}_a(\mathbb F_g)$ and $\beta$ on $\operatorname{GL}_b(\mathbb F_g)$, let $H_{a,b}(\alpha,\beta)$ denote the Harish-Chandra class function on $\operatorname{GL}_n(\mathbb F_g)$, where $n=a+b$, obtained from the product function $(x,y)\mapsto \alpha(x)\beta(y)$ by the Harish-Chandra construction. This is the function appearing in the nonzero pairing condition below.
+$$
+\operatorname{res}_{a,b}\xi(h_1,h_2)
+=
+g^{-ab}\sum_{\substack{x\in P_{a,d}\\ \operatorname{tl}_a(x)=h_1,\ \operatorname{br}_{a,b}(x)=h_2}}\xi(x)
+\qquad (h_1\in\operatorname{GL}_a(\mathbb F_g),\ h_2\in\operatorname{GL}_b(\mathbb F_g)).
+$$
+
+For $\alpha:\operatorname{GL}_a(\mathbb F_g)\to\mathbb C$ and $\beta:\operatorname{GL}_b(\mathbb F_g)\to\mathbb C$, define the two-block Harish-Chandra product $H_{a,b}(\alpha,\beta):\operatorname{GL}_n(\mathbb F_g)\to\mathbb C$ by
+
+$$
+H_{a,b}(\alpha,\beta)(x)
+=
+|P_{a,n}|^{-1}\sum_{\substack{y\in\operatorname{GL}_n(\mathbb F_g)\\ y^{-1}xy\in P_{a,n}}}\alpha\bigl(\widetilde{\operatorname{tl}}_a(y^{-1}xy)\bigr)\,\beta\bigl(\widetilde{\operatorname{br}}_{a,b}(y^{-1}xy)\bigr).
+$$
+
+For a finite list $C=((d_1,\xi_1),\dots,(d_r,\xi_r))$ of pairs with $\xi_i:\operatorname{GL}_{d_i}(\mathbb F_g)\to\mathbb C$, define the iterated Harish-Chandra product $\operatorname{hcL}(C,n):\operatorname{GL}_n(\mathbb F_g)\to\mathbb C$ recursively by $\operatorname{hcL}([],n)(x)=1$ and $\operatorname{hcL}((d_1,\xi_1)::C',n)=H_{d_1,\sum_{i\ge 2}d_i}(\xi_1,\operatorname{hcL}(C',\sum_{i\ge 2}d_i))$.
+
+Fix a label datum $L=(\iota,(\gamma_d)_{d\ge 1})$ for $g$, consisting of a multiplicative homomorphism $\iota:\overline{\mathbb F}_g\to\mathbb C$ injective on nonzero elements together with elements $\gamma_d\in\overline{\mathbb F}_g$ of multiplicative order $g^d-1$ (for $d>0$) satisfying $\gamma_{de}^{(g^{de}-1)/(g^d-1)}=\gamma_d$ for all $d,e>0$. Set $\theta_{L,d}(x,z)=\iota(x)^k$ if $z=\gamma_d^k$ for some $k\in\mathbb N$ (choosing a witness $k$) and $0$ otherwise. A function $\xi:\operatorname{GL}_d(\mathbb F_g)\to\mathbb C$ is cuspidal if $d>0$, $\xi$ is an irreducible character, and $\operatorname{res}_{a,d-a}\xi(1,1)=0$ for all $0<a<d$. A cuspidal pair for $L$ is a pair $(P,(d,\xi))$ where $P\in\mathbb F_g[X]$ is monic, irreducible, of degree $d$, with $P(0)\ne 0$, $\xi$ is cuspidal, and for every root $x\in\overline{\mathbb F}_g$ of $P$, every $y\in\operatorname{GL}_d(\mathbb F_g)$ with irreducible characteristic polynomial, and every root $z\in\overline{\mathbb F}_g$ of that characteristic polynomial,
+
+$$
+\xi(y)=(-1)^{d-1}\sum_{i=0}^{d-1}\theta_{L,d}(x,z^{g^i}).
+$$
+
+For a function $\psi:\operatorname{GL}_m(\mathbb F_g)\to\mathbb C$ and a polynomial $f\in\mathbb F_g[X]$, $\psi$ has label $f$ with respect to $L$ if there is a finite list $((P_1,(d_1,\xi_1)),\dots,(P_r,(d_r,\xi_r)))$ of cuspidal pairs for $L$ with $\sum_i d_i=m$, $f=\prod_i P_i$, and $\langle\psi,\operatorname{hcL}(((d_1,\xi_1),\dots,(d_r,\xi_r)),m)\rangle\ne 0$.
 
 <!-- lean: GlobalTheory.T.harishChandraSeriesLabel_mul_of_constituent -->
 **Theorem 1 (Multiplication of Harish-Chandra labels).** Let $g$ be a prime, $L$ a label datum for $g$, and $a,b,n$ nonnegative integers. Let $\chi$, $\alpha$, and $\beta$ be irreducible complex characters of $\operatorname{GL}_n(\mathbb F_g)$, $\operatorname{GL}_a(\mathbb F_g)$, and $\operatorname{GL}_b(\mathbb F_g)$, respectively. Let $f_1$ and $f_2$ be polynomials over $\mathbb F_g$. Assume $n=a+b$. If $\alpha$ has label $f_1$, $\beta$ has label $f_2$, and

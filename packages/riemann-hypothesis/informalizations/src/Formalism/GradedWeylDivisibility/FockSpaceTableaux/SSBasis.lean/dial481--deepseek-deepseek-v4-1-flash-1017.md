@@ -17,15 +17,15 @@ The module proves the semistandard basis theorem, namely the proposition `SSBasi
 
 Let $R$ be a commutative domain. Let $k,n\in\mathbb N$, and let $\nu:\operatorname{Fin} n\to\mathbb N$. The polynomial ring is $R[x_{a,t}]$ with variables indexed by $(a,t)\in\operatorname{Fin} k\times\operatorname{Fin} n$. A monomial exponent $m:\operatorname{Fin} k\times\operatorname{Fin} n\to_0\mathbb N$ satisfies `Interlaced` if for all adjacent columns $l,j\in\operatorname{Fin} n$ with $j=l+1$ and every $a\in\operatorname{Fin} k$, $\sum_{b\le a} m(b,j)\le \sum_{b<a} m(b,l)$. The index set `ssIdx k n ν` is the set of exponents $m$ that satisfy `Interlaced` and have column sums $\sum_{a} m(a,t)=\nu(t)$ for every $t\in\operatorname{Fin} n$; for $\alpha\in\operatorname{ssIdx}\,k\,n\,\nu$, write $e(\alpha)$ for its underlying exponent.
 
-The submodule `dualWeyl R k n ν` consists of polynomials of column weight $\nu$ (i.e. weighted homogeneous for `colW k n` sending $(a,t)$ to the $t$-th standard basis vector) that are invariant under all upper-triangular column-addition maps $x_{a,j}\mapsto x_{a,j}+T x_{a,l}$ ($l<j$). The column-lexicographic monomial order `colLex k n` orders exponents lexicographically in column-major order. The row weight `rowW k n` assigns to $(a,t)$ the $a$-th standard basis vector in $\mathbb N^k$, and `rowWt m` is the row-degree vector $a\mapsto \sum_t m(a,t)$. For a tuple of row lengths $\sigma:\operatorname{Fin} K\to\mathbb N$ with $\sigma_i\le n$, `shapeDeg σ` is the composition $t\mapsto \#\{i : t < \sigma_i\}$, and for row maps $J_i:\operatorname{Fin}(\sigma_i)\to\operatorname{Fin} k$, `bidetExp σ ... J` is the exponent $\sum_{i}\sum_{p<\sigma_i} \delta_{(J_i(p),p)}$ of the diagonal product of the corresponding initial minors.
+The submodule `dualWeyl R k n ν` consists of polynomials of column weight $\nu$ (i.e. weighted homogeneous for `colW k n` sending $(a,t)$ to the $t$-th standard basis vector) that are invariant under all upper-triangular column-addition maps $x_{a,j}\mapsto x_{a,j}+T x_{a,l}$ ($l<j$). The column-lexicographic monomial order `colLex k n` orders exponents lexicographically in column-major order. The row weight `rowW k n` assigns to $(a,t)$ the $a$-th standard basis vector in $\mathbb N^k$, and `rowWt m` is the row-degree vector $a\mapsto \sum_t m(a,t)$. For a tuple of row lengths $\sigma:\operatorname{Fin} K\to\mathbb N$ with $\sigma_i\le n$, `shapeDeg σ` is the composition $t\mapsto \#\{i : t < \sigma_i\}$. For row maps $J_i:\operatorname{Fin}(\sigma_i)\to\operatorname{Fin} k$, the initial minor $\operatorname{initMinor}_R(J_i)$ is the determinant of the $\sigma_i\times\sigma_i$ matrix with $(p,q)$-entry $x_{J_i(p),q}$ ($p,q\in\operatorname{Fin}(\sigma_i)$), the bideterminant $\operatorname{bideterminant}_R(\sigma,J)$ is the product $\prod_{i\in\operatorname{Fin} K}\operatorname{initMinor}_R(J_i)\in R[x_{a,t}]$, and `bidetExp σ ... J` is the exponent $\sum_{i}\sum_{p<\sigma_i} \delta_{(J_i(p),p)}$ of the diagonal product of these initial minors.
 
 ## Preliminary Facts Used in the Proof
 
-**Lemma 1 (Existence of a bideterminant for each admissible exponent).** For every index $\alpha$ in `ssIdx k n ν`, there exist a natural number $K$, row lengths $\sigma_i$ with $\sigma_i\le n$ for all $i$, and strictly increasing row maps $J_i$ from a set of size $\sigma_i$ into a set of size $k$, such that `shapeDeg σ = ν` and the exponent of the associated bideterminant equals $e(\alpha)$. This is the content of `sSYTExists` applied to the admissibility data carried by $\alpha$.
+**Lemma 1 (Existence of a bideterminant for each admissible exponent).** For every index $\alpha$ in `ssIdx k n ν`, there exist a natural number $K$, row lengths $\sigma_i$ with $\sigma_i\le n$ for all $i$, and strictly increasing row maps $J_i$ from a set of size $\sigma_i$ into a set of size $k$, such that `shapeDeg σ = ν` and the exponent `bidetExp σ ... J` of $\operatorname{bideterminant}_R(\sigma,J)$ equals $e(\alpha)$. This is the content of `sSYTExists` applied to the admissibility data carried by $\alpha$.
 
-**Lemma 2 (Degree and leading coefficient of a bideterminant).** For a shape $\sigma$ with $\sigma_i\le n$ and strictly increasing row maps $J_i$, the bideterminant associated to these data has `colLex` degree equal to its exponent `bidetExp σ ... J` and has `colLex` leading coefficient $1$. This is `column_lex_bideterminant`.
+**Lemma 2 (Degree and leading coefficient of a bideterminant).** For a shape $\sigma$ with $\sigma_i\le n$ and strictly increasing row maps $J_i$, the bideterminant $\operatorname{bideterminant}_R(\sigma,J)$ has `colLex` degree equal to its exponent `bidetExp σ ... J` and has `colLex` leading coefficient $1$. This is `column_lex_bideterminant`.
 
-**Lemma 3 (Membership in the dual Weyl module).** If `shapeDeg σ = ν`, then the associated bideterminant lies in `dualWeyl R k n ν`. This is `bidetMem`.
+**Lemma 3 (Membership in the dual Weyl module).** If `shapeDeg σ = ν`, then $\operatorname{bideterminant}_R(\sigma,J)$ lies in `dualWeyl R k n ν`. This is `bidetMem`.
 
 **Lemma 4 (Linear independence from distinct monic leading degrees).** If a family of polynomials over $R$ has pairwise distinct `colLex` degrees and every leading coefficient is $1$, then the family is linearly independent over $R$. This is `ldbasis_linearIndependent`.
 
@@ -52,11 +52,11 @@ $$
 \operatorname{lc}(b_\alpha)=1.
 $$
 
-3. For every index $\alpha$, there exist $K\in\mathbb N$, row lengths $\sigma_i\le n$, and strictly increasing row maps $J_i$ such that `shapeDeg σ = ν` and $b_\alpha$ is the bideterminant associated to $\sigma$ and the maps $J_i$.
+3. For every index $\alpha$, there exist $K\in\mathbb N$, row lengths $\sigma_i\le n$, and strictly increasing row maps $J_i$ such that `shapeDeg σ = ν` and $b_\alpha = \operatorname{bideterminant}_R(\sigma,J)$.
 
 ## Proof
 
-Choose, for each index $\alpha$, the shape data and strictly increasing row maps supplied by Lemma 1, and define $b_\alpha$ to be the associated bideterminant. Lemma 2 gives
+Choose, for each index $\alpha$, the shape data $\sigma$ and strictly increasing row maps $J_i$ supplied by Lemma 1, and define $b_\alpha = \operatorname{bideterminant}_R(\sigma,J)$. Lemma 2 gives
 $$
 \deg(b_\alpha)=e(\alpha)
 \qquad\text{and}\qquad

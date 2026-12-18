@@ -21,7 +21,14 @@ For a finite list
 $$L=((d_1,\varphi_1),\dots,(d_s,\varphi_s))$$
 of data, define its degree by
 $$\deg L=d_1+\cdots+d_s.$$
-Using the Harish–Chandra product operation, one recursively defines a list product of the data in $L$. For integers $d,m$ and functions $f:G_d\to\mathbb{C}$, $h:G_m\to\mathbb{C}$, let $H_{d,m}(f,h)_n:G_n\to\mathbb{C}$ denote the Harish–Chandra product of $f$ and $h$, evaluated in ambient dimension $n$. The list product $\operatorname{Prod}(L)_n:G_n\to\mathbb{C}$ is defined by
+For $d,n\in\mathbb{N}$, let $P_d^{(n)}=\{u\in G_n : u_{i,j}=0\text{ whenever }j<d\le i<n\}$ be the standard block upper-triangular parabolic subgroup of $G_n$, and for $u\in G_n$ write $\operatorname{tl}_d(u)\in G_d$ and $\operatorname{br}_{d,m}(u)\in G_m$ for the invertible parts of the top-left $d\times d$ block and the $m\times m$ block starting at index $(d,d)$ (extended by zero outside $n$ and mapped to the identity if non-invertible). For integers $d,m\ge 0$ and functions $f:G_d\to\mathbb{C}$, $h:G_m\to\mathbb{C}$, define their Harish–Chandra product $H_{d,m}(f,h)_n:G_n\to\mathbb{C}$ in ambient dimension $n$ by
+$$H_{d,m}(f,h)_n(x)
+=
+\frac{1}{|P_d^{(n)}|}
+\sum_{\substack{y\in G_n\\ y^{-1}xy\in P_d^{(n)}}}
+f\bigl(\operatorname{tl}_d(y^{-1}xy)\bigr)\,
+h\bigl(\operatorname{br}_{d,m}(y^{-1}xy)\bigr).$$
+Using this operation, the list product $\operatorname{Prod}(L)_n:G_n\to\mathbb{C}$ is defined recursively by
 $$\operatorname{Prod}(\varnothing)_n=\mathbf{1}_{G_n},$$
 and, for a list with head $(d,\varphi)$ and tail $M$,
 

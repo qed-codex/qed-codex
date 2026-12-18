@@ -19,7 +19,7 @@ $$
 \Gamma_{\mathcal D}=\operatorname{Aut}_E(\Omega).
 $$
 
-It has a rank $r$. For each component index $k\in\{0,1\}$ there is a prime $g_k$ and a type $\mathcal P_k$ of global places; for $v\in\mathcal P_k$ we write $\operatorname{pl}_{k,v}$ for the associated finite place of $E$. For each local index $i\in I$ there is a local ring $O_i$, a prime $l_i$, and a row place $\omega_i$ whose residue characteristic is identified with $l_i$. We write $\operatorname{res}_i:O_i\to \operatorname{Res}_i$ for the residue map and
+It has a rank $r$. For each component index $k\in\{0,1\}$ there is a prime $g_k$ and a type $\mathcal P_k$ of global places; for $v\in\mathcal P_k$ we write $\operatorname{pl}_{k,v}$ for the corresponding finite place of $E$. For each local index $i\in I$ there is a local ring $O_i$, a prime $l_i$, and a row place $\omega_i$ whose residue characteristic is identified with $l_i$. We write $\operatorname{res}_i:O_i\to \operatorname{Res}_i$ for the residue map and
 
 $$
 \beta_i:\operatorname{Res}_i\longrightarrow \overline{\mathbb F}_{l_i}
@@ -27,11 +27,11 @@ $$
 
 for the chosen coefficient map into an algebraic closure of the finite field with $l_i$ elements. For a prime $p$, $\overline{\mathbb F}_p$ denotes the algebraic closure of $\mathbb F_p$, and $\mathbb Q_p^{\mathrm{alg}}$ denotes the algebraic closure of $\mathbb Q_p$.
 
-For a polynomial $f$ over a finite field, $\operatorname{roots}(f)$ denotes its multiset of roots in the algebraic closure. For an element $x$ of finite order $\ell^e m$ (with $\gcd(\ell,m)=1$) in a monoid and a prime $\ell$, $\operatorname{primeToPart}_\ell(x) = x^{\ell^e c}$ (where $c\in\{0,\dots,m-1\}$ satisfies $\ell^e c\equiv 1\pmod m$) denotes the prime-to-$\ell$ component of $x$; equivalently, it is the unique power $y$ of $x$ of order $m$ such that $x = zy$ for some power $z$ of $x$ of $\ell$-power order. We use $t_{k,v}\in\Gamma_{\mathcal D}$ for the distinguished Galois element attached to $k,v$, and $\gamma_{i,w}\in\Gamma_{\mathcal D}$ for the element attached to a local index $i$ and a finite place $w$ of $E$. The notation $\operatorname{lab}_k(\sigma,v)$ denotes the label polynomial of a formal type $\sigma$ at $k,v$, and $\mathrm{lpDim}$ denotes the dimension of a local packet.
+For a polynomial $f$ over a finite field, $\operatorname{roots}(f)$ denotes its multiset of roots in the algebraic closure. For an element $x$ of finite order $\ell^e m$ (with $\gcd(\ell,m)=1$) in a monoid and a prime $\ell$, $\operatorname{primeToPart}_\ell(x) = x^{\ell^e c}$ (where $c\in\{0,\dots,m-1\}$ satisfies $\ell^e c\equiv 1\pmod m$) denotes the prime-to-$\ell$ component of $x$; equivalently, it is the unique power $y$ of $x$ of order $m$ such that $x = zy$ for some power $z$ of $x$ of $\ell$-power order. We use $t_{k,v}\in\Gamma_{\mathcal D}$ for the chosen tame-inertia element at $(k,v)$, and $\gamma_{i,w}\in\Gamma_{\mathcal D}$ for the chosen Galois element at a local index $i$ and a finite place $w$ of $E$. The notation $\operatorname{lab}_k(\sigma,v)$ denotes the label polynomial of a formal type $\sigma$ at $k,v$, and $\mathrm{lpDim}$ denotes the dimension of a local packet.
 
-A formal type $\sigma$ is called cuspidal when its branch-cycle multiset is $\{(r,1)\}$. It is called a good row when, for every $k$, the label polynomial $\operatorname{lab}_k(\sigma)$ together with the twist character at $k$ and its inverse satisfy the goodness condition at rank $r$ and residue characteristic $g_k$. For a local index $i$ and formal type $\sigma$, $\operatorname{isot}(j_i,\sigma)$ is the submodule of the complex module $M_{j_i}$ attached to $\sigma$; the condition $\operatorname{isot}(j_i,\sigma)\neq 0$ means that this local component is nonzero.
+A formal type $\sigma$ is called cuspidal when its branch-cycle multiset is $\{(r,1)\}$. It is called a good row when, for every $k$, the label polynomial $\operatorname{lab}_k(\sigma)$ together with the twist character at $k$ and its inverse satisfy the goodness condition at rank $r$ and residue characteristic $g_k$. For a local index $i$ and formal type $\sigma$, $\operatorname{isot}(j_i,\sigma)$ is the isotypic submodule of the complex module $M_{j_i}$ for $\sigma$; the condition $\operatorname{isot}(j_i,\sigma)\neq 0$ means that this local component is nonzero.
 
-For a valuation subring $A$ of $\Omega$, $\operatorname{Ine}(A)$ denotes the inertia subgroup of $\Gamma_{\mathcal D}$ at $A$. The associated residue-trivial set is
+For a valuation subring $A$ of $\Omega$, $\operatorname{Ine}(A)$ denotes the inertia subgroup of $\Gamma_{\mathcal D}$ at $A$. The wild inertia set at $A$ is
 
 $$
 \operatorname{wildSet}(A)=\left\{\,s\in\Gamma_{\mathcal D}:\ 
@@ -102,7 +102,7 @@ $$
 f=\operatorname{lab}_k(\sigma',v).
 $$
 
-Here $\operatorname{eSer}(k,f)$ is the local group-algebra element attached to $f$, $\operatorname{atPlace}(k,v,\cdot)$ places it at the component $(k,v)$, and $\operatorname{onMt}(\mu_i,j_i,\cdot)$ is the resulting endomorphism of the complex module $M_{\mu_i,j_i}$.
+Here $\operatorname{eSer}(k,f)$ is the local group-algebra element for $f$, $\operatorname{atPlace}(k,v,\cdot)$ places it at the component $(k,v)$, and $\operatorname{onMt}(\mu_i,j_i,\cdot)$ is the resulting endomorphism of the complex module $M_{\mu_i,j_i}$.
 
 <!-- lean: GlobalTheory.TypeLeaf.TameFixed -->
 **Tame fixed data.** Fix a local index $i$, a signature $\Sigma$, a representation
@@ -134,7 +134,7 @@ $$
 \rho^{\mathrm{red}}_i(t_{k,v})^{g_k}.
 $$
 
-The first identity identifies the characteristic polynomial of the reduced representation at the distinguished element $t_{k,v}$ with the product over the label roots, after applying $\vartheta$ to the prime-to-$l_i$ parts. The second says that a conjugate of $t_{k,v}$ maps to the $g_k$-th power of its image.
+The first identity identifies the characteristic polynomial of the reduced representation at $t_{k,v}$ with the product over the label roots, after applying $\vartheta$ to the prime-to-$l_i$ parts. The second says that a conjugate of $t_{k,v}$ maps to the $g_k$-th power of its image.
 
 <!-- lean: GlobalTheory.TypeLeaf.TameAnyAt -->
 **Tame anywhere.** Fix $i,\Sigma,\rho,k$ and a finite place $w$ of $E$. The condition *TameAnyAt* says that there exist $v\in\mathcal P_k$, $j\in\{0,\dots,m-1\}$ (where $m$ is the character-count rank parameter of $\mathcal D$), a monoid homomorphism
@@ -167,7 +167,7 @@ $$
 Here $\chi_{i,1}$ is the first component of the character at the local index $i$, and $\chi^T_{k,v,j}$ is the twist character value at $k,v,j$. Thus the characteristic polynomial at $\gamma_{i,w}$ is again controlled by the label roots, up to a sign, and the first character component is matched with a prime-to-$l_i$ twist character value, again up to a sign.
 
 <!-- lean: GlobalTheory.TypeLeaf.TameOcc -->
-**Tame occurrence.** The condition *TameOcc* compares the automorphic representation attached to a cuspidal formal type $\sigma$ with the label data. It says that for every cuspidal $\sigma$, every $k$, and every $v\in\mathcal P_k$, if the distinguished element $t_{k,v}$ is a tame generator at the finite place $\operatorname{pl}_{k,v}$, then for every local index $i$ with $l_i\neq g_k$, with $\operatorname{isot}(j_i,\sigma)\neq 0$, and with $\sigma$ a good row, the following two statements hold. First, the characteristic polynomial of the representation $R_{\sigma,\omega_i}$ evaluated at $t_{k,v}$ equals
+**Tame occurrence.** The condition *TameOcc* compares the residual Galois representation $R_{\sigma,\omega_i}$ of a cuspidal formal type $\sigma$ with the label data. It says that for every cuspidal $\sigma$, every $k$, and every $v\in\mathcal P_k$, if $t_{k,v}$ is a tame generator at the finite place $\operatorname{pl}_{k,v}$, then for every local index $i$ with $l_i\neq g_k$, with $\operatorname{isot}(j_i,\sigma)\neq 0$, and with $\sigma$ a good row, the following two statements hold. First, the characteristic polynomial of the representation $R_{\sigma,\omega_i}$ evaluated at $t_{k,v}$ equals
 
 $$
 \prod_{x\in\operatorname{roots}(\operatorname{lab}_k(\sigma,v))}
@@ -232,7 +232,7 @@ $$
 \right).
 $$
 
-Here $\operatorname{locG}(\pi,w)$ is the local component of $\pi$ at $w$, $\operatorname{wdOf}(i,r,w)$ is the local packet attached to $r$ at $i$ and $w$, and $\operatorname{lpTw}$ is the twisting operation on local packets.
+Here $\operatorname{locG}(\pi,w)$ is the local component of $\pi$ at $w$, $\operatorname{wdOf}(i,r,w)$ is the local Weil–Deligne packet of $r$ at $i$ and $w$, and $\operatorname{lpTw}$ is the twisting operation on local packets.
 
 <!-- lean: GlobalTheory.TypeLeaf.FrobDense -->
 **Density of Frobenius elements.** The condition *FrobDense* says that Frobenius elements at split places outside any prescribed finite set are dense. For a finite set $T$ of finite places of $E$, let $S_T$ be the set of all $s\in\Gamma_{\mathcal D}$ for which there exist a finite place $w\notin T$ that is split in the host sense, a valuation subring $B$ of $\Omega$ lying over $w$, and such that $s$ is a Frobenius at $B$ of residue degree $q_w=\operatorname{normV}(w)$. Then $S_T$ is dense in $\Gamma_{\mathcal D}$. Here splitness means that there is an integral element in the prime ideal $w$ whose host conjugate is not in $w$. The condition that $s$ is a Frobenius at $B$ means that $s$ lies in the decomposition subgroup of $B$ over $E$ and, for every $x$ with $v_B(x)\le 1$,
@@ -294,7 +294,7 @@ $$
 such that the row place of $i'$ equals that of $i$, the one-part signature $\bigl[(r,\pi,1)\bigr]$ has parameter $\sigma$ at $i'$ in the sense of the imported predicate $\operatorname{HasParamW}$, the parameter $\pi$ is conjugate self-dual and regular algebraic, and $\rho$ represents that signature at $i'$ in the sense of $\operatorname{IsRepOfSig}$. Here $\operatorname{HasParamW}$ means that every part has positive level and degree, the rank of the signature is $r$, and at every split finite place the local packet of the signature agrees with the local packet of $\sigma$ at $i'$.
 
 <!-- lean: GlobalTheory.TypeLeaf.TwistInv -->
-**Inverse twisting.** The condition *TwistInv* says that twisting by the distinguished element $\eta_T$ and then by its inverse returns the original parameter, and conversely. For every $a\ge 1$ and every parameter $\pi$ of level $a$,
+**Inverse twisting.** The condition *TwistInv* says that twisting by the level-one parameter $\eta_T$ and then by its inverse $\eta_T^{-1}$ returns the original parameter, and conversely. For every $a\ge 1$ and every parameter $\pi$ of level $a$,
 
 $$
 \operatorname{tw}\!\left(\operatorname{tw}(\pi,\eta_T),\eta_T^{-1}\right)=\pi,
@@ -319,7 +319,7 @@ $$
 \operatorname{lpChar}\!\left(a,\operatorname{lpUnr}(w,\{1\})\right)=a.
 $$
 
-Here $\operatorname{lpChar}$ is the product of local packets and $\operatorname{lpUnr}(w,\{1\})$ is the unramified local packet attached to the multiset $\{1\}$.
+Here $\operatorname{lpChar}$ is the product of local packets and $\operatorname{lpUnr}(w,\{1\})$ is the unramified local packet for the multiset $\{1\}$.
 
 <!-- lean: GlobalTheory.TypeLeaf.MultOne -->
 **Multiplicity one.** The condition *MultOne* says that a level-$a$ parameter is determined by its local components. For every $a\ge 1$ and all parameters $\pi,\pi'$ of level $a$, if

@@ -13,7 +13,7 @@ license: "CC-BY-4.0"
 
 ## Overview
 
-The module develops several algebraic subgroups attached to field homomorphisms and to number fields. Its main containment result is that the subgroup of units whose image under a field homomorphism is a square is contained in the subgroup of units represented by the norm form $a^2-db^2$. The module also defines local square and local norm subgroups for a number field, counts finite primes and real embeddings where a fixed element fails to be a square or is negative, introduces an “admitted” condition on a finite set of primes together with its monotonicity, and packages the basic data of a quadratic extension by a nonsquare element, a square root, and a conjugation automorphism. The central idea is elementary: squares are norm-form values with the second coefficient equal to zero, while local conditions are encoded as intersections of subgroups.
+The module develops several algebraic subgroups determined by field homomorphisms and number fields. Its main containment result is that the subgroup of units whose image under a field homomorphism is a square is contained in the subgroup of units represented by the norm form $a^2-db^2$. The module also defines local square and local norm subgroups for a number field, counts finite primes and real embeddings where a fixed element fails to be a square or is negative, introduces an “admitted” condition on a finite set of primes together with its monotonicity, and packages the basic data of a quadratic extension by a nonsquare element, a square root, and a conjugation automorphism. The central idea is elementary: squares are norm-form values with the second coefficient equal to zero, while local conditions are encoded as intersections of subgroups.
 
 ## 1. Square and norm subgroups
 
@@ -121,7 +121,7 @@ Since $w(0)=0$ while $e(2m)\neq0$, this equality forces $u^2-\Delta v^2\neq0$ fo
 
 ## 3. Local subgroups for a number field
 
-Now let $K$ be a number field, let $\mathcal O_K$ be its ring of integers, and let $S$ be a finite set of height-one primes of $\mathcal O_K$, equivalently a finite set of nonarchimedean places of $K$. For a prime $\mathfrak p$, let $w_{\mathfrak p}$ be the associated valuation, let $K_{\mathfrak p}$ be the completion of $K$ at $\mathfrak p$, and let $\iota_{\mathfrak p}\colon K\to K_{\mathfrak p}$ be the canonical embedding.
+Now let $K$ be a number field, let $\mathcal O_K$ be its ring of integers, and let $S$ be a finite set of height-one primes of $\mathcal O_K$, equivalently a finite set of nonarchimedean places of $K$. For a prime $\mathfrak p$, let $w_{\mathfrak p}\colon K\to\{0\}\cup e(\mathbb Z)$ be the $\mathfrak p$-adic valuation normalized so that $w_{\mathfrak p}(\pi)=e(-1)$ for a uniformizer $\pi$ of $\mathfrak p$, let $K_{\mathfrak p}$ be the completion of $K$ at $\mathfrak p$, and let $\iota_{\mathfrak p}\colon K\to K_{\mathfrak p}$ be the canonical embedding.
 
 <!-- lean: GlobalTheory.QNorm.sUnits -->
 The subgroup of $S$-units is
@@ -150,7 +150,7 @@ Q^{\mathrm{fin}}_S
 \bigcap_{\mathfrak p\in S} Q_{\iota_{\mathfrak p}},
 $$
 
-where $Q_{\iota_{\mathfrak p}}$ is the square subgroup attached to the embedding $K\hookrightarrow K_{\mathfrak p}$. Thus $x\in Q^{\mathrm{fin}}_S$ exactly when $\iota_{\mathfrak p}(x)$ is a square in $K_{\mathfrak p}$ for every $\mathfrak p\in S$.
+where $Q_{\iota_{\mathfrak p}}$ is the square subgroup defined in Section 1 for the embedding $\iota_{\mathfrak p}\colon K\hookrightarrow K_{\mathfrak p}$. Thus $x\in Q^{\mathrm{fin}}_S$ exactly when $\iota_{\mathfrak p}(x)$ is a square in $K_{\mathfrak p}$ for every $\mathfrak p\in S$.
 
 <!-- lean: GlobalTheory.QNorm.locSq -->
 The local square subgroup also imposes square conditions at all real embeddings:
@@ -163,7 +163,7 @@ Q^{\mathrm{fin}}_S
 \bigcap_{\sigma\colon K\to\mathbb R} Q_\sigma,
 $$
 
-where $\sigma$ ranges over field homomorphisms $K\to\mathbb R$ and $Q_\sigma$ is the square subgroup attached to $\sigma$.
+where $\sigma$ ranges over field homomorphisms $K\to\mathbb R$ and $Q_\sigma$ is the square subgroup defined in Section 1 for $\sigma$.
 
 <!-- lean: GlobalTheory.QNorm.locNorm -->
 For $d\in K$, the local norm subgroup is
@@ -189,7 +189,7 @@ $$
 $$
 
 <!-- lean: GlobalTheory.QNorm.tFin -->
-Two counting functions are attached to an element $\eta\in K$. First,
+For an element $\eta\in K$, define two counting functions. First,
 
 $$
 t_{\mathrm{fin}}(\eta,S)

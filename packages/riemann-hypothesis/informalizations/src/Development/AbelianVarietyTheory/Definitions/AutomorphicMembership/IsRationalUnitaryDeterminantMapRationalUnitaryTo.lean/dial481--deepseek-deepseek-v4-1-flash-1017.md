@@ -80,7 +80,7 @@ $$
 \operatorname{loc}_F(v,k)=\prod_{Q\in P_v}\iota_Q\bigl(\operatorname{atFin}_Q(k)\bigr),
 $$
 
-where $\operatorname{atFin}_Q(k)$ is the image of $k$ under the natural map $F^\times\to K_Q^\times$. Thus $\operatorname{loc}_F(v,k)$ is the idele supported at the primes of $K$ above $v$, with local value coming from $k$.
+where $\operatorname{atFin}_Q(k)$ is the image of $k$ under the natural map $F^\times\to K_Q^\times$ (and similarly for $k\in K^\times$, write $\operatorname{atFin}_v(k)\in K_v^\times$ and $\operatorname{atInf}_w(k)\in K_w^\times$ for the images of $k$ under the canonical embeddings $K^\times\to K_v^\times$ and $K^\times\to K_w^\times$). Thus $\operatorname{loc}_F(v,k)$ is the idele supported at the primes of $K$ above $v$, with local value coming from $k$.
 
 ## 3. Conjugacy of finite primes and idele conjugacy actions
 
@@ -186,6 +186,13 @@ $$
 The trivial character is tame at every finite prime.
 
 <!-- lean: GlobalTheory.Mem.Chr.tameLoc_loc -->
+A **Hecke character** on $K$ is a continuous group homomorphism $\chi:\mathbb I_K\to\mathbb C^\times$ that is trivial on principal ideles $\Delta_K(K^\times)$. Its local component at a finite prime $v$ is $\chi_v=\chi\circ\iota_v:K_v^\times\to\mathbb C^\times$ (and on global units, $\chi_{\mathrm{loc},v}(k)=\chi_v(\operatorname{atFin}_v(k))$), its local component at an infinite place $w$ is $\chi_w=\chi\circ\iota_w:K_w^\times\to\mathbb C^\times$, and its archimedean diagonal restriction is $\chi_\infty(k)=\chi(\prod_w\iota_w(\operatorname{atInf}_w(k)))$ for $k\in K^\times$. We say that $\chi$ is **unitary** if $|\chi(a)|=1$ for all $a\in\mathbb I_K$, **unramified at $v$** if $\chi_v(x)=1$ for all $x\in K_v^\times$ with $\operatorname{val}_v(x)=1$, and **tame at $v$** if $\chi_v(x)=1$ for all $x\in K_v^\times$ with $\operatorname{val}_v(x)=1$ and $\operatorname{val}_v(x-1)\le\exp(-1)$. For a subfield $F\subseteq K$, define the finite and infinite restrictions of $\chi$ to $F^\times$ by
+$$
+\operatorname{resFin}_v(\chi)(k)=\prod_{Q\mid v}\chi_{\mathrm{loc},Q}(k),\qquad
+\operatorname{resInf}_w(\chi)(k)=\prod_{w'\mid w}\chi_{w'}(\operatorname{atInf}_{w'}(k))
+$$
+for $k\in F^\times$; $\chi$ is **trivial on $F$** if $\operatorname{resFin}_v(\chi)=1$ for all finite primes $v$ of $F$ and $\operatorname{resInf}_w(\chi)=1$ for all infinite places $w$ of $F$.
+
 If a global Hecke character $\chi$ is unitary and tame at $v$, then its local component $\chi_v$ is tame in this local sense. The latter statement is exactly the passage from the global tameness condition at $v$ to the explicit unit-triviality condition above.
 
 ## 5. Determinant submodules and orders
@@ -282,7 +289,7 @@ These are the five projection lemmas for CM data.
 
 ## 8. Hosts, congruence subgroups, and the determinant quotient
 
-Let $R$ be a rank datum. It carries in particular a natural number $m$ and a finite subgroup $\Psi$ of an ambient finite group. A host $H$ over $R$ carries a CM number field $E$, its maximal real subfield $F$, the CM conjugation on $E$, two natural numbers $g_0,g_1$ attached to the two indices of $\operatorname{Fin}(2)$, two prescribed moduli $d,d'$, a complex embedding of $E$, and embeddings
+Let $R$ be a rank datum. It carries in particular a natural number $m$ and a finite subgroup $\Psi$ of an ambient finite group. A host $H$ over $R$ carries a CM number field $E$, its maximal real subfield $F$, the CM conjugation on $E$, two natural numbers $g_0,g_1$ indexed by $\operatorname{Fin}(2)$, two prescribed moduli $d,d'$, a base subfield $K$, a complex embedding of $E$, and embeddings
 
 $$
 \operatorname{emb}_\tau:E\longrightarrow \mathbb C
@@ -291,7 +298,7 @@ $$
 for $\tau\in\Psi$. The star structure on $E$ is the CM star structure.
 
 <!-- lean: GlobalTheory.Mem.Chr.framePsiFintype -->
-For any frame, the subgroup $\Psi$ is finite. This is the finiteness statement attached to the frame.
+For any frame, the subgroup $\Psi$ is finite. This is the finiteness instance for $\Psi$.
 
 For a natural number $p$ and a finite prime $v$ of $E$, write $p\in v$ to mean that $p$ lies in the prime ideal $v$. This is the “lies over $p$” relation.
 
@@ -405,7 +412,7 @@ $$
 f(z)=[\Delta_E(k)],
 $$
 
-where $\Delta_E(k)$ is the diagonal idele attached to $k$ and the bracket denotes its class in $\mathcal D_H$.
+where $\Delta_E(k)$ is the diagonal idele of $k$ and the bracket denotes its class in $\mathcal D_H$.
 
 <!-- lean: GlobalTheory.Mem.Chr.e1T -->
 If at least one rational unitary determinant map exists, let
@@ -500,7 +507,11 @@ $$
 
   where $j_{\mathbb N}$ is the underlying natural number of $j$, that $\eta$ satisfies the eta condition, that $\chi_\Psi$ satisfies the chi-psi condition, that $\delta$ is a delta-character for the modulus $d$, and that $\delta'$ is a delta-character for the modulus $d'$.
 
-The character conditions have the following meaning. The condition for $\mu_0(j)$ says that $\mu_0(j)$ is unitary, is trivial on $F$, has its archimedean component prescribed by the rational-valued function $\tau\mapsto -e(j)(\tau)$ on $\Psi$, is unramified at every finite prime that lies over neither $g_0$ nor $g_1$, and is tame at every finite prime. In addition, for each $k\in\{0,1\}$, each finite prime $w$ of $E$ dividing the $k$-th chosen prime of $P$ over $g_k$, each natural number $a$ coprime to $g_k$, and each global unit $x\in E^\times$ whose underlying field element equals the image of $a$ in $E$, the local character at $w$ satisfies
+The character conditions have the following meaning. For a function $n:\Psi\to\mathbb Z$, a Hecke character $\chi$ on $E$ has archimedean weight $n$ if
+$$
+\chi_\infty(k)=\prod_{\tau\in\Psi}\left(\frac{\operatorname{emb}_\tau(k)}{|\operatorname{emb}_\tau(k)|}\right)^{n(\tau)}
+$$
+for all $k\in E^\times$; for $a:\Psi\to\mathbb Q$, it has rational archimedean weight $a$ if there exists $n:\Psi\to\mathbb Z$ with $n(\tau)=2a(\tau)$ for all $\tau\in\Psi$ such that $\chi$ has archimedean weight $n$. The condition for $\mu_0(j)$ says that $\mu_0(j)$ is unitary, is trivial on $F$, has rational archimedean weight $\tau\mapsto -e(j)(\tau)$ on $\Psi$, is unramified at every finite prime that lies over neither $g_0$ nor $g_1$, and is tame at every finite prime. In addition, for each $k\in\{0,1\}$, each finite prime $w$ of $E$ dividing the $k$-th chosen prime of $P$ over $g_k$, each natural number $a$ coprime to $g_k$, and each global unit $x\in E^\times$ whose underlying field element equals the image of $a$ in $E$, the local character at $w$ satisfies
 
 $$
 \mu_0(j)_{\mathrm{loc},w}(x)
@@ -510,7 +521,7 @@ $$
 
 where $j_{\mathbb N}$ is the natural-number value of $j$, $[a]_{g_k}$ is the unit class of $a$ in $(\mathbb Z/g_k\mathbb Z)^\times$, and $W_k$ is the $k$-th character of $W$. Tameness separately makes the local character trivial on principal units; the displayed congruence records its values on the images of rational integers, equivalently on the residue-field units.
 
-The eta condition says that the character is unitary, unramified everywhere, has the prescribed restriction to $F$, and has archimedean values $1$ on the embeddings indexed by $\Psi$. The chi-psi condition says that the character is unitary, unramified everywhere, trivial on $F$, and has archimedean values $2$ on the embeddings indexed by $\Psi$.
+The eta condition says that $\eta$ is unitary, unramified everywhere, has archimedean weight $1$ on $\Psi$, and satisfies the quadratic restriction law on $F$: for every finite prime $v$ of $F$ and $k\in F^\times$, $\operatorname{resFin}_v(\eta)(k)=(-1)^{\operatorname{ord}_v(k)}$ if $v$ has a unique prime of $E$ above it and $1$ otherwise (where $\operatorname{ord}_v(k)\in\mathbb Z$ is the additive $v$-adic valuation of $k$, characterized by $\operatorname{val}_v(\operatorname{atFin}_v(k))=\exp(-\operatorname{ord}_v(k))$), and for every infinite place $w$ of $F$ and $k\in F^\times$, $\operatorname{resInf}_w(\eta)(k)=-1$ if $\Re(\operatorname{emb}_w(k))<0$ and $1$ otherwise (where $\operatorname{emb}_w:F\hookrightarrow\mathbb C$ is the complex embedding representing $w$). The chi-psi condition says that $\chi_\Psi$ is unitary, unramified everywhere, trivial on $F$, and has archimedean weight $2$ on $\Psi$.
 
 The delta condition for a modulus $d$ says that $\delta$ has finite order, is trivial on $F$, is tame at every finite prime, and is unramified at every finite prime not lying over $d$. At every finite prime $v$ over $d$, the full group of local units $x$ with $\operatorname{val}_v(x)=1$ has the following exact-order property: for every natural number $n$,
 
@@ -669,4 +680,4 @@ $$
 (\mathbb Q,K,c,\ w\mapsto \operatorname{emb}_w)
 $$
 
-(where $w$ ranges over the infinite places of $K$ and $\operatorname{emb}_w:K\hookrightarrow\mathbb C$ is the associated embedding) is CM data over $\mathbb Q$. This gives the explicit CM example $\mathbb Q(\sqrt{-2})$ with its conjugation and its archimedean embeddings.
+(where $w$ ranges over the infinite places of $K$ and $\operatorname{emb}_w:K\hookrightarrow\mathbb C$ is the chosen complex embedding representing $w$) is CM data over $\mathbb Q$. This gives the explicit CM example $\mathbb Q(\sqrt{-2})$ with its conjugation and its archimedean embeddings.

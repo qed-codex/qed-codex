@@ -15,7 +15,7 @@ The main results are two implications. First, a Galois-theoretic hypothesis for 
 
 The central device is an induction over finite sets of square roots. Adjoining one new square root either doubles the degree, or the new root already lies in the old field; in the latter case one obtains a square relation among the prescribed integers. A separate prime-divisibility argument excludes the unwanted square relations when the integers are negative primes $3 \bmod 4$.
 
-Throughout, for an integer or an element $x$ of a subfield and a target field $K$, write $(x)_K$ for the canonical image of $x$ in $K$. For a family $\alpha=(\alpha_1,\dots,\alpha_k)$ in a field $E$ over $\mathbb Q$ and an automorphism $\sigma\in\mathrm{Gal}(E/\mathbb Q)$, define $\varepsilon_i(\sigma)\in\{\pm1\}$ to be $1$ if $\sigma(\alpha_i)=\alpha_i$ and $-1$ otherwise, and call $\sigma\mapsto(\varepsilon_i(\sigma))_i$ the sign map.
+Throughout, for an integer or an element $x$ of a subfield and a target field $K$, write $(x)_K$ for the canonical image of $x$ in $K$. For a family $\alpha=(\alpha_1,\dots,\alpha_k)$ in a field $E$ over $\mathbb Q$ and an automorphism $\sigma\in\mathrm{Gal}(E/\mathbb Q)$, define $\varepsilon_i(\sigma)\in\{\pm1\}$ to be $1$ if $\sigma(\alpha_i)=\alpha_i$ and $-1$ otherwise, and call $\varepsilon:\mathrm{Gal}(E/\mathbb Q)\to\{\pm1\}^k$, $\varepsilon(\sigma)=(\varepsilon_i(\sigma))_i$, the sign map.
 
 <!-- lean: Formalism.Q3.mqk_mem_adjoin_form -->
 **Lemma 1 (Normal form in a quadratic adjoining).** Let $F\subseteq E$ be a field extension, let $K$ be an intermediate field, and let $\beta,b\in E$. If $b\in K$ and $\beta^2=b$, then every $y\in K(\beta)$ can be written as

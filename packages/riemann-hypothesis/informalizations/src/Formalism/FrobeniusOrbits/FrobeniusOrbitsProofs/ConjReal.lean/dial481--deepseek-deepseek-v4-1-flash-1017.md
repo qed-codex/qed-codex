@@ -11,7 +11,7 @@ license: "CC-BY-4.0"
 
 # Mathematical Exposition
 
-This module studies the Galois action on a 2-adic cyclotomic layer built from a primitive $2$-power root of unity and two square roots of distinct odd primes. The central result constructs an automorphism of the ambient number field whose action is inversion on the cyclotomic root and sign change on the two square roots; its restriction to the host field is then identified as complex conjugation. From this one deduces that the host field is a CM field, that its central conjugation is characterized by all complex embeddings, and finally that the associated real fixed field has the expected degree and fixed-field description.
+This module studies the Galois action on a 2-adic cyclotomic layer built from a primitive $2$-power root of unity and two square roots of distinct odd primes. The central result constructs an automorphism of the ambient number field whose action is inversion on the cyclotomic root and sign change on the two square roots; its restriction to the host field is then identified as complex conjugation. From this one deduces that the host field is a CM field, that its central conjugation is characterized by all complex embeddings, and finally that the maximal real subfield $F_{\zeta,a,b}$ has the expected degree and fixed-field description.
 
 ## Notation and standing hypotheses
 
@@ -162,7 +162,7 @@ $$
 for all $x\in E$. Since $\sigma_c$ is the restriction of $\tau$ and $\psi$ extends $\varphi$, this becomes $\varphi(\sigma_c x)=\overline{\varphi(x)}$. $\square$
 
 <!-- lean: Formalism.FrobeniusOrbits.ConjReal.aE_sq -->
-**Lemma 3 (The square of the distinguished square root).** Let $e,q,d$ be natural numbers, let $L$ be a number field, and let $\zeta,a,b\in L$. If the layer condition at level $e+2$ holds, then
+**Lemma 3 (The square of $a_E$).** Let $e,q,d$ be natural numbers, let $L$ be a number field, and let $\zeta,a,b\in L$. If the layer condition at level $e+2$ holds, then
 
 $$
 a_E^2=-q
@@ -213,7 +213,7 @@ for all $x\in E$. Since $\varphi$ is a field homomorphism, it is injective, so $
 Conversely, if $\operatorname{gal}_E(\sigma)=\operatorname{cc}_e=\operatorname{gal}_E(\sigma_c)$, then the bijectivity of $\operatorname{gal}_E$ supplied by the Galois hypothesis gives $\sigma=\sigma_c$. The conjugation property of $\sigma_c$ then gives $\varphi(\sigma x)=\overline{\varphi(x)}$ for all $x\in E$. $\square$
 
 <!-- lean: Formalism.FrobeniusOrbits.hostReal_of -->
-**Theorem 5 (The real fixed field).** Assume the Galois hypothesis, the spectral hypothesis, and the conjugation hypothesis. Then the real-host hypothesis holds. That is, for every layer as above, the distinguished subfield $F_{\zeta,a,b}\subseteq E$ satisfies
+**Theorem 5 (The real fixed field).** Assume the Galois hypothesis, the spectral hypothesis, and the conjugation hypothesis. Then the real-host hypothesis holds. That is, for every layer as above, the maximal real subfield $F_{\zeta,a,b}\subseteq E$ satisfies
 
 $$
 \dim_{\mathbb Q} F_{\zeta,a,b}=2^{e+1},

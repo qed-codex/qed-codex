@@ -68,7 +68,7 @@ The invertible complex matrices $g$ satisfying
 $$
 g^*J_\varepsilon g=J_\varepsilon
 $$
-form a subgroup $U_\varepsilon$ of the group of invertible complex matrices. This is the pseudo-unitary subgroup associated with the sign matrix $J_\varepsilon$. Closure under multiplication and inverses follows directly from the defining equation and the identities for conjugate transpose and matrix multiplication.
+form a subgroup $U_\varepsilon$ of the group of invertible complex matrices. This is the pseudo-unitary subgroup preserving the Hermitian form with matrix $J_\varepsilon$. Closure under multiplication and inverses follows directly from the defining equation and the identities for conjugate transpose and matrix multiplication.
 
 ## 5. Named structural propositions
 

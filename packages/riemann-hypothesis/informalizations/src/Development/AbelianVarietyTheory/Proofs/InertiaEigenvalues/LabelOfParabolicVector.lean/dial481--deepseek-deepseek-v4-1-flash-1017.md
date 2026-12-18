@@ -13,7 +13,7 @@ license: "CC-BY-4.0"
 
 ## Overview
 
-The module develops two layers of finite-group algebra together with a representation-theoretic basis-action lemma. The abstract layer studies the complex group algebra of a finite group: basis expansion, averaging idempotents attached to subgroups, induced maps along group homomorphisms, trace pairings with characters, and a vanishing criterion for idempotents. Its main result is a nonvanishing theorem for a triple character sum, obtained from orthogonality of irreducible characters and the idempotent-vanishing lemma.
+The module develops two layers of finite-group algebra together with a representation-theoretic basis-action lemma. The abstract layer studies the complex group algebra of a finite group: basis expansion, subgroup averaging idempotents, induced maps along group homomorphisms, trace pairings with characters, and a vanishing criterion for idempotents. Its main result is a nonvanishing theorem for a triple character sum, obtained from orthogonality of irreducible characters and the idempotent-vanishing lemma.
 
 The concrete layer treats the general linear group of block size \(r+s\) over the finite field \(\mathbb{F}_g\), where \(g\) is prime. It introduces the block-reindexing map, the top-left and bottom-right block projections, the lower-left vanishing condition, the block-diagonal embedding, the parabolic-over relation, the unipotent radical, the Levi embedding, and a restriction formula expressing a parabolic average as an average over the radical.
 

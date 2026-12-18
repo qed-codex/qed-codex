@@ -11,7 +11,7 @@ license: "CC-BY-4.0"
 
 # Mathematical Exposition
 
-The main result is the Kronecker meaning of the quadratic character attached to a prime $q\equiv 3\pmod 4$: for odd primes $p\neq q$ it agrees with the Jacobi symbol $\left(\frac{-q}{p}\right)$, it takes value $1$ at $2$ exactly when $q\equiv 7\pmod 8$, and it takes value $-1$ at $-1$. The odd-prime comparison is proved from Jacobi quadratic reciprocity; the remaining two assertions are the standard evaluations of the Jacobi symbol at $2$ and at $-1$. Two additional elementary facts about a two-valued sign map and about a subgroup of $\{\pm1\}^3$ are also established.
+The main result is the Kronecker meaning of the quadratic character $\chi_q(n)=\left(\frac{n}{q}\right)$ for a prime $q\equiv 3\pmod 4$: for odd primes $p\neq q$ it agrees with the Jacobi symbol $\left(\frac{-q}{p}\right)$, it takes value $1$ at $2$ exactly when $q\equiv 7\pmod 8$, and it takes value $-1$ at $-1$. The odd-prime comparison is proved from Jacobi quadratic reciprocity; the remaining two assertions are the standard evaluations of the Jacobi symbol at $2$ and at $-1$. Two additional elementary facts about a two-valued sign map and about a subgroup of $\{\pm1\}^3$ are also established.
 
 Throughout, for an integer $m$ and a positive odd integer $n$, write $\left(\frac{m}{n}\right)$ for the Jacobi symbol.
 

@@ -19,7 +19,7 @@ The central idea is to reduce to irreducible characters. Over the characteristic
 
 ## Definitions
 
-A function $\chi:G\to L$ is a **character over $K$** if there exist a natural number $n$ and a representation of $G$ on the finite-dimensional $K$-vector space $K^n$ such that, for every $g\in G$, the value $\chi(g)$ is the image under the structure map $\iota:K\to L$ of the trace of the operator attached to $g$. Equivalently, $\chi$ is obtained from a finite-dimensional $K$-representation by taking traces and then extending scalars from $K$ to $L$. When $K=L$, this is the usual notion of the character of a finite-dimensional $L$-representation.
+A function $\chi:G\to L$ is a **character over $K$** if there exist a natural number $n$ and a representation $\rho:G\to\operatorname{GL}_K(K^n)$ of $G$ on the finite-dimensional $K$-vector space $K^n$ such that, for every $g\in G$, $\chi(g)=\iota(\operatorname{tr}(\rho(g)))$, where $\iota:K\to L$ is the structure map. Equivalently, $\chi$ is obtained from a finite-dimensional $K$-representation by taking traces and then extending scalars from $K$ to $L$. When $K=L$, this is the usual notion of the character of a finite-dimensional $L$-representation.
 
 A **linear character** is a one-dimensional character, equivalently a homomorphism $G\to L^\times$ when $L$ is the coefficient field.
 

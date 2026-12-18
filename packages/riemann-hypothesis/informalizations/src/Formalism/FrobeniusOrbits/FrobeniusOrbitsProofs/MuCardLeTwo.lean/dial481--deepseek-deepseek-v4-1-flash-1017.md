@@ -11,7 +11,7 @@ license: "CC-BY-4.0"
 
 # Mathematical Exposition
 
-This module proves that in a certain cyclotomic layer built from two odd primes, the only roots of unity in a distinguished “host” subfield are $1$ and $-1$. The main result is Theorem 7. The proof first bounds ramification of prime ideals in the layer, then excludes primitive roots of odd prime order and primitive fourth roots in the host field, and finally decomposes the order of an arbitrary root of unity.
+This module proves that in a certain cyclotomic layer built from two odd primes, the only roots of unity in the host subfield $\mathcal H(\zeta,a,b)=\mathbb Q(a,b,\zeta+\zeta^{-1})$ are $1$ and $-1$. The main result is Theorem 7. The proof first bounds ramification of prime ideals in the layer, then excludes primitive roots of odd prime order and primitive fourth roots in the host field, and finally decomposes the order of an arbitrary root of unity.
 
 Throughout, $L$ is a number field with ring of integers $\mathcal O_L$. For a prime $p$, a prime ideal $Q$ of $\mathcal O_L$ lies over $p$ if $Q\cap\mathbb Z=p\mathbb Z$; its ramification index is written $\operatorname{ram}_Q(p)$. We call $q,d$ an odd prime pair if they are distinct odd primes. For $e\ge0$, we say that $(\zeta,a,b)$ are layer data of exponent $e$ over $L$ if $\zeta$ is a primitive $2^{e+2}$-th root of unity, $a^2=-q$, $b^2=-d$, and $L=\mathbb Q(\zeta,a,b)$. We call $q,d$ a host pair if they are primes, $q\equiv3\pmod8$, $d\equiv7\pmod{16}$, and the Jacobi symbol $(-d/q)=1$. For layer data, let $\mathcal H(\zeta,a,b)$ be the compositum of $E_0(a,b)=\mathbb Q(a,b)$ with $F_1(\zeta)=\mathbb Q(\zeta+\zeta^{-1})$, so $\mathcal H(\zeta,a,b)=\mathbb Q(a,b,\zeta+\zeta^{-1})\subseteq L$. The main assertion is: for every host pair $q,d$ with $q\ne3$, every $e\ge0$, every number field $L$, and every layer data $(\zeta,a,b)$ of exponent $e$ over $L$, each root of unity in $\mathcal H(\zeta,a,b)$ is $1$ or $-1$.
 
@@ -32,9 +32,9 @@ $$
 where $\mu$ runs over the primitive $p$-th roots of unity in $\mathcal O_L$. Because $Q$ lies over $p$, the element $p$ lies in $Q$. By primality of $Q$, one factor $1-\mu_0$ lies in $Q$. For any other primitive root $\mu$, write $\mu=\mu_0^i$. Since $1-X$ divides $1-X^i$, the element $1-\mu_0$ divides $1-\mu$, so $1-\mu\in Q$. There are $p-1$ primitive $p$-th roots, so the product of the $p-1$ factors lies in $Q^{p-1}$. $\square$
 
 <!-- lean: Formalism.FrobeniusOrbits.Mu.mu_card_le_two -->
-**Lemma 3 (Injective image into two elements).** Let $L$ be a number field, let $A$ be a set with a distinguished element $u$, and let $f:\operatorname{Aut}(L/\mathbb Q)\to A$ be injective. Let $t\in A$, and let $S$ be a subgroup of $\operatorname{Aut}(L/\mathbb Q)$. If for every $\rho\in S$ one has $f(\rho)=u$ or $f(\rho)=t$, then $|S|\le2$.
+**Lemma 3 (Injective image into two elements).** Let $L$ be a number field, let $A$ be a set with a unit element $1\in A$, and let $f:\operatorname{Aut}(L/\mathbb Q)\to A$ be injective. Let $t\in A$, and let $S$ be a subgroup of $\operatorname{Aut}(L/\mathbb Q)$. If for every $\rho\in S$ one has $f(\rho)=1$ or $f(\rho)=t$, then $|S|\le2$.
 
-Proof. The map $f$ sends $S$ injectively into the set $\{u,t\}$, which has at most two elements. Since $L$ is a number field, the automorphism group is finite, so the cardinality is the usual finite cardinality. Hence $|S|\le2$. $\square$
+Proof. The map $f$ sends $S$ injectively into the set $\{1,t\}$, which has at most two elements. Since $L$ is a number field, the automorphism group is finite, so the cardinality is the usual finite cardinality. Hence $|S|\le2$. $\square$
 
 <!-- lean: Formalism.FrobeniusOrbits.Mu.mu_ram_bound -->
 **Lemma 4 (Ramification in the layer is at most two).** Let $q,d$ be an odd prime pair. Let $e\ge0$ and let $(\zeta,a,b)$ be layer data of exponent $e$ over a number field $L$. Let $p$ be an odd prime and let $Q$ be a prime ideal of $\mathcal O_L$ lying over $p$. Then

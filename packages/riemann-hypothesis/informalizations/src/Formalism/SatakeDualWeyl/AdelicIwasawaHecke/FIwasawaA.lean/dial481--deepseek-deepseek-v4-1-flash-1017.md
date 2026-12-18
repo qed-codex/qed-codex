@@ -21,7 +21,7 @@ J_{ij}=
 0,& i+j+1\ne n.
 \end{cases}
 $$
-It also studies the associated sesquilinear pairing
+It also studies the sesquilinear pairing
 $$
 H_\sigma(x,y)=\sum_j \sigma\bigl(x_{r(j)}\bigr)y_j
 $$

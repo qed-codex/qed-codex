@@ -11,7 +11,7 @@ license: "CC-BY-4.0"
 
 # Mathematical Exposition
 
-The main result is the classical orthogonality theorem for the central idempotents attached to irreducible complex characters of a finite group. For a finite group $G$, each irreducible character $\chi$ determines an element $z_\chi$ of the complex group algebra by the normalized inverse-character sum. The theorem states that these elements are central, that they are orthogonal idempotents, and that the corresponding normalized character pairing is orthonormal.
+The main result is the classical orthogonality theorem for the central idempotents $z_\chi$ of irreducible complex characters $\chi$ of a finite group. For a finite group $G$, each irreducible character $\chi$ determines an element $z_\chi$ of the complex group algebra by the normalized inverse-character sum. The theorem states that these elements are central, that they are orthogonal idempotents, and that the corresponding normalized character pairing is orthonormal.
 
 Let $G$ be a finite group, let $n=|G|$, and let $1_G$ be its identity. Let $\mathbb C[G]$ be the complex group algebra with basis $e_g$ indexed by $g\in G$, whose multiplication is determined by
 

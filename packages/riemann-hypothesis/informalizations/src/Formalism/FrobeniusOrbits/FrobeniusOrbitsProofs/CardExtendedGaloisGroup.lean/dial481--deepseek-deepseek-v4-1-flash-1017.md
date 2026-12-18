@@ -91,7 +91,7 @@ Suppose first that such a nontrivial $\sigma$ exists. If $p$ is not one of $2,q,
 
 Conversely, if $p=2$, the assumption $e\ge1$ guarantees a nontrivial class in $H_e$. Realize the element $((1,1),\eta)$ with $\eta\ne1$ by an automorphism $\sigma$. Its parameter is nontrivial, so $\sigma\ne1$ by Theorem 2. The $2$-part of the inertia hypothesis says exactly that automorphisms whose first component is $(1,1)$ fix primes over $2$, so $\sigma$ has the required inertia property.
 
-If $p=q$, realize the distinguished element $s_q(e)$ by an automorphism $\sigma$. It is not the identity, so Theorem 2 gives $\sigma\ne1$, and the $q$-part of the inertia hypothesis says that it fixes primes over $q$. If $p=d$, realize $((1,-1),1)$ by an automorphism $\sigma$. This element is nontrivial, so again $\sigma\ne1$, and the $d$-part of the inertia hypothesis gives the required inertia property.
+If $p=q$, realize the element $s_q(e)=((-1,1),1)$ by an automorphism $\sigma$. It is not the identity, so Theorem 2 gives $\sigma\ne1$, and the $q$-part of the inertia hypothesis says that it fixes primes over $q$. If $p=d$, realize $((1,-1),1)$ by an automorphism $\sigma$. This element is nontrivial, so again $\sigma\ne1$, and the $d$-part of the inertia hypothesis gives the required inertia property.
 
 <!-- lean: Formalism.FrobeniusOrbits.hostPartner -->
 **Theorem 5 (Partner bijection).** Let
@@ -159,7 +159,7 @@ $$
 $$
 
 <!-- lean: Formalism.FrobeniusOrbits.Misc2.chC_apply -->
-**Theorem 8 (Value of the distinguished character).** For every $e$ and every $g=((u,v),h)\in G_e$, the complex number underlying $\lambda_e(g)$ is the integer $v$ regarded as a complex number:
+**Theorem 8 (Value of the character $\lambda_e$).** For every $e$ and every $g=((u,v),h)\in G_e$, the complex number underlying $\lambda_e(g)$ is the integer $v$ regarded as a complex number:
 
 $$
 \lambda_e(g)=v_{\mathbb C}.
@@ -210,7 +210,7 @@ $$
 for every $g$, using Theorem 10 for the values $\lambda_e(g)\in\{\pm1\}$.
 
 <!-- lean: Formalism.FrobeniusOrbits.Misc2.chC_ne_one -->
-**Theorem 12 (The distinguished character is nontrivial).** For every $e$,
+**Theorem 12 (The character $\lambda_e$ is nontrivial).** For every $e$,
 
 $$
 \lambda_e\ne1.
