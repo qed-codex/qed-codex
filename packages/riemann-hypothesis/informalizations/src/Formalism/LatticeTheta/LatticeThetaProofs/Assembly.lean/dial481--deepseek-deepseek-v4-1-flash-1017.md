@@ -1,374 +1,258 @@
 ---
 module: "src/Formalism/LatticeTheta/LatticeThetaProofs/Assembly.lean"
-declarations: ["Formalism.H.norm_exp_two_pi_I_mul"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "0d0bc058f9a42a63f783bc8567028f734e7bf4e9baa40a075ba83019aba45aa1", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 7, "undecided": 6, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-This module is a noncomputable section in the namespace `Formalism.H`. The ambient type is an arbitrary-universe type $V$ (written in Lean as `Type*`, so it is not restricted to `Type`) equipped with the following typeclass assumptions, all implicit:
+## Overview
 
-- $V$ is a normed additive commutative group;
-- $V$ is a real inner product space over $\mathbb R$;
-- $V$ is finite-dimensional over $\mathbb R$;
-- $V$ has a measurable space structure;
-- the measurable structure is Borel.
+This module assembles several abstract analytic properties of lattices in a finite-dimensional real inner product space. The central result is that five structural properties—existence of discrete dual lattices, summability of rapidly decaying lattice sums, periodization of decaying functions, unfolding of Fourier coefficients, and reconstruction of periodic functions by lattice Fourier series—together imply the full Poisson decay formula. From that and a Gaussian Fourier-transform identity, the module derives Poisson summation for Schwartz functions, summability and positivity of theta series, the shifted theta inversion formula, and finally the classical theta inversion formula.
 
-Write
+The results are conditional implications: they do not prove the structural lattice properties themselves, but show how those properties combine to yield the Poisson and theta identities.
 
-$$
-n=\operatorname{finrank}_{\mathbb R} V.
-$$
+## Setting and notation
 
-The Fourier transform is written $\mathcal F$, the Schwartz space is $\mathcal S(V,\mathbb C)$, and $=O[\operatorname{cocompact} V]$ denotes big-O along the cocompact filter on $V$. The inner product is the real inner product $\langle\cdot,\cdot\rangle$. The module refers to the lattice notions `Formalism.H.dual`, `Formalism.H.theta`, `Formalism.H.thetaShift`, `Formalism.H.covolume`, and the propositions `Formalism.H.DualIsLattice`, `Formalism.H.LatticeSummableDecay`, `Formalism.H.Periodization`, `Formalism.H.UnfoldCoeff`, `Formalism.H.LatticeFourierSeries`, `Formalism.H.GaussFourier`, `Formalism.H.SchwartzDecay`, `Formalism.H.PoissonDecay`, `Formalism.H.PoissonSchwartz`, `Formalism.H.ThetaSummable`, `Formalism.H.ThetaPos`, `Formalism.H.ThetaShiftInversion`, and `Formalism.H.ThetaInversion`, as defined in the reference material.
+Throughout, \(V\) is a finite-dimensional real inner product space, with inner product \(\langle\cdot,\cdot\rangle\) and norm \(\lVert\cdot\rVert\), equipped with its Borel measurable structure and Lebesgue measure. Write
+\[
+d=\dim_{\mathbb R}V.
+\]
+A lattice in \(V\) is a discrete \(\mathbb Z\)-submodule \(\Lambda\subset V\) whose real span is \(V\). For a lattice \(\Lambda\), its dual lattice is
+\[
+\Lambda^\vee=\{\mu\in V:\langle \mu,\lambda\rangle\in\mathbb Z\text{ for all }\lambda\in\Lambda\}.
+\]
+A fundamental domain for \(\Lambda\) is a measurable set \(D\subset V\) such that the translates \(\lambda+D\), \(\lambda\in\Lambda\), partition \(V\) up to measure zero. The covolume \(\operatorname{covol}(\Lambda)\) is the volume of any such fundamental domain. The Fourier transform of an integrable function \(f:V\to\mathbb C\) is normalized by
+\[
+\mathcal Ff(\xi)=\int_V f(y)e^{-2\pi i\langle \xi,y\rangle}\,dy.
+\]
+For a complex-valued function \(u\), the notation
+\[
+u(v)=O(\lVert v\rVert^{-b})\quad\text{at infinity}
+\]
+means that there are constants \(M,R>0\) such that \(\lVert u(v)\rVert\le M\lVert v\rVert^{-b}\) whenever \(\lVert v\rVert\ge R\).
 
-## D1. `Formalism.H.norm_exp_two_pi_I_mul`
+For a lattice \(\Lambda\) and \(t>0\), define the theta series and shifted theta series by
+\[
+\theta_\Lambda(t)=\sum_{\lambda\in\Lambda}e^{-\pi t\lVert\lambda\rVert^2},
+\qquad
+\Theta_{\Lambda,t}(x)=\sum_{\lambda\in\Lambda}e^{-\pi t\lVert\lambda+x\rVert^2}.
+\]
+Let \(\iota:\mathbb R\to\mathbb C\) denote the usual inclusion of the real numbers into the complex numbers.
 
-For every real number $r$,
+The following structural properties are used.
 
-$$
-\left\|\exp(2\pi i r)\right\|=1,
-$$
+- **Dual-lattice property.** For every lattice \(\Lambda\), the dual \(\Lambda^\vee\) is discrete, and, with that discreteness, it is again a lattice.
+- **Lattice-summability decay.** For every lattice \(\Lambda\), every \(g:V\to\mathbb C\), and every \(b>d\), if \(g(v)=O(\lVert v\rVert^{-b})\) at infinity, then \(\sum_{\lambda\in\Lambda}g(\lambda)\) is summable.
+- **Periodization.** For every lattice \(\Lambda\), every continuous \(f:V\to\mathbb C\), and every \(b>d\), if \(f(v)=O(\lVert v\rVert^{-b})\) at infinity, then \(f\) is integrable; for every \(x\in V\), the series
+  \[
+  P_f(x)=\sum_{\lambda\in\Lambda}f(\lambda+x)
+  \]
+  is summable; the function \(P_f\) is continuous; and \(P_f(\lambda_0+x)=P_f(x)\) for every \(\lambda_0\in\Lambda\) and \(x\in V\).
+- **Coefficient unfolding.** For every lattice \(\Lambda\), every integrable \(f:V\to\mathbb C\), every fundamental domain \(D\) of \(\Lambda\), and every \(\mu\in\Lambda^\vee\),
+  \[
+  \int_D P_f(y)e^{-2\pi i\langle \mu,y\rangle}\,dy=\mathcal Ff(\mu).
+  \]
+- **Lattice Fourier series.** For every lattice \(\Lambda\), every continuous \(\Lambda\)-periodic \(G:V\to\mathbb C\), and every fundamental domain \(D\) of \(\Lambda\), if the coefficient sequence
+  \[
+  a_\mu=\int_D G(y)e^{-2\pi i\langle \mu,y\rangle}\,dy
+  \]
+  is summable over \(\mu\in\Lambda^\vee\), then for every \(x\in V\),
+  \[
+  \sum_{\mu\in\Lambda^\vee}\operatorname{covol}(\Lambda)^{-1}a_\mu e^{2\pi i\langle \mu,x\rangle}=G(x)
+  \]
+  as a convergent lattice sum.
+- **Poisson decay.** For every lattice \(\Lambda\), every continuous \(f:V\to\mathbb C\), and every \(b>d\), if both \(f\) and \(\mathcal Ff\) are \(O(\lVert v\rVert^{-b})\) at infinity, then for every \(x\in V\),
+  \[
+  \sum_{\mu\in\Lambda^\vee}\mathcal Ff(\mu)e^{2\pi i\langle \mu,x\rangle}
+  \]
+  is summable, and
+  \[
+  \sum_{\lambda\in\Lambda}f(\lambda+x)
+  =
+  \operatorname{covol}(\Lambda)^{-1}
+  \sum_{\mu\in\Lambda^\vee}\mathcal Ff(\mu)e^{2\pi i\langle \mu,x\rangle}
+  \]
+  as a convergent lattice sum.
+- **Schwartz decay.** For every Schwartz function \(f:V\to\mathbb C\) and every real \(b\), both \(f\) and \(\mathcal Ff\) are \(O(\lVert v\rVert^{-b})\) at infinity.
+- **Poisson–Schwartz.** For every lattice \(\Lambda\), every Schwartz function \(f:V\to\mathbb C\), and every \(x\in V\),
+  \[
+  \sum_{\mu\in\Lambda^\vee}\mathcal Ff(\mu)e^{2\pi i\langle \mu,x\rangle}
+  \]
+  is summable, and
+  \[
+  \sum_{\lambda\in\Lambda}f(\lambda+x)
+  =
+  \operatorname{covol}(\Lambda)^{-1}
+  \sum_{\mu\in\Lambda^\vee}\mathcal Ff(\mu)e^{2\pi i\langle \mu,x\rangle}
+  \]
+  as a convergent lattice sum.
+- **Gaussian Fourier property.** For every \(t>0\), the complex Gaussian
+  \[
+  g_t(v)=e^{-\pi t\lVert v\rVert^2}
+  \]
+  is continuous, decays faster than every power at infinity, and for every \(w\in V\),
+  \[
+  \mathcal Fg_t(w)=\iota(t^{-d/2})e^{-\pi\lVert w\rVert^2/t}.
+  \]
+- **Theta summability.** For every lattice \(\Lambda\), every \(t>0\), and every \(x\in V\), the real series \(\Theta_{\Lambda,t}(x)\) is summable.
+- **Theta positivity.** For every lattice \(\Lambda\) and every \(t>0\), one has \(\theta_\Lambda(t)\ge 1\).
+- **Shifted theta inversion.** For every lattice \(\Lambda\), every \(t>0\), and every \(x\in V\), the complex series
+  \[
+  \sum_{\mu\in\Lambda^\vee}e^{-\pi\lVert \mu\rVert^2/t}e^{2\pi i\langle \mu,x\rangle}
+  \]
+  is summable, and
+  \[
+  \iota(\Theta_{\Lambda,t}(x))
+  =
+  \operatorname{covol}(\Lambda)^{-1}\iota(t^{-d/2})
+  \sum_{\mu\in\Lambda^\vee}e^{-\pi\lVert \mu\rVert^2/t}e^{2\pi i\langle \mu,x\rangle}.
+  \]
+- **Theta inversion.** For every lattice \(\Lambda\) and every \(t>0\),
+  \[
+  \theta_\Lambda(1/t)
+  =
+  \operatorname{covol}(\Lambda)^{-1}t^{d/2}\theta_{\Lambda^\vee}(t).
+  \]
 
-where the exponential is the complex exponential and $r$ is regarded as a complex number in the argument.
+<!-- lean: Formalism.H.norm_exp_two_pi_I_mul -->
+**Lemma 1 (Unit modulus of a pure phase).** For every real \(r\),
+\[
+\left\lVert e^{2\pi i r}\right\rVert=1.
+\]
 
-Proof: rewrite the exponent as $(2\pi r)i$, then apply the standard identity that the complex exponential of a purely imaginary real multiple of $i$ has norm $1$, namely `Complex.norm_exp_ofReal_mul_I`.
+Indeed, \(2\pi i r=i(2\pi r)\), and the exponential of a purely imaginary real number has modulus \(1\).
 
-## D2. `Formalism.H.poissonDecay_of`
+<!-- lean: Formalism.H.poissonDecay_of -->
+**Theorem 1 (Poisson decay from five structural properties).** Assume the dual-lattice property, lattice-summability decay, periodization, coefficient unfolding, and lattice Fourier series. Then Poisson decay holds.
 
-Assume the following five hypotheses, in order:
+Proof. Fix a lattice \(\Lambda\), a continuous \(f:V\to\mathbb C\), a real \(b>d\), and \(x\in V\). Assume \(f\) and \(\mathcal Ff\) are both \(O(\lVert v\rVert^{-b})\) at infinity. By the dual-lattice property, \(\Lambda^\vee\) is a lattice. Consider the phase-modified Fourier transform
+\[
+v\mapsto \mathcal Ff(v)e^{2\pi i\langle v,x\rangle}.
+\]
+By Lemma 1, its complex norm equals \(\lVert \mathcal Ff(v)\rVert\), since \(\langle v,x\rangle\) is real. Hence this phase-modified function is also \(O(\lVert v\rVert^{-b})\) at infinity. Applying lattice-summability decay to the lattice \(\Lambda^\vee\), to this phase-modified function, and to the exponent \(b\), we obtain that
+\[
+\sum_{\mu\in\Lambda^\vee}\mathcal Ff(\mu)e^{2\pi i\langle \mu,x\rangle}
+\]
+is summable. This proves the first part of Poisson decay.
 
-1. `Formalism.H.DualIsLattice V`;
-2. `Formalism.H.LatticeSummableDecay V`;
-3. `Formalism.H.Periodization V`;
-4. `Formalism.H.UnfoldCoeff V`;
-5. `Formalism.H.LatticeFourierSeries V`.
-
-Then
-
-$$
-\text{Formalism.H.PoissonDecay V}
-$$
-
-holds.
-
-Proof: fix a lattice $\Lambda\subseteq V$ with discrete topology and $\mathbb Z$-lattice structure, a continuous function $f:V\to\mathbb C$, a real $b$ with $n<b$, pointwise decay $f=O[\operatorname{cocompact} V](\|v\|^{-b})$, Fourier decay $\mathcal F f=O[\operatorname{cocompact} V](\|v\|^{-b})$, and $x\in V$. From `DualIsLattice` applied to $\Lambda$, obtain that the dual lattice $\Lambda^\ast$ is discrete and is a $\mathbb Z$-lattice.
-
-First consider the phase-twisted function
-
-$$
-v\mapsto (\mathcal F f)(v)\exp(2\pi i\langle v,x\rangle).
-$$
-
-Using D1, the exponential factor has norm $1$, so this function has the same cocompact decay as $\mathcal F f$. Applying `LatticeSummableDecay` to the dual lattice gives summability of
-
-$$
-\mu\mapsto (\mathcal F f)(\mu)\exp(2\pi i\langle \mu,x\rangle)
-$$
-
-over $\mu\in\Lambda^\ast$. This is the summability part of `PoissonDecay`.
-
-Next apply `Periodization` to $f$. It gives integrability of $f$, summability of $l\mapsto f(l+x)$ for every $x$, continuity of the periodization $G(y)=\sum'_{l\in\Lambda} f(l+y)$, and invariance of $G$ under translating the summation index by an element of $\Lambda$. Choose a $\mathbb Z$-basis of $\Lambda$, giving an additive fundamental domain $D$ for $\Lambda$. Applying `UnfoldCoeff` to this domain gives, for every $\mu\in\Lambda^\ast$,
-
-$$
-\int_D G(y)\exp(-2\pi i\langle \mu,y\rangle)\,dy
-=(\mathcal F f)(\mu).
-$$
-
-Applying `LatticeSummableDecay` again, now to $f$ itself, gives summability of $\mu\mapsto(\mathcal F f)(\mu)$ over $\Lambda^\ast$. Hence the Fourier coefficients of $G$ are summable after substituting the previous integral identity.
-
-Now apply `LatticeFourierSeries` to the continuous $\Lambda$-periodic function $G$, with the same fundamental domain $D$, and with the coefficient summability just obtained. This yields, for the given $x$,
-
-$$
-\operatorname{HasSum}
-\left(
-\mu\mapsto (\operatorname{covolume}\Lambda)^{-1}
-(\mathcal F f)(\mu)\exp(2\pi i\langle \mu,x\rangle)
-\right)
-\left(\sum'_{l\in\Lambda} f(l+x)\right).
-$$
-
-Rearranging the constant $(\operatorname{covolume}\Lambda)^{-1}$ out of the sum gives
-
-$$
-(\operatorname{covolume}\Lambda)^{-1}
-\sum'_{\mu\in\Lambda^\ast}
-(\mathcal F f)(\mu)\exp(2\pi i\langle \mu,x\rangle)
+For the summation identity, apply periodization to \(f\). Since \(f\) is continuous, \(b>d\), and \(f\) has the required decay, periodization gives that \(f\) is integrable, that
+\[
+P_f(x)=\sum_{\lambda\in\Lambda}f(\lambda+x)
+\]
+is summable for every \(x\), that \(P_f\) is continuous, and that \(P_f(\lambda_0+x)=P_f(x)\) for every \(\lambda_0\in\Lambda\). Choose a \(\mathbb Z\)-basis of \(\Lambda\) and let \(D\) be its associated fundamental domain. Coefficient unfolding, applied to \(f\), to this fundamental domain \(D\), and to each \(\mu\in\Lambda^\vee\), gives
+\[
+\int_D P_f(y)e^{-2\pi i\langle \mu,y\rangle}\,dy=\mathcal Ff(\mu).
+\]
+Separately, lattice-summability decay applied to \(\Lambda^\vee\) and to \(\mathcal Ff\) shows that the sequence \(\mathcal Ff(\mu)\) is summable over \(\mu\in\Lambda^\vee\). Hence the Fourier coefficients of \(P_f\) are summable. The lattice Fourier series property, applied to the continuous \(\Lambda\)-periodic function \(P_f\), to the fundamental domain \(D\), and to these coefficients, yields for every \(x\)
+\[
+\sum_{\mu\in\Lambda^\vee}\operatorname{covol}(\Lambda)^{-1}\mathcal Ff(\mu)e^{2\pi i\langle \mu,x\rangle}
 =
-\sum'_{l\in\Lambda} f(l+x).
-$$
-
-Finally, `Periodization` already supplied summability of $l\mapsto f(l+x)$, so its `HasSum` gives the required `HasSum` with the displayed sum.
-
-## D3. `Formalism.H.poissonSchwartz_of`
-
-Assume:
-
-1. `Formalism.H.PoissonDecay V`;
-2. `Formalism.H.SchwartzDecay V`.
-
-Then
-
-$$
-\text{Formalism.H.PoissonSchwartz V}
-$$
-
-holds.
-
-Proof: fix $\Lambda$, a Schwartz function $f\in\mathcal S(V,\mathbb C)$, and $x\in V$. Let $b=n+1$, so $n<b$. The Schwartz function $f$ is continuous. By `SchwartzDecay`, both $f$ and its Fourier transform $\mathcal F f$ are $O[\operatorname{cocompact} V](\|v\|^{-b})$. Apply `PoissonDecay` to $f$, this $b$, the two decay estimates, and $x$. The resulting summability and `HasSum` are exactly the two assertions of `PoissonSchwartz` for $f$ and $x$.
-
-## D4. `Formalism.H.thetaSummable_of`
-
-Assume:
-
-1. `Formalism.H.Periodization V`;
-2. `Formalism.H.GaussFourier V`.
-
-Then
-
-$$
-\text{Formalism.H.ThetaSummable V}
-$$
-
-holds.
-
-Proof: fix $\Lambda$, $t>0$, and $x\in V$. Let
-
-$$
-g_t(v)=\exp(-\pi t\|v\|^2)
-$$
-
-regarded as a complex-valued function. By `GaussFourier`, $g_t$ is continuous and, for every real $b$, satisfies
-
-$$
-g_t=O[\operatorname{cocompact} V](\|v\|^{-b}).
-$$
-
-Choose $b=n+1$. Apply `Periodization` to $g_t$, $b$, and the decay estimate. It yields, in particular, summability over $l\in\Lambda$ of
-
-$$
-l\mapsto g_t(l+x).
-$$
-
-Converting complex summability of the real-exponential series back to real summability gives
-
-$$
-\operatorname{Summable}\left(l\mapsto \exp(-\pi t\|l+x\|^2)\right).
-$$
-
-This is precisely the assertion of `ThetaSummable` for $\Lambda,t,x$.
-
-## D5. `Formalism.H.thetaPos_of`
-
-Assume:
-
-$$
-\text{Formalism.H.ThetaSummable V}.
-$$
-
-Then
-
-$$
-\text{Formalism.H.ThetaPos V}
-$$
-
-holds.
-
-Proof: fix $\Lambda$, $t>0$, and apply `ThetaSummable` with $x=0$. This gives summability of
-
-$$
-l\mapsto \exp(-\pi t\|l\|^2).
-$$
-
-All terms are nonnegative. The term at $l=0$ is $1$. For a summable nonnegative series, the term at any index is at most the total sum, so
-
-$$
-1\le \sum'_{l\in\Lambda}\exp(-\pi t\|l\|^2).
-$$
-
-The right-hand side is `Formalism.H.theta Λ t`, hence $1\le \operatorname{theta}\Lambda t$, which is exactly `ThetaPos`.
-
-## D6. `Formalism.H.thetaShiftInversion_of`
-
-Assume:
-
-1. `Formalism.H.PoissonDecay V`;
-2. `Formalism.H.Periodization V`;
-3. `Formalism.H.GaussFourier V`.
-
-Then
-
-$$
-\text{Formalism.H.ThetaShiftInversion V}
-$$
-
-holds.
-
-Proof: fix $\Lambda$, $t>0$, and $x\in V$. Let
-
-$$
-g_t(v)=\exp(-\pi t\|v\|^2)
-$$
-
-as a complex-valued function. From `GaussFourier` we get:
-
-- $g_t$ is continuous;
-- $g_t=O[\operatorname{cocompact} V](\|v\|^{-b})$ for every real $b$;
-- for every $w\in V$,
-
-$$
-(\mathcal F g_t)(w)
+P_f(x)
 =
-\left(t^{-n/2}\right)\exp\left(-\frac{\pi\|w\|^2}{t}\right),
-$$
+\sum_{\lambda\in\Lambda}f(\lambda+x)
+\]
+as a convergent lattice sum. Rearranging the scalar factor \(\operatorname{covol}(\Lambda)^{-1}\) gives exactly the Poisson decay identity. \(\square\)
 
-with the scalar $t^{-n/2}$ regarded as a complex number.
+<!-- lean: Formalism.H.poissonSchwartz_of -->
+**Theorem 2 (Poisson summation for Schwartz functions).** If Poisson decay holds and Schwartz decay holds, then Poisson–Schwartz holds.
 
-Let
+Proof. Fix a lattice \(\Lambda\), a Schwartz function \(f:V\to\mathbb C\), and \(x\in V\). Set \(b=d+1\), so \(b>d\). By Schwartz decay, both \(f\) and \(\mathcal Ff\) are \(O(\lVert v\rVert^{-(d+1)})\) at infinity. Schwartz functions are continuous. Therefore Poisson decay applies to \(f\) with this exponent \(b=d+1\), and it gives precisely the summability of the coefficient series and the Poisson summation identity for \(f\) at \(x\). \(\square\)
 
-$$
-c=t^{-n/2}\in\mathbb C.
-$$
+<!-- lean: Formalism.H.thetaSummable_of -->
+**Theorem 3 (Summability of theta series).** If periodization and the Gaussian Fourier property hold, then theta summability holds.
 
-We need the Fourier transform of $g_t$ to have the decay required by `PoissonDecay`. Apply `GaussFourier` to the parameter $1/t>0$ and to the exponent $b=n+1$. This gives
-
-$$
-w\mapsto \exp\left(-\frac{\pi\|w\|^2}{t}\right)
-=O[\operatorname{cocompact} V](\|w\|^{-(n+1)}).
-$$
-
-Multiplying by the constant $c$ gives
-
-$$
-\mathcal F g_t
-=O[\operatorname{cocompact} V](\|w\|^{-(n+1)}).
-$$
-
-Since $n<n+1$, apply `PoissonDecay` to $g_t$ with $b=n+1$ and the point $x$. It gives:
-
-- summability of
-
-$$
-\mu\mapsto (\mathcal F g_t)(\mu)\exp(2\pi i\langle \mu,x\rangle);
-$$
-
-- a `HasSum`
-
-$$
-\operatorname{HasSum}
-\left(l\mapsto g_t(l+x)\right)
-\left(
-(\operatorname{covolume}\Lambda)^{-1}
-\sum'_{\mu\in\Lambda^\ast}
-(\mathcal F g_t)(\mu)\exp(2\pi i\langle \mu,x\rangle)
-\right).
-$$
-
-Substitute the explicit formula for $\mathcal F g_t$. The summability becomes summability of
-
-$$
-\mu\mapsto
-c\exp\left(-\frac{\pi\|\mu\|^2}{t}\right)
-\exp(2\pi i\langle \mu,x\rangle).
-$$
-
-Since $c\neq0$ because $t>0$, multiplying by $c^{-1}$ yields summability of
-
-$$
-\mu\mapsto
-\exp\left(-\frac{\pi\|\mu\|^2}{t}\right)
-\exp(2\pi i\langle \mu,x\rangle).
-$$
-
-This is the summability assertion in `ThetaShiftInversion`.
-
-For the identity, complexify the real series defining `thetaShift Λ t x`, using that the complexification of a real sum is the sum of the complexified terms. The `HasSum` above identifies this complexification with
-
-$$
-(\operatorname{covolume}\Lambda)^{-1}
-\sum'_{\mu\in\Lambda^\ast}
-c\exp\left(-\frac{\pi\|\mu\|^2}{t}\right)
-\exp(2\pi i\langle \mu,x\rangle).
-$$
-
-Pulling the constant $c$ out of the sum and rearranging the factors gives
-
-$$
-(\operatorname{thetaShift}\Lambda t x:\mathbb C)
+Proof. Fix a lattice \(\Lambda\), a real \(t>0\), and \(x\in V\). Let
+\[
+g_t(v)=e^{-\pi t\lVert v\rVert^2}.
+\]
+The Gaussian Fourier property gives that \(g_t\) is continuous and that \(g_t(v)=O(\lVert v\rVert^{-b})\) at infinity for every real \(b\). Choose \(b=d+1\), so \(b>d\). Applying periodization to \(g_t\), to this exponent \(b\), and to the given decay, we obtain in particular that the complex series
+\[
+\sum_{\lambda\in\Lambda}g_t(\lambda+x)
 =
-(\operatorname{covolume}\Lambda)^{-1}
-\left(t^{-n/2}\right)
-\sum'_{\mu\in\Lambda^\ast}
-\left(\exp\left(-\frac{\pi\|\mu\|^2}{t}\right):\mathbb C\right)
-\exp(2\pi i\langle \mu,x\rangle).
-$$
+\sum_{\lambda\in\Lambda}e^{-\pi t\lVert \lambda+x\rVert^2}
+\]
+is summable. Since complexification is an isometric embedding of \(\mathbb R\) into \(\mathbb C\), the corresponding real series is summable. Thus \(\Theta_{\Lambda,t}(x)\) is summable. \(\square\)
 
-This is exactly the identity required by `ThetaShiftInversion`.
+<!-- lean: Formalism.H.thetaPos_of -->
+**Theorem 4 (Positivity of the theta function).** If theta summability holds, then theta positivity holds.
 
-## D7. `Formalism.H.thetaInversion_of`
+Proof. Fix a lattice \(\Lambda\) and \(t>0\). Theta summability applied to \(x=0\) shows that
+\[
+\sum_{\lambda\in\Lambda}e^{-\pi t\lVert \lambda\rVert^2}
+\]
+is summable. Every summand is nonnegative. Since the zero vector belongs to \(\Lambda\), the term with \(\lambda=0\) equals \(1\). Therefore the sum \(\theta_\Lambda(t)\) is at least that single term, so \(\theta_\Lambda(t)\ge 1\). \(\square\)
 
-Assume:
+<!-- lean: Formalism.H.thetaShiftInversion_of -->
+**Theorem 5 (Shifted theta inversion).** If Poisson decay, periodization, and the Gaussian Fourier property hold, then shifted theta inversion holds.
 
-$$
-\text{Formalism.H.ThetaShiftInversion V}.
-$$
+Proof. Fix a lattice \(\Lambda\), \(t>0\), and \(x\in V\). Let \(g_t(v)=e^{-\pi t\lVert v\rVert^2}\). The Gaussian Fourier property gives that \(g_t\) is continuous, that \(g_t\) decays faster than every power at infinity, and that
+\[
+\mathcal Fg_t(w)=\iota(t^{-d/2})e^{-\pi\lVert w\rVert^2/t}
+\]
+for every \(w\in V\). Set \(b=d+1\), so \(b>d\). The function \(w\mapsto e^{-\pi\lVert w\rVert^2/t}\) is the Gaussian \(g_{1/t}\). Since \(1/t>0\), the Gaussian Fourier property for \(1/t\) gives that this function decays faster than every power at infinity. Multiplying by the nonzero scalar \(\iota(t^{-d/2})\) preserves the \(O(\lVert w\rVert^{-b})\) bound. Hence \(\mathcal Fg_t\) is \(O(\lVert w\rVert^{-b})\) at infinity.
 
-Then
-
-$$
-\text{Formalism.H.ThetaInversion V}
-$$
-
-holds.
-
-Proof: fix $\Lambda$ and $t>0$. Apply `ThetaShiftInversion` with parameter $1/t>0$ and with $x=0$. Since adding $0$ does not change the lattice point,
-
-$$
-\operatorname{thetaShift}\Lambda (1/t) 0
+Poisson decay now applies to \(g_t\) with exponent \(b\). It gives that
+\[
+\sum_{\mu\in\Lambda^\vee}\mathcal Fg_t(\mu)e^{2\pi i\langle \mu,x\rangle}
+\]
+is summable, and that
+\[
+\sum_{\lambda\in\Lambda}g_t(\lambda+x)
 =
-\operatorname{theta}\Lambda (1/t).
-$$
-
-Also, for each dual lattice point $\mu$,
-
-$$
-\exp\left(-\frac{\pi\|\mu\|^2}{1/t}\right)\exp(0)
+\operatorname{covol}(\Lambda)^{-1}
+\sum_{\mu\in\Lambda^\vee}\mathcal Fg_t(\mu)e^{2\pi i\langle \mu,x\rangle}.
+\]
+Substituting the Fourier transform formula gives
+\[
+\mathcal Fg_t(\mu)=\iota(t^{-d/2})e^{-\pi\lVert \mu\rVert^2/t}.
+\]
+Since \(t>0\), the scalar \(\iota(t^{-d/2})\) is nonzero. Multiplying the summable series by its inverse shows that
+\[
+\sum_{\mu\in\Lambda^\vee}e^{-\pi\lVert \mu\rVert^2/t}e^{2\pi i\langle \mu,x\rangle}
+\]
+is summable. For the identity, use that the left-hand series is the complexification of \(\Theta_{\Lambda,t}(x)\), then rearrange the scalar factors \(\operatorname{covol}(\Lambda)^{-1}\) and \(\iota(t^{-d/2})\). This yields
+\[
+\iota(\Theta_{\Lambda,t}(x))
 =
-\exp(-\pi t\|\mu\|^2),
-$$
+\operatorname{covol}(\Lambda)^{-1}\iota(t^{-d/2})
+\sum_{\mu\in\Lambda^\vee}e^{-\pi\lVert \mu\rVert^2/t}e^{2\pi i\langle \mu,x\rangle},
+\]
+which is shifted theta inversion. \(\square\)
 
-and
+<!-- lean: Formalism.H.thetaInversion_of -->
+**Theorem 6 (Theta inversion).** If shifted theta inversion holds, then theta inversion holds.
 
-$$
-\left(\frac1t\right)^{-n/2}=t^{n/2}
-$$
-
-because $t>0$.
-
-Thus the identity supplied by `ThetaShiftInversion` simplifies, after rewriting the complexified sum over $\Lambda^\ast$ as the complexification of `Formalism.H.theta (dual Λ) t`, to the complexification of
-
-$$
-\operatorname{theta}\Lambda(1/t)
+Proof. Fix a lattice \(\Lambda\) and \(t>0\). Apply shifted theta inversion to the same lattice, to the parameter \(1/t>0\), and to the shift \(x=0\). This gives
+\[
+\iota(\Theta_{\Lambda,1/t}(0))
 =
-(\operatorname{covolume}\Lambda)^{-1}
-t^{n/2}
-\operatorname{theta}(\Lambda^\ast)t.
-$$
-
-Both sides are real, so casting back from $\mathbb C$ to $\mathbb R$ gives the real equality
-
-$$
-\operatorname{theta}\Lambda(1/t)
+\operatorname{covol}(\Lambda)^{-1}\iota((1/t)^{-d/2})
+\sum_{\mu\in\Lambda^\vee}e^{-\pi\lVert \mu\rVert^2/(1/t)}e^{2\pi i\langle \mu,0\rangle}.
+\]
+Now \(\Theta_{\Lambda,1/t}(0)=\theta_\Lambda(1/t)\), because \(\lambda+0=\lambda\). Also \(\langle \mu,0\rangle=0\), so \(e^{2\pi i\langle \mu,0\rangle}=1\), and
+\[
+e^{-\pi\lVert \mu\rVert^2/(1/t)}=e^{-\pi t\lVert \mu\rVert^2}.
+\]
+Thus the sum on the right is the theta series of the dual lattice:
+\[
+\sum_{\mu\in\Lambda^\vee}e^{-\pi t\lVert \mu\rVert^2}
 =
-(\operatorname{covolume}\Lambda)^{-1}
-t^{n/2}
-\operatorname{theta}(\Lambda^\ast)t.
-$$
-
-This is precisely `ThetaInversion` for $\Lambda$ and $t$.
+\theta_{\Lambda^\vee}(t).
+\]
+Finally, since \(t>0\),
+\[
+(1/t)^{-d/2}=t^{d/2}.
+\]
+Comparing the resulting equality after complexification gives the real identity
+\[
+\theta_\Lambda(1/t)
+=
+\operatorname{covol}(\Lambda)^{-1}t^{d/2}\theta_{\Lambda^\vee}(t).
+\]
+This is theta inversion. \(\square\)

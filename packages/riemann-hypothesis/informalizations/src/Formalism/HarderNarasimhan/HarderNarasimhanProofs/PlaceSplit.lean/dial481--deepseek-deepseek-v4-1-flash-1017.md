@@ -1,439 +1,357 @@
 ---
 module: "src/Formalism/HarderNarasimhan/HarderNarasimhanProofs/PlaceSplit.lean"
-declarations: ["Formalism.HN.PlaceDecomposition.dense_comb", "Formalism.HN.PlaceDecomposition.realize_apply", "Formalism.HN.PlaceDecomposition.fcoord_smul", "Formalism.HN.PlaceDecomposition.li_map", "Formalism.HN.PlaceDecomposition.mem_placePart", "Formalism.HN.PlaceDecomposition.fcoord_osmul", "Formalism.HN.PlaceDecomposition.re_comb", "Formalism.HN.PlaceDecomposition.im_comb", "Formalism.HN.PlaceDecomposition.split_eq", "Formalism.HN.PlaceDecomposition.span_real_eq_complex", "Formalism.HN.PlaceDecomposition.finrank_span_complex", "Formalism.HN.PlaceDecomposition.finrank_real_span", "Formalism.HN.place_decomposition"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "2a265f7ddf8c562dedbbbb3f579b1f31c20e204421caec4aff3bdc78cb2ed990", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 28, "undecided": 13, "verified": 13, "wrong": 2}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a noncomputable section. It opens the namespaces `Module`, `NumberField`, and `Matrix`. All declarations D1–D27 lie in the namespace `Formalism.HN.PlaceDecomposition`; D28 lies in `Formalism.HN`. The notation `𝓞 K` denotes the ring of integers of `K`, `InfinitePlace K` denotes the infinite places of `K`, and `EuclideanSpace ℝ (P × ι × Fin 2)` denotes the real Euclidean space indexed by that product. The index type `Free.ChooseBasisIndex ℤ (𝓞 K)` indexes a chosen integral basis, and `RingOfIntegers.basis K k` is the corresponding element of `𝓞 K`.
+This module proves a place-by-place decomposition for the real span of a realized \(\mathcal O_K\)-submodule of a finite-dimensional vector space over a totally complex number field. Throughout, \(K\) is a totally complex number field with ring of integers \(\mathcal O_K\), and \(V\) is a finite-dimensional \(K\)-vector space which is also an \(\mathcal O_K\)-module, with the \(\mathcal O_K\)-action compatible with the \(K\)-action. The main theorem is the place decomposition theorem: if the matrix \(X(v)\) at each infinite place \(v\) is invertible, then for every finitely generated \(\mathcal O_K\)-submodule \(N\subseteq V\), the real span \(S\) of the realized image of \(N\) splits as the sum over infinite places of its intersections with the corresponding place parts, and each place piece has real dimension \(2\operatorname{rk}_K(N)\). The central ingredients are the density of the images of an integral basis under the infinite embeddings, an injective embedding of each place slice into the ambient Euclidean space, and coordinate computations for the realization map.
 
-Most declarations use one of the following variable contexts, repeated in each section below. Unless stated otherwise, types are in arbitrary universes. The only declaration whose quantified types are forced to be in `Type` rather than an arbitrary universe is D28, through the reference definition `Formalism.HN.PlaceSplit`, where the quantified types `K`, `V`, and `ι` are explicitly in `Type`.
+Fix a \(\mathbb Z\)-basis \((\beta_k)_{k\in I_K}\) of \(\mathcal O_K\), where \(I_K\) is the corresponding finite index set. For an infinite place \(u\) of \(K\), write \(u(\alpha)\in\mathbb C\) for the image of \(\alpha\in K\) under the chosen embedding at \(u\). Let \((b_i)_{i\in\iota}\) be a chosen \(K\)-basis of \(V\), where \(\iota\) is a finite index set. For \(x=\sum_i \xi_i(x)b_i\), define the complex coordinate vector
+\[
+\xi_u(x)=\bigl(u(\xi_i(x))\bigr)_{i\in\iota}\in\mathbb C^\iota .
+\]
+For a family of complex matrices \(X(u)\in M_\iota(\mathbb C)\), define
+\[
+F_u(x)=X(u)^{-1}\xi_u(x)\in\mathbb C^\iota .
+\]
+In the main rank results \(X(u)\) is required to be invertible, so \(X(u)^{-1}\) is an actual inverse matrix.
 
-- Projection context: types `P` and `ι` with `[Fintype P]`, `[DecidableEq P]`, and `[Fintype ι]`.
-- Main context: types `K`, `V`, `ι` with `[Field K]`, `[NumberField K]`, `[StarRing K]`, `[AddCommGroup V]`, `[Module K V]`, `[Fintype ι]`, `[DecidableEq ι]`. Later sections add `[IsTotallyComplex K]`, `[Module (𝓞 K) V]`, and `[IsScalarTower (𝓞 K) K V]`, and some sections add `[DecidableEq (InfinitePlace K)]`.
+Let
+\[
+E_K=\mathbb R^{\operatorname{Pl}(K)\times\iota\times\{0,1\}},
+\]
+where \(\operatorname{Pl}(K)\) is the set of infinite places of \(K\). The realization map \(\mathcal R:V\to E_K\) is defined by
+\[
+\mathcal R(x)(u,i,0)=\Re F_u(x)_i,\qquad
+\mathcal R(x)(u,i,1)=\Im F_u(x)_i.
+\]
+For an \(\mathcal O_K\)-submodule \(N\subseteq V\), set
+\[
+Z(N)=\{\mathcal R(x):x\in N\}\subseteq E_K,
+\qquad
+S=\operatorname{span}_{\mathbb R}Z(N).
+\]
+Finally, define the \(K\)-rank of \(N\) by
+\[
+r_K(N)=\dim_K(KN),
+\]
+where \(KN\) is the \(K\)-linear span of \(N\) inside \(V\).
 
-## D1. `Formalism.HN.PlaceDecomposition.dense_comb` (theorem)
+<!-- lean: Formalism.HN.PlaceDecomposition.dense_comb -->
+**Lemma 1 (Density of integral-basis embeddings).** For every function \(t:\operatorname{Pl}(K)\to\mathbb C\), there exist real numbers \(\lambda_k\), indexed by the chosen integral basis \((\beta_k)\), such that for every infinite place \(u\),
+\[
+\sum_k \lambda_k\,u(\beta_k)=t(u).
+\]
+In particular, arbitrary complex values at all infinite places can be represented by real linear combinations of the embedded integral basis.
 
-Let `K` be a type in an arbitrary universe with `[Field K]`, `[NumberField K]`, and `[IsTotallyComplex K]`. For every function `t : InfinitePlace K → ℂ`, there exists a function
+*Proof.* In the mixed space of \(K\), choose the point whose complex coordinate at each place \(u\) is \(t(u)\). Since \(K\) is totally complex, there are no real places to impose additional real-coordinate constraints. The chosen integral basis is a real lattice basis of the mixed space, so this point has a real expansion in that basis. The coefficients of that expansion are the desired \(\lambda_k\), and reading the expansion at the place \(u\) gives the displayed identity. The total-complexity hypothesis is used exactly here, to identify all infinite places as complex places. \(\square\)
 
-$$
-r : \mathrm{Free.ChooseBasisIndex}\ \mathbb Z\ (\mathcal O_K) \to \mathbb R
-$$
-
-such that for every infinite place `u` of `K`,
-
-$$
-\sum_k (r_k : \mathbb C)\, u.\mathrm{embedding}\big((\mathrm{RingOfIntegers.basis}\ K\ k : \mathcal O_K) : K\big) = t(u).
-$$
-
-The sum is finite over the chosen integral basis.
-
-In the proof, one chooses an element of the mixed space of `K` whose complex component is the prescribed function `t`. Since `K` is totally complex, every infinite place is complex. One represents this mixed-space element in the lattice basis of the mixed embedding, obtaining the real coefficients `r_k`. Applying the complex component of the representation at an infinite place `u` and using the definition of the lattice basis gives the displayed sum.
-
-## D2. `Formalism.HN.PlaceDecomposition.realize_apply` (theorem)
-
-Let `K`, `V`, `ι` satisfy `[Field K]`, `[NumberField K]`, `[StarRing K]`, `[AddCommGroup V]`, `[Module K V]`, `[Fintype ι]`, and `[DecidableEq ι]`. Let `b` be a `K`-basis of `V`, let `X : InfinitePlace K → Matrix ι ι ℂ`, let `x : V`, and let `p : InfinitePlace K × ι × Fin 2`. Write `p = (v,i,ε)`. Then
-
-$$
-\mathrm{realize}(b,X)(x)(p)
-=
+<!-- lean: Formalism.HN.PlaceDecomposition.realize_apply -->
+**Lemma 2 (Coordinate formula for realization).** In the above setting, for every \(x\in V\) and every coordinate \(q=(u,i,s)\in \operatorname{Pl}(K)\times\iota\times\{0,1\}\),
+\[
+\mathcal R(x)(q)=
 \begin{cases}
-\operatorname{Re}\big(\mathrm{fcoord}(b,X,v,x)(i)\big), & \varepsilon=0,\\
-\operatorname{Im}\big(\mathrm{fcoord}(b,X,v,x)(i)\big), & \varepsilon=1.
+\Re F_u(x)_i, & s=0,\\
+\Im F_u(x)_i, & s=1.
 \end{cases}
-$$
+\]
+*Proof.* This is the definition of \(\mathcal R\). \(\square\)
 
-The proof is coordinatewise: `realize` is defined by transporting the raw coordinate function through the `L^2`-coordinate equivalence, and the raw coordinate is exactly the displayed real or imaginary part.
+<!-- lean: Formalism.HN.PlaceDecomposition.fcoord_smul -->
+**Lemma 3 (\(K\)-linearity of the complex coordinates).** For every \(\kappa\in K\) and \(x\in V\),
+\[
+F_v(\kappa x)=v(\kappa)F_v(x).
+\]
+*Proof.* The coordinate vector \(\xi_v\) is \(K\)-linear with respect to the embedding \(v\), because the coordinates of \(x\) in the basis \((b_i)\) are \(K\)-linear and the embedding is multiplicative. Multiplication by the fixed matrix \(X(v)^{-1}\) commutes with scalar multiplication, so the formula follows. \(\square\)
 
-## D3. `Formalism.HN.PlaceDecomposition.fcoord_smul` (theorem)
+<!-- lean: Formalism.HN.PlaceDecomposition.li_map -->
+**Lemma 4 (Linear independence after a field homomorphism).** Let \(\sigma:K\to L\) be a homomorphism of fields, let \(n,m\) be finite index sets, and let \(\mu_{k,i}\in K\) for \(k\in n\), \(i\in m\). If the vectors \((\mu_{k,i})_{i\in m}\) are \(K\)-linearly independent as \(k\) varies, then the vectors \((\sigma(\mu_{k,i}))_{i\in m}\) are \(L\)-linearly independent.
 
-In the same context as D2, for `b`, `X`, an infinite place `v`, an element `a : K`, and `x : V`,
+*Proof.* Since \(K\) and \(L\) are fields, \(\sigma\) is injective. A \(K\)-linear left inverse to the coefficient map is carried by \(\sigma\) to an \(L\)-linear left inverse for the image family; hence the image family is \(L\)-linearly independent. \(\square\)
 
-$$
-\mathrm{fcoord}(b,X,v,a\cdot x)
-=
-v.\mathrm{embedding}(a)\cdot \mathrm{fcoord}(b,X,v,x),
-$$
+For a finite set \(P\) with decidable equality and a finite index set \(\iota\), write
+\[
+E_{P,\iota}=\mathbb R^{P\times\iota\times\{0,1\}}.
+\]
+For a fixed \(v\in P\), the place part \(M_v\subseteq E_{P,\iota}\) consists of all \(w\) such that \(w(u,i,s)=0\) whenever \(u\ne v\).
 
-where the scalar multiplication on the right is complex scalar multiplication on functions `ι → ℂ`.
-
-The proof first shows the corresponding identity for `vecAt`: the `i`-th coordinate of `vecAt` after scalar multiplication is the embedding of `a` times the original coordinate, using multiplicativity of the embedding. Then it applies the linear operation “multiply by the inverse matrix `(X v)^{-1}`”.
-
-## D4. `Formalism.HN.PlaceDecomposition.li_map` (theorem)
-
-Let `K` and `L` be fields in arbitrary universes, and let `σ : K →+* L` be a ring homomorphism. Let `n` and `m` be finite types with decidable equality. Let `u : n → m → K`. If `u` is linearly independent over `K`, then the family
-
-$$
-(k,i) \mapsto \sigma(u_k(i))
-$$
-
-is linearly independent over `L`.
-
-In the proof, one forms the linear map from coefficient functions `n → K` to functions `m → K` given by
-
-$$
-c \mapsto \sum_k c_k u_k.
-$$
-
-The hypothesis that `u` is linearly independent makes this map injective, so it has a left inverse. Using this left inverse, one obtains the coefficient identity
-
-$$
-\sum_i \sigma(u_k(i))\,\sigma(g(e_i)(k')) = \delta_{k'k}.
-$$
-
-Then any linear relation among the transformed vectors is used coordinatewise to show every coefficient is zero.
-
-## D5. `Formalism.HN.PlaceDecomposition.prj` (def)
-
-Let `P` and `ι` be types with `[Fintype P]`, `[DecidableEq P]`, and `[Fintype ι]`. For each `v : P`, the definition gives a real-linear map
-
-$$
-\mathrm{prj}\ v :
-\mathrm{EuclideanSpace}\ \mathbb R\ (P\times ι\times \mathrm{Fin}\ 2)
-\to
-\mathrm{EuclideanSpace}\ \mathbb R\ (P\times ι\times \mathrm{Fin}\ 2).
-$$
-
-For `w` in that Euclidean space and a coordinate `p : P × ι × Fin 2`,
-
-$$
-(\mathrm{prj}\ v\,w)(p)=
+<!-- lean: Formalism.HN.PlaceDecomposition.prj -->
+**Definition 5 (Place projection).** For a finite set \(P\) with decidable equality, a finite index set \(\iota\), and \(v\in P\), define the real linear map
+\[
+J_v:E_{P,\iota}\to E_{P,\iota}
+\]
+by
+\[
+(J_v w)(u,i,s)=
 \begin{cases}
-w(p), & p.1=v,\\
-0, & p.1\neq v.
+w(u,i,s), & u=v,\\
+0, & u\ne v.
 \end{cases}
-$$
+\]
+Thus \(J_v\) keeps the \(v\)-slice and kills all other place slices.
 
-Thus it keeps precisely the coordinates whose first component is `v` and kills all other coordinates. Linearity is proved coordinatewise by splitting on `p.1 = v`.
+<!-- lean: Formalism.HN.PlaceDecomposition.psi -->
+**Definition 6 (Place embedding).** For a finite set \(P\) with decidable equality, a finite index set \(\iota\), and a fixed \(v\in P\), define the real linear map
+\[
+\Psi_v:\mathbb C^\iota\to E_{P,\iota}
+\]
+by
+\[
+(\Psi_v z)(v,i,0)=\Re z_i,\qquad
+(\Psi_v z)(v,i,1)=\Im z_i,
+\]
+and \((\Psi_v z)(u,i,s)=0\) whenever \(u\ne v\).
 
-## D6. `Formalism.HN.PlaceDecomposition.psi` (def)
-
-In the same projection context, for each `v : P`, the definition gives a real-linear map
-
-$$
-\mathrm{psi}\ v : (ι\to \mathbb C) \to
-\mathrm{EuclideanSpace}\ \mathbb R\ (P\times ι\times \mathrm{Fin}\ 2),
-$$
-
-where `ι → ℂ` is regarded as a real vector space. For `z : ι → ℂ` and a coordinate `p = (u,i,ε)`,
-
-$$
-(\mathrm{psi}\ v\,z)(p)=
+<!-- lean: Formalism.HN.PlaceDecomposition.prj_apply -->
+**Lemma 7 (Coordinate formula for the projection).** For finite \(P\) with decidable equality and finite \(\iota\), every \(w\in E_{P,\iota}\), every \(v\in P\), and every coordinate \((u,i,s)\),
+\[
+(J_v w)(u,i,s)=
 \begin{cases}
-0, & u\neq v,\\
-\operatorname{Re}(z_i), & u=v \text{ and } \varepsilon=0,\\
-\operatorname{Im}(z_i), & u=v \text{ and } \varepsilon=1.
+w(u,i,s), & u=v,\\
+0, & u\ne v.
 \end{cases}
-$$
+\]
+*Proof.* This is Definition 5. \(\square\)
 
-Linearity is proved coordinatewise by splitting on `p.1 = v` and `p.2.2 = 0`.
-
-## D7. `Formalism.HN.PlaceDecomposition.prj_apply` (theorem)
-
-In the projection context, for every `v : P`, `w` in `EuclideanSpace ℝ (P × ι × Fin 2)`, and coordinate `p`,
-
-$$
-(\mathrm{prj}\ v\,w)(p)=
+<!-- lean: Formalism.HN.PlaceDecomposition.psi_apply -->
+**Lemma 8 (Coordinate formula for the place embedding).** For finite \(P\) with decidable equality and finite \(\iota\), every \(z\in\mathbb C^\iota\), every \(v\in P\), and every coordinate \((u,i,s)\),
+\[
+(\Psi_v z)(u,i,0)=
 \begin{cases}
-w(p), & p.1=v,\\
-0, & p.1\neq v.
+\Re z_i, & u=v,\\
+0, & u\ne v,
 \end{cases}
-$$
-
-The proof is immediate from the definition.
-
-## D8. `Formalism.HN.PlaceDecomposition.psi_apply` (theorem)
-
-In the projection context, for every `v : P`, `z : ι → ℂ`, and coordinate `p = (u,i,ε)`,
-
-$$
-(\mathrm{psi}\ v\,z)(p)=
+\qquad
+(\Psi_v z)(u,i,1)=
 \begin{cases}
-0, & u\neq v,\\
-\operatorname{Re}(z_i), & u=v \text{ and } \varepsilon=0,\\
-\operatorname{Im}(z_i), & u=v \text{ and } \varepsilon=1.
+\Im z_i, & u=v,\\
+0, & u\ne v.
 \end{cases}
-$$
+\]
+*Proof.* This is Definition 6. \(\square\)
 
-The proof is immediate from the definition.
+<!-- lean: Formalism.HN.PlaceDecomposition.psi_injective -->
+**Lemma 9 (Injectivity of the place embedding).** For finite \(P\) with decidable equality and finite \(\iota\), the map \(\Psi_v:\mathbb C^\iota\to E_{P,\iota}\) is injective.
 
-## D9. `Formalism.HN.PlaceDecomposition.psi_injective` (theorem)
+*Proof.* If \(\Psi_v z=\Psi_v z'\), compare the coordinates at \((v,i,0)\) and \((v,i,1)\). Lemma 8 gives \(\Re z_i=\Re z'_i\) and \(\Im z_i=\Im z'_i\) for every \(i\). Hence \(z_i=z'_i\) for all \(i\), so \(z=z'\). \(\square\)
 
-In the projection context, for every `v : P`, the map `psi v` is injective.
+<!-- lean: Formalism.HN.PlaceDecomposition.mem_placePart -->
+**Lemma 10 (Membership in a place part).** For finite \(P\) with decidable equality and finite \(\iota\), an element \(w\in E_{P,\iota}\) lies in \(M_v\) if and only if
+\[
+w(u,i,s)=0
+\]
+for every coordinate \((u,i,s)\) with \(u\ne v\).
 
-If `psi v z = psi v z'`, then for each `k : ι` one compares the coordinate `(v,k,0)` to get equality of real parts and the coordinate `(v,k,1)` to get equality of imaginary parts. Extensionality for complex numbers then gives `z = z'`.
+*Proof.* This is exactly the definition of \(M_v\). \(\square\)
 
-## D10. `Formalism.HN.PlaceDecomposition.mem_placePart` (theorem)
+<!-- lean: Formalism.HN.PlaceDecomposition.prj_mem -->
+**Lemma 11 (The projection lands in its place part).** For finite \(P\) with decidable equality and finite \(\iota\), every \(w\in E_{P,\iota}\) satisfies \(J_v w\in M_v\).
 
-In the projection context, for every `v : P` and `w` in `EuclideanSpace ℝ (P × ι × Fin 2)`,
+*Proof.* If \(u\ne v\), Lemma 7 gives \((J_v w)(u,i,s)=0\). Hence \(J_v w\) vanishes outside the \(v\)-slice, so it lies in \(M_v\). \(\square\)
 
-$$
-w\in \mathrm{placePart}\ v
-\iff
-\forall p : P\times ι\times \mathrm{Fin}\ 2,\quad p.1\neq v \implies w(p)=0.
-$$
+<!-- lean: Formalism.HN.PlaceDecomposition.prj_of_mem -->
+**Lemma 12 (Projection fixes its place part).** If \(w\in M_v\), then \(J_v w=w\).
 
-This follows directly from the reference definition of `placePart v` as the intersection of the kernels of all coordinate projections whose first coordinate is not `v`.
+*Proof.* For \(u=v\), Lemma 7 gives equality of coordinates. For \(u\ne v\), both \(w(u,i,s)\) and \((J_v w)(u,i,s)\) are zero by Lemma 10 and Lemma 7. Thus all coordinates agree. \(\square\)
 
-## D11. `Formalism.HN.PlaceDecomposition.prj_mem` (theorem)
+<!-- lean: Formalism.HN.PlaceDecomposition.sum_prj -->
+**Lemma 13 (Sum of place projections).** For finite \(P\) with decidable equality and finite \(\iota\), every \(w\in E_{P,\iota}\) satisfies
+\[
+\sum_{v\in P} J_v w=w.
+\]
+*Proof.* Compare coordinates at a fixed place \(u\). In the sum, every term \(J_v w\) with \(v\ne u\) has zero \(u\)-coordinate by Lemma 7, while the term \(J_u w\) has coordinate \(w(u,i,s)\). Hence the total \(u\)-coordinate is \(w(u,i,s)\). \(\square\)
 
-In the projection context, for every `v : P` and `w`,
+<!-- lean: Formalism.HN.PlaceDecomposition.fcoord_osmul -->
+**Lemma 14 (Integral scalar action).** Assume \(K\) is totally complex, \(V\) is a \(K\)-vector space and an \(\mathcal O_K\)-module, and the \(\mathcal O_K\)-action is compatible with the \(K\)-action. For \(a\in\mathcal O_K\) and \(x\in V\),
+\[
+F_v(a x)=v(a)F_v(x),
+\]
+where \(a\) is viewed in \(K\) under the embedding.
 
-$$
-\mathrm{prj}\ v\,w \in \mathrm{placePart}\ v.
-$$
+*Proof.* Compatibility of the \(\mathcal O_K\)-module and \(K\)-vector-space structures identifies \(a x\) with \((a:K)x\). Apply Lemma 3 with \(\kappa=a\in K\). \(\square\)
 
-By D10 it suffices to check that for every coordinate `p` with `p.1 ≠ v`, the projected coordinate is zero. This is exactly the definition of `prj`.
-
-## D12. `Formalism.HN.PlaceDecomposition.prj_of_mem` (theorem)
-
-In the projection context, for every `v : P` and `w`, if `w ∈ placePart v`, then
-
-$$
-\mathrm{prj}\ v\,w = w.
-$$
-
-The proof is coordinatewise. If `p.1 = v`, the projection keeps the coordinate. If `p.1 ≠ v`, then `w(p)=0` by D10, and the projected coordinate is also zero.
-
-## D13. `Formalism.HN.PlaceDecomposition.sum_prj` (theorem)
-
-In the projection context, for every `w`,
-
-$$
-\sum_{v:P} \mathrm{prj}\ v\,w = w.
-$$
-
-The proof is coordinatewise: for a fixed coordinate `p`, all summands with `v ≠ p.1` vanish, and the summand with `v = p.1` equals `w(p)`.
-
-## D14. `Formalism.HN.PlaceDecomposition.fcoord_osmul` (theorem)
-
-Let `K`, `V`, `ι` satisfy `[Field K]`, `[NumberField K]`, `[StarRing K]`, `[IsTotallyComplex K]`, `[AddCommGroup V]`, `[Module K V]`, `[Module (𝓞 K) V]`, `[IsScalarTower (𝓞 K) K V]`, `[Fintype ι]`, and `[DecidableEq ι]`. Let `b` be a `K`-basis of `V`, let `X : InfinitePlace K → Matrix ι ι ℂ`, let `v` be an infinite place, let `a : 𝓞 K`, and let `x : V`. Then
-
-$$
-\mathrm{fcoord}(b,X,v,a\cdot x)
+<!-- lean: Formalism.HN.PlaceDecomposition.fcoord_lincomb -->
+**Lemma 15 (Linear combinations of complex coordinates).** Assume \(K\) is totally complex. For a finite index set \(n\), coefficients \(\gamma_k\in K\), and vectors \(y_k\in V\),
+\[
+F_v\!\left(\sum_{k\in n}\gamma_k y_k\right)
 =
-v.\mathrm{embedding}((a:K))\cdot \mathrm{fcoord}(b,X,v,x).
-$$
+\sum_{k\in n} v(\gamma_k)F_v(y_k).
+\]
+*Proof.* The map \(F_v\) is additive and \(K\)-homogeneous by Lemma 3, so it respects finite \(K\)-linear combinations. \(\square\)
 
-The proof rewrites the `𝓞 K`-scalar multiplication as scalar multiplication by the image of `a` under the algebra map `K`, using the scalar-tower assumption, and then applies D3.
+<!-- lean: Formalism.HN.PlaceDecomposition.realize_mem -->
+**Lemma 16 (Realized elements lie in the realized span).** Assume \(K\) is totally complex. If \(x\in N\), then
+\[
+\mathcal R(x)\in S=\operatorname{span}_{\mathbb R}Z(N).
+\]
+*Proof.* By definition \(Z(N)\) contains \(\mathcal R(x)\) whenever \(x\in N\). Hence \(\mathcal R(x)\) is one of the spanning vectors of \(S\). \(\square\)
 
-## D15. `Formalism.HN.PlaceDecomposition.fcoord_lincomb` (theorem)
-
-In the same main context as D14, let `n` be a finite type. For `c : n → K`, `y : n → V`, and an infinite place `v`,
-
-$$
-\mathrm{fcoord}\left(b,X,v,\sum_{k:n} c_k\cdot y_k\right)
+<!-- lean: Formalism.HN.PlaceDecomposition.re_comb -->
+**Lemma 17 (Real parts of real combinations).** For a finite index set \(\kappa\), real numbers \(\alpha_k\), complex numbers \(\zeta_k\), and \(f\in\mathbb C\),
+\[
+\sum_{k\in\kappa}\alpha_k\Re(\zeta_k f)
 =
-\sum_{k:n} v.\mathrm{embedding}(c_k)\cdot \mathrm{fcoord}(b,X,v,y_k).
-$$
+\Re\!\left(\left(\sum_{k\in\kappa}\alpha_k\zeta_k\right)f\right).
+\]
+*Proof.* The numbers \(\alpha_k\) are real, so \(\Re(\alpha_k\zeta_k f)=\alpha_k\Re(\zeta_k f)\). Summing and using linearity of the real part gives the identity. \(\square\)
 
-The proof first observes that `fcoord` is additive in its vector argument: this follows from additivity of `vecAt` and of matrix-vector multiplication. It is also zero-preserving, using D3 with scalar zero. These make `fcoord` an additive map, and the result follows from additivity over finite sums together with D3.
-
-## D16. `Formalism.HN.PlaceDecomposition.realize_mem` (theorem)
-
-In the main context, let `b`, `X`, and `N : Submodule (𝓞 K) V` be given. If `x : V` satisfies `x ∈ N`, then
-
-$$
-\mathrm{realize}(b,X)(x)
-\in
-\operatorname{span}_{\mathbb R}\big(\mathrm{zl}(\mathrm{realize}(b,X),N)\big).
-$$
-
-Here `zl(realize(b,X),N)` is the integer submodule of the Euclidean space obtained as the image of `N` under `realize(b,X)`. The proof observes that `realize(b,X)(x)` is one of the generators of that image, so it lies in its real span.
-
-## D17. `Formalism.HN.PlaceDecomposition.re_comb` (theorem)
-
-Let `κ` be a finite type. For `r : κ → ℝ`, `c : κ → ℂ`, and `f : ℂ`,
-
-$$
-\sum_{k:\kappa} r_k \operatorname{Re}(c_k f)
+<!-- lean: Formalism.HN.PlaceDecomposition.im_comb -->
+**Lemma 18 (Imaginary parts of real combinations).** For a finite index set \(\kappa\), real numbers \(\alpha_k\), complex numbers \(\zeta_k\), and \(f\in\mathbb C\),
+\[
+\sum_{k\in\kappa}\alpha_k\Im(\zeta_k f)
 =
-\operatorname{Re}\left(\left(\sum_{k:\kappa} (r_k:\mathbb C)c_k\right) f\right).
-$$
+\Im\!\left(\left(\sum_{k\in\kappa}\alpha_k\zeta_k\right)f\right).
+\]
+*Proof.* The same argument as Lemma 17 applies, using linearity of the imaginary part and reality of the \(\alpha_k\). \(\square\)
 
-The proof rewrites the right side as a sum of real parts, uses additivity of the real part, and uses that multiplication by a real scalar commutes with taking the real part.
+<!-- lean: Formalism.HN.PlaceDecomposition.prj_realize -->
+**Lemma 19 (Projection of a realization).** Assume \(K\) is totally complex. For every \(x\in V\),
+\[
+J_v\mathcal R(x)=\Psi_v F_v(x).
+\]
+*Proof.* Compare coordinates. At a coordinate with place \(v\), Lemma 7 and Lemma 2 give the real or imaginary part of \(F_v(x)_i\), which is exactly the corresponding coordinate of \(\Psi_v F_v(x)\) by Lemma 8. At a place \(u\ne v\), both sides are zero. \(\square\)
 
-## D18. `Formalism.HN.PlaceDecomposition.im_comb` (theorem)
-
-Let `κ` be a finite type. For `r : κ → ℝ`, `c : κ → ℂ`, and `f : ℂ`,
-
-$$
-\sum_{k:\kappa} r_k \operatorname{Im}(c_k f)
+<!-- lean: Formalism.HN.PlaceDecomposition.prj_realize_comb -->
+**Lemma 20 (Projection as a real combination of integral multiples).** Assume \(K\) is totally complex. Let \((\rho_k)_{k\in I_K}\) be real numbers such that for every infinite place \(u\),
+\[
+\sum_{k\in I_K}\rho_k\,u(\beta_k)=\delta_{u,v},
+\]
+where \(\delta_{u,v}=1\) if \(u=v\) and \(0\) otherwise. Then for every \(x\in V\),
+\[
+J_v\mathcal R(x)=\sum_{k\in I_K}\rho_k\,\mathcal R(\beta_k x).
+\]
+*Proof.* Compare a coordinate \((u,i,s)\). By Lemma 14,
+\[
+F_u(\beta_k x)=u(\beta_k)F_u(x).
+\]
+Thus the \(i\)-th complex coordinate of the right-hand side is
+\[
+\sum_k \rho_k\,u(\beta_k)F_u(x)_i
 =
-\operatorname{Im}\left(\left(\sum_{k:\kappa} (r_k:\mathbb C)c_k\right) f\right).
-$$
+\delta_{u,v}F_u(x)_i.
+\]
+Taking real parts when \(s=0\) uses Lemma 17, and taking imaginary parts when \(s=1\) uses Lemma 18. The resulting coordinate is zero when \(u\ne v\), and equals the corresponding real or imaginary part of \(F_v(x)_i\) when \(u=v\). This is exactly the coordinate of \(J_v\mathcal R(x)\) by Lemmas 2 and 7. \(\square\)
 
-The proof is the imaginary-part analogue of D17.
+<!-- lean: Formalism.HN.PlaceDecomposition.prj_mem_span -->
+**Lemma 21 (Projection invariance of the realized span).** Assume \(K\) is totally complex, let \(N\subseteq V\) be an \(\mathcal O_K\)-submodule, and let \(S=\operatorname{span}_{\mathbb R}Z(N)\). If \(w\in S\), then \(J_v w\in S\).
 
-## D19. `Formalism.HN.PlaceDecomposition.prj_realize` (theorem)
+*Proof.* Since \(S\) is the real span of \(Z(N)\) and \(J_v\) is real linear, it suffices to check the generators \(\mathcal R(x)\) with \(x\in N\). By Lemma 1, choose real numbers \(\rho_k\) satisfying the Kronecker-delta condition of Lemma 20. Then
+\[
+J_v\mathcal R(x)=\sum_k \rho_k\,\mathcal R(\beta_k x).
+\]
+Because \(N\) is an \(\mathcal O_K\)-submodule, \(\beta_k x\in N\) for every \(k\). Hence each \(\mathcal R(\beta_k x)\) lies in \(Z(N)\subseteq S\), and the finite real linear combination also lies in \(S\). Linearity of \(J_v\) then gives \(J_v w\in S\) for every \(w\in S\). \(\square\)
 
-In the main context with the additional assumption `[DecidableEq (InfinitePlace K)]`, for every basis `b`, matrix family `X`, infinite place `v`, and vector `x : V`,
+<!-- lean: Formalism.HN.PlaceDecomposition.split_eq -->
+**Lemma 22 (Place decomposition of the realized span).** Assume \(K\) is totally complex, let \(N\subseteq V\) be an \(\mathcal O_K\)-submodule, and let \(S=\operatorname{span}_{\mathbb R}Z(N)\). Then
+\[
+S=\sum_{v\in\operatorname{Pl}(K)} (S\cap M_v).
+\]
+Equivalently, \(S\) is the supremum of the subspaces \(S\cap M_v\).
 
-$$
-\mathrm{prj}\ v\big(\mathrm{realize}(b,X)(x)\big)
-=
-\mathrm{psi}\ v\big(\mathrm{fcoord}(b,X,v,x)\big).
-$$
+*Proof.* Each \(S\cap M_v\) is contained in \(S\), so the right-hand side is contained in \(S\). Conversely, let \(w\in S\). By Lemma 13,
+\[
+w=\sum_{v\in\operatorname{Pl}(K)} J_v w.
+\]
+For each \(v\), Lemma 21 gives \(J_v w\in S\), while Lemma 11 gives \(J_v w\in M_v\). Hence \(J_v w\in S\cap M_v\). Thus \(w\) is a sum of elements from the subspaces \(S\cap M_v\), proving the reverse inclusion. \(\square\)
 
-The proof is coordinatewise. One uses the coordinate formula for `prj` and `psi` and D2 for `realize`, then splits on whether the first coordinate equals `v` and whether the last coordinate is `0` or `1`.
-
-## D20. `Formalism.HN.PlaceDecomposition.prj_realize_comb` (theorem)
-
-In the same context as D19, let `r : Free.ChooseBasisIndex ℤ (𝓞 K) → ℝ` satisfy, for every infinite place `u`,
-
-$$
-\sum_k (r_k:\mathbb C)\,u.\mathrm{embedding}\big((\mathrm{RingOfIntegers.basis}\ K\ k:\mathcal O_K):K\big)
-=
-\begin{cases}
-1,&u=v,\\
-0,&u\neq v.
-\end{cases}
-$$
-
-Then for every `x : V`,
-
-$$
-\mathrm{prj}\ v\big(\mathrm{realize}(b,X)(x)\big)
-=
-\sum_k r_k\cdot \mathrm{realize}(b,X)\big((\mathrm{RingOfIntegers.basis}\ K\ k:\mathcal O_K)\cdot x\big).
-$$
-
-The proof works coordinatewise. For a fixed coordinate, one uses D14 to move the integral-basis scalar through `fcoord`, then D17 or D18 to combine the real coefficients with the complex embedding sum. The hypothesis on `r` makes the resulting scalar equal to `1` when the coordinate’s place is `v` and `0` otherwise, matching the projection.
-
-## D21. `Formalism.HN.PlaceDecomposition.prj_mem_span` (theorem)
-
-In the same context as D19, let `N : Submodule (𝓞 K) V`, let `v` be an infinite place, and let `w` be an element of
-
-$$
-\operatorname{span}_{\mathbb R}\big(\mathrm{zl}(\mathrm{realize}(b,X),N)\big).
-$$
-
+<!-- lean: Formalism.HN.PlaceDecomposition.span_real_eq_complex -->
+**Lemma 23 (The real span at one place is already complex).** Assume \(K\) is totally complex. Let \(N\subseteq V\) be an \(\mathcal O_K\)-submodule and let \(v\) be an infinite place. Set
+\[
+W_v=\operatorname{span}_{\mathbb R}\{F_v(x):x\in N\}\subseteq\mathbb C^\iota.
+\]
 Then
-
-$$
-\mathrm{prj}\ v\,w
-\in
-\operatorname{span}_{\mathbb R}\big(\mathrm{zl}(\mathrm{realize}(b,X),N)\big).
-$$
-
-The proof reduces to the generators of the span. For a generator `realize(b,X)(x)` with `x ∈ N`, one uses D1 with the function that is `1` at `v` and `0` elsewhere to obtain coefficients `r`. D20 expresses `prj v (realize(b,X)(x))` as a finite real combination of the vectors `realize(b,X)(basis_k · x)`. Since `N` is an `𝓞 K`-submodule, each `basis_k · x` lies in `N`, so each summand is again a generator. Hence the projection lies in the span.
-
-## D22. `Formalism.HN.PlaceDecomposition.split_eq` (theorem)
-
-In the same context as D19, for `b`, `X`, and `N : Submodule (𝓞 K) V`,
-
-$$
-\operatorname{span}_{\mathbb R}\big(\mathrm{zl}(\mathrm{realize}(b,X),N)\big)
+\[
+\operatorname{Res}_{\mathbb R}\!\left(\operatorname{span}_{\mathbb C}\{F_v(x):x\in N\}\right)
 =
-\bigvee_{v:\mathrm{InfinitePlace}\ K}
-\left(
-\operatorname{span}_{\mathbb R}\big(\mathrm{zl}(\mathrm{realize}(b,X),N)\big)
-\cap
-\mathrm{placePart}\ v
-\right).
-$$
+W_v,
+\]
+where \(\operatorname{Res}_{\mathbb R}\) denotes restriction of scalars from \(\mathbb C\) to \(\mathbb R\). In other words, \(W_v\) is closed under multiplication by arbitrary complex scalars.
 
-For the inclusion from left to right, one writes an arbitrary element `w` of the span as `∑_v prj v w` using D13. Each `prj v w` lies in the original span by D21 and lies in `placePart v` by D11, so it belongs to the corresponding intersection. For the reverse inclusion, each intersection is contained in the original span, so the supremum is also contained in it.
+*Proof.* Clearly \(W_v\) is contained in the real restriction of the complex span. It remains to show that \(W_v\) is closed under complex scalar multiplication. Let \(z\in\mathbb C\). By Lemma 1, choose real numbers \(\lambda_k\) such that for every infinite place \(u\),
+\[
+\sum_k \lambda_k\,u(\beta_k)=z.
+\]
+For a generator \(F_v(x)\) with \(x\in N\), Lemma 14 gives
+\[
+v(\beta_k)F_v(x)=F_v(\beta_k x),
+\]
+and \(\beta_k x\in N\) because \(N\) is an \(\mathcal O_K\)-submodule. Therefore
+\[
+zF_v(x)=\sum_k \lambda_k\,v(\beta_k)F_v(x)
+=\sum_k \lambda_k\,F_v(\beta_k x)\in W_v.
+\]
+By real linearity, every element of \(W_v\) is stable under multiplication by \(z\). Hence \(W_v\) is a complex subspace, so it equals the real restriction of its complex span. \(\square\)
 
-## D23. `Formalism.HN.PlaceDecomposition.span_real_eq_complex` (theorem)
-
-In the main context with `[IsTotallyComplex K]`, `[Module (𝓞 K) V]`, and `[IsScalarTower (𝓞 K) K V]`, but without a decidable-equality assumption on infinite places, for `b`, `X`, `N : Submodule (𝓞 K) V`, and an infinite place `v`,
-
-$$
-\left(
-\operatorname{span}_{\mathbb C}\big(\mathrm{fcoord}(b,X,v)\text{''}N\big)
-\right)\!\restriction_{\mathbb R}
+<!-- lean: Formalism.HN.PlaceDecomposition.finrank_span_complex -->
+**Lemma 24 (Complex rank of a single place).** Assume \(K\) is totally complex and \(\det X(u)\ne 0\) for every infinite place \(u\). Let \(N\subseteq V\) be an \(\mathcal O_K\)-submodule and let \(v\) be an infinite place. Then
+\[
+\dim_{\mathbb C}\operatorname{span}_{\mathbb C}\{F_v(x):x\in N\}=r_K(N).
+\]
+*Proof.* The map \(F_v\) is the composition of \(\xi_v\) followed by multiplication by \(X(v)^{-1}\). Since \(X(v)^{-1}\) is invertible, this composition preserves complex spans and complex dimensions:
+\[
+\dim_{\mathbb C}\operatorname{span}_{\mathbb C}F_v(N)
 =
-\operatorname{span}_{\mathbb R}\big(\mathrm{fcoord}(b,X,v)\text{''}N\big).
-$$
+\dim_{\mathbb C}\operatorname{span}_{\mathbb C}\xi_v(N).
+\]
+Choose a \(K\)-basis \(\eta_j\) of \(KN\) contained in \(N\). After identifying \(V\) with \(K^\iota\) via the basis \((b_i)\), the coordinate vectors of the \(\eta_j\) are \(K\)-linearly independent. Applying the field embedding \(v\) and Lemma 4 shows that the vectors \(\xi_v(\eta_j)\) are \(\mathbb C\)-linearly independent. Since the \(\eta_j\) span \(KN\) over \(K\), the \(\mathbb C\)-span of the \(\xi_v(\eta_j)\) equals the \(\mathbb C\)-span of \(\xi_v(N)\). Therefore the complex dimension is the cardinality of a \(K\)-basis of \(KN\), namely \(r_K(N)\). Invertibility of \(X(v)\) is used precisely to identify the spans of \(F_v(N)\) and \(\xi_v(N)\). \(\square\)
 
-Here the right side is the real span of the same image set in `ι → ℂ`.
+<!-- lean: Formalism.HN.PlaceDecomposition.finrank_real_span -->
+**Lemma 25 (Real rank of a single place).** Assume \(K\) is totally complex and \(\det X(u)\ne 0\) for every infinite place \(u\). Let \(N\subseteq V\) be an \(\mathcal O_K\)-submodule and let \(v\) be an infinite place. Then
+\[
+\dim_{\mathbb R}\operatorname{span}_{\mathbb R}\{F_v(x):x\in N\}=2r_K(N).
+\]
+*Proof.* By Lemma 23, the real span is the real restriction of the complex span. A complex vector space of dimension \(d\) has real dimension \(2d\). Applying Lemma 24 gives the formula. \(\square\)
 
-The proof shows that the real span is closed under all complex scalar multiplications. First, D14 gives closure under scalar multiplication by `v.embedding(c)` for `c : 𝓞 K`. Then D1 is used to write an arbitrary complex scalar as a finite real combination of embeddings of an integral basis. This makes the real span into a complex submodule. The complex span is contained in this complex submodule, and the complex submodule is contained in the restriction of the complex span. Hence they are equal.
+<!-- lean: Formalism.HN.PlaceDecomposition.piece_eq_map -->
+**Lemma 26 (Identification of a place piece).** Assume \(K\) is totally complex. Let \(N\subseteq V\) be an \(\mathcal O_K\)-submodule, let \(v\) be an infinite place, and let
+\[
+W_v=\operatorname{span}_{\mathbb R}\{F_v(x):x\in N\}.
+\]
+Then
+\[
+S\cap M_v=\Psi_v(W_v).
+\]
+*Proof.* For the inclusion \(S\cap M_v\subseteq \Psi_v(W_v)\), take \(w\in S\cap M_v\). Since \(w\in M_v\), Lemma 12 gives \(w=J_v w\). On generators \(\mathcal R(x)\) with \(x\in N\), Lemma 19 gives
+\[
+J_v\mathcal R(x)=\Psi_v F_v(x)\in \Psi_v(W_v).
+\]
+By linearity of \(J_v\), the whole span \(S\) is mapped by \(J_v\) into \(\Psi_v(W_v)\). Hence \(w=J_v w\in\Psi_v(W_v)\).
 
-## D24. `Formalism.HN.PlaceDecomposition.finrank_span_complex` (theorem)
+Conversely, let \(w\in W_v\). It suffices to check generators \(w=F_v(x)\) with \(x\in N\), because both sides are real subspaces. By Lemma 19,
+\[
+\Psi_v F_v(x)=J_v\mathcal R(x).
+\]
+Since \(x\in N\), Lemma 16 gives \(\mathcal R(x)\in S\); applying Lemma 21 yields \(J_v\mathcal R(x)\in S\). Lemma 11 gives \(J_v\mathcal R(x)\in M_v\). Hence \(\Psi_v F_v(x)\in S\cap M_v\). Extending by real linearity gives \(\Psi_v(W_v)\subseteq S\cap M_v\). \(\square\)
 
-In the same context as D23, let `hX` be the hypothesis that for every infinite place `w`, the determinant of `X w` is a unit. For every `N : Submodule (𝓞 K) V` and infinite place `v`,
+<!-- lean: Formalism.HN.PlaceDecomposition.finrank_piece -->
+**Lemma 27 (Dimension of a place piece).** Assume \(K\) is totally complex and \(\det X(u)\ne 0\) for every infinite place \(u\). Let \(N\subseteq V\) be an \(\mathcal O_K\)-submodule and let \(v\) be an infinite place. Then
+\[
+\dim_{\mathbb R}(S\cap M_v)=2r_K(N).
+\]
+*Proof.* By Lemma 26, \(S\cap M_v=\Psi_v(W_v)\). The map \(\Psi_v\) is injective by Lemma 9, so it preserves real dimensions. Thus
+\[
+\dim_{\mathbb R}(S\cap M_v)=\dim_{\mathbb R}W_v.
+\]
+Lemma 25 gives \(\dim_{\mathbb R}W_v=2r_K(N)\). \(\square\)
 
-$$
-\dim_{\mathbb C}\left(
-\operatorname{span}_{\mathbb C}\big(\mathrm{fcoord}(b,X,v)\text{''}N\big)
-\right)
-=
-\mathrm{rkK}(N),
-$$
-
-where `rkK(N)` is the reference `K`-dimension of the `K`-span of `N`.
-
-The proof first uses invertibility of `X v` to show that multiplication by `(X v)^{-1}` is injective. Since `fcoord` is the composition of `vecAt` with this inverse matrix, its image span has the same complex dimension as the span of the `vecAt` image. One then chooses a `K`-linearly independent subset of `N` whose `K`-span is the `K`-span of `N`. Transporting this family through the basis coordinate map and applying the embedding `v.embedding`, D4 shows that the resulting `vecAt` family is `ℂ`-linearly independent. The `ℂ`-span of the whole `vecAt` image of `N` is then shown to equal the `ℂ`-span of this independent family. Therefore the complex dimension equals the cardinality of that family, which is the `K`-dimension of the `K`-span of `N`, i.e. `rkK(N)`.
-
-## D25. `Formalism.HN.PlaceDecomposition.finrank_real_span` (theorem)
-
-In the same context as D23, with the same determinant-unit hypothesis `hX`, for every `N` and infinite place `v`,
-
-$$
-\dim_{\mathbb R}\left(
-\operatorname{span}_{\mathbb R}\big(\mathrm{fcoord}(b,X,v)\text{''}N\big)
-\right)
-=
-2\,\mathrm{rkK}(N).
-$$
-
-The proof rewrites the real span using D23 as the restriction of the complex span, applies D24 to compute its complex dimension, and then uses the standard fact that a complex vector space has real dimension twice its complex dimension.
-
-## D26. `Formalism.HN.PlaceDecomposition.piece_eq_map` (theorem)
-
-In the main context with `[DecidableEq (InfinitePlace K)]`, for `b`, `X`, `N : Submodule (𝓞 K) V`, and infinite place `v`,
-
-$$
-\operatorname{span}_{\mathbb R}\big(\mathrm{zl}(\mathrm{realize}(b,X),N)\big)
-\cap
-\mathrm{placePart}\ v
-=
-\left(
-\operatorname{span}_{\mathbb R}\big(\mathrm{fcoord}(b,X,v)\text{''}N\big)
-\right)
-$$
-
-under the map `psi v`. Equivalently, the right side is the image of the real span of the `fcoord`-image of `N` under `psi v`.
-
-For the inclusion from left to right, take `w` in the intersection. Since `w` lies in `placePart v`, D12 gives `w = prj v w`. It suffices to check the inclusion on generators `realize(b,X)(x)` with `x ∈ N`. D19 gives
-
-$$
-\mathrm{prj}\ v(\mathrm{realize}(b,X)(x))
-=
-\mathrm{psi}\ v(\mathrm{fcoord}(b,X,v,x)),
-$$
-
-and `fcoord(b,X,v,x)` lies in the `fcoord`-image of `N`, hence in its real span. Thus `w` lies in the image.
-
-For the reverse inclusion, one uses that the image of a span under a linear map is the span of the images of generators. A generator is `psi v(fcoord(b,X,v,x))` with `x ∈ N`. By D19 this equals `prj v(realize(b,X)(x))`. The vector `realize(b,X)(x)` lies in the span by D16, its projection lies in the same span by D21, and the projection lies in `placePart v` by D11. Hence the generator lies in the intersection.
-
-## D27. `Formalism.HN.PlaceDecomposition.finrank_piece` (theorem)
-
-In the same context as D26, with the determinant-unit hypothesis `hX`, for every `N` and infinite place `v`,
-
-$$
-\dim_{\mathbb R}\left(
-\operatorname{span}_{\mathbb R}\big(\mathrm{zl}(\mathrm{realize}(b,X),N)\big)
-\cap
-\mathrm{placePart}\ v
-\right)
-=
-2\,\mathrm{rkK}(N).
-$$
-
-The proof rewrites the intersection using D26. Since `psi v` is injective by D9, mapping by `psi v` preserves the real dimension. The desired dimension is therefore the real dimension of the real span of the `fcoord`-image of `N`, which is computed by D25.
-
-## D28. `Formalism.HN.place_decomposition` (theorem)
-
-The declaration `Formalism.HN.place_decomposition` is a proof of the proposition `Formalism.HN.PlaceSplit` from the reference material. In particular, it has no explicit parameters in its signature; its conclusion is exactly `Formalism.HN.PlaceSplit`.
-
-To prove it, one unfolds `PlaceSplit`. Thus one introduces types `K`, `V`, and `ι` in `Type`, the listed field, number-field, star-ring, totally-complex, additive-group, module, ring-of-integers-module, scalar-tower, finite-type, and decidable-equality assumptions, a basis `b : Basis ι K V`, a family of matrices `X : InfinitePlace K → Matrix ι ι ℂ` whose determinants are all units, and a finitely generated submodule `N : Submodule (𝓞 K) V`. One uses classical logic to obtain decidable equality on infinite places. The first conjunct of `PlaceSplit` is then exactly D22, `split_eq b X N`. The second conjunct, for each infinite place `v`, is exactly D27, `finrank_piece b X hX N v`. The hypothesis that `N` is finitely generated is not used in this proof.
+<!-- lean: Formalism.HN.place_decomposition -->
+**Theorem 28 (Place decomposition theorem).** Let \(K\) be a totally complex number field with a star-ring structure. Let \(V\) be a \(K\)-vector space which is also an \(\mathcal O_K\)-module, with the \(\mathcal O_K\)-action compatible with the \(K\)-action. Let \(\iota\) be a finite index set, let \((b_i)_{i\in\iota}\) be a \(K\)-basis of \(V\), and let \(X(v)\in M_\iota(\mathbb C)\) be a complex matrix for every infinite place \(v\), with \(\det X(v)\ne 0\) for all \(v\). Let \(N\subseteq V\) be a finitely generated \(\mathcal O_K\)-submodule. Set
+\[
+S=\operatorname{span}_{\mathbb R}Z(N).
+\]
+Then
+\[
+S=\sum_{v\in\operatorname{Pl}(K)} (S\cap M_v),
+\]
+and for every infinite place \(v\),
+\[
+\dim_{\mathbb R}(S\cap M_v)=2r_K(N).
+\]
+*Proof.* The decomposition of \(S\) is Lemma 22. The dimension formula for each place piece is Lemma 27. \(\square\)

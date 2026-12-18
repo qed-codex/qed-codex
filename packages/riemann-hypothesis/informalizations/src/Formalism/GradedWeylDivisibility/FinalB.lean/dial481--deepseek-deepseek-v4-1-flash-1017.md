@@ -1,55 +1,92 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/FinalB.lean"
-declarations: ["Formalism.GradedWeylDivisibility.hwLine", "Formalism.GradedWeylDivisibility.hwLineTall", "Formalism.GradedWeylDivisibility.fockQPos", "Formalism.GradedWeylDivisibility.fockQBilin", "Formalism.GradedWeylDivisibility.fockQRowDivAdj", "Formalism.GradedWeylDivisibility.rowDivClosedGraded", "Formalism.GradedWeylDivisibility.hwInClosed", "Formalism.GradedWeylDivisibility.closedEqNabla", "Formalism.GradedWeylDivisibility.weylEqNablaQ", "Formalism.GradedWeylDivisibility.weylRational"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "ffb43d577b7620355ce1aa8bc8d30fbbc6efb296db3afcc161e5f89b5fe44ad8", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 10, "undecided": 0, "verified": 10, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module works entirely inside the namespace `Formalism.GradedWeylDivisibility`. It introduces no ambient variables, no section variables, no hypotheses, no notation, and no local instances. Every declaration in the module is a closed theorem with no explicit or implicit arguments. The module defines no new structures, classes, instances, or data; it only gives shorter theorem names to proofs of previously named propositions. No declaration in the module itself introduces a type parameter, so no declaration here imposes a universe restriction; the propositions being asserted are those from the reference material.
+The module assembles a chain of results about graded Weyl modules and their duals. The culminating statements are that, over $\mathbb{Q}$ and for every antitone highest weight with $n\le r$, the Weyl module equals the dual Weyl module, and that over $\mathbb{Z}$ every vector in the integral dual Weyl module has a nonzero integer multiple in the integral Weyl module. The central idea is to use the Fischer form on a polynomial ring: it is symmetric and positive definite, and the row-divided operators are adjoint to one another up to reversing the two row indices. This makes row-divided closed submodules graded by row weight, and it lets the highest-weight line control all row-divided closed submodules.
 
-## D1. `Formalism.GradedWeylDivisibility.hwLine`
+Let $P_{\Lambda}(r,n)=\Lambda[x_{a,j}]$ denote the polynomial ring over a commutative ring $\Lambda$ in variables indexed by pairs $(a,j)\in\{0,\ldots,r-1\}\times\{0,\ldots,n-1\}$. A sequence $\nu=(\nu_0,\ldots,\nu_{n-1})$ of nonnegative integers is antitone when $i\le j$ implies $\nu(j)\le\nu(i)$. The column weighting sends $x_{a,j}$ to $e_j\in\mathbb{N}^n$, and the row weighting sends $x_{a,j}$ to $e_a\in\mathbb{N}^r$; the row-degree vector of a monomial $x^m$ is $(\sum_{j=0}^{n-1} m(a,j))_{a=0}^{r-1}$, and on $P_{\mathbb{Q}}(r,n)$ the row-weight homogeneous component $C_\mu(f)$ of row-degree vector $\mu:\{0,\ldots,r-1\}\to\mathbb{N}$ is the sum of all terms of $f$ whose monomials have row-degree vector $\mu$.
 
-The theorem `Formalism.GradedWeylDivisibility.hwLine` has no arguments and concludes the proposition `HWLine`. Its proof is exactly the previously established theorem `Formalism.GradedWeylDivisibility.highest_weight_line`.
+For columns $l,j\in\{0,\ldots,n-1\}$, let $\widetilde{C}_{l,j}:P_{\Lambda}(r,n)\to\Lambda[t,x_{a,k}]$ be the $\Lambda$-algebra homomorphism sending $x_{a,j}\mapsto x_{a,j}+t\,x_{a,l}$ and fixing $x_{a,k}$ for $k\ne j$. The dual Weyl submodule $\mathcal{D}_{\Lambda}(r,n,\nu)\subseteq P_{\Lambda}(r,n)$ is the $\Lambda$-submodule of polynomials $f$ that are column-weighted homogeneous of weight $\nu$ and satisfy $\widetilde{C}_{l,j}(f)=f$ in $\Lambda[t,x_{a,k}]$ for all $l<j$. For row indices $a,b\in\{0,\ldots,r-1\}$ and $k\ge0$, the row-divided operator $T^{(k)}_{a,b}$ on $P_{\Lambda}(r,n)$ sends $f$ to the coefficient of $T^k$ in $\rho_{a,b}(f)\in (P_{\Lambda}(r,n))[T]$, where $\rho_{a,b}:P_{\Lambda}(r,n)\to (P_{\Lambda}(r,n))[T]$ is the $\Lambda$-algebra homomorphism sending $x_{b,j}\mapsto x_{b,j}+T\,x_{a,j}$ and fixing $x_{c,j}$ for $c\ne b$. A submodule $M\subseteq P_{\Lambda}(r,n)$ is row-divided closed if $T^{(k)}_{a,b}M\subseteq M$ for all $a,b$ and $k\ge0$. When $n\le r$, the highest-weight vector is
+$$
+v_\nu = \prod_{s=0}^{n-1}\bigl(\det(x_{p,q})_{0\le p,q\le s}\bigr)^{\nu_s\dot{-}\nu_{s+1}} \in P_{\Lambda}(r,n),
+$$
+with $\nu_n=0$ and truncated subtraction $u\dot{-}v=\max(u-v,0)$, and the Weyl submodule $\mathcal{W}_{\Lambda}(r,n,\nu)\subseteq P_{\Lambda}(r,n)$ is the $\Lambda$-submodule spanned by all polynomials obtained from $v_\nu$ by applying finite sequences of operators $T^{(k)}_{a,b}$. On the polynomial ring over $\mathbb{Q}$ in variables indexed by any set $\sigma$, the Fischer form $\beta$ is defined by
+$$
+\beta(f,g) = \sum_{m\in\operatorname{supp}(f)} f_m g_m \prod_{v\in\operatorname{supp}(m)} m(v)!.
+$$
 
-## D2. `Formalism.GradedWeylDivisibility.hwLineTall`
+<!-- lean: Formalism.GradedWeylDivisibility.hwLine -->
+**Theorem 1 (Highest-weight line).** Let $K$ be an infinite field, let $r,n\in\mathbb{N}$ with $n\le r$, and let $\nu$ be an antitone sequence of nonnegative integers of length $n$. If $f\in\mathcal{D}_K(r,n,\nu)$ satisfies $T^{(k)}_{a,b}f=0$ for every $a<b$ and every $k\ge1$, then there exists $\lambda\in K$ such that $f=\lambda v_\nu$.
 
-The theorem `Formalism.GradedWeylDivisibility.hwLineTall` has no arguments and concludes the proposition `HWLineTall`. Its proof is exactly the previously established theorem `Formalism.GradedWeylDivisibility.highest_weight_line_tall`.
+This is the highest-weight-line statement: a vector in the dual Weyl module annihilated by all the positive row-divided operators is forced to lie on the highest-weight line.
 
-## D3. `Formalism.GradedWeylDivisibility.fockQPos`
+<!-- lean: Formalism.GradedWeylDivisibility.hwLineTall -->
+**Theorem 2 (Tall highest weights).** Let $K$ be an infinite field, let $r,n\in\mathbb{N}$, and let $\nu$ be a sequence of nonnegative integers of length $n$. Suppose there is an index $s$ with $r\le s$ and $\nu(s)>0$. If $f\in\mathcal{D}_K(r,n,\nu)$ satisfies $T^{(k)}_{a,b}f=0$ for every $a<b$ and every $k\ge1$, then $f=0$.
 
-The theorem `Formalism.GradedWeylDivisibility.fockQPos` has no arguments and concludes the proposition `FockQPos`. Its proof is exactly the previously established theorem `Formalism.GradedWeylDivisibility.fischerInnerRatPos`.
+Thus in the “tall” case, where the weight has a positive entry at an index at least $r$, there is no nonzero highest-weight line in the dual Weyl module.
 
-## D4. `Formalism.GradedWeylDivisibility.fockQBilin`
+<!-- lean: Formalism.GradedWeylDivisibility.fockQPos -->
+**Lemma 3 (Positivity of the Fischer form).** For every set $\sigma$ and all $f,g$ in the polynomial ring over $\mathbb{Q}$ with variables indexed by $\sigma$, one has $\beta(f,g)=\beta(g,f)$, and if $f\ne0$ then $\beta(f,f)>0$.
 
-The theorem `Formalism.GradedWeylDivisibility.fockQBilin` has no arguments and concludes the proposition `FockQBilin`. Its proof is exactly the previously established theorem `Formalism.GradedWeylDivisibility.fischerInnerRatBilinear`.
+So the Fischer form is symmetric and positive definite over $\mathbb{Q}$.
 
-## D5. `Formalism.GradedWeylDivisibility.fockQRowDivAdj`
+<!-- lean: Formalism.GradedWeylDivisibility.fockQBilin -->
+**Lemma 4 (Bilinearity of the Fischer form).** For every set $\sigma$, all $f,f',g$ in the polynomial ring over $\mathbb{Q}$ with variables indexed by $\sigma$, and every $\alpha\in\mathbb{Q}$,
+$$
+\beta(f+f',g)=\beta(f,g)+\beta(f',g),
+\qquad
+\beta(\alpha f,g)=\alpha\,\beta(f,g).
+$$
+Together with symmetry, this makes $\beta$ a symmetric bilinear form.
 
-The theorem `Formalism.GradedWeylDivisibility.fockQRowDivAdj` has no arguments and concludes the proposition `FockQRowDivAdj`. Its proof is exactly the previously established theorem `Formalism.GradedWeylDivisibility.fock_space_row_divided_adjoint`.
+<!-- lean: Formalism.GradedWeylDivisibility.fockQRowDivAdj -->
+**Lemma 5 (Adjointness of row-divided operators).** For all $r,n$, all row indices $a,b$, all $k\in\mathbb{N}$, and all polynomials $f,g\in P_{\mathbb{Q}}(r,n)$,
+$$
+\beta\bigl(T^{(k)}_{a,b}f,g\bigr)
+=
+\beta\bigl(f,T^{(k)}_{b,a}g\bigr).
+$$
+Thus the adjoint of $T^{(k)}_{a,b}$ with respect to the Fischer form is $T^{(k)}_{b,a}$.
 
-## D6. `Formalism.GradedWeylDivisibility.rowDivClosedGraded`
+<!-- lean: Formalism.GradedWeylDivisibility.rowDivClosedGraded -->
+**Lemma 6 (Gradedness of row-divided closed submodules).** Let $M\subseteq P_{\mathbb{Q}}(r,n)$ be a row-divided closed submodule. Then for every $f\in M$ and every row-degree vector $\mu:\{0,\ldots,r-1\}\to\mathbb{N}$, the row-weight homogeneous component $C_\mu(f)$ belongs to $M$.
 
-The theorem `Formalism.GradedWeylDivisibility.rowDivClosedGraded` has no arguments and concludes the proposition `RowDivClosedGraded`. Its proof is exactly the previously established theorem `Formalism.GradedWeylDivisibility.row_divided_closed_graded`.
+Hence a row-divided closed submodule is automatically graded by row weight.
 
-## D7. `Formalism.GradedWeylDivisibility.hwInClosed`
+<!-- lean: Formalism.GradedWeylDivisibility.hwInClosed -->
+**Proposition 7 (Highest-weight vector in closed submodules).** Let $r,n\in\mathbb{N}$ with $n\le r$, and let $\nu$ be an antitone sequence of nonnegative integers of length $n$. Let $M\subseteq \mathcal{D}_{\mathbb{Q}}(r,n,\nu)$ be a nonzero row-divided closed submodule. Then $v_\nu\in M$.
 
-The theorem `Formalism.GradedWeylDivisibility.hwInClosed` has no arguments and concludes the proposition `HWInClosed`. Its proof applies the theorem `Formalism.GradedWeylDivisibility.hwInClosed_of` to two earlier results, in this order: first `Formalism.GradedWeylDivisibility.hwLine`, which supplies `HWLine`, and second `Formalism.GradedWeylDivisibility.rowDivClosedGraded`, which supplies `RowDivClosedGraded`. The theorem `hwInClosed_of` takes those two propositions as hypotheses and returns `HWInClosed`.
+Proof. By Lemma 6, $M$ is graded by row weight. Choose a nonzero row-weight component of an element of $M$ having maximal row weight. For every $a<b$ and $k\ge1$, the operator $T^{(k)}_{a,b}$ raises row weight; by maximality and row-divided closedness, this operator must annihilate the chosen component. Since the base field is $\mathbb{Q}$, which is infinite, Theorem 1 applies and shows that the component is a nonzero scalar multiple of $v_\nu$. Hence $v_\nu\in M$.
 
-## D8. `Formalism.GradedWeylDivisibility.closedEqNabla`
+<!-- lean: Formalism.GradedWeylDivisibility.closedEqNabla -->
+**Theorem 8 (Closed submodules containing the highest-weight vector are everything).** Let $r,n\in\mathbb{N}$ with $n\le r$, let $\nu$ be an antitone sequence of nonnegative integers of length $n$, and let $M\subseteq \mathcal{D}_{\mathbb{Q}}(r,n,\nu)$ be a row-divided closed submodule. If $v_\nu\in M$, then $M=\mathcal{D}_{\mathbb{Q}}(r,n,\nu)$.
 
-The theorem `Formalism.GradedWeylDivisibility.closedEqNabla` has no arguments and concludes the proposition `ClosedEqNabla`. Its proof applies the theorem `Formalism.GradedWeylDivisibility.closedEqNabla_of` to four earlier results, in this order: `Formalism.GradedWeylDivisibility.hwInClosed`, which supplies `HWInClosed`; `Formalism.GradedWeylDivisibility.fockQPos`, which supplies `FockQPos`; `Formalism.GradedWeylDivisibility.fockQBilin`, which supplies `FockQBilin`; and `Formalism.GradedWeylDivisibility.fockQRowDivAdj`, which supplies `FockQRowDivAdj`. The theorem `closedEqNabla_of` takes exactly those four hypotheses in that order and returns `ClosedEqNabla`.
+Proof. Consider the orthogonal complement $N$ of $M$ inside $\mathcal{D}_{\mathbb{Q}}(r,n,\nu)$ with respect to the Fischer form $\beta$. Bilinearity is Lemma 4. If $g\in N$ and $m\in M$, then by Lemma 5,
+$$
+\beta\bigl(T^{(k)}_{a,b}g,m\bigr)
+=
+\beta\bigl(g,T^{(k)}_{b,a}m\bigr)=0,
+$$
+because $T^{(k)}_{b,a}m\in M$ by row-divided closedness. Hence $N$ is also row-divided closed. If $N\ne0$, Proposition 7 gives $v_\nu\in N$. But $v_\nu\in M$ as well, so $\beta(v_\nu,v_\nu)=0$, contradicting the positive definiteness of $\beta$ from Lemma 3 since $v_\nu\ne0$. Therefore $N=0$. Nondegeneracy of the Fischer form on the dual Weyl module then forces $M=\mathcal{D}_{\mathbb{Q}}(r,n,\nu)$.
 
-## D9. `Formalism.GradedWeylDivisibility.weylEqNablaQ`
+<!-- lean: Formalism.GradedWeylDivisibility.weylEqNablaQ -->
+**Theorem 9 (Rational Weyl equals dual Weyl).** For all $r,n\in\mathbb{N}$ with $n\le r$ and every antitone sequence $\nu$ of nonnegative integers of length $n$,
+$$
+\mathcal{W}_{\mathbb{Q}}(r,n,\nu)=\mathcal{D}_{\mathbb{Q}}(r,n,\nu).
+$$
 
-The theorem `Formalism.GradedWeylDivisibility.weylEqNablaQ` has no arguments and concludes the proposition `WeylEqNablaQ`. Its proof applies the theorem `Formalism.GradedWeylDivisibility.weylEqNablaQ_of` to the earlier result `Formalism.GradedWeylDivisibility.closedEqNabla`, which supplies `ClosedEqNabla`. The theorem `weylEqNablaQ_of` takes a proof of `ClosedEqNabla` and returns `WeylEqNablaQ`.
+Proof. The Weyl module $\mathcal{W}_{\mathbb{Q}}(r,n,\nu)$ is a row-divided closed submodule of $\mathcal{D}_{\mathbb{Q}}(r,n,\nu)$ containing the highest-weight vector $v_\nu$. Applying Theorem 8 gives the equality.
 
-## D10. `Formalism.GradedWeylDivisibility.weylRational`
+<!-- lean: Formalism.GradedWeylDivisibility.weylRational -->
+**Theorem 10 (Integral rationality).** For all $r,n\in\mathbb{N}$ with $n\le r$, every antitone sequence $\nu$ of nonnegative integers of length $n$, and every $f\in\mathcal{D}_{\mathbb{Z}}(r,n,\nu)$, there exists a nonzero integer $m$ such that $m f\in\mathcal{W}_{\mathbb{Z}}(r,n,\nu)$.
 
-The theorem `Formalism.GradedWeylDivisibility.weylRational` has no arguments and concludes the proposition `WeylRational`. Its proof uses the previously established theorem `Formalism.GradedWeylDivisibility.weyl_module_rational`, whose statement is the implication proposition `WeylRationalOf`, i.e. it is a proof of `WeylEqNablaQ → WeylRational`. It applies that implication to the earlier result `Formalism.GradedWeylDivisibility.weylEqNablaQ`, which supplies `WeylEqNablaQ`, and thereby obtains `WeylRational`.
+Proof. By Theorem 9, after tensoring with $\mathbb{Q}$ the rational dual Weyl module agrees with the rational Weyl module. Thus $f$ lies in the rational span of the integral Weyl module $\mathcal{W}_{\mathbb{Z}}(r,n,\nu)$. Since $f$ has only finitely many nonzero coefficients, one can clear the common denominators of a finite rational expression for $f$ and obtain a nonzero integer $m$ with $m f\in\mathcal{W}_{\mathbb{Z}}(r,n,\nu)$.

@@ -1,123 +1,107 @@
 ---
 module: "src/Formalism/LatticeSlopes/LatticeSlopesProofs/MuMaxLeMin.lean"
-declarations: ["Formalism.F.muMaxLeMin_of"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "c687a572356884fc0832f77367463c92a1635acf7fb72d53ecdeffa3815ed711", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module lies in the namespace `Formalism.F` and opens the namespace `Module`. It fixes a universe `u`. The only declaration is a theorem; no noncomputable definitions are introduced. The theorem uses the universe-`u` versions of the propositions `CovolPos`, `ShortVector`, and `MuMaxLeMin`. In the expanded conclusion, the quantified real inner-product space lies in `Type u`.
+The main result is a conditional upper bound for the maximal slope of a lattice. The central idea is to apply a short-vector estimate to an arbitrary nonzero sublattice, combine that estimate with the assumed lower bound on all nonzero vectors of the ambient lattice, and then compare the ranks of the sublattice and the ambient lattice. The module proves the implication; the two global estimates used as hypotheses are not proved here.
 
-## D1. `Formalism.F.muMaxLeMin_of`
-
-The theorem has two explicit hypotheses, in order:
-
-1. `hP : CovolPos.{u}`;
-2. `hS : ShortVector.{u}`.
-
-Its conclusion is `MuMaxLeMin.{u}`.
-
-Unfolded, the conclusion says the following. Let `E` be a real inner-product space in `Type u`, with a normed additive commutative group structure, an `ℝ`-inner-product-space structure, and finite dimension over `ℝ`. Let `L` be a `ℤ`-submodule of `E`. Assume that `L` has the discrete topology and that `L ≠ ⊥`. Let `r` be a positive real number. Assume that every nonzero element `x` of `L` satisfies `r ≤ ‖x‖`. Then
-
-$$
-\operatorname{muMax}(L)\le -\log r+\frac{\log(\operatorname{rk}L)}{2},
-$$
-
-where `muMax` and `rk` are the reference definitions `Formalism.F.muMax` and `Formalism.F.rk`, and the logarithm is the real logarithm.
-
-### Proof
-
-The proof begins by introducing the data in the expanded conclusion: the space `E`, the submodule `L`, the discreteness assumption on `L`, the hypothesis `L ≠ ⊥`, a positive real `r`, and the lower bound `r ≤ ‖x‖` for every nonzero `x ∈ L`. It installs the discrete topology on `L`.
-
-It first shows that the set `slopes L` is nonempty. The witness is `slope L` itself, corresponding to the submodule `L`: one has `L ≤ L`, `L ≠ ⊥`, and `slope L = slope L`. The definition of `muMax` is unfolded to `sSup (slopes L)`, and the proof applies `csSup_le` to this nonempty set. Thus it remains to show that every element of `slopes L` is at most the desired bound.
-
-Take an arbitrary element of `slopes L`. By definition, it has the form `slope N` for some `ℤ`-submodule `N` with `N ≤ L` and `N ≠ ⊥`. The proof then uses `Formalism.F.discreteTopology_of_le` with `N ≤ L` and the discreteness of `L` to obtain the discrete topology on `N`.
-
-Next it obtains two rank facts. From `N ≠ ⊥`, it applies `Formalism.F.att_rk_pos` to get
-
-$$
-0<\operatorname{rk}N.
-$$
-
-From `N ≤ L`, it applies `Formalism.F.att_rk_le` to get
-
-$$
-\operatorname{rk}N\le \operatorname{rk}L.
-$$
-
-It also applies the hypothesis `hP` (`CovolPos`) to `E` and `N` with the discrete topology on `N`, obtaining
-
-$$
-0<\operatorname{covol}N.
-$$
-
-Then it applies `hS` (`ShortVector`) to `E` and `N`, using the discreteness of `N` and `N ≠ ⊥`. This gives a vector `v` with
-
-$$
-v\in N,\qquad v\ne 0,\qquad
-\|v\|\le \sqrt{\operatorname{rk}N}\cdot \operatorname{covol}(N)^{1/\operatorname{rk}N}.
-$$
-
-Since `N ≤ L`, the vector `v` also lies in `L`. The assumed lower bound for nonzero elements of `L` therefore gives
-
-$$
-r\le \|v\|.
-$$
-
-Combining this with the short-vector bound yields
-
-$$
-r\le \sqrt{\operatorname{rk}N}\cdot \operatorname{covol}(N)^{1/\operatorname{rk}N}.
-$$
-
-The proof now takes real logarithms. It uses positivity of `covol N` and positivity of `rk N` to justify the logarithm identities. It applies `Real.log_le_log` to the inequality above, expands the logarithm of the product using `Real.log_mul`, simplifies using `Real.log_sqrt` and `Real.log_rpow`, and rewrites the coefficient `(1 / rk N) * log(covol N)` as `log(covol N) / rk N`. This gives
-
-$$
-\log r
-\le
-\frac{\log(\operatorname{rk}N)}{2}
-+
-\frac{\log(\operatorname{covol}N)}{\operatorname{rk}N}.
-$$
-
-Separately, using the rank inequality `rk N ≤ rk L`, positivity of `rk N`, and monotonicity of the real logarithm, the proof obtains
-
-$$
-\log(\operatorname{rk}N)\le \log(\operatorname{rk}L).
-$$
-
-It also rewrites the slope of `N` using the definitions of `slope` and `deg`:
-
-$$
+Throughout, let $E$ be a finite-dimensional real inner product space. A lattice in $E$ is a $\mathbb{Z}$-submodule $L\subseteq E$ whose subspace topology is discrete. For a nonzero lattice $L$, let $\operatorname{rk}(L)$ be its rank as a free abelian group, equivalently the dimension of its real span. Let $\operatorname{covol}(L)$ be the covolume of $L$: the volume of a fundamental parallelepiped determined by a $\mathbb{Z}$-basis of $L$ inside its real span, with the induced Euclidean volume. For the zero lattice we take covolume $1$. For a nonzero lattice $N$, define its slope by
+\[
 \operatorname{slope}(N)
 =
--\frac{\log(\operatorname{covol}N)}{\operatorname{rk}N}.
-$$
+-\frac{\log \operatorname{covol}(N)}{\operatorname{rk}(N)},
+\]
+where $\log$ is the natural logarithm. For a nonzero lattice $L$, define
+\[
+\mu_{\max}(L)
+=
+\sup\{\operatorname{slope}(N): N\subseteq L,\ N\ne \{0\}\}.
+\]
+Thus $\mu_{\max}(L)$ is the supremum of the slopes of all nonzero sublattices of $L$.
 
-Finally, linear arithmetic combines the three displayed inequalities to obtain
+The two global assumptions are the following.
 
-$$
+(C) Covolume positivity: every discrete $\mathbb{Z}$-submodule of every finite-dimensional real inner product space has positive covolume.
+
+(S) Short-vector estimate: for every nonzero discrete $\mathbb{Z}$-submodule $L$ of every finite-dimensional real inner product space, there exists a nonzero $v\in L$ such that
+\[
+\lVert v\rVert
+\le
+\sqrt{\operatorname{rk}(L)}\,
+\operatorname{covol}(L)^{1/\operatorname{rk}(L)}.
+\]
+
+The conclusion is the following statement.
+
+(M) For every finite-dimensional real inner product space $E$, every discrete $\mathbb{Z}$-submodule $L\subseteq E$ with $L\ne \{0\}$, and every real $r>0$ such that $\lVert x\rVert\ge r$ for every nonzero $x\in L$, one has
+\[
+\mu_{\max}(L)
+\le
+-\log r+\frac12\log \operatorname{rk}(L).
+\]
+
+<!-- lean: Formalism.F.muMaxLeMin_of -->
+**Theorem 1 (Upper bound for the maximal slope).** Assume (C) and (S). Then (M) holds: for every finite-dimensional real inner product space $E$, every nonzero discrete $\mathbb{Z}$-submodule $L\subseteq E$, and every real $r>0$ satisfying $\lVert x\rVert\ge r$ for all nonzero $x\in L$, we have
+\[
+\mu_{\max}(L)
+\le
+-\log r+\frac12\log \operatorname{rk}(L).
+\]
+
+**Proof.** Fix $E$, $L$, and $r$ as in (M). Put
+\[
+B=-\log r+\frac12\log \operatorname{rk}(L).
+\]
+The set of slopes of nonzero sublattices of $L$ is nonempty because $L$ itself is a nonzero sublattice of $L$. It suffices to prove that every such slope is at most $B$, since $\mu_{\max}(L)$ is the supremum of those slopes.
+
+Let $N\subseteq L$ be a nonzero sublattice. Because $L$ is discrete, the subspace $N$ is discrete. Because $N\ne \{0\}$, its real span is nonzero, so $k_N=\operatorname{rk}(N)$ is positive. Since $N\subseteq L$, the real span of $N$ is contained in the real span of $L$, hence $k_N\le k_L=\operatorname{rk}(L)$. By (C) applied to the discrete lattice $N$, the covolume $c_N=\operatorname{covol}(N)$ is positive.
+
+By (S) applied to $N$, there is a nonzero vector $v\in N$ with
+\[
+\lVert v\rVert
+\le
+\sqrt{k_N}\,c_N^{1/k_N}.
+\]
+Since $v\in N\subseteq L$ and $v\ne 0$, the lower-bound hypothesis for $L$ gives $r\le \lVert v\rVert$. Therefore
+\[
+r\le \sqrt{k_N}\,c_N^{1/k_N}.
+\]
+All quantities here are positive: $r>0$ by hypothesis, and the right-hand side is positive because $k_N>0$ and $c_N>0$. Taking natural logarithms and using the identities for the logarithm of a product, of a square root, and of a positive real power gives
+\[
+\log r
+\le
+\frac12\log k_N+\frac{\log c_N}{k_N}.
+\]
+By the definition of slope,
+\[
+\operatorname{slope}(N)=-\frac{\log c_N}{k_N},
+\]
+so the preceding inequality is equivalent to
+\[
 \operatorname{slope}(N)
 \le
--\log r
-+
-\frac{\log(\operatorname{rk}L)}{2}.
-$$
-
-Since `N` was an arbitrary submodule representing an element of `slopes L`, every element of `slopes L` satisfies this bound. The earlier application of `csSup_le` therefore gives
-
-$$
-\operatorname{muMax}(L)
+-\log r+\frac12\log k_N.
+\]
+Since $k_N>0$ and $k_N\le k_L$, the logarithm is increasing on positive reals, so $\log k_N\le \log k_L$. Hence
+\[
+\operatorname{slope}(N)
 \le
--\log r
-+
-\frac{\log(\operatorname{rk}L)}{2}.
-$$
-
-This is exactly the unfolded statement of `MuMaxLeMin.{u}`.
+-\log r+\frac12\log k_L
+=
+B.
+\]
+Thus every element of the defining set for $\mu_{\max}(L)$ is at most $B$. Since that set is nonempty, its supremum satisfies
+\[
+\mu_{\max}(L)\le B
+=
+-\log r+\frac12\log \operatorname{rk}(L).
+\]
+This is exactly (M).

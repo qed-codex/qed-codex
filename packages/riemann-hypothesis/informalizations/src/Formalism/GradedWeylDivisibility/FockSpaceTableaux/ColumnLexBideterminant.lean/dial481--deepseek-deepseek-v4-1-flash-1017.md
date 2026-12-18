@@ -1,39 +1,39 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/FockSpaceTableaux/ColumnLexBideterminant.lean"
-declarations: ["Formalism.GradedWeylDivisibility.columnLexBideterminant_of_initialMinor"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "bf9faf4e01ed9117140e6ed53ddc005190d5318f5af1594c01f8f65e23bfa4a6", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a noncomputable section inside the namespace `Formalism.GradedWeylDivisibility`. It has `open MvPolynomial` and `open scoped MonomialOrder`. There are no ambient variables, typeclass assumptions, or local notations declared once for all declarations. The module contains only the theorem described below, so there are no definitions or instances in this module.
+The main result is a transfer principle for the column-lex monomial order: a hypothesis that every initial minor has a prescribed leading exponent and leading coefficient \(1\) implies that every bideterminant—a finite product of such initial minors—has the sum of the prescribed exponents as its leading exponent and has leading coefficient \(1\). The central idea is multiplicativity of leading terms in a monomial order when the leading coefficients are regular; here all leading coefficients are the identity \(1\).
 
-The theorem is an implication between two propositions, `Formalism.GradedWeylDivisibility.ColLexInitMinor` and `Formalism.GradedWeylDivisibility.ColumnLexBideterminant`, both from the reference material. The theorem itself has no universe parameters. When its conclusion `ColumnLexBideterminant` is unfolded, the quantified ring `R` is a type in `Type` (the default universe `Type 0`), not a type in an arbitrary universe; it is equipped with `CommRing R` and `Nontrivial R`.
+Fix a nontrivial commutative ring \(R\). Consider the polynomial ring in variables \(x_{i,j}\) indexed by pairs \((i,j)\) with \(1\le i\le r\) and \(1\le j\le n\), equipped with the column-lex monomial order (lexicographic comparison of exponent vectors ordered column by column, and by row within each column). For \(s\le n\) and a strictly increasing map \(I:\{1,\dots,s\}\to\{1,\dots,r\}\), let \(m_R(I)=\det(x_{I(p),q})_{1\le p,q\le s}\) denote the initial minor polynomial determined by \(I\). Let \(\mathbf{e}_{(i,j)}\) be the standard exponent vector with a \(1\) in the \((i,j)\)-variable and \(0\) elsewhere, and define
+\[
+\mathcal{E}(I)=\sum_{p=1}^{s}\mathbf{e}_{(I(p),p)}.
+\]
+The initial-minor hypothesis says that for every nontrivial commutative ring \(R\), all \(r,n,s\) with \(s\le n\), and every strictly increasing \(I\), the column-lex leading exponent of \(m_R(I)\) is \(\mathcal{E}(I)\) and its leading coefficient is \(1\).
 
-## D1. `Formalism.GradedWeylDivisibility.columnLexBideterminant_of_initialMinor`
+We use the standard product rule for leading terms in a monomial order: for a finite family of polynomials over a commutative ring, if every leading coefficient is regular, then the leading exponent of the product is the sum of the individual leading exponents, and the leading coefficient of the product is the product of the individual leading coefficients.
 
-This theorem has one explicit hypothesis `h : Formalism.GradedWeylDivisibility.ColLexInitMinor` and concludes `Formalism.GradedWeylDivisibility.ColumnLexBideterminant`. Thus its exact statement is the implication
+<!-- lean: Formalism.GradedWeylDivisibility.columnLexBideterminant_of_initialMinor -->
+**Theorem 1 (Bideterminants inherit the initial-minor leading term).** Assume the initial-minor hypothesis. Let \(R\) be a nontrivial commutative ring, let \(r,n,K\) be natural numbers, let \(t_1,\dots,t_K\) be natural numbers with \(t_k\le n\) for each \(k\), and let \(J_k:\{1,\dots,t_k\}\to\{1,\dots,r\}\) be strictly increasing for each \(k\). Set
+\[
+B=\prod_{k=1}^{K}m_R(J_k)
+\]
+and
+\[
+\mathcal{E}=\sum_{k=1}^{K}\sum_{p=1}^{t_k}\mathbf{e}_{(J_k(p),p)}.
+\]
+Then, under the column-lex order, \(B\) has leading exponent \(\mathcal{E}\) and leading coefficient \(1\).
 
-$$
-\texttt{ColLexInitMinor} \longrightarrow \texttt{ColumnLexBideterminant}.
-$$
-
-There are no other explicit or implicit parameters.
-
-**Proof.** Assume `ColLexInitMinor`. To prove `ColumnLexBideterminant`, fix a type $R$ in `Type` with commutative ring and nontrivial instances, natural numbers $r,n,K$, a size function $sz : \mathrm{Fin}\,K \to \mathbb{N}$, a proof $hsz$ that $sz(k) \le n$ for every $k$, a family of row maps $I_k : \mathrm{Fin}(sz(k)) \to \mathrm{Fin}\,r$, and a proof that every $I_k$ is strictly monotone.
-
-For each $k$, apply the hypothesis `h` to the initial minor determined by $I_k$ and $hsz(k)$. The second conjunct of `h` gives that the `colLex r n` leading coefficient of this initial minor is $1$. Therefore each such leading coefficient is regular, using `isRegular_one` after rewriting it to $1$. This produces the regularity hypothesis needed for products.
-
-The proof then establishes the two conjuncts of `ColumnLexBideterminant`.
-
-1. For the degree statement, expand `bideterminant` as the product over $k$ of the initial minors, and expand `bidetExp` as the corresponding sum of the individual exponents. Since all leading coefficients of the factors are regular, apply `MonomialOrder.degree_prod_of_regular` to rewrite the degree of the product as the sum of the degrees of the factors. The first conjunct of `h` identifies each factor’s degree with the corresponding summand in `bidetExp`. A finite sum congruence over all $k$ then proves the required equality.
-
-2. For the leading-coefficient statement, use the same regularity result together with `MonomialOrder.leadingCoeff_prod_of_regular` to rewrite the leading coefficient of the product as the product of the leading coefficients of the factors. Each factor has leading coefficient $1$, so the finite product is $1$ by `Finset.prod_eq_one`.
-
-Combining these two equalities proves `ColumnLexBideterminant`.
+**Proof.** For each \(k\), apply the initial-minor hypothesis to the strictly increasing map \(J_k\) and the inequality \(t_k\le n\). This gives the leading exponent
+\[
+\mathcal{E}_k=\sum_{p=1}^{t_k}\mathbf{e}_{(J_k(p),p)}
+\]
+for \(m_R(J_k)\), and it gives leading coefficient \(1\). Hence every factor has leading coefficient \(1\), which is regular because multiplication by \(1\) is the identity map. The product rule for leading terms now applies to the finite product \(B\). It shows that the leading exponent of \(B\) is \(\sum_{k=1}^{K}\mathcal{E}_k\), which is exactly \(\mathcal{E}\), and that the leading coefficient of \(B\) is \(\prod_{k=1}^{K}1=1\). The case \(K=0\) is the empty product, with leading exponent \(0\) and leading coefficient \(1\), and is included in the same product rule. Since the data \(R,r,n,K,t_k,J_k\) were arbitrary, the initial-minor hypothesis implies the bideterminant conclusion.

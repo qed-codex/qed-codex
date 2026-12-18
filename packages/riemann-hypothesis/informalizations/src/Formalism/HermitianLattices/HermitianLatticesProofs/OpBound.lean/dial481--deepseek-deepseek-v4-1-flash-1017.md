@@ -1,180 +1,119 @@
 ---
 module: "src/Formalism/HermitianLattices/HermitianLatticesProofs/OpBound.lean"
-declarations: ["Formalism.HermitianLatticesTheory.opBound_normSq", "Formalism.HermitianLatticesTheory.opBound"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "f08d7aa3441747656d2b161a0adf9d6018d1efbdf0b02aaea38cee342322691f", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 7, "undecided": 5, "verified": 2, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module lies in the namespace `Formalism.HermitianLatticesTheory`. It is a noncomputable section and opens the namespaces `NumberField` and `Matrix`. It introduces no new definitions; it contains seven theorems.
+The main result is the **global operator bound**: for a linear endomorphism $g$ of a finite-dimensional $K$-vector space $V$, if at every infinite place $v$ of the number field $K$ a certain pointwise matrix inequality holds with constant $\delta$, then the realization of $g y-y$ is bounded by $\delta$ times the realization of $y$, uniformly in $y$. The central idea is to decompose the squared Euclidean norm of the realization into contributions from the infinite places, apply the pointwise bound at each place, and sum the resulting squared inequalities.
 
-The source has an ambient section with universe-polymorphic types `K`, `V`, and `ι`. The ambient assumptions are: `K` is a field, a number field, and a star ring; `V` is an additive commutative group and a `K`-module; `ι` is finite and has decidable equality. A given theorem includes only those ambient assumptions that occur in its final statement; each section below lists the assumptions that actually occur there. The theorems D1–D6 are universe-polymorphic in their type parameters. The theorem D7 is outside that ambient section and has no parameters; the proposition it proves quantifies its types in `Type 0`, not in arbitrary universes.
+## Setting and notation
 
-Notation used below includes: `InfinitePlace K` for the infinite places of `K`; `Matrix ι ι ℂ` for complex square matrices; `cnorm` for the complex-vector norm from the reference material; `fcoord`, `vecAt`, `matAt`, and `realize` for the reference definitions; matrix inverse; matrix–vector multiplication; the identity matrix; complex norm; Euclidean norm; and finite sums.
+Let $K$ be a number field with a star-ring structure, let $V$ be a $K$-vector space, and let $S$ be a finite index set. Let $b=(b_i)_{i\in S}$ be a $K$-basis of $V$. Let $v$ run over the infinite places of $K$; each $v$ gives an embedding $K\to\mathbb C$.
 
----
-
-## D1. `Formalism.HermitianLatticesTheory.opBound_cnorm_nonneg` (theorem)
-
-Let `ι` be a type in an arbitrary universe with a finite-type assumption, and let `u` be a function from `ι` to `ℂ`. Then
-
+For $u\in\mathbb C^S$, define the coordinate norm
 $$
-0 \le \operatorname{cnorm}(u).
+N(u)=\left(\sum_{i\in S}|u_i|^2\right)^{1/2}.
 $$
+For $x\in V$, let $\operatorname{vec}_v(x)\in\mathbb C^S$ be the coordinate vector of $x$ in the basis $b$, embedded componentwise by $v$. Thus, if $x=\sum_{i\in S}\lambda_i b_i$, then the $i$-th coordinate of $\operatorname{vec}_v(x)$ is $v(\lambda_i)$.
 
-The proof is immediate from the definition of `cnorm` as a real square root and the theorem `Real.sqrt_nonneg`, which says every real square root is nonnegative.
+For a $K$-linear map $g:V\to V$, let $A_v(g)\in M_S(\mathbb C)$ be the matrix of $g$ in the basis $b$, with every entry embedded by $v$. Let $\mathrm{Id}$ denote the identity matrix in $M_S(\mathbb C)$.
 
----
-
-## D2. `Formalism.HermitianLatticesTheory.opBound_cnorm_sq` (theorem)
-
-Let `ι` be a type in an arbitrary universe with a finite-type assumption, and let `u` be a function from `ι` to `ℂ`. Then
-
+For a family of complex matrices $X_v\in M_S(\mathbb C)$ indexed by the infinite places, define
 $$
-\operatorname{cnorm}(u)^2
-=
-\sum_{i\in\iota} \|u_i\|^2.
+F_v(x)=X_v^{-1}\operatorname{vec}_v(x),
+$$
+where $X_v^{-1}$ denotes the matrix inverse in the totalized sense; no invertibility hypothesis is imposed.
+
+Let $\mathcal R(z)$ be the realization of $z\in V$ in the real Euclidean space with coordinates indexed by the infinite places, the set $S$, and a two-element set corresponding to the two real coordinates of a complex number. Thus $\mathcal R(z)$ is obtained by identifying each complex number $F_v(z)_i$ with its pair of real coordinates. Write $\lVert\mathcal R(z)\rVert$ for the Euclidean norm of this realization.
+
+For fixed $b$ and family $X_v$, and for a $K$-linear map $g:V\to V$ and real $\delta$, let $P_v(g,\delta)$ denote the pointwise condition
+$$
+N\!\left(X_v^{-1}\bigl((A_v(g)-\mathrm{Id})w\bigr)\right)\le \delta\, N\!\left(X_v^{-1}w\right)
+\qquad\text{for all }w\in\mathbb C^S.
 $$
 
-The proof uses `Real.sq_sqrt`. The radicand is the finite sum of the nonnegative terms $\|u_i\|^2$; nonnegativity is obtained from `Finset.sum_nonneg` and positivity of squared norms.
+<!-- lean: Formalism.HermitianLatticesTheory.opBound_cnorm_nonneg -->
+**Lemma 1 (Nonnegativity of the coordinate norm).** For every finite index set $S$ and every $u\in\mathbb C^S$, one has $N(u)\ge 0$.
 
----
+Indeed, $N(u)$ is the square root of the finite sum $\sum_{i\in S}|u_i|^2$, which is nonnegative.
 
-## D3. `Formalism.HermitianLatticesTheory.opBound_normSq` (theorem)
-
-Let `K`, `V`, and `ι` be universe-polymorphic types. Assume `K` is a field, a number field, and a star ring; `V` is an additive commutative group and a `K`-module; and `ι` is finite and has decidable equality. Let `b` be a `K`-basis of `V` indexed by `ι`, let `X` assign to each infinite place of `K` a complex `ι`-by-`ι` matrix, and let `z` be an element of `V`. Then
-
+<!-- lean: Formalism.HermitianLatticesTheory.opBound_cnorm_sq -->
+**Lemma 2 (Square of the coordinate norm).** For every finite index set $S$ and every $u\in\mathbb C^S$,
 $$
-\|\operatorname{realize}(b,X,z)\|^2
-=
-\sum_{v\in \operatorname{InfinitePlace} K}
-\operatorname{cnorm}\bigl(\operatorname{fcoord}(b,X,v,z)\bigr)^2.
+N(u)^2=\sum_{i\in S}|u_i|^2.
 $$
 
-The norm on the left is the Euclidean norm on the real Euclidean space indexed by
-$\operatorname{InfinitePlace} K \times \iota \times \mathrm{Fin}(2)$.
+The finite sum $\sum_{i\in S}|u_i|^2$ is nonnegative, so squaring its nonnegative square root returns the sum itself.
 
-The proof expands the squared Euclidean norm as a sum of squared coordinates over the product index. The sum is split first over infinite places and then over `ι`. For each infinite place `v` and index `i`, the two coordinates indexed by `Fin 2` are the real and imaginary parts of the `i`-th component of `fcoord(b,X,v,z)`, so their squared norms sum to the squared complex norm of that component. Summing over `i` and applying D2 gives the squared `cnorm` at each `v`; summing over `v` gives the stated equality. The proof uses D2, `EuclideanSpace.norm_sq_eq`, `Fintype.sum_prod_type`, `Fin.sum_univ_two`, and the relation between complex norm squares and real/imaginary parts.
-
----
-
-## D4. `Formalism.HermitianLatticesTheory.opBound_vecAt_sub` (theorem)
-
-Let `K` be a field; let `V` be an additive commutative group and a `K`-module; let `ι` be any type in an arbitrary universe. Let `b` be a `K`-basis of `V` indexed by `ι`, let `v` be an infinite place of `K`, and let `x` and `y` be elements of `V`. Then
-
+<!-- lean: Formalism.HermitianLatticesTheory.opBound_normSq -->
+**Lemma 3 (Squared norm of the realization).** Let $K$ be a number field with a star-ring structure, let $V$ be a $K$-vector space, let $S$ be a finite index set, let $b$ be a $K$-basis of $V$, let $X_v$ be complex matrices indexed by the infinite places, and let $z\in V$. Then
 $$
-\operatorname{vecAt}(b,v,x-y)
-=
-\operatorname{vecAt}(b,v,x)-\operatorname{vecAt}(b,v,y).
+\lVert\mathcal R(z)\rVert^2=\sum_v N(F_v(z))^2.
 $$
 
-Both sides are functions from `ι` to `ℂ`; subtraction on the right is pointwise.
+The realization $\mathcal R(z)$ has, for each pair $(v,i)$, two real coordinates whose squares sum to $|F_v(z)_i|^2$. Summing over $i\in S$ and using Lemma 2 gives the contribution $N(F_v(z))^2$ from the place $v$. Summing these contributions over the finite set of infinite places gives the stated formula.
 
-The proof applies function extensionality. For each index `i`, it uses additivity of the basis representation and the fact that the embedding associated to `v` respects subtraction.
-
----
-
-## D5. `Formalism.HermitianLatticesTheory.opBound_vecAt_map` (theorem)
-
-Let `K` be a field; let `V` be an additive commutative group and a `K`-module; let `ι` be finite and have decidable equality. Let `b` be a `K`-basis of `V` indexed by `ι`, let `v` be an infinite place of `K`, let `g` be a `K`-linear endomorphism of `V`, and let `y` be an element of `V`. Then
-
+<!-- lean: Formalism.HermitianLatticesTheory.opBound_vecAt_sub -->
+**Lemma 4 (Subtraction of coordinate vectors).** In the above setting, for every infinite place $v$ and every $x,y\in V$,
 $$
-\operatorname{vecAt}(b,v,g y)
-=
-\operatorname{matAt}(b,v,g)\cdot \operatorname{vecAt}(b,v,y),
+\operatorname{vec}_v(x-y)=\operatorname{vec}_v(x)-\operatorname{vec}_v(y).
 $$
 
-where the dot denotes matrix–vector multiplication.
+The coordinate functionals of a basis are linear, and the embedding $v:K\to\mathbb C$ is additive; applying them componentwise gives the identity.
 
-The proof applies function extensionality. For each index `i`, it uses the matrix representation of `g` in the basis `b` and the fact that applying the embedding associated to `v` to the resulting finite sum commutes with sums and products. The proof uses `LinearMap.toMatrix_mulVec_repr` and `RingHom.map_mulVec`.
-
----
-
-## D6. `Formalism.HermitianLatticesTheory.opBound_fcoord` (theorem)
-
-Let `K` be a field; let `V` be an additive commutative group and a `K`-module; let `ι` be finite and have decidable equality. Let `b` be a `K`-basis of `V` indexed by `ι`, let `X` assign to each infinite place of `K` a complex `ι`-by-`ι` matrix, let `v` be an infinite place of `K`, let `g` be a `K`-linear endomorphism of `V`, and let `y` be an element of `V`. Then
-
+<!-- lean: Formalism.HermitianLatticesTheory.opBound_vecAt_map -->
+**Lemma 5 (Action of a linear map on coordinate vectors).** In the above setting, for every infinite place $v$, every $K$-linear map $g:V\to V$, and every $y\in V$,
 $$
-\operatorname{fcoord}(b,X,v,g y-y)
-=
-(X_v)^{-1}\cdot \bigl((\operatorname{matAt}(b,v,g)-I)\cdot \operatorname{vecAt}(b,v,y)\bigr),
+\operatorname{vec}_v(g y)=A_v(g)\operatorname{vec}_v(y).
 $$
 
-where $X_v$ denotes $X(v)$, $I$ is the identity matrix, and the dots denote matrix–vector multiplication.
+Let $(a_{ij})$ be the matrix of $g$ in the basis $b$. The $i$-th coordinate of $g y$ is $\sum_{j\in S}a_{ij}\lambda_j$, where $y=\sum_{j\in S}\lambda_j b_j$. Applying the ring homomorphism $v$ gives $\sum_{j\in S}v(a_{ij})v(\lambda_j)$, which is precisely the $i$-th entry of $A_v(g)\operatorname{vec}_v(y)$.
 
-The proof starts from the definition of `fcoord`, applies D4 to rewrite the `vecAt` of $g y-y$, and then applies D5 to rewrite the `vecAt` of $g y$. Matrix–vector multiplication distributes over subtraction, and multiplication by the identity matrix is the identity. This yields the stated formula. The proof uses D4, D5, `Matrix.sub_mulVec`, and `Matrix.one_mulVec`.
-
----
-
-## D7. `Formalism.HermitianLatticesTheory.opBound` (theorem)
-
-The theorem asserts the proposition `OpBound`. This proposition quantifies types `K`, `V`, and `ι` in `Type 0`. The assumptions are: `K` is a field, a number field, and a star ring; `V` is an additive commutative group and a `K`-module; and `ι` is finite and has decidable equality. For every `K`-basis `b` of `V` indexed by `ι`, every assignment `X` of a complex `ι`-by-`ι` matrix to each infinite place of `K`, every `K`-linear endomorphism `g` of `V`, and every real number `δ`, if
-
-1. $0\le \delta$, and
-2. for every infinite place `v` of `K`, the condition `OpBoundAt b X v g δ` holds,
-
-then for every `y` in `V`,
-
+<!-- lean: Formalism.HermitianLatticesTheory.opBound_fcoord -->
+**Lemma 6 (Fractional coordinates after applying $g$ and subtracting).** In the above setting, for every infinite place $v$, every family of complex matrices $X_v$, every $K$-linear map $g:V\to V$, and every $y\in V$,
 $$
-\|\operatorname{realize}(b,X,g y-y)\|
-\le
-\delta\,\|\operatorname{realize}(b,X,y)\|.
+F_v(g y-y)=X_v^{-1}\bigl((A_v(g)-\mathrm{Id})\operatorname{vec}_v(y)\bigr).
 $$
 
-The norm is the Euclidean norm on the real Euclidean space indexed by
-$\operatorname{InfinitePlace} K \times \iota \times \mathrm{Fin}(2)$.
-
-The condition `OpBoundAt b X v g δ` means: for every function $u$ from `ι` to `ℂ`,
-
+By Lemma 4 and Lemma 5,
 $$
-\operatorname{cnorm}\Bigl((X_v)^{-1}\cdot\bigl((\operatorname{matAt}(b,v,g)-I)\cdot u\bigr)\Bigr)
-\le
-\delta\,
-\operatorname{cnorm}\Bigl((X_v)^{-1}\cdot u\Bigr),
+\operatorname{vec}_v(g y-y)
+=A_v(g)\operatorname{vec}_v(y)-\operatorname{vec}_v(y)
+=(A_v(g)-\mathrm{Id})\operatorname{vec}_v(y).
 $$
+Multiplying by $X_v^{-1}$ and using the definition of $F_v$ gives the formula.
 
-where $X_v$ is $X(v)$, $I$ is the identity matrix, and multiplication is matrix–vector multiplication.
-
-The proof introduces all variables and hypotheses. Let $h_\delta$ be the hypothesis $0\le \delta$, and let $h_O$ be the hypothesis that `OpBoundAt b X v g δ` holds for every infinite place `v`. Fix `y` in `V`. For each infinite place `v`, apply $h_O(v)$ to the vector `vecAt(b,v,y)`. Using D6, the left-hand side of the resulting inequality becomes `cnorm(fcoord(b,X,v,g y-y))`, and the right-hand side becomes $\delta$ times `cnorm(fcoord(b,X,v,y))`. Thus
-
+<!-- lean: Formalism.HermitianLatticesTheory.opBound -->
+**Theorem 1 (Global operator bound).** Let $K$ be a number field with a star-ring structure, let $V$ be a $K$-vector space, let $S$ be a finite index set, and let $b$ be a $K$-basis of $V$. Let $X_v$ be complex matrices indexed by the infinite places, let $g:V\to V$ be $K$-linear, and let $\delta\ge 0$. If the pointwise condition $P_v(g,\delta)$ holds for every infinite place $v$, then for every $y\in V$,
 $$
-\operatorname{cnorm}\bigl(\operatorname{fcoord}(b,X,v,g y-y)\bigr)
-\le
-\delta\,
-\operatorname{cnorm}\bigl(\operatorname{fcoord}(b,X,v,y)\bigr)
+\lVert\mathcal R(g y-y)\rVert\le \delta\,\lVert\mathcal R(y)\rVert.
 $$
 
-for every `v`.
-
-Next, square this inequality. Since `cnorm` is nonnegative by D1, squaring preserves the inequality, giving
-
+Fix $y\in V$. For each infinite place $v$, Lemma 6 and the pointwise condition $P_v(g,\delta)$ applied to $w=\operatorname{vec}_v(y)$ give
 $$
-\operatorname{cnorm}\bigl(\operatorname{fcoord}(b,X,v,g y-y)\bigr)^2
-\le
-\delta^2\,
-\operatorname{cnorm}\bigl(\operatorname{fcoord}(b,X,v,y)\bigr)^2.
+N(F_v(g y-y))\le \delta\, N(F_v(y)).
 $$
-
-Summing over all infinite places and applying D3 to both sides gives
-
+Both sides are nonnegative: the left by Lemma 1, and the right because $\delta\ge 0$ and $N(F_v(y))\ge 0$ by Lemma 1. Hence, after squaring,
 $$
-\|\operatorname{realize}(b,X,g y-y)\|^2
-\le
-\bigl(\delta\,\|\operatorname{realize}(b,X,y)\|\bigr)^2.
+N(F_v(g y-y))^2\le \delta^2 N(F_v(y))^2.
 $$
-
-Both sides are nonnegative: the left is a norm square, and the right is nonnegative because $\delta\ge 0$ and the norm is nonnegative. The monotonicity of squaring on nonnegative reals then yields the desired unsquared inequality
-
+Summing over the finite set of infinite places and applying Lemma 3 to $g y-y$ and to $y$ yields
 $$
-\|\operatorname{realize}(b,X,g y-y)\|
-\le
-\delta\,\|\operatorname{realize}(b,X,y)\|.
+\lVert\mathcal R(g y-y)\rVert^2
+=\sum_v N(F_v(g y-y))^2
+\le \delta^2\sum_v N(F_v(y))^2
+=\delta^2\lVert\mathcal R(y)\rVert^2
+=\bigl(\delta\lVert\mathcal R(y)\rVert\bigr)^2.
 $$
-
-The proof uses D6 to rewrite `fcoord` of $g y-y$, the `OpBoundAt` hypothesis at each infinite place, D3 to identify squared Euclidean norms with sums of squared `cnorm`s, D1 for nonnegativity, and monotonicity of squaring on nonnegative reals to remove the squares. D2 is used inside D3, and D4 and D5 are used inside D6.
+The quantities $\lVert\mathcal R(g y-y)\rVert$ and $\delta\lVert\mathcal R(y)\rVert$ are nonnegative, the latter because $\delta\ge 0$. Taking nonnegative square roots gives
+$$
+\lVert\mathcal R(g y-y)\rVert\le \delta\,\lVert\mathcal R(y)\rVert.
+$$
+Since $y\in V$ was arbitrary, the global operator bound follows.

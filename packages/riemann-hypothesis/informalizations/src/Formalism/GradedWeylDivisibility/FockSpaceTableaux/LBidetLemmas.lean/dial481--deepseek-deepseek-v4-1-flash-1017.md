@@ -1,198 +1,91 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/FockSpaceTableaux/LBidetLemmas.lean"
-declarations: ["Formalism.GradedWeylDivisibility.mem_dualWeyl_iff", "Formalism.GradedWeylDivisibility.dualWeyl_mul", "Formalism.GradedWeylDivisibility.one_mem_dualWeyl", "Formalism.GradedWeylDivisibility.dualWeyl_pow", "Formalism.GradedWeylDivisibility.dualWeyl_of_eq"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "3cce238e5a5a90c90da77a21b8d54dac4ff76a273518dc7cc50292a4661b8cc7", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 6, "undecided": 0, "verified": 5, "wrong": 1}
 ---
 
-# Setting
-
-The module is a noncomputable section in the namespace `Formalism.GradedWeylDivisibility`, with `MvPolynomial` opened. All listed declarations are theorems in that namespace.
-
-Throughout, $R$ is an arbitrary type in any universe (`Type*`) equipped with a commutative-ring structure, and $r,n$ are natural numbers. Polynomials are taken in the multivariate polynomial ring over $R$ with variables indexed by $\mathrm{Fin}\,r \times \mathrm{Fin}\,n$. Weight vectors are functions $\mathrm{Fin}\,n \to \mathbb N$; addition, natural scalar multiplication, finite sums, and $0$ for such weight vectors are pointwise. The symbol `some` denotes the usual inclusion
-
-$$
-\mathrm{Fin}\,r \times \mathrm{Fin}\,n \to \mathrm{Option}(\mathrm{Fin}\,r \times \mathrm{Fin}\,n).
-$$
-
-The reference declarations `colW`, `colAddGen`, and `dualWeyl` are used as defined in the reference material; their definitions are not restated here.
-
-## D1. `Formalism.GradedWeylDivisibility.mem_dualWeyl_iff`
-
-Let $R$ be a commutative ring, let $r,n$ be natural numbers, let $\nu : \mathrm{Fin}\,n \to \mathbb N$, and let
-
-$$
-f \in \mathrm{MvPolynomial}(\mathrm{Fin}\,r \times \mathrm{Fin}\,n,R).
-$$
-
-All parameters $R,r,n,\nu,f$ are implicit. Then
-
-$$
-f \in \mathrm{dualWeyl}(R,r,n,\nu)
-$$
-
-if and only if the following two conditions both hold:
-
-1. $f$ is weighted homogeneous for the weight function `colW r n` with weight $\nu$, i.e.
-   
-
-$$
-\mathrm{IsWeightedHomogeneous}(\mathrm{colW}\,r\,n,f,\nu).
-$$
-
-2. For every $l,j : \mathrm{Fin}\,n$ with $l<j$,
-   
-
-$$
-\mathrm{colAddGen}(R,l,j)(f) = \mathrm{rename}(\mathrm{some})(f),
-$$
-
-   where both sides lie in the polynomial ring with variables indexed by $\mathrm{Option}(\mathrm{Fin}\,r \times \mathrm{Fin}\,n)$.
-
-The proof unfolds the definition of `dualWeyl` and simplifies membership in the intersection defining it. It uses the characterization of membership in `weightedHomogeneousSubmodule`, membership in an indexed infimum, membership in a linear-map kernel, and the fact that a subtraction is zero exactly when the two maps agree. This converts the defining intersection/kernel conditions into exactly the displayed pair of conditions.
-
-## D2. `Formalism.GradedWeylDivisibility.dualWeyl_mul`
-
-Let $R$ be a commutative ring, let $r,n$ be natural numbers, let $\nu,\mu : \mathrm{Fin}\,n \to \mathbb N$, and let
-
-$$
-f,g \in \mathrm{MvPolynomial}(\mathrm{Fin}\,r \times \mathrm{Fin}\,n,R).
-$$
-
-Assume
-
-$$
-f \in \mathrm{dualWeyl}(R,r,n,\nu)
-$$
-
-and
-
-$$
-g \in \mathrm{dualWeyl}(R,r,n,\mu).
-$$
-
-Then
-
-$$
-fg \in \mathrm{dualWeyl}(R,r,n,\nu+\mu),
-$$
-
-where $\nu+\mu$ is pointwise addition of weight vectors.
-
-The parameters $R,r,n,\nu,\mu,f,g$ are implicit; the hypotheses $hf$ and $hg$ are explicit. The proof applies D1 to both hypotheses. The weighted-homogeneity part is closed under multiplication, with weights adding. For the second condition, fix $l<j$. Both `colAddGen R l j` and `rename some` are algebra homomorphisms and hence multiplicative. Using the two equalities supplied by D1 for $f$ and $g$, one obtains
-
-$$
-\mathrm{colAddGen}(R,l,j)(fg)
-= \mathrm{colAddGen}(R,l,j)(f)\mathrm{colAddGen}(R,l,j)(g)
-= \mathrm{rename}(\mathrm{some})(f)\mathrm{rename}(\mathrm{some})(g)
-= \mathrm{rename}(\mathrm{some})(fg).
-$$
-
-## D3. `Formalism.GradedWeylDivisibility.one_mem_dualWeyl`
-
-Let $R$ be a commutative ring and let $r,n$ be natural numbers. All parameters are implicit. Then the constant polynomial $1$ in
-
-$$
-\mathrm{MvPolynomial}(\mathrm{Fin}\,r \times \mathrm{Fin}\,n,R)
-$$
-
-belongs to
-
-$$
-\mathrm{dualWeyl}(R,r,n,0),
-$$
-
-where $0$ is the zero weight vector $\mathrm{Fin}\,n \to \mathbb N$.
-
-The proof applies D1. The polynomial $1$ is weighted homogeneous of weight $0$, using `isWeightedHomogeneous_one`. For every $l<j$, both `colAddGen R l j` and `rename some` send $1$ to $1$, so the required equality holds.
-
-## D4. `Formalism.GradedWeylDivisibility.dualWeyl_pow`
-
-Let $R$ be a commutative ring, let $r,n$ be natural numbers, let $\nu : \mathrm{Fin}\,n \to \mathbb N$, and let
-
-$$
-f \in \mathrm{MvPolynomial}(\mathrm{Fin}\,r \times \mathrm{Fin}\,n,R).
-$$
-
-Assume
-
-$$
-f \in \mathrm{dualWeyl}(R,r,n,\nu),
-$$
-
-and let $k$ be a natural number. Then
-
-$$
-f^k \in \mathrm{dualWeyl}(R,r,n,k\cdot \nu),
-$$
-
-where $k\cdot \nu$ is pointwise natural scalar multiplication of the weight vector $\nu$. The hypothesis $hf$ and the natural number $k$ are explicit; the other parameters are implicit.
-
-The proof is by induction on $k$. For $k=0$, $f^0=1$ and $0\cdot \nu=0$, so D3 applies. For the successor step, write $f^{k+1}=f^k f$ and rewrite $(k+1)\cdot \nu$ as $k\cdot \nu+\nu$. The induction hypothesis gives $f^k\in \mathrm{dualWeyl}(R,r,n,k\cdot\nu)$, and the original hypothesis gives $f\in \mathrm{dualWeyl}(R,r,n,\nu)$; D2 then gives the product statement.
-
-## D5. `Formalism.GradedWeylDivisibility.dualWeyl_prod`
-
-Let $R$ be a commutative ring, let $r,n$ be natural numbers, and let $\iota$ be an arbitrary type in any universe. Let $s$ be a finite set of elements of $\iota$, let
-
-$$
-\nu : \iota \to (\mathrm{Fin}\,n \to \mathbb N)
-$$
-
-assign a weight vector to each index, and let
-
-$$
-f : \iota \to \mathrm{MvPolynomial}(\mathrm{Fin}\,r \times \mathrm{Fin}\,n,R).
-$$
-
-Assume that for every $i \in s$,
-
-$$
-f_i \in \mathrm{dualWeyl}(R,r,n,\nu_i).
-$$
-
-Then
-
-$$
-\prod_{i\in s} f_i
-\in
-\mathrm{dualWeyl}\left(R,r,n,\sum_{i\in s}\nu_i\right),
-$$
-
-where the sum of weight vectors is taken pointwise over the finite set $s$. Here $s,\nu,f$, and the hypothesis are explicit; $R,r,n,\iota$ are implicit.
-
-The proof uses classical logic and proceeds by induction on the finite set $s$. For the empty set, the product is $1$ and the sum is the zero weight vector, so D3 applies. For the insertion step, suppose $a\notin s$. The product over $a\cup s$ is $f_a\cdot \prod_{i\in s} f_i$, and the sum of weights is $\nu_a+\sum_{i\in s}\nu_i$. The hypothesis at $a$ gives $f_a\in \mathrm{dualWeyl}(R,r,n,\nu_a)$, while the induction hypothesis, applied to the remaining elements using the original hypothesis, gives the product over $s$ in the summed weight. D2 combines these two memberships.
-
-## D6. `Formalism.GradedWeylDivisibility.dualWeyl_of_eq`
-
-Let $R$ be a commutative ring, let $r,n$ be natural numbers, let $\nu,\mu : \mathrm{Fin}\,n \to \mathbb N$, and let
-
-$$
-f \in \mathrm{MvPolynomial}(\mathrm{Fin}\,r \times \mathrm{Fin}\,n,R).
-$$
-
-Assume
-
-$$
-f \in \mathrm{dualWeyl}(R,r,n,\nu)
-$$
-
-and
-
-$$
-\nu=\mu.
-$$
-
-Then
-
-$$
-f \in \mathrm{dualWeyl}(R,r,n,\mu).
-$$
-
-The membership hypothesis $hf$ and the equality hypothesis $h$ are explicit; the remaining parameters are implicit.
-
-The proof is immediate substitution: the equality $\nu=\mu$ is used to rewrite the weight in the given membership statement, transporting the hypothesis from weight $\nu$ to weight $\mu$. No earlier result from this module is used.
+# Mathematical Exposition
+
+Fix a commutative ring \(R\) and natural numbers \(r,n\). Consider the polynomial ring \(R[X]\) in variables \(X_{a,i}\), where \(a\) ranges over the \(r\) row indices and \(i\) over the \(n\) column indices. Each variable \(X_{a,i}\) is assigned the weight \(e_i\), the \(i\)-th standard basis vector of \(\mathbb{N}^n\). Thus a monomial is weighted homogeneous of degree \(\nu=(\nu_0,\dots,\nu_{n-1})\in\mathbb{N}^n\) precisely when, for every column \(i\), the sum of the exponents of the variables in that column equals \(\nu_i\).
+
+For each pair of columns \(l<j\), introduce an auxiliary variable \(T\) and fresh variables \(Y_{a,i}\). Let
+\[
+\Phi_{l,j}\colon R[X]\to R[Y,T]
+\]
+be the \(R\)-algebra homomorphism sending \(X_{a,i}\longmapsto Y_{a,i}\) when \(i\neq j\), and sending
+\[
+X_{a,j}\longmapsto Y_{a,j}+T\,Y_{a,l}.
+\]
+Let
+\[
+\iota\colon R[X]\to R[Y,T]
+\]
+be the embedding sending \(X_{a,i}\) to \(Y_{a,i}\). For \(\nu\in\mathbb{N}^n\), let \(D(\nu)\) be the \(R\)-submodule of \(R[X]\) consisting of all polynomials \(f\) such that:
+
+1. \(f\) is weighted homogeneous of degree \(\nu\);
+2. for every \(l<j\), one has \(\Phi_{l,j}(f)=\iota(f)\).
+
+This is the graded piece called the dual Weyl subspace. The main results establish its basic multiplicative structure: products add degrees, the unit sits in degree \(0\), powers scale degrees, finite products add the corresponding exponents, and membership transports along equality of exponent vectors. The central idea is that the invariance conditions defining \(D(\nu)\) are preserved by algebra homomorphisms, while weighted homogeneity behaves additively under multiplication.
+
+<!-- lean: Formalism.GradedWeylDivisibility.mem_dualWeyl_iff -->
+**Lemma 1 (Characterization of the graded pieces).** For \(f\in R[X]\) and \(\nu\in\mathbb{N}^n\), \(f\in D(\nu)\) if and only if \(f\) is weighted homogeneous of degree \(\nu\) and, for every pair of columns \(l<j\), one has \(\Phi_{l,j}(f)=\iota(f)\).
+
+This is exactly the defining characterization: \(D(\nu)\) is the intersection of the weighted homogeneous component of degree \(\nu\) with the kernels of all the difference maps \(\Phi_{l,j}-\iota\). The condition \(l<j\) is part of the definition and is required for every such pair.
+
+<!-- lean: Formalism.GradedWeylDivisibility.dualWeyl_mul -->
+**Theorem 2 (Products add degrees).** Let \(\nu,\mu\in\mathbb{N}^n\). If \(f\in D(\nu)\) and \(g\in D(\mu)\), then
+\[
+fg\in D(\nu+\mu).
+\]
+
+Indeed, the product of weighted homogeneous polynomials of degrees \(\nu\) and \(\mu\) is weighted homogeneous of degree \(\nu+\mu\). For each \(l<j\), the maps \(\Phi_{l,j}\) and \(\iota\) are \(R\)-algebra homomorphisms, so using the membership hypotheses for \(f\) and \(g\),
+\[
+\Phi_{l,j}(fg)=\Phi_{l,j}(f)\Phi_{l,j}(g)=\iota(f)\iota(g)=\iota(fg).
+\]
+The commutativity of \(R\) is part of the ambient hypothesis and ensures that the polynomial constructions are commutative \(R\)-algebras and that these maps are algebra homomorphisms.
+
+<!-- lean: Formalism.GradedWeylDivisibility.one_mem_dualWeyl -->
+**Lemma 3 (The unit lies in degree zero).** The constant polynomial \(1\) belongs to \(D(0)\).
+
+The constant polynomial \(1\) is weighted homogeneous of degree \(0\). Since \(\Phi_{l,j}\) and \(\iota\) are unital algebra homomorphisms, both send \(1\) to \(1\), so \(\Phi_{l,j}(1)=\iota(1)\) for every \(l<j\).
+
+<!-- lean: Formalism.GradedWeylDivisibility.dualWeyl_pow -->
+**Theorem 4 (Powers scale degrees).** If \(f\in D(\nu)\), then for every \(k\in\mathbb{N}\),
+\[
+f^k\in D(k\nu),
+\]
+where \(k\nu\) denotes componentwise scalar multiplication of the exponent vector.
+
+Proceed by induction on \(k\). For \(k=0\), the claim is \(1\in D(0)\), which is Lemma 3. For the successor step, suppose \(f^k\in D(k\nu)\). Since \(f^{k+1}=f^k f\), Theorem 2 applied to \(f^k\in D(k\nu)\) and \(f\in D(\nu)\) gives
+\[
+f^{k+1}\in D(k\nu+\nu)=D((k+1)\nu).
+\]
+The membership hypothesis \(f\in D(\nu)\) is used exactly in this multiplication step.
+
+<!-- lean: Formalism.GradedWeylDivisibility.dualWeyl_prod -->
+**Theorem 5 (Finite products add exponents).** Let \(s\) be a finite set of indices, let \(w_p\in\mathbb{N}^n\) for each \(p\in s\), and let \(f_p\in R[X]\) for each \(p\in s\). If \(f_p\in D(w_p)\) for every \(p\in s\), then
+\[
+\prod_{p\in s} f_p \in D\!\left(\sum_{p\in s} w_p\right).
+\]
+
+Use induction on the finite set \(s\). For the empty set, the product is \(1\) and the sum is the zero exponent vector, so the claim is Lemma 3. For the insertion step, let \(p_0\notin s\). Then
+\[
+\prod_{p\in s\cup\{p_0\}} f_p
+=
+f_{p_0}\prod_{p\in s} f_p,
+\qquad
+\sum_{p\in s\cup\{p_0\}} w_p
+=
+w_{p_0}+\sum_{p\in s} w_p.
+\]
+The hypothesis gives \(f_{p_0}\in D(w_{p_0})\), and the induction hypothesis gives \(\prod_{p\in s}f_p\in D(\sum_{p\in s}w_p)\). Theorem 2 then yields the desired membership in \(D(w_{p_0}+\sum_{p\in s}w_p)\).
+
+<!-- lean: Formalism.GradedWeylDivisibility.dualWeyl_of_eq -->
+**Lemma 6 (Transport along equality of exponents).** Let \(\nu,\mu\in\mathbb{N}^n\). If \(f\in D(\nu)\) and \(\nu=\mu\), then \(f\in D(\mu)\).
+
+This is immediate by substituting the equality \(\nu=\mu\): the two graded pieces coincide, so membership in \(D(\nu)\) is membership in \(D(\mu)\).

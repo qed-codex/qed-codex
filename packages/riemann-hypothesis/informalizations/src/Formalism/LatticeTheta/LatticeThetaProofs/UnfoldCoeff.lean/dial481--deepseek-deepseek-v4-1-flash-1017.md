@@ -1,149 +1,77 @@
 ---
 module: "src/Formalism/LatticeTheta/LatticeThetaProofs/UnfoldCoeff.lean"
-declarations: ["Formalism.H.unfoldCoeff_main", "Formalism.H.unfolding_fourier_coefficient"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "a6720b2e5960531cd772d6d29a09c0cfa634f4509d269d820c0edbefa6788c4c", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 3, "undecided": 1, "verified": 2, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is contained in the namespace `Formalism.H` and in a `noncomputable` section. It opens `MeasureTheory`, `Filter`, `Asymptotics`, and `Complex`, and uses the scoped notations `FourierTransform`, `RealInnerProductSpace`, and `SchwartzMap`.
+The module proves an unfolding formula for Fourier coefficients of lattice-periodic sums. The main result is that, for a finite-dimensional real inner product space \(V\), a Z-lattice \(\Lambda\subset V\), an integrable function \(f:V\to\mathbb C\), a fundamental domain \(D\) for the translation action of \(\Lambda\), and a vector \(\mu\) in the dual lattice, the integral over \(D\) of the periodic sum of \(f\) multiplied by the character \(e^{-2\pi i\langle\mu,y\rangle}\) equals the Fourier transform of \(f\) at \(\mu\). The central idea is that the dual-lattice condition makes the character invariant under translations by \(\Lambda\), so the character can be moved inside the lattice sum and then the fundamental-domain integration identities replace the sum of integrals over \(D\) by an integral over all of \(V\).
 
-The ambient type `V` is universe-polymorphic (`Type*`, not restricted to `Type`). It is equipped with the following structures, in this order: a normed additive commutative group structure, a real inner product space structure, a finite-dimensional real vector space structure, a measurable space structure, and a Borel space structure. These are implicit section variables.
+Throughout, \(V\) is a finite-dimensional real inner product space with its Borel \(\sigma\)-algebra and Lebesgue volume. A Z-lattice in \(V\) is a discrete additive subgroup whose real span is \(V\). For an integer lattice \(\Lambda\subset V\), its dual lattice is
+\[
+\Lambda^\ast=\{\mu\in V:\langle\mu,l\rangle\in\mathbb Z \text{ for all } l\in\Lambda\}.
+\]
+A set \(D\subset V\) is a fundamental domain for \(\Lambda\) if the translates \(l+D\), \(l\in\Lambda\), cover \(V\) up to null sets and are pairwise disjoint up to null sets. The Fourier transform is taken with the convention
+\[
+\widehat f(\mu)=\int_V f(x)e^{-2\pi i\langle x,\mu\rangle}\,dx;
+\]
+since the real inner product is symmetric, this is the same as using \(\langle\mu,x\rangle\) in the exponent.
 
-The notation `⟪·,·⟫` denotes the real inner product. The notation `𝓕` denotes the Fourier transform. The measure `volume` is the canonical volume measure on the finite-dimensional real inner product space `V`. The notation `∑'` denotes an infinite sum (`tsum`), and `∫ y in D, ...` denotes the Lebesgue integral over the set `D`.
+<!-- lean: Formalism.H.unfoldCoeff_char_periodic -->
+**Lemma 1 (Periodicity of the dual character).** Let \(\Lambda\subset V\) be an integer lattice and let \(\mu\in\Lambda^\ast\). For every \(l\in\Lambda\) and \(y\in V\),
+\[
+e^{-2\pi i\langle\mu,l+y\rangle}=e^{-2\pi i\langle\mu,y\rangle}.
+\]
 
-For a ℤ-submodule `Λ` of `V`, the notation `dual Λ` refers to `Formalism.H.dual Λ` from the reference material.
+Proof. By definition of the dual lattice, there is an integer \(k\) with \(\langle\mu,l\rangle=k\). The inner product is additive in its second argument, so \(\langle\mu,l+y\rangle=k+\langle\mu,y\rangle\). Hence the left-hand exponent is \(-2\pi i(k+\langle\mu,y\rangle)\). Splitting the exponential gives \(e^{-2\pi i\langle\mu,y\rangle}e^{-2\pi i k}\), and \(e^{-2\pi i k}=1\) because \(k\in\mathbb Z\). This proves the equality.
 
-## D1. `Formalism.H.unfoldCoeff_char_periodic` (theorem)
+<!-- lean: Formalism.H.unfoldCoeff_main -->
+**Theorem 2 (Unfolding of Fourier coefficients).** Let \(V\) be a finite-dimensional real inner product space with Borel \(\sigma\)-algebra and Lebesgue volume. Let \(\Lambda\subset V\) be a Z-lattice, let \(f:V\to\mathbb C\) be integrable, let \(D\subset V\) be a fundamental domain for the translation action of \(\Lambda\), and let \(\mu\in\Lambda^\ast\). Then
+\[
+\int_D \left(\sum_{l\in\Lambda} f(l+y)\right)e^{-2\pi i\langle\mu,y\rangle}\,dy
+=\widehat f(\mu).
+\]
 
-Let `V` be a normed additive commutative group and a real inner product space. The ambient finite-dimensionality and measurable/Borel assumptions are not used in this declaration. Let `Λ` be a ℤ-submodule of `V`. Let `μ : V` be an implicit parameter, and let `hμ` be an explicit proof that `μ ∈ dual Λ`. Let `l : Λ` and `y : V` be explicit parameters. Then
+Proof. Define \(\chi(x)=e^{-2\pi i\langle\mu,x\rangle}\). By Lemma 1, \(\chi(l+y)=\chi(y)\) for all \(l\in\Lambda\) and \(y\in V\). Define \(g(x)=f(x)\chi(x)\). The character \(\chi\) is continuous and hence Borel measurable, and \(|\chi(x)|=1\). Therefore \(|g(x)|=|f(x)|\), and the integrability of \(f\) implies that \(g\) is integrable.
 
-$$
-\exp\!\left(-2\pi i\,\langle \mu, (l:V)+y\rangle\right)
-=
-\exp\!\left(-2\pi i\,\langle \mu, y\rangle\right),
-$$
+For every \(y\in V\), pulling the constant \(\chi(y)\) inside the sum and using periodicity gives
+\[
+\left(\sum_{l\in\Lambda} f(l+y)\right)\chi(y)
+=\sum_{l\in\Lambda} f(l+y)\chi(l+y)
+=\sum_{l\in\Lambda} g(l+y).
+\]
+Thus the integral on the left of the theorem equals \(\int_D \sum_{l\in\Lambda} g(l+y)\,dy\).
 
-where the inner product is the real inner product on `V`, and the exponential is the complex exponential.
+The fundamental-domain identity applied to the nonnegative measurable function \(x\mapsto\lVert g(x)\rVert\), together with translation invariance of Lebesgue volume, gives
+\[
+\sum_{l\in\Lambda}\int_D \lVert g(l+y)\rVert\,dy
+=\int_V \lVert g(x)\rVert\,dx.
+\]
+The right-hand side is finite because \(g\) is integrable. Hence the series of integrals of the norms is finite. Each translate \(y\mapsto g(l+y)\) is integrable on \(D\), so this finiteness justifies interchanging the integral and the sum:
+\[
+\int_D \sum_{l\in\Lambda} g(l+y)\,dy
+=\sum_{l\in\Lambda}\int_D g(l+y)\,dy.
+\]
+Applying the fundamental-domain integral identity to the integrable function \(g\), again using the disjoint cover by translates and the absolute convergence just established, gives
+\[
+\sum_{l\in\Lambda}\int_D g(l+y)\,dy
+=\int_V g(x)\,dx.
+\]
+Finally,
+\[
+\int_V g(x)\,dx
+=\int_V f(x)e^{-2\pi i\langle\mu,x\rangle}\,dx
+=\widehat f(\mu),
+\]
+by the definition of the Fourier transform, using the symmetry of the real inner product to match the convention. This completes the proof.
 
-In the proof, the hypothesis `hμ` is used to extract, for each `l : Λ`, an integer `k` such that $\langle \mu, l\rangle = k$. The inner product is expanded using linearity in the second argument:
+<!-- lean: Formalism.H.unfolding_fourier_coefficient -->
+**Theorem 3 (Unfolding-coefficient property).** For every finite-dimensional real inner product space \(V\) with its Borel \(\sigma\)-algebra and Lebesgue volume, the unfolding-coefficient property holds: for every Z-lattice \(\Lambda\subset V\), every integrable \(f:V\to\mathbb C\), every fundamental domain \(D\) for \(\Lambda\), and every \(\mu\in\Lambda^\ast\), the identity of Theorem 2 is valid.
 
-$$
-\langle \mu, l+y\rangle
-=
-\langle \mu,l\rangle + \langle \mu,y\rangle
-=
-k + \langle \mu,y\rangle.
-$$
-
-The complex exponential is then split using the addition formula. The integer term contributes $\exp(-k\cdot 2\pi i)=1$, by the standard identity for the complex exponential on integer multiples of $2\pi i$. Hence the two exponentials are equal.
-
-## D2. `Formalism.H.unfoldCoeff_main` (theorem)
-
-Let `V` be as in the Setting, with all five ambient structures. Let `Λ` be a ℤ-submodule of `V`, assumed to have the discrete topology and to be a real ℤ-lattice in `V` (`IsZLattice ℝ Λ`). Let `f : V → ℂ` be an explicit function, and let `hf` be an explicit proof that `f` is integrable with respect to the canonical volume measure. Let `D : Set V` be an explicit set, and let `hD` be an explicit proof that `D` is an additive fundamental domain for `Λ` with respect to volume. Let `μ : V` be an explicit vector, and let `hμ` be an explicit proof that `μ ∈ dual Λ`. Then
-
-$$
-\int_{y\in D}
-\left(\sum'_{l:\Lambda} f((l:V)+y)\right)
-\exp\!\left(-2\pi i\,\langle \mu,y\rangle\right)
-\,d\mathrm{vol}(y)
-=
-(\mathcal{F}f)(\mu).
-$$
-
-Here the integral is the complex-valued Lebesgue integral over `D`, the sum is over the lattice `Λ` with each `l` coerced to `V`, the inner product is the real inner product on `V`, and `𝓕 f` is the Fourier transform of `f`, evaluated at `μ`.
-
-The explicit parameters are `Λ`, `f`, `hf`, `D`, `hD`, `μ`, and `hμ`. The typeclass assumptions for `V`, the discreteness of `Λ`, and `IsZLattice ℝ Λ` are implicit instance arguments. The type `V` itself is an implicit universe-polymorphic parameter.
-
-In the proof, the following steps are taken.
-
-1. Define
-   
-
-$$
-e(x)=\exp(-2\pi i\,\langle \mu,x\rangle).
-$$
-
-   By D1, `e` is periodic under the action of `Λ`: for every `l : Λ` and `y : V`, one has $e(l+y)=e(y)$.
-
-2. The function `e` is continuous, and $\|e(x)\|=1$ for every $x$.
-
-3. Define
-   
-
-$$
-g(x)=f(x)e(x).
-$$
-
-   Since `f` is integrable, `e` is continuous and bounded by $1$, and $\|g(x)\|=\|f(x)\|$, the function `g` is integrable. This is proved using `Integrable.mono'` with the norm of `f` as a dominating function.
-
-4. For each `y`, the periodicity of `e` gives
-   
-
-$$
-\left(\sum'_{l:\Lambda} f(l+y)\right)e(y)
-   =
-   \sum'_{l:\Lambda} g(l+y).
-$$
-
-   This uses `tsum_mul_right` to pull `e(y)` out of the sum and `tsum_congr` together with the periodicity identity.
-
-5. The left-hand integral is therefore rewritten as
-   
-
-$$
-\int_{y\in D} \sum'_{l:\Lambda} g(l+y)\,d\mathrm{vol}(y).
-$$
-
-6. The additive fundamental domain lower-integral identity
-   
-
-$$
-\sum'_{l:\Lambda}\int^-_{y\in D}\|g(l+y)\|\,d\mathrm{vol}(y)
-   =
-   \int_V \|g(x)\|\,d\mathrm{vol}(x)
-$$
-
-   is applied. Since `g` is integrable, the right-hand side is finite, so the sum of lower integrals is finite. This is the hypothesis needed to apply `integral_tsum`.
-
-7. The integral and the sum are interchanged using `integral_tsum`:
-   
-
-$$
-\int_{y\in D}\sum'_{l:\Lambda}g(l+y)\,d\mathrm{vol}(y)
-   =
-   \sum'_{l:\Lambda}\int_{y\in D}g(l+y)\,d\mathrm{vol}(y).
-$$
-
-8. The additive fundamental domain integral identity
-   
-
-$$
-\sum'_{l:\Lambda}\int_{y\in D}g(l+y)\,d\mathrm{vol}(y)
-   =
-   \int_V g(x)\,d\mathrm{vol}(x)
-$$
-
-   is applied.
-
-9. The integral of `g` is rewritten as the Fourier transform using `Real.fourier_eq'`. The final step is an almost-everywhere integral congruence. Pointwise, one uses $g(x)=f(x)e(x)$, commutes the multiplication, and uses the symmetry of the real inner product (`real_inner_comm`) to match the exponential appearing in the Fourier transform. The complex coercion of the real inner product is adjusted by `push_cast` and `ring`.
-
-This proves the claimed equality.
-
-## D3. `Formalism.H.unfolding_fourier_coefficient` (theorem)
-
-Let `V` be an explicit universe-polymorphic type. Assume `V` is a normed additive commutative group, a real inner product space, a finite-dimensional real vector space, a measurable space, and a Borel space, in that order. Then the property
-
-$$
-\texttt{Formalism.H.UnfoldCoeff}(V)
-$$
-
-holds. This is the property `Formalism.H.UnfoldCoeff V` from the reference material. The theorem has no further explicit parameters beyond `V`; all typeclass assumptions are implicit.
-
-The proof is immediate from D2. One introduces arbitrary `Λ : Submodule ℤ V`, the discreteness assumption on `Λ`, the assumption `IsZLattice ℝ Λ`, an integrable function `f : V → ℂ`, an additive fundamental domain `D` for `Λ` with respect to volume, a vector `μ : V`, and a proof `μ ∈ dual Λ`. These are exactly the arguments required by `Formalism.H.unfoldCoeff_main`, which then gives the desired equality. Hence `UnfoldCoeff V` holds.
+Proof. This is the quantified form of Theorem 2: introduce an arbitrary Z-lattice, an arbitrary integrable function, an arbitrary fundamental domain, and an arbitrary dual vector, and apply the unfolding formula established there.

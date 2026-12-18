@@ -1,163 +1,69 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/FockSpaceTableaux/LRowdivLemmas.lean"
-declarations: ["Formalism.GradedWeylDivisibility.rowDiv_add", "Formalism.GradedWeylDivisibility.rowDiv_smul", "Formalism.GradedWeylDivisibility.rowDivL", "Formalism.GradedWeylDivisibility.rowDivL_apply", "Formalism.GradedWeylDivisibility.applyWord_nil", "Formalism.GradedWeylDivisibility.applyWord_cons"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "8996b15e9b965085f8332901f9ab064f0ebb1242a875010db1bbe16f57f1705d", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 6, "undecided": 0, "verified": 6, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-This module is a noncomputable section. It opens the multivariate polynomial namespace and works throughout in the namespace `Formalism.GradedWeylDivisibility`.
+Let $R$ be a commutative ring, let $r,n$ be natural numbers, and let $P=R[x_{i,j}:0\le i<r,\ 0\le j<n]$ be the polynomial ring in variables $x_{i,j}$ indexed by pairs $(i,j)$ with $0\le i<r$ and $0\le j<n$. For row indices $a,b$ and a natural number $k$, the row-division operation $D_{a,b,k}:P\to P$ is defined by taking the $k$-th coefficient of the row-generating univariate polynomial attached to a polynomial $f\in P$:
+\[
+D_{a,b,k}(f)=[t^k]\,G_{a,b}(f).
+\]
+Here $G_{a,b}:P\to P[t]$ is the $R$-algebra homomorphism sending $x_{i,j}$ to $x_{b,j}+t\,x_{a,j}$ when $i=b$ and to $x_{i,j}$ when $i\ne b$, viewed as a univariate polynomial in $t$ with coefficients in $P$. For a word $w$ in triples $(a,b,k)$, the word-application operation $A_w:P\to P$ is the right fold determined by
+\[
+A_{\varnothing}(f)=f,\qquad
+A_{(a,b,k)::w}(f)=D_{a,b,k}(A_w(f)).
+\]
+Thus the first entry of the word is applied last, after the rest of the word has been applied to $f$.
 
-Throughout, $R$ denotes a type in an arbitrary universe equipped with a commutative ring structure, i.e. a universe-polymorphic commutative ring, not a ring forced into the specific universe `Type`. For natural numbers $r,n$, the ambient polynomial ring is the multivariate polynomial ring over $R$ with variables indexed by $\operatorname{Fin} r \times \operatorname{Fin} n$. We denote this ring by $P_{r,n,R}$.
+The main point of the module is that each row-division operation is additive and $R$-homogeneous, hence is an $R$-linear endomorphism of $P$, and that word application satisfies the expected empty-word and cons-word recursion.
 
-The module uses the previously available declarations `Formalism.GradedWeylDivisibility.rowDiv` and `Formalism.GradedWeylDivisibility.applyWord` as in the reference material. No further ambient assumptions are imposed.
+<!-- lean: Formalism.GradedWeylDivisibility.rowDiv_add -->
+**Lemma 1 (Additivity of row division).** Let $a,b$ be row indices, let $k$ be a natural number, and let $f,g\in P$. Then
+\[
+D_{a,b,k}(f+g)=D_{a,b,k}(f)+D_{a,b,k}(g).
+\]
 
----
+Indeed, the row-generating construction is additive in its polynomial argument, so $G_{a,b}(f+g)=G_{a,b}(f)+G_{a,b}(g)$. Coefficient extraction from univariate polynomials is additive, hence the displayed identity follows.
 
-## D1. `Formalism.GradedWeylDivisibility.rowDiv_add`
+<!-- lean: Formalism.GradedWeylDivisibility.rowDiv_smul -->
+**Lemma 2 ($R$-homogeneity of row division).** Let $a,b$ be row indices, let $k$ be a natural number, let $c\in R$, and let $f\in P$. Then
+\[
+D_{a,b,k}(c\cdot f)=c\cdot D_{a,b,k}(f).
+\]
 
-Let $R$ be an explicit commutative ring, let $r,n$ be implicit natural numbers, let $a,b:\operatorname{Fin} r$, let $k:\mathbb{N}$, and let
+The row-generating construction is $R$-linear in its polynomial argument, so $G_{a,b}(c\cdot f)=c\cdot G_{a,b}(f)$. Coefficient extraction is $R$-linear as well, which gives the identity. The commutative-ring hypothesis supplies the usual $R$-module structure on $P$ used here.
 
-$$
-f,g\in P_{r,n,R}.
-$$
+<!-- lean: Formalism.GradedWeylDivisibility.rowDivL -->
+**Definition 3 (Row-division linear operator).** For fixed row indices $a,b$ and a natural number $k$, define $L_{a,b,k}:P\to P$ by
+\[
+L_{a,b,k}(f)=D_{a,b,k}(f).
+\]
+By Lemmas 1 and 2, $L_{a,b,k}$ is an $R$-linear endomorphism of $P$.
 
-Then
+<!-- lean: Formalism.GradedWeylDivisibility.rowDivL_apply -->
+**Lemma 4 (Evaluation of the row-division operator).** For every $f\in P$,
+\[
+L_{a,b,k}(f)=D_{a,b,k}(f).
+\]
+This is immediate from the definition of $L_{a,b,k}$: its underlying function is exactly $D_{a,b,k}$.
 
-$$
-\operatorname{rowDiv}(R,a,b,k)(f+g)
-=
-\operatorname{rowDiv}(R,a,b,k)(f)+\operatorname{rowDiv}(R,a,b,k)(g).
-$$
+<!-- lean: Formalism.GradedWeylDivisibility.applyWord_nil -->
+**Lemma 5 (Empty word).** For every $f\in P$,
+\[
+A_{\varnothing}(f)=f.
+\]
+This is the defining value of the right fold over the empty word.
 
-The proof unfolds the definition of `rowDiv` and uses that the map `rowGen` is additive, together with additivity of the coefficient functional on polynomials. In Lean the proof is a simplification using `rowDiv`, `map_add`, and `Polynomial.coeff_add`.
-
----
-
-## D2. `Formalism.GradedWeylDivisibility.rowDiv_smul`
-
-Let $R$ be an explicit commutative ring, let $r,n$ be implicit natural numbers, let $a,b:\operatorname{Fin} r$, let $k:\mathbb{N}$, let $c:R$, and let
-
-$$
-f\in P_{r,n,R}.
-$$
-
-Then
-
-$$
-\operatorname{rowDiv}(R,a,b,k)(c\cdot f)
-=
-c\cdot \operatorname{rowDiv}(R,a,b,k)(f),
-$$
-
-where the scalar multiplication is the usual $R$-module structure on the polynomial ring.
-
-The proof unfolds the definition of `rowDiv` and uses that `rowGen` is $R$-linear, so it sends $c\cdot f$ to $c\cdot \operatorname{rowGen}(f)$, together with the corresponding scalar property of polynomial coefficients. In Lean the proof is a simplification using `rowDiv`, `map_smul`, and `Polynomial.coeff_smul`.
-
----
-
-## D3. `Formalism.GradedWeylDivisibility.rowDivL`
-
-Let $R$ be an explicit commutative ring, let $r,n$ be implicit natural numbers, let $a,b:\operatorname{Fin} r$, and let $k:\mathbb{N}$. The declaration defines an $R$-linear map
-
-$$
-\operatorname{rowDivL}(R,a,b,k):
-P_{r,n,R}\longrightarrow P_{r,n,R}.
-$$
-
-Its underlying function is
-
-$$
-f\longmapsto \operatorname{rowDiv}(R,a,b,k)(f).
-$$
-
-Its additivity field is exactly the theorem `Formalism.GradedWeylDivisibility.rowDiv_add`, and its compatibility with scalar multiplication is exactly the theorem `Formalism.GradedWeylDivisibility.rowDiv_smul`.
-
-Thus `rowDivL R a b k` is the linear-map version of the function `rowDiv R a b k`.
-
----
-
-## D4. `Formalism.GradedWeylDivisibility.rowDivL_apply`
-
-Let $R$ be an explicit commutative ring, let $r,n$ be implicit natural numbers, let $a,b:\operatorname{Fin} r$, let $k:\mathbb{N}$, and let
-
-$$
-f\in P_{r,n,R}.
-$$
-
-Then
-
-$$
-\operatorname{rowDivL}(R,a,b,k)(f)
-=
-\operatorname{rowDiv}(R,a,b,k)(f).
-$$
-
-The proof is by reflexivity: the underlying function of `rowDivL R a b k` was defined to be exactly `rowDiv R a b k`. The theorem is tagged with the `simp` attribute.
-
----
-
-## D5. `Formalism.GradedWeylDivisibility.applyWord_nil`
-
-Let $R$ be an explicit commutative ring, let $r,n$ be implicit natural numbers, and let
-
-$$
-f\in P_{r,n,R}.
-$$
-
-Then
-
-$$
-\operatorname{applyWord}(R,[])(f)=f,
-$$
-
-where $[]$ is the empty list of triples.
-
-The proof is by reflexivity, because `applyWord` is defined by folding a list from the right, and the right fold over the empty list returns the initial polynomial $f$.
-
----
-
-## D6. `Formalism.GradedWeylDivisibility.applyWord_cons`
-
-Let $R$ be an explicit commutative ring, let $r,n$ be implicit natural numbers, let
-
-$$
-x\in \operatorname{Fin} r \times \operatorname{Fin} r \times \mathbb{N}
-$$
-
-be a triple, associated as $\operatorname{Fin} r \times (\operatorname{Fin} r \times \mathbb{N})$, let
-
-$$
-w:\operatorname{List}(\operatorname{Fin} r \times \operatorname{Fin} r \times \mathbb{N})
-$$
-
-be a list of such triples, and let
-
-$$
-f\in P_{r,n,R}.
-$$
-
-Write the three components of $x$ as
-
-$$
-x_1=x.1:\operatorname{Fin} r,\qquad
-x_2=x.2.1:\operatorname{Fin} r,\qquad
-x_3=x.2.2:\mathbb{N}.
-$$
-
-Then
-
-$$
-\operatorname{applyWord}(R,x::w)(f)
-=
-\operatorname{rowDiv}(R,x_1,x_2,x_3)
-\bigl(\operatorname{applyWord}(R,w)(f)\bigr).
-$$
-
-The proof is by reflexivity, because `applyWord` is defined by folding a list from the right: on a cons $x::w$, the first step applies the `rowDiv` encoded by $x$ to the result of processing the tail $w$.
+<!-- lean: Formalism.GradedWeylDivisibility.applyWord_cons -->
+**Lemma 6 (Cons rule for word application).** Let $u=(a,b,k)$ be a triple consisting of two row indices and a natural number, let $w$ be a word of such triples, and let $f\in P$. Then
+\[
+A_{u::w}(f)=D_{a,b,k}\bigl(A_w(f)\bigr).
+\]
+Equivalently, applying the word with head $u$ and tail $w$ first applies the tail word $w$ to $f$, and then applies the row-division operation corresponding to $u$ to the result. This is exactly the defining recursion for the right fold.

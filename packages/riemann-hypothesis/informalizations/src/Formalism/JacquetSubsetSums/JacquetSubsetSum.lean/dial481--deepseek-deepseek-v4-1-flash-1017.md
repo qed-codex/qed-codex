@@ -1,216 +1,83 @@
 ---
 module: "src/Formalism/JacquetSubsetSums/JacquetSubsetSum.lean"
-declarations: ["Formalism.PacketSums.numK", "Formalism.PacketSums.SignEven"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "9f9dd86772b09e0de490902a42a9cc6b9f9b1d9eea291de614fe56d367b3a2c6", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 10, "undecided": 3, "verified": 2, "wrong": 5}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `Formalism.PacketSums`, inside a `noncomputable` section, and it opens the `Module` namespace. The symbols `ℂ`, `ℤ`, and `ℕ` denote the complex numbers, integers, and natural numbers. For a natural number `n`, `Fin n` denotes the finite type with elements `0, …, n-1`, ordered naturally. All quantified types below are Lean universe-polymorphic `Type`s; none is restricted to `Type 0`, except that the coefficient field is specifically `ℂ`.
+This module is a statement-only collection of ten declarations: two explicit auxiliary functions and eight named propositions. The main assertions are a no-fixed-sum trace assertion, a “good-implies-H” subset-sum assertion, a Jacquet subset-sum assertion, an Iwahori--Newton coefficient assertion, a packet-sum identity, a parity identity, and two character-independence assertions. The central ideas are trace orthogonality for finite groups with no nonzero invariants, subset-sum reductions, Newton-type divisibility for coefficients of characteristic polynomials, Vandermonde-weighted sums over permutation packets, and linear independence of characters or trace functions. The module does not supply proofs of the eight propositions; each is a named statement.
 
-Declarations D1–D4 and D7–D10 are definitions of propositions. D5 and D6 are definitions of complex-valued functions.
+<!-- lean: Formalism.PacketSums.NoFixedSum -->
+**Definition 1 (The no-fixed-sum proposition).** Let $G$ be a group, let $V$ be a finite-dimensional complex vector space, let $\pi$ be a complex representation of $G$ on $V$, and let $H$ be a finite subgroup of $G$. Suppose that the only vector of $V$ fixed by every element of $H$ is the zero vector. The proposition asserts that for all $x,y\in G$,
+$$ \sum_{h\in H}\operatorname{tr}_V\bigl(\pi(x h y)\bigr)=0. $$
+Here $\operatorname{tr}_V$ denotes the trace of a complex-linear endomorphism of $V$.
 
-## D1. `Formalism.PacketSums.NoFixedSum`
+<!-- lean: Formalism.PacketSums.GoodImpliesH -->
+**Definition 2 (The good-implies-H subset-sum proposition).** Let $m$ be a natural number, let $\mathcal A$ be an index set, and for each $\alpha\in\mathcal A$ let $C_\alpha$ be a finite set with a weight function $e_\alpha:C_\alpha\to\mathbb N$ satisfying
+$$ \sum_{x\in C_\alpha}e_\alpha(x)=m $$
+for every $\alpha$. Suppose that for every integer $\ell$ with $1\le \ell$ and $2\ell\le m$, there is an $\alpha$ such that no finite subset $J\subseteq C_\alpha$ satisfies $\sum_{x\in J}e_\alpha(x)=\ell$. The proposition asserts that then for every integer $\ell$ with $0<\ell<m$, there is an $\alpha$ such that no finite subset $J\subseteq C_\alpha$ satisfies $\sum_{x\in J}e_\alpha(x)=\ell$.
 
-This is a proposition. It states that for every group `G` and every finite-dimensional complex vector space `V`, for every complex representation `τ` of `G` on `V` and every finite subgroup `N` of `G`, if the only vector fixed by every element of `N` is zero, then for all `x, y ∈ G`,
+<!-- lean: Formalism.PacketSums.JacquetSubsetSum -->
+**Definition 3 (The Jacquet subset-sum proposition).** Let $k$ be a field. Let $I$ be a finite ordered set with $n$ elements and $B$ a finite ordered set with $s$ elements, and let $\beta:I\to B$ be monotone. Let $Y$ be a complex vector space, and let $\rho$ assign to each invertible $n\times n$ matrix over $k$ a complex-linear endomorphism of $Y$. Identify $I$ with $\{0,\ldots,n-1\}$ when needed.
 
-$$
-\sum_{n\in N} \operatorname{tr}_V(\tau(x n y)) = 0.
-$$
+Assume the fixed-vector condition: for every finite subset $R\subseteq I$ for which there exist $i,j\in I$ with $\beta(i)=\beta(j)$, $i\in R$, and $j\notin R$, any vector $y\in Y$ that is fixed by every invertible matrix $u$ whose entries satisfy
+$$ u_{ij}\ne \delta_{ij}\implies \beta(i)=\beta(j),\quad i\in R,\quad j\notin R $$
+must be zero. Here $\delta_{ij}$ is the Kronecker delta.
 
-The parameters in order are: types `G` and `V`; a group structure on `G`; additive commutative group, complex module, and finite-dimensional complex vector space structures on `V`; a representation `τ : Representation ℂ G V`; a subgroup `N` of `G`; and a `Fintype` instance for `N`. The hypothesis is that any `v ∈ V` satisfying `τ n v = v` for all `n ∈ N` must be `0`. The conclusion is the displayed finite sum over `n : N`.
+The proposition then asserts: for every natural number $a$ with $a\le n$ and every function $\phi$ from invertible $n\times n$ matrices over $k$ to $Y$, if
 
-## D2. `Formalism.PacketSums.GoodImpliesH`
+1. for every invertible $q$ satisfying $q_{ij}=0$ whenever $\beta(j)<\beta(i)$, and every invertible $x$, one has $\phi(q x)=\rho(q)(\phi(x))$;
+2. for every invertible $x$ and every invertible $z$ whose entries can differ from the identity matrix only in rows $i<a$ and columns $j\ge a$, one has $\phi(x z)=\phi(x)$;
+3. $\phi$ is not identically zero,
 
-This is a proposition. It states: for every natural number `r`, every type `S`, every family `c : S → Type` such that each `c v` is finite, and every function `d` assigning a natural number `d v i` to each `v : S` and `i : c v`, assume:
+then there exists a finite subset $J\subseteq B$ such that
+$$ a=\sum_{c\in J}\#\{i\in I:\beta(i)=c\}. $$
 
-1. For every `v : S`, $\sum_{i\in c v} d(v,i)=r$.
-2. For every natural number `a` with $1 \le a$ and $2a \le r$, there exists `v : S` such that no finite subset `J` of `c v` satisfies $\sum_{i\in J} d(v,i)=a$.
+<!-- lean: Formalism.PacketSums.IwahoriNewton -->
+**Definition 4 (The Iwahori--Newton coefficient proposition).** Let $O$ be a commutative local ring with maximal ideal $\mathfrak m$, and let $\varpi\in\mathfrak m$. Let $m$ be a natural number and let $\lambda:\{0,\ldots,m-1\}\to\mathbb N$ be strictly decreasing. Let $P,Q$ be $m\times m$ matrices over $O$ such that every diagonal entry of $P$ and of $Q$ is a unit and every entry below the diagonal is divisible by $\varpi$. The proposition asserts that for every natural number $k\le m$ there is a unit $u\in O^\times$ such that
+$$ [X^{m-k}]\,\operatorname{charpoly}\bigl(P\operatorname{diag}(\varpi^{\lambda(0)},\ldots,\varpi^{\lambda(m-1)})Q\bigr)
+= u\,\varpi^{\sum_{\substack{0\le j<m\\ m-k\le j}}\lambda(j)}. $$
+Here $[X^\ell]$ denotes the coefficient of $X^\ell$ in the characteristic polynomial.
 
-Then for every natural number `a` with $0<a$ and $a<r$, there exists `v : S` such that no finite subset `J` of `c v` satisfies $\sum_{i\in J} d(v,i)=a$.
+<!-- lean: Formalism.PacketSums.numK -->
+**Definition 5 (Numerator attached to a finite permutation subgroup).** Let $m$ be a natural number, let $K$ be a finite subgroup of the symmetric group on $\{0,\ldots,m-1\}$, let $\mu:\{0,\ldots,m-1\}\to\mathbb Z$, and let $\eta:\{0,\ldots,m-1\}\to\mathbb C$. Let $\operatorname{zpow}:\mathbb C\times\mathbb Z\to\mathbb C$ be the total integer power on $\mathbb C$, defined for $n\ge 0$ by the usual power and for $n<0$ by $(z^{-1})^{-n}$ with the convention $0^{-1}=0$. Define
+$$ \mathcal N_{K,\mu}(\eta)
+= \sum_{w\in K}\operatorname{sgn}(w)\prod_{i=0}^{m-1}\operatorname{zpow}\bigl(\eta(i),\mu(w^{-1}i)\bigr), $$
+where $\operatorname{sgn}(w)$ denotes the sign of the permutation $w$, viewed as a complex number.
 
-The parameters are `r : ℕ`, `S : Type`, `c : S → Type`, a pointwise `Fintype` instance on `c`, and `d : ∀ v, c v → ℕ`. The two displayed assumptions occur in this order, followed by the conclusion.
+<!-- lean: Formalism.PacketSums.vdm -->
+**Definition 6 (Vandermonde product).** Let $m$ be a natural number and let $\gamma:\{0,\ldots,m-1\}\to\mathbb C$. Define
+$$ \mathcal V(\gamma)=\prod_{i=0}^{m-1}\prod_{\substack{j=0\\ i<j}}^{m-1}\bigl(\gamma(i)-\gamma(j)\bigr). $$
 
-## D3. `Formalism.PacketSums.JacquetSubsetSum`
-
-This is a proposition. Let `k` be a field, let `r, s : ℕ`, and let `b : Fin r → Fin s` be monotone. Let `Y` be a complex vector space, and let
-
-$$
-\rho : GL(\mathrm{Fin}\,r,k) \to \operatorname{End}_{\mathbb C}(Y)
-$$
-
-be a function from the general linear group to complex-linear endomorphisms of `Y`.
-
-Assume the following vanishing condition: for every finite subset `S` of `Fin r`, if there exist `i, j` with `b i = b j`, `i ∈ S`, and `j ∉ S`, then every `y : Y` with the property that
-
-$$
-\rho(u)y = y
-$$
-
-for every `u ∈ GL(Fin r,k)` whose matrix differs from the identity matrix only at entries `(i,j)` satisfying
-
-$$
-b i = b j,\quad i\in S,\quad j\notin S
-$$
-
-must be zero.
-
-Then for every natural number `a` with `a ≤ r`, and every function `φ : GL(Fin r,k) → Y`, assume:
-
-1. For all `q, x ∈ GL(Fin r,k)`, if the matrix of `q` has `q_{ij}=0` whenever `b j < b i`, then
-   
-
-$$
-\phi(q x) = \rho(q)(\phi(x)).
-$$
-
-2. For all `x, n ∈ GL(Fin r,k)`, if the matrix of `n` differs from the identity matrix only at entries `(i,j)` satisfying
-   
-
-$$
-(i : \mathbb N) < a \quad\text{and}\quad a \le (j : \mathbb N),
-$$
-
-   then
-   
-
-$$
-\phi(x n) = \phi(x).
-$$
-
-Under these assumptions, if `φ` is not the zero function, then there exists a finite subset `J` of `Fin s` such that
-
-$$
-a = \sum_{c\in J} \#\{ i : \mathrm{Fin}\,r \mid b i = c \}.
-$$
-
-That is, `a` is a sum of cardinalities of some of the fibers of `b`.
-
-## D4. `Formalism.PacketSums.IwahoriNewton`
-
-This is a proposition. Let `O` be a commutative local ring, let `ϖ ∈ O` lie in the maximal ideal of `O`, let `r : ℕ`, and let `a : Fin r → ℕ` be strictly decreasing: if `i < j`, then `a i > a j`. Let `i₁` and `i₂` be two `r × r` matrices over `O`. Assume:
-
-1. Every diagonal entry of `i₁` is a unit.
-2. Every diagonal entry of `i₂` is a unit.
-3. Every below-diagonal entry of `i₁` is divisible by `ϖ`: for all `i,j`, if `j < i`, then `ϖ ∣ (i₁) i j`.
-4. Every below-diagonal entry of `i₂` is divisible by `ϖ`: for all `i,j`, if `j < i`, then `ϖ ∣ (i₂) i j`.
-
-Then for every natural number `k` with `k ≤ r`, there exists a unit `u ∈ O^×` such that
-
-$$
-\operatorname{coeff}_{r-k}\!\left(\operatorname{charpoly}\!\left(i₁ \cdot \operatorname{diag}(\varpi^{a_0},\dots,\varpi^{a_{r-1}}) \cdot i₂\right)\right)
+<!-- lean: Formalism.PacketSums.PacketSum -->
+**Definition 7 (The packet-sum proposition).** Let $m$ be a natural number, let $K$ be a finite subgroup of the symmetric group on $\{0,\ldots,m-1\}$, and let $T$ be a finite subset of that symmetric group. Suppose the map
+$$ K\times T\to S_m,\qquad (p,t)\mapsto t^{-1}p, $$
+is bijective, where $S_m$ denotes the full symmetric group and the product is taken in that group. Let $\mu:\{0,\ldots,m-1\}\to\mathbb Z$ and let $\alpha:\{0,\ldots,m-1\}\to\mathbb C$ satisfy $\alpha(i)\ne0$ for all $i$ and be injective. The proposition asserts that
+$$ \sum_{t\in T}
+\frac{\mathcal N_{K,\mu}\bigl(i\mapsto\alpha(t^{-1}i)\bigr)}
+{\mathcal V\bigl(i\mapsto\alpha(t^{-1}i)\bigr)}
 =
-u \cdot \varpi^{\sum_{j\in \mathrm{Fin}\,r,\; r-k\le j} a_j}.
-$$
+\frac{\sum_{w\in S_m}\operatorname{sgn}(w)\prod_{i=0}^{m-1}\operatorname{zpow}\bigl(\alpha(i),\mu(w^{-1}i)\bigr)}
+{\mathcal V(\alpha)}. $$
 
-The exponent is the sum of `a j` over all indices `j : Fin r` whose natural value satisfies `r-k ≤ j`. The unit `u` may depend on `k`.
-
-## D5. `Formalism.PacketSums.numK`
-
-This defines a complex-valued function. The natural number `r` is implicit. The explicit parameters are a subgroup `WK` of the permutation group of `Fin r`, with a `Fintype` instance on `WK`; a function `μ : Fin r → ℤ`; and a function `β : Fin r → ℂ`. The definition is
-
-$$
-\operatorname{numK}_{r,WK}(\mu,\beta)
-=
-\sum_{w\in WK}
-\operatorname{sgn}(w)
-\prod_{i\in \mathrm{Fin}\,r}
-\beta_i^{\,\mu_{w^{-1}(i)}}.
-$$
-
-Here `sgn(w)` is the sign of the underlying permutation of `Fin r`, regarded as an integer and then coerced to `ℂ`.
-
-## D6. `Formalism.PacketSums.vdm`
-
-This defines a complex-valued function. The natural number `r` is implicit, and the explicit parameter is `β : Fin r → ℂ`. The definition is
-
-$$
-\operatorname{vdm}(\beta)
-=
-\prod_{i\in \mathrm{Fin}\,r}
-\prod_{\substack{j\in \mathrm{Fin}\,r\\ i<j}}
-(\beta_i-\beta_j).
-$$
-
-The inner product is over those `j` with `i < j` in the natural order on `Fin r`.
-
-## D7. `Formalism.PacketSums.PacketSum`
-
-This is a proposition. Let `r : ℕ`, let `WK` be a finite subgroup of the permutation group of `Fin r`, and let `T` be a finite set of permutations of `Fin r`. Assume the map
-
-$$
-WK \times T \to \operatorname{Equiv.Perm}(\mathrm{Fin}\,r),
-\qquad
-(w,t)\mapsto t^{-1}w
-$$
-
-is bijective onto all permutations of `Fin r`.
-
-Then for every `μ : Fin r → ℤ` and every `α : Fin r → ℂ`, if every `α_i` is nonzero and `α` is injective, then
-
-$$
-\sum_{y\in T}
-\frac{\operatorname{numK}_{WK}(\mu,\, y^{-1}\alpha)}
-     {\operatorname{vdm}(y^{-1}\alpha)}
-=
-\frac{
-\sum_{w\in \operatorname{Equiv.Perm}(\mathrm{Fin}\,r)}
-\operatorname{sgn}(w)\prod_{i\in \mathrm{Fin}\,r}
-\alpha_i^{\,\mu_{w^{-1}(i)}}}
-{\operatorname{vdm}(\alpha)}.
-$$
-
-Here $y^{-1}\alpha$ denotes the function $i\mapsto \alpha_{y^{-1}(i)}$, and the sum on the left is over the elements of the finite set `T`.
-
-## D8. `Formalism.PacketSums.SignEven`
-
-This is a proposition. It states: for all natural numbers `p` and `q`, if `p + q` is odd, then
-
-$$
-(-1)^{p q}=1
-$$
-
+<!-- lean: Formalism.PacketSums.SignEven -->
+**Definition 8 (The sign-even proposition).** For all natural numbers $p$ and $q$, if $p+q$ is odd, then
+$$ (-1)^{p q}=1 $$
 as an integer.
 
-## D9. `Formalism.PacketSums.ConeCharIndep`
+<!-- lean: Formalism.PacketSums.ConeCharIndep -->
+**Definition 9 (Independence on a cone of characters).** Let $m$ be a natural number. Let $\mathbb Z^m$ be the additive group of integer vectors indexed by $\{0,\ldots,m-1\}$, and let $\mathcal X$ be the set of multiplicative characters $\chi:\mathbb Z^m\to\mathbb C^\times$. Let $\kappa:\mathcal X\to\mathbb C$ be a finitely supported function. The proposition asserts that if for every strictly decreasing vector $\lambda:\{0,\ldots,m-1\}\to\mathbb Z$ one has
+$$ \sum_{\chi\in\mathcal X}\kappa(\chi)\,\chi(\lambda)=0, $$
+then $\kappa=0$ identically.
 
-This is a proposition. Let `r : ℕ`, and let
-
-$$
-c : \operatorname{Hom}_{\mathrm{monoid}}\bigl(\operatorname{Multiplicative}(\mathrm{Fin}\,r\to\mathbb Z),\,\mathbb C\bigr) \to_0 \mathbb C
-$$
-
-be a finitely supported complex-valued function on the character monoid of the additive group of integer vectors `Fin r → ℤ`. Assume that for every strictly antitone vector `a : Fin r → ℤ`—meaning if `i < j` then `a i > a j`—the finite sum
-
-$$
-\sum_{\chi} c(\chi)\,\chi(a)
-$$
-
-is zero, where `χ(a)` means `χ(Multiplicative.ofAdd a)`. Then `c = 0` as a finitely supported function.
-
-## D10. `Formalism.PacketSums.SimpleCharIndep`
-
-This is a proposition. Let `A` be a ring with a complex algebra structure. Let `ι` be a finite type, and let `W : ι → Type` be a family of `A`-modules such that each `W i` is an additive commutative group, a complex module, an `A`-module, satisfies the scalar tower compatibility between `ℂ` and `A`, and is finite-dimensional over `ℂ`.
-
-Assume:
-
-1. For every `i : ι`, `W i` is a simple `A`-module.
-2. For all `i, j : ι`, if there exists an `A`-linear equivalence `W i ≃ₗ[A] W j`, then `i = j`.
-
-Then the family of functions
-
-$$
-\Phi_i : A \to \mathbb C,
-\qquad
-\Phi_i(h)
-=
-\operatorname{tr}_{\mathbb C,\,W i}\bigl(w \mapsto h\cdot w\bigr)
-$$
-
-is linearly independent over `ℂ`. Here the trace is that of the complex-linear endomorphism of `W i` given by left multiplication by `h`.
+<!-- lean: Formalism.PacketSums.SimpleCharIndep -->
+**Definition 10 (Linear independence of simple-module trace functions).** Let $A$ be a ring equipped with a complex algebra structure. Let $\iota$ be a finite index set. For each $i\in\iota$, let $M_i$ be a finite-dimensional complex vector space that is also an $A$-module, with the complex scalar action compatible with the $A$-action. Suppose each $M_i$ is simple as an $A$-module, and $M_i$ and $M_j$ are not $A$-linearly isomorphic whenever $i\ne j$. For each $i$, let
+$$ \tau_i:A\to\mathbb C,\qquad
+\tau_i(a)=\operatorname{tr}_{M_i}\bigl(m\mapsto a\cdot m\bigr), $$
+where the trace is taken over $\mathbb C$. The proposition asserts that the family $\{\tau_i:i\in\iota\}$ is linearly independent over $\mathbb C$.

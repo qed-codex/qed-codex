@@ -1,568 +1,260 @@
 ---
 module: "src/Formalism/LatticeLocalGlobal/Statement.lean"
-declarations: ["Formalism.LatticeLocalGlobalTheory.locAt", "Formalism.LatticeLocalGlobalTheory.PrincipalDatumIdentity"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "612d02c39810c0ac9a217ac29ebbce8607c31e080748ec0abac0d7ebcd66f105", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 13, "undecided": 9, "verified": 2, "wrong": 2}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a `noncomputable section` inside the namespace `Formalism.LatticeLocalGlobalTheory`, and it opens the namespace `IsDedekindDomain`. There are no ambient variables or assumptions outside the individual declarations. Every type variable occurring in the declarations is a Lean type in `Type` (universe 0), including types introduced inside existential quantifiers. The declarations D1–D5, D7–D9, and D11–D13 are definitions of propositions; D6 and D10 are definitions of functions. No theorem or instance declarations occur. The whole section is noncomputable.
+This module is a statement-only formalization: it defines a collection of propositions, together with two concrete definitions, and contains no proofs. The propositions concern uniqueness of a rational form determined by a separating family of linear functionals; comparison of local rational structures; integrality criteria expressed through local valuations and through local pairings; a local-global theorem for lattices; valuation properties of products involving roots of unity, Gauss sums, and local units; change-of-basis and inverse formulas for Gram matrices; and an abstract principal-datum identity. The two concrete definitions are the localization of a submodule at a height-one prime and the Gram matrix of a sesquilinear form. Each numbered proposition below is a definition of a proposition; it records a formal assertion and is not asserted or proved in this module.
 
----
+<!-- lean: Formalism.LatticeLocalGlobalTheory.UniqueForm -->
+**Proposition 1 (Unique form).** The proposition `UniqueForm` asserts the following. Let \(k\) be a field, let \(K\) be a field extension of \(k\), and let \(E\) be a finite-dimensional \(K\)-vector space which is also a \(k\)-vector space compatibly with the scalar tower \(k\subset K\). Let \(I\) be an index set and let \(\varphi_i:E\to K\), for \(i\in I\), be a family of \(K\)-linear functionals. Assume that the family separates points: if \(v\in E\) and \(\varphi_i(v)=0\) for every \(i\in I\), then \(v=0\). Let \(W\subseteq E\) be a \(k\)-linear subspace such that
+\[
+\dim_k W=\dim_K E,
+\]
+and such that \(\varphi_i(w)\) lies in the image of \(k\) in \(K\) for every \(w\in W\) and every \(i\in I\). Then \(W\) is exactly the set of all \(v\in E\) for which every \(\varphi_i(v)\) lies in the image of \(k\) in \(K\).
 
-## D1. `Formalism.LatticeLocalGlobalTheory.UniqueForm`
+<!-- lean: Formalism.LatticeLocalGlobalTheory.UniqueFormTwo -->
+**Proposition 2 (Uniqueness of two forms).** The proposition `UniqueFormTwo` asserts the following. Let \(k\) be a field, let \(K\) be a field extension of \(k\), and let \(E\) be a finite-dimensional \(K\)-vector space which is also a \(k\)-vector space compatibly with the scalar tower \(k\subset K\). Let \(I\) be an index set and let \(\varphi_i:E\to K\), for \(i\in I\), be \(K\)-linear functionals separating points. Let \(W_1,W_2\subseteq E\) be \(k\)-linear subspaces such that
+\[
+\dim_k W_1=\dim_K E,\qquad
+\dim_k W_2=\dim_K E,
+\]
+and such that \(\varphi_i(w)\) lies in the image of \(k\) in \(K\) for every \(w\in W_1\) and every \(i\in I\), and likewise for every \(w\in W_2\) and every \(i\in I\). Then \(W_1=W_2\).
 
-This declaration has no declaration-level parameters. It defines the proposition asserting the following.
-
-For all types $k,K,E,\iota$, assume $k$ and $K$ are fields, $K$ is a $k$-algebra, $E$ is an abelian group and a $K$-module and a $k$-module, the $k$-scalar action is compatible with the $K$-scalar action via the algebra map $k\to K$, and $E$ is finite-dimensional over $K$.
-
-Let $\psi:\iota\to \operatorname{Hom}_K(E,K)$ be a family of $K$-linear functionals. Assume the nondegeneracy condition: for every $v\in E$, if $\psi_i(v)=0$ for all $i$, then $v=0$.
-
-Then for every $k$-submodule $W\subseteq E$, if
-
-$$
-\dim_k W = \dim_K E
-$$
-
-and for every $v\in W$ and every $i$,
-
-$$
-\psi_i(v)\in \operatorname{range}(\operatorname{algebraMap}:k\to K),
-$$
-
-then, as subsets of $E$,
-
-$$
-W=\{\,v\in E\mid \forall i,\ \psi_i(v)\in \operatorname{range}(\operatorname{algebraMap}:k\to K)\,\}.
-$$
-
----
-
-## D2. `Formalism.LatticeLocalGlobalTheory.UniqueFormTwo`
-
-This declaration has no declaration-level parameters. It defines the proposition asserting the following.
-
-For all types $k,K,E,\iota$, with the same field, algebra, module, scalar-tower, and finite-dimensionality assumptions as in D1, let $\psi:\iota\to \operatorname{Hom}_K(E,K)$ satisfy the same nondegeneracy condition: for every $v\in E$, if $\psi_i(v)=0$ for all $i$, then $v=0$.
-
-Then for any two $k$-submodules $W_1,W_2\subseteq E$, if
-
-$$
-\dim_k W_1=\dim_K E,\qquad \dim_k W_2=\dim_K E,
-$$
-
-and if for every $v\in W_1$ and every $i$,
-
-$$
-\psi_i(v)\in \operatorname{range}(\operatorname{algebraMap}:k\to K),
-$$
-
-and for every $v\in W_2$ and every $i$,
-
-$$
-\psi_i(v)\in \operatorname{range}(\operatorname{algebraMap}:k\to K),
-$$
-
-then $W_1=W_2$.
-
----
-
-## D3. `Formalism.LatticeLocalGlobalTheory.OneRationalStructure`
-
-This declaration has no declaration-level parameters. It defines the proposition asserting the following.
-
-For all types $k,K,E,\iota,T$, assume $k$ and $K$ are fields, $K$ is a $k$-algebra, $E$ is an abelian group and a $K$-module and a $k$-module, the scalar actions form a tower $k\to K\to E$, and $E$ is finite-dimensional over $K$.
-
-Let $Z:T\to \text{Type}$ be a family of types such that for every $\mu\in T$, $Z_\mu$ is an abelian group, a $K$-module, and a $k$-module, with scalar tower $k\to K\to Z_\mu$.
-
-Let $\psi:\iota\to \operatorname{Hom}_K(E,K)$ be a family of $K$-linear functionals satisfying: for every $v\in E$, if $\psi_i(v)=0$ for all $i$, then $v=0$.
-
-Now let
-
-- $io_\mu:Z_\mu\to_K E$ be a $K$-linear map for each $\mu$,
-- $FinalFormK_\mu\subseteq Z_\mu$ be a $k$-submodule for each $\mu$,
-- $c:T\to k$,
-- $vv_{\mu}:\iota\to Z_\mu\to K$.
-
-Assume the following hypotheses, in order:
-
-1. For every $\mu$, $io_\mu$ is bijective.
-2. For every $\mu$,
-
-$$
-\dim_k(FinalFormK_\mu)=\dim_K(Z_\mu).
-$$
-
-3. For every $\mu$, $c_\mu\neq 0$.
-4. For every $\mu$, every $F\in FinalFormK_\mu$, and every $i$,
-
-$$
-vv_{\mu,i}(F)\in \operatorname{range}(\operatorname{algebraMap}:k\to K).
-$$
-
-5. For every $\mu$, every $F\in FinalFormK_\mu$, and every $i$,
-
-$$
-\psi_i(io_\mu(F))
+<!-- lean: Formalism.LatticeLocalGlobalTheory.OneRationalStructure -->
+**Proposition 3 (One rational structure).** The proposition `OneRationalStructure` asserts the following. Let \(k\) be a field, let \(K\) be a field extension of \(k\), and let \(E\) be a finite-dimensional \(K\)-vector space which is also a \(k\)-vector space compatibly with the scalar tower \(k\subset K\). Let \(I\) and \(T\) be index sets. For each \(\mu\in T\), let \(Z_\mu\) be a \(K\)-vector space which is also a \(k\)-vector space compatibly with the scalar tower. Let \(\varphi_i:E\to K\), for \(i\in I\), be \(K\)-linear functionals separating points. For each \(\mu\in T\), let
+\[
+\Phi_\mu:Z_\mu\to E
+\]
+be a bijective \(K\)-linear map, let \(F_\mu\subseteq Z_\mu\) be a \(k\)-linear subspace with
+\[
+\dim_k F_\mu=\dim_K Z_\mu,
+\]
+let \(c_\mu\in k^\times\), and let \(v_{\mu,i}:Z_\mu\to K\), for \(i\in I\), be functions. Assume that for every \(\mu\in T\), every \(F\in F_\mu\), and every \(i\in I\), the value \(v_{\mu,i}(F)\) lies in the image of \(k\) in \(K\), and that
+\[
+\varphi_i\bigl(\Phi_\mu(F)\bigr)
 =
-(\operatorname{algebraMap}(c_\mu))^{-1}\cdot vv_{\mu,i}(F),
-$$
+c_\mu^{-1}v_{\mu,i}(F)
+\]
+in \(K\), where \(c_\mu\) is viewed in \(K\) through the embedding \(k\hookrightarrow K\). Then for all \(\mu,\nu\in T\),
+\[
+\Phi_\mu(F_\mu)=\Phi_\nu(F_\nu)
+\]
+as \(k\)-subspaces of \(E\).
 
-where the inverse is taken in $K$.
+<!-- lean: Formalism.LatticeLocalGlobalTheory.IntegralOfLocalUnits -->
+**Proposition 4 (Integrality from local units).** The proposition `IntegralOfLocalUnits` asserts the following. Let \(R\) be a Dedekind domain with fraction field \(L\). Let \(\mathfrak p\) range over height-one primes of \(R\), and let \(\nu_{\mathfrak p}\) be the multiplicative \(\mathfrak p\)-adic valuation on \(L\) (taking values in \(\mathbb Z_{\mathrm{m}0}=\operatorname{WithZero}(\operatorname{Multiplicative}\mathbb Z)\), with \(\nu_{\mathfrak p}(0)=0\) and \(\nu_{\mathfrak p}(x)=\exp(-\operatorname{ord}_{\mathfrak p}(x))\) for \(x\neq 0\), so \(\nu_{\mathfrak p}(x)\le 1\) iff \(x\) is \(\mathfrak p\)-integral and \(\nu_{\mathfrak p}(x)=1\) iff \(\operatorname{ord}_{\mathfrak p}(x)=0\)). Let \(x\in L\), and for each \(\mathfrak p\) let \(\zeta(\mathfrak p),y(\mathfrak p)\in L\). Assume that
+\[
+\nu_{\mathfrak p}\bigl(\zeta(\mathfrak p)\bigr)=1,
+\qquad
+\nu_{\mathfrak p}\bigl(y(\mathfrak p)\bigr)\le 1,
+\qquad
+\zeta(\mathfrak p)x=y(\mathfrak p)
+\]
+for every height-one prime \(\mathfrak p\). Then \(x\) lies in the image of \(R\) in \(L\).
 
-Then for all $\mu,\mu'\in T$, the images of the $k$-submodules $FinalFormK_\mu$ and $FinalFormK_{\mu'}$ under the $k$-linear maps obtained by restricting $io_\mu$ and $io_{\mu'}$ to $k$-scalars are equal as $k$-submodules of $E$:
+<!-- lean: Formalism.LatticeLocalGlobalTheory.OneMapIntegral -->
+**Proposition 5 (Integrality of a local pairing).** The proposition `OneMapIntegral` asserts the following. Let \(R\) be a Dedekind domain with fraction field \(L\). Let \(V\) and \(E\) be \(L\)-vector spaces which are also \(R\)-modules compatibly with the scalar tower \(R\subset L\). Let \(N\subseteq V\) and \(M\subseteq E\) be \(R\)-submodules. Let
+\[
+B:V\times E\to L
+\]
+be \(L\)-bilinear. For each height-one prime \(\mathfrak p\) of \(R\), let \(\zeta(\mathfrak p)\in L\) and let
+\[
+P(\mathfrak p):V\times E\to L
+\]
+be a function. Assume that
+\[
+\nu_{\mathfrak p}\bigl(\zeta(\mathfrak p)\bigr)=1,
+\]
+that
+\[
+\nu_{\mathfrak p}\bigl(P(\mathfrak p,\varphi,F)\bigr)\le 1
+\]
+for all \(\mathfrak p\), all \(\varphi\in N\), and all \(F\in M\), and that
+\[
+\zeta(\mathfrak p)B(\varphi,F)=P(\mathfrak p,\varphi,F)
+\]
+for all \(\mathfrak p\), all \(\varphi\in V\), and all \(F\in E\). Then there exists an \(R\)-linear map
+\[
+\beta:N\to \operatorname{Hom}_R(M,R)
+\]
+such that, for every \(\varphi\in N\) and \(F\in M\), the image of \(\beta(\varphi)(F)\) in \(L\) equals \(B(\varphi,F)\).
 
-$$
-(FinalFormK_\mu).\mathrm{map}(io_\mu|_k)
+<!-- lean: Formalism.LatticeLocalGlobalTheory.locAt -->
+**Definition 6 (Localization of a submodule at a height-one prime).** The definition `locAt` is the following. Let \(R\) be a Dedekind domain, let \(E\) be an \(R\)-module, let \(\mathfrak p\) be a height-one prime of \(R\), and let \(M\subseteq E\) be an \(R\)-submodule. The localization of \(M\) at \(\mathfrak p\) is the subset
+\[
+\operatorname{loc}_{\mathfrak p}(M)
 =
-(FinalFormK_{\mu'}).\mathrm{map}(io_{\mu'}|_k).
-$$
+\{x\in E:\exists s\in R\setminus\mathfrak p,\ s x\in M\}.
+\]
+Here \(s x\) denotes the \(R\)-module action.
 
----
+<!-- lean: Formalism.LatticeLocalGlobalTheory.LatticeLocalGlobal -->
+**Proposition 7 (Local-global lattice statement).** The proposition `LatticeLocalGlobal` asserts the following. Let \(R\) be a Dedekind domain with fraction field \(L\). Let \(E\) be an \(L\)-vector space which is also an \(R\)-module compatibly with the scalar tower \(R\subset L\). Let \(\Lambda_0\subseteq E\) be an \(R\)-submodule. For each height-one prime \(\mathfrak p\) of \(R\), let \(\Lambda(\mathfrak p)\subseteq E\) be an \(R\)-submodule. Let \(S\) be a finite set of height-one primes. Assume that:
 
-## D4. `Formalism.LatticeLocalGlobalTheory.IntegralOfLocalUnits`
-
-This declaration has no declaration-level parameters. It defines the proposition asserting the following.
-
-Let $R$ be a commutative ring and a Dedekind domain, let $L$ be a field, let $L$ be an $R$-algebra, and let $L$ be the fraction field of $R$. Let $x\in L$, and let
-
-$$
-\zeta,y:\operatorname{HeightOneSpectrum}(R)\to L
-$$
-
-be functions on the height-one spectrum of $R$.
-
-Assume:
-
-1. For every height-one prime $w$,
-
-$$
-w.\mathrm{valuation}_L(\zeta_w)=1.
-$$
-
-2. For every height-one prime $w$,
-
-$$
-w.\mathrm{valuation}_L(y_w)\le 1.
-$$
-
-3. For every height-one prime $w$,
-
-$$
-\zeta_w\cdot x=y_w.
-$$
-
-Then $x$ lies in the image of the algebra map $R\to L$:
-
-$$
-x\in \operatorname{range}(\operatorname{algebraMap}:R\to L).
-$$
-
----
-
-## D5. `Formalism.LatticeLocalGlobalTheory.OneMapIntegral`
-
-This declaration has no declaration-level parameters. It defines the proposition asserting the following.
-
-Let $R$ be a commutative ring and a Dedekind domain, let $L$ be a field, let $L$ be an $R$-algebra, and let $L$ be the fraction field of $R$. Let $V$ and $EE$ each be an abelian group, an $L$-module, and an $R$-module, with scalar tower $R\to L\to V$ and $R\to L\to EE$.
-
-Let $N\subseteq V$ and $RR\subseteq EE$ be $R$-submodules. Let
-
-$$
-B:V\times EE\to L
-$$
-
-be an $L$-bilinear form, equivalently an $L$-linear map $V\to \operatorname{Hom}_L(EE,L)$. Let
-
-$$
-\zeta:\operatorname{HeightOneSpectrum}(R)\to L
-$$
-
+1. \(\Lambda_0\) is finitely generated as an \(R\)-module;
+2. the \(L\)-linear span of \(\Lambda_0\) is all of \(E\);
+3. for every \(\mathfrak p\), every \(s\in R\setminus\mathfrak p\), and every \(x\in E\), if \(s x\in \Lambda(\mathfrak p)\), then \(x\in \Lambda(\mathfrak p)\);
+4. for every \(\mathfrak p\notin S\),
+\[
+\Lambda(\mathfrak p)=\operatorname{loc}_{\mathfrak p}(\Lambda_0);
+\]
+5. for every \(\mathfrak p\in S\), there exists \(a(\mathfrak p)\in R\setminus\{0\}\) such that
+\[
+x\in \operatorname{loc}_{\mathfrak p}(\Lambda_0)
+\Longrightarrow
+a(\mathfrak p)x\in \Lambda(\mathfrak p),
+\]
 and
+\[
+x\in \Lambda(\mathfrak p)
+\Longrightarrow
+a(\mathfrak p)x\in \operatorname{loc}_{\mathfrak p}(\Lambda_0).
+\]
 
-$$
-P:\operatorname{HeightOneSpectrum}(R)\to V\to EE\to L.
-$$
-
-Assume:
-
-1. For every height-one prime $w$,
-
-$$
-w.\mathrm{valuation}_L(\zeta_w)=1.
-$$
-
-2. For every height-one prime $w$, every $\varphi\in N$, and every $F\in RR$,
-
-$$
-w.\mathrm{valuation}_L(P_w(\varphi,F))\le 1.
-$$
-
-3. For every height-one prime $w$, every $\varphi$, and every $F$,
-
-$$
-\zeta_w\cdot B(\varphi,F)=P_w(\varphi,F).
-$$
-
-Then there exists an $R$-linear map
-
-$$
-\beta:N\to \operatorname{Hom}_R(RR,R),
-$$
-
-equivalently an $R$-bilinear map $N\times RR\to R$, such that for every $\varphi\in N$ and $F\in RR$,
-
-$$
-\operatorname{algebraMap}_{R\to L}(\beta(\varphi,F))
+Let
+\[
+\Lambda_{\mathrm{gl}}=\bigcap_{\mathfrak p}\Lambda(\mathfrak p)
+\]
+be the intersection over all height-one primes \(\mathfrak p\). Then \(\Lambda_{\mathrm{gl}}\) is finitely generated as an \(R\)-module, its \(L\)-linear span is all of \(E\), and for every height-one prime \(\mathfrak p\),
+\[
+\operatorname{loc}_{\mathfrak p}(\Lambda_{\mathrm{gl}})
 =
-B(\varphi,F),
-$$
+\Lambda(\mathfrak p)
+\]
+as subsets of \(E\).
 
-where $\varphi$ and $F$ are coerced to $V$ and $EE$, respectively.
-
----
-
-## D6. `Formalism.LatticeLocalGlobalTheory.locAt`
-
-The implicit parameters are $R$ and $EE$, both in `Type`, with assumptions that $R$ is a commutative ring, $R$ is a Dedekind domain, $EE$ is an abelian group, and $EE$ is an $R$-module. The explicit parameters are a height-one prime $w$ of $R$ and an $R$-submodule $M\subseteq EE$.
-
-The definition returns the subset of $EE$
-
-$$
-\operatorname{locAt}(w,M)
+<!-- lean: Formalism.LatticeLocalGlobalTheory.GaussSumUnit -->
+**Proposition 8 (Gauss sums are local units).** The proposition `GaussSumUnit` asserts that for every Dedekind domain \(R\) with fraction field \(L\), every finite field \(\mathbb F\), every multiplicative character \(\chi:\mathbb F\to L\) with \(\chi\neq 1\), every primitive additive character \(\eta:\mathbb F\to L\) (meaning \(\eta\) is nontrivial, i.e., for every \(a\in\mathbb F\setminus\{0\}\) there is \(b\in\mathbb F\) with \(\eta(ab)\neq 1\)), and every height-one prime \(\mathfrak p\) of \(R\) (with multiplicative valuation \(\nu_{\mathfrak p}\) as in Proposition 4) such that the cardinality \(|\mathbb F|\), viewed as an element of \(R\), is not in \(\mathfrak p\), one has
+\[
+\nu_{\mathfrak p}\bigl(\operatorname{Gauss}(\chi,\eta)\bigr)=1,
+\]
+where
+\[
+\operatorname{Gauss}(\chi,\eta)
 =
-\{\,x\in EE\mid \exists s\in R,\ s\notin w.\mathrm{asIdeal}\ \text{and}\ s\cdot x\in M\,\}.
-$$
+\sum_{a\in \mathbb F}\chi(a)\eta(a),
+\]
+with the standard convention \(\chi(0)=0\).
 
-Here $s\cdot x$ is the $R$-scalar action on $EE$.
+<!-- lean: Formalism.LatticeLocalGlobalTheory.UnitProduct -->
+**Proposition 9 (Valuation of a product of local units).** The proposition `UnitProduct` asserts the following. Let \(R\) be a Dedekind domain with fraction field \(L\), and let \(\mathfrak p\) be a height-one prime of \(R\). Let \(Z_{\mathrm{roots}}\), \(Z_{\mathrm{gs}}\), and \(Z_{\mathrm{others}}\) be finite lists of elements of \(L\), and let \(Q\) be a finite list of pairs \((r,e)\in R\times\mathbb Z\). Assume that:
 
----
-
-## D7. `Formalism.LatticeLocalGlobalTheory.LatticeLocalGlobal`
-
-This declaration has no declaration-level parameters. It defines the proposition asserting the following.
-
-Let $R$ be a commutative ring and a Dedekind domain, let $L$ be a field, let $L$ be an $R$-algebra, and let $L$ be the fraction field of $R$. Let $EE$ be an abelian group, an $L$-module, and an $R$-module, with scalar tower $R\to L\to EE$.
-
-Let $\Lambda_0\subseteq EE$ be an $R$-submodule, let
-
-$$
-\Lambda:\operatorname{HeightOneSpectrum}(R)\to \operatorname{Submodule}_R(EE),
-$$
-
-and let $S$ be a finite set of height-one primes of $R$.
-
-Assume:
-
-1. $\Lambda_0$ is finitely generated.
-2. The $L$-span of $\Lambda_0$ is all of $EE$:
-
-$$
-\operatorname{span}_L(\Lambda_0)=EE.
-$$
-
-3. For every height-one prime $w$, every $s\in R$ with $s\notin w.\mathrm{asIdeal}$, and every $x\in EE$, if $s\cdot x\in \Lambda_w$, then $x\in \Lambda_w$.
-4. For every height-one prime $w\notin S$,
-
-$$
-\Lambda_w=\operatorname{locAt}(w,\Lambda_0)
-$$
-
-as subsets of $EE$.
-5. For every $w\in S$, there exists $a\in R$ with $a\neq 0$ such that
-
-$$
-a\cdot \operatorname{locAt}(w,\Lambda_0)\subseteq \Lambda_w
-$$
-
-and
-
-$$
-a\cdot \Lambda_w\subseteq \operatorname{locAt}(w,\Lambda_0).
-$$
-
-Then the intersection
-
-$$
-\Lambda_\infty=\bigcap_{w}\Lambda_w
-$$
-
-is finitely generated, its $L$-span is all of $EE$, and for every height-one prime $w$,
-
-$$
-\operatorname{locAt}(w,\Lambda_\infty)=\Lambda_w
-$$
-
-as subsets of $EE$.
-
----
-
-## D8. `Formalism.LatticeLocalGlobalTheory.GaussSumUnit`
-
-This declaration has no declaration-level parameters. It defines the proposition asserting the following.
-
-Let $R$ be a commutative ring and a Dedekind domain, let $L$ be a field, let $L$ be an $R$-algebra, and let $L$ be the fraction field of $R$. Let $\mathbb F$ be a finite field. Let
-
-$$
-\chi:\mathbb F\to L
-$$
-
-be a multiplicative character and let
-
-$$
-\psi:\mathbb F\to L
-$$
-
-be an additive character. Assume:
-
-1. $\chi\neq 1$, where $1$ is the trivial multiplicative character.
-2. $\psi$ is primitive.
-3. For every height-one prime $w$ of $R$,
-
-$$
-\operatorname{card}(\mathbb F)\notin w.\mathrm{asIdeal}.
-$$
-
-Then for every height-one prime $w$,
-
-$$
-w.\mathrm{valuation}_L(\operatorname{gaussSum}(\chi,\psi))=1.
-$$
-
----
-
-## D9. `Formalism.LatticeLocalGlobalTheory.UnitProduct`
-
-This declaration has no declaration-level parameters. It defines the proposition asserting the following.
-
-Let $R$ be a commutative ring and a Dedekind domain, let $L$ be a field, let $L$ be an $R$-algebra, and let $L$ be the fraction field of $R$. Let $w$ be a height-one prime of $R$. Let
-
-$$
-\text{roots},\ \text{gs},\ \text{others}
-$$
-
-be lists of elements of $L$, and let
-
-$$
-\text{qs}:\operatorname{List}(R\times\mathbb Z)
-$$
-
-be a list of pairs consisting of an element of $R$ and an integer.
-
-Assume:
-
-1. Every $z\in \text{roots}$ is a root of unity: there exists $n\in\mathbb N$ with $0<n$ and $z^n=1$.
-2. Every $g\in \text{gs}$ is a Gauss sum: there exist a finite field $\mathbb F$, a multiplicative character $\chi:\mathbb F\to L$, and an additive character $\psi:\mathbb F\to L$ such that $\chi\neq 1$, $\psi$ is primitive,
-
-$$
-\operatorname{card}(\mathbb F)\notin w.\mathrm{asIdeal},
-$$
-
-and
-
-$$
-g=\operatorname{gaussSum}(\chi,\psi).
-$$
-
-3. For every pair $p=(r,n)\in \text{qs}$, the first component satisfies
-
-$$
-r\notin w.\mathrm{asIdeal}.
-$$
-
-4. For every $c\in \text{others}$,
-
-$$
-w.\mathrm{valuation}_L(c)=1.
-$$
+1. every \(z\in Z_{\mathrm{roots}}\) is a root of unity;
+2. every \(g\in Z_{\mathrm{gs}}\) is a Gauss sum \(\operatorname{Gauss}(\chi,\eta)=\sum_{a\in\mathbb F}\chi(a)\eta(a)\) (as in Proposition 8) for a finite field \(\mathbb F\), a nontrivial multiplicative character \(\chi\) of \(\mathbb F\), and a primitive additive character \(\eta\) of \(\mathbb F\), with \(|\mathbb F|\notin\mathfrak p\);
+3. for every \((r,e)\in Q\), one has \(r\notin\mathfrak p\);
+4. for every \(c\in Z_{\mathrm{others}}\), one has \(\nu_{\mathfrak p}(c)=1\).
 
 Then
-
-$$
-w.\mathrm{valuation}_L\left(
-\prod \text{roots}\cdot \prod \text{gs}\cdot
-\prod_{(r,n)\in \text{qs}} \operatorname{algebraMap}(r)^n\cdot
-\prod \text{others}
-\right)=1.
-$$
-
-Here the products are taken over the corresponding lists, and $n\in\mathbb Z$ is the integer exponent in the pair.
-
----
-
-## D10. `Formalism.LatticeLocalGlobalTheory.gram`
-
-The implicit parameters are $K,M,n$, all in `Type`, with assumptions that $K$ is a commutative ring with a star structure, $M$ is an abelian group, and $M$ is a $K$-module. The explicit parameters are a map
-
-$$
-B:M\to \operatorname{Hom}_K(M,K)
-$$
-
-which is star-linear in the first variable and linear in the second, and a family $v:n\to M$.
-
-The definition returns the $n\times n$ matrix over $K$ whose $(i,j)$-entry is
-
-$$
-B(v_i)(v_j).
-$$
-
-Thus
-
-$$
-\operatorname{gram}(B,v)_{i,j}=B(v_i,v_j).
-$$
-
-No finiteness of $n$ is assumed.
-
----
-
-## D11. `Formalism.LatticeLocalGlobalTheory.GramChange`
-
-This declaration has no declaration-level parameters. It defines the proposition asserting the following.
-
-Let $K$ be a commutative ring with a star structure, let $M$ be a $K$-module, and let $n$ be a finite type with decidable equality. Let
-
-$$
-B:M\to \operatorname{Hom}_K(M,K)
-$$
-
-be star-linear in the first variable and linear in the second. Let $v:n\to M$ be a family and let $g$ be an $n\times n$ matrix over $K$.
-
-Define the new family
-
-$$
-v'_j=\sum_i g_{i,j} v_i.
-$$
-
-Then
-
-$$
-\operatorname{gram}(B,v')
+\[
+\nu_{\mathfrak p}\!\left(
+\prod_{z\in Z_{\mathrm{roots}}} z
+\cdot
+\prod_{g\in Z_{\mathrm{gs}}} g
+\cdot
+\prod_{(r,e)\in Q} \tilde r^{\,e}
+\cdot
+\prod_{c\in Z_{\mathrm{others}}} c
+\right)
 =
-g^{\dagger}\operatorname{gram}(B,v)g,
-$$
+1,
+\]
+where \(\tilde r\) denotes the image of \(r\) in \(L\) and integer powers are interpreted using inverses for negative exponents. The product is taken in the displayed order: roots, then Gauss sums, then the elements \(\tilde r^e\), then the remaining local units.
 
-where $g^{\dagger}$ is the conjugate transpose of $g$, and
-
-$$
-\det(\operatorname{gram}(B,v'))
+<!-- lean: Formalism.LatticeLocalGlobalTheory.gram -->
+**Definition 10 (Gram matrix of a sesquilinear form).** The definition `gram` is the following. Let \(K\) be a commutative ring equipped with an involution \(*\), and let \(M\) be a \(K\)-module. Let
+\[
+B:M\times M\to K
+\]
+be sesquilinear, conjugate-linear in the first variable and linear in the second. For an index set \(N\) and a family \(v:N\to M\), the Gram matrix \(\operatorname{Gram}(B;v)\) is the \(N\times N\) matrix with entries
+\[
+\bigl(\operatorname{Gram}(B;v)\bigr)_{ij}
 =
-\operatorname{star}(\det g)\cdot \det g\cdot \det(\operatorname{gram}(B,v)).
-$$
+B\bigl(v(i),v(j)\bigr).
+\]
 
----
-
-## D12. `Formalism.LatticeLocalGlobalTheory.DualGram`
-
-This declaration has no declaration-level parameters. It defines the proposition asserting the following.
-
-Let $K$ be a field with a star structure, let $M$ be a $K$-vector space, and let $n$ be a finite type with decidable equality. Let
-
-$$
-B:M\to \operatorname{Hom}_K(M,K)
-$$
-
-be star-linear in the first variable and linear in the second. Assume $B$ is Hermitian:
-
-$$
-\operatorname{star}(B(x,y))=B(y,x)
-$$
-
-for all $x,y\in M$.
-
-Let $v$ be a $K$-basis of $M$ indexed by $n$, and let $w:n\to M$ be another family. Assume that for all $i,j$,
-
-$$
-B(w_i,v_j)=
-\begin{cases}
-1,& i=j,\\
-0,& i\neq j.
-\end{cases}
-$$
-
+<!-- lean: Formalism.LatticeLocalGlobalTheory.GramChange -->
+**Proposition 11 (Change of basis for Gram matrices).** The proposition `GramChange` asserts the following. Let \(K\) be a commutative ring equipped with an involution \(*\), let \(M\) be a \(K\)-module, and let
+\[
+B:M\times M\to K
+\]
+be sesquilinear, conjugate-linear in the first variable and linear in the second. Let \(N\) be a finite index set, let \(v:N\to M\), and let \(A\) be an \(N\times N\) matrix over \(K\). Define
+\[
+v'(j)=\sum_{i\in N} A_{ij}\,v(i).
+\]
 Then
+\[
+\operatorname{Gram}(B;v')
+=
+A^{\dagger}\operatorname{Gram}(B;v)A,
+\]
+where \(A^{\dagger}\) is the conjugate transpose, and
+\[
+\det \operatorname{Gram}(B;v')
+=
+\overline{\det A}\;\det A\;\det \operatorname{Gram}(B;v).
+\]
 
-$$
-\operatorname{gram}(B,w)=\operatorname{gram}(B,v)^{-1},
-$$
-
+<!-- lean: Formalism.LatticeLocalGlobalTheory.DualGram -->
+**Proposition 12 (Dual basis and inverse Gram matrix).** The proposition `DualGram` asserts the following. Let \(K\) be a field equipped with an involution \(*\), let \(M\) be a \(K\)-vector space, and let
+\[
+B:M\times M\to K
+\]
+be sesquilinear, conjugate-linear in the first variable and linear in the second, and Hermitian in the sense that
+\[
+\overline{B(x,y)}=B(y,x)
+\]
+for all \(x,y\in M\). Let \(N\) be a finite index set, let \(v:N\to M\) be a basis of \(M\), and let \(w:N\to M\) be a family satisfying
+\[
+B\bigl(w(i),v(j)\bigr)=\delta_{ij}
+\]
+for all \(i,j\in N\), where \(\delta_{ij}=1\) if \(i=j\) and \(0\) otherwise. Then
+\[
+\operatorname{Gram}(B;w)
+=
+\bigl(\operatorname{Gram}(B;v)\bigr)^{-1},
+\]
 and
+\[
+\det \operatorname{Gram}(B;w)\,
+\det \operatorname{Gram}(B;v)
+=
+1.
+\]
 
-$$
-\det(\operatorname{gram}(B,w))\cdot \det(\operatorname{gram}(B,v))=1.
-$$
-
----
-
-## D13. `Formalism.LatticeLocalGlobalTheory.PrincipalDatumIdentity`
-
-This declaration has no declaration-level parameters. It defines the proposition asserting the following.
-
-Let $\Gamma$ be a commutative group and let $J$ be a finite type. Let
-
-$$
-ww,wwb,ll:J\to \Gamma,\qquad e:J\to\mathbb Z,
-$$
-
-and let
-
-$$
-c,cb,Nc,sd,ddEK,A0,A0b,ddE,xi0\in \Gamma.
-$$
-
-Assume, in order:
-
-1. For every $j\in J$,
-
-$$
-ll_j=ww_j\cdot wwb_j.
-$$
-
-2.
-
-$$
-ddEK=\prod_{j\in J} ll_j^{e_j}.
-$$
-
-3.
-
-$$
-A0=\prod_{j\in J} ww_j^{-e_j}.
-$$
-
-4.
-
-$$
-A0b=\prod_{j\in J} wwb_j^{-e_j}.
-$$
-
-5.
-
-$$
-c\cdot cb=Nc.
-$$
-
-6.
-
-$$
-ddE=ddEK\cdot sd.
-$$
-
-7.
-
-$$
-xi0=Nc^{-1}\cdot sd^{-1}.
-$$
-
+<!-- lean: Formalism.LatticeLocalGlobalTheory.PrincipalDatumIdentity -->
+**Proposition 13 (Principal datum identity).** The proposition `PrincipalDatumIdentity` asserts the following. Let \(\Gamma\) be a commutative group written multiplicatively, and let \(J\) be a finite index set. Let \(u_j,\tilde u_j,\ell_j\in\Gamma\) for \(j\in J\), and let \(e_j\in\mathbb Z\). Let
+\[
+c,\ c',\ N,\ s,\ D,\ A,\ A',\ E,\ \xi\in\Gamma.
+\]
+Assume that
+\[
+\ell_j=u_j\tilde u_j
+\]
+for every \(j\in J\), that
+\[
+D=\prod_{j\in J}\ell_j^{\,e_j},
+\qquad
+A=\prod_{j\in J}u_j^{\,-e_j},
+\qquad
+A'=\prod_{j\in J}\tilde u_j^{\,-e_j},
+\]
+and that
+\[
+c c'=N,
+\qquad
+E=D s,
+\qquad
+\xi=N^{-1}s^{-1}.
+\]
 Then
-
-$$
-xi0\cdot (c\cdot A0)\cdot (cb\cdot A0b)\cdot ddE=1.
-$$
-
-All powers are integer powers in the commutative group $\Gamma$, and the products are finite products over $J$.
+\[
+\xi\,(c A)\,(c' A')\,E=1.
+\]

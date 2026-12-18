@@ -1,379 +1,268 @@
 ---
 module: "src/Formalism/FrobeniusOrbits/HostThickExists.lean"
-declarations: ["Formalism.FrobeniusOrbits.InTranslate", "Formalism.FrobeniusOrbits.bern", "Formalism.FrobeniusOrbits.HostTops", "Formalism.FrobeniusOrbits.HostConductor"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "cca2a3e871596485d762e99adad2d96859f83ded12dc89f247684e714a9dfd7f", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 13, "undecided": 6, "verified": 4, "wrong": 3}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `Formalism.FrobeniusOrbits`. It opens `NumberField`, `IntermediateField`, and `Ideal`, uses scoped notation for pointwise actions, and inside the namespace opens `Formalism.TwoAdicCyclotomicDecomposition`. The whole module is inside a `noncomputable section`; some definitions also open `Classical` locally. There are no ambient variables declared once for all declarations. All listed declarations are definitions, not theorems.
+## Overview
 
-In the declarations below, $\mathcal O(K)$ denotes the ring of integers of a number field or intermediate field $K$, and $\operatorname{Aut}_{\mathbb Q}(K)$ denotes the $\mathbb Q$-algebra automorphism group of $K$. Reference names such as `Formalism.TwoAdicCyclotomicDecomposition.HypOdd`, `Formalism.TwoAdicCyclotomicDecomposition.IsLayer`, `Formalism.FrobeniusOrbits.hostE`, `Formalism.FrobeniusOrbits.hostF`, `Formalism.FrobeniusOrbits.Kd`, `Formalism.FrobeniusOrbits.KinE`, `Formalism.FrobeniusOrbits.galE`, `Formalism.FrobeniusOrbits.Psi`, and `Formalism.FrobeniusOrbits.cc` are used as in the supplied reference material.
+This module defines auxiliary predicates and states the combinatorial and arithmetic “host” propositions used to control Frobenius orbits; it contains only these definitions and proposition statements, without proofs. The central existence assertion is the thick-existence property: for every sufficiently large modulus and length parameter, one can find a relation-free finite set of natural numbers of size roughly the modulus divided by the length, up to a subexponential factor. The geometric input is the thick-orbit property, which says that no arithmetic progression of bounded length can meet a translate of such a relation-free set too often. The module also records a weighted Bernoulli selection principle and six arithmetic host properties: a pro-\(g\) order statement, a linear-stabilizer vanishing statement, an ordinary-prime criterion, a self-duality statement for a relative different, a conductor criterion, and the eta sign compatibility conditions.
 
-For types: D5 uses a universe-polymorphic type $\alpha$ with a `Fintype` instance; D12 uses a universe-polymorphic type $L$. In D6, both $\alpha$ and $\iota$ are types in `Type` (the lowest universe), not arbitrary universes. In D7, $G$ is a type in `Type`. In D8–D11 and D13, $L$ is a type in `Type`.
+## Preliminaries and Layer Notation
 
-## D1. `Formalism.FrobeniusOrbits.NoRel`
+For a number field \(F\), let \(\mathcal O_F\) denote its ring of integers. For an extension \(E/F\) and an ideal \(\mathfrak a\) of \(\mathcal O_F\), let \(\operatorname{PrimesOver}_E(\mathfrak a)\) be the finite set of prime ideals of \(\mathcal O_E\) lying over \(\mathfrak a\). For a prime ideal \(\mathfrak p\) of \(\mathcal O_F\), its inertia degree in \(E\) is written \(\operatorname{inertiaDeg}_E(\mathfrak p)\). For an extension \(E/K\), \(\operatorname{Diff}(E/K)\) denotes the relative different ideal in \(\mathcal O_E\), and \(\operatorname{Tr}_{E/K}\) denotes the field trace.
 
-This defines a proposition-valued predicate `NoRel` with explicit parameters $T : \mathrm{Finset}(\mathbb N)$ and $L : \mathbb N$. It holds if and only if, for all pairwise distinct $s_1,s_2,s_3\in T$, and all integers $i,j$ with
+For natural numbers \(q,d\), the odd-prime hypothesis \(\mathrm{HypOdd}(q,d)\) means that \(q\) and \(d\) are primes, \(q\ne d\), and neither \(q\) nor \(d\) is \(2\). The host-prime hypothesis \(\mathrm{HostHyp}(q,d)\) means that \(q\) and \(d\) are primes,
+\[
+q\equiv 3\pmod 8,\qquad d\equiv 7\pmod {16},
+\]
+and the Jacobi symbol \((-d/q)\) equals \(1\).
 
-$$
-0<|i|,\qquad |i|\le L,\qquad 0<|j|,\qquad |j|\le L,\qquad i\ne j,
-$$
-
-one has
-
-$$
-j\bigl((s_2:\mathbb Z)-s_1\bigr)\ne i\bigl((s_3:\mathbb Z)-s_1\bigr).
-$$
-
-Here $s_1,s_2,s_3$ are regarded as integers by coercion.
-
-## D2. `Formalism.FrobeniusOrbits.InTranslate`
-
-This defines a proposition-valued predicate `InTranslate`. The natural number $n$ is implicit; the parameters $T:\mathrm{Finset}(\mathbb N)$, $u_0:\mathbb Z/n\mathbb Z$, and $x:\mathbb Z/n\mathbb Z$ are explicit. It holds if and only if there exists $s\in T$ such that, in $\mathbb Z/n\mathbb Z$,
-
-$$
-x=(s:\mathbb Z/n\mathbb Z)+u_0.
-$$
-
-## D3. `Formalism.FrobeniusOrbits.HostThickOrbit`
-
-This is a proposition with no explicit parameters. It uses classical logic. It asserts the following.
-
-For all natural numbers $n,L$ with $0<n$ and $2\le L$, and every finite set $T\subseteq\mathbb N$, if
-
-$$
-4Ls<n\quad\text{for all }s\in T
-$$
-
-and `NoRel T L` holds, then for all $u_0,t,h\in\mathbb Z/n\mathbb Z$, the following two assertions hold.
-
-1. If $4L<\operatorname{addOrderOf}(h)$, then for every integer $i_0$, the number of integers $i$ with $i_0\le i<i_0+L$ such that
-
-$$
-t+i h\in T+u_0
-$$
-
-in the sense of `InTranslate T u₀ (t + i • h)` is at most $2$.
-
-2. If $\operatorname{addOrderOf}(h)\le 4L$, then the set of $x\in\mathbb Z/n\mathbb Z$ for which there exists an integer $i$ with
-
-$$
-x=t+i h
-$$
-
-and `InTranslate T u₀ x` holds has cardinality at most $1$.
-
-Here $i h$ denotes the integer multiple of $h$ in the additive group $\mathbb Z/n\mathbb Z$, and `Finset.Ico i₀ (i₀ + L)` is the integer interval $[i_0,i_0+L)$.
-
-## D4. `Formalism.FrobeniusOrbits.HostThickExists`
-
-This is a proposition with no explicit parameters. It asserts that there exists a real number $C>0$ such that for all natural numbers $n,L$ with $2\le L$, there exists a finite set $T\subseteq\mathbb N$ satisfying:
-
-1. $4Ls<n$ for every $s\in T$;
-2. `NoRel T L` holds;
-3. the lower bound
-
-$$
-n\cdot \exp\!\left(-C\sqrt{\log n\cdot \log L}\right)/L\le |T|,
-$$
-
-where $n$ and $|T|$ are regarded as real numbers and $\log$ is the real logarithm.
-
-## D5. `Formalism.FrobeniusOrbits.bern`
-
-This defines a real-valued function. The type $\alpha$ is implicit and universe-polymorphic, with an implicit `Fintype α` instance. The parameters $\delta:\mathbb R$ and $T:\mathrm{Finset}(\alpha)$ are explicit. The value is
-
-$$
-\operatorname{bern}(\delta,T)=\delta^{|T|}(1-\delta)^{|\alpha|-|T|},
-$$
-
-where $|\alpha|$ is `Fintype.card α` and $|T|$ is the cardinality of the finite set $T$.
-
-## D6. `Formalism.FrobeniusOrbits.HostTops`
-
-This is a proposition with no explicit parameters, using classical logic. Its bound types $\alpha$ and $\iota$ both lie in `Type` (the lowest universe), and both have implicit `Fintype` instances.
-
-The proposition says: for all finite types $\alpha,\iota$, all $\delta,\beta:\mathbb R$, all $\omega:\iota\to\mathbb R$, and all predicates
-
-$$
-\mathrm{BAD}:\iota\to\alpha\to\mathrm{Finset}(\alpha)\to\mathrm{Prop},
-$$
-
-if
-
-$$
-0<\delta,\qquad \delta\le 1,\qquad 0\le\beta,\qquad 0\le\omega(p)\ \text{for all }p,
-$$
-
+Let \(F_{\mathrm{lay}}\) be a number field with elements \(\zeta_{\mathrm{lay}},a_{\mathrm{lay}},b_{\mathrm{lay}}\in F_{\mathrm{lay}}\). The layer condition \(\mathrm{Layer}_{e+2}(q,d;\zeta_{\mathrm{lay}},a_{\mathrm{lay}},b_{\mathrm{lay}})\) means that \(\zeta_{\mathrm{lay}}\) is a primitive \(2^{e+2}\)-nd root of unity,
+\[
+a_{\mathrm{lay}}^2=-q,\qquad b_{\mathrm{lay}}^2=-d,
+\]
 and
+\[
+\mathbb Q(\zeta_{\mathrm{lay}},a_{\mathrm{lay}},b_{\mathrm{lay}})=F_{\mathrm{lay}}.
+\]
 
-$$
-16\le \delta|\alpha|,
-$$
+Given such a layer, let \(E_{\mathrm{host}}=E_0(a,b)F_1(\zeta)=\mathbb Q(a,b,\zeta+\zeta^{-1})\) be the host field, the compositum of \(E_0(a,b)=\mathbb Q(a,b)\) and \(F_1(\zeta)=\mathbb Q(\zeta+\zeta^{-1})\). Let \(F_{\mathrm{real}}\) be the maximal real subfield of \(E_{\mathrm{host}}\), and let \(K_{\mathrm{in}}=\mathbb Q(b_E)\) be the intermediate field generated by \(b_E\) (the element \(b\) viewed inside \(E_{\mathrm{host}}\)). Set
+\[
+G_0=(\mathbb Z^\times)^2=\{\pm1\}^2,
+\qquad
+H_e=(\mathbb Z/2^{e+2}\mathbb Z)^\times/\langle -1\rangle .
+\]
+Let
+\[
+\Gamma_{\mathrm{gal},e}\colon \operatorname{Aut}_{\mathbb Q}(E_{\mathrm{host}})\to G_0\times H_e
+\]
+be the Galois map whose first coordinate is the pair of signs on \(a_E,b_E\) (\(+1\) if fixed, \(-1\) otherwise), and whose second coordinate \(h_{\mathrm{part}}(\sigma)\in H_e\) is the class of a unit \(u\in(\mathbb Z/2^{e+2}\mathbb Z)^\times\) with \(\sigma(\zeta+\zeta^{-1})=\zeta^u+\zeta^{-u}\) (or \(1\) if none exists). Let \(\Psi_{\mathrm{host},e}=\{((s_1,s_2),h)\in G_0\times H_e : s_2=1\}\) be the kernel of the homomorphism \(\mathrm{chD}_e\colon ((s_1,s_2),h)\mapsto s_2\), and let \(c_{\mathrm{cc},e}=(c_0,1)=((-1,-1),1)\in G_0\times H_e\), where \(c_0=(-1,-1)\in G_0\).
 
-and if for all $p\in\iota$ and $t\in\alpha$,
+For a prime \(P\) of \(\mathcal O_{E_{\mathrm{host}}}\) over a rational prime, write \(\operatorname{ArithFrob}_P(\sigma)\) for the assertion that \(\sigma\) is an arithmetic Frobenius at \(P\) over \(\mathbb Z\).
 
-$$
-\sum_{T\subseteq \alpha}\begin{cases}
-\operatorname{bern}(\delta,T),& t\in T\ \text{and}\ \mathrm{BAD}(p,t,T),\\
+## Definitions
+
+<!-- lean: Formalism.FrobeniusOrbits.NoRel -->
+**Definition 1 (No-relation condition).** Let \(\mathcal A_{\mathrm{nr}}\subset\mathbb N\) be finite and let \(B_{\mathrm{nr}}\in\mathbb N\). The no-relation condition \(\mathrm{NoRel}(\mathcal A_{\mathrm{nr}},B_{\mathrm{nr}})\) holds when, for every three pairwise distinct elements \(s_1,s_2,s_3\in\mathcal A_{\mathrm{nr}}\) and all nonzero integers \(\alpha_{\mathrm{nr}},\beta_{\mathrm{nr}}\) with
+\[
+|\alpha_{\mathrm{nr}}|\le B_{\mathrm{nr}},\qquad |\beta_{\mathrm{nr}}|\le B_{\mathrm{nr}},\qquad \alpha_{\mathrm{nr}}\ne \beta_{\mathrm{nr}},
+\]
+one has
+\[
+\beta_{\mathrm{nr}}(s_2-s_1)\ne \alpha_{\mathrm{nr}}(s_3-s_1).
+\]
+Thus three points of the set admit no nontrivial bounded integer affine relation relative to the first point.
+
+<!-- lean: Formalism.FrobeniusOrbits.InTranslate -->
+**Definition 2 (Translate membership).** Let \(m_{\mathrm{tr}}\) be a natural modulus, let \(\mathcal A_{\mathrm{tr}}\subset\mathbb N\) be finite, and let \(u_{\mathrm{tr}},x_{\mathrm{tr}}\in\mathbb Z/m_{\mathrm{tr}}\mathbb Z\). The predicate \(\mathrm{InTranslate}_{\mathcal A_{\mathrm{tr}}}(u_{\mathrm{tr}},x_{\mathrm{tr}})\) holds when there exists \(s_{\mathrm{tr}}\in\mathcal A_{\mathrm{tr}}\) such that
+\[
+x_{\mathrm{tr}}=u_{\mathrm{tr}}+\overline{s_{\mathrm{tr}}}
+\]
+in \(\mathbb Z/m_{\mathrm{tr}}\mathbb Z\), where \(\overline{s_{\mathrm{tr}}}\) denotes the reduction of \(s_{\mathrm{tr}}\) modulo \(m_{\mathrm{tr}}\). In other words, \(x_{\mathrm{tr}}\) lies in the translate of the reduction of \(\mathcal A_{\mathrm{tr}}\) by \(u_{\mathrm{tr}}\).
+
+<!-- lean: Formalism.FrobeniusOrbits.HostThickOrbit -->
+**Definition 3 (Thick-orbit property).** Let \(N_{\mathrm{orb}},L_{\mathrm{orb}}\in\mathbb N\) with \(N_{\mathrm{orb}}>0\) and \(L_{\mathrm{orb}}\ge 2\). Let \(\mathcal T_{\mathrm{orb}}\subset\mathbb N\) be finite, satisfying
+\[
+4L_{\mathrm{orb}}s_{\mathrm{orb}}<N_{\mathrm{orb}}
+\]
+for every \(s_{\mathrm{orb}}\in\mathcal T_{\mathrm{orb}}\), and assume \(\mathrm{NoRel}(\mathcal T_{\mathrm{orb}},L_{\mathrm{orb}})\). For
+\[
+u_{\mathrm{orb}},t_{\mathrm{orb}},h_{\mathrm{orb}}\in\mathbb Z/N_{\mathrm{orb}}\mathbb Z,
+\]
+let \(\operatorname{ord}_{\mathrm{add}}(h_{\mathrm{orb}})\) be the additive order of \(h_{\mathrm{orb}}\). The thick-orbit property asserts the following two alternatives.
+
+1. If \(4L_{\mathrm{orb}}<\operatorname{ord}_{\mathrm{add}}(h_{\mathrm{orb}})\), then for every integer \(i_{0,\mathrm{orb}}\),
+\[
+\#\left\{i_{\mathrm{orb}}\in\mathbb Z:\ i_{0,\mathrm{orb}}\le i_{\mathrm{orb}}<i_{0,\mathrm{orb}}+L_{\mathrm{orb}},\ 
+t_{\mathrm{orb}}+i_{\mathrm{orb}}h_{\mathrm{orb}}\in \mathcal T_{\mathrm{orb}}+u_{\mathrm{orb}}\right\}\le 2,
+\]
+where \(\mathcal T_{\mathrm{orb}}+u_{\mathrm{orb}}\) denotes translate membership in the sense of Definition 2.
+
+2. If \(\operatorname{ord}_{\mathrm{add}}(h_{\mathrm{orb}})\le 4L_{\mathrm{orb}}\), then
+\[
+\#\left\{x_{\mathrm{orb}}\in\mathbb Z/N_{\mathrm{orb}}\mathbb Z:\ 
+x_{\mathrm{orb}}=t_{\mathrm{orb}}+i_{\mathrm{orb}}h_{\mathrm{orb}}\text{ for some }i_{\mathrm{orb}}\in\mathbb Z,
+\ x_{\mathrm{orb}}\in \mathcal T_{\mathrm{orb}}+u_{\mathrm{orb}}\right\}\le 1.
+\]
+
+The property is the assertion that this holds for all such data.
+
+<!-- lean: Formalism.FrobeniusOrbits.HostThickExists -->
+**Definition 4 (Thick-existence property).** There exists a real constant \(C_{\mathrm{ex}}>0\) such that for all natural numbers \(N_{\mathrm{ex}},L_{\mathrm{ex}}\) with \(L_{\mathrm{ex}}\ge 2\), there is a finite set \(\mathcal T_{\mathrm{ex}}\subset\mathbb N\) satisfying:
+1. \(4L_{\mathrm{ex}}s_{\mathrm{ex}}<N_{\mathrm{ex}}\) for every \(s_{\mathrm{ex}}\in\mathcal T_{\mathrm{ex}}\);
+2. \(\mathrm{NoRel}(\mathcal T_{\mathrm{ex}},L_{\mathrm{ex}})\);
+3. 
+\[
+\frac{N_{\mathrm{ex}}}{L_{\mathrm{ex}}}\exp\!\left(-C_{\mathrm{ex}}\sqrt{\log N_{\mathrm{ex}}\,\log L_{\mathrm{ex}}}\right)
+\le \#\mathcal T_{\mathrm{ex}}.
+\]
+
+<!-- lean: Formalism.FrobeniusOrbits.bern -->
+**Definition 5 (Bernoulli weight).** Let \(\alpha_{\mathrm{bern}}\) be a finite set, let \(\delta_{\mathrm{bern}}\in\mathbb R\), and let \(\mathcal S_{\mathrm{bern}}\subseteq\alpha_{\mathrm{bern}}\). The Bernoulli weight of \(\mathcal S_{\mathrm{bern}}\) is
+\[
+\operatorname{bern}_{\delta_{\mathrm{bern}}}(\mathcal S_{\mathrm{bern}})
+=
+\delta_{\mathrm{bern}}^{\#\mathcal S_{\mathrm{bern}}}
+(1-\delta_{\mathrm{bern}})^{\#\alpha_{\mathrm{bern}}-\#\mathcal S_{\mathrm{bern}}}.
+\]
+
+<!-- lean: Formalism.FrobeniusOrbits.HostTops -->
+**Definition 6 (Weighted Bernoulli selection).** Let \(\mathcal X_{\mathrm{tops}}\) and \(\mathcal I_{\mathrm{tops}}\) be finite sets. Let \(\delta_{\mathrm{tops}},\beta_{\mathrm{tops}}\in\mathbb R\), let \(\omega_{\mathrm{tops}}\colon\mathcal I_{\mathrm{tops}}\to\mathbb R\), and let
+\[
+\mathrm{BAD}_{\mathrm{tops}}\colon \mathcal I_{\mathrm{tops}}\times\mathcal X_{\mathrm{tops}}\times\mathcal P(\mathcal X_{\mathrm{tops}})\to\{\text{true},\text{false}\}
+\]
+be a bad-set predicate. Assume:
+\[
+0<\delta_{\mathrm{tops}}\le 1,\qquad 0\le \beta_{\mathrm{tops}},\qquad
+\omega_{\mathrm{tops}}(\nu_{\mathrm{tops}})\ge 0
+\text{ for all }\nu_{\mathrm{tops}}\in\mathcal I_{\mathrm{tops}},
+\]
+and
+\[
+16\le \delta_{\mathrm{tops}}\,\#\mathcal X_{\mathrm{tops}}.
+\]
+Assume also that for every \(\nu_{\mathrm{tops}}\in\mathcal I_{\mathrm{tops}}\) and every \(t_{\mathrm{tops}}\in\mathcal X_{\mathrm{tops}}\),
+\[
+\sum_{\mathcal T\subseteq\mathcal X_{\mathrm{tops}}}
+\begin{cases}
+\operatorname{bern}_{\delta_{\mathrm{tops}}}(\mathcal T),&
+t_{\mathrm{tops}}\in\mathcal T\ \text{and}\ \mathrm{BAD}_{\mathrm{tops}}(\nu_{\mathrm{tops}},t_{\mathrm{tops}},\mathcal T),\\
 0,&\text{otherwise},
 \end{cases}
-\le \beta\delta,
-$$
-
-where the sum is over all finite subsets $T\subseteq\alpha$, then there exists a finite set $T\subseteq\alpha$ such that
-
-$$
-\frac{\delta|\alpha|}{2}\le |T|,\qquad |T|\le 2\delta|\alpha|,
-$$
-
+\le \beta_{\mathrm{tops}}\delta_{\mathrm{tops}}.
+\]
+Then there exists \(\mathcal T_{\mathrm{tops}}\subseteq\mathcal X_{\mathrm{tops}}\) such that
+\[
+\frac{\delta_{\mathrm{tops}}\#\mathcal X_{\mathrm{tops}}}{2}
+\le \#\mathcal T_{\mathrm{tops}}
+\le 2\delta_{\mathrm{tops}}\#\mathcal X_{\mathrm{tops}},
+\]
 and
-
-$$
-\sum_{p\in\iota}\omega(p)\cdot \#\{t\in T:\mathrm{BAD}(p,t,T)\}
+\[
+\sum_{\nu_{\mathrm{tops}}\in\mathcal I_{\mathrm{tops}}}
+\omega_{\mathrm{tops}}(\nu_{\mathrm{tops}})
+\#\left\{t_{\mathrm{tops}}\in\mathcal T_{\mathrm{tops}}:\ 
+\mathrm{BAD}_{\mathrm{tops}}(\nu_{\mathrm{tops}},t_{\mathrm{tops}},\mathcal T_{\mathrm{tops}})\right\}
 \le
-4\beta\delta|\alpha|\sum_{p\in\iota}\omega(p).
-$$
+4\beta_{\mathrm{tops}}\delta_{\mathrm{tops}}\#\mathcal X_{\mathrm{tops}}
+\sum_{\nu_{\mathrm{tops}}\in\mathcal I_{\mathrm{tops}}}\omega_{\mathrm{tops}}(\nu_{\mathrm{tops}}).
+\]
+The property asserts that this conclusion holds for every such finite data.
 
-The cardinalities and sums are interpreted as real numbers.
+<!-- lean: Formalism.FrobeniusOrbits.HostProG -->
+**Definition 7 (Pro-\(g\) order property).** Let \(g_{\mathrm{pro}}\) be a prime. Let \(G_{\mathrm{pro}}\) be a compact, totally disconnected topological group such that every open normal subgroup \(N_{\mathrm{pro}}\) has index a power of \(g_{\mathrm{pro}}\):
+\[
+[G_{\mathrm{pro}}:N_{\mathrm{pro}}]=g_{\mathrm{pro}}^{m_{\mathrm{pro}}}
+\]
+for some \(m_{\mathrm{pro}}\in\mathbb N\). Then every finite-order element \(x_{\mathrm{pro}}\in G_{\mathrm{pro}}\) has order a power of \(g_{\mathrm{pro}}\). The property asserts this for every prime \(g_{\mathrm{pro}}\) and every such group \(G_{\mathrm{pro}}\).
 
-## D7. `Formalism.FrobeniusOrbits.HostProG`
+<!-- lean: Formalism.FrobeniusOrbits.HostStab -->
+**Definition 8 (Linear-stabilizer vanishing).** Let \(e_{\mathrm{stab}},q_{\mathrm{stab}},d_{\mathrm{stab}}\in\mathbb N\) satisfy \(\mathrm{HypOdd}(q_{\mathrm{stab}},d_{\mathrm{stab}})\). Let \(F_{\mathrm{stab}}\) be a number field with elements \(\zeta_{\mathrm{stab}},a_{\mathrm{stab}},b_{\mathrm{stab}}\) satisfying the layer condition for \(e_{\mathrm{stab}}+2\), \(q_{\mathrm{stab}}\), and \(d_{\mathrm{stab}}\). Let \(k_{\mathrm{stab}}\in\mathbb N\) and let \(g_{\mathrm{stab}}\) be a prime such that
+\[
+2^{e_{\mathrm{stab}}+2}k_{\mathrm{stab}}<g_{\mathrm{stab}}-1.
+\]
+Let \(\Gamma_{\mathrm{stab}}\) be a subgroup of \(\operatorname{GL}_{k_{\mathrm{stab}}}(E_{\mathrm{host}})\) such that every \(\gamma_{\mathrm{stab}}\in\Gamma_{\mathrm{stab}}\) has order a power of \(g_{\mathrm{stab}}\). Then \(\Gamma_{\mathrm{stab}}\) is trivial. The property asserts this for all such data.
 
-This is a proposition with no explicit parameters. The group $G$ is a type in `Type` (the lowest universe), with implicit assumptions that $G$ is a group, a topological space, a topological group, compact, and totally disconnected.
-
-The proposition asserts: for every prime $g:\mathbb N$, if every open normal subgroup $N\trianglelefteq G$ has index a power of $g$, i.e. for every open normal $N$ there exists $m:\mathbb N$ with
-
-$$
-N.\mathrm{index}=g^m,
-$$
-
-then every element $x\in G$ of finite order has order a power of $g$: there exists $m:\mathbb N$ such that
-
-$$
-\operatorname{orderOf}(x)=g^m.
-$$
-
-## D8. `Formalism.FrobeniusOrbits.HostStab`
-
-This is a proposition with no explicit parameters. It quantifies over natural numbers $e,q,d$ satisfying `Formalism.TwoAdicCyclotomicDecomposition.HypOdd q d`. The field $L$ is a type in `Type` (the lowest universe), with implicit `Field L` and `NumberField L` instances. It also quantifies over $\zeta,a,b:L$ satisfying `Formalism.TwoAdicCyclotomicDecomposition.IsLayer (e+2) q d ζ a b`.
-
-Then, for all natural numbers $k,g$ with $g$ prime and
-
-$$
-2^{e+2}k<g-1,
-$$
-
-and for every subgroup
-
-$$
-\Gamma\le \mathrm{GL}_k\bigl(\texttt{hostE}\,\zeta\,a\,b\bigr),
-$$
-
-if every element $\gamma\in\Gamma$ has order a power of $g$, meaning there exists $m:\mathbb N$ with
-
-$$
-\operatorname{orderOf}(\gamma)=g^m,
-$$
-
-then $\Gamma$ is the trivial subgroup $\bot$.
-
-## D9. `Formalism.FrobeniusOrbits.HostOrdinary`
-
-This is a proposition with no explicit parameters. It quantifies over $e,q,d:\mathbb N$ satisfying `Formalism.FrobeniusOrbits.HostHyp q d`. The field $L$ is a type in `Type` (the lowest universe), with implicit `Field L` and `NumberField L` instances. It quantifies over $\zeta,a,b:L$ satisfying
-
-$$
-\texttt{IsLayer}\,(e+2)\,q\,d\,\zeta\,a\,b.
-$$
-
-It then quantifies over a natural number $p$ with $p$ prime, and a prime ideal
-
-$$
-P\trianglelefteq \mathcal O(\texttt{hostE}\,\zeta\,a\,b)
-$$
-
-lying over the principal ideal $(p)\subseteq\mathbb Z$.
-
-The asserted equivalence is:
-
-$$
+<!-- lean: Formalism.FrobeniusOrbits.HostOrdinary -->
+**Definition 9 (Ordinary-prime criterion).** Let \(e_{\mathrm{ord}},q_{\mathrm{ord}},d_{\mathrm{ord}}\in\mathbb N\) satisfy \(\mathrm{HostHyp}(q_{\mathrm{ord}},d_{\mathrm{ord}})\). Let \(F_{\mathrm{ord}}\) be a number field with elements \(\zeta_{\mathrm{ord}},a_{\mathrm{ord}},b_{\mathrm{ord}}\) satisfying the layer condition for \(e_{\mathrm{ord}}+2\), \(q_{\mathrm{ord}}\), and \(d_{\mathrm{ord}}\). Let \(p_{\mathrm{ord}}\) be a prime and let \(P_{\mathrm{ord}}\) be a prime ideal of \(\mathcal O_{E_{\mathrm{host}}}\) lying over \(p_{\mathrm{ord}}\mathbb Z\). The ordinary-prime criterion is the equivalence
+\[
 \begin{aligned}
-&\Bigl(\forall \sigma,\tau\in \operatorname{Aut}_{\mathbb Q}(\texttt{hostE}\,\zeta\,a\,b),\\
-&\qquad \tau\in \operatorname{Stab}(P)\implies
-\bigl(\texttt{galE}\,e\,\zeta\,a\,b\,(\sigma\tau)\in \texttt{Psi}\,e
-\iff \texttt{galE}\,e\,\zeta\,a\,b\,\sigma\in \texttt{Psi}\,e\bigr)\Bigr)\\
-&\iff
-\#\{\text{prime ideals over }(p)\text{ in }\mathcal O(\texttt{Kd}\,b)\}=2.
+&\Bigl(\forall \sigma_{\mathrm{ord}},\tau_{\mathrm{ord}}\in\operatorname{Aut}_{\mathbb Q}(E_{\mathrm{host}}),\
+\tau_{\mathrm{ord}}P_{\mathrm{ord}}=P_{\mathrm{ord}}
+\Rightarrow
+\bigl(\Gamma_{\mathrm{gal},e_{\mathrm{ord}}}(\sigma_{\mathrm{ord}}\circ\tau_{\mathrm{ord}})\in\Psi_{\mathrm{host},e_{\mathrm{ord}}}
+\iff
+\Gamma_{\mathrm{gal},e_{\mathrm{ord}}}(\sigma_{\mathrm{ord}})\in\Psi_{\mathrm{host},e_{\mathrm{ord}}}\bigr)\Bigr)\\
+&\qquad\iff\qquad
+\#\operatorname{PrimesOver}_{K_{\mathrm{sqrt}}}(p_{\mathrm{ord}}\mathbb Z)=2,
 \end{aligned}
-$$
+\]
+where \(K_{\mathrm{sqrt}}=\mathbb Q(b_{\mathrm{ord}})\), and \(\sigma_{\mathrm{ord}}\circ\tau_{\mathrm{ord}}\) means apply \(\tau_{\mathrm{ord}}\) first and then \(\sigma_{\mathrm{ord}}\). The property asserts this for all such data.
 
-Here $\operatorname{Stab}(P)$ is the stabilizer of the ideal $P$ under the natural action of automorphisms on ideals.
-
-## D10. `Formalism.FrobeniusOrbits.HostUnimodular`
-
-This is a proposition with no explicit parameters. It quantifies over $e,q,d:\mathbb N$ satisfying `Formalism.FrobeniusOrbits.HostHyp q d`. The field $L$ is a type in `Type` (the lowest universe), with implicit `Field L` and `NumberField L` instances. It quantifies over $\zeta,a,b:L$ satisfying
-
-$$
-\texttt{IsLayer}\,(e+2)\,q\,d\,\zeta\,a\,b.
-$$
-
-Then it quantifies over an automorphism
-
-$$
-\sigma\in \operatorname{Aut}_{\mathbb Q}(\texttt{hostE}\,\zeta\,a\,b)
-$$
-
-such that
-
-$$
-\texttt{galE}\,e\,\zeta\,a\,b\,\sigma=\texttt{cc}\,e.
-$$
-
-For every ideal $\mathfrak b\trianglelefteq \mathcal O(\texttt{hostE}\,\zeta\,a\,b)$, if
-
-$$
-\operatorname{differentIdeal}\bigl(\mathcal O(\texttt{KinE}\,\zeta\,a\,b),\,
-\mathcal O(\texttt{hostE}\,\zeta\,a\,b)\bigr)
+<!-- lean: Formalism.FrobeniusOrbits.HostUnimodular -->
+**Definition 10 (Unimodularity relative to a different).** Let \(e_{\mathrm{uni}},q_{\mathrm{uni}},d_{\mathrm{uni}}\in\mathbb N\) satisfy \(\mathrm{HostHyp}(q_{\mathrm{uni}},d_{\mathrm{uni}})\). Let \(F_{\mathrm{uni}}\) be a number field with elements \(\zeta_{\mathrm{uni}},a_{\mathrm{uni}},b_{\mathrm{uni}}\) satisfying the layer condition for \(e_{\mathrm{uni}}+2\), \(q_{\mathrm{uni}}\), and \(d_{\mathrm{uni}}\). Let \(\sigma_{\mathrm{uni}}\in\operatorname{Aut}_{\mathbb Q}(E_{\mathrm{host}})\) satisfy
+\[
+\Gamma_{\mathrm{gal},e_{\mathrm{uni}}}(\sigma_{\mathrm{uni}})=c_{\mathrm{cc},e_{\mathrm{uni}}}.
+\]
+Let \(\mathfrak b_{\mathrm{uni}}\) be an ideal of \(\mathcal O_{E_{\mathrm{host}}}\) such that
+\[
+\operatorname{Diff}(E_{\mathrm{host}}/K_{\mathrm{in}})
 =
-\mathfrak b\cdot(\sigma\cdot\mathfrak b),
-$$
+\mathfrak b_{\mathrm{uni}}\,(\sigma_{\mathrm{uni}}\mathfrak b_{\mathrm{uni}}).
+\]
+Then for every \(x_{\mathrm{uni}}\in E_{\mathrm{host}}\), \(x_{\mathrm{uni}}\) belongs to the inverse fractional ideal \(\mathfrak b_{\mathrm{uni}}^{-1}\) if and only if for every \(y_{\mathrm{uni}}\in\mathfrak b_{\mathrm{uni}}^{-1}\),
+\[
+\operatorname{Tr}_{E_{\mathrm{host}}/K_{\mathrm{in}}}
+\bigl(x_{\mathrm{uni}}\,\sigma_{\mathrm{uni}}(y_{\mathrm{uni}})\bigr)
+\in \mathcal O_{K_{\mathrm{in}}},
+\]
+where \(\mathcal O_{K_{\mathrm{in}}}\) is identified with its image in \(K_{\mathrm{in}}\). The property asserts this for all such data.
 
-then for every $x\in \texttt{hostE}\,\zeta\,a\,b$,
-
-$$
-x\in \mathfrak b^{-1}
-$$
-
-as a fractional ideal if and only if for every $y\in \mathfrak b^{-1}$,
-
-$$
-\operatorname{Trace}_{\texttt{hostE}\,\zeta\,a\,b/\texttt{KinE}\,\zeta\,a\,b}
-\bigl(x\cdot \sigma(y)\bigr)
-$$
-
-lies in the image of the canonical map
-
-$$
-\mathcal O(\texttt{KinE}\,\zeta\,a\,b)\to \texttt{KinE}\,\zeta\,a\,b.
-$$
-
-Here $\mathfrak b^{-1}$ is the inverse fractional ideal of $\mathfrak b$, viewed as a fractional ideal of $\texttt{hostE}\,\zeta\,a\,b$ with denominators the nonzero divisors of its ring of integers.
-
-## D11. `Formalism.FrobeniusOrbits.HostConductor`
-
-This is a proposition with no explicit parameters. It quantifies over $e,q,d:\mathbb N$ satisfying `Formalism.FrobeniusOrbits.HostHyp q d`. The field $L$ is a type in `Type` (the lowest universe), with implicit `Field L` and `NumberField L` instances. It quantifies over $\zeta,a,b:L$ satisfying
-
-$$
-\texttt{IsLayer}\,(e+2)\,q\,d\,\zeta\,a\,b.
-$$
-
-For every positive natural number $m$, the assertion is
-
-$$
-\operatorname{Nonempty}\bigl(\operatorname{Hom}_{\mathbb Q}
-(\texttt{hostE}\,\zeta\,a\,b,\ \mathrm{CyclotomicField}(m,\mathbb Q))\bigr)
-\iff
-N_{e,q,d}\mid m,
-$$
-
-where $N_{e,q,d}$ is
-
-$$
-N_{e,q,d}=
+<!-- lean: Formalism.FrobeniusOrbits.HostConductor -->
+**Definition 11 (Conductor criterion).** Let \(e_{\mathrm{cond}},q_{\mathrm{cond}},d_{\mathrm{cond}}\in\mathbb N\) satisfy \(\mathrm{HostHyp}(q_{\mathrm{cond}},d_{\mathrm{cond}})\). Let \(F_{\mathrm{cond}}\) be a number field with elements \(\zeta_{\mathrm{cond}},a_{\mathrm{cond}},b_{\mathrm{cond}}\) satisfying the layer condition for \(e_{\mathrm{cond}}+2\), \(q_{\mathrm{cond}}\), and \(d_{\mathrm{cond}}\). For every positive integer \(m_{\mathrm{cond}}\), there exists a \(\mathbb Q\)-algebra homomorphism
+\[
+E_{\mathrm{host}}\longrightarrow \mathbb Q(\mu_{m_{\mathrm{cond}}})
+\]
+if and only if
+\[
 \begin{cases}
-q d,& e=0,\\
-2^{e+2}q d,& e\ne 0.
+q_{\mathrm{cond}}d_{\mathrm{cond}}\mid m_{\mathrm{cond}},& e_{\mathrm{cond}}=0,\\
+2^{e_{\mathrm{cond}}+2}q_{\mathrm{cond}}d_{\mathrm{cond}}\mid m_{\mathrm{cond}},& e_{\mathrm{cond}}\ne 0.
 \end{cases}
-$$
+\]
+Here \(\mathbb Q(\mu_{m_{\mathrm{cond}}})\) is the \(m_{\mathrm{cond}}\)-th cyclotomic field over \(\mathbb Q\). The property asserts this for all such data.
 
-Thus there exists a $\mathbb Q$-algebra homomorphism from $\texttt{hostE}\,\zeta\,a\,b$ to the $m$-th cyclotomic field over $\mathbb Q$ exactly when the displayed integer divides $m$.
-
-## D12. `Formalism.FrobeniusOrbits.etaF`
-
-This defines an integer-valued function. The field $L$ is implicit and universe-polymorphic, with implicit `Field L` and `NumberField L` instances. The parameters $\zeta,a,b:L$ and the ideal
-
-$$
-\mathfrak p\trianglelefteq \mathcal O(\texttt{hostF}\,\zeta\,a\,b)
-$$
-
-are explicit. The value is
-
-$$
-\eta_F(\zeta,a,b,\mathfrak p)=
+<!-- lean: Formalism.FrobeniusOrbits.etaF -->
+**Definition 12 (Eta sign).** Let \(F_{\mathrm{eta}}\) be a number field with elements \(\zeta_{\mathrm{eta}},a_{\mathrm{eta}},b_{\mathrm{eta}}\), and let \(\mathfrak p_{\mathrm{eta}}\) be an ideal of \(\mathcal O_{F_{\mathrm{real}}}\), where \(F_{\mathrm{real}}\) is the maximal real subfield of the host field \(E_{\mathrm{host}}=\mathbb Q(a_{\mathrm{eta}},b_{\mathrm{eta}},\zeta_{\mathrm{eta}}+\zeta_{\mathrm{eta}}^{-1})\). Define
+\[
+\eta(\mathfrak p_{\mathrm{eta}})=
 \begin{cases}
-1,& \#\{\text{primes over }\mathfrak p\text{ in }\mathcal O(\texttt{hostE}\,\zeta\,a\,b)\}=2,\\
--1,& \text{otherwise}.
+1,& \#\operatorname{PrimesOver}_{E_{\mathrm{host}}}(\mathfrak p_{\mathrm{eta}})=2,\\
+-1,&\text{otherwise}.
 \end{cases}
-$$
+\]
+No primality of \(\mathfrak p_{\mathrm{eta}}\) is assumed.
 
-## D13. `Formalism.FrobeniusOrbits.HostEta`
+<!-- lean: Formalism.FrobeniusOrbits.HostEta -->
+**Definition 13 (Eta compatibility).** Let \(e_{\mathrm{eta}},q_{\mathrm{eta}},d_{\mathrm{eta}}\in\mathbb N\) satisfy \(\mathrm{HostHyp}(q_{\mathrm{eta}},d_{\mathrm{eta}})\). Let \(F_{\mathrm{hosteta}}\) be a number field with elements \(\zeta_{\mathrm{hosteta}},a_{\mathrm{hosteta}},b_{\mathrm{hosteta}}\) satisfying the layer condition for \(e_{\mathrm{eta}}+2\), \(q_{\mathrm{eta}}\), and \(d_{\mathrm{eta}}\). The eta compatibility property consists of the following three assertions.
 
-This is a proposition with no explicit parameters. It quantifies over $e,q,d:\mathbb N$ satisfying `Formalism.FrobeniusOrbits.HostHyp q d`. The field $L$ is a type in `Type` (the lowest universe), with implicit `Field L` and `NumberField L` instances. It quantifies over $\zeta,a,b:L$ satisfying
+1. For every nonzero prime ideal \(\mathfrak p_{\mathrm{real}}\) of \(\mathcal O_{F_{\mathrm{real}}}\),
+\[
+\#\operatorname{PrimesOver}_{E_{\mathrm{host}}}(\mathfrak p_{\mathrm{real}})=2
+\quad\text{or}\quad
+\left(
+\#\operatorname{PrimesOver}_{E_{\mathrm{host}}}(\mathfrak p_{\mathrm{real}})=1
+\ \text{and}\ 
+\operatorname{inertiaDeg}_{E_{\mathrm{host}}}(\mathfrak p_{\mathrm{real}})=2
+\right).
+\]
 
-$$
-\texttt{IsLayer}\,(e+2)\,q\,d\,\zeta\,a\,b.
-$$
-
-The proposition is the conjunction of three statements.
-
-1. For every nonzero prime ideal
-
-$$
-\mathfrak p\trianglelefteq \mathcal O(\texttt{hostF}\,\zeta\,a\,b),
-$$
-
-the number of primes over $\mathfrak p$ in $\mathcal O(\texttt{hostE}\,\zeta\,a\,b)$ is either $2$, or is $1$ and the inertia degree of $\mathfrak p$ in $\mathcal O(\texttt{hostE}\,\zeta\,a\,b)$ is $2$.
-
-2. For every prime $p$, with $p\ne 2$, $p\ne q$, and $p\ne d$, for every prime ideal
-
-$$
-P\trianglelefteq \mathcal O(\texttt{hostE}\,\zeta\,a\,b)
-$$
-
-lying over $(p)$, and for every automorphism
-
-$$
-\sigma\in \operatorname{Aut}_{\mathbb Q}(\texttt{hostE}\,\zeta\,a\,b),
-$$
-
-if $\sigma$ is an arithmetic Frobenius at $P$, then
-
-$$
-\eta_F\!\left(\zeta,a,b,\,
-P^{c}\right)=-1
+2. Let \(p_{\mathrm{frob}}\) be a prime with \(p_{\mathrm{frob}}\ne 2,q_{\mathrm{eta}},d_{\mathrm{eta}}\). For every prime ideal \(P_{\mathrm{frob}}\) of \(\mathcal O_{E_{\mathrm{host}}}\) lying over \(p_{\mathrm{frob}}\mathbb Z\), and every \(\sigma_{\mathrm{frob}}\in\operatorname{Aut}_{\mathbb Q}(E_{\mathrm{host}})\) that is an arithmetic Frobenius at \(P_{\mathrm{frob}}\), one has
+\[
+\eta(P_{\mathrm{frob}}\cap\mathcal O_{F_{\mathrm{real}}})=-1
 \iff
-\texttt{galE}\,e\,\zeta\,a\,b\,\sigma=\texttt{cc}\,e,
-$$
+\Gamma_{\mathrm{gal},e_{\mathrm{eta}}}(\sigma_{\mathrm{frob}})=c_{\mathrm{cc},e_{\mathrm{eta}}}.
+\]
 
-where $P^{c}$ is the contraction of $P$ along
+3. Let \(p_{\mathrm{ram}}\) be a prime with
+\[
+p_{\mathrm{ram}}=2
+\quad\text{or}\quad
+p_{\mathrm{ram}}=q_{\mathrm{eta}}
+\quad\text{or}\quad
+\bigl(p_{\mathrm{ram}}=d_{\mathrm{eta}}\ \text{and}\ 2\le e_{\mathrm{eta}}\bigr).
+\]
+For every prime ideal \(P_{\mathrm{ram}}\) of \(\mathcal O_{E_{\mathrm{host}}}\) lying over \(p_{\mathrm{ram}}\mathbb Z\),
+\[
+\eta(P_{\mathrm{ram}}\cap\mathcal O_{F_{\mathrm{real}}})=1.
+\]
 
-$$
-\mathcal O(\texttt{hostF}\,\zeta\,a\,b)\to
-\mathcal O(\texttt{hostE}\,\zeta\,a\,b).
-$$
-
-3. For every prime $p$ such that
-
-$$
-p=2\quad\text{or}\quad p=q\quad\text{or}\quad (p=d\text{ and }2\le e),
-$$
-
-and for every prime ideal
-
-$$
-P\trianglelefteq \mathcal O(\texttt{hostE}\,\zeta\,a\,b)
-$$
-
-lying over $(p)$, one has
-
-$$
-\eta_F\!\left(\zeta,a,b,\,P^{c}\right)=1,
-$$
-
-again with $P^{c}$ the contraction of $P$ to $\mathcal O(\texttt{hostF}\,\zeta\,a\,b)$.
+The property asserts all three assertions for every choice of the data.

@@ -1,423 +1,248 @@
 ---
 module: "src/Formalism/GL3MeanSquares/HookFormulaTorsion/OneAddInvPowLeExpOne.lean"
-declarations: ["Formalism.HermitianLattices.GenusMassVolumes.mass_coefficients", "Formalism.HermitianLattices.GenusMassVolumes.log_mass_formula", "Formalism.HermitianLattices.GenusMassVolumes.mass_corollary", "Formalism.HermitianLattices.GenusMassVolumes.corollary_needs_degree", "Formalism.HermitianLattices.GenusMassVolumes.joint_variation_bound"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "47e0a168b8635fa4f96555c7710eccc2d506fe1548a4b5afd21b5e0c167ac175", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 5, "undecided": 0, "verified": 5, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `Formalism.HermitianLattices.GenusMassVolumes`. It uses the finite-set notation of Mathlib and the standard lattice functions from `Formalism.LogVandermondeBounds.StandardLattice`. There are no ambient variables, global hypotheses, or notation declarations that apply once for all; every variable is introduced inside the statement of the relevant theorem. All listed declarations are theorems proving the correspondingly named propositions from the reference material. There are no new structures, classes, instances, or noncomputable definitions among the listed declarations.
+All logarithms below are natural logarithms. The module establishes five quantitative estimates used in genus-mass and volume computations: exact bracket coefficients for a shifted arithmetic progression, a logarithmic mass formula for a product of local factors, two-sided bounds for a power product under a degree restriction, a sharp example showing that the lower bound cannot be uniform without that restriction, and a stability bound for normalized logarithmic ratios of Vandermonde products under row-wise perturbations.
 
-Two private auxiliary facts are used in the proofs.
-
-1. For all natural numbers $k,j$,
-
-$$
-\sum_{M=k+1}^{k+j} M
-=
-jk+\frac{(j+1)j}{2},
-$$
-
-where the summand $M$ is regarded as a real number. Equivalently, this is the sum over natural $M$ with $k+1\le M<k+j+1$.
-
-2. For every natural number $N\ge1$,
-
-$$
-\left(1+\frac1N\right)^N\le e.
-$$
-
-Throughout, $\log$ denotes the real logarithm, $\pi$ is the real number $\pi$, and $e=\exp(1)$.
-
----
-
-## D1. `Formalism.HermitianLattices.GenusMassVolumes.mass_coefficients`
-
-The theorem has no explicit parameters. It proves the proposition `BracketCoefficients` from the reference material. Unfolded, it states the following.
-
-For all natural numbers $k,m$, if $1\le k$ and $1\le m$, then both equations hold:
-
-$$
-\frac{\sum_{M=k+1}^{k+m-1} M}{k}
-=
-(m-1)+\frac{m(m-1)}{2k},
-$$
-
+<!-- lean: Formalism.HermitianLattices.GenusMassVolumes.mass_coefficients -->
+**Theorem 1 (Bracket coefficients).** Let \(a,b\in\mathbb N\) with \(a,b\ge1\). Then
+\[
+\frac1a\sum_{M=a+1}^{a+b-1} M=(b-1)+\frac{b(b-1)}{2a},
+\]
 and
+\[
+\frac1a\cdot \frac{b(2a+b-1)}2=b+\frac{b(b-1)}{2a}.
+\]
 
-$$
-\frac{m(2k+m-1)/2}{k}
-=
-m+\frac{m(m-1)}{2k}.
-$$
+*Proof.* Put \(j=b-1\). The sum is
+\[
+\sum_{i=1}^{j}(a+i)=aj+\frac{j(j+1)}2.
+\]
+Since \(j=b-1\), division by \(a\) gives the first identity. The second identity is immediate algebra. \(\square\)
 
-In the first sum, each natural number $M$ is regarded as a real number.
-
-Proof: write $m=j+1$, so $j=m-1$. The interval of summation becomes $M=k+1,\dots,k+j$. The private sum identity gives
-
-$$
-\sum_{M=k+1}^{k+j} M
-=
-jk+\frac{(j+1)j}{2}.
-$$
-
-Substituting $j=m-1$ and dividing by $k>0$, then simplifying algebraically, gives the first equation. The second equation is obtained by direct algebraic simplification, using $1\le k$.
-
----
-
-## D2. `Formalism.HermitianLattices.GenusMassVolumes.log_mass_formula`
-
-The theorem has no explicit parameters. It proves the proposition `LogMassFormula` from the reference material. Unfolded, it states the following.
-
-Let $f,m,k\in\mathbb N$, let $vE,massk,massr\in\mathbb R$, and let $Lval:\mathbb N\to\mathbb R$. Assume:
-- $1\le f$,
-- $1\le m$,
-- $1\le k$,
-- $0<vE$,
-- $0<massk$,
-- for every $M$ with $k+1\le M\le k+m-1$, one has $0<Lval(M)$,
-- and
-
-$$
-massr
-=
-massk
-\prod_{M=k+1}^{k+m-1}
-\frac{\left(((M-1)!)\,(vE/\pi)^M\right)^f}
-{\sqrt{(2vE)^f}}
-\,Lval(M),
-$$
-
-where $(M-1)!$ is regarded as a real number.
-
+<!-- lean: Formalism.HermitianLattices.GenusMassVolumes.log_mass_formula -->
+**Theorem 2 (Logarithmic mass formula).** Let \(r,q,s\in\mathbb N\) with \(r,q,s\ge1\). Let \(v>0\), \(\mu>0\), let \(\nu\) be real, and let \(\ell(N)>0\) for every integer \(N\) with \(s+1\le N<s+q\). Suppose
+\[
+\nu=\mu\prod_{N=s+1}^{s+q-1}
+\frac{\left((N-1)!\,(v/\pi)^N\right)^r}{\sqrt{(2v)^r}}\,\ell(N).
+\]
 Then
-
-$$
-\begin{aligned}
-\frac1{fk}\log\frac{massr}{massk}
-={}&
-\left((m-1)+\frac{m(m-1)}{2k}\right)\log\frac{vE}{\pi} \\
-&+\frac1k
-\sum_{M=k+1}^{k+m-1}
-\log((M-1)!) \\
-&-\frac{m-1}{2k}\log(2vE) \\
-&+\frac1{fk}
-\sum_{M=k+1}^{k+m-1}
-\log(Lval(M)).
-\end{aligned}
-$$
-
-Proof: write $m=j+1$, so the product is over $M=k+1,\dots,k+j$. Positivity of $vE/\pi$, of $2vE$, of the square root, of factorials, and of each $Lval(M)$ makes every factor positive. For each $M$ in the product, the logarithm of the corresponding factor is
-
-$$
-f\log((M-1)!)
-+fM\log(vE/\pi)
--\frac f2\log(2vE)
-+\log(Lval(M)).
-$$
-
-This uses the standard laws for logarithms of products, quotients, powers, and square roots. Since $massr/massk$ is the product of these factors, taking logarithms gives the sum of these expressions. The product has $j=m-1$ factors, and the private sum identity gives
-
-$$
-\sum_{M=k+1}^{k+j} M
+\[
+\frac1{rs}\log\frac{\nu}{\mu}
 =
-jk+\frac{(j+1)j}{2}.
-$$
+\left((q-1)+\frac{q(q-1)}{2s}\right)\log\frac{v}{\pi}
++\frac1s\sum_{N=s+1}^{s+q-1}\log((N-1)!)
+-\frac{q-1}{2s}\log(2v)
++\frac1{rs}\sum_{N=s+1}^{s+q-1}\log \ell(N).
+\]
 
-Collecting terms and dividing by $fk$ yields the displayed formula.
+*Proof.* All factors in the displayed product are positive, because \(v>0\), \(\mu>0\), and \(\ell(N)>0\). Taking logarithms gives, for each \(N\) in the range,
+\[
+\log\!\left(
+\frac{\left((N-1)!\,(v/\pi)^N\right)^r}{\sqrt{(2v)^r}}\,\ell(N)
+\right)
+=
+r\log((N-1)!)
++rN\log\frac v\pi
+-\frac r2\log(2v)
++\log \ell(N).
+\]
+Summing over the \(q-1\) values of \(N\), using Theorem 1 with \(a=s\) and \(b=q\) for the sum of \(N\), and dividing by \(rs\), yields the stated formula. \(\square\)
 
----
+<!-- lean: Formalism.HermitianLattices.GenusMassVolumes.mass_corollary -->
+**Theorem 3 (Two-sided power-product bounds).** Let \(F,K\in\mathbb N\) with \(F,K\ge1\) and \(2F\le 2^K\). Let \(T\ge2\), \(X>0\), \(\Gamma\ge1\), \(D_\star>0\), and \(d_\star>0\). Suppose
+\[
+X^{FK}=\frac{D_\star}{d_\star},
+\qquad
+X\Gamma^{-2/(FK)}
+\le T\le
+X\Gamma^{-2/(FK)}\left(1+\frac1{FK}\right).
+\]
+Put \(\Delta=d_\star(T^K-1)^F\). If real numbers \(L,H\) satisfy
+\[
+L\le \log X\le H,
+\]
+then
+\[
+\frac12 D_\star\Gamma^{-2}\le \Delta\le \mathrm e\,D_\star\Gamma^{-2},
+\]
+where \(\mathrm e=\exp(1)\), and moreover
+\[
+\log T\le H+\log2,
+\qquad
+L-\frac{2\log\Gamma}{FK}\le \log T.
+\]
 
-## D3. `Formalism.HermitianLattices.GenusMassVolumes.mass_corollary`
+*Proof.* Set
+\[
+Y=X\Gamma^{-2/(FK)}.
+\]
+Then \(Y>0\), and from \(X^{FK}=D_\star/d_\star\),
+\[
+Y^{FK}=X^{FK}\Gamma^{-2}
+=\frac{D_\star}{d_\star\Gamma^2},
+\]
+so
+\[
+d_\star Y^{FK}=D_\star\Gamma^{-2}.
+\]
+The hypothesis on \(T\) is \(Y\le T\le Y(1+1/(FK))\).
 
-The theorem has no explicit parameters. It proves the proposition `PowerProductTwoSidedBounds` from the reference material. Unfolded, it states the following.
+For the upper bound, \(T^K-1\le T^K\), hence
+\[
+(T^K-1)^F\le T^{FK}
+\le Y^{FK}\left(1+\frac1{FK}\right)^{FK}.
+\]
+Since \(FK\ge1\),
+\[
+\left(1+\frac1{FK}\right)^{FK}\le \mathrm e.
+\]
+Multiplying by \(d_\star\) gives
+\[
+\Delta\le \mathrm e\,d_\star Y^{FK}
+=\mathrm e\,D_\star\Gamma^{-2}.
+\]
 
-Let $f,k\in\mathbb N$ and let $T,X,\Gamma,Dstar,dstar,dM,lo,hi\in\mathbb R$. Assume:
-- $1\le f$,
-- $1\le k$,
-- $2f\le 2^k$,
-- $2\le T$,
-- $0<X$,
-- $1\le \Gamma$,
-- $0<Dstar$,
-- $0<dstar$,
-- $X^{fk}=Dstar/dstar$,
-- $X\Gamma^{-2/(fk)}\le T$,
-- $T\le X\Gamma^{-2/(fk)}\left(1+\frac1{fk}\right)$,
-- $dM=dstar\,(T^k-1)^f$,
-- $lo\le \log X$,
-- $\log X\le hi$.
-
-Then all four assertions hold:
-
-$$
-\frac{Dstar\,(\Gamma^{-1})^2}{2}\le dM,
-$$
-
-$$
-dM\le e\,Dstar\,(\Gamma^{-1})^2,
-$$
-
-$$
-\log T\le hi+\log 2,
-$$
-
-and
-
-$$
-lo-\frac{2\log\Gamma}{fk}\le \log T.
-$$
-
-Proof: put
-
-$$
-r=-\frac{2}{fk},\qquad Y=X\Gamma^r.
-$$
-
-From $X^{fk}=Dstar/dstar$ and $rfk=-2$, one obtains
-
-$$
-Y^{fk}=\frac{Dstar\,(\Gamma^{-1})^2}{dstar},
-$$
-
-hence
-
-$$
-dstar\,Y^{fk}=Dstar\,(\Gamma^{-1})^2.
-$$
-
-Since $\Gamma\ge1$ and $r\le0$, we have $Y\le X$. The lower bound on $T$ gives $Y\le T$, while the upper bound gives
-
-$$
-T\le Y\left(1+\frac1{fk}\right).
-$$
-
-Then
-
-$$
-(T^k-1)^f
-\le (T^k)^f
-=T^{fk}
-\le \left(Y\left(1+\frac1{fk}\right)\right)^{fk}
-=Y^{fk}\left(1+\frac1{fk}\right)^{fk}
-\le Y^{fk}e,
-$$
-
-using the auxiliary exponential bound. Multiplying by $dstar$ gives the upper bound on $dM$.
-
-For the lower bound, $Y\le T$ gives $Y^{fk}\le T^{fk}$. Also $2f\le2^k\le T^k$, so $f/T^k\le1/2$. By Bernoulli’s inequality,
-
-$$
-1-\frac{f}{T^k}\le \left(1-\frac1{T^k}\right)^f,
-$$
-
-and therefore
-
-$$
-\frac12\le \left(1-\frac1{T^k}\right)^f.
-$$
-
-Since $T^k-1=T^k(1-1/T^k)$, this yields
-
-$$
-\frac{Y^{fk}}2\le (T^k-1)^f.
-$$
-
-Multiplying by $dstar$ and using $dstar\,Y^{fk}=Dstar\,(\Gamma^{-1})^2$ gives the lower bound on $dM$.
-
-For the logarithmic estimates, $Y\le X$ gives $\log Y\le\log X$. The upper bound on $T$ and $Y\le X$ give $T\le2X$, hence
-
-$$
-\log T\le \log 2+\log X\le \log 2+hi.
-$$
-
-Also
-
-$$
-\log Y=\log X+r\log\Gamma
-=\log X-\frac{2\log\Gamma}{fk}.
-$$
-
-Using $\log Y\le\log T$ and $lo\le\log X$, we get
-
-$$
-lo-\frac{2\log\Gamma}{fk}\le\log T.
-$$
-
----
-
-## D4. `Formalism.HermitianLattices.GenusMassVolumes.corollary_needs_degree`
-
-The theorem has no explicit parameters. It proves the proposition `MeanSquareRequiresDegreeBound` from the reference material. Unfolded, it states the following.
-
-For every real number $c>0$, there exist natural numbers $f,k$ and real numbers $T,X,\Gamma,Dstar,dstar$ such that:
-
-$$
-1\le f,\quad 1\le k,\quad 2\le T,\quad 0<X,\quad 1\le\Gamma,\quad 0<Dstar,\quad 0<dstar,
-$$
-
-$$
-X^{fk}=\frac{Dstar}{dstar},
-$$
-
-$$
-X\Gamma^{-2/(fk)}\le T
-\le X\Gamma^{-2/(fk)}\left(1+\frac1{fk}\right),
-$$
-
-and
-
-$$
-dstar\,(T^k-1)^f
-<
-c\,Dstar\,(\Gamma^{-1})^2.
-$$
-
-Proof: given $c>0$, choose $n\in\mathbb N$ such that
-
-$$
-\left(\frac12\right)^{n+1}<c,
-$$
-
-which is possible because powers of $1/2$ tend to $0$. Take
-
-$$
-f=n+1,\quad k=1,\quad T=2,\quad X=2,\quad \Gamma=1,\quad Dstar=2^{n+1},\quad dstar=1.
-$$
-
-The positivity and order conditions are immediate. Also
-
-$$
-X^{fk}=2^{n+1}=\frac{Dstar}{dstar},
-$$
-
-and
-
-$$
-X\Gamma^{-2/(fk)}=2\le T=2
-\le 2\left(1+\frac1{n+1}\right)
-=X\Gamma^{-2/(fk)}\left(1+\frac1{fk}\right).
-$$
+For the lower bound, \(Y\le T\) implies \(Y^{FK}\le T^{FK}=(T^K)^F\). Also
+\[
+T^K-1=T^K\left(1-\frac1{T^K}\right).
+\]
+Because \(T\ge2\) and \(2F\le2^K\),
+\[
+\frac{F}{T^K}\le \frac{F}{2^K}\le \frac12.
+\]
+Bernoulli’s inequality gives
+\[
+\left(1-\frac1{T^K}\right)^F
+\ge 1-\frac{F}{T^K}
+\ge \frac12.
+\]
+Therefore
+\[
+(T^K-1)^F
+=(T^K)^F\left(1-\frac1{T^K}\right)^F
+\ge \frac{T^{FK}}2
+\ge \frac{Y^{FK}}2.
+\]
+Multiplying by \(d_\star\) yields
+\[
+\Delta\ge \frac12 d_\star Y^{FK}
+=\frac12 D_\star\Gamma^{-2}.
+\]
 
 Finally,
+\[
+\log Y=\log X-\frac{2}{FK}\log\Gamma.
+\]
+Since \(\Gamma\ge1\), we have \(\log\Gamma\ge0\). From \(Y\le T\),
+\[
+\log T\ge \log Y
+\ge L-\frac{2\log\Gamma}{FK}.
+\]
+From \(T\le Y(1+1/(FK))\le2Y\),
+\[
+\log T\le \log2+\log Y
+\le \log2+\log X
+\le \log2+H.
+\]
+This completes the proof. \(\square\)
 
-$$
-dstar\,(T^k-1)^f=1,
-$$
-
-while
-
-$$
-c\,Dstar\,(\Gamma^{-1})^2=c\,2^{n+1}.
-$$
-
-The inequality $1<c\,2^{n+1}$ follows by multiplying $\left(\frac12\right)^{n+1}<c$ by $2^{n+1}$. Thus the required strict inequality holds.
-
----
-
-## D5. `Formalism.HermitianLattices.GenusMassVolumes.joint_variation_bound`
-
-The theorem has no explicit parameters. It proves the proposition `NormalizedLogRatioVandermondeVariation` from the reference material. Unfolded, it states the following.
-
-Let $f,k\in\mathbb N$, let $Dstar,massk,Ipi,V\in\mathbb R$, and let $u,u':\mathbb N\to\mathbb N\to\mathbb R$. Assume:
-- $1\le f$,
-- $1\le k$,
-- $0<Dstar$,
-- $0<massk$,
-- $0<Ipi$,
-- for every $\rho<f$,
-
-$$
-0<\operatorname{vandN}(u_\rho,k),\qquad
-0<\operatorname{vandN}(u'_\rho,k),
-$$
-
+<!-- lean: Formalism.HermitianLattices.GenusMassVolumes.corollary_needs_degree -->
+**Theorem 4 (The lower bound requires a degree restriction).** For every real \(c>0\), there exist \(F',K'\in\mathbb N\) with \(F',K'\ge1\), and real numbers \(T',X',\Gamma',D',d'\), such that
+\[
+T'\ge2,\quad X'>0,\quad \Gamma'\ge1,\quad D'>0,\quad d'>0,
+\]
+\[
+X'^{F'K'}=\frac{D'}{d'},
+\qquad
+X'(\Gamma')^{-2/(F'K')}
+\le T'\le
+X'(\Gamma')^{-2/(F'K')}\left(1+\frac1{F'K'}\right),
+\]
 and
+\[
+d'(T'^{K'}-1)^{F'}<c\,D'(\Gamma')^{-2}.
+\]
 
-$$
-\left|\log(\operatorname{vandN}(u_\rho,k))
--\log(\operatorname{vandN}(u'_\rho,k))\right|\le V.
-$$
+*Proof.* Choose \(n\in\mathbb N\) with
+\[
+\left(\frac12\right)^{n+1}<c,
+\]
+which is possible because the left side tends to \(0\). Set
+\[
+F'=n+1,\quad K'=1,\quad T'=2,\quad X'=2,\quad \Gamma'=1,\quad D'=2^{n+1},\quad d'=1.
+\]
+Then \(F',K'\ge1\), \(T'=2\), \(X'>0\), \(\Gamma'=1\), \(D'>0\), and \(d'>0\). Moreover
+\[
+X'^{F'K'}=2^{n+1}=\frac{D'}{d'},
+\]
+and
+\[
+X'(\Gamma')^{-2/(F'K')}=2\le T'=2\le 2\left(1+\frac1{n+1}\right).
+\]
+Finally,
+\[
+d'(T'^{K'}-1)^{F'}=(2-1)^{n+1}=1,
+\]
+while
+\[
+c\,D'(\Gamma')^{-2}=c\,2^{n+1}>1.
+\]
+Thus the required strict inequality holds. Hence no positive constant can bound \(d'(T'^{K'}-1)^{F'}\) from below by a fixed multiple of \(D'(\Gamma')^{-2}\) for all data satisfying the remaining hypotheses. \(\square\)
 
+<!-- lean: Formalism.HermitianLattices.GenusMassVolumes.joint_variation_bound -->
+**Theorem 5 (Joint variation of normalized logarithmic ratios).** Let \(P,Q\in\mathbb N\) with \(P,Q\ge1\). Let \(D>0\), \(\mu>0\), \(\iota>0\), and let \(V\) be real. Let \(u,u'\) be arrays of real sequences \(u_\rho,u'_\rho:\mathbb N\to\mathbb R\) for \(\rho=0,\ldots,P-1\). For a real sequence \(x\), let \(w_Q(x)=\prod_{0\le i<j<Q}(x_i-x_j)\) be the Vandermonde product of order \(Q\), and set
+\[
+d_Q(x)=\frac{w_Q(x)}{\prod_{i=0}^{Q-1} i!}.
+\]
+Suppose that for every \(\rho<P\),
+\[
+w_Q(u_\rho)>0,\qquad w_Q(u'_\rho)>0,
+\]
+and
+\[
+\left|\log w_Q(u_\rho)-\log w_Q(u'_\rho)\right|\le V.
+\]
 Then
-
-$$
-\begin{aligned}
-&\left|
-\frac1{fk}
-\log\left(
-\frac{Dstar}{massk\cdot Ipi\cdot \prod_{\rho=0}^{f-1} \operatorname{dimVN}(u_\rho,k)}
-\right)
-\right.\\
-&\qquad\qquad
-\left.
--
-\frac1{fk}
-\log\left(
-\frac{Dstar}{massk\cdot Ipi\cdot \prod_{\rho=0}^{f-1} \operatorname{dimVN}(u'_\rho,k)}
-\right)
-\right|
-\le \frac Vk.
-\end{aligned}
-$$
-
-Proof: the product
-
-$$
-\prod_{i=0}^{k-1} i!
-$$
-
-is positive. Hence, whenever $0<\operatorname{vandN}(x,k)$, the definition of $\operatorname{dimVN}$ gives $0<\operatorname{dimVN}(x,k)$, and
-
-$$
-\log(\operatorname{dimVN}(x,k))
-=
-\log(\operatorname{vandN}(x,k))
--
-\log\left(\prod_{i=0}^{k-1} i!\right).
-$$
-
-For any sequence $w$ with all required $\operatorname{vandN}(w_\rho,k)$ positive, the logarithm of the ratio equals
-
-$$
-\log Dstar-\log(massk\cdot Ipi)
--\sum_{\rho=0}^{f-1}\log(\operatorname{dimVN}(w_\rho,k)).
-$$
-
-Applying this to $u$ and $u'$, the $Dstar$ and $massk\cdot Ipi$ terms cancel. The difference of the two normalized logarithms becomes
-
-$$
-\frac1{fk}
-\left(
--\left(
-\sum_{\rho=0}^{f-1}\log(\operatorname{dimVN}(u_\rho,k))
--
-\sum_{\rho=0}^{f-1}\log(\operatorname{dimVN}(u'_\rho,k))
-\right)
-\right).
-$$
-
-Using the formula for $\log(\operatorname{dimVN})$, the common factorial term cancels in each summand, so each summand is
-
-$$
-\log(\operatorname{vandN}(u_\rho,k))
--\log(\operatorname{vandN}(u'_\rho,k)).
-$$
-
-The hypothesis bounds the absolute value of each such summand by $V$. By the triangle inequality for finite sums,
-
-$$
+\[
 \left|
-\sum_{\rho=0}^{f-1}\log(\operatorname{dimVN}(u_\rho,k))
+\frac1{PQ}\log\frac{D}{\mu\iota\prod_{\rho=0}^{P-1}d_Q(u_\rho)}
 -
-\sum_{\rho=0}^{f-1}\log(\operatorname{dimVN}(u'_\rho,k))
+\frac1{PQ}\log\frac{D}{\mu\iota\prod_{\rho=0}^{P-1}d_Q(u'_\rho)}
 \right|
-\le fV.
-$$
+\le \frac{V}{Q}.
+\]
 
-Multiplying by the positive factor $1/(fk)$ gives the desired bound $V/k$.
+*Proof.* The factorial product \(\prod_{i=0}^{Q-1}i!\) is positive. Since \(w_Q(u_\rho)>0\) and \(w_Q(u'_\rho)>0\), we have \(d_Q(u_\rho)>0\) and \(d_Q(u'_\rho)>0\), and
+\[
+\log d_Q(x)=\log w_Q(x)-\log\!\left(\prod_{i=0}^{Q-1}i!\right).
+\]
+Expanding the logarithms of the two quotients, the terms involving \(D,\mu,\iota\) cancel. The difference becomes
+\[
+-\frac1{PQ}
+\left(
+\sum_{\rho=0}^{P-1}\log d_Q(u_\rho)
+-\sum_{\rho=0}^{P-1}\log d_Q(u'_\rho)
+\right).
+\]
+The constant factorial term cancels in each summand, so
+\[
+\left|
+\sum_{\rho=0}^{P-1}\log d_Q(u_\rho)
+-\sum_{\rho=0}^{P-1}\log d_Q(u'_\rho)
+\right|
+\le
+\sum_{\rho=0}^{P-1}
+\left|\log w_Q(u_\rho)-\log w_Q(u'_\rho)\right|
+\le PV.
+\]
+Multiplying by \(1/(PQ)\) gives the bound \(V/Q\). \(\square\)

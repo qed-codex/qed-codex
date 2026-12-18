@@ -1,66 +1,42 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/FockSpaceTableaux/WeylRowDivStable.lean"
-declarations: ["Formalism.GradedWeylDivisibility.weylModuleRowDividedPowerStable"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "5cb30797615c249c299481e8edea7f78638504f3602e970d3ac63c20b2a48bfc", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a `noncomputable section` in the namespace `Formalism.GradedWeylDivisibility`, and it opens `MvPolynomial`. No global variables, assumptions, or notation are introduced outside the listed declaration. The only listed declaration is a theorem whose type is the proposition `Formalism.GradedWeylDivisibility.WeylRowDivStable`.
+The main theorem is the stability of the Weyl submodule under every row divided-power operator. The central idea is simple: the row divided-power operator is additive and linear over the base ring, and it sends each word-generated Weyl generator to another word-generated Weyl generator. Therefore the preimage of the Weyl submodule contains all generators, hence contains their span, so the Weyl submodule is mapped into itself.
 
-The proposition `WeylRowDivStable` quantifies over a commutative ring whose carrier is a type in `Type` (universe level 0), not an arbitrary universe `Type u`. All other quantified data are natural numbers, functions into natural numbers, finite index types, and multivariate polynomials over that ring.
+Fix a commutative ring \(R\), natural numbers \(r,n\) with \(n\le r\), and a function \(\nu:\{1,\dots,n\}\to\mathbb N\). Let \(X_{ij}\) be polynomial variables indexed by \(i\in\{1,\dots,r\}\) and \(j\in\{1,\dots,n\}\), and work in the polynomial ring \(R[X_{ij}]\). For \(a,b\in\{1,\dots,r\}\), let \(\Psi_{a,b}:R[X_{ij}]\to R[X_{ij}][T]\) be the generic row-addition \(R\)-algebra homomorphism sending \(X_{ij}\mapsto X_{ij}+T X_{aj}\) when \(i=b\) and \(X_{ij}\mapsto X_{ij}\) when \(i\ne b\); for \(k\in\mathbb N\), the row divided-power operator \(D_{a,b,k}:R[X_{ij}]\to R[X_{ij}]\) extracts the coefficient of \(T^k\) in \(\Psi_{a,b}(f)\). For each \(s\in\{1,\dots,n\}\), let \(L_s=\det(X_{pq})_{1\le p,q\le s}\) be the leading principal \(s\times s\) minor, and set \(\nu^+(s)=\nu(s+1)\) for \(s<n\) and \(\nu^+(n)=0\). Define the highest-weight polynomial
+\[
+G_{[]}=\prod_{s=1}^n L_s^{\,\nu(s)\dot-\nu^+(s)},
+\]
+where \(\dot-\) denotes truncated natural-number subtraction. Let \(W_{r,n,\nu}\) be the Weyl submodule, namely the \(R\)-span of the family of polynomials \(G_w\) indexed by finite lists \(w\) of triples \((i,j,m)\) with \(i,j\in\{1,\dots,r\}\) and \(m\in\mathbb N\), defined recursively from \(G_{[]}\) by
+\[
+D_{a,b,k}(G_w)=G_{(a,b,k)::w},
+\]
+where \((a,b,k)::w\) denotes the list obtained by putting the triple \((a,b,k)\) at the front of \(w\).
 
-## D1. `Formalism.GradedWeylDivisibility.weylModuleRowDividedPowerStable`
+<!-- lean: Formalism.GradedWeylDivisibility.weylModuleRowDividedPowerStable -->
+**Theorem 1 (Row divided-power stability of the Weyl submodule).** For every commutative ring \(R\), every \(r,n\in\mathbb N\) with \(n\le r\), every \(\nu:\{1,\dots,n\}\to\mathbb N\), every \(a,b\in\{1,\dots,r\}\), every \(k\in\mathbb N\), and every \(f\in W_{r,n,\nu}\), the image \(D_{a,b,k}(f)\) again belongs to \(W_{r,n,\nu}\). Equivalently,
+\[
+D_{a,b,k}(W_{r,n,\nu})\subseteq W_{r,n,\nu}.
+\]
 
-This theorem has no explicit parameters. Its statement is exactly that the proposition `Formalism.GradedWeylDivisibility.WeylRowDivStable` holds.
+**Proof.** Fix \(R,r,n,\nu,a,b,k\). The operator \(D_{a,b,k}\) is additive and \(R\)-linear; this follows by unfolding its definition and using that the underlying polynomial map and coefficient extraction preserve sums and scalar multiples. Hence \(D_{a,b,k}\) is an \(R\)-linear endomorphism of the polynomial ring. Let
+\[
+P=D_{a,b,k}^{-1}(W_{r,n,\nu})
+\]
+be its preimage of the Weyl submodule. Since \(D_{a,b,k}\) is \(R\)-linear and \(W_{r,n,\nu}\) is an \(R\)-submodule, \(P\) is an \(R\)-submodule.
 
-Expanded, the theorem says: for every commutative ring `R` with carrier in `Type`, every natural numbers `r n`, every proof `hn : n ≤ r`, every weight `ν : Fin n → ℕ`, every row indices `a b : Fin r`, every natural number `k`, and every polynomial
-
-$$
-f \in \operatorname{MvPolynomial}(\operatorname{Fin} r \times \operatorname{Fin} n, R),
-$$
-
-if $f$ belongs to the Weyl module `weyl R r n hn ν`, then the row-divided power `rowDiv R a b k f` also belongs to `weyl R r n hn ν`.
-
-There is no hypothesis `a < b` and no hypothesis `1 ≤ k`; the theorem is unconditional with respect to those inequalities. The terms `weyl`, `rowDiv`, `hw`, and `applyWord` are the corresponding definitions from the reference material.
-
-Proof. The proof first uses two private auxiliary facts. For fixed `a b k`, `rowDiv R a b k` is additive:
-
-$$
-\operatorname{rowDiv}(f+g)=\operatorname{rowDiv}(f)+\operatorname{rowDiv}(g),
-$$
-
-and it is compatible with scalar multiplication:
-
-$$
-\operatorname{rowDiv}(c \cdot f)=c\cdot \operatorname{rowDiv}(f)
-$$
-
-for $c : R$. These two facts are obtained by unfolding the definition of `rowDiv` and using that `rowGen` is an algebra homomorphism, so it preserves addition and scalar multiplication, together with the corresponding additivity and scalar compatibility of `Polynomial.coeff`.
-
-Using these two auxiliary facts, the proof forms the $R$-linear endomorphism
-
-$$
-L : \operatorname{MvPolynomial}(\operatorname{Fin} r \times \operatorname{Fin} n, R)
-  \to \operatorname{MvPolynomial}(\operatorname{Fin} r \times \operatorname{Fin} n, R)
-$$
-
-whose underlying function is `rowDiv R a b k`.
-
-The key step is to show that `weyl R r n hn ν` is contained in the preimage of itself under `L`. Since `weyl` is defined as the $R$-span of the range of `applyWord` applied to `hw R hn ν`, it suffices by `Submodule.span_le` to check the spanning generators. For a list `w` of triples in `Fin r × Fin r × ℕ`, the generator is `applyWord w (hw R hn ν)`. Its image under `L` is
-
-$$
-\operatorname{rowDiv} a b k \bigl(\operatorname{applyWord} w (\operatorname{hw})\bigr)
-=
-\operatorname{applyWord} \bigl((a,b,k)::w\bigr) (\operatorname{hw}),
-$$
-
-because `applyWord` folds `rowDiv` over the list from right to left. The right-hand side is again one of the spanning generators of the same Weyl module. Hence every generator maps into `weyl R r n hn ν`, and therefore the whole Weyl module is mapped into itself by `L`.
-
-Finally, given $f \in \text{weyl}$, the containment just proved gives `rowDiv R a b k f ∈ weyl R r n hn ν`, which is the desired conclusion.
+For every generator \(G_w\), the generator-level identity gives
+\[
+D_{a,b,k}(G_w)=G_{(a,b,k)::w}\in W_{r,n,\nu},
+\]
+so \(G_w\in P\). Therefore \(P\) contains every generator \(G_w\), and since \(W_{r,n,\nu}\) is the \(R\)-span of these generators, it contains the whole span \(W_{r,n,\nu}\). Thus \(W_{r,n,\nu}\subseteq P\), which is exactly the assertion that \(D_{a,b,k}(W_{r,n,\nu})\subseteq W_{r,n,\nu}\). In particular, for any \(f\in W_{r,n,\nu}\), we have \(D_{a,b,k}(f)\in W_{r,n,\nu}\). \(\square\)

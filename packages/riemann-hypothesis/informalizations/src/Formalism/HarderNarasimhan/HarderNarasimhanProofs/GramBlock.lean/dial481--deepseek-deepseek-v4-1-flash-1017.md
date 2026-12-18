@@ -1,298 +1,217 @@
 ---
 module: "src/Formalism/HarderNarasimhan/HarderNarasimhanProofs/GramBlock.lean"
-declarations: ["Formalism.HN.gramBlock_norm_sum_sq", "Formalism.HN.gram_block_determinant"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "af05e354525ac9a1c65e750dc7467efa775a7daef82a0f8ee9a343cdb1b34e48", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 3, "undecided": 1, "verified": 2, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is contained in the namespace `Formalism.HN`, inside a noncomputable section, with `open Module`. There are no ambient variables or hypotheses stated once for all declarations. For a finite index type $I$ and a map $z:I\to V$ into a real inner product space $V$, write $\operatorname{Gram}(z)$ for the real matrix with entries
+This module proves three results in real inner-product geometry. The first is Pythagoras’ identity for pairwise orthogonal families. The second is the coordinate-change formula for Gram matrices under linear combinations. The third proves the Gram block determinant inequality: for a finite orthogonal block decomposition of a subspace, a linear map whose restriction to each block is bounded by a nonnegative constant contracts the Gram determinant by at most the product of the squared constants raised to the block dimensions, and equality holds when each restriction scales the inner product by the square of its constant. The proof uses the first two results together with a spectral estimate for Gram matrices.
 
-$$
-\operatorname{Gram}(z)_{ij}=\langle z_i,z_j\rangle_{\mathbb R}.
-$$
+<!-- lean: Formalism.HN.gramBlock_norm_sum_sq -->
+**Theorem 1 (Pythagorean identity for orthogonal families).** Let $S$ be a finite set, let $V$ be a real inner product space, and let $y_s\in V$ for $s\in S$. If $\langle y_s,y_t\rangle=0$ whenever $s\ne t$, then
+\[
+\left\lVert \sum_{s\in S} y_s \right\rVert^2
+=
+\sum_{s\in S}\lVert y_s\rVert^2.
+\]
+Indeed,
+\[
+\left\lVert \sum_{s\in S} y_s \right\rVert^2
+=
+\left\langle \sum_{s\in S} y_s,\sum_{t\in S} y_t \right\rangle
+=
+\sum_{s,t\in S}\langle y_s,y_t\rangle.
+\]
+The off-diagonal terms vanish by the orthogonality hypothesis, while the diagonal terms are $\langle y_s,y_s\rangle=\lVert y_s\rVert^2$.
 
-Here $\langle\cdot,\cdot\rangle_{\mathbb R}$ is the real inner product and $\|\cdot\|$ is its induced norm.
+For a finite family of vectors $v_j$ in a real inner product space, write $\operatorname{Gram}(v)$ for the matrix whose $(j,l)$-entry is $\langle v_j,v_l\rangle$.
 
-D1 and D2 are universe-polymorphic in their type parameters. D3 asserts the proposition `Formalism.HN.GramBlock`; in that proposition the quantified types $P,E,E',\iota$ all lie in `Type` (universe $0$), not in arbitrary universes.
-
----
-
-## D1. `Formalism.HN.gramBlock_norm_sum_sq`
-
-Let $P$ be a finite type, let $F$ be a real inner product space with a normed additive commutative group structure, and let $y:P\to F$. Assume that the family $y$ is pairwise orthogonal:
-
-$$
-\forall v\,w\in P,\quad v\ne w \implies \langle y_v,y_w\rangle_{\mathbb R}=0.
-$$
-
+<!-- lean: Formalism.HN.gramBlock_gram_comb -->
+**Theorem 2 (Gram matrix under a linear change of coordinates).** Let $J$ be a finite set, let $X$ and $Y$ be real inner product spaces, let $L:X\to Y$ be real-linear, let $e_j\in X$ for $j\in J$, and let $Q=(q_{i j})$ be a real $J\times J$ matrix. Define
+\[
+\zeta_j=L\left(\sum_{i\in J} q_{i j}e_i\right).
+\]
 Then
-
-$$
-\left\|\sum_{v\in P} y_v\right\|^2=\sum_{v\in P}\|y_v\|^2.
-$$
-
-No finite-dimensionality assumption and no decidable equality assumption is required.
-
-Proof: The left side is rewritten as the real inner product of $\sum_v y_v$ with itself using $\|x\|^2=\langle x,x\rangle$. Expanding both arguments by additivity of the inner product gives a double sum
-
-$$
-\sum_{v\in P}\sum_{w\in P}\langle y_v,y_w\rangle.
-$$
-
-For each fixed $v$, the inner sum over $w$ reduces to the single term $w=v$, because all off-diagonal terms vanish by the orthogonality hypothesis. The remaining diagonal term is rewritten as $\|y_v\|^2$. Summing over $v$ gives the result.
-
----
-
-## D2. `Formalism.HN.gramBlock_gram_comb`
-
-Let $\iota$ be a finite type. Let $E$ and $F$ be real inner product spaces with normed additive commutative group structures. Let $g:E\to F$ be a real-linear map, let $f:\iota\to E$, and let $M$ be an $\iota\times\iota$ matrix over $\mathbb R$. Then
-
-$$
-\operatorname{Gram}\left(j\mapsto g\left(\sum_{i\in\iota} M_{ij}\,f_i\right)\right)
+\[
+\operatorname{Gram}(\zeta)
 =
-M^{\mathsf T}\operatorname{Gram}(i\mapsto g(f_i))\,M.
-$$
-
-Equivalently, for all $j,l\in\iota$,
-
-$$
-\left\langle g\left(\sum_i M_{ij}f_i\right),
-g\left(\sum_k M_{kl}f_k\right)\right\rangle_{\mathbb R}
+Q^{\mathsf T}\operatorname{Gram}(L e)Q,
+\]
+where $\operatorname{Gram}(L e)$ is the Gram matrix of the family $i\mapsto L(e_i)$. Indeed, the $(j,l)$-entry of the left-hand side is
+\[
+\langle \zeta_j,\zeta_l\rangle
 =
-\sum_{i,k} M_{kj}\,M_{il}\,
-\langle g(f_k),g(f_i)\rangle_{\mathbb R}.
-$$
+\sum_{i,k\in J} q_{i j}q_{k l}\langle L(e_i),L(e_k)\rangle,
+\]
+which is exactly the $(j,l)$-entry of $Q^{\mathsf T}\operatorname{Gram}(L e)Q$, using linearity of $L$ and bilinearity of the inner product.
 
-No finite-dimensionality assumption and no decidable equality assumption is required.
-
-Proof: Compare the two matrices entry by entry. On the left, use linearity of $g$ and of the inner product to expand the two finite sums. On the right, use the definition of matrix multiplication and transpose. The resulting double sums agree; the equality is completed by rearranging the finite summands and using commutativity of multiplication in $\mathbb R$.
-
----
-
-## D3. `Formalism.HN.gram_block_determinant`
-
-This theorem asserts the proposition `Formalism.HN.GramBlock`. Unfolded, it states the following.
-
-Let $P$ and $\iota$ be finite types with decidable equality. Let $E$ and $E'$ be finite-dimensional real inner product spaces, each with a normed additive commutative group structure. Let
-
-$$
-Ev:P\to \operatorname{Sub}_{\mathbb R}(E),\qquad
-Ev':P\to \operatorname{Sub}_{\mathbb R}(E')
-$$
-
-be families of real submodules, let $T:E\to E'$ be real-linear, let $c:P\to\mathbb R$, let $W\le E$ be a real submodule, and let $u:\iota\to E$.
-
-Assume, in order:
-
-1. The submodules $Ev(v)$ are pairwise orthogonal:
-   
-
-$$
-\forall v\,w,\ v\ne w \implies
-   \forall x\in Ev(v),\ \forall y\in Ev(w),\quad
-   \langle x,y\rangle_{\mathbb R}=0.
-$$
-
-2. The submodules $Ev'(v)$ are pairwise orthogonal:
-   
-
-$$
-\forall v\,w,\ v\ne w \implies
-   \forall x\in Ev'(v),\ \forall y\in Ev'(w),\quad
-   \langle x,y\rangle_{\mathbb R}=0.
-$$
-
-3. All $c(v)$ are nonnegative:
-   
-
-$$
-\forall v\in P,\quad 0\le c(v).
-$$
-
-4. The map $T$ sends $Ev(v)$ into $Ev'(v)$ with the stated norm bound:
-   
-
-$$
-\forall v\in P,\ \forall x\in Ev(v),\quad
-   T x\in Ev'(v)
-   \quad\text{and}\quad
-   \|T x\|\le c(v)\|x\|.
-$$
-
-5. The submodule $W$ is the supremum of its intersections with the $Ev(v)$:
-   
-
-$$
-W=\sup_{v\in P}\bigl(W\cap Ev(v)\bigr).
-$$
-
-6. The family $u$ is linearly independent over $\mathbb R$.
-7. The span of $u$ is $W$:
-   
-
-$$
-\operatorname{span}_{\mathbb R}\{u_i:i\in\iota\}=W.
-$$
-
-Put
-
-$$
-k_v=\operatorname{finrank}_{\mathbb R}\bigl(W\cap Ev(v)\bigr).
-$$
-
-Then the following conjunction holds.
-
-First,
-
-$$
-\det\operatorname{Gram}(i\mapsto T(u_i))
+We shall use the following elementary estimate. Let $K$ be a finite set, let $U$ be a real inner product space, and let $\omega_k\in U$ for $k\in K$. Suppose that for every choice of real coefficients $\alpha_k$,
+\[
+\left\lVert \sum_{k\in K}\alpha_k\omega_k \right\rVert^2
 \le
-\left(\prod_{v\in P} c(v)^{2k_v}\right)
-\det\operatorname{Gram}(u).
-$$
-
-Second, if additionally
-
-$$
-\forall v\in P,\ \forall x,y\in Ev(v),\quad
-\langle T x,T y\rangle_{\mathbb R}
+\sum_{k\in K}\alpha_k^2.
+\]
+Then $\det\operatorname{Gram}(\omega)\le 1$. To see this, note that $\operatorname{Gram}(\omega)$ is real symmetric and positive semidefinite. It therefore has an orthonormal eigenbasis with nonnegative eigenvalues $\lambda_r$. If the eigenvector for $\lambda_r$ has coordinates $\beta_k$, then
+\[
+\lambda_r
 =
-c(v)^2\langle x,y\rangle_{\mathbb R},
-$$
-
-then equality holds:
-
-$$
-\det\operatorname{Gram}(i\mapsto T(u_i))
+\left\lVert \sum_{k\in K}\beta_k\omega_k \right\rVert^2
+\le
+\sum_{k\in K}\beta_k^2
 =
-\left(\prod_{v\in P} c(v)^{2k_v}\right)
-\det\operatorname{Gram}(u).
-$$
+1.
+\]
+Hence $\det\operatorname{Gram}(\omega)=\prod_r\lambda_r\le 1$.
 
-Proof outline: The proof uses an auxiliary private lemma, not among the listed declarations: if $\kappa$ is a finite type with decidable equality, $F$ is a real inner product space, and $w:\kappa\to F$ satisfies
+Now consider the following Gram block data. Let $P$ be a finite set. Let $E$ and $E'$ be finite-dimensional real inner product spaces. For each $v\in P$, let $E_v\subseteq E$ and $E'_v\subseteq E'$ be subspaces, and let $c_v\in\mathbb R$. Let $T:E\to E'$ be real-linear. Let $W\subseteq E$ be a subspace, let $I$ be a finite set, and let $u_i\in E$ for $i\in I$. Assume:
 
-$$
-\left\|\sum_{a\in\kappa} x_a w_a\right\|^2\le \sum_{a\in\kappa}x_a^2
-$$
+1. for distinct $v,w\in P$, every vector of $E_v$ is orthogonal to every vector of $E_w$;
+2. for distinct $v,w\in P$, every vector of $E'_v$ is orthogonal to every vector of $E'_w$;
+3. $c_v\ge 0$ for every $v\in P$;
+4. for every $v\in P$ and every $x\in E_v$, one has $T x\in E'_v$ and $\lVert T x\rVert\le c_v\lVert x\rVert$;
+5. $W$ is the supremum, equivalently the sum, of the subspaces $W\cap E_v$;
+6. the vectors $u_i$ are linearly independent over $\mathbb R$;
+7. their span is $W$.
 
-for every real coefficient family $x:\kappa\to\mathbb R$, then
-
-$$
-\det\operatorname{Gram}(w)\le 1.
-$$
-
-That lemma is proved by diagonalizing the positive semidefinite Gram matrix $\operatorname{Gram}(w)$ in an orthonormal eigenbasis: its determinant is the product of its nonnegative eigenvalues, and the eigenvalue equation together with the assumed norm inequality bounds each eigenvalue by $1$.
-
-For the main theorem, first choose for each $v\in P$ an orthonormal basis $B_v$ of the finite-dimensional real space $W\cap Ev(v)$. Let $f$ be the family indexed by the sigma type $\Sigma_{v\in P}\operatorname{Fin}(k_v)$, with $f(v,i)=B_v(i)\in E$. The proof verifies:
-
-- each $f(v,i)$ lies in $W\cap Ev(v)$;
-- the family $f$ is orthonormal: within one fiber $v$ this follows from the chosen orthonormal basis, and across distinct fibers $v\ne w$ it follows from the orthogonality hypothesis on the $Ev(v)$;
-- the span of $f$ is $W$, using $W=\sup_v(W\cap Ev(v))$ and the orthonormal-basis expansion of each vector in $W\cap Ev(v)$;
-- the index type $\Sigma_v\operatorname{Fin}(k_v)$ has the same cardinality as $\iota$, because both the linearly independent family $f$ and the linearly independent family $u$ span the same finite-dimensional space $W$.
-
-Using an equivalence between these two index types, the proof reindexes $f$ as a family $f':\iota\to E$, still orthonormal and spanning $W$. Each $u_j$ is then written as a finite linear combination
-
-$$
-u_j=\sum_{i\in\iota} M_{ij}\,f'_i
-$$
-
-for a real matrix $M$.
-
-Now apply D2 twice:
-
-- with $g=\operatorname{id}_E$, using that $\operatorname{Gram}(f')$ is the identity matrix, obtain
-  
-
-$$
-\det\operatorname{Gram}(u)=(\det M)^2;
-$$
-
-- with $g=T$, obtain
-  
-
-$$
-\det\operatorname{Gram}(T\circ u)
-  =
-  (\det M)^2\det\operatorname{Gram}(T\circ f').
-$$
-
-Reindexing $f'$ back to $f$ does not change the determinant of the Gram matrix of $T\circ f'$.
-
-Next, the product is rewritten as
-
-$$
-\prod_{v\in P} c(v)^{2k_v}
-=
-\prod_{a\in\Sigma_v\operatorname{Fin}(k_v)} c(a.1)^2.
-$$
-
-For each $a=(v,i)$, the assumptions give $T(f_a)\in Ev'(v)$ and $\|T(f_a)\|\le c(v)$ because $f_a$ is a unit vector.
-
-To prove
-
-$$
-\det\operatorname{Gram}(T\circ f)\le
-\prod_{a} c(a.1)^2,
-$$
-
-the proof splits into two cases. If some relevant $c(a.1)$ is zero, then $T(f_a)=0$, so the corresponding row of the Gram matrix is zero and its determinant is $0$, while the right-hand product is nonnegative. Otherwise all relevant $c(a.1)$ are positive; define
-
-$$
-w_a=c(a.1)^{-1}T(f_a).
-$$
-
-Then
-
-$$
-\operatorname{Gram}(T\circ f)
-=
-D\,\operatorname{Gram}(w)\,D,
-$$
-
-where $D$ is the diagonal matrix with entries $c(a.1)$. To apply the auxiliary lemma to $w$, take arbitrary real coefficients $x_a$, define
-
-$$
-z_v=\sum_i x_{(v,i)} f_{(v,i)}\in Ev(v),
-\qquad
-y_v=c(v)^{-1}T(z_v)\in Ev'(v).
-$$
-
-Using the norm bound for $T$, one has $\|y_v\|\le \|z_v\|$ for each $v$. By D1 applied to the orthogonal family $y$, then D1 applied to the orthogonal family $z$, and finally orthonormality of $f$, one obtains
-
-$$
-\left\|\sum_a x_a w_a\right\|^2\le \sum_a x_a^2.
-$$
-
-Thus the auxiliary lemma gives $\det\operatorname{Gram}(w)\le 1$. Multiplying by the nonnegative diagonal factors yields the desired determinant bound. Combining this with the identities involving $M$ gives the first conclusion, the inequality.
-
-For the equality part, assume
-
-$$
-\langle T x,T y\rangle=c(v)^2\langle x,y\rangle
-$$
-
-for all $v$ and all $x,y\in Ev(v)$. For two indices in the same fiber $v$, orthonormality of the chosen basis gives
-
-$$
-\langle T(f_{v,i}),T(f_{v,j})\rangle
-=
-c(v)^2\delta_{ij}.
-$$
-
-For indices in distinct fibers, the orthogonality hypothesis on the $Ev'(v)$ gives zero. Hence $\operatorname{Gram}(T\circ f)$ is diagonal with diagonal entries $c(a.1)^2$, so its determinant is exactly $\prod_a c(a.1)^2$. Substituting this into the earlier determinant identities and the product identity gives
-
-$$
-\det\operatorname{Gram}(T\circ u)
-=
-\left(\prod_{v\in P}c(v)^{2k_v}\right)
+Under these hypotheses, the Gram block conclusion is the conjunction of the following two assertions:
+\[
+\det\operatorname{Gram}(T u)
+\le
+\left(\prod_{v\in P} c_v^{\,2\dim_{\mathbb R}(W\cap E_v)}\right)
 \det\operatorname{Gram}(u),
-$$
+\]
+and if for every $v\in P$ and all $x,y\in E_v$,
+\[
+\langle T x,T y\rangle
+=
+c_v^2\langle x,y\rangle,
+\]
+then
+\[
+\det\operatorname{Gram}(T u)
+=
+\left(\prod_{v\in P} c_v^{\,2\dim_{\mathbb R}(W\cap E_v)}\right)
+\det\operatorname{Gram}(u).
+\]
 
-which is the second conclusion, the equality case.
+<!-- lean: Formalism.HN.gram_block_determinant -->
+**Theorem 3 (Gram block determinant inequality and equality).** The Gram block conclusion holds for all data satisfying the seven hypotheses above.
+
+Fix such data. Put $k_v=\dim_{\mathbb R}(W\cap E_v)$. For each $v$, choose an orthonormal basis $B_v=(b_{v,1},\dots,b_{v,k_v})$ of $W\cap E_v$. Let $A$ be the disjoint union of the sets $\{1,\dots,k_v\}$ over $v\in P$, and for $a=(v,r)\in A$ put $f_a=b_{v,r}\in E$.
+
+The family $f$ is orthonormal: for two indices with the same first coordinate this is the basis property, while for distinct first coordinates it follows from hypothesis 1. Its span is $W$: the inclusion $\operatorname{span}(f)\subseteq W$ is clear because each $f_a$ lies in $W$, while hypothesis 5 says that $W$ is generated by the subspaces $W\cap E_v$, and each $W\cap E_v$ is spanned by $B_v$. Thus $f$ is an orthonormal basis of $W$.
+
+Since $f$ is orthonormal, it is linearly independent, so $|A|=\dim_{\mathbb R}W$. By hypotheses 6 and 7, the family $u$ is also a basis of $W$, so $|I|=\dim_{\mathbb R}W$. Hence $|A|=|I|$. Choose a bijection between $I$ and $A$ and relabel $f$ as $f'_i$ with $i\in I$. This family remains orthonormal and spans $W$.
+
+For each $j\in I$, write
+\[
+u_j=\sum_{i\in I} m_{i j}f'_i
+\]
+with $m_{i j}\in\mathbb R$; such coefficients exist because $u_j\in W=\operatorname{span}(f')$. Let $M=(m_{i j})$. Apply Theorem 2 twice, once to the identity map of $E$ and once to $T$, with input family $f'$ and matrix $M$. Since $\operatorname{Gram}(f')$ is the identity matrix, we obtain
+\[
+\operatorname{Gram}(u)=M^{\mathsf T}M,
+\qquad
+\operatorname{Gram}(T u)=M^{\mathsf T}\operatorname{Gram}(T f')M.
+\]
+Therefore
+\[
+\det\operatorname{Gram}(u)=(\det M)^2,
+\qquad
+\det\operatorname{Gram}(T u)=(\det M)^2\det\operatorname{Gram}(T f').
+\]
+Reindexing $f'$ back to $A$ only permutes rows and columns of $\operatorname{Gram}(T f')$, so its determinant equals $\det\operatorname{Gram}(T f)$. Since $(\det M)^2\ge 0$, it is enough to prove
+\[
+\det\operatorname{Gram}(T f)
+\le
+\prod_{a=(v,r)\in A} c_v^2.
+\]
+The product on the right equals $\prod_{v\in P} c_v^{\,2k_v}$.
+
+By hypothesis 4 and the fact that each $f_a$ is a unit vector, for $a=(v,r)$ we have $T f_a\in E'_v$ and $\lVert T f_a\rVert\le c_v$.
+
+Suppose first that $c_v=0$ for some $a=(v,r)\in A$. Then $T f_a=0$. The row and column of $\operatorname{Gram}(T f)$ indexed by $a$ vanish, so $\det\operatorname{Gram}(T f)=0$. By hypothesis 3 the right-hand product is nonnegative, and the desired inequality follows.
+
+Assume now that $c_v>0$ for every $a=(v,r)\in A$. Define
+\[
+\eta_a=c_v^{-1}T f_a.
+\]
+Let $D$ be the diagonal matrix with diagonal entries $c_v$, indexed by $A$. Then
+\[
+\operatorname{Gram}(T f)=D\operatorname{Gram}(\eta)D,
+\]
+hence
+\[
+\det\operatorname{Gram}(T f)
+=
+\left(\prod_{a=(v,r)\in A}c_v^2\right)
+\det\operatorname{Gram}(\eta).
+\]
+It remains to show $\det\operatorname{Gram}(\eta)\le 1$.
+
+Take any real coefficients $\xi_a$ for $a\in A$. For each $v$ define
+\[
+z_v=\sum_{r=1}^{k_v}\xi_{v,r}f_{v,r}\in E_v.
+\]
+Define $\gamma_v=c_v^{-1}T z_v$ when $c_v>0$; if $c_v=0$, then necessarily $k_v=0$ in the present situation, and we set $\gamma_v=0$. Then
+\[
+\sum_{a\in A}\xi_a\eta_a=\sum_{v\in P}\gamma_v.
+\]
+By hypothesis 4, $\lVert\gamma_v\rVert\le\lVert z_v\rVert$, and also $\gamma_v\in E'_v$. By hypothesis 2 and Theorem 1 applied to the family $\gamma_v$,
+\[
+\left\lVert\sum_{v\in P}\gamma_v\right\rVert^2
+=
+\sum_{v\in P}\lVert\gamma_v\rVert^2.
+\]
+Similarly, $z_v\in E_v$, and by hypothesis 1 and Theorem 1,
+\[
+\sum_{v\in P}\lVert z_v\rVert^2
+=
+\left\lVert\sum_{v\in P}z_v\right\rVert^2.
+\]
+Since $\sum_{v\in P}z_v=\sum_{a\in A}\xi_a f_a$ and $f$ is orthonormal,
+\[
+\left\lVert\sum_{v\in P}z_v\right\rVert^2
+=
+\sum_{a\in A}\xi_a^2.
+\]
+Combining these identities gives
+\[
+\left\lVert\sum_{a\in A}\xi_a\eta_a\right\rVert^2
+\le
+\sum_{a\in A}\xi_a^2.
+\]
+By the auxiliary estimate, $\det\operatorname{Gram}(\eta)\le 1$. Therefore
+\[
+\det\operatorname{Gram}(T f)
+\le
+\prod_{a=(v,r)\in A}c_v^2,
+\]
+and the inequality is proved.
+
+For the equality assertion, assume
+\[
+\langle T x,T y\rangle=c_v^2\langle x,y\rangle
+\]
+for every $v\in P$ and all $x,y\in E_v$. For $a=(v,r)$ and $b=(w,s)$, if $v=w$, then
+\[
+\langle T f_a,T f_b\rangle
+=
+c_v^2\langle f_a,f_b\rangle
+=
+c_v^2\delta_{r s}.
+\]
+If $v\ne w$, then $T f_a\in E'_v$ and $T f_b\in E'_w$, so hypothesis 2 gives $\langle T f_a,T f_b\rangle=0$. Thus $\operatorname{Gram}(T f)$ is diagonal with diagonal entries $c_v^2$, and hence
+\[
+\det\operatorname{Gram}(T f)
+=
+\prod_{a=(v,r)\in A}c_v^2
+=
+\prod_{v\in P}c_v^{\,2k_v}.
+\]
+Substituting this into the determinant formulas above gives equality in the Gram block conclusion.

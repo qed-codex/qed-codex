@@ -1,224 +1,285 @@
 ---
 module: "src/Formalism/HarderNarasimhan/HarderNarasimhanProofs/Rerealize.lean"
-declarations: ["Formalism.HN.Rerealization.eq_of_eq", "Formalism.HN.Rerealization.inner_eq", "Formalism.HN.Rerealization.covol_rk_eq", "Formalism.HN.Rerealization.covol_eq_exp", "Formalism.HN.Rerealization.transfer", "Formalism.HN.lattice_rerealization"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "3c9068faa567703927b3bc952dcc316df56efdadfc2ddaffa70a4c8b543fd639", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 6, "undecided": 0, "verified": 6, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a `noncomputable` section. It opens the namespaces `Module` and `NumberField`, and works inside the namespace `Formalism.HN`. The first five declarations lie in the subnamespace `Formalism.HN.Rerealization`; the last lies directly in `Formalism.HN`. No local notation is introduced.
+The main result is a transfer principle for number-field lattice realizations: if a \(K\)-linear injection between two finite-dimensional \(K\)-vector spaces preserves the placewise norms \(\operatorname{normAt}_{b,\Theta}\) and \(\operatorname{normAt}_{b',\Theta'}\) at all infinite places, then every finitely generated \(\mathcal O_K\)-submodule has the same height, size, slope, maximal and minimal slopes, least size, and largest size in the two realizations. The central mechanism is elementary: two additive maps with the same norm on every element induce the same inner products, hence the same covolumes and ranks of their discrete images; saturation and quotient invariants then transfer as well. The number-field theorem is obtained by applying this mechanism to the two realizations.
 
-For the declarations in `Formalism.HN.Rerealization`, the ambient variables are as follows. In the section `Lat`, `G` is an additive commutative group; `E` and `F` are finite-dimensional real inner-product spaces, each with a normed additive commutative group structure. All of `G,E,F` are universe-polymorphic. In the section `Abs`, `R` is a ring, `V` is an `R`-module, and `E` and `E₂` are finite-dimensional real inner-product spaces. These types are also universe-polymorphic. The theorem D4 uses a separate universe-polymorphic type `E'` with the same finite-dimensional real inner-product structure.
-
-The final theorem is a closed theorem proving the proposition `Formalism.HN.Rerealize`; that proposition quantifies its types as `Type`, not as arbitrary universes. The module does not introduce any new notation beyond opening the above namespaces.
-
----
-
-## D1. `Formalism.HN.Rerealization.eq_of_eq`
-
-Let `G` be an additive commutative group, and let `E` and `F` be finite-dimensional real inner-product spaces. Let
-
-$$
-\alpha : G \to E,\qquad \beta : G \to F
-$$
-
-be additive homomorphisms, and assume
-
-$$
-\|\beta(g)\| = \|\alpha(g)\|
-$$
-
-for every `g : G`. For any `x y : G`, if `α x = α y`, then `β x = β y`.
-
-Proof: consider `x - y`. Since `α` is additive and `α x = α y`, one has `α(x-y)=0`. The norm hypothesis gives `‖β(x-y)‖ = ‖α(x-y)‖ = 0`. Hence `β(x-y)=0`, and by additivity `β x = β y`.
-
----
-
-## D2. `Formalism.HN.Rerealization.inner_eq`
-
-Let `G`, `E`, `F`, `α`, `β`, and the norm-preservation hypothesis be as in D1. Then for every `x y : G`,
-
-$$
-\langle \beta x, \beta y \rangle_{\mathbb R}
-=
-\langle \alpha x, \alpha y \rangle_{\mathbb R}.
-$$
-
-Proof: apply the real polarization identity to both sides, expressing the inner product in terms of norms of sums and differences. Additivity of `α` and `β` rewrites the norms of `β(x+y)` and `β(x-y)` into the corresponding norms for `α`, and the hypothesis `‖β(g)‖ = ‖α(g)‖` makes the two polarization expressions equal.
-
----
-
-## D3. `Formalism.HN.Rerealization.covol_rk_eq`
-
-Let `G` be an additive commutative group, and let `E` and `F` be finite-dimensional real inner-product spaces. Let
-
-$$
-\alpha : G \to E,\qquad \beta : G \to F
-$$
-
-be additive homomorphisms satisfying `‖β(g)‖ = ‖α(g)‖` for all `g : G`. Let `H` be an additive subgroup of `G`. Let
-
-$$
-L_\alpha = (H.\mathrm{map}\,\alpha)_{\mathbb Z},\qquad
-L_\beta = (H.\mathrm{map}\,\beta)_{\mathbb Z}
-$$
-
-be the integer submodules of `E` and `F` obtained from the images of `H` under `α` and `β`. Assume that `L_α` and `L_β` are discrete. Then
-
-$$
-\operatorname{covol}(L_\beta) = \operatorname{covol}(L_\alpha)
-\quad\text{and}\quad
-\operatorname{rk}(L_\beta) = \operatorname{rk}(L_\alpha).
-$$
-
-Proof: the proof uses two auxiliary private facts. First, for a fixed integer lattice, the determinant of the Gram matrix of the images of a basis is independent of the chosen integer basis; this follows by writing the change-of-basis matrix over `ℤ`, observing that its determinant is `±1`, and using the transformation rule for Gram determinants. Second, if two discrete integer lattices are related by a `ℤ`-linear equivalence preserving the ambient real inner product, then their covolumes are equal.
-
-For the main proof, choose for each `y ∈ L_α` an element `g ∈ H` with `α(g)=y`, and define a map `τ : L_α → L_β` by `τ(y)=β(g)`. The choice is well-defined by D1. The map is additive. It preserves norms by the hypothesis `‖β(g)‖=‖α(g)‖`, hence is injective; it is surjective because every element of `L_β` has the form `β(g)` with `g ∈ H`. Thus `τ` is a `ℤ`-linear equivalence. By D2, it also preserves inner products. The auxiliary inner-product-preserving equivalence result gives equality of covolumes, and the finrank equality of `τ` gives equality of ranks.
-
----
-
-## D4. `Formalism.HN.Rerealization.covol_eq_exp`
-
-Let `E'` be a finite-dimensional real inner-product space, let `L` be an integer submodule of `E'`, and assume `L` is discrete. Then
-
-$$
-\operatorname{covol}(L)
-=
-\exp\bigl(-\operatorname{deg}(L)\bigr).
-$$
-
-Proof: by definition, `deg L = - log(covol L)`. The discreteness hypothesis supplies the positivity theorem for covolumes, so `covol L > 0`. Then
-
-$$
-\exp(-\deg L)
-=
-\exp(\log(\operatorname{covol} L))
-=
-\operatorname{covol} L.
-$$
-
----
-
-## D5. `Formalism.HN.Rerealization.transfer`
-
-Let `R` be a ring, let `V` be an `R`-module, and let `E` and `E₂` be finite-dimensional real inner-product spaces. Let
-
-$$
-\rho : V \to E,\qquad \rho_2 : V \to E_2
-$$
-
-be additive homomorphisms satisfying
-
-$$
-\|\rho_2(x)\| = \|\rho(x)\|
-$$
-
-for every `x : V`. Let `L` be a submodule of `V`. Assume `IsLat ρ L` and `IsLat ρ₂ L`.
-
-Then the following three assertions hold.
-
-1. For every submodule `N ≤ L` of `V`,
-
-$$
-\operatorname{covol}(zl\,\rho_2\,N)=\operatorname{covol}(zl\,\rho\,N),
-$$
-
-$$
-\operatorname{rk}(\rho_2,N)=\operatorname{rk}(\rho,N),
-$$
-
-$$
-\operatorname{deg}(\rho_2,N)=\operatorname{deg}(\rho,N),
-$$
-
-and
-
-$$
-\operatorname{slope}(\rho_2,N)=\operatorname{slope}(\rho,N).
-$$
-
-2. For every submodule `N` of `V`,
-
-$$
-\operatorname{IsSat}(\rho_2,L,N)
-\iff
-\operatorname{IsSat}(\rho,L,N).
-$$
-
-3. For every submodule `N` of `V`, if `IsSat ρ L N`, then
-
-$$
-\operatorname{covol}\!\left(\operatorname{quot}(zl\,\rho_2\,L)(zl\,\rho_2\,N)\right)
-=
-\operatorname{covol}\!\left(\operatorname{quot}(zl\,\rho\,L)(zl\,\rho\,N)\right),
-$$
-
-and the corresponding integer-lattice slopes are equal:
-
-$$
-\operatorname{slope}\!\left(\operatorname{quot}(zl\,\rho_2\,L)(zl\,\rho_2\,N)\right)
-=
-\operatorname{slope}\!\left(\operatorname{quot}(zl\,\rho\,L)(zl\,\rho\,N)\right).
-$$
-
-Proof: first apply the basic saturation properties to `(ρ,L)` and to `(ρ₂,L)`. These supply the discreteness needed for submodules `N ≤ L` and also the quotient discreteness and rank/degree additivity for saturated submodules. For `N ≤ L`, apply D3 to the additive subgroup `N` with maps `ρ` and `ρ₂`; the norm hypothesis gives equality of covolumes and ranks. Equality of degrees follows from equality of covolumes and the definition of degree, and equality of slopes follows from equality of degrees and ranks.
-
-For the saturation equivalence, use the characterization of saturation for a lattice: `N` is saturated in `L` exactly when `N ≤ L` and no strictly larger submodule `N' ≤ L` has the same rank. Since the ranks of `ρ` and `ρ₂` agree on all submodules of `L`, the two saturation conditions coincide.
-
-For the quotient assertion, let `N` be saturated for `ρ`. By the previous equivalence it is also saturated for `ρ₂`. The quotient discreteness and the rank/degree additivity for quotients, together with the already established equality of ranks and degrees for `L` and `N`, give equality of quotient ranks and quotient degrees. D4 converts the equality of quotient degrees into equality of quotient covolumes, using the discreteness of the quotients. The equality of quotient slopes then follows from the equal quotient degrees and quotient ranks.
-
----
-
-## D6. `Formalism.HN.lattice_rerealization`
-
-The theorem has exactly the type
-
-$$
-\texttt{Formalism.HN.Rerealize},
-$$
-
-the proposition defined in the reference material. There are no additional hypotheses beyond those quantified in that proposition.
-
-Proof: introduce the data of `Formalism.HN.Rerealize`: a number field `K`, vector spaces `V` and `V''` over `K` with compatible `𝓞_K`-module structures, a finite index type `ι` for a basis `b` of `V`, a finite index type `κ` for a basis `b''` of `V''`, Hermitian data `X` and `X''`, an injective `K`-linear map `ψ : V → V''`, the determinant-unit assumptions, and the pointwise equality of the norm functions `normAt` under `ψ`. Let `A` be a finitely generated `𝓞_K`-submodule of `V`.
-
-Define an additive map
-
-$$
-\rho_2 : V \to \mathbb R\text{-Euclidean space},
+Throughout, for a finite-dimensional real inner product space \(W\) and a \(\mathbb Z\)-submodule \(M\subseteq W\), define the covolume \(\operatorname{covol}(M)\) as follows. If \(M\) is discrete in the subspace topology and \((m_i)\) is a \(\mathbb Z\)-basis of \(M\), then
+\[
+\operatorname{covol}(M)=\left(\det\bigl(\langle m_i,m_j\rangle\bigr)_{i,j}\right)^{1/2};
+\]
+otherwise set \(\operatorname{covol}(M)=0\). The determinant is independent of the chosen basis, because a change of integral basis has a unimodular matrix whose determinant has square \(1\) after scalar extension to \(\mathbb R\). The \(\mathbb Z\)-rank of \(M\) is written \(\operatorname{rk}(M)\). Define
+\[
+\deg(M)=-\log \operatorname{covol}(M),
 \qquad
-\rho_2(x)=\operatorname{realize}(b'',X'')(\psi x).
-$$
+\operatorname{slope}(M)=\frac{\deg(M)}{\operatorname{rk}(M)},
+\]
+with the formal real division convention. If \(N\subseteq M\) are \(\mathbb Z\)-submodules, let \(\operatorname{quot}(M,N)\) be the image of \(M\) under the orthogonal projection onto the orthogonal complement of the real span of \(N\), regarded as a \(\mathbb Z\)-submodule. Say that \(N\) is saturated in \(M\) if \(N\subseteq M\) and
+\[
+M\cap \operatorname{span}_{\mathbb R}(N)=N.
+\]
 
-Using the squared-norm formula for `realize` and the assumed equality of all `normAt` values under `ψ`, one obtains
+For an additive map \(\phi\) from an \(R\)-module \(U\) to a real normed space \(W\), and an \(R\)-submodule \(P\subseteq U\), write \(\operatorname{zl}_\phi(P)\) for the image of \(P\) under \(\phi\), regarded as a \(\mathbb Z\)-submodule. Define
+\[
+\operatorname{rk}_\phi(P)=\operatorname{rk}(\operatorname{zl}_\phi(P)),
+\quad
+\deg_\phi(P)=\deg(\operatorname{zl}_\phi(P)),
+\quad
+\operatorname{slope}_\phi(P)=\operatorname{slope}(\operatorname{zl}_\phi(P)).
+\]
+Say that \(\phi\) is a lattice map on \(P\) if \(\phi\) is injective on \(P\) and \(\operatorname{zl}_\phi(P)\) is discrete. Say that \(Q\subseteq P\) is saturated with respect to \(\phi\) if \(Q\subseteq P\) and \(\operatorname{zl}_\phi(Q)\) is saturated in \(\operatorname{zl}_\phi(P)\). Define
+\[
+\mu_{\max}(\phi,P)
+=
+\sup\{\operatorname{slope}_\phi(Q): Q\subseteq P,\ Q\neq 0\},
+\]
+and
+\[
+\mu_{\min}(\phi,P)
+=
+\inf\{\operatorname{slope}(\operatorname{quot}(\operatorname{zl}_\phi(P),\operatorname{zl}_\phi(Q))):
+Q\subseteq P \text{ saturated with respect to }\phi,\ Q\neq P\}.
+\]
 
-$$
-\|\rho_2(x)\| = \|\operatorname{realize}(b,X)(x)\|
-$$
+<!-- lean: Formalism.HN.Rerealization.eq_of_eq -->
+**Lemma 1 (Equality from equal norms).** Let \(G_0\) be an additive abelian group, let \(E_0,F_0\) be finite-dimensional real inner product spaces, and let \(\alpha:G_0\to E_0\), \(\beta:G_0\to F_0\) be additive maps such that
+\[
+\lVert \beta(g)\rVert=\lVert \alpha(g)\rVert
+\]
+for every \(g\in G_0\). If \(x,y\in G_0\) satisfy \(\alpha(x)=\alpha(y)\), then \(\beta(x)=\beta(y)\).
 
-for every `x`.
+Proof. By the norm equality and additivity of \(\alpha\),
+\[
+\lVert \beta(x-y)\rVert = \lVert \alpha(x-y)\rVert = \lVert \alpha(x)-\alpha(y)\rVert = 0.
+\]
+Hence \(\beta(x-y)=0\), and additivity of \(\beta\) yields \(\beta(x)=\beta(y)\).
 
-For every `𝓞_K`-submodule `N` of `V`, the integer lattice `zl` associated to the image of `N` under `ψ` is the same as the integer lattice associated to `N` under `ρ₂`. This follows from the membership description of `zl`: an ambient point belongs to `zl ρ N` exactly when it is the image under `ρ` of some element of `N`.
+<!-- lean: Formalism.HN.Rerealization.inner_eq -->
+**Theorem 1 (Inner products from equal norms).** Let \(G_0\) be an additive abelian group, let \(E_0,F_0\) be finite-dimensional real inner product spaces, and let \(\alpha:G_0\to E_0\), \(\beta:G_0\to F_0\) be additive maps such that
+\[
+\lVert \beta(g)\rVert=\lVert \alpha(g)\rVert
+\]
+for every \(g\in G_0\). Then for all \(x,y\in G_0\),
+\[
+\langle \beta(x),\beta(y)\rangle_{F_0}
+=
+\langle \alpha(x),\alpha(y)\rangle_{E_0}.
+\]
 
-Because `ψ` is injective, the map `N ↦ N.\mathrm{map}(\psi)` is an order embedding on submodules. On submodules of `A`, its image is exactly the collection of submodules of `A.\mathrm{map}(\psi)`; it preserves the bottom submodule and preserves equality with the top submodule `A`. It also preserves the quantity `rkK`, since it sends the `K`-span of `N` isomorphically onto the `K`-span of its image, and finrank is invariant under an injective linear map.
+Proof. Use the real polarization identity
+\[
+\langle u,v\rangle
+=
+\frac{\lVert u+v\rVert^2-\lVert u\rVert^2-\lVert v\rVert^2}{2}.
+\]
+Applying it on both sides reduces the claim to the equalities of norms of \(\alpha(x+y),\alpha(x),\alpha(y)\) with those of \(\beta(x+y),\beta(x),\beta(y)\). Additivity gives \(\alpha(x)+\alpha(y)=\alpha(x+y)\) and \(\beta(x)+\beta(y)=\beta(x+y)\), and the assumed pointwise norm equality applies to \(x+y\), \(x\), and \(y\). Hence the two polarization expressions agree.
 
-The place-lattice structure theorem gives `IsLat` for `A` under `realize(b,X)` and for `A.\mathrm{map}(\psi)` under `realize(b'',X'')`. Therefore `IsLat` also holds for `ρ₂` on `A`: injectivity follows from injectivity of `ψ` together with the corresponding injectivity for the image lattice, and discreteness follows from the identification of the associated integer lattices.
+<!-- lean: Formalism.HN.Rerealization.covol_rk_eq -->
+**Theorem 2 (Covolumes and ranks of images).** Let \(G_0,E_0,F_0,\alpha,\beta\) be as in Theorem 1, with \(\lVert \beta(g)\rVert=\lVert \alpha(g)\rVert\) for all \(g\in G_0\). Let \(H\le G_0\) be an additive subgroup. Suppose that the images \(\alpha(H)\subseteq E_0\) and \(\beta(H)\subseteq F_0\), regarded as \(\mathbb Z\)-submodules, are discrete in the subspace topology. Then
+\[
+\operatorname{covol}(\beta(H))=\operatorname{covol}(\alpha(H)),
+\qquad
+\operatorname{rk}(\beta(H))=\operatorname{rk}(\alpha(H)).
+\]
 
-Now apply the transfer theorem D5 to the two realizations and to the map `ρ₂`. It gives, for every `N ≤ A`, equality of covolumes, ranks, degrees, and slopes; it gives equivalence of the saturation conditions; and it gives equality of quotient covolumes and quotient slopes for saturated submodules.
+Proof. Define \(\tau:\alpha(H)\to\beta(H)\) as follows: for \(y\in\alpha(H)\), choose \(g\in H\) with \(\alpha(g)=y\), and set \(\tau(y)=\beta(g)\). This is well defined. Indeed, if \(\alpha(g)=\alpha(g')\), then \(\alpha(g-g')=0\), so the norm equality gives \(\lVert \beta(g-g')\rVert=0\), hence \(\beta(g)=\beta(g')\). The map \(\tau\) is additive and bijective: surjectivity is immediate from the definition, and injectivity follows by the same norm argument. By Theorem 1, \(\tau\) preserves inner products.
 
-Using the identification of integer lattices and the equality of `rkK` under `ψ`, the proof derives equality of `ht`, `size`, `slope`, and `sizeQ` for corresponding submodules. The required equalities for `A` itself are then obtained as follows:
+The discreteness hypotheses allow the nonzero branch of the covolume definition to be used for both images. Choose a \(\mathbb Z\)-basis \(e_1,\dots,e_r\) of \(\alpha(H)\). Its images \(\tau(e_1),\dots,\tau(e_r)\) form a \(\mathbb Z\)-basis of \(\beta(H)\). Since \(\tau\) preserves inner products, the Gram matrix of the image basis equals that of the original basis. Hence the covolumes agree. The same \(\mathbb Z\)-linear bijection gives equality of \(\mathbb Z\)-ranks.
 
-- `ht` is equal because its defining formula uses only `nPl`, `rkK`, the discriminant, and the covolume of the associated integer lattice.
-- `size` is equal because it is a power of `ht` and `rkK`.
-- `slope` is equal by D5.
-- `muMax` is equal by comparing the defining sets of slopes of nonzero submodules `N ≤ A` with the corresponding set for the image submodule; the bijection `N ↦ N.\mathrm{map}(\psi)` preserves slopes and nonzero-ness.
-- `muMin` is equal by comparing the defining sets of slopes of quotients by saturated proper submodules; the saturation equivalence and quotient-slope equality from D5 identify the two sets.
-- `leastSize` is equal by comparing the defining sets of sizes of nonzero submodules.
-- `largestSize` is equal by comparing the defining sets of `sizeQ` values for saturated proper submodules.
+<!-- lean: Formalism.HN.Rerealization.covol_eq_exp -->
+**Theorem 3 (Covolume as exponential of negative degree).** Let \(E_1\) be a finite-dimensional real inner product space, and let \(L_1\subseteq E_1\) be a \(\mathbb Z\)-submodule with discrete subspace topology. Then
+\[
+\operatorname{covol}(L_1)=\exp\bigl(-\deg(L_1)\bigr).
+\]
 
-Thus all seven equalities required by `Formalism.HN.Rerealize` hold.
+Proof. By definition, \(\deg(L_1)=-\log \operatorname{covol}(L_1)\). Since \(L_1\) is discrete, its Gram determinant is positive, so \(\operatorname{covol}(L_1)>0\). Therefore \(-\deg(L_1)=\log \operatorname{covol}(L_1)\), and exponentiating gives the claim. The discreteness hypothesis is used precisely to ensure positivity of the covolume.
+
+<!-- lean: Formalism.HN.Rerealization.transfer -->
+**Theorem 4 (Transfer of lattice invariants).** Let \(R_2\) be a ring, let \(V_2\) be an \(R_2\)-module, and let \(E_2,F_2\) be finite-dimensional real inner product spaces. Let \(\rho:V_2\to E_2\) and \(\sigma:V_2\to F_2\) be additive maps such that
+\[
+\lVert \sigma(x)\rVert=\lVert \rho(x)\rVert
+\]
+for every \(x\in V_2\). Let \(L_2\subseteq V_2\) be a submodule such that both \(\rho\) and \(\sigma\) are lattice maps on \(L_2\). Then:
+
+1. For every submodule \(N\subseteq L_2\),
+\[
+\operatorname{covol}(\sigma(N))=\operatorname{covol}(\rho(N)),
+\qquad
+\operatorname{rk}(\sigma(N))=\operatorname{rk}(\rho(N)),
+\]
+and consequently
+\[
+\deg_\sigma(N)=\deg_\rho(N),
+\qquad
+\operatorname{slope}_\sigma(N)=\operatorname{slope}_\rho(N).
+\]
+
+2. For every submodule \(N\subseteq V_2\), the condition that \(N\) is saturated with respect to \(\sigma,L_2\) is equivalent to the condition that \(N\) is saturated with respect to \(\rho,L_2\).
+
+3. If \(N\subseteq L_2\) is saturated with respect to \(\rho,L_2\) (equivalently, with respect to \(\sigma,L_2\)), then
+\[
+\operatorname{covol}\bigl(\operatorname{quot}(\sigma(L_2),\sigma(N))\bigr)
+=
+\operatorname{covol}\bigl(\operatorname{quot}(\rho(L_2),\rho(N))\bigr),
+\]
+and
+\[
+\operatorname{slope}\bigl(\operatorname{quot}(\sigma(L_2),\sigma(N))\bigr)
+=
+\operatorname{slope}\bigl(\operatorname{quot}(\rho(L_2),\rho(N))\bigr).
+\]
+
+Proof. For \(N\subseteq L_2\), the restriction of the lattice hypothesis on \(L_2\) to the subgroup \(N\) shows that \(\rho(N)\) and \(\sigma(N)\) are discrete. Applying Theorem 2 to the additive subgroup \(N\) gives equality of covolumes and ranks. The degree equality follows from the definition of degree in terms of covolume, and the slope equality follows from the degree and rank equalities.
+
+For saturation, use the rank-maximality characterization of saturation: for a lattice map \(\phi\) on \(L_2\), a submodule \(N\subseteq V_2\) is saturated in \(L_2\) with respect to \(\phi\) if and only if \(N\subseteq L_2\) and every submodule \(N'\) with \(N\subseteq N'\subseteq L_2\) and \(\operatorname{rk}_\phi(N')=\operatorname{rk}_\phi(N)\) satisfies \(N'=N\). By Part 1, \(\operatorname{rk}_\sigma(M)=\operatorname{rk}_\rho(M)\) for every submodule \(M\subseteq L_2\). Applying this rank equality to \(N\) and to any intermediate submodule \(N'\) with \(N\subseteq N'\subseteq L_2\) shows that the rank-maximality condition holds for \(\sigma\) if and only if it holds for \(\rho\); hence \(N\) is saturated with respect to \(\sigma,L_2\) if and only if it is saturated with respect to \(\rho,L_2\).
+
+Now assume \(N\) is saturated. For a lattice \(M\) and a saturated \(\mathbb Z\)-submodule \(N\subseteq M\), the quotient lattice \(\operatorname{quot}(M,N)\) is discrete, and its rank and degree are additive:
+\[
+\operatorname{rk}(\operatorname{quot}(M,N))
+=
+\operatorname{rk}(M)-\operatorname{rk}(N),
+\qquad
+\deg(\operatorname{quot}(M,N))
+=
+\deg(M)-\deg(N).
+\]
+Applying this to \(\rho(L_2),\rho(N)\) and to \(\sigma(L_2),\sigma(N)\), together with the already established rank and degree equalities for \(L_2\) and \(N\), gives equal ranks and equal degrees for the two quotient lattices. These quotient lattices are discrete, so Theorem 3 expresses their covolumes as exponentials of the negatives of their degrees; hence the covolumes agree. Their slopes then agree because their degrees and ranks agree.
+
+For the number-field application, let \(K\) be a number field with a star-ring structure, let \(\mathcal O_K\) be its ring of integers, let \(n_\infty(K)\) be the number of infinite places, and let \(d_K\) be the discriminant. Let \(V\) be a \(K\)-vector space with a finite basis \(b=(b_i)_{i\in\iota}\), equipped with a compatible \(\mathcal O_K\)-module structure, and let \(V'\) be another such space with finite basis \(b'=(b'_j)_{j\in\kappa}\). For each infinite place \(v\), let \(\Theta(v)\) and \(\Theta'(v)\) be invertible complex matrices of the appropriate sizes.
+
+For \(x=\sum_i c_i b_i\), let \(\iota_v:K\to\mathbb C\) be the chosen complex embedding of \(v\), and put
+\[
+\xi_v(x)=(\iota_v(c_i))_{i\in\iota},
+\qquad
+u_v(x)=\Theta(v)^{-1}\xi_v(x).
+\]
+Define the placewise norm
+\[
+\operatorname{normAt}_{b,\Theta}(v,x)
+=
+\left(\sum_{i\in\iota}|u_{v,i}(x)|^2\right)^{1/2}.
+\]
+The realization \(\rho_{b,\Theta}(x)\) is the real vector whose coordinates are the real and imaginary parts of the numbers \(u_{v,i}(x)\), as \(v\) ranges over the infinite places and \(i\in\iota\). Its squared norm is
+\[
+\lVert \rho_{b,\Theta}(x)\rVert^2
+=
+\sum_v \operatorname{normAt}_{b,\Theta}(v,x)^2.
+\]
+For an \(\mathcal O_K\)-submodule \(P\subseteq V\), define
+\[
+\operatorname{rk}_K(P)=\dim_K \operatorname{span}_K(P),
+\]
+and set
+\[
+\operatorname{ht}_{b,\Theta}(P)
+=
+2^{n_\infty(K)\operatorname{rk}_K(P)}
+|d_K|^{-\operatorname{rk}_K(P)/2}
+\operatorname{covol}\bigl(\operatorname{zl}_{\rho_{b,\Theta}}(P)\bigr),
+\]
+\[
+\operatorname{size}_{b,\Theta}(P)
+=
+\operatorname{ht}_{b,\Theta}(P)^{1/(2n_\infty(K)\operatorname{rk}_K(P))}.
+\]
+For a saturated inclusion \(Q\subseteq P\), define
+\[
+\operatorname{htQ}_{b,\Theta}(P,Q)
+=
+2^{n_\infty(K)(\operatorname{rk}_K(P)-\operatorname{rk}_K(Q))}
+|d_K|^{-(\operatorname{rk}_K(P)-\operatorname{rk}_K(Q))/2}
+\operatorname{covol}\bigl(\operatorname{quot}(\operatorname{zl}_{\rho_{b,\Theta}}(P),\operatorname{zl}_{\rho_{b,\Theta}}(Q))\bigr),
+\]
+\[
+\operatorname{sizeQ}_{b,\Theta}(P,Q)
+=
+\operatorname{htQ}_{b,\Theta}(P,Q)^{1/(2n_\infty(K)(\operatorname{rk}_K(P)-\operatorname{rk}_K(Q)))}.
+\]
+Finally,
+\[
+\operatorname{leastSize}_{b,\Theta}(P)
+=
+\inf\{\operatorname{size}_{b,\Theta}(Q): Q\subseteq P,\ Q\neq 0\},
+\]
+and
+\[
+\operatorname{largestSize}_{b,\Theta}(P)
+=
+\sup\{\operatorname{sizeQ}_{b,\Theta}(P,Q):
+Q\subseteq P \text{ saturated with respect to }\rho_{b,\Theta},\ Q\neq P\}.
+\]
+
+<!-- lean: Formalism.HN.lattice_rerealization -->
+**Theorem 5 (Realization transfer for number-field lattices).** Let \(K\) be a number field with a star-ring structure, and let \(V,V'\) be \(K\)-vector spaces with finite bases \(b=(b_i)_{i\in\iota}\) and \(b'=(b'_j)_{j\in\kappa}\), equipped with compatible \(\mathcal O_K\)-module structures. Let \(\Theta(v)\) and \(\Theta'(v)\) be invertible complex matrices for every infinite place \(v\). Let \(\psi:V\to V'\) be an injective \(K\)-linear map. Suppose that for every infinite place \(v\) and every \(x\in V\),
+\[
+\operatorname{normAt}_{b',\Theta'}(v,\psi(x))
+=
+\operatorname{normAt}_{b,\Theta}(v,x).
+\]
+Then for every finitely generated \(\mathcal O_K\)-submodule \(A\subseteq V\), writing \(A'=\psi(A)\) for its image under \(\psi\) (regarded as an \(\mathcal O_K\)-submodule using the scalar tower), one has
+\[
+\operatorname{ht}_{b',\Theta'}(A')=\operatorname{ht}_{b,\Theta}(A),
+\]
+\[
+\operatorname{size}_{b',\Theta'}(A')=\operatorname{size}_{b,\Theta}(A),
+\]
+\[
+\operatorname{slope}_{\rho_{b',\Theta'}}(A')=\operatorname{slope}_{\rho_{b,\Theta}}(A),
+\]
+\[
+\mu_{\max}(\rho_{b',\Theta'},A')=\mu_{\max}(\rho_{b,\Theta},A),
+\]
+\[
+\mu_{\min}(\rho_{b',\Theta'},A')=\mu_{\min}(\rho_{b,\Theta},A),
+\]
+\[
+\operatorname{leastSize}_{b',\Theta'}(A')=\operatorname{leastSize}_{b,\Theta}(A),
+\]
+\[
+\operatorname{largestSize}_{b',\Theta'}(A')=\operatorname{largestSize}_{b,\Theta}(A).
+\]
+
+Proof. Set \(\rho=\rho_{b,\Theta}\) and \(\sigma(x)=\rho_{b',\Theta'}(\psi(x))\) for \(x\in V\); thus \(\sigma\) applies \(\psi\) first and then the realization \(\rho_{b',\Theta'}\). The placewise norm equality and the \(L^2\) description of the realizations give
+\[
+\lVert \sigma(x)\rVert=\lVert \rho(x)\rVert
+\]
+for every \(x\in V\), since both squared norms are sums over infinite places of the squares of the displayed placewise norms, and the sums agree termwise by hypothesis.
+
+Let \(A\subseteq V\) be finitely generated over \(\mathcal O_K\), and put \(A'=\psi(A)\). The standard place-lattice structure theorem used here states: if the matrices at every infinite place are invertible and \(P\) is a finitely generated \(\mathcal O_K\)-submodule, then the realization is injective on \(P\) and its image is discrete. Applying this to \(A\) with \(b,\Theta\), and to \(A'\) with \(b',\Theta'\), shows that \(\rho\) is a lattice map on \(A\) and \(\rho_{b',\Theta'}\) is a lattice map on \(A'\). Since \(\psi\) is injective, \(\sigma\) is injective on \(A\), and its image is exactly \(\rho_{b',\Theta'}(A')\). Hence \(\sigma\) is a lattice map on \(A\) as well. The hypotheses that \(A\) is finitely generated and that \(\psi\) is injective are used here; the scalar tower is used to regard \(\psi(A)\) as an \(\mathcal O_K\)-submodule.
+
+Now apply Theorem 4 to \(\rho\) and \(\sigma\) on \(A\). It gives, for every \(N\subseteq A\), equality of covolumes, ranks, degrees, and slopes of the images, equivalence of saturation, and equality of quotient covolumes and slopes for saturated \(N\).
+
+The map \(N\mapsto\psi(N)\) is a bijection between submodules \(N\subseteq A\) and submodules \(N'\subseteq A'\). Injectivity of \(\psi\) makes it injective, and its inverse is the preimage under \(\psi\). It preserves the zero submodule and equality with the ambient module. Also,
+\[
+\operatorname{rk}_K(\psi(N))=\operatorname{rk}_K(N),
+\]
+because \(\psi\) restricts to a \(K\)-linear isomorphism between the \(K\)-spans; injectivity of \(\psi\) is used here.
+
+For \(N=A\), the equality of covolumes from Theorem 4 and the equality of \(K\)-ranks give
+\[
+\operatorname{ht}_{b',\Theta'}(A')=\operatorname{ht}_{b,\Theta}(A).
+\]
+The size equality follows from the height formula and the same \(K\)-rank equality. The slope equality is exactly the slope equality from Theorem 4 applied to \(N=A\).
+
+For \(\mu_{\max}\), the bijection \(N\mapsto\psi(N)\) matches the nonzero submodules of \(A\) with the nonzero submodules of \(A'\). For each such pair, the slopes agree by Theorem 4. Hence the suprema defining \(\mu_{\max}\) are equal.
+
+For \(\mu_{\min}\), the saturation equivalence matches saturated submodules of \(A\) with saturated submodules of \(A'\), and it matches \(A\) with \(A'\). For each saturated \(N\), the quotient slope equality from Theorem 4 gives equality of the quotient slopes. Hence the infima defining \(\mu_{\min}\) are equal.
+
+For \(\operatorname{leastSize}\), the same bijection of nonzero submodules and the size equality for every \(N\subseteq A\), obtained from height equality and \(K\)-rank equality, show that the two defining sets of sizes are equal. Therefore their infima agree.
+
+For \(\operatorname{largestSize}\), let \(N\subseteq A\) be saturated. The \(K\)-ranks of \(A,N,\psi(A),\psi(N)\) agree pairwise, and Theorem 4 gives equality of the covolumes of the quotient lattices. Therefore the numbers \(\operatorname{htQ}\) for \((A,N)\) and \((A',\psi(N))\) agree, and the exponents in the definition of \(\operatorname{sizeQ}\) also agree. Thus
+\[
+\operatorname{sizeQ}_{b',\Theta'}(A',\psi(N))
+=
+\operatorname{sizeQ}_{b,\Theta}(A,N).
+\]
+The saturation equivalence and the correspondence \(A\leftrightarrow A'\) match the index sets, so the suprema defining \(\operatorname{largestSize}\) agree.

@@ -1,795 +1,354 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/FockSpaceTableaux/LHwlineLemmas.lean"
-declarations: ["Formalism.GradedWeylDivisibility.lhwline_rowOp", "Formalism.GradedWeylDivisibility.lhwline_colOp", "Formalism.GradedWeylDivisibility.lhwline_eval_rowGen", "Formalism.GradedWeylDivisibility.lhwline_eval_colAdd", "Formalism.GradedWeylDivisibility.lhwline_rowDiv_zero", "Formalism.GradedWeylDivisibility.lhwline_rowGen_eq", "Formalism.GradedWeylDivisibility.lhwline_RInv", "Formalism.GradedWeylDivisibility.lhwline_CInv", "Formalism.GradedWeylDivisibility.lhwline_RInv_of", "Formalism.GradedWeylDivisibility.lhwline_CInv_of", "Formalism.GradedWeylDivisibility.lhwline_mrow", "Formalism.GradedWeylDivisibility.lhwline_mcol", "Formalism.GradedWeylDivisibility.highestWeightLineUpdate", "Formalism.GradedWeylDivisibility.lhwline_step_inv", "Formalism.GradedWeylDivisibility.lhwline_elim", "Formalism.GradedWeylDivisibility.lhwline_elim_inv", "Formalism.GradedWeylDivisibility.lhwline_cleared", "Formalism.GradedWeylDivisibility.lhwline_step_cleared", "Formalism.GradedWeylDivisibility.lhwline_pivot_ne", "Formalism.GradedWeylDivisibility.lhwline_minor_RInv", "Formalism.GradedWeylDivisibility.lhwline_diag_tall"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "75ff48fef0abafbda1e9b76e2e9738bd33427dd845943bbcb2ef9ff67770a4c8", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 33, "undecided": 12, "verified": 21, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is contained in the namespace `Formalism.GradedWeylDivisibility`, opens `MvPolynomial`, and is a noncomputable section. Throughout, $K$ is a field, and $r,n$ are natural numbers. The parameters $K,r,n$ are implicit. In declarations D1–D20, $K$ may lie in an arbitrary universe. In declarations D21–D33, $K$ is required to lie in the bottom universe, i.e. $K$ is a type in `Type`, not an arbitrary `Type*`. The field structure on $K$ is a typeclass assumption.
+This module develops an elimination procedure along the highest-weight diagonal for polynomials in the matrix variables $X_{a,j}$, where $a$ ranges over $r$ rows and $j$ over $n$ columns. The central results are a vanishing theorem and a diagonal specialization formula. The vanishing theorem says that over an infinite field, a polynomial invariant under upper row generators and upper column additions, and vanishing on every diagonal matrix, must be zero. The diagonal formula says that when $n\le r$, a polynomial weighted-homogeneous with respect to column degrees is evaluated on a diagonal matrix by a single diagonal monomial. The proof strategy is to use row and column operations preserving functionals, clear all off-diagonal entries by top-left minors, and reduce the problem to diagonal evaluation.
 
-For fixed $r,n$, write
+Throughout, $K$ is a field unless stated otherwise, $r,n$ are natural numbers, row indices lie in $\{0,\dots,r-1\}$ and column indices in $\{0,\dots,n-1\}$. All comparisons of indices are comparisons of their natural-number values. Let
+\[
+K[X]=K[X_{a,j}: a<r,\ j<n]
+\]
+be the polynomial ring in the matrix variables. For $x\in K^{r\times n}$, let $\operatorname{ev}_x$ denote evaluation at $x$. For $s\le r,n$, let
+\[
+M_s=\det(X_{p,q})_{0\le p,q<s}
+\]
+be the generic top-left $s\times s$ minor.
 
-$$
-M_{r,n}(K)=\operatorname{Fin} r\times \operatorname{Fin} n\to K,
-$$
+For rows $a,b$, define the row generator $\operatorname{RowGen}_{a,b}:K[X]\to K[X][T]$ by sending $X_{i,j}$ to $X_{i,j}$ if $i\ne b$, and to $X_{i,j}+T X_{a,j}$ if $i=b$. Its coefficient of $T^k$ is denoted $\rho_{a,b,k}(g)$. Thus $\rho_{a,b,k}(g)$ is the $k$-th row divisor of $g$. For columns $l,j$ and $c\in K$, define the column addition $\operatorname{ColAdd}_{l,j,c}:K[X]\to K[X]$ by fixing all variables except that $X_{i,j}$ is sent to $X_{i,j}+cX_{i,l}$.
 
-viewed as the set of $r\times n$ matrices with entries in $K$. Write
+Finally, assign to $X_{a,j}$ the column weight $e_j$. Thus an exponent vector $m=(m_{a,j})$ has column weight $w_j(m)=\sum_a m_{a,j}$. A polynomial $g$ is weighted-homogeneous of column degree $\nu=(\nu_j)$ if every monomial $m$ in its support satisfies $w_j(m)=\nu_j$ for all $j$.
 
-$$
-P_{r,n}(K)=K[X_{a,j}:a\in \operatorname{Fin} r,\ j\in \operatorname{Fin} n]
-$$
+## 1. Row and column operations
 
-for the multivariate polynomial ring. For $x\in M_{r,n}(K)$, write $\operatorname{eval}_x$ for the $K$-algebra evaluation sending $X_{a,j}$ to $x(a,j)$. For $g\in P_{r,n}(K)$ and a finitely supported exponent vector $m$, write $\operatorname{coeff}_m(g)$ for the coefficient of the monomial with exponent vector $m$.
-
-The reference notions `rowGen`, `rowDiv`, `colAdd`, `colW`, `lpMinor`, `IsWeightedHomogeneous`, and `Finsupp.weight` are used with their reference meanings. In particular, `rowDiv K a b k g` is the coefficient of the auxiliary variable to the power $k$ in `rowGen K a b g`, and `colW r n` is the column weight function.
-
----
-
-## D1. `Formalism.GradedWeylDivisibility.lhwline_rowOp`
-
-Definition. For explicit parameters $a,b:\operatorname{Fin} r$, $t:K$, and $x:M_{r,n}(K)$, define
-
-$$
-\operatorname{lhwline\_rowOp}(a,b,t,x):M_{r,n}(K)
-$$
-
-by
-
-$$
-\bigl(\operatorname{lhwline\_rowOp}(a,b,t,x)\bigr)(i,j)
-=
+<!-- lean: Formalism.GradedWeylDivisibility.lhwline_rowOp -->
+**Definition 1 (Row operation).** For rows $a,b$ and $t\in K$, define $\operatorname{Row}_{a,b,t}(x)\in K^{r\times n}$ by
+\[
+\operatorname{Row}_{a,b,t}(x)_{i,j}=
 \begin{cases}
-x(i,j)+t\,x(a,j),& i=b,\\
-x(i,j),& i\neq b.
+x_{i,j}+t\,x_{a,j}, & i=b,\\
+x_{i,j}, & i\ne b.
 \end{cases}
-$$
+\]
 
-Thus it adds $t$ times row $a$ to row $b$. The parameters $K,r,n$ are implicit. This definition is noncomputable.
-
----
-
-## D2. `Formalism.GradedWeylDivisibility.lhwline_colOp`
-
-Definition. For explicit parameters $l,j:\operatorname{Fin} n$, $c:K$, and $x:M_{r,n}(K)$, define
-
-$$
-\operatorname{lhwline\_colOp}(l,j,c,x):M_{r,n}(K)
-$$
-
-by
-
-$$
-\bigl(\operatorname{lhwline\_colOp}(l,j,c,x)\bigr)(i,s)
-=
+<!-- lean: Formalism.GradedWeylDivisibility.lhwline_colOp -->
+**Definition 2 (Column operation).** For columns $l,j$ and $c\in K$, define $\operatorname{Col}_{l,j,c}(x)\in K^{r\times n}$ by
+\[
+\operatorname{Col}_{l,j,c}(x)_{i,k}=
 \begin{cases}
-x(i,s)+c\,x(i,l),& s=j,\\
-x(i,s),& s\neq j.
+x_{i,k}+c\,x_{i,l}, & k=j,\\
+x_{i,k}, & k\ne j.
 \end{cases}
-$$
+\]
 
-Thus it adds $c$ times column $l$ to column $j$. The parameters $K,r,n$ are implicit. This definition is noncomputable.
-
----
-
-## D3. `Formalism.GradedWeylDivisibility.lhwline_eval_rowGen`
-
-Theorem. Let $a,b:\operatorname{Fin} r$, $t:K$, $x:M_{r,n}(K)$, and $g:P_{r,n}(K)$. Then
-
-$$
-\operatorname{eval}_2(\operatorname{eval}_x,t)\bigl(\operatorname{rowGen} K\,a\,b\,g\bigr)
+<!-- lean: Formalism.GradedWeylDivisibility.lhwline_eval_rowGen -->
+**Theorem 1 (Evaluation after row generation).** For every $g\in K[X]$,
+\[
+\operatorname{ev}_{x,t}\bigl(\operatorname{RowGen}_{a,b}(g)\bigr)
 =
-\operatorname{eval}_{\operatorname{lhwline\_rowOp}(a,b,t,x)}(g).
-$$
+\operatorname{ev}_{\operatorname{Row}_{a,b,t}(x)}(g),
+\]
+where $\operatorname{ev}_{x,t}$ evaluates coefficients at $x$ and the polynomial variable $T$ at $t$. The proof checks the identity on variables and extends by additivity and multiplicativity.
 
-Here $\operatorname{eval}_2(\operatorname{eval}_x,t)$ evaluates the auxiliary polynomial variable at $t$ and evaluates coefficients by $\operatorname{eval}_x$.
-
-Proof. The proof is by induction on $g$ using the standard induction principle for multivariate polynomials. For constants, one uses that `rowGen` commutes with constant polynomials and then the constant evaluation lemmas. For sums, both sides are additive. For multiplication by a variable, one unfolds `rowGen` and `lhwline_rowOp`, splits on whether the row index equals $b$, and finishes by ring identities.
-
----
-
-## D4. `Formalism.GradedWeylDivisibility.lhwline_eval_colAdd`
-
-Theorem. Let $l,j:\operatorname{Fin} n$, $c:K$, $x:M_{r,n}(K)$, and $g:P_{r,n}(K)$. Then
-
-$$
-\operatorname{eval}_x\bigl(\operatorname{colAdd} K\,l\,j\,c\,g\bigr)
+<!-- lean: Formalism.GradedWeylDivisibility.lhwline_eval_colAdd -->
+**Theorem 2 (Evaluation after column addition).** For every $g\in K[X]$,
+\[
+\operatorname{ev}_x\bigl(\operatorname{ColAdd}_{l,j,c}(g)\bigr)
 =
-\operatorname{eval}_{\operatorname{lhwline\_colOp}(l,j,c,x)}(g).
-$$
+\operatorname{ev}_{\operatorname{Col}_{l,j,c}(x)}(g).
+\]
+Again it suffices to check the formula on variables and extend by algebra homomorphism.
 
-Proof. The proof is by induction on $g$. The constant case is immediate from the definition of `colAdd`. Sums are handled by additivity. For multiplication by a variable, one unfolds `colAdd` and `lhwline_colOp`, splits on whether the column index equals $j$, and simplifies.
+<!-- lean: Formalism.GradedWeylDivisibility.lhwline_rowDiv_zero -->
+**Lemma 1 (Constant row coefficient).** For all rows $a,b$ and all $g\in K[X]$,
+\[
+\rho_{a,b,0}(g)=g.
+\]
+Indeed, the constant term of $\operatorname{RowGen}_{a,b}(g)$ in $T$ is obtained by replacing $T$ by $0$, which leaves every variable fixed.
 
----
+<!-- lean: Formalism.GradedWeylDivisibility.lhwline_rowGen_eq -->
+**Lemma 2 (Vanishing positive row coefficients).** Let $g\in K[X]$. If $\rho_{a,b,k}(g)=0$ for every $k\ge1$, then
+\[
+\operatorname{RowGen}_{a,b}(g)
+\]
+is the constant polynomial in $T$ with coefficient $g$. This follows by comparing coefficients of $T^k$: the coefficient at $k=0$ is $g$ by Lemma 1, and all positive coefficients vanish by hypothesis.
 
-## D5. `Formalism.GradedWeylDivisibility.lhwline_rowDiv_zero`
+<!-- lean: Formalism.GradedWeylDivisibility.lhwline_RInv -->
+**Definition 3 (Row-invariant functional).** A function $\varphi:K^{r\times n}\to K$ is row-invariant if
+\[
+\varphi\bigl(\operatorname{Row}_{a,b,t}(x)\bigr)=\varphi(x)
+\]
+for all $x$, all rows $a<b$, and all $t\in K$.
 
-Theorem. Let $a,b:\operatorname{Fin} r$ and $g:P_{r,n}(K)$. Then
+<!-- lean: Formalism.GradedWeylDivisibility.lhwline_CInv -->
+**Definition 4 (Column-invariant functional).** A function $\varphi:K^{r\times n}\to K$ is column-invariant if
+\[
+\varphi\bigl(\operatorname{Col}_{l,j,c}(x)\bigr)=\varphi(x)
+\]
+for all $x$, all columns $l<j$, and all $c\in K$.
 
-$$
-\operatorname{rowDiv} K\,a\,b\,0\,g = g.
-$$
-
-Proof. Since `rowDiv K a b k g` is the coefficient of the $k$-th power of the auxiliary variable in `rowGen K a b g`, the case $k=0$ is the constant coefficient of `rowGen`. The proof proceeds by induction on $g$. For constants, `rowGen` sends a constant polynomial to a constant polynomial, and the constant coefficient is that constant. Sums and multiplication by variables are handled using additivity and the definition of `rowGen`.
-
----
-
-## D6. `Formalism.GradedWeylDivisibility.lhwline_rowGen_eq`
-
-Theorem. Let $a,b:\operatorname{Fin} r$, $g:P_{r,n}(K)$, and assume that for every natural number $k$ with $1\le k$,
-
-$$
-\operatorname{rowDiv} K\,a\,b\,k\,g = 0.
-$$
-
-Then
-
-$$
-\operatorname{rowGen} K\,a\,b\,g = \operatorname{Polynomial.C}(g),
-$$
-
-where the right-hand side is the constant polynomial with coefficient $g$.
-
-Proof. One proves equality by comparing coefficients of the auxiliary polynomial. For coefficient $0$, D5 gives `rowDiv K a b 0 g = g`, which agrees with the constant coefficient of `Polynomial.C(g)`. For coefficient $k>0$, the hypothesis gives `rowDiv K a b k g = 0`, while the $k$-th coefficient of `Polynomial.C(g)` is $0$. Hence all coefficients agree.
-
----
-
-## D7. `Formalism.GradedWeylDivisibility.lhwline_RInv`
-
-Definition. For an explicit function $\varphi:M_{r,n}(K)\to K$, the proposition
-
-$$
-\operatorname{lhwline\_RInv}(\varphi)
-$$
-
-is defined to mean: for every $x:M_{r,n}(K)$, every $a,b:\operatorname{Fin} r$, and every $t:K$, if $a<b$, then
-
-$$
-\varphi\bigl(\operatorname{lhwline\_rowOp}(a,b,t,x)\bigr)=\varphi(x).
-$$
-
-The parameters $K,r,n$ are implicit. This definition is noncomputable.
-
----
-
-## D8. `Formalism.GradedWeylDivisibility.lhwline_CInv`
-
-Definition. For an explicit function $\varphi:M_{r,n}(K)\to K$, the proposition
-
-$$
-\operatorname{lhwline\_CInv}(\varphi)
-$$
-
-is defined to mean: for every $x:M_{r,n}(K)$, every $l,j:\operatorname{Fin} n$, and every $c:K$, if $l<j$, then
-
-$$
-\varphi\bigl(\operatorname{lhwline\_colOp}(l,j,c,x)\bigr)=\varphi(x).
-$$
-
-The parameters $K,r,n$ are implicit. This definition is noncomputable.
-
----
-
-## D9. `Formalism.GradedWeylDivisibility.lhwline_RInv_of`
-
-Theorem. Let $g:P_{r,n}(K)$. Assume that for every $a,b:\operatorname{Fin} r$ with $a<b$,
-
-$$
-\operatorname{rowGen} K\,a\,b\,g = \operatorname{Polynomial.C}(g).
-$$
-
-Then the function
-
-$$
-x\longmapsto \operatorname{eval}_x(g)
-$$
-
-satisfies `lhwline_RInv`.
-
-Proof. Let $x$, $a,b$, and $t$ be given with $a<b$. By D3,
-
-$$
-\operatorname{eval}_{\operatorname{lhwline\_rowOp}(a,b,t,x)}(g)
+<!-- lean: Formalism.GradedWeylDivisibility.lhwline_RInv_of -->
+**Lemma 3 (Row invariance from row generation).** Let $g\in K[X]$. If
+\[
+\operatorname{RowGen}_{a,b}(g)
+\]
+is the constant polynomial with coefficient $g$ for every $a<b$, then the functional
+\[
+\varphi_g(x)=\operatorname{ev}_x(g)
+\]
+is row-invariant. Indeed, for $a<b$ and $t\in K$,
+\[
+\operatorname{ev}_{\operatorname{Row}_{a,b,t}(x)}(g)
 =
-\operatorname{eval}_2(\operatorname{eval}_x,t)(\operatorname{rowGen} K\,a\,b\,g).
-$$
-
-Using the hypothesis, `rowGen K a b g` is the constant polynomial with coefficient $g$. Evaluating a constant polynomial gives $\operatorname{eval}_x(g)$. Hence the required equality holds.
-
----
-
-## D10. `Formalism.GradedWeylDivisibility.lhwline_CInv_of`
-
-Theorem. Let $g:P_{r,n}(K)$. Assume that for every $l,j:\operatorname{Fin} n$ with $l<j$ and every $c:K$,
-
-$$
-\operatorname{colAdd} K\,l\,j\,c\,g = g.
-$$
-
-Then the function
-
-$$
-x\longmapsto \operatorname{eval}_x(g)
-$$
-
-satisfies `lhwline_CInv`.
-
-Proof. Let $x$, $l,j$, and $c$ be given with $l<j$. By D4,
-
-$$
-\operatorname{eval}_{\operatorname{lhwline\_colOp}(l,j,c,x)}(g)
+\operatorname{ev}_{x,t}\bigl(\operatorname{RowGen}_{a,b}(g)\bigr)
 =
-\operatorname{eval}_x(\operatorname{colAdd} K\,l\,j\,c\,g).
-$$
+\operatorname{ev}_x(g),
+\]
+using Theorem 1 and the hypothesis.
 
-The hypothesis rewrites the right-hand side to $\operatorname{eval}_x(g)$.
+<!-- lean: Formalism.GradedWeylDivisibility.lhwline_CInv_of -->
+**Lemma 4 (Column invariance from column additions).** Let $g\in K[X]$. If
+\[
+\operatorname{ColAdd}_{l,j,c}(g)=g
+\]
+for all $l<j$ and all $c\in K$, then $\varphi_g(x)=\operatorname{ev}_x(g)$ is column-invariant. This follows directly from Theorem 2.
 
----
+## 2. Elimination along the diagonal
 
-## D11. `Formalism.GradedWeylDivisibility.lhwline_mrow`
-
-Definition. For explicit parameters $p:\operatorname{Fin} r$, a finite set $S\subseteq \operatorname{Fin} r$, a function $t:\operatorname{Fin} r\to K$, and $x:M_{r,n}(K)$, define
-
-$$
-\operatorname{lhwline\_mrow}(p,S,t,x):M_{r,n}(K)
-$$
-
-by
-
-$$
-\bigl(\operatorname{lhwline\_mrow}(p,S,t,x)\bigr)(i,j)
-=
+<!-- lean: Formalism.GradedWeylDivisibility.lhwline_mrow -->
+**Definition 5 (Multiple row additions).** Let $p$ be a row, $S$ a finite set of rows, and $\tau_b\in K$ coefficients. Define $\operatorname{MRow}_{p,S,\tau}(x)$ by
+\[
+\operatorname{MRow}_{p,S,\tau}(x)_{i,j}=
 \begin{cases}
-x(i,j)+t(i)\,x(p,j),& i\in S,\\
-x(i,j),& i\notin S.
+x_{i,j}+\tau_i x_{p,j}, & i\in S,\\
+x_{i,j}, & i\notin S.
 \end{cases}
-$$
+\]
 
-Thus for each row $i\in S$, it adds $t(i)$ times row $p$ to row $i$. The parameters $K,r,n$ are implicit. This definition is noncomputable.
-
----
-
-## D12. `Formalism.GradedWeylDivisibility.lhwline_mcol`
-
-Definition. For explicit parameters $q:\operatorname{Fin} n$, a finite set $S\subseteq \operatorname{Fin} n$, a function $c:\operatorname{Fin} n\to K$, and $x:M_{r,n}(K)$, define
-
-$$
-\operatorname{lhwline\_mcol}(q,S,c,x):M_{r,n}(K)
-$$
-
-by
-
-$$
-\bigl(\operatorname{lhwline\_mcol}(q,S,c,x)\bigr)(i,j)
-=
+<!-- lean: Formalism.GradedWeylDivisibility.lhwline_mcol -->
+**Definition 6 (Multiple column additions).** Let $q$ be a column, $S$ a finite set of columns, and $\gamma_j\in K$ coefficients. Define $\operatorname{MCol}_{q,S,\gamma}(x)$ by
+\[
+\operatorname{MCol}_{q,S,\gamma}(x)_{i,j}=
 \begin{cases}
-x(i,j)+c(j)\,x(i,q),& j\in S,\\
-x(i,j),& j\notin S.
+x_{i,j}+\gamma_j x_{i,q}, & j\in S,\\
+x_{i,j}, & j\notin S.
 \end{cases}
-$$
+\]
 
-Thus for each column $j\in S$, it adds $c(j)$ times column $q$ to column $j$. The parameters $K,r,n$ are implicit. This definition is noncomputable.
+<!-- lean: Formalism.GradedWeylDivisibility.lhwline_mrow_inv -->
+**Lemma 5 (Invariance under multiple row additions).** Let $\varphi$ be row-invariant. If every $b\in S$ satisfies $p<b$, then
+\[
+\varphi\bigl(\operatorname{MRow}_{p,S,\tau}(x)\bigr)=\varphi(x).
+\]
+The proof is by induction on $S$. When inserting a new row $b$, the combined operation equals applying the smaller multiple row addition first and then the single row operation $\operatorname{Row}_{p,b,\tau_b}$; the condition $p<b$ is exactly the hypothesis needed for row-invariance.
 
----
+<!-- lean: Formalism.GradedWeylDivisibility.lhwline_mcol_inv -->
+**Lemma 6 (Invariance under multiple column additions).** Let $\varphi$ be column-invariant. If every $j\in S$ satisfies $q<j$, then
+\[
+\varphi\bigl(\operatorname{MCol}_{q,S,\gamma}(x)\bigr)=\varphi(x).
+\]
+The proof is the same induction, now using the single column operation $\operatorname{Col}_{q,j,\gamma_j}$ and the condition $q<j$.
 
-## D13. `Formalism.GradedWeylDivisibility.lhwline_mrow_inv`
-
-Theorem. Let $\varphi:M_{r,n}(K)\to K$ satisfy `lhwline_RInv`. Let $p:\operatorname{Fin} r$, $t:\operatorname{Fin} r\to K$, $x:M_{r,n}(K)$, and let $S\subseteq \operatorname{Fin} r$ be a finite set. Assume
-
-$$
-\forall b\in S,\quad p<b.
-$$
-
-Then
-
-$$
-\varphi\bigl(\operatorname{lhwline\_mrow}(p,S,t,x)\bigr)=\varphi(x).
-$$
-
-Proof. The proof is by induction on the finite set $S$. For the empty set, `lhwline_mrow` is the identity operation. For the insertion step $S\mapsto S\cup\{b\}$, the hypothesis gives $p<b$. One shows pointwise that applying `lhwline_mrow` for the set $S\cup\{b\}$ equals first applying `lhwline_mrow` for $S$, then applying the single row operation `lhwline_rowOp(p,b,t(b))`. The invariance hypothesis `lhwline_RInv` removes the single row operation, and the induction hypothesis removes the operation for $S$.
-
----
-
-## D14. `Formalism.GradedWeylDivisibility.lhwline_mcol_inv`
-
-Theorem. Let $\varphi:M_{r,n}(K)\to K$ satisfy `lhwline_CInv`. Let $q:\operatorname{Fin} n$, $c:\operatorname{Fin} n\to K$, $x:M_{r,n}(K)$, and let $S\subseteq \operatorname{Fin} n$ be a finite set. Assume
-
-$$
-\forall j\in S,\quad q<j.
-$$
-
-Then
-
-$$
-\varphi\bigl(\operatorname{lhwline\_mcol}(q,S,c,x)\bigr)=\varphi(x).
-$$
-
-Proof. This is the column analogue of D13. One inducts on $S$. The empty case is immediate. In the insertion step, the operation for $S\cup\{j\}$ is the single column operation `lhwline_colOp(q,j,c(j))` applied after the operation for $S$. The invariance hypothesis `lhwline_CInv` and the induction hypothesis finish the proof.
-
----
-
-## D15. `Formalism.GradedWeylDivisibility.highestWeightLineUpdate`
-
-Definition. For explicit parameters $p:\operatorname{Fin} r$, $q:\operatorname{Fin} n$, and $x:M_{r,n}(K)$, define
-
-$$
-\operatorname{highestWeightLineUpdate}(p,q,x):M_{r,n}(K)
-$$
-
-as follows. First set
-
-$$
-y
-=
-\operatorname{lhwline\_mrow}\left(
-p,\ \{b:\operatorname{Fin} r\mid p<b\},\
-b\mapsto -\frac{x(b,q)}{x(p,q)},\
-x
-\right).
-$$
-
+<!-- lean: Formalism.GradedWeylDivisibility.highestWeightLineUpdate -->
+**Definition 7 (Highest-weight line update).** For a row $p$ and column $q$, define $H_{p,q}(x)$ as follows. First set
+\[
+y=\operatorname{MRow}_{p,\{b:p<b\},\tau}(x),
+\qquad
+\tau_b=-\frac{x_{b,q}}{x_{p,q}}.
+\]
 Then set
+\[
+H_{p,q}(x)=\operatorname{MCol}_{q,\{j:q<j\},\gamma}(y),
+\qquad
+\gamma_j=-\frac{y_{p,j}}{y_{p,q}}.
+\]
+We use the total convention that division by zero is interpreted as zero; the meaningful clearing results below occur when the pivot is nonzero.
 
-$$
-\operatorname{highestWeightLineUpdate}(p,q,x)
-=
-\operatorname{lhwline\_mcol}\left(
-q,\ \{j:\operatorname{Fin} n\mid q<j\},\
-j\mapsto -\frac{y(p,j)}{y(p,q)},\
-y
-\right).
-$$
+<!-- lean: Formalism.GradedWeylDivisibility.lhwline_step_inv -->
+**Theorem 3 (Invariance of the highest-weight update).** If $\varphi$ is both row-invariant and column-invariant, then
+\[
+\varphi\bigl(H_{p,q}(x)\bigr)=\varphi(x)
+\]
+for all $x$, $p$, and $q$. Indeed, $H_{p,q}(x)$ is obtained from $x$ first by a multiple row addition and then by a multiple column addition. Lemma 6 gives invariance under the column step, and Lemma 5 gives invariance under the row step.
 
-All divisions are the field divisions in $K$. Thus the operation first clears the $q$-column below row $p$ using row $p$, and then clears the $p$-row to the right of column $q$ using column $q$. The parameters $K,r,n$ are implicit. This definition is noncomputable.
+<!-- lean: Formalism.GradedWeylDivisibility.lhwline_elim -->
+**Definition 8 (Diagonal elimination).** Define a sequence $E_k(x)$ recursively by $E_0(x)=x$. If $k<r$ and $k<n$, set
+\[
+E_{k+1}(x)=H_{k,k}\bigl(E_k(x)\bigr);
+\]
+otherwise set $E_{k+1}(x)=E_k(x)$. Thus the procedure clears pivots $(0,0),(1,1),\dots$ as long as both coordinates exist.
 
----
+<!-- lean: Formalism.GradedWeylDivisibility.lhwline_elim_inv -->
+**Theorem 4 (Invariance of elimination).** If $\varphi$ is row- and column-invariant, then
+\[
+\varphi\bigl(E_k(x)\bigr)=\varphi(x)
+\]
+for every $k$ and every $x$. This is immediate by induction on $k$: the recursive step either uses Theorem 3 or leaves the point unchanged.
 
-## D16. `Formalism.GradedWeylDivisibility.lhwline_step_inv`
+<!-- lean: Formalism.GradedWeylDivisibility.lhwline_cleared -->
+**Definition 9 (Cleared to level $k$).** A point $y\in K^{r\times n}$ is cleared to level $k$ if
+\[
+y_{a,j}=0
+\]
+whenever $a\ne j$ and either $a<k$ or $j<k$. In words, the first $k$ rows and the first $k$ columns have no nonzero off-diagonal entries.
 
-Theorem. Let $\varphi:M_{r,n}(K)\to K$ satisfy both `lhwline_RInv` and `lhwline_CInv`. Let $p:\operatorname{Fin} r$, $q:\operatorname{Fin} n$, and $x:M_{r,n}(K)$. Then
-
-$$
-\varphi\bigl(\operatorname{highestWeightLineUpdate}(p,q,x)\bigr)=\varphi(x).
-$$
-
-Proof. Unfold `highestWeightLineUpdate`. First apply D14 to the column operation, with $S=\{j\mid q<j\}$. The condition $q<j$ for $j\in S$ is exactly the membership condition. This gives invariance under the column part. Then apply D13 to the row operation, with $S=\{b\mid p<b\}$. Combining the two equalities yields the claim.
-
----
-
-## D17. `Formalism.GradedWeylDivisibility.lhwline_elim`
-
-Definition. The function
-
-$$
-\operatorname{lhwline\_elim}:\mathbb N\to M_{r,n}(K)\to M_{r,n}(K)
-$$
-
-is defined recursively by
-
-$$
-\operatorname{lhwline\_elim}(0,x)=x,
-$$
-
-and for $k\in\mathbb N$,
-
-$$
-\operatorname{lhwline\_elim}(k+1,x)
-=
-\begin{cases}
-\operatorname{highestWeightLineUpdate}
-\bigl(\langle k,h_1\rangle,\langle k,h_2\rangle,
-\operatorname{lhwline\_elim}(k,x)\bigr),
-& \text{if } h:k<r\ \text{and}\ k<n,\\[2mm]
-\operatorname{lhwline\_elim}(k,x),
-& \text{otherwise}.
-\end{cases}
-$$
-
-Equivalently, for each $k$, if $k<r$ and $k<n$, it applies `highestWeightLineUpdate` at the diagonal index $(k,k)$ after the first $k$ elimination steps; otherwise it does nothing at that step. The arguments $k$ and $x$ are explicit as arguments of the resulting function. The parameters $K,r,n$ are implicit. This definition is noncomputable.
-
----
-
-## D18. `Formalism.GradedWeylDivisibility.lhwline_elim_inv`
-
-Theorem. Let $\varphi:M_{r,n}(K)\to K$ satisfy both `lhwline_RInv` and `lhwline_CInv`. For every $k:\mathbb N$ and $x:M_{r,n}(K)$,
-
-$$
-\varphi\bigl(\operatorname{lhwline\_elim}(k,x)\bigr)=\varphi(x).
-$$
-
-Proof. The proof is by induction on $k$. For $k=0$, the function is the identity. For the successor step, unfold `lhwline_elim`. If $k<r$ and $k<n$, use D16 to remove the `highestWeightLineUpdate` at $(k,k)$, then apply the induction hypothesis. If not, the function does not change at this step, and the induction hypothesis applies directly.
-
----
-
-## D19. `Formalism.GradedWeylDivisibility.lhwline_cleared`
-
-Definition. For explicit parameters $k:\mathbb N$ and $x:M_{r,n}(K)$, the proposition
-
-$$
-\operatorname{lhwline\_cleared}(k,x)
-$$
-
-is defined to mean:
-
-$$
-\forall a:\operatorname{Fin} r,\ \forall j:\operatorname{Fin} n,\quad
-a.val\ne j.val \implies
-\bigl(a.val<k \ \text{or}\ j.val<k\bigr)
-\implies x(a,j)=0.
-$$
-
-Thus all off-diagonal entries whose row index or column index is less than $k$ are zero. The parameters $K,r,n$ are implicit. This definition is noncomputable.
-
----
-
-## D20. `Formalism.GradedWeylDivisibility.lhwline_step_apply`
-
-Theorem. Let $p:\operatorname{Fin} r$, $q:\operatorname{Fin} n$, $x:M_{r,n}(K)$, $a:\operatorname{Fin} r$, and $j:\operatorname{Fin} n$. Then
-
-$$
+<!-- lean: Formalism.GradedWeylDivisibility.lhwline_step_apply -->
+**Lemma 7 (Explicit update formula).** The entry of $H_{p,q}(x)$ at $(a,j)$ is
+\[
 \begin{aligned}
-&\operatorname{highestWeightLineUpdate}(p,q,x)(a,j)\\
+H_{p,q}(x)_{a,j}
 &=
-\left(
 \begin{cases}
-x(a,j)-\dfrac{x(a,q)}{x(p,q)}\,x(p,j),& p<a,\\
-x(a,j),& p\not<a,
+x_{a,j}-\dfrac{x_{a,q}}{x_{p,q}}x_{p,j}, & p<a,\\[1ex]
+x_{a,j}, & \text{otherwise}
 \end{cases}
-\right)\\
+\\
 &\quad+
-\left(
 \begin{cases}
--\dfrac{x(p,j)}{x(p,q)}
-\left(
-\begin{cases}
-x(a,q)-\dfrac{x(a,q)}{x(p,q)}\,x(p,q),& p<a,\\
-x(a,q),& p\not<a,
+-\dfrac{x_{p,j}}{x_{p,q}}\left(x_{a,q}-\dfrac{x_{a,q}}{x_{p,q}}x_{p,q}\right),
+& q<j \text{ and } p<a,\\[2ex]
+-\dfrac{x_{p,j}}{x_{p,q}}x_{a,q},
+& q<j \text{ and not } p<a,\\[2ex]
+0, & \text{not } q<j.
 \end{cases}
-\right),& q<j,\\
-0,& q\not<j.
-\end{cases}
-\right).
 \end{aligned}
-$$
-
-Here $p<a$ and $q<j$ are the strict order relations on $\operatorname{Fin}$.
-
-Proof. Unfold `highestWeightLineUpdate`, `lhwline_mrow`, and `lhwline_mcol`. The conditions defining the finite sets become $p<a$ and $q<j$. After splitting on these two conditions, the two sides are polynomial identities in the entries of $x$, and the proof is completed by ring simplification.
-
----
-
-## D21. `Formalism.GradedWeylDivisibility.lhwline_step_cleared`
-
-Theorem. Assume $K$ is in `Type`. Let $k:\mathbb N$, $h_r:k<r$, $h_n:k<n$, $y:M_{r,n}(K)$. Suppose
-
-$$
-\operatorname{lhwline\_cleared}(k,y)
-$$
-
-and
-
-$$
-y(\langle k,h_r\rangle,\langle k,h_n\rangle)\ne 0.
-$$
-
-Then
-
-$$
-\operatorname{lhwline\_cleared}\bigl(k+1,\ 
-\operatorname{highestWeightLineUpdate}(\langle k,h_r\rangle,\langle k,h_n\rangle,y)\bigr).
-$$
-
-Proof. Let $a:\operatorname{Fin} r$ and $j:\operatorname{Fin} n$ satisfy $a.val\ne j.val$ and $(a.val<k+1$ or $j.val<k+1)$. Rewrite the entry of the updated matrix using D20. One then considers the trichotomy $a.val<k$, $a.val=k$, or $a.val>k$. In the first case, the assumption `lhwline_cleared(k,y)` makes the relevant entries of $y$ vanish. In the second case, if $j<k$ the clearedness hypothesis applies, while if $j>k$ the formula reduces to a cancellation using the nonzero pivot. In the third case, one has $j\le k$; if $j<k$, clearedness applies, while if $j=k$, the formula again cancels using the pivot. All algebraic simplifications use field operations and ring identities.
-
----
-
-## D22. `Formalism.GradedWeylDivisibility.lhwline_pivot_ne`
-
-Theorem. Assume $K$ is in `Type`. Let $k:\mathbb N$, $h_r:k+1\le r$, $h_n:k+1\le n$, and $y:M_{r,n}(K)$. Suppose
-
-$$
-\operatorname{lhwline\_cleared}(k,y)
-$$
-
-and
-
-$$
-\operatorname{eval}_y\bigl(\operatorname{lpMinor} K\,(k+1)\,h_r\,h_n\bigr)\ne 0.
-$$
-
-Then
-
-$$
-y(\langle k,h_r\rangle,\langle k,h_n\rangle)\ne 0.
-$$
-
-Proof. Suppose the pivot entry is zero. The evaluation of `lpMinor K (k+1) h_r h_n` is the determinant of the $(k+1)\times(k+1)$ matrix of entries $y(\operatorname{castLE}(p),\operatorname{castLE}(q))$. One shows that its last column is zero. The last row entry is the pivot, which is assumed zero. For any other row $i$, one has $i.val<k$, and the assumption `lhwline_cleared(k,y)` gives $y(i,k)=0$ because the row and column indices are different and the row index is $<k$. Therefore the determinant is zero, contradicting the hypothesis. The proof uses the determinant criterion `Matrix.det_eq_zero_of_column_eq_zero` after applying `RingHom.map_det`.
-
----
-
-## D23. `Formalism.GradedWeylDivisibility.lhwline_minor_RInv`
-
-Theorem. Assume $K$ is in `Type`. Let $s:\mathbb N$, $h_r:s\le r$, and $h_n:s\le n$. Then the function
-
-$$
-x\longmapsto \operatorname{eval}_x\bigl(\operatorname{lpMinor} K\,s\,h_r\,h_n\bigr)
-$$
-
-satisfies `lhwline_RInv`.
-
-Proof. Let $x$, $a,b$, and $t$ be given with $a<b$. Unfold `lpMinor` and use that evaluation commutes with determinants. If $b.val<s$, then also $a.val<s$. The evaluated minor matrix after the row operation is obtained from the original evaluated minor matrix by adding $t$ times row $a$ to row $b$. Since $a\ne b$, the determinant is unchanged by `Matrix.det_updateRow_add_smul_self`. If $b.val\ge s$, then row $b$ is not one of the first $s$ rows used in the minor, so the minor matrix is unchanged and the equality is immediate.
-
----
-
-## D24. `Formalism.GradedWeylDivisibility.lhwline_minor_CInv`
-
-Theorem. Assume $K$ is in `Type` and `Infinite K`. Let $s:\mathbb N$, $h_r:s\le r$, and $h_n:s\le n$. Then the function
-
-$$
-x\longmapsto \operatorname{eval}_x\bigl(\operatorname{lpMinor} K\,s\,h_r\,h_n\bigr)
-$$
-
-satisfies `lhwline_CInv`.
-
-Proof. This is the column analogue of D23. Let $x$, $l,j$, and $c$ be given with $l<j$. After evaluating the determinant, if $j.val<s$, then also $l.val<s$. The operation adds $c$ times column $l$ to column $j$ in the evaluated minor matrix, and the determinant is unchanged by `Matrix.det_updateCol_add_smul_self` because the columns are distinct. If $j.val\ge s$, the operation does not affect the minor matrix, so the equality is immediate.
-
----
-
-## D25. `Formalism.GradedWeylDivisibility.lhwline_elim_cleared`
-
-Theorem. Assume $K$ is in `Type` and `Infinite K`. Let $x:M_{r,n}(K)$. Suppose that for every $s:\mathbb N$, every $h_r:s+1\le r$, and every $h_n:s+1\le n$,
-
-$$
-\operatorname{eval}_x\bigl(\operatorname{lpMinor} K\,(s+1)\,h_r\,h_n\bigr)\ne 0.
-$$
-
-Then for every $k:\mathbb N$, if $k\le \min(r,n)$, then
-
-$$
-\operatorname{lhwline\_cleared}\bigl(k,\operatorname{lhwline\_elim}(k,x)\bigr).
-$$
-
-Proof. The proof is by induction on $k$. For $k=0$, the condition in `lhwline_cleared` requires $a.val<0$ or $j.val<0$, which is impossible. For the successor step, assume $k+1\le\min(r,n)$, so $k<r$ and $k<n$. Let $y=\operatorname{lhwline\_elim}(k,x)$. By induction, `lhwline_cleared(k,y)` holds. To apply D21, one needs the pivot $y(k,k)$ to be nonzero. This is obtained from D22: the hypothesis gives that the evaluation of the $(k+1)$-minor at $x$ is nonzero; by D18, using D23 and D24 for the invariance of that minor, the evaluation of the same minor at $y$ is also nonzero. Thus D22 gives the nonzero pivot. Applying D21 gives `lhwline_cleared(k+1, highestWeightLineUpdate(k,k,y))`. By the definition of `lhwline_elim`, this last matrix is exactly `lhwline_elim(k+1,x)`.
-
----
-
-## D26. `Formalism.GradedWeylDivisibility.lhwline_elim_offdiag`
-
-Theorem. Assume $K$ is in `Type` and `Infinite K`. Let $x:M_{r,n}(K)$ satisfy the same minor nonvanishing hypothesis as in D25:
-
-$$
-\forall s:\mathbb N,\ \forall h_r:s+1\le r,\ \forall h_n:s+1\le n,\quad
-\operatorname{eval}_x(\operatorname{lpMinor} K\,(s+1)\,h_r\,h_n)\ne 0.
-$$
-
-Let $a:\operatorname{Fin} r$, $j:\operatorname{Fin} n$, and assume $a.val\ne j.val$. Then
-
-$$
-\operatorname{lhwline\_elim}(\min(r,n),x)(a,j)=0.
-$$
-
-Proof. Apply D25 with $k=\min(r,n)$, using the trivial inequality $\min(r,n)\le\min(r,n)$, to get `lhwline_cleared(min(r,n), lhwline_elim(min(r,n),x))`. It remains to verify that $a.val<\min(r,n)$ or $j.val<\min(r,n)$. If $r\le n$, then $\min(r,n)=r$, and $a.val<r=\min(r,n)$. If $n\le r$, then $\min(r,n)=n$, and $j.val<n=\min(r,n)$. In either case the clearedness condition applies and gives the desired zero.
-
----
-
-## D27. `Formalism.GradedWeylDivisibility.lhwline_vanish`
-
-Theorem. Assume $K$ is in `Type` and `Infinite K`. Let $g:P_{r,n}(K)$. Suppose:
-1. For every $a,b:\operatorname{Fin} r$ with $a<b$,
-
-$$
-\operatorname{rowGen} K\,a\,b\,g = \operatorname{Polynomial.C}(g).
-$$
-
-2. For every $l,j:\operatorname{Fin} n$ with $l<j$ and every $c:K$,
-
-$$
-\operatorname{colAdd} K\,l\,j\,c\,g = g.
-$$
-
-3. For every $D:M_{r,n}(K)$, if
-
-$$
-\forall a:\operatorname{Fin} r,\ \forall j:\operatorname{Fin} n,\quad
-a.val\ne j.val \implies D(a,j)=0,
-$$
-
-then
-
-$$
-\operatorname{eval}_D(g)=0.
-$$
-
-Then
-
-$$
-g=0.
-$$
-
-Proof. Let $I$ be the matrix with $1$ on diagonal entries $i.val=j.val$ and $0$ elsewhere. First one shows that every leading principal minor `lpMinor K s h_r h_n` is nonzero. If such a minor were zero, evaluating it at $I$ would give the determinant of the identity matrix, namely $1$, contradicting zero.
-
-Let
-
-$$
-Q=\prod_{s=0}^{\min(r,n)-1} \operatorname{lpMinor} K\,(s+1)\,h_r(s)\,h_n(s),
-$$
-
-where the bounds are valid because $s<\min(r,n)$. The product $Q$ is nonzero, being a product of nonzero factors.
-
-One next shows $gQ=0$. By polynomial extensionality, it suffices to show $\operatorname{eval}_x(gQ)=0$ for every $x$. If $\operatorname{eval}_x(Q)=0$, this is immediate. Otherwise, every factor `lpMinor K (s+1)` evaluates nonzero at $x$. Let $\varphi(z)=\operatorname{eval}_z(g)$. By D9 and D10, the hypotheses 1 and 2 imply that $\varphi$ satisfies `lhwline_RInv` and `lhwline_CInv`. Hence D18 gives
-
-$$
-\operatorname{eval}_x(g)
+\]
+This is obtained by expanding the two multiple additions in Definition 7 and using distributivity.
+
+<!-- lean: Formalism.GradedWeylDivisibility.lhwline_step_cleared -->
+**Lemma 8 (One clearing step).** Let $k<r$ and $k<n$. If $y$ is cleared to level $k$ and $y_{k,k}\ne0$, then $H_{k,k}(y)$ is cleared to level $k+1$. The proof applies Lemma 7. Entries with row index $<k$ or column index $<k$ are already zero; the pivot being nonzero allows the new row and column to cancel the remaining off-diagonal entries in row $k$ and column $k$.
+
+<!-- lean: Formalism.GradedWeylDivisibility.lhwline_pivot_ne -->
+**Lemma 9 (Nonzero pivot from a nonzero minor).** Let $k+1\le r$ and $k+1\le n$. Suppose $y$ is cleared to level $k$ and
+\[
+\operatorname{ev}_y(M_{k+1})\ne0.
+\]
+Then $y_{k,k}\ne0$. If $y_{k,k}=0$, then in the evaluated $(k+1)\times(k+1)$ minor the last column has entries $y_{i,k}$. For $i<k$, the cleared condition gives $y_{i,k}=0$, and by assumption $y_{k,k}=0$. Hence the last column is zero and the determinant is zero, contradicting the hypothesis.
+
+<!-- lean: Formalism.GradedWeylDivisibility.lhwline_minor_RInv -->
+**Lemma 10 (Row invariance of minors).** For $s\le r,n$, the functional
+\[
+\varphi_s(x)=\operatorname{ev}_x(M_s)
+\]
+is row-invariant. Indeed, evaluating $M_s$ at $\operatorname{Row}_{a,b,t}(x)$ replaces row $b$ of the $s\times s$ minor by row $b$ plus $t$ times row $a$ when $b<s$; if $b\ge s$, the minor is unchanged. Since $a<b$, the two rows are distinct, and adding a multiple of one row to another leaves the determinant unchanged.
+
+<!-- lean: Formalism.GradedWeylDivisibility.lhwline_minor_CInv -->
+**Lemma 11 (Column invariance of minors).** Assume $K$ is infinite. For $s\le r,n$, the functional $\varphi_s(x)=\operatorname{ev}_x(M_s)$ is column-invariant. Evaluating at $\operatorname{Col}_{l,j,c}(x)$ replaces column $j$ of the minor by column $j$ plus $c$ times column $l$ when $j<s$; if $j\ge s$, the minor is unchanged. Since $l<j$, the columns are distinct, and this column operation leaves the determinant unchanged.
+
+<!-- lean: Formalism.GradedWeylDivisibility.lhwline_elim_cleared -->
+**Theorem 5 (Elimination clears the first levels).** Assume $K$ is infinite. Let $x\in K^{r\times n}$ satisfy
+\[
+\operatorname{ev}_x(M_{s+1})\ne0
+\]
+for every $s$ with $s+1\le r$ and $s+1\le n$. Then for every $k\le\min(r,n)$, the point $E_k(x)$ is cleared to level $k$. The proof is by induction on $k$. The base $k=0$ is vacuous. For the induction step, the minor functional $\varphi_{k+1}$ is row- and column-invariant by Lemmas 10 and 11; the infinity of $K$ is used here for Lemma 11. Hence Theorem 4 gives
+\[
+\operatorname{ev}_{E_k(x)}(M_{k+1})=\operatorname{ev}_x(M_{k+1})\ne0.
+\]
+Lemma 9 then gives $(E_k(x))_{k,k}\ne0$, and Lemma 8 gives that $E_{k+1}(x)$ is cleared to level $k+1$.
+
+<!-- lean: Formalism.GradedWeylDivisibility.lhwline_elim_offdiag -->
+**Theorem 6 (Full off-diagonal clearing).** Under the hypotheses of Theorem 5, the point $E_{\min(r,n)}(x)$ has all off-diagonal entries zero:
+\[
+E_{\min(r,n)}(x)_{a,j}=0
+\qquad\text{whenever }a\ne j.
+\]
+By Theorem 5, $E_{\min(r,n)}(x)$ is cleared to level $\min(r,n)$. If $r\le n$, then every row index $a<r=\min(r,n)$, so the cleared condition applies to every off-diagonal entry. If $n\le r$, then every column index $j<n=\min(r,n)$, so the same conclusion holds.
+
+## 3. Vanishing and diagonal specialization
+
+<!-- lean: Formalism.GradedWeylDivisibility.lhwline_vanish -->
+**Theorem 7 (Vanishing theorem).** Assume $K$ is infinite. Let $g\in K[X]$. Suppose that:
+
+1. for all rows $a<b$,
+\[
+\operatorname{RowGen}_{a,b}(g)
+\]
+is the constant polynomial with coefficient $g$;
+
+2. for all columns $l<j$ and all $c\in K$,
+\[
+\operatorname{ColAdd}_{l,j,c}(g)=g;
+\]
+
+3. for every diagonal point $D$, meaning $D_{a,j}=0$ whenever $a\ne j$,
+\[
+\operatorname{ev}_D(g)=0.
+\]
+
+Then $g=0$.
+
+Proof. Let $I$ be the diagonal point with $I_{a,j}=1$ when $a=j$ and $I_{a,j}=0$ otherwise. For every $s\le\min(r,n)$, $\operatorname{ev}_I(M_s)=1$, so the product
+\[
+Q=\prod_{s=1}^{\min(r,n)} M_s
+\]
+satisfies $\operatorname{ev}_I(Q)=1$; in particular $Q\ne0$.
+
+Fix $x\in K^{r\times n}$. If $\operatorname{ev}_x(Q)\ne0$, then every factor $\operatorname{ev}_x(M_s)$ is nonzero. Theorem 6, whose proof uses the infinity of $K$ through Lemma 11, implies that $E_{\min(r,n)}(x)$ is a diagonal point. By Lemmas 3 and 4, the hypotheses (1) and (2) make $\varphi_g(y)=\operatorname{ev}_y(g)$ row- and column-invariant. Theorem 4 therefore gives
+\[
+\operatorname{ev}_x(g)
 =
-\operatorname{eval}_{\operatorname{lhwline\_elim}(\min(r,n),x)}(g).
-$$
+\operatorname{ev}_{E_{\min(r,n)}(x)}(g).
+\]
+The point $E_{\min(r,n)}(x)$ is diagonal, so hypothesis (3) gives the right-hand side zero. If $\operatorname{ev}_x(Q)=0$, then trivially $\operatorname{ev}_x(g)\operatorname{ev}_x(Q)=0$. Thus the polynomial $gQ$ vanishes at every point of $K^{r\times n}$. Since $K$ is infinite, a polynomial over $K$ that vanishes everywhere is zero; here the infinity of $K$ is used again. Hence $gQ=0$. Since $Q\ne0$ and $K[X]$ is an integral domain, $g=0$. $\square$
 
-By D26, the matrix $\operatorname{lhwline\_elim}(\min(r,n),x)$ has all off-diagonal entries zero. Hypothesis 3 then gives $\operatorname{eval}_{\operatorname{lhwline\_elim}(\min(r,n),x)}(g)=0$. Therefore $\operatorname{eval}_x(g)=0$, and so $\operatorname{eval}_x(gQ)=0$. Thus $gQ=0$. Since $Q\ne0$ and the polynomial ring over a field is an integral domain, it follows that $g=0$.
+<!-- lean: Formalism.GradedWeylDivisibility.lhwline_weight_col -->
+**Lemma 12 (Column weight formula).** For an exponent vector $m$ and a column $j$,
+\[
+w_j(m)=\sum_{a} m_{a,j}.
+\]
+This is immediate from the definition of the column weight, since the variable $X_{a,j}$ has weight one in column $j$ and zero in all other columns.
 
----
+<!-- lean: Formalism.GradedWeylDivisibility.lhwline_diag_tall -->
+**Theorem 8 (Tall diagonal vanishing).** Let $\nu$ be a column-degree vector and let $\ell$ be a column with $r\le \ell$ and $\nu_\ell>0$. If $g$ is weighted-homogeneous of column degree $\nu$ and $D$ is a diagonal point, then
+\[
+\operatorname{ev}_D(g)=0.
+\]
+Indeed, write the evaluation as a sum over monomials $m$ in the support of $g$. For each such $m$, weighted homogeneity gives
+\[
+\sum_a m_{a,\ell}=\nu_\ell>0.
+\]
+Hence some row $a$ has $m_{a,\ell}>0$. Since $a<r\le\ell$, we have $a\ne\ell$, so $D_{a,\ell}=0$ by the diagonal hypothesis. The corresponding monomial evaluation contains the factor $D_{a,\ell}^{m_{a,\ell}}=0$, and every summand vanishes.
 
-## D28. `Formalism.GradedWeylDivisibility.lhwline_weight_col`
+<!-- lean: Formalism.GradedWeylDivisibility.lhwline_mnu -->
+**Definition 10 (Diagonal exponent vector).** Assume $n\le r$. For a column-degree vector $\nu$, define the exponent vector $m^\nu$ by placing $\nu_j$ at the diagonal position $(j,j)$ for each column $j$ and zero elsewhere. Equivalently, $m^\nu$ is the sum over columns $j$ of $\nu_j$ times the standard basis vector at $(j,j)$, where the column index $j$ is embedded into the row index set using $n\le r$.
 
-Theorem. Assume $K$ is in `Type`. Let $m:\operatorname{Fin} r\times\operatorname{Fin} n\to_{\mathrm{fin}}\mathbb N$ be a finitely supported exponent vector, and let $j:\operatorname{Fin} n$. Then
-
-$$
-\operatorname{Finsupp.weight}(\operatorname{colW} r n,m,j)
-=
-\sum_{a:\operatorname{Fin} r} m(a,j).
-$$
-
-Proof. Unfold the weighted sum over the finitely supported function $m$. Since `colW r n` sends a pair $v$ to the unit vector concentrated at the column $v.2$, the contribution of a pair $v=(a,s)$ to the $j$-th weight is $m(a,s)$ if $s=j$ and $0$ otherwise. Summing over all pairs and using the product decomposition of the finite sum gives exactly $\sum_{a:\operatorname{Fin} r}m(a,j)$. The proof uses the finite-support sum lemmas and `Pi.single_apply`.
-
----
-
-## D29. `Formalism.GradedWeylDivisibility.lhwline_diag_tall`
-
-Theorem. Assume $K$ is in `Type`. Let $\nu:\operatorname{Fin} n\to\mathbb N$, $s:\operatorname{Fin} n$, and assume
-
-$$
-r\le s.val
-$$
-
-and
-
-$$
-0<\nu(s).
-$$
-
-Let $g:P_{r,n}(K)$ be weighted homogeneous of weight $\nu$:
-
-$$
-\operatorname{IsWeightedHomogeneous}(\operatorname{colW} r n,g,\nu).
-$$
-
-Let $D:M_{r,n}(K)$ satisfy
-
-$$
-\forall a:\operatorname{Fin} r,\ \forall j:\operatorname{Fin} n,\quad
-a.val\ne j.val \implies D(a,j)=0.
-$$
-
-Then
-
-$$
-\operatorname{eval}_D(g)=0.
-$$
-
-Proof. Expand $\operatorname{eval}_D(g)$ as a sum over monomials in the support of $g$. For a monomial with exponent vector $m$, weighted homogeneity gives
-
-$$
-\operatorname{Finsupp.weight}(\operatorname{colW} r n,m)=\nu.
-$$
-
-In particular, its $s$-th column weight equals $\nu(s)>0$. By D28,
-
-$$
-\sum_{a:\operatorname{Fin} r} m(a,s)=\nu(s)>0,
-$$
-
-so there exists some $a:\operatorname{Fin} r$ with $m(a,s)>0$. Since $a.val<r\le s.val$, we have $a.val\ne s.val$, so the off-diagonal assumption gives $D(a,s)=0$. The product $\prod_v D(v)^{m(v)}$ therefore contains the zero factor $D(a,s)^{m(a,s)}=0$, so it is zero. Hence every monomial term in the evaluation is zero, and the sum is zero.
-
----
-
-## D30. `Formalism.GradedWeylDivisibility.lhwline_mnu`
-
-Definition. For explicit parameters $h_n:n\le r$ and $\nu:\operatorname{Fin} n\to\mathbb N$, define
-
-$$
-\operatorname{lhwline\_mnu}(h_n,\nu):\operatorname{Fin} r\times\operatorname{Fin} n\to_{\mathrm{fin}}\mathbb N
-$$
-
-by
-
-$$
-\operatorname{lhwline\_mnu}(h_n,\nu)
-=
-\sum_{j:\operatorname{Fin} n}
-\operatorname{Finsupp.single}\bigl((\operatorname{Fin.castLE}(h_n,j),j)\bigr)(\nu(j)).
-$$
-
-Equivalently, it is the exponent vector which assigns exponent $\nu(j)$ to the diagonal position $(\operatorname{castLE}(h_n,j),j)$ and exponent $0$ to every other pair. The parameters $K,r,n$ are implicit. This definition is noncomputable.
-
----
-
-## D31. `Formalism.GradedWeylDivisibility.lhwline_mnu_apply`
-
-Theorem. Let $h_n:n\le r$, $\nu:\operatorname{Fin} n\to\mathbb N$, $a:\operatorname{Fin} r$, and $j:\operatorname{Fin} n$. Then
-
-$$
-\operatorname{lhwline\_mnu}(h_n,\nu)(a,j)
-=
+<!-- lean: Formalism.GradedWeylDivisibility.lhwline_mnu_apply -->
+**Lemma 13 (Entries of the diagonal exponent vector).** Under $n\le r$,
+\[
+m^\nu_{a,j}=
 \begin{cases}
-\nu(j),& a.val=j.val,\\
-0,& a.val\ne j.val.
+\nu_j, & a=j,\\
+0, & a\ne j.
 \end{cases}
-$$
+\]
+This follows directly from Definition 10: only the contribution from column $j$ can affect the entry in column $j$, and it is nonzero exactly when the embedded row equals $a$.
 
-Proof. Expand `lhwline_mnu` as a sum over $j:\operatorname{Fin} n$ of finitely supported single functions. Use `Finset.sum_eq_single j`. For a summand indexed by $b\ne j$, the second coordinate of the single is $b$, so it cannot equal the second coordinate $j$ of the pair $(a,j)$. Thus it contributes zero. For the summand indexed by $j$, the single is nonzero at $(a,j)$ exactly when $\operatorname{castLE}(h_n,j)=a$, which is equivalent to $a.val=j.val$. In that case the value is $\nu(j)$, and otherwise it is $0$.
+<!-- lean: Formalism.GradedWeylDivisibility.lhwline_mono_zero -->
+**Lemma 14 (Off-diagonal monomials vanish).** Assume $n\le r$. Let $g$ be weighted-homogeneous of column degree $\nu$, let $D$ be a diagonal point, and let $m$ be an exponent vector in the support of $g$ with $m\ne m^\nu$. Then
+\[
+\prod_{a,j} D_{a,j}^{m_{a,j}}=0.
+\]
+Suppose the product were nonzero. Then for every $a\ne j$, the factor $D_{a,j}=0$ forces $m_{a,j}=0$. For each column $j$, weighted homogeneity gives
+\[
+\sum_a m_{a,j}=\nu_j.
+\]
+Since all off-diagonal exponents vanish, this sum reduces to $m_{j,j}$, so $m_{j,j}=\nu_j$. By Lemma 13, $m=m^\nu$, contradiction.
 
----
-
-## D32. `Formalism.GradedWeylDivisibility.lhwline_mono_zero`
-
-Theorem. Let $h_n:n\le r$, $\nu:\operatorname{Fin} n\to\mathbb N$, and let $g:P_{r,n}(K)$ be weighted homogeneous of weight $\nu$ with respect to `colW r n`. Let $D:M_{r,n}(K)$ satisfy
-
-$$
-\forall a:\operatorname{Fin} r,\ \forall j:\operatorname{Fin} n,\quad
-a.val\ne j.val \implies D(a,j)=0.
-$$
-
-Let $m:\operatorname{Fin} r\times\operatorname{Fin} n\to_{\mathrm{fin}}\mathbb N$. Assume $m$ lies in the support of $g$ and
-
-$$
-m\ne \operatorname{lhwline\_mnu}(h_n,\nu).
-$$
-
-Then
-
-$$
-\prod_{v:\operatorname{Fin} r\times\operatorname{Fin} n} D(v)^{m(v)}=0.
-$$
-
-Proof. Suppose the product were nonzero. Then for every off-diagonal pair $(a,j)$ with $a.val\ne j.val$, we must have $m(a,j)=0$; otherwise the zero factor $D(a,j)^{m(a,j)}$ would make the product zero. On the other hand, since $m$ is in the support of $g$ and $g$ is weighted homogeneous of weight $\nu$, the weight of $m$ is $\nu$. For each column $j$, D28 gives
-
-$$
-\nu(j)=\sum_{a:\operatorname{Fin} r}m(a,j).
-$$
-
-All off-diagonal terms in this sum vanish. The only row $a$ with $a.val=j.val$ is $a=\operatorname{castLE}(h_n,j)$. Hence $m(\operatorname{castLE}(h_n,j),j)=\nu(j)$ for every $j$, and $m$ is zero elsewhere. This says exactly that $m=\operatorname{lhwline\_mnu}(h_n,\nu)$, contradicting the hypothesis $m\ne\operatorname{lhwline\_mnu}(h_n,\nu)$. Therefore the product must be zero.
-
----
-
-## D33. `Formalism.GradedWeylDivisibility.lhwline_diag`
-
-Theorem. Let $h_n:n\le r$, $\nu:\operatorname{Fin} n\to\mathbb N$, and let $g:P_{r,n}(K)$ be weighted homogeneous of weight $\nu$ with respect to `colW r n`. Let $D:M_{r,n}(K)$ satisfy
-
-$$
-\forall a:\operatorname{Fin} r,\ \forall j:\operatorname{Fin} n,\quad
-a.val\ne j.val \implies D(a,j)=0.
-$$
-
-Then
-
-$$
-\operatorname{eval}_D(g)
+<!-- lean: Formalism.GradedWeylDivisibility.lhwline_diag -->
+**Theorem 9 (Diagonal specialization formula).** Assume $n\le r$. Let $g$ be weighted-homogeneous of column degree $\nu$ and let $D$ be a diagonal point. Then
+\[
+\operatorname{ev}_D(g)
 =
-\operatorname{coeff}_{\operatorname{lhwline\_mnu}(h_n,\nu)}(g)
+[m^\nu]g
 \cdot
-\prod_{v:\operatorname{Fin} r\times\operatorname{Fin} n}
-D(v)^{\operatorname{lhwline\_mnu}(h_n,\nu)(v)}.
-$$
-
-Proof. Expand $\operatorname{eval}_D(g)$ as the sum over all monomials in the support of $g$. The term corresponding to the exponent vector $m=\operatorname{lhwline\_mnu}(h_n,\nu)$ is exactly
-
-$$
-\operatorname{coeff}_{m}(g)\prod_v D(v)^{m(v)}.
-$$
-
-For any other $m$ in the support of $g$, D32 shows that the product $\prod_v D(v)^{m(v)}$ is zero, so that term vanishes. Thus the whole sum reduces to the single term indexed by `lhwline_mnu(h_n,ν)`, which is the stated formula.
+\prod_{j=0}^{n-1} D_{j,j}^{\nu_j},
+\]
+where $[m^\nu]g$ denotes the coefficient of the diagonal exponent vector $m^\nu$ in $g$. Indeed, expanding evaluation as a sum over monomials in the support of $g$, Lemma 14 shows that every monomial except $m^\nu$ contributes zero. The remaining contribution is the coefficient of $m^\nu$ times the product of the corresponding diagonal powers.

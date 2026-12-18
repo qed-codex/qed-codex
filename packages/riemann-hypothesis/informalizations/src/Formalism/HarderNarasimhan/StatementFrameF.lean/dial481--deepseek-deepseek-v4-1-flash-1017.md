@@ -1,259 +1,148 @@
 ---
 module: "src/Formalism/HarderNarasimhan/StatementFrameF.lean"
-declarations: ["Formalism.HN.FrameLA1"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "65045533fa0c4ea4d3fcc5c73dfcbd1d5e5995c1472dd277ddfaf8a20efaf4ac", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 3, "undecided": 2, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is inside a `noncomputable section`. It opens the namespaces `Module`, `NumberField`, and `Formalism.CorankShareLayerCake.FR`. All declarations below live in the namespace `Formalism.HN`, so their full names are `Formalism.HN.FrameLA1`, `Formalism.HN.TheoremF`, and `Formalism.HN.TheoremFSharp`.
+This module states, but does not prove, three propositions. The first is a finite-dimensional complex Hilbert-space frame stability estimate. The second and third are two forms of a Harder–Narasimhan-type lower bound for a normalized slope of a full submodule of a totally complex number field; the third is the sharpened form in which the additive loss of the logarithm of the index-set size in the second proposition is removed. The central mechanism is that an approximately Parseval family of maps, whose global frame operator is approximately scalar, forces the images of large subspaces to have small orthogonal complement; after height and slope bookkeeping this yields the lower bound for the normalized slope. No proofs are supplied in the module.
 
-Each declaration is a definition of a proposition, not a theorem with a proof. The names `TheoremF` and `TheoremFSharp` do not imply that a proof is supplied here; the module only defines the corresponding proposition.
+Throughout, all logarithms are natural. For finite-dimensional complex inner product spaces \(E,F\) and a complex-linear map \(A:E\to F\), write
+\[
+\operatorname{HS}_2(A)=\Re\operatorname{tr}_E(A^*A),
+\]
+where \(A^*\) is the adjoint of \(A\); this is the squared Hilbert–Schmidt norm. Juxtaposition of operators denotes composition in the order written; for example, \(A_iA_i^*\) means first apply \(A_i^*\), then \(A_i\). For \(c\in\mathbb R\) and \(A:E\to H\) with \(H\) a finite-dimensional complex inner product space, put \(P_c(A)=cA^*A:E\to E\). For a finite family \(A_i:E_i\to H\), put \(Q_c(A_\bullet)=\sum_i c_iA_iA_i^*:H\to H\).
 
-All type variables explicitly written as types lie in `Type` (universe 0), not in an arbitrary universe. Parenthesized arguments are explicit; square-bracketed typeclass assumptions are implicit instances. In the second and third declarations, the type families $V$ and $\iota$ are functions from $I$ to `Type`, so every $V_i$ and every $\iota_i$ lies in `Type`.
+Let \(K\) be a number field, \(\mathcal O_K\) its ring of integers, \(\mathrm{Pl}_\infty(K)\) its set of infinite places, \(n_K=|\mathrm{Pl}_\infty(K)|\), and \(\Delta_K\) its discriminant; \(K\) is totally complex if every infinite place of \(K\) is complex (i.e., \(K\) has no real embedding). For a finite-dimensional \(K\)-vector space \(V\) with basis \(b=(b_i)_{i\in\iota}\) and a family \(X=(X(w))_{w\in\mathrm{Pl}_\infty(K)}\) of complex \(\iota\times\iota\) matrices, for \(x=\sum_{i\in\iota} a_i b_i\in V\) and \(w\in\mathrm{Pl}_\infty(K)\) with representative embedding \(\iota_w:K\hookrightarrow\mathbb C\), put \(\xi_{b,X,w}(x)=X(w)^{-1}(\iota_w(a_i))_{i\in\iota}\in\mathbb C^\iota\), and define the Euclidean realization \(\operatorname{realize}(b,X):V\to\mathbb R^{\mathrm{Pl}_\infty(K)\times\iota\times\{0,1\}}\) (with the standard Euclidean inner product) by \(\operatorname{realize}(b,X)(x)(w,i,0)=\Re(\xi_{b,X,w}(x)_i)\) and \(\operatorname{realize}(b,X)(x)(w,i,1)=\Im(\xi_{b,X,w}(x)_i)\). For an additive map \(\rho:V\to E\) into a finite-dimensional real inner product space \(E\) and a \(\mathbb Z\)-submodule \(\Lambda\subseteq E\), put \(\operatorname{rk}(\Lambda)=\dim_{\mathbb Z}\Lambda\), \(\operatorname{covol}(\Lambda)=\sqrt{\det(\langle e_i,e_j\rangle)_{i,j=1}^r}\) for a \(\mathbb Z\)-basis \(e_1,\dots,e_r\) of \(\Lambda\) when \(\Lambda\) is discrete (and \(0\) otherwise), \(\deg(\Lambda)=-\log\operatorname{covol}(\Lambda)\), and \(\operatorname{slope}_{\mathbb Z}(\Lambda)=\deg(\Lambda)/\operatorname{rk}(\Lambda)\). For an \(\mathcal O_K\)-submodule \(L\subseteq V\), put \(\operatorname{slope}(\rho,L)=\operatorname{slope}_{\mathbb Z}(\rho(L))\). A submodule \(S\subseteq L\) is saturated in \(L\) with respect to \(\rho\) when \(\rho(L)\cap\operatorname{span}_{\mathbb R}\rho(S)=\rho(S)\), and \(\operatorname{quot}(\rho(L),\rho(S))\) denotes the image of \(\rho(L)\) under orthogonal projection onto \((\operatorname{span}_{\mathbb R}\rho(S))^\perp\subseteq E\). Define
+\[
+\operatorname{muMax}(\rho,L)=\sup\{\operatorname{slope}(\rho,N):N\subseteq L,\ N\ne 0\},
+\]
+\[
+\operatorname{muMin}(\rho,L)=\inf\{\operatorname{slope}_{\mathbb Z}(\operatorname{quot}(\rho(L),\rho(S))):S\subseteq L\text{ saturated in }L\text{ with respect to }\rho,\ S\ne L\}.
+\]
+Now define
+\[
+\mu_{b,X}(L)
+=
+2\operatorname{slope}(\operatorname{realize}(b,X),L)
+-\log 2
++\frac{\log|\Delta_K|}{[K:\mathbb Q]},
+\]
+and similarly
+\[
+\mu_{\max,b,X}(L)
+=
+2\operatorname{muMax}(\operatorname{realize}(b,X),L)
+-\log 2
++\frac{\log|\Delta_K|}{[K:\mathbb Q]},
+\]
+\[
+\mu_{\min,b,X}(L)
+=
+2\operatorname{muMin}(\operatorname{realize}(b,X),L)
+-\log 2
++\frac{\log|\Delta_K|}{[K:\mathbb Q]}.
+\]
+For a \(K\)-linear map \(\phi:V\to W\) between spaces with bases \(b,b'\) and matrix families \(X,X'\), let \(M=\operatorname{Mat}_{b,b'}(\phi)\) be the matrix of \(\phi\) in bases \(b,b'\), let \(\iota_w(M)\) be its entrywise image under \(\iota_w\), and define
+\[
+\operatorname{opNormAt}_{b,X}^{b',X'}(w,\phi)
+=
+\bigl\lVert X'(w)^{-1}\,\iota_w(M)\,X(w)\bigr\rVert_{\mathrm{op}}
+\]
+as the operator norm of multiplication by \(X'(w)^{-1}\iota_w(M)X(w)\) between the complex Euclidean spaces \(\mathbb C^\iota\) and \(\mathbb C^\kappa\). Define
+\[
+\operatorname{ht}_{b,X}^{b',X'}(\phi)
+=
+\frac1{n_K}
+\sum_{w\in\mathrm{Pl}_\infty(K)}
+\log\!\left(\operatorname{opNormAt}_{b,X}^{b',X'}(w,\phi)^2\right).
+\]
+For a complex matrix \(M\) of size \(R\times C\), let \(\widehat M:\mathbb C^C\to\mathbb C^R\) be the linear map given by matrix multiplication, where \(\mathbb C^C\) is the Euclidean space of functions \(C\to\mathbb C\) with the standard Hermitian inner product.
 
-The notation $\mathcal O_K$ means the ring of integers of the number field $K$. The notation $\operatorname{InfinitePlace}(K)$ means the infinite places of $K$. For a finite index type $X$, $\operatorname{EuclideanSpace}_{\mathbb C}(X)$ is the complex Euclidean space on $X$. The symbols $\operatorname{frK}$, $\operatorname{frQ}$, and $\operatorname{hs2}$ refer to the corresponding reference definitions from `Formalism.CorankShareLayerCake.FR`. The symbols $\operatorname{htMap}$, $\operatorname{muDef}$, $\operatorname{muMaxDef}$, and $\operatorname{muMinDef}$ refer to the corresponding reference definitions from `Formalism.HN`.
-
----
-
-## D1. `Formalism.HN.FrameLA1`
-
-`Formalism.HN.FrameLA1` is a proposition. It says the following.
-
-Let $\iota$ be a type with a finite-type structure. Let $V : \iota \to \mathrm{Type}$. For every $i : \iota$, assume $V_i$ is a normed additive commutative group, an inner product space over $\mathbb C$, and finite-dimensional over $\mathbb C$. Let $H$ be a type with the same three structures over $\mathbb C$. Suppose we are given
-
-$$
-B : \forall i,\ V_i \to_{\mathbb C} H,\qquad
-c : \iota \to \mathbb R,\qquad
-N_\tau : \forall i,\ \text{a }\mathbb C\text{-submodule of }V_i,
-$$
-
-and real numbers $e,\eta,\varepsilon$.
-
-Then the following nested implication holds.
-
-1. For every $i$, $0<c_i$.
-2. The natural-number sum $\sum_i \dim_{\mathbb C} V_i$ is positive.
-3. With $F_{c_i,B_i} = \operatorname{frK}(c_i,B_i)$, the identity endomorphism of $V_i$, and the reference function $\operatorname{hs2}$, one has
-   
-
-$$
-\sum_i \operatorname{hs2}\bigl(F_{c_i,B_i}-\mathrm{id}\bigr)
-   \le
-   e\sum_i \dim_{\mathbb C} V_i .
-$$
-
-4. $0\le e$.
-5. $e\le \frac14$.
-6. $0\le \eta$.
-7. With $Q_{c,B}=\operatorname{frQ}(c,B)$, an endomorphism of $H$, one has
-   
-
-$$
-\operatorname{Re}\operatorname{tr}_H(Q_{c,B}\circ Q_{c,B})
-   \le
-   (1+\eta)\,
-   \frac{\bigl(\operatorname{Re}\operatorname{tr}_H(Q_{c,B})\bigr)^2}
-        {\dim_{\mathbb C} H}.
-$$
-
-8. One has
-   
-
-$$
-\sum_i\bigl(\dim_{\mathbb C} V_i-\dim_{\mathbb C} N_{\tau,i}\bigr)
-   \le
-   \varepsilon\sum_i \dim_{\mathbb C} V_i .
-$$
-
-Under these hypotheses, the conclusion is
-
-$$
-\dim_{\mathbb C}\left(\bigvee_i B_i(N_{\tau,i})\right)^\perp
+<!-- lean: Formalism.HN.FrameLA1 -->
+**Proposition 1 (Frame linear-algebra estimate).** This proposition asserts the following. Let \(I\) be a finite index set. For each \(i\in I\), let \(E_i\) be a finite-dimensional complex inner product space, let \(A_i:E_i\to H\) be a complex-linear map into a finite-dimensional complex inner product space \(H\), let \(c_i>0\), and let \(U_i\subseteq E_i\) be a complex subspace. Let \(e,\eta,\varepsilon\in\mathbb R\). Put \(P_i=c_iA_i^*A_i\) and \(Q=\sum_i c_iA_iA_i^*\). If
+\[
+0<\sum_i\dim_{\mathbb C}E_i,
+\qquad
+\sum_i \operatorname{HS}_2(P_i-\operatorname{id}_{E_i})
+\le e\sum_i\dim_{\mathbb C}E_i,
+\]
+\[
+0\le e\le \frac14,
+\qquad
+0\le\eta,
+\]
+\[
+\Re\operatorname{tr}_H(Q^2)
 \le
-(\eta+4\varepsilon+4\sqrt e)\,\dim_{\mathbb C} H .
-$$
+(1+\eta)\frac{(\Re\operatorname{tr}_H Q)^2}{\dim_{\mathbb C}H},
+\]
+\[
+\sum_i(\dim_{\mathbb C}E_i-\dim_{\mathbb C}U_i)
+\le
+\varepsilon\sum_i\dim_{\mathbb C}E_i,
+\]
+then
+\[
+\dim_{\mathbb C}\!\left(\left(\sum_i A_i(U_i)\right)^\perp\right)
+\le
+(\eta+4\varepsilon+4\sqrt e)\dim_{\mathbb C}H.
+\]
+Here the sum of images is the span of their union, and the orthogonal complement is taken in \(H\). In the displayed trace quotient, a zero denominator is read as \(0\).
 
-Here $B_i(N_{\tau,i})$ is the image of the submodule $N_{\tau,i}$ under the linear map $B_i$, the supremum $\bigvee_i$ is taken among $\mathbb C$-submodules of $H$, and the orthogonal complement is taken in $H$. All dimensions are complex dimensions, and dimensions occurring in arithmetic with real coefficients are regarded as real numbers.
+<!-- lean: Formalism.HN.TheoremF -->
+**Proposition 2 (Theorem F).** This proposition asserts the following. Let \(K\) be a totally complex number field with a star-ring structure, ring of integers \(\mathcal O_K\), and infinite places. Let \(W\) be a finite-dimensional \(K\)-vector space with a compatible \(\mathcal O_K\)-module structure. Let \(b'\) be a \(K\)-basis of \(W\) indexed by a finite set \(\kappa\), let \(X'\) assign a complex matrix \(X'(w)\) of size \(\kappa\times\kappa\) to each infinite place \(w\), and let \(L\subseteq W\) be a finitely generated \(\mathcal O_K\)-submodule that spans \(W\) over \(K\). Let \(J\) be a finite nonempty index set. For each \(i\in J\), let \(V_i\) be a finite-dimensional \(K\)-vector space with a compatible \(\mathcal O_K\)-module structure, let \(b_i\) be a \(K\)-basis indexed by a finite set \(\iota_i\), let \(X_i\) assign a complex matrix \(X_i(w)\) of size \(\iota_i\times\iota_i\) to each infinite place \(w\), let \(N_i\subseteq V_i\) be a finitely generated \(\mathcal O_K\)-submodule that spans \(V_i\) over \(K\), and let \(B_i:V_i\to W\) be a \(K\)-linear map. Let \(h_i\in\mathbb R\) for \(i\in J\). Fix an infinite place \(v\) of \(K\). Let \(Y_i\) be a complex matrix of size \(\iota_i\times\iota_i\), let \(Y'\) be a complex matrix of size \(\kappa\times\kappa\), let \(\kappa_1\) be a finite auxiliary index set, and let \(\mathrm{Ball}_i\) be a complex matrix of size \((\kappa\oplus\kappa_1)\times\iota_i\). Let \(\gamma_i>0\) and \(s,u,\Theta,e,\eta,\delta\in\mathbb R\). Put \(M_i=\widehat{\mathrm{Ball}_i}:\mathbb C^{\iota_i}\to\mathbb C^{\kappa\oplus\kappa_1}\) and \(R=\sum_i\gamma_i M_iM_i^*\). Suppose:
 
-No proof is supplied; this is a proposition-valued definition.
+1. \(\det X'(w)\neq0\) for every infinite place \(w\), \(\det X_i(w)\neq0\) for every \(i\) and \(w\), \(\det Y_i\neq0\) for every \(i\), and \(\det Y'\neq0\).
+2. \(0<\sum_i|\iota_i|\).
+3. \(B_i(N_i)\subseteq L\) for every \(i\), where \(B_i\) is viewed as an \(\mathcal O_K\)-linear map by restriction of scalars.
+4. For every \(i\), if \(B_i\neq0\), then \(\operatorname{ht}_{b_i,X_i}^{b',X'}(B_i)\le h_i\).
+5. \(s\sum_i|\iota_i|\le \sum_i|\iota_i|(\mu_{b_i,X_i}(N_i)-h_i)\).
+6. \(0\le u\) and \(\mu_{\max,b_i,X_i}(N_i)-h_i\le s+u\) for every \(i\).
+7. \(s-\mu_{\min,b',X'}(L)\le \Theta\) and \(0\le\Theta\).
+8. \(0\le\delta<1\) and \((1-\delta)|\kappa\oplus\kappa_1|\le|\kappa|\).
+9. For every \(i\), every \(k\in\kappa\), and every \(j\in\iota_i\),
+\[
+\mathrm{Ball}_i(\operatorname{inl}k,j)
+=
+\left(Y'^{-1} C_i(v)Y_i\right)_{k,j},
+\]
+where \(C_i(v)\) is the complex matrix of \(B_i\) in the bases \(b_i,b'\) after applying the infinite-place embedding \(v\) to its entries. The entries with first index in the second summand \(\kappa_1\) are unrestricted.
+10. \(\gamma_i>0\) for every \(i\).
+11. \(\sum_i \operatorname{HS}_2(\gamma_i M_i^*M_i-\operatorname{id}_{\mathbb C^{\iota_i}})\le e\sum_i|\iota_i|\).
+12. \(0\le e\le\frac14\).
+13. \(\Re\operatorname{tr}_{\mathbb C^{\kappa\oplus\kappa_1}}(R^2)\le (1+\eta)\frac{(\Re\operatorname{tr}_{\mathbb C^{\kappa\oplus\kappa_1}}R)^2}{|\kappa\oplus\kappa_1|}\), with a zero denominator read as \(0\).
+14. \(0\le\eta\).
 
----
-
-## D2. `Formalism.HN.TheoremF`
-
-`Formalism.HN.TheoremF` is a proposition. Its quantified data, in order, are as follows.
-
-First come types $K,W,\kappa,\kappa_1,I$, all in `Type`. The implicit typeclass assumptions, in order, are:
-
-- $K$ is a field, a number field, a star ring, and totally complex;
-- $W$ is an additive commutative group, a $K$-module, and an $\mathcal O_K$-module;
-- the $\mathcal O_K$-module structure on $W$ is compatible with the $K$-module structure (scalar tower);
-- $\kappa$ and $\kappa_1$ are finite types with decidable equality;
-- $I$ is a finite nonempty type.
-
-Next come type families $V : I\to\mathrm{Type}$ and $\iota : I\to\mathrm{Type}$, with the implicit assumptions, for every $i:I$, that $V_i$ is an additive commutative group, a $K$-module, and an $\mathcal O_K$-module; that the $\mathcal O_K$-module structure on $V_i$ is compatible with the $K$-module structure; and that $\iota_i$ is a finite type with decidable equality.
-
-Then come the explicit data, in this order:
-
-$$
-\begin{aligned}
-&b' : \operatorname{Basis}(\kappa,K,W),\\
-&X' : \operatorname{InfinitePlace}(K)\to \operatorname{Matrix}(\kappa,\kappa,\mathbb C),\\
-&cc : \operatorname{Submodule}(\mathcal O_K,W),\\
-&b : \forall i,\ \operatorname{Basis}(\iota_i,K,V_i),\\
-&X : \forall i,\ \operatorname{InfinitePlace}(K)\to \operatorname{Matrix}(\iota_i,\iota_i,\mathbb C),\\
-&N : \forall i,\ \operatorname{Submodule}(\mathcal O_K,V_i),\\
-&B : \forall i,\ V_i\to_K W,\\
-&h : I\to\mathbb R,\\
-&v : \operatorname{InfinitePlace}(K),\\
-&Y : \forall i,\ \operatorname{Matrix}(\iota_i,\iota_i,\mathbb C),\\
-&Y' : \operatorname{Matrix}(\kappa,\kappa,\mathbb C),\\
-&\operatorname{Ball} : \forall i,\ \operatorname{Matrix}(\kappa\oplus\kappa_1,\iota_i,\mathbb C),\\
-&\gamma : I\to\mathbb R,\\
-&s,u,HH,e,\eta,\delta : \mathbb R.
-\end{aligned}
-$$
-
-The hypotheses are assumed in the following order.
-
-1. For every infinite place $w$, the determinant of $X'_w$ is a unit (equivalently, nonzero).
-2. For every $i$ and every infinite place $w$, the determinant of $X_{i,w}$ is a unit.
-3. For every $i$, the determinant of $Y_i$ is a unit.
-4. The determinant of $Y'$ is a unit.
-5. $cc$ is finitely generated over $\mathcal O_K$.
-6. The $K$-linear span of the underlying set of $cc$ is all of $W$.
-7. For every $i$, $N_i$ is finitely generated over $\mathcal O_K$.
-8. For every $i$, the $K$-linear span of the underlying set of $N_i$ is all of $V_i$.
-9. The natural-number sum $\sum_i \#(\iota_i)$ is positive.
-10. For every $i$, the image of $N_i$ under $B_i$, viewed as an $\mathcal O_K$-linear map by restriction of scalars, is contained in $cc$.
-11. For every $i$, if $B_i$ is not the zero linear map, then
-    
-
-$$
-\operatorname{htMap}(b_i,X_i,b',X',B_i)\le h_i .
-$$
-
-12. One has
-    
-
-$$
-s\left(\sum_i \#(\iota_i)\right)
-    \le
-    \sum_i \#(\iota_i)\bigl(\operatorname{muDef}(b_i,X_i,N_i)-h_i\bigr),
-$$
-
-    where each cardinality $\#(\iota_i)$ is regarded as a real number.
-13. $0\le u$.
-14. For every $i$,
-    
-
-$$
-\operatorname{muMaxDef}(b_i,X_i,N_i)-h_i\le s+u .
-$$
-
-15. One has
-    
-
-$$
-s-\operatorname{muMinDef}(b',X',cc)\le HH .
-$$
-
-16. $0\le HH$.
-17. $0\le \delta$.
-18. $\delta<1$.
-19. One has
-    
-
-$$
-(1-\delta)\,\#(\kappa\oplus\kappa_1)\le \#\kappa,
-$$
-
-    where both cardinalities are regarded as real numbers.
-20. For every $i$, every $k:\kappa$, and every $j:\iota_i$, the entry of $\operatorname{Ball}_i$ in row $\operatorname{inl}(k)$ and column $j$ equals the $(k,j)$-entry of
-    
-
-$$
-(Y')^{-1}\cdot M_i^{\mathrm{emb}_v}\cdot Y_i,
-$$
-
-    where $M_i=\operatorname{toMatrix}_{b_i,b'}(B_i)$ is the matrix of $B_i$ relative to the bases $b_i$ and $b'$, and $M_i^{\mathrm{emb}_v}$ means applying the embedding of the infinite place $v$ to every entry of $M_i$.
-21. For every $i$, $0<\gamma_i$.
-22. Let $L_i=\operatorname{toEuclideanLin}(\operatorname{Ball}_i)$, a linear map from $\operatorname{EuclideanSpace}_{\mathbb C}(\iota_i)$ to $\operatorname{EuclideanSpace}_{\mathbb C}(\kappa\oplus\kappa_1)$. Then
-    
-
-$$
-\sum_i \operatorname{hs2}\bigl(\operatorname{frK}(\gamma_i,L_i)-\mathrm{id}\bigr)
-    \le
-    e\sum_i \#(\iota_i),
-$$
-
-    with cardinalities regarded as real numbers.
-23. $0\le e$.
-24. $e\le \frac14$.
-25. Let
-    
-
-$$
-E=\operatorname{EuclideanSpace}_{\mathbb C}(\kappa\oplus\kappa_1),
-    \qquad
-    Q=\operatorname{frQ}\bigl(\gamma,(L_i)_i\bigr),
-$$
-
-    so that $Q$ is an endomorphism of $E$. Then
-    
-
-$$
-\operatorname{Re}\operatorname{tr}_E(Q\circ Q)
-    \le
-    (1+\eta)\,
-    \frac{\bigl(\operatorname{Re}\operatorname{tr}_E Q\bigr)^2}
-         {\#(\kappa\oplus\kappa_1)},
-$$
-
-    where the cardinality is regarded as a real number.
-26. $0\le \eta$.
-
-Under all these hypotheses, the conclusion is
-
-$$
-s-\log(\# I)
+Then the proposition concludes
+\[
+s-\log|J|
 -\frac{1}{1-\delta}
 \left(
-4u\log\left(1+\frac{HH}{u}\right)
-+(\eta+4\sqrt e)\,HH
+4u\log\left(1+\frac{\Theta}{u}\right)
++(\eta+4\sqrt e)\Theta
 \right)
 \le
-\operatorname{muDef}(b',X',cc).
-$$
+\mu_{b',X'}(L),
+\]
+where the term \(4u\log(1+\Theta/u)\) is read as \(0\) when \(u=0\).
 
-Here $\log$ is the real logarithm, $\sqrt e$ is the real square root, and $\#I$ is the cardinality of $I$ regarded as a real number.
-
-No proof is supplied; this is a proposition-valued definition.
-
----
-
-## D3. `Formalism.HN.TheoremFSharp`
-
-`Formalism.HN.TheoremFSharp` is a proposition. Its quantified types, typeclass assumptions, explicit data, and hypotheses are exactly the same as those of `Formalism.HN.TheoremF`, listed above in the same order and with the same names and types. In particular, the final hypothesis is again $0\le\eta$.
-
-The only difference is the conclusion. Under the same hypotheses, the conclusion is
-
-$$
+<!-- lean: Formalism.HN.TheoremFSharp -->
+**Proposition 3 (Theorem F, sharp form).** This proposition has exactly the same data and hypotheses as Proposition 2, including the determinant conditions, fullness and finite generation of \(L\) and the \(N_i\), the containment \(B_i(N_i)\subseteq L\), the height bounds, the slope inequalities, the dimension condition \((1-\delta)|\kappa\oplus\kappa_1|\le|\kappa|\), the identification of the first \(\kappa\)-rows of each \(\mathrm{Ball}_i\), the positivity of the \(\gamma_i\), the approximate Hilbert–Schmidt isometry condition, the bounds on \(e\), the trace condition for \(R\), and the bound on \(\eta\). Its conclusion is the stronger inequality
+\[
 s
 -\frac{1}{1-\delta}
 \left(
-4u\log\left(1+\frac{HH}{u}\right)
-+(\eta+4\sqrt e)\,HH
+4u\log\left(1+\frac{\Theta}{u}\right)
++(\eta+4\sqrt e)\Theta
 \right)
 \le
-\operatorname{muDef}(b',X',cc).
-$$
-
-Thus, compared with `Formalism.HN.TheoremF`, the term $-\log(\# I)$ is omitted from the left-hand side. No proof is supplied; this is a proposition-valued definition.
+\mu_{b',X'}(L),
+\]
+again with \(4u\log(1+\Theta/u)\) read as \(0\) when \(u=0\). Thus it removes the additive \(-\log|J|\) loss present in Proposition 2.

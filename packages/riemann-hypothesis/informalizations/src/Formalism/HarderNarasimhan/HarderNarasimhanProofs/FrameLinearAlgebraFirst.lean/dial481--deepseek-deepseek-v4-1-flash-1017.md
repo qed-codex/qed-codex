@@ -1,302 +1,181 @@
 ---
 module: "src/Formalism/HarderNarasimhan/HarderNarasimhanProofs/FrameLinearAlgebraFirst.lean"
-declarations: ["Formalism.HN.PframeLA1.final_real1", "Formalism.HN.frame_linear_algebra_first"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "7071cfc59147e6feff82c27610d3bc3f158a4f0914520dfbfbca6110c79fb4b2", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 2, "undecided": 0, "verified": 2, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a `noncomputable` section. The declarations live in the namespace `Formalism.HN`; the first declaration is additionally inside the nested namespace `PframeLA1`, while the second is directly in `Formalism.HN`.
+The central result is a frame linear-algebra estimate: under Hilbert–Schmidt closeness of certain positive operators to the identity, a trace-square bound for the frame operator, and a small subspace-deficiency hypothesis, one bounds the dimension of the orthogonal complement of the sum of the images of the subspaces. The proof reduces the geometry to a purely real scalar estimate, which is proved first.
 
-The module opens the namespaces `Finset`, `Module`, `LinearMap`, `Formalism.CorankShareLayerCake.FR`, and `Formalism.CorankShareLayerCake.FR.Pgsn2pfrla`, and uses the scoped notation for inner product spaces. All sums are finite sums. The real square root is denoted by $\sqrt{\cdot}$.
-
-The first declaration has only real-number parameters and no implicit type parameters. The second declaration is a closed proposition; all type quantifiers occur inside the reference proposition `Formalism.HN.FrameLA1`, whose type variables are explicitly in `Type` as recorded in the reference material, not universe-polymorphic.
-
-## D1. `Formalism.HN.PframeLA1.final_real1`
-
-This theorem has ten explicit real parameters
-
-$$
-D,R,w,e,\varepsilon,\eta,t,X,tW:\mathbb R,
-$$
-
-and the following explicit hypotheses, in order:
-
-1. $0<D$;
-2. $0<R$;
-3. $0\le e$;
-4. $e\le \frac14$;
-5. $0\le \varepsilon$;
-6. $0\le w$;
-7. $w\le D$;
-8. $R(1-\sqrt e)\le t$;
-9. $0\le X$;
-10. $X\le \eta t^{2}/D$;
-11. $\frac{t}{D}w-\sqrt w\,\sqrt X\le tW$;
-12. $tW\le \varepsilon R+R\sqrt{\varepsilon e}$.
-
-The conclusion is
-
-$$
-w\le (\eta+4\varepsilon+4\sqrt e)D.
-$$
-
-In the proof, first use $\sqrt w^{\,2}=w$ and $\sqrt X^{\,2}=X$, and $e\le 1/4$ to get $\sqrt e\le 1/2$. From $R(1-\sqrt e)\le t$ this gives $R\le 2t$, hence $t>0$. The inequality $0\le X\le \eta t^{2}/D$, together with $D>0$ and $t>0$, implies $\eta\ge 0$.
-
-If $\varepsilon\ge 1/4$, then $4\varepsilon\ge 1$, so $\eta+4\varepsilon+4\sqrt e\ge 1$. Since $w\le D$, the desired inequality follows.
-
-Otherwise $\varepsilon<1/4$. Put $q=\sqrt{\varepsilon e}$ and $y=(D/t)\sqrt X$. Then $q\le \sqrt e$ and $y^{2}\le \eta D$. The hypotheses on $tW$ and the bound $R\le 2t$ imply
-
-$$
-t\bigl(w-\sqrt w\,y\bigr)\le 2tD(\varepsilon+q).
-$$
-
-Since $t>0$,
-
-$$
-w-\sqrt w\,y\le 2D(\varepsilon+q).
-$$
-
-Using the elementary inequality
-
-$$
-\sqrt w\,y\le \frac{w+y^{2}}2,
-$$
-
-one obtains
-
-$$
-w\le y^{2}+4D(\varepsilon+q)\le \eta D+4D\varepsilon+4Dq.
-$$
-
-Finally $q\le \sqrt e$ gives
-
-$$
-w\le (\eta+4\varepsilon+4\sqrt e)D.
-$$
-
-## D2. `Formalism.HN.frame_linear_algebra_first`
-
-This theorem has no explicit parameters. Its statement is the closed proposition
-
-$$
-\texttt{Formalism.HN.FrameLA1}.
-$$
-
-Unfolding the reference definition of `Formalism.HN.FrameLA1`, the theorem proves the following. Let $I$ be a finite index type, let $V_i$ be finite-dimensional complex inner product spaces for $i\in I$, and let $H$ be a finite-dimensional complex inner product space. Let
-
-$$
-B_i:V_i\to H
-$$
-
-be complex-linear maps, let $c_i\in\mathbb R$, let $N_i\subseteq V_i$ be complex submodules, and let $e,\eta,\varepsilon\in\mathbb R$. Put
-
-$$
-Q=\operatorname{frQ}(c,B),
-\qquad
-D=\dim_{\mathbb C}H,
-\qquad
-R=\sum_i \dim_{\mathbb C} V_i,
-$$
-
-and let
-
-$$
-W=\left(\bigsqcup_i B_i(N_i)\right)^{\perp}
-$$
-
-be the orthogonal complement in $H$ of the sum of the images of the $N_i$ under the $B_i$. Assume, in order:
-
-1. $0<c_i$ for every $i$;
-2. $0<R$;
-3. $\displaystyle \sum_i \operatorname{hs2}\bigl(\operatorname{frK}(c_i,B_i)-\operatorname{id}\bigr)\le eR$;
-4. $0\le e\le \frac14$;
-5. $0\le \eta$;
-6. $\displaystyle \operatorname{Re}\operatorname{tr}(Q\circ Q)\le (1+\eta)\frac{(\operatorname{Re}\operatorname{tr}Q)^2}{D}$;
-7. $\displaystyle \sum_i\bigl(\dim_{\mathbb C}V_i-\dim_{\mathbb C}N_i\bigr)\le \varepsilon R$.
-
+<!-- lean: Formalism.HN.PframeLA1.final_real1 -->
+**Lemma 1 (Scalar estimate).** Let \(D_0,R_0,w_0,e_0,\varepsilon_0,\eta_0,t_0,X_0,U_0\) be real numbers. Assume
+\[
+D_0>0,\qquad R_0>0,\qquad 0\le e_0\le \frac14,\qquad 0\le \varepsilon_0,
+\]
+\[
+0\le w_0\le D_0,\qquad R_0(1-\sqrt{e_0})\le t_0,
+\]
+\[
+0\le X_0,\qquad X_0\le \eta_0\frac{t_0^2}{D_0},
+\]
+and
+\[
+\frac{t_0w_0}{D_0}-\sqrt{w_0}\sqrt{X_0}\le U_0
+\le \varepsilon_0R_0+R_0\sqrt{\varepsilon_0e_0}.
+\]
 Then
+\[
+w_0\le (\eta_0+4\varepsilon_0+4\sqrt{e_0})D_0.
+\]
 
-$$
-\dim_{\mathbb C}W\le (\eta+4\varepsilon+4\sqrt e)\,D.
-$$
+Proof. Since \(0\le e_0\le 1/4\), we have \(\sqrt{e_0}\le 1/2\). Hence \(1-\sqrt{e_0}\ge 1/2\), and from \(R_0>0\) and \(R_0(1-\sqrt{e_0})\le t_0\) we get \(t_0\ge R_0/2>0\). Since \(X_0\ge 0\) and \(X_0\le \eta_0 t_0^2/D_0\) with \(t_0^2/D_0>0\), it follows that \(\eta_0\ge 0\).
 
-The proof proceeds as follows.
+If \(\varepsilon_0\ge 1/4\), then \(\eta_0+4\varepsilon_0+4\sqrt{e_0}\ge 1\), so \(w_0\le D_0\le(\eta_0+4\varepsilon_0+4\sqrt{e_0})D_0\).
 
-First, if $D=0$, then every subspace of $H$ has dimension $0$, in particular $\dim W=0$, so the inequality is immediate. Hence assume $D>0$. Let
+Now assume \(0\le \varepsilon_0<1/4\). Put \(q=\sqrt{\varepsilon_0e_0}\) and \(y=(D_0/t_0)\sqrt{X_0}\). Then \(q\le \sqrt{e_0}\) because \(\varepsilon_0\le 1\), and
+\[
+y^2=\frac{D_0^2X_0}{t_0^2}\le \eta_0D_0.
+\]
+Also \(R_0\le 2t_0\), so the two inequalities involving \(U_0\) give
+\[
+\frac{t_0w_0}{D_0}-\sqrt{w_0}\sqrt{X_0}
+\le R_0(\varepsilon_0+q)\le 2t_0(\varepsilon_0+q).
+\]
+Since \(D_0\sqrt{X_0}=t_0y\), multiplying by \(D_0\) and dividing by \(t_0>0\) yields
+\[
+w_0-\sqrt{w_0}\,y\le 2D_0(\varepsilon_0+q).
+\]
+By AM–GM, \(\sqrt{w_0}\,y\le (w_0+y^2)/2\), hence
+\[
+w_0-y^2\le 4D_0(\varepsilon_0+q).
+\]
+Therefore
+\[
+w_0\le y^2+4D_0\varepsilon_0+4D_0q
+\le \eta_0D_0+4D_0\varepsilon_0+4D_0\sqrt{e_0}.
+\]
+This proves the lemma. \(\square\)
 
-$$
-R=\sum_i\dim_{\mathbb C}V_i.
-$$
-
-The hypothesis $0<R$ gives $R>0$. Also $\dim N_i\le \dim V_i$ for each $i$, so
-
-$$
-\sum_i(\dim V_i-\dim N_i)\ge 0.
-$$
-
-Together with the hypothesis $\sum_i(\dim V_i-\dim N_i)\le \varepsilon R$, this implies $\varepsilon\ge 0$.
-
-Using `fam_bound` with the standard orthonormal basis of each $V_i$, one obtains for every $i$
-
-$$
-\dim V_i-\sqrt{\dim V_i}\sqrt{\operatorname{hs2}(\operatorname{frK}(c_i,B_i)-\operatorname{id})}
-\le
-c_i\sum_m\|B_i(v_{i,m})\|^2,
-$$
-
-where $(v_{i,m})$ is the standard orthonormal basis of $V_i$. Summing over $i$, and using the Cauchy–Schwarz inequality for finite sums together with the nonnegativity of $\operatorname{hs2}$, which follows from `hilbert_schmidt_eq_basis_sum` and nonnegativity of squares, and the hypothesis on the sum of the $\operatorname{hs2}$-terms, gives
-
-$$
-\sum_i \sqrt{\dim V_i}\sqrt{\operatorname{hs2}(\operatorname{frK}(c_i,B_i)-\operatorname{id})}
-\le R\sqrt e.
-$$
-
-The identity `tQ_eq` computes
-
-$$
-\operatorname{Re}\operatorname{tr}Q
-=
-\sum_i c_i\sum_m\|B_i(v_{i,m})\|^2.
-$$
-
-Combining the previous two displays yields
-
-$$
-R(1-\sqrt e)\le \operatorname{Re}\operatorname{tr}Q.
-$$
-
-This will be the hypothesis $R(1-\sqrt e)\le t$ in `final_real1`, with $t=\operatorname{Re}\operatorname{tr}Q$.
-
-Next let $g$ be the inclusion into $H$ of the standard orthonormal basis of $W$, and define
-
-$$
-tW=\sum_l \operatorname{Re}\langle g_l,Q(g_l)\rangle.
-$$
-
-By `re_inner_Q` and commutativity of finite sums,
-
-$$
-tW
-=
-\sum_i c_i\sum_l\|\operatorname{adjoint}(B_i)(g_l)\|^2.
-$$
-
-For each $i$, each $g_l$ is orthogonal to every $B_i(n)$ with $n\in N_i$, because $g_l\in W$ and $W$ is the orthogonal complement of the sum of the images. Hence `W_upper` applies and gives
-
-$$
-\sum_l\|\operatorname{adjoint}(B_i)(g_l)\|^2
-\le
-\sum_m\|B_i((\text{standard basis of }N_i^\perp)_m)\|^2.
-$$
-
-Applying `fam_bound` with $c_i$ and the standard orthonormal basis of $N_i^\perp$, and using
-
-$$
-\dim_{\mathbb C}(N_i^\perp)
-=
-\dim_{\mathbb C}V_i-\dim_{\mathbb C}N_i,
-$$
-
-yields
-
-$$
-c_i\sum_l\|\operatorname{adjoint}(B_i)(g_l)\|^2
-\le
-(\dim V_i-\dim N_i)
-+
-\sqrt{\dim V_i-\dim N_i}
-\sqrt{\operatorname{hs2}(\operatorname{frK}(c_i,B_i)-\operatorname{id})}.
-$$
-
-Summing over $i$, using the hypothesis
-
-$$
-\sum_i(\dim V_i-\dim N_i)\le \varepsilon R
-$$
-
-for the first summand, and using Cauchy–Schwarz plus the hypothesis on the $\operatorname{hs2}$-sum for the second summand, gives
-
-$$
-tW\le \varepsilon R+R\sqrt{\varepsilon e}.
-$$
-
-This will be the upper bound on $tW$ in `final_real1`.
-
-Now set
-
-$$
-s=\frac{\operatorname{Re}\operatorname{tr}Q}{D},
-\qquad
-A=Q-s\,\operatorname{id}.
-$$
-
-Applying `sum_re_inner_bound` to $A$ and the orthonormal family $g$, and using $\langle g_l,g_l\rangle=1$, one obtains
-
-$$
-s\dim W-\sqrt{\dim W}\sqrt{\operatorname{hs2}A}\le tW.
-$$
-
-This is the lower bound needed for `final_real1`.
-
-It remains to bound $\operatorname{hs2}A$. Let $(u_n)$ be the standard orthonormal basis of $H$. For each $n$,
-
-$$
-\|A u_n\|^2
-=
-\|Q u_n\|^2
--2s\operatorname{Re}\langle u_n,Q u_n\rangle
-+s^2.
-$$
-
-Summing over $n$, using `hilbert_schmidt_eq_basis_sum` for $A$, `trace_frame_sq_eq_sum` for $Q\circ Q$, and the trace formula for $Q$, gives
-
-$$
-\operatorname{hs2}A
-=
+<!-- lean: Formalism.HN.frame_linear_algebra_first -->
+**Theorem 2 (Frame linear-algebra estimate).** Let \(I\) be a finite index set. For each \(i\in I\), let \(V_i\) be a finite-dimensional complex inner product space, let \(H\) be a finite-dimensional complex inner product space, let \(B_i:V_i\to H\) be a complex-linear map, let \(c_i>0\), and let \(N_i\subseteq V_i\) be a complex-linear subspace. Let \(B_i^*:H\to V_i\) be the adjoint of \(B_i\). Put
+\[
+K_i=c_i(B_i^*\circ B_i):V_i\to V_i,
+\]
+where first \(B_i\) is applied and then \(B_i^*\), and put
+\[
+Q=\sum_i c_i(B_i\circ B_i^*):H\to H,
+\]
+where first \(B_i^*\) is applied and then \(B_i\). For a linear endomorphism \(S\), let \(\lVert S\rVert_{\mathrm{HS}}^2=\sum_j\lVert S v_j\rVert^2\) for an orthonormal basis \((v_j)\) of its domain. Let \(e,\eta,\varepsilon\in\mathbb R\). Assume
+\[
+\sum_i\dim V_i>0,\qquad 0\le e\le \frac14,\qquad 0\le \eta,
+\]
+\[
+\sum_i \lVert K_i-\mathrm{id}_{V_i}\rVert_{\mathrm{HS}}^2
+\le e\sum_i\dim V_i,
+\]
+\[
 \operatorname{Re}\operatorname{tr}(Q\circ Q)
--
-\frac{(\operatorname{Re}\operatorname{tr}Q)^2}{D}.
-$$
+\le (1+\eta)\frac{(\operatorname{Re}\operatorname{tr}Q)^2}{\dim H},
+\]
+where the quotient is interpreted as \(0\) when \(\dim H=0\), and
+\[
+\sum_i(\dim V_i-\dim N_i)\le \varepsilon\sum_i\dim V_i.
+\]
+Then
+\[
+\dim\Big(\sum_i B_i(N_i)\Big)^\perp
+\le (\eta+4\varepsilon+4\sqrt e)\dim H.
+\]
+All dimensions are complex dimensions.
 
-The quadratic trace hypothesis
+Proof. Let
+\[
+d=\dim H,\qquad r=\sum_i\dim V_i,\qquad W=\Big(\sum_i B_i(N_i)\Big)^\perp,\qquad m=\dim W.
+\]
+If \(d=0\), then \(H=0\), hence \(W=0\), and the desired inequality is immediate. Assume \(d>0\).
 
-$$
-\operatorname{Re}\operatorname{tr}(Q\circ Q)
-\le
-(1+\eta)\frac{(\operatorname{Re}\operatorname{tr}Q)^2}{D}
-$$
+Write \(a_i=\dim V_i\), \(b_i=\dim N_i\), and \(n_i=a_i-b_i=\dim N_i^\perp\). Since each \(n_i\ge 0\), the deficiency inequality gives
+\[
+0\le \sum_i n_i\le \varepsilon r.
+\]
+Because \(r>0\) by hypothesis, this implies \(\varepsilon\ge 0\).
 
-therefore implies
+Let \(t=\operatorname{Re}\operatorname{tr}Q\). For each \(i\), choose an orthonormal basis \(v_{i,1},\dots,v_{i,a_i}\) of \(V_i\). The elementary Hilbert–Schmidt trace estimate
+\[
+\left|\operatorname{tr}S-\dim V\right|
+\le \sqrt{\dim V}\,\lVert S-\mathrm{id}_V\rVert_{\mathrm{HS}}
+\]
+for an endomorphism \(S\) of a finite-dimensional inner product space \(V\), applied to \(K_i\), gives
+\[
+a_i-\sqrt{a_i}\,\lVert K_i-\mathrm{id}_{V_i}\rVert_{\mathrm{HS}}
+\le \operatorname{tr}K_i
+= c_i\sum_{j=1}^{a_i}\lVert B_i v_{i,j}\rVert^2.
+\]
+Summing over \(i\), using \(\operatorname{tr}Q=\sum_i c_i\sum_j\lVert B_i v_{i,j}\rVert^2\), and applying Cauchy–Schwarz to the finite sum yields
+\[
+\sum_i\sqrt{a_i}\,\lVert K_i-\mathrm{id}_{V_i}\rVert_{\mathrm{HS}}
+\le \sqrt r\sqrt{\sum_i\lVert K_i-\mathrm{id}_{V_i}\rVert_{\mathrm{HS}}^2}
+\le r\sqrt e.
+\]
+Hence
+\[
+r(1-\sqrt e)\le t. \tag{1}
+\]
 
-$$
-\operatorname{hs2}A
-\le
-\eta\frac{(\operatorname{Re}\operatorname{tr}Q)^2}{D}.
-$$
+Choose an orthonormal basis \(g_1,\dots,g_m\) of \(W\), and define
+\[
+u=\sum_{\ell=1}^m \operatorname{Re}\langle g_\ell,Q g_\ell\rangle.
+\]
+Since \(Q=\sum_i c_i(B_i\circ B_i^*)\),
+\[
+u=\sum_i c_i\sum_{\ell=1}^m \lVert B_i^*g_\ell\rVert^2.
+\]
+For each \(i\), the vector \(g_\ell\) is orthogonal to \(B_i(N_i)\), so \(B_i^*g_\ell\in N_i^\perp\). If \(P_i\) denotes the orthogonal projection of \(V_i\) onto \(N_i^\perp\), then the compression inequality
+\[
+\sum_{\ell=1}^m \lVert B_i^*g_\ell\rVert^2
+\le \sum_{j=1}^{n_i}\lVert B_i w_{i,j}\rVert^2
+\]
+holds for an orthonormal basis \(w_{i,1},\dots,w_{i,n_i}\) of \(N_i^\perp\). Applying the same Hilbert–Schmidt trace estimate to \(K_i\) on this orthonormal family, and multiplying by the positive weight \(c_i\), gives
+\[
+c_i\sum_{\ell=1}^m \lVert B_i^*g_\ell\rVert^2
+\le n_i+\sqrt{n_i}\,\lVert K_i-\mathrm{id}_{V_i}\rVert_{\mathrm{HS}}.
+\]
+Summing over \(i\) and applying Cauchy–Schwarz to the second term, together with \(\sum_i n_i\le \varepsilon r\), gives
+\[
+u\le \varepsilon r+r\sqrt{\varepsilon e}. \tag{2}
+\]
 
-Also $\operatorname{hs2}A\ge 0$.
-
-Finally apply `Formalism.HN.PframeLA1.final_real1` with
-
-$$
-D=\dim_{\mathbb C}H,\quad
-R=\sum_i\dim_{\mathbb C}V_i,\quad
-w=\dim_{\mathbb C}W,\quad
-t=\operatorname{Re}\operatorname{tr}Q,\quad
-X=\operatorname{hs2}A,
-$$
-
-and with the same $e,\varepsilon,\eta,tW$. The hypotheses are exactly those established above: positivity of $D$ and $R$, the bounds on $e$, nonnegativity of $\varepsilon$, nonnegativity and upper bound for $w$, the inequality $R(1-\sqrt e)\le t$, nonnegativity of $X$, the bound $X\le \eta t^2/D$, the lower bound involving $tW$, and the upper bound on $tW$. The conclusion of `final_real1` is
-
-$$
-\dim_{\mathbb C}W\le (\eta+4\varepsilon+4\sqrt e)\dim_{\mathbb C}H,
-$$
-
-which is precisely the conclusion of `Formalism.HN.FrameLA1`. The hypothesis $0\le\eta$ appearing in `FrameLA1` is not separately used in this final application; the needed nonnegativity of $\eta$ is derived inside `final_real1` from the other inequalities.
+Now put \(s=t/d\) and \(A=Q-s\,\mathrm{id}_H\). Let \(X=\lVert A\rVert_{\mathrm{HS}}^2\). Since the compression of \(A\) to \(W\) has trace \(\sum_\ell\operatorname{Re}\langle g_\ell,A g_\ell\rangle=u-sm\), the Cauchy–Schwarz and Hilbert–Schmidt estimate for this compression give
+\[
+\frac{t}{d}m-\sqrt m\sqrt X\le u. \tag{3}
+\]
+Because \(Q\) is self-adjoint,
+\[
+X=\lVert Q\rVert_{\mathrm{HS}}^2-2s\,t+d s^2
+=\operatorname{Re}\operatorname{tr}(Q\circ Q)-\frac{t^2}{d}.
+\]
+The trace-square hypothesis therefore yields
+\[
+0\le X\le \eta\frac{t^2}{d}. \tag{4}
+\]
+Finally \(0\le m\le d\), because \(W\) is a subspace of \(H\). The hypotheses of Lemma 1 are now satisfied with
+\[
+D_0=d,\quad R_0=r,\quad w_0=m,\quad e_0=e,\quad
+\varepsilon_0=\varepsilon,\quad \eta_0=\eta,\quad t_0=t,\quad X_0=X,\quad U_0=u,
+\]
+where (1), (2), (3), and (4) supply the required inequalities. Lemma 1 gives
+\[
+m\le(\eta+4\varepsilon+4\sqrt e)d,
+\]
+which is precisely
+\[
+\dim\Big(\sum_i B_i(N_i)\Big)^\perp
+\le(\eta+4\varepsilon+4\sqrt e)\dim H.
+\]
+This completes the proof. \(\square\)

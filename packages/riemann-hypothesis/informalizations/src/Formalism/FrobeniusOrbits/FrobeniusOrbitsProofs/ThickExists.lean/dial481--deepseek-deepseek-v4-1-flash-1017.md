@@ -1,486 +1,287 @@
 ---
 module: "src/Formalism/FrobeniusOrbits/FrobeniusOrbitsProofs/ThickExists.lean"
-declarations: ["Formalism.FrobeniusOrbits.ThickExists.coeff_zero", "Formalism.FrobeniusOrbits.ThickExists.map_lt", "Formalism.FrobeniusOrbits.ThickExists.cast_map", "Formalism.FrobeniusOrbits.ThickExists.noRel_image", "Formalism.FrobeniusOrbits.ThickExists.card_image", "Formalism.FrobeniusOrbits.hostThickExists"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "803aa50e8c58ca9ff5803134d18c645853a93121b3e8d719fca9ecdda01ca184", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 7, "undecided": 1, "verified": 6, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is written in a noncomputable section and opens `Finset`. Declarations D1–D6 live in the namespace `Formalism.FrobeniusOrbits.ThickExists`; D7 lives in the namespace `Formalism.FrobeniusOrbits`. There are no ambient variables or assumptions beyond those stated in each declaration. All finite sums are over `Fin S`; all types occurring are concrete types such as `ℕ`, `ℤ`, functions into them, and `ℝ`, and no universe-polymorphic parameters occur. The names `Behrend.map`, `Behrend.sphere`, `NoRel`, `HostThickExists`, and `Bl.general_b_fact_second_last.goal1` are used with their existing meanings.
+The main theorem is that host-thick sets exist: there is a positive constant \(C\) such that for every natural number \(n\) and every natural number \(L\ge 2\) one can find a finite set \(T\subseteq\mathbb N\) whose elements satisfy \(4Lt<n\), such that \(T\) is \(L\)-relation-free, and whose cardinality is at least
+\[
+\frac{n\,e^{-C\sqrt{\log n\,\log L}}}{L}.
+\]
+The central idea is a Behrend-type construction: take a high-dimensional sphere inside a box of natural vectors, map it into \(\mathbb N\) by a base expansion, and use the uniqueness of base expansions with small digits to transfer bounded integer relations between the image points into linear relations between the original sphere vectors. A rigidity lemma for three vectors on the same sphere then forces the relevant image points to coincide, giving both relation-freeness and injectivity of the base-expansion map on the sphere.
 
-## D1. `Formalism.FrobeniusOrbits.ThickExists.coeff_zero`
+For a natural base \(B\) and a vector \(v=(v_0,\dots,v_{S-1})\in\mathbb N^S\), define the base-expansion map
+\[
+\Phi_B(v)=\sum_{m=0}^{S-1} v_m B^m.
+\]
+For natural numbers \(S,d,k\), define the sphere
+\[
+\Sigma(S,d,k)=\left\{v\in\mathbb N^S:\ v_m<d\text{ for all }m,\quad \sum_{m=0}^{S-1} v_m^2=k\right\}.
+\]
+Thus \(v\in\Sigma(S,d,k)\) means exactly that \(v\) lies in the box \(\{0,\dots,d-1\}^S\) and has squared norm \(k\).
 
-Let $B\in\mathbb Z$. For every natural number $S$, every function $c:\operatorname{Fin}S\to\mathbb Z$, if
-
-$$
-|c(m)|<B\quad\text{for every }m\in\operatorname{Fin}S
-$$
-
-and
-
-$$
-\sum_{m\in\operatorname{Fin}S} c(m)\,B^m=0,
-$$
-
-then
-
-$$
-c(m)=0\quad\text{for every }m\in\operatorname{Fin}S.
-$$
-
-Here $B$ and $c$ are explicit parameters; $S$ is implicit in the original statement. The proof is a direct application of the reference theorem `Bl.general_b_fact_second_last.goal1` with the same integer $B$, the same coefficient function $c$, and the same two hypotheses. The source only introduces the implicit $S$ and the hypotheses as needed to match that reference theorem; no other earlier result is used.
-
-## D2. `Formalism.FrobeniusOrbits.ThickExists.map_lt`
-
-Let $B\in\mathbb N$. For every natural number $S$ and every function $v:\operatorname{Fin}S\to\mathbb N$, if
-
-$$
-v(m)<B\quad\text{for every }m\in\operatorname{Fin}S,
-$$
-
-then
-
-$$
-\operatorname{Behrend.map}(B,v)<B^S.
-$$
-
-Here $B$ and $v$ are explicit; $S$ is implicit. The proof is by induction on $S$. For $S=0$, the map of the empty vector is $0$, and $B^0=1$, so the claim is immediate. For the successor step, using the defining formula of `Behrend.map`, split off the first coordinate:
-
-$$
-\operatorname{Behrend.map}(B,v)
-= v(0)+B\cdot \operatorname{Behrend.map}\bigl(B,(m\mapsto v(m+1))\bigr).
-$$
-
-The induction hypothesis applies to the tail vector and gives
-
-$$
-\operatorname{Behrend.map}\bigl(B,(m\mapsto v(m+1))\bigr)<B^S.
-$$
-
-Since $v(0)<B$, one obtains
-
-$$
-v(0)+B\cdot \operatorname{Behrend.map}\bigl(B,(m\mapsto v(m+1))\bigr)
-< B+B\cdot B^S
-= B^{S+1}.
-$$
-
-This proves the successor case.
-
-## D3. `Formalism.FrobeniusOrbits.ThickExists.sphere_rel`
-
-Let $S\in\mathbb N$, let $v_1,v_2,v_3:\operatorname{Fin}S\to\mathbb Z$, and let $k\in\mathbb Z$. Suppose
-
-$$
-\sum_{m\in\operatorname{Fin}S} v_1(m)^2=k,\qquad
-\sum_{m\in\operatorname{Fin}S} v_2(m)^2=k,\qquad
-\sum_{m\in\operatorname{Fin}S} v_3(m)^2=k.
-$$
-
-Let $i,j\in\mathbb Z$. Suppose
-
-$$
-j\ne0,\qquad i\ne j,
-$$
-
-and suppose that for every $m\in\operatorname{Fin}S$,
-
-$$
-j\bigl(v_2(m)-v_1(m)\bigr)=i\bigl(v_3(m)-v_1(m)\bigr).
-$$
-
-Then
-
-$$
-v_2=v_1.
-$$
-
-Here $S$ is implicit; $v_1,v_2,v_3,k,i,j$ are explicit.
-
-The proof first forms
-
-$$
-A=\sum_m\left(2v_1(m)(v_2(m)-v_1(m))+(v_2(m)-v_1(m))^2\right).
-$$
-
-Pointwise the summand equals $v_2(m)^2-v_1(m)^2$, so using the two equalities for the sums of squares gives $A=0$. Similarly,
-
-$$
-B'=\sum_m\left(2v_1(m)(v_3(m)-v_1(m))+(v_3(m)-v_1(m))^2\right)=0.
-$$
-
-Using the pointwise relation between $v_1,v_2,v_3$, one proves for each $m$ the identity
-
-$$
-i(i-j)(v_3(m)-v_1(m))^2
-=
-j^2\bigl(2v_1(m)(v_2(m)-v_1(m))+(v_2(m)-v_1(m))^2\bigr)
--
-ij\bigl(2v_1(m)(v_3(m)-v_1(m))+(v_3(m)-v_1(m))^2\bigr).
-$$
-
-Summing this and using $A=B'=0$ yields
-
-$$
-\sum_m i(i-j)(v_3(m)-v_1(m))^2=0.
-$$
-
-If $i=0$, the original relation and $j\ne0$ immediately give $v_2=v_1$. If $i\ne0$, then $i(i-j)\ne0$, so the last sum forces every square $(v_3(m)-v_1(m))^2$ to vanish, because the terms are nonnegative. Hence $v_3=v_1$. Substituting this into the original relation and using $j\ne0$ again gives $v_2=v_1$.
-
-## D4. `Formalism.FrobeniusOrbits.ThickExists.cast_map`
-
-Let $B\in\mathbb N$, let $S\in\mathbb N$, and let $v:\operatorname{Fin}S\to\mathbb N$. Then, as an integer,
-
-$$
-\bigl(\operatorname{Behrend.map}(B,v)\bigr)
-=
-\sum_{m\in\operatorname{Fin}S} (v(m):\mathbb Z)\,(B:\mathbb Z)^m.
-$$
-
-Here $B$ and $v$ are explicit; $S$ is implicit. There are no hypotheses. The proof rewrites `Behrend.map` by its defining formula as a natural-number sum, then casts that sum to $\mathbb Z$, using that casting commutes with finite sums, multiplication, and natural powers.
-
-## D5. `Formalism.FrobeniusOrbits.ThickExists.noRel_image`
-
-Let $L,S,d,k\in\mathbb N$ and assume
-
-$$
-1\le L.
-$$
-
-Let
-
-$$
-T=\bigl(\operatorname{Behrend.sphere}(S,d,k)\bigr)
-   \text{ under the image of }
-   \operatorname{Behrend.map}(4Ld).
-$$
-
-Equivalently,
-
-$$
-T=\{\operatorname{Behrend.map}(4Ld,v): v\in \operatorname{Behrend.sphere}(S,d,k)\}.
-$$
-
-Then
-
-$$
-\operatorname{NoRel}(T,L)
-$$
-
-holds, where `NoRel` is the reference predicate. All parameters $L,S,d,k$ and the hypothesis $1\le L$ are explicit.
-
-The proof unfolds `NoRel`. Suppose, toward a contradiction, that $s_1,s_2,s_3\in T$ are pairwise distinct and that $i,j\in\mathbb Z$ satisfy
-
-$$
+A finite set \(T\subseteq\mathbb N\) is called \(L\)-relation-free if for every pairwise distinct \(t_1,t_2,t_3\in T\) and all integers \(i,j\) with
+\[
 0<|i|,\quad |i|\le L,\quad 0<|j|,\quad |j|\le L,\quad i\ne j,
-$$
-
-and
-
-$$
-j(s_2-s_1)=i(s_3-s_1)
-$$
-
-in $\mathbb Z$. Choose preimages $v_1,v_2,v_3\in\operatorname{Behrend.sphere}(S,d,k)$ with
-
-$$
-s_r=\operatorname{Behrend.map}(4Ld,v_r)\qquad(r=1,2,3).
-$$
-
-Membership in the sphere gives, for each coordinate $m$,
-
-$$
-0\le v_r(m)<d
-$$
-
-and also $\sum_m v_r(m)^2=k$.
-
-Let $B=4Ld$. By D4, in $\mathbb Z$,
-
-$$
-s_r=\sum_m (v_r(m):\mathbb Z)B^m.
-$$
-
-Substituting these expressions into $j(s_2-s_1)=i(s_3-s_1)$ and moving all terms to one side gives
-
-$$
-\sum_m c_m B^m=0,
-$$
-
-where
-
-$$
-c_m=j(v_2(m)-v_1(m))-i(v_3(m)-v_1(m)).
-$$
-
-Using $0\le v_r(m)<d$, $|i|\le L$, $|j|\le L$, and $1\le L$, one obtains
-
-$$
-|c_m|<4Ld=B
-$$
-
-for every $m$. If $S=0$, this condition is vacuous; otherwise membership in the sphere forces $d\ge1$, so the bound is meaningful. Applying D1 to the integer coefficients $c_m$ gives $c_m=0$ for every $m$. Hence, for every $m$,
-
-$$
-j(v_2(m)-v_1(m))=i(v_3(m)-v_1(m)).
-$$
-
-The three square-sum equalities also hold after casting to $\mathbb Z$. Since $0<|j|$ implies $j\ne0$, and $i\ne j$, D3 applies with the integer $k$ and yields
-
-$$
-v_2=v_1.
-$$
-
-Therefore $s_2=s_1$, contradicting the assumption that $s_1,s_2,s_3$ are pairwise distinct. Thus `NoRel(T,L)` holds.
-
-## D6. `Formalism.FrobeniusOrbits.ThickExists.card_image`
-
-Let $L,S,d,k\in\mathbb N$ and assume
-
-$$
-1\le L.
-$$
-
-Then
-
-$$
-\left|\{\operatorname{Behrend.map}(4Ld,v): v\in\operatorname{Behrend.sphere}(S,d,k)\}\right|
-=
-\left|\operatorname{Behrend.sphere}(S,d,k)\right|.
-$$
-
-All parameters $L,S,d,k$ and the hypothesis $1\le L$ are explicit.
-
-The proof shows that the map $v\mapsto\operatorname{Behrend.map}(4Ld,v)$ is injective on the sphere, and then uses the standard fact that a finite set and its image under an injective map have the same cardinality. Suppose $v,w$ are in the sphere and
-
-$$
-\operatorname{Behrend.map}(4Ld,v)=\operatorname{Behrend.map}(4Ld,w).
-$$
-
-Casting this equality to $\mathbb Z$ and applying D4 to both sides gives
-
-$$
-\sum_m \bigl((v(m):\mathbb Z)-(w(m):\mathbb Z)\bigr)(4Ld)^m=0.
-$$
-
-Membership in the sphere gives $0\le v(m),w(m)<d$. With $1\le L$, this yields
-
-$$
-|(v(m):\mathbb Z)-(w(m):\mathbb Z)|<4Ld
-$$
-
-for every coordinate $m$ (vacuously when $S=0$). Applying D1 to the integer coefficients $v(m)-w(m)$ gives $v(m)=w(m)$ for every $m$. Hence $v=w$, so the map is injective on the sphere. Therefore the image has the same cardinality as the sphere.
-
-## D7. `Formalism.FrobeniusOrbits.hostThickExists`
-
-This theorem has no parameters and asserts
-
-$$
-\texttt{Formalism.FrobeniusOrbits.HostThickExists}.
-$$
-
-Equivalently, using the reference definition, it asserts that there exists a positive real $C$ such that for all $n,L\in\mathbb N$ with $2\le L$, there exists a finite set $T\subseteq\mathbb N$ satisfying:
-
-$$
-4Ls<n\quad\text{for every }s\in T,
-$$
-
-$$
-\operatorname{NoRel}(T,L),
-$$
-
-and
-
-$$
+\]
+one has
+\[
+j(t_2-t_1)\ne i(t_3-t_1).
+\]
+Finally, a positive constant \(C\) has the host-thick property if for every \(n\in\mathbb N\) and every \(L\in\mathbb N\) with \(L\ge2\), there is a finite set \(T\subseteq\mathbb N\) such that \(4Lt<n\) for all \(t\in T\), the set \(T\) is \(L\)-relation-free, and
+\[
 \frac{n\,e^{-C\sqrt{\log n\,\log L}}}{L}\le |T|.
-$$
+\]
+The main theorem proves that such a \(C\) exists, and the proof gives \(C=32\).
 
-The proof constructs the theorem with the explicit constant $C=32$.
+<!-- lean: Formalism.FrobeniusOrbits.ThickExists.coeff_zero -->
+**Lemma 1 (Base-expansion uniqueness).** Let \(b\in\mathbb Z\), let \(S\in\mathbb N\), and let \(c_0,\dots,c_{S-1}\in\mathbb Z\). Suppose that \(|c_m|<b\) for every \(m\), and that
+\[
+\sum_{m=0}^{S-1} c_m b^m=0.
+\]
+Then \(c_m=0\) for every \(m\).
 
-The proof proceeds as follows. Set $C=32$ and fix $n,L\in\mathbb N$ with $2\le L$. Put
+**Proof.** If \(S=0\) or all coefficients are zero, there is nothing to prove. Otherwise, choose the least \(r\) with \(c_r\ne0\). The hypothesis \(|c_r|<b\) forces \(b>0\). Dividing the displayed identity by \(b^r\) gives
+\[
+c_r+b\sum_{q=r+1}^{S-1} c_q b^{q-r-1}=0.
+\]
+Thus \(c_r\) is divisible by \(b\). Since \(|c_r|<b\), this forces \(c_r=0\), a contradiction. Hence no coefficient can be nonzero.
 
-$$
-x=\log n,\qquad y=\log L,\qquad s=\sqrt{xy}.
-$$
+<!-- lean: Formalism.FrobeniusOrbits.ThickExists.map_lt -->
+**Lemma 2 (The base-expansion map preserves the cube).** Let \(B,S\in\mathbb N\), and let \(v\in\mathbb N^S\). If \(v_m<B\) for every \(m\), then
+\[
+\Phi_B(v)<B^S.
+\]
 
-Since $L\ge2$, one has $y>1/2$, in particular $y>0$, using the known lower bound for $\log2$.
+**Proof.** For \(B=0\), the hypothesis is impossible when \(S>0\), and for \(S=0\) the claim is \(0<1\). So assume \(B>0\). We argue by induction on \(S\). For \(S=0\), \(\Phi_B(v)=0<1=B^0\). For \(S+1\), split \(v=(v_0,v')\), where \(v'=(v_1,\dots,v_S)\). Then
+\[
+\Phi_B(v)=v_0+B\Phi_B(v').
+\]
+By induction, \(\Phi_B(v')<B^S\), hence \(\Phi_B(v')\le B^S-1\) because it is an integer. Also \(v_0\le B-1\). Therefore
+\[
+\Phi_B(v)\le (B-1)+B(B^S-1)=B^{S+1}-1<B^{S+1}.
+\]
+This proves the claim.
 
-First consider the case
+<!-- lean: Formalism.FrobeniusOrbits.ThickExists.sphere_rel -->
+**Lemma 3 (Sphere rigidity).** Let \(u,v,w\in\mathbb Z^S\) and let \(k\in\mathbb Z\). Suppose that
+\[
+\sum_{m=0}^{S-1}u_m^2=\sum_{m=0}^{S-1}v_m^2=\sum_{m=0}^{S-1}w_m^2=k.
+\]
+Let \(i,j\in\mathbb Z\) with \(j\ne0\) and \(i\ne j\). If
+\[
+j(v_m-u_m)=i(w_m-u_m)
+\]
+for every \(m\), then \(v=u\).
 
-$$
-\frac{n e^{-32s}}{L}\le1.
-$$
+**Proof.** For each \(m\), put
+\[
+A_m=2u_m(v_m-u_m)+(v_m-u_m)^2=v_m^2-u_m^2,
+\]
+and
+\[
+B_m=2u_m(w_m-u_m)+(w_m-u_m)^2=w_m^2-u_m^2.
+\]
+Summing over \(m\) and using the common squared norm \(k\) gives
+\[
+\sum_m A_m=0,\qquad \sum_m B_m=0.
+\]
+Using the relation \(j(v_m-u_m)=i(w_m-u_m)\), a direct calculation gives
+\[
+i(i-j)(w_m-u_m)^2=j^2A_m-ijB_m.
+\]
+Summing over \(m\) yields
+\[
+i(i-j)\sum_m (w_m-u_m)^2=0.
+\]
+If \(i=0\), then \(j(v_m-u_m)=0\) for all \(m\), and since \(j\ne0\), we get \(v=u\). If \(i\ne0\), then \(i-j\ne0\), so \(i(i-j)\ne0\). Hence \(\sum_m(w_m-u_m)^2=0\), and therefore \(w=u\). Substituting back into \(j(v_m-u_m)=i(w_m-u_m)\) and using \(j\ne0\) again gives \(v=u\).
 
-If $n=0$, take $T=\varnothing$. The thickness condition is vacuous, `NoRel(∅,L)` is vacuous, and the cardinality bound is $0\le0$. If $n>0$, take $T=\{0\}$. Then the only element satisfies $4L\cdot0=0<n$, and `NoRel({0},L)` holds because there are not three pairwise distinct elements in a singleton. Its cardinality is $1$, and the desired cardinality lower bound is exactly the case assumption.
+<!-- lean: Formalism.FrobeniusOrbits.ThickExists.cast_map -->
+**Lemma 4 (Integer cast of the base expansion).** For \(B,S\in\mathbb N\) and \(v\in\mathbb N^S\),
+\[
+(\Phi_B(v):\mathbb Z)=\sum_{m=0}^{S-1}(v_m:\mathbb Z)\,B^m.
+\]
 
-Now assume
+**Proof.** This is immediate from the definition of \(\Phi_B\) and the fact that the cast from \(\mathbb N\) to \(\mathbb Z\) commutes with finite sums, products, and powers.
 
-$$
-1<\frac{n e^{-32s}}{L}.
-$$
+<!-- lean: Formalism.FrobeniusOrbits.ThickExists.noRel_image -->
+**Lemma 5 (Images of spheres are relation-free).** Let \(L,S,d,k\in\mathbb N\) with \(L\ge1\). Then the image
+\[
+T=\Phi_{4Ld}\bigl(\Sigma(S,d,k)\bigr)
+\]
+is \(L\)-relation-free.
 
-Then $n>0$. Taking logarithms gives
+**Proof.** Suppose, toward a contradiction, that \(T\) is not \(L\)-relation-free. Then there are pairwise distinct \(t_1,t_2,t_3\in T\) and integers \(i,j\) with
+\[
+0<|i|,\quad |i|\le L,\quad 0<|j|,\quad |j|\le L,\quad i\ne j,
+\]
+such that
+\[
+j(t_2-t_1)=i(t_3-t_1).
+\]
+Choose \(u,v,w\in\Sigma(S,d,k)\) with
+\[
+t_1=\Phi_{4Ld}(u),\qquad t_2=\Phi_{4Ld}(v),\qquad t_3=\Phi_{4Ld}(w).
+\]
+The existence of three pairwise distinct image points forces \(S>0\): if \(S=0\), there is only one function from the empty index set to \(\mathbb N\), so \(\Sigma(S,d,k)\) has at most one element and \(T\) has at most one element. Hence \(S>0\). Since \(u\in\Sigma(S,d,k)\), choosing an index \(m_0\) gives \(0\le u_{m_0}<d\), so \(d\ge1\).
 
-$$
-0<x-32s-y.
-$$
+By Lemma 4, the relation becomes
+\[
+\sum_{m=0}^{S-1}\bigl(j(v_m-u_m)-i(w_m-u_m)\bigr)(4Ld)^m=0.
+\]
+Since \(u_m,v_m,w_m\in\{0,\dots,d-1\}\), we have \(|v_m-u_m|\le d-1\) and \(|w_m-u_m|\le d-1\). Using \(|i|,|j|\le L\), each coefficient satisfies
+\[
+|j(v_m-u_m)-i(w_m-u_m)|
+\le L(d-1)+L(d-1)=2L(d-1)<4Ld.
+\]
+Thus Lemma 1 applies with base \(4Ld\), and it gives
+\[
+j(v_m-u_m)=i(w_m-u_m)
+\]
+for every \(m\). Since \(u,v,w\) all lie on the same sphere \(\Sigma(S,d,k)\), Lemma 3 applies and yields \(v=u\). Therefore \(t_2=\Phi_{4Ld}(v)=\Phi_{4Ld}(u)=t_1\), contradicting the distinctness of \(t_1\) and \(t_2\). Hence \(T\) is \(L\)-relation-free.
 
-Since $s^2=xy$, this forces
+<!-- lean: Formalism.FrobeniusOrbits.ThickExists.card_image -->
+**Lemma 6 (Images of spheres have the same cardinality).** Let \(L,S,d,k\in\mathbb N\) with \(L\ge1\). Then
+\[
+\left|\Phi_{4Ld}\bigl(\Sigma(S,d,k)\bigr)\right|=|\Sigma(S,d,k)|.
+\]
 
-$$
-32y<s.
-$$
+**Proof.** It suffices to prove that \(\Phi_{4Ld}\) is injective on \(\Sigma(S,d,k)\). Let \(u,v\in\Sigma(S,d,k)\) with \(\Phi_{4Ld}(u)=\Phi_{4Ld}(v)\). If \(S=0\), then \(u=v\), since there is only one function from the empty index set to \(\mathbb N\). Otherwise \(S>0\). Since \(u\in\Sigma(S,d,k)\), choosing an index gives \(0\le u_m<d\), so \(d\ge1\). By Lemma 4,
+\[
+\sum_{m=0}^{S-1}(u_m-v_m)(4Ld)^m=0.
+\]
+Since \(u_m,v_m\in\{0,\dots,d-1\}\), we have \(|u_m-v_m|\le d-1<4Ld\). Lemma 1 therefore gives \(u_m-v_m=0\) for every \(m\), so \(u=v\). Thus the map is injective on the sphere, and the cardinalities agree.
 
-Together with $y>1/2$, this gives $16<s$.
+<!-- lean: Formalism.FrobeniusOrbits.hostThickExists -->
+**Theorem 7 (Host thick sets exist).** There exists a positive constant \(C>0\) with the host-thick property: for every \(n,L\in\mathbb N\) with \(L\ge2\), there is a finite set \(T\subseteq\mathbb N\) such that
+\[
+4Lt<n\quad\text{for all }t\in T,
+\]
+the set \(T\) is \(L\)-relation-free, and
+\[
+\frac{n\,e^{-C\sqrt{\log n\,\log L}}}{L}\le |T|.
+\]
+When \(n=0\), the displayed lower bound is \(0\), and the empty set works.
+
+**Proof.** We show that \(C=32>0\) works. Let \(n,L\in\mathbb N\) with \(L\ge2\). If \(n=0\), take \(T=\varnothing\). If \(n>0\) and
+\[
+\frac{n\,e^{-32\sqrt{\log n\,\log L}}}{L}\le1,
+\]
+take \(T=\{0\}\). Then \(4L\cdot0=0<n\), the set \(\{0\}\) is vacuously \(L\)-relation-free, and the cardinality bound holds.
+
+Now assume \(n>0\) and
+\[
+\frac{n\,e^{-32\sqrt{\log n\,\log L}}}{L}>1.
+\]
+Put
+\[
+x=\log n,\qquad y=\log L,\qquad r=\sqrt{xy}.
+\]
+Since \(L\ge2\), we have \(y=\log L\ge\log2>\frac12\). Taking logarithms in the last inequality gives
+\[
+x-32r-y>0.
+\]
+We claim that \(32y<r\). Indeed, if \(r\le32y\), then using \(x=r^2/y\) and \(y>0\),
+\[
+0<x-32r-y=\frac{r^2}{y}-32r-y,
+\]
+so \(r^2-32ry-y^2>0\). But \(r\le32y\) implies \(r^2-32ry\le0\), a contradiction. Hence \(32y<r\), and in particular \(r>16\).
 
 Let
-
-$$
-S=\left\lfloor\frac{s}{y}\right\rfloor\in\mathbb N.
-$$
-
-Then
-
-$$
-S\le \frac{s}{y}<S+1,
-$$
-
-so $Sy\le s<(S+1)y$. From $32y<s<(S+1)y$, one gets $31<S$, hence $S>0$. Define
-
-$$
+\[
+S=\left\lfloor\frac{r}{y}\right\rfloor.
+\]
+Then \(S\le r/y<S+1\). Since \(r>32y\), we have \(S\ge32\), so \(S>0\). Define
+\[
 a=\frac{x-y-3}{S}.
-$$
-
-Then
-
-$$
-aS=x-y-3.
-$$
-
-The proof establishes the estimates
-
-$$
-s\le2Sy,\qquad x\le2sS,\qquad a\le2s,\qquad 7+y\le a,
-$$
-
-and
-
-$$
-3+S(7+y)+S+2a\le32s.
-$$
-
-Next define
-
-$$
-d=\left\lfloor\frac{e^a}{4L}\right\rfloor\in\mathbb N.
-$$
-
-The estimates imply $d>0$, and the proof records
-
-$$
-4Ld\le e^a,\qquad d\le e^a,\qquad \frac{e^a}{8L}\le d,
-$$
-
-as well as
-
-$$
-(e^a)^S\le d^S(8L)^S.
-$$
-
-Also, since $aS=x-y-3$,
-
-$$
-n=e^{aS}Le^3=(e^a)^SLe^3.
-$$
-
-Furthermore,
-
-$$
-e^3(8L)^S S(e^a)^2\le e^{32s}.
-$$
-
-Now apply the existing large-sphere theorem `Behrend.exists_large_sphere` to $S$ and $d$. This gives a natural number $k$ such that
-
-$$
-\left|\operatorname{Behrend.sphere}(S,d,k)\right|
-\ge
-\frac{d^S}{S d^2}.
-$$
+\]
+From \(S\le r/y\), \(r<(S+1)y\), \(r>32y\), and \(y>\frac12\), one obtains the elementary inequalities
+\[
+7+y\le a,\qquad a\le2r,\qquad
+3+S(7+y)+S+2a\le32r.
+\]
+For the last inequality, use \(Sy\le r\), \(S\le r/y<2r\), and \(a\le2r\) to get \(S(7+y)+S=8S+Sy\le16r+r=17r\), so the left side is at most \(3+17r+4r=3+21r<22r<32r\).
 
 Define
+\[
+d=\left\lfloor\frac{e^a}{4L}\right\rfloor.
+\]
+Since \(a\ge7+y\), we have \(e^a\ge e^{7+y}=e^7L\ge8L\). Hence \(d\ge1\) and
+\[
+\frac{e^a}{8L}\le d\le\frac{e^a}{4L}\le e^a.
+\]
+In particular \(e^a\le8Ld\), so
+\[
+e^{aS}\le d^S(8L)^S.
+\]
+Also, since \(aS=x-y-3\),
+\[
+n=e^x=e^{aS}e^{y+3}=e^{aS}L e^3.
+\]
+We next record the bound
+\[
+e^3(8L)^S S e^{2a}\le e^{32r}.
+\]
+Indeed, \(8L\le e^{7+y}\), so \((8L)^S\le e^{S(7+y)}\); also \(S\le e^S\). Therefore
+\[
+e^3(8L)^S S e^{2a}
+\le e^3 e^{S(7+y)} e^S e^{2a}
+=e^{3+S(7+y)+S+2a}
+\le e^{32r},
+\]
+where the last inequality is the third elementary inequality above.
 
-$$
-T=\{\operatorname{Behrend.map}(4Ld,v):v\in\operatorname{Behrend.sphere}(S,d,k)\}.
-$$
+We now use Behrend's large-sphere lemma: for positive integers \(S\) and \(d\), there exists a natural number \(k\) such that
+\[
+|\Sigma(S,d,k)|\ge \frac{d^S}{S d^2}
+\]
+as a real inequality. Choose such a \(k\). Let
+\[
+T=\Phi_{4Ld}\bigl(\Sigma(S,d,k)\bigr).
+\]
+By Lemma 5, \(T\) is \(L\)-relation-free. By Lemma 6,
+\[
+|T|=|\Sigma(S,d,k)|.
+\]
+It remains to check the size condition and the lower bound.
 
-For the thickness condition, take $v$ in the sphere. Membership gives $v(m)<d$ for every coordinate. Since $L\ge1$, also $d\le4Ld$, so $v(m)<4Ld$. By D2 with base $4Ld$,
+For the size condition, take \(t\in T\). Then \(t=\Phi_{4Ld}(v)\) for some \(v\in\Sigma(S,d,k)\). Since \(v_m<d\le4Ld\), Lemma 2 gives
+\[
+t<(4Ld)^S.
+\]
+Because \(d\le e^a/(4L)\), we have \(4Ld\le e^a\), hence \((4Ld)^S\le e^{aS}\). Therefore
+\[
+4Lt<4L(4Ld)^S\le4L e^{aS}\le e^{aS}L e^3=n,
+\]
+where the last inequality uses \(e^3\ge4\). Thus \(4Lt<n\) for all \(t\in T\).
 
-$$
-\operatorname{Behrend.map}(4Ld,v)<(4Ld)^S.
-$$
-
-The estimates $4Ld\le e^a$ and $e^3\ge4$ give
-
-$$
-4L\,\operatorname{Behrend.map}(4Ld,v)
-<
-4L(4Ld)^S
-\le
-4L(e^a)^S
-\le
-(e^a)^SLe^3
-=
-n.
-$$
-
-Thus every $s\in T$ satisfies $4Ls<n$.
-
-For the relation condition, D5 applies with the same $L,S,d,k$ and with $1\le L$, which follows from $2\le L$. Hence `NoRel(T,L)` holds.
-
-For the cardinality condition, D6 gives
-
-$$
-|T|=\left|\operatorname{Behrend.sphere}(S,d,k)\right|.
-$$
-
-It remains to compare the desired lower bound with the large-sphere bound. Since $S>0$ and $d>0$, it suffices to prove
-
-$$
-\frac{n e^{-32s}}{L}
-\le
-\frac{d^S}{S d^2},
-$$
-
-or equivalently
-
-$$
-n e^{-32s}S d^2\le d^S L.
-$$
-
-The proof obtains this by the chain
-
-$$
+Finally, we prove the cardinality lower bound. Using \(n=e^{aS}L e^3\), \(e^{aS}\le d^S(8L)^S\), \(d\le e^a\), and the bound \(e^3(8L)^S S e^{2a}\le e^{32r}\), we compute
+\[
 \begin{aligned}
-n e^{-32s}S d^2
-&\le n e^{-32s}S(e^a)^2\\
-&=(e^a)^SLe^3e^{-32s}S(e^a)^2\\
-&\le d^S(8L)^SLe^3e^{-32s}S(e^a)^2\\
-&=d^SL\left(e^{-32s}e^3(8L)^SS(e^a)^2\right)\\
-&\le d^SL\,e^{-32s}e^{32s}\\
-&=d^SL.
+n e^{-32r} S d^2
+&=e^{aS}L e^3 e^{-32r} S d^2\\
+&\le d^S(8L)^S L e^3 e^{-32r} S e^{2a}\\
+&=d^S L\left(e^3(8L)^S S e^{2a}e^{-32r}\right)\\
+&\le d^S L.
 \end{aligned}
-$$
-
-Therefore
-
-$$
-\frac{n e^{-32s}}{L}\le |T|.
-$$
-
-Thus the constructed set $T$ satisfies all three required properties, completing the proof that `HostThickExists` holds with $C=32$.
+\]
+Dividing by the positive quantities \(L,S,d^2\) gives
+\[
+\frac{n e^{-32r}}{L}\le \frac{d^S}{S d^2}.
+\]
+Combining this with Behrend's large-sphere lemma and \(|T|=|\Sigma(S,d,k)|\), we obtain
+\[
+\frac{n e^{-32\sqrt{\log n\,\log L}}}{L}
+=\frac{n e^{-32r}}{L}
+\le \frac{d^S}{S d^2}
+\le |\Sigma(S,d,k)|
+=|T|.
+\]
+This completes the construction and proves the theorem with \(C=32\).

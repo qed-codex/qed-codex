@@ -1,165 +1,123 @@
 ---
 module: "src/Formalism/HermitianLattices/HermitianLatticesProofs/AutFinite.lean"
-declarations: ["Formalism.HermitianLatticesTheory.autFinite_short", "Formalism.HermitianLatticesTheory.autFinite"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "67efcd51a8ff8073c52142e8fb3c32f5e858ffb43460dfcb694d76001812a4ea", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 2, "undecided": 0, "verified": 2, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a noncomputable section inside the namespace `Formalism.HermitianLatticesTheory`; it opens `Module` and `Matrix`. All declarations below are noncomputable.
+The module proves two finiteness results for a trace-positive Hermitian form on a lattice. The first says that a lattice has only finitely many vectors whose trace-norm is bounded above by any fixed rational number. The second upgrades this to finiteness of the group of lattice-preserving isometries of the form. The central mechanism is theta-kernel decay for the first result, and restriction of an isometry to a finite generating set of the lattice for the second.
 
-For D1, the ambient variables are $K$ and $V$, both ordinary types in `Type` (Lean’s `Type 0`, not arbitrary universes), with implicit assumptions
+Let \(K\) be a number field equipped with an involution, and let \(\mathcal O_K\) be its ring of integers. Let \(V\) be a \(K\)-vector space equipped with a compatible \(\mathcal O_K\)-module structure, meaning that the \(\mathcal O_K\)-action is the restriction of the \(K\)-action. Let
+\[
+\operatorname{Tr}_{K/\mathbb Q}:K\to \mathbb Q
+\]
+be the field trace. A star-sesquilinear form is a map \(h:V\times V\to K\) that is \(K\)-linear in the second variable and conjugate-linear in the first variable with respect to the involution on \(K\). The form is trace-positive if
+\[
+\operatorname{Tr}_{K/\mathbb Q}\bigl(h(v,v)\bigr)>0
+\]
+for every nonzero \(v\in V\). An \(\mathcal O_K\)-lattice in \(V\) is an \(\mathcal O_K\)-submodule \(L\subseteq V\) that is finitely generated over \(\mathcal O_K\) and spans \(V\) over \(K\).
 
-$$
-[\text{Field }K],\ [\text{NumberField }K],\ [\text{StarRing }K],\ [\text{AddCommGroup }V],\ [\text{Module }K\,V],
-$$
-
-$$
-[\text{Module }(\mathcal O_K)\,V],\quad [\text{IsScalarTower }\mathcal O_K\,K\,V],
-$$
-
-where $\mathcal O_K$ denotes `NumberField.RingOfIntegers K`. D1 does not assume finite-dimensionality of $V$ over $K$.
-
-D2 is a closed theorem whose conclusion is the proposition `AutFinite`. That proposition quantifies over $K,V:\text{Type}$ with the same assumptions as above and additionally $[\text{FiniteDimensional }K\,V]$. The quantified types are again in `Type` (universe $0$).
-
----
-
-## D1. `Formalism.HermitianLatticesTheory.autFinite_short`
-
-Let $K,V$ be as in the Setting, with the ambient typeclass assumptions listed there. Let
-
-$$
-h : V \to_{\star K} V \to_K K
-$$
-
-be a star-linear map. Let
-
-$$
-h_{\mathrm{pos}} : \forall x:V,\ x\ne 0 \implies 0 < \operatorname{Tr}_{K/\mathbb Q}\bigl(h(x,x)\bigr),
-$$
-
-where $\operatorname{Tr}_{K/\mathbb Q}$ is `Algebra.trace ℚ K` and the inequality is in $\mathbb Q$. Let $L$ be a submodule of $V$ over $\mathcal O_K$, with the implicit assumption `Submodule.IsLattice K L`. Let $R:\mathbb Q$ be explicit. Then the set
-
-$$
-\{\,v\in V \mid v\in L \ \text{and}\ \operatorname{Tr}_{K/\mathbb Q}(h(v,v))\le R\,\}
-$$
-
+<!-- lean: Formalism.HermitianLatticesTheory.autFinite_short -->
+**Theorem 1 (Bounded trace points in a lattice).** Let \(K\) be a number field with an involution, let \(V\) be a \(K\)-vector space with a compatible \(\mathcal O_K\)-module structure, and let \(h\) be a star-sesquilinear form on \(V\). Assume \(h\) is trace-positive. Let \(L\) be an \(\mathcal O_K\)-lattice in \(V\). For every rational number \(\rho\), the set
+\[
+B(\rho)=\left\{v\in L:\operatorname{Tr}_{K/\mathbb Q}\bigl(h(v,v)\bigr)\le \rho\right\}
+\]
 is finite.
 
-In the proof, one applies `thetaSummable_main` to $h$, $h_{\mathrm{pos}}$, $L$, $\gamma=0$, and $\tau=\mathbb i$. Since $\Im(\mathbb i)=1>0$, this gives summability over $L$ of the family
-
-$$
-x \longmapsto \exp\bigl(\pi\,\mathbb i\,\mathbb i\,\operatorname{Tr}_{K/\mathbb Q}(h(x,x))\bigr).
-$$
-
-A summable family tends to zero along the cofinite filter, so the norms of these terms tend to $0$. For $x\in L$, one computes
-
-$$
-\left\|\exp\bigl(\pi\,\mathbb i\,\mathbb i\,\operatorname{Tr}_{K/\mathbb Q}(h(x,x))\bigr)\right\|
+**Proof.** Consider the complex-valued theta kernel
+\[
+q(v)=\exp\left(\pi i^{2}\operatorname{Tr}_{K/\mathbb Q}\bigl(h(v,v)\bigr)\right),
+\]
+where \(i^{2}=-1\). Since \(i^{2}=-1\), this is
+\[
+q(v)=\exp\left(-\pi \operatorname{Tr}_{K/\mathbb Q}\bigl(h(v,v)\bigr)\right),
+\]
+and therefore
+\[
+\lvert q(v)\rvert
 =
-\exp\left(-\pi\,\bigl(\operatorname{Tr}_{K/\mathbb Q}(h(x,x))\bigr)_{\mathbb R}\right),
-$$
+\exp\left(-\pi \operatorname{Tr}_{K/\mathbb Q}\bigl(h(v,v)\bigr)\right).
+\]
+The theta-summability result for trace-positive forms on lattices says that for every \(\varepsilon>0\), all but finitely many \(v\in L\) satisfy \(\lvert q(v)\rvert<\varepsilon\). The trace-positivity of \(h\) and the lattice property of \(L\) are used here.
 
-using $\pi\,\mathbb i\,\mathbb i=-\pi$ and the formula for the norm of a complex exponential. Since $\exp(-\pi R)>0$, eventually these norms are $<\exp(-\pi R)$; equivalently, the set of $x\in L$ for which the norm is $\ge \exp(-\pi R)$ is finite. If $v\in L$ and $\operatorname{Tr}(h(v,v))\le R$, then
+Now take \(\varepsilon=\exp(-\pi \rho)\). If \(v\in L\) and
+\[
+\operatorname{Tr}_{K/\mathbb Q}\bigl(h(v,v)\bigr)\le \rho,
+\]
+then, because \(\pi>0\),
+\[
+\lvert q(v)\rvert
+=
+\exp\left(-\pi \operatorname{Tr}_{K/\mathbb Q}\bigl(h(v,v)\bigr)\right)
+\ge
+\exp(-\pi \rho)
+=
+\varepsilon.
+\]
+Thus every element of \(B(\rho)\) lies in the finite exceptional set where \(\lvert q(v)\rvert\ge \varepsilon\). Hence \(B(\rho)\) is finite. \(\square\)
 
-$$
--\pi\,\operatorname{Tr}(h(v,v)) \ge -\pi R,
-$$
+We now state the automorphism finiteness property. Let \(\operatorname{Aut}_K(V)\) be the group of \(K\)-linear automorphisms of \(V\). For \(g\in \operatorname{Aut}_K(V)\), write \(g(L)=\{g(\ell):\ell\in L\}\). The form \(h\) is symmetric if \(h(x,y)=\overline{h(y,x)}\) for all \(x,y\in V\), where the bar denotes the involution on \(K\).
 
-so the corresponding norm is at least $\exp(-\pi R)$. Hence the desired set of $v$ is contained in the image under the inclusion $L\hookrightarrow V$ of the finite exceptional set, and is therefore finite.
+The automorphism finiteness property asserts that, when \(V\) is finite-dimensional over \(K\), the set
+\[
+\mathcal A
+=
+\left\{
+g\in \operatorname{Aut}_K(V):
+h(gx,gy)=h(x,y)\ \text{for all }x,y\in V,
+\quad g(L)=L
+\right\}
+\]
+is finite for every symmetric trace-positive star-sesquilinear form \(h\) and every \(\mathcal O_K\)-lattice \(L\subseteq V\).
 
----
-
-## D2. `Formalism.HermitianLatticesTheory.autFinite`
-
-The theorem `autFinite` proves the proposition `AutFinite`. Expanded, it states the following. For all types $K,V$ in `Type` with
-
-$$
-[\text{Field }K],\ [\text{NumberField }K],\ [\text{StarRing }K],\ [\text{AddCommGroup }V],\ [\text{Module }K\,V],
-$$
-
-$$
-[\text{FiniteDimensional }K\,V],\ [\text{Module }(\mathcal O_K)\,V],\quad [\text{IsScalarTower }\mathcal O_K\,K\,V],
-$$
-
-for every
-
-$$
-h : V \to_{\star K} V \to_K K,
-$$
-
-if $h$ satisfies `h.IsSymm` and
-
-$$
-h_{\mathrm{pos}} : \forall x:V,\ x\ne 0 \implies 0 < \operatorname{Tr}_{K/\mathbb Q}(h(x,x)),
-$$
-
-then for every $\mathcal O_K$-submodule $L\le V$ with `Submodule.IsLattice K L`, the set
-
-$$
-\{\,g : V \simeq_K V \mid g\in \operatorname{isom}(h)\ \text{and}\ \operatorname{gmap}(g,L)=L\,\}
-$$
-
-is finite. Here $g\in \operatorname{isom}(h)$ means
-
-$$
-\forall x\,y:V,\quad h(g x)(g y)=h(x,y),
-$$
-
-and $\operatorname{gmap}(g,L)$ is the image of $L$ under the underlying $K$-linear map of $g$, regarded as an $\mathcal O_K$-submodule via restriction of scalars.
-
-The proof proceeds as follows. First, using `Submodule.IsLattice.fg`, choose a finite set $S\subseteq V$ spanning $L$ over $\mathcal O_K$:
-
-$$
-L=\operatorname{span}_{\mathcal O_K}(S).
-$$
-
-Define
-
-$$
-R=\sum_{s\in S}\operatorname{Tr}_{K/\mathbb Q}(h(s,s))\in\mathbb Q.
-$$
-
-By `thetaSummable_nonneg`, applied with $h_{\mathrm{pos}}$, every term $\operatorname{Tr}(h(x,x))$ is nonnegative. Hence each single summand is at most the whole sum $R$:
-
-$$
-\forall s\in S,\quad \operatorname{Tr}_{K/\mathbb Q}(h(s,s))\le R.
-$$
-
-Applying D1, `autFinite_short`, to $h$, $h_{\mathrm{pos}}$, $L$, and $R$, gives that
-
-$$
-T=\{\,v\in V \mid v\in L\ \text{and}\ \operatorname{Tr}_{K/\mathbb Q}(h(v,v))\le R\,\}
-$$
-
+<!-- lean: Formalism.HermitianLatticesTheory.autFinite -->
+**Theorem 2 (Finiteness of lattice-preserving isometries).** Let \(K\) be a number field with an involution, let \(V\) be a finite-dimensional \(K\)-vector space with a compatible \(\mathcal O_K\)-module structure, let \(h\) be a symmetric trace-positive star-sesquilinear form on \(V\), and let \(L\) be an \(\mathcal O_K\)-lattice in \(V\). Then the set \(\mathcal A\) of \(K\)-linear automorphisms \(g\) of \(V\) satisfying
+\[
+h(gx,gy)=h(x,y)\quad\text{for all }x,y\in V,
+\qquad
+g(L)=L
+\]
 is finite.
 
-Next, one shows that the $K$-span of $S$ is all of $V$. Since $L$ is a $K$-lattice, `Submodule.IsLattice.span_eq_top` gives $\operatorname{span}_K(L)=V$. Since $S$ spans $L$ over $\mathcal O_K$, every element of $L$ lies in the $K$-span of $S$ by `Submodule.span_le_restrictScalars`. Therefore
+**Proof.** Because \(L\) is an \(\mathcal O_K\)-lattice, it is finitely generated over \(\mathcal O_K\). Choose a finite generating set \(S\subseteq L\) for \(L\) over \(\mathcal O_K\). Define
+\[
+R=\sum_{s\in S}\operatorname{Tr}_{K/\mathbb Q}\bigl(h(s,s)\bigr)\in \mathbb Q.
+\]
+By trace-positivity, each summand is nonnegative: it is positive for \(s\neq 0\), and it is \(0\) for \(s=0\) because \(h(0,0)=0\). Hence
+\[
+\operatorname{Tr}_{K/\mathbb Q}\bigl(h(s,s)\bigr)\le R
+\]
+for every \(s\in S\).
 
-$$
-\operatorname{span}_K(S)=V.
-$$
+Applying Theorem 1 to the lattice \(L\) and the rational threshold \(R\), the set
+\[
+B(R)=\left\{v\in L:\operatorname{Tr}_{K/\mathbb Q}\bigl(h(v,v)\bigr)\le R\right\}
+\]
+is finite.
 
-Now define the evaluation map
-
-$$
-\Phi : (V\simeq_K V)\to (S\to V),\qquad \Phi(g)(s)=g(s).
-$$
-
-For $g$ in the set under consideration, $g$ preserves $h$, and $\operatorname{gmap}(g,L)=L$. For each $s\in S$, since $s\in L$, the element $g(s)$ lies in $\operatorname{gmap}(g,L)=L$. Also
-
-$$
-\operatorname{Tr}_{K/\mathbb Q}(h(g(s),g(s)))
+Define the restriction map
+\[
+\Phi:\mathcal A\to B(R)^S,
+\qquad
+\Phi(g)(s)=g(s).
+\]
+It is well defined: if \(g\in\mathcal A\) and \(s\in S\subseteq L\), then \(g(L)=L\) gives \(g(s)\in L\), and form preservation gives
+\[
+\operatorname{Tr}_{K/\mathbb Q}\bigl(h(g(s),g(s))\bigr)
 =
-\operatorname{Tr}_{K/\mathbb Q}(h(s,s))\le R,
-$$
+\operatorname{Tr}_{K/\mathbb Q}\bigl(h(s,s)\bigr)
+\le R,
+\]
+so \(g(s)\in B(R)\). Since \(S\) and \(B(R)\) are finite, the product \(B(R)^S\) is finite, hence the image of \(\Phi\) is finite.
 
-because $g$ preserves $h$. Thus $\Phi(g)$ lies in the finite product $\prod_{s\in S}T$. Hence the image of the set of such $g$ under $\Phi$ is finite.
-
-Finally, $\Phi$ is injective on this set. If two such equivalences $g_1,g_2$ have the same values on every $s\in S$, then their underlying $K$-linear maps agree on $S$. Since $S$ spans $V$ over $K$, they agree on all of $V$, so $g_1=g_2$. Therefore the set of such $g$ is finite by `Set.Finite.of_finite_image`. The symmetry assumption `h.IsSymm` is present in the statement but is not used in the proof.
+It remains to show that \(\Phi\) is injective. Suppose \(g_1,g_2\in\mathcal A\) have the same values on \(S\). Since \(S\) generates \(L\) over \(\mathcal O_K\), every element of \(L\) is an \(\mathcal O_K\)-linear combination of elements of \(S\), hence also a \(K\)-linear combination. Thus \(L\subseteq \operatorname{span}_K S\). Since \(L\) is a lattice, it spans \(V\) over \(K\), so
+\[
+V=\operatorname{span}_K L\subseteq \operatorname{span}_K S.
+\]
+Therefore \(S\) spans \(V\) over \(K\). The two \(K\)-linear maps \(g_1\) and \(g_2\) agree on \(S\), so they agree on all of \(V\). Hence \(g_1=g_2\). Thus \(\Phi\) is injective, and \(\mathcal A\) is finite. \(\square\)

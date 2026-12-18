@@ -1,235 +1,158 @@
 ---
 module: "src/Formalism/LatticeLocalGlobal/LatticeLocalGlobalOfGlobal.lean"
-declarations: ["Formalism.LatticeLocalGlobalTheory.SUnitIsUnit", "Formalism.LatticeLocalGlobalTheory.LatticeLocalGlobalOfGlobal", "Formalism.LatticeLocalGlobalTheory.gramσ", "Formalism.LatticeLocalGlobalTheory.GramChangeσ", "Formalism.LatticeLocalGlobalTheory.DualGramσ", "Formalism.LatticeLocalGlobalTheory.IndexWellDefined", "Formalism.LatticeLocalGlobalTheory.DetIntegral", "Formalism.LatticeLocalGlobalTheory.HeightFromPeriod"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "15f39c7c43c72a06776c36572d9b65750978337cdd1f983509f84cf1bb9a5f53", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 11, "undecided": 3, "verified": 8, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The entire module is in a `noncomputable` section and in the namespace `Formalism.LatticeLocalGlobalTheory`. It opens `IsDedekindDomain`; hence `HeightOneSpectrum R` denotes the height-one spectrum of a Dedekind domain `R`, with `w.asIdeal` the associated height-one prime ideal and `w.valuation L` the valuation on `L` at `w`.
+This module is statement-only. Apart from the Gram-matrix construction `gramσ`, its declarations are named propositions, and no proofs are supplied. The module records a local-to-global statement for lattices, statements about integrality and descent for semilinear forms and their Gram matrices, statements about determinants under local valuation bounds, and a norm estimate from a bounded-below surjection. The central local-global statement says that local lattices which agree outside a finite set of height-one primes glue to a global finitely generated lattice with the prescribed localizations. The other declarations isolate algebraic and analytic statements that belong to this circle of ideas.
 
-All type parameters in the declarations are required to lie in `Type` (universe 0). The module contains only definitions; several of them are definitions of propositions. There are no theorem or instance declarations. When `Fintype n` and `DecidableEq n` are assumed, `n` is a finite index type with decidable equality, and `Fintype.card n` is its cardinality. `Matrix n n K` is the type of `n` by `n` matrices over `K`; `Module.Basis n R A` is a basis of `A` over `R` indexed by `n`; `Module.Dual R M` is the `R`-linear dual. The symbol `⊤` denotes the top submodule. The reference definition `locAt` is used but not restated.
+<!-- lean: Formalism.LatticeLocalGlobalTheory.OneMapIntegralBig -->
+**Definition 1 (`OneMapIntegralBig`).** The proposition `OneMapIntegralBig` asserts the following. Let \(R\) be a Dedekind domain with fraction field \(L\), let \(K\) be a field extension of \(L\) compatible with the \(R\)-algebra structure, and let \(V\) and \(E\) be \(K\)-vector spaces which are also \(R\)-modules compatibly with the action of \(R\) through \(K\). Let \(N\subseteq V\) and \(M\subseteq E\) be \(R\)-submodules, and let \(B:V\times E\to K\) be \(K\)-bilinear. Let \(\zeta\) assign to every height-one prime \(w\) of \(R\) an element \(\zeta(w)\in L\). Assume that the height-one spectrum of \(R\) is nonempty, that \(\nu_w(\zeta(w))=1\) for every \(w\), and that for every \(w\), every \(\phi\in N\), and every \(F\in M\), there exists \(p\in L\) such that \(\nu_w(p)\le 1\) and
+\[
+\operatorname{algebraMap}_L^K(\zeta(w)) \cdot B(\phi,F) = \operatorname{algebraMap}_L^K(p).
+\]
+Here \(\nu_w\) denotes the multiplicative \(w\)-adic valuation on \(L\) (taking values in \(\mathbb Z_{\mathrm{m}0}=\operatorname{WithZero}(\operatorname{Multiplicative}\mathbb Z)\), with \(\nu_w(0)=0\) and \(\nu_w(x)=\exp(-\operatorname{ord}_w(x))\) for \(x\neq 0\), so \(\nu_w(x)\le 1\) iff \(x\) is \(w\)-integral and \(\nu_w(x)=1\) iff \(\operatorname{ord}_w(x)=0\)). Then there exists an \(R\)-linear map
+\[
+\beta:N\longrightarrow \operatorname{Hom}_R(M,R)
+\]
+such that for every \(\phi\in N\) and \(F\in M\),
+\[
+\operatorname{algebraMap}_R^K(\beta(\phi)(F)) = B(\phi,F).
+\]
 
-## D1. `Formalism.LatticeLocalGlobalTheory.OneMapIntegralBig`
+<!-- lean: Formalism.LatticeLocalGlobalTheory.SUnitIsUnit -->
+**Definition 2 (`SUnitIsUnit`).** The proposition `SUnitIsUnit` asserts the following. Let \(R\) be a Dedekind domain with fraction field \(L\). Let \(s\in R\) and let \(z\in L\) be nonzero. Suppose there exist natural numbers \(m,n\) such that \(s^m z\) and \(s^n z^{-1}\) are integral over \(R\), where \(s\) is viewed in \(L\). Then for every height-one prime \(w\) of \(R\) with \(s\notin w\),
+\[
+\nu_w(z)=1.
+\]
+Here \(\nu_w\) denotes the multiplicative \(w\)-adic valuation on \(L\) (with \(\nu_w(0)=0\) and \(\nu_w(x)=\exp(-\operatorname{ord}_w(x))\) for \(x\neq 0\)).
 
-This defines the following proposition. For all types `R`, `L`, `K`, `V`, `EE`, with `R` a commutative ring and a Dedekind domain, `L` a field and an `R`-algebra that is a fraction ring of `R`, `K` a field with `L`-algebra and `R`-algebra structures compatible via the scalar tower `R → L → K`, `V` an additive commutative group with `K`-module and `R`-module structures compatible via the scalar tower `R → K → V`, and `EE` an additive commutative group with `K`-module and `R`-module structures compatible via the scalar tower `R → K → EE`, and for all `R`-submodules `N ⊆ V` and `RR ⊆ EE`, all `K`-bilinear maps `B : V × EE → K`, and all functions `ζ : HeightOneSpectrum R → L`, if `HeightOneSpectrum R` is nonempty, if `w.valuation L (ζ w) = 1` for every `w`, and if for every `w`, every `φ ∈ N`, and every `F ∈ RR` there exists `p ∈ L` such that `w.valuation L p ≤ 1` and
+<!-- lean: Formalism.LatticeLocalGlobalTheory.LatticeLocalGlobalOfGlobal -->
+**Definition 3 (`LatticeLocalGlobalOfGlobal`).** The proposition `LatticeLocalGlobalOfGlobal` asserts the following. Let \(R\) be a Dedekind domain with fraction field \(L\), and let \(E\) be an \(L\)-vector space which is also an \(R\)-module compatibly with the action of \(R\) through \(L\). For a height-one prime \(w\) of \(R\) and an \(R\)-submodule \(M\subseteq E\), the imported definition `locAt` is
+\[
+\operatorname{locAt}_w(M)=\{x\in E:\ \exists a\in R\setminus w,\ a x\in M\},
+\]
+where \(w\) is identified with its underlying nonzero prime ideal of \(R\). Let \(\Lambda_0\subseteq E\) be a finitely generated \(R\)-submodule whose \(L\)-span is all of \(E\). For every height-one prime \(w\), let \(\Lambda'_w\subseteq E\) be a finitely generated \(R\)-submodule whose \(L\)-span is all of \(E\). Let \(S\) be a finite set of height-one primes such that \(\Lambda'_w=\Lambda_0\) for every \(w\notin S\). Then there exists an \(R\)-submodule \(\Lambda\subseteq E\) such that
+\[
+\Lambda=\{x\in E:\ \forall w,\ x\in \operatorname{locAt}_w(\Lambda'_w)\},
+\]
+the submodule \(\Lambda\) is finitely generated, its \(L\)-span is all of \(E\), and for every height-one prime \(w\),
+\[
+\operatorname{locAt}_w(\Lambda)=\operatorname{locAt}_w(\Lambda'_w).
+\]
 
-$$
-\operatorname{algebraMap}_{L\to K}(\zeta w)\cdot B(\varphi,F)=\operatorname{algebraMap}_{L\to K}(p),
-$$
+<!-- lean: Formalism.LatticeLocalGlobalTheory.gramσ -->
+**Definition 4 (`gramσ`).** Let \(K\) be a commutative ring, let \(M\) be a \(K\)-module, and let \(\sigma:K\to K\) be a ring endomorphism. Let \(B:M\times M\to K\) be additive in each variable, \(\sigma\)-semilinear in the first variable, and \(K\)-linear in the second variable, so that
+\[
+B(a x,y)=\sigma(a)B(x,y),\qquad B(x,b y)=bB(x,y)
+\]
+for \(a,b\in K\) and \(x,y\in M\). For any indexed family \(v:n\to M\), the definition `gramσ` gives the \(n\times n\) matrix \(\operatorname{gram}_\sigma(B,v)\) over \(K\) whose \((i,j)\)-entry is
+\[
+B(v(i),v(j)).
+\]
 
-then there exists an `R`-linear map
-
-$$
-\beta : N \to \operatorname{Dual}_R(RR)
-$$
-
-such that for every `φ ∈ N` and `F ∈ RR`,
-
-$$
-\operatorname{algebraMap}_{R\to K}(\beta(\varphi)(F))=B(\varphi,F).
-$$
-
-The typeclass assumptions are implicit instance arguments; the data `N`, `RR`, `B`, `ζ`, and the listed hypotheses are bound explicitly inside the proposition.
-
-## D2. `Formalism.LatticeLocalGlobalTheory.SUnitIsUnit`
-
-This defines the following proposition. For all types `R`, `L`, with `R` a commutative ring and a Dedekind domain, `L` a field and an `R`-algebra that is a fraction ring of `R`, and for all `s ∈ R` and `z ∈ L` with `z ≠ 0`, if there exists `n ∈ ℕ` such that
-
-$$
-\operatorname{algebraMap}_{R\to L}(s)^n z
-$$
-
-is integral over `R`, and if there exists `n ∈ ℕ` such that
-
-$$
-\operatorname{algebraMap}_{R\to L}(s)^n z^{-1}
-$$
-
-is integral over `R`, then for every height-one prime `w : HeightOneSpectrum R`, if `s ∉ w.asIdeal`, then
-
-$$
-w.valuation L z = 1.
-$$
-
-## D3. `Formalism.LatticeLocalGlobalTheory.LatticeLocalGlobalOfGlobal`
-
-This defines the following proposition. For all types `R`, `L`, `EE`, with `R` a commutative ring and a Dedekind domain, `L` a field and an `R`-algebra that is a fraction ring of `R`, and `EE` an additive commutative group with `L`-module and `R`-module structures compatible via the scalar tower `R → L → EE`, and for all `R`-submodules `Λ₀ ⊆ EE`, all functions `Λ' : HeightOneSpectrum R → Submodule_R(EE)`, and all finite sets `S` of height-one primes, if `Λ₀` is finitely generated over `R`, if the `L`-span of the underlying set of `Λ₀` is all of `EE`, if `Λ' w` is finitely generated over `R` for every `w`, if the `L`-span of the underlying set of `Λ' w` is all of `EE` for every `w`, and if `Λ' w = Λ₀` for every `w ∉ S`, then there exists an `R`-submodule `RR ⊆ EE` such that
-
-$$
-(RR : \operatorname{Set} EE)=\{x\in EE\mid \forall w,\ x\in \operatorname{locAt} w(\Lambda' w)\},
-$$
-
-`RR` is finitely generated over `R`, the `L`-span of `RR` is all of `EE`, and for every `w`,
-
-$$
-\operatorname{locAt} w(RR)=\operatorname{locAt} w(\Lambda' w).
-$$
-
-## D4. `Formalism.LatticeLocalGlobalTheory.gramσ`
-
-This defines a function. Its implicit parameters are types `K`, `M`, `n`, with `K` a commutative ring, `M` an additive commutative group and a `K`-module. Its explicit parameters are a ring homomorphism `σ : K → K`, a map
-
-$$
-B : M \to (M \to K)
-$$
-
-which is additive and satisfies `B(a x, y) = σ(a) B(x,y)` for `a ∈ K` and `B(x, a y) = a B(x,y)`, and a family `v : n → M`. The result is the `n` by `n` matrix over `K` whose `(i,j)` entry is
-
-$$
-B(v_i,v_j).
-$$
-
-No finiteness or decidable-equality assumption on `n` is made.
-
-## D5. `Formalism.LatticeLocalGlobalTheory.GramChangeσ`
-
-This defines the following proposition. For all types `K`, `M`, `n`, with `K` a commutative ring, `M` an additive commutative group and a `K`-module, and with `n` finite and decidable equality, and for all ring homomorphisms `σ : K → K`, all maps `B : M → (M → K)` that are additive and satisfy `B(a x, y) = σ(a) B(x,y)` and `B(x, a y) = a B(x,y)`, all families `v : n → M`, and all matrices `g : Matrix n n K`, let
-
-$$
-v'_j=\sum_{i\in n} g_{i j}\, v_i.
-$$
-
+<!-- lean: Formalism.LatticeLocalGlobalTheory.GramChangeσ -->
+**Definition 5 (`GramChangeσ`).** The proposition `GramChangeσ` asserts the following. Let \(K\) be a commutative ring, let \(M\) be a \(K\)-module, let \(\sigma:K\to K\) be a ring endomorphism, and let \(B:M\times M\to K\) be \(\sigma\)-semilinear in the first variable and \(K\)-linear in the second. Let \(n\) be a finite index set, let \(v:n\to M\) be a family, and let \(g=(g_{ij})\) be an \(n\times n\) matrix over \(K\). Define
+\[
+v'_j=\sum_i g_{ij}\,v(i).
+\]
 Then
+\[
+\operatorname{gram}_\sigma(B,v')
+=
+\bigl(\sigma(g)\bigr)^{\mathsf T}\,
+\operatorname{gram}_\sigma(B,v)\,
+g,
+\]
+where \(\sigma(g)\) denotes entrywise application of \(\sigma\) to \(g\), and
+\[
+\det \operatorname{gram}_\sigma(B,v')
+=
+\sigma(\det g)\,
+\det g\,
+\det \operatorname{gram}_\sigma(B,v).
+\]
 
-$$
-\operatorname{gramσ}(σ,B,v')=(g.\mathrm{map}(σ))^{\mathsf T}\cdot \operatorname{gramσ}(σ,B,v)\cdot g
-$$
-
-and
-
-$$
-\det(\operatorname{gramσ}(σ,B,v'))=\sigma(\det g)\cdot \det g\cdot \det(\operatorname{gramσ}(σ,B,v)).
-$$
-
-Here `g.map σ` applies `σ` entrywise to `g`, and `·` denotes matrix multiplication.
-
-## D6. `Formalism.LatticeLocalGlobalTheory.DualGramσ`
-
-This defines the following proposition. For all types `K`, `M`, `n`, with `K` a field, `M` an additive commutative group and a `K`-module, and with `n` finite and decidable equality, and for all ring homomorphisms `σ : K → K` and all maps `B : M → (M → K)` that are additive and satisfy `B(a x, y) = σ(a) B(x,y)` and `B(x, a y) = a B(x,y)`, if
-
-$$
+<!-- lean: Formalism.LatticeLocalGlobalTheory.DualGramσ -->
+**Definition 6 (`DualGramσ`).** The proposition `DualGramσ` asserts the following. Let \(K\) be a field, let \(M\) be a \(K\)-vector space, let \(n\) be a finite index set, let \(\sigma:K\to K\) be a ring endomorphism, and let \(B:M\times M\to K\) be \(\sigma\)-semilinear in the first variable and \(K\)-linear in the second. Assume the symmetry condition
+\[
 \sigma(B(x,y))=B(y,x)
-$$
-
-for all `x,y ∈ M`, then for every `K`-basis `v : Module.Basis n K M` and every family `w : n → M`, if
-
-$$
-B(w_i,v_j)=\begin{cases}1,&i=j,\\0,&i\ne j,\end{cases}
-$$
-
-for all `i,j`, then
-
-$$
-\operatorname{gramσ}(σ,B,w)=(\operatorname{gramσ}(σ,B,v))^{-1}
-$$
-
+\]
+for all \(x,y\in M\). Let \(v=(v_i)\) be a \(K\)-basis of \(M\), and let \(w=(w_i)\) be a family in \(M\) such that
+\[
+B(w_i,v_j)=\delta_{ij}
+\]
+for all \(i,j\), where \(\delta_{ij}\) is \(1\) when \(i=j\) and \(0\) otherwise. Then
+\[
+\operatorname{gram}_\sigma(B,w)
+=
+\bigl(\operatorname{gram}_\sigma(B,v)\bigr)^{-1},
+\]
 and
+\[
+\det \operatorname{gram}_\sigma(B,w)\,
+\det \operatorname{gram}_\sigma(B,v)
+=
+1.
+\]
 
-$$
-\det(\operatorname{gramσ}(σ,B,w))\cdot \det(\operatorname{gramσ}(σ,B,v))=1.
-$$
+<!-- lean: Formalism.LatticeLocalGlobalTheory.FormIsForm -->
+**Definition 7 (`FormIsForm`).** The proposition `FormIsForm` asserts the following. Let \(k\subseteq K\) be an extension of fields, and let \(E\) be a finite-dimensional \(K\)-vector space which is also a \(k\)-module compatibly with the action of \(k\) through \(K\). Let \((\psi_i)_{i\in \iota}\) be a family of \(K\)-linear functionals on \(E\) that separates points: if \(\psi_i(v)=0\) for all \(i\), then \(v=0\). Let \(W\subseteq E\) be a \(k\)-subspace with
+\[
+\dim_k W=\dim_K E.
+\]
+Assume that for every \(v\in W\) and every \(i\in \iota\), the value \(\psi_i(v)\) lies in the image of \(k\) in \(K\). Let \(b=(b_j)_{j\in m}\) be a \(k\)-basis of \(W\). Then the images of the \(b_j\) in \(E\) are \(K\)-linearly independent and \(K\)-span \(E\); equivalently, they form a \(K\)-basis of \(E\).
 
-## D7. `Formalism.LatticeLocalGlobalTheory.FormIsForm`
+<!-- lean: Formalism.LatticeLocalGlobalTheory.IndexWellDefined -->
+**Definition 8 (`IndexWellDefined`).** The proposition `IndexWellDefined` asserts the following. Let \(R\) be a commutative ring, let \(A\) be an \(R\)-module, and let \(n\) be a finite index set. For any two \(R\)-bases \(b\) and \(b'\) of \(A\) indexed by \(n\), the determinant of the change-of-basis matrix relating \(b\) and \(b'\) is a unit of \(R\).
 
-This defines the following proposition. For all types `k`, `K`, `E`, `ι`, with `k` a field, `K` a field and a `k`-algebra, `E` an additive commutative group with `K`-module and `k`-module structures compatible via the scalar tower `k → K → E`, and with `E` finite-dimensional over `K`, and for every family `ψ : ι → Module.Dual K E`, if the functionals `ψ_i` separate points in the sense that
+<!-- lean: Formalism.LatticeLocalGlobalTheory.DescendIntegral -->
+**Definition 9 (`DescendIntegral`).** The proposition `DescendIntegral` asserts the following. Let \(R\) be a commutative ring, let \(L\) be a field and an \(R\)-algebra, and let \(X\) be an \(L\)-vector space which is also an \(R\)-module compatibly with the action of \(R\) through \(L\). Let \(M\subseteq X\) be an \(R\)-submodule, let \(U\subseteq X\) be an \(L\)-subspace, and let \(f:X\to L\) be \(L\)-linear. Assume that \(f\) vanishes on \(U\), and that \(f(m)\) lies in the image of \(R\) in \(L\) for every \(m\in M\). Then there exists an \(L\)-linear map
+\[
+g:X/U\longrightarrow L
+\]
+such that \(g(x+U)=f(x)\) for every \(x\in X\), and such that for every \(y\) in the image of \(M\) under the quotient map \(X\to X/U\), the value \(g(y)\) lies in the image of \(R\) in \(L\).
 
-$$
-(\forall i,\ \psi_i(v)=0)\implies v=0
-$$
+<!-- lean: Formalism.LatticeLocalGlobalTheory.DetIntegral -->
+**Definition 10 (`DetIntegral`).** The proposition `DetIntegral` asserts the following. Let \(R\) be a Dedekind domain with fraction field \(L\), let \(I\) be a finite index set, let \(w\) be a height-one prime of \(R\), let \(H\) be an \(I\times I\) matrix over \(L\), and let \(c\in L\). If
+\[
+\nu_w(c H_{ij})\le 1
+\]
+for all \(i,j\), then
+\[
+\nu_w\bigl(c^{\operatorname{card}(I)}\det H\bigr)\le 1.
+\]
+Here \(\nu_w\) denotes the multiplicative \(w\)-adic valuation on \(L\) (with \(\nu_w(0)=0\) and \(\nu_w(x)=\exp(-\operatorname{ord}_w(x))\) for \(x\neq 0\)).
 
-for every `v ∈ E`, then for every `k`-submodule `W ⊆ E`, if
-
-$$
-\dim_k W=\dim_K E,
-$$
-
-and if for every `v ∈ W` and every `i`,
-
-$$
-\psi_i(v)\in \operatorname{range}(\operatorname{algebraMap}_{k\to K}),
-$$
-
-then for every index type `m` and every `k`-basis `b : Module.Basis m k W`, the family of images of `b` in `E` is `K`-linearly independent and spans `E` over `K`:
-
-$$
-\operatorname{LinearIndependent}_K(j\mapsto b_j)
-\quad\text{and}\quad
-\operatorname{span}_K(\{b_j\mid j\in m\})=E.
-$$
-
-## D8. `Formalism.LatticeLocalGlobalTheory.IndexWellDefined`
-
-This defines the following proposition. For all types `R`, `A`, `n`, with `R` a commutative ring, `A` an additive commutative group and an `R`-module, and with `n` finite and decidable equality, and for every pair of `R`-bases `b,b' : Module.Basis n R A`, the determinant of the change-of-basis matrix `b.toMatrix b'` is a unit of `R`:
-
-$$
-\operatorname{IsUnit}(\det(b.toMatrix b')).
-$$
-
-## D9. `Formalism.LatticeLocalGlobalTheory.DescendIntegral`
-
-This defines the following proposition. For all types `R`, `L`, `X`, with `R` a commutative ring, `L` a field and an `R`-algebra, and `X` an additive commutative group with `L`-module and `R`-module structures compatible via the scalar tower `R → L → X`, and for every `R`-submodule `Mt ⊆ X`, every `L`-submodule `U ⊆ X`, and every `L`-linear map `f : X → L`, if `f` vanishes on `U`, and if `f(Mt)` is contained in the image of `R` in `L`, then there exists an `L`-linear map
-
-$$
-g : X/U \to L
-$$
-
-such that
-
-$$
-g(U.\mathrm{mkQ}(x))=f(x)
-$$
-
-for all `x ∈ X`, and such that for every `y` in the image of `Mt` under the quotient map `U.mkQ`, viewed as an `R`-submodule of `X/U`, one has
-
-$$
-g(y)\in \operatorname{range}(\operatorname{algebraMap}_{R\to L}).
-$$
-
-## D10. `Formalism.LatticeLocalGlobalTheory.DetIntegral`
-
-This defines the following proposition. For all types `R`, `L`, `n`, with `R` a commutative ring and a Dedekind domain, `L` a field and an `R`-algebra that is a fraction ring of `R`, and with `n` finite and decidable equality, and for every height-one prime `w : HeightOneSpectrum R`, every matrix `H : Matrix n n L`, and every `c ∈ L`, if
-
-$$
-w.valuation L(c\cdot H_{ij})\le 1
-$$
-
-for all `i,j`, then
-
-$$
-w.valuation L\left(c^{\operatorname{card}(n)}\cdot \det H\right)\le 1.
-$$
-
-## D11. `Formalism.LatticeLocalGlobalTheory.HeightFromPeriod`
-
-This defines the following proposition. For all types `V`, `EE`, `Q`, each an additive commutative group and a normed vector space over `ℂ`, and for every `ℂ`-bilinear map `B : V × EE → ℂ`, every function `P : V → Q → ℂ`, every `ℂ`-linear map `io : Q → EE`, and all real numbers `c,p`, if `io` is surjective, if `0 < c`, if
-
-$$
-c\,\|F\|^2\le \|io(F)\|^2
-$$
-
-for all `F ∈ Q`, if
-
-$$
-\|B(\varphi,io(F))\|=\|P(\varphi,F)\|
-$$
-
-for all `φ ∈ V` and `F ∈ Q`, and if
-
-$$
-\|P(\varphi,F)\|\le p\,\|\varphi\|\,\|F\|
-$$
-
-for all `φ ∈ V` and `F ∈ Q`, then for all `φ ∈ V` and `x ∈ EE`,
-
-$$
-\|B(\varphi,x)\|^2\le \frac{p^2}{c}\,\|\varphi\|^2\,\|x\|^2.
-$$
-
-Here all norms are the relevant complex or real norms, and `B` is `ℂ`-linear in each argument.
+<!-- lean: Formalism.LatticeLocalGlobalTheory.HeightFromPeriod -->
+**Definition 11 (`HeightFromPeriod`).** The proposition `HeightFromPeriod` asserts the following. Let \(V,E,Q\) be complex normed vector spaces. Let \(B:V\times E\to \mathbb C\) be complex-bilinear, let \(P:V\times Q\to\mathbb C\), and let \(\iota:Q\to E\) be complex-linear. Let \(c,p\in\mathbb R\). Assume that \(\iota\) is surjective, that \(c>0\), that
+\[
+c\lVert F\rVert^2\le \lVert \iota(F)\rVert^2
+\]
+for every \(F\in Q\), that
+\[
+\lVert B(\phi,\iota(F))\rVert
+=
+\lVert P(\phi,F)\rVert
+\]
+for every \(\phi\in V\) and \(F\in Q\), and that
+\[
+\lVert P(\phi,F)\rVert
+\le
+p\lVert\phi\rVert\,\lVert F\rVert
+\]
+for every \(\phi\in V\) and \(F\in Q\). Then for every \(\phi\in V\) and \(x\in E\),
+\[
+\lVert B(\phi,x)\rVert^2
+\le
+\frac{p^2}{c}
+\lVert\phi\rVert^2
+\lVert x\rVert^2.
+\]

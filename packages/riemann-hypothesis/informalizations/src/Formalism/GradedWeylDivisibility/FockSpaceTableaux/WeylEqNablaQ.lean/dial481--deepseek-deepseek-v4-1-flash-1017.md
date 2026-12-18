@@ -1,63 +1,40 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/FockSpaceTableaux/WeylEqNablaQ.lean"
-declarations: ["Formalism.GradedWeylDivisibility.weylEqNablaQ_of"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "37d802b627fdccdb574a3c76128bc325aca694618dbe9ee7c18046e222a9f17d", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module lies in the namespace `Formalism.GradedWeylDivisibility`. It opens the `MvPolynomial` namespace and is placed inside a `noncomputable` section. There are no ambient variables, typeclass assumptions, universe-polymorphic parameters, or special notations declared once for the module. The only coefficient field appearing in the theorem is $\mathbb{Q}$, and all numerical parameters are natural numbers. The module contains no definitions, structures, classes, or instances; its only declaration is the theorem below.
+**Overview.** The main result is the implication from a closedness criterion for row-division-closed submodules of the dual Weyl module to equality between the Weyl and dual Weyl submodules for all antitone data. The central idea is to apply the closedness criterion to the Weyl submodule itself: the Weyl submodule is contained in the dual Weyl submodule, is stable under row divided-power operators, and contains the highest-weight polynomial (corresponding to the empty word of row divided-power operators). The criterion then forces the Weyl submodule to equal the dual Weyl submodule. The result is conditional; it proves that the closedness criterion implies the Weyl equality conclusion.
 
-## D1. `Formalism.GradedWeylDivisibility.weylEqNablaQ_of`
+Let $r,n\in\mathbb N$. Let $P_{r,n}$ be the polynomial ring over $\mathbb Q$ in variables $X_{i,j}$ indexed by pairs $(i,j)$ with $0\le i<r$ and $0\le j<n$. Fix a weight $\nu:\{0,\dots,n-1\}\to\mathbb N$. For $0\le l<j<n$, let $\Phi_{l,j}:P_{r,n}\to P_{r,n}[t]$ be the $\mathbb Q$-algebra homomorphism sending $X_{i,j}\mapsto X_{i,j}+t X_{i,l}$ and $X_{i,c}\mapsto X_{i,c}$ for $c\ne j$, and let $\rho:P_{r,n}\to P_{r,n}[t]$ be the canonical inclusion. The dual Weyl submodule $D_{r,n,\nu}\subseteq P_{r,n}$ consists of all polynomials that are column-weighted homogeneous of weight $\nu$ (every monomial has sum of exponents in column $j$ equal to $\nu(j)$) and satisfy $\Phi_{l,j}(f)=\rho(f)$ for all $0\le l<j<n$. For $a,b\in\{0,\dots,r-1\}$ and $k\in\mathbb N$, let $\Psi_{a,b}:P_{r,n}\to P_{r,n}[T]$ be the $\mathbb Q$-algebra homomorphism sending $X_{i,j}\mapsto X_{i,j}+T X_{a,j}$ if $i=b$ and $X_{i,j}\mapsto X_{i,j}$ if $i\ne b$; the row divided-power operator $R_{a,b,k}:P_{r,n}\to P_{r,n}$ sends $f$ to the coefficient of $T^k$ in $\Psi_{a,b}(f)$. A $\mathbb Q$-submodule $M\subseteq P_{r,n}$ is called row-division closed if $R_{a,b,k}(f)\in M$ for all $a,b\in\{0,\dots,r-1\}$, $k\in\mathbb N$, and $f\in M$. When $n\le r$, let $L_{s+1}=\det(X_{p,q})_{0\le p,q\le s}$ be the leading principal $(s+1)\times(s+1)$ minor for $0\le s<n$, and set $\nu^+(s)=\nu(s+1)$ for $s+1<n$ and $\nu^+(n-1)=0$; the highest-weight polynomial is
+$$u_{r,n,\nu}=\prod_{s=0}^{n-1} L_{s+1}^{\nu(s)-\nu^+(s)}\in P_{r,n}.$$
+The Weyl submodule $W_{r,n,\nu}\subseteq P_{r,n}$ is the $\mathbb Q$-linear span of all polynomials $A_w(u_{r,n,\nu})$ as $w$ ranges over finite words of triples $(a,b,k)\in\{0,\dots,r-1\}^2\times\mathbb N$, where $A_{[]}(f)=f$ for the empty word $[]$ and $A_{(a,b,k)::w}(f)=R_{a,b,k}(A_w(f))$. Thus $W_{r,n,\nu}$ depends on the inequality $n\le r$, while $D_{r,n,\nu}$ does not.
 
-**Statement.** For every proof $h$ of the proposition `ClosedEqNabla`, the theorem produces a proof of the proposition `WeylEqNablaQ`. Thus its full statement is
+The closedness criterion says: for every $r,n$, every inequality $n\le r$, every antitone $\nu:\{0,\dots,n-1\}\to\mathbb N$, and every $\mathbb Q$-submodule $M\subseteq P_{r,n}$, if $M\subseteq D_{r,n,\nu}$, $M$ is row-division closed, and $u_{r,n,\nu}\in M$, then $M=D_{r,n,\nu}$.
 
-$$
-\texttt{ClosedEqNabla} \to \texttt{WeylEqNablaQ}.
-$$
+The Weyl equality conclusion says: for every $r,n$, every inequality $n\le r$, and every antitone $\nu:\{0,\dots,n-1\}\to\mathbb N$, one has $W_{r,n,\nu}=D_{r,n,\nu}$.
 
-The theorem has exactly one explicit argument, namely $h : \texttt{ClosedEqNabla}$. There are no additional explicit arguments and no typeclass arguments. The rational coefficient field is fixed inside the two named propositions; the theorem itself does not quantify over a ring.
+<!-- lean: Formalism.GradedWeylDivisibility.weylEqNablaQ_of -->
+**Theorem 1.** Assume the closedness criterion. Then for every $r,n\in\mathbb N$, every inequality $n\le r$, and every antitone $\nu:\{0,\dots,n-1\}\to\mathbb N$, the Weyl submodule equals the dual Weyl submodule:
+$$W_{r,n,\nu}=D_{r,n,\nu}.$$
 
-**Proof.** To prove `WeylEqNablaQ`, the proof introduces the data quantified by that proposition: natural numbers $r,n$, an assumption $hn : n \le r$, a function $\nu : \mathrm{Fin}\,n \to \mathbb{N}$, and an assumption that $\nu$ is antitone. The goal is then the equality
+**Proof.** Assume the closedness criterion. Fix $r,n$, an inequality $n\le r$, and an antitone map $\nu$. We must show $W_{r,n,\nu}=D_{r,n,\nu}$.
 
-$$
-\texttt{weyl}\ \mathbb{Q}\ r\ n\ hn\ \nu
-=
-\texttt{dualWeyl}\ \mathbb{Q}\ r\ n\ \nu .
-$$
+First, the imported comparison lemma gives
+$$W_{r,n,\nu}\subseteq D_{r,n,\nu}.$$
+This is where the antitone hypothesis on $\nu$ is used.
 
-Let
+Second, the imported stability lemma gives that $W_{r,n,\nu}$ is row-division closed. This verifies the row-division closure hypothesis of the closedness criterion for the submodule $W_{r,n,\nu}$.
 
-$$
-M := \texttt{weyl}\ \mathbb{Q}\ r\ n\ hn\ \nu .
-$$
+Third, the highest-weight polynomial $u_{r,n,\nu}$ belongs to $W_{r,n,\nu}$ because it is the generator $A_{[]}(u_{r,n,\nu})$ indexed by the empty word $[]$ of row divided-power operators.
 
-The proof applies the hypothesis $h$, i.e. `ClosedEqNabla`, to $r,n,hn,\nu$, the antitonicity hypothesis, and the submodule $M$. It supplies the three required hypotheses for `ClosedEqNabla` in order:
-
-1. $M \le \texttt{dualWeyl}\ \mathbb{Q}\ r\ n\ \nu$. This is obtained from `weylLeDual`, specialized to $\mathbb{Q}, r, n, hn, \nu$, and the antitonicity hypothesis.
-
-2. $M$ is closed under the row-division operation `RowDivClosed`. For arbitrary row parameters $a,b : \mathrm{Fin}\,r$, a natural number $k$, a polynomial $f$, and a proof $f \in M$, the theorem `weylRowDivStable` gives that the corresponding row-divided polynomial again lies in $M$. This establishes `RowDivClosed M`.
-
-3. The highest-weight vector $\texttt{hw}\ \mathbb{Q}\ hn\ \nu$ belongs to $M$. The submodule $M$ is defined as the span of the range of all words applied to this highest-weight vector via `applyWord`. The empty word is one of those words, and applying the empty word gives the original vector. Hence the highest-weight vector is one of the spanning generators, and `Submodule.subset_span` yields membership in $M$.
-
-Applying `ClosedEqNabla` with these three facts gives
-
-$$
-M = \texttt{dualWeyl}\ \mathbb{Q}\ r\ n\ \nu,
-$$
-
-that is,
-
-$$
-\texttt{weyl}\ \mathbb{Q}\ r\ n\ hn\ \nu
-=
-\texttt{dualWeyl}\ \mathbb{Q}\ r\ n\ \nu .
-$$
-
-Since $r,n,hn,\nu$, and the antitonicity hypothesis were arbitrary, this proves `WeylEqNablaQ`.
+Thus the closedness criterion applies with $M=W_{r,n,\nu}$: the submodule $W_{r,n,\nu}$ is contained in $D_{r,n,\nu}$, is row-division closed, and contains $u_{r,n,\nu}$. The criterion therefore yields
+$$W_{r,n,\nu}=D_{r,n,\nu}.$$
+Since $r,n$ and the antitone map $\nu$ were arbitrary, the Weyl equality conclusion holds. The inequality $n\le r$ was used both to form the Weyl submodule and to instantiate the closedness criterion, and the antitone hypothesis was used both in the comparison lemma and in the criterion.

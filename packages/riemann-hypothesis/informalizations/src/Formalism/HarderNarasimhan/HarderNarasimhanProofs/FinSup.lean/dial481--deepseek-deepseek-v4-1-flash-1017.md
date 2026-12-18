@@ -1,78 +1,25 @@
 ---
 module: "src/Formalism/HarderNarasimhan/HarderNarasimhanProofs/FinSup.lean"
-declarations: ["Formalism.HN.finite_supremum_slopes"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "19787e6b4e01a9d34c37ab05359404f672b4b16b6cf806e55744ababfc801d20", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is placed in the namespace `Formalism.HN` and in a `noncomputable section`. It opens `Module` and `Submodule`. There are no ambient variables declared once for all; the single theorem is a closed proof of the proposition `Formalism.HN.FinSup`. Consequently, all of its parameters are quantified inside that proposition. The types `R`, `V`, and `E` are universe-polymorphic (`Type*`); `E` carries the structure of a finite-dimensional real inner product space, and `V` is an `R`-module. The proof uses the reference definitions `Formalism.HN.FinSup`, `Formalism.HN.IsLat`, and `Formalism.HN.zl`, together with a private auxiliary membership lemma for `zl`.
+The module proves a finite-supremum compactness theorem for submodules lying below a given submodule, under an injectivity-and-discreteness condition on the image of an additive map into a finite-dimensional real inner-product space. The central idea is to transfer the interval of such submodules into the submodule lattice of a discrete subgroup of a finite-dimensional real vector space; that lattice satisfies the ascending chain condition, so every family has a finite subfamily with the same supremum.
 
-## D1. `Formalism.HN.finite_supremum_slopes`
+<!-- lean: Formalism.HN.finite_supremum_slopes -->
+**Theorem (Finite supremum).** Let $R$ be a ring, $V$ a left $R$-module, and $E$ a finite-dimensional real inner-product space. Let $\rho:V\to E$ be an additive homomorphism. Let $L$ be a submodule of $V$ such that $\rho$ is injective on $L$ and the image $Z(L)=\rho(L)$, with its subspace topology from $E$, is discrete. Let $S$ be a set of submodules of $V$, each contained in $L$. Then there exists a finite set $T$ of submodules of $V$ such that $T\subseteq S$ and $\sup S=\sup T$, where the suprema are taken in the complete lattice of $R$-submodules of $V$.
 
-The theorem asserts exactly the proposition `Formalism.HN.FinSup`. Unfolding that reference definition, the statement is as follows.
+Proof. For any submodule $N$ of $V$, write $Z(N)=\rho(N)=\{\rho(y):y\in N\}$. This is an additive subgroup of $E$, hence a $\mathbb Z$-submodule. If $N\le L$, then $Z(N)\le Z(L)$.
 
-For every triple of types `R`, `V`, `E` in arbitrary universes, with
-- `Ring R`,
-- `AddCommGroup V`,
-- `Module R V`,
-- `NormedAddCommGroup E`,
-- `InnerProductSpace ℝ E`,
-- `FiniteDimensional ℝ E`,
+Let $I_L$ be the interval of submodules $N$ with $N\le L$. Define $g:I_L\to\{\text{$\mathbb Z$-submodules of }Z(L)\}$ by $g(N)=Z(N)$ viewed inside $Z(L)$. We claim $g$ is strictly increasing. If $A<B$ in $I_L$, then $A\le B$, so $g(A)\le g(B)$. If $g(A)=g(B)$, choose $y\in B$. Since $B\le L$, the element $\rho(y)$ lies in $Z(L)$, and it belongs to $g(B)=g(A)$; hence there is $a\in A$ with $\rho(a)=\rho(y)$. Now $a,y\in L$ because $A,B\le L$, and $\rho$ is injective on $L$; therefore $a=y$. Thus $y\in A$, so $B\le A$, contradicting $A<B$. Hence $g(A)<g(B)$.
 
-and for every additive homomorphism `ρ : V →+ E`, every submodule `L : Submodule R V`, and every set `S : Set (Submodule R V)`, if
-1. `IsLat ρ L` holds, where `IsLat ρ L` means that `ρ` is injective on `L` and that the ℤ-submodule `zl ρ L` has discrete topology, and
-2. every `N ∈ S` satisfies `N ≤ L`,
+Because $Z(L)$ is a discrete subgroup of the finite-dimensional real vector space $E$, it is a finitely generated free abelian group. Consequently its $\mathbb Z$-submodule lattice satisfies the ascending chain condition. The strictly increasing map $g$ then implies that $I_L$ also satisfies the ascending chain condition: an infinite strictly increasing chain in $I_L$ would map to one in the submodules of $Z(L)$.
 
-then there exists a finite set `t` of submodules of `V` such that
-- the underlying set of `t` is contained in `S`, and
-- the supremum of `S` in the complete lattice of `R`-submodules of `V` equals the finite supremum of the identity over `t`:
-  
-
-$$
-\operatorname{sSup} S = t.\operatorname{sup} \operatorname{id}.
-$$
-
-Here `t.sup id` denotes the supremum in the submodule lattice of the finitely many submodules belonging to `t`; if `t` is empty, this is the bottom submodule. Thus the theorem says that, under the isotropy hypothesis on `L`, any set of submodules lying below `L` has the same supremum as some finite subset of itself.
-
-In the proof, the theorem first introduces `R`, `V`, `E`, the listed typeclass assumptions, `ρ`, `L`, `S`, the hypothesis `hL : IsLat ρ L`, and the hypothesis `hS : ∀ N ∈ S, N ≤ L`. From `hL` it records the discreteness of `zl ρ L`. It then uses the private auxiliary fact that, for any submodule `N` and any `x : E`,
-
-$$
-x \in zl\,\rho\,N \quad\Longleftrightarrow\quad \exists y \in N,\ \rho(y)=x.
-$$
-
-First, it proves monotonicity of `zl`: if `A ≤ B`, then `zl ρ A ≤ zl ρ B`. Indeed, an element of `zl ρ A` is `ρ(y)` for some `y ∈ A`; since `A ≤ B`, the same element lies in `zl ρ B`.
-
-Second, it proves a converse implication on submodules of `L`: if `B ≤ L`, `zl ρ B ≤ zl ρ A`, and `A ≤ L`, then `B ≤ A`. For `y ∈ B`, one has `ρ(y) ∈ zl ρ B`, hence `ρ(y) ∈ zl ρ A`, so `ρ(y)=ρ(z)` for some `z ∈ A`. Since both `y` and `z` lie in `L`, and `ρ` is injective on `L`, it follows that `y=z ∈ A`.
-
-Next, consider the subtype `Set.Iic L` of submodules `N` with `N ≤ L`. The proof defines a map
-
-$$
-g : \operatorname{Set.Iic} L \to \operatorname{Submodule}_{\mathbb Z}(zl\,\rho\,L)
-$$
-
-by sending `N` to the ℤ-submodule of `zl ρ L` consisting of those elements whose underlying element of `E` lies in `zl ρ N`. Equivalently, it is the comap of `zl ρ N` along the inclusion `zl ρ L ↪ E`. The proof shows that `g` is strictly monotone. If `A < B` in `Set.Iic L`, then `A ≤ B`, so `g(A) ≤ g(B)` by monotonicity of `zl`. If equality `g(A)=g(B)` held, then every element of `zl ρ B` would lie in `zl ρ A`; the converse implication above would then give `B ≤ A`, contradicting `A < B`. Hence `g(A) < g(B)`.
-
-Because `zl ρ L` is discrete and `E` is finite-dimensional over `ℝ`, the lattice of ℤ-submodules of `zl ρ L` satisfies the ascending chain condition. Since `g` is strictly monotone, this property transfers to `Set.Iic L`, so `Set.Iic L` is well-founded for strict inclusion. The proof then applies `CompleteLattice.WellFoundedGT.isSupFiniteCompact` to the complete lattice `Set.Iic L` and to the subset
-
-$$
-S' = \{ N \in \operatorname{Set.Iic} L \mid N \in S \}.
-$$
-
-This gives a finite set `t'` of elements of `Set.Iic L`, contained in `S'`, whose supremum in `Set.Iic L` equals the supremum of `S'` in `Set.Iic L`.
-
-Let `t` be the image of `t'` under the forgetful map from `Set.Iic L` to `Submodule R V`. Then `t` is a finite set of submodules of `V`, and because `t' ⊆ S'`, every member of `t` lies in `S`, so `t ⊆ S`. Let `U` be the supremum in `Submodule R V` of the finite set `t`. Since every element of `t` is `≤ L`, one has `U ≤ L`, so `U` may be regarded as an element of `Set.Iic L`. The proof shows that the supremum of `t'` in `Set.Iic L` is below this element `U`: each member of `t'` is one of the submodules occurring in `t`, hence is `≤ U` in the subtype.
-
-Finally, the proof establishes
-
-$$
-\operatorname{sSup} S = U = \sup_{N \in t} N.
-$$
-
-For the inequality `sSup S ≤ U`, take any `N ∈ S`. Then `N ≤ L`, so `N` gives an element of `Set.Iic L`. It is below the supremum of `S'`, which by the finite-compactness result is the supremum of `t'`, and that supremum is below `U`; hence `N ≤ U`. Since this holds for every `N ∈ S`, `sSup S ≤ U`. For the reverse inequality `U ≤ sSup S`, take any `N ∈ t`. Then `N` comes from some member of `t'`, hence `N ∈ S`, so `N ≤ sSup S` by the defining property of the supremum. Therefore `U ≤ sSup S`. By antisymmetry, `sSup S = U`. This produces the required finite subset `t` and completes the proof of `Formalism.HN.FinSup`.
+The interval $I_L$ is a complete lattice, with suprema computed as in the ambient submodule lattice. In a complete lattice satisfying the ascending chain condition, every subset has a finite subset with the same supremum: choose a maximal finite supremum, and if it were smaller than the supremum of the subset, adjoining one more element would give a strictly larger finite supremum. Apply this to the subset $S_L=\{N\in I_L:N\in S\}$; it is a subset because every member of $S$ is contained in $L$. We obtain a finite $F\subseteq S_L$ with $\sup_{I_L} S_L=\sup_{I_L} F$. Let $T$ be the finite set of underlying submodules of $V$ belonging to $F$; then $T\subseteq S$. Let $U=\sup T$ in the full submodule lattice. Since every member of $T$ lies in $I_L$, we have $U\le L$, and $U$ is the underlying submodule of $\sup_{I_L} F$. Likewise, since every member of $S$ is at most $L$, the supremum $\sup S$ is at most $L$ and is the underlying submodule of $\sup_{I_L} S_L$. Therefore $\sup S=U=\sup T$. This proves the theorem.

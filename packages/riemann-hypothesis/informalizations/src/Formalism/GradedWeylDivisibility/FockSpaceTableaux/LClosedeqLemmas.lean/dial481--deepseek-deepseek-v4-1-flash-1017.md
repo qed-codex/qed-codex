@@ -1,156 +1,121 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/FockSpaceTableaux/LClosedeqLemmas.lean"
-declarations: ["Formalism.GradedWeylDivisibility.lclosedeq_rowGen_map", "Formalism.GradedWeylDivisibility.lclosedeq_rowDiv_map", "Formalism.GradedWeylDivisibility.lclosedeq_applyWord_map", "Formalism.GradedWeylDivisibility.lclosedeq_lpMinor_map", "Formalism.GradedWeylDivisibility.lclosedeq_hw_map"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "daff41aa2b8fecaa4f49e491631dfd979198ca462923e9c6ae7b79abf8ea0001", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 5, "undecided": 0, "verified": 5, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module lies in the namespace `Formalism.GradedWeylDivisibility`, opens the `MvPolynomial` namespace, and is a `noncomputable` section. It declares no ambient variables or global assumptions; each theorem introduces its own parameters. In every theorem, $R$ and $S$ are arbitrary universe-polymorphic types equipped with commutative ring structures, and $r,n$ are natural numbers. In the formulas below, $M_\varphi$ denotes `MvPolynomial.map φ`, the coefficient-extension map on multivariate polynomials induced by a ring homomorphism $\varphi : R \to S$. The symbol `Polynomial.map` denotes the coefficient-extension map on univariate polynomials.
+Let \(R\) and \(S\) be commutative rings and let \(\varphi:R\to S\) be a ring homomorphism. Write \(R[X]\) for the polynomial ring in variables \(X_{i,j}\), where \(i\) ranges over \(r\) row indices and \(j\) over \(n\) column indices, and similarly for \(S[X]\). Let
+\[
+\Phi:R[X]\to S[X]
+\]
+be the coefficient-extension map induced by \(\varphi\), sending \(\sum c_\alpha X^\alpha\) to \(\sum \varphi(c_\alpha)X^\alpha\). For a polynomial \(P(t)=\sum_k c_k t^k\) with coefficients in \(R[X]\), write \(\Phi[t](P)=\sum_k \Phi(c_k)t^k\) for the coefficientwise extension to polynomials in the new variable \(t\).
 
----
+The module proves that five constructions built from these polynomial variables commute with \(\Phi\): the row generator, row coefficient extraction, application of a word of row operations, leading principal minors, and the product construction \(H_\nu\). The central idea is that each construction is assembled from substitution, coefficient extraction, iteration, determinants, finite products, and powers, all of which are preserved by the ring homomorphism \(\Phi\).
 
-### D1. `Formalism.GradedWeylDivisibility.lclosedeq_rowGen_map`
+## Constructions
 
-Let $R,S$ be commutative rings, let $\varphi : R \to S$ be a ring homomorphism, let $r,n \in \mathbb N$, let $a,b \in \mathrm{Fin}\,r$, and let
-
-$$
-f \in R[X_{i,j} : i \in \mathrm{Fin}\,r,\ j \in \mathrm{Fin}\,n].
-$$
-
-Then
-
-$$
-\operatorname{rowGen}_S(a,b)\bigl(M_\varphi(f)\bigr)
-=
-\operatorname{Polynomial.map}\bigl(M_\varphi\bigr)\bigl(\operatorname{rowGen}_R(a,b)(f)\bigr).
-$$
-
-Here the left-hand side is a univariate polynomial over the multivariate polynomial ring in the same variables with coefficients in $S$, and the right-hand side is obtained by mapping every coefficient of the univariate polynomial $\operatorname{rowGen}_R(a,b)(f)$ through $M_\varphi$. The parameters $R,S,r,n$ are implicit; $\varphi,a,b,f$ are explicit.
-
-Proof: proceed by induction on the multivariate polynomial $f$, using the standard induction principle with cases for constants, sums, and products by a variable. For constants $c$, both sides reduce to the constant polynomial over $S$ corresponding to $C(C(\varphi(c)))$. Addition is handled by additivity of $M_\varphi$, of `rowGen`, and of `Polynomial.map`. For the product case $pX_v$, the induction hypothesis handles $p$, and it remains to check the generator $X_v$. The definition of `rowGen` sends $X_v$ to
-
-$$
-C(X_v)+\begin{cases}
-X\cdot C(X_{(a,v.2)}), & v.1=b,\\
-0, & v.1\ne b,
+For row indices \(a,b\), the row generator
+\[
+G^R_{a,b}:R[X]\to R[X][t]
+\]
+is the \(R\)-algebra homomorphism determined by
+\[
+G^R_{a,b}(X_{i,j})=
+\begin{cases}
+X_{b,j}+tX_{a,j}, & i=b,\\
+X_{i,j}, & i\ne b.
 \end{cases}
-$$
+\]
+Thus it replaces the \(b\)-th row by the \(b\)-th row plus \(t\) times the \(a\)-th row. For \(k\ge 0\), define the row coefficient
+\[
+D^R_{a,b,k}(f)=[t^k]\,G^R_{a,b}(f),
+\]
+the coefficient of \(t^k\) in the resulting polynomial.
 
-and $M_\varphi$ commutes with $C$, $X$, addition, and multiplication while preserving the condition $v.1=b$. Hence the desired equality holds.
+For a word \(w=(x_1,\dots,x_m)\) of triples \(x_\ell=(a_\ell,b_\ell,k_\ell)\), define
+\[
+A^R_w=D^R_{x_1}\circ D^R_{x_2}\circ\cdots\circ D^R_{x_m},
+\]
+with \(A^R_{\varnothing}\) the identity map. Thus the first listed triple is outermost and the last listed triple is applied first.
 
----
+For \(s\le r\) and \(s\le n\), let
+\[
+M^R_s=\det(X_{p,q})_{1\le p,q\le s}
+\]
+be the leading principal \(s\times s\) minor formed from the first \(s\) rows and first \(s\) columns.
 
-### D2. `Formalism.GradedWeylDivisibility.lclosedeq_rowDiv_map`
+For \(n\le r\) and a function \(\nu\) on the \(n\) column indices with natural-number values, the construction \(H^R_\nu\) is the finite product of powers of the leading principal minors:
+\[
+H^R_\nu=\prod_{s=1}^{n}(M^R_s)^{e_\nu(s)},
+\]
+where, writing \(\nu_1,\dots,\nu_n\) for the values of \(\nu\) and setting \(\nu_{n+1}=0\), the natural-number exponents are given by truncated subtraction \(e_\nu(s)=\max(\nu_s-\nu_{s+1},0)\).
 
-Let $R,S$ be commutative rings, let $\varphi : R \to S$ be a ring homomorphism, let $r,n \in \mathbb N$, let $a,b \in \mathrm{Fin}\,r$, let $k \in \mathbb N$, and let
+## Naturality theorems
 
-$$
-f \in R[X_{i,j} : i \in \mathrm{Fin}\,r,\ j \in \mathrm{Fin}\,n].
-$$
+<!-- lean: Formalism.GradedWeylDivisibility.lclosedeq_rowGen_map -->
+**Theorem 1 (Naturality of the row generator).** For all row indices \(a,b\) and all \(f\in R[X]\),
+\[
+G^S_{a,b}(\Phi(f))=\Phi[t]\bigl(G^R_{a,b}(f)\bigr).
+\]
 
-Then
+*Proof.* Both sides are additive in \(f\), and the row generator is an algebra homomorphism. For a constant \(c\), the identity reduces to the ring-hom property \(\Phi(c)=\varphi(c)\). For a single variable \(X_{i,j}\), the coefficient map fixes variables, and the defining case distinction \(i=b\) or \(i\ne b\) is the same over \(R\) and over \(S\); hence both sides are \(X_{i,j}\) when \(i\ne b\), and both are \(X_{b,j}+tX_{a,j}\) when \(i=b\). Since every multivariate polynomial is generated from constants by addition and multiplication by variables, induction gives the result. Commutativity of \(R\) and \(S\) is used for the polynomial and algebra structures, and the ring-hom property of \(\varphi\) is used for constants and preservation of addition and multiplication.
 
-$$
-\operatorname{rowDiv}_S(a,b,k)\bigl(M_\varphi(f)\bigr)
-=
-M_\varphi\bigl(\operatorname{rowDiv}_R(a,b,k)(f)\bigr).
-$$
+<!-- lean: Formalism.GradedWeylDivisibility.lclosedeq_rowDiv_map -->
+**Theorem 2 (Naturality of row coefficient extraction).** For all row indices \(a,b\), all \(k\ge 0\), and all \(f\in R[X]\),
+\[
+D^S_{a,b,k}(\Phi(f))=\Phi\bigl(D^R_{a,b,k}(f)\bigr).
+\]
 
-The parameters $R,S,r,n$ are implicit; $\varphi,a,b,k,f$ are explicit.
+*Proof.* By definition, \(D^R_{a,b,k}\) extracts the coefficient of \(t^k\) from the row generator. The map \(\Phi[t]\) is coefficientwise, so it commutes with taking the \(k\)-th coefficient. Applying Theorem 1 gives the claim.
 
-Proof: by definition, `rowDiv` is the coefficient of $X^k$ in `rowGen`. Apply D1 to rewrite
+<!-- lean: Formalism.GradedWeylDivisibility.lclosedeq_applyWord_map -->
+**Theorem 3 (Naturality of word application).** For every word \(w\) of triples and every \(f\in R[X]\),
+\[
+A^S_w(\Phi(f))=\Phi\bigl(A^R_w(f)\bigr).
+\]
 
-$$
-\operatorname{rowGen}_S(a,b)(M_\varphi(f))
-=
-\operatorname{Polynomial.map}(M_\varphi)\bigl(\operatorname{rowGen}_R(a,b)(f)\bigr).
-$$
+*Proof.* Induct on the word \(w\). For the empty word both sides are the identity. For a word of the form \(x::w\), where \(x=(a,b,k)\), the recursive definition gives
+\[
+A^S_{x::w}(\Phi(f))
+=D^S_{a,b,k}\bigl(A^S_w(\Phi(f))\bigr).
+\]
+By the induction hypothesis this equals
+\[
+D^S_{a,b,k}\bigl(\Phi(A^R_w(f))\bigr).
+\]
+Theorem 2 then gives
+\[
+\Phi\bigl(D^R_{a,b,k}(A^R_w(f))\bigr)
+=\Phi\bigl(A^R_{x::w}(f)\bigr).
+\]
+This proves the claim.
 
-Taking the $k$-th coefficient of both sides and using that coefficient extraction commutes with `Polynomial.map`, i.e. that the $k$-th coefficient of a mapped polynomial is the image under $M_\varphi$ of the $k$-th coefficient, gives the result.
+<!-- lean: Formalism.GradedWeylDivisibility.lclosedeq_lpMinor_map -->
+**Theorem 4 (Naturality of leading principal minors).** For \(s\le r\) and \(s\le n\),
+\[
+\Phi(M^R_s)=M^S_s.
+\]
 
----
+*Proof.* The determinant is the finite alternating sum over permutations of products of the matrix entries. The map \(\Phi\) is a ring homomorphism, so it preserves addition, multiplication, and the integer signs occurring in the determinant expansion. It also fixes every variable \(X_{i,j}\), so it sends each matrix entry \(X_{p,q}\) to the corresponding entry over \(S\). Hence \(\Phi\) sends the determinant of the \(s\times s\) matrix over \(R\) to the determinant of the corresponding matrix over \(S\). The inequalities \(s\le r\) and \(s\le n\) ensure that the required first \(s\) rows and first \(s\) columns exist.
 
-### D3. `Formalism.GradedWeylDivisibility.lclosedeq_applyWord_map`
+<!-- lean: Formalism.GradedWeylDivisibility.lclosedeq_hw_map -->
+**Theorem 5 (Naturality of the \(H_\nu\) construction).** For \(n\le r\) and every \(\nu\),
+\[
+\Phi(H^R_\nu)=H^S_\nu.
+\]
 
-Let $R,S$ be commutative rings, let $\varphi : R \to S$ be a ring homomorphism, let $r,n \in \mathbb N$, let
-
-$$
-w \in \operatorname{List}(\mathrm{Fin}\,r \times \mathrm{Fin}\,r \times \mathbb N),
-$$
-
-and let
-
-$$
-f \in R[X_{i,j} : i \in \mathrm{Fin}\,r,\ j \in \mathrm{Fin}\,n].
-$$
-
-Then
-
-$$
-\operatorname{applyWord}_S\bigl(w,M_\varphi(f)\bigr)
-=
-M_\varphi\bigl(\operatorname{applyWord}_R(w,f)\bigr).
-$$
-
-The parameters $R,S,r,n$ are implicit; $\varphi,w,f$ are explicit.
-
-Proof: induct on the list $w$. For the empty list, `applyWord` is the identity on both sides, so the equality is immediate. For a cons $x :: w$, write $x=(a,b,k)$. The definition of `applyWord` gives
-
-$$
-\operatorname{applyWord}(x::w,f)
-=
-\operatorname{rowDiv}(a,b,k)\bigl(\operatorname{applyWord}(w,f)\bigr).
-$$
-
-Use the induction hypothesis to commute $M_\varphi$ through the tail `applyWord w`, and then use D2 to commute $M_\varphi$ through the final `rowDiv`. This proves the cons case.
-
----
-
-### D4. `Formalism.GradedWeylDivisibility.lclosedeq_lpMinor_map`
-
-Let $R,S$ be commutative rings, let $\varphi : R \to S$ be a ring homomorphism, let $r,n \in \mathbb N$, let $s \in \mathbb N$, and suppose $h_r : s \le r$ and $h_n : s \le n$. Then
-
-$$
-M_\varphi\bigl(\operatorname{lpMinor}_R(s,h_r,h_n)\bigr)
-=
-\operatorname{lpMinor}_S(s,h_r,h_n).
-$$
-
-The parameters $R,S,r,n$ are implicit; $\varphi,s,h_r,h_n$ are explicit.
-
-Proof: unfold `lpMinor`, which is the determinant of the $s \times s$ matrix whose $(p,q)$-entry is the variable
-
-$$
-X_{(\operatorname{castLE}(h_r,p),\,\operatorname{castLE}(h_n,q))}.
-$$
-
-The map $M_\varphi$ is a ring homomorphism, so it commutes with determinants. It remains to check that it sends each entry variable $X_{(i,j)}$ over $R$ to the corresponding variable $X_{(i,j)}$ over $S$. This is true by the definition of `MvPolynomial.map`. Hence the two determinant matrices are entrywise equal, and their determinants are equal.
-
----
-
-### D5. `Formalism.GradedWeylDivisibility.lclosedeq_hw_map`
-
-Let $R,S$ be commutative rings, let $\varphi : R \to S$ be a ring homomorphism, let $r,n \in \mathbb N$, suppose $h_n : n \le r$, and let $\nu : \mathrm{Fin}\,n \to \mathbb N$. Then
-
-$$
-M_\varphi\bigl(\operatorname{hw}_R(h_n,\nu)\bigr)
-=
-\operatorname{hw}_S(h_n,\nu).
-$$
-
-The parameters $R,S,r,n$ are implicit; $\varphi,h_n,\nu$ are explicit.
-
-Proof: by definition, `hw` is the finite product over $s \in \mathrm{Fin}\,n$ of powers
-
-$$
-\bigl(\operatorname{lpMinor}_R(s.\mathrm{val}+1,\_,\_)\bigr)^{\nu(s)-\operatorname{nuNext}(\nu,s)}.
-$$
-
-The map $M_\varphi$ commutes with finite products and with powers. For each factor, D4 identifies the image of the corresponding `lpMinor` over $R$ with the `lpMinor` over $S$. The exponent and the index $s$ are unchanged. Therefore the whole product maps to the corresponding product defining $\operatorname{hw}_S(h_n,\nu)$.
+*Proof.* By construction, \(H^R_\nu\) is a finite product of powers of the leading principal minors \(M^R_s\). The coefficient map \(\Phi\) is a ring homomorphism, so it commutes with finite products and powers. By Theorem 4, \(\Phi(M^R_s)=M^S_s\) for every \(s=1,\dots,n\). Since the exponents \(e_\nu(s)\) depend only on \(\nu\) and not on the coefficient ring, we obtain
+\[
+\Phi(H^R_\nu)
+=\prod_{s=1}^{n}\Phi(M^R_s)^{e_\nu(s)}
+=\prod_{s=1}^{n}(M^S_s)^{e_\nu(s)}
+=H^S_\nu.
+\]
+The inequality \(n\le r\) ensures that all minors \(M^R_s\) and \(M^S_s\) appearing in the product are defined.

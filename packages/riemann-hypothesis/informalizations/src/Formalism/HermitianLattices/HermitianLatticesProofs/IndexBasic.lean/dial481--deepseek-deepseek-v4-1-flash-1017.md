@@ -1,371 +1,260 @@
 ---
 module: "src/Formalism/HermitianLattices/HermitianLatticesProofs/IndexBasic.lean"
-declarations: ["Formalism.HermitianLatticesTheory.indexBasic_smul_locP", "Formalism.HermitianLatticesTheory.indexBasic_len_add", "Formalism.HermitianLatticesTheory.indexBasic_locLen_self", "Formalism.HermitianLatticesTheory.indexBasic_lidx_via", "Formalism.HermitianLatticesTheory.indexBasic_denom", "Formalism.HermitianLatticesTheory.indexBasic_locS_top", "Formalism.HermitianLatticesTheory.indexBasic"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "f7fc75696483bc25715321fbc6b2b6d7011f899053c3bb2abd092e62a2ef746b", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 10, "undecided": 2, "verified": 7, "wrong": 1}
 ---
 
-# Setting
+# Mathematical Exposition
 
-This module is a `noncomputable` section in the namespace `Formalism.HermitianLatticesTheory`; it opens the `Module` namespace. All declarations listed are theorems; there are no definitions, structures, or classes in the module itself.
+The main result is the basic index property for Hermitian lattices over a Dedekind domain. It asserts that the local index of full lattices at a maximal ideal is additive, skew-symmetric, and agrees with the local length when one lattice is contained in the other; for integral lattices it also identifies the sign and the vanishing condition for the index against the dual lattice. The central idea is to localize at a prime ideal, reduce the relevant indices to lengths of finite-length quotients, and clear denominators using a one-dimensional Artinian power-stabilization lemma.
 
-The first section, `Fin`, has universe-polymorphic types `R` and `W`, with `R` a commutative ring, `W` an additive commutative group, and `W` an `R`-module. The declarations D1–D7 are stated in this context; D1 does not mention `W` in its statement.
+Let $R$ be a commutative ring and $W$ an $R$-module. For a submonoid $S$ of the multiplicative monoid of $R$ and an $R$-submodule $L\subseteq W$, define
+\[
+\operatorname{loc}_S(L)=\{w\in W:\exists s\in S,\ sw\in L\}.
+\]
+This is an $R$-submodule of $W$. For a prime ideal $\mathfrak p$ of $R$, write
+\[
+\operatorname{loc}_{\mathfrak p}(L)=\operatorname{loc}_{R\setminus\mathfrak p}(L).
+\]
+For submodules $X,Y\subseteq W$, let $\operatorname{locLen}_{\mathfrak p}(X,Y)$ be the length of the $R$-module
+\[
+\operatorname{loc}_{\mathfrak p}(X)\big/\bigl(\operatorname{loc}_{\mathfrak p}(X)\cap \operatorname{loc}_{\mathfrak p}(Y)\bigr),
+\]
+converted to a natural number; in all finite-length cases used below this is simply the length. Define
+\[
+\operatorname{lidx}_{\mathfrak p}(X,Y)
+=
+\operatorname{locLen}_{\mathfrak p}(X,X\cap Y)
+-
+\operatorname{locLen}_{\mathfrak p}(Y,X\cap Y)\in\mathbb Z.
+\]
+When $K$ is a field containing $R$ equipped with an involution $\star$ and $V$ is a $K$-vector space with a compatible $R$-module structure, a sesquilinear form $h:V\times V\to K$ (conjugate-linear in the first variable and $K$-linear in the second) is called Hermitian (symmetric) if $h(x,y)=\star(h(y,x))$ for all $x,y\in V$, and nondegenerate if $\forall y\in V,\ h(x,y)=0\implies x=0$ and $\forall x\in V,\ h(x,y)=0\implies y=0$. The $h$-dual of an $R$-submodule $A\subseteq V$ is
+\[
+A^*_h=\{v\in V: h(a,v)\in \operatorname{im}(R\to K)\text{ for every }a\in A\}.
+\]
+We write
+\[
+\operatorname{jIdx}_h(\mathfrak p,A)=\operatorname{lidx}_{\mathfrak p}(A,A^*_h).
+\]
+An $R$-submodule $A\subseteq V$ is a full $R$-lattice if it is finitely generated over $R$ and its $K$-linear span is $V$. It is unimodular for $h$ if $A^*_h=A$, and integral for $h$ if $h(x,y)\in\operatorname{im}(R\to K)$ for all $x,y\in A$.
 
-The second section, `K`, has universe-polymorphic types `R`, `K`, and `V`, with `R` a commutative domain, `K` a field and an `R`-algebra, `K` a fraction ring of `R`, `V` an additive commutative group with compatible `K`- and `R`-module structures. D8 is stated in this context.
+<!-- lean: Formalism.HermitianLatticesTheory.indexBasic_key -->
+**Lemma 1 (Artinian power approximation).** Let $R$ be a Noetherian commutative ring of Krull dimension at most one, let $d\in R$ be a nonzerodivisor, and let $a\in R$. Then there exist $n\in\mathbb N$ and $t,u\in R$ such that
+\[
+a^n-a^{n+1}t=du.
+\]
 
-D9 has its own universe-polymorphic variables `R`, `K`, `V`: `R` is a commutative ring, `K` is a field with a star ring structure and an `R`-algebra structure, `V` is a finite-dimensional `K`-vector space and an `R`-module with compatible scalar tower. It does not assume `R` is a domain or that `K` is a fraction ring.
+Proof. Since $d$ is a nonzerodivisor and $R$ is Noetherian of Krull dimension at most one, the quotient $R/(d)$ has finite length, hence is Artinian. In the Artinian ring $R/(d)$, the descending chain of principal ideals generated by the powers of the class of $a$ stabilizes. Thus for some $n$ and some $t$, the classes of $a^n$ and $a^{n+1}t$ coincide modulo $(d)$. Therefore $a^n-a^{n+1}t$ is divisible by $d$, giving the desired $u$.
 
-D10 has no ambient variables; it proves the proposition `Formalism.HermitianLatticesTheory.IndexBasic`. The quantifiers inside `IndexBasic` use `Type` (i.e. `Type 0`) for `R`, `K`, and `V`, as recorded in the reference material.
+<!-- lean: Formalism.HermitianLatticesTheory.indexBasic_smul_locP -->
+**Lemma 2 (Saturation).** Let $\mathfrak p$ be a prime ideal of $R$, let $Y\subseteq W$ be an $R$-submodule, and let $b\in R$ with $b\notin\mathfrak p$. If $z\in W$ satisfies $bz\in\operatorname{loc}_{\mathfrak p}(Y)$, then $z\in\operatorname{loc}_{\mathfrak p}(Y)$.
 
----
+Proof. By definition of $\operatorname{loc}_{\mathfrak p}(Y)$, there is $c\notin\mathfrak p$ such that $c(bz)\in Y$. Since $\mathfrak p$ is prime and $b,c\notin\mathfrak p$, also $bc\notin\mathfrak p$. Thus $(bc)z\in Y$ with $bc\notin\mathfrak p$, so $z\in\operatorname{loc}_{\mathfrak p}(Y)$.
 
-## D1. `Formalism.HermitianLatticesTheory.indexBasic_key`
+<!-- lean: Formalism.HermitianLatticesTheory.indexBasic_finLen -->
+**Lemma 3 (Finite length after clearing a denominator).** Let $R$ be Noetherian of Krull dimension at most one, let $\mathfrak p$ be a prime ideal, and let $X,Y\subseteq W$ be $R$-submodules. Assume that $X$ is finitely generated, that $d\in R$ is a nonzerodivisor, and that $dX\subseteq Y$. Then the quotient
+\[
+\operatorname{loc}_{\mathfrak p}(X)\big/
+\bigl(\operatorname{loc}_{\mathfrak p}(X)\cap \operatorname{loc}_{\mathfrak p}(Y)\bigr)
+\]
+has finite length as an $R$-module.
 
-Let `R` be a commutative ring. Assume `R` is Noetherian and has Krull dimension at most `1`. Let `d ∈ R` be a non-zero-divisor and let `s ∈ R`. Then there exist `n : ℕ` and `t, u : R` such that
+Proof. Put $U=\operatorname{loc}_{\mathfrak p}(X)$ and $Q=U\cap\operatorname{loc}_{\mathfrak p}(Y)$. For $x\in U$, choose $c\notin\mathfrak p$ with $cx\in X$. Then $d(cx)\in Y$, so $c(dx)\in Y$, and hence $dx\in\operatorname{loc}_{\mathfrak p}(Y)$. Thus $d$ annihilates $U/Q$.
 
-$$
-s^n - s^{n+1} t = d u .
-$$
+We next show that the natural map $X\to U/Q$ is surjective. Take $x\in U$ and choose $c\notin\mathfrak p$ with $cx\in X$. By Lemma 1 applied to $c$, there exist $n,t,u$ with $c^n-c^{n+1}t=du$. Let $y=tcx\in X$. Then
+\[
+c^n(y-x)=-du\,x\in \operatorname{loc}_{\mathfrak p}(Y),
+\]
+because $dx\in\operatorname{loc}_{\mathfrak p}(Y)$. Since $c^n\notin\mathfrak p$, Lemma 2 gives $y-x\in\operatorname{loc}_{\mathfrak p}(Y)$. Hence $x$ and $y$ have the same class in $U/Q$, so every class in $U/Q$ is represented by an element of $X$.
 
-Proof: The quotient `R/(d)` has finite length by `isFiniteLength_quotient_span_singleton`, using that `d` is a non-zero-divisor. Hence it is Artinian. Applying `IsArtinian.exists_pow_succ_smul_dvd` to the class of `s` and the class of `1` in `R/(d)` gives an `n` and an element `y` of the quotient with `s^{n+1} y = s^n`. Choosing a representative `t` of `y`, the class of `s^n - s^{n+1}t` is zero in `R/(d)`. Therefore this difference lies in the span of `d`, so it equals `d u` for some `u ∈ R`.
+Now $X$ is finitely generated, say by $g_1,\dots,g_m$. Let $m_i$ be the class of $g_i$ in $U/Q$. Since $d$ annihilates $U/Q$, the map
+\[
+(R/(d))^m\longrightarrow U/Q,\qquad (r_1,\dots,r_m)\longmapsto \sum_i r_i m_i
+\]
+is well defined and surjective. By Lemma 1 and the hypotheses on $R$ and $d$, the quotient $R/(d)$ has finite length. Therefore $(R/(d))^m$ has finite length, and its quotient $U/Q$ has finite length as well.
 
----
-
-## D2. `Formalism.HermitianLatticesTheory.indexBasic_smul_locP`
-
-Let `R` be a commutative ring, `W` an `R`-module, `p` a prime ideal of `R`, and `Y` an `R`-submodule of `W`. Let `s ∈ R` with `s ∉ p`, and let `z ∈ W`. If
-
-$$
-s z \in \operatorname{localization}_2(p,Y),
-$$
-
-then
-
-$$
-z \in \operatorname{localization}_2(p,Y).
-$$
-
-Proof: By the definition of `localization₂` as the localization with respect to the prime complement of `p`, the hypothesis gives that `z` lies in `locS S (locS S Y)`, where `S` is the complement of `p`. The theorem `locBasic_locS_idem` says that localizing twice by the same submonoid gives the same submodule. Hence `z` lies in `locS S Y = localization₂(p,Y)`.
-
----
-
-## D3. `Formalism.HermitianLatticesTheory.indexBasic_finLen`
-
-Let `R` be a commutative Noetherian ring with Krull dimension at most `1`, let `W` be an `R`-module, let `p` be a prime ideal of `R`, and let `X,Y` be `R`-submodules of `W`. Assume `X` is finitely generated. Let `d ∈ R` be a non-zero-divisor and assume
-
-$$
-\forall x \in X,\quad d x \in Y.
-$$
-
-Then the `R`-module
-
-$$
-\operatorname{localization}_2(p,X)
-\Big/
-\bigl(\operatorname{localization}_2(p,Y)\bigr)
-  \text{ pulled back along }
-\operatorname{localization}_2(p,X) \hookrightarrow W
-$$
-
-has finite length.
-
-Proof: Put `P = localization₂(p,X)` and `Q = (localization₂(p,Y)).comap P.subtype`. First, `X ≤ P` by `locBasic_le_locS`. The hypothesis `d X ⊆ Y` implies that `d` kills every element of `P/Q`: if `x ∈ P`, then for some `s ∉ p` one has `s x ∈ X`, and then `d(s x) ∈ Y`, so `d x` maps into `Y` after localizing.
-
-Define a map `ψ : X → P/Q` by sending `x` to its class modulo `Q`. It is surjective. Indeed, given `x ∈ P`, choose `s ∉ p` with `s x ∈ X`. Apply D1 to `d` and `s` to obtain `n,t,u` with `s^n - s^{n+1}t = d u`. Since `p` is prime and `s ∉ p`, one has `s^n ∉ p`. Then D2, applied to the element `t s x - x`, shows that `t s x - x ∈ localization₂(p,Y)`. Hence the class of `x` in `P/Q` equals the class of `t s x`, which lies in the image of `ψ`.
-
-Since `X` is finitely generated, choose a finite generating family `g : Fin n → X`. The images `ψ(g i)` generate `P/Q` as an `R`-module. Because `d` kills `P/Q`, the map from `(R/(d))^n` to `P/Q` sending the `i`-th standard basis vector to `ψ(g i)` is well-defined and surjective. The ring `R/(d)` has finite length by `isFiniteLength_quotient_span_singleton`, so the finite product `(R/(d))^n` has finite length. A surjection from a finite-length module onto `P/Q` shows that `P/Q` has finite length.
-
----
-
-## D4. `Formalism.HermitianLatticesTheory.indexBasic_len_add`
-
-Let `R` be a commutative ring, `W` an `R`-module, and let `N, Mm, P` be `R`-submodules of `W` with
-
-$$
-N \le Mm \le P.
-$$
-
-Then, in the extended natural numbers,
-
-$$
+<!-- lean: Formalism.HermitianLatticesTheory.indexBasic_len_add -->
+**Lemma 4 (Additivity of length).** Let $N\subseteq M\subseteq P$ be $R$-submodules of $W$. Then
+\[
 \operatorname{length}_R(P/N)
 =
-\operatorname{length}_R(Mm/N)
-+
-\operatorname{length}_R(P/Mm),
-$$
+\operatorname{length}_R(M/N)+\operatorname{length}_R(P/M).
+\]
 
-where the submodules are regarded inside the larger ones via the appropriate preimages along subtype inclusions.
+Proof. The natural maps
+\[
+M/N\longrightarrow P/N,\qquad P/N\longrightarrow P/M
+\]
+form a short exact sequence
+\[
+0\longrightarrow M/N\longrightarrow P/N\longrightarrow P/M\longrightarrow 0.
+\]
+The first map sends the class of $m\in M$ to the class of $m$ in $P/N$; its kernel is zero. The second map sends the class of $p\in P$ to the class of $p$ in $P/M$; it is surjective, and its kernel is exactly the image of $M/N$. Additivity of module length for short exact sequences gives the stated identity.
 
-Proof: Define two maps:
-- `f : Mm/N → P/N` induced by the inclusion `Mm ≤ P`;
-- `g : P/N → P/Mm` induced by the quotient map `P → P/Mm`.
+<!-- lean: Formalism.HermitianLatticesTheory.indexBasic_locLen_self -->
+**Lemma 5 (Self-index).** For a prime ideal $\mathfrak p$ and an $R$-submodule $X\subseteq W$,
+\[
+\operatorname{locLen}_{\mathfrak p}(X,X)=0.
+\]
 
-The proof checks that `f` is injective, `g` is surjective, and `ker g = im f`. Thus
+Proof. The quotient defining $\operatorname{locLen}_{\mathfrak p}(X,X)$ is $\operatorname{loc}_{\mathfrak p}(X)/\operatorname{loc}_{\mathfrak p}(X)$, which is the zero module and has length $0$.
 
-$$
-0 \to Mm/N \to P/N \to P/Mm \to 0
-$$
-
-is an exact sequence. The result follows from `Module.length_eq_add_of_exact`.
-
----
-
-## D5. `Formalism.HermitianLatticesTheory.indexBasic_locLen_self`
-
-Let `R` be a commutative ring, `W` an `R`-module, `p` a prime ideal of `R`, and `X` an `R`-submodule of `W`. Then
-
-$$
-\operatorname{locLen}(p,X,X)=0.
-$$
-
-Proof: Unfold `locLen`. The quotient is the quotient of `localization₂(p,X)` by the preimage of itself under its subtype inclusion, which is the whole submodule. The length of the zero quotient is zero.
-
----
-
-## D6. `Formalism.HermitianLatticesTheory.indexBasic_lidx_via`
-
-Let `R` be a commutative ring, `W` an `R`-module, `p` a prime ideal of `R`, and let `A,B,D` be `R`-submodules of `W` with
-
-$$
-D \le A,\qquad D \le B.
-$$
-
-Assume the two local lengths
-
-$$
-\operatorname{length}_R\!\left(
-\operatorname{localization}_2(p,A)
-\Big/
-(\operatorname{localization}_2(p,D)).\mathrm{comap}
-\right)
-\ne \top
-$$
-
-and
-
-$$
-\operatorname{length}_R\!\left(
-\operatorname{localization}_2(p,B)
-\Big/
-(\operatorname{localization}_2(p,D)).\mathrm{comap}
-\right)
-\ne \top
-$$
-
-are finite, i.e. not top. Then
-
-$$
-\operatorname{lidx}(p,A,B)
+<!-- lean: Formalism.HermitianLatticesTheory.indexBasic_lidx_via -->
+**Lemma 6 (Computing the index via a common submodule).** Let $\mathfrak p$ be a prime ideal and let $A,B,E\subseteq W$ be $R$-submodules with $E\subseteq A$ and $E\subseteq B$. Assume that the lengths of
+\[
+\operatorname{loc}_{\mathfrak p}(A)/\operatorname{loc}_{\mathfrak p}(E)
+\quad\text{and}\quad
+\operatorname{loc}_{\mathfrak p}(B)/\operatorname{loc}_{\mathfrak p}(E)
+\]
+are finite. Then
+\[
+\operatorname{lidx}_{\mathfrak p}(A,B)
 =
-\operatorname{locLen}(p,A,D)
--
-\operatorname{locLen}(p,B,D),
-$$
-
-where the right-hand side is regarded in the integers.
-
-Proof: Apply D4 twice, using the inclusions `D ≤ A ⊓ B ≤ A` and `D ≤ A ⊓ B ≤ B`. The relevant inclusions of localizations are supplied by `locBasic_locS_mono`. This expresses `locLen(p,A,D)` and `locLen(p,B,D)` as sums of two local lengths. The finiteness hypotheses ensure that after rewriting, both summands are not top; hence `WithTop.add_ne_top` allows splitting the extended natural lengths into ordinary natural numbers. Unfolding `lidx` and `locLen`, rewriting the two length decompositions, converting the natural casts to integers, and simplifying gives the claimed identity.
-
----
-
-## D7. `Formalism.HermitianLatticesTheory.indexBasic_denom`
-
-Let `R` be a commutative ring, `W` an `R`-module, `S` a submonoid of `R`, and `X,Y` submodules of `W`. Assume `X` is finitely generated and
-
-$$
-X \le \operatorname{locS}(S,Y).
-$$
-
-Then there exists `d ∈ S` such that
-
-$$
-\forall x \in X,\quad d x \in Y.
-$$
-
-Proof: Write `X` as the span of a finite set and argue by induction on that finite set. For the empty generating set, `X = 0`, and `d = 1` works. For the induction step, suppose the result holds for the span of the old finite set, giving `d ∈ S` with `d z ∈ Y` for all `z` in that span. Since the new generator `a` lies in `locS(S,Y)`, there exists `e ∈ S` with `e a ∈ Y`. Choose `e d ∈ S`. Any element of the enlarged span can be written as `r a + z` with `z` in the old span. Then
-
-$$
-(e d)(r a + z) = r\, d\,(e a) + e\,(d z),
-$$
-
-and both summands lie in `Y`. Thus `e d` works for the enlarged finite generating set.
-
----
-
-## D8. `Formalism.HermitianLatticesTheory.indexBasic_locS_top`
-
-Let `R` be a commutative domain, `K` a field and an `R`-algebra such that `K` is a fraction ring of `R`, and let `V` be a `K`-vector space and `R`-module with compatible scalar tower. Let `Y` be an `R`-submodule of `V`. If the `K`-span of `Y` is all of `V`, i.e.
-
-$$
-\operatorname{span}_K(Y)=V,
-$$
-
-then
-
-$$
-\operatorname{locS}(\operatorname{nonZeroDivisors} R, Y)=V.
-$$
-
-Proof: Let `T = locS(nonZeroDivisors R, Y)`. One first shows that `T` is closed under scalar multiplication by `K`. Given `c ∈ K` and `v ∈ T`, choose `d` a non-zero-divisor with `d v ∈ Y`. Write `c = a/b` with `b` a non-zero-divisor, using `IsFractionRing.div_surjective`. Then `b d` is a non-zero-divisor and
-
-$$
-(b d)(c v) = a(d v) \in Y.
-$$
-
-Thus `c v ∈ T`, so `T` is a `K`-submodule of `V`. Since `Y ≤ T` by `locBasic_le_locS`, we have `span_K(Y) ≤ T`. The hypothesis `span_K(Y)=V` then gives `T=V`.
-
----
-
-## D9. `Formalism.HermitianLatticesTheory.indexBasic_dual_le_fg`
-
-Let `R` be a commutative ring, `K` a field with a star ring structure and an `R`-algebra structure, and let `V` be a finite-dimensional `K`-vector space and `R`-module with compatible scalar tower. Let `h` be a Hermitian form on `V`, i.e. a star-linear map `V → V → K` as in the reference type. Assume `h` is nondegenerate. Let `A` be an `R`-submodule of `V` whose `K`-span is all of `V`. Then there exists a finitely generated `R`-submodule `F` of `V` such that
-
-$$
-\operatorname{dual}(h,A) \le F.
-$$
-
-Proof: Choose a `K`-linearly independent subset `b` of `A` whose `K`-span is `V`, using `exists_linearIndependent`. Since `V` is finite-dimensional, `b` is finite. Let `e` be the resulting `K`-basis indexed by `b`. Define a `K`-linear map
-
-$$
-\varphi : V \to (b \to K),\qquad
-\varphi(x)_i = h(e_i)(x).
-$$
-
-Nondegeneracy of `h` implies that `φ` is injective. Since the domain and codomain have the same finite `K`-dimension, `φ` is also surjective. Let `ψ` be the resulting `K`-linear equivalence. Define
-
-$$
-F = \operatorname{span}_R\{\psi^{-1}(\delta_i) : i \in b\},
-$$
-
-where `δ_i` is the standard basis vector at `i`. This is finitely generated because `b` is finite.
-
-Now take `x ∈ dual(h,A)`. By `dualBasic_mem_dual`, for every `y ∈ A`, one has `h(y)(x) ∈ 1` in `K`. In particular, for each `i`, since `e_i ∈ A`, there is `r_i ∈ R` with
-
-$$
-h(e_i)(x) = \operatorname{algebraMap}_R^K(r_i).
-$$
-
-Using the basis `e`, one expresses
-
-$$
-x = \sum_i \operatorname{algebraMap}_R^K(r_i)\,
-      \psi^{-1}(\delta_i).
-$$
-
-Thus `x` lies in the `R`-span of the displayed finite set, so `dual(h,A) ≤ F`.
-
----
-
-## D10. `Formalism.HermitianLatticesTheory.indexBasic`
-
-The theorem asserts
-
-$$
-\texttt{Formalism.HermitianLatticesTheory.IndexBasic}.
-$$
-
-Unpacked, this says the following. For every commutative Dedekind domain `R`, every field `K` with a star ring structure and an `R`-algebra structure such that `K` is a fraction ring of `R`, every finite-dimensional `K`-vector space `V` with a compatible `R`-module structure, every Hermitian form `h` on `V` which is symmetric and nondegenerate and satisfies that `star(algebraMap R K r)` lies in the image of `algebraMap R K` for every `r ∈ R`, every maximal ideal `p` of `R`, and every `R`-submodules `A,B,C` of `V` satisfying `Submodule.IsLattice K A`, `Submodule.IsLattice K B`, and `Submodule.IsLattice K C`, the following six statements hold:
-
-1. $\operatorname{lidx}(p,A,A)=0$.
-2. $\operatorname{lidx}(p,A,B)=-\operatorname{lidx}(p,B,A)$.
-3. $\operatorname{lidx}(p,A,C)=\operatorname{lidx}(p,A,B)+\operatorname{lidx}(p,B,C)$.
-4. If $B\le A$, then $\operatorname{lidx}(p,A,B)=\operatorname{locLen}(p,A,B)$.
-5. If `A` is unimodular for `h`, then $\operatorname{jIdx}(h,p,A)=0$.
-6. If `A` is integral for `h`, then
-   
-
-$$
-\operatorname{jIdx}(h,p,A)\le 0
-$$
-
-   and
-   
-
-$$
-\operatorname{jIdx}(h,p,A)=0
-   \iff
-   \operatorname{localization}_2(p,\operatorname{dual}(h,A))
-   =
-   \operatorname{localization}_2(p,A).
-$$
-
-Proof: Introduce the parameters and hypotheses of `IndexBasic`. First establish a finiteness lemma: if `X` is a finitely generated submodule and `locS(nonZeroDivisors R,Y)=⊤`, then the length of
-
-$$
-\operatorname{localization}_2(p,X)
-\Big/
-(\operatorname{localization}_2(p,Y)).\mathrm{comap}
-$$
-
-is not top. To prove this, apply D7 (`indexBasic_denom`) with `S = nonZeroDivisors R` to obtain `d` a non-zero-divisor such that `d X ⊆ Y`; then apply D3 (`indexBasic_finLen`). Finally use `Module.length_ne_top_iff`.
-
-From the three `Submodule.IsLattice` hypotheses, obtain that `A`, `B`, and `C` are finitely generated and that their `K`-spans are all of `V`. Applying D8 (`indexBasic_locS_top`) gives
-
-$$
-\operatorname{locS}(\operatorname{nonZeroDivisors} R,A)=\top,
-$$
-
-and similarly for `B` and `C`.
-
-The six clauses are then proved in order.
-
-1. Unfolding `lidx`, the expression is a difference of the same local length with itself, hence zero.
-
-2. Unfolding `lidx` and using commutativity of the infimum, the two sides differ only by the order of subtraction; ring simplification gives the identity.
-
-3. Let `D = A ⊓ B ⊓ C`. Using `locBasic_locS_inf` and the already known top localizations of `A`, `B`, and `C`, show that `locS(nonZeroDivisors R,D)=⊤`. The finiteness lemma then gives finite local lengths for `A/D`, `B/D`, and `C/D`. Apply D6 (`indexBasic_lidx_via`) three times:
-   
-
-$$
-\operatorname{lidx}(p,A,C)
-   =
-   \operatorname{locLen}(p,A,D)-\operatorname{locLen}(p,C,D),
-$$
-
-   
-
-$$
-\operatorname{lidx}(p,A,B)
-   =
-   \operatorname{locLen}(p,A,D)-\operatorname{locLen}(p,B,D),
-$$
-
-   
-
-$$
-\operatorname{lidx}(p,B,C)
-   =
-   \operatorname{locLen}(p,B,D)-\operatorname{locLen}(p,C,D).
-$$
-
-   Adding the last two and simplifying gives the claimed additivity.
-
-4. If `B ≤ A`, then `A ⊓ B = B`. Unfolding `lidx`, the second local length is `locLen(p,B,B)`, which is zero by D5 (`indexBasic_locLen_self`), so the expression reduces to `locLen(p,A,B)`.
-
-5. If `A` is unimodular, then `dual(h,A)=A`. Therefore `jIdx(h,p,A)=lidx(p,A,A)=0`.
-
-6. Assume `A` is integral for `h`. First show `A ≤ dual(h,A)`: for `x ∈ A` and `y ∈ A`, integrality gives `h(y,x) ∈ 1`; by `dualBasic_mem_dual`, this says `x ∈ dual(h,A)`. Next, D9 (`indexBasic_dual_le_fg`) applied to `A` and the fact that `A` spans `V` over `K` shows that `dual(h,A)` is finitely generated. The finiteness lemma then gives that the local length of `dual(h,A)` modulo `A` is not top. Since `A ≤ dual(h,A)`, one has `A ⊓ dual(h,A)=A`, and hence
-   
-
-$$
-\operatorname{jIdx}(h,p,A)
-   =
-   -\operatorname{locLen}(p,\operatorname{dual}(h,A),A).
-$$
-
-   Thus `jIdx(h,p,A) ≤ 0`. For the equivalence, `jIdx(h,p,A)=0` is equivalent to the local length of `dual(h,A)` modulo `A` being zero. By `ENat.toNat_eq_zero`, this length is zero or top; the finiteness just obtained rules out top. A length-zero quotient is a subsingleton, which is equivalent to the localization of `dual(h,A)` being contained in the localization of `A`. The reverse inclusion follows from `A ≤ dual(h,A)` and `locBasic_locS_mono`. Hence the quotient has length zero exactly when
-   
-
-$$
-\operatorname{localization}_2(p,\operatorname{dual}(h,A))
-   =
-   \operatorname{localization}_2(p,A).
-$$
-
-The proof does not use the symmetry hypothesis on `h` or the hypothesis about `star` of algebraMap values; it uses nondegeneracy only through D9.
+\operatorname{locLen}_{\mathfrak p}(A,E)-\operatorname{locLen}_{\mathfrak p}(B,E).
+\]
+
+Proof. Let $G=A\cap B$. Since $E\subseteq G$, Lemma 4 applies to the chains $E\subseteq G\subseteq A$ and $E\subseteq G\subseteq B$. Therefore the length of $\operatorname{loc}_{\mathfrak p}(A)/\operatorname{loc}_{\mathfrak p}(E)$ equals the sum of the lengths of $\operatorname{loc}_{\mathfrak p}(G)/\operatorname{loc}_{\mathfrak p}(E)$ and $\operatorname{loc}_{\mathfrak p}(A)/\operatorname{loc}_{\mathfrak p}(G)$, and similarly for $B$. The finiteness hypotheses ensure that these are actual natural-number lengths. Subtracting the two resulting identities cancels the common term involving $G/E$, and the definition of $\operatorname{lidx}_{\mathfrak p}(A,B)$ gives
+\[
+\operatorname{lidx}_{\mathfrak p}(A,B)
+=
+\operatorname{locLen}_{\mathfrak p}(A,E)-\operatorname{locLen}_{\mathfrak p}(B,E).
+\]
+
+<!-- lean: Formalism.HermitianLatticesTheory.indexBasic_denom -->
+**Lemma 7 (Clearing denominators).** Let $S$ be a submonoid of $R$, let $X,Y\subseteq W$ be $R$-submodules, and assume that $X$ is finitely generated and that $X\subseteq\operatorname{loc}_S(Y)$. Then there exists $d\in S$ such that $dX\subseteq Y$.
+
+Proof. Choose a finite generating set of $X$ and induct on its cardinality. For a single generator $x$, the hypothesis $x\in\operatorname{loc}_S(Y)$ gives $e\in S$ with $ex\in Y$. For the induction step, write a finite generating set as the union of one generator $x$ and a remaining finite set. By induction there is $d\in S$ with $d$ sending the remaining generators into $Y$, and by the single-generator case there is $e\in S$ with $ex\in Y$. Since $S$ is multiplicative, $ed\in S$. For the generator $x$ one has $(ed)x=d(ex)\in Y$; for each remaining generator $z$ one has $(ed)z=e(dz)\in Y$. Hence $ed$ works for all generators, and therefore sends all of $X$ into $Y$.
+
+<!-- lean: Formalism.HermitianLatticesTheory.indexBasic_locS_top -->
+**Lemma 8 (Full lattices localize to everything).** Let $R$ be a domain, let $K$ be its fraction field, and let $V$ be a $K$-vector space with a compatible $R$-module structure. Let $Y\subseteq V$ be an $R$-submodule. If the $K$-linear span of $Y$ is all of $V$, then
+\[
+\operatorname{loc}_{R\setminus\{0\}}(Y)=V.
+\]
+
+Proof. Put $T=\operatorname{loc}_{R\setminus\{0\}}(Y)$. This is an $R$-submodule of $V$. We show that it is actually a $K$-submodule. Take $\lambda\in K$ and $v\in T$. Since $K$ is the fraction field of $R$, write $\lambda=\alpha/\beta$ with $\alpha,\beta\in R$ and $\beta\neq0$. Because $v\in T$, there is $\eta\in R$ with $\eta\neq0$ and $\eta v\in Y$. Then
+\[
+\beta\eta(\lambda v)=\alpha(\eta v)\in Y,
+\]
+and $\beta\eta\neq0$, so $\lambda v\in T$. Thus $T$ is a $K$-submodule. It contains $Y$, because $1\in R\setminus\{0\}$ and $1\cdot y=y$ for $y\in Y$. Since $Y$ spans $V$ over $K$, the only $K$-submodule of $V$ containing $Y$ is $V$ itself. Hence $T=V$.
+
+<!-- lean: Formalism.HermitianLatticesTheory.indexBasic_dual_le_fg -->
+**Lemma 9 (Dual lattices are contained in finitely generated lattices).** Let $R$ be a commutative ring, let $K$ be a field with an involution, and let $V$ be a finite-dimensional $K$-vector space with a compatible $R$-module structure. Let $h$ be a nondegenerate sesquilinear form on $V$, conjugate-linear in the first variable and linear in the second. Let $A\subseteq V$ be an $R$-submodule whose $K$-linear span is $V$. Then there exists a finitely generated $R$-submodule $F\subseteq V$ such that
+\[
+A^*_h\subseteq F.
+\]
+
+Proof. Since $A$ spans $V$ over $K$, choose a $K$-basis $f_1,\dots,f_m$ of $V$ contained in $A$. Define $\phi:V\to K^m$ by
+\[
+\phi(x)_i=h(f_i,x).
+\]
+If $\phi(x)=0$, then $h(f_i,x)=0$ for all $i$. Because the $f_i$ form a basis and $h$ is conjugate-linear (star-semilinear) in the first variable, $h(z,x)=0$ for all $z\in V$. Nondegeneracy of $h$ gives $x=0$, so $\phi$ is injective. Since $V$ is finite-dimensional and $\dim_K V=m$, $\phi$ is an isomorphism onto $K^m$. Let $f_i^*$ be the standard dual basis of $K^m$, and put $v_i=\phi^{-1}(f_i^*)$. Let $F$ be the $R$-linear span of $v_1,\dots,v_m$. Then $F$ is finitely generated over $R$.
+
+Now take $x\in A^*_h$. For each $i$, since $f_i\in A$, the defining condition of the dual gives $h(f_i,x)\in\operatorname{im}(R\to K)$. The identity $\phi(x)=\sum_i h(f_i,x)f_i^*$ gives
+\[
+x=\sum_i h(f_i,x)v_i.
+\]
+Thus $x$ lies in the $R$-span of $v_1,\dots,v_m$, namely $F$. Hence $A^*_h\subseteq F$.
+
+<!-- lean: Formalism.HermitianLatticesTheory.indexBasic -->
+**Theorem 10 (Basic index property).** Let $R$ be a Dedekind domain, let $K$ be its fraction field, and let $\star$ be an involution on $K$ such that $\star(\operatorname{alg}(r))\in\operatorname{alg}(R)$ for every $r\in R$, where $\operatorname{alg}:R\to K$ is the structure map. Let $V$ be a finite-dimensional $K$-vector space with a compatible $R$-module structure, and let $h$ be a Hermitian, nondegenerate sesquilinear form on $V$, conjugate-linear in the first variable and linear in the second. Let $\mathfrak p$ be a maximal ideal of $R$, and let $A,B,C\subseteq V$ be full $R$-lattices. Then:
+1. $\operatorname{lidx}_{\mathfrak p}(A,A)=0$.
+2. $\operatorname{lidx}_{\mathfrak p}(A,B)=-\operatorname{lidx}_{\mathfrak p}(B,A)$.
+3. $\operatorname{lidx}_{\mathfrak p}(A,C)=\operatorname{lidx}_{\mathfrak p}(A,B)+\operatorname{lidx}_{\mathfrak p}(B,C)$.
+4. If $B\subseteq A$, then $\operatorname{lidx}_{\mathfrak p}(A,B)=\operatorname{locLen}_{\mathfrak p}(A,B)$.
+5. If $A$ is unimodular, so that $A^*_h=A$, then $\operatorname{jIdx}_h(\mathfrak p,A)=0$.
+6. If $A$ is integral, then $\operatorname{jIdx}_h(\mathfrak p,A)\le 0$, and
+\[
+\operatorname{jIdx}_h(\mathfrak p,A)=0
+\quad\Longleftrightarrow\quad
+\operatorname{loc}_{\mathfrak p}(A^*_h)=\operatorname{loc}_{\mathfrak p}(A).
+\]
+
+Proof. Since $R$ is a Dedekind domain, it is Noetherian of Krull dimension at most one, and every maximal ideal is prime. We first record a finiteness fact. Let $X\subseteq V$ be a full lattice and let $Y\subseteq V$ be an $R$-submodule with $\operatorname{loc}_{R\setminus\{0\}}(Y)=V$. By Lemma 7 applied to $S=R\setminus\{0\}$, there is a nonzero divisor $\delta\in R$ such that $\delta X\subseteq Y$. Lemma 3 then shows that the quotient
+\[
+\operatorname{loc}_{\mathfrak p}(X)\big/
+\bigl(\operatorname{loc}_{\mathfrak p}(X)\cap\operatorname{loc}_{\mathfrak p}(Y)\bigr)
+\]
+has finite length. This finiteness will justify the use of Lemma 6.
+
+For the full lattices $A,B,C$, Lemma 8 gives
+\[
+\operatorname{loc}_{R\setminus\{0\}}(A)
+=
+\operatorname{loc}_{R\setminus\{0\}}(B)
+=
+\operatorname{loc}_{R\setminus\{0\}}(C)
+=V.
+\]
+Let $D=A\cap B\cap C$. Localization commutes with finite intersections, so $\operatorname{loc}_{R\setminus\{0\}}(D)=V$. Hence the lengths needed in Lemma 6 are finite. Applying Lemma 6 to the pairs $(A,C)$ with common submodule $D$, to $(A,B)$ with common submodule $D$, and to $(B,C)$ with common submodule $D$, we obtain
+\[
+\operatorname{lidx}_{\mathfrak p}(A,C)
+=
+\operatorname{locLen}_{\mathfrak p}(A,D)-\operatorname{locLen}_{\mathfrak p}(C,D),
+\]
+\[
+\operatorname{lidx}_{\mathfrak p}(A,B)
+=
+\operatorname{locLen}_{\mathfrak p}(A,D)-\operatorname{locLen}_{\mathfrak p}(B,D),
+\]
+and
+\[
+\operatorname{lidx}_{\mathfrak p}(B,C)
+=
+\operatorname{locLen}_{\mathfrak p}(B,D)-\operatorname{locLen}_{\mathfrak p}(C,D).
+\]
+
+Assertion 1 is immediate from the definition of $\operatorname{lidx}_{\mathfrak p}$ and the symmetry of intersection. Assertion 2 is also immediate from the definition, since $A\cap B=B\cap A$. For assertion 3, adding the second and third displayed identities gives
+\[
+\operatorname{lidx}_{\mathfrak p}(A,B)+\operatorname{lidx}_{\mathfrak p}(B,C)
+=
+\operatorname{locLen}_{\mathfrak p}(A,D)-\operatorname{locLen}_{\mathfrak p}(C,D)
+=
+\operatorname{lidx}_{\mathfrak p}(A,C).
+\]
+
+For assertion 4, if $B\subseteq A$, then $A\cap B=B$. Therefore
+\[
+\operatorname{lidx}_{\mathfrak p}(A,B)
+=
+\operatorname{locLen}_{\mathfrak p}(A,B)-\operatorname{locLen}_{\mathfrak p}(B,B)
+=
+\operatorname{locLen}_{\mathfrak p}(A,B),
+\]
+where Lemma 5 gives $\operatorname{locLen}_{\mathfrak p}(B,B)=0$.
+
+For assertion 5, if $A$ is unimodular, then $A^*_h=A$. Hence
+\[
+\operatorname{jIdx}_h(\mathfrak p,A)
+=
+\operatorname{lidx}_{\mathfrak p}(A,A^*_h)
+=
+\operatorname{lidx}_{\mathfrak p}(A,A)
+=
+0
+\]
+by assertion 1.
+
+For assertion 6, assume that $A$ is integral. For $x,y\in A$, the integrality hypothesis gives $h(y,x)\in\operatorname{im}(R\to K)$. By the definition of the dual, this means $x\in A^*_h$. Hence $A\subseteq A^*_h$, and therefore $A\cap A^*_h=A$. Using Lemma 5,
+\[
+\operatorname{jIdx}_h(\mathfrak p,A)
+=
+\operatorname{lidx}_{\mathfrak p}(A,A^*_h)
+=
+\operatorname{locLen}_{\mathfrak p}(A,A)-\operatorname{locLen}_{\mathfrak p}(A^*_h,A)
+=
+-\operatorname{locLen}_{\mathfrak p}(A^*_h,A)\le 0.
+\]
+It remains to identify when this integer is zero. By Lemma 9, $A^*_h$ is contained in a finitely generated $R$-submodule. Since $R$ is Noetherian, $A^*_h$ itself is finitely generated; and since $A\subseteq A^*_h$ and $A$ spans $V$ over $K$, also $A^*_h$ spans $V$ over $K$. Thus $A^*_h$ is a full lattice, and the finiteness fact above applies, so $\operatorname{locLen}_{\mathfrak p}(A^*_h,A)$ is a finite length. The quotient
+\[
+\operatorname{loc}_{\mathfrak p}(A^*_h)\big/\operatorname{loc}_{\mathfrak p}(A)
+\]
+has length zero exactly when it is the zero module. Because $A\subseteq A^*_h$, this is equivalent to
+\[
+\operatorname{loc}_{\mathfrak p}(A^*_h)=\operatorname{loc}_{\mathfrak p}(A).
+\]
+Therefore $\operatorname{jIdx}_h(\mathfrak p,A)=0$ if and only if the localizations of $A^*_h$ and $A$ at $\mathfrak p$ coincide. This completes the proof.

@@ -1,427 +1,208 @@
 ---
 module: "src/Formalism/GL3MeanSquares/ModelCocycleExponent.lean"
-declarations: ["Formalism.HermitianLattices.ModelCocycles.GenusOneCharacter", "Formalism.HermitianLattices.ModelCocycles.EpsTeichAll"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "b36285120278e52da807f83417c3aaff9858f863d7dec245536c69572d0806f7", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 13, "undecided": 4, "verified": 2, "wrong": 7}
 ---
 
-# Setting
+# Mathematical Exposition
 
-All declarations live in the namespace `Formalism.HermitianLattices.ModelCocycles`. The module opens `Finset` and `Formalism.HermitianLattices.IntegralLatticeDensity`, so finite sums and products and the imported coboundary function are available unqualified. There are no ambient variables or hypotheses outside the individual declarations. Every declaration is a plain definition of a closed proposition; none is a theorem, structure, class, instance, or marked noncomputable.
+This module states thirteen named propositions (without proving them) around a model-cocycle calculation. Each definition below packages a mathematical statement as a proposition rather than proving it here. The central device is the defect of a map between additive groups: for an additive group \(G_{\mathrm{cob}}\), an additive group \(H_{\mathrm{cob}}\), and a function \(\phi:G_{\mathrm{cob}}\to H_{\mathrm{cob}}\), set
+\[
+\Delta_\phi(x,y)=\phi(x+y)-\phi(x)-\phi(y).
+\]
+This measures the failure of \(\phi\) to be additive. The assertions below use this defect to express adjointness under involutions and scalar actions, vanishing criteria for isotropic combinations, uniqueness of roots of formal power series, integrality of formal logarithms, character identities, Witt-vector Frobenius behavior, and two explicit exponent formulas.
 
-In the statements below, binders written with parentheses in the original are explicit quantifiers; binders written in square brackets are implicit typeclass instance arguments. Every type variable denoted `Type` in the source is a universe-polymorphic Lean type, not required to be `Type 0` or to lie in an arbitrary `Sort`.
+<!-- lean: Formalism.HermitianLattices.ModelCocycles.AdjointFromNorm -->
+**Definition 1 (Adjoint-from-norm proposition).** This proposition asserts the following. Let \(Z,O\) be commutative rings, with \(O\) equipped with an involution \(\alpha\mapsto\alpha^*\), and let \(O\) be a \(Z\)-algebra via \(\mathrm{alg}:Z\to O\). Let \(M\) be an \(O\)-module, \(Q\) a \(Z\)-module, \(\phi:M\to Q\), and \(\nu:O\to Z\). Suppose that
+\[
+\mathrm{alg}(\nu(\beta))=\beta^*\beta
+\]
+for every \(\beta\in O\), and that
+\[
+\Delta_{\phi}(a,\mathrm{alg}(z)b)=z\,\Delta_{\phi}(a,b)
+\]
+for every \(z\in Z\) and \(a,b\in M\). Suppose also that for a unit \(\alpha\in O^\times\), one has
+\[
+\phi(\alpha u)=\nu(\alpha)\phi(u)
+\]
+for every \(u\in M\). Then for all \(a,b\in M\),
+\[
+\Delta_{\phi}(\alpha a,b)=\Delta_{\phi}(a,\alpha^* b).
+\]
 
-I write $\operatorname{cob}_\varphi(a,b)$ for the imported function `Formalism.HermitianLattices.IntegralLatticeDensity.cob φ a b`. I write $\operatorname{star}$ for the star operation, $\operatorname{algebraMap}_{Z,O}$ for the algebra map $Z\to O$, and $O^\times$ for the unit group of $O$.
+<!-- lean: Formalism.HermitianLattices.ModelCocycles.AdjointAdd -->
+**Definition 2 (Additivity of adjoint scalars).** Let \(O\) be a commutative ring with involution, \(M\) an \(O\)-module, \(Q\) an additive group, and \(\phi:M\to Q\). Assume that \(\Delta_{\phi}\) is additive in its first argument:
+\[
+\Delta_{\phi}(a+a',b)=\Delta_{\phi}(a,b)+\Delta_{\phi}(a',b)
+\]
+for all \(a,a',b\in M\). If \(\alpha,\alpha'\in O\) satisfy
+\[
+\Delta_{\phi}(\alpha a,b)=\Delta_{\phi}(a,\alpha^* b),
+\qquad
+\Delta_{\phi}(\alpha' a,b)=\Delta_{\phi}(a,(\alpha')^* b)
+\]
+for all \(a,b\in M\), then \(\alpha+\alpha'\) satisfies the same identity:
+\[
+\Delta_{\phi}((\alpha+\alpha')a,b)=\Delta_{\phi}(a,(\alpha+\alpha')^* b).
+\]
 
-## D1. `Formalism.HermitianLattices.ModelCocycles.AdjointFromNorm`
+<!-- lean: Formalism.HermitianLattices.ModelCocycles.SplitVanish -->
+**Definition 3 (Splitting vanishing).** Let \(Z\) be a commutative ring, \(M,Q\) be \(Z\)-modules, \(\phi:M\to Q\), and \(a,\bar a\in Z\). Assume:
+1. \(\Delta_{\phi}\) is additive in its first argument;
+2. \(\Delta_{\phi}(z x,y)=z\,\Delta_{\phi}(x,y)\) for all \(z\in Z\) and \(x,y\in M\);
+3. \(\Delta_{\phi}(a x,y)=\Delta_{\phi}(x,\bar a y)\) for all \(x,y\in M\);
+4. \(a-\bar a\) is a unit of \(Z\);
+5. \(\phi(-u)=\phi(u)\) for all \(u\in M\);
+6. \(\phi(0)=0\);
+7. \(Q\) has no nonzero \(2\)-torsion: if \(q+q=0\), then \(q=0\).
 
-Defines the proposition: for all types $Z,O,M,Q$ with the instance assumptions, in order, that $Z$ is a commutative ring, $O$ is a commutative ring, $O$ has a star-ring structure, $O$ is a $Z$-algebra, $M$ is an additive commutative group, $M$ is an $O$-module, $Q$ is an additive commutative group, and $Q$ is a $Z$-module; for all $\varphi:M\to Q$ and $\mathrm{nm}:O\to Z$, if
+Then \(\Delta_{\phi}(x,y)=0\) for all \(x,y\in M\), and \(\phi(u)=0\) for all \(u\in M\).
 
-1. for every $\alpha:O$,
-   
+<!-- lean: Formalism.HermitianLattices.ModelCocycles.IsotropicZero -->
+**Definition 4 (Isotropic sums vanish).** Let \(Z,O\) be commutative rings, with \(O\) a star ring, and let \(O\) be a \(Z\)-algebra via an injective map \(\mathrm{alg}:Z\to O\). Let \(M\) be an \(O\)-module, \(Q\) a \(Z\)-module, \(\phi:M\to Q\), and \(\nu:O\to Z\). Suppose that
+\[
+\mathrm{alg}(\nu(\alpha))=\alpha^*\alpha
+\]
+for all \(\alpha\in O\), that \(\Delta_{\phi}\) is additive in its first argument, that
+\[
+\Delta_{\phi}(\alpha a,b)=\Delta_{\phi}(a,\alpha^* b)
+\]
+for all \(\alpha\in O\) and \(a,b\in M\), and that
+\[
+\phi(\alpha u)=\nu(\alpha)\phi(u)
+\]
+for all \(\alpha\in O\) and \(u\in M\). Let \(n,\iota\) be finite index sets, and let \(f_{e,i}\in O\) be indexed by \(e\in\iota\), \(i\in n\). If
+\[
+\sum_{i\in n} f_{e,i}^* f_{e',i}=0
+\]
+for all \(e,e'\in\iota\), then for every family \(t_e\in M\),
+\[
+\sum_{i\in n}\phi\!\left(\sum_{e\in\iota} f_{e,i} t_e\right)=0.
+\]
 
-$$
-\operatorname{algebraMap}_{Z,O}(\mathrm{nm}(\alpha))=\operatorname{star}(\alpha)\alpha,
-$$
+<!-- lean: Formalism.HermitianLattices.ModelCocycles.CrossTermsVanish -->
+**Definition 5 (Cross terms have order two).** Let \(M,N,Q\) be additive abelian groups and \(\Phi:M\times N\to Q\). Assume that \(\Delta_{\Phi}\) is additive in its first argument on the product group \(M\times N\), and that
+\[
+\Phi(-x,y)=\Phi(x,y)
+\]
+for all \(x\in M\), \(y\in N\). Then for all \(x\in M\), \(y\in N\),
+\[
+\Delta_{\Phi}((x,0),(0,y))+\Delta_{\Phi}((x,0),(0,y))=0.
+\]
+Thus twice the cross defect vanishes.
 
-2. for every $z:Z$ and $a,b:M$,
-   
+<!-- lean: Formalism.HermitianLattices.ModelCocycles.EqualPowers -->
+**Definition 6 (Unique \(N\)-th roots of formal power series).** Let \(R\) be a commutative integral domain of characteristic zero, let \(\Sigma\) be any set of variables, and let \(N\) be a positive natural number. If \(f,g\in R[[X_{\Sigma}]]\) are multivariate formal power series with constant coefficient \(1\) and if
+\[
+f^{N}=g^{N},
+\]
+then \(f=g\).
 
-$$
-\operatorname{cob}_\varphi(a,\operatorname{algebraMap}_{Z,O}(z)\bullet b)
-   =z\bullet \operatorname{cob}_\varphi(a,b),
-$$
+<!-- lean: Formalism.HermitianLattices.ModelCocycles.JetsOfLogUnit -->
+**Definition 7 (Integrality of jets of a formal logarithm).** Let \(K\) be a field of characteristic zero, \(R\subseteq K\) a subring, and \(U,f\in K[[x]]\) formal power series. Assume that every coefficient of \(U\) lies in \(R\), that the constant coefficient of \(U\) is \(1\), and that
+\[
+f'\,U=U'
+\]
+in \(K[[x]]\). Then for every integer \(n\ge 1\),
+\[
+n!\,[x^n]f\in R.
+\]
 
-then for every unit $\alpha:O^\times$, if for every $u:M$,
+<!-- lean: Formalism.HermitianLattices.ModelCocycles.GenusOneCharacter -->
+**Definition 8 (Genus-one character identity).** Let \(x=(a,b)\in(\mathbb Z/2)^2\), and let \(\tilde a,\tilde b\in\{0,1\}\) be the representatives of \(a,b\). Put \(\varepsilon(x)=1\) if \(x=0\) and \(\varepsilon(x)=-1\) otherwise. Then
+\[
+\varepsilon(x)(-1)^{\tilde a+\tilde b}=(-1)^{\tilde a\tilde b}.
+\]
 
-$$
-\varphi(\alpha\bullet u)=\mathrm{nm}(\alpha)\bullet \varphi(u),
-$$
+<!-- lean: Formalism.HermitianLattices.ModelCocycles.EpsTeichAll -->
+**Definition 9 (Double Frobenius on a Teichmüller-type root).** Let \(p\) be an odd prime, and let \(\eta\) be an element of the Witt vector ring \(W(\overline{\mathbb F}_{p})\) over the algebraic closure of \(\mathbb F_{p}\). If
+\[
+\eta^{p^2-1}=-1,
+\]
+then the Frobenius on Witt vectors satisfies
+\[
+\operatorname{Frob}^2(\eta)=-\eta.
+\]
 
-then for every $a,b:M$,
-
-$$
-\operatorname{cob}_\varphi(\alpha\bullet a,b)
-=
-\operatorname{cob}_\varphi(a,\operatorname{star}(\alpha)\bullet b),
-$$
-
-where $\alpha$ in the last two displays is coerced from $O^\times$ to $O$.
-
-## D2. `Formalism.HermitianLattices.ModelCocycles.AdjointAdd`
-
-Defines the proposition: for all types $O,M,Q$ with the instance assumptions, in order, that $O$ is a commutative ring, $O$ has a star-ring structure, $M$ is an additive commutative group, $M$ is an $O$-module, and $Q$ is an additive commutative group; for all $\varphi:M\to Q$, if
-
-$$
-\forall a,a',b:M,\quad
-\operatorname{cob}_\varphi(a+a',b)
-=
-\operatorname{cob}_\varphi(a,b)+\operatorname{cob}_\varphi(a',b),
-$$
-
-then for all $\alpha,\alpha':O$, if
-
-$$
-\forall a,b:M,\quad
-\operatorname{cob}_\varphi(\alpha\bullet a,b)
-=
-\operatorname{cob}_\varphi(a,\operatorname{star}(\alpha)\bullet b)
-$$
-
-and
-
-$$
-\forall a,b:M,\quad
-\operatorname{cob}_\varphi(\alpha'\bullet a,b)
-=
-\operatorname{cob}_\varphi(a,\operatorname{star}(\alpha')\bullet b),
-$$
-
+<!-- lean: Formalism.HermitianLattices.ModelCocycles.ChiPower -->
+**Definition 10 (Powers of a unitary character).** Let \(E\) be a field with involution, let \(E^{(1)}\) be its unitary group, and let \(\Psi\) be a finite set of unital ring homomorphisms \(E\to\mathbb C\). Let \(A\) be a commutative group, \(\iota:E^{(1)}\to A\) a group homomorphism, \(K\le A\) a subgroup, and \(\chi:A\to\mathbb T\) a character into the circle group. Assume that \(\chi\) is trivial on \(K\), and that for every unitary \(z\in E^{(1)}\),
+\[
+\chi(\iota(z))=\prod_{\tau\in\Psi}\tau(z)^{-1},
+\]
+with the equality understood in \(\mathbb C\). Then for all \(t\in A\), all \(h\in\mathbb N\), all \(z\in E^{(1)}\), and all \(k\in K\), if
+\[
+t^h=\iota(z)k,
+\]
 then
+\[
+\chi(t)^h=\prod_{\tau\in\Psi}\tau(z)^{-1}.
+\]
 
-$$
-\forall a,b:M,\quad
-\operatorname{cob}_\varphi((\alpha+\alpha')\bullet a,b)
-=
-\operatorname{cob}_\varphi(a,\operatorname{star}(\alpha+\alpha')\bullet b).
-$$
+<!-- lean: Formalism.HermitianLattices.ModelCocycles.ChiModulusAll -->
+**Definition 11 (Modulus of the character power).** Let \(E\) be a field with involution, \(\Psi\) a finite set of unital ring homomorphisms \(E\to\mathbb C\), \(A\) a commutative group, \(\iota:E^{(1)}\to A\), \(K\le A\), and \(\chi:A\to\mathbb T\). Assume that every unital ring homomorphism \(\tau:E\to\mathbb C\) is star-preserving:
+\[
+\tau(x^*)=\overline{\tau(x)}
+\]
+for all \(x\in E\). Assume also that \(\chi\) is trivial on \(K\), and that for every unitary \(z\in E^{(1)}\),
+\[
+\chi(\iota(z))=\prod_{\tau\in\Psi}\tau(z)^{-1}.
+\]
+Then for all \(t\in A\), all positive \(h\in\mathbb N\), all \(z\in E^{(1)}\), and all \(k\in K\), if
+\[
+t^h=\iota(z)k,
+\]
+then for every unital ring homomorphism \(s:\mathbb C\to\mathbb C\),
+\[
+\lVert s(\chi(t))\rVert=1,
+\]
+where the norm is the complex absolute value.
 
-## D3. `Formalism.HermitianLattices.ModelCocycles.SplitVanish`
+<!-- lean: Formalism.HermitianLattices.ModelCocycles.ModelCocycleExponent -->
+**Definition 12 (Characteristic-zero model cocycle exponent).** Let \(E\) be a field of characteristic zero with involution, let \(V\) be an additive abelian group, let \(h:V\times V\to E\), and let \(s\in E\) satisfy
+\[
+s^*=-s.
+\]
+Assume that \(h\) is additive in its first argument,
+\[
+h(u+u',v)=h(u,v)+h(u',v),
+\]
+and Hermitian,
+\[
+h(u,v)=h(v,u)^*.
+\]
+Let \(a,b\in E\) be fixed by the involution, and suppose that for some \(x,y\in V\),
+\[
+h(x,y)=\frac{a+bs}{2}.
+\]
+Then
+\[
+\frac{b}{2}
+-\frac{h(x+y,x+y)-h(x,x)-h(y,y)}{2}
+=\frac{b-a}{2}.
+\]
 
-Defines the proposition: for all types $Z,M,Q$ with the instance assumptions, in order, that $Z$ is a commutative ring, $M$ is an additive commutative group, $M$ is a $Z$-module, $Q$ is an additive commutative group, and $Q$ is a $Z$-module; for all $\varphi:M\to Q$ and $a,\bar a:Z$, if
-
-1. for all $x,x',y:M$,
-   
-
-$$
-\operatorname{cob}_\varphi(x+x',y)
-   =
-   \operatorname{cob}_\varphi(x,y)+\operatorname{cob}_\varphi(x',y),
-$$
-
-2. for all $z:Z$ and $x,y:M$,
-   
-
-$$
-\operatorname{cob}_\varphi(z\bullet x,y)
-   =
-   z\bullet \operatorname{cob}_\varphi(x,y),
-$$
-
-3. for all $x,y:M$,
-   
-
-$$
-\operatorname{cob}_\varphi(a\bullet x,y)
-   =
-   \operatorname{cob}_\varphi(x,\bar a\bullet y),
-$$
-
-4. $a-\bar a$ is a unit in $Z$,
-5. for all $u:M$, $\varphi(-u)=\varphi(u)$,
-6. $\varphi(0)=0$,
-7. for all $x:Q$, if $x+x=0$, then $x=0$,
-
-then
-
-$$
-\bigl(\forall x,y:M,\ \operatorname{cob}_\varphi(x,y)=0\bigr)
-\quad\text{and}\quad
-\bigl(\forall u:M,\ \varphi(u)=0\bigr).
-$$
-
-## D4. `Formalism.HermitianLattices.ModelCocycles.IsotropicZero`
-
-Defines the proposition: for all types $Z,O,M,Q$ with the instance assumptions, in order, that $Z$ is a commutative ring, $O$ is a commutative ring, $O$ has a star-ring structure, $O$ is a $Z$-algebra, $M$ is an additive commutative group, $M$ is an $O$-module, $Q$ is an additive commutative group, and $Q$ is a $Z$-module; for all $\varphi:M\to Q$ and $\mathrm{nm}:O\to Z$, if
-
-1. the algebra map $Z\to O$ is injective,
-2. for every $\alpha:O$,
-   
-
-$$
-\operatorname{algebraMap}_{Z,O}(\mathrm{nm}(\alpha))
-   =
-   \operatorname{star}(\alpha)\alpha,
-$$
-
-3. for all $a,a',b:M$,
-   
-
-$$
-\operatorname{cob}_\varphi(a+a',b)
-   =
-   \operatorname{cob}_\varphi(a,b)+\operatorname{cob}_\varphi(a',b),
-$$
-
-4. for all $\alpha:O$ and $a,b:M$,
-   
-
-$$
-\operatorname{cob}_\varphi(\alpha\bullet a,b)
-   =
-   \operatorname{cob}_\varphi(a,\operatorname{star}(\alpha)\bullet b),
-$$
-
-5. for all $\alpha:O$ and $u:M$,
-   
-
-$$
-\varphi(\alpha\bullet u)=\mathrm{nm}(\alpha)\bullet \varphi(u),
-$$
-
-then for all finite types $n,\iota$ and all $f:\iota\to n\to O$, if
-
-$$
-\forall e,e':\iota,\quad
-\sum_{i:n}\operatorname{star}(f(e,i))f(e',i)=0,
-$$
-
-then for every $t:\iota\to M$,
-
-$$
-\sum_{i:n}
-\varphi\left(\sum_{e:\iota} f(e,i)\bullet t(e)\right)
-=
-0.
-$$
-
-## D5. `Formalism.HermitianLattices.ModelCocycles.CrossTermsVanish`
-
-Defines the proposition: for all types $M,N,Q$ with the instance assumptions that $M,N,Q$ are additive commutative groups; for all $\Phi:M\times N\to Q$, if
-
-1. for all $a,a',b:M\times N$,
-   
-
-$$
-\operatorname{cob}_\Phi(a+a',b)
-   =
-   \operatorname{cob}_\Phi(a,b)+\operatorname{cob}_\Phi(a',b),
-$$
-
-2. for all $x:M$ and $y:N$,
-   
-
-$$
-\Phi(-x,y)=\Phi(x,y),
-$$
-
-then for all $x:M$ and $y:N$,
-
-$$
-\operatorname{cob}_\Phi((x,0),(0,y))
+<!-- lean: Formalism.HermitianLattices.ModelCocycles.ModelCocycleTwo -->
+**Definition 13 (2-adic model cocycle identity).** This proposition asserts that for every \(d\in\mathbb N\) satisfying \(d\equiv 7\pmod 8\), there exists \(\delta\in\mathbb Q_2\) with
+\[
+\delta^2=-d.
+\]
+Moreover, for every such \(\delta\), the two elements
+\[
+\frac{1-\delta}{2\delta},
+\qquad
+-\frac{1+\delta}{2\delta}
+\]
+are \(2\)-adically integral, and for all \(u,v\in\mathbb Q_2\),
+\[
+\frac{1-\delta}{2\delta}\cdot\frac{u+v\delta}{2}
 +
-\operatorname{cob}_\Phi((x,0),(0,y))
-=0.
-$$
-
-## D6. `Formalism.HermitianLattices.ModelCocycles.EqualPowers`
-
-Defines the proposition: for all types $R,\sigma$ with the instance assumptions that $R$ is a commutative ring, an integral domain, and has characteristic zero; for all $N:\mathbb N$ and all multivariate formal power series $f,g\in R[[\sigma]]$, if
-
-1. $0<N$,
-2. the constant coefficient of $f$ is $1$,
-3. the constant coefficient of $g$ is $1$,
-4. $f^N=g^N$,
-
-then $f=g$.
-
-## D7. `Formalism.HermitianLattices.ModelCocycles.JetsOfLogUnit`
-
-Defines the proposition: for all types $K$ with the instance assumptions that $K$ is a field of characteristic zero; for every subring $R\subseteq K$ and every pair of univariate formal power series $U,f\in K[[X]]$, if
-
-1. for every $n:\mathbb N$, the coefficient of $X^n$ in $U$ lies in $R$,
-2. the constant coefficient of $U$ is $1$,
-3. the formal derivative of $f$ times $U$ equals the formal derivative of $U$,
-
-then for every $n:\mathbb N$ with $1\le n$,
-
-$$
-(n!)\cdot \operatorname{coeff}_n(f)\in R,
-$$
-
-where $n!$ is regarded as an element of $K$.
-
-## D8. `Formalism.HermitianLattices.ModelCocycles.GenusOneCharacter`
-
-Defines the proposition: for every $x\in(\mathbb Z/2\mathbb Z)\times(\mathbb Z/2\mathbb Z)$,
-
-$$
-\bigl(\text{if }x=0\text{ then }1\text{ else }-1\bigr)
-\cdot (-1)^{\operatorname{val}(x_1+x_2)}
+\left(-\frac{1+\delta}{2\delta}\right)\cdot\frac{u-v\delta}{2}
 =
-(-1)^{\operatorname{val}(x_1x_2)},
-$$
-
-where $x_1,x_2$ are the two components of $x$ in $\mathbb Z/2\mathbb Z$, the sums and products are taken in $\mathbb Z/2\mathbb Z$, and $\operatorname{val}$ is the natural representative in $\{0,1\}$. The equality is in $\mathbb Z$.
-
-## D9. `Formalism.HermitianLattices.ModelCocycles.EpsTeichAll`
-
-Defines the proposition: for every natural number $p$ with $p$ prime, if $p\ne 2$, then for every Witt vector
-
-$$
-\varepsilon\in W_p(\overline{\mathbb F_p}),
-$$
-
-where $\overline{\mathbb F_p}$ is the algebraic closure of $\mathbb Z/p\mathbb Z$, if
-
-$$
-\varepsilon^{p^2-1}=-1,
-$$
-
-then
-
-$$
-\operatorname{frobenius}(\operatorname{frobenius}(\varepsilon))=-\varepsilon.
-$$
-
-The Frobenius maps are the Witt-vector Frobenius maps, and all equalities are in the Witt-vector ring.
-
-## D10. `Formalism.HermitianLattices.ModelCocycles.ChiPower`
-
-Defines the proposition: for all types $E,A$ with the instance assumptions that $E$ is a field with a star-ring structure and $A$ is a commutative group; for every finite set $\Psi$ of ring homomorphisms $E\to\mathbb C$, every group homomorphism $\iota:\operatorname{unitary}(E)\to A$, every subgroup $K\le A$, and every group homomorphism $\chi:A\to \mathrm{Circle}$, if
-
-1. for every $k\in K$, $\chi(k)=1$,
-2. for every unitary $z\in \operatorname{unitary}(E)$,
-   
-
-$$
-\chi(\iota(z))
-   =
-   \prod_{\tau\in\Psi}\tau(z)^{-1},
-$$
-
-   with both sides regarded in $\mathbb C$,
-
-then for every $t:A$, $h:\mathbb N$, $z\in\operatorname{unitary}(E)$, and $k:A$, if $k\in K$ and
-
-$$
-t^h=\iota(z)k
-$$
-
-in $A$, then
-
-$$
-\chi(t)^h
-=
-\prod_{\tau\in\Psi}\tau(z)^{-1}
-$$
-
-in $\mathbb C$, where $\chi(t)\in\mathrm{Circle}$ is coerced to $\mathbb C$.
-
-## D11. `Formalism.HermitianLattices.ModelCocycles.ChiModulusAll`
-
-Defines the proposition: for all types $E,A$ with the instance assumptions that $E$ is a field with a star-ring structure and $A$ is a commutative group; for every finite set $\Psi$ of ring homomorphisms $E\to\mathbb C$, every group homomorphism $\iota:\operatorname{unitary}(E)\to A$, every subgroup $K\le A$, and every group homomorphism $\chi:A\to \mathrm{Circle}$, if
-
-1. every ring homomorphism $\tau:E\to\mathbb C$ satisfies
-   
-
-$$
-\tau(\operatorname{star}(x))
-   =
-   \overline{\tau(x)}
-   \quad\text{for all }x:E,
-$$
-
-   where the bar is complex conjugation,
-2. for every $k\in K$, $\chi(k)=1$,
-3. for every unitary $z\in\operatorname{unitary}(E)$,
-   
-
-$$
-\chi(\iota(z))
-   =
-   \prod_{\tau\in\Psi}\tau(z)^{-1}
-$$
-
-   in $\mathbb C$,
-
-then for every $t:A$, positive $h:\mathbb N$, $z\in\operatorname{unitary}(E)$, and $k:A$, if $k\in K$ and
-
-$$
-t^h=\iota(z)k
-$$
-
-in $A$, then for every ring homomorphism $s:\mathbb C\to\mathbb C$,
-
-$$
-\left\|s\bigl(\chi(t)\bigr)\right\|=1,
-$$
-
-where $\chi(t)\in\mathrm{Circle}$ is coerced to $\mathbb C$ before applying $s$, and the norm is the complex absolute value.
-
-## D12. `Formalism.HermitianLattices.ModelCocycles.ModelCocycleExponent`
-
-Defines the proposition: for all types $E,V$ with the instance assumptions that $E$ is a field of characteristic zero with a star-ring structure and $V$ is an additive commutative group; for every function $h:V\to V\to E$ and every $s:E$, if
-
-1. for all $x,x',y:V$,
-   
-
-$$
-h(x+x',y)=h(x,y)+h(x',y),
-$$
-
-2. for all $x,y:V$,
-   
-
-$$
-h(x,y)=\operatorname{star}(h(y,x)),
-$$
-
-3. $\operatorname{star}(s)=-s$,
-
-then for all $x,y:V$ and $a,b:E$, if $\operatorname{star}(a)=a$, $\operatorname{star}(b)=b$, and
-
-$$
-h(x,y)=\frac{a+bs}{2},
-$$
-
-then
-
-$$
-\frac b2
--
-\frac{h(x+y,x+y)-h(x,x)-h(y,y)}2
-=
-\frac{b-a}{2},
-$$
-
-with all arithmetic and division by $2$ taken in $E$.
-
-## D13. `Formalism.HermitianLattices.ModelCocycles.ModelCocycleTwo`
-
-Defines the proposition: for every natural number $d$, if $d\equiv 7\pmod 8$, then
-
-1. there exists $\delta\in\mathbb Q_2$ such that
-   
-
-$$
-\delta^2=-d,
-$$
-
-   where $d$ is regarded as an element of $\mathbb Q_2$;
-2. for every $\delta\in\mathbb Q_2$ satisfying $\delta^2=-d$,
-   
-
-$$
-\left\|\frac{1-\delta}{2\delta}\right\|\le 1,
-   \qquad
-   \left\|\frac{-(1+\delta)}{2\delta}\right\|\le 1,
-$$
-
-   and for all $a,b\in\mathbb Q_2$,
-   
-
-$$
-\frac{1-\delta}{2\delta}\cdot\frac{a+b\delta}{2}
-   +
-   \frac{-(1+\delta)}{2\delta}\cdot\frac{a-b\delta}{2}
-   =
-   \frac{b-a}{2}.
-$$
-
-Here $\mathbb Q_2$ is the field of $2$-adic numbers and $\|\cdot\|$ is its $2$-adic norm.
+\frac{v-u}{2}.
+\]
+Here the norm used for \(2\)-adic integrality is the \(2\)-adic absolute value.

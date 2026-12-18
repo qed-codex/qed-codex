@@ -1,149 +1,128 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/FockSpaceTableaux/PeelLead.lean"
-declarations: ["Formalism.GradedWeylDivisibility.sliceLeading"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "21f054fde29503c5c0c38b754827a9bed1dc4c62ecdd565869f06da31095ae71", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is contained in the namespace `Formalism.GradedWeylDivisibility`. It opens `MvPolynomial` and the `MonomialOrder` notation scope. The whole module is inside a `noncomputable section`; the listed declaration is a theorem, so this affects no computational data here.
+The main result is the **slice-leading identity** for weighted homogeneous polynomials. It says that after one fixes a pair of columns \(l<j\), collapses their weights to the column \(l\), and peels off the largest surviving exponent in that column, the column-major lexicographic leading exponent of the original polynomial is obtained by restoring the complementary exponent in column \(j\) and adding the leading exponent of the peeled polynomial. The central idea is to compare the leading monomial of the original polynomial with the monomial obtained by lifting the leading monomial of the peeled polynomial back through the paired-weight homogeneity relation.
 
-There are no ambient variables declared once for all declarations. Every parameter is quantified inside the proposition `PeelLead`, whose proof is the theorem below. In `PeelLead`, the type `B` is quantified as `B : Type` (the ordinary `Type`, not a universe-polymorphic `Type u`), and it is equipped with `CommRing B` and `IsDomain B` instances.
+Let \(R\) be a commutative domain. Fix integers \(r,n\ge 0\), and write the variables as \(x_{b,t}\) for rows \(b\in\{0,\dots,r-1\}\) and columns \(t\in\{0,\dots,n-1\}\). An exponent vector is a finitely supported function
+\[
+m:\{0,\dots,r-1\}\times\{0,\dots,n-1\}\to \mathbb N,
+\]
+and we write
+\[
+X^m=\prod_{b,t} x_{b,t}^{m(b,t)}.
+\]
+For a polynomial \(h\), its support is the set of exponent vectors \(m\) for which the coefficient of \(X^m\) in \(h\) is nonzero.
 
-The notation used includes `Fin n` and `Fin r` for finite index types, `Fin r × Fin n →₀ ℕ` for finitely supported exponent vectors, and `MvPolynomial (Fin r × Fin n) B` for polynomials in the variables `Fin r × Fin n` over `B`. The monomial order `colLex r n` is used to take `degree` and to compare exponents.
+Fix columns \(l<j\). The paired weight map \(W_{l,j}\) sends an exponent vector \(m\) to the exponent vector \(W_{l,j}(m)\) defined by
+\[
+W_{l,j}(m)(b,l)=m(b,l)+m(b,j),\qquad
+W_{l,j}(m)(b,t)=m(b,t)\quad(t\ne l,j),\qquad
+W_{l,j}(m)(b,j)=0.
+\]
+Thus the two columns \(l\) and \(j\) are collapsed to the single weight coordinate in column \(l\). A polynomial \(g\) is weighted homogeneous of weight \(\omega\) for this pairing if every monomial occurring in \(g\) has weighted exponent \(\omega\), i.e. \(W_{l,j}(m)=\omega\) for every \(m\) in the support of \(g\).
 
-## D1. `Formalism.GradedWeylDivisibility.sliceLeading`
+The column-major lexicographic order on exponent vectors compares two vectors by looking at the first variable in the order
+\[
+(0,0),(1,0),\dots,(r-1,0),(0,1),(1,1),\dots,(r-1,1),\dots,(0,n-1),\dots,(r-1,n-1),
+\]
+i.e. columns are read from left to right and rows from top to bottom within a column. At the first coordinate where the two exponent vectors differ, the larger exponent is declared larger. For a nonzero polynomial \(h\), let \(\operatorname{lead}_{\mathrm{colLex}}(h)\) denote the largest exponent vector in the support of \(h\) under this order.
 
-The theorem `Formalism.GradedWeylDivisibility.sliceLeading` proves the proposition `PeelLead`.
+Fix also a row \(a_0\). For an exponent vector \(m\), let \(\pi(m)\) be the exponent vector obtained from \(m\) by setting the two coordinates \((a_0,l)\) and \((a_0,j)\) to zero and leaving all other coordinates unchanged. For \(k\in\mathbb N\), define the peeled polynomial
+\[
+\operatorname{Peel}_k(g)
+=
+\sum_{\substack{m\in \operatorname{supp}(g)\\ m(a_0,l)=k}}
+c_m X^{\pi(m)},
+\]
+where \(c_m\) is the coefficient of \(X^m\) in \(g\). Thus \(\operatorname{Peel}_k(g)\) keeps exactly the monomials whose \((a_0,l)\)-exponent is \(k\) and then deletes the two paired coordinates in row \(a_0\).
 
-Unfolded, it states the following. Let `B` be a type in `Type` with a commutative ring structure and an integral domain structure. Let `r n : ℕ`, let `l j : Fin n` with `l < j`, let `a0 : Fin r`, let `ω : Fin r × Fin n →₀ ℕ`, let `g : MvPolynomial (Fin r × Fin n) B`, and let `K : ℕ`. Assume:
+Let \(\varepsilon_{b,t}\) denote the standard basis exponent vector with value \(1\) at \((b,t)\) and value \(0\) elsewhere. All additions of exponent vectors are pointwise, and subtraction of natural numbers is truncated subtraction.
 
-1. `g` is weighted homogeneous for the weight function `pairW l j` with weight `ω`.
-2. For every `b : Fin r`, if `b < a0`, then `ω (b, l) = 0`.
-3. `peel l j a0 K g ≠ 0`.
-4. For every `k : ℕ`, if `K < k`, then `peel l j a0 k g = 0`.
+<!-- lean: Formalism.GradedWeylDivisibility.sliceLeading -->
+**Theorem 1 (Slice-leading identity).** Let \(R\) be a commutative domain. Fix \(r,n\ge 0\), columns \(l<j\), a row \(a_0\), an exponent vector \(\omega\), a polynomial \(g\in R[x_{b,t}]\), and \(K\in\mathbb N\). Assume:
+
+1. \(g\) is weighted homogeneous of weight \(\omega\) for the paired weight map \(W_{l,j}\);
+2. for every row \(b<a_0\), one has \(\omega(b,l)=0\);
+3. \(\operatorname{Peel}_K(g)\ne 0\);
+4. for every \(k>K\), one has \(\operatorname{Peel}_k(g)=0\).
 
 Then
-
-$$
-(\mathrm{colLex}\ r\ n).\mathrm{degree}(g)
+\[
+\operatorname{lead}_{\mathrm{colLex}}(g)
 =
-\mathrm{single}_{(a0,l)}(K)
+\varepsilon_{a_0,l}K
 +
-\mathrm{single}_{(a0,j)}\bigl(\omega(a0,l)-K\bigr)
+\varepsilon_{a_0,j}\bigl(\omega(a_0,l)-K\bigr)
 +
-(\mathrm{colLex}\ r\ n).\mathrm{degree}\bigl(\mathrm{peel}\ l\ j\ a0\ K\ g\bigr).
-$$
+\operatorname{lead}_{\mathrm{colLex}}\bigl(\operatorname{Peel}_K(g)\bigr).
+\]
+Under assumptions 1 and 3, the natural-number subtraction \(\omega(a_0,l)-K\) is the ordinary difference, because any monomial with \((a_0,l)\)-exponent \(K\) has its paired exponent in column \(j\) equal to \(\omega(a_0,l)-K\).
 
-Here `single` denotes the finitely supported function which is `1` at the specified index and `0` elsewhere, with the displayed coefficient; addition is pointwise addition of finitely supported functions; subtraction is natural-number subtraction. The expression `(colLex r n).degree` is the leading exponent with respect to the column-lex monomial order.
-
-### Proof description
-
-The proof introduces all parameters and assumptions above. Put
-
-$$
-d = (\mathrm{colLex}\ r\ n).\mathrm{degree}\bigl(\mathrm{peel}\ l\ j\ a0\ K\ g\bigr).
-$$
-
-Because `peel l j a0 K g ≠ 0`, the exponent `d` lies in the support of `peel l j a0 K g`. By `lcplead_mem_support_peel`, there is an exponent `m0` in the support of `g` such that
-
-$$
-m0(a0,l)=K
-\quad\text{and}\quad
-d=\mathrm{erase}(a0,j)\bigl(\mathrm{erase}(a0,l)(m0)\bigr).
-$$
-
-Since `g` is weighted homogeneous for `pairW l j` with weight `ω`, applying `lcplead_recon` to `m0` gives
-
-$$
-m0
+**Proof.** Put \(P_k=\operatorname{Peel}_k(g)\). By assumption 3, \(P_K\ne 0\), so its leading exponent
+\[
+d=\operatorname{lead}_{\mathrm{colLex}}(P_K)
+\]
+is defined. By the definition of the peel operation, \(d=\pi(m_0)\) for some exponent vector \(m_0\) in the support of \(g\) with \(m_0(a_0,l)=K\). Weighted homogeneity at row \(a_0\) gives
+\[
+K+m_0(a_0,j)=W_{l,j}(m_0)(a_0,l)=\omega(a_0,l),
+\]
+so \(m_0(a_0,j)=\omega(a_0,l)-K\). Since \(\pi(m_0)\) deletes the two coordinates \((a_0,l)\) and \((a_0,j)\), we may reconstruct \(m_0\) as
+\[
+m_0
 =
-\mathrm{single}_{(a0,l)}(m0(a0,l))
+\varepsilon_{a_0,l}K
 +
-\mathrm{single}_{(a0,j)}\bigl(\omega(a0,l)-m0(a0,l)\bigr)
+\varepsilon_{a_0,j}\bigl(\omega(a_0,l)-K\bigr)
 +
-\mathrm{erase}(a0,j)\bigl(\mathrm{erase}(a0,l)(m0)\bigr).
-$$
+d. \tag{1}
+\]
 
-Using `m0(a0,l)=K` and the expression for `d`, this becomes
+We now show that \(m_0\) is the column-major lexicographic leading exponent of \(g\). Let \(m\) be any exponent vector in the support of \(g\). There are three cases according to the value of \(m(a_0,l)\).
 
-$$
-m0
+First suppose \(m(a_0,l)<K\). Consider any coordinate \((b,t)\) preceding \((a_0,l)\) in column-major order. Then either \(t<l\), or \(t=l\) and \(b<a_0\). If \(t<l\), then \(t\ne l,j\), so weighted homogeneity gives
+\[
+m(b,t)=\omega(b,t)=m_0(b,t).
+\]
+If \(t=l\) and \(b<a_0\), then assumption 2 gives \(\omega(b,l)=0\). Weighted homogeneity at row \(b\) gives
+\[
+m(b,l)+m(b,j)=0,\qquad m_0(b,l)+m_0(b,j)=0,
+\]
+so \(m(b,l)=m_0(b,l)=0\). Thus \(m\) and \(m_0\) agree at every coordinate before \((a_0,l)\), while at \((a_0,l)\) we have
+\[
+m(a_0,l)<K=m_0(a_0,l).
+\]
+Therefore \(m<m_0\) in column-major lexicographic order.
+
+Next suppose \(m(a_0,l)=K\). By weighted homogeneity at row \(a_0\),
+\[
+m(a_0,j)=\omega(a_0,l)-K.
+\]
+Hence
+\[
+m
 =
-\mathrm{single}_{(a0,l)}(K)
+\varepsilon_{a_0,l}K
 +
-\mathrm{single}_{(a0,j)}\bigl(\omega(a0,l)-K\bigr)
+\varepsilon_{a_0,j}\bigl(\omega(a_0,l)-K\bigr)
 +
-d.
-$$
+\pi(m).
+\]
+Because \(m\) is in the support of \(g\), the coefficient of \(X^{\pi(m)}\) in \(P_K\) is the coefficient of \(X^m\) in \(g\): any other monomial of \(g\) with the same \((a_0,l)\)-exponent \(K\) and the same deletion \(\pi(m)\) would differ only in its \((a_0,j)\)-exponent, but weighted homogeneity forces that exponent to be \(\omega(a_0,l)-K\). Thus \(\pi(m)\) lies in the support of \(P_K\). Since \(d\) is the leading exponent of \(P_K\), we have \(\pi(m)\le d\). Adding the fixed exponent vector \(\varepsilon_{a_0,l}K+\varepsilon_{a_0,j}(\omega(a_0,l)-K)\) preserves the column-major order, so from (1) we get \(m\le m_0\).
 
-Thus it remains to prove that the leading exponent of `g` is `m0`.
+Finally suppose \(m(a_0,l)>K\). As just noted, weighted homogeneity implies that the coefficient of \(X^{\pi(m)}\) in \(P_{m(a_0,l)}\) is exactly the coefficient of \(X^m\) in \(g\), which is nonzero because \(m\) is in the support of \(g\). Hence \(P_{m(a_0,l)}\ne 0\). But \(m(a_0,l)>K\), contradicting assumption 4. Therefore this case cannot occur.
 
-The proof first notes that `g ≠ 0`; otherwise `m0` could not belong to the support of `g`. Let `toSyn` be the order embedding associated with `colLex r n`. The central claim is:
-
-$$
-\forall m\in \operatorname{supp}(g),\qquad
-\mathrm{toSyn}(m)\le \mathrm{toSyn}(m0).
-$$
-
-This is proved by splitting on the comparison between `m(a0,l)` and `K`.
-
-- If `m(a0,l)<K`, the proof shows `m<m0` in the column-lex order. It uses `colLex_lt_iff` to reduce this to a lexicographic comparison of the transported exponent vectors. The private lexicographic comparison fact says that it suffices to have equality at all earlier indices and strict inequality at the index corresponding to `(a0,l)`. For an earlier index `(b,t)`, `lcplead_cmIdx_lt` gives either `t<l`, or `t=l` and `b<a0`. In the first case, `t≠l` and `t≠j`, so `lcplead_hom_off` shows that both `m` and `m0` have the same coordinate at `(b,t)` as prescribed by `ω`. In the second case, `lcplead_hom_row` gives
-  
-
-$$
-m(b,l)+m(b,j)=\omega(b,l),\qquad
-  m0(b,l)+m0(b,j)=\omega(b,l),
-$$
-
-  and the hypothesis `ω(b,l)=0` for `b<a0` forces both `m(b,l)` and `m0(b,l)` to be zero. At the index `(a0,l)` itself, one has `m(a0,l)<K=m0(a0,l)`. Hence `m<m0`.
-
-- If `m(a0,l)=K`, then `lcplead_coeff_peel` says that the coefficient of
-  
-
-$$
-\mathrm{erase}(a0,j)\bigl(\mathrm{erase}(a0,l)(m)\bigr)
-$$
-
-  in `peel l j a0 K g` equals the coefficient of `m` in `g`. Since `m` is in the support of `g`, this coefficient is nonzero, so the erased exponent lies in the support of `peel l j a0 K g`. The private support-degree bound gives
-  
-
-$$
-\mathrm{toSyn}\bigl(\mathrm{erase}(a0,j)(\mathrm{erase}(a0,l)(m))\bigr)
-  \le
-  \mathrm{toSyn}(d).
-$$
-
-  Applying `lcplead_recon` to both `m` and `m0`, and using that `m(a0,l)=K=m0(a0,l)` and that `toSyn` is additive, yields `toSyn(m) ≤ toSyn(m0)`.
-
-- If `m(a0,l)>K`, then `lcplead_coeff_peel` again shows that the erased exponent has nonzero coefficient in `peel l j a0 (m(a0,l)) g`. But the maximality hypothesis says `peel l j a0 k g = 0` for every `k>K`, so that coefficient must be zero. This contradiction rules out the case.
-
-Thus every exponent in the support of `g` is bounded above by `m0` under `toSyn`. Since `g≠0`, the leading exponent of `g` lies in the support of `g`, so
-
-$$
-\mathrm{toSyn}\bigl((\mathrm{colLex}\ r\ n).\mathrm{degree}(g)\bigr)
-\le
-\mathrm{toSyn}(m0).
-$$
-
-Conversely, since `m0` is in the support of `g`, the private support-degree bound gives
-
-$$
-\mathrm{toSyn}(m0)
-\le
-\mathrm{toSyn}\bigl((\mathrm{colLex}\ r\ n).\mathrm{degree}(g)\bigr).
-$$
-
-Therefore these two `toSyn` values are equal. The map `toSyn` is injective, so
-
-$$
-(\mathrm{colLex}\ r\ n).\mathrm{degree}(g)=m0.
-$$
-
-Combining this with the earlier identity for `m0` gives exactly the claimed formula.
+Thus every support exponent of \(g\) is at most \(m_0\) under column-major order, and \(m_0\) itself lies in the support of \(g\). Hence
+\[
+\operatorname{lead}_{\mathrm{colLex}}(g)=m_0.
+\]
+Combining this with (1) gives the claimed identity.

@@ -1,444 +1,343 @@
 ---
 module: "src/Formalism/GL3MeanSquares/HookFormulaTorsion/GaussianIntegralFormula.lean"
-declarations: ["Formalism.HermitianLattices.GenusMassVolumes.gaussian_integral_formula", "Formalism.HermitianLattices.GenusMassVolumes.gaussian_ray_integral'", "Formalism.HermitianLattices.GenusMassVolumes.exponential_tail_integral", "Formalism.HermitianLattices.GenusMassVolumes.joint_upper_bound", "Formalism.HermitianLattices.GenusMassVolumes.parameter_choice_bounds", "Formalism.HermitianLattices.GenusMassVolumes.joint_lower_bound"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "e05b67e6d927870b740d0a4a2b222def089827caff6af0e18509766d4537be12", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 6, "undecided": 0, "verified": 6, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `Formalism.HermitianLattices.GenusMassVolumes`, with the `Finset` and `MeasureTheory` namespaces opened. It declares no ambient variables, structures, instances, or local notation; all quantifiers and hypotheses occur inside the six theorems. The six declarations are theorems, not definitions, and none is marked noncomputable. The only type variable occurring in the declarations is $\iota$ in D1, and it is required to lie in `Type` with a finite-type instance, not in an arbitrary universe.
+This module establishes six analytic and comparison estimates used in genus-mass volume bounds. The main results are a finite-dimensional complex Gaussian integral formula, an exponential tail estimate, a degree–factorial upper bound, a rescaled epsilon-threshold lemma, a joint lower bound for products of Vandermonde-type factors, and a one-dimensional Gaussian ray integral. The central ideas are coordinate factorization of Gaussian integrands, elementary comparison of powers with exponentials, explicit rearrangement of factorial and power expressions, and a sign-splitting double count for products over ordered pairs of indices.
 
-The six theorem statements are respectively the propositions
-`Formalism.HermitianLattices.GenusMassVolumes.ComplexGaussianIntegral`,
-`Formalism.HermitianLattices.GenusMassVolumes.GaussianRayIntegral`,
-`Formalism.HermitianLattices.GenusMassVolumes.ExponentialTailIntegral`,
-`Formalism.HermitianLattices.GenusMassVolumes.DegreeLeMulPowSignatureBound`,
-`Formalism.HermitianLattices.GenusMassVolumes.ThresholdConstantRescaledEpsilonBounds`, and
-`Formalism.HermitianLattices.GenusMassVolumes.JointLowerBound`.
-None of the six proofs invokes another of the six listed theorems.
-
-## D1. `Formalism.HermitianLattices.GenusMassVolumes.gaussian_integral_formula`
-
-This theorem proves `Formalism.HermitianLattices.GenusMassVolumes.ComplexGaussianIntegral`. Explicitly, for every finite type $\iota$ in `Type`, every function $w:\iota\to\mathbb R$, and every hypothesis $w_j>0$ for all $j\in\iota$, one has
-
+<!-- lean: Formalism.HermitianLattices.GenusMassVolumes.gaussian_integral_formula -->
+**Theorem 1 (Complex Gaussian integral formula).** Let $\mathcal I$ be a finite index set. For each $j\in\mathcal I$, let $w_j>0$. Then
 $$
-\int_{\mathbb C^\iota}
-  \exp\!\left(-\sum_{j\in\iota} w_j\|z_j\|^2\right)\,dz
+\int_{\mathbb C^{\mathcal I}}
+\exp\left(-\sum_{j\in\mathcal I} w_j \lVert z_j\rVert^2\right)\,dz
 =
-\prod_{j\in\iota}\frac{\pi}{w_j}.
+\prod_{j\in\mathcal I}\frac{\pi}{w_j},
+$$
+where $dz$ is Lebesgue measure on the finite-dimensional real vector space $\mathbb C^{\mathcal I}$.
+
+Proof. The integrand is the product over $j$ of the functions $\exp(-w_j\lVert z_j\rVert^2)$. Since the integrand is nonnegative, the product integral over $\mathbb C^{\mathcal I}$ factors as the product of the coordinate integrals. For each coordinate, the complex Gaussian integral is
+$$
+\int_{\mathbb C} e^{-w_j\lVert x\rVert^2}\,dx=\frac{\pi}{w_j},
+$$
+viewing $\mathbb C$ as $\mathbb R^2$. The positivity $w_j>0$ ensures convergence and the displayed one-dimensional formula. Multiplying over the finite index set gives the result.
+
+<!-- lean: Formalism.HermitianLattices.GenusMassVolumes.exponential_tail_integral -->
+**Theorem 2 (Exponential tail estimate).** For every integer $n_{\mathrm E}\ge1$ and every real $\alpha_{\mathrm E}\ge n_{\mathrm E}$,
+$$
+\int_{1}^{\infty} s^{\,n_{\mathrm E}-1} e^{-\alpha_{\mathrm E} s}\,ds
+\le e^{-\alpha_{\mathrm E}}.
 $$
 
-The integral is the volume integral on the finite product $\mathbb C^\iota$, and $\pi$ is the real constant.
-
-Proof: The proof first rewrites, for each $z$, the exponential of the negative sum as the finite product of the one-variable functions $\exp(-w_j\|z_j\|^2)$. It then applies the finite-product integral formula `integral_fintype_prod_volume_eq_prod` to factor the integral over $\mathbb C^\iota$ into the product over $j$ of integrals over $\mathbb C$. For each coordinate, the one-dimensional Gaussian formula `GaussianFourier.integral_rexp_neg_mul_sq_norm` with coefficient $w_j>0$ gives $\pi/w_j$; the simplification uses `Complex.finrank_real_complex`.
-
-## D2. `Formalism.HermitianLattices.GenusMassVolumes.gaussian_ray_integral'`
-
-This theorem proves `Formalism.HermitianLattices.GenusMassVolumes.GaussianRayIntegral`. For all natural $n$ and real $t_0,Q$, if
-
+Proof. Put $\beta_{\mathrm E}=\alpha_{\mathrm E}-(n_{\mathrm E}-1)$. The hypothesis $\alpha_{\mathrm E}\ge n_{\mathrm E}$ gives $\beta_{\mathrm E}\ge1$. For $s\ge1$, the inequality $s\le e^{s-1}$ implies
 $$
-1\le n,\qquad 0<t_0,\qquad 0<Q,
+s^{\,n_{\mathrm E}-1}\le e^{(n_{\mathrm E}-1)(s-1)}.
 $$
-
-then
-
+Hence
 $$
-\int_{0}^{\infty}
-  t^{n-1}\exp\!\left(-\left(\frac{t}{t_0}\right)^2 Q\right)\,dt
+s^{\,n_{\mathrm E}-1}e^{-\alpha_{\mathrm E}s}
+\le e^{-(n_{\mathrm E}-1)}e^{-\beta_{\mathrm E}s}.
+$$
+Integrating over $s>1$ and using $\beta_{\mathrm E}>0$,
+$$
+\int_{1}^{\infty} s^{\,n_{\mathrm E}-1} e^{-\alpha_{\mathrm E}s}\,ds
+\le e^{-(n_{\mathrm E}-1)}\int_{1}^{\infty}e^{-\beta_{\mathrm E}s}\,ds
 =
-\frac{t_0^n\,\Gamma(n/2)}{2\,Q^{n/2}}.
+\frac{e^{-\alpha_{\mathrm E}}}{\beta_{\mathrm E}}
+\le e^{-\alpha_{\mathrm E}},
 $$
+because $\beta_{\mathrm E}\ge1$. The comparison of integrals is justified by nonnegativity and integrability of the bounding exponential.
 
-Here the exponent $n-1$ is the natural-number exponent, $t_0^n$ is a natural power, $Q^{n/2}$ is the real power, and $\Gamma$ is the real Gamma function.
-
-Proof: The proof applies the general integral formula
-`integral_rpow_mul_exp_neg_mul_rpow` with parameters $p=2$, $q=(n:\mathbb R)-1$, and $b=Q/t_0^2$. The hypotheses needed there are $2>0$, $(n:\mathbb R)-1>-1$, and $Q/t_0^2>0$, all following from $1\le n$, $t_0>0$, and $Q>0$. It then identifies the integrand with
-
+<!-- lean: Formalism.HermitianLattices.GenusMassVolumes.joint_upper_bound -->
+**Theorem 3 (Degree–factorial upper bound).** Let $p_{\mathrm U},q_{\mathrm U},N_{\mathrm U}$ be natural numbers with $N_{\mathrm U}\ge1$, and let $d_{\mathrm U},\delta_{\mathrm U},c_{\mathrm U},c_{0,\mathrm U},\lambda_{\mathrm U}$ be positive real numbers. Suppose
 $$
-t^{(n:\mathbb R)-1}\exp\!\left(-\frac{Q}{t_0^2}t^2\right)
-$$
-
-on $t>0$, using that $t^{n-1}=t^{(n:\mathbb R)-1}$ because $1\le n$, and that $t^2=t^{2:\mathbb R}$. Finally it simplifies the exponents and the factor $(t_0^2)^{n/2}=t_0^n$ using real-power identities, and cancels positive factors.
-
-## D3. `Formalism.HermitianLattices.GenusMassVolumes.exponential_tail_integral`
-
-This theorem proves `Formalism.HermitianLattices.GenusMassVolumes.ExponentialTailIntegral`. For all natural $n$ and real $\alpha$, if
-
-$$
-1\le n,\qquad (n:\mathbb R)\le \alpha,
-$$
-
-then
-
-$$
-\int_{1}^{\infty} s^{n-1}\exp(-\alpha s)\,ds
+\frac{1}{c_{\mathrm U}}\le \pi^{p_{\mathrm U}q_{\mathrm U}},
+\qquad
+c_{\mathrm U}
+\left(
+\pi^{p_{\mathrm U}q_{\mathrm U}}
+\frac{\left(c_{0,\mathrm U}/(2N_{\mathrm U}\lambda_{\mathrm U})\right)^{p_{\mathrm U}q_{\mathrm U}}}
+{(p_{\mathrm U}q_{\mathrm U})!}
+\right)
+\frac{\delta_{\mathrm U}}{4}
 \le
-\exp(-\alpha).
+\frac{\delta_{\mathrm U}^{\,2}}{d_{\mathrm U}}.
 $$
-
-The integral is over $s>1$, and $s^{n-1}$ uses the natural-number exponent.
-
-Proof: Set $\beta=\alpha-(n-1)$. From $(n:\mathbb R)\le\alpha$, one has $\beta\ge1$, hence $-\beta<0$. The proof compares the integrand pointwise with the integrable majorant
-
-$$
-\exp(-(n-1))\exp(-\beta s).
-$$
-
-For $s>1$, it uses $s\le \exp(s-1)$, raises this to the power $n-1$, and multiplies by $\exp(-\alpha s)$; with $\beta=\alpha-(n-1)$, this gives
-
-$$
-s^{n-1}\exp(-\alpha s)
-\le
-\exp(-(n-1))\exp(-\beta s).
-$$
-
-The nonnegativity of the left integrand and the integrability of the majorant are supplied by `integral_mono_of_nonneg` together with `integrableOn_exp_mul_Ioi`. The majorant integral is computed by `integral_const_mul` and `integral_exp_mul_Ioi`, giving $\exp(-\alpha)/\beta$. Since $\beta\ge1$, this is at most $\exp(-\alpha)$.
-
-## D4. `Formalism.HermitianLattices.GenusMassVolumes.joint_upper_bound`
-
-This theorem proves `Formalism.HermitianLattices.GenusMassVolumes.DegreeLeMulPowSignatureBound`. For all natural $p,q,N$ and real $d,d_\tau,c,c_0,\lambda$, assume
-
-$$
-0<d,\quad 0<d_\tau,\quad 0<c,\quad 0<c_0,\quad 0<\lambda,\quad 1\le N,\quad \frac1c\le \pi^{pq},
-$$
-
-and
-
-$$
-c\left(\pi^{pq}\frac{(c_0/(2N\lambda))^{pq}}{(pq)!}\right)\frac{d_\tau}{4}
-\le
-\frac{d_\tau^2}{d}.
-$$
-
 Then
-
 $$
-d\le 4d_\tau\left(\frac{2}{c_0}\,(pq)\,N\,\lambda\right)^{pq}.
-$$
-
-Here $pq$ and $N$ are regarded as real numbers in the final expression, $(pq)!$ is the factorial of the natural number $pq$, and all powers shown with exponent $pq$ are natural powers.
-
-Proof: Write $n=pq$. From $1/c\le\pi^n$ and $c>0$, the proof obtains $1\le c\pi^n$. It defines
-
-$$
-A=\left(\frac{c_0}{2N\lambda}\right)^n,\qquad
-B=\left(\frac{2N\lambda}{c_0}\right)^n.
+d_{\mathrm U}
+\le
+4\delta_{\mathrm U}
+\left(
+\frac{2}{c_{0,\mathrm U}}\,(p_{\mathrm U}q_{\mathrm U})\,N_{\mathrm U}\,\lambda_{\mathrm U}
+\right)^{p_{\mathrm U}q_{\mathrm U}}.
 $$
 
-Both are positive and $AB=1$. Using the second main hypothesis and $1\le c\pi^n$, it derives
-
+Proof. Set $r_{\mathrm U}=p_{\mathrm U}q_{\mathrm U}$,
 $$
-\frac{A}{n!}\frac{d_\tau}{4}\le \frac{d_\tau^2}{d}.
+A_{\mathrm U}=\left(\frac{c_{0,\mathrm U}}{2N_{\mathrm U}\lambda_{\mathrm U}}\right)^{r_{\mathrm U}},
+\qquad
+B_{\mathrm U}=\left(\frac{2N_{\mathrm U}\lambda_{\mathrm U}}{c_{0,\mathrm U}}\right)^{r_{\mathrm U}}.
 $$
-
-Multiplying by $d>0$ and rearranging gives
-
+Then $A_{\mathrm U}B_{\mathrm U}=1$. The positivity of $c_{0,\mathrm U},\lambda_{\mathrm U}$ and $N_{\mathrm U}\ge1$ gives $A_{\mathrm U},B_{\mathrm U}>0$, and $r_{\mathrm U}!>0$. From $1/c_{\mathrm U}\le\pi^{r_{\mathrm U}}$ and $c_{\mathrm U}>0$ we get $1\le c_{\mathrm U}\pi^{r_{\mathrm U}}$. Combining this with the second hypothesis yields
 $$
-dA\le 4d_\tau n!.
+\frac{A_{\mathrm U}}{r_{\mathrm U}!}\frac{\delta_{\mathrm U}}{4}
+\le
+\frac{\delta_{\mathrm U}^{\,2}}{d_{\mathrm U}}.
 $$
-
-Multiplying by $B$ and using $AB=1$ gives
-
+Using $d_{\mathrm U}>0$ and $\delta_{\mathrm U}>0$, rearrangement gives
 $$
-d\le 4d_\tau n!\,B.
+d_{\mathrm U}A_{\mathrm U}\le 4\delta_{\mathrm U}r_{\mathrm U}!.
 $$
-
-Finally it uses `Nat.factorial_le_pow`, namely $n!\le n^n$, to get
-
+Therefore
 $$
-d\le 4d_\tau n^n B
+d_{\mathrm U}
+=d_{\mathrm U}A_{\mathrm U}B_{\mathrm U}
+\le 4\delta_{\mathrm U}r_{\mathrm U}!B_{\mathrm U}
+\le 4\delta_{\mathrm U}r_{\mathrm U}^{r_{\mathrm U}}
+\left(\frac{2N_{\mathrm U}\lambda_{\mathrm U}}{c_{0,\mathrm U}}\right)^{r_{\mathrm U}}
 =
-4d_\tau\left(\frac{2}{c_0}\,n\,N\,\lambda\right)^n,
+4\delta_{\mathrm U}
+\left(
+\frac{2}{c_{0,\mathrm U}}r_{\mathrm U}N_{\mathrm U}\lambda_{\mathrm U}
+\right)^{r_{\mathrm U}},
 $$
+where we used the elementary factorial bound $r_{\mathrm U}!\le r_{\mathrm U}^{r_{\mathrm U}}$. This is the claimed inequality.
 
-which is the desired conclusion.
-
-## D5. `Formalism.HermitianLattices.GenusMassVolumes.parameter_choice_bounds`
-
-This theorem proves `Formalism.HermitianLattices.GenusMassVolumes.ThresholdConstantRescaledEpsilonBounds`. For all real $C_1,C_2$, if
-
+<!-- lean: Formalism.HermitianLattices.GenusMassVolumes.parameter_choice_bounds -->
+**Theorem 4 (Rescaled epsilon bounds).** For every real $C_1>0$ and $C_2\ge1$, there exists a real constant $C_\star$ such that for all natural $p_\star,q_\star$ and all real $\varepsilon_0,h_0$ with $p_\star,q_\star\ge1$, $0<\varepsilon_0<1/2$, and
 $$
-0<C_1,\qquad 1\le C_2,
-$$
-
-then there exists a real constant $C$ such that for all natural $p,q$ and real $\varepsilon_0,h_0$, if
-
-$$
-1\le p,\qquad 1\le q,\qquad 0<\varepsilon_0,\qquad \varepsilon_0<\frac12,
-$$
-
-and
-
-$$
-\frac{C\cdot \min(p,q)\cdot (pq)^3\cdot (p+q)\cdot \log(p+q)}{\varepsilon_0^2}
+\frac{C_\star\,\min(p_\star,q_\star)\,(p_\star q_\star)^3\,(p_\star+q_\star)\log(p_\star+q_\star)}
+{\varepsilon_0^2}
 \le h_0,
 $$
-
-then, setting
-
+the number
 $$
-\varepsilon=\frac{\varepsilon_0}{C_2(pq)},
+\varepsilon_\star=\frac{\varepsilon_0}{C_2\,p_\star q_\star}
 $$
-
-one has
-
+satisfies
 $$
-C_1(2pq)\log(2pq)
+C_1(2p_\star q_\star)\log(2p_\star q_\star)
 \le
-\frac{h_0\varepsilon^2}{4\min(p,q)}
+\frac{h_0\,\varepsilon_\star^2}{4\min(p_\star,q_\star)}
 $$
-
 and
-
 $$
-C_1(p+q)\le \frac{\varepsilon h_0}{2}.
-$$
-
-All natural numbers inside real expressions are coerced to real numbers; logarithms are real natural logarithms.
-
-Proof: Given $C_1>0$ and $C_2\ge1$, the proof chooses
-
-$$
-C=8C_1C_2^2.
-$$
-
-Fix $p,q,\varepsilon_0,h_0$ satisfying the hypotheses. Put
-
-$$
-m=\min(p,q),\qquad P=pq,\qquad N=p+q,\qquad L=\log N.
-$$
-
-From $p,q\ge1$ one has $m\ge1$, $P\ge1$, $N\ge2$, and $L>1/2$ (using `Real.log_two_gt_d9` and monotonicity of log). Also $2P\le N^2$, so $\log(2P)\le 2L$. The threshold hypothesis is equivalent to
-
-$$
-8C_1C_2^2\,m\,P^3\,N\,L\le h_0\varepsilon_0^2.
-$$
-
-For the first desired inequality, multiply by $4mC_2^2P^2>0$. The left side is bounded by using $\log(2P)\le2L$, giving
-
-$$
-C_1(2P)\log(2P)(4mC_2^2P^2)
+C_1(p_\star+q_\star)
 \le
-2(8C_1C_2^2mP^3L)
-\le
-8C_1C_2^2mP^3N L
-\le h_0\varepsilon_0^2,
+\frac{\varepsilon_\star h_0}{2}.
 $$
+One may take $C_\star=8C_1C_2^2$.
 
-where the middle inequality uses $N\ge2$. For the second desired inequality, multiply by $2C_2P\varepsilon_0>0$. Since $\varepsilon_0<1/2$,
-
+Proof. Choose $C_\star=8C_1C_2^2$. Put
 $$
-C_1N(2C_2P\varepsilon_0)\le C_1NC_2P.
+P_\star=p_\star q_\star,\qquad
+M_\star=\min(p_\star,q_\star),\qquad
+S_\star=p_\star+q_\star,\qquad
+L_\star=\log S_\star.
 $$
-
-Also $1\le C_2mP^2$ and $L>1/2$, hence $1\le 8C_2mP^2L$, so
-
+Since $p_\star,q_\star\ge1$, we have $S_\star\ge2$ and $L_\star>1/2$. Also $2P_\star\le S_\star^2$, because $(p_\star-q_\star)^2\ge0$, hence
 $$
-C_1NC_2P
-\le
-(C_1NC_2P)(8C_2mP^2L)
-=
-8C_1C_2^2mP^3NL
+\log(2P_\star)\le 2L_\star.
+$$
+The assumed inequality says
+$$
+8C_1C_2^2\,M_\star P_\star^3 S_\star L_\star
 \le h_0\varepsilon_0^2.
 $$
-
-Both conclusions follow after dividing by the positive factors.
-
-## D6. `Formalism.HermitianLattices.GenusMassVolumes.joint_lower_bound`
-
-This theorem proves `Formalism.HermitianLattices.GenusMassVolumes.JointLowerBound`. Let $N$ be a natural number, let $\lambda$ be a real-valued function on the finite set $\operatorname{Fin}(N)=\{0,\dots,N-1\}$, let $s$ be a Boolean sign function on $\operatorname{Fin}(N)$, and let $d,d_\tau,c,\varepsilon_0,Z$ be real numbers. Assume first that
-
+For the first bound, substituting $\varepsilon_\star$ reduces the desired inequality to
 $$
-a<b \implies \lambda(b)<\lambda(a)
+8C_1C_2^2 M_\star P_\star^3\log(2P_\star)
+\le h_0\varepsilon_0^2.
 $$
-
-for all indices $a,b$.
-
-Define
-
+This follows from $\log(2P_\star)\le2L_\star$ and $S_\star\ge2$. For the second bound, substituting $\varepsilon_\star$ reduces it to
 $$
-p=\#\{a:s(a)=\mathrm{true}\},\qquad
-q=\#\{a:s(a)=\mathrm{false}\},
+2C_1C_2P_\star S_\star\le h_0\varepsilon_0.
 $$
+Since $\varepsilon_0<1/2$, we have $h_0\varepsilon_0\ge2h_0\varepsilon_0^2$; the assumed inequality makes $h_0>0$. Hence
+$$
+h_0\varepsilon_0
+\ge
+16C_1C_2^2 M_\star P_\star^3 S_\star L_\star.
+$$
+Because $C_2\ge1$, $M_\star\ge1$, $P_\star\ge1$, and $L_\star>1/2$, the right-hand side is at least $2C_1C_2P_\star S_\star$. Rearranging gives the second displayed inequality.
 
+<!-- lean: Formalism.HermitianLattices.GenusMassVolumes.joint_lower_bound -->
+**Theorem 5 (Joint lower bound).** Let $N_{\mathrm L}$ be a natural number. Let $\lambda_{\mathrm L}$ be a real-valued function on the ordered index set $\{0,\dots,N_{\mathrm L}-1\}$, and let $\sigma_{\mathrm L}$ assign to each index one of two signs $\mathsf T,\mathsf F$. Assume $\lambda_{\mathrm L}$ is strictly decreasing: if $a<b$, then $\lambda_{\mathrm L}(b)<\lambda_{\mathrm L}(a)$. Put
+$$
+r_{\mathrm L}=\#\{a:\sigma_{\mathrm L}(a)=\mathsf T\},
+\qquad
+s_{\mathrm L}=\#\{a:\sigma_{\mathrm L}(a)=\mathsf F\},
+$$
+and for indices $a,b$ put
+$$
+\nu_{\mathrm L}(a,b)
+=
+\#\{e:a<e<b,\ \sigma_{\mathrm L}(e)\ne\sigma_{\mathrm L}(a)\}.
+$$
+Let $d_{\mathrm L},\delta_{\mathrm L},c_{\mathrm L},\varepsilon_{\mathrm L},Z_{\mathrm L}$ be real numbers with
+$$
+0<d_{\mathrm L},\qquad
+0<c_{\mathrm L},\qquad
+0<\varepsilon_{\mathrm L}<1,\qquad
+0<Z_{\mathrm L},\qquad
+Z_{\mathrm L}\le(1-\varepsilon_{\mathrm L})^{-1}.
+$$
+Suppose
+$$
+\frac1{c_{\mathrm L}}
+=
+\pi^{r_{\mathrm L}s_{\mathrm L}}
+\frac{
+\left(\prod_{i=0}^{r_{\mathrm L}-1}i!\right)
+\left(\prod_{i=0}^{s_{\mathrm L}-1}i!\right)}
+{\prod_{i=0}^{N_{\mathrm L}-1}i!},
+$$
+$$
+\delta_{\mathrm L}
+=
+\frac{
+\prod_{a}\prod_{\substack{b>a\\ \sigma_{\mathrm L}(b)=\sigma_{\mathrm L}(a)}}
+\left(\lambda_{\mathrm L}(a)-\lambda_{\mathrm L}(b)+\nu_{\mathrm L}(a,b)\right)}
+{
+\left(\prod_{i=0}^{r_{\mathrm L}-1}i!\right)
+\left(\prod_{i=0}^{s_{\mathrm L}-1}i!\right)},
+$$
 and
-
 $$
-\nu(a,b)=\#\{e:a<e<b\ \text{and}\ s(e)\ne s(a)\}.
-$$
-
-Assume
-
-$$
-0<d,\quad 0<c,\quad 0<\varepsilon_0,\quad \varepsilon_0<1,\quad 0<Z,\quad Z\le(1-\varepsilon_0)^{-1},
-$$
-
-and the following three named hypotheses.
-
-First,
-
-$$
-\frac1c
-=
-\pi^{pq}\,
-\frac{\left(\prod_{i=0}^{p-1}i!\right)\left(\prod_{i=0}^{q-1}i!\right)}
-{\prod_{i=0}^{N-1}i!}.
-$$
-
-Second,
-
-$$
-d_\tau
-=
-\frac{
-\prod_{a\in\operatorname{Fin}(N)}
-\prod_{\substack{b\in\operatorname{Fin}(N)\\ a<b\\ s(a)=s(b)}}
-\bigl(\lambda(a)-\lambda(b)+\nu(a,b)\bigr)}
-{\left(\prod_{i=0}^{p-1}i!\right)\left(\prod_{i=0}^{q-1}i!\right)}.
-$$
-
-Third,
-
-$$
-\frac1d
+\frac1{d_{\mathrm L}}
 \le
-\frac{c}{d_\tau}
+\frac{c_{\mathrm L}}{\delta_{\mathrm L}}
 \left(
-\prod_{a\in\operatorname{Fin}(N)}
-\prod_{\substack{b\in\operatorname{Fin}(N)\\ a<b\\ s(a)\ne s(b)}}
-\frac{\pi}{\lambda(a)-\lambda(b)+(b.val-a.val)}
-\right)Z.
+\prod_{a}\prod_{\substack{b>a\\ \sigma_{\mathrm L}(b)\ne\sigma_{\mathrm L}(a)}}
+\frac{\pi}{\lambda_{\mathrm L}(a)-\lambda_{\mathrm L}(b)+(b_{\natural}-a_{\natural})}
+\right)
+Z_{\mathrm L},
 $$
-
-Here $b.val$ and $a.val$ are the underlying natural-number values, coerced to real numbers, and $\nu(a,b)$ is coerced to a real number. The conclusion is
-
+where $a_{\natural}$ and $b_{\natural}$ denote the underlying natural numbers of the indices $a$ and $b$. Then
 $$
-(1-\varepsilon_0)\,
+(1-\varepsilon_{\mathrm L})
 \frac{
-\prod_{a\in\operatorname{Fin}(N)}
-\prod_{\substack{b\in\operatorname{Fin}(N)\\ a<b}}
-\bigl(\lambda(a)-\lambda(b)\bigr)}
-{\prod_{i=0}^{N-1}i!}
-\le d.
+\prod_{a}\prod_{b>a}\left(\lambda_{\mathrm L}(a)-\lambda_{\mathrm L}(b)\right)}
+{\prod_{i=0}^{N_{\mathrm L}-1}i!}
+\le d_{\mathrm L}.
 $$
+Products over empty index sets are interpreted as $1$.
 
-All products are finite products over the indicated filtered index sets, and $i!$ denotes the factorial of the natural number $i$, cast to a real number.
-
-Proof: The proof first establishes a private auxiliary counting lemma, proved immediately before this theorem: for every $N$ and sign function $s$,
-
+Proof. Define
 $$
-\sum_{a\in\operatorname{Fin}(N)}
-\#\{b:a<b,\ s(a)\ne s(b)\}
+P_{\mathrm{same}}^+
 =
-p\,q.
+\prod_{a}\prod_{\substack{b>a\\ \sigma_{\mathrm L}(b)=\sigma_{\mathrm L}(a)}}
+\left(\lambda_{\mathrm L}(a)-\lambda_{\mathrm L}(b)+\nu_{\mathrm L}(a,b)\right),
 $$
-
-This is proved by writing the count as a double sum of indicator functions for the two ordered sign patterns $(\mathrm{true},\mathrm{false})$ and $(\mathrm{false},\mathrm{true})$, and then using commutativity of finite sums.
-
-Now set
-
 $$
-F_p=\prod_{i=0}^{p-1}i!,\qquad
-F_q=\prod_{i=0}^{q-1}i!,\qquad
-F_N=\prod_{i=0}^{N-1}i!,
-$$
-
-all positive. Define
-
-$$
-P_c=
-\prod_{a}\prod_{\substack{b\\a<b\\s(a)=s(b)}}
-(\lambda(a)-\lambda(b)+\nu(a,b)),
-$$
-
-$$
-P_{c0}=
-\prod_{a}\prod_{\substack{b\\a<b\\s(a)=s(b)}}
-(\lambda(a)-\lambda(b)),
-$$
-
-$$
-P_n=
-\prod_{a}\prod_{\substack{b\\a<b\\s(a)\ne s(b)}}
-(\lambda(a)-\lambda(b)+(b.val-a.val)),
-$$
-
-$$
-P_{n0}=
-\prod_{a}\prod_{\substack{b\\a<b\\s(a)\ne s(b)}}
-(\lambda(a)-\lambda(b)).
-$$
-
-The strict decreasing hypothesis on $\lambda$ makes $\lambda(a)-\lambda(b)>0$ whenever $a<b$, so $P_{c0}>0$ and $P_{n0}>0$. Since $\nu(a,b)\ge0$, one has $P_{c0}\le P_c$. Since $b.val-a.val\ge0$ for $a<b$, one has $P_{n0}\le P_n$. Hence $P_c>0$ and $P_n>0$.
-
-Splitting the product over all pairs $a<b$ according to whether $s(a)=s(b)$ or $s(a)\ne s(b)$, the proof obtains
-
-$$
-\prod_{a}\prod_{b:a<b}(\lambda(a)-\lambda(b))
+P_{\mathrm{same}}
 =
-P_{c0}P_{n0}.
+\prod_{a}\prod_{\substack{b>a\\ \sigma_{\mathrm L}(b)=\sigma_{\mathrm L}(a)}}
+\left(\lambda_{\mathrm L}(a)-\lambda_{\mathrm L}(b)\right),
 $$
-
-Using the counting lemma, the product of the constants $\pi$ over the opposite-sign pairs has $pq$ factors, so
-
 $$
-\prod_{a}\prod_{\substack{b:a<b\\s(a)\ne s(b)}}
-\frac{\pi}{\lambda(a)-\lambda(b)+(b.val-a.val)}
+P_{\mathrm{opp}}^+
 =
-\frac{\pi^{pq}}{P_n}.
+\prod_{a}\prod_{\substack{b>a\\ \sigma_{\mathrm L}(b)\ne\sigma_{\mathrm L}(a)}}
+\left(\lambda_{\mathrm L}(a)-\lambda_{\mathrm L}(b)+(b_{\natural}-a_{\natural})\right),
 $$
-
-From the first named hypothesis, the proof derives
-
 $$
-c=\frac{F_N}{\pi^{pq}F_pF_q}.
+P_{\mathrm{opp}}
+=
+\prod_{a}\prod_{\substack{b>a\\ \sigma_{\mathrm L}(b)\ne\sigma_{\mathrm L}(a)}}
+\left(\lambda_{\mathrm L}(a)-\lambda_{\mathrm L}(b)\right).
 $$
-
-Together with the second named hypothesis $d_\tau=P_c/(F_pF_q)$, substitution into the third named hypothesis simplifies its right-hand side to
-
+The strict decrease of $\lambda_{\mathrm L}$ makes every factor $\lambda_{\mathrm L}(a)-\lambda_{\mathrm L}(b)$ with $a<b$ positive, so $P_{\mathrm{same}},P_{\mathrm{opp}}>0$. Since $\nu_{\mathrm L}(a,b)\ge0$ and $b_{\natural}-a_{\natural}\ge0$ for $a<b$, we have
 $$
-\frac{F_N Z}{P_c P_n}.
+P_{\mathrm{same}}\le P_{\mathrm{same}}^+,
+\qquad
+P_{\mathrm{opp}}\le P_{\mathrm{opp}}^+.
 $$
-
-Thus
-
+Splitting the product over all pairs $a<b$ according to whether the signs agree or differ gives
 $$
-\frac1d\le \frac{F_N Z}{P_c P_n}.
+\prod_{a}\prod_{b>a}\left(\lambda_{\mathrm L}(a)-\lambda_{\mathrm L}(b)\right)
+=
+P_{\mathrm{same}}P_{\mathrm{opp}}.
 $$
-
-Cross-multiplying positive quantities gives
-
+A double count of ordered pairs $(a,b)$ with $a<b$ and opposite signs gives
 $$
-P_cP_n\le d\,F_N Z.
+\sum_a \#\{b>a:\sigma_{\mathrm L}(b)\ne\sigma_{\mathrm L}(a)\}
+=
+r_{\mathrm L}s_{\mathrm L}.
 $$
-
-Because $0<\varepsilon_0<1$, one has $1-\varepsilon_0>0$. Multiplying $Z\le(1-\varepsilon_0)^{-1}$ by $1-\varepsilon_0$ gives
-
+Consequently
 $$
-(1-\varepsilon_0)Z\le1.
+\prod_{a}\prod_{\substack{b>a\\ \sigma_{\mathrm L}(b)\ne\sigma_{\mathrm L}(a)}}
+\frac{\pi}{\lambda_{\mathrm L}(a)-\lambda_{\mathrm L}(b)+(b_{\natural}-a_{\natural})}
+=
+\frac{\pi^{r_{\mathrm L}s_{\mathrm L}}}{P_{\mathrm{opp}}^+}.
 $$
-
-Now combine
-
+Using the three displayed equations of the theorem, the inequality for $1/d_{\mathrm L}$ becomes
 $$
-P_{c0}P_{n0}\le P_cP_n\le dF_NZ
-$$
-
-to get
-
-$$
-(1-\varepsilon_0)P_{c0}P_{n0}
+\frac1{d_{\mathrm L}}
 \le
-(1-\varepsilon_0)dF_NZ
+\frac{F_{N_{\mathrm L}}Z_{\mathrm L}}{P_{\mathrm{same}}^+P_{\mathrm{opp}}^+},
+$$
+where $F_{N_{\mathrm L}}=\prod_{i=0}^{N_{\mathrm L}-1}i!$. Since all products and factorials are positive, this is equivalent to
+$$
+P_{\mathrm{same}}^+P_{\mathrm{opp}}^+
+\le
+d_{\mathrm L}F_{N_{\mathrm L}}Z_{\mathrm L}.
+$$
+Therefore
+$$
+P_{\mathrm{same}}P_{\mathrm{opp}}
+\le
+d_{\mathrm L}F_{N_{\mathrm L}}Z_{\mathrm L}.
+$$
+Because $0<\varepsilon_{\mathrm L}<1$, we have $1-\varepsilon_{\mathrm L}>0$, and from $Z_{\mathrm L}\le(1-\varepsilon_{\mathrm L})^{-1}$ we get
+$$
+(1-\varepsilon_{\mathrm L})Z_{\mathrm L}\le1.
+$$
+Multiplying the previous inequality by $1-\varepsilon_{\mathrm L}$ and dividing by $F_{N_{\mathrm L}}>0$ yields
+$$
+(1-\varepsilon_{\mathrm L})
+\frac{P_{\mathrm{same}}P_{\mathrm{opp}}}{F_{N_{\mathrm L}}}
+\le d_{\mathrm L},
+$$
+which is the claimed lower bound.
+
+<!-- lean: Formalism.HermitianLattices.GenusMassVolumes.gaussian_ray_integral' -->
+**Theorem 6 (Gaussian ray integral).** For every integer $n_{\mathrm G}\ge1$ and every real $t_0>0$, $Q>0$,
+$$
+\int_{0}^{\infty}
+t^{\,n_{\mathrm G}-1}
+\exp\left(-\left(\frac{t}{t_0}\right)^2 Q\right)\,dt
 =
-dF_N\bigl((1-\varepsilon_0)Z\bigr)
-\le dF_N.
+\frac{t_0^{\,n_{\mathrm G}}\,\Gamma(n_{\mathrm G}/2)}
+{2\,Q^{\,n_{\mathrm G}/2}}.
 $$
 
-Dividing by $F_N>0$ and using the splitting identity for the all-pairs product gives exactly the desired conclusion.
+Proof. Use the standard gamma integral: for $\rho>0$, $\eta>-1$, and $\theta>0$,
+$$
+\int_{0}^{\infty} x^{\eta}e^{-\theta x^{\rho}}\,dx
+=
+\frac{\Gamma((\eta+1)/\rho)}{\rho\,\theta^{(\eta+1)/\rho}}.
+$$
+Take $\rho=2$, $\eta=n_{\mathrm G}-1$, and $\theta=Q/t_0^2$. The hypotheses $n_{\mathrm G}\ge1$, $t_0>0$, and $Q>0$ give $\eta>-1$ and $\theta>0$. Since $(t/t_0)^2Q=(Q/t_0^2)t^2$ and $t^{n_{\mathrm G}-1}=t^{(n_{\mathrm G})-1}$ for $t>0$, the standard formula gives
+$$
+\int_{0}^{\infty}
+t^{\,n_{\mathrm G}-1}
+e^{-(Q/t_0^2)t^2}\,dt
+=
+\frac{\Gamma(n_{\mathrm G}/2)}
+{2\,(Q/t_0^2)^{n_{\mathrm G}/2}}
+=
+\frac{t_0^{\,n_{\mathrm G}}\,\Gamma(n_{\mathrm G}/2)}
+{2\,Q^{\,n_{\mathrm G}/2}}.
+$$
+This is the claimed identity.

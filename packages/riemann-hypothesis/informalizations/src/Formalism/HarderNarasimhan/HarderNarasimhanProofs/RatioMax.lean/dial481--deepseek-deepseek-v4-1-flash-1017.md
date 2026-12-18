@@ -1,127 +1,136 @@
 ---
 module: "src/Formalism/HarderNarasimhan/HarderNarasimhanProofs/RatioMax.lean"
-declarations: ["Formalism.HN.le_of_imageLattice_le", "Formalism.HN.ratioMax_of", "Formalism.HN.maximal_slope_ratio"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "59a86e157a092efc61950266f2cc72e6d4d8a7a696c28f6202e7d14ff6676d61", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 3, "undecided": 0, "verified": 3, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is placed in a `noncomputable` section, in the namespace `Formalism.HN`, and opens the namespaces `Module` and `Submodule`. No global variables or assumptions are declared; each theorem introduces its own type parameters. All type parameters are universe-polymorphic (`Type*`), except that D2 explicitly fixes three universes `u`, `v`, `w`. No type is required to lie specifically in `Type` rather than an arbitrary universe. The scalar field for inner products is `ℝ`; rings are arbitrary rings, not assumed commutative. The module declares only the three theorems below.
+The main result is the maximal slope-ratio theorem: under two imported saturation hypotheses, every saturated submodule \(S\) of a lattice \(L\) admits a saturated overmodule \(N\) that maximizes the slope
+\[
+\frac{\deg_\rho(M)-\deg_\rho(S)}{\operatorname{rk}_\rho(M)-\operatorname{rk}_\rho(S)}
+\]
+among all submodules \(M\) with \(S<M\le L\). The central idea is to reduce the comparison with an arbitrary competitor \(N'\) to a finite maximization problem: if \(N'\) lies above the line determined by \(L\), one first replaces \(N'\) by its saturation inside \(L\), which has the same rank and no smaller degree; finiteness then follows from discreteness and a covolume bound. The preliminary theorem shows that inclusion of image lattices reflects inclusion of the original submodules when the additive map is injective on the ambient lattice.
 
----
+We use the following notation throughout. Let \(R\) be a ring, let \(V\) be an \(R\)-module, and let \(E\) be a real inner product space. For an additive homomorphism \(\rho:V\to E\) and a submodule \(M\le V\), write
+\[
+Z_M=\rho(M),
+\]
+the image additive subgroup of \(E\), regarded as a \(\mathbb Z\)-submodule. A submodule \(L\le V\) is a lattice for \(\rho\) if \(\rho\) is injective on \(L\) and \(Z_L\) is discrete in \(E\). For such an \(L\), define
+\[
+\operatorname{rk}_\rho(M)=\operatorname{rk}(Z_M),\qquad
+\deg_\rho(M)=-\log \operatorname{covol}(Z_M),
+\]
+where \(\operatorname{rk}(Z_M)=\operatorname{finrank}_{\mathbb Z}(Z_M)\) is the \(\mathbb Z\)-rank of \(Z_M\) and \(\operatorname{covol}(Z_M)=\sqrt{\det(\langle v_i,v_j\rangle)}\) for a \(\mathbb Z\)-basis \((v_i)\) when \(Z_M\) is discrete (and \(0\) otherwise). For a sublattice \(Z_N\le Z_L\), its saturation in \(Z_L\) is
+\[
+\operatorname{sat}_{Z_L}(Z_N)=Z_L\cap\operatorname{span}_{\mathbb R}(Z_N)
+\]
+(which for discrete \(Z_L\) coincides with \(\{v\in Z_L:\exists m\in\mathbb Z\setminus\{0\},\ mv\in Z_N\}\)), and a submodule \(S\le L\) is saturated in \(L\) if \(Z_S=\operatorname{sat}_{Z_L}(Z_S)\). For \(S\le L\), the projected quotient lattice \(Z_L/Z_S\) denotes the image of \(Z_L\) under orthogonal projection onto \((\operatorname{span}_{\mathbb R}Z_S)^\perp\).
 
-## D1. `Formalism.HN.le_of_imageLattice_le`
+The imported saturation property says: for every finite-dimensional real inner product space \(E\), ring \(R\), \(R\)-module \(V\), additive map \(\rho:V\to E\), submodules \(L,N\le V\), if \(L\) is a lattice for \(\rho\) and \(N\le L\), then there exists \(N'\) with
+\[
+N\le N'\le L
+\qquad\text{and}\qquad
+Z_{N'}=\operatorname{sat}_{Z_L}(Z_N).
+\]
+The imported basic saturation package says: for every finite-dimensional real inner product space \(E\), ring \(R\), \(R\)-module \(V\), additive map \(\rho:V\to E\), and submodule \(L\le V\) that is a lattice for \(\rho\), the following hold.
 
-Let `R`, `V`, `E` be types in arbitrary universes, with `R` a ring, `V` an additive commutative group and an `R`-module, and `E` a normed additive commutative group with a real inner product space structure. The type parameters `R`, `V`, `E` are implicit. The remaining parameters are explicit: an additive homomorphism `ρ : V →+ E`, three `R`-submodules `L`, `N₁`, `N₂` of `V`, and the following hypotheses in order:
+1. Every submodule \(N\le L\) is a lattice for \(\rho\).
+2. If \(A\le B\le L\), then \(\operatorname{rk}_\rho(A)\le \operatorname{rk}_\rho(B)\); and if equality holds, then \(\deg_\rho(A)\le \deg_\rho(B)\).
+3. If \(S\) is saturated in \(L\), \(S\le N\le L\), and \(\operatorname{rk}_\rho(N)=\operatorname{rk}_\rho(S)\), then \(N=S\).
+4. If \(N\le L\), then \(\operatorname{rk}_\rho(N)=0\) if and only if \(N=0\).
+5. \(\deg_\rho(0)=0\).
+6. The zero submodule and \(L\) are saturated in \(L\).
+7. If \(S\) is saturated in \(L\), then the quotient lattice \(Z_L/Z_S\) satisfies
+   \[
+   \operatorname{rk}(Z_L/Z_S)=\operatorname{rk}_\rho(L)-\operatorname{rk}_\rho(S),
+   \qquad
+   \operatorname{rk}_\rho(S)\le \operatorname{rk}_\rho(L),
+   \]
+   and
+   \[
+   \deg(Z_L/Z_S)=\deg_\rho(L)-\deg_\rho(S).
+   \]
 
-1. `ρ` is injective on the underlying set of `L`.
-2. `N₁ ≤ L`.
-3. `N₂ ≤ L`.
-4. `zl ρ N₁ ≤ zl ρ N₂`, where `zl ρ N` is the image ℤ-submodule of `N` under `ρ`.
-
-The conclusion is `N₁ ≤ N₂`.
-
-Proof: take `x ∈ N₁`. Using the membership characterization `Formalism.HN.satR_mem_zl` for `zl`, the element `ρ x` lies in `zl ρ N₁`. By hypothesis 4 it lies in `zl ρ N₂`. Applying the same membership characterization to `N₂`, obtain `y ∈ N₂` with `ρ y = ρ x`. Since `y ∈ N₂ ≤ L` and `x ∈ N₁ ≤ L`, hypothesis 1 gives `y = x`. Hence `x ∈ N₂`, as required.
-
----
-
-## D2. `Formalism.HN.ratioMax_of`
-
-For fixed universes `u`, `v`, `w`, the theorem has two explicit hypotheses in order:
-
-1. `h1 : Formalism.HN.SatR.{u,v,w}`.
-2. `h2 : Formalism.HN.SatBasic.{u,v,w}`.
-
-The conclusion is `Formalism.HN.RatioMax.{u,v,w}`.
-
-Proof: unfold `Formalism.HN.RatioMax`. Thus fix `R`, `V`, `E`, an additive homomorphism `ρ : V →+ E`, and submodules `L`, `S` of `V`, with `IsLat ρ L`, `IsSat ρ L S`, and `S ≠ L`. One must produce a submodule `N` such that `S < N`, `IsSat ρ L N`, and for every `N'` with `S < N'` and `N' ≤ L`, the inequality
-
-$$
-(\deg_\rho N'-\deg_\rho S)\,(\operatorname{rk}_\rho N-\operatorname{rk}_\rho S)
+The maximal ratio property says: for every finite-dimensional real inner product space \(E\), ring \(R\), \(R\)-module \(V\), additive map \(\rho:V\to E\), and submodules \(L,S\le V\), if \(L\) is a lattice for \(\rho\), \(S\) is saturated in \(L\), and \(S\ne L\), then there exists \(N\) with
+\[
+S<N,\qquad N\text{ saturated in }L,
+\]
+such that for every \(N'\) with \(S<N'\le L\),
+\[
+(\deg_\rho(N')-\deg_\rho(S))(\operatorname{rk}_\rho(N)-\operatorname{rk}_\rho(S))
 \le
-(\deg_\rho N-\deg_\rho S)\,(\operatorname{rk}_\rho N'-\operatorname{rk}_\rho S)
-$$
+(\deg_\rho(N)-\deg_\rho(S))(\operatorname{rk}_\rho(N')-\operatorname{rk}_\rho(S)).
+\]
+Here the ranks are regarded as real numbers in the inequality.
 
-holds, where ranks are cast to real numbers.
+<!-- lean: Formalism.HN.le_of_imageLattice_le -->
+**Theorem 1 (Reflection of lattice inclusion).** Let \(R\) be a ring, \(V\) an \(R\)-module, and \(E\) a real inner product space, not assumed finite-dimensional. Let \(\rho:V\to E\) be additive, and let \(L,N_1,N_2\le V\) be submodules. Suppose that \(\rho\) is injective on \(L\), that \(N_1\le L\) and \(N_2\le L\), and that \(Z_{N_1}\le Z_{N_2}\). Then \(N_1\le N_2\).
 
-From `SatBasic` for `ρ` and `L`, the proof uses the following consequences: every submodule of `L` is a lattice; rank is monotone under inclusion, and degree is monotone under inclusion when ranks are equal; a saturated submodule of `L` is determined among submodules of `L` by its rank; and `L` itself is saturated in `L`.
+Proof. Take \(x\in N_1\). Then \(\rho(x)\in Z_{N_1}\le Z_{N_2}\), so there exists \(y\in N_2\) with \(\rho(y)=\rho(x)\). Since \(x\in N_1\le L\) and \(y\in N_2\le L\), injectivity of \(\rho\) on \(L\) gives \(y=x\). Hence \(x\in N_2\), as required. \(\square\)
 
-Since `IsSat ρ L S` gives `S ≤ L`, and `S ≠ L`, one has `S < L`. For every `N` with `S < N ≤ L`, the rank strictly increases: `rk S < rk N`. Indeed monotonicity gives `rk S ≤ rk N`, while equality would force `N = S` by the saturation-rigidity property, contradicting `S < N`.
+<!-- lean: Formalism.HN.ratioMax_of -->
+**Theorem 2 (From saturation to maximal ratio).** Assume the saturation property and the basic saturation package for all finite-dimensional real inner product spaces. Then the maximal ratio property holds.
 
-Define
+Proof. Fix finite-dimensional real inner product data, a lattice \(L\) for \(\rho\), and a saturated submodule \(S\le L\) with \(S\ne L\). From the basic package, \(S\le L\), and since \(S\ne L\), we have \(S<L\). Also \(L\) is saturated in \(L\).
 
-$$
-f(N)=\frac{\deg_\rho N-\deg_\rho S}{\operatorname{rk}_\rho N-\operatorname{rk}_\rho S}.
-$$
+For \(S<M\le L\), define
+\[
+f(M)=\frac{\deg_\rho(M)-\deg_\rho(S)}{\operatorname{rk}_\rho(M)-\operatorname{rk}_\rho(S)}.
+\]
+The denominator is positive: monotonicity of rank gives \(\operatorname{rk}_\rho(S)\le \operatorname{rk}_\rho(M)\), and if equality held, the rigidity part of the basic package would give \(M=S\), contradicting \(S<M\).
 
-The denominators are positive on the region `S < N ≤ L`. The proof establishes the auxiliary bound: if `S < N ≤ L` and `f(L) ≤ f(N)`, then
+We first record a lower degree bound. If \(S<N\le L\) and \(f(L)\le f(N)\), then
+\[
+\deg_\rho(S)-|f(L)|\operatorname{rk}_\rho(L)\le \deg_\rho(N).
+\]
+Indeed, set \(d=\operatorname{rk}_\rho(N)-\operatorname{rk}_\rho(S)>0\). Monotonicity gives \(\operatorname{rk}_\rho(N)\le \operatorname{rk}_\rho(L)\), and \(\operatorname{rk}_\rho(S)\ge0\), so \(d\le \operatorname{rk}_\rho(L)\). From \(f(L)\le f(N)\) we get
+\[
+f(L)d\le \deg_\rho(N)-\deg_\rho(S).
+\]
+Since \(-|f(L)|\le f(L)\) and \(-|f(L)|\le0\), we have
+\[
+-|f(L)|\operatorname{rk}_\rho(L)\le -|f(L)|d\le f(L)d,
+\]
+and hence the displayed lower bound follows.
 
-$$
-\deg_\rho S - |f(L)|\,\operatorname{rk}_\rho L \le \deg_\rho N.
-$$
+Now let
+\[
+T=\{\,M: M\text{ is saturated in }L,\ S<M,\ f(L)\le f(M)\,\}.
+\]
+We show that \(T\) is finite. For \(M\in T\), the lower bound gives
+\[
+\operatorname{covol}(Z_M)\le
+\exp\bigl(-(\deg_\rho(S)-|f(L)|\operatorname{rk}_\rho(L))\bigr),
+\]
+because \(\deg_\rho(M)=-\log\operatorname{covol}(Z_M)\). Since \(L\) is a lattice, \(Z_L\) is discrete. The standard finiteness fact for saturated sublattices of a discrete lattice in a finite-dimensional real inner product space says that, for a fixed real bound, there are only finitely many saturated sublattices of \(Z_L\) whose covolume is at most that bound. Thus the set of possible image lattices \(Z_M\) for \(M\in T\) is finite. The map \(M\mapsto Z_M\) is injective on \(T\): if \(Z_A=Z_B\) for \(A,B\in T\), then \(A\le L\) and \(B\le L\), and Theorem 1 applied in both directions gives \(A\le B\) and \(B\le A\), hence \(A=B\). Therefore \(T\) is finite.
 
-This follows by cross-multiplying `f(L) ≤ f(N)` using the positive denominator `rk N - rk S`, and using `rk N - rk S ≤ rk L` together with `f(L) ≥ -|f(L)|`.
+Moreover \(L\in T\): \(L\) is saturated in \(L\), \(S<L\), and \(f(L)\le f(L)\). Choose \(N\in T\) maximizing \(f\) on the finite set \(T\).
 
-Next consider
+We claim that this \(N\) has the required maximal ratio. Let \(N'\) be any submodule with \(S<N'\le L\). If \(f(L)\le f(N')\), apply the saturation property to \(N'\) inside \(L\). We obtain \(N''\) with
+\[
+N'\le N''\le L,\qquad Z_{N''}=\operatorname{sat}_{Z_L}(Z_{N'}).
+\]
+The standard saturation lemma for lattices says that this saturation is saturated in \(Z_L\) and has the same rank as \(Z_{N'}\). Hence \(N''\) is saturated in \(L\) and \(\operatorname{rk}_\rho(N'')=\operatorname{rk}_\rho(N')\). By the rank-degree monotonicity part of the basic package, applied to \(N'\le N''\le L\) and equal ranks, we get \(\deg_\rho(N')\le\deg_\rho(N'')\). Therefore
+\[
+f(N')\le f(N'').
+\]
+Also \(N''\in T\): it is saturated, \(S<N''\), and \(f(L)\le f(N')\le f(N'')\). By maximality of \(N\), \(f(N'')\le f(N)\). Thus \(f(N')\le f(N)\). If instead \(f(N')<f(L)\), then \(f(N')<f(L)\le f(N)\) because \(N\in T\). Hence in all cases \(f(N')\le f(N)\).
 
-$$
-T=\{N\mid \text{IsSat ρ L N},\ S<N,\ f(L)\le f(N)\}.
-$$
-
-The proof shows `T` is finite. For `N ∈ T`, one has `N ≤ L`, hence `N` is a lattice, so `zl ρ N` has discrete topology. The auxiliary bound and the identity `deg ρ N = -log(covol(zl ρ N))` give
-
-$$
-\operatorname{covol}(zl ρ N)
+Since the denominators are positive, this inequality is equivalent to
+\[
+(\deg_\rho(N')-\deg_\rho(S))(\operatorname{rk}_\rho(N)-\operatorname{rk}_\rho(S))
 \le
-\exp\bigl(-(\deg_\rho S-|f(L)|\operatorname{rk}_\rho L)\bigr),
-$$
+(\deg_\rho(N)-\deg_\rho(S))(\operatorname{rk}_\rho(N')-\operatorname{rk}_\rho(S)).
+\]
+Thus \(N\) satisfies the maximal ratio property. \(\square\)
 
-using positivity of covol from `Formalism.F.covol_pos`. Also `zl ρ N` is saturated in `zl ρ L`. Thus the map `zl ρ` sends `T` into the finite set supplied by `Formalism.F.finiteSaturated` for the lattice `zl ρ L` and that exponential bound. To see that `zl ρ` is injective on `T`, suppose `zl ρ A = zl ρ B` for `A,B ∈ T`. Since both `A` and `B` are saturated in `L`, they are contained in `L`; applying D1, `Formalism.HN.le_of_imageLattice_le`, in both directions gives `A ≤ B` and `B ≤ A`, hence `A = B`. Therefore `T` is finite.
+<!-- lean: Formalism.HN.maximal_slope_ratio -->
+**Theorem 3 (Maximal slope ratio).** The maximal ratio property holds for all finite-dimensional real inner product spaces, rings, modules, additive maps, and submodules as above.
 
-The submodule `L` belongs to `T`: it is saturated in itself by `SatBasic`, one has `S < L`, and `f(L) ≤ f(L)`. Hence `T` is nonempty. Choose `N ∈ T` maximizing `f` on `T`. Then `S < N` and `IsSat ρ L N`.
-
-For an arbitrary `N'` with `S < N' ≤ L`, the proof shows `f(N') ≤ f(N)`. There are two cases.
-
-- If `f(L) ≤ f(N')`, apply `SatR` to `N'` and the hypotheses `IsLat ρ L`, `N' ≤ L`. This produces `N''` with `N' ≤ N'' ≤ L` and
-
-  
-
-$$
-zl ρ N'' = \operatorname{satur}(zl ρ L)(zl ρ N').
-$$
-
-  Using `Formalism.HN.satBasic_zl_mono` one has `zl ρ N' ≤ zl ρ L`, so `Formalism.F.saturProps` gives that `N''` is saturated in `L` and `rk N'' = rk N'`. The equal-rank monotonicity from `SatBasic` gives `deg N' ≤ deg N''`, hence `f(N') ≤ f(N'')`. Also `f(L) ≤ f(N') ≤ f(N'')`, so `N'' ∈ T`. Maximality of `N` gives `f(N'') ≤ f(N)`, and therefore `f(N') ≤ f(N)`.
-
-- If not `f(L) ≤ f(N')`, then `f(N') < f(L)`. Since `N ∈ T` gives `f(L) ≤ f(N)`, again `f(N') ≤ f(N)`.
-
-Finally, cross-multiplying `f(N') ≤ f(N)` by the positive denominators `rk N' - rk S` and `rk N - rk S` yields exactly the required `RatioMax` inequality. This completes the construction of `N`.
-
-The proof uses, in order, the extracted consequences of `SatBasic`; the rank-gap argument; the auxiliary degree bound; finiteness of `T` via `Formalism.F.finiteSaturated`, `Formalism.F.covol_pos`, and D1; the existence of a maximizer; then `SatR`, `Formalism.HN.satBasic_zl_mono`, and `Formalism.F.saturProps` in the remaining case.
-
----
-
-## D3. `Formalism.HN.maximal_slope_ratio`
-
-At any universes, the theorem `Formalism.HN.maximal_slope_ratio` asserts
-
-$$
-\text{Formalism.HN.RatioMax}.
-$$
-
-It has no explicit hypotheses or parameters.
-
-Proof: apply D2, `Formalism.HN.ratioMax_of`, to the two reference theorems
-
-$$
-\text{Formalism.HN.real_saturation_property}
-\quad\text{and}\quad
-\text{Formalism.HN.saturation_basic_properties}.
-$$
-
-The first has type `Formalism.HN.SatR`, and the second has type `Formalism.HN.SatBasic`; hence D2 yields `Formalism.HN.RatioMax`.
+Proof. Apply Theorem 2 to the imported real saturation property and the imported basic saturation properties. \(\square\)

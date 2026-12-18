@@ -1,93 +1,69 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/FockSpaceTableaux/RowActDiagWeight.lean"
-declarations: ["Formalism.GradedWeylDivisibility.row_action_diagonal_weight"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "08ba20d1db913d818872914cd988e5fced995383b70918db597bac4585af257a", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module lies in the namespace `Formalism.GradedWeylDivisibility`. It opens `MvPolynomial` and `Finset`, and it is contained in a `noncomputable section`.
+The main result of this module is the diagonal row-action identity for weighted-homogeneous polynomials. If a polynomial is homogeneous with respect to the row grading, with weight vector $\mu$, then applying the row action of a diagonal matrix with diagonal entries $t_i$ multiplies the polynomial by the scalar $\prod_i t_i^{\mu_i}$. The central idea is that each variable in row $i$ carries one unit of weight in coordinate $i$, so under diagonal row substitution a monomial of row weight $\mu$ acquires exactly the factor $\prod_i t_i^{\mu_i}$; linearity then extends the identity from monomials to arbitrary weighted-homogeneous polynomials.
 
-There are no ambient variables or hypotheses declared once for all. The only declaration is a closed theorem proving the proposition `RowActDiagWeight`. In that proposition the ring variable `R` is quantified as an element of `Type`, i.e. universe level `0`, together with a `CommRing R` instance; it is not quantified over an arbitrary universe. The other parameters are natural numbers `k n`, a function `t : Fin k → R`, a weight `μ : Fin k → ℕ`, and a polynomial `f : MvPolynomial (Fin k × Fin n) R`.
-
-## D1. `Formalism.GradedWeylDivisibility.row_action_diagonal_weight`
-
-This theorem has no explicit parameters and its statement is exactly
-
-`Formalism.GradedWeylDivisibility.RowActDiagWeight`.
-
-Unfolding the referenced proposition, it says the following. For every commutative ring `R` whose carrier lies in `Type`, every pair of natural numbers `k n`, every `t : Fin k → R`, every `μ : Fin k → ℕ`, and every polynomial
-
+Let $R$ be a commutative ring. Fix nonnegative integers $k,n$, and put $I=\{1,\dots,k\}$ and $J=\{1,\dots,n\}$. Consider the polynomial ring $R[x_{i,j}]$ in the commuting variables $x_{i,j}$ indexed by $i\in I$ and $j\in J$. For a diagonal matrix $D$ with diagonal entries $t_i\in R$, the associated row action is the $R$-algebra endomorphism $\rho_D$ determined by
 $$
-f \in R[X_{a,s}\mid a\in \mathrm{Fin}\,k,\ s\in \mathrm{Fin}\,n],
+\rho_D(x_{i,j}) = t_i x_{i,j},
 $$
+where $t_i$ acts as the constant polynomial with value $t_i$.
 
-if `f` is weighted homogeneous with respect to the row weight function `rowW k n` and weight `μ`, then
-
+For each variable $x_{i,j}$, define its row weight to be the standard basis vector $e_i\in\mathbb N^I$, which has coordinate $1$ at $i$ and $0$ elsewhere. The row weight of a monomial
 $$
-\operatorname{rowAct}_R(\operatorname{diag}(t))(f)
-=
-\left(\prod_{a\in \mathrm{Fin}\,k} t_a^{\mu_a}\right)\cdot f,
+x^d=\prod_{i\in I}\prod_{j\in J} x_{i,j}^{d_{i,j}}
 $$
-
-where the scalar multiplication is the usual `R`-module scalar action on the polynomial ring, and `rowAct R (n := n) (Matrix.diagonal t)` is the algebra endomorphism induced by the diagonal matrix with entries `t_a`. Here `rowW k n` assigns to the variable indexed by `(a,s)` the weight vector which is `1` in row `a` and `0` elsewhere.
-
-The proof proceeds as follows.
-
-First, it identifies the diagonal row action explicitly. For a variable indexed by `v = (a,s)`, the defining sum in `rowAct` over `b : Fin k` collapses to the single term `b = a`, because all off-diagonal entries of `Matrix.diagonal t` vanish. Thus
-
+is then
 $$
-\operatorname{rowAct}_R(\operatorname{diag}(t))(X_{(a,s)})
-=
-C(t_a)X_{(a,s)}.
+\sum_{i\in I}\sum_{j\in J} d_{i,j} e_i \in \mathbb N^I.
 $$
+Thus its $i$-th coordinate is $\sum_{j\in J} d_{i,j}$, the total degree of the monomial in the variables from row $i$. A polynomial $f\in R[x_{i,j}]$ is weighted homogeneous of weight $\mu=(\mu_i)_{i\in I}\in\mathbb N^I$ if every monomial occurring with nonzero coefficient in $f$ has row weight $\mu$.
 
-Equivalently, the diagonal row action is the algebra endomorphism sending each variable `X_v` to `C(t_{v.1}) X_v`.
-
-Second, it proves a formula for the row weight of an arbitrary finitely supported exponent vector
-
+<!-- lean: Formalism.GradedWeylDivisibility.row_action_diagonal_weight -->
+**Theorem (Diagonal row action on weighted-homogeneous polynomials).** Let $R$ be a commutative ring, let $I$ and $J$ be finite index sets, let $t=(t_i)_{i\in I}\in R^I$, and let $\mu=(\mu_i)_{i\in I}\in\mathbb N^I$. Let $D$ be the diagonal matrix with diagonal entries $t_i$, and let $\rho_D$ be the row action determined by $\rho_D(x_{i,j})=t_i x_{i,j}$. If $f\in R[x_{i,j}]$ is weighted homogeneous of row weight $\mu$, then
 $$
-d : \mathrm{Fin}\,k \times \mathrm{Fin}\,n \to_{\mathrm{fin}} \mathbb{N}.
+\rho_D(f)=\left(\prod_{i\in I} t_i^{\mu_i}\right) f,
 $$
+where the right-hand side is multiplication by the constant polynomial $\prod_{i\in I} t_i^{\mu_i}$.
 
-For each `a : Fin k`, the weighted degree with respect to `rowW k n` satisfies
-
+**Proof.** The zero polynomial satisfies the identity trivially, so write $f$ as a finite sum of monomials
 $$
-\operatorname{weight}_{rowW\,k\,n}(d)(a)
-=
-\sum_{s\in \mathrm{Fin}\,n} d(a,s).
+f=\sum_d c_d x^d,
 $$
+where $c_d\in R$ and $d$ runs over the finite support of $f$. Since $\rho_D$ is an $R$-algebra endomorphism, it is additive and $R$-linear, so it suffices to compute its effect on each monomial.
 
-This is obtained by expanding the definition of the finitely supported weight, using the definition of `rowW` as a single-coordinate function, rewriting the sum over the product `Fin k × Fin n`, and isolating the term with first coordinate `a`.
-
-Third, the proof expands `f` as the sum of its monomial summands over its finitely supported support. It applies the algebra endomorphism `rowAct R (Matrix.diagonal t)` to this sum and uses additivity and scalar semilinearity. For each monomial appearing in the support, the weighted-homogeneity hypothesis gives
-
+Because $D$ is diagonal, $\rho_D(x_{i,j})=t_i x_{i,j}$. Therefore
 $$
-\operatorname{weight}_{rowW\,k\,n}(d) = \mu.
+\rho_D(x^d)
+=\prod_{i\in I}\prod_{j\in J} (t_i x_{i,j})^{d_{i,j}}
+=\left(\prod_{i\in I}\prod_{j\in J} t_i^{d_{i,j}}\right)x^d
+=\left(\prod_{i\in I} t_i^{\sum_{j\in J} d_{i,j}}\right)x^d.
 $$
-
-Using the previous weight formula, the product of the diagonal entries over the monomial equals
-
+Here the commutativity of $R$ is used to collect the powers of $t_i$ and move them past the variables. By weighted homogeneity, for every monomial $x^d$ occurring in $f$ with nonzero coefficient we have
 $$
-\prod_{(a,s)\in \mathrm{Fin}\,k\times \mathrm{Fin}\,n} t_a^{d(a,s)}
-=
-\prod_{a\in \mathrm{Fin}\,k} t_a^{\sum_{s} d(a,s)}
-=
-\prod_{a\in \mathrm{Fin}\,k} t_a^{\mu_a}.
+\sum_{j\in J} d_{i,j}=\mu_i
+\qquad\text{for all }i\in I.
 $$
-
-Then the image of the monomial under the diagonal row action is the original monomial multiplied by this same scalar. Summing over all monomial summands gives
-
+Hence
 $$
-\operatorname{rowAct}_R(\operatorname{diag}(t))(f)
-=
-\left(\prod_{a\in \mathrm{Fin}\,k} t_a^{\mu_a}\right)\cdot f.
+\rho_D(x^d)=\left(\prod_{i\in I} t_i^{\mu_i}\right)x^d
 $$
-
-The proof uses the defining formula for `rowAct`, the diagonal matrix computation via `Matrix.diagonal_apply` and `Finset.sum_eq_single`, the finitely supported weight computations via `Finsupp.weight_apply`, `Finsupp.sum_fintype`, `Fintype.sum_prod_type`, `Pi.single_apply`, and again `Finset.sum_eq_single`. It then uses the monomial expansion `f.as_sum`, additivity of the algebra map, `Finset.smul_sum`, and termwise comparison. The monomial computation uses `aeval_monomial`, `monomial_eq`, `smul_eq_C_mul`, `map_finsuppProd`, `map_pow`, and the equality between scalar multiplication and multiplication by constants; the final algebraic identity is closed by `ring`.
+for each such monomial. Multiplying by $c_d$ and summing over the finite support of $f$ gives
+$$
+\rho_D(f)
+=\sum_d c_d \rho_D(x^d)
+=\sum_d c_d \left(\prod_{i\in I} t_i^{\mu_i}\right)x^d
+=\left(\prod_{i\in I} t_i^{\mu_i}\right)\sum_d c_d x^d
+=\left(\prod_{i\in I} t_i^{\mu_i}\right) f.
+$$
+This proves the identity.

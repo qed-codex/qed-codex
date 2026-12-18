@@ -1,308 +1,223 @@
 ---
 module: "src/Formalism/HarderNarasimhan/HarderNarasimhanProofs/DiscreteSpanOfLinIndep.lean"
-declarations: ["Formalism.HN.PlaceLattice.sum_embedding_eq_zero", "Formalism.HN.place_lattice_structure"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "34a3cc758b4ea62c51a3415e8339c5497ceeed6ca97620afbb53c53b9e60a071", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 12, "undecided": 10, "verified": 2, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a `noncomputable section`. It opens `Module` and `NumberField`, so `Basis` means `Module.Basis`, and `InfinitePlace`, `integralBasis`, and the ring of integers $\mathcal O_K$ are available. Write $I_K$ for the chosen $\mathbb Z$-basis index type `Free.ChooseBasisIndex ℤ (𝓞 K)` and $e_k$ for `integralBasis K k`, viewed in $K$ when needed.
+This module establishes the place-lattice structure theorem for a number field \(K\) equipped with a star-ring structure. Given a finite-dimensional \(K\)-vector space \(V\) with a \(K\)-basis \(b\), and a family of invertible complex matrices \(X_v\) indexed by the infinite places \(v\) of \(K\), one forms a realization map \(\mathcal R_{b,X}\) from \(V\) into a real Euclidean space. The main theorem says that every finitely generated submodule \(L\) of \(V\) over the ring of integers \(\mathcal O_K\) is realized as a lattice: the realization is injective on \(L\), its image is discrete, the integer rank of the image is \([K:\mathbb Q]\) times the \(K\)-rank of \(L\), and the height \(\operatorname{ht}(b,X,L)\) is positive. The central ingredients are coordinate formulas for the realization, injectivity under invertible determinants, real linear independence of the family \(\omega_k\gamma b_i\), discreteness of integer spans of real linearly independent vectors, and clearing denominators in number fields.
 
-The declarations use two ambient variable blocks. For D1–D7, inside namespace `Formalism.HN.PlaceLattice`, the types $K,V,\iota$ lie in `Type` (universe $0$) and carry
+Let \(K\) be a number field equipped with a star-ring structure, with ring of integers \(\mathcal O_K\). Let \(P\) be the set of infinite places of \(K\); for \(v\in P\) we write \(\sigma_v\colon K\to\mathbb C\) for the corresponding embedding. Let \(I\) be the finite index set of an integral basis \((\omega_k)_{k\in I}\) of \(\mathcal O_K\) over \(\mathbb Z\), so that \([K:\mathbb Q]=|I|\). For a finite-dimensional \(K\)-vector space \(V\) with basis \(b=(b_i)_{i\in\iota}\), define, for \(x\in V\) and \(v\in P\), the vector
+\[
+\operatorname{vec}_v(x)\in\mathbb C^\iota
+\]
+whose \(i\)-th coordinate is \(\sigma_v\) applied to the \(i\)-th coordinate of \(x\) in the basis \(b\). For a family of complex matrices \(X_v\in M_\iota(\mathbb C)\), define
+\[
+\operatorname{fcoord}_v(x)=X_v^{-1}\operatorname{vec}_v(x).
+\]
+The realization map
+\[
+\mathcal R_{b,X}\colon V\to \mathcal E
+\]
+lands in the real Euclidean space \(\mathcal E\) of real-valued functions on \(P\times\iota\times\{0,1\}\), with coordinates
+\[
+\mathcal R_{b,X}(x)(v,i,0)=\operatorname{Re}\operatorname{fcoord}_v(x)_i,\qquad
+\mathcal R_{b,X}(x)(v,i,1)=\operatorname{Im}\operatorname{fcoord}_v(x)_i.
+\]
+For an additive map \(\Phi\colon V\to H\) into a real vector space \(H\), and an \(\mathcal O_K\)-submodule \(N\subseteq V\), write
+\[
+\operatorname{zl}_\Phi(N)=\Phi(N)
+\]
+viewed as a \(\mathbb Z\)-submodule of \(H\), and write \(\operatorname{rk}_\Phi(N)\) for its rank over \(\mathbb Z\). For an \(\mathcal O_K\)-submodule \(L\subseteq V\), its \(K\)-rank is
+\[
+\operatorname{rk}_K(L)=\dim_K(K L),
+\]
+where \(K L\) is the \(K\)-linear span of \(L\) in \(V\). A pair \((\Phi,L)\) is a lattice when \(\Phi\) is injective on \(L\) and \(\operatorname{zl}_\Phi(L)\) is discrete in \(H\). The height term is
+\[
+\operatorname{ht}(b,X,L)=2^{|P|\operatorname{rk}_K(L)}\,\lvert\operatorname{disc}K\rvert^{-\operatorname{rk}_K(L)/2}\,\operatorname{covol}\!\left(\operatorname{zl}_{\mathcal R_{b,X}}(L)\right),
+\]
+where \(\operatorname{disc}K\) is the discriminant of \(K\) and \(\operatorname{covol}\) is the Euclidean covolume of a discrete \(\mathbb Z\)-submodule (the square root of the Gram determinant of a \(\mathbb Z\)-basis, and \(0\) for non-discrete submodules).
 
-$$
-[\mathrm{Field}\ K],\ [\mathrm{NumberField}\ K],\ [\mathrm{StarRing}\ K],\
-[\mathrm{AddCommGroup}\ V],\ [\mathrm{Module}\ K\ V],\ [\mathrm{Fintype}\ \iota],\ [\mathrm{DecidableEq}\ \iota].
-$$
+<!-- lean: Formalism.HN.PlaceLattice.realize_apply0 -->
+**Lemma 1 (Real coordinate formula).** Let \(K\) be a number field equipped with a star-ring structure, let \(V\) be a finite-dimensional \(K\)-vector space with basis \(b=(b_i)_{i\in\iota}\), and let \(X_v\) be complex matrices indexed by infinite places. For every \(x\in V\), \(v\in P\), and \(i\in\iota\), the \((v,i,0)\)-coordinate of \(\mathcal R_{b,X}(x)\) is \(\operatorname{Re}\operatorname{fcoord}_v(x)_i\).
 
-D7 is in this block but its statement uses only its own types $E,\iota'$. For D8–D11, again inside `Formalism.HN.PlaceLattice`, the types $K,V$ lie in `Type` (universe $0$) and carry
+This is immediate from the definition of the realization map as the real part of the complex coordinate vector.
 
-$$
-[\mathrm{Field}\ K],\ [\mathrm{NumberField}\ K],\
-[\mathrm{AddCommGroup}\ V],\ [\mathrm{Module}\ K\ V],\
-[\mathrm{Module}\ (\mathcal O_K)\ V],\ [\mathrm{IsScalarTower}\ (\mathcal O_K)\ K\ V].
-$$
+<!-- lean: Formalism.HN.PlaceLattice.realize_apply1 -->
+**Lemma 2 (Imaginary coordinate formula).** Let \(K\) be a number field equipped with a star-ring structure, let \(V\) be a finite-dimensional \(K\)-vector space with basis \(b=(b_i)_{i\in\iota}\), and let \(X_v\) be complex matrices indexed by infinite places. For every \(x\in V\), \(v\in P\), and \(i\in\iota\), the \((v,i,1)\)-coordinate of \(\mathcal R_{b,X}(x)\) is \(\operatorname{Im}\operatorname{fcoord}_v(x)_i\).
 
-D8–D10 also have a universe-polymorphic type $E$ with
+This is immediate from the definition of the realization map as the imaginary part of the complex coordinate vector.
 
-$$
-[\mathrm{NormedAddCommGroup}\ E],\ [\mathrm{InnerProductSpace}\ \mathbb R\ E],\
-[\mathrm{FiniteDimensional}\ \mathbb R\ E],
-$$
+<!-- lean: Formalism.HN.PlaceLattice.realize_injective -->
+**Theorem 3 (Injectivity of the realization map).** Let \(K\) be a number field equipped with a star-ring structure, let \(V\) be a finite-dimensional \(K\)-vector space with basis \(b=(b_i)_{i\in\iota}\), and let \(X_v\) be complex matrices indexed by infinite places. Assume that \(\det X_v\neq 0\) for every infinite place \(v\). Then the realization map \(\mathcal R_{b,X}\colon V\to\mathcal E\) is injective.
 
-and an additive map $\rho:V\to E$; D8–D11 also have a universe-polymorphic finite index type $\iota'$. D12 is in namespace `Formalism.HN`, has no section variables, and asserts the proposition `Formalism.HN.PlLat`.
+Indeed, suppose \(\mathcal R_{b,X}(x)=0\). By Lemmas 1 and 2, every complex coordinate of \(\operatorname{fcoord}_v(x)\) is zero. Hence \(X_v^{-1}\operatorname{vec}_v(x)=0\). Since \(\det X_v\neq 0\), the matrix \(X_v\) is invertible, so multiplying by \(X_v\) gives \(\operatorname{vec}_v(x)=0\) for every \(v\). Write \(x=\sum_{i\in\iota} c_i(x)\,b_i\) for the coordinate representation of \(x\) in the basis \(b\), with coordinates \(c_i(x)\in K\). Choose an infinite place \(v\). Then for every \(i\in\iota\), \(\sigma_v(c_i(x))=\operatorname{vec}_v(x)_i=0\). Since the embedding \(\sigma_v\) is injective, each coordinate \(c_i(x)\) is zero, whence \(x=\sum_{i\in\iota} c_i(x)\,b_i=0\). Hence the additive map \(\mathcal R_{b,X}\) is injective.
 
-In the statements below, parameters in braces are implicit; parameters in parentheses are explicit.
+<!-- lean: Formalism.HN.PlaceLattice.vecAt_smul_basis -->
+**Lemma 4 (Coordinates of a scalar multiple of a basis vector).** Let \(K\) be a number field equipped with a star-ring structure, let \(V\) be a \(K\)-vector space with basis \(b=(b_i)_{i\in\iota}\), let \(v\) be an infinite place, let \(a\in K\), and let \(i\in\iota\). Then
+\[
+\operatorname{vec}_v(a b_i)=\operatorname{single}_i(\sigma_v(a)),
+\]
+the vector with \(\sigma_v(a)\) in the \(i\)-th coordinate and zero elsewhere.
 
-D1. `Formalism.HN.PlaceLattice.realize_apply0`
+The coordinates of \(a b_i\) in the basis \(b\) are \(a\) at the index \(i\) and \(0\) at all other indices. Applying the embedding \(\sigma_v\) gives the stated vector.
 
-Let $b$ be a $K$-basis of $V$ indexed by $\iota$, let $X$ assign a complex square matrix $X(v)$ to each infinite place $v$ of $K$, let $x\in V$, let $v$ be an infinite place, and let $i\in\iota$. Then the coordinate of $\operatorname{realize}(b,X)(x)$ at $(v,i,0)$ is the real part of the $i$-th coordinate of $\operatorname{fcoord}(b,X,v,x)$:
+<!-- lean: Formalism.HN.PlaceLattice.sum_embedding_eq_zero -->
+**Theorem 5 (Real linear independence of the integral basis under embeddings).** Let \(K\) be a number field equipped with a star-ring structure. Let \(s\colon I\to\mathbb R\) be a real-valued function on the integral basis index set. If for every infinite place \(v\) one has
+\[
+\sum_{k\in I} s_k\,\sigma_v(\omega_k)=0
+\]
+in \(\mathbb C\), then \(s=0\).
 
-$$
-(\operatorname{realize}(b,X)(x))_{(v,i,0)}
+For any complex embedding \(\sigma\colon K\to\mathbb C\), the same sum with \(\sigma\) in place of \(\sigma_v\) is also zero: if \(\sigma=\sigma_v\) for an infinite place \(v\), this is the hypothesis; if \(\sigma\) is the conjugate embedding, take complex conjugates of the corresponding equation and use that all \(s_k\) are real. The linear independence of the canonical embedding lattice basis gives that the vectors \((\sigma(\omega_k))_\sigma\), over all complex embeddings \(\sigma\), are \(\mathbb C\)-linearly independent. Hence every coefficient \(s_k\) is zero.
+
+<!-- lean: Formalism.HN.PlaceLattice.linIndep_real -->
+**Theorem 6 (Real linear independence of the scaled integral family).** Let \(K\) be a number field equipped with a star-ring structure, let \(V\) be a finite-dimensional \(K\)-vector space with basis \(b=(b_i)_{i\in\iota}\), and let \(X_v\) be complex matrices indexed by infinite places. Assume \(\det X_v\neq 0\) for every infinite place \(v\). Let \(\gamma\in K\) be nonzero. Then the family
+\[
+\bigl(\mathcal R_{b,X}((\omega_k\gamma)b_i)\bigr)_{(k,i)\in I\times\iota}
+\]
+is linearly independent over \(\mathbb R\).
+
+Suppose
+\[
+\sum_{k\in I}\sum_{j\in\iota}\tau_{k,j}\,\mathcal R_{b,X}((\omega_k\gamma)b_j)=0
+\]
+with real coefficients \(\tau_{k,j}\). Comparing real and imaginary coordinates using Lemmas 1 and 2 gives, for every \(v\) and every \(i\in\iota\),
+\[
+\sum_{k\in I}\sum_{j\in\iota}\tau_{k,j}\,\operatorname{fcoord}_v((\omega_k\gamma)b_j)_i=0
+\]
+as a complex equation. Multiplying by \(X_v\) and using \(\det X_v\neq 0\) yields
+\[
+\sum_{k\in I}\sum_{j\in\iota}\tau_{k,j}\,\operatorname{vec}_v((\omega_k\gamma)b_j)=0.
+\]
+By Lemma 4 with \(a=\omega_k\gamma\), the \(j\)-th coordinate of \(\operatorname{vec}_v((\omega_k\gamma)b_j)\) is \(\sigma_v(\omega_k)\sigma_v(\gamma)\), and all other coordinates vanish. Thus for each fixed \(i\in\iota\),
+\[
+\sigma_v(\gamma)\sum_{k\in I}\tau_{k,i}\sigma_v(\omega_k)=0.
+\]
+Since \(\gamma\neq 0\), the embedding \(\sigma_v(\gamma)\) is nonzero, so
+\[
+\sum_{k\in I}\tau_{k,i}\sigma_v(\omega_k)=0
+\]
+for every \(v\). Theorem 5 then gives \(\tau_{k,i}=0\) for all \(k\in I\) and \(i\in\iota\). Hence the family is real-linearly independent.
+
+<!-- lean: Formalism.HN.PlaceLattice.discrete_span_of_linIndep -->
+**Theorem 7 (Discreteness of integer spans).** Let \(H\) be a finite-dimensional real inner product space, let \(J\) be an index set, and let \(f\colon J\to H\) be a family linearly independent over \(\mathbb R\). Then the integer span
+\[
+\operatorname{span}_{\mathbb Z}\{f(j):j\in J\},
+\]
+with the subspace topology, is discrete in \(H\).
+
+A linearly independent family in a finite-dimensional real vector space is finite. Extend the coordinate isomorphism on the real span of \(f\), sending \(f(j)\) to the standard basis vector \(e_j\), to a real-linear map \(\Psi\) on \(H\). Then \(\Psi\) maps the integer span of \(f\) into the standard integer lattice \(\mathbb Z^J\subseteq\mathbb R^J\), which is discrete. The restriction of \(\Psi\) to the integer span is continuous and injective: if two integer-span elements have the same image, their images in the coordinate basis agree, and injectivity of the coordinate map on the real span forces them to be equal. A continuous injection into a discrete space has discrete domain, so the integer span is discrete.
+
+<!-- lean: Formalism.HN.PlaceLattice.zl_span_eq -->
+**Theorem 8 (Image of an integer-ring span).** Let \(K\) be a number field, let \(V\) have compatible \(K\)-module and \(\mathcal O_K\)-module structures, let \(H\) be a finite-dimensional real inner product space, and let \(\Phi\colon V\to H\) be an additive map. For a finite family \(e\colon J\to V\),
+\[
+\operatorname{zl}_\Phi\bigl(\operatorname{span}_{\mathcal O_K}\{e_j:j\in J\}\bigr)
 =
-\operatorname{Re}\bigl(\operatorname{fcoord}(b,X,v,x)_i\bigr).
-$$
+\operatorname{span}_{\mathbb Z}\bigl\{\Phi(\omega_k\cdot e_j):k\in I,\ j\in J\bigr\}.
+\]
 
-Here $0\in\operatorname{Fin}2$. The explicit parameters are $b,X,x,v,i$. The proof unfolds `realize` and `realizeRaw`; the first branch of `realizeRaw` selects the real part.
+The ring \(\mathcal O_K\) is the \(\mathbb Z\)-span of the integral basis \(\omega_k\). Therefore the \(\mathcal O_K\)-span of the family \(e_j\) is exactly the \(\mathbb Z\)-span of all products \(\omega_k\cdot e_j\). Applying the additive map \(\Phi\) commutes with integer linear combinations, giving the stated equality of \(\mathbb Z\)-submodules.
 
-D2. `Formalism.HN.PlaceLattice.realize_apply1`
+<!-- lean: Formalism.HN.PlaceLattice.linIndep_int -->
+**Theorem 9 (Integral linear independence).** In the setting of Theorem 8, assume additionally that \(\Phi\) is injective as an additive map and that \(e\colon J\to V\) is linearly independent over \(K\). Then the family
+\[
+\bigl(\Phi(\omega_k\cdot e_j)\bigr)_{(k,j)\in I\times J}
+\]
+is linearly independent over \(\mathbb Z\).
 
-With the same data, the coordinate at $(v,i,1)$ is the imaginary part:
+Suppose \(\sum_{k\in I}\sum_{j\in J}a_{k,j}\Phi(\omega_k\cdot e_j)=0\) with integers \(a_{k,j}\). Injectivity of \(\Phi\) gives
+\[
+\sum_{j\in J}\Bigl(\sum_{k\in I}a_{k,j}\omega_k\Bigr)e_j=0.
+\]
+The inner sums lie in \(\mathcal O_K\subseteq K\). Since the \(e_j\) are \(K\)-linearly independent, each inner sum is zero in \(K\). Because the \(\omega_k\) form a \(\mathbb Z\)-basis of \(\mathcal O_K\), all coefficients \(a_{k,j}\) vanish. Hence the image family is \(\mathbb Z\)-linearly independent.
 
-$$
-(\operatorname{realize}(b,X)(x))_{(v,i,1)}
+<!-- lean: Formalism.HN.PlaceLattice.rk_span_eq -->
+**Theorem 10 (Rank of an integer-ring span).** In the setting of Theorem 9, assume \(J\) is finite. Then
+\[
+\operatorname{rk}_\Phi\bigl(\operatorname{span}_{\mathcal O_K}\{e_j:j\in J\}\bigr)
 =
-\operatorname{Im}\bigl(\operatorname{fcoord}(b,X,v,x)_i\bigr).
-$$
+[K:\mathbb Q]\,|J|.
+\]
 
-The explicit parameters are $b,X,x,v,i$. The proof is the same unfolding as D1, using the second branch of `realizeRaw`.
+By Theorem 8, the image is the \(\mathbb Z\)-span of the vectors \(\Phi(\omega_k\cdot e_j)\). By Theorem 9 these vectors are \(\mathbb Z\)-linearly independent. Hence the rank of their span is the number of vectors, namely \(|I|\,|J|\). Since \(|I|=[K:\mathbb Q]\), the formula follows.
 
-D3. `Formalism.HN.PlaceLattice.realize_injective`
+<!-- lean: Formalism.HN.PlaceLattice.exists_denom -->
+**Theorem 11 (Clearing denominators).** Let \(K\) be a number field, and let \(e\colon J\to V\) be a finite family in a \(K\)-vector space equipped with a compatible \(\mathcal O_K\)-module structure. Let \(N\subseteq V\) be a finitely generated \(\mathcal O_K\)-submodule. Assume every element of \(N\) lies in the \(K\)-linear span of the family \(e(J)\). Then there exists a nonzero integer \(y\) such that
+\[
+N\subseteq \operatorname{span}_{\mathcal O_K}\bigl\{y^{-1}e_j:j\in J\bigr\},
+\]
+where \(y^{-1}\) is taken in \(K\).
 
-Let $b$ be a $K$-basis of $V$ and let $X$ assign a complex square matrix to each infinite place. Assume that for every infinite place $v$, the determinant of $X(v)$ is a unit of $\mathbb C$, equivalently $X(v)$ is invertible. Then
+Since \(N\) is finitely generated over \(\mathcal O_K\), choose finitely many generators \(x_1,\dots,x_m\) of \(N\). For each generator \(x_s\), the hypothesis gives coefficients \(\alpha_{s,j}\in K\), finitely many nonzero, such that
+\[
+x_s=\sum_j \alpha_{s,j}e_j.
+\]
+The set of all these coefficients is finite. Multiplying by a common nonzero integer clears denominators, so there is a nonzero integer \(y\) such that \(y\alpha_{s,j}\in\mathcal O_K\) for every \(s\) and \(j\). Then
+\[
+x_s=\sum_j (y\alpha_{s,j})\cdot (y^{-1}e_j),
+\]
+and each \(y\alpha_{s,j}\) lies in \(\mathcal O_K\). Hence every generator, and therefore all of \(N\), lies in the \(\mathcal O_K\)-span of the vectors \(y^{-1}e_j\).
 
-$$
-\operatorname{realize}(b,X):V\to \mathbb R^{\operatorname{InfinitePlace}(K)\times\iota\times\operatorname{Fin}2}
-$$
+<!-- lean: Formalism.HN.place_lattice_structure -->
+**Theorem 12 (Place-lattice structure).** Let \(K\) be a number field with its star-ring structure. Let \(V\) be a finite-dimensional \(K\)-vector space that is also an \(\mathcal O_K\)-module, compatibly with the \(K\)-module structure. Let \(b=(b_i)_{i\in\iota}\) be a \(K\)-basis of \(V\), and let \(X_v\) be complex matrices indexed by infinite places, with \(\det X_v\neq 0\) for every \(v\). Then for every finitely generated \(\mathcal O_K\)-submodule \(L\subseteq V\), the following hold.
 
-is injective. The explicit parameters are $b,X,hX$, where $hX$ is the determinant-unit hypothesis.
-
-Proof. The map $\operatorname{realize}(b,X)$ is additive, so injectivity is proved by showing its kernel is zero. Suppose $\operatorname{realize}(b,X)(x)=0$. By D1 and D2, both the real and imaginary parts of every coordinate $\operatorname{fcoord}(b,X,v,x)_i$ are zero. Hence for every infinite place $v$,
-
-$$
-\operatorname{fcoord}(b,X,v,x)=0.
-$$
-
-Since $X(v)$ is invertible, multiplying by $X(v)$ gives
-
-$$
-\operatorname{vecAt}(b,v,x)=0.
-$$
-
-Choose an infinite place $v$, which exists because $K$ is a number field. The $i$-th coordinate of $\operatorname{vecAt}(b,v,x)$ is the embedding of the $i$-th coordinate of $x$ in the basis $b$. Thus every basis coordinate of $x$ is zero, so $x=0$. Therefore $\operatorname{realize}(b,X)$ is injective.
-
-D4. `Formalism.HN.PlaceLattice.sum_embedding_eq_zero`
-
-Let $t:I_K\to\mathbb R$ be a real-valued function on the chosen $\mathbb Z$-basis index of $\mathcal O_K$. Suppose that for every infinite place $v$ of $K$,
-
-$$
-\sum_{k\in I_K} (t_k)_{\mathbb C}\cdot v(\operatorname{integralBasis}_K(k))=0
-$$
-
-in $\mathbb C$, where $v$ denotes the embedding $K\to\mathbb C$ associated to the infinite place. Then $t=0$ as a function. The function $t$ is implicit; the hypothesis is explicit.
-
-Proof. First show the same vanishing for every complex embedding $\varphi:K\to\mathbb C$. If $\varphi$ is an infinite-place embedding, this is the hypothesis. Otherwise $\varphi$ is the complex conjugate of an infinite-place embedding, and taking complex conjugates of the corresponding hypothesis gives the same identity. Thus
-
-$$
-\sum_{k\in I_K} (t_k)_{\mathbb C}\cdot \varphi(\operatorname{integralBasis}_K(k))=0
-$$
-
-for all complex embeddings $\varphi$. The family of all complex embeddings of the integral basis is linearly independent over $\mathbb C$, as expressed by the canonical embedding lattice basis. Applying this linear independence to the complex coefficients $t_k$ yields $t_k=0$ for every $k$. Hence $t=0$.
-
-D5. `Formalism.HN.PlaceLattice.vecAt_smul_basis`
-
-Let $b$ be a $K$-basis of $V$, let $v$ be an infinite place, let $a\in K$, and let $i\in\iota$. Then
-
-$$
-\operatorname{vecAt}(b,v,a\cdot b_i)
+1. The realization map \(\mathcal R_{b,X}\) is injective on \(L\), and its image \(\operatorname{zl}_{\mathcal R_{b,X}}(L)\) is discrete in \(\mathcal E\). Thus \((\mathcal R_{b,X},L)\) is a lattice.
+2. The integer rank of the image satisfies
+\[
+\operatorname{rk}_{\mathcal R_{b,X}}(L)
 =
-\operatorname{Pi.single}(i, v(a)),
-$$
+[K:\mathbb Q]\,\operatorname{rk}_K(L),
+\]
+where \(\operatorname{rk}_K(L)=\dim_K(KL)\) is the \(K\)-rank of \(L\).
+3. The height \(\operatorname{ht}(b,X,L)\) is positive.
 
-i.e. the coordinate vector on $\iota$ is $v(a)$ at $i$ and $0$ at every other index. The explicit parameters are $b,v,a,i$.
-
-Proof. Unfold `vecAt`. The representation of $a\cdot b_i$ in the basis $b$ is $a$ at $i$ and $0$ elsewhere. Applying the embedding $v$ gives the singleton function with value $v(a)$ at $i$. The final case split on whether the coordinate index equals $i$ finishes the proof.
-
-D6. `Formalism.HN.PlaceLattice.linIndep_real`
-
-Let $b$ be a $K$-basis of $V$, let $X$ assign a complex square matrix to each infinite place, and assume $\det X(v)$ is a unit for every $v$. Let $c\in K$ with $c\neq0$. Then the family
-
-$$
-p=(k,i)\in I_K\times\iota
-\;\longmapsto\;
-\operatorname{realize}(b,X)\bigl(\operatorname{integralBasis}_K(k)\cdot c\cdot b_i\bigr)
-$$
-
-is linearly independent over $\mathbb R$. Here the integral basis element is viewed in $K$, and the scalar multiplication is the $K$-action on $V$. The explicit parameters are $b,X,hX,c,hc$.
-
-Proof. Use the finite linear-independence criterion over $\mathbb R$. Take real coefficients $t_p$ with
-
-$$
-\sum_{p} t_p\,\operatorname{realize}(b,X)\bigl(e_{p.1}\cdot c\cdot b_{p.2}\bigr)=0.
-$$
-
-Taking coordinates at $(v,i,0)$ and $(v,i,1)$, and using D1 and D2, gives for every $v,i$
-
-$$
-\sum_q (t_q)_{\mathbb C}\,
-\operatorname{fcoord}\bigl(b,X,v,e_{q.1}\cdot c\cdot b_{q.2}\bigr)_i=0.
-$$
-
-Multiplying by $X(v)^{-1}$ gives
-
-$$
-\sum_q (t_q)_{\mathbb C}\,
-\operatorname{vecAt}\bigl(b,v,e_{q.1}\cdot c\cdot b_{q.2}\bigr)=0
-$$
-
-for every $v$. Fix a coordinate $j\in\iota$ and use D5 to simplify the vector for $e_{q.1}\cdot c\cdot b_j$. This yields, for every infinite place $v$,
-
-$$
-\sum_{k\in I_K} t_{(k,j)}\,v(e_k)\,v(c)=0.
-$$
-
-Since $c\neq0$, the embedding $v(c)$ is nonzero, so
-
-$$
-\sum_{k\in I_K} t_{(k,j)}\,v(e_k)=0
-$$
-
-for every $v$. Applying D4 to the function $k\mapsto t_{(k,j)}$ gives $t_{(k,j)}=0$ for all $k$. Since $j$ was arbitrary, all coefficients vanish.
-
-D7. `Formalism.HN.PlaceLattice.discrete_span_of_linIndep`
-
-Let $E$ be a finite-dimensional real inner product space, let $\iota'$ be any type, and let $f:\iota'\to E$. If $f$ is linearly independent over $\mathbb R$, then the $\mathbb Z$-span
-
-$$
-\operatorname{span}_{\mathbb Z}\{f_i : i\in\iota'\}
-$$
-
-as a submodule of $E$ has the discrete topology inherited from $E$. The family $f$ is implicit; the linear-independence hypothesis is explicit.
-
-Proof. Since $f$ is $\mathbb R$-linearly independent and $E$ is finite-dimensional, the index type $\iota'$ is finite. Extend the coordinate map on the real span of $f$ to a real linear map $\psi:E\to(\iota'\to\mathbb R)$. This map sends the $\mathbb Z$-span of $f$ into the $\mathbb Z$-span of the standard basis of $\mathbb R^{\iota'}$, which is discrete. The restricted map on the $\mathbb Z$-span is continuous and injective. By the criterion that a continuous injective map into a discrete space makes the domain discrete, the $\mathbb Z$-span of $f$ is discrete.
-
-D8. `Formalism.HN.PlaceLattice.zl_span_eq`
-
-Let $E$ be a finite-dimensional real inner product space, let $\rho:V\to E$ be an additive map, let $\iota'$ be finite, and let $e:\iota'\to V$. Then the $\mathbb Z$-submodule of $E$ obtained by applying $\operatorname{zl}(\rho,-)$ to the $\mathcal O_K$-span of the range of $e$ equals the $\mathbb Z$-span of the family
-
-$$
-(k,j)\in I_K\times\iota'
-\;\longmapsto\;
-\rho\bigl(\operatorname{integralBasis}_K(k)\cdot e_j\bigr),
-$$
-
-where the scalar multiplication is the $\mathcal O_K$-action on $V$. The explicit parameters are $\rho,e$; the types $E,\iota'$ are implicit.
-
-Proof. The chosen $\mathbb Z$-basis `RingOfIntegers.basis K` of $\mathcal O_K$ has $\mathbb Z$-span equal to all of $\mathcal O_K$. The lemma on spans under a spanning set rewrites the $\mathcal O_K$-span of the range of $e$ as the $\mathbb Z$-span of the products of the chosen integral basis with the $e_j$. Identifying this product set with the product-indexed family over $I_K\times\iota'$ gives the displayed range. Applying $\operatorname{zl}(\rho,-)$ is taking the image under $\rho$; the image of a span is the span of the images, which yields the claimed equality.
-
-D9. `Formalism.HN.PlaceLattice.linIndep_int`
-
-Let $E$ be a finite-dimensional real inner product space, let $\rho:V\to E$ be an additive map that is injective, let $\iota'$ be finite, and let $e:\iota'\to V$. Assume $e$ is linearly independent over $K$. Then the family
-
-$$
-(k,j)\in I_K\times\iota'
-\;\longmapsto\;
-\rho\bigl(\operatorname{integralBasis}_K(k)\cdot e_j\bigr)
-$$
-
-is linearly independent over $\mathbb Z$. The explicit parameters are $\rho,h\rho,e,he$.
-
-Proof. The integral basis `integralBasis K` is $\mathbb Z$-linearly independent. Since $e$ is $K$-linearly independent, the family of products $\operatorname{integralBasis}_K(k)\cdot e_j$ is $\mathbb Z$-linearly independent. Because $\rho$ is injective as an additive map, it is an injective $\mathbb Z$-linear map, and an injective linear map preserves linear independence. This gives the stated $\mathbb Z$-linear independence.
-
-D10. `Formalism.HN.PlaceLattice.rk_span_eq`
-
-Let $E$ be a finite-dimensional real inner product space, let $\rho:V\to E$ be an injective additive map, let $\iota'$ be finite, and let $e:\iota'\to V$ be linearly independent over $K$. Then
-
-$$
-\operatorname{rk}\bigl(\rho,\operatorname{span}_{\mathcal O_K}\{e_j:j\in\iota'\}\bigr)
+Injectivity on \(L\) follows immediately from Theorem 3. For discreteness, apply Theorem 11 with \(e=b\) and \(N=L\). Since \(b\) is a \(K\)-basis of \(V\), every element of \(L\) lies in the \(K\)-span of the basis, so the hypothesis of Theorem 11 is satisfied. We obtain a nonzero integer \(y\) such that
+\[
+L\subseteq S_y:=\operatorname{span}_{\mathcal O_K}\{y^{-1}b_i:i\in\iota\}.
+\]
+By Theorem 8,
+\[
+\operatorname{zl}_{\mathcal R_{b,X}}(S_y)
 =
-[K:\mathbb Q]\cdot |\iota'|.
-$$
+\operatorname{span}_{\mathbb Z}\bigl\{\mathcal R_{b,X}((\omega_k y^{-1})b_i):k\in I,\ i\in\iota\bigr\}.
+\]
+Theorem 6, applied with \(\gamma=y^{-1}\neq 0\), shows that the vectors on the right are linearly independent over \(\mathbb R\). Theorem 7 then shows that their integer span is discrete. Since \(L\subseteq S_y\), the image \(\operatorname{zl}_{\mathcal R_{b,X}}(L)\) is a subspace of the discrete space \(\operatorname{zl}_{\mathcal R_{b,X}}(S_y)\). The inclusion is continuous and injective, so \(\operatorname{zl}_{\mathcal R_{b,X}}(L)\) is discrete. This proves the lattice assertion.
 
-Here $\operatorname{rk}(\rho,N)$ is $\operatorname{finrank}_{\mathbb Z}(\operatorname{zl}(\rho,N))$. The explicit parameters are $\rho,h\rho,e,he$.
-
-Proof. Unfold $\operatorname{rk}$. By D8, rewrite $\operatorname{zl}(\rho,\operatorname{span}_{\mathcal O_K}\{e_j\})$ as the $\mathbb Z$-span of the family from D9. That family is $\mathbb Z$-linearly independent by D9, so the $\mathbb Z$-finrank of its span equals the cardinality of its index set, namely $|I_K|\cdot|\iota'|$. The chosen integral basis index has cardinality $\operatorname{finrank}_{\mathbb Z}\mathcal O_K$, which equals $[K:\mathbb Q]$. Hence the displayed equality follows.
-
-D11. `Formalism.HN.PlaceLattice.exists_denom`
-
-Let $\iota'$ be finite, let $e:\iota'\to V$, and let $N$ be a finitely generated $\mathcal O_K$-submodule of $V$. Assume every $x\in N$ lies in the $K$-linear span of the range of $e$. Then there exists a nonzero integer $y$ such that
-
-$$
-N\subseteq
-\operatorname{span}_{\mathcal O_K}\bigl\{ (y^{-1}\cdot e_j): j\in\iota'\bigr\},
-$$
-
-where $y^{-1}$ is taken in $K$. The explicit parameters are $e,N,hN,hsub$, where $hN$ is finite generation and $hsub$ is the span hypothesis.
-
-Proof. Choose a finite generating set $S$ of $N$. For each generator $x\in S$, the hypothesis gives coefficients $c_{x,j}\in K$ with
-
-$$
-x=\sum_{j\in\iota'} c_{x,j}\,e_j.
-$$
-
-Apply the existence of integral multiples to the finite set of all these coefficients. This gives a nonzero integer $y$ such that every $y c_{x,j}$ is integral over $\mathbb Z$, hence lies in $\mathcal O_K$. Then
-
-$$
-x=\sum_{j\in\iota'} (y c_{x,j})\cdot (y^{-1} e_j),
-$$
-
-with all coefficients $y c_{x,j}\in\mathcal O_K$. Therefore each generator of $N$ lies in the stated $\mathcal O_K$-span, and since the generators span $N$, the whole submodule $N$ is contained in it.
-
-D12. `Formalism.HN.place_lattice_structure`
-
-This theorem has no explicit parameters and asserts the proposition `Formalism.HN.PlLat`.
-
-Proof. Unfold `PlLat`. Fix a number field $K$ in `Type` with the listed structures, a $K$-module $V$ with the listed additive, module, and scalar-tower structures, a finite decidable index type $\iota$, a $K$-basis $b$ of $V$, a family $X$ of complex square matrices at the infinite places with every determinant a unit, and a finitely generated $\mathcal O_K$-submodule $L\subseteq V$. Let $\rho=\operatorname{realize}(b,X)$. The goal has three parts.
-
-First, show that $\rho$ is a lattice on $L$. By D3, $\rho$ is injective, so it is injective on $L$. For discreteness, apply D11 with $e=b$ and $N=L$: since $L$ is finitely generated and every element of $V$ lies in the $K$-span of the basis $b$, there is a nonzero integer $y$ such that
-
-$$
-L\subseteq \operatorname{span}_{\mathcal O_K}\{y^{-1}b_i:i\in\iota\}.
-$$
-
-Let $M$ be this larger $\mathcal O_K$-span. Since $y^{-1}\neq0$, D6 shows that the family
-
-$$
-(k,i)\mapsto \rho(\operatorname{integralBasis}_K(k)\cdot y^{-1}\cdot b_i)
-$$
-
-is $\mathbb R$-linearly independent. By D8, $\operatorname{zl}(\rho,M)$ is the $\mathbb Z$-span of this family, and by D7 it is discrete. Because $L\subseteq M$, monotonicity of `zl` gives $\operatorname{zl}(\rho,L)\subseteq\operatorname{zl}(\rho,M)$. The inclusion map is continuous and injective, so $\operatorname{zl}(\rho,L)$ is discrete. Thus $\rho$ is a lattice on $L$.
-
-Second, prove the rank formula. Choose a finite $K$-linearly independent family $t$ in $L$ whose $K$-span is the $K$-span of $L$, so that its cardinality is $\operatorname{rk}_K L$. Let $A$ be the $\mathcal O_K$-span of $t$; since $t\subseteq L$, we have $A\subseteq L$. Apply D11 again, now to the family $t$, to obtain a nonzero integer $z$ with
-
-$$
-L\subseteq B:=\operatorname{span}_{\mathcal O_K}\{z^{-1}t_j:j\in J\}.
-$$
-
-The family $z^{-1}t$ remains $K$-linearly independent. By D10, both
-
-$$
-\operatorname{rk}(\rho,A)
-\quad\text{and}\quad
-\operatorname{rk}(\rho,B)
-$$
-
-equal $[K:\mathbb Q]\cdot |J|$. Since $A\subseteq L\subseteq B$, we have
-
-$$
-\operatorname{zl}(\rho,A)\subseteq \operatorname{zl}(\rho,L)\subseteq \operatorname{zl}(\rho,B).
-$$
-
-Using the auxiliary monotonicity of `zl` and the auxiliary fact that a $\mathbb Z$-submodule has finrank no larger than a finite $\mathbb Z$-supermodule, and using that $\operatorname{zl}(\rho,B)$ is finite as a $\mathbb Z$-module, we get
-
-$$
-\operatorname{finrank}_{\mathbb Z}\operatorname{zl}(\rho,A)
+For the rank equality, choose a \(K\)-basis \(t=(t_1,\dots,t_d)\) of the \(K\)-span \(KL\) with each \(t_s\in L\). Then \(\operatorname{rk}_K(L)=d\). Since \(L\) is an \(\mathcal O_K\)-submodule and \(t_s\in L\), the \(\mathcal O_K\)-span
+\[
+S_1:=\operatorname{span}_{\mathcal O_K}\{t_s:s=1,\dots,d\}
+\]
+is contained in \(L\). Apply Theorem 11 to the family \(t\) and the submodule \(L\). The hypothesis holds because \(L\subseteq KL\) and the \(t_s\) span \(KL\) over \(K\). Thus there is a nonzero integer \(z\) such that
+\[
+L\subseteq S_2:=\operatorname{span}_{\mathcal O_K}\{z^{-1}t_s:s=1,\dots,d\}.
+\]
+We therefore have \(S_1\subseteq L\subseteq S_2\). By Theorem 10, both \(\operatorname{rk}_{\mathcal R_{b,X}}(S_1)\) and \(\operatorname{rk}_{\mathcal R_{b,X}}(S_2)\) are equal to \([K:\mathbb Q]d\). The image of \(S_2\) is finitely generated over \(\mathbb Z\) by Theorem 8, so the images of \(S_1\) and \(L\) are finitely generated submodules. The integer rank is monotone under inclusions of finitely generated free abelian groups: from \(S_1\subseteq L\subseteq S_2\) we have
+\[
+\operatorname{zl}_{\mathcal R_{b,X}}(S_1)
+\subseteq
+\operatorname{zl}_{\mathcal R_{b,X}}(L)
+\subseteq
+\operatorname{zl}_{\mathcal R_{b,X}}(S_2),
+\]
+and hence
+\[
+[K:\mathbb Q]d
+=
+\operatorname{rk}_{\mathcal R_{b,X}}(S_1)
 \le
-\operatorname{finrank}_{\mathbb Z}\operatorname{zl}(\rho,L)
+\operatorname{rk}_{\mathcal R_{b,X}}(L)
 \le
-\operatorname{finrank}_{\mathbb Z}\operatorname{zl}(\rho,B).
-$$
+\operatorname{rk}_{\mathcal R_{b,X}}(S_2)
+=
+[K:\mathbb Q]d.
+\]
+Thus \(\operatorname{rk}_{\mathcal R_{b,X}}(L)=[K:\mathbb Q]\operatorname{rk}_K(L)\).
 
-The two outer quantities are equal, so $\operatorname{rk}(\rho,L)=[K:\mathbb Q]\cdot\operatorname{rk}_K L$.
-
-Third, prove positivity of `ht`. Unfold the definition of `ht b X L`. It is the product of
-
-$$
-2^{\operatorname{nPl}(K)\operatorname{rk}_K L},\qquad
-|\operatorname{disc}(K)|^{-\operatorname{rk}_K L/2},\qquad
-\operatorname{covol}(\operatorname{zl}(\rho,L)).
-$$
-
-The first factor is positive. The discriminant is nonzero, so its absolute value is positive, and a real power of a positive number is positive. The final factor is positive by `Formalism.F.covol_pos`, using the discreteness of $\operatorname{zl}(\rho,L)$ already proved. Hence the product is positive.
+Finally, the image lattice \(\operatorname{zl}_{\mathcal R_{b,X}}(L)\) is discrete, so its covolume in its real span is positive. The discriminant of \(K\) is nonzero, so \(\lvert\operatorname{disc}K\rvert>0\). The height is a product of a positive power of \(2\), a positive real power of \(\lvert\operatorname{disc}K\rvert\), and the positive covolume. Therefore \(\operatorname{ht}(b,X,L)>0\). This completes the proof of the place-lattice structure theorem.

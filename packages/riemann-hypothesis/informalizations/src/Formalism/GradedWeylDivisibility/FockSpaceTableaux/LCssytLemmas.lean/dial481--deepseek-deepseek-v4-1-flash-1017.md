@@ -1,292 +1,140 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/FockSpaceTableaux/LCssytLemmas.lean"
-declarations: ["Formalism.GradedWeylDivisibility.lcssyt_card_initial", "Formalism.GradedWeylDivisibility.lcssyt_colExp_apply_lt", "Formalism.GradedWeylDivisibility.lcssyt_colExp_apply_ge", "Formalism.GradedWeylDivisibility.lcssyt_shapeDeg_cons"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "784962442811adaed32b6471a0b49c11446f99125440c92720e50290c5b3e50d", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 10, "undecided": 0, "verified": 4, "wrong": 6}
 ---
 
-# Setting
+# Mathematical Exposition
 
-This module is in the namespace `Formalism.GradedWeylDivisibility` and in a `noncomputable section`. It opens the namespaces `MvPolynomial` and `Finset`.
+This module establishes elementary combinatorial identities for column expansions, shape degrees, and bipartite exponential data attached to finite ordered sets. The central results are the additivity formula for the bipartite construction under adjoining a first block, and the preservation of strict monotonicity under the same assembly. The proofs reduce all assertions to finite sums of point masses and to splitting off the first index of a concatenated shape.
 
-The declarations below concern natural numbers and finite types $\operatorname{Fin} n$. All types occurring in these declarations, such as $\mathbb N$, $\operatorname{Fin} n$, function types, and finsets of $\operatorname{Fin} r$, lie in `Type`; no universe-polymorphic parameters occur. We use the reference definitions `colExp`, `bidetExp`, and `shapeDeg` with their exact meanings from the reference material, without restating them here. We write $t.val$ for the underlying natural number of $t:\operatorname{Fin} n$. The notation $\operatorname{univ}$ denotes the universal finset of a finite type, and `filter P` denotes the finset of elements satisfying $P$.
+For a natural number \(m\), write \([m]=\{0,1,\dots,m-1\}\) with its natural order, and identify an element of \([m]\) with its underlying natural number. For \(h\le n\), regard \([h]\) as the initial subset of \([n]\) by the inclusion \(p\mapsto p\). Let \(\delta_{(a,t)}\) denote the unit mass at \((a,t)\).
 
----
+For \(c:[h]\to[r]\) and \(h\le n\), define the column expansion
+\[
+E_{c,h,n}=\sum_{p\in[h]}\delta_{(c(p),p)}
+\]
+on \([r]\times[n]\), where the second coordinate \(p\) is viewed in \([n]\). Thus \(E_{c,h,n}\) is the indicator function of the graph of \(c\) placed in the first \(h\) columns.
 
-## D1. `Formalism.GradedWeylDivisibility.lcssyt_card_initial`
+For a shape \(\sigma:[K]\to\mathbb N\) and \(t\in[n]\), define the shape degree
+\[
+D_\sigma(t)=|\{k\in[K]:t<\sigma(k)\}|.
+\]
 
-Let $n:\mathbb N$ be implicit. Let $P:\operatorname{Fin} n\to \mathrm{Prop}$ be an explicit predicate, with an implicit decidability instance for $P$. Let
+For a shape \(\sigma:[K]\to\mathbb N\) with \(\sigma(k)\le n\) for all \(k\), and maps \(I_k:[\sigma(k)]\to[r]\), define the bipartite exponential datum
+\[
+B_{\sigma,I}=\sum_{k\in[K]}\sum_{p\in[\sigma(k)]}\delta_{(I_k(p),p)}
+\]
+on \([r]\times[n]\). This is a natural-valued function with multiplicities, given by a finite sum of point masses.
 
-$$
-hP:\forall t,t':\operatorname{Fin} n,\quad t'\le t\to P(t)\to P(t')
-$$
+For \(h\in\mathbb N\) and \(\sigma:[K]\to\mathbb N\), write \(h;\sigma:[K+1]\to\mathbb N\) for the concatenated shape with first entry \(h\) and remaining entries \(\sigma(i)\): \((h;\sigma)(0)=h\) and \((h;\sigma)(i+1)=\sigma(i)\).
 
-be explicit. Thus $P$ is downward closed: if a larger element satisfies $P$, then every smaller element does too. For an explicit $t:\operatorname{Fin} n$, the theorem states
+<!-- lean: Formalism.GradedWeylDivisibility.lcssyt_card_initial -->
+**Lemma 1 (Downward-closed subsets of an initial chain are initial segments).** Let \(P\subseteq[n]\) be decidable and downward closed: if \(t'\le t\) and \(t\in P\), then \(t'\in P\). Then for every \(t\in[n]\),
+\[
+t<|P| \iff t\in P.
+\]
 
-$$
-t.val < \left|\{x\in \operatorname{univ} : P(x)\}\right|
-\iff P(t).
-$$
+*Proof.* Suppose \(t\notin P\). If \(u\in P\) and \(t\le u\), downward closure applied to \(t\le u\) and \(u\in P\) would give \(t\in P\), a contradiction. Hence \(P\subseteq\{u:u<t\}\), so \(|P|\le t\), and therefore \(t<|P|\) fails. Conversely, if \(t\in P\), downward closure gives \(\{u:u\le t\}\subseteq P\), so \(t+1\le |P|\), i.e. \(t<|P|\). The decidability of \(P\) is used to form the finite cardinality \(|P|\). ∎
 
-Proof:  
-For the forward implication, assume $t.val < |\{x:P(x)\}|$ and suppose $\neg P(t)$. If $x$ satisfies $P(x)$ and $t\le x$, then applying $hP$ to $x,t$ gives $P(t)$, contradiction. Hence every $x$ with $P(x)$ satisfies $x<t$. Thus $\{x:P(x)\}\subseteq \{x:x<t\}$. Taking cardinalities gives
-
-$$
-|\{x:P(x)\}|\le |\{x:x<t\}|=t.val,
-$$
-
-contradicting $t.val<|\{x:P(x)\}|$.
-
-Conversely, assume $P(t)$. If $x\le t$, then applying $hP$ to $t,x$ gives $P(x)$. Hence $\{x:x\le t\}\subseteq \{x:P(x)\}$. Taking cardinalities gives
-
-$$
-t.val+1=|\{x:x\le t\}|\le |\{x:P(x)\}|,
-$$
-
-so $t.val<|\{x:P(x)\}|$. The proof uses the cardinality formulas for the initial intervals of $\operatorname{Fin} n$ and monotonicity of finset cardinality.
-
----
-
-## D2. `Formalism.GradedWeylDivisibility.lcssyt_colExp_apply_lt`
-
-Let $r,n,h:\mathbb N$ be implicit. Let
-
-$$
-c:\operatorname{Fin} h\to \operatorname{Fin} r,\qquad
-hh:h\le n,\qquad
-a:\operatorname{Fin} r,\qquad
-t:\operatorname{Fin} n
-$$
-
-be explicit, and let $ht:t.val<h$ be explicit. Then
-
-$$
-\operatorname{colExp}(c,hh)(a,t)
-=
+<!-- lean: Formalism.GradedWeylDivisibility.lcssyt_colExp_apply_lt -->
+**Lemma 2 (Value of a column expansion inside the active columns).** Let \(c:[h]\to[r]\), let \(h\le n\), let \(a\in[r]\), and let \(t\in[n]\) satisfy \(t<h\). Let \(p_t\in[h]\) be the unique element with underlying value \(t\). Then
+\[
+E_{c,h,n}(a,t)=
 \begin{cases}
-1, & c(\langle t.val,ht\rangle)=a,\\
-0, & \text{otherwise}.
+1,& c(p_t)=a,\\
+0,& c(p_t)\ne a.
 \end{cases}
-$$
+\]
+Equivalently, \(E_{c,h,n}(a,t)\) is \(1\) exactly when \(c(p_t)=a\), and \(0\) otherwise.
 
-Here $\langle t.val,ht\rangle$ is the element of $\operatorname{Fin} h$ with value $t.val$.
+*Proof.* In the defining sum over \(p\in[h]\), the point mass \(\delta_{(c(p),p)}\) can contribute at \((a,t)\) only when its second coordinate equals \(t\). Since the inclusion \([h]\hookrightarrow[n]\) is injective, this forces \(p=p_t\). The hypothesis \(t<h\) supplies this unique \(p_t\), and \(h\le n\) ensures that its embedded value is exactly \(t\). The remaining condition for contribution is \(c(p_t)=a\). ∎
 
-Proof:  
-Unfold the defining sum of `colExp`. Evaluating the finitely supported sum at $(a,t)$ and using `Finsupp.finset_sum_apply`, all summands vanish except the unique $p:\operatorname{Fin} h$ with $p.val=t.val$, namely $p=\langle t.val,ht\rangle$. For that summand, the second coordinate is exactly $t$, and the coefficient of the single term is $1$ exactly when $c(p)=a$, otherwise $0$. For all other $p$, the second coordinate differs from $t$, so the single term has coefficient $0$. The proof uses `Finset.sum_eq_single` and `Finsupp.single_apply`.
+<!-- lean: Formalism.GradedWeylDivisibility.lcssyt_colExp_apply_ge -->
+**Lemma 3 (Value of a column expansion outside the active columns).** Let \(c:[h]\to[r]\), let \(h\le n\), let \(a\in[r]\), and let \(t\in[n]\) satisfy \(t\ge h\). Then
+\[
+E_{c,h,n}(a,t)=0.
+\]
 
----
+*Proof.* For every \(p\in[h]\), the embedded second coordinate of \(\delta_{(c(p),p)}\) is \(p<h\le t\). Hence no point mass in the defining sum has second coordinate \(t\), so the value at \((a,t)\) is zero. The hypothesis \(h\le n\) is used to regard each \(p\in[h]\) as an element of \([n]\). ∎
 
-## D3. `Formalism.GradedWeylDivisibility.lcssyt_colExp_apply_ge`
-
-Let $r,n,h:\mathbb N$ be implicit. Let
-
-$$
-c:\operatorname{Fin} h\to \operatorname{Fin} r,\qquad
-hh:h\le n,\qquad
-a:\operatorname{Fin} r,\qquad
-t:\operatorname{Fin} n
-$$
-
-be explicit, and let $ht:\neg(t.val<h)$ be explicit. Then
-
-$$
-\operatorname{colExp}(c,hh)(a,t)=0.
-$$
-
-Proof:  
-Unfold `colExp` and evaluate the finitely supported sum at $(a,t)$. For each $p:\operatorname{Fin} h$, the second coordinate of the single term is the canonical inclusion of $p$ into $\operatorname{Fin} n$, whose value is $p.val<h$. It cannot equal $t$, because $ht$ says $t.val$ is not less than $h$. Hence every summand is zero. The proof uses `Finset.sum_eq_zero` and `Finsupp.single_apply`.
-
----
-
-## D4. `Formalism.GradedWeylDivisibility.lcssyt_colExp_sum_lt`
-
-Let $r,n,h:\mathbb N$ be implicit. Let
-
-$$
-c:\operatorname{Fin} h\to \operatorname{Fin} r,\qquad
-hh:h\le n,\qquad
-S:\operatorname{Finset}(\operatorname{Fin} r),\qquad
-t:\operatorname{Fin} n
-$$
-
-be explicit, and let $ht:t.val<h$ be explicit. Then
-
-$$
-\sum_{b\in S} \operatorname{colExp}(c,hh)(b,t)
-=
+<!-- lean: Formalism.GradedWeylDivisibility.lcssyt_colExp_sum_lt -->
+**Lemma 4 (Sums of a column expansion over labels inside the active columns).** Let \(c:[h]\to[r]\), let \(h\le n\), let \(S\subseteq[r]\), and let \(t\in[n]\) satisfy \(t<h\). With \(p_t\in[h]\) the element of value \(t\),
+\[
+\sum_{b\in S} E_{c,h,n}(b,t)=
 \begin{cases}
-1, & c(\langle t.val,ht\rangle)\in S,\\
-0, & \text{otherwise}.
+1,& c(p_t)\in S,\\
+0,& c(p_t)\notin S.
 \end{cases}
-$$
+\]
 
-Proof:  
-Apply D2 to each summand $\operatorname{colExp}(c,hh)(b,t)$. The sum becomes
+*Proof.* By Lemma 2, the term for \(b\in S\) is \(1\) exactly when \(b=c(p_t)\), and is \(0\) otherwise. Therefore the sum over \(S\) is \(1\) precisely when the single label \(c(p_t)\) belongs to \(S\), and is \(0\) otherwise. The hypothesis \(t<h\) is exactly what allows Lemma 2 to be applied. ∎
 
-$$
-\sum_{b\in S}
+<!-- lean: Formalism.GradedWeylDivisibility.lcssyt_colExp_sum_ge -->
+**Lemma 5 (Sums of a column expansion over labels outside the active columns).** Let \(c:[h]\to[r]\), let \(h\le n\), let \(S\subseteq[r]\), and let \(t\in[n]\) satisfy \(t\ge h\). Then
+\[
+\sum_{b\in S} E_{c,h,n}(b,t)=0.
+\]
+
+*Proof.* By Lemma 3, each summand \(E_{c,h,n}(b,t)\) is zero. Hence the whole finite sum is zero. The hypothesis \(t\ge h\) is used exactly to apply Lemma 3. ∎
+
+<!-- lean: Formalism.GradedWeylDivisibility.lcssyt_shapeDeg_cons -->
+**Lemma 6 (Shape degree after adjoining a first part).** Let \(h\in\mathbb N\), let \(\sigma:[K]\to\mathbb N\), and let \(t\in[n]\). For the concatenated shape \(h;\sigma\),
+\[
+D_{h;\sigma}(t)=
 \begin{cases}
-1, & c(\langle t.val,ht\rangle)=b,\\
-0, & \text{otherwise}.
+1,& t<h,\\
+0,& t\ge h,
 \end{cases}
-$$
++D_\sigma(t).
+\]
+Equivalently, \(D_{h;\sigma}(t)=\mathbf 1_{t<h}+D_\sigma(t)\).
 
-This finite sum over $b\in S$ is $1$ exactly when $c(\langle t.val,ht\rangle)\in S$, and $0$ otherwise. The proof uses `Finset.sum_ite_eq`.
+*Proof.* The count defining \(D_{h;\sigma}(t)\) ranges over indices \(k\in[K+1]\). The index \(0\) contributes \(1\) exactly when \(t<h\), and the remaining indices \(i+1\) correspond to the entries \(\sigma(i)\) and contribute exactly the count \(D_\sigma(t)\). This is the decomposition of the cardinality of a finite disjoint union into the first index and the remaining indices. ∎
 
----
+<!-- lean: Formalism.GradedWeylDivisibility.lcssyt_consSz -->
+**Lemma 7 (Bounds for a concatenated shape).** Let \(h\le n\), let \(\sigma:[K]\to\mathbb N\), and suppose \(\sigma(k)\le n\) for every \(k\in[K]\). Then every entry of the concatenated shape \(h;\sigma\) is at most \(n\): for every \(k\in[K+1]\),
+\[
+(h;\sigma)(k)\le n.
+\]
 
-## D5. `Formalism.GradedWeylDivisibility.lcssyt_colExp_sum_ge`
+*Proof.* For \(k=0\), the entry is \(h\), and \(h\le n\) by hypothesis. For \(k=i+1\), the entry is \(\sigma(i)\), and \(\sigma(i)\le n\) by the assumed bound on all entries of \(\sigma\). ∎
 
-Let $r,n,h:\mathbb N$ be implicit. Let
+<!-- lean: Formalism.GradedWeylDivisibility.lcssyt_consI -->
+**Definition 8 (Assembled family for a concatenated shape).** Let \(\sigma:[K]\to\mathbb N\), let \(c:[h]\to[r]\), and let \(I_k:[\sigma(k)]\to[r]\) for each \(k\in[K]\). Define the assembled family \(c\star I\), indexed by \(k\in[K+1]\), by
+\[
+(c\star I)_0=c,\qquad (c\star I)_{i+1}=I_i.
+\]
+Thus the \(0\)-th member is \(c\), with domain \([h]=[(h;\sigma)(0)]\), and the \((i+1)\)-st member is \(I_i\), with domain \([\sigma(i)]=[(h;\sigma)(i+1)]\).
 
-$$
-c:\operatorname{Fin} h\to \operatorname{Fin} r,\qquad
-hh:h\le n,\qquad
-S:\operatorname{Finset}(\operatorname{Fin} r),\qquad
-t:\operatorname{Fin} n
-$$
+<!-- lean: Formalism.GradedWeylDivisibility.lcssyt_bidetExp_cons -->
+**Lemma 9 (Additivity of the bipartite exponential datum under concatenation).** Let \(h\le n\), let \(c:[h]\to[r]\), let \(\sigma:[K]\to\mathbb N\), suppose \(\sigma(k)\le n\) for every \(k\in[K]\), and let \(I_k:[\sigma(k)]\to[r]\). Then, as natural-valued functions on \([r]\times[n]\),
+\[
+B_{h;\sigma,\,c\star I}=E_{c,h,n}+B_{\sigma,I}.
+\]
+Here the bound for the concatenated shape \(h;\sigma\) is supplied by Lemma 7.
 
-be explicit, and let $ht:\neg(t.val<h)$ be explicit. Then
+*Proof.* Expand both sides using the defining point-mass sums. The left-hand side is
+\[
+\sum_{k\in[K+1]}\sum_{p\in[(h;\sigma)(k)]}
+\delta_{((c\star I)_k(p),p)}.
+\]
+Split the outer sum into the first index \(k=0\) and the remaining indices \(k=i+1\). The first summand is
+\[
+\sum_{p\in[h]}\delta_{(c(p),p)}=E_{c,h,n},
+\]
+where \(h\le n\) is used to embed \(p\in[h]\) into \([n]\). The remaining summands are
+\[
+\sum_{i\in[K]}\sum_{p\in[\sigma(i)]}\delta_{(I_i(p),p)}=B_{\sigma,I},
+\]
+where the hypotheses \(\sigma(i)\le n\) are used to embed each \(p\in[\sigma(i)]\) into \([n]\). Lemma 7 ensures that all domains in the concatenated shape are correctly bounded by \(n\). ∎
 
-$$
-\sum_{b\in S} \operatorname{colExp}(c,hh)(b,t)=0.
-$$
+<!-- lean: Formalism.GradedWeylDivisibility.lcssyt_consI_strictMono -->
+**Lemma 10 (Strict monotonicity of an assembled family).** Let \(\sigma:[K]\to\mathbb N\), let \(c:[h]\to[r]\), and let \(I_k:[\sigma(k)]\to[r]\). If \(c\) is strictly increasing and each \(I_k\) is strictly increasing, then for every \(k\in[K+1]\), the \(k\)-th member \((c\star I)_k\) is strictly increasing.
 
-Proof:  
-Apply D3 to every summand, so every term is zero; hence the finite sum is zero.
-
----
-
-## D6. `Formalism.GradedWeylDivisibility.lcssyt_shapeDeg_cons`
-
-Let $n,K:\mathbb N$ be implicit. Let $h:\mathbb N$, $sz:\operatorname{Fin} K\to\mathbb N$, and $t:\operatorname{Fin} n$ be explicit. Let $\operatorname{Fin.cons}(h,sz):\operatorname{Fin}(K+1)\to\mathbb N$ be the family sending $0$ to $h$ and the successor of $i$ to $sz(i)$. Then
-
-$$
-\operatorname{shapeDeg}(\operatorname{Fin.cons}(h,sz),t)
-=
-\begin{cases}
-1, & t.val<h,\\
-0, & \text{otherwise}
-\end{cases}
-+
-\operatorname{shapeDeg}(sz,t).
-$$
-
-Proof:  
-Unfold the reference definition of `shapeDeg`. Its cardinality of a filtered finset is rewritten using `Finset.card_filter` as a sum of indicator terms. Split the sum over $\operatorname{Fin}(K+1)$ into the first index $0$ and the successor indices via `Fin.sum_univ_succ`. The first term is the indicator of $t.val<h$, and the successor terms are exactly the sum defining $\operatorname{shapeDeg}(sz,t)$.
-
----
-
-## D7. `Formalism.GradedWeylDivisibility.lcssyt_consSz`
-
-Let $n,K,h:\mathbb N$ be implicit. Let
-
-$$
-hh:h\le n,\qquad
-sz:\operatorname{Fin} K\to\mathbb N,\qquad
-hsz:\forall k:\operatorname{Fin} K,\ sz(k)\le n
-$$
-
-be explicit. Then
-
-$$
-\forall k:\operatorname{Fin}(K+1),\quad
-(\operatorname{Fin.cons}(h,sz))(k)\le n.
-$$
-
-Equivalently, the family obtained by adjoining $h$ to $sz$ is still bounded by $n$.
-
-Proof:  
-Case split on $k:\operatorname{Fin}(K+1)$. If $k=0$, the value is $h$, and the bound is $hh$. If $k=\operatorname{succ}(i)$, the value is $sz(i)$, and the bound is $hsz(i)$.
-
----
-
-## D8. `Formalism.GradedWeylDivisibility.lcssyt_consI`
-
-Let $r,K,h:\mathbb N$ be implicit. Let
-
-$$
-sz:\operatorname{Fin} K\to\mathbb N,\qquad
-c:\operatorname{Fin} h\to \operatorname{Fin} r,\qquad
-I:\forall k:\operatorname{Fin} K,\ \operatorname{Fin}(sz(k))\to \operatorname{Fin} r
-$$
-
-be explicit. The definition produces a dependent family
-
-$$
-\operatorname{lcssyt\_consI}(sz,c,I)
-:
-\forall k:\operatorname{Fin}(K+1),\ 
-\operatorname{Fin}\bigl((\operatorname{Fin.cons}(h,sz))(k)\bigr)\to \operatorname{Fin} r.
-$$
-
-At $k=0$, it is the map $c:\operatorname{Fin} h\to\operatorname{Fin} r$. At $k=\operatorname{succ}(i)$, it is the map $I(i):\operatorname{Fin}(sz(i))\to\operatorname{Fin} r$. Thus it is the dependent “cons” of the family $c,I(0),I(1),\dots$, with domain sizes matching the consed shape $\operatorname{Fin.cons}(h,sz)$.
-
----
-
-## D9. `Formalism.GradedWeylDivisibility.lcssyt_bidetExp_cons`
-
-Let $r,n,K,h:\mathbb N$ be implicit. Let
-
-$$
-hh:h\le n,\qquad
-c:\operatorname{Fin} h\to \operatorname{Fin} r,\qquad
-sz:\operatorname{Fin} K\to\mathbb N,\qquad
-hsz:\forall k:\operatorname{Fin} K,\ sz(k)\le n,\qquad
-I:\forall k:\operatorname{Fin} K,\ \operatorname{Fin}(sz(k))\to \operatorname{Fin} r
-$$
-
-be explicit. Let $\operatorname{lcssyt\_consSz}(hh,sz,hsz)$ be the bound proof from D7 for the consed shape, and let $\operatorname{lcssyt\_consI}(sz,c,I)$ be the consed family from D8. Then
-
-$$
-\operatorname{bidetExp}
-\bigl(\operatorname{Fin.cons}(h,sz),\ 
-\operatorname{lcssyt\_consSz}(hh,sz,hsz),\ 
-\operatorname{lcssyt\_consI}(sz,c,I)\bigr)
-=
-\operatorname{colExp}(c,hh)
-+
-\operatorname{bidetExp}(sz,hsz,I).
-$$
-
-The addition is addition of finitely supported functions on $\operatorname{Fin} r\times\operatorname{Fin} n$.
-
-Proof:  
-Unfold the reference definition of `bidetExp`. The sum over the index type $\operatorname{Fin}(K+1)$ is split into the first index $0$ and successor indices using `Fin.sum_univ_succ`. The first summand is exactly the defining sum for $\operatorname{colExp}(c,hh)$, by D8 at $k=0$. The successor summands are exactly the defining sum for $\operatorname{bidetExp}(sz,hsz,I)$, by D8 at $k=\operatorname{succ}(i)$. This gives the stated equality.
-
----
-
-## D10. `Formalism.GradedWeylDivisibility.lcssyt_consI_strictMono`
-
-Let $r,K,h:\mathbb N$ be implicit. Let
-
-$$
-sz:\operatorname{Fin} K\to\mathbb N,\qquad
-c:\operatorname{Fin} h\to \operatorname{Fin} r,\qquad
-I:\forall k:\operatorname{Fin} K,\ \operatorname{Fin}(sz(k))\to \operatorname{Fin} r
-$$
-
-be explicit. Assume
-
-$$
-hc:\operatorname{StrictMono}(c),
-\qquad
-hI:\forall k:\operatorname{Fin} K,\ \operatorname{StrictMono}(I(k)).
-$$
-
-Then
-
-$$
-\forall k:\operatorname{Fin}(K+1),\quad
-\operatorname{StrictMono}\bigl(\operatorname{lcssyt\_consI}(sz,c,I)(k)\bigr).
-$$
-
-Thus every member of the consed dependent family is strictly monotone with respect to the usual order on the finite types.
-
-Proof:  
-Case split on $k:\operatorname{Fin}(K+1)$. If $k=0$, the map is $c$, so strict monotonicity is $hc$. If $k=\operatorname{succ}(i)$, the map is $I(i)$, so strict monotonicity is $hI(i)$.
+*Proof.* Consider the index \(k\in[K+1]\). If \(k=0\), then \((c\star I)_0=c\), which is strictly increasing by hypothesis. If \(k=i+1\), then \((c\star I)_{i+1}=I_i\), which is strictly increasing by hypothesis. Thus every member of the assembled family is strictly increasing. ∎

@@ -1,217 +1,133 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/StatementB.lean"
-declarations: ["Formalism.GradedWeylDivisibility.RowDivClosed", "Formalism.GradedWeylDivisibility.fockQ", "Formalism.GradedWeylDivisibility.bidetSpan", "Formalism.GradedWeylDivisibility.HWLine", "Formalism.GradedWeylDivisibility.HWLineTall", "Formalism.GradedWeylDivisibility.FockQPos", "Formalism.GradedWeylDivisibility.FockQBilin", "Formalism.GradedWeylDivisibility.FockQRowDivAdj", "Formalism.GradedWeylDivisibility.RowDivClosedGraded", "Formalism.GradedWeylDivisibility.HWInClosed", "Formalism.GradedWeylDivisibility.NablaTallZero", "Formalism.GradedWeylDivisibility.ClosedEqNabla", "Formalism.GradedWeylDivisibility.WeylEqNablaQ", "Formalism.GradedWeylDivisibility.BideterminantSpanClosed", "Formalism.GradedWeylDivisibility.HighestWeightVectorMemBideterminantSpan", "Formalism.GradedWeylDivisibility.DualWeylModuleEqBideterminantSpanRat", "Formalism.GradedWeylDivisibility.WeylRationalOf"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "381cc6ec1e7c949e4c55528851effd8c2681f37d68c1f23e9abad1b4156d1c87", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 17, "undecided": 0, "verified": 17, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `Formalism.GradedWeylDivisibility`. It opens the `MvPolynomial` namespace and is a `noncomputable` section. All declarations listed are definitions; none is a theorem or instance. There are no module-wide ambient variables: parameters are introduced separately in each declaration. Names such as `rowDiv`, `dualWeyl`, `hw`, `weyl`, `bideterminant`, `shapeDeg`, `rowW`, `rowNu`, `weightedHomogeneousComponent`, and `WeylRational` are used as named in the reference material.
+This module is a statement file: it defines a collection of mathematical propositions and supplies no proofs. Its central idea is to isolate row-division closure as a bridge between dual Weyl modules, highest-weight vectors, Weyl modules, and spans of bideterminants. The main statements concern the highest-weight line in a dual Weyl module, vanishing in the “tall” case, positivity and adjunction for a Fock pairing, equality of Weyl and dual Weyl modules over \(\mathbb Q\), equality of dual Weyl modules with bideterminant spans, and a rationality consequence over \(\mathbb Z\).
 
-Universe notes: in D1 and D3, `R` is universe-polymorphic (`Type*`). In D2, `σ` is universe-polymorphic (`Type*`). In D4 and D5, `K` is specifically in `Type` (Type 0), not an arbitrary universe. In D6 and D7, `σ` is specifically in `Type` (Type 0). In D14 and D15, `R` is specifically in `Type` (Type 0). Other declarations quantify only over natural numbers or functions into `ℕ` or `ℚ`.
+**Preliminaries and notation.** Fix natural numbers \(r,n\). Let \(R\) be a commutative ring, and write \(R[x_{i,j}]\) for the polynomial ring in variables indexed by pairs \((i,j)\in\{0,\ldots,r-1\}\times\{0,\ldots,n-1\}\). For row indices \(a,b\in\{0,\ldots,r-1\}\), let \(\Psi_{a,b}:R[x_{i,j}]\to R[x_{i,j}][T]\) be the \(R\)-algebra homomorphism into the polynomial ring in an auxiliary indeterminate \(T\) defined on variables by \(\Psi_{a,b}(x_{b,j})=x_{b,j}+T x_{a,j}\) for all \(j\) and \(\Psi_{a,b}(x_{i,j})=x_{i,j}\) for \(i\ne b\). For an integer \(q\ge 0\), the row-division operation \(D_{a,b,q}:R[x_{i,j}]\to R[x_{i,j}]\) sends \(f\) to the coefficient of \(T^q\) in \(\Psi_{a,b}(f)\).
 
-## D1. `Formalism.GradedWeylDivisibility.RowDivClosed`
+The row weight of a variable \(x_{i,j}\) is the standard basis vector \(e_i^{(r)}\in\mathbb N^r\). For \(\mu\in\mathbb N^r\), the row-weighted homogeneous component \(\operatorname{rcomp}_\mu(f)\) is the sum of all terms of \(f\) whose total row weight is \(\mu\). The column weight of \(x_{i,j}\) is the standard basis vector \(e_j^{(n)}\in\mathbb N^n\); the column-weighted homogeneous part of weight \(\nu\) consists of polynomials all of whose monomials have total column weight \(\nu\). For column indices \(l,j\in\{0,\ldots,n-1\}\), let \(\Phi_{l,j}:R[x_{i,c}]\to R[x_{i,c},Y]\) be the \(R\)-algebra homomorphism into the polynomial ring with one extra indeterminate \(Y\) sending \(x_{i,j}\mapsto x_{i,j}+Y x_{i,l}\) for all \(i\) and \(x_{i,c}\mapsto x_{i,c}\) for \(c\ne j\), and let \(\iota:R[x_{i,c}]\to R[x_{i,c},Y]\) be the canonical inclusion sending \(x_{i,c}\mapsto x_{i,c}\). The dual Weyl module \(\mathcal D_R(r,n,\nu)\) is the intersection of the column-weighted homogeneous submodule of weight \(\nu\) with \(\bigcap_{l<j}\ker(\Phi_{l,j}-\iota)\), i.e. the submodule of column-weighted homogeneous polynomials \(f\) of weight \(\nu\) satisfying \(\Phi_{l,j}(f)=\iota(f)\) for all \(0\le l<j<n\).
 
-This defines a predicate on a submodule of multivariate polynomials. The outer parameters are: an implicit universe-polymorphic type `R` with a commutative ring structure, implicit natural numbers `r` and `n`, and an explicit submodule
-`M` of `MvPolynomial (Fin r × Fin n) R` over `R`.
+For a size vector \(\mathbf d=(d_1,\ldots,d_p)\) with \(0\le d_k\le n\), define \(\operatorname{shape}(\mathbf d):\{0,\ldots,n-1\}\to\mathbb N\) by
+\[
+\operatorname{shape}(\mathbf d)(t)=\#\{k: t<d_k\}.
+\]
+For each block \(k\), choose a row selection \(I_k:\{0,\ldots,d_k-1\}\to\{0,\ldots,r-1\}\). Let \(\operatorname{InitMinor}(I_k,d_k)=\det(x_{I_k(a),b})_{0\le a,b<d_k}\) be the determinant of the submatrix using the selected rows and the first \(d_k\) columns. The bideterminant is
+\[
+B_{\mathbf d,I}=\prod_{k=1}^p \operatorname{InitMinor}(I_k,d_k),
+\]
+with the empty product interpreted as \(1\).
 
-The proposition `RowDivClosed M` says: for every pair of row indices `a b : Fin r`, every natural number `k`, and every polynomial `f` belonging to `M`, the polynomial `rowDiv R a b k f` also belongs to `M`.
+For a nonincreasing \(\nu\) and \(n\le r\), let \(\Delta_m=\det(x_{a,b})_{0\le a,b<m}\) be the leading principal \(m\times m\) minor of the generic \(r\times n\) matrix, for \(1\le m\le n\). Let \(\nu_{\mathrm{next}}(s)=\nu(s+1)\) for \(s+1<n\), and \(\nu_{\mathrm{next}}(n-1)=0\). The highest-weight polynomial is
+\[
+h_{R,\nu}=\prod_{s=0}^{n-1}\Delta_{s+1}^{\,\nu(s)-\nu_{\mathrm{next}}(s)}.
+\]
+For a finite list (word) \(w\) of triples \((a,b,q)\in\{0,\ldots,r-1\}^2\times\mathbb N\), define \(A_{[]}(f)=f\) and \(A_{(a,b,q)::w}(f)=D_{a,b,q}(A_w(f))\). The Weyl module \(\mathcal W_R(r,n,\nu)\), for \(n\le r\), is the \(R\)-span of all polynomials \(A_w(h_{R,\nu})\) as \(w\) ranges over all such finite words.
 
-## D2. `Formalism.GradedWeylDivisibility.fockQ`
+Finally, the imported rationality statement \(\mathrm{WR}\) says that for every \(r,n\) with \(n\le r\), every nonincreasing \(\nu\), and every \(f\in\mathcal D_{\mathbb Z}(r,n,\nu)\), there exists a nonzero integer \(\gamma\) such that \(\gamma f\in\mathcal W_{\mathbb Z}(r,n,\nu)\).
 
-This defines a rational-valued pairing on multivariate polynomials over `ℚ`. The type parameter `σ` is implicit and universe-polymorphic; the two polynomials `f` and `g` in `MvPolynomial σ ℚ` are explicit.
+<!-- lean: Formalism.GradedWeylDivisibility.RowDivClosed -->
+**Definition 1 (Row-division closure).** Let \(R\) be a commutative ring, let \(r,n\) be natural numbers, and let \(M\) be an \(R\)-submodule of \(R[x_{i,j}]\). We say that \(M\) is row-division closed if for every choice of row indices \(a,b\), every integer \(q\ge 0\), and every \(f\in M\), the polynomial \(D_{a,b,q}(f)\) again belongs to \(M\).
 
-For such `f` and `g`, `fockQ f g` is the rational number
-
-$$
-\sum_{m\in \operatorname{supp}(f)}
-  f_m\, g_m \prod_{k\in \operatorname{supp}(m)} (m_k)!,
-$$
-
-where `f_m` and `g_m` are the coefficients of the monomial `m` in `f` and `g`, `m_k` is the exponent of the variable `k` in `m`, and the factorial product is first computed in `ℕ` and then cast to `ℚ`. There is no conjugation.
-
-## D3. `Formalism.GradedWeylDivisibility.bidetSpan`
-
-This defines a submodule of `MvPolynomial (Fin r × Fin n) R` over `R`. The parameters are: an explicit universe-polymorphic type `R` with a commutative ring structure, explicit natural numbers `r` and `n`, and an explicit function `ν : Fin n → ℕ`.
-
-The submodule `bidetSpan R r n ν` is the `R`-span of the set of polynomials `f` for which there exist a natural number `K`, a shape function `sz : Fin K → ℕ`, a proof `hsz` that `sz k ≤ n` for every `k : Fin K`, and row choices `I : ∀ k : Fin K, Fin (sz k) → Fin r`, such that `shapeDeg sz = ν` and `f = bideterminant R sz hsz I`.
-
-## D4. `Formalism.GradedWeylDivisibility.HWLine`
-
-This is a parameterless proposition. It states: for every type `K` in `Type` with a field structure and an infinite instance, for all natural numbers `r` and `n`, every proof `hn : n ≤ r`, every `ν : Fin n → ℕ`, if `ν` is antitone, then for every polynomial `f` over `K` in the variables `Fin r × Fin n`, if `f` belongs to `dualWeyl K r n ν` and for all `a b : Fin r` with `a < b` and all natural numbers `k ≥ 1` one has
-
-$$
-rowDiv_K(a,b,k)(f)=0,
-$$
-
-then there exists a scalar `c : K` such that
-
-$$
-f = c \cdot hw_K(hn,\nu).
-$$
-
-## D5. `Formalism.GradedWeylDivisibility.HWLineTall`
-
-This is a parameterless proposition. It states: for every type `K` in `Type` with a field structure and an infinite instance, for all natural numbers `r` and `n`, and every `ν : Fin n → ℕ`, assume there exists `s : Fin n` such that
-
-$$
-r \le s.val \quad\text{and}\quad 0 < \nu(s).
-$$
-
-Then for every polynomial `f` over `K` in the variables `Fin r × Fin n`, if `f` belongs to `dualWeyl K r n ν` and for all `a b : Fin r` with `a < b` and all natural numbers `k ≥ 1` one has
-
-$$
-rowDiv_K(a,b,k)(f)=0,
-$$
-
-then `f = 0`.
-
-## D6. `Formalism.GradedWeylDivisibility.FockQPos`
-
-This is a parameterless proposition. It states: for every type `σ` in `Type` and every pair of polynomials `f,g : MvPolynomial σ ℚ`, one has both
-
-$$
-fockQ(f,g)=fockQ(g,f)
-$$
-
-and
-
-$$
-f \ne 0 \implies 0 < fockQ(f,f).
-$$
-
-## D7. `Formalism.GradedWeylDivisibility.FockQBilin`
-
-This is a parameterless proposition. It states: for every type `σ` in `Type`, all polynomials `f,f',g : MvPolynomial σ ℚ`, and every scalar `c : ℚ`, one has both
-
-$$
-fockQ(f+f',g)=fockQ(f,g)+fockQ(f',g)
-$$
-
-and
-
-$$
-fockQ(c\cdot f,g)=c\, fockQ(f,g).
-$$
-
-Only additivity and homogeneity in the first argument are asserted.
-
-## D8. `Formalism.GradedWeylDivisibility.FockQRowDivAdj`
-
-This is a parameterless proposition. It states: for all natural numbers `r` and `n`, all `a b : Fin r`, all `k : ℕ`, and all polynomials `f,g` over `ℚ` in the variables `Fin r × Fin n`, one has
-
-$$
-fockQ\bigl(rowDiv_{\mathbb Q}(a,b,k)(f),\,g\bigr)
+<!-- lean: Formalism.GradedWeylDivisibility.fockQ -->
+**Definition 2 (Fock pairing).** Let \(T\) be any set, and let \(f,g\in\mathbb Q[x_t:t\in T]\). The Fock pairing is
+\[
+\langle f,g\rangle_{\mathrm F}
 =
-fockQ\bigl(f,\,rowDiv_{\mathbb Q}(b,a,k)(g)\bigr).
-$$
+\sum_{m\in\operatorname{supp}(f)}
+f_m\,g_m\prod_{t\in\operatorname{supp}(m)}(m_t)!,
+\]
+where \(f_m\) is the coefficient of the monomial \(m\), \(m_t\) is the exponent of \(x_t\) in \(m\), and \(\operatorname{supp}(m)=\{t:m_t>0\}\). The sum is finite because \(f\) has finite support.
 
-Thus the row-division operators in opposite directions are adjoint for `fockQ`.
+<!-- lean: Formalism.GradedWeylDivisibility.bidetSpan -->
+**Definition 3 (Bideterminant span).** Let \(R\) be a commutative ring, let \(r,n\) be natural numbers, and let \(\nu:\{0,\ldots,n-1\}\to\mathbb N\). The bideterminant span \(\mathcal B_R(r,n,\nu)\) is the \(R\)-submodule of \(R[x_{i,j}]\) spanned by all bideterminants \(B_{\mathbf d,I}\) whose size vector \(\mathbf d=(d_1,\ldots,d_p)\) satisfies \(0\le d_k\le n\) and \(\operatorname{shape}(\mathbf d)=\nu\).
 
-## D9. `Formalism.GradedWeylDivisibility.RowDivClosedGraded`
+<!-- lean: Formalism.GradedWeylDivisibility.HWLine -->
+**Definition 4 (Highest-weight line statement).** The highest-weight line statement is the following proposition. Let \(F\) be an infinite field, let \(r,n\) be natural numbers with \(n\le r\), and let \(\nu\) be nonincreasing. For every \(f\in\mathcal D_F(r,n,\nu)\), if
+\[
+D_{a,b,q}(f)=0
+\]
+for all row indices \(a<b\) and all integers \(q\ge 1\), then there exists \(\alpha\in F\) such that \(f=\alpha h_{F,\nu}\).
 
-This is a parameterless proposition. It states: for all natural numbers `r` and `n`, and every `ℚ`-submodule `M` of `MvPolynomial (Fin r × Fin n) ℚ`, if `M` is row-division closed, then for every `f ∈ M` and every multi-degree `μ : Fin r → ℕ`, the weighted homogeneous component
+<!-- lean: Formalism.GradedWeylDivisibility.HWLineTall -->
+**Definition 5 (Tall highest-weight vanishing statement).** The tall highest-weight vanishing statement is the following proposition. Let \(F\) be an infinite field, let \(r,n\) be natural numbers, and let \(\nu\) be any function on \(\{0,\ldots,n-1\}\). Suppose there is a column index \(s\) with \(r\le s\) and \(0<\nu(s)\). Then every \(f\in\mathcal D_F(r,n,\nu)\) satisfying \(D_{a,b,q}(f)=0\) for all \(a<b\) and all \(q\ge 1\) is zero.
 
-$$
-weightedHomogeneousComponent(rowW(r,n),\,\mu,\,f)
-$$
+<!-- lean: Formalism.GradedWeylDivisibility.FockQPos -->
+**Definition 6 (Fock positivity statement).** The Fock positivity statement is the following proposition. For every set \(T\) and all \(f,g\in\mathbb Q[x_t:t\in T]\),
+\[
+\langle f,g\rangle_{\mathrm F}=\langle g,f\rangle_{\mathrm F},
+\]
+and if \(f\ne 0\), then \(0<\langle f,f\rangle_{\mathrm F}\).
 
-also belongs to `M`.
+<!-- lean: Formalism.GradedWeylDivisibility.FockQBilin -->
+**Definition 7 (Fock bilinearity statement).** The Fock bilinearity statement is the following proposition. For every set \(T\), all \(f,f',g\in\mathbb Q[x_t:t\in T]\), and every rational scalar \(\rho\),
+\[
+\langle f+f',g\rangle_{\mathrm F}
+=
+\langle f,g\rangle_{\mathrm F}+\langle f',g\rangle_{\mathrm F},
+\]
+and
+\[
+\langle \rho f,g\rangle_{\mathrm F}
+=
+\rho\,\langle f,g\rangle_{\mathrm F}.
+\]
 
-## D10. `Formalism.GradedWeylDivisibility.HWInClosed`
+<!-- lean: Formalism.GradedWeylDivisibility.FockQRowDivAdj -->
+**Definition 8 (Fock adjunction for row division).** The Fock adjunction statement is the following proposition. For all \(r,n\), all row indices \(a,b\), all integers \(q\ge 0\), and all \(f,g\in\mathbb Q[x_{i,j}]\),
+\[
+\langle D_{a,b,q}(f),g\rangle_{\mathrm F}
+=
+\langle f,D_{b,a,q}(g)\rangle_{\mathrm F}.
+\]
 
-This is a parameterless proposition. It states: for all natural numbers `r` and `n`, every proof `hn : n ≤ r`, every `ν : Fin n → ℕ`, if `ν` is antitone, then for every `ℚ`-submodule `M` of `MvPolynomial (Fin r × Fin n) ℚ`, if
+<!-- lean: Formalism.GradedWeylDivisibility.RowDivClosedGraded -->
+**Definition 9 (Graded row-division closure statement).** The graded row-division closure statement is the following proposition. Let \(r,n\) be natural numbers, and let \(M\) be a \(\mathbb Q\)-submodule of \(\mathbb Q[x_{i,j}]\). If \(M\) is row-division closed, then for every \(f\in M\) and every row weight \(\mu\in\mathbb N^r\), the row-weighted homogeneous component \(\operatorname{rcomp}_\mu(f)\) belongs to \(M\).
 
-$$
-M \le dualWeyl(\mathbb Q,r,n,\nu),
-$$
+<!-- lean: Formalism.GradedWeylDivisibility.HWInClosed -->
+**Definition 10 (Highest-weight vector in closed submodules).** The highest-weight vector statement for closed submodules is the following proposition. Let \(r,n\) be natural numbers with \(n\le r\), and let \(\nu\) be nonincreasing. Let \(M\) be a \(\mathbb Q\)-submodule of \(\mathcal D_{\mathbb Q}(r,n,\nu)\). If \(M\) is row-division closed and \(M\ne 0\), then \(h_{\mathbb Q,\nu}\in M\).
 
-if `M` is row-division closed, and if `M` is not the zero submodule, then
+<!-- lean: Formalism.GradedWeylDivisibility.NablaTallZero -->
+**Definition 11 (Tall dual Weyl vanishing).** The tall dual Weyl vanishing statement is the following proposition. Let \(r,n\) be natural numbers and let \(\nu\) be any function on \(\{0,\ldots,n-1\}\). If there is a column index \(s\) with \(r\le s\) and \(0<\nu(s)\), then
+\[
+\mathcal D_{\mathbb Q}(r,n,\nu)=0.
+\]
 
-$$
-hw_{\mathbb Q}(hn,\nu)\in M.
-$$
+<!-- lean: Formalism.GradedWeylDivisibility.ClosedEqNabla -->
+**Definition 12 (Closed submodules equal dual Weyl).** The closed-submodule equality statement is the following proposition. Let \(r,n\) be natural numbers with \(n\le r\), and let \(\nu\) be nonincreasing. Let \(M\) be a \(\mathbb Q\)-submodule of \(\mathcal D_{\mathbb Q}(r,n,\nu)\). If \(M\) is row-division closed and \(h_{\mathbb Q,\nu}\in M\), then
+\[
+M=\mathcal D_{\mathbb Q}(r,n,\nu).
+\]
 
-## D11. `Formalism.GradedWeylDivisibility.NablaTallZero`
+<!-- lean: Formalism.GradedWeylDivisibility.WeylEqNablaQ -->
+**Definition 13 (Weyl equals dual Weyl over \(\mathbb Q\)).** The rational Weyl–dual-Weyl equality statement is the following proposition. Let \(r,n\) be natural numbers with \(n\le r\), and let \(\nu\) be nonincreasing. Then
+\[
+\mathcal W_{\mathbb Q}(r,n,\nu)=\mathcal D_{\mathbb Q}(r,n,\nu).
+\]
 
-This is a parameterless proposition. It states: for all natural numbers `r` and `n`, and every `ν : Fin n → ℕ`, if there exists `s : Fin n` such that
+<!-- lean: Formalism.GradedWeylDivisibility.BideterminantSpanClosed -->
+**Definition 14 (Bideterminant spans are row-division closed).** The bideterminant-span closure statement is the following proposition. For every commutative ring \(R\), every \(r,n\), and every \(\nu:\{0,\ldots,n-1\}\to\mathbb N\), the bideterminant span \(\mathcal B_R(r,n,\nu)\) is row-division closed.
 
-$$
-r \le s.val \quad\text{and}\quad 0 < \nu(s),
-$$
+<!-- lean: Formalism.GradedWeylDivisibility.HighestWeightVectorMemBideterminantSpan -->
+**Definition 15 (Highest-weight vector lies in the bideterminant span).** The highest-weight membership statement is the following proposition. For every commutative ring \(R\), every \(r,n\) with \(n\le r\), and every nonincreasing \(\nu\),
+\[
+h_{R,\nu}\in\mathcal B_R(r,n,\nu).
+\]
 
-then
+<!-- lean: Formalism.GradedWeylDivisibility.DualWeylModuleEqBideterminantSpanRat -->
+**Definition 16 (Dual Weyl equals bideterminant span over \(\mathbb Q\)).** The rational dual-Weyl–bideterminant equality statement is the following proposition. For every \(r,n\) and every nonincreasing \(\nu\),
+\[
+\mathcal D_{\mathbb Q}(r,n,\nu)=\mathcal B_{\mathbb Q}(r,n,\nu).
+\]
 
-$$
-dualWeyl(\mathbb Q,r,n,\nu)=\bot.
-$$
-
-## D12. `Formalism.GradedWeylDivisibility.ClosedEqNabla`
-
-This is a parameterless proposition. It states: for all natural numbers `r` and `n`, every proof `hn : n ≤ r`, and every `ν : Fin n → ℕ`, if `ν` is antitone, then for every `ℚ`-submodule `M` of `MvPolynomial (Fin r × Fin n) ℚ`, if
-
-$$
-M \le dualWeyl(\mathbb Q,r,n,\nu),
-$$
-
-if `M` is row-division closed, and if
-
-$$
-hw_{\mathbb Q}(hn,\nu)\in M,
-$$
-
-then
-
-$$
-M = dualWeyl(\mathbb Q,r,n,\nu).
-$$
-
-## D13. `Formalism.GradedWeylDivisibility.WeylEqNablaQ`
-
-This is a parameterless proposition. It states: for all natural numbers `r` and `n`, every proof `hn : n ≤ r`, and every `ν : Fin n → ℕ`, if `ν` is antitone, then
-
-$$
-weyl(\mathbb Q,r,n,hn,\nu)=dualWeyl(\mathbb Q,r,n,\nu).
-$$
-
-## D14. `Formalism.GradedWeylDivisibility.BideterminantSpanClosed`
-
-This is a parameterless proposition. It states: for every type `R` in `Type` with a commutative ring structure, and all natural numbers `r` and `n`, and every `ν : Fin n → ℕ`, the submodule
-
-$$
-bidetSpan(R,r,n,\nu)
-$$
-
-is row-division closed.
-
-## D15. `Formalism.GradedWeylDivisibility.HighestWeightVectorMemBideterminantSpan`
-
-This is a parameterless proposition. It states: for every type `R` in `Type` with a commutative ring structure, all natural numbers `r` and `n`, every proof `hn : n ≤ r`, and every `ν : Fin n → ℕ`, if `ν` is antitone, then
-
-$$
-hw_R(hn,\nu)\in bidetSpan(R,r,n,\nu).
-$$
-
-## D16. `Formalism.GradedWeylDivisibility.DualWeylModuleEqBideterminantSpanRat`
-
-This is a parameterless proposition. It states: for all natural numbers `r` and `n`, and every `ν : Fin n → ℕ`, if `ν` is antitone, then
-
-$$
-dualWeyl(\mathbb Q,r,n,\nu)=bidetSpan(\mathbb Q,r,n,\nu).
-$$
-
-## D17. `Formalism.GradedWeylDivisibility.WeylRationalOf`
-
-This defines the proposition
-
-$$
-WeylEqNablaQ \longrightarrow WeylRational.
-$$
-
-Here `WeylEqNablaQ` is the proposition defined in D13, and `WeylRational` is the reference proposition of that name. Thus `WeylRationalOf` is exactly the assertion that `WeylRational` follows from `WeylEqNablaQ`.
+<!-- lean: Formalism.GradedWeylDivisibility.WeylRationalOf -->
+**Definition 17 (Rationality consequence).** The rationality consequence is the following proposition: if the rational Weyl–dual-Weyl equality of Definition 13 holds, then the imported rationality statement \(\mathrm{WR}\) holds. Equivalently, equality of the rational Weyl and dual Weyl modules implies that every polynomial in the integer dual Weyl module has a nonzero integer multiple lying in the integer Weyl module.

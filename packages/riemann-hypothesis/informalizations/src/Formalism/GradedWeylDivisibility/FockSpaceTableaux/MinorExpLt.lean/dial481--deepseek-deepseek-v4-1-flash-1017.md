@@ -1,72 +1,107 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/FockSpaceTableaux/MinorExpLt.lean"
-declarations: ["Formalism.GradedWeylDivisibility.minorExponentLt"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "a839dd31c7e8cf17b674dc2714759cab4426cf9a13a08ecc22da3fad29e2ab1d", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 1, "undecided": 0, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is contained in a `noncomputable section` and works in the namespace `Formalism.GradedWeylDivisibility`. It opens `MvPolynomial` and opens the scoped notation `MonomialOrder`. The listed declaration uses the previously defined objects `Formalism.GradedWeylDivisibility.cmIdx`, `Formalism.GradedWeylDivisibility.colLex`, and the proposition `Formalism.GradedWeylDivisibility.MinorExpLt`. There are no top-level ambient variables or assumptions in the module; all quantifiers in the theorem are internal to the proposition `MinorExpLt`. The listed theorem is a proposition and has no universe-polymorphic parameters; the types occurring in its unfolded statement are concrete finite types and the finitely supported function type $\mathrm{Fin}(r)\times\mathrm{Fin}(n)\to_0\mathbb{N}$.
+The main result is the **minor exponent inequality**. It says that for a strictly increasing placement of \(s\) row indices into \(r\) rows, applying a nonidentity permutation to the placement produces a strictly smaller exponent vector in the column lexicographic order. The central idea is to choose the least index moved by the permutation; that index must move upward, and then the first column-lexicographic difference occurs in the column of that index.
 
-## D1. `Formalism.GradedWeylDivisibility.minorExponentLt`
+Let
+\[
+R=\{0,\ldots,r-1\},\qquad C=\{0,\ldots,n-1\},\qquad Q=\{0,\ldots,s-1\}.
+\]
+For a cell \((a,t)\in R\times C\), let \(e_{(a,t)}\) be the unit exponent vector supported at \((a,t)\). For any map \(\tau:Q\to R\), define
+\[
+E_\tau=\sum_{q\in Q} e_{(\tau(q),q)},
+\]
+where \(q\in Q\) is regarded as a column of \(C\) using the hypothesis \(s\le n\).
 
-The theorem has type
+The column-major order on \(R\times C\) is defined by the index
+\[
+\kappa(a,t)=a+r t.
+\]
+Thus \(\kappa\) enumerates the cells column by column: first all rows of column \(0\), then all rows of column \(1\), and so on. For exponent vectors \(u,v:R\times C\to\mathbb N\), write \(u\prec_{\mathrm{col}}v\) if, at the first cell in this column-major enumeration where the coefficients of \(u\) and \(v\) differ, the coefficient of \(u\) is smaller than that of \(v\). Equivalently, after reindexing by \(\kappa\), the coefficient functions are compared lexicographically.
 
-$$
-\texttt{Formalism.GradedWeylDivisibility.minorExponentLt} :
-\texttt{Formalism.GradedWeylDivisibility.MinorExpLt}.
-$$
+<!-- lean: Formalism.GradedWeylDivisibility.minorExponentLt -->
+**Theorem (Minor exponent inequality).** Let \(r,n,s\) be natural numbers, let \(I:Q\to R\) be strictly increasing, let \(s\le n\), and let \(\sigma\) be a permutation of \(Q\). If \(\sigma\) is not the identity, then
+\[
+E_{I\circ\sigma}\prec_{\mathrm{col}}E_I,
+\]
+where \(I\circ\sigma\) means: apply \(\sigma\) first, then apply \(I\). Explicitly,
+\[
+\sum_{q=0}^{s-1} e_{(I(\sigma(q)),q)}
+\prec_{\mathrm{col}}
+\sum_{q=0}^{s-1} e_{(I(q),q)}.
+\]
 
-Unfolding `MinorExpLt`, the theorem states the following.
+Proof. Since \(\sigma\) is not the identity, the set
+\[
+M=\{q\in Q:\sigma(q)\ne q\}
+\]
+is nonempty. Let \(q_0\) be its least element. Then every \(q<q_0\) is fixed by \(\sigma\).
 
-For all natural numbers $r,n,s$, for every function
+We first claim that \(q_0<\sigma(q_0)\). If \(\sigma(q_0)<q_0\), then by minimality of \(q_0\),
+\[
+\sigma(\sigma(q_0))=\sigma(q_0).
+\]
+Since \(\sigma\) is a permutation, it is injective, so this implies \(\sigma(q_0)=q_0\), contradicting \(q_0\in M\). The alternative \(\sigma(q_0)=q_0\) also contradicts \(q_0\in M\). Hence \(q_0<\sigma(q_0)\). Strict monotonicity of \(I\) now gives
+\[
+I(q_0)<I(\sigma(q_0)).
+\]
+This is the point where the strict monotonicity hypothesis on \(I\) is used.
 
-$$
-I : \mathrm{Fin}(s) \to \mathrm{Fin}(r)
-$$
+Next, for any map \(\tau:Q\to R\), the coefficient of \(E_\tau\) at a cell \((a,t)\in R\times C\) is
+\[
+E_\tau(a,t)=
+\begin{cases}
+1, & t<s\text{ and }\tau(t)=a,\\
+0, & \text{otherwise}.
+\end{cases}
+\]
+Here \(t<s\) is interpreted by identifying the natural number \(t\) with the corresponding element of \(Q\); this uses \(s\le n\). The formula holds because the \(q\)-th summand of \(E_\tau\) contributes only to column \(q\).
 
-and every proof $hs : s \le n$, if $I$ is strictly monotone with respect to the usual orders on $\mathrm{Fin}(s)$ and $\mathrm{Fin}(r)$, then for every permutation $\sigma$ of $\mathrm{Fin}(s)$, if $\sigma$ is not the identity permutation, then
+Consider the cell \((I(q_0),q_0)\). At this cell,
+\[
+E_{I\circ\sigma}(I(q_0),q_0)=0,
+\]
+because \(I(\sigma(q_0))\ne I(q_0)\), while
+\[
+E_I(I(q_0),q_0)=1.
+\]
 
-$$
-\sum_{q\in \mathrm{Fin}(s)}
-e_{(I(\sigma(q)),\ \operatorname{castLE}(hs,q))}
-\;\prec_{\operatorname{colLex}(r,n)}\;
-\sum_{q\in \mathrm{Fin}(s)}
-e_{(I(q),\ \operatorname{castLE}(hs,q))}.
-$$
+It remains to check that all earlier cells in column-major order have equal coefficients. Let \((a,t)\) satisfy
+\[
+\kappa(a,t)<\kappa(I(q_0),q_0).
+\]
+If \(t>q_0\), then
+\[
+\kappa(a,t)\ge r t\ge r(q_0+1)=r q_0+r>r q_0+I(q_0)=\kappa(I(q_0),q_0),
+\]
+since \(I(q_0)<r\). Hence \(t\le q_0\). If \(t=q_0\), the inequality gives \(a<I(q_0)\).
 
-Here $e_{(a,t)}$ denotes the standard unit vector in
-$\mathrm{Fin}(r)\times\mathrm{Fin}(n)\to_0\mathbb{N}$, namely the finitely supported function equal to $1$ at $(a,t)$ and $0$ elsewhere. The expression $\operatorname{castLE}(hs,q)$ is the element of $\mathrm{Fin}(n)$ obtained from $q\in\mathrm{Fin}(s)$ using the inequality $hs : s\le n$, with the same numerical value. The relation $\prec_{\operatorname{colLex}(r,n)}$ is the strict comparison of the monomial order `colLex r n`.
+If \(t<q_0\), then minimality of \(q_0\) gives \(\sigma(t)=t\). Therefore
+\[
+E_{I\circ\sigma}(a,t)=1
+\iff I(t)=a
+\iff E_I(a,t)=1,
+\]
+so the coefficients agree.
 
-The proof proceeds as follows. Since $\sigma$ is not the identity, the set of $q\in\mathrm{Fin}(s)$ with $\sigma(q)\ne q$ is nonempty. Choose its least element $q_0$ with respect to the usual order on $\mathrm{Fin}(s)$. Then every $q<q_0$ satisfies $\sigma(q)=q$. One shows that $q_0<\sigma(q_0)$: if $\sigma(q_0)<q_0$, minimality gives $\sigma(\sigma(q_0))=\sigma(q_0)$, and injectivity of $\sigma$ gives $\sigma(q_0)=q_0$, a contradiction; equality is also impossible. Hence $q_0<\sigma(q_0)$. Since $I$ is strictly monotone, this implies
+If \(t=q_0\) and \(a<I(q_0)\), then
+\[
+I(\sigma(q_0))>I(q_0)>a,
+\]
+so \(E_{I\circ\sigma}(a,q_0)=0\). Also \(I(q_0)\ne a\), so \(E_I(a,q_0)=0\). Thus the coefficients agree here as well.
 
-$$
-I(q_0) < I(\sigma(q_0)).
-$$
-
-Let $A$ and $B$ be respectively the permuted and unpermuted sums appearing in the conclusion. The monomial order `colLex r n` is defined by transporting exponent vectors along `cmIdx r n` and then applying the lexicographic order `toLex`. A private auxiliary computation gives the coordinate formula
-
-$$
-(\operatorname{cmIdx}(r,n)(a,t)).\mathrm{val}
-= a.\mathrm{val} + r\cdot t.\mathrm{val}.
-$$
-
-Consequently, lexicographic comparison after applying `cmIdx r n` is column-major: it first compares the second coordinate $t$, and within a fixed column it compares the first coordinate $a$. The proof uses this formula to show that the transformed versions of $A$ and $B$ agree at every index strictly below
-
-$$
-i=\operatorname{cmIdx}(r,n)\bigl(I(q_0),\operatorname{castLE}(hs,q_0)\bigr).
-$$
-
-Indeed, any earlier index corresponds either to a column $t<q_0$, where minimality of $q_0$ makes $\sigma$ fix the relevant index and the two sums have the same value, or to the same column $q_0$ but a row $b<I(q_0)$, where both sums have value $0$. At the index $i$ itself, the unpermuted sum $B$ has value $1$, because it contains the unit vector at $(I(q_0),q_0)$, while the permuted sum $A$ has value $0$, because $I(\sigma(q_0))\ne I(q_0)$. Therefore the transformed $A$ is lexicographically smaller than the transformed $B$. By the defining property of `colLex r n`—equivalently, by `Formalism.GradedWeylDivisibility.colLex_lt_iff`—this gives
-
-$$
-A\prec_{\operatorname{colLex}(r,n)}B,
-$$
-
-which is exactly the desired conclusion. The proof uses private auxiliary lemmas for the coordinate formula for `cmIdx`, for comparing `cmIdx` values by column and then row, for evaluating sums of unit vectors at a coordinate, for the lexicographic criterion `toLex`, and for converting the resulting `toLex` inequality back to the `colLex` inequality.
+Therefore the first column-major cell where the two exponent vectors differ is \((I(q_0),q_0)\), and at that cell the coefficient of \(E_{I\circ\sigma}\) is \(0\), while the coefficient of \(E_I\) is \(1\). Hence
+\[
+E_{I\circ\sigma}\prec_{\mathrm{col}}E_I.
+\]
+This completes the proof.

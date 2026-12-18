@@ -1,298 +1,224 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/FockSpaceTableaux/LRowstLemmas.lean"
-declarations: ["Formalism.GradedWeylDivisibility.isWH_algHom_monomial", "Formalism.GradedWeylDivisibility.isWH_algHom", "Formalism.GradedWeylDivisibility.algHom_weightedHomogeneousComponent", "Formalism.GradedWeylDivisibility.rowst_mem_dualWeyl_iff", "Formalism.GradedWeylDivisibility.rowAct_X_isWH", "Formalism.GradedWeylDivisibility.rowWO"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "0c4dea3d7efa7d6d1984b1da10bb47f999805c8a06e18c19ae5ad3b9f2cce1d1", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 9, "undecided": 3, "verified": 6, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a `noncomputable section` in the namespace `Formalism.GradedWeylDivisibility`, and it opens the `MvPolynomial` namespace. It introduces no local notation.
+The main results describe how weighted homogeneity of multivariate polynomials behaves under algebra homomorphisms, how weighted homogeneous components transform, and how these facts apply to a dual Weyl submodule and to row operations on polynomial rings. The central idea is that an \(R\)-algebra homomorphism is determined by its values on variables: if every variable maps to a weighted homogeneous polynomial of the prescribed degree, then monomials, arbitrary weighted homogeneous polynomials, and weighted homogeneous components transform compatibly. In the Weyl-tableaux setting, the dual Weyl conditions are linear conditions on weighted homogeneous polynomials, and row mixing commutes with the column-substitution and variable-embedding operations because the two kinds of operation act independently on rows and columns; this is checked on algebra generators.
 
-In its `General` section the ambient data are:
+Throughout, \(R\) is a commutative ring and \(M\) is an additive commutative monoid. For a set of variable indices \(S\), write \(R[x_s:s\in S]\) for the polynomial ring in commuting variables \(x_s\). Given a weight function \(w:S\to M\), the \(w\)-weight of a monomial \(x^m=\prod_{s\in S}x_s^{m_s}\), with \(m:S\to\mathbb N\) finitely supported, is
+\[
+\sum_{s\in S} m_s\,w(s),
+\]
+where \(m_s\in\mathbb N\) acts by repeated addition in \(M\). A polynomial is \(w\)-weighted homogeneous of degree \(d\in M\) if every monomial occurring with nonzero coefficient has \(w\)-weight \(d\). The zero polynomial is homogeneous of every degree. A finite sum of weighted homogeneous polynomials of the same degree is again weighted homogeneous of that degree.
 
-- a commutative ring $R$;
-- types $\sigma,\tau$;
-- an additive commutative monoid $M$.
+<!-- lean: Formalism.GradedWeylDivisibility.isWH_algHom_monomial -->
+**Theorem 1 (Monomials under an algebra homomorphism).** Let \(\Phi:R[x_s:s\in\sigma]\to R[x_t:t\in\tau]\) be an \(R\)-algebra homomorphism. Let \(w:\sigma\to M\) and \(w':\tau\to M\) be weight functions. Assume that for every \(s\in\sigma\), the polynomial \(\Phi(x_s)\) is \(w'\)-weighted homogeneous of degree \(w(s)\). Then for every finitely supported \(m:\sigma\to\mathbb N\) and every coefficient \(c\in R\), the image
+\[
+\Phi(c x^m)
+\]
+is \(w'\)-weighted homogeneous of degree \(\sum_{s\in\sigma}m_s w(s)\).
 
-All of these are universe-polymorphic: $R,\sigma,\tau,M$ are `Type*`, not restricted to `Type`. The polynomial variables are written $X_v$, constant polynomials are written $C(r)$, and `monomial m c` denotes the monomial with exponent vector $m$ and coefficient $c$. Weighted homogeneity is the predicate `IsWeightedHomogeneous`.
+**Proof.** Because \(\Phi\) is an \(R\)-algebra homomorphism, it fixes constants: \(\Phi(c)=c\). Writing the monomial as a product over its finite support,
+\[
+c x^m=c\prod_{s\in\sigma}x_s^{m_s},
+\]
+we get
+\[
+\Phi(c x^m)=c\prod_{s\in\sigma}\Phi(x_s)^{m_s}.
+\]
+The constant \(c\) is homogeneous of degree \(0\). By hypothesis, each \(\Phi(x_s)\) is homogeneous of degree \(w(s)\); hence its \(m_s\)-th power is homogeneous of degree \(m_s w(s)\). The product of homogeneous factors has degree equal to the sum of their degrees. Therefore the total degree is \(\sum_s m_s w(s)\). This uses the additivity of \(M\) and the hypothesis on the variable images.
 
-After the `General` section, the ambient data are a commutative ring $R$ and natural numbers $r,n$. Polynomials have variables indexed by $\operatorname{Fin} r \times \operatorname{Fin} n$, or by $\operatorname{Option}(\operatorname{Fin} r \times \operatorname{Fin} n)$ when one extra variable is adjoined. No type in the module is required to lie in `Type` rather than in an arbitrary universe. All definitions below are in the noncomputable section.
+<!-- lean: Formalism.GradedWeylDivisibility.isWH_algHom -->
+**Theorem 2 (Preservation of weighted homogeneity).** With the same data and the same hypothesis on the variable images, if \(f\in R[x_s:s\in\sigma]\) is \(w\)-weighted homogeneous of degree \(d\), then \(\Phi(f)\) is \(w'\)-weighted homogeneous of degree \(d\).
 
-## D1. `Formalism.GradedWeylDivisibility.isWH_algHom_monomial` (theorem)
+**Proof.** Write \(f\) as its finite monomial expansion
+\[
+f=\sum_{m}\alpha_m x^m,
+\]
+where \(\alpha_m\in R\) is the coefficient of \(x^m\). Applying \(\Phi\),
+\[
+\Phi(f)=\sum_m \Phi(\alpha_m x^m).
+\]
+For every monomial occurring in \(f\), the hypothesis that \(f\) is homogeneous of degree \(d\) gives \(\sum_s m_s w(s)=d\). By Theorem 1, each \(\Phi(\alpha_m x^m)\) is \(w'\)-weighted homogeneous of degree \(d\). A finite sum of polynomials homogeneous of the same degree \(d\) is again homogeneous of degree \(d\). Hence \(\Phi(f)\) is \(w'\)-weighted homogeneous of degree \(d\). The hypothesis on \(f\) is used precisely to replace each monomial weight by \(d\).
 
-Let $R$ be a commutative ring, $M$ an additive commutative monoid, and $\sigma,\tau$ types. Let
+For a weight function \(w:S\to M\), let \(\pi^w_\mu\) denote the \(w\)-weighted homogeneous component of degree \(\mu\): it keeps exactly the monomials of \(w\)-weight \(\mu\) and deletes all others.
 
-$$
-\varphi : \operatorname{MvPolynomial}\sigma R \to_R \operatorname{MvPolynomial}\tau R
-$$
+<!-- lean: Formalism.GradedWeylDivisibility.algHom_weightedHomogeneousComponent -->
+**Theorem 3 (Components commute with algebra homomorphisms).** Let \(\Phi\), \(w\), and \(w'\) be as above, and assume again that \(\Phi(x_s)\) is \(w'\)-weighted homogeneous of degree \(w(s)\) for every \(s\). Then for every \(\mu\in M\) and every \(f\in R[x_s:s\in\sigma]\),
+\[
+\Phi\bigl(\pi^w_\mu(f)\bigr)=\pi^{w'}_\mu\bigl(\Phi(f)\bigr).
+\]
 
-be an $R$-algebra homomorphism. Let $w:\sigma\to M$ and $w':\tau\to M$. Assume
+**Proof.** Write \(f=\sum_m \alpha_m x^m\). For a fixed monomial \(p=\alpha_m x^m\), let \(\delta=\sum_s m_s w(s)\). Then \(p\) is \(w\)-weighted homogeneous of degree \(\delta\), and by Theorem 1, \(\Phi(p)\) is \(w'\)-weighted homogeneous of degree \(\delta\). For a weighted homogeneous polynomial of degree \(\delta\), its \(\mu\)-component is the polynomial itself when \(\mu=\delta\), and is zero when \(\mu\ne\delta\). Applying this to both \(p\) and \(\Phi(p)\), we obtain
+\[
+\Phi(\pi^w_\mu(p))=\pi^{w'}_\mu(\Phi(p))
+\]
+for each monomial \(p\). Summing over the finitely many monomials of \(f\) and using additivity of \(\Phi\) and of the component maps gives the desired identity. The hypothesis on the variable images is used through Theorem 1.
 
-$$
-h_\varphi : \forall v:\sigma,\quad \operatorname{IsWeightedHomogeneous}(w',\varphi(X_v),w(v)).
-$$
+We now specialize to polynomials in variables indexed by pairs \((a,t)\in\operatorname{Fin}(r)\times\operatorname{Fin}(n)\). Write \(x_{a,t}\) for the variable with row index \(a\) and column index \(t\). Define the column weight
+\[
+\omega:\operatorname{Fin}(r)\times\operatorname{Fin}(n)\to\mathbb N^n,
+\qquad
+\omega(a,t)=\epsilon_t,
+\]
+where \(\epsilon_t\in\mathbb N^n\) is the standard unit vector with \(1\) in the \(t\)-th coordinate. Thus a polynomial is \(\omega\)-weighted homogeneous of degree \(\nu:\operatorname{Fin}(n)\to\mathbb N\) exactly when, for every column \(t\), the total degree in all variables \(x_{a,t}\) with that fixed \(t\) is \(\nu_t\).
 
-For every finitely supported exponent function $m:\sigma\to_0\mathbb N$ and coefficient $c:R$, the theorem states
+Let \(z\) be one additional variable, corresponding to the extra option value. Let
+\[
+\iota:R[x_{a,t}]\to R[x_{a,t},z]
+\]
+be the \(R\)-algebra embedding sending each old variable \(x_{a,t}\) to the corresponding variable in the extended ring. For column indices \(i,j\in\operatorname{Fin}(n)\), define the column-addition map
+\[
+C_{i,j}:R[x_{a,t}]\to R[x_{a,t},z]
+\]
+on variables by
+\[
+C_{i,j}(x_{a,t})=
+\begin{cases}
+x_{a,j}+z\,x_{a,i}, & t=j,\\[2mm]
+x_{a,t}, & t\ne j.
+\end{cases}
+\]
+Equivalently, when the column index is \(j\), the variable \(x_{a,j}\) is replaced by \(x_{a,j}+z\,x_{a,i}\), and all other variables are left unchanged.
 
-$$
-\operatorname{IsWeightedHomogeneous}\bigl(w',\varphi(\operatorname{monomial} m c),\operatorname{Finsupp.weight} w m\bigr).
-$$
+For \(\nu:\operatorname{Fin}(n)\to\mathbb N\), let \(D_\nu\) be the \(R\)-submodule of \(R[x_{a,t}]\) consisting of all polynomials \(f\) that are \(\omega\)-weighted homogeneous of degree \(\nu\) and satisfy
+\[
+C_{i,j}(f)=\iota(f)
+\]
+for all \(i,j\in\operatorname{Fin}(n)\) with \(i<j\). This is the dual Weyl submodule under the column-weight grading.
 
-The parameters $\varphi,w,w',h_\varphi,m,c$ are explicit; $R,\sigma,\tau,M$ and the typeclass assumptions are implicit.
+<!-- lean: Formalism.GradedWeylDivisibility.rowst_mem_dualWeyl_iff -->
+**Theorem 4 (Membership in the dual Weyl submodule).** For every \(f\in R[x_{a,t}]\),
+\[
+f\in D_\nu
+\]
+if and only if \(f\) is \(\omega\)-weighted homogeneous of degree \(\nu\) and
+\[
+C_{i,j}(f)=\iota(f)
+\]
+for all \(i,j\in\operatorname{Fin}(n)\) with \(i<j\).
 
-Proof: rewrite the monomial as $C(c)\prod_{v\in\operatorname{supp}m}X_v^{m(v)}$. Since $\varphi$ is an algebra homomorphism, it fixes constants and commutes with multiplication, finite products, and powers. For each $v$, the hypothesis $h_\varphi(v)$ gives weighted homogeneity of $\varphi(X_v)$ at weight $w(v)$; its $m(v)$-th power has weight $m(v)\bullet w(v)$. The constant term has weight $0$. Multiplying these homogeneous factors and taking the product gives weighted homogeneity at $\sum_v m(v)\bullet w(v)$, which is rewritten as `Finsupp.weight w m`.
+**Proof.** By definition, \(D_\nu\) is the intersection of the \(\omega\)-weighted homogeneous part of degree \(\nu\) with the kernels of the linear maps \(C_{i,j}-\iota\), taken over all \(i<j\). Membership in that intersection is exactly the conjunction of the two stated conditions: membership in the weighted homogeneous part gives the first condition, and membership in each kernel gives \(C_{i,j}(f)-\iota(f)=0\), i.e. \(C_{i,j}(f)=\iota(f)\), for every \(i<j\). No further hypotheses are needed beyond commutativity of \(R\).
 
-## D2. `Formalism.GradedWeylDivisibility.isWH_algHom` (theorem)
+For a matrix \(G=(G_{a,b})\in\mathrm{Mat}_r(R)\), define the row action
+\[
+A_G:R[x_{a,t}]\to R[x_{a,t}]
+\]
+by
+\[
+A_G(x_{a,t})=\sum_{b\in\operatorname{Fin}(r)}G_{a,b}\,x_{b,t}.
+\]
+Thus the new row \(a\) is a linear combination of the old rows, with coefficients given by the \(a\)-th row of \(G\).
 
-With the same data $R,M,\sigma,\tau$, let
+<!-- lean: Formalism.GradedWeylDivisibility.rowActO -->
+**Definition 5 (Extended row action).** For \(G\in\mathrm{Mat}_r(R)\), define
+\[
+B_G:R[x_{a,t},z]\to R[x_{a,t},z]
+\]
+to be the \(R\)-algebra endomorphism determined by
+\[
+B_G(z)=z,
+\qquad
+B_G(x_{a,t})=\sum_{b\in\operatorname{Fin}(r)}G_{a,b}\,x_{b,t}.
+\]
+Thus \(B_G\) fixes the additional variable \(z\) and applies the same row mixing to every old variable.
 
-$$
-\varphi : \operatorname{MvPolynomial}\sigma R \to_R \operatorname{MvPolynomial}\tau R,
-$$
+<!-- lean: Formalism.GradedWeylDivisibility.colAddGen_rowAct -->
+**Theorem 6 (Row action commutes with column addition).** For every \(G\in\mathrm{Mat}_r(R)\), every \(i,j\in\operatorname{Fin}(n)\), and every \(f\in R[x_{a,t}]\),
+\[
+C_{i,j}\bigl(A_G(f)\bigr)=B_G\bigl(C_{i,j}(f)\bigr).
+\]
+In words: applying the row action first and then column addition gives the same result as applying column addition first and then the extended row action.
 
-$w:\sigma\to M$, $w':\tau\to M$, and assume
-
-$$
-h_\varphi : \forall v:\sigma,\quad \operatorname{IsWeightedHomogeneous}(w',\varphi(X_v),w(v)).
-$$
-
-For $f:\operatorname{MvPolynomial}\sigma R$ and $d:M$, assume
-
-$$
-h_f : \operatorname{IsWeightedHomogeneous}(w,f,d).
-$$
-
-Then
-
-$$
-\operatorname{IsWeightedHomogeneous}(w',\varphi(f),d).
-$$
-
-Here $\varphi,w,w',h_\varphi,h_f$ are explicit; $f$ and $d$ are implicit; $R,\sigma,\tau,M$ and the typeclass assumptions are implicit.
-
-Proof: write $f$ as the finite sum of its monomial summands. Applying $\varphi$ to this sum gives the sum of the images of those monomials. For each exponent $s$ in the support of $f$, D1 gives weighted homogeneity of $\varphi(\operatorname{monomial} s (\operatorname{coeff} s f))$ at `Finsupp.weight w s`. The hypothesis $h_f$, evaluated at the support point $s$, says that this weight is $d$. Finally, a finite sum of weighted homogeneous polynomials of the same degree $d$ is weighted homogeneous of degree $d$.
-
-## D3. `Formalism.GradedWeylDivisibility.algHom_weightedHomogeneousComponent` (theorem)
-
-With the same $R,M,\sigma,\tau$, let
-
-$$
-\varphi : \operatorname{MvPolynomial}\sigma R \to_R \operatorname{MvPolynomial}\tau R,
-$$
-
-$w:\sigma\to M$, $w':\tau\to M$, and assume
-
-$$
-h_\varphi : \forall v:\sigma,\quad \operatorname{IsWeightedHomogeneous}(w',\varphi(X_v),w(v)).
-$$
-
-For every $\mu:M$ and $f:\operatorname{MvPolynomial}\sigma R$,
-
-$$
-\varphi\bigl(\operatorname{weightedHomogeneousComponent} w \mu f\bigr)
+**Proof.** Both sides are \(R\)-algebra homomorphisms in \(f\), since they are compositions of \(R\)-algebra homomorphisms. Therefore it suffices to check equality on the algebra generators \(x_{a,t}\). If \(t\ne j\), then
+\[
+C_{i,j}\bigl(A_G(x_{a,t})\bigr)
 =
-\operatorname{weightedHomogeneousComponent} w' \mu \bigl(\varphi(f)\bigr).
-$$
-
-The parameters $\varphi,w,w',h_\varphi,\mu,f$ are explicit; $R,\sigma,\tau,M$ and the typeclass assumptions are implicit.
-
-Proof: write both $f$ and $\varphi(f)$ as sums over the monomials of $f$. For a monomial $s$ with coefficient $c_s$, D1 gives weighted homogeneity of $\varphi(\operatorname{monomial} s c_s)$ at degree `Finsupp.weight w s`. The monomial itself is weighted homogeneous at the same degree. The proof uses two private auxiliary facts:
-
-1. if a polynomial is weighted homogeneous at degree $m$, then its $m$-th weighted homogeneous component is the polynomial itself;
-2. if a polynomial is weighted homogeneous at degree $m$ and $m\neq \mu$, then its $\mu$-th weighted homogeneous component is zero.
-
-Both auxiliary facts are proved coefficientwise from the defining formula for `weightedHomogeneousComponent`. Now split according to whether `Finsupp.weight w s` equals $\mu$. In the equal case, both components reduce to the original summands by the first fact. In the unequal case, both components vanish by the second fact. Summing over the support of $f$ gives the stated equality.
-
-## D4. `Formalism.GradedWeylDivisibility.rowst_mem_dualWeyl_iff` (theorem)
-
-Let $R$ be a commutative ring, $r,n:\mathbb N$, $\nu:\operatorname{Fin}n\to\mathbb N$, and
-
-$$
-f:\operatorname{MvPolynomial}(\operatorname{Fin}r\times\operatorname{Fin}n)R.
-$$
-
-Then
-
-$$
-f\in \operatorname{dualWeyl} R r n \nu
-\iff
-\operatorname{IsWeightedHomogeneous}(\operatorname{colW} r n, f, \nu)
-\ \wedge\
-\forall l,j:\operatorname{Fin}n,\ l<j \Rightarrow
-\operatorname{colAddGen} R l j f = \operatorname{rename}_{\operatorname{some}} f .
-$$
-
-Here `some` denotes the inclusion
-
-$$
-\operatorname{Fin}r\times\operatorname{Fin}n \to
-\operatorname{Option}(\operatorname{Fin}r\times\operatorname{Fin}n),
-$$
-
-so both sides of the final equality lie in the polynomial ring with the extra `none` variable. The top-level parameters $R,r,n,\nu,f$ are implicit; there are no explicit top-level arguments.
-
-Proof: unfold the definition of `dualWeyl` as the intersection of the weighted-homogeneous submodule with the kernels of the differences between the maps `colAddGen R l j` and `rename some`, for all $l<j$. Membership in an intersection is the conjunction of memberships. Membership in the kernel of a difference is exactly equality of the two maps. Simplifying these membership conditions gives precisely the displayed conjunction.
-
-## D5. `Formalism.GradedWeylDivisibility.rowActO` (def)
-
-For an explicit commutative ring $R$, implicit natural numbers $r,n$, and an explicit matrix
-
-$$
-g:\operatorname{Matrix}(\operatorname{Fin}r)(\operatorname{Fin}r)R,
-$$
-
-`rowActO` is an $R$-algebra homomorphism
-
-$$
-\operatorname{MvPolynomial}(\operatorname{Option}(\operatorname{Fin}r\times\operatorname{Fin}n))R
-\to_R
-\operatorname{MvPolynomial}(\operatorname{Option}(\operatorname{Fin}r\times\operatorname{Fin}n))R.
-$$
-
-It is the unique $R$-algebra homomorphism determined on variables by
-
-$$
-X_{\mathrm{none}}\mapsto X_{\mathrm{none}},
-$$
-
-and, for $a:\operatorname{Fin}r$, $t:\operatorname{Fin}n$,
-
-$$
-X_{\mathrm{some}(a,t)}
-\mapsto
-\sum_{b:\operatorname{Fin}r} C(g_{a b})\,X_{\mathrm{some}(b,t)}.
-$$
-
-Thus it fixes the extra `none` variable and acts in the row direction on the `some` variables exactly as the row action does on the original variables. The definition is in the noncomputable section.
-
-## D6. `Formalism.GradedWeylDivisibility.colAddGen_rowAct` (theorem)
-
-Let $R$ be a commutative ring, $r,n:\mathbb N$, $g:\operatorname{Matrix}(\operatorname{Fin}r)(\operatorname{Fin}r)R$, $l,j:\operatorname{Fin}n$, and
-
-$$
-f:\operatorname{MvPolynomial}(\operatorname{Fin}r\times\operatorname{Fin}n)R.
-$$
-
-Then
-
-$$
-\operatorname{colAddGen} R l j\bigl(\operatorname{rowAct} R g\, f\bigr)
+C_{i,j}\left(\sum_b G_{a,b}x_{b,t}\right)
 =
-\operatorname{rowActO} R g\bigl(\operatorname{colAddGen} R l j\, f\bigr).
-$$
-
-Both sides lie in the polynomial ring with variables indexed by
-$\operatorname{Option}(\operatorname{Fin}r\times\operatorname{Fin}n)$.
-The parameters $g,l,j,f$ are explicit; $R,r,n$ are implicit.
-
-Proof: first prove equality of the two composite $R$-algebra homomorphisms
-
-$$
-\operatorname{colAddGen} R l j \circ \operatorname{rowAct} R g
-\quad\text{and}\quad
-\operatorname{rowActO} R g \circ \operatorname{colAddGen} R l j
-$$
-
-by checking on polynomial variables $X_{(a,t)}$. If $t\neq j$, both sides reduce to
-
-$$
-\sum_{b:\operatorname{Fin}r} C(g_{a b})\,X_{\mathrm{some}(b,t)}.
-$$
-
-If $t=j$, the left side applies `colAddGen` to
-$\sum_b C(g_{a b})X_{(b,j)}$, while the right side applies `rowActO` to
-$X_{\mathrm{some}(a,j)}+X_{\mathrm{none}}X_{\mathrm{some}(a,l)}$. In both cases one obtains
-
-$$
-\sum_{b:\operatorname{Fin}r} C(g_{a b})\bigl(X_{\mathrm{some}(b,j)}
-+X_{\mathrm{none}}X_{\mathrm{some}(b,l)}\bigr),
-$$
-
-using distributivity of finite sums and multiplication. The variable check proves the algebra-homomorphism equality, and applying it to $f$ gives the theorem.
-
-## D7. `Formalism.GradedWeylDivisibility.rename_rowAct` (theorem)
-
-Let $R$ be a commutative ring, $r,n:\mathbb N$, $g:\operatorname{Matrix}(\operatorname{Fin}r)(\operatorname{Fin}r)R$, and
-
-$$
-f:\operatorname{MvPolynomial}(\operatorname{Fin}r\times\operatorname{Fin}n)R.
-$$
-
-Then
-
-$$
-\operatorname{rename}_{\operatorname{some}}\bigl(\operatorname{rowAct} R g\, f\bigr)
+\sum_b G_{a,b}x_{b,t},
+\]
+and
+\[
+B_G\bigl(C_{i,j}(x_{a,t})\bigr)
 =
-\operatorname{rowActO} R g\bigl(\operatorname{rename}_{\operatorname{some}} f\bigr).
-$$
-
-Here $\operatorname{rename}_{\operatorname{some}}$ sends the variable $X_{(a,t)}$ to $X_{\mathrm{some}(a,t)}$. The parameters $g,f$ are explicit; $R,r,n$ are implicit.
-
-Proof: prove equality of the composite $R$-algebra homomorphisms
-
-$$
-\operatorname{rename}_{\operatorname{some}}\circ \operatorname{rowAct} R g
-\quad\text{and}\quad
-\operatorname{rowActO} R g \circ \operatorname{rename}_{\operatorname{some}}
-$$
-
-by checking on variables $X_{(a,t)}$. On the left, `rowAct` sends $X_{(a,t)}$ to
-$\sum_b C(g_{a b})X_{(b,t)}$, and then `rename` sends this to
-$\sum_b C(g_{a b})X_{\mathrm{some}(b,t)}$. On the right, `rename` first sends $X_{(a,t)}$ to $X_{\mathrm{some}(a,t)}$, and `rowActO` sends this to the same sum. The algebra-homomorphism equality then gives the result for $f$.
-
-## D8. `Formalism.GradedWeylDivisibility.rowAct_X_isWH` (theorem)
-
-Let $R$ be a commutative ring, $r,n:\mathbb N$, $g:\operatorname{Matrix}(\operatorname{Fin}r)(\operatorname{Fin}r)R$, and $v:\operatorname{Fin}r\times\operatorname{Fin}n$. Then
-
-$$
-\operatorname{IsWeightedHomogeneous}\bigl(
-\operatorname{colW} r n,\,
-\operatorname{rowAct} R g\,(X_v),\,
-\operatorname{colW} r n\,v
-\bigr).
-$$
-
-The parameters $g,v$ are explicit; $R,r,n$ are implicit. The weight monoid here is $\operatorname{Fin}n\to\mathbb N$.
-
-Proof: by definition,
-
-$$
-\operatorname{rowAct} R g\,(X_v)
+B_G(x_{a,t})
 =
-\sum_{b:\operatorname{Fin}r} C(g_{v_1 b})\,X_{(b,v_2)}.
-$$
-
-Each summand is the product of a constant polynomial, which is weighted homogeneous of degree $0$, and the variable $X_{(b,v_2)}$, which is weighted homogeneous of degree `colW r n (b,v_2)`. Since `colW r n (b,v_2)` is the function supported at $v_2$ with value $1$, it equals `colW r n v`. Therefore every summand is weighted homogeneous of degree `colW r n v`, and a finite sum of weighted homogeneous polynomials of the same degree is again weighted homogeneous of that degree.
-
-## D9. `Formalism.GradedWeylDivisibility.rowWO` (def)
-
-For explicit natural numbers $r,n$, `rowWO` is the function
-
-$$
-\operatorname{rowWO}(r,n):
-\operatorname{Option}(\operatorname{Fin}r\times\operatorname{Fin}n)
-\to
-(\operatorname{Fin}r\to\mathbb N).
-$$
-
-It is defined by
-
-$$
-\operatorname{rowWO}(r,n)(\mathrm{none})=0,
-$$
-
-the zero function $\operatorname{Fin}r\to\mathbb N$, and for $a:\operatorname{Fin}r$, $t:\operatorname{Fin}n$,
-
-$$
-\operatorname{rowWO}(r,n)(\mathrm{some}(a,t))
+\sum_b G_{a,b}x_{b,t}.
+\]
+If \(t=j\), then
+\[
+C_{i,j}\bigl(A_G(x_{a,j})\bigr)
 =
-\operatorname{single}(a,1),
-$$
+C_{i,j}\left(\sum_b G_{a,b}x_{b,j}\right)
+=
+\sum_b G_{a,b}\bigl(x_{b,j}+z\,x_{b,i}\bigr),
+\]
+while
+\[
+B_G\bigl(C_{i,j}(x_{a,j})\bigr)
+=
+B_G\bigl(x_{a,j}+z\,x_{a,i}\bigr)
+=
+\sum_b G_{a,b}x_{b,j}
++
+z\sum_b G_{a,b}x_{b,i}.
+\]
+The two expressions agree by distributivity. Hence the algebra homomorphisms agree on all variables and therefore on all polynomials. Commutativity of \(R\) is used in the usual polynomial-algebra structure and in the distributivity calculation.
 
-the function $\operatorname{Fin}r\to\mathbb N$ that is $1$ at $a$ and $0$ elsewhere. The column index $t$ is ignored. Thus `rowWO` is the row-weight function on the option-indexed variables, extending the row weight on $\operatorname{Fin}r\times\operatorname{Fin}n$ by giving the extra `none` variable weight $0$. It is a definition in the noncomputable section.
+<!-- lean: Formalism.GradedWeylDivisibility.rename_rowAct -->
+**Theorem 7 (Row action commutes with the variable embedding).** For every \(G\in\mathrm{Mat}_r(R)\) and every \(f\in R[x_{a,t}]\),
+\[
+\iota\bigl(A_G(f)\bigr)=B_G\bigl(\iota(f)\bigr).
+\]
+Thus embedding the old variables into the extended ring after row mixing is the same as embedding first and then applying the extended row action.
+
+**Proof.** Both sides are \(R\)-algebra homomorphisms in \(f\), so it suffices to check on a variable \(x_{a,t}\). We have
+\[
+\iota\bigl(A_G(x_{a,t})\bigr)
+=
+\iota\left(\sum_b G_{a,b}x_{b,t}\right)
+=
+\sum_b G_{a,b}\iota(x_{b,t})
+=
+\sum_b G_{a,b}x_{b,t},
+\]
+where in the last step we identify \(\iota(x_{b,t})\) with the corresponding variable of the extended ring. On the other hand,
+\[
+B_G\bigl(\iota(x_{a,t})\bigr)
+=
+B_G(x_{a,t})
+=
+\sum_b G_{a,b}x_{b,t}.
+\]
+The two sides agree on every variable, hence on every polynomial.
+
+<!-- lean: Formalism.GradedWeylDivisibility.rowAct_X_isWH -->
+**Theorem 8 (Row action sends variables to weighted homogeneous polynomials).** For every \(G\in\mathrm{Mat}_r(R)\) and every \(a\in\operatorname{Fin}(r)\), \(t\in\operatorname{Fin}(n)\), the polynomial
+\[
+A_G(x_{a,t})=\sum_{b\in\operatorname{Fin}(r)}G_{a,b}\,x_{b,t}
+\]
+is \(\omega\)-weighted homogeneous of degree \(\epsilon_t=\omega(a,t)\).
+
+**Proof.** For each \(b\), the summand \(G_{a,b}x_{b,t}\) is a constant coefficient times the variable \(x_{b,t}\). The constant coefficient has weight \(0\), and \(x_{b,t}\) has weight \(\omega(b,t)=\epsilon_t\). Hence each summand is \(\omega\)-weighted homogeneous of degree \(\epsilon_t\); if \(G_{a,b}=0\), the zero polynomial is homogeneous of that degree as well. A finite sum of polynomials homogeneous of the same degree \(\epsilon_t\) is again homogeneous of degree \(\epsilon_t\). Thus \(A_G(x_{a,t})\) has the claimed weighted degree. This is exactly the variable condition needed in Theorem 2 when both source and target weights are taken to be \(\omega\).
+
+<!-- lean: Formalism.GradedWeylDivisibility.rowWO -->
+**Definition 9 (Row weight on extended variables).** Define
+\[
+\varpi:\operatorname{Option}\bigl(\operatorname{Fin}(r)\times\operatorname{Fin}(n)\bigr)\to\mathbb N^r
+\]
+by
+\[
+\varpi(z)=0,
+\qquad
+\varpi(a,t)=\varepsilon_a,
+\]
+where \(z\) denotes the additional variable and \(\varepsilon_a\in\mathbb N^r\) is the standard unit vector with \(1\) in the \(a\)-th row coordinate. Thus the new variable has row-weight zero, while each old variable \(x_{a,t}\) has row-weight concentrated in row \(a\), independently of its column \(t\).

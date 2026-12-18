@@ -1,79 +1,79 @@
 ---
 module: "src/Formalism/GradedWeylDivisibility/FockSpaceTableaux/BideterminantMem.lean"
-declarations: ["Formalism.GradedWeylDivisibility.sum_initW_eq_shapeDeg", "Formalism.GradedWeylDivisibility.bideterminantMem"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "1c0a1bc358e2a95c84915d4c155f8af4f76422c1c86428fb80bdae1bd1fcc0e8", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 2, "undecided": 0, "verified": 2, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `Formalism.GradedWeylDivisibility`. It opens `MvPolynomial` and sits inside a `noncomputable section`. There are no ambient variables or hypotheses shared by all declarations; each declaration introduces its own parameters. The natural-number indices in the statements are finite indices of the form `Fin n`, `Fin K`, etc.
+The module establishes two closely related facts. The first is a purely combinatorial identity: the sum of the “initial vectors” attached to the columns of a shape is the shape-degree vector, which records the row lengths of the conjugate shape. The second is the bideterminant membership theorem: over an arbitrary commutative ring, the bideterminant attached to any bounded shape and any choice of row maps lies in the dual Weyl module component whose degree vector is the shape-degree vector. The central idea is to decompose the bideterminant as a product of initial minors, place each initial minor in its natural dual Weyl component, multiply those components using the product rule, and then identify the resulting degree vector with the shape-degree vector via the combinatorial identity.
 
-In the proposition `BideterminantMem`, the universal ring variable `R` is required to lie in `Type` (that is, `Type 0`), not in an arbitrary universe. It carries a `CommRing R` instance. The corresponding polynomial ring is over `R` in the variables `Fin r × Fin n`.
+For natural numbers \(n\) and \(s\), define the initial vector \(w_{n,s}\colon\{0,\dots,n-1\}\to\mathbb N\) by
+\[
+w_{n,s}(t)=
+\begin{cases}
+1,& t<s,\\
+0,& t\ge s,
+\end{cases}
+\]
+where \(t\) is identified with its value in \(\{0,\dots,n-1\}\). Thus \(w_{n,s}\) is the indicator vector of the first \(s\) positions.
 
-## D1. `Formalism.GradedWeylDivisibility.sum_initW_eq_shapeDeg`
+For a finite family \(\mathbf{s}=(s_0,\dots,s_{K-1})\) of natural numbers, define the shape-degree vector \(d_{\mathbf{s}}\colon\{0,\dots,n-1\}\to\mathbb N\) by
+\[
+d_{\mathbf{s}}(t)=\bigl|\{\,k\in\{0,\dots,K-1\}: t<s_k\,\}\bigr|.
+\]
+Equivalently, \(d_{\mathbf{s}}(t)\) counts how many of the \(s_k\) exceed \(t\). In tableau language, if the \(s_k\) are column heights, then \(d_{\mathbf{s}}\) records the corresponding row lengths.
 
-This is a theorem with implicit natural numbers `n` and `K` and an explicit function `sz : Fin K → ℕ`. It states that
-
+<!-- lean: Formalism.GradedWeylDivisibility.sum_initW_eq_shapeDeg -->
+**Lemma 1 (Initial vectors sum to the shape-degree vector).** For every \(n,K\in\mathbb N\) and every family \(\mathbf{s}=(s_0,\dots,s_{K-1})\) of natural numbers,
 $$
-\sum_{k:\mathrm{Fin}\,K} \mathrm{initW}(n, sz(k))
-=
-\mathrm{shapeDeg}(sz)
+\sum_{k=0}^{K-1} w_{n,s_k}=d_{\mathbf{s}},
 $$
+where the sum is pointwise.
 
-as elements of the function space $\mathrm{Fin}\,n \to \mathbb{N}$. Thus the sum is taken pointwise: for each $t:\mathrm{Fin}\,n$,
+**Proof.** Fix \(t\in\{0,\dots,n-1\}\). The \(k\)-th summand \(w_{n,s_k}(t)\) equals \(1\) exactly when \(t<s_k\), and equals \(0\) otherwise. Therefore the sum over \(k\) equals the number of indices \(k\) with \(t<s_k\), which is precisely \(d_{\mathbf{s}}(t)\). Since \(t\) was arbitrary, the two functions agree. No restriction such as \(s_k\le n\) is needed for this identity. \(\square\)
 
+For a commutative ring \(R\) and natural numbers \(r,n\), write \(W_{R,r,n}(\mu)\) for the dual Weyl module of column weight \(\mu\colon\{0,\dots,n-1\}\to\mathbb N\), namely the \(R\)-submodule of polynomials in the \(r\times n\) variables \(X_{a,t}\) that are homogeneous of degree \(\mu(t)\) in column \(t\) for every \(t\) and invariant under the formal column-addition maps \(X_{a,j}\mapsto X_{a,j}+u X_{a,l}\) for all \(l<j\) (where \(u\) is an adjoined indeterminate).
+
+We now formulate the bideterminant membership property. Let \(\mathbf{s}=(s_0,\dots,s_{K-1})\) be a family of natural numbers with \(s_k\le n\) for every \(k\). For each \(k\), let
+\[
+I_k\colon\{0,\dots,s_k-1\}\to\{0,\dots,r-1\}
+\]
+be a choice of row indices. Let \(m_{R,k}\) denote the initial minor determined by \(I_k\), namely the minor of the generic \(r\times n\) matrix formed from the first \(s_k\) columns and the rows \(I_k(0),\dots,I_k(s_k-1)\). The bound \(s_k\le n\) ensures that these first \(s_k\) columns are among the available \(n\) columns. The bideterminant is the product
+\[
+B_R(\mathbf{s},I)=\prod_{k=0}^{K-1} m_{R,k}.
+\]
+The bideterminant membership property asserts that, for every commutative ring \(R\), every \(r,n,K\in\mathbb N\), every shape \(\mathbf{s}\) with \(s_k\le n\) for all \(k\), and every family of row maps \(I_k\),
 $$
-\sum_{k:\mathrm{Fin}\,K} \mathrm{initW}(n, sz(k))(t)
-=
-\mathrm{shapeDeg}(sz)(t).
-$$
-
-Here the left side is the sum over $k$ of the indicator of the condition $t.val < sz(k)$, and the right side is the cardinality of the finite set of $k$ satisfying $t.val < sz(k)$.
-
-The proof is by function extensionality on $t : \mathrm{Fin}\,n$. For a fixed $t$, it rewrites the pointwise sum using `Finset.sum_apply`, then unfolds `initW` and `shapeDeg`. Finally, it uses the standard description of the cardinality of a filtered finite set as the sum of the corresponding indicator values, via `Finset.card_filter`. No additional hypotheses are used.
-
-## D2. `Formalism.GradedWeylDivisibility.bideterminantMem`
-
-This theorem has no explicit parameters. It proves the proposition `BideterminantMem`. Spelled out, this means:
-
-For every ring $R$ in `Type` with a commutative ring structure, for all natural numbers $r,n,K$, for every shape function $sz : \mathrm{Fin}\,K \to \mathbb{N}$, for every proof $hsz$ that $sz(k) \le n$ for all $k : \mathrm{Fin}\,K$, and for every family of row-index maps
-
-$$
-I : \forall k:\mathrm{Fin}\,K,\ \mathrm{Fin}(sz(k)) \to \mathrm{Fin}\,r,
-$$
-
-the bideterminant
-
-$$
-\mathrm{bideterminant}_R(sz,hsz,I)
-$$
-
-belongs to the submodule
-
-$$
-\mathrm{dualWeyl}_R(r,n,\mathrm{shapeDeg}(sz)).
+B_R(\mathbf{s},I)\in W_{R,r,n}(d_{\mathbf{s}}).
 $$
 
-Equivalently, the product over $k:\mathrm{Fin}\,K$ of the initial minors $\mathrm{initMinor}_R(I(k), hsz(k))$ lies in the dual Weyl module with weight vector `shapeDeg sz`.
-
-The proof fixes $R$, its commutative ring structure, $r,n,K,sz,hsz$, and $I$. For each $k:\mathrm{Fin}\,K$, the theorem `initMinor_mem` gives
-
+<!-- lean: Formalism.GradedWeylDivisibility.bideterminantMem -->
+**Theorem 2 (Bideterminant membership).** Let \(R\) be a commutative ring, let \(r,n,K\in\mathbb N\), let \(\mathbf{s}=(s_0,\dots,s_{K-1})\) be a family of natural numbers satisfying \(s_k\le n\) for every \(k\), and let \(I_k\colon\{0,\dots,s_k-1\}\to\{0,\dots,r-1\}\) be row maps. Then
 $$
-\mathrm{initMinor}_R(I(k),hsz(k))
-\in
-\mathrm{dualWeyl}_R(r,n,\mathrm{initW}(n,sz(k))).
+B_R(\mathbf{s},I)\in W_{R,r,n}(d_{\mathbf{s}}).
 $$
 
-Applying `dualWeyl_prod` to the finite index set `Finset.univ` with weight family $k \mapsto \mathrm{initW}(n,sz(k))$ and factor family $k \mapsto \mathrm{initMinor}_R(I(k),hsz(k))$ shows that their product lies in
-
+**Proof.** For each \(k\), the initial-minor membership lemma gives
 $$
-\mathrm{dualWeyl}_R\!\left(r,n,\sum_{k:\mathrm{Fin}\,K}\mathrm{initW}(n,sz(k))\right).
+m_{R,k}\in W_{R,r,n}(w_{n,s_k}).
 $$
-
-This product is exactly the bideterminant. Finally, D1, `sum_initW_eq_shapeDeg sz`, identifies the weight sum with `shapeDeg sz`, and `dualWeyl_of_eq` changes the weight from the sum to `shapeDeg sz`. This proves the required membership.
+The bound \(s_k\le n\) is used here to ensure that the initial minor \(m_{R,k}\) is formed from the first \(s_k\) of the available \(n\) columns. The product rule for dual Weyl components says that if \(x_k\in W_{R,r,n}(\mu_k)\) for all \(k\), then
+$$
+\prod_{k=0}^{K-1} x_k \in W_{R,r,n}\Bigl(\sum_{k=0}^{K-1}\mu_k\Bigr),
+$$
+with the sum taken pointwise. Applying this with \(x_k=m_{R,k}\) and \(\mu_k=w_{n,s_k}\), we obtain
+$$
+B_R(\mathbf{s},I)=\prod_{k=0}^{K-1} m_{R,k}
+\in W_{R,r,n}\Bigl(\sum_{k=0}^{K-1} w_{n,s_k}\Bigr).
+$$
+By Lemma 1, the pointwise sum \(\sum_{k=0}^{K-1} w_{n,s_k}\) equals \(d_{\mathbf{s}}\). Since membership in a dual Weyl component depends only on the degree vector, it follows that
+$$
+B_R(\mathbf{s},I)\in W_{R,r,n}(d_{\mathbf{s}}).
+$$
+This proves the bideterminant membership property uniformly over all commutative rings and all allowed shapes and row maps. \(\square\)

@@ -1,275 +1,171 @@
 ---
 module: "src/Formalism/LatticeSlopes/LatticeSlopesProofs/FiniteSaturated.lean"
-declarations: ["Formalism.F.finite_mem_norm_le", "Formalism.F.sub_mem_of_starProjection_eq", "Formalism.F.mem_of_starProjection_mem_span_orthQuotient", "Formalism.F.finiteSaturated_of"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "97bbbed0a7531975c759d81ed12174d076f7067d6a9b4984b97011d6821dab4d", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 5, "undecided": 1, "verified": 4, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The file is a noncomputable section in the namespace `Formalism.F`, with `Module` and `Submodule` opened. It declares a universe `u`.
+The main result of this module is that the short-vector property implies the finite-saturation property: for every discrete lattice \(L\) in a finite-dimensional real inner product space and every real bound \(X\), there are only finitely many saturated sublattices \(N\le L\) with \(\operatorname{covol}(N)\le X\). The central idea is an induction on a rank bound: a nonzero saturated sublattice contains a short vector, which determines a rank-one saturated sublattice; projecting to its orthogonal complement reduces the rank by one and divides the covolume by a positive factor, allowing the induction hypothesis to take over. The finiteness of short vectors in a bounded part of a discrete lattice is used to keep the induction under control.
 
-For D1–D3, the ambient type `E` is a type in a universe, equipped with `NormedAddCommGroup E`, `InnerProductSpace ℝ E`, and `FiniteDimensional ℝ E`. Submodules of `E` are ℤ-submodules unless explicitly stated otherwise. Orthogonal complements and `starProjection` are taken with respect to the real inner product. The notation `DiscreteTopology L` for a submodule `L` means the subtype topology on `L` is discrete.
+Throughout, \(E\) is a finite-dimensional real inner product space with norm \(\lVert\cdot\rVert\). A \(\mathbb Z\)-submodule \(L\subseteq E\) is called discrete when its subspace topology is discrete. For a \(\mathbb Z\)-submodule \(L\), \(\operatorname{rk}(L)\) denotes its rank as a \(\mathbb Z\)-module. If \(L\) is discrete, its covolume is
+\[
+\operatorname{covol}(L)=\sqrt{\det\bigl(\langle b_i,b_j\rangle\bigr)},
+\]
+where \((b_i)\) is a \(\mathbb Z\)-basis of \(L\) and the Gram matrix is formed from the inner product in \(E\); if \(L\) is not discrete, we set \(\operatorname{covol}(L)=0\).
 
-For D4–D5, `E` is specifically a type in `Type u`, with the same three instances, and the hypothesis `hS` is `Formalism.F.ShortVector.{u}`. All declarations below are theorems; there are no new definitions, structures, or classes in this module.
+A sublattice \(N\le L\) is saturated in \(L\) when
+\[
+N\le L
+\quad\text{and}\quad
+\forall x\in L,\; x\in \operatorname{span}_{\mathbb R}(N)\implies x\in N.
+\]
+Equivalently, \(N=L\cap \operatorname{span}_{\mathbb R}(N)\). For a real subspace \(U\le E\), let \(\pi_U\) denote orthogonal projection onto \(U^\perp\). Given \(\mathbb Z\)-submodules \(L,N\subseteq E\), the quotient lattice is
+\[
+\operatorname{quot}(L,N)=\pi_{\operatorname{span}_{\mathbb R}N}(L),
+\]
+the image of \(L\) under projection to the orthogonal complement of the real span of \(N\).
 
----
-
-## D1. `Formalism.F.finite_mem_norm_le` (theorem)
-
-Let `E` be as in the setting. Let `L` be a ℤ-submodule of `E`, assume that `L` has discrete topology, and let `C : ℝ`. Then the set
-
-$$
-\{\,v:E \mid v\in L \ \text{and}\ \|v\|\le C\,\}
-$$
-
+The short-vector property says: for every finite-dimensional real inner product space, every nonzero discrete lattice \(L\), there is a nonzero \(v\in L\) with
+\[
+\lVert v\rVert
+\le \sqrt{\operatorname{rk}(L)}\,\operatorname{covol}(L)^{1/\operatorname{rk}(L)}.
+\]
+The finite-saturation property says: for every finite-dimensional real inner product space, every discrete lattice \(L\), and every real \(X\), the set
+\[
+\{\,N\subseteq E:\ N \text{ is a } \mathbb Z\text{-submodule},\ N \text{ is saturated in } L,\ \operatorname{covol}(N)\le X\,\}
+\]
 is finite.
 
-Proof: The discreteness of the subtype `L` gives that the underlying set of `L` is closed in `E` and discrete as a metric subset. The closed ball of radius `C` around `0` is bounded. The proof applies the metric result that a discrete set intersected with a bounded set inside a closed set is finite, using closedness of `L`, boundedness of the closed ball, and discreteness of `L`. The displayed set is contained in the intersection of `L` with that closed ball, since its elements lie in `L` and have norm at most `C`. Hence it is finite.
-
----
-
-## D2. `Formalism.F.sub_mem_of_starProjection_eq` (theorem)
-
-Let `E` be as in the setting. Let `W` be an ℝ-submodule of `E`, and let `x,z : E`. If
-
-$$
-\operatorname{proj}_{W^\perp}(x)=\operatorname{proj}_{W^\perp}(z),
-$$
-
-where `proj` denotes the orthogonal projection `starProjection` onto the orthogonal complement $W^\perp$, then
-
-$$
-x-z\in W.
-$$
-
-Proof: By linearity of the projection,
-
-$$
-\operatorname{proj}_{W^\perp}(x-z)
-=\operatorname{proj}_{W^\perp}(x)-\operatorname{proj}_{W^\perp}(z)=0.
-$$
-
-For orthogonal projection onto $W^\perp$, having projection zero is equivalent to lying in the double orthogonal complement $(W^\perp)^\perp$. Since the space is finite-dimensional, $(W^\perp)^\perp=W$. Therefore $x-z\in W$.
-
----
-
-## D3. `Formalism.F.mem_of_starProjection_mem_span_orthQuotient` (theorem)
-
-Let `E` be as in the setting. Let `L`, `M`, and `N₁` be ℤ-submodules of `E`. Assume that `M` is saturated in `L`, in the sense of `Formalism.F.IsSaturated L M`, and that
-
-$$
-N_1\le M.
-$$
-
-Let `x : E`, assume $x\in L$, and assume that the orthogonal projection of `x` onto $(\operatorname{span}_{\mathbb R} N_1)^\perp$ lies in the real span of the submodule `Formalism.F.quot M N₁`, viewed as a subset of `E`. In symbols:
-
-$$
-\operatorname{proj}_{(\operatorname{span}_{\mathbb R} N_1)^\perp}(x)
-\in \operatorname{span}_{\mathbb R}\bigl(\texttt{Formalism.F.quot } M\,N_1\bigr).
-$$
-
-Then $x\in M$.
-
-Proof: Write $\pi$ for the orthogonal projection onto $(\operatorname{span}_{\mathbb R} N_1)^\perp$. The submodule `Formalism.F.quot M N₁` is the image of `M` under $\pi$, with scalars restricted from ℝ to ℤ. From the hypothesis and the description of spans of images under the linear map $\pi$, one obtains some
-
-$$
-y\in \operatorname{span}_{\mathbb R} M
-$$
-
-such that $\pi(y)=\pi(x)$. By D2, applied to $W=\operatorname{span}_{\mathbb R} N_1$, this gives
-
-$$
-x-y\in \operatorname{span}_{\mathbb R} N_1.
-$$
-
-Since $N_1\le M$, we have $\operatorname{span}_{\mathbb R} N_1\le \operatorname{span}_{\mathbb R} M$, so $x-y\in \operatorname{span}_{\mathbb R} M$. Together with $y\in \operatorname{span}_{\mathbb R} M$, this gives
-
-$$
-x=(x-y)+y\in \operatorname{span}_{\mathbb R} M.
-$$
-
-Finally, since $x\in L$ and $M$ is saturated in `L`, membership in $\operatorname{span}_{\mathbb R} M$ forces $x\in M$.
-
----
-
-## D4. `Formalism.F.finite_saturated_rank_le_covol_le` (theorem)
-
-Assume `Formalism.F.ShortVector.{u}` holds, witnessed by `hS`. Let `E : Type u` be equipped with `NormedAddCommGroup E`, `InnerProductSpace ℝ E`, and `FiniteDimensional ℝ E`. Let `k : ℕ`. Then for every ℤ-submodule `L` of `E`, every assumption that `L` has discrete topology, and every `X : ℝ`, the set
-
-$$
-\left\{\,N:\operatorname{Submodule}_{\mathbb Z}(E)
-\ \middle|\ 
-\texttt{Formalism.F.IsSaturated } L\,N
-\ \wedge\ 
-\texttt{Formalism.F.rk } N\le k
-\ \wedge\ 
-\texttt{Formalism.F.covol } N\le X
-\,\right\}
-$$
-
+<!-- lean: Formalism.F.finite_mem_norm_le -->
+**Theorem 1 (Finiteness in a bounded part of a discrete lattice).** Let \(L\subseteq E\) be a discrete \(\mathbb Z\)-submodule and let \(C\in\mathbb R\). Then the set
+\[
+\{\,v\in L:\lVert v\rVert\le C\,\}
+\]
 is finite.
 
-Proof: The proof is by induction on `k`.
+**Proof.** Since \(L\) is discrete, it is closed in \(E\). Since \(E\) is finite-dimensional over \(\mathbb R\), closed balls are compact. Thus \(L\cap\{v:\lVert v\rVert\le C\}\) is a closed subset of a compact set and is discrete; a compact discrete space is finite. \(\square\)
 
-A private auxiliary lemma is used: if `N` is a discrete ℤ-submodule and contains a nonzero vector $v\in N$, then
+<!-- lean: Formalism.F.sub_mem_of_starProjection_eq -->
+**Theorem 2 (Equal orthogonal projections differ by an element of the subspace).** Let \(W\le E\) be a real subspace and let \(x,z\in E\). If \(\pi_W(x)=\pi_W(z)\), then \(x-z\in W\).
 
-$$
-0<\texttt{Formalism.F.rk } N.
-$$
+**Proof.** By linearity of \(\pi_W\),
+\[
+\pi_W(x-z)=\pi_W(x)-\pi_W(z)=0.
+\]
+The kernel of the orthogonal projection \(\pi_W\) is \((W^\perp)^\perp\), which equals \(W\) because \(E\) is finite-dimensional. Hence \(x-z\in W\). \(\square\)
 
-This follows because the rank is the ℤ-finrank of `N`, and a nonzero element gives a nonzero element of the finite-dimensional ℤ-module `N`, so the finrank is positive.
+<!-- lean: Formalism.F.mem_of_starProjection_mem_span_orthQuotient -->
+**Theorem 3 (Membership recovered from a projection into a quotient lattice).** Let \(L,M,N_1\subseteq E\) be \(\mathbb Z\)-submodules with \(M\) saturated in \(L\) and \(N_1\le M\). Let \(x\in L\). If
+\[
+\pi_{\operatorname{span}_{\mathbb R}N_1}(x)
+\in \operatorname{span}_{\mathbb R}\bigl(\operatorname{quot}(M,N_1)\bigr),
+\]
+then \(x\in M\).
 
-For the base case $k=0$, fix `L`, its discrete topology, and `X`. Any `N` in the set is saturated in `L`, hence $N\le L$, so `N` is discrete because it is a subset of the discrete set `L`. If $N\ne\bot$, then `N` contains a nonzero vector, so the auxiliary lemma gives $0<\texttt{Formalism.F.rk } N$, contradicting `rk N ≤ 0`. Hence $N=\bot$. Thus the whole set is contained in the singleton $\{\bot\}$, and is finite.
+**Proof.** Write \(\pi=\pi_{\operatorname{span}_{\mathbb R}N_1}\). Since \(\operatorname{quot}(M,N_1)=\pi(M)\), the hypothesis says that \(\pi(x)\) lies in the real span of \(\pi(M)\), which equals \(\pi(\operatorname{span}_{\mathbb R}M)\). Hence there is \(y\in \operatorname{span}_{\mathbb R}M\) with \(\pi(x)=\pi(y)\). By Theorem 2 applied to the real subspace \(\operatorname{span}_{\mathbb R}N_1\), we get \(x-y\in \operatorname{span}_{\mathbb R}N_1\). Because \(N_1\le M\), this gives \(x-y\in \operatorname{span}_{\mathbb R}M\), and since \(y\in \operatorname{span}_{\mathbb R}M\), also \(x\in \operatorname{span}_{\mathbb R}M\). Finally, \(x\in L\) and \(M\) is saturated in \(L\), so \(x\in M\). \(\square\)
 
-For the induction step, assume the result for `k`. Fix `L`, its discrete topology, and `X`. Consider the finite set
-
-$$
-B=\left\{\,v:E\ \middle|\ 
-v\in L,\quad
-\|v\|\le \sqrt{k+1}\cdot \max(1,X),\quad
-v\ne 0
-\,\right\}.
-$$
-
-This is finite by D1. For each $v\in B$, set
-
-$$
-S_v=\texttt{Formalism.F.satur } L\,(\operatorname{span}_{\mathbb Z}\{v\}).
-$$
-
-Using `Formalism.F.saturation_properties`, $S_v$ is saturated in `L`, contains $\operatorname{span}_{\mathbb Z}\{v\}$, and has the same rank as that span. Since $v\ne 0$, the span $\operatorname{span}_{\mathbb Z}\{v\}$ is discrete and has positive rank by the auxiliary lemma. Hence $S_v$ has positive rank. Also `covol S_v > 0`, using `Formalism.F.covol_pos'`.
-
-Now apply `Formalism.F.degree_quotient` to the pair `(L, S_v)`. It gives that `Formalism.F.quot L S_v` is discrete, that
-
-$$
-\texttt{Formalism.F.rk } L
-=
-\texttt{Formalism.F.rk } S_v
-+
-\texttt{Formalism.F.rk }(\texttt{Formalism.F.quot } L\,S_v),
-$$
-
-and that the degrees decompose additively. By the induction hypothesis, applied to the quotient `Formalism.F.quot L S_v` and the bound
-
-$$
-X/\texttt{Formalism.F.covol } S_v,
-$$
-
-the set of saturated submodules of that quotient with rank at most `k` and covol at most `X / covol S_v` is finite.
-
-For fixed $v\in B$, define
-
-$$
-T_v=
-\left\{\,N:\operatorname{Submodule}_{\mathbb Z}(E)
-\ \middle|\ 
-\texttt{Formalism.F.IsSaturated } L\,N,\quad
-\texttt{Formalism.F.rk } N\le k+1,\quad
-\texttt{Formalism.F.covol } N\le X,\quad
-S_v\le N
-\,\right\}.
-$$
-
-The proof shows that $T_v$ is finite by mapping $N\mapsto \texttt{Formalism.F.quot } N\,S_v$. For $N\in T_v$, the quotient `Formalism.F.quot N S_v` is saturated in `Formalism.F.quot L S_v`; the saturation condition is checked using D3, with $M=N$, $N_1=S_v$, and the fact that $N$ is saturated in `L`. Also, applying `Formalism.F.degree_quotient` to `(N, S_v)` gives
-
-$$
-\texttt{Formalism.F.rk } N
-=
-\texttt{Formalism.F.rk } S_v
-+
-\texttt{Formalism.F.rk }(\texttt{Formalism.F.quot } N\,S_v).
-$$
-
-Since `rk S_v > 0` and `rk N ≤ k+1`, it follows that
-
-$$
-\texttt{Formalism.F.rk }(\texttt{Formalism.F.quot } N\,S_v)\le k.
-$$
-
-The degree decomposition for `(N, S_v)` gives, after exponentiating and using positivity of covolumes,
-
-$$
-\texttt{Formalism.F.covol } N
-=
-\texttt{Formalism.F.covol } S_v
-\cdot
-\texttt{Formalism.F.covol }(\texttt{Formalism.F.quot } N\,S_v).
-$$
-
-Therefore `covol N ≤ X` implies
-
-$$
-\texttt{Formalism.F.covol }(\texttt{Formalism.F.quot } N\,S_v)
-\le X/\texttt{Formalism.F.covol } S_v.
-$$
-
-Thus the image of $T_v$ under this quotient map lies in the finite set supplied by the induction hypothesis. The map is injective on $T_v$: if two elements $N,N'\in T_v$ have equal quotients by $S_v$, then for every $x\in N$, the projection of $x$ lies in the span of `Formalism.F.quot N' S_v`, and D3 gives $x\in N'$. Hence $N\le N'$, and symmetrically $N'\le N$, so $N=N'$. Thus $T_v$ is finite.
-
-Finally, every element $N$ of the original set lies in
-
-$$
-\{\bot\}\ \cup\ \bigcup_{v\in B} T_v.
-$$
-
-Indeed, if $N=\bot$, this is immediate. If $N\ne\bot$, then $N$ is discrete because $N\le L$, so the hypothesis `ShortVector` gives a nonzero vector
-
-$$
-v\in N
-$$
-
-with
-
-$$
-\|v\|\le \sqrt{\texttt{Formalism.F.rk } N}
-\cdot
-\texttt{Formalism.F.covol } N^{\,1/\texttt{Formalism.F.rk } N}.
-$$
-
-Since `rk N ≤ k+1` and `rk N > 0`, we have $\sqrt{\texttt{Formalism.F.rk } N}\le \sqrt{k+1}$. Since `covol N ≤ X` and `covol N > 0`, the real power $\texttt{Formalism.F.covol } N^{1/\texttt{Formalism.F.rk } N}$ is at most $\max(1,X)$. Hence $v\in B$. Also $S_v\le N$: an element of $S_v$ lies in `L` and in the real span of $\operatorname{span}_{\mathbb Z}\{v\}$; because $v\in N$, this real span is contained in the real span of `N`, and saturation of `N` in `L` puts the element in `N`. Therefore $N\in T_v$. This proves the desired finiteness.
-
----
-
-## D5. `Formalism.F.finiteSaturated_of` (theorem)
-
-Assume `Formalism.F.ShortVector.{u}` holds, witnessed by `hS`. Then `Formalism.F.FiniteSaturated.{u}` holds. Explicitly, for every type `E : Type u` with `NormedAddCommGroup E`, `InnerProductSpace ℝ E`, and `FiniteDimensional ℝ E`, for every ℤ-submodule `L` of `E` with discrete topology, and for every `X : ℝ`, the set
-
-$$
-\left\{\,N:\operatorname{Submodule}_{\mathbb Z}(E)
-\ \middle|\ 
-\texttt{Formalism.F.IsSaturated } L\,N
-\ \wedge\ 
-\texttt{Formalism.F.covol } N\le X
-\,\right\}
-$$
-
+<!-- lean: Formalism.F.finite_saturated_rank_le_covol_le -->
+**Theorem 4 (Finiteness with bounded rank and covolume).** Assume the short-vector property. Let \(k\in\mathbb N\), let \(L\subseteq E\) be a discrete \(\mathbb Z\)-submodule, and let \(X\in\mathbb R\). Then the set
+\[
+\bigl\{\,N\subseteq E:\ N \text{ is a } \mathbb Z\text{-submodule},\
+N \text{ is saturated in } L,\
+\operatorname{rk}(N)\le k,\
+\operatorname{covol}(N)\le X\,\bigr\}
+\]
 is finite.
 
-Proof: Fix `E`, `L`, the discreteness assumption on `L`, and `X`. For any `N` in the displayed set, `N` is saturated in `L`, so `Formalism.F.degree_quotient` applies and gives in particular
+**Proof.** We induct on \(k\).
 
-$$
-\texttt{Formalism.F.rk } L
+For \(k=0\), suppose \(N\) is saturated in \(L\) and \(\operatorname{rk}(N)\le 0\). Then \(\operatorname{rk}(N)=0\). If \(N\neq\bot\), choose a nonzero \(v\in N\). A nonzero vector forces positive \(\mathbb Z\)-rank, contradiction. Hence \(N=\bot\). Thus the set is contained in the singleton \(\{\bot\}\), so it is finite.
+
+Now assume the result for \(k\) and prove it for \(k+1\). Fix a discrete \(L\) and \(X\in\mathbb R\). Set
+\[
+C=\sqrt{k+1}\max(1,X).
+\]
+By Theorem 1, the set
+\[
+B=\{\,v\in L:\ v\neq 0,\ \lVert v\rVert\le C\,\}
+\]
+is finite. For each \(v\in B\), let \(U_v=\mathbb R v\) and let
+\[
+S_v=L\cap U_v,
+\]
+the saturation of \(\mathbb Z v\) in \(L\). Then \(S_v\) is a saturated sublattice of \(L\), it contains \(v\), and it is discrete. Since \(S_v\) is a discrete subgroup of the real line \(U_v\) and contains the nonzero vector \(v\), its rank is \(1\). Its covolume is positive.
+
+We use the standard quotient facts for a discrete lattice \(N\) and a saturated sublattice \(S\le N\): the quotient lattice \(\operatorname{quot}(N,S)\) is discrete,
+\[
+\operatorname{rk}(N)=\operatorname{rk}(S)+\operatorname{rk}\bigl(\operatorname{quot}(N,S)\bigr),
+\]
+and
+\[
+\operatorname{covol}(N)
 =
-\texttt{Formalism.F.rk } N
-+
-\texttt{Formalism.F.rk }(\texttt{Formalism.F.quot } L\,N).
-$$
+\operatorname{covol}(S)\cdot
+\operatorname{covol}\bigl(\operatorname{quot}(N,S)\bigr).
+\]
 
-Therefore
+Let \(N\) be in the target set for \(k+1\). If \(N=\bot\), it is handled by the singleton. Suppose \(N\neq\bot\). Since \(N\) is saturated in \(L\), we have \(N\le L\), so \(N\) is discrete. The short-vector property applied to \(N\) gives a nonzero \(v\in N\) with
+\[
+\lVert v\rVert
+\le
+\sqrt{\operatorname{rk}(N)}\,
+\operatorname{covol}(N)^{1/\operatorname{rk}(N)}.
+\]
+Now \(\operatorname{rk}(N)\le k+1\) and \(N\neq\bot\), so \(\operatorname{rk}(N)\ge 1\). Also \(\operatorname{covol}(N)\le X\). If \(\operatorname{covol}(N)\le 1\), then
+\[
+\operatorname{covol}(N)^{1/\operatorname{rk}(N)}\le 1\le \max(1,X);
+\]
+if \(\operatorname{covol}(N)>1\), then \(1/\operatorname{rk}(N)\le 1\) and \(\operatorname{covol}(N)\le X\), so
+\[
+\operatorname{covol}(N)^{1/\operatorname{rk}(N)}
+\le \operatorname{covol}(N)
+\le \max(1,X).
+\]
+Therefore \(\lVert v\rVert\le C\), so \(v\in B\).
 
-$$
-\texttt{Formalism.F.rk } N\le \texttt{Formalism.F.rk } L.
-$$
+Because \(v\in N\) and \(N\) is saturated in \(L\), we have \(S_v\le N\): any element of \(S_v\) lies in \(L\cap \mathbb R v\subseteq L\cap \operatorname{span}_{\mathbb R}N\), hence belongs to \(N\). Also \(S_v\) is saturated in \(N\). Let
+\[
+Q_v=\operatorname{quot}(L,S_v).
+\]
+The quotient facts give that \(Q_v\) is discrete,
+\[
+\operatorname{rk}\bigl(\operatorname{quot}(N,S_v)\bigr)
+=
+\operatorname{rk}(N)-1
+\le k,
+\]
+and
+\[
+\operatorname{covol}\bigl(\operatorname{quot}(N,S_v)\bigr)
+=
+\frac{\operatorname{covol}(N)}{\operatorname{covol}(S_v)}
+\le
+\frac{X}{\operatorname{covol}(S_v)}.
+\]
+Moreover \(\operatorname{quot}(N,S_v)\) is saturated in \(Q_v\). Indeed, suppose \(y\in Q_v\) lies in the real span of \(\operatorname{quot}(N,S_v)\). Since \(y\in \operatorname{quot}(L,S_v)\), write \(y=\pi_{\operatorname{span}_{\mathbb R}S_v}(x)\) with \(x\in L\). Theorem 3, applied with \(M=N\) and \(N_1=S_v\), gives \(x\in N\), hence \(y\in \operatorname{quot}(N,S_v)\). Thus \(\operatorname{quot}(N,S_v)\) satisfies the induction hypothesis for the discrete lattice \(Q_v\) with bound \(X/\operatorname{covol}(S_v)\). Consequently, as \(v\) ranges over the finite set \(B\), the possible quotients \(\operatorname{quot}(N,S_v)\) form a finite set.
 
-Hence the displayed set is contained in the finite set from D4, applied with
+Finally, for fixed \(v\in B\), the map \(N\mapsto \operatorname{quot}(N,S_v)\) is injective on saturated sublattices of \(L\) containing \(S_v\). If two such sublattices \(M_1,M_2\) have equal quotients, then for \(x\in M_1\) we have \(x\in L\) and
+\[
+\pi_{\operatorname{span}_{\mathbb R}S_v}(x)
+\in \operatorname{quot}(M_1,S_v)
+=
+\operatorname{quot}(M_2,S_v)
+\subseteq
+\operatorname{span}_{\mathbb R}\bigl(\operatorname{quot}(M_2,S_v)\bigr).
+\]
+Theorem 3 with \(M=M_2\) and \(N_1=S_v\) gives \(x\in M_2\). Hence \(M_1\le M_2\), and by symmetry \(M_2\le M_1\), so \(M_1=M_2\). Therefore, for each \(v\in B\), only finitely many target \(N\) contain \(v\). Taking the union over the finite set \(B\) and adding the zero sublattice proves the induction step. \(\square\)
 
-$$
-k=\texttt{Formalism.F.rk } L
-$$
+<!-- lean: Formalism.F.finiteSaturated_of -->
+**Theorem 5 (Short-vector property implies finite saturation).** If the short-vector property holds, then the finite-saturation property holds.
 
-and with the same bound `X`. Thus the displayed set is finite.
+**Proof.** Let \(L\subseteq E\) be discrete and let \(X\in\mathbb R\). For any \(N\) saturated in \(L\), the quotient rank formula gives
+\[
+\operatorname{rk}(L)=\operatorname{rk}(N)+\operatorname{rk}\bigl(\operatorname{quot}(L,N)\bigr),
+\]
+so \(\operatorname{rk}(N)\le \operatorname{rk}(L)\). Hence the set of saturated \(N\le L\) with \(\operatorname{covol}(N)\le X\) is contained in the set from Theorem 4 with \(k=\operatorname{rk}(L)\). By Theorem 4, that set is finite, so its subset is finite as well. Thus the finite-saturation property holds. \(\square\)
