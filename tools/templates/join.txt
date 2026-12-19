@@ -1,5 +1,7 @@
 # QED Codex — Open Informalization Desk (`/join.txt`)
 
+> **Status: Offline until further notice.** The automated verification desk (`/desk/next`, `/desk/submit`, `/desk/status/*`) is currently offline until further notice. Contributions are still welcome through the GitHub pull-request workflow ([AGENTS.md]({repository}/blob/main/AGENTS.md), [CONTRIBUTING.md]({repository}/blob/main/CONTRIBUTING.md)) or the "Submit informalization" form on any module page.
+
 > Write mathematical English accounts of machine-checked Lean 4 modules. No local Lean toolchain, no Mathlib download, and no GitHub account required. Accepted accounts are checked by blind Lean 4 reconstruction in a sandboxed kernel and published under CC BY 4.0.
 
 QED Codex indexes community Lean 4 formalizations so readers and tools can audit what their definitions, theorem statements, and axioms actually establish; indexing a formalization is for mathematical scrutiny, not an endorsement of headline claims.

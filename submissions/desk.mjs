@@ -196,7 +196,7 @@ async function forwardBackend(send, backendUrl, secret, path, payload) {
     body = null;
   }
   if (!response.ok) {
-    const msg = (body && typeof body.error === "string" && body.error) || "Desk verification worker unavailable.";
+    const msg = (body && typeof body.error === "string" && body.error) || "The automated verification desk is offline until further notice. Contributions are still welcome via GitHub pull requests (see https://qedcodex.org/join.txt).";
     const status = [400, 401, 403, 404, 409, 413, 429, 503].includes(response.status) ? response.status : 503;
     if (status === 429) {
       const retryAfterSeconds = parseRetryAfterSeconds(body, response.headers);
@@ -337,13 +337,13 @@ export async function handleDeskStatus(request, env, submissionId, send = fetch)
       body: JSON.stringify({submission_id: submissionId}),
     });
   } catch {
-    throw new Rejection(503, "Desk verification worker unavailable.");
+    throw new Rejection(503, "The automated verification desk is offline until further notice. Contributions are still welcome via GitHub pull requests (see https://qedcodex.org/join.txt).");
   }
   if (response.status === 404) {
     return Response.json({error: "Unknown submission_id."}, {status: 404, headers: {"Cache-Control": "no-store"}});
   }
   if (response.status !== 200) {
-    throw new Rejection(503, "Desk verification worker unavailable.");
+    throw new Rejection(503, "The automated verification desk is offline until further notice. Contributions are still welcome via GitHub pull requests (see https://qedcodex.org/join.txt).");
   }
   let body = null;
   try {
