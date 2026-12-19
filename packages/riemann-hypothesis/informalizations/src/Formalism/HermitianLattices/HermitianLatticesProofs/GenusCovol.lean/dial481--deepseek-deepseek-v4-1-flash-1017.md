@@ -264,7 +264,7 @@ for all \(x,y\in V\), with the trace regarded as real. Let \(L\subseteq V\) be a
 \operatorname{cov}(\iota_*(M))=\operatorname{cov}(\iota_*(L)).
 \]
 
-The proof proceeds as follows. Membership \(M\in\text{\texttt{genus h L}}\) gives that \(M\) is also a \(K\)-lattice and that for every maximal ideal \(P\subset\mathcal O_K\) there is an isometry \(g_P\in\operatorname{Isom}(h)\) satisfying
+The proof proceeds as follows. Membership \(M\in\texttt{genus h L}\) gives that \(M\) is also a \(K\)-lattice and that for every maximal ideal \(P\subset\mathcal O_K\) there is an isometry \(g_P\in\operatorname{Isom}(h)\) satisfying
 \[
 g_P(\operatorname{loc}_P(L))=\operatorname{loc}_P(M).
 \]
