@@ -120,7 +120,7 @@ then for every \(x\in C(u)\),
 \[
 \operatorname{Cas}(L)(x)=\lambda x.
 \]
-The proof uses the centrality of the Casimir element: it commutes with every \(L_{ab}\). Hence the kernel of \(\operatorname{Cas}(L)-\lambda I\) is stable under all \(L_{ab}\) and contains \(u\). Since \(C(u)\) is the smallest such stable submodule containing \(u\), the kernel contains all of \(C(u)\).
+The proof uses the centrality of the Casimir element: it commutes with every \(L_{ab}\). Hence the kernel of \(\operatorname{Cas}(L)-\lambda\cdot 1\) is stable under all \(L_{ab}\) and contains \(u\). Since \(C(u)\) is the smallest such stable submodule containing \(u\), the kernel contains all of \(C(u)\).
 
 ## 4. The arrangement space and its operators
 
@@ -282,7 +282,7 @@ If the general-linear relations hold, then \(\Theta_j\) intertwines the induced 
 =L_{cd}\bigl(\Theta_j(F)\bigr).
 \]
 
-For the filtration, let \(\mathcal A_j^0\subseteq\mathcal A_j\) be the submodule of all \(F\) such that for every \(\alpha:J_j\to I^2\),
+Returning to a general complex vector space \(V\) (no norm or inner product is needed for the filtration results below), let \(\mathcal A_j^0\subseteq\mathcal A_j\) be the submodule of all \(F\) such that for every \(\alpha:J_j\to I^2\),
 \[
 F(\alpha)\in
 \begin{cases}

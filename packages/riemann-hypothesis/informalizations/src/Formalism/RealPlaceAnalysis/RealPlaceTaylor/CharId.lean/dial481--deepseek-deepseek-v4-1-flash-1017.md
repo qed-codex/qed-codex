@@ -13,13 +13,13 @@ license: "CC-BY-4.0"
 
 Let \(V\) be a complex vector space and let \(n\ge 0\). Write \(J_n=\{0,\ldots,n-1\}\), and for \(t\in J_n\) also write \(t\) for its natural-number value. All sums are over \(J_n\) unless indicated otherwise, and \(\delta_{ab}\) is the Kronecker delta.
 
-The main result is the **characteristic identity**: for a matrix \(E=(E_{ab})_{a,b\in J_n}\) of complex-linear endomorphisms of \(V\) satisfying a bracket relation, and for a highest-weight vector \(v\), the polynomial
+The main result is the **characteristic identity**: for a matrix \(E=(E_{ab})_{a,b\in J_n}\) of complex-linear endomorphisms of \(V\) satisfying a bracket relation, and for a highest-weight vector \(v\) with weights \(\nu=(\nu_s)_{s\in J_n}\) (defined in Section 4), the polynomial
 \[
-\Phi(X)=\prod_{s\in J_n}\bigl(X-\eta_s\bigr),
+\Phi(X)=\prod_{s\in J_n}\bigl(X-\eta_s\bigr)=\sum_{i=0}^{n}\phi_i X^i,
 \qquad
 \eta_s=\nu_s+(n-1-s),
 \]
-evaluated at the matrix operator \(M\) (defined in Section 1) annihilates the cyclic submodule \(\mathrm{cyc}(E,v)\), defined as the smallest \(\mathbb C\)-submodule of \(V\) containing \(v\) and stable under every \(E_{ab}\). The proof reduces the statement to a finite tail filtration \(F_j\), proves an annihilation lemma on \(F_j\) by induction, and then uses a commutator identity for the coefficient endomorphisms \(P_{ab}\).
+evaluated via the iterated coefficients \(E^{(i)}_{ab}\) (i.e., each entry operator \(P_{ab}=\sum_{i=0}^{n}\phi_i E^{(i)}_{ab}\) of \(\Phi(M)\), where \(M\) and \(E^{(i)}_{ab}\) are defined in Section 1) annihilates the cyclic submodule \(\mathrm{cyc}(E,v)\), defined as the smallest \(\mathbb C\)-submodule of \(V\) containing \(v\) and stable under every \(E_{ab}\). The proof reduces the statement to a finite tail filtration \(F_j\), proves an annihilation lemma on \(F_j\) by induction, and then uses a commutator identity for the coefficient endomorphisms \(P_{ab}\).
 
 ## 1. The matrix operator and its powers
 

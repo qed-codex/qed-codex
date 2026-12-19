@@ -239,11 +239,11 @@ with the convention \(x^{1/0} = x^0 = 1\) when \(n = 0\).
 \]
 If \(\operatorname{kapRatio}_S(ty) > 0\), then any real power of a positive real number is positive; otherwise the value is \(1 > 0\).
 
-We recall the row-lattice-bound condition. Let \(L\) be the coefficient number field of \(D\), let \(\iota_L : L \hookrightarrow \mathbb C\) be its chosen complex embedding, and let \(\mathrm{Pl}_L\) be its index set of finite places equipped with the involution \(w \mapsto \bar w\), the tuple assignment \(w \mapsto \mu_w \in \mathrm{Tup}\), and the additive valuation \(\operatorname{val}_w\) on \(L\) at each \(w \in \mathrm{Pl}_L\). For a function \(\rho : \mathrm{Tup} \to \mathbb R\), the local-unit condition \(\operatorname{RhoUnit}_D(\rho)\) holds if for every \(w \in \mathrm{Pl}_L\) there exists a rational number \(r \in \mathbb Q\) such that
+We recall the row-lattice-bound condition. Let \(L\) be the coefficient number field of \(D\), let \(\iota_L : L \hookrightarrow \mathbb C\) be its chosen complex embedding, and let \(\mathrm{Pl}_L\) be its index set of finite places equipped with the involution \(w \mapsto \bar w\), the tuple assignment \(w \mapsto \mu_w \in \mathrm{Tup}\), and the truncated integer-valued additive valuation \(v_w^{\mathrm{add}} : L \to \mathbb Z\) at each \(w \in \mathrm{Pl}_L\) (which agrees with the usual additive valuation \(\operatorname{val}_w(x)\) for \(x \ne 0\) and takes the value \(0\) at \(x = 0\)). For a function \(\rho : \mathrm{Tup} \to \mathbb R\), the local-unit condition \(\operatorname{RhoUnit}_D(\rho)\) holds if for every \(w \in \mathrm{Pl}_L\) there exists a rational number \(r \in \mathbb Q\) such that
 \[
 r = \bigl(\rho(\mu_w)\bigr)^2 \quad \text{in }\mathbb R, \qquad
-\operatorname{val}_w(r) = 0, \qquad
-\operatorname{val}_{\bar w}(r) = 0,
+v_w^{\mathrm{add}}(r) = 0, \qquad
+v_{\bar w}^{\mathrm{add}}(r) = 0,
 \]
 where \(r\) is embedded into \(L\) via \(\mathbb Q \hookrightarrow L\) in the last two equalities.
 

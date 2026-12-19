@@ -217,7 +217,7 @@ $$
 
 where the right-hand side applies $\pi'(h')$ first, then $J(g)$, then $\pi(h)$.
 
-For $a=0,\ldots,r$, set $f_{z,a}=b_a$ if $a<r$ and $f_{z,r}=z$, and form the $(r+1)\times(r+1)$ matrix $Z_{z,z'}(g)$ with entries $\operatorname{herm}(H_{k,r}, g f_{z',b}, f_{z,a})$. Let $D(k,r,z,z',g,l)$ denote the leading principal $l\times l$ minor of $Z_{z,z'}(g)$ (with $l=\text{last}=r+1$ for the full determinant), and let $\eta(k,r,z,z',g)=D(k,r,z,z',g,r+1)/D(k,r,z,z',g,r)$. Define the real-valued functions
+For $a=0,\ldots,r$, set $f_{z,a}=b_a$ if $a<r$ and $f_{z,r}=z$, and form the $(r+1)\times(r+1)$ matrix $Z_{z,z'}(g)$ with entries $\operatorname{herm}(H_{k,r}, g f_{z',b}, f_{z,a})$. Let $D(k,r,z,z',g,l)$ denote the leading principal $l\times l$ minor of $Z_{z,z'}(g)$ (with $l=\text{last}=r+1$ for the full determinant), and let $\eta(k,r,z,z',g)=D(k,r,z,z',g,r+1)/D(k,r,z,z',g,r)$, with the convention $\eta(k,r,z,z',g)=0$ whenever $D(k,r,z,z',g,r)=0$. Define the real-valued functions
 
 $$
 G_{k,r,z,z'}(g)
@@ -324,7 +324,7 @@ $$
 \begin{cases}
 q_j, & j<r,\ i=\operatorname{esI}_{k,r}(j),\\
 \mu_{i-r,j-r}, & r\le j\le r+k,\ r\le i\le r+k,\\
-(\overline{q_{2r+k-j}})^{-1}, & j>r+k,\ i=2r+k-j,\\
+(\overline{q_{2r+k-j}})^{-1}, & j>r+k,\ i=2r+k-j \quad (\text{with } 0^{-1}=0),\\
 0, & \text{otherwise}.
 \end{cases}
 $$
@@ -457,7 +457,7 @@ $$
 (R_1\circ R_2)(\varphi)=R_1(R_2(\varphi)).
 $$
 
-Define the weight $\operatorname{bcWeight}_{k,r,s,s'}$ on $(\mathbb C^r)\times\mathbb C$ by $\operatorname{bcWeight}_{k,r,s,s'}(q,w)=\bigl(\prod_{a=0}^{r-1}|q_a|^{2(\nu_{k,r}(a)-2)}\bigr)(|w|^2-ss')^{k-1}$ when $ss'\le |w|^2$, and $0$ otherwise. For $s,s'\in\mathbb R$ and $j:(\mathbb C^r)\times\mathbb C\to E$, define the extended nonnegative quantity
+Define the weight $\operatorname{bcWeight}_{k,r,s,s'}$ on $(\mathbb C^r)\times\mathbb C$ by $\operatorname{bcWeight}_{k,r,s,s'}(q,w)=\bigl(\prod_{a=0}^{r-1}|q_a|^{2(\nu_{k,r}(a)-2)}\bigr)(|w|^2-ss')^{\max(k-1,0)}$ when $ss'\le |w|^2$, and $0$ otherwise (so the last factor equals $1$ when $k=0$). For $s,s'\in\mathbb R$ and $j:(\mathbb C^r)\times\mathbb C\to E$, define the extended nonnegative quantity
 
 $$
 \operatorname{jNormSq}_{k,r,s,s'}(j)
@@ -550,13 +550,13 @@ For $l\in\{0,\ldots,m-1\}$ and $f:\mathbb C^m\to E$, define the imported polar-t
 $$
 c_l(f)(x)=x_l f(x),
 \qquad
-ci_l(f)(x)=x_l^{-1}f(x),
+ci_l(f)(x)=x_l^{-1}f(x)\quad (\text{with } 0^{-1}=0),
 $$
 
 $$
 cb_l(f)(x)=\overline{x_l}f(x),
 \qquad
-cbi_l(f)(x)=\overline{x_l}^{-1}f(x),
+cbi_l(f)(x)=\overline{x_l}^{-1}f(x)\quad (\text{with } 0^{-1}=0),
 $$
 
 and

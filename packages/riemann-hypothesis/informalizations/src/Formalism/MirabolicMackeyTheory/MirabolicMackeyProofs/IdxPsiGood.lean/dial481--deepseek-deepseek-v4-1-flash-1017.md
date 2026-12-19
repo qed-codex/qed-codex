@@ -50,9 +50,9 @@ For \(\mathcal O_K\)-submodules \(A,B\subseteq Z\), let
 =
 \operatorname{length}_{\mathcal O_K}\!\left(
 A_w^{\mathrm{sat}}\big/\bigl(A_w^{\mathrm{sat}}\cap B_w^{\mathrm{sat}}\bigr)
-\right).
+\right),
 \]
-Then define the relative index
+with the convention that this value is \(0\) if the quotient does not have finite length. Then define the relative index
 \[
 \operatorname{lix}_w(A,B)
 =

@@ -17,7 +17,7 @@ Throughout, let \(E\) be a finite-dimensional real inner-product space, \(R\) a 
 \[
 \operatorname{sl}_{\rho}(N)=\frac{\deg_{\rho}(N)}{\operatorname{rk}_{\rho}(N)}
 \]
-(taking value \(0\) when \(\operatorname{rk}_{\rho}(N)=0\)). A submodule \(N\subseteq L\) is saturated in \(L\) if every vector of \(L\) whose image under \(\rho\) lies in the real span of \(\rho(N)\) already belongs to \(N\). The pair \((\rho,L)\) satisfies the lattice condition if \(\rho\) is injective on \(L\) and the image \(\rho(L)\) is discrete in \(E\).
+(taking value \(0\) when \(\operatorname{rk}_{\rho}(N)=0\)). A submodule \(N\subseteq L\) is saturated in \(L\) (with respect to \(\rho\)) if \(\rho(L)\cap\operatorname{span}_{\mathbb R}\rho(N)=\rho(N)\), i.e., every vector of \(L\) whose image under \(\rho\) lies in the real span of \(\rho(N)\) has its image in \(\rho(N)\) (equivalently, belongs to \(N\) when \(\rho\) is injective on \(L\)). The pair \((\rho,L)\) satisfies the lattice condition if \(\rho\) is injective on \(L\) and the image \(\rho(L)\) is discrete in \(E\).
 
 For a lattice \(L\), define
 \[

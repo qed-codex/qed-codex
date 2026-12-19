@@ -47,4 +47,35 @@ Then there exists a finite-dimensional character \(\psi:T\to k\) such that
 \]
 where \(\chi_\rho(g)=\operatorname{tr}\rho(g)\) is the character of \(\rho\).
 
-**Proof.** The proof is a direct application of the standard imprimitivity-system character formula. The irreducibility of \(\rho\) and the nonzero idempotence of \(E\) provide the imprimitivity data. The commutation \(E\rho(t)=\rho(t)E\) for \(t\in T\) makes \(E\) compatible with the action of \(T\), so the resulting character is defined on \(T\). The vanishing \(E\rho(g)E=0\) for \(g\notin T\) kills the contributions from elements outside \(T\) in the induced-character average. Finiteness of \(G\) makes the averaging sum finite, characteristic zero makes \(\lvert T\rvert\) invertible in \(k\), and finite-dimensionality of \(V\) ensures that the character is a trace of a finite-dimensional representation. Applying the formula yields a function \(\psi:T\to k\) that is a finite-dimensional character and satisfies the displayed identity for all \(g\in G\).
+**Proof.** Set \(W = \operatorname{im}(E) \subseteq V\). Since \(E^2 = E\), the endomorphism \(E\) acts as the identity on \(W\). Because \(E\rho(t)=\rho(t)E\) for all \(t\in T\), the subspace \(W\) is \(T\)-invariant: if \(w=Ev\in W\), then \(\rho(t)w=\rho(t)Ev=E(\rho(t)v)\in W\). Hence \(\rho|_T\) restricts to a finite-dimensional representation \(\sigma\) of \(T\) on \(W\).
+
+Define \(\psi : T \to k\) by \(\psi(t) = \operatorname{tr}_V(\rho(t)E)\). For each \(t\in T\), the endomorphism \(\rho(t)E = E\rho(t)\) has image contained in \(W\) and restricts to \(\sigma(t)\) on \(W\), so \(\operatorname{tr}_V(\rho(t)E) = \operatorname{tr}_W(\sigma(t))\). Choosing a basis of \(W\) identifies \(W \cong k^{\dim W}\), so \(\psi\) is a finite-dimensional character of \(T\).
+
+Next, we verify that \(\widetilde{\psi}(h) = \operatorname{tr}_V(\rho(h)E)\) for every \(h\in G\). For \(h\in T\) this holds by definition. For \(h\notin T\), using \(E^2=E\), cyclicity of trace, and \(E\rho(h)E=0\), we obtain
+\[
+\operatorname{tr}_V(\rho(h)E) = \operatorname{tr}_V(\rho(h)E^2) = \operatorname{tr}_V(E\rho(h)E) = \operatorname{tr}_V(0) = 0 = \widetilde{\psi}(h).
+\]
+
+Consider the endomorphism
+\[
+S = \sum_{x\in G} \rho(x)E\rho(x)^{-1} \in \operatorname{End}_k(V).
+\]
+For any \(g\in G\), reindexing by \(y=gx\) (so \(\rho(y)^{-1}\rho(g) = \rho(x)^{-1}\)) gives
+\[
+\rho(g)S = \sum_{x\in G}\rho(gx)E\rho(x)^{-1} = \sum_{y\in G}\rho(y)E\rho(y)^{-1}\rho(g) = S\rho(g).
+\]
+Moreover, \(SE = \sum_{x\in G}\rho(x)E\rho(x^{-1})E\). If \(x\in T\), then \(\rho(x)E=E\rho(x)\), so \(\rho(x)E\rho(x^{-1})E = E\rho(x)\rho(x^{-1})E = E^2 = E\). If \(x\notin T\), then \(x^{-1}\notin T\), so \(E\rho(x^{-1})E = 0\) and hence \(\rho(x)E\rho(x^{-1})E = 0\). Therefore \(SE = \lvert T\rvert E\).
+
+Put \(D = S - \lvert T\rvert\operatorname{id}_V\). Then \(D\) commutes with \(\rho(g)\) for every \(g\in G\), so \(\ker D\) is a \(G\)-subrepresentation of \(V\). Since \(DE = SE - \lvert T\rvert E = 0\), we have \(\operatorname{im}(E)\subseteq \ker D\). Because \(E\neq 0\), it follows that \(\ker D\neq \{0\}\). By irreducibility of \(\rho\), we must have \(\ker D = V\), so \(D=0\) and thus \(S = \lvert T\rvert\operatorname{id}_V\).
+
+Finally, for any \(g\in G\), cyclicity of trace yields
+\[
+\begin{aligned}
+\lvert T\rvert\chi_\rho(g)
+&= \operatorname{tr}_V(\rho(g)S)
+= \sum_{x\in G}\operatorname{tr}_V\bigl((\rho(g)\rho(x)E)\rho(x)^{-1}\bigr) \\
+&= \sum_{x\in G}\operatorname{tr}_V\bigl(\rho(x^{-1}gx)E\bigr)
+= \sum_{x\in G}\widetilde{\psi}(x^{-1}gx).
+\end{aligned}
+\]
+Since \(\operatorname{char}(k)=0\) and \(\lvert T\rvert\ge 1\), we have \(\lvert T\rvert\neq 0\) in \(k\). Multiplying by \(\lvert T\rvert^{-1}\) gives \(\chi_\rho(g) = \operatorname{Ind}_T^G\psi(g)\) for all \(g\in G\).

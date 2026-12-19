@@ -21,7 +21,7 @@ $$
 
 for all positive integers $r,s$. Given $M$ and $d\ge 1$, define $\theta_{M,d}:\overline{\mathbb F}_\ell\times\overline{\mathbb F}_\ell\to\mathbb C$ by $\theta_{M,d}(x,z)=\iota(x)^k$ if $z=u_d^k$ for some $k\in\mathbb N$ (choosing a witness $k$, noting that $\iota(x)^{\ell^d-1}=1$ for $x\in\mathbb F_{\ell^d}^\times$), and $\theta_{M,d}(x,z)=0$ otherwise.
 
-For $a,b,n\ge 0$, let $P_{a,n}\subset G_{\ell,n}$ be the subgroup of matrices $x$ whose entries $x_{ij}$ vanish whenever $j<a\le i$, and write $\mathrm{tl}_a(x)$ and $\mathrm{br}_{a,b}(x)$ for the $a\times a$ top-left and $b\times b$ bottom-right blocks of $x$ (extended by zero outside the matrix bounds). The two-block Harish-Chandra restriction of $\chi:G_{\ell,n}\to\mathbb C$ is
+For $a,b,n\ge 0$, let $P_{a,n}\subset G_{\ell,n}$ be the subgroup of matrices $x$ whose entries $x_{ij}$ vanish whenever $j<a\le i$ (using $0$-based indexing), and write $\mathrm{tl}_a(x)=(x_{i,j})_{0\le i,j<a}$ for the $a\times a$ top-left block and $\mathrm{br}_{a,b}(x)=(x_{a+i,a+j})_{0\le i,j<b}$ for the $b\times b$ block starting at $(a,a)$ (both extended by zero outside the matrix bounds; when $a+b=n$, $\mathrm{br}_{a,b}(x)$ is the bottom-right $b\times b$ block). The two-block Harish-Chandra restriction of $\chi:G_{\ell,n}\to\mathbb C$ is
 
 $$
 \operatorname{res}_{a,b}\chi(h_1,h_2)=\ell^{-ab}\sum_{\substack{x\in P_{a,n}\\ \mathrm{tl}_a(x)=h_1,\ \mathrm{br}_{a,b}(x)=h_2}}\chi(x)

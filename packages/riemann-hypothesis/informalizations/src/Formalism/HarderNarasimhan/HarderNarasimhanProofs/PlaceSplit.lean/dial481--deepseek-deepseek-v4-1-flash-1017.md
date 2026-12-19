@@ -54,7 +54,7 @@ In particular, arbitrary complex values at all infinite places can be represente
 *Proof.* In the mixed space of \(K\), choose the point whose complex coordinate at each place \(u\) is \(t(u)\). Since \(K\) is totally complex, there are no real places to impose additional real-coordinate constraints. The chosen integral basis is a real lattice basis of the mixed space, so this point has a real expansion in that basis. The coefficients of that expansion are the desired \(\lambda_k\), and reading the expansion at the place \(u\) gives the displayed identity. The total-complexity hypothesis is used exactly here, to identify all infinite places as complex places. \(\square\)
 
 <!-- lean: Formalism.HN.PlaceDecomposition.realize_apply -->
-**Lemma 2 (Coordinate formula for realization).** In the above setting, for every \(x\in V\) and every coordinate \(q=(u,i,s)\in \operatorname{Pl}(K)\times\iota\times\{0,1\}\),
+**Lemma 2 (Coordinate formula for realization).** For any number field \(K\) (not necessarily totally complex), any finite-dimensional \(K\)-vector space \(V\) with basis \((b_i)_{i\in\iota}\) (no \(\mathcal O_K\)-module structure required), any family of matrices \(X(u)\in M_\iota(\mathbb C)\), every \(x\in V\), and every coordinate \(q=(u,i,s)\in \operatorname{Pl}(K)\times\iota\times\{0,1\}\),
 \[
 \mathcal R(x)(q)=
 \begin{cases}
@@ -65,7 +65,7 @@ In particular, arbitrary complex values at all infinite places can be represente
 *Proof.* This is the definition of \(\mathcal R\). \(\square\)
 
 <!-- lean: Formalism.HN.PlaceDecomposition.fcoord_smul -->
-**Lemma 3 (\(K\)-linearity of the complex coordinates).** For every \(\kappa\in K\) and \(x\in V\),
+**Lemma 3 (\(K\)-linearity of the complex coordinates).** For any number field \(K\) (not necessarily totally complex), any finite-dimensional \(K\)-vector space \(V\) with basis \((b_i)_{i\in\iota}\) (no \(\mathcal O_K\)-module structure required), any family of matrices \(X(u)\in M_\iota(\mathbb C)\), any infinite place \(v\), every \(\kappa\in K\), and every \(x\in V\),
 \[
 F_v(\kappa x)=v(\kappa)F_v(x).
 \]

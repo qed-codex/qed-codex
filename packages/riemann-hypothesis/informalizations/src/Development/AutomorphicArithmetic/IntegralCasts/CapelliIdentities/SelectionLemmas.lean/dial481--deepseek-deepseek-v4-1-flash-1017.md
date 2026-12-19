@@ -51,7 +51,7 @@ This follows from the previous commutation of scalar actions on the domain and t
 This is tautological for the identity map.
 
 <!-- lean: UpperTheory.Reformulated.B.SelectionLemmas.padic_embedding_algebra_compat -->
-**Lemma 7.** Let $K$ be a field and let $d,d'$ be natural numbers. The ring-of-integers action on $K^d$ and the $K$-action on $K^{d'}$ are compatible. Consequently every $K$-linear map $K^d\to K^{d'}$ is linear over the ring of integers after restriction of scalars.
+**Lemma 7.** Let $K$ be a field and let $d,d'$ be natural numbers. The ring-of-integers actions on $K^d$ and on $K^{d'}$ are compatible for $K$-linear maps $K^d\to K^{d'}$. Equivalently, every $K$-linear map $K^d\to K^{d'}$ is linear over the ring of integers after restriction of scalars.
 
 This follows from the scalar tower relating the ring of integers, $K$, and the coordinate modules.
 

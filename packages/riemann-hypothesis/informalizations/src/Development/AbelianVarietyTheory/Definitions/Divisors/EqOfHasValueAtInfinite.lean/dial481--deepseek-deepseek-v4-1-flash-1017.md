@@ -16,7 +16,7 @@ This module develops the rational-function and analytic formalism used for Godem
 ## 1. Rational functions and value at a point
 
 <!-- lean: GlobalTheory.LGrp.HasValueAt -->
-Let $\mathbb{C}(T)$ be the field of rational functions over $\mathbb{C}$, and let $\mathbb{C}[T]$ be the polynomial ring. For $R\in\mathbb{C}(T)$ and $\alpha,w\in\mathbb{C}$, we say that $R$ has value $w$ at $\alpha$ if, writing $R=P/Q$ with denominator $Q$ normalized and $Q(\alpha)\neq 0$, one has $w=R(\alpha)$. Equivalently, the denominator of $R$ does not vanish at $\alpha$ and $w$ is the evaluation of $R$ at $\alpha$.
+Let $\mathbb{C}(T)$ be the field of rational functions over $\mathbb{C}$, and let $\mathbb{C}[T]$ be the polynomial ring. For $R\in\mathbb{C}(T)$ and $\alpha,w\in\mathbb{C}$, we say that $R$ has value $w$ at $\alpha$ if, writing $R=P/Q$ in lowest terms with monic denominator $Q$ (coprime to $P$), one has $Q(\alpha)\neq 0$ and $w=R(\alpha)$. Equivalently, the reduced denominator of $R$ does not vanish at $\alpha$ and $w$ is the evaluation of $R$ at $\alpha$.
 
 <!-- lean: GlobalTheory.LGrp.HasValueAt.unique -->
 **Lemma (uniqueness of value).** If $R$ has value $w$ at $\alpha$ and also value $w'$ at $\alpha$, then $w=w'$. This is immediate from the definition.
@@ -64,7 +64,7 @@ If $R$ has value $w_1$ and $R'$ has value $w_2$ at $\alpha$, then $R-R'$ has val
 If moreover $w\neq 0$, then for every $m\in\mathbb{Z}$, $R^m$ has value $w^m$ at $\alpha$. The nonzero condition is used exactly to pass from nonnegative powers to negative powers via the inverse lemma.
 
 <!-- lean: GlobalTheory.LGrp.HasValueAt.multiset_prod -->
-**Lemma (multiset products).** Let $\mathcal{M}$ be a finite multiset of indices, and for each index $i$ let $R_i$ be a rational function and $w_i\in\mathbb{C}$. If each $R_i$ has value $w_i$ at $\alpha$, then the product $\prod_{i\in\mathcal{M}}R_i$ has value $\prod_{i\in\mathcal{M}}w_i$ at $\alpha$.
+**Lemma (multiset products).** Let $\mathcal{M}$ be a finite multiset of indices, and for each index $i$ let $R_i$ be a rational function and $w_i\in\mathbb{C}$. If $R_i$ has value $w_i$ at $\alpha$ for every $i\in\mathcal{M}$, then the product $\prod_{i\in\mathcal{M}}R_i$ has value $\prod_{i\in\mathcal{M}}w_i$ at $\alpha$.
 
 <!-- lean: GlobalTheory.LGrp.eq_of_hasValueAt_infinite -->
 **Helper fact (equality from infinitely many common values).** Let $E\subseteq\mathbb{C}$ be an infinite set. Suppose that for every $\alpha\in E$ there is a complex number $w_\alpha$ such that both $R$ and $R'$ have value $w_\alpha$ at $\alpha$. Then $R=R'$. Indeed, for each $\alpha\in E$, the difference $R-R'$ has value $0$ at $\alpha$, meaning its denominator does not vanish at $\alpha$ while its evaluation is $0$, so its numerator vanishes at $\alpha$. Thus the numerator of $R-R'$ has infinitely many roots, hence is the zero polynomial, and therefore $R-R'=0$.
@@ -72,7 +72,7 @@ If moreover $w\neq 0$, then for every $m\in\mathbb{Z}$, $R^m$ has value $w^m$ at
 ## 2. Eventual rational representation along an exponential curve
 
 <!-- lean: GlobalTheory.LGrp.IsRatIn -->
-Let $b$ be a natural number, $F:\mathbb{C}\to\mathbb{C}$ a function, and $R\in\mathbb{C}(T)$ a rational function. We say that $F$ is eventually represented by $R$ along $b^{-z}$ if there exists a real number $r$ such that for every $z\in\mathbb{C}$ with $\operatorname{Re}(z)>r$, the rational function $R$ has value $F(z)$ at $b^{-z}$. Here $b^{-z}$ denotes the complex power of the positive integer $b$.
+Let $b$ be a natural number, $F:\mathbb{C}\to\mathbb{C}$ a function, and $R\in\mathbb{C}(T)$ a rational function. We say that $F$ is eventually represented by $R$ along $b^{-z}$ if there exists a real number $r$ such that for every $z\in\mathbb{C}$ with $\operatorname{Re}(z)>r$, the rational function $R$ has value $F(z)$ at $b^{-z}$. Here $b^{-z}$ denotes the complex power of the natural number $b$ (with the convention $0^{-z}=0$ for $z\neq 0$ and $0^0=1$).
 
 <!-- lean: GlobalTheory.LGrp.IsRatIn.unique -->
 **Lemma (uniqueness of eventual rational representation).** Suppose $b\ge 2$. If $F$ is eventually represented by both $R$ and $R'$, then $R=R'$. For real $t$ sufficiently large, the map $t\mapsto b^{-t}$ is injective because $b>1$, and its image is infinite. At those points $R$ and $R'$ have the common value $F(t)$, so the previous infinite-common-values lemma gives $R=R'$. The hypothesis $b\ge 2$ is used precisely to ensure $b>1$ and hence injectivity and infiniteness.
@@ -154,7 +154,7 @@ $$
 so the substitution $T\mapsto(qT)^{-1}$ sends the evaluation point $q^{-z}$ to $q^{-(1-z)}$. The hypothesis $q\neq 0$ is used to invert $q$.
 
 <!-- lean: GlobalTheory.LGrp.IsRatIn.shift -->
-**Lemma (shifting the argument).** Suppose $q\neq 0$. If $F$ is eventually represented by $R$ along $q^{-z}$, then for every $s\in\mathbb{C}$ the function $z\mapsto F(z+s)$ is eventually represented by $\sigma_{\eta_{q,s}}(R)$ along $q^{-z}$. The threshold is shifted by $\operatorname{Re}(s)$, and the value computation is exactly the scaling lemma above.
+**Lemma (shifting the argument).** Suppose $q\neq 0$. If $F$ is eventually represented by $R$ along $q^{-z}$, then for every $s\in\mathbb{C}$ the function $z\mapsto F(z+s)$ is eventually represented by $\sigma_{\eta_{q,s}}(R)$ along $q^{-z}$. The threshold is shifted by $-\operatorname{Re}(s)$ (from $r$ to $r-\operatorname{Re}(s)$), and the value computation is exactly the scaling lemma above.
 
 ## 4. Local factors
 
@@ -252,7 +252,7 @@ $$
 \lvert\det g\rvert_k=1.
 $$
 
-Indeed, since $g$ and $g^{-1}$ have entries in $\mathcal{O}_k$, the valuations of $\det g$ and $\det(g^{-1})$ are both at most $1$. Because $\det(g^{-1})=(\det g)^{-1}$ and $\det g\neq 0$, multiplicativity of the valuation gives $\operatorname{val}(\det g)^{-1}\le 1$, hence $\operatorname{val}(\det g)\ge 1$. Combined with $\operatorname{val}(\det g)\le 1$, this yields $\operatorname{val}(\det g)=1$, and therefore the normalized absolute value of $\det g$ is $1$.
+Indeed, let $\operatorname{val}$ denote the multiplicative valuation on $k$ satisfying $\mathcal{O}_k=\{a\in k:\operatorname{val}(a)\le 1\}$. Since $g$ and $g^{-1}$ have entries in $\mathcal{O}_k$, both $\operatorname{val}(\det g)$ and $\operatorname{val}(\det(g^{-1}))$ are at most $1$. Because $\det(g^{-1})=(\det g)^{-1}$ and $\det g\neq 0$, multiplicativity of $\operatorname{val}$ gives $\operatorname{val}(\det g)^{-1}\le 1$, hence (as $\operatorname{val}(\det g)>0$) $\operatorname{val}(\det g)\ge 1$. Combined with $\operatorname{val}(\det g)\le 1$, this yields $\operatorname{val}(\det g)=1$, and therefore the normalized absolute value of $\det g$ is $1$.
 
 <!-- lean: GlobalTheory.LGrp.nabs_eq_zpow -->
 **Theorem (absolute value in terms of order and residue cardinal).** For every $x\in k^\times$,
@@ -261,7 +261,7 @@ $$
 \lvert x\rvert_k=q_k^{-\operatorname{ord}_k(x)}.
 $$
 
-The proof chooses a uniformizer $\varpi$ with $\operatorname{ord}_k(\varpi)=1$ and $\lvert\varpi\rvert_k=q_k^{-1}$. Every $x$ decomposes as $x=u\varpi^m$ with $u$ a unit and $m=\operatorname{ord}_k(x)$. Units have order $0$ and absolute value $1$, and multiplicativity gives the formula. The inequality $q_k>1$ is used to make the powers well behaved.
+The proof chooses a uniformizer $\varpi$ with $\operatorname{ord}_k(\varpi)=1$ and $\lvert\varpi\rvert_k=q_k^{-1}$. Every $x\in k^\times$ decomposes as $x=u\varpi^m$ with $u\in\mathcal{O}_k^\times$ a unit of the ring of integers and $m=\operatorname{ord}_k(x)$. Units of $\mathcal{O}_k$ have order $0$ and absolute value $1$, and multiplicativity gives the formula. The inequality $q_k>1$ is used to make the powers well behaved.
 
 ## 8. Coset indicators and the space of locally constant compactly supported functions
 

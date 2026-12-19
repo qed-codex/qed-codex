@@ -48,7 +48,7 @@ $$
 
 For the first assertion, choose a finite-dimensional representation with character $\chi$, and let $T=\sum_{x\in G}a_x\rho(x)$ be the operator by which $a$ acts. Then $\operatorname{tr}T=\tau(a,\chi)$. The identity $a^2=a$ gives $T^2=T$, so $T$ is an idempotent finite-dimensional operator; after choosing a basis it is represented by a diagonal matrix with only $0$'s and $1$'s, hence its trace is its rank, a nonnegative integer.
 
-For the second assertion, the trace-idempotent lemma supplies a positive integer $d$ with $\chi(e)=d$. This is the degree clause of the lemma for irreducible characters.
+For the second assertion, since $\chi$ is irreducible, choose a simple object $V$ in the category of finite-dimensional complex representations of $G$ whose character is $\chi$, and set $d=\dim_{\mathbb{C}} V\in\mathbb{N}$. Because $V$ is simple, it is not a zero object; if $d=0$ then $V$ would be the zero vector space, so its identity endomorphism would equal zero, a contradiction. Hence $d>0$. Moreover, evaluating the character at the identity gives $\chi(e)=\operatorname{tr}(\operatorname{id}_V)=\dim_{\mathbb{C}} V=d$.
 
 For the third assertion, write $z_\chi=\sum_{y\in G}c_y y$, where
 

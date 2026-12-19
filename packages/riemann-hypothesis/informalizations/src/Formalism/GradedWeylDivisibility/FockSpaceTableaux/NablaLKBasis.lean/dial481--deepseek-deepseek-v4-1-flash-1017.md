@@ -89,7 +89,7 @@ Similarly,
 \[
 \varepsilon\circ \rho_A=A'\circ \varepsilon.
 \]
-If \(P\in\mathcal D_K(\nu)\), then \(C_{l,j}(P)=\varepsilon(P)\). Applying \(\rho_A\) and using the two commutation identities gives
+If \(P\in\mathcal D_K(\nu)\), then \(C_{l,j}(P)=\varepsilon(P)\). Applying \(A'\) and using the two commutation identities gives
 \[
 C_{l,j}(\rho_A P)
 =A'(C_{l,j}P)

@@ -152,7 +152,7 @@ This is the standard generation property of a cyclotomic extension: a primitive 
 \[
 \eta(z)=z^u,
 \]
-where \(z^u\) means \(z^{\operatorname{val}(u)}\) for the chosen integer representative of \(u\). Then the restriction \(\eta|_L:L\to\overline{\mathbb Q}\) acts as \(\rho(u)\in\Gamma\). Choose an embedding \(\kappa:C_N\to\overline{\mathbb Q}\). By the standard cyclotomic automorphism property, there is a \(\mathbb Q\)-automorphism \(\tau\) of \(C_N\) with \(\tau(\zeta)=\zeta^u\). Since \(\zeta\) generates \(C_N\) by Theorem 28, and since \(\eta\) and \(\kappa\circ\tau\) agree on \(\kappa(\zeta)\), they agree on all of \(C_N\): \(\eta\circ\kappa=\kappa\circ\tau\). For \(x\in E\), the host cyclotomic compatibility gives
+where \(z^u\) means \(z^{\operatorname{val}(u)}\) for the chosen integer representative of \(u\). Then the restriction \(\eta|_L:L\to\overline{\mathbb Q}\) acts as \(\rho(u)\in\Gamma\). Choose an embedding \(\kappa:C_N\to\overline{\mathbb Q}\). By the standard cyclotomic automorphism property, there is a \(\mathbb Q\)-automorphism \(\tau\) of \(C_N\) with \(\tau(\zeta)=\zeta^u\). Since \(\zeta^N=1\), we have \(\kappa(\zeta)^N=\kappa(\zeta^N)=1\), so \(\kappa(\zeta)\in\mu_N\). By hypothesis, \(\eta(\kappa(\zeta))=\kappa(\zeta)^u=\kappa(\zeta^u)=\kappa(\tau(\zeta))\). Thus the \(\mathbb Q\)-algebra homomorphisms \(\eta\circ\kappa\) and \(\kappa\circ\tau\) from \(C_N\) to \(\overline{\mathbb Q}\) agree on \(\zeta\), and since \(\zeta\) generates \(C_N\) by Theorem 28, they agree on all of \(C_N\): \(\eta\circ\kappa=\kappa\circ\tau\). For \(x\in E\), the host cyclotomic compatibility gives
 \[
 \iota(\sigma_{\rho(u)}x)=\tau(\iota x).
 \]

@@ -286,7 +286,7 @@ for all \(k\), one has
 \left(\prod_{k\in K} gw_w(\phi'_k\circ h'\circ r,z,p_k,i_k)^{\epsilon_k}\right)
 \left(\prod_{k\in K} gw_{w'}(\phi''_k\circ r,z,i_k,q_k)^{\epsilon_k}\right).
 \]
-The proof applies the triple identity pointwise and uses the compatibility \(F'\circ\phi''_k=\phi'_k\circ h'\) to identify the middle maps; multiplicativity of \(\gamma\) converts the pointwise product into the displayed product.
+The proof applies the triple identity pointwise and uses the compatibility \(F'\circ\phi''_k=\phi'_k\circ h'\) to identify the middle maps; commutativity of the stalk unit group \(\mathcal O_{Z,z}^\times\) converts the pointwise product into the displayed product (via \((xy)^{\epsilon_k}=x^{\epsilon_k}y^{\epsilon_k}\) and rearranging the finite product).
 
 <!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.pt_eq -->
 **Theorem 26 (Pointwise compatibility).** Under the same hypothesis \(F'\circ\phi''_k=\phi'_k\circ h'\), for every \(k\) and every \(y\in Y''\),

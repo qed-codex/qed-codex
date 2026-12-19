@@ -20,7 +20,7 @@ An extra-constant record $c$ has two components:
 - a real number $\operatorname{Ce}(c)$;
 - an error datum $\varepsilon_c$ of type `ErrC`.
 
-There is also a natural-number index assigned to each such record. The module provides the two projections and the index.
+The module provides the two projections $\operatorname{Ce}$ and $\mathrm{err}$.
 
 ## Compatibility predicates
 
@@ -92,4 +92,4 @@ An element $E$ of the extra structure is indexed by `D : D7`, `L : SizeData₂ D
 - `D.what₂.Dstar = StandardLattice.DstarD D`;
 - the gauge family $\operatorname{gauge}(E)$ satisfies `gauge(E).IsGauge`.
 
-The module also assigns to each element $E$ of the extra structure a natural-number index. The projection lemmas of the structure are exactly the statements that the corresponding component has the type or satisfies the predicate listed above; in particular, the error component gives `ErrDefs D L errX(E) lev(E) K \varepsilon_c`, the theta component gives `th(E).TieIo`, the comparison component gives `LatDefs D L I Y K cmp(E)`, and similarly for every other field. No further mathematical assertion is added.
+The projection lemmas of the structure are exactly the statements that the corresponding component has the type or satisfies the predicate listed above; in particular, the error component gives `ErrDefs D L errX(E) lev(E) K \varepsilon_c`, the theta component gives `th(E).TieIo`, the comparison component gives `LatDefs D L I Y K cmp(E)`, and similarly for every other field. No further mathematical assertion is added.

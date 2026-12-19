@@ -11,12 +11,14 @@ license: "CC-BY-4.0"
 
 # Mathematical Exposition
 
-We define two real-valued kernels on words for a fixed arithmetic datum \(D\) and a size datum \(\mathcal L\) over \(D\). Both kernels depend only on \(D\) and are independent of \(\mathcal L\): the first is a two-word squared Hilbert–Schmidt kernel, and the second is a one-word diagonal kernel obtained by projecting onto the ramified subspace, subtracting the identity, projecting again, and taking the squared Hilbert–Schmidt norm.
+We define two real-valued kernels on words for a fixed arithmetic datum \(D\) and a size datum \(\mathcal L\) over \(D\). Both kernels depend only on \(D\) and are independent of \(\mathcal L\): the first is a two-word squared Hilbert–Schmidt kernel, and the second is a one-word diagonal kernel obtained by projecting onto the ramified subspace, applying the difference of the diagonal normalized comparison operator \(K_D(u,u)\) and the identity, projecting again, and taking the squared Hilbert–Schmidt norm.
 
 Let \(D\) be an arithmetic datum, and let \(\mathcal L\) be a size datum for \(D\). Denote by \(\mathrm{Word}(D)\) the finite set of words of \(D\). For each word \(u \in \mathrm{Word}(D)\), the spectral datum of \(D\) provides:
 - a finite-dimensional complex inner-product space \(C_u\);
 - a continuous complex-linear comparison map \(P_u : C_u \to \mathfrak H\) into the ambient complex Hilbert space \(\mathfrak H\);
-- two positive real volume factors \(v_N(u)\) and \(v_H(u)\) and a positive integer dimension factor \(d_\Pi(u)\).
+- two positive real volume factors \(v_N(u)\) and \(v_H(u)\).
+
+Let \(k \in \mathbb N\) be the rank parameter of \(D\) and \(\mathcal T\) its finite index set. From the Harish-Chandra parameters \((u_\tau)_{\tau\in\mathcal T}\) (with each \(u_\tau \in \mathbb R^k\)) of \(u\) in \(D\), one also defines the nonnegative integer dimension factor \(d_\Pi(u) = \prod_{\tau\in\mathcal T} \mathrm{dimPiU}(k, u_\tau)\), where \(\mathrm{dimPiU}(k, u_\tau)\) is the infimum of dimensions of nontrivial finite-dimensional unitary representations of \(U(k)\) of type \(u_\tau\) (interpreted as \(0\) if the set is empty).
 
 Put
 \[

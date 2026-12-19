@@ -189,7 +189,7 @@ E_{cd}F_k-F_kE_{cd}
 -
 \delta_{k,c}T_{u-k}(\sigma(k),d).
 \]
-The first term is nonzero only when \(\sigma(k)=d\), i.e. \(k=\sigma^{-1}(d)\); summing over \(\sigma\) and reindexing gives the minor with row \(d\) replaced by \(c\). The second term is nonzero only when \(k=c\); summing over \(\sigma\) gives the minor with column \(c\) replaced by \(d\). The permutation signs factor out because they are central scalars. This proves the formula.
+The first term is nonzero only when \(\sigma(k)=d\), i.e. \(k=\sigma^{-1}(d)\), so for each \(\sigma\) the sum over \(k\) collapses to that single term, which agrees pointwise with \(\prod_{k=0}^{n-1} T_{u-k}(\alpha_{d\to c}(\sigma(k)),k)\); multiplying by \(\operatorname{sgn}(\sigma)\) and summing over \(\sigma\) gives the minor \(M_n(E;\alpha_{d\to c},\operatorname{id},u)\) with row \(d\) replaced by \(c\). The second term is nonzero only when \(k=c\); summing over \(\sigma\) gives the minor with column \(c\) replaced by \(d\). The permutation signs factor out because they are central scalars. This proves the formula.
 
 ## 6. Centrality of the quantum determinant
 
@@ -292,7 +292,7 @@ The sign factors as
 =
 (-1)^{m-q}\operatorname{sgn}(\tau).
 \]
-The product over \(k=0,\dots,m\) splits into the product over \(k=0,\dots,m-1\) and the last factor \(k=m\), which is \(T_{u-m}(\alpha(q),\beta(m))\). The first \(m\) factors, after reindexing by \(\tau\), form exactly the product defining the minor \(M_m(E;\alpha\circ\operatorname{skip}_q,\beta\circ\iota_m,u)\). Summing over \(\tau\) gives the stated expansion.
+The product over \(k=0,\dots,m\) splits into the product over \(k=0,\dots,m-1\) and the last factor \(k=m\), which is \(T_{u-m}(\alpha(q),\beta(m))\). The first \(m\) factors directly equal \(\prod_{k=0}^{m-1} T_{u-k}\bigl((\alpha\circ\operatorname{skip}_q)(\tau(k)),(\beta\circ\iota_m)(k)\bigr)\), which (multiplied by \(\operatorname{sgn}(\tau)\)) is the \(\tau\)-term in the definition of the minor \(M_m(E;\alpha\circ\operatorname{skip}_q,\beta\circ\iota_m,u)\). Factoring out \((-1)^{m-q}\) on the left and \(T_{u-m}(\alpha(q),\beta(m))\) on the right and summing over \(\tau\in S_m\) and \(q\in\{0,\dots,m\}\) gives the stated expansion.
 
 ## 9. The quantum comatrix identity
 

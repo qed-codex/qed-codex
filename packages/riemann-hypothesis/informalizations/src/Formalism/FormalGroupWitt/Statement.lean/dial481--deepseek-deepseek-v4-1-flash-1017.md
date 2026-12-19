@@ -124,13 +124,21 @@ for every $j$. Here $f_j(h)$ means substituting $h_i$ for the $i$-th variable of
 Here $p^r$ is viewed as an element of $K$, and $f_j(\alpha)$ denotes substituting the family $\alpha$ into $f_j$.
 
 <!-- lean: Formalism.FG.shiftLog -->
-**Definition 18 (Shift logarithm).** Let $K$ be a field, let $l,m$ be natural numbers, and let $j\in\mathbb Z/m\mathbb Z$. Define
+**Definition 18 (Shift logarithm).** Let $K$ be a field, let $l,m$ be natural numbers, and let $j\in\mathbb Z/m\mathbb Z$. Define $\ell_j\in K[[X_s:s\in\mathbb Z/m\mathbb Z]]$ by setting the coefficient of the monomial $X^n$ (for a finitely supported multiindex $n$ of total degree $|n|$) to be
 
 $$
-\ell_j=\sum_{e=0}^{\infty}\big((l:K)^e\big)^{-1}X_{j-e}^{(l^2)^e}
+[X^n]\ell_j=\sum_{e=0}^{|n|}
+\begin{cases}
+\big((l:K)^e\big)^{-1},& X^n=X_{j-e}^{(l^2)^e},\\
+0,& \text{otherwise},
+\end{cases}
 $$
 
-in $K[[X_s:s\in\mathbb Z/m\mathbb Z]]$. Thus the coefficient of the monomial $X_{j-e}^{(l^2)^e}$ is $\big((l:K)^e\big)^{-1}$, and all other monomial coefficients are zero.
+using the total inverse $0^{-1}=0$ in $K$. Whenever $l\ge 2$ (the case used in all propositions below), the monomials $X_{j-e}^{(l^2)^e}$ are pairwise distinct and satisfy $(l^2)^e\ge e$, so
+
+$$
+\ell_j=\sum_{e=0}^{\infty}\big((l:K)^e\big)^{-1}X_{j-e}^{(l^2)^e}.
+$$
 
 <!-- lean: Formalism.FG.shiftMat -->
 **Definition 19 (Shift matrix).** Let $K$ be a field and $m\in\mathbb N$. Define the shift matrix $C_m$ over $K$, indexed by $\mathbb Z/m\mathbb Z$, with entries

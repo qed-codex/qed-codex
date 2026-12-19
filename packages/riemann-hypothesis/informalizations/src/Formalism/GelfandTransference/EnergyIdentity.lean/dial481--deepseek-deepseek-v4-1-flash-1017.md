@@ -14,7 +14,7 @@ license: "CC-BY-4.0"
 This module defines several combinatorial and lattice-theoretic objects and records a collection of formal propositions without proving them, centered on two themes. The first is the combinatorial geometry of subspaces of finite vector spaces: the Gaussian binomial formula for the number of \(u\)-dimensional subspaces of an \(N\)-dimensional space over a finite field, a coarse bound for that number, a \(q\)-binomial alternating identity, and a Möbius identity for the subspace lattice. The second is a lattice transference inequality: after introducing a discrete energy functional, its identity and positivity, a chain-exponent inequality, successive minima of integer submodules, and the integral dual, the module states a bound comparing successive minima of an integer lattice and its integral dual.
 
 <!-- lean: Formalism.HadamardInequality.grass -->
-**Definition (Grassmannian).** Let \(F\) be a field and \(V\) an \(F\)-vector space. For \(u\in\mathbb N\), let \(\mathrm{Gr}_u(V)\) be the collection of \(F\)-linear subspaces \(U\le V\) whose dimension over \(F\) is \(u\).
+**Definition (Grassmannian).** Let \(F\) be a field and \(V\) an \(F\)-vector space. For \(u\in\mathbb N\), let \(\mathrm{Gr}_u(V)\) be the collection of \(F\)-linear subspaces \(U\le V\) with \(\operatorname{finrank}_F(U)=u\), where the finite rank \(\operatorname{finrank}_F(U)\) equals \(\dim_F U\) when \(U\) is finite-dimensional and \(0\) when \(U\) is infinite-dimensional (so for finite-dimensional \(V\), or whenever \(u>0\), \(\mathrm{Gr}_u(V)\) consists precisely of the \(u\)-dimensional \(F\)-linear subspaces of \(V\), whereas for infinite-dimensional \(V\) and \(u=0\) it also includes all infinite-dimensional subspaces).
 
 <!-- lean: Formalism.HadamardInequality.GrassFormula -->
 **Definition (Gaussian binomial formula for subspace counts).** This proposition asserts that for every finite field \(F\), every finite-dimensional \(F\)-vector space \(V\) with \(N=\dim_F V\), and every \(u\le N\),
@@ -111,8 +111,9 @@ where the sum is finite.
 \rho\ge0:\ \exists v_1,\dots,v_i\in\Lambda
 \text{ real-linearly independent with }
 \lVert v_j\rVert\le \rho \text{ for all }j
-\Bigr\}.
+\Bigr\},
 \]
+with the convention that the infimum of the empty set is \(0\).
 
 <!-- lean: Formalism.HadamardInequality.zdual -->
 **Definition (Integral dual).** With \(H\) and \(\Lambda\) as above, define the integral dual

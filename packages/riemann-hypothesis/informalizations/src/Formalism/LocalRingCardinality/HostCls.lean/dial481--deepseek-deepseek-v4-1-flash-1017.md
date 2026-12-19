@@ -177,7 +177,7 @@ The frame \(\varphi_R\) includes a finite abelian group of order \(o_R\) with a 
 **Theorem (Power-of-two lower bound).** \(2^{\varepsilon_R}\le n_R\). The frame supplies the divisibility \(2^{\varepsilon_R}\mid o_R\). Since \(n_R=o_R\) is positive, this divisibility implies \(2^{\varepsilon_R}\le n_R\).
 
 <!-- lean: Formalism.BasicNotions.Ranks.baseRank_le_rank -->
-**Theorem (Base rank is at most the rank).** \(n_{0,R}\le n_R\). By the frame axiom bounding the additive order of \(g_0\) by the group order \(o_R\), we have \(n_{0,R}\le o_R=n_R\).
+**Theorem (Base rank is at most the rank).** \(n_{0,R}\le n_R\). By Lagrange's theorem, the additive order \(n_{0,R}\) of \(g_0\) divides the finite group order \(o_R\). Since \(o_R>0\), we have \(n_{0,R}\le o_R=n_R\).
 
 ## Extended host data
 

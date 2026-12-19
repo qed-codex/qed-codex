@@ -109,14 +109,14 @@ then
 &\le
 n_T\binom{L_T}{K_T}\delta_T^{K_T}\\
 &\quad+
-n_T\left(1-\left(\frac12\right)^{3r_T}(1-L_T\delta_T)^{3r_T}\right)^{N_T/(3r_T)-1}\\
+n_T\left(1-\left(\frac12\right)^{3r_T}(1-L_T\delta_T)^{3r_T}\right)^{\lfloor N_T/(3r_T)\rfloor-1}\\
 &\quad+
 n_T(1-\delta_T)^{G_T}
 +
 \operatorname{BinLow}(n_T,\delta_T,N_T).
 \end{aligned}
 \]
-The exponent \(N_T/(3r_T)-1\) is a natural-number exponent; under \(3r_T\le N_T\) the quotient is at least \(1\).
+Here \(\lfloor N_T/(3r_T)\rfloor\) denotes natural-number (floor) division; under \(3r_T\le N_T\) this quotient is at least \(1\), so the exponent \(\lfloor N_T/(3r_T)\rfloor-1\) is a natural number.
 
 <!-- lean: Formalism.G0.fTail -->
 **Definition (Log-binomial tail weight).** For natural numbers \(k_\Phi,y_\Phi\),

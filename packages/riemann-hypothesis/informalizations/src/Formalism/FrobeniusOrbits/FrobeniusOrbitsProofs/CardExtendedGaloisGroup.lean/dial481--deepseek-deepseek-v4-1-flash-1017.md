@@ -43,7 +43,7 @@ $$
 
 denote its parametrization: the signs of $\sigma(a)$ and $\sigma(b)$ together with its class in $H_e$. The host Galois specification makes $\gamma_e$ multiplicative whenever the layer hypotheses hold.
 
-The inertia hypothesis states that, for every pair $(q,d)$ satisfying the host hypothesis, every layer, and every automorphism $\sigma$, inertia at a prime over $2$, over $q$, and over $d$ is described respectively by the first component of $\gamma_e(\sigma)$ being $(1,1)$, by the two elements $1$ and $s_q(e)=((-1,1),1)$ in the $q$-case, and by the two elements $1$ and $((1,-1),1)$ in the $d$-case. The ramified hypothesis states that for $e\ge1$ and every pair $(q,d)$ satisfying the host hypothesis, a nontrivial automorphism fixes a prime ideal modulo itself exactly when the underlying prime is one of $2,q,d$.
+The inertia hypothesis states that, for every pair $(q,d)$ satisfying the host hypothesis, every layer, and every automorphism $\sigma$, inertia at a prime over $2$, over $q$, and over $d$ is described respectively by the first component of $\gamma_e(\sigma)$ being $(1,1)$, by the two elements $1$ and $s_q(e)=((-1,1),1)$ in the $q$-case, and by the two elements $1$ and $((1,-1),1)$ in the $d$-case. The ramified hypothesis states that for $e\ge1$, every pair $(q,d)$ satisfying the host hypothesis, every layer of level $e+2$, every prime $p$, and every prime ideal $\mathfrak P$ of $\mathcal O_{E_{\zeta,a,b}}$ lying over $p$, there exists a nontrivial automorphism $\sigma$ satisfying $\sigma x - x \in \mathfrak P$ for every $x \in \mathcal O_{E_{\zeta,a,b}}$ exactly when $p\in\{2,q,d\}$.
 
 <!-- lean: Formalism.FrobeniusOrbits.Misc2.galE_one -->
 **Theorem 1 (Identity automorphism has identity parameter).** Let $q,d$ be odd-prime admissible, let $L$ be a number field, and let $(\zeta,a,b)$ be a layer of level $e+2$. Then the identity automorphism of the host field has parameter the identity of $G_e$:
@@ -89,9 +89,9 @@ $$
 
 Suppose first that such a nontrivial $\sigma$ exists. If $p$ is not one of $2,q,d$, the host Frobenius criterion says that the inertia subgroup at a prime over $p$ is trivial; hence $\sigma=1$, contradicting nontriviality. Therefore $p\in\{2,q,d\}$.
 
-Conversely, if $p=2$, the assumption $e\ge1$ guarantees a nontrivial class in $H_e$. Realize the element $((1,1),\eta)$ with $\eta\ne1$ by an automorphism $\sigma$. Its parameter is nontrivial, so $\sigma\ne1$ by Theorem 2. The $2$-part of the inertia hypothesis says exactly that automorphisms whose first component is $(1,1)$ fix primes over $2$, so $\sigma$ has the required inertia property.
+Conversely, if $p=2$, the assumption $e\ge1$ guarantees a nontrivial class in $H_e$. Realize the element $((1,1),\eta)$ with $\eta\ne1$ by an automorphism $\sigma$. Its parameter is nontrivial, so $\sigma\ne1$ by Theorem 2. The $2$-part of the inertia hypothesis says exactly that automorphisms whose first component is $(1,1)$ satisfy $\sigma x - x \in \mathfrak P$ for every integral element $x$ and every prime ideal $\mathfrak P$ over $2$, so $\sigma$ has the required inertia property.
 
-If $p=q$, realize the element $s_q(e)=((-1,1),1)$ by an automorphism $\sigma$. It is not the identity, so Theorem 2 gives $\sigma\ne1$, and the $q$-part of the inertia hypothesis says that it fixes primes over $q$. If $p=d$, realize $((1,-1),1)$ by an automorphism $\sigma$. This element is nontrivial, so again $\sigma\ne1$, and the $d$-part of the inertia hypothesis gives the required inertia property.
+If $p=q$, realize the element $s_q(e)=((-1,1),1)$ by an automorphism $\sigma$. It is not the identity, so Theorem 2 gives $\sigma\ne1$, and the $q$-part of the inertia hypothesis says that it satisfies $\sigma x - x \in \mathfrak P$ for every integral element $x$ and every prime ideal $\mathfrak P$ over $q$. If $p=d$, realize $((1,-1),1)$ by an automorphism $\sigma$. This element is nontrivial, so again $\sigma\ne1$, and the $d$-part of the inertia hypothesis gives the required inertia property.
 
 <!-- lean: Formalism.FrobeniusOrbits.hostPartner -->
 **Theorem 5 (Partner bijection).** Let

@@ -140,15 +140,15 @@ Indeed, by Lemma 16 the left-hand side is
 \]
 using \(\rho(g^{-1})\rho(g)=\mathrm{id}_M\), while the right-hand side is \(\chi(g)\xi(m)\) by Lemma 3.
 
-For a topological group \(\Lambda\) acting continuously on a topological \(R\)-module \(N\) by a representation \(\theta\), let \(H^0(\theta)=N^\Lambda\) be the invariant submodule. Let \(Z^1(\theta)\) be the continuous 1-cocycles
+For a group \(\Lambda\) equipped with a topology acting on a topological \(R\)-module \(N\) (with continuous addition and continuous scalar multiplication by each fixed scalar in \(R\)) by a representation \(\theta\), let \(H^0(\theta)=N^\Lambda\) be the invariant submodule. Let \(Z^1(\theta)\) be the continuous 1-cocycles
 \[
-Z^1(\theta)=\{c:\Lambda\to N\mid c(gh)=c(g)+\theta(g)c(h)\},
+Z^1(\theta)=\{c:\Lambda\to N\mid c\text{ continuous and } c(gh)=c(g)+\theta(g)c(h)\},
 \]
-and let \(B^1(\theta)\) be the coboundaries \(g\mapsto \theta(g)n-n\). Then \(H^1(\theta)=Z^1(\theta)/B^1(\theta)\). Let \(Z^2(\theta)\) be the continuous 2-cocycles satisfying
+and let \(B^1(\theta)\) be the coboundaries \(g\mapsto \theta(g)n-n\). Then \(H^1(\theta)=Z^1(\theta)/(B^1(\theta)\cap Z^1(\theta))\). Let \(Z^2(\theta)\) be the continuous 2-cocycles satisfying
 \[
 \theta(g)f(h,k)-f(gh,k)+f(g,hk)-f(g,h)=0,
 \]
-and let \(B^2(\theta)=d^1(C^1(\Lambda,N))\) for
+let \(C^1(\Lambda,N)\) be the \(R\)-module of continuous maps \(\Lambda\to N\), and let \(B^2(\theta)=d^1(C^1(\Lambda,N))\) for
 \[
 d^1(c)(g,h)=\theta(g)c(h)-c(gh)+c(g).
 \]

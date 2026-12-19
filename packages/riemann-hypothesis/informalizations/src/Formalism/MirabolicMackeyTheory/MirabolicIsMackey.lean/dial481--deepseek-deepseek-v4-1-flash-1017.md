@@ -24,7 +24,7 @@ We set
 \]
 All logarithms are natural.
 
-For \(\mathcal O_K\)-submodules \(A,B\) of a \(K\)-vector space \(Z\), let \(\operatorname{loclen}_w(A,B)\) be the length of the quotient of the localization of \(A\) at \(w\) by the image of the localization of \(B\). Define the local index
+For \(\mathcal O_K\)-submodules \(A,B\) of a \(K\)-vector space \(Z\), let \(\operatorname{loclen}_w(A,B)\in\mathbb N\) be the \(\mathcal O_K\)-module length of the quotient of the localization \(A_w\) of \(A\) at \(w\) by \(A_w\cap B_w\) (with the convention that this length is set to \(0\) if the quotient does not have finite length). Define the local index
 \[
 \operatorname{lix}_w(A,B)
 =

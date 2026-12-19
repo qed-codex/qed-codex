@@ -438,7 +438,7 @@ $$
 
 Here $E_{a,b}(\alpha,\beta,a+b)$ denotes the function on $G_{a+b}$ obtained by evaluating the extended block product at size $a+b$.
 
-For the proof, first note that both sides vanish unless $z$ is block upper triangular with respect to the ordered block sizes $a,b,c$. More precisely, the condition that the left side is nonzero is
+For the proof, first note that both sides vanish unless $z$ is block upper triangular with respect to the ordered block sizes $a,b,c$. More precisely, the condition for the left side to enter the non-default branch of its piecewise definition is
 
 $$
 z\in P_{a+b}(n)
@@ -446,7 +446,7 @@ z\in P_{a+b}(n)
 \operatorname{tl}_{a+b}z\in P_a(a+b),
 $$
 
-while the condition that the right side is nonzero is
+while the condition for the right side to enter its non-default branch is
 
 $$
 z\in P_a(n)

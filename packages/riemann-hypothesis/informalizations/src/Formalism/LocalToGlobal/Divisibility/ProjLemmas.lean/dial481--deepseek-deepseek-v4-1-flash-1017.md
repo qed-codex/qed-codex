@@ -49,7 +49,7 @@ where \(x\in\operatorname{valLatF}(I,N)\) means \(I(x)_c\in N_c\) for every \(c\
 $$
 \operatorname{csum}_S(f,g)=\sum_{c\in\mathcal C}\frac{1}{w_S(c)}\big\langle f(c),g(c)\big\rangle .
 $$
-A class-sum datum \(S\) is good of level \(s\) if its pairing is symmetric and nondegenerate, invariant under all \(\Gamma_c\), each \(\operatorname{Nab}_c\) is a full \(\mathcal O_K\)-lattice in \(V\) (finitely generated over \(\mathcal O_K\) and spanning \(V\) over \(K\)), \(\operatorname{Del}_c\subseteq\operatorname{Nab}_c\), \(\operatorname{Del}_c\) is stable under \(\Gamma_c\), \(s>0\), and for every \(c\), the dual of \(\operatorname{Nab}_c\) under the pairing is contained in \(\operatorname{Del}_c\) after scaling by \(s\), and \(\operatorname{Del}_c\) is contained in that dual after scaling by \(s\). A representation \(r\) is action-good if it is unitary for the pairing and preserves both families \(\operatorname{Nab}_c\) and \(\operatorname{Del}_c\). It is action-rational if every entry of every matrix \(A_t\) lies in \(\mathcal M_K\). For an infinite place \(v\), a matrix \(H\) is positive definite at \(v\) if the matrix \(H\) with entries embedded by \(v\) is positive definite. For a matrix \(H\), we write
+A class-sum datum \(S\) is good of level \(s\) if its pairing is conjugate-symmetric (Hermitian-symmetric, i.e., \(\star\langle x,y\rangle=\langle y,x\rangle\)) and nondegenerate, invariant under all \(\Gamma_c\), each \(\operatorname{Nab}_c\) is a full \(\mathcal O_K\)-lattice in \(V\) (finitely generated over \(\mathcal O_K\) and spanning \(V\) over \(K\)), \(\operatorname{Del}_c\subseteq\operatorname{Nab}_c\), \(\operatorname{Del}_c\) is stable under \(\Gamma_c\), \(s>0\), and for every \(c\), the dual of \(\operatorname{Nab}_c\) under the pairing is contained in \(\operatorname{Del}_c\) after scaling by \(s\), and \(\operatorname{Del}_c\) is contained in that dual after scaling by \(s\). A representation \(r\) is action-good if it is unitary for the class-sum pairing \(\operatorname{csum}_S\) on \(\operatorname{Forms}_S\) and preserves both families \(\operatorname{Nab}_c\) and \(\operatorname{Del}_c\). It is action-rational if every entry of every matrix \(A_t\) lies in \(\mathcal M_K\). For an infinite place \(v\), a matrix \(H\) is positive definite at \(v\) if the matrix \(H\) with entries embedded by \(v\) is positive definite. For a matrix \(H\), we write
 $$
 h_H(y,x)=\star y\ \cdot\ (H x),
 $$
@@ -69,7 +69,7 @@ and for \(a\in K[G]\),
 $$
 \operatorname{lvlOp}(a)=P_{P,\psi} G_a E_{P,\psi}.
 $$
-For the good-at idempotent \(g_{X,P,\psi}\), we write
+For the good-at idempotent \(g_{X,P,\psi}\), the **base dimension** of the good part is \(\dim_K\operatorname{range}(G_{g_{X,P,\psi}})\), and we write
 $$
 E_{X,P,\psi}=E_{g_{X,P,\psi}},
 \qquad
@@ -151,16 +151,16 @@ This is the global form of Lemma 7.
 **Theorem 11 (The group-algebra matrix map is an algebra homomorphism).** The assignment \(a\mapsto G_a\) satisfies \(G_1=1\) and \(G_{ab}=G_aG_b\) for all \(a,b\in K[G]\).
 
 <!-- lean: Formalism.L2.DIV.mem_valLatF -->
-**Lemma 12 (Membership in the lattice pullback).** Let \(I:K^n\to\prod_{c\in\mathcal C}V\) be a \(K\)-linear map, and let \(N_c\le V\) be \(\mathcal O_K\)-lattices. For \(x\in K^n\),
+**Lemma 12 (Membership in the lattice pullback).** Let \(I:K^n\to\prod_{c\in\mathcal C}V\) be a \(K\)-linear map, and let \(N_c\le V\) be \(\mathcal O_K\)-submodules. For \(x\in K^n\),
 $$
 x\in I^{-1}\Big(\prod_c N_c\Big)
 \iff
 I(x)_c\in N_c\quad\text{for every }c.
 $$
-This is exactly the defining condition for the lattice \(\operatorname{valLatF}(I,N)\).
+This is exactly the defining condition for the \(\mathcal O_K\)-submodule \(\operatorname{valLatF}(I,N)\).
 
 <!-- lean: Formalism.L2.DIV.action_preserves_lattice -->
-**Theorem 13 (The representation preserves the two lattices).** Assume \(r\) is action-good: it is unitary for the pairing and preserves both families \(\operatorname{Nab}_c\) and \(\operatorname{Del}_c\). Then for every \(t\in G\), the matrix \(A_t\) maps the lattice \(\operatorname{nabLat}_S\) into itself and the lattice \(\operatorname{delLat}_S\) into itself.
+**Theorem 13 (The representation preserves the two lattices).** Assume \(r\) is action-good: it is unitary for the class-sum pairing \(\operatorname{csum}_S\) on \(\operatorname{Forms}_S\) and preserves both families \(\operatorname{Nab}_c\) and \(\operatorname{Del}_c\). Then for every \(t\in G\), the matrix \(A_t\) maps the lattice \(\operatorname{nabLat}_S\) into itself and the lattice \(\operatorname{delLat}_S\) into itself.
 
 ## Unitarity and adjointness of the matrix action
 
@@ -516,7 +516,7 @@ $$
 holds, every \(|G||P|(g_{X,P,\psi})_t\) is algebraic integral, and the Del lattice is stable under the action matrices.
 
 <!-- lean: Formalism.L2.DIV.mem_dual_iff -->
-**Lemma 71 (Membership in a Hermitian dual lattice).** For a Hermitian form \(h\) on \(K^n\), an \(\mathcal O_K\)-lattice \(L\le K^n\), and \(x\in K^n\),
+**Lemma 71 (Membership in a dual submodule).** For a sesquilinear form \(h:K^n\times K^n\to K\) (conjugate-linear in the first variable and linear in the second), an \(\mathcal O_K\)-submodule \(L\le K^n\), and \(x\in K^n\),
 $$
 x\in L^\ast_h
 \iff
@@ -633,7 +633,7 @@ $$
 $$
 
 <!-- lean: Formalism.L2.DIV.Test.regAct_good -->
-**Theorem 94 (The regular action is action-good).** The right-translation representation is unitary for the standard pairing and preserves the unit Nab and Del lattices.
+**Theorem 94 (The regular action is action-good).** The right-translation representation is unitary for the class-sum pairing \(\operatorname{csum}_{S_{\mathrm{reg}}}\) on \(\operatorname{Forms}_{S_{\mathrm{reg}}}\) and preserves the unit Nab and Del lattices.
 
 <!-- lean: Formalism.L2.DIV.Test.isAbsIrrChar_one -->
 **Theorem 95 (The trivial character is absolutely irreducible).** The constant character \(g\mapsto 1\) is absolutely irreducible.
@@ -648,7 +648,7 @@ $$
 **Lemma 97 (The level idempotent of the trivial subgroup is one).** For the trivial subgroup and any character \(\psi\), \(f_{\{1\},\psi}=1\).
 
 <!-- lean: Formalism.L2.DIV.Test.reg_V0dim_pos -->
-**Theorem 98 (Positive dimension of the trivial good part).** In the regular datum, for the singleton set \(X=\{1\}\), the trivial subgroup, and any character \(\psi\) of the trivial subgroup, the base dimension of the good part is positive.
+**Theorem 98 (Positive dimension of the trivial good part).** In the regular datum, for the singleton set \(X=\{1\}\), the trivial subgroup \(P=\{1\}\), and any character \(\psi\) of \(P\), the base dimension \(\dim_K\operatorname{range}(G_{g_{X,P,\psi}})\) of the good part is positive.
 
 <!-- lean: Formalism.L2.DIV.Test.mem_dual_one -->
 **Theorem 99 (The dual of the unit lattice is the unit lattice).** For the standard pairing on \(K\) and the unit lattice \(\mathcal O_K\subseteq K\),

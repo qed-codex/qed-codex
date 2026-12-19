@@ -65,7 +65,7 @@ If \(\theta=0\), replace \(\beta\) by \(1/2\); the main term is unchanged becaus
 \[
 \frac{2}{B^2}\le(1-\beta)\log X
 \]
-when \(\theta=1\). The ambient lower bound for the main term then gives the first conclusion. For the short interval, the proof decomposes the error contributions on \([X,X(1+h)]\), uses the root \(u\) with \(u^{12}=X\), bounds the \(\pi_2\)-term by \(2\sqrt{Y}\), the \(\eta\)-term by \(3\log B\), and absorbs all remaining terms by a numerical exponential inequality. The hypotheses \(h\le1\), \(\varrho\le h/100\), and \(B^7\le hX^{1/3}\) are used exactly to make that absorption valid. \(\square\)
+when \(\theta=1\). The ambient lower bound for the main term then gives the first conclusion. For the short interval, the proof decomposes the error contributions on \([X,X(1+h)]\), uses the root \(u\) with \(u^{12}=X\), bounds the \(\pi_2\)-term by \(2\sqrt{Y}\), the \(\eta\)-term by \(3\log B\), and absorbs all remaining terms by algebraic inequalities in \(B\), \(u\), \(h\), and \(\log X\) using \(B^7\le h u^4\), \(u\ge 1024\), and \(\log X\le 12u\). The hypotheses \(h\le1\), \(\varrho\le h/100\), and \(B^7\le hX^{1/3}\) are used exactly to make that absorption valid. \(\square\)
 
 <!-- lean: Formalism.HermitianLattices.GlobalBoundRefinements.prime_divisor_count_absorption -->
 **Theorem 2 (Absorption of the prime-divisor count).** For every quadruple of positive real constants \(C_0,C_r,c_r,c_b\), there exists \(C_0'\ge C_0\) such that the following holds. Let \(B\ge4\), \(1\le G\le B\), \(\beta\in\mathbb R\), \(\theta\in\{-1,0,1\}\), \(P:\mathbb R\to\mathbb R\), and \(\eta:\mathbb R\to\mathbb R\). Assume:

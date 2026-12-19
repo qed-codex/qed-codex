@@ -11,7 +11,7 @@ license: "CC-BY-4.0"
 
 # Mathematical Exposition
 
-Let $G$ be a finite group and let $H\le G$. The main result of this module is the following character-theoretic construction. Suppose $K$ and $L$ are fields, $L$ is a $K$-algebra with structure map $\iota:K\to L$, and $\psi:H\to L$ is a $K$-character of $H$. Then the function on $G$ defined by the finite orbit sum
+Let $G$ be a group and let $H\le G$. The main result of this module is the following character-theoretic construction. Suppose $G$ is finite, $K$ and $L$ are fields, $L$ is a $K$-algebra with structure map $\iota:K\to L$, and $\psi:H\to L$ is a $K$-character of $H$. Then the function on $G$ defined by the finite orbit sum
 
 $$
 \chi(g)=\sum_{q\in G/H} E_H(\psi)\bigl(r(q)^{-1}g\,r(q)\bigr)
@@ -19,7 +19,7 @@ $$
 
 is a $K$-character of $G$, where $q$ ranges over the left coset space $G/H$, $r(q)$ is a chosen representative of the coset $q$, and $E_H(\psi):G\to L$ is the extension of $\psi$ by zero off $H$. The central idea is to construct an induced representation of $G$ from a representation of $H$ using a coset cocycle, and then to compute its character by a block-permutation trace formula. The orbit sum is exactly the scalar extension of that induced character.
 
-Throughout, $G/H$ denotes the space of left cosets of $H$, and $G$ acts on $G/H$ by left multiplication. For each coset $q\in G/H$, choose a representative $r(q)\in G$ with $r(q)H=q$.
+Throughout the preliminary sections, $G$ is an arbitrary group and $H\le G$ (finiteness of $G$ is assumed only in the final section). Write $G/H$ for the space of left cosets of $H$, with $G$ acting on $G/H$ by left multiplication. For each coset $q\in G/H$, choose a representative $r(q)\in G$ with $r(q)H=q$.
 
 For a group $\Gamma$, a field $K$, and a finite-dimensional $K$-vector space $V$, a $K$-representation $\rho$ of $\Gamma$ on $V$ is a group homomorphism $\rho:\Gamma\to \operatorname{GL}_K(V)$, and its character is the function $g\mapsto \operatorname{tr}(\rho(g))$. A function $\chi:\Gamma\to L$ is a $K$-character if there exist a natural number $n$ and a $K$-representation $\rho$ of $\Gamma$ on $K^n$ such that
 

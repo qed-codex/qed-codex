@@ -35,7 +35,7 @@ L_x=\mathbb Z e_0\oplus \mathbb Z(2e_1)
 P_x=\mathbb Z e_0=\{a e_0:a\in\mathbb Z\}.
 \]
 
-For an additive homomorphism \(\varphi:W\to E\) from a real vector space \(W\) and an integer submodule \(N\subseteq W\), write \(\operatorname{zl}(\varphi,N)\) for the image \(\varphi(N)\), regarded as an integer submodule of \(E\).
+For a ring \(R\), an \(R\)-module \(V\), a finite-dimensional real inner product space \(E'\), an additive homomorphism \(\varphi:V\to E'\), and an \(R\)-submodule \(N\subseteq V\), write \(\operatorname{zl}(\varphi,N)\) for the image \(\varphi(N)\), regarded as an integer submodule of \(E'\).
 
 <!-- lean: Formalism.HN.PolygonExample.zl_id -->
 **Lemma 6 (Identity image).** For every integer submodule \(N\subseteq E\),
@@ -96,7 +96,7 @@ whose determinant is \(4\). Hence \(\operatorname{covol}(L_x)=\sqrt4=2\).
 <!-- lean: Formalism.HN.PolygonExample.rk_Px -->
 **Lemma 19 (Rank of the sublattice).** \(\operatorname{rk}(P_x)=1\). The vector \(e_0\) is independent over \(\mathbb Z\), and \(P_x=\mathbb Z e_0\).
 
-For an additive homomorphism \(\varphi:W\to E\) and a submodule \(N\subseteq W\), define
+For an additive homomorphism \(\varphi:V\to E'\) as above and an \(R\)-submodule \(N\subseteq V\), define
 \[
 \deg_{\mathrm{HN}}(\varphi,N)=\deg(\operatorname{zl}(\varphi,N)),\quad
 \operatorname{rk}_{\mathrm{HN}}(\varphi,N)=\operatorname{rk}(\operatorname{zl}(\varphi,N)),
@@ -140,7 +140,7 @@ and if \(\operatorname{rk}(N)=2\), then
 \[
 \deg(N)\le-\log2.
 \]
-The rank bound follows from rank monotonicity, the hypothesis \(N\le L_x\), and Lemma 14. For the degree bounds, the zero submodule has covolume \(1\) and degree \(0\). For nonzero \(N\), the imported short-vector and full-rank sublattice estimates give \(\operatorname{covol}(N)\ge1\), and give \(\operatorname{covol}(N)\ge2\) when \(\operatorname{rk}(N)=2\). Taking logarithms and using that the logarithm is increasing yields \(\deg(N)\le0\), and in the full-rank case \(\deg(N)\le-\log2\). The hypothesis \(N\le L_x\) is used both for the rank comparison and for the covolume comparison with \(L_x\).
+The rank bound follows from rank monotonicity, the hypothesis \(N\le L_x\), and Lemma 14. For the degree bounds, by Lemma 10 both \(N\) and \(L_x\) are discrete. When \(\operatorname{rk}(N)=2\), the imported full-rank sublattice estimate and Lemma 15 give \(\operatorname{covol}(N)\ge\operatorname{covol}(L_x)=2\). The zero submodule has covolume \(1\) and degree \(0\). For nonzero \(N\), the imported short-vector estimate provides a nonzero \(v\in N\) with \(\lVert v\rVert\le\sqrt{\operatorname{rk}(N)}\,\operatorname{covol}(N)^{1/\operatorname{rk}(N)}\), and Lemma 9 (using \(N\le L_x\)) gives \(\lVert v\rVert\ge1\). Since \(\operatorname{rk}(N)\le2\), either \(\operatorname{rk}(N)=0\) (which forces \(\lVert v\rVert\le0\), contradicting \(v\ne0\)), or \(\operatorname{rk}(N)=1\) (which gives \(1\le\lVert v\rVert\le\operatorname{covol}(N)\)), or \(\operatorname{rk}(N)=2\) (which gives \(\operatorname{covol}(N)\ge2\ge1\)). Hence \(\operatorname{covol}(N)\ge1\) in all cases. Taking logarithms (which is increasing) and negating yields \(\deg(N)=-\log\operatorname{covol}(N)\le0\), and \(\deg(N)\le-\log2\) when \(\operatorname{rk}(N)=2\). The hypothesis \(N\le L_x\) is used for discreteness, the rank comparison, the lower bound on nonzero vector norms via Lemma 9, and the full-rank covolume comparison with \(L_x\).
 
 <!-- lean: Formalism.HN.ex_Psat -->
 **Theorem 25 (Saturation).** The sublattice \(P_x\) is saturated in \(L_x\) for \(\operatorname{id}_E\). Lemma 16 gives \(P_x\le L_x\), and Lemma 6 identifies the identity images with \(L_x\) and \(P_x\). Let \(x=a e_0+c(2e_1)\in L_x\) with \(a,c\in\mathbb Z\), and suppose \(x\in\operatorname{span}_{\mathbb R}(P_x)=\mathbb R e_0\), so \(x=r e_0\) for some \(r\in\mathbb R\). Comparing second coordinates gives \(2c=0\), hence \(c=0\), and therefore \(x=a e_0\in P_x\). Thus the real-span saturation condition holds.
@@ -163,7 +163,7 @@ the Harder–Narasimhan slope list \(\operatorname{slopeList}(\varphi,L):\{0,\do
 \[
 \operatorname{slopeList}(\varphi,L)(j)=\sup\{\theta\in\mathbb R: j<\operatorname{rk}_{\mathrm{HN}}(\varphi,\operatorname{hnStep}(\varphi,L,\theta))\},
 \]
-and the polygon function \(\operatorname{hnPoly}(\varphi,L,k)=\sum_{j<k}\operatorname{slopeList}(\varphi,L)(j)\). The three imported structural statements used below are:
+and the polygon function \(\operatorname{hnPoly}(\varphi,L,k)=\sum_{j<k}\operatorname{slopeList}(\varphi,L)(j)\). The three imported structural statements used below are quantified universally over all rings \(R\), \(R\)-modules \(V\), finite-dimensional real inner product spaces \(E'\) (in universe \(0\)), and additive homomorphisms \(\varphi:V\to E'\) (Theorem 27 instantiates them only in the case \(R=\mathbb Z\), \(V=E'=E=\mathbb R^2\), and \(\varphi=\operatorname{id}_E\)):
 - **Extremal-slope characterisation:** for every lattice \(L\ne0\) for \(\varphi\), (i) for all \(\theta\in\mathbb R\), \(\mu_{\max}(\varphi,L)\le\theta\) iff \(\deg_{\mathrm{HN}}(\varphi,N)\le\theta\operatorname{rk}_{\mathrm{HN}}(\varphi,N)\) for all \(N\le L\); (ii) for all \(\theta\in\mathbb R\), \(\theta\le\mu_{\min}(\varphi,L)\) iff \(\theta(\operatorname{rk}_{\mathrm{HN}}(\varphi,L)-\operatorname{rk}_{\mathrm{HN}}(\varphi,N))\le\deg_{\mathrm{HN}}(\varphi,L)-\deg_{\mathrm{HN}}(\varphi,N)\) for all \(N\le L\); (iii) there exists a nonzero \(N\le L\) saturated in \(L\) with \(\operatorname{slope}_{\mathrm{HN}}(\varphi,N)=\mu_{\max}(\varphi,L)\); and (iv) \(\mu_{\min}(\varphi,L)\le\operatorname{slope}_{\mathrm{HN}}(\varphi,L)\le\mu_{\max}(\varphi,L)\).
 - **Harder–Narasimhan step statement:** for every lattice \(L\) for \(\varphi\) and every \(\theta\in\mathbb R\), \(S=\operatorname{hnStep}(\varphi,L,\theta)\) is saturated in \(L\), satisfies \(\theta\le\mu_{\min}(\varphi,S)\) when \(S\ne0\), contains every nonzero \(N\le L\) with \(\theta\le\mu_{\min}(\varphi,N)\), and satisfies \(\deg_{\mathrm{HN}}(\varphi,N)-\deg_{\mathrm{HN}}(\varphi,S)<\theta(\operatorname{rk}_{\mathrm{HN}}(\varphi,N)-\operatorname{rk}_{\mathrm{HN}}(\varphi,S))\) whenever \(S<N\le L\).
 - **Slope-list polygon statement:** for every lattice \(L\) for \(\varphi\), \(\operatorname{slopeList}(\varphi,L)\) is antitone, \(\#\{j:\theta\le\operatorname{slopeList}(\varphi,L)(j)\}=\operatorname{rk}_{\mathrm{HN}}(\varphi,\operatorname{hnStep}(\varphi,L,\theta))\) for all \(\theta\in\mathbb R\), \(\sum_j\operatorname{slopeList}(\varphi,L)(j)=\deg_{\mathrm{HN}}(\varphi,L)\), \(\deg_{\mathrm{HN}}(\varphi,N)\le\operatorname{hnPoly}(\varphi,L,\operatorname{rk}_{\mathrm{HN}}(\varphi,N))\) for all \(N\le L\), and \(\deg_{\mathrm{HN}}(\varphi,\operatorname{hnStep}(\varphi,L,\theta))=\operatorname{hnPoly}(\varphi,L,\operatorname{rk}_{\mathrm{HN}}(\varphi,\operatorname{hnStep}(\varphi,L,\theta)))\) for all \(\theta\in\mathbb R\).

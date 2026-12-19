@@ -185,7 +185,7 @@ Indeed, identify $S$ with the initial segment $\{0,\ldots,|S|-1\}$ by a bijectio
 \[
 G(\pi,S,c)=u\,D_{|S|}(\pi)\,v
 \]
-as matrices over $L$. More explicitly, choose $\sigma$ as in Lemma 22. Then conjugation by $P(\sigma)$ sends the diagonal matrix $D_{|S|}(\pi)$ to $D(\pi,S)$, because the diagonal entry at $a$ becomes the entry at $\sigma(a)$, and by Lemma 22 this is $\pi$ exactly when $a\in S$. Hence
+as matrices over $L$. More explicitly, choose $\sigma$ as in Lemma 22. Then conjugation by $P(\sigma)$ sends the diagonal matrix $D_{|S|}(\pi)$ to $D(\pi,S)$, because the $(a,a)$-entry of $P(\sigma)D_{|S|}(\pi)P(\sigma^{-1})$ is the $(\sigma(a),\sigma(a))$-entry of $D_{|S|}(\pi)$ (so the diagonal entry at $\sigma(a)$ moves to position $a$), and by Lemma 22 this is $\pi$ exactly when $a\in S$. Hence
 \[
 G(\pi,S,c)=U(S,c)P(\sigma)D_{|S|}(\pi)P(\sigma^{-1}).
 \]

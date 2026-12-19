@@ -83,11 +83,11 @@ which is Parseval together with the coordinate bounds. Its volume is
 \operatorname{vol}(S)=(2s)^d=2^d s^d=2^d c=2^d\operatorname{vol}(F_N).
 \]
 
-We now invoke Minkowski’s convex-body theorem in the following form: for a countable additive subgroup \(N\) of a finite-dimensional real inner product space with a fundamental domain \(F_N\), if a centrally symmetric convex compact set \(S\) satisfies
+We now invoke Minkowski’s convex-body theorem in the following form: for a countable additive subgroup \(N\) of a nontrivial finite-dimensional real inner product space (of dimension \(d>0\)) with a fundamental domain \(F_N\), if a centrally symmetric convex compact set \(S\) satisfies
 \[
 2^d\operatorname{vol}(F_N)\le \operatorname{vol}(S),
 \]
-then \(S\) contains a nonzero element of \(N\). The lattice \(N\) is countable because it has a finite \(\mathbb Z\)-basis. The set \(S\) satisfies all the required geometric hypotheses, and the displayed volume inequality holds with equality. Hence there exists \(x\in N\cap S\) with \(x\ne0\). For this \(x\), the norm estimate for \(S\) gives
+then \(S\) contains a nonzero element of \(N\). Since \(d>0\), the space \(W\) is nontrivial, and the lattice \(N\) is countable because it has a finite \(\mathbb Z\)-basis. The set \(S\) satisfies all the required geometric hypotheses, and the displayed volume inequality holds with equality. Hence there exists \(x\in N\cap S\) with \(x\ne0\). For this \(x\), the norm estimate for \(S\) gives
 \[
 \lVert x\rVert\le \sqrt d\,s=\sqrt d\,c^{1/d}
 =\sqrt d\,\operatorname{cov}(N)^{1/d}.

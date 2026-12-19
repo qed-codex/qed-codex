@@ -19,7 +19,7 @@ For a commutative \(F\)-algebra \(R\), put \(E_R=R\otimes_F E\), and let \(E\to 
 \[
 H_J(R)=\{\,g\in \mathrm{GL}_M(E_R): g^*J_Rg=J_R\,\}.
 \]
-A matrix \(J\) is called \(\sigma\)-Hermitian nondegenerate if \(\sigma(J_{ji})=J_{ij}\) for all \(i,j\) and \(\det J\ne 0\). The finite subgroup \(H_{\mathrm{fin},J}(R)\) is the image in \(H_J(R)\) of the unitary group
+A matrix \(J\) is called \(\sigma\)-Hermitian nondegenerate if \(\sigma(J_{ji})=J_{ij}\) for all \(i,j\) and \(\det J\ne 0\). The subgroup \(H_{\mathrm{fin},J}(R)\) (the \(E\)-rational unitary subgroup) is the image in \(H_J(R)\) of the unitary group
 \[
 U_J(E)=\{\,g\in \mathrm{GL}_M(E): g^*Jg=J\,\}
 \]
@@ -80,7 +80,7 @@ the following holds. There exists an admissible additive character \(\psi\) of \
 \[
 e:H_{\mathrm{stab},J,x_0}(A_F)\to H_{J'}(A_F)
 \]
-such that every \(g\in H_{\mathrm{stab},J,x_0}(A_F)\) is \(B\)-frame related to \(e(g)\), and for every such \(e\) the following disintegration identity holds. Let \(\mu_{M,J}'\) be the pushforward of \(\mu_{M,J'}\) along \(e^{-1}\) to \(H_{\mathrm{stab},J,x_0}(A_F)\). Then for every measurable \(f:H_J(A_F)\to[0,\infty]\) and every section \(s\) of the orbit map \(g\mapsto g\cdot x_{0,A_F}\),
+such that every \(g\in H_{\mathrm{stab},J,x_0}(A_F)\) is \(B\)-frame related to \(e(g)\), and for every such \(e\) the following disintegration identity holds. Let \(\mu_{M,J}'\) be the pushforward of \(\mu_{M,J'}\) along \(e^{-1}\) to \(H_{\mathrm{stab},J,x_0}(A_F)\). Then for every measurable \(f:H_J(A_F)\to[0,\infty]\) and every function \(s:X\to H_J(A_F)\) such that \(s(y)\cdot x_{0,A_F}=y\) whenever \(y\) lies in the orbit of \(x_{0,A_F}\),
 \[
 \int_{H_J(A_F)} f\,d\mu_{M+1,J}
 =

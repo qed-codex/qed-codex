@@ -15,7 +15,7 @@ Let \(F\) be a number field and let \(\Omega\) be a field equipped with an \(F\)
 \[
 G=\operatorname{Aut}_F(\Omega)
 \]
-for the group of \(F\)-algebra automorphisms of \(\Omega\). For a valuation subring \(A\subseteq\Omega\), let \(v_A\) be the associated valuation, normalized so that \(x\in A\) exactly when \(v_A(x)\le 1\). For \(\sigma\in G\), write \(\sigma A=\{\sigma(a):a\in A\}\). When continuity is discussed, \(G\) carries its natural pointwise topology as a subgroup of the homeomorphisms of \(\Omega\).
+for the group of \(F\)-algebra automorphisms of \(\Omega\). For a valuation subring \(A\subseteq\Omega\), let \(v_A\) be the associated valuation, normalized so that \(x\in A\) exactly when \(v_A(x)\le 1\). For \(\sigma\in G\), write \(\sigma A=\{\sigma(a):a\in A\}\). When continuity is discussed, \(G\) carries the Krull topology, in which a neighborhood basis of the identity is given by the fixing subgroups of finite-dimensional intermediate extensions \(E/F\) inside \(\Omega\) (when \(\Omega/F\) is algebraic, this coincides with the topology of pointwise convergence for the discrete topology on \(\Omega\)).
 
 The module develops decomposition and inertia theory for valuation subrings of \(\Omega\), constructs cyclotomic characters and Frobenius elements at height-one primes of the ring of integers of a number field, and proves closedness of decomposition and inertia subgroups when \(\Omega\) is an algebraic closure of \(F\). The central ideas are the congruence definition of Frobenius, the comparison of the cyclotomic character with reduction modulo powers of a prime, and the closedness of stabilizers of finite subextensions.
 

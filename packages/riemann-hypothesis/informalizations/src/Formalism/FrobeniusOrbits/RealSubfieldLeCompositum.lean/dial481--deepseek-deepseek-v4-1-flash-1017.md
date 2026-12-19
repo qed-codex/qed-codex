@@ -85,7 +85,7 @@ For an automorphism \(\sigma\) of \(E\), under the layer hypothesis there always
 \[
 \sigma(\theta)=\zeta^{\bar v_\sigma}+\zeta^{-\bar v_\sigma},
 \]
-where \(\bar v_\sigma\) is the representative of \(v_\sigma\) in \(\{0,\dots,M_e-1\}\). The class \(\eta_\sigma=\pi_e(v_\sigma)\in H_e\) is independent of the choice because replacing \(v_\sigma\) by \(-v_\sigma\) gives the same sum, so \(h_e(\sigma)=\eta_\sigma\) and
+where \(\bar v_\sigma\) is the representative of \(v_\sigma\) in \(\{0,\dots,M_e-1\}\). The class \(\eta_\sigma=\pi_e(v_\sigma)\in H_e\) is independent of the choice: if \(\zeta^{\bar u}+\zeta^{-\bar u}=\zeta^{\bar v}+\zeta^{-\bar v}=S\), then \(\{\zeta^{\bar u},\zeta^{-\bar u}\}\) and \(\{\zeta^{\bar v},\zeta^{-\bar v}\}\) are both the root set of \(X^2-SX+1\), so \(\zeta^{\bar u}=\zeta^{\pm\bar v}\), and primitivity of \(\zeta\) gives \(u=\pm v\), hence \(\pi_e(u)=\pi_e(v)\). Thus \(h_e(\sigma)=\eta_\sigma\) and
 \[
 \gamma_e(\sigma)=\bigl((\varepsilon_\sigma(a),\varepsilon_\sigma(b)),\eta_\sigma\bigr)\in \Gamma_e.
 \]
@@ -113,7 +113,7 @@ The real cyclotomic field \(\mathbb Q(\theta)\) has degree \(2^e\). The field \(
 \]
 for all automorphisms \(\sigma,\rho\) of \(E\).
 
-The first two coordinates are sign characters, hence multiplicative. The third coordinate records the exponent on \(\zeta\) modulo the sign ambiguity \(\zeta\leftrightarrow\zeta^{-1}\): if \(\sigma(\zeta)=\zeta^u\) and \(\rho(\zeta)=\zeta^v\), then \((\sigma\circ\rho)(\zeta)=\zeta^{uv}\), so composition multiplies exponents modulo \(\pm1\). Thus the assignment is a group homomorphism.
+The first two coordinates are sign characters, hence multiplicative. For the third coordinate, lift \(\sigma\) and \(\rho\) to automorphisms \(\tilde\sigma,\tilde\rho\) of \(L\) over \(\mathbb Q\) (which exist because \(L/\mathbb Q\) is Galois). Then \(\tilde\sigma\circ\tilde\rho\) lifts \(\sigma\circ\rho\); if \(\tilde\sigma(\zeta)=\zeta^{\bar u}\) and \(\tilde\rho(\zeta)=\zeta^{\bar v}\) with \(u,v\in U_e\), then \((\tilde\sigma\circ\tilde\rho)(\zeta)=\zeta^{\overline{uv}}\). Evaluating on \(\theta=\zeta+\zeta^{-1}\) gives \(\sigma(\theta)=\zeta^{\bar u}+\zeta^{-\bar u}\), \(\rho(\theta)=\zeta^{\bar v}+\zeta^{-\bar v}\), and \((\sigma\rho)(\theta)=\zeta^{\overline{uv}}+\zeta^{-\overline{uv}}\), whence \(h_e(\sigma\rho)=\pi_e(uv)=\pi_e(u)\pi_e(v)=h_e(\sigma)h_e(\rho)\). Thus the assignment is a group homomorphism.
 
 <!-- lean: Formalism.FrobeniusOrbits.galE_bijective -->
 **Theorem.** Under the odd-prime and layer hypotheses, \(\gamma_e\) is bijective.

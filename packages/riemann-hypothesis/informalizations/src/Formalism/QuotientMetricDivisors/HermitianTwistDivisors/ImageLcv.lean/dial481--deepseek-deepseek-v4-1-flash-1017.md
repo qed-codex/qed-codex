@@ -23,9 +23,9 @@ For submodules \(M,N\subseteq W\), set
 \[
 \mathrm{locLen}_{\mathfrak p}(M,N)
 =
-\ell_{R}\bigl(M_{\mathfrak p}/(M_{\mathfrak p}\cap N_{\mathfrak p})\bigr),
+\Bigl(\ell_{R}\bigl(M_{\mathfrak p}/(M_{\mathfrak p}\cap N_{\mathfrak p})\bigr)\Bigr)_{\mathrm{fin}}\in\mathbb N,
 \]
-and define the local index by
+where \(m_{\mathrm{fin}}\) denotes the finite part of \(m\in\mathbb N_\infty\) (equal to \(m\) when \(m<\infty\) and \(0\) when \(m=\infty\)), and define the local index by
 \[
 \mathrm{lidx}_{\mathfrak p}(M,N)
 =
@@ -242,7 +242,7 @@ Adding the last two equations gives the first. \(\square\)
 \[
 \prod_{v'\mid\infty}\Re\det \mathrm{gram}(X,v',(a_1,\ldots,a_d))
 \]
-as a positive multiple of the covolume of the full lattice \(E_a\) under the metric determined by \(X\). The multiplier is positive because each \(X_{v'}\) is invertible, and the covolume of a full lattice is positive. Hence the product is nonzero. Therefore every factor in this product is nonzero; in particular, the factor at the given place \(v\) is nonzero. \(\square\)
+as a positive multiple of the covolume of the full lattice \(E_a\) under the metric determined by \(X\). The multiplier \(2^{n_\infty d}|\mathrm{disc}(K)|^{-d/2}\) is positive, and because each \(X_{v'}\) is invertible, the realization of \(E_a\) is a discrete full lattice with positive covolume (so \(\mathrm{ht}_{\beta,X}(E_a)>0\)). Hence the product is nonzero. Therefore every factor in this product is nonzero; in particular, the factor at the given place \(v\) is nonzero. \(\square\)
 
 <!-- lean: Formalism.DivisionValues.imageLcv_of -->
 **Theorem 10 (The basis hypothesis implies the image law for the height).** If \(\mathrm{LcvBasis}\) holds, then \(\mathrm{ImageLcv}\) holds.

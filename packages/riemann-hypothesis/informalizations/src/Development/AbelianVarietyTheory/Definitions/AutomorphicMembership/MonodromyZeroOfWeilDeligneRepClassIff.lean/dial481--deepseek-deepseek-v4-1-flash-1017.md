@@ -27,9 +27,9 @@ $$
 q=\#(\mathcal O_E/w).
 $$
 
-This is a positive integer greater than $1$. Let $I\subseteq G$ be the inertia subgroup at $A$, consisting of those $\sigma\in G$ such that $\sigma(A)=A$ and $\sigma$ induces the identity on the residue field of $A$, and let $W\subseteq G$ be the Weil subgroup, consisting of those $\sigma\in G$ with $\sigma(A)=A$ whose induced automorphism on the residue field of $A$ is an integer power $x\mapsto x^{q^n}$ of the $q$-power Frobenius. There is a canonical inclusion $I\to W$. For $\sigma\in W$, write $\deg(\sigma)\in\mathbb Z$ for this integer exponent $n$. Choose a Frobenius element $\gamma\in W$, so $\deg(\gamma)=1$.
+This is a positive integer greater than $1$. Let $I\subseteq G$ be the inertia subgroup at $A$, consisting of those $\sigma\in G$ such that $\sigma(A)=A$ and $\sigma$ induces the identity on the residue field of $A$, and let $W\subseteq G$ be the Weil subgroup, consisting of those $\sigma\in G$ with $\sigma(A)=A$ for which there exist natural numbers $a,b\in\mathbb N$ such that $v_A((\sigma x)^{q^b}-x^{q^a})<1$ for every $x\in A$ (on the residue field of $A$, $\bar\sigma\circ\mathrm{Frob}_q^b=\mathrm{Frob}_q^a$). There is a canonical inclusion $I\to W$.
 
-For $c\in\mathbb C^\times$, define the unramified character
+When $\Omega$ is an algebraic closure of $E$, the residue field of $A$ is algebraically closed (so $\mathrm{Frob}_q$ is an automorphism and the condition means $\bar\sigma=\mathrm{Frob}_q^{a-b}$), the integer $\deg(\sigma)=a-b\in\mathbb Z$ is uniquely determined and defines a group homomorphism $\deg:W\to\mathbb Z$, and there exists a Frobenius element $\gamma\in W$ with $\deg(\gamma)=1$; we fix such a $\gamma$. For $c\in\mathbb C^\times$, define the unramified character
 
 $$
 \psi_c:W\to \mathbb C^\times,\qquad \psi_c(\sigma)=c^{\deg\sigma}.
@@ -41,7 +41,7 @@ $$
 \eta_s=q^s\in \mathbb C^\times
 $$
 
-be the complex power of $q$. Then $\psi_{\eta_s}(\sigma)=\eta_s^{\deg\sigma}$.
+be the complex power of $q$. When $\Omega$ is an algebraic closure of $E$, $\psi_{\eta_s}(\sigma)=\eta_s^{\deg\sigma}$.
 
 <!-- lean: GlobalTheory.WeilDeligne.IsSmooth -->
 Let $H$ be a monoid and let $f:W\to H$ be a monoid homomorphism. The map $f$ is called smooth if the set
@@ -434,7 +434,7 @@ Its monodromy is zero, and on inertia the degree is zero, so the diagonal action
 <!-- lean: GlobalTheory.WeilDeligne.WDRep.tempered_sp -->
 **Lemma.** The special representation $\mathrm{Sp}_n$ is tempered.
 
-For $\varphi$ of degree $1$, the operator $\rho_{\mathrm{Sp}_n}(\varphi)$ is diagonal with eigenvalues $\operatorname{spEig}_i = q^{(2i-(n-1))/2}$ for $i=0,\dots,n-1$. Since $q>1$, the half-integral-power weight spaces $\operatorname{Abs}_{q^{k/2}}(\rho_{\mathrm{Sp}_n}(\varphi))$ ($k\in\mathbb Z$) exhaust $\mathbb C^n$, with the $i$-th standard basis vector spanning the weight space for $k = 2i-(n-1)$. For each $k\ge 0$, the $k$-th power $S_n^k$ of the shift operator sends the basis vector with $2i-(n-1)=-k$ to the basis vector with $2(i+k)-(n-1)=k$, giving the required bijection between $\operatorname{Abs}_{q^{-k/2}}$ and $\operatorname{Abs}_{q^{k/2}}$.
+For $\varphi$ of degree $1$, the operator $\rho_{\mathrm{Sp}_n}(\varphi)$ is diagonal with eigenvalues $\operatorname{spEig}_i = q^{(2i-(n-1))/2}$ for $i=0,\dots,n-1$. Since $q>1$, the half-integral-power weight spaces $\operatorname{Abs}_{q^{k/2}}(\rho_{\mathrm{Sp}_n}(\varphi))$ ($k\in\mathbb Z$) exhaust $\mathbb C^n$, with the $i$-th standard basis vector spanning the weight space for $k = 2i-(n-1)$. For each $k\ge 0$: if $k<n$ and $k\equiv n-1\pmod 2$, then $i=(n-1-k)/2$ is the unique index in $\{0,\dots,n-1\}$ with $2i-(n-1)=-k$, and $i+k=(n-1+k)/2\in\{0,\dots,n-1\}$ is the unique index with $2(i+k)-(n-1)=k$, so $S_n^k$ sends the $i$-th standard basis vector to the $(i+k)$-th and hence maps $\operatorname{Abs}_{q^{-k/2}}$ bijectively onto $\operatorname{Abs}_{q^{k/2}}$; otherwise, no index satisfies $2i-(n-1)=\pm k$, so both $\operatorname{Abs}_{q^{-k/2}}$ and $\operatorname{Abs}_{q^{k/2}}$ are $\{0\}$ and $S_n^k$ is trivially a bijection between them.
 
 ## 3. Isomorphism-invariant data and the quotient
 

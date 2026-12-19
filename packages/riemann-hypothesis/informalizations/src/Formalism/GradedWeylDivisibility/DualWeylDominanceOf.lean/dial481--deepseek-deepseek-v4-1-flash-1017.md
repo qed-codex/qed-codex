@@ -25,7 +25,7 @@ For a shape \(s:\{0,\ldots,K-1\}\to\mathbb{N}\) with \(s_i\le n\) for all \(i\),
 \[
 B(s,I) = \prod_{i=0}^{K-1}\det\bigl(x_{I_i(p),\,q}\bigr)_{0\le p,q<s_i}.
 \]
-For natural vectors of equal total, write \(\alpha\preceq\beta\) when every initial partial sum of \(\alpha\) is at most the corresponding initial partial sum of \(\beta\). For complex polynomials \(p,q\) in variables indexed by a finite set \(\sigma\), the Fock (Fischer) Hermitian inner product is \(\langle p,q\rangle_F = \sum_m p_m \overline{q_m} \prod_v m(v)!\), and for a complex matrix \(U\) indexed by \(\sigma\), the substitution operator \(\operatorname{Sub}_U\) is the \(\mathbb{C}\)-algebra endomorphism sending \(x_i\mapsto\sum_{j\in\sigma} U_{i,j} x_j\).
+For natural vectors of equal total, write \(\alpha\preceq\beta\) when every initial partial sum of \(\alpha\) is at most the corresponding initial partial sum of \(\beta\). For complex polynomials \(p,q\) in variables indexed by any set \(\sigma\), the Fock (Fischer) Hermitian inner product is \(\langle p,q\rangle_F = \sum_{m\in\operatorname{supp}(p)} p_m \overline{q_m} \prod_{v\in\operatorname{supp}(m)} m(v)!\), and when \(\sigma\) is finite and \(U\) is a complex matrix indexed by \(\sigma\), the substitution operator \(\operatorname{Sub}_U\) is the \(\mathbb{C}\)-algebra endomorphism sending \(x_i\mapsto\sum_{j\in\sigma} U_{i,j} x_j\).
 
 The central results collected here are the membership, stability, saturation, pointwise description, base-change, and non-dominance properties of dual Weyl modules, the bideterminant dominance theorem, and the Fock-space diagonal bound obtained from the dominance power product inequality.
 

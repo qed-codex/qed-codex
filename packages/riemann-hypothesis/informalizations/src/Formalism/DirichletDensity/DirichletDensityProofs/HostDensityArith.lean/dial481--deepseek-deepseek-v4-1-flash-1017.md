@@ -143,7 +143,7 @@ $$
 \operatorname{LogDens}\bigl(\{n\in\mathbb N:n\equiv a\pmod N\},\,1/\varphi(N)\bigr).
 $$
 
-Among primes, the set $S_{\sigma,r}$ is the disjoint union of these residue classes indexed by $A$: for a prime $n$, membership in $S_{\sigma,r}$ is equivalent to $n\bmod N\in A$. For $t>1$ sufficiently close to $1$, each of the finitely many series is summable; otherwise the product $(t-1)$ times the series would be $0$, contradicting the positive limiting value $1/\varphi(N)$ in the definition of log density. Hence the prime sum defining the log density of $S_{\sigma,r}$ is the finite sum of the corresponding sums over the classes $a\in A$. Taking the limit as $t\to1^+$ yields
+Among primes, the set $S_{\sigma,r}$ is the disjoint union of these residue classes indexed by $A$: for a prime $n$, membership in $S_{\sigma,r}$ is equivalent to $n\bmod N\in A$. For every $t>1$, each of the finitely many series is absolutely summable by comparison with a convergent $p$-series (since $0\le \frac{\log k}{k^t}\le C_t k^{-(t+1)/2}$ with $(t+1)/2>1$). (In the Lean formalization, summability for $t>1$ sufficiently close to $1$ is instead deduced from Mathlib's convention that a non-summable infinite sum evaluates to $0$, which contradicts the positive limit $1/\varphi(N)$.) Hence the prime sum defining the log density of $S_{\sigma,r}$ is the finite sum of the corresponding sums over the classes $a\in A$. Taking the limit as $t\to1^+$ yields
 
 $$
 |A|\cdot\frac{1}{\varphi(N)}=\frac18.

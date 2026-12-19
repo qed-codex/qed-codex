@@ -129,9 +129,9 @@ w_m=\sum_{i\in I} m_i d_i\in V.
 \]
 For each \(m\in\mathbb Z^I\), define the character \(\chi_m:T\to\mathbb C\) by
 \[
-\chi_m(\theta)=\exp\left(2\pi i\sum_{i\in I} m_i \theta_i\right),
+\chi_m(\theta)=\exp\left(2\pi i\sum_{i\in I} m_i t_i\right),
 \]
-where \(\theta_i\in\mathbb R/\mathbb Z\) is any representative. This is well defined because the coefficients \(m_i\) are integers.
+where for each \(i\in I\), \(t_i\in\mathbb R\) is any real representative of the \(i\)-th coordinate \(\theta_i\in\mathbb R/\mathbb Z\). This is well defined because the coefficients \(m_i\) are integers.
 
 <!-- lean: Formalism.H.mFourier_torusProj -->
 **Theorem 11 (Fourier character formula).** For every \(m\in\mathbb Z^I\) and every \(t\in\mathbb R^I\),

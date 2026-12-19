@@ -99,7 +99,7 @@ f(g\cdot M)=f(M)
 for every \(g\in\operatorname{Iso}(h)\) and every \(R\)-submodule \(M\subseteq V\).
 
 <!-- lean: Formalism.ThetaLiftIndependence.LatticeLiftIndependence.gmap_mul -->
-**Lemma 1 (Composition law for lattice images).** Let \(R\) be a commutative ring, \(K\) a field with a star operation, and \(V\) a scalar-tower module over \(R\to K\). For \(K\)-linear automorphisms \(\alpha,\beta\) of \(V\) and an \(R\)-submodule \(L\subseteq V\), the image of \(L\) under the composite that applies \(\beta\) first and then \(\alpha\) satisfies
+**Lemma 1 (Composition law for lattice images).** Let \(R\) be a commutative ring, \(K\) a field, and \(V\) a scalar-tower module over \(R\to K\). For \(K\)-linear automorphisms \(\alpha,\beta\) of \(V\) and an \(R\)-submodule \(L\subseteq V\), the image of \(L\) under the composite that applies \(\beta\) first and then \(\alpha\) satisfies
 \[
 (\alpha\circ\beta)\cdot L
 =
@@ -109,7 +109,7 @@ for every \(g\in\operatorname{Iso}(h)\) and every \(R\)-submodule \(M\subseteq V
 *Proof.* This is immediate from the definition of the image of a submodule: applying \(\beta\) to \(L\) and then applying \(\alpha\) is the same as applying the composite map to \(L\). The scalar-tower hypothesis ensures that both sides are \(R\)-submodules of \(V\). \(\square\)
 
 <!-- lean: Formalism.ThetaLiftIndependence.LatticeLiftIndependence.gmap_one -->
-**Lemma 2 (Identity law for lattice images).** In the same setting, for every \(R\)-submodule \(L\subseteq V\),
+**Lemma 2 (Identity law for lattice images).** For any commutative ring \(R\), field \(K\), scalar-tower module \(V\) over \(R\to K\), and every \(R\)-submodule \(L\subseteq V\),
 \[
 \operatorname{id}_V\cdot L = L.
 \]
@@ -117,7 +117,7 @@ for every \(g\in\operatorname{Iso}(h)\) and every \(R\)-submodule \(M\subseteq V
 *Proof.* The identity map fixes every element of \(L\). \(\square\)
 
 <!-- lean: Formalism.ThetaLiftIndependence.LatticeLiftIndependence.gmap_inv_gmap -->
-**Lemma 3 (Inverse law for lattice images).** In the same setting, for every \(K\)-linear automorphism \(\gamma\) of \(V\) and every \(R\)-submodule \(L\subseteq V\),
+**Lemma 3 (Inverse law for lattice images).** For any commutative ring \(R\), field \(K\), scalar-tower module \(V\) over \(R\to K\), every \(K\)-linear automorphism \(\gamma\) of \(V\), and every \(R\)-submodule \(L\subseteq V\),
 \[
 \gamma^{-1}\cdot(\gamma\cdot L)=L.
 \]

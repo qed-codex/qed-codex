@@ -65,7 +65,7 @@ For the final definition we recall the rank and host data. A rank datum $\mathca
 $$
 N_{\mathcal R}(j)=k_{\mathcal R}+j(t_{\mathcal R}+1)\qquad(j\in\mathbb N).
 $$
-A host $\mathcal H$ over $\mathcal R$ supplies, among other data, integers $Q_{\mathcal H},q_{\mathcal H},d_{\mathcal H}$, a finite set $\operatorname{small}_{\mathcal H}$ of prime factors of $Q_{\mathcal H}$, and a class map $\operatorname{cls}_{\mathcal H}$ into the six-element set of prime classes
+A host $\mathcal H$ over $\mathcal R$ supplies, among other data, integers $Q_{\mathcal H},q_{\mathcal H},d_{\mathcal H}$, the finite set $\operatorname{small}_{\mathcal H}$ of all prime factors of $Q_{\mathcal H}$, and a class map $\operatorname{cls}_{\mathcal H}$ into the six-element set of prime classes
 $$
 \operatorname{splitK},\quad \operatorname{signal},\quad \operatorname{inertClass},\quad \operatorname{ram2},\quad \operatorname{ramQ},\quad \operatorname{ramD}.
 $$

@@ -44,7 +44,7 @@ Fix a prime \(l\). This module specializes the Fontaine period-ring construction
 **Definition (\(A_{\inf}\)).** Let \(A_{\inf}=W(\mathbf F_l)\) be the ring of \(l\)-typical Witt vectors over the tilt \(\mathbf F_l\).
 
 <!-- lean: Formalism.Per.θ -->
-**Definition (Fontaine theta map).** Let \(\theta_A:A_{\inf}\to O_l\) be the Fontaine theta map: on a Teichmüller lift \([x]\) of \(x\in \mathbf F_l\) it sends \([x]\) to the corresponding lift in \(O_l\), and it is extended by the Witt-vector ring operations.
+**Definition (Fontaine theta map).** Let \(\theta_A:A_{\inf}\to O_l\) be the Fontaine theta map: on a Teichmüller lift \([x]\) of \(x\in \mathbf F_l\) it sends \([x]\) to the untilt \(x^\sharp\in O_l\), and it extends uniquely by the Witt-vector ring operations and \(l\)-adic continuity (using the \(l\)-adic completeness of \(O_l\)) to a ring homomorphism \(A_{\inf}\to O_l\).
 
 <!-- lean: Formalism.Per.φA -->
 **Definition (Frobenius on \(A_{\inf}\)).** Let \(\varphi_A:A_{\inf}\to A_{\inf}\) be the Witt-vector Frobenius endomorphism.

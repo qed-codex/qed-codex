@@ -13,7 +13,7 @@ license: "CC-BY-4.0"
 
 **Overview.** This module establishes local-global duality statements for dual lattices with respect to a Hermitian form. The main theorem states that, over a domain $R$ with fraction field $K$, for a symmetric star-semilinear form $h$ and a finitely generated $R$-submodule $L\subseteq V$, the localization of the dual of $L$ at a prime ideal agrees with the local dual of $L$, and the local dual of the localization agrees with the same local dual. It also proves that $L$ is unimodular, meaning that its dual equals $L$, if and only if it is locally unimodular at every maximal ideal. The central idea is an explicit description of local duals as intersections of preimages of localized unit submodules, together with finite generation to clear denominators simultaneously.
 
-**Setting and notation.** Let $R$ be a commutative ring, let $K$ be a field with an involution $\operatorname{star}$, and let $\phi:R\to K$ be the structure map of a $K$-algebra over $R$. Let $V$ be an additive group with compatible $K$-module and $R$-module structures, so that $r\cdot x=\phi(r)x$ for $r\in R$ and $x\in V$. Let
+**Setting and notation.** Let $R$ be a commutative ring, let $K$ be a field with an involution $\operatorname{star}$, and let $\phi:R\to K$ be the structure map making $K$ an $R$-algebra. Let $V$ be an additive group with compatible $K$-module and $R$-module structures, so that $r\cdot x=\phi(r)x$ for $r\in R$ and $x\in V$. Let
 $$h:V\times V\to K$$
 be additive in each variable, $K$-linear in the second variable, and star-semilinear in the first variable:
 $$h(a y,z)=\operatorname{star}(a)h(y,z),\qquad h(y,a z)=a h(y,z)$$

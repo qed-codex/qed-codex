@@ -141,14 +141,14 @@ u\mapsto \psi\bigl(\operatorname{ESum}_{E^{\mathrm{sym}}_{\rho,k}}(u)\bigr)
 $$
 
 <!-- lean: GlobalTheory.FinGL.gam -->
-There are two auxiliary combinatorial functions. First, for natural numbers $q$ and $l$, define
+There are two auxiliary combinatorial functions. First, for natural numbers $q$ and $l$, define (using truncated subtraction in $\mathbb{N}$, so $0^1-0^0=0$)
 
 $$
 \operatorname{gam}(q,l)
 =
 \begin{cases}
 1, & l=0,\\
-q^l-q^{l-1}, & l\neq 0.
+\max(q^l-q^{l-1},0), & l\neq 0.
 \end{cases}
 $$
 

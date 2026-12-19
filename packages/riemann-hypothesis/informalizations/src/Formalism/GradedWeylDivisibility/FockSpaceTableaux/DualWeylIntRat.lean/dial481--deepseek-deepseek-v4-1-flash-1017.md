@@ -18,7 +18,7 @@ For a commutative ring \(R\), write \(D_R(r,n,\nu)\) for the dual Weyl module at
 We first record an elementary descent fact. Let \(\phi:R\to S\) be an injective homomorphism of commutative rings, let \(w\) be a weight function on the variables, and let \(m\) be a weight. If the scalar extension \(\phi(f)\) of a polynomial \(f\) is weighted homogeneous of weight \(m\), meaning every monomial with nonzero coefficient has weight \(m\), then \(f\) itself is weighted homogeneous of weight \(m\). Indeed, if a monomial has nonzero coefficient in \(f\), then its image under the injective coefficient map \(\phi\) is nonzero in \(\phi(f)\); hence that monomial must have weight \(m\) by the homogeneity of \(\phi(f)\).
 
 <!-- lean: Formalism.GradedWeylDivisibility.dualWeylModuleIntRat -->
-**Theorem 1 (Integral–rational comparison for dual Weyl modules).** For every \(r,n\in\mathbb N\), every \(\nu:\{1,\dots,n\}\to\mathbb N\), and every integer polynomial \(f\) in the variables \(x_{i,j}\) with \(i<r\) and \(j<n\), one has
+**Theorem 1 (Integral–rational comparison for dual Weyl modules).** For every \(r,n\in\mathbb N\), every \(\nu:\{0,\dots,n-1\}\to\mathbb N\), and every integer polynomial \(f\) in the variables \(x_{i,j}\) with \(0\le i<r\) and \(0\le j<n\), one has
 \[
 f\in D_{\mathbb Z}(r,n,\nu)
 \quad\Longleftrightarrow\quad

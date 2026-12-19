@@ -13,23 +13,23 @@ license: "CC-BY-4.0"
 
 The module proves an unfolding formula for Fourier coefficients of lattice-periodic sums. The main result is that, for a finite-dimensional real inner product space \(V\), a Z-lattice \(\Lambda\subset V\), an integrable function \(f:V\to\mathbb C\), a fundamental domain \(D\) for the translation action of \(\Lambda\), and a vector \(\mu\) in the dual lattice, the integral over \(D\) of the periodic sum of \(f\) multiplied by the character \(e^{-2\pi i\langle\mu,y\rangle}\) equals the Fourier transform of \(f\) at \(\mu\). The central idea is that the dual-lattice condition makes the character invariant under translations by \(\Lambda\), so the character can be moved inside the lattice sum and then the fundamental-domain integration identities replace the sum of integrals over \(D\) by an integral over all of \(V\).
 
-Throughout, \(V\) is a finite-dimensional real inner product space with its Borel \(\sigma\)-algebra and Lebesgue volume. A Z-lattice in \(V\) is a discrete additive subgroup whose real span is \(V\). For an integer lattice \(\Lambda\subset V\), its dual lattice is
+Throughout, \(V\) is a finite-dimensional real inner product space with its Borel \(\sigma\)-algebra and Lebesgue volume. A Z-lattice in \(V\) is a discrete additive subgroup whose real span is \(V\). For a \(\mathbb Z\)-submodule (additive subgroup) \(\Lambda\subset V\), its dual submodule is
 \[
 \Lambda^\ast=\{\mu\in V:\langle\mu,l\rangle\in\mathbb Z \text{ for all } l\in\Lambda\}.
 \]
-A set \(D\subset V\) is a fundamental domain for \(\Lambda\) if the translates \(l+D\), \(l\in\Lambda\), cover \(V\) up to null sets and are pairwise disjoint up to null sets. The Fourier transform is taken with the convention
+A set \(D\subset V\) is a fundamental domain for \(\Lambda\) if \(D\) is null-measurable (with respect to Lebesgue volume), the translates \(l+D\), \(l\in\Lambda\), cover \(V\) up to null sets, and they are pairwise disjoint up to null sets. The Fourier transform is taken with the convention
 \[
 \widehat f(\mu)=\int_V f(x)e^{-2\pi i\langle x,\mu\rangle}\,dx;
 \]
 since the real inner product is symmetric, this is the same as using \(\langle\mu,x\rangle\) in the exponent.
 
 <!-- lean: Formalism.H.unfoldCoeff_char_periodic -->
-**Lemma 1 (Periodicity of the dual character).** Let \(\Lambda\subset V\) be an integer lattice and let \(\mu\in\Lambda^\ast\). For every \(l\in\Lambda\) and \(y\in V\),
+**Lemma 1 (Periodicity of the dual character).** Let \(\Lambda\subset V\) be a \(\mathbb Z\)-submodule (additive subgroup) of \(V\) and let \(\mu\in\Lambda^\ast\). For every \(l\in\Lambda\) and \(y\in V\),
 \[
 e^{-2\pi i\langle\mu,l+y\rangle}=e^{-2\pi i\langle\mu,y\rangle}.
 \]
 
-Proof. By definition of the dual lattice, there is an integer \(k\) with \(\langle\mu,l\rangle=k\). The inner product is additive in its second argument, so \(\langle\mu,l+y\rangle=k+\langle\mu,y\rangle\). Hence the left-hand exponent is \(-2\pi i(k+\langle\mu,y\rangle)\). Splitting the exponential gives \(e^{-2\pi i\langle\mu,y\rangle}e^{-2\pi i k}\), and \(e^{-2\pi i k}=1\) because \(k\in\mathbb Z\). This proves the equality.
+Proof. By definition of the dual submodule \(\Lambda^\ast\), there is an integer \(k\) with \(\langle\mu,l\rangle=k\). The inner product is additive in its second argument, so \(\langle\mu,l+y\rangle=k+\langle\mu,y\rangle\). Hence the left-hand exponent is \(-2\pi i(k+\langle\mu,y\rangle)\). Splitting the exponential gives \(e^{-2\pi i\langle\mu,y\rangle}e^{-2\pi i k}\), and \(e^{-2\pi i k}=1\) because \(k\in\mathbb Z\). This proves the equality.
 
 <!-- lean: Formalism.H.unfoldCoeff_main -->
 **Theorem 2 (Unfolding of Fourier coefficients).** Let \(V\) be a finite-dimensional real inner product space with Borel \(\sigma\)-algebra and Lebesgue volume. Let \(\Lambda\subset V\) be a Z-lattice, let \(f:V\to\mathbb C\) be integrable, let \(D\subset V\) be a fundamental domain for the translation action of \(\Lambda\), and let \(\mu\in\Lambda^\ast\). Then

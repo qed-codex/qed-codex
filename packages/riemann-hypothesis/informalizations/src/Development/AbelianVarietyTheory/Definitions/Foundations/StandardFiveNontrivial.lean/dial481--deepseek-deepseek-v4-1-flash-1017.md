@@ -236,7 +236,7 @@ The Dirac function $\delta_G$ is a projection.
 
 ## 4. Counting property and trace vanishing
 
-Let $p_1,p_2$ be primes and let $I,J$ be finite index sets. Put
+Let $p_1,p_2$ be primes, let $N\ge 0$ be an integer, and let $I,J$ be finite index sets. Put
 
 $$
 \Gamma_1=(\mathrm{GL}_N(\mathbb F_{p_1}))^I,
@@ -245,10 +245,10 @@ $$
 $$
 
 <!-- lean: GlobalTheory.BadShare.AllUnip -->
-A tuple $\gamma$ in one of these product groups is all-unipotent if each component $\gamma_i-I$ is nilpotent.
+A tuple $\gamma$ in one of these product groups is all-unipotent if each component $\gamma_v-I_N$ is nilpotent (where $I_N$ denotes the $N\times N$ identity matrix).
 
 <!-- lean: GlobalTheory.BadShare.CountAt -->
-For a representation $\rho$ of $\Gamma_1\times\Gamma_2$ on a complex vector space $V$ and a real number $\varepsilon$, the counting property $\operatorname{Ct}_\rho(\varepsilon)$ asserts the existence of $c>0$ such that for every projection $f$ on $\Gamma_1\times\Gamma_2$ whose nonzero coefficients are all-unipotent either on the first factor or on the second factor, one has
+For a representation $\rho$ of $\Gamma_1\times\Gamma_2$ on a complex vector space $V$ and a real number $\varepsilon$, the counting property $\operatorname{Ct}_\rho(\varepsilon)$ asserts the existence of $c>0$ such that for every projection $f$ on $\Gamma_1\times\Gamma_2$ such that either every $\gamma$ with $f(\gamma)\ne 0$ has its first component $\gamma_1$ all-unipotent, or every $\gamma$ with $f(\gamma)\ne 0$ has its second component $\gamma_2$ all-unipotent, one has
 
 $$
 \bigl|r_\rho(f)-c\,\Re f(1)\bigr|
@@ -489,7 +489,7 @@ $$
 Its character is $\lambda(\det g)$.
 
 <!-- lean: GlobalTheory.BadShare.Basic.exists_isSeries_one -->
-Using the fact that $\mathbb C$ has enough roots of unity, one can choose a suitable multiplicative character of $\mathbb F_p^\times$ and build a series for $N=1$ from these line representations. Thus a series exists for $N=1$.
+Using the fact that $\mathbb C$ has enough roots of unity, there is a group isomorphism $\varphi : \operatorname{Hom}(\mathbb F_p^\times, \mathbb C^\times) \xrightarrow{\sim} \mathbb F_p^\times$, which allows one to assign to each $f(X)=X+f(0)\in\mathcal S_{p,1}$ the distinct multiplicative character $\varphi^{-1}(f(0))$ and build a series for $N=1$ from the corresponding line representations. Thus a series exists for $N=1$.
 
 ## 7. Arithmetic example
 

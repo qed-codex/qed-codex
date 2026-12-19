@@ -45,9 +45,11 @@ We say that $C$ satisfies *cuspidal parametrization* if for every $d\ge1$, simpl
 <!-- lean: Formalism.IrreducibleCountingLemmas.TYPES.LabelMapEquivariant -->
 **Definition (Equivariance of a label map).** Let $N_d=\prod_{e=1}^{d}(q^e-1)$. A label map $O$ is equivariant if the following two conditions hold for every $d\ge 1$.
 1. Let $\alpha$ be an automorphism of $\mathbb C$ and let $a\ge0$ be such that $\alpha(\zeta)=\zeta^a$ for every root of unity $\zeta$ whose order divides $N_d$. If $\tau$ and $\tau'$ are simple cuspidal representations of $\operatorname{GL}_d(K)$ and $\operatorname{tr}\tau'(\gamma)=\alpha(\operatorname{tr}\tau(\gamma))$ for all $\gamma$, then
-$$\operatorname{roots}_K(\ell_O(d,\tau'))=\{\,z^a:z\in\operatorname{roots}_K(\ell_O(d,\tau))\,\}.$$
+$$\operatorname{roots}_K(\ell_O(d,\tau'))=\operatorname{map}\bigl(z\mapsto z^a,\;\operatorname{roots}_K(\ell_O(d,\tau))\bigr)$$
+as multisets (preserving multiplicities).
 2. If $\tau$ and $\tau'$ are simple cuspidal representations of $\operatorname{GL}_d(K)$ and $\operatorname{tr}\tau'(\gamma)=\operatorname{tr}\tau(\gamma^{-1})$ for all $\gamma$, then
-$$\operatorname{roots}_K(\ell_O(d,\tau'))=\{\,z^{-1}:z\in\operatorname{roots}_K(\ell_O(d,\tau))\,\}.$$
+$$\operatorname{roots}_K(\ell_O(d,\tau'))=\operatorname{map}\bigl(z\mapsto z^{-1},\;\operatorname{roots}_K(\ell_O(d,\tau))\bigr)$$
+as multisets (preserving multiplicities).
 
 <!-- lean: Formalism.IrreducibleCountingLemmas.TYPES.LabelMapExists -->
 **Definition (Existence of label maps).** The property asserts that for every label convention $C$ there exists a label map $O$ for $C$.
@@ -90,16 +92,16 @@ $$\dim\operatorname{Int}(\mathcal I(b,\tau),\mathcal I(b,\sigma))
 
 <!-- lean: Formalism.IrreducibleCountingLemmas.TYPES.GaloisLabelO -->
 **Definition (Galois equivariance of labels).** Assume $O$ is equivariant. Let $N_n=\prod_{d=1}^{n}(q^d-1)$, let $\alpha$ be an automorphism of $\mathbb C$, and let $a\ge0$ act as the $a$-th power on all roots of unity whose order divides $N_n$. If $\tau$ is simple with label $f$ with respect to $O$, and if $f'$ is monic with
-$$\operatorname{roots}_K(f')=\{\,z^a:z\in\operatorname{roots}_K(f)\,\},$$
-then there exists a simple representation $\tau'$ of $\operatorname{GL}_n(K)$ such that:
+$$\operatorname{roots}_K(f')=\operatorname{map}\bigl(z\mapsto z^a,\;\operatorname{roots}_K(f)\bigr)$$
+as multisets (preserving multiplicities), then there exists a simple representation $\tau'$ of $\operatorname{GL}_n(K)$ such that:
 1. $\tau'$ has label $f'$ with respect to $O$;
 2. $\operatorname{tr}\tau'(\gamma)=\alpha(\operatorname{tr}\tau(\gamma))$ for every $\gamma$;
 3. $\alpha([Z(\tau)]_\gamma)=[Z(\tau')]_\gamma$ for every $\gamma$.
 
 <!-- lean: Formalism.IrreducibleCountingLemmas.TYPES.DualLabelO -->
 **Definition (Dual label property).** Assume $O$ is equivariant. If $\tau$ is simple with label $f$ with respect to $O$, and $f'$ is monic with
-$$\operatorname{roots}_K(f')=\{\,z^{-1}:z\in\operatorname{roots}_K(f)\,\},$$
-then there exists a simple representation $\tau'$ of $\operatorname{GL}_n(K)$ such that $\tau'$ has label $f'$ with respect to $O$ and $\operatorname{tr}\tau'(\gamma)=\operatorname{tr}\tau(\gamma^{-1})$ for every $\gamma$.
+$$\operatorname{roots}_K(f')=\operatorname{map}\bigl(z\mapsto z^{-1},\;\operatorname{roots}_K(f)\bigr)$$
+as multisets (preserving multiplicities), then there exists a simple representation $\tau'$ of $\operatorname{GL}_n(K)$ such that $\tau'$ has label $f'$ with respect to $O$ and $\operatorname{tr}\tau'(\gamma)=\operatorname{tr}\tau(\gamma^{-1})$ for every $\gamma$.
 
 <!-- lean: Formalism.IrreducibleCountingLemmas.TYPES.blockDiagHom -->
 **Definition (Block-diagonal matrix homomorphism).** For finite index sets $\mathcal X$ and $\mathcal Y$, the map
@@ -120,7 +122,7 @@ is a monoid homomorphism.
 $$\mathcal I_A(\lambda)=\mathcal I\bigl(\tilde b,\; c\mapsto \operatorname{transp}_{e_c^{-1}}(\lambda_{\sigma(c)})\bigr).$$
 
 <!-- lean: Formalism.IrreducibleCountingLemmas.TYPES.jacHom -->
-**Definition (Jacquet Hom space).** Let $b:\{0,\dots,n-1\}\to\{1,\dots,s\}$ be surjective, let $\lambda_c$ be representations of the Levi blocks, let $a$ satisfy $0<a<n$, and set $I_1=\{i\in\{0,\dots,n-1\}:i<a\}$ and $I_2=\{i\in\{0,\dots,n-1\}:i\ge a\}$. Let $\pi_1$ and $\pi_2$ be representations of $\operatorname{GL}_{I_1}(K)$ and $\operatorname{GL}_{I_2}(K)$, respectively. The Jacquet Hom space $\operatorname{Jac}(b,\lambda,a,\pi_1,\pi_2)$ is the complex subspace of
+**Definition (Jacquet Hom space).** Let $b:\{0,\dots,n-1\}\to\{1,\dots,s\}$, let $\lambda_c$ be representations of the Levi blocks, let $a\ge 0$, and set $I_1=\{i\in\{0,\dots,n-1\}:i<a\}$ and $I_2=\{i\in\{0,\dots,n-1\}:i\ge a\}$. Let $\pi_1$ and $\pi_2$ be representations of $\operatorname{GL}_{I_1}(K)$ and $\operatorname{GL}_{I_2}(K)$, respectively. The Jacquet Hom space $\operatorname{Jac}(b,\lambda,a,\pi_1,\pi_2)$ is the complex subspace of
 $$\operatorname{Hom}_{\mathbb C}\bigl(V_{\pi_1}\otimes V_{\pi_2},\,H(b,\lambda)\bigr)$$
 consisting of linear maps $\varphi$ such that:
 1. for all $m_1\in\operatorname{GL}_{I_1}(K)$ and $m_2\in\operatorname{GL}_{I_2}(K)$,

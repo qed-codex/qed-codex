@@ -25,7 +25,7 @@ The main result is an induction principle for $K$-characters: to prove that a pr
 
 *Proof.* As above, $\phi(e)$ is the dimension of a representing irreducible representation. In the formal definition used here, an irreducible representation has a simple order of subrepresentations, and a simple order is nontrivial. If the dimension were $0$, the representing space would be zero and its lattice of subrepresentations would be a singleton, contradicting this nontriviality. Hence the dimension is positive. ∎
 
-*Lemma 3.* If $a:G\to L$ is a nonzero $K$-character, then there exist an irreducible $K$-character $\phi:G\to L$ and a $K$-character $c:G\to L$ such that $a=\phi+c$. This is the decomposition step used below; it uses the finiteness of $G$ and the characteristic-zero assumption on $K$.
+*Lemma 3.* If $a:G\to L$ is a nonzero $K$-character, then there exist an irreducible $K$-character $\phi:G\to L$ and a $K$-character $c:G\to L$ such that $a=\phi+c$. This is the decomposition step used below; it holds for any group $G$ and any field $K$ (by taking a nonzero subrepresentation of minimal dimension and passing to the quotient representation, using additivity of trace in a short exact sequence).
 
 <!-- lean: GlobalTheory.BI.isChar_induction -->
 **Theorem.** Let $Q$ be a property of functions $G\to L$. Suppose that:

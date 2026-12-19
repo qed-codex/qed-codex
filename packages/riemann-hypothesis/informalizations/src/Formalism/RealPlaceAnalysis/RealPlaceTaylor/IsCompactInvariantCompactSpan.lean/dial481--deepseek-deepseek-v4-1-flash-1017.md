@@ -34,14 +34,9 @@ T_{ii}v=\mu_i v
 \]
 for every index \(i\), where the real number \(\mu_i\) is regarded as a complex scalar. For indices \(a,b\), define the root
 \[
-\alpha_{ab}(i)=
-\begin{cases}
-1,& i=a,\\
--1,& i=b,\\
-0,& \text{otherwise}.
-\end{cases}
+\alpha_{ab}(i)=\delta_{i,a}-\delta_{i,b}.
 \]
-Thus \(\alpha_{ab}\) is the difference of the coordinate functionals at \(a\) and \(b\).
+Thus \(\alpha_{ab}\) is the difference of the coordinate functionals at \(a\) and \(b\) (taking the value \(1\) at \(a\), \(-1\) at \(b\), and \(0\) elsewhere when \(a\neq b\), and identically \(0\) when \(a=b\)).
 
 When \(V\) is a complex inner product space, the adjointness condition says that whenever \(\varepsilon(i)=\varepsilon(j)\),
 \[
@@ -114,7 +109,7 @@ where \(i\) is regarded as a real number.
 \[
 \Phi(\nu+\alpha_{ab})=\Phi(\nu)+b-a.
 \]
-Indeed, \(\alpha_{ab}\) is \(1\) at \(a\), \(-1\) at \(b\), and \(0\) elsewhere, so the sum changes by
+Indeed, since \(\alpha_{ab}(i)=\delta_{i,a}-\delta_{i,b}\), the sum changes by
 \[
 -a\cdot 1 + (-b)\cdot(-1)=b-a.
 \]

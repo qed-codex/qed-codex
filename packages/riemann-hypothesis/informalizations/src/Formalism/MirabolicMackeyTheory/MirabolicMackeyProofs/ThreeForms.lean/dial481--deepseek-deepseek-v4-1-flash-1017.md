@@ -220,7 +220,7 @@ For a $K$-subspace $W\subseteq Z$ and an $\mathcal O_K$-submodule $B\subseteq Z$
 $$ \operatorname{qlen}_{\mathcal O_K}
 \bigl(\operatorname{loc}_{\mathfrak p}(X),\operatorname{loc}_{\mathfrak p}(Y)\bigr)
 \neq \infty. $$
-The finite generation of $X$ and the spanning hypothesis on $Y$ give a nonzero divisor $d\in\mathcal O_K$ with $d X\subseteq Y$; after localization the quotient is a quotient of a finite-length lattice over the Dedekind domain.
+The finite generation of $X$ and the spanning hypothesis on $Y$ give a nonzero divisor $d\in\mathcal O_K$ with $d X\subseteq Y$; after localization the quotient is a quotient of a finite-length module $(\mathcal O_K/(d))^n$ over the Dedekind domain.
 
 For a height-one place $w$, write
 $$ \operatorname{lix}_w(A,B)=\operatorname{lidx}_{\mathfrak p_w}(A,B). $$
@@ -239,7 +239,7 @@ $$ \operatorname{qlen}_{\mathcal O_K}
 =
 E\dim_K(W)
 $$
-in $\mathbb N_\infty$. Since $v_w(a)=E\ge 0$, Lemma 27 gives $a\in\mathcal O_w$, and Lemma 29 gives $\operatorname{loc}_{\mathfrak p_w}(L)\subseteq \operatorname{sc}(a^{-1},\operatorname{loc}_{\mathfrak p_w}(L))$. The relative length is the negative of the $\operatorname{lix}$ difference. Applying the index-scale inclusion property to $L,L$ and $a^{-1}$ and using $v_w(a^{-1})=-E$ gives the stated value.
+in $\mathbb N_\infty$. Since $v_w(a)=E\ge 0$, Lemma 27 gives $a\in\mathcal O_w$, and Lemma 29 gives $\operatorname{loc}_{\mathfrak p_w}(L)\subseteq \operatorname{sc}(a^{-1},\operatorname{loc}_{\mathfrak p_w}(L))$. Writing $a=r/s$ with nonzero $r,s\in\mathcal O_K$ gives $r\cdot\operatorname{sc}(a^{-1},L)\subseteq L$; since $\operatorname{sc}(a^{-1},L)$ is finitely generated, the relative length $\operatorname{qlen}_{\mathcal O_K}(\operatorname{sc}(a^{-1},\operatorname{loc}_{\mathfrak p_w}(L)),\operatorname{loc}_{\mathfrak p_w}(L))$ is finite. Its finite part equals $-\operatorname{lix}_w(L,\operatorname{sc}(a^{-1},L)) = -(\operatorname{lix}_w(L,\operatorname{sc}(a^{-1},L)) - \operatorname{lix}_w(L,L))$ (since $\operatorname{lix}_w(L,L)=0$). Applying the index-scale inclusion property to $L,L$ and $a^{-1}$ and using $v_w(a^{-1})=-E$ gives the finite part $E\dim_K(W)$, and finiteness lifts this equality to $\mathbb N_\infty$.
 
 ## Local ramification lemmas
 

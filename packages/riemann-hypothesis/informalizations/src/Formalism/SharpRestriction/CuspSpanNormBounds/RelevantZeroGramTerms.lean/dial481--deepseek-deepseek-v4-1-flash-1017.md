@@ -185,7 +185,7 @@ Indeed, $R_{r_S}=R_m/2-1$ and $R_r=R_k+R_m-1$; since $R_m$ is even and at least 
 **Definition (Row spectral parameter).** For a rank datum $R$ and an admissible parameter $P$, the row parameter $\operatorname{lamS}(R,P)$ is the real vector of length $R_r$ whose first $R_k-1$ entries are the real numbers obtained by casting the rational $v$-components $v_i(P)$ to $\mathbb R$, whose next $R_m$ entries are the negatives of the casts of the rational $b$-components $b_j(P)$ to $\mathbb R$, and whose remaining entries are zero.
 
 <!-- lean: Formalism.MainNotions.S.epsS -->
-**Definition (Row sign vector).** The row sign vector $\operatorname{epsS}(R)$ is true on the first $R_k-1$ indices and, after that, alternates according to the parity of the offset from $R_k-1$.
+**Definition (Row sign vector).** The row sign vector $\operatorname{epsS}(R)$ is true on the first $R_k-1$ indices and, for $i\ge R_k-1$, is true if the offset $i-(R_k-1)$ is even and false if it is odd.
 
 <!-- lean: Formalism.MainNotions.S.lamSH -->
 **Definition (Reindexed row spectral parameter).** The parameter $\operatorname{lamSH}(R,P)$ is $\operatorname{lamS}(R,P)$ transported along the rank identity to a vector indexed by $\{0,\ldots,2R_{r_S}+R_k\}$.
@@ -612,7 +612,7 @@ $$
 $$
 
 <!-- lean: Formalism.MainNotions.S.capW -->
-**Definition (Iterated Capelli operator).** Let $V$ be a complex normed vector space. For a real sign $\operatorname{sgn}$ and a finite list of complex numbers, define recursively: the empty list gives $F$, and for $Y::w$,
+**Definition (Iterated Capelli operator).** Let $V$ be a complex normed vector space. For a real number $\operatorname{sgn}\in\mathbb R$ (used as a sign in applications) and a finite list of complex numbers, define recursively: the empty list gives $F$, and for $Y::w$,
 $$
 \operatorname{capW}(\operatorname{sgn};Y::w)F
 =\operatorname{sgn}\cdot \operatorname{capC}(Y)\bigl(\operatorname{capW}(\operatorname{sgn};w)F\bigr).

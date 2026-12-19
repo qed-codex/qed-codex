@@ -27,9 +27,9 @@ Let \(K\) be a CM number field, let \(K^+\) be its maximal real subfield, and le
 *Proof.* By the Galois correspondence for the quadratic extension \(K/K^+\), the number of \(K^+\)-automorphisms of \(K\) equals the degree \([K:K^+]=2\). \(\square\)
 
 <!-- lean: Formalism.FrobeniusOrbits.Eta.isGaloisGroup -->
-**Instance 3.** Let \(K\) be a CM number field and let \(K^+\) be its maximal real subfield. The ring of integers \(\mathcal O_K\) is a Galois extension of \(\mathcal O_{K^+}\) with Galois group \(\operatorname{Aut}_{K^+}(K)\).
+**Instance 3.** Let \(K\) be a CM number field and let \(K^+\) be its maximal real subfield. The group \(\operatorname{Aut}_{K^+}(K)\) is a Galois group for the ring extension \(\mathcal O_K/\mathcal O_{K^+}\), meaning it acts faithfully on \(\mathcal O_K\) by \(\mathcal O_{K^+}\)-algebra automorphisms with fixed ring \(\mathcal O_{K^+}\).
 
-*Proof.* The fields \(K\) and \(K^+\) are the fraction fields of \(\mathcal O_K\) and \(\mathcal O_{K^+}\), respectively, and \(K/K^+\) is finite Galois. Hence the integral closure \(\mathcal O_K\) is Galois over \(\mathcal O_{K^+}\) with the same relative automorphism group. \(\square\)
+*Proof.* The fields \(K\) and \(K^+\) are the fraction fields of \(\mathcal O_K\) and \(\mathcal O_{K^+}\), respectively, and \(K/K^+\) is finite Galois. Hence the action of \(\operatorname{Aut}_{K^+}(K)\) restricts to a faithful action on the integral closure \(\mathcal O_K\) by \(\mathcal O_{K^+}\)-algebra automorphisms with fixed ring \(\mathcal O_{K^+}\). \(\square\)
 
 For a nonzero prime ideal \(\mathfrak p\) of \(\mathcal O_{K^+}\), let \(\mathcal P(\mathfrak p)\) be the set of prime ideals of \(\mathcal O_K\) lying over \(\mathfrak p\), and put
 \[
@@ -101,7 +101,7 @@ where \(c_0=(-1,-1)\in G_0\) and \(1\) is the identity of \(H(e)\).
 \operatorname{gal}_E(c_Q)=cc(e).
 \]
 
-*Proof.* By the host Galois theorem, \(\operatorname{gal}_E\) is a bijective multiplicative parametrization. Let \(\sigma_0\) be the unique automorphism of \(E(\zeta,a,b)\) over \(\mathbb Q\) such that \(\operatorname{gal}_E(\sigma_0)=cc(e)\). The host real-subfield property shows that \(\sigma_0\) fixes the auxiliary real field \(F(\zeta,a,b)\). Hence \(\sigma_0\) is an automorphism of the CM field \(E(\zeta,a,b)\) over its maximal real subfield. By Theorem 1, \(\sigma_0\) is either the identity or the complex conjugation \(c_Q\). It cannot be the identity, because then \(\operatorname{gal}_E(\sigma_0)=1\), while \(\operatorname{gal}_E(\sigma_0)=cc(e)\) and \(cc(e)\neq1\) since its first sign coordinate is \(-1\). Therefore \(\sigma_0=c_Q\), and \(\operatorname{gal}_E(c_Q)=cc(e)\). \(\square\)
+*Proof.* By the host Galois theorem, \(\operatorname{gal}_E\) is a bijective multiplicative parametrization. Let \(\sigma_0\) be the unique automorphism of \(E(\zeta,a,b)\) over \(\mathbb Q\) such that \(\operatorname{gal}_E(\sigma_0)=cc(e)\). The host real-subfield property shows that \(\sigma_0\) fixes the maximal real subfield \(E(\zeta,a,b)^+\). Hence \(\sigma_0\) is an automorphism of the CM field \(E(\zeta,a,b)\) over its maximal real subfield. By Theorem 1, \(\sigma_0\) is either the identity or the complex conjugation \(c_Q\). It cannot be the identity, because then \(\operatorname{gal}_E(\sigma_0)=1\), while \(\operatorname{gal}_E(\sigma_0)=cc(e)\) and \(cc(e)\neq1\) since its first sign coordinate is \(-1\). Therefore \(\sigma_0=c_Q\), and \(\operatorname{gal}_E(c_Q)=cc(e)\). \(\square\)
 
 Let \(F(\zeta,a,b)=E(\zeta,a,b)^+\) denote the maximal real subfield of \(E(\zeta,a,b)\), and define the eta invariant \(\eta_{\zeta,a,b}\) on ideals \(\mathfrak p\) of \(\mathcal O_{F(\zeta,a,b)}\) by
 \[

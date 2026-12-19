@@ -333,7 +333,7 @@ because \(\operatorname{lix}_w(E\cap B,E\cap B)=0\). Using \(B'\subseteq B\) (an
 \le
 \dim_K Z,
 \]
-by using the orthogonality furnished by the Mackey property to show that the sum map from the product of \([P:U]\) copies of \(E\) to \(Z\) is injective. Since \(v_w(|U|)\ge0\), this bound converts the term \([P:U]\dim_K E\cdot v_w(|U|)\) into \(\dim_K Z\cdot v_w(|U|)\). Combining these estimates yields the Mackey lattice inequality.
+by using the orthogonality furnished by the Mackey property to show that the map \((a_i)_{i\in I}\mapsto \sum_{i\in I}\rho(\dot i)a_i\) from the product of \([P:U]\) copies of \(E\) to \(Z\) is injective. Since \(v_w(|U|)\ge0\), this bound converts the term \([P:U]\dim_K E\cdot v_w(|U|)\) into \(\dim_K Z\cdot v_w(|U|)\). Combining these estimates yields the Mackey lattice inequality.
 
 <!-- lean: Formalism.EigenvalueLevelCeiling.good_index_GG -->
 **Theorem 11 (Mackey lattice inequality).** The Mackey lattice inequality holds.

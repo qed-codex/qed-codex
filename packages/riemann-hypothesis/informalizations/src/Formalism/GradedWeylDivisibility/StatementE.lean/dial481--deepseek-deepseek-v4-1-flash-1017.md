@@ -17,7 +17,7 @@ The central idea is a Fock-pairing duality between the Weyl and dual Weyl polyno
 
 The column weight of the variable \(X_{a,s}\) is the standard basis vector \(\epsilon_s\in\mathbb N^n\). Thus \(F\) is weighted homogeneous of column weight \(\nu:[n]\to\mathbb N\) if every monomial \(X^e\) occurring in \(F\) satisfies \(\sum_{a\in[r]}e(a,s)=\nu_s\) for all \(s\). A weight \(\nu\) is nonincreasing when \(s\le t\) implies \(\nu_s\ge\nu_t\).
 
-For \(l<j\) in \([n]\), let \(C_{l,j}:\mathcal P_R\to R[T,X_{a,s}]\) be the \(R\)-algebra homomorphism into the polynomial ring with one extra indeterminate \(T\) sending \(X_{a,j}\mapsto X_{a,j}+T X_{a,l}\) and \(X_{a,s}\mapsto X_{a,s}\) for \(s\ne j\), and let \(\rho:\mathcal P_R\to R[T,X_{a,s}]\) be the natural inclusion \(X_{a,s}\mapsto X_{a,s}\). The dual Weyl submodule \(D_{\nu,R}\subseteq\mathcal P_R\) is the intersection of the weighted-homogeneous component of column weight \(\nu\) with \(\bigcap_{l<j}\ker(C_{l,j}-\rho)\). For \(s\le\min(r,n)\), let \(\Delta_s=\det(X_{p,q})_{0\le p,q<s}\in\mathcal P_R\) be the leading principal \(s\times s\) minor. For \(n\le r\), put \(\nu_{\mathrm{next}}(s)=\nu_{s+1}\) when \(s+1<n\) and \(0\) when \(s=n-1\), and define the highest-weight polynomial \(H_{\nu,R}=\prod_{s\in[n]}\Delta_{s+1}^{\nu_s-\nu_{\mathrm{next}}(s)}\in\mathcal P_R\).
+For \(l<j\) in \([n]\), let \(C_{l,j}:\mathcal P_R\to R[T,X_{a,s}]\) be the \(R\)-algebra homomorphism into the polynomial ring with one extra indeterminate \(T\) sending \(X_{a,j}\mapsto X_{a,j}+T X_{a,l}\) and \(X_{a,s}\mapsto X_{a,s}\) for \(s\ne j\), and let \(\rho:\mathcal P_R\to R[T,X_{a,s}]\) be the natural inclusion \(X_{a,s}\mapsto X_{a,s}\). The dual Weyl submodule \(D_{\nu,R}\subseteq\mathcal P_R\) is the intersection of the weighted-homogeneous component of column weight \(\nu\) with \(\bigcap_{l<j}\ker(C_{l,j}-\rho)\). For \(s\le\min(r,n)\), let \(\Delta_s=\det(X_{p,q})_{0\le p,q<s}\in\mathcal P_R\) be the leading principal \(s\times s\) minor. For \(n\le r\), put \(\nu_{\mathrm{next}}(s)=\nu_{s+1}\) when \(s+1<n\) and \(0\) when \(s=n-1\), and define the highest-weight polynomial \(H_{\nu,R}=\prod_{s\in[n]}\Delta_{s+1}^{\max(0,\,\nu_s-\nu_{\mathrm{next}}(s))}\in\mathcal P_R\) (using truncated natural-number subtraction, which agrees with ordinary subtraction whenever \(\nu\) is nonincreasing).
 
 A word is a finite list \(w=((i_1,j_1,m_1),\ldots,(i_k,j_k,m_k))\) with \(i_\ell,j_\ell\in[r]\) and \(m_\ell\in\mathbb N\). For \(i,j\in[r]\), let \(G_{i,j}:\mathcal P_R\to\mathcal P_R[t]\) be the \(R\)-algebra homomorphism sending \(X_{a,s}\mapsto X_{a,s}+t X_{i,s}\) if \(a=j\) and \(X_{a,s}\mapsto X_{a,s}\) if \(a\ne j\); for each \(m\in\mathbb N\), the row-division operator \(T_{i,j,m}:\mathcal P_R\to\mathcal P_R\) sends \(F\) to the coefficient of \(t^m\) in \(G_{i,j}(F)\). The word action is the right fold
 \[
@@ -40,9 +40,9 @@ The Fock pairing on \(\mathbb Q[X_{a,s}]\) is
 \]
 a finite sum and a \(\mathbb Q\)-bilinear form. For a matrix \(g=(g_{a,b})\in M_r(\mathbb Q)\), the row action \(\operatorname{rowAct}_{\mathbb Q}(g)\) is the \(\mathbb Q\)-algebra endomorphism sending \(X_{a,s}\) to \(\sum_{b\in[r]}g_{a,b}X_{b,s}\). For an \(R\)-algebra \(K\), let \(\operatorname{ext}_{R,K}\) denote coefficient extension from \(\mathcal P_R\) to \(\mathcal P_K\). For a field \(K\) with \(R\)-algebra structure, the nabla space is
 \[
-\operatorname{Nabla}_{R,K,k,n}(\nu,g)
+\operatorname{Nabla}_{R,K,r,n}(\nu,g)
 =
-\{Q\in K[X_{i,s}]: \operatorname{rowAct}_K(g)(Q)\in \operatorname{ext}_{R,K}(D_{\nu,R})\}.
+\{Q\in K[X_{a,s}]: \operatorname{rowAct}_K(g)(Q)\in \operatorname{ext}_{R,K}(D_{\nu,R})\}.
 \]
 
 <!-- lean: Formalism.GradedWeylDivisibility.idFrame -->

@@ -35,7 +35,7 @@ For finite \(I\), define the torus volume of a set \(E\subseteq \mathbb R^I\) by
 \]
 where \(\operatorname{vol}_I\) is product Lebesgue measure and the value is allowed to be infinite.
 
-The set \(\Lambda_I\) is an additive subgroup of \(\mathbb R^I\): if \(a,b\in\Lambda_I\), then \(a+b\in\Lambda_I\), and if \(a\in\Lambda_I\), then \(-a\in\Lambda_I\). Indeed, this is checked coordinatewise using addition and negation in \(\mathbb Z\). Equivalently, \(\Lambda_I\) is exactly the integer span of the standard coordinate basis of \(\mathbb R^I\): a vector belongs to that integer span precisely when all of its coordinates are integers.
+The set \(\Lambda_I\) is an additive subgroup of \(\mathbb R^I\): if \(a,b\in\Lambda_I\), then \(a+b\in\Lambda_I\), and if \(a\in\Lambda_I\), then \(-a\in\Lambda_I\). Indeed, this is checked coordinatewise using addition and negation in \(\mathbb Z\). For finite \(I\), \(\Lambda_I\) is equivalently the integer span of the standard coordinate basis of \(\mathbb R^I\): a vector belongs to that integer span precisely when all of its coordinates are integers.
 
 For finite \(I\), the half-open cube \(U_I\) is the standard fundamental domain for the lattice \(\Lambda_I\). Thus the translates of \(U_I\) by elements of \(\Lambda_I\) tile \(\mathbb R^I\), and the torus volume \(\tau_I(E)\) measures the projection of \(E\) to \(\mathbb R^I/\Lambda_I\).
 

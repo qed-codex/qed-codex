@@ -259,7 +259,7 @@ $$
 \operatorname{SplitsC}(K,p)
 $$
 
-mean that the number of finite primes $v$ of $K$ with $p\in v$ equals the degree $[K:\mathbb Q]$. In other words, $p$ splits completely in $K$.
+mean that the number of finite primes $v$ of $K$ with $p\in v$ equals the degree $[K:\mathbb Q]$. (When $p$ is prime, this says that $p$ splits completely in $K$.)
 
 ## 7. CM data
 
@@ -435,13 +435,13 @@ $$
 \operatorname{relDet}_H(N;M,M')\in \mathcal D_H/\mathcal U_{OT}(H)
 $$
 
-as the class of the idele
+as the class of the finite-support product idele
 
 $$
-\prod_{w}\iota_w(\operatorname{unif}_w)^{m_w},
+\prod^{\mathrm{fin}}_{w}\iota_w\bigl(\operatorname{atFin}_w(\operatorname{unif}_w)\bigr)^{m_w},
 $$
 
-where the product is over the finite primes $w$ of $E$ and
+where the product is over the finite primes $w$ of $E$ (taking the value $1$ if infinitely many factors are nontrivial) and
 
 $$
 m_w=\max\bigl(0,\operatorname{ord}_w(\det(M'))-\operatorname{ord}_w(\det(M))\bigr).
@@ -519,14 +519,14 @@ $$
 \left(W_k\bigl([a]_{g_k}\bigr)^{2(j_{\mathbb N}+1)}\right)^{-1},
 $$
 
-where $j_{\mathbb N}$ is the natural-number value of $j$, $[a]_{g_k}$ is the unit class of $a$ in $(\mathbb Z/g_k\mathbb Z)^\times$, and $W_k$ is the $k$-th character of $W$. Tameness separately makes the local character trivial on principal units; the displayed congruence records its values on the images of rational integers, equivalently on the residue-field units.
+where $j_{\mathbb N}$ is the natural-number value of $j$, $[a]_{g_k}$ is the unit class of $a$ in $(\mathbb Z/g_k\mathbb Z)^\times$, and $W_k$ is the $k$-th character of $W$. Tameness separately makes the local character trivial on principal units; the displayed congruence records its values on the images of rational integers coprime to $g_k$ (which exhaust the residue-field units when $w$ has inertia degree $1$ over $g_k$).
 
 The eta condition says that $\eta$ is unitary, unramified everywhere, has archimedean weight $1$ on $\Psi$, and satisfies the quadratic restriction law on $F$: for every finite prime $v$ of $F$ and $k\in F^\times$, $\operatorname{resFin}_v(\eta)(k)=(-1)^{\operatorname{ord}_v(k)}$ if $v$ has a unique prime of $E$ above it and $1$ otherwise (where $\operatorname{ord}_v(k)\in\mathbb Z$ is the additive $v$-adic valuation of $k$, characterized by $\operatorname{val}_v(\operatorname{atFin}_v(k))=\exp(-\operatorname{ord}_v(k))$), and for every infinite place $w$ of $F$ and $k\in F^\times$, $\operatorname{resInf}_w(\eta)(k)=-1$ if $\Re(\operatorname{emb}_w(k))<0$ and $1$ otherwise (where $\operatorname{emb}_w:F\hookrightarrow\mathbb C$ is the complex embedding representing $w$). The chi-psi condition says that $\chi_\Psi$ is unitary, unramified everywhere, trivial on $F$, and has archimedean weight $2$ on $\Psi$.
 
-The delta condition for a modulus $d$ says that $\delta$ has finite order, is trivial on $F$, is tame at every finite prime, and is unramified at every finite prime not lying over $d$. At every finite prime $v$ over $d$, the full group of local units $x$ with $\operatorname{val}_v(x)=1$ has the following exact-order property: for every natural number $n$,
+The delta condition for a modulus $d$ says that $\delta$ has finite order, is trivial on $F$, is tame at every finite prime, and is unramified at every finite prime not lying over $d$. At every finite prime $v$ over $d$, the full group of local units $x\in E_v^\times$ with $\operatorname{val}_v(x)=1$ has the following exact-order property: for every natural number $n$,
 
 $$
-\delta_{\mathrm{loc},v}(x)^n=1\ \text{for all such }x
+\delta_v(x)^n=1\ \text{for all such }x
 \quad\Longleftrightarrow\quad
 15\mid n.
 $$

@@ -64,7 +64,7 @@ cancel, leaving the unshifted commutator
 $$
 M_{ab}M_{cd}-M_{cd}M_{ab}.
 $$
-By the global relation this equals \(\delta_{bc}M_{ad}-\delta_{da}M_{cb}\). On the other hand, expanding the right-hand side gives
+By the global relation this equals \(\delta_{bc}M_{ad}-\delta_{da}M_{cb}\), so the left-hand side equals \((x-y)\bigl(\delta_{bc}M_{ad}-\delta_{da}M_{cb}\bigr)\). On the other hand, expanding the right-hand side gives
 $$
 (x-y)\bigl(\delta_{cb}M_{ad}-\delta_{ad}M_{cb}\bigr)
 =

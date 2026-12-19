@@ -15,34 +15,34 @@ Fix a prime $p$, and work over the finite field $\mathbb F_p$ and its algebraic 
 
 ## 1. Prime-to-$\ell$ parts and same-part relations
 
-Let $\ell$ be a prime. For a finite-order element $x$ of a multiplicative monoid, let $o$ be its order. Write
+For any $\ell\in\mathbb N$ and any element $x$ of a multiplicative monoid, let $o=\operatorname{orderOf}(x)\in\mathbb N$ be its multiplicative order (with $o=0$ if $x$ does not have finite order). Let $s$ be the exponent of $\ell$ in the prime factorization of $o$ (so $s=v_\ell(o)$ when $\ell$ is prime and $o>0$, and $s=0$ otherwise), and set $w=o/\ell^s$, so that
 
 $$
-o=\ell^s w,\qquad \ell\nmid w,
+o=\ell^s w
 $$
 
-and choose an integer $\rho$ with $\ell^s\rho\equiv 1\pmod w$. Define the prime-to-$\ell$ part of $x$ by
+(with $s=0$ and $w=0$ when $o=0$, and $\gcd(\ell^s,w)=1$ whenever $o>0$). Let $\rho\in\mathbb N$ be the canonical nonnegative integer representative of $(\ell^s)^{-1}$ in $\mathbb Z/w\mathbb Z$: when $o>0$ (so $w\ge 1$), $\rho$ is the unique integer with $0\le\rho<w$ and $\ell^s\rho\equiv 1\pmod w$; when $o=0$, we have $\ell^s=1$ and $\rho=1$. Define the prime-to-$\ell$ part of $x$ by
 
 $$
 \pi_\ell(x)=x^{\ell^s\rho}.
 $$
 
-This is independent of the choice of $\rho$.
+When $\ell$ is prime and $x$ has finite order, $\pi_\ell(x)$ is independent of the choice of nonnegative integer $\rho$ with $\ell^s\rho\equiv 1\pmod w$; when $o=0$ (for instance $x=0$ in a field), $\pi_\ell(x)=x$, and in particular $\pi_\ell(0)=0$.
 
 <!-- lean: GlobalTheory.BadShare.SamePart -->
-We write $x\sim_\ell y$ when $\pi_\ell(x)=\pi_\ell(y)$.
+For any $\ell\in\mathbb N$ and elements $x,y$ of a field, we write $x\sim_\ell y$ when $\pi_\ell(x)=\pi_\ell(y)$.
 
-*Lemma 1.1* (power properties of the prime-to-$\ell$ part). Let $z$ have finite order $o$, and write $o=\ell^s w$ with $\ell\nmid w$. Then:
+*Lemma 1.1* (power properties of the prime-to-$\ell$ part). Let $\ell$ be a prime, let $z$ have finite order $o$, and write $o=\ell^s w$ with $\ell\nmid w$. Then:
 
 1. If $k\ge s$, then $\pi_\ell(z)^{\ell^k}=z^{\ell^k}$.
 2. $\pi_\ell(z)^w=1$.
 
-Indeed, if $\pi_\ell(z)=z^{\ell^s\rho}$ with $\ell^s\rho\equiv1\pmod w$, then for $k\ge s$ the exponent difference $\ell^k(\ell^s\rho-1)$ is divisible both by $\ell^s$ and by $w$, hence by $o$; this proves the first assertion. The second follows because $w\ell^s\rho$ is a multiple of $o=\ell^s w$.
+Indeed, if $\pi_\ell(z)=z^{\ell^s\rho}$ with $\rho\ge 0$ and $\ell^s\rho\equiv1\pmod w$, then for $k\ge s$ the exponent difference $\ell^k(\ell^s\rho-1)$ is divisible both by $\ell^s$ and by $w$, hence by $o$; this proves the first assertion. The second follows because $w\ell^s\rho$ is a multiple of $o=\ell^s w$.
 
 <!-- lean: GlobalTheory.BadShare.eq_of_pow_eq -->
-*Lemma 1.2* (cancellation). Let $L$ be nonzero and coprime to $\ell$. If $z^L=w^L=1$ and $z^{\ell^k}=w^{\ell^k}$, then $z=w$.
+*Lemma 1.2* (cancellation). Let $\ell\in\mathbb N$ (not necessarily prime), and let $L$ be a nonzero natural number coprime to $\ell$. If $z^L=w^L=1$ and $z^{\ell^k}=w^{\ell^k}$, then $z=w$.
 
-Since $\ell^k$ is invertible modulo $L$, choose $\rho$ with $\ell^k\rho\equiv1\pmod L$. Using $z^L=w^L=1$ to reduce exponents modulo $L$, we get
+Since $\ell^k$ is invertible modulo $L$, choose a nonnegative integer $\rho$ with $\ell^k\rho\equiv1\pmod L$. Using $z^L=w^L=1$ to reduce exponents modulo $L$, we get
 
 $$
 z=z^{\ell^k\rho}=(z^{\ell^k})^\rho=(w^{\ell^k})^\rho=w^{\ell^k\rho}=w.
@@ -85,29 +85,33 @@ This follows from Lemma 1.4 and Theorem 1.3. The nonzero hypotheses are used pre
 ## 2. Bad primes
 
 <!-- lean: GlobalTheory.BadShare.BB -->
-A prime $\ell$ is called bad for $N$ when either $\ell=p$, or $\ell$ is prime and there exists an integer $e$ with
+For arbitrary natural numbers $g,N,\ell\in\mathbb N$, define the bad-prime predicate $\operatorname{BB}(g,N,\ell)$ to hold when $\ell$ belongs to the set
+
+$$
+\{g\}\cup\left\{q\in\mathbb N:\exists e\in\mathbb N,\ 1\le e\le N,\ q\text{ prime},\text{ and }g^e<q^{\,4v_q(g^e-1)}\right\},
+$$
+
+where $v_q$ is the $q$-adic valuation. For our fixed prime $p$, let $\mathcal B(N)=\{\ell\in\mathbb N:\operatorname{BB}(p,N,\ell)\}$ (every element of $\mathcal B(N)$ is necessarily prime).
+
+<!-- lean: GlobalTheory.BadShare.bb_iff -->
+For all $g,N,\ell\in\mathbb N$, the bad-prime criterion is the equivalence that $\operatorname{BB}(g,N,\ell)$ holds if and only if either $\ell=g$, or $\ell$ is prime and there exists $e\in\mathbb N$ with
 
 $$
 1\le e\le N
 \qquad\text{and}\qquad
-p^e<\ell^{\,4v_\ell(p^e-1)},
+g^e<\ell^{\,4v_\ell(g^e-1)}.
 $$
-
-where $v_\ell$ is the $\ell$-adic valuation. Let $\mathcal B(N)$ denote the set of such primes.
-
-<!-- lean: GlobalTheory.BadShare.bb_iff -->
-The bad-prime criterion is exactly the equivalence between this explicit description and the set-theoretic bad-prime predicate.
 
 <!-- lean: GlobalTheory.BadShare.bb_of_dvd -->
-**Lemma 2.1** (divisibility criterion for bad primes). Let $\ell$ be prime. Suppose $1\le e\le N$, $p^e-1\ne0$, $\ell\mid p^e-1$, and $p^e<\ell^4$. Then $\ell\in\mathcal B(N)$.
+**Lemma 2.1** (divisibility criterion for bad primes). Let $g,N,e,\ell\in\mathbb N$ with $\ell$ prime. Suppose $1\le e\le N$, $g^e-1\ne0$, $\ell\mid g^e-1$, and $g^e<\ell^4$. Then $\operatorname{BB}(g,N,\ell)$ holds (and in particular, for $g=p$, $\ell\in\mathcal B(N)$).
 
-Since $\ell\mid p^e-1$ and $p^e-1\ne 0$, we have $v_\ell(p^e-1)\ge1$. Hence $\ell^4\le \ell^{4v_\ell(p^e-1)}$. From $p^e<\ell^4$ we get
+Since $\ell\mid g^e-1$ and $g^e-1\ne 0$, we have $v_\ell(g^e-1)\ge1$. Hence $\ell^4\le \ell^{4v_\ell(g^e-1)}$. From $g^e<\ell^4$ we get
 
 $$
-p^e<\ell^{4v_\ell(p^e-1)},
+g^e<\ell^{4v_\ell(g^e-1)},
 $$
 
-so the bad-prime criterion with exponent $e$ gives $\ell\in\mathcal B(N)$.
+so the bad-prime criterion with exponent $e$ gives $\operatorname{BB}(g,N,\ell)$.
 
 ## 3. Roots, separation, and avoidance
 

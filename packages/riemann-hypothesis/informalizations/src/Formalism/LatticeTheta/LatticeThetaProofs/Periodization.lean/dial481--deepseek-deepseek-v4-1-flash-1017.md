@@ -64,7 +64,7 @@ $$
 $$
 converges.
 
-Proof. Since \(\Lambda\) has full rank, \(\operatorname{rank}_{\mathbb Z}\Lambda=\dim_{\mathbb R}V\), so \(-b<-\operatorname{rank}_{\mathbb Z}\Lambda\). The standard summability theorem for a discrete full-rank integer lattice in a finite-dimensional real vector space says that \(\sum_{\lambda\in\Lambda}\lVert\lambda\rVert^s\) converges whenever \(s<-\operatorname{rank}_{\mathbb Z}\Lambda\). Applying this with \(s=-b\) gives convergence of \(\sum_{\lambda\ne0}\lVert\lambda\rVert^{-b}\). The exponent \(b\) is positive because \(b>\dim_{\mathbb R}V\ge0\). For \(\lambda\ne0\), \(1+\lVert\lambda\rVert\ge\lVert\lambda\rVert\), hence \((1+\lVert\lambda\rVert)^{-b}\le\lVert\lambda\rVert^{-b}\). The remaining term at \(\lambda=0\) equals \(1\), so adding it preserves convergence. The discreteness and full-rank hypotheses are exactly what the standard lattice summability theorem requires.
+Proof. Since \(\Lambda\) has full rank, \(\operatorname{rank}_{\mathbb Z}\Lambda=\dim_{\mathbb R}V\), so \(-b<-\operatorname{rank}_{\mathbb Z}\Lambda\). The standard summability theorem for a discrete full-rank integer lattice in a finite-dimensional real vector space says that \(\sum_{\lambda\in\Lambda\setminus\{0\}}\lVert\lambda\rVert^s\) converges whenever \(s<-\operatorname{rank}_{\mathbb Z}\Lambda\). Applying this with \(s=-b\) gives convergence of \(\sum_{\lambda\ne0}\lVert\lambda\rVert^{-b}\). The exponent \(b\) is positive because \(b>\dim_{\mathbb R}V\ge0\). For \(\lambda\ne0\), \(1+\lVert\lambda\rVert\ge\lVert\lambda\rVert\), hence \((1+\lVert\lambda\rVert)^{-b}\le\lVert\lambda\rVert^{-b}\). The remaining term at \(\lambda=0\) equals \(1\), so adding it preserves convergence. The discreteness and full-rank hypotheses are exactly what the standard lattice summability theorem requires.
 
 <!-- lean: Formalism.H.poisson_periodization -->
 **Theorem 4 (Poisson periodization).** Let \(V\) be a finite-dimensional real inner product space equipped with a Borel measurable structure. Then \(V\) has the periodization property: for every discrete full-rank integer lattice \(\Lambda\subset V\), every continuous \(f:V\to\mathbb C\), and every real \(b>\dim_{\mathbb R}V\), if \(f(v)=O(\lVert v\rVert^{-b})\) as \(v\) tends to infinity, then:
@@ -90,7 +90,7 @@ $$
 $$
 This uniform estimate is the main tool.
 
-For integrability, the standard finite-dimensional integral test says that on a finite-dimensional real inner product space \(V\), the function \(v\mapsto(1+\lVert v\rVert)^{-b}\) is integrable exactly when \(b>\dim_{\mathbb R}V\). Thus \((1+\lVert v\rVert)^{-b}\) is integrable. The function \(f\) is continuous, hence measurable for the Borel structure, and the global bound gives \(\lvert f(v)\rvert\le K(1+\lVert v\rVert)^{-b}\). Therefore \(f\) is integrable.
+For integrability, the standard finite-dimensional integral test says that on a finite-dimensional real inner product space \(V\), the function \(v\mapsto(1+\lVert v\rVert)^{-b}\) is integrable whenever \(b>\dim_{\mathbb R}V\). Thus \((1+\lVert v\rVert)^{-b}\) is integrable. The function \(f\) is continuous, hence measurable for the Borel structure, and the global bound gives \(\lvert f(v)\rvert\le K(1+\lVert v\rVert)^{-b}\). Therefore \(f\) is integrable.
 
 For pointwise summability, fix \(z\in V\). Taking \(R=\lVert z\rVert\) in (1) gives
 $$

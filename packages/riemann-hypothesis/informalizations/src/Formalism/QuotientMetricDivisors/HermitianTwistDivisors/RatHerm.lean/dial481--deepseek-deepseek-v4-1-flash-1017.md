@@ -176,8 +176,16 @@ By Theorem 13, `IdxChange` gives `JwGram`. Fix the data in `RatHermLcv` and choo
 \[
 \mathrm{jw}(H,w,T)=-\mathrm{vw}\bigl(w,G_H(f_{w,1},\dots,f_{w,d})\bigr).
 \]
-Lemma 12 expands \(G_H(f_{w,1},\dots,f_{w,d})\) as
+By Lemma 10, \(f_{w,i}=\sum_k (M_{f_w})_{ki}\varepsilon_k\), and Lemma 12 expands \(G_H(f_{w,1},\dots,f_{w,d})\) as
 \[
-\det(M_f)^\dagger\det(M_f)\det H.
+\det(M_{f_w})^\dagger\det(M_{f_w})\det H.
 \]
-The index-change hypothesis `IdxChange` identifies the local indices appearing in the LCV formula with the valuations of these determinants. For the archimedean term in `LcvBasis`, the definition of \(\mathrm{gram}\) on the standard basis and the rational Hermitian datum equation \((X_v^{-1})^{\mathsf H}X_v^{-1}=H^{(v)}\) give \(\mathrm{gram}(X,v,\varepsilon)=H^{(v)}\), so \(\det(\mathrm{gram}(X,v,\varepsilon))=\sigma_v(\det H)\). By Lemma 6, \(\sigma_v(\det H)=\lvert\det(X_v^{-1})\rvert^2\) is a nonnegative real number, whence \(\Re\det(\mathrm{gram}(X,v,\varepsilon))=\lvert\sigma_v(\det H)\rvert\) and therefore \(\log\bigl(\Re\det(\mathrm{gram}(X,v,\varepsilon))\bigr)=\log\lvert\sigma_v(\det H)\rvert\). Conjugation symmetry of the weights, \(\mathrm{lw}(\mathrm{conjPl}(w))=\mathrm{lw}(w)\), doubles the index sum, while the product formula for the nonzero element \(\det H\) (nonzero by Lemma 8) turns the \(\det H\) terms into the archimedean sum. The support finiteness follows from `LcvBasis` and the finite support supplied by the product formula. This yields precisely the equality and finiteness required by `RatHermLcv`.
+Since \(\det M_{f_w}\neq 0\) (Lemma 11) and \(\det H\neq 0\) (Lemma 8), multiplicativity of \(\mathrm{vw}\) and the conjugation identity \(\mathrm{vw}(w,a^\dagger)=\mathrm{vw}(\mathrm{conjPl}(w),a)\) give
+\[
+\mathrm{jw}(H,w,T)=-\bigl(\mathrm{vw}(w,\det M_{f_w})+\mathrm{vw}(\mathrm{conjPl}(w),\det M_{f_w})+\mathrm{vw}(w,\det H)\bigr).
+\]
+Setting \(S=\operatorname{span}_{\mathcal O_K}(\varepsilon)\), the index-change hypothesis `IdxChange` applied with \(\gamma=M_{f_w}\) identifies the first two terms as \(\mathrm{idx}(w,S,T)\) and \(\mathrm{idx}(\mathrm{conjPl}(w),S,T)\), yielding
+\[
+\mathrm{jw}(H,w,T)=-\bigl(\mathrm{idx}(w,S,T)+\mathrm{idx}(\mathrm{conjPl}(w),S,T)+\mathrm{vw}(w,\det H)\bigr).
+\]
+For the archimedean term in `LcvBasis`, the definition of \(\mathrm{gram}\) on the standard basis and the rational Hermitian datum equation \((X_v^{-1})^{\mathsf H}X_v^{-1}=H^{(v)}\) give \(\mathrm{gram}(X,v,\varepsilon)=H^{(v)}\), so \(\det(\mathrm{gram}(X,v,\varepsilon))=\sigma_v(\det H)\). By Lemma 6, \(\sigma_v(\det H)=\lvert\det(X_v^{-1})\rvert^2\) is a nonnegative real number, whence \(\Re\det(\mathrm{gram}(X,v,\varepsilon))=\lvert\sigma_v(\det H)\rvert\) and therefore \(\log\bigl(\Re\det(\mathrm{gram}(X,v,\varepsilon))\bigr)=\log\lvert\sigma_v(\det H)\rvert\). Because \(\mathrm{conjPl}\) is an involution (hence bijective), reindexing via \(\mathrm{conjPl}\) together with conjugation symmetry of the weights, \(\mathrm{lw}(\mathrm{conjPl}(w))=\mathrm{lw}(w)\), ensures that the support of \(w\mapsto\mathrm{lw}(w)\,\mathrm{idx}(\mathrm{conjPl}(w),S,T)\) is finite and doubles the index sum, while the product formula for the nonzero element \(\det H\) (nonzero by Lemma 8) turns the \(\det H\) terms into the archimedean sum. The support finiteness follows from `LcvBasis` and the finite support supplied by the product formula. This yields precisely the equality and finiteness required by `RatHermLcv`.

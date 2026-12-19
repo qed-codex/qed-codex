@@ -17,7 +17,7 @@ $$
 \operatorname{symGram}_a(G)_{s,t} = \operatorname{symPow}_a(G)_{s,t}\cdot \prod_{j\in X} t(j)!.
 $$
 
-The two assertions say that this construction preserves positive semidefiniteness and, separately, positive definiteness, uniformly over all real-like fields. Here a real-like field is one carrying the real/complex conjugation and order structure used for Hermitian forms; the principal examples are $\mathbb R$ and $\mathbb C$.
+The two assertions say that this construction preserves positive semidefiniteness and, separately, positive definiteness, uniformly over all real-like fields. Here a real-like field is a complete normed field equipped with the real/complex conjugation, real and imaginary parts, and compatible order structure used for Hermitian forms—specifically, up to isometric $*$-isomorphism, either $\mathbb R$ or $\mathbb C$.
 
 For a matrix over a real-like field, positive semidefinite means Hermitian and $u^*Gu\ge0$ for every vector $u$, while positive definite means Hermitian and $u^*Gu>0$ for every nonzero vector $u$.
 

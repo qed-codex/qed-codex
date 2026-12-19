@@ -383,4 +383,4 @@ J\bigl(\operatorname{Big}_{k,r}(u,\mathcal M(t))\bigr)
 \,du\,dt,
 $$
 
-where the integral is the complex-valued Lebesgue integral and the brackets denote the Hermitian inner product on $E$.
+where the integral is the complex-valued Lebesgue integral and $\langle\cdot,\cdot\rangle_E$ denotes the Hermitian inner product on $E$, taken conjugate-linear in the first argument and $\mathbb C$-linear in the second (opposite to the first-slot-linear convention used for $\langle\cdot,\cdot\rangle_{\mathcal H}$ above).

@@ -27,7 +27,7 @@ a reciprocity homomorphism from the unit group modulo \(N_{e,q,d}\) to a product
 
 ## 1. Congruence calculus and units modulo a divisor
 
-Let \(N>0\). For a residue \(x\in\mathbb Z/N\mathbb Z\) and natural numbers \(c,k\), the reduction of \(x\) modulo \(c\) equals \(k\) if and only if a representative of \(x\) is congruent to \(k\) modulo \(c\). In particular, the reduction of \(x\) modulo \(c\) equals \(1\) if and only if a representative of \(x\) is congruent to \(1\) modulo \(c\).
+Let \(N>0\). For a residue \(x\in\mathbb Z/N\mathbb Z\) and natural numbers \(c,k\), the image of the canonical representative \(x.\mathrm{val}\in\{0,\dots,N-1\}\) in \(\mathbb Z/c\mathbb Z\) equals \(k\) if and only if \(x.\mathrm{val}\equiv k\pmod c\). In particular, it equals \(1\) if and only if \(x.\mathrm{val}\equiv 1\pmod c\).
 
 For a unit \(u\) modulo \(N\) and a divisor \(c\mid N\), the reduction of \(u\) modulo \(c\) equals \(1\) if and only if a representative of \(u\) is congruent to \(1\) modulo \(c\). More generally, if \(k\) is coprime to \(c\), the reduction of \(u\) modulo \(c\) equals the canonical unit represented by \(k\) if and only if a representative of \(u\) is congruent to \(k\) modulo \(c\).
 
@@ -378,11 +378,11 @@ On an element \(g=((a,b),t)\in GG_e\), where \(a,b\in(\mathbb Z^\times)\) are si
 \[
 \operatorname{galoisToProduct}_e(g)
 =
-\bigl(
+\Bigl(\bigl(
 \operatorname{sgn}_2(b),\,
 \operatorname{sgn}_2(a)
 \bigr),\,
-\operatorname{toAdd}(t).
+\operatorname{ofMul}(t)\Bigr).
 \]
 Thus the first coordinate records the sign of the second sign component, and the second coordinate records the sign of the first sign component.
 
@@ -390,7 +390,7 @@ The sign map \(\operatorname{sgn}_2\) is injective on \((\mathbb Z^\times)\) and
 \[
 \operatorname{sgn}_2(s)=0
 \]
-is equivalent to \(s=1\). Consequently, the first coordinate of \(\operatorname{galoisToProduct}_e(g)\) is zero if and only if the sign-pair component of \(g\) is \((1,1)\).
+is equivalent to \(s=1\). Consequently, the \(E_0\)-component \((\operatorname{sgn}_2(b),\operatorname{sgn}_2(a))\) of \(\operatorname{galoisToProduct}_e(g)\) is \((0,0)\) if and only if the sign-pair component \((a,b)\) of \(g\) is \((1,1)\).
 
 The map sends the special sign element \(\operatorname{sg}_e=((-1,1),1)\in GG_e\) to \(\operatorname{sg}=((0,1),0)\), and sends the element \(((1,-1),1)\) to \(\operatorname{sgc0}=((1,0),0)\).
 
@@ -476,6 +476,6 @@ and if \(p\ne d\), the second sign component is
 \[
 \left(\frac{-d}{p}\right).
 \]
-For \(p=2\), there exists an arithmetic Frobenius at any prime ideal over \(2\) whose first sign component is \((-1,1)\).
+For \(p=2\), there exists an arithmetic Frobenius \(\sigma_0\) at any prime ideal over \(2\) whose sign-pair component \(\operatorname{galE}_{e,\zeta,a,b}(\sigma_0).1\) is \((-1,1)\).
 
 Combining these facts gives the imported condition \(\operatorname{HostDataField}\). Explicitly, for every prime \(p\), prime ideal \(P\) over \(p\), and automorphism \(\sigma\), the field inertia condition is equivalent to membership of the Galois image in the host inertia subgroup, and the arithmetic-Frobenius condition is equivalent to membership of the Galois image minus the host Frobenius element in the host inertia subgroup.

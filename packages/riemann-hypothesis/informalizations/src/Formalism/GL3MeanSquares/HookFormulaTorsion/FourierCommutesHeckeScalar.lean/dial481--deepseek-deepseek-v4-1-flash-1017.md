@@ -371,7 +371,13 @@ K_{j}\circ U_{j}^{p}
 =
 c_{j}^{-p}\,U_{j+1}^{p}\circ K_{j}
 \]
-for every \(p\ge0\). Composing these relations along the chain, the exponent of \(c_{j}\) decreases by one each time the relation is applied at an earlier stage, yielding the product \(\prod_{j=0}^{m-1}c_{j}^{-(m-j)}\). The resulting alternating chain is exactly \(\widetilde K^{(m)}\).
+for every \(p\ge0\). Pushing \(U_{0}^{m}\) from right to left along \(K_{m-1}\circ\cdots\circ K_{0}\) and leaving one factor of \(U_{j+1}\) immediately to the left of \(K_{j}\) at each step, we apply \(K_{j}\circ U_{j}^{p}=c_{j}^{-p}\,U_{j+1}^{p}\circ K_{j}\) at stage \(j\) with \(p=m-j\) (which decreases by one at each subsequent stage). Formally, induction on \(m\) proves for all \(p\ge0\) that
+\[
+K^{(m)}\circ U_{0}^{\,m+p}
+=
+\Bigl(\prod_{j=0}^{m-1}c_{j}^{-(m-j+p)}\Bigr)\bigl(U_{m}^{p}\circ\widetilde K^{(m)}\bigr),
+\]
+and setting \(p=0\) yields the claimed identity.
 
 <!-- lean: Formalism.HermitianLattices.LocalLatticeBases.coset_decomposition -->
 **Theorem (support coset structure).** Let \(q\) be prime, let \(n,n'\ge0\), let \(r\in\mathbb F_{q}^{n'}\) be nonzero, and let \(f\in\mathbb F_{q}^{n}\). For an integer matrix \(X\in M_{n'\times n}(\mathbb Z)\), write \(\operatorname{row}(r,X)\in\mathbb F_{q}^{n}\) for the row product

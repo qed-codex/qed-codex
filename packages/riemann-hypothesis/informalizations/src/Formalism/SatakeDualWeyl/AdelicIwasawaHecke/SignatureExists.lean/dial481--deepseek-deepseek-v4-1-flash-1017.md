@@ -15,7 +15,7 @@ The main result is the existence of a signature for every finite complex Hermiti
 
 Throughout, \(M^*\) denotes the conjugate transpose of a complex matrix \(M\).
 
-**Lemma (conjugate transpose).** For every complex matrix \(M\), applying complex conjugation entrywise and then transposing gives \(M^*\). This identifies the Hermitian condition `IsHerm` (defined for an involution \(\sigma\) by \(\operatorname{cT}_\sigma(J)=J\), where \(\operatorname{cT}_\sigma(M)=(M^{\sigma})^{\mathsf{T}}\)) for complex conjugation with ordinary Hermitian symmetry.
+**Lemma (conjugate transpose).** For every complex matrix \(M\), applying complex conjugation entrywise and then transposing gives \(M^*\). This identifies the Hermitian condition `IsHerm` (defined for a ring endomorphism \(\sigma\) by \(\operatorname{cT}_\sigma(J)=J\), where \(\operatorname{cT}_\sigma(M)=(M^{\sigma})^{\mathsf{T}}\)) for complex conjugation with ordinary Hermitian symmetry.
 
 **Definition (scaling vector).** For a real-valued function \(v\) on an index set, define
 \[

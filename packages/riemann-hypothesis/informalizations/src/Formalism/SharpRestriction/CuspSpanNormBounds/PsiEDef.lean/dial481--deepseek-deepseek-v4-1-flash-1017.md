@@ -44,7 +44,7 @@ This module is purely definitional: it states no theorem or lemma. It introduces
   \quad\Longleftrightarrow\quad
   v_{\mathfrak p}(u)\le v_{\mathfrak p}(v),
   $$
-  where $\preceq_{K_{\mathfrak p}}$ is the valuation-order relation on $K_{\mathfrak p}$ and $v_{\mathfrak p}$ is the $\mathfrak p$-adic valuation on $F$.
+  where $\preceq_{K_{\mathfrak p}}$ is the multiplicative valuation-order relation on $K_{\mathfrak p}$ (so $0\preceq_{K_{\mathfrak p}}x$ and a uniformizer lies strictly below $1$) and $v_{\mathfrak p}$ is the multiplicative $\mathfrak p$-adic valuation on $F$ (with $v_{\mathfrak p}(0)=0$ and $v_{\mathfrak p}(\varpi)<1$ for a uniformizer $\varpi$; equivalently, the opposite inequality holds for the additive $\mathfrak p$-adic valuation).
 - The $K_{\mathfrak p}$-module $A_{\mathfrak p}$ is free, and its rank is two:
   $$
   \operatorname{finrank}_{K_{\mathfrak p}} A_{\mathfrak p}=2.
