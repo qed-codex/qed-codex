@@ -11,7 +11,7 @@ license: "CC-BY-4.0"
 
 # Mathematical Exposition
 
-The main results are two bounds for the change in the logarithmic Vandermonde sum \(V(u)\) when a word \(u\) is replaced by another word \(u'\) that is close to it pointwise and has the same endpoints. The central estimate is a pairwise bound (Lemma 8): each logarithmic difference \(\log(u(a)-u(b))-\log(u'(a)-u'(b))\) is controlled by a harmonic kernel \(2/((b-a-1)+1)\) plus endpoint corrections involving \(\log(1+\Delta)\). Summing over all pairs and using harmonic-sum estimates gives the global variation bound. Under the additional condition \(\log(1+\Delta)\le n+2\), the endpoint correction is absorbed and one obtains the sharper bound with constant \(8\).
+The main results are two bounds for the change in the logarithmic Vandermonde sum \(V(u)\) when a word \(u\) is replaced by another word \(u'\) that is close to it pointwise and has the same endpoints. The central estimate is a pairwise bound (Lemma 8): each logarithmic difference \(\log(u(a)-u(b))-\log(u'(a)-u'(b))\) is controlled by a harmonic kernel \(2/((b-a-1)+1)\) plus endpoint corrections involving \(\log(1+\Delta)\). Summing over all pairs and using harmonic-sum estimates gives the global variation bound. Under the additional condition \(\log(1+\Delta)\le n+2\), the endpoint correction is absorbed and one obtains the simpler bound with constant \(8\).
 
 **Terminology (word pairs and the logarithmic Vandermonde sum).**  
 For \(N\in\mathbb N\), write \([N]=\{0,1,\dots,N-1\}\). For a function \(w:[N]\to\mathbb R\), define
