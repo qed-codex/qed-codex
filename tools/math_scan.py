@@ -92,8 +92,13 @@ def ledger_records(root):
             expressions.append(tex)
             return render(tex, display)
 
+        parsed_meta = yaml.safe_load(meta)
         with patch.object(informalizations, "render_math", capture):
-            html = informalizations.render_informalization(body, yaml.safe_load(meta).get("source", "https://example.org/"))
+            html = informalizations.render_informalization(
+                body,
+                parsed_meta.get("source", "https://example.org/"),
+                origin=parsed_meta.get("origin"),
+            )
         yield file, zip(FORMULA.findall(html), expressions, strict=True)
 
 

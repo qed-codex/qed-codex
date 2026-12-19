@@ -294,7 +294,7 @@ def read_note(content, *, maintainer=False, path="", repository=None, import_con
             repository = json.loads(settings.read_text())["repository"]
         source = repository + "/blob/main/" + quote(str(path))
     try:
-        fragment = render_informalization(body, source)
+        fragment = render_informalization(body, source, origin=meta.get("origin"))
         size = len(fragment.encode("utf-8"))
     except Exception as error:
         raise InvalidInformalization(f"{location}{str(error) or type(error).__name__}") from error

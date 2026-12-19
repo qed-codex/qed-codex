@@ -5,11 +5,13 @@ import re
 import unicodedata
 from functools import lru_cache
 from html import escape, unescape
+from html.parser import HTMLParser
 from urllib.parse import urlsplit
 from xml.etree import ElementTree
 
 import mistune
 import nh3
+from latex2mathml import commands as latex_commands
 from latex2mathml.converter import Converter
 from latex2mathml.symbols_parser import convert_symbol
 from mistune.plugins.math import math, math_in_list, math_in_quote
@@ -71,9 +73,11 @@ def styled_text(variant, text):
 
 class MathConverter(Converter):
     def _convert_command(self, node, parent, font=None):
-        if node.token == r"\binom":
-            # latex2mathml emits two fences and a fraction as siblings. Together
-            # they are one operand, including when the binomial carries a script.
+        if node.token == r"\binom" or (
+            node.token in latex_commands.MATRICES and parent.tag in ("msub", "msup", "msubsup")
+        ):
+            # latex2mathml emits two fences and a body as siblings. Together
+            # they are one operand when the construct carries a script.
             parent = ElementTree.SubElement(parent, "mrow")
         super()._convert_command(node, parent, font)
 
@@ -142,11 +146,22 @@ def convert_math(text, display):
     # letter as its argument, e.g. the norm operator in \operatorname N.
     text = re.sub(r"(?<!\\)((?:\\\\)*\\operatorname(?:withlimits|\*)?)(?![a-zA-Z])\s*([A-Za-z])",
                   r"\1{\2}", text)
+    # latex2mathml parses a leading [...] after \begin{cases}/\begin{aligned} as a vertical
+    # alignment option ([t]/[c]/[b]). Insert an empty group {} when '[' begins math content.
+    text = re.sub(
+        r"(\\begin\{(?:cases|aligned|alignedat|gathered)\}[ \t]*\n?[ \t]*)(?=\[(?![tcb]\s*\]))",
+        r"\1{}",
+        text,
+    )
     text = rewrite_compound_operators(text)
     tree = MathConverter(display=display).convert_to_element(text)
     for elem in tree.iter():
         if elem.tag == "merror":
             raise ValueError("MathML conversion produced an merror")
+        if elem.tag in ("msub", "msup", "msubsup") and len(elem) >= 1:
+            base = elem[0]
+            if base.tag == "mi" and not (base.text or "") and not len(base):
+                base.tag = "mrow"
         if elem.tag == "mo" and len(elem):
             # An mo is a token and cannot contain presentation markup. Keep a
             # named operator as a single token, and a compound operator as a row.
@@ -160,6 +175,9 @@ def convert_math(text, display):
         if elem.text:
             # The converter stores numeric references as literal text in its tree.
             elem.text = unescape(elem.text)
+            if elem.tag == "mtext" and "\\" in elem.text:
+                # TeX control-space (\ ) inside \text{...} is an ordinary space.
+                elem.text = re.sub(r"\\([ \xa0])", r"\1", elem.text)
             if elem.tag == "mo" and elem.get("minsize") and elem.text.startswith("\\"):
                 symbol = convert_symbol(elem.text)
                 if symbol:
@@ -171,10 +189,230 @@ def convert_math(text, display):
     return ElementTree.tostring(tree, encoding="unicode", short_empty_elements=False)
 
 
+_STASHED_BLOCK_PATTERN = r"^ {0,3}QEDGENBLOCKMATH(?P<stashed_block_idx>\d+)END[ \t]*(?:\n|$)"
+_STASHED_INLINE_PATTERN = (
+    r"QEDGENBLOCKMATH(?P<stashed_disp_idx>\d+)END|"
+    r"QEDGENINLINEMATH(?P<stashed_inline_idx>\d+)END"
+)
+
+
+def _parse_stashed_block_math(block, m, state):
+    tex = state.env["stashed_math"][int(m.group("stashed_block_idx"))]
+    state.append_token({"type": "block_math", "raw": tex})
+    return m.end()
+
+
+def _parse_stashed_inline_math(inline, m, state):
+    disp_idx = m.group("stashed_disp_idx")
+    if disp_idx is not None:
+        tex = state.env["stashed_math"][int(disp_idx)]
+        state.append_token({"type": "block_math", "raw": tex})
+        return m.end()
+    tex = state.env["stashed_math"][int(m.group("stashed_inline_idx"))]
+    state.append_token({"type": "inline_math", "raw": tex})
+    return m.end()
+
+
+def _stashed_math_plugin(md):
+    md.block.register("stashed_block_math", _STASHED_BLOCK_PATTERN, _parse_stashed_block_math, before="list")
+    md.block.insert_rule(md.block.block_quote_rules, "stashed_block_math", before="list")
+    md.block.insert_rule(md.block.list_rules, "stashed_block_math", before="list")
+    md.inline.register("stashed_inline_math", _STASHED_INLINE_PATTERN, _parse_stashed_inline_math, before="escape")
+
+
 MARKDOWN = mistune.create_markdown(
     renderer=InformalizationRenderer(escape=True),
     plugins=["table", math, math_in_list, math_in_quote],
 )
+
+MARKDOWN_GENERATED = mistune.create_markdown(
+    renderer=InformalizationRenderer(escape=True),
+    plugins=["table", math, math_in_list, math_in_quote, _stashed_math_plugin],
+)
+
+_INLINE_DOLLAR = re.compile(r"\$(?!\$)(?!\s)(?:[^$\\\n]|\\.)+?\$(?!\d)")
+_FENCE_OPEN = re.compile(r"^(?:[ \t]*>[ \t]?)* {0,3}(`{3,}|~{3,})")
+_LIST_ITEM = re.compile(r"^(?:[ \t]*>[ \t]?)*[ \t]*(?:[-*+]|\d+[.)])[ \t]+")
+_BQ_PREFIX = re.compile(r"^(?:[ \t]*>[ \t]?)+")
+_BROKEN_DOLLAR_LINE = re.compile(r"(?m)^[ \t]*(?:[=-]+[ \t]*$|[-*+](?:[ \t]|$))")
+
+
+def _stash_generated_math(text):
+    """Extract \\(...\\), \\[...\\], and Mistune-breaking $$...$$ before Markdown parsing.
+
+    Leaves fenced code blocks, top-level indented code blocks, inline code spans,
+    Lean declaration marker tokens, and healthy $...$/$$...$$ untouched. Never
+    matches a delimiter preceded by a backslash (such as \\\\[2ex] row spacing).
+    """
+    out = []
+    stashed = []
+    n = len(text)
+    i = 0
+    at_line_start = True
+    prev_blank = True
+    in_list = False
+    in_fence = None
+    in_indented_code = False
+
+    while i < n:
+        if at_line_start:
+            line_end = text.find("\n", i)
+            if line_end == -1:
+                line_end = n
+            line = text[i:line_end]
+            step = line_end + (1 if line_end < n else 0)
+            line_with_nl = text[i:step]
+
+            if in_fence is not None:
+                out.append(line_with_nl)
+                stripped = _BQ_PREFIX.sub("", line).lstrip(" ")
+                fch, flen = in_fence
+                if stripped.startswith(fch * flen) and not stripped.lstrip(fch).strip():
+                    in_fence = None
+                i = step
+                at_line_start = True
+                prev_blank = False
+                continue
+
+            if in_indented_code:
+                if not line.strip() or line.startswith("    ") or line.startswith("\t"):
+                    out.append(line_with_nl)
+                    i = step
+                    at_line_start = True
+                    continue
+                in_indented_code = False
+
+            if not line.strip():
+                out.append(line_with_nl)
+                i = step
+                at_line_start = True
+                prev_blank = True
+                continue
+
+            fm = _FENCE_OPEN.match(line)
+            if fm:
+                fence = fm.group(1)
+                if fence[0] == "~" or "`" not in line[fm.end():]:
+                    in_fence = (fence[0], len(fence))
+                    out.append(line_with_nl)
+                    i = step
+                    at_line_start = True
+                    prev_blank = False
+                    continue
+
+            if _LIST_ITEM.match(line):
+                in_list = True
+            elif not line[0].isspace() and not line.startswith(">"):
+                in_list = False
+
+            if prev_blank and not in_list and (line.startswith("    ") or line.startswith("\t")):
+                in_indented_code = True
+                out.append(line_with_nl)
+                i = step
+                at_line_start = True
+                prev_blank = False
+                continue
+
+            prev_blank = False
+            at_line_start = False
+
+        ch = text[i]
+        if ch == "\n":
+            out.append("\n")
+            i += 1
+            at_line_start = True
+            continue
+
+        if ch == "`":
+            j = i
+            while j < n and text[j] == "`":
+                j += 1
+            ticks = j - i
+            k = j
+            found = -1
+            while k < n:
+                pos = text.find("`" * ticks, k)
+                if pos == -1:
+                    break
+                before_ok = pos == 0 or text[pos - 1] != "`"
+                after_ok = pos + ticks >= n or text[pos + ticks] != "`"
+                if before_ok and after_ok:
+                    found = pos + ticks
+                    break
+                k = pos + 1
+            if found != -1:
+                out.append(text[i:found])
+                at_line_start = text[found - 1] == "\n"
+                i = found
+            else:
+                out.append(text[i:j])
+                i = j
+            continue
+
+        if ch == "$" and i + 1 < n and text[i + 1] == "$" and (i == 0 or text[i - 1] != "\\"):
+            j = i + 2
+            found = -1
+            while j < n:
+                if text[j] == "\\" and j + 1 < n:
+                    j += 2
+                    continue
+                if text[j] == "$" and j + 1 < n and text[j + 1] == "$":
+                    found = j + 2
+                    break
+                j += 1
+            if found != -1:
+                inner = text[i + 2:found - 2]
+                # Rescue multi-line $$...$$ blocks that Mistune's block/paragraph parser breaks:
+                # either a lone =/+/- line inside, or content on the opening $$ line with closing \n$$.
+                if "\n" in inner and (
+                    _BROKEN_DOLLAR_LINE.search(inner)
+                    or (re.match(r"[ \t]*\S", inner) and re.search(r"\n[ \t]*$", inner))
+                ):
+                    clean_inner = re.sub(r"(?m)^[ \t]*>[ \t]?", "", inner)
+                    idx = len(stashed)
+                    stashed.append(clean_inner)
+                    out.append(f"QEDGENBLOCKMATH{idx}END")
+                    i = found
+                    continue
+                out.append(text[i:found])
+                i = found
+                continue
+
+        if ch == "$" and (i == 0 or text[i - 1] != "\\"):
+            dm = _INLINE_DOLLAR.match(text, i)
+            if dm:
+                out.append(dm.group(0))
+                i = dm.end()
+                continue
+
+        if ch == "\\" and i + 1 < n and text[i + 1] in ("(", "[") and (i == 0 or text[i - 1] != "\\"):
+            opener = text[i + 1]
+            closer = ")" if opener == "(" else "]"
+            kind = "INLINE" if opener == "(" else "BLOCK"
+            j = i + 2
+            found = -1
+            while j < n:
+                if text[j] == "\\" and j + 1 < n:
+                    if text[j + 1] == closer:
+                        found = j + 2
+                        break
+                    j += 2
+                    continue
+                j += 1
+            if found != -1:
+                inner = text[i + 2:found - 2]
+                if kind == "BLOCK" and "\n" in inner:
+                    inner = re.sub(r"(?m)^[ \t]*>[ \t]?", "", inner)
+                idx = len(stashed)
+                stashed.append(inner)
+                out.append(f"QEDGEN{kind}MATH{idx}END")
+                i = found
+                continue
+
+        out.append(ch)
+        i += 1
+
+    return "".join(out), stashed
 
 PROSE_TAGS = set(
     "h1 h2 h3 h4 h5 h6 p em strong a blockquote ul ol li code pre hr br table thead tbody tr th td span".split()
@@ -241,7 +479,7 @@ def check_marker_completeness(body, expected_declarations, *, module, note=None)
         )
 
 
-def render_informalization(body, source_url):
+def render_informalization(body, source_url, *, origin=None):
     """Resolve Markdown links where the informalization was written, then sanitize its HTML."""
     source = urlsplit(source_url)
     if source.scheme not in ("http", "https") or not source.hostname:
@@ -254,7 +492,16 @@ def render_informalization(body, source_url):
         return f"\n\n{token}\n\n"
 
     marked_body = _LEAN_DECL_MARKER.sub(_stash_marker, body)
-    rendered = MARKDOWN(marked_body)
+    if origin == "generated":
+        stashed_body, stashed_math = _stash_generated_math(marked_body)
+        if stashed_math:
+            state = MARKDOWN_GENERATED.block.state_cls()
+            state.env["stashed_math"] = stashed_math
+            rendered, _ = MARKDOWN_GENERATED.parse(stashed_body, state)
+        else:
+            rendered = MARKDOWN(marked_body)
+    else:
+        rendered = MARKDOWN(marked_body)
     for token, decl_name in markers:
         rendered = rendered.replace(
             f"<p>{token}</p>",
@@ -267,6 +514,52 @@ def render_informalization(body, source_url):
         url_relative=("rewrite_with_base", source_url),
     )
     return cleaner.clean(rendered)
+
+
+_UNRENDERED_MATH = re.compile(r"\\[\(\)\[\]]|\\[A-Za-z]{2,}|\$")
+
+
+class _VisibleProseExtractor(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self._skip = 0
+        self.chunks = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag in ("code", "pre", "math", "script", "style"):
+            self._skip += 1
+
+    def handle_endtag(self, tag):
+        if tag in ("code", "pre", "math", "script", "style") and self._skip > 0:
+            self._skip -= 1
+
+    def handle_data(self, data):
+        if self._skip == 0:
+            self.chunks.append(data)
+
+
+def find_unrendered_math(html):
+    """Return (token, snippet) pairs for raw LaTeX delimiters, commands, or $ in visible prose."""
+    parser = _VisibleProseExtractor()
+    parser.feed(html)
+    parser.close()
+    visible = "".join(parser.chunks)
+    hits = []
+    for match in _UNRENDERED_MATH.finditer(visible):
+        start = max(0, match.start() - 25)
+        end = min(len(visible), match.end() + 35)
+        snippet = visible[start:end].replace("\n", " ")
+        hits.append((match.group(0), snippet))
+    return hits
+
+
+def check_no_unrendered_math(html, *, location=""):
+    """Raise ValueError if rendered HTML shows raw LaTeX or stray $ outside code/math."""
+    hits = find_unrendered_math(html)
+    if hits:
+        sample = "; ".join(f"{tok!r} in {snip!r}" for tok, snip in hits[:3])
+        prefix = f"Unrendered LaTeX in {location}: " if location else "Unrendered LaTeX: "
+        raise ValueError(f"{prefix}{len(hits)} hit(s) ({sample})")
 
 
 def agreement_json(note, agreements, ledger_hashes):
