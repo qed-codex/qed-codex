@@ -1,237 +1,256 @@
 ---
 module: "src/Formalism/MirabolicMackeyTheory/MirabolicMackeyProofs/AbsorbLocalConditionsOfExact.lean"
-declarations: ["Formalism.EigenvalueLevelCeiling.primeBoundsExact", "Formalism.EigenvalueLevelCeiling.error_sum_good_places_exact", "Formalism.EigenvalueLevelCeiling.onSumExact_of", "Formalism.EigenvalueLevelCeiling.local_sum_exact", "Formalism.EigenvalueLevelCeiling.absorb_local_conditions_exact"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "9d614cb50ac58b35b80113652419af198740ee675f3145adebf8a48af825e768", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 5, "undecided": 0, "verified": 5, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is contained in the namespace `Formalism.EigenvalueLevelCeiling`. It opens `Module`, `NumberField`, `IsDedekindDomain`, and `Formalism.DivisionValues`.
+## Overview
 
-The five listed declarations are all theorems; the module introduces no new definitions, structures, classes, or instances among the listed declarations. The notions used from the reference material include `plc`, `ramw`, `lw`, `conjPl`, `vw`, `errGood`, `DepthSums`, `ErrSumGoodExact`, `OnSumExact`, `PlaceSum`, `RamBasic`, `AbsorbOnExact`, and `LeadExact`. When a reference proposition quantifies a field `K`, that field is a Lean `Type` (i.e. `Type 0`), not a universe-polymorphic type. In particular this applies to the field quantifier inside `PlaceSum`, `RamBasic`, and `OnSumExact`.
+We establish five results in the analytic bookkeeping used for eigenvalue level ceilings. The central mechanism is to split an error sum over height-one primes into a bad part, controlled by a prescribed function on a finite set of rational primes, and a good part, controlled by an explicit error function. A place-sum estimate converts the sum over places into a sum over residue characteristics; a ramification-basic estimate supplies primality and lower bounds for ramification indices; the good part is bounded by the error-sum condition, which is itself proved from three finite prime-sum bounds. The final result absorbs all local hypotheses into a single linear inequality.
 
-Throughout, $\log$ means the real natural logarithm, sums are finite sums over the indicated finite sets, and a natural number $p$ occurring as a real argument is coerced to $\mathbb R$.
+The main statements are: the three prime-sum bounds; the error-sum condition over good places; the derivation of the on-sum condition from the place-sum, ramification-basic, and error-sum conditions; the on-sum condition itself; and the absorption of local conditions.
 
-## D1. `Formalism.EigenvalueLevelCeiling.primeBoundsExact`
+## Prime-sum bounds
 
-Let $Y$ and $X_2$ be real numbers with $1<Y$ and $0<X_2$. The theorem states that all three of the following assertions hold.
+<!-- lean: Formalism.EigenvalueLevelCeiling.primeBoundsExact -->
+**Theorem 1 (Prime-sum bounds).** Let \(Y,X_2\in\mathbb R\) satisfy \(1<Y\) and \(0<X_2\). Then:
 
-1. For every finite set $Q\subseteq \mathbb N$ such that every $p\in Q$ is prime and $p\le Y$,
-   
-
-$$
+1. For every finite set \(Q\) of natural numbers such that every \(p\in Q\) is prime and \(p\le Y\),
+\[
 \sum_{p\in Q}\frac{\log p}{p}\le \log Y.
-$$
+\]
 
-2. For every finite set $Q\subseteq \mathbb N$ such that every $p\in Q$ is prime and $p\le Y$,
-   
+2. For every finite set \(Q\) of natural numbers such that every \(p\in Q\) is prime and \(p\le Y\),
+\[
+\sum_{p\in Q}\log p\le (\log 4)Y.
+\]
 
-$$
-\sum_{p\in Q}\log p\le (\log 4)\,Y.
-$$
-
-3. For every finite set $Q\subseteq \mathbb N$ such that every $p\in Q$ is prime and $X_2<p$,
-   
-
-$$
+3. For every finite set \(Q\) of natural numbers such that every \(p\in Q\) is prime and \(X_2<p\),
+\[
 \sum_{p\in Q}\frac{\log p}{p^2}\le \frac{2.04}{X_2}.
-$$
+\]
 
-The proof is the conjunction of three earlier results. The first component is obtained from `sum_log_p_over_p` applied to $Y$ and $1<Y$. The second is obtained from `Formalism.EigenvalueLevelCeiling.chebyshev_theta_log_four`, applied to $Y$ and the inequality $1\le Y$ derived from $1<Y$. The third is obtained from `prime_log_over_sq_tail` applied to $X_2$ and $0<X_2$. These three bounds are then put together as the required triple conjunction.
+The proof consists of applying the three corresponding finite prime-sum estimates: the upper bound for \(\sum_{p\le Y}(\log p)/p\), Chebyshev's estimate \(\sum_{p\le Y}\log p\le(\log 4)Y\), and the tail bound for \(\sum_{p>X_2}(\log p)/p^2\). The assumptions \(1<Y\) and \(0<X_2\) are exactly the positivity hypotheses required by those estimates.
 
-## D2. `Formalism.EigenvalueLevelCeiling.error_sum_good_places_exact`
+## Error sums over good places
 
-The theorem has no explicit hypotheses and concludes the proposition `ErrSumGoodExact` from the reference material.
+For a finite set \(P\) of primes, real parameters \(Y,X_2,A_1,A_2,\kappa,T,C_{\mathrm{th}},C_{\mathrm{add}}\), and functions \(\theta,\eta:\mathbb N\to\mathbb R\), the depth-sum bounds are the following two assertions:
+\[
+\sum_{p\in Q}\theta(p)\log p\le C_{\mathrm{th}},
+\qquad
+T\sum_{p\in Q}\eta(p)\log p\le C_{\mathrm{add}},
+\]
+for every finite set \(Q\) of primes.
 
-In the proof, one introduces exactly the data appearing in `ErrSumGoodExact`: a finite set `PI` of natural primes, real parameters $Y,X_2,A_1,A_2,k_w,T,C_{\mathrm{th}},C_{\mathrm{add}}$, functions $\mathrm{th},\mathrm{add}:\mathbb N\to\mathbb R$, the inequalities $1<Y$, $0<X_2$, $0\le A_1$, $0\le A_2$, $0\le k_w$, $0\le T$, pointwise nonnegativity of $\mathrm{th}$ and $\mathrm{add}$, and the hypothesis `DepthSums T Cth Cadd th add`.
-
-The proof first splits the `DepthSums` hypothesis into its two components: the $\mathrm{th}$-sum bound and the $T$-scaled $\mathrm{add}$-sum bound. It then applies D1 `primeBoundsExact` to $Y$ and $X_2$, obtaining the three prime-sum bounds. Let
-
-$$
-Q=\{p\in \mathrm{PI}: p\le Y\},\qquad
-R=\{p\in Q: X_2<p\}.
-$$
-
-The first two prime-sum bounds are applied to $Q$, the third to $R$, and the two `DepthSums` components are applied to $Q$ with only the prime condition retained. After rewriting the filtered sums, the proof expands `errGood` and uses the identity
-
-$$
-\begin{aligned}
-\sum_{p\in \mathrm{PI}}\log p\,\operatorname{errGood}(Y,X_2,A_1,A_2,k_w,T,\mathrm{th},\mathrm{add})(p)
-={}&2A_1\sum_{\substack{p\in \mathrm{PI}\\p\le Y}}\frac{\log p}{p}
-+2k_w\sum_{\substack{p\in \mathrm{PI}\\p\le Y}}\mathrm{th}(p)\log p\\
-&+2T\sum_{\substack{p\in \mathrm{PI}\\p\le Y}}\mathrm{add}(p)\log p
-+2A_2\sum_{\substack{p\in \mathrm{PI}\\p\le Y\\X_2<p}}\frac{\log p}{p^2}\\
-&+2\sum_{\substack{p\in \mathrm{PI}\\p\le Y}}\log p.
-\end{aligned}
-$$
-
-The five bounds are then multiplied by the appropriate nonnegative factors and combined. The factor manipulation includes rewriting $A_2(2.04/X_2)$ as $2.04A_2/X_2$. This yields the required inequality
-
-$$
-\sum_{p\in \mathrm{PI}}\log p\,\operatorname{errGood}(\dots)(p)
-\le 2\left(A_1\log Y+k_wC_{\mathrm{th}}+C_{\mathrm{add}}
-+\frac{2.04A_2}{X_2}+(\log 4)Y\right).
-$$
-
-## D3. `Formalism.EigenvalueLevelCeiling.onSumExact_of`
-
-The theorem takes three explicit arguments:
-
-$$
-h_P:\texttt{PlaceSum},\qquad h_R:\texttt{RamBasic},\qquad h_E:\texttt{ErrSumGoodExact},
-$$
-
-and concludes
-
-$$
-\texttt{OnSumExact}.
-$$
-
-The proof assumes the three propositions $h_P,h_R,h_E$ and proves `OnSumExact`. Thus one introduces a field $K$ of Lean type `Type` with `Field`, `NumberField`, and `StarRing` instances, a finite set $S$ of height-one spectra of the ring of integers, a finite set `Bad` of natural numbers, a function $e_b:\mathbb N\to\mathbb R$ with $0\le e_b(p)$ for all $p$, all real parameters $Y,X_2,A_1,A_2,k_w,T,C_{\mathrm{th}},C_{\mathrm{add}}$, functions $\mathrm{th},\mathrm{add}:\mathbb N\to\mathbb R$, the usual positivity/nonnegativity hypotheses, the hypothesis `DepthSums`, a function $\mathrm{errl}$, and the pointwise bound
-
-$$
-\mathrm{errl}(w)\le
+Define the error function
+\[
+\mathcal E_{Y,X_2,A_1,A_2,\kappa,T,\theta,\eta}(p)
+=
 \begin{cases}
-e_b(\mathrm{plc}(w)),& \mathrm{plc}(w)\in \mathrm{Bad},\\
-\operatorname{errGood}(\dots)(\mathrm{plc}(w)),& \mathrm{plc}(w)\notin \mathrm{Bad}.
+\displaystyle
+2\left(\frac{A_1}{p}+\kappa\theta(p)+T\eta(p)
++\mathbf 1_{X_2<p}\frac{A_2}{p^2}\right)+2,
+& p\le Y,\\[1.2em]
+0,& p>Y,
 \end{cases}
-$$
+\]
+where \(p\) is regarded as a real number in the comparisons and in the denominators.
 
-First the proof shows that $\operatorname{errGood}(\dots)(p)\ge 0$ for every natural $p$. If $p\le Y$, this follows from nonnegativity of $A_1,A_2,k_w,T,\mathrm{th},\mathrm{add}$ and the extra $+2$; otherwise it is zero. Hence the auxiliary function
+The error-sum condition asserts that whenever \(P\) is a finite set of primes and
+\[
+1<Y,\quad 0<X_2,\quad A_1,A_2,\kappa,T\ge0,
+\]
+and \(\theta,\eta\ge0\) satisfy the depth-sum bounds, one has
+\[
+\sum_{p\in P}\log p\,\mathcal E_{Y,X_2,A_1,A_2,\kappa,T,\theta,\eta}(p)
+\le
+2\left(
+A_1\log Y+\kappa C_{\mathrm{th}}+C_{\mathrm{add}}
++\frac{2.04A_2}{X_2}+(\log4)Y
+\right).
+\]
 
-$$
-g(p)=
+<!-- lean: Formalism.EigenvalueLevelCeiling.error_sum_good_places_exact -->
+**Theorem 2 (Error sum over good places).** The error-sum condition holds.
+
+Indeed, fix a finite set \(P\) of primes and parameters satisfying the hypotheses. Since \(\mathcal E(p)=0\) for \(p>Y\), only primes \(p\le Y\) contribute. Expanding the definition gives
+\[
+\begin{aligned}
+\sum_{p\in P}\log p\,\mathcal E(p)
+&=
+2A_1\sum_{\substack{p\in P\\p\le Y}}\frac{\log p}{p}
++2\kappa\sum_{\substack{p\in P\\p\le Y}}\theta(p)\log p\\
+&\quad
++2T\sum_{\substack{p\in P\\p\le Y}}\eta(p)\log p
++2A_2\sum_{\substack{p\in P\\X_2<p\le Y}}\frac{\log p}{p^2}\\
+&\quad
++2\sum_{\substack{p\in P\\p\le Y}}\log p.
+\end{aligned}
+\]
+By Theorem 1, the first sum is at most \(\log Y\), the fourth is at most \(2.04/X_2\), and the last is at most \((\log4)Y\). By the depth-sum bounds, \(\sum_{p\in P,\,p\le Y}\theta(p)\log p\le C_{\mathrm{th}}\) and \(T\sum_{p\in P,\,p\le Y}\eta(p)\log p\le C_{\mathrm{add}}\). Multiplying the first, second, and fourth inequalities by the nonnegative coefficients \(2A_1\), \(2\kappa\), and \(2A_2\) respectively, multiplying the third and fifth by \(2\), and adding yields the asserted bound. The nonnegativity of \(A_1,A_2,\kappa\) is used here to preserve the inequalities after multiplication.
+
+## Place sums, ramification-basic estimates, and on-sum estimates
+
+Let \(K\) be a number field with a star-ring structure, let \(\mathcal O_K\) be its ring of integers, and let \(\mathcal H_K\) be the set of height-one primes of \(\mathcal O_K\), i.e. the nonzero prime ideals. For \(w\in\mathcal H_K\), let \(\pi(w)\) be the characteristic of the residue field \(\mathcal O_K/w\). Let \(N(w)\) be the absolute norm of the ideal \(w\), and set
+\[
+l(w)=\frac{\log N(w)}{[K:\mathbb Q]}.
+\]
+Let \(v_w\) be the exponent of \(w\) in the principal fractional ideal generated by a nonzero element. Define
+\[
+r(w)=v_w(\pi(w)),
+\]
+so that \(r(w)\) is the ramification index of the rational prime \(\pi(w)\) at \(w\). Let \(\sigma\) be the automorphism of \(\mathcal O_K\) induced by the star-ring automorphism, and write \(\overline w=\sigma(w)\). Finally set
+\[
+\ell(w)=\frac{\pi(w)}{\sqrt{r(w)}}.
+\]
+
+The place-sum condition asserts that for every such \(K\), every finite set \(S\subseteq\mathcal H_K\), and every function \(F:\mathbb N\to\mathbb R\) with \(F\ge0\),
+\[
+\sum_{w\in S} l(w)\,r(w)\,F(\pi(w))
+\le
+\sum_{p\in \pi(S)}\log p\,F(p),
+\]
+where \(\pi(S)=\{\pi(w):w\in S\}\).
+
+The ramification-basic condition asserts that for every such \(K\) and every \(w\in\mathcal H_K\), the number \(\pi(w)\) is prime, \(r(w)\ge1\), and
+\[
+\pi(\overline w)=\pi(w),\qquad
+r(\overline w)=r(w),\qquad
+\frac{2}{\ell(w)^2}
+=
+r(w)\frac{2}{\pi(w)^2}.
+\]
+
+The on-sum condition asserts the following. Let \(K\) be a number field with a star-ring structure, let \(S\subseteq\mathcal H_K\) be finite, let \(B\subseteq\mathbb N\) be finite, and let \(\beta:\mathbb N\to\mathbb R\) satisfy \(\beta\ge0\). Let
+\[
+1<Y,\quad 0<X_2,\quad A_1,A_2,\kappa,T\ge0,
+\]
+and let \(\theta,\eta\ge0\) satisfy the depth-sum bounds. If \(\varepsilon\) is a real-valued function on \(\mathcal H_K\) such that for every \(w\in S\),
+\[
+\varepsilon(w)\le
 \begin{cases}
-e_b(p),&p\in \mathrm{Bad},\\
-\operatorname{errGood}(\dots)(p),&p\notin \mathrm{Bad}
+\beta(\pi(w)),& \pi(w)\in B,\\
+\mathcal E_{Y,X_2,A_1,A_2,\kappa,T,\theta,\eta}(\pi(w)),& \pi(w)\notin B,
 \end{cases}
-$$
-
-is nonnegative for every $p$.
-
-Using `RamBasic`, one has in particular that $1\le \mathrm{ramw}(w)$ for every $w$, hence $\mathrm{ramw}(w)\ge 0$. Also $\mathrm{lw}(w)\ge 0$. Therefore the pointwise bound on $\mathrm{errl}$ gives
-
-$$
-\sum_{w\in S}\mathrm{lw}(w)\bigl(\mathrm{ramw}(w)\mathrm{errl}(w)\bigr)
+\]
+then
+\[
+\sum_{w\in S} l(w)\,r(w)\,\varepsilon(w)
 \le
-\sum_{w\in S}\mathrm{lw}(w)\bigl(\mathrm{ramw}(w)g(\mathrm{plc}(w))\bigr).
-$$
+2\left(
+A_1\log Y+\kappa C_{\mathrm{th}}+C_{\mathrm{add}}
++\frac{2.04A_2}{X_2}+(\log4)Y
+\right)
++
+\sum_{p\in B}\log p\,\beta(p).
+\]
 
-Applying `PlaceSum` to the finite set $S$ and the nonnegative function $g$ gives
+<!-- lean: Formalism.EigenvalueLevelCeiling.onSumExact_of -->
+**Theorem 3 (From place and error estimates to the on-sum estimate).** If the place-sum condition, the ramification-basic condition, and the error-sum condition all hold, then the on-sum condition holds.
 
-$$
-\sum_{w\in S}\mathrm{lw}(w)\bigl(\mathrm{ramw}(w)g(\mathrm{plc}(w))\bigr)
+Fix the data in the on-sum condition and define
+\[
+F(p)=
+\begin{cases}
+\beta(p),& p\in B,\\
+\mathcal E_{Y,X_2,A_1,A_2,\kappa,T,\theta,\eta}(p),& p\notin B.
+\end{cases}
+\]
+The function \(F\) is nonnegative: \(\beta\ge0\) by hypothesis, and \(\mathcal E\ge0\) because \(A_1,A_2,\kappa,T,\theta,\eta\) are nonnegative and \(p\ge0\). For \(w\in S\), the quantity \(l(w)\) is nonnegative because \(N(w)\ge1\) and \([K:\mathbb Q]>0\), and \(r(w)\ge1\) by the ramification-basic condition. Since \(\varepsilon(w)\le F(\pi(w))\), we obtain
+\[
+\sum_{w\in S}l(w)r(w)\varepsilon(w)
 \le
-\sum_{p\in S.\mathrm{image}\,\mathrm{plc}}\log p\,g(p).
-$$
-
-The image sum is then split according to whether $p\in \mathrm{Bad}$. The bad part satisfies
-
-$$
-\sum_{\substack{p\in S.\mathrm{image}\,\mathrm{plc}\\p\in \mathrm{Bad}}}\log p\,e_b(p)
+\sum_{w\in S}l(w)r(w)F(\pi(w)).
+\]
+The place-sum condition applied to \(F\) gives
+\[
+\sum_{w\in S}l(w)r(w)F(\pi(w))
 \le
-\sum_{p\in \mathrm{Bad}}\log p\,e_b(p),
-$$
+\sum_{p\in\pi(S)}\log p\,F(p).
+\]
+Split the right-hand sum over \(\pi(S)\) into the part with \(p\in B\) and the part with \(p\notin B\). The bad part is at most
+\[
+\sum_{p\in B}\log p\,\beta(p),
+\]
+because \(\pi(S)\cap B\subseteq B\), \(\beta\ge0\), and \(\log p\ge0\). The good part is bounded by the error-sum condition applied to the finite set of primes \(\pi(S)\setminus B\); this uses \(1<Y\), \(0<X_2\), the nonnegativity hypotheses, and the depth-sum bounds. The primality of the elements of \(\pi(S)\setminus B\) is supplied by the ramification-basic condition. Adding the two estimates gives the on-sum bound.
 
-because the filtered image is a subset of `Bad` and each term is nonnegative. The good part is bounded by applying $h_E=\texttt{ErrSumGoodExact}$ to the finite set
+<!-- lean: Formalism.EigenvalueLevelCeiling.local_sum_exact -->
+**Theorem 4 (Local on-sum estimate).** The on-sum condition holds.
 
-$$
-(S.\mathrm{image}\,\mathrm{plc})\cap\{p:p\notin \mathrm{Bad}\}.
-$$
+Both the place-sum condition and the ramification-basic condition hold unconditionally for every number field \(K\) with a star-ring structure. Applying Theorem 3 to these two estimates and to the error-sum condition of Theorem 2 yields the on-sum condition.
 
-This set consists of primes, since `RamBasic` implies $\mathrm{plc}(w)$ is prime for each $w$. The hypotheses of `ErrSumGoodExact` are precisely the nonnegativity assumptions and the `DepthSums` hypothesis already available. The resulting good-part bound is
+## Absorption of local conditions
 
-$$
-2\left(A_1\log Y+k_wC_{\mathrm{th}}+C_{\mathrm{add}}
-+\frac{2.04A_2}{X_2}+(\log 4)Y\right).
-$$
-
-Combining the bad and good bounds with the preceding inequalities yields the desired `OnSumExact` inequality.
-
-## D4. `Formalism.EigenvalueLevelCeiling.local_sum_exact`
-
-The theorem has no explicit hypotheses and concludes
-
-$$
-\texttt{OnSumExact}.
-$$
-
-The proof is an immediate application of D3 `onSumExact_of` with the three inputs:
-- `place_sum`, which establishes `PlaceSum`;
-- `ramified_basic_bound`, which establishes `RamBasic`;
-- D2 `error_sum_good_places_exact`, which establishes `ErrSumGoodExact`.
-
-Thus `onSumExact_of place_sum ramified_basic_bound error_sum_good_places_exact` proves `OnSumExact`.
-
-## D5. `Formalism.EigenvalueLevelCeiling.absorb_local_conditions_exact`
-
-The theorem has no explicit hypotheses and concludes the proposition
-
-$$
-\texttt{AbsorbOnExact}
-$$
-
-from the reference material.
-
-The proof introduces all real variables and hypotheses appearing in `AbsorbOnExact`. It first invokes the private auxiliary theorem `lead_exact`, whose statement is `LeadExact`. Applied to the relevant variables $C,L,f,m,b,k,w_s,S_e,Y,X_2$, `lead_exact` gives
-
-$$
+The absorption condition asserts the following. For all real numbers
+\[
+C,C_b,L,x,f,m,b,k,\omega,\Xi,Y,X_2,D
+\]
+satisfying
+\[
+\begin{gathered}
+1\le C,\quad 0\le C_b,\quad 1\le L,\quad L\le x,\quad 1\le f,\quad 1\le m,\quad 0<b,\quad 1\le k,\\
+\log k\le L,\quad 0\le\omega,\quad \omega\le2fb,\quad 0\le\Xi,\quad k\Xi L\le mb,\\
+1<Y,\quad \log Y\le2L,\quad Y\le mb,\quad k\le X_2,\quad D\le C_b f m b L,
+\end{gathered}
+\]
+one has
+\[
 \begin{aligned}
-&2\Bigl(C(\log k\cdot m\cdot w_s+f k S_e)\log Y
-+C k w_s(C/k)+C(mb)\\
-&\qquad+\frac{2.04(C k w_s)}{X_2}+(\log 4)Y\Bigr)\\
-&\le 4C L\log k\cdot m\cdot w_s+(4C^2+17C)(fmb).
+&2\Big(
+C\big((\log k)m\omega+f k\Xi\big)\log Y
++C k\omega\frac{C}{k}
++C m b
++\frac{2.04Ck\omega}{X_2}
++(\log4)Y
+\Big)
++D+12fmb\\
+&\qquad\qquad\le
+\big(4C^2+25C+C_b+12\big)x\,fmbL.
 \end{aligned}
-$$
+\]
 
-The private proof of `lead_exact` uses the numerical bound $\log 4<1.3863$, obtained from `Real.log_two_lt_d9` and $\log 4=2\log 2$, together with elementary monotonicity estimates.
+<!-- lean: Formalism.EigenvalueLevelCeiling.absorb_local_conditions_exact -->
+**Theorem 5 (Absorption of local conditions).** The absorption condition holds.
 
-After applying `lead_exact`, the proof records the nonnegativities $C\ge0$, $L\ge0$, $f\ge0$, $m\ge0$, $fmb\ge0$, and derives $x_e\ge1$ and $x_eL\ge1$ from $1\le L\le x_e$. The remaining terms are bounded by elementary inequalities:
-
-$$
-\log k\,(CL(mw_s))\le L\,(CL(mw_s)),
-$$
-
-$$
-CL^2(mw_s)\le CL^2(m(2fb)),
-$$
-
-$$
-C(fmb)L^2\le C(fmb)(x_eL),
-$$
-
-$$
-(4C^2+17C)(fmb)\le (4C^2+17C)(fmb)(x_eL),
-$$
-
-and, using the hypothesis $\mathrm{bad}\le C_b(fmbL)$,
-
-$$
-\mathrm{bad}\le C_b(fmbL)\le C_b(fmbL)x_e,
-$$
-
-as well as
-
-$$
-12(fmb)\le 12(fmb)(x_eL).
-$$
-
-Combining these estimates with the `lead_exact` inequality yields
-
-$$
-\begin{aligned}
-&2\Bigl(C(\log k\cdot m\cdot w_s+f k S_e)\log Y
-+C k w_s(C/k)+C(mb)\\
-&\qquad+\frac{2.04(C k w_s)}{X_2}+(\log 4)Y\Bigr)
-+\mathrm{bad}+12(fmb)\\
-&\le (4C^2+25C+C_b+12)\,x_e\,(fmbL),
-\end{aligned}
-$$
-
-which is precisely the conclusion `AbsorbOnExact`.
+Fix the data satisfying the hypotheses. Let
+\[
+M=
+2\Big(
+C\big((\log k)m\omega+f k\Xi\big)\log Y
++C k\omega\frac{C}{k}
++C m b
++\frac{2.04Ck\omega}{X_2}
++(\log4)Y
+\Big)
++12fmb.
+\]
+A preliminary estimate, using \(1\le C\), \(1\le f\), \(1\le m\), \(0<b\), \(1\le k\), \(0\le\omega\), \(\omega\le2fb\), \(0\le\Xi\), \(k\Xi L\le mb\), \(1<Y\), \(\log Y\le2L\), \(Y\le mb\), \(k\le X_2\), and the numerical bound \(\log4<1.3863\), gives
+\[
+M\le 4CL\big((\log k)m\omega\big)+\big(4C^2+17C+12\big)fmb.
+\]
+Using \(\log k\le L\), \(\omega\le2fb\), and \(L\le x\), we obtain
+\[
+4CL\big((\log k)m\omega\big)\le 8C x f m b L.
+\]
+Since \(xL\ge1\) and \(fmb\ge0\),
+\[
+\big(4C^2+17C+12\big)fmb
+\le
+\big(4C^2+17C+12\big)x f m b L.
+\]
+Finally, \(D\le C_b f m b L\) and \(x\ge1\) give
+\[
+D\le C_b x f m b L.
+\]
+Adding these three inequalities yields
+\[
+M+D\le \big(4C^2+25C+C_b+12\big)x f m b L,
+\]
+which is precisely the absorption inequality.

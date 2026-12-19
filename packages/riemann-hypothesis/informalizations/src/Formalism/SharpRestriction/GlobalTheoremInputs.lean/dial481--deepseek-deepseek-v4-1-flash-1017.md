@@ -1,836 +1,488 @@
 ---
 module: "src/Formalism/SharpRestriction/GlobalTheoremInputs.lean"
-declarations: ["Formalism.MainNotions.condE", "Formalism.MainNotions.Vbound", "Formalism.MainNotions.LinkV_at", "Formalism.MainNotions.LinkV", "Formalism.MainNotions.ShaFinOdd", "Formalism.MainNotions.LinkShaFin", "Formalism.MainNotions.LinkEta", "Formalism.MainNotions.SmallLevelRankEq", "Formalism.MainNotions.LinkIRR", "Formalism.MainNotions.BesselId", "Formalism.MainNotions.NprimeMuR", "Formalism.MainNotions.NuFullF", "Formalism.MainNotions.LinkMu", "Formalism.MainNotions.LinkDIV_at", "Formalism.MainNotions.LinkDIV", "Formalism.MainNotions.InertK", "Formalism.MainNotions.flG", "Formalism.MainNotions.rG", "Formalism.MainNotions.leastPowerExponent", "Formalism.MainNotions.hsDiagFull", "Formalism.MainNotions.GamOf"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "00880efb898d662480de8265340880f12a7b51680bc7a8c2c6ebc8c763ed5c00", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 35, "undecided": 14, "verified": 21, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-This module is a `noncomputable section` in the namespace `Formalism.MainNotions`. It opens `NumberField` and `Formalism.BasicNotions`. All declarations below are noncomputable definitions in that namespace; the definition of `etaSum` additionally uses classical choice for filtering.
+This module is a definitions-only interface for a global sharp-restriction argument. It collects the arithmetic, analytic, lattice-theoretic, and growth hypotheses that feed the final chaining theorem. The central final definition states a conditional implication: assuming the chosen-parameter condition and the global theorem inputs, one eventually obtains the chaining predicate at every sufficiently large scale in the family window. No theorem is proved in this module; every declaration is a definition or a named proposition.
 
-The ambient objects used below include:
+Throughout, \(D\) denotes an ambient arithmetic datum: it packages rank data, a host arithmetic structure (with totally complex CM field \(E\), parameters \(QS_D,q_D,d_D\), primes \(g_0,g_1\), finite top-element set \(\mathcal T_D\), second finite set \(\mathcal S_{2,D}\), and prime-class map \(\mathrm{cls}_D\)), a rows datum over a number field \(LL\), a divisor datum, and local Galois-cohomological data. For a size datum \(L\) on \(D\), write \(s_L\) for its scale, with real parameters \(x>1\) and \(\varepsilon\in(0,1/52)\), and derived quantities
+\[
+\ell_s=x^\varepsilon,\qquad b=e^{\ell_s},\qquad a=x b=x e^{x^\varepsilon},
+\]
+\[
+X'=e^{x^{\varepsilon/3}},\qquad b'=a/X',\qquad w''(n)=b'/(xn),\qquad X''(n)=a/w''(n),\qquad \delta_1=x^{-\varepsilon/8},\qquad p_0(k)=k^2 x^{26}.
+\]
+Write \(k_D,m_D,t_D,n_D\) for the rank integers of \(D\), with \(f_D=2n_D\), \(N_D(j)=k_D+j(t_D+1)\), and finite abelian group \(HH_D\). The prime class \(\mathrm{cls}_D(p)\) takes one of the values split, signal, inert, ramified at \(2\), ramified at \(q\), or ramified at \(d\). The rows datum supplies a word set \(\mathrm{Word}_D\), a place set \(\mathrm{Pl}_D\) with residue characteristic \(\mathrm{resChar}(w)\), ramification index \(\mathrm{ramIdx}(w)\), prime ideal \(\mathfrak p_w\) of \(\mathcal O_{LL}\), tuple maps \(\mathrm{muAt}_D(w)\) and \(\mu_{\mathrm{Tw}}(w)\) (with \(\mathrm{muAt}_D(w)\in\{\mu_0,\mu_{\mathrm{Tw}}(w)\}\)), base tuple \(\mu_0\), \(LL\)-rational multiplicity vector spaces \(\mathrm{MtL}_D(\mu,j)\), dimensions \(D_{0,D}\), \(D_{\mathrm{rows},D}=\dim_{\mathbb C}EE\), and \(D_{\mathrm{all},D}\), real defect parameter \(\mathrm{delp}_D\le 1\) satisfying \(D_{\mathrm{rows},D}=(1-\mathrm{delp}_D)\,D_{\mathrm{all},D}\), a real \(D_{\star,D}\), rational values \(\mathrm{Sha}^{\mathrm{rat}}_p(e)\) and \(\eta_{J,j}(w)\), Hilbert spaces \(EE\) and \(Mu_u\), Bessel forms \(Bu_u\), and an embedding \(\iota_{LL}:LL\to\mathbb C\). The local Galois-cohomological data supply extended-natural Sha lengths \(\mathrm{Sha}^{\mathrm{coh}}_p(e)\in\mathbb N\cup\{\infty\}\) and, for each \((j',w')\), a finite set \(\mathrm{Locs}_D(j',w')\) of local components \(a\) with rings \(O_a\) and modules \(Mt_a\).
 
-- $D : \texttt{D7}$, where `D7` lies in `Type 1`;
-- $L : \texttt{SizeData}_2(D)$, where `SizeData₂ D` lies in `Type`;
-- $\varepsilon : \mathbb R$ and $Fm : \texttt{FamP}(\varepsilon)$, where `FamP ε` lies in `Type 1`;
-- $X : \texttt{G.Inst}(D,L)$, where `G.Inst D L` lies in `Type`;
-- $K : \texttt{G.Consts}$, where `G.Consts` lies in `Type`.
+For each word \(u\in\mathrm{Word}_D\), \(D\) supplies a level prime \(T_u\), a discriminant integer \(D_{\Gamma,u}\), a zero-weight dimension \(duS_D(u)=\dim_{\mathbb C} M_{u,0}\), a Hermitian lattice datum \(Nu_u\) (vector space \(V_{\nu,u}\), basis, Hermitian metric, and \(\mathcal O_{LL}\)-lattice \(\Lambda_{\nu,u}\)), a reference Hermitian lattice datum \(RR\) (vector space \(V_{RR}\), \(\mathcal O_{LL}\)-lattice \(\Lambda_{RR}\), dual lattice datum \(RR^*\) with lattice \(\Lambda_{RR}^*\), and maximal slope \(\mu_{\max}(RR)\)), comparison maps \(jN_u:V_{\nu,u}\to Mu_u\), \(jEE:V_{RR}\to EE\), and \(Bk_u:V_{\nu,u}\to V_{RR}^*\), real height bounds \(h_u\), and Hilbert-space operators \(s_{EE}\), \(P_u\), \(C_u\), and \(eMu_u\). For a Hermitian lattice datum \(A\) over a number field \(K\) (with lattice \(\Lambda_A\) and metric realized from its basis and Hermitian matrix), write
+\[
+\mu(A)=2\,\mathrm{slope}(A)-\log 2+\frac{\log|\Delta_K|}{[K:\mathbb Q]}
+\]
+for its normalized Harder–Narasimhan slope invariant. Write \(rd_E(D)=|\Delta_E|^{1/[E:\mathbb Q]}\) and \(v_D=rd_E(D)/2\).
 
-We write $n=D.R.n$, $t=D.R.t$, $m=D.R.m$, $f=D.R.f$, $k=D.R.k$, $x=L.sc.x$, $\varepsilon=L.sc.\varepsilon$, and similarly use the field notation from the reference material. The notation $\sum_{e=1}^{t-1}$ means the finite sum over $e\in\mathbb N$ with $1\le e<t$. The notation $\sum'$ is the infinite sum of a summable real series. The symbol $\top$ denotes the top element of $\mathbb N^\infty$.
+For a place \(w\in\mathrm{Pl}_D\) and \(y\in\mathbb R\), set \(\mathrm{lwP}(w)=\log|\mathrm{Norm}(\mathfrak p_w)|/[LL:\mathbb Q]\) and \(\mathrm{sz}(w,y)=2\,\mathrm{lwP}(w)\,\mathrm{ramIdx}(w)\,y\). A size datum \(L\) on \(D\) supplies a finite support set \(\mathrm{supp}(L)\subseteq\mathrm{Pl}_D\), a dropped-prime set \(\mathrm{Drop}_L\subseteq\mathbb N\), real parameters \(F_j(w)\), \(E_u(j,w)\), \(\mathrm{gain}_j(w)\), \(\tau_L(w)\), \(\mathrm{io}_L(w)\), \(B_{0,L}\), \(N_{c,L}\), \(La_L=\log(a\,rd_E(D))\), \(La_{G,L}\), \(\eta_{\mathrm{sz},L}\), \(S_{c,L}\), \(C_{\Gamma,L}\), \(\ell'_{1,L}\) (the logarithmic derivative at \(1\)), rational lengths \(\mathrm{lenMN}_L(u,w)\in\mathbb Q\), weight-part reals \(w_{\mathrm{part},L}(j,t,p,i)\ge 1\), \(\mathcal O_{LL}\)-lattices \(\Lambda_{L,u}\subseteq V_{\nu,u}\), top-place subsets \(TT_{w,L}(w)\subseteq\mathcal T_D\), and integer weight functions \(a_T,b_T:\mathcal T_D\to\mathbb Z\) (extended by \(0\) outside \(\mathcal T_D\) to functions \(a_L,b_L:HH_D\to\mathbb Z\)).
 
----
+A parameter family \(\mathcal F\) over \(\varepsilon\) supplies a window \(W_{\mathcal F}\subseteq\mathbb R\), a core exponent \(\mathrm{ez}_{\mathcal F}=\varepsilon/J_{\mathcal F}\), growth constants \(K_{\mathcal F}\), and for each real \(x\) an index set \(I_x\) and data \(D_{x,i},L_{x,i},X_{x,i}\) (where \(X_{x,i}\) is a growth instance for \(D_{x,i},L_{x,i}\) carrying an orbit-base map \(bs\), an offset function \(\mathrm{off}_X(j,z)\), a local capacity \(\mathrm{kap}_X\), and an exponent \(\mathrm{ep}_X\)). A growth-constants package \(K_{\mathrm{g}}\) consists of nonnegative real constants including the type-II capacity constant \(K_{\mathrm{II}}\) and auxiliary constants \(K_{\mathrm{La}},K_\rho,K_{C_N},K_{\mathrm{dl},1},K_{\mathrm{dl},2},K_{\mathrm{Pr},1}\). Set \(r_G=r_G(\varepsilon)=\lceil 8((2+8\varepsilon)+2)/\varepsilon\rceil_{\ge 0}+1\) (also written \(rG(\varepsilon)\) in Definition 25), let \(N_1\) be the orbit window count at \((r_G,\delta_1,2+8\varepsilon,x)\), \(N_*=2n_D\delta_1\), \(\Lambda_K=K_{\mathrm{La}}N_1^2\log a\), and \(\rho_B=(4N_*x^\varepsilon\Lambda_K+K_\rho K_{C_N}(\log x)\Lambda_K)/k_D\). The excluded band predicate \(\mathrm{InBand}(p)\) holds when \(p_0(k_D)\le p<X'\) and there exists an integer \(d\ge 1\) such that \(X'(1-\rho_B)\le p^d\le X'(1+\rho_B)\). For a growth instance \(X\) and growth constants \(K_{\mathrm{g}}\): a natural number \(p\) is a candidate if \(p\) is prime, \(p<X'\), \(p\) is inert for \(D\), the Frobenius element \(h_P(p)\in HH_D\) has additive order at least \(x^{\varepsilon/4}\), and (when \(p\ge p_0(k_D)\)) \(p\) avoids the excluded band \(\mathrm{InBand}(p)\). Put \(\mathrm{step}_p=2h_P(p)\) if \(\mathrm{cls}_D(p)=\text{signal}\) and \(h_P(p)\) otherwise, \(n_P(p)=2\operatorname{ord}(2h_P(p))\) in the signal case and \(\operatorname{ord}(h_P(p))\) otherwise, and \(\mathrm{topsOn}_X(p,t_0)=\{t\in\mathcal T_D:bs(\mathrm{step}_p,t)=t_0\}\). Write \(\mathrm{goodReps}_X(p)\subseteq HH_D\) for the set of orbit representatives \(t_0\) whose top-place orbit satisfies the good-orbit interval-tile condition, \(Nv_X(p,t_0)=|\mathrm{topsOn}_X(p,t_0)|\) for the number of elements of \(\mathcal T_D\) in the orbit of \(t_0\), \(\mathrm{kapv}_X(K_{\mathrm{g}},a,b,p,t_0)\) for the local capacity at \((p,t_0)\) (equal to \(\min(1,K_{\mathrm{II}}\,Nv_X(p,t_0)\,r_G^2 k_D x^{-26})\) for \(p<p_0(k_D)\) and \(\mathrm{kap}_X\) evaluated on the orbit for \(p\ge p_0(k_D)\)), \(\mathrm{Sig}_X(K_{\mathrm{g}},p)=m_D\sum_{t_0\in\mathrm{goodReps}_X(p)}\mathrm{kapv}_X(K_{\mathrm{g}},a_L,b_L,p,t_0)\), and \(VV_X(K_{\mathrm{g}},p)=\mathrm{goodReps}_X(p)\) if \(p\) is a candidate with \(\mathrm{Sig}_X(K_{\mathrm{g}},p)\le x^{-\varepsilon}\), and \(\varnothing\) otherwise.
 
-## D1. `Formalism.MainNotions.condE`
-
-For an explicit parameter $D:\texttt{D7}$, this defines
-
-$$
-\operatorname{condE}(D)=(D.host.QS)\cdot D.host.q\cdot D.host.d\in\mathbb R,
-$$
-
-where the natural numbers $D.host.QS$, $D.host.q$, $D.host.d$ are cast to real numbers.
-
----
-
-## D2. `Formalism.MainNotions.Vbound`
-
-For explicit parameters $D:\texttt{D7}$ and $C:\mathbb R$, this defines
-
-$$
-\operatorname{Vbound}(D,C)
-=
-C\exp\!\left(C\left(\log\big((D.R.n)(D.R.t)\operatorname{condE}(D)\big)\right)^2\right)\in\mathbb R.
-$$
-
-Here $D.R.n$ and $D.R.t$ are cast to real numbers, and $\operatorname{condE}(D)$ is the real number from D1.
-
----
-
-## D3. `Formalism.MainNotions.LinkV_at`
-
-For explicit parameters $D:\texttt{D7}$ and $C:\mathbb R$, the proposition $\operatorname{LinkV\_at}(D,C)$ asserts: for every finite set $S\subseteq\mathbb N$, if every $l\in S$ is prime, then
-
-$$
-\sum_{l\in S}\log(l)\left(\sum_{e=1}^{t-1} D.what_2.shaLen(l,e)\right)
-\le \operatorname{Vbound}(D,C),
-$$
-
-where $t=D.R.t$, the rational numbers $D.what_2.shaLen(l,e)$ are cast to real numbers, and the bound is the real number from D2.
-
----
-
-## D4. `Formalism.MainNotions.LinkV`
-
-Let $\varepsilon:\mathbb R$ be implicit, and let $Fm:\texttt{FamP}(\varepsilon)$ and $C:\mathbb R$ be explicit. The proposition $\operatorname{LinkV}(Fm,C)$ asserts that there exists $x_0\in\mathbb R$ such that for all real $x\ge x_0$ and all $i:Fm.Ix(x)$,
-
-$$
-\operatorname{LinkV\_at}\big(Fm.D(x,i),C\big)
-$$
-
-holds.
-
----
-
-## D5. `Formalism.MainNotions.ShaFinOdd`
-
-For explicit $D:\texttt{D7}$, the proposition $\operatorname{ShaFinOdd}(D)$ asserts: for every natural number $p$ with a prime-ness instance $p$ prime, and every $e:\mathbb N$, if $0<e$ and $e<D.R.t$, then
-
-$$
-\texttt{GaloisCohomology.shaLen}\big(D.nd.ldat(p),(e:\mathbb Z)\big)\ne \top
-$$
-
-in $\mathbb N^\infty$. Thus the local Sha length at the prime $p$ and twist $e$ is finite for all $1\le e<D.R.t$.
-
----
-
-## D6. `Formalism.MainNotions.LinkShaFin`
-
-Let $\varepsilon:\mathbb R$ be implicit and let $Fm:\texttt{FamP}(\varepsilon)$ be explicit. The proposition $\operatorname{LinkShaFin}(Fm)$ asserts that there exists $x_0\in\mathbb R$ such that for all real $x\ge x_0$ and all $i:Fm.Ix(x)$, the proposition $\operatorname{ShaFinOdd}(Fm.D(x,i))$ holds.
-
----
-
-## D7. `Formalism.MainNotions.vvTerm`
-
-For explicit parameters $D:\texttt{D7}$ and $l:\mathbb N$, this defines the real number
-
-$$
-\operatorname{vvTerm}(D,l)=
+To define the orbit-excess quantities \(g_0(p,j,t_0)\), \(g_U(p,j,t_0)\), and \(\mathrm{Pr}(p,j,t_0)\) (evaluated at \(a_L,b_L\)), set \(c_G=4S_{c,L}\), \(\mathrm{al}_L(s)=a_L(s)-2c_G\), \(\gamma(p)=p/(p^2-1)\), \(\mathrm{partner}_p(s,e)=(\mathbf 1_{\mathrm{cls}_D(p)=\text{signal}\,\wedge\,e\text{ odd}},\,s+e\cdot h_P(p))\), \(\mathrm{fillG}_X(j,z)=(b_L(z_2)\text{ if }z_1=\mathrm{false}\wedge z_2\in\mathcal T_D\text{ else }0)+\mathrm{off}_X(j,z)-\frac12(k_D+(2j-1)(t_D+1))\), \(\mathrm{capU}_X(p,j,s,e)=\mathrm{fillG}_X(j,\mathrm{partner}_p(s,e))+c_G\), and \(\mathrm{dl}_X(p,t_0)=K_{\mathrm{dl},1}n_P(p)N_D(m_D)^2\log_p(2a)+K_{\mathrm{dl},2}Nv_X(p,t_0)(\log_p(2a))^2\). Say \(s\) is of type \(V\) (\(\mathrm{IsV}_X(p,s)\)) if \(s=bs(\mathrm{step}_p,s)+i\cdot h_P(p)\) for some even \(i<n_P(p)\), and call an odd \(e\ge 1\) excluded (\(\mathrm{Excl}_p(s,e)\)) if there is \(s'\in\mathcal T_D\setminus\{s\}\) whose least \(e'>0\) with \(\mathrm{partner}_p(s,e')=(\mathrm{false},s')\) is \(e'=e\). Then
+\[
+g_0(p,j,t_0)=\sum_{s\in\mathrm{topsOn}_X(p,t_0)}\sum_{\substack{e\text{ odd}\\ \neg\mathrm{Excl}_p(s,e)}}\max\!\left(0,\frac{\mathrm{al}_L(s)}{p^e}-\mathrm{capU}_X(p,j,s,e)\right)-\mathrm{dl}_X(p,t_0),
+\]
+\[
+g_U(p,j,t_0)=\gamma(p)\sum_{s\in\mathrm{topsOn}_X(p,t_0)}\mathrm{al}_L(s)-\sum_{\substack{s\in\mathrm{topsOn}_X(p,t_0)\\ \neg\mathrm{IsV}_X(p,s)}}\sum_{e\text{ odd}}\min\!\left(\frac{\mathrm{al}_L(s)}{p^e},\,\mathrm{capU}_X(p,j,s,e)\right)-\mathrm{dl}_X(p,t_0),
+\]
+and
+\[
+\mathrm{Pr}(p,j,t_0)=
 \begin{cases}
-\left(\sum_{e=1}^{D.R.t-1}D.what_2.shaLen(l,e)\right)\log l,
-& \text{if }l\text{ is prime},\\
-0, & \text{if }l\text{ is not prime}.
+\displaystyle\sum_{\substack{s\in\mathrm{topsOn}_X(p,t_0)\\ \neg\mathrm{IsV}_X(p,s)}}\bigl(\mathrm{fillG}_X(j,(\mathrm{false},s))-b_L(s)\bigr)+K_{\mathrm{Pr},1}n_P(p)\bigl(w''(n_D)+\eta_{\mathrm{sz},L}+c_G+N_D(m_D)\bigr),&p\ge p_0(k_D),\\[2ex]
+r_G\Bigl(Nv_X(p,t_0)(2b'+c_G)+n_P(p)\bigl(w''(n_D)+\eta_{\mathrm{sz},L}+c_G+N_D(m_D)\bigr)\Bigr),&p<p_0(k_D).
 \end{cases}
-$$
+\]
+With these quantities, \(Sv_X(K_{\mathrm{g}},p,t_0)=\lceil\sum_{j=1}^{m_D}\max(0,g_U(p,j,t_0)-\mathrm{Pr}(p,j,t_0)-\max(g_0(p,j,t_0),0))\rceil\) is the summed orbit excess over lifts \(j\in\{1,\dots,m_D\}\).
 
-Here $D.what_2.shaLen(l,e)\in\mathbb Q$ is cast to $\mathbb R$.
+<!-- lean: Formalism.MainNotions.condE -->
+**Definition 1 (Condition E).** For an ambient datum \(D\), set
+\[
+\mathrm{condE}(D)=QS_D\,q_D\,d_D,
+\]
+where \(QS_D,q_D,d_D\) are the host parameters of \(D\).
 
----
+<!-- lean: Formalism.MainNotions.Vbound -->
+**Definition 2 (Growth envelope).** For a real constant \(C\), define
+\[
+V_D(C)=C\exp\!\left(C\bigl(\log(n_D t_D\,\mathrm{condE}(D))\bigr)^2\right).
+\]
 
-## D8. `Formalism.MainNotions.etaSum`
+<!-- lean: Formalism.MainNotions.LinkV_at -->
+**Definition 3 (Pointwise V-bound).** For an ambient datum \(D\) and real \(C\), the pointwise V-bound holds if, for every finite set \(S\) of primes,
+\[
+\sum_{p\in S}\log p\left(\sum_{e=1}^{t_D-1}\mathrm{Sha}^{\mathrm{rat}}_p(e)\right)\le V_D(C).
+\]
+Here \(\mathrm{Sha}^{\mathrm{rat}}_p(e)\) is the rational Sha value supplied by the rows datum.
 
-Let $D:\texttt{D7}$ be implicit and let $L:\texttt{SizeData}_2(D)$ and $j:\mathbb N$ be explicit. This defines
+<!-- lean: Formalism.MainNotions.LinkV -->
+**Definition 4 (Family V-bound).** For a family \(\mathcal F\) over \(\varepsilon\) and real \(C\), the family V-bound condition holds if there is \(x_0\) such that for every \(x\ge x_0\) and every \(i\in I_x\), the pointwise V-bound holds for \(D_{x,i}\) with constant \(C\).
 
-$$
-\operatorname{etaSum}(L,j)
+<!-- lean: Formalism.MainNotions.ShaFinOdd -->
+**Definition 5 (Finite odd Sha).** An ambient datum \(D\) has finite odd Sha if for every prime \(p\) and every natural number \(e\) with \(0<e<t_D\), the cohomological Sha length \(\mathrm{Sha}^{\mathrm{coh}}_p(e)\) is finite, equivalently it is not the top element \(\top\) of the extended natural numbers.
+
+<!-- lean: Formalism.MainNotions.LinkShaFin -->
+**Definition 6 (Eventual finite odd Sha).** A family \(\mathcal F\) has eventually finite odd Sha if there is \(x_0\) such that for every \(x\ge x_0\) and every \(i\in I_x\), the datum \(D_{x,i}\) has finite odd Sha.
+
+<!-- lean: Formalism.MainNotions.vvTerm -->
+**Definition 7 (Prime term).** For an ambient datum \(D\) and natural number \(p\), set
+\[
+v_D(p)=
+\begin{cases}
+\displaystyle \log p\left(\sum_{e=1}^{t_D-1}\mathrm{Sha}^{\mathrm{rat}}_p(e)\right),&p\text{ prime},\\[1.2ex]
+0,&p\text{ not prime}.
+\end{cases}
+\]
+
+<!-- lean: Formalism.MainNotions.etaSum -->
+**Definition 8 (Eta sum).** For a size datum \(L\) on \(D\) and a natural number \(j\), define
+\[
+\mathrm{etaSum}_L(j)=
+\sum_{\substack{w\in\mathrm{supp}(L)\\ \mathrm{muAt}_D(w)\ne\mu_0}}
+\mathrm{lwP}(w)\,\mathrm{ramIdx}(w)\,\eta_{J,j}(w),
+\]
+where \(\mathrm{muAt}_D(w)\) is the tuple attached to the place \(w\), \(\mu_0\) is the base tuple, and \(\eta_{J,j}(w)\in\mathbb Q\) is the rows-datum eta value.
+
+<!-- lean: Formalism.MainNotions.LinkN_at -->
+**Definition 9 (Pointwise N-bound).** For \(D,L,j,C\), the pointwise N-bound holds if, whenever the series \(\sum_p v_D(p)\) converges,
+\[
+\mathrm{etaSum}_L(j)\le dZ0_L(j)\left(
+C\left(f_D m_D b\,\ell_s^2+(\log x)^2 N_{c,L}\right)
++\sum_p v_D(p)
+\right).
+\]
+Here \(dZ0_L(j)=\dim_{\mathbb C} Z_j(\mu_0)\), where \(Z_j(\mu_0)\) is the range of the \(j\)-th theta map at \(\mu_0\).
+
+<!-- lean: Formalism.MainNotions.LinkN -->
+**Definition 10 (Family N-bound).** A family \(\mathcal F\) satisfies the N-bound if there exist \(C,x_0\) such that for every \(x\ge x_0\), every \(i\in I_x\), and every \(j\in\{1,\dots,m_D\}\), if \(D_{x,i}\) has finite odd Sha then the pointwise N-bound holds for \(L_{x,i},j,C\).
+
+<!-- lean: Formalism.MainNotions.LinkEta -->
+**Definition 11 (Local covering of twisted places).** A family \(\mathcal F\) satisfies the local covering condition if there is \(x_0\) such that for every \(x\ge x_0\) and every \(i\in I_x\), the datum \(D_{x,i}\) satisfies the following: for every \(j'\) with \(1\le j'\le m_D\) and every place \(w'\) with \(\mathrm{muAt}_D(w')\ne\mu_0\),
+\[
+\sum_{a\in \mathrm{Locs}_D(j',w')}\mathrm{rank}_{O_a}(Mt_a)
 =
-\sum_{\substack{w\in L.supp\\ D.what_2.muAt(w)\ne D.what_2.mu0}}
-L.lwP(w)\cdot (D.what_2.places.ramIdx(w):\mathbb R)\cdot (D.what_2.etaJ(j,w):\mathbb R),
-$$
+\dim_{LL}\bigl(\mathrm{MtL}_{D_{x,i}}(\mu_{\mathrm{Tw}}(w'),j')\bigr),
+\]
+where the sum is over the local components attached to \(j',w'\).
 
-where $L.lwP(w)=\texttt{lw}_{D.what_2.LL}(D.plEq(w))$ and $D.what_2.etaJ(j,w)\in\mathbb Q$ is cast to $\mathbb R$. The sum is over the support $L.supp$, filtered by the condition that the tuple $D.what_2.muAt(w)$ is not the base tuple $D.what_2.mu0$.
+<!-- lean: Formalism.MainNotions.SmallLevelRankEq -->
+**Definition 12 (Small-level rank equality).** A family \(\mathcal F\) satisfies the small-level rank equality if there is \(x_0\) such that for every \(x\ge x_0\), every \(i\in I_x\), and every \(j\in\{1,\dots,m_D\}\),
+\[
+dZ0_{L_{x,i}}(j)=D_{0,D_{x,i}}.
+\]
 
----
+<!-- lean: Formalism.MainNotions.LinkIRR -->
+**Definition 13 (Level decay).** A family \(\mathcal F\) satisfies the level decay condition if there is \(x_0\) such that for every \(x\ge x_0\) and every \(i\in I_x\),
+\[
+0\le \mathrm{delp}_{D_{x,i}},
+\qquad
+\mathrm{delp}_{D_{x,i}}\le \exp\!\left(-x^{\mathrm{ez}_{\mathcal F}/7}\right),
+\]
+where \(\mathrm{ez}_{\mathcal F}=\varepsilon/J_{\mathcal F}\) is the exponent of the family core.
 
-## D9. `Formalism.MainNotions.LinkN_at`
+<!-- lean: Formalism.MainNotions.DIVinN_at -->
+**Definition 14 (Pointwise divisibility in N).** For \(D,L,j,C\), the pointwise divisibility condition holds if
+\[
+\mathrm{etaSum}_L(j)\le D_{0,D}\,C\,x^\varepsilon\,(B_{0,L}+N_{c,L}),
+\]
+where \(D_{0,D}\) is the dimension of the zero-level space of the rows datum.
 
-Let $D:\texttt{D7}$ be implicit and let $L:\texttt{SizeData}_2(D)$, $j:\mathbb N$, and $C:\mathbb R$ be explicit. The proposition $\operatorname{LinkN\_at}(L,j,C)$ is the implication: if the series $l\mapsto \operatorname{vvTerm}(D,l)$ is summable, then
+<!-- lean: Formalism.MainNotions.DIVinN -->
+**Definition 15 (Family divisibility in N).** A family \(\mathcal F\) satisfies divisibility in N if there exist \(C,x_0\) such that for every \(x\ge x_0\), every \(i\in I_x\), and every \(j\in\{1,\dots,m_D\}\), the pointwise divisibility condition holds for \(L_{x,i},j,C\).
 
-$$
-\operatorname{etaSum}(L,j)
-\le
-(L.dZ0(j):\mathbb R)\left(
-C\left(
-(D.R.f:\mathbb R)(D.R.m:\mathbb R)(L.sc.b)(L.sc.L)^2
-+
-(\log L.sc.x)^2 L.Nc
-\right)
-+
-\sum'_{l:\mathbb N}\operatorname{vvTerm}(D,l)
-\right).
-$$
+<!-- lean: Formalism.MainNotions.BesselId -->
+**Definition 16 (Bessel identity).** An ambient datum \(D\) satisfies the Bessel identity if the following two conditions hold.
 
-Here $L.sc.L=(L.sc.x)^{L.sc.\varepsilon}$, and all natural numbers such as $D.R.f$, $D.R.m$, and $L.dZ0(j)$ are cast to real numbers.
+First, the Bessel form is rationally realized: for every word \(u\), every \(\varphi\in V_{\nu,u}\), and every \(z\in V_{RR}\),
+\[
+Bu_u(jN_u\varphi,jEE\,z)
+=
+\iota_{LL}\bigl((Bk_u\varphi)(z)\bigr),
+\]
+where \(jN_u:V_{\nu,u}\to Mu_u\), \(jEE:V_{RR}\to EE\), and \(Bk_u:V_{\nu,u}\to V_{RR}^*\) are the fixed comparison maps.
 
----
+Second, there is a unitary \(W:EE\to EE\) and, for each word \(u\), a nonzero complex number \(a_u\) and a unitary \(U_u:Mu_u\to Mu_u\) such that for all \(\varphi,F\),
+\[
+Bu_u(\varphi,F)=a_u\,\mathrm{besS}_u(U_u\varphi,WF),
+\]
+where
+\[
+\mathrm{besS}_u(\varphi,F)
+=
+\left\langle s_{EE}(F),\,
+P_u\bigl(C_u^{-1}(eMu_u(\varphi))\bigr)
+\right\rangle .
+\]
+Here \(s_{EE}\), \(P_u\), \(C_u\), and \(eMu_u\) are the unitary and comparison maps packaged in \(D\).
 
-## D10. `Formalism.MainNotions.LinkN`
-
-Let $\varepsilon:\mathbb R$ be implicit and let $Fm:\texttt{FamP}(\varepsilon)$ be explicit. The proposition $\operatorname{LinkN}(Fm)$ asserts that there exist $C,x_0\in\mathbb R$ such that for all real $x\ge x_0$, all $i:Fm.Ix(x)$, if $\operatorname{ShaFinOdd}(Fm.D(x,i))$ holds, then for every $j\in\texttt{SizeData₂.lifts}(Fm.D(x,i))$,
-
-$$
-\operatorname{LinkN\_at}\big(Fm.L(x,i),j,C\big)
-$$
-
-holds.
-
----
-
-## D11. `Formalism.MainNotions.LinkEta`
-
-Let $\varepsilon:\mathbb R$ be implicit and let $Fm:\texttt{FamP}(\varepsilon)$ be explicit. The proposition $\operatorname{LinkEta}(Fm)$ asserts that there exists $x_0\in\mathbb R$ such that for all real $x\ge x_0$ and all $i:Fm.Ix(x)$, the property
-
-$$
-\texttt{N.LocsCoverTw}(Fm.D(x,i))
-$$
-
-holds. This is the local-covering condition for twisted places from the reference material.
-
----
-
-## D12. `Formalism.MainNotions.SmallLevelRankEq`
-
-Let $\varepsilon:\mathbb R$ be implicit and let $Fm:\texttt{FamP}(\varepsilon)$ be explicit. The proposition $\operatorname{SmallLevelRankEq}(Fm)$ asserts that there exists $x_0\in\mathbb R$ such that for all real $x\ge x_0$, all $i:Fm.Ix(x)$, and all $j\in\texttt{SizeData₂.lifts}(Fm.D(x,i))$,
-
-$$
-(Fm.L(x,i)).dZ0(j)=(Fm.D(x,i)).what_2.D0.
-$$
-
-Both sides are natural numbers.
-
----
-
-## D13. `Formalism.MainNotions.LinkIRR`
-
-Let $\varepsilon:\mathbb R$ be implicit and let $Fm:\texttt{FamP}(\varepsilon)$ be explicit. The proposition $\operatorname{LinkIRR}(Fm)$ asserts that there exists $x_0\in\mathbb R$ such that for all real $x\ge x_0$ and all $i:Fm.Ix(x)$,
-
-$$
-\texttt{Rows.DelpNonneg}((Fm.D(x,i)).what_2)
-\quad\text{and}\quad
-(Fm.D(x,i)).what_2.delp
-\le
-\exp\!\left(-x^{Fm.ez/7}\right).
-$$
-
-Here $Fm.ez=\varepsilon/Fm.J$, and `Rows.DelpNonneg` is the condition $0\le delp$. Thus the density parameter $delp$ is nonnegative and exponentially small for large $x$.
-
----
-
-## D14. `Formalism.MainNotions.DIVinN_at`
-
-Let $D:\texttt{D7}$ be implicit and let $L:\texttt{SizeData}_2(D)$, $j:\mathbb N$, and $C:\mathbb R$ be explicit. The proposition $\operatorname{DIVinN\_at}(L,j,C)$ asserts
-
-$$
-\operatorname{etaSum}(L,j)
-\le
-(D.what_2.D0:\mathbb R)\left(
-C(L.sc.x)^{L.sc.\varepsilon}(L.B0+L.Nc)
-\right).
-$$
-
-Here $D.what_2.D0$ is cast to $\mathbb R$, and $L.B0,L.Nc$ are the real quantities from the reference material.
-
----
-
-## D15. `Formalism.MainNotions.DIVinN`
-
-Let $\varepsilon:\mathbb R$ be implicit and let $Fm:\texttt{FamP}(\varepsilon)$ be explicit. The proposition $\operatorname{DIVinN}(Fm)$ asserts that there exist $C,x_0\in\mathbb R$ such that for all real $x\ge x_0$, all $i:Fm.Ix(x)$, and all $j\in\texttt{SizeData₂.lifts}(Fm.D(x,i))$,
-
-$$
-\operatorname{DIVinN\_at}\big(Fm.L(x,i),j,C\big)
-$$
-
-holds.
-
----
-
-## D16. `Formalism.MainNotions.BesselId`
-
-For explicit $D:\texttt{D7}$, the proposition $\operatorname{BesselId}(D)$ is the conjunction of:
-
-1. $D.BuRational$ holds;
-2. there exists a linear isometric equivalence
-   
-
-$$
-V:D.what_2.EE\simeq_{\mathbb C} D.what_2.EE
-$$
-
-   such that for every word $u:D.what_2.Word$, there exists a nonzero complex scalar $a$ and a linear isometric equivalence
-   
-
-$$
-U:D.what_2.Mu(u)\simeq_{\mathbb C}D.what_2.Mu(u)
-$$
-
-   with
-   
-
-$$
-D.what_2.Bu(u,\varphi,F)
-   =
-   a\cdot D.besS\big(u,U(\varphi),V(F)\big)
-$$
-
-   for all $\varphi:D.what_2.Mu(u)$ and $F:D.what_2.EE$.
-
-Here $D.besS$ is the Bessel-type expression attached to $D$ from the reference material.
-
----
-
-## D17. `Formalism.MainNotions.NprimeMuR`
-
-Let $D:\texttt{D7}$ be implicit and let $L:\texttt{SizeData}_2(D)$ and $C:\mathbb R$ be explicit. The proposition $\operatorname{NprimeMuR}(L,C)$ asserts that for every word $u:D.what_2.Word$,
-
-$$
+<!-- lean: Formalism.MainNotions.NprimeMuR -->
+**Definition 17 (Prime-level mu comparison).** For \(D,L,C\), the prime-level mu comparison holds if for every word \(u\),
+\[
 \left|
-\mu(D.div.Nu(u))
--
-\mu(L.NuH(u))
--
-\sum_{w\in L.supp}\operatorname{sz}(w,L.sg(u,w))
+\mu(Nu_u)-\mu(NuH_{L,u})
+-\sum_{w\in\mathrm{supp}(L)}\mathrm{sz}(w,\mathrm{sg}_L(u,w))
+\right|
+\le C\,X''_L(n_D).
+\]
+Here \(\mu\) is the normalized Harder–Narasimhan slope invariant, \(NuH_{L,u}\) is the Hermitian lattice datum with the same vector space, basis, and Hermitian matrix as \(Nu_u\) but with lattice \(\Lambda_{L,u}\),
+\[
+\mathrm{sz}(w,y)=2\,\mathrm{lwP}(w)\,\mathrm{ramIdx}(w)\,y,
+\]
+and
+\[
+\mathrm{sg}_L(u,w)=
+\sum_{j=1}^{m_D}\bigl(\mathrm{gainD}_j(w)+F_j(w)-E_u(j,w)\bigr),
+\]
+with \(\mathrm{gainD}_j(w)=0\) if \(\mathrm{resChar}(w)\in \mathrm{Drop}_L\), and \(\mathrm{gainD}_j(w)=\mathrm{gain}_j(w)\) otherwise.
+
+<!-- lean: Formalism.MainNotions.NuFullF -->
+**Definition 18 (Fullness of the Nu lattices).** A family \(\mathcal F\) satisfies fullness of the Nu lattices if there is \(x_0\) such that for every \(x\ge x_0\) and every \(i\in I_x\), the datum \(D_{x,i}\) has the property that for every word \(u\), the lattice \(\Lambda_{\nu,u}\) is finitely generated and spans the whole vector space \(V_{\nu,u}\).
+
+<!-- lean: Formalism.MainNotions.LinkMu -->
+**Definition 19 (Family mu comparison).** A family \(\mathcal F\) satisfies the mu comparison if there exist \(C,x_0\) such that for every \(x\ge x_0\) and every \(i\in I_x\), the prime-level mu comparison holds for \(L_{x,i}\) with constant \(C\).
+
+<!-- lean: Formalism.MainNotions.LinkDIV_at -->
+**Definition 20 (Divisor hypotheses).** For \(D,L,C,C_{\mathrm{abs}},C_H\), the divisor hypotheses are the following conjunction.
+
+1. The map \(Bk_u\) sends the lattice \(\Lambda_{\nu,u}\) into the dual lattice \(\Lambda_{RR}^*\), for every word \(u\).
+
+2. The lattice-frame mean satisfies
+\[
+\mathrm{sFrame}(Nu,h)+\mu_{\max}(RR)\le x^{C_H}b,
+\]
+where
+\[
+\mathrm{sFrame}(Nu,h)=
+\frac{\sum_u \mathrm{rank}(Nu_u)\bigl(\mu(Nu_u)-h_u\bigr)}
+{\sum_u \mathrm{rank}(Nu_u)}.
+\]
+
+3. The zero-above condition holds: for every \(u\), every \(j\in\{1,\dots,m_D\}\), and every place \(w\), if
+\[
+X''(n_D)<\mathrm{resChar}(w),\quad
+\mathrm{resChar}(w)\ne T_u,\quad
+\mathrm{resChar}(w)\notin\{g_0,g_1\},\quad
+\mathrm{resChar}(w)\ne d_D,
+\]
+and \(\mathrm{resChar}(w)\nmid D_{\Gamma,u}\), then
+\[
+\mathrm{gain}_j(w)=0,\qquad E_u(j,w)=0.
+\]
+
+4. The Bessel identity of Definition 16 holds for \(D\).
+
+5. The lattice \(\Lambda_{RR}\) is finitely generated and spans \(V_{RR}\).
+
+6. For every word \(u\), if \(Bk_u\ne0\), then
+\[
+\mathrm{htMap}(Nu_u,RR^*,Bk_u)\le h_u,
+\]
+where \(\mathrm{htMap}(Nu_u,RR^*,Bk_u)\) is the height functional equal to the average over infinite places of the logarithm of the squared operator norm of \(Bk_u\) with respect to the Hermitian metrics of \(Nu_u\) and \(RR^*\).
+
+7. For every word \(u\),
+\[
+\mu(RR^*)+h_u-\mathrm{Fo}_L
+\le
+\mathrm{MAIN}_L(u)
++C\,|\mathcal T_D|\,a\,La_L
++C\,m_D\,(B_{0,L}+N_{c,L})\,x^{C_{\mathrm{abs}}\varepsilon}.
+\]
+Here
+\[
+\mathrm{Fo}_L=\sum_{j=1}^{m_D}\sum_{w\in\mathrm{supp}(L)}\mathrm{sz}(w,F_j(w)),
+\]
+and
+\[
+\mathrm{MAIN}_L(u)=
+\sum_{t\in\mathcal T_D}
+\left[
+m_D\bigl(\phi(a_T(t))-a_T(t)\log\Omega_L\bigr)
+-a_T(t)\log T_u
+\right],
+\]
+with \(\phi(y)=y\log y-y\), \(\log\Omega_L=\gamma+\log(\pi/v_D)-\ell'_{1,L}\), \(v_D=rd_E(D)/2\), and \(rd_E(D)=|\Delta_E|^{1/[E:\mathbb Q]}\).
+
+8. For every \(u\) and every \(j\in\{1,\dots,m_D\}\),
+\[
+\left|
+\sum_{w\in\mathrm{supp}(L)}\mathrm{sz}(w,E_u(j,w))
+-\left(\sum_{t\in\mathcal T_D}a_T(t)\right)\log(g_0g_1)
+\right|
+\le C\,B_{0,L}.
+\]
+
+9. For every pair of words \(u,u'\),
+\[
+\left|
+h_u+\left(\sum_{t\in\mathcal T_D}a_T(t)\right)\log T_u
+-h_{u'}-\left(\sum_{t\in\mathcal T_D}a_T(t)\right)\log T_{u'}
 \right|
 \le
-C\cdot L.sc.X''(D.R.n).
-$$
+C\left(|\mathcal T_D|\,a\,La_L+m_D\,B_{0,L}\right).
+\]
 
-Here $L.NuH(u)$ is the Hermitian lattice obtained from $D.div.Nu(u)$ by replacing its lattice with $L.NuLat(u)$. The quantity $\operatorname{sz}(w,y)$ is
+<!-- lean: Formalism.MainNotions.LinkDIV -->
+**Definition 21 (Family divisor hypotheses).** For a family \(\mathcal F\) over \(\varepsilon\) and real constants \(C_{\mathrm{abs}},C_H\), the family divisor hypotheses hold if there exist \(C,x_0\) such that for every \(x\ge x_0\) and every \(i\in I_x\), the divisor hypotheses of Definition 20 hold for \(L_{x,i}\) with constants \(C,C_{\mathrm{abs}},C_H\).
 
-$$
-\operatorname{sz}(w,y)=2\,L.lwP(w)\,(D.what_2.places.ramIdx(w):\mathbb R)\,y,
-$$
+<!-- lean: Formalism.MainNotions.LinkDIVt -->
+**Definition 22 (Conditional transfer of divisor hypotheses).** For \(\mathcal F,C_{\mathrm{abs}},C_H\), the conditional transfer condition is the implication
+\[
+\mathrm{LinkEta}(\mathcal F)\ \text{and}\ \mathrm{DIVinN}(\mathcal F)
+\quad\Longrightarrow\quad
+\mathrm{LinkDIV}(\mathcal F,C_{\mathrm{abs}},C_H).
+\]
 
-and
+<!-- lean: Formalism.MainNotions.InertK -->
+**Definition 23 (Inert or signal class).** For an ambient datum \(D\) and prime \(p\), the predicate \(\mathrm{InertK}_D(p)\) holds if \(\mathrm{cls}_D(p)\) is either the signal class or the inert class.
 
-$$
-L.sg(u,w)=\sum_{j=1}^{D.R.m}\big(L.gainD(j,w)+L.F(j,w)-L.E(u,j,w)\big),
-$$
-
-where $L.gainD(j,w)=0$ if $D.what_2.places.resChar(w)\in L.drop$, and $L.gainD(j,w)=L.gain(j,w)$ otherwise.
-
----
-
-## D18. `Formalism.MainNotions.NuFullF`
-
-Let $\varepsilon:\mathbb R$ be implicit and let $Fm:\texttt{FamP}(\varepsilon)$ be explicit. The proposition $\operatorname{NuFullF}(Fm)$ asserts that there exists $x_0\in\mathbb R$ such that for all real $x\ge x_0$ and all $i:Fm.Ix(x)$,
-
-$$
-(Fm.D(x,i)).NuFull
-$$
-
-holds, i.e. for every word $u$, the lattice $(D.div.Nu(u)).L$ is finitely generated and spans the whole ambient space over $D.what_2.LL$.
-
----
-
-## D19. `Formalism.MainNotions.LinkMu`
-
-Let $\varepsilon:\mathbb R$ be implicit and let $Fm:\texttt{FamP}(\varepsilon)$ be explicit. The proposition $\operatorname{LinkMu}(Fm)$ asserts that there exist $C,x_0\in\mathbb R$ such that for all real $x\ge x_0$ and all $i:Fm.Ix(x)$,
-
-$$
-\operatorname{NprimeMuR}\big(Fm.L(x,i),C\big)
-$$
-
-holds, with the implicit $D$ taken to be $Fm.D(x,i)$.
-
----
-
-## D20. `Formalism.MainNotions.LinkDIV_at`
-
-Let $D:\texttt{D7}$ be implicit and let $L:\texttt{SizeData}_2(D)$, $C:\mathbb R$, $Cabs:\mathbb R$, and $CH:\mathbb R$ be explicit. The proposition $\operatorname{LinkDIV\_at}(L,C,Cabs,CH)$ is the conjunction of the following statements.
-
-1. $D.div.OneMapIntoCC$.
-
-2. With $x=L.sc.x$ and $b=L.sc.b$,
-   
-
-$$
-\texttt{sFrame}(D.div.Nu,D.div.h)+D.div.RR.muMax
-   \le
-   x^{CH}\,b.
-$$
-
-3. $L.ZeroAbove$.
-
-4. $\operatorname{BesselId}(D)$.
-
-5. $D.RRFull$.
-
-6. For every word $u$, if $D.div.Bk(u)\ne 0$, then
-   
-
-$$
-\texttt{HN.htMap}\big((D.div.Nu(u)).b,(D.div.Nu(u)).X,
-   D.div.RR.dualB,D.div.RR.dualX,D.div.Bk(u)\big)
-   \le
-   D.div.h(u).
-$$
-
-7. For every word $u$,
-   
-
-$$
-D.div.RR.muDual+D.div.h(u)-L.Fo
-   \le
-   L.MAIN(u)
-   +
-   C\,|D.host.TT|\,L.sc.a\,L.La
-   +
-   C\,(D.R.m:\mathbb R)\,(L.B0+L.Nc)\,x^{Cabs\cdot L.sc.\varepsilon},
-$$
-
-   where $|D.host.TT|$ is the cardinality of the finite set $D.host.TT$, cast to $\mathbb R$.
-
-8. For every word $u$ and every $j\in\texttt{SizeData₂.lifts}(D)$,
-   
-
-$$
-\left|
-   \sum_{w\in L.supp}\operatorname{sz}(w,L.E(u,j,w))
-   -
-   \left(\sum_{t\in D.host.TT}(L.aT(t):\mathbb R)\right)
-   \log\big((D.host.g(0):\mathbb R)(D.host.g(1):\mathbb R)\big)
-   \right|
-   \le
-   C\,L.B0.
-$$
-
-9. For all words $u,u'$,
-   
-
-$$
-\left|
-   \left(
-   D.div.h(u)+
-   \left(\sum_{t\in D.host.TT}(L.aT(t):\mathbb R)\right)
-   \log((D.mem(u)).A.T:\mathbb R)
-   \right)
-   -
-   \left(
-   D.div.h(u')+
-   \left(\sum_{t\in D.host.TT}(L.aT(t):\mathbb R)\right)
-   \log((D.mem(u')).A.T:\mathbb R)
-   \right)
-   \right|
-   \le
-   C\left(
-   |D.host.TT|\,L.sc.a\,L.La
-   +
-   (D.R.m:\mathbb R)\,L.B0
-   \right).
-$$
-
----
-
-## D21. `Formalism.MainNotions.LinkDIV`
-
-Let $\varepsilon:\mathbb R$ be implicit and let $Fm:\texttt{FamP}(\varepsilon)$, $Cabs:\mathbb R$, and $CH:\mathbb R$ be explicit. The proposition $\operatorname{LinkDIV}(Fm,Cabs,CH)$ asserts that there exist $C,x_0\in\mathbb R$ such that for all real $x\ge x_0$ and all $i:Fm.Ix(x)$,
-
-$$
-\operatorname{LinkDIV\_at}\big(Fm.L(x,i),C,Cabs,CH\big)
-$$
-
-holds, with the implicit $D$ taken to be $Fm.D(x,i)$.
-
----
-
-## D22. `Formalism.MainNotions.LinkDIVt`
-
-Let $\varepsilon:\mathbb R$ be implicit and let $Fm:\texttt{FamP}(\varepsilon)$, $Cabs:\mathbb R$, and $CH:\mathbb R$ be explicit. The proposition $\operatorname{LinkDIVt}(Fm,Cabs,CH)$ is the implication
-
-$$
-\operatorname{LinkEta}(Fm)\to
-\operatorname{DIVinN}(Fm)\to
-\operatorname{LinkDIV}(Fm,Cabs,CH).
-$$
-
-Thus, under the local-covering condition and the $DIVinN$ estimate, it asserts the full $\operatorname{LinkDIV}$ bound.
-
----
-
-## D23. `Formalism.MainNotions.InertK`
-
-For explicit $D:\texttt{D7}$ and $p:\mathbb N$, the proposition $\operatorname{InertK}(D,p)$ asserts
-
-$$
-D.host.cls(p)=\texttt{PrimeClass.signal}
-\quad\text{or}\quad
-D.host.cls(p)=\texttt{PrimeClass.inertClass}.
-$$
-
-There is no hypothesis that $p$ itself is prime.
-
----
-
-## D24. `Formalism.MainNotions.flG`
-
-Let $D:\texttt{D7}$ be implicit and let $L:\texttt{SizeData}_2(D)$, $C:\mathbb R$, and $p:\mathbb N$ be explicit. This defines
-
-$$
-\operatorname{flG}(L,C,p)
-=
-C\,(D.R.f:\mathbb R)\,((D.R.N(D.R.m)):\mathbb R)^2
-\log_p(L.sc.a)
+<!-- lean: Formalism.MainNotions.flG -->
+**Definition 24 (Prime growth function).** For a size datum \(L\), real \(C\), and natural number \(p\), define
+\[
+flG_L(C,p)=
+C f_D\,N_D(m_D)^2\log_p(a)
 +
-C\,(D.R.f:\mathbb R)\left(\log_p(L.sc.a)\right)^2,
-$$
+C f_D(\log_p(a))^2.
+\]
 
-where $\log_p$ is the real logarithm base $p$. The natural numbers $D.R.f$ and $D.R.N(D.R.m)$ are cast to $\mathbb R$.
+<!-- lean: Formalism.MainNotions.rG -->
+**Definition 25 (Rounded epsilon scale).** For real \(\varepsilon\), define
+\[
+rG(\varepsilon)=
+\left\lceil \frac{8\bigl((2+8\varepsilon)+2\bigr)}{\varepsilon}\right\rceil_{\ge0}+1,
+\]
+where the outer ceiling is the least nonnegative integer at least the given real number.
 
----
+<!-- lean: Formalism.MainNotions.leastPowerExponent -->
+**Definition 26 (Least power exponent).** For a size datum \(L\) and natural number \(p\), define
+\[
+e_{\mathrm{pow},L}(p)=
+\left\lceil \log_p\bigl(k_D^2 x^{3A}\bigr)\right\rceil_{\ge0}+1,
+\qquad A=26.
+\]
 
-## D25. `Formalism.MainNotions.rG`
-
-For explicit $\varepsilon:\mathbb R$, this defines the natural number
-
-$$
-\operatorname{rG}(\varepsilon)
-=
-\left\lceil
-\frac{8\big((2+8\varepsilon)+2\big)}{\varepsilon}
-\right\rceil_{\mathbb N}
-+
-1,
-$$
-
-where $\lceil\cdot\rceil_{\mathbb N}$ denotes the natural-number ceiling of a real number.
-
----
-
-## D26. `Formalism.MainNotions.leastPowerExponent`
-
-Let $D:\texttt{D7}$ be implicit and let $L:\texttt{SizeData}_2(D)$ and $p:\mathbb N$ be explicit. This defines the natural number
-
-$$
-\operatorname{leastPowerExponent}(L,p)
-=
-\left\lceil
-\log_p\!\left(
-(D.R.k:\mathbb R)^2\,(L.sc.x)^{3\,\texttt{Scale.A}}
-\right)
-\right\rceil_{\mathbb N}
-+
-1.
-$$
-
-Here `Scale.A` is the real constant $26$, so the exponent is $x^{78}$, and $\log_p$ is the real logarithm base $p$.
-
----
-
-## D27. `Formalism.MainNotions.loG`
-
-Let $D:\texttt{D7}$ be implicit and let $L:\texttt{SizeData}_2(D)$, $C:\mathbb R$, $bo:\mathbb R$, and $p:\mathbb N$ be explicit. Let $s=L.sc$, $x=s.x$, $b'=s.b'$, $a=s.a$, $\eta=L.etaSz$, $Sc=L.Sc$, $\delta_1=s.delta1$, and $w''(n)=s.w''(D.R.n)$. Define
-
-$$
+<!-- lean: Formalism.MainNotions.loG -->
+**Definition 27 (Local lower growth).** For a size datum \(L\), real \(C,bo\), and natural number \(p\), write \(\mathrm{cls}=\mathrm{cls}_D(p)\). Define
+\[
 pr=
 \begin{cases}
-C\,\operatorname{rG}(s.\varepsilon)\,b'\,\log x,
-& \text{if }D.host.cls(p)=\texttt{PrimeClass.inertClass}
-\text{ and }p<s.p0(D.R.k),\\[2mm]
-C\left(
-\dfrac{b'}{x}+\eta+Sc+
-\dfrac{(w''(D.R.n)+D.R.t)\log x}{\delta_1}
-\right)+bo,
-& \text{if }D.host.cls(p)=\texttt{PrimeClass.inertClass},\\
-& \quad p\ge s.p0(D.R.k),\ p<s.X',\\[2mm]
-0, & \text{otherwise}.
+C\,rG(\varepsilon)\,b'\log x,
+&\mathrm{cls}=\text{inert},\ p<p_0(k_D),\\[1ex]
+C\left(\dfrac{b'}{x}+\eta_{\mathrm{sz},L}+S_{c,L}+(w''(n_D)+t_D)\dfrac{\log x}{\delta_1}\right)+bo,
+&\mathrm{cls}=\text{inert},\ p_0(k_D)\le p<X',\\[1ex]
+0,&\text{otherwise},
 \end{cases}
-$$
-
-Define
-
-$$
+\]
+and
+\[
 orr=
 \begin{cases}
 C\log x\left(
-\dfrac{L.LaG\cdot a}{p\cdot D.R.k}
+\dfrac{La_{G,L}\,a}{p\,k_D}
 +
 \begin{cases}
-a\,p^{-\operatorname{leastPowerExponent}(L,p)}, & \text{if }p<s.p0(D.R.k),\\
-a/p^2, & \text{if }p\ge s.p0(D.R.k),
+a\,p^{-e_{\mathrm{pow},L}(p)},&p<p_0(k_D),\\
+a/p^2,&p\ge p_0(k_D),
 \end{cases}
 \right),
-& \text{if }D.host.cls(p)=\texttt{PrimeClass.inertClass}\text{ and }p<s.X',\\[3mm]
-0, & \text{otherwise}.
+&\mathrm{cls}=\text{inert},\ p<X',\\[1ex]
+0,&\text{otherwise}.
 \end{cases}
-$$
-
+\]
 Then
+\[
+loG_L(C,bo,p)=
+C(S_{c,L}+k_D+\eta_{\mathrm{sz},L})\log_p(2a)+pr+orr.
+\]
 
-$$
-\operatorname{loG}(L,C,bo,p)
-=
-C\,(L.Sc+D.R.k+L.etaSz)\,
-\log_p(2s.a)
-+
-pr+orr.
-$$
+<!-- lean: Formalism.MainNotions.LinkG_at -->
+**Definition 28 (Pointwise growth input).** For a prime ideal \(\mathfrak p\) of \(\mathcal O_{LL}\), a natural number \(k\), and \(\mathcal O_{LL}\)-submodules \(A,B\subseteq V_{\nu,u}\), write \(\mathrm{LocLe}(\mathfrak p,k,A,B)\) to mean that for every \(x\in A\) there exists \(s\in\mathcal O_{LL}\setminus\mathfrak p\) such that \(s\cdot x\in\mathfrak p^k B\). Let \(M_{\mathrm{ram},D}(u)\subseteq V_{\nu,u}\) denote the preimage of the base ramified \(\mathcal O_{LL}\)-lattice at \(u\) under the comparison embedding into \(V_{\nu,u}\). For \(D,L\), a growth instance \(X\), growth constants \(K_{\mathrm{g}}\), and real \(C,bo\), the pointwise growth input is the conjunction of the following four statements.
 
-All occurrences of natural numbers in real arithmetic are cast to $\mathbb R$.
+1. For every word \(u\) and every place \(w\) with \(\mathrm{resChar}(w)\ne T_u\),
+\[
+\mathrm{LocLe}\bigl(\mathfrak p_w,\lfloor \mathrm{ur}_D(w,\tau_L(w))\rfloor,
+\Lambda_{L,u},M_{\mathrm{ram},D}(u)\bigr),
+\]
+\[
+\mathrm{lenMN}_L(u,w)\le duS_D(u)\,(\tau_L(w)+\mathrm{io}_L(w)),
+\]
+and if \(VV_X(K_{\mathrm{g}},\mathrm{resChar}(w))=\varnothing\), then
+\[
+\tau_L(w)=0,\qquad \mathrm{io}_L(w)=0,\qquad \mathrm{lenMN}_L(u,w)=0.
+\]
+Here \(\mathrm{ur}_D(w,y)=\mathrm{ramIdx}(w)y\).
 
----
-
-## D28. `Formalism.MainNotions.LinkG_at`
-
-Let $D:\texttt{D7}$ and $L:\texttt{SizeData}_2(D)$ be implicit, and let $X:\texttt{G.Inst}(D,L)$, $K:\texttt{G.Consts}$, $C:\mathbb R$, and $bo:\mathbb R$ be explicit. The proposition $\operatorname{LinkG\_at}(X,K,C,bo)$ is the conjunction of the following statements.
-
-1. For every word $u:D.what_2.Word$ and every place $w:D.what_2.places.Pl$, if
-   
-
-$$
-D.what_2.places.resChar(w)\ne (D.mem(u)).A.T,
-$$
-
-   then all three of the following hold:
-   - 
-
-$$
-\texttt{DV.LocLe}\big(
-     D.plEq(w),
-     \big\lfloor \texttt{DV.ur}(D,w,L.tau(w))\big\rfloor_{\mathbb N},
-     L.NuLat(u),
-     \texttt{DV.MramL}(D,u)
-     \big),
-$$
-
-     where $\texttt{DV.ur}(D,w,y)=(D.what_2.places.ramIdx(w):\mathbb R)y$;
-   - 
-
-$$
-(L.lenMN(u,w):\mathbb R)
-     \le
-     (D.duS(u):\mathbb R)\,(L.tau(w)+L.io(w));
-$$
-
-   - if
-     
-
-$$
-\texttt{G.VV}(X,K,\texttt{G.aL}(L),\texttt{G.bL}(L),
-     D.what_2.places.resChar(w))=\varnothing,
-$$
-
-     then
-     
-
-$$
-L.tau(w)=0,\qquad L.io(w)=0,\qquad L.lenMN(u,w)=0.
-$$
-
-2. For every $p:\mathbb N$ and every $t_0\in \texttt{G.VV}(X,K,\texttt{G.aL}(L),\texttt{G.bL}(L),p)$,
-   
-
-$$
-\texttt{G.Sv}(X,K,\texttt{G.aL}(L),\texttt{G.bL}(L),p,t_0)
-   \le
-   2\,(D.R.m:\mathbb R)\,(\texttt{G.Nv}(X,p,t_0):\mathbb R)\,\frac{L.sc.a}{p}.
-$$
-
-3. For every place $w:D.what_2.places.Pl$, if
-   
-
-$$
-\operatorname{InertK}(D,D.what_2.places.resChar(w))
-   \quad\text{and}\quad
-   (D.what_2.places.resChar(w):\mathbb R)\le L.sc.X''(D.R.n),
-$$
-
-   then:
-   - for every $j\in\texttt{SizeData₂.lifts}(D)$,
-     
-
-$$
-0\le L.gain(j,w)
-     \quad\text{and}\quad
-     L.gain(j,w)\le
-     \frac{4\,|D.host.TT|\,L.sc.a}{(D.what_2.places.resChar(w):\mathbb R)};
-$$
-
-   - the inequality
-     
-
-$$
-\sum_{j\in\texttt{lifts}(D)}
-     \sum_{t\in L.TTw(w)}
-     \left(
-     L.vonMangoldtClassSum(j,t,D.what_2.places.resChar(w))
-     -
-     \operatorname{loG}(L,C,bo,D.what_2.places.resChar(w))
-     \right)
-     -
-     (D.R.m:\mathbb R)\,
-     \operatorname{flG}(L,C,D.what_2.places.resChar(w))
-     \le
-     \left(
-     \sum_{j\in\texttt{lifts}(D)}L.gain(j,w)
-     \right)
-     -
-     L.tau(w).
-$$
-
-4. $\texttt{G.ServedOrbitsContained}(X,K,\texttt{G.aL}(L),\texttt{G.bL}(L))$.
-
-5. $\texttt{G.MeanKappaBound}(X,K)$.
-
----
-
-## D29. `Formalism.MainNotions.LinkG`
-
-Let $\varepsilon:\mathbb R$ be implicit and let $Fm:\texttt{FamP}(\varepsilon)$ be explicit. The proposition $\operatorname{LinkG}(Fm)$ asserts that there exist $C,x_0\in\mathbb R$ and a function $\delta:\mathbb R\to\mathbb R$ such that
-
-$$
-\delta(x)\to 0\quad\text{as }x\to+\infty,
-$$
-
-and for all real $x\ge x_0$ and all $i:Fm.Ix(x)$,
-
-$$
-\operatorname{LinkG\_at}\left(
-Fm.Gx(x,i),
-Fm.GK,
-C,
-\big((Fm.L(x,i)).sc.b\big)^{\delta(x)}
-\right)
-$$
-
-holds.
-
----
-
-## D30. `Formalism.MainNotions.hsDiagFull`
-
-For explicit $D:\texttt{D7}$ and $u:D.what_2.Word$, this defines
-
-$$
-\operatorname{hsDiagFull}(D,u)
-=
-\texttt{S.hsNormSq}\big(
-\texttt{S.KD}(D,u,u)
--
-\operatorname{id}_{\mathbb C}(D.s.Cu(u))
-\big).
-$$
-
-Thus it is the squared Hilbert–Schmidt norm of the endomorphism
-
-$$
-\texttt{S.KD}(D,u,u)-\operatorname{id}
-$$
-
-of the Hilbert space $D.s.Cu(u)$.
-
----
-
-## D31. `Formalism.MainNotions.LinkS_at`
-
-Let $D:\texttt{D7}$ be implicit and let $L:\texttt{SizeData}_2(D)$, $C_0:\mathbb R$, $Gam:\mathbb R$, $\eta_0:\mathbb R$, $\eta_1:\mathbb R$, and $e_0:\mathbb R$ be explicit. The proposition $\operatorname{LinkS\_at}(L,C_0,Gam,\eta_0,\eta_1,e_0)$ is the implication:
-
-if for every word $u:D.what_2.Word$,
-
-$$
-C_0^{-1}
+2. For every natural number \(p\) and every \(t_0\in VV_X(K_{\mathrm{g}},p)\),
+\[
+Sv_X(K_{\mathrm{g}},p,t_0)
 \le
-\frac{(D.duS(u):\mathbb R)\,Gam^2}{D.what_2.Dstar}
+2m_D\,Nv_X(p,t_0)\,\frac{a}{p}.
+\]
+
+3. For every place \(w\) with \(\mathrm{InertK}_D(\mathrm{resChar}(w))\) and \(\mathrm{resChar}(w)\le X''(n_D)\),
+\[
+0\le \mathrm{gain}_j(w)\le
+\frac{4|\mathcal T_D|\,a}{\mathrm{resChar}(w)}
+\qquad(j=1,\dots,m_D),
+\]
+and
+\[
+\sum_{j=1}^{m_D}\sum_{t\in TT_{w,L}(w)}
+\bigl(\mathrm{vMCS}_L(j,t,\mathrm{resChar}(w))
+-loG_L(C,bo,\mathrm{resChar}(w))\bigr)
+-m_D\,flG_L(C,\mathrm{resChar}(w))
 \le
-C_0,
-$$
+\sum_{j=1}^{m_D}\mathrm{gain}_j(w)-\tau_L(w).
+\]
+Here
+\[
+\mathrm{vMCS}_L(j,t,p)=
+\sum_{i=0}^{\lfloor\log_p(\max(0,a_T(t)))\rfloor+1}
+\begin{cases}
+\max\left(0,\dfrac{a_T(t)}{p^i}-w_{\mathrm{part},L}(j,t,p,i)\right),&i\text{ odd},\\
+0,&i\text{ even},
+\end{cases}
+\]
+with the convention \(\lfloor\log_p m\rfloor=0\) for \(m\le 1\) or \(p\le 1\).
 
-then all three of the following hold:
+4. The served-orbits containment and mean-kappa bound hold. The served-orbits containment says that whenever \(p\) is a candidate and
+\[
+\mathrm{Sig}_X(K_{\mathrm{g}},p)\le x^{-\varepsilon},
+\]
+then \(\mathrm{goodReps}_X(p)\subseteq VV_X(K_{\mathrm{g}},p)\). The mean-kappa bound says that for every candidate \(p\) and every \(t_0\in\mathrm{goodReps}_X(p)\), the mean of the local capacity over the top-orbit box is at most \(Nv_X(p,t_0)x^{-12}\), and, when \(p<p_0(k_D)\), for every pair of integer-valued functions \(a,b:HH_D\to\mathbb Z\), the pointwise capacity \(\mathrm{kapv}_X(K_{\mathrm{g}},a,b,p,t_0)\) is also at most \(Nv_X(p,t_0)x^{-12}\).
 
-1. for all words $u,u'$ with $u\ne u'$,
-   
+<!-- lean: Formalism.MainNotions.LinkG -->
+**Definition 29 (Family growth input).** A family \(\mathcal F\) satisfies the growth input if there exist real constants \(C,x_0\) and a function \(\delta:\mathbb R\to\mathbb R\) with \(\delta(x)\to0\) as \(x\to\infty\) such that for every \(x\ge x_0\) and every \(i\in I_x\), the pointwise growth input holds for
+\[
+\bigl(D_{x,i},L_{x,i},X_{x,i},K_{\mathcal F},C,b^{\delta(x)}\bigr),
+\]
+where \(X_{x,i}\) and \(K_{\mathcal F}\) are the growth instance and growth constants attached to the family.
 
-$$
-L.hsSq(u,u')
-   \le
-   (1+\eta_0)\,
-   \frac{(D.duS(u):\mathbb R)(D.duS(u'):\mathbb R)}{D.what_2.Dstar};
-$$
-
-2. for every word $u$,
-   
-
-$$
-\operatorname{hsDiagFull}(D,u)
-   \le
-   e_0\,(D.duS(u):\mathbb R);
-$$
-
-3. 
-
-$$
-(D.what_2.Dall:\mathbb R)
-   \le
-   (1+\eta_1)\,D.what_2.Dstar.
-$$
-
----
-
-## D32. `Formalism.MainNotions.GamOf`
-
-Let $D:\texttt{D7}$ be implicit and let $L:\texttt{SizeData}_2(D)$ be explicit. This defines
-
-$$
-\operatorname{GamOf}(L)
+<!-- lean: Formalism.MainNotions.hsDiagFull -->
+**Definition 30 (Full diagonal Hilbert–Schmidt defect).** For an ambient datum \(D\) and word \(u\), define
+\[
+\mathrm{hsDiagFull}_D(u)
 =
-\exp\!\left(
-L.CGam\cdot(D.R.m:\mathbb R)^5\cdot(D.R.f:\mathbb R)\cdot L.sc.L
-\right).
-$$
+\left\|KD_D(u,u)-\mathrm{id}_{Cu_u}\right\|_{\mathrm{HS}}^2,
+\]
+where
+\[
+KD_D(u,u')=
+c_0(u)^{-1/2}c_0(u')^{-1/2}(Pu(u))^*Pu(u'),
+\]
+and
+\[
+c_0(u)=\frac{\mathrm{vol}_N(u)\,\mathrm{vol}_H(u)}{\dim\pi_u},
+\]
+where \(\mathrm{vol}_N(u)>0\) and \(\mathrm{vol}_H(u)>0\) are the unipotent and subgroup volume parameters attached to the word \(u\) in the Schur/kernel package of \(D\), and \(\dim\pi_u\) is the representation dimension attached to \(u\). The Hilbert–Schmidt squared norm is taken with respect to the orthonormal basis of \(Cu_u\).
 
-Here $L.sc.L=(L.sc.x)^{L.sc.\varepsilon}$.
+<!-- lean: Formalism.MainNotions.LinkS_at -->
+**Definition 31 (Schur diagonal link at a size datum).** For \(D,L\) and real constants \(C_0,Gam,\eta_0,\eta_1,e_0\), the Schur diagonal link holds if, whenever
+\[
+C_0^{-1}\le \frac{duS_D(u)\,Gam^2}{D_{\star,D}}\le C_0
+\qquad\text{for all }u,
+\]
+then the following three estimates hold:
+\[
+\mathrm{hsSq}_L(u,u')\le
+(1+\eta_0)\frac{duS_D(u)\,duS_D(u')}{D_{\star,D}}
+\qquad(u\ne u'),
+\]
+\[
+\mathrm{hsDiagFull}_D(u)\le e_0\,duS_D(u)
+\qquad\text{for all }u,
+\]
+and
+\[
+D_{\mathrm{all},D}\le (1+\eta_1)D_{\star,D}.
+\]
+Here \(\mathrm{hsSq}_L(u,u')=\|KD_D(u,u')\|_{\mathrm{HS}}^2\).
 
----
+<!-- lean: Formalism.MainNotions.GamOf -->
+**Definition 32 (Gamma factor of a size datum).** For a size datum \(L\), define
+\[
+GamOf(L)=\exp\!\left(C_{\Gamma,L}\cdot m_D^5\cdot f_D\cdot \ell_s\right).
+\]
 
-## D33. `Formalism.MainNotions.LinkS`
+<!-- lean: Formalism.MainNotions.LinkS -->
+**Definition 33 (Family Schur diagonal link).** For a family \(\mathcal F\) and real \(C_0\), the family Schur diagonal link holds if there is \(x_0\) such that for every \(x\ge x_0\) and every \(i\in I_x\), there exist real numbers \(\eta_0,\eta_1,e_0\) satisfying
+\[
+0\le e_0,\qquad
+\eta_0\le \exp(-x^{\varepsilon/8}),\qquad
+\eta_1\le \exp(-x^{\varepsilon/8}),\qquad
+\sqrt{e_0}\le \exp(-x^{\varepsilon/8}),
+\]
+and such that the Schur diagonal link of Definition 31 holds for
+\[
+L_{x,i},\quad C_0,\quad GamOf(L_{x,i}),\quad \eta_0,\eta_1,e_0.
+\]
 
-Let $\varepsilon:\mathbb R$ be implicit and let $Fm:\texttt{FamP}(\varepsilon)$ and $C_0:\mathbb R$ be explicit. The proposition $\operatorname{LinkS}(Fm,C_0)$ asserts that there exists $x_0\in\mathbb R$ such that for all real $x\ge x_0$ and all $i:Fm.Ix(x)$, there exist $\eta_0,\eta_1,e_0\in\mathbb R$ with
+<!-- lean: Formalism.MainNotions.GlobalTheoremInputs -->
+**Definition 34 (Global theorem inputs).** For a family \(\mathcal F\) and real constants \(C_{\mathrm{abs}},C_H,C_0\), the global theorem inputs are the conjunction
+\[
+\mathrm{LinkG}(\mathcal F)\ \wedge\
+\mathrm{LinkS}(\mathcal F,C_0)\ \wedge\
+\mathrm{LinkIRR}(\mathcal F)\ \wedge\
+\mathrm{LinkDIV}(\mathcal F,C_{\mathrm{abs}},C_H)\ \wedge\
+\mathrm{LinkMu}(\mathcal F).
+\]
 
-$$
-0\le e_0,
-$$
+<!-- lean: Formalism.MainNotions.LinkGLOBAL -->
+**Definition 35 (Global chaining implication).** For a family \(\mathcal F\) and real constants \(C_{\mathrm{abs}},C_H,C_0,e_D,e_L\), the global chaining implication asserts that if the chosen-parameter condition \(\mathrm{ChosenE}(\mathcal F,C_0,C_H)\) and the global theorem inputs \(\mathrm{GlobalTheoremInputs}(\mathcal F,C_{\mathrm{abs}},C_H,C_0)\) both hold, then there exist real constants \(K,c_{HH},e_K,C_L,x_0\) such that for every \(x\ge x_0\) with \(x\in W_{\mathcal F}\), the chaining condition \(\mathrm{ChainTied}(\mathcal F,e_D,e_L,K,c_{HH},e_K,C_L,x)\) holds.
 
-$$
-\eta_0\le \exp\!\left(-x^{\varepsilon/8}\right),
-\qquad
-\eta_1\le \exp\!\left(-x^{\varepsilon/8}\right),
-\qquad
-\sqrt{e_0}\le \exp\!\left(-x^{\varepsilon/8}\right),
-$$
+Here \(\mathrm{ChosenE}(\mathcal F,C_0,C_H)\) asserts the existence of positive constants \(C_5,c_6,C_b\) such that, for all sufficiently large \(x\) and all \(i\in I_x\): (i) the second-set cardinality lower bound holds; (ii) \(\frac12\delta_1 n_D\le |\mathcal T_D|\le 2\delta_1 n_D\); (iii) the weighted sum of bad-top counts over large-order inert primes below \(X'\) is at most \(4 C_b x^{-2}\delta_1 n_D\) times the sum of \(\frac{\log p}{p}\); (iv) the character-sum and logarithmic-derivative bounds with constant \(C_5\) hold for the quadratic/host Dirichlet characters of modulus \(8 q_D d_D\); (v) thin-character sums at \(y\ge e^{x^{\varepsilon/3}}/3\) are bounded by \(y\exp(-c_6 x^{\varepsilon/8})\); (vi) \(C_0^{-1}\le duS_D(u)\,GamOf(L)^2/D_{\star,D}\le C_0\) for all \(u\); and (vii) \(|\mathrm{Word}_D|\ge C_0\,GamOf(L)^2 x^{C_H}\).
 
-and such that
-
-$$
-\operatorname{LinkS\_at}\left(
-Fm.L(x,i),C_0,\operatorname{GamOf}(Fm.L(x,i)),\eta_0,\eta_1,e_0
-\right)
-$$
-
-holds.
-
----
-
-## D34. `Formalism.MainNotions.GlobalTheoremInputs`
-
-Let $\varepsilon:\mathbb R$ be implicit and let $Fm:\texttt{FamP}(\varepsilon)$, $Cabs:\mathbb R$, $CH:\mathbb R$, and $C_0:\mathbb R$ be explicit. The proposition $\operatorname{GlobalTheoremInputs}(Fm,Cabs,CH,C_0)$ is the conjunction
-
-$$
-\operatorname{LinkG}(Fm)
-\land
-\operatorname{LinkS}(Fm,C_0)
-\land
-\operatorname{LinkIRR}(Fm)
-\land
-\operatorname{LinkDIV}(Fm,Cabs,CH)
-\land
-\operatorname{LinkMu}(Fm).
-$$
-
----
-
-## D35. `Formalism.MainNotions.LinkGLOBAL`
-
-Let $\varepsilon:\mathbb R$ be implicit and let $Fm:\texttt{FamP}(\varepsilon)$, $Cabs:\mathbb R$, $CH:\mathbb R$, $C_0:\mathbb R$, $eD:\mathbb R$, and $eL:\mathbb R$ be explicit. The proposition
-
-$$
-\operatorname{LinkGLOBAL}(Fm,Cabs,CH,C_0,eD,eL)
-$$
-
-is the implication
-
-$$
-\operatorname{ChosenE}(Fm,C_0,CH)
-\to
-\operatorname{GlobalTheoremInputs}(Fm,Cabs,CH,C_0)
-\to
-\exists K,cHH,eK,CL,x_0\in\mathbb R,\ 
-\forall x\in\mathbb R,\ 
-x\ge x_0 \to x\in Fm.Win \to
-\operatorname{ChainTied}(Fm,eD,eL,K,cHH,eK,CL,x).
-$$
-
-Thus, from the chosen-code existence condition and the global theorem inputs, it produces real constants $K,cHH,eK,CL,x_0$ such that the chained local/global estimate `ChainTied` holds for every sufficiently large $x$ in the family’s window $Fm.Win$.
+The chaining condition \(\mathrm{ChainTied}(\mathcal F,e_D,e_L,K,c_{HH},e_K,C_L,x)\) asserts the existence of a base index \(i_0\in I_x\), integers \(m,f,N\), a point-selection map \(\mathrm{pt}:HH_{D_{x,i_0}}\to I_x\), integer weight sequences \(av,bv:\mathbb N\to\mathbb Z\), a finite top-index type, an \(L\)-chain data package \(Dd\) with constant package \(C_{\mathrm{ch}}\) (satisfying \(e_{\mathrm{div}}\le e_D\), \(e_{\mathrm{loss}}\le e_L\), \(c_{HH,\mathrm{ch}}\le c_{HH}\)), logarithmic-derivative character map \(\ell\), subsets \(TT,T_2\subseteq HH_{D_{x,i_0}}\), weights \(a,w\), bijections matching \(TT\) and the place set, and parameters \(X'',\eta,X',\theta\), such that the point, global, local, and arithmetic tie identities hold linking \(Dd\) to \(\mathcal F\) at scale \(x\), together with the \(L\)-chain size data, error-window bounds (with parameters \(e_K,K\)), \(B\)-\(N\) bounds, growth-inequality hypotheses (with constant \(C_L\)), cost-window bounds, and remaining size bounds.

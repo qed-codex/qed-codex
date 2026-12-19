@@ -1,941 +1,468 @@
 ---
 module: "src/Formalism/SharpRestriction/RamificationFrobenius/TotientGaloisClasses/HostFacts.lean"
-declarations: ["Formalism.HC.jacobi_neg_recip", "Formalism.HC.jacobi_congr", "Formalism.HC.HostRaw.q_prime", "Formalism.HC.HostRaw.d_prime", "Formalism.HC.HostRaw.q_mod_eight", "Formalism.HC.HostRaw.d_mod_sixteen", "Formalism.HC.HostRaw.q_mod_four", "Formalism.HC.HostRaw.d_mod_four", "Formalism.HC.HostRaw.d_mod_eight", "Formalism.HC.HostRaw.q_ne_d", "Formalism.HC.HostRaw.q_ne_two", "Formalism.HC.HostRaw.d_ne_two", "Formalism.HC.HostRaw.coprime_q_d", "Formalism.HC.HostRaw.coprime_QS_q", "Formalism.HC.HostRaw.coprime_QS_d", "Formalism.HC.HostRaw.coprime_QSq_d", "Formalism.HC.HostRaw.coprime_QSd_q", "Formalism.HC.HostRaw.QS_ne_zero", "Formalism.HC.HostRaw.condN_ne_zero", "Formalism.HC.HostRaw.neZero_condN", "Formalism.HC.HostRaw.QS_dvd_condN", "Formalism.HC.HostRaw.q_dvd_condN", "Formalism.HC.HostRaw.d_dvd_condN", "Formalism.HC.HostRaw.tower_dvd_condN", "Formalism.HC.HostRaw.two_dvd_QS", "Formalism.HC.HostRaw.sixteen_dvd_QS", "Formalism.HC.HostRaw.two_dvd_condN", "Formalism.HC.HostRaw.sixteen_dvd_condN", "Formalism.HC.HostRaw.tower_le_QS", "Formalism.HC.HostRaw.q_not_dvd_QS", "Formalism.HC.HostRaw.d_not_dvd_QS", "Formalism.HC.HostRaw.d_not_dvd_QSq", "Formalism.HC.HostRaw.mem_small_iff", "Formalism.HC.HostRaw.two_mem_small", "Formalism.HC.HostRaw.q_notMem_small", "Formalism.HC.HostRaw.d_notMem_small", "Formalism.HC.HostRaw.dvd_QSq_iff", "Formalism.HC.HostRaw.dvd_condN_iff", "Formalism.HC.HostRaw.dvd_condN_iff_small", "Formalism.HC.HostRaw.ne_two_of_not_dvd", "Formalism.HC.HostRaw.ne_q_of_not_dvd", "Formalism.HC.HostRaw.ne_d_of_not_dvd", "Formalism.HC.HostRaw.notMem_small_of_not_dvd", "Formalism.HC.HostRaw.not_dvd_condN_of_inert", "Formalism.HC.HostRaw.CoprimeFifteen.three_not_dvd_QS", "Formalism.HC.HostRaw.CoprimeFifteen.five_not_dvd_QS", "Formalism.HC.HostRaw.CoprimeFifteen.five_not_dvd_condN", "Formalism.HC.HostRaw.CoprimeFifteen.three_not_dvd_condN", "Formalism.HC.HostRaw.psAt_of_coprime", "Formalism.HC.HostRaw.psAt_of_not_coprime", "Formalism.HC.HostRaw.psAt_eq_one_or", "Formalism.HC.HostRaw.val_unitOfCoprime", "Formalism.HC.HostRaw.odd_of_coprime", "Formalism.HC.HostRaw.PsQ.psAt_eq", "Formalism.HC.HostRaw.PsQ.psAt_prime", "Formalism.HC.HostRaw.sqd_mem_K", "Formalism.HC.HostRaw.finrank_K", "Formalism.HC.HostRaw.ncard_primesOver_d", "Formalism.HC.HostRaw.gal_comm", "Formalism.HC.HostRaw.gal_conj", "Formalism.HC.HostRaw.conj_mul_conj", "Formalism.HC.HostRaw.conj_conj", "Formalism.HC.HostRaw.conj_ne_one", "Formalism.HC.HostRaw.conj_sqd", "Formalism.HC.HostRaw.hostEmb", "Formalism.HC.HostAx.finrank_EK", "Formalism.HC.HostAx.frob_iff", "Formalism.HC.HostAx.frob_mem_Psi_iff", "Formalism.HC.HostAx.eta_eq_neg_one_iff", "Formalism.HC.HostAx.hostFiniteOrder", "Formalism.HC.HostAx.hostStab"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "a0b6e82769b94f36ce5273fce0187fe2d5c4f063b2ed4eb7ea2b43b4e411629d", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 76, "undecided": 2, "verified": 71, "wrong": 3}
 ---
 
-# Setting
+# Mathematical Exposition
+
+Let \(\left(\frac{a}{m}\right)\) denote the Jacobi symbol. A frame \(\varphi\) carries natural numbers \(e\) and \(o\), an additive commutative group \(A\) on the finite set \(\{0,1,\dots,o-1\}\), its multiplicative version \(MA\), the group \(G_0=(\mathbb Z^\times)^2\), the element \(c_0=(-1,-1)\in G_0\), the group \(GG=G_0\times MA\), and the element \(\operatorname{cc}=(c_0,1)\in GG\). The map \(\operatorname{chD}:GG\to\mathbb Z^\times\) sends an element of \(GG\) to the second integer coordinate of its \(G_0\)-component, and \(\Psi=\ker\operatorname{chD}\). A frame is a two-group when \(o=2^j\) for some natural number \(j\).
+
+For \(g\in GG\), write \(g_{G_0}\) for its first component in \(G_0\). If \(g_{G_0}=(a,b)\in(\mathbb Z^\times)^2\), then \(a\) is its first integer coordinate and \(b\) is its second integer coordinate. In \(G_0\), the identity is \((1,1)\).
+
+A host datum \(H\) over \(\varphi\) supplies natural numbers \(q\), \(d\), and \(Q\) satisfying:
+- \(q\) and \(d\) are prime;
+- \(q\equiv3\pmod8\);
+- \(d\equiv7\pmod{16}\);
+- \(\left(\frac{-d}{q}\right)=1\);
+- \(e\ge2\);
+- \(Q>0\);
+- \(2^{e+2}\mid Q\);
+- \(Q\) is coprime to \(qd\);
+- for every odd prime \(l\mid Q\), \(\left(\frac{-d}{l}\right)=1\).
+
+We write
+\[
+N=Qqd,\qquad S=\{p:p\text{ is prime and }p\mid Q\}.
+\]
+The datum also contains a Galois number field \(E/\mathbb Q\), a group isomorphism \(g_H:\operatorname{Aut}(E/\mathbb Q)\to GG\), an element \(s\in E\) with \(s^2=-d\), and the rule
+\[
+\sigma(s)=(g_H(\sigma)_{G_0})_2\,s,
+\]
+where \((g_H(\sigma)_{G_0})_2\) is the second integer coordinate of \(g_H(\sigma)_{G_0}\). It contains a monoid homomorphism \(\operatorname{art}_H:(\mathbb Z/N\mathbb Z)^\times\to GG\). For \(p\) coprime to \(N\), let \(u_p\) be the unit class of \(p\) modulo \(N\), and define
+\[
+\psi_H(p)=\text{the first integer coordinate of }\operatorname{art}_H(u_p);
+\]
+if \(p\) is not coprime to \(N\), set \(\psi_H(p)=0\).
+
+The condition \(\operatorname{PsQ}\) means that for every unit \(u\) modulo \(N\), the first integer coordinate of \(\operatorname{art}_H(u)\) equals \(\left(\frac{u}{q}\right)\), using any integer representative of \(u\) modulo \(N\). The condition \(\operatorname{CoprimeFifteen}\) means that \(Q\) is coprime to \(15\). Put \(K=\mathbb Q(s)\), let \(F\) be the maximal real subfield of \(E\), and put \(\iota=g_H^{-1}(\operatorname{cc})\). For an ideal \(\mathfrak a\) in \(\mathcal O_F\), define
+\[
+\eta_F(\mathfrak a)=
+\begin{cases}
+1,&\text{if exactly two primes of }\mathcal O_E\text{ lie over }\mathfrak a,\\
+-1,&\text{otherwise}.
+\end{cases}
+\]
+For a rational prime \(p\), let \(n_K(p)\) be the number of primes of \(\mathcal O_K\) lying over \(p\).
+
+For a rational prime \(p\) and a prime ideal \(P\) of \(\mathcal O_E\) lying over \(p\mathbb Z\), we say that an automorphism \(\sigma\in\operatorname{Aut}(E/\mathbb Q)\) is an *arithmetic Frobenius at \(P\)* (over \(\mathbb Z\)) if \(\sigma\) fixes \(P\) setwise and satisfies \(\sigma(x)\equiv x^p\pmod P\) for every \(x\in\mathcal O_E\).
+
+An augmented host datum \(\mathcal H\) over \(\varphi\) is a host datum \(H\) satisfying the derived host axioms, which include in particular:
+- \([E:\mathbb Q]=4o\);
+- for every prime \(p\nmid N\), every prime \(P\) of \(\mathcal O_E\) lying over \(p\mathbb Z\), and every \(\sigma\in\operatorname{Aut}(E/\mathbb Q)\): \(\sigma\) is an arithmetic Frobenius at \(P\) if and only if \(g_H(\sigma)=\operatorname{art}_H(u)\) for any unit \(u\in(\mathbb Z/N\mathbb Z)^\times\) with \(u\equiv p\pmod N\); and whenever \(\sigma\) is an arithmetic Frobenius at \(P\), the first integer coordinate of \(g_H(\sigma)_{G_0}\) is \(\psi_H(p)\) and the second is \(\left(\frac{-d}{p}\right)\);
+- for every prime \(p\), \(n_K(p)=2\) if and only if \(p=2\) or both \(p\ne2\) and \(\left(\frac{-d}{p}\right)=1\);
+- for every prime \(p\nmid N\), every prime \(P\) of \(\mathcal O_E\) lying over \(p\mathbb Z\), and every arithmetic Frobenius \(\sigma\) at \(P\), \(\eta_F(P\cap\mathcal O_F)=-1\) if and only if \(\operatorname{cc}\in\langle g_H(\sigma)\rangle\).
+
+We use the same notation \(q,d,Q,N,S,E,g_H,s,\operatorname{art}_H,F,K,\iota,\eta_F,\psi_H\) for the underlying host datum of \(\mathcal H\).
+
+<!-- lean: Formalism.HC.jacobi_neg_recip -->
+**Theorem (Quadratic reciprocity with a negative sign).** If \(r\equiv3\pmod4\) and \(p\) is odd, then
+\[
+\left(\frac{-r}{p}\right)=\left(\frac{p}{r}\right).
+\]
+Proof. This is the usual quadratic reciprocity law together with the sign rule for \(\left(\frac{-1}{p}\right)\); the condition \(r\equiv3\pmod4\) determines the sign, and \(p\) odd is needed to apply ordinary reciprocity.
+
+<!-- lean: Formalism.HC.jacobi_congr -->
+**Theorem (Congruence invariance of the Jacobi symbol).** If \(x\equiv y\pmod p\), then
+\[
+\left(\frac{x}{p}\right)=\left(\frac{y}{p}\right).
+\]
+Proof. Reduce \(x\) and \(y\) modulo \(p\); the Jacobi symbol depends only on the residue class modulo its denominator.
+
+<!-- lean: Formalism.HC.HostRaw.q_prime -->
+**Lemma (The number \(q\) is prime).** \(q\) is prime.
+Proof. This is part of the host hypothesis.
+
+<!-- lean: Formalism.HC.HostRaw.d_prime -->
+**Lemma (The number \(d\) is prime).** \(d\) is prime.
+Proof. This is part of the host hypothesis.
+
+<!-- lean: Formalism.HC.HostRaw.q_mod_eight -->
+**Lemma (Residue of \(q\) modulo eight).** \(q\equiv3\pmod8\).
+Proof. This is part of the host hypothesis.
+
+<!-- lean: Formalism.HC.HostRaw.d_mod_sixteen -->
+**Lemma (Residue of \(d\) modulo sixteen).** \(d\equiv7\pmod{16}\).
+Proof. This is part of the host hypothesis.
+
+<!-- lean: Formalism.HC.HostRaw.q_mod_four -->
+**Lemma (Residue of \(q\) modulo four).** \(q\equiv3\pmod4\).
+Proof. This follows from \(q\equiv3\pmod8\).
+
+<!-- lean: Formalism.HC.HostRaw.d_mod_four -->
+**Lemma (Residue of \(d\) modulo four).** \(d\equiv3\pmod4\).
+Proof. This follows from \(d\equiv7\pmod{16}\).
+
+<!-- lean: Formalism.HC.HostRaw.d_mod_eight -->
+**Lemma (Residue of \(d\) modulo eight).** \(d\equiv7\pmod8\).
+Proof. This follows from \(d\equiv7\pmod{16}\).
+
+<!-- lean: Formalism.HC.HostRaw.q_ne_d -->
+**Lemma (The primes \(q\) and \(d\) are distinct).** \(q\ne d\).
+Proof. If \(q=d\), then \(q\equiv3\pmod8\) and \(d\equiv7\pmod{16}\), which are incompatible modulo \(8\).
+
+<!-- lean: Formalism.HC.HostRaw.q_ne_two -->
+**Lemma (\(q\) is not two).** \(q\ne2\).
+Proof. Since \(q\equiv3\pmod8\), \(q\) is odd.
+
+<!-- lean: Formalism.HC.HostRaw.d_ne_two -->
+**Lemma (\(d\) is not two).** \(d\ne2\).
+Proof. Since \(d\equiv7\pmod{16}\), \(d\) is odd.
 
-This module is a noncomputable section in the namespace `Formalism.HC`. It opens the namespaces `NumberField`, `IntermediateField`, and `Ideal`, and the scoped notation `Pointwise`. Throughout, I write $J(a,n)$ for the Jacobi symbol with integer numerator $a$ and natural denominator $n$. A congruence $x\equiv y\pmod n$ means the natural-number congruence `x ≡ y [MOD n]`.
-
-For a frame $\varphi$, write $e=\varphi.e$ and $r=\varphi.ord$. For a raw host $H$ over $\varphi$, write
-
-$$
-S=H.QS,\qquad q=H.q,\qquad d=H.d,\qquad N=H.condN=S\,q\,d.
-$$
-
-The raw host hypothesis says that $q$ and $d$ are prime, $q\bmod 8=3$, $d\bmod 16=7$, and $J(-d,q)=1$. Also $H.small$ is the finset of prime factors of $S$.
-
-For an intermediate field $K$ of $H.E$, let $\operatorname{spl}_K(p)$ denote the number of primes of the ring of integers of $K$ lying over the rational prime ideal generated by $p$. For a prime ideal $\mathfrak p$ of the ring of integers of $H.F$, let $\operatorname{over}_E(\mathfrak p)$ denote the number of primes of the ring of integers of $H.E$ lying over $\mathfrak p$. The function $H.etaF(\mathfrak p)$ is $1$ if $\operatorname{over}_E(\mathfrak p)=2$, and $-1$ otherwise.
-
-A `HostRaw φ` is a structure in `Type 1`; a `HostAx φ` extends it with a derivation structure and is also in `Type 1`. The field type stored in a host is in `Type`, not a higher universe. A `HostAx` has all raw fields and additionally a derivation field `der`.
-
-In D3–D66, $\varphi$ is an implicit frame parameter and $H$ is an explicit raw host. In D67–D76, $\varphi$ is an implicit frame parameter and $H$ is an explicit `HostAx` over $\varphi$. For an automorphism $\sigma$ of $H.E$ over $\mathbb Q$, write $H.galE(\sigma)=H.gal(\sigma)\in\varphi.GG$. Also $c0=(-1,-1)$, $\varphi.cc=(c0,1)$, and $\varphi.iod=((1,-1),1)$. The subgroup $\varphi.Psi$ is the kernel of the second-coordinate character on $G0$.
-
----
-
-## D1. `Formalism.HC.jacobi_neg_recip`
-
-For natural numbers $r,p$ (implicit parameters), assume
-
-$$
-r\bmod 4=3,\qquad p\bmod 2=1.
-$$
-
-Then
-
-$$
-J(-r,p)=J(p,r).
-$$
-
-Proof: the hypothesis $p\bmod2=1$ gives that $p$ is odd; $r\bmod4=3$ gives that $r$ is odd. The Jacobi negation formula expresses $J(-r,p)$ as $\chi_4(p)J(r,p)$. Since $p$ is odd, $p\bmod4$ is either $1$ or $3$. In the case $p\bmod4=1$, $\chi_4(p)=1$, and quadratic reciprocity in the form for $p\equiv1\pmod4$ gives $J(r,p)=J(p,r)$. In the case $p\bmod4=3$, $\chi_4(p)=-1$, and quadratic reciprocity for two numbers congruent to $3\bmod4$ gives the identity after simplification.
-
-## D2. `Formalism.HC.jacobi_congr`
-
-For natural numbers $x,y,p$ (implicit parameters), assume
-
-$$
-x\equiv y\pmod p.
-$$
-
-Then
-
-$$
-J(x,p)=J(y,p).
-$$
-
-Proof: the congruence gives $x\bmod p=y\bmod p$. Casting to integers gives equality of the two integer residues modulo $p$. The standard lemma `jacobiSym.mod_left'` says that the Jacobi symbol depends only on the numerator modulo the denominator, so the two symbols are equal.
-
-## D3. `Formalism.HC.HostRaw.q_prime`
-
-For every frame $\varphi$ and every raw host $H$, the natural number $q$ is prime. This is the first component of the raw host hypothesis.
-
-## D4. `Formalism.HC.HostRaw.d_prime`
-
-For every raw host $H$, the natural number $d$ is prime. This is the second component of the raw host hypothesis.
-
-## D5. `Formalism.HC.HostRaw.q_mod_eight`
-
-For every raw host $H$,
-
-$$
-q\bmod8=3.
-$$
-
-This is the third component of the raw host hypothesis.
-
-## D6. `Formalism.HC.HostRaw.d_mod_sixteen`
-
-For every raw host $H$,
-
-$$
-d\bmod16=7.
-$$
-
-This is the fourth component of the raw host hypothesis.
-
-## D7. `Formalism.HC.HostRaw.q_mod_four`
-
-For every raw host $H$,
-
-$$
-q\bmod4=3.
-$$
-
-Proof: from D5, $q\bmod8=3$, so reducing modulo $4$ gives $3$.
-
-## D8. `Formalism.HC.HostRaw.d_mod_four`
-
-For every raw host $H$,
-
-$$
-d\bmod4=3.
-$$
-
-Proof: from D6, $d\bmod16=7$, so reducing modulo $4$ gives $3$.
-
-## D9. `Formalism.HC.HostRaw.d_mod_eight`
-
-For every raw host $H$,
-
-$$
-d\bmod8=7.
-$$
-
-Proof: from D6, $d\bmod16=7$, so reducing modulo $8$ gives $7$.
-
-## D10. `Formalism.HC.HostRaw.q_ne_d`
-
-For every raw host $H$,
-
-$$
-q\ne d.
-$$
-
-Proof: if $q=d$, then D5 and D6 would give simultaneously $q\bmod8=3$ and $q\bmod8=7$, impossible.
-
-## D11. `Formalism.HC.HostRaw.q_ne_two`
-
-For every raw host $H$,
-
-$$
-q\ne2.
-$$
-
-Proof: if $q=2$, then D5 gives $2\bmod8=3$, impossible.
-
-## D12. `Formalism.HC.HostRaw.d_ne_two`
-
-For every raw host $H$,
-
-$$
-d\ne2.
-$$
-
-Proof: if $d=2$, then D6 gives $2\bmod16=7$, impossible.
-
-## D13. `Formalism.HC.HostRaw.coprime_q_d`
-
-For every raw host $H$,
-
-$$
-\gcd(q,d)=1.
-$$
-
-Proof: D3 and D4 say $q,d$ are prime, and D10 says they are distinct. Distinct primes are coprime.
-
-## D14. `Formalism.HC.HostRaw.coprime_QS_q`
-
-For every raw host $H$,
-
-$$
-\gcd(S,q)=1.
-$$
-
-Proof: the raw host field `QS_coprime` says $\gcd(S,qd)=1$. Since $q\mid qd$, coprimality with the product implies coprimality with $q$.
-
-## D15. `Formalism.HC.HostRaw.coprime_QS_d`
-
-For every raw host $H$,
-
-$$
-\gcd(S,d)=1.
-$$
-
-Proof: again $\gcd(S,qd)=1$, and $d\mid qd$, so $S$ is coprime to $d$.
-
-## D16. `Formalism.HC.HostRaw.coprime_QSq_d`
-
-For every raw host $H$,
-
-$$
-\gcd(S q,d)=1.
-$$
-
-Proof: D15 gives $\gcd(S,d)=1$, and D13 gives $\gcd(q,d)=1$. A product of two numbers coprime to $d$ is coprime to $d$.
-
-## D17. `Formalism.HC.HostRaw.coprime_QSd_q`
-
-For every raw host $H$,
-
-$$
-\gcd(S d,q)=1.
-$$
-
-Proof: D14 gives $\gcd(S,q)=1$, and the symmetric version of D13 gives $\gcd(d,q)=1$. Hence the product $S d$ is coprime to $q$.
-
-## D18. `Formalism.HC.HostRaw.QS_ne_zero`
-
-For every raw host $H$,
-
-$$
-S\ne0.
-$$
-
-Proof: the raw host field `QS_pos` gives $0<S$, hence $S\ne0$.
-
-## D19. `Formalism.HC.HostRaw.condN_ne_zero`
-
-For every raw host $H$,
-
-$$
-N=S q d\ne0.
-$$
-
-Proof: D18 gives $S\ne0$; D3 and D4 give $q\ne0$ and $d\ne0$ because primes are nonzero. A product of nonzero naturals is nonzero.
-
-## D20. `Formalism.HC.HostRaw.neZero_condN`
-
-For every raw host $H$, there is a typeclass instance asserting that $N$ is nonzero, i.e. an instance of `NeZero N`. It is constructed from D19.
-
-## D21. `Formalism.HC.HostRaw.QS_dvd_condN`
-
-For every raw host $H$,
-
-$$
-S\mid N.
-$$
-
-Since $N=(S q)d$, the factor $S$ divides the product.
-
-## D22. `Formalism.HC.HostRaw.q_dvd_condN`
-
-For every raw host $H$,
-
-$$
-q\mid N.
-$$
-
-Since $q\mid S q$ and $S q\mid (S q)d=N$, transitivity gives the claim.
-
-## D23. `Formalism.HC.HostRaw.d_dvd_condN`
-
-For every raw host $H$,
-
-$$
-d\mid N.
-$$
-
-This is because $d\mid (S q)d=N$.
-
-## D24. `Formalism.HC.HostRaw.tower_dvd_condN`
-
-For every raw host $H$,
-
-$$
-2^{e+2}\mid N.
-$$
-
-Proof: the raw host field `tower_dvd` gives $2^{e+2}\mid S$, and D21 gives $S\mid N$. Transitivity gives the result.
-
-## D25. `Formalism.HC.HostRaw.two_dvd_QS`
-
-For every raw host $H$,
-
-$$
-2\mid S.
-$$
-
-Proof: since $e+2>0$, $2\mid 2^{e+2}$. The field `tower_dvd` gives $2^{e+2}\mid S$, so $2\mid S$.
-
-## D26. `Formalism.HC.HostRaw.sixteen_dvd_QS`
-
-For every raw host $H$,
-
-$$
-16\mid S.
-$$
-
-Proof: the field `two_le_e` gives $2\le e$, hence $4\le e+2$. Therefore $2^4\mid 2^{e+2}$, i.e. $16\mid 2^{e+2}$. Together with `tower_dvd`, this gives $16\mid S$.
-
-## D27. `Formalism.HC.HostRaw.two_dvd_condN`
-
-For every raw host $H$,
-
-$$
-2\mid N.
-$$
-
-Proof: D25 gives $2\mid S$, and D21 gives $S\mid N$, so transitivity gives the claim.
-
-## D28. `Formalism.HC.HostRaw.sixteen_dvd_condN`
-
-For every raw host $H$,
-
-$$
-16\mid N.
-$$
-
-Proof: D26 gives $16\mid S$, and D21 gives $S\mid N$.
-
-## D29. `Formalism.HC.HostRaw.tower_le_QS`
-
-For every raw host $H$,
-
-$$
-2^{e+2}\le S.
-$$
-
-Proof: `tower_dvd` gives $2^{e+2}\mid S$, and `QS_pos` gives $S>0$. A positive divisor is at most the number it divides.
-
-## D30. `Formalism.HC.HostRaw.q_not_dvd_QS`
-
-For every raw host $H$,
-
-$$
-q\nmid S.
-$$
-
-Proof: D14 gives $\gcd(S,q)=1$, equivalently $\gcd(q,S)=1$. Since $q$ is prime by D3, a prime coprime to $S$ cannot divide $S$.
-
-## D31. `Formalism.HC.HostRaw.d_not_dvd_QS`
-
-For every raw host $H$,
-
-$$
-d\nmid S.
-$$
-
-Proof: D15 gives $\gcd(S,d)=1$. Since $d$ is prime by D4, it cannot divide $S$.
-
-## D32. `Formalism.HC.HostRaw.d_not_dvd_QSq`
-
-For every raw host $H$,
-
-$$
-d\nmid S q.
-$$
-
-Proof: D16 gives $\gcd(S q,d)=1$. Since $d$ is prime, it cannot divide $S q$.
-
-## D33. `Formalism.HC.HostRaw.mem_small_iff`
-
-For every raw host $H$ and natural number $p$,
-
-$$
-p\in H.small \iff p\text{ is prime and }p\mid S.
-$$
-
-Proof: by definition $H.small$ is the finset of prime factors of $S$. The standard characterization of prime factors gives exactly primality and divisibility, with the nonzero condition supplied by D18.
-
-## D34. `Formalism.HC.HostRaw.two_mem_small`
-
-For every raw host $H$,
-
-$$
-2\in H.small.
-$$
-
-Proof: D33 reduces the claim to $2$ being prime and $2\mid S$. These are `Nat.prime_two` and D25.
-
-## D35. `Formalism.HC.HostRaw.q_notMem_small`
-
-For every raw host $H$,
-
-$$
-q\notin H.small.
-$$
-
-Proof: if $q\in H.small$, D33 gives $q\mid S$, contradicting D30.
-
-## D36. `Formalism.HC.HostRaw.d_notMem_small`
-
-For every raw host $H$,
-
-$$
-d\notin H.small.
-$$
-
-Proof: if $d\in H.small$, D33 gives $d\mid S$, contradicting D31.
-
-## D37. `Formalism.HC.HostRaw.dvd_QSq_iff`
-
-For every raw host $H$ and prime $p$,
-
-$$
-p\mid S q \iff p\mid S\ \text{or}\ p=q.
-$$
-
-Proof: a prime divides a product iff it divides one factor. If $p\mid q$, then since both $p$ and $q$ are prime, $p=q$.
-
-## D38. `Formalism.HC.HostRaw.dvd_condN_iff`
-
-For every raw host $H$ and prime $p$,
-
-$$
-p\mid N \iff p\mid S\ \text{or}\ p=q\ \text{or}\ p=d.
-$$
-
-Proof: write $N=(S q)d$. A prime divides this product iff it divides $S q$ or $d$. Use D37 for $S q$, and use that $p\mid d$ with both prime is equivalent to $p=d$.
-
-## D39. `Formalism.HC.HostRaw.dvd_condN_iff_small`
-
-For every raw host $H$ and prime $p$,
-
-$$
-p\mid N \iff p\in H.small\ \text{or}\ p=q\ \text{or}\ p=d.
-$$
-
-Proof: combine D38 with D33. Since $p$ is already assumed prime, the condition $p\in H.small$ is equivalent to $p\mid S$.
-
-## D40. `Formalism.HC.HostRaw.not_dvd_condN_iff`
-
-For every raw host $H$ and prime $p$,
-
-$$
-p\nmid N \iff p\nmid S\ \text{and}\ p\ne q\ \text{and}\ p\ne d.
-$$
-
-Proof: negate the disjunction in D38 and simplify.
-
-## D41. `Formalism.HC.HostRaw.ne_two_of_not_dvd`
-
-For every raw host $H$ and natural number $p$, if $p\nmid N$, then
-
-$$
-p\ne2.
-$$
-
-Proof: if $p=2$, then $2\mid N$ by D27, contradiction.
-
-## D42. `Formalism.HC.HostRaw.ne_q_of_not_dvd`
-
-For every raw host $H$ and natural number $p$, if $p\nmid N$, then
-
-$$
-p\ne q.
-$$
-
-Proof: if $p=q$, then D22 gives $q\mid N$, contradiction.
-
-## D43. `Formalism.HC.HostRaw.ne_d_of_not_dvd`
-
-For every raw host $H$ and natural number $p$, if $p\nmid N$, then
-
-$$
-p\ne d.
-$$
-
-Proof: if $p=d$, then D23 gives $d\mid N$, contradiction.
-
-## D44. `Formalism.HC.HostRaw.notMem_small_of_not_dvd`
-
-For every raw host $H$ and natural number $p$, if $p\nmid N$, then
-
-$$
-p\notin H.small.
-$$
-
-Proof: if $p\in H.small$, D33 gives $p\mid S$. Since D21 gives $S\mid N$, transitivity gives $p\mid N$, contradiction.
-
-## D45. `Formalism.HC.HostRaw.not_dvd_condN_of_inert`
-
-For every raw host $H$ and natural number $p$, assume $p$ is prime, $p\ne2$, and
-
-$$
-J(-d,p)=-1.
-$$
-
-Then
-
-$$
-p\nmid N.
-$$
-
-Proof: by D40 it suffices to prove $p\nmid S$, $p\ne q$, and $p\ne d$.
-
-If $p\mid S$, the raw host field `QS_split` applied to $p$, $p\ne2$, and $p\mid S$ gives $J(-d,p)=1$, contradicting the assumed value $-1$.
-
-If $p=q$, the fifth component of the raw host hypothesis gives $J(-d,q)=1$, again contradicting $J(-d,p)=-1$.
-
-If $p=d$, then $J(-d,d)$ reduces modulo $d$ to $J(0,d)$. Since $d$ is prime and hence $d>1$, $J(0,d)=0$, contradicting $-1$.
-
-## D46. `Formalism.HC.HostRaw.CoprimeFifteen.three_not_dvd_QS`
-
-For every raw host $H$, assume $H.CoprimeFifteen$, meaning
-
-$$
-\gcd(S,15)=1.
-$$
-
-Then
-
-$$
-3\nmid S.
-$$
-
-Proof: since $3\mid15$, coprimality of $S$ with $15$ implies coprimality of $S$ with $3$, equivalently of $3$ with $S$. Since $3$ is prime, this is equivalent to $3\nmid S$.
-
-## D47. `Formalism.HC.HostRaw.CoprimeFifteen.five_not_dvd_QS`
-
-For every raw host $H$, if $\gcd(S,15)=1$, then
-
-$$
-5\nmid S.
-$$
-
-Proof: since $5\mid15$, coprimality with $15$ implies coprimality with $5$, equivalently of $5$ with $S$. Since $5$ is prime, this is equivalent to $5\nmid S$.
-
-## D48. `Formalism.HC.HostRaw.CoprimeFifteen.five_not_dvd_condN`
-
-For every raw host $H$, if $\gcd(S,15)=1$, then
-
-$$
-5\nmid N.
-$$
-
-Proof: use D40 with the prime $5$. D47 gives $5\nmid S$. D5 implies $q\ne5$, because $q\bmod8=3$ while $5\bmod8=5$. D6 implies $d\ne5$, because $d\bmod16=7$ while $5\bmod16=5$. Thus the three conditions in D40 hold.
-
-## D49. `Formalism.HC.HostRaw.CoprimeFifteen.three_not_dvd_condN`
-
-For every raw host $H$, if $\gcd(S,15)=1$ and $q\ne3$, then
-
-$$
-3\nmid N.
-$$
-
-Proof: use D40 with the prime $3$. D46 gives $3\nmid S$. The assumption gives $3\ne q$. D6 implies $d\ne3$, because $d\bmod16=7$ while $3\bmod16=3$. Thus the three conditions in D40 hold.
-
-## D50. `Formalism.HC.HostRaw.psAt_of_coprime`
-
-For every raw host $H$ and natural number $p$, assume $p$ is coprime to $N$. Let $u_p$ be the unit modulo $N$ associated to $p$ and this coprimality proof. Let $\alpha_H(u)$ be the first component of the $G0$-part of $H.art(u)$, viewed as an integer unit and then cast to an integer. Then
-
-$$
-H.psAt(p)=\alpha_H(u_p).
-$$
-
-This is exactly the positive branch of the definition of $H.psAt$.
-
-## D51. `Formalism.HC.HostRaw.psAt_of_not_coprime`
-
-For every raw host $H$ and natural number $p$, if $p$ is not coprime to $N$, then
-
-$$
-H.psAt(p)=0.
-$$
-
-This is the negative branch of the definition of $H.psAt$.
-
-## D52. `Formalism.HC.HostRaw.psAt_eq_one_or`
-
-For every raw host $H$ and natural number $p$, if $p$ is coprime to $N$, then
-
-$$
-H.psAt(p)=1 \quad\text{or}\quad H.psAt(p)=-1.
-$$
-
-Proof: by D50, $H.psAt(p)$ is the integer cast of an element of $\mathbb Z^\times$. Every unit of $\mathbb Z$ is either $1$ or $-1$.
-
-## D53. `Formalism.HC.HostRaw.val_unitOfCoprime`
-
-For every raw host $H$ and natural number $p$, if $p$ is coprime to $N$, and $u_p$ is the unit modulo $N$ associated to $p$, then the natural representative of the residue class of $u_p$ modulo $N$ satisfies
-
-$$
-\operatorname{val}(u_p)\equiv p\pmod N.
-$$
-
-Proof: the coercion of this unit is the natural residue class of $p$, and its value is $p\bmod N$, which is congruent to $p$ modulo $N$.
-
-## D54. `Formalism.HC.HostRaw.odd_of_coprime`
-
-For every raw host $H$ and natural number $p$, if $p$ is coprime to $N$, then
-
-$$
-p\bmod2=1.
-$$
-
-Proof: suppose not. Then $2\mid p$. Coprimality of $p$ with $N$ implies coprimality of $2$ with $N$. Since $2$ is prime, this is equivalent to $2\nmid N$, contradicting D27.
-
-## D55. `Formalism.HC.HostRaw.PsQ.psAt_eq`
-
-For every raw host $H$, assume $H.PsQ$, meaning that for every unit $u$ modulo $N$, the integer cast of the first component of the $G0$-part of $H.art(u)$ equals $J(\operatorname{val}(u),q)$. For every natural number $p$ coprime to $N$,
-
-$$
-H.psAt(p)=J(-q,p).
-$$
-
-Proof: by D50, rewrite $H.psAt(p)$ as the first-coordinate cast of $H.art(u_p)$. The hypothesis $H.PsQ$ identifies this cast with $J(\operatorname{val}(u_p),q)$. By D53 and $q\mid N$, $\operatorname{val}(u_p)\equiv p\pmod q$, so D2 gives
-
-$$
-J(\operatorname{val}(u_p),q)=J(p,q).
-$$
-
-Finally D1, using D7 and D54, gives $J(-q,p)=J(p,q)$. Thus $H.psAt(p)=J(-q,p)$.
-
-## D56. `Formalism.HC.HostRaw.PsQ.psAt_prime`
-
-For every raw host $H$, assume $H.PsQ$. For every prime $p$, if $p\nmid N$, then
-
-$$
-H.psAt(p)=J(-q,p).
-$$
-
-Proof: since $p$ is prime and does not divide $N$, it is coprime to $N$. Apply D55.
-
-## D57. `Formalism.HC.HostRaw.sqd_mem_K`
-
-For every raw host $H$,
-
-$$
-H.sqd\in H.K.
-$$
-
-Since $H.K=\mathbb Q(H.sqd)$, this is the standard fact that the generator belongs to the simple field it generates.
-
-## D58. `Formalism.HC.HostRaw.finrank_K`
-
-For every raw host $H$,
-
-$$
-[\,H.K:\mathbb Q\,]=2.
-$$
-
-Proof: $H.sqd$ is integral over $\mathbb Q$. It satisfies $H.sqd^2=-d$, so it is a root of the nonzero polynomial $X^2+d$. Hence its minimal polynomial over $\mathbb Q$ has degree at most $2$. Its degree is positive. It cannot have degree $1$, because then $H.sqd$ would be rational, say $r$, with $r^2=-d$; this is impossible since $d>0$. Therefore the minimal polynomial has degree $2$. The degree of the simple field extension $\mathbb Q(H.sqd)$ equals the degree of this minimal polynomial, giving $2$.
-
-## D59. `Formalism.HC.HostRaw.ncard_primesOver_d`
-
-For every raw host $H$,
-
-$$
-\operatorname{spl}_{H.K}(d)=1.
-$$
-
-Proof: apply the reference theorem `SplitK.ram_ncard` to the prime $d$ and the relation $H.sqd^2=-d$.
-
-## D60. `Formalism.HC.HostRaw.gal_comm`
-
-For every raw host $H$ and any two automorphisms $\sigma,\tau$ of $H.E$ over $\mathbb Q$,
-
-$$
+<!-- lean: Formalism.HC.HostRaw.coprime_q_d -->
+**Lemma (Coprimality of \(q\) and \(d\)).** \(q\) and \(d\) are coprime.
+Proof. They are distinct primes.
+
+<!-- lean: Formalism.HC.HostRaw.coprime_QS_q -->
+**Lemma (\(Q\) is coprime to \(q\)).** \(Q\) and \(q\) are coprime.
+Proof. The host hypothesis gives \(Q\) coprime to \(qd\), hence in particular to \(q\).
+
+<!-- lean: Formalism.HC.HostRaw.coprime_QS_d -->
+**Lemma (\(Q\) is coprime to \(d\)).** \(Q\) and \(d\) are coprime.
+Proof. The host hypothesis gives \(Q\) coprime to \(qd\), hence in particular to \(d\).
+
+<!-- lean: Formalism.HC.HostRaw.coprime_QSq_d -->
+**Lemma (\(Qq\) is coprime to \(d\)).** \(Qq\) and \(d\) are coprime.
+Proof. \(Q\) is coprime to \(d\), and \(q\) is coprime to \(d\).
+
+<!-- lean: Formalism.HC.HostRaw.coprime_QSd_q -->
+**Lemma (\(Qd\) is coprime to \(q\)).** \(Qd\) and \(q\) are coprime.
+Proof. \(Q\) is coprime to \(q\), and \(d\) is coprime to \(q\).
+
+<!-- lean: Formalism.HC.HostRaw.QS_ne_zero -->
+**Lemma (\(Q\) is nonzero).** \(Q\ne0\).
+Proof. The host datum gives \(Q>0\).
+
+<!-- lean: Formalism.HC.HostRaw.condN_ne_zero -->
+**Lemma (The modulus is nonzero).** \(N\ne0\).
+Proof. Since \(Q>0\) and \(q,d\) are nonzero primes, the product \(N=Qqd\) is nonzero.
+
+<!-- lean: Formalism.HC.HostRaw.neZero_condN -->
+**Lemma (Nonzero modulus for the quotient ring).** The modulus \(N\) is nonzero (\(N\ne0\)), so \(\mathbb Z/N\mathbb Z\) is a finite quotient ring of positive modulus.
+Proof. This follows immediately from the preceding lemma \(N\ne0\).
+
+<!-- lean: Formalism.HC.HostRaw.QS_dvd_condN -->
+**Lemma (\(Q\) divides \(N\)).** \(Q\mid N\).
+Proof. \(N=Qqd\).
+
+<!-- lean: Formalism.HC.HostRaw.q_dvd_condN -->
+**Lemma (\(q\) divides \(N\)).** \(q\mid N\).
+Proof. \(N=Qqd\).
+
+<!-- lean: Formalism.HC.HostRaw.d_dvd_condN -->
+**Lemma (\(d\) divides \(N\)).** \(d\mid N\).
+Proof. \(N=Qqd\).
+
+<!-- lean: Formalism.HC.HostRaw.tower_dvd_condN -->
+**Lemma (The power of two divides \(N\)).** \(2^{e+2}\mid N\).
+Proof. The host datum gives \(2^{e+2}\mid Q\), and \(Q\mid N\).
+
+<!-- lean: Formalism.HC.HostRaw.two_dvd_QS -->
+**Lemma (Two divides \(Q\)).** \(2\mid Q\).
+Proof. Since \(e\ge2\), the divisor \(2^{e+2}\) of \(Q\) is divisible by \(2\).
+
+<!-- lean: Formalism.HC.HostRaw.sixteen_dvd_QS -->
+**Lemma (Sixteen divides \(Q\)).** \(16\mid Q\).
+Proof. Since \(e\ge2\), \(2^4=16\) divides \(2^{e+2}\), and \(2^{e+2}\mid Q\).
+
+<!-- lean: Formalism.HC.HostRaw.two_dvd_condN -->
+**Lemma (Two divides \(N\)).** \(2\mid N\).
+Proof. \(2\mid Q\) and \(Q\mid N\).
+
+<!-- lean: Formalism.HC.HostRaw.sixteen_dvd_condN -->
+**Lemma (Sixteen divides \(N\)).** \(16\mid N\).
+Proof. \(16\mid Q\) and \(Q\mid N\).
+
+<!-- lean: Formalism.HC.HostRaw.tower_le_QS -->
+**Lemma (The power of two is at most \(Q\)).** \(2^{e+2}\le Q\).
+Proof. \(Q>0\) and \(2^{e+2}\mid Q\).
+
+<!-- lean: Formalism.HC.HostRaw.q_not_dvd_QS -->
+**Lemma (\(q\) does not divide \(Q\)).** \(q\nmid Q\).
+Proof. \(Q\) is coprime to the prime \(q\).
+
+<!-- lean: Formalism.HC.HostRaw.d_not_dvd_QS -->
+**Lemma (\(d\) does not divide \(Q\)).** \(d\nmid Q\).
+Proof. \(Q\) is coprime to the prime \(d\).
+
+<!-- lean: Formalism.HC.HostRaw.d_not_dvd_QSq -->
+**Lemma (\(d\) does not divide \(Qq\)).** \(d\nmid Qq\).
+Proof. \(Qq\) is coprime to the prime \(d\).
+
+<!-- lean: Formalism.HC.HostRaw.mem_small_iff -->
+**Lemma (Membership in the small-prime set).** For every natural number \(p\),
+\[
+p\in S\iff p\text{ is prime and }p\mid Q.
+\]
+Proof. By definition \(S\) is the set of prime divisors of \(Q\), and \(Q\ne0\).
+
+<!-- lean: Formalism.HC.HostRaw.two_mem_small -->
+**Lemma (Two belongs to \(S\)).** \(2\in S\).
+Proof. \(2\) is prime and \(2\mid Q\).
+
+<!-- lean: Formalism.HC.HostRaw.q_notMem_small -->
+**Lemma (\(q\) does not belong to \(S\)).** \(q\notin S\).
+Proof. Otherwise \(q\mid Q\), contradicting \(q\nmid Q\).
+
+<!-- lean: Formalism.HC.HostRaw.d_notMem_small -->
+**Lemma (\(d\) does not belong to \(S\)).** \(d\notin S\).
+Proof. Otherwise \(d\mid Q\), contradicting \(d\nmid Q\).
+
+<!-- lean: Formalism.HC.HostRaw.dvd_QSq_iff -->
+**Lemma (Prime divisors of \(Qq\)).** If \(p\) is prime, then
+\[
+p\mid Qq\iff p\mid Q\text{ or }p=q.
+\]
+Proof. By Euclid’s lemma, and because \(q\) is prime.
+
+<!-- lean: Formalism.HC.HostRaw.dvd_condN_iff -->
+**Lemma (Prime divisors of \(N\)).** If \(p\) is prime, then
+\[
+p\mid N\iff p\mid Q\text{ or }p=q\text{ or }p=d.
+\]
+Proof. Apply the previous lemma to \(N=(Qq)d\) and use that \(d\) is prime.
+
+<!-- lean: Formalism.HC.HostRaw.dvd_condN_iff_small -->
+**Lemma (Prime divisors of \(N\) via \(S\)).** If \(p\) is prime, then
+\[
+p\mid N\iff p\in S\text{ or }p=q\text{ or }p=d.
+\]
+Proof. Combine the previous lemma with the description of \(S\).
+
+<!-- lean: Formalism.HC.HostRaw.not_dvd_condN_iff -->
+**Lemma (Primes not dividing \(N\)).** If \(p\) is prime, then
+\[
+p\nmid N\iff p\nmid Q,\ p\ne q,\ p\ne d.
+\]
+Proof. Negate the prime-divisor description of \(N\).
+
+<!-- lean: Formalism.HC.HostRaw.ne_two_of_not_dvd -->
+**Lemma (A number not dividing \(N\) is not two).** If \(p\nmid N\), then \(p\ne2\).
+Proof. \(2\mid N\).
+
+<!-- lean: Formalism.HC.HostRaw.ne_q_of_not_dvd -->
+**Lemma (A number not dividing \(N\) is not \(q\)).** If \(p\nmid N\), then \(p\ne q\).
+Proof. \(q\mid N\).
+
+<!-- lean: Formalism.HC.HostRaw.ne_d_of_not_dvd -->
+**Lemma (A number not dividing \(N\) is not \(d\)).** If \(p\nmid N\), then \(p\ne d\).
+Proof. \(d\mid N\).
+
+<!-- lean: Formalism.HC.HostRaw.notMem_small_of_not_dvd -->
+**Lemma (A number not dividing \(N\) is not in \(S\)).** If \(p\nmid N\), then \(p\notin S\).
+Proof. If \(p\in S\), then \(p\mid Q\), hence \(p\mid N\), contradiction.
+
+<!-- lean: Formalism.HC.HostRaw.not_dvd_condN_of_inert -->
+**Lemma (Inert primes do not divide \(N\)).** Let \(p\) be prime, \(p\ne2\), and \(\left(\frac{-d}{p}\right)=-1\). Then \(p\nmid N\).
+Proof. Suppose \(p\mid N\). By the prime-divisor description, either \(p\mid Q\), \(p=q\), or \(p=d\). If \(p\mid Q\), the defining splitting condition for \(Q\) gives \(\left(\frac{-d}{p}\right)=1\), contradiction. If \(p=q\), the host hypothesis gives \(\left(\frac{-d}{q}\right)=1\), again contradiction. If \(p=d\), then \(d\) divides the numerator \(-d\), so \(\left(\frac{-d}{d}\right)=0\), contradiction.
+
+<!-- lean: Formalism.HC.HostRaw.CoprimeFifteen.three_not_dvd_QS -->
+**Lemma (Three does not divide \(Q\) when \(Q\) is coprime to fifteen).** If \(Q\) is coprime to \(15\), then \(3\nmid Q\).
+Proof. Since \(3\mid15\), coprimality to \(15\) implies coprimality to \(3\).
+
+<!-- lean: Formalism.HC.HostRaw.CoprimeFifteen.five_not_dvd_QS -->
+**Lemma (Five does not divide \(Q\) when \(Q\) is coprime to fifteen).** If \(Q\) is coprime to \(15\), then \(5\nmid Q\).
+Proof. Since \(5\mid15\), coprimality to \(15\) implies coprimality to \(5\).
+
+<!-- lean: Formalism.HC.HostRaw.CoprimeFifteen.five_not_dvd_condN -->
+**Lemma (Five does not divide \(N\) when \(Q\) is coprime to fifteen).** If \(Q\) is coprime to \(15\), then \(5\nmid N\).
+Proof. By the prime-divisor criterion, it suffices that \(5\nmid Q\), \(5\ne q\), and \(5\ne d\). The first holds above; the latter two follow from \(q\equiv3\pmod8\) and \(d\equiv7\pmod{16}\).
+
+<!-- lean: Formalism.HC.HostRaw.CoprimeFifteen.three_not_dvd_condN -->
+**Lemma (Three does not divide \(N\) under the stated coprimality).** If \(Q\) is coprime to \(15\) and \(q\ne3\), then \(3\nmid N\).
+Proof. By the prime-divisor criterion, it suffices that \(3\nmid Q\), \(3\ne q\), and \(3\ne d\). The first holds above, the second is assumed, and the third follows from \(d\equiv7\pmod{16}\).
+
+<!-- lean: Formalism.HC.HostRaw.psAt_of_coprime -->
+**Lemma (Value of \(\psi_H\) at a coprime number).** If \(p\) is coprime to \(N\), then
+\[
+\psi_H(p)=\text{the first integer coordinate of }\operatorname{art}_H(u_p).
+\]
+Proof. This is the defining formula for \(\psi_H\) in the case where the coprimality condition holds.
+
+<!-- lean: Formalism.HC.HostRaw.psAt_of_not_coprime -->
+**Lemma (Value of \(\psi_H\) at a non-coprime number).** If \(p\) is not coprime to \(N\), then \(\psi_H(p)=0\).
+Proof. This is the defining formula for \(\psi_H\) in the non-coprime case.
+
+<!-- lean: Formalism.HC.HostRaw.psAt_eq_one_or -->
+**Lemma (\(\psi_H\) takes only the values \(\pm1\) at coprime inputs).** If \(p\) is coprime to \(N\), then \(\psi_H(p)=1\) or \(\psi_H(p)=-1\).
+Proof. The first integer coordinate of an element of \(\mathbb Z^\times\) is a unit of \(\mathbb Z\), hence is \(1\) or \(-1\).
+
+<!-- lean: Formalism.HC.HostRaw.val_unitOfCoprime -->
+**Lemma (The canonical unit represents \(p\)).** If \(p\) is coprime to \(N\), then \(u_p\equiv p\pmod N\).
+Proof. This is the defining congruence for the canonical unit modulo \(N\).
+
+<!-- lean: Formalism.HC.HostRaw.odd_of_coprime -->
+**Lemma (Coprime to \(N\) implies odd).** If \(p\) is coprime to \(N\), then \(p\) is odd.
+Proof. If \(p\) were even, then \(2\mid p\); since \(2\mid N\), this contradicts coprimality.
+
+<!-- lean: Formalism.HC.HostRaw.PsQ.psAt_eq -->
+**Lemma (The \(\operatorname{PsQ}\) condition computes \(\psi_H\)).** Assume \(\operatorname{PsQ}\). If \(p\) is coprime to \(N\), then
+\[
+\psi_H(p)=\left(\frac{-q}{p}\right).
+\]
+Proof. By \(\operatorname{PsQ}\), \(\psi_H(p)=\left(\frac{u_p}{q}\right)\). Since \(u_p\equiv p\pmod N\) and \(q\mid N\), we have \(u_p\equiv p\pmod q\), so \(\left(\frac{u_p}{q}\right)=\left(\frac{p}{q}\right)\). Because \(q\equiv3\pmod4\) and \(p\) is odd, the negative-sign reciprocity theorem gives \(\left(\frac{p}{q}\right)=\left(\frac{-q}{p}\right)\).
+
+<!-- lean: Formalism.HC.HostRaw.PsQ.psAt_prime -->
+**Lemma (The \(\operatorname{PsQ}\) condition at primes not dividing \(N\)).** Assume \(\operatorname{PsQ}\). If \(p\) is prime and \(p\nmid N\), then
+\[
+\psi_H(p)=\left(\frac{-q}{p}\right).
+\]
+Proof. Since \(p\) is prime and \(p\nmid N\), \(p\) is coprime to \(N\); apply the preceding lemma.
+
+<!-- lean: Formalism.HC.HostRaw.sqd_mem_K -->
+**Lemma (The square root lies in \(K\)).** \(s\in K\).
+Proof. \(K\) is defined as the field generated by \(s\) over \(\mathbb Q\).
+
+<!-- lean: Formalism.HC.HostRaw.finrank_K -->
+**Lemma (The quadratic field has degree two).** \([K:\mathbb Q]=2\).
+Proof. \(s^2=-d\), so \(s\) satisfies \(X^2+d\). Since \(d>0\), \(-d\) is not a rational square, so the minimal polynomial has degree exactly \(2\).
+
+<!-- lean: Formalism.HC.HostRaw.ncard_primesOver_d -->
+**Lemma (The prime \(d\) has one prime above it in \(K\)).** \(n_K(d)=1\).
+Proof. This is the ramification statement for the quadratic field generated by a square root of \(-d\); the quadratic ramification criterion gives exactly one prime of \(\mathcal O_K\) over \(d\).
+
+<!-- lean: Formalism.HC.HostRaw.gal_comm -->
+**Lemma (The Galois group of \(E/\mathbb Q\) is abelian).** For all \(\sigma,\tau\in\operatorname{Aut}(E/\mathbb Q)\),
+\[
 \sigma\tau=\tau\sigma.
-$$
+\]
+Proof. The isomorphism \(g_H\) identifies \(\operatorname{Aut}(E/\mathbb Q)\) with \(GG=G_0\times MA\). The group \(G_0=(\mathbb Z^\times)^2\) is abelian, and \(MA\) is the multiplicative group of an additive commutative group, hence abelian. Therefore \(GG\), and hence the Galois group, is abelian.
 
-Proof: the map `H.gal` from automorphisms of $H.E$ to $\varphi.GG$ is injective. The group $\varphi.GG$ is a product of abelian groups: $G0=\mathbb Z^\times\times\mathbb Z^\times$ and the multiplicative group associated to the additive commutative group $\varphi.A$. Hence its multiplication is commutative. Applying injectivity of `H.gal` reduces the desired equality to the commuting of images in $\varphi.GG$.
+<!-- lean: Formalism.HC.HostRaw.gal_conj -->
+**Lemma (The Galois image of conjugation is \(\operatorname{cc}\)).** \(g_H(\iota)=\operatorname{cc}\).
+Proof. This is the definition of \(\iota\) as \(g_H^{-1}(\operatorname{cc})\).
 
-## D61. `Formalism.HC.HostRaw.gal_conj`
+<!-- lean: Formalism.HC.HostRaw.conj_mul_conj -->
+**Lemma (Conjugation is an involution at the group level).** \(\iota^2=1\).
+Proof. Apply \(g_H\); it sends \(\iota^2\) to \(\operatorname{cc}^2=(c_0^2,1)=1\).
 
-For every raw host $H$,
+<!-- lean: Formalism.HC.HostRaw.conj_conj -->
+**Lemma (Conjugation is an involution on \(E\)).** For every \(x\in E\), \(\iota(\iota(x))=x\).
+Proof. This is the pointwise form of \(\iota^2=1\).
 
-$$
-H.gal(H.conj)=\varphi.cc.
-$$
+<!-- lean: Formalism.HC.HostRaw.conj_ne_one -->
+**Lemma (Conjugation is not the identity).** \(\iota\ne1\).
+Proof. If \(\iota=1\), then \(g_H(\iota)=1\), but \(g_H(\iota)=\operatorname{cc}=(c_0,1)\ne1\) because \(c_0=(-1,-1)\ne(1,1)\).
 
-Proof: by definition $H.conj=H.gal^{-1}(\varphi.cc)$, so applying $H.gal$ gives $\varphi.cc$.
+<!-- lean: Formalism.HC.HostRaw.conj_sqd -->
+**Lemma (Conjugation changes the sign of \(s\)).** \(\iota(s)=-s\).
+Proof. The host rule gives \(\sigma(s)\) as the second integer coordinate of \(g_H(\sigma)_{G_0}\) times \(s\). For \(\sigma=\iota\), \(g_H(\iota)=\operatorname{cc}\), whose \(G_0\)-component is \(c_0=(-1,-1)\), so its second integer coordinate is \(-1\). Hence \(\iota(s)=-s\).
 
-## D62. `Formalism.HC.HostRaw.conj_mul_conj`
+<!-- lean: Formalism.HC.HostRaw.hostEmb -->
+**Lemma (Every complex embedding is a conjugate of a fixed one).** For every ring homomorphism \(\psi:E\to\mathbb C\), the map
+\[
+\sigma\mapsto \psi\circ\sigma
+\]
+from \(\operatorname{Aut}(E/\mathbb Q)\) to ring homomorphisms \(E\to\mathbb C\) is bijective.
+Proof. It is injective because \(\psi\) is injective. Since \(E/\mathbb Q\) is Galois, the number of automorphisms equals \([E:\mathbb Q]\), which also equals the number of complex embeddings; hence the injective map is bijective.
 
-For every raw host $H$,
+<!-- lean: Formalism.HC.HostAx.finrank_EK -->
+**Lemma (The relative degree of \(E\) over \(K\)).** Let \(\mathcal H\) be an augmented host datum over \(\varphi\), with underlying host datum \(H\). Then
+\[
+[E:K]=2o.
+\]
+Proof. The tower formula gives \([E:\mathbb Q]=[E:K][K:\mathbb Q]\). By the quadratic degree \([K:\mathbb Q]=2\) and the derived host degree relation \([E:\mathbb Q]=4o\), we obtain \([E:K]=2o\).
 
-$$
-H.conj\cdot H.conj=1.
-$$
-
-Proof: apply injectivity of `H.gal`. By D61, the image of $H.conj$ is $\varphi.cc$. The element $\varphi.cc=((-1,-1),1)$ has square the identity in $\varphi.GG$. Hence the square of $H.conj$ is the identity automorphism.
-
-## D63. `Formalism.HC.HostRaw.conj_conj`
-
-For every raw host $H$ and every $x\in H.E$,
-
-$$
-H.conj(H.conj(x))=x.
-$$
-
-Proof: D62 says $H.conj\cdot H.conj=1$ as automorphisms. Applying this to $x$ gives the claim.
-
-## D64. `Formalism.HC.HostRaw.conj_ne_one`
-
-For every raw host $H$,
-
-$$
-H.conj\ne1.
-$$
-
-Proof: if $H.conj=1$, then applying `H.gal` and using D61 would give $\varphi.cc=1$. But $\varphi.cc=((-1,-1),1)\ne1$, contradiction.
-
-## D65. `Formalism.HC.HostRaw.conj_sqd`
-
-For every raw host $H$,
-
-$$
-H.conj(H.sqd)=-H.sqd.
-$$
-
-Proof: apply the raw host field `gal_sqd` to $\sigma=H.conj$. By D61, $H.gal(H.conj)=\varphi.cc$. The second $G0$-coordinate of $\varphi.cc=((-1,-1),1)$ is $-1$, so the scalar factor is $-1$.
-
-## D66. `Formalism.HC.HostRaw.hostEmb`
-
-For every raw host $H$ and every ring homomorphism $\psi:H.E\to\mathbb C$, the map
-
-$$
-\sigma\longmapsto \psi\circ\sigma
-$$
-
-from $\mathbb Q$-automorphisms of $H.E$ to ring homomorphisms $H.E\to\mathbb C$ is bijective.
-
-Proof: the raw host field `galois` gives that $H.E/\mathbb Q$ is Galois. The map is injective because $\psi$ is injective: if $\psi\circ\sigma=\psi\circ\tau$, then evaluating at every $x$ and cancelling $\psi$ gives $\sigma=\tau$. The number of $\mathbb Q$-automorphisms of $H.E$ equals $[H.E:\mathbb Q]$ by Galois theory, and the number of embeddings $H.E\to\mathbb C$ also equals $[H.E:\mathbb Q]$. An injective map between finite sets of equal cardinality is bijective.
-
-## D67. `Formalism.HC.HostAx.finrank_EK`
-
-For every host $H$ in the derived structure,
-
-$$
-[\,H.E:H.K\,]=2r.
-$$
-
-Proof: the tower formula gives
-
-$$
-[H.E:\mathbb Q]=[H.K:\mathbb Q]\cdot[H.E:H.K].
-$$
-
-By D58, $[H.K:\mathbb Q]=2$. The derivation field `finrank_E` gives $[H.E:\mathbb Q]=4r$. Hence $4r=2\cdot[H.E:H.K]$, so $[H.E:H.K]=2r$.
-
-## D68. `Formalism.HC.HostAx.hostClasses`
-
-Let $H$ be a derived host. Let $p$ be prime with $p\nmid N$. Let $P$ be a prime ideal of the ring of integers of $H.E$ lying over $p$, let $\sigma$ be a $\mathbb Q$-automorphism of $H.E$, and assume $\sigma$ is an arithmetic Frobenius at $P$. Then
-
-$$
-\bigl((H.galE(\sigma))_1=1\ \text{or}\ (H.galE(\sigma))_1=(-1,1)\bigr)
-\iff J(-d,p)=1,
-$$
-
-$$
-(H.galE(\sigma))_1=(1,-1)
+<!-- lean: Formalism.HC.HostAx.hostClasses -->
+**Lemma (Frobenius classes determined by the \(d\)-symbol).** Let \(\mathcal H\) be an augmented host datum over \(\varphi\), with underlying host datum \(H\). Let \(p\) be prime with \(p\nmid N\), let \(P\) be a prime of \(\mathcal O_E\) lying over \(p\), and let \(\sigma\in\operatorname{Aut}(E/\mathbb Q)\) be an arithmetic Frobenius at \(P\). Put \(\chi_d(p)=\left(\frac{-d}{p}\right)\). Then
+\[
+g_H(\sigma)_{G_0}=1\text{ or }g_H(\sigma)_{G_0}=(-1,1)
 \iff
-\bigl(J(-d,p)=-1\ \text{and}\ H.psAt(p)=1\bigr),
-$$
-
-$$
-(H.galE(\sigma))_1=c0
+\chi_d(p)=1,
+\]
+\[
+g_H(\sigma)_{G_0}=(1,-1)
 \iff
-\bigl(J(-d,p)=-1\ \text{and}\ H.psAt(p)=-1\bigr),
-$$
-
-where $(H.galE(\sigma))_1$ denotes the $G0$-coordinate of $H.galE(\sigma)$, and $c0=(-1,-1)$.
-
-Proof: the derivation field `frob` for the prime $p$ and ideal $P$ gives that, for any arithmetic Frobenius $\sigma$, the first $G0$-coordinate of $H.galE(\sigma)$, cast to $\mathbb Z$, equals $H.psAt(p)$, and the second $G0$-coordinate, cast to $\mathbb Z$, equals $J(-d,p)$. Each coordinate is a unit of $\mathbb Z$, hence is $1$ or $-1$. Splitting into the four possible sign combinations and simplifying the resulting pair equalities gives the three displayed equivalences.
-
-## D69. `Formalism.HC.HostAx.hostClassesQ`
-
-Let $H$ be a derived host, and assume $H.PsQ$. Let $p$ be prime with $p\nmid N$. Let $P$ be prime over $p$, let $\sigma$ be a $\mathbb Q$-automorphism of $H.E$, and assume $\sigma$ is an arithmetic Frobenius at $P$. Then
-
-$$
-\bigl((H.galE(\sigma))_1=1\ \text{or}\ (H.galE(\sigma))_1=(-1,1)\bigr)
-\iff J(-d,p)=1,
-$$
-
-$$
-(H.galE(\sigma))_1=(1,-1)
+\chi_d(p)=-1\text{ and }\psi_H(p)=1,
+\]
+\[
+g_H(\sigma)_{G_0}=c_0
 \iff
-\bigl(J(-d,p)=-1\ \text{and}\ J(-q,p)=1\bigr),
-$$
+\chi_d(p)=-1\text{ and }\psi_H(p)=-1.
+\]
+Here \(1=(1,1)\) in \(G_0\). Proof. The derived host Frobenius axiom gives that the first integer coordinate of \(g_H(\sigma)_{G_0}\) is \(\psi_H(p)\) and the second is \(\chi_d(p)\). Since both coordinates lie in \(\{1,-1\}\), the three displayed equivalences follow by checking the four elements of \(G_0\).
 
-$$
-(H.galE(\sigma))_1=c0
+<!-- lean: Formalism.HC.HostAx.hostClassesQ -->
+**Lemma (Frobenius classes under the \(\operatorname{PsQ}\) condition).** Let \(\mathcal H\) be an augmented host datum over \(\varphi\), with underlying host datum \(H\). Assume \(\operatorname{PsQ}\). Let \(p\) be prime with \(p\nmid N\), let \(P\) be a prime of \(\mathcal O_E\) lying over \(p\), and let \(\sigma\in\operatorname{Aut}(E/\mathbb Q)\) be an arithmetic Frobenius at \(P\). Put \(\chi_d(p)=\left(\frac{-d}{p}\right)\) and \(\chi_q(p)=\left(\frac{-q}{p}\right)\). Then
+\[
+g_H(\sigma)_{G_0}=1\text{ or }g_H(\sigma)_{G_0}=(-1,1)
 \iff
-\bigl(J(-d,p)=-1\ \text{and}\ J(-q,p)=-1\bigr).
-$$
-
-Proof: start from D68. Since $p$ is prime and $p\nmid N$, D56 replaces $H.psAt(p)$ by $J(-q,p)$.
-
-## D70. `Formalism.HC.HostAx.frob_iff`
-
-Let $H$ be a derived host. Let $p$ be prime and assume $p$ is coprime to $N$. Let $P$ be prime over $p$, and let $\sigma$ be a $\mathbb Q$-automorphism of $H.E$. Then
-
-$$
-\sigma\text{ is an arithmetic Frobenius at }P
+\chi_d(p)=1,
+\]
+\[
+g_H(\sigma)_{G_0}=(1,-1)
 \iff
-H.galE(\sigma)=H.art(u_p),
-$$
-
-where $u_p$ is the unit modulo $N$ associated to $p$ and the assumed coprimality.
-
-Proof: from coprimality and primality, $p\nmid N$. Apply the second part of the derivation field `frob` with $u=u_p$. The required residue condition for $u_p$ is supplied by the standard property of the unit associated to a coprime natural number.
-
-## D71. `Formalism.HC.HostAx.frob_mem_Psi_iff`
-
-Let $H$ be a derived host. Let $p$ be prime with $p\nmid N$. Let $P$ be prime over $p$, let $\sigma$ be a $\mathbb Q$-automorphism of $H.E$, and assume $\sigma$ is an arithmetic Frobenius at $P$. Then
-
-$$
-H.galE(\sigma)\in\varphi.Psi
+\chi_d(p)=-1\text{ and }\chi_q(p)=1,
+\]
+\[
+g_H(\sigma)_{G_0}=c_0
 \iff
-J(-d,p)=1.
-$$
+\chi_d(p)=-1\text{ and }\chi_q(p)=-1.
+\]
+Proof. Apply the preceding class formula and replace \(\psi_H(p)\) by \(\chi_q(p)\), which is valid under \(\operatorname{PsQ}\) because \(p\nmid N\).
 
-Proof: by definition, $\varphi.Psi$ is the kernel of the second-coordinate character on $G0$. Thus $H.galE(\sigma)\in\varphi.Psi$ iff that second coordinate is $1$. The derivation field `frob` gives that the integer cast of this second coordinate is $J(-d,p)$. Since the coordinate is a unit of $\mathbb Z$, its cast is $1$ iff the unit itself is $1$. Hence membership is equivalent to $J(-d,p)=1$.
+<!-- lean: Formalism.HC.HostAx.frob_iff -->
+**Lemma (Characterization of the arithmetic Frobenius).** Let \(\mathcal H\) be an augmented host datum over \(\varphi\), with underlying host datum \(H\). Let \(p\) be prime and coprime to \(N\), let \(P\) be a prime of \(\mathcal O_E\) lying over \(p\), and let \(\sigma\in\operatorname{Aut}(E/\mathbb Q)\). Then \(\sigma\) is an arithmetic Frobenius at \(P\) if and only if
+\[
+g_H(\sigma)=\operatorname{art}_H(u_p).
+\]
+Proof. This is the derived host Frobenius comparison, combined with the fact that \(u_p\) is the canonical unit congruent to \(p\) modulo \(N\).
 
-## D72. `Formalism.HC.HostAx.splitK_of_dvd`
-
-Let $H$ be a derived host. Let $l$ be prime and assume
-
-$$
-l\mid S q.
-$$
-
-Then
-
-$$
-\operatorname{spl}_{H.K}(l)=2.
-$$
-
-Proof: the derivation field `splitK` gives
-
-$$
-\operatorname{spl}_{H.K}(l)=2
+<!-- lean: Formalism.HC.HostAx.frob_mem_Psi_iff -->
+**Lemma (Frobenius lies in \(\Psi\) exactly when the \(d\)-symbol is one).** Let \(\mathcal H\) be an augmented host datum over \(\varphi\), with underlying host datum \(H\). Let \(p\) be prime with \(p\nmid N\), let \(P\) be a prime of \(\mathcal O_E\) lying over \(p\), and let \(\sigma\in\operatorname{Aut}(E/\mathbb Q)\) be an arithmetic Frobenius at \(P\). Then
+\[
+g_H(\sigma)\in\Psi
 \iff
-l=2\ \text{or}\ \bigl(l\ne2\ \text{and}\ J(-d,l)=1\bigr).
-$$
+\left(\frac{-d}{p}\right)=1.
+\]
+Proof. Since \(\Psi=\ker\operatorname{chD}\), membership \(g_H(\sigma)\in\Psi\) is equivalent to the second integer coordinate of \(g_H(\sigma)_{G_0}\) being \(1\). By the Frobenius class formula, this is equivalent to \(\left(\frac{-d}{p}\right)=1\).
 
-If $l=2$, this is immediate. Otherwise, D37 and $l\mid S q$ give either $l\mid S$ or $l=q$. In the first case, the raw host field `QS_split` gives $J(-d,l)=1$. In the second case, $l=q$, and the fifth component of the raw host hypothesis gives $J(-d,q)=1$. Thus the right-hand side holds.
+<!-- lean: Formalism.HC.HostAx.splitK_of_dvd -->
+**Lemma (Primes dividing \(Qq\) split in \(K\)).** Let \(\mathcal H\) be an augmented host datum over \(\varphi\), with underlying host datum \(H\). If \(l\) is prime and \(l\mid Qq\), then
+\[
+n_K(l)=2.
+\]
+Proof. The derived host splitting axiom says that \(n_K(l)=2\) exactly when \(l=2\), or when \(l\ne2\) and \(\left(\frac{-d}{l}\right)=1\). If \(l=2\), we are done. Otherwise, \(l\mid Qq\), so either \(l\mid Q\) or \(l=q\). In the first case the defining splitting condition for \(Q\) gives \(\left(\frac{-d}{l}\right)=1\); in the second case the host hypothesis gives \(\left(\frac{-d}{q}\right)=1\). Hence the criterion applies.
 
-## D73. `Formalism.HC.HostAx.hostSplitK`
-
-Let $H$ be a derived host. Then all of the following hold.
-
-1. For every prime $p$,
-
-$$
-\operatorname{spl}_{H.K}(p)=2
+<!-- lean: Formalism.HC.HostAx.hostSplitK -->
+**Theorem (Splitting in \(K\) and Frobenius membership).** Let \(\mathcal H\) be an augmented host datum over \(\varphi\), with underlying host datum \(H\). The following hold.
+1. For every prime \(p\),
+\[
+n_K(p)=2
 \iff
-p=2\ \text{or}\ \bigl(p\ne2\ \text{and}\ J(-d,p)=1\bigr).
-$$
-
-2.
-
-$$
-\operatorname{spl}_{H.K}(d)=1.
-$$
-
-3.
-
-$$
-\operatorname{spl}_{H.K}(q)=2.
-$$
-
-4. For every prime $p$ with $p\nmid N$, every prime $P$ of the ring of integers of $H.E$ over $p$, every $\mathbb Q$-automorphism $\sigma$ of $H.E$, and every arithmetic Frobenius $\sigma$ at $P$,
-
-$$
-H.galE(\sigma)\in\varphi.Psi
+p=2\quad\text{or}\quad \bigl(p\ne2\text{ and }\left(\frac{-d}{p}\right)=1\bigr).
+\]
+2. \(n_K(d)=1\).
+3. \(n_K(q)=2\).
+4. Let \(p\) be prime with \(p\nmid N\), let \(P\) be a prime of \(\mathcal O_E\) lying over \(p\), and let \(\sigma\in\operatorname{Aut}(E/\mathbb Q)\) be an arithmetic Frobenius at \(P\). Then
+\[
+g_H(\sigma)\in\Psi
 \iff
-\operatorname{spl}_{H.K}(p)=2.
-$$
+n_K(p)=2.
+\]
+Proof. Part 1 is the derived host splitting axiom. Part 2 is the ramification statement at \(d\). Part 3 follows from the preceding lemma with \(l=q\), since \(q\mid Qq\). For part 4, use the \(\Psi\)-membership criterion for Frobenius and part 1; because \(p\nmid N\), we have \(p\ne2\), so the exceptional case \(p=2\) does not occur.
 
-Proof: the first statement is the derivation field `splitK`. The second is D59. The third is D72 applied to the prime $q$, using $q\mid S q$. For the fourth, use D71 to rewrite $H.galE(\sigma)\in\varphi.Psi$ as $J(-d,p)=1$, then use the derivation field `splitK`. Since $p\nmid N$, D41 gives $p\ne2$, so the disjunction in `splitK` reduces to $J(-d,p)=1$.
-
-## D74. `Formalism.HC.HostAx.eta_eq_neg_one_iff`
-
-Let $H$ be a derived host. Assume $\varphi.TwoGroup$, i.e. $r$ is a power of $2$. Let $p$ be prime with $p\nmid N$. Let $P$ be prime over $p$, let $\sigma$ be a $\mathbb Q$-automorphism of $H.E$, and assume $\sigma$ is an arithmetic Frobenius at $P$. Then
-
-$$
-H.etaF(P^{c})=-1
+<!-- lean: Formalism.HC.HostAx.eta_eq_neg_one_iff -->
+**Theorem (\(\eta_F\) detects the central class).** Let \(\mathcal H\) be an augmented host datum over \(\varphi\), with underlying host datum \(H\). Assume \(\varphi\) is a two-group. Let \(p\) be prime with \(p\nmid N\), let \(P\) be a prime of \(\mathcal O_E\) lying over \(p\), and let \(\sigma\in\operatorname{Aut}(E/\mathbb Q)\) be an arithmetic Frobenius at \(P\). Then
+\[
+\eta_F(P\cap\mathcal O_F)=-1
 \iff
-H.galE(\sigma)=\varphi.cc,
-$$
+g_H(\sigma)=\operatorname{cc}.
+\]
+Proof. By the derived host \(\eta\)-axiom (which holds unconditionally), \(\eta_F(P\cap\mathcal O_F)=-1\) if and only if \(\operatorname{cc}\in\langle g_H(\sigma)\rangle\). Since \(\varphi\) is a two-group, the finite group \(MA\) has \(2\)-power order \(o=2^j\). For any \(x\in GG=G_0\times MA\), if \(x^k=\operatorname{cc}=((-1,-1),1)\) for some \(k\in\mathbb Z\), then comparing \(G_0\)-components forces \(k\) to be odd (as squares in \(G_0=(\mathbb Z^\times)^2\) are trivial), so \(x_{G_0}=(-1,-1)\) and the \(k\)-th power map on the \(2\)-group \(MA\) is injective, forcing \(x_{MA}=1\) and hence \(x=\operatorname{cc}\). Conversely, if \(x=\operatorname{cc}\) then trivially \(\operatorname{cc}\in\langle x\rangle\). Applying this equivalence to \(x=g_H(\sigma)\) yields \(\eta_F(P\cap\mathcal O_F)=-1 \iff g_H(\sigma)=\operatorname{cc}\).
 
-where $P^{c}$ is the contraction of $P$ along the map from the ring of integers of $H.F$ to the ring of integers of $H.E$.
+<!-- lean: Formalism.HC.HostAx.hostFiniteOrder -->
+**Theorem (A prime-order matrix bound).** Let \(\mathcal H\) be an augmented host datum over \(\varphi\), with underlying host datum \(H\). Let \(g\) be prime and let \(M\in M_k(E)\). If \(M^g=1\) and \(M\ne1\), then
+\[
+g-1\le 4ok.
+\]
+Proof. The orbit-dimension bound for prime-order matrices gives \(g-1\le [E:\mathbb Q]k\). The derived host degree relation gives \([E:\mathbb Q]=4o\).
 
-Proof: the second part of the derivation field `eta` says, for such $p,P,\sigma$,
-
-$$
-H.etaF(P^{c})=-1
-\iff
-\varphi.cc\in\langle H.galE(\sigma)\rangle,
-$$
-
-where $\langle-\rangle$ denotes the cyclic subgroup generated by the element. Since $\varphi.TwoGroup$, the reference theorem `Frame.TwoGroup.cc_mem_zpowers_iff` says that $\varphi.cc\in\langle H.galE(\sigma)\rangle$ iff $H.galE(\sigma)=\varphi.cc$. Combining these equivalences gives the result.
-
-## D75. `Formalism.HC.HostAx.hostFiniteOrder`
-
-Let $H$ be a derived host. Let $k,g$ be natural numbers, with $g$ prime. Let $M$ be a $k\times k$ matrix over $H.E$. Assume
-
-$$
-M^g=1
-\quad\text{and}\quad
-M\ne1.
-$$
-
-Then
-
-$$
-g-1\le 4r\,k.
-$$
-
-Proof: the reference theorem `Orbits.dim_bound` gives
-
-$$
-g-1\le [H.E:\mathbb Q]\,k
-$$
-
-for such a nontrivial matrix of order dividing the prime $g$. The derivation field `finrank_E` gives $[H.E:\mathbb Q]=4r$. Substitution gives the claim.
-
-## D76. `Formalism.HC.HostAx.hostStab`
-
-Let $H$ be a derived host. Let $k,g$ be natural numbers, with $g$ prime. Assume
-
-$$
-4r\,k<g-1.
-$$
-
-Let $\Gamma$ be a subgroup of the general linear group of $k\times k$ matrices over $H.E$. Assume that every $\gamma\in\Gamma$ has order a power of $g$:
-
-$$
-\forall\gamma\in\Gamma,\ \exists m\in\mathbb N,\quad \operatorname{orderOf}(\gamma)=g^m.
-$$
-
-Then
-
-$$
-\Gamma=\bot,
-$$
-
-i.e. $\Gamma$ is the trivial subgroup.
-
-Proof: it suffices to show every $\gamma\in\Gamma$ is $1$. If its order is $g^0=1$, then $\gamma=1$. Otherwise its order is $g^{m+1}$ for some $m$. Put
-
-$$
-\delta=\gamma^{\operatorname{orderOf}(\gamma)/g}.
-$$
-
-By the standard order formula `orderOf_pow_orderOf_div`, $\delta$ has order $g$. Thus, viewed as a matrix, $\delta^g=1$, and $\delta\ne1$. Applying D75 to the matrix $\delta$ gives
-
-$$
-g-1\le 4r\,k,
-$$
-
-contradicting the assumed strict inequality $4r\,k<g-1$. Therefore no nontrivial element exists, and $\Gamma$ is trivial.
+<!-- lean: Formalism.HC.HostAx.hostStab -->
+**Theorem (Stabilizers of prime-power-order subgroups are trivial).** Let \(\mathcal H\) be an augmented host datum over \(\varphi\), with underlying host datum \(H\). Let \(g\) be prime and suppose \(4ok<g-1\). Let \(\Gamma\le GL_k(E)\) be a subgroup such that every \(\gamma\in\Gamma\) has order a power of \(g\). Then \(\Gamma\) is trivial.
+Proof. If \(\gamma\in\Gamma\) is nontrivial and has order \(g^m\) with \(m\ge1\), then \(\gamma^{g^{m-1}}\) has order \(g\) and is nontrivial. The preceding prime-order bound gives \(g-1\le4ok\), contradicting \(4ok<g-1\). Hence every element of \(\Gamma\) is the identity.

@@ -1,203 +1,171 @@
 ---
 module: "src/Formalism/SuccessiveMinima/SuccessiveMinimaProofs/MinkCore.lean"
-declarations: ["Formalism.FN.partialBoxVolumeTopLeOne", "Formalism.FN.gjZero", "Formalism.FN.minkCore_of"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "0cfbc1cb106a0448e3821e9991d9cb2ee1b3a4f958b541ec28c18c987bd09bca", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 3, "undecided": 0, "verified": 3, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a noncomputable section in the namespace `Formalism.FN`. It opens `MeasureTheory`, `Module`, `Metric`, and `Set`, and uses the scoped notations from `Pointwise` and `ENNReal`.
+Let \(\mathbb R^n\) have coordinates indexed by \(i\in\{0,\ldots,n-1\}\). For \(u\in\mathbb R^n\), write \(u_i\) for the \(i\)-th coordinate. For integers \(n,j\ge 0\), define
+\[
+B_{n,j}=\{u\in\mathbb R^n: 0\le u_i<1 \text{ for every } i<j\},
+\]
+and
+\[
+\Lambda_{n,j}=\{k\in\mathbb R^n: k_i\in\mathbb Z \text{ for every } i,\ \text{and } k_i=0 \text{ whenever } j\le i\}.
+\]
+For a set \(A\subseteq\mathbb R^n\), let \(A+\Lambda_{n,j}=\{a+\ell: a\in A,\ \ell\in\Lambda_{n,j}\}\), and define
+\[
+G_{n,j}(A)=\operatorname{vol}_n\bigl(B_{n,j}\cap (A+\Lambda_{n,j})\bigr),
+\]
+where \(\operatorname{vol}_n\) is Lebesgue measure on \(\mathbb R^n\), valued in \([0,\infty]\). Also let \(\iota:[0,\infty)\to[0,\infty]\) denote the inclusion of the nonnegative reals into the extended nonnegative reals.
 
-All objects occurring in the declarations are concrete: $n$ is a natural number, points are elements of $\operatorname{Fin} n \to \mathbb{R}$, and sets are subsets of this function space. The type $\operatorname{Fin} n \to \mathbb{R}$ is a `Type`; no declaration in this module is universe-polymorphic. The measure `volume` is the Haar measure on $\operatorname{Fin} n \to \mathbb{R}$.
+The module proves three facts: the top-level functional is bounded above by \(1\); the zeroth functional is exactly Lebesgue measure; and two structural hypotheses—a level monotonicity hypothesis and a scaling hypothesis—imply the Minkowski core volume estimate.
 
-The module contains exactly the three theorems listed below. The reference material supplies the definitions of `GjTop`, `GjLevel`, `GjScale`, `MinkCore`, `Gj`, `boxJ`, and `latJ`; they are used below but are not redefined in this module.
+<!-- lean: Formalism.FN.partialBoxVolumeTopLeOne -->
+**Theorem 1 (Top-level volume bound).** For every \(n\ge0\) and every \(A\subseteq\mathbb R^n\),
+\[
+G_{n,n}(A)\le 1.
+\]
 
----
+**Proof.** Since every coordinate index satisfies \(i<n\), the set \(B_{n,n}\) is the half-open unit cube
+\[
+B_{n,n}=\{u\in\mathbb R^n: 0\le u_i<1 \text{ for all } i\}.
+\]
+By monotonicity of Lebesgue measure,
+\[
+G_{n,n}(A)=\operatorname{vol}_n\bigl(B_{n,n}\cap(A+\Lambda_{n,n})\bigr)
+\le \operatorname{vol}_n(B_{n,n})
+=\operatorname{vol}_n\bigl([0,1)^n\bigr)=1.
+\]
+Thus \(G_{n,n}(A)\le1\). \(\square\)
 
-## D1. `Formalism.FN.partialBoxVolumeTopLeOne`
+<!-- lean: Formalism.FN.gjZero -->
+**Theorem 2 (Zeroth functional is Lebesgue measure).** For every \(n\ge0\) and every \(A\subseteq\mathbb R^n\),
+\[
+G_{n,0}(A)=\operatorname{vol}_n(A).
+\]
 
-This theorem has no explicit arguments. Its statement is exactly the proposition `GjTop`. Unfolded, this means: for every natural number $n$ and every set $A \subseteq \operatorname{Fin} n \to \mathbb{R}$,
+**Proof.** There is no coordinate \(i<0\), so \(B_{n,0}=\mathbb R^n\). The condition defining \(\Lambda_{n,0}\) says that every coordinate is an integer and that every coordinate vanishes because \(0\le i\) for all \(i\); hence \(\Lambda_{n,0}=\{0\}\). Therefore
+\[
+B_{n,0}\cap(A+\Lambda_{n,0})=\mathbb R^n\cap(A+\{0\})=A,
+\]
+so \(G_{n,0}(A)=\operatorname{vol}_n(A)\). \(\square\)
 
-$$
-\operatorname{volume}\bigl(\operatorname{boxJ}(n,n)\cap (A+\operatorname{latJ}(n,n))\bigr)\le 1,
-$$
+The level hypothesis is the following statement: for all \(n,j,A\) with \(j<n\) and \(A\) open, if any two points \(x,y\in A\) whose coordinate differences \(x_i-y_i\) are all integers must satisfy \(x_i=y_i\) for every \(i\ge j\), then
+\[
+G_{n,j}(A)\le G_{n,j+1}(A).
+\]
 
-or equivalently $Gj(n,n,A)\le 1$.
+The scaling hypothesis is the following statement: for all \(n,j,D,t,t'\) with \(j\le n\), \(D\) open, convex, symmetric about the origin, and bounded, and with \(0<t\le t'\),
+\[
+\iota\!\left(\left(\frac{t'}{t}\right)^{n-j}\right)G_{n,j}(tD)\le G_{n,j}(t'D),
+\]
+where \(tD=\{td:d\in D\}\).
 
-Proof: given $n$ and $A$, unfold $Gj$. The intersection with $\operatorname{boxJ}(n,n)$ is contained in $\operatorname{boxJ}(n,n)$, so by monotonicity of measure it has volume at most the volume of $\operatorname{boxJ}(n,n)$. The set $\operatorname{boxJ}(n,n)$ is contained in the product over $i:\operatorname{Fin} n$ of the half-open interval $[0,1)$, because every $i:\operatorname{Fin} n$ satisfies $(i:\mathbb{N})<n$. Hence the volume is at most the volume of that product box. The product volume is $1$, using `Real.volume_pi_Ico` and simplification. Thus $Gj(n,n,A)\le 1$.
+For a set \(C\subseteq\mathbb R^n\), let \(V(C)\) denote the real number obtained from its extended Lebesgue volume by the standard conversion to a real number. Since the sets \(C\) below are open and bounded, \(V(C)\) is the ordinary finite volume.
 
----
+<!-- lean: Formalism.FN.minkCore_of -->
+**Theorem 3 (Minkowski core estimate from the level and scaling hypotheses).** Assume the level hypothesis and the scaling hypothesis. Let \(n\ge0\), let \(C\subseteq\mathbb R^n\) be open, convex, symmetric about the origin, and bounded, and let \(\lambda=(\lambda_0,\ldots,\lambda_{n-1})\) satisfy \(\lambda_i>0\) for every \(i\) and \(\lambda_0\le\lambda_1\le\cdots\le\lambda_{n-1}\). Suppose that for every \(j\in\{0,\ldots,n-1\}\) and every \(x,y\in\lambda_j C\), if \(x_i-y_i\in\mathbb Z\) for every \(i\), then \(x_i=y_i\) for every \(i\ge j\). Then
+\[
+V(C)\prod_{i=0}^{n-1}\lambda_i\le 1.
+\]
 
-## D2. `Formalism.FN.gjZero`
+**Proof.** If \(n=0\), then the product is empty and equals \(1\). By Theorem 2, \(G_{0,0}(C)=\operatorname{vol}_0(C)\), and by Theorem 1, \(G_{0,0}(C)\le1\). Hence \(V(C)\le1\), so \(V(C)\prod_i\lambda_i=V(C)\le1\).
 
-This theorem has explicit arguments $n:\mathbb{N}$ and $A:\operatorname{Set}(\operatorname{Fin} n\to\mathbb{R})$. Its conclusion is
+Now assume \(n>0\). For each \(r\in\{0,\ldots,n-1\}\), set \(S_r=\lambda_r C\). Since \(C\) is open and \(\lambda_r>0\), each \(S_r\) is open. The separation hypothesis applied at \(j=r\) says that if \(x,y\in S_r\) and all coordinate differences \(x_i-y_i\) are integers, then \(x_i=y_i\) for every \(i\ge r\). Hence the level hypothesis applies with \(A=S_r\) and parameter \(r\), giving
+\[
+G_{n,r}(S_r)\le G_{n,r+1}(S_r) \tag{1}
+\]
+for every \(r<n\).
 
-$$
-Gj(n,0,A)=\operatorname{volume} A.
-$$
+We next prove by induction on \(r\) that, for every \(0\le r<n\),
+\[
+\iota\!\left(\prod_{i=0}^{n-1}\min(\lambda_i,\lambda_r)\right)\operatorname{vol}_n(C)
+\le G_{n,r}(S_r). \tag{2}
+\]
+For \(r=0\), monotonicity gives \(\lambda_0\le\lambda_i\) for all \(i\), so \(\min(\lambda_i,\lambda_0)=\lambda_0\). Thus the left-hand side of (2) equals
+\[
+\iota(\lambda_0^n)\operatorname{vol}_n(C).
+\]
+By Theorem 2,
+\[
+G_{n,0}(\lambda_0 C)=\operatorname{vol}_n(\lambda_0 C).
+\]
+Because \(\lambda_0>0\), Lebesgue measure scales by \(\lambda_0^n\) under the dilation \(x\mapsto\lambda_0 x\). Hence
+\[
+\operatorname{vol}_n(\lambda_0 C)=\lambda_0^n\operatorname{vol}_n(C),
+\]
+so (2) holds with equality for \(r=0\).
 
-There are no additional hypotheses.
-
-Proof: unfold $Gj$. First, $\operatorname{boxJ}(n,0)=\operatorname{univ}$, because the condition $(i:\mathbb{N})<0$ is never satisfied. Second, $\operatorname{latJ}(n,0)=\{0\}$: the condition in `latJ` says that for every $i:\operatorname{Fin} n$, if $0\le (i:\mathbb{N})$ then the coordinate is $0$, and $0\le(i:\mathbb{N})$ is always true; hence all coordinates vanish, and conversely the zero vector satisfies the condition. Therefore
-
-$$
-Gj(n,0,A)
-=\operatorname{volume}\bigl(\operatorname{univ}\cap (A+\{0\})\bigr)
-=\operatorname{volume} A,
-$$
-
-since $A+\{0\}=A$.
-
----
-
-## D3. `Formalism.FN.minkCore_of`
-
-This theorem has two explicit arguments, in order:
-
-$$
-h_3:\mathrm{GjLevel},\qquad h_4:\mathrm{GjScale}.
-$$
-
-Its conclusion is `MinkCore`. Thus it states: if `GjLevel` and `GjScale` hold, then `MinkCore` holds.
-
-Unfolded, the conclusion says the following. For every $n:\mathbb{N}$, every set $C\subseteq \operatorname{Fin} n\to\mathbb{R}$, and every function $\lambda:\operatorname{Fin} n\to\mathbb{R}$, if
-
-1. $C$ is open,
-2. $C$ is convex over $\mathbb{R}$,
-3. $C$ is symmetric about the origin: for every $x\in C$, $-x\in C$,
-4. $C$ is bounded,
-5. $\lambda_i>0$ for every $i:\operatorname{Fin} n$,
-6. $\lambda$ is monotone with respect to the order on $\operatorname{Fin} n$,
-7. for every $j:\operatorname{Fin} n$ and every $x,y\in \lambda_j\cdot C$, if every coordinate difference $x_i-y_i$ is an integer, then for every $i:\operatorname{Fin} n$ with $j\le i$, one has $x_i=y_i$,
-
-then
-
-$$
-(\operatorname{volume} C)^{\mathrm{toReal}}\cdot \prod_{i:\operatorname{Fin} n}\lambda_i\le 1.
-$$
-
-Here $\operatorname{volume} C$ is an extended nonnegative real and $(\operatorname{volume} C)^{\mathrm{toReal}}$ is its real part; the product is the real product of the values $\lambda_i$.
-
-Proof: assume $h_3$, $h_4$, and introduce $n,C,\lambda$ together with the assumptions above. Write $\lambda_k=\lambda(k)$ and $C_k=\lambda_k\cdot C$.
-
-First, for every $k:\operatorname{Fin} n$, the set $C_k$ is open, because $C$ is open and $\lambda_k>0$. Apply $h_3$ (`GjLevel`) with level $j=k$ and set $C_k$. The separation hypothesis required by `GjLevel` is supplied by the separation hypothesis for `MinkCore` at the index $k$: the condition $k\le i$ on $\operatorname{Fin} n$ is equivalent to $(k:\mathbb{N})\le(i:\mathbb{N})$. This gives
-
-$$
-Gj(n,k,C_k)\le Gj(n,k+1,C_k).
-$$
-
-Next, for $0<n$, establish the base inequality at level $0$. Let $a=\lambda_0$. By D2 (`gjZero`),
-
-$$
-Gj(n,0,a\cdot C)=\operatorname{volume}(a\cdot C).
-$$
-
-By the Haar scaling formula for $a\cdot C$ in the $n$-dimensional space $\operatorname{Fin} n\to\mathbb{R}$, and since $a>0$, this volume is
-
-$$
-\operatorname{ofReal}(a^n)\operatorname{volume} C.
-$$
-
-Because $\lambda$ is monotone and $0$ is the least index of $\operatorname{Fin} n$, $a\le \lambda_i$ for every $i$, so
-
-$$
-\prod_{i:\operatorname{Fin} n}\min(\lambda_i,a)=a^n.
-$$
-
-Thus
-
-$$
-\operatorname{ofReal}\left(\prod_{i:\operatorname{Fin} n}\min(\lambda_i,\lambda_0)\right)\operatorname{volume} C
-\le Gj(n,0,\lambda_0\cdot C).
-$$
-
-In fact the two sides are equal after these rewrites.
-
-Then prove a step identity. Suppose $k+1<n$, and set $a=\lambda_k$, $b=\lambda_{k+1}$. Monotonicity gives $a\le b$, and $a>0$. For each $i:\operatorname{Fin} n$,
-
-$$
+For the induction step, suppose \(r+1<n\). Write \(a=\lambda_r\) and \(b=\lambda_{r+1}\). Monotonicity gives \(a\le b\). For each coordinate \(i\),
+\[
 \min(\lambda_i,b)=
 \begin{cases}
-\dfrac{b}{a}\min(\lambda_i,a), & k<i,\\[1ex]
-1\cdot \min(\lambda_i,a), & \text{otherwise}.
+\dfrac{b}{a}\min(\lambda_i,a), & r<i,\\[1ex]
+\min(\lambda_i,a), & i\le r.
 \end{cases}
-$$
-
-Indeed, if $k<i$, then $k+1\le i$, so $b\le \lambda_i$, and both minima reduce to $b$ and $a$. If not, then $i\le k$, so $\lambda_i\le a\le b$, and both minima reduce to $\lambda_i$. Multiplying over all $i$ gives
-
-$$
-\prod_{i:\operatorname{Fin} n}\min(\lambda_i,\lambda_{k+1})
+\]
+Indeed, if \(r<i\), then \(b\le\lambda_i\) and \(a\le\lambda_i\), so both minima are \(b\) and \(a\), respectively; if \(i\le r\), then \(\lambda_i\le a\le b\), so both minima equal \(\lambda_i\). There are exactly \(n-(r+1)\) indices \(i\) with \(r<i\). Therefore
+\[
+\prod_{i=0}^{n-1}\min(\lambda_i,b)
 =
-\left(\frac{\lambda_{k+1}}{\lambda_k}\right)^{n-(k+1)}
-\prod_{i:\operatorname{Fin} n}\min(\lambda_i,\lambda_k).
-$$
+\left(\frac{b}{a}\right)^{n-(r+1)}
+\prod_{i=0}^{n-1}\min(\lambda_i,a). \tag{3}
+\]
+Since \(b/a\ge0\), (3) and the induction hypothesis at \(r\) give
+\[
+\iota\!\left(\prod_i\min(\lambda_i,b)\right)\operatorname{vol}_n(C)
+\le
+\iota\!\left(\left(\frac{b}{a}\right)^{n-(r+1)}\right)G_{n,r}(S_r).
+\]
+By (1) at \(r\),
+\[
+G_{n,r}(S_r)\le G_{n,r+1}(S_r).
+\]
+Thus
+\[
+\iota\!\left(\prod_i\min(\lambda_i,b)\right)\operatorname{vol}_n(C)
+\le
+\iota\!\left(\left(\frac{b}{a}\right)^{n-(r+1)}\right)G_{n,r+1}(S_r).
+\]
+Now apply the scaling hypothesis to the original set \(C\), parameter \(r+1\), and scalars \(a,b\). The hypotheses are satisfied: \(r+1\le n\), \(C\) is open, convex, symmetric, and bounded, and \(0<a\le b\). Hence
+\[
+\iota\!\left(\left(\frac{b}{a}\right)^{n-(r+1)}\right)G_{n,r+1}(aC)
+\le G_{n,r+1}(bC).
+\]
+Since \(aC=S_r\) and \(bC=S_{r+1}\), this is exactly (2) with \(r+1\) in place of \(r\). The induction is complete.
 
-The exponent counts the indices $i:\operatorname{Fin} n$ with $k<i$, namely the $n-(k+1)$ indices $k+1,\dots,n-1$.
-
-Now prove by induction on $k$ that for every $k<n$,
-
-$$
-\operatorname{ofReal}\left(\prod_{i:\operatorname{Fin} n}\min(\lambda_i,\lambda_k)\right)\operatorname{volume} C
-\le Gj(n,k,\lambda_k\cdot C).
-$$
-
-The base case $k=0$ is the inequality above. For the step from $k$ to $k+1$, use the step identity to factor the product. The induction hypothesis gives the bound by $Gj(n,k,\lambda_k\cdot C)$. The earlier inequality from `GjLevel` gives
-
-$$
-Gj(n,k,\lambda_k\cdot C)\le Gj(n,k+1,\lambda_k\cdot C).
-$$
-
-Finally apply $h_4$ (`GjScale`) with level $j=k+1$, set $C$, and scalars $t=\lambda_k$, $t'=\lambda_{k+1}$. All hypotheses of `GjScale` are satisfied: $k+1\le n$, $C$ is open, convex, symmetric, bounded, $0<\lambda_k$, and $\lambda_k\le\lambda_{k+1}$ by monotonicity. This yields
-
-$$
-\operatorname{ofReal}\left(\left(\frac{\lambda_{k+1}}{\lambda_k}\right)^{n-(k+1)}\right)
-Gj(n,k+1,\lambda_k\cdot C)
-\le Gj(n,k+1,\lambda_{k+1}\cdot C).
-$$
-
-Combining these inequalities proves the induction step.
-
-There are now two cases.
-
-If $n=0$, the product over $\operatorname{Fin}0$ is $1$. D1 (`partialBoxVolumeTopLeOne`) applied with $n=0$ and set $C$ gives $Gj(0,0,C)\le 1$. By D2 (`gjZero`), $Gj(0,0,C)=\operatorname{volume} C$. Hence $\operatorname{volume} C\le 1$ in the extended nonnegative reals. Taking real parts gives $(\operatorname{volume} C)^{\mathrm{toReal}}\le 1$, which is the desired inequality because the empty product is $1$.
-
-If $n>0$, let $n-1$ be the last index of $\operatorname{Fin} n$. The induction claim at $k=n-1$, followed by the `GjLevel` inequality from level $n-1$ to level $n$, gives
-
-$$
-\operatorname{ofReal}\left(\prod_{i:\operatorname{Fin} n}\min(\lambda_i,\lambda_{n-1})\right)\operatorname{volume} C
-\le Gj(n,n,\lambda_{n-1}\cdot C).
-$$
-
-Since $n-1$ is the largest index and $\lambda$ is monotone, $\lambda_i\le\lambda_{n-1}$ for every $i$, so
-
-$$
-\prod_{i:\operatorname{Fin} n}\min(\lambda_i,\lambda_{n-1})
-=
-\prod_{i:\operatorname{Fin} n}\lambda_i.
-$$
-
-D1 (`partialBoxVolumeTopLeOne`) applied with $n$ and the set $\lambda_{n-1}\cdot C$ gives
-
-$$
-Gj(n,n,\lambda_{n-1}\cdot C)\le 1.
-$$
-
-Therefore
-
-$$
-\operatorname{ofReal}\left(\prod_{i:\operatorname{Fin} n}\lambda_i\right)\operatorname{volume} C\le 1.
-$$
-
-Since every $\lambda_i>0$, the product is nonnegative. Taking real parts, using that `toReal` commutes with multiplication and that a bound $a\le \operatorname{ofReal}1$ implies $a^{\mathrm{toReal}}\le 1$, yields
-
-$$
-(\operatorname{volume} C)^{\mathrm{toReal}}\cdot \prod_{i:\operatorname{Fin} n}\lambda_i\le 1.
-$$
-
-This is exactly the conclusion of `MinkCore`.
+Now take \(r=n-1\). From (2) and (1) at \(r=n-1\),
+\[
+\iota\!\left(\prod_{i=0}^{n-1}\min(\lambda_i,\lambda_{n-1})\right)\operatorname{vol}_n(C)
+\le G_{n,n-1}(S_{n-1})
+\le G_{n,n}(S_{n-1}).
+\]
+By Theorem 1, \(G_{n,n}(S_{n-1})\le1\). Therefore
+\[
+\iota\!\left(\prod_{i=0}^{n-1}\min(\lambda_i,\lambda_{n-1})\right)\operatorname{vol}_n(C)
+\le1.
+\]
+Since \(\lambda\) is nondecreasing, \(\lambda_i\le\lambda_{n-1}\) for every \(i\), so \(\min(\lambda_i,\lambda_{n-1})=\lambda_i\). Let
+\[
+P=\prod_{i=0}^{n-1}\lambda_i.
+\]
+Then \(P\ge0\), and we have
+\[
+\iota(P)\operatorname{vol}_n(C)\le1.
+\]
+Applying the real-valued conversion to both sides and using that \(\iota(P)\) corresponds to \(P\) gives
+\[
+V(C)P\le1.
+\]
+That is,
+\[
+V(C)\prod_{i=0}^{n-1}\lambda_i\le1,
+\]
+which is the desired Minkowski core estimate. \(\square\)

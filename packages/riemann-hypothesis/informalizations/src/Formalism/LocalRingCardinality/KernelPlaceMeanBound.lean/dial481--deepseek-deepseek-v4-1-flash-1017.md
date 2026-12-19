@@ -1,99 +1,167 @@
 ---
 module: "src/Formalism/LocalRingCardinality/KernelPlaceMeanBound.lean"
-declarations: ["Formalism.BasicNotions.DV.Lprime", "Formalism.BasicNotions.DV.kernelPlaceMeanBound"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "62a015d8cfedb4776f2e76a2812182b90b07826c6b7ceacdb441b32aab13aa1a", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 5, "undecided": 1, "verified": 2, "wrong": 2}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a `noncomputable section` in the namespace `Formalism.BasicNotions.DV`, with `open Formalism.BasicNotions`. There are no ambient variables or global hypotheses. All parameters in the declarations below are explicit. The main parameter type `Formalism.BasicNotions.D7` is a structure in `Type 1`; for a fixed `D : Formalism.BasicNotions.D7`, the type `Formalism.BasicNotions.SizeData₂ D` lies in `Type`, and `Formalism.BasicNotions.DivX D` lies in `Type 1`. The type `D.what₂.Tau` is finite, so sums over it are finite sums. Natural numbers are coerced to real numbers when they occur in real-valued arithmetic. All five declarations are definitions, not theorems or instances.
+This module is definition-only: it introduces five real-valued quantities and proves no propositions or theorems. The central object is an “explicit residual” assembled from a logarithmic hook, a prime logarithmic scale, an aggregated log-hook expression, a kernel-place mean bound, and an average over complex embeddings. These definitions are designed to package estimates for kernel-place means.
 
-D1. `Formalism.BasicNotions.DV.logHook`
+Throughout, let \(D\) be an ambient arithmetic datum. Write \(R\) for its rank package, \(\mathcal H\) for its host package, and \(\mathcal W\) for its row package. The rank package supplies natural numbers \(k,m,t,n_R\), with \(n_R\) the order of the frame, and we write
+\[
+f_R=2n_R,\qquad r_R=k+m-1,\qquad n_V=r_R+t,\qquad N_R(j)=k+j(t+1).
+\]
+The host package supplies a number field \(E_{\mathcal H}\), a real number
+\[
+\operatorname{rd}_{\mathcal H}=|\operatorname{disc}(E_{\mathcal H})|^{1/[E_{\mathcal H}:\mathbb Q]},
+\]
+and primes \(g_0,g_1\). The row package supplies a number field \(\mathcal K\), a finite set \(\mathcal T\), and a finite set \(\mathcal U\) of words. For each \(\rho\in\mathcal T\), the ambient data give rational coordinates
+\[
+u_i^\rho\ (0\le i<k),\qquad v_i^\rho\ (0\le i<k-1),\qquad b_q^\rho,\ e_q^\rho\ (0\le q<m).
+\]
+Each word \(w\in\mathcal U\) also carries a prime number \(\mathfrak p_w\) and word-dependent rational coordinates \(u_i^{w,\rho}\) (\(0\le i<k\)) and \(e_q^{w,\rho}\) (\(0\le q<m\)).
 
-For an explicit natural number $n:\mathbb N$ and an explicit real sequence $a:\mathbb N\to\mathbb R$, define
+Let \(L\) be a size datum for \(D\), with underlying scale package \(S\) having real parameters \(x_S>1\) and \(0<\varepsilon_S<1/52\). We set
+\[
+b_S=\exp(x_S^{\varepsilon_S}),\qquad \ell_S=x_S^{\varepsilon_S},\qquad a_S=x_Sb_S,
+\]
+\[
+X'_S=\exp(x_S^{\varepsilon_S/3}),\qquad b'_S=\frac{a_S}{X'_S}.
+\]
+We also write
+\[
+\Lambda_L=\log(a_S\operatorname{rd}_{\mathcal H}),\qquad
+\Omega_L=\gamma+\log\!\left(\frac{\pi}{v_{\mathcal H}}\right)-c_L,
+\]
+where \(v_{\mathcal H}=\operatorname{rd}_{\mathcal H}/2\), \(\gamma\) is the Euler–Mascheroni constant, and \(c_L\) is the real number recorded in \(L\) as the logarithmic derivative at one. Let \(\operatorname{TT}_{\mathcal H}\) be the finite set of indices in the host package, and let \(a_T\) be the integer-valued function on \(\operatorname{TT}_{\mathcal H}\) recorded in \(L\). Also let \(\eta_L\) and \(\Sigma_L\) denote the real parameters recorded in \(L\) as the thin-window width and the cloud separation scale.
 
-$$
-\operatorname{logHook}(n,a)
+For \(j\in\mathbb N\), define the shifted rational coordinate \(\tilde e_j^\rho\in\mathbb Q\) by
+\[
+\tilde e_j^\rho=
+\begin{cases}
+e_{j-1}^\rho,& 1\le j\le m,\\
+0,& \text{otherwise}.
+\end{cases}
+\]
+Define \(s_i^\rho\in\mathbb Q\) for \(i\in\mathbb N\) by
+\[
+s_i^\rho=
+\begin{cases}
+v_i^\rho,& 0\le i<k-1,\\
+-b_{i-(k-1)}^\rho,& k-1\le i<k-1+m,\\
+0,& \text{otherwise}.
+\end{cases}
+\]
+Then set
+\[
+a^+_{D,j,\rho,i}
 =
-\sum_{i=0}^{n-1}\log\Gamma(a_i+n-i)
+s_i^\rho+\tilde e_j^\rho
+-\frac{(n_V-1)-2i}{2}
+-\frac{(k+j-1)-(m-j)}{2}.
+\]
+All arithmetic in this formula is rational arithmetic, and the resulting rational number is then viewed as a real number.
+
+For the kernel-place construction, define \(p_{D,w,\rho,i}\in\mathbb Q\) for \(i\in\mathbb N\) by
+\[
+p_{D,w,\rho,i}=
+\begin{cases}
+u_i^{w,\rho},& i<k,\\[2mm]
+-e_q^{w,\rho}+\dfrac{t+2-2(r+1)}{2},&
+i\ge k,\ q=\left\lfloor\dfrac{i-k}{t+1}\right\rfloor<m,\ r=(i-k)\bmod(t+1),\\[2mm]
+0,& \text{otherwise}.
+\end{cases}
+\]
+Define
+\[
+\nu_{D,w,j,\rho,i}
+=
+p_{D,w,\rho,i}+\tilde e_j^\rho
+-\frac{N_R(j-1)+N_R(j)-1-2i}{2},
+\]
+and let \(\phi(y)=y\log y-y\). The kernel-place term is
+\[
+K_{D,L,w,j,\rho}
+=
+\sum_{i=0}^{N_R(j-1)-1}\phi(\nu_{D,w,j,\rho,i})
+-\left(\sum_{i=0}^{N_R(j-1)-1}\nu_{D,w,j,\rho,i}\right)\Omega_L.
+\]
+This is the quantity used in the fourth definition below.
+
+<!-- lean: Formalism.BasicNotions.DV.logHook -->
+**Definition 1 (Logarithmic hook).** For \(n\in\mathbb N\) and a real sequence \(\xi=(\xi_i)_{i\ge0}\), define
+\[
+\operatorname{Hook}_n(\xi)
+=
+\sum_{i=0}^{n-1}\log\Gamma(\xi_i+n-i)
 -
-\sum_{i=0}^{n-1}\sum_{\substack{l\in\mathbb N\\ i<l<n}}
-\log(a_i-a_l+l-i),
-$$
+\sum_{i=0}^{n-1}\sum_{l=i+1}^{n-1}\log(\xi_i-\xi_l+l-i).
+\]
+Here \(\Gamma\) is the Gamma function and all logarithms are natural real logarithms.
 
-where $\Gamma$ is `Real.Gamma` and $\log$ is `Real.log`. In the arguments of the logarithms, $i$, $l$, and $n$ are regarded as real numbers. There are no hypotheses and no side conditions. This is a definition; no proof is attached.
-
-D2. `Formalism.BasicNotions.DV.Lprime`
-
-For an explicit `D : Formalism.BasicNotions.D7` and an explicit `L : Formalism.BasicNotions.SizeData₂ D`, define
-
-$$
-\operatorname{Lprime}(D,L)
+<!-- lean: Formalism.BasicNotions.DV.Lprime -->
+**Definition 2 (Prime logarithmic scale).** For the ambient datum \(D\) and size datum \(L\), define
+\[
+L'_{D,L}
 =
-\log\!\Bigl(
-L.sc.b \cdot D.host.rdE \cdot (D.host.g(0)\cdot D.host.g(1)) \cdot D.R.nV
-\Bigr),
-$$
+\log\!\left(b_S\,\operatorname{rd}_{\mathcal H}\,(g_0g_1)\,n_V\right).
+\]
 
-where `L.sc.b` and `D.host.rdE` are real, `D.host.g(0)` and `D.host.g(1)` are natural numbers coerced to real numbers, and `D.R.nV` is a natural number coerced to a real number. There are no additional hypotheses. This is a definition; no proof is attached.
-
-D3. `Formalism.BasicNotions.DV.L6lo`
-
-For explicit `D : Formalism.BasicNotions.D7`, `L : Formalism.BasicNotions.SizeData₂ D`, `C : ℝ`, and `j : ℕ`, define
-
-$$
-\operatorname{L6lo}(D,L,C,j)
+<!-- lean: Formalism.BasicNotions.DV.L6lo -->
+**Definition 3 (Aggregated logarithmic hook expression).** For a real number \(C\), a natural number \(j\), and the sequence \(i\mapsto a^+_{D,j,\rho,i}\), define
+\[
+L^{6\mathrm{lo}}_{D,L,C,j}
 =
-\sum_{\rho : D.what₂.Tau}
-\operatorname{logHook}\bigl((D.R.sigW(j))_1,\; aPlus(D,j,\rho)\bigr)
+\sum_{\rho\in\mathcal T}
+\operatorname{Hook}_{k+j-1}\!\left(a^+_{D,j,\rho,\bullet}\right)
 -
-C \cdot D.R.f \cdot (D.R.nV)^2 \cdot \operatorname{Lprime}(D,L).
-$$
+C\,f_R\,n_V^2\,L'_{D,L}.
+\]
 
-Here $(D.R.sigW(j))_1$ is the first component of `D.R.sigW j`, a natural number; `aPlus(D,j,\rho)` is the reference function `Formalism.BasicNotions.DV.aPlus` with arguments $D,j,\rho$, viewed as a sequence $\mathbb N\to\mathbb R$. The numbers `D.R.f` and `D.R.nV` are natural numbers coerced to real numbers. The sum is over all elements of the finite type `D.what₂.Tau`. There are no additional hypotheses. This is a definition; no proof is attached.
-
-D4. `Formalism.BasicNotions.DV.kernelPlaceMeanBound`
-
-For explicit `D : Formalism.BasicNotions.D7`, `L : Formalism.BasicNotions.SizeData₂ D`, `C : ℝ`, `u : D.what₂.Word`, and `j : ℕ`, define
-
-$$
-\begin{aligned}
-&\operatorname{kernelPlaceMeanBound}(D,L,C,u,j)\\
-&=
-\sum_{\rho : D.what₂.Tau} \operatorname{kerPlace}(D,L,u,j,\rho)\\
-&\quad+
-C \cdot D.R.f \cdot (D.R.N(D.R.m))^2 \cdot L.La\\
-&\quad+
-C \cdot D.R.f \cdot (D.R.m)^3 \cdot (D.R.N(D.R.m))^2 \cdot L.sc.L.
-\end{aligned}
-$$
-
-Here `kerPlace` is the reference function `Formalism.BasicNotions.DV.kerPlace`; `D.R.f`, `D.R.m`, and `D.R.N(D.R.m)` are natural numbers coerced to real numbers; `L.La` and `L.sc.L` are real numbers. The sum is over all elements of the finite type `D.what₂.Tau`. There are no additional hypotheses. This is a definition; no proof is attached.
-
-D5. `Formalism.BasicNotions.DV.hExpl6`
-
-For explicit `D : Formalism.BasicNotions.D7`, `L : Formalism.BasicNotions.SizeData₂ D`, `X : Formalism.BasicNotions.DivX D`, `C : ℝ`, and `u : D.what₂.Word`, define
-
-$$
-\begin{aligned}
-&\operatorname{hExpl6}(D,L,X,C,u)\\
-&=
-\operatorname{SZbP}(D,L,C,u)
+<!-- lean: Formalism.BasicNotions.DV.kernelPlaceMeanBound -->
+**Definition 4 (Kernel-place mean bound).** For a real number \(C\), a word \(w\in\mathcal U\), and a natural number \(j\), define
+\[
+M_{D,L,C,w,j}
+=
+\sum_{\rho\in\mathcal T}K_{D,L,w,j,\rho}
 +
-\sum_{j\in \operatorname{lifts}(D)}
-\operatorname{kernelPlaceMeanBound}(D,L,C,u,j)\\
-&\quad-
-\sum_{j\in \operatorname{lifts}(D)}
-\operatorname{L6lo}(D,L,C,j)
--
-\operatorname{meanE}\!\left(D,\; e\mapsto \log(X.kapR(e))\right).
-\end{aligned}
-$$
+C\,f_R\,N_R(m)^2\,\Lambda_L
++
+C\,f_R\,m^3\,N_R(m)^2\,\ell_S.
+\]
 
-Here `lifts(D)` is the finite set `Formalism.BasicNotions.SizeData₂.lifts D`, equal to the integer interval $1,\dots,D.R.m$. The term `SZbP(D,L,C,u)` is the reference function `Formalism.BasicNotions.DV.SZbP`. The last term is `meanE D` applied to the real-valued function on complex embeddings $e : D.what₂.LL \to \mathbb C$ sending $e$ to $\log(X.kapR(e))$, where `X.kapR` is the reference function from `Formalism.BasicNotions.DivX`. There are no additional hypotheses. This is a definition; no proof is attached.
+<!-- lean: Formalism.BasicNotions.DV.hExpl6 -->
+**Definition 5 (Explicit residual).** Let \(X\) be a divisor datum for \(D\), and let \(\kappa_X\) be its positive real-valued conjugation-invariant function on complex embeddings of \(\mathcal K\). For a real number \(C\) and a word \(w\in\mathcal U\), define
+\[
+\operatorname{SZ}_{D,L,C,w}
+=
+-\sum_{\alpha\in\operatorname{TT}_{\mathcal H}} a_T(\alpha)\log \mathfrak p_w
++
+C\left(
+(\#\operatorname{TT}_{\mathcal H})\,b'_S\,N_R(m)
++
+f_R(m\eta_L+\Sigma_L)N_R(m)
++
+f_RN_R(m)^2
+\right)\Lambda_L.
+\]
+Then define
+\[
+\mathsf{Expl}_{D,L,X,C,w}
+=
+\operatorname{SZ}_{D,L,C,w}
++
+\sum_{j=1}^{m}M_{D,L,C,w,j}
+-
+\sum_{j=1}^{m}L^{6\mathrm{lo}}_{D,L,C,j}
+-
+\frac{1}{[\mathcal K:\mathbb Q]}
+\sum_{\sigma:\mathcal K\hookrightarrow\mathbb C}\log \kappa_X(\sigma),
+\]
+where the final sum runs over all complex embeddings \(\sigma\) of \(\mathcal K\).

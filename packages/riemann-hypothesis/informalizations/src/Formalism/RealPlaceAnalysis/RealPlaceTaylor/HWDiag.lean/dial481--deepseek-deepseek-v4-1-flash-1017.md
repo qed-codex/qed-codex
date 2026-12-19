@@ -1,216 +1,162 @@
 ---
 module: "src/Formalism/RealPlaceAnalysis/RealPlaceTaylor/HWDiag.lean"
-declarations: ["Formalism.REAL.HWDiag_cov", "Formalism.REAL.HWDiag_covApply", "Formalism.REAL.HWDiag_upper", "Formalism.REAL.generatorPowDiagRecursion_holds", "Formalism.REAL.HWDiag_charpoly", "Formalism.REAL.diagChar_of"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "f082ad95dea2e5d5bed9b4bb9f9533cf3c3236a603807ef9552cd09a1478176c", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 7, "undecided": 1, "verified": 6, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `Formalism.REAL`, opens `Finset`, and lies in a `noncomputable` section. There are no module-wide variables or assumptions: each declaration introduces its own parameters. The abstract ring type $A$ and vector-space type $V$ are universe-polymorphic, i.e. not restricted to the smallest type universe; the complex field $\mathbb C$, the finite types $\mathrm{Fin}\,n$, and the matrix and polynomial types over $\mathbb C$ are the fixed small types used. All listed declarations are theorems.
+This module develops the linear algebra of an indexed family of elements or endomorphisms satisfying the general linear relation, which is the matrix-unit commutation relation. The central results are a covariance formula for iterated entries, a vanishing theorem for highest-weight vectors, a diagonal recursion for iterated powers, and finally a diagonal characteristic relation obtained by applying Cayley–Hamilton to an explicit upper-triangular auxiliary matrix. The diagonal characteristic relation is the culminating statement.
 
----
+Let \(n\ge 0\), and let indices run over \(0,\ldots,n-1\). Write \(\delta_{ij}\) for the Kronecker delta. Let \(R\) be a ring, not assumed commutative, and let \(U=(u_{ij})\) be an \(n\times n\) array with entries in \(R\). We say that \(U\) satisfies the general linear relation if, for all indices \(i,j,k,l\),
+\[
+u_{ij}u_{kl}-u_{kl}u_{ij}=\delta_{jk}u_{il}-\delta_{li}u_{kj}.
+\]
+For such an array, define the iterated entries \(U^{(r)}_{ij}\) by
+\[
+U^{(0)}_{ij}=\delta_{ij}1_R,\qquad
+U^{(r+1)}_{ij}=\sum_{p} U^{(r)}_{ip}u_{pj}.
+\]
+In the complex case, let \(V\) be a complex vector space and let \(T=(T_{ij})\) be an \(n\times n\) array of complex-linear endomorphisms of \(V\). We use the composition convention \(fg=f\circ g\), so \((fg)(v)=f(g(v))\). The iterated entries \(T^{(r)}_{ij}\) are defined by the same recursion, with \(\delta_{ij}\operatorname{id}_V\) in degree \(0\). A vector \(v\in V\) is called a highest-weight vector of type \(\nu=(\nu_i)\) for \(T\) if
+\[
+T_{ii}v=\nu_i v\quad\text{for all }i,\qquad
+T_{ij}v=0\quad\text{whenever }i<j.
+\]
 
-## D1. `Formalism.REAL.HWDiag_cov`
+<!-- lean: Formalism.REAL.HWDiag_cov -->
+**Theorem 1 (Covariance of iterated entries).** Let \(U=(u_{ij})\) be an \(n\times n\) array over a ring \(R\) satisfying the general linear relation. Then for every \(r\ge 0\) and all indices \(i,j,k,l\),
+\[
+u_{kl}U^{(r)}_{ij}-U^{(r)}_{ij}u_{kl}
+=\delta_{li}U^{(r)}_{kj}-\delta_{jk}U^{(r)}_{il}.
+\]
 
-Let $A$ be a type in an arbitrary universe with a ring structure, let $n$ be a natural number, let $E : \mathrm{Fin}\,n \to \mathrm{Fin}\,n \to A$, and let $hE$ be a proof of `Formalism.REAL.GlRel E`. The parameters $A$, $n$, and the ring instance are implicit; $E$ and $hE$ are explicit.
+**Proof.** Induct on \(r\). For \(r=0\), both sides reduce to the identity \(\delta_{li}\delta_{kj}-\delta_{jk}\delta_{il}=0\). For the induction step, expand
+\[
+u_{kl}U^{(r+1)}_{ij}-U^{(r+1)}_{ij}u_{kl}
+=\sum_{p}\Bigl((u_{kl}U^{(r)}_{ip}-U^{(r)}_{ip}u_{kl})u_{pj}
++U^{(r)}_{ip}(u_{kl}u_{pj}-u_{pj}u_{kl})\Bigr).
+\]
+Substitute the induction hypothesis in the first summand and the general linear relation in the second. The resulting sum is exactly
+\[
+\delta_{li}U^{(r+1)}_{kj}-\delta_{jk}U^{(r+1)}_{il},
+\]
+so the formula holds for \(r+1\).
 
-The theorem states that for every $k:\mathbb N$ and all $a,b,c,d:\mathrm{Fin}\,n$, writing
+<!-- lean: Formalism.REAL.HWDiag_covApply -->
+**Theorem 2 (Pointwise covariance of iterated entries).** Let \(V\) be a complex vector space and let \(T=(T_{ij})\) be an \(n\times n\) array of endomorphisms of \(V\) satisfying the general linear relation. Then for every \(r\ge 0\), all indices \(i,j,k,l\), and every \(v\in V\),
+\[
+T^{(r)}_{ij}(T_{kl}v)
+=T_{kl}(T^{(r)}_{ij}v)
+-\bigl(\delta_{li}T^{(r)}_{kj}v-\delta_{jk}T^{(r)}_{il}v\bigr).
+\]
 
-$$
-P_{xy}=\operatorname{epow}(E,k,x,y),
-$$
+**Proof.** Apply Theorem 1 in the endomorphism ring of \(V\), using the composition convention \(fg=f\circ g\), and then evaluate both sides at \(v\).
 
-one has
+<!-- lean: Formalism.REAL.HWDiag_upper -->
+**Theorem 3 (Upper vanishing for highest-weight vectors).** Let \(V\) be a complex vector space, let \(T=(T_{ij})\) be an \(n\times n\) array of endomorphisms of \(V\) satisfying the general linear relation, let \(\nu\) be a complex-valued function on the index set, and let \(v\in V\) be a highest-weight vector of type \(\nu\). Then for every \(r\ge 0\) and all indices \(i<j\),
+\[
+T^{(r)}_{ij}v=0.
+\]
 
-$$
-E_{c d}P_{a b}-P_{a b}E_{c d}
-=
-(\text{if }d=a\text{ then }P_{c b}\text{ else }0)
--
-(\text{if }b=c\text{ then }P_{a d}\text{ else }0),
-$$
+**Proof.** Induct on \(r\). The case \(r=0\) is immediate from \(T^{(0)}_{ij}=\delta_{ij}\operatorname{id}_V\). For the induction step,
+\[
+T^{(r+1)}_{ij}v=\sum_{c}T^{(r)}_{ic}(T_{cj}v).
+\]
+Fix \(c\). If \(c<j\), then \(T_{cj}v=0\) by the highest-weight property. If \(c=j\), then \(T_{jj}v=\nu_jv\), so the summand is \(\nu_jT^{(r)}_{ij}v=0\) by the induction hypothesis. If \(c>j\), use Theorem 2 with indices \(i,c,c,j\). Since \(i<j\), the indicator \(\delta_{ji}\) vanishes, and one obtains
+\[
+T^{(r)}_{ic}(T_{cj}v)=T_{cj}(T^{(r)}_{ic}v)+T^{(r)}_{ij}v.
+\]
+Because \(i<c\), the induction hypothesis gives \(T^{(r)}_{ic}v=0\); because \(i<j\), it also gives \(T^{(r)}_{ij}v=0\). Hence the summand is zero. All summands vanish, so \(T^{(r+1)}_{ij}v=0\).
 
-where $E_{xy}=E(x)(y)$. The variables $k,a,b,c,d$ are explicit.
+For a complex-valued function \(\nu\) on the index set, define the shifted weights
+\[
+\lambda_i=\nu_i+(n-1-i),
+\]
+where the integer \(n-1-i\) is regarded as a complex number.
 
-Proof: induct on $k$. For $k=0$, use the defining equation of `epow` at $0$; the left side becomes zero, and splitting on whether $d=a$ and $c=b$ shows the right side is also zero. For the successor step, rewrite `epow E (k+1)` by its defining sum, distribute the products over the sum, apply the induction hypothesis to each summand together with the relation $hE$, and then split on $d=a$ and $b=c$. The remaining identities are rearrangements in the additive group.
+<!-- lean: Formalism.REAL.generatorPowDiagRecursion_holds -->
+**Theorem 4 (Diagonal recursion for iterated powers).** For every complex vector space \(V\), every \(n\), every \(n\times n\) array \(T=(T_{ij})\) of endomorphisms of \(V\) satisfying the general linear relation, every complex-valued function \(\nu\), every highest-weight vector \(v\) of type \(\nu\), every \(r\ge 0\), and every index \(a\),
+\[
+T^{(r+1)}_{aa}v
+=\lambda_a T^{(r)}_{aa}v-\sum_{b>a}T^{(r)}_{bb}v.
+\]
 
----
+**Proof.** Fix \(r\) and \(a\). By the recursion,
+\[
+T^{(r+1)}_{aa}v=\sum_{c}T^{(r)}_{ac}(T_{ca}v).
+\]
+Evaluate each summand. If \(c<a\), then \(T_{ca}v=0\) by the highest-weight property. If \(c=a\), then \(T_{aa}v=\nu_a v\), so the summand is \(\nu_a T^{(r)}_{aa}v\). If \(a<c\), apply Theorem 2 with indices \(a,c,c,a\). The indicators reduce to \(\delta_{aa}=1\) and \(\delta_{cc}=1\), giving
+\[
+T^{(r)}_{ac}(T_{ca}v)
+=T_{ca}(T^{(r)}_{ac}v)-T^{(r)}_{cc}v+T^{(r)}_{aa}v.
+\]
+By Theorem 3, \(T^{(r)}_{ac}v=0\) because \(a<c\). Thus the summand is \(T^{(r)}_{aa}v-T^{(r)}_{cc}v\). Summing over \(c\), the \(c=a\) term contributes \(\nu_a T^{(r)}_{aa}v\), and each \(c>a\) contributes \(T^{(r)}_{aa}v-T^{(r)}_{cc}v\). There are \(n-1-a\) indices \(c>a\), so
+\[
+T^{(r+1)}_{aa}v
+=\nu_a T^{(r)}_{aa}v+(n-1-a)T^{(r)}_{aa}v-\sum_{c>a}T^{(r)}_{cc}v
+=\lambda_a T^{(r)}_{aa}v-\sum_{c>a}T^{(r)}_{cc}v.
+\]
+This is the desired recursion.
 
-## D2. `Formalism.REAL.HWDiag_covApply`
+For a complex sequence \(\ell=(\ell_i)\), let \(B(\ell)\) be the \(n\times n\) matrix whose entries are
+\[
+B(\ell)_{ij}=
+\begin{cases}
+\ell_i, & i=j,\\
+-1, & i<j,\\
+0, & i>j.
+\end{cases}
+\]
+Thus \(B(\ell)\) is upper triangular with diagonal \(\ell\) and \(-1\) in every strictly upper-triangular entry (\(i<j\)).
 
-Let $V$ be a type in an arbitrary universe with an additive commutative group structure and a module structure over $\mathbb C$. Let $n:\mathbb N$, let
+<!-- lean: Formalism.REAL.HWDiag_Amat_upper -->
+**Theorem 5 (Upper triangular form of the auxiliary matrix).** For every complex sequence \(\ell\), the matrix \(B(\ell)\) is upper triangular: \(B(\ell)_{ij}=0\) whenever \(i>j\).
 
-$$
-E : \mathrm{Fin}\,n \to \mathrm{Fin}\,n \to \operatorname{End}_{\mathbb C}(V),
-$$
+**Proof.** If \(i>j\), then \(i\ne j\) and \(i<j\) is false, so the defining cases give \(B(\ell)_{ij}=0\).
 
-let $hE$ be a proof of `Formalism.REAL.GlRel E`, let $k:\mathbb N$, let $a,b,c,d:\mathrm{Fin}\,n$, and let $v:V$. The parameters $V$, its two instances, and $n$ are implicit; $E,hE,k,a,b,c,d,v$ are explicit.
+For a complex sequence \(\ell\), let
+\[
+P_\ell(X)=\det(XI-B(\ell))
+\]
+be the characteristic polynomial of \(B(\ell)\).
 
-Writing $P_{xy}=\operatorname{epow}(E,k,x,y)$, the theorem states
+<!-- lean: Formalism.REAL.HWDiag_charpoly -->
+**Theorem 6 (Characteristic polynomial of the auxiliary matrix).** For every complex sequence \(\ell\),
+\[
+P_\ell(X)=\prod_{s=0}^{n-1}(X-\ell_s).
+\]
 
-$$
-P_{a b}\big(E_{c d}(v)\big)
-=
-E_{c d}\big(P_{a b}(v)\big)
--
-\left(
-(\text{if }d=a\text{ then }P_{c b}(v)\text{ else }0)
--
-(\text{if }b=c\text{ then }P_{a d}(v)\text{ else }0)
-\right).
-$$
+**Proof.** By Theorem 5, \(B(\ell)\) is upper triangular. The characteristic polynomial of an upper-triangular matrix is the product of the diagonal entries of \(XI-B(\ell)\), namely \(\prod_{s}(X-\ell_s)\).
 
-Proof: apply the equality of D1 to the vector $v$. Use that multiplication of endomorphisms is composition, simplify evaluation of subtraction, rewrite by the algebraic identity
+<!-- lean: Formalism.REAL.diagChar_of -->
+**Theorem 7 (Diagonal characteristic relation).** Assume the diagonal recursion of Theorem 4. Let \(V\) be a complex vector space, let \(T=(T_{ij})\) be an \(n\times n\) array of endomorphisms of \(V\) satisfying the general linear relation, let \(\nu\) be a complex-valued function on the index set, let \(v\) be a highest-weight vector of type \(\nu\), and let \(\lambda_i=\nu_i+(n-1-i)\). Then for every index \(a\),
+\[
+\sum_{r=0}^{n}[X^r]P_\lambda(X)\,T^{(r)}_{aa}v=0,
+\]
+where \([X^r]P_\lambda(X)\) denotes the coefficient of \(X^r\) in \(P_\lambda(X)\).
 
-$$
-P_{a b}(E_{c d}v)
-=
-E_{c d}(P_{a b}v)-\big(E_{c d}(P_{a b}v)-P_{a b}(E_{c d}v)\big),
-$$
-
-then substitute D1 and split the resulting conditional expressions.
-
----
-
-## D3. `Formalism.REAL.HWDiag_upper`
-
-Let $V$ be a type in an arbitrary universe with an additive commutative group structure and a module structure over $\mathbb C$. Let $n:\mathbb N$, let
-
-$$
-E : \mathrm{Fin}\,n \to \mathrm{Fin}\,n \to \operatorname{End}_{\mathbb C}(V),
-$$
-
-let $\nu:\mathrm{Fin}\,n\to\mathbb C$, let $v:V$, let $hE$ be a proof of `Formalism.REAL.GlRel E`, and let $hv$ be a proof of `Formalism.REAL.IsHW E ν v`. The parameters $V$, its instances, and $n$ are implicit; $E,\nu,v,hE,hv$ are explicit.
-
-The theorem states that for every $k:\mathbb N$ and all $a,b:\mathrm{Fin}\,n$, if $a<b$, then
-
-$$
-\operatorname{epow}(E,k,a,b)(v)=0.
-$$
-
-The variables $k,a,b$ and the hypothesis $a<b$ are explicit after the colon.
-
-Proof: induct on $k$. For $k=0$, use the defining equation of `epow` at $0$, and note that $a<b$ implies $a\ne b$. For the successor step, rewrite `epow E (k+1,a,b)` as the sum over $c$ of $P_{a c}E_{c b}$, and apply this finite sum of endomorphisms to $v$. For each $c$, split into the three cases $c<b$, $c=b$, and $b<c$. In the first case $hv$ gives $E_{c b}v=0$. In the second, $hv$ gives the diagonal action of $E_{b b}$, and the induction hypothesis gives $P_{a b}v=0$. In the third, apply D2 to the pair $(c,b)$, use the induction hypothesis for $a<c$ and for $a<b$, and simplify.
-
----
-
-## D4. `Formalism.REAL.generatorPowDiagRecursion_holds`
-
-This theorem has no parameters and proves the proposition `Formalism.REAL.HWDiag`.
-
-Proof: unfold `HWDiag` and fix $V$, its instances, $n$, $E$, $\nu$, $v$, $hE$, $hv$, $k$, and $a$. For each $c:\mathrm{Fin}\,n$, prove
-
-$$
-\operatorname{epow}(E,k,a,c)(E_{c a}v)
-=
-(\text{if }c=a\text{ then }\nu_a\bullet \operatorname{epow}(E,k,a,a)v\text{ else }0)
-+
-(\text{if }a<c\text{ then }
-\operatorname{epow}(E,k,a,a)v-\operatorname{epow}(E,k,c,c)v
-\text{ else }0).
-$$
-
-This is done by trichotomy on $c$ versus $a$. If $c<a$, use $hv$ to get $E_{c a}v=0$. If $c=a$, use the diagonal action from $hv$. If $a<c$, use D2 and D3 to kill $\operatorname{epow}(E,k,a,c)v$, then simplify.
-
-Next expand $\operatorname{epow}(E,k+1,a,a)v$ as $\sum_c \operatorname{epow}(E,k,a,c)(E_{c a}v)$, apply the finite-sum evaluation of endomorphisms, and substitute the formula for each $c$. Separate the $c=a$ term and the $a<c$ terms. The $c=a$ sum is $\nu_a\bullet \operatorname{epow}(E,k,a,a)v$. The $a<c$ sum becomes a filtered sum over $\{c:a<c\}$. Its constant part has coefficient equal to the cardinality of this set, namely $n-1-a$, which is then cast to $\mathbb C$ as $(n:\mathbb C)-1-a$. Finally use the definition of `lsh` and rearrange additively.
-
----
-
-## D5. `Formalism.REAL.HWDiag_Amat_upper`
-
-Let $n:\mathbb N$ and let $l:\mathrm{Fin}\,n\to\mathbb C$. The natural number $n$ is implicit and $l$ is explicit. The theorem states that the matrix `Formalism.REAL.Amat l` is upper triangular, i.e. every entry with row index $i$ and column index $j$ satisfying $j<i$ is zero.
-
-Proof: let $i,j:\mathrm{Fin}\,n$ with $j<i$. Since $i\ne j$ and it is not true that $i<j$, the defining conditional formula for `Amat l i j` gives $0$.
-
----
-
-## D6. `Formalism.REAL.HWDiag_charpoly`
-
-Let $n:\mathbb N$ and let $l:\mathrm{Fin}\,n\to\mathbb C$. The natural number $n$ is implicit and $l$ is explicit. The theorem states
-
-$$
-\operatorname{charpoly}(\operatorname{Amat} l)
-=
-\prod_{s:\mathrm{Fin}\,n}
-\left(X-C(l_s)\right),
-$$
-
-where $X$ is the polynomial variable and $C$ is the constant polynomial map over $\mathbb C$.
-
-Proof: first use D5 to know that `Amat l` is upper triangular. Then use the standard result that the characteristic polynomial of an upper triangular matrix is the product over its diagonal entries of $X$ minus the corresponding diagonal entry. The diagonal entry of `Amat l` at $s$ is $l_s$, so the product is exactly $\prod_s (X-C(l_s))$.
-
----
-
-## D7. `Formalism.REAL.diagChar_of`
-
-The theorem takes one explicit hypothesis $h$, a proof of `Formalism.REAL.HWDiag`, and concludes `Formalism.REAL.DiagChar`. There are no other parameters.
-
-Proof: unfold `HWDiag` at $h$ and unfold `DiagChar`. Fix $V$, its instances, $n$, $E$, $\nu$, $v$, $hE$, $hv$, and $a$. Let
-
-$$
-M=\operatorname{Amat}(\operatorname{lsh}\nu).
-$$
-
-Using the hypothesis $h$ and the private identity
-
-$$
-\sum_c M_{b c}\bullet y_c
-=
-\operatorname{lsh}(\nu)_b\bullet y_b
--
-\sum_{c:b<c} y_c,
-$$
-
-obtain the recurrence
-
-$$
-\operatorname{epow}(E,k+1,b,b)(v)
-=
-\sum_c M_{b c}\bullet \operatorname{epow}(E,k,c,c)(v).
-$$
-
-By induction on $k$, prove
-
-$$
-\operatorname{epow}(E,k,b,b)(v)
-=
-\sum_c (M^k)_{b c}\bullet v.
-$$
-
-D6 gives
-
-$$
-\prod_{s:\mathrm{Fin}\,n}\left(X-C(\operatorname{lsh}\nu_s)\right)
-=
-\operatorname{charpoly} M.
-$$
-
-The degree of this characteristic polynomial is $n$, hence less than $n+1$. Cayley–Hamilton gives
-
-$$
-\operatorname{aeval} M\,(\operatorname{charpoly} M)=0.
-$$
-
-Rewriting this with the degree bound gives
-
-$$
-\sum_{i=0}^{n}
-\operatorname{coeff}_i(\operatorname{charpoly} M)\,M^i
+**Proof.** Fix \(a\). Since \(B(\lambda)\) has diagonal entries \(\lambda_b\), strictly upper-triangular entries \(-1\) for all \(c>b\), and lower-triangular entries \(0\), the diagonal recursion gives
+\[
+T^{(r+1)}_{bb}v=\sum_{c}B(\lambda)_{bc}T^{(r)}_{cc}v
+\]
+for every \(b\) and \(r\). Induction on \(r\), starting from \(T^{(0)}_{bb}v=v\), yields
+\[
+T^{(r)}_{bb}v=\sum_{c}\bigl(B(\lambda)^r\bigr)_{bc}v.
+\]
+By Theorem 6, \(P_\lambda(X)\) is the characteristic polynomial of \(B(\lambda)\). The Cayley–Hamilton theorem over \(\mathbb C\) gives \(P_\lambda(B(\lambda))=0\). Equivalently, for all indices \(b,c\),
+\[
+\sum_{r=0}^{n}[X^r]P_\lambda(X)\bigl(B(\lambda)^r\bigr)_{bc}=0.
+\]
+Therefore
+\[
+\sum_{r=0}^{n}[X^r]P_\lambda(X)T^{(r)}_{aa}v
+=\sum_{r=0}^{n}[X^r]P_\lambda(X)\sum_{c}\bigl(B(\lambda)^r\bigr)_{ac}v
+=\sum_{c}\left(\sum_{r=0}^{n}[X^r]P_\lambda(X)\bigl(B(\lambda)^r\bigr)_{ac}\right)v
 =0.
-$$
-
-Taking the $(a,c)$-entry yields, for every $c$,
-
-$$
-\sum_{i=0}^{n}
-\operatorname{coeff}_i(\operatorname{charpoly} M)\,(M^i)_{a c}
-=0.
-$$
-
-Finally substitute the formula for $\operatorname{epow}(E,i,a,a)(v)$ into the target sum, commute the finite sums over $i$ and $c$, and use the entrywise Cayley–Hamilton relation above to obtain zero.
+\]
+This is the claimed diagonal characteristic relation.

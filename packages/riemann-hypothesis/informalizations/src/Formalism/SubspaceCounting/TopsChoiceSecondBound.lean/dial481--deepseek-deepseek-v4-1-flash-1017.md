@@ -1,110 +1,122 @@
 ---
 module: "src/Formalism/SubspaceCounting/TopsChoiceSecondBound.lean"
-declarations: ["Formalism.G0.condProb", "Formalism.G0.TopsChoicePartA", "Formalism.G0.TopsChoiceSecondBound", "Formalism.G0.TopsChoiceThirdBound", "Formalism.G0.SmallCardCondProbBound"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "67bd7649719ea513f493a6b157071b2fe3405fd45053ba0d3e5737fbd752759c", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 5, "undecided": 0, "verified": 5, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module opens a noncomputable section and places all declarations in the namespace `Formalism.G0`. There are no additional ambient variables or hypotheses declared once for the whole module; each declaration introduces its own parameters. All natural-number parameters have type $\mathbb N$, all real parameters have type $\mathbb R$, and predicates on finite subsets of $\mathbb N$ are of the form $A : \text{Finset}(\mathbb N) \to \mathrm{Prop}$. No declaration imposes a special universe restriction beyond these types. The definition `Formalism.G0.condProb` uses classical logic internally; the other declarations are Prop-valued definitions in the same noncomputable section.
+The module introduces a conditional Bernoulli-type weight on subsets of a cyclic interval and states four upper bounds for the weight of subsets violating local sparsity, run, cyclic successor, or small-cardinality conditions. The main objects are the weighted counting functional \(\operatorname{condProb}\) and four named propositions asserting inequalities for this functional. The module contains no proofs: the four “propositions” below are proposition-valued definitions stated in the source, not theorems proved there.
 
-## D1. `Formalism.G0.condProb`
-
-For natural $n$, real $\delta$, and a predicate $A$ on finite subsets of $\mathbb N$, the definition assigns a real number
-
-$$
+<!-- lean: Formalism.G0.condProb -->
+**Definition (Conditional weight).** Let \(n\in\mathbb N\), \(\delta\in\mathbb R\), and let \(A\) be a property of finite subsets of \(\mathbb N\). Define
+\[
 \operatorname{condProb}(n,\delta,A)
 =
-\sum_{T\subseteq \{0,\dots,n-1\}}
+\sum_{T\subseteq\{0,\ldots,n-1\}}
 \begin{cases}
-\delta^{|T|-1}(1-\delta)^{n-|T|}, & \text{if }0\in T\text{ and }A(T),\\
+\delta^{|T|-1}(1-\delta)^{\,n-|T|}, & 0\in T\ \text{and}\ A(T),\\
 0, & \text{otherwise}.
 \end{cases}
-$$
+\]
+The sum is over all subsets \(T\) of the finite set \(\{0,\ldots,n-1\}\). Since \(0\in T\) in the nonzero case, \(|T|\ge 1\), so the exponent \(|T|-1\) is a natural number.
 
-Here the sum is over all finite subsets $T$ of the range $\{0,1,\dots,n-1\}$. The exponents $|T|-1$ and $n-|T|$ are natural-number subtractions. The parameters $n,\delta,A$ are all explicit. The definition is noncomputable and uses classical logic to decide the condition in the if-then-else expression.
+For \(n,i,L\in\mathbb N\), put
+\[
+\operatorname{Win}(n,i,L)=\{(i+j)\bmod n: j=0,1,\ldots,L-1\}.
+\]
+A finite set \(T\subseteq\mathbb N\) satisfies the local sparsity condition \(\operatorname{Loc}(n,T,L_2,K)\) if
+\[
+|T\cap \operatorname{Win}(n,i,L_2)|\le K
+\]
+for every \(i<n\).
 
-## D2. `Formalism.G0.TopsChoicePartA`
-
-This declaration defines the proposition asserting the following. For all natural $n$, real $\delta$, and natural $L_2,K$, if
-
-$$
-2\le n,\qquad 0\le \delta,\qquad 1\le L_2,\qquad (L_2:\mathbb R)\delta\le 1,
-$$
-
-then
-
-$$
-\operatorname{condProb}\!\left(n,\delta,\;T\mapsto \neg \operatorname{CondA}(n,T,L_2,K)\right)
+<!-- lean: Formalism.G0.TopsChoicePartA -->
+**Proposition (Top-choice bound for local sparsity).** Let \(n,L_2,K\in\mathbb N\) and \(\delta\in\mathbb R\). Assume
+\[
+2\le n,\qquad 0\le \delta,\qquad 1\le L_2,\qquad L_2\delta\le 1.
+\]
+Then
+\[
+\operatorname{condProb}\bigl(n,\delta,\,T\mapsto \neg \operatorname{Loc}(n,T,L_2,K)\bigr)
 \le
-n\binom{L_2}{K}\delta^K.
-$$
+n\binom{L_2}{K}\delta^K,
+\]
+where \(\binom{L_2}{K}\) is the usual binomial coefficient, taken as \(0\) when \(K>L_2\).
 
-Here $\binom{L_2}{K}$ is the natural binomial coefficient cast to $\mathbb R$, and `Formalism.G0.CondA` is the referenced predicate. All quantifiers and hypotheses occur in the order shown. This is a named proposition definition; no proof is supplied in the module.
+A good run of length \(R\) from \(i\) to \(e\) for \(T\) with gap parameter \(L_2\) means that there exists a strictly increasing sequence \(u_0,u_1,\ldots\) of natural numbers such that, for all \(\ell<R\),
+\[
+u_\ell\le e,\qquad (i+u_\ell)\bmod n\in T,\qquad (i+u_\ell)\bmod n\ \text{is even},
+\]
+and, for all \(\ell<R-1\),
+\[
+L_2<2(u_{\ell+1}-u_\ell),
+\]
+and every natural number \(d\) with \(u_\ell<d<u_{\ell+1}\) satisfies
+\[
+(i+d)\bmod n\notin T.
+\]
+Denote this condition by \(\operatorname{GoodRun}(n,T,L_2,R,i,e)\).
 
-## D3. `Formalism.G0.TopsChoiceSecondBound`
+A finite set \(T\subseteq\mathbb N\) satisfies the run condition \(\operatorname{Run}(n,T,L_2,r,N_1)\) if for all \(i,e<n\), whenever
+\[
+\left|\{d\in\{0,\ldots,e\}: (i+d)\bmod n\in T\}\right|\ge N_1,
+\]
+the condition \(\operatorname{GoodRun}(n,T,L_2,3r,i,e)\) holds.
 
-This declaration defines the proposition asserting the following. For all natural $n$, real $\delta$, and natural $L_2,r,N_1$, if
-
-$$
-2\le n,\qquad n\text{ is even},\qquad 0\le \delta,\qquad 1\le L_2,
-$$
-
-$$
-(L_2:\mathbb R)\delta\le 1,\qquad 1\le r,\qquad 3r\le N_1,
-$$
-
-then
-
-$$
-\operatorname{condProb}\!\left(
-n,\delta,\;
-T\mapsto \neg \operatorname{CondB}(n,T,L_2,r,N_1)\land N_1\le |T|
-\right)
+<!-- lean: Formalism.G0.TopsChoiceSecondBound -->
+**Proposition (Bound for run-condition failure with large cardinality).** Let \(n,L_2,r,N_1\in\mathbb N\) and \(\delta\in\mathbb R\). Assume
+\[
+2\le n,\qquad n\ \text{is even},\qquad 0\le \delta,\qquad 1\le L_2,\qquad L_2\delta\le 1,\qquad 1\le r,\qquad 3r\le N_1.
+\]
+Then
+\[
+\operatorname{condProb}\bigl(n,\delta,\,T\mapsto \neg \operatorname{Run}(n,T,L_2,r,N_1)\ \text{and}\ N_1\le |T|\bigr)
 \le
-n\left(1-\left(\frac12\right)^{3r}(1-L_2\delta)^{3r}\right)^{N_1/(3r)-1}.
-$$
+n\left(1-\left(\frac12\right)^{3r}(1-L_2\delta)^{3r}\right)^{\left\lfloor N_1/(3r)\right\rfloor-1}.
+\]
+The quotient \(N_1/(3r)\) is natural-number division; under \(3r\le N_1\) the exponent is a natural number.
 
-The expression $L_2\delta$ is the real product after coercing $L_2$ to $\mathbb R$. The exponent $N_1/(3r)-1$ uses natural division and natural subtraction. `Formalism.G0.CondB` is the referenced predicate. This is a named proposition definition; no proof is supplied.
+A finite set \(T\subseteq\mathbb N\) satisfies the cyclic successor condition \(\operatorname{Cyc}(n,T,G)\) if for every \(i\in T\) there exists \(d\in\mathbb N\) with
+\[
+1\le d\le G
+\qquad\text{and}\qquad
+(i+d)\bmod n\in T.
+\]
 
-## D4. `Formalism.G0.TopsChoiceThirdBound`
-
-This declaration defines the proposition asserting the following. For all natural $n$, real $\delta$, and natural $G$, if
-
-$$
-2\le n,\qquad 0\le \delta,\qquad \delta\le 1,
-$$
-
-then
-
-$$
-\operatorname{condProb}\!\left(n,\delta,\;T\mapsto \neg \operatorname{CondC}(n,T,G)\right)
+<!-- lean: Formalism.G0.TopsChoiceThirdBound -->
+**Proposition (Bound for cyclic-successor failure).** Let \(n,G\in\mathbb N\) and \(\delta\in\mathbb R\). Assume
+\[
+2\le n,\qquad 0\le \delta,\qquad \delta\le 1.
+\]
+Then
+\[
+\operatorname{condProb}\bigl(n,\delta,\,T\mapsto \neg \operatorname{Cyc}(n,T,G)\bigr)
 \le
 n(1-\delta)^G.
-$$
+\]
 
-Here `Formalism.G0.CondC` is the referenced predicate. This is a named proposition definition; no proof is supplied.
+For \(n,N\in\mathbb N\) and \(\delta\in\mathbb R\), define the binomial lower sum
+\[
+\operatorname{binLower}(n,\delta,N)
+=
+\sum_{j=0}^{N-1}\binom{n}{j}\delta^j(1-\delta)^{\,n-j},
+\]
+with the usual convention \(\binom{n}{j}=0\) for \(j>n\).
 
-## D5. `Formalism.G0.SmallCardCondProbBound`
-
-This declaration defines the proposition asserting the following. For all natural $n$, real $\delta$, and natural $N_1$, if
-
-$$
-2\le n,\qquad 0\le \delta,\qquad \delta\le 1,
-$$
-
-then
-
-$$
-\operatorname{condProb}\!\left(n,\delta,\;T\mapsto |T|<N_1\right)
+<!-- lean: Formalism.G0.SmallCardCondProbBound -->
+**Proposition (Bound for small-cardinality subsets).** Let \(n,N_1\in\mathbb N\) and \(\delta\in\mathbb R\). Assume
+\[
+2\le n,\qquad 0\le \delta,\qquad \delta\le 1.
+\]
+Then
+\[
+\operatorname{condProb}\bigl(n,\delta,\,T\mapsto |T|<N_1\bigr)
 \le
 \operatorname{binLower}(n,\delta,N_1).
-$$
-
-Here `Formalism.G0.binLower` is the referenced lower binomial-tail expression. This is a named proposition definition; no proof is supplied.
+\]

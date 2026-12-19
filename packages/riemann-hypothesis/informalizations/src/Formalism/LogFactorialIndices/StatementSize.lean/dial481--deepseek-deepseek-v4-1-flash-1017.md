@@ -1,269 +1,100 @@
 ---
 module: "src/Formalism/LogFactorialIndices/StatementSize.lean"
-declarations: ["Formalism.LatticeIndexTer.ph", "Formalism.LatticeIndexTer.PhIncr", "Formalism.LatticeIndexTer.PhIncrFalse", "Formalism.LatticeIndexTer.PhIncrNat", "Formalism.LatticeIndexTer.Interlaced", "Formalism.LatticeIndexTer.Interlace", "Formalism.LatticeIndexTer.InterlaceFalse", "Formalism.LatticeIndexTer.InterlaceNat"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "580acca5ecd80b13f78f1ff942923b2264b324047538c2dedbb2ac85c14b9d6a", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 11, "undecided": 0, "verified": 8, "wrong": 3}
 ---
 
-# Setting
-
-The module is a `noncomputable` section in the namespace `Formalism.LatticeIndexTer`. There are no ambient variables or hypotheses declared once for all declarations; each declaration binds its own variables. All types occurring in the declarations, including $\mathbb R$, $\mathbb N$, $\operatorname{Fin} n$, and `YoungDiagram`, lie in `Type`; there is no universe polymorphism.
-
-The notation used is standard: $|x|$ is real absolute value, $\sum$ and $\prod$ are finite sums and products, $\operatorname{Real.log}$ is the real logarithm, and factorial is natural-number factorial. For a natural number $m$, `Finset.range m` is $\{0,1,\dots,m-1\}$. Natural-number subtraction is truncated subtraction.
-
-The declarations D2–D4, D6–D8, D10, and D11 are parameterless definitions whose values are propositions. D5 is a predicate with explicit parameters. D9 is a definition returning a natural number. No proofs are attached to these declarations.
-
----
-
-## D1. `Formalism.LatticeIndexTer.ph`
-
-This defines, with explicit parameter $u:\mathbb R$, a real-valued function
-
-$$
-\operatorname{ph}(u)=u\log u-u,
-$$
-
-where $\log$ is the real logarithm. The result type is $\mathbb R$. This definition is noncomputable.
-
----
-
-## D2. `Formalism.LatticeIndexTer.PhIncr`
-
-This is a parameterless definition of the proposition
-
-$$
-\forall u,v:\mathbb R,\quad
-0\le u \to 0\le v \to (1\le u \lor 1\le v) \to
-|\operatorname{ph}(u+v)-\operatorname{ph}(u)|
-\le v\log(u+v+2).
-$$
-
-It uses the definition `Formalism.LatticeIndexTer.ph`.
-
----
-
-## D3. `Formalism.LatticeIndexTer.PhIncrFalse`
-
-This is a parameterless definition of the proposition
-
-$$
-\neg\left(
-\forall u,v:\mathbb R,\quad
-0\le u \to 0\le v \to
-|\operatorname{ph}(u+v)-\operatorname{ph}(u)|
-\le v\log(u+v+2)
-\right).
-$$
-
-In contrast with D2, there is no disjunction $1\le u \lor 1\le v$. It uses `Formalism.LatticeIndexTer.ph`.
-
----
-
-## D4. `Formalism.LatticeIndexTer.PhIncrNat`
-
-This is a parameterless definition of the proposition
-
-$$
-\forall u,v:\mathbb N,\quad
-\left|
-\operatorname{ph}\bigl((u:\mathbb R)+(v:\mathbb R)\bigr)
--\operatorname{ph}(u:\mathbb R)
-\right|
-\le
-(v:\mathbb R)\,
-\log\bigl((u:\mathbb R)+(v:\mathbb R)+2\bigr).
-$$
-
-All natural-number arguments are coerced to $\mathbb R$ where they appear inside `ph` and the logarithm. It uses `Formalism.LatticeIndexTer.ph`.
-
----
-
-## D5. `Formalism.LatticeIndexTer.Interlaced`
-
-This defines a predicate with explicit parameters
-
-$$
-k:\mathbb N,\qquad c:\operatorname{Fin}(k+1)\to\mathbb R,\qquad
-c':\operatorname{Fin}k\to\mathbb R,\qquad S:\mathbb R.
-$$
-
-The proposition $\operatorname{Interlaced}(k,c,c',S)$ is the conjunction of:
-
-1. For every $i:\operatorname{Fin}(k+1)$,
-   
-
-$$
-0\le c(i)\quad\text{and}\quad c(i)\le S.
-$$
-
-2. For every $i:\operatorname{Fin}k$,
-   
-
-$$
-c'(i)\le c(i.\mathrm{castSucc})
-   \quad\text{and}\quad
-   c(i.\mathrm{succ})\le c'(i),
-$$
-
-   where $i.\mathrm{castSucc}$ is the element of $\operatorname{Fin}(k+1)$ with the same underlying natural number as $i$, and $i.\mathrm{succ}$ is the element of $\operatorname{Fin}(k+1)$ with underlying natural number one larger than that of $i$.
-
----
-
-## D6. `Formalism.LatticeIndexTer.Interlace`
-
-This is a parameterless definition of the proposition
-
-$$
-\forall k:\mathbb N,\ \forall c:\operatorname{Fin}(k+1)\to\mathbb R,\ 
-\forall c':\operatorname{Fin}k\to\mathbb R,\ 
-\forall S,w:\mathbb R,
-$$
-
-$$
-\operatorname{Interlaced}(k,c,c',S)\to 1\le w\to
-$$
-
-$$
-\left|
-\sum_{i:\operatorname{Fin}(k+1)}\operatorname{ph}(w+c(i))
--
-\sum_{i:\operatorname{Fin}k}\operatorname{ph}(w+c'(i))
-\right|
-\le
-(w+2S)\log(w+S+2).
-$$
-
-It uses `Formalism.LatticeIndexTer.ph` and `Formalism.LatticeIndexTer.Interlaced`.
-
----
-
-## D7. `Formalism.LatticeIndexTer.InterlaceFalse`
-
-This is a parameterless definition of the negation of the proposition
-
-$$
-\forall k:\mathbb N,\ \forall c:\operatorname{Fin}(k+1)\to\mathbb R,\ 
-\forall c':\operatorname{Fin}k\to\mathbb R,\ 
-\forall S,w:\mathbb R,
-$$
-
-$$
-\operatorname{Interlaced}(k,c,c',S)\to 0\le w\to
-$$
-
-$$
-\left|
-\sum_{i:\operatorname{Fin}(k+1)}\operatorname{ph}(w+c(i))
--
-\sum_{i:\operatorname{Fin}k}\operatorname{ph}(w+c'(i))
-\right|
-\le
-(w+2S)\log(w+S+2).
-$$
-
-Thus it is the negation of the same quantified inequality as in D6, except that the assumption on $w$ is $0\le w$ rather than $1\le w$. It uses `Formalism.LatticeIndexTer.ph` and `Formalism.LatticeIndexTer.Interlaced`.
-
----
-
-## D8. `Formalism.LatticeIndexTer.InterlaceNat`
-
-This is a parameterless definition of the proposition
-
-$$
-\forall k:\mathbb N,\ 
-\forall c:\operatorname{Fin}(k+1)\to\mathbb N,\ 
-\forall c':\operatorname{Fin}k\to\mathbb N,\ 
-\forall S,w:\mathbb N,
-$$
-
-$$
-\operatorname{Interlaced}\bigl(k,\ \lambda i.(c(i):\mathbb R),\ 
-\lambda i.(c'(i):\mathbb R),\ (S:\mathbb R)\bigr)\to
-$$
-
-$$
-\left|
-\sum_{i:\operatorname{Fin}(k+1)}
-\operatorname{ph}\bigl((w:\mathbb R)+(c(i):\mathbb R)\bigr)
--
-\sum_{i:\operatorname{Fin}k}
-\operatorname{ph}\bigl((w:\mathbb R)+(c'(i):\mathbb R)\bigr)
-\right|
-\le
-$$
-
-$$
-\bigl((w:\mathbb R)+2(S:\mathbb R)\bigr)
-\log\bigl((w:\mathbb R)+(S:\mathbb R)+2\bigr).
-$$
-
-All natural-number inputs are coerced to $\mathbb R$ in the real expressions. It uses `Formalism.LatticeIndexTer.ph` and `Formalism.LatticeIndexTer.Interlaced`.
-
----
-
-## D9. `Formalism.LatticeIndexTer.hookProd`
-
-This defines, with explicit parameter $\mu:\operatorname{YoungDiagram}$, a natural number
-
-$$
-\operatorname{hookProd}(\mu)
-=
-\prod_{x\in \mu.\mathrm{cells}}
-\left(
-\bigl(\mu.\mathrm{rowLen}(x_1)-x_2\bigr)
-+
-\bigl(\mu.\mathrm{colLen}(x_2)-x_1\bigr)
--1
-\right),
-$$
-
-where $x=(x_1,x_2)$ ranges over the finite set of cells $\mu.\mathrm{cells}$. All arithmetic, including subtraction, is in $\mathbb N$, so subtraction is truncated subtraction. The result type is $\mathbb N$.
-
----
-
-## D10. `Formalism.LatticeIndexTer.HookFact`
-
-This is a parameterless definition of the proposition
-
-$$
-\forall \mu:\operatorname{YoungDiagram},\quad
-\prod_{i\in \operatorname{range}(\mu.\mathrm{colLen}(0))}
-\bigl(\mu.\mathrm{rowLen}(i)\bigr)!
-\le
-\operatorname{hookProd}(\mu).
-$$
-
-The product and inequality are in $\mathbb N$, and $\operatorname{range}(\mu.\mathrm{colLen}(0))$ is the finite set $\{0,\dots,\mu.\mathrm{colLen}(0)-1\}$. It uses `Formalism.LatticeIndexTer.hookProd`.
-
----
-
-## D11. `Formalism.LatticeIndexTer.HookLog`
-
-This is a parameterless definition of the proposition
-
-$$
-\forall \mu:\operatorname{YoungDiagram},
-$$
-
-$$
-\left(
-\sum_{i\in \operatorname{range}(\mu.\mathrm{colLen}(0))}
-\log\bigl((\mu.\mathrm{rowLen}(i))!:\mathbb R\bigr)
-\right)
--
-\bigl((\mu.\mathrm{colLen}(0):\mathbb R)\bigr)^2
-\log\bigl((\mu.\mathrm{rowLen}(0):\mathbb R)
-+(\mu.\mathrm{colLen}(0):\mathbb R)\bigr)
-\le
-$$
-
-$$
-\log\bigl(\operatorname{hookProd}(\mu):\mathbb R\bigr).
-$$
-
-All logarithms are real logarithms, and the factorial is first formed in $\mathbb N$ and then coerced to $\mathbb R$. It uses `Formalism.LatticeIndexTer.hookProd`.
+# Mathematical Exposition
+
+The central object is the real function \(u\mapsto u\log u-u\). The note records quantitative estimates for its increments and for differences of sums of its translates along interlacing sequences of real numbers; it also records two inequalities relating row factorials and hook products of Young diagrams. These declarations are definitions of propositions, not proved theorems.
+
+<!-- lean: Formalism.LatticeIndexTer.ph -->
+**Definition 1 (The auxiliary function).** Define \(\varphi:\mathbb R\to\mathbb R\) by
+\[
+\varphi(u)=u\log u-u.
+\]
+Here \(\log\) denotes the natural logarithm.
+
+<!-- lean: Formalism.LatticeIndexTer.PhIncr -->
+**Definition 2 (Increment-estimate proposition).** The increment-estimate proposition is the assertion that for all real \(u,v\),
+\[
+0\le u,\quad 0\le v,\quad (1\le u\ \text{or}\ 1\le v)
+\implies |\varphi(u+v)-\varphi(u)|\le v\log(u+v+2).
+\]
+
+<!-- lean: Formalism.LatticeIndexTer.PhIncrFalse -->
+**Definition 3 (Unconditional increment-estimate failure proposition).** The unconditional increment-estimate failure proposition is the negation of the assertion that for all nonnegative real \(u,v\), without the additional condition \(1\le u\) or \(1\le v\), the same bound holds:
+\[
+\neg\left(\forall u,v\in\mathbb R,\ 0\le u\land 0\le v
+\implies |\varphi(u+v)-\varphi(u)|\le v\log(u+v+2)\right).
+\]
+
+<!-- lean: Formalism.LatticeIndexTer.PhIncrNat -->
+**Definition 4 (Natural-number increment-estimate proposition).** The natural-number increment-estimate proposition is the assertion that for all \(m,n\in\mathbb N\),
+\[
+|\varphi(m+n)-\varphi(m)|\le n\log(m+n+2),
+\]
+where \(m,n\) are regarded as real numbers in the arguments of \(\varphi\) and on the right-hand side.
+
+<!-- lean: Formalism.LatticeIndexTer.Interlaced -->
+**Definition 5 (Interlacing of two real sequences).** Let \(k\in\mathbb N\), let \(c=(c_0,\dots,c_k)\in\mathbb R^{k+1}\), let \(c'=(c'_0,\dots,c'_{k-1})\in\mathbb R^k\), and let \(S\in\mathbb R\). The relation \(\operatorname{Interlaced}(k,c,c',S)\) holds exactly when
+\[
+0\le c_i\le S\quad (0\le i\le k),
+\]
+and
+\[
+c'_i\le c_i,\quad c_{i+1}\le c'_i\quad (0\le i\le k-1).
+\]
+Thus \(c_{i+1}\le c'_i\le c_i\) for each \(0\le i\le k-1\).
+
+<!-- lean: Formalism.LatticeIndexTer.Interlace -->
+**Definition 6 (Interlacing sum-estimate proposition).** The interlacing sum-estimate proposition is the assertion that for every \(k\in\mathbb N\), every real sequences \(c=(c_0,\dots,c_k)\) and \(c'=(c'_0,\dots,c'_{k-1})\), every real bound \(S\), and every real \(w\), if \(\operatorname{Interlaced}(k,c,c',S)\) holds and \(1\le w\), then
+\[
+\left|\sum_{i=0}^{k}\varphi(w+c_i)-\sum_{i=0}^{k-1}\varphi(w+c'_i)\right|
+\le (w+2S)\log(w+S+2).
+\]
+
+<!-- lean: Formalism.LatticeIndexTer.InterlaceFalse -->
+**Definition 7 (Unconditional interlacing sum-estimate failure proposition).** The unconditional interlacing sum-estimate failure proposition is the negation of the assertion that for every \(k\in\mathbb N\), every real sequences \(c=(c_0,\dots,c_k)\) and \(c'=(c'_0,\dots,c'_{k-1})\), every real bound \(S\), and every real \(z\), if \(\operatorname{Interlaced}(k,c,c',S)\) holds and \(0\le z\), then
+\[
+\left|\sum_{i=0}^{k}\varphi(z+c_i)-\sum_{i=0}^{k-1}\varphi(z+c'_i)\right|
+\le (z+2S)\log(z+S+2).
+\]
+
+<!-- lean: Formalism.LatticeIndexTer.InterlaceNat -->
+**Definition 8 (Natural-number interlacing sum-estimate proposition).** The natural-number interlacing sum-estimate proposition is the assertion that for every \(k\in\mathbb N\), all \(c_0,\dots,c_k\in\mathbb N\), all \(c'_0,\dots,c'_{k-1}\in\mathbb N\), and all \(N,t\in\mathbb N\), if the real sequences \(i\mapsto c_i\) and \(i\mapsto c'_i\) satisfy \(\operatorname{Interlaced}(k,c,c',N)\) with \(N\) regarded as a real number, then
+\[
+\left|\sum_{i=0}^{k}\varphi(t+c_i)-\sum_{i=0}^{k-1}\varphi(t+c'_i)\right|
+\le (t+2N)\log(t+N+2),
+\]
+where all natural numbers in the formula are regarded as real numbers.
+
+<!-- lean: Formalism.LatticeIndexTer.hookProd -->
+**Definition 9 (Hook product of a Young diagram).** Let \(\mu\) be a Young diagram, and let \(C(\mu)\) be its finite set of cells. For each row index \(i\), let \(r_i\) be the length of row \(i\); for each column index \(j\), let \(q_j\) be the length of column \(j\). For a cell \(x=(i,j)\in C(\mu)\), define its hook length by
+\[
+h_\mu(x)=(r_i-j)+(q_j-i)-1.
+\]
+The hook product of \(\mu\) is
+\[
+P(\mu)=\prod_{x\in C(\mu)} h_\mu(x)\in\mathbb N.
+\]
+
+<!-- lean: Formalism.LatticeIndexTer.HookFact -->
+**Definition 10 (Row-factorial product bound proposition).** Let \(q_0\) be the length of column \(0\) of the Young diagram \(\mu\), so that \(q_0\) is the number of rows. The row-factorial product bound proposition is the assertion that for every Young diagram \(\mu\),
+\[
+\prod_{i=0}^{q_0-1} r_i! \le P(\mu),
+\]
+where \(r_i!\) denotes the usual factorial of the row length \(r_i\).
+
+<!-- lean: Formalism.LatticeIndexTer.HookLog -->
+**Definition 11 (Logarithmic hook-product bound proposition).** With the same notation, let \(r_0\) be the length of row \(0\). The logarithmic hook-product bound proposition is the assertion that for every Young diagram \(\mu\),
+\[
+\sum_{i=0}^{q_0-1}\log(r_i!) - q_0^2\log(r_0+q_0)
+\le \log(P(\mu)),
+\]
+where \(q_0\) is the length of column \(0\), \(r_0\) is the length of row \(0\), and the logarithms are taken after regarding the natural numbers \(r_i!\), \(q_0\), \(r_0\), and \(P(\mu)\) as real numbers.

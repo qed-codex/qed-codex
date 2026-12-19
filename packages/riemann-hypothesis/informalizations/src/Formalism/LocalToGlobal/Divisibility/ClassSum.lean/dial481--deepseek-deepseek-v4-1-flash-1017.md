@@ -1,331 +1,136 @@
 ---
 module: "src/Formalism/LocalToGlobal/Divisibility/ClassSum.lean"
-declarations: ["Formalism.L2.DIV.CSD"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "5f631dfbe8999ec4969f757783e96c78c9ecce60fcfc805a08350c33570af6a6", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 17, "undecided": 7, "verified": 1, "wrong": 9}
 ---
 
-# Setting
-
-This is a noncomputable module in the namespace `Formalism.L2.DIV`. It opens `Module`, `NumberField`, `IsDedekindDomain`, and the scoped notations `Matrix` and `ComplexOrder`. The ambient field is a type `K` lying in `Type` (universe 0), with instances `Field K`, `NumberField K`, and `StarRing K`. The ring of integers of `K` is denoted `𝓞 K`.
-
-Inside the namespace `CSD`, all declarations D3–D17 use a fixed structure element `S : CSD K`. All type fields of `CSD`—namely `Cl`, `V`, `ιV`, and each `Gam c`—lie in `Type` (universe 0), not in an arbitrary universe. The subfield `Formalism.DivisionValues.cmMax K`, the construction `Formalism.DivisionValues.valLatF`, and the dual-lattice construction `Formalism.HermitianLatticesTheory.dual` are used as in the reference material.
-
-The instance fields of `CSD` are registered as global instances: `finCl`, `addV`, `modV`, `modOV`, `towV`, `finιV`, `decιV`, `grpGam`, and `finGam`.
-
-## D1. `Formalism.L2.DIV.CSD`
-
-For a small type `K` with `Field K`, `NumberField K`, and `StarRing K`, the structure `CSD K` has the following fields, in order. Instance fields are marked.
-
-1. `Cl` : `Type` (universe 0).
-2. `finCl` : `Fintype Cl` (instance).
-3. `V` : `Type` (universe 0).
-4. `addV` : `AddCommGroup V` (instance).
-5. `modV` : `Module K V` (instance).
-6. `modOV` : `Module (𝓞 K) V` (instance).
-7. `towV` : `IsScalarTower (𝓞 K) K V` (instance).
-8. `ιV` : `Type` (universe 0).
-9. `finιV` : `Fintype ιV` (instance).
-10. `decιV` : `DecidableEq ιV` (instance).
-11. `bV` : `Basis ιV K V`.
-12. `pair` : a star-linear map
-    
-
-$$
-V \to_{\star K} (V \to_K K),
-$$
-
-    i.e. a `K`-valued pairing on `V`, star-linear in the first argument and linear in the second.
-13. `Gam` : `Cl → Type`; each `Gam c` lies in `Type` (universe 0).
-14. `grpGam` : `∀ c, Group (Gam c)` (instance).
-15. `finGam` : `∀ c, Fintype (Gam c)` (instance).
-16. `ρ` : `∀ c, Gam c →* Module.End K V`; for each `c`, a monoid homomorphism from `Gam c` to the monoid of `K`-linear endomorphisms of `V`.
-17. `Nab` : `Cl → Submodule (𝓞 K) V`.
-18. `Del` : `Cl → Submodule (𝓞 K) V`.
-
-No symmetry, nondegeneracy, lattice, stability, or positivity assumptions are built into `CSD` itself.
-
-## D2. `Formalism.L2.DIV.CSD.instFiniteDimensionalV`
-
-For every `K` as above and every `S : CSD K`, there is an instance
-
-$$
-\text{FiniteDimensional}_K(S.V).
-$$
-
-The proof applies `Module.Finite.of_basis` to the basis `S.bV`. Since the index type `S.ιV` is finite via the instance field `S.finιV`, this proves that `S.V` is finite-dimensional over `K`.
-
-## D3. `Formalism.L2.DIV.CSD.Forms`
-
-For fixed `S : CSD K`, `Forms` is the `K`-submodule of the pointwise module `S.Cl → S.V` whose carrier consists of all functions
-
-$$
-f : S.Cl \to S.V
-$$
-
-such that, for every `c : S.Cl` and every `γ : S.Gam c`,
-
-$$
-S.ρ(c,γ)(f(c)) = f(c).
-$$
-
-Thus a function belongs to `Forms` exactly when each component `f(c)` is fixed by the whole action of `S.Gam c` on `S.V`.
-
-## D4. `Formalism.L2.DIV.CSD.dim`
-
-For fixed `S : CSD K`,
-
-$$
-\dim(S) = \operatorname{finrank}_K(S.Forms),
-$$
-
-the `K`-dimension of the submodule `Forms`.
-
-## D5. `Formalism.L2.DIV.CSD.IsRat`
-
-For fixed `S : CSD K`, `IsRat` is a predicate on functions
-
-$$
-f : S.Cl \to S.V.
-$$
-
-It asserts that for every `c : S.Cl` and every basis index `i : S.ιV`, the `i`-th coordinate of `f(c)` with respect to the basis `S.bV`,
-
-$$
-(S.bV.\mathrm{repr}(f(c)))_i,
-$$
-
-lies in the subfield `Formalism.DivisionValues.cmMax K` of `K`.
-
-## D6. `Formalism.L2.DIV.CSD.HasRatBasis`
-
-For fixed `S : CSD K`, `HasRatBasis` is the proposition asserting that there exists a `K`-basis
-
-$$
-b : \operatorname{Fin}(S.\dim) \to S.Forms
-$$
-
-of `Forms` such that every basis vector, viewed as a function `S.Cl → S.V`, satisfies `S.IsRat`. In other words, all coordinates of all basis vectors with respect to `S.bV` lie in `cmMax K`.
-
-## D7. `Formalism.L2.DIV.CSD.basis`
-
-For fixed `S : CSD K`, `basis` is a chosen `K`-basis of `Forms` indexed by `Fin(S.dim)`. It is defined noncomputably using classical choice:
-- if `S.HasRatBasis` holds, then `basis` is a chosen witness basis from that proposition;
-- otherwise, `basis` is the standard chosen finite basis `finBasis K S.Forms` of the finite-dimensional `K`-vector space `Forms`.
-
-Thus in the first case all basis vectors are rational in the sense of `IsRat`; in the fallback case no such rationality assertion is made.
-
-## D8. `Formalism.L2.DIV.CSD.I`
-
-For fixed `S : CSD K`, `I` is the `K`-linear map
-
-$$
-I : (\operatorname{Fin}(S.\dim) \to K) \to (S.Cl \to S.V).
-$$
-
-It is obtained by first identifying a coordinate vector in $K^{\operatorname{Fin}(S.\dim)}$ with an element of `Forms` via the inverse coordinate equivalence of the basis `S.basis`, and then including that element into the ambient function space `S.Cl → S.V`.
-
-Equivalently, for $x : \operatorname{Fin}(S.\dim) \to K$,
-
-$$
-I(x)(c) = \sum_{i} x_i \cdot S.basis_i(c)
-$$
-
-in `S.V`. The image of `I` is exactly `Forms`.
-
-## D9. `Formalism.L2.DIV.CSD.wt`
-
-For fixed `S : CSD K` and `c : S.Cl`, the weight is
-
-$$
-\mathrm{wt}(c) = \#(S.Gam c),
-$$
-
-the cardinality of the finite group `S.Gam c`, as a natural number.
-
-## D10. `Formalism.L2.DIV.CSD.DGam`
-
-For fixed `S : CSD K`, `DGam` is the natural number defined as the least common multiple of all weights `S.wt(c)` over `c : S.Cl`. In formula,
-
-$$
-\mathrm{DGam} = \operatorname{lcm}_{c : S.Cl} \mathrm{wt}(c).
-$$
-
-## D11. `Formalism.L2.DIV.CSD.csum`
-
-For fixed `S : CSD K`, `csum` is a `K`-valued binary operation on functions `S.Cl → S.V`:
-
-$$
-\mathrm{csum}(f,g)
-  =
-  \sum_{c : S.Cl}
-    \left((\mathrm{wt}(c) : K)\right)^{-1}
-    \cdot S.pair(f(c), g(c)).
-$$
-
-The sum is over the finite type `S.Cl`; each weight is cast from `ℕ` to `K` and inverted in `K`.
-
-## D12. `Formalism.L2.DIV.CSD.H`
-
-For fixed `S : CSD K`, `H` is the square matrix of size `S.dim` with entries in `K` given by
-
-$$
-H_{ij}
-  =
-  \mathrm{csum}\bigl(S.basis_i, S.basis_j\bigr),
-$$
-
-where `S.basis_i` and `S.basis_j` are viewed as functions `S.Cl → S.V`. Thus `H` is the Gram matrix of the chosen basis of `Forms` with respect to the weighted sum `csum`.
-
-## D13. `Formalism.L2.DIV.CSD.nabLat`
-
-For fixed `S : CSD K`, `nabLat` is the `𝓞 K`-submodule of the coordinate space
-
-$$
-\operatorname{Fin}(S.\dim) \to K
-$$
-
-defined by
-
-$$
-\mathrm{nabLat} = \mathrm{valLatF}(S.I, S.Nab).
-$$
-
-Explicitly,
-
-$$
-\mathrm{nabLat}
-  =
-  \left\{
-    x : \operatorname{Fin}(S.\dim) \to K
-    \;\middle|\;
-    \forall c : S.Cl,\; S.I(x)(c) \in S.Nab(c)
-  \right\}.
-$$
-
-The `𝓞 K`-module structure is the usual one on coordinates, using the scalar tower from `𝓞 K` to `K`.
-
-## D14. `Formalism.L2.DIV.CSD.delLat`
-
-For fixed `S : CSD K`, `delLat` is the `𝓞 K`-submodule of the coordinate space
-
-$$
-\operatorname{Fin}(S.\dim) \to K
-$$
-
-defined by
-
-$$
-\mathrm{delLat} = \mathrm{valLatF}(S.I, S.Del).
-$$
-
-Explicitly,
-
-$$
-\mathrm{delLat}
-  =
-  \left\{
-    x : \operatorname{Fin}(S.\dim) \to K
-    \;\middle|\;
-    \forall c : S.Cl,\; S.I(x)(c) \in S.Del(c)
-  \right\}.
-$$
-
-## D15. `Formalism.L2.DIV.CSD.gramV`
-
-For fixed `S : CSD K`, `gramV` is the square matrix indexed by `S.ιV` with entries in `K` given by
-
-$$
-\mathrm{gramV}_{ij}
-  =
-  S.pair(S.bV_i, S.bV_j).
-$$
-
-Thus `gramV` is the Gram matrix of the basis `S.bV` with respect to the pairing `S.pair`.
-
-## D16. `Formalism.L2.DIV.CSD.Good`
-
-For fixed `S : CSD K` and a natural number `s : ℕ`, `Good s` is a proposition-valued structure. Its fields, in order, are:
-
-1. `symm` : `S.pair.IsSymm`.
-2. `nondeg` : `S.pair.Nondegenerate`.
-3. `inv` : for every `c : S.Cl`, every `γ : S.Gam c`, and all `x,y : S.V`,
-   
-
-$$
-S.pair(S.ρ(c,γ)(x), S.ρ(c,γ)(y)) = S.pair(x,y).
-$$
-
-4. `nab_lat` : for every `c : S.Cl`, the submodule `S.Nab(c)` satisfies `Submodule.IsLattice K`.
-5. `del_le` : for every `c : S.Cl`, `S.Del(c) ≤ S.Nab(c)`.
-6. `del_stable` : for every `c : S.Cl`, every `γ : S.Gam c`, and every `y ∈ S.Del(c)`,
-   
-
-$$
-S.ρ(c,γ)(y) ∈ S.Del(c).
-$$
-
-7. `s_pos` : `0 < s`.
-8. `dual_le` : for every `c : S.Cl` and every
-   
-
-$$
-y ∈ \operatorname{dual}(S.pair, S.Nab(c)),
-$$
-
-   one has
-   
-
-$$
-(s : 𝓞 K) \cdot y ∈ S.Del(c).
-$$
-
-9. `del_dual` : for every `c : S.Cl` and every `y ∈ S.Del(c)`, one has
-   
-
-$$
-(s : 𝓞 K) \cdot y
-     ∈ \operatorname{dual}(S.pair, S.Nab(c)).
-$$
-
-Here `(s : 𝓞 K)` denotes the natural number `s` viewed as an element of the ring of integers.
-
-## D17. `Formalism.L2.DIV.CSD.Rat`
-
-For fixed `S : CSD K`, `Rat` is a proposition-valued structure. Its fields, in order, are:
-
-1. `pair_rat` : for all `i,j : S.ιV`,
-   
-
-$$
-\mathrm{gramV}_{ij} \in \mathrm{cmMax}(K).
-$$
-
-2. `act_rat` : for every `c : S.Cl`, every `γ : S.Gam c`, and all `i,j : S.ιV`, the `i`-th coordinate with respect to `S.bV` of the vector
-   
-
-$$
-S.ρ(c,γ)(S.bV_j)
-$$
-
-   lies in `cmMax(K)`:
-   
-
-$$
-\bigl(S.bV.\mathrm{repr}(S.ρ(c,γ)(S.bV_j))\bigr)_i
-     \in \mathrm{cmMax}(K).
-$$
-
-3. `pos` : for every infinite place `v : InfinitePlace K`, the complex matrix obtained by applying the embedding `v.embedding` entrywise to `gramV`,
-   
-
-$$
-\mathrm{gramV}.\mathrm{map}(v.\mathrm{embedding}),
-$$
-
-   satisfies the positive-definiteness predicate `Matrix.PosDef`.
+# Mathematical Exposition
+
+This module introduces **class-sum data** for a number field $K$ equipped with a star involution $a\mapsto a^\ast$. Such data package a finite set of classes, a finite-dimensional $K$-vector space with an $\mathcal O_K$-module structure, finite group actions on that space, a sesquilinear pairing, and two families of $\mathcal O_K$-submodules. The central construction is the space of functions on the class set that are invariant under all the finite group actions, together with a chosen basis of this space, a coordinate embedding, and the $\mathcal O_K$-lattices obtained by pulling back the given families of submodules. The only theorem proved in the module is that the ambient space $V$ is finite-dimensional over $K$; the remaining declarations are definitions and predicates. In particular, the module does not assert that “good” or “rational” class-sum data exist.
+
+<!-- lean: Formalism.L2.DIV.CSD -->
+**Definition 1 (Class-sum datum).** Let $K$ be a number field with a star involution $a\mapsto a^\ast$, and let $\mathcal O_K$ be its ring of integers. A class-sum datum $\mathcal S$ consists of the following data:
+
+- a finite set $C$;
+- a $K$-vector space $V$ equipped with an $\mathcal O_K$-module structure compatible with the $K$-vector-space structure;
+- a finite basis $b_V$ of $V$ over $K$, indexed by a finite set $\iota$;
+- a $K$-valued sesquilinear pairing
+  $$ P:V\times V\to K, $$
+  conjugate-linear in the first variable and linear in the second, so that
+  $P(a x,y)=a^\ast P(x,y)$ and $P(x,a y)=a P(x,y)$ for $a\in K$;
+- for each $c\in C$, a finite group $G_c$;
+- for each $c\in C$, a $K$-linear representation $\rho_c:G_c\to \operatorname{GL}_K(V)$;
+- for each $c\in C$, $\mathcal O_K$-submodules $N_c\subseteq V$ and $D_c\subseteq V$.
+
+<!-- lean: Formalism.L2.DIV.CSD.instFiniteDimensionalV -->
+**Proposition 1 (Finite-dimensionality of the ambient space).** For every class-sum datum $\mathcal S$, the space $V$ is finite-dimensional over $K$.
+
+Indeed, $b_V$ is a basis of $V$ indexed by the finite set $\iota$, so $V$ has a finite spanning set over $K$.
+
+<!-- lean: Formalism.L2.DIV.CSD.Forms -->
+**Definition 2 (Space of invariant functions).** Let $\mathcal F$ be the $K$-submodule of the product $\prod_{c\in C}V$ consisting of all functions $f:C\to V$ such that
+$$ \rho_c(\gamma)\bigl(f(c)\bigr)=f(c) $$
+for every $c\in C$ and every $\gamma\in G_c$. Equivalently, each value $f(c)$ is fixed by the whole representation $\rho_c(G_c)$. This is a $K$-submodule because the representations are $K$-linear.
+
+<!-- lean: Formalism.L2.DIV.CSD.dim -->
+**Definition 3 (Dimension of the invariant space).** Let
+$$ d=\dim_K \mathcal F. $$
+This is the dimension of the space of invariant functions.
+
+Let $K_{\mathrm{cm}}$ be the subfield of $K$ consisting of all $a\in K$ such that
+$$ \tau(a^\ast)=\overline{\tau(a)} $$
+for every ring homomorphism $\tau:K\to\mathbb C$, where the bar denotes complex conjugation.
+
+<!-- lean: Formalism.L2.DIV.CSD.IsRat -->
+**Definition 4 (Rationality of a function).** A function $f:C\to V$ is called **rational** if, for every $c\in C$ and every index $i\in\iota$, the $i$-th coordinate of $f(c)$ with respect to the basis $b_V$ lies in $K_{\mathrm{cm}}$. Equivalently, writing
+$$ f(c)=\sum_{i\in\iota} a_i(c)\, b_V(i), $$
+one has $a_i(c)\in K_{\mathrm{cm}}$ for all $c$ and $i$.
+
+<!-- lean: Formalism.L2.DIV.CSD.HasRatBasis -->
+**Definition 5 (Existence of a rational basis).** The datum $\mathcal S$ has a rational basis if there exists a $K$-basis $(e_i)_{i=1}^{d}$ of $\mathcal F$, indexed by $\{1,\dots,d\}$, such that every basis vector $e_i$, regarded as a function $C\to V$, is rational in the sense of Definition 4.
+
+<!-- lean: Formalism.L2.DIV.CSD.basis -->
+**Definition 6 (Chosen basis of the invariant space).** Choose once and for all a basis $(e_i)_{i=1}^{d}$ of $\mathcal F$ as follows: if $\mathcal S$ has a rational basis, choose one such basis; otherwise choose an arbitrary $K$-basis of $\mathcal F$. Thus $(e_i)$ is always a basis of $\mathcal F$, and it is rational whenever a rational basis exists.
+
+<!-- lean: Formalism.L2.DIV.CSD.I -->
+**Definition 7 (Coordinate embedding).** Let
+$$ I:K^d\longrightarrow (C\to V) $$
+be the $K$-linear map sending a coordinate vector $x=(x_1,\dots,x_d)$ to the function
+$$ I(x):c\longmapsto \sum_{i=1}^{d} x_i\, e_i(c). $$
+The image of $I$ is exactly $\mathcal F$, so $I$ identifies $K^d$ with the space of invariant functions.
+
+<!-- lean: Formalism.L2.DIV.CSD.wt -->
+**Definition 8 (Weight of a class).** For $c\in C$, the weight of $c$ is
+$$ w_c=|G_c|, $$
+the cardinality of the finite group $G_c$.
+
+<!-- lean: Formalism.L2.DIV.CSD.DGam -->
+**Definition 9 (Common weight divisor).** Let
+$$ \delta=\operatorname{lcm}_{c\in C} w_c, $$
+the least common multiple of all the weights $w_c$.
+
+<!-- lean: Formalism.L2.DIV.CSD.csum -->
+**Definition 10 (Weighted pairing on functions).** For functions $f,g:C\to V$, define
+$$ \beta(f,g)=\sum_{c\in C} w_c^{-1}\, P\bigl(f(c),g(c)\bigr)\in K, $$
+where $w_c$ is regarded as an element of $K$ and inverted there.
+
+<!-- lean: Formalism.L2.DIV.CSD.H -->
+**Definition 11 (Gram matrix on the invariant space).** Let $H=(h_{ij})_{1\le i,j\le d}$ be the matrix with entries
+$$ h_{ij}=\beta(e_i,e_j), $$
+where $(e_i)$ is the chosen basis of $\mathcal F$ and $\beta$ is the weighted pairing of Definition 10.
+
+For a $K$-linear map $I:K^d\to (C\to V)$ and a family $(N_c)_{c\in C}$ of $\mathcal O_K$-submodules of $V$, define the pullback $\mathcal O_K$-submodule of $K^d$ by
+$$ \operatorname{valLatF}(I,N)=\left\{x\in K^d : I(x)(c)\in N_c \text{ for every } c\in C\right\}. $$
+This is the preimage under $I$ of the product $\prod_{c\in C}N_c$.
+
+<!-- lean: Formalism.L2.DIV.CSD.nabLat -->
+**Definition 12 (Coordinate lattice for the family $N_c$).** Let
+$$ \operatorname{nabLat}=\operatorname{valLatF}(I,N), $$
+where $I$ is the coordinate embedding of Definition 7 and $N=(N_c)_{c\in C}$. Thus $\operatorname{nabLat}\subseteq K^d$ consists of all coordinate vectors $x$ such that the invariant function $I(x)$ takes every value $I(x)(c)$ in $N_c$.
+
+<!-- lean: Formalism.L2.DIV.CSD.delLat -->
+**Definition 13 (Coordinate lattice for the family $D_c$).** Let
+$$ \operatorname{delLat}=\operatorname{valLatF}(I,D), $$
+where $D=(D_c)_{c\in C}$. Thus $\operatorname{delLat}\subseteq K^d$ consists of all coordinate vectors $x$ such that $I(x)(c)\in D_c$ for every $c\in C$.
+
+<!-- lean: Formalism.L2.DIV.CSD.gramV -->
+**Definition 14 (Gram matrix on $V$).** Let $\mathrm{Gram}_V$ be the matrix indexed by $\iota\times\iota$ with entries
+$$ (\mathrm{Gram}_V)_{ij}=P\bigl(b_V(i),b_V(j)\bigr). $$
+This is the Gram matrix of the basis $b_V$ with respect to the sesquilinear pairing $P$.
+
+For an $\mathcal O_K$-submodule $L\subseteq V$, define its dual lattice with respect to $P$ by
+$$ L^{\vee_P}=\left\{x\in V : P(y,x)\in\mathcal O_K \text{ for every } y\in L\right\}. $$
+
+<!-- lean: Formalism.L2.DIV.CSD.Good -->
+**Definition 15 (Good class-sum datum at level $s$).** Let $s\in\mathbb N$. A class-sum datum $\mathcal S$ is **good at level $s$** if the following conditions hold:
+
+1. $P$ is symmetric with respect to the star involution:
+   $$ P(x,y)=P(y,x)^\ast $$
+   for all $x,y\in V$.
+2. $P$ is nondegenerate.
+3. Each representation $\rho_c$ preserves $P$:
+   $$ P\bigl(\rho_c(\gamma)x,\rho_c(\gamma)y\bigr)=P(x,y) $$
+   for all $c\in C$, $\gamma\in G_c$, and $x,y\in V$.
+4. For every $c\in C$, the submodule $N_c$ is a full $\mathcal O_K$-lattice in $V$, meaning that it is finitely generated over $\mathcal O_K$ and spans $V$ over $K$.
+5. For every $c\in C$, one has $D_c\subseteq N_c$.
+6. For every $c\in C$, the submodule $D_c$ is stable under $\rho_c(G_c)$: if $y\in D_c$ and $\gamma\in G_c$, then $\rho_c(\gamma)y\in D_c$.
+7. The natural number $s$ is positive.
+8. For every $c\in C$, one has
+   $$ s\,N_c^{\vee_P}\subseteq D_c, $$
+   where $s$ is regarded as an element of $\mathcal O_K$.
+9. For every $c\in C$, one has
+   $$ s\,D_c\subseteq N_c^{\vee_P}. $$
+
+<!-- lean: Formalism.L2.DIV.CSD.Rat -->
+**Definition 16 (Rationality conditions).** A class-sum datum $\mathcal S$ satisfies the rationality conditions if:
+
+1. Every entry of $\mathrm{Gram}_V$ lies in $K_{\mathrm{cm}}$:
+   $$ P\bigl(b_V(i),b_V(j)\bigr)\in K_{\mathrm{cm}} $$
+   for all $i,j\in\iota$.
+2. For every $c\in C$, every $\gamma\in G_c$, and all $i,j\in\iota$, the coefficient of $b_V(i)$ in the expansion of $\rho_c(\gamma)\bigl(b_V(j)\bigr)$ with respect to the basis $b_V$ lies in $K_{\mathrm{cm}}$.
+3. For every infinite place $v$ of $K$, letting $\sigma_v:K\hookrightarrow\mathbb C$ be the complex embedding representing $v$, the complex matrix obtained by applying $\sigma_v$ entrywise to $\mathrm{Gram}_V$ is positive definite.

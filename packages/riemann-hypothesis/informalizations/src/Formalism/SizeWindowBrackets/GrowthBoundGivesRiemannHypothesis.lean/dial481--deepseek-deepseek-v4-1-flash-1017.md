@@ -1,575 +1,476 @@
 ---
 module: "src/Formalism/SizeWindowBrackets/GrowthBoundGivesRiemannHypothesis.lean"
-declarations: ["Formalism.LFunctionChainParameters.ThickSetMeanBounds.fPl", "Formalism.LFunctionChainParameters.ThickSetMeanBounds.ThinScales", "Formalism.LFunctionChainParameters.ThickSetMeanBounds.LipW", "Formalism.LFunctionChainParameters.ThickSetMeanBounds.DerivInt", "Formalism.LFunctionChainParameters.ThickSetMeanBounds.moveCost", "Formalism.LFunctionChainParameters.ThickSetMeanBounds.SmallCosts", "Formalism.LFunctionChainParameters.ThickSetMeanBounds.LipWAll", "Formalism.LFunctionChainParameters.ThickSetMeanBounds.DerivIntAll"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "e04f58099f6e0df5ecde0153be4d74583d3ad24eb4a94b4fc776ba3c1d98cf02", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 29, "undecided": 21, "verified": 8, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a noncomputable section in the namespace `Formalism.LFunctionChainParameters.ThickSetMeanBounds`. It opens `Finset`, `ArithmeticFunction`, `Formalism`, `Formalism.D5`, and `Formalism.LFunctionChainParameters.characterSumData`. The declarations below are all definitions; none is a theorem or instance.
+This module assembles a quantitative reduction scheme around character sums on finite abelian groups and the function
+\[
+Z(x)=S(x)-x\log x+(1+\gamma)x,
+\qquad
+S(x)=\sum_{n=1}^{\lfloor x\rfloor}\Lambda(n)\left(\frac{x}{n}-1\right),
+\]
+where \(\Lambda\) is the von Mangoldt function and \(\gamma\) is the Euler–Mascheroni constant. The central objects are two additional sign characters on \(E_0=(\mathbb Z/2\mathbb Z)^2\), a corrected character-sum function, several analytic size and growth hypotheses, and definitions of propositions asserting that suitable growth data force the Riemann hypothesis—namely, that every complex zero \(s\) of the Riemann zeta function \(\zeta(s)\) other than \(s=1\) and the trivial zeros \(s=-2(n+1)\) (\(n\in\mathbb N\)) satisfies \(\operatorname{Re}(s)=1/2\). All statements below are definitions of propositions; no proofs are included in this module.
 
-Throughout, $H$ denotes a type in Lean’s `Type` (universe $0$, not an arbitrary higher universe), equipped with additive commutative group, finite, and decidable-equality structures. In the first large section, and again in the section containing `LeadingTermTranslateMean`, this $H$ is an implicit parameter. In definitions that quantify over $H$, the quantifier is over $H:\mathrm{Type}$ with the same three structures. In `LeadingTermTranslateMean`, the additional types $W(u_0)$ and `Top` are also in `Type`.
-
-All natural numbers used in real-valued arithmetic are regarded as real numbers by coercion. Finite cardinalities appearing in real formulas are cast to $\mathbb R$ or $\mathbb C$ as indicated. We use $\operatorname{Re}$ for real part, $\overline{\cdot}$ for complex conjugation, $\|\cdot\|$ for complex norm, and $|\cdot|$ for real absolute value. All finite sums are over the indicated finite types or finite sets; sums over additive characters are over all additive characters $E0\times H\to\mathbb C$. The symbols `PhiSet`, `InPhi`, `partner`, `chC`, `sgc0`, `ASK`, `MAIN`, `GPsi`, `Gz`, `RiemannHypothesis`, and related reference names retain their meanings from the reference material and are not redefined here.
-
-## D1. `Formalism.LFunctionChainParameters.ThickSetMeanBounds.psC`
-
-For implicit $H:\mathrm{Type}$ with additive commutative group, finite, and decidable equality structures, `psC` is an additive character from $E0\times H$ to the multiplicative monoid $\mathbb C$. There are no explicit parameters. Writing an element of $E0$ as a pair $(a,b)$ with $a,b\in \mathbb Z/2\mathbb Z$, and an element of $E0\times H$ as $((a,b),h)$, the character is defined by
-
-$$
-psC((a,b),h)=
+Let \(H\) be a finite abelian group, written additively. An additive character on \(E_0\times H\) is a function \(\psi:E_0\times H\to\mathbb C\) with \(\psi(0)=1\) and \(\psi(x+y)=\psi(x)\psi(y)\). Let \(\psi_0\) denote the trivial additive character, the constant character with value \(1\). For a complex-valued function \(\ell\) on the set of additive characters, and for arithmetic data \(D\), the symbol \(\operatorname{GPsi}_D(\ell,\psi,y)\) denotes the imported character-sum function. It is defined by
+\[
+\operatorname{GPsi}_D(\ell,\psi,y)=
 \begin{cases}
-1,& b=0,\\
--1,& b\ne 0.
+Z(y), & \psi=\psi_0,\\[2mm]
+\displaystyle
+\sum_{n=1}^{\lfloor y\rfloor}\Lambda(n)\operatorname{primVal}_D(\psi,n)
+\left(\frac{y}{n}-1\right)+y\,\ell(\psi),
+& \psi\neq\psi_0,
 \end{cases}
-$$
+\]
+where
+\[
+\operatorname{primVal}_D(\psi,n)
+=
+\prod_{p\in\operatorname{primeFactors}(n)}
+\operatorname{cosetMean}\bigl(I_p,\,v_p(n)F_p,\,\psi\bigr),
+\]
+with \(v_p(n)\) the exponent of \(p\) in \(n\), and
+\[
+\operatorname{cosetMean}(I,h,\psi)
+=
+\frac{1}{|I|}\sum_{x\in I}\psi(h+x)
+\]
+for an additive subgroup \(I\le E_0\times H\).
 
-It ignores the first $E0$-coordinate and the $H$-coordinate. The additive-character laws are checked using the sign rule for addition in $\mathbb Z/2\mathbb Z$.
+An arithmetic datum \(D\) consists of natural numbers \(q_1,d\), additive subgroups \(I_p\le E_0\times H\), and elements \(F_p\in E_0\times H\), for \(p\in\mathbb N\). The host hypotheses \(\operatorname{Host}(D)\) require: \(q_1\) and \(d\) are primes different from \(2\), with \(q_1\ne d\); \(I_p=\{0\}\) for every prime \(p\notin\{2,q_1,d\}\); for \(p=2\) or \(p=q_1\), every element of \(I_p\) and also \(F_p\) lies in
+\[
+\Phi=\{\rho=(a,b,h)\in E_0\times H:\ a=0\};
+\]
+and \(x\in I_d\) if and only if \(x=0\) or \(x=s_0\), where \(s_0=((1,0),0)\).
 
-## D2. `Formalism.LFunctionChainParameters.ThickSetMeanBounds.chpsC`
+Let
+\[
+\alpha((a,b),h)=
+\begin{cases}
+1,&a=0,\\
+-1,&a=1,
+\end{cases}
+\]
+be the first-coordinate sign character. Also set
+\[
+c_*=((1,1),0),\qquad u_t=((0,0),t),\qquad v_t=((0,1),t).
+\]
+For \(t\in H\) and \(g\in E_0\times H\), the translated partner is
+\[
+p_t(g)=c_*+g+u_t.
+\]
+For a finite set \(T_2\subseteq H\), define
+\[
+\operatorname{Thick}_{T_2,u_0}(\rho)
+\iff
+\exists t\in T_2,\ \rho=v_{t+u_0}.
+\]
+The principal set is \(\Phi\), and \(f_{\mathrm{Pl}}(H)=|\Phi|\) as a real number.
 
-For the same implicit $H$, `chpsC` is the additive character $E0\times H\to\mathbb C$ defined as the pointwise product of the reference character `chC` and the character `psC` from D1:
+The imported quantities \(\operatorname{ASK}_D(N,r,t,w)\), \(\operatorname{MAIN}(\ell,r,w)\), and \(\operatorname{De}_D(\ell,r,t,w)\) are used throughout. For a real scale \(r\), a point \(t\in H\), and a real weight function \(w:E_0\times H\to\mathbb R\), they are defined as follows. First,
+\[
+\operatorname{askP}_D(N,r,t,w,p)
+=
+\sum_{\substack{1\le i\le N\\ iF_p\notin\Phi}}
+\max\left(\frac{r}{p^i}-w(p_t(iF_p)),0\right),
+\]
+\[
+\operatorname{askD}_D(N,r,t,w)
+=
+\sum_{i=1}^{N}
+\sum_{\substack{g\in E_0\times H\\ g-iF_d\in I_d,\ g\notin\Phi}}
+\max\left(\frac{r}{d^i}-w(p_t(g)),0\right),
+\]
+where \(iF_p\) denotes scalar multiplication by \(i\) in the additive group. A prime \(p\) is inert when \(p\) is prime, \(p\ne2,q_1,d\), and \(F_p\notin\Phi\). Then
+\[
+\operatorname{ASK}_D(N,r,t,w)
+=
+\sum_{\substack{p\le N\\ p\text{ inert}}}
+2(\log p)\operatorname{askP}_D(N,r,t,w,p)
++(\log d)\operatorname{askD}_D(N,r,t,w),
+\]
+\[
+\operatorname{MAIN}(\ell,r,w)
+=
+r\left(
+\log r-1-\gamma+\ell(\alpha)
+-\frac1{|\Phi|}\sum_{\rho\in\Phi}\log w(\rho)
+\right),
+\]
+\[
+\operatorname{De}_D(\ell,r,t,w)
+=
+\frac1{|\Phi|}
+\sum_{g\notin\Phi}
+\sum_{\psi}
+\overline{\psi(g)}\,
+w(p_t(g))\,
+\operatorname{GPsi}_D\!\left(\ell,\psi,\frac{r}{w(p_t(g))}\right).
+\]
+The main balance condition \(\operatorname{MB}(H)\) asserts that for every arithmetic datum \(D\) satisfying \(\operatorname{Host}(D)\), every complex-valued function \(\ell\) on characters, every \(r>0\), every \(t\in H\), and every weight function \(w\) with \(w(\rho)>0\) for \(\rho\in\Phi\), and every \(N\) with \(r/w(\rho)\le N\) for all \(\rho\in\Phi\),
+\[
+\operatorname{ASK}_D(N,r,t,w)-\operatorname{MAIN}(\ell,r,w)
+=
+\operatorname{De}_D(\ell,r,t,w)
+\]
+as complex numbers.
 
-$$
-chpsC(g)=chC(g)\cdot psC(g)
-$$
+<!-- lean: Formalism.LFunctionChainParameters.ThickSetMeanBounds.psC -->
+**Definition 1 (Second-coordinate sign character).** The character \(\beta\) is defined by
+\[
+\beta((a,b),h)=
+\begin{cases}
+1,&b=0,\\
+-1,&b=1.
+\end{cases}
+\]
+It is an additive character on \(E_0\times H\).
 
-for every $g:E0\times H$. There are no explicit parameters.
+<!-- lean: Formalism.LFunctionChainParameters.ThickSetMeanBounds.chpsC -->
+**Definition 2 (Product sign character).** The character \(\kappa\) is the pointwise product
+\[
+\kappa((a,b),h)=\alpha((a,b),h)\beta((a,b),h).
+\]
+Thus \(\kappa((a,b),h)=1\) when \(a=0\) and \(b=0\), or when \(a=1\) and \(b=1\); otherwise \(\kappa((a,b),h)=-1\).
 
-## D3. `Formalism.LFunctionChainParameters.ThickSetMeanBounds.Gsig`
+<!-- lean: Formalism.LFunctionChainParameters.ThickSetMeanBounds.Gsig -->
+**Definition 3 (Corrected character-sum combination).** For arithmetic data \(D\), a complex-valued function \(\ell\) on characters, and \(y\in\mathbb R\), define
+\[
+\operatorname{Gsig}_D(\ell,y)
+=
+\operatorname{GPsi}_D(\ell,\psi_0,y)
++\operatorname{GPsi}_D(\ell,\beta,y)
+-\operatorname{GPsi}_D(\ell,\alpha,y)
+-\operatorname{GPsi}_D(\ell,\kappa,y),
+\]
+where \(\psi_0\) is the trivial character.
 
-For implicit $H$, the explicit parameters are an arithmetic-data object $D$ over $H$, a function
+<!-- lean: Formalism.LFunctionChainParameters.ThickSetMeanBounds.CharacterSignsAtBaseClass -->
+**Proposition 4 (Signs at the base class).** The proposition CharacterSignsAtBaseClass asserts that at the point \(s_0=((1,0),0)\), the three sign characters take the values
+\[
+\alpha(s_0)=-1,\qquad \beta(s_0)=1,\qquad \kappa(s_0)=-1.
+\]
 
-$$
-\ell:\text{additive characters }E0\times H\to\mathbb C\to\mathbb C
-$$
+<!-- lean: Formalism.LFunctionChainParameters.ThickSetMeanBounds.fPl -->
+**Definition 5 (Principal-set size).** For a finite abelian group \(H\),
+\[
+f_{\mathrm{Pl}}(H)=|\Phi|\in\mathbb R.
+\]
 
-(that is, $\ell$ assigns a complex number to each additive character), and a real number $y$. The value $Gsig(D,\ell,y)$ is the complex number
+<!-- lean: Formalism.LFunctionChainParameters.ThickSetMeanBounds.delta2 -->
+**Definition 6 (Density of a finite set).** For a finite set \(T_2\subseteq H\),
+\[
+\delta_2(T_2)=\frac{|T_2|}{|H|}\in\mathbb R.
+\]
 
-$$
-GPsi(D,\ell,0,y)+GPsi(D,\ell,psC,y)-GPsi(D,\ell,chC,y)-GPsi(D,\ell,chpsC,y),
-$$
-
-where $0$ denotes the zero additive character, and $psC,chC,chpsC$ are the characters from D1, the reference material, and D2 respectively.
-
-## D4. `Formalism.LFunctionChainParameters.ThickSetMeanBounds.CharacterSignsAtBaseClass`
-
-For implicit $H$, this is the proposition asserting the following three complex equalities at the reference element `sgc0`:
-
-$$
-chC(sgc0)=-1,\qquad psC(sgc0)=1,\qquad chpsC(sgc0)=-1.
-$$
-
-It has no explicit parameters. It is a proposition, not an asserted theorem.
-
-## D5. `Formalism.LFunctionChainParameters.ThickSetMeanBounds.fPl`
-
-This has explicit parameter $H:\mathrm{Type}$ with implicit additive commutative group, finite, and decidable-equality structures. It is the real number
-
-$$
-fPl(H)=\operatorname{card}(\texttt{PhiSet}(H)),
-$$
-
-where the finite cardinality is cast to $\mathbb R$.
-
-## D6. `Formalism.LFunctionChainParameters.ThickSetMeanBounds.delta2`
-
-For implicit $H$, the explicit parameter is a finite set $T_2$ of elements of $H$. It is the real number
-
-$$
-\delta_2(T_2)=\frac{|T_2|}{|H|},
-$$
-
-where $|T_2|$ and $|H|$ are finite cardinalities cast to $\mathbb R$.
-
-## D7. `Formalism.LFunctionChainParameters.ThickSetMeanBounds.ThickPartTranslateMean`
-
-For implicit $H$, this is the proposition with explicit parameters $D$, $\ell$, $T_2$, $t$, $A$, and $b$, where $D$ is arithmetic data over $H$, $\ell$ assigns a complex number to each additive character $E0\times H\to\mathbb C$, $T_2$ is a finite subset of $H$, $t\in H$, and $A,b\in\mathbb R$. For all such parameters, if $0<A$ and $0<b$, then the following equality of complex numbers holds:
-
-$$
+<!-- lean: Formalism.LFunctionChainParameters.ThickSetMeanBounds.ThickPartTranslateMean -->
+**Proposition 7 (Translated thick-part mean identity).** The proposition ThickPartTranslateMean asserts that for fixed \(H\), every arithmetic datum \(D\), every complex-valued function \(\ell\) on characters, every finite set \(T_2\subseteq H\), every \(t\in H\), and all real \(A>0\) and \(b>0\),
+\[
 \begin{aligned}
 &\frac1{|H|}\sum_{u_0\in H}\frac1{|\Phi|}
-\sum_{\substack{g\in E0\times H\\
-\neg InPhi(g),\\
-IsThickAt(T_2,u_0,partner(t,g))}}
-\sum_{\psi}\overline{\psi(g)}\,b\,GPsi(D,\ell,\psi,A/b)\\
-&\qquad =
-\left(\frac{\delta_2(T_2)\,b}{2}\right)Gsig(D,\ell,A/b),
+\sum_{\substack{g\notin\Phi\\ \operatorname{Thick}_{T_2,u_0}(p_t(g))}}
+\sum_{\psi}\overline{\psi(g)}\,b\,
+\operatorname{GPsi}_D\!\left(\ell,\psi,\frac{A}{b}\right)\\
+&\qquad\qquad
+=
+\frac{\delta_2(T_2)b}{2}\,
+\operatorname{Gsig}_D\!\left(\ell,\frac{A}{b}\right).
 \end{aligned}
-$$
+\]
+The inner sum over \(\psi\) is over all additive characters of \(E_0\times H\).
 
-where $|\Phi|=\operatorname{card}(\texttt{PhiSet}(H))$, the sum over $\psi$ ranges over all additive characters $E0\times H\to\mathbb C$, and the real factor $\delta_2(T_2)b/2$ is regarded as a complex number. The predicate $IsThickAt$ and the map $partner$ are the reference notions.
+<!-- lean: Formalism.LFunctionChainParameters.ThickSetMeanBounds.topExcess -->
+**Definition 8 (Top excess).** For arithmetic data \(D\), \(N\in\mathbb N\), a complex-valued function \(\ell\), a finite set \(T\subseteq H\), a function \(a:H\to\mathbb R\), and a weight function \(w:H\to\mathrm{Fin}\,m\to E_0\times H\to\mathbb R\), define
+\[
+\operatorname{topExcess}_D(N,\ell,T,a,w)
+=
+\frac1{|H|}
+\sum_{u_0\in H}\sum_{t\in T}\sum_{j\in\mathrm{Fin}\,m}
+\left(
+\operatorname{ASK}_D(N,a(t),t,w(u_0,j))
+-\operatorname{Re}\operatorname{MAIN}(\ell,a(t),w(u_0,j))
+\right).
+\]
 
-## D8. `Formalism.LFunctionChainParameters.ThickSetMeanBounds.topExcess`
+<!-- lean: Formalism.LFunctionChainParameters.ThickSetMeanBounds.ThinScales -->
+**Proposition 9 (Thin-scale bound).** For arithmetic data \(D\), a complex-valued function \(\ell\), and real \(X',\theta\), the proposition \(\operatorname{ThinScales}_D(\ell,X',\theta)\) asserts that for every character \(\psi\) and every real \(y\) with \(X'/3\le y\),
+\[
+\left\lVert \operatorname{GPsi}_D(\ell,\psi,y)\right\rVert
+\le y\theta.
+\]
 
-For implicit $H$, the explicit parameters are $D$, $N:\mathbb N$, $\ell$, a finite set $TT\subseteq H$, a function $a:H\to\mathbb R$, and a function
+<!-- lean: Formalism.LFunctionChainParameters.ThickSetMeanBounds.LipW -->
+**Proposition 10 (Weighted Lipschitz condition).** For arithmetic data \(D\) and a complex-valued function \(\ell\), the proposition \(\operatorname{LipW}_D(\ell)\) asserts that for every character \(\psi\), every \(R>0\), and all \(s,s'>0\),
+\[
+\left\lVert
+s\,\operatorname{GPsi}_D\!\left(\ell,\psi,\frac{R}{s}\right)
+-
+s'\,\operatorname{GPsi}_D\!\left(\ell,\psi,\frac{R}{s'}\right)
+\right\rVert
+\le
+\frac{3R}{\min(s,s')}\,|s-s'|.
+\]
 
-$$
-w:H\to \operatorname{Fin}(m)\to E0\times H\to\mathbb R,
-$$
+<!-- lean: Formalism.LFunctionChainParameters.ThickSetMeanBounds.DerivInt -->
+**Proposition 11 (Derivative-integral bounds).** For arithmetic data \(D\), a complex-valued function \(\ell\), and a real constant \(C_d\), the proposition \(\operatorname{DerivInt}_D(\ell,C_d)\) asserts both:
+\[
+\left\lVert \operatorname{GPsi}_D(\ell,\psi,y)
+-\operatorname{GPsi}_D(\ell,\psi,z)\right\rVert
+\le
+|y-z|\left(\log(\max(y,z))+C_d+\lVert\ell(\psi)\rVert\right)
+\]
+for every nontrivial character \(\psi\) and all \(y,z\ge1\), and
+\[
+|Z(y)-Z(z)|\le C_d|y-z|
+\]
+for all \(y,z\ge1\).
 
-where $m:\mathbb N$ is implicit. The real number $topExcess(D,N,\ell,TT,a,w)$ is
+<!-- lean: Formalism.LFunctionChainParameters.ThickSetMeanBounds.ValuesAtX -->
+**Proposition 12 (Values at a point).** For arithmetic data \(D\), a complex-valued function \(\ell\), and real \(x,\varepsilon,C_L\), the proposition \(\operatorname{ValuesAtX}_D(\ell,x,\varepsilon,C_L)\) asserts that for every \(\psi\in\{\beta,\alpha,\kappa\}\),
+\[
+\left\lVert \operatorname{GPsi}_D(\ell,\psi,x)\right\rVert
+\le x^{1/2+\varepsilon},
+\qquad
+\lVert\ell(\psi)\rVert\le C_L\log x.
+\]
 
-$$
-\frac1{|H|}\sum_{u_0\in H}\sum_{t\in TT}\sum_{j\in\operatorname{Fin}(m)}
-\left(ASK(D,N,a(t),t,w(u_0,j))-\operatorname{Re}\bigl(MAIN(\ell,a(t),w(u_0,j))\bigr)\right).
-$$
-
-Here $ASK$ is real-valued and $MAIN$ is complex-valued, so the real part is taken in the second term.
-
-## D9. `Formalism.LFunctionChainParameters.ThickSetMeanBounds.ThinScales`
-
-For implicit $H$, the explicit parameters are $D$, $\ell$, and real numbers $X'$ and $\theta$. It is the proposition: for every additive character $\psi:E0\times H\to\mathbb C$ and every real $y$, if
-
-$$
-X'/3\le y,
-$$
-
-then
-
-$$
-\|GPsi(D,\ell,\psi,y)\|\le y\theta.
-$$
-
-## D10. `Formalism.LFunctionChainParameters.ThickSetMeanBounds.LipW`
-
-For implicit $H$, the explicit parameters are $D$ and $\ell$. It is the proposition: for every additive character $\psi$, and every real $A,w,w'$, if $0<A$, $0<w$, and $0<w'$, then
-
-$$
-\left\|w\,GPsi(D,\ell,\psi,A/w)-w'\,GPsi(D,\ell,\psi,A/w')\right\|
-\le \frac{3A}{\min(w,w')}\,|w-w'|.
-$$
-
-The real numbers $w,w'$ are coerced to complex numbers inside the two terms being subtracted.
-
-## D11. `Formalism.LFunctionChainParameters.ThickSetMeanBounds.DerivInt`
-
-For implicit $H$, the explicit parameters are $D$, $\ell$, and a real number $Cd$. It is the conjunction of two statements.
-
-First, for every nonzero additive character $\psi:E0\times H\to\mathbb C$ and all real $y,z$ with $1\le y$ and $1\le z$,
-
-$$
-\|GPsi(D,\ell,\psi,y)-GPsi(D,\ell,\psi,z)\|
-\le |y-z|\left(\log(\max(y,z))+Cd+\|\ell(\psi)\|\right).
-$$
-
-Second, for all real $y,z$ with $1\le y$ and $1\le z$,
-
-$$
-|Gz(y)-Gz(z)|\le Cd\,|y-z|.
-$$
-
-## D12. `Formalism.LFunctionChainParameters.ThickSetMeanBounds.ValuesAtX`
-
-For implicit $H$, the explicit parameters are $D$, $\ell$, and real numbers $x,\varepsilon,CL$. It is the proposition: for every additive character $\psi:E0\times H\to\mathbb C$, if
-
-$$
-\psi=psC\quad\text{or}\quad \psi=chC\quad\text{or}\quad \psi=chpsC,
-$$
-
-then both
-
-$$
-\|GPsi(D,\ell,\psi,x)\|\le x^{1/2+\varepsilon}
-$$
-
-and
-
-$$
-\|\ell(\psi)\|\le CL\,\log x.
-$$
-
-## D13. `Formalism.LFunctionChainParameters.ThickSetMeanBounds.NodeSizes`
-
-For implicit $H$, the implicit parameter is $m:\mathbb N$. The explicit parameters are a finite set $T_2\subseteq H$, real numbers $b,b',\eta$, and a function
-
-$$
-w:H\to\operatorname{Fin}(m)\to E0\times H\to\mathbb R.
-$$
-
-It is the conjunction of the following three statements:
-
-1. For all $u_0\in H$, $j\in\operatorname{Fin}(m)$, and $\rho:E0\times H$, if $InPhi(\rho)$, then $0<w(u_0,j,\rho)$.
-2. For all $u_0,j,\rho$, if $IsThickAt(T_2,u_0,\rho)$, then
-
-$$
-b\le w(u_0,j,\rho)\le b+\eta+1.
-$$
-
-3. For all $u_0,j,\rho$, if $InPhi(\rho)$ and not $IsThickAt(T_2,u_0,\rho)$, then
-
-$$
+<!-- lean: Formalism.LFunctionChainParameters.ThickSetMeanBounds.NodeSizes -->
+**Proposition 13 (Node-size conditions).** For a finite set \(T_2\subseteq H\), real \(b,b',\eta\), and a weight function \(w:H\to\mathrm{Fin}\,m\to E_0\times H\to\mathbb R\), the proposition NodeSizes\((T_2,b,b',\eta,w)\) asserts:
+1. \(w(u_0,j,\rho)>0\) whenever \(\rho\in\Phi\);
+2. if \(\operatorname{Thick}_{T_2,u_0}(\rho)\), then
+\[
+b\le w(u_0,j,\rho)\le b+\eta+1;
+\]
+3. if \(\rho\in\Phi\) and \(\operatorname{Thick}_{T_2,u_0}(\rho)\) fails, then
+\[
 w(u_0,j,\rho)\le 2b'.
-$$
+\]
+These assertions hold for all \(u_0\in H\), \(j\in\mathrm{Fin}\,m\), and \(\rho\in E_0\times H\).
 
-## D14. `Formalism.LFunctionChainParameters.ThickSetMeanBounds.moveCost`
+<!-- lean: Formalism.LFunctionChainParameters.ThickSetMeanBounds.moveCost -->
+**Definition 14 (Move cost).** For real \(x,C_d,C_L\),
+\[
+\operatorname{moveCost}(x,C_d,C_L)
+=
+C_d+3\left(\log(x+1)+C_d+C_L\log x\right).
+\]
 
-The explicit parameters are real numbers $x,Cd,CL$. It is the real number
-
-$$
-moveCost(x,Cd,CL)=Cd+3\left(\log(x+1)+Cd+CL\log x\right).
-$$
-
-## D15. `Formalism.LFunctionChainParameters.ThickSetMeanBounds.GrowthInequalityHypotheses`
-
-For implicit $H$, the explicit parameters are $D$, $\ell$, $N:\mathbb N$, finite sets $TT,T_2\subseteq H$, functions $a:H\to\mathbb R$ and
-
-$$
-w:H\to\operatorname{Fin}(m)\to E0\times H\to\mathbb R
-$$
-
-with $m:\mathbb N$ implicit, and real numbers $x,\varepsilon,b,b',\eta,X',\theta,Cd,CL,Err$. It is the conjunction of:
-
-1. $3\le x$;
-2. $0<b$;
-3. $0\le \eta$;
-4. $0<X'$;
-5. $0<b'$;
-6. $b'X'\le xb$;
-7. $0\le\theta$;
-8. $0\le Cd$;
-9. for every $t\in TT$,
-
-$$
-\left|\frac{a(t)}b-x\right|\le 1;
-$$
-
-10. $NodeSizes(T_2,b,b',\eta,w)$;
-11. for all $u_0$, $j\in\operatorname{Fin}(m)$, $t\in TT$, and $\rho:E0\times H$, if $InPhi(\rho)$, then
-
-$$
-\frac{a(t)}{w(u_0,j,\rho)}\le N
-$$
-
-with $N$ regarded as a real number;
-12. $topExcess(D,N,\ell,TT,a,w)\le Err$;
-13. $ThinScales(D,\ell,X',\theta)$;
-14. $LipW(D,\ell)$;
-15. $DerivInt(D,\ell,Cd)$;
-16. $ValuesAtX(D,\ell,x,\varepsilon,CL)$.
-
-## D16. `Formalism.LFunctionChainParameters.ThickSetMeanBounds.GrowthInequalityExplicit`
-
-For implicit $H$, this is the proposition: if `AskMainBalance` holds for $H$, then for every arithmetic-data object $D$ over $H$ satisfying $HostFacts(D)$, and for every $\ell$, $N:\mathbb N$, $m:\mathbb N$, finite sets $TT,T_2\subseteq H$, functions $a:H\to\mathbb R$, $w:H\to\operatorname{Fin}(m)\to E0\times H\to\mathbb R$, and real numbers
-
-$$
-x,\varepsilon,b,b',\eta,X',\theta,Cd,CL,Err,
-$$
-
-if
-
-$$
-GrowthInequalityHypotheses(D,\ell,N,TT,T_2,a,w,x,\varepsilon,b,b',\eta,X',\theta,Cd,CL,Err)
-$$
-
-holds, then
-
-$$
+<!-- lean: Formalism.LFunctionChainParameters.ThickSetMeanBounds.GrowthInequalityHypotheses -->
+**Proposition 15 (Growth-inequality hypotheses).** For fixed \(H\), arithmetic data \(D\), a complex-valued function \(\ell\), \(N\in\mathbb N\), finite sets \(T,T_2\subseteq H\), functions \(a:H\to\mathbb R\) and \(w:H\to\mathrm{Fin}\,m\to E_0\times H\to\mathbb R\), and real parameters \(x,\varepsilon,b,b',\eta,X',\theta,C_d,C_L,E_{\mathrm{err}}\), the proposition \(\operatorname{GrowthInequalityHypotheses}_D(\ell,N,T,T_2,a,w,x,\varepsilon,b,b',\eta,X',\theta,C_d,C_L,E_{\mathrm{err}})\) asserts all of:
+\[
 \begin{aligned}
-&|TT|\,m\,b\,\frac{\delta_2(T_2)}2
-\left(Gz(x)-3x^{1/2+\varepsilon}-moveCost(x,Cd,CL)\right)\\
-&\qquad\le Err
-+|TT|\,m\left(2\,fPl(H)(x+1)b\theta\right)
-+|TT|\,m\left(6\,fPl(H)(x+1)(\eta+1)\right),
+&3\le x,\quad 0<b,\quad 0\le\eta,\quad 0<X',\quad 0<b',\\
+&b'X'\le xb,\quad 0\le\theta,\quad 0\le C_d,\\
+&\left|\frac{a(t)}{b}-x\right|\le1
+\quad(t\in T),\\
+&\operatorname{NodeSizes}(T_2,b,b',\eta,w),\\
+&\frac{a(t)}{w(u_0,j,\rho)}\le N
+\quad(t\in T,\ \rho\in\Phi),\\
+&\operatorname{topExcess}_D(N,\ell,T,a,w)\le E_{\mathrm{err}},\\
+&\operatorname{ThinScales}_D(\ell,X',\theta),\quad
+\operatorname{LipW}_D(\ell),\quad
+\operatorname{DerivInt}_D(\ell,C_d),\quad
+\operatorname{ValuesAtX}_D(\ell,x,\varepsilon,C_L).
 \end{aligned}
-$$
+\]
+The inequality involving \(a(t)/w(u_0,j,\rho)\) is required for all \(u_0\in H\), \(j\in\mathrm{Fin}\,m\), \(t\in T\), and \(\rho\in\Phi\).
 
-where $m$ and $|TT|$ are regarded as real numbers in the products.
+<!-- lean: Formalism.LFunctionChainParameters.ThickSetMeanBounds.GrowthInequalityExplicit -->
+**Proposition 16 (Explicit growth inequality).** For fixed \(H\), assume the main balance condition \(\operatorname{MB}(H)\). Then for every arithmetic datum \(D\) satisfying \(\operatorname{Host}(D)\), every complex-valued function \(\ell\), every \(N,m\), finite sets \(T,T_2\subseteq H\), functions \(a:H\to\mathbb R\) and \(w:H\to\mathrm{Fin}\,m\to E_0\times H\to\mathbb R\), and real parameters \(x,\varepsilon,b,b',\eta,X',\theta,C_d,C_L,E_{\mathrm{err}}\), if the growth hypotheses of Proposition 15 hold, then
+\[
+\begin{aligned}
+&|T|\,m\,b\,\frac{\delta_2(T_2)}{2}
+\left(Z(x)-3x^{1/2+\varepsilon}
+-\operatorname{moveCost}(x,C_d,C_L)\right)\\
+&\qquad\le
+E_{\mathrm{err}}
++|T|\,m\,2f_{\mathrm{Pl}}(H)(x+1)b\theta
++|T|\,m\,6f_{\mathrm{Pl}}(H)(x+1)(\eta+1).
+\end{aligned}
+\]
 
-## D17. `Formalism.LFunctionChainParameters.ThickSetMeanBounds.SmallCosts`
-
-The explicit parameters are real numbers $x,\varepsilon,f,b,\eta,\theta,Cd,CL$. It is the conjunction
-
-$$
-moveCost(x,Cd,CL)\le x^{1/2+\varepsilon},
-$$
-
-$$
+<!-- lean: Formalism.LFunctionChainParameters.ThickSetMeanBounds.SmallCosts -->
+**Proposition 17 (Small-cost conditions).** For real \(x,\varepsilon,f,b,\eta,\theta,C_d,C_L\), the proposition SmallCosts\((x,\varepsilon,f,b,\eta,\theta,C_d,C_L)\) asserts
+\[
+\operatorname{moveCost}(x,C_d,C_L)\le x^{1/2+\varepsilon},
+\]
+\[
 2f(x+1)\theta\le \frac1x,
-$$
+\]
+\[
+6f(x+1)(\eta+1)\le \frac{b}{x}.
+\]
 
-and
+<!-- lean: Formalism.LFunctionChainParameters.ThickSetMeanBounds.GrowthInequalityForm -->
+**Proposition 18 (Growth inequality in normalized form).** For fixed \(H\), assume \(\operatorname{MB}(H)\). For every arithmetic datum \(D\) satisfying \(\operatorname{Host}(D)\), every complex-valued function \(\ell\), every \(N,m\), finite sets \(T,T_2\subseteq H\), functions \(a:H\to\mathbb R\) and \(w:H\to\mathrm{Fin}\,m\to E_0\times H\to\mathbb R\), and real parameters \(x,\varepsilon,b,b',\eta,X',\theta,C_d,C_L,E_{\mathrm{err}}\), if the growth hypotheses of Proposition 15 and the small-cost conditions of Proposition 17 with \(f=f_{\mathrm{Pl}}(H)\) hold, then
+\[
+|T|\,m\,b\,\frac{\delta_2(T_2)}{2}
+\left(Z(x)-4x^{1/2+\varepsilon}\right)
+\le
+E_{\mathrm{err}}+\frac{2|T|\,m\,b}{x}.
+\]
 
-$$
-6f(x+1)(\eta+1)\le \frac bx.
-$$
+<!-- lean: Formalism.LFunctionChainParameters.ThickSetMeanBounds.SizeWindows -->
+**Proposition 19 (Size windows).** For real \(C,\varepsilon,x,b,k,a_E,E_{\mathrm{err}}\) and natural numbers \(n,n_T,n_{T_2},m\), the proposition SizeWindows\((C,\varepsilon,x,n,n_T,n_{T_2},m,b,k,a_E,E_{\mathrm{err}})\) asserts all of:
+\[
+\begin{aligned}
+&3\le x,\quad 0<\varepsilon,\quad 0\le C,\quad 0<n,\quad 0<b,\quad 0\le a_E,\quad a_E\le2xb,\\
+&x^{-\varepsilon/8}\frac n2\le n_T,\quad
+x^{-\varepsilon}\le\frac{n_{T_2}}n,\quad
+n_{T_2}\le n,\\
+&x^{1/2-\varepsilon}\le m,\quad
+m\le x^{1/2+\varepsilon/2},\quad
+xm\le k,\quad
+k\le n^2x^{1/2-\varepsilon},\\
+&E_{\mathrm{err}}\le
+x^{C\varepsilon}\left(
+n_T a_E\left(1+\frac{m^2}{k}\right)
++m\left(
+2n\,m\,b\,x^\varepsilon
++\frac{n_{T_2}k b x^\varepsilon}{n(n x^{-\varepsilon})}
+\right)
+\right),\\
+&26\le x^{3\varepsilon/8}.
+\end{aligned}
+\]
+Here the natural numbers are regarded as real numbers in the inequalities in which they occur.
 
-## D18. `Formalism.LFunctionChainParameters.ThickSetMeanBounds.GrowthInequalityForm`
-
-For implicit $H$, this is the proposition: if `AskMainBalance` holds for $H$, then for every $D$ satisfying $HostFacts(D)$, and for every $\ell$, $N:\mathbb N$, $m:\mathbb N$, $TT,T_2\subseteq H$, functions $a,w$, and real numbers
-
-$$
-x,\varepsilon,b,b',\eta,X',\theta,Cd,CL,Err,
-$$
-
-if $GrowthInequalityHypotheses(D,\ell,N,TT,T_2,a,w,x,\varepsilon,b,b',\eta,X',\theta,Cd,CL,Err)$ holds and also
-
-$$
-SmallCosts(x,\varepsilon,fPl(H),b,\eta,\theta,Cd,CL)
-$$
-
-holds, then
-
-$$
-|TT|\,m\,b\,\frac{\delta_2(T_2)}2\left(Gz(x)-4x^{1/2+\varepsilon}\right)
-\le Err+2|TT|\,m\,b/x,
-$$
-
-with $m$ and $|TT|$ regarded as real numbers.
-
-## D19. `Formalism.LFunctionChainParameters.ThickSetMeanBounds.SizeWindows`
-
-The explicit parameters are real numbers $C,\varepsilon,x$, natural numbers $n,nT,nT2,m$, and real numbers $b,k,aE,Err$. It is the conjunction of:
-
-1. $3\le x$;
-2. $0<\varepsilon$;
-3. $0\le C$;
-4. $0<n$;
-5. $0<b$;
-6. $0\le aE$;
-7. $aE\le 2xb$;
-8. $x^{-\varepsilon/8}\,n/2\le nT$, with $n,nT$ regarded as real numbers;
-9. $x^{-\varepsilon}\le nT2/n$, with $nT2,n$ regarded as real numbers;
-10. $nT2\le n$ as natural numbers;
-11. $x^{1/2-\varepsilon}\le m$, with $m$ regarded as a real number;
-12. $m\le x^{1/2+\varepsilon/2}$, with $m$ regarded as a real number;
-13. $xm\le k$, with $m$ regarded as a real number;
-14. $k\le n^2x^{1/2-\varepsilon}$, with $n$ regarded as a real number;
-15. 
-
-$$
-Err\le x^{C\varepsilon}\left(
-nT\,aE\left(1+\frac{m^2}{k}\right)
-+m\left((2n)mb\,x^\varepsilon+
-\frac{nT2\,k\,b\,x^\varepsilon}{n(n x^{-\varepsilon})}\right)
-\right),
-$$
-
-where all natural parameters inside the real expression are coerced to $\mathbb R$;
-16. $26\le x^{3\varepsilon/8}$.
-
-## D20. `Formalism.LFunctionChainParameters.ThickSetMeanBounds.GrowthSizeBound`
-
-It is the proposition: for all real $C,\varepsilon,x$, all natural numbers $n,nT,nT2,m$, and all real $b,k,aE,Err,Gx$, if
-
-$$
-SizeWindows(C,\varepsilon,x,n,nT,nT2,m,b,k,aE,Err)
-$$
-
-holds and
-
-$$
-nT\,m\,b\left(\frac{nT2/n}{2}\right)
-\left(Gx-4x^{1/2+\varepsilon}\right)
-\le Err+\frac{2\,nT\,m\,b}{x},
-$$
-
-where $n,nT,nT2,m$ are regarded as real numbers in this inequality, then
-
-$$
-Gx\le x^{1/2+(C+3)\varepsilon}.
-$$
-
-## D21. `Formalism.LFunctionChainParameters.ThickSetMeanBounds.GrowthInequalityDataExists`
-
-The explicit parameters are real numbers $C,\varepsilon,x$. It is the proposition that there exist a type $H$ in `Type`, additive commutative group, finite, and decidable-equality structures on $H$, arithmetic data $D$ over $H$, a function $\ell$, natural numbers $N,m$, finite sets $TT,T_2\subseteq H$, functions $a:H\to\mathbb R$ and $w:H\to\operatorname{Fin}(m)\to E0\times H\to\mathbb R$, and real numbers
-
-$$
-b,b',\eta,X',\theta,Cd,CL,Err,k,aE
-$$
-
-such that all of the following hold:
-
-$$
-HostFacts(D),
-$$
-
-$$
-GrowthInequalityHypotheses(D,\ell,N,TT,T_2,a,w,x,\varepsilon,b,b',\eta,X',\theta,Cd,CL,Err),
-$$
-
-$$
-SmallCosts(x,\varepsilon,fPl(H),b,\eta,\theta,Cd,CL),
-$$
-
-and
-
-$$
-SizeWindows(C,\varepsilon,x,|H|,|TT|,|T_2|,m,b,k,aE,Err),
-$$
-
-where $|H|,|TT|,|T_2|$ are the finite cardinalities as natural numbers.
-
-## D22. `Formalism.LFunctionChainParameters.ThickSetMeanBounds.RiemannHypothesisOfBalanceAndGrowthData`
-
-It is the proposition: if for every type $H$ in `Type` with additive commutative group, finite, and decidable-equality structures the proposition `AskMainBalance` holds for $H$, then for every real $C$ and every real $\varepsilon_1>0$, if for every real $\varepsilon$ with $0<\varepsilon<\varepsilon_1$ there exists $x_0\in\mathbb R$ such that for all real $x\ge x_0$,
-
-$$
-GrowthInequalityDataExists(C,\varepsilon,x)
-$$
-
-holds, then `RiemannHypothesis` holds.
-
-## D23. `Formalism.LFunctionChainParameters.ThickSetMeanBounds.GrowthBoundAtPoint`
-
-It is the proposition: for all real $C,\varepsilon,x$, if
-
-$$
-GrowthInequalityDataExists(C,\varepsilon,x),
-$$
-
+<!-- lean: Formalism.LFunctionChainParameters.ThickSetMeanBounds.GrowthSizeBound -->
+**Proposition 20 (Growth-size bound).** The proposition GrowthSizeBound asserts that for all real \(C,\varepsilon,x,b,k,a_E,E_{\mathrm{err}},G_x\) and all natural numbers \(n,n_T,n_{T_2},m\), if the size-window condition of Proposition 19 holds and
+\[
+n_T\,m\,b\,\frac{n_{T_2}/n}{2}
+\left(G_x-4x^{1/2+\varepsilon}\right)
+\le
+E_{\mathrm{err}}+\frac{2n_T\,m\,b}{x},
+\]
 then
+\[
+G_x\le x^{1/2+(C+3)\varepsilon}.
+\]
 
-$$
-Gz(x)\le x^{1/2+(C+3)\varepsilon}.
-$$
+<!-- lean: Formalism.LFunctionChainParameters.ThickSetMeanBounds.GrowthInequalityDataExists -->
+**Proposition 21 (Existence of growth-inequality data).** For real \(C,\varepsilon,x\), the proposition GrowthInequalityDataExists\((C,\varepsilon,x)\) asserts that there exist a finite abelian group \(H\), an arithmetic datum \(D\) on \(H\) satisfying \(\operatorname{Host}(D)\), a complex-valued function \(\ell\), natural numbers \(N,m\), finite sets \(T,T_2\subseteq H\), functions \(a:H\to\mathbb R\) and \(w:H\to\mathrm{Fin}\,m\to E_0\times H\to\mathbb R\), and real parameters \(b,b',\eta,X',\theta,C_d,C_L,E_{\mathrm{err}},k,a_E\) such that:
+\[
+\operatorname{GrowthInequalityHypotheses}_D(\ell,N,T,T_2,a,w,x,\varepsilon,b,b',\eta,X',\theta,C_d,C_L,E_{\mathrm{err}}),
+\]
+\[
+\operatorname{SmallCosts}(x,\varepsilon,f_{\mathrm{Pl}}(H),b,\eta,\theta,C_d,C_L),
+\]
+and
+\[
+\operatorname{SizeWindows}\bigl(C,\varepsilon,x,|H|,|T|,|T_2|,m,b,k,a_E,E_{\mathrm{err}}\bigr).
+\]
 
-## D24. `Formalism.LFunctionChainParameters.ThickSetMeanBounds.GrowthBoundGivesRiemannHypothesis`
+<!-- lean: Formalism.LFunctionChainParameters.ThickSetMeanBounds.RiemannHypothesisOfBalanceAndGrowthData -->
+**Proposition 22 (Balance and growth data imply the Riemann hypothesis).** The proposition RiemannHypothesisOfBalanceAndGrowthData asserts that if the main balance condition \(\operatorname{MB}(H)\) holds for every finite abelian group \(H\), then for every real \(C\) and every \(\varepsilon_1>0\), if for every real \(\varepsilon\) with \(0<\varepsilon<\varepsilon_1\) there exists \(x_0\in\mathbb R\) such that
+\[
+\operatorname{GrowthInequalityDataExists}(C,\varepsilon,x)
+\]
+for every \(x\ge x_0\), then the Riemann hypothesis holds.
 
-It is the proposition: for every real $C$ and every real $\varepsilon_1>0$, if for every real $\varepsilon$ with $0<\varepsilon<\varepsilon_1$ there exists $x_0\in\mathbb R$ such that for all real $x\ge x_0$,
+<!-- lean: Formalism.LFunctionChainParameters.ThickSetMeanBounds.GrowthBoundAtPoint -->
+**Proposition 23 (Pointwise growth bound).** The proposition GrowthBoundAtPoint asserts that for all real \(C,\varepsilon,x\), if \(\operatorname{GrowthInequalityDataExists}(C,\varepsilon,x)\), then
+\[
+Z(x)\le x^{1/2+(C+3)\varepsilon}.
+\]
 
-$$
-GrowthInequalityDataExists(C,\varepsilon,x)
-$$
+<!-- lean: Formalism.LFunctionChainParameters.ThickSetMeanBounds.GrowthBoundGivesRiemannHypothesis -->
+**Proposition 24 (Pointwise growth bounds imply the Riemann hypothesis).** The proposition GrowthBoundGivesRiemannHypothesis asserts that for every real \(C\) and every \(\varepsilon_1>0\), if for every real \(\varepsilon\) with \(0<\varepsilon<\varepsilon_1\) there exists \(x_0\in\mathbb R\) such that
+\[
+\operatorname{GrowthInequalityDataExists}(C,\varepsilon,x)
+\]
+for every \(x\ge x_0\), then the Riemann hypothesis holds.
 
-holds, then `RiemannHypothesis` holds.
-
-## D25. `Formalism.LFunctionChainParameters.ThickSetMeanBounds.LeadingTermTranslateMean`
-
-For implicit $H$, this is the proposition with implicit parameters a family $W:H\to\mathrm{Type}$ together with, for each $u_0\in H$, a finite type and nonempty-type structure on $W(u_0)$, an implicit finite type `Top`, and implicit natural numbers $m,f$. The explicit parameters are:
-
-- $Dd$, a weighted-mean data object of type `Formalism.RankGapBounds.WeightedMeanData.Data H W Top m f`;
-- $D$, arithmetic data over $H$;
-- $N:\mathbb N$;
-- $\ell$;
-- a finite set $TT\subseteq H$;
-- $a:H\to\mathbb R$;
-- $w:H\to\operatorname{Fin}(m)\to E0\times H\to\mathbb R$;
-- an equivalence $eT:Top\simeq TT$, where $TT$ is viewed as the type of its elements;
-- an equivalence $eP:\operatorname{Fin}(f)\simeq \texttt{PhiSet}(H)$;
-- a real number $E$.
-
-The proposition says: if the following five conditions hold,
-
-1. for every $\tau:Top$,
-
-$$
-Dd.aT(\tau)=a(eT(\tau)),
-$$
-
-2. for every $u_0\in H$, $j\in\operatorname{Fin}(m)$, and $\rho\in\operatorname{Fin}(f)$,
-
-$$
-Dd.w(u_0,j,\rho)=w(u_0,j,eP(\rho)),
-$$
-
-3. $Dd.gam=\gamma$, the Euler–Mascheroni constant,
-4. $Dd.LpL=\operatorname{Re}(\ell(chC))$,
-5. for every $u_0\in H$,
-
-$$
-Dd.ASK(u_0)=\sum_{t\in TT}\sum_{j\in\operatorname{Fin}(m)}
-ASK(D,N,a(t),t,w(u_0,j)),
-$$
-
-and if
-
-$$
-umean(Dd.ASK)\le umean(Dd.Main)+E,
-$$
-
+<!-- lean: Formalism.LFunctionChainParameters.ThickSetMeanBounds.LeadingTermTranslateMean -->
+**Proposition 25 (Leading-term translation to top excess).** Given a family \(W\) of finite nonempty sets indexed by \(H\), a finite index set \(\mathrm{Top}\), natural numbers \(m,f\), and a weighted-mean datum \(\mathcal D\) on \((H,W,\mathrm{Top},m,f)\) with components
+\[
+a_T:\mathrm{Top}\to\mathbb R,\qquad
+w_{\mathcal D}:H\to\mathrm{Fin}\,m\to\mathrm{Fin}\,f\to\mathbb R,
+\]
+real numbers \(\gamma_{\mathcal D},L_{\mathcal D}\), and a function \(\operatorname{ASK}_{\mathcal D}:H\to\mathbb R\), its mean function is
+\[
+\operatorname{Main}_{\mathcal D}(u_0)
+=
+\sum_{j\in\mathrm{Fin}\,m}\sum_{\tau\in\mathrm{Top}}
+a_T(\tau)\left(
+\log a_T(\tau)-1-\gamma_{\mathcal D}+L_{\mathcal D}
+-\frac1f\sum_{\rho\in\mathrm{Fin}\,f}\log w_{\mathcal D}(u_0,j,\rho)
+\right).
+\]
+For a finite index set \(\iota\), write
+\[
+\operatorname{umean}(X)=\frac1{|\iota|}\sum_{i\in\iota}X(i).
+\]
+For fixed \(H\), the proposition LeadingTermTranslateMean asserts that for every family \(W\) of finite nonempty sets indexed by \(H\), every finite index set \(\mathrm{Top}\), all natural numbers \(m,f\), every weighted-mean datum \(\mathcal D\) on \((H,W,\mathrm{Top},m,f)\), every arithmetic datum \(D\), every \(N\in\mathbb N\), every complex-valued function \(\ell\), every finite set \(T\subseteq H\), all functions \(a:H\to\mathbb R\) and \(w:H\to\mathrm{Fin}\,m\to E_0\times H\to\mathbb R\), all bijections \(e_T:\mathrm{Top}\simeq T\) and \(e_P:\mathrm{Fin}\,f\simeq\Phi\), and every real \(E\), if
+\[
+a_T(\tau)=a(e_T(\tau))\quad(\tau\in\mathrm{Top}),
+\]
+\[
+w_{\mathcal D}(u_0,j,\rho)=w(u_0,j,e_P(\rho))
+\quad(u_0\in H,\ j\in\mathrm{Fin}\,m,\ \rho\in\mathrm{Fin}\,f),
+\]
+\[
+\gamma_{\mathcal D}=\gamma,\qquad
+L_{\mathcal D}=\operatorname{Re}\ell(\alpha),
+\]
+\[
+\operatorname{ASK}_{\mathcal D}(u_0)
+=
+\sum_{t\in T}\sum_{j\in\mathrm{Fin}\,m}
+\operatorname{ASK}_D(N,a(t),t,w(u_0,j))
+\quad(u_0\in H),
+\]
+and
+\[
+\operatorname{umean}(\operatorname{ASK}_{\mathcal D})
+\le
+\operatorname{umean}(\operatorname{Main}_{\mathcal D})+E,
+\]
 then
+\[
+\operatorname{topExcess}_D(N,\ell,T,a,w)\le E.
+\]
 
-$$
-topExcess(D,N,\ell,TT,a,w)\le E.
-$$
+<!-- lean: Formalism.LFunctionChainParameters.ThickSetMeanBounds.LipWAll -->
+**Proposition 26 (Uniform weighted Lipschitz condition).** The proposition LipWAll asserts that for every finite abelian group \(H\), every arithmetic datum \(D\) on \(H\), and every complex-valued function \(\ell\) on characters, the weighted Lipschitz condition \(\operatorname{LipW}_D(\ell)\) of Proposition 10 holds.
 
-Here $umean$ and the fields $Dd.aT,Dd.w,Dd.gam,Dd.LpL,Dd.ASK,Dd.Main$ are the reference notions.
+<!-- lean: Formalism.LFunctionChainParameters.ThickSetMeanBounds.DerivIntAll -->
+**Proposition 27 (Uniform derivative-integral constants).** The proposition DerivIntAll asserts that there exists a real number \(C_d\ge0\) such that for every finite abelian group \(H\), every arithmetic datum \(D\) on \(H\), and every complex-valued function \(\ell\) on characters, the derivative-integral condition \(\operatorname{DerivInt}_D(\ell,C_d)\) of Proposition 11 holds.
 
-## D26. `Formalism.LFunctionChainParameters.ThickSetMeanBounds.LipWAll`
+<!-- lean: Formalism.LFunctionChainParameters.ThickSetMeanBounds.ReducedGrowthInequalityDataExists -->
+**Proposition 28 (Existence of reduced growth-inequality data).** For real \(C_d,C,\varepsilon,x\), the proposition ReducedGrowthInequalityDataExists\((C_d,C,\varepsilon,x)\) asserts that there exist a finite abelian group \(H\), an arithmetic datum \(D\) on \(H\) satisfying \(\operatorname{Host}(D)\), a complex-valued function \(\ell\), natural numbers \(N,m\), finite sets \(T,T_2\subseteq H\), functions \(a:H\to\mathbb R\) and \(w:H\to\mathrm{Fin}\,m\to E_0\times H\to\mathbb R\), and real parameters \(b,b',\eta,X',\theta,C_L,E_{\mathrm{err}},k,a_E\) such that:
+\[
+\begin{aligned}
+&3\le x,\quad 0<b,\quad 0\le\eta,\quad 0<X',\quad 0<b',\\
+&b'X'\le xb,\quad 0\le\theta,\\
+&\left|\frac{a(t)}{b}-x\right|\le1\quad(t\in T),\\
+&\operatorname{NodeSizes}(T_2,b,b',\eta,w),\\
+&\frac{a(t)}{w(u_0,j,\rho)}\le N
+\quad(t\in T,\ \rho\in\Phi),\\
+&\operatorname{topExcess}_D(N,\ell,T,a,w)\le E_{\mathrm{err}},\\
+&\operatorname{ThinScales}_D(\ell,X',\theta),\qquad
+\operatorname{ValuesAtX}_D(\ell,x,\varepsilon,C_L),
+\end{aligned}
+\]
+and also
+\[
+\operatorname{SmallCosts}(x,\varepsilon,f_{\mathrm{Pl}}(H),b,\eta,\theta,C_d,C_L),
+\]
+\[
+\operatorname{SizeWindows}\bigl(C,\varepsilon,x,|H|,|T|,|T_2|,m,b,k,a_E,E_{\mathrm{err}}\bigr).
+\]
 
-It is the proposition: for every type $H$ in `Type` with additive commutative group, finite, and decidable-equality structures, for every arithmetic data $D$ over $H$, and for every $\ell$, the proposition
-
-$$
-LipW(D,\ell)
-$$
-
-holds.
-
-## D27. `Formalism.LFunctionChainParameters.ThickSetMeanBounds.DerivIntAll`
-
-It is the proposition that there exists a real number $Cd$ with $0\le Cd$ such that for every type $H$ in `Type` with additive commutative group, finite, and decidable-equality structures, for every arithmetic data $D$ over $H$, and for every $\ell$, the proposition
-
-$$
-DerivInt(D,\ell,Cd)
-$$
-
-holds.
-
-## D28. `Formalism.LFunctionChainParameters.ThickSetMeanBounds.ReducedGrowthInequalityDataExists`
-
-The explicit parameters are real numbers $Cd,C,\varepsilon,x$. It is the proposition that there exist a type $H$ in `Type`, additive commutative group, finite, and decidable-equality structures on $H$, arithmetic data $D$ over $H$, a function $\ell$, natural numbers $N,m$, finite sets $TT,T_2\subseteq H$, functions $a:H\to\mathbb R$ and $w:H\to\operatorname{Fin}(m)\to E0\times H\to\mathbb R$, and real numbers
-
-$$
-b,b',\eta,X',\theta,CL,Err,k,aE
-$$
-
-such that all of the following hold.
-
-First, $HostFacts(D)$.
-
-Second, the conjunction of:
-- $3\le x$;
-- $0<b$;
-- $0\le\eta$;
-- $0<X'$;
-- $0<b'$;
-- $b'X'\le xb$;
-- $0\le\theta$;
-- for every $t\in TT$,
-
-$$
-\left|\frac{a(t)}b-x\right|\le 1;
-$$
-
-- $NodeSizes(T_2,b,b',\eta,w)$;
-- for all $u_0$, $j\in\operatorname{Fin}(m)$, $t\in TT$, and $\rho:E0\times H$, if $InPhi(\rho)$, then
-
-$$
-\frac{a(t)}{w(u_0,j,\rho)}\le N
-$$
-
-with $N$ regarded as real;
-- $topExcess(D,N,\ell,TT,a,w)\le Err$;
-- $ThinScales(D,\ell,X',\theta)$;
-- $ValuesAtX(D,\ell,x,\varepsilon,CL)$.
-
-Third,
-
-$$
-SmallCosts(x,\varepsilon,fPl(H),b,\eta,\theta,Cd,CL).
-$$
-
-Fourth,
-
-$$
-SizeWindows(C,\varepsilon,x,|H|,|TT|,|T_2|,m,b,k,aE,Err).
-$$
-
-Unlike `GrowthInequalityHypotheses`, this reduced data does not include `LipW`, `DerivInt`, or a separate condition $0\le Cd$.
-
-## D29. `Formalism.LFunctionChainParameters.ThickSetMeanBounds.RiemannHypothesisOfReducedGrowthData`
-
-It is the proposition that there exists a real number $Cd$ with $0\le Cd$ such that for every real $C$ and every real $\varepsilon_1>0$, if for every real $\varepsilon$ with $0<\varepsilon<\varepsilon_1$ there exists $x_0\in\mathbb R$ such that for all real $x\ge x_0$,
-
-$$
-ReducedGrowthInequalityDataExists(Cd,C,\varepsilon,x)
-$$
-
-holds, then `RiemannHypothesis` holds.
+<!-- lean: Formalism.LFunctionChainParameters.ThickSetMeanBounds.RiemannHypothesisOfReducedGrowthData -->
+**Proposition 29 (Reduced growth data imply the Riemann hypothesis).** The proposition RiemannHypothesisOfReducedGrowthData asserts that there exists a real number \(C_d\ge0\) such that for every real \(C\) and every \(\varepsilon_1>0\), if for every real \(\varepsilon\) with \(0<\varepsilon<\varepsilon_1\) there exists \(x_0\in\mathbb R\) such that
+\[
+\operatorname{ReducedGrowthInequalityDataExists}(C_d,C,\varepsilon,x)
+\]
+for every \(x\ge x_0\), then the Riemann hypothesis holds.

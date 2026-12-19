@@ -1,152 +1,130 @@
 ---
 module: "src/ReciprocityTheory/BasicDefinitions/ExistsUnique.lean"
-declarations: ["ReciprocityTheory.Def.PS", "ReciprocityTheory.Def.Pattern", "ReciprocityTheory.Def.Pattern.full", "ReciprocityTheory.Def.Pattern.upper", "ReciprocityTheory.Def.Pattern.diag", "ReciprocityTheory.Def.Pattern.Mem", "ReciprocityTheory.Def.IsResidual", "ReciprocityTheory.Def.MazurFin"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "5ada692d0ec19bc0b2c10eff8f27b79a35c1708dee946e226aced8c90afee6a0", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 13, "undecided": 2, "verified": 8, "wrong": 3}
 ---
 
-# Setting
+# Mathematical Exposition
 
-All declarations are in the namespace `ReciprocityTheory.Def`. The module uses universe variables `u`, `v`, `w`, and `w'`, and opens the `IsLocalRing` and `Matrix` namespaces. No declaration is marked noncomputable.
+This module is purely definitional: it introduces the vocabulary of complete Noetherian local algebras with residue-field surjectivity, finite patterns controlling matrix support, residual and lifted representations, a pushforward operation on representations, a universal lifting property, and a finiteness condition for continuous homomorphisms from open subgroups. No theorems are proved.
 
-The class `IsCNL` has fields `noeth`, `complete`, and `localHom` registered as typeclass instances; its field `resSurj` is not registered as an instance.
+For a natural number \(m\), write \(I_m=\{1,\dots,m\}\). For a commutative ring \(K\), write \(\mathrm{Mat}_m(K)\) for the ring of \(m\times m\) matrices over \(K\), and write \(\mathrm{GL}_m(K)\) for the group of invertible \(m\times m\) matrices over \(K\). For a local ring \(R\), write \(\mathfrak m_R\) for its maximal ideal and \(k_R=R/\mathfrak m_R\) for its residue field.
 
-In the `Pattern` namespace, `n` is an implicit natural-number variable for `Mem` and `mat`; `full`, `upper`, and `diag` take `n` explicitly. The structure `Pattern n` itself lies in `Type`, not in an arbitrary universe. The abbreviation `PS` returns a type in `Type u`.
+<!-- lean: ReciprocityTheory.Def.IsCNL -->
+**Definition 1 (Complete Noetherian local algebras with residue-field surjectivity).** Let \(O\) be a commutative local ring and let \(C\) be a commutative local \(O\)-algebra. We say that \(C\) is a complete Noetherian local \(O\)-algebra with residue-field surjectivity if:
 
-In the `Lift` section, `O` is an explicit commutative local ring, `G` is an implicit group with a topology, and `n` is an implicit natural number. Individual declarations below state only the assumptions that actually occur in their types.
+1. \(C\) is Noetherian;
+2. \(C\) is complete with respect to the \(\mathfrak m_C\)-adic topology;
+3. the structure homomorphism \(O\to C\) is local, so it sends \(\mathfrak m_O\) into \(\mathfrak m_C\);
+4. the composite map
+   \[
+   O \longrightarrow C \longrightarrow k_C
+   \]
+   is surjective. Equivalently, under the local-homomorphism condition, the induced map on residue fields \(k_O\to k_C\) is an isomorphism.
 
-## D1. `ReciprocityTheory.Def.IsCNL`
+<!-- lean: ReciprocityTheory.Def.PS -->
+**Definition 2 (Multivariable power-series algebra).** For a commutative ring \(O\) and a natural number \(r\), let
+\[
+\mathrm{PS}(O,r)=O[[X_1,\dots,X_r]]
+\]
+be the ring of formal power series over \(O\) in \(r\) indeterminates.
 
-This is a Prop-valued class. Its explicit parameters are a type `O` in universe `u` and a type `A` in universe `w`. Its implicit assumptions are that `O` is a commutative ring, that `O` is a local ring, that `A` is a commutative ring, that `A` is a local ring, and that `A` is an `O`-algebra.
+<!-- lean: ReciprocityTheory.Def.Pattern -->
+**Definition 3 (Pattern).** Let \(n\) be a natural number. A pattern \(S\) of size \(n\) consists of a reflexive and transitive binary relation \(\preceq_S\) on \(I_n\). Thus a pattern is a preorder on the index set; it is not required to be antisymmetric.
 
-Its fields, in order, are:
+<!-- lean: ReciprocityTheory.Def.Pattern.full -->
+**Definition 4 (Full pattern).** For each natural number \(n\), the full pattern \(P_{\mathrm{full},n}\) is the pattern on \(I_n\) whose relation holds for every pair of indices.
 
-1. `noeth`: `A` is a Noetherian ring.
-2. `complete`: `A` is complete for the adic topology defined by its maximal ideal.
-3. `localHom`: the algebra map from `O` to `A` is a local ring homomorphism.
-4. `resSurj`: the map from `O` to the residue field of `A`, sending `x` to the residue of the image of `x` under the algebra map, is surjective.
+<!-- lean: ReciprocityTheory.Def.Pattern.upper -->
+**Definition 5 (Upper pattern).** For each natural number \(n\), the upper pattern \(P_{\mathrm{upper},n}\) is the pattern on \(I_n\) whose relation is the usual order \(i\le j\) on \(\{1,\dots,n\}\).
 
-The first three fields are registered as instances; the fourth is not.
+<!-- lean: ReciprocityTheory.Def.Pattern.diag -->
+**Definition 6 (Diagonal pattern).** For each natural number \(n\), the diagonal pattern \(P_{\mathrm{diag},n}\) is the pattern on \(I_n\) whose relation is equality \(i=j\).
 
-## D2. `ReciprocityTheory.Def.PS`
+<!-- lean: ReciprocityTheory.Def.Pattern.Mem -->
+**Definition 7 (Matrix support condition for a pattern).** Let \(S\) be a pattern on \(I_n\), let \(Z\) be a type equipped with a zero element, and let \(X=(X_{ij})\) be an \(n\times n\) matrix over \(Z\). We say that \(X\) satisfies the support condition for \(S\) if
+\[
+X_{ij}=0
+\]
+whenever \(i\not\preceq_S j\).
 
-This is an abbreviation. It takes an explicit type `O` in universe `u`, an implicit commutative ring structure on `O`, and an explicit natural number `a`. It is definitionally the type of multivariate formal power series in the `a` variables indexed by the finite set with `a` elements, with coefficients in `O`. Its result lies in `Type u`.
+<!-- lean: ReciprocityTheory.Def.Pattern.mat -->
+**Definition 8 (Submodule of matrices supported on a pattern).** Let \(S\) be a pattern on \(I_n\) and let \(A\) be a commutative ring. The matrices over \(A\) satisfying the support condition for \(S\) form an \(A\)-submodule
+\[
+M_S(A)\subseteq \mathrm{Mat}_n(A).
+\]
+It is closed under addition, contains the zero matrix, and is closed under scalar multiplication by \(A\). For the full pattern \(P_{\mathrm{full},n}\) one obtains all matrices, for the upper pattern \(P_{\mathrm{upper},n}\) one obtains the upper triangular matrices, and for the diagonal pattern \(P_{\mathrm{diag},n}\) one obtains the diagonal matrices.
 
-## D3. `ReciprocityTheory.Def.Pattern`
+<!-- lean: ReciprocityTheory.Def.IsResidual -->
+**Definition 9 (Residual representation).** Let \(O\) be a commutative local ring with residue field \(k_O=O/\mathfrak m_O\). Let \(G\) be a group equipped with a topology, let \(n\) be a natural number, let \(S\) be a pattern on \(I_n\), and let
+\[
+\bar r:G\to \mathrm{GL}_n(k_O)
+\]
+be a group homomorphism. We say that \(\bar r\) is a residual representation for \(S\) if:
 
-This is a structure with explicit parameter `n : ℕ`. It lies in `Type`. Its fields, in order, are:
+1. the set \(\{g\in G\mid \bar r(g)=1\}\) is open in \(G\);
+2. for every \(g\in G\), the matrix \(\bar r(g)\) satisfies the support condition for \(S\).
 
-1. `rel`: a binary relation on the finite index set with `n` elements.
-2. `refl`: a proof that `rel` is reflexive: for every index `i`, `rel i i` holds.
-3. `trans`: a proof that `rel` is transitive: for all indices `i`, `j`, `l`, if `rel i j` and `rel j l` hold, then `rel i l` holds.
+<!-- lean: ReciprocityTheory.Def.IsLift -->
+**Definition 10 (Lift of a residual representation).** Let \(O\) be a commutative local ring with residue field \(k_O=O/\mathfrak m_O\). Let \(G\) be a group equipped with a topology, let \(n\) be a natural number, let \(S\) be a pattern on \(I_n\), and let
+\[
+\bar r:G\to \mathrm{GL}_n(k_O)
+\]
+be a group homomorphism. Let \(L\) be a commutative local \(O\)-algebra whose structure map \(O\to L\) is local, with maximal ideal \(\mathfrak m_L\) and residue field \(k_L=L/\mathfrak m_L\). Let
+\[
+\rho:G\to \mathrm{GL}_n(L)
+\]
+be a group homomorphism. We say that \(\rho\) is a lift of \(\bar r\) relative to \(S\) if:
 
-Thus a pattern is a reflexive transitive relation on an `n`-element finite index set.
+1. for every natural number \(N\), the set of \(g\in G\) such that
+   \[
+   \rho(g)_{ij}-\delta_{ij}\in \mathfrak m_L^N
+   \]
+   for all \(i,j\in I_n\) is open in \(G\), where \(\delta_{ij}\) is the Kronecker delta;
+2. for every \(g\in G\), reducing the entries of \(\rho(g)\) modulo \(\mathfrak m_L\) gives the matrix over \(k_L\) obtained by applying the induced residue-field map \(k_O\to k_L\) to every entry of \(\bar r(g)\);
+3. for every \(g\in G\), the matrix \(\rho(g)\) satisfies the support condition for \(S\).
 
-## D4. `ReciprocityTheory.Def.Pattern.full`
+<!-- lean: ReciprocityTheory.Def.push -->
+**Definition 11 (Pushforward of a representation along an algebra homomorphism).** Let \(O\) be a commutative ring, let \(G\) be a group, let \(n\) be a natural number, let \(A\) and \(B\) be commutative \(O\)-algebras, let \(\varphi:A\to B\) be an \(O\)-algebra homomorphism, and let
+\[
+\sigma:G\to \mathrm{GL}_n(A)
+\]
+be a group homomorphism. The pushforward representation
+\[
+\varphi_*\sigma:G\to \mathrm{GL}_n(B)
+\]
+is defined by first applying \(\sigma\), then applying to each matrix entry the ring homomorphism underlying \(\varphi\). Thus
+\[
+(\varphi_*\sigma)(g)=\varphi(\sigma(g))
+\]
+entrywise.
 
-For explicit `n : ℕ`, `full n` is the pattern on the `n`-element index set whose relation is always true. Its reflexivity and transitivity proofs are trivial. This is the full or universal pattern.
+<!-- lean: ReciprocityTheory.Def.IsUniversal -->
+**Definition 12 (Universal lift).** Let \(O\) be a commutative local ring with residue field \(k_O=O/\mathfrak m_O\). Let \(G\) be a group equipped with a topology, let \(n\) be a natural number, let \(S\) be a pattern on \(I_n\), and let
+\[
+\bar r:G\to \mathrm{GL}_n(k_O)
+\]
+be a group homomorphism. Let \(R\) be a commutative local \(O\)-algebra satisfying the complete Noetherian local condition with residue-field surjectivity of Definition 1, and let
+\[
+\rho_u:G\to \mathrm{GL}_n(R)
+\]
+be a group homomorphism. We say that \(\rho_u\) is a universal lift of \(\bar r\) relative to \(S\) if:
 
-## D5. `ReciprocityTheory.Def.Pattern.upper`
+1. \(\rho_u\) is a lift of \(\bar r\) relative to \(S\) in the sense of Definition 10;
+2. for every commutative local \(O\)-algebra \(T\) satisfying the complete Noetherian local condition with residue-field surjectivity of Definition 1, and for every lift
+   \[
+   \rho_T:G\to \mathrm{GL}_n(T)
+   \]
+   of \(\bar r\) relative to \(S\), there exists a unique \(O\)-algebra homomorphism
+   \[
+   f:R\to T
+   \]
+   such that the pushforward of \(\rho_u\) along \(f\) equals \(\rho_T\). Explicitly, the homomorphism \(G\to \mathrm{GL}_n(T)\) obtained by first applying \(\rho_u\) and then applying \(f\) entrywise is exactly \(\rho_T\).
 
-For explicit `n : ℕ`, `upper n` is the pattern whose relation is the usual order `i ≤ j` on the `n`-element index set. Reflexivity is the reflexivity of `≤`, and transitivity is the transitivity of `≤`. This is the upper-triangular pattern.
-
-## D6. `ReciprocityTheory.Def.Pattern.diag`
-
-For explicit `n : ℕ`, `diag n` is the pattern whose relation is equality `i = j`. Reflexivity is equality reflexivity, and transitivity is transitivity of equality. This is the diagonal pattern.
-
-## D7. `ReciprocityTheory.Def.Pattern.Mem`
-
-Let `n` be implicit, let `S : Pattern n` be explicit, let `A` be an implicit type in an arbitrary universe with a zero element, and let `X` be an explicit `n × n` matrix over `A`. Then `S.Mem X` is the proposition:
-
-for all indices `i` and `j`, if the relation `S.rel i j` does not hold, then the entry `X i j` is zero.
-
-Thus `X` has zero entries outside the relation prescribed by `S`.
-
-## D8. `ReciprocityTheory.Def.Pattern.mat`
-
-Let `n` be implicit, let `S : Pattern n` be explicit, and let `A` be an explicit type in an arbitrary universe with an implicit commutative ring structure. Then `S.mat A` is the `A`-submodule of the module of `n × n` matrices over `A` whose carrier is the set of matrices satisfying `S.Mem`.
-
-The submodule conditions are proved entrywise:
-
-- If `X` and `Y` satisfy `S.Mem`, then at every pair of indices where `S.rel` fails, both corresponding entries of `X` and `Y` are zero, so the corresponding entry of `X + Y` is zero.
-- The zero matrix satisfies `S.Mem`.
-- If `X` satisfies `S.Mem` and `c` is an element of `A`, then at every pair of indices where `S.rel` fails, the corresponding entry of `X` is zero, so the corresponding entry of `c • X` is zero.
-
-## D9. `ReciprocityTheory.Def.IsResidual`
-
-This is a Prop-valued structure. Its parameters, in order, are:
-
-- `O`, explicit, a type in universe `u`, with implicit commutative ring and local ring structures.
-- `G`, implicit, a type in universe `v`, with implicit group and topological space structures.
-- `n`, implicit, a natural number.
-- `S : Pattern n`, explicit.
-- `rbar`, explicit, a monoid homomorphism from `G` to the general linear group of `n × n` matrices over the residue field of `O`.
-
-Its fields, in order, are:
-
-1. `cont`: the set of elements `g` of `G` such that `rbar g` is the identity is open in `G`.
-2. `mem`: for every `g` in `G`, the underlying matrix of `rbar g` satisfies `S.Mem`.
-
-## D10. `ReciprocityTheory.Def.IsLift`
-
-This is a Prop-valued structure. Its parameters, in order, are:
-
-- `O`, explicit, a type in universe `u`, with implicit commutative ring and local ring structures.
-- `G`, implicit, a type in universe `v`, with implicit group and topological space structures.
-- `n`, implicit, a natural number.
-- `S : Pattern n`, explicit.
-- `rbar`, explicit, a monoid homomorphism from `G` to the general linear group of `n × n` matrices over the residue field of `O`.
-- `A`, implicit, a type in universe `w`, with implicit assumptions that `A` is a commutative ring, that `A` is a local ring, that `A` is an `O`-algebra, and that the algebra map from `O` to `A` is a local ring homomorphism.
-- `ρ`, explicit, a monoid homomorphism from `G` to the general linear group of `n × n` matrices over `A`.
-
-Its fields, in order, are:
-
-1. `cont`: for every natural number `N`, the set of elements `g` of `G` such that, for all indices `i` and `j`, the entry `ρ(g)_{ij} - δ_{ij}` belongs to the `N`-th power of the maximal ideal of `A`, is open in `G`. Here `δ_{ij}` is the entry of the identity matrix.
-2. `red`: for every `g` in `G`, reducing `ρ(g)` entrywise modulo the maximal ideal of `A` gives the same matrix as applying the residue-field map induced by the algebra map from `O` to `A` entrywise to `rbar(g)`.
-3. `mem`: for every `g` in `G`, the underlying matrix of `ρ(g)` satisfies `S.Mem`.
-
-## D11. `ReciprocityTheory.Def.push`
-
-The ambient section fixes an explicit commutative local ring `O`; this declaration uses its commutative ring structure. The parameters are:
-
-- `O`, explicit, the section’s commutative local ring.
-- `G`, implicit, a group.
-- `n`, implicit, a natural number.
-- `A`, implicit, a type in universe `w` with a commutative ring structure and an `O`-algebra structure.
-- `B`, implicit, a type in universe `w'` with a commutative ring structure and an `O`-algebra structure.
-- `f`, explicit, an `O`-algebra homomorphism from `A` to `B`.
-- `ρ`, explicit, a monoid homomorphism from `G` to the general linear group of `n × n` matrices over `A`.
-
-The definition returns a monoid homomorphism from `G` to the general linear group of `n × n` matrices over `B`. It is obtained by applying `f` entrywise to the matrices in the image of `ρ`; equivalently, it is the composition of `ρ` with the map on general linear groups induced by the underlying ring homomorphism of `f`.
-
-## D12. `ReciprocityTheory.Def.IsUniversal`
-
-This is a Prop-valued structure. Its parameters, in order, are:
-
-- `O`, explicit, a type in universe `u`, with implicit commutative ring and local ring structures.
-- `G`, implicit, a type in universe `v`, with implicit group and topological space structures.
-- `n`, implicit, a natural number.
-- `S : Pattern n`, explicit.
-- `rbar`, explicit, a monoid homomorphism from `G` to the general linear group of `n × n` matrices over the residue field of `O`.
-- `R`, explicit, a type in universe `u`, with implicit assumptions that `R` is a commutative ring, that `R` is a local ring, that `R` is an `O`-algebra, and that `R` satisfies `IsCNL O R`.
-- `ρu`, explicit, a monoid homomorphism from `G` to the general linear group of `n × n` matrices over `R`.
-
-Its fields, in order, are:
-
-1. `isLift`: `ρu` is a lift of `rbar` relative to the pattern `S`, i.e. `IsLift O S rbar ρu` holds.
-2. `existsUnique`: for every type `A` in universe `u` equipped with a commutative ring structure, a local ring structure, an `O`-algebra structure, and an `IsCNL O A` structure, and for every monoid homomorphism `ρ` from `G` to the general linear group of `n × n` matrices over `A`, if `ρ` is a lift of `rbar` relative to `S`, then there exists a unique `O`-algebra homomorphism `f` from `R` to `A` such that pushing `ρu` along `f` equals `ρ`.
-
-The quantifier over `A` is restricted to the same universe `u` as `O` and `R`.
-
-## D13. `ReciprocityTheory.Def.MazurFin`
-
-This definition takes an explicit natural number `p`, an explicit type `G` in universe `v`, and implicit assumptions that `G` is a group and has a topological space structure. It is a proposition asserting:
-
-for every open subgroup `H` of `G`, the type of continuous monoid homomorphisms from `H` to the multiplicative version of the additive group $\mathbb{Z}/p\mathbb{Z}$ is finite.
-
-Equivalently, every open subgroup of `G` has only finitely many continuous multiplicative characters valued in $\mathbb{Z}/p\mathbb{Z}$.
+<!-- lean: ReciprocityTheory.Def.MazurFin -->
+**Definition 13 (Mazur finiteness condition).** Let \(p\) be a natural number and let \(G\) be a group equipped with a topology. We say that \(G\) satisfies the Mazur finiteness condition for \(p\) if, for every open subgroup \(H\) of \(G\), the set \(\operatorname{Hom}_{\mathrm{cont}}(H,\mathbb Z/p\mathbb Z)\) of continuous group homomorphisms from \(H\) to the cyclic group \(\mathbb Z/p\mathbb Z\) (equipped with the discrete topology) is finite.

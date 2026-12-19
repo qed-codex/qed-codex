@@ -1,411 +1,119 @@
 ---
 module: "src/Formalism/LocalRingCardinality/Params.lean"
-declarations: ["Formalism.BasicNotions.Ranks", "Formalism.BasicNotions.Ranks.n", "Formalism.BasicNotions.Ranks.f", "Formalism.BasicNotions.Ranks.r", "Formalism.BasicNotions.Ranks.nV", "Formalism.BasicNotions.Ranks.N", "Formalism.BasicNotions.Ranks.rS", "Formalism.BasicNotions.Ranks.rankY", "Formalism.BasicNotions.Ranks.rankX'", "Formalism.BasicNotions.Ranks.sigY0", "Formalism.BasicNotions.Ranks.sigW", "Formalism.BasicNotions.HCParam", "Formalism.BasicNotions.sExp", "Formalism.BasicNotions.sExp'", "Formalism.BasicNotions.RankBaseSpaceEq", "Formalism.BasicNotions.SignatureBaseSpaceSum", "Formalism.BasicNotions.FactSigW", "Formalism.BasicNotions.SignatureBaseMiddleEq", "Formalism.BasicNotions.FactWmDef", "Formalism.BasicNotions.FactXm", "Formalism.BasicNotions.FactYm", "Formalism.BasicNotions.FactNStep", "Formalism.BasicNotions.FactNEven", "Formalism.BasicNotions.FactROdd", "Formalism.BasicNotions.FactSigmaCount", "Formalism.BasicNotions.FactNV", "Formalism.BasicNotions.FactHCMono", "Formalism.BasicNotions.factHCMono"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "05f249d67ded0bb200ff87f3ae40b02a360de74a130d92a3879225dcd4e5b10f", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 32, "undecided": 4, "verified": 28, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `Formalism.BasicNotions`. Within it, the namespace `Ranks` is used for D2–D11, where a structure element $R$ of type `Formalism.BasicNotions.Ranks` is fixed and is an explicit parameter. All types occurring in the module lie in `Type`; there is no universe polymorphism. No notation is introduced and no declaration is marked noncomputable. Natural-number subtraction and division are the usual operations on $\mathbb N$; when a natural number is used as a rational number, the coercion to $\mathbb Q$ is understood.
+This development sets up arithmetic parameter data for a rank-and-signature formalism. The main proved result is the monotonicity of HC parameters: for every rank datum and every HC parameter, the defining order inequalities imply the reversed inequalities among the negative \(e\)- and \(b\)-values. The module also defines a collection of arithmetic propositions about rank, signature, parity, and integrality data; apart from the monotonicity proposition, these are recorded only as propositions and are not proved here.
 
----
+<!-- lean: Formalism.BasicNotions.Ranks -->
+<!-- lean: Formalism.BasicNotions.Ranks.n -->
+**Definition (Rank datum and order parameter).** A rank datum \(R\) is an extension of an ambient frame; the only part of the frame used below is its order parameter, denoted \(n\). In addition, \(R\) carries natural numbers \(k,m,t\) satisfying: \(k\) and \(m\) are even, \(t\) is odd, \(2\le m\), \(m+3\le k\), \(k+m-1+5\le t\), \(3m<t\), \(m\le 2n\), \(2n\le k\), and \(m^2\le k+m(t+1)\).
 
-D1. `Formalism.BasicNotions.Ranks`
+<!-- lean: Formalism.BasicNotions.Ranks.f -->
+**Definition (Rank \(f\)).** For a rank datum \(R\), \(f=2n\).
 
-This is a structure extending `Formalism.HC.Frame`. It inherits all fields of that structure, including the natural number `ord`; those inherited fields are not repeated here. The new fields, in order, are:
+<!-- lean: Formalism.BasicNotions.Ranks.r -->
+**Definition (Rank \(r\)).** For a rank datum \(R\), \(r=k+m-1\).
 
-- `k`, a natural number;
-- `m`, a natural number;
-- `t`, a natural number;
-- `k_even`, asserting that $k$ is even;
-- `m_even`, asserting that $m$ is even;
-- `t_odd`, asserting that $t$ is odd;
-- `two_le_m`, asserting $2 \le m$;
-- `m_add_three_le_k`, asserting $m+3 \le k$;
-- `rank_add_five_le`, asserting $k+m-1+5 \le t$, with natural-number subtraction;
-- `three_m_lt_t`, asserting $3m < t$;
-- `m_le_f`, asserting $m \le 2\,\mathrm{ord}$;
-- `f_le_k`, asserting $2\,\mathrm{ord} \le k$;
-- `m_sq_le_N`, asserting $m^2 \le k + m(t+1)$.
+<!-- lean: Formalism.BasicNotions.Ranks.nV -->
+**Definition (Rank \(n_V\)).** For a rank datum \(R\), \(n_V=r+t\).
 
----
+<!-- lean: Formalism.BasicNotions.Ranks.N -->
+**Definition (The sequence \(N\)).** For a natural number \(\ell\), \(N(\ell)=k+\ell(t+1)\).
 
-D2. `Formalism.BasicNotions.Ranks.n`
+<!-- lean: Formalism.BasicNotions.Ranks.rS -->
+**Definition (Rank \(r_S\)).** For a rank datum \(R\), \(r_S=m/2-1\), where \(m/2\) is integer division; since \(m\) is even this is the usual half of \(m\).
 
-For an explicit $R$, $n_R$ is the inherited natural number $R.\mathrm{ord}$.
+<!-- lean: Formalism.BasicNotions.Ranks.rankY -->
+**Definition (Rank \(Y\)).** For a natural number \(\ell\), \(Y(\ell)=r+\ell t\).
 
----
+<!-- lean: Formalism.BasicNotions.Ranks.rankX' -->
+**Definition (Rank \(X'\)).** For a rank datum \(R\), \(X'=r+m t\).
 
-D3. `Formalism.BasicNotions.Ranks.f`
+<!-- lean: Formalism.BasicNotions.Ranks.sigY0 -->
+**Definition (Initial signature coordinate).** For a rank datum \(R\), \(\sigma_Y=(k+r_S,r_S+1)\).
 
-For an explicit $R$, $f_R = 2 n_R$.
+<!-- lean: Formalism.BasicNotions.Ranks.sigW -->
+**Definition (Signature coordinate \(W\)).** For a natural number \(\ell\), \(\sigma_W(\ell)=(k+\ell-1,m-\ell)\), with natural-number subtraction.
 
----
+<!-- lean: Formalism.BasicNotions.HCParam -->
+**Definition (HC parameter).** Let \(R\) be a rank datum. An HC parameter for \(R\) consists of rational numbers \(u_i\) for \(0\le i<k\), \(v_i\) for \(0\le i<k-1\), \(b_j\) for \(0\le j<m\), and \(e_j\) for \(0\le j<m\), satisfying the following conditions:
+- for every \(0\le i<k-1\), \(v_i<u_i\) and \(u_{i+1}<v_i\);
+- if \(k>0\) and \(m>0\), then \(-b_0<u_{k-1}\);
+- for every \(0\le j<m\), \(\frac{t+3}{2}\le e_j-b_j\);
+- for every \(0\le j<m\) with \(j+1<m\), \(\frac{t+3}{2}\le b_{j+1}-e_j\);
+- each \(e_j\), \(v_i\), and \(b_j\) is an integer, and each \(u_i\) has the form \(z+\frac12\) for some integer \(z\).
 
-D4. `Formalism.BasicNotions.Ranks.r`
+<!-- lean: Formalism.BasicNotions.sExp -->
+**Definition (First shifted exponent).** For a rank datum \(R\), rational number \(q\), and natural number \(\ell\), \(s(R,q,\ell)=q-\frac12 N(\ell-1)\), with the convention that \(\ell-1=0\) when \(\ell=0\).
 
-For an explicit $R$, $r_R = k_R + m_R - 1$, using natural-number subtraction.
+<!-- lean: Formalism.BasicNotions.sExp' -->
+**Definition (Second shifted exponent).** For a rank datum \(R\), rational number \(q\), and natural number \(\ell\), \(s'(R,q,\ell)=q-\frac12 N(\ell)\).
 
----
+<!-- lean: Formalism.BasicNotions.wG -->
+**Definition (Weight \(w\)).** For a rank datum \(R\), rational number \(q\), and natural number \(\ell\), \(w(R,q,\ell)=q-\frac{k}{2}-(2\ell-1)\frac{t+1}{2}\).
 
-D5. `Formalism.BasicNotions.Ranks.nV`
+<!-- lean: Formalism.BasicNotions.RankBaseSpaceEq -->
+**Definition (Rank base-space equality proposition).** The proposition asserts that for every rank datum \(R\), \(N(0)+1+2r_S=r\).
 
-For an explicit $R$, $\mathrm{nV}_R = r_R + t_R$.
+<!-- lean: Formalism.BasicNotions.SignatureBaseSpaceSum -->
+**Definition (Signature base-space sum proposition).** The proposition asserts that for every rank datum \(R\), if \(\sigma_Y=(\sigma_{Y,1},\sigma_{Y,2})\), then \(\sigma_{Y,1}+\sigma_{Y,2}=r\).
 
----
+<!-- lean: Formalism.BasicNotions.FactSigW -->
+**Definition (Signature coordinate sum for \(W\)).** The proposition asserts that for every rank datum \(R\) and natural number \(j\) with \(1\le j\le m\), if \(\sigma_W(j)=(\sigma_{W,1}(j),\sigma_{W,2}(j))\), then \(\sigma_{W,1}(j)+\sigma_{W,2}(j)=r\).
 
-D6. `Formalism.BasicNotions.Ranks.N`
+<!-- lean: Formalism.BasicNotions.SignatureBaseMiddleEq -->
+**Definition (Middle signature equality proposition).** The proposition asserts that for every rank datum \(R\), \(\sigma_Y=\sigma_W(m/2)\).
 
-For an explicit $R$ and explicit $j\in\mathbb N$,
+<!-- lean: Formalism.BasicNotions.FactWmDef -->
+**Definition (Endpoint of \(W\) proposition).** The proposition asserts that for every rank datum \(R\), the second coordinate of \(\sigma_W(m)\) is \(0\) and its first coordinate is \(r\).
 
-$$
-N_R(j)=k_R+j\,(t_R+1).
-$$
+<!-- lean: Formalism.BasicNotions.FactXm -->
+**Definition (Endpoint \(X'\) proposition).** The proposition asserts that for every rank datum \(R\), \(N(m)=X'+1\).
 
----
+<!-- lean: Formalism.BasicNotions.FactYm -->
+**Definition (Endpoint \(Y\) proposition).** The proposition asserts that for every rank datum \(R\), \(Y(m)=X'\).
 
-D7. `Formalism.BasicNotions.Ranks.rS`
+<!-- lean: Formalism.BasicNotions.FactNStep -->
+**Definition (Step relation for \(N\)).** The proposition asserts that for every rank datum \(R\) and natural number \(\ell\), \(N(\ell+1)=N(\ell)+(t+1)\).
 
-For an explicit $R$, $\mathrm{rS}_R = m_R/2-1$, using natural-number division and subtraction.
+<!-- lean: Formalism.BasicNotions.FactNEven -->
+**Definition (Parity of \(N\)).** The proposition asserts that for every rank datum \(R\) and natural number \(\ell\), \(N(\ell)\) is even.
 
----
+<!-- lean: Formalism.BasicNotions.FactROdd -->
+**Definition (Parity of \(r\)).** The proposition asserts that for every rank datum \(R\), \(r\) is odd.
 
-D8. `Formalism.BasicNotions.Ranks.rankY`
+<!-- lean: Formalism.BasicNotions.FactSigmaCount -->
+**Definition (Sigma count proposition).** The proposition asserts that for every rank datum \(R\), \((k-1)+m=r\).
 
-For an explicit $R$ and explicit $j\in\mathbb N$,
+<!-- lean: Formalism.BasicNotions.FactSShift -->
+**Definition (Shift between the two exponents).** The proposition asserts that for every rank datum \(R\), rational number \(q\), and natural number \(\ell\ge1\), \(s(R,q,\ell)-s'(R,q,\ell)=\frac{t+1}{2}\).
 
-$$
-\mathrm{rankY}_R(j)=r_R+j\,t_R.
-$$
+<!-- lean: Formalism.BasicNotions.FactWG -->
+**Definition (Relation between \(w\) and \(s\)).** The proposition asserts that for every rank datum \(R\), rational number \(q\), and natural number \(\ell\ge1\), \(w(R,q,\ell)=s(R,q,\ell)-\ell\frac{t+1}{2}\).
 
----
+<!-- lean: Formalism.BasicNotions.FactSInt -->
+**Definition (Integrality of shifted exponents).** The proposition asserts that for every rank datum \(R\), integer \(z\), and natural number \(\ell\ge1\), both \(s(R,z,\ell)\) and \(s'(R,z,\ell)\) are integers.
 
-D9. `Formalism.BasicNotions.Ranks.rankX'`
+<!-- lean: Formalism.BasicNotions.FactNV -->
+**Definition (Rank \(n_V\) identity).** The proposition asserts that for every rank datum \(R\), \(n_V-r=t\).
 
-For an explicit $R$,
+<!-- lean: Formalism.BasicNotions.FactHCMono -->
+**Definition (Monotonicity of HC parameters proposition).** The proposition asserts that for every rank datum \(R\) and every HC parameter for \(R\), the following hold:
+- for every \(0\le i<k-1\), \(v_i<u_i\) and \(u_{i+1}<v_i\);
+- if \(k>0\) and \(m>0\), then \(-b_0<u_{k-1}\);
+- for every \(0\le j<m\), \(-e_j<-b_j\);
+- for every \(0\le j<m\) with \(j+1<m\), \(-b_{j+1}<-e_j\).
 
-$$
-\mathrm{rankX}'_R = r_R+m_R\,t_R.
-$$
+<!-- lean: Formalism.BasicNotions.factHCMono -->
+**Theorem (Monotonicity of HC parameters).** The monotonicity proposition is true.
 
----
-
-D10. `Formalism.BasicNotions.Ranks.sigY0`
-
-For an explicit $R$,
-
-$$
-\mathrm{sigY0}_R=(k_R+\mathrm{rS}_R,\ \mathrm{rS}_R+1).
-$$
-
----
-
-D11. `Formalism.BasicNotions.Ranks.sigW`
-
-For an explicit $R$ and explicit $j\in\mathbb N$,
-
-$$
-\mathrm{sigW}_R(j)=(k_R+j-1,\ m_R-j),
-$$
-
-using natural-number subtraction.
-
----
-
-D12. `Formalism.BasicNotions.HCParam`
-
-For an explicit $R$, this is a structure. Its data fields, in order, are:
-
-- `u`, a function from the indices $0,\dots,k_R-1$ to $\mathbb Q$;
-- `v`, a function from the indices $0,\dots,k_R-2$ to $\mathbb Q$, where the upper bound uses natural-number subtraction;
-- `b`, a function from the indices $0,\dots,m_R-1$ to $\mathbb Q$;
-- `e`, a function from the indices $0,\dots,m_R-1$ to $\mathbb Q$.
-
-Here `e` is a rational-valued field of `HCParam`, distinct from the inherited natural-valued field `e` of `Ranks`.
-
-The proof fields, in order, are:
-
-- `u_gt_v`: for every index $i$ with $i<k_R-1$, one has $v_i < u_i$.
-- `v_gt_u`: for every index $i$ with $i<k_R-1$, one has $u_{i+1} < v_i$.
-- `u_last_gt`: for every proof that $0<k_R$ and every proof that $0<m_R$, one has $-b_0 < u_{k_R-1}$, with the indices using the corresponding positivity witnesses.
-- `gap_be`: for every $j<m_R$,
-  
-
-$$
-\frac{t_R+3}{2}\le e_j-b_j.
-$$
-
-- `gap_eb`: for every $j<m_R$ and every proof that $j+1<m_R$,
-  
-
-$$
-\frac{t_R+3}{2}\le b_{j+1}-e_j.
-$$
-
-- `e_int`: for every $j<m_R$, there exists an integer $z$ such that $e_j=z$.
-- `u_half`: for every $i<k_R$, there exists an integer $z$ such that $u_i=z+\frac12$.
-- `v_int`: for every $i<k_R-1$, there exists an integer $z$ such that $v_i=z$.
-- `b_int`: for every $j<m_R$, there exists an integer $z$ such that $b_j=z$.
-
-All displayed inequalities are in $\mathbb Q$.
-
----
-
-D13. `Formalism.BasicNotions.sExp`
-
-For explicit $R$, $ej\in\mathbb Q$, and $j\in\mathbb N$,
-
-$$
-\mathrm{sExp}_R(ej,j)=ej-\frac{N_R(j-1)}{2},
-$$
-
-where $j-1$ is natural-number subtraction.
-
----
-
-D14. `Formalism.BasicNotions.sExp'`
-
-For explicit $R$, $ej\in\mathbb Q$, and $j\in\mathbb N$,
-
-$$
-\mathrm{sExp}'_R(ej,j)=ej-\frac{N_R(j)}{2}.
-$$
-
----
-
-D15. `Formalism.BasicNotions.wG`
-
-For explicit $R$, $ej\in\mathbb Q$, and $j\in\mathbb N$,
-
-$$
-\mathrm{wG}_R(ej,j)
-=ej-\frac{k_R}{2}-\frac{(2j-1)(t_R+1)}{2},
-$$
-
-with the natural numbers interpreted in $\mathbb Q$.
-
----
-
-D16. `Formalism.BasicNotions.RankBaseSpaceEq`
-
-The proposition
-
-$$
-\forall R,\quad N_R(0)+1+2\,\mathrm{rS}_R=r_R.
-$$
-
----
-
-D17. `Formalism.BasicNotions.SignatureBaseSpaceSum`
-
-The proposition
-
-$$
-\forall R,\quad (\mathrm{sigY0}_R)_1+(\mathrm{sigY0}_R)_2=r_R.
-$$
-
----
-
-D18. `Formalism.BasicNotions.FactSigW`
-
-The proposition that for every $R$ and every $j\in\mathbb N$, if $1\le j$ and $j\le m_R$, then
-
-$$
-(\mathrm{sigW}_R(j))_1+(\mathrm{sigW}_R(j))_2=r_R.
-$$
-
----
-
-D19. `Formalism.BasicNotions.SignatureBaseMiddleEq`
-
-The proposition
-
-$$
-\forall R,\quad \mathrm{sigY0}_R=\mathrm{sigW}_R(m_R/2),
-$$
-
-where $m_R/2$ is natural-number division.
-
----
-
-D20. `Formalism.BasicNotions.FactWmDef`
-
-The proposition that for every $R$,
-
-$$
-(\mathrm{sigW}_R(m_R))_2=0
-\quad\text{and}\quad
-(\mathrm{sigW}_R(m_R))_1=r_R.
-$$
-
----
-
-D21. `Formalism.BasicNotions.FactXm`
-
-The proposition
-
-$$
-\forall R,\quad N_R(m_R)=\mathrm{rankX}'_R+1.
-$$
-
----
-
-D22. `Formalism.BasicNotions.FactYm`
-
-The proposition
-
-$$
-\forall R,\quad \mathrm{rankY}_R(m_R)=\mathrm{rankX}'_R.
-$$
-
----
-
-D23. `Formalism.BasicNotions.FactNStep`
-
-The proposition
-
-$$
-\forall R,\ \forall j\in\mathbb N,\quad
-N_R(j+1)=N_R(j)+(t_R+1).
-$$
-
----
-
-D24. `Formalism.BasicNotions.FactNEven`
-
-The proposition
-
-$$
-\forall R,\ \forall j\in\mathbb N,\quad N_R(j)\text{ is even}.
-$$
-
----
-
-D25. `Formalism.BasicNotions.FactROdd`
-
-The proposition
-
-$$
-\forall R,\quad r_R\text{ is odd}.
-$$
-
----
-
-D26. `Formalism.BasicNotions.FactSigmaCount`
-
-The proposition
-
-$$
-\forall R,\quad (k_R-1)+m_R=r_R,
-$$
-
-using natural-number subtraction.
-
----
-
-D27. `Formalism.BasicNotions.FactSShift`
-
-The proposition that for every $R$, every $ej\in\mathbb Q$, and every $j\in\mathbb N$, if $1\le j$, then
-
-$$
-\mathrm{sExp}_R(ej,j)-\mathrm{sExp}'_R(ej,j)=\frac{t_R+1}{2}.
-$$
-
----
-
-D28. `Formalism.BasicNotions.FactWG`
-
-The proposition that for every $R$, every $ej\in\mathbb Q$, and every $j\in\mathbb N$, if $1\le j$, then
-
-$$
-\mathrm{wG}_R(ej,j)
-=\mathrm{sExp}_R(ej,j)-\frac{j(t_R+1)}{2}.
-$$
-
----
-
-D29. `Formalism.BasicNotions.FactSInt`
-
-The proposition that for every $R$, every integer $z$, and every $j\in\mathbb N$, if $1\le j$, then both of the following hold:
-
-- there exists an integer $a$ such that $\mathrm{sExp}_R(z,j)=a$;
-- there exists an integer $a$ such that $\mathrm{sExp}'_R(z,j)=a$.
-
-Here $z$ is regarded as a rational number.
-
----
-
-D30. `Formalism.BasicNotions.FactNV`
-
-The proposition
-
-$$
-\forall R,\quad \mathrm{nV}_R-r_R=t_R,
-$$
-
-using natural-number subtraction.
-
----
-
-D31. `Formalism.BasicNotions.FactHCMono`
-
-The proposition that for every $R$ and every $P$ of type `Formalism.BasicNotions.HCParam R`, the following four assertions hold, in this order:
-
-1. For every $i<k_R-1$,
-   
-
-$$
-P.v_i<P.u_i
-   \quad\text{and}\quad
-   P.u_{i+1}<P.v_i.
-$$
-
-2. For every proof that $0<k_R$ and every proof that $0<m_R$,
-   
-
-$$
--P.b_0<P.u_{k_R-1},
-$$
-
-   with the indices using the corresponding positivity witnesses.
-3. For every $j<m_R$,
-   
-
-$$
--P.e_j<-P.b_j.
-$$
-
-4. For every $j<m_R$ and every proof that $j+1<m_R$,
-   
-
-$$
--P.b_{j+1}<-P.e_j.
-$$
-
----
-
-D32. `Formalism.BasicNotions.factHCMono`
-
-This is a theorem proving the closed proposition `Formalism.BasicNotions.FactHCMono`.
-
-The proof fixes $R$ and $P$. It first observes, by positivity, that $0\le t_R$ in $\mathbb Q$. It then establishes the four-part conjunction required by `FactHCMono`.
-
-For the first part, it uses the fields `u_gt_v` and `v_gt_u` of $P$ to obtain $P.v_i<P.u_i$ and $P.u_{i+1}<P.v_i$ for each $i<k_R-1$. The second part is exactly the field `u_last_gt` of $P$. For the third part, fix $j<m_R$; the field `gap_be` gives
-
-$$
-\frac{t_R+3}{2}\le P.e_j-P.b_j,
-$$
-
-and together with $0\le t_R$, linear arithmetic yields $-P.e_j<-P.b_j$. For the fourth part, fix $j<m_R$ and a proof that $j+1<m_R$; the field `gap_eb` gives
-
-$$
-\frac{t_R+3}{2}\le P.b_{j+1}-P.e_j,
-$$
-
-and again, together with $0\le t_R$, linear arithmetic yields $-P.b_{j+1}<-P.e_j$. Thus the proof uses only the defining fields of `HCParam` and linear arithmetic over $\mathbb Q$.
+Proof. Let \(R\) be a rank datum and let \(u_i,v_i,b_j,e_j\) be an HC parameter for \(R\). The first two clauses of the monotonicity proposition are exactly the corresponding inequalities in the definition of an HC parameter. For the third clause, fix \(j\) with \(0\le j<m\). The gap condition gives \(\frac{t+3}{2}\le e_j-b_j\). Since \(t\) is a natural number, \(t\ge0\), so \(\frac{t+3}{2}>0\); hence \(e_j-b_j>0\), equivalently \(-e_j<-b_j\). For the fourth clause, fix \(j\) with \(0\le j<m\) and \(j+1<m\). The gap condition gives \(\frac{t+3}{2}\le b_{j+1}-e_j\). Again \(t\ge0\) makes the left-hand side positive, so \(b_{j+1}-e_j>0\), equivalently \(-b_{j+1}<-e_j\). This proves all clauses.

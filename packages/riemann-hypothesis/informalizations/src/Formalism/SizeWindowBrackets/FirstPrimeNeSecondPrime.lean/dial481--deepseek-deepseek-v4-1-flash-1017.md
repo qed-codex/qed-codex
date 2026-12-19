@@ -1,507 +1,297 @@
 ---
 module: "src/Formalism/SizeWindowBrackets/FirstPrimeNeSecondPrime.lean"
-declarations: ["Formalism.LFunctionChainParameters.characterSumData.sg", "Formalism.LFunctionChainParameters.characterSumData.sgc0", "Formalism.LFunctionChainParameters.characterSumData.partner", "Formalism.LFunctionChainParameters.characterSumData.ArithData", "Formalism.LFunctionChainParameters.characterSumData.HostFacts", "Formalism.LFunctionChainParameters.characterSumData.IsInert", "Formalism.LFunctionChainParameters.characterSumData.PartnerBij", "Formalism.LFunctionChainParameters.characterSumData.DCosetSingle"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "2ab40795853dd2cb1cc6bae3c6f9893f57b935d8df64daf682759c9536d00b17", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 24, "undecided": 9, "verified": 8, "wrong": 7}
 ---
 
-# Setting
+# Mathematical Exposition
 
-All declarations are in the namespace `Formalism.LFunctionChainParameters.characterSumData`, inside a noncomputable section. The ambient object is a type $H$ in Lean’s `Type` (not an arbitrary universe), equipped with an additive commutative group structure, a `Fintype` instance, and decidable equality. All sums below are finite sums over the relevant finite types.
+This module sets up the character-sum data for a chain of \(L\)-function identities. The central objects are a finite additive abelian group \(H\), the group
+\[
+G=E_0\times H,\qquad E_0=(\mathbb Z/2\mathbb Z)^2,
+\]
+and the additive characters of \(G\) into the multiplicative group of nonzero complex numbers. The main propositional targets are the Ask–Main balance condition, which separates an arithmetic von Mangoldt sum into a main term and a character-theoretic error term, and the Ask expansion proposition, which rewrites that arithmetic sum as a double character sum. The module also isolates local primitive-value, orthogonality, colour-sum, partner-bijection, and ramified-coset uniqueness statements. All of these are definitions or proposition-valued definitions; no theorem is asserted as proved.
 
-Let
+Throughout, \(H\) is a finite additive abelian group, \(G\) is written additively, and \(\widehat G\) denotes the finite group of additive characters \(G\to \mathbb C^\times\). The trivial character is denoted \(\mathbf 1_G\). The von Mangoldt function is \(\Lambda\), the natural logarithm is \(\log\), and \(\gamma\) is the Euler–Mascheroni constant. For a real \(y\), \(\lfloor y\rfloor_+\) denotes the nonnegative integer floor. For a natural number \(n\), \(v_p(n)\) is the exponent of the prime \(p\) in \(n\), with the empty-product convention at \(n=0\). For a subgroup \(J\le G\), \(|J|\) is its cardinality.
 
-$$
-E_0=\mathbb Z/2\mathbb Z\times \mathbb Z/2\mathbb Z.
-$$
-
-An element of $E_0\times H$ is written as $((a,b),h)$ with $a,b\in\mathbb Z/2\mathbb Z$ and $h\in H$. The group structure on $E_0\times H$ is coordinatewise. The referenced definitions from `Formalism.D5` are used with their given meanings: `InPhi(g)` means that the first coordinate of the $E_0$-component is $0$, `cconj` is $((1,1),0)$, `topPl(t)` is $((0,0),t)$, and `thickPl(t)` is $((0,1),t)$. Also `PhiSet` is the finite set of all elements of $E_0\times H$ satisfying `InPhi`. The symbol `Λ` denotes the von Mangoldt function, `Gz` is the referenced real function, and `starRingEnd ℂ` denotes complex conjugation.
-
-The module uses additive characters $\operatorname{AddChar}(E_0\times H,\mathbb C)$, and the zero character is denoted $0$.
-
----
-
-## D1. `Formalism.LFunctionChainParameters.characterSumData.sg`
-
-Using the ambient $H$, this defines the element
-
-$$
-\mathrm{sg}=((0,1),0_H)\in E_0\times H.
-$$
-
-There are no explicit parameters besides the ambient $H$.
-
----
-
-## D2. `Formalism.LFunctionChainParameters.characterSumData.sgc0`
-
-Using the ambient $H$, this defines the element
-
-$$
-\mathrm{sgc0}=((1,0),0_H)\in E_0\times H.
-$$
-
-There are no explicit parameters besides the ambient $H$.
-
----
-
-## D3. `Formalism.LFunctionChainParameters.characterSumData.partner`
-
-Parameters: $t:H$ and $g:E_0\times H$, both explicit. The ambient $H$ is implicit with its additive commutative group, finiteness, and decidable equality assumptions. It defines
-
-$$
-\operatorname{partner}(t,g)=\mathrm{cconj}+g+\operatorname{topPl}(t).
-$$
-
-Explicitly, if $g=((a,b),h)$, then
-
-$$
-\operatorname{partner}(t,g)=((a+1,b+1),h+t)\in E_0\times H.
-$$
-
----
-
-## D4. `Formalism.LFunctionChainParameters.characterSumData.chC`
-
-Using the ambient $H$, this defines an additive character
-
-$$
-\mathrm{chC}:E_0\times H\to \mathbb C
-$$
-
-by
-
-$$
-\mathrm{chC}(((a,b),h))=
+For \(g=(e,u)\in G\) with \(e=(e_1,e_2)\in E_0\) and \(u\in H\), define
+\[
+\Phi=\{g=(e,u)\in G:e_1=0\}.
+\]
+Thus \(|\Phi|\) is the cardinality of this set. We use the following fixed elements and maps:
+\[
+c_0=((1,1),0),\qquad \eta_t=((0,0),t)\quad(t\in H),
+\]
+and the partner map
+\[
+\tau_t(g)=c_0+g+\eta_t.
+\]
+The quadratic sign character \(\chi_C\in\widehat G\) is
+\[
+\chi_C(g)=
 \begin{cases}
-1,& a=0,\\
--1,& a\neq 0.
+1,& g\in\Phi,\\
+-1,& g\notin\Phi.
 \end{cases}
-$$
+\]
+We also use the auxiliary real functions
+\[
+S_0(y)=\sum_{n=1}^{\lfloor y\rfloor_+}\Lambda(n)\left(\frac{y}{n}-1\right),
+\qquad
+Z(y)=S_0(y)-y\log y+(1+\gamma)y.
+\]
 
-The character laws are verified by reducing to the first coordinate in $\mathbb Z/2\mathbb Z$ and checking the four possible pairs of values, using $1+1=0$ and $1\neq 0$ in $\mathbb Z/2\mathbb Z$.
+<!-- lean: Formalism.LFunctionChainParameters.characterSumData.sg -->
+**Definition (The point \(s_g\)).** Define
+\[
+s_g=((0,1),0)\in G.
+\]
 
----
+<!-- lean: Formalism.LFunctionChainParameters.characterSumData.sgc0 -->
+**Definition (The point \(s_{g,0}\)).** Define
+\[
+s_{g,0}=((1,0),0)\in G.
+\]
 
-## D5. `Formalism.LFunctionChainParameters.characterSumData.ArithData`
+<!-- lean: Formalism.LFunctionChainParameters.characterSumData.partner -->
+**Definition (The partner map).** For \(t\in H\), the partner map is
+\[
+\tau_t:G\to G,\qquad \tau_t(g)=c_0+g+\eta_t.
+\]
 
-This is a structure with explicit parameter $H:\text{Type}$, where $H$ carries implicit instances of additive commutative group, finiteness, and decidable equality. Its fields, in order, are:
-
-1. `q1 : ℕ`;
-2. `d : ℕ`;
-3. `inertia : ℕ → AddSubgroup (E0 × H)`, a map sending each natural number to an additive subgroup of $E_0\times H$;
-4. `frob : ℕ → E0 × H`, a map sending each natural number to an element of $E_0\times H$.
-
-There are no additional assumptions on these fields.
-
----
-
-## D6. `Formalism.LFunctionChainParameters.characterSumData.HostFacts`
-
-This is a structure in `Prop` with explicit parameter $D:\mathrm{ArithData}(H)$; the ambient $H$ is implicit. Its fields, in order, assert:
-
-1. `first_prime_prime`: $D.q1$ is prime.
-2. `d_prime`: $D.d$ is prime.
-3. `first_prime_ne_two`: $D.q1\neq 2$.
-4. `d_ne_two`: $D.d\neq 2$.
-5. `firstPrime_ne_secondPrime`: $D.q1\neq D.d$.
-6. `unram`: for every natural $p$, if $p$ is prime, $p\neq 2$, $p\neq D.q1$, and $p\neq D.d$, then
-   
-
-$$
-D.inertia(p)=\bot,
-$$
-
-   the bottom additive subgroup.
-7. `split_inertia`: for every natural $p$, if $p=2$ or $p=D.q1$, then every $x\in D.inertia(p)$ satisfies `InPhi(x)`.
-8. `split_frob`: for every natural $p$, if $p=2$ or $p=D.q1$, then `InPhi(D.frob(p))`.
-9. `inertia_d`: for every $x:E_0\times H$,
-   
-
-$$
-x\in D.inertia(D.d)\iff x=0\ \text{or}\ x=\mathrm{sgc0}.
-$$
-
----
-
-## D7. `Formalism.LFunctionChainParameters.characterSumData.cosetMean`
-
-Parameters: an additive subgroup $I\le E_0\times H$, an element $h:E_0\times H$, and an additive character $\psi:E_0\times H\to\mathbb C$, all explicit. The ambient $H$ is implicit. It defines the complex number
-
-$$
-\operatorname{cosetMean}(I,h,\psi)
-=
-\frac{\sum_{x\in I}\psi(h+x)}{|I|},
-$$
-
-where the sum is over the finite underlying set of $I$ and the denominator is the cardinality of $I$, regarded as a complex number.
-
----
-
-## D8. `Formalism.LFunctionChainParameters.characterSumData.primVal`
-
-Parameters: $D:\mathrm{ArithData}(H)$, an additive character $\psi:E_0\times H\to\mathbb C$, and $n:\mathbb N$, all explicit. It defines
-
-$$
-\operatorname{primVal}(D,\psi,n)
-=
-\prod_{p\in \operatorname{primeFactors}(n)}
-\operatorname{cosetMean}\bigl(D.inertia(p),\ n.\operatorname{factorization}(p)\bullet D.frob(p),\ \psi\bigr),
-$$
-
-where the product is over the distinct prime divisors of $n$, $n.\operatorname{factorization}(p)$ is the exponent of $p$ in $n$, and the scalar multiple is taken in the additive group $E_0\times H$. The result is a complex number.
-
----
-
-## D9. `Formalism.LFunctionChainParameters.characterSumData.GPsi`
-
-Parameters: $D:\mathrm{ArithData}(H)$, a function $\ell:\operatorname{AddChar}(E_0\times H,\mathbb C)\to\mathbb C$, an additive character $\psi$, and $y:\mathbb R$, all explicit. It defines
-
-$$
-\operatorname{GPsi}(D,\ell,\psi,y)
-=
+<!-- lean: Formalism.LFunctionChainParameters.characterSumData.chC -->
+**Definition (The quadratic sign character).** The additive character \(\chi_C\in\widehat G\) is defined by
+\[
+\chi_C(g)=
 \begin{cases}
-(Gz(y):\mathbb C), & \psi=0,\\[2mm]
+1,& g\in\Phi,\\
+-1,& g\notin\Phi.
+\end{cases}
+\]
+
+<!-- lean: Formalism.LFunctionChainParameters.characterSumData.ArithData -->
+**Structure (Arithmetic data).** An arithmetic datum \(D\) on \(H\) consists of natural numbers \(q\) and \(d\), a family of additive subgroups
+\[
+I_p\le G\qquad(p\in\mathbb N),
+\]
+and a family of elements
+\[
+f_p\in G\qquad(p\in\mathbb N).
+\]
+Here \(q\) is the first distinguished prime and \(d\) is the second distinguished prime in the intended applications.
+
+<!-- lean: Formalism.LFunctionChainParameters.characterSumData.HostFacts -->
+**Structure (Host facts for arithmetic data).** For an arithmetic datum \(D=(q,d,(I_p),(f_p))\), the host facts are the following conditions:
+- \(q\) is prime, \(d\) is prime, \(q\neq 2\), \(d\neq 2\), and \(q\neq d\);
+- for every prime \(p\) with \(p\neq 2\), \(p\neq q\), and \(p\neq d\), one has \(I_p=\{0\}\);
+- for every \(p\) with \(p=2\) or \(p=q\), every \(x\in I_p\) lies in \(\Phi\);
+- for every \(p\) with \(p=2\) or \(p=q\), one has \(f_p\in\Phi\);
+- for every \(x\in G\), one has
+\[
+x\in I_d \quad\Longleftrightarrow\quad x=0\ \text{or}\ x=s_{g,0}.
+\]
+
+<!-- lean: Formalism.LFunctionChainParameters.characterSumData.cosetMean -->
+**Definition (Coset mean of a character).** Let \(J\le G\) be an additive subgroup, let \(z\in G\), and let \(\psi\in\widehat G\). The coset mean of \(\psi\) over \(J\) at \(z\) is
+\[
+\operatorname{Av}_J(z,\psi)
+=
+\frac{1}{|J|}\sum_{x\in J}\psi(z+x).
+\]
+
+<!-- lean: Formalism.LFunctionChainParameters.characterSumData.primVal -->
+**Definition (Prime-factor value of a character).** For an arithmetic datum \(D=(q,d,(I_p),(f_p))\), a character \(\psi\in\widehat G\), and \(n\in\mathbb N\), define
+\[
+V_D(\psi,n)
+=
+\prod_{p\mid n}\operatorname{Av}_{I_p}\bigl(v_p(n)f_p,\psi\bigr),
+\]
+with the product over the prime divisors of \(n\), and with the empty-product convention at \(n=0\).
+
+<!-- lean: Formalism.LFunctionChainParameters.characterSumData.GPsi -->
+**Definition (The completed local sum).** For an arithmetic datum \(D\), a complex-valued function \(\ell:\widehat G\to\mathbb C\), a character \(\psi\in\widehat G\), and a real number \(y\), define
+\[
+\Gamma_D(\ell,\psi,y)=
+\begin{cases}
+Z(y),& \psi=\mathbf 1_G,\\[2mm]
 \displaystyle
-\sum_{n=1}^{\lfloor y\rfloor}\Lambda(n)\,\operatorname{primVal}(D,\psi,n)\,
-\left(\frac{y}{n}-1\right)
-+
-y\,\ell(\psi), & \psi\neq 0.
+\sum_{n=1}^{\lfloor y\rfloor_+}\Lambda(n)V_D(\psi,n)\left(\frac{y}{n}-1\right)
++y\,\ell(\psi),& \psi\neq \mathbf 1_G.
 \end{cases}
-$$
+\]
+Here the real values \(Z(y)\) and \(y\) are regarded as complex numbers.
 
-The sum is over natural $n$ in $Icc(1,\lfloor y\rfloor)$, and all real factors are regarded as complex numbers.
+<!-- lean: Formalism.LFunctionChainParameters.characterSumData.IsInert -->
+**Definition (Inert primes).** For an arithmetic datum \(D=(q,d,(I_p),(f_p))\) and a natural number \(p\), say that \(p\) is inert for \(D\) if
+\[
+p\ \text{is prime},\qquad p\neq 2,\qquad p\neq q,\qquad p\neq d,\qquad f_p\notin\Phi.
+\]
 
----
-
-## D10. `Formalism.LFunctionChainParameters.characterSumData.IsInert`
-
-Parameters: $D:\mathrm{ArithData}(H)$ and $p:\mathbb N$, both explicit. It defines the proposition
-
-$$
-\operatorname{IsInert}(D,p)
-\iff
-p\text{ is prime}
-\ \wedge\ p\neq 2
-\ \wedge\ p\neq D.q1
-\ \wedge\ p\neq D.d
-\ \wedge\ \neg \mathrm{InPhi}(D.frob(p)).
-$$
-
----
-
-## D11. `Formalism.LFunctionChainParameters.characterSumData.askP`
-
-Parameters: $D:\mathrm{ArithData}(H)$, $N:\mathbb N$, $a:\mathbb R$, $t:H$, $w:E_0\times H\to\mathbb R$, and $p:\mathbb N$, all explicit. It defines the real number
-
-$$
-\operatorname{askP}(D,N,a,t,w,p)
+<!-- lean: Formalism.LFunctionChainParameters.characterSumData.askP -->
+**Definition (Prime contribution to the arithmetic sum).** For an arithmetic datum \(D=(q,d,(I_p),(f_p))\), \(N\in\mathbb N\), \(a\in\mathbb R\), \(t\in H\), a weight function \(w:G\to\mathbb R\), and \(p\in\mathbb N\), define
+\[
+\operatorname{AskP}_D(N,a,t,w;p)
 =
-\sum_{\substack{i\in Icc(1,N)\\
-\neg \mathrm{InPhi}(i\bullet D.frob(p))}}
-\max\left(
-\frac{a}{p^i}
--
-w\bigl(\operatorname{partner}(t,\ i\bullet D.frob(p))\bigr),
-0
-\right).
-$$
+\sum_{\substack{1\le i\le N\\ i f_p\notin\Phi}}
+\max\left(\frac{a}{p^i}-w(\tau_t(i f_p)),0\right).
+\]
 
-Here $p^i$ is regarded as a real number in the denominator.
-
----
-
-## D12. `Formalism.LFunctionChainParameters.characterSumData.askD`
-
-Parameters: $D:\mathrm{ArithData}(H)$, $N:\mathbb N$, $a:\mathbb R$, $t:H$, and $w:E_0\times H\to\mathbb R$, all explicit. It defines the real number
-
-$$
-\operatorname{askD}(D,N,a,t,w)
+<!-- lean: Formalism.LFunctionChainParameters.characterSumData.askD -->
+**Definition (Ramified contribution to the arithmetic sum).** With the same notation, define
+\[
+\operatorname{AskD}_D(N,a,t,w)
 =
 \sum_{i=1}^{N}
-\sum_{\substack{g\in E_0\times H\\
-g-i\bullet D.frob(D.d)\in D.inertia(D.d)\\
-\neg \mathrm{InPhi}(g)}}
-\max\left(
-\frac{a}{D.d^{\,i}}
--
-w\bigl(\operatorname{partner}(t,g)\bigr),
-0
-\right).
-$$
+\sum_{\substack{g\in G\\ g-i f_d\in I_d,\ g\notin\Phi}}
+\max\left(\frac{a}{d^i}-w(\tau_t(g)),0\right).
+\]
 
-The outer sum is over $i\in Icc(1,N)$, and the inner sum is over all $g$ satisfying the two displayed conditions.
-
----
-
-## D13. `Formalism.LFunctionChainParameters.characterSumData.ASK`
-
-Parameters: $D:\mathrm{ArithData}(H)$, $N:\mathbb N$, $a:\mathbb R$, $t:H$, and $w:E_0\times H\to\mathbb R$, all explicit. It defines the real number
-
-$$
-\operatorname{ASK}(D,N,a,t,w)
+<!-- lean: Formalism.LFunctionChainParameters.characterSumData.ASK -->
+**Definition (The arithmetic sum).** With the same notation, define
+\[
+\operatorname{Ask}_D(N,a,t,w)
 =
-\sum_{\substack{p\in \{0,1,\dots,N\}\\
-\operatorname{IsInert}(D,p)}}
-2\log(p)\,\operatorname{askP}(D,N,a,t,w,p)
+\sum_{\substack{0\le p\le N\\ p\text{ inert for }D}}
+2\log(p)\,\operatorname{AskP}_D(N,a,t,w;p)
 +
-\log(D.d)\,\operatorname{askD}(D,N,a,t,w).
-$$
+\log(d)\,\operatorname{AskD}_D(N,a,t,w).
+\]
 
-The logarithm is the real logarithm, with natural numbers regarded as real numbers.
-
----
-
-## D14. `Formalism.LFunctionChainParameters.characterSumData.MAIN`
-
-Parameters: a function $\ell:\operatorname{AddChar}(E_0\times H,\mathbb C)\to\mathbb C$, $a:\mathbb R$, and $w:E_0\times H\to\mathbb R$, all explicit. It defines the complex number
-
-$$
-\operatorname{MAIN}(\ell,a,w)
+<!-- lean: Formalism.LFunctionChainParameters.characterSumData.MAIN -->
+**Definition (The main term).** For \(\ell:\widehat G\to\mathbb C\), \(a\in\mathbb R\), and \(w:G\to\mathbb R\), define
+\[
+\operatorname{Main}(\ell,a,w)
 =
-a\left[
-(\log a-1-\gamma)
-+
-\ell(\mathrm{chC})
--
-\frac{1}{|\mathrm{PhiSet}|}
-\sum_{\rho\in \mathrm{PhiSet}}
-\log(w(\rho))
-\right],
-$$
+a\left(
+\log a-1-\gamma+\ell(\chi_C)
+-\frac{1}{|\Phi|}\sum_{\rho\in\Phi}\log w(\rho)
+\right),
+\]
+viewed as a complex number.
 
-where $\gamma$ is the Euler–Mascheroni constant, the term $\log a-1-\gamma$ and the average of logarithms are regarded as real numbers and then embedded into $\mathbb C$, and $a$ is also regarded as a complex number. The cardinality $|\mathrm{PhiSet}|$ is used as a real denominator.
-
----
-
-## D15. `Formalism.LFunctionChainParameters.characterSumData.De`
-
-Parameters: $D:\mathrm{ArithData}(H)$, a function $\ell:\operatorname{AddChar}(E_0\times H,\mathbb C)\to\mathbb C$, $a:\mathbb R$, $t:H$, and $w:E_0\times H\to\mathbb R$, all explicit. It defines the complex number
-
-$$
-\operatorname{De}(D,\ell,a,t,w)
+<!-- lean: Formalism.LFunctionChainParameters.characterSumData.De -->
+**Definition (The error term).** For an arithmetic datum \(D\), \(\ell:\widehat G\to\mathbb C\), \(a\in\mathbb R\), \(t\in H\), and \(w:G\to\mathbb R\), define
+\[
+\operatorname{De}_D(\ell,a,t,w)
 =
-\frac{1}{|\mathrm{PhiSet}|}
-\sum_{\substack{g\in E_0\times H\\
-\neg\mathrm{InPhi}(g)}}
-\sum_{\psi:\operatorname{AddChar}(E_0\times H,\mathbb C)}
+\frac{1}{|\Phi|}
+\sum_{g\notin\Phi}
+\sum_{\psi\in\widehat G}
 \overline{\psi(g)}\,
-\bigl(w(\operatorname{partner}(t,g)):\mathbb C\bigr)\,
-\operatorname{GPsi}\!\left(D,\ell,\psi,
-\frac{a}{w(\operatorname{partner}(t,g))}\right).
-$$
+w(\tau_t(g))\,
+\Gamma_D\!\left(\ell,\psi,\frac{a}{w(\tau_t(g))}\right).
+\]
+Here \(w(\tau_t(g))\) is regarded as a complex number.
 
-The coefficient $1/|\mathrm{PhiSet}|$ is complex, and the outer sum is over all $g$ not satisfying `InPhi`.
+The remaining declarations are proposition-valued definitions. They are named conditions, not asserted theorems.
 
----
-
-## D16. `Formalism.LFunctionChainParameters.characterSumData.AskMainBalance`
-
-This defines a proposition depending on the ambient $H$. It asserts: for every $D:\mathrm{ArithData}(H)$, if $D$ satisfies `HostFacts`, then for every function $\ell:\operatorname{AddChar}(E_0\times H,\mathbb C)\to\mathbb C$, every $a:\mathbb R$, every $t:H$, and every $w:E_0\times H\to\mathbb R$, if
-
-$$
-0<a
-$$
-
-and
-
-$$
-\forall \rho:E_0\times H,\quad \mathrm{InPhi}(\rho)\implies 0<w(\rho),
-$$
-
-then for every $N:\mathbb N$, if
-
-$$
-\forall \rho:E_0\times H,\quad \mathrm{InPhi}(\rho)\implies \frac{a}{w(\rho)}\le N,
-$$
-
+<!-- lean: Formalism.LFunctionChainParameters.characterSumData.AskMainBalance -->
+**Definition (Ask–Main balance proposition).** For the fixed group \(H\), the proposition \(\mathrm{AskMainBalance}\) asserts the following. For every arithmetic datum \(D\) satisfying the host facts, every \(\ell:\widehat G\to\mathbb C\), every \(a\in\mathbb R\), \(t\in H\), and \(w:G\to\mathbb R\), if
+\[
+a>0,\qquad w(\rho)>0\quad(\rho\in\Phi),
+\]
+and if \(N\in\mathbb N\) satisfies
+\[
+\frac{a}{w(\rho)}\le N\qquad(\rho\in\Phi),
+\]
 then
-
-$$
-(\operatorname{ASK}(D,N,a,t,w):\mathbb C)
--
-\operatorname{MAIN}(\ell,a,w)
+\[
+\operatorname{Ask}_D(N,a,t,w)-\operatorname{Main}(\ell,a,w)
 =
-\operatorname{De}(D,\ell,a,t,w).
-$$
+\operatorname{De}_D(\ell,a,t,w)
+\]
+in \(\mathbb C\).
 
-The real-valued `ASK` is embedded into $\mathbb C$ in the displayed equality.
-
----
-
-## D17. `Formalism.LFunctionChainParameters.characterSumData.PrimValPow`
-
-This defines a proposition depending on the ambient $H$. It asserts: for every $D:\mathrm{ArithData}(H)$, every additive character $\psi:E_0\times H\to\mathbb C$, and all $p,i:\mathbb N$, if $p$ is prime and $1\le i$, then
-
-$$
-\operatorname{primVal}(D,\psi,p^i)
+<!-- lean: Formalism.LFunctionChainParameters.characterSumData.PrimValPow -->
+**Definition (Primitive-value power proposition).** For the fixed group \(H\), the proposition \(\mathrm{PrimValPow}\) asserts that for every arithmetic datum \(D\), every \(\psi\in\widehat G\), every prime \(p\), and every \(i\in\mathbb N\) with \(1\le i\),
+\[
+V_D(\psi,p^i)
 =
-\operatorname{cosetMean}\bigl(D.inertia(p),\ i\bullet D.frob(p),\ \psi\bigr).
-$$
+\operatorname{Av}_{I_p}(i f_p,\psi).
+\]
 
-Here $p^i$ is the natural power.
+<!-- lean: Formalism.LFunctionChainParameters.characterSumData.PrimValTriv -->
+**Definition (Trivial-character value proposition).** For the fixed group \(H\), the proposition \(\mathrm{PrimValTriv}\) asserts that for every arithmetic datum \(D\) and every \(n\in\mathbb N\),
+\[
+V_D(\mathbf 1_G,n)=1.
+\]
 
----
-
-## D18. `Formalism.LFunctionChainParameters.characterSumData.PrimValTriv`
-
-This defines a proposition depending on the ambient $H$. It asserts: for every $D:\mathrm{ArithData}(H)$ and every $n:\mathbb N$,
-
-$$
-\operatorname{primVal}(D,0,n)=1,
-$$
-
-where $0$ denotes the zero additive character and $1$ is the complex number one.
-
----
-
-## D19. `Formalism.LFunctionChainParameters.characterSumData.OrthoUnram`
-
-This defines a proposition depending on the ambient $H$. It asserts: for every $D:\mathrm{ArithData}(H)$, if $D$ satisfies `HostFacts`, then for all $p,i:\mathbb N$, if
-
-$$
-p\text{ is prime},\quad p\neq 2,\quad p\neq D.q1,\quad p\neq D.d,\quad 1\le i,
-$$
-
-then for every $g:E_0\times H$,
-
-$$
-\frac{1}{|\mathrm{PhiSet}|}
-\sum_{\psi:\operatorname{AddChar}(E_0\times H,\mathbb C)}
-\overline{\psi(g)}\,
-\operatorname{primVal}(D,\psi,p^i)
+<!-- lean: Formalism.LFunctionChainParameters.characterSumData.OrthoUnram -->
+**Definition (Unramified orthogonality proposition).** For the fixed group \(H\), the proposition \(\mathrm{OrthoUnram}\) asserts that for every arithmetic datum \(D\) satisfying the host facts, every prime \(p\) with \(p\neq 2\), \(p\neq q\), and \(p\neq d\), every \(i\in\mathbb N\) with \(1\le i\), and every \(g\in G\),
+\[
+\frac{1}{|\Phi|}
+\sum_{\psi\in\widehat G}
+\overline{\psi(g)}\,V_D(\psi,p^i)
 =
 \begin{cases}
-2,& i\bullet D.frob(p)=g,\\
-0,& \text{otherwise}.
+2,& i f_p=g,\\
+0,& i f_p\neq g.
 \end{cases}
-$$
+\]
 
-The equality is in $\mathbb C$, and the coefficient $1/|\mathrm{PhiSet}|$ is complex.
-
----
-
-## D20. `Formalism.LFunctionChainParameters.characterSumData.OrthoRam`
-
-This defines a proposition depending on the ambient $H$. It asserts: for every $D:\mathrm{ArithData}(H)$, all $p,i:\mathbb N$, and all $g:E_0\times H$, if $p$ is prime and $1\le i$, then
-
-$$
-\frac{1}{|\mathrm{PhiSet}|}
-\sum_{\psi:\operatorname{AddChar}(E_0\times H,\mathbb C)}
-\overline{\psi(g)}\,
-\operatorname{primVal}(D,\psi,p^i)
+<!-- lean: Formalism.LFunctionChainParameters.characterSumData.OrthoRam -->
+**Definition (Ramified orthogonality proposition).** For the fixed group \(H\), the proposition \(\mathrm{OrthoRam}\) asserts that for every arithmetic datum \(D\), every prime \(p\), every \(i\in\mathbb N\) with \(1\le i\), and every \(g\in G\),
+\[
+\frac{1}{|\Phi|}
+\sum_{\psi\in\widehat G}
+\overline{\psi(g)}\,V_D(\psi,p^i)
 =
 \begin{cases}
-\displaystyle \frac{2}{|D.inertia(p)|},&
-g-i\bullet D.frob(p)\in D.inertia(p),\\[2mm]
-0,& \text{otherwise},
+\dfrac{2}{|I_p|},& g-i f_p\in I_p,\\[2mm]
+0,& g-i f_p\notin I_p.
 \end{cases}
-$$
+\]
 
-where $|D.inertia(p)|$ is the cardinality of the underlying finite type of the additive subgroup $D.inertia(p)$, regarded as a complex number. No `HostFacts` assumption is included in this proposition.
-
----
-
-## D21. `Formalism.LFunctionChainParameters.characterSumData.ColourSum`
-
-This defines a proposition depending on the ambient $H$. It asserts: for every additive character $\psi:E_0\times H\to\mathbb C$,
-
-$$
-\sum_{\substack{g\in E_0\times H\\
-\neg\mathrm{InPhi}(g)}}
-\overline{\psi(g)}
+<!-- lean: Formalism.LFunctionChainParameters.characterSumData.ColourSum -->
+**Definition (Colour-sum proposition).** For the fixed group \(H\), the proposition \(\mathrm{ColourSum}\) asserts that for every \(\psi\in\widehat G\),
+\[
+\sum_{g\notin\Phi}\overline{\psi(g)}
 =
 \begin{cases}
-|\mathrm{PhiSet}|,& \psi=0,\\
--|\mathrm{PhiSet}|,& \psi=\mathrm{chC},\\
-0,& \text{otherwise},
+|\Phi|,& \psi=\mathbf 1_G,\\
+-|\Phi|,& \psi=\chi_C,\\
+0,& \psi\notin\{\mathbf 1_G,\chi_C\}.
 \end{cases}
-$$
+\]
 
-where all displayed integers are regarded as complex numbers. The character `chC` is the one from D4.
+<!-- lean: Formalism.LFunctionChainParameters.characterSumData.PartnerBij -->
+**Definition (Partner bijection proposition).** For the fixed group \(H\), the proposition \(\mathrm{PartnerBij}\) asserts that for every \(t\in H\), the partner map \(\tau_t\) maps \(G\setminus\Phi\) bijectively onto \(\Phi\):
+\[
+\tau_t:\{g\in G:g\notin\Phi\}\xrightarrow{\ \sim\ }\Phi.
+\]
 
----
-
-## D22. `Formalism.LFunctionChainParameters.characterSumData.PartnerBij`
-
-This defines a proposition depending on the ambient $H$. It asserts: for every $t:H$, the function
-
-$$
-g\mapsto \operatorname{partner}(t,g)
-$$
-
-is a bijection from the set
-
-$$
-\{g:E_0\times H\mid \neg\mathrm{InPhi}(g)\}
-$$
-
-onto the set
-
-$$
-\{\rho:E_0\times H\mid \mathrm{InPhi}(\rho)\}.
-$$
-
-In other words, `Set.BijOn (partner t)` holds between these two subsets.
-
----
-
-## D23. `Formalism.LFunctionChainParameters.characterSumData.DCosetSingle`
-
-This defines a proposition depending on the ambient $H$. It asserts: for every $D:\mathrm{ArithData}(H)$, if $D$ satisfies `HostFacts`, then for every $i:\mathbb N$, there exists a unique $g:E_0\times H$ such that
-
-$$
-g-i\bullet D.frob(D.d)\in D.inertia(D.d)
+<!-- lean: Formalism.LFunctionChainParameters.characterSumData.DCosetSingle -->
+**Definition (Ramified coset uniqueness proposition).** For the fixed group \(H\), the proposition \(\mathrm{DCosetSingle}\) asserts that for every arithmetic datum \(D\) satisfying the host facts and every \(i\in\mathbb N\), there exists a unique \(g\in G\) such that
+\[
+g-i f_d\in I_d
 \quad\text{and}\quad
-\neg\mathrm{InPhi}(g).
-$$
+g\notin\Phi.
+\]
 
----
-
-## D24. `Formalism.LFunctionChainParameters.characterSumData.AskExpansion`
-
-This defines a proposition depending on the ambient $H$. It asserts: for every $D:\mathrm{ArithData}(H)$, if $D$ satisfies `HostFacts`, then for every $a:\mathbb R$, $t:H$, and $w:E_0\times H\to\mathbb R$, if
-
-$$
-0<a
-$$
-
-and
-
-$$
-\forall \rho:E_0\times H,\quad \mathrm{InPhi}(\rho)\implies 0<w(\rho),
-$$
-
-then for every $N:\mathbb N$, if
-
-$$
-\forall \rho:E_0\times H,\quad \mathrm{InPhi}(\rho)\implies \frac{a}{w(\rho)}\le N,
-$$
-
-then
-
-$$
-(\operatorname{ASK}(D,N,a,t,w):\mathbb C)
+<!-- lean: Formalism.LFunctionChainParameters.characterSumData.AskExpansion -->
+**Definition (Ask expansion proposition).** For the fixed group \(H\), the proposition \(\mathrm{AskExpansion}\) asserts the following. For every arithmetic datum \(D\) satisfying the host facts, every \(a\in\mathbb R\), \(t\in H\), and \(w:G\to\mathbb R\), if
+\[
+a>0,\qquad w(\rho)>0\quad(\rho\in\Phi),
+\]
+and if \(N\in\mathbb N\) satisfies
+\[
+\frac{a}{w(\rho)}\le N\qquad(\rho\in\Phi),
+\]
+then, in \(\mathbb C\),
+\[
+\operatorname{Ask}_D(N,a,t,w)
 =
-\frac{1}{|\mathrm{PhiSet}|}
-\sum_{\substack{g\in E_0\times H\\
-\neg\mathrm{InPhi}(g)}}
-\sum_{\psi:\operatorname{AddChar}(E_0\times H,\mathbb C)}
+\frac{1}{|\Phi|}
+\sum_{g\notin\Phi}
+\sum_{\psi\in\widehat G}
 \overline{\psi(g)}
 \sum_{n=1}^{N}
-\Lambda(n)\,
-\operatorname{primVal}(D,\psi,n)\,
-\max\left(
-\frac{a}{n}
--
-w(\operatorname{partner}(t,g)),
-0
-\right),
-$$
-
-where the inner sum is over $n\in Icc(1,N)$, the von Mangoldt and primVal factors are complex, and the final maximum is a real number embedded into $\mathbb C$. The coefficient $1/|\mathrm{PhiSet}|$ is complex.
+\Lambda(n)\,V_D(\psi,n)\,
+\max\left(\frac{a}{n}-w(\tau_t(g)),0\right).
+\]
+The left-hand side is real-valued and is identified with its complex image.

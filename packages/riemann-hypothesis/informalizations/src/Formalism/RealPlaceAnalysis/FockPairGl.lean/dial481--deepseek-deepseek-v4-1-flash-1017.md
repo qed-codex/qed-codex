@@ -1,196 +1,182 @@
 ---
 module: "src/Formalism/RealPlaceAnalysis/FockPairGl.lean"
-declarations: ["Formalism.REAL.sgnv"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "02032a9211334a6eeb816e3bca5f55bb7a0d059e1c76320158439335357d853f", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 11, "undecided": 7, "verified": 1, "wrong": 3}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is placed in the `noncomputable` section, so its declarations are noncomputable. It opens the `MvPolynomial` namespace and all declarations live in the namespace `Formalism.REAL`. There are no module-level variables or assumptions; every parameter is either attached to a declaration or universally quantified inside a proposition. The module contains only definitions, including definitions of propositions; there are no theorems or instances to prove.
+This module constructs a Fock pairing on complex polynomials and uses two index sets with Boolean sign data to define signed annihilation and creation operators. The main assertions are the canonical commutation relations, the gl-relations together with mutual commutation of the two resulting families, adjointness of the operators with respect to the Fock pairing, and a Casimir identity for the associated number operator. The four assertions are stated as propositions; the module does not contain proofs of them.
 
-The polynomial rings appearing below are multivariate polynomial rings over the complex numbers. In D1 the variable set is an arbitrary type `σ`; this `σ` is allowed to live in any universe. In D2–D11 the variable set is `Fin M × Fin n'`, so the polynomial ring lives in the ordinary universe `Type`. The type of ℂ-linear endomorphisms of a polynomial ring is denoted below by $\operatorname{End}_{\mathbb C}$. Multiplication in this endomorphism ring is composition, and sums, differences, and scalar multiplications are taken in that ring. The symbols `X (i,a)` denote the polynomial variable indexed by the pair $(i,a)$, and `pderiv (i,a)` denotes partial differentiation with respect to that variable.
+<!-- lean: Formalism.REAL.fockF -->
+**Definition 1 (Fock pairing).** Let \(\Sigma\) be an index set and let \(\mathbb C[x_s:s\in\Sigma]\) be the polynomial algebra in variables indexed by \(\Sigma\). For a polynomial \(u\), let \(\operatorname{supp} u\) be the finite set of exponent vectors with nonzero coefficient, and let \(c_m(u)\) be the coefficient of the monomial \(x^m\). For \(u,v\in\mathbb C[x_s:s\in\Sigma]\), define
+\[
+\langle u,v\rangle_{\mathrm{Fock}}
+=
+\sum_{m\in\operatorname{supp} u}
+c_m(u)\,\overline{c_m(v)}
+\prod_{s\in\operatorname{supp} m} m(s)! .
+\]
+Here \(m:\Sigma\to\mathbb N\) is finitely supported, and the empty product is \(1\).
 
-The referenced declarations `Formalism.REAL.GlRel`, `Formalism.REAL.sgn`, and `Formalism.REAL.Cas` are used but not redefined here.
+We shall use the following imported notation. For a ring \(R\) and an \(r\times r\) matrix \(G=(G_{ab})_{a,b=1}^r\) over \(R\), write \(\mathrm{GlRel}(G)\) for the condition that
+\[
+G_{ab}G_{cd}-G_{cd}G_{ab}
+=
+\delta_{bc}G_{ad}-\delta_{da}G_{cb}
+\]
+for all \(a,b,c,d\in\{1,\dots,r\}\), where \(\delta\) is the Kronecker delta. For a Boolean-valued function \(\varepsilon\) on an index set, define \(\varsigma_\varepsilon(a,b)=1\) if \(\varepsilon_a=\varepsilon_b\), and \(\varsigma_\varepsilon(a,b)=-1\) otherwise. For a square matrix \(H=(H_{ab})_{a,b=1}^r\) over a ring, define
+\[
+\operatorname{Cas}(H)=\sum_{a,b=1}^r H_{ab}H_{ba}.
+\]
 
-D1. `Formalism.REAL.fockF`
+Fix nonnegative integers \(M,n\), and let
+\[
+\mathcal P_{M,n}=\mathbb C[x_{i,a}:1\le i\le M,\ 1\le a\le n].
+\]
+All operators below are complex-linear endomorphisms of \(\mathcal P_{M,n}\). Let \(D_{i,a}\) denote the formal partial derivative with respect to \(x_{i,a}\), and let \(X_{i,a}\) denote multiplication by \(x_{i,a}\).
 
-For an implicit type `σ` (any universe) and explicit complex multivariate polynomials $f,g$ in variables indexed by `σ`, the definition `fockF f g` is the complex number
+<!-- lean: Formalism.REAL.sgnv -->
+**Definition 2 (Boolean equality sign).** For functions
+\[
+\varepsilon:\{1,\dots,M\}\to\{\mathrm{true},\mathrm{false}\},
+\qquad
+\eta:\{1,\dots,n\}\to\{\mathrm{true},\mathrm{false}\},
+\]
+define the Boolean value \(\chi^{\varepsilon,\eta}_{i,a}\) to be true exactly when \(\varepsilon_i=\eta_a\), and false otherwise.
 
-$$
-\sum_{m\in \operatorname{supp}(f)}
-f_m\,\overline{g_m}\,
-\left(\prod_{k\in \operatorname{supp}(m)} (m_k)!\right),
-$$
-
-where $f_m$ and $g_m$ are the coefficients of the monomial $m$ in $f$ and $g$, respectively, $\operatorname{supp}(f)$ is the finite set of monomials with nonzero coefficient in $f$, $m_k$ is the exponent of the variable $k$ in the monomial $m$, and $\operatorname{supp}(m)$ is the finite set of variables with nonzero exponent in $m$. The factorial product is a natural number, then cast to $\mathbb C$. The complex conjugate is applied only to $g_m$. The result is a complex number.
-
-D2. `Formalism.REAL.sgnv`
-
-For implicit natural numbers $M,n'$, explicit functions $\varepsilon:\mathrm{Fin}\,M\to \mathrm{Bool}$, $\varepsilon':\mathrm{Fin}\,n'\to \mathrm{Bool}$, and explicit indices $i:\mathrm{Fin}\,M$, $a:\mathrm{Fin}\,n'$, the definition `sgnv ε ε' i a` is a Boolean value. It is true exactly when $\varepsilon(i)=\varepsilon'(a)$ under Boolean equality, and false otherwise. It is a Boolean equality test, not a real-valued sign.
-
-D3. `Formalism.REAL.bop`
-
-For implicit $M,n'$, explicit $\varepsilon:\mathrm{Fin}\,M\to\mathrm{Bool}$, $\varepsilon':\mathrm{Fin}\,n'\to\mathrm{Bool}$, $i:\mathrm{Fin}\,M$, and $a:\mathrm{Fin}\,n'$, the definition `bop ε ε' i a` is a ℂ-linear endomorphism of the polynomial ring in variables indexed by $\mathrm{Fin}\,M\times\mathrm{Fin}\,n'$. If `sgnv ε ε' i a` is true, i.e. if $\varepsilon(i)=\varepsilon'(a)$, then it is the partial derivative with respect to the variable indexed by $(i,a)$, regarded as a ℂ-linear endomorphism. If `sgnv ε ε' i a` is false, then it is multiplication by the variable $X_{(i,a)}$, regarded as a ℂ-linear endomorphism.
-
-D4. `Formalism.REAL.bpl`
-
-For the same implicit and explicit parameters as in D3, the definition `bpl ε ε' i a` is a ℂ-linear endomorphism of the same polynomial ring. If `sgnv ε ε' i a` is true, i.e. if $\varepsilon(i)=\varepsilon'(a)$, then it is multiplication by the variable $X_{(i,a)}$. If `sgnv ε ε' i a` is false, then it is the negative of the partial derivative with respect to the variable indexed by $(i,a)$, regarded as a ℂ-linear endomorphism.
-
-D5. `Formalism.REAL.Eg`
-
-For implicit $M,n'$, explicit $\varepsilon:\mathrm{Fin}\,M\to\mathrm{Bool}$, $\varepsilon':\mathrm{Fin}\,n'\to\mathrm{Bool}$, and explicit $i,j:\mathrm{Fin}\,M$, the definition `Eg ε ε' i j` is the ℂ-linear endomorphism
-
-$$
-\sum_{a\in \mathrm{Fin}\,n'}
-\bigl(\mathrm{bpl}_{\varepsilon,\varepsilon'}(i,a)\bigr)
-\bigl(\mathrm{bop}_{\varepsilon,\varepsilon'}(j,a)\bigr),
-$$
-
-where the product is multiplication in the endomorphism ring, i.e. composition, in the order written. The sum is finite over all $a:\mathrm{Fin}\,n'$.
-
-D6. `Formalism.REAL.Eg'`
-
-For implicit $M,n'$, explicit $\varepsilon:\mathrm{Fin}\,M\to\mathrm{Bool}$, $\varepsilon':\mathrm{Fin}\,n'\to\mathrm{Bool}$, and explicit $a,b:\mathrm{Fin}\,n'$, the definition `Eg' ε ε' a b` is the ℂ-linear endomorphism
-
-$$
--\sum_{i\in \mathrm{Fin}\,M}
-\bigl(\mathrm{bpl}_{\varepsilon,\varepsilon'}(i,b)\bigr)
-\bigl(\mathrm{bop}_{\varepsilon,\varepsilon'}(i,a)\bigr),
-$$
-
-where the product is endomorphism composition in the order written, and the minus sign applies to the whole sum.
-
-D7. `Formalism.REAL.NN`
-
-For implicit $M,n'$ and explicit $\varepsilon:\mathrm{Fin}\,M\to\mathrm{Bool}$, $\varepsilon':\mathrm{Fin}\,n'\to\mathrm{Bool}$, the definition `NN ε ε'` is the ℂ-linear endomorphism
-
-$$
-\sum_{i\in \mathrm{Fin}\,M} \mathrm{Eg}_{\varepsilon,\varepsilon'}(i,i).
-$$
-
-Thus it is the sum of the diagonal `Eg` endomorphisms over $i:\mathrm{Fin}\,M$.
-
-D8. `Formalism.REAL.CCR`
-
-The definition `CCR` is a proposition with no parameters. It asserts that for every choice of natural numbers $M,n'$, functions $\varepsilon:\mathrm{Fin}\,M\to\mathrm{Bool}$, $\varepsilon':\mathrm{Fin}\,n'\to\mathrm{Bool}$, indices $i,j:\mathrm{Fin}\,M$, and indices $a,b:\mathrm{Fin}\,n'$, all three of the following hold in the endomorphism ring:
-
-1. The commutator relation
-
-$$
-\mathrm{bop}(i,a)\,\mathrm{bpl}(j,b)
--
-\mathrm{bpl}(j,b)\,\mathrm{bop}(i,a)
+<!-- lean: Formalism.REAL.bop -->
+**Definition 3 (Signed annihilation operators).** For each \(i\in\{1,\dots,M\}\) and \(a\in\{1,\dots,n\}\), define
+\[
+A^{\varepsilon,\eta}_{i,a}
 =
 \begin{cases}
-1, & \text{if } i=j \text{ and } a=b,\\
-0, & \text{otherwise},
+D_{i,a}, & \chi^{\varepsilon,\eta}_{i,a}\text{ is true},\\
+X_{i,a}, & \chi^{\varepsilon,\eta}_{i,a}\text{ is false}.
 \end{cases}
-$$
+\]
 
-where $1$ is the identity endomorphism and $0$ is the zero endomorphism.
-
-2. All `bop` endomorphisms commute with each other:
-
-$$
-\mathrm{bop}(i,a)\,\mathrm{bop}(j,b)
+<!-- lean: Formalism.REAL.bpl -->
+**Definition 4 (Signed creation operators).** For each \(i\in\{1,\dots,M\}\) and \(a\in\{1,\dots,n\}\), define
+\[
+B^{\varepsilon,\eta}_{i,a}
 =
-\mathrm{bop}(j,b)\,\mathrm{bop}(i,a).
-$$
+\begin{cases}
+X_{i,a}, & \chi^{\varepsilon,\eta}_{i,a}\text{ is true},\\
+-D_{i,a}, & \chi^{\varepsilon,\eta}_{i,a}\text{ is false}.
+\end{cases}
+\]
 
-3. All `bpl` endomorphisms commute with each other:
-
-$$
-\mathrm{bpl}(i,a)\,\mathrm{bpl}(j,b)
+<!-- lean: Formalism.REAL.Eg -->
+**Definition 5 (Generators from the first index set).** For \(i,j\in\{1,\dots,M\}\), define
+\[
+E^{\varepsilon,\eta}_{ij}
 =
-\mathrm{bpl}(j,b)\,\mathrm{bpl}(i,a).
-$$
+\sum_{a=1}^{n} B^{\varepsilon,\eta}_{i,a}\circ A^{\varepsilon,\eta}_{j,a}.
+\]
 
-The parameters $\varepsilon,\varepsilon'$ are understood in all displayed endomorphisms.
-
-D9. `Formalism.REAL.FockPairGl`
-
-The definition `FockPairGl` is a proposition with no parameters. It asserts that for every choice of natural numbers $M,n'$ and functions $\varepsilon:\mathrm{Fin}\,M\to\mathrm{Bool}$, $\varepsilon':\mathrm{Fin}\,n'\to\mathrm{Bool}$, the following conjunction holds:
-
-1. The referenced predicate `Formalism.REAL.GlRel` holds for the family $\mathrm{Eg}_{\varepsilon,\varepsilon'}$, viewed as a family indexed by $\mathrm{Fin}\,M\times\mathrm{Fin}\,M$.
-2. The referenced predicate `Formalism.REAL.GlRel` holds for the family $\mathrm{Eg}'_{\varepsilon,\varepsilon'}$, viewed as a family indexed by $\mathrm{Fin}\,n'\times\mathrm{Fin}\,n'$.
-3. For every $i,j:\mathrm{Fin}\,M$ and every $a,b:\mathrm{Fin}\,n'$,
-
-$$
-\mathrm{Eg}_{\varepsilon,\varepsilon'}(i,j)\,
-\mathrm{Eg}'_{\varepsilon,\varepsilon'}(a,b)
+<!-- lean: Formalism.REAL.Eg' -->
+**Definition 6 (Generators from the second index set).** For \(a,b\in\{1,\dots,n\}\), define
+\[
+E'^{\varepsilon,\eta}_{ab}
 =
-\mathrm{Eg}'_{\varepsilon,\varepsilon'}(a,b)\,
-\mathrm{Eg}_{\varepsilon,\varepsilon'}(i,j),
-$$
+-\sum_{i=1}^{M} B^{\varepsilon,\eta}_{i,b}\circ A^{\varepsilon,\eta}_{i,a}.
+\]
 
-where the products are taken in the endomorphism ring.
-
-D10. `Formalism.REAL.FockAdj`
-
-The definition `FockAdj` is a proposition with no parameters. It asserts that for every choice of natural numbers $M,n'$, functions $\varepsilon:\mathrm{Fin}\,M\to\mathrm{Bool}$, $\varepsilon':\mathrm{Fin}\,n'\to\mathrm{Bool}$, and polynomials $f,g$ in variables indexed by $\mathrm{Fin}\,M\times\mathrm{Fin}\,n'$, the following three statements hold.
-
-1. For every $i:\mathrm{Fin}\,M$ and $a:\mathrm{Fin}\,n'$,
-
-$$
-\mathrm{fockF}\bigl(\mathrm{bop}_{\varepsilon,\varepsilon'}(i,a)f,\,g\bigr)
+<!-- lean: Formalism.REAL.NN -->
+**Definition 7 (Number operator).** Define
+\[
+\mathcal N^{\varepsilon,\eta}
 =
-s_{i,a}\,
-\mathrm{fockF}\bigl(f,\,\mathrm{bpl}_{\varepsilon,\varepsilon'}(i,a)g\bigr),
-$$
+\sum_{i=1}^{M} E^{\varepsilon,\eta}_{ii}.
+\]
 
-where $s_{i,a}$ is the complex number $1$ if `sgnv ε ε' i a` is true and $-1$ if it is false.
-
-2. For every $i,j:\mathrm{Fin}\,M$,
-
-$$
-\mathrm{fockF}\bigl(\mathrm{Eg}_{\varepsilon,\varepsilon'}(i,j)f,\,g\bigr)
-=
-\bigl(\mathrm{sgn}\,\varepsilon\,i\,j:\mathbb C\bigr)\,
-\mathrm{fockF}\bigl(f,\,\mathrm{Eg}_{\varepsilon,\varepsilon'}(j,i)g\bigr),
-$$
-
-where the referenced real sign `Formalism.REAL.sgn ε i j` is cast to a complex number.
-
-3. For every $a,b:\mathrm{Fin}\,n'$,
-
-$$
-\mathrm{fockF}\bigl(\mathrm{Eg}'_{\varepsilon,\varepsilon'}(a,b)f,\,g\bigr)
-=
-\bigl(\mathrm{sgn}\,\varepsilon'\,a\,b:\mathbb C\bigr)\,
-\mathrm{fockF}\bigl(f,\,\mathrm{Eg}'_{\varepsilon,\varepsilon'}(b,a)g\bigr),
-$$
-
-where the referenced real sign `Formalism.REAL.sgn ε' a b` is cast to a complex number.
-
-D11. `Formalism.REAL.FockCas`
-
-The definition `FockCas` is a proposition with no parameters. It asserts that for every choice of natural numbers $M,n'$ and functions $\varepsilon:\mathrm{Fin}\,M\to\mathrm{Bool}$, $\varepsilon':\mathrm{Fin}\,n'\to\mathrm{Bool}$, the following two identities hold in the endomorphism ring.
-
-1.
-
-$$
-\mathrm{NN}_{\varepsilon,\varepsilon'}
-=
--\sum_{a\in \mathrm{Fin}\,n'}
-\mathrm{Eg}'_{\varepsilon,\varepsilon'}(a,a).
-$$
-
-2.
-
-$$
-\mathrm{Cas}\bigl(\mathrm{Eg}_{\varepsilon,\varepsilon'}\bigr)
+<!-- lean: Formalism.REAL.CCR -->
+**Proposition 1 (Canonical commutation relations).** The assertion is that for all \(M,n,\varepsilon,\eta,i,j,a,b\),
+\[
+A^{\varepsilon,\eta}_{i,a}\circ B^{\varepsilon,\eta}_{j,b}
 -
-(M:\mathbb C)\bullet \mathrm{NN}_{\varepsilon,\varepsilon'}
+B^{\varepsilon,\eta}_{j,b}\circ A^{\varepsilon,\eta}_{i,a}
 =
-\mathrm{Cas}\bigl(\mathrm{Eg}'_{\varepsilon,\varepsilon'}\bigr)
--
-(n':\mathbb C)\bullet \mathrm{NN}_{\varepsilon,\varepsilon'},
-$$
+\delta_{i,j}\delta_{a,b} I,
+\]
+where \(I\) is the identity endomorphism of \(\mathcal P_{M,n}\), and
+\[
+A^{\varepsilon,\eta}_{i,a}\circ A^{\varepsilon,\eta}_{j,b}
+=
+A^{\varepsilon,\eta}_{j,b}\circ A^{\varepsilon,\eta}_{i,a},
+\qquad
+B^{\varepsilon,\eta}_{i,a}\circ B^{\varepsilon,\eta}_{j,b}
+=
+B^{\varepsilon,\eta}_{j,b}\circ B^{\varepsilon,\eta}_{i,a}.
+\]
 
-where `Formalism.REAL.Cas` is the referenced Casimir-type sum, the natural numbers $M$ and $n'$ are cast to complex scalars, and $\bullet$ denotes scalar multiplication of the endomorphism ring by complex numbers.
+<!-- lean: Formalism.REAL.FockPairGl -->
+**Proposition 2 (gl-relations and mutual commutation).** The assertion is that for all \(M,n,\varepsilon,\eta\),
+\[
+\mathrm{GlRel}(E^{\varepsilon,\eta}),
+\qquad
+\mathrm{GlRel}(E'^{\varepsilon,\eta}),
+\]
+where the ring multiplication in \(\mathrm{GlRel}\) is composition of endomorphisms, and that for all \(i,j,a,b\),
+\[
+E^{\varepsilon,\eta}_{ij}\circ E'^{\varepsilon,\eta}_{ab}
+=
+E'^{\varepsilon,\eta}_{ab}\circ E^{\varepsilon,\eta}_{ij}.
+\]
+
+<!-- lean: Formalism.REAL.FockAdj -->
+**Proposition 3 (Adjointness of the Fock operators).** The assertion is that for all \(M,n,\varepsilon,\eta\) and all \(f,g\in\mathcal P_{M,n}\), the following hold. For all \(i,a\),
+\[
+\left\langle A^{\varepsilon,\eta}_{i,a} f,g\right\rangle_{\mathrm{Fock}}
+=
+\tau^{\varepsilon,\eta}_{i,a}
+\left\langle f,B^{\varepsilon,\eta}_{i,a} g\right\rangle_{\mathrm{Fock}},
+\]
+where \(\tau^{\varepsilon,\eta}_{i,a}=1\) if \(\chi^{\varepsilon,\eta}_{i,a}\) is true and \(\tau^{\varepsilon,\eta}_{i,a}=-1\) otherwise. For all \(i,j\),
+\[
+\left\langle E^{\varepsilon,\eta}_{ij} f,g\right\rangle_{\mathrm{Fock}}
+=
+\varsigma_\varepsilon(i,j)
+\left\langle f,E^{\varepsilon,\eta}_{ji} g\right\rangle_{\mathrm{Fock}}.
+\]
+For all \(a,b\),
+\[
+\left\langle E'^{\varepsilon,\eta}_{ab} f,g\right\rangle_{\mathrm{Fock}}
+=
+\varsigma_\eta(a,b)
+\left\langle f,E'^{\varepsilon,\eta}_{ba} g\right\rangle_{\mathrm{Fock}}.
+\]
+
+<!-- lean: Formalism.REAL.FockCas -->
+**Proposition 4 (Casimir identity).** The assertion is that for all \(M,n,\varepsilon,\eta\),
+\[
+\mathcal N^{\varepsilon,\eta}
+=
+-\sum_{a=1}^{n} E'^{\varepsilon,\eta}_{aa},
+\]
+and
+\[
+\operatorname{Cas}(E^{\varepsilon,\eta})
+-
+M\,\mathcal N^{\varepsilon,\eta}
+=
+\operatorname{Cas}(E'^{\varepsilon,\eta})
+-
+n\,\mathcal N^{\varepsilon,\eta},
+\]
+where \(M\) and \(n\) are regarded as complex scalars, and
+\[
+\operatorname{Cas}(E^{\varepsilon,\eta})
+=
+\sum_{i,j=1}^{M} E^{\varepsilon,\eta}_{ij}\circ E^{\varepsilon,\eta}_{ji},
+\qquad
+\operatorname{Cas}(E'^{\varepsilon,\eta})
+=
+\sum_{a,b=1}^{n} E'^{\varepsilon,\eta}_{ab}\circ E'^{\varepsilon,\eta}_{ba}.
+\]

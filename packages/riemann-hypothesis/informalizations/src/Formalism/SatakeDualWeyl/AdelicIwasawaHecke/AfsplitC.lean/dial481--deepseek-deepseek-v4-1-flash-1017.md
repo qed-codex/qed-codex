@@ -1,534 +1,304 @@
 ---
 module: "src/Formalism/SatakeDualWeyl/AdelicIwasawaHecke/AfsplitC.lean"
-declarations: ["Formalism.UG.P.afsplitC", "Formalism.UG.P.afsplitC_apply", "Formalism.UG.P.afsplit_om_eps_IE", "Formalism.UG.P.afsplit_om_idem", "Formalism.UG.P.afsplit_smul_map", "Formalism.UG.P.afsplitC_mul", "Formalism.UG.P.afsplit_one_map", "Formalism.UG.P.afsplitC_one", "Formalism.UG.P.afsplitC_decomp", "Formalism.UG.P.afsplitC_prV", "Formalism.UG.P.afsplitC_prV_ne", "Formalism.UG.P.afsplitC_C", "Formalism.UG.P.afsplitC_J", "Formalism.UG.P.afsplitU", "Formalism.UG.P.afsplitU_coe", "Formalism.UG.P.afsplitU_mul"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "4badb3caa757b909d198a9d7b8fb1d59a25fb780a157e30fe20704130b108dc9", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 19, "undecided": 3, "verified": 16, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-This is a noncomputable section in the namespace `Formalism.UG.P`, with `Formalism.UG` opened. All type variables lie in `Type` (universe 0).
+The module constructs a matrix-level splitting at a finite place of a number field and proves that it is multiplicative, compatible with natural projections and with coefficient-algebra endomorphisms, and that it sends a pair of local and global unitary stabilizer subgroups into the corresponding global subgroup. The central object is the map
+\[
+C_v(M,N)=\iota_v(M)+\delta_v N,
+\]
+where \(\iota_v\) inserts the \(v\)-component and \(\delta_v=1-\varepsilon_v\) is the complementary idempotent. The main theorem is that the induced unit-level map \(\Phi_v\) carries \(U_{\sigma,J}(F_v)\times U_{\sigma,J}(\mathbb A_F)\) into \(U_{\sigma,J}(\mathbb A_F)\).
 
-Throughout, let:
+Let \(F\) be a number field with ring of integers \(\mathcal O_F\), and let \(v\) be a height-one prime of \(\mathcal O_F\). Write \(F_v\) for the \(v\)-adic completion of \(F\), and \(\mathbb A_F\) for the finite adele ring of \(F\). Let \(E\) be a commutative \(F\)-algebra, and set
+\[
+R_v=E\otimes_F F_v,\qquad R=E\otimes_F\mathbb A_F.
+\]
+For a finite index set \(n\), write \(\mathrm M_n(A)\) for the ring of \(n\times n\) matrices over a commutative ring \(A\), and \(\mathrm{GL}_n(A)\) for its group of units.
 
-- $F$ be a type with `Field F` and `NumberField F`;
-- $E$ be a type with `CommRing E` and `Algebra F E`;
-- $n$ be a type with `Fintype n` and `DecidableEq n`;
-- $v$ be a height-one spectrum of the ring of integers $\mathcal O_F$ of $F$;
-- $F_v$ denote the $v$-adic completion `v.adicCompletion F`;
-- $\mathbb A$ denote the finite adele ring `FiniteAdeleRing (𝓞 F) F`;
-- $R_v = E \otimes_F F_v$;
-- $R = E \otimes_F \mathbb A$;
-- $\epsilon_v = \text{afsplitEps } E \ v \in R$;
-- $I_v = \text{afsplitIE } v : R_v \to R$;
-- $P_v = \text{prV } v : R \to R_v$;
-- $\iota_R = \text{inclE } R : E \to E \otimes_F R$;
-- for a ring homomorphism $\phi$ on matrix entries, $\operatorname{cT}_\phi$ denotes `Formalism.UG.cT φ`;
-- for an $F$-algebra endomorphism $\sigma : E \to_F E$, $\sigma_R = \text{sigR } \sigma \ R$.
+The insertion map \(\iota_v:R_v\to R\) is the \(E\)-linearization of the map \(F_v\to\mathbb A_F\) that places an element in the \(v\)-component and zero in all other components. It is a nonunital ring homomorphism. Put
+\[
+\varepsilon_v=\iota_v(1_{R_v})\in R,\qquad \delta_v=1_R-\varepsilon_v.
+\]
+Let \(\pi_v:R\to R_v\) be the ring homomorphism induced by evaluation of a finite adele at \(v\). The componentwise definitions give
+\[
+\varepsilon_v^2=\varepsilon_v,\qquad
+\varepsilon_v\iota_v(x)=\iota_v(x),\qquad
+\pi_v\iota_v(x)=x,\qquad
+\pi_v(\varepsilon_v)=1_{R_v},
+\]
+and, for every \(y\in R\),
+\[
+\iota_v(\pi_v(y))+\delta_v y=y.
+\]
+If \(w\neq v\) is another height-one prime, then \(\pi_w\iota_v(x)=0\) and \(\pi_w(\varepsilon_v)=0\).
 
-The local notation in the source is:
+For a commutative \(F\)-algebra \(A\), let
+\[
+\jmath_A:E\to E\otimes_F A,\qquad \jmath_A(e)=e\otimes 1_A,
+\]
+and apply \(\jmath_A\) entrywise to matrices over \(E\). For an \(F\)-algebra endomorphism \(\sigma:E\to E\), let
+\[
+\Sigma_{\sigma,A}:E\otimes_F A\to E\otimes_F A
+\]
+be \(\sigma\otimes\mathrm{id}_A\). For a commutative ring \(A\) and a ring endomorphism \(\tau:A\to A\), define
+\[
+T_\tau(X)=\bigl(\tau(X_{ij})\bigr)^{\mathsf T}
+\]
+for \(X\in\mathrm M_n(A)\), where the superscript denotes transpose.
 
-$$
-\mathbb A = \text{FiniteAdeleRing}(\mathcal O_F,F),\qquad
-R_v = E \otimes_F F_v,\qquad
-R = E \otimes_F \mathbb A.
-$$
+<!-- lean: Formalism.UG.P.afsplitC -->
+**Definition 1 (Matrix splitting at a finite place).** For \(M\in\mathrm M_n(R_v)\) and \(N\in\mathrm M_n(R)\), define
+\[
+C_v(M,N)=\iota_v(M)+\delta_v N,
+\]
+where \(\iota_v(M)\) is applied entrywise and \(\delta_v N\) denotes scalar multiplication of the matrix \(N\) by \(\delta_v\).
 
-In the signatures below, the type variables $F,E,n$ and all typeclass assumptions are implicit. The parameters $v,M,N,\sigma,J,h,k,\dots$ are explicit. For declarations that do not mention $n$, the variable $n$ and its instances are absent from the signature.
+<!-- lean: Formalism.UG.P.afsplitC_apply -->
+**Lemma 2 (Entry formula).** For all \(M\in\mathrm M_n(R_v)\), \(N\in\mathrm M_n(R)\), and \(i,j\in n\),
+\[
+C_v(M,N)_{ij}=\iota_v(M_{ij})+\delta_v N_{ij}.
+\]
 
----
+This is immediate from Definition 1.
 
-## D1. `Formalism.UG.P.afsplitC`
+<!-- lean: Formalism.UG.P.afsplit_om_eps_IE -->
+**Lemma 3 (Complement kills the inserted local part).** For every \(x\in R_v\),
+\[
+\delta_v\iota_v(x)=0.
+\]
 
-For $M \in M_{n,n}(R_v)$ and $N \in M_{n,n}(R)$, define
+Indeed, since \(\iota_v\) is a nonunital ring homomorphism and \(\varepsilon_v=\iota_v(1_{R_v})\),
+\[
+\delta_v\iota_v(x)=\iota_v(x)-\varepsilon_v\iota_v(x)
+=\iota_v(x)-\iota_v(1_{R_v})\iota_v(x)
+=\iota_v(x)-\iota_v(x)=0.
+\]
 
-$$
-\text{afsplitC}_v(M,N)
+<!-- lean: Formalism.UG.P.afsplit_om_idem -->
+**Lemma 4 (Complement is idempotent).** One has
+\[
+\delta_v^2=\delta_v.
+\]
+
+Using \(\varepsilon_v^2=\varepsilon_v\),
+\[
+(1_R-\varepsilon_v)^2=1_R-2\varepsilon_v+\varepsilon_v^2
+=1_R-\varepsilon_v.
+\]
+
+<!-- lean: Formalism.UG.P.afsplit_smul_map -->
+**Lemma 5 (Complement kills the inserted local matrix).** For every \(M\in\mathrm M_n(R_v)\),
+\[
+\delta_v\,\iota_v(M)=0
+\]
+entrywise.
+
+For each entry, this is Lemma 3 applied to \(M_{ij}\).
+
+<!-- lean: Formalism.UG.P.afsplitC_mul -->
+**Lemma 6 (Multiplicativity of the splitting map).** For \(M,M'\in\mathrm M_n(R_v)\) and \(N,N'\in\mathrm M_n(R)\),
+\[
+C_v(M,N)\,C_v(M',N')=C_v(MM',NN').
+\]
+
+Write \(\Delta(N)=\delta_v N\). The product expands as
+\[
+(\iota_v(M)+\Delta(N))(\iota_v(M')+\Delta(N')).
+\]
+The local-local term is \(\iota_v(MM')\), because \(\iota_v\) is multiplicative and \(n\) is finite so matrix products are finite sums. The mixed terms vanish by Lemma 3 and commutativity of \(R\). The complementary term is
+\[
+\Delta(N)\Delta(N')=\delta_v^2 NN'=\delta_v NN'=\Delta(NN')
+\]
+by Lemma 4. Hence the product is \(\iota_v(MM')+\delta_v NN'=C_v(MM',NN')\).
+
+<!-- lean: Formalism.UG.P.afsplit_one_map -->
+**Lemma 7 (Insertion of the identity matrix).** For the identity matrices \(I_n^{R_v}\) and \(I_n^R\),
+\[
+\iota_v(I_n^{R_v})=\varepsilon_v I_n^R.
+\]
+
+On the diagonal this is \(\iota_v(1_{R_v})=\varepsilon_v\); off the diagonal both sides are zero.
+
+<!-- lean: Formalism.UG.P.afsplitC_one -->
+**Lemma 8 (Splitting preserves the identity).** One has
+\[
+C_v(I_n^{R_v},I_n^R)=I_n^R.
+\]
+
+By Lemma 7,
+\[
+C_v(I_n^{R_v},I_n^R)
+=\varepsilon_v I_n^R+(1_R-\varepsilon_v)I_n^R
+=I_n^R.
+\]
+
+<!-- lean: Formalism.UG.P.afsplitC_decomp -->
+**Lemma 9 (Reconstruction from the \(v\)-component).** For every \(N\in\mathrm M_n(R)\),
+\[
+C_v(N\mathbin{\cdot}\pi_v,N)=N,
+\]
+where \(\pi_v\) is applied entrywise.
+
+For each entry \(y=N_{ij}\), the component decomposition gives
+\[
+\iota_v(\pi_v(y))+\delta_v y=y.
+\]
+Applying this entrywise proves the claim.
+
+<!-- lean: Formalism.UG.P.afsplitC_prV -->
+**Lemma 10 (Projection recovers the local factor).** For \(M\in\mathrm M_n(R_v)\) and \(N\in\mathrm M_n(R)\),
+\[
+\pi_v(C_v(M,N))=M,
+\]
+where \(\pi_v\) is applied entrywise.
+
+Using the entry formula,
+\[
+\pi_v(\iota_v(M_{ij})+\delta_v N_{ij})
+=M_{ij}+\pi_v(\delta_v)\pi_v(N_{ij}).
+\]
+Since \(\pi_v(\varepsilon_v)=1_{R_v}\), we have \(\pi_v(\delta_v)=0\), so the result is \(M_{ij}\).
+
+<!-- lean: Formalism.UG.P.afsplitC_prV_ne -->
+**Lemma 11 (Projection at another place ignores the local factor).** Let \(w\neq v\). For \(M\in\mathrm M_n(R_v)\) and \(N\in\mathrm M_n(R)\),
+\[
+\pi_w(C_v(M,N))=\pi_w(N),
+\]
+where both projections are applied entrywise.
+
+Since \(w\neq v\), we have \(\pi_w(\iota_v(M_{ij}))=0\) and \(\pi_w(\varepsilon_v)=0\). Hence \(\pi_w(\delta_v)=1_{R_w}\), and
+\[
+\pi_w\bigl(\iota_v(M_{ij})+\delta_v N_{ij}\bigr)
+=0+\pi_w(N_{ij})=\pi_w(N_{ij}).
+\]
+
+<!-- lean: Formalism.UG.P.afsplitC_C -->
+**Lemma 12 (Overwriting the local factor).** For \(M,M'\in\mathrm M_n(R_v)\) and \(N\in\mathrm M_n(R)\),
+\[
+C_v(M,C_v(M',N))=C_v(M,N).
+\]
+
+Expanding,
+\[
+C_v(M,C_v(M',N))
+=\iota_v(M)+\delta_v\iota_v(M')+\delta_v^2N.
+\]
+The middle term vanishes by Lemma 3, and \(\delta_v^2=\delta_v\) by Lemma 4. Thus the expression equals \(\iota_v(M)+\delta_vN=C_v(M,N)\).
+
+<!-- lean: Formalism.UG.P.afsplitC_cT -->
+**Lemma 13 (Equivariance under an algebra endomorphism).** Let \(\sigma:E\to E\) be an \(F\)-algebra endomorphism, \(M\in\mathrm M_n(R_v)\), and \(N\in\mathrm M_n(R)\). Then
+\[
+T_{\Sigma_{\sigma,\mathbb A_F}}\bigl(C_v(M,N)\bigr)
 =
-M.\mathrm{map}(I_v) + (1-\epsilon_v)\bullet N
-\in M_{n,n}(R).
-$$
-
-Here $M.\mathrm{map}(I_v)$ applies $I_v$ entrywise, and $(1-\epsilon_v)\bullet N$ is entrywise scalar multiplication by $1-\epsilon_v \in R$.
-
-Parameters: $F,E,n$ implicit with their assumptions; $v,M,N$ explicit. The definition is noncomputable.
-
----
-
-## D2. `Formalism.UG.P.afsplitC_apply`
-
-For $M \in M_{n,n}(R_v)$, $N \in M_{n,n}(R)$, and $i,j \in n$,
-
-$$
-\text{afsplitC}_v(M,N)_{ij}
-=
-I_v(M_{ij}) + (1-\epsilon_v)N_{ij}.
-$$
-
-The proof is immediate from the definition, entrywise.
-
----
-
-## D3. `Formalism.UG.P.afsplit_om_eps_IE`
-
-For $x \in R_v$,
-
-$$
-(1-\epsilon_v)\, I_v(x) = 0
-$$
-
-in $R$.
-
-Proof: expand
-
-$$
-(1-\epsilon_v)I_v(x)
-=
-I_v(x)-\epsilon_v I_v(x).
-$$
-
-The reference theorem `Formalism.UG.P.afsplit_eps_mul_IE` gives
-$\epsilon_v I_v(x)=I_v(x)$, so the difference is zero.
-
----
-
-## D4. `Formalism.UG.P.afsplit_om_idem`
-
-In $R$,
-
-$$
-(1-\epsilon_v)^2 = 1-\epsilon_v.
-$$
-
-Proof: this is a linear combination of the idempotence relation
-$\epsilon_v^2=\epsilon_v$, which is the reference theorem
-`Formalism.UG.P.afsplit_eps_idem`.
-
----
-
-## D5. `Formalism.UG.P.afsplit_smul_map`
-
-For $M \in M_{n,n}(R_v)$,
-
-$$
-(1-\epsilon_v)\bullet M.\mathrm{map}(I_v) = 0
-$$
-
-in $M_{n,n}(R)$.
-
-Proof: compare entries. For each $i,j$, the entry is
-
-$$
-(1-\epsilon_v)I_v(M_{ij}),
-$$
-
-which is zero by D3.
-
----
-
-## D6. `Formalism.UG.P.afsplitC_mul`
-
-For $M,M' \in M_{n,n}(R_v)$ and $N,N' \in M_{n,n}(R)$,
-
-$$
-\text{afsplitC}_v(M,N)\,\text{afsplitC}_v(M',N')
-=
-\text{afsplitC}_v(MM',NN').
-$$
-
-Proof: expand both sides using the definition of `afsplitC`. The two cross terms vanish using D5 and associativity of scalar multiplication on matrices. The lower-right term is
-
-$$
-((1-\epsilon_v)\bullet N)((1-\epsilon_v)\bullet N')
-=
-(1-\epsilon_v)\bullet (NN'),
-$$
-
-using D4. The upper-left term uses that $I_v$ is a ring homomorphism, hence $I_v$ commutes with matrix multiplication entrywise. Combining these gives the stated product formula.
-
----
-
-## D7. `Formalism.UG.P.afsplit_one_map`
-
-Let $1_{R_v}$ and $1_R$ denote the identity matrices in $M_{n,n}(R_v)$ and $M_{n,n}(R)$, respectively. Then
-
-$$
-(1_{R_v}).\mathrm{map}(I_v)
-=
-\epsilon_v \bullet 1_R.
-$$
-
-Proof: first show $I_v(1_{R_v})=\epsilon_v$. The reference theorem
-`Formalism.UG.P.afsplit_decomp` applied to the element $1 \in R$ gives
-
-$$
-I_v(P_v(1)) = \epsilon_v \cdot 1.
-$$
-
-Since $P_v(1)=1$, this gives $I_v(1)=\epsilon_v$. Comparing entries of the identity matrix then gives the result: diagonal entries are $\epsilon_v$, off-diagonal entries are $0$.
-
----
-
-## D8. `Formalism.UG.P.afsplitC_one`
-
-For the identity matrices $1 \in M_{n,n}(R_v)$ and $1 \in M_{n,n}(R)$,
-
-$$
-\text{afsplitC}_v(1,1)=1.
-$$
-
-Proof: using D7,
-
-$$
-\text{afsplitC}_v(1,1)
-=
-\epsilon_v\bullet 1 + (1-\epsilon_v)\bullet 1
-=
-(\epsilon_v + (1-\epsilon_v))\bullet 1
-=
-1.
-$$
-
----
-
-## D9. `Formalism.UG.P.afsplitC_decomp`
-
-For $N \in M_{n,n}(R)$,
-
-$$
-\text{afsplitC}_v\bigl(N.\mathrm{map}(P_v),N\bigr)=N.
-$$
-
-Proof: compare entries. For each $i,j$, the reference theorem
-`Formalism.UG.P.afsplit_decomp` gives
-
-$$
-I_v(P_v(N_{ij})) = \epsilon_v N_{ij}.
-$$
-
-Therefore the $(i,j)$-entry of the left side is
-
-$$
-\epsilon_v N_{ij} + (1-\epsilon_v)N_{ij} = N_{ij}.
-$$
-
----
-
-## D10. `Formalism.UG.P.afsplitC_prV`
-
-For $M \in M_{n,n}(R_v)$ and $N \in M_{n,n}(R)$,
-
-$$
-\bigl(\text{afsplitC}_v(M,N)\bigr).\mathrm{map}(P_v)=M.
-$$
-
-Proof: compare entries. The reference theorem
-`Formalism.UG.P.afsplit_prV_IE` gives
-
-$$
-P_v(I_v(M_{ij}))=M_{ij}.
-$$
-
-Also, the reference theorem `Formalism.UG.P.afsplit_prV_eps` gives
-$P_v(\epsilon_v)=1$. Hence
-
-$$
-P_v((1-\epsilon_v)N_{ij})
-=
-(1-P_v(\epsilon_v))P_v(N_{ij})
-=
-0.
-$$
-
-Thus the entry reduces to $M_{ij}$.
-
----
-
-## D11. `Formalism.UG.P.afsplitC_prV_ne`
-
-Let $w$ be another height-one spectrum of $\mathcal O_F$ with $w \ne v$. For $M \in M_{n,n}(R_v)$ and $N \in M_{n,n}(R)$,
-
-$$
-\bigl(\text{afsplitC}_v(M,N)\bigr).\mathrm{map}(P_w)
-=
-N.\mathrm{map}(P_w).
-$$
-
-Proof: compare entries. The reference theorem
-`Formalism.UG.P.afsplit_prV_IE_ne` gives
-
-$$
-P_w(I_v(M_{ij}))=0.
-$$
-
-The reference theorem `Formalism.UG.P.afsplit_prV_eps_ne` gives
-$P_w(\epsilon_v)=0$. Hence
-
-$$
-P_w((1-\epsilon_v)N_{ij})
-=
-(1-P_w(\epsilon_v))P_w(N_{ij})
-=
-P_w(N_{ij}).
-$$
-
-So the $I_v$-part vanishes and the second part remains.
-
----
-
-## D12. `Formalism.UG.P.afsplitC_C`
-
-For $M,M' \in M_{n,n}(R_v)$ and $N \in M_{n,n}(R)$,
-
-$$
-\text{afsplitC}_v\bigl(M,\text{afsplitC}_v(M',N)\bigr)
-=
-\text{afsplitC}_v(M,N).
-$$
-
-Proof: expand
-
-$$
-\text{afsplitC}_v(M',N)
-=
-M'.\mathrm{map}(I_v) + (1-\epsilon_v)\bullet N.
-$$
-
-Applying `afsplitC` again gives
-
-$$
-M.\mathrm{map}(I_v)
-+
-(1-\epsilon_v)\bullet M'.\mathrm{map}(I_v)
-+
-(1-\epsilon_v)^2\bullet N.
-$$
-
-The middle term is zero by D5, and
-$(1-\epsilon_v)^2=1-\epsilon_v$ by D4. The result is
-$M.\mathrm{map}(I_v)+(1-\epsilon_v)\bullet N$.
-
----
-
-## D13. `Formalism.UG.P.afsplitC_cT`
-
-Let $\sigma : E \to_F E$ be an $F$-algebra endomorphism. For $M \in M_{n,n}(R_v)$ and $N \in M_{n,n}(R)$,
-
-$$
-\operatorname{cT}_{\sigma_R}\bigl(\text{afsplitC}_v(M,N)\bigr)
-=
-\text{afsplitC}_v\bigl(
-\operatorname{cT}_{\sigma_{F_v}}(M),
-\operatorname{cT}_{\sigma_R}(N)
-\bigr).
-$$
-
-Here $\sigma_{F_v}=\text{sigR } \sigma \ F_v$ and
-$\sigma_R=\text{sigR } \sigma \ R$.
-
-Proof: compare entries. The reference theorem
-`Formalism.UG.P.afsplit_sigR_IE` says that $I_v$ commutes with the corresponding `sigR` maps. The reference theorem `Formalism.UG.P.afsplit_sigR_eps` says that
-$\sigma_R(\epsilon_v)=\epsilon_v$. Applying these entrywise gives the displayed identity.
-
----
-
-## D14. `Formalism.UG.P.afsplitC_J`
-
-For $J \in M_{n,n}(E)$,
-
-$$
-J.\mathrm{map}(\iota_R)
-=
-\text{afsplitC}_v\bigl(
-J.\mathrm{map}(\iota_{F_v}),
-J.\mathrm{map}(\iota_R)
-\bigr).
-$$
-
-Here $\iota_{F_v}=\text{inclE } F_v$ and $\iota_R=\text{inclE } R$.
-
-Proof: compare entries. For each entry $a \in E$, the reference theorem
-`Formalism.UG.P.afsplit_decomp` applied to $\iota_R(a)$ gives
-
-$$
-I_v(P_v(\iota_R(a))) = \epsilon_v \iota_R(a).
-$$
-
-The reference theorem `Formalism.UG.P.afsplit_prV_inclE` gives
-
-$$
-P_v(\iota_R(a)) = \iota_{F_v}(a).
-$$
-
-Hence
-
-$$
-I_v(\iota_{F_v}(a)) = \epsilon_v \iota_R(a).
-$$
-
-Therefore the right-hand entry is
-
-$$
-\epsilon_v \iota_R(a) + (1-\epsilon_v)\iota_R(a)
-=
-\iota_R(a).
-$$
-
----
-
-## D15. `Formalism.UG.P.afsplitU`
-
-For $h \in GL_n(R_v)$ and $k \in GL_n(R)$, define a unit
-
-$$
-\text{afsplitU}_v(h,k) \in GL_n(R)
-$$
-
-whose underlying matrix is
-
-$$
-\text{afsplitC}_v(h,k).
-$$
-
-Its inverse has underlying matrix
-
-$$
-\text{afsplitC}_v(h^{-1},k^{-1}).
-$$
-
-The unit axioms are verified using D6 and D8:
-
-$$
-\text{afsplitC}_v(h,k)\text{afsplitC}_v(h^{-1},k^{-1})
-=
-\text{afsplitC}_v(hh^{-1},kk^{-1})
-=
-\text{afsplitC}_v(1,1)
-=
-1,
-$$
-
-and similarly in the reverse order.
-
-Parameters: $F,E,n$ implicit; $v,h,k$ explicit. The definition is noncomputable.
-
----
-
-## D16. `Formalism.UG.P.afsplitU_coe`
-
-For $h \in GL_n(R_v)$ and $k \in GL_n(R)$,
-
-$$
-\bigl(\text{afsplitU}_v(h,k) : M_{n,n}(R)\bigr)
-=
-\text{afsplitC}_v(h,k).
-$$
-
-This holds by definition.
-
----
-
-## D17. `Formalism.UG.P.afsplitU_inv_coe`
-
-For $h \in GL_n(R_v)$ and $k \in GL_n(R)$,
-
-$$
-\bigl((\text{afsplitU}_v(h,k))^{-1} : M_{n,n}(R)\bigr)
-=
-\text{afsplitC}_v(h^{-1},k^{-1}).
-$$
-
-This holds by definition.
-
----
-
-## D18. `Formalism.UG.P.afsplitU_mul`
-
-For $h,h' \in GL_n(R_v)$ and $k,k' \in GL_n(R)$,
-
-$$
-\text{afsplitU}_v(hh',kk')
-=
-\text{afsplitU}_v(h,k)\,\text{afsplitU}_v(h',k').
-$$
-
-Proof: use extensionality of units by comparing underlying matrices. By D16, both sides have underlying matrix given by D6:
-
-$$
-\text{afsplitC}_v(hh',kk')
-=
-\text{afsplitC}_v(h,k)\text{afsplitC}_v(h',k').
-$$
-
----
-
-## D19. `Formalism.UG.P.afsplitU_mem`
-
-Let $\sigma : E \to_F E$ be an $F$-algebra endomorphism and $J \in M_{n,n}(E)$. Let
-$h \in GL_n(R_v)$ and $k \in GL_n(R)$. Suppose
-
-$$
-h \in \mathrm{UPts}(\sigma,J,F_v),
+C_v\bigl(T_{\Sigma_{\sigma,F_v}}(M),\,T_{\Sigma_{\sigma,\mathbb A_F}}(N)\bigr).
+\]
+
+The insertion and the idempotent \(\varepsilon_v\) are natural under \(\sigma\otimes\mathrm{id}\): for \(x\in R_v\),
+\[
+\Sigma_{\sigma,\mathbb A_F}(\iota_v(x))=\iota_v(\Sigma_{\sigma,F_v}(x)),
 \qquad
-k \in \mathrm{UPts}(\sigma,J,\mathbb A),
-$$
+\Sigma_{\sigma,\mathbb A_F}(\varepsilon_v)=\varepsilon_v,
+\]
+hence \(\Sigma_{\sigma,\mathbb A_F}(\delta_v)=\delta_v\). Applying these identities entrywise and then transposing gives the stated formula.
 
-where $\mathrm{UPts}$ is the subgroup from the reference material. Then
-
-$$
-\text{afsplitU}_v(h,k) \in \mathrm{UPts}(\sigma,J,\mathbb A).
-$$
-
-Proof: write $g=\text{afsplitU}_v(h,k)$. Membership in
-$\mathrm{UPts}(\sigma,J,\mathbb A)$ reduces to the matrix equation
-
-$$
-\operatorname{cT}_{\sigma_R}(g)\; J_R\; g = J_R,
-$$
-
-where $J_R=J.\mathrm{map}(\iota_R)$. By D16, $g=\text{afsplitC}_v(h,k)$. By D14,
-
-$$
-J_R=\text{afsplitC}_v(J_{F_v},J_R),
-$$
-
-where $J_{F_v}=J.\mathrm{map}(\iota_{F_v})$. By D13,
-
-$$
-\operatorname{cT}_{\sigma_R}(g)
+<!-- lean: Formalism.UG.P.afsplitC_J -->
+**Lemma 14 (Matrices over the coefficient algebra split trivially).** For every \(J\in\mathrm M_n(E)\),
+\[
+\jmath_{\mathbb A_F}(J)
 =
-\text{afsplitC}_v\bigl(
-\operatorname{cT}_{\sigma_{F_v}}(h),
-\operatorname{cT}_{\sigma_R}(k)
-\bigr).
-$$
+C_v\bigl(\jmath_{F_v}(J),\,\jmath_{\mathbb A_F}(J)\bigr).
+\]
 
-Using D6 twice, the left side becomes
+For each entry \(a=J_{ij}\), we have \(\pi_v(\jmath_{\mathbb A_F}(a))=\jmath_{F_v}(a)\). The component decomposition gives
+\[
+\jmath_{\mathbb A_F}(a)
+=\iota_v(\jmath_{F_v}(a))+\delta_v\jmath_{\mathbb A_F}(a).
+\]
+Applying this entrywise yields the matrix identity.
 
-$$
-\text{afsplitC}_v\bigl(
-\operatorname{cT}_{\sigma_{F_v}}(h)J_{F_v}h,
-\operatorname{cT}_{\sigma_R}(k)J_R k
-\bigr).
-$$
+<!-- lean: Formalism.UG.P.afsplitU -->
+**Definition 15 (The unit-level splitting map).** Define
+\[
+\Phi_v:\mathrm{GL}_n(R_v)\times\mathrm{GL}_n(R)\to\mathrm{GL}_n(R)
+\]
+by taking \(\Phi_v(h,k)\) to be the unit whose underlying matrix is \(C_v(h,k)\). Its inverse is the unit with underlying matrix \(C_v(h^{-1},k^{-1})\); this follows from Lemma 6 and Lemma 8.
 
-The hypotheses on $h$ and $k$ give
+<!-- lean: Formalism.UG.P.afsplitU_coe -->
+**Lemma 16 (Underlying matrix of the unit-level splitting).** For \(h\in\mathrm{GL}_n(R_v)\) and \(k\in\mathrm{GL}_n(R)\),
+\[
+\Phi_v(h,k)=C_v(h,k)
+\]
+as matrices.
 
-$$
-\operatorname{cT}_{\sigma_{F_v}}(h)J_{F_v}h=J_{F_v},
+This is the definition of \(\Phi_v\).
+
+<!-- lean: Formalism.UG.P.afsplitU_inv_coe -->
+**Lemma 17 (Underlying matrix of the inverse).** For \(h\in\mathrm{GL}_n(R_v)\) and \(k\in\mathrm{GL}_n(R)\),
+\[
+\Phi_v(h,k)^{-1}=C_v(h^{-1},k^{-1})
+\]
+as matrices.
+
+This is the inverse formula built into Definition 15.
+
+<!-- lean: Formalism.UG.P.afsplitU_mul -->
+**Lemma 18 (Multiplicativity of the unit-level splitting).** For \(h,h'\in\mathrm{GL}_n(R_v)\) and \(k,k'\in\mathrm{GL}_n(R)\),
+\[
+\Phi_v(hh',kk')=\Phi_v(h,k)\Phi_v(h',k').
+\]
+
+On underlying matrices, Lemma 6 gives
+\[
+C_v(hh',kk')=C_v(h,k)C_v(h',k').
+\]
+Since equality of units is equality of underlying matrices, the claim follows.
+
+For an \(F\)-algebra endomorphism \(\sigma:E\to E\) and \(J\in\mathrm M_n(E)\), define, for each commutative \(F\)-algebra \(A\),
+\[
+U_{\sigma,J}(A)=\{g\in\mathrm{GL}_n(E\otimes_F A):
+T_{\Sigma_{\sigma,A}}(g)\,\jmath_A(J)\,g=\jmath_A(J)\},
+\]
+with \(\jmath_A(J)\) applied entrywise. This is the unitary stabilizer subgroup determined by \(\sigma\) and \(J\).
+
+<!-- lean: Formalism.UG.P.afsplitU_mem -->
+**Theorem 19 (Membership in the global unitary stabilizer).** Let \(\sigma:E\to E\) be an \(F\)-algebra endomorphism and \(J\in\mathrm M_n(E)\). If
+\[
+h\in U_{\sigma,J}(F_v),\qquad k\in U_{\sigma,J}(\mathbb A_F),
+\]
+then
+\[
+\Phi_v(h,k)\in U_{\sigma,J}(\mathbb A_F).
+\]
+
+Write \(J_v=\jmath_{F_v}(J)\) and \(J_{\mathbb A}=\jmath_{\mathbb A_F}(J)\). By Lemma 14,
+\[
+J_{\mathbb A}=C_v(J_v,J_{\mathbb A}).
+\]
+The membership hypotheses say
+\[
+T_{\Sigma_{\sigma,F_v}}(h)J_vh=J_v,
 \qquad
-\operatorname{cT}_{\sigma_R}(k)J_R k=J_R.
-$$
-
-Thus the expression is
-
-$$
-\text{afsplitC}_v(J_{F_v},J_R),
-$$
-
-which equals $J_R$ by D14. Hence $g\in \mathrm{UPts}(\sigma,J,\mathbb A)$.
+T_{\Sigma_{\sigma,\mathbb A_F}}(k)J_{\mathbb A}k=J_{\mathbb A}.
+\]
+Using Lemma 16, Lemma 13, and Lemma 6, we compute:
+\[
+\begin{aligned}
+T_{\Sigma_{\sigma,\mathbb A_F}}(\Phi_v(h,k))\,J_{\mathbb A}\,\Phi_v(h,k)
+&=T_{\Sigma_{\sigma,\mathbb A_F}}(C_v(h,k))\,C_v(J_v,J_{\mathbb A})\,C_v(h,k)\\
+&=C_v\bigl(T_{\Sigma_{\sigma,F_v}}(h),T_{\Sigma_{\sigma,\mathbb A_F}}(k)\bigr)
+  C_v(J_v,J_{\mathbb A})\,C_v(h,k)\\
+&=C_v\bigl(T_{\Sigma_{\sigma,F_v}}(h)J_vh,\,
+          T_{\Sigma_{\sigma,\mathbb A_F}}(k)J_{\mathbb A}k\bigr)\\
+&=C_v(J_v,J_{\mathbb A})\\
+&=J_{\mathbb A}.
+\end{aligned}
+\]
+Thus \(\Phi_v(h,k)\) satisfies the defining relation of \(U_{\sigma,J}(\mathbb A_F)\).

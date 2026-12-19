@@ -1,237 +1,125 @@
 ---
 module: "src/Formalism/SatakeDualWeyl/AdelicIwasawaHecke/GlintPrincRelIndexNeZero.lean"
-declarations: ["Formalism.UG.P.glint_finite_quotient_of_dvr", "Formalism.UG.P.GL_integral_hecke_commute"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "6d736c48c87505daa978809bcc7427494efdf7fb5ba1b4a7f9c838d2ab017cf2", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 9, "undecided": 3, "verified": 2, "wrong": 4}
 ---
 
-# Setting
-
-The module is in the namespace `Formalism.UG.P` and opens `Formalism.UG`. The first five declarations work in a generic setting with a field $L$ and a finite decidable index type $n$. All matrices below are $n\times n$ matrices over $L$. For a subring $O\subseteq L$, let
-
-$$
-B_O:\operatorname{GL}_n(O)\to \operatorname{GL}_n(L)
-$$
-
-be the entrywise extension along the inclusion $O\hookrightarrow L$. This is `Formalism.UG.bc` applied to $O$. Its image is the subgroup denoted `Formalism.UG.GLint n O`; write this image as $G_O$. For an ideal $I\triangleleft O$, let
-
-$$
-\operatorname{red}_I:\operatorname{GL}_n(O)\to \operatorname{GL}_n(O/I)
-$$
-
-be reduction modulo $I$. The principal congruence subgroup
-
-$$
-P_n(O,I)\subseteq \operatorname{GL}_n(L)
-$$
-
-is the image under $B_O$ of the kernel of $\operatorname{red}_I$. This is `Formalism.UG.princ O.subtype I`. A matrix is said to have entries in $O$ when it lies in the range of the entrywise map on matrices induced by $O\hookrightarrow L$.
-
-The adic setting uses a number field $F$, its ring of integers $\mathcal O_F$, and a height-one spectrum $v$ of $\mathcal O_F$. The notation $v.\mathrm{adicCompletion}(F)$ denotes the associated completion, and $v.\mathrm{adicCompletionIntegers}(F)$ denotes its valuation subring of integral elements.
-
-The declaration D8 is independent of the generic variables and uses an arbitrary commutative ring $R$ in `Type*`. All listed declarations are theorems; there are no definitions, structures, classes, or noncomputable definitions to describe.
-
-## D1. `Formalism.UG.P.glint_mem_range_of_integral`
-
-Let $L$ be a field, let $n$ be a finite decidable type, let $O\subseteq L$ be a subring, and let $U\in \operatorname{GL}_n(L)$. Assume:
-
-1. the matrix of $U$ has all entries in $O$;
-2. the matrix of $U^{-1}$ has all entries in $O$.
-
-Then $U$ belongs to the image of $B_O$, i.e. $U\in G_O=\operatorname{GLint}_n(O)$.
-
-Proof: choose matrices $A,B$ over $O$ whose entrywise images in matrices over $L$ are respectively $U$ and $U^{-1}$. The entrywise inclusion of matrix rings over $O$ into matrix rings over $L$ is injective. Since $U U^{-1}=1$ and $U^{-1}U=1$, injectivity gives $AB=1$ and $BA=1$ in matrices over $O$. Thus $A$ is a unit of the matrix ring, i.e. an element of $\operatorname{GL}_n(O)$, and its image under $B_O$ is $U$. Hence $U$ lies in the range of $B_O$.
-
-## D2. `Formalism.UG.P.glint_conj_integral`
-
-Let $L$ be a field, $n$ a finite decidable type, $O\subseteq L$ a subring, $g\in \operatorname{GL}_n(L)$, and $c\in O$. Assume:
-
-1. the matrix $c\,g$ has entries in $O$;
-2. the matrix $c\,g^{-1}$ has entries in $O$.
-
-Let $h\in \operatorname{GL}_n(O)$, and assume that the reduction of $h$ modulo the ideal $(c^2)=$ `Ideal.span {c*c}` is the identity matrix. Then the matrix
-
-$$
-g^{-1}\,B_O(h)\,g
-$$
-
-has all entries in $O$, i.e. lies in the range of the entrywise inclusion of matrices over $O$ into matrices over $L$.
-
-Proof: the hypothesis that $h$ reduces to the identity modulo $(c^2)$ means that every entry of $h-1$ is divisible by $c^2$ in $O$. Hence there is a matrix $E$ over $O$ such that, after embedding into $L$,
-
-$$
-B_O(h)=1+c^2 E.
-$$
-
-Then
-
-$$
-g^{-1}B_O(h)g
-=1+(c g^{-1})\,E\,(c g).
-$$
-
-By the two integrality assumptions, both $c g^{-1}$ and $c g$ have entries in $O$, and $E$ also has entries in $O$. Therefore the product has entries in $O$, and adding the identity preserves this property.
-
-## D3. `Formalism.UG.P.glint_princ_le_map_conj`
-
-Let $L$ be a field, $n$ a finite decidable type, $O\subseteq L$ a subring, $g\in \operatorname{GL}_n(L)$, and $c\in O$. Assume again:
-
-1. $c g$ has entries in $O$;
-2. $c g^{-1}$ has entries in $O$.
-
-Then the principal congruence subgroup modulo $(c^2)$,
-
-$$
-P_n(O,(c^2)),
-$$
-
-is contained in the conjugate by $g$ of $G_O=\operatorname{GLint}_n(O)$:
-
-$$
-P_n(O,(c^2))\le g\,G_O\,g^{-1}.
-$$
-
-Here the conjugation automorphism maps $x$ to $g x g^{-1}$.
-
-Proof: let $k\in P_n(O,(c^2))$. By definition of the principal congruence subgroup, there is $h\in \operatorname{GL}_n(O)$ such that $k=B_O(h)$ and such that $h$ reduces to the identity modulo $(c^2)$. Apply D2 to $h$ to see that
-
-$$
-g^{-1} k g=g^{-1}B_O(h)g
-$$
-
-has entries in $O$. The inverse of this element is
-
-$$
-g^{-1}k^{-1}g=g^{-1}B_O(h^{-1})g,
-$$
-
-and $h^{-1}$ also reduces to the identity modulo $(c^2)$. Applying D2 to $h^{-1}$ shows that this inverse matrix also has entries in $O$. By D1, $g^{-1} k g\in G_O$. Therefore $k=g(g^{-1}kg)g^{-1}\in gG_Og^{-1}$.
-
-## D4. `Formalism.UG.P.glint_princ_relIndex_ne_zero`
-
-Let $L$ be a field, $n$ a finite decidable type, $O\subseteq L$ a subring, and let $I\triangleleft O$ be an ideal. Assume the quotient $O/I$ is finite. Then the relative index of the principal congruence subgroup $P_n(O,I)$ inside $G_O=B_O(\operatorname{GL}_n(O))$ is nonzero:
-
-$$
-[\,G_O:P_n(O,I)\,]\ne 0.
-$$
-
-In the module this is stated as
-
-$$
-(P_n(O,I)).\mathrm{relIndex}(G_O)\ne 0.
-$$
-
-A zero natural-number index is the convention for an infinite index; nonzero means finite relative index.
-
-Proof: since $O/I$ is finite, the matrix group $\operatorname{GL}_n(O/I)$ is finite. The reduction map
-
-$$
-\operatorname{GL}_n(O)\to \operatorname{GL}_n(O/I)
-$$
-
-therefore has a kernel of finite index in $\operatorname{GL}_n(O)$. The principal congruence subgroup $P_n(O,I)$ is the image under $B_O$ of this kernel. Using standard relative-index identities for images under the map $B_O$, the relative index of $P_n(O,I)$ in $G_O$ reduces to the index in $\operatorname{GL}_n(O)$ of the join of that kernel with the kernel of $B_O$. This join contains the kernel of reduction, so it also has finite index. Hence the relative index in question is nonzero.
-
-## D5. `Formalism.UG.P.glint_exists_denom`
-
-Let $L$ be a field, $n$ a finite decidable type, and let $A$ be a valuation subring of $L$. For every $g\in \operatorname{GL}_n(L)$, there exists a nonzero element $c$ of the underlying subring of $A$ such that both $c g$ and $c g^{-1}$ have entries in $A$:
-
-$$
-\exists c\in A,\quad c\ne 0,\quad
-(c g)\text{ has entries in }A,\quad
-(c g^{-1})\text{ has entries in }A.
-$$
-
-Here $c$ is viewed as an element of $L$ when multiplying matrices over $L$.
-
-Proof: form the finite family consisting of all entries of $g$ together with all entries of $g^{-1}$. Since $L$ is the fraction field of the valuation subring $A$, there exists a nonzero element $b$ of $A$, indeed an element of the nonzero divisors of $A$, such that $b$ times every entry of the family lies in $A$. Taking $c=b$ gives the required nonzero denominator. The two matrix integrality assertions follow entrywise.
-
-## D6. `Formalism.UG.P.glint_exists_approx`
-
-Let $F$ be a number field, let $\mathcal O_F$ be its ring of integers, and let $v$ be a height-one spectrum of $\mathcal O_F$. For every
-
-$$
-x\in v.\mathrm{adicCompletionIntegers}(F),
-$$
-
-there exists $r\in \mathcal O_F$ such that
-
-$$
-\operatorname{Valued}.v\!\left(x-\operatorname{algebraMap}(\mathcal O_F\to v.\mathrm{adicCompletion}(F))(r)\right)<1,
-$$
-
-where $x$ is viewed in the completion $v.\mathrm{adicCompletion}(F)$.
-
-Proof: this is exactly the statement of the existing result `Bl.NearbyExistence.goal1`, applied to $v$ and $x$. The proof in this module invokes that result directly.
-
-## D7. `Formalism.UG.P.glint_finite_residueField`
-
-Let $F$ be a number field and let $v$ be a height-one spectrum of its ring of integers. Then the residue field
-
-$$
-\operatorname{ResidueField}\bigl(v.\mathrm{adicCompletionIntegers}(F)\bigr)
-$$
-
-is finite.
-
-Proof: define a ring homomorphism from $\mathcal O_F$ to this residue field by composing the algebra map $\mathcal O_F\to v.\mathrm{adicCompletionIntegers}(F)$ with the residue map of the local ring $v.\mathrm{adicCompletionIntegers}(F)$. An element $r\in \mathcal O_F$ lying in the prime ideal $v.\mathrm{asIdeal}$ maps to $0$: its valuation is less than $1$, so its image lies in the maximal ideal of the adic completion integers, and hence has residue $0$.
-
-The map is surjective. Given an element of the residue field, choose a lift $x$ in $v.\mathrm{adicCompletionIntegers}(F)$. By D6, choose $r\in\mathcal O_F$ with $x-r$ of valuation less than $1$. Then $x-r$ lies in the maximal ideal, so $x$ and $r$ have the same residue. Thus every residue class comes from $\mathcal O_F$.
-
-Therefore the induced map from the quotient $\mathcal O_F/v.\mathrm{asIdeal}$ to the residue field is surjective. The quotient $\mathcal O_F/v.\mathrm{asIdeal}$ is finite because $v$ is a height-one prime of the ring of integers of a number field. Hence the residue field is finite, as a quotient of a finite set.
-
-## D8. `Formalism.UG.P.glint_finite_quotient_of_dvr`
-
-Let $R$ be a commutative ring in `Type*`, assumed to be a domain and a discrete valuation ring. Assume the residue field of $R$ is finite:
-
-$$
-\operatorname{Finite}\bigl(\operatorname{ResidueField}(R)\bigr).
-$$
-
-Let $I\triangleleft R$ be a nonzero ideal, i.e. $I\ne\bot$. Then the quotient $R/I$ is finite.
-
-Proof: choose an irreducible element $\varpi$ of the discrete valuation ring $R$. Every nonzero ideal is a power of the maximal ideal; more precisely, since $I\ne\bot$, there exists $m$ such that
-
-$$
-I=( \varpi^m)=(\mathrm{maximalIdeal}(R))^m.
-$$
-
-It remains to show that $R/(\varpi^k)$ is finite for every $k$. This is proved by induction on $k$. The case $k=0$ is the quotient by the unit ideal, which is the zero ring and is finite. For the induction step, one uses the canonical quotient relation between $R/(\varpi^{k+1})$, $R/(\varpi^k)$, and the successive quotient
-
-$$
-(\varpi^k)/(\varpi^{k+1}).
-$$
-
-This successive quotient is identified with the residue field $R/(\varpi)$ by the standard power-quotient equivalences. Since the residue field is finite by hypothesis and the earlier quotient $R/(\varpi^k)$ is finite by induction, the larger quotient $R/(\varpi^{k+1})$ is finite. Thus $R/I$ is finite for $I=(\varpi^m)$.
-
-## D9. `Formalism.UG.P.GL_integral_hecke_commute`
-
-This theorem proves the proposition `Formalism.UG.GLintComm`. Unfolded, the statement is: for every number field $F$, every height-one spectrum $v$ of its ring of integers, and every natural number $n$, the subgroup
-
-$$
-G=\operatorname{GLint}_{\operatorname{Fin} n}\!\left((v.\mathrm{adicCompletionIntegers}(F)).\mathrm{toSubring}\right)
-$$
-
-of $\operatorname{GL}_n(v.\mathrm{adicCompletion}(F))$ is commensurated. In the form used by the proof, for every $g\in \operatorname{GL}_n(v.\mathrm{adicCompletion}(F))$, the conjugate $gGg^{-1}$ has nonzero relative index in $G$.
-
-Proof: fix $F$, $v$, $n$, and an arbitrary $g$. Apply D5 to the valuation subring $A=v.\mathrm{adicCompletionIntegers}(F)$ and to $g$. This gives a nonzero $c$ in the underlying subring of $A$ such that both $c g$ and $c g^{-1}$ have entries in $A$.
-
-Apply D3 to this $A$, $g$, and $c$. It gives
-
-$$
-P_n(A,(c^2))\le gGg^{-1}.
-$$
-
-Since $c\ne0$, the ideal $(c^2)$ is nonzero. By D7, the residue field of $A$ is finite. Applying D8 to the discrete valuation ring $A$ and the nonzero ideal $(c^2)$ gives that
-
-$$
-A/(c^2)
-$$
-
-is finite. Then D4, applied with $I=(c^2)$, gives that the relative index of $P_n(A,(c^2))$ in $G$ is nonzero.
-
-Finally, the inclusion $P_n(A,(c^2))\le gGg^{-1}$ implies by the standard divisibility property of relative indices that the relative index of $gGg^{-1}$ in $G$ divides the relative index of $P_n(A,(c^2))$ in $G$. Since the latter is nonzero, the former is nonzero as well. Because $g$ was arbitrary, every conjugate of $G$ has nonzero relative index in $G$. Hence $G$ is commensurated, which is precisely `Formalism.UG.GLintComm`.
+# Mathematical Exposition
+
+This module proves that the integral general linear group inside a general linear group over an adic completion is commensurated. For a number field \(F\), a height-one prime \(v\) of its ring of integers, and a natural number \(m\), the subgroup \(\Gamma_{O_v,m}\) of \(\operatorname{GL}_m(F_v)\) is commensurated in \(\operatorname{GL}_m(F_v)\), where \(F_v\) is the \(v\)-adic completion of \(F\) and \(O_v\) is the underlying subring of the \(v\)-adic completion integers. The proof clears denominators for an arbitrary element \(w\in\operatorname{GL}_m(F_v)\), uses a principal congruence subgroup modulo the square of a denominator, and combines finite residue field and discrete valuation ring arguments to show that this congruence subgroup has finite index in the integral group.
+
+For a finite set \(N\) and a commutative ring \(R\), \(\operatorname{GL}_N(R)\) denotes the general linear group of invertible \(N\times N\) matrices over \(R\). For a natural number \(m\), \(\operatorname{GL}_m(R)\) denotes \(\operatorname{GL}_{\{0,\dots,m-1\}}(R)\). If \(f:R\to S\) is a ring homomorphism, \(\operatorname{GL}_N(f):\operatorname{GL}_N(R)\to\operatorname{GL}_N(S)\) denotes the group homomorphism induced by applying \(f\) entrywise to matrices. Matrix products are composed in the usual right-to-left order.
+
+Let \(L\) be a field, \(N\) a finite set, and \(O\subset L\) a subring. Write \(\iota_O:O\to L\) for the inclusion. Set
+\[
+\Gamma_O=\operatorname{GL}_N(\iota_O)(\operatorname{GL}_N(O))\subseteq \operatorname{GL}_N(L).
+\]
+When \(N=\{0,\dots,m-1\}\), we write \(\Gamma_{O,m}\) for \(\Gamma_O\). For an ideal \(J\subset O\), let \(\pi_J:O\to O/J\) be the quotient map and let
+\[
+\operatorname{red}_J=\operatorname{GL}_N(\pi_J):\operatorname{GL}_N(O)\to\operatorname{GL}_N(O/J)
+\]
+be reduction modulo \(J\). The principal congruence subgroup modulo \(J\) is
+\[
+P_O(J)=\operatorname{GL}_N(\iota_O)(\ker \operatorname{red}_J)\subseteq \Gamma_O.
+\]
+For subgroups \(H,K\) of a group \(G\), the relative index of \(H\) in \(K\) is the index \([K : H\cap K]\). A subgroup \(K\le G\) is *commensurated* if for every \(g\in G\), the subgroup \(K\cap gKg^{-1}\) has finite index in \(K\), that is,
+\[
+[K : K\cap gKg^{-1}] < \infty,
+\]
+where \(gKg^{-1}=\{gkg^{-1}:k\in K\}\).
+
+<!-- lean: Formalism.UG.P.glint_mem_range_of_integral -->
+**Lemma 1 (Integral matrix and inverse with entries in a subring give an integral unit).** Let \(L\) be a field, \(N\) a finite type, \(O\subset L\) a subring, and \(U\in\operatorname{GL}_N(L)\). If the underlying matrices of \(U\) and \(U^{-1}\) have all entries in \(O\), then \(U\in\Gamma_O\).
+
+Proof. Choose \(C,D\in M_N(O)\) whose images under entrywise inclusion are the matrices of \(U\) and \(U^{-1}\), respectively. Entrywise inclusion is injective, so \(CD=1\) and \(DC=1\) in \(M_N(O)\). Hence \(C\in\operatorname{GL}_N(O)\) with inverse \(D\), and \(U=\operatorname{GL}_N(\iota_O)(C)\in\Gamma_O\). \(\square\)
+
+Consequently, for \(U\in\operatorname{GL}_N(L)\), the condition \(U\in\Gamma_O\) is equivalent to both \(U\) and \(U^{-1}\) having all entries in \(O\).
+
+<!-- lean: Formalism.UG.P.glint_conj_integral -->
+**Lemma 2 (Conjugating a principal congruence matrix stays integral).** Let \(L\) be a field, \(N\) a finite set, \(O\subset L\) a subring, \(g\in\operatorname{GL}_N(L)\), and \(\alpha\in O\). Put \(J_\alpha=(\alpha^2)\subset O\), the principal ideal generated by \(\alpha^2\). Assume the matrices \(\alpha g\) and \(\alpha g^{-1}\) have all entries in \(O\). Let \(h\in\operatorname{GL}_N(O)\) satisfy \(\operatorname{red}_{J_\alpha}(h)=1\). Then the underlying matrix of
+\[
+g^{-1}\operatorname{GL}_N(\iota_O)(h)g
+\]
+has all entries in \(O\).
+
+Proof. The congruence \(h\equiv 1\pmod{J_\alpha}\) means \(h=1+\alpha^2 E\) for some matrix \(E\) over \(O\). Let \(M=\operatorname{GL}_N(\iota_O)(h)\). Then \(M=1+\alpha^2\operatorname{GL}_N(\iota_O)(E)\). Since the scalar \(\alpha\) commutes with matrix entries,
+\[
+g^{-1}Mg=1+(\alpha g^{-1})\operatorname{GL}_N(\iota_O)(E)(\alpha g).
+\]
+By hypothesis, \(\alpha g^{-1}\) and \(\alpha g\) have entries in \(O\), and \(\operatorname{GL}_N(\iota_O)(E)\) has entries in \(O\). Hence the right-hand side has entries in \(O\). \(\square\)
+
+<!-- lean: Formalism.UG.P.glint_princ_le_map_conj -->
+**Proposition 3 (Principal congruence subgroup lies in a conjugate of the integral group).** Under the hypotheses of Lemma 2,
+\[
+P_O(J_\alpha)\le g\Gamma_O g^{-1}.
+\]
+
+Proof. Let \(k\in P_O(J_\alpha)\). Then \(k=\operatorname{GL}_N(\iota_O)(h)\) for some \(h\in\operatorname{GL}_N(O)\) with \(\operatorname{red}_{J_\alpha}(h)=1\). Put \(s=g^{-1}kg=g^{-1}\operatorname{GL}_N(\iota_O)(h)g\). Lemma 2 shows that \(s\) has all entries in \(O\). Since \(h^{-1}\) also reduces to the identity modulo \(J_\alpha\), Lemma 2 applied to \(h^{-1}\) shows that
+\[
+s^{-1}=g^{-1}\operatorname{GL}_N(\iota_O)(h^{-1})g
+\]
+also has all entries in \(O\). By Lemma 1, \(s\in\Gamma_O\). Therefore \(k=gsg^{-1}\in g\Gamma_O g^{-1}\). \(\square\)
+
+<!-- lean: Formalism.UG.P.glint_princ_relIndex_ne_zero -->
+**Theorem 4 (Finite quotient gives finite relative index).** Let \(L\) be a field, \(N\) a finite set, \(O\subset L\) a subring, and \(J\subset O\) an ideal with finite quotient \(O/J\). Then \(P_O(J)\) has finite relative index in \(\Gamma_O\); since \(P_O(J)\le\Gamma_O\), this means
+\[
+[\Gamma_O:P_O(J)]<\infty.
+\]
+
+Proof. Reduction modulo \(J\) gives a homomorphism \(\operatorname{red}_J:\operatorname{GL}_N(O)\to\operatorname{GL}_N(O/J)\). Because \(O/J\) is finite and \(N\) is finite, \(\operatorname{GL}_N(O/J)\) is finite. Hence the kernel \(K=\ker\operatorname{red}_J\) has finite index in \(\operatorname{GL}_N(O)\). The entrywise inclusion \(\iota_O:O\to L\) is injective, so \(\operatorname{GL}_N(\iota_O)\) is injective on \(\operatorname{GL}_N(O)\). It sends \(K\) to \(P_O(J)\) and \(\operatorname{GL}_N(O)\) to \(\Gamma_O\). Therefore the relative index of \(P_O(J)\) in \(\Gamma_O\) equals the index of \(K\) in \(\operatorname{GL}_N(O)\), which is finite. \(\square\)
+
+<!-- lean: Formalism.UG.P.glint_exists_denom -->
+**Lemma 5 (Clearing denominators for a valuation subring).** Let \(L\) be a field, \(N\) a finite set, and \(V\subset L\) a valuation subring of \(L\). Let \(u\in\operatorname{GL}_N(L)\). Then there exists a nonzero \(d\in V\) such that the matrices \(d u\) and \(d u^{-1}\) have all entries in \(V\).
+
+Proof. The entries of \(u\) and \(u^{-1}\) form a finite subset of \(L\). The integer-multiple property of the valuation subring \(V\) supplies a nonzero \(d\in V\) such that \(d\) times each of these finitely many entries lies in \(V\). Applying this entrywise to \(u\) and \(u^{-1}\) gives the claim. \(\square\)
+
+<!-- lean: Formalism.UG.P.glint_exists_approx -->
+**Lemma 6 (Approximation of adic integers by algebraic integers).** Let \(F\) be a number field with ring of integers \(\mathcal O_F\), and let \(v\) be a height-one prime (nonzero prime ideal) of \(\mathcal O_F\). Write \(F_v\) for the \(v\)-adic completion of \(F\), \(O_v\subset F_v\) for the valuation ring of \(v\)-adic integers in \(F_v\), and \(|\cdot|_v\) for the multiplicative \(v\)-adic valuation on \(F_v\). Let \(\iota_v:\mathcal O_F\to F_v\) be the canonical embedding. For every \(x\in O_v\), there exists \(r\in\mathcal O_F\) such that
+\[
+|x-\iota_v(r)|_v<1.
+\]
+
+Proof. This is the nearby-existence lemma for the adic completion: every element of the valuation ring \(O_v\) is congruent modulo its maximal ideal to the image of an algebraic integer. \(\square\)
+
+<!-- lean: Formalism.UG.P.glint_finite_residueField -->
+**Theorem 7 (Finite residue field of the adic completion integers).** Let \(F\), \(v\), and \(O_v\) be as in Lemma 6. Then the residue field \(\kappa_v\) of \(O_v\) is finite.
+
+Proof. Let \(\psi_v:\mathcal O_F\to O_v\) be the canonical ring homomorphism to the adic completion integers, and let \(\operatorname{res}_v:O_v\to\kappa_v\) be the residue map. Put \(\phi=\operatorname{res}_v\circ\psi_v\). Lemma 6 implies that \(\phi\) is surjective: every element of \(\kappa_v\) has a lift \(x\in O_v\), and an algebraic integer \(r\) with \(|x-\iota_v(r)|_v<1\) has the same residue as \(x\). The kernel of \(\phi\) contains the prime ideal \(\mathfrak p_v\subset\mathcal O_F\) corresponding to \(v\): if \(s\in\mathfrak p_v\), then \(\psi_v(s)\) lies in the maximal ideal of \(O_v\), so its residue is zero. Hence \(\kappa_v\) is a quotient of \(\mathcal O_F/\mathfrak p_v\). The quotient \(\mathcal O_F/\mathfrak p_v\) is finite because \(\mathfrak p_v\) is a nonzero prime ideal of the ring of integers of a number field. Therefore \(\kappa_v\) is finite. \(\square\)
+
+<!-- lean: Formalism.UG.P.glint_finite_quotient_of_dvr -->
+**Theorem 8 (Nonzero quotients of a discrete valuation ring with finite residue field are finite).** Let \(R\) be a discrete valuation ring (in particular, an integral domain). If the residue field of \(R\) is finite, then for every nonzero ideal \(I\subset R\), the quotient \(R/I\) is finite.
+
+Proof. Choose a uniformizer \(\varpi\) of \(R\). Every nonzero ideal of \(R\) is \((\varpi^k)\) for some \(k\ge0\). We prove by induction on \(k\ge0\) that \(R/(\varpi^k)\) is finite. For \(k=0\), this is the zero ring. For the induction step from \(k\) to \(k+1\), there is an exact sequence
+\[
+0\to \frac{(\varpi^k)}{(\varpi^{k+1})}\to \frac{R}{(\varpi^{k+1})}\to \frac{R}{(\varpi^k)}\to0.
+\]
+The kernel is isomorphic to \(R/(\varpi)\), which is the finite residue field. Since both the kernel and the quotient are finite, \(R/(\varpi^{k+1})\) is finite. Thus every nonzero quotient \(R/I\) is finite. \(\square\)
+
+<!-- lean: Formalism.UG.P.GL_integral_hecke_commute -->
+**Theorem 9 (The integral general linear group is commensurated in the adic completion).** For every number field \(F\), every height-one prime \(v\) of its ring of integers \(\mathcal O_F\), and every natural number \(m\), with \(F_v\) and \(O_v\) as in Lemma 6, the subgroup
+\[
+\Gamma_{O_v,m}=\operatorname{GL}_m(\iota_{O_v})(\operatorname{GL}_m(O_v))\subseteq \operatorname{GL}_m(F_v)
+\]
+is commensurated in \(\operatorname{GL}_m(F_v)\). Equivalently, for every \(w\in\operatorname{GL}_m(F_v)\),
+\[
+[\Gamma_{O_v,m}:\Gamma_{O_v,m}\cap w\Gamma_{O_v,m}w^{-1}]<\infty.
+\]
+
+Proof. Fix \(w\in\operatorname{GL}_m(F_v)\). By Lemma 5 applied to the valuation subring \(O_v\subset F_v\), there is a nonzero \(\delta\in O_v\) such that the matrices \(\delta w\) and \(\delta w^{-1}\) have all entries in \(O_v\). Let \(J_\delta=(\delta^2)\subset O_v\) be the principal ideal generated by \(\delta^2\). Proposition 3 gives
+\[
+P_{O_v}(J_\delta)\le w\Gamma_{O_v,m}w^{-1}.
+\]
+By Theorem 7, the residue field of \(O_v\) is finite. The ring \(O_v\) is a discrete valuation ring, and \(J_\delta\ne(0)\) because \(\delta\ne0\); hence Theorem 8 shows that \(O_v/J_\delta\) is finite. Theorem 4 then shows that \(P_{O_v}(J_\delta)\) has finite index in \(\Gamma_{O_v,m}\), that is,
+\[
+[\Gamma_{O_v,m}:P_{O_v}(J_\delta)]<\infty.
+\]
+Since \(P_{O_v}(J_\delta)\le w\Gamma_{O_v,m}w^{-1}\) and \(P_{O_v}(J_\delta)\le\Gamma_{O_v,m}\), the intersection \(\Gamma_{O_v,m}\cap w\Gamma_{O_v,m}w^{-1}\) contains \(P_{O_v}(J_\delta)\). Therefore
+\[
+[\Gamma_{O_v,m}:\Gamma_{O_v,m}\cap w\Gamma_{O_v,m}w^{-1}]
+\]
+divides \([\Gamma_{O_v,m}:P_{O_v}(J_\delta)]\), so it is finite. Since \(w\) was arbitrary, \(\Gamma_{O_v,m}\) is commensurated in \(\operatorname{GL}_m(F_v)\). \(\square\)

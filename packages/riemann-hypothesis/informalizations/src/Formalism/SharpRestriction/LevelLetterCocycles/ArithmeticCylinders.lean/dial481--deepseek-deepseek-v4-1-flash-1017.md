@@ -1,1595 +1,627 @@
 ---
 module: "src/Formalism/SharpRestriction/LevelLetterCocycles/ArithmeticCylinders.lean"
-declarations: ["Formalism.MainNotions.ArithmeticCylinders.admissiblePrimesDyadic", "Formalism.MainNotions.ArithmeticCylinders.MrayRay", "Formalism.MainNotions.ArithmeticCylinders.admissiblePrimesLE", "Formalism.MainNotions.ArithmeticCylinders.adm2", "Formalism.MainNotions.ArithmeticCylinders.IsLabel", "Formalism.MainNotions.ArithmeticCylinders.dualLab", "Formalism.MainNotions.ArithmeticCylinders.Tup", "Formalism.MainNotions.ArithmeticCylinders.Tup2", "Formalism.MainNotions.ArithmeticCylinders.cyl", "Formalism.MainNotions.ArithmeticCylinders.wtOf", "Formalism.MainNotions.ArithmeticCylinders.AllRows", "Formalism.MainNotions.ArithmeticCylinders.AllRows.dimT", "Formalism.MainNotions.ArithmeticCylinders.DimEqTotalCount", "Formalism.MainNotions.ArithmeticCylinders.DimEqGoodCount", "Formalism.MainNotions.ArithmeticCylinders.LabelCountGoodInjective", "Formalism.MainNotions.ArithmeticCylinders.TieAdmG", "Formalism.MainNotions.ArithmeticCylinders.VecAt", "Formalism.MainNotions.ArithmeticCylinders.lawL", "Formalism.MainNotions.ArithmeticCylinders.lawAt", "Formalism.MainNotions.ArithmeticCylinders.goodAt", "Formalism.MainNotions.ArithmeticCylinders.locShare", "Formalism.MainNotions.ArithmeticCylinders.PlaceLawIdempotents"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "04a65c98632420492d3846f1ea8e23f149a3a1543baf30b6856924d2a78f1568", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 53, "undecided": 27, "verified": 22, "wrong": 4}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a `noncomputable section` in the namespace `Formalism.MainNotions.ArithmeticCylinders`. It opens the namespaces `Formalism.BasicNotions`, `Formalism.MainNotions`, `Formalism.ConjugateSelfDual`, `ReciprocityTheory.Gal`, `NumberField`, `IsDedekindDomain`, `Polynomial`, `Filter`, and `Topology`, and uses the scoped notation `ComplexOrder`. All definitions and abbreviations below are elaborated in noncomputable mode.
+This module assembles a large set of numerical, representation-theoretic, and idempotent-calculus conditions used in the arithmetic-cylinder programme. Most of its declarations are named propositions rather than proved theorems: they encode analytic estimates, admissibility of primes, local place laws, matrix inequalities, and lifting statements. The only proved assertion in the module is the place-law theorem: under a global local-idempotent estimate, a large-prime hypothesis, and the assumption that each global idempotent is locally either the unipotent idempotent \(e_U\) or the Jordan-type idempotent \(e_J\), the global idempotents satisfy the required weight law.
 
-The declarations use the reference structures and definitions cited in the reference material, especially `Formalism.BasicNotions.D7`, `Formalism.BasicNotions.Rows.Data`, `Formalism.BasicNotions.NData`, `Formalism.BasicNotions.NAut`, `Formalism.BasicNotions.NTw`, `Formalism.BasicNotions.NExp`, `Formalism.BasicNotions.NTypes`, and `Formalism.BasicNotions.Part`.
+## Ambient data and notation
 
-After D6, a fixed ambient object $D$ of type `Formalism.BasicNotions.D7` is introduced. Some declarations take this $D$ explicitly, and some take it implicitly; this is noted below. In several places the prime fact for $D.\texttt{host}.g(k)$ is supplied locally from `D.host.g_prime`. For readability, when $D$ is fixed, $g_k$ denotes $D.\texttt{host}.g(k)$, $\mathrm{cond}$ denotes $D.\texttt{ntypes}.\texttt{cond}$, and $BB(N,g)$ denotes `Formalism.CyclotomicNorms.BB N g`.
+Throughout, \(\mathcal D\) denotes an arithmetic cylinder datum. It carries rank data with natural-number parameters \(k,m,n,t\) (setting \(r=k+m-1\) and \(f=2n\)), host data, rows data, local data, automorphic-type data, and automorphic data:
 
----
+- **Host data:** a number field \(E\) with subfield \(K\), a conjugation \(x\mapsto\overline{x}\) on \(E\), primes \(q\) and \(d\), and two distinct primes \(g_0,g_1\). For a prime \(p\), \(\operatorname{Pl}_p(E)\) denotes the set of height-one primes of \(\mathcal O_E\) lying over \(p\).
+- **Rows data:** a deficit \(\delta_p\in\mathbb R\), counts \(D_{\mathrm{all}},D_{\mathrm{rows}}\in\mathbb N\), a set \(\mathrm{FT}\) of row parameters with a map \(\mathrm{ft}:\{0,\dots,D_{\mathrm{rows}}-1\}\to\mathrm{FT}\), and a set of places of the rows field, each place \(w\) having prime residue characteristic \(\operatorname{resChar}(w)\).
+- **Local and Galois data:** an absolute Galois group \(G_E\) of \(E\) with inertia subgroups \(\operatorname{Ine}\), a place-lifting map \(\operatorname{plOm}\) from places of \(E\) to places of \(G_E\), finite index sets \(\operatorname{PlG}_i\) (\(i\in\{0,1\}\)) mapped to \(\operatorname{Pl}_{g_i}(E)\) via \(\operatorname{plGw}_i\), and a set of local indices \(\mathrm{Loc}\). Each \(i\in\mathrm{Loc}\) carries a local ring \(O_i\) with residue characteristic \(\ell_i\in\mathbb N\), residue projection \(\operatorname{residue}:O_i\to k_i\), and an embedding \(k_{\bar F,i}:k_i\hookrightarrow\overline{\mathbb F}_{\ell_i}\); for each place \(w\) over \(g_k\), it also carries a chosen element \(\operatorname{gam}_0(i,w)\in G_E\) and a local character \(\chi_1(i,\cdot):G_E\to O_i\). For a ring homomorphism \(\alpha:O_i\to R\) and a representation \(\rho:G_E\to GL_r(O_i)\), we write \(\operatorname{mapRep}(\alpha,\rho):G_E\to GL_r(R)\) for the representation obtained by applying \(\alpha\) entrywise.
+- **Automorphic-type data:** a conductor \(\operatorname{cond}\in\mathbb N\), a ray-class field \(M_{\mathrm{ray}}\) over \(\mathbb Q\), and the admissible-prime predicate \(\operatorname{admissible}(p)\) asserting that \(p\) is prime, \(\#\operatorname{Pl}_p(E)=[E:\mathbb Q]\), \(\#\operatorname{Pl}_p(M_{\mathrm{ray}})=[M_{\mathrm{ray}}:\mathbb Q]\), and \(p\equiv 1\pmod{\operatorname{cond}}\). For each \(i\in\{0,1\}\) and \(v\in\operatorname{PlG}_i\), it supplies a tame-inertia element \(\operatorname{tg}_i(v)\in G_E\), unit characters \(\chi_{T,i}(v,j)\in(\mathbb Z/g_i\mathbb Z)^\times\) (\(0\le j<m\)), a Teichmüller lift \(\operatorname{teichC}_i:\overline{\mathbb F}_{g_i}\to\mathbb C\) (injective on nonzero elements), and for each place \(w\) with \(\operatorname{resChar}(w)\ne g_i\) an embedding \(\iota_{i,v,w}\) of prime-to-\(\operatorname{resChar}(w)\) roots of unity from \(\overline{\mathbb F}_{g_i}\) into \(\overline{\mathbb F}_{\operatorname{resChar}(w)}\). For each \(\sigma\in\mathrm{FT}\), it provides predicates \(\operatorname{goodRow}(\sigma)\) and \(\operatorname{cuspidal}(\sigma)\), an archimedean block-count multiset \(\operatorname{bc}(\sigma)\) of pairs in \(\mathbb N^2\), label polynomials \(\operatorname{lab}_i(\sigma,v)\in(\mathbb Z/g_i\mathbb Z)[X]\), and residual representations \(\operatorname{rbar}_\sigma(w):G_E\to GL_r(\overline{\mathbb F}_{\operatorname{resChar}(w)})\).
+- **Group algebra and parameter spaces:** let \(G_0=\prod_{i=0}^1\prod_{v\in \operatorname{PlG}_i} GL_r(\mathbb Z/g_i\mathbb Z)\). The automorphic-type datum provides a central idempotent \(e_0\in\mathbb C[G_0]\), the intermediate field \(Q_\chi\subseteq\mathbb C\) generated by Teichmüller images of the \(\chi_T\)-values, and central idempotents \(e_i(F)\in\mathbb C[GL_r(\mathbb Z/g_i\mathbb Z)]\) for each \(i\in\{0,1\}\) and \(F\in(\mathbb Z/g_i\mathbb Z)[X]\). It also provides a set \(\mathrm{Par}\) of automorphic parameters with a goodness predicate \(\operatorname{goodPar}\), label polynomials \(\operatorname{labPar}_i(\sigma,v)\), complex subspaces \(\mathrm{MtPar}(\mu,j,\sigma)\) (\(1\le j\le m\)) and \(\mathrm{AmbPar}(\mu,\sigma)\) with linear actions \(\operatorname{onMt}(\mu,j,a)\) and \(\operatorname{onAmb}(\mu,a)\) of \(a\in\mathbb C[G_0]\), and a goodness predicate \(\operatorname{goodTuple}\) on global tuples of label polynomials.
+- **Automorphic parts:** the automorphic datum supplies a set of automorphic parts; for a list \(\operatorname{Sig}\) of parts, it provides a parametrization predicate \(\operatorname{HasParamX}(i,x,\operatorname{Sig})\), a goodness predicate \(\operatorname{goodSig}(\operatorname{Sig})\), a cuspidality predicate, a local parameter \(\operatorname{isoLoc}(\operatorname{Sig})(w)\) of dimension \(\dim(\operatorname{isoLoc}(\operatorname{Sig})(w))\), local polynomials \(\operatorname{items}_{2,k}(w,\cdot)\), and a representation-matching predicate \(\operatorname{IsRepOfSig}(i,\operatorname{Sig},\rho)\) for \(\rho:G_E\to GL_r(O_i)\).
+- **Auxiliary notation:** for \(N\in\mathbb N\) and a prime \(g\), \(\operatorname{BB}(N,g)\) is the finite set consisting of \(g\) together with all primes \(\ell\) for which there exists \(d'\) with \(1\le d'\le N\) and \(g^{d'}<\ell^{4v_\ell(g^{d'}-1)}\), where \(v_\ell\) is the \(\ell\)-adic valuation. For a polynomial \(F\in(\mathbb Z/g_i\mathbb Z)[X]\), \(\operatorname{rootsBar}(F)\) denotes its multiset of roots in \(\overline{\mathbb F}_{g_i}\). A tuple of polynomials \(F\) indexed by \(\operatorname{PlG}_i\) satisfies the goodness condition \(\operatorname{Good}_{r,g}(F,\chi)\) for a character \(\chi\) if each \(F(v)\) is monic of degree \(r\) with nonzero constant term and squarefree, prime-to-\(\ell\) parts of roots are injective outside \(\operatorname{BB}(r,g)\), roots avoid prescribed roots of \(\chi\), no divisor of any degree \(a\) with \(2a\le r\) occurs, and some irreducible factor has prime degree \(>r/2\) and degree at most \(r-3\). The predicate \(\operatorname{IrredOn}(\rho,H)\) means that every \(H\)-invariant submodule of the standard module is either zero or the whole space. The prime-to-\(\ell\) part of an element \(x\) is written \(x_{(\ell)}\). The tame-generator condition \(\operatorname{TameGen}(u,\gamma)\) says that the inertia subgroup \(\operatorname{Ine}(u)\) is generated by \(\gamma\) together with the wild inertia subgroup.
 
-## D1. `Formalism.MainNotions.ArithmeticCylinders.Conclusion2`
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.Conclusion2 -->
+**Definition 1 (Conclusion 2).** For real parameters \(C_{\mathrm{II}},c_{\mathrm{II}},o_{\mathrm{II}}\), the named proposition asserts
+\[
+\delta_p
+\le C_{\mathrm{II}}\Bigl(
+\sum_{i=0}^1 f\,r^5\log(g_i)\,g_i^{-1/2}
++\frac{f\,m}{\min(q,d)}
++r\left(\frac78+o_{\mathrm{II}}\right)^f
++\exp\!\left(-\frac{c_{\mathrm{II}}f}{\log r}\right)\Bigr).
+\]
 
-For $D:\texttt{D7}$ and real numbers $C,c,o$, the proposition `Conclusion2 D C c o` states
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.ExpDeficitBound -->
+**Definition 2 (Exponential deficit bound).** For real \(x_{\mathrm{def}}\) and \(\varepsilon_{\mathrm{def}}\), the named proposition asserts
+\[
+\delta_p\le \exp\!\left(-x_{\mathrm{def}}^{\varepsilon_{\mathrm{def}}/7}\right).
+\]
 
-$$
-D.\texttt{what₂.delp}
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.br2 -->
+**Definition 3 (The quantity \(\operatorname{br}_2\)).** For real \(c_{\mathrm{br}},o_{\mathrm{br}}\), set
+\[
+\operatorname{br}_2(c_{\mathrm{br}},o_{\mathrm{br}})=
+\sum_{i=0}^1 f\,r^5\log(g_i)\,g_i^{-1/2}
++\frac{f\,m}{\min(q,d)}
++r\left(\frac78+o_{\mathrm{br}}\right)^f
++\exp\!\left(-\frac{c_{\mathrm{br}}f}{\log r}\right).
+\]
+
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.eigSp -->
+**Definition 4 (Eigenspace of a character).** Let \(O\) be a commutative ring, \(K\) a field algebra over \(O\), \(V\) an \(O\)-module and a \(K\)-vector space with scalar tower \(O\to K\), \(X\) a type, \(T\) a subalgebra of the algebra of functions \(X\to O\), and let \(\operatorname{act}:T\to \operatorname{End}_K(V)\) be an \(O\)-algebra homomorphism. For \(\pi\in X\), the eigenspace \(\operatorname{eigSp}(T,\operatorname{act},\pi)\) is the \(K\)-submodule of \(V\) consisting of all \(v\) such that
+\[
+\operatorname{act}(s)v=\bigl(s(\pi)\bigr)v
+\]
+for every \(s\in T\), where \(s(\pi)\) is regarded in \(K\) via the structure map \(O\to K\).
+
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.Conclusion5 -->
+**Definition 5 (Conclusion 5).** The named proposition asserts the following. Let \(O\) be a discrete valuation domain, \(K\) its fraction field, \(V\) a finite-dimensional \(K\)-vector space with an \(O\)-lattice structure, and \(X_{\mathrm V}\) a finite index set. Let \(T\subseteq O^{X_{\mathrm V}}\) be a local subalgebra separating points, let \(\operatorname{act}:T\to\operatorname{End}_K(V)\) be an \(O\)-algebra homomorphism, let \(M\subseteq V\) be a finitely generated \(O\)-submodule spanning \(V\) over \(K\) and stable under \(\operatorname{act}\), and suppose the eigenspaces \(\operatorname{eigSp}(T,\operatorname{act},\pi)\) jointly span \(V\). Let \(Z,Z_g\subseteq X_{\mathrm V}\) be finite subsets with \(Z_g\subseteq Z\). Let \(\operatorname{pr}_Z:V\to V\) be the projection onto the sum of eigenspaces indexed by \(Z\), vanishing on the other eigenspaces, and let \(e_0:V\to V\) be an idempotent commuting with \(\operatorname{act}\) such that \(e_0\) fixes the eigenspaces indexed by \(Z_g\), kills the eigenspaces indexed by \(Z\setminus Z_g\), and satisfies \(n_G e_0(M)\subseteq M\) for a natural number \(n_G\in\mathbb N\) whose image in \(O\) is nonzero. Define
+\[
+M_Z=M\operatorname{pr}_Z,\quad
+V_Z=\sum_{\pi\in Z}\operatorname{eigSp}(T,\operatorname{act},\pi),\quad
+\operatorname{Mat}_Z=M\cap V_Z,
+\]
+\[
+V_{Z_g}=\sum_{\pi\in Z_g}\operatorname{eigSp}(T,\operatorname{act},\pi),\quad
+\operatorname{Mat}_{Z_g}=M\cap V_{Z_g},\quad
+L=M_Z e_0,
+\]
+and for \(\pi\in X_{\mathrm V}\),
+\[
+\operatorname{ccAt}(\pi)=\operatorname{span}_O\{s(\pi): s\in T,\ \operatorname{act}(s)(M_Z)\subseteq \operatorname{Mat}_Z\}.
+\]
+Then
+\[
+\operatorname{length}_O\bigl(L/\operatorname{Mat}_{Z_g}\bigr)
 \le
-C\left(
-\sum_{i:\mathrm{Fin}\,2}
- (D.R.f:\mathbb R)(D.R.r:\mathbb R)^5
- \log(D.\texttt{host}.g(i))
- (D.\texttt{host}.g(i):\mathbb R)^{-1/2}
-\right.
-$$
-
-$$
-\qquad\qquad
-+\frac{(D.R.f:\mathbb R)D.R.m}
- {((\min D.\texttt{host}.q\,D.\texttt{host}.d):\mathbb N):\mathbb R}
-+(D.R.r:\mathbb R)(7/8+o)^{D.R.f}
-+\exp\left(-\frac{c\,D.R.f}{\log D.R.r}\right)
-\left.\vphantom{\sum_{i:\mathrm{Fin}\,2}}\right).
-$$
-
-Here $\log$ and $\exp$ are real logarithm and real exponential.
-
----
-
-## D2. `Formalism.MainNotions.ArithmeticCylinders.ExpDeficitBound`
-
-For $D:\texttt{D7}$ and $x,\varepsilon:\mathbb R$, the proposition `ExpDeficitBound D x eps` states
-
-$$
-D.\texttt{what₂.delp}\le \exp\bigl(-x^{\varepsilon/7}\bigr).
-$$
-
----
-
-## D3. `Formalism.MainNotions.ArithmeticCylinders.br2`
-
-For $D:\texttt{D7}$ and $c,o:\mathbb R$, the real number `br2 D c o` is
-
-$$
-\sum_{i:\mathrm{Fin}\,2}
- (D.R.f:\mathbb R)(D.R.r:\mathbb R)^5
- \log(D.\texttt{host}.g(i))
- (D.\texttt{host}.g(i):\mathbb R)^{-1/2}
-$$
-
-$$
-+\frac{(D.R.f:\mathbb R)D.R.m}
- {((\min D.\texttt{host}.q\,D.\texttt{host}.d):\mathbb N):\mathbb R}
-+(D.R.r:\mathbb R)(7/8+o)^{D.R.f}
-+\exp\left(-\frac{c\,D.R.f}{\log D.R.r}\right).
-$$
-
-Thus `Conclusion2 D C c o` is exactly $D.\texttt{what₂.delp}\le C\cdot \texttt{br2}(D,c,o)$.
-
----
-
-## D4. `Formalism.MainNotions.ArithmeticCylinders.eigSp`
-
-Let $O$ be a commutative ring, $K$ a field, $O\to K$ an algebra structure, $V$ an additive commutative group with $K$-module and $O$-module structures forming a scalar tower over $O\to K$. Let $X$ be a type, $T$ a subalgebra of $O^{(X)}=X\to O$, let
-
-$$
-\mathrm{act}:T\to \operatorname{End}_K(V)
-$$
-
-be an $O$-algebra homomorphism, and let $\pi:X$. Then `eigSp T act π` is the $K$-submodule of $V$ consisting of all $v\in V$ such that for every $t\in T$,
-
-$$
-\mathrm{act}(t)(v)
-=
-\bigl((t:X\to O)(\pi)\bigr)\cdot v,
-$$
-
-where the scalar is the image of $(t(\pi))$ under $O\to K$. The submodule axioms are checked using additivity, zero, and scalar commutation.
-
----
-
-## D5. `Formalism.MainNotions.ArithmeticCylinders.Conclusion5`
-
-For $D:\texttt{D7}$, `Conclusion5 D` is the following proposition. For every choice of types $O,K,V,X$ with
-
-$$
-[\mathrm{CommRing}\,O],\quad [\mathrm{IsDomain}\,O],\quad
-[\mathrm{IsDiscreteValuationRing}\,O],\quad
-[\mathrm{Field}\,K],\quad [\mathrm{Algebra}\,O\,K],
-$$
-
-$$
-[\mathrm{IsFractionRing}\,O\,K],\quad
-[\mathrm{AddCommGroup}\,V],\quad [\mathrm{Module}\,K\,V],\quad
-[\mathrm{Module}\,O\,V],
-$$
-
-$$
-[\mathrm{IsScalarTower}\,O\,K\,V],\quad
-[\mathrm{FiniteDimensional}\,K\,V],\quad
-[\mathrm{Fintype}\,X],\quad [\mathrm{DecidableEq}\,X],
-$$
-
-and for
-
-$$
-T:\mathrm{Subalgebra}\,O\,(X\to O),\quad
-\mathrm{act}:T\to \operatorname{End}_K(V),\quad
-M:\mathrm{Submodule}\,O\,V,
-$$
-
-$$
-Z,Zg:\mathrm{Finset}\,X,\quad
-\mathrm{prZ},e_0:V\to_K V,\quad nG:\mathbb N,
-$$
-
-if the following hypotheses hold, in order:
-
-1. $T$ is a local ring;
-2. for all distinct $x,y:X$, there is $t:T$ with $t(x)\ne t(y)$;
-3. $M$ is finitely generated over $O$;
-4. the $K$-span of $M$ is all of $V$;
-5. $M$ is stable under every $t:T$;
-6. $\bigsqcup_{\pi:X}\operatorname{eigSp}(T,\mathrm{act},\pi)=V$;
-7. $\mathrm{prZ}$ is the identity on each $\operatorname{eigSp}(T,\mathrm{act},\pi)$ for $\pi\in Z$;
-8. $\mathrm{prZ}$ is zero on each $\operatorname{eigSp}(T,\mathrm{act},\pi)$ for $\pi\notin Z$;
-9. $Zg\subseteq Z$;
-10. $e_0\circ e_0=e_0$;
-11. $e_0$ commutes with every $\mathrm{act}(t)$;
-12. $(nG:O)\ne 0$;
-13. for every $m\in M$, $(nG:O)\cdot e_0(m)\in M$;
-14. $e_0$ is the identity on each $\operatorname{eigSp}(T,\mathrm{act},\pi)$ for $\pi\in Zg$;
-15. $e_0$ is zero on each $\operatorname{eigSp}(T,\mathrm{act},\pi)$ for $\pi\in Z$ with $\pi\notin Zg$,
-
-then, with the following abbreviations:
-
-$$
-MZ:=M\text{ mapped by }\mathrm{prZ},
-$$
-
-$$
-VZ:=\bigsqcup_{\pi\in Z}\operatorname{eigSp}(T,\mathrm{act},\pi),\qquad
-\mathrm{MatZ}:=M\cap VZ,
-$$
-
-$$
-VZg:=\bigsqcup_{\pi\in Zg}\operatorname{eigSp}(T,\mathrm{act},\pi),\qquad
-\mathrm{MatZg}:=M\cap VZg,
-$$
-
-$$
-L:=MZ\text{ mapped by }e_0,
-$$
-
-$$
-\mathrm{ccAt}(\pi):=\operatorname{Ideal.span}\{a:O\mid
-\exists t:T,\ (\forall y\in MZ,\ \mathrm{act}(t)(y)\in \mathrm{MatZ})
-\ \text{and}\ a=t(\pi)\},
-$$
-
-the conclusion is
-
-$$
-\operatorname{length}_O\bigl(L/\operatorname{comap}_{L\to V}(\mathrm{MatZg})\bigr)
-\le
-\sum_{\pi\in Zg}
-\bigl(\operatorname{finrank}_K(\operatorname{eigSp}(T,\mathrm{act},\pi)):\mathbb N_\infty\bigr)
+\sum_{\pi\in Z_g}
+\dim_K\bigl(\operatorname{eigSp}(T,\operatorname{act},\pi)\bigr)
 \Bigl(
-\operatorname{length}_O(O/\mathrm{ccAt}(\pi))
-+
-\operatorname{length}_O(O/(nG:O))
+\operatorname{length}_O(O/\operatorname{ccAt}(\pi))
++\operatorname{length}_O(O/(n_G))
 \Bigr).
-$$
+\]
 
----
-
-## D6. `Formalism.MainNotions.ArithmeticCylinders.Conclusion6`
-
-For $D:\texttt{D7}$, `Conclusion6 D` is the following proposition. For every $n:\mathbb N$, every complex $n\times n$ matrices $Q,\Pi$, and reals $\delta,\mathrm{Dstar},\eta,s$, if
-
-1. $Q$ is positive semidefinite;
-2. $\Pi$ is Hermitian;
-3. $\Pi^2=\Pi$;
-4. $0\le \delta$;
-5. $2\delta<1$;
-6. $0<\mathrm{Dstar}$;
-7. $(\operatorname{rank}\Pi:\mathbb R)\le \delta\,\mathrm{Dstar}$;
-8. $(n:\mathbb R)\le (1+s)\mathrm{Dstar}$;
-9. $\eta\le 1$;
-10. $(Q^2)_{\mathrm{trace}}\in\mathbb R$ satisfies
-
-$$
-\operatorname{Re}\operatorname{tr}(Q^2)
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.Conclusion6 -->
+**Definition 6 (Conclusion 6).** The named proposition asserts the following matrix inequality. Let \(n_{\mathrm{mat}}\in\mathbb N\), let \(Q,\Pi\) be complex \(n_{\mathrm{mat}}\times n_{\mathrm{mat}}\) matrices, and let \(\delta,D_\star,\eta,s\) be real numbers. Suppose \(Q\) is positive semidefinite, \(\Pi\) is Hermitian and idempotent, \(0\le\delta\), \(2\delta<1\), \(0<D_\star\), \(\operatorname{rank}\Pi\le \delta D_\star\), \(n_{\mathrm{mat}}\le(1+s)D_\star\), \(\eta\le1\), and
+\[
+\operatorname{tr}(Q^2)\le (1+\eta)\frac{(\operatorname{tr}Q)^2}{D_\star}.
+\]
+Put \(Q_0=(1-\Pi)Q(1-\Pi)\). Then
+\[
+\operatorname{tr}(Q_0^2)
 \le
-(1+\eta)\frac{(\operatorname{Re}\operatorname{tr}Q)^2}{\mathrm{Dstar}},
-$$
-
-then, setting $Q_0=(1-\Pi)Q(1-\Pi)$, one has
-
-$$
-\operatorname{Re}\operatorname{tr}(Q_0^2)
-\le
-(1+\eta)\frac{1+s}{(1-\sqrt{2\delta})^2}
-\frac{(\operatorname{Re}\operatorname{tr}Q_0)^2}{(\operatorname{rank}(1-\Pi):\mathbb R)},
-$$
-
-$$
-(1-\sqrt{2\delta})\operatorname{Re}\operatorname{tr}Q
-\le
-\operatorname{Re}\operatorname{tr}Q_0,
-$$
-
-$$
-\operatorname{Re}\operatorname{tr}(Q_0^2)\le \operatorname{Re}\operatorname{tr}(Q^2),
-$$
-
-and for every $m:\mathbb N$, $B:\mathrm{Matrix}(\mathrm{Fin}\,n,\mathrm{Fin}\,m,\mathbb C)$, $Kk:\mathrm{Matrix}(\mathrm{Fin}\,m,\mathrm{Fin}\,m,\mathbb C)$, and $c:\mathbb R$ with $0\le c$, if
-
-$$
-Kk-c\,(B^*B)
-$$
-
+\frac{(1+\eta)(1+s)}{(1-\sqrt{2\delta})^2}
+\frac{(\operatorname{tr}Q_0)^2}{\operatorname{rank}(1-\Pi)},
+\]
+\[
+(1-\sqrt{2\delta})\operatorname{tr}Q\le \operatorname{tr}Q_0,
+\qquad
+\operatorname{tr}(Q_0^2)\le \operatorname{tr}(Q^2),
+\]
+and for every \(m_{\mathrm{mat}}\in\mathbb N\), every \(n_{\mathrm{mat}}\times m_{\mathrm{mat}}\) complex matrix \(B\), every \(m_{\mathrm{mat}}\times m_{\mathrm{mat}}\) complex matrix \(K_{\mathrm{mat}}\), and every real \(c\ge0\), if
+\[
+K_{\mathrm{mat}}-c\,B^*B
+\]
 is positive semidefinite, then
-
-$$
-Kk-c\,(B^*(1-\Pi)B)
-$$
-
+\[
+K_{\mathrm{mat}}-c\,B^*(1-\Pi)B
+\]
 is positive semidefinite.
 
----
-
-## D7. `Formalism.MainNotions.ArithmeticCylinders.admissiblePrimesDyadic`
-
-For fixed $D:\texttt{D7}$ and $Y:\mathbb R$, `admissiblePrimesDyadic D Y` is the natural number
-
-$$
-\operatorname{Nat.card}\{p:\mathbb N \mid
-D.\texttt{ntypes}.\texttt{admissible}(p)\ \wedge\
-Y\le p\ \wedge\ (p:\mathbb R)\le 2Y\}.
-$$
-
----
-
-## D8. `Formalism.MainNotions.ArithmeticCylinders.MrayRay`
-
-For fixed $D:\texttt{D7}$ and $a:\mathbb N$, `MrayRay D a` is the proposition: for every prime $p:\mathbb N$, if there exists $\pi:\mathcal O_{D.\texttt{host}.E}$ such that
-
-1. $\pi$, viewed in $D.\texttt{host}.E$, lies in $D.\texttt{host}.K$;
-2. $\pi\cdot D.\texttt{host}.\mathrm{conj}(\pi)=p$ in $D.\texttt{host}.E$;
-3. $\pi-1$ lies in the ideal of $\mathcal O_{D.\texttt{host}.E}$ generated by $(D.\texttt{ntypes}.\texttt{cond}^{a}:\mathbb N)$,
-
-then
-
-$$
-\operatorname{ncard}(\operatorname{placesOver}(D.\texttt{ntypes}.Mray,p))
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.admissiblePrimesDyadic -->
+**Definition 7 (Dyadic count of admissible primes).** For real \(Y_{\mathrm{ad}}\), let
+\[
+\operatorname{admissiblePrimesDyadic}(Y_{\mathrm{ad}})
 =
-\operatorname{finrank}_{\mathbb Q}(D.\texttt{ntypes}.Mray).
-$$
+\#\{p\in\mathbb N:\operatorname{admissible}(p),\ 
+Y_{\mathrm{ad}}\le p\le 2Y_{\mathrm{ad}}\}.
+\]
 
----
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.MrayRay -->
+**Definition 8 (The \(\operatorname{MrayRay}\) condition).** For \(a\in\mathbb N\), the named proposition \(\operatorname{MrayRay}(a)\) asserts: for every prime \(p\), if there exists \(\pi\) in the ring of integers of \(E\) such that \(\pi\in K\), \(\pi\,\overline{\pi}=p\), and \(\pi-1\in(\operatorname{cond}^a)\), then
+\[
+\#\operatorname{Pl}_p(M_{\mathrm{ray}})=[M_{\mathrm{ray}}:\mathbb Q].
+\]
 
-## D9. `Formalism.MainNotions.ArithmeticCylinders.admissiblePrimesLE`
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.admissiblePrimesLE -->
+**Definition 9 (Admissible primes up to \(X_{\mathrm{ad}}\)).** For real \(X_{\mathrm{ad}}\), let
+\[
+\operatorname{admissiblePrimesLE}(X_{\mathrm{ad}})
+=
+\#\{p\in\mathbb N:\operatorname{admissible}(p),\ p\le X_{\mathrm{ad}}\}.
+\]
 
-For fixed $D:\texttt{D7}$ and $X:\mathbb R$, `admissiblePrimesLE D X` is
-
-$$
-\operatorname{Nat.card}\{p:\mathbb N \mid
-D.\texttt{ntypes}.\texttt{admissible}(p)\ \wedge\ (p:\mathbb R)\le X\}.
-$$
-
----
-
-## D10. `Formalism.MainNotions.ArithmeticCylinders.adm2`
-
-For fixed $D:\texttt{D7}$ and reals $c_0,c_2$, `adm2 D c₀ c₂` is the proposition
-
-$$
-\texttt{MrayRay D 1}
-\Longrightarrow
-c_2\le (D.\texttt{host}.d:\mathbb R)
-\Longrightarrow
-\forall X:\mathbb R,\quad
-(D.\texttt{ntypes}.\texttt{cond}:\mathbb R)^{1737}\le X
-\Longrightarrow
-$$
-
-$$
-\frac{c_0}{2}\left((4(D.\texttt{ntypes}.\texttt{cond}:\mathbb R)^3)^5\right)^{-1}
-\frac{X}{(D.\texttt{ntypes}.\texttt{cond}:\mathbb R)^3\log X}
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.adm2 -->
+**Definition 10 (The second admissibility estimate).** For real \(c_{0,\mathrm{adm}},c_{2,\mathrm{adm}}\), the named proposition asserts: if \(\operatorname{MrayRay}(1)\) and \(c_{2,\mathrm{adm}}\le d\), then for every real \(X_{\mathrm{adm}}\) with \(\operatorname{cond}^{1737}\le X_{\mathrm{adm}}\),
+\[
+\frac{c_{0,\mathrm{adm}}}{2}\,
+\frac{1}{(4\operatorname{cond}^3)^5}\,
+\frac{X_{\mathrm{adm}}}{\operatorname{cond}^3\log X_{\mathrm{adm}}}
 \le
-(\texttt{admissiblePrimesLE D X}:\mathbb R).
-$$
+\operatorname{admissiblePrimesLE}(X_{\mathrm{adm}}).
+\]
 
----
-
-## D11. `Formalism.MainNotions.ArithmeticCylinders.Conclusion1`
-
-For fixed $D:\texttt{D7}$ and $c_1:\mathbb R$, `Conclusion1 D c₁` is the proposition: for every $X:\mathbb R$, if
-
-1. $0<X$;
-2. $c_1\le (D.\texttt{ntypes}.\texttt{cond}:\mathbb R)$;
-3. $c_1\le (D.\texttt{host}.d:\mathbb R)$;
-4. $21\le D.R.r$;
-5. $(D.R.r:\mathbb R)^4(D.\texttt{ntypes}.\texttt{cond}:\mathbb R)^{500} \le (X(D.\texttt{ntypes}.\texttt{cond}:\mathbb R)^{-20})^{1/4}$;
-6. $\log X\le (D.\texttt{ntypes}.\texttt{cond}:\mathbb R)$,
-
-then there exists $Y:\mathbb R$ such that
-
-$$
-X(D.\texttt{ntypes}.\texttt{cond}:\mathbb R)^{-20}\le Y,
-\qquad
-Y\le X/2,
-$$
-
-and there exist $g_1,g_2:\mathbb N$ such that
-
-$$
-D.\texttt{ntypes}.\texttt{admissible}(g_1),\quad
-D.\texttt{ntypes}.\texttt{admissible}(g_2),
-$$
-
-$$
-Y\le g_1,\quad (g_1:\mathbb R)\le 2Y,\quad
-Y\le g_2,\quad (g_2:\mathbb R)\le 2Y,
-$$
-
-$$
-g_1\ne g_2,\quad
-\operatorname{Disjoint}\bigl(BB(D.R.r,g_1),BB(D.R.r,g_2)\bigr),
-$$
-
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.Conclusion1 -->
+**Definition 11 (Conclusion 1).** For real \(c_{1,\mathrm{concl}}\), the named proposition asserts: for every real \(X_{\mathrm{concl}}>0\), if
+\[
+c_{1,\mathrm{concl}}\le \operatorname{cond},\quad
+c_{1,\mathrm{concl}}\le d,\quad
+21\le r,
+\]
+\[
+r^4\operatorname{cond}^{500}\le \bigl(X_{\mathrm{concl}}\operatorname{cond}^{-20}\bigr)^{1/4},
+\quad
+\log X_{\mathrm{concl}}\le \operatorname{cond},
+\]
+then there exists \(Y_{\mathrm{concl}}\) such that
+\[
+X_{\mathrm{concl}}\operatorname{cond}^{-20}\le Y_{\mathrm{concl}}\le X_{\mathrm{concl}}/2,
+\]
+there exist two distinct admissible primes \(g_{1,\mathrm{concl}},g_{2,\mathrm{concl}}\) in \([Y_{\mathrm{concl}},2Y_{\mathrm{concl}}]\) with
+\[
+\operatorname{BB}(r,g_{1,\mathrm{concl}})\cap \operatorname{BB}(r,g_{2,\mathrm{concl}})=\varnothing,
+\]
 and
-
-$$
-Y(D.\texttt{ntypes}.\texttt{cond}:\mathbb R)^{-20}
+\[
+Y_{\mathrm{concl}}\operatorname{cond}^{-20}
 \le
-(\texttt{admissiblePrimesDyadic D Y}:\mathbb R).
-$$
-
----
-
-## D12. `Formalism.MainNotions.ArithmeticCylinders.TwoPrimes`
-
-For fixed $D:\texttt{D7}$ and reals $k,b,C$, `TwoPrimes D k b C` is the proposition that there exists $Y:\mathbb R$ such that
-
-$$
-(kb)^8\le Y,\qquad
-(D.R.r:\mathbb R)^4(D.\texttt{ntypes}.\texttt{cond}:\mathbb R)^C
-\le Y^{1/4},\qquad
-2Y\le b^9,
-$$
-
-and there exist $g_1,g_2:\mathbb N$ such that
-
-$$
-D.\texttt{ntypes}.\texttt{admissible}(g_1),\quad
-D.\texttt{ntypes}.\texttt{admissible}(g_2),
-$$
-
-$$
-Y\le g_1,\quad (g_1:\mathbb R)\le 2Y,\quad
-Y\le g_2,\quad (g_2:\mathbb R)\le 2Y,
-$$
-
-$$
-g_1\ne g_2,\quad
-\operatorname{Disjoint}\bigl(BB(D.R.r,g_1),BB(D.R.r,g_2)\bigr).
-$$
-
----
-
-## D13. `Formalism.MainNotions.ArithmeticCylinders.PointsLemma`
-
-For fixed $D:\texttt{D7}$, `PointsLemma D` is the proposition: assume
-
-$$
-\operatorname{Disjoint}\bigl(BB(D.R.r,D.\texttt{host}.g(0)),BB(D.R.r,D.\texttt{host}.g(1))\bigr).
-$$
-
-Then for every $\sigma:D.\texttt{what₂}.FT$, if $D.\texttt{nd}.\texttt{goodRow}(\sigma)$ and if for every $k:\mathrm{Fin}\,2$ and $v:D.\texttt{nd}.PlG(k)$,
-
-$$
-\texttt{TameGen}(D.\texttt{nd},D.\texttt{nd}.\texttt{plOm}.1(D.\texttt{naut}.\texttt{plGw}(k,v)),D.\texttt{ntypes}.\texttt{tg}(k,v)),
-$$
-
-then
-
-1. $D.\texttt{ntypes}.\texttt{cuspidal}(\sigma)$;
-2. for every $w:D.\texttt{what₂}.\texttt{places}.Pl$, with the prime instance for $D.\texttt{what₂}.\texttt{places}.\texttt{resChar}(w)$,
-   
-
-$$
-\texttt{IrredOn}(D.\texttt{ntypes}.\texttt{rbar}(\sigma,w),\top),
-$$
-
-   and
-   - for every $k:\mathrm{Fin}\,2$, if
-     
-
-$$
-D.\texttt{what₂}.\texttt{places}.\texttt{resChar}(w)\notin
-     BB(D.R.r,D.\texttt{host}.g(k)),
-$$
-
-     then for every normal subgroup $H_s\le G(D.\texttt{host}.E,D.\texttt{nd}.Om)$ that is open and has solvable quotient $G/H_s$, and that contains $\mathrm{Ine}$ at every place over $D.\texttt{host}.g(k)$, one has
-     
-
-$$
-\texttt{IrredOn}(D.\texttt{ntypes}.\texttt{rbar}(\sigma,w),H_s);
-$$
-
-   - for every $k:\mathrm{Fin}\,2$, if
-     
-
-$$
-D.\texttt{what₂}.\texttt{places}.\texttt{resChar}(w)\ne D.\texttt{host}.g(k),
-$$
-
-     then for every $v:D.\texttt{nd}.PlG(k)$, every $j:\mathrm{Fin}(D.R.m)$, and every unit $u:(\mathbb Z/D.\texttt{host}.g(k))^\times$, if
-     
-
-$$
-u=D.\texttt{nd}.\texttt{chiT}(k,v,j)
-     \quad\text{or}\quad
-     u=D.\texttt{nd}.\texttt{chiT}(k,v,j)^{-1},
-$$
-
-     then the characteristic polynomial of the matrix underlying
-     $D.\texttt{ntypes}.\texttt{rbar}(\sigma,w)(D.\texttt{ntypes}.\texttt{tg}(k,v))$
-     does not have as a root the element
-     
-
-$$
-D.\texttt{ntypes}.\texttt{iota}(k,v,w)\Bigl(
-       \texttt{primeToPart}\bigl(D.\texttt{what₂}.\texttt{places}.\texttt{resChar}(w)\bigr)
-       \bigl(\mathrm{algebraMap}_{\mathbb Z/\mathbb Z}
-       (\mathbb Z/D.\texttt{host}.g(k))
-       (\overline{\mathbb F}_{D.\texttt{host}.g(k)})(u)\bigr)
-     \Bigr).
-$$
-
----
-
-## D14. `Formalism.MainNotions.ArithmeticCylinders.TheoremThreePrime`
-
-For fixed $D:\texttt{D7}$, `TheoremThreePrime D` is the proposition: assume
-
-$$
-\operatorname{Disjoint}\bigl(BB(D.R.r,D.\texttt{host}.g(0)),BB(D.R.r,D.\texttt{host}.g(1))\bigr).
-$$
-
-Then for every $i:D.\texttt{nd}.Loc$ and every list
-
-$$
-\mathrm{Sig}:\mathrm{List}(\texttt{Part}(D.\texttt{naut}.CG)),
-$$
-
-if
-
-1. there exists $x$ such that
-   
-
-$$
-\texttt{HasParamX}(D.\texttt{nd},D.\texttt{naut},i,x,\mathrm{Sig}),
-$$
-
-2. for every $k:\mathrm{Fin}\,2$ and $v:D.\texttt{nd}.PlG(k)$,
-   
-
-$$
-\deg\bigl(D.\texttt{naut}.\texttt{items₂}(k,D.\texttt{naut}.\texttt{plGw}(k,v),
-   \texttt{isoLoc}(D.\texttt{nd},D.\texttt{naut},\mathrm{Sig},D.\texttt{naut}.\texttt{plGw}(k,v)))\bigr)
-   =
-   D.\texttt{naut}.\texttt{lpDim}\bigl(
-   \texttt{isoLoc}(D.\texttt{nd},D.\texttt{naut},\mathrm{Sig},D.\texttt{naut}.\texttt{plGw}(k,v))\bigr),
-$$
-
-3. $\texttt{goodSig}(D.\texttt{nd},D.\texttt{naut},\mathrm{Sig})$,
-
-then
-
-$$
-\texttt{IsCuspIso}(D.\texttt{nd},D.\texttt{naut},\mathrm{Sig})
-$$
-
-and for every representation
-
-$$
-\rho:G(D.\texttt{host}.E,D.\texttt{nd}.Om)\to GL(D.R.r,D.\texttt{nd}.O(i)),
-$$
-
-if $\texttt{IsRepOfSig}(D.\texttt{nd},D.\texttt{naut},i,\mathrm{Sig},\rho)$, then, writing
-
-$$
-\rho_{\mathrm{red}}
-:=
-\texttt{mapRep}\bigl(
-(D.\texttt{naut}.\texttt{kFbar}(i))\circ \operatorname{residue}_{D.\texttt{nd}.O(i)}
-\bigr)(\rho),
-$$
-
-one has
-
-1. $\texttt{IrredOn}(\rho_{\mathrm{red}},\top)$;
-2. for every $k:\mathrm{Fin}\,2$, if
-   
-
-$$
-D.\texttt{nd}.l(i)\notin BB(D.R.r,D.\texttt{host}.g(k)),
-$$
-
-   then for every normal open subgroup $H_s\le G(D.\texttt{host}.E,D.\texttt{nd}.Om)$ with solvable quotient, and containing $\mathrm{Ine}$ at every place over $D.\texttt{host}.g(k)$, one has
-   
-
-$$
-\texttt{IrredOn}(\rho_{\mathrm{red}},H_s);
-$$
-
-3. for every $k:\mathrm{Fin}\,2$, if
-   
-
-$$
-D.\texttt{nd}.l(i)\ne D.\texttt{host}.g(k),
-$$
-
-   then for every $w\in\operatorname{placesOver}(D.\texttt{host}.E,D.\texttt{host}.g(k))$, if
-   
-
-$$
-\texttt{TameGen}(D.\texttt{nd},D.\texttt{nd}.\texttt{plOm}.1(w),D.\texttt{nd}.\texttt{gam0}(i,w)),
-$$
-
-   then the characteristic polynomial of the matrix underlying
-   $\rho_{\mathrm{red}}(D.\texttt{nd}.\texttt{gam0}(i,w))$
-   does not have as a root
-   
-
-$$
-D.\texttt{naut}.\texttt{kFbar}(i)\Bigl(
-   \operatorname{residue}_{D.\texttt{nd}.O(i)}
-   \bigl(\texttt{chi1}(D.\texttt{nd},i,D.\texttt{nd}.\texttt{gam0}(i,w))\bigr)
-   \Bigr).
-$$
-
----
-
-## D15. `Formalism.MainNotions.ArithmeticCylinders.atPlace`
-
-For fixed $D:\texttt{D7}$, $k:\mathrm{Fin}\,2$, $v:D.\texttt{nd}.PlG(k)$, and
-
-$$
-a:\mathrm{MonoidAlgebra}\,\mathbb C\,(GL(D.R.r,\mathbb Z/D.\texttt{host}.g(k))),
-$$
-
-the element
-
-$$
-\texttt{atPlace}(D,k,v,a):
-\mathrm{MonoidAlgebra}\,\mathbb C\,(G0g(D.\texttt{nd}))
-$$
-
-is obtained by mapping the coefficient function of $a$ along the map on group elements
-
-$$
-h\longmapsto
-\operatorname{Pi.mulSingle}_{\langle k,v\rangle}(h),
-$$
-
-i.e. the global tuple in $G0g(D.\texttt{nd})$ which has $h$ in the $(k,v)$-component and identity in all other components. The construction is classical.
-
----
-
-## D16. `Formalism.MainNotions.ArithmeticCylinders.Conclusion4`
-
-For fixed $D:\texttt{D7}$, `Conclusion4 D` is the conjunction of the following five statements.
-
-1. For every $g:G0g(D.\texttt{nd})$,
-   
-
-$$
-D.\texttt{ntypes}.\texttt{e0}.\mathrm{coeff}(g)
-   \in D.\texttt{ntypes}.\texttt{Qchi}.
-$$
-
-2. For every $g:G0g(D.\texttt{nd})$,
-   
-
-$$
-\operatorname{IsIntegral}_{\mathbb Z}
-   \bigl((\operatorname{Nat.card}(G0g(D.\texttt{nd})):\mathbb C)
-   \cdot D.\texttt{ntypes}.\texttt{e0}.\mathrm{coeff}(g)\bigr).
-$$
-
-3. For every $a:\mathrm{MonoidAlgebra}\,\mathbb C\,(G0g(D.\texttt{nd}))$,
-   
-
-$$
-D.\texttt{ntypes}.\texttt{e0}\,a=a\,D.\texttt{ntypes}.\texttt{e0}.
-$$
-
-4. For every complex representation
-   
-
-$$
-\rho:\mathrm{Representation}\,\mathbb C\,(G0g(D.\texttt{nd}))\,V
-$$
-
-   and every additive subgroup $MM\subseteq V$, if $MM$ is closed under all integral complex scalars and stable under $\rho$, then, with
-   
-
-$$
-e:=\rho.\mathrm{asAlgebraHom}(D.\texttt{ntypes}.\texttt{e0})
-   \quad\text{and}\quad
-   c:=(\operatorname{Nat.card}(G0g(D.\texttt{nd})):\mathbb C),
-$$
-
-   one has:
-   - for every $x\in MM$, $c\,e(x)\in MM$ and $c\,e(x)\in \operatorname{range}(e)$;
-   - for every $y\in MM$, if $y\in \operatorname{range}(e)$, then there exists $x\in MM$ with $e(x)=y$;
-   - for every $x\in MM$, there exist $u,z\in MM$ such that
-     $u\in\operatorname{range}(e)$,
-     $z\in\operatorname{range}(\mathrm{id}-e)$,
-     and $c\,x=u+z$.
-5. For every $\mu$, every $j:\mathbb N$ with $1\le j\le D.R.m$, every parameter $\sigma':D.\texttt{ntypes}.Par$, and every $F\in D.\texttt{ntypes}.\texttt{MtPar}(\mu,j,\sigma')$,
-   
-
-$$
-D.\texttt{ntypes}.\texttt{goodPar}(\sigma')
-   \Longrightarrow
-   D.\texttt{ntypes}.\texttt{onMt}(\mu,j,D.\texttt{ntypes}.\texttt{e0})(F)=F,
-$$
-
-   and
-   
-
-$$
-\neg D.\texttt{ntypes}.\texttt{goodPar}(\sigma')
-   \Longrightarrow
-   D.\texttt{ntypes}.\texttt{onMt}(\mu,j,D.\texttt{ntypes}.\texttt{e0})(F)=0.
-$$
-
-6. For every $\mu$, every $\sigma':D.\texttt{ntypes}.Par$, and every
-   $F\in D.\texttt{ntypes}.\texttt{AmbPar}(\mu,\sigma')$,
-   
-
-$$
-D.\texttt{ntypes}.\texttt{goodPar}(\sigma')
-   \Longrightarrow
-   D.\texttt{ntypes}.\texttt{onAmb}(\mu,D.\texttt{ntypes}.\texttt{e0})(F)=F,
-$$
-
-   and
-   
-
-$$
-\neg D.\texttt{ntypes}.\texttt{goodPar}(\sigma')
-   \Longrightarrow
-   D.\texttt{ntypes}.\texttt{onAmb}(\mu,D.\texttt{ntypes}.\texttt{e0})(F)=0.
-$$
-
----
-
-## D17. `Formalism.MainNotions.ArithmeticCylinders.labAct`
-
-For fixed $D:\texttt{D7}$, a ring automorphism $\tau:\mathbb C\to\mathbb C$, $k:\mathrm{Fin}\,2$, and a polynomial
-
-$$
-f\in(\mathbb Z/D.\texttt{host}.g(k))[X],
-$$
-
-the polynomial
-
-$$
-\texttt{labAct}(D,\tau,k,f)
-\in(\mathbb Z/D.\texttt{host}.g(k))[X]
-$$
-
-is chosen classically by `Classical.epsilon` among polynomials $f'$ satisfying:
-
-- $f'$ is monic;
-- the root multiset of $f'$ is the image, under the map
-  
-
-$$
-x\longmapsto
-  \operatorname{invFun}(D.\texttt{ntypes}.\texttt{teichC}(k))
-  \bigl(\tau(D.\texttt{ntypes}.\texttt{teichC}(k)(x))\bigr),
-$$
-
-  of the root multiset of $f$.
-
-Here `invFun` is the chosen inverse function from `Function.invFun`. The definition supplies the local prime fact for $D.\texttt{host}.g(k)$.
-
----
-
-## D18. `Formalism.MainNotions.ArithmeticCylinders.IsLabel`
-
-For fixed $D:\texttt{D7}$, $k:\mathrm{Fin}\,2$, and a polynomial
-$f\in(\mathbb Z/D.\texttt{host}.g(k))[X]$,
-`IsLabel D k f` is the proposition
-
-$$
-f\text{ is monic}
-\quad\wedge\quad
-\deg(f)=D.R.r
-\quad\wedge\quad
-f(0)\ne 0.
-$$
-
-Equivalently, the constant coefficient of $f$ is nonzero.
-
----
-
-## D19. `Formalism.MainNotions.ArithmeticCylinders.dualLab`
-
-For fixed $D:\texttt{D7}$, $k:\mathrm{Fin}\,2$, and
-$f\in(\mathbb Z/D.\texttt{host}.g(k))[X]$,
-`dualLab D k f` is the polynomial
-
-$$
-(\operatorname{coeff}_0(f))^{-1}\cdot f^{\mathrm{rev}},
-$$
-
-where $f^{\mathrm{rev}}$ is the reverse polynomial of $f$.
-
----
-
-## D20. `Formalism.MainNotions.ArithmeticCylinders.adm3`
-
-For fixed $D:\texttt{D7}$, `adm3 D` is the conjunction of three statements.
-
-1. For every $\tau:\mathbb C\to\mathbb C$, every $k:\mathrm{Fin}\,2$, and every polynomial $f$ over $\mathbb Z/D.\texttt{host}.g(k)$, if $\texttt{IsLabel}(D,k,f)$, then the coefficient function of
-   
-
-$$
-D.\texttt{ntypes}.\texttt{eSer}(k,f)
-$$
-
-   transformed coefficientwise by $\tau$ equals the coefficient function of
-   
-
-$$
-D.\texttt{ntypes}.\texttt{eSer}(k,\texttt{labAct}(D,\tau,k,f)).
-$$
-
-2. For every $\mu$, every $j$ with $1\le j\le D.R.m$, every $\sigma':D.\texttt{ntypes}.Par$, every $k:\mathrm{Fin}\,2$, every $v:D.\texttt{nd}.PlG(k)$, and every polynomial $f$ over $\mathbb Z/D.\texttt{host}.g(k)$, if
-   
-
-$$
-F\in D.\texttt{ntypes}.\texttt{MtPar}(\mu,j,\sigma')
-$$
-
-   and
-   
-
-$$
-D.\texttt{ntypes}.\texttt{onMt}\bigl(\mu,j,
-   \texttt{atPlace}(D,k,v,D.\texttt{ntypes}.\texttt{eSer}(k,f))\bigr)(F)\ne 0,
-$$
-
-   then
-   
-
-$$
-f=D.\texttt{ntypes}.\texttt{labPar}(k,\sigma',v).
-$$
-
-3. For every $\mu$, every $\sigma':D.\texttt{ntypes}.Par$, every $k:\mathrm{Fin}\,2$, every $v:D.\texttt{nd}.PlG(k)$, and every polynomial $f$ over $\mathbb Z/D.\texttt{host}.g(k)$, if
-   
-
-$$
-F\in D.\texttt{ntypes}.\texttt{AmbPar}(\mu,\sigma')
-$$
-
-   and
-   
-
-$$
-D.\texttt{ntypes}.\texttt{onAmb}\bigl(\mu,
-   \texttt{atPlace}(D,k,v,D.\texttt{ntypes}.\texttt{eSer}(k,f))\bigr)(F)\ne 0,
-$$
-
-   then
-   
-
-$$
-f=\texttt{dualLab}(D,k,D.\texttt{ntypes}.\texttt{labPar}(k,\sigma',v)).
-$$
-
----
-
-## D21. `Formalism.MainNotions.ArithmeticCylinders.ArchimedeanSignatureMatching`
-
-For fixed $D:\texttt{D7}$, `ArchimedeanSignatureMatching D` is the proposition: for every $\sigma:D.\texttt{what₂}.FT$, every $k:\mathrm{Fin}\,2$, and every $v:D.\texttt{nd}.PlG(k)$, with the prime instance for $D.\texttt{host}.g(k)$, the following two statements hold.
-
-First, there exists a list
-
-$$
-L:\mathrm{List}\bigl(\mathbb N\times\mathbb N\times\mathrm{Multiset}(\overline{\mathbb F}_{g_k})\bigr)
-$$
-
-such that
-
-1. the multiset of pairs obtained from $L$ by projecting to the first two coordinates equals $D.\texttt{ntypes}.\texttt{bc}(\sigma)$;
-2. for every $p\in L$, the cardinality of the third component is the first component of $p$, and the third component is stable under raising to the $g_k$-th power;
-3. the root multiset of $D.\texttt{nd}.\texttt{lab}(k,\sigma,v)$ equals the sum over $p\in L$ of the third component multiplied by the first component.
-
-Second, if $D.\texttt{ntypes}.\texttt{cuspidal}(\sigma)$ and
-
-$$
-\texttt{TameGen}(D.\texttt{nd},D.\texttt{nd}.\texttt{plOm}.1(D.\texttt{naut}.\texttt{plGw}(k,v)),
-D.\texttt{ntypes}.\texttt{tg}(k,v)),
-$$
-
-then for every place $w:D.\texttt{what₂}.\texttt{places}.Pl$ with
-
-$$
-D.\texttt{what₂}.\texttt{places}.\texttt{resChar}(w)\ne g_k,
-$$
-
-and with the prime instance for $\texttt{resChar}(w)$, the characteristic polynomial of the matrix underlying
-
-$$
-D.\texttt{ntypes}.\texttt{rbar}(\sigma,w)(D.\texttt{ntypes}.\texttt{tg}(k,v))
-$$
-
-equals
-
-$$
-\prod_{x\in \operatorname{rootsBar}(D.\texttt{nd}.\texttt{lab}(k,\sigma,v))}
-(X-\texttt{primeToPart}(\texttt{resChar}(w))(x)),
-$$
-
-and there exists $\varphi:G(D.\texttt{host}.E,D.\texttt{nd}.Om)$ such that
-
-$$
-D.\texttt{ntypes}.\texttt{rbar}(\sigma,w)
-(\varphi\,D.\texttt{ntypes}.\texttt{tg}(k,v)\,\varphi^{-1})
+\operatorname{admissiblePrimesDyadic}(Y_{\mathrm{concl}}).
+\]
+
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.TwoPrimes -->
+**Definition 12 (Two admissible primes).** For real \(k_{\mathrm{two}},b_{\mathrm{two}},C_{\mathrm{two}}\), the named proposition asserts the existence of \(Y_{\mathrm{two}}\) such that
+\[
+(k_{\mathrm{two}}b_{\mathrm{two}})^8\le Y_{\mathrm{two}},\quad
+r^4\operatorname{cond}^{C_{\mathrm{two}}}\le Y_{\mathrm{two}}^{1/4},\quad
+2Y_{\mathrm{two}}\le b_{\mathrm{two}}^9,
+\]
+and there exist two distinct admissible primes \(g_{1,\mathrm{two}},g_{2,\mathrm{two}}\) in \([Y_{\mathrm{two}},2Y_{\mathrm{two}}]\) with disjoint sets \(\operatorname{BB}(r,g_{1,\mathrm{two}})\) and \(\operatorname{BB}(r,g_{2,\mathrm{two}})\).
+
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.PointsLemma -->
+**Definition 13 (Points lemma).** The named proposition asserts: if
+\[
+\operatorname{BB}(r,g_0)\cap\operatorname{BB}(r,g_1)=\varnothing,
+\]
+then for every \(\sigma\in \mathrm{FT}\), if \(\operatorname{goodRow}(\sigma)\) holds and for all \(i,v\) the tame-generator condition \(\operatorname{TameGen}(\operatorname{plOm}(\operatorname{plGw}_i(v)),\operatorname{tg}_i(v))\) holds, then \(\operatorname{cuspidal}(\sigma)\) holds and, for every place \(w\) of the rows field,
+\[
+\operatorname{IrredOn}(\operatorname{rbar}_\sigma(w),\top).
+\]
+Moreover, for each \(i\), if \(\operatorname{resChar}(w)\notin\operatorname{BB}(r,g_i)\), then for every open normal subgroup \(H_s\le G_E\) containing the inertia subgroups of all places over \(g_i\) and with solvable quotient \(G_E/H_s\),
+\[
+\operatorname{IrredOn}(\operatorname{rbar}_\sigma(w),H_s).
+\]
+Finally, for each \(i\) with \(\operatorname{resChar}(w)\ne g_i\), for every \(v\in\operatorname{PlG}_i\), every \(j\in\{0,\dots,m-1\}\), and every unit \(u\in(\mathbb Z/g_i\mathbb Z)^\times\), if \(u=\chi_{T,i}(v,j)\) or \(u=\chi_{T,i}(v,j)^{-1}\), then the characteristic polynomial of \(\operatorname{rbar}_\sigma(w)(\operatorname{tg}_i(v))\) does not have as a root
+\[
+\iota_{i,v,w}\bigl((u)_{(\operatorname{resChar}(w))}\bigr).
+\]
+
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.TheoremThreePrime -->
+**Definition 14 (Three-prime theorem).** The named proposition asserts: if
+\[
+\operatorname{BB}(r,g_0)\cap\operatorname{BB}(r,g_1)=\varnothing,
+\]
+then for every local index \(i\in\mathrm{Loc}\) and every list \(\operatorname{Sig}\) of automorphic parts, if there exists \(x\) with \(\operatorname{HasParamX}(i,x,\operatorname{Sig})\), if for every \(k,v\)
+\[
+\deg\bigl(\operatorname{items}_{2,k}(\operatorname{plGw}_k(v),\operatorname{isoLoc}(\operatorname{Sig})(\operatorname{plGw}_k(v)))\bigr)
 =
-\bigl(D.\texttt{ntypes}.\texttt{rbar}(\sigma,w)
-(D.\texttt{ntypes}.\texttt{tg}(k,v))\bigr)^{g_k}.
-$$
+\dim\bigl(\operatorname{isoLoc}(\operatorname{Sig})(\operatorname{plGw}_k(v))\bigr),
+\]
+and if \(\operatorname{goodSig}(\operatorname{Sig})\), then \(\operatorname{Sig}\) is a cuspidal parameter, and for every representation
+\[
+\rho:G_E\to GL_r(O_i)
+\]
+satisfying \(\operatorname{IsRepOfSig}(i,\operatorname{Sig},\rho)\), one has
+\[
+\operatorname{IrredOn}\bigl(\operatorname{mapRep}(k_{\bar F,i}\circ\operatorname{residue},\rho),\top\bigr).
+\]
+Moreover, for each \(k\), if \(\ell_i\notin\operatorname{BB}(r,g_k)\), then for every open normal subgroup \(H_s\le G_E\) containing the inertia subgroups over \(g_k\) and with solvable quotient,
+\[
+\operatorname{IrredOn}\bigl(\operatorname{mapRep}(k_{\bar F,i}\circ\operatorname{residue},\rho),H_s\bigr).
+\]
+Finally, for each \(k\) with \(\ell_i\ne g_k\), for every place \(w\) over \(g_k\) satisfying \(\operatorname{TameGen}(\operatorname{plOm}(w),\operatorname{gam}_0(i,w))\), the characteristic polynomial of
+\[
+\operatorname{mapRep}(k_{\bar F,i}\circ\operatorname{residue},\rho)(\operatorname{gam}_0(i,w))
+\]
+does not have as a root
+\[
+k_{\bar F,i}\bigl(\operatorname{residue}(\chi_1(i,\operatorname{gam}_0(i,w)))\bigr).
+\]
 
----
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.atPlace -->
+**Definition 15 (Local-to-global coefficient placement).** For \(i\in\{0,1\}\), \(v\in\operatorname{PlG}_i\), and
+\[
+a\in\mathbb C[GL_r(\mathbb Z/g_i\mathbb Z)],
+\]
+the element \(\operatorname{atPlace}_{i,v}(a)\in\mathbb C[G_0]\) is defined as follows: its coefficient at a tuple \(h\in G_0\) is the coefficient of \(a\) at the \((i,v)\)-component of \(h\) if all other components of \(h\) are identity, and is zero otherwise.
 
-## D22. `Formalism.MainNotions.ArithmeticCylinders.Tup`
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.Conclusion4 -->
+**Definition 16 (Conclusion 4).** The named proposition asserts all of the following:
+1. every coefficient of \(e_0\) lies in \(Q_\chi\);
+2. for every \(h\in G_0\), \(|G_0|\,(e_0)_h\) is an algebraic integer;
+3. \(e_0\) is central in \(\mathbb C[G_0]\);
+4. for every complex representation \(\rho\) of \(G_0\) on \(V\) and every additive subgroup \(M_M\subseteq V\) stable under integral scalars and under \(\rho(G_0)\), putting \(e=\rho(e_0)\) and \(c=|G_0|\), one has \(c\,e(M_M)\subseteq M_M\cap\operatorname{range}(e)\), every element of \(M_M\cap\operatorname{range}(e)\) is hit by \(e\) from \(M_M\), and every \(x\in M_M\) decomposes as \(c x=u+z\) with \(u\in M_M\cap\operatorname{range}(e)\) and \(z\in M_M\cap\operatorname{range}(1-e)\);
+5. for all \(\mu,j\) with \(1\le j\le m\), all parameters \(\sigma\), and all \(F\in MtPar(\mu,j,\sigma)\), the operator \(\operatorname{onMt}(\mu,j,e_0)\) fixes \(F\) when \(\sigma\) is good and kills \(F\) otherwise;
+6. for all \(\mu\), all parameters \(\sigma\), and all \(F\in AmbPar(\mu,\sigma)\), the operator \(\operatorname{onAmb}(\mu,e_0)\) fixes \(F\) when \(\sigma\) is good and kills \(F\) otherwise.
 
-For fixed $D:\texttt{D7}$ and $k:\mathrm{Fin}\,2$, the abbreviation `Tup D k` is the type
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.labAct -->
+**Definition 17 (Action on labels).** For an automorphism \(\tau\) of \(\mathbb C\), \(i\in\{0,1\}\), and \(F\in(\mathbb Z/g_i\mathbb Z)[X]\), the polynomial \(\operatorname{labAct}(\tau,i,F)\) is the monic polynomial whose multiset of roots in an algebraic closure is obtained from the roots of \(F\) by transporting each root \(x\) through the map
+\[
+x\mapsto \operatorname{teichC}_i^{-1}\bigl(\tau(\operatorname{teichC}_i(x))\bigr),
+\]
+where the inverse is taken on the nonzero values using injectivity of \(\operatorname{teichC}_i\).
 
-$$
-D.\texttt{nd}.PlG(k)\longrightarrow
-(\mathbb Z/D.\texttt{host}.g(k))[X].
-$$
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.IsLabel -->
+**Definition 18 (Label polynomial).** For \(i\in\{0,1\}\), a polynomial \(F\in(\mathbb Z/g_i\mathbb Z)[X]\) is a label if \(F\) is monic, has degree \(r\), and has nonzero constant term.
 
----
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.dualLab -->
+**Definition 19 (Dual label).** For \(i\in\{0,1\}\) and \(F\in(\mathbb Z/g_i\mathbb Z)[X]\), the dual label is
+\[
+\operatorname{dualLab}_i(F)=F(0)^{-1}\operatorname{reverse}(F).
+\]
 
-## D23. `Formalism.MainNotions.ArithmeticCylinders.Tup2`
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.adm3 -->
+**Definition 20 (The third admissibility condition).** The named proposition asserts three compatibility conditions:
+1. for every \(\tau\in\operatorname{Aut}(\mathbb C)\), every \(i\), and every label \(F\), the coefficients of \(e_i(F)\) transported by \(\tau\) are the coefficients of \(e_i(\operatorname{labAct}(\tau,i,F))\);
+2. for all \(\mu,j\) with \(1\le j\le m\), all \(\sigma,i,v,F\), and all \(F_0\in MtPar(\mu,j,\sigma)\), if
+\[
+\operatorname{onMt}(\mu,j,\operatorname{atPlace}_{i,v}(e_i(F)))(F_0)\ne0,
+\]
+then \(F=\operatorname{labPar}_i(\sigma,v)\);
+3. for all \(\mu,\sigma,i,v,F\), and all \(F_0\in AmbPar(\mu,\sigma)\), if
+\[
+\operatorname{onAmb}(\mu,\operatorname{atPlace}_{i,v}(e_i(F)))(F_0)\ne0,
+\]
+then \(F=\operatorname{dualLab}_i(\operatorname{labPar}_i(\sigma,v))\).
 
-For fixed $D:\texttt{D7}$, the abbreviation `Tup2 D` is the type
-
-$$
-\forall k:\mathrm{Fin}\,2,\quad
-D.\texttt{nd}.PlG(k)\longrightarrow
-(\mathbb Z/D.\texttt{host}.g(k))[X].
-$$
-
-Thus an element of `Tup2 D` is a family of polynomials indexed by $k$ and by $D.\texttt{nd}.PlG(k)$.
-
----
-
-## D24. `Formalism.MainNotions.ArithmeticCylinders.cyl`
-
-For fixed $D:\texttt{D7}$, $k:\mathrm{Fin}\,2$, and a set
-
-$$
-S\subseteq \texttt{Tup}(D,k),
-$$
-
-the set
-
-$$
-\texttt{cyl}(D,k,S)\subseteq \texttt{Tup2}(D)
-$$
-
-is
-
-$$
-\{t:\texttt{Tup2}(D)\mid t(k)\in S\}.
-$$
-
----
-
-## D25. `Formalism.MainNotions.ArithmeticCylinders.wtOf`
-
-For fixed $D:\texttt{D7}$, $k:\mathrm{Fin}\,2$,
-
-$$
-a:\mathrm{MonoidAlgebra}\,\mathbb C\,(GL(D.R.r,\mathbb Z/D.\texttt{host}.g(k))),
-$$
-
-and $f\in(\mathbb Z/D.\texttt{host}.g(k))[X]$, the real number `wtOf D k a f` is
-
-$$
-\frac{\operatorname{Re}\bigl((a\cdot D.\texttt{ntypes}.\texttt{eSer}(k,f)).\mathrm{coeff}(1)\bigr)}
-{\operatorname{Re}\bigl(a.\mathrm{coeff}(1)\bigr)}.
-$$
-
-Here $1$ denotes the identity element of the finite group $GL(D.R.r,\mathbb Z/D.\texttt{host}.g(k))$.
-
----
-
-## D26. `Formalism.MainNotions.ArithmeticCylinders.AllRows`
-
-For $D:\texttt{D7}$, `AllRows D` is a structure in `Type 1` with the following fields, in order.
-
-1. `B` : an element of `Formalism.MainNotions.S.RowsAut`.
-2. `n_eq` : $B.I.n=D.R.r$.
-3. `f_eq` : $B.I.f=D.R.f$.
-4. `labAll` : for every $k:\mathrm{Fin}\,2$,
-   
-
-$$
-\mathrm{Fin}(D.\texttt{what₂}.Dall)\to
-   D.\texttt{nd}.PlG(k)\to
-   (\mathbb Z/D.\texttt{host}.g(k))[X].
-$$
-
-5. `labAll_label` : for every $k,\sigma,v$,
-   $\texttt{IsLabel}(D,k,\texttt{labAll}(k,\sigma,v))$.
-6. `inc` : $\mathrm{Fin}(D.\texttt{what₂}.Drows)\to \mathrm{Fin}(D.\texttt{what₂}.Dall)$.
-7. `eVec` : for every $k:\mathrm{Fin}\,2$,
-   
-
-$$
-D.\texttt{nd}.PlG(k)\to
-   \mathrm{MonoidAlgebra}\,\mathbb C\,
-   (GL(D.R.r,\mathbb Z/D.\texttt{host}.g(k))).
-$$
-
-8. `eVec_idem` : for every $k,v$,
-   $\texttt{eVec}(k,v)\cdot \texttt{eVec}(k,v)=\texttt{eVec}(k,v)$.
-9. `eT` : a function
-   
-
-$$
-\mathrm{Set}(\texttt{Tup2}(D))\to B.I.Gf\to\mathbb C.
-$$
-
-10. `ReT` : a function
-    
-
-$$
-\mathrm{Set}(\texttt{Tup2}(D))\to
-    \bigl(B.I.L2(B.\mu f,B.\texttt{fund})\to_L[\mathbb C]
-    B.I.L2(B.\mu f,B.\texttt{fund})\bigr).
-$$
-
-11. `ReT_spec` : for every set $S$,
-    
-
-$$
-B.I.\texttt{IsRConvF}(B.\mu f,B.\texttt{fund},B.R,
-    \texttt{eT}(S),\texttt{ReT}(S)).
-$$
-
-12. `eT_univ` : $\texttt{eT}(\mathrm{Set.univ})=B.e$.
-13. `ReT_univ` : $\texttt{ReT}(\mathrm{Set.univ})=B.Re$.
-14. `eT_one` : for every $k:\mathrm{Fin}\,2$ and every finite set
-    $S:\mathrm{Finset}(\texttt{Tup}(D,k))$,
-    
-
-$$
-\operatorname{Re}\bigl(\texttt{eT}(\texttt{cyl}(D,k,S))(1)\bigr)
-    =
-    \operatorname{Re}(B.e(1))
-    \sum_{t\in S}\prod_{v}
-    \texttt{wtOf}(D,k,\texttt{eVec}(k,v),t(v)).
-$$
-
----
-
-## D27. `Formalism.MainNotions.ArithmeticCylinders.AllRows.dimT`
-
-Here $D:\texttt{D7}$ is an implicit parameter. For $A:\texttt{AllRows}(D)$ and
-$S:\mathrm{Set}(\texttt{Tup2}(D))$, `AllRows.dimT A S` is the natural number
-
-$$
-A.B.I.\texttt{Dcount}
-(A.B.\sigma s,A.B.\mu f,A.B.\texttt{fund},A.B.R,A.\texttt{ReT}(S)).
-$$
-
-Equivalently, it is the dimension count attached to the right-regular representation cut down by the convolution idempotent `A.ReT S`.
-
----
-
-## D28. `Formalism.MainNotions.ArithmeticCylinders.DimEqTotalCount`
-
-Here $D:\texttt{D7}$ is implicit. For $A:\texttt{AllRows}(D)$, the proposition `DimEqTotalCount A` states
-
-$$
-D.\texttt{what₂}.Dall=A.B.D,
-$$
-
-where $A.B.D$ is the `RowsAut.D` count attached to $A.B$, i.e. the dimension count for the full representation.
-
----
-
-## D29. `Formalism.MainNotions.ArithmeticCylinders.DimEqGoodCount`
-
-Here $D:\texttt{D7}$ is implicit. For $A:\texttt{AllRows}(D)$, `DimEqGoodCount A` states
-
-$$
-D.\texttt{what₂}.Drows
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.ArchimedeanSignatureMatching -->
+**Definition 21 (Archimedean signature matching).** The named proposition asserts: for every \(\sigma\in \mathrm{FT}\), every \(i\), and every \(v\in\operatorname{PlG}_i\), there exists a finite list \(L\) of triples \((a,b,\mathcal M)\), where \(a,b\in\mathbb N\) and \(\mathcal M\) is a multiset in an algebraic closure of \(\mathbb Z/g_i\mathbb Z\), such that the multiset of pairs \((a,b)\) equals \(\operatorname{bc}(\sigma)\), each multiset \(\mathcal M\) has cardinality \(a\) and is invariant under \(x\mapsto x^{g_i}\), and
+\[
+\operatorname{rootsBar}(\operatorname{lab}_i(\sigma,v))
 =
-A.\texttt{dimT}\{t:\texttt{Tup2}(D)\mid
-D.\texttt{ntypes}.\texttt{goodTuple}(t)\}.
-$$
-
-Thus the number of rows equals the dimension count of the good tuple set.
-
----
-
-## D30. `Formalism.MainNotions.ArithmeticCylinders.LabelCountGoodInjective`
-
-Here $D:\texttt{D7}$ is implicit. For $A:\texttt{AllRows}(D)$, `LabelCountGoodInjective A` is the conjunction of four statements.
-
-1. For every $S:\mathrm{Set}(\texttt{Tup2}(D))$,
-   
-
-$$
-A.\texttt{dimT}(S)
-   =
-   \operatorname{Nat.card}\{\tau:\mathrm{Fin}(D.\texttt{what₂}.Dall)\mid
-   (k\mapsto A.\texttt{labAll}(k,\tau))\in S\}.
-$$
-
-2. The map $A.\texttt{inc}$ is injective.
-3. For every $k:\mathrm{Fin}\,2$ and $\sigma:\mathrm{Fin}(D.\texttt{what₂}.Drows)$,
-   
-
-$$
-A.\texttt{labAll}(k,A.\texttt{inc}(\sigma))
-   =
-   D.\texttt{nd}.\texttt{lab}(k,D.\texttt{what₂}.\texttt{ft}(\sigma)).
-$$
-
-4. For every $\tau:\mathrm{Fin}(D.\texttt{what₂}.Dall)$,
-   
-
-$$
-D.\texttt{ntypes}.\texttt{goodTuple}(k\mapsto A.\texttt{labAll}(k,\tau))
-   \iff
-   \tau\in\operatorname{range}(A.\texttt{inc}).
-$$
-
----
-
-## D31. `Formalism.MainNotions.ArithmeticCylinders.TieAdmG`
-
-For fixed $D:\texttt{D7}$, `TieAdmG D` is
-
-$$
-\forall k:\mathrm{Fin}\,2,\quad
-D.\texttt{ntypes}.\texttt{admissible}(D.\texttt{host}.g(k)).
-$$
-
----
-
-## D32. `Formalism.MainNotions.ArithmeticCylinders.VecAt`
-
-For fixed $D:\texttt{D7}$, the abbreviation `VecAt D` is the type
-
-$$
-\forall k:\mathrm{Fin}\,2,\quad
-D.\texttt{nd}.PlG(k)\to
-\mathrm{MonoidAlgebra}\,\mathbb C\,
-(GL(D.R.r,\mathbb Z/D.\texttt{host}.g(k))).
-$$
-
----
-
-## D33. `Formalism.MainNotions.ArithmeticCylinders.lawL`
-
-For fixed $D:\texttt{D7}$, $\mathrm{eV}:\texttt{VecAt}(D)$, and $CL:\mathbb R$, `lawL D eV CL` is the proposition: for every $k:\mathrm{Fin}\,2$ and $v:D.\texttt{nd}.PlG(k)$,
-
-1. for every polynomial $f$,
-   
-
-$$
-0\le \texttt{wtOf}(D,k,\mathrm{eV}(k,v),f);
-$$
-
-2. for every polynomial $f$, if $\texttt{IsLabel}(D,k,f)$ and $f$ is squarefree, then, writing $g=D.\texttt{host}.g(k)$,
-   
-
-$$
-\frac{1-1/g}{g^{D.R.r}}
-   \le
-   \texttt{wtOf}(D,k,\mathrm{eV}(k,v),f)
-   \le
-   \frac{1+CL\cdot D.R.r/g}{g^{D.R.r}};
-$$
-
-3. for every finite set $S$ of polynomials over $\mathbb Z/g$, if every $f\in S$ is not squarefree, then
-   
-
-$$
-\sum_{f\in S}\texttt{wtOf}(D,k,\mathrm{eV}(k,v),f)
-   \le
-   \frac{3}{g}.
-$$
-
----
-
-## D34. `Formalism.MainNotions.ArithmeticCylinders.entN`
-
-For a type $A$ with zero, $N:\mathbb N$, a matrix
-$M:\mathrm{Matrix}(\mathrm{Fin}\,N,\mathrm{Fin}\,N,A)$, and $a,b:\mathbb N$, the element
-$\texttt{entN}(M,a,b):A$ is defined by
-
-$$
-\texttt{entN}(M,a,b)
+\sum_{(a,b,\mathcal M)\in L} b\,\mathcal M.
+\]
+Moreover, if \(\sigma\) is cuspidal and the tame-generator condition holds at \((i,v)\), then for every place \(w\) with \(\operatorname{resChar}(w)\ne g_i\),
+\[
+\operatorname{charpoly}\bigl(\operatorname{rbar}_\sigma(w)(\operatorname{tg}_i(v))\bigr)
 =
+\prod_{x\in\operatorname{rootsBar}(\operatorname{lab}_i(\sigma,v))}
+\bigl(X-\iota_{i,v,w}(x_{(\operatorname{resChar}(w))})\bigr),
+\]
+and there exists \(\varphi\in G_E\) such that
+\[
+\operatorname{rbar}_\sigma(w)(\varphi\,\operatorname{tg}_i(v)\,\varphi^{-1})
+=
+\operatorname{rbar}_\sigma(w)(\operatorname{tg}_i(v))^{g_i}.
+\]
+
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.Tup -->
+**Definition 22 (Tuples of labels at one place).** For \(i\in\{0,1\}\), let
+\[
+\operatorname{Tup}_i=\prod_{v\in\operatorname{PlG}_i}(\mathbb Z/g_i\mathbb Z)[X].
+\]
+
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.Tup2 -->
+**Definition 23 (Global tuples of labels).** Let
+\[
+\operatorname{Tup}_2=\prod_{i=0}^1\prod_{v\in\operatorname{PlG}_i}(\mathbb Z/g_i\mathbb Z)[X].
+\]
+
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.cyl -->
+**Definition 24 (Cylinder set).** For \(i\in\{0,1\}\) and \(S\subseteq\operatorname{Tup}_i\), the cylinder over \(S\) is
+\[
+\operatorname{cyl}_i(S)=\{t\in\operatorname{Tup}_2:t(i)\in S\}.
+\]
+
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.wtOf -->
+**Definition 25 (Weight of a label relative to a group-algebra element).** For \(i\in\{0,1\}\), \(a\in\mathbb C[GL_r(\mathbb Z/g_i\mathbb Z)]\), and \(F\in(\mathbb Z/g_i\mathbb Z)[X]\), define
+\[
+\operatorname{wtOf}_i(a,F)
+=
+\frac{\operatorname{Re}\bigl((a\,e_i(F))_1\bigr)}
+{\operatorname{Re}(a_1)},
+\]
+where the subscript \(1\) denotes the coefficient at the identity matrix.
+
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.AllRows -->
+**Definition 26 (All-rows datum).** An all-rows datum \(\mathsf A\) consists of:
+- a rows-automorphism datum \(B\), comprising an automorphic instance \(I_B\) (with rank \(n_B\), degree \(f_B\), finite-adelic group \(G_{f,B}\), and automorphic representation \(\sigma_{s,B}\)), a measure \(\mu_{f,B}\), a fundamental domain \(\Omega_B\), a right-regular representation \(R_B\), an idempotent \(e_B:G_{f,B}\to\mathbb C\), its convolution operator \(Re_B\), and a dimension \(D_B\in\mathbb N\);
+- equalities \(n_B=r\) and \(f_B=f\);
+- polynomials \(\operatorname{labAll}_i(\tau,v)\) for \(i\in\{0,1\}\), \(\tau\in\{0,\dots,D_{\mathrm{all}}-1\}\), and \(v\in\operatorname{PlG}_i\), each a label;
+- an embedding \(\operatorname{inc}:\{0,\dots,D_{\mathrm{rows}}-1\}\to\{0,\dots,D_{\mathrm{all}}-1\}\);
+- idempotents \(\operatorname{eVec}_{\mathsf A,i}(v)\in\mathbb C[GL_r(\mathbb Z/g_i\mathbb Z)]\) with \(\operatorname{eVec}_{\mathsf A,i}(v)^2=\operatorname{eVec}_{\mathsf A,i}(v)\);
+- functions \(e_T(S,\cdot):G_{f,B}\to\mathbb C\) and operators \(Re_T(S)\) on \(L^2\), for each set \(S\subseteq\operatorname{Tup}_2\), with \(Re_T(S)\) convolution by \(e_T(S)\);
+- normalizations \(e_T(\operatorname{Tup}_2)=e_B\) and \(Re_T(\operatorname{Tup}_2)=Re_B\);
+- the identity, for every \(i\) and finite \(S\subseteq\operatorname{Tup}_i\),
+\[
+\operatorname{Re}\bigl(e_T(\operatorname{cyl}_i(S))(1)\bigr)
+=
+\operatorname{Re}(e_B(1))\,
+\sum_{t\in S}\prod_{v\in\operatorname{PlG}_i}
+\operatorname{wtOf}_i(\operatorname{eVec}_{\mathsf A,i}(v),t(v)).
+\]
+
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.AllRows.dimT -->
+**Definition 27 (Dimension attached to an all-rows datum and a set of tuples).** For an all-rows datum \(\mathsf A\) and \(S\subseteq\operatorname{Tup}_2\), define
+\[
+\dim_T(\mathsf A,S)
+=
+\operatorname{Dcount}_{I_B}\bigl(\sigma_{s,B},\mu_{f,B},\Omega_B,R_B,Re_T(S)\bigr),
+\]
+where \(\operatorname{Dcount}_{I_B}\) is the complex dimension of the space of intertwining maps from the representation space of \(\sigma_{s,B}\) to the \(Re_T(S)\)-image in \(L^2\) under the right-regular representation \(R_B\).
+
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.DimEqTotalCount -->
+**Definition 28 (Total dimension equality).** The named proposition asserts
+\[
+D_{\mathrm{all}}=D_B.
+\]
+
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.DimEqGoodCount -->
+**Definition 29 (Good-count dimension equality).** The named proposition asserts
+\[
+D_{\mathrm{rows}}
+=
+\dim_T\bigl(\mathsf A,\{t\in\operatorname{Tup}_2:\operatorname{goodTuple}(t)\}\bigr).
+\]
+
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.LabelCountGoodInjective -->
+**Definition 30 (Label count and goodness injectivity).** The named proposition asserts:
+1. for every \(S\subseteq\operatorname{Tup}_2\),
+\[
+\dim_T(\mathsf A,S)
+=
+\#\{\tau\in\{0,\dots,D_{\mathrm{all}}-1\}:
+(\operatorname{labAll}_i(\tau,\cdot))_{i=0}^1\in S\};
+\]
+2. \(\operatorname{inc}\) is injective;
+3. for every \(i,\sigma,v\),
+\[
+\operatorname{labAll}_i(\operatorname{inc}(\sigma),v)
+=
+\operatorname{lab}_i(\mathrm{ft}(\sigma),v);
+\]
+4. for every \(\tau\in\{0,\dots,D_{\mathrm{all}}-1\}\),
+\[
+\operatorname{goodTuple}(\operatorname{labAll}_\bullet(\tau))
+\iff
+\tau\in\operatorname{range}(\operatorname{inc}).
+\]
+
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.TieAdmG -->
+**Definition 31 (Admissibility of host primes).** The named proposition asserts that for both \(i=0,1\), the prime \(g_i\) is admissible.
+
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.VecAt -->
+**Definition 32 (Local vector family).** Let
+\[
+\operatorname{VecAt}
+=
+\prod_{i=0}^1\prod_{v\in\operatorname{PlG}_i}
+\mathbb C[GL_r(\mathbb Z/g_i\mathbb Z)].
+\]
+
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.lawL -->
+**Definition 33 (Local weight law for a vector family).** For \(eV\in\operatorname{VecAt}\) and real \(\mathrm{CL}_{\mathrm{law}}\), the named proposition asserts that for every \(i\) and \(v\in\operatorname{PlG}_i\):
+1. \(\operatorname{wtOf}_i(eV_i(v),F)\ge0\) for every \(F\);
+2. for every label squarefree \(F\),
+\[
+\frac{1-1/g_i}{g_i^r}
+\le
+\operatorname{wtOf}_i(eV_i(v),F)
+\le
+\frac{1+\mathrm{CL}_{\mathrm{law}}r/g_i}{g_i^r};
+\]
+3. for every finite set \(S\) of polynomials none of which is squarefree,
+\[
+\sum_{F\in S}\operatorname{wtOf}_i(eV_i(v),F)\le \frac{3}{g_i}.
+\]
+
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.entN -->
+**Definition 34 (Matrix entry with out-of-range zero).** For a zero-equipped type \(A\), \(N_{\mathrm{mat}}\in\mathbb N\), \(M\in M_{N_{\mathrm{mat}}}(A)\), and \(a,b\in\mathbb N\),
+\[
+\operatorname{ent}_N(M,a,b)=
 \begin{cases}
-M_{a,b}, & \text{if }a<N\text{ and }b<N,\\
-0, & \text{otherwise}.
+M_{a,b},&a<N_{\mathrm{mat}}\text{ and }b<N_{\mathrm{mat}},\\
+0,&\text{otherwise}.
 \end{cases}
-$$
+\]
 
-The indices in the first case are taken with the proofs of $a<N$ and $b<N$.
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.IsUniUp -->
+**Definition 35 (Upper unitriangular matrices).** A matrix \(M\in M_{N_{\mathrm{mat}}}(A)\) is upper unitriangular if \(M_{a,b}=0\) whenever \(b<a\), and \(M_{a,a}=1\) for all \(a\).
 
----
-
-## D35. `Formalism.MainNotions.ArithmeticCylinders.IsUniUp`
-
-For a type $A$ with zero and one, $N:\mathbb N$, and
-$M:\mathrm{Matrix}(\mathrm{Fin}\,N,\mathrm{Fin}\,N,A)$,
-`IsUniUp M` is the proposition: for every $a,b:\mathrm{Fin}\,N$,
-
-$$
-b<a\implies M_{a,b}=0,
-$$
-
-and
-
-$$
-a=b\implies M_{a,b}=1.
-$$
-
-Thus $M$ is upper unitriangular.
-
----
-
-## D36. `Formalism.MainNotions.ArithmeticCylinders.eDat`
-
-For natural numbers $g,N$ with a nonzero instance for $g$, a predicate
-
-$$
-P:\mathrm{Matrix}(\mathrm{Fin}\,N,\mathrm{Fin}\,N,\mathbb Z/g)\to\mathrm{Prop},
-$$
-
-a function
-
-$$
-\varphi:\mathrm{Matrix}(\mathrm{Fin}\,N,\mathrm{Fin}\,N,\mathbb Z/g)\to\mathbb Z/g,
-$$
-
-and an additive character
-
-$$
-\psi_0:\mathrm{AddChar}(\mathbb Z/g,\mathbb C),
-$$
-
-the element
-
-$$
-\texttt{eDat}(g,N,P,\varphi,\psi_0)
-\in
-\mathrm{MonoidAlgebra}\,\mathbb C\,(GL(N,\mathbb Z/g))
-$$
-
-is defined classically as follows. Let
-
-$$
-U=\{u\in GL(N,\mathbb Z/g)\mid P(u)\},
-$$
-
-where $u$ is identified with its underlying matrix. Then
-
-$$
-\texttt{eDat}(g,N,P,\varphi,\psi_0)
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.eDat -->
+**Definition 36 (General idempotent attached to matrix data).** For a modulus \(g_{\mathrm{mod}}\) with \(g_{\mathrm{mod}}\ne0\), a matrix size \(N_{\mathrm{mat}}\), a predicate \(P\) on \(N_{\mathrm{mat}}\times N_{\mathrm{mat}}\) matrices over \(\mathbb Z/g_{\mathrm{mod}}\mathbb Z\), a function \(\phi\) from such matrices to \(\mathbb Z/g_{\mathrm{mod}}\mathbb Z\), and an additive character \(\psi_0\) of \(\mathbb Z/g_{\mathrm{mod}}\mathbb Z\), define
+\[
+eDat(g_{\mathrm{mod}},N_{\mathrm{mat}},P,\phi,\psi_0)
 =
-|U|^{-1}
-\sum_{u\in U}
-[u]\,(\psi_0(\varphi(u)))^{-1},
-$$
+\#\{u\in GL_{N_{\mathrm{mat}}}(\mathbb Z/g_{\mathrm{mod}}\mathbb Z):P(u)\}^{-1}
+\sum_{\substack{u\in GL_{N_{\mathrm{mat}}}(\mathbb Z/g_{\mathrm{mod}}\mathbb Z)\\P(u)}}
+[u]\,\psi_0(\phi(u))^{-1}.
+\]
 
-where $[u]$ is the basis element of the monoid algebra at $u$, and $|U|^{-1}$ is the inverse in $\mathbb C$ of the cardinality of $U$ cast to $\mathbb C$.
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.eU -->
+**Definition 37 (Unipotent idempotent).** Let
+\[
+eU(g_{\mathrm{mod}},N_{\mathrm{mat}},\psi_0)
+=
+eDat(g_{\mathrm{mod}},N_{\mathrm{mat}},\operatorname{IsUniUp},
+\phi_{\mathrm{sup}},\psi_0),
+\]
+where
+\[
+\phi_{\mathrm{sup}}(M)=\sum_{a=0}^{N_{\mathrm{mat}}-2}\operatorname{ent}_N(M,a,a+1).
+\]
 
----
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.phiJ -->
+**Definition 38 (The auxiliary character \(\phi_J\)).** For natural numbers \(\kappa_J,s_J\) and a matrix \(M\) of size \(N_{\mathrm{mat}}\) over \(\mathbb Z/g\mathbb Z\), define
+\[
+\phi_J(\kappa_J,s_J;M)
+=
+\sum_{i=0}^{s_J-2}\operatorname{ent}_N(M,i,i+1)
++\mathbf 1_{1\le s_J}\bigl(
+\operatorname{ent}_N(M,s_J-1,s_J+\kappa_J)
++\operatorname{ent}_N(M,s_J+\kappa_J,s_J+\kappa_J+1)
+\bigr)
+\]
+\[
++\sum_{i=0}^{s_J-2}\operatorname{ent}_N(M,s_J+\kappa_J+1+i,s_J+\kappa_J+2+i)
++\sum_{a=0}^{\kappa_J-2}\operatorname{ent}_N(M,s_J+a,s_J+a+1),
+\]
+with empty sums interpreted as zero.
 
-## D37. `Formalism.MainNotions.ArithmeticCylinders.eU`
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.eJ -->
+**Definition 39 (Jordan-type idempotent).** For \(g_{\mathrm{mod}}\ne0\), \(N_{\mathrm{mat}}\), natural \(\kappa_J,s_J\), and an additive character \(\psi_0\), define
+\[
+eJ(g_{\mathrm{mod}},N_{\mathrm{mat}},\kappa_J,s_J,\psi_0)
+=
+eDat\bigl(g_{\mathrm{mod}},N_{\mathrm{mat}},P_J,\phi_J(\kappa_J,s_J),\psi_0\bigr),
+\]
+where \(P_J(M)\) holds if \(M\) is upper unitriangular and
+\[
+\operatorname{ent}_N(M,a,s_J+\kappa_J)=0
+\]
+for every \(a\) with \(s_J\le a<s_J+\kappa_J\).
 
-For natural numbers $g,N$ with a nonzero instance for $g$, and an additive character
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.lawAt -->
+**Definition 40 (Weight law at a single group-algebra element).** For \(i\in\{0,1\}\), \(a\in\mathbb C[GL_r(\mathbb Z/g_i\mathbb Z)]\), and real \(\mathrm{CL}_{\mathrm{at}}\), the named proposition asserts the same three conditions as the local weight law, with \(eV_i(v)\) replaced by the single element \(a\):
+1. \(\operatorname{wtOf}_i(a,F)\ge0\) for all \(F\);
+2. for every label squarefree \(F\),
+\[
+\frac{1-1/g_i}{g_i^r}
+\le
+\operatorname{wtOf}_i(a,F)
+\le
+\frac{1+\mathrm{CL}_{\mathrm{at}}r/g_i}{g_i^r};
+\]
+3. for every finite set \(S\) of nonsquarefree polynomials,
+\[
+\sum_{F\in S}\operatorname{wtOf}_i(a,F)\le \frac{3}{g_i}.
+\]
 
-$$
-\psi_0:\mathrm{AddChar}(\mathbb Z/g,\mathbb C),
-$$
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.eUk -->
+**Definition 41 (Unipotent idempotent at a host place).** For \(i\in\{0,1\}\) and an additive character \(\psi_0\) of \(\mathbb Z/g_i\mathbb Z\),
+\[
+eU_i(\psi_0)=eU(g_i,r,\psi_0).
+\]
 
-`eU g N ψ₀` is
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.eJk -->
+**Definition 42 (Jordan-type idempotent at a host place).** For \(i\in\{0,1\}\) and an additive character \(\psi_0\) of \(\mathbb Z/g_i\mathbb Z\),
+\[
+eJ_i(\psi_0)=eJ\bigl(g_i,r,k,m/2-1,\psi_0\bigr).
+\]
 
-$$
-\texttt{eDat}(g,N,\texttt{IsUniUp},
-M\mapsto \sum_{i=0}^{N-2}\texttt{entN}(M,i,i+1),\psi_0).
-$$
-
-Thus it is the idempotent attached to the unipotent upper-triangular condition, with phase given by the sum of the first superdiagonal entries.
-
----
-
-## D38. `Formalism.MainNotions.ArithmeticCylinders.phiJ`
-
-For $g:\mathbb N$, $kk,s:\mathbb N$, $N:\mathbb N$, and
-$M:\mathrm{Matrix}(\mathrm{Fin}\,N,\mathrm{Fin}\,N,\mathbb Z/g)$,
-the element `phiJ kk s M` of $\mathbb Z/g$ is
-
-$$
-\sum_{i=0}^{s-2}\texttt{entN}(M,i,i+1)
-+
-\begin{cases}
-\texttt{entN}(M,s-1,s+kk)+\texttt{entN}(M,s+kk,s+kk+1),
-& 1\le s,\\
-0,& \text{otherwise},
-\end{cases}
-$$
-
-$$
-+\sum_{i=0}^{s-2}\texttt{entN}(M,s+kk+1+i,s+kk+2+i)
-+\sum_{a=0}^{kk-2}\texttt{entN}(M,s+a,s+a+1).
-$$
-
-All indices are natural numbers, and `entN` is zero when an index is out of range.
-
----
-
-## D39. `Formalism.MainNotions.ArithmeticCylinders.eJ`
-
-For natural numbers $g,N$ with a nonzero instance for $g$, $kk,s:\mathbb N$, and an additive character
-
-$$
-\psi_0:\mathrm{AddChar}(\mathbb Z/g,\mathbb C),
-$$
-
-`eJ g N kk s ψ₀` is
-
-$$
-\texttt{eDat}\Bigl(
-g,N,
-M\mapsto
-\bigl(\texttt{IsUniUp}(M)\wedge
-\forall a,\ s\le a\to a<s+kk\to \texttt{entN}(M,a,s+kk)=0\bigr),
-\texttt{phiJ}(kk,s),\psi_0
-\Bigr).
-$$
-
-Thus it is the idempotent for upper unitriangular matrices with an additional vanishing condition, with phase `phiJ`.
-
----
-
-## D40. `Formalism.MainNotions.ArithmeticCylinders.lawAt`
-
-For fixed $D:\texttt{D7}$, $k:\mathrm{Fin}\,2$,
-
-$$
-a:\mathrm{MonoidAlgebra}\,\mathbb C\,
-(GL(D.R.r,\mathbb Z/D.\texttt{host}.g(k))),
-$$
-
-and $CL:\mathbb R$, `lawAt D k a CL` is the proposition:
-
-1. for every polynomial $f$,
-   
-
-$$
-0\le \texttt{wtOf}(D,k,a,f);
-$$
-
-2. for every polynomial $f$, if $\texttt{IsLabel}(D,k,f)$ and $f$ is squarefree, then, writing $g=D.\texttt{host}.g(k)$,
-   
-
-$$
-\frac{1-1/g}{g^{D.R.r}}
-   \le
-   \texttt{wtOf}(D,k,a,f)
-   \le
-   \frac{1+CL\cdot D.R.r/g}{g^{D.R.r}};
-$$
-
-3. for every finite set $S$ of polynomials over $\mathbb Z/g$, if every $f\in S$ is not squarefree, then
-   
-
-$$
-\sum_{f\in S}\texttt{wtOf}(D,k,a,f)\le \frac{3}{g}.
-$$
-
----
-
-## D41. `Formalism.MainNotions.ArithmeticCylinders.eUk`
-
-For fixed $D:\texttt{D7}$, $k:\mathrm{Fin}\,2$, and an additive character
-
-$$
-\psi_0:\mathrm{AddChar}(\mathbb Z/D.\texttt{host}.g(k),\mathbb C),
-$$
-
-`eUk D k ψ₀` is `eU` specialized to
-
-$$
-g=D.\texttt{host}.g(k),\qquad N=D.R.r.
-$$
-
-The required nonzero instance for $D.\texttt{host}.g(k)$ is obtained from the fact that it is prime.
-
----
-
-## D42. `Formalism.MainNotions.ArithmeticCylinders.eJk`
-
-For fixed $D:\texttt{D7}$, $k:\mathrm{Fin}\,2$, and an additive character
-
-$$
-\psi_0:\mathrm{AddChar}(\mathbb Z/D.\texttt{host}.g(k),\mathbb C),
-$$
-
-`eJk D k ψ₀` is `eJ` specialized to
-
-$$
-g=D.\texttt{host}.g(k),\qquad N=D.R.r,\qquad
-kk=D.R.k,\qquad s=D.R.m/2-1.
-$$
-
-The nonzero instance for $D.\texttt{host}.g(k)$ is obtained from primality.
-
----
-
-## D43. `Formalism.MainNotions.ArithmeticCylinders.ConclusionL`
-
-For fixed $D:\texttt{D7}$, `ConclusionL D` is the proposition: for every $k:\mathrm{Fin}\,2$ and every additive character
-
-$$
-\psi_0:\mathrm{AddChar}(\mathbb Z/D.\texttt{host}.g(k),\mathbb C),
-$$
-
-if
-
-$$
-\psi_0\ne 1
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.ConclusionL -->
+**Definition 43 (Conclusion L).** The named proposition asserts: for every \(i\in\{0,1\}\) and every nontrivial additive character \(\psi_0\) of \(\mathbb Z/g_i\mathbb Z\), if \(2r\le g_i\), then
+\[
+\operatorname{lawAt}_i(eU_i(\psi_0),6)
 \quad\text{and}\quad
-2D.R.r\le D.\texttt{host}.g(k),
-$$
+\operatorname{lawAt}_i(eJ_i(\psi_0),6).
+\]
 
-then
-
-$$
-\texttt{lawAt}(D,k,\texttt{eUk}(D,k,\psi_0),6)
-\quad\wedge\quad
-\texttt{lawAt}(D,k,\texttt{eJk}(D,k,\psi_0),6).
-$$
-
----
-
-## D44. `Formalism.MainNotions.ArithmeticCylinders.admLq`
-
-For fixed $D:\texttt{D7}$, `admLq D` is the proposition: for every $k:\mathrm{Fin}\,2$ and every nontrivial additive character
-
-$$
-\psi_0:\mathrm{AddChar}(\mathbb Z/D.\texttt{host}.g(k),\mathbb C),
-$$
-
-with the local prime instance for $D.\texttt{host}.g(k)$, the following hold.
-
-1. For every polynomial $f$,
-   
-
-$$
-0\le \texttt{wtOf}(D,k,\texttt{eUk}(D,k,\psi_0),f)
-   \quad\wedge\quad
-   0\le \texttt{wtOf}(D,k,\texttt{eJk}(D,k,\psi_0),f).
-$$
-
-2. For every polynomial $f$, if $\texttt{IsLabel}(D,k,f)$ and $f$ is squarefree, then, writing $g=D.\texttt{host}.g(k)$,
-   
-
-$$
-\texttt{wtOf}(D,k,\texttt{eUk}(D,k,\psi_0),f)
-   =
-   \left(
-   \prod_{P\in\operatorname{normalizedFactors}(f)}
-   (g^{\deg P}-1)
-   \right)^{-1}.
-$$
-
-3. For every polynomial $f$, if $\texttt{IsLabel}(D,k,f)$, then
-   
-
-$$
-\left(1-\frac1g\right)
-   \texttt{wtOf}(D,k,\texttt{eUk}(D,k,\psi_0),f)
-   \le
-   \texttt{wtOf}(D,k,\texttt{eJk}(D,k,\psi_0),f).
-$$
-
-4. For every polynomial $f$, if $\texttt{IsLabel}(D,k,f)$ and $f$ is squarefree, then
-   
-
-$$
-\texttt{wtOf}(D,k,\texttt{eJk}(D,k,\psi_0),f)
-   \le
-   \left(1+\frac1g\right)^{D.R.r}
-   \texttt{wtOf}(D,k,\texttt{eUk}(D,k,\psi_0),f).
-$$
-
----
-
-## D45. `Formalism.MainNotions.ArithmeticCylinders.LiftingLemmasStatement`
-
-For fixed $D:\texttt{D7}$, `LiftingLemmasStatement D` is the implication
-
-$$
-\texttt{admLq}(D)\Longrightarrow \texttt{ConclusionL}(D).
-$$
-
----
-
-## D46. `Formalism.MainNotions.ArithmeticCylinders.goodAt`
-
-For fixed $D:\texttt{D7}$, $k:\mathrm{Fin}\,2$, and
-$t:\texttt{Tup}(D,k)$, `goodAt D k t` is defined using the local prime instance for $D.\texttt{host}.g(k)$: it is the conjunction
-
-$$
-\texttt{IsGood}(D.R.r,D.\texttt{host}.g(k),t,D.\texttt{nd}.\texttt{chiT}(k))
-$$
-
-and
-
-$$
-\texttt{IsGood}\bigl(D.R.r,D.\texttt{host}.g(k),t,
-(v,j)\mapsto (D.\texttt{nd}.\texttt{chiT}(k,v,j))^{-1}\bigr).
-$$
-
----
-
-## D47. `Formalism.MainNotions.ArithmeticCylinders.locShare`
-
-For fixed $D:\texttt{D7}$, $\mathrm{eV}:\texttt{VecAt}(D)$, $k:\mathrm{Fin}\,2$, and a finite set
-$S:\mathrm{Finset}(\texttt{Tup}(D,k))$, the real number `locShare D eV k S` is
-
-$$
-\sum_{t\in S}\prod_{v}
-\texttt{wtOf}(D,k,\mathrm{eV}(k,v),t(v)).
-$$
-
----
-
-## D48. `Formalism.MainNotions.ArithmeticCylinders.LocalShareBound`
-
-For fixed $D:\texttt{D7}$, $\mathrm{eV}:\texttt{VecAt}(D)$, and reals $C,c,o$, `LocalShareBound D eV C c o` is the proposition: for every $k:\mathrm{Fin}\,2$ and every finite set $S:\mathrm{Finset}(\texttt{Tup}(D,k))$, if every $t\in S$ is not good, i.e.
-
-$$
-\forall t\in S,\quad \neg \texttt{goodAt}(D,k,t),
-$$
-
-then
-
-$$
-\texttt{locShare}(D,\mathrm{eV},k,S)
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.admLq -->
+**Definition 44 (Admissibility for local idempotents).** The named proposition asserts: for every \(i\in\{0,1\}\) and every nontrivial additive character \(\psi_0\) of \(\mathbb Z/g_i\mathbb Z\),
+1. all weights \(\operatorname{wtOf}_i(eU_i(\psi_0),F)\) and \(\operatorname{wtOf}_i(eJ_i(\psi_0),F)\) are nonnegative;
+2. for every label squarefree \(F\),
+\[
+\operatorname{wtOf}_i(eU_i(\psi_0),F)
+=
+\frac{1}{\prod_{P\mid F}(g_i^{\deg P}-1)},
+\]
+the product being over normalized irreducible factors of \(F\);
+3. for every label \(F\),
+\[
+\left(1-\frac1{g_i}\right)\operatorname{wtOf}_i(eU_i(\psi_0),F)
 \le
-C\cdot \texttt{br2}(D,c,o).
-$$
-
----
-
-## D49. `Formalism.MainNotions.ArithmeticCylinders.LocalShareExpBound`
-
-For fixed $D:\texttt{D7}$, $\mathrm{eV}:\texttt{VecAt}(D)$, and reals $x,\varepsilon$, `LocalShareExpBound D eV x eps` is the proposition: for every $k:\mathrm{Fin}\,2$ and every finite set $S:\mathrm{Finset}(\texttt{Tup}(D,k))$, if every $t\in S$ is not good, then
-
-$$
-\texttt{locShare}(D,\mathrm{eV},k,S)
+\operatorname{wtOf}_i(eJ_i(\psi_0),F);
+\]
+4. for every label squarefree \(F\),
+\[
+\operatorname{wtOf}_i(eJ_i(\psi_0),F)
 \le
-\exp\bigl(-x^{\varepsilon/7}\bigr).
-$$
+\left(1+\frac1{g_i}\right)^r
+\operatorname{wtOf}_i(eU_i(\psi_0),F).
+\]
 
----
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.LiftingLemmasStatement -->
+**Definition 45 (Lifting lemmas statement).** The named proposition asserts that \(\operatorname{admLq}\) implies \(\operatorname{ConclusionL}\).
 
-## D50. `Formalism.MainNotions.ArithmeticCylinders.PlaceLawIdempotents`
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.goodAt -->
+**Definition 46 (Good local tuple).** For \(i\in\{0,1\}\) and \(t\in\operatorname{Tup}_i\), the tuple \(t\) is good if it is good for the character \(\chi_{T,i}\) and also good for the inverse character \(v\mapsto \chi_{T,i}(v)^{-1}\).
 
-Here $D:\texttt{D7}$ is implicit. For $A:\texttt{AllRows}(D)$ and $CL:\mathbb R$, `PlaceLawIdempotents A CL` is
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.locShare -->
+**Definition 47 (Local share).** For \(eV\in\operatorname{VecAt}\), \(i\in\{0,1\}\), and a finite set \(S\subseteq\operatorname{Tup}_i\),
+\[
+\operatorname{locShare}_i(eV,S)
+=
+\sum_{t\in S}\prod_{v\in\operatorname{PlG}_i}
+\operatorname{wtOf}_i(eV_i(v),t(v)).
+\]
 
-$$
-\texttt{lawL}(D,A.\texttt{eVec},CL).
-$$
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.LocalShareBound -->
+**Definition 48 (Local share bound).** For \(eV\in\operatorname{VecAt}\) and real \(C_{\mathrm{ls}},c_{\mathrm{ls}},o_{\mathrm{ls}}\), the named proposition asserts: for every \(i\) and every finite \(S\subseteq\operatorname{Tup}_i\) consisting only of non-good tuples,
+\[
+\operatorname{locShare}_i(eV,S)
+\le
+C_{\mathrm{ls}}\operatorname{br}_2(c_{\mathrm{ls}},o_{\mathrm{ls}}).
+\]
 
----
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.LocalShareExpBound -->
+**Definition 49 (Exponential local share bound).** For \(eV\in\operatorname{VecAt}\) and real \(x_{\mathrm{ls}},\varepsilon_{\mathrm{ls}}\), the named proposition asserts: for every \(i\) and every finite \(S\subseteq\operatorname{Tup}_i\) consisting only of non-good tuples,
+\[
+\operatorname{locShare}_i(eV,S)
+\le
+\exp\!\left(-x_{\mathrm{ls}}^{\varepsilon_{\mathrm{ls}}/7}\right).
+\]
 
-## D51. `Formalism.MainNotions.ArithmeticCylinders.place_law_of_statement`
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.PlaceLawIdempotents -->
+**Definition 50 (Place law for idempotents).** For an all-rows datum \(\mathsf A\) and real \(\mathrm{CL}_{\mathrm{pl}}\), the named proposition is
+\[
+\operatorname{lawL}(\operatorname{eVec}_{\mathsf A},\mathrm{CL}_{\mathrm{pl}}).
+\]
 
-For $A:\texttt{AllRows}(D)$, `hL : ConclusionL D`, `hg : ∀ k, 2*D.R.r ≤ D.host.g(k)`, and
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.place_law_of_statement -->
+**Theorem 51 (Place law from local idempotent estimates).** Let \(\mathsf A\) be an all-rows datum. Suppose \(\operatorname{ConclusionL}(\mathcal D)\), suppose \(2r\le g_i\) for both \(i=0,1\), and suppose that for every \(i,v\) there exists a nontrivial additive character \(\psi_0\) of \(\mathbb Z/g_i\mathbb Z\) such that
+\[
+\operatorname{eVec}_{\mathsf A,i}(v)=eU_i(\psi_0)
+\quad\text{or}\quad
+\operatorname{eVec}_{\mathsf A,i}(v)=eJ_i(\psi_0).
+\]
+Then
+\[
+\operatorname{PlaceLawIdempotents}(\mathsf A,6).
+\]
 
-$$
-hV:\forall k\,v,\ \exists \psi_0:\mathrm{AddChar}(\mathbb Z/D.\texttt{host}.g(k),\mathbb C),
-\ \psi_0\ne 1\ \wedge\
-\bigl(A.\texttt{eVec}(k,v)=\texttt{eUk}(D,k,\psi_0)
-\ \vee\
-A.\texttt{eVec}(k,v)=\texttt{eJk}(D,k,\psi_0)\bigr),
-$$
+Proof. Fix \(i\) and \(v\). By the last hypothesis there is a nontrivial additive character \(\psi_0\) of \(\mathbb Z/g_i\mathbb Z\) with \(\operatorname{eVec}_{\mathsf A,i}(v)=eU_i(\psi_0)\) or \(\operatorname{eVec}_{\mathsf A,i}(v)=eJ_i(\psi_0)\). In the first case, the first half of \(\operatorname{ConclusionL}(\mathcal D)\) applied to \(i,\psi_0\) gives \(\operatorname{lawAt}_i(eU_i(\psi_0),6)\); the nontriviality of \(\psi_0\) and the inequality \(2r\le g_i\) are exactly the hypotheses required there. Rewriting \(\operatorname{eVec}_{\mathsf A,i}(v)=eU_i(\psi_0)\) gives the weight law for \(\operatorname{eVec}_{\mathsf A,i}(v)\). In the second case, the second half of \(\operatorname{ConclusionL}(\mathcal D)\) gives \(\operatorname{lawAt}_i(eJ_i(\psi_0),6)\), and rewriting \(\operatorname{eVec}_{\mathsf A,i}(v)=eJ_i(\psi_0)\) gives the same weight law. Since \(i,v\) were arbitrary, \(\operatorname{lawL}(\operatorname{eVec}_{\mathsf A},6)\) holds, which is \(\operatorname{PlaceLawIdempotents}(\mathsf A,6)\). \(\square\)
 
-the theorem `place_law_of_statement A hL hg hV` proves
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.admitted -->
+**Definition 52 (Admitted data).** For real \(c_{0,\mathrm{ad}},c_{2,\mathrm{ad}}\), the named proposition asserts
+\[
+\operatorname{MrayRay}(1)\ \wedge\
+\operatorname{adm2}(c_{0,\mathrm{ad}},c_{2,\mathrm{ad}})\ \wedge\
+\operatorname{adm3}\ \wedge\
+\operatorname{ArchimedeanSignatureMatching}.
+\]
 
-$$
-\texttt{PlaceLawIdempotents}(A,6).
-$$
-
-Proof. Unfolding `PlaceLawIdempotents` means proving `lawL D A.eVec 6`. Introduce $k$ and $v$. Apply $hV(k,v)$ to obtain $\psi_0$, the nontriviality hypothesis $h\psi$, and the disjunction that $A.\texttt{eVec}(k,v)$ is either `eUk D k ψ₀` or `eJk D k ψ₀`. In the first case, use the first conjunct of
-
-$$
-hL(k,\psi_0,h\psi,hg(k)),
-$$
-
-which gives `lawAt D k (eUk D k ψ₀) 6`, and rewrite by the equality from the disjunction. In the second case, use the second conjunct of the same result, which gives `lawAt D k (eJk D k ψ₀) 6`, and again rewrite. Thus all conditions of `lawL` are verified for every $k,v$.
-
----
-
-## D52. `Formalism.MainNotions.ArithmeticCylinders.admitted`
-
-For fixed $D:\texttt{D7}$ and reals $c_0,c_2$, `admitted D c₀ c₂` is the conjunction
-
-$$
-\texttt{MrayRay}(D,1)
-\wedge
-\texttt{adm2}(D,c_0,c_2)
-\wedge
-\texttt{adm3}(D)
-\wedge
-\texttt{ArchimedeanSignatureMatching}(D).
-$$
-
----
-
-## D53. `Formalism.MainNotions.ArithmeticCylinders.Stmt`
-
-For fixed $D:\texttt{D7}$ and reals $c_0,c_2,c_1$, `Stmt D c₀ c₂ c₁` is the proposition
-
-$$
-0<c_0
-\Longrightarrow
-\frac{2^{14}}{c_0}\le c_1
-\Longrightarrow
-c_2\le c_1
-\Longrightarrow
-\texttt{admitted}(D,c_0,c_2)
-\Longrightarrow
-$$
-
-$$
-\texttt{Conclusion1}(D,c_1)
-\wedge
-\texttt{PointsLemma}(D)
-\wedge
-\texttt{Conclusion4}(D)
-\wedge
-\texttt{Conclusion5}(D)
-\wedge
-\texttt{Conclusion6}(D).
-$$
+<!-- lean: Formalism.MainNotions.ArithmeticCylinders.Stmt -->
+**Definition 53 (Main statement).** For real \(c_{0,\mathrm{st}},c_{2,\mathrm{st}},c_{1,\mathrm{st}}\), the named proposition asserts: if
+\[
+0<c_{0,\mathrm{st}},\qquad
+\frac{2^{14}}{c_{0,\mathrm{st}}}\le c_{1,\mathrm{st}},\qquad
+c_{2,\mathrm{st}}\le c_{1,\mathrm{st}},
+\]
+and if the data are admitted for \((c_{0,\mathrm{st}},c_{2,\mathrm{st}})\), then
+\[
+\operatorname{Conclusion1}(c_{1,\mathrm{st}})
+\ \wedge\
+\operatorname{PointsLemma}
+\ \wedge\
+\operatorname{Conclusion4}
+\ \wedge\
+\operatorname{Conclusion5}
+\ \wedge\
+\operatorname{Conclusion6}.
+\]

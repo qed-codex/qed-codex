@@ -1,191 +1,125 @@
 ---
 module: "src/Formalism/LogVandermondeBounds/LogVandermondeProofs/FourierIsometryOnNormKernel.lean"
-declarations: ["Formalism.LogVandermondeBounds.product_first_zeroth_parts.gauss_operator_mul_adjoint_eq", "Formalism.LogVandermondeBounds.product_first_zeroth_parts.fourier_eq_down_comp_gauss"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "a4655c66486732a33dc35145322e53a4ea63859b01c890519593fdef3ead3141", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 2, "undecided": 0, "verified": 2, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `Formalism.LogVandermondeBounds.product_first_zeroth_parts` and opens `Finset`. The two listed theorems are closed proofs of propositions defined in the reference material; they have no explicit parameters. In the helper section the ambient variables are a type `k` with `Field`, `Fintype`, and `DecidableEq` structures and a natural number `r`, but the theorem types themselves quantify their own field `k`. In the two proposition definitions unfolded below, the quantified field is a `k : Type`, i.e. it lies in `Type` (universe 0), not an arbitrary universe. No declaration in the module is marked noncomputable. All sums are finite sums; `kˣ` denotes the units of `k`, and `Fin r → k` is the function type used for vectors of length `r`.
+This note establishes two identities for complex-valued functions on the additive group \(V=k^r\), where \(k\) is a finite field. The first is a product formula for the Gauss operator and its adjoint: composing the adjoint Gauss operator with the Gauss operator gives \(q=|k|\) times the identity minus the sum over nonzero multiplicative orbits. The second is a Fourier identity: if a function has zero sum on every nonzero multiplicative orbit, then its zero-free Fourier transform equals the sum of its Gauss transform over the affine hyperplane \(\{g:B(g,x)=1\}\). The proofs rest on elementary character sums over finite fields and on the invariance of hyperplanes under nonzero scaling.
 
-D1. `Formalism.LogVandermondeBounds.product_first_zeroth_parts.gauss_operator_mul_adjoint_eq`
+Let \(k\) be a finite field, let \(r\ge 0\), and put \(V=k^r\). Write \(q=|k|\). For \(a,b\in V\), define
+\[
+B(a,b)=\sum_{i=1}^{r} a_i b_i\in k.
+\]
+For \(u\in k^\times\) and \(a\in V\), write \(u a=(u a_i)\). Let \(\psi:k\to\mathbb C^\times\) be an additive character, so \(\psi(s+t)=\psi(s)\psi(t)\). For a function \(\eta:V\to\mathbb C\), define
+\[
+N_\eta(a)=\sum_{u\in k^\times}\eta(u a),
+\]
+\[
+G_\psi\eta(a)=\sum_{u\in k^\times}\psi(u)\eta(u a),
+\]
+\[
+G_\psi^*\eta(a)=\sum_{u\in k^\times}\overline{\psi(u)}\,\eta(u^{-1}a),
+\]
+\[
+\mathcal F_\psi\eta(b)=\sum_{\substack{a\in V\\ a\ne 0}}\psi(B(a,b))\eta(a),
+\]
+and
+\[
+H_\eta(b)=\sum_{\substack{a\in V\\ B(a,b)=1}}\eta(a).
+\]
+Thus \(N_\eta\) sums over the nonzero multiplicative orbit, \(G_\psi\) is the Gauss transform, \(G_\psi^*\) is its adjoint transform, \(\mathcal F_\psi\) is the Fourier transform with the zero vector omitted, and \(H_\eta\) sums over the affine hyperplane determined by \(B(\cdot,b)=1\).
 
-This theorem has type `GaussOperatorProductFormula`. Unfolded, it states:
+<!-- lean: Formalism.LogVandermondeBounds.product_first_zeroth_parts.gauss_operator_mul_adjoint_eq -->
+**Theorem 1 (Gauss operator composed with its adjoint).** Let \(k\) be a finite field, let \(r\ge 0\), and let \(\psi:k\to\mathbb C^\times\) be a nontrivial additive character. For every function \(\varphi:V\to\mathbb C\) and every \(v\in V\),
+\[
+G_\psi(G_\psi^*\varphi)(v)=q\,\varphi(v)-N_\varphi(v),
+\]
+where \(q=|k|\) and \(G_\psi(G_\psi^*\varphi)\) means: apply \(G_\psi^*\) first, then apply \(G_\psi\).
 
-For every type `k` with `Field k`, `Fintype k`, and `DecidableEq k`, every natural number `r`, every additive character `ψ : AddChar k ℂ`, if `ψ ≠ 1` (where `1` is the trivial additive character), then for every function `φ : (Fin r → k) → ℂ` and every `f : Fin r → k`,
-
-$$
-\operatorname{opGs}(\psi,\operatorname{opGsStar}(\psi,\varphi),f)
-=
-(\#k)\,\varphi(f)-\operatorname{nmP}(\varphi,f),
-$$
-
-where `#k` is the cardinality of `k`, cast to `ℂ`.
-
-Proof outline. The proof first expands the definitions of `opGs` and `opGsStar` and rewrites the left side as the double sum
-
-$$
-\sum_{d\in k^\times}\sum_{u\in k^\times}
-\psi(u d)\,\psi(-d)\,\varphi(u\cdot f).
-$$
-
-Here one uses the private identity $\overline{\psi(a)}=\psi(-a)$ and reindexes the units in the sum.
-
-For each fixed unit `u`, the inner sum over `d` is evaluated by the private units-sum identity
-
-$$
-\sum_{d\in k^\times}F(d)=\sum_{t\in k}F(t)-F(0),
-$$
-
-applied to $F(t)=\psi((u-1)t)$. Since additive characters satisfy $\psi(0)=1$, this gives
-
-$$
-\sum_{d\in k^\times}\psi(u d)\psi(-d)
-=
-\sum_{t\in k}\psi((u-1)t)-1.
-$$
-
-The character-sum identity for the nontrivial character `ψ` then gives
-
-$$
-\sum_{t\in k}\psi((u-1)t)
-=
+Proof. We use the standard character sum
+\[
+\sum_{t\in k}\psi(st)=
 \begin{cases}
-\#k,& u=1,\\
-0,& u\ne 1,
+q, & s=0,\\
+0, & s\ne 0,
 \end{cases}
-$$
-
-so the inner sum is $\#k-1$ when `u=1` and $-1$ otherwise.
-
-Substituting this back into the double sum yields
-
-$$
-\#k\,\varphi(f)-\sum_{u\in k^\times}\varphi(u\cdot f).
-$$
-
-The final sum is exactly $\operatorname{nmP}(\varphi,f)$, by the definition of `nmP` as the sum over units of `diaP`. This proves the claimed equality.
-
-D2. `Formalism.LogVandermondeBounds.product_first_zeroth_parts.fourier_eq_down_comp_gauss`
-
-This theorem has type `FourierEqDownGauss`. Unfolded, it states:
-
-For every type `k` with `Field k`, `Fintype k`, and `DecidableEq k`, every natural number `r`, every additive character `ψ : AddChar k ℂ`, and every function `φ : (Fin r → k) → ℂ`, if
-
-$$
-\forall f : Fin r → k,\quad f\ne 0 \implies \operatorname{nmP}(\varphi,f)=0,
-$$
-
-then for every `x : Fin r → k`,
-
-$$
-\operatorname{opFF}(\psi,\varphi,x)
-=
-\operatorname{opD}(\operatorname{opGs}(\psi,\varphi),x).
-$$
-
-There is no nontriviality hypothesis on `ψ` in this theorem.
-
-Proof outline. The proof first computes the right side. Expanding `opD` and `opGs` and interchanging the two finite sums gives, for fixed `x`,
-
-$$
-\operatorname{opD}(\operatorname{opGs}(\psi,\varphi),x)
-=
-\sum_{c\in k^\times}\sum_{\substack{g\\ \operatorname{pair}(g,x)=1}}
-\psi(c)\,\varphi(c\cdot g).
-$$
-
-For each unit `c`, the inner sum is reindexed by the permutation $g\mapsto c\cdot g$. Using the private identity
-
-$$
-\operatorname{pair}(c\cdot g,x)=c\,\operatorname{pair}(g,x),
-$$
-
-the condition $\operatorname{pair}(g,x)=1$ becomes $\operatorname{pair}(c\cdot g,x)=c$. Hence the inner sum becomes
-
-$$
-\sum_{h}
-\mathbf 1_{\operatorname{pair}(h,x)=c}\,
-\psi(\operatorname{pair}(h,x))\,\varphi(h).
-$$
-
-Now summing over `c` and applying the private units-sum identity again, for fixed `h` one gets
-
-$$
-\sum_{c\in k^\times}
-\mathbf 1_{\operatorname{pair}(h,x)=c}\,
-\psi(\operatorname{pair}(h,x))\,\varphi(h)
-=
+\]
+which holds because \(\psi\) is nontrivial: for \(s\ne0\), translation by \(s^{-1}y\) with \(\psi(y)\ne1\) makes the sum unchanged but multiplied by \(\psi(y)\). Subtracting the \(t=0\) term gives
+\[
+\sum_{t\in k^\times}\psi(st)=
 \begin{cases}
-0,& \operatorname{pair}(h,x)=0,\\
-\psi(\operatorname{pair}(h,x))\,\varphi(h),& \operatorname{pair}(h,x)\ne 0.
+q-1, & s=0,\\
+-1, & s\ne 0.
 \end{cases}
-$$
+\]
 
-Therefore
+Apply \(G_\psi^*\) first and then \(G_\psi\). For \(v\in V\),
+\[
+G_\psi(G_\psi^*\varphi)(v)
+=\sum_{u\in k^\times}\psi(u)\sum_{d\in k^\times}\overline{\psi(d)}\,\varphi(d^{-1}u v)
+=\sum_{u,d\in k^\times}\psi(u)\overline{\psi(d)}\,\varphi(d^{-1}u v).
+\]
+Set \(t=d^{-1}u\), so \(u=td\) and the map \((u,d)\mapsto(t,d)\) is a bijection \(k^\times\times k^\times\to k^\times\times k^\times\). Since \(\psi(d)\) is a root of unity, \(\overline{\psi(d)}=\psi(-d)\). Hence the coefficient of \(\varphi(t v)\) is
+\[
+\sum_{d\in k^\times}\psi(t d)\overline{\psi(d)}
+=\sum_{d\in k^\times}\psi((t-1)d).
+\]
+For \(t=1\), this coefficient is \(q-1\). For \(t\ne1\), the element \(t-1\) is nonzero, so the same coefficient is \(-1\). Therefore
+\[
+G_\psi(G_\psi^*\varphi)(v)
+=(q-1)\varphi(v)-\sum_{\substack{t\in k^\times\\ t\ne1}}\varphi(t v)
+=q\varphi(v)-\sum_{t\in k^\times}\varphi(t v)
+=q\varphi(v)-N_\varphi(v).
+\]
+The nontriviality of \(\psi\) was used exactly in the character sum above. \(\square\)
 
-$$
-\operatorname{opD}(\operatorname{opGs}(\psi,\varphi),x)
-=
-\sum_{h}
-\mathbf 1_{\operatorname{pair}(h,x)\ne 0}\,
-\psi(\operatorname{pair}(h,x))\,\varphi(h).
-\tag{1}
-$$
+<!-- lean: Formalism.LogVandermondeBounds.product_first_zeroth_parts.fourier_eq_down_comp_gauss -->
+**Theorem 2 (Zero-free Fourier transform as a hyperplane sum of a Gauss transform).** Let \(k\) be a finite field, let \(r\ge 0\), and let \(\psi:k\to\mathbb C^\times\) be any additive character. Let \(\phi:V\to\mathbb C\) satisfy
+\[
+N_\phi(a)=0
+\]
+for every nonzero \(a\in V\). Then for every \(b\in V\),
+\[
+\mathcal F_\psi\phi(b)=H_{G_\psi\phi}(b).
+\]
+That is, the zero-free Fourier transform of \(\phi\) equals the hyperplane sum of the Gauss transform \(G_\psi\phi\).
 
-Next, expanding `opFF`, one has
+Proof. For \(b\in V\),
+\[
+H_{G_\psi\phi}(b)
+=\sum_{\substack{w\in V\\ B(w,b)=1}}\sum_{u\in k^\times}\psi(u)\phi(u w).
+\]
+Interchange the finite sums and set \(g=u w\). Since \(u\ne0\), the condition \(B(w,b)=1\) is equivalent to \(B(g,b)=u\). Thus
+\[
+H_{G_\psi\phi}(b)
+=\sum_{u\in k^\times}\sum_{\substack{g\in V\\ B(g,b)=u}}\psi(B(g,b))\phi(g)
+=\sum_{\substack{g\in V\\ B(g,b)\ne0}}\psi(B(g,b))\phi(g).
+\]
+The last equality holds because each nonzero value \(B(g,b)\) is a unit of \(k\), and it occurs for exactly one \(u\in k^\times\).
 
-$$
-\operatorname{opFF}(\psi,\varphi,x)
-=
-\sum_{g\ne 0}\psi(\operatorname{pair}(g,x))\,\varphi(g).
-$$
-
-Splitting according to whether $\operatorname{pair}(g,x)$ is zero gives
-
-$$
-\operatorname{opFF}(\psi,\varphi,x)
-=
-\sum_{g}
-\mathbf 1_{\operatorname{pair}(g,x)\ne 0}\,
-\psi(\operatorname{pair}(g,x))\,\varphi(g)
-+
-\sum_{\substack{g\ne 0\\ \operatorname{pair}(g,x)=0}}\varphi(g).
-\tag{2}
-$$
-
-The first sum in (2) is exactly the expression (1). It remains to show the second sum vanishes.
-
-The vanishing uses the private orbit-sum lemma. Let $P(g)$ be the predicate $g\ne 0$ and $\operatorname{pair}(g,x)=0$. This predicate is invariant under scaling by units, because
-
-$$
-\operatorname{pair}(c\cdot g,x)=c\,\operatorname{pair}(g,x)
-$$
-
-and $c\ne 0$. Also $P(g)$ implies $g\ne 0$. For each such `g`, the hypothesis on `φ` gives
-
-$$
-\sum_{c\in k^\times}\varphi(c\cdot g)=\operatorname{nmP}(\varphi,g)=0.
-$$
-
-Averaging over the unit action therefore gives
-
-$$
-\sum_{\substack{g\ne 0\\ \operatorname{pair}(g,x)=0}}\varphi(g)=0.
-$$
-
-Combining this with (2) and (1) yields
-
-$$
-\operatorname{opFF}(\psi,\varphi,x)
-=
-\operatorname{opD}(\operatorname{opGs}(\psi,\varphi),x),
-$$
-
-as claimed.
+On the other hand,
+\[
+\mathcal F_\psi\phi(b)
+=\sum_{\substack{g\in V\\ g\ne0}}\psi(B(g,b))\phi(g)
+=\sum_{\substack{g\in V\\ B(g,b)\ne0}}\psi(B(g,b))\phi(g)
++\sum_{\substack{g\in V\\ g\ne0,\ B(g,b)=0}}\phi(g).
+\]
+It remains to show that the second sum is zero. Put
+\[
+P_b=\{g\in V:g\ne0,\ B(g,b)=0\}.
+\]
+For every \(g\in P_b\), the hypothesis gives \(N_\phi(g)=0\). Also \(P_b\) is invariant under multiplication by every \(u\in k^\times\), because \(B(u g,b)=uB(g,b)=0\) and \(u g\ne0\). Hence
+\[
+0=\sum_{g\in P_b}N_\phi(g)
+=\sum_{g\in P_b}\sum_{u\in k^\times}\phi(u g)
+=\sum_{u\in k^\times}\sum_{h\in P_b}\phi(h)
+=(q-1)\sum_{h\in P_b}\phi(h).
+\]
+Since \(k\) is a finite field, \(q\ge2\), so \(q-1\ne0\) in \(\mathbb C\). Therefore \(\sum_{h\in P_b}\phi(h)=0\), and the desired identity follows. The hypothesis \(N_\phi(g)=0\) for nonzero \(g\) was used exactly to eliminate the sum over \(P_b\). \(\square\)

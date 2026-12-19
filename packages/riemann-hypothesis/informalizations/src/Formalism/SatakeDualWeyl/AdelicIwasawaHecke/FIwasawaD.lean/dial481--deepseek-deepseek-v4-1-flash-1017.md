@@ -1,203 +1,158 @@
 ---
 module: "src/Formalism/SatakeDualWeyl/AdelicIwasawaHecke/FIwasawaD.lean"
-declarations: ["Formalism.UG.P.fIwasawa_exists_max_pivot"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "88613b5be565848423691d7513917d719669660124e51188848dbc9a215102c8", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 2, "undecided": 1, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is written in the namespace `Formalism.UG.P`, with `Formalism.UG` and `Matrix` opened. It works in a section whose ambient variables are:
+This module records two elementary steps in the Iwasawa decomposition for matrices over a discretely valued field. The first theorem shows that, under a valuation-preserving ring endomorphism and a unitary condition, an \(r\)-triangular matrix can be multiplied on the left by an integral unitary permutation matrix so that a prescribed position \(\rho\) becomes a nonzero pivot of maximal valuation in its column over the interval between \(\rho\) and its reversal. The second theorem shows that a matrix of Iwasawa type, built from a vector whose nonzero entries lie strictly between an index and its reversal, fixes every vector that vanishes at that index and throughout the same open interval. The proofs are elementary: the first uses the unitary relation to locate a nonzero column entry, a maximality argument to avoid the reversal-fixed case, and a reversal-commuting permutation; the second is a direct matrix-vector computation.
 
-- a type $L$ in `Type` (universe 0), equipped with a field structure;
-- a valuation $v$ on $L$, with value group `WithZero (Multiplicative ℤ)`, i.e. an instance of `Valued L (WithZero (Multiplicative ℤ))`;
-- a ring endomorphism $\sigma : L \to L$;
-- a natural number $n$.
+Let \(F\) be a field with a valuation \(v\) taking values in the monoid obtained by adjoining a zero to the multiplicative copy of the integers. For \(n\ge 0\), write indices as elements of \(\{0,\dots,n-1\}\), and let
+\[
+\operatorname{rev}_n(i)=n-1-i
+\]
+be the reversal of indices. Let \(J_n\) be the anti-identity matrix with
+\[
+(J_n)_{ij}=
+\begin{cases}
+1,& i+j+1=n,\\
+0,& \text{otherwise}.
+\end{cases}
+\]
+For a ring homomorphism \(\sigma:F\to F\), let \(M^\sigma\) denote the transpose of the matrix obtained by applying \(\sigma\) entrywise, so that
+\[
+(M^\sigma)_{ij}=\sigma(M_{j i}).
+\]
+Call an \(n\times n\) matrix \(M\) unitary with respect to \(\sigma\) if
+\[
+(M^\sigma J_n)M=J_n.
+\]
+Call \(M\) integral if \(v(M_{ij})\le 1\) for all \(i,j\), and call \(M\) admissible if it is both unitary and integral. For a natural number \(r\), call \(M\) \(r\)-triangular if for all indices \(i,j\), whenever \(j<r\) as an integer and \(j<i\), one has \(M_{ij}=0\). Thus the first \(r\) columns of \(M\) have zeros strictly below the diagonal.
 
-Matrices are $n \times n$ matrices over $L$ with rows and columns indexed by $\operatorname{Fin} n$. The reversal operation on indices is denoted by $\operatorname{rev}$. For brevity in this account, write:
+For vectors \(y,z\in F^n\) and a scalar \(c\in F\), define the Iwasawa matrix \(E_\sigma(y,z,c)\) by
+\[
+E_\sigma(y,z,c)_{ij}
+=
+\delta_{ij}
++z_i\,\sigma\!\bigl(y_{\operatorname{rev}_n(j)}\bigr)
+-y_i\,\sigma\!\bigl(z_{\operatorname{rev}_n(j)}\bigr)
++c\,y_i\,\sigma\!\bigl(y_{\operatorname{rev}_n(j)}\bigr),
+\]
+where \(\delta_{ij}\) is the Kronecker delta.
 
-- $H_\sigma(u,w)$ for `Formalism.UG.P.fIwasawaH σ u w`;
-- $U_\sigma(M)$ for `Formalism.UG.P.fIwasawaUn σ M`;
-- $T_r(M)$ for `Formalism.UG.P.fIwasawaTri r M`;
-- $I(M)$ for `Formalism.UG.P.fIwasawaInt M`;
-- $K_\sigma(M)$ for `Formalism.UG.P.fIwasawaKm σ M`;
-- $P_\pi$ for `Formalism.UG.P.fIwasawaP π`;
-- $E_\sigma(e,z,c)$ for `Formalism.UG.P.fIwasawaE σ e z c`.
+<!-- lean: Formalism.UG.P.fIwasawa_exists_max_pivot -->
+**Theorem 1 (Existence of a maximal pivot after an integral unitary change of basis).**
+Let \(\sigma:F\to F\) be a ring homomorphism satisfying
+\[
+v(\sigma(x))=v(x)\qquad\text{for all }x\in F.
+\]
+Let \(M\) be an \(n\times n\) matrix over \(F\) that is unitary with respect to \(\sigma\). Let \(r\) be a natural number and let \(\rho\) be an index whose numerical value is \(r\). Assume \(\rho<\operatorname{rev}_n(\rho)\) and that \(M\) is \(r\)-triangular. Then there exists an \(n\times n\) matrix \(k\) over \(F\) such that:
 
-The module introduces no new definitions; both declarations are theorems. There are no noncomputable definitions in this module.
+1. \(k\) is admissible;
+2. \(kM\) is \(r\)-triangular;
+3. \((kM)_{\rho\rho}\ne 0\);
+4. for every index \(i\) with \(\rho\le i\le \operatorname{rev}_n(\rho)\),
+\[
+v\bigl((kM)_{i\rho}\bigr)\le v\bigl((kM)_{\rho\rho}\bigr).
+\]
 
-## D1. `Formalism.UG.P.fIwasawa_exists_max_pivot`
+**Proof.**
+The unitary condition gives, for all indices \(i,\ell\),
+\[
+\sum_{j=0}^{n-1}\sigma(M_{\operatorname{rev}_n(j),i})\,M_{j\ell}
+=
+\begin{cases}
+1,& i=\operatorname{rev}_n(\ell),\\
+0,& i\ne \operatorname{rev}_n(\ell).
+\end{cases}
+\tag{1}
+\]
+Let
+\[
+W=\{i:\rho\le i\le \operatorname{rev}_n(\rho)\}.
+\]
+Using (1) with \(i=\operatorname{rev}_n(\rho)\) and \(\ell=\rho\), the right-hand side is \(1\). The triangularity of \(M\) and the unitary relation imply that the summands with \(j\notin W\) vanish: if \(j>\operatorname{rev}_n(\rho)\), then \(M_{j\rho}=0\), while if \(j<\rho\), then \(M_{\operatorname{rev}_n(j),\operatorname{rev}_n(\rho)}=0\). Hence at least one entry \(M_{j\rho}\) with \(j\in W\) is nonzero.
 
-Let $L$ be a field in `Type`, let $v$ be a valuation with values in `WithZero (Multiplicative ℤ)`, let $\sigma : L \to L$ be a ring endomorphism, and let $n : \mathbb N$.
+Choose \(a_0\in W\) where \(v(M_{a_0\rho})\) is maximal among the values \(v(M_{j\rho})\) with \(j\in W\). Since some entry in the column is nonzero, this maximal value is nonzero. If \(a_0\ne \operatorname{rev}_n(a_0)\), set \(a=a_0\). If \(a_0=\operatorname{rev}_n(a_0)\), suppose for contradiction that every maximizer in \(W\) is fixed by reversal. Then \(a_0\) is the unique maximizer in \(W\). Using (1) with \(i=\rho\) and \(\ell=\rho\), the sum over all \(j\) is \(0\), because \(\rho\ne \operatorname{rev}_n(\rho)\). The summand at \(j=a_0\) equals \(\sigma(M_{a_0\rho})M_{a_0\rho}\), and since \(a_0\) is reversal-fixed and \(\sigma\) preserves \(v\), its value is \(v(M_{a_0\rho})^2\). Every other summand has strictly smaller value: for \(j\in W\) maximality gives \(v(M_{\operatorname{rev}_n(j),\rho})\le v(M_{a_0\rho})\) and strictness for \(v(M_{j\rho})\), while summands with \(j\notin W\) vanish. The non-Archimedean triangle inequality then gives the sum of all summands other than the \(a_0\)-term a value strictly less than \(v(M_{a_0\rho})^2\). But the total sum is \(0\), so the \(a_0\)-term equals the negative of the rest, a contradiction. Thus there is a maximizer \(a\in W\) with \(a\ne \operatorname{rev}_n(a)\).
 
-The implicit parameters are $L$, the field structure on $L$, the valuation structure on $L$, and $n$. The explicit parameters, in order, are:
+Because \(W\) is a reversal-invariant interval and \(a\ne \operatorname{rev}_n(a)\), there exists a permutation \(\pi\) of the index set that commutes with reversal, sends \(\rho\) to \(a\), and fixes every index outside \(W\). Let \(P\) be the permutation matrix with
+\[
+(PM)_{ij}=M_{\pi(i),j}.
+\]
+Then \(P\) is integral, since its entries are \(0\) and \(1\). A direct computation shows that the unitary condition for a permutation matrix is exactly commutation of the permutation with reversal, so \(P\) is unitary. Thus \(P\) is admissible.
 
-1. $\sigma : L \to L$, a ring endomorphism;
-2. $h_{\sigma v} : \forall x : L,\ v(\sigma x) = v(x)$;
-3. $M$, an $n \times n$ matrix over $L$;
-4. $h_M : U_\sigma(M)$;
-5. $r : \mathbb N$;
-6. $h_T : T_r(M)$;
-7. $\rho : \operatorname{Fin} n$;
-8. $h_{\rho r} : \rho.\mathrm{val} = r$;
-9. $h_\rho : \rho < \operatorname{rev}(\rho)$.
+The matrix \(PM\) is \(r\)-triangular. Indeed, if \(j<r\) and \(j<i\), then for \(i\in W\) we have \(\rho\le \pi(i)\), hence \(j<\pi(i)\), and triangularity of \(M\) gives \(M_{\pi(i),j}=0\); for \(i\notin W\), the permutation fixes \(i\), and the same conclusion follows from the \(r\)-triangularity of \(M\). Also,
+\[
+(PM)_{\rho\rho}=M_{\pi(\rho),\rho}=M_{a\rho}\ne 0.
+\]
+Finally, for \(i\in W\), the index \(\pi(i)\) also lies in \(W\), so maximality of \(a\) gives
+\[
+v\bigl((PM)_{i\rho}\bigr)
+=
+v\bigl(M_{\pi(i),\rho}\bigr)
+\le
+v(M_{a\rho})
+=
+v\bigl((PM)_{\rho\rho}\bigr).
+\]
+Taking \(k=P\) completes the proof. \(\square\)
 
-Under these hypotheses, there exists an $n \times n$ matrix $k$ over $L$ such that:
+<!-- lean: Formalism.UG.P.fIwasawa_E_fix -->
+**Theorem 2 (Fixed vectors for an Iwasawa matrix).**
+Let \(K\) be a field with a valuation \(u\) into the same value monoid, let \(\tau:K\to K\) be a ring homomorphism, and let \(m\ge 0\). Let \(\eta\) be an index, let \(z\in K^m\), and let \(c\in K\). Assume that for every index \(t\),
+\[
+z_t\ne 0\quad\Longrightarrow\quad \eta<t<\operatorname{rev}_m(\eta).
+\]
+Let \(e\) be the standard basis vector with \(e_{\operatorname{rev}_m(\eta)}=1\) and all other entries \(0\). Put
+\[
+E=E_\tau(e,z,c).
+\]
+Let \(w\in K^m\) satisfy
+\[
+w_\eta=0
+\]
+and
+\[
+w_t=0\qquad\text{whenever }\eta<t<\operatorname{rev}_m(\eta).
+\]
+Then
+\[
+E w=w.
+\]
 
-1. $K_\sigma(k)$;
-2. $T_r(kM)$;
-3. the $(\rho,\rho)$-entry of $kM$ is nonzero;
-4. for every $i : \operatorname{Fin} n$, if $\rho \le i$ and $i \le \operatorname{rev}(\rho)$, then
-   
-
-$$
-v\bigl((kM)_{i,\rho}\bigr) \le v\bigl((kM)_{\rho,\rho}\bigr).
-$$
-
-Proof. The proof is classical. Let
-
-$$
-W = \{\, i : \operatorname{Fin} n \mid \rho \le i \le \operatorname{rev}(\rho) \,\}.
-$$
-
-Using `Formalism.UG.P.fIwasawa_col_zero` with $\rho$, one has $M_{i,\rho}=0$ whenever $\operatorname{rev}(\rho)<i$.
-
-First the proof shows that some entry $M_{j,\rho}$ with $j\in W$ is nonzero. If all such entries were zero, then the Gram relation `Formalism.UG.P.fIwasawa_gram_un` evaluated at $(\operatorname{rev}\rho,\rho)$ would give
-
-$$
-1 = \sum_j \sigma\bigl(M_{\operatorname{rev} j,\operatorname{rev}\rho}\bigr) M_{j,\rho}.
-$$
-
-Every summand is zero: for $j<\rho$, `Formalism.UG.P.fIwasawa_rows` applied to $s=j$ (using $j.\mathrm{val}<r$, which follows from $h_{\rho r}$) gives $M_{\operatorname{rev} j,\operatorname{rev}\rho}=0$; for $\operatorname{rev}\rho<j$, `Formalism.UG.P.fIwasawa_col_zero` gives $M_{j,\rho}=0$; otherwise $j\in W$, and the supposition gives $M_{j,\rho}=0$. This contradiction gives a nonzero entry $M_{j_0,\rho}$ with $j_0\in W$.
-
-Next choose $a_0\in W$ maximizing $v(M_{i,\rho})$ over $i\in W$. Since some entry in the column is nonzero, the maximal valuation is nonzero. The proof then finds a maximizer $a\in W$ with $a\ne \operatorname{rev}(a)$. If $a_0\ne \operatorname{rev}(a_0)$, take $a=a_0$. If $a_0=\operatorname{rev}(a_0)$, suppose no maximizer in $W$ is non-self-reverse. Then $a_0$ is the unique maximizer and every other $i\in W$ satisfies $v(M_{i,\rho})<v(M_{a_0,\rho})$. Now use `Formalism.UG.P.fIwasawa_iso` at $\rho$:
-
-$$
-\sum_j \sigma\bigl(M_{\operatorname{rev} j,\rho}\bigr) M_{j,\rho}=0.
-$$
-
-Split off the term $j=a_0$. Since $a_0=\operatorname{rev}(a_0)$, this term is
-
-$$
-\sigma(M_{a_0,\rho}) M_{a_0,\rho},
-$$
-
-whose valuation is $v(M_{a_0,\rho})^2$, positive because $M_{a_0,\rho}\ne0$. Every other term has valuation strictly less than $v(M_{a_0,\rho})^2$: if $j\in W$, one factor has valuation at most $v(M_{a_0,\rho})$ and the other is strictly smaller; if $j\notin W$, then either $j<\rho$ or $\operatorname{rev}\rho<j$, and `Formalism.UG.P.fIwasawa_col_zero` makes one factor zero. By the nonarchimedean inequality for sums, the sum of all terms except $a_0$ has valuation strictly less than $v(M_{a_0,\rho})^2$. But it equals the negative of the $a_0$-term, whose valuation is $v(M_{a_0,\rho})^2$, a contradiction. Hence there exists a maximizer $a\in W$ with $a\ne \operatorname{rev}(a)$.
-
-Apply `Formalism.UG.P.fIwasawa_perm` to $\rho$ and $a$. The hypotheses $\rho\le a\le \operatorname{rev}(\rho)$ come from $a\in W$, and $a\ne \operatorname{rev}(a)$ is exactly the required condition. This gives a permutation $\pi$ of $\operatorname{Fin} n$ such that
-
-- $\pi(\rho)=a$;
-- $\pi$ commutes with reversal: $\pi(\operatorname{rev} i)=\operatorname{rev}(\pi i)$ for all $i$;
-- $\pi i=i$ whenever $i<\rho$ or $\operatorname{rev}\rho<i$.
-
-Let $k=P_\pi$, the associated permutation matrix.
-
-Then $K_\sigma(k)$ holds. Indeed, `Formalism.UG.P.permMatrix_isUnitary_of_commute_rev` gives $U_\sigma(k)$ from the commutation of $\pi$ with reversal. The entries of a permutation matrix are $0$ or $1$, so each has valuation at most $1$; hence $I(k)$ holds directly.
-
-Next, $T_r(kM)$ holds. For $j.\mathrm{val}<r$ and $j<i$, `Formalism.UG.P.permMatrix_mul_apply₂` gives
-
-$$
-(kM)_{i,j}=M_{\pi i,j}.
-$$
-
-If $i\in W$, then $\pi i\in W$, so $\rho\le \pi i$. Since $j.\mathrm{val}<r=\rho.\mathrm{val}$, we have $j<\rho\le \pi i$, and $h_T$ gives $M_{\pi i,j}=0$. If $i\notin W$, then $i<\rho$ or $\operatorname{rev}\rho<i$, so $\pi$ fixes $i$; then $h_T$ with $j<i$ gives $M_{i,j}=0$. Thus $kM$ is triangular up to $r$.
-
-Finally,
-
-$$
-(kM)_{\rho,\rho}=M_{\pi\rho,\rho}=M_{a,\rho},
-$$
-
-which is nonzero because $a$ is a maximizer and some entry in the column has nonzero valuation. For any $i$ with $\rho\le i\le \operatorname{rev}\rho$, we have $i\in W$, hence $\pi i\in W$, and the maximality of $a$ gives
-
-$$
-v\bigl((kM)_{i,\rho}\bigr)
-= v(M_{\pi i,\rho})
-\le v(M_{a,\rho})
-= v\bigl((kM)_{\rho,\rho}\bigr).
-$$
-
-This completes the proof.
-
-## D2. `Formalism.UG.P.fIwasawa_E_fix`
-
-Let $L$ be a field in `Type`, let $\sigma : L \to L$ be a ring endomorphism, and let $n : \mathbb N$. The final statement does not require the valuation instance.
-
-The implicit parameters are $L$, the field structure on $L$, and $n$. The explicit parameters, in order, are:
-
-1. $\sigma : L \to L$, a ring endomorphism;
-2. $\rho : \operatorname{Fin} n$;
-3. $z : \operatorname{Fin} n \to L$;
-4. $c : L$;
-5. $h_z : \forall t : \operatorname{Fin} n,\ z(t)\ne0 \to \rho<t \land t<\operatorname{rev}(\rho)$;
-6. $w : \operatorname{Fin} n \to L$;
-7. $h_{w\rho} : w(\rho)=0$;
-8. $h_w : \forall t : \operatorname{Fin} n,\ \rho<t \to t<\operatorname{rev}(\rho) \to w(t)=0$.
-
-Let $e$ be the unit vector with $e(\operatorname{rev}\rho)=1$ and $e(t)=0$ for $t\ne \operatorname{rev}\rho$. Then
-
-$$
-E_\sigma(e,z,c)\,w = w,
-$$
-
-where the product is matrix-vector multiplication.
-
-Proof. First compute $H_\sigma(e,w)$. By the defining sum for $H_\sigma$,
-
-$$
-H_\sigma(e,w)=\sum_j \sigma\bigl(e(\operatorname{rev} j)\bigr) w_j.
-$$
-
-The vector $e(\operatorname{rev} j)$ is $1$ exactly when $\operatorname{rev} j=\operatorname{rev}\rho$, i.e. exactly when $j=\rho$, and is $0$ otherwise. Hence the sum reduces to $w_\rho$, which is zero by $h_{w\rho}$. Therefore
-
-$$
-H_\sigma(e,w)=0.
-$$
-
-Second compute $H_\sigma(z,w)$:
-
-$$
-H_\sigma(z,w)=\sum_j \sigma\bigl(z(\operatorname{rev} j)\bigr) w_j.
-$$
-
-If $z(\operatorname{rev} j)=0$, the $j$-th term is zero. If $z(\operatorname{rev} j)\ne0$, then $h_z$ applied to $\operatorname{rev} j$ gives
-
-$$
-\rho<\operatorname{rev} j
-\quad\text{and}\quad
-\operatorname{rev} j<\operatorname{rev}\rho.
-$$
-
-Reversing these inequalities gives
-
-$$
-\rho<j
-\quad\text{and}\quad
-j<\operatorname{rev}\rho,
-$$
-
-so $h_w$ gives $w_j=0$. Thus every term is zero, and
-
-$$
-H_\sigma(z,w)=0.
-$$
-
-Now use the vector formula `Formalism.UG.P.fIwasawa_E_mulVec`:
-
-$$
-E_\sigma(e,z,c)\,w
-= w + H_\sigma(e,w)\,z - H_\sigma(z,w)\,e + (c\,H_\sigma(e,w))\,e.
-$$
-
-Substituting $H_\sigma(e,w)=0$ and $H_\sigma(z,w)=0$ gives
-
-$$
-E_\sigma(e,z,c)\,w = w,
-$$
-
-as required.
+**Proof.**
+Since \(e\) is supported only at \(\operatorname{rev}_m(\eta)\), we have
+\[
+\tau(e_{\operatorname{rev}_m(j)})=\delta_{j,\eta},
+\qquad
+e_i=\delta_{i,\operatorname{rev}_m(\eta)}.
+\]
+Thus the \(i\)-th coordinate of \(Ew\) is
+\[
+(Ew)_i
+=
+w_i
++z_i w_\eta
+-\delta_{i,\operatorname{rev}_m(\eta)}
+\sum_j \tau(z_{\operatorname{rev}_m(j)})w_j
++c\,\delta_{i,\operatorname{rev}_m(\eta)}w_\eta.
+\]
+Because \(w_\eta=0\), the second and fourth terms vanish, so it remains only to show that
+\[
+S=\sum_j \tau(z_{\operatorname{rev}_m(j)})w_j=0.
+\]
+If \(z_{\operatorname{rev}_m(j)}=0\), then the corresponding summand is zero. If \(z_{\operatorname{rev}_m(j)}\ne 0\), the hypothesis gives
+\[
+\eta<\operatorname{rev}_m(j)<\operatorname{rev}_m(\eta).
+\]
+Applying reversal, which preserves the open interval \((\eta,\operatorname{rev}_m(\eta))\), yields
+\[
+\eta<j<\operatorname{rev}_m(\eta),
+\]
+and hence \(w_j=0\). Therefore every summand of \(S\) is zero, so \(S=0\). It follows that \((Ew)_i=w_i\) for all \(i\), and \(Ew=w\). \(\square\)

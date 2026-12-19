@@ -1,143 +1,87 @@
 ---
 module: "src/ReciprocityTheory/ReductiveGroups/ArithmeticGeometry/ExtensionDescent/BaseOver.lean"
-declarations: ["ReciprocityTheory.ChartRestriction.G.Out.stdSymp", "ReciprocityTheory.ChartRestriction.G.Out.baseOver"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "bc8c9efe61fd83f1738435e7cfe2aa4043fa6dddcd624064c95a0278c69290a8", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 5, "undecided": 3, "verified": 2, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `ReciprocityTheory.ChartRestriction.G.Out`, with the namespace `Semi` opened. It is a `noncomputable section`, and `autoImplicit` is disabled. The module opens `CategoryTheory`, `CategoryTheory.Limits`, `MonoidalCategory`, `CartesianMonoidalCategory`, `MonObj`, and `AlgebraicGeometry`, and it locally activates `Over.cartesianMonoidalCategory` as an instance, so the slice categories `Over S` are used with their cartesian monoidal structure.
+This module has no theorem statements or proofs. It introduces foundational definitions used to describe level structures on a polarized abelian variety: the standard symplectic pairing, the identity object over a base scheme, natural-number linear combinations of points of a group scheme, the data of a level structure, and the point associated to a vector of residue classes.
 
-After D1, an ambient implicit variable `S` is introduced with type `Scheme.{0}`; this means a scheme in universe `0`. This variable is used by D3, D4, and D5. In D2, `S` is instead an explicit parameter of the same type.
+Throughout, for a scheme $S$, let $\operatorname{Over}(S)$ denote the category whose objects are schemes over $S$ and whose morphisms are morphisms of schemes commuting with the structure morphisms to $S$. For $m\in\mathbb N$, write $\operatorname{Fin}(m)=\{0,1,\dots,m-1\}$.
 
-For a scheme `S`, the notation `Γ(S, ⊤)` denotes the ring of global sections of the structure sheaf of `S`, and `Γ(S, ⊤)ˣ` denotes its group of units. For a field `K`, `Spec K` denotes the spectrum of `K`, regarded as a scheme over the base when a morphism `Spec K → S` is given. For such a morphism `s`, `Over.mk s` denotes the object of `Over S` whose underlying scheme is `Spec K` and whose structure morphism is `s`.
-
-The type `PolAV S` is a type in `Type 1`. For `P : PolAV S`, the notations `P.g`, `P.A`, and `P.L` refer to the natural-number field, the object of `Over S`, and the line-bundle field named in that structure.
-
-All definitions in the module are noncomputable.
-
----
-
-## D1. `ReciprocityTheory.ChartRestriction.G.Out.stdSymp`
-
-This defines a function `stdSymp`. It takes an explicit natural number `g` and two explicit elements `i` and `j` of the finite set `Fin (2 * g)`, i.e. natural numbers less than `2g`. Its return value is an integer.
-
-The value is determined as follows. First, if the natural number underlying `i` is less than `g` and the natural number underlying `j` equals the natural number underlying `i` plus `g`, the value is `1`. Otherwise, if the natural number underlying `j` is less than `g` and the natural number underlying `i` equals the natural number underlying `j` plus `g`, the value is `-1`. In all remaining cases, the value is `0`.
-
----
-
-## D2. `ReciprocityTheory.ChartRestriction.G.Out.baseOver`
-
-This is an abbreviation. It takes an explicit parameter `S : Scheme.{0}` and returns an object of the slice category `Over S`. The underlying scheme of this object is `S` itself, and its structure morphism to `S` is the identity morphism of `S`.
-
----
-
-## D3. `ReciprocityTheory.ChartRestriction.G.Out.linComb`
-
-This defines a morphism from a product of powers of morphisms into a group object.
-
-The parameters are as follows. The base scheme `S : Scheme.{0}` is implicit. The object `A : Over S` is implicit, together with an implicit typeclass assumption `[GrpObj A]` that `A` is a group object in `Over S`. The object `T : Over S` is implicit, and the natural number `n : ℕ` is implicit. The explicit parameters are a function `y : Fin n → Hom_{Over S}(T, A)` and a function `a : Fin n → ℕ`.
-
-The result is a morphism `T ⟶ A` in `Over S`. It is defined by taking the list of morphisms `y i` raised to the natural powers `a i`, in the order `i = 0, 1, …, n-1`, and multiplying them in that order using the group structure on `Hom_{Over S}(T, A)` induced by the group-object structure on `A`. If `n = 0`, the result is the empty product, i.e. the identity element of that group.
-
----
-
-## D4. `ReciprocityTheory.ChartRestriction.G.Out.Level`
-
-This is a structure. Its parameters are an implicit scheme `S : Scheme.{0}`, an explicit object `P : PolAV S`, an explicit natural number `k`, and an explicit unit `ze : Γ(S, ⊤)ˣ`. A term of `Level P k ze` has the following fields, in order.
-
-1. `pt`: a function from `Fin (2 * P.g)` to the set of morphisms `baseOver S ⟶ P.A` in `Over S`. Thus, for each index `i` among the `2 P.g` chosen points, it assigns an `S`-point of the group object `P.A`.
-
-2. `prim`: a proof of `IsPrimitiveRoot ze k`. That is, `ze` is a primitive `k`-th root of unity in the unit group `Γ(S, ⊤)ˣ`.
-
-3. `torsion`: for every `i : Fin (2 * P.g)`, the equality
-   
-
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Out.stdSymp -->
+**Definition 1 (Standard symplectic pairing).** For $g\in\mathbb N$ and $i,j\in\operatorname{Fin}(2g)$, define
 $$
-(\mathrm{pt}_i)^k = 1
+\operatorname{stdSymp}(g,i,j)=
+\begin{cases}
+1, & i<g\ \text{and}\ j=i+g,\\
+-1, & j<g\ \text{and}\ i=j+g,\\
+0, & \text{otherwise}.
+\end{cases}
 $$
+This is the matrix of the standard symplectic pairing in the basis $e_0,\dots,e_{2g-1}$, where $e_{i+g}$ is paired with $e_i$ by $1$ for $0\le i<g$.
 
-   holds in the group `Hom_{Over S}(baseOver S, P.A)`. Here `1` is the identity element of that group.
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Out.baseOver -->
+**Definition 2 (Identity object over a scheme).** For a scheme $S$, let $\operatorname{baseOver}(S)$ be the object of $\operatorname{Over}(S)$ consisting of $S$ with structure morphism the identity $\operatorname{id}_S:S\to S$. The structure morphism of any object $T$ over $S$ is its unique morphism to $\operatorname{baseOver}(S)$.
 
-4. `indep`: for every type `K` in `Type` (i.e. `K : Type 0`, not an arbitrary universe) with a field structure `[Field K]` and an algebraically closed assumption `[IsAlgClosed K]`, every morphism `s : Spec K ⟶ S`, and every pair of functions
-   
-
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Out.linComb -->
+**Definition 3 (Natural-number linear combination).** Let $G$ be a group object in $\operatorname{Over}(S)$, let $T$ be an object over $S$, let $n\in\mathbb N$, and let $y_i:T\to G$ be a morphism over $S$ for each $i\in\operatorname{Fin}(n)$. For natural numbers $a_i\in\mathbb N$, define
 $$
-c, c' : Fin (2 * P.g) \to Fin k,
+\operatorname{linComb}\big((y_i)_{i\in\operatorname{Fin}(n)},(a_i)_{i\in\operatorname{Fin}(n)}\big)
+=
+y_0^{a_0}y_1^{a_1}\cdots y_{n-1}^{a_{n-1}}
+\in \operatorname{Hom}_{\operatorname{Over}(S)}(T,G),
 $$
+the ordered product in the group $\operatorname{Hom}_{\operatorname{Over}(S)}(T,G)$ induced by the group-object structure of $G$. The empty product, when $n=0$, is the identity element.
 
-   the following implication holds. For each `i`, let `q_i` be the composite in `Over S`
-   
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Out.Level -->
+**Definition 4 (Level structure).** Let $P$ be a polarized abelian variety datum over $S$; write $A_P$ for its underlying group object over $S$, $g_P$ for its relative dimension, and $L_P$ for its specified line bundle on $A_P$. Put $I_P=\operatorname{Fin}(2g_P)$. Let $k\in\mathbb N$ and let $\zeta\in\Gamma(S,\mathcal O_S)^\times$ be a unit of the global sections of the structure sheaf of $S$.
 
+A level structure on $P$ of level $k$ with root $\zeta$ consists of morphisms
 $$
-Over.mk s \longrightarrow baseOver S \longrightarrow P.A,
+p_i:\operatorname{baseOver}(S)\to A_P \qquad (i\in I_P)
 $$
+over $S$, subject to the following conditions.
 
-   where the first morphism is the canonical morphism over `S` whose underlying map is `s`, and the second is `pt i`. If
-   
+1. The primitive-root condition $\operatorname{IsPrimitiveRoot}(\zeta,k)$ holds.
 
+2. For every $i\in I_P$, one has $p_i^k=1$ in the group $\operatorname{Hom}_{\operatorname{Over}(S)}(\operatorname{baseOver}(S),A_P)$.
+
+3. For an algebraically closed field $K$ and a morphism $s:\operatorname{Spec}K\to S$, write $\operatorname{Spec}(K)_s$ for the object of $\operatorname{Over}(S)$ with structure morphism $s$, and let
 $$
-\mathrm{linComb}(q, i \mapsto (c_i : ℕ))
-   =
-   \mathrm{linComb}(q, i \mapsto (c'_i : ℕ)),
+\bar s:\operatorname{Spec}(K)_s\to\operatorname{baseOver}(S)
 $$
-
-   then `c = c'`. Here each element of `Fin k` is coerced to its natural-number value, and the equality is in `Hom_{Over S}(Over.mk s, P.A)`.
-
-5. `span`: for every type `K` in `Type` (i.e. `K : Type 0`) with `[Field K]` and `[IsAlgClosed K]`, every morphism `s : Spec K ⟶ S`, and every morphism
-   
-
+be the canonical morphism over $S$. For $c:I_P\to\operatorname{Fin}(k)$, define
 $$
-y : Over.mk s \longrightarrow P.A
+Q_c(s)=\operatorname{linComb}\big((p_i\circ \bar s)_{i\in I_P},(c_i)_{i\in I_P}\big),
 $$
+where each $c_i\in\operatorname{Fin}(k)$ is regarded as a natural number. The independence condition is: for every algebraically closed field $K$, every $s:\operatorname{Spec}K\to S$, and every $c,c':I_P\to\operatorname{Fin}(k)$, the equality $Q_c(s)=Q_{c'}(s)$ implies $c=c'$.
 
-   in `Over S`, if `y^k = 1` in the group `Hom_{Over S}(Over.mk s, P.A)`, then there exists a function
-   
+4. The spanning condition is: for every algebraically closed field $K$, every $s:\operatorname{Spec}K\to S$, and every morphism $q:\operatorname{Spec}(K)_s\to A_P$ satisfying $q^k=1$, there exists $c:I_P\to\operatorname{Fin}(k)$ such that $Q_c(s)=q$.
 
+5. The pairing condition is: for all $i,j\in I_P$, the relation
 $$
-c : Fin (2 * P.g) \to Fin k
+\operatorname{WeilIs}\big(A_P,L_P,k,p_i,p_j,\zeta^{\operatorname{stdSymp}(g_P,i,j)}\big)
 $$
+holds, with $k$ viewed as an integer. Here $\operatorname{WeilIs}$ is the imported local theta-group criterion for the Weil pairing: for points over a test object and a unit on that object, it says that, near each point of the test object, the two points admit theta-group lifts and every such pair of lifts satisfies the theta-group commutation relation with the restricted unit.
 
-   such that
-   
-
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Out.Level.toPt -->
+**Definition 5 (Point associated to a residue vector).** Let $P$, $k$, $\zeta$, and a level structure $\ell$ on $P$ of level $k$ with root $\zeta$ be as in Definition 4, and write $p_i$ for its level points. For
 $$
-\mathrm{linComb}(q, i \mapsto (c_i : ℕ)) = y,
+a:I_P\to\mathbb Z/k\mathbb Z,
 $$
-
-   where `q_i` is the same composite `Over.mk s → baseOver S → P.A` described above.
-
-6. `pairing`: for every pair of indices `i, j : Fin (2 * P.g)`, the predicate
-   
-
+define
 $$
-\mathrm{WeilIs}(P.A, P.L, k, \mathrm{pt}_i, \mathrm{pt}_j, ze^{\mathrm{stdSymp}(P.g, i, j)})
+\operatorname{toPt}(\ell,a)
+=
+\operatorname{linComb}\big((p_i)_{i\in I_P},(\operatorname{val}(a_i))_{i\in I_P}\big)
+:
+\operatorname{baseOver}(S)\to A_P,
 $$
-
-   holds. Here the natural number `k` is used as an integer in `WeilIs`, the exponent `stdSymp(P.g, i, j)` is an integer, and `ze` is a unit so integer powers are defined. The two points are the morphisms `pt i` and `pt j` from `baseOver S` to `P.A`, so the ambient object `T` in `WeilIs` is `baseOver S`.
-
----
-
-## D5. `ReciprocityTheory.ChartRestriction.G.Out.Level.toPt`
-
-This defines a morphism from `baseOver S` to `P.A` associated to a level structure and a vector of residue classes.
-
-The parameters `S`, `P`, `k`, and `ze` are implicit. The explicit parameters are a level structure `lev : Level P k ze` and a function
-
-$$
-a : Fin (2 * P.g) \to \mathbb{Z}/k\mathbb{Z}.
-$$
-
-The result is a morphism
-
-$$
-baseOver S \longrightarrow P.A
-$$
-
-in `Over S`. It is defined using `linComb` applied to the family `lev.pt` and to the exponents given by the natural representative `(a i).val` of each residue class `a i` in `ZMod k`. Thus, for each index `i`, the point `lev.pt i` is raised to the natural number represented by `a i`, and the resulting powers are multiplied in the order of the indices.
+where $\operatorname{val}(a_i)$ is the natural-number value of the residue class $a_i$ in $\mathbb Z/k\mathbb Z$. Thus $\operatorname{toPt}(\ell,a)$ is the point of $A_P$ over $S$ obtained from the level points by the natural-number linear combination whose exponents are the chosen representatives of the residue vector $a$.

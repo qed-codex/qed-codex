@@ -1,211 +1,106 @@
 ---
 module: "src/Formalism/LogFactorialBounds/LogFactorialProofs/PrimeSum.lean"
-declarations: ["Formalism.LogFactorialBounds.div_le_factorization_factorial", "Formalism.LogFactorialBounds.log_factorial_le"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "ddb990e4df54ce609bbac12c0b19afe3fc3dc1681618d423ee52c2687aaeaf5b", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 4, "undecided": 0, "verified": 2, "wrong": 2}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a noncomputable section in the namespace `Formalism.LogFactorialBounds`. It opens the finite-set and real-number namespaces. There are no ambient variables, structures, classes, or instances: the four listed declarations are all theorems. Every numerical variable is a natural number, and every logarithm is the real natural logarithm. The only concrete types used are $\mathbb N$ and $\mathbb R$, both in `Type`; there is no universe polymorphism.
+This module establishes elementary estimates relating factorials, logarithms, and sums over primes. The central idea is to bound the exponent of a prime in a factorial from below by a division quotient, combine these prime-power divisibilities into a single divisibility of \(N!\) by a product over primes \(r\le N\), and then take logarithms. The resulting estimate, together with the factorial bound \(s!\le s^s\) and the standard primorial bound \(P(M)\le4^M\), yields the prime reciprocal logarithmic estimate \(\sum_{t\le M}\log t/t\le\log M+\log4\) for \(M\ge1\). All logarithms are natural logarithms; the real logarithm in this development uses the convention \(\log0=0\).
 
-For a natural number $n$, $\operatorname{primesLE}(n)$ denotes the finite set of primes $p$ with $p\le n$. For a prime $p$, $\nu_p(n!)$ denotes the exponent of $p$ in the prime factorization of $n!$, i.e. the value of the factorization of $n!$ at $p$. In D1 and inside the summand of D2, the expression $n/p$ is natural-number division, hence $\lfloor n/p\rfloor$. In D4, the denominator $p$ is regarded as a real number.
+<!-- lean: Formalism.LogFactorialBounds.div_le_factorization_factorial -->
+**Lemma 1 (Division bound for the prime exponent in a factorial).** Let \(p\) be a prime and let \(m\) be a natural number. Then
+\[
+\left\lfloor \frac{m}{p}\right\rfloor \le v_p(m!),
+\]
+where \(v_p(m!)\) denotes the exponent of \(p\) in the prime factorization of \(m!\).
 
-In D3, Lean’s convention $\log 0=0$ is used for the case $n=0$.
+Proof. If \(m<p\), then \(\lfloor m/p\rfloor=0\), so the inequality is immediate. Suppose \(m\ge p\). By Legendre’s formula,
+\[
+v_p(m!)=\sum_{i\ge1}\left\lfloor \frac{m}{p^i}\right\rfloor,
+\]
+with only finitely many nonzero terms. Since \(m\ge p\), the term with \(i=1\) is present. All summands are nonnegative, so the whole sum is at least the \(i=1\) summand, namely \(\lfloor m/p\rfloor\). Hence \(\lfloor m/p\rfloor\le v_p(m!)\).
 
-## D1. `Formalism.LogFactorialBounds.div_le_factorization_factorial`
+<!-- lean: Formalism.LogFactorialBounds.sum_div_mul_log_le_log_factorial -->
+**Theorem 2 (Logarithmic sum over primes bounded by the log-factorial).** For every natural number \(N\),
+\[
+\sum_{\substack{r\le N\\ r\ \mathrm{prime}}} \left\lfloor \frac{N}{r}\right\rfloor \log r \le \log(N!).
+\]
 
-This theorem has an implicit natural-number parameter $p$, an explicit hypothesis $h_p:p$ is prime, and an explicit natural-number parameter $n$. It states
+Proof. We first note that for any finite set \(S\) of primes,
+\[
+\prod_{r\in S} r^{\lfloor N/r\rfloor}\mid N!.
+\]
+Indeed, for each \(r\in S\), Lemma 1 gives \(\lfloor N/r\rfloor\le v_r(N!)\), so \(r^{\lfloor N/r\rfloor}\mid N!\). Distinct prime powers are pairwise coprime, so their product divides \(N!\). Taking \(S\) to be the set of primes \(r\le N\), we obtain
+\[
+\prod_{\substack{r\le N\\ r\ \mathrm{prime}}} r^{\lfloor N/r\rfloor}\mid N!.
+\]
+The product is positive, as is \(N!\), so the divisibility implies
+\[
+\prod_{\substack{r\le N\\ r\ \mathrm{prime}}} r^{\lfloor N/r\rfloor}\le N!.
+\]
+Applying the increasing function \(\log\) on positive reals gives
+\[
+\log\left(\prod_{\substack{r\le N\\ r\ \mathrm{prime}}} r^{\lfloor N/r\rfloor}\right)\le \log(N!).
+\]
+The logarithm of the product expands as
+\[
+\sum_{\substack{r\le N\\ r\ \mathrm{prime}}} \left\lfloor \frac{N}{r}\right\rfloor \log r,
+\]
+which is the desired inequality.
 
-$$
-\frac np \le \nu_p(n!),
-$$
+<!-- lean: Formalism.LogFactorialBounds.log_factorial_le -->
+**Lemma 3 (Logarithm of a factorial is at most \(s\log s\)).** For every natural number \(s\),
+\[
+\log(s!)\le s\log s,
+\]
+with the convention \(\log0=0\) when \(s=0\).
 
-where $n/p$ is natural division. Equivalently, for every prime $p$, the floor of $n/p$ is at most the $p$-adic valuation of $n!$.
+Proof. If \(s=0\), both sides are \(0\). If \(s>0\), each factor \(1,2,\dots,s\) is at most \(s\), so \(s!\le s^s\). Since \(s!>0\), the increasing property of \(\log\) on positive reals gives
+\[
+\log(s!)\le \log(s^s)=s\log s.
+\]
 
-Proof: split into the cases $n<p$ and $p\le n$. If $n<p$, then $n/p=0$, so the inequality is immediate. If $p\le n$, use the factorial-factorization formula to write $\nu_p(n!)$ as the sum
+<!-- lean: Formalism.LogFactorialBounds.sum_primesLE_log_div_le -->
+**Theorem 4 (Logarithmic prime reciprocal bound).** For every natural number \(M\) with \(M\ge1\),
+\[
+\sum_{\substack{t\le M\\ t\ \mathrm{prime}}} \frac{\log t}{t}\le \log M+\log4.
+\]
 
-$$
-\sum_{i=1}^{\lfloor \log_p n\rfloor} \left\lfloor \frac n{p^i}\right\rfloor .
-$$
-
-Since $p\le n$ and $p>1$, the logarithm $\log_p n$ is positive, so the index $1$ occurs in this sum. All summands are nonnegative, hence the single term for $i=1$, namely $n/p$, is at most the whole sum. This whole sum is $\nu_p(n!)$, giving the result.
-
-## D2. `Formalism.LogFactorialBounds.sum_div_mul_log_le_log_factorial`
-
-For every explicit natural-number parameter $n$, the theorem states
-
-$$
-\sum_{p\in \operatorname{primesLE}(n)}
-\left(\left\lfloor \frac np\right\rfloor:\mathbb R\right)\log p
+Proof. Let
+\[
+P(M)=\prod_{\substack{t\le M\\ t\ \mathrm{prime}}} t
+\]
+be the primorial. We use the standard bound \(P(M)\le4^M\) and the positivity \(P(M)>0\). Taking logarithms gives
+\[
+\sum_{\substack{t\le M\\ t\ \mathrm{prime}}} \log t\le M\log4. \tag{1}
+\]
+For each prime \(t\le M\), since \(M/t\le\lfloor M/t\rfloor+1\) and \(\log t\ge0\),
+\[
+M\frac{\log t}{t}=\frac{M}{t}\log t
+\le \left(\left\lfloor\frac{M}{t}\right\rfloor+1\right)\log t
+= \left\lfloor\frac{M}{t}\right\rfloor\log t+\log t.
+\]
+Summing over primes \(t\le M\) yields
+\[
+M\sum_{\substack{t\le M\\ t\ \mathrm{prime}}} \frac{\log t}{t}
 \le
-\log(n!).
-$$
-
-Here $n/p$ is natural division, then cast to a real number, and $\log p$ is the real logarithm of the natural number $p$.
-
-Proof: first prove the auxiliary claim that for every finite set $s$ of natural numbers all of whose elements are prime,
-
-$$
-\prod_{p\in s} p^{\lfloor n/p\rfloor}
-\ \mid\ n! .
-$$
-
-This is proved by induction on $s$. For the empty set, the product is $1$, which divides $n!$. For the insertion step, write $s'=s\cup\{a\}$ with $a\notin s$. The product is
-
-$$
-a^{\lfloor n/a\rfloor}\prod_{p\in s}p^{\lfloor n/p\rfloor}.
-$$
-
-By the induction hypothesis, the second factor divides $n!$. Since $a$ and every $p\in s$ are primes and $a\notin s$, $a$ is coprime to every $p\in s$, hence $a^{\lfloor n/a\rfloor}$ is coprime to the product over $s$. Separately, $a^{\lfloor n/a\rfloor}$ divides $n!$: for a prime $a$, the power $a^k$ divides $n!$ exactly when $k\le \nu_a(n!)$, and D1 gives $\lfloor n/a\rfloor\le \nu_a(n!)$. Therefore the product of the two coprime divisors divides $n!$, completing the induction.
-
-Now apply this claim to $s=\operatorname{primesLE}(n)$. Thus
-
-$$
-Q:=\prod_{p\in \operatorname{primesLE}(n)} p^{\lfloor n/p\rfloor}
-$$
-
-divides $n!$, so $Q\le n!$ as natural numbers and hence as real numbers. Also $Q>0$, since every prime in the product is positive. Taking real logarithms and using monotonicity of $\log$,
-
-$$
-\log Q \le \log(n!).
-$$
-
-The logarithm of the product is the sum of the logarithms of the prime powers:
-
-$$
-\log Q
-=
-\sum_{p\in \operatorname{primesLE}(n)}
-\log\bigl(p^{\lfloor n/p\rfloor}\bigr)
-=
-\sum_{p\in \operatorname{primesLE}(n)}
-\left\lfloor \frac np\right\rfloor \log p .
-$$
-
-This is exactly the desired left-hand side, so the theorem follows.
-
-## D3. `Formalism.LogFactorialBounds.log_factorial_le`
-
-For every explicit natural-number parameter $n$, the theorem states
-
-$$
-\log(n!) \le n\log n .
-$$
-
-Proof: if $n=0$, then $0!=1$, and Lean’s convention $\log 0=0$ makes both sides equal to $0$. If $n>0$, then $n!$ is positive and $n! \le n^n$. Taking logarithms gives
-
-$$
-\log(n!) \le \log(n^n).
-$$
-
-Using the power rule for the real logarithm,
-
-$$
-\log(n^n)=n\log n.
-$$
-
-Thus $\log(n!)\le n\log n$.
-
-## D4. `Formalism.LogFactorialBounds.sum_primesLE_log_div_le`
-
-For every explicit natural-number parameter $n$ and explicit hypothesis $h_n:1\le n$, the theorem states
-
-$$
-\sum_{p\in \operatorname{primesLE}(n)} \frac{\log p}{p}
-\le
-\log n+\log 4,
-$$
-
-where $p$ in the denominator is viewed as a real number.
-
-Proof: since $1\le n$, we have $n>0$ as a real number. First establish the auxiliary bound
-
-$$
-\sum_{p\in \operatorname{primesLE}(n)} \log p \le n\log 4.
-$$
-
-This uses the primorial $\operatorname{primorial}(n)$, the product of the primes at most $n$. By the reference bound, $\operatorname{primorial}(n)\le 4^n$, and the primorial is positive. Taking logarithms gives
-
-$$
-\log(\operatorname{primorial}(n)) \le \log(4^n)=n\log 4.
-$$
-
-The logarithm of the primorial is
-
-$$
-\sum_{p\in \operatorname{primesLE}(n)} \log p,
-$$
-
-so the auxiliary bound follows.
-
-Next, for each prime $p\in \operatorname{primesLE}(n)$, let $q=\lfloor n/p\rfloor$. Since $p>0$, the division algorithm gives
-
-$$
-n < qp+p,
-$$
-
-so as real numbers,
-
-$$
-\frac np \le q+1.
-$$
-
-Also $\log p\ge 0$ because $p>1$. Multiplying by $\log p$ and rearranging yields
-
-$$
-n\cdot \frac{\log p}{p}
-=
-\frac np \log p
-\le
-(q+1)\log p
-=
-q\log p+\log p.
-$$
-
-Summing this over all $p\in \operatorname{primesLE}(n)$ gives
-
-$$
-n\sum_{p\in \operatorname{primesLE}(n)}\frac{\log p}{p}
-\le
-\sum_{p\in \operatorname{primesLE}(n)}
-\left(\left\lfloor\frac np\right\rfloor\log p+\log p\right).
-$$
-
-The right-hand side splits as
-
-$$
-\sum_{p\in \operatorname{primesLE}(n)}
-\left\lfloor\frac np\right\rfloor\log p
+\sum_{\substack{t\le M\\ t\ \mathrm{prime}}} \left\lfloor\frac{M}{t}\right\rfloor\log t
 +
-\sum_{p\in \operatorname{primesLE}(n)}\log p.
-$$
-
-By D2, the first sum is at most $\log(n!)$. By the auxiliary bound above, the second sum is at most $n\log 4$. Hence
-
-$$
-n\sum_{p\in \operatorname{primesLE}(n)}\frac{\log p}{p}
-\le
-\log(n!)+n\log 4.
-$$
-
-Using D3, $\log(n!)\le n\log n$, so
-
-$$
-n\sum_{p\in \operatorname{primesLE}(n)}\frac{\log p}{p}
-\le
-n(\log n+\log 4).
-$$
-
-Finally, divide by the positive real number $n$ to obtain
-
-$$
-\sum_{p\in \operatorname{primesLE}(n)} \frac{\log p}{p}
-\le
-\log n+\log 4.
-$$
+\sum_{\substack{t\le M\\ t\ \mathrm{prime}}} \log t.
+\]
+By Theorem 2, the first sum on the right is at most \(\log(M!)\). By (1), the second sum is at most \(M\log4\). By Lemma 3, \(\log(M!)\le M\log M\). Therefore
+\[
+M\sum_{\substack{t\le M\\ t\ \mathrm{prime}}} \frac{\log t}{t}
+\le M\log M+M\log4
+= M(\log M+\log4).
+\]
+Since \(M\ge1\), we have \(M>0\), and dividing by \(M\) gives
+\[
+\sum_{\substack{t\le M\\ t\ \mathrm{prime}}} \frac{\log t}{t}\le \log M+\log4.
+\]

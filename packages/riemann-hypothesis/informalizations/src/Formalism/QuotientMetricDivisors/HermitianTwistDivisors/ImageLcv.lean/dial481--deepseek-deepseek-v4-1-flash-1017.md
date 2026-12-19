@@ -1,294 +1,343 @@
 ---
 module: "src/Formalism/QuotientMetricDivisors/HermitianTwistDivisors/ImageLcv.lean"
-declarations: ["Formalism.DivisionValues.imageLcv_mem_locP", "Formalism.DivisionValues.localization_map'", "Formalism.DivisionValues.imageLcv_len_map", "Formalism.DivisionValues.imageLcv_lidx_map", "Formalism.DivisionValues.idxLcv_lidx_add", "Formalism.DivisionValues.imageLcv_std_eq", "Formalism.DivisionValues.imageLcv_std_li", "Formalism.DivisionValues.imageLcv_std_lat", "Formalism.DivisionValues.imageLcv_gram_ne", "Formalism.DivisionValues.imageLcv_of", "Formalism.DivisionValues.idxLcv_of"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "93661ae3b305889acf6268577a789dc967e13b559957fbbe0eb5350772400ade", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 11, "undecided": 0, "verified": 11, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `Formalism.DivisionValues` and lies in a noncomputable section. It opens `Module`, `NumberField`, and `IsDedekindDomain`, and uses the scoped notations for `Matrix` and `ComplexOrder`. There are no new definitions in this module, only theorems.
+This development establishes the foundational invariance and additivity properties of localized submodules and lattice indices, together with the standard coordinate-lattice facts needed for height computations on totally complex number fields. The central idea is that localization and quotient length are invariant under linear automorphisms, so the local index \(\mathrm{lidx}\) is invariant under such automorphisms and additive for lattices over a Dedekind domain. From a global hypothesis, called \(\mathrm{LcvBasis}\), the development derives two consequences: an image law for the height functional \(\mathrm{lcv}\) under an invertible matrix, and an index formula expressing the change of \(\mathrm{lcv}\) between two lattices as a finite sum over finite primes.
 
-The module has three ambient variable blocks:
-
-1. In the section `SlopeTestRemainingChoices`, the types $R,W$ are universe-polymorphic, with $R$ a commutative ring, $W$ an additive commutative group, and $W$ an $R$-module. The declarations D1–D4 use these assumptions.
-2. In the section `Add`, the types $R,K,V$ are universe-polymorphic, with $R$ a commutative ring and Dedekind domain, $K$ a field, $R$ an algebra over $K$ in the sense that there is an algebra map $R\to K$, $K$ a fraction field of $R$, $V$ an additive commutative group with compatible $K$-module and $R$-module structures satisfying the scalar tower condition. The declaration D5 uses these assumptions.
-3. In the section `Main`, $K$ is a type in `Type` (not an arbitrary universe), with $K$ a field, a number field, and a star ring. D6–D8 use these assumptions. D9 additionally assumes $K$ is totally complex.
-
-After the `Main` section, D10 and D11 have no extra ambient variables. They are implications between the propositions `Formalism.DivisionValues.LcvBasis`, `Formalism.DivisionValues.ImageLcv`, and `Formalism.DivisionValues.IdxLcv`.
-
-Notation used below: $\mathcal O_K$ is the ring of integers of $K$; `HeightOneSpectrum (𝓞 K)` is the type of height-one prime ideals of $\mathcal O_K$; `InfinitePlace K` is the set of infinite places of $K$; `p.primeCompl` is the submonoid of elements of $R$ not in a prime ideal $p$; and $e_i$ denotes the standard vector with $1$ in coordinate $i$ and $0$ elsewhere.
-
----
-
-## D1. `Formalism.DivisionValues.imageLcv_mem_locP`
-
-Let $R$ be a commutative ring, $W$ an $R$-module, $p$ a prime ideal of $R$, $A$ an $R$-submodule of $W$, and $x\in W$. Then
-
-$$
-x\in \operatorname{localization}_2(p,A)
-\quad\Longleftrightarrow\quad
-\exists s\in p.\mathrm{primeCompl},\; s\cdot x\in A.
-$$
-
-Here $\operatorname{localization}_2(p,A)$ is `Formalism.HermitianLatticesTheory.localization₂ p A`.
-
-The proof is definitional: the theorem is proved by reflexivity of iff after unfolding the definition of `localization₂`, which is `locS p.primeCompl A`. No earlier theorem is used.
-
----
-
-## D2. `Formalism.DivisionValues.localization_map'`
-
-Let $R$ be a commutative ring, $W$ an $R$-module, $p$ a prime ideal of $R$, $f:W\simeq W$ an $R$-linear equivalence, and $A$ an $R$-submodule of $W$. Then
-
-$$
-\operatorname{localization}_2\bigl(p,\, f(A)\bigr)
+We use \(\ell_{R}\) for the length of an \(R\)-module. For a commutative ring \(R\), an \(R\)-module \(W\), a prime ideal \(\mathfrak p\), and a submodule \(M\subseteq W\), define the localization at \(\mathfrak p\) by
+\[
+M_{\mathfrak p}
 =
-f\bigl(\operatorname{localization}_2(p,A)\bigr),
-$$
-
-where $f(A)$ is the image submodule of $A$ under $f$.
-
-The proof extends the equality of submodules by membership. For $x\in W$, it rewrites $x\in f(\operatorname{localization}_2(p,A))$ using `Submodule.mem_map_equiv`, and rewrites membership in `localization₂` on both sides using D1. Each direction transfers the witness $s\in p.\mathrm{primeCompl}$ along the equivalence $f$, using compatibility of scalar multiplication with the linear equivalence (`map_smul`).
-
----
-
-## D3. `Formalism.DivisionValues.imageLcv_len_map`
-
-Let $R$ be a commutative ring, $W$ an $R$-module, $f:W\simeq W$ an $R$-linear equivalence, and $X,Y$ be $R$-submodules of $W$. Write $X^f=f(X)$ and $Y^f=f(Y)$. Then the $R$-module length of the quotient of $X^f$ by the preimage of $Y^f$ under the inclusion $X^f\hookrightarrow W$ equals the $R$-module length of the quotient of $X$ by the preimage of $Y$ under the inclusion $X\hookrightarrow W$. Equivalently,
-
-$$
-\operatorname{length}_R\!\left(X^f \big/ (X^f\cap Y^f)\right)
+\{z\in W:\exists s\in R\setminus\mathfrak p,\; s z\in M\}.
+\]
+For submodules \(M,N\subseteq W\), set
+\[
+\mathrm{locLen}_{\mathfrak p}(M,N)
 =
-\operatorname{length}_R\!\left(X \big/ (X\cap Y)\right).
-$$
-
-The proof constructs an $R$-linear equivalence between these two quotient modules induced by $f$. It uses `Submodule.Quotient.equiv` with the submodule map `f.submoduleMap X`, checks that the quotient submodule is carried correctly, and then applies `LinearEquiv.length_eq` to conclude equality of module lengths. The verification of the quotient submodule uses `Submodule.mem_comap`, `Submodule.mem_map_of_mem`, `Submodule.mem_map_equiv`, and the inverse equivalence $f^{-1}$.
-
----
-
-## D4. `Formalism.DivisionValues.imageLcv_lidx_map`
-
-Let $R$ be a commutative ring, $W$ an $R$-module, $p$ a prime ideal of $R$, $f:W\simeq W$ an $R$-linear equivalence, and $A,B$ be $R$-submodules of $W$. Then
-
-$$
-\operatorname{lidx}_p\bigl(f(A),f(B)\bigr)
+\ell_{R}\bigl(M_{\mathfrak p}/(M_{\mathfrak p}\cap N_{\mathfrak p})\bigr),
+\]
+and define the local index by
+\[
+\mathrm{lidx}_{\mathfrak p}(M,N)
 =
-\operatorname{lidx}_p(A,B),
-$$
+\mathrm{locLen}_{\mathfrak p}(M,M\cap N)
+-
+\mathrm{locLen}_{\mathfrak p}(N,M\cap N)\in\mathbb Z.
+\]
 
-where $\operatorname{lidx}$ is `Formalism.HermitianLatticesTheory.lidx`.
-
-The proof first uses injectivity of $f$ to get
-
-$$
-f(A)\cap f(B)=f(A\cap B),
-$$
-
-via `Submodule.map_inf`. It then unfolds `lidx` and `locLen`. After rewriting the meet, it applies D2 three times to move localization through the equivalence, and applies D3 twice to compare the quotient lengths. This shows the two `locLen` terms defining `lidx` are unchanged, hence the indices are equal.
-
----
-
-## D5. `Formalism.DivisionValues.idxLcv_lidx_add`
-
-Let $R$ be a Dedekind domain, $K$ a field containing $R$ as a fraction field, and $V$ a $K$-module and $R$-module satisfying the scalar tower condition. Let $p$ be a prime ideal of $R$. Let $A,B,C$ be $R$-submodules of $V$, and assume each of $A,B,C$ is a $K$-lattice, i.e. satisfies `Submodule.IsLattice K`. Then
-
-$$
-\operatorname{lidx}_p(A,C)
+Let \(K\) be a number field equipped with a star-ring structure, with ring of integers \(\mathcal O_K\), degree \([K:\mathbb Q]\), and set \(\mathcal W_K\) of nonzero prime ideals, regarded as finite places. For \(w\in\mathcal W_K\), let \(N(w)\) be the absolute norm of \(w\) and set
+\[
+l_w=\frac{\log N(w)}{[K:\mathbb Q]}.
+\]
+For \(\mathcal O_K\)-submodules \(A,B\subseteq K^d\), write
+\[
+\mathrm{idx}_w(A,B)=\mathrm{lidx}_w(A,B).
+\]
+Let \(s_1,\ldots,s_d\) be the standard coordinate basis of \(K^d\), and let \(\beta=(s_1,\ldots,s_d)\). For an infinite place \(v\), let \(\sigma_v:K\to\mathbb C\) be the embedding. For \(x=\sum_i c_i s_i\in K^d\), set
+\[
+\mathrm{vec}_v(x)_i=\sigma_v(c_i).
+\]
+For a family \(X=(X_v)\) of \(d\times d\) complex matrices indexed by infinite places, define
+\[
+\mathrm{fcoord}_v(x)=X_v^{-1}\mathrm{vec}_v(x),
+\]
+and
+\[
+\langle x,y\rangle_{X,v}
 =
-\operatorname{lidx}_p(A,B)+\operatorname{lidx}_p(B,C),
-$$
-
-where $\operatorname{lidx}$ is `Formalism.HermitianLatticesTheory.lidx`.
-
-For the proof, let $D=A\cap B\cap C$. The argument first proves a finiteness lemma: if $X$ is finitely generated and the localization of $Y$ at the nonzero divisors of $R$ is the whole space, then the relevant quotient length
-
-$$
-\operatorname{length}_R\!\left(
-\operatorname{localization}_2(p,X)\big/
-\operatorname{comap}\bigl(\operatorname{localization}_2(p,Y)\bigr)
-\right)
-$$
-
-is not $\top$. This uses `indexBasic_denom` to find a nonzero divisor, and `indexBasic_finLen` together with `Module.length_ne_top_iff` to get finite length.
-
-Next it applies `indexBasic_locS_top` to $A$, $B$, and $C$, using that each is a lattice and hence has span $K$-top. It obtains that the localization at the nonzero divisors of each is the whole space. Using `locBasic_locS_inf`, it also obtains the same for $D=A\cap B\cap C$. The finite-generation hypotheses come from `Submodule.IsLattice.fg`. Then the relevant quotient lengths for the pairs $(A,D)$, $(B,D)$, and $(C,D)$ are finite.
-
-Finally it applies `indexBasic_lidx_via` three times:
-- to $A,C,D$,
-- to $A,B,D$,
-- to $B,C,D$,
-with the appropriate inequalities among $D,A,B,C$. This rewrites each `lidx` as a difference of two `locLen` values. The resulting numerical identity is closed by `ring`.
-
----
-
-## D6. `Formalism.DivisionValues.imageLcv_std_eq`
-
-Let $K$ be a field, a number field, and a star ring, and let $d$ be a natural number. Then the function
-
-$$
-i\in \operatorname{Fin}d \longmapsto e_i,
-$$
-
-where $e_i$ is the vector in $K^d$ with $1$ in coordinate $i$ and $0$ elsewhere, is exactly the underlying function of the standard basis `Pi.basisFun K (Fin d)`.
-
-The proof is by function extensionality. It applies `Pi.basisFun_apply` to identify the value of the standard basis at each coordinate.
-
----
-
-## D7. `Formalism.DivisionValues.imageLcv_std_li`
-
-Let $K$ be a field, a number field, and a star ring, and let $d$ be a natural number. Then the standard vectors
-
-$$
-e_i\in K^d,\qquad i\in \operatorname{Fin}d,
-$$
-
-are linearly independent over $K$.
-
-The proof rewrites the family of standard vectors using D6, identifying it with the standard basis `Pi.basisFun K (Fin d)`. It then invokes the standard fact that a basis is linearly independent.
-
----
-
-## D8. `Formalism.DivisionValues.imageLcv_std_lat`
-
-Let $K$ be a field, a number field, and a star ring, and let $d$ be a natural number. Let
-
-$$
-S_d=\operatorname{span}_{\mathcal O_K}\{e_i : i\in \operatorname{Fin}d\}
-$$
-
-be the $\mathcal O_K$-submodule of $K^d$ generated by the standard vectors. Then $S_d$ is a $K$-lattice, i.e. it satisfies `Submodule.IsLattice K`.
-
-The proof verifies the two components of the lattice predicate. Finite generation follows because $S_d$ is the span of the finite range of the standard-vector family, using `Submodule.fg_span` and `Set.finite_range`. The condition that the $K$-span is the whole space is proved by rewriting with `Submodule.span_span_of_tower`, then using D6 to identify the standard vectors with the standard basis, and finally using that the standard basis spans $K^d$.
-
----
-
-## D9. `Formalism.DivisionValues.imageLcv_gram_ne`
-
-Let $K$ be a totally complex number field with a star-ring structure, let $d$ be a natural number, and let
-
-$$
-X:\operatorname{InfinitePlace}K \to M_d(\mathbb C)
-$$
-
-be a family of complex $d\times d$ matrices such that for every infinite place $v$, $\det X(v)$ is a unit. Let $e:\operatorname{Fin}d\to \operatorname{Fin}d\to K$ be a family of $d$ vectors in $K^d$ which is linearly independent over $K$. For every infinite place $v$, the real part of the determinant of the Gram matrix `gram X v e` is nonzero:
-
-$$
-\operatorname{Re}\bigl(\det(\operatorname{gram}(X,v,e))\bigr)\neq 0.
-$$
-
-The proof uses `Formalism.HN.height_gram_determinant` applied to the standard basis of $K^d$, the family $X$, the hypothesis that all determinants are units, the dimension $d$, and the linearly independent family $e$. This gives an identity for the real determinant of the Gram matrix. It then applies `Formalism.HN.place_lattice_structure` to the standard basis, $X$, and the $\mathcal O_K$-span of the range of $e$; finite generation of that span is supplied by `Submodule.fg_span` and `Set.finite_range`. The resulting positivity statement for a product over infinite places is rewritten using the determinant identity. Since the product is nonzero, every factor is nonzero, and evaluating at the chosen place $v$ gives the claimed nonzero real part.
-
----
-
-## D10. `Formalism.DivisionValues.imageLcv_of`
-
-Let $h$ be a proof of `Formalism.DivisionValues.LcvBasis`. Then `Formalism.DivisionValues.ImageLcv` holds. Equivalently, under the hypothesis `LcvBasis`, for every totally complex number field $K$, every $d$, every two families $X_S,X_T$ of complex $d\times d$ matrices indexed by infinite places with unit determinants everywhere, every matrix $\varphi$ over $K$ with unit determinant, and every $K$-lattice $L\subseteq K^d$, one has
-
-$$
-\operatorname{lcv}\bigl(X_T,\operatorname{matLat}(\varphi,L)\bigr)
+\sum_{i=1}^d \overline{\mathrm{fcoord}_v(x)_i}\,\mathrm{fcoord}_v(y)_i.
+\]
+For a tuple \(a=(a_1,\ldots,a_m)\) in \(K^d\), the Gram matrix is
+\[
+\mathrm{gram}(X,v,a)_{ij}=\langle a_i,a_j\rangle_{X,v}.
+\]
+For \(\phi\in M_{d'\times d}(K)\) and an \(\mathcal O_K\)-submodule \(L\subseteq K^d\), define
+\[
+\mathrm{matLat}(\phi,L)=\{\phi x:x\in L\}\subseteq K^{d'}.
+\]
+For two families \(X_S,X_T\) of \(d\times d\) complex matrices, \(\phi\in M_d(K)\), and an infinite place \(v\), define
+\[
+\mathrm{detRatio}(X_S,X_T,\phi,v)
 =
-\operatorname{lcv}(X_S,L)
+\frac{\Re\det \mathrm{gram}(X_T,v,(\phi s_1,\ldots,\phi s_d))}
+{\Re\det \mathrm{gram}(X_S,v,(s_1,\ldots,s_d))}.
+\]
+Here \(\Re\) denotes the real part and \(\log\) is the natural logarithm.
+
+Let \(n_\infty\) be the number of infinite places of \(K\), and let \(\mathrm{disc}(K)\) be the absolute discriminant. For a submodule \(L\subseteq K^d\), put \(\mathrm{rk}_K(L)=\dim_K(\mathrm{span}_K L)\). The realization \(\mathrm{realize}_{\beta,X}:K^d\to\mathbb R^{n_\infty d 2}\) is formed from the real and imaginary parts of all coordinates \(\mathrm{fcoord}_v(x)\), with the Euclidean norm. For an \(\mathcal O_K\)-submodule \(L\), let \(\mathrm{zl}_{\beta,X}(L)\) be its image under this realization, an additive subgroup of Euclidean space. Let \(\mathrm{covol}\) be the covolume when this subgroup is discrete, and \(0\) otherwise. Define
+\[
+\mathrm{ht}_{\beta,X}(L)
+=
+2^{n_\infty \mathrm{rk}_K(L)}
+|\mathrm{disc}(K)|^{-\mathrm{rk}_K(L)/2}
+\mathrm{covol}(\mathrm{zl}_{\beta,X}(L)),
+\]
+and
+\[
+\mathrm{lcv}(X,L)=\frac{2}{[K:\mathbb Q]}\log \mathrm{ht}_{\beta,X}(L).
+\]
+
+An \(\mathcal O_K\)-submodule of a \(K\)-vector space \(V\) is called a \(K\)-lattice if it is finitely generated over \(\mathcal O_K\) and spans \(V\) over \(K\) (and similarly, for a Dedekind domain \(S\) with fraction field \(F\), an \(S\)-submodule of an \(F\)-vector space \(V\) is called an \(F\)-lattice if it is finitely generated over \(S\) and spans \(V\) over \(F\)). The proposition \(\mathrm{LcvBasis}\) asserts that for every totally complex number field \(K\) equipped with a star-ring structure, every natural number \(d\), every family \(X=(X_v)\) of \(d\times d\) complex matrices indexed by the infinite places of \(K\) with \(\det X_v\neq 0\) for all infinite places \(v\), every \(K\)-lattice \(L\subseteq K^d\), and every \(K\)-linearly independent \(d\)-tuple \(e=(e_1,\ldots,e_d)\) in \(K^d\), if \(E_e=\mathrm{span}_{\mathcal O_K}\{e_1,\ldots,e_d\}\), then the set of finite primes \(w\) with \(l_w\,\mathrm{idx}_w(E_e,L)\neq 0\) is finite and
+\[
+\mathrm{lcv}(X,L)
+=
+\frac{2}{[K:\mathbb Q]}\sum_{v\mid\infty}\log \Re\det \mathrm{gram}(X,v,e)
 +
-\frac{2}{\operatorname{finrank}_{\mathbb Q}K}
-\sum_{v\in \operatorname{InfinitePlace}K}
-\log\bigl(\operatorname{detRatio}(X_S,X_T,\varphi,v)\bigr).
-$$
-
-The proof proceeds as follows. From the unit determinant of $\varphi$, it obtains that $\varphi$ is a unit matrix, hence that multiplication by $\varphi$ is both injective and surjective. It packages the $\mathcal O_K$-linear map given by multiplication by $\varphi$ as a linear equivalence $f$ of $K^d$. For every $\mathcal O_K$-submodule $A$, it shows
-
-$$
-\operatorname{matLat}(\varphi,A)=f(A).
-$$
-
-It also shows that the images under $\varphi$ of the standard vectors are linearly independent, using D7 and injectivity of multiplication by $\varphi$. It proves that the $\mathcal O_K$-span of these images is exactly $\operatorname{matLat}(\varphi,S_d)$, where $S_d$ is the $\mathcal O_K$-span of the standard vectors. It then checks that $\operatorname{matLat}(\varphi,L)$ is a $K$-lattice: finite generation follows from the finite generation of $L$, and the $K$-span is top because $\varphi$ is surjective.
-
-Now it applies the hypothesis `LcvBasis` twice:
-- to $X_T$, the lattice $\operatorname{matLat}(\varphi,L)$, and the $\varphi$-images of the standard vectors;
-- to $X_S$, the lattice $L$, and the standard vectors.
-
-These give two formulas for the corresponding `lcv` values as an infinite-place term plus a height-one-prime index sum. For each height-one prime $w$, the indices in the first formula are identified with those in the second formula. This identification uses the equality of spans, the equality $\operatorname{matLat}(\varphi,A)=f(A)$, and D4, which says that `lidx` is invariant under simultaneously applying the linear equivalence $f$ to both arguments.
-
-After this index identification, the two `LcvBasis` formulas are rewritten against each other. To separate the logarithms of `detRatio`, the proof uses D9 to know that the relevant real determinants of Gram matrices are nonzero, so that `Real.log` of a quotient is the difference of logarithms. Subtracting the two formulas and rearranging the finite sums gives the required `ImageLcv` identity.
-
----
-
-## D11. `Formalism.DivisionValues.idxLcv_of`
-
-Let $h$ be a proof of `Formalism.DivisionValues.LcvBasis`. Then `Formalism.DivisionValues.IdxLcv` holds. Equivalently, under the hypothesis `LcvBasis`, for every totally complex number field $K$, every $d$, every family $X$ of complex $d\times d$ matrices indexed by infinite places with unit determinants everywhere, and every two $K$-lattices $A,B\subseteq K^d$, the support of
-
-$$
-w\longmapsto l_w\cdot \operatorname{idx}_w(A,B)
-$$
-
-is finite, and
-
-$$
-\operatorname{lcv}(X,B)
+2\sum_{w} l_w\,\mathrm{idx}_w(E_e,L).
+\]
+The proposition \(\mathrm{ImageLcv}\) asserts that for every totally complex number field \(K\) equipped with a star-ring structure, every natural number \(d\), every two families \(X_S,X_T\) of \(d\times d\) complex matrices indexed by the infinite places of \(K\) with nonzero determinants at all infinite places, every \(\phi\in M_d(K)\) with \(\det\phi\neq 0\), and every \(K\)-lattice \(L\subseteq K^d\),
+\[
+\mathrm{lcv}(X_T,\mathrm{matLat}(\phi,L))
 =
-\operatorname{lcv}(X,A)
+\mathrm{lcv}(X_S,L)
 +
-2\sum_{w}^{f} l_w\,\operatorname{idx}_w(A,B),
-$$
-
-where the sum is the finite sum over height-one primes $w$ of $K$, and $\operatorname{idx}_w(A,B)$ is `Formalism.DivisionValues.idx w A B`, i.e. the localization index `lidx w.asIdeal A B`.
-
-The proof first fixes the standard lattice
-
-$$
-S=\operatorname{span}_{\mathcal O_K}\{e_i : i\in \operatorname{Fin}d\}.
-$$
-
-By D7 the standard vectors are linearly independent over $K$, and by D8 their $\mathcal O_K$-span $S$ is a $K$-lattice. The hypothesis `LcvBasis` is then applied twice with this same linearly independent family of standard vectors:
-- to the lattice $A$, giving a formula for $\operatorname{lcv}(X,A)$ with index sum against $S$;
-- to the lattice $B$, giving a formula for $\operatorname{lcv}(X,B)$ with index sum against $S$.
-
-Both formulas have the same infinite-place term, since the family of vectors used is the same standard family.
-
-For every height-one prime $w$, D5 gives the additivity
-
-$$
-\operatorname{idx}_w(S,B)
+\frac{2}{[K:\mathbb Q]}\sum_{v\mid\infty}
+\log \mathrm{detRatio}(X_S,X_T,\phi,v).
+\]
+The proposition \(\mathrm{IdxLcv}\) asserts that for every totally complex number field \(K\) equipped with a star-ring structure, every natural number \(d\), every family \(X\) of \(d\times d\) complex matrices indexed by the infinite places of \(K\) with nonzero determinants at all infinite places, and every two \(K\)-lattices \(P,Q\subseteq K^d\), the set of finite primes \(w\) with \(l_w\,\mathrm{idx}_w(P,Q)\neq 0\) is finite and
+\[
+\mathrm{lcv}(X,Q)
 =
-\operatorname{idx}_w(S,A)+\operatorname{idx}_w(A,B),
-$$
+\mathrm{lcv}(X,P)
++
+2\sum_{w} l_w\,\mathrm{idx}_w(P,Q).
+\]
 
-because $S,A,B$ are all $K$-lattices. Therefore the function
+<!-- lean: Formalism.DivisionValues.imageLcv_mem_locP -->
+**Lemma 1 (Membership in a localized submodule).** Let \(R\) be a commutative ring, \(W\) an \(R\)-module, \(\mathfrak p\) a prime ideal of \(R\), \(M\subseteq W\) a submodule, and \(z\in W\). Then \(z\in M_{\mathfrak p}\) if and only if there exists \(s\in R\setminus\mathfrak p\) such that \(s z\in M\).
 
-$$
-w\longmapsto l_w\,\operatorname{idx}_w(A,B)
-$$
+**Proof.** This is exactly the defining membership condition for \(M_{\mathfrak p}\). \(\square\)
 
-is the difference of the two functions
+<!-- lean: Formalism.DivisionValues.localization_map' -->
+**Lemma 2 (Localization commutes with a linear automorphism).** Let \(R\) be a commutative ring, \(W\) an \(R\)-module, \(\mathfrak p\) a prime ideal of \(R\), \(f:W\to W\) an \(R\)-linear automorphism, and \(M\subseteq W\) a submodule. Then
+\[
+(f(M))_{\mathfrak p}=f(M_{\mathfrak p}).
+\]
 
-$$
-w\longmapsto l_w\,\operatorname{idx}_w(S,B)
+**Proof.** Let \(z\in W\). By Lemma 1, \(z\in(f(M))_{\mathfrak p}\) if and only if there exists \(s\in R\setminus\mathfrak p\) with \(s z\in f(M)\). Since \(f\) is bijective and \(R\)-linear, this is equivalent to \(s f^{-1}(z)\in M\), hence to \(f^{-1}(z)\in M_{\mathfrak p}\), and therefore to \(z\in f(M_{\mathfrak p})\). \(\square\)
+
+<!-- lean: Formalism.DivisionValues.imageLcv_len_map -->
+**Lemma 3 (Quotient length is invariant under a linear automorphism).** Let \(R\) be a commutative ring, \(W\) an \(R\)-module, \(f:W\to W\) an \(R\)-linear automorphism, and \(M,N\subseteq W\) submodules. Then
+\[
+\ell_{R}\bigl(f(M)/(f(M)\cap f(N))\bigr)
+=
+\ell_{R}\bigl(M/(M\cap N)\bigr).
+\]
+
+**Proof.** Because \(f\) is injective, \(f(M)\cap f(N)=f(M\cap N)\). The restriction of \(f\) gives an \(R\)-linear isomorphism
+\[
+M/(M\cap N)\longrightarrow f(M)/(f(M)\cap f(N)).
+\]
+Module length is invariant under linear isomorphism, so the two lengths are equal. \(\square\)
+
+<!-- lean: Formalism.DivisionValues.imageLcv_lidx_map -->
+**Lemma 4 (Local index is invariant under a linear automorphism).** Let \(R\) be a commutative ring, \(W\) an \(R\)-module, \(\mathfrak p\) a prime ideal of \(R\), \(f:W\to W\) an \(R\)-linear automorphism, and \(M,N\subseteq W\) submodules. Then
+\[
+\mathrm{lidx}_{\mathfrak p}(f(M),f(N))=\mathrm{lidx}_{\mathfrak p}(M,N).
+\]
+
+**Proof.** Since \(f\) is injective, \(f(M)\cap f(N)=f(M\cap N)\). By Lemma 2,
+\[
+(f(M))_{\mathfrak p}=f(M_{\mathfrak p}),
+\qquad
+(f(N))_{\mathfrak p}=f(N_{\mathfrak p}).
+\]
+For any submodules \(U,V\subseteq W\), Lemma 3 applied to the localized submodules \(U_{\mathfrak p}\) and \(V_{\mathfrak p}\) gives
+\[
+\mathrm{locLen}_{\mathfrak p}(f(U),f(V))
+=
+\mathrm{locLen}_{\mathfrak p}(U,V).
+\]
+Using this with \(U=M,V=M\cap N\) and with \(U=N,V=M\cap N\), together with \(f(M)\cap f(N)=f(M\cap N)\), we obtain
+\[
+\mathrm{lidx}_{\mathfrak p}(f(M),f(N))
+=
+\mathrm{locLen}_{\mathfrak p}(M,M\cap N)
+-
+\mathrm{locLen}_{\mathfrak p}(N,M\cap N)
+=
+\mathrm{lidx}_{\mathfrak p}(M,N).
+\]
+\(\square\)
+
+<!-- lean: Formalism.DivisionValues.idxLcv_lidx_add -->
+**Theorem 5 (Additivity of the local index for lattices).** Let \(S\) be a Dedekind domain with fraction field \(F\), let \(V\) be an \(F\)-vector space equipped with a compatible \(S\)-module structure, let \(\mathfrak q\) be a prime ideal of \(S\), and let \(A,B,C\subseteq V\) be \(F\)-lattices. Then
+\[
+\mathrm{lidx}_{\mathfrak q}(A,C)
+=
+\mathrm{lidx}_{\mathfrak q}(A,B)+\mathrm{lidx}_{\mathfrak q}(B,C).
+\]
+
+**Proof.** Let \(D=A\cap B\cap C\). By the defining properties of \(F\)-lattices, the localized quotients \(A_{\mathfrak q}/D_{\mathfrak q}\), \(B_{\mathfrak q}/D_{\mathfrak q}\), and \(C_{\mathfrak q}/D_{\mathfrak q}\) have finite length. For any two of the lattices \(A,B,C\), say \(U_1\) and \(U_2\), since \(D\subseteq U_1\cap U_2\), the exact sequence of localized modules gives
+\[
+\ell_S((U_1)_{\mathfrak q}/D_{\mathfrak q})
+=
+\ell_S((U_1)_{\mathfrak q}/(U_1\cap U_2)_{\mathfrak q})
++
+\ell_S((U_1\cap U_2)_{\mathfrak q}/D_{\mathfrak q}),
+\]
+and similarly for \(U_2\). Subtracting the two equations, the common term \(\ell_S((U_1\cap U_2)_{\mathfrak q}/D_{\mathfrak q})\) cancels, and the definition of \(\mathrm{lidx}\) gives
+\[
+\mathrm{lidx}_{\mathfrak q}(U_1,U_2)
+=
+\ell_S((U_1)_{\mathfrak q}/D_{\mathfrak q})
+-
+\ell_S((U_2)_{\mathfrak q}/D_{\mathfrak q}).
+\]
+Applying this formula to \((A,C)\), \((A,B)\), and \((B,C)\) yields
+\[
+\mathrm{lidx}_{\mathfrak q}(A,C)
+=
+\ell_S(A_{\mathfrak q}/D_{\mathfrak q})
+-
+\ell_S(C_{\mathfrak q}/D_{\mathfrak q}),
+\]
+\[
+\mathrm{lidx}_{\mathfrak q}(A,B)
+=
+\ell_S(A_{\mathfrak q}/D_{\mathfrak q})
+-
+\ell_S(B_{\mathfrak q}/D_{\mathfrak q}),
+\]
+\[
+\mathrm{lidx}_{\mathfrak q}(B,C)
+=
+\ell_S(B_{\mathfrak q}/D_{\mathfrak q})
+-
+\ell_S(C_{\mathfrak q}/D_{\mathfrak q}).
+\]
+Adding the last two equations gives the first. \(\square\)
+
+<!-- lean: Formalism.DivisionValues.imageLcv_std_eq -->
+**Lemma 6 (Standard coordinate vectors form the standard basis).** Let \(K\) be a number field equipped with a star-ring structure, and let \(d\) be a natural number. The function sending \(i\) to the \(i\)-th standard coordinate vector \(s_i\) of \(K^d\) is the standard basis of \(K^d\).
+
+**Proof.** By definition, the standard basis of \(K^d\) is precisely the family of coordinate vectors \(s_i\). \(\square\)
+
+<!-- lean: Formalism.DivisionValues.imageLcv_std_li -->
+**Lemma 7 (Standard coordinate vectors are linearly independent).** Let \(K\) be a number field equipped with a star-ring structure, and let \(d\) be a natural number. The vectors \(s_1,\ldots,s_d\) are linearly independent over \(K\).
+
+**Proof.** By Lemma 6, they are the standard basis of \(K^d\), and every basis is linearly independent. \(\square\)
+
+<!-- lean: Formalism.DivisionValues.imageLcv_std_lat -->
+**Lemma 8 (The integer span of the standard basis is a lattice).** Let \(K\) be a number field equipped with a star-ring structure, and let \(d\) be a natural number. The \(\mathcal O_K\)-span of \(\{s_1,\ldots,s_d\}\) is a \(K\)-lattice.
+
+**Proof.** This span is finitely generated because it is generated by the finite set \(\{s_1,\ldots,s_d\}\). Its \(K\)-span is all of \(K^d\) because \(s_1,\ldots,s_d\) form a \(K\)-basis by Lemma 6. Hence it is a \(K\)-lattice. \(\square\)
+
+<!-- lean: Formalism.DivisionValues.imageLcv_gram_ne -->
+**Theorem 9 (Nonvanishing of Gram determinants).** Let \(K\) be a totally complex number field equipped with a star-ring structure, let \(d\) be a natural number, let \(X=(X_v)\) be a family of \(d\times d\) complex matrices indexed by the infinite places of \(K\) such that \(\det X_v\neq 0\) for every \(v\), let \(a_1,\ldots,a_d\in K^d\) be \(K\)-linearly independent, and let \(v\) be an infinite place. Then
+\[
+\Re\det \mathrm{gram}(X,v,(a_1,\ldots,a_d))\neq 0.
+\]
+
+**Proof.** Since \(a_1,\ldots,a_d\) are \(d\) linearly independent vectors in \(K^d\), they form a \(K\)-basis. Thus \(E_a=\mathrm{span}_{\mathcal O_K}\{a_1,\ldots,a_d\}\) is a full lattice. The standard Gram-height identity expresses the product
+\[
+\prod_{v'\mid\infty}\Re\det \mathrm{gram}(X,v',(a_1,\ldots,a_d))
+\]
+as a positive multiple of the covolume of the full lattice \(E_a\) under the metric determined by \(X\). The multiplier is positive because each \(X_{v'}\) is invertible, and the covolume of a full lattice is positive. Hence the product is nonzero. Therefore every factor in this product is nonzero; in particular, the factor at the given place \(v\) is nonzero. \(\square\)
+
+<!-- lean: Formalism.DivisionValues.imageLcv_of -->
+**Theorem 10 (The basis hypothesis implies the image law for the height).** If \(\mathrm{LcvBasis}\) holds, then \(\mathrm{ImageLcv}\) holds.
+
+**Proof.** Assume \(\mathrm{LcvBasis}\). Let \(K\) be a totally complex number field equipped with a star-ring structure, let \(X_S,X_T\) be families of \(d\times d\) complex matrices with nonzero determinants at all infinite places, let \(\phi\in M_d(K)\) satisfy \(\det\phi\neq 0\), and let \(L\subseteq K^d\) be a \(K\)-lattice. Since \(\phi\) is invertible, the map \(f_\phi:K^d\to K^d\), \(x\mapsto \phi x\), is an \(\mathcal O_K\)-linear automorphism. For every submodule \(M\), one has \(\mathrm{matLat}(\phi,M)=f_\phi(M)\).
+
+Let \(E_{\mathrm{std}}=\mathrm{span}_{\mathcal O_K}\{s_1,\ldots,s_d\}\). The vectors \(s_i\) are \(K\)-linearly independent by Lemma 7, and \(E_{\mathrm{std}}\) is a lattice by Lemma 8. The vectors \(e^\phi_i=\phi s_i\) are also \(K\)-linearly independent because \(\phi\) is invertible. The image \(f_\phi(L)=\mathrm{matLat}(\phi,L)\) is a lattice: it is finitely generated as the image of a finitely generated module, and its \(K\)-span is all of \(K^d\) because \(f_\phi\) is an automorphism.
+
+Apply \(\mathrm{LcvBasis}\) to \(X_T\), the lattice \(f_\phi(L)\), and the tuple \((e^\phi_1,\ldots,e^\phi_d)\). This gives a finite-support identity for \(\mathrm{lcv}(X_T,f_\phi(L))\), whose finite-prime term is
+\[
+2\sum_w l_w\,\mathrm{idx}_w(\mathrm{span}_{\mathcal O_K}\{e^\phi_1,\ldots,e^\phi_d\},f_\phi(L)).
+\]
+Apply \(\mathrm{LcvBasis}\) to \(X_S\), the lattice \(L\), and the tuple \((s_1,\ldots,s_d)\). This gives a finite-support identity for \(\mathrm{lcv}(X_S,L)\), whose finite-prime term is
+\[
+2\sum_w l_w\,\mathrm{idx}_w(E_{\mathrm{std}},L).
+\]
+Since \(e^\phi_i=\phi s_i\), we have \(\mathrm{span}_{\mathcal O_K}\{e^\phi_1,\ldots,e^\phi_d\}=f_\phi(E_{\mathrm{std}})\). For every finite prime \(w\), Lemma 4 applied to the automorphism \(f_\phi\) and the pair \(E_{\mathrm{std}},L\) gives
+\[
+\mathrm{idx}_w(\mathrm{span}_{\mathcal O_K}\{e^\phi_1,\ldots,e^\phi_d\},f_\phi(L))
+=
+\mathrm{idx}_w(f_\phi(E_{\mathrm{std}}),f_\phi(L))
+=
+\mathrm{idx}_w(E_{\mathrm{std}},L).
+\]
+Hence the finite-prime sums in the two identities are equal.
+
+Subtracting the identity for \(X_S,L\) from the identity for \(X_T,f_\phi(L)\), the finite-prime terms cancel. For each infinite place \(v\), Theorem 9 shows that both determinants
+\[
+\Re\det \mathrm{gram}(X_T,v,(e^\phi_1,\ldots,e^\phi_d))
 \quad\text{and}\quad
-w\longmapsto l_w\,\operatorname{idx}_w(S,A).
-$$
-
-Each of the latter has finite support by the two applications of `LcvBasis`, so their difference has finite support by `Function.support_sub` and finiteness of the union of the supports.
-
-Finally, the identity
-
-$$
-\operatorname{idx}_w(S,B)
+\Re\det \mathrm{gram}(X_S,v,(s_1,\ldots,s_d))
+\]
+are nonzero. Therefore
+\[
+\log\Re\det \mathrm{gram}(X_T,v,(e^\phi_1,\ldots,e^\phi_d))
+-
+\log\Re\det \mathrm{gram}(X_S,v,(s_1,\ldots,s_d))
 =
-\operatorname{idx}_w(S,A)+\operatorname{idx}_w(A,B)
-$$
-
-is used to split the index sum for $S,B$. Substituting the two `LcvBasis` formulas, cancelling the common infinite-place term, and using finite-sum additivity for the finite supports gives the desired formula
-
-$$
-\operatorname{lcv}(X,B)
+\log \mathrm{detRatio}(X_S,X_T,\phi,v).
+\]
+Summing over all infinite places and using the definition of \(\mathrm{lcv}\) yields
+\[
+\mathrm{lcv}(X_T,\mathrm{matLat}(\phi,L))
 =
-\operatorname{lcv}(X,A)
+\mathrm{lcv}(X_S,L)
 +
-2\sum_w^f l_w\,\operatorname{idx}_w(A,B).
-$$
+\frac{2}{[K:\mathbb Q]}\sum_{v\mid\infty}
+\log \mathrm{detRatio}(X_S,X_T,\phi,v).
+\]
+This is exactly \(\mathrm{ImageLcv}\). \(\square\)
+
+<!-- lean: Formalism.DivisionValues.idxLcv_of -->
+**Theorem 11 (The basis hypothesis implies the index formula for the height).** If \(\mathrm{LcvBasis}\) holds, then \(\mathrm{IdxLcv}\) holds.
+
+**Proof.** Assume \(\mathrm{LcvBasis}\). Let \(K\) be a totally complex number field equipped with a star-ring structure, let \(X\) be a family of \(d\times d\) complex matrices with nonzero determinants at all infinite places, and let \(P,Q\subseteq K^d\) be \(K\)-lattices. Let \(E_{\mathrm{std}}=\mathrm{span}_{\mathcal O_K}\{s_1,\ldots,s_d\}\). By Lemma 7 the \(s_i\) are \(K\)-linearly independent, and by Lemma 8 the module \(E_{\mathrm{std}}\) is a lattice.
+
+Apply \(\mathrm{LcvBasis}\) to \(X\), the lattice \(P\), and the tuple \((s_1,\ldots,s_d)\). This gives a finite-support identity
+\[
+\mathrm{lcv}(X,P)
+=
+C
++
+2\sum_w l_w\,\mathrm{idx}_w(E_{\mathrm{std}},P),
+\]
+where
+\[
+C=\frac{2}{[K:\mathbb Q]}\sum_{v\mid\infty}
+\log\Re\det \mathrm{gram}(X,v,(s_1,\ldots,s_d)).
+\]
+Apply \(\mathrm{LcvBasis}\) to \(X\), the lattice \(Q\), and the same tuple \((s_1,\ldots,s_d)\). This gives a finite-support identity
+\[
+\mathrm{lcv}(X,Q)
+=
+C
++
+2\sum_w l_w\,\mathrm{idx}_w(E_{\mathrm{std}},Q).
+\]
+For every finite prime \(w\), Theorem 5 applied to the lattices \(E_{\mathrm{std}},P,Q\) gives
+\[
+\mathrm{idx}_w(E_{\mathrm{std}},Q)
+=
+\mathrm{idx}_w(E_{\mathrm{std}},P)+\mathrm{idx}_w(P,Q).
+\]
+The support of \(w\mapsto l_w\,\mathrm{idx}_w(P,Q)\) is finite because it is contained in the union of the finite supports of \(w\mapsto l_w\,\mathrm{idx}_w(E_{\mathrm{std}},Q)\) and \(w\mapsto l_w\,\mathrm{idx}_w(E_{\mathrm{std}},P)\). Summing the additivity relation over finite primes and substituting into the identity for \(\mathrm{lcv}(X,Q)\) yields
+\[
+\mathrm{lcv}(X,Q)
+=
+C
++
+2\sum_w l_w\,\mathrm{idx}_w(E_{\mathrm{std}},P)
++
+2\sum_w l_w\,\mathrm{idx}_w(P,Q)
+=
+\mathrm{lcv}(X,P)
++
+2\sum_w l_w\,\mathrm{idx}_w(P,Q).
+\]
+This is exactly \(\mathrm{IdxLcv}\). \(\square\)

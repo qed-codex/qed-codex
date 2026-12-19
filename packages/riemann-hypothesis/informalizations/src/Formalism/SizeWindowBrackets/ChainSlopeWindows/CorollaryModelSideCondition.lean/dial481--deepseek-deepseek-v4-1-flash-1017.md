@@ -1,139 +1,134 @@
 ---
 module: "src/Formalism/SizeWindowBrackets/ChainSlopeWindows/CorollaryModelSideCondition.lean"
-declarations: ["Formalism.LFunctionChainParameters.PhiMonotonicityLemmas.corollary_model_side_condition", "Formalism.LFunctionChainParameters.PhiMonotonicityLemmas.corollary_final_model"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "30aecfdd16bd880421b1cd422a7f97229f0a283831e8ce9f7b5604385617b067", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 2, "undecided": 0, "verified": 2, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is written in the namespace `Formalism.LFunctionChainParameters.PhiMonotonicityLemmas`. It opens `Real` and `Filter`. There are no ambient variables, hypotheses, or universe parameters. All numerical quantities appearing in the declarations are real numbers, i.e. elements of `ℝ`; the theorem statements themselves are propositions. No new definitions, structures, classes, or instances are introduced, and nothing is marked noncomputable.
+This module establishes two unconditional real-variable results. The main result is the existence of a full set of real parameters satisfying the “final model” constraints: a list of positivity, size, square-root, and error-term inequalities. The central idea is to choose explicit rational and integer witnesses and reduce the only nontrivial remaining inequality to a separate numerical side condition.
 
-The module also contains an empty section named `SizeData₂`, inside which the namespace `Formalism.RankGapBounds.WeightedMeanData` is opened. This section contains no declarations and does not affect the two theorems below.
-
----
-
-## D1. `Formalism.LFunctionChainParameters.PhiMonotonicityLemmas.corollary_model_side_condition`
-
-This is a closed theorem with no explicit parameters and no hypotheses. Its conclusion is the real inequality
-
-$$
-\bigl(0+1+\operatorname{ErrF}(1/8,1,32,5\cdot(1/32)+3\cdot(1/192),2\cdot(1/131072))\bigr)-0
-\le 32,
-$$
-
-where `Formalism.LFunctionChainParameters.PhiMonotonicityLemmas.ErrF` is the five-argument real function from the reference material. All constants are real numbers.
-
-Proof outline:
-
-1. It first proves
-   
-
-$$
-\sqrt{2\cdot(1/131072)}=1/256.
-$$
-
-   This is obtained by rewriting the radicand as $(1/256)^2$ and applying `Real.sqrt_sq` with positivity.
-
-2. It next proves
-   
-
-$$
-\log(1+32/1)\le 6\log 2.
-$$
-
-   The right-hand side is rewritten as $\log(2^6)$ using `Real.log_pow`; then `Real.log_le_log` is applied, with positivity and the numerical inequality $1+32/1\le 2^6$ checked by numerical normalization.
-
-3. It invokes the numerical bound `Real.log_two_lt_d9` for $\log 2$.
-
-4. Finally it unfolds `ErrF` and `phi`, rewrites the square root using the first calculation, normalizes numerical constants in the hypothesis and goal, and finishes by linear arithmetic using the logarithm inequality and the bound for $\log 2$.
-
----
-
-## D2. `Formalism.LFunctionChainParameters.PhiMonotonicityLemmas.corollary_final_model`
-
-This is a closed theorem with no explicit parameters and no hypotheses. Its conclusion is exactly the proposition
-`Formalism.LFunctionChainParameters.PhiMonotonicityLemmas.CorFinalModel`
-from the reference material. Thus the theorem asserts the existential statement defining `CorFinalModel`.
-
-Proof outline:
-
-The proof constructs the existential witnesses in the order required by `CorFinalModel`:
-
-$$
+All logarithms below are natural logarithms, and \(\sqrt{\cdot}\) denotes the nonnegative real square root. For real \(h,q\), define
+\[
+\phi(h,q)=q\log\left(1+\frac{h}{q}\right).
+\]
+For real \(\alpha,\beta,\gamma,\zeta,\theta\), define the error function
+\[
+\mathcal E(\alpha,\beta,\gamma,\zeta,\theta)
+=
+\frac{4\phi(\gamma,\beta)+(\zeta+4\sqrt{\theta})\gamma}{1-\alpha}.
+\]
+The final model condition is the following existential assertion over real numbers: there exist
+\[
+s,\mu,\ell,\delta,u,U,H,\eta,e,e_0,d,C_1,b,x,c
+\]
+such that
+\[
 \begin{aligned}
-s &= 0+1+\operatorname{ErrF}(1/8,1,32,\eta_0,e_0'),\\
-\mu &= 0,\\
-\mathrm{logI} &= 1,\\
-\delta &= 1/8,\\
-u &= 1,\\
-U &= 1,\\
-HH &= 32,\\
-\eta &= \eta_0=5\cdot(1/32)+3\cdot(1/192),\\
-e &= e_0'=2\cdot(1/131072),\\
-e_0 &= 1/131072,\\
-de &= 1/36864,\\
-C_1 &= 3,\\
-b &= 1,\\
-x &= 2,\\
-c &= 5.
+&2\le x,\quad 0\le c,\quad 0<b,\quad 0<H,\quad H\le x^c b,\quad 0<u,\quad u\le U,\\
+&0<\delta,\quad \delta\le \frac17,\quad 0<d,\quad 0<e_0,\quad 0<C_1,\quad x^{-c}\le \frac1{20},\\
+&\eta=5x^{-c}+C_1\sqrt d,\quad e=2e_0,\quad e\le \frac14,\\
+&C_1\sqrt d+4\sqrt{2e_0}\le x^{-c},\quad 0\le \ell,\quad s-\mu\le H,\\
+&(s-\ell)-\mathcal E(\delta,u,H,\eta,e)=\mu.
 \end{aligned}
-$$
+\]
 
-Before checking the conjuncts, the proof establishes four numerical facts:
+<!-- lean: Formalism.LFunctionChainParameters.PhiMonotonicityLemmas.corollary_model_side_condition -->
+**Theorem 1 (Numerical side condition).** Let
+\[
+\eta_*=\frac{5}{32}+\frac{3}{192}=\frac{11}{64},
+\qquad
+e_*=\frac{2}{131072}=\frac{1}{65536}.
+\]
+Then
+\[
+1+\mathcal E\left(\frac18,1,32,\eta_*,e_*\right)\le 32.
+\]
 
-1. $2^5=32$, using the real power evaluated at a natural exponent.
-2. $2^{-5}=1/32$, using the negative real power rule.
-3. $\sqrt{1/36864}=1/192$, by rewriting the radicand as $(1/192)^2$ and applying `Real.sqrt_sq`.
-4. $\sqrt{2\cdot(1/131072)}=1/256$, by rewriting the radicand as $(1/256)^2$ and applying `Real.sqrt_sq`.
+**Proof.** Since \(e_*=(1/256)^2\), we have \(\sqrt{e_*}=1/256\). Also \(\phi(32,1)=\log 33\). Therefore
+\[
+\mathcal E\left(\frac18,1,32,\eta_*,e_*\right)
+=
+\frac{4\log 33+\left(\eta_*+4/256\right)32}{1-1/8}
+=
+\frac87(4\log 33+6).
+\]
+Because \(33\le 64=2^6\) and the logarithm is increasing on positive reals,
+\[
+\log 33\le 6\log 2.
+\]
+Using the numerical estimate \(\log 2<0.6931471808\), we get
+\[
+1+\mathcal E\left(\frac18,1,32,\eta_*,e_*\right)
+\le
+1+\frac87(24\log 2+6)
+<
+1+\frac87(24\cdot 0.6931471808+6)
+<32.
+\]
+Thus the stated inequality holds. \(\square\)
 
-Then it verifies the conjuncts of `CorFinalModel` for these witnesses:
+<!-- lean: Formalism.LFunctionChainParameters.PhiMonotonicityLemmas.corollary_final_model -->
+**Theorem 2 (Existence of final model parameters).** The final model condition holds.
 
-- $2\le x$, here $2\le 2$, by reflexivity.
-- $0\le c$, here $0\le 5$.
-- $0<b$, here $0<1$.
-- $0<HH$, here $0<32$.
-- $HH\le x^c b$, here $32\le 2^5\cdot 1$, using $2^5=32$.
-- $0<u$, here $0<1$.
-- $u\le U$, here $1\le 1$, by reflexivity.
-- $0<\delta$, here $0<1/8$.
-- $\delta\le 1/7$, here $1/8\le 1/7$.
-- $0<de$, here $0<1/36864$.
-- $0<e_0$, here $0<1/131072$.
-- $0<C_1$, here $0<3$.
-- $x^{-c}\le 1/20$, here $2^{-5}\le 1/20$, using $2^{-5}=1/32$.
-- $\eta=5x^{-c}+C_1\sqrt{de}$, here
-  
+**Proof.** Let
+\[
+s_*=1+\mathcal E\left(\frac18,1,32,\frac{11}{64},\frac1{65536}\right).
+\]
+Choose the witnesses
+\[
+(s,\mu,\ell,\delta,u,U,H,\eta,e,e_0,d,C_1,b,x,c)
+=
+\left(
+s_*,\,0,\,1,\,\frac18,\,1,\,1,\,32,\,\frac{11}{64},\,\frac1{65536},\,
+\frac1{131072},\,\frac1{36864},\,3,\,1,\,2,\,5
+\right).
+\]
+We verify the required conditions. We have \(2\le 2\), \(0\le 5\), \(0<1\), and \(0<32\). Also \(2^5=32\), so
+\[
+H=32\le 2^5\cdot 1=x^c b.
+\]
+The inequalities \(0<u\), \(u\le U\), \(0<\delta\), \(\delta\le 1/7\), \(0<d\), \(0<e_0\), and \(0<C_1\) are immediate. Moreover \(2^{-5}=1/32\le 1/20\), so \(x^{-c}\le 1/20\).
 
-$$
-5/32+3/192 = 5\cdot 2^{-5}+3\sqrt{1/36864},
-$$
-
-  using $2^{-5}=1/32$ and $\sqrt{1/36864}=1/192$.
-- $e=2e_0$, here $2\cdot(1/131072)=2\cdot(1/131072)$, by reflexivity.
-- $e\le 1/4$, checked numerically.
-- $C_1\sqrt{de}+4\sqrt{2e_0}\le x^{-c}$, here
-  
-
-$$
-3\sqrt{1/36864}+4\sqrt{2\cdot(1/131072)}\le 2^{-5},
-$$
-
-  using the square-root identities and $2^{-5}=1/32$.
-- $0\le \mathrm{logI}$, here $0\le 1$.
-- $s-\mu\le HH$, here
-  
-
-$$
-\bigl(0+1+\operatorname{ErrF}(1/8,1,32,\eta_0,e_0')\bigr)-0\le 32,
-$$
-
-  which is exactly the result of D1, `corollary_model_side_condition`.
-- $s-\mathrm{logI}-\operatorname{ErrF}(\delta,u,HH,\eta,e)=\mu$, which holds by ring arithmetic because $s=1+\operatorname{ErrF}(\delta,u,HH,\eta,e)$, $\mathrm{logI}=1$, and $\mu=0$.
-
-Thus the existential statement `CorFinalModel` is established with the displayed witnesses.
+Since \(\sqrt{1/36864}=1/192\), we have
+\[
+5x^{-c}+C_1\sqrt d
+=
+\frac{5}{32}+3\cdot\frac1{192}
+=
+\frac{11}{64}
+=
+\eta.
+\]
+Also \(e=1/65536=2\cdot(1/131072)=2e_0\), and \(e\le 1/4\). Furthermore
+\[
+C_1\sqrt d+4\sqrt{2e_0}
+=
+3\cdot\frac1{192}+4\sqrt{\frac{2}{131072}}
+=
+\frac1{64}+\frac4{256}
+=
+\frac1{32}
+=
+x^{-c}.
+\]
+The condition \(0\le \ell\) holds because \(\ell=1\). By Theorem 1,
+\[
+s-\mu=s_*=1+\mathcal E\left(\frac18,1,32,\frac{11}{64},\frac1{65536}\right)\le 32=H.
+\]
+Finally, using \(\ell=1\) and \(\mu=0\),
+\[
+(s-\ell)-\mathcal E(\delta,u,H,\eta,e)
+=
+(s_*-1)-\mathcal E\left(\frac18,1,32,\frac{11}{64},\frac1{65536}\right)
+=
+0
+=
+\mu.
+\]
+Hence all conditions of the final model are satisfied. \(\square\)

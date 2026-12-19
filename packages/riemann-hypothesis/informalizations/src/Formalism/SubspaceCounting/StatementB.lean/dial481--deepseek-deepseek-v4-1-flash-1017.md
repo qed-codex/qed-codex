@@ -1,421 +1,259 @@
 ---
 module: "src/Formalism/SubspaceCounting/StatementB.lean"
-declarations: ["Formalism.G0.window", "Formalism.G0.CondA", "Formalism.G0.CondC", "Formalism.G0.fTail", "Formalism.G0.tailSum", "Formalism.G0.TailConcavity", "Formalism.G0.gaussBinom", "Formalism.G0.countAbove", "Formalism.G0.countBelow", "Formalism.G0.SubspaceCount"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "6feb49519d3b838747472b696c2b18b3c878702167bbe58b20434b70df7b2e78", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 19, "undecided": 4, "verified": 10, "wrong": 5}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `Formalism.G0` and in a noncomputable section, so its declarations are treated as noncomputable. The scoped `BigOperators` notation is open, enabling finite-sum notation. No ambient variables are declared once for all; each declaration introduces its own parameters or quantified variables.
+This module sets up a combinatorial and probabilistic framework for cyclic subsets of a finite cyclic set, together with a family of Gaussian-binomial and subspace-counting statements. The central objects are cyclic windows, sparse-window conditions, “good runs” of selected even residues, a good-orbit property, and a conditional bad-set probability. The main named statements are a choice-of-tops probability bound, a tail-concavity estimate for log-binomial weights, the standard Gaussian-binomial recurrence, the subspace-count formula, the \(q\)-Vandermonde identities, and two “Type II” subspace-counting formulas for a linear map. The module is statement-only: all propositions below are definitions of propositions, and no proofs are supplied.
 
-In the descriptions below, $[m]$ denotes the finite set $\{0,1,\ldots,m-1\}$, corresponding to Lean’s `Finset.range m`. Natural-number subtraction and division are Lean’s natural operations: subtraction truncates at $0$, and division is integer division. `Nat.card` means cardinality as a natural number. For submodules, `finrank` means module dimension over the base field. In D14–D19, every type variable is declared in `Type` (universe $0$), not in an arbitrary universe.
+<!-- lean: Formalism.G0.window -->
+**Definition (Cyclic window).** For natural numbers \(n_{\mathrm w},i_{\mathrm w},\ell_{\mathrm w}\), the cyclic window
+\[
+\operatorname{Win}(n_{\mathrm w},i_{\mathrm w},\ell_{\mathrm w})
+=
+\{(i_{\mathrm w}+t)\bmod n_{\mathrm w}: t=0,\ldots,\ell_{\mathrm w}-1\}
+\]
+is the set of residues obtained by taking \(\ell_{\mathrm w}\) consecutive steps starting at \(i_{\mathrm w}\) modulo \(n_{\mathrm w}\).
 
----
+<!-- lean: Formalism.G0.CondA -->
+**Proposition (Sparse-window condition A).** For natural numbers \(n_A,L_A,K_A\) and a finite set \(T_A\subseteq\mathbb N\), the property \(\mathcal A(n_A,T_A,L_A,K_A)\) asserts that for every \(i<n_A\),
+\[
+|T_A\cap \operatorname{Win}(n_A,i,L_A)|\le K_A.
+\]
+Thus every cyclic window of length \(L_A\) contains at most \(K_A\) points of \(T_A\).
 
-## D1. `Formalism.G0.window`
+<!-- lean: Formalism.G0.GoodRun -->
+**Proposition (Good run).** For natural numbers \(n_R,L_R,R_R,i_R,e_R\) and a finite set \(T_R\subseteq\mathbb N\), the property \(\mathcal G_{\mathrm{run}}(n_R,T_R,L_R,R_R,i_R,e_R)\) asserts that there is a strictly increasing sequence
+\[
+u_0<u_1<\cdots<u_{R_R-1}
+\]
+of natural numbers such that:
 
-For natural numbers $n,i,L$, all explicit, `window(n,i,L)` is the finite set of natural numbers
+1. \(u_l\le e_R\) for every \(l\);
+2. \((i_R+u_l)\bmod n_R\in T_R\) and \((i_R+u_l)\bmod n_R\) is even for every \(l\);
+3. for every consecutive pair \(l,l+1\),
+\[
+L_R<2(u_{l+1}-u_l),
+\]
+and no intermediate index \(d\) with \(u_l<d<u_{l+1}\) satisfies \((i_R+d)\bmod n_R\in T_R\).
 
-$$
-\{\, (i+j)\bmod n \mid j\in [L] \,\}.
-$$
+Thus the selected points lie in \(T_R\), are even after the cyclic shift by \(i_R\), have gaps larger than \(L_R/2\), and are consecutive among the points of \(T_R\) inside the interval.
 
-It is the image of $[L]$ under $j\mapsto (i+j)\bmod n$, using Lean’s natural-number modulo operation. Repeated residues are identified because the result is a finite set. There is no positivity or other assumption on $n,i,L$. The return type is a finite set of natural numbers.
+<!-- lean: Formalism.G0.CondB -->
+**Proposition (Long-run condition B).** For natural numbers \(n_B,L_B,r_B,N_B\) and a finite set \(T_B\subseteq\mathbb N\), the property \(\mathcal B(n_B,T_B,L_B,r_B,N_B)\) asserts that for all \(i,e<n_B\), if
+\[
+N_B\le \#\{d:0\le d\le e,\ (i+d)\bmod n_B\in T_B\},
+\]
+then the good-run property \(\mathcal G_{\mathrm{run}}(n_B,T_B,L_B,3r_B,i,e)\) holds. In words, every cyclic interval containing at least \(N_B\) points of \(T_B\) contains a good run of length \(3r_B\).
 
----
+<!-- lean: Formalism.G0.CondC -->
+**Proposition (Cyclic gap condition C).** For natural numbers \(n_C,G_C\) and a finite set \(T_C\subseteq\mathbb N\), the property \(\mathcal C(n_C,T_C,G_C)\) asserts that for every \(i\in T_C\) there exists a positive integer \(d\) with
+\[
+1\le d\le G_C
+\qquad\text{and}\qquad
+(i+d)\bmod n_C\in T_C.
+\]
+Thus every point of \(T_C\) has another point of \(T_C\) within cyclic distance at most \(G_C\) in the positive direction.
 
-## D2. `Formalism.G0.CondA`
-
-For natural numbers $n,T,L_2,K$, all explicit, with $T$ a finite set of natural numbers, `CondA(n,T,L_2,K)` is the proposition:
-
-$$
-\forall i\in\mathbb{N},\quad i<n \;\Longrightarrow\; |T\cap \mathrm{window}(n,i,L_2)|\le K.
-$$
-
-Thus every length-$L_2$ window beginning at an $i<n$ meets $T$ in at most $K$ elements. The return type is `Prop`.
-
----
-
-## D3. `Formalism.G0.GoodRun`
-
-For natural numbers $n,T,L_2,R,i,e$, all explicit, with $T$ a finite set of natural numbers, `GoodRun(n,T,L_2,R,i,e)` is the proposition that there exists a function
-
-$$
-u:[R]\to\mathbb{N}
-$$
-
-such that:
-
-1. $u$ is strictly increasing: if $l<l'$ in $[R]$, then $u(l)<u(l')$.
-2. For every $l\in [R]$, $u(l)\le e$.
-3. For every $l\in [R]$, $(i+u(l))\bmod n\in T$.
-4. For every $l\in [R]$, $(i+u(l))\bmod n$ is even.
-5. For every $l\in [R]$ with $l+1<R$, letting $l+1$ denote the successor index, one has
-
-$$
-L_2 < 2\bigl(u(l+1)-u(l)\bigr),
-$$
-
-and for every natural $d$ with
-
-$$
-u(l)<d<u(l+1),
-$$
-
-one has $(i+d)\bmod n\notin T$.
-
-The function $u$ is existentially quantified, not an explicit parameter. The return type is `Prop`.
-
----
-
-## D4. `Formalism.G0.CondB`
-
-For natural numbers $n,T,L_2,r,N_1$, all explicit, with $T$ a finite set of natural numbers, `CondB(n,T,L_2,r,N_1)` is the proposition:
-
-$$
-\forall i,e\in\mathbb{N},\quad
-i<n \;\Longrightarrow\; e<n \;\Longrightarrow\;
-N_1 \le \#\{d\in [e+1]\mid (i+d)\bmod n\in T\}
-\;\Longrightarrow\;
-\mathrm{GoodRun}(n,T,L_2,3r,i,e).
-$$
-
-Here $\{d\in [e+1]\}$ means $d=0,1,\ldots,e$. Thus if among the first $e+1$ consecutive residues starting at $i$ there are at least $N_1$ points of $T$, then a `GoodRun` of length $3r$ exists starting at $i$ and ending by $e$. The return type is `Prop`.
-
----
-
-## D5. `Formalism.G0.CondC`
-
-For natural numbers $n,T,G$, all explicit, with $T$ a finite set of natural numbers, `CondC(n,T,G)` is the proposition:
-
-$$
-\forall i\in T,\quad \exists d\in\mathbb{N},\quad
-1\le d\le G \;\wedge\; (i+d)\bmod n\in T.
-$$
-
-Thus every element of $T$ has another element of $T$ reachable by adding some positive $d\le G$ modulo $n$. The return type is `Prop`.
-
----
-
-## D6. `Formalism.G0.GoodOrbit`
-
-For natural numbers $n,T,L_2,K,r,N_1,G$, all explicit, with $T$ a finite set of natural numbers, `GoodOrbit(n,T,L_2,K,r,N_1,G)` is the conjunction
-
-$$
-\mathrm{CondA}(n,T,L_2,K)
+<!-- lean: Formalism.G0.GoodOrbit -->
+**Proposition (Good orbit).** For natural numbers \(n_O,L_O,K_O,r_O,N_O,G_O\) and a finite set \(T_O\subseteq\mathbb N\), the good-orbit property \(\mathcal G_{\mathrm{orbit}}(n_O,T_O,L_O,K_O,r_O,N_O,G_O)\) is the conjunction
+\[
+\mathcal A(n_O,T_O,L_O,K_O)
 \;\wedge\;
-\mathrm{CondB}(n,T,L_2,r,N_1)
+\mathcal B(n_O,T_O,L_O,r_O,N_O)
 \;\wedge\;
-\mathrm{CondC}(n,T,G)
+\mathcal C(n_O,T_O,G_O)
 \;\wedge\;
-N_1\le |T|.
-$$
+N_O\le |T_O|.
+\]
 
-The return type is `Prop`.
+<!-- lean: Formalism.G0.probNotGood -->
+**Definition (Bad-set probability conditioned at zero).** For natural numbers \(n_P,L_P,K_P,r_P,N_P,G_P\) and a real parameter \(\delta_P\), define
+\[
+\operatorname{BadProb}(n_P,\delta_P,L_P,K_P,r_P,N_P,G_P)
+=
+\sum_{\substack{T_P\subseteq\{0,\ldots,n_P-1\}\\0\in T_P,\ \neg\mathcal G_{\mathrm{orbit}}(n_P,T_P,L_P,K_P,r_P,N_P,G_P)}}
+\delta_P^{\,|T_P|-1}(1-\delta_P)^{n_P-|T_P|}.
+\]
+The summand is the conditional Bernoulli weight of a set \(T_P\) given that \(0\in T_P\), restricted to sets that are not good orbits.
 
----
+<!-- lean: Formalism.G0.binLower -->
+**Definition (Lower binomial tail).** For natural numbers \(n_L,N_L\) and a real number \(\delta_L\),
+\[
+\operatorname{BinLow}(n_L,\delta_L,N_L)
+=
+\sum_{j=0}^{N_L-1}
+\binom{n_L}{j}\delta_L^j(1-\delta_L)^{n_L-j}.
+\]
+This is the lower binomial tail summing the probabilities of fewer than \(N_L\) successes in \(n_L\) Bernoulli trials with parameter \(\delta_L\).
 
-## D7. `Formalism.G0.probNotGood`
-
-For $n\in\mathbb{N}$, $\delta\in\mathbb{R}$, and $L_2,K,r,N_1,G\in\mathbb{N}$, all explicit, `probNotGood(n,\delta,L_2,K,r,N_1,G)` is the real number
-
-$$
-\sum_{T\subseteq [n]} f(T),
-$$
-
-where $T$ ranges over all finite subsets of $[n]$, and
-
-$$
-f(T)=
-\begin{cases}
-\delta^{|T|-1}(1-\delta)^{n-|T|},
-& \text{if }0\in T\text{ and }\neg\,\mathrm{GoodOrbit}(n,T,L_2,K,r,N_1,G),\\
-0,&\text{otherwise}.
-\end{cases}
-$$
-
-The exponents use natural-number subtraction. The definition uses classical logic, as it is in a noncomputable section. The return type is $\mathbb{R}$.
-
----
-
-## D8. `Formalism.G0.binLower`
-
-For $n\in\mathbb{N}$, $\delta\in\mathbb{R}$, and $N\in\mathbb{N}$, all explicit, `binLower(n,\delta,N)` is the real number
-
-$$
-\sum_{j=0}^{N-1} \binom{n}{j}\,\delta^j(1-\delta)^{n-j},
-$$
-
-where $\binom{n}{j}$ is the natural binomial coefficient viewed as a real number, and $n-j$ is natural subtraction. The sum is over $j\in [N]$. The return type is $\mathbb{R}$.
-
----
-
-## D9. `Formalism.G0.ChoiceOfTops`
-
-`ChoiceOfTops` is a proposition with no parameters. It asserts: for all
-
-$$
-n\in\mathbb{N},\quad \delta\in\mathbb{R},\quad L_2,K,r,N_1,G\in\mathbb{N},
-$$
-
-if
-
-$$
-2\le n,\quad n\text{ is even},\quad 0\le\delta,\quad 1\le L_2,\quad L_2\delta\le 1,\quad 1\le r,\quad 3r\le N_1,
-$$
-
+<!-- lean: Formalism.G0.ChoiceOfTops -->
+**Proposition (Choice-of-tops bound).** For all natural numbers \(n_T,L_T,K_T,r_T,N_T,G_T\) and all real \(\delta_T\), if
+\[
+2\le n_T,\qquad n_T\text{ is even},\qquad 0\le\delta_T,\qquad 1\le L_T,
+\]
+\[
+L_T\delta_T\le 1,\qquad 1\le r_T,\qquad 3r_T\le N_T,
+\]
 then
-
-$$
+\[
 \begin{aligned}
-&\mathrm{probNotGood}(n,\delta,L_2,K,r,N_1,G)\\
-&\le n\binom{L_2}{K}\delta^K
-+ n\left(1-\left(\frac12\right)^{3r}(1-L_2\delta)^{3r}\right)^{N_1/(3r)-1}
-+ n(1-\delta)^G
-+ \mathrm{binLower}(n,\delta,N_1).
+\operatorname{BadProb}(n_T,\delta_T,L_T,K_T,r_T,N_T,G_T)
+&\le
+n_T\binom{L_T}{K_T}\delta_T^{K_T}\\
+&\quad+
+n_T\left(1-\left(\frac12\right)^{3r_T}(1-L_T\delta_T)^{3r_T}\right)^{N_T/(3r_T)-1}\\
+&\quad+
+n_T(1-\delta_T)^{G_T}
++
+\operatorname{BinLow}(n_T,\delta_T,N_T).
 \end{aligned}
-$$
+\]
+The exponent \(N_T/(3r_T)-1\) is a natural-number exponent; under \(3r_T\le N_T\) the quotient is at least \(1\).
 
-In this inequality $n,L_2,K,r,N_1,G$ are coerced to real numbers where needed, $\binom{L_2}{K}$ is the natural binomial coefficient viewed as real, and all powers have natural exponents. The exponent $N_1/(3r)-1$ uses natural division and natural subtraction. The quantifiers are explicit binders in the definition. The return type is `Prop`.
+<!-- lean: Formalism.G0.fTail -->
+**Definition (Log-binomial tail weight).** For natural numbers \(k_\Phi,y_\Phi\),
+\[
+\Phi(k_\Phi,y_\Phi)
+=
+\log\binom{y_\Phi+k_\Phi}{k_\Phi}.
+\]
 
----
+<!-- lean: Formalism.G0.tailSum -->
+**Definition (Tail sum).** For a natural number \(N_\tau\), a vector \(x_\tau=(x_{\tau,0},\ldots,x_{\tau,N_\tau-1})\in\mathbb N^{N_\tau}\), and \(u_\tau\in\mathbb N\), define
+\[
+\operatorname{Tail}(x_\tau,u_\tau)
+=
+\sum_{\substack{0\le l<N_\tau\\ u_\tau\le l}} x_{\tau,l}.
+\]
+This is the sum of the entries of \(x_\tau\) from index \(u_\tau\) onward, with the empty sum when \(u_\tau\ge N_\tau\).
 
-## D10. `Formalism.G0.fTail`
+<!-- lean: Formalism.G0.TailConcavity -->
+**Proposition (Tail concavity estimate).** Let \(N_C,k_C,X_C,u_C\) be natural numbers with \(u_C<N_C\), and let \(\alpha,\beta:\{0,\ldots,N_C-1\}\to\mathbb N\). Suppose:
 
-For natural numbers $k',y$, both explicit, `fTail(k',y)` is the real number
+1. \(k_C\le \beta_l\) for every \(l\);
+2. \(4\beta_{l+1}\le \beta_l\) for every \(l\) with \(l+1<N_C\);
+3. \(\operatorname{Tail}(\alpha,u)\le \operatorname{Tail}(\beta,u)\) for every natural \(u\);
+4. \(\operatorname{Tail}(\alpha,u_C)+X_C\le \operatorname{Tail}(\beta,u_C)\).
 
-$$
-\log\!\left(\binom{y+k'}{k'}\right),
-$$
-
-where $\log$ is the real logarithm and the binomial coefficient is viewed as a real number. The return type is $\mathbb{R}$. There are no additional assumptions.
-
----
-
-## D11. `Formalism.G0.tailSum`
-
-There is an implicit natural number $N$. For an explicit function $x:[N]\to\mathbb{N}$ and an explicit $u\in\mathbb{N}$, `tailSum(x,u)` is the natural number
-
-$$
-\sum_{l=0}^{N-1}
-\begin{cases}
-x(l),& u\le l,\\
-0,& l<u.
-\end{cases}
-$$
-
-Equivalently, it is the sum of $x(l)$ over all indices $l\in [N]$ with $l\ge u$. The parameter $N$ is implicit; $x$ and $u$ are explicit. The return type is $\mathbb{N}$.
-
----
-
-## D12. `Formalism.G0.TailConcavity`
-
-`TailConcavity` is a proposition with no parameters. It asserts: for all
-
-$$
-N,k',X,u_0\in\mathbb{N},\quad \alpha,B:[N]\to\mathbb{N},\quad h_u:u_0<N,
-$$
-
-if
-
-1. $k'\le B(l)$ for every $l\in [N]$;
-2. for every $l\in [N]$ with $l+1<N$,
-   
-
-$$
-4B(l+1)\le B(l),
-$$
-
-   where $B(l+1)$ uses the successor index;
-3. for every $u\in\mathbb{N}$,
-   
-
-$$
-\mathrm{tailSum}(\alpha,u)\le \mathrm{tailSum}(B,u);
-$$
-
-4. 
-
-$$
-\mathrm{tailSum}(\alpha,u_0)+X\le \mathrm{tailSum}(B,u_0);
-$$
-
-then
-
-$$
-\sum_{l\in [N]} \mathrm{fTail}(k',\alpha(l))
+Then
+\[
+\sum_{l=0}^{N_C-1}\Phi(k_C,\alpha_l)
 \le
-\sum_{l\in [N]} \mathrm{fTail}(k',B(l))
+\sum_{l=0}^{N_C-1}\Phi(k_C,\beta_l)
 -
-\frac{X\cdot k'}{4B(u_0)}.
-$$
+\frac{X_C k_C}{4\beta_{u_C}}.
+\]
 
-The subtraction and division on the right are in $\mathbb{R}$, with $X,k',B(u_0)$ coerced to real numbers. The proof $h_u:u_0<N$ is an explicit binder. The return type is `Prop`.
-
----
-
-## D13. `Formalism.G0.gaussBinom`
-
-For an explicit natural number $q$, `gaussBinom(q)` is the binary function $G(q;n,k)$ on natural numbers $n,k$, defined recursively by
-
-$$
-G(q;n,0)=1,
-$$
-
-$$
-G(q;0,k+1)=0,
-$$
-
-$$
-G(q;n+1,k+1)=G(q;n,k)+q^{k+1}G(q;n,k+1).
-$$
-
-The parameter $q$ is explicit, and the two natural arguments $n,k$ are explicit arguments of the resulting function. The return type is $\mathbb{N}$.
-
----
-
-## D14. `Formalism.G0.countAbove`
-
-Let $F$ and $W$ be types in `Type` (universe $0$). Assume, as implicit typeclass parameters, that $F$ is a field, $W$ is an additive commutative group, $W$ is an $F$-module, and $W$ is finite. The type variables $F,W$ and the typeclass assumptions are implicit.
-
-For an explicit submodule $A$ of $W$ and an explicit natural number $j$, `countAbove(A,j)` is the natural cardinality of the type of all submodules $U$ of $W$ such that
-
-$$
-A\le U \quad\text{and}\quad \dim_F U = j.
-$$
-
-Thus it counts the $j$-dimensional $F$-submodules of $W$ that contain $A$. The return type is $\mathbb{N}$.
-
----
-
-## D15. `Formalism.G0.countBelow`
-
-Let $F$ and $W$ be types in `Type` (universe $0$). Assume, as implicit typeclass parameters, that $F$ is a field, $W$ is an additive commutative group, $W$ is an $F$-module, and $W$ is finite. The type variables $F,W$ and the typeclass assumptions are implicit.
-
-For an explicit submodule $A$ of $W$ and an explicit natural number $j$, `countBelow(A,j)` is the natural cardinality of the type of all submodules $U$ of $W$ such that
-
-$$
-U\le A \quad\text{and}\quad \dim_F U = j.
-$$
-
-Thus it counts the $j$-dimensional $F$-submodules of $A$. The return type is $\mathbb{N}$.
-
----
-
-## D16. `Formalism.G0.SubspaceCount`
-
-`SubspaceCount` is a proposition with no parameters. It asserts: for all types $F,W$ in `Type` (universe $0$), with implicit typeclass assumptions that $F$ is a field, $F$ is a finite type, $W$ is an additive commutative group, $W$ is an $F$-module, and $W$ is finite, and for every explicit $k\in\mathbb{N}$,
-
-$$
-\mathrm{countBelow}(\top,k)
-=
-G\bigl(|F|;\dim_F W,k\bigr),
-$$
-
-where $\top$ is the top submodule $W$ of $W$, $|F|$ is the cardinality of $F$, and $G$ is `gaussBinom`. The equality is in $\mathbb{N}$. The type variables $F,W$, the typeclass assumptions, and the field finiteness assumption are implicit; $k$ is explicit. The return type is `Prop`.
-
----
-
-## D17. `Formalism.G0.QVandermonde`
-
-`QVandermonde` is a proposition with no parameters. It asserts: for all $q,m,g,n\in\mathbb{N}$, both of the following identities hold, where $G=\mathrm{gaussBinom}$:
-
-$$
-G(q;m+g,n)
-=
-\sum_{l=0}^{n}
-q^{\,l(m+l-n)}\,
-G(q;m,n-l)\,
-G(q;g,l),
-$$
-
+<!-- lean: Formalism.G0.gaussBinom -->
+**Definition (Gaussian binomial coefficient).** For a natural base \(b_G\), define the Gaussian binomial coefficient \(\operatorname{GB}_{b_G}(a_G,k_G)\) recursively by
+\[
+\operatorname{GB}_{b_G}(a_G,0)=1,
+\qquad
+\operatorname{GB}_{b_G}(0,k_G+1)=0,
+\]
 and
-
-$$
-G(q;m+g,n)
+\[
+\operatorname{GB}_{b_G}(a_G+1,k_G+1)
 =
-\sum_{l=0}^{n}
-q^{\,(n-l)(g-l)}\,
-G(q;m,n-l)\,
-G(q;g,l).
-$$
+\operatorname{GB}_{b_G}(a_G,k_G)
++
+b_G^{k_G+1}\operatorname{GB}_{b_G}(a_G,k_G+1).
+\]
 
-All arithmetic is in $\mathbb{N}$; the exponents use natural subtraction. The quantified variables $q,m,g,n$ are explicit. The return type is `Prop`.
-
----
-
-## D18. `Formalism.G0.TypeIIUp`
-
-`TypeIIUp` is a proposition with no parameters. It asserts: for all types $F,P,Q$ in `Type` (universe $0$), with implicit typeclass assumptions
-
-$$
-\text{Field }F,\quad \text{Fintype }F,\quad
-\text{AddCommGroup }P,\quad \text{Module }F\,P,\quad \text{Finite }P,\quad
-\text{AddCommGroup }Q,\quad \text{Module }F\,Q,\quad \text{Finite }Q,
-$$
-
-for every explicit $F$-linear map $f:P\to Q$ and explicit $N,g,j\in\mathbb{N}$, if
-
-$$
-\dim_F P=N
-\quad\text{and}\quad
-\dim_F Q=N+g,
-$$
-
-then
-
-$$
-\bigl(\mathrm{countAbove}(\operatorname{range} f,j)\bigr)
+<!-- lean: Formalism.G0.countAbove -->
+**Definition (Number of subspaces above a submodule).** Let \(F_\uparrow\) be a field, let \(W_\uparrow\) be a finite \(F_\uparrow\)-vector space, let \(A_\uparrow\le W_\uparrow\) be a submodule, and let \(j_\uparrow\in\mathbb N\). Define
+\[
+C^\uparrow_{F_\uparrow}(A_\uparrow,j_\uparrow)
 =
-\sum_{l=0}^{j}
-(|F|)^{l(N+l-j)}\,
-G(|F|;g,l)\,
-\#\left\{
-U\le P \;\middle|\;
-U\le \ker f,\ \dim_F U+(j-l)=N
-\right\},
-$$
+\#\{U\le W_\uparrow: A_\uparrow\le U,\ \dim_{F_\uparrow}U=j_\uparrow\}.
+\]
+This counts the \(j_\uparrow\)-dimensional subspaces of \(W_\uparrow\) that contain \(A_\uparrow\).
 
-where the left side and all factors on the right are interpreted in $\mathbb{Z}$. More precisely, `countAbove` is cast to $\mathbb{Z}$, $G(|F|;g,l)$ is the natural Gaussian binomial coefficient viewed in $\mathbb{Z}$, and the cardinality of the displayed subtype is also viewed in $\mathbb{Z}$. The exponent uses natural arithmetic with truncated subtraction. The type variables and typeclass assumptions are implicit; $f,N,g,j$ are explicit. The return type is `Prop`.
-
----
-
-## D19. `Formalism.G0.TypeIIDown`
-
-`TypeIIDown` is a proposition with no parameters. It asserts: for all types $F,P,Q$ in `Type` (universe $0$), with implicit typeclass assumptions
-
-$$
-\text{Field }F,\quad \text{Fintype }F,\quad
-\text{AddCommGroup }P,\quad \text{Module }F\,P,\quad \text{Finite }P,\quad
-\text{AddCommGroup }Q,\quad \text{Module }F\,Q,\quad \text{Finite }Q,
-$$
-
-for every explicit $F$-linear map $f:P\to Q$ and explicit $N,g,j\in\mathbb{N}$, if
-
-$$
-\dim_F P=N
-\quad\text{and}\quad
-\dim_F Q=N+g,
-$$
-
-then
-
-$$
-\#\left\{
-U\le Q \;\middle|\;
-\operatorname{range} f\le U,\ \dim_F U+j=N+g
-\right\}
+<!-- lean: Formalism.G0.countBelow -->
+**Definition (Number of subspaces below a submodule).** Let \(F_\downarrow\) be a field, let \(W_\downarrow\) be a finite \(F_\downarrow\)-vector space, let \(A_\downarrow\le W_\downarrow\) be a submodule, and let \(j_\downarrow\in\mathbb N\). Define
+\[
+C^\downarrow_{F_\downarrow}(A_\downarrow,j_\downarrow)
 =
-\sum_{l=0}^{j}
-(|F|)^{(j-l)(g-l)}\,
-G(|F|;g,l)\,
-\mathrm{countBelow}(\ker f,j-l),
-$$
+\#\{U\le W_\downarrow: U\le A_\downarrow,\ \dim_{F_\downarrow}U=j_\downarrow\}.
+\]
+This counts the \(j_\downarrow\)-dimensional subspaces of \(A_\downarrow\).
 
-where the left cardinality and the factors on the right are interpreted in $\mathbb{Z}$. More precisely, the left cardinality is cast to $\mathbb{Z}$, $G(|F|;g,l)$ is viewed in $\mathbb{Z}$, and `countBelow(ker f,j-l)` is the natural count of submodules of $\ker f$ of dimension $j-l$, viewed in $\mathbb{Z}$. The exponent uses natural subtraction. The type variables and typeclass assumptions are implicit; $f,N,g,j$ are explicit. The return type is `Prop`.
+<!-- lean: Formalism.G0.SubspaceCount -->
+**Proposition (Subspace count).** Let \(F_S\) be a finite field, let \(W_S\) be a finite \(F_S\)-vector space, and let \(k_S\in\mathbb N\). Then
+\[
+C^\downarrow_{F_S}(W_S,k_S)
+=
+\operatorname{GB}_{|F_S|}(\dim_{F_S}W_S,k_S).
+\]
+Thus the number of \(k_S\)-dimensional subspaces of \(W_S\) is the Gaussian binomial coefficient evaluated at the field cardinality.
+
+<!-- lean: Formalism.G0.QVandermonde -->
+**Proposition (\(q\)-Vandermonde identities).** For all natural numbers \(b_V,m_V,g_V,n_V\), both identities hold:
+\[
+\operatorname{GB}_{b_V}(m_V+g_V,n_V)
+=
+\sum_{l=0}^{n_V}
+b_V^{\,l(m_V+l-n_V)}
+\operatorname{GB}_{b_V}(m_V,n_V-l)
+\operatorname{GB}_{b_V}(g_V,l),
+\]
+and
+\[
+\operatorname{GB}_{b_V}(m_V+g_V,n_V)
+=
+\sum_{l=0}^{n_V}
+b_V^{\,(n_V-l)(g_V-l)}
+\operatorname{GB}_{b_V}(m_V,n_V-l)
+\operatorname{GB}_{b_V}(g_V,l).
+\]
+The subtractions in the exponents are natural-number subtractions.
+
+<!-- lean: Formalism.G0.TypeIIUp -->
+**Proposition (Type II upward subspace count).** Let \(F_U\) be a finite field, let \(P_U\) and \(Q_U\) be finite \(F_U\)-vector spaces, let \(\phi_U:P_U\to Q_U\) be an \(F_U\)-linear map, and let \(N_U,g_U,j_U\in\mathbb N\). Assume
+\[
+\dim_{F_U}P_U=N_U,
+\qquad
+\dim_{F_U}Q_U=N_U+g_U.
+\]
+Then, as an identity in integers,
+\[
+\begin{aligned}
+C^\uparrow_{F_U}(\operatorname{im}\phi_U,j_U)
+&=
+\sum_{l=0}^{j_U}
+|F_U|^{\,l(N_U+l-j_U)}
+\operatorname{GB}_{|F_U|}(g_U,l)\\
+&\qquad\cdot
+\#\{U\le P_U: U\le\ker\phi_U,\ \dim_{F_U}U+(j_U-l)=N_U\}.
+\end{aligned}
+\]
+The exponent \(N_U+l-j_U\) is a natural-number subtraction.
+
+<!-- lean: Formalism.G0.TypeIIDown -->
+**Proposition (Type II downward subspace count).** Let \(F_D\) be a finite field, let \(P_D\) and \(Q_D\) be finite \(F_D\)-vector spaces, let \(\phi_D:P_D\to Q_D\) be an \(F_D\)-linear map, and let \(N_D,g_D,j_D\in\mathbb N\). Assume
+\[
+\dim_{F_D}P_D=N_D,
+\qquad
+\dim_{F_D}Q_D=N_D+g_D.
+\]
+Then, as an identity in integers,
+\[
+\begin{aligned}
+&\#\{U\le Q_D:\operatorname{im}\phi_D\le U,\ \dim_{F_D}U+j_D=N_D+g_D\}\\
+&\qquad=
+\sum_{l=0}^{j_D}
+|F_D|^{\,(j_D-l)(g_D-l)}
+\operatorname{GB}_{|F_D|}(g_D,l)
+\,
+C^\downarrow_{F_D}(\ker\phi_D,j_D-l).
+\end{aligned}
+\]
+The exponent \(g_D-l\) is a natural-number subtraction.

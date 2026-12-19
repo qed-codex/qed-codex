@@ -1,320 +1,74 @@
 ---
 module: "src/ReciprocityTheory/ReductiveGroups/ArithmeticGeometry/ExtensionDescent/OLinBaseChangeSt.lean"
-declarations: ["ReciprocityTheory.ChartRestriction.G.Out.PsiOnExistsSt"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "d126cb062d5b1925560e23ea933b5fecccd9212bf4d773d9528896cac4a21877", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 5, "undecided": 4, "verified": 1, "wrong": 0}
 ---
 
-# Setting
-
-The module is taken in a noncomputable section, with `autoImplicit` disabled. It lives in the namespace `ReciprocityTheory.ChartRestriction.G.Out`. The following namespaces are opened: `CategoryTheory`, `CategoryTheory.Limits`, `MonoidalCategory`, `CartesianMonoidalCategory`, `MonObj`, and `AlgebraicGeometry`; the scoped notation `CategoryTheory.Obj` is active, and the local instance `Over.cartesianMonoidalCategory` is installed. The namespace `Semi` is also opened.
-
-Throughout the outer ambient variables are
-
-$$
-R,R' : \text{Type},\qquad [\mathrm{CommRing}\,R],\ [\mathrm{IsDomain}\,R],\ [\mathrm{CommRing}\,R'],\ [\mathrm{IsDomain}\,R'].
-$$
-
-Here `Type` means universe level $0$, not an arbitrary universe. Several declarations below rebind their own universal variables with the same names and assumptions. All type parameters explicitly written as `Type` in the declarations below are also at universe level $0$; in particular the field type `F` and the coefficient ring type `O` are not universe-polymorphic.
-
-We write `Spec R` for `Spec (CommRingCat.of R)`, and `FractionRing R` for the total fraction ring of `R`. The canonical morphism `Spec (FractionRing R) → Spec R` is denoted `jK R`. For a ring homomorphism $\varphi : R \to R'$, `specOf φ` denotes the induced morphism `Spec R' → Spec R`. The projection morphisms of pullback objects are denoted by `pullback.fst`.
-
-## D1. `ReciprocityTheory.ChartRestriction.G.Out.IsPullGtF`
-
-This is a definition taking the following parameters, in order:
-
-- an explicit ring homomorphism $\varphi : R \to R'$;
-- implicit objects $D : \mathrm{DegPre}\,R$ and $D' : \mathrm{DegPre}\,R'$;
-- an explicit structure $hD : \mathrm{IsPullDeg}\,\varphi\,D\,D'$;
-- an explicit type $F : \mathrm{Type}$, with implicit assumptions `[Field F]`, `[Algebra (FractionRing R) F]`, and `[Algebra (FractionRing R') F]`;
-- an explicit point $g : \mathrm{GtPtF}\,D\,F$;
-- an explicit point $g' : \mathrm{GtPtF}\,D'\,F$.
-
-The definition produces a proposition $\mathrm{IsPullGtF}\,\varphi\,hD\,F\,g\,g'$, consisting of two conditions.
-
-First, the underlying morphism of $g'$ after base change agrees with the underlying morphism of $g$:
-
-$$
-g'.b \circ hD.e.hom \circ \mathrm{pullback.fst}(D.P.A.hom,\ \mathrm{specOf}\,\varphi)
-=
-g.b,
-$$
-
-where all morphisms are taken on underlying schemes. Both sides are morphisms from the common underlying scheme `Spec F` to $D.P.A$.
-
-Second, for every $\chi : D'.X$, there exists a family
-
-$$
-h\psi : \forall k : \mathrm{Fin}\,4,\ 
-\mathrm{DegPre.gtφ}\,D'\,F\,g'.b\,\chi\,k
-\circ hD.e.hom \circ \mathrm{pullback.fst}(D.P.A.hom,\mathrm{specOf}\,\varphi)
-=
-\mathrm{DegPre.gtφ}\,D\,F\,g.b\,(hD.xe\,\chi)\,k
-$$
-
-of equalities of underlying scheme morphisms, such that, using this family $h\psi$, the generator $g'.s\,\chi$ corresponds under the line-bundle isomorphism
-
-$$
-\mathrm{LB.linCombIso}\,hD.w\,(\mathrm{DegPre.gtφ}\,D'\,F\,g'.b\,\chi)\,\mathrm{DegPre.gtε}
-$$
-
-to the generator obtained by `GeneratorPullback.pullAlong` from $g.s\,(hD.xe\,\chi)$. More precisely, the required relation is
-
-$$
-\mathrm{LB.Gen.Maps}\bigl(
-  \mathrm{LB.linCombIso}\,hD.w\,(\mathrm{DegPre.gtφ}\,D'\,F\,g'.b\,\chi)\,\mathrm{DegPre.gtε}
-\bigr)
-\,(g'.s\,\chi)\,
-\bigl(
-  \mathrm{GeneratorPullback.pullAlong}
-    \,D.P.L\,
-    (hD.e.hom \circ \mathrm{pullback.fst}(D.P.A.hom,\mathrm{specOf}\,\varphi))\,
-    (\mathrm{id})\,
-    (\mathrm{DegPre.gtφ}\,D'\,F\,g'.b\,\chi)\,
-    \mathrm{DegPre.gtε}\,
-    h\psi\,
-    (g.s\,(hD.xe\,\chi))
-\bigr).
-$$
-
-Here the identity morphism is on the common underlying scheme `Spec F`.
-
-## D2. `ReciprocityTheory.ChartRestriction.G.Out.OLinBaseChangeSt`
-
-This is a nullary definition whose value is a proposition. It states the following universal base-change statement.
-
-For all types $R,R'$ in `Type` with commutative ring and domain structures, for all ideals $I \subseteq R$ and $I' \subseteq R'$, if
-
-$$
-\mathrm{AdmBase}\,R\,I
-\quad\text{and}\quad
-\mathrm{AdmBase}\,R'\,I',
-$$
-
-then for every ring homomorphism $\varphi : R \to R'$, every $D : \mathrm{DegData}\,R\,I$, every $A : \mathrm{PolAV}(\mathrm{Spec}(\mathrm{FractionRing}\,R))$, every group object $G$ over `Spec R` which is also a commutative monoid object, and every $U : \mathrm{Unif}\,I\,D\,A\,G$, the following holds.
-
-For every group object $G'$ over `Spec R'` which is also a commutative monoid object, and every isomorphism
-
-$$
-bc : G' \cong (\mathrm{Over.pullback}(\mathrm{specOf}\,\varphi)).obj\,G,
-$$
-
-if $bc.hom$ satisfies `IsMonHom`, then for every $A' : \mathrm{PolAV}(\mathrm{Spec}(\mathrm{FractionRing}\,R'))$, every $D' : \mathrm{DegData}\,R'\,I'$, every
-
-$$
-hD : \mathrm{IsPullDeg}\,\varphi\,D.toPre\,D'.toPre,
-$$
-
-and every $U' : \mathrm{Unif}\,I'\,D'\,A'\,G'$, if
-
-$$
-\mathrm{IsPullUnif}\,\varphi\,hD\,bc\,U\,U',
-$$
-
-then the following holds.
-
-For every type $O$ in `Type` with `[CommRing O]` and `[StarRing O]`, and every module structure `[Module O D.toPre.X]`, for every
-
-$$
-\iota_D : D.toPre.OAct\,O,\qquad
-\iota_A : A.OAct\,O,\qquad
-\iota_G : \mathrm{RingAct}\,G\,O,
-$$
-
-if $U$ is $O$-linear in the sense
-
-$$
-U.OLinear\,O\,\iota_D\,\iota_A\,\iota_G,
-$$
-
-then for every
-
-$$
-\iota_{G'} : \mathrm{RingAct}\,G'\,O
-$$
-
-satisfying
-
-$$
-\forall a : O,\quad
-(\iota_{G'}.act\,a) \circ bc.hom
-=
-bc.hom \circ
-(\mathrm{Over.pullback}(\mathrm{specOf}\,\varphi)).map(\iota_G.act\,a),
-$$
-
-and for every
-
-$$
-\iota_{A'} : A'.OAct\,O
-$$
-
-satisfying
-
-$$
-\forall a : O,\quad
-(\mathrm{Over.pullback}(jK\,R')).map(\iota_{G'}.act\,a) \circ U'.gen.hom
-=
-U'.gen.hom \circ \iota_{A'}.act\,a,
-$$
-
-there exists a module structure `[Module O D'.toPre.X]` on $D'.toPre.X$ and an action
-
-$$
-\iota_{D'} : D'.toPre.OAct\,O
-$$
-
-for that module structure such that the following four conditions hold.
-
-1. For all $a : O$ and $y : D'.toPre.X$,
-
-$$
-hD.xe\,(a \cdot y) = a \cdot hD.xe\,y,
-$$
-
-where the scalar on the left uses the newly chosen module structure on $D'.toPre.X$, and the scalar on the right uses the given module structure on $D.toPre.X$.
-
-2. For all $a : O$,
-
-$$
-\iota_{D'}.onB.act\,a \circ hD.e.hom
-=
-hD.e.hom \circ
-(\mathrm{Over.pullback}(\mathrm{specOf}\,\varphi)).map(\iota_D.onB.act\,a).
-$$
-
-3. The $O$-linearity condition $U'.OLinear\,O\,\iota_{D'}\,\iota_{A'}\,\iota_{G'}$ holds.
-
-4. For every $w_0 : O$, if
-
-$$
-\mathrm{ReciprocityTheory.ChartRestriction.G.Geo.Tor.TraceFormTwistIso}\,D.toPre\,\iota_D\,w_0
-$$
-
-holds, then
-
-$$
-\mathrm{ReciprocityTheory.ChartRestriction.G.Geo.Tor.TraceFormTwistIso}\,D'.toPre\,\iota_{D'}\,w_0
-$$
-
-holds.
-
-## D3. `ReciprocityTheory.ChartRestriction.G.Out.QkBaseChangeSt`
-
-This is a nullary definition whose value is a proposition. Its initial hypotheses are exactly the same as in `OLinBaseChangeSt`: for all $R,R'$ commutative domains in `Type`, ideals $I,I'$, if `AdmBase R I` and `AdmBase R' I'`, then for every $\varphi : R \to R'$, $D : \mathrm{DegData}\,R\,I$, $A : \mathrm{PolAV}(\mathrm{Spec}(\mathrm{FractionRing}\,R))$, group and commutative monoid object $G$ over `Spec R`, $U : \mathrm{Unif}\,I\,D\,A\,G$, group and commutative monoid object $G'$ over `Spec R'`, isomorphism
-
-$$
-bc : G' \cong (\mathrm{Over.pullback}(\mathrm{specOf}\,\varphi)).obj\,G
-$$
-
-with `IsMonHom bc.hom`, object $A' : \mathrm{PolAV}(\mathrm{Spec}(\mathrm{FractionRing}\,R'))$, object $D' : \mathrm{DegData}\,R'\,I'$, morphism
-
-$$
-hD : \mathrm{IsPullDeg}\,\varphi\,D.toPre\,D'.toPre,
-$$
-
-and $U' : \mathrm{Unif}\,I'\,D'\,A'\,G'$, if
-
-$$
-\mathrm{IsPullUnif}\,\varphi\,hD\,bc\,U\,U',
-$$
-
-then the following holds.
-
-For every field $F$ in `Type` with algebra structures over both `FractionRing R` and `FractionRing R'`, if the two algebra structures are compatible in the sense that for every $r : R$,
-
-$$
-\mathrm{algebraMap}(\mathrm{FractionRing}\,R,F)
-  (\mathrm{algebraMap}(R,\mathrm{FractionRing}\,R)\,r)
-=
-\mathrm{algebraMap}(\mathrm{FractionRing}\,R',F)
-  (\mathrm{algebraMap}(R',\mathrm{FractionRing}\,R')\,(\varphi\,r)),
-$$
-
-then for every natural number $k$ with $1 \le k$, for every
-
-$$
-p : \mathrm{QkPt}\,D.toPre\,F\,k,\qquad
-x : \mathrm{TFK}(R := R,F) \to A.A,
-$$
-
-and every
-
-$$
-p' : \mathrm{QkPt}\,D'.toPre\,F\,k,\qquad
-x' : \mathrm{TFK}(R := R',F) \to A'.A,
-$$
-
-if the following three conditions hold:
-
-1. $p'.y = hD.xe.symm\,p.y$;
-
-2. $\mathrm{IsPullGtF}\,\varphi\,hD\,F\,p.g\,p'.g$;
-
-3. the underlying scheme morphisms satisfy
-
-$$
-x'.left \circ U'.gen.inv.left \circ
-\mathrm{pullback.fst}(G'.hom,jK\,R') \circ bc.hom \circ
-\mathrm{pullback.fst}(G.hom,\mathrm{specOf}\,\varphi)
-=
-x.left \circ U.gen.inv.left \circ
-\mathrm{pullback.fst}(G.hom,jK\,R),
-$$
-
-then
-
-$$
-\mathrm{QkToAkU}\,U.toUnifPre\,F\,k\,p\,x
-$$
-
-implies
-
-$$
-\mathrm{QkToAkU}\,U'.toUnifPre\,F\,k\,p'\,x'.
-$$
-
-Here $U$ and $U'$ are regarded as `UnifPre` objects via their coercions `U.toUnifPre` and `U'.toUnifPre`.
-
-## D4. `ReciprocityTheory.ChartRestriction.G.Out.PsiOnExistsSt`
-
-This is a nullary definition whose value is a proposition. It states: for every commutative domain $R$ in `Type`, for every ideal $I \subseteq R$, if
-
-$$
-\mathrm{AdmBase}\,R\,I,
-$$
-
-then for every
-
-$$
-D : \mathrm{DegData}\,R\,I
-$$
-
-there exists an open subset
-
-$$
-W \subseteq \mathrm{Spec}\,R
-$$
-
-such that the generic point of `Spec R` belongs to $W$, and the type
-
-$$
-\mathrm{PsiOn}\,D.toPre\,W
-$$
-
-is nonempty.
-
-## D5. `ReciprocityTheory.ChartRestriction.G.Out.Laws5`
-
-This is a structure whose type is `Prop`; it has no parameters. It has exactly three fields, in order:
-
-1. `oLinBaseChange`, whose type is `OLinBaseChangeSt`;
-2. `qkBaseChange`, whose type is `QkBaseChangeSt`;
-3. `psiOnExists`, whose type is `PsiOnExistsSt`.
-
-Thus a term of `Laws5` consists of proofs of the three propositions `OLinBaseChangeSt`, `QkBaseChangeSt`, and `PsiOnExistsSt`.
+# Mathematical Exposition
+
+This module formulates a compatibility predicate for greater-point data under base change, three base-change and existence principles in the extension-descent theory for abelian schemes with degeneration data, and a combined proposition packaging those three principles together. No proofs are supplied in the module; all declarations are definitions of propositions.
+
+We use the following terminology and notation. Let \(R\) be an integral domain with fraction field \(K = \operatorname{Frac} R\), and let \(j_K : \operatorname{Spec} K \to \operatorname{Spec} R\) be the canonical morphism. An ideal \(I \subseteq R\) is *admissible* when \(R\) is a Noetherian integrally closed domain that is complete for the \(I\)-adic topology. A *polarized abelian variety datum* over a scheme \(S\) consists of an abelian scheme \(A\) over \(S\) of relative dimension \(g\) equipped with a rigidified, symmetric, relatively ample line-bundle datum \(L_A\) having trivial polarization kernel.
+
+A *degeneration pre-datum* \(D\) over \(R\) supplies a polarized abelian variety datum \((B, L_B)\) over \(\operatorname{Spec} R\) with rigidification \(\mathrm{rig}\), symmetry isomorphism \(\mathrm{sym}\), and cubical structure on \(L_B\); a character lattice \(X\); an additive family of sections \(c(\chi) : \operatorname{Spec} R \to B\) for \(\chi \in X\) (with generic fiber \(c_K(\chi) : \operatorname{Spec} K \to B\)); and generating sections \(\psi(\chi)\) of \(c_K(\chi)^* L_B^{-1}\) over \(\operatorname{Spec} K\), from which one defines the pairing
+\[
+\tau(a, b) = \psi(a+b)\,\psi(a)^{-1}\,\psi(b)^{-1}\,\mathrm{rig}_K^{-1}
+\]
+for \(a, b \in X\). A *degeneration datum* \(\mathcal{D}\) over \((R, I)\) consists of a degeneration pre-datum \(D\) over \(R\) satisfying:
+- *evenness*: \(\psi(-\chi) \cdot c_K(\chi)^*\mathrm{sym}\) corresponds to \(\psi(\chi)\) for all \(\chi \in X\);
+- *bimultiplicativity*: \(\tau(a + a', b)\) multiplied by the pullback of the cubical trivialization at \((c_K(a), c_K(a'), c_K(b))\) corresponds to \(\tau(a, b)\tau(a', b)\) for all \(a, a', b \in X\);
+- *positivity*: for every nonzero \(\chi \in X\), \(\psi(\chi)\) lies in \(I\) (meaning that on every affine open \(V \subseteq \operatorname{Spec} R\) contained in the pullback of a chart of \(L_B\) along \(c(\chi)\), the generic-fiber unit \(\psi(\chi)\) is the image of an element of \(I \cdot \Gamma(\operatorname{Spec} R, V)\)); and
+- *decay*: for every \(n \in \mathbb{N}\), only finitely many \(\chi \in X\) fail to have \(\psi(\chi)\) lie in \(I^n\).
+
+Given \((R, I, \mathcal{D})\), a polarized abelian variety datum \(A\) over \(\operatorname{Spec} K\), and a commutative group scheme \(G\) over \(\operatorname{Spec} R\), a *uniformization pre-datum* \(U_0\) for \((I, \mathcal{D}, A, G)\) consists of proofs that \(G \to \operatorname{Spec} R\) is smooth and separated, a group isomorphism \(\gamma : G_K \xrightarrow{\sim} A\) over \(\operatorname{Spec} K\) (where \(G_K = G \times_{\operatorname{Spec} R} \operatorname{Spec} K\)), a rigidified symmetric cubical line-bundle datum \(L_G\) on \(G\), an extension witness, and compatible coordinate and line-bundle comparison data on every \(I^e\)-thickening (\(e \in \mathbb{N}\)). A *uniformization datum* \(U\) for \((I, \mathcal{D}, A, G)\) is a uniformization pre-datum \(U_0\) such that for every integer \(k \ge 1\), the expansion relation induces a bijection between sections of \(L_G^{\otimes k}\) on \(G_K\) and \(k\)-families of sections on \(B_K\).
+
+For a field \(F\) equipped with a \(K\)-algebra structure, we regard \(\operatorname{Spec} F\) as a scheme over \(\operatorname{Spec} K\) via \(K \to F\) and over \(\operatorname{Spec} R\) via \(R \to K \to F\). A *greater-point datum* \(g\) for \(D\) over \(F\) consists of a point \(b : \operatorname{Spec} F \to B\) over \(\operatorname{Spec} R\) together with generating sections \(s(\chi)\) (\(\chi \in X\)) of the corresponding weight-\((-1,1,1,-1)\) theta line bundle on \(\operatorname{Spec} F\), satisfying normalization at \(\chi = 0\) and multiplicativity in \(\chi\). A *\(k\)-th quotient point* \(p = (y, g)\) for \(D\) over \(F\) consists of a character \(y \in X\) and a greater-point datum \(g\) for \(D\) over \(F\) such that there exists a greater-point datum \(h\) that is both a \(k\)-fold sum of \(g\) (via a chain of \(k\) additions starting from a zero datum) and the period-map image of \(y\). For an open subset \(W \subseteq \operatorname{Spec} R\), a *local theta-generator datum* on \(W\) assigns to each \(\chi \in X\) a generating section \(\psi_W(\chi)\) of \((c(\chi)|_W)^* L_B^{-1}\) whose pullback to \(j_K^{-1}(W)\) agrees with \(\psi(\chi)\).
+
+Finally, given a ring homomorphism \(\varphi : R \to R'\) with induced morphism \(f_\varphi : \operatorname{Spec} R' \to \operatorname{Spec} R\), a *base-change comparison* \(h_D\) from a degeneration pre-datum \(D = (B, L_B, X)\) over \(R\) to a degeneration pre-datum \(D' = (B', L_{B'}, X')\) over \(R'\) provides a group isomorphism \(e : B' \xrightarrow{\sim} f_\varphi^* B\), a generating line-bundle isomorphism \(w : L_{B'} \xrightarrow{\sim} (p_B \circ e)^* L_B\) (where \(p_B : f_\varphi^* B \to B\) is the projection) compatible with rigidifications, an additive isomorphism \(x_e : X' \xrightarrow{\sim} X\) compatible with \(c\) and \(c'\), and local theta-generator data on an open \(W \subseteq \operatorname{Spec} R\) matching \(\psi'\) with \(\psi \circ x_e\). When \(O\) is a commutative ring with involution acting on \(X\) and on \(D\) (in particular via an action \(\iota_B\) on \(B\)), an element \(w_0 \in O\) satisfies the *trace-form twist condition* for \((D, \iota_D)\) if there exists a generating section \(u\) of
+\[
+(\operatorname{id}_B + \iota_B(w_0))^* L_B \otimes L_B^{\otimes(-2)} \otimes \iota_B(w_0)^* L_B^{-1} \otimes e_B^* L_B^{\otimes 2}
+\]
+on \(B\) whose pullback along the identity section \(e_B\) matches \(1\) and such that for every \(y \in X\), \(\tau(y, w_0 \cdot y) \cdot c_K(y)^* u\) matches \(\psi(y) \cdot \mathrm{rig}_K\).
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Out.IsPullGtF -->
+**Definition 1 (Compatibility of greater-point data under base change).** Let \(R, R'\) be integral domains, let \(\varphi : R \to R'\) be a ring homomorphism, and let \(D = (B, L_B, X)\) and \(D' = (B', L_{B'}, X')\) be degeneration pre-data over \(R\) and \(R'\). Let \(h_D = (e, w, x_e, \dots)\) be a base-change comparison for \(\varphi\) from \(D\) to \(D'\), and write \(\pi_B = p_B \circ e : B' \to B\) for the composite of \(e : B' \xrightarrow{\sim} f_\varphi^* B\) with the projection \(p_B : f_\varphi^* B \to B\). Let \(F\) be a field equipped with algebra structures over \(\operatorname{Frac} R\) and \(\operatorname{Frac} R'\). Greater-point data \(g = (b, s)\) for \((D, F)\) and \(g' = (b', s')\) for \((D', F)\) are *compatible under* \(h_D\) if:
+
+1. \(\pi_B \circ b' = b\) as morphisms \(\operatorname{Spec} F \to B\); and
+2. for every \(\chi \in X'\), letting \(\phi'_{g',\chi,0}, \dots, \phi'_{g',\chi,3} : \operatorname{Spec} F \to B'\) and \(\phi_{g,x_e(\chi),0}, \dots, \phi_{g,x_e(\chi),3} : \operatorname{Spec} F \to B\) be the four theta-coordinate morphisms, one has \(\pi_B \circ \phi'_{g',\chi,m} = \phi_{g,x_e(\chi),m}\) for each \(m \in \{0, 1, 2, 3\}\), and the isomorphism of combined line bundles with weight vector \((-1, 1, 1, -1)\) induced by \(w\) maps \(s'(\chi)\) to the pullback along \(\pi_B\) of \(s(x_e(\chi))\).
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Out.OLinBaseChangeSt -->
+**Definition 2 (\(O\)-linear base-change principle).** The *\(O\)-linear base-change principle* asserts that for all integral domains \(R, R'\) with admissible ideals \(I \subseteq R\) and \(I' \subseteq R'\), every ring homomorphism \(\varphi : R \to R'\), every degeneration datum \(\mathcal{D}\) over \((R, I)\) with underlying pre-datum \(D = (B, L_B, X)\), every polarized abelian variety datum \(A\) over \(\operatorname{Spec}\operatorname{Frac} R\), every commutative group scheme \(G\) over \(\operatorname{Spec} R\) with uniformization datum \(U\), every corresponding tuple \((\mathcal{D}', A', G', U')\) over \((R', I')\) equipped with a group isomorphism \(\beta : G' \xrightarrow{\sim} f_\varphi^* G\), a base-change comparison \(h_D = (e, w, x_e, \dots)\) from \(D\) to \(D'\), and a base-change comparison of uniformizations from \(U\) to \(U'\), the following holds.
+
+Let \(O\) be a commutative ring with involution such that \(X\) is an \(O\)-module and \((D, A, G)\) carry compatible \(O\)-actions \((\iota_D, \iota_A, \iota_G)\) for which \(U\) is \(O\)-linear. Suppose \(G'\) carries an \(O\)-action \(\iota_{G'}\) intertwining \(\beta\) with \(f_\varphi^* \iota_G\) (that is, \(\beta \circ \iota_{G'}(a) = f_\varphi^*(\iota_G(a)) \circ \beta\) for all \(a \in O\)), and suppose \(A'\) carries an \(O\)-action \(\iota_{A'}\) intertwining the uniformization isomorphism \(\gamma' : G'_{K'} \xrightarrow{\sim} A'\) with \(j_{K'}^* \iota_{G'}\) (that is, \(\gamma' \circ j_{K'}^*(\iota_{G'}(a)) = \iota_{A'}(a) \circ \gamma'\) for all \(a \in O\)). Then there exist an \(O\)-module structure on \(X'\) and an \(O\)-action \(\iota_{D'}\) on \(D'\) (with induced action \(\iota_{B'}\) on \(B'\)) such that:
+1. \(x_e(a \cdot y) = a \cdot x_e(y)\) for all \(a \in O\) and \(y \in X'\);
+2. \(e \circ \iota_{B'}(a) = f_\varphi^*(\iota_B(a)) \circ e\) for all \(a \in O\);
+3. \(U'\) is \(O\)-linear with respect to \((\iota_{D'}, \iota_{A'}, \iota_{G'})\); and
+4. every \(w_0 \in O\) satisfying the trace-form twist condition for \((D, \iota_D)\) also satisfies the trace-form twist condition for \((D', \iota_{D'})\).
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Out.QkBaseChangeSt -->
+**Definition 3 (Quotient-point base-change principle).** In the setting of Definition 2 (without the \(O\)-actions), let \(F\) be a field equipped with algebra structures over \(K = \operatorname{Frac} R\) and \(K' = \operatorname{Frac} R'\) that agree on \(R\), meaning that the composite \(R \to K \to F\) equals \(R \xrightarrow{\varphi} R' \to K' \to F\). Let \(k \ge 1\). Let \(p = (y, g)\) be a \(k\)-th quotient point for \((D, F)\), let \(x : \operatorname{Spec} F \to A\) be an \(F\)-point over \(\operatorname{Spec} K\), and let \(p' = (y', g')\) and \(x' : \operatorname{Spec} F \to A'\) be the analogous data for \((D', F, A')\). Assume:
+1. \(y' = x_e^{-1}(y)\);
+2. the greater-point data \(g\) and \(g'\) are compatible under \(h_D\) in the sense of Definition 1; and
+3. the points \(x'\) and \(x\) agree after transport to \(G\), meaning that the composite
+\[
+\operatorname{Spec} F \xrightarrow{x'} A' \xrightarrow{(\gamma')^{-1}} G'_{K'} \xrightarrow{\operatorname{pr}_{G'}} G' \xrightarrow{\beta} f_\varphi^* G \xrightarrow{p_G} G
+\]
+equals the composite
+\[
+\operatorname{Spec} F \xrightarrow{x} A \xrightarrow{\gamma^{-1}} G_K \xrightarrow{\operatorname{pr}_G} G.
+\]
+
+The *quotient-point base-change principle* asserts that if \((p, x)\) satisfies the uniformized quotient-to-abelian condition for \(U\) — namely, for every generating line-bundle isomorphism \(w : \gamma^* L_A \xrightarrow{\sim} \operatorname{pr}_G^* L_G\) on \(G_K\), one has \(x^k = 1\) and for every element \(\theta\) of the theta group of \(L_A^{\otimes k}\) over \(\operatorname{Spec} F\) lying over \(x\) there exists a generating section \(w_p\) of the line bundle on \(\operatorname{Spec} F\) associated to \((b, k)\) such that sections \(t, t'\) of \(L_A^{\otimes k}\) related by the action of \(\theta\) and expanding relative to \(w\) to \(k\)-families \(s, s'\) satisfy the translation-compatibility relation for \((p, w_p)\) — then \((p', x')\) satisfies the corresponding uniformized quotient-to-abelian condition for \(U'\).
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Out.PsiOnExistsSt -->
+**Definition 4 (Existence of local theta-generator data near the generic point).** This principle asserts that for every integral domain \(R\), every admissible ideal \(I \subseteq R\), and every degeneration datum \(\mathcal{D}\) over \((R, I)\) with underlying pre-datum \(D\), there exists an open subset \(W \subseteq \operatorname{Spec} R\) containing the generic point of \(\operatorname{Spec} R\) that admits a local theta-generator datum for \(D\) on \(W\).
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Out.Laws5 -->
+**Definition 5 (The base-change and existence law package).** This proposition is the conjunction of the three principles above: the \(O\)-linear base-change principle (Definition 2), the quotient-point base-change principle (Definition 3), and the existence of local theta-generator data near the generic point (Definition 4).
+
+No proof of any of these propositions is contained in the module.

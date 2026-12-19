@@ -1,362 +1,126 @@
 ---
 module: "src/ReciprocityTheory/ReductiveGroups/ArithmeticGeometry/SemiabelianSchemes/Biextensions/GenericFiberCubeInclusion.lean"
-declarations: ["ReciprocityTheory.ChartRestriction.G.Semi.LB.genPull"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "017a9c8e9d71a447216618048ab83aa0c88d9d7b13d0efdaa14a741f48692c7e", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 10, "undecided": 3, "verified": 1, "wrong": 6}
 ---
 
-# Setting
-
-The module is in the namespace `ReciprocityTheory.ChartRestriction.G.Semi` and is a noncomputable section. There is one universe parameter `u`. Unless stated otherwise, all schemes are `Scheme.{u}`. The local instance `Over.cartesianMonoidalCategory` is active, so for an object $G$ over a base scheme $S$, the tensor products $G \otimes G$, $G \otimes G \otimes G$, and $G \otimes G \otimes G \otimes G$ are the cartesian monoidal products in `Over S`. The abbreviations `G2 G`, `G3 G`, `G4 G`, the coordinate maps `x2 G`, `x3 G`, `x4 G`, the group addition `padd G`, the zero `pzero G`, the finite sum `psum G`, and the unit section `eSec G` are used as in the reference material. In particular, `padd G a b` is the composite of the pairing `lift a b` with the group multiplication, and `eSec G` is the underlying scheme morphism of the group unit.
-
-The source has two variable blocks. In the Biext block, $S$ is an implicit scheme, $G$ is an explicit object of `Over S`, with assumptions `[GrpObj G]` and `[IsCommMonObj G]` present in the source context. In the DVR block, $V$ and $K$ are types in `Type u` with the assumptions `[CommRing V]`, `[IsDomain V]`, `[IsDiscreteValuationRing V]`, `[Field K]`, `[Algebra V K]`, `[IsFractionRing V K]`; and $G$ is an object of `Over (Spec V)` with assumptions `[GrpObj G]`, `[IsCommMonObj G]`, `[Smooth G.hom]`, `[IsSeparated G.hom]`, `[QuasiCompact G.hom]`, `[GeometricallyConnected G.hom]`. Lean omits section variables that do not occur in a declaration’s elaborated type or value. The parameter lists below are the actual elaborated parameters of each declaration.
-
----
-
-## D1. `ReciprocityTheory.ChartRestriction.G.Semi.LB.genPull`
-
-This defines a generated section after pulling back an `LB`-datum along a morphism of schemes.
-
-Parameters:
-
-- implicit $X,Y:\mathrm{Scheme}_{u}$;
-- explicit $M:\mathrm{LB}(X)$;
-- explicit $c:\mathrm{LB.Gen}(M)$;
-- explicit $f:Y\to X$.
-
-The result is an element of $\mathrm{LB.Gen}(M.\mathrm{pull}(f))$. Here $M.\mathrm{pull}(f)$ is the pullback `LB`-datum on $Y$, defined via `LB.LinComb` with index type `PUnit`, constant map $f$, and constant coefficient $1$. Its index type is therefore `PUnit → M.ι`.
-
-For an index $j:\mathrm{PUnit}\to M.\iota$, let $a=j(\mathrm{unit})$. The section field at $j$ is the unit on the open set
-
-$$
-\mathrm{wchart}(M, f, j)
-$$
-
-obtained by restricting, along the inclusion
-
-$$
-\mathrm{wchart}(M,f,j)\le f^{-1}(M.U(a)),
-$$
-
-the pullback along $f$ of the section $c.s(a)$. The pullback map is `pullU f (M.U a)`, and the restriction map is `res` along the cited inclusion. This is exactly the section field of the resulting `LB.Gen`; there are no further conditions.
-
----
-
-## D2. `ReciprocityTheory.ChartRestriction.G.Semi.law1φ`
-
-Parameters:
-
-- implicit $S:\mathrm{Scheme}_{u}$;
-- explicit $G:\mathrm{Over}(S)$;
-- implicit `[GrpObj G]`;
-- implicit $T:\mathrm{Over}(S)$;
-- explicit $x,x',y:T\to G$.
-
-It defines a function
-
-$$
-\mathrm{ULift}_{u}(\mathrm{Fin}\,3)\to \bigl(T^{\mathrm{left}}\to (G2\,G)^{\mathrm{left}}\bigr).
-$$
-
-Writing $k$ for an element of $\mathrm{ULift}_{u}(\mathrm{Fin}\,3)$ and $i=k.\mathrm{down}\in\mathrm{Fin}\,3$, its value is the underlying scheme morphism of the following morphism $T\to G2\,G$ in `Over S`:
-
-- if $i=0$, the pairing `lift (padd G x x') y`;
-- if $i=1$, the pairing `lift x y`;
-- if $i=2$, the pairing `lift x' y`.
-
-Thus `law1φ` is the three-term family expressing the first linearity law, using group addition in the first argument.
-
----
-
-## D3. `ReciprocityTheory.ChartRestriction.G.Semi.law2φ`
-
-Parameters:
-
-- implicit $S:\mathrm{Scheme}_{u}$;
-- explicit $G:\mathrm{Over}(S)$;
-- implicit `[GrpObj G]`;
-- implicit $T:\mathrm{Over}(S)$;
-- explicit $x,y,y':T\to G$.
-
-It defines a function
-
-$$
-\mathrm{ULift}_{u}(\mathrm{Fin}\,3)\to \bigl(T^{\mathrm{left}}\to (G2\,G)^{\mathrm{left}}\bigr).
-$$
-
-For $k$ with $i=k.\mathrm{down}$, its value is the underlying scheme morphism of the following morphism $T\to G2\,G$ in `Over S`:
-
-- if $i=0$, the pairing `lift x (padd G y y')`;
-- if $i=1$, the pairing `lift x y`;
-- if $i=2$, the pairing `lift x y'`.
-
-Thus `law2φ` is the three-term family expressing the second linearity law, using group addition in the second argument.
-
----
-
-## D4. `ReciprocityTheory.ChartRestriction.G.Semi.lawε`
-
-This defines a function
-
-$$
-\mathrm{law}\varepsilon:\mathrm{ULift}_{u}(\mathrm{Fin}\,3)\to \mathbb{Z}.
-$$
-
-For $k$ with $i=k.\mathrm{down}$, its value is:
-
-- $1$ if $i=0$;
-- $-1$ if $i=1$;
-- $-1$ if $i=2$.
-
-Equivalently it is the vector $[1,-1,-1]$ indexed by `Fin 3` and lifted through `ULift`.
-
----
-
-## D5. `ReciprocityTheory.ChartRestriction.G.Semi.IsBiext`
-
-Parameters:
-
-- implicit $S:\mathrm{Scheme}_{u}$;
-- explicit $G:\mathrm{Over}(S)$;
-- implicit `[GrpObj G]`;
-- explicit $P:\mathrm{LB}((G2\,G)^{\mathrm{left}})$.
-
-`IsBiext P` is a structure. Its fields, in order, are the following.
-
-1. `isLB : P.IsLB`.  
-   The `LB`-datum $P$ satisfies the cover, self-inverse, and cocycle conditions of `LB.IsLB`.
-
-2. `law1 : LB.Gen (LB.LinComb P L_1 lawε)`, where
-   
-
-$$
-L_1=\mathrm{law1φ}\bigl(G,\ x3_G(0),\ x3_G(1),\ x3_G(2)\bigr).
-$$
-
-   Here $x3_G(i)$ denotes the $i$-th coordinate projection $G3_G\to G$. This is a generated section for the pulled-back `LB` along the three-term family $L_1$ with coefficients `lawε`.
-
-3. `law2 : LB.Gen (LB.LinComb P L_2 lawε)`, where
-   
-
-$$
-L_2=\mathrm{law2φ}\bigl(G,\ x3_G(0),\ x3_G(1),\ x3_G(2)\bigr).
-$$
-
-   This is the analogous generated section for the second three-term family.
-
-4. `isGen1 : law1.IsGen`.  
-   The section `law1` satisfies the generator condition `LB.Gen.IsGen` for the corresponding `LinComb`.
-
-5. `isGen2 : law2.IsGen`.  
-   The section `law2` satisfies the generator condition.
-
-For the remaining fields, write $x_i=x3_G(i)$ for $i=0,1,2$, and $y_i=x4_G(i)$ for $i=0,1,2,3$, where $x4_G(i)$ is the $i$-th coordinate projection $G4_G\to G$. Let $L_1$ and $L_2$ be as above and $\varepsilon=\mathrm{law}\varepsilon$. For a morphism $h:Z\to G3_G$ in `Over S`, write $P_1(h)$ for the generated section
-
-$$
-\mathrm{LB.pullGen}(P,L_1,\varepsilon,\mathrm{law1},h^{\mathrm{left}}),
-$$
-
-which is a `LB.Gen` of $P.\mathrm{LinComb}(h^{\mathrm{left}}\circ L_1,\varepsilon)$ on $Z^{\mathrm{left}}$, and similarly $P_2(h)$ for the pullback of `law2`. For two generated sections $t,t'$ with associated map and coefficient data, write $M(t,t')$ for the result of `LB.mulGen` on $t$ and $t'$, so its index set is the disjoint union and its coefficient function is the corresponding `Sum.elim`. Write $\mathrm{Corr}_P(t,t')$ for `LB.Gen.Corr P` with the map and coefficient data determined by the types of $t$ and $t'$.
-
-6. `assoc1 : Corr_P(M(P_1(h_1),P_1(h_2)), M(P_1(h_3),P_1(h_4)))`, where
-   
-
-$$
-\begin{aligned}
-   h_1&=\text{left of }\mathrm{lift}(\mathrm{padd}\,G\,y_0\,y_1)(\mathrm{lift}\,y_2\,y_3),\\
-   h_2&=\text{left of }\mathrm{lift}\,y_0(\mathrm{lift}\,y_1\,y_3),\\
-   h_3&=\text{left of }\mathrm{lift}\,y_0(\mathrm{lift}(\mathrm{padd}\,G\,y_1\,y_2)\,y_3),\\
-   h_4&=\text{left of }\mathrm{lift}\,y_1(\mathrm{lift}\,y_2\,y_3).
-   \end{aligned}
-$$
-
-   This is the first associativity coherence for `law1`.
-
-7. `comm1 : Corr_P(law1, P_1(k_1))`, where
-   
-
-$$
-k_1=\text{left of }\mathrm{lift}\,x_1(\mathrm{lift}\,x_0\,x_2),
-$$
-
-   i.e. the permutation swapping the first two coordinates of $G3_G$.
-
-8. `assoc2 : Corr_P(M(P_2(h'_1),P_2(h'_2)), M(P_2(h'_3),P_2(h'_4)))`, where
-   
-
-$$
-\begin{aligned}
-   h'_1&=\text{left of }\mathrm{lift}\,y_0(\mathrm{lift}(\mathrm{padd}\,G\,y_1\,y_2)\,y_3),\\
-   h'_2&=\text{left of }\mathrm{lift}\,y_0(\mathrm{lift}\,y_1\,y_2),\\
-   h'_3&=\text{left of }\mathrm{lift}\,y_0(\mathrm{lift}\,y_1(\mathrm{padd}\,G\,y_2\,y_3)),\\
-   h'_4&=\text{left of }\mathrm{lift}\,y_0(\mathrm{lift}\,y_2\,y_3).
-   \end{aligned}
-$$
-
-   This is the second associativity coherence for `law2`.
-
-9. `comm2 : Corr_P(law2, P_2(k_2))`, where
-   
-
-$$
-k_2=\text{left of }\mathrm{lift}\,x_0(\mathrm{lift}\,x_2\,x_1),
-$$
-
-   i.e. the permutation swapping the last two coordinates of $G3_G$.
-
-10. `compat : Corr_P(M(M(P_1(a_1),P_2(a_2)),P_2(a_3)), M(M(P_2(b_1),P_1(b_2)),P_1(b_3)))`, where
-    
-
-$$
-\begin{aligned}
-    a_1&=\text{left of }\mathrm{lift}\,y_0(\mathrm{lift}\,y_1(\mathrm{padd}\,G\,y_2\,y_3)),\\
-    a_2&=\text{left of }\mathrm{lift}\,y_0(\mathrm{lift}\,y_2\,y_3),\\
-    a_3&=\text{left of }\mathrm{lift}\,y_1(\mathrm{lift}\,y_2\,y_3),\\
-    b_1&=\text{left of }\mathrm{lift}(\mathrm{padd}\,G\,y_0\,y_1)(\mathrm{lift}\,y_2\,y_3),\\
-    b_2&=\text{left of }\mathrm{lift}\,y_0(\mathrm{lift}\,y_1\,y_2),\\
-    b_3&=\text{left of }\mathrm{lift}\,y_0(\mathrm{lift}\,y_1\,y_3).
-    \end{aligned}
-$$
-
-    This is the compatibility condition between the two linearity laws on the fourfold product.
-
----
-
-## D6. `ReciprocityTheory.ChartRestriction.G.Semi.etaK`
-
-The elaborated parameters are:
-
-- explicit $V:\mathrm{Type}\,u$;
-- implicit `[CommRing V]`;
-- explicit $K:\mathrm{Type}\,u$;
-- implicit `[Field K]`;
-- implicit `[Algebra V K]`.
-
-It defines a morphism of schemes
-
-$$
-\eta_K:\mathrm{Spec}(K)\to \mathrm{Spec}(V).
-$$
-
-It is the morphism induced by the ring homomorphism $\mathrm{algebraMap}(V,K)$. Concretely, it is
-
-$$
-\mathrm{Spec.map}(\mathrm{CommRingCat.ofHom}(\mathrm{algebraMap}(V,K))).
-$$
-
-It is an abbreviation.
-
----
-
-## D7. `ReciprocityTheory.ChartRestriction.G.Semi.genA`
-
-The elaborated parameters are:
-
-- explicit $V:\mathrm{Type}\,u$;
-- implicit `[CommRing V]`;
-- explicit $K:\mathrm{Type}\,u$;
-- implicit `[Field K]`;
-- implicit `[Algebra V K]`;
-- explicit $G:\mathrm{Over}(\mathrm{Spec}(V))$.
-
-It defines a scheme
-
-$$
-\mathrm{genA}(V,K,G):\mathrm{Scheme}_{u}
-$$
-
-as the pullback (fiber product) of the structure morphism $G.\mathrm{hom}:G^{\mathrm{left}}\to\mathrm{Spec}(V)$ along $\eta_K:\mathrm{Spec}(K)\to\mathrm{Spec}(V)$:
-
-$$
-\mathrm{genA}(V,K,G)=\mathrm{pullback}(G.\mathrm{hom},\eta_K).
-$$
-
-This is the generic fiber of $G$ over $K$. It is an abbreviation.
-
----
-
-## D8. `ReciprocityTheory.ChartRestriction.G.Semi.jA`
-
-The elaborated parameters are the same as for `genA`:
-
-- explicit $V:\mathrm{Type}\,u$;
-- implicit `[CommRing V]`;
-- explicit $K:\mathrm{Type}\,u$;
-- implicit `[Field K]`;
-- implicit `[Algebra V K]`;
-- explicit $G:\mathrm{Over}(\mathrm{Spec}(V))$.
-
-It defines a morphism of schemes
-
-$$
-j_A:\mathrm{genA}(V,K,G)\to G^{\mathrm{left}}.
-$$
-
-It is the first projection of the pullback defining `genA`, namely
-
-$$
-\mathrm{pullback.fst}(G.\mathrm{hom},\eta_K).
-$$
-
-It is an abbreviation.
-
----
-
-## D9. `ReciprocityTheory.ChartRestriction.G.Semi.eK`
-
-The elaborated parameters are:
-
-- explicit $V:\mathrm{Type}\,u$;
-- implicit `[CommRing V]`;
-- explicit $K:\mathrm{Type}\,u$;
-- implicit `[Field K]`;
-- implicit `[Algebra V K]`;
-- explicit $G:\mathrm{Over}(\mathrm{Spec}(V))$;
-- implicit `[GrpObj G]`.
-
-It defines a morphism of schemes
-
-$$
-e_K:\mathrm{Spec}(K)\to G^{\mathrm{left}}.
-$$
-
-It is the composite
-
-$$
-\eta_K \gg eSec(G),
-$$
-
-where $\eta_K:\mathrm{Spec}(K)\to\mathrm{Spec}(V)$ is the morphism from D6 and $eSec(G):\mathrm{Spec}(V)\to G^{\mathrm{left}}$ is the identity section of the group object $G$. Thus $e_K$ is the $K$-point of $G$ obtained by pulling back the identity section along $\eta_K$. It is a definition, not an abbreviation.
-
----
-
-## D10. `ReciprocityTheory.ChartRestriction.G.Semi.genericFiberCubeInclusion`
-
-The elaborated parameters are:
-
-- explicit $V:\mathrm{Type}\,u$;
-- implicit `[CommRing V]`;
-- explicit $K:\mathrm{Type}\,u$;
-- implicit `[Field K]`;
-- implicit `[Algebra V K]`;
-- explicit $G:\mathrm{Over}(\mathrm{Spec}(V))$.
-
-It defines a morphism of schemes
-
-$$
-\mathrm{genericFiberCubeInclusion}:
-\mathrm{pullback}((G3\,G).\mathrm{hom},\eta_K)\to (G3\,G)^{\mathrm{left}}.
-$$
-
-It is the first projection of the pullback of the structure morphism $(G3\,G).\mathrm{hom}:(G3\,G)^{\mathrm{left}}\to\mathrm{Spec}(V)$ along $\eta_K$, namely
-
-$$
-\mathrm{pullback.fst}((G3\,G).\mathrm{hom},\eta_K).
-$$
-
-Here $G3\,G=G\otimes G\otimes G$ in `Over (Spec V)`. It is an abbreviation.
+# Mathematical Exposition
+
+This module contains no theorem statements; its declarations are definitions and one structure. The central idea is to encode the line-bundle and coherence data of a biextension on the square of a group scheme by two compatible three-term addition laws, and separately to define the generic-fiber maps used to compare a scheme over a base ring with its fiber over a field.
+
+Throughout, a transition datum on a scheme \(X\) consists of an index set \(I\), open subsets \(U_i\subseteq X\), and units \(g_{ij}\) on the intersections \(U_i\cap U_j\). It is a line-bundle datum if the \(U_i\) cover \(X\), \(g_{ii}=1\), and \(g_{ij}g_{jk}=g_{ik}\) on triple overlaps. A generalized section of a transition datum is a family of units \(c_i\) on \(U_i\); it is consistent if \(c_i=g_{ij}c_j\) on overlaps. Pullback along a morphism replaces the opens by their preimages and pulls back the units, and generalized sections can be multiplied after pulling back to a common base. For a finite index set \(K\), morphisms \(\phi_k:Y\to X\), and integers \(\epsilon_k\), the linear combination with exponents \(\epsilon_k\) is the transition datum obtained by pulling back the given datum along each \(\phi_k\), taking the tensor product, and raising the transition units to the powers \(\epsilon_k\).
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Semi.LB.genPull -->
+**Definition 1 (Pullback of a generalized section).** Let \(X\) and \(Y\) be schemes, let \(f:Y\to X\) be a morphism, let \(\mathcal L\) be a transition datum on \(X\), and let \(c\) be a generalized section of \(\mathcal L\). The pullback of \(c\) along \(f\) is the generalized section of the pulled-back transition datum \(f^*\mathcal L\) whose component at an index is obtained by first pulling back the corresponding component of \(c\) along \(f\) and then restricting to the relevant open set of the pulled-back datum. Under the canonical identification of the index set of \(f^*\mathcal L\) with that of \(\mathcal L\), its \(i\)-th component is the restriction of the pulled-back unit \(f^*(c_i)\).
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Semi.law1φ -->
+**Definition 2 (First addition-law morphisms).** Let \(S\) be a base scheme, let \(A\) be a group object over \(S\), let \(T\) be a scheme over \(S\), and let \(u,u',v:T\to A\) be three \(T\)-points. Write \(A^{(2)}=A\times_S A\). On the three-element index set \(\{0,1,2\}\), define
+\[
+0\mapsto (u+u',v),\qquad
+1\mapsto (u,v),\qquad
+2\mapsto (u',v),
+\]
+where addition is the group law on \(A\). This gives a family of three \(S\)-morphisms \(T\to A^{(2)}\).
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Semi.law2φ -->
+**Definition 3 (Second addition-law morphisms).** Let \(S\) be a base scheme, let \(A\) be a group object over \(S\), let \(T'\) be a scheme over \(S\), and let \(a,b,b':T'\to A\) be three \(T'\)-points. On the three-element index set \(\{0,1,2\}\), define
+\[
+0\mapsto (a,b+b'),\qquad
+1\mapsto (a,b),\qquad
+2\mapsto (a,b'),
+\]
+where again addition is the group law on \(A\).
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Semi.lawε -->
+**Definition 4 (Three-term exponent vector).** The integer-valued function \(\varepsilon\) on \(\{0,1,2\}\) is defined by
+\[
+\varepsilon(0)=1,\qquad
+\varepsilon(1)=-1,\qquad
+\varepsilon(2)=-1.
+\]
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Semi.IsBiext -->
+**Definition 5 (Biextension data).** Let \(S\) be a base scheme, let \(A\) be a group object over \(S\), and let \(P\) be a transition datum on \(A^{(2)}=A\times_S A\). For morphisms \(x,y\) to \(A\), write \(P(x,y)\) for the pullback of \(P\) along the corresponding morphism to \(A^{(2)}\). A biextension structure on \(P\) consists of the following data and conditions.
+
+First, \(P\) is a line-bundle datum: its opens cover \(A^{(2)}\), its self-transition units are \(1\), and its transition units satisfy the cocycle identity on triple overlaps.
+
+Let \(p_1,p_2,p_3:A^{(3)}\to A\) be the three projections from the triple fiber product \(A^{(3)}=A\times_S A\times_S A\). Let \(\ell_1\) be a generalized section of the linear combination of \(P\) along the first addition-law morphisms evaluated at \(p_1,p_2,p_3\), with exponents \(\varepsilon\). Explicitly, \(\ell_1\) is a section of
+\[
+P(p_1+p_2,p_3)\otimes P(p_1,p_3)^{-1}\otimes P(p_2,p_3)^{-1}.
+\]
+Let \(\ell_2\) be a generalized section of the linear combination of \(P\) along the second addition-law morphisms evaluated at \(p_1,p_2,p_3\), with exponents \(\varepsilon\). Explicitly, \(\ell_2\) is a section of
+\[
+P(p_1,p_2+p_3)\otimes P(p_1,p_2)^{-1}\otimes P(p_1,p_3)^{-1}.
+\]
+Both \(\ell_1\) and \(\ell_2\) are required to be consistent generalized sections.
+
+For morphisms \(a,b,c\) to \(A\), write \(\ell_1(a,b,c)\) and \(\ell_2(a,b,c)\) for the pullbacks of \(\ell_1\) and \(\ell_2\) along the corresponding morphisms to \(A^{(3)}\). Two generalized sections of two presentations of the same transition datum are called correlated if they agree after restricting to any common refinement; equivalently, their unit values agree on every common open set in a common refinement. All products below are taken after pulling the factors back to the common base.
+
+Let \(q_1,q_2,q_3,q_4:A^{(4)}\to A\) be the four projections from \(A^{(4)}=A\times_S A\times_S A\times_S A\). The coherence conditions are:
+
+- Associativity in the first variable:
+\[
+\ell_1(q_1+q_2,q_3,q_4)\,\ell_1(q_1,q_2,q_4)
+\]
+is correlated with
+\[
+\ell_1(q_1,q_2+q_3,q_4)\,\ell_1(q_2,q_3,q_4).
+\]
+
+- Commutativity in the first variable: over \(A^{(3)}\) with projections \(p_1,p_2,p_3\), the section \(\ell_1(p_1,p_2,p_3)\) is correlated with \(\ell_1(p_2,p_1,p_3)\).
+
+- Associativity in the second variable:
+\[
+\ell_2(q_1,q_2+q_3,q_4)\,\ell_2(q_1,q_2,q_3)
+\]
+is correlated with
+\[
+\ell_2(q_1,q_2,q_3+q_4)\,\ell_2(q_1,q_3,q_4).
+\]
+
+- Commutativity in the second variable: over \(A^{(3)}\), the section \(\ell_2(p_1,p_2,p_3)\) is correlated with \(\ell_2(p_1,p_3,p_2)\).
+
+- Compatibility of the two laws:
+\[
+\ell_1(q_1,q_2,q_3+q_4)\,\ell_2(q_1,q_3,q_4)\,\ell_2(q_2,q_3,q_4)
+\]
+is correlated with
+\[
+\ell_2(q_1+q_2,q_3,q_4)\,\ell_1(q_1,q_2,q_3)\,\ell_1(q_1,q_2,q_4).
+\]
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Semi.etaK -->
+**Definition 6 (Map of spectra induced by an algebra).** Let \(V\) be a commutative ring, let \(K\) be a field, and let \(\alpha:V\to K\) be a ring homomorphism making \(K\) a \(V\)-algebra. The map \(\eta_{V,K}:\operatorname{Spec} K\to\operatorname{Spec} V\) is the morphism of spectra induced by \(\alpha\).
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Semi.genA -->
+**Definition 7 (Generic fiber of a scheme over a base).** Let \(V\), \(K\), and \(\alpha:V\to K\) be as in Definition 6, and let \(M\) be a scheme over \(\operatorname{Spec} V\). The generic fiber \(M_K\) is the fiber product
+\[
+M_K=M\times_{\operatorname{Spec} V}\operatorname{Spec} K,
+\]
+where the map \(\operatorname{Spec} K\to\operatorname{Spec} V\) is \(\eta_{V,K}\). This is a scheme.
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Semi.jA -->
+**Definition 8 (Projection from the generic fiber).** In the situation of Definition 7, let
+\[
+j_{M,K}:M_K\to M
+\]
+be the first projection of the fiber product \(M\times_{\operatorname{Spec} V}\operatorname{Spec} K\).
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Semi.eK -->
+**Definition 9 (Generic identity section).** Let \(V\), \(K\), and \(\alpha:V\to K\) be as in Definition 6, and let \(H\) be a group scheme over \(\operatorname{Spec} V\), with identity section \(e_H:\operatorname{Spec} V\to H\). The generic identity section \(e_K:\operatorname{Spec} K\to H\) is the composition \(e_H\circ\eta_{V,K}\), that is, first apply \(\eta_{V,K}:\operatorname{Spec} K\to\operatorname{Spec} V\), then apply \(e_H\).
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Semi.genericFiberCubeInclusion -->
+**Definition 10 (Projection from the generic fiber of the triple product).** Let \(V\), \(K\), and \(\alpha:V\to K\) be as in Definition 6, and let \(N\) be a scheme over \(\operatorname{Spec} V\). Let
+\[
+N^{(3)}=N\times_{\operatorname{Spec} V}N\times_{\operatorname{Spec} V}N
+\]
+be the threefold fiber product, with its structure morphism \(N^{(3)}\to\operatorname{Spec} V\). The generic fiber of \(N^{(3)}\) is the pullback
+\[
+N^{(3)}\times_{\operatorname{Spec} V}\operatorname{Spec} K.
+\]
+The map \(\gamma:N^{(3)}\times_{\operatorname{Spec} V}\operatorname{Spec} K\to N^{(3)}\) is the first projection of this fiber product.

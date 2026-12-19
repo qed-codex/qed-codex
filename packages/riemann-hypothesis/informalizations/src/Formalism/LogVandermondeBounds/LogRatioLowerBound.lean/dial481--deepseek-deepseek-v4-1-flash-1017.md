@@ -1,342 +1,151 @@
 ---
 module: "src/Formalism/LogVandermondeBounds/LogRatioLowerBound.lean"
-declarations: ["Formalism.LogVandermondeBounds.StandardLattice.zetaR", "Formalism.LogVandermondeBounds.StandardLattice.rowPar", "Formalism.LogVandermondeBounds.StandardLattice.PlaceData"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "6edc400b12332c117ea4f785107508bff45921bf0829993a73b5d7b4cfa92ccc", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 6, "undecided": 0, "verified": 3, "wrong": 3}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is contained in the namespace `Formalism.LogVandermondeBounds.StandardLattice`, and it opens `Finset`. Thus `range` means `Finset.range` and `Ico` means `Finset.Ico` on natural numbers. There are no ambient variables or global assumptions outside the declarations. All types occurring in the declarations are ordinary types in `Type`; there is no universe polymorphism. The notation `∑'` denotes an infinite sum, while `∑` and `∏` denote finite sums and products over finsets. The functions `Real.exp`, `Real.log`, `Real.sqrt`, and the constant `Real.pi` have their usual real meanings.
+This development defines a Vandermonde-type product and its factorial-normalized quotient, the Riemann zeta function on positive integers, a shifted row construction, a list of place inequalities, and finally a named proposition, the log-ratio lower-bound proposition. The central object is $\mathrm{LRLB}$: it asserts that for every small positive $\varepsilon$ and every nonnegative $C_0$ there is a constant $C$ such that all configurations satisfying the place inequalities and the mass, index, and dimension constraints obey a uniform lower bound for $\log(D_{\ast}/d_{\ast})$ in terms of a sum of logarithmic averages, the parameters $g_1,g_2$, and a penalty involving $L=X^\varepsilon$ and $m^2L/k$. The development only states this proposition; it supplies no proof of it.
 
-The declarations `dimVN`, `zetaR`, and `rowPar` are marked noncomputable. The declarations `vandN`, `PlaceData`, and `LogRatioLowerBound` are not marked noncomputable. All declarations in the module are definitions; there are no theorems or instances. In the definitions below, all displayed parameters are explicit declaration parameters.
+Throughout, $\mathbb N=\{0,1,2,\dots\}$, and for integers $a\le b$ the interval $[a,b)$ denotes $\{a,a+1,\dots,b-1\}$.
 
----
-
-## D1. `Formalism.LogVandermondeBounds.StandardLattice.vandN`
-
-This defines a real-valued function `vandN` with explicit parameters:
-
-- `x : ℕ → ℝ`, a sequence of real numbers;
-- `N : ℕ`, a natural number.
-
-The value is the real number
-
+<!-- lean: Formalism.LogVandermondeBounds.StandardLattice.vandN -->
+**Definition 1 (Vandermonde product).** For a real sequence $y=(y_i)_{i\in\mathbb N}$ and a natural number $N$, define
 $$
-\prod_{i=0}^{N-1}\ \prod_{j=i+1}^{N-1} (x_i-x_j).
+\mathcal V_N(y)=\prod_{0\le i<j<N}(y_i-y_j).
+$$
+Equivalently, the product is over $i=0,\dots,N-1$ and $j=i+1,\dots,N-1$.
+
+<!-- lean: Formalism.LogVandermondeBounds.StandardLattice.dimVN -->
+**Definition 2 (Normalized Vandermonde quotient).** For a real sequence $y=(y_i)_{i\in\mathbb N}$ and a natural number $N$, define
+$$
+\mathcal N_N(y)=\frac{\mathcal V_N(y)}{\prod_{i=0}^{N-1} i!}.
 $$
 
-Equivalently, it is the nested finite product over `i ∈ range N` and `j ∈ Ico (i+1) N` of `x i - x j`. Here `range N` is $\{0,\dots,N-1\}$, and `Ico (i+1) N` is the set of natural numbers $j$ with $i+1\le j<N$. Empty products are $1$.
-
----
-
-## D2. `Formalism.LogVandermondeBounds.StandardLattice.dimVN`
-
-This is a noncomputable definition with explicit parameters:
-
-- `x : ℕ → ℝ`;
-- `N : ℕ`.
-
-It defines the real number
-
+<!-- lean: Formalism.LogVandermondeBounds.StandardLattice.zetaR -->
+**Definition 3 (Riemann zeta on natural integers).** For $M\in\mathbb N$, define
 $$
-\operatorname{dimVN}(x,N)
-=
-\frac{\operatorname{vandN}(x,N)}
-{\prod_{i=0}^{N-1} i!},
+\zeta(M)=\sum_{n=0}^{\infty}\frac{1}{(n+1)^M}.
 $$
+For $M\ge2$ this is the usual Riemann zeta value; all uses in the proposition below have $M\ge3$.
 
-where the factorial $i!$ is the natural-number factorial, coerced to a real number. The denominator is the product over `i ∈ range N` of the real cast of `i.factorial`.
-
----
-
-## D3. `Formalism.LogVandermondeBounds.StandardLattice.zetaR`
-
-This is a noncomputable definition with one explicit parameter:
-
-- `M : ℕ`.
-
-It defines the real number
-
+<!-- lean: Formalism.LogVandermondeBounds.StandardLattice.rowPar -->
+**Definition 4 (Shifted row sequence).** For $k\in\mathbb N$ and real sequences $v=(v_i)_{i\in\mathbb N}$ and $b=(b_i)_{i\in\mathbb N}$, define the sequence $\mathcal R_k(v,b)$ by
 $$
-\operatorname{zetaR}(M)
-=
-\sum_{n=0}^{\infty} \frac{1}{(n+1)^M}.
+\mathcal R_k(v,b)_i=
+\begin{cases}
+v_i, & i<k-1,\\
+-b_{\,i-(k-1)}, & i\ge k-1,
+\end{cases}
 $$
+with the natural-number predecessor convention for $k-1$. In the application below $k\ge2$, so $k-1$ is the ordinary predecessor.
 
-The sum is the infinite sum over all natural numbers $n$, of the real term $1/((n:\mathbb R)+1)^M$, with natural-number exponent $M$. No summability condition is included in the definition; it is the formal `tsum` in the real numbers.
-
----
-
-## D4. `Formalism.LogVandermondeBounds.StandardLattice.rowPar`
-
-This is a noncomputable definition with explicit parameters:
-
-- `k : ℕ`;
-- `v : ℕ → ℝ`;
-- `b : ℕ → ℝ`.
-
-It returns a function `ℕ → ℝ`, whose value at a natural number `i` is:
-- `v i`, if `i < k - 1`;
-- `- b (i - (k - 1))`, otherwise.
-
-Here subtraction on natural numbers is truncated subtraction. In particular, when `k = 0` or `k = 1`, the condition `i < k - 1` is `i < 0`, which is impossible, so every value is `- b i`.
-
----
-
-## D5. `Formalism.LogVandermondeBounds.StandardLattice.PlaceData`
-
-This defines a proposition with explicit parameters:
-
-- `x : ℝ`;
-- `Δ : ℝ`;
-- `a : ℝ`;
-- `B : ℝ`;
-- `k : ℕ`;
-- `m : ℕ`;
-- `u : ℕ → ℝ`;
-- `v : ℕ → ℝ`;
-- `b : ℕ → ℝ`;
-- `w : ℕ → ℝ`.
-
-The proposition `PlaceData x Δ a B k m u v b w` is the conjunction of the following statements, in this order:
-
-1. For every natural `i`, if `i < k - 1`, then
-   
-
+<!-- lean: Formalism.LogVandermondeBounds.StandardLattice.PlaceData -->
+**Definition 5 (Place data).** For real numbers $X,\delta,\alpha,\beta$, natural numbers $k,m$, and real sequences $u,v,b,w:\mathbb N\to\mathbb R$, the predicate
 $$
-0 \le v_i \quad\text{and}\quad v_i \le k(4\Delta),
+\operatorname{PD}(X,\delta,\alpha,\beta,k,m,u,v,b,w)
 $$
+holds exactly when all of the following conditions hold. In the application below $k\ge2$ and $m\ge1$, so all displayed indices are ordinary.
 
-   where the natural number `k` is coerced to a real number in the product.
-
-2. For every natural `i`, if `i+1 < k - 1`, then
-   
-
+1. For every $i<k-1$,
 $$
-v_i - v_{i+1} = 4\Delta.
+0\le v_i\quad\text{and}\quad v_i\le k(4\delta).
 $$
-
-3. For every natural `i`, if `i < k - 1`, then
-   
-
+2. For every $i$ with $i+1<k-1$,
 $$
-v_i < u_i \quad\text{and}\quad u_{i+1} < v_i.
+v_i-v_{i+1}=4\delta.
 $$
-
+3. For every $i<k-1$,
+$$
+v_i<u_i\quad\text{and}\quad u_{i+1}<v_i.
+$$
 4. 
-   
-
 $$
--b_0 < u_{k-1}.
+-b_0<u_{k-1}.
 $$
-
-   The index `k - 1` uses truncated natural subtraction.
-
 5. Either
-   
-
 $$
-u_0 \le 2a \quad\text{and}\quad -a \le u_{k-1},
+u_0\le 2\alpha\quad\text{and}\quad -\alpha\le u_{k-1},
 $$
-
-   or
-   
-
+or
 $$
-k(4\Delta) \le u_0 - v_0,\qquad
-   u_0 - v_0 \le 2k(4\Delta),\qquad
-   u_{k-1} = v_{k-2} - \frac12.
+k(4\delta)\le u_0-v_0,\qquad
+u_0-v_0\le 2k(4\delta),\qquad
+u_{k-1}=v_{k-2}-\frac12.
 $$
-
-   Here `k - 1` and `k - 2` are natural-number truncated subtractions, and `k` is coerced to a real number where it multiplies `4Δ`.
-
-6. For every natural `j`, if `j < m`, then
-   
-
+6. For every $j<m$,
 $$
-b_j < w_j \quad\text{and}\quad |w_j - b_j| \le \frac{b_j}{x}.
+b_j<w_j\quad\text{and}\quad |w_j-b_j|\le \frac{b_j}{X}.
 $$
-
-7. For every natural `j`, if `j+1 < m`, then
-   
-
+7. For every $j$ with $j+1<m$,
 $$
-w_j < b_{j+1} \quad\text{and}\quad 1 \le b_{j+1} - b_j.
+w_j<b_{j+1}\quad\text{and}\quad 1\le b_{j+1}-b_j.
 $$
-
 8. 
-   
-
 $$
-k(4\Delta) \le \frac{b_0}{x}.
+k(4\delta)\le \frac{b_0}{X}\quad\text{and}\quad w_{m-1}\le 2\beta.
 $$
 
-9. 
-   
+<!-- lean: Formalism.LogVandermondeBounds.StandardLattice.LogRatioLowerBound -->
+**Definition 6 (Log-ratio lower-bound proposition).** Here $\log$ denotes the natural logarithm. Let $\mathrm{LRLB}$ be the following proposition.
 
+For every real $\varepsilon>0$ with $\varepsilon<1/52$ and every real $C_0\ge0$, there exists a real number $C$ such that for every real $X\ge1$, setting
 $$
-w_{m-1} \le 2B.
+L=X^\varepsilon,\qquad \beta=e^L,\qquad \alpha=X\beta,
 $$
+the following holds. For all natural numbers $f,m,k$, all real numbers $\tau,\delta,g_1,g_2$, all families of real sequences $(u_\rho)_{\rho\in\mathbb N}$, $(v_\rho)_{\rho\in\mathbb N}$, $(b_\rho)_{\rho\in\mathbb N}$, $(w_\rho)_{\rho\in\mathbb N}$, all real numbers $D_{\ast},d_{\ast},\mu_k,\mu_r,\sigma,\iota$, and every real sequence $\ell:\mathbb N\to\mathbb R$, if
 
-   The index `m - 1` uses truncated natural subtraction.
-
-All inequalities and arithmetic operations on the function values are in the real numbers; natural-number expressions such as `k - 1`, `k - 2`, and `m - 1` are truncated subtraction before being used as indices.
-
----
-
-## D6. `Formalism.LogVandermondeBounds.StandardLattice.LogRatioLowerBound`
-
-This defines a proposition with no explicit parameters. The proposition states:
-
-For every real `ε` and every real `C₀`, if
-
+- $f\ge1$, $m\ge1$, $k\ge2$, and $k\le X^{C_0}$;
+- $\pi\le\tau$, $\log\tau\le L$, $\delta\ge1$, $g_1\ge1$, and $g_2\ge1$;
+- $\operatorname{PD}(X,\delta,\alpha,\beta,k,m,u_\rho,v_\rho,b_\rho,w_\rho)$ for every $\rho<f$;
+- $\mu_k>0$, $\mu_r>0$, $\sigma>0$, and $\iota>0$;
+- for every $M$ with $k+1\le M<k+m$,
 $$
-0<\varepsilon,\qquad \varepsilon<\frac{1}{52},\qquad 0\le C_0,
+\ell(M)>0\quad\text{and}\quad |\log \ell(M)|\le f\log \zeta(M);
 $$
-
-then there exists a real number `C` such that for every real `x` with
-
+- 
 $$
-1\le x,
+\mu_r
+=
+\mu_k
+\prod_{M=k+1}^{k+m-1}
+\frac{\bigl((M-1)!\,(\tau/\pi)^M\bigr)^f}{\sqrt{(2\tau)^f}}\,\ell(M);
 $$
-
-the following holds. Define
-
+- 
 $$
-L=x^\varepsilon,\qquad B=\exp(L),\qquad a=xB,
+2^{-2f}(g_1g_2)^{\,f m(2k+m-1)/2}\le \frac{\sigma}{\iota};
 $$
-
-where the exponent $\varepsilon$ is real exponentiation.
-
-Then for all natural numbers `f`, `m`, `k`, all real numbers `vE`, `Δ`, `g₁`, `g₂`, all functions
-
-$$
-u,v,b,w:\mathbb N\to\mathbb N\to\mathbb R,
-$$
-
-all real numbers `Dstar`, `dstar`, `massk`, `massr`, `Isig`, `Ipi`, and all functions `Lval : ℕ → ℝ`, if the following hypotheses hold in order:
-
-1. $1\le f$;
-2. $1\le m$;
-3. $2\le k$;
-4. $k \le x^{C_0}$, with `k` coerced to a real number;
-5. $\pi\le vE$;
-6. $\log(vE)\le L$;
-7. $1\le \Delta$;
-8. $1\le g_1$;
-9. $1\le g_2$;
-10. for every natural $\rho$ with $\rho<f$,
-    
-
-$$
-\operatorname{PlaceData}(x,\Delta,a,B,k,m,u_\rho,v_\rho,b_\rho,w_\rho),
-$$
-
-    where $u_\rho$ denotes the function $u(\rho):\mathbb N\to\mathbb R$, and similarly for $v_\rho,b_\rho,w_\rho$;
-11. $0<\operatorname{massk}$;
-12. $0<\operatorname{massr}$;
-13. $0<\operatorname{Isig}$;
-14. $0<\operatorname{Ipi}$;
-15. for every natural $M$ in the interval
-    
-
-$$
-M\in \operatorname{Ico}(k+1,\; k-1+m+1),
-$$
-
-    one has
-    
-
-$$
-0<\operatorname{Lval}(M)
-    \quad\text{and}\quad
-    |\log(\operatorname{Lval}(M))|
-    \le f\,\log(\operatorname{zetaR}(M)),
-$$
-
-    where `f` is coerced to a real number in the product;
-16. the mass relation
-    
-
-$$
-\operatorname{massr}
-    =
-    \operatorname{massk}
-    \cdot
-    \prod_{M\in \operatorname{Ico}(k+1,\;k-1+m+1)}
-    \frac{
-      \left(
-        ((M-1)!)\left(\frac{vE}{\pi}\right)^M
-      \right)^f
-    }{
-      \sqrt{(2vE)^f}
-    }\,
-    \operatorname{Lval}(M),
-$$
-
-    where `(M-1)!` uses natural-number truncated subtraction followed by factorial, and the exponent `f` is a natural-number exponent;
-17. the index inequality
-    
-
-$$
-\left(2^{2f}\right)^{-1}
-    \cdot
-    (g_1g_2)^{\frac{f\,m\,(2k+m-1)}{2}}
-    \le
-    \frac{\operatorname{Isig}}{\operatorname{Ipi}},
-$$
-
-    where the exponent of $g_1g_2$ is real-valued, with `f` and the natural expression `2k+m-1` coerced to real numbers, and `2k+m-1` uses natural truncated subtraction before coercion;
-18. the `Dstar` bound
-    
-
+- 
 $$
 \left(\frac23\right)^f
-    \operatorname{massr}
-    \operatorname{Isig}
-    \prod_{\rho=0}^{f-1}
-    \operatorname{dimVN}\bigl(\operatorname{rowPar}(k,v_\rho,b_\rho),\,k-1+m\bigr)
-    \le
-    \operatorname{Dstar},
+\mu_r\sigma
+\prod_{\rho=0}^{f-1}
+\mathcal N_{k-1+m}\bigl(\mathcal R_k(v_\rho,b_\rho)\bigr)
+\le D_{\ast};
+$$
+- 
+$$
+d_{\ast}
+=
+\mu_k\iota
+\prod_{\rho=0}^{f-1}
+\mathcal N_k(u_\rho);
 $$
 
-    where the exponent `f` is natural and the last argument `k-1+m` is a natural number using truncated subtraction;
-19. the `dstar` relation
-    
-
+then
 $$
-\operatorname{dstar}
-    =
-    \operatorname{massk}
-    \operatorname{Ipi}
-    \prod_{\rho=0}^{f-1}
-    \operatorname{dimVN}(u_\rho,k);
+\sum_{j=0}^{m-1}\frac1f\sum_{\rho=0}^{f-1}
+\log\left(\frac{w_\rho(j)\tau}{\pi}\right)
++m(\log g_1+\log g_2)
+-C\left(L+\frac{m^2L}{k}\right)
+\le
+\frac{1}{fk}\log\left(\frac{D_{\ast}}{d_{\ast}}\right).
 $$
 
-then the conclusion is
-
-$$
-\begin{aligned}
-&\sum_{j=0}^{m-1}
-\left(
-\frac1f
-\sum_{\rho=0}^{f-1}
-\log\!\left(\frac{w_\rho(j)\,vE}{\pi}\right)
-\right)
-+
-m\bigl(\log g_1+\log g_2\bigr)
--
-C\left(L+\frac{m^2L}{k}\right) \\
-&\qquad\le
-\frac{1}{f k}
-\log\!\left(\frac{\operatorname{Dstar}}{\operatorname{dstar}}\right).
-\end{aligned}
-$$
-
-Here in the algebraic expressions `f`, `m`, and `k` are coerced to real numbers as needed, while the summation indices run over natural-number intervals `range m` and `range f`. This declaration introduces the named proposition; no proof is supplied in the module.
+This proposition is stated in the development but is not proved there.

@@ -1,397 +1,270 @@
 ---
 module: "src/Formalism/SharpRestriction/GlobalSchurBounds/GeneralLinearActions/FiltrationCocycleLiftCriterion.lean"
-declarations: ["Formalism.MainNotions.GlobalTheoryTheory.abelian₂", "Formalism.MainNotions.GlobalTheoryTheory.logDerivativeAtOne", "Formalism.MainNotions.GlobalTheoryTheory.cn", "Formalism.MainNotions.GlobalTheoryTheory.zz", "Formalism.MainNotions.GlobalTheoryTheory.X1", "Formalism.MainNotions.GlobalTheoryTheory.X2", "Formalism.MainNotions.GlobalTheoryTheory.IsRealChar", "Formalism.MainNotions.GlobalTheoryTheory.Induces", "Formalism.MainNotions.GlobalTheoryTheory.kron2", "Formalism.MainNotions.GlobalTheoryTheory.kronSym", "Formalism.MainNotions.GlobalTheoryTheory.kron", "Formalism.MainNotions.GlobalTheoryTheory.chDir", "Formalism.MainNotions.GlobalTheoryTheory.psDir", "Formalism.MainNotions.GlobalTheoryTheory.chi8", "Formalism.MainNotions.GlobalTheoryTheory.IsCharED", "Formalism.MainNotions.GlobalTheoryTheory.oddQS", "Formalism.MainNotions.GlobalTheoryTheory.NE"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "f33dcc8affc2e30e9708a4f4304dc74ba09b5221a466d1c93618733f90678455", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 27, "undecided": 6, "verified": 17, "wrong": 4}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a noncomputable section in the namespace `Formalism.MainNotions.GlobalTheoryTheory`, with `Formalism.BasicNotions` opened. There are no ambient variables or typeclass assumptions fixed once for all declarations; each declaration introduces its own parameters. The whole module is marked noncomputable. The definitions D5 and D6 use classical choice to make case distinctions on whether a Dirichlet character is trivial.
+The module is an analytic-number-theoretic vocabulary for Dirichlet characters. Its main result is the identity \(G(y)=\mathrm{Gfun}(y)\) for every real \(y\), proved by observing that on the summation range \(1\le n\le\lfloor y\rfloor_{\mathbb N}\) the cutoff \(\max\{y/n-1,0\}\) equals \(y/n-1\). All other declarations are definitions: von Mangoldt weights, a logarithmic derivative at \(1\), several character sums, Kronecker-symbol character families, and predicates isolating real and \(E\)-type characters.
 
-The types $\mathbb N,\mathbb Z,\mathbb R,\mathbb C$, `ZMod N`, `Fin 4`, and `DirichletCharacter ℂ N` are ordinary types in `Type`. The parameter $D$ in D22–D25 has type `Formalism.BasicNotions.D7`, which is a structure in `Type 1`. Standard notation is used for finite intervals `Icc`, `Ioc`, the natural floor $\lfloor\cdot\rfloor_+$, maximum, absolute value, real and imaginary parts of complex numbers, the complex derivative `deriv`, and filter convergence. The symbol $\Lambda$ denotes the von Mangoldt function `ArithmeticFunction.vonMangoldt`, and $\gamma$ denotes `Real.eulerMascheroniConstant`.
+Throughout, \(\Lambda(n)\) denotes the von Mangoldt function: \(\Lambda(n)=\log p\) if \(n=p^r\) for a prime \(p\) and \(r\ge1\), and \(\Lambda(n)=0\) otherwise. We write \(\gamma\) for the Euler–Mascheroni constant, and \(\lfloor y\rfloor_{\mathbb N}\) for the greatest natural number not exceeding \(y\).
 
-### D1. `Formalism.MainNotions.GlobalTheoryTheory.abelian₂`
+<!-- lean: Formalism.MainNotions.GlobalTheoryTheory.abelian₂ -->
+**Definition 1 (Real von Mangoldt weights).** For \(n\in\mathbb N\), define
+\[
+\Lambda_{\mathbb R}(n)=\Lambda(n)
+\]
+viewed as a real number.
 
-This is an abbreviation. For each explicit natural number $n$, it defines a real number
+<!-- lean: Formalism.MainNotions.GlobalTheoryTheory.logDerivativeAtOne -->
+**Definition 2 (Logarithmic derivative at one of a Dirichlet L-function).** Let \(N_{\mathrm{ld}}\) be a nonzero natural number and let \(\chi_{\mathrm{ld}}\) be a Dirichlet character modulo \(N_{\mathrm{ld}}\). Define
+\[
+\operatorname{LogDer}_1(\chi_{\mathrm{ld}})
+=\frac{L'(\chi_{\mathrm{ld}},1)}{L(\chi_{\mathrm{ld}},1)},
+\]
+where \(L(\chi_{\mathrm{ld}},s)\) is the Dirichlet L-function of \(\chi_{\mathrm{ld}}\) and the derivative is with respect to \(s\).
 
-$$
-\mathrm{abelian}_2(n)=(\Lambda(n):\mathbb R),
-$$
+<!-- lean: Formalism.MainNotions.GlobalTheoryTheory.G -->
+**Definition 3 (The counting function \(G\)).** For \(y\in\mathbb R\),
+\[
+G(y)=\sum_{n=1}^{\lfloor y\rfloor_{\mathbb N}}\Lambda_{\mathbb R}(n)\max\{y/n-1,0\}
+-y\bigl(\log y-1-\gamma\bigr).
+\]
 
-the real cast of the von Mangoldt value at $n$. There are no hypotheses.
+<!-- lean: Formalism.MainNotions.GlobalTheoryTheory.sumLamChi -->
+**Definition 4 (Weighted character sum).** Let \(N_{\Sigma}\) be a natural number, let \(\chi_{\Sigma}\) be a Dirichlet character modulo \(N_{\Sigma}\), and let \(y_{\Sigma}\in\mathbb R\). Define
+\[
+\Sigma_{\chi_{\Sigma}}(y_{\Sigma})
+=\sum_{n=1}^{\lfloor y_{\Sigma}\rfloor_{\mathbb N}}
+\Lambda_{\mathbb R}(n)\chi_{\Sigma}(n)\max\{y_{\Sigma}/n-1,0\},
+\]
+where \(\chi_{\Sigma}(n)\) means the value of \(\chi_{\Sigma}\) on the class of \(n\) modulo \(N_{\Sigma}\).
 
-### D2. `Formalism.MainNotions.GlobalTheoryTheory.logDerivativeAtOne`
-
-For an implicit natural number $N$ with a `NeZero N` assumption, and an explicit Dirichlet character $\chi$ modulo $N$ with values in $\mathbb C$, this defines a complex number
-
-$$
-\operatorname{logDerivativeAtOne}(\chi)
-=
-\frac{\operatorname{deriv}(\mathrm{LFunction}(\chi))(1)}
-     {\mathrm{LFunction}(\chi)(1)}.
-$$
-
-Thus it is the derivative at $1$ of the complex $L$-function of $\chi$, divided by its value at $1$.
-
-### D3. `Formalism.MainNotions.GlobalTheoryTheory.G`
-
-For an explicit real number $y$, this defines a real number
-
-$$
-G(y)
-=
-\sum_{n=1}^{\lfloor y\rfloor_+}
-\Lambda(n)\max\left(\frac yn-1,0\right)
--
-y\left(\log y-1-\gamma\right).
-$$
-
-The sum is over the finite interval $1\le n\le \lfloor y\rfloor_+$. There are no hypotheses on $y$.
-
-### D4. `Formalism.MainNotions.GlobalTheoryTheory.sumLamChi`
-
-For an implicit natural number $N$, an explicit Dirichlet character $\chi$ modulo $N$ with complex values, and an explicit real number $y$, this defines a complex number
-
-$$
-\sum_{n=1}^{\lfloor y\rfloor_+}
-(\Lambda(n):\mathbb C)\,
-\chi(n \bmod N)\,
-\left(\max\left(\frac yn-1,0\right):\mathbb C\right).
-$$
-
-No nonzero assumption on $N$ is made.
-
-### D5. `Formalism.MainNotions.GlobalTheoryTheory.gChi`
-
-For an implicit natural number $N$ with `NeZero N`, an explicit Dirichlet character $\chi$ modulo $N$, and an explicit real number $y$, this defines a complex number. If $\chi$ is the trivial character, the value is the complex cast of $G(y)$. Otherwise it is
-
-$$
-\operatorname{sumLamChi}(\chi,y)
-+
-(y:\mathbb C)\,
-\operatorname{logDerivativeAtOne}(\chi).
-$$
-
-The definition uses classical logic to decide whether $\chi=1$.
-
-### D6. `Formalism.MainNotions.GlobalTheoryTheory.psi0`
-
-For an implicit natural number $N$, an explicit Dirichlet character $\chi$ modulo $N$, and an explicit real number $u$, this defines a complex number
-
-$$
-\sum_{n=1}^{\lfloor u\rfloor_+}
-(\Lambda(n):\mathbb C)\,
-\chi(n\bmod N)
--
+<!-- lean: Formalism.MainNotions.GlobalTheoryTheory.gChi -->
+**Definition 5 (The auxiliary function \(g_\chi\)).** Let \(N_g\) be a nonzero natural number, let \(\chi_g\) be a Dirichlet character modulo \(N_g\), and let \(y_g\in\mathbb R\). Let \(1\) denote the trivial character. Define
+\[
+g_{\chi_g}(y_g)=
 \begin{cases}
-(u:\mathbb C), & \chi=1,\\
-0, & \chi\ne 1.
+G(y_g), & \chi_g=1,\\[2mm]
+\Sigma_{\chi_g}(y_g)+y_g\,\operatorname{LogDer}_1(\chi_g), & \chi_g\ne1.
 \end{cases}
-$$
+\]
 
-The definition uses classical logic to make the trivial-character case distinction. No nonzero assumption on $N$ is made.
-
-### D7. `Formalism.MainNotions.GlobalTheoryTheory.cn`
-
-For explicit real $x$ and explicit natural $n$, this defines a real number
-
-$$
-\mathrm{cn}(x,n)=\Lambda(n)\min\left(1,\frac xn\right).
-$$
-
-Here $n$ is coerced into $\mathbb R$ in the quotient.
-
-### D8. `Formalism.MainNotions.GlobalTheoryTheory.zz`
-
-For explicit real $x$, this defines
-
-$$
-\mathrm{zz}(x)=x^{400},
-$$
-
-with natural-number exponent $400$.
-
-### D9. `Formalism.MainNotions.GlobalTheoryTheory.X1`
-
-For explicit real numbers $x$ and $\varepsilon$, this defines
-
-$$
-X1(x,\varepsilon)=\exp\left(x^{\varepsilon/5}\right),
-$$
-
-where the exponent $\varepsilon/5$ is a real exponent.
-
-### D10. `Formalism.MainNotions.GlobalTheoryTheory.X2`
-
-For explicit real numbers $x$ and $\varepsilon$, this defines
-
-$$
-X2(x,\varepsilon)
-=
-\exp\left(x^{\varepsilon/5}\,(\log x)^2\right),
-$$
-
-where $\log$ is the real logarithm and the outer exponent $2$ is a natural-number power.
-
-### D11. `Formalism.MainNotions.GlobalTheoryTheory.IsRealChar`
-
-For an implicit natural number $N$ and an explicit Dirichlet character $\chi$ modulo $N$, this is the proposition that for every residue $a\in \mathbb Z/N\mathbb Z$,
-
-$$
-\operatorname{Im}(\chi(a))=0.
-$$
-
-Equivalently, $\chi$ takes real values inside $\mathbb C$. No nonzero assumption on $N$ is made.
-
-### D12. `Formalism.MainNotions.GlobalTheoryTheory.GoodFor`
-
-For an explicit real number $Q$, an implicit natural number $N$ with `NeZero N`, and an explicit Dirichlet character $\chi$ modulo $N$, the proposition $\mathrm{GoodFor}(Q,\chi)$ says all of the following hold:
-
-1. $\chi$ is primitive.
-2. $\chi$ is real-valued, i.e. `IsRealChar χ`.
-3. $N\le Q$, with $N$ regarded as a real number.
-4. For every complex number $s$, if
-
-$$
-\operatorname{Re}(s)>1-\frac1{400}=\frac{399}{400}
-\quad\text{and}\quad
-|\operatorname{Im}(s)|\le Q,
-$$
-
-then the complex $L$-function value $\mathrm{LFunction}(\chi)(s)$ is nonzero.
-
-### D13. `Formalism.MainNotions.GlobalTheoryTheory.Induces`
-
-For an implicit natural number $N$, an explicit Dirichlet character $\chi$ modulo $N$, an explicit function $f:\mathbb N\to\mathbb C$, and an explicit natural number $M$, the proposition $\mathrm{Induces}(\chi,f,M)$ says:
-
-1. $\chi$ is primitive.
-2. For every natural number $a$ coprime to $M$,
-
-$$
-\chi(a\bmod N)=f(a).
-$$
-
-### D14. `Formalism.MainNotions.GlobalTheoryTheory.kron2`
-
-For an explicit integer $D$, this defines an integer:
-
-$$
-\mathrm{kron2}(D)=
+<!-- lean: Formalism.MainNotions.GlobalTheoryTheory.psi0 -->
+**Definition 6 (The truncated Chebyshev character sum).** Let \(N_{\psi}\) be a natural number, let \(\chi_{\psi}\) be a Dirichlet character modulo \(N_{\psi}\), and let \(u_{\psi}\in\mathbb R\). Define
+\[
+\psi_{0,\chi_{\psi}}(u_{\psi})
+=\sum_{n=1}^{\lfloor u_{\psi}\rfloor_{\mathbb N}}
+\Lambda_{\mathbb R}(n)\chi_{\psi}(n)
+-
 \begin{cases}
-0, & D\equiv 0 \pmod 2,\\
-1, & D\not\equiv 0\pmod 2 \text{ and } (D\equiv 1 \pmod 8 \text{ or } D\equiv 7\pmod 8),\\
+u_{\psi}, & \chi_{\psi}=1,\\
+0, & \chi_{\psi}\ne1.
+\end{cases}
+\]
+
+<!-- lean: Formalism.MainNotions.GlobalTheoryTheory.cn -->
+**Definition 7 (Smooth cutoff coefficients).** For \(x_c\in\mathbb R\) and \(n_c\in\mathbb N\), define
+\[
+c_{n_c}(x_c)=\Lambda_{\mathbb R}(n_c)\min\{1,x_c/n_c\},
+\]
+with the totalized convention \(x_c/0=0\) when \(n_c=0\).
+
+<!-- lean: Formalism.MainNotions.GlobalTheoryTheory.zz -->
+**Definition 8 (The \(400\)-th power).** For \(x_Z\in\mathbb R\), define
+\[
+Z(x_Z)=x_Z^{400}.
+\]
+
+<!-- lean: Formalism.MainNotions.GlobalTheoryTheory.X1 -->
+**Definition 9 (First exponential scale).** For \(x_1,\varepsilon_1\in\mathbb R\), define
+\[
+X_1(x_1,\varepsilon_1)=\exp\!\left(x_1^{\varepsilon_1/5}\right).
+\]
+
+<!-- lean: Formalism.MainNotions.GlobalTheoryTheory.X2 -->
+**Definition 10 (Second exponential scale).** For \(x_2,\varepsilon_2\in\mathbb R\), define
+\[
+X_2(x_2,\varepsilon_2)=\exp\!\left(x_2^{\varepsilon_2/5}\,(\log x_2)^2\right).
+\]
+
+<!-- lean: Formalism.MainNotions.GlobalTheoryTheory.IsRealChar -->
+**Definition 11 (Real-valued Dirichlet character).** Let \(N_r\) be a natural number and let \(\chi_r\) be a Dirichlet character modulo \(N_r\). We say that \(\chi_r\) is real-valued, written \(\operatorname{IsRealChar}(\chi_r)\), if
+\[
+\operatorname{Im}\chi_r(a)=0
+\]
+for every class \(a\in\mathbb Z/N_r\mathbb Z\).
+
+<!-- lean: Formalism.MainNotions.GlobalTheoryTheory.GoodFor -->
+**Definition 12 (Characters good on a box).** Let \(Q_{\mathrm{good}}\in\mathbb R\), let \(N_{\mathrm{good}}\) be a nonzero natural number, and let \(\chi_{\mathrm{good}}\) be a Dirichlet character modulo \(N_{\mathrm{good}}\). We say that \(\operatorname{GoodFor}(Q_{\mathrm{good}},\chi_{\mathrm{good}})\) holds if \(\chi_{\mathrm{good}}\) is primitive, \(\operatorname{IsRealChar}(\chi_{\mathrm{good}})\) holds, \(N_{\mathrm{good}}\le Q_{\mathrm{good}}\), and
+\[
+L(\chi_{\mathrm{good}},s)\ne0
+\]
+whenever \(s\in\mathbb C\) satisfies \(\operatorname{Re}s>1-\frac1{400}\) and \(\lvert\operatorname{Im}s\rvert\le Q_{\mathrm{good}}\).
+
+<!-- lean: Formalism.MainNotions.GlobalTheoryTheory.Induces -->
+**Definition 13 (A Dirichlet character induced by a function).** Let \(N_{\mathrm{ind}}\) be a natural number, let \(\chi_{\mathrm{ind}}\) be a Dirichlet character modulo \(N_{\mathrm{ind}}\), let \(f_{\mathrm{ind}}:\mathbb N\to\mathbb C\), and let \(B_{\mathrm{ind}}\in\mathbb N\). We say that \(\operatorname{Induces}(\chi_{\mathrm{ind}},f_{\mathrm{ind}},B_{\mathrm{ind}})\) holds if \(\chi_{\mathrm{ind}}\) is primitive and for every \(a\in\mathbb N\) coprime to \(B_{\mathrm{ind}}\),
+\[
+\chi_{\mathrm{ind}}(a)=f_{\mathrm{ind}}(a).
+\]
+
+<!-- lean: Formalism.MainNotions.GlobalTheoryTheory.kron2 -->
+**Definition 14 (The quadratic Kronecker factor modulo \(8\)).** For \(D_2\in\mathbb Z\), define
+\[
+\kappa_2(D_2)=
+\begin{cases}
+0, & D_2\equiv0\pmod 2,\\
+1, & D_2\equiv1\ \text{or}\ 7\pmod 8,\\
 -1, & \text{otherwise}.
 \end{cases}
-$$
+\]
 
-Here the congruences use Lean’s integer remainder, so residues modulo $8$ are taken in $\{0,\dots,7\}$.
-
-### D15. `Formalism.MainNotions.GlobalTheoryTheory.kronSym`
-
-For explicit integer $D$ and explicit natural number $n$, let $v=n.\mathrm{factorization}(2)$ be the exponent of $2$ in $n$. Then
-
-$$
-\mathrm{kronSym}(D,n)
+<!-- lean: Formalism.MainNotions.GlobalTheoryTheory.kronSym -->
+**Definition 15 (The Kronecker symbol along the odd part).** For \(D_{\mathrm{sym}}\in\mathbb Z\) and \(n_{\mathrm{sym}}\in\mathbb N\), let \(v_2(n_{\mathrm{sym}})\) be the exponent of \(2\) in \(n_{\mathrm{sym}}\). Define
+\[
+\operatorname{Kr}^{\mathrm{sym}}(D_{\mathrm{sym}},n_{\mathrm{sym}})
 =
-\left(\frac{D}{n/2^v}\right)
-\,
-\mathrm{kron2}(D)^v,
-$$
+\left(\frac{D_{\mathrm{sym}}}{n_{\mathrm{sym}}/2^{v_2(n_{\mathrm{sym}})}}\right)
+\kappa_2(D_{\mathrm{sym}})^{v_2(n_{\mathrm{sym}})},
+\]
+where the parenthesized symbol is the Jacobi symbol.
 
-where the first factor is the Jacobi symbol of $D$ and the odd part $n/2^v$ of $n$, and the second factor is the integer power of `kron2 D` with exponent $v$.
+<!-- lean: Formalism.MainNotions.GlobalTheoryTheory.kron -->
+**Definition 16 (The complex Kronecker symbol).** For \(D_{\mathrm{Kr}}\in\mathbb Z\) and \(a_{\mathrm{Kr}}\in\mathbb N\), define
+\[
+\operatorname{Kr}(D_{\mathrm{Kr}},a_{\mathrm{Kr}})
+=\operatorname{Kr}^{\mathrm{sym}}(D_{\mathrm{Kr}},a_{\mathrm{Kr}}),
+\]
+viewed as a complex number.
 
-### D16. `Formalism.MainNotions.GlobalTheoryTheory.kron`
+<!-- lean: Formalism.MainNotions.GlobalTheoryTheory.chDir -->
+**Definition 17 (The character attached to \(-d\)).** For \(d_{\mathrm{ch}}\in\mathbb N\), define
+\[
+C_{d_{\mathrm{ch}}}(a)=\operatorname{Kr}(-d_{\mathrm{ch}},a)
+\qquad(a\in\mathbb N).
+\]
 
-For explicit integer $D$ and explicit natural number $a$, this defines a complex number
+<!-- lean: Formalism.MainNotions.GlobalTheoryTheory.psDir -->
+**Definition 18 (The character attached to \(-q\)).** For \(q_{\mathrm{ps}}\in\mathbb N\), define
+\[
+P_{q_{\mathrm{ps}}}(a)=\operatorname{Kr}(-q_{\mathrm{ps}},a)
+\qquad(a\in\mathbb N).
+\]
 
-$$
-\mathrm{kron}(D,a)=(\mathrm{kronSym}(D,a):\mathbb C),
-$$
+<!-- lean: Formalism.MainNotions.GlobalTheoryTheory.chi8 -->
+**Definition 19 (The character attached to \(2\)).** Define
+\[
+\chi_8(a)=\operatorname{Kr}(2,a)
+\qquad(a\in\mathbb N).
+\]
 
-the complex cast of `kronSym D a`.
+<!-- lean: Formalism.MainNotions.GlobalTheoryTheory.chi0 -->
+**Definition 20 (The four basic character products).** For \(q_0,d_0\in\mathbb N\), an index \(i_0\in\{0,1,2,3\}\), and \(a_0\in\mathbb N\), define
+\[
+\chi_{q_0,d_0,i_0}(a_0)=
+\begin{cases}
+1, & i_0=0,\\
+C_{d_0}(a_0), & i_0=1,\\
+P_{q_0}(a_0), & i_0=2,\\
+C_{d_0}(a_0)P_{q_0}(a_0), & i_0=3.
+\end{cases}
+\]
 
-### D17. `Formalism.MainNotions.GlobalTheoryTheory.chDir`
+An even Dirichlet character is one whose value at the class of \(-1\) is \(1\).
 
-For explicit natural number $d$, this defines the function
-
-$$
-\mathrm{chDir}(d):\mathbb N\to\mathbb C,
-\qquad
-a\mapsto \mathrm{kron}(-(d:\mathbb Z),a).
-$$
-
-Thus $d$ is cast to an integer, negated, and then fed into `kron`.
-
-### D18. `Formalism.MainNotions.GlobalTheoryTheory.psDir`
-
-For explicit natural number $q$, this defines the function
-
-$$
-\mathrm{psDir}(q):\mathbb N\to\mathbb C,
-\qquad
-a\mapsto \mathrm{kron}(-(q:\mathbb Z),a).
-$$
-
-### D19. `Formalism.MainNotions.GlobalTheoryTheory.chi8`
-
-This defines the function
-
-$$
-\mathrm{chi8}:\mathbb N\to\mathbb C,
-\qquad
-a\mapsto \mathrm{kron}(2,a).
-$$
-
-It has no parameters.
-
-### D20. `Formalism.MainNotions.GlobalTheoryTheory.chi0`
-
-For explicit natural numbers $q$ and $d$, this defines a function
-
-$$
-\mathrm{chi0}(q,d):\mathrm{Fin}\,4\to(\mathbb N\to\mathbb C).
-$$
-
-On the four elements $0,1,2,3\in \mathrm{Fin}\,4$, it is given by
-
-$$
-\begin{aligned}
-\mathrm{chi0}(q,d)(0)(a)&=1,\\
-\mathrm{chi0}(q,d)(1)(a)&=\mathrm{chDir}(d)(a),\\
-\mathrm{chi0}(q,d)(2)(a)&=\mathrm{psDir}(q)(a),\\
-\mathrm{chi0}(q,d)(3)(a)&=\mathrm{chDir}(d)(a)\,\mathrm{psDir}(q)(a).
-\end{aligned}
-$$
-
-All values are complex.
-
-### D21. `Formalism.MainNotions.GlobalTheoryTheory.IsCharE`
-
-For explicit natural numbers $n,q,d$, an implicit natural number $N$, and an explicit Dirichlet character $\chi$ modulo $N$, the proposition $\mathrm{IsCharE}(n,q,d,\chi)$ says:
-
-1. $\chi$ is primitive.
-2. There exist $i\in\mathrm{Fin}\,4$ and an even Dirichlet character $\xi$ modulo $4n$ such that for every natural number $a$ coprime to $4nqd$,
-
-$$
-\chi(a\bmod N)=\mathrm{chi0}(q,d,i,a)\cdot \xi(a\bmod 4n).
-$$
-
-Here $\xi$ is a complex-valued Dirichlet character and “even” is the usual evenness property for Dirichlet characters.
-
-### D22. `Formalism.MainNotions.GlobalTheoryTheory.IsCharED`
-
-For an explicit object $D$ of type `Formalism.BasicNotions.D7`, an implicit natural number $N$, and an explicit Dirichlet character $\chi$ modulo $N$, the proposition $\mathrm{IsCharED}(D,\chi)$ says:
-
-1. $\chi$ is primitive.
-2. There exists a monoid homomorphism
-
-$$
-\psi:D.R.GG\to \mathbb C^\times
-$$
-
-such that for every natural number $a$ and every proof $h$ that $a$ is coprime to $D.host.condN$,
-
-$$
-\chi(a\bmod N)
+<!-- lean: Formalism.MainNotions.GlobalTheoryTheory.IsCharE -->
+**Definition 21 (Characters of \(E\)-type).** Let \(n_{\mathrm{char}},q_{\mathrm{char}},d_{\mathrm{char}}\in\mathbb N\), let \(N_{\mathrm{char}}\) be a natural number, and let \(\chi_{\mathrm{char}}\) be a Dirichlet character modulo \(N_{\mathrm{char}}\). We say that \(\operatorname{IsCharE}(n_{\mathrm{char}},q_{\mathrm{char}},d_{\mathrm{char}},\chi_{\mathrm{char}})\) holds if \(\chi_{\mathrm{char}}\) is primitive and there exist an index \(i_{\mathrm{char}}\in\{0,1,2,3\}\) and an even Dirichlet character \(\xi_{\mathrm{char}}\) modulo \(4n_{\mathrm{char}}\) such that for every \(a_{\mathrm{char}}\in\mathbb N\) coprime to \(4n_{\mathrm{char}}q_{\mathrm{char}}d_{\mathrm{char}}\),
+\[
+\chi_{\mathrm{char}}(a_{\mathrm{char}})
 =
-\bigl(\psi(D.host.art(\mathrm{unitOfCoprime}(a,h))):\mathbb C\bigr).
-$$
+\chi_{q_{\mathrm{char}},d_{\mathrm{char}},i_{\mathrm{char}}}(a_{\mathrm{char}})\,
+\xi_{\mathrm{char}}(a_{\mathrm{char}}).
+\]
 
-Here `unitOfCoprime a h` is the unit of $\mathbb Z/D.host.condN\mathbb Z$ represented by $a$, and `D.host.art` is the Artin map from units modulo $D.host.condN$ to $D.R.GG$.
+For an imported local-ring datum \(D\), let \(R_D\) be its rank datum and \(H_D\) its host datum. The host provides natural numbers \(Q_D\), \(q_D\), and \(d_D\); set \(c_D=Q_Dq_Dd_D\). Let \(G_D\) be the finite group \(G_0\times \mathrm{Multiplicative}(A_D)\), where \(G_0=(\mathbb Z^\times)^2\) and \(A_D\) is the additive group on \(\mathrm{Fin}(\operatorname{ord}_D)\) specified by the frame underlying \(R_D\). The host also provides a group homomorphism \(\alpha_D:(\mathbb Z/c_D\mathbb Z)^\times\to G_D\). For \(a\) coprime to \(c_D\), write \(\overline a\) for its unit class modulo \(c_D\).
 
-### D23. `Formalism.MainNotions.GlobalTheoryTheory.oddQS`
+<!-- lean: Formalism.MainNotions.GlobalTheoryTheory.IsCharED -->
+**Definition 22 (Characters of \(E_D\)-type).** Let \(D_{\mathrm{ED}}\) be an imported local-ring datum, let \(N_{\mathrm{ED}}\) be a natural number, and let \(\chi_{\mathrm{ED}}\) be a Dirichlet character modulo \(N_{\mathrm{ED}}\). We say that \(\operatorname{IsCharED}(D_{\mathrm{ED}},\chi_{\mathrm{ED}})\) holds if \(\chi_{\mathrm{ED}}\) is primitive and there exists a group homomorphism
+\[
+\psi_{\mathrm{ED}}:G_{D_{\mathrm{ED}}}\to\mathbb C^\times
+\]
+such that for every \(a_{\mathrm{ED}}\in\mathbb N\) coprime to \(c_{D_{\mathrm{ED}}}\),
+\[
+\chi_{\mathrm{ED}}(a_{\mathrm{ED}})
+=
+\psi_{\mathrm{ED}}\bigl(\alpha_{D_{\mathrm{ED}}}(\overline{a_{\mathrm{ED}}})\bigr).
+\]
 
-For explicit $D$ of type `Formalism.BasicNotions.D7`, this defines the natural number
+<!-- lean: Formalism.MainNotions.GlobalTheoryTheory.oddQS -->
+**Definition 23 (The odd part of \(Q\)).** For an imported local-ring datum \(D_{\mathrm{odd}}\), let \(Q^{\mathrm{odd}}_{D_{\mathrm{odd}}}\) be the largest divisor of \(Q_{D_{\mathrm{odd}}}\) that is coprime to \(2\).
 
-$$
-\mathrm{oddQS}(D)=\mathrm{ordCompl}[2](D.host.QS),
-$$
+<!-- lean: Formalism.MainNotions.GlobalTheoryTheory.BoxE -->
+**Definition 24 (Box condition for \(E_D\)-type characters).** Let \(D_{\mathrm{box}}\) be an imported local-ring datum and let \(x_{\mathrm{box}},\varepsilon_{\mathrm{box}}\in\mathbb R\). The predicate \(\operatorname{BoxE}(D_{\mathrm{box}},x_{\mathrm{box}},\varepsilon_{\mathrm{box}})\) holds if for every nonzero modulus \(N_{\mathrm{box}}\) and every Dirichlet character \(\chi_{\mathrm{box}}\) modulo \(N_{\mathrm{box}}\) satisfying \(\operatorname{IsCharED}(D_{\mathrm{box}},\chi_{\mathrm{box}})\) and \(\operatorname{IsRealChar}(\chi_{\mathrm{box}})\), the following two implications hold:
 
-the $2$-order complement of $D.host.QS$, i.e. the part obtained by removing the $2$-primary factor.
-
-### D24. `Formalism.MainNotions.GlobalTheoryTheory.BoxE`
-
-For explicit $D$ of type `Formalism.BasicNotions.D7` and explicit real numbers $x$ and $\varepsilon$, the proposition $\mathrm{BoxE}(D,x,\varepsilon)$ says:
-
-For every natural number $N$ with `NeZero N`, and every Dirichlet character $\chi$ modulo $N$, if $\mathrm{IsCharED}(D,\chi)$ and `IsRealChar χ` hold, then both of the following implications hold:
-
-1. If $D.host.d\mid N$, then
-
-$$
-\mathrm{GoodFor}\!\left(
-8\cdot(\mathrm{oddQS}(D):\mathbb R)\cdot X1(x,\varepsilon)\cdot X2(x,\varepsilon),
-\chi
+if \(d_{D_{\mathrm{box}}}\mid N_{\mathrm{box}}\), then
+\[
+\operatorname{GoodFor}\!\left(
+8\,Q^{\mathrm{odd}}_{D_{\mathrm{box}}}\,
+X_1(x_{\mathrm{box}},\varepsilon_{\mathrm{box}})\,
+X_2(x_{\mathrm{box}},\varepsilon_{\mathrm{box}}),
+\chi_{\mathrm{box}}
+\right);
+\]
+if \(q_{D_{\mathrm{box}}}\mid N_{\mathrm{box}}\) and \(d_{D_{\mathrm{box}}}\nmid N_{\mathrm{box}}\), then
+\[
+\operatorname{GoodFor}\!\left(
+8\,Q^{\mathrm{odd}}_{D_{\mathrm{box}}}\,
+X_1(x_{\mathrm{box}},\varepsilon_{\mathrm{box}}),
+\chi_{\mathrm{box}}
 \right).
-$$
+\]
 
-2. If $D.host.q\mid N$ and $D.host.d\nmid N$, then
-
-$$
-\mathrm{GoodFor}\!\left(
-8\cdot(\mathrm{oddQS}(D):\mathbb R)\cdot X1(x,\varepsilon),
-\chi
-\right).
-$$
-
-All products in the first arguments are real products, with `oddQS D` cast to $\mathbb R$.
-
-### D25. `Formalism.MainNotions.GlobalTheoryTheory.NE`
-
-For explicit $D$ of type `Formalism.BasicNotions.D7`, this defines the natural number
-
-$$
-\mathrm{NE}(D)=D.host.QS\cdot D.host.q\cdot D.host.d.
-$$
-
-### D26. `Formalism.MainNotions.GlobalTheoryTheory.TailSum`
-
-For an implicit natural number $N$, an explicit Dirichlet character $\chi$ modulo $N$, an explicit real number $z$, and an explicit complex number $S$, the proposition $\mathrm{TailSum}(\chi,z,S)$ says that the sequence of partial sums
-
-$$
-M\mapsto
-\sum_{n=\lfloor z\rfloor_+ + 1}^{M}
-(\Lambda(n):\mathbb C)\,
-\chi(n\bmod N)
-\,
-\frac{1}{n}
-$$
-
-converges to $S$ as $M\to\infty$ in the complex topology. More exactly, the sum is over the finite set `Ioc ⌊z⌋₊ M`, i.e. natural $n$ with $\lfloor z\rfloor_+ < n \le M$, and the convergence is $\mathrm{Filter.Tendsto}$ along `atTop` on $\mathbb N$ to `nhds S` on $\mathbb C$. No nonzero assumption on $N$ is made.
-
-### D27. `Formalism.MainNotions.GlobalTheoryTheory.G_eq_Gfun`
-
-For every explicit real number $y$, this theorem states
-
-$$
-G(y)=\mathrm{Gfun}(y),
-$$
-
-where `Gfun` is the referenced declaration `Formalism.BasicNotions.Gfun`.
-
-The proof unfolds the definitions of `G` and `Gfun`. It compares the two finite sums over $1\le n\le \lfloor y\rfloor_+$. For each such $n$, the membership conditions give $n\ge1$ and $n\le\lfloor y\rfloor_+$, hence $n>0$ and $n\le y$. Therefore
-
-$$
-\frac yn-1\ge0,
-$$
-
-so
-
-$$
-\max\left(\frac yn-1,0\right)=\frac yn-1.
-$$
-
-Since `abelian₂ n` is exactly the real cast of the von Mangoldt value at $n$, the summands in the two sums agree term by term. After replacing the maximum by its equal value, the remaining real expressions are rearranged algebraically:
-
-$$
--y(\log y-1-\gamma)
+<!-- lean: Formalism.MainNotions.GlobalTheoryTheory.NE -->
+**Definition 25 (The \(E\)-type modulus product).** For an imported local-ring datum \(D_{\mathrm{NE}}\), define
+\[
+N_{\mathrm{NE}}(D_{\mathrm{NE}})
 =
+Q_{D_{\mathrm{NE}}}\,q_{D_{\mathrm{NE}}}\,d_{D_{\mathrm{NE}}}
+=
+c_{D_{\mathrm{NE}}}.
+\]
+
+<!-- lean: Formalism.MainNotions.GlobalTheoryTheory.TailSum -->
+**Definition 26 (Tail-sum convergence).** Let \(N_{\mathrm{tail}}\) be a natural number, let \(\chi_{\mathrm{tail}}\) be a Dirichlet character modulo \(N_{\mathrm{tail}}\), let \(z_{\mathrm{tail}}\in\mathbb R\), and let \(S_{\mathrm{tail}}\in\mathbb C\). The predicate \(\operatorname{TailSum}(\chi_{\mathrm{tail}},z_{\mathrm{tail}},S_{\mathrm{tail}})\) holds if
+\[
+\sum_{n=\lfloor z_{\mathrm{tail}}\rfloor_{\mathbb N}+1}^{M}
+\Lambda_{\mathbb R}(n)\frac{\chi_{\mathrm{tail}}(n)}{n}
+\longrightarrow S_{\mathrm{tail}}
+\qquad(M\to\infty).
+\]
+
+Recall that the imported function \(\mathrm{Gfun}\) is
+\[
+\mathrm{Gfun}(y)
+=
+\sum_{n=1}^{\lfloor y\rfloor_{\mathbb N}}
+\Lambda_{\mathbb R}(n)\left(\frac{y}{n}-1\right)
 -y\log y+(1+\gamma)y.
-$$
+\]
 
-Thus the two sides are equal. The proof uses the definition of `G`, the referenced definition `Formalism.BasicNotions.Gfun`, the abbreviation `abelian₂`, elementary facts about finite sums and floors, the nonnegativity of $y/n-1$ on the summation range, and a final algebraic rearrangement. It does not use any of D2–D26.
+<!-- lean: Formalism.MainNotions.GlobalTheoryTheory.G_eq_Gfun -->
+**Theorem 27 (The \(G\) identity).** For every \(y\in\mathbb R\),
+\[
+G(y)=\mathrm{Gfun}(y).
+\]
+
+**Proof.** Let \(n\) satisfy \(1\le n\le\lfloor y\rfloor_{\mathbb N}\). Then \(n>0\), and \(n\le\lfloor y\rfloor_{\mathbb N}\) together with \(n\ge1\) implies \(y\ge1\), hence \(\lfloor y\rfloor_{\mathbb N}\le y\) and therefore \(n\le y\). Thus \(y/n-1\ge0\), so
+\[
+\max\{y/n-1,0\}=y/n-1.
+\]
+Consequently the first sum in \(G(y)\) equals the first sum in \(\mathrm{Gfun}(y)\). Expanding
+\[
+-y(\log y-1-\gamma)=-y\log y+(1+\gamma)y
+\]
+then gives \(G(y)=\mathrm{Gfun}(y)\). \(\square\)

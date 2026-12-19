@@ -1,172 +1,123 @@
 ---
 module: "src/Formalism/QuotientMetricDivisors/HermitianTwistDivisors/DeterminantCauchySchwarz.lean"
-declarations: ["Formalism.DivisionValues.one_le_det_one_add", "Formalism.DivisionValues.det_le_det_add", "Formalism.DivisionValues.determinant_cauchy_schwarz"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "04380c6a44cf397d0d3faf785c8595795e7241799ea767c005dc98a7d345f84a", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 3, "undecided": 0, "verified": 3, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `Formalism.DivisionValues` and in a `noncomputable section`. It opens `Matrix` and the scoped notations `Matrix`, `ComplexOrder`, `MatrixOrder`, and `Matrix.Norms.L2Operator`. There are no global variables or assumptions: each declaration introduces its own parameters.
+The determinant Cauchy–Schwarz inequality for a positive definite Hermitian matrix is proved by factoring out an invertible Gram matrix, reducing to a determinant comparison after adding a positive semidefinite matrix, and handling the singular Gram matrix case by showing that the mixed determinant also vanishes. The proof uses two auxiliary determinant estimates: adding a positive semidefinite matrix to the identity cannot make the determinant smaller than one, and adding a positive semidefinite matrix to another positive semidefinite matrix cannot decrease the determinant.
 
-The first two declarations use the complex order from `ComplexOrder`. Thus for complex numbers $z,w$, $z\le w$ means $\operatorname{Re} z\le \operatorname{Re} w$ and $\operatorname{Im} z=\operatorname{Im} w$; similarly $z<w$ means $\operatorname{Re} z<\operatorname{Re} w$ and $\operatorname{Im} z=\operatorname{Im} w$.
+<!-- lean: Formalism.DivisionValues.one_le_det_one_add -->
+**Lemma 1 (The determinant of the identity plus a positive semidefinite matrix is at least one).** Let \(M\) be a finite index set, and let \(W\) be an \(M\times M\) Hermitian positive semidefinite complex matrix. Then \(\det(I_M+W)\) is real and
+\[
+1\le \det(I_M+W),
+\]
+where \(I_M\) is the \(M\times M\) identity matrix.
 
-In D1 and D2, $m$ is an arbitrary type in any universe, equipped with `Fintype` and `DecidableEq`. Matrices are finite square complex matrices. `Matrix.PosSemidef` and `Matrix.PosDef` are Mathlib’s positive semidefinite and positive definite matrix predicates. In D3, the norm is the complex norm.
+**Proof.** By the spectral theorem for Hermitian matrices, there is a unitary matrix \(U\) and real eigenvalues \(\lambda_i\), \(i\in M\), such that
+\[
+W=U\operatorname{diag}(\lambda_i)U^*,
+\]
+where \(^*\) denotes conjugate transpose and \(\operatorname{diag}(\lambda_i)\) is the diagonal matrix with diagonal entries \(\lambda_i\). Since \(W\) is positive semidefinite, each \(\lambda_i\ge 0\). Unitary conjugation does not change the determinant, so
+\[
+\det(I_M+W)
+=\det\bigl(U\operatorname{diag}(1+\lambda_i)U^*\bigr)
+=\prod_{i\in M}(1+\lambda_i).
+\]
+Each factor \(1+\lambda_i\) is real and at least \(1\). Hence the product is real and at least \(1\). \(\square\)
 
-## D1. `Formalism.DivisionValues.one_le_det_one_add`
+<!-- lean: Formalism.DivisionValues.det_le_det_add -->
+**Theorem 2 (Adding a positive semidefinite matrix cannot decrease the determinant).** Let \(N\) be a finite index set, and let \(X\) and \(Y\) be \(N\times N\) Hermitian positive semidefinite complex matrices. Then
+\[
+\det X\le \det(X+Y).
+\]
 
-Let $m$ be a finite type with decidable equality, and let $Z$ be a complex $m\times m$ matrix. If $Z$ is positive semidefinite, then
+**Proof.** First suppose that \(X\) is invertible. Since \(X\) is positive semidefinite and invertible, it is positive definite. Let \(S\) be its positive semidefinite square root. Then \(S\) is Hermitian, invertible, and satisfies \(S^2=X\). Because \(S\) is Hermitian and invertible, \(S^{-1}\) is also Hermitian. The matrix
+\[
+Z=S^{-1}YS^{-1}
+\]
+is positive semidefinite because \(Y\) is positive semidefinite. We have
+\[
+X+Y=S\bigl(I_N+Z\bigr)S,
+\]
+where \(I_N\) is the \(N\times N\) identity matrix. Therefore
+\[
+\det(X+Y)=\det(S)\det(I_N+Z)\det(S)=\det(X)\det(I_N+Z).
+\]
+Since \(X\) is positive semidefinite, \(\det X\ge 0\). By Lemma 1, \(\det(I_N+Z)\ge 1\). Because \(\det X\) is a nonnegative real number, multiplying \(\det(I_N+Z)\ge 1\) by \(\det X\) gives
+\[
+\det(X+Y)=\det X\,\det(I_N+Z)\ge \det X.
+\]
 
-$$
-1 \le \det(I_m+Z)
-$$
+Now suppose that \(X\) is singular. Then \(\det X=0\). Since \(X+Y\) is positive semidefinite, its determinant is real and nonnegative. Thus \(\det X=0\le \det(X+Y)\). \(\square\)
 
-in the complex order. Equivalently, $\det(I_m+Z)$ is real and its real part is at least $1$.
-
-Proof: apply the spectral theorem to the positive semidefinite matrix $Z$. There is a unitary matrix $U$ and real nonnegative eigenvalues $\lambda_i$ such that
-
-$$
-Z=U\,\operatorname{diag}(\lambda_i)\,U^*.
-$$
-
-Then
-
-$$
-I_m+Z=U\,\operatorname{diag}(1+\lambda_i)\,U^*.
-$$
-
-The determinant is invariant under conjugation by a unitary matrix, so
-
-$$
-\det(I_m+Z)=\prod_i (1+\lambda_i).
-$$
-
-Since each $\lambda_i\ge 0$, each factor $1+\lambda_i\ge 1$, hence the real product is at least $1$. Coercing this real inequality to the complex order gives the stated conclusion.
-
-## D2. `Formalism.DivisionValues.det_le_det_add`
-
-Let $m$ be a finite type with decidable equality, and let $X,Y$ be complex $m\times m$ matrices. If $X$ and $Y$ are positive semidefinite, then
-
-$$
-\det X \le \det(X+Y)
-$$
-
-in the complex order.
-
-Proof: first suppose $X$ is invertible. Let $S$ be the positive semidefinite square root of $X$, so $S=S^*$ and $S^2=X$. Since $X$ is invertible, $S$ is invertible. Put
-
-$$
-Z=S^{-1}YS^{-1}.
-$$
-
-Because $Z$ is obtained from the positive semidefinite matrix $Y$ by conjugation, $Z$ is positive semidefinite. A direct calculation gives
-
-$$
-X+Y=S(I_m+Z)S.
-$$
-
-Therefore
-
-$$
-\det(X+Y)=\det(S)\det(I_m+Z)\det(S)
-=\det(X)\det(I_m+Z).
-$$
-
-By D1, $1\le \det(I_m+Z)$. Also $\det X\ge 0$ because $X$ is positive semidefinite. Multiplying the inequality $1\le \det(I_m+Z)$ by the nonnegative complex number $\det X$ yields
-
-$$
-\det X\le \det X\,\det(I_m+Z)=\det(X+Y).
-$$
-
-If $X$ is not invertible, then $\det X=0$. Since $X+Y$ is positive semidefinite, $\det(X+Y)\ge 0$. Hence $0\le \det(X+Y)$, which is exactly the desired inequality.
-
-## D3. `Formalism.DivisionValues.determinant_cauchy_schwarz`
-
-The theorem has no separate parameters; it establishes the proposition `Formalism.DivisionValues.DetCS`. In expanded form, it states: for all natural numbers $n,D$, for every positive definite complex $n\times n$ matrix $H$, and all complex $D\times n$ matrices $A,B$,
-
-$$
-\left\|\det(AHB^*)\right\|^2
+<!-- lean: Formalism.DivisionValues.determinant_cauchy_schwarz -->
+**Theorem 3 (Determinant Cauchy–Schwarz inequality).** Let \(n\) and \(D\) be natural numbers. Let \(H\) be an \(n\times n\) Hermitian positive definite complex matrix, and let \(A\) and \(B\) be \(D\times n\) complex matrices. Then
+\[
+\lvert\det(A H B^*)\rvert^2
 \le
-\operatorname{Re}\det(AHA^*)\,
-\operatorname{Re}\det(BHB^*).
-$$
+\Re\det(A H A^*)\;\Re\det(B H B^*),
+\]
+where \(\Re\) denotes the real part.
 
-Here $*$ denotes conjugate transpose.
+**Proof.** Set
+\[
+P=A H A^*,\qquad Q=A H B^*,\qquad R=B H B^*.
+\]
+Since \(H\) is positive definite, \(P\) and \(R\) are positive semidefinite. Also, because \(H\) is Hermitian,
+\[
+Q^*=B H A^*.
+\]
 
-Proof: write
-
-$$
-P=AHA^*,\qquad Q=AHB^*,\qquad R=BHB^*.
-$$
-
-The matrix $P$ is positive semidefinite. First assume $P$ is invertible. Then $P$ is positive definite, so $P^{-1}$ is positive semidefinite and Hermitian. Define
-
-$$
+First assume that \(P\) is invertible. Then \(P\) is positive definite, so \(P^{-1}\) is positive definite and Hermitian. Define
+\[
 K=B-Q^*P^{-1}A.
-$$
-
-Using that $H$ is Hermitian, one computes
-
-$$
-KHK^*=R-Q^*P^{-1}Q,
-$$
-
-hence
-
-$$
-R=Q^*P^{-1}Q+KHK^*.
-$$
-
-Both summands on the right are positive semidefinite: $Q^*P^{-1}Q$ by conjugation of $P^{-1}$, and $KHK^*$ by conjugation of $H$. Applying D2 to these two positive semidefinite matrices gives
-
-$$
+\]
+A direct expansion using \(P=A H A^*\), \(Q^*=B H A^*\), and \(P^{-1}P=I_D\), where \(I_D\) is the \(D\times D\) identity matrix, gives
+\[
+K H K^*=R-Q^*P^{-1}Q.
+\]
+Hence
+\[
+R=Q^*P^{-1}Q+K H K^*.
+\]
+Both summands are positive semidefinite: \(Q^*P^{-1}Q\) because \(P^{-1}\) is positive definite, and \(K H K^*\) because \(H\) is positive definite. Applying Theorem 2 to these two summands yields
+\[
 \det(Q^*P^{-1}Q)\le \det R.
-$$
-
-The determinant identities give
-
-$$
+\]
+Now
+\[
 \det(Q^*P^{-1}Q)
-=
-\overline{\det Q}\,(\det P)^{-1}\det Q.
-$$
-
-Since $P$ is positive definite, $\det P$ is a positive real number, say $p>0$. Thus the left side is the real number
-
-$$
-\frac{\|\det Q\|^2}{p}.
-$$
-
-Taking real parts of the inequality and multiplying by $p>0$ yields
-
-$$
-\|\det Q\|^2\le (\operatorname{Re}\det P)(\operatorname{Re}\det R),
-$$
-
-which is precisely
-
-$$
-\|\det(AHB^*)\|^2
+=\det(Q^*)\det(P^{-1})\det(Q)
+=\frac{\lvert\det Q\rvert^2}{\det P}.
+\]
+Since \(P\) is positive definite, \(\det P>0\). Since \(R\) is positive semidefinite, \(\det R\) is a nonnegative real number. Multiplying the inequality by the positive real number \(\det P\) gives
+\[
+\lvert\det Q\rvert^2\le \det P\,\det R.
+\]
+Because \(P\) and \(R\) are positive semidefinite, their determinants are real and nonnegative, so \(\det P=\Re\det P\) and \(\det R=\Re\det R\). Thus
+\[
+\lvert\det(A H B^*)\rvert^2
 \le
-\operatorname{Re}\det(AHA^*)\,
-\operatorname{Re}\det(BHB^*).
-$$
+\Re\det(A H A^*)\;\Re\det(B H B^*).
+\]
 
-Now suppose $P$ is not invertible. Then $\det P=0$. Choose a nonzero row vector $v$ with $vP=0$. Since $P=AHA^*$, this gives
-
-$$
-vA\,H\,(vA)^*=0.
-$$
-
-Positive definiteness of $H$ forces $vA=0$. Hence
-
-$$
-vQ=vAHB^*=0.
-$$
-
-Thus $Q$ has a nonzero left null vector, so $\det Q=0$. Therefore the left side of the desired inequality is $0$. Also $\det P=0$, so $\operatorname{Re}\det P=0$, and the right side is $0$. Hence the inequality holds.
+It remains to consider the case where \(P\) is singular. Then \(\det P=0\). Choose a nonzero row vector \(v\) such that \(vP=0\). If \(vA\neq 0\), then positive definiteness of \(H\) gives
+\[
+(vA)H(vA)^*>0.
+\]
+But
+\[
+(vA)H(vA)^*=v A H A^* v^*=vPv^*=0,
+\]
+a contradiction. Hence \(vA=0\). Therefore
+\[
+vQ=vA H B^*=0.
+\]
+Thus \(Q\) has a nonzero left null vector, so \(Q\) is singular and \(\det Q=0\). The left-hand side is therefore \(0\), while the right-hand side contains the factor \(\Re\det P=0\). The inequality holds in this case as well. \(\square\)

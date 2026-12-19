@@ -1,162 +1,96 @@
 ---
 module: "src/Formalism/SatakeDualWeyl/AdelicIwasawaHecke/HeckeAssoc.lean"
-declarations: ["Formalism.UG.P.out_smul_out", "Formalism.UG.P.conv_assoc", "Formalism.UG.P.hecke_assoc"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "250cc55e0ae11bf6acfccac4820dd05aa5baadb6e7c1c1dfb218e22ff7c2d41e", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 3, "undecided": 0, "verified": 3, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a noncomputable section in the namespace `Formalism.UG.P`, with `Formalism.UG` opened. Throughout, there is an ambient type `G` in `Type` with a group structure, and an explicit subgroup `K` of `G`. The quotient `G ⧸ K` is the quotient of `G` by the subgroup `K`, equipped with the left action of `G`; for a quotient element `z : G ⧸ K`, the notation `z.out` denotes the chosen representative in `G`, and `h • z` denotes the left action of `h : G` on `z`.
+The main result is that convolution on the Hecke module is associative when the subgroup \(K\) is commensurated. The central idea is to expand both triple convolutions as double sums over left cosets of \(K\), use a chosen-representative identity to change the inner summation variable, and then interchange two finite sums. The key representative identity is isolated first.
 
-All types appearing in the signatures are Lean `Type` (i.e. `Type 0`), not universe-polymorphic. The module uses the reference declarations `Formalism.UG.conv`, `Formalism.UG.IsCommensurated`, `Formalism.UG.IsBiInv`, `Formalism.UG.FinDosetSupp`, `Formalism.UG.Hecke`, and `Formalism.UG.HeckeAssoc`, as well as `Formalism.UG.P.finite_supp_translate` and `Formalism.UG.P.finite_supp_inv`. The section is noncomputable, so the proofs may use classical choice.
+We use the following terminology. Let \(G\) be a group and \(K\le G\) a subgroup. Write \(G/K\) for the set of left cosets \(gK\), with \(G\) acting on the left by \(h\cdot(gK)=(hg)K\). For each coset \(z\in G/K\), let \(\operatorname{out}(z)\in G\) be its chosen representative, so \(z=\operatorname{out}(z)K\). For subgroups \(J,L\le G\), the relative index of \(J\) with respect to \(L\) is the index of \(J\cap L\) in \(L\), taken to be \(0\) when infinite. A subgroup \(K\) is commensurated if for every \(h\in G\), the image of \(K\) under the inner automorphism determined by \(h\) has nonzero relative index with respect to \(K\).
 
-## D1. `Formalism.UG.P.out_smul_out`
-
-Let `G` be a group in `Type`, let `K` be a subgroup of `G`, let `h : G`, and let `z : G ⧸ K`. Then there exists an element `c : K` such that, after coercing `c` to `G`,
-
-$$
-(h \cdot z).\mathrm{out} = h \cdot z.\mathrm{out} \cdot c .
-$$
-
-Here `h · z` is the left action of `h` on the coset `z`, and `.out` is the chosen representative of a coset.
-
-Proof: Apply `QuotientGroup.mk_out_eq_mul` to the element `h * z.out`. This gives an element `c : K` such that the chosen representative of the coset of `h * z.out` is `h * z.out * c`. Next, using `QuotientGroup.out_eq'` for `z`, the left action `h • z` is equal to the coset of `h * z.out`. Combining these two facts gives the required representative formula.
-
-## D2. `Formalism.UG.P.conv_assoc`
-
-Let `G` be a group in `Type`, let `K` be a subgroup of `G`, and assume that `K` is commensurated, i.e. assume `hK : Formalism.UG.IsCommensurated K`. Let `k` be a commutative ring in `Type`. Let
-
-$$
-f_1, f_2, f_3 : G \to k
-$$
-
-be functions. Assume, in order:
-
-1. `h₁ : Formalism.UG.FinDosetSupp K f₁`;
-2. `h₂ : Formalism.UG.IsBiInv K f₂`;
-3. `h₃ : Formalism.UG.IsBiInv K f₃`;
-4. `h₃' : Formalism.UG.FinDosetSupp K f₃`.
-
-Then
-
-$$
-\operatorname{conv}_K(\operatorname{conv}_K(f_1,f_2), f_3)
+Let \(k\) be a commutative ring. A function \(f:G\to k\) is bi-invariant under \(K\) if
+\[
+f(\alpha g\beta)=f(g)
+\]
+for all \(\alpha,\beta\in K\) and \(g\in G\). It has finite double-coset support if there is a finite set \(S\subset G\) such that \(f(g)\neq 0\) implies \(g=\alpha s\beta\) for some \(s\in S\) and \(\alpha,\beta\in K\). For functions \(f_1,f_2:G\to k\), their convolution is
+\[
+(f_1 *_K f_2)(g)
 =
-\operatorname{conv}_K(f_1, \operatorname{conv}_K(f_2,f_3)),
-$$
+\sum_{u\in G/K} f_1(\operatorname{out}(u))\, f_2(\operatorname{out}(u)^{-1}g),
+\]
+interpreted as the finite sum over the support; under the hypotheses below it is a finite sum. The Hecke module \(\mathcal H(G,K;k)\) is the \(k\)-submodule of all functions \(G\to k\) that are bi-invariant under \(K\) and have finite double-coset support.
 
-where `Formalism.UG.conv K` is the convolution operation. This is an equality of functions `G → k`; equivalently, it holds pointwise for every `g : G`.
+<!-- lean: Formalism.UG.P.out_smul_out -->
+**Lemma 1 (Representatives of translated cosets).** Let \(h\in G\) and \(z\in G/K\). There exists \(c\in K\) such that
+\[
+\operatorname{out}(h\cdot z)=h\,\operatorname{out}(z)\,c.
+\]
 
-The parameters are ordered as: the implicit group `G`, its group structure, the explicit subgroup `K`, the explicit commensuration assumption `hK`, the implicit commutative ring `k`, its commutative ring structure, the explicit functions `f₁,f₂,f₃`, and the explicit assumptions `h₁,h₂,h₃,h₃'`. No finite-support assumption is made for `f₂`, and no bi-invariance assumption is made for `f₁`.
+**Proof.** Since \(z=\operatorname{out}(z)K\), we have \(h\cdot z=(h\operatorname{out}(z))K\). The chosen representative of this left coset differs from \(h\operatorname{out}(z)\) on the right by an element of \(K\), so it has the stated form. \(\square\)
 
-Proof outline:
-
-Fix an arbitrary element `g : G` and prove the two sides are equal at `g`.
-
-First use `Formalism.UG.P.finite_supp_translate` for `f₁` and `h₁` with translation element `1`. This gives a finite set `A` of cosets in `G ⧸ K` such that every coset `x` outside `A` satisfies `f₁(x.out) = 0`. Next use `Formalism.UG.P.finite_supp_inv` for `f₃`, `h₃'`, and the fixed element `g`. This gives a finite set `B` of cosets in `G ⧸ K` such that every coset `y` outside `B` satisfies
-
-$$
-f_3(y.\mathrm{out}^{-1} \cdot g) = 0.
-$$
-
-The proof then establishes a representative-change identity. For any cosets `x,z : G ⧸ K`, applying D1 to `h = x.out` and `z` gives an element `c : K` with
-
-$$
-(x.\mathrm{out} \cdot z).\mathrm{out}
+<!-- lean: Formalism.UG.P.conv_assoc -->
+**Theorem 2 (Associativity of convolution).** Let \(K\le G\) be commensurated. Let \(f_1,f_2,f_3:G\to k\). Assume \(f_1\) has finite double-coset support, \(f_2\) is bi-invariant under \(K\), \(f_3\) is bi-invariant under \(K\), and \(f_3\) has finite double-coset support. Then
+\[
+(f_1 *_K f_2) *_K f_3
 =
-x.\mathrm{out} \cdot z.\mathrm{out} \cdot c.
-$$
+f_1 *_K (f_2 *_K f_3).
+\]
 
-Using this equality and the bi-invariance hypotheses `h₂` for `f₂` and `h₃` for `f₃`, one obtains
-
-$$
-f_2(z.\mathrm{out})\, f_3(z.\mathrm{out}^{-1}(x.\mathrm{out}^{-1}g))
+**Proof.** Fix \(g\in G\), and write \(\bar u=\operatorname{out}(u)\). The left-hand side is
+\[
+L_g
 =
-f_2(x.\mathrm{out}^{-1}(x.\mathrm{out}\cdot z).\mathrm{out})
-\, f_3((x.\mathrm{out}\cdot z).\mathrm{out}^{-1}g).
-$$
-
-Next, for each fixed coset `x`, the value
-
-$$
-\operatorname{conv}_K(f_2,f_3)(x.\mathrm{out}^{-1}g)
-$$
-
-is rewritten using the preceding identity. Reindexing the finite sum along the permutation of `G ⧸ K` given by left multiplication by `x.out`, and then restricting to the finite set `B` using the vanishing property of `f₃`, gives
-
-$$
-\operatorname{conv}_K(f_2,f_3)(x.\mathrm{out}^{-1}g)
-=
-\sum_{y \in B}
-f_2(x.\mathrm{out}^{-1}y.\mathrm{out})
-\,
-f_3(y.\mathrm{out}^{-1}g).
-$$
-
-Using this formula, the left-hand side at `g` is computed as
-
-$$
-\sum_{y \in B}
+\sum_{y\in G/K}
 \left(
-\sum_{x \in A}
-f_1(x.\mathrm{out}) f_2(x.\mathrm{out}^{-1}y.\mathrm{out})
+\sum_{x\in G/K} f_1(\bar x)f_2(\bar x^{-1}\bar y)
 \right)
-f_3(y.\mathrm{out}^{-1}g),
-$$
-
-which, after restricting the inner sum to `A` and distributing multiplication, becomes
-
-$$
-\sum_{y \in B}\sum_{x \in A}
-f_1(x.\mathrm{out})\,
-f_2(x.\mathrm{out}^{-1}y.\mathrm{out})\,
-f_3(y.\mathrm{out}^{-1}g).
-$$
-
-Similarly, the right-hand side at `g` is computed as
-
-$$
-\sum_{x \in A}
-f_1(x.\mathrm{out})
-\,
-\operatorname{conv}_K(f_2,f_3)(x.\mathrm{out}^{-1}g),
-$$
-
-and substituting the previously obtained formula for the inner convolution gives
-
-$$
-\sum_{x \in A}\sum_{y \in B}
-f_1(x.\mathrm{out})\,
-f_2(x.\mathrm{out}^{-1}y.\mathrm{out})\,
-f_3(y.\mathrm{out}^{-1}g).
-$$
-
-Finally, the two finite double sums are equal by commutativity of finite summation, i.e. by interchanging the order of summation. Since `g` was arbitrary, the two functions are equal.
-
-## D3. `Formalism.UG.P.hecke_assoc`
-
-This declaration is a theorem whose statement is exactly the proposition `Formalism.UG.HeckeAssoc`. Expanded, it says:
-
-For every type `G` in `Type` with a group structure, every subgroup `K` of `G`, every type `k` in `Type` with a commutative ring structure, if `K` is commensurated, then for every
-
-$$
-f_1, f_2, f_3 \in \operatorname{Hecke}_k(K),
-$$
-
-one has
-
-$$
-\operatorname{conv}_K(\operatorname{conv}_K(f_1,f_2), f_3)
+f_3(\bar y^{-1}g),
+\]
+while the right-hand side is
+\[
+R_g
 =
-\operatorname{conv}_K(f_1, \operatorname{conv}_K(f_2,f_3)).
-$$
+\sum_{x\in G/K}
+f_1(\bar x)
+\left(
+\sum_{w\in G/K} f_2(\bar w)f_3(\bar w^{-1}\bar x^{-1}g)
+\right).
+\]
+For \(x,w\in G/K\), Lemma 1 applied to \(\bar x\in G\) and \(w\in G/K\) gives \(d\in K\) with
+\[
+\overline{\bar x\cdot w}=\bar x\,\bar w\,d.
+\]
+Using the bi-invariance of \(f_2\) under right multiplication by \(d\), and the bi-invariance of \(f_3\) under left multiplication by \(d^{-1}\), we obtain
+\[
+f_2(\bar w)f_3(\bar w^{-1}\bar x^{-1}g)
+=
+f_2(\bar x^{-1}\overline{\bar x\cdot w})
+f_3(\overline{\bar x\cdot w}^{-1}g).
+\]
+As \(w\) runs over \(G/K\), the coset \(y=\bar x\cdot w\) runs over \(G/K\), because left multiplication by \(\bar x\) is a bijection of the quotient. Hence
+\[
+R_g
+=
+\sum_{x,y\in G/K}
+f_1(\bar x)f_2(\bar x^{-1}\bar y)f_3(\bar y^{-1}g).
+\]
+Expanding \(L_g\) gives the same double sum with the order of summation reversed.
 
-Equivalently, using the definition of `Formalism.UG.Hecke`, the assumptions are that each `f_i : G → k` is bi-invariant under `K` and has finite double-coset support, and the conclusion is associativity of the convolution `Formalism.UG.conv K` on these Hecke functions.
+The finite double-coset support of \(f_1\) and \(f_3\), together with the commensuration hypothesis, gives finite sets \(A,B\subset G/K\) such that \(f_1(\bar x)=0\) for \(x\notin A\) and \(f_3(\bar y^{-1}g)=0\) for \(y\notin B\). Thus both iterated sums reduce to finite sums over \(A\times B\), and interchanging the two finite sums gives \(L_g=R_g\). Since \(g\) was arbitrary, the two functions are equal. \(\square\)
 
-Proof: Introduce arbitrary `G`, `K`, `k`, the commensuration hypothesis `hK`, and functions `f₁,f₂,f₃` with membership proofs in `Hecke k K`. Membership in `Hecke` gives, for each `f_i`, both bi-invariance under `K` and finite double-coset support. The proof then applies D2, `Formalism.UG.P.conv_assoc`, using the commensuration hypothesis `hK`, the finite-support assumption for `f₁`, the bi-invariance assumption for `f₂`, the bi-invariance assumption for `f₃`, and the finite-support assumption for `f₃`. The bi-invariance of `f₁` and the finite-support assumption for `f₂` are not needed by `conv_assoc`. This proves the required associativity statement for `Formalism.UG.HeckeAssoc`.
+<!-- lean: Formalism.UG.P.hecke_assoc -->
+**Theorem 3 (Associativity of the Hecke algebra).** For every group \(G\), every subgroup \(K\le G\), and every commutative ring \(k\), if \(K\) is commensurated, then convolution is associative on \(\mathcal H(G,K;k)\): for all \(\phi,\psi,\chi\in\mathcal H(G,K;k)\),
+\[
+(\phi *_K \psi) *_K \chi
+=
+\phi *_K (\psi *_K \chi).
+\]
+
+**Proof.** Let \(\phi,\psi,\chi\in\mathcal H(G,K;k)\). By the definition of the Hecke module, \(\phi\) has finite double-coset support, \(\psi\) is bi-invariant under \(K\), and \(\chi\) is both bi-invariant under \(K\) and has finite double-coset support. Applying Theorem 2 with \(f_1=\phi\), \(f_2=\psi\), and \(f_3=\chi\) gives the stated associativity. \(\square\)

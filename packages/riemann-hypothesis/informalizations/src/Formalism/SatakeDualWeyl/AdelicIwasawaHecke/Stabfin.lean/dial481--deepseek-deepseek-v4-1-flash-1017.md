@@ -1,387 +1,306 @@
 ---
 module: "src/Formalism/SatakeDualWeyl/AdelicIwasawaHecke/Stabfin.lean"
-declarations: ["Formalism.UG.P.sf_expand", "Formalism.UG.P.sf_conj", "Formalism.UG.P.sf_cs", "Formalism.UG.P.sf_map", "Formalism.UG.P.sf_gram", "Formalism.UG.P.sf_single", "Formalism.UG.P.UG_stabilizer_finite"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "a33f5289a4e8a995777602eda4e67d24e1f5c10b5285b996e9e68535924d6c28", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 10, "undecided": 3, "verified": 7, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `Formalism.UG.P`. It opens `Matrix`, `NumberField`, and `ComplexConjugate`. All declarations are theorems; there are no new definitions, structures, classes, or instances. No declaration is marked noncomputable, although several proofs use classical reasoning.
+The module proves that a natural stabilizer group attached to a totally definite Hermitian form over a number field is finite. The central objects are a Hermitian form
+\[
+H_\sigma(J;x,y)=\sum_{i,j}\sigma(x_i)J_{ij}y_j
+\]
+associated with a matrix \(J\) and a ring endomorphism \(\sigma\), the corresponding unitary group, and the stabilizer of a finite \(\mathcal O_E\)-submodule of \(E^n\). The main theorem states that, under total definiteness and a compatibility condition between \(\sigma\) and every complex embedding, the intersection of these two subgroups is finite. The proof reduces integrality and boundedness to two elementary ingredients: a common integral denominator for finite families of algebraic numbers, and an entrywise bound for unitary matrices obtained from a Cauchy–Schwarz identity.
 
-All type parameters appearing in the declarations below lie in `Type` (that is, `Type 0`), not in an arbitrary universe.
+For a commutative ring \(\mathcal R\), a ring endomorphism \(\varsigma\) of \(\mathcal R\), a finite index set \(\mathcal I\), a matrix \(\mathcal Q=(Q_{ij})_{i,j\in\mathcal I}\) over \(\mathcal R\), and vectors \(r,s\in\mathcal R^{\mathcal I}\), write
+\[
+H_\varsigma(\mathcal Q;r,s)=\sum_{i\in\mathcal I}\sum_{j\in\mathcal I}\varsigma(r_i)Q_{ij}s_j .
+\]
+When \(\mathcal R=\mathbb C\) and \(\varsigma\) is complex conjugation, write \(H_{\bar{}}\) for \(H_\varsigma\). The \(\varsigma\)-twisted transpose \(\operatorname{ct}_\varsigma(\mathcal Q)\) is defined by
+\[
+(\operatorname{ct}_\varsigma(\mathcal Q))_{ij}=\varsigma(Q_{ji}).
+\]
+The matrix \(\mathcal Q\) is Hermitian with respect to \(\varsigma\) when \(\operatorname{ct}_\varsigma(\mathcal Q)=\mathcal Q\), equivalently \(\varsigma(Q_{ji})=Q_{ij}\) for all \(i,j\).
 
-The ambient variables are organized in sections:
+Let \(F_0\) be a field, \(E_0\) an \(F_0\)-algebra, \(\mathcal I_0\) a finite index set, \(\sigma_0:E_0\to E_0\) an \(F_0\)-algebra endomorphism, \(\mathcal Q_0\) an \(\mathcal I_0\times\mathcal I_0\) matrix over \(E_0\), and \(\iota_0:F_0\to\mathbb R\) a ring homomorphism. Say that \(\mathcal Q_0\) is definite at \(\iota_0\) if either for every nonzero \(r_0\in E_0^{\mathcal I_0}\) there is \(a_0\in F_0\) with
+\[
+H_{\sigma_0}(\mathcal Q_0;r_0,r_0)=\mathbf 1_{E_0}(a_0)
+\quad\text{and}\quad
+\iota_0(a_0)>0,
+\]
+or the same holds with \(\iota_0(a_0)<0\) in place of \(\iota_0(a_0)>0\). Here \(\mathbf 1_{E_0}:F_0\to E_0\) is the algebra structure map. The form is totally definite when \(F_0\) is a totally real number field and the form is definite at every ring homomorphism \(F_0\to\mathbb R\).
 
-- In section `Den`, $E$ is a type in `Type` with `Field E` and `NumberField E`.
-- In sections `CS` and `B`, $n$ is a type in `Type` with `Fintype n` and `DecidableEq n`.
-- Section `CS` also introduces $A$ or $E$ as commutative rings when needed.
-- Section `B` introduces fields $F,E$ with `Algebra F E`.
+For a number field \(E\), let \(\mathcal O_E\) denote its ring of integers. For a finite index set \(N\), an endomorphism \(\sigma\) of a commutative ring \(E\), and a matrix \(J\) over \(E\), define the unitary group
+\[
+U_\sigma(J)=\{g\in \operatorname{GL}_N(E): \operatorname{ct}_\sigma(g)Jg=J\}.
+\]
+For an \(\mathcal O_E\)-submodule \(\Lambda\subseteq E^N\), define its stabilizer
+\[
+\operatorname{Stab}(\Lambda)=\{g\in \operatorname{GL}_N(E): \forall x\in E^N,\ x\in\Lambda \iff gx\in\Lambda\}.
+\]
+The level is the intersection
+\[
+\operatorname{Lev}_\sigma(J,\Lambda)=U_\sigma(J)\cap \operatorname{Stab}(\Lambda).
+\]
+The stabilizer finiteness property asserts that, for every number-field extension \(F\subset E\), every finite \(N\), every \(F\)-algebra endomorphism \(\sigma\) of \(E\), and every matrix \(J\) over \(E\) such that
 
-I use the following notation. For a ring homomorphism $\sigma$ and a matrix $J$, write
+1. \(\tau(\sigma(z))=\overline{\tau(z)}\) for every ring homomorphism \(\tau:E\to\mathbb C\) and every \(z\in E\);
+2. \(J\) is Hermitian with respect to \(\sigma\);
+3. \(\det J\) is a unit of \(E\);
+4. the form \(H_\sigma(J;\cdot,\cdot)\) is totally definite;
 
-$$
-\mathcal H_\sigma(J;x,y)
-$$
+and for every finite \(\mathcal O_E\)-submodule \(\Lambda\subseteq E^N\) whose \(E\)-linear span is all of \(E^N\), the level \(\operatorname{Lev}_\sigma(J,\Lambda)\) is finite.
 
-for `Formalism.UG.hform σ J x y`. When $\sigma$ is complex conjugation `starRingEnd ℂ`, write
+<!-- lean: Formalism.UG.P.sf_den -->
+**Theorem 1 (Common integral denominator).** Let \(K\) be a number field and \(I\) a finite set. For every family \((a_i)_{i\in I}\) in \(K\), there exists \(d\in K\setminus\{0\}\), integral over \(\mathbb Z\), such that \(d a_i\) is integral over \(\mathbb Z\) for every \(i\in I\).
 
-$$
-H(A;x,y)=\mathcal H_{\overline{\cdot}}(A;x,y).
-$$
+*Proof.* For each \(i\), since \(a_i\) is algebraic over \(\mathbb Q\), there is a nonzero integer \(m_i\) such that \(m_i a_i\) is integral over \(\mathbb Z\). Let \(d=\prod_{i\in I}m_i\). This product is nonzero because \(I\) is finite, and it is integral over \(\mathbb Z\). For fixed \(i\),
+\[
+d a_i=\Bigl(\prod_{j\ne i}m_j\Bigr)(m_i a_i),
+\]
+a product of integral elements, hence integral over \(\mathbb Z\). \(\square\)
 
-Write $\mathcal T_\sigma(M)$ for `Formalism.UG.cT σ M`, the transpose of the matrix obtained by applying $\sigma$ entrywise. Write $\overline z$ for complex conjugation, $M^{(\tau)}$ for the matrix obtained by applying $\tau$ entrywise to the entries of $M$, $e_i$ for the vector `Pi.single i 1`, and $J *_{\mathrm v} y$ for matrix-vector multiplication. Complex norm is written $\|z\|$.
-
-The reference predicates `Formalism.UG.IsHerm`, `Formalism.UG.IsDefiniteAt`, `Formalism.UG.IsTotDef`, `Formalism.UG.StabFinite`, and `Formalism.UG.level` are used with the meanings given in the reference material.
-
----
-
-## D1. `Formalism.UG.P.sf_den`
-
-Let $E$ be a field and a number field. Let $\iota$ be a finite type and let $f:\iota\to E$. Then there exists $d:E$ such that
-
-1. $d\neq 0$;
-2. $d$ is integral over $\mathbb Z$;
-3. for every $i:\iota$, the element $d f_i$ is integral over $\mathbb Z$.
-
-The proof is classical. First, every integer embedded in $E$ is integral over $\mathbb Z$, using `isIntegral_algebraMap`. For each $i$, since $f_i$ is integral over $\mathbb Q$ in a number field, `IsIntegral.exists_multiple_integral_of_isLocalization` applied to the nonzero divisors of $\mathbb Z$ produces a nonzero integer $m_i$ such that $(m_i:E)f_i$ is integral over $\mathbb Z$. One then takes $d$ to be the product of all $m_i$, regarded as an element of $E$. The product is nonzero because the $m_i$ are nonzero integers; it is integral over $\mathbb Z$; and for each $i$, $d f_i$ is the product of the already integral element $m_i f_i$ and the remaining integer factors, hence is integral over $\mathbb Z$. The proof uses `Fintype.ofFinite` to form the finite product.
-
----
-
-## D2. `Formalism.UG.P.sf_expand`
-
-Let $n$ be a finite type with decidable equality. Let $A$ be an $n\times n$ complex matrix, let $a,b\in\mathbb C$, and let $u,v:n\to\mathbb C$. Then
-
-$$
+<!-- lean: Formalism.UG.P.sf_expand -->
+**Theorem 2 (Expansion of the complex form).** Let \(N\) be finite, let \(C\) be an \(N\times N\) complex matrix, let \(\alpha,\beta\in\mathbb C\), and let \(p,q\in\mathbb C^N\). Then
+\[
 \begin{aligned}
-H(A;a v+b u,\;a v+b u)
-={}&\overline a\,a\,H(A;v,v)
-+\overline a\,b\,H(A;v,u)\\
-&+\overline b\,a\,H(A;u,v)
-+\overline b\,b\,H(A;u,u).
+H_{\bar{}}(C;\alpha q+\beta p,\alpha q+\beta p)
+&=\overline{\alpha}\alpha\,H_{\bar{}}(C;q,q)
++\overline{\alpha}\beta\,H_{\bar{}}(C;q,p)\\
+&\quad+\overline{\beta}\alpha\,H_{\bar{}}(C;p,q)
++\overline{\beta}\beta\,H_{\bar{}}(C;p,p).
 \end{aligned}
-$$
-
-The proof unfolds the definition of $\mathcal H$, distributes sums over addition and scalar multiplication, applies additivity and multiplicativity of complex conjugation, and reduces to a pointwise ring identity in each summand.
-
----
-
-## D3. `Formalism.UG.P.sf_conj`
-
-Let $A$ be an $n\times n$ complex matrix. Assume
-
-$$
-\forall i,j,\qquad \overline{A_{j i}}=A_{i j}.
-$$
-
-Then for all $u,v:n\to\mathbb C$,
-
-$$
-\overline{H(A;u,v)}=H(A;v,u).
-$$
-
-The proof unfolds $\mathcal H$, applies conjugation to the double sum, interchanges the two finite sums, uses multiplicativity of conjugation and the identity $\overline{\overline z}=z$, and then uses the hypothesis $\overline{A_{j i}}=A_{i j}$ termwise.
-
----
-
-## D4. `Formalism.UG.P.sf_cs`
-
-Let $A$ be an $n\times n$ complex matrix, and assume
-
-$$
-\forall i,j,\qquad \overline{A_{j i}}=A_{i j}.
-$$
-
-For $u,v:n\to\mathbb C$, put
-
-$$
-w=H(A;u,u)\,v+\bigl(-H(A;u,v)\bigr)\,u.
-$$
-
-Then
-
-$$
-H(A;w,w)
-=
-H(A;u,u)\Bigl(
-H(A;u,u)H(A;v,v)
--\overline{H(A;u,v)}\,H(A;u,v)
-\Bigr).
-$$
-
-The proof first applies D2 (`sf_expand`) to expand $H(A;w,w)$. It then uses D3 (`sf_conj`) twice: once for the pair $(u,u)$, giving $\overline{H(A;u,u)}=H(A;u,u)$, and once for the pair $(u,v)$, giving $H(A;v,u)=\overline{H(A;u,v)}$. After rewriting the negative scalar and the real-valued $H(A;u,u)$, the identity is a ring calculation.
-
----
-
-## D5. `Formalism.UG.P.sf_map`
-
-Let $E$ be a commutative ring. Let $\sigma:E\to E$ and $\tau:E\to\mathbb C$ be ring homomorphisms. Assume
-
-$$
-\tau\circ\sigma=\overline{\cdot}\circ\tau,
-$$
-
-i.e. for every $e:E$, $\tau(\sigma(e))=\overline{\tau(e)}$. Let $J$ be an $n\times n$ matrix over $E$, and let $x,y:n\to E$. Then
-
-$$
-\tau\bigl(\mathcal H_\sigma(J;x,y)\bigr)
-=
-H\bigl(J^{(\tau)};\;\tau\circ x,\;\tau\circ y\bigr).
-$$
-
-Here $J^{(\tau)}$ is the matrix with entries $\tau(J_{ij})$.
-
-The proof unfolds $\mathcal H$, applies additivity of $\tau$ to the sums, uses multiplicativity of $\tau$, uses `Matrix.map_apply`, and in each summand applies the hypothesis $\tau\circ\sigma=\overline{\cdot}\circ\tau$ to the entry $x_i$. The remaining factor is $\tau(J_{ij})\tau(y_j)$.
-
----
-
-## D6. `Formalism.UG.P.sf_gram`
-
-Let $A$ be a commutative ring, let $\sigma:A\to A$ be a ring homomorphism, let $J,M$ be $n\times n$ matrices over $A$, and let $a,b:n$. Then
-
-$$
-\bigl(\mathcal T_\sigma(M)\,J\,M\bigr)_{a b}
-=
-\mathcal H_\sigma\bigl(J;\;(M_{k a})_{k:n},\;(M_{k b})_{k:n}\bigr).
-$$
-
-The proof unfolds $\mathcal H$ and $\mathcal T_\sigma$, writes the matrix product entry as a finite sum, uses the transpose and entrywise-map formulas, distributes multiplication over sums, and interchanges the two finite sums.
-
----
-
-## D7. `Formalism.UG.P.sf_single`
-
-Let $A$ be a commutative ring, let $\sigma:A\to A$ be a ring homomorphism, let $J$ be an $n\times n$ matrix over $A$, let $i:n$, and let $y:n\to A$. Then
-
-$$
-\mathcal H_\sigma(J;e_i,y)=(J *_{\mathrm v} y)_i.
-$$
-
-The proof unfolds $\mathcal H$ and uses `Finset.sum_eq_single` at index $i$: all summands with first index different from $i$ vanish because $e_i$ is zero there. The remaining expression is identified with the $i$-th entry of the matrix-vector product.
-
----
-
-## D8. `Formalism.UG.P.sf_sign`
-
-Let $F$ and $E$ be fields with `Algebra F E`. Let $n$ be a finite type with decidable equality. Let $\sigma:E\to E$ be an $F$-algebra endomorphism, let $J$ be an $n\times n$ matrix over $E$, and let $\tau:E\to\mathbb C$ be a ring homomorphism. Assume
-
-$$
-\tau\circ(\sigma:E\to E)=\overline{\cdot}\circ\tau.
-$$
-
-Assume also that for every ring homomorphism $\iota:F\to\mathbb R$, the reference predicate
-
-$$
-\text{Formalism.UG.IsDefiniteAt σ J ι}
-$$
-
-holds. Then there exists a real number $s$ such that
-
-1. $0<s\cdot s$;
-2. for every $x:n\to E$, there exists $t:\mathbb R$ such that
-
-$$
-\tau\bigl(\mathcal H_\sigma(J;x,x)\bigr)=(t:\mathbb C),
-$$
-
-and
-
-$$
-x\neq 0 \implies 0<s t,
-$$
-
-and
-
-$$
-0\le s t.
-$$
-
-The proof first uses the commutation hypothesis and the fact that $\sigma$ commutes with the algebra map $F\to E$ to show that $\tau(a)$ is real for every $a$ in the image of $F$ in $E$. Hence its imaginary part is zero. One then defines a ring homomorphism $\iota:F\to\mathbb R$ by taking the real part of $\tau$ on the image of $F$, and verifies
-
-$$
-\tau(\operatorname{algebraMap}_F^E(a))=(\iota(a):\mathbb C)
-$$
-
-for all $a:F$.
-
-The hypothesis `IsDefiniteAt` is then applied to this particular $\iota$, giving two possible cases: a positive-definite case or a negative-definite case.
-
-- In the positive case, take $s=1$. For $x=0$, take $t=0$, using that $\mathcal H_\sigma(J;0,0)=0$ and hence its $\tau$-image is $0$. For $x\neq 0$, the definiteness hypothesis gives $a:F$ with $\operatorname{algebraMap}(a)=\mathcal H_\sigma(J;x,x)$ and $0<\iota(a)$; take $t=\iota(a)$.
-- In the negative case, take $s=-1$. Again $x=0$ gives $t=0$. For $x\neq 0$, the negative-definiteness hypothesis gives $a:F$ with $\operatorname{algebraMap}(a)=\mathcal H_\sigma(J;x,x)$ and $\iota(a)<0$; taking $t=\iota(a)$ gives $0<(-1)t$.
-
----
-
-## D9. `Formalism.UG.P.sf_bound`
-
-Let $F,E$ be fields with `Algebra F E`, and let $n$ be a finite type with decidable equality. Let $\sigma:E\to E$ be an $F$-algebra endomorphism, let $J$ be an $n\times n$ matrix over $E$, and let $\tau:E\to\mathbb C$ be a ring homomorphism. Assume
-
-$$
-\tau\circ(\sigma:E\to E)=\overline{\cdot}\circ\tau.
-$$
-
-Assume
-
-$$
-\text{Formalism.UG.IsHerm (σ:E→E) J},
-$$
-
-and assume
-
-$$
-\forall \iota:F\to\mathbb R,\quad
-\text{Formalism.UG.IsDefiniteAt σ J ι}.
-$$
-
-Let $g$ be an $n\times n$ matrix over $E$, and assume
-
-$$
-\mathcal T_\sigma(g)\,J\,g=J.
-$$
-
-Then for all $i,j:n$,
-
-$$
-\bigl\|\tau\bigl((J g)_{i j}\bigr)\bigr\|
+\]
+
+*Proof.* Expand the definition of \(H_{\bar{}}\) and use additivity and multiplicativity of complex conjugation together with distributivity of multiplication over addition in \(\mathbb C\). \(\square\)
+
+<!-- lean: Formalism.UG.P.sf_conj -->
+**Theorem 3 (Conjugate symmetry).** Let \(N\) be finite and let \(C\) be a complex \(N\times N\) matrix satisfying \(\overline{C_{ji}}=C_{ij}\) for all \(i,j\in N\). Then for all \(r,s\in\mathbb C^N\),
+\[
+\overline{H_{\bar{}}(C;r,s)}=H_{\bar{}}(C;s,r).
+\]
+
+*Proof.* Expanding the left-hand side gives
+\[
+\sum_{i,j}\overline{\overline{r_i}C_{ij}s_j}
+=\sum_{i,j}r_i\overline{C_{ij}}\,\overline{s_j}.
+\]
+Using \(\overline{C_{ij}}=C_{ji}\) and interchanging the summation indices \(i\) and \(j\), this becomes
+\[
+\sum_{i,j}\overline{s_i}C_{ij}r_j=H_{\bar{}}(C;s,r).
+\]
+The interchange is justified by finiteness of \(N\). \(\square\)
+
+<!-- lean: Formalism.UG.P.sf_cs -->
+**Theorem 4 (Cauchy–Schwarz identity).** Let \(D\) be a Hermitian complex \(N\times N\) matrix. For all \(r,s\in\mathbb C^N\),
+\[
+\begin{aligned}
+&H_{\bar{}}\!\left(D;\ H_{\bar{}}(D;r,r)s-H_{\bar{}}(D;r,s)r,\ 
+H_{\bar{}}(D;r,r)s-H_{\bar{}}(D;r,s)r\right)\\
+&=H_{\bar{}}(D;r,r)\left(
+H_{\bar{}}(D;r,r)H_{\bar{}}(D;s,s)
+-\overline{H_{\bar{}}(D;r,s)}H_{\bar{}}(D;r,s)
+\right).
+\end{aligned}
+\]
+
+*Proof.* Apply Theorem 2 with scalars \(a=H_{\bar{}}(D;r,r)\) and \(b=-H_{\bar{}}(D;r,s)\), and with vectors \(s\) and \(r\). By Theorem 3, \(\overline{H_{\bar{}}(D;r,r)}=H_{\bar{}}(D;r,r)\) and \(H_{\bar{}}(D;s,r)=\overline{H_{\bar{}}(D;r,s)}\). Substitution and simplification yield the displayed identity. \(\square\)
+
+<!-- lean: Formalism.UG.P.sf_map -->
+**Theorem 5 (Transport of the form through a ring homomorphism).** Let \(R\) be a commutative ring, let \(N\) be finite, let \(\sigma:R\to R\) be a ring endomorphism, and let \(\tau:R\to\mathbb C\) be a ring homomorphism such that
+\[
+\tau(\sigma(z))=\overline{\tau(z)}
+\]
+for all \(z\in R\). Then for every \(N\times N\) matrix \(L\) over \(R\) and all \(x,y\in R^N\),
+\[
+\tau(H_\sigma(L;x,y))
+=H_{\bar{}}(\tau(L);\tau(x),\tau(y)),
+\]
+where \(\tau(L)_{ij}=\tau(L_{ij})\) and \(\tau(x)_i=\tau(x_i)\).
+
+*Proof.* Expand \(H_\sigma(L;x,y)\). Since \(\tau\) is a ring homomorphism, it commutes with finite sums and products. The only extra input is the identity \(\tau(\sigma(x_i))=\overline{\tau(x_i)}\), which gives the conjugation in the transported form. \(\square\)
+
+<!-- lean: Formalism.UG.P.sf_gram -->
+**Theorem 6 (Gram matrix identity).** Let \(S\) be a commutative ring, let \(N\) be finite, let \(\rho:S\to S\) be a ring endomorphism, and let \(J,M\) be \(N\times N\) matrices over \(S\). For all \(a,b\in N\),
+\[
+(\operatorname{ct}_\rho(M)JM)_{ab}
+=H_\rho(J;\operatorname{col}_a(M),\operatorname{col}_b(M)),
+\]
+where \(\operatorname{col}_a(M)_k=M_{ka}\).
+
+*Proof.* Expanding the matrix product gives
+\[
+(\operatorname{ct}_\rho(M)JM)_{ab}
+=\sum_{i,j}\rho(M_{ia})J_{ij}M_{jb}.
+\]
+This is exactly the defining sum for \(H_\rho(J;\operatorname{col}_a(M),\operatorname{col}_b(M))\). \(\square\)
+
+<!-- lean: Formalism.UG.P.sf_single -->
+**Theorem 7 (Standard basis vector).** Let \(T\) be a commutative ring, let \(N\) be finite, let \(\theta:T\to T\) be a ring endomorphism, let \(W\) be an \(N\times N\) matrix over \(T\), let \(i\in N\), and let \(z\in T^N\). If \(e_i\) is the standard basis vector with \(1\) in the \(i\)-th position and \(0\) elsewhere, then
+\[
+H_\theta(W;e_i,z)=(Wz)_i.
+\]
+
+*Proof.* In the defining double sum, the first coordinate must be \(i\), since all other standard basis entries vanish. Thus only
+\[
+\sum_{j}\theta(1)W_{ij}z_j=\sum_j W_{ij}z_j=(Wz)_i
+\]
+remains. \(\square\)
+
+<!-- lean: Formalism.UG.P.sf_sign -->
+**Theorem 8 (Uniform real sign).** Let \(F,E\) be fields with \(E\) an \(F\)-algebra, let \(N\) be finite, let \(\sigma:E\to E\) be an \(F\)-algebra endomorphism, let \(J\) be an \(N\times N\) matrix over \(E\), and let \(\tau:E\to\mathbb C\) be a ring homomorphism such that
+\[
+\tau(\sigma(z))=\overline{\tau(z)}
+\]
+for all \(z\in E\). Assume that \(H_\sigma(J;\cdot,\cdot)\) is definite at every ring homomorphism \(\iota:F\to\mathbb R\). Then there exists \(s\in\mathbb R\) with \(s^2>0\) such that for every \(x\in E^N\) there is \(t_x\in\mathbb R\) satisfying
+\[
+\tau(H_\sigma(J;x,x))=t_x
+\]
+as a complex number, and
+\[
+x\ne0\implies 0<s\,t_x,
+\qquad
+0\le s\,t_x.
+\]
+
+*Proof.* For \(a\in F\), the endomorphism \(\sigma\) fixes the image of \(a\) because it is an \(F\)-algebra endomorphism. The compatibility \(\tau(\sigma(z))=\overline{\tau(z)}\) therefore gives \(\tau(a)=\overline{\tau(a)}\), so \(\tau(a)\) is real. Define \(\iota:F\to\mathbb R\) by \(\iota(a)=\operatorname{Re}\tau(a)\). The real-valuedness of \(\tau(a)\) makes \(\iota\) a ring homomorphism, and \(\tau(a)=\iota(a)\) for all \(a\in F\).
+
+Apply definiteness to this embedding \(\iota\). In the positive case set \(s=1\); in the negative case set \(s=-1\). If \(x=0\), then \(H_\sigma(J;x,x)=0\), so take \(t_x=0\). If \(x\ne0\), definiteness supplies \(a\in F\) with \(H_\sigma(J;x,x)=a\) and with \(\iota(a)>0\) or \(\iota(a)<0\) according to the chosen case. Since \(\tau(a)=\iota(a)\) is real, take \(t_x=\iota(a)\). The sign condition \(0<s\,t_x\) follows directly from the choice of \(s\), and \(0\le s\,t_x\) follows as well. In all cases \(s^2=1>0\). \(\square\)
+
+<!-- lean: Formalism.UG.P.sf_bound -->
+**Theorem 9 (Entrywise bound for unitary matrices).** Let \(F',E'\) be fields with \(E'\) an \(F'\)-algebra, let \(N'\) be finite, let \(\sigma':E'\to E'\) be an \(F'\)-algebra endomorphism, let \(J'\) be an \(N'\times N'\) matrix over \(E'\), and let \(\tau':E'\to\mathbb C\) be a ring homomorphism such that
+\[
+\tau'(\sigma'(z))=\overline{\tau'(z)}
+\]
+for all \(z\in E'\). Assume that \(J'\) is Hermitian with respect to \(\sigma'\) and that \(H_{\sigma'}(J';\cdot,\cdot)\) is definite at every ring homomorphism \(F'\to\mathbb R\). If \(g'\) is an \(N'\times N'\) matrix over \(E'\) satisfying
+\[
+\operatorname{ct}_{\sigma'}(g')J'g'=J',
+\]
+then for all \(i',j'\in N'\),
+\[
+\lVert \tau'((J'g')_{i'j'})\rVert
 \le
-\bigl\|\tau(J_{i i})\bigr\|+\bigl\|\tau(J_{j j})\bigr\|.
-$$
+\lVert \tau'(J'_{i'i'})\rVert
++
+\lVert \tau'(J'_{j'j'})\rVert.
+\]
 
-The proof uses D8 (`sf_sign`) to obtain a real sign $s$ with $0<s^2$ and the sign properties for all vectors. From the Hermitian hypothesis and the commutation hypothesis, it derives that the complex matrix $J^{(\tau)}$ satisfies
+*Proof.* Apply Theorem 8 to obtain \(s\in\mathbb R\) with \(s^2>0\) and with the sign condition for every vector over \(E'\). Put \(A'_{ij}=\tau'(J'_{ij})\). The Hermitian property of \(J'\) and the compatibility of \(\tau'\) with \(\sigma'\) give
+\[
+\overline{A'_{ba}}=\overline{\tau'(J'_{ba})}
+=\tau'(\sigma'(J'_{ba}))
+=\tau'(J'_{ab})=A'_{ab},
+\]
+so \(A'\) is Hermitian.
 
-$$
-\overline{(J^{(\tau)})_{b a}}=(J^{(\tau)})_{a b}.
-$$
+Let \(e_{i'}\) be the standard basis vector and let \(v_{j'}\) be the \(j'\)-th column of \(g'\). By Theorems 6 and 7,
+\[
+\tau'((J'g')_{i'j'})=H_{\bar{}}(A';\tau'(e_{i'}),\tau'(v_{j'})),
+\]
+and similarly
+\[
+\tau'(J'_{i'i'})=H_{\bar{}}(A';\tau'(e_{i'}),\tau'(e_{i'})),
+\qquad
+\tau'(J'_{j'j'})=H_{\bar{}}(A';\tau'(v_{j'}),\tau'(v_{j'})).
+\]
+Set
+\[
+a'=\tau'(J'_{i'i'}),\qquad b'=\tau'(J'_{j'j'}),\qquad c'=\tau'((J'g')_{i'j'}).
+\]
+Consider the vector \(w'=J'_{i'i'}v_{j'}-(J'g')_{i'j'}e_{i'}\) over \(E'\). Applying Theorem 8 to \(w'\) gives a real number \(t_{w'}\) with \(0\le s\,t_{w'}\) and
+\[
+\tau'(H_{\sigma'}(J';w',w'))=t_{w'}.
+\]
+Using Theorem 2, the Hermitian property of \(A'\), and Theorem 4, the left-hand side equals
+\[
+a'(a'b'-|c'|^2).
+\]
+Since \(e_{i'}\ne0\), Theorem 8 applied to \(e_{i'}\) gives \(0<s\,a'\). Combining \(0\le s\,t_{w'}\) with \(t_{w'}=a'(a'b'-|c'|^2)\) yields
+\[
+|c'|^2\le a'b'.
+\]
+In particular \(a'b'\ge0\), and therefore
+\[
+|c'|\le |a'|+|b'|.
+\]
+Finally \(\lVert\tau'((J'g')_{i'j'})\rVert=|c'|\), \(\lVert\tau'(J'_{i'i'})\rVert=|a'|\), and \(\lVert\tau'(J'_{j'j'})\rVert=|b'|\), giving the claimed inequality. \(\square\)
 
-It then uses D7 (`sf_single`) to identify
+<!-- lean: Formalism.UG.P.UG_stabilizer_finite -->
+**Theorem 10 (Stabilizer finiteness).** Let \(F'',E''\) be number fields with \(E''\) an \(F''\)-algebra, let \(N''\) be finite, let \(\sigma'':E''\to E''\) be an \(F''\)-algebra endomorphism, and let \(J''\) be an \(N''\times N''\) matrix over \(E''\). Assume:
 
-$$
-(J g)_{i j}=\mathcal H_\sigma(J;e_i,\,(g_{k j})_k),
-$$
+1. for every ring homomorphism \(\tau'':E''\to\mathbb C\), one has \(\tau''(\sigma''(z))=\overline{\tau''(z)}\) for all \(z\in E''\);
+2. \(J''\) is Hermitian with respect to \(\sigma''\);
+3. \(\det J''\) is a unit of \(E''\);
+4. \(H_{\sigma''}(J'';\cdot,\cdot)\) is totally definite;
+5. \(\Lambda''\) is a finite \(\mathcal O_{E''}\)-submodule of \((E'')^{N''}\) whose \(E''\)-linear span is all of \((E'')^{N''}\).
 
-and D6 (`sf_gram`) together with the equation $\mathcal T_\sigma(g)Jg=J$ to identify
+Then \(\operatorname{Lev}_{\sigma''}(J'',\Lambda'')\) is finite.
 
-$$
-\mathcal H_\sigma(J;(g_{k j})_k,(g_{k j})_k)=J_{j j},
-$$
+*Proof.* By Theorem 1 applied to the entries \(J''_{ik}\), choose \(d_{J''}\in E''\setminus\{0\}\), integral over \(\mathbb Z\), such that \(d_{J''}J''_{ik}\) is integral over \(\mathbb Z\) for all \(i,k\). Since \(\Lambda''\) is finite as an \(\mathcal O_{E''}\)-module, it is finitely generated; choose a finite generating set \(S''\subset\Lambda''\) over \(\mathcal O_{E''}\). Applying Theorem 1 to all coordinates of all elements of \(S''\), choose \(d_{\Lambda''}\in E''\setminus\{0\}\), integral over \(\mathbb Z\), such that \(d_{\Lambda''}s_k\) is integral over \(\mathbb Z\) for all \(s\in S''\) and all coordinates \(k\). Then for every \(v\in\Lambda''\) and every \(k\), the element \(d_{\Lambda''}v_k\) is integral over \(\mathbb Z\): indeed, \(v\) is an \(\mathcal O_{E''}\)-linear combination of elements of \(S''\), and integrality is preserved by sums, products, and multiplication by elements of \(\mathcal O_{E''}\).
 
-and also
+For each \(j\in N''\), the standard basis vector \(e_j\) lies in the \(E''\)-span of \(\Lambda''\). Write \(e_j=\sum_{\ell}f_\ell v_\ell\) with \(f_\ell\in E''\) and \(v_\ell\in\Lambda''\). By Theorem 1 applied to the finite family \((f_\ell)\), choose \(c''_j\in E''\setminus\{0\}\), integral over \(\mathbb Z\), such that \(c''_j f_\ell\) is integral over \(\mathbb Z\) for every \(\ell\). Since \(\mathcal O_{E''}\) is the integral closure of \(\mathbb Z\) in \(E''\), each \(c''_j f_\ell\) lies in \(\mathcal O_{E''}\). Hence
+\[
+c''_j e_j=\sum_\ell (c''_j f_\ell)v_\ell\in\Lambda''.
+\]
+Thus \(c''_j\ne0\) and \(c''_j e_j\in\Lambda''\).
 
-$$
-\mathcal H_\sigma(J;e_i,e_i)=J_{i i}.
-$$
-
-Using D5 (`sf_map`), these identities are transported through $\tau$ to the complex Hermitian form $H(J^{(\tau)};\cdot,\cdot)$.
-
-The sign property from D8 is applied to three vectors: $e_i$, the column $(g_{k j})_k$, and the combination
-
-$$
-J_{i i}\cdot (g_{k j})_k-\bigl((J g)_{i j}\bigr)\cdot e_i.
-$$
-
-The resulting real numbers are called $t_a,t_b,t_w$. The proof then rewrites the value of $H$ on this combination using D4 (`sf_cs`). This yields the identity
-
-$$
-t_a\bigl(t_a t_b-\operatorname{normSq}(\tau((J g)_{i j}))\bigr)=t_w.
-$$
-
-Since $0<s^2$, $0<s t_a$, and $0\le s t_w$, it follows that
-
-$$
-\|\tau((J g)_{i j})\|^2\le t_a t_b.
-$$
-
-Finally $t_a t_b\le |t_a||t_b|$, and the equalities $\tau(J_{i i})=t_a$, $\tau(J_{j j})=t_b$ give the stated bound.
-
----
-
-## D10. `Formalism.UG.P.UG_stabilizer_finite`
-
-The theorem has no explicit parameters. Its conclusion is exactly the proposition
-
-$$
-\text{Formalism.UG.StabFinite}.
-$$
-
-Unfolding that reference proposition, the theorem proves the following statement.
-
-Let $F,E$ be fields with `NumberField F`, `NumberField E`, and `Algebra F E`. Let $n$ be a finite type with decidable equality. Let $\sigma:E\to E$ be an $F$-algebra endomorphism, and let $J$ be an $n\times n$ matrix over $E$. Assume:
-
-1. for every $\tau:E\to\mathbb C$,
-   
-
-$$
-\tau\circ(\sigma:E\to E)=\overline{\cdot}\circ\tau;
-$$
-
-2. `Formalism.UG.IsHerm (σ:E→E) J`;
-3. $J_{\det}$ is a unit;
-4. `Formalism.UG.IsTotDef σ J`.
-
-Then for every submodule $\Lambda$ of $n\to E$ over the ring of integers $\mathcal O_E$, if $\Lambda$ is finite as a module over $\mathcal O_E$ and its $E$-linear span is the whole space, then the subgroup
-
-$$
-\text{Formalism.UG.level (σ:E→E) J Λ}
-$$
-
-is finite.
-
-The proof proceeds as follows.
-
-First, D1 (`sf_den`) is applied to the finite family of entries of $J$, giving a nonzero element $d_J:E$, integral over $\mathbb Z$, such that every $d_J J_{i j}$ is integral over $\mathbb Z$.
-
-Since $\Lambda$ is a finite module over $\mathcal O_E$, the proof uses `Module.Finite.iff_fg.mp` to obtain a finite generating set $S\subseteq \Lambda$. Applying D1 again to the finite family of coordinates of the elements of $S$, one obtains a nonzero element $d_L:E$, integral over $\mathbb Z$, such that $d_L v_k$ is integral over $\mathbb Z$ for every $v\in S$ and every coordinate $k:n$. By induction over the $\mathcal O_E$-span of $S$, this integrality property extends to all $v\in\Lambda$: for every $v\in\Lambda$ and every $k:n$, the element $d_L v_k$ is integral over $\mathbb Z$. This uses that elements of $\mathcal O_E$ are integral over $\mathbb Z$ and that $\Lambda$ is closed under $\mathcal O_E$-scalar multiplication.
-
-Next, using that the $E$-span of $\Lambda$ is the whole space, the proof shows that for each coordinate $j:n$, there exists a nonzero $c_j:E$ such that
-
-$$
-c_j e_j\in \Lambda.
-$$
-
-Indeed, $e_j$ is an $E$-linear combination of elements of $\Lambda$; clearing denominators for the finitely many coefficients via D1 and using integral closedness of $\mathcal O_E$ in $E$, one obtains such a $c_j$.
-
-The proof then defines a real-valued function
-
-$$
-\beta(\phi,i,j)
+There are finitely many embeddings \(E''\to\mathbb C\), so the function
+\[
+\beta''(\phi,i,j)
 =
-\|\phi(d_J d_L c_j)\|
-\Bigl(
-\|\phi(J_{i i})\|+\|\phi(J_{j j})\|
-\Bigr),
-$$
+\lVert\phi(d_{J''}d_{\Lambda''}c''_j)\rVert
+\bigl(
+\lVert\phi(J''_{ii})\rVert+\lVert\phi(J''_{jj})\rVert
+\bigr)
+\]
+is bounded above; choose \(B''\in\mathbb R\) with \(\beta''(\phi,i,j)\le B''\) for all \(\phi,i,j\). Let
+\[
+T''=\{x\in E'': x\text{ is integral over }\mathbb Z
+\text{ and }\lVert\phi(x)\rVert\le B''
+\text{ for every }\phi:E''\to\mathbb C\}.
+\]
+By the standard finiteness theorem for algebraic integers with bounded complex embeddings, \(T''\) is finite.
 
-where $\phi:E\to\mathbb C$ ranges over ring homomorphisms and $i,j:n$. The range of $\beta$ is finite, so it has a real upper bound $B$. Define
+Now take \(g\in\operatorname{Lev}_{\sigma''}(J'',\Lambda'')\) and indices \(i,j\in N''\). Put
+\[
+x_{ij}=d_{J''}d_{\Lambda''}c''_j (J''g)_{ij}.
+\]
+We claim \(x_{ij}\in T''\). First, since \(g\in\operatorname{Stab}(\Lambda'')\), the vector \(g(c''_j e_j)\) lies in \(\Lambda''\). Its \(k\)-th coordinate is \(c''_j g_{kj}\). Therefore
+\[
+x_{ij}
+=d_{J''}d_{\Lambda''}c''_j\sum_k J''_{ik}g_{kj}
+=\sum_k (d_{J''}J''_{ik})(d_{\Lambda''}c''_j g_{kj}).
+\]
+Each \(d_{J''}J''_{ik}\) is integral by the choice of \(d_{J''}\), and each \(d_{\Lambda''}c''_j g_{kj}\) is integral because it is a coordinate of an element of \(\Lambda''\) multiplied by \(d_{\Lambda''}\). Hence \(x_{ij}\) is integral over \(\mathbb Z\).
 
-$$
-T=\{x\in E:\ x\text{ is integral over }\mathbb Z
-\text{ and for all }\phi:E\to\mathbb C,\ \|\phi(x)\|\le B\}.
-$$
+For any \(\phi:E''\to\mathbb C\),
+\[
+\lVert\phi(x_{ij})\rVert
+=
+\lVert\phi(d_{J''}d_{\Lambda''}c''_j)\rVert
+\lVert\phi((J''g)_{ij})\rVert.
+\]
+Since \(g\in U_{\sigma''}(J'')\), Theorem 9 applied to \(F'',E'',\sigma'',J'',\phi,g\) gives
+\[
+\lVert\phi((J''g)_{ij})\rVert
+\le
+\lVert\phi(J''_{ii})\rVert+\lVert\phi(J''_{jj})\rVert.
+\]
+Thus \(\lVert\phi(x_{ij})\rVert\le\beta''(\phi,i,j)\le B''\). Hence \(x_{ij}\in T''\).
 
-The set $T$ is finite by `NumberField.Embeddings.finite_of_norm_le`.
-
-For $g$ in the level subgroup and for all $i,j:n$, the proof shows
-
-$$
-d_J d_L c_j (J g)_{i j}\in T.
-$$
-
-The integrality part is obtained by expanding
-
-$$
-(J g)_{i j}=\sum_k J_{i k} g_{k j}
-$$
-
-and using the previously established integrality of $d_J J_{i k}$ and of $d_L c_j g_{k j}$. The latter follows because $c_j e_j\in\Lambda$ and the stabilizer condition for $g$ gives $g(c_j e_j)\in\Lambda$, whose $k$-th coordinate is $c_j g_{k j}$. The norm bound follows from D9 (`sf_bound`) applied to the matrix $g$, the embedding $\phi$, the Hermitian hypothesis, and the definiteness part of `IsTotDef`.
-
-Finally, the proof defines a map from the level subgroup to the finite type of functions $n\to n\to T$ by sending $g$ to the family of elements
-
-$$
-d_J d_L c_j (J g)_{i j}\in T.
-$$
-
-This map is injective. Indeed, if two elements $g,g'$ have the same image, then the nonzero factors $d_J,d_L,c_j$ can be cancelled, giving $J g=J g'$. Since $J_{\det}$ is a unit, `Matrix.isUnit_iff_isUnit_det` makes $J$ a unit matrix, and left cancellation gives $g=g'$. Therefore the level subgroup embeds into a finite type, so it is finite by `Finite.of_injective`. This proves `Formalism.UG.StabFinite`.
+The map
+\[
+g\longmapsto (x_{ij})_{i,j\in N''}
+\]
+sends \(\operatorname{Lev}_{\sigma''}(J'',\Lambda'')\) into the finite set \((T'')^{N''\times N''}\). It is injective: if two elements \(g,g'\) have the same image, then for all \(i,j\),
+\[
+d_{J''}d_{\Lambda''}c''_j (J''g)_{ij}
+=
+d_{J''}d_{\Lambda''}c''_j (J''g')_{ij}.
+\]
+Since \(d_{J''}\), \(d_{\Lambda''}\), and every \(c''_j\) are nonzero, it follows that \(J''g=J''g'\). By condition 3, \(J''\) is invertible, so \(g=g'\). Therefore the level embeds into a finite set and is finite. \(\square\)

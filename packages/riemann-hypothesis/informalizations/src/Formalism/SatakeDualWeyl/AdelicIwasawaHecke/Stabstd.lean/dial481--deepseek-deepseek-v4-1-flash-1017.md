@@ -1,188 +1,96 @@
 ---
 module: "src/Formalism/SatakeDualWeyl/AdelicIwasawaHecke/Stabstd.lean"
-declarations: ["Formalism.UG.P.stabilizer_standard_lattice"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "c1c360378577ff3f14e65a33aa9a1bb5b453f043e44c55e60832577ce916ebb4", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 5, "undecided": 3, "verified": 1, "wrong": 1}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is placed in a `noncomputable section`, inside the namespace `Formalism.UG.P`, and it opens the `Matrix` namespace. It introduces no new definitions, structures, classes, or instances; the listed declarations are all theorems.
+Let \(R\) and \(A\) be commutative rings, let \(A\) be an \(R\)-algebra with structure map \(\iota:R\to A\), and let \(I\) be a finite set. Write \(A^I\) for the set of functions \(I\to A\), and let \(\mathrm{GL}_I(A)\) act on \(A^I\) by matrix-vector multiplication.
 
-The ambient section variables are:
+The central object is the standard lattice
+\[
+L=\{v\in A^I : v_i\in \iota(R)\ \text{for every }i\in I\}.
+\]
+This is an \(R\)-submodule of \(A^I\), with scalar action through \(\iota\). Let
+\[
+H=\{g\in \mathrm{GL}_I(A) : v\in L \iff gv\in L\ \text{for all }v\in A^I\}
+\]
+be the stabilizer of \(L\) in \(\mathrm{GL}_I(A)\). For a ring homomorphism \(\varphi:R\to A\), let \(\beta_\varphi:\mathrm{GL}_I(R)\to\mathrm{GL}_I(A)\) be the base-change homomorphism sending a unit matrix \(u=(u_{ij})\) to the unit matrix with entries \(\varphi(u_{ij})\).
 
-- `A` and `R`, each a type in `Type`, with `[CommRing A]`, `[CommRing R]`, and `[Algebra R A]`;
-- `n`, a type in `Type`, with `[Fintype n]` and `[DecidableEq n]`.
+The main theorem states that if the structure map \(\iota:R\to A\) is injective, then the stabilizer \(H\) is exactly the image of \(\beta_\iota\). The proof uses the standard basis vectors to force every entry of a stabilizer element into \(\iota(R)\), then uses injectivity of \(\iota\) to lift the whole matrix to a unit over \(R\).
 
-For each theorem below I state the assumptions that actually occur in its statement. In particular, D1 needs no finiteness of `n`; D2 needs only `[Fintype n]` for matrix-vector multiplication; D3 and D4 use `GL`, hence need both `[Fintype n]` and `[DecidableEq n]`. D4 does not need the algebra structure `[Algebra R A]` in its statement.
+<!-- lean: Formalism.UG.P.mem_stdLat_iff' -->
+**Lemma 1 (Coordinate description of the standard lattice).** For \(v\in A^I\), one has \(v\in L\) if and only if \(v_i\in\iota(R)\) for every \(i\in I\).
 
-Notation used below: `GL n A` is the group of invertible `n × n` matrices over `A`; for a unit `g` in `GL n A`, write `[g]` for its underlying matrix. For a matrix `M` and a vector `x`, write `M x` for matrix-vector multiplication. If `φ : R →+* A` is a ring homomorphism, write `φ(M)` for entrywise application of `φ` to a matrix `M`. Let `ι = algebraMap R A`. The reference standard lattice is
+This is immediate from the definition of \(L\).
 
-$$
-\Lambda=\operatorname{stdLat}_{n,A}(R)\subseteq n\to A.
-$$
+<!-- lean: Formalism.UG.P.map_mulVec_mem_stdLat -->
+**Lemma 2 (Matrices over \(R\) preserve the standard lattice after base change).** Let \(P\in \mathrm{Mat}_I(R)\) and let \(w\in L\). Then \(P^\iota w\in L\), where \(P^\iota\) denotes the matrix over \(A\) obtained by applying \(\iota\) entrywise to \(P\).
 
----
+Indeed, by Lemma 1 choose \(y_j\in R\) with \(w_j=\iota(y_j)\) for each \(j\in I\). For every \(i\in I\),
+\[
+(P^\iota w)_i=\sum_{j\in I}\iota(P_{ij})\iota(y_j)
+=\iota\!\left(\sum_{j\in I}P_{ij}y_j\right),
+\]
+so \((P^\iota w)_i\in\iota(R)\). Since \(I\) is finite, the sum is finite. Lemma 1 now gives \(P^\iota w\in L\).
 
-## D1. `Formalism.UG.P.mem_stdLat_iff'`
+<!-- lean: Formalism.UG.P.entries_mem_of_mem_stabGL -->
+**Lemma 3 (Entries of a stabilizer element lie in the image of the structure map).** Let \(g\in H\). Then for all \(i,j\in I\), the matrix entry \(g_{ij}\) lies in \(\iota(R)\).
 
-Let `A` and `R` be commutative rings with `A` an `R`-algebra, let `n` be a type, and let `x : n → A`. The theorem states
+For fixed \(j\in I\), let \(e_j\in A^I\) be the standard vector with \(1\) in the \(j\)-th coordinate and \(0\) elsewhere. Since \(1=\iota(1)\) and \(0=\iota(0)\), Lemma 1 gives \(e_j\in L\). Because \(g\) stabilizes \(L\), we have \(ge_j\in L\). The \(i\)-th coordinate of \(ge_j\) is
+\[
+(ge_j)_i=\sum_{k\in I}g_{ik}(e_j)_k=g_{ij}.
+\]
+By Lemma 1, \(g_{ij}\in\iota(R)\).
 
-$$
-x\in \Lambda
-\iff
-\forall i:n,\quad x_i\in \operatorname{range}(\iota),
-$$
+<!-- lean: Formalism.UG.P.coe_bc -->
+**Lemma 4 (Underlying matrix of base change).** Let \(\varphi:R\to A\) be a ring homomorphism and let \(u\in\mathrm{GL}_I(R)\). The underlying matrix of \(\beta_\varphi(u)\) is obtained from the underlying matrix of \(u\) by applying \(\varphi\) entrywise. Thus
+\[
+\bigl(\beta_\varphi(u)\bigr)_{ij}=\varphi(u_{ij})
+\]
+for all \(i,j\in I\).
 
-where $\iota=\operatorname{algebraMap} R A$. Equivalently, a vector belongs to the standard lattice exactly when every one of its coordinates lies in the image of `R` in `A`.
+This is the definition of the base-change homomorphism.
 
-The proof unfolds `stdLat`, `Submodule.mem_pi`, and the range of the algebra linear map, then simplifies. It uses only the definitions and no earlier result from this module.
+<!-- lean: Formalism.UG.P.stabilizer_standard_lattice -->
+**Theorem 5 (Stabilizer of the standard lattice).** Assume that the structure map \(\iota:R\to A\) is injective. Then
+\[
+H=\operatorname{range}(\beta_\iota).
+\]
+Equivalently, an element \(g\in\mathrm{GL}_I(A)\) stabilizes \(L\) if and only if \(g=\beta_\iota(u)\) for some \(u\in\mathrm{GL}_I(R)\).
 
----
+First prove \(H\subseteq \operatorname{range}(\beta_\iota)\). Let \(q\in H\). By Lemma 3, every entry \(q_{ij}\) lies in \(\iota(R)\). Since \(\iota\) is injective, there are unique \(c_{ij}\in R\) with \(\iota(c_{ij})=q_{ij}\). Let \(C=(c_{ij})\) be the corresponding matrix over \(R\). Also \(q^{-1}\in H\), because \(H\) is a subgroup of \(\mathrm{GL}_I(A)\). Applying Lemma 3 to \(q^{-1}\), choose \(d_{ij}\in R\) with \(\iota(d_{ij})=(q^{-1})_{ij}\), and let \(D=(d_{ij})\). By construction,
+\[
+C^\iota=q,\qquad D^\iota=q^{-1}.
+\]
+Because \(\iota\) is a ring homomorphism, entrywise application of \(\iota\) respects matrix multiplication. Hence
+\[
+(CD)^\iota=C^\iota D^\iota=q q^{-1}=1.
+\]
+Injectivity of \(\iota\) implies that the entrywise map on matrices is injective: if two matrices over \(R\) have the same entrywise images under \(\iota\), then all corresponding entries are equal. Therefore \(CD=1\). Similarly,
+\[
+(DC)^\iota=D^\iota C^\iota=q^{-1}q=1,
+\]
+so \(DC=1\). Thus \(C\in\mathrm{GL}_I(R)\), and Lemma 4 gives \(\beta_\iota(C)=q\). Therefore \(q\in\operatorname{range}(\beta_\iota)\).
 
-## D2. `Formalism.UG.P.map_mulVec_mem_stdLat`
+Conversely, let \(s\in\mathrm{GL}_I(R)\). We show that \(\beta_\iota(s)\in H\). Let \(z\in A^I\). If \(z\in L\), then Lemma 2 applied to the underlying matrix of \(s\) gives
+\[
+\beta_\iota(s)z=s^\iota z\in L.
+\]
+Conversely, suppose \(\beta_\iota(s)z\in L\). Apply Lemma 2 to the underlying matrix of \(s^{-1}\) and to the vector \(\beta_\iota(s)z\). Then
+\[
+(s^{-1})^\iota s^\iota z\in L.
+\]
+But
+\[
+(s^{-1})^\iota s^\iota=(s^{-1}s)^\iota=1^\iota=1,
+\]
+so this vector is \(z\). Hence \(z\in L\). Therefore \(z\in L\) if and only if \(\beta_\iota(s)z\in L\), for every \(z\in A^I\). Thus \(\beta_\iota(s)\in H\), proving \(\operatorname{range}(\beta_\iota)\subseteq H\).
 
-Let `A` and `R` be commutative rings with `A` an `R`-algebra, let `n` be a finite type, let `M` be an `n × n` matrix over `R`, let `x : n → A`, and assume
-
-$$
-x\in \Lambda.
-$$
-
-Then
-
-$$
-\iota(M)\,x\in \Lambda,
-$$
-
-where $\iota=\operatorname{algebraMap} R A$ and $\iota(M)$ is the matrix over `A` obtained by applying `ι` entrywise to `M`.
-
-The proof uses D1. From `x ∈ Λ`, choose for each coordinate `j` an element `y_j ∈ R` with `x_j = ι(y_j)`. Thus `x` is the coordinatewise `ι`-image of the vector `y`. For each coordinate `i`, the `i`-th coordinate of `ι(M)x` is
-
-$$
-\sum_j \iota(M_{ij})\,x_j
-=
-\sum_j \iota(M_{ij})\,\iota(y_j)
-=
-\iota\!\left(\sum_j M_{ij}y_j\right),
-$$
-
-which lies in the range of `ι`. Applying D1 in the reverse direction shows `ι(M)x ∈ Λ`. The calculation uses additivity and multiplicativity of `ι`.
-
----
-
-## D3. `Formalism.UG.P.entries_mem_of_mem_stabGL`
-
-Let `A` and `R` be commutative rings with `A` an `R`-algebra, let `n` be a finite type with decidable equality, let `h ∈ GL n A`, assume
-
-$$
-h\in \operatorname{stabGL}(\Lambda),
-$$
-
-and let `i j : n`. Then
-
-$$
-[h]_{ij}\in \operatorname{range}(\iota),
-$$
-
-where $\iota=\operatorname{algebraMap} R A$.
-
-The proof uses D1. Let `e_j` be the standard vector with coordinate `1` at `j` and `0` elsewhere. By D1, `e_j ∈ Λ`: its `j`-th coordinate is `1 = ι(1)`, and all other coordinates are `0 = ι(0)`. Since `h` stabilizes `Λ`, the vector `h e_j` also lies in `Λ`. Applying D1 to `h e_j`, every coordinate of `h e_j` lies in the range of `ι`. But the `i`-th coordinate is
-
-$$
-(h e_j)_i=\sum_k [h]_{ik}(e_j)_k=[h]_{ij}.
-$$
-
-Hence `[h]_{ij}` lies in the range of `ι`.
-
----
-
-## D4. `Formalism.UG.P.coe_bc`
-
-Let `A` and `R` be commutative rings, let `n` be a finite type with decidable equality, let `φ : R →+* A` be a ring homomorphism, and let `u ∈ GL n R`. Then the underlying matrix of the base-changed unit `bc φ u` is the entrywise `φ`-image of the underlying matrix of `u`:
-
-$$
-[\operatorname{bc}_\varphi(u)]=\varphi([u]).
-$$
-
-This is an equality of `n × n` matrices over `A`. The statement does not require an `R`-algebra structure on `A`. The proof is definitional: `bc` is defined by applying the entrywise matrix map induced by `φ` to the underlying unit, so the coercion to matrices is exactly the stated entrywise map.
-
----
-
-## D5. `Formalism.UG.P.stabilizer_standard_lattice`
-
-The theorem has no outer parameters in its statement. It proves the proposition `Formalism.UG.StabStd`, which says:
-
-For all types `A` and `R` in `Type`, with `[CommRing A]`, `[CommRing R]`, and `[Algebra R A]`, for every type `n` in `Type` with `[Fintype n]` and `[DecidableEq n]`, if
-
-$$
-\operatorname{algebraMap} R A : R\to A
-$$
-
-is injective, then
-
-$$
-\operatorname{stabGL}(\operatorname{stdLat}_{n,A}(R))
-=
-\operatorname{range}\bigl(\operatorname{bc}_{\operatorname{algebraMap} R A}\bigr)
-$$
-
-as subgroups of `GL n A`.
-
-The proof proves equality of subgroups by extensionality, taking an arbitrary `g ∈ GL n A` and proving both inclusions.
-
-Forward inclusion: assume `g ∈ stabGL(Λ)`. Since the stabilizer is a subgroup, also `g⁻¹ ∈ stabGL(Λ)`. Apply D3 to `g` and to `g⁻¹` to obtain, for all `i j : n`, elements `r_{ij}, r'_{ij} ∈ R` such that
-
-$$
-[g]_{ij}=\iota(r_{ij}),\qquad [g^{-1}]_{ij}=\iota(r'_{ij}),
-$$
-
-where $\iota=\operatorname{algebraMap} R A$. Let `M = (r_{ij})` and `M' = (r'_{ij})` be the corresponding `n × n` matrices over `R`. Then `ι(M)=[g]` and `ι(M')=[g^{-1}]`.
-
-Because `ι` is injective, the entrywise map on matrices induced by `ι` is injective. To prove `M M' = 1`, it suffices to prove `ι(M M') = 1`. But
-
-$$
-\iota(M M')=\iota(M)\iota(M')=[g][g^{-1}]=1.
-$$
-
-Similarly `M' M = 1` because
-
-$$
-\iota(M' M)=\iota(M')\iota(M)=[g^{-1}][g]=1.
-$$
-
-Thus `M` is an invertible matrix over `R` with inverse `M'`, so `M ∈ GL n R`. By D4, the underlying matrix of `bc_ι(M)` is `ι(M)=[g]`, hence `bc_ι(M)=g`. Therefore `g` lies in the range of `bc_ι`.
-
-Reverse inclusion: assume `g = bc_ι(u)` for some `u ∈ GL n R`. We must show `g ∈ stabGL(Λ)`, i.e. for every `x : n → A`,
-
-$$
-x\in \Lambda \iff g x\in \Lambda.
-$$
-
-If `x ∈ Λ`, apply D2 to the underlying matrix of `u`. This gives `ι([u])x ∈ Λ`. By D4 this vector is `g x`, so `g x ∈ Λ`.
-
-Conversely, assume `g x ∈ Λ`. Apply D2 to the underlying matrix of `u⁻¹` and the vector `g x`, obtaining
-
-$$
-\iota([u^{-1}])\,(g x)\in \Lambda.
-$$
-
-Since `g x = ι([u])x`, this vector equals
-
-$$
-\iota([u^{-1}])\iota([u])\,x
-=
-\iota([u^{-1}][u])\,x
-=
-\iota(1)\,x
-=
-x.
-$$
-
-Hence `x ∈ Λ`. Thus `g` stabilizes `Λ`, proving the reverse inclusion.
-
-The proof uses D3 in the forward inclusion and D2 together with D4 in the reverse inclusion; D1 is used indirectly through D2 and D3.
+Combining both inclusions gives \(H=\operatorname{range}(\beta_\iota)\). Injectivity of \(\iota\) was used precisely to lift entries uniquely and to reflect matrix equalities from \(A\) back to \(R\).

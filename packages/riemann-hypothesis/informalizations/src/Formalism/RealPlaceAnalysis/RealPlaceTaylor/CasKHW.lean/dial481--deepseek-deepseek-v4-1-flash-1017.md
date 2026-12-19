@@ -1,224 +1,214 @@
 ---
 module: "src/Formalism/RealPlaceAnalysis/RealPlaceTaylor/CasKHW.lean"
-declarations: ["Formalism.REAL.casKHW_two_rhoC", "Formalism.REAL.casKHW_coef", "Formalism.REAL.casKHW_arith", "Formalism.REAL.compactCasimirOnHighestWeight_holds"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "ae21edf44a30bbe983272d27467a3614119203e734a55fcc0fe86a445669b640", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 5, "undecided": 1, "verified": 4, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `Formalism.REAL`, inside a `noncomputable section`, and it opens `Finset`. Finite sums are therefore sums over finite types, and in this module the indices are always of the form `Fin n`. The type `Fin n` is used with its usual finite linear order. No ambient variables are declared once and for all; each declaration introduces its own parameters. The module uses the previously defined objects `rhoC`, `nsq`, `GlRel`, `KHighest`, `CasK`, and the proposition `CasKHighest` from the reference material. In D3, the space `V` is required to lie in `Type` (that is, Type 0), not in an arbitrary universe. The module contains no notation beyond standard finite-sum notation.
+The main result is the highest-weight Casimir eigenvalue formula: on a complex vector space equipped with a matrix of endomorphisms satisfying the \(\mathfrak{gl}_n\)-type commutation relations, every highest-weight vector for a two-colouring is acted on by the colour-restricted Casimir operator by the scalar \(Q(\mu+\rho_\varepsilon)-Q(\rho_\varepsilon)\). The central idea is to evaluate the Casimir summand by summand using the commutation relation and the highest-weight annihilation conditions, and then to reduce the total scalar to an elementary combinatorial identity involving the signed colour count \(\rho_\varepsilon\).
 
-## D1. `Formalism.REAL.casKHW_two_rhoC`
-
-Let $n$ be a natural number (implicit), let $\varepsilon : \mathrm{Fin}\,n \to \mathrm{Bool}$ be explicit, and let $a : \mathrm{Fin}\,n$ be explicit. Then, as an identity in $\mathbb R$,
-
-$$
-2\,\rho_C(\varepsilon)(a)
+Fix \(n\in\mathbb N\) and write \(I_n=\{0,1,\ldots,n-1\}\) with its usual order. Let \(\varepsilon:I_n\to\{\mathrm{true},\mathrm{false}\}\) be a two-valued colouring. For \(a\in I_n\), define
+\[
+\rho_\varepsilon(a)
 =
-\sum_{b\in \mathrm{Fin}\,n}
-\left(
-\mathbf 1_{\{a<b\ \text{and}\ \varepsilon(b)=\varepsilon(a)\}}
+\frac12\left(
+\#\{b\in I_n:a<b,\ \varepsilon(b)=\varepsilon(a)\}
 -
-\mathbf 1_{\{b<a\ \text{and}\ \varepsilon(b)=\varepsilon(a)\}}
-\right),
-$$
+\#\{b\in I_n:b<a,\ \varepsilon(b)=\varepsilon(a)\}
+\right).
+\]
+For real vectors \(u,v:I_n\to\mathbb R\), write
+\[
+\langle u,v\rangle=\sum_{a\in I_n}u_a v_a,
+\qquad
+Q(u)=\langle u,u\rangle=\sum_{a\in I_n}u_a^2.
+\]
+Let \(V\) be a complex vector space, and let \(E=(E_{ab})_{a,b\in I_n}\) be a family of complex-linear endomorphisms of \(V\). Products are composition in the order
+\[
+E_{ab}E_{cd}=E_{ab}\circ E_{cd},
+\]
+so \(E_{cd}\) acts first and \(E_{ab}\) acts second. The commutation relation under consideration is
+\[
+E_{ab}E_{cd}-E_{cd}E_{ab}
+=
+\delta_{bc}E_{ad}-\delta_{da}E_{cb}
+\tag{C}
+\]
+for all \(a,b,c,d\in I_n\), where \(\delta\) is the Kronecker delta.
 
-where each indicator is regarded as the real number $1$ or $0$, and $\rho_C$ is the reference function `Formalism.REAL.rhoC`.
+Given \(\mu:I_n\to\mathbb R\) and \(w\in V\), call \(w\) a weight vector with real weights \(\mu\) if
+\[
+E_{aa}w=\mu_a w
+\]
+for every \(a\in I_n\), identifying the real number \(\mu_a\) with the corresponding complex scalar. Call \(w\) highest-weight with respect to \(\varepsilon\) if it is a weight vector and, in addition,
+\[
+E_{ab}w=0
+\]
+whenever \(a<b\) and \(\varepsilon(a)=\varepsilon(b)\).
 
-The proof rewrites the sum of differences as the difference of the two sums, applies the finite-sum Boolean-counting lemma `Finset.sum_boole` to both sums, so that they become cardinalities of the corresponding filtered finite sets, then unfolds the definition of `rhoC` and finishes by elementary ring manipulation of real numbers.
+The colour-restricted Casimir operator is
+\[
+\mathcal C_{\varepsilon,E}
+=
+\sum_{a\in I_n}\sum_{b\in I_n}
+\mathbf 1_{\varepsilon(a)=\varepsilon(b)}\,E_{ab}E_{ba},
+\]
+where \(\mathbf 1_P\) denotes \(1\) if \(P\) holds and \(0\) otherwise. The highest-weight Casimir proposition asserts that for every complex vector space \(V\), every \(n\), every colouring \(\varepsilon\), every family \(E\) satisfying (C), every real weight vector \(\mu\), and every highest-weight vector \(w\), one has
+\[
+\mathcal C_{\varepsilon,E}w
+=
+\bigl(Q(\mu+\rho_\varepsilon)-Q(\rho_\varepsilon)\bigr)w,
+\]
+with the real scalar again viewed as a complex scalar.
 
-## D2. `Formalism.REAL.casKHW_coef`
+<!-- lean: Formalism.REAL.casKHW_two_rhoC -->
+**Lemma 1 (A doubled colour-signed rank equals a signed indicator sum).** For every two-valued colouring \(\varepsilon:I_n\to\{\mathrm{true},\mathrm{false}\}\) and every \(a\in I_n\),
+\[
+2\rho_\varepsilon(a)
+=
+\sum_{b\in I_n}
+\left(
+\mathbf 1_{a<b,\ \varepsilon(b)=\varepsilon(a)}
+-
+\mathbf 1_{b<a,\ \varepsilon(b)=\varepsilon(a)}
+\right).
+\]
 
-For a natural number $n$ (implicit), an explicit function $\varepsilon : \mathrm{Fin}\,n \to \mathrm{Bool}$, an explicit function $\mu : \mathrm{Fin}\,n \to \mathbb R$, and explicit indices $a,b : \mathrm{Fin}\,n$, the definition produces a real number
+**Proof.** By definition, \(\rho_\varepsilon(a)\) is one half of the difference of the two cardinalities appearing in its definition. Summing the two indicators over \(b\) counts exactly those two cardinalities, so the displayed identity follows immediately.
 
-$$
-c_{\varepsilon,\mu}(a,b).
-$$
+<!-- lean: Formalism.REAL.casKHW_coef -->
+**Definition 2 (The highest-weight coefficient).** For a two-valued colouring \(\varepsilon:I_n\to\{\mathrm{true},\mathrm{false}\}\) and a real weight vector \(\mu:I_n\to\mathbb R\), define
+\[
+c_{\varepsilon,\mu}(a,b)=
+\begin{cases}
+\mu_a^2, & \varepsilon(a)=\varepsilon(b),\ a=b,\\[2mm]
+\mu_a-\mu_b, & \varepsilon(a)=\varepsilon(b),\ a<b,\\[2mm]
+0, & \text{otherwise}.
+\end{cases}
+\]
+Thus \(c_{\varepsilon,\mu}(a,b)\) is a real number, which will be embedded into \(\mathbb C\) whenever it acts as a scalar on \(V\).
 
-Its value is specified as follows. If $\varepsilon(a)\neq \varepsilon(b)$, then $c_{\varepsilon,\mu}(a,b)=0$. If $\varepsilon(a)=\varepsilon(b)$, then:
-- if $a=b$, then $c_{\varepsilon,\mu}(a,b)=\mu(a)^2$;
-- if $a\neq b$ and $a<b$, then $c_{\varepsilon,\mu}(a,b)=\mu(a)-\mu(b)$;
-- otherwise, meaning $\varepsilon(a)=\varepsilon(b)$, $a\neq b$, and not $a<b$, the value is $0$.
+<!-- lean: Formalism.REAL.casKHW_term -->
+**Lemma 3 (The Casimir summands on a highest-weight vector).** Let \(V\) be a complex vector space, let \(E=(E_{ab})_{a,b\in I_n}\) be a family of complex-linear endomorphisms of \(V\) satisfying (C), let \(\mu:I_n\to\mathbb R\), and let \(w\in V\) be highest-weight with respect to \(\varepsilon\). Then for all \(a,b\in I_n\),
+\[
+\mathbf 1_{\varepsilon(a)=\varepsilon(b)}\,E_{ab}E_{ba}w
+=
+c_{\varepsilon,\mu}(a,b)w,
+\]
+where \(c_{\varepsilon,\mu}(a,b)\) is viewed as a complex scalar.
 
-Equivalently, the definition is the nested conditional
+**Proof.** If \(\varepsilon(a)\neq\varepsilon(b)\), both sides are zero by the definitions of the indicator and of \(c_{\varepsilon,\mu}\). Assume therefore that \(\varepsilon(a)=\varepsilon(b)\).
 
-$$
+If \(a=b\), the weight condition gives \(E_{aa}w=\mu_a w\), hence
+\[
+E_{aa}E_{aa}w=E_{aa}(\mu_a w)=\mu_a^2 w,
+\]
+which is \(c_{\varepsilon,\mu}(a,a)w\).
+
+If \(a<b\), apply (C) with \((a,b,c,d)=(a,b,b,a)\). This gives
+\[
+E_{ab}E_{ba}-E_{ba}E_{ab}=E_{aa}-E_{bb}.
+\]
+Applying both sides to \(w\), the highest-weight condition \(E_{ab}w=0\) kills \(E_{ba}E_{ab}w\), and the weight condition gives
+\[
+E_{ab}E_{ba}w=(\mu_a-\mu_b)w.
+\]
+This is \(c_{\varepsilon,\mu}(a,b)w\).
+
+If \(b<a\), then the highest-weight condition applied to the pair \((b,a)\) gives \(E_{ba}w=0\), because \(b<a\) and \(\varepsilon(b)=\varepsilon(a)\). Hence
+\[
+E_{ab}E_{ba}w=E_{ab}(0)=0,
+\]
+which is again \(c_{\varepsilon,\mu}(a,b)w\) since \(c_{\varepsilon,\mu}(a,b)=0\) in this case.
+
+<!-- lean: Formalism.REAL.casKHW_arith -->
+**Lemma 4 (Sum of the highest-weight coefficients).** For every two-valued colouring \(\varepsilon:I_n\to\{\mathrm{true},\mathrm{false}\}\) and every real weight vector \(\mu:I_n\to\mathbb R\),
+\[
+\sum_{a\in I_n}\sum_{b\in I_n} c_{\varepsilon,\mu}(a,b)
+=
+Q(\mu+\rho_\varepsilon)-Q(\rho_\varepsilon).
+\]
+
+**Proof.** First observe the pointwise identity
+\[
 c_{\varepsilon,\mu}(a,b)
 =
-\begin{cases}
-\mu(a)^2, & \varepsilon(a)=\varepsilon(b)\text{ and }a=b,\\
-\mu(a)-\mu(b), & \varepsilon(a)=\varepsilon(b),\ a\neq b,\ a<b,\\
-0, & \varepsilon(a)=\varepsilon(b)\text{ and not }(a<b),\\
-0, & \varepsilon(a)\neq \varepsilon(b).
-\end{cases}
-$$
-
-The parameter $n$ is implicit; $\varepsilon,\mu,a,b$ are explicit. There are no additional assumptions.
-
-## D3. `Formalism.REAL.casKHW_term`
-
-Let $V$ be a type in `Type` with an additive commutative group structure and a complex module structure, so $V$ is a complex vector space. Let $n:\mathbb N$ be explicit, let $\varepsilon:\mathrm{Fin}\,n\to\mathrm{Bool}$, let
-
-$$
-E:\mathrm{Fin}\,n\to\mathrm{Fin}\,n\to \operatorname{End}_{\mathbb C}(V),
-$$
-
-let $\mu:\mathrm{Fin}\,n\to\mathbb R$, and let $w\in V$. Assume the reference hypotheses
-
-$$
-\mathrm{GlRel}(E)
-\qquad\text{and}\qquad
-\mathrm{KHighest}(\varepsilon,E,\mu,w).
-$$
-
-Then for every $a,b:\mathrm{Fin}\,n$,
-
-$$
-\left(
-\begin{cases}
-E_{ab}E_{ba}, & \varepsilon(a)=\varepsilon(b),\\
-0, & \varepsilon(a)\neq \varepsilon(b)
-\end{cases}
-\right)(w)
-=
-\bigl(\iota(c_{\varepsilon,\mu}(a,b))\bigr)\, w,
-$$
-
-where $E_{ab}$ denotes $E(a,b)$, the product $E_{ab}E_{ba}$ is composition in the endomorphism ring, $c_{\varepsilon,\mu}$ is the coefficient from D2, and $\iota:\mathbb R\to\mathbb C$ is the canonical real-to-complex cast.
-
-The proof unfolds the coefficient $c_{\varepsilon,\mu}$. If $\varepsilon(a)\neq\varepsilon(b)$, both sides are zero. If $\varepsilon(a)=\varepsilon(b)$, the proof splits into the three cases $a<b$, $a=b$, and $b<a$.
-
-- For $a<b$, the commutation relation `GlRel` is applied to the quadruple $(a,b,b,a)$ and then evaluated at $w$. It gives
-  
-
-$$
-E_{ab}(E_{ba}w)-E_{ba}(E_{ab}w)=E_{aa}w-E_{bb}w.
-$$
-
-  The highest-weight hypothesis gives $E_{ab}w=0$, because $a<b$ and $\varepsilon(a)=\varepsilon(b)$. The weight hypothesis gives $E_{aa}w=\mu(a)w$ and $E_{bb}w=\mu(b)w$. Hence $E_{ab}(E_{ba}w)=(\mu(a)-\mu(b))w$, matching the coefficient $\mu(a)-\mu(b)$.
-
-- For $a=b$, the weight hypothesis applied twice gives
-  
-
-$$
-E_{aa}(E_{aa}w)=E_{aa}(\mu(a)w)=\mu(a)^2 w,
-$$
-
-  matching the coefficient $\mu(a)^2$.
-
-- For $b<a$, the highest-weight hypothesis applied to the pair $(b,a)$ gives $E_{ba}w=0$, because $b<a$ and the signs agree. Therefore $E_{ab}(E_{ba}w)=0$, and the coefficient is also $0$ in this case.
-
-## D4. `Formalism.REAL.casKHW_arith`
-
-Let $n$ be a natural number (implicit), let $\varepsilon:\mathrm{Fin}\,n\to\mathrm{Bool}$ and $\mu:\mathrm{Fin}\,n\to\mathbb R$ be explicit. Then
-
-$$
-\sum_{a\in \mathrm{Fin}\,n}\sum_{b\in \mathrm{Fin}\,n} c_{\varepsilon,\mu}(a,b)
-=
-\operatorname{nsq}\bigl(\mu+\rho_C(\varepsilon)\bigr)
--
-\operatorname{nsq}\bigl(\rho_C(\varepsilon)\bigr),
-$$
-
-where $c_{\varepsilon,\mu}$ is the coefficient from D2, the sum $\mu+\rho_C(\varepsilon)$ is pointwise, and `nsq` is the reference squared norm function on real-valued functions.
-
-The proof first establishes, for every pair $a,b$, the pointwise identity
-
-$$
-c_{\varepsilon,\mu}(a,b)
-=
-\mathbf 1_{\{a=b\}}\mu(a)^2
+\delta_{ab}\mu_a^2
 +
-\mathbf 1_{\{a<b\ \text{and}\ \varepsilon(b)=\varepsilon(a)\}}\mu(a)
+\mathbf 1_{a<b,\ \varepsilon(b)=\varepsilon(a)}\mu_a
 -
-\mathbf 1_{\{a<b\ \text{and}\ \varepsilon(a)=\varepsilon(b)\}}\mu(b).
-$$
-
-It then sums this identity over all $a,b$ and splits the finite sums using distributivity of sums over addition and subtraction. The diagonal part sums to $\sum_a \mu(a)^2$. The negative off-diagonal part is rearranged by interchanging the two finite sums (`Finset.sum_comm`) into a sum involving the condition $b<a$. For each fixed $a$, the remaining difference of the two $b$-sums is
-
-$$
-\mu(a)\cdot 2\rho_C(\varepsilon)(a),
-$$
-
-using D1. Thus the double sum becomes
-
-$$
-\sum_a \left(\mu(a)^2+2\mu(a)\rho_C(\varepsilon)(a)\right).
-$$
-
-Expanding `nsq` as the sum of squares and comparing pointwise with
-
-$$
-(\mu(a)+\rho_C(\varepsilon)(a))^2-\rho_C(\varepsilon)(a)^2
-$$
-
-finishes the proof by ring manipulation.
-
-## D5. `Formalism.REAL.compactCasimirOnHighestWeight_holds`
-
-This theorem has no parameters. Its conclusion is exactly the reference proposition
-
-$$
-\texttt{Formalism.REAL.CasKHighest}.
-$$
-
-Unfolded, it says: for every type $V$ in `Type` with an additive commutative group and a complex module structure, every $n:\mathbb N$, every $\varepsilon:\mathrm{Fin}\,n\to\mathrm{Bool}$, every
-
-$$
-E:\mathrm{Fin}\,n\to\mathrm{Fin}\,n\to\operatorname{End}_{\mathbb C}(V),
-$$
-
-every $\mu:\mathrm{Fin}\,n\to\mathbb R$, and every $w\in V$, if
-
-$$
-\mathrm{GlRel}(E)
-\qquad\text{and}\qquad
-\mathrm{KHighest}(\varepsilon,E,\mu,w),
-$$
-
-then
-
-$$
-\operatorname{CasK}_\varepsilon(E)(w)
+\mathbf 1_{a<b,\ \varepsilon(a)=\varepsilon(b)}\mu_b.
+\]
+Set
+\[
+S_0=\sum_{a,b}\delta_{ab}\mu_a^2=\sum_a\mu_a^2,
+\]
+\[
+S_1=\sum_{a,b}\mathbf 1_{a<b,\ \varepsilon(b)=\varepsilon(a)}\mu_a,
+\qquad
+S_2=\sum_{a,b}\mathbf 1_{a<b,\ \varepsilon(a)=\varepsilon(b)}\mu_b.
+\]
+Then the total sum is \(S_0+S_1-S_2\). Swapping the summation indices in \(S_2\) gives
+\[
+S_2=\sum_{a,b}\mathbf 1_{b<a,\ \varepsilon(b)=\varepsilon(a)}\mu_a.
+\]
+Therefore
+\[
+S_1-S_2
 =
+\sum_a \mu_a
 \left(
-\operatorname{nsq}\bigl(\mu+\rho_C(\varepsilon)\bigr)
+\sum_b \mathbf 1_{a<b,\ \varepsilon(b)=\varepsilon(a)}
 -
-\operatorname{nsq}\bigl(\rho_C(\varepsilon)\bigr)
-\right)\, w,
-$$
+\sum_b \mathbf 1_{b<a,\ \varepsilon(b)=\varepsilon(a)}
+\right).
+\]
+By Lemma 1 the inner parentheses equal \(2\rho_\varepsilon(a)\). Hence
+\[
+\sum_{a,b} c_{\varepsilon,\mu}(a,b)
+=
+\sum_a\mu_a^2+2\sum_a\mu_a\rho_\varepsilon(a).
+\]
+On the other hand,
+\[
+Q(\mu+\rho_\varepsilon)-Q(\rho_\varepsilon)
+=
+\sum_a\bigl((\mu_a+\rho_\varepsilon(a))^2-\rho_\varepsilon(a)^2\bigr)
+=
+\sum_a\mu_a^2+2\sum_a\mu_a\rho_\varepsilon(a).
+\]
+This proves the identity.
 
-with the real scalar on the right regarded as a complex scalar.
+<!-- lean: Formalism.REAL.compactCasimirOnHighestWeight_holds -->
+**Theorem 5 (The Casimir acts by its highest-weight eigenvalue).** Let \(V\) be a complex vector space, let \(E=(E_{ab})_{a,b\in I_n}\) be a family of complex-linear endomorphisms of \(V\) satisfying (C), let \(\mu:I_n\to\mathbb R\), and let \(w\in V\) be highest-weight with respect to \(\varepsilon\). Then
+\[
+\mathcal C_{\varepsilon,E}w
+=
+\bigl(Q(\mu+\rho_\varepsilon)-Q(\rho_\varepsilon)\bigr)w,
+\]
+where the real scalar on the right is viewed as a complex scalar. Equivalently, the universal highest-weight Casimir proposition stated above holds.
 
-The proof fixes arbitrary $V,n,\varepsilon,E,\mu,w$ satisfying `GlRel E` and `KHighest ε E μ w`. It unfolds the definition of `CasK` and moves the evaluation at $w$ through the finite sums, so that the left-hand side becomes a double sum of terms
-
-$$
-\left(
-\begin{cases}
-E_{ab}E_{ba}, & \varepsilon(a)=\varepsilon(b),\\
-0, & \varepsilon(a)\neq \varepsilon(b)
-\end{cases}
-\right)(w).
-$$
-
-It then applies D3 to each summand, replacing it by
-
-$$
-\bigl(\iota(c_{\varepsilon,\mu}(a,b))\bigr)\,w.
-$$
-
-The resulting double sum of scalar multiples of $w$ is rewritten as one scalar multiple of $w$, with scalar equal to the real double sum of the coefficients $c_{\varepsilon,\mu}(a,b)$. Finally D4 computes that double sum as
-
-$$
-\operatorname{nsq}\bigl(\mu+\rho_C(\varepsilon)\bigr)
--
-\operatorname{nsq}\bigl(\rho_C(\varepsilon)\bigr).
-$$
-
-After normalizing the real-to-complex casts, this gives exactly the required equality.
+**Proof.** Applying the Casimir operator to \(w\) and using finite linearity of sums gives
+\[
+\mathcal C_{\varepsilon,E}w
+=
+\sum_{a\in I_n}\sum_{b\in I_n}
+\mathbf 1_{\varepsilon(a)=\varepsilon(b)}\,E_{ab}E_{ba}w.
+\]
+By Lemma 3, each summand equals \(c_{\varepsilon,\mu}(a,b)w\). Therefore
+\[
+\mathcal C_{\varepsilon,E}w
+=
+\left(\sum_{a\in I_n}\sum_{b\in I_n} c_{\varepsilon,\mu}(a,b)\right)w.
+\]
+Lemma 4 evaluates the coefficient in parentheses as
+\[
+Q(\mu+\rho_\varepsilon)-Q(\rho_\varepsilon).
+\]
+This is exactly the asserted eigenvalue formula. The commutation relation (C) and the highest-weight annihilation conditions are used in Lemma 3; the weight condition is used there for the diagonal and commutator terms.

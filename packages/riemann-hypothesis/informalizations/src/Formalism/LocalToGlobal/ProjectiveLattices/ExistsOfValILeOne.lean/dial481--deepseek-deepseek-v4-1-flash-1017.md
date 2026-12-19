@@ -1,277 +1,132 @@
 ---
 module: "src/Formalism/LocalToGlobal/ProjectiveLattices/ExistsOfValILeOne.lean"
-declarations: ["Formalism.L2.Pj.upper_inv"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "e813e363a0763bf00592acb300bbba2d383e2c9ab053a82aaec639d06bd6e00e", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 6, "undecided": 1, "verified": 1, "wrong": 4}
 ---
 
-# Setting
+# Mathematical Exposition
 
-Throughout, $V$ and $F$ are types in Lean’s `Type` (not in an arbitrary universe). The ambient assumptions, all implicit, are:
+## Overview
 
-- $V$ is a commutative ring, an integral domain, and a discrete valuation ring;
-- $F$ is a field;
-- there is an algebra structure $V \to F$;
-- $F$ is a fraction ring of $V$.
+Let \(V\) be a commutative domain which is a discrete valuation ring, with maximal ideal \(\mathfrak m\), and let \(F\) be its fraction field, viewed as a \(V\)-algebra through the inclusion \(\iota:V\to F\). Let \(\Gamma_0=\{0\}\cup\exp(\mathbb Z)\) be the multiplicative ordered group with zero (where \(0<\exp(n)\) for all \(n\in\mathbb Z\), \(\exp(m)\le\exp(n)\iff m\le n\), and \(1=\exp(0)\)), and let \(\nu:F\to\Gamma_0\) be the normalized multiplicative valuation of \(F\) determined by \(\mathfrak m\), which sends \(0\mapsto 0\) and nonzero elements \(x=\iota(a)/\iota(b)\in F^\times\) (\(a,b\in V\setminus\{0\}\)) to \(\exp(\operatorname{ord}_{\mathfrak m}(b)-\operatorname{ord}_{\mathfrak m}(a))\), so that \(\nu(\iota(a))\le 1\) for all \(a\in V\) with equality on \(V^\times\). The module proves three linked results: first, an element of \(F\) of valuation at most \(1\) lies in the image of \(V\); second, this valuation criterion is used to clear the first column of a square matrix over \(F\) by left multiplication by a matrix over \(V\) of unit determinant; third, an induction using this column-clearing operation gives the Iwasawa decomposition \(A=\iota(K)T\), with \(K\) an integral matrix of unit determinant and \(T\) upper triangular with nonzero diagonal. The module also proves that the inverse of an upper triangular matrix with nonzero diagonal is again upper triangular with nonzero diagonal, and uses this to obtain the equivalent right-handed decomposition \(H N=\iota(K)\).
 
-Let $\iota : V \to F$ denote the algebra map. The module is a noncomputable section in the namespace `Formalism.L2.Pj`, and it opens names from `Matrix` and `IsDedekindDomain`. For a natural number $n$, write $M_n(R)$ for the ring of $n \times n$ matrices over $R$ with rows and columns indexed by $\operatorname{Fin} n$. A matrix is called upper triangular when its $(i,j)$-entry is zero whenever $j<i$; in Lean this is `BlockTriangular id`. “Unit” means unit in the relevant ring.
+Throughout, a matrix is called upper triangular if its \((i,j)\)-entry is zero whenever \(i>j\). For a matrix \(X\) over \(V\), write \(\iota(X)\) for the matrix over \(F\) obtained by applying \(\iota\) entrywise. A unit of \(V\) means an invertible element of \(V\).
 
-## D1. `Formalism.L2.Pj.valI`
+<!-- lean: Formalism.L2.Pj.valI -->
+**Definition 1 (Normalized valuation of a discrete valuation ring).** Let \(V\) be a commutative domain which is a discrete valuation ring, let \(\mathfrak m\) be its maximal ideal, and let \(F\) be its fraction field. The normalized valuation \(\nu:F\to\{0\}\cup\exp(\mathbb Z)\) is the multiplicative discrete valuation on \(F\) determined by \(\mathfrak m\), given on nonzero elements \(a\in V\setminus\{0\}\) by \(\nu(\iota(a))=\exp(-\operatorname{ord}_{\mathfrak m}(a))\le 1\) and extended multiplicatively to \(F\) with \(\nu(0)=0\).
 
-This is an abbreviation with one explicit parameter $V$. The field $F$ and all ambient assumptions are implicit. It defines
+<!-- lean: Formalism.L2.Pj.exists_of_valI_le_one -->
+**Theorem 2 (Integrality from valuation at most one).** Let \(V\) be a commutative domain which is a discrete valuation ring, let \(F\) be its fraction field, and let \(\nu\) be the valuation from Definition 1. If \(x\in F\) satisfies \(\nu(x)\le 1\), then there exists \(a\in V\) such that \(\iota(a)=x\).
 
-$$
-\operatorname{valI}_V : \operatorname{Valuation}\bigl(F,\ \operatorname{WithZero}(\operatorname{Multiplicative}\mathbb Z)\bigr)
-$$
+*Proof.* A discrete valuation ring has exactly one height-one prime, namely its maximal ideal \(\mathfrak m\). By the standard description of the integral elements of a Dedekind domain as those whose valuation is at most \(1\) at every height-one prime, the condition \(\nu(x)\le 1\) at the unique height-one prime \(\mathfrak m\) implies that \(x\) lies in the image of \(V\) in \(F\). Thus \(x=\iota(a)\) for some \(a\in V\). Here the domain and discrete valuation ring hypotheses on \(V\), together with the fraction field hypothesis on \(F\), are exactly what allow this Dedekind-domain integrality criterion to be applied. \(\square\)
 
-to be the valuation on $F$ associated to the maximal ideal of the discrete valuation ring $V$:
+<!-- lean: Formalism.L2.Pj.exists_clear_col -->
+**Theorem 3 (Clearing a column by a unit-determinant integral row operation).** Let \(r\ge 0\), and let \(M\) be an \((r+1)\times(r+1)\) matrix over \(F\) with \(\det M\neq 0\). Then there exists an \((r+1)\times(r+1)\) matrix \(Q\) over \(V\) such that \(\det Q\) is a unit of \(V\) and all entries of the first column of \(\iota(Q)M\) below the first row vanish; equivalently,
+\[
+(\iota(Q)M)_{i+1,0}=0\qquad\text{for }i=0,\dots,r-1.
+\]
 
-$$
-\operatorname{valI}_V
-=
-(\operatorname{maximalIdeal} V).\operatorname{valuation} F.
-$$
+*Proof.* Since \(\det M\neq 0\), the first column of \(M\) is not the zero column. Choose a row \(p\) for which \(\nu(M_{p0})\) is maximal among the finitely many values \(\nu(M_{j0})\). Because some entry in the first column is nonzero, maximality forces \(M_{p0}\neq 0\). Let \(\sigma\) be the permutation of the row indices swapping \(0\) and \(p\), and let \(P\) be its permutation matrix. Then the first column of \(\iota(P)M\) has \(j\)-th entry \(M_{\sigma(j),0}\), so its \(0\)-th entry is the nonzero pivot \(M_{p0}\).
 
-Its values lie in the value group $\operatorname{WithZero}(\operatorname{Multiplicative}\mathbb Z)$. The declaration is noncomputable.
+For each \(j\ge 1\), set
+\[
+c_j=\frac{M_{\sigma(j),0}}{M_{p0}}\in F.
+\]
+The maximality of \(p\) gives \(\nu(c_j)\le 1\). By Theorem 2, applied to the discrete valuation ring \(V\) with fraction field \(F\), there exists \(a_j\in V\) such that \(\iota(a_j)=c_j\).
 
-## D2. `Formalism.L2.Pj.exists_of_valI_le_one`
+Let \(E\) be the matrix over \(V\) which is the identity except that its \((j,0)\)-entry is \(-a_j\) for \(j\ge 1\). Thus \(E\) is lower triangular with all diagonal entries equal to \(1\), so \(\det E=1\). Put \(Q=E P\). Then
+\[
+\det Q=\det E\,\det P=\det P\in\{1,-1\},
+\]
+so \(\det Q\) is a unit of \(V\). The left multiplication by \(\iota(Q)=\iota(E)\iota(P)\) first permutes rows by \(P\) and then applies the row operations \(E\). For row \(j\ge 1\), the first entry becomes
+\[
+M_{\sigma(j),0}-\iota(a_j)M_{p0}=M_{\sigma(j),0}-c_jM_{p0}=0.
+\]
+Hence all entries of the first column below the first row vanish. The construction used that \(F\) is a field for the division defining \(c_j\), and used the discrete valuation ring and fraction field hypotheses through Theorem 2. \(\square\)
 
-With $V,F$ and all ambient assumptions implicit, let $x\in F$ be implicit and let $h$ be the explicit hypothesis
+<!-- lean: Formalism.L2.Pj.iwasawa -->
+**Theorem 4 (Iwasawa decomposition for square matrices over a fraction field).** Let \(s\ge 0\), and let \(A\) be an \(s\times s\) matrix over \(F\) with \(\det A\neq 0\). Then there exist an \(s\times s\) matrix \(K\) over \(V\) with \(\det K\) a unit of \(V\), and an \(s\times s\) upper triangular matrix \(T\) over \(F\) with every diagonal entry nonzero, such that
+\[
+A=\iota(K)T.
+\]
 
-$$
-\operatorname{valI}_V(x)\le 1.
-$$
+*Proof.* We argue by induction on \(s\). For \(s=0\), the unique empty matrix gives the result with the empty matrix as \(K\) and as \(T\).
 
-Then there exists $a\in V$ such that
+Assume the result for size \(r\) and let \(A\) have size \(r+1\) with \(\det A\neq 0\). Apply Theorem 3 to \(A\) to obtain a matrix \(R\) over \(V\), with \(\det R\) a unit of \(V\), such that \(B=\iota(R)A\) has first column zero below the first row. Since \(\det R\) is a unit and \(F\) is the fraction field, \(\iota(\det R)\neq 0\), so
+\[
+\det B=\iota(\det R)\det A\neq 0.
+\]
+Expanding \(\det B\) along the first column, whose entries below the first row vanish, gives
+\[
+\det B=B_{00}\det B',
+\]
+where \(B'\) is the submatrix obtained by deleting the first row and first column. Because \(F\) is a field, \(B_{00}\neq 0\) and \(\det B'\neq 0\).
 
-$$
-\iota(a)=x.
-$$
-
-Equivalently, every element of $F$ whose valuation at the maximal ideal of $V$ is at most $1$ lies in the image of $V$ under the algebra map.
-
-In the proof, one first shows that every height-one prime of $V$ is equal to the maximal ideal. For such a prime $w$, this follows by extensionality of height-one primes and the fact that a maximal ideal in the local ring is the unique maximal ideal. Using this equality for all height-one primes, the hypothesis $h$ gives the valuation-at-every-height-one-prime condition required by `IsDedekindDomain.HeightOneSpectrum.mem_integers_of_valuation_le_one`. Applying that result to $F$ and $x$ produces an element $a\in V$ with $\iota(a)=x$, as required.
-
-## D3. `Formalism.L2.Pj.exists_clear_col`
-
-Let $n$ be a natural number (implicit), let $A\in M_{n+1}(F)$ be explicit, and let the explicit hypothesis be
-
-$$
-\det(A)\ne 0.
-$$
-
-Then there exists a matrix $Q\in M_{n+1}(V)$ such that
-
-$$
-\operatorname{det}(Q)\text{ is a unit of }V,
-$$
-
-and such that for every $i\in \operatorname{Fin} n$,
-
-$$
-\bigl(\iota(Q)\,A\bigr)_{i+1,\,0}=0.
-$$
-
-Here $\iota(Q)$ is the matrix over $F$ obtained by applying the algebra map entrywise to $Q$. Thus left multiplication by the mapped matrix $\iota(Q)$ clears the first column of $A$ below the top entry.
-
-The proof proceeds as follows. One chooses a row $p$ for which the value $\operatorname{valI}_V(A_{r,0})$ is maximal among all rows $r$. Since $\det(A)\ne0$, the first column is not identically zero, using `Matrix.det_eq_zero_of_column_eq_zero`. The maximality of $p$, together with the zero characterization of the valuation, implies $A_{p,0}\ne0$. Let $\sigma$ be the transposition of rows $0$ and $p$, and let $P$ be the corresponding permutation matrix. For each row $i$, the quotient
-
-$$
-A_{\sigma(i),0}/A_{p,0}
-$$
-
-has valuation at most $1$ by maximality of $p$. By D2, one can choose $c_i\in V$ with
-
-$$
-\iota(c_i)=A_{\sigma(i),0}/A_{p,0}.
-$$
-
-Define a lower unitriangular matrix $E$ by $E_{ii}=1$, $E_{i0}=-c_i$ for $i\ne0$, and all other entries $0$. Set
-
-$$
-Q=E P.
-$$
-
-The determinant of $E$ is $1$ by lower triangularity, and the determinant of $P$ is a sign, hence a unit; therefore $\det(Q)$ is a unit. For the first-column condition, compute that $(\iota(P)A)_{r,0}=A_{\sigma(r),0}$. Then in row $i+1$ of $\iota(E)\iota(P)A$, the only contributing terms give
-
-$$
-A_{\sigma(i+1),0}-c_{i+1}A_{p,0}=0
-$$
-
-by the choice of $c_{i+1}$. Hence all required entries below the top of the first column vanish.
-
-## D4. `Formalism.L2.Pj.iwasawa`
-
-For every natural number $n$ (implicit), every matrix $A\in M_n(F)$ (explicit), and every explicit hypothesis
-
-$$
-\det(A)\ne0,
-$$
-
-there exist matrices $k\in M_n(V)$ and $U\in M_n(F)$ such that:
-
-1. $\det(k)$ is a unit of $V$;
-2. $U$ is upper triangular, i.e. `U.BlockTriangular id`;
-3. $U_{ii}\ne0$ for every $i$;
-4. 
-
-$$
-A=\iota(k)\,U.
-$$
-
-The proof is by induction on $n$. For $n=0$, the matrix ring has only the empty matrix; one takes $k$ to be the identity matrix over $V$ and $U=A$. All triangular and diagonal conditions are vacuous, and the equality is immediate.
-
-For the induction step from $n$ to $n+1$, apply D3 to $A$ to obtain $Q\in M_{n+1}(V)$ with unit determinant and with the first column of
-
-$$
-B:=\iota(Q)A
-$$
-
-zero below the top entry. Expanding the determinant along the first column gives
-
-$$
-\det(B)=B_{0,0}\cdot \det(B_{>0,>0}),
-$$
-
-where $B_{>0,>0}$ is the submatrix obtained by deleting row $0$ and column $0$. Since
-
-$$
-\det(B)=\det(\iota(Q))\det(A)
-=\iota(\det Q)\det(A),
-$$
-
-and both factors are nonzero, $\det(B)\ne0$. Hence $B_{0,0}\ne0$, and the lower-right submatrix $B_{>0,>0}$ also has nonzero determinant.
-
-Apply the induction hypothesis to $B_{>0,>0}$. This gives $k'\in M_n(V)$ and $U'\in M_n(F)$ such that $\det(k')$ is a unit, $U'$ is upper triangular, all diagonal entries of $U'$ are nonzero, and
-
-$$
-B_{>0,>0}=\iota(k')U'.
-$$
-
-Form the block matrices
-
-$$
-K=\begin{pmatrix}1&0\\0&k'\end{pmatrix}\in M_{n+1}(V),
+By the induction hypothesis applied to \(B'\), there are a matrix \(K_0\) over \(V\) with unit determinant and an upper triangular matrix \(T_0\) over \(F\) with nonzero diagonal such that
+\[
+B'=\iota(K_0)T_0.
+\]
+Define
+\[
+K_1=\begin{pmatrix}1&0\\0&K_0\end{pmatrix},
 \qquad
-U=\begin{pmatrix}B_{0,0}&B_{0,1}&\cdots&B_{0,n}\\
-0&&&\\
-\vdots&&U'&\\
-0&&&
-\end{pmatrix}\in M_{n+1}(F),
-$$
+T=\begin{pmatrix}
+B_{00}&B_{01}&\cdots\\
+0&&\\
+\vdots&&T_0
+\end{pmatrix},
+\]
+where the first row of \(T\) is the first row of \(B\), the first column below the top is zero, and the lower-right block is \(T_0\). Then \(T\) is upper triangular with nonzero diagonal, \(K_1\) has unit determinant, and block multiplication gives
+\[
+\iota(K_1)T=B.
+\]
+Since \(\det R\) is a unit, \(R\) is invertible over \(V\). Set
+\[
+K=R^{-1}K_1.
+\]
+Then \(\det K\) is a unit of \(V\), and
+\[
+A=\iota(R^{-1})B=\iota(R^{-1})\iota(K_1)T=\iota(R^{-1}K_1)T=\iota(K)T.
+\]
+Thus the induction is complete. The proof used the nonzero determinant hypothesis to ensure that \(B_{00}\) and \(\det B'\) are nonzero, and used the field structure of \(F\) for that product-nonzero argument. \(\square\)
 
-so the first row of $U$ is the first row of $B$, the first column of $U$ below the top entry is zero, and the lower-right block is $U'$. One verifies that
+<!-- lean: Formalism.L2.Pj.upper_inv -->
+**Theorem 5 (Inverse of a triangular matrix with nonzero diagonal).** Let \(L\) be a field, let \(m\ge 0\), and let \(W\) be an \(m\times m\) upper triangular matrix over \(L\) with every diagonal entry nonzero. Then \(W\) is invertible, \(W^{-1}\) is upper triangular, every diagonal entry of \(W^{-1}\) is nonzero, and
+\[
+W W^{-1}=I_m.
+\]
 
-$$
-\iota(K)U=B
-$$
+*Proof.* Since \(W\) is upper triangular, its determinant is the product of its diagonal entries. All of these are nonzero, so \(\det W\neq 0\). Because \(L\) is a field, \(W\) is invertible and \(W W^{-1}=I_m\).
 
-by checking the top row, the cleared lower part of the first column, and the lower-right block. Also $\det(K)=\det(k')$ by expansion along the first column.
+To see that \(W^{-1}\) is upper triangular, fix a column index \(j\), and let \(x\) be the \(j\)-th column of \(W^{-1}\). Then \(W x=e_j\). For \(k>j\), the \(k\)-th entry of \(e_j\) is zero. Solving the equations from the bottom upward, using that \(W\) is upper triangular and its diagonal entries are nonzero, gives \(x_k=0\) for every \(k>j\). Hence the \((k,j)\)-entry of \(W^{-1}\) is zero whenever \(k>j\), so \(W^{-1}\) is upper triangular.
 
-Finally take
+Finally, use \(W^{-1}W=I_m\). The \((i,i)\)-entry is
+\[
+1=\sum_{q=0}^{m-1}(W^{-1})_{iq}W_{qi}.
+\]
+If \(q<i\), then \((W^{-1})_{iq}=0\) because \(W^{-1}\) is upper triangular. If \(q>i\), then \(W_{qi}=0\) because \(W\) is upper triangular. Thus only \(q=i\) remains, and
+\[
+1=(W^{-1})_{ii}W_{ii}.
+\]
+Since \(W_{ii}\neq 0\), the diagonal entry \((W^{-1})_{ii}\) is nonzero. \(\square\)
 
-$$
-k=Q^{-1}K\in M_{n+1}(V).
-$$
+<!-- lean: Formalism.L2.Pj.iwasawa' -->
+**Theorem 6 (Right Iwasawa decomposition).** Let \(t\ge 0\), and let \(H\) be a \(t\times t\) matrix over \(F\) with \(\det H\neq 0\). Then there exist a \(t\times t\) matrix \(K_2\) over \(V\) with \(\det K_2\) a unit of \(V\), and a \(t\times t\) upper triangular matrix \(N\) over \(F\) with every diagonal entry nonzero, such that
+\[
+H N=\iota(K_2).
+\]
 
-Since $\det(Q)$ is a unit, $\det(Q^{-1})$ is a unit, and $\det(K)=\det(k')$ is a unit, it follows that $\det(k)$ is a unit. The matrix $U$ is upper triangular with nonzero diagonal entries by construction from $U'$ and $B_{0,0}\ne0$. The equality $A=\iota(k)U$ follows from
-
-$$
-\iota(k)U
-=\iota(Q^{-1})\iota(K)U
-=\iota(Q^{-1})B
-=\iota(Q^{-1})\iota(Q)A
-=\iota(Q^{-1}Q)A
-=A.
-$$
-
-## D5. `Formalism.L2.Pj.upper_inv`
-
-Let $m$ be a natural number (implicit), let $U\in M_m(F)$ be explicit, let $h_U$ be the explicit hypothesis that $U$ is upper triangular (`U.BlockTriangular id`), and let $h_d$ be the explicit hypothesis that
-
-$$
-U_{ii}\ne0
-$$
-
-for every $i$. Then
-
-$$
-U^{-1}
-$$
-
-is upper triangular, every diagonal entry of $U^{-1}$ is nonzero, and
-
-$$
-U U^{-1}=1.
-$$
-
-Here $U^{-1}$ is the nonsingular matrix inverse over the field $F$.
-
-The proof first shows $\det(U)\ne0$. Since $U$ is upper triangular, its determinant is the product of its diagonal entries; because every diagonal entry is nonzero and $F$ is a field, the product is nonzero. Thus $\det(U)$ is a unit of $F$, so the nonsingular inverse $U^{-1}$ exists.
-
-The upper triangularity of $U^{-1}$ follows from `Matrix.blockTriangular_inv_of_blockTriangular` applied to $U$. To prove that $(U^{-1})_{ii}\ne0$, use
-
-$$
-(U^{-1}U)_{ii}=1,
-$$
-
-which is the left-inverse identity for the nonsingular inverse. Expanding the $(i,i)$-entry of $U^{-1}U$ as a sum over $k$, the terms with $k<i$ vanish because $U^{-1}$ is upper triangular, and the terms with $k>i$ vanish because $U$ is upper triangular. Only the $k=i$ term remains, so
-
-$$
-(U^{-1})_{ii}U_{ii}=1.
-$$
-
-Since $U_{ii}\ne0$, this forces $(U^{-1})_{ii}\ne0$. Finally, the right-inverse identity
-
-$$
-U U^{-1}=1
-$$
-
-is the standard `Matrix.mul_nonsing_inv` identity for a matrix whose determinant is a unit.
-
-## D6. `Formalism.L2.Pj.iwasawa'`
-
-For every natural number $n$ (implicit), every matrix $A\in M_n(F)$ (explicit), and every explicit hypothesis
-
-$$
-\det(A)\ne0,
-$$
-
-there exist matrices $k\in M_n(V)$ and $N\in M_n(F)$ such that:
-
-1. $\det(k)$ is a unit of $V$;
-2. $N$ is upper triangular, i.e. `N.BlockTriangular id`;
-3. $N_{ii}\ne0$ for every $i$;
-4. 
-
-$$
-A N=\iota(k).
-$$
-
-The proof applies D4 to $A$, obtaining $k\in M_n(V)$ and an upper triangular matrix $U\in M_n(F)$ with nonzero diagonal entries, unit determinant for $k$, and
-
-$$
-A=\iota(k)U.
-$$
-
-Then apply D5 to $U$. It gives that $U^{-1}$ is upper triangular, has nonzero diagonal entries, and satisfies $U U^{-1}=1$. Take
-
-$$
-N=U^{-1}.
-$$
-
-Then the required triangularity and diagonal conditions for $N$ hold by D5, and
-
-$$
-A N
-=(\iota(k)U)U^{-1}
-=\iota(k)(U U^{-1})
-=\iota(k).
-$$
-
-Thus $A N=\iota(k)$, as required.
+*Proof.* Apply Theorem 4 to \(H\). This gives a matrix \(K_2\) over \(V\) with unit determinant and an upper triangular matrix \(T_2\) over \(F\) with nonzero diagonal such that
+\[
+H=\iota(K_2)T_2.
+\]
+By Theorem 5, applied to the field \(F\), the inverse \(T_2^{-1}\) is upper triangular with nonzero diagonal and satisfies \(T_2T_2^{-1}=I_t\). Put \(N=T_2^{-1}\). Then
+\[
+H N=\iota(K_2)T_2T_2^{-1}=\iota(K_2).
+\]
+Thus \(N\) has the required properties. \(\square\)

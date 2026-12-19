@@ -1,133 +1,74 @@
 ---
 module: "src/Formalism/SatakeDualWeyl/NablaRepApply.lean"
-declarations: ["Formalism.UG.stdRep", "Formalism.UG.tensRep", "Formalism.UG.polyRep", "Formalism.UG.ratEquiv", "Formalism.UG.tensRep_apply", "Formalism.UG.polyRep_apply"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "29ed8998aad5e3925146c39e3b72e780b909b57149942b9ecd3a7b865c96d32b", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 8, "undecided": 2, "verified": 6, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-All declarations live in the namespace `Formalism.UG`. The file is inside a noncomputable section, and it opens the `Matrix` and `TensorProduct` namespaces; all definitions below are therefore noncomputable. Every type variable appearing in the module is an element of Lean’s `Type` (universe 0), not of an arbitrary universe.
+This module constructs several natural linear representations of the general linear group of a finite free module over a commutative ring, and it proves that two of them act by the explicitly defined standard and tensor actions. The central representation-theoretic idea is to package the usual matrix action, its tensor-power extension, and polynomial substitution into group representations; the same polynomial action is then restricted to two distinguished subspaces, the homogeneous polynomials of fixed degree and a Weyl-type span of monomials. The main structural result is a group isomorphism identifying a unitary subgroup defined by a matrix equation with its rational-points subgroup after extension of scalars.
 
-For a commutative ring $O$, the notation $GL_n(O)$ denotes the general linear group of invertible $n\times n$ matrices over $O$, and $n\to O$ denotes the $O$-module of functions from $n$ to $O$. The notation $\bigotimes_O^k (n\to O)$ denotes the $k$-th tensor power over $O$ of $n\to O$. The notation $MvPolynomial(n,O)$ denotes the multivariate polynomial ring over $O$ with variables indexed by $n$.
+Throughout, let \(O\) be a commutative ring and let \(n\) be a finite index set. Write \(O^n\) for the free \(O\)-module of functions \(n\to O\), viewed as column vectors, and write \(\mathrm{GL}_n(O)\) for the group of invertible \(n\times n\) matrices over \(O\). An \(O\)-linear representation of a group on an \(O\)-module is a multiplicative action by \(O\)-linear endomorphisms. For \(a\in \mathrm{GL}_n(O)\), let \(S_a:O^n\to O^n\) be the standard linear action \(S_a(v)=av\).
 
-A representation `Representation O G M` is a map from $G$ to the $O$-linear endomorphisms of $M$, with fields `toFun`, `map_one'`, and `map_mul'`; the multiplication field says that the action of a product $gh$ is the action of $g$ after the action of $h$.
+<!-- lean: Formalism.UG.stdRep -->
+**Definition 1 (Standard representation).** The standard representation of \(\mathrm{GL}_n(O)\) on \(O^n\) assigns to each \(a\in \mathrm{GL}_n(O)\) the linear map \(S_a\). The usual identity and multiplicativity laws for matrix-vector multiplication make this a representation.
 
-## D1. `Formalism.UG.stdRep`
+For \(k\ge 0\), let \(T^k(O^n)\) denote the \(k\)-fold tensor power of \(O^n\) over \(O\). For \(b\in \mathrm{GL}_n(O)\), let \(T^k_b\) be the linear map induced on \(T^k(O^n)\) by applying \(S_b\) to every tensor factor; on a simple tensor it sends \(v_1\otimes\cdots\otimes v_k\) to \(S_b(v_1)\otimes\cdots\otimes S_b(v_k)\).
 
-For an explicit type parameter $O$ of type `Type`, with implicit assumptions that $O$ is a commutative ring, and an explicit type parameter $n$ of type `Type`, with implicit assumptions that $n$ is finite and has decidable equality, `stdRep O n` is the $O$-linear representation of $GL_n(O)$ on the module $n\to O$.
+<!-- lean: Formalism.UG.tensRep -->
+**Definition 2 (Tensor-power representation).** The \(k\)-th tensor-power representation of \(\mathrm{GL}_n(O)\) on \(T^k(O^n)\) assigns to each \(b\in \mathrm{GL}_n(O)\) the linear map \(T^k_b\). It is a representation because the standard action is multiplicative.
 
-Its underlying action field `toFun` is `stdAct O n`, so an element $g\in GL_n(O)$ acts by the matrix-vector linear map $v\mapsto gv$. Its `map_one'` field is the second conjunct of `P.standard_action_mul_holds O n 1 1`, namely that `stdAct O n 1` is the identity linear map. Its `map_mul'` field, for $g,h\in GL_n(O)$, is the first conjunct of `P.standard_action_mul_holds O n g h`, namely
+Next, write \(O[x_i]_{i\in n}\) for the polynomial ring in variables indexed by \(n\). For a matrix \(M=(M_{ij})\in M_n(O)\), let \(L_M\) be the \(O\)-algebra endomorphism determined by
+\[
+L_M(x_i)=\sum_{j\in n} M_{ij}x_j .
+\]
+Equivalently, \(L_M\) is the substitution sending each variable to the corresponding linear form. If \(c\in \mathrm{GL}_n(O)\), define \(P_c=L_{c^{-1}}\). Then \(P_{c_1c_2}=P_{c_1}\circ P_{c_2}\), because \(L_A\circ L_B=L_{BA}\) and the inverse reverses the order of multiplication.
 
-$$
-\mathrm{stdAct}(gh)=\mathrm{stdAct}(g)\circ \mathrm{stdAct}(h).
-$$
+<!-- lean: Formalism.UG.polyRep -->
+**Definition 3 (Polynomial representation).** The polynomial representation of \(\mathrm{GL}_n(O)\) on \(O[x_i]_{i\in n}\) assigns to each \(c\in \mathrm{GL}_n(O)\) the underlying \(O\)-linear map of the algebra endomorphism \(P_c=L_{c^{-1}}\). Thus \(c\) acts by substituting \(x_i\mapsto \sum_j (c^{-1})_{ij}x_j\).
 
-These two reference results are exactly what is needed to fill the two representation laws.
+Let \(H_k\subset O[x_i]_{i\in n}\) be the \(O\)-submodule of homogeneous polynomials of total degree \(k\). For \(d\in \mathrm{GL}_n(O)\), the substitution \(P_d\) sends homogeneous polynomials of degree \(k\) to homogeneous polynomials of degree \(k\), since it replaces each variable by a linear form. Hence \(P_d\) restricts to a linear endomorphism of \(H_k\).
 
-## D2. `Formalism.UG.tensRep`
+<!-- lean: Formalism.UG.nablaRep -->
+**Definition 4 (Homogeneous polynomial representation).** The degree-\(k\) homogeneous polynomial representation of \(\mathrm{GL}_n(O)\) on \(H_k\) assigns to each \(d\in \mathrm{GL}_n(O)\) the restriction of \(P_d\) to \(H_k\). The identity and multiplicativity laws are inherited from the polynomial representation.
 
-For explicit parameters $O$, $n$, and $k:\mathbb N$, with the same implicit assumptions on $O$ and $n$ as above, `tensRep O n k` is the $O$-linear representation of $GL_n(O)$ on the $k$-th tensor power
+A multi-index is a function \(\alpha:n\to\mathbb N\), written with entries \(\alpha_i\). Its total degree is \(|\alpha|=\sum_i\alpha_i\), and its multinomial coefficient is
+\[
+m(\alpha)=\frac{|\alpha|!}{\prod_i \alpha_i!}.
+\]
+For such an \(\alpha\), write \(x^\alpha=\prod_i x_i^{\alpha_i}\), and let \(m(\alpha)x^\alpha\) denote the corresponding monomial with coefficient \(m(\alpha)\). Let \(W_k\subset O[x_i]_{i\in n}\) be the \(O\)-linear span of all monomials \(m(\alpha)x^\alpha\) with \(|\alpha|=k\). The polynomial substitution \(P_w\), for \(w\in \mathrm{GL}_n(O)\), preserves this span; this is the stability used in the next definition.
 
-$$
-\bigotimes_O^k (n\to O).
-$$
+<!-- lean: Formalism.UG.weylRep -->
+**Definition 5 (Weyl-span representation).** The degree-\(k\) Weyl-span representation of \(\mathrm{GL}_n(O)\) on \(W_k\) assigns to each \(w\in \mathrm{GL}_n(O)\) the restriction of \(P_w\) to \(W_k\). It is a representation by restriction of the polynomial representation.
 
-Its underlying action field `toFun` is `tensAct O n k`. Its `map_one'` field is the second conjunct of `P.tensor_action_mul_holds O n k 1 1`, giving that the action of the identity is the identity linear map. Its `map_mul'` field, for $g,h\in GL_n(O)$, is the first conjunct of `P.tensor_action_mul_holds O n k g h`, giving
+We now pass to the extension-of-scalars construction. Let \(F\) be a field, let \(E\) be a commutative \(F\)-algebra, and let \(m\) be a finite index set. Fix an \(F\)-algebra endomorphism \(\sigma:E\to E\) and a matrix \(J\in M_m(E)\). For a matrix \(M=(M_{ij})\) over \(E\), let \(\tau_\sigma(M)\) be the transpose of the matrix obtained by applying \(\sigma\) entrywise to \(M\); thus \(\tau_\sigma(M)_{ij}=\sigma(M_{ji})\). For \(u\in \mathrm{GL}_m(E)\), define the subgroup
+\[
+U_{\sigma,J}=\left\{u\in \mathrm{GL}_m(E)\ \middle|\ \bigl(\tau_\sigma(u)\,J\bigr)u=J\right\}.
+\]
+Equivalently, \(U_{\sigma,J}\) consists of invertible matrices \(u\) satisfying \(\bigl((\sigma(u_{ij}))^{\mathsf T}J\bigr)u=J\).
 
-$$
-\mathrm{tensAct}(gh)=\mathrm{tensAct}(g)\circ \mathrm{tensAct}(h).
-$$
+Let \(R\) be a commutative \(F\)-algebra. Let \(\iota_R:E\to E\otimes_F R\) be the ring homomorphism \(e\mapsto e\otimes 1\). For any ring homomorphism \(\phi:A\to B\), let \(\Phi_\phi:\mathrm{GL}_m(A)\to\mathrm{GL}_m(B)\) be the entrywise extension, sending a matrix \((a_{ij})\) to \((\phi(a_{ij}))\). Define the rational-points subgroup
+\[
+\mathrm{RatPts}_{\sigma,J}(R)=\Phi_{\iota_R}(U_{\sigma,J})\subseteq \mathrm{GL}_m(E\otimes_F R).
+\]
+Thus it is the image of \(U_{\sigma,J}\) under entrywise extension along \(E\to E\otimes_F R\).
 
-## D3. `Formalism.UG.polyRep`
+<!-- lean: Formalism.UG.ratEquiv -->
+**Theorem 6 (Rational-points isomorphism).** Let \(F\) be a field, let \(E\) be a commutative \(F\)-algebra, let \(m\) be finite, let \(\sigma:E\to E\) be an \(F\)-algebra endomorphism, let \(J\in M_m(E)\), and let \(R\) be a nontrivial commutative \(F\)-algebra. Then entrywise extension along \(\iota_R:E\to E\otimes_F R\) restricts to a group isomorphism
+\[
+U_{\sigma,J}\;\cong\;\mathrm{RatPts}_{\sigma,J}(R).
+\]
+The proof uses that \(\iota_R\) is injective, hence that the induced map on invertible matrices is injective, so \(U_{\sigma,J}\) maps isomorphically onto its image. The nontriviality of \(R\) and the field structure on \(F\) are exactly what ensure this injectivity.
 
-For explicit $O$ and $n$, with $O$ a commutative ring and $n$ finite with decidable equality, `polyRep O n` is the $O$-linear representation of $GL_n(O)$ on the polynomial ring $MvPolynomial(n,O)$.
+Finally, the module records that the tensor and polynomial representations act by the concrete actions used to define them.
 
-Its underlying action field is
+<!-- lean: Formalism.UG.tensRep_apply -->
+**Proposition 7 (Tensor representation acts by the tensor action).** For every \(k\ge 0\) and every \(b\in\mathrm{GL}_n(O)\), the linear map assigned by the \(k\)-th tensor-power representation at \(b\) is exactly the tensor action \(T^k_b\). In other words, the representation map is definitionally the map induced on the \(k\)-fold tensor power by applying the standard action in each factor.
 
-$$
-g\mapsto (\mathrm{polyAct}_g)._{\mathrm{linear}},
-$$
-
-the underlying $O$-linear map of the $O$-algebra homomorphism `polyAct O n g`.
-
-For the identity law, the proof rewrites using the second conjunct of `P.polynomial_action_mul_holds O n 1 1`, which says `polyAct O n 1` is the identity algebra homomorphism; it then uses `AlgHom.toLinearMap_id` and reflexivity to obtain the identity linear map. For the multiplication law, the proof uses the first conjunct of `P.polynomial_action_mul_holds O n g h`, namely
-
-$$
-\mathrm{polyAct}_{gh}=\mathrm{polyAct}_g\circ \mathrm{polyAct}_h,
-$$
-
-then converts composition of algebra homomorphisms to composition of their underlying linear maps via `AlgHom.comp_toLinearMap`, and finishes by reflexivity.
-
-## D4. `Formalism.UG.nablaRep`
-
-For explicit $O$, $n$, and $k:\mathbb N$, with $O$ a commutative ring and $n$ finite with decidable equality, `nablaRep O n k` is the $O$-linear representation of $GL_n(O)$ on the submodule `nabla O n k`.
-
-For $g\in GL_n(O)$, the underlying linear map is the restriction of the underlying linear map of `polyAct O n g` to the submodule `nabla O n k`. This restriction is well-defined because `P.nabla_subspace_stable O n k g P hP` states that `polyAct O n g` sends an element $P$ of `nabla O n k` into `nabla O n k`.
-
-For the identity law, the proof applies extensionality on the subtype, reduces to the equality
-
-$$
-\mathrm{polyAct}_1(P)=P
-$$
-
-for $P\in$ `nabla O n k`, rewrites using the second conjunct of `P.polynomial_action_mul_holds O n 1 1`, and finishes by reflexivity. For the multiplication law, the proof again uses subtype extensionality and reduces to
-
-$$
-\mathrm{polyAct}_{gh}(P)=\mathrm{polyAct}_g(\mathrm{polyAct}_h(P)),
-$$
-
-which follows from the first conjunct of `P.polynomial_action_mul_holds O n g h`, again finishing by reflexivity.
-
-## D5. `Formalism.UG.weylRep`
-
-For explicit $O$, $n$, and $k:\mathbb N$, with $O$ a commutative ring and $n$ finite with decidable equality, `weylRep O n k` is the $O$-linear representation of $GL_n(O)$ on the submodule `weylSub O n k`.
-
-For $g\in GL_n(O)$, the underlying linear map is the restriction of the underlying linear map of `polyAct O n g` to `weylSub O n k`. The restriction is well-defined because `P.weyl_module_stable O n k g P hP` says that `polyAct O n g` preserves the submodule `weylSub O n k`.
-
-The proofs of the identity and multiplication laws are the same as for `nablaRep`: subtype extensionality reduces the claims to the identity case and the composition case for `polyAct`, using respectively the second conjunct of `P.polynomial_action_mul_holds O n 1 1` and the first conjunct of `P.polynomial_action_mul_holds O n g h`.
-
-## D6. `Formalism.UG.ratEquiv`
-
-The parameters are as follows. The types $F,E,n$ are implicit; $F$ is a field, $E$ is a commutative ring and an $F$-algebra, and $n$ is finite with decidable equality. The parameters
-
-$$
-\sigma:E\to_F E,\qquad J:\mathrm{Matrix}_{n\times n}(E),\qquad R:\text{Type}
-$$
-
-are explicit; $R$ is assumed to be a commutative ring, an $F$-algebra, and nontrivial.
-
-`ratEquiv σ J R` is a multiplicative equivalence
-
-$$
-UJ(\sigma:E\to E,J)\;\simeq_*\; \mathrm{ratPts}(\sigma,J,R).
-$$
-
-The source is the subgroup `UJ` of $GL_n(E)$ determined by $\sigma$ and $J$. The target is the subgroup `ratPts σ J R` of $GL_n(E\otimes_F R)$, which is the image of the source subgroup under the map on general linear groups induced by the ring homomorphism `inclE R : E → E⊗[F]R`.
-
-The equivalence is the canonical map sending an element $x$ of `UJ` to its image under `bc (inclE R)`. It is constructed using `Subgroup.equivMapOfInjective`, applied to `bc (inclE R)`, and the required injectivity is supplied by `P.UG_inclusion_injective F E n R` together with the nontriviality assumption on $R$.
-
-## D7. `Formalism.UG.tensRep_apply`
-
-For explicit parameters $O,n,k,g$, where $O$ is a commutative ring, $n$ is finite with decidable equality, $k:\mathbb N$, and $g\in GL_n(O)$, the theorem states
-
-$$
-\mathrm{tensRep}(O,n,k)(g)=\mathrm{tensAct}(O,n,k)(g).
-$$
-
-Both sides are $O$-linear endomorphisms of the $k$-th tensor power of $n\to O$. The proof is by reflexivity, because the definition of `tensRep` has underlying action exactly `tensAct O n k`.
-
-## D8. `Formalism.UG.polyRep_apply`
-
-For explicit parameters $O,n,g$, where $O$ is a commutative ring, $n$ is finite with decidable equality, and $g\in GL_n(O)$, the theorem states
-
-$$
-\mathrm{polyRep}(O,n)(g)=(\mathrm{polyAct}(O,n,g))_{\mathrm{linear}}.
-$$
-
-Both sides are $O$-linear endomorphisms of $MvPolynomial(n,O)$. The proof is by reflexivity, because the definition of `polyRep` has underlying action exactly the underlying linear map of `polyAct O n g`.
+<!-- lean: Formalism.UG.polyRep_apply -->
+**Proposition 8 (Polynomial representation acts by polynomial substitution).** For every \(c\in\mathrm{GL}_n(O)\), the linear map assigned by the polynomial representation at \(c\) is exactly the underlying linear map of the algebra endomorphism \(P_c=L_{c^{-1}}\). Thus the representation acts by the inverse linear substitution \(x_i\mapsto\sum_j(c^{-1})_{ij}x_j\).

@@ -1,417 +1,108 @@
 ---
 module: "src/ReciprocityTheory/ReductiveGroups/ArithmeticGeometry/BirationalGeometry/ToroidalCompactification/FlagBasis.lean"
-declarations: ["ReciprocityTheory.ChartRestriction.G.Geo.Tor.ptOver", "ReciprocityTheory.ChartRestriction.G.Geo.Tor.epsOver", "ReciprocityTheory.ChartRestriction.G.Geo.Tor.epsMul", "ReciprocityTheory.ChartRestriction.G.Geo.Tor.Datum.mult", "ReciprocityTheory.ChartRestriction.G.Geo.Tor.conjEmb", "ReciprocityTheory.ChartRestriction.G.Geo.Tor.Letter", "ReciprocityTheory.ChartRestriction.G.Geo.Tor.Letter.row", "ReciprocityTheory.ChartRestriction.G.Geo.Tor.letter"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "e389ce088e32629b2171df10325c7d28d31d0105c73da28c417c180982c63d21", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 20, "undecided": 6, "verified": 8, "wrong": 6}
 ---
 
-# Setting
-
-This module is a noncomputable section inside the namespace `ReciprocityTheory.ChartRestriction.G.Geo.Tor`.
-
-Throughout, $E$ is a type in `Type` equipped with a field structure, a number-field structure, and an `IsCMField` structure. $H$ is a `Host E` as in the reference material. We write $\mathcal O_E$ for the ring of integers of $E$, and $\operatorname{Sp} R$ for the spectrum of a commutative ring $R$. For a ring homomorphism $f:R\to R'$, we write $f^*:\operatorname{Sp} R'\to \operatorname{Sp} R$ for the induced morphism. We write $\operatorname{Dual}(R)$ for the dual numbers over $R$.
-
-In the tangent section, $V$ and $R$ are commutative rings in `Type`, $R$ is a $V$-algebra, and $G$ is an object of the slice category $\operatorname{Over}(\operatorname{Sp} V)$ carrying a group-object structure.
-
-For the later declarations, the ambient data are a datum $D:\operatorname{Datum} H$, a level $l:\operatorname{Level} H$, a moduli object $Xo:\operatorname{Moduli} D\,l$, a coefficient field object $c:\operatorname{Coeff} l$, a commutative ring $O$ in `Type`, a ring homomorphism $\beta:O\to c.F$, and a model $Y:\operatorname{Model} Xo\,c\,\beta$. In the letter section one also fixes $D$ and a natural number $n$. The types $E,V,R,O,K'$ and the field $c.F$ are types in `Type` as specified in the source.
-
-## D1. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.ptOver`
-
-For commutative rings $V,R$ in `Type` with a $V$-algebra structure on $R$, the definition $\operatorname{ptOver}(V,R)$ is the object of $\operatorname{Over}(\operatorname{Sp} V)$ whose underlying scheme is $\operatorname{Sp} R$ and whose structure morphism to $\operatorname{Sp} V$ is the morphism induced by the algebra map $V\to R$. The parameters $V$ and $R$ are explicit; the commutative-ring and algebra structures are implicit typeclass parameters.
-
-## D2. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.epsOver`
-
-For commutative rings $V,R$ in `Type` with a $V$-algebra structure on $R$, the definition $\operatorname{epsOver}(V,R)$ is the object of $\operatorname{Over}(\operatorname{Sp} V)$ whose underlying scheme is $\operatorname{Sp}(\operatorname{Dual}(R))$ and whose structure morphism to $\operatorname{Sp} V$ is induced by the composite ring homomorphism
-
-$$
-V\longrightarrow R\longrightarrow \operatorname{Dual}(R),
-$$
-
-where the second map is the canonical map into the dual numbers. The parameters $V$ and $R$ are explicit; the ring and algebra structures are implicit.
-
-## D3. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.epsMul`
-
-For a commutative ring $R$ and an element $c:R$, the definition $\operatorname{epsMul}(c)$ is a ring endomorphism
-
-$$
-\operatorname{Dual}(R)\longrightarrow \operatorname{Dual}(R).
-$$
-
-It is induced by the $R$-linear endomorphism $x\mapsto c x$ on the infinitesimal component: if an element of the dual numbers is written as $a+\varepsilon b$, then
-
-$$
-\operatorname{epsMul}(c)(a+\varepsilon b)=a+\varepsilon(c b).
-$$
-
-The ring $R$ is implicit; the element $c$ is explicit.
-
-## D4. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.IsTan`
-
-Let $V,R$ be commutative rings with $R$ a $V$-algebra, let $G$ be a group object in $\operatorname{Over}(\operatorname{Sp} V)$, and let
-
-$$
-v:\operatorname{epsOver}(V,R)\longrightarrow G
-$$
-
-be a morphism in $\operatorname{Over}(\operatorname{Sp} V)$. The predicate $\operatorname{IsTan}(v)$ says that the composite of $v$ with the morphism induced by the projection $\operatorname{Dual}(R)\to R$ is the unit element
-
-$$
-1\in \operatorname{Hom}_{\operatorname{Over}(\operatorname{Sp} V)}
-\bigl(\operatorname{ptOver}(V,R),G\bigr).
-$$
-
-Equivalently, after reducing modulo the square-zero ideal, $v$ becomes the identity/unit section from $\operatorname{ptOver}(V,R)$ to $G$. The parameters $V,R,G$ are implicit; the morphism $v$ is explicit.
-
-## D5. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.IsComb`
-
-Let $m$ be a natural number, let
-
-$$
-v:\operatorname{Fin} m\to
-\operatorname{Hom}_{\operatorname{Over}(\operatorname{Sp} V)}
-\bigl(\operatorname{epsOver}(V,R),G\bigr),
-$$
-
-let $c:\operatorname{Fin} m\to R$, and let
-
-$$
-w:\operatorname{epsOver}(V,R)\longrightarrow G.
-$$
-
-The predicate $\operatorname{IsComb}(v,c,w)$ holds if there exists a family
-
-$$
-u:\operatorname{Fin} m\to
-\operatorname{Hom}_{\operatorname{Over}(\operatorname{Sp} V)}
-\bigl(\operatorname{epsOver}(V,R),G\bigr)
-$$
-
-such that for every $i:\operatorname{Fin} m$, the underlying morphism of $u_i$ is obtained from the underlying morphism of $v_i$ by precomposing with the dual-number scaling $\operatorname{epsMul}(c_i)$, and such that $w$ is the ordered product
-
-$$
-w=u_0 u_1\cdots u_{m-1}
-$$
-
-in the group of morphisms from $\operatorname{epsOver}(V,R)$ to $G$. The natural number $m$ is implicit; $v,c,w$ are explicit; $V,R,G$ are implicit.
-
-## D6. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.ValPt`
-
-For fixed $D,l,Xo,c,O,\beta$ and an explicit model $Y:\operatorname{Model} Xo\,c\,\beta$, the structure $\operatorname{ValPt}(Y)$ has the following fields, in order.
-
-1. $V$: a type in `Type`.
-2. `ring`: a commutative-ring structure on $V$.
-3. `dom`: an `IsDomain` structure on $V$.
-4. `dvr`: an `IsDiscreteValuationRing` structure on $V$.
-5. $K'$: a type in `Type`.
-6. `fld`: a field structure on $K'$.
-7. `alg`: an algebra structure of $V$ on $K'$.
-8. `frac`: an `IsFractionRing V K'` structure.
-9. `complete`: $V$ is complete with respect to the adic topology defined by its maximal ideal, i.e. $\operatorname{IsAdicComplete}(\mathfrak m_V,V)$.
-10. `char0`: $K'$ has characteristic zero.
-11. $oV$: a ring homomorphism $O\to V$.
-12. $fK$: a ring homomorphism $c.F\to K'$.
-13. `compat`: the equality of ring homomorphisms $O\to K'$
-    
-
-$$
-(V\to K')\circ oV=fK\circ \beta.
-$$
-
-14. $y$: a morphism $\operatorname{Sp} K'\to Xo.XF(c)$.
-15. `y_over`: the equality $\pi_2\circ y=fK^*$, where $\pi_2:Xo.XF(c)\to \operatorname{Sp}(c.F)$ is the second projection of the pullback defining $Xo.XF(c)$.
-16. $yt$: a morphism $\operatorname{Sp} V\to Y.X$.
-17. `yt_over`: the equality $Y.s\circ yt=oV^*$.
-18. `ext`: the equality of morphisms $\operatorname{Sp} K'\to Y.X$
-    
-
-$$
-yt\circ (V\to K')^* = Y.j\circ y.
-$$
-
-19. $G$: a `SAB H (Sp V)` object over $\operatorname{Sp} V$.
-20. `pull`: a `SABMap G Y.t yt`, i.e. a SAB map from $G$ to $Y.t$ over the morphism $yt$.
-
-The fields `ring`, `dom`, `dvr`, `fld`, `alg`, and `frac` are registered as typeclass instances. The ambient parameters $D,l,Xo,c,O,\beta$ are implicit; the model $Y$ is explicit.
-
-## D7. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.ValPt.IsAlg`
-
-For a point $P:\operatorname{ValPt}(Y)$, the predicate $P.\operatorname{IsAlg}$ is the conjunction of:
-
-$$
-\operatorname{Finite}(\operatorname{ResidueField}(P.V))
-$$
-
-and
-
-$$
-\operatorname{IsLocalHom}(P.oV).
-$$
-
-Thus the residue field of the discrete valuation ring $P.V$ is finite, and the ring homomorphism $P.oV:O\to P.V$ is local. The point $P$ is explicit.
-
-## D8. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.ValPt.IsTrivOnF`
-
-For $P:\operatorname{ValPt}(Y)$, the predicate $P.\operatorname{IsTrivOnF}$ says that there exists a ring homomorphism
-
-$$
-f:c.F\longrightarrow P.V
-$$
-
-such that
-
-$$
-f\circ \beta=P.oV
-$$
-
-and
-
-$$
-(P.V\to P.K')\circ f=P.fK.
-$$
-
-The point $P$ is explicit.
-
-## D9. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.ValPt.emb`
-
-For $P:\operatorname{ValPt}(Y)$, an embedding $\tau:E\to\mathbb C$, and an element $a:\mathcal O_E$, the definition
-
-$$
-P.\operatorname{emb}(\tau,a)
-$$
-
-is the element of $P.K'$ obtained by applying $P.fK$ to the element of $c.F$ whose underlying complex number is $\tau(a)$. More precisely, $\tau(a)$ is viewed as an element of $c.F$ using the field $c.conj$, and then mapped by $P.fK$ into $P.K'$. The parameters $P,\tau,a$ are explicit.
-
-## D10. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.ValPt.IsEig`
-
-Let $P:\operatorname{ValPt}(Y)$, let $R$ be a commutative ring with an algebra structure over $P.V$, let $\tau:E\to\mathbb C$, and let
-
-$$
-v:\operatorname{epsOver}(P.V,R)\longrightarrow P.G.G
-$$
-
-be a morphism in $\operatorname{Over}(\operatorname{Sp}(P.V))$, where $P.G.G$ denotes the underlying group scheme of the SAB object $P.G$. The predicate $P.\operatorname{IsEig}(\tau,v)$ holds if for every $a:\mathcal O_E$ and every $z:P.V$, the condition
-
-$$
-(P.V\to P.K')(z)=P.\operatorname{emb}(\tau,a)
-$$
-
-implies the equality of morphisms
-
-$$
-P.G.\operatorname{act}(a)\circ v
-=
-v\circ \bigl(\operatorname{epsMul}((P.V\to R)(z))\bigr)^*.
-$$
-
-In other words, the action of $a$ on $v$ agrees with precomposing $v$ by the dual-number scaling determined by $z$, whenever $z$ represents the eigenvalue $\tau(a)$. The parameters $P,\tau,v$ are explicit; the algebra $R$ and its structures are implicit.
-
-## D11. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.Datum.mult`
-
-For a datum $D:\operatorname{Datum} H$ and an embedding $\tau:E\to\mathbb C$, the natural number $D.\operatorname{mult}(\tau)$ is defined by
-
-$$
-D.\operatorname{mult}(\tau)=
-\begin{cases}
-D.p, & \tau(H.rt)=H.rt0,\\
-D.q, & \tau(H.rt)\ne H.rt0,
-\end{cases}
-$$
-
-where $H.rt$ is viewed as an element of $E$. The parameters $D$ and $\tau$ are explicit.
-
-## D12. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.conjEmb`
-
-For an embedding $\tau:E\to\mathbb C$, the definition $\operatorname{conjEmb}(\tau)$ is the embedding
-
-$$
-E\longrightarrow\mathbb C,\qquad a\longmapsto \overline{\tau(a)},
-$$
-
-i.e. complex conjugation composed with $\tau$. The parameter $\tau$ is explicit.
-
-## D13. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.FlagBasis`
-
-For $P:\operatorname{ValPt}(Y)$, the structure $\operatorname{FlagBasis}(P)$ has the following fields, in order.
-
-1. $u$: for each embedding $\tau:E\to\mathbb C$, a function
-   
-
-$$
-\operatorname{Fin}(D.\operatorname{mult}(\tau))\longrightarrow
-   \operatorname{Hom}_{\operatorname{Over}(\operatorname{Sp}(P.V))}
-   \bigl(\operatorname{epsOver}(P.V,P.V),P.G.G\bigr).
-$$
-
-2. `tan`: for every $\tau$ and every $i:\operatorname{Fin}(D.\operatorname{mult}(\tau))$, the morphism $u(\tau,i)$ satisfies $\operatorname{IsTan}$.
-3. `eig`: for every $\tau$ and every $i:\operatorname{Fin}(D.\operatorname{mult}(\tau))$, the morphism $u(\tau,i)$ satisfies $P.\operatorname{IsEig}(\tau,u(\tau,i))$.
-4. `basis`: for every $\tau$ and every morphism
-   
-
-$$
-w:\operatorname{epsOver}(P.V,P.V)\longrightarrow P.G.G,
-$$
-
-   if $w$ is tangent and is a $\tau$-eigenvector for $P$, then there exists a unique function
-   
-
-$$
-a:\operatorname{Fin}(D.\operatorname{mult}(\tau))\to P.V
-$$
-
-   such that $\operatorname{IsComb}(u(\tau),a,w)$ holds. Equivalently, the family $u(\tau)$ is a basis over $P.V$ for the tangent $\tau$-eigenpart.
-
-The parameter $P$ is explicit.
-
-## D14. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.Letter`
-
-For a datum $D:\operatorname{Datum} H$ and a natural number $n$, the type $\operatorname{Letter}(D,n)$ is the subtype of triples
-
-$$
-(\tau,i,b),
-$$
-
-where $\tau:E\to\mathbb C$, $i:\mathbb N$, and $b:\operatorname{Fin} n$, satisfying
-
-$$
-i<D.\operatorname{mult}(\tau).
-$$
-
-It is declared as a type in `Type`. The parameters $D$ and $n$ are explicit.
-
-## D15. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.Letter.row`
-
-For $x:\operatorname{Letter}(D,n)$, if $x=(\tau,i,b)$, then
-
-$$
-\operatorname{row}(x)=(\tau,i)\in (E\to\mathbb C)\times\mathbb N.
-$$
-
-Thus `row` forgets the $\operatorname{Fin} n$-coordinate. The parameters $D,n$ are implicit; $x$ is explicit.
-
-## D16. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.letter`
-
-Given $\tau:E\to\mathbb C$, $i:\mathbb N$, $b:\operatorname{Fin} n$, and a proof $h:i<D.\operatorname{mult}(\tau)$, the definition
-
-$$
-\operatorname{letter}(\tau,i,b,h)
-$$
-
-is the element of $\operatorname{Letter}(D,n)$ represented by the triple $(\tau,i,b)$ with proof $h$. The parameters $D,n$ are implicit; $\tau,i,b,h$ are explicit.
-
-## D17. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.harmOp`
-
-For fixed $D,n$, let $\tau:E\to\mathbb C$, let $i,i':\mathbb N$, let $h_i:i<D.\operatorname{mult}(\tau)$, and let $h_{i'}:i'<D.\operatorname{mult}(\operatorname{conjEmb}(\tau))$. The definition
-
-$$
-\operatorname{harmOp}(\tau,i,i',h_i,h_{i'})
-$$
-
-is the $\mathbb Z$-linear endomorphism of the polynomial ring
-
-$$
-\mathbb Z[X_x\mid x:\operatorname{Letter}(D,n)]
-$$
-
-given by
-
-$$
-\sum_{b:\operatorname{Fin} n}
-\frac{\partial}{\partial X_{\tau,i,b}}
-\circ
-\frac{\partial}{\partial X_{\operatorname{conjEmb}(\tau),i',b}}.
-$$
-
-Thus it is the sum over $b$ of the mixed second partial derivative with respect to the two variables having the same $\operatorname{Fin} n$-coordinate $b$, one indexed by $(\tau,i)$ and the other by $(\operatorname{conjEmb}(\tau),i')$. The parameters $D,n$ are implicit; $\tau,i,i',h_i,h_{i'}$ are explicit.
-
-## D18. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.rowWt`
-
-For a row $r:(E\to\mathbb C)\times\mathbb N$ and a letter $x:\operatorname{Letter}(D,n)$, the natural number
-
-$$
-\operatorname{rowWt}(r,x)
-$$
-
-is defined by
-
-$$
-\operatorname{rowWt}(r,x)=
-\begin{cases}
-1, & \operatorname{row}(x)=r,\\
-0, & \operatorname{row}(x)\ne r.
-\end{cases}
-$$
-
-The parameters $D,n$ are implicit; $r$ and $x$ are explicit.
-
-## D19. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.rowAdd`
-
-For fixed $D,n$, let $\tau:E\to\mathbb C$, let $j,i:\mathbb N$ with $h_{ji}:j<i$, and let $t:\mathbb Z$. The definition
-
-$$
-\operatorname{rowAdd}(\tau,j,i,h_{ji},t)
-$$
-
-is the $\mathbb Z$-algebra endomorphism of
-
-$$
-\mathbb Z[X_x\mid x:\operatorname{Letter}(D,n)]
-$$
-
-determined by the following substitution on variables. If $x=(\tau,i,b)$ has row $(\tau,i)$, then
-
-$$
-X_x\longmapsto X_x+t\,X_{\operatorname{letter}(\tau,j,b,h)},
-$$
-
-where $h:j<D.\operatorname{mult}(\tau)$ is deduced from the proof $i<D.\operatorname{mult}(\tau)$ carried by $x$ and from $j<i$. If the row of $x$ is not $(\tau,i)$, then $X_x$ is fixed. Thus `rowAdd` adds $t$ times the row-$j$ variable (with the same $b$ and same $\tau$) to the row-$i$ variable. The parameters $D,n$ are implicit; $\tau,j,i,h_{ji},t$ are explicit.
-
-## D20. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.FF`
-
-For fixed $D,n,H$ and a function
-
-$$
-a:(E\to\mathbb C)\times\mathbb N\longrightarrow\mathbb N,
-$$
-
-the definition $\operatorname{FF}(a)$ is the $\mathbb Z$-submodule of
-
-$$
-\mathbb Z[X_x\mid x:\operatorname{Letter}(D,n)]
-$$
-
-consisting of polynomials satisfying the following three conditions simultaneously.
-
-1. For every embedding $\tau:E\to\mathbb C$ with $\tau(H.rt)=H.rt0$, every $i,i':\mathbb N$ with
-   
-
-$$
-i<D.\operatorname{mult}(\tau),\qquad
-   i'<D.\operatorname{mult}(\operatorname{conjEmb}(\tau)),
-$$
-
-   the polynomial lies in the kernel of
-   
-
-$$
-\operatorname{harmOp}(\tau,i,i',h_i,h_{i'}).
-$$
-
-   Thus it is annihilated by all these harmonic operators.
-
-2. For every row $r:(E\to\mathbb C)\times\mathbb N$, the polynomial lies in the weighted homogeneous submodule for the weight function $\operatorname{rowWt}(r,\cdot)$ and degree $a(r)$. Equivalently, its total degree in the variables belonging to row $r$ is exactly $a(r)$, for every row $r$.
-
-3. For every $\tau:E\to\mathbb C$, every $j,i:\mathbb N$ with $j<i$, and every $t:\mathbb Z$, the polynomial lies in the kernel of
-   
-
-$$
-\operatorname{rowAdd}(\tau,j,i,h,t)-\operatorname{id}.
-$$
-
-   Equivalently, it is fixed by every such row-addition substitution.
-
-The parameters $D,n$ are implicit; the weight function $a$ is explicit.
+# Mathematical Exposition
+
+This module is a definitional setup in a CM number field and moduli-theoretic setting. It has two layers. First, for a group scheme over an affine base, it defines first-order tangent morphisms at the identity from the dual-number thickening, together with formal group-law combinations of such tangents. Second, for a complete discretely valued point of a CM moduli problem, it defines algebraic and coefficient-field triviality conditions, eigenvalue conditions for the action of the ring of integers, and a flag basis of tangent eigenvectors. It then constructs an index set of “letters” and defines a harmonic operator, row weights, row-addition automorphisms, and the resulting weighted harmonic invariant polynomial space. The module contains definitions and structures only; it states no theorems.
+
+Throughout, $E$ is a CM number field, $\mathcal O_E$ its ring of integers, and complex conjugation on $\mathbb C$ is denoted by $\iota$. A host datum $H$ supplies, in particular, an algebraic integer $r_H\in \mathcal O_E$ and a complex number $r_{H,0}$ such that $r_{H,0}^2=-d$ and $r_H^2=-d$ for an odd prime $d\equiv 7\pmod{16}$. A datum $D$ supplies, among other structures, natural numbers $p_D$ and $q_D$ and a finite projective $\mathcal O_E$-module with an alternating unimodular integer bilinear form. A level supplies the arithmetic level data used by the moduli problem, and determines the base subfield $K_A\subset\mathbb C$ generated over $\mathbb Q$ by $r_{H,0}$ and the relevant root of unity. A coefficient object $c$ supplies a number field $F_c\subset\mathbb C$, finite over $\mathbb Q$, containing all conjugates $\tau(a)$ of elements $a\in E$ and containing $K_A$. A moduli object supplies a scheme over $\operatorname{Spec} K_A$, and for the coefficient field $F_c$ we write $\mathcal X_c$ for its base change along $\operatorname{Spec} F_c\to \operatorname{Spec} K_A$. Given a commutative ring $O$ with a ring homomorphism $\beta:O\to F_c$, a model $Y$ over the moduli, coefficient, and base-ring data supplies a normal projective flat $O$-scheme $X_Y$ with a morphism $j_Y:\mathcal X_c\to X_Y$ and a semiabelian scheme $t_Y$ over $X_Y$, equipped with the host structure. A semiabelian scheme here is a commutative group scheme that is an extension of an abelian scheme by a torus, together with an action of $\mathcal O_E$ and the additional host data.
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.ptOver -->
+**Definition 1 (Point object over an affine base).** Let $B$ be a commutative ring and let $A$ be a commutative $B$-algebra. The point object $\mathrm{Pt}_{B,A}$ is the affine scheme $\operatorname{Spec} A$ regarded as an object over $\operatorname{Spec} B$ via the morphism induced by the structure map $B\to A$.
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.epsOver -->
+**Definition 2 (Dual-number thickening over an affine base).** Let $A[\varepsilon]=A[\varepsilon]/(\varepsilon^2)$ be the ring of dual numbers over $A$. The dual-number object $\mathrm{Eps}_{B,A}$ is the affine scheme $\operatorname{Spec} A[\varepsilon]$ over $\operatorname{Spec} B$ via the composite $B\to A\to A[\varepsilon]$.
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.epsMul -->
+**Definition 3 (Infinitesimal scaling).** Let $C$ be a commutative ring and let $\kappa\in C$. The infinitesimal scaling endomorphism $\eta_{C,\kappa}:C[\varepsilon]\to C[\varepsilon]$ fixes $C$ and sends $\varepsilon$ to $\kappa\varepsilon$. Thus on $a+b\varepsilon$ it acts by $a+b\varepsilon\mapsto a+\kappa b\,\varepsilon$. It induces a self-map of the dual-number scheme.
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.IsTan -->
+**Definition 4 (Tangent morphism at the identity).** Let $\mathcal G$ be a group object over $\operatorname{Spec} B$, and let $v:\mathrm{Eps}_{B,A}\to\mathcal G$ be a morphism over the base. Then $v$ is tangent at the identity if its pullback along the zero section $\operatorname{Spec} A\to\operatorname{Spec} A[\varepsilon]$, induced by $\varepsilon\mapsto 0$, is the identity section $\mathrm{Pt}_{B,A}\to\mathcal G$. Equivalently, the constant term of $v$ is the identity point of $\mathcal G$.
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.IsComb -->
+**Definition 5 (Formal group combination of tangent morphisms).** Let $\mathcal G$ be a group object over $\operatorname{Spec} B$. Let $m$ be a natural number, let $v_i:\mathrm{Eps}_{B,A}\to\mathcal G$ be morphisms indexed by $i\in\{0,\dots,m-1\}$, let $\kappa_i\in A$, and let $\omega:\mathrm{Eps}_{B,A}\to\mathcal G$. We say that $\omega$ is a combination of the $v_i$ with coefficients $\kappa_i$ if there exist morphisms $u_i:\mathrm{Eps}_{B,A}\to\mathcal G$ whose underlying maps are obtained by first applying the infinitesimal scaling $\eta_{A,\kappa_i}$ to the source and then $v_i$, and such that the product of the $u_i$ in the group law of $\mathcal G$, in the order $i=0,\dots,m-1$, equals $\omega$.
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.ValPt -->
+**Structure 6 (Valuation point of a model).** Let $Y$ be a model over the chosen moduli and coefficient data, with coefficient ring $O$ and ring homomorphism $\beta:O\to F_c$. A valuation point $P$ of $Y$ consists of:
+- a complete discrete valuation ring $V_P$, with maximal ideal $\mathfrak m_P$, which is a domain;
+- a field $K_P$ that is a fraction field of $V_P$, with $\operatorname{char} K_P=0$, such that $V_P$ is complete for the $\mathfrak m_P$-adic topology;
+- a ring homomorphism $o_P:O\to V_P$ and a ring homomorphism $f_P:F_c\to K_P$ satisfying $(V_P\to K_P)\circ o_P=f_P\circ\beta$;
+- a $K_P$-point $y_P:\operatorname{Spec} K_P\to\mathcal X_c$ over $\operatorname{Spec} F_c$ via $f_P$;
+- an $O$-point $y_{P,t}:\operatorname{Spec} V_P\to X_Y$ over $\operatorname{Spec} O$ via $o_P$;
+- a compatibility between $y_P$ and $y_{P,t}$ after base change to $K_P$ through the model morphism $j_Y:\mathcal X_c\to X_Y$;
+- a semiabelian scheme $G_P$ over $\operatorname{Spec} V_P$, equipped with the host structure, and a morphism of semiabelian data $\pi_P:G_P\to t_Y$ over $y_{P,t}$.
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.ValPt.IsAlg -->
+**Definition 7 (Algebraic valuation point).** A valuation point $P$ is algebraic if its residue field $V_P/\mathfrak m_P$ is finite and the ring homomorphism $o_P:O\to V_P$ is local.
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.ValPt.IsTrivOnF -->
+**Definition 8 (Triviality on the coefficient field).** A valuation point $P$ is trivial on $F_c$ if there exists a ring homomorphism $g_P:F_c\to V_P$ such that $g_P\circ\beta=o_P$ and such that the composite $F_c\to V_P\to K_P$ equals $f_P$.
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.ValPt.emb -->
+**Definition 9 (Embedding of an algebraic integer in the fraction field).** Let $P$ be a valuation point, let $\tau:E\to\mathbb C$ be a complex embedding, and let $a\in\mathcal O_E$. Since $F_c$ contains $\tau(a)$, the element $\tau(a)$ defines an element of $F_c$; applying $f_P$ gives
+$$ \operatorname{emb}_P(\tau,a)=f_P(\tau(a))\in K_P. $$
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.ValPt.IsEig -->
+**Definition 10 (Eigenvector for the ring-of-integers action).** Let $P$ be a valuation point, let $S$ be a commutative $V_P$-algebra, and let $v:\mathrm{Eps}_{V_P,S}\to G_P$ be a morphism over $\operatorname{Spec} V_P$. For a complex embedding $\tau:E\to\mathbb C$, we say that $v$ is a $\tau$-eigenvector if for every $a\in\mathcal O_E$ and every $z\in V_P$ satisfying $(V_P\to K_P)(z)=\operatorname{emb}_P(\tau,a)$ in $K_P$, the action of $a$ on $G_P$ after $v$ equals the precomposition of $v$ by the infinitesimal scaling $\eta_{S,(V_P\to S)(z)}$:
+$$ \alpha_a\circ v=v\circ \operatorname{Spec}\bigl(\eta_{S,(V_P\to S)(z)}\bigr), $$
+where $\alpha_a:G_P\to G_P$ is the endomorphism induced by $a$ under the $\mathcal O_E$-action.
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.Datum.mult -->
+**Definition 11 (Multiplicity of a complex embedding).** For a datum $D$ and a complex embedding $\tau:E\to\mathbb C$, define
+$$ m_D(\tau)= \begin{cases} p_D, & \tau(r_H)=r_{H,0},\\ q_D, & \tau(r_H)\neq r_{H,0}. \end{cases} $$
+Here $r_H$ is the host algebraic integer and $r_{H,0}$ is its chosen complex value.
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.conjEmb -->
+**Definition 12 (Conjugate embedding).** For a complex embedding $\tau:E\to\mathbb C$, its conjugate embedding is
+$$ \tau^{\mathrm c}=\iota\circ\tau, $$
+where $\iota$ is complex conjugation on $\mathbb C$.
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.FlagBasis -->
+**Structure 13 (Flag basis of tangent eigenvectors).** Let $P$ be a valuation point. A flag basis for $P$ consists, for each complex embedding $\tau:E\to\mathbb C$, of a family of morphisms
+$$ u_{\tau,i}:\mathrm{Eps}_{V_P,V_P}\to G_P,\qquad 0\le i<m_D(\tau), $$
+such that:
+1. each $u_{\tau,i}$ is tangent at the identity;
+2. each $u_{\tau,i}$ is a $\tau$-eigenvector for the $\mathcal O_E$-action;
+3. for every $\tau$ and every tangent $\tau$-eigenvector $w:\mathrm{Eps}_{V_P,V_P}\to G_P$, there is a unique family of coefficients $a_i\in V_P$, indexed by $0\le i<m_D(\tau)$, such that $w$ is the formal group combination of the $u_{\tau,i}$ with coefficients $a_i$.
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.Letter -->
+**Definition 14 (Letter set).** Let $D$ be a datum and let $n$ be a natural number. The letter set $\mathrm{Lt}_{D,n}$ consists of triples $(\tau,i,b)$ where $\tau:E\to\mathbb C$ is a complex embedding, $i$ is a natural number with $i<m_D(\tau)$, and $b\in\{0,\dots,n-1\}$.
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.Letter.row -->
+**Definition 15 (Row of a letter).** For a letter $x=(\tau,i,b)$, its row is
+$$ \rho(x)=(\tau,i), $$
+so the auxiliary index $b$ is forgotten.
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.letter -->
+**Definition 16 (Letter constructor).** Given a complex embedding $\tau:E\to\mathbb C$, a natural number $i$ with $i<m_D(\tau)$, and an auxiliary index $b\in\{0,\dots,n-1\}$, the corresponding letter is
+$$ x_{\tau,i,b}=(\tau,i,b)\in\mathrm{Lt}_{D,n}. $$
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.harmOp -->
+**Definition 17 (Harmonic operator).** For a complex embedding $\tau:E\to\mathbb C$ and natural numbers $i,i'$ satisfying $i<m_D(\tau)$ and $i'<m_D(\tau^{\mathrm c})$, define the $\mathbb Z$-linear endomorphism $\Delta_{\tau,i,i'}$ of the polynomial ring $\mathbb Z[\mathrm{Lt}_{D,n}]$ by
+$$ \Delta_{\tau,i,i'}(f)= \sum_{b=0}^{n-1} \frac{\partial}{\partial X_{\tau,i,b}} \left( \frac{\partial}{\partial X_{\tau^{\mathrm c},i',b}}(f) \right). $$
+Thus one first differentiates with respect to the variable indexed by $(\tau^{\mathrm c},i',b)$, then with respect to the variable indexed by $(\tau,i,b)$, and sums over $b$.
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.rowWt -->
+**Definition 18 (Row weight).** For a row $\rho=(\tau,i)$ and a letter $x$, the row weight is
+$$ \mathrm{wt}_\rho(x)= \begin{cases} 1, & \rho(x)=\rho,\\ 0, & \rho(x)\neq \rho. \end{cases} $$
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.rowAdd -->
+**Definition 19 (Row-addition automorphism).** Let $\tau:E\to\mathbb C$, let $j<i$ be natural numbers, and let $t\in\mathbb Z$. The row-addition automorphism $T_{\tau,j,i,t}$ of $\mathbb Z[\mathrm{Lt}_{D,n}]$ is the $\mathbb Z$-algebra automorphism that acts on a variable $x=(\tau_x,i_x,b)$ by
+$$ X_x\mapsto \begin{cases} X_x+t\,X_{(\tau,j,b)}, & \tau_x=\tau \text{ and } i_x=i,\\ X_x, & \text{otherwise.} \end{cases} $$
+The new variable is a letter because $j<i<m_D(\tau)$ whenever $x$ has row $(\tau,i)$.
+
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.FF -->
+**Definition 20 (Weighted harmonic invariant polynomial space).** Let $a$ be a function from rows $(\tau,i)$ to natural numbers. The space $\mathcal F(a)\subseteq \mathbb Z[\mathrm{Lt}_{D,n}]$ is the intersection of the following three $\mathbb Z$-submodules:
+1. the common kernel of all harmonic operators $\Delta_{\tau,i,i'}$ for which $\tau(r_H)=r_{H,0}$;
+2. for every row $\rho$, the weighted-homogeneous submodule of degree $a(\rho)$ with respect to the row weight $\mathrm{wt}_\rho$;
+3. the common fixed space of all row-addition automorphisms $T_{\tau,j,i,t}$, that is, the intersection over all $\tau$, all $j<i$, and all $t\in\mathbb Z$ of the kernel of $T_{\tau,j,i,t}-1$.
+
+Because each row weight takes only the values $0$ and $1$, the second condition says that every monomial of a polynomial in $\mathcal F(a)$ has total degree in the variables of row $\rho$ exactly equal to $a(\rho)$, for every row $\rho$.

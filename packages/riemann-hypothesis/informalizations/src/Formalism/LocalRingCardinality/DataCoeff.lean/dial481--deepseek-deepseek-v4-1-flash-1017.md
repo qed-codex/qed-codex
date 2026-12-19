@@ -1,481 +1,156 @@
 ---
 module: "src/Formalism/LocalRingCardinality/DataCoeff.lean"
-declarations: ["Formalism.BasicNotions.DomWeight", "Formalism.BasicNotions.rhoVec", "Formalism.BasicNotions.hcToWeightQ", "Formalism.BasicNotions.IsIntegralHC", "Formalism.BasicNotions.detPow", "Formalism.BasicNotions.inside₂", "Formalism.BasicNotions.diagGL"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "dad34e7d5436fa03e7e01786f533dd6c7dd977de595a19efbc00ecda84c87937", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 29, "undecided": 0, "verified": 7, "wrong": 22}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `Formalism.BasicNotions`, with `MvPolynomial` opened, and it is a `noncomputable section`; accordingly, its definitions are noncomputable. No declaration in the module is a theorem or an instance: the module contains one structure and a sequence of definitions, some of which define propositions.
+We set up a formalism of dominant integer weights, Weyl and dual Weyl submodules, determinant-twisted general linear group actions, and normalized Fock pairings. Starting from dominant weights and their shifted natural weight vectors, we define the Weyl and dual Weyl submodules in a polynomial ring in $N\times N$ variables, the extremal polynomial, the square and round actions, the normalized complex and rational Fock pairings, and the column coefficient tensor product. We then state ten propositions recording natural-weight identities, a round-square bridge, multiplicativity and stability of the actions, highest-weight behavior, normalization and unitarity of the Fock pairing, an integral duality criterion, local containment at large primes, and a bridge from integral highest weights to dominant weights.
 
-For a natural number $N$, let $\operatorname{Fin} N$ denote the type $\{0,\dots,N-1\}$. For a commutative ring $R$, let
+Throughout, for a nonnegative integer $N$, let $I_N=\{0,\ldots,N-1\}$ with its natural order. For a commutative ring $R$, let $R[x_{i,j}]$ denote the polynomial ring in variables indexed by $i,j\in I_N$. Let $R^\times$ be the group of units of $R$, and let $GL_N(R)$ be the group of invertible $N\times N$ matrices over $R$.
 
-$$
-P_N(R)=\text{the multivariate polynomial ring over }R\text{ in variables indexed by }\operatorname{Fin}N\times \operatorname{Fin}N.
-$$
+<!-- lean: Formalism.BasicNotions.DomWeight -->
+**Definition 1 (Dominant weight).** A dominant weight of length $N$ is an integer sequence $\lambda=(\lambda_i)_{i\in I_N}$ that is nonincreasing: if $i\le j$ in $I_N$, then $\lambda_i\ge\lambda_j$. We write $\lambda_i$ for the $i$-th entry.
 
-Let $\operatorname{GL}_N(R)$ be the general linear group of $N\times N$ matrices over $R$, and let $R^\times$ be the unit group of $R$.
+<!-- lean: Formalism.BasicNotions.DomWeight.detShift -->
+**Definition 2 (Determinant shift).** For a dominant weight $\lambda$, the determinant shift is
+$$d_\lambda=\begin{cases}\lambda_{N-1},&N>0,\\0,&N=0.\end{cases}$$
 
-All type parameters written as `Type` in this module are in the lowest universe, i.e. they are not universe-polymorphic. In the `DomWeight` namespace, $N$ is an implicit variable. In the later `Modules` section, $R$ is an explicit type parameter with a commutative ring instance, and $N$ is an explicit natural-number parameter. The declarations after that section again have $N$ implicit when indicated below.
+<!-- lean: Formalism.BasicNotions.DomWeight.natW -->
+**Definition 3 (Natural weight vector).** For a dominant weight $\lambda$, the natural weight vector is $n_\lambda(i)=(\lambda_i-d_\lambda)$ regarded as a natural number. When $N>0$, the integer $\lambda_i-d_\lambda$ is nonnegative because $\lambda$ is nonincreasing.
 
-## D1. `Formalism.BasicNotions.DomWeight`
+<!-- lean: Formalism.BasicNotions.DomWeight.dual -->
+**Definition 4 (Dual weight).** The dual dominant weight is $\lambda^\vee_i=-\lambda_{N-1-i}$ for $i\in I_N$.
 
-This is a structure parameterized by an explicit natural number $N$. It has two fields, in order:
+<!-- lean: Formalism.BasicNotions.DomWeight.spread -->
+**Definition 5 (Spread).** The spread of $\lambda$ is
+$$s_\lambda=\begin{cases}\lambda_0-\lambda_{N-1}+N,&N>0,\\0,&N=0.\end{cases}$$
 
-1. $w : \operatorname{Fin}N \to \mathbb Z$.
-2. `anti` : a proof that $w$ is antitone. Explicitly, for all $i,j:\operatorname{Fin}N$, if $i\le j$, then $w(j)\le w(i)$.
+<!-- lean: Formalism.BasicNotions.rhoVec -->
+**Definition 6 (Rho vector).** For $i\in I_N$, define $\rho_N(i)=\frac{N-1}{2}-i$ in $\mathbb Q$.
 
-Thus a dominant weight is represented by an integer-valued nonincreasing function on $\operatorname{Fin}N$.
+<!-- lean: Formalism.BasicNotions.hcToWeightQ -->
+**Definition 7 (Highest-weight shift).** For a rational vector $\xi:I_N\to\mathbb Q$, its highest-weight shift is $\xi^\rho_i=\xi_i-\rho_N(i)$.
 
-## D2. `Formalism.BasicNotions.DomWeight.detShift`
+<!-- lean: Formalism.BasicNotions.IsIntegralHC -->
+**Definition 8 (Integral highest weight).** A rational vector $\xi:I_N\to\mathbb Q$ is integral if for every $i\in I_N$ there exists an integer $z_i$ such that $\xi^\rho_i=z_i$.
 
-For implicit $N$ and an explicit dominant weight $\lambda:\operatorname{DomWeight}N$, this defines an integer
+We recall the polynomial-ring constructions used below. For a commutative ring $R$, integers $r,n\ge0$, and a matrix $M=(M_{a,b})\in M_r(R)$, let $\sigma_M$ be the $R$-algebra endomorphism of $R[x_{i,j}]$ with $i\in I_r$, $j\in I_n$, determined by
+$$\sigma_M(x_{a,j})=\sum_{b\in I_r} M_{a,b}x_{b,j}.$$
+For $s\le r,n$, let $P_s$ be the determinant of the $s\times s$ matrix $(x_{p,q})_{0\le p,q<s}$. For a column weight $\nu:I_n\to\mathbb N$, set $\nu^+(s)=\nu(s+1)$ if $s+1<n$ and $\nu^+(s)=0$ otherwise, and define
+$$H_\nu=\prod_{s=0}^{n-1}P_{s+1}^{\,\nu(s)-\nu^+(s)},$$
+with natural-number subtraction in the exponent. Let $D_\nu$ be the dual Weyl module: it is the intersection of the weighted homogeneous component in which the total degree in column $j$ is $\nu(j)$ for every $j$ with the common kernel of the column-addition maps $\gamma_{l,j}-\eta$ for all $l,j\in I_n$ with $l<j$. Here $\eta$ renames variables into an enlarged variable set with one added variable $y$, and $\gamma_{l,j}$ fixes $x_{i,j'}$ for $j'\ne j$ and sends $x_{i,j}$ to $x_{i,j}+y\,x_{i,l}$ in the enlarged set. For $a,b\in I_r$, let $\phi_{a,b}$ be the $R$-algebra map from $R[x_{i,j}]$ to $R[x_{i,j}][T]$ sending $x_{i,j}$ to $x_{i,j}+T x_{a,j}$ if $i=b$, and to $x_{i,j}$ otherwise. For $k\ge0$, let $\psi_{a,b,k}(f)$ be the coefficient of $T^k$ in $\phi_{a,b}(f)$. A finite word is a finite sequence of triples $(a,b,k)$; applying the corresponding coefficient-extraction operations successively to a polynomial gives an element of $R[x_{i,j}]$. Let $W_\nu$ be the $R$-span of all elements obtained from $H_\nu$ by all finite words. The round action is $\tau_g=\sigma_{g^{-1}}$. Finally, for polynomials $f,g$ in variables indexed by a set $J$, write $f_{\mathbf m}$ for the coefficient of the monomial $x^{\mathbf m}$. Define
+$$F_{\mathbb Q}(f,g)=\sum_{\mathbf m} f_{\mathbf m}g_{\mathbf m}\prod_{k}(\mathbf m_k)!,\qquad
+F_{\mathbb C}(f,g)=\sum_{\mathbf m} f_{\mathbf m}\overline{g_{\mathbf m}}\prod_{k}(\mathbf m_k)!.$$
 
-$$
-\operatorname{detShift}(\lambda)=
-\begin{cases}
-\lambda.w(N-1), & \text{if }0<N,\\
-0, & \text{if }N=0.
-\end{cases}
-$$
+<!-- lean: Formalism.BasicNotions.nablaSq -->
+**Definition 9 (Nabla-square module).** For a commutative ring $R$, a nonnegative integer $N$, and a dominant weight $\lambda$ of length $N$, the nabla-square module is the submodule
+$$\nabla^2_\lambda(R)=D_{n_\lambda}\subseteq R[x_{i,j}],\qquad i,j\in I_N,$$
+where $D_\nu$ is the dual Weyl module defined above.
 
-Here $N-1$ is the last element of $\operatorname{Fin}N$ when $N>0$.
+<!-- lean: Formalism.BasicNotions.delSq -->
+**Definition 10 (Delta-square module).** The delta-square module is the submodule
+$$\Delta^2_\lambda(R)=W_{n_\lambda}\subseteq R[x_{i,j}],\qquad i,j\in I_N,$$
+where $W_\nu$ is the Weyl module defined above.
 
-## D3. `Formalism.BasicNotions.DomWeight.natW`
+<!-- lean: Formalism.BasicNotions.extremal -->
+**Definition 11 (Extremal polynomial).** The extremal polynomial is
+$$E_{\lambda,R}=H_{n_\lambda}\in R[x_{i,j}],\qquad i,j\in I_N,$$
+the highest-weight polynomial for the column weight $n_\lambda$.
 
-For implicit $N$ and explicit $\lambda:\operatorname{DomWeight}N$, this defines
+<!-- lean: Formalism.BasicNotions.detPow -->
+**Definition 12 (Determinant power).** For $g\in GL_N(R)$ and $e\in\mathbb Z$, let $\det^e(g)$ be the $e$-th power of the determinant unit $\det(g)\in R^\times$, regarded as an element of $R$.
 
-$$
-\lambda.\operatorname{natW}:\operatorname{Fin}N\to\mathbb N,
-\qquad
-(\lambda.\operatorname{natW})_i
-=
-\operatorname{toNat}\bigl(\lambda.w_i-\operatorname{detShift}(\lambda)\bigr),
-$$
+<!-- lean: Formalism.BasicNotions.sqAct -->
+**Definition 13 (Square action).** For a dominant weight $\lambda$, $g\in GL_N(R)$, and $f\in R[x_{i,j}]$, the square action is
+$$\mathrm{sq}_{\lambda,g}(f)=\det^{d_\lambda}(g)\,\sigma_{g^T}(f),$$
+where $g^T$ is the transpose matrix and $\sigma$ is the row action defined above.
 
-where $\operatorname{toNat}$ truncates a nonnegative integer to the corresponding natural number and sends negative integers to $0$.
+<!-- lean: Formalism.BasicNotions.roundAct -->
+**Definition 14 (Round action).** The round action is
+$$\mathrm{rd}_{\lambda,g}(f)=\det^{-d_\lambda}(g)\,\tau_g(f)=\det^{-d_\lambda}(g)\,\sigma_{g^{-1}}(f).$$
 
-## D4. `Formalism.BasicNotions.DomWeight.dual`
+<!-- lean: Formalism.BasicNotions.inside₂ -->
+**Definition 15 (Inverse-transpose element).** For $g\in GL_N(R)$, let $\iota(g)\in GL_N(R)$ be the element whose matrix is $(g^{-1})^T$; its inverse matrix is $g^T$.
 
-For implicit $N$ and explicit $\lambda:\operatorname{DomWeight}N$, this defines another dominant weight $\lambda^{\mathrm{dual}}:\operatorname{DomWeight}N$. Its underlying function is
+<!-- lean: Formalism.BasicNotions.diagGL -->
+**Definition 16 (Diagonal torus element).** For $t:I_N\to R^\times$, let $\mathrm{diag}(t)\in GL_N(R)$ be the diagonal matrix with entries $t_i$.
 
-$$
-(\lambda^{\mathrm{dual}}).w_i
-=
--\lambda.w_{\operatorname{rev}(i)},
-$$
+<!-- lean: Formalism.BasicNotions.normFock -->
+**Definition 17 (Normalized complex Fock pairing).** For a dominant weight $\lambda$ and $f,g\in\mathbb C[x_{i,j}]$, the normalized complex Fock pairing is
+$$\mathcal N_{\lambda,\mathbb C}(f,g)=\frac{F_{\mathbb C}(f,g)}{F_{\mathbb C}(E_{\lambda,\mathbb C},E_{\lambda,\mathbb C})}.$$
 
-where $\operatorname{rev}:\operatorname{Fin}N\to\operatorname{Fin}N$ sends $i$ to $N-1-i$. The field `anti` is proved by reversing the order via $\operatorname{rev}$, applying antitonicity of $\lambda.w$, and then negating the resulting inequality.
+<!-- lean: Formalism.BasicNotions.normFockQ -->
+**Definition 18 (Normalized rational Fock pairing).** For a dominant weight $\lambda$ and $f,g\in\mathbb Q[x_{i,j}]$, the normalized rational Fock pairing is
+$$\mathcal N_{\lambda,\mathbb Q}(f,g)=\frac{F_{\mathbb Q}(f,g)}{F_{\mathbb Q}(E_{\lambda,\mathbb Q},E_{\lambda,\mathbb Q})}.$$
 
-## D5. `Formalism.BasicNotions.DomWeight.spread`
+<!-- lean: Formalism.BasicNotions.colCoeff -->
+**Definition 19 (Column coefficient object).** For a family $\lambda_\bullet=(\lambda_\tau)_{\tau\in\iota}$ of dominant weights of length $N$, the column coefficient object is the tensor product over $R$ of the family of $R$-modules $\Delta^2_{\lambda_\tau}(R)$ indexed by $\tau\in\iota$. It is denoted $C_R(N;\lambda_\bullet)$.
 
-For implicit $N$ and explicit $\lambda:\operatorname{DomWeight}N$, this defines
+<!-- lean: Formalism.BasicNotions.FactNatW -->
+**Proposition 20 (Natural weight properties).** For every $N$ and every dominant weight $\lambda$ of length $N$, the natural weight vector $n_\lambda$ is nonincreasing; for every $i\in I_N$,
+$$n_\lambda(i)+d_\lambda=\lambda_i$$
+in $\mathbb Z$; and if $N>0$, then $n_\lambda(N-1)=0$. *(Stated without proof.)*
 
-$$
-\operatorname{spread}(\lambda)=
-\begin{cases}
-\lambda.w_0-\lambda.w_{N-1}+N, & \text{if }0<N,\\
-0, & \text{if }N=0.
-\end{cases}
-$$
+<!-- lean: Formalism.BasicNotions.bridge_round_square -->
+**Proposition 21 (Round-square bridge).** For every commutative ring $R$, every $N$, every dominant weight $\lambda$ of length $N$, every $g\in GL_N(R)$, and every $f\in R[x_{i,j}]$,
+$$\mathrm{rd}_{\lambda,g}(f)=\mathrm{sq}_{\lambda,\iota(g)}(f).$$
+*(Stated without proof.)*
 
-The natural number $N$ is regarded as an integer in the displayed expression.
-
-## D6. `Formalism.BasicNotions.rhoVec`
-
-This has explicit parameters $N:\mathbb N$ and $i:\operatorname{Fin}N$, and defines
-
-$$
-\rho_N(i)=\frac{N-1}{2}-i\in\mathbb Q.
-$$
-
-Here $N$ and $i$ are regarded as rational numbers.
-
-## D7. `Formalism.BasicNotions.hcToWeightQ`
-
-For implicit $N$ and explicit $hc:\operatorname{Fin}N\to\mathbb Q$, this defines
-
-$$
-\operatorname{hcToWeightQ}(hc):\operatorname{Fin}N\to\mathbb Q,
-\qquad
-i\mapsto hc_i-\rho_N(i).
-$$
-
-## D8. `Formalism.BasicNotions.IsIntegralHC`
-
-For implicit $N$ and explicit $hc:\operatorname{Fin}N\to\mathbb Q$, this defines the proposition
-
-$$
-\operatorname{IsIntegralHC}(hc)
-\quad:\Longleftrightarrow\quad
-\forall i:\operatorname{Fin}N,\ \exists z:\mathbb Z,\ 
-\operatorname{hcToWeightQ}(hc)_i=z
-\text{ in }\mathbb Q.
-$$
-
-That is, every value of $\operatorname{hcToWeightQ}(hc)$ is an integer.
-
-## D9. `Formalism.BasicNotions.nablaSq`
-
-This definition has explicit parameters $R$, $N$, and $\lambda:\operatorname{DomWeight}N$, where $R$ is a type with a commutative ring instance. It defines the $R$-submodule
-
-$$
-\nabla^2(\lambda)
-=
-\texttt{Formalism.GradedWeylDivisibility.dualWeyl}(R,N,N,\lambda.\operatorname{natW})
-$$
-
-of $P_N(R)$.
-
-## D10. `Formalism.BasicNotions.delSq`
-
-With the same explicit parameters $R,N,\lambda$, this defines the $R$-submodule
-
-$$
-\delta^2(\lambda)
-=
-\texttt{Formalism.GradedWeylDivisibility.weyl}(R,N,N,\mathrm{le\_rfl},\lambda.\operatorname{natW})
-$$
-
-of $P_N(R)$. The third argument $N\le N$ is the reflexive inequality.
-
-## D11. `Formalism.BasicNotions.extremal`
-
-With explicit parameters $R,N,\lambda$, this defines the polynomial
-
-$$
-\operatorname{extremal}(\lambda)
-=
-\texttt{Formalism.GradedWeylDivisibility.hw}(R,\mathrm{le\_rfl},\lambda.\operatorname{natW})
-\in P_N(R).
-$$
-
-## D12. `Formalism.BasicNotions.detPow`
-
-This has explicit parameters $R$, $N$, $g:\operatorname{GL}_N(R)$, and $c:\mathbb Z$, with $R$ a commutative ring. It defines
-
-$$
-\operatorname{detPow}(g,c)
-=
-\bigl((\det g)^c\bigr)\in R,
-$$
-
-where $\det g$ is first regarded as a unit in $R^\times$, then raised to the integer power $c$ in the group $R^\times$, and finally coerced back to $R$.
-
-## D13. `Formalism.BasicNotions.sqAct`
-
-This has explicit parameters $R,N,\lambda,g,f$, where $g:\operatorname{GL}_N(R)$ and $f\in P_N(R)$. It defines
-
-$$
-\operatorname{sqAct}(\lambda,g,f)
-=
-\operatorname{detPow}\bigl(g,\operatorname{detShift}(\lambda)\bigr)
-\cdot
-\texttt{Formalism.GradedWeylDivisibility.rowAct}_{R,N}\bigl(g^T\bigr)(f),
-$$
-
-where $g^T$ is the transpose of the underlying matrix of $g$, and the scalar multiplication is by an element of $R$.
-
-## D14. `Formalism.BasicNotions.roundAct`
-
-With the same explicit parameters $R,N,\lambda,g,f$, it defines
-
-$$
-\operatorname{roundAct}(\lambda,g,f)
-=
-\operatorname{detPow}\bigl(g,-\operatorname{detShift}(\lambda)\bigr)
-\cdot
-\texttt{Formalism.UG.dwAct}_{R,N,N}(g)(f).
-$$
-
-Again $g:\operatorname{GL}_N(R)$, $f\in P_N(R)$, and the scalar is in $R$.
-
-## D15. `Formalism.BasicNotions.inside₂`
-
-For explicit $R,N$ and $g:\operatorname{GL}_N(R)$, this constructs an element
-
-$$
-\operatorname{inside}_2(g):\operatorname{GL}_N(R).
-$$
-
-Its underlying matrix is
-
-$$
-((g^{-1})^T),
-$$
-
-the transpose of the inverse of $g$ in $\operatorname{GL}_N(R)$, and its inverse matrix field is
-
-$$
-g^T.
-$$
-
-The two inverse axioms are proved by rewriting products of transposes as transposes of products and simplifying.
-
-## D16. `Formalism.BasicNotions.diagGL`
-
-For explicit $R,N$ and $t:\operatorname{Fin}N\to R^\times$, this constructs the element
-
-$$
-\operatorname{diagGL}(t):\operatorname{GL}_N(R)
-$$
-
-whose underlying matrix is the diagonal matrix with diagonal entries $t_a\in R$, and whose inverse matrix field is the diagonal matrix with diagonal entries $(t_a)^{-1}$. The two inverse axioms are proved using the multiplication rule for diagonal matrices.
-
-## D17. `Formalism.BasicNotions.normFock`
-
-For implicit $N$, explicit $\lambda:\operatorname{DomWeight}N$, and explicit
-
-$$
-f,g\in P_N(\mathbb C),
-$$
-
-this defines
-
-$$
-\operatorname{normFock}(\lambda,f,g)
-=
-\frac{
-\texttt{Formalism.REAL.fockF}(f,g)
-}{
-\texttt{Formalism.REAL.fockF}
-\bigl(\operatorname{extremal}_{\mathbb C}(\lambda),
-\operatorname{extremal}_{\mathbb C}(\lambda)\bigr)
-}
-\in\mathbb C.
-$$
-
-Here $\operatorname{extremal}_{\mathbb C}(\lambda)$ means `extremal ℂ N λ`.
-
-## D18. `Formalism.BasicNotions.normFockQ`
-
-For implicit $N$, explicit $\lambda:\operatorname{DomWeight}N$, and explicit
-
-$$
-f,g\in P_N(\mathbb Q),
-$$
-
-this defines
-
-$$
-\operatorname{normFockQ}(\lambda,f,g)
-=
-\frac{
-\texttt{Formalism.GradedWeylDivisibility.fockQ}(f,g)
-}{
-\texttt{Formalism.GradedWeylDivisibility.fockQ}
-\bigl(\operatorname{extremal}_{\mathbb Q}(\lambda),
-\operatorname{extremal}_{\mathbb Q}(\lambda)\bigr)
-}
-\in\mathbb Q.
-$$
-
-Here $\operatorname{extremal}_{\mathbb Q}(\lambda)$ means `extremal ℚ N λ`.
-
-## D19. `Formalism.BasicNotions.colCoeff`
-
-This has explicit parameters $R$, $N$, and $\lambda:\iota\to\operatorname{DomWeight}N$, with $\iota$ implicit and $R$ a commutative ring. It defines a type
-
-$$
-\operatorname{colCoeff}(R,N,\lambda)
-=
-\operatorname{PiTensorProduct}_R
-\left(
-\tau:\iota \mapsto
-\left(\delta^2(\lambda_\tau)\right)
-\right),
-$$
-
-where each $\delta^2(\lambda_\tau)$ is the underlying type of the $R$-submodule `delSq R N (lam τ)`. There is no finiteness hypothesis on $\iota$.
-
-## D20. `Formalism.BasicNotions.FactNatW`
-
-This defines the proposition asserting that for every $N:\mathbb N$ and every $\lambda:\operatorname{DomWeight}N$:
-
-1. $\lambda.\operatorname{natW}$ is antitone, i.e. for $i\le j$, $(\lambda.\operatorname{natW})_j\le(\lambda.\operatorname{natW})_i$.
-2. For every $i:\operatorname{Fin}N$,
-   
-
-$$
-((\lambda.\operatorname{natW})_i:\mathbb Z)+\operatorname{detShift}(\lambda)
-   =
-   \lambda.w_i.
-$$
-
-3. For every proof $h:0<N$,
-   
-
-$$
-(\lambda.\operatorname{natW})_{N-1}=0.
-$$
-
-## D21. `Formalism.BasicNotions.bridge_round_square`
-
-This defines the proposition asserting that for every commutative ring $R$, every $N:\mathbb N$, every $\lambda:\operatorname{DomWeight}N$, every $g:\operatorname{GL}_N(R)$, and every $f\in P_N(R)$,
-
-$$
-\operatorname{roundAct}(\lambda,g,f)
-=
-\operatorname{sqAct}(\lambda,\operatorname{inside}_2(g),f).
-$$
-
-## D22. `Formalism.BasicNotions.FactSqActMul`
-
-This defines the proposition asserting that for every commutative ring $R$, every $N$, every $\lambda:\operatorname{DomWeight}N$, every $g,h:\operatorname{GL}_N(R)$, and every $f\in P_N(R)$, both equalities hold:
-
-$$
-\operatorname{sqAct}(\lambda,g h,f)
-=
-\operatorname{sqAct}(\lambda,g,\operatorname{sqAct}(\lambda,h,f)),
-$$
-
+<!-- lean: Formalism.BasicNotions.FactSqActMul -->
+**Proposition 22 (Multiplicativity of the actions).** For every commutative ring $R$, every $N$, every dominant weight $\lambda$, all $g,u\in GL_N(R)$, and every $f\in R[x_{i,j}]$,
+$$\mathrm{sq}_{\lambda,gu}(f)=\mathrm{sq}_{\lambda,g}\bigl(\mathrm{sq}_{\lambda,u}(f)\bigr)$$
 and
+$$\mathrm{rd}_{\lambda,gu}(f)=\mathrm{rd}_{\lambda,g}\bigl(\mathrm{rd}_{\lambda,u}(f)\bigr).$$
+In words, the action of the product is obtained by first acting by $u$ and then by $g$. *(Stated without proof.)*
 
-$$
-\operatorname{roundAct}(\lambda,g h,f)
-=
-\operatorname{roundAct}(\lambda,g,\operatorname{roundAct}(\lambda,h,f)).
-$$
+<!-- lean: Formalism.BasicNotions.FactSqStable -->
+**Proposition 23 (Stability of the modules).** For every commutative ring $R$, every $N$, every dominant weight $\lambda$, and every $g\in GL_N(R)$, the square action $\mathrm{sq}_{\lambda,g}$ maps $\nabla^2_\lambda(R)$ into itself and maps $\Delta^2_\lambda(R)$ into itself. *(Stated without proof.)*
 
-## D23. `Formalism.BasicNotions.FactSqStable`
+<!-- lean: Formalism.BasicNotions.FactSqHighestWeight -->
+**Proposition 24 (Highest-weight behavior).** For every commutative ring $R$, every $N$, and every dominant weight $\lambda$ of length $N$:
 
-This defines the proposition asserting that for every commutative ring $R$, every $N$, every $\lambda:\operatorname{DomWeight}N$, and every $g:\operatorname{GL}_N(R)$:
+(a) for every $t:I_N\to R^\times$,
+$$\mathrm{sq}_{\lambda,\mathrm{diag}(t)}(E_{\lambda,R})=\left(\prod_{a\in I_N} t_a^{\lambda_a}\right)E_{\lambda,R},$$
+where the product is taken in $R^\times$ and then regarded as an element of $R$;
 
-1. For every $f\in\nabla^2(\lambda)$, one has
-   
+(b) for every $g\in GL_N(R)$ whose matrix is upper triangular with respect to the natural order on $I_N$ and has all diagonal entries equal to $1$,
+$$\mathrm{sq}_{\lambda,g}(E_{\lambda,R})=E_{\lambda,R}.$$
+*(Stated without proof.)*
 
-$$
-\operatorname{sqAct}(\lambda,g,f)\in\nabla^2(\lambda).
-$$
+<!-- lean: Formalism.BasicNotions.bridge_normFock_extremal -->
+**Proposition 25 (Normalization of the extremal vector).** For every $N$ and every dominant weight $\lambda$ of length $N$,
+$$\mathcal N_{\lambda,\mathbb C}(E_{\lambda,\mathbb C},E_{\lambda,\mathbb C})=1.$$
+*(Stated without proof.)*
 
-2. For every $f\in\delta^2(\lambda)$, one has
-   
+<!-- lean: Formalism.BasicNotions.FactNormFockUnitary -->
+**Proposition 26 (Unitarity of the round action).** For every $N$, every dominant weight $\lambda$ of length $N$, every $g\in GL_N(\mathbb C)$ whose matrix lies in the unitary group, and all $f,h\in\mathbb C[x_{i,j}]$,
+$$\mathcal N_{\lambda,\mathbb C}\bigl(\mathrm{rd}_{\lambda,g}(f),\mathrm{rd}_{\lambda,g}(h)\bigr)=\mathcal N_{\lambda,\mathbb C}(f,h).$$
+*(Stated without proof.)*
 
-$$
-\operatorname{sqAct}(\lambda,g,f)\in\delta^2(\lambda).
-$$
+<!-- lean: Formalism.BasicNotions.FactDelDualNabla -->
+**Proposition 27 (Integral duality between delta and nabla).** For every $N$, every dominant weight $\lambda$ of length $N$, and every $f\in\nabla^2_\lambda(\mathbb Q)$, the following are equivalent:
 
-## D24. `Formalism.BasicNotions.FactSqHighestWeight`
+(i) for every $q\in\nabla^2_\lambda(\mathbb Z)$ there exists $z\in\mathbb Z$ such that
+$$\mathcal N_{\lambda,\mathbb Q}\bigl(f,\mathrm{cast}_{\mathbb Q}(q)\bigr)=z;$$
 
-This defines the proposition asserting that for every commutative ring $R$, every $N$, and every $\lambda:\operatorname{DomWeight}N$, two statements hold.
+(ii) there exists $f_0\in\Delta^2_\lambda(\mathbb Z)$ such that
+$$\mathrm{cast}_{\mathbb Q}(f_0)=f.$$
 
-First, for every $t:\operatorname{Fin}N\to R^\times$,
+Here $\mathrm{cast}_{\mathbb Q}$ denotes coefficientwise extension of scalars from $\mathbb Z$ to $\mathbb Q$. *(Stated without proof.)*
 
-$$
-\operatorname{sqAct}\bigl(\lambda,\operatorname{diagGL}(t),
-\operatorname{extremal}(\lambda)\bigr)
-=
-\left(
-\prod_{a:\operatorname{Fin}N} t_a^{\lambda.w_a}
-\right)
-\cdot
-\operatorname{extremal}(\lambda),
-$$
+<!-- lean: Formalism.BasicNotions.NablaMemDeltaLocallyAtLargePrime -->
+**Proposition 28 (Local containment at large primes).** For every $N$, every dominant weight $\lambda$ of length $N$, every prime $p$ with $s_\lambda<p$, and every $f\in\nabla^2_\lambda(\mathbb Z)$, there exists $c\in\mathbb Z$ not divisible by $p$ such that
+$$c f\in\Delta^2_\lambda(\mathbb Z).$$
+*(Stated without proof.)*
 
-where the product is taken in $R^\times$, the exponents are integers, and the resulting unit is then coerced to $R$ before scalar multiplication.
-
-Second, for every $g:\operatorname{GL}_N(R)$, if the underlying matrix of $g$ is block upper triangular with respect to the identity order on $\operatorname{Fin}N$ (equivalently, entries strictly below the diagonal vanish) and if every diagonal entry of that matrix is $1$, then
-
-$$
-\operatorname{sqAct}(\lambda,g,\operatorname{extremal}(\lambda))
-=
-\operatorname{extremal}(\lambda).
-$$
-
-## D25. `Formalism.BasicNotions.bridge_normFock_extremal`
-
-This defines the proposition asserting that for every $N:\mathbb N$ and every $\lambda:\operatorname{DomWeight}N$,
-
-$$
-\operatorname{normFock}
-\bigl(\lambda,\operatorname{extremal}_{\mathbb C}(\lambda),
-\operatorname{extremal}_{\mathbb C}(\lambda)\bigr)
-=
-1.
-$$
-
-## D26. `Formalism.BasicNotions.FactNormFockUnitary`
-
-This defines the proposition asserting that for every $N$, every $\lambda:\operatorname{DomWeight}N$, and every $g:\operatorname{GL}_N(\mathbb C)$, if the underlying matrix of $g$ belongs to the unitary group of size $N$ over $\mathbb C$, then for every $f,h\in P_N(\mathbb C)$,
-
-$$
-\operatorname{normFock}
-\bigl(\lambda,\operatorname{roundAct}(\lambda,g,f),
-\operatorname{roundAct}(\lambda,g,h)\bigr)
-=
-\operatorname{normFock}(\lambda,f,h).
-$$
-
-## D27. `Formalism.BasicNotions.FactDelDualNabla`
-
-This defines the proposition asserting that for every $N$, every $\lambda:\operatorname{DomWeight}N$, and every $f\in P_N(\mathbb Q)$, if
-
-$$
-f\in\nabla^2_{\mathbb Q}(\lambda),
-$$
-
-then the following two statements are equivalent:
-
-1. For every $g\in\nabla^2_{\mathbb Z}(\lambda)$, there exists $z:\mathbb Z$ such that
-   
-
-$$
-\operatorname{normFockQ}
-   \bigl(\lambda,f,\operatorname{cast}_{\mathbb Z\to\mathbb Q}(g)\bigr)
-   =
-   z
-   \quad\text{in }\mathbb Q.
-$$
-
-   Here $\operatorname{cast}_{\mathbb Z\to\mathbb Q}$ is coefficientwise extension of the integer-to-rational cast, i.e. `map (Int.castRingHom ℚ)`.
-
-2. There exists $f_0\in\delta^2_{\mathbb Z}(\lambda)$ such that
-   
-
-$$
-\operatorname{cast}_{\mathbb Z\to\mathbb Q}(f_0)=f.
-$$
-
-## D28. `Formalism.BasicNotions.NablaMemDeltaLocallyAtLargePrime`
-
-This defines the proposition asserting that for every $N$, every $\lambda:\operatorname{DomWeight}N$, and every natural number $p$, if $p$ is prime and
-
-$$
-\operatorname{spread}(\lambda)<p
-$$
-
-(with $p$ regarded as an integer), then for every $f\in\nabla^2_{\mathbb Z}(\lambda)$ there exists $c:\mathbb Z$ such that
-
-$$
-p\nmid c
-$$
-
-and
-
-$$
-c\cdot f\in\delta^2_{\mathbb Z}(\lambda).
-$$
-
-The scalar multiplication is the natural $\mathbb Z$-module action on the integer polynomial ring.
-
-## D29. `Formalism.BasicNotions.bridge_hc_rho`
-
-This defines the proposition asserting that for every $N:\mathbb N$ and every $hc:\operatorname{Fin}N\to\mathbb Q$, if $hc$ is strictly antitone, meaning
-
-$$
-i<j \implies hc_j<hc_i,
-$$
-
-and if $\operatorname{IsIntegralHC}(hc)$ holds, then there exists a dominant weight $\lambda:\operatorname{DomWeight}N$ such that for every $i:\operatorname{Fin}N$,
-
-$$
-(\lambda.w_i:\mathbb Q)=\operatorname{hcToWeightQ}(hc)_i.
-$$
-
-That is, the integer entries of $\lambda$, viewed in $\mathbb Q$, agree with $hc$ shifted by $\rho_N$.
+<!-- lean: Formalism.BasicNotions.bridge_hc_rho -->
+**Proposition 29 (From integral highest weights to dominant weights).** For every $N$ and every strictly decreasing rational vector $\xi:I_N\to\mathbb Q$ that is integral in the sense of Definition 8, there exists a dominant weight $\lambda$ of length $N$ such that
+$$\lambda_i=\xi^\rho_i$$
+in $\mathbb Q$ for all $i\in I_N$. *(Stated without proof.)*

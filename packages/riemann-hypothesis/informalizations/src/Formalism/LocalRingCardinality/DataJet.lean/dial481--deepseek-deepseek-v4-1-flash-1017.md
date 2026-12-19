@@ -1,164 +1,128 @@
 ---
 module: "src/Formalism/LocalRingCardinality/DataJet.lean"
-declarations: ["Formalism.BasicNotions.JetLoc", "Formalism.BasicNotions.JetLoc1", "Formalism.BasicNotions.ThetaJet"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "03145ba0fc8f4b7c8b59bbadc147b6fc4bd9408ef73fd17966fd2fbe1e563e2f", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 5, "undecided": 1, "verified": 3, "wrong": 1}
 ---
 
-# Setting
+# Mathematical Exposition
 
-This module is a noncomputable section in the namespace `Formalism.BasicNotions`, with classical logic opened. There are no ambient variables or hypotheses declared once for the whole module. The definitions below are therefore noncomputable by virtue of the surrounding section. The coefficient field notation used is `ℂ_[l]`, with `l` a natural-number parameter.
+We define the total degree of a finitely supported multi-index, a logarithm-like formal power series over the $p$-adic complex numbers, two types of local jet data, and a theta-jet datum assembled from local jets over rank and host data.
 
-The module refers to the structures `Formalism.BasicNotions.Ranks` and `Formalism.BasicNotions.Host`, to the function `Formalism.BasicNotions.Host.cls`, to the proposition `Formalism.BasicNotions.HNeZero`, and to the constructors `signal` and `inertClass` of `Formalism.BasicNotions.PrimeClass`. For `R : Ranks`, the natural number `R.m` and the function `R.N : ℕ → ℕ` are the reference data of `Ranks`.
+For any prime $p$, let $\mathbb C_{[p]}$ denote the completion of an algebraic closure of the $p$-adic field $\mathbb Q_p$ (the $p$-adic complex numbers).
 
-Universe information: `JetTdeg` is polymorphic in an implicit type in any universe; `jetLogG` is polymorphic in an implicit type in any universe; `JetLoc` and `JetLoc1` lie in `Type`; and `ThetaJet R host` lies in `Type 1`, with its fields `Sit` and `Sit1` lying in `Type`.
-
----
-
-## D1. `Formalism.BasicNotions.JetTdeg`
-
-Let `σ` be an implicit type in any universe, and let `m` be an explicit finitely supported function from `σ` to the natural numbers. The definition `JetTdeg m` is the natural number obtained by summing the values of `m` over its support:
-
+<!-- lean: Formalism.BasicNotions.JetTdeg -->
+**Definition 1 (Total degree of a multi-index).** Let $\sigma$ be a set and let $\alpha:\sigma\to\mathbb N$ be a finitely supported function. The total degree of $\alpha$ is
 $$
-\operatorname{JetTdeg}(m)=\sum_{a} m(a).
+|\alpha|=\sum_{x\in\sigma}\alpha(x),
 $$
+the finite sum of its values.
 
-Equivalently, if `m` is a finite formal sum of basis elements with multiplicities, then `JetTdeg m` is the sum of those multiplicities. It is the total degree of the finitely supported exponent vector `m`.
-
----
-
-## D2. `Formalism.BasicNotions.jetLogG`
-
-The definition has explicit parameters `l : ℕ` and `d : ℕ`, an implicit typeclass assumption that `l` is prime, an implicit type `β` in any universe, and an explicit element
-
+<!-- lean: Formalism.BasicNotions.jetLogG -->
+**Definition 2 (Logarithm-like power series).** Let $\lambda$ be a prime, let $D$ be a natural number, let $\beta$ be a set, and let $v=(v_1,v_2)\in\mathbb Z/D\mathbb Z\times\beta$. Write $X=\mathbb Z/D\mathbb Z\times\beta$, and for $x\in X$ and $n\in\mathbb N$ let $\operatorname{single}_x(n)$ denote the multi-index on $X$ that takes the value $n$ at $x$ and $0$ elsewhere. The logarithm-like formal power series
 $$
-v \in (\mathbb Z/d\mathbb Z)\times \beta .
+G_{\lambda,D,v}\in \mathbb C_{[\lambda]}[[X]]
 $$
-
-It returns a multivariate formal power series
-
+with coefficients in $\mathbb C_{[\lambda]}$ is defined as follows. For a finitely supported multi-index $\alpha:X\to\mathbb N$, its coefficient is
 $$
-\operatorname{jetLogG}(l,d,v)
-\in \operatorname{MvPowerSeries}\bigl((\mathbb Z/d\mathbb Z)\times \beta,\ \mathbb C_l\bigr),
+G_{\lambda,D,v}(\alpha)=
+\sum_{e=0}^{|\alpha|}
+\begin{cases}
+(\lambda^e)^{-1}, & \alpha=\operatorname{single}_{(v_1-2e,\;v_2)}((\lambda^2)^e),\\[2mm]
+0, & \text{otherwise},
+\end{cases}
 $$
+where $e$ is viewed in $\mathbb Z/D\mathbb Z$ inside $v_1-2e$, and the inverse is taken in $\mathbb C_{[\lambda]}$.
 
-where $\mathbb C_l$ is the coefficient field written `ℂ_[l]`.
-
-For an exponent vector
-
+<!-- lean: Formalism.BasicNotions.JetLoc -->
+**Definition 3 (Local jet datum).** For $N\in\mathbb N$, write $\operatorname{Fin}(N)=\{0,1,\dots,N-1\}$. A local jet datum $J$ consists of the following data:
+- a prime $\ell$ with $\ell\ge 5$;
+- a positive even integer $d$ with $d\ge 2$;
+- nonnegative integers $N_0$ and $N_1$;
+- a formal power series
 $$
-m : (\mathbb Z/d\mathbb Z)\times \beta \to_{\mathrm{fin}} \mathbb N,
+F\in \mathbb C_{[\ell]}[[\,\mathbb Z/d\mathbb Z\times \operatorname{Fin}(N_0)\times \operatorname{Fin}(N_1)\,]].
 $$
 
-the coefficient of $\operatorname{jetLogG}(l,d,v)$ at `m` is defined as the finite sum over natural numbers `e` with
+Thus $J=(\ell,d,N_0,N_1,F)$.
 
+<!-- lean: Formalism.BasicNotions.JetLoc1 -->
+**Definition 4 (First local jet datum).** A first local jet datum $J'$ consists of the following data:
+- a prime $\ell'$ with $\ell'\ge 5$;
+- nonnegative integers $N_0'$ and $N_1'$;
+- a formal power series
 $$
-0 \le e \le \operatorname{JetTdeg}(m)
-$$
-
-of the following term. If `m` is the finitely supported function which is zero everywhere except at the single variable
-
-$$
-(v_1-2e,\ v_2),
-$$
-
-where its value is $(l^2)^e$, then the term is the inverse in $\mathbb C_l$ of $(l:\mathbb C_l)^e$. Otherwise the term is zero. Here $v_1$ and $v_2$ are the two components of `v`, and the natural number `e` is also interpreted in $\mathbb Z/d\mathbb Z$ in the first coordinate. The sum over `e` is finite because it is bounded by `JetTdeg(m)`.
-
----
-
-## D3. `Formalism.BasicNotions.JetLoc`
-
-`JetLoc` is a structure in `Type` with no parameters. Its fields, in order, are:
-
-1. `l`, a natural number.
-2. `hl`, an instance field asserting that `l` is prime, i.e. a proof of `Fact l.Prime`.
-3. `five_le_l`, a proof that $5 \le l$.
-4. `d`, a natural number.
-5. `hd`, an instance field asserting that `d` is nonzero, i.e. a proof of `NeZero d`.
-6. `d_even`, a proof that `d` is even.
-7. `two_le_d`, a proof that $2 \le d$.
-8. `N0`, a natural number.
-9. `N1`, a natural number.
-10. `Th`, a multivariate formal power series whose variables are indexed by the right-associated product
-    
-
-$$
-(\mathbb Z/d\mathbb Z)\times \bigl(\operatorname{Fin}(N_0)\times \operatorname{Fin}(N_1)\bigr),
+F'\in \mathbb C_{[\ell']}[[\,\mathbb Z/1\mathbb Z\times \operatorname{Fin}(N_0')\times \operatorname{Fin}(N_1')\,]].
 $$
 
-    and whose coefficients lie in `ℂ_[l]`.
+Thus $J'=(\ell',N_0',N_1',F')$.
 
-The fields `hl` and `hd` are registered as typeclass instances.
-
----
-
-## D4. `Formalism.BasicNotions.JetLoc1`
-
-`JetLoc1` is a structure in `Type` with no parameters. Its fields, in order, are:
-
-1. `l`, a natural number.
-2. `hl`, an instance field asserting that `l` is prime, i.e. a proof of `Fact l.Prime`.
-3. `five_le_l`, a proof that $5 \le l$.
-4. `N0`, a natural number.
-5. `N1`, a natural number.
-6. `Th`, a multivariate formal power series whose variables are indexed by the right-associated product
-    
-
+For the final definition we recall the rank and host data. A rank datum $\mathcal R$ supplies natural numbers $k_{\mathcal R},m_{\mathcal R},t_{\mathcal R}$ and a rank function
 $$
-(\mathbb Z/1\mathbb Z)\times \bigl(\operatorname{Fin}(N_0)\times \operatorname{Fin}(N_1)\bigr),
+N_{\mathcal R}(j)=k_{\mathcal R}+j(t_{\mathcal R}+1)\qquad(j\in\mathbb N).
 $$
-
-    and whose coefficients lie in `ℂ_[l]`.
-
-The field `hl` is registered as a typeclass instance. Unlike `JetLoc`, this structure has no field `d`; the first modulus is fixed to $1$.
-
----
-
-## D5. `Formalism.BasicNotions.ThetaJet`
-
-Let `R : Ranks` and `host : Host R` be explicit parameters. The structure `ThetaJet R host` lies in `Type 1`. Its fields, in order, are:
-
-1. `Sit`, a type in `Type`.
-2. `loc`, a function from `Sit` to `JetLoc`.
-3. `l_inert`, a proof that for every `i : Sit`, the prime class assigned by `host.cls` to the prime `(loc i).l` is either `signal` or `inertClass`.
-4. `jOf`, a function from `Sit` to the natural numbers.
-5. `j_mem`, a proof that for every `i : Sit`, $1 \le jOf(i)$ and $jOf(i) \le R.m$.
-6. `N0_eq`, a proof that for every `i : Sit`,
-    
-
+A host $\mathcal H$ over $\mathcal R$ supplies, among other data, integers $Q_{\mathcal H},q_{\mathcal H},d_{\mathcal H}$, a finite set $\operatorname{small}_{\mathcal H}$ of prime factors of $Q_{\mathcal H}$, and a class map $\operatorname{cls}_{\mathcal H}$ into the six-element set of prime classes
 $$
-(loc i).N0 = R.N(jOf(i)-1).
+\operatorname{splitK},\quad \operatorname{signal},\quad \operatorname{inertClass},\quad \operatorname{ram2},\quad \operatorname{ramQ},\quad \operatorname{ramD}.
 $$
-
-7. `N1_eq_exponentN1`, a proof that for every `i : Sit`,
-    
-
+Let
 $$
-(loc i).N1 = R.N(jOf(i)).
+\operatorname{condN}_{\mathcal H}=Q_{\mathcal H}q_{\mathcal H}d_{\mathcal H}.
 $$
+The host supplies a homomorphism $\operatorname{art}_{\mathcal H}$ from the unit group of $\mathbb Z/\operatorname{condN}_{\mathcal H}\mathbb Z$ to a product $(\mathbb Z^\times)^2\times M_{\mathcal H}$, where $M_{\mathcal H}$ is a multiplicative group. For a natural number $p$ coprime to $\operatorname{condN}_{\mathcal H}$, let $\operatorname{psAt}_{\mathcal H}(p)$ be the first integer coordinate of the first factor of $\operatorname{art}_{\mathcal H}(\bar p)$, where $\bar p$ is the unit of $\mathbb Z/\operatorname{condN}_{\mathcal H}\mathbb Z$ represented by $p$; if $p$ is not coprime to $\operatorname{condN}_{\mathcal H}$, set $\operatorname{psAt}_{\mathcal H}(p)=0$.
 
-8. `Sit1`, a type in `Type`.
-9. `loc1`, a function from `Sit1` to `JetLoc1`.
-10. `l_inert1`, a proof that for every `i : Sit1`, the prime class assigned by `host.cls` to the prime `(loc1 i).l` is exactly `inertClass`, and the proposition `HNeZero host (loc1 i).l` is false.
-11. `j1Of`, a function from `Sit1` to the natural numbers.
-12. `firstJetIndex_mem_range`, a proof that for every `i : Sit1`, $1 \le j1Of(i)$ and $j1Of(i) \le R.m$.
-13. `firstJet_lowerRank_eq`, a proof that for every `i : Sit1`,
-    
-
+The class map is defined by the following ordered rules:
 $$
-(loc1 i).N0 = R.N(j1Of(i)-1).
+\operatorname{cls}_{\mathcal H}(p)=
+\begin{cases}
+\operatorname{ram2}, & p\in \operatorname{small}_{\mathcal H},\\
+\operatorname{ramQ}, & p=q_{\mathcal H},\\
+\operatorname{ramD}, & p=d_{\mathcal H},\\
+\operatorname{splitK}, & \left(\dfrac{-d_{\mathcal H}}{p}\right)=1,\\
+\operatorname{signal}, & \operatorname{psAt}_{\mathcal H}(p)=1,\\
+\operatorname{inertClass}, & \text{otherwise},
+\end{cases}
 $$
+with the tests made in the displayed order, where $\left(\frac{-d_{\mathcal H}}{p}\right)$ is the Jacobi symbol.
 
-14. `firstJet_upperRank_eq`, a proof that for every `i : Sit1`,
-    
+The host also supplies a number field $E_{\mathcal H}$ and a group isomorphism from $\operatorname{Gal}(E_{\mathcal H}/\mathbb Q)$ to $(\mathbb Z^\times)^2\times M_{\mathcal H}$. For a natural number $p$, let $\operatorname{EO}_{\mathcal H}(p)$ be the condition that for every prime ideal $P$ of the ring of integers of $E_{\mathcal H}$ lying over $(p)$, and every automorphism $\sigma\in\operatorname{Gal}(E_{\mathcal H}/\mathbb Q)$ that is an arithmetic Frobenius at $P$, the order of the second component of the image of $\sigma$ in $M_{\mathcal H}$ is even.
 
+<!-- lean: Formalism.BasicNotions.ThetaJet -->
+**Definition 5 (Theta-jet datum).** Let $\mathcal R$ be a rank datum and let $\mathcal H$ be a host over $\mathcal R$. A theta-jet datum $\mathcal T$ over $(\mathcal R,\mathcal H)$ consists of the following data:
+- a set $S$ of sites and a map $i\mapsto J_i$ from $S$ to local jet data; write
 $$
-(loc1 i).N1 = R.N(j1Of(i)).
+J_i=(\ell_i,d_i,N_{0,i},N_{1,i},F_i);
+$$
+- for every $i\in S$, the class $\operatorname{cls}_{\mathcal H}(\ell_i)$ is either $\operatorname{signal}$ or $\operatorname{inertClass}$;
+- a map $j:S\to\mathbb N$ such that
+$$
+1\le j(i)\le m_{\mathcal R}\qquad(i\in S);
+$$
+- for every $i\in S$,
+$$
+N_{0,i}=N_{\mathcal R}(j(i)-1),\qquad N_{1,i}=N_{\mathcal R}(j(i));
+$$
+- a set $S_1$ of first-jet sites and a map $i\mapsto J'_i$ from $S_1$ to first local jet data; write
+$$
+J'_i=(\ell'_i,N'_{0,i},N'_{1,i},F'_i);
+$$
+- for every $i\in S_1$,
+$$
+\operatorname{cls}_{\mathcal H}(\ell'_i)=\operatorname{inertClass}
+\quad\text{and}\quad
+\operatorname{EO}_{\mathcal H}(\ell'_i)\ \text{fails};
+$$
+- a map $j_1:S_1\to\mathbb N$ such that
+$$
+1\le j_1(i)\le m_{\mathcal R}\qquad(i\in S_1);
+$$
+- for every $i\in S_1$,
+$$
+N'_{0,i}=N_{\mathcal R}(j_1(i)-1),\qquad N'_{1,i}=N_{\mathcal R}(j_1(i)).
 $$
 
-There is no finiteness assumption on `Sit` or `Sit1`.
+Since all indices in the last two rank conditions are at least $1$, the subtractions $j(i)-1$ and $j_1(i)-1$ are ordinary natural-number subtractions.

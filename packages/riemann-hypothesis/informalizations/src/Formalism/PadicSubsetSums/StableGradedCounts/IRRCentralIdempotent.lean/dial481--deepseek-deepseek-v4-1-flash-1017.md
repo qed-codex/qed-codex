@@ -1,202 +1,150 @@
 ---
 module: "src/Formalism/PadicSubsetSums/StableGradedCounts/IRRCentralIdempotent.lean"
-declarations: ["Formalism.IrreducibleCountingLemmas.GaloisIrreducibility.isIrreducible_of", "Formalism.IrreducibleCountingLemmas.GaloisIrreducibility.conv_char", "Formalism.IrreducibleCountingLemmas.GaloisIrreducibility.sum_of_mul_sum_of", "Formalism.IrreducibleCountingLemmas.GaloisIrreducibility.centralIdem_mul", "Formalism.IrreducibleCountingLemmas.GaloisIrreducibility.centralIdem_comm_of", "Formalism.IrreducibleCountingLemmas.GaloisIrreducibility.central_idempotent_holds"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "b9356de3184d4f9d68162b28c7688088730003d558db76e6caf9e863f7367714", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 7, "undecided": 1, "verified": 6, "wrong": 0}
 ---
 
-# Setting
-The module works in the namespace `Formalism.IrreducibleCountingLemmas.GaloisIrreducibility` and opens `Finset`. All type variables in the listed declarations lie in `Type` (Lean’s `Type`, not an arbitrary universe). The field is $\mathbb C$. Finite sums are over the indicated finite group. For a complex representation $\rho$, $\rho.character(g)$ denotes its character value at $g$. The element `MonoidAlgebra.of ℂ G g` is the basis element of the complex monoid algebra $\mathbb C[G]$ corresponding to $g$. The definitions `centralIdem` and `CentralIdempotent` are those in the reference material and are not redefined here.
+# Mathematical Exposition
 
-The first four declarations sit in a section with ambient variables $G,V:\mathrm{Type}$, with assumptions `[Group G]`, `[Fintype G]`, `[AddCommGroup V]`, `[Module ℂ V]`, and `[FiniteDimensional ℂ V]`. D1–D3 additionally assume `[Nontrivial V]`. D4’s statement depends only on $G$ and its group and finiteness assumptions. D5–D7 have their own parameters, stated below. No new definitions or instances are introduced; all listed declarations are theorems, and no noncomputable marker occurs in this module.
+This module develops the finite-group Schur and central-idempotent machinery for complex representations. The main results are a scalar form of Schur’s lemma for class-function averages, a convolution identity for characters, a product formula in the complex group algebra, a product relation between central-idempotent candidates, centrality of those candidates, and the theorem that the candidate associated with an irreducible representation is an actual central idempotent. The central idea is to average a class function over a finite group, obtain an intertwining operator, use irreducibility to force it to be scalar, and then extract character and group-algebra identities.
 
-### D1. `Formalism.IrreducibleCountingLemmas.GaloisIrreducibility.isIrreducible_of`
-Let $G$ be a finite group and let $V$ be a finite-dimensional complex vector space with $V$ nontrivial. Let $\rho$ be a complex representation of $G$ on $V$. Assume that every complex submodule $W\le V$ satisfying $\rho(g)(W)\subseteq W$ for all $g\in G$ is either $0$ or $V$. Then $\rho$ is irreducible, i.e. `ρ.IsIrreducible`. The explicit arguments are $\rho$ and the invariant-submodule hypothesis.
-
-Proof: The irreducibility predicate is unfolded into two conditions: bottom and top subrepresentations are distinct, and every subrepresentation is bottom or top. Distinctness follows because equality of bottom and top subrepresentations would give equality of their underlying submodules, contradicting nontriviality of $V$. For an arbitrary subrepresentation, one takes its underlying invariant submodule, applies the given hypothesis, and transports the resulting equality back to the subrepresentation. No earlier listed theorem is used.
-
-### D2. `Formalism.IrreducibleCountingLemmas.GaloisIrreducibility.schur_scalar`
-Let $G$ be a finite group and let $V$ be a nontrivial finite-dimensional complex vector space. Let $\rho$ be a complex representation of $G$ on $V$. Assume every invariant complex submodule of $V$ is $0$ or $V$. Let $a:G\to\mathbb C$ satisfy
-
+Let \(G\) be a finite group. Let \(\mathbb C[G]\) be the complex group algebra, with basis elements \([g]\) for \(g\in G\), so that \([g][h]=[gh]\). For a representation \(\theta\) of \(G\) on a complex vector space, let \(\chi_\theta(g)=\operatorname{tr}(\theta(g))\) be its character, let \(d_\theta\) be the complex dimension of its underlying space (interpreted as the totalized dimension when the space is infinite-dimensional), and set
 $$
-a(k g k^{-1})=a(g)\qquad\text{for all }g,k\in G.
+e_\theta=\frac{d_\theta}{|G|}\sum_{g\in G}\chi_\theta(g^{-1})[g]\in\mathbb C[G].
 $$
+A function \(a:G\to\mathbb C\) is a class function if \(a(k g k^{-1})=a(g)\) for all \(g,k\in G\).
 
-Then there exists $\mu\in\mathbb C$ such that
+<!-- lean: Formalism.IrreducibleCountingLemmas.GaloisIrreducibility.isIrreducible_of -->
+**Theorem 1 (Irreducibility criterion).** Let \(V\) be a nonzero finite-dimensional complex vector space and let \(\rho:G\to GL(V)\) be a representation. If every linear subspace \(W\subseteq V\) that is invariant under all operators \(\rho(g)\) satisfies \(W=0\) or \(W=V\), then \(\rho\) is irreducible.
 
+Proof. Irreducibility of \(\rho\) means that the only invariant submodules are \(0\) and \(V\), and that these two are distinct. The hypothesis gives the first property directly. The nontriviality of \(V\) gives \(0\neq V\). \(\square\)
+
+<!-- lean: Formalism.IrreducibleCountingLemmas.GaloisIrreducibility.schur_scalar -->
+**Theorem 2 (Schur scalar lemma for class-function averages).** Let \(V\) be a nonzero finite-dimensional complex vector space and let \(\rho:G\to GL(V)\) satisfy the invariant-subspace condition of Theorem 1. For every class function \(a:G\to\mathbb C\), there exists \(\mu\in\mathbb C\) such that
 $$
-\sum_{g\in G} a(g)\,\rho(g)=\mu\,\mathrm{id}_V
+\sum_{g\in G}a(g)\rho(g)=\mu\,\mathrm{id}_V.
 $$
 
-as endomorphisms of $V$. The explicit arguments are $\rho$, the invariant-submodule hypothesis, $a$, and the conjugation-invariance hypothesis.
-
-Proof: Set $T=\sum_{g\in G} a(g)\rho(g)$. Reindexing the sum by conjugation $g\mapsto k g k^{-1}$ and using the invariance of $a$ shows that $T$ commutes with every $\rho(k)$. Since $V$ is nonzero, finite-dimensional over the algebraically closed field $\mathbb C$, the endomorphism $T$ has an eigenvalue $\mu$. Its eigenspace is invariant under every $\rho(g)$, because $T$ commutes with every $\rho(g)$. The hypothesis therefore makes this eigenspace either $0$ or $V$. It is nonzero because $\mu$ is an eigenvalue, so it is $V$. Hence $T=\mu\,\mathrm{id}_V$.
-
-### D3. `Formalism.IrreducibleCountingLemmas.GaloisIrreducibility.conv_char`
-Let $G$ be a finite group and let $V$ be a nontrivial finite-dimensional complex vector space. Let $\rho$ be a complex representation of $G$ on $V$. Assume every invariant complex submodule of $V$ is $0$ or $V$. Let $a:G\to\mathbb C$ satisfy
-
+Proof. Put \(T=\sum_{g\in G}a(g)\rho(g)\). For every \(k\in G\),
 $$
-a(k g k^{-1})=a(g)\qquad\text{for all }g,k\in G.
+\rho(k)\circ T=\sum_{g\in G}a(g)\rho(kg)
+=\sum_{h\in G}a(k^{-1}h)\rho(h)
+=\sum_{h\in G}a(hk^{-1})\rho(h)
+=T\circ\rho(k),
 $$
+where the class-function property gives \(a(k^{-1}h)=a(hk^{-1})\). Thus \(T\) commutes with every \(\rho(k)\).
 
-Then there exists $\mu\in\mathbb C$ such that for every $k\in G$,
-
+Since \(V\) is nonzero and finite-dimensional over \(\mathbb C\), the endomorphism \(T\) has an eigenvalue \(\mu\). Its eigenspace \(E_\mu\) is nonzero. For \(x\in E_\mu\),
 $$
-\sum_{g\in G} a(g)\,\rho.character(g k)=\mu\,\rho.character(k).
+T(\rho(k)x)=\rho(k)T(x)=\rho(k)(\mu x)=\mu\,\rho(k)x,
 $$
+so \(E_\mu\) is \(\rho(G)\)-invariant. By the invariant-subspace condition, \(E_\mu=0\) or \(E_\mu=V\). It is nonzero, hence \(E_\mu=V\), so \(T=\mu\,\mathrm{id}_V\). \(\square\)
 
-The explicit arguments are $\rho$, the invariant-submodule hypothesis, $a$, and the conjugation-invariance hypothesis.
-
-Proof: Apply D2 to obtain $\mu$ with $T=\sum_g a(g)\rho(g)=\mu\,\mathrm{id}_V$. For each $k\in G$, take the trace of both sides after multiplying on the right by $\rho(k)$. On the left this gives
-
+<!-- lean: Formalism.IrreducibleCountingLemmas.GaloisIrreducibility.conv_char -->
+**Theorem 3 (Convolution identity for characters).** Let \(V\) be a nonzero finite-dimensional complex vector space and let \(\rho:G\to GL(V)\) satisfy the invariant-subspace condition of Theorem 1. For every class function \(a:G\to\mathbb C\), there exists \(\mu\in\mathbb C\) such that for all \(k\in G\),
 $$
-\sum_g a(g)\,\operatorname{trace}(\rho(g)\rho(k))
-=\sum_g a(g)\,\rho.character(gk),
+\sum_{g\in G}a(g)\chi_\rho(gk)=\mu\,\chi_\rho(k).
 $$
 
-and on the right it gives $\mu\,\rho.character(k)$. Thus the desired identity holds.
-
-### D4. `Formalism.IrreducibleCountingLemmas.GaloisIrreducibility.sum_of_mul_sum_of`
-Let $G$ be a finite group. For functions $A,B:G\to\mathbb C$, in the complex monoid algebra $\mathbb C[G]$,
-
+Proof. By Theorem 2, \(T=\sum_{g\in G}a(g)\rho(g)=\mu\,\mathrm{id}_V\). Composing with \(\rho(k)\) on the right and taking traces gives
 $$
-\left(\sum_{g\in G} A(g)\,g\right)
-\left(\sum_{g\in G} B(g)\,g\right)
-=
-\sum_{k\in G}
-\left(\sum_{g\in G} A(g)\,B(g^{-1}k)\right)k,
+\sum_{g\in G}a(g)\operatorname{tr}(\rho(g)\rho(k))
+=\mu\operatorname{tr}(\rho(k)).
 $$
+Since \(\rho(g)\rho(k)=\rho(gk)\) and \(\chi_\rho(h)=\operatorname{tr}(\rho(h))\), this is the desired identity. \(\square\)
 
-where each $g$ on the right denotes the basis element `MonoidAlgebra.of ℂ G g`. The explicit arguments are $A$ and $B$. The ambient space $V$ from the section is not part of this statement.
-
-Proof: Expand the product as a double sum over $g,h\in G$. For fixed $g$, reindex the sum over $h$ by $k=g h$, equivalently $h=g^{-1}k$. The product of basis elements $g\cdot h$ becomes the basis element $k$, and its coefficient is $A(g)B(g^{-1}k)$. Swapping the two finite sums then collects, for each $k$, the coefficient $\sum_g A(g)B(g^{-1}k)$. No earlier listed theorem is used.
-
-### D5. `Formalism.IrreducibleCountingLemmas.GaloisIrreducibility.centralIdem_mul`
-Let $G$ be a finite group. Let $V$ and $W$ be finite-dimensional complex vector spaces, with $W$ nontrivial. Let $\rho$ be a complex representation of $G$ on $V$, and let $\sigma$ be a complex representation of $G$ on $W$. Assume every $\sigma$-invariant complex submodule of $W$ is either $0$ or $W$. Then there exists $\mu\in\mathbb C$ such that
-
+<!-- lean: Formalism.IrreducibleCountingLemmas.GaloisIrreducibility.sum_of_mul_sum_of -->
+**Theorem 4 (Multiplication formula in the group algebra).** Let \(A,B:G\to\mathbb C\). In \(\mathbb C[G]\),
 $$
-\mu\cdot \dim_{\mathbb C} W
-=
-\sum_{g\in G} \rho.character(g^{-1})\,\sigma.character(g),
+\left(\sum_{g\in G}A(g)[g]\right)\left(\sum_{g\in G}B(g)[g]\right)
+=\sum_{k\in G}\left(\sum_{g\in G}A(g)B(g^{-1}k)\right)[k].
 $$
 
+Proof. Expanding the product gives terms \(A(g)B(h)[g][h]=A(g)B(h)[gh]\). For fixed \(g\), reindex the sum over \(h\) by \(k=gh\), so \(h=g^{-1}k\). The coefficient of \([k]\) is therefore \(\sum_{g}A(g)B(g^{-1}k)\). \(\square\)
+
+<!-- lean: Formalism.IrreducibleCountingLemmas.GaloisIrreducibility.centralIdem_mul -->
+**Theorem 5 (Product of central-idempotent candidates).** Let \(U\) and \(W\) be finite-dimensional complex vector spaces, with \(W\) nonzero. Let \(\pi\) be a representation of \(G\) on \(U\) and let \(\sigma\) be a representation of \(G\) on \(W\). Assume every \(\sigma(G)\)-invariant subspace of \(W\) is \(0\) or \(W\). Then there exists \(\mu\in\mathbb C\) such that
+$$
+\mu\dim W=\sum_{g\in G}\chi_\pi(g^{-1})\chi_\sigma(g)
+$$
 and
-
 $$
-\mathrm{centralIdem}(\rho)\,\mathrm{centralIdem}(\sigma)
+e_\pi e_\sigma=\left(\frac{\dim U}{|G|}\mu\right)e_\sigma.
+$$
+
+Proof. The function \(a(g)=\chi_\pi(g^{-1})\) is a class function, because characters are invariant under conjugation. Apply Theorem 3 to the representation \(\sigma\) and the class function \(a\). This gives \(\mu\in\mathbb C\) such that for all \(k\in G\),
+$$
+\sum_{g\in G}\chi_\pi(g^{-1})\chi_\sigma(gk)=\mu\,\chi_\sigma(k).
+$$
+Taking \(k=1\) and using \(\chi_\sigma(1)=\dim W\) gives the first displayed identity.
+
+For the second identity, expand \(e_\pi e_\sigma\) using Theorem 4. The coefficient of \([k]\) is
+$$
+\frac{\dim U}{|G|}\frac{\dim W}{|G|}
+\sum_{g\in G}\chi_\pi(g^{-1})\chi_\sigma((g^{-1}k)^{-1})
 =
-\left(\frac{\dim_{\mathbb C} V}{|G|}\,\mu\right)
-\mathrm{centralIdem}(\sigma)
+\frac{\dim U}{|G|}\frac{\dim W}{|G|}
+\sum_{g\in G}\chi_\pi(g^{-1})\chi_\sigma(k^{-1}g).
+$$
+Conjugation invariance of \(\chi_\sigma\) gives \(\chi_\sigma(k^{-1}g)=\chi_\sigma(gk^{-1})\). Hence the inner sum is
+$$
+\sum_{g\in G}\chi_\pi(g^{-1})\chi_\sigma(gk^{-1})
+=\mu\,\chi_\sigma(k^{-1})
+$$
+by the convolution identity applied at \(k^{-1}\). Therefore the coefficient of \([k]\) in \(e_\pi e_\sigma\) is
+$$
+\frac{\dim U}{|G|}\mu\cdot\frac{\dim W}{|G|}\chi_\sigma(k^{-1}),
+$$
+which is exactly the coefficient of \([k]\) in \(\left(\frac{\dim U}{|G|}\mu\right)e_\sigma\). \(\square\)
+
+<!-- lean: Formalism.IrreducibleCountingLemmas.GaloisIrreducibility.centralIdem_comm_of -->
+**Theorem 6 (Centrality of the idempotent candidate).** Let \(X\) be a complex vector space and let \(\tau\) be a representation of \(G\) on \(X\). For every \(k\in G\),
+$$
+e_\tau [k]=[k]e_\tau
+$$
+in \(\mathbb C[G]\).
+
+Proof. Write \(d_\tau\) for the complex dimension used in the definition of \(e_\tau\). The coefficient of \([h]\) in \(e_\tau[k]\) is
+$$
+\frac{d_\tau}{|G|}\chi_\tau((hk^{-1})^{-1})
+=\frac{d_\tau}{|G|}\chi_\tau(kh^{-1}),
+$$
+while the coefficient of \([h]\) in \([k]e_\tau\) is
+$$
+\frac{d_\tau}{|G|}\chi_\tau((k^{-1}h)^{-1})
+=\frac{d_\tau}{|G|}\chi_\tau(h^{-1}k).
+$$
+Since \(kh^{-1}=h(h^{-1}k)h^{-1}\), conjugation invariance of the character gives \(\chi_\tau(kh^{-1})=\chi_\tau(h^{-1}k)\). Thus the coefficients agree for every \([h]\). \(\square\)
+
+<!-- lean: Formalism.IrreducibleCountingLemmas.GaloisIrreducibility.central_idempotent_holds -->
+**Theorem 7 (The central idempotent property).** Let \(Y\) be a nonzero finite-dimensional complex vector space and let \(\eta:G\to GL(Y)\) satisfy the invariant-subspace condition of Theorem 1. Then \(e_\eta\) is an idempotent and is central in \(\mathbb C[G]\):
+$$
+e_\eta^2=e_\eta,
+\qquad
+e_\eta x=x e_\eta\quad\text{for all }x\in\mathbb C[G].
 $$
 
-in $\mathbb C[G]$. Here $V$ is not assumed nontrivial; only $W$ is assumed nontrivial. The explicit arguments are $\rho$, $\sigma$, and the invariant-submodule hypothesis on $W$.
-
-Proof: First one verifies that the function $g\mapsto \rho.character(g^{-1})$ is conjugation-invariant, using that characters are constant on conjugacy classes. Apply D3 to $\sigma$ with this function. This gives $\mu$ such that for every $k\in G$,
-
+Proof. Apply Theorem 5 with \(\pi=\sigma=\eta\). There is \(\mu\in\mathbb C\) such that
 $$
-\sum_{g\in G} \rho.character(g^{-1})\,\sigma.character(gk)
-=
-\mu\,\sigma.character(k).
+\mu\dim Y=\sum_{g\in G}\chi_\eta(g^{-1})\chi_\eta(g)
 $$
-
-Evaluating at $k=1$ and using $\sigma.character(1)=\dim_{\mathbb C}W$ gives the first displayed identity.
-
-For the second identity, unfold `centralIdem` for both $\rho$ and $\sigma$ and multiply the two sums. By D4, the product is a sum over $k\in G$ whose coefficient is
-
-$$
-\sum_{g\in G}
-\left(\frac{\dim_{\mathbb C}V}{|G|}\rho.character(g^{-1})\right)
-\left(\frac{\dim_{\mathbb C}W}{|G|}\sigma.character((g^{-1}k)^{-1})\right).
-$$
-
-Rewrite $(g^{-1}k)^{-1}=k^{-1}g$ and use conjugation invariance of $\sigma.character$ to replace $\sigma.character(k^{-1}g)$ with $\sigma.character(gk^{-1})$. The coefficient becomes
-
-$$
-\frac{\dim_{\mathbb C}V}{|G|}\frac{\dim_{\mathbb C}W}{|G|}
-\sum_{g\in G}\rho.character(g^{-1})\sigma.character(gk^{-1}).
-$$
-
-Applying the convolution identity above at $k^{-1}$ shows this equals
-
-$$
-\left(\frac{\dim_{\mathbb C}V}{|G|}\mu\right)
-\left(\frac{\dim_{\mathbb C}W}{|G|}\sigma.character(k^{-1})\right),
-$$
-
-which is exactly the coefficient of the basis element $k$ in the scalar multiple on the right. Hence the second identity holds. The proof uses D3 and then D4.
-
-### D6. `Formalism.IrreducibleCountingLemmas.GaloisIrreducibility.centralIdem_comm_of`
-Let $G$ be a finite group, let $V$ be a complex vector space (not necessarily finite-dimensional), let $\rho$ be a complex representation of $G$ on $V$, and let $k\in G$. Then in $\mathbb C[G]$,
-
-$$
-\mathrm{centralIdem}(\rho)\,k
-=
-k\,\mathrm{centralIdem}(\rho),
-$$
-
-where $k$ denotes the basis element `MonoidAlgebra.of ℂ G k`. There is no finite-dimensionality, nontriviality, or invariant-submodule hypothesis in this statement. The explicit arguments are $\rho$ and $k$.
-
-Proof: Unfold `centralIdem` and expand both products using distributivity. Reindex one of the sums by the conjugation automorphism $g\mapsto k^{-1}gk$. The basis elements match after this reindexing. The coefficients match because
-
-$$
-\rho.character\bigl((k^{-1}gk)^{-1}\bigr)
-=
-\rho.character(g^{-1}),
-$$
-
-which follows from invariance of characters under conjugation. Thus the two sums are equal. No earlier listed theorem is used.
-
-### D7. `Formalism.IrreducibleCountingLemmas.GaloisIrreducibility.central_idempotent_holds`
-This theorem has no explicit arguments. It proves the proposition `CentralIdempotent` from the reference material. Equivalently, for every finite group $G$, every nontrivial finite-dimensional complex representation $\rho$ of $G$ on $V$, and every hypothesis that the only $\rho$-invariant complex submodules of $V$ are $0$ and $V$, one has
-
-$$
-\mathrm{centralIdem}(\rho)\,\mathrm{centralIdem}(\rho)
-=
-\mathrm{centralIdem}(\rho),
-$$
-
-and for every $x\in\mathbb C[G]$,
-
-$$
-\mathrm{centralIdem}(\rho)\,x
-=
-x\,\mathrm{centralIdem}(\rho).
-$$
-
-Proof: Introduce $G,V,\rho$, and the invariant-submodule hypothesis. For idempotence, first apply D5 with $\sigma=\rho$. This gives $\mu\in\mathbb C$ satisfying
-
-$$
-\mu\,\dim_{\mathbb C}V
-=
-\sum_{g\in G}\rho.character(g^{-1})\rho.character(g)
-$$
-
 and
-
 $$
-\mathrm{centralIdem}(\rho)^2
-=
-\left(\frac{\dim_{\mathbb C}V}{|G|}\mu\right)
-\mathrm{centralIdem}(\rho).
+e_\eta^2=\left(\frac{\dim Y}{|G|}\mu\right)e_\eta.
 $$
-
-Next apply D1 to see that $\rho$ is irreducible. By character orthonormality for an irreducible representation,
-
+By Theorem 1, \(\eta\) is irreducible. The orthonormality of irreducible complex characters gives
 $$
-\sum_{g\in G}\rho.character(g^{-1})\rho.character(g)=|G|.
+\frac1{|G|}\sum_{g\in G}\chi_\eta(g^{-1})\chi_\eta(g)=1,
 $$
-
-Combining this with the first equation from D5 gives
-
+so \(\sum_{g\in G}\chi_\eta(g^{-1})\chi_\eta(g)=|G|\). Hence \(\mu\dim Y=|G|\). Since \(Y\) is nonzero and finite-dimensional, \(\dim Y\neq0\) in \(\mathbb C\), and since \(G\) is finite, \(|G|\neq0\). Thus
 $$
-\frac{\dim_{\mathbb C}V}{|G|}\mu=1.
+\frac{\dim Y}{|G|}\mu=1,
 $$
+and therefore \(e_\eta^2=e_\eta\).
 
-The second equation from D5 then yields $\mathrm{centralIdem}(\rho)^2=\mathrm{centralIdem}(\rho)$.
-
-For centrality, prove that $\mathrm{centralIdem}(\rho)$ commutes with every element of $\mathbb C[G]$ by linear induction on the monoid algebra. The zero case is immediate. The addition case follows from distributivity and the induction hypotheses. For a single basis element, write it as a complex scalar multiple of `MonoidAlgebra.of ℂ G g`; then D6 gives commutation with that basis element, and scalar linearity extends it to the scalar multiple. This proves the second part of `CentralIdempotent`. The proof uses D5, then D1, then character orthonormality, and finally D6.
+For centrality, Theorem 6 gives \(e_\eta[k]=[k]e_\eta\) for every basis element \([k]\). These basis elements span \(\mathbb C[G]\), so by linearity \(e_\eta x=x e_\eta\) for every \(x\in\mathbb C[G]\). \(\square\)

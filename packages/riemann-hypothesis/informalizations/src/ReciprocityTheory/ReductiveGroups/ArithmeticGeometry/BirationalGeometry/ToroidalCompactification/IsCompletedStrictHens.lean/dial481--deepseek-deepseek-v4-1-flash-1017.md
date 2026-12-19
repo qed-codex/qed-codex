@@ -1,133 +1,50 @@
 ---
 module: "src/ReciprocityTheory/ReductiveGroups/ArithmeticGeometry/BirationalGeometry/ToroidalCompactification/IsCompletedStrictHens.lean"
-declarations: ["ReciprocityTheory.ChartRestriction.G.Geo.Tor.Sp", "ReciprocityTheory.ChartRestriction.G.Geo.Tor.spMap", "ReciprocityTheory.ChartRestriction.G.Geo.Tor.PSpace", "ReciprocityTheory.ChartRestriction.G.Geo.Tor.IsNormalScheme"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "6b4def9b35d3385f62226af5140017ed81999ab19872e75d7477904e6676ca4d", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 8, "undecided": 3, "verified": 4, "wrong": 1}
 ---
 
-# Setting
+# Mathematical Exposition
 
-This is a noncomputable section in the namespace `ReciprocityTheory.ChartRestriction.G.Geo.Tor`. It opens `AlgebraicGeometry` and `CategoryTheory`, and locally enables the instance `MvPolynomial.gradedAlgebra`.
+This module sets up the arithmetic-geometric vocabulary used for toroidal compactification. The central construction is projective space over a commutative ring together with its structure morphism to the base; the remaining declarations are the prime spectrum, the contravariant map of spectra induced by a ring homomorphism, the relative notions of projective and quasi-projective morphism, normality of a scheme, and the condition that a local algebra be a completed strict Henselian local algebra. No theorems are proved in the module: all declarations are definitions, and the final declaration packages a property as a proposition-like structure.
 
-All ring types occurring below lie in the universe `Type` (that is, `Type 0`), not in an arbitrary universe. All schemes occurring below lie in `Scheme.{0}`. Morphisms are morphisms in the category of schemes. No other ambient variables or assumptions are introduced. All listed declarations are abbreviations, definitions, or a structure; none is a theorem or instance requiring a proof.
+All rings below are commutative.
 
-## D1. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.Sp`
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.Sp -->
+**Definition 1 (Prime spectrum).** For a commutative ring $A$, let $\operatorname{Spec} A$ denote the prime spectrum of $A$ equipped with its structure sheaf, regarded as a scheme.
 
-For an explicit type $R$ in `Type` with an implicit commutative-ring structure, `Sp R` is the scheme $\operatorname{Spec} R$, more precisely the spectrum of $R$ viewed as an object of the category of commutative rings. It is an abbreviation whose value has type `Scheme.{0}`.
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.spMap -->
+**Definition 2 (Morphism of spectra induced by a ring homomorphism).** For commutative rings $B$ and $C$ and a ring homomorphism $f:B\to C$, let $\operatorname{Spec} f:\operatorname{Spec} C\to\operatorname{Spec} B$ be the morphism of schemes obtained by applying the spectrum functor to $f$. Thus a map $B\to C$ gives a morphism $\operatorname{Spec} C\to\operatorname{Spec} B$ in the opposite direction.
 
-## D2. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.spMap`
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.PSpace -->
+**Definition 3 (Projective space over a commutative ring).** For a commutative ring $D$ and a natural number $N$, let $\mathbf P^N_D$ be the Proj of the standard homogeneous submodule of the polynomial ring $D[x_0,\ldots,x_N]$ in $N+1$ variables with its total-degree grading. This is the usual projective $N$-space over $\operatorname{Spec} D$.
 
-For implicit types $R$ and $R'$ in `Type`, implicit commutative-ring structures on them, and an explicit ring homomorphism $f : R \to R'$, `spMap f` is the induced morphism of schemes
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.PSpace.str -->
+**Definition 4 (Structure morphism of projective space).** For a commutative ring $E$ and a natural number $M$, let
+\[
+\pi_{E,M}:\mathbf P^M_E\longrightarrow \operatorname{Spec} E
+\]
+be the composite of the canonical morphism from the Proj to the spectrum of the degree-zero component of the standard homogeneous submodule, followed by the morphism of spectra induced by the algebra map from $E$ to that degree-zero component.
 
-$$
-\operatorname{Sp} R' \longrightarrow \operatorname{Sp} R.
-$$
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.IsProjOver -->
+**Definition 5 (Projective morphism over a commutative ring).** Let $F$ be a commutative ring, let $X$ be a scheme, and let $g:X\to\operatorname{Spec} F$ be a morphism. We say that $g$ is projective over $F$ if there exist a natural number $K$ and a morphism $i:X\to\mathbf P^K_F$ such that $i$ is a closed immersion and the composite of $i$ followed by $\pi_{F,K}$ equals $g$.
 
-It is the morphism obtained by applying the spectrum functor to $f$, viewing $f$ as a morphism of commutative ring objects. This is an abbreviation; no proof is involved.
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.IsQProjOver -->
+**Definition 6 (Quasi-projective morphism over a commutative ring).** Let $G$ be a commutative ring, let $Y$ be a scheme, and let $h:Y\to\operatorname{Spec} G$ be a morphism. We say that $h$ is quasi-projective over $G$ if there exist a natural number $Q$ and a morphism $j:Y\to\mathbf P^Q_G$ such that $j$ is an immersion, $j$ is quasi-compact, and the composite of $j$ followed by $\pi_{G,Q}$ equals $h$.
 
-## D3. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.PSpace`
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.IsNormalScheme -->
+**Definition 7 (Normal scheme).** Let $Z$ be a scheme. We say that $Z$ is normal if for every point $z\in Z$, the stalk $\mathcal O_{Z,z}$ is a domain and is integrally closed in its fraction field.
 
-For an explicit type $R$ in `Type` with an implicit commutative-ring structure, and an explicit natural number $N$, `PSpace R N` is the scheme
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Geo.Tor.IsCompletedStrictHens -->
+**Definition 8 (Completed strict Henselian local algebra).** Let $U$ and $V$ be commutative local rings, and let $V$ be a $U$-algebra whose structure map $U\to V$ is a local homomorphism. We say that $(U,V)$ is a completed strict Henselian local algebra if the following five conditions hold:
 
-$$
-\operatorname{Proj}\bigl(\texttt{MvPolynomial.homogeneousSubmodule}(\operatorname{Fin}(N+1),R)\bigr).
-$$
-
-In words, it is the projective spectrum of the homogeneous submodule for the standard grading of the multivariable polynomial ring with variables indexed by $\operatorname{Fin}(N+1)$ over $R$. It is an abbreviation whose value has type `Scheme.{0}`.
-
-## D4. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.PSpace.str`
-
-For an explicit type $R$ in `Type` with an implicit commutative-ring structure, and an explicit natural number $N$, `PSpace.str R N` is a morphism
-
-$$
-\operatorname{PSpace} R N \longrightarrow \operatorname{Sp} R.
-$$
-
-It is defined as the composite of two morphisms. First, the canonical morphism `Proj.toSpecZero` associated to the same homogeneous submodule gives a morphism from $\operatorname{PSpace} R N$ to the spectrum of the degree-zero component of that homogeneous submodule. Second, `spMap` applied to the canonical algebra map from $R$ to that degree-zero component gives a morphism from that spectrum to $\operatorname{Sp} R$. The composite is the structure morphism. This is a definition; no proof is involved.
-
-## D5. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.IsProjOver`
-
-For an implicit type $R$ in `Type` with an implicit commutative-ring structure, an implicit scheme $X$ in `Scheme.{0}`, and an explicit morphism $f : X \to \operatorname{Sp} R$, the proposition `IsProjOver f` states that there exist a natural number $N$ and a morphism
-
-$$
-i : X \longrightarrow \operatorname{PSpace} R N
-$$
-
-such that $i$ is a closed immersion and
-
-$$
-i \mathbin{;}\operatorname{PSpace.str} R N = f.
-$$
-
-Here the composition means first $i$, then the structure morphism $\operatorname{PSpace.str} R N$. This is a definition of a proposition; no proof is involved.
-
-## D6. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.IsQProjOver`
-
-For an implicit type $R$ in `Type` with an implicit commutative-ring structure, an implicit scheme $X$ in `Scheme.{0}`, and an explicit morphism $f : X \to \operatorname{Sp} R$, the proposition `IsQProjOver f` states that there exist a natural number $N$ and a morphism
-
-$$
-i : X \longrightarrow \operatorname{PSpace} R N
-$$
-
-such that $i$ is an immersion, $i$ is quasi-compact, and
-
-$$
-i \mathbin{;}\operatorname{PSpace.str} R N = f.
-$$
-
-This is a definition of a proposition; no proof is involved.
-
-## D7. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.IsNormalScheme`
-
-For an explicit scheme $X$ in `Scheme.{0}`, the proposition `IsNormalScheme X` states that for every point $x$ of $X$, the stalk of the structure presheaf at $x$ is a domain and is integrally closed:
-
-$$
-\forall x : X,\quad \operatorname{IsDomain}(X.\mathrm{presheaf}.\mathrm{stalk}\,x)
-\ \wedge\
-\operatorname{IsIntegrallyClosed}(X.\mathrm{presheaf}.\mathrm{stalk}\,x).
-$$
-
-This is a definition of a proposition; no proof is involved.
-
-## D8. `ReciprocityTheory.ChartRestriction.G.Geo.Tor.IsCompletedStrictHens`
-
-For explicit types $A$ and $R$ in `Type`, with implicit typeclass assumptions in the following order:
-
-$$
-[\operatorname{CommRing} A],\quad
-[\operatorname{IsLocalRing} A],\quad
-[\operatorname{CommRing} R],\quad
-[\operatorname{IsLocalRing} R],\quad
-[\operatorname{Algebra} A R],\quad
-[\operatorname{IsLocalHom}(\operatorname{algebraMap} A R)],
-$$
-
-the structure `IsCompletedStrictHens A R` is a `Prop`-valued structure, hence a predicate on the local algebra $A \to R$. It has five fields, in order:
-
-1. `noeth`: $R$ is a Noetherian ring, stated as `IsNoetherianRing R`.
-2. `complete`: $R$ is complete with respect to its maximal ideal, stated as `IsAdicComplete (IsLocalRing.maximalIdeal R) R`.
-3. `flat`: $R$ is flat as an $A$-module, stated as `Module.Flat A R`.
-4. `unram`: the extension of the maximal ideal of $A$ along the algebra map equals the maximal ideal of $R$:
-   
-
-$$
-(\operatorname{IsLocalRing.maximalIdeal} A).\mathrm{map}(\operatorname{algebraMap} A R)
-   =
-   \operatorname{IsLocalRing.maximalIdeal} R.
-$$
-
-5. `res`: the residue field of $R$ is a separable closure of the residue field of $A$, stated as
-   
-
-$$
-\operatorname{IsSepClosure}
-   (\operatorname{IsLocalRing.ResidueField} A)
-   (\operatorname{IsLocalRing.ResidueField} R).
-$$
-
-This is a structure declaration; no proof is involved.
+1. $V$ is Noetherian;
+2. $V$ is complete with respect to its maximal ideal $\mathfrak m_V$ in the adic topology;
+3. $V$ is flat as a $U$-module;
+4. the maximal ideal $\mathfrak m_V$ is generated by the image of the maximal ideal $\mathfrak m_U$ of $U$, that is, $\mathfrak m_U V=\mathfrak m_V$;
+5. the residue field of $V$ is a separable closure of the residue field of $U$.

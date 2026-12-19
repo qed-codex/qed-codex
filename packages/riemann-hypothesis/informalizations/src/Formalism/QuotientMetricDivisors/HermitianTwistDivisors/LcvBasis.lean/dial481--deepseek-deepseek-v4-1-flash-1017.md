@@ -1,511 +1,377 @@
 ---
 module: "src/Formalism/QuotientMetricDivisors/HermitianTwistDivisors/LcvBasis.lean"
-declarations: ["Formalism.DivisionValues.LocalCovolumeBasis.mem_locP'", "Formalism.DivisionValues.LocalCovolumeBasis.len_zero_of_le", "Formalism.DivisionValues.LocalCovolumeBasis.kill", "Formalism.DivisionValues.LocalCovolumeBasis.len_on", "Formalism.DivisionValues.LocalCovolumeBasis.exists_int_mul", "Formalism.DivisionValues.covolume_via_basis"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "147dae84fba8f14822633efb5a5ffa18d842b52b2013668ccce39a7a571e93a9", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 9, "undecided": 3, "verified": 6, "wrong": 0}
 ---
 
-# Setting
-
-The module is a noncomputable section. It opens the namespaces `Module`, `NumberField`, `IsDedekindDomain`, and `Formalism.HermitianLatticesTheory`. The ring of integers of a number field $K$ is denoted by $\mathcal O_K$ in this account, corresponding to `𝓞 K`.
-
-The declarations D1–D7 use ambient variables
-
-$$
-K:\mathrm{Type},\quad [\mathrm{Field}\ K],\quad [\mathrm{NumberField}\ K],\quad
-V:\mathrm{Type},\quad [\mathrm{AddCommGroup}\ V],\quad [\mathrm{Module}\ (\mathcal O_K)\ V].
-$$
-
-Here both $K$ and $V$ are in `Type` (universe $0$). D8 uses the same assumptions on $K$, but no ambient $V$. D9 proves the closed proposition `Formalism.DivisionValues.LcvBasis`; its implicit $K$ is in `Type` with `Field`, `NumberField`, `StarRing`, and `IsTotallyComplex` assumptions.
-
-The notation `localization₂ p L` denotes the localization of a submodule $L$ at a prime ideal $p$, using the prime complement. The notation `locLen p A B` denotes the natural-number local length at $p$ of $A$ relative to $B$. The notation `idx w A B` denotes the integer local index at the height-one prime $w$. The notation `HeightOneSpectrum (𝓞 K)` denotes the height-one spectrum of $\mathcal O_K$, and `InfinitePlace K` denotes the infinite places of $K$. Finite sums over height-one primes are written $\sum^{\mathrm{fin}}_w$. All module lengths below are lengths over $\mathcal O_K$, and `Module.length` takes values in extended natural numbers.
-
----
-
-## D1. `Formalism.DivisionValues.LocalCovolumeBasis.mem_locP'`
-
-Let $p$ be an ideal of $\mathcal O_K$, assume $p$ is prime, let $L\le V$ be an $\mathcal O_K$-submodule, and let $x\in V$. Then
-
-$$
-x\in \operatorname{localization}_2(p,L)
-\quad\Longleftrightarrow\quad
-\exists s\in \mathcal O_K,\; s\notin p \text{ and } s\cdot x\in L.
-$$
-
-This is the defining membership criterion for the localization. The proof is immediate by unfolding `localization₂` as localization with respect to the prime complement; hence it is proved by reflexivity of the equivalence.
-
----
-
-## D2. `Formalism.DivisionValues.LocalCovolumeBasis.len_zero_of_le`
-
-Let $P,Q\le V$ be $\mathcal O_K$-submodules with $P\le Q$. Consider the quotient of $P$ by the preimage under the inclusion $P\to V$ of $Q$, equivalently by $P\cap Q$. Then
-
-$$
-\operatorname{length}_{\mathcal O_K}\!\left(P/(Q\cap P)\right)=0.
-$$
-
-Since $P\le Q$, this quotient is in fact $P/P$. The proof applies the criterion that a module has length zero iff it is a subsingleton. It uses quotient induction: for two elements of the quotient represented by $x,y\in P$, the difference $x-y$ lies in $Q$ because $P\le Q$, so the two quotient classes are equal.
-
----
-
-## D3. `Formalism.DivisionValues.LocalCovolumeBasis.kill`
-
-Let $N\le V$ be an $\mathcal O_K$-submodule, let $a\in V$, and let $p$ be an ideal of $\mathcal O_K$ such that
-
-$$
-\forall r\in \mathcal O_K,\qquad r\in p \Longleftrightarrow r\cdot a\in N.
-$$
-
-Let $s\in p$, and let $y\in N+\langle a\rangle$, where $\langle a\rangle$ is the $\mathcal O_K$-span of $\{a\}$. Then
-
-$$
-s\cdot y\in N.
-$$
-
-The proof writes $y=n+c\,a$ with $n\in N$ and $c\in\mathcal O_K$. Then $s y=s n+c(s a)$. The term $s n$ lies in $N$, and $s a\in N$ by the hypothesis on $p$; hence $c(s a)\in N$. Thus $s y\in N$.
-
----
-
-## D4. `Formalism.DivisionValues.LocalCovolumeBasis.len_off`
-
-Let $N\le V$, $a\in V$, and let $p$ be a maximal ideal of $\mathcal O_K$ satisfying
-
-$$
-\forall r\in \mathcal O_K,\qquad r\in p \Longleftrightarrow r\cdot a\in N.
-$$
-
-Let $q$ be a prime ideal of $\mathcal O_K$ which is proper, $q\ne \top$, and suppose $q\ne p$. Then
-
-$$
-\operatorname{length}_{\mathcal O_K}\!\left(
-\frac{\operatorname{localization}_2(q,N+\langle a\rangle)}
-{\operatorname{localization}_2(q,N)}
-\right)=0.
-$$
-
-More exactly, the denominator is the preimage of $\operatorname{localization}_2(q,N)$ under the subtype inclusion into $\operatorname{localization}_2(q,N+\langle a\rangle)$. The proof uses D2 by showing
-
-$$
-\operatorname{localization}_2(q,N+\langle a\rangle)\le
-\operatorname{localization}_2(q,N).
-$$
-
-Since $p$ is maximal, $q$ is a proper prime distinct from $p$, so there exists $s\in p$ with $s\notin q$. Given $x$ in the localization of $N+\langle a\rangle$ at $q$, choose $t\notin q$ with $t x\in N+\langle a\rangle$. Then $s t\notin q$, and D3 gives $(s t)x\in N$. Hence $x$ lies in the localization of $N$ at $q$.
-
----
-
-## D5. `Formalism.DivisionValues.LocalCovolumeBasis.len_on`
-
-Let $N\le V$, $a\in V$, and let $q$ be a prime ideal of $\mathcal O_K$ which is also maximal. Assume
-
-$$
-\forall r\in \mathcal O_K,\qquad r\in q \Longleftrightarrow r\cdot a\in N.
-$$
-
-Then
-
-$$
-\operatorname{length}_{\mathcal O_K}\!\left(
-\frac{\operatorname{localization}_2(q,N+\langle a\rangle)}
-{\operatorname{localization}_2(q,N)}
-\right)=1.
-$$
-
-Again the denominator is understood as the preimage under the subtype inclusion. The proof sets $M=N+\langle a\rangle$. It constructs the $\mathcal O_K$-linear map
-
-$$
-\mathcal O_K\longrightarrow \operatorname{localization}_2(q,M)/\operatorname{localization}_2(q,N),
-\qquad
-r\longmapsto r\cdot a \pmod{\operatorname{localization}_2(q,N)}.
-$$
-
-Using D1 and the maximality of $q$, one shows this map is surjective. Its kernel is exactly $q$, again using D1 and the hypothesis relating $q$ to $N$ and $a$. Hence the quotient is isomorphic to $\mathcal O_K/q$. Since $q$ is maximal, $\mathcal O_K/q$ is simple, so its length is $1$.
-
----
-
-## D6. `Formalism.DivisionValues.LocalCovolumeBasis.le_of_image`
-
-Let $A,N,M_1,M_2\le V$ be $\mathcal O_K$-submodules. Assume
-
-$$
-N\le M_2,\qquad M_1\le A,
-$$
-
-and assume that the images of $A\cap M_1$ and $A\cap M_2$ under the quotient map
-
-$$
-A\longrightarrow A/(A\cap N)
-$$
-
-are equal:
-
-$$
-q(A\cap M_1)=q(A\cap M_2).
-$$
-
-Then
-
-$$
-M_1\le M_2.
-$$
-
-The proof takes $x\in M_1$. Since $M_1\le A$, the class of $x$ in $A/(A\cap N)$ belongs to the image of $A\cap M_1$, hence to the image of $A\cap M_2$. Thus there exists $z\in A\cap M_2$ with the same quotient class as $x$. Then $z-x\in N$. Since $N\le M_2$ and $z\in M_2$, it follows that $x=z-(z-x)\in M_2$.
-
----
-
-## D7. `Formalism.DivisionValues.LocalCovolumeBasis.key`
-
-Let $A\le V$ be an $\mathcal O_K$-submodule. For every natural number $n$ and every $\mathcal O_K$-submodule $N\le A$, if
-
-$$
-[A:N]=n
-$$
-
-in the sense that the relative index of the additive subgroup $N$ in $A$ is $n$, and if $n\ne 0$, then the following three statements hold.
-
-1. For every height-one prime $w$ of $\mathcal O_K$, the length
-
-$$
-\operatorname{length}_{\mathcal O_K}\!\left(
-\frac{\operatorname{localization}_2(w,A)}
-{\operatorname{localization}_2(w,N)}
-\right)
-$$
-
-is not the top element of the extended natural numbers; equivalently it is finite.
-
-2. The support of the function
-
-$$
-w\longmapsto \operatorname{locLen}(w,A,N)
-$$
-
-on the height-one spectrum is finite.
-
-3. One has
-
-$$
-\log(n)
-=
-\sum^{\mathrm{fin}}_{w}
-\log\bigl(\operatorname{absNorm}(w)\bigr)\,
-\operatorname{locLen}(w,A,N),
-$$
-
-where $w$ ranges over the height-one spectrum, $\operatorname{absNorm}(w)$ is the absolute norm of the ideal $w$, and the logarithm is the real logarithm.
-
-The proof is by strong induction on $n$.
-
-In the case $N=A$, the relative index is $1$, so $n=1$. For every $w$, `indexBasic_locLen_self` gives $\operatorname{locLen}(w,A,A)=0$, and D2 gives the corresponding localization quotient length zero. Hence the support is empty and the logarithmic identity is $\log 1=0$.
-
-Assume now $N<A$. Consider the finite set of intermediate submodules
-
-$$
-S=\{M\mid N<M\le A\}.
-$$
-
-This set is finite: mapping $M\in S$ to its image in the finite quotient $A/(A\cap N)$ is injective by D6. Choose a minimal element $M_0\in S$. Choose $a\in M_0\setminus N$. By minimality, for every $b\in M_0\setminus N$ one has
-
-$$
-N+\langle b\rangle=M_0.
-$$
-
-In particular,
-
-$$
-M_0=N+\langle a\rangle.
-$$
-
-Define
-
-$$
-p=\{r\in\mathcal O_K\mid r\cdot a\in N\}.
-$$
-
-Using the minimality of $M_0$, one shows that $p$ is a maximal ideal: if an ideal $J$ properly contains $p$ and contains $x$ with $x a\notin N$, then $N+\langle x a\rangle=M_0$; writing $a=n+s x a$ and reducing modulo $J$ forces $1\in J$.
-
-The quotient $M_0/N$ is isomorphic to $\mathcal O_K/p$ via $r\mapsto r a$. Hence
-
-$$
-[M_0:N]=\operatorname{absNorm}(p).
-$$
-
-Let
-
-$$
-m=[A:M_0].
-$$
-
-Then multiplicativity of relative indices gives
-
-$$
-n=[A:N]=m\,[M_0:N]=m\,\operatorname{absNorm}(p).
-$$
-
-Since $N<M_0$, one has $\operatorname{absNorm}(p)\ge 2$, so $m<n$ and $m\ne 0$. The induction hypothesis applies to $M_0\le A$ with index $m$.
-
-Let $w_0$ be the height-one prime corresponding to $p$. D5 gives, at $w_0$,
-
-$$
-\operatorname{length}\left(
-\frac{\operatorname{localization}_2(w_0,M_0)}
-{\operatorname{localization}_2(w_0,N)}
-\right)=1.
-$$
-
-D4 gives, for every $w\ne w_0$,
-
-$$
-\operatorname{length}\left(
-\frac{\operatorname{localization}_2(w,M_0)}
-{\operatorname{localization}_2(w,N)}
-\right)=0.
-$$
-
-Thus the local length of $M_0$ relative to $N$ is the indicator of $w_0$. The additivity result `indexBasic_len_add`, together with monotonicity of localization, gives for every $w$
-
-$$
-\operatorname{locLen}(w,A,N)
-=
-\mathbf 1_{w=w_0}
-+
-\operatorname{locLen}(w,A,M_0).
-$$
-
-Now the induction hypothesis for $M_0\le A$ gives finiteness of the local lengths, finiteness of the support of $\operatorname{locLen}(w,A,M_0)$, and
-
-$$
-\log(m)
-=
-\sum^{\mathrm{fin}}_{w}
-\log(\operatorname{absNorm}(w))\,
-\operatorname{locLen}(w,A,M_0).
-$$
-
-The finite support in the conclusion is contained in the union of the support from the induction hypothesis and the singleton $\{w_0\}$. The logarithmic identity follows from
-
-$$
-\log(n)=\log(m\,\operatorname{absNorm}(p))
-=
-\log(m)+\log(\operatorname{absNorm}(p)),
-$$
-
-using the induction identity and the singleton contribution at $w_0$. The finiteness of the first displayed localization lengths follows from the displayed additivity formula and the induction hypothesis.
-
----
-
-## D8. `Formalism.DivisionValues.LocalCovolumeBasis.exists_int_mul`
-
-Let $d$ be a natural number, let $L\le (\mathrm{Fin}\,d\to K)$ be an $\mathcal O_K$-submodule, and assume
-
-$$
-\operatorname{span}_K(L)=(\mathrm{Fin}\,d\to K).
-$$
-
-Let $e:\mathrm{Fin}\,d\to(\mathrm{Fin}\,d\to K)$ be any family of vectors. Then there exists a nonzero integer $y$ such that
-
-$$
-\forall i,\qquad y\cdot e_i\in L,
-$$
-
-where $y$ is regarded as an element of $K$.
-
-The proof chooses a $K$-linearly independent subset of $L$ which spans the whole $K$-vector space. Since $L$ spans over $K$, this gives a $K$-basis of $(\mathrm{Fin}\,d\to K)$ whose elements lie in $L$. It then writes each $e_i$ in this basis and considers the finite set of all coordinates of all $e_i$ in this basis. The theorem `exists_integral_multiples` over $\mathbb Z$ and $\mathbb Q$ supplies a nonzero integer $y$ such that all those coordinates multiplied by $y$ are integral over $\mathbb Z$. Since $K$ is a number field and $\mathcal O_K$ is its ring of integers, these elements lie in $\mathcal O_K$. Therefore each $y e_i$ is an $\mathcal O_K$-linear combination of basis elements lying in $L$, so $y e_i\in L$.
-
----
-
-## D9. `Formalism.DivisionValues.covolume_via_basis`
-
-The theorem proves the proposition `Formalism.DivisionValues.LcvBasis`. Expanded, it says the following.
-
-Let $K$ be a number field in `Type` with `StarRing` and `IsTotallyComplex` structures. Let $d$ be a natural number, and let
-
-$$
-X:\mathrm{InfinitePlace}(K)\to \mathrm{Mat}_{d\times d}(\mathbb C)
-$$
-
-be a family of complex matrices such that $\det X_v$ is a unit for every infinite place $v$. Let $L\le(\mathrm{Fin}\,d\to K)$ be an $\mathcal O_K$-submodule which is a $K$-lattice. Let
-
-$$
-e:\mathrm{Fin}\,d\to(\mathrm{Fin}\,d\to K)
-$$
-
-be $K$-linearly independent, and put
-
-$$
-E=\operatorname{span}_{\mathcal O_K}(\operatorname{range} e).
-$$
-
-Then the support of
-
-$$
-w\longmapsto lw(w)\cdot \operatorname{idx}(w,E,L)
-$$
-
-on the height-one spectrum is finite, and
-
-$$
-\operatorname{lcv}(X,L)
+# Mathematical Exposition
+
+**Overview.** The module proves the local-covolume basis formula, namely the proposition \(\mathrm{LcvBasis}\): the logarithmic covolume \(\operatorname{lcv}(X,\Lambda)\) of a lattice \(\Lambda\) in \(K^d\) equals a sum of infinite-place Gram determinant terms plus a finite sum of local index terms over height-one primes. The central idea is to multiply a chosen \(K\)-basis \(e\) by a nonzero integer so that the scaled basis \(e'\) lies in \(\Lambda\), compare both \(\Lambda\) and the \(\mathcal O_K\)-span of \(e\) with the smaller lattice spanned by \(e'\), and then apply an index-factorization formula whose local terms are computed by two elementary localization lemmas: at the associated prime the local quotient has length one, and away from it the local quotient has length zero. The module also establishes the quotient-length and localization lemmas used in that argument.
+
+Let \(K\) be a number field with ring of integers \(\mathcal O_K\). All module lengths below are over \(\mathcal O_K\). For a prime ideal \(\mathfrak p\) of \(\mathcal O_K\) and an \(\mathcal O_K\)-submodule \(S\) of an ambient module \(W\), define the localization
+\[
+S_{\mathfrak p}=\{x\in W:\ \exists s\notin \mathfrak p,\ s x\in S\}.
+\]
+For submodules \(A,B\le W\), set
+\[
+\operatorname{locLen}_{\mathfrak p}(A,B)
+=\operatorname{length}_{\mathcal O_K}\!\left(A_{\mathfrak p}/(B_{\mathfrak p}\cap A_{\mathfrak p})\right)\in\mathbb N,
+\]
+with the natural-number conversion of the extended length; in all statements below where this enters a logarithmic formula, the relevant length is finite. Define the local index
+\[
+\operatorname{idx}_{\mathfrak p}(A,B)
+=\operatorname{locLen}_{\mathfrak p}(A,A\cap B)
+-\operatorname{locLen}_{\mathfrak p}(B,A\cap B)\in\mathbb Z.
+\]
+For a height-one prime ideal \(\mathfrak p\), let \(N(\mathfrak p)=\#(\mathcal O_K/\mathfrak p)\) be its absolute norm and set
+\[
+\ell_{\mathfrak p}=\frac{\log N(\mathfrak p)}{[K:\mathbb Q]}.
+\]
+
+For infinite places \(v\) of \(K\), let \(\tau_v\) be the associated complex embedding. For \(x\in K^d\) with coordinates \(c_j\) in a \(K\)-basis \(b\), write
+\[
+\operatorname{vecAt}_b(v,x)_j=\tau_v(c_j),\qquad
+\operatorname{fcoord}_b(X,v,x)=X_v^{-1}\operatorname{vecAt}_b(v,x).
+\]
+The Hermitian pairing determined by \(X\) at \(v\) is
+\[
+\langle x,y\rangle_{X,v}
+=\sum_j \overline{\operatorname{fcoord}_b(X,v,x)_j}\,
+\operatorname{fcoord}_b(X,v,y)_j,
+\]
+and for vectors \(e_1,\dots,e_d\in K^d\), the Gram matrix is
+\[
+G_v(e)_{ij}=\langle e_i,e_j\rangle_{X,v}.
+\]
+The map \(\operatorname{realize}_b(X)\) sends \(x\in K^d\) to the vector of all real and imaginary parts of the numbers \(\operatorname{fcoord}_b(X,v,x)_j\). For an additive map \(\rho\) and an \(\mathcal O_K\)-submodule \(M\), \(\operatorname{zl}(\rho,M)\) denotes the image \(\rho(M)\) regarded as a \(\mathbb Z\)-submodule. The covolume \(\operatorname{covol}\) of a \(\mathbb Z\)-submodule of a finite-dimensional real inner product space is the square root of the determinant of the Gram matrix of a \(\mathbb Z\)-basis when the submodule is discrete, and is \(0\) otherwise.
+
+Let \(n_\infty\) be the number of infinite places of \(K\), let \(\Delta_K\) be the discriminant, and for a submodule \(M\le K^d\) put
+\[
+\operatorname{rk}_K(M)=\dim_K(KM).
+\]
+For a \(K\)-basis \(b\) of a finite-dimensional \(K\)-vector space, define the normalized height
+\[
+\operatorname{ht}_b(X,M)
+=2^{n_\infty \operatorname{rk}_K(M)}
+|\Delta_K|^{-\operatorname{rk}_K(M)/2}
+\operatorname{covol}\!\left(\operatorname{zl}(\operatorname{realize}_b(X),M)\right).
+\]
+With the standard basis of \(K^d\),
+\[
+\operatorname{lcv}(X,M)
+=\frac{2}{[K:\mathbb Q]}\log \operatorname{ht}_{\mathrm{std}}(X,M).
+\]
+
+The proposition \(\mathrm{LcvBasis}\) asserts the following. Call an \(\mathcal O_K\)-submodule \(\Lambda\le K^d\) an \(\mathcal O_K\)-lattice if it is finitely generated over \(\mathcal O_K\) and its \(K\)-span equals \(K^d\). Let \(K\) be a totally complex number field with a star-ring structure. For every \(d\in\mathbb N\), every family \(X=(X_v)\) of \(d\times d\) complex matrices at infinite places with \(\det X_v\neq 0\) for all \(v\), every \(\mathcal O_K\)-lattice \(\Lambda\le K^d\), and every \(K\)-linearly independent family \(e_1,\dots,e_d\in K^d\), if
+\[
+E=\sum_{i=1}^d \mathcal O_K e_i,
+\]
+then the set of height-one primes \(\mathfrak p\) for which
+\[
+\ell_{\mathfrak p}\,\operatorname{idx}_{\mathfrak p}(E,\Lambda)\neq 0
+\]
+is finite, and
+\[
+\operatorname{lcv}(X,\Lambda)
 =
 \frac{2}{[K:\mathbb Q]}
-\sum_{v}\log\bigl((\det \operatorname{gram}(X,v,e)).re\bigr)
+\sum_{v\mid\infty}\log \Re\det G_v(e)
 +
-2\sum^{\mathrm{fin}}_{w} lw(w)\cdot \operatorname{idx}(w,E,L).
-$$
+2\sum_{\mathfrak p}\ell_{\mathfrak p}\operatorname{idx}_{\mathfrak p}(E,\Lambda),
+\]
+where the last sum is over height-one primes and is finite.
 
-Here $v$ runs over the infinite places, $w$ runs over the height-one spectrum, $\operatorname{gram}(X,v,e)$ is the Gram matrix at $v$ attached to $e$, and `.re` denotes the real part of the determinant.
+<!-- lean: Formalism.DivisionValues.LocalCovolumeBasis.mem_locP' -->
+**Lemma 1 (Membership in a localization).** Let \(\mathfrak p\) be a prime ideal, let \(S\le W\) be an \(\mathcal O_K\)-submodule, and let \(x\in W\). Then \(x\in S_{\mathfrak p}\) if and only if there exists \(s\notin \mathfrak p\) such that \(s x\in S\).
 
-The proof is as follows. Put $E=\operatorname{span}_{\mathcal O_K}(\operatorname{range} e)$. From the lattice hypothesis on $L$, one obtains that $L$ is finitely generated and that $\operatorname{span}_K(L)$ is the whole space $(\mathrm{Fin}\,d\to K)$.
+*Proof.* This is exactly the defining equivalence for \(S_{\mathfrak p}\). \(\square\)
 
-Apply D8 to $L$ and $e$ to obtain a nonzero integer $y$ with $e'_i=y e_i\in L$ for all $i$. Since $y\ne0$, the family $e'$ is still $K$-linearly independent. Let
+<!-- lean: Formalism.DivisionValues.LocalCovolumeBasis.len_zero_of_le -->
+**Lemma 2 (Zero length from inclusion).** If \(P\le Q\) are submodules of \(W\), then
+\[
+\operatorname{length}_{\mathcal O_K}\!\left(P/(Q\cap P)\right)=0.
+\]
 
-$$
-E'=\operatorname{span}_{\mathcal O_K}(\operatorname{range} e').
-$$
+*Proof.* Since \(P\le Q\), we have \(Q\cap P=P\). Hence the quotient \(P/(Q\cap P)\) is the zero module, so its length is \(0\). Equivalently, for \(x,y\in P\), the difference \(x-y\) lies in \(P\le Q\), so all classes in the quotient coincide. \(\square\)
 
-Then
+<!-- lean: Formalism.DivisionValues.LocalCovolumeBasis.kill -->
+**Lemma 3 (Annihilation of the generated quotient).** Let \(N\le W\), let \(a\in W\), and let \(\mathfrak p\) be an ideal such that
+\[
+r\in \mathfrak p \iff r a\in N
+\]
+for all \(r\in\mathcal O_K\). If \(s\in\mathfrak p\) and \(y\in N+\mathcal O_K a\), then \(s y\in N\).
 
-$$
-E'\le L,\qquad E'\le E.
-$$
+*Proof.* Write \(y=n+c a\) with \(n\in N\) and \(c\in\mathcal O_K\). Then
+\[
+s y=s n+(s c)a.
+\]
+The first term lies in \(N\). Since \(s\in\mathfrak p\), also \(s c\in\mathfrak p\), so by the defining property of \(\mathfrak p\) we have \((s c)a\in N\). Hence \(s y\in N\). \(\square\)
 
-Both $E$ and $E'$ are finitely generated. The $K$-rank of $L$ is $d$ because $L$ spans the whole space, and the $K$-rank of $E$ is $d$ because $e$ is a linearly independent family of $d$ vectors spanning $E$ over $K$.
+<!-- lean: Formalism.DivisionValues.LocalCovolumeBasis.len_off -->
+**Lemma 4 (Off-prime localization vanishes).** Let \(\mathfrak p\) be a maximal ideal satisfying
+\[
+r\in\mathfrak p \iff r a\in N
+\]
+for all \(r\in\mathcal O_K\). Let \(\mathfrak q\) be a proper prime ideal (\(\mathfrak q\neq\mathcal O_K\)) with \(\mathfrak q\neq\mathfrak p\). Put \(M=N+\mathcal O_K a\). Then
+\[
+\operatorname{length}_{\mathcal O_K}\!\left(M_{\mathfrak q}/(N_{\mathfrak q}\cap M_{\mathfrak q})\right)=0.
+\]
 
-Use the height–Gram determinant theorem `Formalism.HN.height_gram_determinant`. For the family $e$, it gives the product formula
+*Proof.* Since \(\mathfrak p\) is maximal and \(\mathfrak q\) is proper with \(\mathfrak q\neq\mathfrak p\), we have \(\mathfrak p\not\subseteq\mathfrak q\). Choose \(s\in\mathfrak p\) with \(s\notin\mathfrak q\). Take \(x\in M_{\mathfrak q}\). By Lemma 1, there exists \(t\notin\mathfrak q\) with \(t x\in M\). Lemma 3 gives \(s(t x)\in N\). Since \(\mathfrak q\) is prime and \(s,t\notin\mathfrak q\), we have \(s t\notin\mathfrak q\). Thus \(x\in N_{\mathfrak q}\). Therefore \(M_{\mathfrak q}\le N_{\mathfrak q}\). The reverse inclusion follows from \(N\le M\), so \(M_{\mathfrak q}=N_{\mathfrak q}\), and the quotient has length \(0\). \(\square\)
 
-$$
-\operatorname{ht}_X(E)
+<!-- lean: Formalism.DivisionValues.LocalCovolumeBasis.len_on -->
+**Lemma 5 (On-prime localization has length one).** Let \(\mathfrak q\) be a maximal prime ideal satisfying
+\[
+r\in\mathfrak q \iff r a\in N
+\]
+for all \(r\in\mathcal O_K\). Put \(M=N+\mathcal O_K a\). Then
+\[
+\operatorname{length}_{\mathcal O_K}\!\left(M_{\mathfrak q}/(N_{\mathfrak q}\cap M_{\mathfrak q})\right)=1.
+\]
+
+*Proof.* Define
+\[
+\phi:\mathcal O_K\longrightarrow M_{\mathfrak q}/N_{\mathfrak q},\qquad
+\phi(r)=r a \pmod{N_{\mathfrak q}}.
+\]
+This is well defined because \(a\in M_{\mathfrak q}\).
+
+For surjectivity, take \(x\in M_{\mathfrak q}\). By Lemma 1, there exists \(t\notin\mathfrak q\) with \(t x\in M\). Write \(t x=n+c a\) with \(n\in N\) and \(c\in\mathcal O_K\). Since \(\mathfrak q\) is maximal and \(t\notin\mathfrak q\), there exist \(u\in\mathcal O_K\) and \(i\in\mathfrak q\) with \(u t+i=1\). Then
+\[
+t(u c a-x)=-(i c)a-n\in N,
+\]
+because \(i\in\mathfrak q\) and \(n\in N\). Hence \(u c a-x\in N_{\mathfrak q}\), so \(x\equiv u c a\pmod{N_{\mathfrak q}}\). Thus \(\phi\) is surjective.
+
+For the kernel, \(r\in\ker\phi\) means \(r a\in N_{\mathfrak q}\). By Lemma 1, there exists \(t\notin\mathfrak q\) with \(t r a\in N\). Thus \(t r\in\mathfrak q\) by the defining property of \(\mathfrak q\). Since \(\mathfrak q\) is prime and \(t\notin\mathfrak q\), it follows that \(r\in\mathfrak q\). Conversely, if \(r\in\mathfrak q\), then \(r a\in N\subseteq N_{\mathfrak q}\). Therefore \(\ker\phi=\mathfrak q\). Consequently
+\[
+M_{\mathfrak q}/N_{\mathfrak q}\cong \mathcal O_K/\mathfrak q.
+\]
+Because \(\mathfrak q\) is maximal, \(\mathcal O_K/\mathfrak q\) is a field and hence a simple \(\mathcal O_K\)-module. Its length is \(1\). \(\square\)
+
+<!-- lean: Formalism.DivisionValues.LocalCovolumeBasis.le_of_image -->
+**Lemma 6 (Recovering an inclusion from equality of images).** Let \(A,N,M_1,M_2\le W\). Assume \(N\le M_2\) and \(M_1\le A\). Let \(\pi:A\to A/(N\cap A)\) be the quotient map. If
+\[
+\pi(A\cap M_1)=\pi(A\cap M_2),
+\]
+then \(M_1\le M_2\).
+
+*Proof.* Take \(x\in M_1\). Since \(M_1\le A\), we have \(x\in A\). The class \(\pi(x)\) lies in \(\pi(A\cap M_1)\), hence in \(\pi(A\cap M_2)\). Thus there exists \(z\in A\cap M_2\) with \(\pi(z)=\pi(x)\). Therefore \(z-x\in N\cap A\). In particular \(z-x\in N\le M_2\), and \(z\in M_2\). Hence
+\[
+x=z-(z-x)\in M_2.
+\]
+Thus \(M_1\le M_2\). \(\square\)
+
+<!-- lean: Formalism.DivisionValues.LocalCovolumeBasis.key -->
+**Lemma 7 (Index factorization into local lengths).** Let \(A\) be an \(\mathcal O_K\)-submodule of \(W\), let \(N\le A\), and let \(n=[A:N]\) be the additive index of \(N\) in \(A\). If \(n\neq 0\), then:
+
+1. for every height-one prime \(\mathfrak p\), the length of
+\[
+A_{\mathfrak p}/(N_{\mathfrak p}\cap A_{\mathfrak p})
+\]
+is finite;
+2. the set of height-one primes \(\mathfrak p\) for which \(\operatorname{locLen}_{\mathfrak p}(A,N)\neq 0\) is finite;
+3. 
+\[
+\log n
 =
-\prod_v (\det \operatorname{gram}(X,v,e)).re.
-$$
+\sum_{\mathfrak p}\log N(\mathfrak p)\,\operatorname{locLen}_{\mathfrak p}(A,N),
+\]
+where the sum is over height-one primes and is finite.
 
-For the family $e'$, it gives, for every finitely generated module $M$ containing $E'$ with the appropriate rank,
+*Proof.* We prove this by strong induction on \(n\). If \(N=A\), then \(n=1\), and \(\operatorname{locLen}_{\mathfrak p}(A,A)=0\) for every \(\mathfrak p\), so the assertions are immediate.
 
-$$
-\operatorname{ht}_X(M)\,[M:E']
+Assume \(N<A\). The set of submodules \(M\) with \(N<M\le A\) is finite because \(M\mapsto M/N\) injects into the finite set of submodules of \(A/N\), whose cardinality is \(n\); Lemma 6 supplies the injectivity. Choose a minimal such \(M_0\). Pick \(a\in M_0\setminus N\). By minimality,
+\[
+M_0=N+\mathcal O_K a.
+\]
+Let
+\[
+\mathfrak p=\{r\in\mathcal O_K: r a\in N\}.
+\]
+The map \(r\mapsto r a\pmod N\) gives an isomorphism
+\[
+M_0/N\cong \mathcal O_K/\mathfrak p.
+\]
+Since \(M_0/N\) is simple by minimality, \(\mathfrak p\) is maximal, and
+\[
+[M_0:N]=N(\mathfrak p).
+\]
+Write \(m=[A:M_0]\). Then
+\[
+n=N(\mathfrak p)m.
+\]
+Since \(\mathfrak p\) is proper, \(N(\mathfrak p)\ge 2\), so \(m<n\). By the induction hypothesis applied to \(M_0\le A\), the lengths for \(A_{\mathfrak q}/M_{0,\mathfrak q}\) are finite for all height-one primes \(\mathfrak q\), the support of \(\operatorname{locLen}_{\mathfrak q}(A,M_0)\) is finite, and
+\[
+\log m
 =
-\operatorname{ht}_X(E').
-$$
-
-Applying this with $M=L$ and $M=E$, and writing
-
-$$
-r_L=[L:E'],\qquad r_E=[E:E'],
-$$
-
-one obtains
-
-$$
-\operatorname{ht}_X(L)\,r_L=\operatorname{ht}_X(E'),
-\qquad
-\operatorname{ht}_X(E)\,r_E=\operatorname{ht}_X(E').
-$$
-
-The place-lattice structure theorem `Formalism.HN.place_lattice_structure` gives positivity of heights of finitely generated submodules, so $r_L$ and $r_E$ are nonzero.
-
-Apply D7 (`key`) to the pair $E'\le L$ with index $r_L$, and to the pair $E'\le E$ with index $r_E$. This yields finiteness of all relevant local lengths, finiteness of the supports of
-
-$$
-w\mapsto \operatorname{locLen}(w,L,E')
-\quad\text{and}\quad
-w\mapsto \operatorname{locLen}(w,E,E'),
-$$
-
-and the two logarithmic identities
-
-$$
-\log r_L
+\sum_{\mathfrak q}\log N(\mathfrak q)\,
+\operatorname{locLen}_{\mathfrak q}(A,M_0).
+\]
+Lemma 5 gives \(\operatorname{locLen}_{\mathfrak p}(M_0,N)=1\). Lemma 4 gives \(\operatorname{locLen}_{\mathfrak q}(M_0,N)=0\) for every height-one prime \(\mathfrak q\neq\mathfrak p\). By additivity of length along \(N\le M_0\le A\),
+\[
+\operatorname{locLen}_{\mathfrak q}(A,N)
 =
-\sum^{\mathrm{fin}}_w
-\log(\operatorname{absNorm}(w))\,
-\operatorname{locLen}(w,L,E'),
-$$
+\operatorname{locLen}_{\mathfrak q}(A,M_0)
++
+\operatorname{locLen}_{\mathfrak q}(M_0,N).
+\]
+Thus
+\[
+\operatorname{locLen}_{\mathfrak q}(A,N)
+=
+\operatorname{locLen}_{\mathfrak q}(A,M_0)
++
+\begin{cases}
+1,&\mathfrak q=\mathfrak p,\\
+0,&\mathfrak q\neq\mathfrak p.
+\end{cases}
+\]
+The finiteness assertion follows from the induction hypothesis together with the two local computations. The support is the induction support together with the single prime \(\mathfrak p\), hence finite. Finally,
+\[
+\log n
+=
+\log N(\mathfrak p)+\log m
+=
+\log N(\mathfrak p)
++
+\sum_{\mathfrak q}\log N(\mathfrak q)\operatorname{locLen}_{\mathfrak q}(A,M_0)
+=
+\sum_{\mathfrak q}\log N(\mathfrak q)\operatorname{locLen}_{\mathfrak q}(A,N).
+\]
+This completes the induction. \(\square\)
 
-$$
+<!-- lean: Formalism.DivisionValues.LocalCovolumeBasis.exists_int_mul -->
+**Lemma 8 (Common integer multiple into a spanning submodule).** Let \(L\le K^d\) be an \(\mathcal O_K\)-submodule whose \(K\)-span is all of \(K^d\). For any family \(e_1,\dots,e_d\in K^d\), there exists a nonzero integer \(y\) such that
+\[
+y e_i\in L
+\]
+for every \(i\).
+
+*Proof.* Since \(L\) spans \(K^d\) over \(K\), choose a \(K\)-basis \(f_1,\dots,f_d\) of \(K^d\) contained in \(L\). Write
+\[
+e_i=\sum_{j=1}^d c_{ij} f_j,\qquad c_{ij}\in K.
+\]
+There are finitely many coefficients \(c_{ij}\). By the standard common-integral-multiple property for a number field, there is a nonzero integer \(y\) such that every \(y c_{ij}\) is an algebraic integer, hence lies in \(\mathcal O_K\). Then
+\[
+y e_i=\sum_{j=1}^d (y c_{ij}) f_j
+\]
+is an \(\mathcal O_K\)-linear combination of elements of \(L\), so it lies in \(L\). \(\square\)
+
+<!-- lean: Formalism.DivisionValues.covolume_via_basis -->
+**Theorem 9 (Covolume formula via a basis).** The proposition \(\mathrm{LcvBasis}\) holds. Explicitly, let \(K\) be a totally complex number field with a star-ring structure, let \(d\in\mathbb N\), let \(X=(X_v)\) be \(d\times d\) complex matrices at the infinite places with \(\det X_v\neq 0\) for all \(v\), let \(\Lambda\le K^d\) be an \(\mathcal O_K\)-lattice, and let \(e_1,\dots,e_d\in K^d\) be \(K\)-linearly independent. Put
+\[
+E=\sum_{i=1}^d \mathcal O_K e_i.
+\]
+Then the set of height-one primes \(\mathfrak p\) for which
+\[
+\ell_{\mathfrak p}\operatorname{idx}_{\mathfrak p}(E,\Lambda)\neq 0
+\]
+is finite, and
+\[
+\operatorname{lcv}(X,\Lambda)
+=
+\frac{2}{[K:\mathbb Q]}
+\sum_{v\mid\infty}\log \Re\det G_v(e)
++
+2\sum_{\mathfrak p}\ell_{\mathfrak p}\operatorname{idx}_{\mathfrak p}(E,\Lambda),
+\]
+where the last sum is finite.
+
+*Proof.* Since \(\Lambda\) is a lattice, it is finitely generated and spans \(K^d\) over \(K\). By Lemma 8, choose a nonzero integer \(y\) such that \(e'_i=y e_i\in\Lambda\) for all \(i\). The family \(e'=(e'_1,\dots,e'_d)\) is again \(K\)-linearly independent. Let
+\[
+E'=\sum_{i=1}^d \mathcal O_K e'_i.
+\]
+Then \(E'\le \Lambda\) and \(E'\le E\).
+
+We use the height–Gram determinant relation. For the \(K\)-basis \(e\) of \(E\), it gives
+\[
+\operatorname{ht}(E)=\prod_{v\mid\infty}\Re\det G_v(e).
+\]
+For the \(K\)-basis \(e'\) of \(E'\), and for any finitely generated submodule \(M\) containing \(E'\) with \(\operatorname{rk}_K(M)=d\), it gives
+\[
+\operatorname{ht}(E')=[M:E']\,\operatorname{ht}(M).
+\]
+Applying this with \(M=\Lambda\) and \(M=E\), and writing
+\[
+r_\Lambda=[\Lambda:E'],\qquad r_E=[E:E'],
+\]
+we obtain
+\[
+\operatorname{ht}(E')=r_\Lambda\operatorname{ht}(\Lambda)
+=r_E\operatorname{ht}(E).
+\]
+The indices are finite and nonzero because all three modules are full lattices. Taking logarithms,
+\[
+\log \operatorname{ht}(\Lambda)
+=
+\log \operatorname{ht}(E')-\log r_\Lambda
+=
+\log \operatorname{ht}(E)+\log r_E-\log r_\Lambda.
+\]
+
+Apply Lemma 7 to the pair \(E'\le \Lambda\) and to the pair \(E'\le E\). This gives finite local lengths, finite supports, and
+\[
+\log r_\Lambda
+=
+\sum_{\mathfrak p}\log N(\mathfrak p)\,
+\operatorname{locLen}_{\mathfrak p}(\Lambda,E'),
+\]
+\[
 \log r_E
 =
-\sum^{\mathrm{fin}}_w
-\log(\operatorname{absNorm}(w))\,
-\operatorname{locLen}(w,E,E').
-$$
-
-For each height-one prime $w$, apply `indexBasic_lidx_via` with
-
-$$
-A=E,\qquad B=L,\qquad D=E'.
-$$
-
-This gives
-
-$$
-\operatorname{idx}(w,E,L)
+\sum_{\mathfrak p}\log N(\mathfrak p)\,
+\operatorname{locLen}_{\mathfrak p}(E,E').
+\]
+By additivity of local lengths along the common submodule \(E'\),
+\[
+\operatorname{idx}_{\mathfrak p}(E,\Lambda)
 =
-\operatorname{locLen}(w,E,E')
+\operatorname{locLen}_{\mathfrak p}(E,E')
 -
-\operatorname{locLen}(w,L,E').
-$$
+\operatorname{locLen}_{\mathfrak p}(\Lambda,E').
+\]
+Define
+\[
+f_E(\mathfrak p)=\log N(\mathfrak p)\operatorname{locLen}_{\mathfrak p}(E,E'),
+\qquad
+f_\Lambda(\mathfrak p)=\log N(\mathfrak p)\operatorname{locLen}_{\mathfrak p}(\Lambda,E').
+\]
+Both have finite support. The equality
+\[
+\ell_{\mathfrak p}\operatorname{idx}_{\mathfrak p}(E,\Lambda)
+=
+\frac{f_E(\mathfrak p)-f_\Lambda(\mathfrak p)}{[K:\mathbb Q]}
+\]
+shows that the support of \(\ell_{\mathfrak p}\operatorname{idx}_{\mathfrak p}(E,\Lambda)\) is finite.
 
-Since
-
-$$
-lw(w)=\frac{\log(\operatorname{absNorm}(w))}{[K:\mathbb Q]},
-$$
-
-the summand $lw(w)\operatorname{idx}(w,E,L)$ is
-
-$$
-\frac{1}{[K:\mathbb Q]}
-\left(
-f_E(w)-f_L(w)
-\right),
-$$
-
-where
-
-$$
-f_E(w)=\log(\operatorname{absNorm}(w))\operatorname{locLen}(w,E,E'),
-$$
-
-$$
-f_L(w)=\log(\operatorname{absNorm}(w))\operatorname{locLen}(w,L,E').
-$$
-
-The supports of $f_E$ and $f_L$ are finite by D7, so the support of $w\mapsto lw(w)\operatorname{idx}(w,E,L)$ is finite. This proves the first part of `LcvBasis`.
-
-For the main identity, unfold the definition of `lcv`:
-
-$$
-\operatorname{lcv}(X,L)
+Finally, substituting the logarithmic index formulas into the height relation gives
+\[
+\log \operatorname{ht}(\Lambda)
+=
+\sum_{v\mid\infty}\log\Re\det G_v(e)
++
+\sum_{\mathfrak p}f_E(\mathfrak p)
+-
+\sum_{\mathfrak p}f_\Lambda(\mathfrak p).
+\]
+Multiplying by \(2/[K:\mathbb Q]\) and using
+\[
+\frac{2}{[K:\mathbb Q]}(f_E(\mathfrak p)-f_\Lambda(\mathfrak p))
+=
+2\ell_{\mathfrak p}\operatorname{idx}_{\mathfrak p}(E,\Lambda),
+\]
+we obtain
+\[
+\operatorname{lcv}(X,\Lambda)
 =
 \frac{2}{[K:\mathbb Q]}
-\log \operatorname{ht}_X(L).
-$$
-
-The height-index relations above and the product formula for $\operatorname{ht}_X(E)$ imply
-
-$$
-\log \operatorname{ht}_X(L)
-=
-\sum_v
-\log\bigl((\det \operatorname{gram}(X,v,e)).re\bigr)
+\sum_{v\mid\infty}\log \Re\det G_v(e)
 +
-\log r_E-\log r_L.
-$$
-
-Replacing $\log r_E$ and $\log r_L$ by the two finite sums supplied by D7, and using the expression for $\operatorname{idx}(w,E,L)$ as the difference of the two local lengths, gives exactly
-
-$$
-\operatorname{lcv}(X,L)
-=
-\frac{2}{[K:\mathbb Q]}
-\sum_{v}\log\bigl((\det \operatorname{gram}(X,v,e)).re\bigr)
-+
-2\sum^{\mathrm{fin}}_{w} lw(w)\cdot \operatorname{idx}(w,E,L).
-$$
-
-This completes the proof of `LcvBasis`.
+2\sum_{\mathfrak p}\ell_{\mathfrak p}\operatorname{idx}_{\mathfrak p}(E,\Lambda).
+\]
+This is exactly the asserted formula. \(\square\)

@@ -1,360 +1,355 @@
 ---
 module: "src/Formalism/RealPlaceAnalysis/RealPlaceTaylor/LieOperatorConjHolds.lean"
-declarations: ["Formalism.REAL.p0auxiliary_rdV_neg", "Formalism.REAL.p0auxiliary_theta_single", "Formalism.REAL.p0auxiliary_cpart1_add", "Formalism.REAL.p0auxiliary_cpart2_add", "Formalism.REAL.p0auxiliary_cpart1_real", "Formalism.REAL.p0auxiliary_cpart2_real", "Formalism.REAL.p0auxiliary_half_I", "Formalism.REAL.p0auxiliary_cpart1_I", "Formalism.REAL.p0auxiliary_cpart2_I", "Formalism.REAL.ecSumV_of"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "8f6e49186a8c93605ef0b1db377445a4f0cfc4bc9c14deff709dc23c2f9598cc", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 14, "undecided": 4, "verified": 10, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module works in the namespace `Formalism.REAL`. It is a noncomputable section. It opens `Matrix` and `Finset`, and uses the scoped `ContDiff` notation. It locally installs the normed additive commutative group and normed complex vector space structures on square complex matrix spaces. All matrices below are square matrices over $\mathbb C$, indexed by $\mathrm{Fin}\,n$. When a codomain type $E$ appears, it is a type in an arbitrary universe, equipped with a normed additive commutative group structure and a normed complex vector space structure.
+The main result is an elementary-matrix expansion for a complexified directional derivative on a sign-unitary matrix set. Under a directional linearity hypothesis, the extended operator $\mathcal E_\varepsilon$ is shown to be complex-linear in its matrix argument; consequently it expands as
+\[
+\mathcal E_\varepsilon(Z;f,g)=\sum_{a,b}Z_{ab}\,\mathcal B_{\varepsilon,a,b}(f,g).
+\]
+The central idea is to decompose the first and second complex parts of a matrix using the sign matrix $J_\varepsilon$, prove additivity and real homogeneity from the directional linearity hypothesis, and then obtain full complex homogeneity by splitting a complex scalar into real and imaginary parts.
 
-The declarations D10–D13 lie in a section with an explicit hypothesis `hl : RdLinV`, and implicit parameters $n$, $\varepsilon$, $E$, the typeclass assumptions on $E$, an $E$-valued function $f$ on matrices, and a matrix $g$. Because of `include hl`, the parameter `hl` is present in all four declarations D10–D13, including D12 where the proof does not use it.
-
-All listed declarations are theorems or lemmas. No new definitions are introduced in this module.
-
-## D1. `Formalism.REAL.p0auxiliary_rdV_neg`
-
-This is a theorem. For every natural number $n$, every type $E$ in an arbitrary universe with a normed additive commutative group structure and a normed complex vector space structure, every $X : M_n(\mathbb C)$, every $f : M_n(\mathbb C)\to E$, and every $g : M_n(\mathbb C)$,
-
-$$
-\operatorname{RdV}(-X,f,g) = -\,\operatorname{RdV}(X,f,g).
-$$
-
-Here $\operatorname{RdV}$ is the reference definition `Formalism.REAL.RdV`. In the Lean signature, $n$ and $E$ are implicit; $X$, $f$, and $g$ are explicit.
-
-Proof: apply the real derivative chain rule for the map $s\mapsto -s$ at $0$, to the function
-
-$$
-s \mapsto f\bigl(g \exp((s:\mathbb C)\cdot X)\bigr).
-$$
-
-Since $(s:\mathbb C)\cdot(-X)=(-s:\mathbb C)\cdot X$, the defining real function for $\operatorname{RdV}(-X,f,g)$ is the negative-parameter version of that for $\operatorname{RdV}(X,f,g)$. The proof uses `deriv_comp_neg`, simplifies $0$ and the real negative scalar, unfolds `RdV`, and finishes by the corresponding scalar negation rule.
-
-## D2. `Formalism.REAL.p0auxiliary_theta_single`
-
-This is a theorem. For every natural number $n$, every $\varepsilon:\mathrm{Fin}\,n\to\mathrm{Bool}$, and every $a,b:\mathrm{Fin}\,n$,
-
-$$
-J_m(\varepsilon)\, E_{a b}^{\mathsf H}\, J_m(\varepsilon)
-=
-(\operatorname{sgn}\varepsilon(a,b):\mathbb C)\cdot E_{b a},
-$$
-
-where $E_{a b}$ is the elementary matrix with entry $1$ in row $a$ and column $b$ and all other entries $0$, $J_m(\varepsilon)$ and $\operatorname{sgn}$ are the reference definitions `Formalism.REAL.Jm` and `Formalism.REAL.sgn`, and $E_{a b}^{\mathsf H}$ is the conjugate transpose. In Lean, $n$ is implicit; $\varepsilon$, $a$, and $b$ are explicit.
-
-Proof: prove the equality entrywise. Expand $J_m(\varepsilon)$ as a diagonal matrix with diagonal entries $1$ or $-1$ according to $\varepsilon$. The conjugate transpose of $E_{a b}$ is $E_{b a}$. Multiplying by the two diagonal matrices only contributes when the row is $b$ and the column is $a$, and the product of the two relevant diagonal signs equals $\operatorname{sgn}\varepsilon(a,b)$. The proof uses diagonal multiplication, conjugate-transpose entries, the definition of `Matrix.single`, the definition of `sgn`, and case splits on the Boolean values.
-
-## D3. `Formalism.REAL.p0auxiliary_cpart1_add`
-
-This is a theorem. For every natural number $n$, every $\varepsilon:\mathrm{Fin}\,n\to\mathrm{Bool}$, and every $Z,W:M_n(\mathbb C)$,
-
-$$
-\operatorname{cpart1}_\varepsilon(Z+W)
-=
-\operatorname{cpart1}_\varepsilon(Z)+\operatorname{cpart1}_\varepsilon(W).
-$$
-
-Here `cpart1` is the reference definition `Formalism.REAL.cpart1`. In Lean, $n$ is implicit; $\varepsilon$, $Z$, and $W$ are explicit.
-
-Proof: unfold `cpart1`, distribute conjugate transpose over addition, distribute matrix multiplication over addition, and combine the two scalar multiples. The remaining matrix identity is an additive abelian-group normalization. The proof uses `Matrix.conjTranspose_add`, `Matrix.mul_add`, `Matrix.add_mul`, `← smul_add`, and `abel`.
-
-## D4. `Formalism.REAL.p0auxiliary_cpart2_add`
-
-This is a theorem. For every natural number $n$, every $\varepsilon:\mathrm{Fin}\,n\to\mathrm{Bool}$, and every $Z,W:M_n(\mathbb C)$,
-
-$$
-\operatorname{cpart2}_\varepsilon(Z+W)
-=
-\operatorname{cpart2}_\varepsilon(Z)+\operatorname{cpart2}_\varepsilon(W).
-$$
-
-Here `cpart2` is the reference definition `Formalism.REAL.cpart2`. In Lean, $n$ is implicit; $\varepsilon$, $Z$, and $W$ are explicit.
-
-Proof: identical in structure to D3: unfold `cpart2`, distribute conjugate transpose and matrix multiplication over addition, combine the scalar multiples, and finish with abelian-group normalization. The proof uses the same matrix distributivity lemmas and `abel`.
-
-## D5. `Formalism.REAL.p0auxiliary_cpart1_real`
-
-This is a theorem. For every natural number $n$, every $\varepsilon:\mathrm{Fin}\,n\to\mathrm{Bool}$, every real number $x$, and every $Z:M_n(\mathbb C)$,
-
-$$
-\operatorname{cpart1}_\varepsilon((x:\mathbb C)\cdot Z)
-=
-(x:\mathbb C)\cdot \operatorname{cpart1}_\varepsilon(Z).
-$$
-
-In Lean, $n$ is implicit; $\varepsilon$, $x$, and $Z$ are explicit.
-
-Proof: use that the complex conjugate of the real scalar $x$ is $x$, and the earlier private scalar-conjugation identity
-
-$$
-J_m(\varepsilon)(cZ)^{\mathsf H}J_m(\varepsilon)
-=
-\overline c\, J_m(\varepsilon)Z^{\mathsf H}J_m(\varepsilon).
-$$
-
-Then unfold `cpart1`, replace $\overline{x}$ by $x$, factor the real scalar out of the subtraction, and commute the scalar. The proof uses the private lemma for scalar conjugation and `Complex.conj_ofReal`.
-
-## D6. `Formalism.REAL.p0auxiliary_cpart2_real`
-
-This is a theorem. For every natural number $n$, every $\varepsilon:\mathrm{Fin}\,n\to\mathrm{Bool}$, every real number $x$, and every $Z:M_n(\mathbb C)$,
-
-$$
-\operatorname{cpart2}_\varepsilon((x:\mathbb C)\cdot Z)
-=
-(x:\mathbb C)\cdot \operatorname{cpart2}_\varepsilon(Z).
-$$
-
-In Lean, $n$ is implicit; $\varepsilon$, $x$, and $Z$ are explicit.
-
-Proof: same method as D5, using the same private scalar-conjugation identity and $\overline{x}=x$. This time one factors the real scalar out of the sum defining `cpart2` and commutes it with the scalar.
-
-## D7. `Formalism.REAL.p0auxiliary_half_I`
-
-This is a theorem with no parameters:
-
-$$
-\left(\frac{1}{2i}:\mathbb C\right)
-=
--\frac12\, i,
-$$
-
-where $i=\texttt{Complex.I}$ is the imaginary unit. Equivalently,
-
-$$
-\frac{1}{2i} = -\frac12 i.
-$$
-
-Proof: rewrite $1/(2i)$ using inversion identities, use $1/i=-i$, and normalize the complex number by ring operations.
-
-## D8. `Formalism.REAL.p0auxiliary_cpart1_I`
-
-This is a theorem. For every natural number $n$, every $\varepsilon:\mathrm{Fin}\,n\to\mathrm{Bool}$, and every $Z:M_n(\mathbb C)$,
-
-$$
-\operatorname{cpart1}_\varepsilon(iZ)
-=
--\operatorname{cpart2}_\varepsilon(Z),
-$$
-
-where $i=\texttt{Complex.I}$. In Lean, $n$ is implicit; $\varepsilon$ and $Z$ are explicit.
-
-Proof: use $\overline{i}=-i$ and the private scalar-conjugation identity for $J_m(\varepsilon)$. Apply D7 to rewrite $1/(2i)$ as $-\frac12 i$. After unfolding `cpart1` and `cpart2`, the two sides agree by matrix scalar algebra. The proof uses D7, `Complex.conj_I`, and the private scalar-conjugation lemma.
-
-## D9. `Formalism.REAL.p0auxiliary_cpart2_I`
-
-This is a theorem. For every natural number $n$, every $\varepsilon:\mathrm{Fin}\,n\to\mathrm{Bool}$, and every $Z:M_n(\mathbb C)$,
-
-$$
-\operatorname{cpart2}_\varepsilon(iZ)
-=
-\operatorname{cpart1}_\varepsilon(Z),
-$$
-
-where $i=\texttt{Complex.I}$. In Lean, $n$ is implicit; $\varepsilon$ and $Z$ are explicit.
-
-Proof: again use $\overline{i}=-i$, the private scalar-conjugation identity, and D7. The proof also uses the two identities
-
-$$
-\left(-\frac12 i\right)i=\frac12,
+Let $n\ge 0$, let $\varepsilon$ be a sign function on the index set, taking values $\pm1$, and put
+\[
+J_\varepsilon=\operatorname{diag}(\varepsilon(1),\dots,\varepsilon(n)).
+\]
+Thus $J_\varepsilon^*=J_\varepsilon$ and $J_\varepsilon^2=1$. For a complex matrix $Z$, write $Z^*$ for its conjugate transpose. Let $e_{ab}$ be the elementary matrix with $1$ in position $(a,b)$ and $0$ elsewhere, and set
+\[
+\operatorname{sgn}_\varepsilon(a,b)=
+\begin{cases}
+1,&\varepsilon(a)=\varepsilon(b),\\
+-1,&\varepsilon(a)\ne\varepsilon(b).
+\end{cases}
+\]
+Define the first and second complex parts of a matrix $Z$ by
+\[
+P_\varepsilon(Z)=\frac12\bigl(Z-J_\varepsilon Z^*J_\varepsilon\bigr),
 \qquad
-\left(-\frac12 i\right)(-i)=-\frac12,
-$$
+Q_\varepsilon(Z)=\frac{1}{2i}\bigl(Z+J_\varepsilon Z^*J_\varepsilon\bigr).
+\]
+Let
+\[
+\mathfrak g_\varepsilon=\{X:X^*J_\varepsilon+J_\varepsilon X=0\}
+\]
+be the set of $J_\varepsilon$-skew-Hermitian matrices, and let
+\[
+\mathcal U_\varepsilon=\{g:g^*J_\varepsilon g=J_\varepsilon\}
+\]
+be the corresponding sign-unitary set. A function $f$ from complex $n\times n$ matrices to a complex normed vector space $E$ is smooth on $\mathcal U_\varepsilon$ if for every $g_0\in\mathcal U_\varepsilon$ there are an open neighborhood $U$ of $g_0$ and a real $C^\infty$ function $F:U\to E$ such that $f(g)=F(g)$ for all $g\in U\cap\mathcal U_\varepsilon$.
 
-which follow from $i^2=-1$. After substituting these into the unfolded definitions of `cpart1` and `cpart2`, the equality follows by matrix scalar algebra.
-
-## D10. `Formalism.REAL.p0auxiliary_ecV_add`
-
-This is a theorem in the `EcV` section. Let `hl : RdLinV` be explicit. Let $n$, $\varepsilon$, $E$, the normed complex vector space structure on $E$, $f:M_n(\mathbb C)\to E$, and $g:M_n(\mathbb C)$ be implicit. Let
-
-$$
-h_f : \operatorname{SmoothOnGV}_\varepsilon(f),
-\qquad
-h_g : \operatorname{inUJ}_\varepsilon(g)
-$$
-
-be explicit, and let $Z,W:M_n(\mathbb C)$ be explicit. Then
-
-$$
-\operatorname{EcV}_\varepsilon(Z+W,f,g)
+For a matrix $X$, a function $f$, and a matrix $g$, define the directional derivative
+\[
+\mathcal R_X f(g)=\left.\frac{d}{dt}\right|_{t=0} f\bigl(g\exp(tX)\bigr),
+\]
+where $t$ is real, $tX$ means scalar multiplication by the complex number $t$, and $\exp$ is the matrix exponential. Define the extended complex directional derivative by
+\[
+\mathcal E_\varepsilon(Z;f,g)
 =
-\operatorname{EcV}_\varepsilon(Z,f,g)
+\mathcal R_{P_\varepsilon(Z)}f(g)
 +
-\operatorname{EcV}_\varepsilon(W,f,g).
-$$
+i\,\mathcal R_{Q_\varepsilon(Z)}f(g),
+\]
+and set
+\[
+\mathcal B_{\varepsilon,a,b}(f,g)=\mathcal E_\varepsilon(e_{ab};f,g).
+\]
 
-Here `EcV` is the reference definition `Formalism.REAL.EcV`.
+Let $\mathcal L$ be the directional linearity hypothesis: for every $n$, every sign function $\varepsilon$, every complex normed vector space $E$, every $f,f'$ smooth on $\mathcal U_\varepsilon$, every $X,Y\in\mathfrak g_\varepsilon$, every $g\in\mathcal U_\varepsilon$, every real $r$, and every complex $c$, the following hold:
+\[
+\mathcal R_{X+Y}f(g)=\mathcal R_Xf(g)+\mathcal R_Yf(g),
+\]
+\[
+\mathcal R_{(r)X}f(g)=(r)\mathcal R_Xf(g),
+\]
+and
+\[
+\mathcal R_X(f+c f')(g)=\mathcal R_Xf(g)+c\,\mathcal R_Xf'(g),
+\]
+where $(f+c f')(h)=f(h)+c f'(h)$.
 
-Proof: unfold `EcV` and rewrite the first arguments using D3 and D4:
-
-$$
-\operatorname{cpart1}_\varepsilon(Z+W)
+Let $\mathcal S$ be the elementary expansion property: for every $n$, every sign function $\varepsilon$, every complex normed vector space $E$, every $f$ smooth on $\mathcal U_\varepsilon$, every $Z,g$ with $g\in\mathcal U_\varepsilon$, one has
+\[
+\mathcal E_\varepsilon(Z;f,g)
 =
-\operatorname{cpart1}_\varepsilon Z+\operatorname{cpart1}_\varepsilon W,
-$$
+\sum_{a,b}Z_{ab}\,\mathcal B_{\varepsilon,a,b}(f,g).
+\]
 
-and similarly for `cpart2`. Apply the additivity part of `RdLinV` separately to the `cpart1` pieces and to the `cpart2` pieces. This requires the auxiliary facts, proved earlier in the module, that
+<!-- lean: Formalism.REAL.p0auxiliary_rdV_neg -->
+**Lemma (Sign reversal in the directional derivative).** Let $E$ be a complex normed vector space, let $X$ be a complex $n\times n$ matrix, let $f$ be a function from matrices to $E$, and let $g$ be a matrix. Then
+\[
+\mathcal R_{-X}f(g)=-\mathcal R_Xf(g).
+\]
 
-$$
-\operatorname{inG}_\varepsilon(\operatorname{cpart1}_\varepsilon Z)
-\quad\text{and}\quad
-\operatorname{inG}_\varepsilon(\operatorname{cpart2}_\varepsilon Z)
-$$
+*Proof.* Put $H(t)=f(g\exp(tX))$. Then $t\mapsto f(g\exp(t(-X)))$ equals $H(-t)$. The real derivative at $0$ of $H(-t)$ is $-H'(0)$. No smoothness or membership in $\mathcal U_\varepsilon$ is needed.
 
-for every $Z$. Then distribute scalar multiplication over addition and finish by abelian-group normalization.
-
-## D11. `Formalism.REAL.p0auxiliary_ecV_real`
-
-This is a theorem in the same `EcV` section. With the same explicit `hl : RdLinV`, the same implicit $n,\varepsilon,E,f,g$ and typeclass assumptions, the same explicit $h_f:\operatorname{SmoothOnGV}_\varepsilon(f)$ and $h_g:\operatorname{inUJ}_\varepsilon(g)$, an explicit real number $x$, and an explicit $Z:M_n(\mathbb C)$,
-
-$$
-\operatorname{EcV}_\varepsilon((x:\mathbb C)\cdot Z,f,g)
+<!-- lean: Formalism.REAL.p0auxiliary_theta_single -->
+**Lemma (Action on elementary matrices).** For every sign function $\varepsilon$ and all indices $a,b$,
+\[
+J_\varepsilon e_{ab}^*J_\varepsilon
 =
-(x:\mathbb C)\cdot \operatorname{EcV}_\varepsilon(Z,f,g).
-$$
+\operatorname{sgn}_\varepsilon(a,b)\,e_{ba}.
+\]
 
-In Lean, $hl$ is explicit; $n,\varepsilon,E$, the typeclass assumptions, $f$, and $g$ are implicit; $h_f,h_g,x,Z$ are explicit.
+*Proof.* Since $e_{ab}^*=e_{ba}$, the $(i,j)$-entry of the left-hand side is $J_{\varepsilon,ib}J_{\varepsilon,aj}$. This vanishes unless $i=b$ and $j=a$, and then equals $\varepsilon(b)\varepsilon(a)$, which is $1$ when $\varepsilon(a)=\varepsilon(b)$ and $-1$ otherwise.
 
-Proof: unfold `EcV`, rewrite using D5 and D6:
+<!-- lean: Formalism.REAL.p0auxiliary_cpart1_add -->
+**Lemma (Additivity of the first complex part).** For all complex matrices $Z,W$,
+\[
+P_\varepsilon(Z+W)=P_\varepsilon(Z)+P_\varepsilon(W).
+\]
 
-$$
-\operatorname{cpart1}_\varepsilon((x:\mathbb C)Z)
+*Proof.* Conjugate transpose and matrix multiplication are additive, so
+$J_\varepsilon(Z+W)^*J_\varepsilon=J_\varepsilon Z^*J_\varepsilon+J_\varepsilon W^*J_\varepsilon$.
+Substituting into the definition of $P_\varepsilon$ and factoring $1/2$ gives the claim.
+
+<!-- lean: Formalism.REAL.p0auxiliary_cpart2_add -->
+**Lemma (Additivity of the second complex part).** For all complex matrices $Z,W$,
+\[
+Q_\varepsilon(Z+W)=Q_\varepsilon(Z)+Q_\varepsilon(W).
+\]
+
+*Proof.* The same additivity argument applies to the plus sign in the definition of $Q_\varepsilon$, and the scalar factor $1/(2i)$ distributes over the sum.
+
+<!-- lean: Formalism.REAL.p0auxiliary_cpart1_real -->
+**Lemma (Real homogeneity of the first complex part).** For every real number $r$ and every complex matrix $Z$,
+\[
+P_\varepsilon((r)Z)=(r)P_\varepsilon(Z).
+\]
+
+*Proof.* Since $r$ is real, $\overline r=r$, hence $((r)Z)^*=rZ^*$. Therefore
+\[
+P_\varepsilon((r)Z)
 =
-(x:\mathbb C)\operatorname{cpart1}_\varepsilon Z,
+\frac12\bigl(rZ-rJ_\varepsilon Z^*J_\varepsilon\bigr)
+=
+(r)\frac12\bigl(Z-J_\varepsilon Z^*J_\varepsilon\bigr).
+\]
+
+<!-- lean: Formalism.REAL.p0auxiliary_cpart2_real -->
+**Lemma (Real homogeneity of the second complex part).** For every real number $r$ and every complex matrix $Z$,
+\[
+Q_\varepsilon((r)Z)=(r)Q_\varepsilon(Z).
+\]
+
+*Proof.* Again $((r)Z)^*=rZ^*$ because $r$ is real, and the scalar $1/(2i)$ commutes with the real scalar $r$.
+
+<!-- lean: Formalism.REAL.p0auxiliary_half_I -->
+**Lemma (A reciprocal identity).** In $\mathbb C$,
+\[
+\frac{1}{2i}=-\frac12 i.
+\]
+
+*Proof.* Multiplying numerator and denominator by $i$ gives
+$\frac{1}{2i}=\frac{i}{2i^2}=-\frac{i}{2}$.
+
+<!-- lean: Formalism.REAL.p0auxiliary_cpart1_I -->
+**Lemma (First complex part after multiplication by $i$).** For every complex matrix $Z$,
+\[
+P_\varepsilon(iZ)=-Q_\varepsilon(Z).
+\]
+
+*Proof.* Since $(iZ)^*=-iZ^*$,
+\[
+P_\varepsilon(iZ)
+=
+\frac12\bigl(iZ-J_\varepsilon(-iZ^*)J_\varepsilon\bigr)
+=
+\frac{i}{2}\bigl(Z+J_\varepsilon Z^*J_\varepsilon\bigr).
+\]
+By the reciprocal identity $\frac{1}{2i}=-\frac{i}{2}$, this is $-Q_\varepsilon(Z)$.
+
+<!-- lean: Formalism.REAL.p0auxiliary_cpart2_I -->
+**Lemma (Second complex part after multiplication by $i$).** For every complex matrix $Z$,
+\[
+Q_\varepsilon(iZ)=P_\varepsilon(Z).
+\]
+
+*Proof.* Using $(iZ)^*=-iZ^*$,
+\[
+Q_\varepsilon(iZ)
+=
+\frac{1}{2i}\bigl(iZ-iJ_\varepsilon Z^*J_\varepsilon\bigr)
+=
+\frac{i}{2i}\bigl(Z-J_\varepsilon Z^*J_\varepsilon\bigr)
+=
+P_\varepsilon(Z).
+\]
+
+<!-- lean: Formalism.REAL.p0auxiliary_ecV_add -->
+**Theorem (Additivity of the extended complex directional derivative).** Assume $\mathcal L$. Let $E$ be a complex normed vector space, let $f$ be smooth on $\mathcal U_\varepsilon$, let $g\in\mathcal U_\varepsilon$, and let $Z,W$ be complex matrices. Then
+\[
+\mathcal E_\varepsilon(Z+W;f,g)
+=
+\mathcal E_\varepsilon(Z;f,g)+\mathcal E_\varepsilon(W;f,g).
+\]
+
+*Proof.* First note that $P_\varepsilon(Y),Q_\varepsilon(Y)\in\mathfrak g_\varepsilon$ for every matrix $Y$. Indeed, using $J_\varepsilon^*=J_\varepsilon$ and $J_\varepsilon^2=1$, one checks
+$P_\varepsilon(Y)^*J_\varepsilon+J_\varepsilon P_\varepsilon(Y)=0$ and likewise for $Q_\varepsilon(Y)$.
+
+By the additivity of the first and second complex parts,
+\[
+P_\varepsilon(Z+W)=P_\varepsilon(Z)+P_\varepsilon(W),
 \qquad
-\operatorname{cpart2}_\varepsilon((x:\mathbb C)Z)
+Q_\varepsilon(Z+W)=Q_\varepsilon(Z)+Q_\varepsilon(W).
+\]
+Since $P_\varepsilon(Z),P_\varepsilon(W),Q_\varepsilon(Z),Q_\varepsilon(W)\in\mathfrak g_\varepsilon$ and $g\in\mathcal U_\varepsilon$, the first identity in $\mathcal L$ applies. Thus
+\[
+\mathcal R_{P_\varepsilon(Z+W)}f(g)
 =
-(x:\mathbb C)\operatorname{cpart2}_\varepsilon Z.
-$$
+\mathcal R_{P_\varepsilon(Z)}f(g)+\mathcal R_{P_\varepsilon(W)}f(g),
+\]
+and similarly for $Q_\varepsilon$. Substituting into the definition of $\mathcal E_\varepsilon$ and regrouping gives the claim. The smoothness of $f$ and the membership $g\in\mathcal U_\varepsilon$ are used exactly to invoke $\mathcal L$.
 
-Apply the real-scalar part of `RdLinV` to the `cpart1` and `cpart2` terms, using the earlier auxiliary `inG` facts for `cpart1` and `cpart2`. Then distribute the scalar over the sum and commute the imaginary scalar with the real scalar.
-
-## D12. `Formalism.REAL.p0auxiliary_ecV_I`
-
-This is a theorem in the same `EcV` section. It has the explicit parameter `hl : RdLinV`, implicit parameters $n,\varepsilon,E,f,g$ and typeclass assumptions, and an explicit $Z:M_n(\mathbb C)$. Its conclusion is
-
-$$
-\operatorname{EcV}_\varepsilon(iZ,f,g)
+<!-- lean: Formalism.REAL.p0auxiliary_ecV_real -->
+**Theorem (Real homogeneity of the extended complex directional derivative).** Assume $\mathcal L$. Let $E$ be a complex normed vector space, let $f$ be smooth on $\mathcal U_\varepsilon$, let $g\in\mathcal U_\varepsilon$, let $r$ be real, and let $Z$ be a complex matrix. Then
+\[
+\mathcal E_\varepsilon((r)Z;f,g)
 =
-i\cdot \operatorname{EcV}_\varepsilon(Z,f,g),
-$$
+(r)\mathcal E_\varepsilon(Z;f,g).
+\]
 
-where $i=\texttt{Complex.I}$. The parameter `hl` is present because of `include hl`, although the proof does not use it.
-
-Proof: unfold `EcV`. Rewrite
-
-$$
-\operatorname{cpart1}_\varepsilon(iZ)
-$$
-
-by D8 and
-
-$$
-\operatorname{cpart2}_\varepsilon(iZ)
-$$
-
-by D9. Use D1 to replace the derivative in the negative direction by the negative derivative. Then use $i^2=-1$, combine the two terms, and finish by abelian-group normalization. The proof uses D1, D8, D9, and scalar simplification.
-
-## D13. `Formalism.REAL.p0auxiliary_ecV_smul`
-
-This is a theorem in the same `EcV` section. It has explicit `hl : RdLinV`, implicit $n,\varepsilon,E,f,g$ and typeclass assumptions, explicit $h_f:\operatorname{SmoothOnGV}_\varepsilon(f)$, explicit $h_g:\operatorname{inUJ}_\varepsilon(g)$, an explicit complex number $c$, and an explicit $Z:M_n(\mathbb C)$. Its conclusion is
-
-$$
-\operatorname{EcV}_\varepsilon(c\cdot Z,f,g)
+*Proof.* By real homogeneity of the two complex parts,
+\[
+P_\varepsilon((r)Z)=(r)P_\varepsilon(Z),
+\qquad
+Q_\varepsilon((r)Z)=(r)Q_\varepsilon(Z).
+\]
+As above, $P_\varepsilon(Z),Q_\varepsilon(Z)\in\mathfrak g_\varepsilon$. The second identity in $\mathcal L$ therefore gives
+\[
+\mathcal R_{P_\varepsilon((r)Z)}f(g)
 =
-c\cdot \operatorname{EcV}_\varepsilon(Z,f,g).
-$$
-
-Proof: decompose the complex scalar as
-
-$$
-c = \Re(c) + \Im(c)\,i,
-$$
-
-so that
-
-$$
-c\cdot Z
+(r)\mathcal R_{P_\varepsilon(Z)}f(g),
+\qquad
+\mathcal R_{Q_\varepsilon((r)Z)}f(g)
 =
-(\Re c:\mathbb C)\cdot Z
+(r)\mathcal R_{Q_\varepsilon(Z)}f(g).
+\]
+Substituting and using that the real scalar $r$ commutes with $i$ in the complex scalar multiplication on $E$ yields the claim. The smoothness of $f$ and $g\in\mathcal U_\varepsilon$ are used to invoke $\mathcal L$.
+
+<!-- lean: Formalism.REAL.p0auxiliary_ecV_I -->
+**Theorem (Action of $i$ on the extended complex directional derivative).** Assume $\mathcal L$. Let $E$ be a complex normed vector space, let $f$ be any function from matrices to $E$, let $g$ be any matrix, and let $Z$ be a complex matrix. Then
+\[
+\mathcal E_\varepsilon(iZ;f,g)
+=
+i\,\mathcal E_\varepsilon(Z;f,g).
+\]
+
+*Proof.* By the two identities for multiplication by $i$,
+\[
+P_\varepsilon(iZ)=-Q_\varepsilon(Z),
+\qquad
+Q_\varepsilon(iZ)=P_\varepsilon(Z).
+\]
+Hence, using sign reversal in the directional derivative,
+\[
+\mathcal E_\varepsilon(iZ;f,g)
+=
+\mathcal R_{-Q_\varepsilon(Z)}f(g)
 +
-(\Im c:\mathbb C)\cdot (i\cdot Z).
-$$
-
-Apply D10 to split the `EcV` over the sum, apply D11 to both real scalar multiples, and apply D12 to the term $i\cdot Z$. Then reassemble the complex scalar using
-
-$$
-\Re(c)+\Im(c)i=c.
-$$
-
-The proof uses D10, D11, D12, `Complex.re_add_im`, scalar associativity, and scalar distributivity.
-
-## D14. `Formalism.REAL.ecSumV_of`
-
-This is a theorem. It takes an explicit hypothesis
-
-$$
-h:\operatorname{RdLinV}
-$$
-
-and concludes the proposition `Formalism.REAL.EcSumV`. Expanded, this says: for every natural number $n$, every $\varepsilon:\mathrm{Fin}\,n\to\mathrm{Bool}$, every type $E$ in an arbitrary universe with a normed additive commutative group structure and a normed complex vector space structure, every $f:M_n(\mathbb C)\to E$, every $Z:M_n(\mathbb C)$, and every $g:M_n(\mathbb C)$, if
-
-$$
-\operatorname{SmoothOnGV}_\varepsilon(f)
-\quad\text{and}\quad
-\operatorname{inUJ}_\varepsilon(g),
-$$
-
-then
-
-$$
-\operatorname{EcV}_\varepsilon(Z,f,g)
+i\,\mathcal R_{P_\varepsilon(Z)}f(g)
 =
-\sum_{a:\mathrm{Fin}\,n}
-\sum_{b:\mathrm{Fin}\,n}
-Z_{a b}\cdot
-\operatorname{EabV}_\varepsilon(a,b,f,g).
-$$
-
-Here `EabV` is the reference definition `Formalism.REAL.EabV`.
-
-Proof: fix $n,\varepsilon,E,f,Z,g,h_f,h_g$. Define an additive monoid homomorphism
-
-$$
-L(Y)=\operatorname{EcV}_\varepsilon(Y,f,g)
-$$
-
-on square complex matrices, with additivity supplied by D10 using the given $h$. Decompose $Z$ as the finite sum of elementary matrices:
-
-$$
-Z = \sum_{a}\sum_{b} E_{a b}Z_{a b}.
-$$
-
-Apply $L$ to this decomposition and use that $L$ preserves finite sums. For each elementary summand,
-
-$$
-E_{a b}Z_{a b}
+-\mathcal R_{Q_\varepsilon(Z)}f(g)
++
+i\,\mathcal R_{P_\varepsilon(Z)}f(g).
+\]
+On the other hand,
+\[
+i\,\mathcal E_\varepsilon(Z;f,g)
 =
-Z_{a b}\cdot E_{a b}1,
-$$
-
-so D13 gives
-
-$$
-L(E_{a b}Z_{a b})
+i\,\mathcal R_{P_\varepsilon(Z)}f(g)
++
+i^2\,\mathcal R_{Q_\varepsilon(Z)}f(g)
 =
-Z_{a b}\cdot L(E_{a b}1).
-$$
+i\,\mathcal R_{P_\varepsilon(Z)}f(g)
+-
+\mathcal R_{Q_\varepsilon(Z)}f(g),
+\]
+which is the same expression.
 
-By the definition of `EabV`,
+<!-- lean: Formalism.REAL.p0auxiliary_ecV_smul -->
+**Theorem (Complex homogeneity of the extended complex directional derivative).** Assume $\mathcal L$. Let $E$ be a complex normed vector space, let $f$ be smooth on $\mathcal U_\varepsilon$, let $g\in\mathcal U_\varepsilon$, let $c$ be complex, and let $Z$ be a complex matrix. Then
+\[
+\mathcal E_\varepsilon(cZ;f,g)
+=
+c\,\mathcal E_\varepsilon(Z;f,g).
+\]
 
-$$
-L(E_{a b}1)=\operatorname{EabV}_\varepsilon(a,b,f,g).
-$$
+*Proof.* Write $c=a+ib$ with $a,b$ real. Then
+\[
+cZ=aZ+b(iZ).
+\]
+By additivity of $\mathcal E_\varepsilon$,
+\[
+\mathcal E_\varepsilon(cZ;f,g)
+=
+\mathcal E_\varepsilon(aZ;f,g)
++
+\mathcal E_\varepsilon(b(iZ);f,g).
+\]
+By real homogeneity,
+\[
+\mathcal E_\varepsilon(aZ;f,g)=a\,\mathcal E_\varepsilon(Z;f,g),
+\qquad
+\mathcal E_\varepsilon(b(iZ);f,g)=b\,\mathcal E_\varepsilon(iZ;f,g).
+\]
+By the action of $i$,
+\[
+\mathcal E_\varepsilon(iZ;f,g)=i\,\mathcal E_\varepsilon(Z;f,g).
+\]
+Therefore
+\[
+\mathcal E_\varepsilon(cZ;f,g)
+=
+a\,\mathcal E_\varepsilon(Z;f,g)
++
+b i\,\mathcal E_\varepsilon(Z;f,g)
+=
+(a+ib)\mathcal E_\varepsilon(Z;f,g)
+=
+c\,\mathcal E_\varepsilon(Z;f,g).
+\]
+The additivity and real-homogeneity steps use the smoothness of $f$ and $g\in\mathcal U_\varepsilon$.
 
-Thus the displayed sum formula follows. The proof uses `Matrix.matrix_eq_sum_single`, preservation of finite sums, D10 for additivity, D13 for complex scalar homogeneity, and the definition of `EabV`.
+<!-- lean: Formalism.REAL.ecSumV_of -->
+**Theorem (Elementary-matrix expansion).** If the directional linearity hypothesis $\mathcal L$ holds, then the elementary expansion property $\mathcal S$ holds. That is, for every $n$, every sign function $\varepsilon$, every complex normed vector space $E$, every $f$ smooth on $\mathcal U_\varepsilon$, every $g\in\mathcal U_\varepsilon$, and every complex matrix $Z$,
+\[
+\mathcal E_\varepsilon(Z;f,g)
+=
+\sum_{a,b}Z_{ab}\,\mathcal B_{\varepsilon,a,b}(f,g).
+\]
+
+*Proof.* Fix $n,\varepsilon,E,f,Z,g$ with $f$ smooth and $g\in\mathcal U_\varepsilon$. By the additivity theorem, the map
+\[
+T(Y)=\mathcal E_\varepsilon(Y;f,g)
+\]
+is additive on the space of complex matrices. The finite elementary-matrix decomposition
+\[
+Z=\sum_{a,b}Z_{ab}\,e_{ab}
+\]
+therefore gives
+\[
+T(Z)=\sum_{a,b}T(Z_{ab}\,e_{ab}).
+\]
+By the complex homogeneity theorem,
+\[
+T(Z_{ab}\,e_{ab})
+=
+Z_{ab}\,T(e_{ab})
+=
+Z_{ab}\,\mathcal B_{\varepsilon,a,b}(f,g).
+\]
+Substituting yields
+\[
+\mathcal E_\varepsilon(Z;f,g)
+=
+\sum_{a,b}Z_{ab}\,\mathcal B_{\varepsilon,a,b}(f,g),
+\]
+which is exactly $\mathcal S$. The hypotheses that $f$ is smooth on $\mathcal U_\varepsilon$ and $g\in\mathcal U_\varepsilon$ are used through the additivity and complex-homogeneity theorems.

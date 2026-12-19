@@ -1,323 +1,94 @@
 ---
 module: "src/ReciprocityTheory/ReductiveGroups/ArithmeticGeometry/ExtensionDescent/MapsAtLeA.lean"
-declarations: ["ReciprocityTheory.ChartRestriction.G.Out.IsPowPolAV"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "f88ce29693943100c8e772291ac959f4b2720efd17465c5ec403f4d707d72579", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 8, "undecided": 7, "verified": 1, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-This module is a noncomputable section. It works in the namespace `ReciprocityTheory.ChartRestriction.G.Out` and opens the usual category-theoretic, algebraic-geometry, monoidal, cartesian-monoidal, and mon-object namespaces; it also opens `Semi`. Throughout, the category of objects over a base scheme is given its cartesian monoidal structure by a local instance corresponding to `Over.cartesianMonoidalCategory`.
+This module develops pullback compatibility for generator data of line bundles and defines power structures for polarized abelian varieties, degeneration data, and uniformizations. The first half constructs the finite product of generator data for combined line-bundle data, proves two chart-containment lemmas, and defines the pullback-compatibility relation for generator data under a line-bundle isomorphism. The second half introduces \(m\)-fold power structures for polarized abelian varieties, degeneration pre-data, and uniformizations, culminating in a proposition asserting the existence of powered uniformizations. That final proposition is stated without proof in the module.
 
-All schemes appearing below are in `Scheme.{0}` unless stated otherwise. The names `LB`, `Gen`, `LinComb`, `wchart`, `div`, `Iso`, `res`, `pullU`, `eSec`, `Corr`, `IsGen`, `padd`, `pullGen`, `mulGen`, `invGen`, and `oneGen` are those of the reference material. Finite products and powers of units are taken in the unit group of sections of the structure sheaf. The types `K`, `J`, and `R` written as `Type` below are ordinary types in `Type` (universe 0), with the indicated `Fintype`, `CommRing`, or `IsDomain` assumptions.
+We use the following terminology and notation. A *line-bundle datum* \(\mathcal L\) on a scheme \(X\) consists of an index set \(I_{\mathcal L}\), open subsets \(U_i\subseteq X\) for \(i\in I_{\mathcal L}\), and transition units \(g_{ij}\in\Gamma(U_i\cap U_j,\mathcal O_X^\times)\). A *generator datum* \(t\) for \(\mathcal L\) is a family of units \(t_i\in\Gamma(U_i,\mathcal O_X^\times)\); it is *generating* (or *genuine*) when \(t_i|_{U_i\cap U_j}=g_{ij}t_j|_{U_i\cap U_j}\) for all \(i,j\in I_{\mathcal L}\). For a finite set \(K\), a family of morphisms \(\phi=(\phi_k)_{k\in K}\) from \(Y\) to \(X\), and weights \(\epsilon:K\to\mathbb Z\), the *combined datum* \(\mathcal L(\phi,\epsilon)\) on \(Y\) has index set \(K\to I_{\mathcal L}\), charts
+\[
+W_{\mathcal L}(\phi,j)=\bigcap_{k\in K}\phi_k^{-1}(U_{j(k)}),
+\]
+and transition units \(\prod_{k\in K}(\phi_k^*g_{j(k),j'(k)})^{\epsilon(k)}\). When all weights equal \(1\), we call \(\mathcal L(\phi,\mathbf 1)\) the *box product* of \(\mathcal L\) along \(\phi\) and write \(\mathcal L^{\boxtimes\phi}\). The *quotient* \(\mathcal M/\mathcal N\) of two line-bundle data on the same scheme has index set \(I_{\mathcal M}\times I_{\mathcal N}\), charts \(U^{\mathcal M}_i\cap U^{\mathcal N}_{i'}\), and transition units \(g^{\mathcal M}_{ij}(g^{\mathcal N}_{i'j'})^{-1}\); an *isomorphism* \(\mathcal N\to\mathcal M\) of line-bundle data is a generator datum of \(\mathcal M/\mathcal N\).
 
-# D1. `ReciprocityTheory.ChartRestriction.G.Out.GeneratorPullback.finProdGen`
+Given two combined data \(\mathcal L(\phi,\epsilon)\) (indexed by \(K\)) and \(\mathcal L(\phi',\epsilon')\) (indexed by \(K'\)) on \(Y\), a chart index tuple \(j:K\to I_{\mathcal L}\) is *coherent* for \(\phi\) if \(\phi_{k_1}=\phi_{k_2}\) implies \(j(k_1)=j(k_2)\). Two generator data \(t\) for \(\mathcal L(\phi,\epsilon)\) and \(t'\) for \(\mathcal L(\phi',\epsilon')\) *correspond* if for all coherent tuples \(j:K\to I_{\mathcal L}\) and \(j':K'\to I_{\mathcal L}\) satisfying \(j(k)=j'(k')\) whenever \(\phi_k=\phi'_{k'}\), the restrictions of \(t_j\) and \(t'_{j'}\) to \(W_{\mathcal L}(\phi,j)\cap W_{\mathcal L}(\phi',j')\) are equal.
 
-Let $X,Y$ be schemes in `Scheme.{0}`, let $L$ be an `LB`-datum on $X$, let $K$ be a type in `Type` with a `Fintype` instance, and let $J$ be a type in `Type` with a `Fintype` instance. The implicit parameters are $X,Y,K,J$; the explicit parameters are $L$, $\varphi$, $\varepsilon$, and $t$.
+For a group scheme \(G\) over \(S\), we write \(e_G:S\to G\) for its identity section. A *polarized abelian variety datum* \(P=(A,L,g)\) over \(S\) consists of an abelian scheme \(A\) over \(S\) of relative dimension \(g\) equipped with a rigidified, symmetric, relatively ample line-bundle datum \(L\) having trivial polarization kernel. An *\(m\)-fold group power structure* on a group scheme \(G'\) over \(G\) consists of group homomorphisms \(\pi_i:G'\to G\) (\(i\in\{0,\dots,m-1\}\)) exhibiting \(G'\) as the \(m\)-fold fiber product of \(G\) over \(S\). For an integral domain \(R\) with fraction field \(K=\operatorname{Frac}R\) and canonical map \(j_K:\operatorname{Spec}K\to\operatorname{Spec}R\), a *degeneration pre-datum* \(D\) over \(R\) supplies a polarized abelian variety datum \((B,L_B)\) over \(\operatorname{Spec}R\) with rigidifying generator \(\mathrm{rig}\), cubical structure, and symmetry generator; a finite free abelian group \(X\); an additive map \(c:X\to B(\operatorname{Spec}R)\) with generic fiber \(c_K(\chi):\operatorname{Spec}K\to B\); and for each \(\chi\in X\) a generator datum \(\psi_\chi\) for \(c_K(\chi)^*L_B^{-1}\). A *degeneration datum* for an ideal \(I\subseteq R\) is a degeneration pre-datum satisfying evenness, bimultiplicativity, positivity in \(I\), and \(I\)-adic decay. A *uniformization datum* \(U\) for \((I,D,A,G)\) supplies a generic-fiber group isomorphism \(\gamma:G_K\xrightarrow{\sim} A\), a rigidified line-bundle datum \(L_G\) on \(G\) with rigidification \(\mathrm{rig}_G\), thickening quotient morphisms \(q_e:G_e\to B_e\) over \(\operatorname{Spec}(R/I^{e+1})\) for each \(e\in\mathbb N\), and the associated compatibility and expansion-bijectivity conditions.
 
-The data are:
-- a map $\varphi : J \to (K \to \operatorname{Hom}(Y,X))$, i.e. for each $i\in J$ a family $\varphi_i : K \to \operatorname{Hom}(Y,X)$;
-- integer coefficients $\varepsilon : J \to K \to \mathbb Z$;
-- for each $i\in J$, a generator $t_i$ of the `LB`-datum $\operatorname{LinComb}(L,\varphi_i,\varepsilon_i)$ on $Y$.
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Out.GeneratorPullback.finProdGen -->
+**Definition 1 (Finite product of generator data).** Let \(\mathcal L\) be a line-bundle datum on a scheme \(X\), let \(K\) and \(J\) be finite sets, and for each \(i\in J\) let \(\phi_i=(\phi_{i,k})_{k\in K}\) be a family of morphisms \(Y\to X\) and \(\epsilon_i:K\to\mathbb Z\) a weight function. Suppose that for each \(i\in J\) we are given a generator datum \(\tau_i\) for \(\mathcal L(\phi_i,\epsilon_i)\). Define \(\Phi:J\times K\to\operatorname{Hom}(Y,X)\) by \(\Phi(i,k)=\phi_{i,k}\) and \(E:J\times K\to\mathbb Z\) by \(E(i,k)=\epsilon_i(k)\). The *finite product* \(\prod_{i\in J}\tau_i\) is the generator datum for \(\mathcal L(\Phi,E)\) whose component at an index \(j:J\times K\to I_{\mathcal L}\) is
+\[
+\prod_{i\in J}\operatorname{res}_{W_{\mathcal L}(\Phi,j)}\bigl((\tau_i)_{k\mapsto j(i,k)}\bigr),
+\]
+which is well defined since \(W_{\mathcal L}(\Phi,j)\subseteq W_{\mathcal L}(\phi_i,k\mapsto j(i,k))\) for every \(i\in J\). The construction requires only the unit families of the \(\tau_i\), not that they be genuine.
 
-The definition produces a generator of the `LB`-datum on $Y$
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Out.GeneratorPullback.mapsAt_le_b -->
+**Lemma 2 (First chart containment).** Let \(\mathcal L\) be a line-bundle datum on \(X\) with charts \((U_a)_{a\in I_{\mathcal L}}\), and let \(\mathcal L'\) be a line-bundle datum on \(X'\) with charts \((U'_b)_{b\in I_{\mathcal L'}}\). Let \(J\) be a finite set, let \(\pi=(\pi_i)_{i\in J}\) be a family of morphisms \(X'\to X\), let \(p:Y\to X'\), let \(j_N:J\to I_{\mathcal L}\), and let \(j_L\in I_{\mathcal L'}\). Let
+\[
+V=W_{\mathcal L}(\pi,j_N)\cap U'_{j_L}
+\]
+be the \((j_N,j_L)\)-chart of the quotient datum \(\mathcal L^{\boxtimes\pi}/\mathcal L'\). Then
+\[
+p^{-1}(V)\subseteq W_{\mathcal L}\bigl(i\mapsto \pi_i\circ p,\ j_N\bigr).
+\]
 
-$$
-\operatorname{LinComb}\bigl(L,\ (i,k)\mapsto \varphi_i(k),\ (i,k)\mapsto \varepsilon_i(k)\bigr),
-$$
+*Proof.* If \(y\in p^{-1}(V)\), then \(p(y)\in W_{\mathcal L}(\pi,j_N)\), so \(\pi_i(p(y))\in U_{j_N(i)}\) for every \(i\in J\). Hence \(y\in\bigcap_{i\in J}(\pi_i\circ p)^{-1}(U_{j_N(i)})=W_{\mathcal L}(i\mapsto\pi_i\circ p,j_N)\). \(\square\)
 
-whose index type is $J\times K$. For an index $j : J\times K \to L.\iota$, its section is the finite product over $i\in J$ of the restrictions of the sections $(t_i).s(\lambda k.\, j(i,k))$. The restriction is taken along the natural inclusion
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Out.GeneratorPullback.mapsAt_le_a -->
+**Lemma 3 (Second chart containment).** In the setting of Lemma 2, with the same open \(V=W_{\mathcal L}(\pi,j_N)\cap U'_{j_L}\),
+\[
+p^{-1}(V)\subseteq W_{\mathcal L'}(p,j_L)=p^{-1}(U'_{j_L}),
+\]
+where \(W_{\mathcal L'}(p,j_L)\) denotes the chart of the singleton family \(p\) at the constant index \(j_L\).
 
-$$
-\operatorname{wchart}_L\bigl((i,k)\mapsto \varphi_i(k),j\bigr)
-\le
-\operatorname{wchart}_L\bigl(\varphi_i,\lambda k.\, j(i,k)\bigr).
-$$
+*Proof.* If \(y\in p^{-1}(V)\), then \(p(y)\in U'_{j_L}\), so \(y\in p^{-1}(U'_{j_L})\). \(\square\)
 
-Thus the section at $j$ is
-
-$$
-\prod_{i\in J}
-\operatorname{res}_{W\le W_i}
-\bigl((t_i).s(\lambda k.\, j(i,k))\bigr),
-$$
-
-where $W$ is the wchart of the combined $J\times K$-family and $W_i$ is the wchart of the $i$-th $K$-family.
-
-# D2. `ReciprocityTheory.ChartRestriction.G.Out.GeneratorPullback.mapsAt_le_b`
-
-Let $X,Y,X'$ be schemes in `Scheme.{0}`, let $L$ be an `LB`-datum on $X$, let $L'$ be an `LB`-datum on $X'$, and let $J$ be a type in `Type` with a `Fintype` instance. The explicit parameters are $L$, $L'$, a map
-
-$$
-pr : J \to \operatorname{Hom}(X',X),
-$$
-
-a morphism $p : Y \to X'$, a family $j_N : J \to L.\iota$, and an index $j_L : L'.\iota$.
-
-The theorem states the inclusion of open subsets of $Y$
-
-$$
-p^{-1}\Bigl(
-\operatorname{div}\bigl(\operatorname{LinComb}(L,pr,1),L'\bigr).U(j_N,j_L)
-\Bigr)
-\subseteq
-\operatorname{wchart}_L\bigl((i\mapsto p\circ pr_i),j_N\bigr),
-$$
-
-where $\operatorname{LinComb}(L,pr,1)$ uses the constant coefficient $1$ on $J$, and the open $U(j_N,j_L)$ is the one indexed by the pair $(j_N,j_L)$ in the `div` datum.
-
-For the proof, take a point $x$ in the left-hand open. The left-hand open is contained in the pullback along $p$ of the `LinComb`-chart $U_{j_N}$ of $\operatorname{LinComb}(L,pr,1)$. This chart is the intersection over $i\in J$ of $pr_i^{-1}(L.U(j_N(i)))$. Therefore $p(x)$ belongs to every $pr_i^{-1}(L.U(j_N(i)))$, so $x$ belongs to every $(p\circ pr_i)^{-1}(L.U(j_N(i)))$. This is exactly membership in $\operatorname{wchart}_L((i\mapsto p\circ pr_i),j_N)$. The proof only unfolds the definitions of `div`, `LinComb`, and `wchart` and uses the membership description of finite intersections.
-
-# D3. `ReciprocityTheory.ChartRestriction.G.Out.GeneratorPullback.mapsAt_le_a`
-
-With the same ambient data $X,Y,X',L,L',J$ as in D2, let again $pr : J \to \operatorname{Hom}(X',X)$, $p : Y \to X'$, $j_N : J \to L.\iota$, and $j_L : L'.\iota$.
-
-The theorem states the inclusion of open subsets of $Y$
-
-$$
-p^{-1}\Bigl(
-\operatorname{div}\bigl(\operatorname{LinComb}(L,pr,1),L'\bigr).U(j_N,j_L)
-\Bigr)
-\subseteq
-\operatorname{wchart}_{L'}\bigl((\lambda \_ : \mathrm{PUnit}.\, p),(\lambda \_ : \mathrm{PUnit}.\, j_L)\bigr),
-$$
-
-where the wchart on the right is taken over the singleton index type `PUnit`, with constant map $p$ and constant index $j_L$.
-
-The proof is analogous to D2. From membership in the left-hand open one obtains in particular membership in $p^{-1}(L'.U(j_L))$, i.e. $p(x)\in L'.U(j_L)$. Since the wchart over `PUnit` is just the single preimage $p^{-1}(L'.U(j_L))$, this gives the required inclusion. The proof uses only the definitions of `div`, `LinComb`, and `wchart`, together with the description of an intersection over the singleton type.
-
-# D4. `ReciprocityTheory.ChartRestriction.G.Out.GeneratorPullback.MapsAt`
-
-Let $X,Y,X'$ be schemes in `Scheme.{0}`, let $L$ be an `LB`-datum on $X$, let $L'$ be an `LB`-datum on $X'$, and let $J$ be a type in `Type` with a `Fintype` instance. The explicit parameters are:
-- a map $pr : J \to \operatorname{Hom}(X',X)$;
-- an isomorphism
-  
-
-$$
-w : \operatorname{Iso}\bigl(L',\operatorname{LinComb}(L,pr,1)\bigr);
-$$
-
-- a morphism $p : Y \to X'$;
-- an integer $n : \mathbb Z$;
-- a generator
-  
-
-$$
-a : \operatorname{Gen}\bigl(\operatorname{LinComb}(L',\ \lambda\_:\mathrm{PUnit}\mapsto p,\ \lambda\_:\mathrm{PUnit}\mapsto n)\bigr);
-$$
-
-- a generator
-  
-
-$$
-b : \operatorname{Gen}\bigl(\operatorname{LinComb}(L,\ i\mapsto p\circ pr_i,\ \lambda i\mapsto n)\bigr).
-$$
-
-The definition is the proposition that for every $j_N : J \to L.\iota$ and every $j_L : L'.\iota$,
-
-$$
-\operatorname{res}_{W\le W_b}\bigl(b.s(j_N)\bigr)
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Out.GeneratorPullback.MapsAt -->
+**Definition 4 (Pullback compatibility of generator data).** In the setting of Lemmas 2 and 3, let \(w:\mathcal L'\to\mathcal L^{\boxtimes\pi}\) be an isomorphism of line-bundle data (a generator datum of \(\mathcal L^{\boxtimes\pi}/\mathcal L'\)), and let \(n\in\mathbb Z\). Let \(a\) be a generator datum for the combined datum on \(Y\) obtained from \(\mathcal L'\) along \(p\) with weight \(n\), and let \(b\) be a generator datum for the combined datum on \(Y\) obtained from \(\mathcal L\) along \(i\mapsto \pi_i\circ p\) with constant weight \(n\). We say that \(w\) *maps \(a\) to \(b\) at \((p,n)\)* if for every \(j_N:J\to I_{\mathcal L}\) and every \(j_L\in I_{\mathcal L'}\), setting \(V=W_{\mathcal L}(\pi,j_N)\cap U'_{j_L}\), one has
+\[
+\operatorname{res}_{p^{-1}(V)}(b_{j_N})
 =
-\bigl(\operatorname{pullU}_p(w.s(j_N,j_L))\bigr)^n
-\cdot
-\operatorname{res}_{W\le W_a}\bigl(a.s(\lambda\_: \mathrm{PUnit}\mapsto j_L)\bigr),
-$$
+\bigl(p^*w_{j_N,j_L}\bigr)^n\cdot \operatorname{res}_{p^{-1}(V)}(a_{j_L}),
+\]
+where the restrictions are well defined by Lemmas 2 and 3, and negative exponents invert the unit.
 
-where:
-- $W=p^{-1}\bigl(\operatorname{div}(\operatorname{LinComb}(L,pr,1),L').U(j_N,j_L)\bigr)$;
-- $W_b=\operatorname{wchart}_L((i\mapsto p\circ pr_i),j_N)$;
-- $W_a=\operatorname{wchart}_{L'}((\lambda\_:\mathrm{PUnit}\mapsto p),(\lambda\_:\mathrm{PUnit}\mapsto j_L))$;
-- the two restriction maps use the inclusions proved in D2 and D3 respectively.
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Out.IsPowPolAV -->
+**Definition 5 (Power structure on polarized abelian varieties).** Let \(S\) be a scheme, let \(P'=(A',L',g')\) and \(P=(A,L,g)\) be polarized abelian variety data over \(S\), and let \(m\in\mathbb N\). An *\(m\)-fold power structure* on \(P'\) over \(P\) consists of an \(m\)-fold group power structure \(\pi=(\pi_i:A'\to A)_{i=0}^{m-1}\) together with a generating isomorphism of line-bundle data
+\[
+w:L'\longrightarrow L^{\boxtimes\pi}.
+\]
 
-The power is taken in the unit group of sections, and the product is multiplication in that unit group.
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Out.IsPowDeg -->
+**Definition 6 (Power structure on degeneration pre-data).** Let \(R\) be an integral domain, let \(D'=(B',L_{B'},\mathrm{rig}',X',c',\psi')\) and \(D=(B,L_B,\mathrm{rig},X,c,\psi)\) be degeneration pre-data over \(R\), and let \(m\in\mathbb N\). An *\(m\)-fold power structure* on \(D'\) over \(D\) consists of:
 
-# D5. `ReciprocityTheory.ChartRestriction.G.Out.IsPowPolAV`
+1. an \(m\)-fold group power structure \(\pi=(\pi_i:B'\to B)_{i=0}^{m-1}\);
+2. a generating isomorphism of line-bundle data \(w:L_{B'}\to L_B^{\boxtimes\pi}\);
+3. *rigidification compatibility*: there exists a generator datum \(b_{\mathrm{rig}}\) for \(L_B(i\mapsto \pi_i\circ e_{B'},\mathbf 1)\) such that \(w\) maps \(\mathrm{rig}'\) to \(b_{\mathrm{rig}}\) at \((e_{B'},1)\) in the sense of Definition 4, and \(b_{\mathrm{rig}}\) corresponds to the \(m\)-fold finite product \(\prod_{i=0}^{m-1}\mathrm{rig}\) formed by Definition 1;
+4. an additive isomorphism \(x_e:X'\xrightarrow{\sim} X^m\);
+5. *point-map compatibility*: \(\pi_i\circ c'(x)=c(x_e(x)_i)\) for every \(x\in X'\) and every \(i\in\{0,\dots,m-1\}\); and
+6. *character compatibility*: for every \(x\in X'\), there exists a generator datum \(b_{\psi,x}\) for \(L_B(i\mapsto \pi_i\circ c'_K(x),-\mathbf 1)\) such that \(w\) maps \(\psi'_x\) to \(b_{\psi,x}\) at \((c'_K(x),-1)\) in the sense of Definition 4, and \(b_{\psi,x}\) corresponds to the \(m\)-fold finite product \(\prod_{i=0}^{m-1}\psi_{x_e(x)_i}\) formed by Definition 1.
 
-Let $S$ be a scheme in `Scheme.{0}`. The implicit parameter is $S$; the explicit parameters are two polarized abelian varieties $P',P$ over $S$ and a natural number $j$. The structure `IsPowPolAV P' P j` extends the reference structure `IsPowGrp P'.A P.A j`.
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Out.UnifPowOf -->
+**Definition 7 (Power uniformization relation).** Let \(R\) be an integral domain, let \(I\subseteq R\) be an ideal, and let \(m\in\mathbb N\). Let \(\mathcal D',\mathcal D\) be degeneration data for \(I\) with underlying pre-data \(D',D\), let \(A',A\) be polarized abelian variety data over \(\operatorname{Spec}K\), and let \(G',G\) be commutative group schemes over \(\operatorname{Spec}R\). Suppose we are given \(m\)-fold power structures \(p_D\) on \(D'\) over \(D\) (with projections \(\pi^B_i:B'\to B\)), \(p_A\) on \(A'\) over \(A\) (with projections \(\pi^A_i:A'\to A\)), and \(p_G\) on \(G'\) over \(G\) (with projections \(\pi^G_i:G'\to G\)). Let \(U'\) and \(U\) be uniformization data for \((I,\mathcal D',A',G')\) and \((I,\mathcal D,A,G)\), with generic-fiber isomorphisms \(\gamma',\gamma\), rigidified line-bundle data \((L_{G'},\mathrm{rig}_{G'})\) and \((L_G,\mathrm{rig}_G)\), and thickening quotient morphisms \(q'_e,q_e\) over \(\operatorname{Spec}(R/I^{e+1})\). A *power uniformization relation* between \(U'\) and \(U\) consists of:
 
-The inherited fields, in order, are:
-1. $pr : \operatorname{Fin}(j) \to (P'.A \longrightarrow P.A)$, a family of morphisms in the category of objects over $S$;
-2. for each $i:\operatorname{Fin}(j)$, a proof that $pr_i$ is a monoid homomorphism;
-3. a proof that the fan with vertex $P'.A$ and projections $pr$ is a limit fan, i.e. that $P'.A$ is a product/power of $P.A$ with $j$ factors in the relevant monoid-object sense.
+1. *generic-fiber compatibility*: for every \(i\in\{0,\dots,m-1\}\),
+\[
+\pi^A_i\circ \gamma'=\gamma\circ j_K^*(\pi^G_i);
+\]
+2. a generating isomorphism of line-bundle data \(w_L:L_{G'}\to L_G^{\boxtimes\pi^G}\);
+3. *rigidification compatibility*: there exists a generator datum \(b_{\mathrm{rig}}\) for \(L_G(i\mapsto \pi^G_i\circ e_{G'},\mathbf 1)\) such that \(w_L\) maps \(\mathrm{rig}_{G'}\) to \(b_{\mathrm{rig}}\) at \((e_{G'},1)\) in the sense of Definition 4, and \(b_{\mathrm{rig}}\) corresponds to the \(m\)-fold finite product \(\prod_{i=0}^{m-1}\mathrm{rig}_G\); and
+4. *thickening compatibility*: for every \(e\in\mathbb N\) and every \(i\in\{0,\dots,m-1\}\), letting \(j_e:\operatorname{Spec}(R/I^{e+1})\to\operatorname{Spec}R\) be the thickening morphism,
+\[
+j_e^*(\pi^B_i)\circ q'_e=q_e\circ j_e^*(\pi^G_i).
+\]
 
-The new fields, in order, are:
-1. $w : \operatorname{Iso}(P'.L,\operatorname{boxLB}(P.L,pr))$, an isomorphism between the `LB`-datum $P'.L$ and the box `LB`-datum built from $P.L$ using the projections $pr_i$ with coefficient $1$;
-2. a proof that this isomorphism $w$ is a generator, i.e. $w.\mathrm{IsGen}$.
-
-# D6. `ReciprocityTheory.ChartRestriction.G.Out.IsPowDeg`
-
-Let $R$ be a type in `Type` with a `CommRing` instance and an `IsDomain` instance. The implicit parameter is $R$; the explicit parameters are two `DegPre R` structures $D',D$ and a natural number $j$. The structure `IsPowDeg D' D j` has the following fields, in order.
-
-1. $pw : \operatorname{IsPowGrp}(D'.P.A,D.P.A,j)$.
-2. $w : \operatorname{Iso}(D'.P.L,\operatorname{boxLB}(D.P.L,pw.pr))$.
-3. A proof that $w$ is a generator, $w.\mathrm{IsGen}$.
-4. A field $w_{\mathrm{rig}}$: there exists a generator
-   
-
-$$
-b : \operatorname{Gen}\Bigl(
-     \operatorname{LinComb}\bigl(D.P.L,\operatorname{Fin}(j),
-       i\mapsto eSec(D'.P.A)\circ (pw.pr_i).\mathrm{left},
-       \lambda i\mapsto 1\bigr)
-   \Bigr)
-$$
-
-   such that both of the following hold:
-   - $\operatorname{MapsAt}(D.P.L,D'.P.L, (i\mapsto (pw.pr_i).\mathrm{left}), w, eSec(D'.P.A), 1, D'.rig, b)$;
-   - the generator $b$ is correlated with
-     
-
-$$
-\operatorname{finProdGen}_{D.P.L,\operatorname{Fin}(j)}
-       \bigl((i,k)\mapsto eSec(D.P.A),\ (i,k)\mapsto 1,\ (i\mapsto D.rig)\bigr).
-$$
-
-   Here the second index type of `finProdGen` is the singleton type `PUnit`, as forced by the type of $D.rig$.
-5. An additive equivalence $xe : D'.X \simeq_+ (\operatorname{Fin}(j) \to D.X)$.
-6. For every $x:D'.X$ and every $i:\operatorname{Fin}(j)$,
-   
-
-$$
-D'.c(x)\circ (pw.pr_i) = D.c(xe(x)(i)),
-$$
-
-   as morphisms in the category of objects over $\operatorname{Spec} R$.
-7. For every $x:D'.X$, there exists a generator
-   
-
-$$
-b : \operatorname{Gen}\Bigl(
-     \operatorname{LinComb}\bigl(D.P.L,\operatorname{Fin}(j),
-       i\mapsto D'.xK(x)\circ (pw.pr_i).\mathrm{left},
-       \lambda i\mapsto -1\bigr)
-   \Bigr)
-$$
-
-   such that both of the following hold:
-   - $\operatorname{MapsAt}(D.P.L,D'.P.L, (i\mapsto (pw.pr_i).\mathrm{left}), w, D'.xK(x), -1, D'.psi(x), b)$;
-   - the generator $b$ is correlated with
-     
-
-$$
-\operatorname{finProdGen}_{D.P.L,\operatorname{Fin}(j)}
-       \bigl((i,k)\mapsto D.xK(xe(x)(i)),\ (i,k)\mapsto -1,\ (i\mapsto D.psi(xe(x)(i)))\bigr).
-$$
-
-# D7. `ReciprocityTheory.ChartRestriction.G.Out.UnifPowOf`
-
-Let $R$ be a type in `Type` with `CommRing` and `IsDomain` instances, and let $I$ be an ideal of $R$. Let $j$ be a natural number. The implicit parameters are $j$, two `DegData R I` structures $D,D'$, two polarized abelian varieties $A,A'$ over $\operatorname{Spec}(\operatorname{FractionRing} R)$, and two objects $G,G'$ over $\operatorname{Spec} R$. The objects $G$ and $G'$ are equipped with group-object and commutative-monoid-object structures. The explicit parameters are:
-
-$$
-pD : \operatorname{IsPowDeg}(D'.toPre,D.toPre,j),\quad
-pA : \operatorname{IsPowPolAV}(A',A,j),\quad
-pG : \operatorname{IsPowGrp}(G',G,j),
-$$
-
-$$
-U' : \operatorname{Unif}(I,D',A',G'),\qquad
-U : \operatorname{Unif}(I,D,A,G).
-$$
-
-The structure `UnifPowOf pD pA pG U' U` has the following fields, in order.
-
-1. $gen\_pr$: for every $i:\operatorname{Fin}(j)$,
-   
-
-$$
-U'.gen.\hom\circ pA.pr_i
-   =
-   (\operatorname{pullback}(jK R))(pG.pr_i)\circ U.gen.\hom,
-$$
-
-   as morphisms from the pullback of $G'$ along $jK R$ to $A$.
-
-2. $wL : \operatorname{Iso}(U'.LG.L,\operatorname{boxLB}(U.LG.L,pG.pr))$.
-
-3. A proof that $wL$ is a generator, $wL.\mathrm{IsGen}$.
-
-4. $wL_{\mathrm{rig}}$: there exists a generator
-   
-
-$$
-b : \operatorname{Gen}\Bigl(
-     \operatorname{LinComb}\bigl(U.LG.L,\operatorname{Fin}(j),
-       i\mapsto eSec(G')\circ (pG.pr_i).\mathrm{left},
-       \lambda i\mapsto 1\bigr)
-   \Bigr)
-$$
-
-   such that both of the following hold:
-   - $\operatorname{MapsAt}(U.LG.L,U'.LG.L, (i\mapsto (pG.pr_i).\mathrm{left}), wL, eSec(G'), 1, U'.LG.rig, b)$;
-   - the generator $b$ is correlated with
-     
-
-$$
-\operatorname{finProdGen}_{U.LG.L,\operatorname{Fin}(j)}
-       \bigl((i,k)\mapsto eSec(G),\ (i,k)\mapsto 1,\ (i\mapsto U.LG.rig)\bigr).
-$$
-
-   Again the second index type of `finProdGen` is the singleton type `PUnit`, as forced by the type of $U.LG.rig$.
-
-5. $q\_pr$: for every $e:\mathbb N$ and every $i:\operatorname{Fin}(j)$,
-   
-
-$$
-(U'.gt(e)).q
-   \mathbin{;}
-   (\operatorname{pullback}(\operatorname{thick}(R,I,e)))(pD.pw.pr_i)
-   =
-   (\operatorname{pullback}(\operatorname{thick}(R,I,e)))(pG.pr_i)
-   \mathbin{;}
-   (U.gt(e)).q,
-$$
-
-   where the semicolon denotes diagrammatic composition from left to right.
-
-# D8. `ReciprocityTheory.ChartRestriction.G.Out.UnifPowSt`
-
-Let $R$ be a type in `Type` with `CommRing` and `IsDomain` instances, and let $I$ be an ideal of $R$. The definition `UnifPowSt` is the following proposition.
-
-For every `DegData R I` datum $D$, every polarized abelian variety
-
-$$
-A : \operatorname{PolAV}\bigl(\operatorname{Spec}(\operatorname{FractionRing} R)\bigr),
-$$
-
-every object $G$ over $\operatorname{Spec} R$ equipped with group-object and commutative-monoid-object structures, every
-
-$$
-U : \operatorname{Unif}(I,D,A,G),
-$$
-
-every natural number $j$, every `DegData R I` datum $D'$, every polarized abelian variety
-
-$$
-A' : \operatorname{PolAV}\bigl(\operatorname{Spec}(\operatorname{FractionRing} R)\bigr),
-$$
-
-every object $G'$ over $\operatorname{Spec} R$ equipped with group-object and commutative-monoid-object structures, and every triple
-
-$$
-pD : \operatorname{IsPowDeg}(D'.toPre,D.toPre,j),\quad
-pA : \operatorname{IsPowPolAV}(A',A,j),\quad
-pG : \operatorname{IsPowGrp}(G',G,j),
-$$
-
-there exists
-
-$$
-U' : \operatorname{Unif}(I,D',A',G')
-$$
-
-such that the type
-
-$$
-\operatorname{UnifPowOf}(pD,pA,pG,U',U)
-$$
-
-is nonempty.
+<!-- lean: ReciprocityTheory.ChartRestriction.G.Out.UnifPowSt -->
+**Proposition 8 (Existence of powered uniformizations).** Let \(R\) be an integral domain and let \(I\subseteq R\) be an ideal. For every degeneration datum \(\mathcal D\) for \(I\), every polarized abelian variety datum \(A\) over \(\operatorname{Spec}K\), every commutative group scheme \(G\) over \(\operatorname{Spec}R\), every uniformization datum \(U\) for \((I,\mathcal D,A,G)\), every \(m\in\mathbb N\), every triple \((\mathcal D',A',G')\) of the same kind, and every triple of \(m\)-fold power structures \((p_D,p_A,p_G)\) on \((D',A',G')\) over \((D,A,G)\), there exists a uniformization datum \(U'\) for \((I,\mathcal D',A',G')\) admitting a power uniformization relation with \(U\) in the sense of Definition 7. This proposition is stated without proof in the module.

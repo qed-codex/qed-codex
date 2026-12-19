@@ -1,146 +1,127 @@
 ---
 module: "src/Formalism/RealPlaceAnalysis/RealPlaceTaylor/SumOfSquaresIdentityHolds.lean"
-declarations: ["Formalism.REAL.WDA_sgn_symm", "Formalism.REAL.WDA_norm", "Formalism.REAL.WDA_op", "Formalism.REAL.sumOfSquaresIdentity_holds"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "55c70e67552c833d5e8540a495dd006cbbc330f06c59a34f7ea0b40ebdc859d9", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 4, "undecided": 0, "verified": 4, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is contained in the namespace `Formalism.REAL` and in a `noncomputable` section. It opens the scoped notation `InnerProductSpace` and opens `Finset`. All sums written below are finite sums over the indicated indices in `Fin n`, i.e. over the whole finite type.
+The main result is the sum-of-squares identity for a sign-twisted family of complex-linear endomorphisms of a complex inner product space. It expresses the sum of the squared norms of the vectors \(E_{ab}w\) as the inner product of \(w\) with the action of the signed Casimir operator \(2\operatorname{CasK}_\epsilon(E)-\operatorname{Cas}(E)\) on \(w\). The proof rests on three elementary facts: the sign matrix is symmetric, the sign-unitarity relation converts each squared norm into an inner product, and an operator identity rewrites the signed Casimir operator as a sum of sign-weighted compositions.
 
-For D1–D3, the ambient variables are:
+Fix a natural number \(n\) and write \(I_n=\{1,\dots,n\}\). A sign vector is a function \(\epsilon:I_n\to\Sigma\), where \(\Sigma\) is a two-element set; only equality of values of \(\epsilon\) is used. Define the sign matrix by
+\[
+\sigma_\epsilon(a,b)=
+\begin{cases}
+1, & \epsilon(a)=\epsilon(b),\\
+-1, & \epsilon(a)\ne \epsilon(b).
+\end{cases}
+\]
+For any ring \(A\), any sign vector \(\epsilon\), and any matrix \(X=(X_{ab})_{a,b\in I_n}\) with entries in \(A\), define
+\[
+\operatorname{CasK}_\epsilon(X)
+=
+\sum_{a,b\in I_n}
+\begin{cases}
+X_{ab}X_{ba}, & \epsilon(a)=\epsilon(b),\\
+0, & \epsilon(a)\ne \epsilon(b),
+\end{cases}
+\]
+and
+\[
+\operatorname{Cas}(X)=\sum_{a,b\in I_n}X_{ab}X_{ba}.
+\]
+Here \(X_{ab}X_{ba}\) is the ring product. In the endomorphism ring of a complex vector space, this product is composition with the right factor first: \(X_{ab}X_{ba}\) means apply \(X_{ba}\), then \(X_{ab}\).
 
-- $V$ is an arbitrary type in any universe (`Type*`, not forced to be `Type`), equipped with a normed additive commutative group structure and a complex inner-product-space structure over $\mathbb C$;
-- $n$ is a natural number;
-- $\varepsilon : \mathrm{Fin}\,n \to \mathrm{Bool}$;
-- $E : \mathrm{Fin}\,n \to \mathrm{Fin}\,n \to \mathrm{End}_{\mathbb C}(V)$.
+Let \(V\) be a complex inner product space, and let \(E=(E_{ab})_{a,b\in I_n}\) be a family of complex-linear endomorphisms of \(V\). We say that \(E\) is \(\epsilon\)-unitary if for all \(a,b\in I_n\) and all \(x,y\in V\),
+\[
+\langle E_{ab}x,y\rangle
+=
+\sigma_\epsilon(a,b)\langle x,E_{ba}y\rangle,
+\]
+where \(\sigma_\epsilon(a,b)\) is viewed as a complex scalar.
 
-These parameters are implicit except where explicitly redeclared in a declaration. The reference definitions `sgn`, `IsUnitary`, `Cas`, `CasK`, and `SumSq` are used.
+<!-- lean: Formalism.REAL.WDA_sgn_symm -->
+**Lemma 1 (Symmetry of the sign matrix).** For every natural number \(n\), every sign vector \(\epsilon\) on \(I_n\), and all \(a,b\in I_n\),
+\[
+\sigma_\epsilon(a,b)=\sigma_\epsilon(b,a).
+\]
 
-D4 has no ambient parameters: it proves the closed proposition `Formalism.REAL.SumSq`. In the definition of `SumSq`, the quantified space $V$ lies in `Type` (Type 0), not in an arbitrary universe.
+Indeed, the condition \(\epsilon(a)=\epsilon(b)\) is symmetric in \(a\) and \(b\).
 
----
+<!-- lean: Formalism.REAL.WDA_norm -->
+**Lemma 2 (Squared norm as a sign-twisted inner product).** Let \(n\) be a natural number, let \(V\) be a complex inner product space, let \(\epsilon\) be a sign vector on \(I_n\), and let \(E=(E_{ab})\) be an \(\epsilon\)-unitary family of complex-linear endomorphisms of \(V\). For all \(a,b\in I_n\) and \(x\in V\),
+\[
+\lVert E_{ab}x\rVert^2_{\mathbb C}
+=
+\sigma_\epsilon(a,b)\bigl\langle x,E_{ba}(E_{ab}x)\bigr\rangle,
+\]
+where the left-hand side is the real squared norm embedded in \(\mathbb C\).
 
-## D1. `Formalism.REAL.WDA_sgn_symm`
+By \(\epsilon\)-unitarity applied with \(y=E_{ab}x\),
+\[
+\langle E_{ab}x,E_{ab}x\rangle
+=
+\sigma_\epsilon(a,b)\bigl\langle x,E_{ba}(E_{ab}x)\bigr\rangle.
+\]
+The complex inner product identity \(\langle z,z\rangle=\lVert z\rVert^2_{\mathbb C}\) with \(z=E_{ab}x\) identifies the left-hand side with the embedded squared norm.
 
-This is a lemma/theorem with no dependence on $V$ or $E$. Its parameters are: $n$ implicit; $\varepsilon : \mathrm{Fin}\,n \to \mathrm{Bool}$, $a : \mathrm{Fin}\,n$, and $b : \mathrm{Fin}\,n$ explicit.
+<!-- lean: Formalism.REAL.WDA_op -->
+**Lemma 3 (Signed Casimir operator identity).** Let \(n\) be a natural number, let \(V\) be a complex inner product space, let \(\epsilon\) be a sign vector on \(I_n\), and let \(E=(E_{ab})\) be a family of complex-linear endomorphisms of \(V\). Then, in the endomorphism ring of \(V\),
+\[
+2\operatorname{CasK}_\epsilon(E)-\operatorname{Cas}(E)
+=
+\sum_{a,b\in I_n}\sigma_\epsilon(a,b)\,E_{ab}E_{ba},
+\]
+where \(2\) denotes repeated addition in the endomorphism ring, \(\sigma_\epsilon(a,b)\) is viewed as a complex scalar, and \(E_{ab}E_{ba}\) is composition: apply \(E_{ba}\) first, then \(E_{ab}\).
 
-Statement: for every natural number $n$, every $\varepsilon : \mathrm{Fin}\,n \to \mathrm{Bool}$, and all $a,b : \mathrm{Fin}\,n$,
+For each fixed \(a,b\), set \(X_{ab}=E_{ab}E_{ba}\). The corresponding summand on the left is \(2X_{ab}-X_{ab}=X_{ab}\) when \(\epsilon(a)=\epsilon(b)\), and \(0-X_{ab}=-X_{ab}\) otherwise. These are exactly \(\sigma_\epsilon(a,b)X_{ab}\). Summing over all \(a,b\in I_n\) gives the identity.
 
-$$
-\operatorname{sgn}_\varepsilon(a,b)=\operatorname{sgn}_\varepsilon(b,a).
-$$
+<!-- lean: Formalism.REAL.sumOfSquaresIdentity_holds -->
+**Theorem 4 (Sum-of-squares identity).** Let \(n\) be a natural number, let \(V\) be a complex inner product space, let \(\epsilon\) be a sign vector on \(I_n\), let \(E=(E_{ab})\) be an \(\epsilon\)-unitary family of complex-linear endomorphisms of \(V\), and let \(w\in V\). Then
+\[
+\left(\sum_{a,b\in I_n}\lVert E_{ab}w\rVert^2\right)_{\mathbb C}
+=
+\left\langle
+w,
+\bigl(2\operatorname{CasK}_\epsilon(E)-\operatorname{Cas}(E)\bigr)w
+\right\rangle,
+\]
+where the left-hand side is the real sum embedded in \(\mathbb C\).
 
-Proof: unfold the definition of `sgn`. The condition $\varepsilon(a)=\varepsilon(b)$ is equivalent to $\varepsilon(b)=\varepsilon(a)$, so the two if-then-else expressions have the same value. The only ingredient is symmetry of equality.
+By Lemma 3 and the composition convention \(E_{ab}E_{ba}w=E_{ab}(E_{ba}w)\),
+\[
+\left\langle
+w,
+\bigl(2\operatorname{CasK}_\epsilon(E)-\operatorname{Cas}(E)\bigr)w
+\right\rangle
+=
+\sum_{a,b\in I_n}
+\sigma_\epsilon(a,b)
+\bigl\langle w,E_{ab}(E_{ba}w)\bigr\rangle,
+\]
+using linearity of the inner product in its second argument to move the scalar and the finite sum outside.
 
----
-
-## D2. `Formalism.REAL.WDA_norm`
-
-This theorem uses the ambient $V,n,\varepsilon,E$. The implicit parameters are $V$, its normed additive group and complex inner-product-space structures, $n$, $\varepsilon$, and $E$. The explicit arguments, in order, are:
-
-1. $hU : \mathrm{IsUnitary}(\varepsilon,E)$;
-2. $a : \mathrm{Fin}\,n$;
-3. $b : \mathrm{Fin}\,n$;
-4. $x : V$.
-
-Statement: assuming $hU$, for all $a,b : \mathrm{Fin}\,n$ and $x : V$,
-
-$$
-\bigl(\|E_{a b}(x)\|^2 : \mathbb R\bigr)_{\mathbb C}
-  =
-  \bigl(\operatorname{sgn}_\varepsilon(a,b) : \mathbb C\bigr)
-  \cdot
-  \bigl\langle x,\; E_{b a}\bigl(E_{a b}(x)\bigr)\bigr\rangle_{\mathbb C}.
-$$
-
-Here the left side is the real squared norm, coerced to $\mathbb C$.
-
-Proof: apply the defining property of `IsUnitary` to the pair $(a,b)$ and to the vectors $x$ and $E_{a b}(x)$. This gives
-
-$$
-\langle E_{a b}(x),E_{a b}(x)\rangle_{\mathbb C}
-  =
-  (\operatorname{sgn}_\varepsilon(a,b):\mathbb C)
-  \cdot
-  \langle x, E_{b a}(E_{a b}(x))\rangle_{\mathbb C}.
-$$
-
-Also, the self-inner-product of a vector equals the complexification of its squared norm. Combining these two identities gives the stated equality.
-
----
-
-## D3. `Formalism.REAL.WDA_op`
-
-This theorem uses the ambient $V$ and $n$. The implicit parameters are $V$, its normed additive group and complex inner-product-space structures, and $n$. The explicit arguments are:
-
-1. $\varepsilon : \mathrm{Fin}\,n \to \mathrm{Bool}$;
-2. $E : \mathrm{Fin}\,n \to \mathrm{Fin}\,n \to \mathrm{End}_{\mathbb C}(V)$.
-
-Statement:
-
-$$
-2\,\mathrm{CasK}_\varepsilon(E)-\mathrm{Cas}(E)
-  =
-  \sum_{a,b}
-    \bigl(\operatorname{sgn}_\varepsilon(a,b):\mathbb C\bigr)
-    \cdot
-    \bigl(E_{a b}\circ E_{b a}\bigr),
-$$
-
-where the product of endomorphisms is composition, and $2\,\mathrm{CasK}_\varepsilon(E)$ means repeated addition of the endomorphism $\mathrm{CasK}_\varepsilon(E)$. There is no unitarity hypothesis.
-
-Proof: unfold the reference definitions of `CasK` and `Cas`. Distribute the scalar multiplication and subtraction over the finite double sum. For each fixed pair $(a,b)$, split into two cases:
-
-- if $\varepsilon(a)=\varepsilon(b)$, then $\operatorname{sgn}_\varepsilon(a,b)=1$, and the summand is $2X-X=X$, i.e. $1\cdot X$;
-- if $\varepsilon(a)\ne\varepsilon(b)$, then $\operatorname{sgn}_\varepsilon(a,b)=-1$, and the summand is $2\cdot 0-X=-X$, i.e. $(-1)\cdot X$.
-
-Thus the double sum agrees summand-by-summand with the expression on the right.
-
----
-
-## D4. `Formalism.REAL.sumOfSquaresIdentity_holds`
-
-This theorem has no explicit parameters. Its statement is exactly the closed proposition
-
-$$
-\texttt{Formalism.REAL.SumSq}.
-$$
-
-Equivalently, using the reference definition of `SumSq`, it asserts: for every type $V$ in `Type` (Type 0) with a normed additive commutative group and complex inner-product-space structure, every natural number $n$, every $\varepsilon : \mathrm{Fin}\,n \to \mathrm{Bool}$, every $E : \mathrm{Fin}\,n \to \mathrm{Fin}\,n \to \mathrm{End}_{\mathbb C}(V)$, and every $w : V$, if $\mathrm{IsUnitary}(\varepsilon,E)$ holds, then
-
-$$
-\left(\sum_{a,b} \|E_{a b}(w)\|^2 : \mathbb R\right)_{\mathbb C}
-  =
-  \left\langle
-    w,\;
-    \bigl(2\,\mathrm{CasK}_\varepsilon(E)-\mathrm{Cas}(E)\bigr)(w)
-  \right\rangle_{\mathbb C}.
-$$
-
-Proof: introduce arbitrary $V,n,\varepsilon,E,w$ and the unitarity hypothesis $hU : \mathrm{IsUnitary}(\varepsilon,E)$. Use `WDA_op` to replace
-
-$$
-2\,\mathrm{CasK}_\varepsilon(E)-\mathrm{Cas}(E)
-$$
-
-by the double sum
-
-$$
-\sum_{a,b} \operatorname{sgn}_\varepsilon(a,b)\cdot (E_{a b}\circ E_{b a}).
-$$
-
-Apply the resulting endomorphism to $w$, and move it through the inner product using additivity and complex homogeneity of the inner product in the second variable. On the left side, use that complexification commutes with finite sums, so the complexification of the sum of real squared norms is the sum of the complexified summands. Then use `WDA_norm hU` for each pair $(a,b)$ to rewrite every complexified squared norm as
-
-$$
-\operatorname{sgn}_\varepsilon(a,b)\cdot
-  \langle w, E_{b a}(E_{a b}(w))\rangle_{\mathbb C}.
-$$
-
-Finally interchange the order of the two finite sums and use `WDA_sgn_symm` to identify the signs after swapping the summation indices $a,b$. This makes the two sides identical, proving `SumSq`.
+On the other hand, Lemma 2 applied with \(x=w\) gives
+\[
+\left(\sum_{a,b\in I_n}\lVert E_{ab}w\rVert^2\right)_{\mathbb C}
+=
+\sum_{a,b\in I_n}
+\sigma_\epsilon(a,b)
+\bigl\langle w,E_{ba}(E_{ab}w)\bigr\rangle.
+\]
+It remains to compare the two sums. Interchanging the two finite summations and renaming the indices gives
+\[
+\sum_{a,b\in I_n}
+\sigma_\epsilon(a,b)
+\bigl\langle w,E_{ab}(E_{ba}w)\bigr\rangle
+=
+\sum_{a,b\in I_n}
+\sigma_\epsilon(b,a)
+\bigl\langle w,E_{ba}(E_{ab}w)\bigr\rangle.
+\]
+By Lemma 1, \(\sigma_\epsilon(b,a)=\sigma_\epsilon(a,b)\), so the right-hand side equals the sum obtained from Lemma 2. Hence the two sides agree, proving the identity.

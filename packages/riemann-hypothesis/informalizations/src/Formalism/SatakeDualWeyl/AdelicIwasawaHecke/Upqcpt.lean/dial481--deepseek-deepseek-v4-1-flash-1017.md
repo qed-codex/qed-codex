@@ -1,271 +1,102 @@
 ---
 module: "src/Formalism/SatakeDualWeyl/AdelicIwasawaHecke/Upqcpt.lean"
-declarations: ["Formalism.UG.P.isCompact_of_unitary", "Formalism.UG.P.isCompact_units_of_unitary", "Formalism.UG.P.mem_Upq_iff", "Formalism.UG.P.Jpq_zero", "Formalism.UG.P.indefinite_unitary_compact", "Formalism.UG.P.Jpq_eq_diagonal", "Formalism.UG.P.Jpq_mul_self", "Formalism.UG.P.JpqUnit", "Formalism.UG.P.mem_blockDiag_iff", "Formalism.UG.P.maximal_compact_subgroup_compact"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "1c26b9034d103d7fc001085c7a31eac7ab48baa51f3a46d3d199da2f06326d17", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 11, "undecided": 1, "verified": 10, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a noncomputable section in the namespace `Formalism.UG.P`, with the `Matrix` namespace opened. The main ambient variable is a type $n$ in `Type` (universe $0$), equipped with finiteness and decidable equality instances. These instances are used only when the statement needs finite matrix sums or the matrix identity. The module works over the complex numbers $\mathbb C$, and `star` denotes conjugate transpose on complex matrices.
+This module establishes the compactness of two families of indefinite unitary groups over the complex numbers. The main results are that the group $U_{p,0}$ is compact for every $p$, and that for every $p,q$ the subgroup $U_{p,q}\cap B_{p,q}$ is compact, where $B_{p,q}$ is the block diagonal subgroup. The central idea is that the indefinite unitary condition together with commutation with the form $J_{p,q}$ forces ordinary unitarity, because $J_{p,q}^2$ is the identity. Ordinary unitary sets are closed and bounded, hence compact.
 
-For natural numbers $p,q$, the index type $\operatorname{Fin}p \oplus \operatorname{Fin}q$ is the disjoint sum of the first $p$ and first $q$ natural-number indices. $\mathrm{GL}_n(\mathbb C)$ denotes the group of units of $n\times n$ complex matrices. All types appearing in the declarations lie in `Type`, not in a higher universe. The module uses the earlier definitions `Formalism.UG.cT`, `Formalism.UG.UJ`, `Formalism.UG.Jpq`, `Formalism.UG.Upq`, `Formalism.UG.blockDiag`, `Formalism.UG.UpqCompact`, and `Formalism.UG.KpqSubgroupCompact` without redefining them. I write $J_{p,q}$ for `Formalism.UG.Jpq p q`, $U_{p,q}$ for `Formalism.UG.Upq p q`, and $B_{p,q}$ for `Formalism.UG.blockDiag p q`.
+Throughout, let $N$ be a finite index set, let $M_N(\mathbb C)$ denote the algebra of complex matrices indexed by $N$, and let $\mathrm{GL}_N(\mathbb C)$ denote its group of invertible elements. For a matrix $A$, write $A^*$ for its conjugate transpose. If $\sigma$ is a ring endomorphism of a commutative ring and $A$ is a matrix over that ring, write $\operatorname{cT}_\sigma(A)$ for the transpose of the matrix obtained by applying $\sigma$ entrywise. For a matrix $J$ and an endomorphism $\sigma$, let $\mathrm{UJ}_\sigma(J)$ be the subgroup of $\mathrm{GL}_N(\mathbb C)$ consisting of units $u$ whose underlying matrix $\iota(u)$ satisfies $\operatorname{cT}_\sigma(\iota(u))J\iota(u)=J$. For the complex conjugation endomorphism, this becomes the condition $u^*Ju=J$.
 
-## D1. `Formalism.UG.P.cT_conj_eq_star`
+For $p,q\ge 0$, let $J_{p,q}$ be the block matrix
+$$J_{p,q}=\begin{pmatrix}I_p&0\\0&-I_q\end{pmatrix}$$
+on the disjoint union of a $p$-element set and a $q$-element set. Let $U_{p,q}$ be the subgroup of $\mathrm{GL}_{p+q}(\mathbb C)$ defined by the indefinite unitary condition
+$$U_{p,q}=\{u:\ u^*J_{p,q}u=J_{p,q}\}.$$
+Let $B_{p,q}$ be the set of units $u\in \mathrm{GL}_{p+q}(\mathbb C)$ whose underlying matrix has zero upper-right and lower-left blocks. Finally, let $\mathsf{UC}$ denote the assertion that $U_{p,0}$ is compact for every $p$, and let $\mathsf{KC}$ denote the assertion that for every $p,q$ there exists a subgroup $H\le \mathrm{GL}_{p+q}(\mathbb C)$ whose underlying set is $U_{p,q}\cap B_{p,q}$ and is compact.
 
-For any type $n$ and any $n\times n$ complex matrix $M$, the theorem states
+<!-- lean: Formalism.UG.P.cT_conj_eq_star -->
+**Lemma 1 (Conjugate transpose equals transposed complex conjugation).** For every finite index set $N$ and every $A\in M_N(\mathbb C)$,
+$$\operatorname{cT}_{\overline{\cdot}}(A)=A^*.$$
 
-$$
-\operatorname{cT}_{\overline{\ \cdot\ }}(M)=M^*,
-$$
+Proof. At entry $(i,j)$, the left side is $\overline{A_{j,i}}$, which is exactly the $(i,j)$-entry of the conjugate transpose. ∎
 
-where $\operatorname{cT}_\sigma$ is the transpose of the entrywise application of $\sigma$, and $M^*$ is the conjugate transpose. The statement does not require $n$ to be finite or to have decidable equality.
+<!-- lean: Formalism.UG.P.isCompact_of_unitary -->
+**Lemma 2 (Closed left-unitary matrix sets are compact).** Let $X\subseteq M_N(\mathbb C)$ be closed. If every $A\in X$ satisfies $A^*A=I_N$, then $X$ is compact.
 
-The proof unfolds the definition of `Formalism.UG.cT`, proves equality of matrices by extensionality on entries, and simplifies the $(i,j)$-entry: both sides are $\overline{M_{j i}}$. It uses the entry formulas for matrix star, transpose, and matrix map.
+Proof. For $A\in X$, the $(j,j)$-entry of $A^*A=I_N$ gives
+$$\sum_i |A_{i,j}|^2=1.$$
+Hence $|A_{i,j}|\le 1$ for every entry. Therefore $X$ is contained in the product over all pairs $(i,j)\in N\times N$ of the closed unit disk in $\mathbb C$. Since $N$ is finite, this product is compact. The set $X$ is closed by hypothesis, so it is a closed subset of a compact set and is therefore compact. ∎
 
-## D2. `Formalism.UG.P.isCompact_of_unitary`
-
-Let $n$ be a finite type with decidable equality, and let $T$ be a set of $n\times n$ complex matrices. Suppose:
-
-1. $T$ is closed;
-2. for every $M\in T$, one has
-   
-
-$$
-M^*M=I.
-$$
-
-Then $T$ is compact as a subset of the finite-dimensional space of complex matrices.
-
-The proof looks at the $(j,j)$-entry of $M^*M=I$. This gives
-
-$$
-\sum_i \overline{M_{i j}}M_{i j}=1,
-$$
-
-so the sum of the nonnegative real numbers $\operatorname{normSq}(M_{i j})$ is $1$. Hence each $\operatorname{normSq}(M_{i j})\le 1$, and therefore each entry $M_{i j}$ lies in the closed ball of radius $1$ in $\mathbb C$. Thus $T$ is contained in the finite product over all entries of the closed unit ball. That product is compact, and a closed subset of it is compact; using closedness of $T$, the theorem concludes compactness.
-
-## D3. `Formalism.UG.P.isCompact_units_of_unitary`
-
-Let $n$ be a finite type with decidable equality, and let $T$ be a set of $n\times n$ complex matrices. Suppose $T$ is closed and that every $M\in T$ satisfies
-
-$$
-M^*M=I.
-$$
-
-Then the set
-
-$$
-\{\,g\in \mathrm{GL}_n(\mathbb C)\mid (g\text{ as a matrix})\in T\,\}
-$$
-
+<!-- lean: Formalism.UG.P.isCompact_units_of_unitary -->
+**Lemma 3 (Unitary unit sets are compact).** Let $Y\subseteq M_N(\mathbb C)$ be closed. If every $A\in Y$ satisfies $A^*A=I_N$, then
+$$\{u\in \mathrm{GL}_N(\mathbb C):\ \iota(u)\in Y\}$$
 is compact.
 
-The proof first applies D2 to get compactness of $T$. It uses an auxiliary private lemma: for a square complex matrix $M$, if $M^*M=I$, then also $MM^*=I$. Thus every $M\in T$ determines a unit of the matrix ring with underlying matrix $M$ and inverse $M^*$. One defines a map from the compact subtype $T$ to $\mathrm{GL}_n(\mathbb C)$ by $M\mapsto (M,M^*)$. This map is continuous because taking the underlying matrix and taking star are continuous. Its range is exactly the set of units whose underlying matrix lies in $T$. A continuous image of a compact space is compact, giving the result.
+Proof. By Lemma 2, $Y$ is compact. If $A\in Y$, then $A^*A=I_N$, so $\det(A^*)\det(A)=1$ and in particular $A$ is invertible; over a field a square matrix with a left inverse has that left inverse as its two-sided inverse, so $A^{-1}=A^*$. Thus the map $Y\to \mathrm{GL}_N(\mathbb C)$, $A\mapsto$ the unit with underlying matrix $A$, is well defined. It is continuous because its two components are the inclusion $A\mapsto A$ and $A\mapsto A^*$. Its image is exactly the set of units whose underlying matrix lies in $Y$. A continuous image of a compact set is compact. ∎
 
-## D4. `Formalism.UG.P.mem_Upq_iff`
+<!-- lean: Formalism.UG.P.mem_Upq_iff -->
+**Theorem 4 (Membership in the indefinite unitary group).** For all $p,q$ and every $u\in \mathrm{GL}_{p+q}(\mathbb C)$,
+$$u\in U_{p,q}\quad\Longleftrightarrow\quad u^*J_{p,q}u=J_{p,q}.$$
 
-For natural numbers $p,q$ and $g\in \mathrm{GL}(\operatorname{Fin}p\oplus \operatorname{Fin}q,\mathbb C)$, the theorem states
+Proof. By definition, $U_{p,q}=\mathrm{UJ}_{\overline{\cdot}}(J_{p,q})$, whose membership condition is $\operatorname{cT}_{\overline{\cdot}}(\iota(u))J_{p,q}\iota(u)=J_{p,q}$. By Lemma 1, $\operatorname{cT}_{\overline{\cdot}}(\iota(u))=\iota(u)^*$, giving the stated condition. ∎
 
-$$
-g\in U_{p,q}
-\iff
-g^* J_{p,q}\, g = J_{p,q},
-$$
+<!-- lean: Formalism.UG.P.Jpq_zero -->
+**Lemma 5 (The form at $q=0$ is the identity).** For every $p$,
+$$J_{p,0}=I_{\operatorname{Fin}p\oplus \operatorname{Fin}0}.$$
 
-where $g$ on the right denotes its underlying matrix.
+Proof. The block matrix has diagonal blocks $I_p$ and $-I_0$. The second block is empty, so the matrix is the identity. ∎
 
-The proof unfolds $U_{p,q}$ as the subgroup $UJ$ attached to the complex conjugation and $J_{p,q}$. The defining condition of $UJ$ is
+<!-- lean: Formalism.UG.P.indefinite_unitary_compact -->
+**Theorem 6 (Compactness of the definite unitary groups).** The property $\mathsf{UC}$ holds: for every $p$, the group $U_{p,0}$ is compact.
 
-$$
-\operatorname{cT}_{\overline{\ \cdot\ }}(g)\,J_{p,q}\,g=J_{p,q}.
-$$
+Proof. Fix $p$. Let
+$$X_p=\{A\in M_{\operatorname{Fin}p\oplus\operatorname{Fin}0}(\mathbb C):\ A^*A=I\}.$$
+This set is closed because it is the zero set of the continuous map $A\mapsto A^*A-I$. By Lemma 3, the set of units whose underlying matrix lies in $X_p$ is compact. By Lemma 5, the condition $u^*J_{p,0}u=J_{p,0}$ is exactly $u^*u=I$. Therefore, by Theorem 4, this compact unit set is precisely $U_{p,0}$. ∎
 
-By D1, $\operatorname{cT}_{\overline{\ \cdot\ }}(g)=g^*$, so the two conditions are identical.
+<!-- lean: Formalism.UG.P.Jpq_eq_diagonal -->
+**Lemma 7 (The form as a diagonal matrix).** For all $p,q$,
+$$J_{p,q}=\operatorname{diag}(\varepsilon),$$
+where $\varepsilon$ equals $1$ on the first summand and $-1$ on the second.
 
-## D5. `Formalism.UG.P.Jpq_zero`
+Proof. This is exactly the block diagonal matrix with blocks $I_p$ and $-I_q$. ∎
 
-For every natural number $p$,
+<!-- lean: Formalism.UG.P.Jpq_mul_self -->
+**Lemma 8 (The form is an involution).** For all $p,q$,
+$$J_{p,q}^2=I_{\operatorname{Fin}p\oplus\operatorname{Fin}q}.$$
 
-$$
-J_{p,0}=I
-$$
+Proof. By Lemma 7, $J_{p,q}$ is diagonal with entries $\pm1$. The product of two diagonal matrices is diagonal with entrywise products, and each entry squares to $1$. ∎
 
-as a matrix indexed by $\operatorname{Fin}p\oplus \operatorname{Fin}0$.
+<!-- lean: Formalism.UG.P.JpqUnit -->
+**Definition 9 (The unit represented by the form).** For all $p,q$, let $j_{p,q}\in \mathrm{GL}_{p+q}(\mathbb C)$ be the unit whose underlying matrix is $J_{p,q}$. By Lemma 8, its inverse is itself.
 
-The proof unfolds $J_{p,0}$ as the block matrix
+<!-- lean: Formalism.UG.P.mem_blockDiag_iff -->
+**Lemma 10 (Block diagonal units are exactly those commuting with the form).** For all $p,q$ and every $v\in \mathrm{GL}_{p+q}(\mathbb C)$,
+$$v\in B_{p,q}\quad\Longleftrightarrow\quad J_{p,q}\iota(v)=\iota(v)J_{p,q}.$$
 
-$$
-\begin{pmatrix}1&0\\0&-1\end{pmatrix}
-$$
+Proof. Write
+$$\iota(v)=\begin{pmatrix}A&B\\C&D\end{pmatrix}$$
+according to the decomposition into the first and second summands. By Lemma 7,
+$$J_{p,q}\iota(v)=\begin{pmatrix}A&B\\-C&-D\end{pmatrix},\qquad
+\iota(v)J_{p,q}=\begin{pmatrix}A&-B\\C&-D\end{pmatrix}.$$
+Equality holds exactly when $B=0$ and $C=0$, which is precisely the condition that $v$ lies in $B_{p,q}$. ∎
 
-with the second index set empty. The lower-right block is the negative identity on the empty type, hence is empty. The whole block matrix is therefore the identity matrix on the disjoint sum $\operatorname{Fin}p\oplus \operatorname{Fin}0$. The proof uses the standard identification of a block diagonal matrix with a single identity block as the identity matrix and extensionality over the empty summand.
+<!-- lean: Formalism.UG.P.maximal_compact_subgroup_compact -->
+**Theorem 11 (Compactness of the block-diagonal indefinite unitary subgroup).** The property $\mathsf{KC}$ holds: for every $p,q$ there exists a subgroup $H_{p,q}\le \mathrm{GL}_{p+q}(\mathbb C)$ whose underlying set is $U_{p,q}\cap B_{p,q}$, and this set is compact.
 
-## D6. `Formalism.UG.P.indefinite_unitary_compact`
+Proof. Fix $p,q$. Let $H_{p,q}$ be the intersection of $U_{p,q}$ with the centralizer of $j_{p,q}$ in $\mathrm{GL}_{p+q}(\mathbb C)$, where the centralizer consists of the units commuting with $j_{p,q}$. By Theorem 4 and Lemma 10, a unit lies in $H_{p,q}$ exactly when its underlying matrix satisfies
+$$A^*J_{p,q}A=J_{p,q}\quad\text{and}\quad J_{p,q}A=AJ_{p,q}.$$
+Thus the underlying set of $H_{p,q}$ is $U_{p,q}\cap B_{p,q}$.
 
-The theorem proves the proposition `Formalism.UG.UpqCompact`; explicitly, for every natural number $p$, the set
-
-$$
-U_{p,0}\subseteq \mathrm{GL}(\operatorname{Fin}p\oplus \operatorname{Fin}0,\mathbb C)
-$$
-
-is compact.
-
-The proof fixes $p$ and considers
-
-$$
-T=\{\,M\mid M^*M=I\,\}
-$$
-
-inside the matrix space indexed by $\operatorname{Fin}p\oplus \operatorname{Fin}0$. This $T$ is closed because it is the zero set of the continuous matrix-valued map $M\mapsto M^*M-I$. D3 then gives compactness of the units whose underlying matrix lies in $T$. By D4, membership in $U_{p,0}$ is equivalent to
-
-$$
-g^*J_{p,0}g=J_{p,0}.
-$$
-
-By D5, $J_{p,0}=I$, so this is equivalent to $g^*g=I$. Thus $U_{p,0}$ is exactly the compact set produced by D3.
-
-## D7. `Formalism.UG.P.Jpq_eq_diagonal`
-
-For all natural numbers $p,q$,
-
-$$
-J_{p,q}
-=
-\operatorname{diag}\bigl(s\bigr),
-$$
-
-where $s$ is the function on $\operatorname{Fin}p\oplus \operatorname{Fin}q$ defined by
-
-$$
-s(\mathrm{inl}\,i)=1,\qquad s(\mathrm{inr}\,j)=-1.
-$$
-
-Equivalently, $J_{p,q}$ is the diagonal matrix with the first $p$ diagonal entries equal to $1$ and the remaining $q$ diagonal entries equal to $-1$.
-
-The proof is by entrywise extensionality. One splits both the row index and column index into the left and right summands. In the left-left block, the comparison is with the identity block and the diagonal entries; in the right-right block, the comparison is with the negative identity block; and in the two off-diagonal blocks both sides are zero.
-
-## D8. `Formalism.UG.P.Jpq_mul_self`
-
-For all natural numbers $p,q$,
-
-$$
-J_{p,q}\,J_{p,q}=I.
-$$
-
-The proof uses D7 to replace $J_{p,q}$ by the diagonal matrix with entries $1$ on the left summand and $-1$ on the right summand. The product of two diagonal matrices is diagonal, with entrywise products. Since $1\cdot1=1$ and $(-1)\cdot(-1)=1$, the product is the diagonal matrix all of whose entries are $1$, i.e. the identity matrix.
-
-## D9. `Formalism.UG.P.JpqUnit`
-
-For natural numbers $p,q$, `JpqUnit p q` is an element of
-
-$$
-\mathrm{GL}(\operatorname{Fin}p\oplus \operatorname{Fin}q,\mathbb C).
-$$
-
-Its underlying matrix is $J_{p,q}$, and its inverse is also $J_{p,q}$. Thus it is a self-inverse unit of order at most two.
-
-The definition uses D8 for both unit-inverse axioms: the product $J_{p,q}J_{p,q}$ is the identity matrix in both orders.
-
-## D10. `Formalism.UG.P.mem_blockDiag_iff`
-
-For natural numbers $p,q$ and $g\in \mathrm{GL}(\operatorname{Fin}p\oplus \operatorname{Fin}q,\mathbb C)$, the theorem states
-
-$$
-g\in B_{p,q}
-\iff
-J_{p,q}\,g = g\,J_{p,q},
-$$
-
-where $g$ on the right is its underlying matrix.
-
-Recall that $B_{p,q}$ is the set of units whose matrix has zero entries in the two off-diagonal blocks: for all $i\in\operatorname{Fin}p$ and $j\in\operatorname{Fin}q$,
-
-$$
-g_{\mathrm{inl}\,i,\mathrm{inr}\,j}=0,
-\qquad
-g_{\mathrm{inr}\,j,\mathrm{inl}\,i}=0.
-$$
-
-The proof rewrites $J_{p,q}$ using D7 as the diagonal matrix with signs $1$ on the left and $-1$ on the right. If $g$ has zero off-diagonal blocks, then comparing the entries of $J_{p,q}g$ and $gJ_{p,q}$ shows they agree: within each block the signs multiply equally, and across blocks both products vanish. Conversely, if $J_{p,q}g=gJ_{p,q}$, then looking at an $\mathrm{inl}$-row and $\mathrm{inr}$-column gives
-
-$$
-g_{\mathrm{inl}\,i,\mathrm{inr}\,j}
-=
--g_{\mathrm{inl}\,i,\mathrm{inr}\,j},
-$$
-
-so that entry is zero; looking at an $\mathrm{inr}$-row and $\mathrm{inl}$-column similarly gives
-
-$$
--g_{\mathrm{inr}\,j,\mathrm{inl}\,i}
-=
-g_{\mathrm{inr}\,j,\mathrm{inl}\,i},
-$$
-
-so that entry is also zero. Hence $g\in B_{p,q}$.
-
-## D11. `Formalism.UG.P.maximal_compact_subgroup_compact`
-
-The theorem proves the proposition `Formalism.UG.KpqSubgroupCompact`. Explicitly, for every pair of natural numbers $p,q$, there exists a subgroup
-
-$$
-H\le \mathrm{GL}(\operatorname{Fin}p\oplus \operatorname{Fin}q,\mathbb C)
-$$
-
-such that, as a set,
-
-$$
-H = U_{p,q}\cap B_{p,q},
-$$
-
-and such that $H$ is compact.
-
-The proof chooses
-
-$$
-H = U_{p,q}\cap C_{\mathrm{GL}}(J_{p,q}^{\mathrm{unit}}),
-$$
-
-where $C_{\mathrm{GL}}(J_{p,q}^{\mathrm{unit}})$ is the centralizer in the general linear group of the singleton consisting of the unit `JpqUnit p q` from D9. For a unit $g$, belonging to this centralizer is equivalent, by extensionality of units, to the underlying matrices satisfying
-
-$$
-J_{p,q}g=gJ_{p,q}.
-$$
-
-By D10, this is equivalent to $g\in B_{p,q}$. Therefore the underlying set of $H$ is indeed $U_{p,q}\cap B_{p,q}$.
-
-For compactness, consider the set $T$ of all matrices $M$ satisfying both
-
-$$
-M^*J_{p,q}M=J_{p,q}
-\qquad\text{and}\qquad
-J_{p,q}M=MJ_{p,q}.
-$$
-
-This set is closed, because both conditions are equalities of continuous matrix-valued functions. If $M\in T$, then using $J_{p,q}^2=I$ from D8 and the commutation $J_{p,q}M=MJ_{p,q}$, one computes
-
-$$
-M^*M
-=
-M^*M J_{p,q}^2
-=
-M^*(MJ_{p,q})J_{p,q}
-=
-M^*(J_{p,q}M)J_{p,q}
-=
-(M^*J_{p,q}M)J_{p,q}
-=
-J_{p,q}J_{p,q}
-=
-I.
-$$
-
-Thus $T$ satisfies the hypotheses of D3. D3 gives compactness of the set of units whose underlying matrix lies in $T$. By D4, the first condition defining $T$ is exactly membership in $U_{p,q}$; by D10, the second condition is exactly membership in $B_{p,q}$. Hence the compact set obtained from D3 is precisely $H=U_{p,q}\cap B_{p,q}$. This proves `Formalism.UG.KpqSubgroupCompact`.
-
-The statement proved contains no maximality assertion; it asserts only the existence of a compact subgroup whose underlying set is $U_{p,q}\cap B_{p,q}$.
+It remains to prove compactness. Let
+$$Z_{p,q}=\{A\in M_{p+q}(\mathbb C):\ A^*J_{p,q}A=J_{p,q}\ \text{and}\ J_{p,q}A=AJ_{p,q}\}.$$
+This set is closed, since it is defined by continuous matrix equations. If $A\in Z_{p,q}$, then using $J_{p,q}^2=I$ from Lemma 8 and the commutation $J_{p,q}A=AJ_{p,q}$, we compute
+$$A^*A=A^*AJ_{p,q}^2=A^*(AJ_{p,q})J_{p,q}
+=A^*(J_{p,q}A)J_{p,q}=(A^*J_{p,q}A)J_{p,q}=J_{p,q}^2=I.$$
+Hence every element of $Z_{p,q}$ is left-unitary. By Lemma 3, the set of units whose underlying matrix lies in $Z_{p,q}$ is compact. This set is exactly the underlying set of $H_{p,q}$. Therefore $U_{p,q}\cap B_{p,q}$ is compact. ∎

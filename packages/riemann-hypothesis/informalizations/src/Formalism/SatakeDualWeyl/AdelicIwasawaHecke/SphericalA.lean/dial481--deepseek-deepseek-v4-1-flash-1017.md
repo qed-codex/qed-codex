@@ -1,211 +1,172 @@
 ---
 module: "src/Formalism/SatakeDualWeyl/AdelicIwasawaHecke/SphericalA.lean"
-declarations: ["Formalism.UG.P.spherical_ordV_mul", "Formalism.UG.P.spherical_ordV_unit", "Formalism.UG.P.spherical_qV_ne_zero"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "2ecec971b564e5601f0928f596685631c3545a06eec3153b193b87aaffc4b9d0", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 10, "undecided": 0, "verified": 3, "wrong": 7}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module lies in the namespace `Formalism.UG.P` and opens the namespaces `NumberField`, `IsDedekindDomain`, and `Formalism.UG`.
+The module has two parts. The first establishes elementary linear-algebra facts for upper triangular invertible matrices over a field: upper triangularity is exactly vanishing below the diagonal, diagonal entries of products multiply entrywise, the inverse and product of upper triangular invertible matrices are upper triangular, and the diagonal entries of an upper triangular invertible matrix are nonzero. The second part works at a finite place \(v\) of a number field \(F\). It proves additivity of the normalized local order on nonzero elements of the completion, an order-zero criterion for an integral inverse, nonvanishing of the residue-field norm, and then multiplicativity and integrality properties of the spherical character
+\[
+\chi_\Delta(\alpha,U)=\prod_{i=0}^{n-1}
+\alpha_i^{\operatorname{ord}_v(U_{ii})}\,
+q_v^{-\operatorname{ord}_v(U_{ii})\,\frac{n-1-2i}{2}}.
+\]
+The central idea is that on upper triangular matrices the diagonal of a product is the product of the diagonals, and the local order converts this multiplicative diagonal law into additivity of the character’s exponents.
 
-There are two ambient contexts.
+## Upper triangular matrices over a field
 
-1. In the first five declarations, `L` is a field whose type lies in `Type` (Lean’s universe `Type 0`), and `n` is a natural number. Both are implicit parameters. Matrices are indexed by `Fin n` and have entries in `L`; `GL (Fin n) L` denotes the group of invertible `Fin n` by `Fin n` matrices over `L`. An element of this group is silently coerced to its matrix. The predicate `Matrix.BlockTriangular id` on a matrix `M` means that `M i j = 0` whenever `j < i`; equivalently, it is the usual upper-triangular condition with respect to the natural order on `Fin n`. The first theorem records this equivalence.
+Let \(L\) be a field and let \(n\) be a natural number. Write \(\mathrm{GL}_n(L)\) for the group of invertible \(n\times n\) matrices over \(L\), indexed by \(0,\dots,n-1\). For a matrix \(M=(m_{ij})\), call \(M\) upper triangular if \(m_{ij}=0\) whenever \(j<i\).
 
-2. In the remaining declarations, `F` is a field with a `NumberField` structure, and its type lies in `Type` (universe `0`). Also `v` is a height-one spectrum of the ring of integers `𝓞 F` of `F`. Both `F` and `v` are explicit parameters. The adic completion is written `v.adicCompletion F`. The subring `Ov F v` of integral elements is used, as are `qV F v : ℕ`, `ordV F v : v.adicCompletion F → ℤ`, `chiDelta F v`, and the subgroup `GLint (Fin n) (Ov F v)` of `GL (Fin n) (v.adicCompletion F)`. These are the reference declarations, not redefined here. In the last two theorems, `n` is an implicit natural-number parameter.
+<!-- lean: Formalism.UG.P.spherical_upper_iff -->
+**Theorem 1 (Characterization of upper triangular invertible matrices).** For \(g\in \mathrm{GL}_n(L)\), the underlying matrix of \(g\) is upper triangular if and only if every entry below the diagonal vanishes, that is, \(g_{ij}=0\) whenever \(j<i\). Equivalently, the condition of vanishing below the diagonal is exactly block triangularity for the identity order.
 
-All declarations in this module are theorems. There are no new definitions, structures, classes, or instances, and no noncomputable declarations.
+*Proof.* This is the defining equivalence between the entrywise condition \(j<i\Rightarrow g_{ij}=0\) and block triangularity for the identity order on the index set \(\{0,\dots,n-1\}\). No field-specific property is used. \(\square\)
 
----
+<!-- lean: Formalism.UG.P.spherical_diag_mul -->
+**Theorem 2 (Diagonal of a product of upper triangular matrices).** Let \(P\) and \(Q\) be upper triangular \(n\times n\) matrices over \(L\). Then for every index \(i\),
+\[
+(PQ)_{ii}=P_{ii}Q_{ii}.
+\]
 
-## D1. `Formalism.UG.P.spherical_upper_iff`
+*Proof.* By the matrix product formula,
+\[
+(PQ)_{ii}=\sum_{k=0}^{n-1} P_{ik}Q_{ki}.
+\]
+If \(k<i\), then \(P_{ik}=0\) because \(P\) is upper triangular. If \(k>i\), then \(Q_{ki}=0\) because \(Q\) is upper triangular. Hence only the term \(k=i\) remains, giving \(P_{ii}Q_{ii}\). \(\square\)
 
-Let `L` be a field in `Type`, let `n` be a natural number, and let `b` be an element of `GL (Fin n) L`, with matrix `M` obtained by coercing `b`. The theorem states the equivalence
+<!-- lean: Formalism.UG.P.spherical_upper_inv -->
+**Theorem 3 (Inverse of an upper triangular invertible matrix).** Let \(h\in \mathrm{GL}_n(L)\). If the underlying matrix of \(h\) is upper triangular, then the underlying matrix of \(h^{-1}\) is upper triangular.
 
-$$
-\bigl(\forall i,j:\operatorname{Fin} n,\ j<i \Rightarrow M_{ij}=0\bigr)
-\iff
-\operatorname{BlockTriangular}(\operatorname{id}, M).
-$$
+*Proof.* Let \(e_0,\dots,e_{n-1}\) be the standard basis, and let \(V_j=\operatorname{span}\{e_0,\dots,e_{j-1}\}\). Upper triangularity of \(h\) means \(h(V_j)\subseteq V_j\) for every \(j\). Since \(h\) is invertible, its restriction \(V_j\to V_j\) is injective; because \(\dim V_j=j\) is finite, the restriction is also surjective. Thus \(h(V_j)=V_j\), so \(h^{-1}(V_j)=V_j\). Therefore \(h^{-1}\) also preserves every \(V_j\), which is precisely upper triangularity. \(\square\)
 
-The left-hand side is the explicit upper-triangular condition. The right-hand side is the Mathlib block-triangular predicate for the identity map on `Fin n`.
+<!-- lean: Formalism.UG.P.spherical_upper_mul -->
+**Theorem 4 (Product of upper triangular invertible matrices).** Let \(g_1,g_2\in \mathrm{GL}_n(L)\). If the underlying matrices of \(g_1\) and \(g_2\) are upper triangular, then the underlying matrix of \(g_1g_2\) is upper triangular.
 
-Proof: the proof is a direct two-directional equivalence. The forward implication applies the explicit vanishing condition to the indices supplied by the block-triangular predicate. The reverse implication applies the block-triangular hypothesis to the inequality `j < i`. No earlier declaration of this module is used.
+*Proof.* Suppose \(i>j\). Then
+\[
+(g_1g_2)_{ij}=\sum_{k=0}^{n-1} (g_1)_{ik}(g_2)_{kj}.
+\]
+If a summand is nonzero, then \((g_1)_{ik}\neq0\), so upper triangularity of \(g_1\) forces \(k\ge i\); and \((g_2)_{kj}\neq0\), so upper triangularity of \(g_2\) forces \(j\ge k\). Hence \(j\ge k\ge i>j\), a contradiction. Thus every summand is zero, so \((g_1g_2)_{ij}=0\). \(\square\)
 
----
+<!-- lean: Formalism.UG.P.spherical_diag_ne_zero -->
+**Theorem 5 (Diagonal entries of an upper triangular invertible matrix are nonzero).** Let \(u\in \mathrm{GL}_n(L)\). If the underlying matrix of \(u\) is upper triangular, then \(u_{ii}\neq0\) for every \(i\).
 
-## D2. `Formalism.UG.P.spherical_diag_mul`
+*Proof.* The determinant of an upper triangular matrix is the product of its diagonal entries. Since \(u\) is invertible, \(\det(u)\neq0\). Over the field \(L\), a product is nonzero if and only if each factor is nonzero, so each \(u_{ii}\) is nonzero. \(\square\)
 
-Let `L` be a field in `Type`, let `n` be a natural number, and let `A` and `B` be `Fin n` by `Fin n` matrices over `L`. Assume that `A` and `B` are both block triangular for `id`, i.e. upper triangular in the sense that all entries below the diagonal vanish. Then for every `i : Fin n`,
+## Local orders and the spherical character at a finite place
 
-$$
-(A B)_{ii} = A_{ii} B_{ii}.
-$$
+Now let \(F\) be a number field, let \(\mathcal O_F\) be its ring of integers, and let \(v\) be a height-one prime of \(\mathcal O_F\), i.e. a nonzero prime ideal. Let \(F_v\) be the completion of \(F\) at \(v\). Put
+\[
+q_v=|\mathcal O_F/v|,
+\]
+the absolute norm of \(v\). Let \(w_v\) be the canonical multiplicative valuation on \(F_v\), normalized so that \(w_v(\varpi_v)=q_v^{-1}\) for a uniformizer \(\varpi_v\), with \(w_v(0)=0\). The integer-valued order is defined by
+\[
+w_v(x)=q_v^{-\operatorname{ord}_v(x)}\quad (x\neq0),
+\]
+and by convention \(\operatorname{ord}_v(0)=0\). Let
+\[
+\mathcal O_v=\{x\in F_v:w_v(x)\le1\}
+\]
+be the valuation ring of \(F_v\).
 
-Thus the diagonal entry of the product is the product of the corresponding diagonal entries.
+<!-- lean: Formalism.UG.P.spherical_ordV_mul -->
+**Theorem 6 (Additivity of the local order on nonzero elements).** For nonzero \(x,y\in F_v\),
+\[
+\operatorname{ord}_v(xy)=\operatorname{ord}_v(x)+\operatorname{ord}_v(y).
+\]
 
-Proof: expand `(A B)_{ii}` as the finite sum $\sum_j A_{ij} B_{ji}$. The proof isolates the term with `j = i`. If `j ≠ i`, then either `j < i` or `i < j`. In the first case, upper triangularity of `A` gives `A_{ij} = 0`; in the second case, upper triangularity of `B` gives `B_{ji} = 0`. Hence every off-diagonal term vanishes, leaving only the diagonal term. No earlier declaration of this module is used.
+*Proof.* The valuation \(w_v\) is multiplicative: \(w_v(xy)=w_v(x)w_v(y)\) for nonzero \(x,y\). Writing \(w_v(x)=q_v^{-\operatorname{ord}_v(x)}\) and \(w_v(y)=q_v^{-\operatorname{ord}_v(y)}\), we get
+\[
+w_v(xy)=q_v^{-(\operatorname{ord}_v(x)+\operatorname{ord}_v(y))}.
+\]
+By uniqueness of the exponent, \(\operatorname{ord}_v(xy)=\operatorname{ord}_v(x)+\operatorname{ord}_v(y)\). The assumptions \(x\neq0\) and \(y\neq0\) ensure that the valuation values are nonzero and that the exponents are defined. \(\square\)
 
----
+<!-- lean: Formalism.UG.P.spherical_ordV_unit -->
+**Theorem 7 (Order-zero criterion for an integral inverse).** Let \(r,s\in F_v\). If \(r,s\in\mathcal O_v\) and \(sr=1\), then
+\[
+\operatorname{ord}_v(r)=0.
+\]
 
-## D3. `Formalism.UG.P.spherical_upper_inv`
+*Proof.* Since \(r,s\in\mathcal O_v\), we have \(w_v(r)\le1\) and \(w_v(s)\le1\). Multiplicativity and \(sr=1\) give
+\[
+w_v(s)w_v(r)=w_v(1)=1.
+\]
+Because \(w_v(r),w_v(s)\le1\) and their product is \(1\), we must have \(w_v(r)=1\). Therefore \(\operatorname{ord}_v(r)=0\). \(\square\)
 
-Let `L` be a field in `Type`, let `n` be a natural number, and let `b` be an element of `GL (Fin n) L`. Assume that the matrix of `b` is block triangular for `id`. Then the matrix of the group inverse `b⁻¹` is also block triangular for `id`:
+<!-- lean: Formalism.UG.P.spherical_qV_ne_zero -->
+**Theorem 8 (Nonvanishing of the residue-field norm).** The integer \(q_v=|\mathcal O_F/v|\) is nonzero; equivalently, its image in \(\mathbb C\) is nonzero.
 
-$$
-\operatorname{BlockTriangular}(\operatorname{id}, M) \Longrightarrow
-\operatorname{BlockTriangular}(\operatorname{id}, M^{-1}),
-$$
+*Proof.* Since \(v\) is a nonzero prime ideal, the residue field \(\mathcal O_F/v\) is finite and nonzero, so its cardinality \(q_v\) is a positive integer. Hence its complex image is nonzero. \(\square\)
 
-where `M` is the matrix of `b` and `M^{-1}` is the matrix of the group inverse.
-
-Proof: the unit `b` gives an invertible matrix. The proof rewrites the matrix of the inverse unit as the inverse matrix and applies the standard fact that the inverse of an upper-triangular matrix is upper triangular. No earlier declaration of this module is used.
-
----
-
-## D4. `Formalism.UG.P.spherical_upper_mul`
-
-Let `L` be a field in `Type`, let `n` be a natural number, and let `b` and `c` be elements of `GL (Fin n) L`. Assume that the matrices of `b` and `c` are block triangular for `id`. Then the matrix of the group product `b * c` is block triangular for `id`.
-
-Equivalently, upper-triangular invertible matrices over `L` are closed under multiplication.
-
-Proof: the coercion of the product in `GL` to matrices is the matrix product. The proof rewrites this coercion and applies closure of block-triangular matrices under multiplication. No earlier declaration of this module is used.
-
----
-
-## D5. `Formalism.UG.P.spherical_diag_ne_zero`
-
-Let `L` be a field in `Type`, let `n` be a natural number, and let `b` be an element of `GL (Fin n) L`. Assume that the matrix of `b` is block triangular for `id`. Then for every `i : Fin n`,
-
-$$
-M_{ii} \ne 0,
-$$
-
-where `M` is the matrix of `b`.
-
-Proof: since `b` is a unit in the matrix ring, its determinant is nonzero. For an upper-triangular matrix, the determinant equals the product of the diagonal entries. Therefore the product of the diagonal entries is nonzero. Since `L` is a field, a finite product is nonzero exactly when every factor is nonzero, so each diagonal entry `M_{ii}` is nonzero. No earlier declaration of this module is used.
-
----
-
-## D6. `Formalism.UG.P.spherical_ordV_mul`
-
-Let `F` be a number field, let `v` be a height-one spectrum of `𝓞 F`, and let `x` and `y` be nonzero elements of the adic completion `v.adicCompletion F`. Then
-
-$$
-\operatorname{ordV}_{F,v}(xy)
+For \(n\ge0\), let \(\alpha=(\alpha_0,\dots,\alpha_{n-1})\in(\mathbb C^\times)^n\), and let \(U\in\mathrm{GL}_n(F_v)\). Define
+\[
+\chi_\Delta(\alpha,U)
 =
-\operatorname{ordV}_{F,v}(x)+\operatorname{ordV}_{F,v}(y).
-$$
+\prod_{i=0}^{n-1}
+\alpha_i^{\operatorname{ord}_v(U_{ii})}\,
+q_v^{-\operatorname{ord}_v(U_{ii})\,\frac{n-1-2i}{2}},
+\]
+where the powers of \(\alpha_i\) are integer powers and the power of \(q_v\) is the principal complex power on the positive real number \(q_v\). The same formula is used for arbitrary tuples in Theorem 10, where only the exponent \(0\) occurs.
 
-Thus `ordV` is additive on nonzero products.
+<!-- lean: Formalism.UG.P.spherical_chiDelta_mul -->
+**Theorem 9 (Multiplicativity of the spherical character on upper triangular matrices).** Let \(\alpha\in(\mathbb C^\times)^n\). If \(U,V\in\mathrm{GL}_n(F_v)\) have upper triangular underlying matrices, then
+\[
+\chi_\Delta(\alpha,UV)=\chi_\Delta(\alpha,U)\chi_\Delta(\alpha,V).
+\]
 
-Proof: unfold the definition of `ordV`. The assumptions `x ≠ 0` and `y ≠ 0` imply that the valuation values of `x` and `y` are nonzero; the product is also nonzero. In the nonzero case, the unzero part of the valuation of `xy` equals the product of the unzero parts of the valuations of `x` and `y`, because the valuation is multiplicative. Passing from multiplicative notation to additive notation gives additivity of the exponent, and a final algebraic simplification gives the stated equality. No earlier declaration of this module is used.
-
----
-
-## D7. `Formalism.UG.P.spherical_ordV_unit`
-
-Let `F` be a number field, let `v` be a height-one spectrum of `𝓞 F`, and let `x` and `y` be elements of the adic completion `v.adicCompletion F`. Assume:
-
-1. `x` belongs to `Ov F v`;
-2. `y` belongs to `Ov F v`;
-3. `y * x = 1`.
-
-Then
-
-$$
-\operatorname{ordV}_{F,v}(x)=0.
-$$
-
-Proof: membership of `x` and `y` in `Ov F v` gives the valuation inequalities $v(x)\le 1$ and $v(y)\le 1$. From `y * x = 1`, multiplicativity of the valuation gives $v(y)v(x)=1$. Hence
-
-$$
-1 = v(y)v(x) \le 1\cdot v(x)=v(x),
-$$
-
-so together with $v(x)\le 1$ one obtains $v(x)=1$. Since $v(x)\ne 0$, the definition of `ordV` applies in the nonzero branch. The unzero part of `1` is `1`, whose additive order is `0`, so `ordV F v x = 0`. No earlier declaration of this module is used.
-
----
-
-## D8. `Formalism.UG.P.spherical_qV_ne_zero`
-
-Let `F` be a number field and let `v` be a height-one spectrum of `𝓞 F`. Then the natural number `qV F v`, regarded as a complex number, is nonzero:
-
-$$
-(qV F v : \mathbb{C}) \ne 0.
-$$
-
-Proof: `qV F v` is the absolute norm of the nonzero prime ideal `v.asIdeal`. Since `v` is a height-one spectrum, its ideal is not the bottom ideal. The absolute norm of a nonzero ideal is nonzero, so `qV F v` is a nonzero natural number. Casting a nonzero natural number to `ℂ` gives a nonzero complex number. No earlier declaration of this module is used.
-
----
-
-## D9. `Formalism.UG.P.spherical_chiDelta_mul`
-
-Let `F` be a number field, let `v` be a height-one spectrum of `𝓞 F`, and let `n` be a natural number (implicit). Let `α : Fin n → ℂ` be a function with $\alpha_i \ne 0$ for every `i`. Let `b` and `c` be elements of `GL (Fin n) (v.adicCompletion F)`. Assume that the matrices of `b` and `c` are block triangular for `id`. Then
-
-$$
-\operatorname{chiDelta}_{F,v}(\alpha, b c)
+*Proof.* By Theorem 2,
+\[
+(UV)_{ii}=U_{ii}V_{ii}.
+\]
+Theorem 5 gives \(U_{ii}\neq0\) and \(V_{ii}\neq0\), so Theorem 6 applies and yields
+\[
+\operatorname{ord}_v((UV)_{ii})
 =
-\operatorname{chiDelta}_{F,v}(\alpha, b)\,
-\operatorname{chiDelta}_{F,v}(\alpha, c).
-$$
+\operatorname{ord}_v(U_{ii})+\operatorname{ord}_v(V_{ii}).
+\]
+Since every \(\alpha_i\neq0\), the integer powers split:
+\[
+\alpha_i^{\operatorname{ord}_v(U_{ii})+\operatorname{ord}_v(V_{ii})}
+=
+\alpha_i^{\operatorname{ord}_v(U_{ii})}
+\alpha_i^{\operatorname{ord}_v(V_{ii})}.
+\]
+Since \(q_v\neq0\) by Theorem 8, the complex powers also split:
+\[
+q_v^{-\bigl(\operatorname{ord}_v(U_{ii})+\operatorname{ord}_v(V_{ii})\bigr)c_i}
+=
+q_v^{-\operatorname{ord}_v(U_{ii})c_i}
+q_v^{-\operatorname{ord}_v(V_{ii})c_i},
+\]
+where \(c_i=\frac{n-1-2i}{2}\). Multiplying these identities over \(i\) gives
+\[
+\chi_\Delta(\alpha,UV)=\chi_\Delta(\alpha,U)\chi_\Delta(\alpha,V). \qquad \square
+\]
 
-Thus `chiDelta` is multiplicative in the upper-triangular variable when all `α_i` are nonzero.
+Let \(\Gamma_v\) be the image in \(\mathrm{GL}_n(F_v)\) of \(\mathrm{GL}_n(\mathcal O_v)\) under the entrywise inclusion \(\mathcal O_v\hookrightarrow F_v\). Thus an element of \(\Gamma_v\) is obtained by base change from an invertible matrix over the valuation ring \(\mathcal O_v\).
 
-Proof: unfold `chiDelta`. The product defining `chiDelta` for `b c` is compared pointwise with the product of the two `chiDelta` values. For each index `i`:
+<!-- lean: Formalism.UG.P.spherical_chiDelta_int -->
+**Theorem 10 (Triviality of the spherical character on upper triangular integral matrices).** Let \(W\in\mathrm{GL}_n(F_v)\). If the underlying matrix of \(W\) is upper triangular and \(W\in\Gamma_v\), then for every tuple \(\beta\in\mathbb C^n\),
+\[
+\chi_\Delta(\beta,W)=1.
+\]
 
-1. The `i`-th diagonal entry of the matrix of `b c` is the product of the `i`-th diagonal entries of `b` and `c`, by D2, `spherical_diag_mul`.
-2. Those diagonal entries are nonzero by D5, `spherical_diag_ne_zero`, so D6, `spherical_ordV_mul`, applies and gives
-   
-
-$$
-\operatorname{ordV}((bc)_{ii})
-   =
-   \operatorname{ordV}(b_{ii})+\operatorname{ordV}(c_{ii}).
-$$
-
-3. Since $\alpha_i \ne 0$, the power of $\alpha_i$ splits over the sum of the two integer orders.
-4. The factor involving `qV F v` splits using D8, `spherical_qV_ne_zero`, which supplies the nonzero base needed for addition of complex powers. The two exponents add exactly to the exponent coming from the sum of the two orders; a final algebraic rearrangement combines the factors.
-
-After these pointwise identifications, the finite product over `i` of the product of the two factors is rewritten as the product of the two finite products. Thus the desired multiplicativity follows. This proof uses D2, D5, D6, and D8.
-
----
-
-## D10. `Formalism.UG.P.spherical_chiDelta_int`
-
-Let `F` be a number field, let `v` be a height-one spectrum of `𝓞 F`, and let `n` be a natural number (implicit). Let `α : Fin n → ℂ` be arbitrary. Let `b` be an element of `GL (Fin n) (v.adicCompletion F)`. Assume:
-
-1. the matrix of `b` is block triangular for `id`;
-2. `b` belongs to the subgroup `GLint (Fin n) (Ov F v)`.
-
-Then
-
-$$
-\operatorname{chiDelta}_{F,v}(\alpha, b)=1.
-$$
-
-In particular, no nonvanishing assumption on the values of `α` is needed.
-
-Proof: membership `b ∈ GLint (Fin n) (Ov F v)` means that `b` lies in the image of the coefficient-extension map from `GL (Fin n) (Ov F v)` to `GL (Fin n) (v.adicCompletion F)`. Choose such an integral matrix `k` with `b` equal to the image of `k`.
-
-Unfold `chiDelta`. It suffices to show that every factor in the product over `i : Fin n` equals `1`. Fix `i`.
-
-By D3, `spherical_upper_inv`, the inverse of `b` is also upper triangular. Applying D2, `spherical_diag_mul`, to the upper-triangular matrices of `b⁻¹` and `b` shows that
-
-$$
-(b^{-1})_{ii}\, b_{ii} = (b^{-1}b)_{ii} = 1.
-$$
-
-Both `b_{ii}` and `(b^{-1})_{ii}` belong to `Ov F v`: the first because `b` is the image of the integral matrix `k`, and the second because `b⁻¹` is the image of `k⁻¹`. Therefore D7, `spherical_ordV_unit`, applied to $x=b_{ii}$ and $y=(b^{-1})_{ii}$ with $y x = 1$, gives
-
-$$
-\operatorname{ordV}_{F,v}(b_{ii})=0.
-$$
-
-Consequently the factor $\alpha_i^{\operatorname{ordV}(b_{ii})}$ is $\alpha_i^0=1$, and the factor involving `qV F v` has exponent $0$, hence is also `1`. Multiplying these factors over all `i` gives `chiDelta = 1`. This proof uses D3, D2, and D7, together with the description of `GLint` as the image of the integral general linear group.
+*Proof.* Since \(W\in\Gamma_v\), it is the image of some \(K\in\mathrm{GL}_n(\mathcal O_v)\). Then \(W^{-1}\) is the image of \(K^{-1}\in\mathrm{GL}_n(\mathcal O_v)\), so both \(W\) and \(W^{-1}\) have all entries in \(\mathcal O_v\). By Theorem 3, \(W^{-1}\) is also upper triangular. For each \(i\), Theorem 2 applied to \(W^{-1}\) and \(W\) gives
+\[
+(W^{-1}W)_{ii}=W^{-1}_{ii}W_{ii}.
+\]
+But \(W^{-1}W=I\), so \((W^{-1}W)_{ii}=1\). Both \(W^{-1}_{ii}\) and \(W_{ii}\) lie in \(\mathcal O_v\), hence Theorem 7 gives
+\[
+\operatorname{ord}_v(W_{ii})=0.
+\]
+Therefore each factor in the product defining \(\chi_\Delta(\beta,W)\) equals
+\[
+\beta_i^{0}q_v^{0}=1.
+\]
+Multiplying over all \(i\) yields \(\chi_\Delta(\beta,W)=1\). \(\square\)

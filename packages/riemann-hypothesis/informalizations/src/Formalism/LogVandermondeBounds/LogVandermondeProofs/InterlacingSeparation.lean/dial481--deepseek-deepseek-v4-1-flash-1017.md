@@ -1,398 +1,205 @@
 ---
 module: "src/Formalism/LogVandermondeBounds/LogVandermondeProofs/InterlacingSeparation.lean"
-declarations: ["Formalism.LogVandermondeBounds.flipTwoThree.term_le_B0", "Formalism.LogVandermondeBounds.flipTwoThree.loss_bound_nonneg", "Formalism.LogVandermondeBounds.flipTwoThree.len_nonneg", "Formalism.LogVandermondeBounds.flipTwoThree.mem_Iset_of", "Formalism.LogVandermondeBounds.flipTwoThree.Iset_disj", "Formalism.LogVandermondeBounds.flipTwoThree.sep_self_ne_zero", "Formalism.LogVandermondeBounds.flipTwoThree.card_erase_Iset", "Formalism.LogVandermondeBounds.flipTwoThree.factor_bound", "Formalism.LogVandermondeBounds.flipTwoThree.sep_self_abs", "Formalism.LogVandermondeBounds.flipTwoThree.sep_other_zero", "Formalism.LogVandermondeBounds.flipTwoThree.interlacing_separation"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "6561854a6027a41cc44c1b7860b4a7a93a1887313cb4064caa20718e18b9d11e", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 11, "undecided": 0, "verified": 11, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-All declarations live in the namespace `Formalism.LogVandermondeBounds.flipTwoThree`, and the module opens `Finset`. There are no global variables or section hypotheses: each theorem quantifies its own natural number `n`, its functions, and its other parameters. All types involved are ordinary types in `Type` (universe 0): `ℕ`, `ℤ`, `Fin n`, and function types between them.
+The main result is the interlacing separation theorem. For an integer sequence $\lambda$ interlaced with an integer sequence $\nu$, one defines the total excess $B(\nu)$, finite interval sets $I_i(b)$, and a product $\Phi(\nu,\nu')$ built from the differences between the entries of $\nu'$ and the shifted points of those intervals. The theorem proves five facts: every interlacing sequence with the same total excess lies in the prescribed intervals; shifted interval sets with distinct indices are disjoint; the self-product $\Phi(\nu,\nu)$ is nonzero and has an explicit absolute bound; and any different interlacing sequence with the same total excess makes the corresponding product vanish.
 
-In the statements below, for `i : Fin n`, the notation `i.castSucc` denotes the embedding of `i` into `Fin (n+1)` with the same value, while `i.succ` denotes the embedding with value increased by one. Also `(i : ℤ)` denotes the integer coercion of the underlying natural number. In expressions involving `lam : Fin (n+1) → ℤ`, the symbols `0` and `Fin.last n` refer to the first and last elements of `Fin (n+1)`.
-
-The module introduces no definitions, structures, classes, or instances; it contains eleven theorem/lemma declarations. The reference definitions `Interlace`, `B0`, `len`, `Iset`, `ev`, `sep`, and `InterlacingSeparation` are used as named objects.
-
----
-
-## D1. `Formalism.LogVandermondeBounds.flipTwoThree.term_le_B0`
-
-Let `n : ℕ`, `lam : Fin (n+1) → ℤ`, `nu : Fin n → ℤ`, let `h : Interlace lam nu`, and let `i : Fin n`. Then
-
+We use the following notation throughout. Fix a nonnegative integer $n$. Let $\lambda=(\lambda_0,\ldots,\lambda_n)$ and $\nu=(\nu_0,\ldots,\nu_{n-1})$ be integer sequences. We say that $(\lambda,\nu)$ is interlacing if $\lambda$ is nonincreasing and
 $$
-\nu_i-\lambda_{i.\mathrm{succ}}\le B_0(\lambda,\nu).
+\lambda_{i+1}\le \nu_i\le \lambda_i
 $$
-
-Here the left side is the single summand of `B0 lam nu` indexed by `i`.
-
-Proof: one unfolds `B0` as the sum over all `k : Fin n` of `nu k - lam k.succ`. From `h.2 k` one gets `lam k.succ ≤ nu k`, so every summand is nonnegative. The lemma `Finset.single_le_sum` then bounds the full sum below by the single summand indexed by `i`. The final inequality is closed by linear arithmetic.
-
----
-
-## D2. `Formalism.LogVandermondeBounds.flipTwoThree.loss_bound_nonneg`
-
-Let `n : ℕ`, `lam : Fin (n+1) → ℤ`, `nu : Fin n → ℤ`, and let `h : Interlace lam nu`. Then
-
+for every $i=0,\ldots,n-1$. Define the total excess
 $$
-0\le B_0(\lambda,\nu).
+B(\nu)=\sum_{i=0}^{n-1}\bigl(\nu_i-\lambda_{i+1}\bigr),
 $$
-
-Proof: unfold `B0` as a finite sum. For each `k : Fin n`, the interlacing hypothesis `h.2 k` gives `lam k.succ ≤ nu k`, hence `0 ≤ nu k - lam k.succ`. The result follows from `Finset.sum_nonneg`.
-
----
-
-## D3. `Formalism.LogVandermondeBounds.flipTwoThree.len_nonneg`
-
-Let `n : ℕ`, `lam : Fin (n+1) → ℤ`, `nu : Fin n → ℤ`, let `h : Interlace lam nu`, and let `i : Fin n`. Then
-
+the gap length
 $$
-0\le \operatorname{len}(\lambda,i).
+L_i=\lambda_i-\lambda_{i+1},
 $$
-
-Equivalently,
-
+and, for an integer $b$, the interval set
 $$
-0\le \lambda_{i.\mathrm{castSucc}}-\lambda_{i.\mathrm{succ}}.
+I_i(b)=\bigl\{y\in\mathbb Z:\lambda_{i+1}\le y\le \lambda_{i+1}+\min(L_i,b)\bigr\}.
 $$
-
-Proof: the hypothesis `h.2 i` gives
-
+For an integer sequence $\eta=(\eta_0,\ldots,\eta_{n-1})$ and an integer $t$, set
 $$
-\lambda_{i.\mathrm{succ}}\le \nu_i\le \lambda_{i.\mathrm{castSucc}}.
+E_\eta(t)=\prod_{j=0}^{n-1}\bigl(\eta_j-j-t\bigr).
 $$
-
-Thus `lam i.succ ≤ lam i.castSucc`, which is exactly the nonnegativity of `len lam i`. The proof uses linear arithmetic.
-
----
-
-## D4. `Formalism.LogVandermondeBounds.flipTwoThree.mem_Iset_of`
-
-Let `n : ℕ`, `lam : Fin (n+1) → ℤ`, `nu' : Fin n → ℤ`, `b : ℤ`, let `h' : Interlace lam nu'`, let `hb : B0 lam nu' = b`, and let `i : Fin n`. Then
-
+For integer sequences $\nu$ and $\eta$, define
 $$
-\nu'_i\in \operatorname{Iset}(\lambda,b,i).
-$$
-
-Proof: by D1 applied to `h'` and `i`,
-
-$$
-\nu'_i-\lambda_{i.\mathrm{succ}}\le B_0(\lambda,\nu')=b.
-$$
-
-Also `h'.2 i` gives `lam i.succ ≤ nu' i` and `nu' i ≤ lam i.castSucc`, hence
-
-$$
-\nu'_i-\lambda_{i.\mathrm{succ}}\le \lambda_{i.\mathrm{castSucc}}-\lambda_{i.\mathrm{succ}}
-=\operatorname{len}(\lambda,i).
-$$
-
-Therefore
-
-$$
-\nu'_i-\lambda_{i.\mathrm{succ}}\le \min(\operatorname{len}(\lambda,i),b).
-$$
-
-Combining this with the lower bound `lam i.succ ≤ nu' i` gives membership in the integer interval
-
-$$
-[\lambda_{i.\mathrm{succ}},\,\lambda_{i.\mathrm{succ}}+\min(\operatorname{len}(\lambda,i),b)],
-$$
-
-which is precisely `Iset lam b i`. The proof uses D1 and linear arithmetic.
-
----
-
-## D5. `Formalism.LogVandermondeBounds.flipTwoThree.Iset_disj`
-
-Let `n : ℕ`, `lam : Fin (n+1) → ℤ`, let `ha : Antitone lam`, let `b : ℤ`, let `i j : Fin n`, and assume `hij : i ≠ j`. Then the two shifted finite sets
-
-$$
-(\operatorname{Iset}(\lambda,b,i))\text{ shifted by }-(i:\mathbb Z)
-$$
-
-and
-
-$$
-(\operatorname{Iset}(\lambda,b,j))\text{ shifted by }-(j:\mathbb Z)
-$$
-
-are disjoint. More explicitly,
-
-$$
-\operatorname{Disjoint}\left(
-(\operatorname{Iset}(\lambda,b,i)).\mathrm{image}(y\mapsto y-(i:\mathbb Z)),
-(\operatorname{Iset}(\lambda,b,j)).\mathrm{image}(y\mapsto y-(j:\mathbb Z))
-\right).
-$$
-
-Proof: suppose an integer `x` belonged to both shifted images. Then there are `y ∈ Iset lam b i` and `z ∈ Iset lam b j` with
-
-$$
-x=y-(i:\mathbb Z)=z-(j:\mathbb Z).
-$$
-
-From membership in the corresponding `Iset`, one has
-
-$$
-y\le \lambda_{i.\mathrm{succ}}+\min(\operatorname{len}(\lambda,i),b)
-\le \lambda_{i.\mathrm{castSucc}},
-$$
-
-and similarly for `z`. The proof splits into the two possible orderings of the underlying natural values of `i` and `j`. If `i<j`, antitonicity of `lam` gives
-
-$$
-\lambda_{j.\mathrm{castSucc}}\le \lambda_{i.\mathrm{succ}},
-$$
-
-and the integer index inequality `(i:ℤ)<(j:ℤ)` together with the interval bounds contradicts `x=y-i=z-j`. The case `j<i` is symmetric. The proof uses `Finset.disjoint_left`, the bound `min ≤ len`, antitonicity of `lam`, and integer linear arithmetic.
-
----
-
-## D6. `Formalism.LogVandermondeBounds.flipTwoThree.sep_self_ne_zero`
-
-Let `n : ℕ`, `lam : Fin (n+1) → ℤ`, `nu : Fin n → ℤ`, and let `h : Interlace lam nu`. Then
-
-$$
-\operatorname{sep}(\lambda,\nu,\nu)\ne 0.
-$$
-
-Proof: unfold `sep` as the product over all `i : Fin n` and all `y` in
-
-$$
-(\operatorname{Iset}(\lambda,B_0(\lambda,\nu),i))\setminus\{\nu_i\}
-$$
-
-of `ev nu (y - i)`. It suffices to show every factor is nonzero. Fix such `i` and `y`; then `y ∈ Iset lam (B0 lam nu) i` and `y ≠ nu i`. Suppose some factor in the product defining `ev nu (y-i)` vanished, say for index `j`. If `j=i`, then the vanishing equation gives `y=nu i`, contradicting the erase condition. If `j≠i`, then
-
-$$
-y-(i:\mathbb Z)=\nu_j-(j:\mathbb Z).
-$$
-
-The left side lies in the shifted image of `Iset lam (B0 lam nu) i`. The right side lies in the shifted image of `Iset lam (B0 lam nu) j`, because D4 shows `nu j ∈ Iset lam (B0 lam nu) j`. This contradicts D5 applied to `h.1` and `i≠j`. Hence all factors are nonzero. The proof uses D4, D5, and the product-nonzero criterion.
-
----
-
-## D7. `Formalism.LogVandermondeBounds.flipTwoThree.card_erase_Iset`
-
-Let `n : ℕ`, `lam : Fin (n+1) → ℤ`, `nu : Fin n → ℤ`, let `h : Interlace lam nu`, and let `i : Fin n`. Then
-
-$$
-\left|(\operatorname{Iset}(\lambda,B_0(\lambda,\nu),i))\setminus\{\nu_i\}\right|
+\Phi(\nu,\eta)
 =
-\left(\min(\operatorname{len}(\lambda,i),B_0(\lambda,\nu))\right).\mathrm{toNat}.
+\prod_{i=0}^{n-1}\ \prod_{y\in I_i(B(\nu))\setminus\{\nu_i\}}
+E_\eta(y-i).
+$$
+Finally set
+$$
+W=\lambda_0-\lambda_n+n+1.
+$$
+All sums and products are over the indicated finite index sets; empty sums and products have their usual values. If $(\lambda,\nu)$ is interlacing, then Lemmas 2 and 3 below show that $\min(L_i,B(\nu))$ is a nonnegative integer; we write $m_i$ for its natural value.
+
+<!-- lean: Formalism.LogVandermondeBounds.flipTwoThree.term_le_B0 -->
+**Lemma 1 (A single term of the total excess is bounded by the total excess).**  
+Let $(\lambda,\nu)$ be interlacing. For every $i=0,\ldots,n-1$,
+$$
+\nu_i-\lambda_{i+1}\le B(\nu).
 $$
 
-Proof: D4 shows `nu i ∈ Iset lam (B0 lam nu) i`, so erasing `nu i` decreases the cardinality by one. The set `Iset lam (B0 lam nu) i` is the integer interval
+Proof. By interlacing, every summand $\nu_k-\lambda_{k+1}$ is nonnegative. Hence the $i$-th summand is at most the sum of all summands, which is $B(\nu)$.
 
+<!-- lean: Formalism.LogVandermondeBounds.flipTwoThree.loss_bound_nonneg -->
+**Lemma 2 (The total excess is nonnegative).**  
+Let $(\lambda,\nu)$ be interlacing. Then $B(\nu)\ge0$.
+
+Proof. Each summand $\nu_k-\lambda_{k+1}$ is nonnegative by interlacing, so their sum is nonnegative.
+
+<!-- lean: Formalism.LogVandermondeBounds.flipTwoThree.len_nonneg -->
+**Lemma 3 (Each gap length is nonnegative).**  
+Let $(\lambda,\nu)$ be interlacing. For every $i=0,\ldots,n-1$, $L_i\ge0$.
+
+Proof. Interlacing gives $\lambda_{i+1}\le\nu_i\le\lambda_i$, hence $\lambda_{i+1}\le\lambda_i$, so $L_i=\lambda_i-\lambda_{i+1}\ge0$.
+
+<!-- lean: Formalism.LogVandermondeBounds.flipTwoThree.mem_Iset_of -->
+**Lemma 4 (An interlacing sequence with prescribed total excess lies in the interval sets).**  
+Let $(\lambda,\eta)$ be interlacing and suppose $B(\eta)=b$. Then for every $i=0,\ldots,n-1$,
 $$
-[\lambda_{i.\mathrm{succ}},\,\lambda_{i.\mathrm{succ}}+m],
-\quad
-m=\min(\operatorname{len}(\lambda,i),B_0(\lambda,\nu)).
-$$
-
-The integer `m` is nonnegative: `len lam i` is nonnegative by D3, and `B0 lam nu` is nonnegative by D2. The cardinality of an integer interval from `a` to `a+m` is `m.toNat`. The proof uses D4, D3, D2, the formula for the cardinality of an integer interval, and linear arithmetic.
-
----
-
-## D8. `Formalism.LogVandermondeBounds.flipTwoThree.factor_bound`
-
-Let `n : ℕ`, `lam : Fin (n+1) → ℤ`, `nu : Fin n → ℤ`, let `h : Interlace lam nu`, let `i j : Fin n`, let `y : ℤ`, and assume
-
-$$
-y\in \operatorname{Iset}(\lambda,B_0(\lambda,\nu),i).
-$$
-
-Then
-
-$$
-\left|\nu_j-(j:\mathbb Z)-\bigl(y-(i:\mathbb Z)\bigr)\right|
-\le
-\lambda_0-\lambda_{\mathrm{last}(n)}+n+1.
+\eta_i\in I_i(b).
 $$
 
-Proof: from `y ∈ Iset lam (B0 lam nu) i`, one gets
-
+Proof. The lower bound $\lambda_{i+1}\le\eta_i$ follows directly from interlacing. For the upper bound, $\eta_i\le\lambda_i$ gives
 $$
-\lambda_{i.\mathrm{succ}}\le y
-\le \lambda_{i.\mathrm{succ}}+\min(\operatorname{len}(\lambda,i),B_0(\lambda,\nu))
-\le \lambda_{i.\mathrm{castSucc}}.
+\eta_i-\lambda_{i+1}\le \lambda_i-\lambda_{i+1}=L_i,
 $$
-
-From `h.2 j`, one gets
-
+while Lemma 1 gives
 $$
-\lambda_{j.\mathrm{succ}}\le \nu_j\le \lambda_{j.\mathrm{castSucc}}.
+\eta_i-\lambda_{i+1}\le B(\eta)=b.
 $$
+Thus $\eta_i-\lambda_{i+1}\le\min(L_i,b)$, so $\eta_i\le\lambda_{i+1}+\min(L_i,b)$. Hence $\eta_i\in I_i(b)$.
 
-Antitonicity of `lam` gives
-
+<!-- lean: Formalism.LogVandermondeBounds.flipTwoThree.Iset_disj -->
+**Lemma 5 (Shifted interval sets with distinct indices are disjoint).**  
+Let $\lambda$ be nonincreasing. For every integer $b$ and distinct $i,j=0,\ldots,n-1$, the shifted sets
 $$
-\lambda_{\mathrm{last}(n)}\le \lambda_{j.\mathrm{succ}},
-\qquad
-\lambda_{j.\mathrm{castSucc}}\le \lambda_0,
+I_i(b)-i=\{y-i:y\in I_i(b)\},\qquad I_j(b)-j=\{y-j:y\in I_j(b)\}
 $$
+are disjoint.
 
-and similarly the interval for `y` lies between the last and first values of `lam`. Since `i` and `j` have natural values between `0` and `n-1`, the integer expression
-
+Proof. Suppose $x$ lies in both. Then $x=y-i=z-j$ with $y\in I_i(b)$ and $z\in I_j(b)$. Assume first that $i<j$. From $y\in I_i(b)$ we have $y\ge\lambda_{i+1}$. Also
 $$
-\nu_j-j-(y-i)
+z\le \lambda_{j+1}+\min(L_j,b)\le \lambda_{j+1}+L_j=\lambda_j.
 $$
-
-is bounded above and below by `lam 0 - lam (Fin.last n) + n + 1` in absolute value. The proof rewrites the absolute-value inequality as two linear inequalities and closes them by `omega`.
-
----
-
-## D9. `Formalism.LogVandermondeBounds.flipTwoThree.sep_self_abs`
-
-Let `n : ℕ`, `lam : Fin (n+1) → ℤ`, `nu : Fin n → ℤ`, and let `h : Interlace lam nu`. Then
-
+Since $\lambda$ is nonincreasing and $j\ge i+1$, we have $\lambda_j\le\lambda_{i+1}$. Therefore
 $$
-|\operatorname{sep}(\lambda,\nu,\nu)|
-\le
-\left(\lambda_0-\lambda_{\mathrm{last}(n)}+n+1\right)^{
-n\cdot \sum_{i:Fin\,n}
-\left(\min(\operatorname{len}(\lambda,i),B_0(\lambda,\nu))\right).\mathrm{toNat}
-}.
+y=z+i-j\le \lambda_j+i-j\le \lambda_{i+1}+i-j<\lambda_{i+1},
+$$
+contradicting $y\ge\lambda_{i+1}$. The case $j<i$ is symmetric. Hence the shifted sets are disjoint.
+
+<!-- lean: Formalism.LogVandermondeBounds.flipTwoThree.sep_self_ne_zero -->
+**Lemma 6 (The self-separation product is nonzero).**  
+Let $(\lambda,\nu)$ be interlacing. Then
+$$
+\Phi(\nu,\nu)\ne0.
 $$
 
-Proof: set
-
+Proof. It suffices to show that every factor in the defining product is nonzero. Fix $i$ and $y\in I_i(B(\nu))\setminus\{\nu_i\}$. We must show $E_\nu(y-i)\ne0$, i.e. that no factor $\nu_j-j-(y-i)$ vanishes. If $j=i$ and $\nu_i-i-(y-i)=0$, then $y=\nu_i$, contradicting $y\ne\nu_i$. If $j\ne i$ and $\nu_j-j-(y-i)=0$, then
 $$
-W=\lambda_0-\lambda_{\mathrm{last}(n)}+n+1.
+y-i=\nu_j-j.
 $$
+The left side belongs to $I_i(B(\nu))-i$. The right side belongs to $I_j(B(\nu))-j$, because $\nu_j\in I_j(B(\nu))$ by Lemma 4 applied to $\eta=\nu$ and $b=B(\nu)$. This contradicts the disjointness in Lemma 5, whose nonincreasing hypothesis is supplied by the interlacing of $\lambda$. Hence no factor vanishes, and the product is nonzero.
 
-For each `i : Fin n`, let
-
+<!-- lean: Formalism.LogVandermondeBounds.flipTwoThree.card_erase_Iset -->
+**Lemma 7 (The cardinality after erasing the interlacing point).**  
+Let $(\lambda,\nu)$ be interlacing. For every $i=0,\ldots,n-1$,
 $$
-m_i=\left(\min(\operatorname{len}(\lambda,i),B_0(\lambda,\nu))\right).\mathrm{toNat}.
-$$
-
-By D7, the erased set in the inner product for `i` has cardinality `m_i`. For each `y` in that erased set, the factor
-
-$$
-\operatorname{ev}(\nu,y-i)=\prod_{j:Fin\,n}\bigl(\nu_j-j-(y-i)\bigr)
+\left|I_i(B(\nu))\setminus\{\nu_i\}\right|=m_i.
 $$
 
-is a product of `n` factors, each bounded in absolute value by `W` by D8. Hence
-
+Proof. By Lemma 4 with $\eta=\nu$ and $b=B(\nu)$, the point $\nu_i$ lies in $I_i(B(\nu))$. The interval $I_i(B(\nu))$ is
 $$
-|\operatorname{ev}(\nu,y-i)|\le W^n.
+[\lambda_{i+1},\lambda_{i+1}+m_i].
 $$
+Since $m_i\ge0$ by Lemmas 2 and 3, this interval contains $m_i+1$ integers. Erasing the single point $\nu_i$ leaves $m_i$ integers.
 
-Taking the product over the `m_i` values of `y` gives the bound
-
+<!-- lean: Formalism.LogVandermondeBounds.flipTwoThree.factor_bound -->
+**Lemma 8 (Uniform factor bound on interval points).**  
+Let $(\lambda,\nu)$ be interlacing. For all $i,j=0,\ldots,n-1$ and every $y\in I_i(B(\nu))$,
 $$
-W^{n\cdot m_i}
-$$
-
-for the absolute value of the inner product indexed by `i`. Taking the product over all `i` and combining the exponents gives
-
-$$
-|\operatorname{sep}(\lambda,\nu,\nu)|
-\le
-\prod_{i:Fin\,n} W^{n\cdot m_i}
-=
-W^{n\cdot \sum_i m_i}.
+\left|\nu_j-j-(y-i)\right|\le W.
 $$
 
-The proof uses D7 for the cardinalities, D8 for the individual factor bound, and standard product and power identities.
-
----
-
-## D10. `Formalism.LogVandermondeBounds.flipTwoThree.sep_other_zero`
-
-Let `n : ℕ`, `lam : Fin (n+1) → ℤ`, `nu nu' : Fin n → ℤ`, let `h' : Interlace lam nu'`, assume
-
+Proof. From $y\in I_i(B(\nu))$ and $\min(L_i,B(\nu))\le L_i$, we get
 $$
-B_0(\lambda,\nu')=B_0(\lambda,\nu),
+\lambda_{i+1}\le y\le \lambda_{i+1}+L_i=\lambda_i.
 $$
-
-and assume `nu' ≠ nu`. Then
-
+Interlacing gives $\lambda_{j+1}\le\nu_j\le\lambda_j$. Since $\lambda$ is nonincreasing, we have
 $$
-\operatorname{sep}(\lambda,\nu,\nu')=0.
+\lambda_n\le\lambda_{j+1},\qquad \lambda_j\le\lambda_0,\qquad
+\lambda_n\le\lambda_{i+1},\qquad \lambda_i\le\lambda_0.
 $$
-
-Proof: since `nu' ≠ nu`, there is some `i : Fin n` with `nu' i ≠ nu i`. In the product defining `sep lam nu nu'`, look at the factor indexed by this `i`. Inside that factor, take the term indexed by `y=nu' i`. D4 applied to `h'` and the equality of `B0` values gives
-
+Thus
 $$
-\nu'_i\in \operatorname{Iset}(\lambda,B_0(\lambda,\nu),i).
+\nu_j-j-(y-i)=(\nu_j-y)+(i-j)
+\le \lambda_0-\lambda_n+(n-1),
 $$
-
-The choice `nu' i ≠ nu i` shows this `y` lies in the erased set
-
+and similarly
 $$
-(\operatorname{Iset}(\lambda,B_0(\lambda,\nu),i))\setminus\{\nu_i\}.
+\nu_j-j-(y-i)\ge \lambda_n-\lambda_0-(n-1).
+$$
+Here we use $0\le i,j\le n-1$, so $i-j\le n-1$ and $i-j\ge-(n-1)$. Therefore the absolute value is at most $\lambda_0-\lambda_n+n-1$, which is at most $W=\lambda_0-\lambda_n+n+1$.
+
+<!-- lean: Formalism.LogVandermondeBounds.flipTwoThree.sep_self_abs -->
+**Lemma 9 (Absolute bound for the self-separation product).**  
+Let $(\lambda,\nu)$ be interlacing. Then
+$$
+|\Phi(\nu,\nu)|\le W^{\,n\sum_{i=0}^{n-1}m_i}.
 $$
 
-Now `ev nu' (nu' i - i)` is a product over all `j : Fin n`; the factor with `j=i` is
-
+Proof. Since $\lambda$ is nonincreasing, $\lambda_0\ge\lambda_n$, so $W\ge n+1>0$. Fix $i$. By Lemma 7, the inner product over $y\in I_i(B(\nu))\setminus\{\nu_i\}$ has $m_i$ factors. For each such $y$, Lemma 8 gives
 $$
-\nu'_i-i-(\nu'_i-i)=0.
+|E_\nu(y-i)|
+=\prod_{j=0}^{n-1}\left|\nu_j-j-(y-i)\right|
+\le W^n.
 $$
-
-Thus the inner product is zero, and consequently the whole product `sep lam nu nu'` is zero. The proof uses D4 and the product-zero criterion.
-
----
-
-## D11. `Formalism.LogVandermondeBounds.flipTwoThree.interlacing_separation`
-
-The theorem asserts the proposition `InterlacingSeparation`. Unfolding the reference definition, it says:
-
-For every `n : ℕ`, every `lam : Fin (n+1) → ℤ`, and every `nu : Fin n → ℤ`, if
-
+Hence the absolute value of the inner product is at most
 $$
-\operatorname{Interlace}(\lambda,\nu),
+(W^n)^{m_i}=W^{n m_i}.
+$$
+Multiplying over $i=0,\ldots,n-1$ gives
+$$
+|\Phi(\nu,\nu)|
+\le \prod_{i=0}^{n-1}W^{n m_i}
+=W^{\,n\sum_{i=0}^{n-1}m_i}.
 $$
 
-then the following five assertions hold, in order:
-
-1. For every `nu' : Fin n → ℤ`, if `Interlace lam nu'` and `B0 lam nu' = B0 lam nu`, then for every `i : Fin n`,
-   
-
+<!-- lean: Formalism.LogVandermondeBounds.flipTwoThree.sep_other_zero -->
+**Lemma 10 (Separation against a different interlacing sequence vanishes).**  
+Let $(\lambda,\eta)$ be interlacing, suppose $B(\eta)=B(\nu)$, and suppose $\eta\ne\nu$. Then
 $$
-\nu'_i\in \operatorname{Iset}(\lambda,B_0(\lambda,\nu),i).
+\Phi(\nu,\eta)=0.
 $$
 
-2. For every `i j : Fin n`, if `i ≠ j`, then
-   
-
+Proof. Since $\eta\ne\nu$, choose $i$ with $\eta_i\ne\nu_i$. By Lemma 4, $\eta_i\in I_i(B(\nu))$. Hence $\eta_i$ belongs to the erased set $I_i(B(\nu))\setminus\{\nu_i\}$. In the inner product defining $\Phi(\nu,\eta)$ for this $i$, take the factor with $y=\eta_i$. Then
 $$
-\operatorname{Disjoint}\left(
-   (\operatorname{Iset}(\lambda,B_0(\lambda,\nu),i)).\mathrm{image}(y\mapsto y-(i:\mathbb Z)),
-   (\operatorname{Iset}(\lambda,B_0(\lambda,\nu),j)).\mathrm{image}(y\mapsto y-(j:\mathbb Z))
-   \right).
+E_\eta(\eta_i-i)=\prod_{j=0}^{n-1}\bigl(\eta_j-j-(\eta_i-i)\bigr)
 $$
+has a zero factor at $j=i$, namely $\eta_i-i-(\eta_i-i)=0$. Thus the inner product is zero, and therefore the whole product $\Phi(\nu,\eta)$ is zero.
 
-3. 
-   
-
+The interlacing separation assertion is the following statement: for every $n$, every integer sequence $\lambda$, and every interlacing integer sequence $\nu$, the following five conclusions hold. First, every integer sequence $\eta$ that interlaces with $\lambda$ and satisfies $B(\eta)=B(\nu)$ has $\eta_i\in I_i(B(\nu))$ for all $i$. Second, for all distinct $i,j$, the shifted sets $I_i(B(\nu))-i$ and $I_j(B(\nu))-j$ are disjoint. Third, $\Phi(\nu,\nu)\ne0$. Fourth,
 $$
-\operatorname{sep}(\lambda,\nu,\nu)\ne 0.
+|\Phi(\nu,\nu)|\le W^{\,n\sum_{i=0}^{n-1}m_i}.
 $$
+Fifth, every integer sequence $\eta$ that interlaces with $\lambda$, satisfies $B(\eta)=B(\nu)$, and satisfies $\eta\ne\nu$ has $\Phi(\nu,\eta)=0$.
 
-4. 
-   
+<!-- lean: Formalism.LogVandermondeBounds.flipTwoThree.interlacing_separation -->
+**Theorem 11 (Interlacing separation).**  
+The interlacing separation assertion holds.
 
-$$
-|\operatorname{sep}(\lambda,\nu,\nu)|
-   \le
-   \left(\lambda_0-\lambda_{\mathrm{last}(n)}+n+1\right)^{
-   n\cdot \sum_{i:Fin\,n}
-   \left(\min(\operatorname{len}(\lambda,i),B_0(\lambda,\nu))\right).\mathrm{toNat}
-   }.
-$$
-
-5. For every `nu' : Fin n → ℤ`, if `Interlace lam nu'`, `B0 lam nu' = B0 lam nu`, and `nu' ≠ nu`, then
-   
-
-$$
-\operatorname{sep}(\lambda,\nu,\nu')=0.
-$$
-
-Proof: introduce `n`, `lam`, `nu`, and the hypothesis `h : Interlace lam nu`. The proof supplies the five conjuncts in the stated order. The first conjunct is D4 with `b = B0 lam nu`. The second is D5 applied to `h.1`, with `b = B0 lam nu`. The third is D6 applied to `h`. The fourth is D9 applied to `h`. The fifth is D10. Thus the five earlier lemmas combine exactly into the proposition `InterlacingSeparation`.
+Proof. Let $n$, $\lambda$, and $\nu$ be arbitrary with $(\lambda,\nu)$ interlacing. The first conclusion is exactly Lemma 4. The second conclusion is Lemma 5 with $b=B(\nu)$; the required nonincreasing hypothesis on $\lambda$ is part of the interlacing hypothesis. The third conclusion is Lemma 6. The fourth conclusion is Lemma 9. The fifth conclusion is Lemma 10. Thus all five conclusions hold for every interlacing pair $(\lambda,\nu)$, which proves the assertion.

@@ -1,320 +1,268 @@
 ---
 module: "src/Formalism/LogVandermondeBounds/LogVandermondeProofs/LogVandermondeVariationUnbounded.lean"
-declarations: ["Formalism.LogVandermondeBounds.StandardLattice.abs_log_sub_le_of", "Formalism.LogVandermondeBounds.StandardLattice.abs_log_sub_le_log", "Formalism.LogVandermondeBounds.StandardLattice.gap_sum", "Formalism.LogVandermondeBounds.StandardLattice.ind_sum_le", "Formalism.LogVandermondeBounds.StandardLattice.inner_harm_le", "Formalism.LogVandermondeBounds.StandardLattice.harm_le", "Formalism.LogVandermondeBounds.StandardLattice.dist_cast", "Formalism.LogVandermondeBounds.StandardLattice.harm_double", "Formalism.LogVandermondeBounds.StandardLattice.variation_exponent_bound", "Formalism.LogVandermondeBounds.StandardLattice.variation_in_context"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "e46d8f3e7190c4f405761cf41e0510e981e1731e664d648a64e529364b55d4c0", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 11, "undecided": 1, "verified": 10, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module works in the namespace `Formalism.LogVandermondeBounds.StandardLattice` and opens the finite-set namespace `Finset`. All logarithms are the real logarithm `Real.log`. For a natural number $N$, $\operatorname{Fin}N$ denotes the finite type $\{0,\dots,N-1\}$, and for $a\in\operatorname{Fin}N$ we write $\operatorname{val}(a)$ for its underlying natural number. The order on $\operatorname{Fin}N$ is the order on underlying values. Sums written over $\operatorname{Fin}N$ or over filtered subsets are finite sums.
+The main results are two bounds for the change in the logarithmic Vandermonde sum \(V(u)\) when a word \(u\) is replaced by another word \(u'\) that is close to it pointwise and has the same endpoints. The central estimate is a pairwise bound (Lemma 8): each logarithmic difference \(\log(u(a)-u(b))-\log(u'(a)-u'(b))\) is controlled by a harmonic kernel \(2/((b-a-1)+1)\) plus endpoint corrections involving \(\log(1+\Delta)\). Summing over all pairs and using harmonic-sum estimates gives the global variation bound. Under the additional condition \(\log(1+\Delta)\le n+2\), the endpoint correction is absorbed and one obtains the simpler bound with constant \(8\).
 
-All quantified types occurring in this module are concrete types in `Type`: natural numbers, real numbers, and finite types $\operatorname{Fin}N$. There are no universe-polymorphic variables. The module introduces only theorem declarations; it introduces no definitions, structures, classes, or instances, and therefore no new noncomputability attributes. The reference notions `WordPair`, `vandLog`, `LogVandermondeVariation`, and `LogVandermondeVariationOfLogLe` are used as stated in the reference material.
+**Terminology (word pairs and the logarithmic Vandermonde sum).**  
+For \(N\in\mathbb N\), write \([N]=\{0,1,\dots,N-1\}\). For a function \(w:[N]\to\mathbb R\), define
+\[
+V(w)=\sum_{0\le a<b<N}\log(w(a)-w(b)).
+\]
+For \(n\in\mathbb N\), \(\Delta\in\mathbb R\), and \(u,u':[n+2]\to\mathbb R\), we call \((n,\Delta,u,u')\) a word pair if:
 
-## D1. `Formalism.LogVandermondeBounds.StandardLattice.abs_log_sub_le_of`
+1. \(0<\Delta\);
+2. for all \(a<b\) in \([n+2]\), one has \(u(a)-u(b)\ge1\) and \(u'(a)-u'(b)\ge1\);
+3. for every \(i\in[n+2]\), one has \(|u(i)-u'(i)|\le\Delta\);
+4. \(u(0)=u'(0)\) and \(u(n+1)=u'(n+1)\);
+5. for every \(i,j\in[n+2]\) with \(1\le i\), \(j=i+1\), and \(j\le n\), one has
+\[
+u(i)-u(j)\ge3\Delta,\qquad u'(i)-u'(j)\ge3\Delta.
+\]
 
-Let $x,y,m,e\in\mathbb R$. Assume
+**Terminology (harmonic sums).**  
+For \(N\in\mathbb N\), set
+\[
+H_N=\sum_{i=0}^{N-1}\frac{1}{i+1}.
+\]
+For \(N=0\) this is the empty sum.
 
-$$
-0<m,\qquad m\le x,\qquad m\le y,\qquad |x-y|\le e.
-$$
+<!-- lean: Formalism.LogVandermondeBounds.StandardLattice.abs_log_sub_le_of -->
+**Lemma 1 (Logarithmic difference controlled by a lower bound).** Let \(p,q,r,s\in\mathbb R\) with \(0<r\), \(r\le p\), \(r\le q\), and \(|p-q|\le s\). Then
+\[
+|\log p-\log q|\le \frac{s}{r}.
+\]
 
-Then
+Proof. Since \(p,q>0\), apply the inequality \(\log t\le t-1\) for \(t>0\) to \(t=p/q\) and to \(t=q/p\). This gives
+\[
+\log p-\log q\le \frac{p-q}{q},\qquad
+\log q-\log p\le \frac{q-p}{p}.
+\]
+From \(|p-q|\le s\) and \(r\le p,q\), both right-hand sides are at most \(s/r\). Hence both \(\log p-\log q\) and its negative are at most \(s/r\), so \(|\log p-\log q|\le s/r\). The hypothesis \(0<r\) and \(r\le p,q\) ensures all denominators are positive.
 
-$$
-|\log x-\log y|\le \frac{e}{m}.
-$$
+<!-- lean: Formalism.LogVandermondeBounds.StandardLattice.abs_log_sub_le_log -->
+**Lemma 2 (Logarithmic difference near one).** Let \(P,Q,S\in\mathbb R\) with \(1\le P\), \(1\le Q\), and \(|P-Q|\le S\). Then
+\[
+|\log P-\log Q|\le \log(1+S).
+\]
 
-Proof: The proof first derives $0<x$ and $0<y$. It applies the standard inequality $\log t\le t-1$ for $t>0$, first to $x/y$, giving
+Proof. Since \(|P-Q|\le S\), we have \(S\ge0\). From \(P-Q\le S\) and \(Q\ge1\), we get \(P/Q\le1+S/Q\le1+S\). Similarly \(Q/P\le1+S\). Both ratios are positive, so monotonicity of the logarithm gives
+\[
+\log P-\log Q\le \log(1+S),\qquad
+\log Q-\log P\le \log(1+S).
+\]
+Thus \(|\log P-\log Q|\le \log(1+S)\).
 
-$$
-\log x-\log y\le \frac{x-y}{y},
-$$
+<!-- lean: Formalism.LogVandermondeBounds.StandardLattice.gap_sum -->
+**Lemma 3 (Telescoping lower bound for separated indices).** Let \(n\in\mathbb N\), \(w:[n+2]\to\mathbb R\), and \(g\in\mathbb R\). Suppose that for every \(i,j\in[n+2]\) with \(1\le i\), \(j=i+1\), and \(j\le n\), one has
+\[
+g\le w(i)-w(j).
+\]
+Then for every \(a\in[n+2]\) with \(1\le a\), every \(m\in\mathbb N\), and every \(b\in[n+2]\) with \(b=a+m\) and \(b\le n\), one has
+\[
+g m\le w(a)-w(b).
+\]
 
-and then to $y/x$, giving
+Proof. Induct on \(m\). For \(m=0\), \(b=a\) and both sides are zero. For the step from \(m\) to \(m+1\), put \(c=a+m\). Then \(c+1=b\le n\), so the adjacent-gap hypothesis applies to \(c\) and \(b\):
+\[
+g\le w(c)-w(b).
+\]
+The induction hypothesis gives \(g m\le w(a)-w(c)\). Adding these inequalities yields \(g(m+1)\le w(a)-w(b)\). The index \(c\) lies in \([n+2]\) because \(c=a+m=b-1\le n-1\).
 
-$$
-\log y-\log x\le \frac{y-x}{x}.
-$$
-
-From $|x-y|\le e$ it obtains $-e\le x-y\le e$ and $0\le e$. Using positivity of $x,y,m$, it proves
-
-$$
-\frac{x-y}{y}\le \frac{e}{m},\qquad \frac{y-x}{x}\le \frac{e}{m}.
-$$
-
-Combining these two inequalities with the characterization of absolute value gives the claim.
-
-## D2. `Formalism.LogVandermondeBounds.StandardLattice.abs_log_sub_le_log`
-
-Let $x,y,e\in\mathbb R$. Assume
-
-$$
-1\le x,\qquad 1\le y,\qquad |x-y|\le e.
-$$
-
-Then
-
-$$
-|\log x-\log y|\le \log(1+e).
-$$
-
-Proof: The proof derives $0<x$, $0<y$, and $0\le e$, and uses $|x-y|\le e$ to get $x-y\le e$ and $y-x\le e$. It rewrites $\log x-\log y$ as $\log(x/y)$ and applies monotonicity of the logarithm to show
-
-$$
-\log x-\log y\le \log(1+e).
-$$
-
-Similarly, it rewrites $\log y-\log x$ as $\log(y/x)$ and shows
-
-$$
-\log y-\log x\le \log(1+e).
-$$
-
-The absolute-value inequality follows.
-
-## D3. `Formalism.LogVandermondeBounds.StandardLattice.gap_sum`
-
-Let $n$ be a natural number, let $u:\operatorname{Fin}(n+2)\to\mathbb R$, let $g\in\mathbb R$, and suppose that for all $i,j\in\operatorname{Fin}(n+2)$,
-
-$$
-1\le \operatorname{val}(i),\qquad \operatorname{val}(j)=\operatorname{val}(i)+1,\qquad \operatorname{val}(j)\le n
-$$
-
-imply
-
-$$
-g\le u(i)-u(j).
-$$
-
-Let $a\in\operatorname{Fin}(n+2)$ satisfy $1\le \operatorname{val}(a)$. Then for every natural number $m$ and every $b\in\operatorname{Fin}(n+2)$, if
-
-$$
-\operatorname{val}(b)=\operatorname{val}(a)+m
-\quad\text{and}\quad
-\operatorname{val}(b)\le n,
-$$
-
-then
-
-$$
-g\cdot m\le u(a)-u(b),
-$$
-
-where $m$ is regarded as a real number in the product.
-
-Proof: The proof is by induction on $m$. For $m=0$, the condition $\operatorname{val}(b)=\operatorname{val}(a)$ forces $b=a$, and the inequality reduces to $0\le u(a)-u(a)$. For the successor step, one introduces the index $c\in\operatorname{Fin}(n+2)$ with $\operatorname{val}(c)=\operatorname{val}(a)+m$. The induction hypothesis gives $g\cdot m\le u(a)-u(c)$, and the assumed adjacent-gap hypothesis applied to $c$ and $b$ gives $g\le u(c)-u(b)$. Adding these inequalities yields $g\cdot(m+1)\le u(a)-u(b)$.
-
-## D4. `Formalism.LogVandermondeBounds.StandardLattice.ind_sum_le`
-
-Let $N$ be a natural number, let $a_0,b_0\in\operatorname{Fin}N$, let $L\in\mathbb R$, and assume $0\le L$. Then
-
-$$
-\sum_{a\in\operatorname{Fin}N}\ \sum_{\substack{b\in\operatorname{Fin}N\\ a<b}}
+<!-- lean: Formalism.LogVandermondeBounds.StandardLattice.ind_sum_le -->
+**Lemma 4 (Single indicator pair contributes at most its mass).** Let \(N\in\mathbb N\), \(a_0,b_0\in[N]\), and \(L\in\mathbb R\) with \(L\ge0\). Then
+\[
+\sum_{a\in[N]}\sum_{\substack{b\in[N]\\a<b}}
 \begin{cases}
-L, & a=a_0\text{ and }b=b_0,\\
-0, & \text{otherwise},
+L,& a=a_0\text{ and }b=b_0,\\
+0,&\text{otherwise}
 \end{cases}
 \le L.
-$$
+\]
 
-Proof: For each fixed $a$, the inner sum is either $0$ or $L$: if $a=a_0$, it selects the possible term with $b=b_0$, and otherwise every term is zero. Since $L\ge0$, each inner sum is at most $L$ when $a=a_0$, and is zero otherwise. Summing over $a$, only the $a=a_0$ term can contribute, and its value is at most $L$; in fact the total is exactly $L$ if the corresponding pair satisfies the filter, and $0$ otherwise. The proof uses the finite-sum evaluation lemma for indicator sums and the nonnegativity of $L$.
+Proof. Fix \(a\). The inner sum over \(b\) with \(a<b\) contains at most one nonzero term, namely when \(a=a_0\) and \(b=b_0\). It is therefore at most \(L\) when \(a=a_0\), and it is \(0\) otherwise; nonnegativity of \(L\) is used when the relevant \(b_0\) is not admissible. Summing over \(a\), only \(a=a_0\) can contribute, so the total is at most \(L\).
 
-## D5. `Formalism.LogVandermondeBounds.StandardLattice.inner_harm_le`
+<!-- lean: Formalism.LogVandermondeBounds.StandardLattice.inner_harm_le -->
+**Lemma 5 (Harmonic bound for pairs above a fixed index).** Let \(N\in\mathbb N\) and \(c\in[N]\). Then
+\[
+\sum_{\substack{b\in[N]\\c<b}}\frac{1}{(b-c-1)+1}\le H_N,
+\]
+where \(b-c-1\) is the natural-number difference.
 
-Let $N$ be a natural number and let $a\in\operatorname{Fin}N$. Then
+Proof. For \(b>c\), the map \(b\mapsto b-c-1\) is injective, and its image is contained in \(\{0,1,\dots,N-1\}\). Reindexing the left-hand sum gives a sum of nonnegative terms over a subset of \(\{0,1,\dots,N-1\}\), hence it is at most the full harmonic sum \(H_N\).
 
-$$
-\sum_{\substack{b\in\operatorname{Fin}N\\ a<b}}
-\frac{1}{\bigl((\operatorname{val}(b)-\operatorname{val}(a)-1)_{\mathbb N}\bigr)_{\mathbb R}+1}
-\le
-\sum_{i=0}^{N-1}\frac{1}{i+1},
-$$
+<!-- lean: Formalism.LogVandermondeBounds.StandardLattice.harm_le -->
+**Lemma 6 (Harmonic sum bounded by logarithm).** For every \(N\ge1\),
+\[
+H_N=\sum_{i=0}^{N-1}\frac{1}{i+1}\le 1+\log N.
+\]
+For \(N=0\) the sum is empty and the assertion is trivial.
 
-where the subtraction inside the first denominator is natural-number subtraction, then cast to a real number, and then increased by $1$.
+Proof. This is the standard harmonic estimate \(H_N\le1+\log N\), obtained by comparing the sum with the integral of \(1/x\) from \(1\) to \(N\).
 
-Proof: The proof rewrites the left-hand sum by the image of the map
+<!-- lean: Formalism.LogVandermondeBounds.StandardLattice.dist_cast -->
+**Lemma 7 (Arithmetic of index gaps).** Let \(N\in\mathbb N\), \(i,j\in[N]\), and \(i<j\). Then
+\[
+((j-i-1)+1)=j-i
+\]
+as real numbers, where \(j-i-1\) is the natural-number difference.
 
-$$
-b\mapsto \operatorname{val}(b)-\operatorname{val}(a)-1
-$$
+Proof. Since \(i<j\), in natural numbers we have \(j-i-1+1=j-i\). Casting this equality to \(\mathbb R\) gives the claim.
 
-on the filtered set $a<b$. This map is injective on that set: equal values force equal underlying natural numbers and hence equal elements of $\operatorname{Fin}N$. Its image is contained in $\{0,\dots,N-1\}$. Since the summands are nonnegative, the sum over this image is at most the full sum over all $i\in\{0,\dots,N-1\}$. This is exactly the stated inequality.
-
-## D6. `Formalism.LogVandermondeBounds.StandardLattice.harm_le`
-
-For every natural number $N$,
-
-$$
-\sum_{i=0}^{N-1}\frac{1}{i+1}\le 1+\log N.
-$$
-
-Proof: The proof applies the Mathlib harmonic-number estimate `harmonic_le_one_add_log` for $N$, then casts the rational harmonic sum to a real sum and rewrites the terms as $1/(i+1)$. This gives the stated real inequality.
-
-## D7. `Formalism.LogVandermondeBounds.StandardLattice.dist_cast`
-
-Let $N$ be a natural number and let $a,b\in\operatorname{Fin}N$ with $a<b$. Then
-
-$$
-\bigl((\operatorname{val}(b)-\operatorname{val}(a)-1)_{\mathbb N}\bigr)_{\mathbb R}+1
-=
-\operatorname{val}(b)-\operatorname{val}(a),
-$$
-
-where the right-hand side is computed in $\mathbb R$.
-
-Proof: From $a<b$, one has $\operatorname{val}(a)<\operatorname{val}(b)$. The natural-number identity
-
-$$
-\operatorname{val}(b)-\operatorname{val}(a)-1+1+\operatorname{val}(a)=\operatorname{val}(b)
-$$
-
-is then cast to the real numbers, and a short linear rearrangement gives the equality.
-
-## D8. `Formalism.LogVandermondeBounds.StandardLattice.pair_bound`
-
-Let $n$ be a natural number, let $\Delta\in\mathbb R$, let $u,u':\operatorname{Fin}(n+2)\to\mathbb R$, and assume `WordPair n Δ u u'`. For all $a,b\in\operatorname{Fin}(n+2)$ with $a<b$,
-
-$$
+<!-- lean: Formalism.LogVandermondeBounds.StandardLattice.pair_bound -->
+**Lemma 8 (Pairwise logarithmic difference bound).** Let \(n\in\mathbb N\), \(\Delta\in\mathbb R\), \(u,u':[n+2]\to\mathbb R\), and suppose \((n,\Delta,u,u')\) is a word pair. For all \(a<b\) in \([n+2]\),
+\[
 \begin{aligned}
 &\left|\log(u(a)-u(b))-\log(u'(a)-u'(b))\right|\\
-&\le
-\frac{2}{\bigl((\operatorname{val}(b)-\operatorname{val}(a)-1)_{\mathbb N}\bigr)_{\mathbb R}+1}
-+
-\left(
-\begin{cases}
-\log(1+\Delta), & a=0_{n+2}\text{ and }b=1_{n+2},\\
-0, & \text{otherwise}
-\end{cases}
-\right.\\
-&\qquad\qquad\qquad\qquad
-\left.
-+
-\begin{cases}
-\log(1+\Delta), & a=n_{n+2}\text{ and }b=(n+1)_{n+2},\\
-0, & \text{otherwise}
-\end{cases}
-\right),
+&\le \frac{2}{(b-a-1)+1}
++ \left(\mathbf{1}_{a=0,\,b=1}\log(1+\Delta)
++\mathbf{1}_{a=n,\,b=n+1}\log(1+\Delta)\right),
 \end{aligned}
-$$
+\]
+where \(\mathbf{1}_{E}\) is \(1\) when \(E\) holds and \(0\) otherwise, and \(b-a-1\) is the natural-number difference.
 
-where $0_{n+2}$ is the element of value $0$, $1_{n+2}$ is the element of value $1$, $n_{n+2}$ is the element of value $n$, and $(n+1)_{n+2}$ is the last element of value $n+1$.
+Proof. The following alternatives exhaust all possibilities for \(a<b\) (taking the first applicable in overlap cases).
 
-Proof: The proof unpacks `WordPair n Δ u u'` into its positivity of $\Delta$, the two lower-gap bounds $1\le u(a)-u(b)$ and $1\le u'(a)-u'(b)$ for $a<b$, the pointwise closeness $|u(i)-u'(i)|\le\Delta$, the two endpoint equalities, and the adjacent-gap lower bounds involving $3\Delta$. It first sets $H=\log(1+\Delta)$, which is nonnegative because $\Delta>0$. By D7, the denominator in the statement is the real number $\operatorname{val}(b)-\operatorname{val}(a)$. The proof also invokes D3 twice, once for $u$ with gap $3\Delta$ and once for $u'$ with gap $3\Delta$, to convert adjacent gaps into lower bounds over intervals.
+1. \(a=0\) and \(b=n+1\). The endpoint equalities give \(u(a)-u(b)=u'(a)-u'(b)\), so the left-hand side is \(0\). The right-hand side is nonnegative because \(\Delta>0\) implies \(\log(1+\Delta)\ge0\).
 
-It then splits into six cases according to the positions of $a$ and $b$:
+2. \(a=0\) and \(b=1\). The word-pair condition gives \(u(0)-u(1)\ge1\) and \(u'(0)-u'(1)\ge1\). Also \(u(0)=u'(0)\), so
+\[
+|(u(0)-u(1))-(u'(0)-u'(1))|=|u(1)-u'(1)|\le\Delta.
+\]
+By Lemma 2, the logarithmic difference is at most \(\log(1+\Delta)\). The harmonic term is \(2/((1-0-1)+1)=2\), and the right-hand side contains the first indicator term \(\log(1+\Delta)\) (and possibly another nonnegative indicator term). Hence the bound holds.
 
-1. $a=0$ and $b=n+1$. The endpoint equalities make the two logarithms equal, so the left-hand side is $0$.
-2. $a=0$ and $b=1$. The endpoint equality at $0$ and closeness at $b$ give $|(u(a)-u(b))-(u'(a)-u'(b))|\le\Delta$. D2, together with the lower-gap bounds, gives the logarithmic difference at most $H$, and the first indicator contributes exactly $H$.
-3. $a=n$ and $b=n+1$. This is symmetric to the previous case, using the endpoint equality at the last index and the second indicator.
-4. $a=0$ and $2\le \operatorname{val}(b)\le n$. D3 from $1$ to $b$ gives $3\Delta(\operatorname{val}(b)-1)\le u(1)-u(b)$, and the lower gap from $0$ to $1$ makes $u(0)-u(b)$ at least this quantity. The same holds for $u'$. The endpoint equality at $0$ and closeness at $b$ give $|(u(a)-u(b))-(u'(a)-u'(b))|\le\Delta$. Applying D1 with $m=3\Delta(\operatorname{val}(b)-1)$ and $e=\Delta$ bounds the logarithmic difference by $\Delta/(3\Delta(\operatorname{val}(b)-1))$, which is at most $2/(\operatorname{val}(b)-\operatorname{val}(a))$. The indicator terms are nonnegative.
-5. $1\le \operatorname{val}(a)$, $\operatorname{val}(a)+1\le n$, and $b=n+1$. This is symmetric to the previous case, using D3 from $a$ to $n$ and the endpoint equality at the last index.
-6. $1\le \operatorname{val}(a)$ and $\operatorname{val}(b)\le n$. D3 from $a$ to $b$ gives $3\Delta(\operatorname{val}(b)-\operatorname{val}(a))\le u(a)-u(b)$, and the same for $u'$. Closeness at $a$ and $b$ gives $|(u(a)-u(b))-(u'(a)-u'(b))|\le 2\Delta$. Applying D1 with $m=3\Delta(\operatorname{val}(b)-\operatorname{val}(a))$ and $e=2\Delta$ gives the reciprocal bound.
+3. \(a=n\) and \(b=n+1\). Similarly, \(u(n+1)=u'(n+1)\), so
+\[
+|(u(n)-u(n+1))-(u'(n)-u'(n+1))|=|u(n)-u'(n)|\le\Delta.
+\]
+Lemma 2 gives a logarithmic difference at most \(\log(1+\Delta)\). The harmonic term is \(2\), and the second indicator term is present. Done.
 
-In every case, adding the nonnegative indicator terms yields the stated inequality.
+4. \(a=0\) and \(2\le b\le n\). Apply Lemma 3 to \(u\) and \(u'\) starting at index \(1\), with \(m=b-1\) and \(g=3\Delta\). The internal-gap condition gives
+\[
+u(1)-u(b)\ge3\Delta(b-1),\qquad u'(1)-u'(b)\ge3\Delta(b-1).
+\]
+Since \(u(0)-u(1)\ge1\) and \(u'(0)-u'(1)\ge1\), we get
+\[
+u(0)-u(b)\ge3\Delta(b-1),\qquad u'(0)-u'(b)\ge3\Delta(b-1).
+\]
+Also \(u(0)=u'(0)\), so
+\[
+|(u(0)-u(b))-(u'(0)-u'(b))|=|u(b)-u'(b)|\le\Delta.
+\]
+Apply Lemma 1 with lower bound \(3\Delta(b-1)>0\) and error \(\Delta\). The logarithmic difference is at most
+\[
+\frac{\Delta}{3\Delta(b-1)}=\frac{1}{3(b-1)}\le\frac{2}{b}
+\]
+because \(b\ge2\). The harmonic term is \(2/((b-0-1)+1)=2/b\), and the indicator terms vanish.
 
-## D9. `Formalism.LogVandermondeBounds.StandardLattice.harm_double`
+5. \(1\le a\le n-1\) and \(b=n+1\). Apply Lemma 3 to \(u\) and \(u'\) starting at \(a\), with \(m=n-a\) and \(g=3\Delta\). The internal-gap condition gives
+\[
+u(a)-u(n)\ge3\Delta(n-a),\qquad u'(a)-u'(n)\ge3\Delta(n-a).
+\]
+Adding \(u(n)-u(n+1)\ge1\) and \(u'(n)-u'(n+1)\ge1\), we obtain
+\[
+u(a)-u(n+1)\ge3\Delta(n-a),\qquad u'(a)-u'(n+1)\ge3\Delta(n-a).
+\]
+Since \(u(n+1)=u'(n+1)\),
+\[
+|(u(a)-u(n+1))-(u'(a)-u'(n+1))|=|u(a)-u'(a)|\le\Delta.
+\]
+Lemma 1 with lower bound \(3\Delta(n-a)>0\) and error \(\Delta\) gives a logarithmic difference at most
+\[
+\frac{\Delta}{3\Delta(n-a)}=\frac{1}{3(n-a)}\le\frac{2}{n+1-a}.
+\]
+The harmonic term is \(2/((n+1-a-1)+1)=2/(n+1-a)\), and the indicators vanish.
 
-For every natural number $N$,
+6. \(1\le a\) and \(b\le n\). Apply Lemma 3 to \(u\) and \(u'\) starting at \(a\), with \(m=b-a\) and \(g=3\Delta\). Then
+\[
+u(a)-u(b)\ge3\Delta(b-a),\qquad u'(a)-u'(b)\ge3\Delta(b-a).
+\]
+The closeness condition at both endpoints gives
+\[
+|(u(a)-u(b))-(u'(a)-u'(b))|
+\le |u(a)-u'(a)|+|u(b)-u'(b)|\le2\Delta.
+\]
+Lemma 1 with lower bound \(3\Delta(b-a)>0\) and error \(2\Delta\) gives a logarithmic difference at most
+\[
+\frac{2\Delta}{3\Delta(b-a)}=\frac{2}{3(b-a)}\le\frac{2}{b-a}.
+\]
+The harmonic term is \(2/((b-a-1)+1)=2/(b-a)\), and the indicators vanish.
 
-$$
-\sum_{a\in\operatorname{Fin}N}\ \sum_{\substack{b\in\operatorname{Fin}N\\ a<b}}
-\frac{2}{\bigl((\operatorname{val}(b)-\operatorname{val}(a)-1)_{\mathbb N}\bigr)_{\mathbb R}+1}
-\le
-2N(1+\log N),
-$$
+<!-- lean: Formalism.LogVandermondeBounds.StandardLattice.harm_double -->
+**Lemma 9 (Double harmonic sum bound).** For every \(N\in\mathbb N\),
+\[
+\sum_{c\in[N]}\sum_{\substack{d\in[N]\\c<d}}\frac{2}{(d-c-1)+1}
+\le 2N(1+\log N),
+\]
+where \(d-c-1\) is the natural-number difference.
 
-where $N$ on the right is regarded as a real number.
+Proof. For fixed \(c\), Lemma 5 gives
+\[
+\sum_{d>c}\frac{2}{(d-c-1)+1}
+=2\sum_{d>c}\frac{1}{(d-c-1)+1}
+\le 2H_N.
+\]
+By Lemma 6, \(H_N\le1+\log N\). Summing over the \(N\) choices of \(c\) yields \(2N(1+\log N)\). For \(N=0\) the sum is empty and the inequality is trivial.
 
-Proof: For each fixed $a$, D5 bounds the inner sum with numerator $1$ by the harmonic sum $\sum_{i=0}^{N-1}1/(i+1)$. D6 then bounds that harmonic sum by $1+\log N$. Multiplying by $2$ gives an inner bound of $2(1+\log N)$. Summing this constant over the $N$ possible values of $a$ gives $N\cdot 2(1+\log N)=2N(1+\log N)$.
+<!-- lean: Formalism.LogVandermondeBounds.StandardLattice.variation_exponent_bound -->
+**Theorem 10 (Uniform bound for logarithmic Vandermonde variation).** For every \(n\in\mathbb N\), \(\Delta\in\mathbb R\), and \(u,u':[n+2]\to\mathbb R\), if \((n,\Delta,u,u')\) is a word pair, then
+\[
+|V(u)-V(u')|
+\le 6(n+2)(1+\log(n+2))+2\log(1+\Delta).
+\]
 
-## D10. `Formalism.LogVandermondeBounds.StandardLattice.variation_exponent_bound`
+Proof. Write \(N=n+2\). By linearity of finite sums,
+\[
+V(u)-V(u')=\sum_{a<b}\bigl(\log(u(a)-u(b))-\log(u'(a)-u'(b))\bigr).
+\]
+The triangle inequality and Lemma 8 give
+\[
+\begin{aligned}
+|V(u)-V(u')|
+&\le \sum_{a<b}\frac{2}{(b-a-1)+1}\\
+&\quad+\sum_{a<b}\mathbf{1}_{a=0,b=1}\log(1+\Delta)
++\sum_{a<b}\mathbf{1}_{a=n,b=n+1}\log(1+\Delta).
+\end{aligned}
+\]
+By Lemma 9 with \(N=n+2\), the first sum is at most \(2(n+2)(1+\log(n+2))\). Since \(\Delta>0\), the number \(L=\log(1+\Delta)\) is nonnegative. Lemma 4 shows that each indicator double sum is at most \(L\). Hence
+\[
+|V(u)-V(u')|
+\le 2(n+2)(1+\log(n+2))+2\log(1+\Delta).
+\]
+Because \((n+2)(1+\log(n+2))\ge0\), this is at most the stated bound with coefficient \(6\).
 
-The theorem has statement exactly `LogVandermondeVariation`. Explicitly, for every natural number $n$, every $\Delta\in\mathbb R$, and every pair of functions $u,u':\operatorname{Fin}(n+2)\to\mathbb R$, if `WordPair n Δ u u'` holds, then
-
-$$
-|\operatorname{vandLog}(u)-\operatorname{vandLog}(u')|
-\le
-6(n+2)\bigl(1+\log(n+2)\bigr)+2\log(1+\Delta),
-$$
-
-where $n+2$ is regarded as a real number.
-
-Proof: The proof begins by rewriting
-
-$$
-\operatorname{vandLog}(u)-\operatorname{vandLog}(u')
-=
-\sum_{a\in\operatorname{Fin}(n+2)}
-\sum_{\substack{b\in\operatorname{Fin}(n+2)\\ a<b}}
-\left(\log(u(a)-u(b))-\log(u'(a)-u'(b))\right).
-$$
-
-It then applies the triangle inequality for finite sums twice, bounding the absolute value of the double sum by the double sum of the absolute values of the summands. For each pair $a<b$, D8 gives a bound by the reciprocal term $2/(((\operatorname{val}(b)-\operatorname{val}(a)-1)_{\mathbb N})_{\mathbb R}+1)$ plus two endpoint indicators involving $\log(1+\Delta)$.
-
-After summing, the reciprocal part is bounded by D9 with $N=n+2$, giving at most
-
-$$
-2(n+2)\bigl(1+\log(n+2)\bigr).
-$$
-
-Each of the two endpoint-indicator sums is bounded by D4 with $L=\log(1+\Delta)$. The nonnegativity of this $L$ follows from $\Delta>0$. Thus the total is at most
-
-$$
-2(n+2)\bigl(1+\log(n+2)\bigr)+2\log(1+\Delta).
-$$
-
-Finally, since $(n+2)(1+\log(n+2))\ge0$, this is at most
-
-$$
-6(n+2)\bigl(1+\log(n+2)\bigr)+2\log(1+\Delta),
-$$
-
-which is the claimed bound.
-
-## D11. `Formalism.LogVandermondeBounds.StandardLattice.variation_in_context`
-
-The theorem has statement exactly `LogVandermondeVariationOfLogLe`. Explicitly, for every natural number $n$, every $\Delta\in\mathbb R$, and every pair of functions $u,u':\operatorname{Fin}(n+2)\to\mathbb R$, if `WordPair n Δ u u'` holds and
-
-$$
+<!-- lean: Formalism.LogVandermondeBounds.StandardLattice.variation_in_context -->
+**Theorem 11 (Variation bound under a logarithmic size condition).** For every \(n\in\mathbb N\), \(\Delta\in\mathbb R\), and \(u,u':[n+2]\to\mathbb R\), if \((n,\Delta,u,u')\) is a word pair and
+\[
 \log(1+\Delta)\le n+2,
-$$
-
+\]
 then
+\[
+|V(u)-V(u')|\le 8(n+2)(1+\log(n+2)).
+\]
 
-$$
-|\operatorname{vandLog}(u)-\operatorname{vandLog}(u')|
-\le
-8(n+2)\bigl(1+\log(n+2)\bigr),
-$$
-
-where $n+2$ is regarded as a real number.
-
-Proof: The proof applies D10 to obtain
-
-$$
-|\operatorname{vandLog}(u)-\operatorname{vandLog}(u')|
-\le
-6(n+2)\bigl(1+\log(n+2)\bigr)+2\log(1+\Delta).
-$$
-
-Using $\log(1+\Delta)\le n+2$, the right-hand side is at most
-
-$$
-6(n+2)\bigl(1+\log(n+2)\bigr)+2(n+2).
-$$
-
-Since $\log(n+2)\ge0$, one has $(n+2)\log(n+2)\ge0$, and therefore
-
-$$
-6(n+2)\bigl(1+\log(n+2)\bigr)+2(n+2)
-\le
-8(n+2)\bigl(1+\log(n+2)\bigr).
-$$
-
-This gives the stated bound.
+Proof. By Theorem 10,
+\[
+|V(u)-V(u')|
+\le 6(n+2)(1+\log(n+2))+2\log(1+\Delta).
+\]
+The hypothesis gives \(2\log(1+\Delta)\le2(n+2)\). Since \(n+2\ge2\), we have \(\log(n+2)\ge0\), hence
+\[
+2(n+2)\le2(n+2)(1+\log(n+2)).
+\]
+Therefore
+\[
+|V(u)-V(u')|
+\le 6(n+2)(1+\log(n+2))+2(n+2)(1+\log(n+2))
+=8(n+2)(1+\log(n+2)).
+\]
+This completes the proof.

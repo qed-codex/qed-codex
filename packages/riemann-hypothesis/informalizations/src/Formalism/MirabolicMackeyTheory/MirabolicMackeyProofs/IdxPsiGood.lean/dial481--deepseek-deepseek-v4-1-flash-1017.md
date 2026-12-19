@@ -1,213 +1,233 @@
 ---
 module: "src/Formalism/MirabolicMackeyTheory/MirabolicMackeyProofs/IdxPsiGood.lean"
-declarations: ["Formalism.EigenvalueLevelCeiling.mem_sc", "Formalism.EigenvalueLevelCeiling.idxPsiGood_of"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "c6527aded92a46d557e4cb18f3250fe595938f2e46f957ca9b2724b5f9e36920", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 2, "undecided": 0, "verified": 2, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `Formalism.EigenvalueLevelCeiling`. It opens the namespaces `Module`, `NumberField`, `IsDedekindDomain`, and `Formalism.DivisionValues`. The notation $\mathcal O_K$ denotes `NumberField.RingOfIntegers K`. The module contains only the two theorems listed below; it introduces no definitions, structures, classes, instances, or noncomputable declarations.
+This module proves two facts in the theory of relative indices of lattices. The first is a membership description of the image of an \(\mathcal O_K\)-submodule under multiplication by a scalar. The second derives a large “good index” property from four index axioms: monotonicity of the relative index, a scaling law, a cut inequality, and a lattice-intersection property. The central idea is to reduce the required estimate for an intersection \(Z_\psi\cap V_0\) to the scaling law and the cut inequality, and then compare the resulting indices by monotonicity.
 
-In D1, the ambient variables are: $K$ is a type in `Type` with `Field K`; $Z$ is a type in `Type` with `AddCommGroup Z`, `Module K Z`, `Module (𝒪 K) Z`, and `IsScalarTower (𝒪 K) K Z`. There is no `NumberField K` or `StarRing K` assumption in D1. The parameters $a:K$, $A:\operatorname{Submodule}(𝒪 K,Z)$, and $x:Z$ are explicit.
+Let \(K\) be a field, let \(\mathcal O_K\) be its ring of integers, and let \(Z\) be an additive commutative group equipped with a \(K\)-module structure and an \(\mathcal O_K\)-module structure satisfying the scalar-tower compatibility
+\[
+(r a)z=r(az)
+\]
+for all \(r\in\mathcal O_K\), \(a\in K\), and \(z\in Z\). For \(a\in K\) and an \(\mathcal O_K\)-submodule \(U\subseteq Z\), define the scalar image
+\[
+\operatorname{sc}(a,U)=\{x\in Z:\exists y\in U,\ x=a y\}.
+\]
+The scalar-tower compatibility makes \(\operatorname{sc}(a,U)\) an \(\mathcal O_K\)-submodule of \(Z\).
 
-D2 has no explicit type parameters. Its four hypotheses are the propositions `Formalism.EigenvalueLevelCeiling.IdxMono`, `Formalism.EigenvalueLevelCeiling.IdxScaleIn`, `Formalism.EigenvalueLevelCeiling.IdxCutLe`, and `Formalism.EigenvalueLevelCeiling.LatInter`; its conclusion is `Formalism.EigenvalueLevelCeiling.IdxPsiGood`. All quantified types appearing inside those predicates are in `Type`, as recorded in the reference material.
+<!-- lean: Formalism.EigenvalueLevelCeiling.mem_sc -->
+**Theorem 1 (Membership in a scalar image).** Under the above hypotheses, for every \(a\in K\), every \(\mathcal O_K\)-submodule \(U\subseteq Z\), and every \(x\in Z\), one has
+\[
+x\in\operatorname{sc}(a,U)
+\iff
+\exists y\in U,\ x=a y.
+\]
+This is immediate from the definition of \(\operatorname{sc}(a,U)\) as the image of \(U\) under multiplication by \(a\).
 
-D1. `Formalism.EigenvalueLevelCeiling.mem_sc` (theorem)
+For a \(K\)-submodule \(W\subseteq Z\) and an \(\mathcal O_K\)-submodule \(A\subseteq Z\), say that \(A\) is a lattice in \(W\), written \(\operatorname{IsLat}_W(A)\), if \(A\) is finitely generated as an \(\mathcal O_K\)-module and the \(K\)-linear span of \(A\) is \(W\). For a \(K\)-submodule \(W\subseteq Z\) and an \(\mathcal O_K\)-submodule \(A\subseteq Z\), define the cut
+\[
+\operatorname{cut}(W,A)=A\cap W,
+\]
+where \(W\) is regarded as an \(\mathcal O_K\)-module by restriction of scalars.
 
-Let $K$ be a field, let $Z$ be an additive commutative group with a $K$-module structure and an $𝒪_K$-module structure compatible via a scalar tower from $𝒪_K$ to $K$. For every $a:K$, every $𝒪_K$-submodule $A\subseteq Z$, and every $x\in Z$, the theorem states
-
-$$
-x\in \operatorname{sc}(a,A)
-\quad\Longleftrightarrow\quad
-\exists y\in A,\; a\cdot y=x .
-$$
-
-Here $\operatorname{sc}$ is `Formalism.EigenvalueLevelCeiling.sc`, and the scalar multiplication $a\cdot y$ is the $K$-module action on $Z$.
-
-The proof unfolds the definition of `sc`, rewrites membership in a submodule map as membership in the image of the map $y\mapsto a\cdot y$ restricted to $𝒪_K$-scalars, and then uses the definition of that image. Thus membership on the left is exactly the existence of $y\in A$ with $a\cdot y=x$. No other earlier result is used.
-
-D2. `Formalism.EigenvalueLevelCeiling.idxPsiGood_of` (theorem)
-
-The theorem states that if the four propositions `Formalism.EigenvalueLevelCeiling.IdxMono`, `Formalism.EigenvalueLevelCeiling.IdxScaleIn`, `Formalism.EigenvalueLevelCeiling.IdxCutLe`, and `Formalism.EigenvalueLevelCeiling.LatInter` all hold, then `Formalism.EigenvalueLevelCeiling.IdxPsiGood` holds:
-
-$$
-\texttt{IdxMono}\to
-\texttt{IdxScaleIn}\to
-\texttt{IdxCutLe}\to
-\texttt{LatInter}\to
-\texttt{IdxPsiGood}.
-$$
-
-There are no additional explicit parameters.
-
-The proof begins by unfolding `IdxPsiGood` and introducing the data and hypotheses appearing there. In the proof description below, write
-
-$$
-\ell_w(A,B)=\operatorname{lix}(w,A,B),\qquad
-v_w(a)=\operatorname{vw}(w,a),\qquad
-\operatorname{sc}_a(A)=\operatorname{sc}(a,A),
-$$
-
-and write $\operatorname{cut}_W(A)=\operatorname{cut}(W,A)$.
-
-The proof first establishes a cut-composition identity: if $W'\le W$, then
-
-$$
-\operatorname{cut}_{W'}\bigl(\operatorname{cut}_W(A)\bigr)
+Let \(w\) be a height-one prime ideal of \(\mathcal O_K\). For an \(\mathcal O_K\)-submodule \(A\subseteq Z\), define its saturation at \(w\) by
+\[
+A_w^{\mathrm{sat}}
 =
-\operatorname{cut}_{W'}(A).
-$$
-
-It then sets
-
-$$
-L=Z_\psi\cap V_0,\qquad
-N=M\cap \operatorname{sc}_{a^{-1}}(\mathrm{Th}).
-$$
-
-It invokes `Formalism.DivisionValues.valuation_basic_properties` for $w$, and later uses it to compute $v_w(a\sigma^{-1})$.
-
-Using `LatInter` applied to $M$, $\mathrm{Th}$, and the nonzero scalar $a^{-1}$, it obtains that $N$ is a lattice in the whole space, i.e. `IsLatIn ⊤ N`. Using `IdxCutLe` repeatedly, it obtains the lattice assertions for the cuts of $M,N,\mathrm{Th}_K$ to $L$ and to $Z_\psi$. In particular it proves that $\operatorname{cut}_L(M)$, $\operatorname{cut}_L(N)$, $\operatorname{cut}_{Z_\psi}(M)$, $\operatorname{cut}_{Z_\psi}(N)$, and $\operatorname{cut}_{Z_\psi}(\mathrm{Th}_K)$ are lattices over the appropriate spaces.
-
-Next it shows that $\mathrm{Th}_0$ is a lattice in $Z_\psi$. The finite-generation part is the given hypothesis `Th0.FG`. For the span equality, one inclusion follows from $\mathrm{Th}_0\le Z_\psi$. For the reverse inclusion, it applies `IdxScaleIn` to the scalar $u$ and the lattice $\operatorname{cut}_{Z_\psi}(\mathrm{Th}_K)$, using $u\neq0$. This shows that
-
-$$
-\operatorname{sc}_u\bigl(\operatorname{cut}_{Z_\psi}(\mathrm{Th}_K)\bigr)
-$$
-
-is a lattice in $Z_\psi$, so its $K$-span is $Z_\psi$. The hypothesis
-
-$$
-\operatorname{sc}_u\bigl(\operatorname{cut}_{Z_\psi}(\mathrm{Th}_K)\bigr)\le \mathrm{Th}_0
-$$
-
-then gives the reverse span inclusion. Hence $\mathrm{Th}_0$ is a lattice in $Z_\psi$.
-
-Because $\mathrm{Th}_0\le Z_\psi$, it proves
-
-$$
-\operatorname{cut}_{V_0}(\mathrm{Th}_0)
+\{x\in Z:\exists s\in\mathcal O_K\setminus w,\ s x\in A\}.
+\]
+For \(\mathcal O_K\)-submodules \(A,B\subseteq Z\), let
+\[
+\operatorname{locLen}_w(A,B)
 =
-\operatorname{cut}_{L}(\mathrm{Th}_0).
-$$
-
-Applying `IdxCutLe` with $W=Z_\psi$, $W'=L$, and both lattices equal to $\mathrm{Th}_0$, it obtains the first conjunct of `IdxPsiGood`:
-
-$$
-\operatorname{IsLatIn}\bigl(L,\operatorname{cut}_{V_0}(\mathrm{Th}_0)\bigr).
-$$
-
-For the inequality, the proof applies `IdxScaleIn` twice. First, with scalar $a\sigma^{-1}$ and lattice $N$ cut to $L$, it obtains a lattice assertion and the equality
-
-$$
-\ell_w\bigl(\operatorname{cut}_L(M),\operatorname{sc}_{a\sigma^{-1}}(\operatorname{cut}_L(N))\bigr)
+\operatorname{length}_{\mathcal O_K}\!\left(
+A_w^{\mathrm{sat}}\big/\bigl(A_w^{\mathrm{sat}}\cap B_w^{\mathrm{sat}}\bigr)
+\right).
+\]
+Then define the relative index
+\[
+\operatorname{lix}_w(A,B)
 =
-\ell_w\bigl(\operatorname{cut}_L(M),\operatorname{cut}_L(N)\bigr)
-+\dim_K L\cdot v_w(a\sigma^{-1}).
-$$
+\operatorname{locLen}_w(A,A\cap B)
+-
+\operatorname{locLen}_w(B,A\cap B).
+\]
+For \(a\in K\), let \(v_w(a)\) be the exponent of \(w\) in the principal fractional ideal generated by \(a\).
 
-Second, with scalar $u$ and the already scaled lattice, it obtains another lattice assertion and the equality
+In the following index properties, an admissible number field means a number field together with the star-ring structure fixed in the context.
 
-$$
-\ell_w\bigl(\operatorname{cut}_L(M),
-\operatorname{sc}_u(\operatorname{sc}_{a\sigma^{-1}}(\operatorname{cut}_L(N)))\bigr)
+The monotonicity property says: for every admissible number field \(K\), every finite-dimensional \(K\)-vector space \(Z\) with an \(\mathcal O_K\)-module structure satisfying the scalar-tower compatibility, every height-one prime \(w\), every \(K\)-subspace \(W\subseteq Z\), and all \(\mathcal O_K\)-submodules \(A,B,B'\subseteq Z\) that are lattices in \(W\), if \(B\subseteq B'\), then
+\[
+\operatorname{lix}_w(A,B')\le \operatorname{lix}_w(A,B).
+\]
+
+The scaling property says: for every admissible number field \(K\), every finite-dimensional \(K\)-vector space \(Z\) with an \(\mathcal O_K\)-module structure satisfying the scalar-tower compatibility, every height-one prime \(w\), every \(K\)-subspace \(W\subseteq Z\), all \(\mathcal O_K\)-submodules \(A,B\subseteq Z\) that are lattices in \(W\), and every nonzero \(a\in K\), the submodule \(\operatorname{sc}(a,B)\) is a lattice in \(W\) and
+\[
+\operatorname{lix}_w(A,\operatorname{sc}(a,B))
 =
-\ell_w\bigl(\operatorname{cut}_L(M),
-\operatorname{sc}_{a\sigma^{-1}}(\operatorname{cut}_L(N))\bigr)
-+\dim_K L\cdot v_w(u).
-$$
+\operatorname{lix}_w(A,B)+\dim_K W\cdot v_w(a).
+\]
 
-It then proves the inclusion
-
-$$
-\operatorname{sc}_u\bigl(\operatorname{sc}_{a\sigma^{-1}}(\operatorname{cut}_L(N))\bigr)
+The cut inequality says: for every admissible number field \(K\), every finite-dimensional \(K\)-vector space \(Z\) with an \(\mathcal O_K\)-module structure satisfying the scalar-tower compatibility, every height-one prime \(w\), every pair of \(K\)-subspaces \(W',W\subseteq Z\), and all \(\mathcal O_K\)-submodules \(A,B\subseteq Z\) that are lattices in \(W\), if \(B\subseteq A\) and \(W'\subseteq W\), then \(\operatorname{cut}(W',A)\) is a lattice in \(W'\) and
+\[
+0\le
+\operatorname{lix}_w(\operatorname{cut}(W',A),\operatorname{cut}(W',B))
 \le
-\operatorname{cut}_{V_0}(\mathrm{Th}_0).
-$$
+\operatorname{lix}_w(A,B).
+\]
 
-For an element of the left-hand side, it uses D1 (`mem_sc`) twice to write the element as $u\cdot(a\sigma^{-1}\cdot z)$ with $z\in\operatorname{cut}_L(N)$. From $z\in N$ it writes $z=a^{-1}\cdot t$ with $t\in\mathrm{Th}$. From $t\in\mathrm{Th}\le\operatorname{sc}_\sigma(\mathrm{Th}_K)$ it writes $t=\sigma\cdot k$ with $k\in\mathrm{Th}_K$. The calculation
+The lattice-intersection property says: for every admissible number field \(K\), every finite-dimensional \(K\)-vector space \(Z\) with an \(\mathcal O_K\)-module structure satisfying the scalar-tower compatibility, all \(\mathcal O_K\)-submodules \(A,B\subseteq Z\) that are lattices in the whole space \(Z\), and every nonzero \(a\in K\), the intersection \(A\cap\operatorname{sc}(a,B)\) is a lattice in the whole space \(Z\).
 
-$$
-(a\sigma^{-1})\cdot z=k
-$$
+The good index property is the following assertion. Let \(K\) be an admissible number field, let \(Z\) be a finite-dimensional \(K\)-vector space with an \(\mathcal O_K\)-module structure satisfying the scalar-tower compatibility, let \(w\) be a height-one prime, let \(Z_\psi,V_0\subseteq Z\) be \(K\)-subspaces, and let \(M,\Theta,\Theta_K,\Theta_0\subseteq Z\) be \(\mathcal O_K\)-submodules. Assume:
 
-shows that $k\in Z_\psi$ and $k\in V_0$, because $z\in L$. Hence $u\cdot k\in\mathrm{Th}_0$ by the hypothesis
+- \(M,\Theta,\Theta_K\) are lattices in \(Z\);
+- \(\Theta\subseteq M\);
+- \(\Theta_0\) is finitely generated over \(\mathcal O_K\) and \(\Theta_0\subseteq Z_\psi\).
 
-$$
-\operatorname{sc}_u(\operatorname{cut}_{Z_\psi}(\mathrm{Th}_K))\le \mathrm{Th}_0,
-$$
-
-and also $u\cdot k\in V_0$. Thus the original element lies in $\operatorname{cut}_{V_0}(\mathrm{Th}_0)$.
-
-Using `IdxMono` with $W=L$, $A=\operatorname{cut}_L(M)$, $B=\operatorname{sc}_u(\operatorname{sc}_{a\sigma^{-1}}(\operatorname{cut}_L(N)))$, and $B'=\operatorname{cut}_{V_0}(\mathrm{Th}_0)$, the proof obtains
-
-$$
-\ell_w\bigl(\operatorname{cut}_L(M),\operatorname{cut}_{V_0}(\mathrm{Th}_0)\bigr)
+Then for every nonzero \(\sigma\in K\) such that \(\Theta\subseteq\operatorname{sc}(\sigma,\Theta_K)\), every nonzero natural number \(u\) (viewed in \(K\)) such that
+\[
+\operatorname{sc}(u,\operatorname{cut}(Z_\psi,\Theta_K))\subseteq\Theta_0,
+\]
+every \(a\in K\), \(E\in\mathbb N\), and \(r\in\mathbb R\) satisfying \(a\ne0\), \(v_w(a)=E\), and
+\[
+\operatorname{lix}_w(M,M\cap\operatorname{sc}(a^{-1},\Theta))\le r,
+\]
+and every positive natural number \(\delta\) satisfying
+\[
+\delta\,
+\operatorname{lix}_w\!\left(
+\operatorname{cut}(Z_\psi,M),
+\operatorname{cut}(Z_\psi,M\cap\operatorname{sc}(a^{-1},\Theta))
+\right)
 \le
-\ell_w\bigl(\operatorname{cut}_L(M),
-\operatorname{sc}_u(\operatorname{sc}_{a\sigma^{-1}}(\operatorname{cut}_L(N)))\bigr).
-$$
-
-Since $N\le M$, it has $\operatorname{cut}_{Z_\psi}(N)\le\operatorname{cut}_{Z_\psi}(M)$. Applying `IdxCutLe` with $W=Z_\psi$, $W'=L$, and the two cuts of $M,N$, and then rewriting by the cut-composition identity, it obtains
-
-$$
-\ell_w\bigl(\operatorname{cut}_L(M),\operatorname{cut}_L(N)\bigr)
+\operatorname{lix}_w(M,M\cap\operatorname{sc}(a^{-1},\Theta))
++
+\dim_K Z\cdot v_w(u),
+\]
+the following two assertions hold:
+1. \(\operatorname{cut}(V_0,\Theta_0)\) is a lattice in \(Z_\psi\cap V_0\);
+2. after interpreting all integer quantities in \(\mathbb R\),
+\[
+\operatorname{lix}_w\!\left(
+\operatorname{cut}(Z_\psi\cap V_0,M),
+\operatorname{cut}(V_0,\Theta_0)
+\right)
 \le
-\ell_w\bigl(\operatorname{cut}_{Z_\psi}(M),\operatorname{cut}_{Z_\psi}(N)\bigr).
-$$
+\bigl(E-v_w(\sigma)+v_w(u)\bigr)\dim_K(Z_\psi\cap V_0)
++
+\frac{r+\dim_K Z\cdot v_w(u)}{\delta}.
+\]
 
-Using `valuation_basic_properties`, the proof computes
+<!-- lean: Formalism.EigenvalueLevelCeiling.idxPsiGood_of -->
+**Theorem 2 (The good index property from four index axioms).** If the monotonicity property, the scaling property, the cut inequality, and the lattice-intersection property all hold, then the good index property holds.
 
-$$
-v_w(a\sigma^{-1})=v_w(a)+v_w(\sigma^{-1})=E-v_w(\sigma),
-$$
+For the proof, fix data as in the good index property and write
+\[
+L=Z_\psi\cap V_0,
+\qquad
+N=M\cap\operatorname{sc}(a^{-1},\Theta).
+\]
+Since \(M\) and \(\Theta\) are lattices in \(Z\) and \(a\ne0\), the lattice-intersection property shows that \(N\) is a lattice in \(Z\). Applying the cut inequality with \(W=Z\) (the whole space), with \(W'=L\) or \(W'=Z_\psi\), and with \(A=B=M\), \(A=B=N\), or \(A=B=\Theta_K\), shows that \(\operatorname{cut}(L,M)\) and \(\operatorname{cut}(L,N)\) are lattices in \(L\), and \(\operatorname{cut}(Z_\psi,M)\), \(\operatorname{cut}(Z_\psi,N)\), and \(\operatorname{cut}(Z_\psi,\Theta_K)\) are lattices in \(Z_\psi\).
 
-because $v_w(a)=E$ by hypothesis. Substituting the two `IdxScaleIn` equalities and this valuation identity into the `IdxMono` inequality gives
+To see that \(\Theta_0\) is a lattice in \(Z_\psi\), first use the scaling property with the nonzero natural number \(u\) (viewed in \(K\)) and with \(A=B=\operatorname{cut}(Z_\psi,\Theta_K)\). Thus \(\operatorname{sc}(u,\operatorname{cut}(Z_\psi,\Theta_K))\) is a lattice in \(Z_\psi\), so its \(K\)-span is \(Z_\psi\). By hypothesis this submodule is contained in \(\Theta_0\), while \(\Theta_0\subseteq Z_\psi\). Hence the \(K\)-span of \(\Theta_0\) is exactly \(Z_\psi\). Since \(\Theta_0\) is also finitely generated over \(\mathcal O_K\), it is a lattice in \(Z_\psi\). Because \(\Theta_0\subseteq Z_\psi\), one has
+\[
+\operatorname{cut}(V_0,\Theta_0)=\operatorname{cut}(L,\Theta_0).
+\]
+The cut inequality with \(W=Z_\psi\), \(W'=L\), and \(A=B=\Theta_0\) then shows that \(\operatorname{cut}(V_0,\Theta_0)\) is a lattice in \(L=Z_\psi\cap V_0\). This proves the first assertion.
 
-$$
-\ell_w\bigl(\operatorname{cut}_L(M),\operatorname{cut}_{V_0}(\mathrm{Th}_0)\bigr)
+For the estimate, put \(c=a\sigma^{-1}\). This is nonzero because \(a\ne0\) and \(\sigma\ne0\). Applying the scaling property first with scalar \(c\) and then with scalar \(u\) (viewed in \(K\)) gives
+\[
+\operatorname{lix}_w\!\left(
+\operatorname{cut}(L,M),
+\operatorname{sc}(u,\operatorname{sc}(c,\operatorname{cut}(L,N)))
+\right)
+=
+\operatorname{lix}_w(\operatorname{cut}(L,M),\operatorname{cut}(L,N))
++
+\dim_K L\,\bigl(v_w(c)+v_w(u)\bigr).
+\]
+One checks the inclusion
+\[
+\operatorname{sc}(u,\operatorname{sc}(c,\operatorname{cut}(L,N)))
+\subseteq
+\operatorname{cut}(V_0,\Theta_0).
+\]
+Indeed, an arbitrary element of the left-hand side has the form \(u(c z)\) with \(z\in\operatorname{cut}(L,N)\). Since \(z\in N\subseteq\operatorname{sc}(a^{-1},\Theta)\), write \(z=a^{-1}t\) with \(t\in\Theta\). By the hypothesis \(\Theta\subseteq\operatorname{sc}(\sigma,\Theta_K)\), write \(t=\sigma k\) with \(k\in\Theta_K\). Then
+\[
+c z=a\sigma^{-1}\cdot a^{-1}\sigma k=k.
+\]
+Since \(z\in L=Z_\psi\cap V_0\) and \(L\) is a \(K\)-subspace, \(k=c z\in Z_\psi\cap V_0\). Moreover \(k\in\Theta_K\), so \(k\in\operatorname{cut}(Z_\psi,\Theta_K)\). The hypothesis
+\[
+\operatorname{sc}(u,\operatorname{cut}(Z_\psi,\Theta_K))\subseteq\Theta_0
+\]
+then gives \(u k\in\Theta_0\), and \(u k\in V_0\) since \(V_0\) is a \(K\)-subspace. Thus \(u(c z)=u k\in\operatorname{cut}(V_0,\Theta_0)\), and the inclusion holds.
+
+By monotonicity of the relative index,
+\[
+\operatorname{lix}_w\!\left(
+\operatorname{cut}(L,M),
+\operatorname{cut}(V_0,\Theta_0)
+\right)
 \le
-\ell_w\bigl(\operatorname{cut}_L(M),\operatorname{cut}_L(N)\bigr)
-+\dim_K L\cdot\bigl(E-v_w(\sigma)+v_w(u)\bigr).
-$$
-
-The hypothesis
-
-$$
-\delta\cdot
-\ell_w\bigl(\operatorname{cut}_{Z_\psi}(M),\operatorname{cut}_{Z_\psi}(N)\bigr)
+\operatorname{lix}_w\!\left(
+\operatorname{cut}(L,M),
+\operatorname{sc}(u,\operatorname{sc}(c,\operatorname{cut}(L,N)))
+\right).
+\]
+Using the valuation identity
+\[
+v_w(c)=v_w(a\sigma^{-1})=v_w(a)-v_w(\sigma)=E-v_w(\sigma),
+\]
+the scaling computation becomes
+\[
+\operatorname{lix}_w\!\left(
+\operatorname{cut}(L,M),
+\operatorname{sc}(u,\operatorname{sc}(c,\operatorname{cut}(L,N)))
+\right)
+=
+\operatorname{lix}_w(\operatorname{cut}(L,M),\operatorname{cut}(L,N))
++
+\dim_K L\,\bigl(E-v_w(\sigma)+v_w(u)\bigr).
+\]
+Next apply the cut inequality with \(W=Z_\psi\), \(W'=L\), \(A=\operatorname{cut}(Z_\psi,M)\), and \(B=\operatorname{cut}(Z_\psi,N)\). The submodules \(\operatorname{cut}(Z_\psi,M)\) and \(\operatorname{cut}(Z_\psi,N)\) are lattices in \(Z_\psi\), and \(\operatorname{cut}(Z_\psi,N)\subseteq \operatorname{cut}(Z_\psi,M)\) because \(N\subseteq M\). Since \(L\subseteq Z_\psi\), we have
+\[
+\operatorname{cut}(L,\operatorname{cut}(Z_\psi,M))=\operatorname{cut}(L,M),
+\qquad
+\operatorname{cut}(L,\operatorname{cut}(Z_\psi,N))=\operatorname{cut}(L,N).
+\]
+Therefore the cut inequality gives
+\[
+\operatorname{lix}_w(\operatorname{cut}(L,M),\operatorname{cut}(L,N))
 \le
-\ell_w(M,N)+\dim_K Z\cdot v_w(u)
-$$
-
-is cast to real numbers. Since $\delta>0$, and since the hypothesis
-
-$$
-\ell_w(M,N)\le r
-$$
-
-is available, the proof divides by $\delta$ to obtain
-
-$$
-\ell_w\bigl(\operatorname{cut}_{Z_\psi}(M),\operatorname{cut}_{Z_\psi}(N)\bigr)
+\operatorname{lix}_w(\operatorname{cut}(Z_\psi,M),\operatorname{cut}(Z_\psi,N)).
+\]
+The assumed \(\delta\)-inequality and the inequality
+\[
+\operatorname{lix}_w(M,N)\le r
+\]
+imply, since \(\delta>0\),
+\[
+\operatorname{lix}_w(\operatorname{cut}(Z_\psi,M),\operatorname{cut}(Z_\psi,N))
 \le
 \frac{r+\dim_K Z\cdot v_w(u)}{\delta}.
-$$
-
-Finally, the proof combines the inequality from `IdxMono`, the cut comparison inequality, and this last bound by linear arithmetic. This yields
-
-$$
-\ell_w\bigl(\operatorname{cut}_L(M),\operatorname{cut}_{V_0}(\mathrm{Th}_0)\bigr)
+\]
+Combining these inequalities yields
+\[
+\operatorname{lix}_w\!\left(
+\operatorname{cut}(L,M),
+\operatorname{cut}(V_0,\Theta_0)
+\right)
 \le
 \bigl(E-v_w(\sigma)+v_w(u)\bigr)\dim_K L
 +
 \frac{r+\dim_K Z\cdot v_w(u)}{\delta}.
-$$
-
-Together with the already established lattice assertion for $\operatorname{cut}_{V_0}(\mathrm{Th}_0)$, this proves the second conjunct of `IdxPsiGood`. Thus `IdxPsiGood` holds.
+\]
+Since \(L=Z_\psi\cap V_0\), this is precisely the second assertion of the good index property.

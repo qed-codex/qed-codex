@@ -1,724 +1,361 @@
 ---
 module: "src/Formalism/MirabolicMackeyTheory/StatementT.lean"
-declarations: ["Formalism.EigenvalueLevelCeiling.NormaliserPair", "Formalism.EigenvalueLevelCeiling.LevelPair", "Formalism.EigenvalueLevelCeiling.ShareNum", "Formalism.EigenvalueLevelCeiling.UnipNum", "Formalism.EigenvalueLevelCeiling.BudgetNum", "Formalism.EigenvalueLevelCeiling.errGood", "Formalism.EigenvalueLevelCeiling.UnitChange"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "472426e0bab0804a61b7dbc92fa68a44efe05a2e49fea338c7eb648433236e38", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 18, "undecided": 6, "verified": 7, "wrong": 5}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a noncomputable section in the namespace `Formalism.EigenvalueLevelCeiling`. It opens `Module`, `NumberField`, `IsDedekindDomain`, and `Formalism.DivisionValues`. The notation `𝓞 K` denotes the ring of integers of a number field `K`; `HeightOneSpectrum (𝓞 K)` denotes the type of height-one prime spectra of `𝓞 K`. Finite sets are finite sets of naturals or of height-one spectra as indicated. Sums over such sets are finite sums, and `Real.log` is the real logarithm. All types explicitly written as `Type` in the source lie in the lowest universe `Type`, not in a higher universe.
+We introduce local numerical invariants at height-one primes of a number field—the residue characteristic, the valuation of that characteristic at a prime, and a scale built from them—and state, without proof, a sequence of numerical, prime-sum, and local-lattice-index propositions used to control eigenvalue-level estimates and derive global summation and export inequalities.
 
-In D1–D3 the ambient variable is `K : Type` with instances `[Field K]`, `[NumberField K]`, and `[StarRing K]`. In those three definitions `K` and its instances are implicit, while the height-one place `w` is explicit. The later closed propositions each quantify their own `K : Type` with the same three instances. The reference definitions `conjPl`, `vw`, `lw`, `idx`, and `matLat` are used as in the reference material.
+## Preliminaries and notation
 
----
+Let \(K\) be a number field with a star operation, and let \(\mathcal O_K\) be its ring of integers. A height-one prime \(w\) of \(\mathcal O_K\) is a nonzero prime ideal. The star operation induces a ring automorphism of \(\mathcal O_K\); for a height-one prime \(w\), write \(\overline w\) for its image under this automorphism. For a nonzero \(a\in K\), write \(v_w(a)\) for the exponent of \(w\) in the principal fractional ideal \(a\mathcal O_K\) (and \(v_w(0)=0\)). For a prime ideal \(w\), let \(N(w)=|\mathcal O_K/w|\) be its absolute norm, and set
+\[
+\lambda_w=\frac{\log N(w)}{[K:\mathbb Q]}.
+\]
+Here \(\log\) is the natural logarithm. All real division is interpreted with the totalized convention \(x/0=0\).
 
-## D1. `Formalism.EigenvalueLevelCeiling.plc`
+For a prime ideal \(w\) and \(\mathcal O_K\)-submodules \(A,B\subseteq K^n\), set
+\[
+A_{(w)}=\{x\in K^n: sx\in A\text{ for some }s\in \mathcal O_K\setminus w\}.
+\]
+For an extended natural number \(m\in\mathbb N\cup\{\infty\}\), write \(m_{\mathrm{fin}}\in\mathbb N\) for its finite part, defined by \(n_{\mathrm{fin}}=n\) for \(n\in\mathbb N\) and \(\infty_{\mathrm{fin}}=0\). Define the finite-part local length
+\[
+\ell_w(A,B)=\left(\operatorname{length}_{\mathcal O_K}\!\left(A_{(w)}/(A_{(w)}\cap B_{(w)})\right)\right)_{\mathrm{fin}}\in\mathbb N,
+\]
+and the local index
+\[
+\operatorname{ind}_w(A,B)=\ell_w(A,A\cap B)-\ell_w(B,A\cap B)\in\mathbb Z.
+\]
+For a matrix \(\Theta\) over \(K\) and an \(\mathcal O_K\)-submodule \(L\subseteq K^n\), write \(\Theta L\) for the image of \(L\) under the linear map \(x\mapsto \Theta x\).
 
-For `K : Type` with `[Field K]`, `[NumberField K]`, `[StarRing K]`, and for an explicit place `w : HeightOneSpectrum (𝓞 K)`, `plc w` is the natural number defined as the characteristic of the quotient ring
+<!-- lean: Formalism.EigenvalueLevelCeiling.plc -->
+**Definition 1 (Residue characteristic at a height-one prime).** For a height-one prime \(w\), let
+\[
+\chi_w=\operatorname{char}(\mathcal O_K/w)
+\]
+be the characteristic of the residue field.
 
-$$
-\mathfrak o_K / w.\mathrm{asIdeal},
-$$
+<!-- lean: Formalism.EigenvalueLevelCeiling.ramw -->
+**Definition 2 (Valuation of the residue characteristic).** For a height-one prime \(w\), let
+\[
+\varrho_w=v_w(\chi_w),
+\]
+where \(\chi_w\) is viewed as an element of \(K\). Thus \(\varrho_w\in\mathbb Z\).
 
-i.e. the ring characteristic of `𝓞 K ⧸ w.asIdeal`. Thus `plc w : ℕ`.
+<!-- lean: Formalism.EigenvalueLevelCeiling.ellw -->
+**Definition 3 (Residue-to-ramification scale).** For a height-one prime \(w\), let
+\[
+\eta_w=\frac{\chi_w}{\sqrt{\varrho_w}}.
+\]
 
----
+<!-- lean: Formalism.EigenvalueLevelCeiling.RamBasic -->
+**Proposition 4 (Ramification basics).** For every number field \(K\) with star operation and every height-one prime \(w\), the following assertions hold:
+\[
+\chi_w \text{ is prime},\qquad 1\le \varrho_w,\qquad \chi_{\overline w}=\chi_w,\qquad \varrho_{\overline w}=\varrho_w,
+\]
+and
+\[
+\frac{2}{\eta_w^2}=\varrho_w\cdot \frac{2}{\chi_w^2}.
+\]
 
-## D2. `Formalism.EigenvalueLevelCeiling.ramw`
-
-In the same context, for an explicit place `w : HeightOneSpectrum (𝓞 K)`, `ramw w` is the integer
-
-$$
-\operatorname{vw}\bigl(w, (\operatorname{plc} w)_{\mathbb K}\bigr),
-$$
-
-where the natural number `plc w` is regarded as an element of `K` by the canonical natural cast. Thus `ramw w : ℤ`.
-
----
-
-## D3. `Formalism.EigenvalueLevelCeiling.ellw`
-
-In the same context, for an explicit place `w : HeightOneSpectrum (𝓞 K)`, `ellw w` is the real number
-
-$$
-\frac{(\operatorname{plc} w)_{\mathbb R}}{\sqrt{(\operatorname{ramw} w)_{\mathbb R}}},
-$$
-
-where the numerator and denominator are obtained by casting the natural and integer quantities to real numbers. Thus `ellw w : ℝ`. No positivity assumptions are part of this definition.
-
----
-
-## D4. `Formalism.EigenvalueLevelCeiling.RamBasic`
-
-`RamBasic` is a closed proposition, with no outer parameters. It states that for every `K : Type` with `[Field K]`, `[NumberField K]`, `[StarRing K]`, and every `w : HeightOneSpectrum (𝓞 K)`, all of the following hold:
-
-1. `plc w` is a prime natural number;
-2. $1 \le \operatorname{ramw} w$, with the order on integers;
-3. $\operatorname{plc}(\operatorname{conjPl} w)=\operatorname{plc} w$;
-4. $\operatorname{ramw}(\operatorname{conjPl} w)=\operatorname{ramw} w$;
-5. 
-
-$$
-\frac{2}{(\operatorname{ellw} w)^2}
-   =
-   (\operatorname{ramw} w)_{\mathbb R}\cdot
-   \frac{2}{(\operatorname{plc} w)_{\mathbb R}^{\,2}}.
-$$
-
----
-
-## D5. `Formalism.EigenvalueLevelCeiling.PlaceSum`
-
-`PlaceSum` is a closed proposition. It states that for every `K : Type` with `[Field K]`, `[NumberField K]`, `[StarRing K]`, every finite set
-
-$$
-S \subseteq \operatorname{HeightOneSpectrum}(\mathfrak o_K),
-$$
-
-and every function $X:\mathbb N\to\mathbb R$, if $0\le X(p)$ for every natural number $p$, then
-
-$$
-\sum_{w\in S} \operatorname{lw}(w)\cdot
-\bigl((\operatorname{ramw} w)_{\mathbb R}\cdot X(\operatorname{plc} w)\bigr)
+<!-- lean: Formalism.EigenvalueLevelCeiling.PlaceSum -->
+**Proposition 5 (Place-sum inequality).** For every finite set \(S\) of height-one primes and every sequence \(X=(X_p)_{p\in\mathbb N}\) of nonnegative real numbers,
+\[
+\sum_{w\in S}\lambda_w\varrho_w X_{\chi_w}
 \le
-\sum_{p\in S.\mathrm{image}(\operatorname{plc})}
-\log(p_{\mathbb R})\cdot X(p).
-$$
+\sum_{p\in \chi(S)}\log p\, X_p,
+\]
+where \(\chi(S)=\{\chi_w:w\in S\}\).
 
-Here the second sum is over the finite image of `S` under `plc`.
+<!-- lean: Formalism.EigenvalueLevelCeiling.DepthCases -->
+**Proposition 6 (Depth case estimates).** Let \(\mathcal E,\mathcal E',\Phi\) be real numbers. The assertion is the conjunction of the following five implications.
 
----
+1. For every real \(a\), if \(\mathcal E\le \Phi+a+1\) and \(\mathcal E'\le \Phi+a+1\), then
+\[
+\mathcal E+\mathcal E'-2\Phi\le 2a+2.
+\]
+2. If \(\mathcal E=0\), \(\mathcal E'=0\), and \(0\le \Phi\), then
+\[
+\mathcal E+\mathcal E'-2\Phi\le 0.
+\]
+3. For all real \(s,t,\beta\), if \(\mathcal E\le s+t+1\), \(\mathcal E'\le s+t+1\), \(-(2\beta)\le \Phi\), and \(\Phi\le 0\), then
+\[
+\mathcal E+\mathcal E'-2\Phi\le 2(s+t+1)+4\beta.
+\]
+4. For all real \(s,t\), if \(\mathcal E\le s+t+1\), \(\mathcal E'\le s+t+1\), and \(\Phi=0\), then
+\[
+\mathcal E+\mathcal E'-2\Phi\le 2s+2t+2.
+\]
+5. For all real \(t,n,n',g\), if \(\mathcal E\le 2t-n\), \(\mathcal E'\le 2t-n'\), and \(n+n'=-2\Phi\), then
+\[
+\mathcal E+\mathcal E'-2\Phi+2g\le 4t+2g.
+\]
 
-## D6. `Formalism.EigenvalueLevelCeiling.DepthCases`
+<!-- lean: Formalism.EigenvalueLevelCeiling.NormaliserPair -->
+**Proposition 7 (Normaliser pair identity).** For every height-one prime \(w\), every \(\pi\in K^\times\), and all natural numbers \(a,b\),
+\[
+v_w\big((\pi^\ast)^a\pi^b\big)+v_{\overline w}\big((\pi^\ast)^a\pi^b\big)
+=(a+b)\,v_w(\pi\pi^\ast),
+\]
+where \(\pi^\ast\) denotes the star of \(\pi\).
 
-`DepthCases` is a closed proposition. It states that for every real numbers $e,e_c,F$, all five of the following assertions hold:
-
-1. For every $a:\mathbb R$, if
-   
-
-$$
-e\le F+a+1,\qquad e_c\le F+a+1,
-$$
-
-   then
-   
-
-$$
-e+e_c-2F\le 2a+2.
-$$
-
-2. If $e=0$, $e_c=0$, and $0\le F$, then
-   
-
-$$
-e+e_c-2F\le 0.
-$$
-
-3. For every $s,T,\beta:\mathbb R$, if
-   
-
-$$
-e\le s+T+1,\qquad e_c\le s+T+1,\qquad -(2\beta)\le F,\qquad F\le 0,
-$$
-
-   then
-   
-
-$$
-e+e_c-2F\le 2(s+T+1)+4\beta.
-$$
-
-4. For every $s,T:\mathbb R$, if
-   
-
-$$
-e\le s+T+1,\qquad e_c\le s+T+1,\qquad F=0,
-$$
-
-   then
-   
-
-$$
-e+e_c-2F\le 2s+2T+2.
-$$
-
-5. For every $T,\eta,\eta_c,g_2:\mathbb R$, if
-   
-
-$$
-e\le 2T-\eta,\qquad e_c\le 2T-\eta_c,\qquad \eta+\eta_c=-(2F),
-$$
-
-   then
-   
-
-$$
-e+e_c-2F+2g_2\le 4T+2g_2.
-$$
-
----
-
-## D7. `Formalism.EigenvalueLevelCeiling.NormaliserPair`
-
-`NormaliserPair` is a closed proposition. It states that for every `K : Type` with `[Field K]`, `[NumberField K]`, `[StarRing K]`, every place `w : HeightOneSpectrum (𝓞 K)`, every nonzero $\pi:K$, and every natural numbers $D_p,D_m$,
-
-$$
-\begin{aligned}
-&\operatorname{vw}\!\left(w,\ \operatorname{star}(\pi)^{D_p}\pi^{D_m}\right)
-+
-\operatorname{vw}\!\left(\operatorname{conjPl} w,\ \operatorname{star}(\pi)^{D_p}\pi^{D_m}\right)\\
-&\qquad =
-\bigl((D_p)_{\mathbb Z}+(D_m)_{\mathbb Z}\bigr)\cdot
-\operatorname{vw}\!\left(w,\ \pi\,\operatorname{star}(\pi)\right).
-\end{aligned}
-$$
-
-Here `star` is the star operation of the star ring structure on `K`.
-
----
-
-## D8. `Formalism.EigenvalueLevelCeiling.LevelPair`
-
-`LevelPair` is a closed proposition. For all real numbers
-
-$$
-e_n,e_{nc},T,v_s,v_{sc},\eta,\eta_c,f_{rn},D_p,D_m,F,
-$$
-
-assume
-
-$$
-\begin{aligned}
-&e_n\le T+1,\qquad e_{nc}\le T+1,\qquad 1\le T,\qquad 0\le f_{rn},\\
-&v_s=\eta+f_{rn},\qquad v_{sc}=\eta_c+f_{rn},\\
-&\eta+\eta_c=D_p+D_m,\qquad F=-(D_p+D_m)/2.
-\end{aligned}
-$$
-
-Then the conjunction of the following four statements holds:
-
-$$
-e_n-v_s\le 2T-\eta,
-$$
-
-$$
-e_{nc}-v_{sc}\le 2T-\eta_c,
-$$
-
-$$
-\eta+\eta_c=-(2F),
-$$
-
-$$
-(e_n-v_s)+(e_{nc}-v_{sc})-2F\le 4T.
-$$
-
----
-
-## D9. `Formalism.EigenvalueLevelCeiling.ShareNum`
-
-`ShareNum` is a closed proposition. For all real numbers
-
-$$
-d_K,d_0,d,U,\delta_q,e_p,y,d_{\mathrm{el}},
-$$
-
-assume
-
-$$
-\begin{aligned}
-&0<U,\qquad 0<\delta_q,\qquad 0\le d_K,\qquad 0\le d_0,\\
-&0\le e_p,\qquad e_p\le y,\qquad y\le 1/8,\\
-&0\le d_{\mathrm{el}},\qquad d_{\mathrm{el}}\le 1/4,\\
-&(1-e_p)d_K\le U d_0,\qquad (1-y)U\le \delta_q,\qquad (1-d_{\mathrm{el}})d_0\le d.
-\end{aligned}
-$$
-
+<!-- lean: Formalism.EigenvalueLevelCeiling.LevelPair -->
+**Proposition 8 (Level pair estimates).** Let \(e,e',t,v,v',n,n',f,\Delta_+,\Delta_-,\Phi\) be real numbers. Assume
+\[
+e\le t+1,\qquad e'\le t+1,\qquad 1\le t,\qquad 0\le f,
+\]
+\[
+v=n+f,\qquad v'=n'+f,\qquad n+n'=\Delta_++\Delta_-,\qquad \Phi=-\frac{\Delta_++\Delta_-}{2}.
+\]
 Then
+\[
+(e-v\le 2t-n)\ \wedge\ (e'-v'\le 2t-n')\ \wedge\ (n+n'=-2\Phi)
+\]
+and
+\[
+(e-v)+(e'-v')-2\Phi\le 4t.
+\]
 
-$$
-\frac{d_K}{\delta_q}\le 2d.
-$$
-
----
-
-## D10. `Formalism.EigenvalueLevelCeiling.UnipNum`
-
-`UnipNum` is a closed proposition. For all real numbers $f,r,d,d_K,\delta_q$, assume
-
-$$
-0\le f,\qquad 1\le r,\qquad 0\le d,\qquad \frac{d_K}{\delta_q}\le 3d.
-$$
-
+<!-- lean: Formalism.EigenvalueLevelCeiling.ShareNum -->
+**Proposition 9 (Share number bound).** Let \(\Delta_K,\Delta_0,D,U,\delta_q,\epsilon_p,y,\delta_l\) be real numbers. Assume
+\[
+0<U,\quad 0<\delta_q,\quad 0\le \Delta_K,\quad 0\le \Delta_0,\quad 0\le \epsilon_p,\quad \epsilon_p\le y,\quad y\le \frac18,
+\]
+\[
+0\le \delta_l,\quad \delta_l\le \frac14,
+\]
+\[
+(1-\epsilon_p)\Delta_K\le U\Delta_0,\qquad (1-y)U\le \delta_q,\qquad (1-\delta_l)\Delta_0\le D.
+\]
 Then
+\[
+\frac{\Delta_K}{\delta_q}\le 2D.
+\]
 
-$$
-\frac{f\,r\,(r-1)}{2}\left(d+\frac{d_K}{\delta_q}\right)
-\le
-2f r^2 d.
-$$
-
----
-
-## D11. `Formalism.EigenvalueLevelCeiling.BudgetNum`
-
-`BudgetNum` is a closed proposition. For all real numbers $d_K,\delta_q,D,B$, assume
-
-$$
-0<\delta_q,\qquad 0<D,\qquad 0\le B,\qquad \frac{d_K}{\delta_q}\le 3D.
-$$
-
+<!-- lean: Formalism.EigenvalueLevelCeiling.UnipNum -->
+**Proposition 10 (Quadratic numerical bound).** Let \(\phi,r,d,\Delta_K,\delta_q\) be real numbers. Assume
+\[
+0\le \phi,\qquad 1\le r,\qquad 0\le d,\qquad \frac{\Delta_K}{\delta_q}\le 3d.
+\]
 Then
+\[
+\phi\,r\,\frac{r-1}{2}\left(d+\frac{\Delta_K}{\delta_q}\right)\le 2\phi r^2 d.
+\]
 
-$$
-\frac{2\cdot(2\cdot(d_K B))}{\delta_q D}\le 12B.
-$$
-
----
-
-## D12. `Formalism.EigenvalueLevelCeiling.errGood`
-
-`errGood` is a function with all parameters explicit:
-
-$$
-Y,X_2,A_1,A_2,k_w,T:\mathbb R,\qquad
-\theta,\mathrm{add}:\mathbb N\to\mathbb R,\qquad p:\mathbb N.
-$$
-
-It returns a real number defined piecewise as follows. If $(p)_{\mathbb R}\le Y$, then
-
-$$
-2\left(
-\frac{A_1}{p_{\mathbb R}}
-+k_w\,\theta(p)
-+T\,\mathrm{add}(p)
-+
-\begin{cases}
-\dfrac{A_2}{p_{\mathbb R}^{\,2}}, & X_2<p_{\mathbb R},\\
-0, & \text{otherwise},
-\end{cases}
-\right)+2.
-$$
-
-If $(p)_{\mathbb R}>Y$, it returns $0$. Thus
-
-$$
-\operatorname{errGood}(Y,X_2,A_1,A_2,k_w,T,\theta,\mathrm{add},p):\mathbb R.
-$$
-
----
-
-## D13. `Formalism.EigenvalueLevelCeiling.PrimeSums`
-
-`PrimeSums` is a proposition-valued definition with explicit parameters
-
-$$
-Y,X_2,T,C_{\theta},C_{\mathrm{add}}:\mathbb R,\qquad
-\theta,\mathrm{add}:\mathbb N\to\mathbb R.
-$$
-
-It is the conjunction of the following five statements.
-
-1. For every finite set $Q\subseteq\mathbb N$, if every $p\in Q$ is prime and $p_{\mathbb R}\le Y$, then
-
-$$
-\sum_{p\in Q}\frac{\log(p_{\mathbb R})}{p_{\mathbb R}}\le \log Y.
-$$
-
-2. For every finite set $Q\subseteq\mathbb N$, if every $p\in Q$ is prime and $p_{\mathbb R}\le Y$, then
-
-$$
-\sum_{p\in Q}\log(p_{\mathbb R})\le 1.02\,Y.
-$$
-
-3. For every finite set $Q\subseteq\mathbb N$, if every $p\in Q$ is prime and $X_2<p_{\mathbb R}$, then
-
-$$
-\sum_{p\in Q}\frac{\log(p_{\mathbb R})}{p_{\mathbb R}^{\,2}}
-\le \frac{2.04}{X_2}.
-$$
-
-4. For every finite set $Q\subseteq\mathbb N$, if every $p\in Q$ is prime, then
-
-$$
-\sum_{p\in Q}\theta(p)\log(p_{\mathbb R})\le C_{\theta}.
-$$
-
-5. For every finite set $Q\subseteq\mathbb N$, if every $p\in Q$ is prime, then
-
-$$
-T\sum_{p\in Q}\mathrm{add}(p)\log(p_{\mathbb R})\le C_{\mathrm{add}}.
-$$
-
----
-
-## D14. `Formalism.EigenvalueLevelCeiling.ErrSumGood`
-
-`ErrSumGood` is a closed proposition. It states that for every finite set $P_I\subseteq\mathbb N$ all of whose elements are prime, for all real numbers
-
-$$
-Y,X_2,A_1,A_2,k_w,T,C_{\theta},C_{\mathrm{add}},
-$$
-
-and for all functions $\theta,\mathrm{add}:\mathbb N\to\mathbb R$, if
-
-$$
-\begin{aligned}
-&1<Y,\qquad 0<X_2,\qquad 0\le A_1,\qquad 0\le A_2,\qquad 0\le k_w,\qquad 0\le T,\\
-&\forall p,\ 0\le \theta(p),\qquad \forall p,\ 0\le \mathrm{add}(p),\\
-&\operatorname{PrimeSums}(Y,X_2,T,C_{\theta},C_{\mathrm{add}},\theta,\mathrm{add}),
-\end{aligned}
-$$
-
-then
-
-$$
-\begin{aligned}
-&\sum_{p\in P_I}\log(p_{\mathbb R})\,
-\operatorname{errGood}(Y,X_2,A_1,A_2,k_w,T,\theta,\mathrm{add},p)\\
-&\qquad\le
-2\left(
-A_1\log Y+k_w C_{\theta}+C_{\mathrm{add}}
-+\frac{2.04\,A_2}{X_2}+1.02\,Y
-\right).
-\end{aligned}
-$$
-
----
-
-## D15. `Formalism.EigenvalueLevelCeiling.OnSum`
-
-`OnSum` is a closed proposition. It states that for every `K : Type` with `[Field K]`, `[NumberField K]`, `[StarRing K]`, every finite set
-
-$$
-S\subseteq\operatorname{HeightOneSpectrum}(\mathfrak o_K),
-$$
-
-every finite set $B_{\mathrm{ad}}\subseteq\mathbb N$, and every function
-
-$$
-e_b:\mathbb N\to\mathbb R
-$$
-
-with $0\le e_b(p)$ for all $p$, the following holds. For all real numbers
-
-$$
-Y,X_2,A_1,A_2,k_w,T,C_{\theta},C_{\mathrm{add}},
-$$
-
-and all functions $\theta,\mathrm{add}:\mathbb N\to\mathbb R$, assume
-
-$$
-\begin{aligned}
-&1<Y,\qquad 0<X_2,\qquad 0\le A_1,\qquad 0\le A_2,\qquad 0\le k_w,\qquad 0\le T,\\
-&\forall p,\ 0\le \theta(p),\qquad \forall p,\ 0\le \mathrm{add}(p),\\
-&\operatorname{PrimeSums}(Y,X_2,T,C_{\theta},C_{\mathrm{add}},\theta,\mathrm{add}).
-\end{aligned}
-$$
-
-Then for every function
-
-$$
-\mathrm{errl}:\operatorname{HeightOneSpectrum}(\mathfrak o_K)\to\mathbb R,
-$$
-
-if for every $w\in S$,
-
-$$
-\mathrm{errl}(w)\le
-\begin{cases}
-e_b(\operatorname{plc} w), & \operatorname{plc} w\in B_{\mathrm{ad}},\\
-\operatorname{errGood}(Y,X_2,A_1,A_2,k_w,T,\theta,\mathrm{add},\operatorname{plc} w), & \operatorname{plc} w\notin B_{\mathrm{ad}},
-\end{cases}
-$$
-
-then
-
-$$
-\begin{aligned}
-&\sum_{w\in S}\operatorname{lw}(w)\bigl((\operatorname{ramw} w)_{\mathbb R}\,\mathrm{errl}(w)\bigr)\\
-&\qquad\le
-2\left(
-A_1\log Y+k_w C_{\theta}+C_{\mathrm{add}}
-+\frac{2.04\,A_2}{X_2}+1.02\,Y
-\right)
-+
-\sum_{p\in B_{\mathrm{ad}}}\log(p_{\mathbb R})\,e_b(p).
-\end{aligned}
-$$
-
----
-
-## D16. `Formalism.EigenvalueLevelCeiling.AbsorbOn`
-
-`AbsorbOn` is a closed proposition. For all real numbers
-
-$$
-C,C_b,L,x_e,f,m,b,k,w_s,S_e,Y,X_2,\mathrm{bad},
-$$
-
-assume
-
-$$
-\begin{aligned}
-&1\le C,\qquad 0\le C_b,\qquad 1\le L,\qquad L\le x_e,\qquad 1\le f,\qquad 1\le m,\qquad 0<b,\\
-&1\le k,\qquad \log k\le L,\qquad 0\le w_s,\qquad w_s\le 2fb,\qquad 0\le S_e,\\
-&k S_e L\le m b,\qquad 1<Y,\qquad \log Y\le 2L,\qquad Y\le m b,\qquad k\le X_2,\\
-&\mathrm{bad}\le C_b\,(f m b L).
-\end{aligned}
-$$
-
+<!-- lean: Formalism.EigenvalueLevelCeiling.BudgetNum -->
+**Proposition 11 (Budget numerical bound).** Let \(\Delta_K,\delta_q,D,B\) be real numbers. Assume
+\[
+0<\delta_q,\qquad 0<D,\qquad 0\le B,\qquad \frac{\Delta_K}{\delta_q}\le 3D.
+\]
 Then
+\[
+\frac{2(2\Delta_K B)}{\delta_q D}\le 12B.
+\]
 
-$$
-\begin{aligned}
-&2\Bigl(
-C(\log k\cdot m\cdot w_s+f k S_e)\log Y
-+C k w_s\frac{C}{k}
-+C(mb)
-+\frac{2.04\,C k w_s}{X_2}
-+1.02\,Y
-\Bigr)
-+\mathrm{bad}+12(fmb)\\
-&\qquad\le
-(4C^2+25C+C_b+12)\,x_e\,(fmbL).
-\end{aligned}
-$$
-
----
-
-## D17. `Formalism.EigenvalueLevelCeiling.UnitChange`
-
-`UnitChange` is a closed proposition. For all real numbers
-
-$$
-\rho,x,y,d,r,k,\delta,\varepsilon,
-$$
-
-if $0<\rho$ and $0<\delta$, then
-
-$$
-(x+y)d+\frac{r+ky}{\delta}+\varepsilon
+<!-- lean: Formalism.EigenvalueLevelCeiling.errGood -->
+**Definition 12 (Error term function).** Let \(Y,X_2,A_1,A_2,\kappa,T\) be real numbers and let \(\theta,\alpha:\mathbb N\to\mathbb R\) be sequences. For \(p\in\mathbb N\), define
+\[
+E(Y,X_2,A_1,A_2,\kappa,T;\theta,\alpha;p)
 =
-\rho\left(
-\left(\frac{x}{\rho}+\frac{y}{\rho}\right)d
-+
-\frac{\frac{r}{\rho}+k\left(\frac{y}{\rho}\right)}{\delta}
-+
-\frac{\varepsilon}{\rho}
-\right).
-$$
+\begin{cases}
+2\left(\dfrac{A_1}{p}+\kappa\theta_p+T\alpha_p+\mathbf 1_{X_2<p}\dfrac{A_2}{p^2}\right)+2, & p\le Y,\\[1.2ex]
+0, & p>Y,
+\end{cases}
+\]
+where \(\mathbf 1_{X_2<p}\) is \(1\) if \(X_2<p\) and \(0\) otherwise.
 
----
+<!-- lean: Formalism.EigenvalueLevelCeiling.PrimeSums -->
+**Proposition 13 (Prime-sum hypotheses).** Let \(Y,X_2,T,C_\theta,C_\alpha\) be real numbers and let \(\theta,\alpha:\mathbb N\to\mathbb R\). The assertion is the conjunction of the following five statements.
 
-## D18. `Formalism.EigenvalueLevelCeiling.OnExport`
+1. For every finite set \(Q\) of primes \(p\le Y\),
+\[
+\sum_{p\in Q}\frac{\log p}{p}\le \log Y.
+\]
+2. For every finite set \(Q\) of primes \(p\le Y\),
+\[
+\sum_{p\in Q}\log p\le 1.02\,Y.
+\]
+3. For every finite set \(Q\) of primes \(p>X_2\),
+\[
+\sum_{p\in Q}\frac{\log p}{p^2}\le \frac{2.04}{X_2}.
+\]
+4. For every finite set \(Q\) of primes,
+\[
+\sum_{p\in Q}\theta_p\log p\le C_\theta.
+\]
+5. For every finite set \(Q\) of primes,
+\[
+T\sum_{p\in Q}\alpha_p\log p\le C_\alpha.
+\]
 
-`OnExport` is a closed proposition. It states the following.
+<!-- lean: Formalism.EigenvalueLevelCeiling.ErrSumGood -->
+**Proposition 14 (Error-sum bound).** Let \(P\) be a finite set of primes. Let \(Y,X_2,A_1,A_2,\kappa,T,C_\theta,C_\alpha\) be real numbers and let \(\theta,\alpha:\mathbb N\to\mathbb R\). Assume
+\[
+1<Y,\quad 0<X_2,\quad 0\le A_1,\quad 0\le A_2,\quad 0\le \kappa,\quad 0\le T,
+\]
+\[
+\theta_p\ge 0\ \text{for all }p,\qquad \alpha_p\ge 0\ \text{for all }p,
+\]
+and assume the prime-sum hypotheses of Proposition 13. Then
+\[
+\sum_{p\in P}\log p\,E(Y,X_2,A_1,A_2,\kappa,T;\theta,\alpha;p)
+\le
+2\left(A_1\log Y+\kappa C_\theta+C_\alpha+\frac{2.04A_2}{X_2}+1.02Y\right).
+\]
 
-For every `K : Type` with `[Field K]`, `[NumberField K]`, `[StarRing K]`, every natural number $D$ with $0<D$, every type $\mathrm{Tup}$, every map
+<!-- lean: Formalism.EigenvalueLevelCeiling.OnSum -->
+**Proposition 15 (Summation over places with bad primes).** Let \(K\) be as above, let \(S\) be a finite set of height-one primes, let \(\mathrm{Bad}\) be a finite set of natural numbers, and let \(b=(b_p)_{p\in\mathbb N}\) be a sequence of nonnegative real numbers. Let \(Y,X_2,A_1,A_2,\kappa,T,C_\theta,C_\alpha\) be real numbers and let \(\theta,\alpha:\mathbb N\to\mathbb R\). Assume the same hypotheses as in Proposition 14:
+\[
+1<Y,\quad 0<X_2,\quad 0\le A_1,\quad 0\le A_2,\quad 0\le \kappa,\quad 0\le T,
+\]
+\[
+\theta_p\ge 0,\qquad \alpha_p\ge 0\ \text{for all }p,
+\]
+and the prime-sum hypotheses of Proposition 13. Let \(e_w\) be real numbers indexed by \(w\in S\), and assume that for every \(w\in S\),
+\[
+e_w\le
+\begin{cases}
+b_{\chi_w}, & \chi_w\in \mathrm{Bad},\\
+E(Y,X_2,A_1,A_2,\kappa,T;\theta,\alpha;\chi_w), & \chi_w\notin \mathrm{Bad}.
+\end{cases}
+\]
+Then
+\[
+\sum_{w\in S}\lambda_w\varrho_w e_w
+\le
+2\left(A_1\log Y+\kappa C_\theta+C_\alpha+\frac{2.04A_2}{X_2}+1.02Y\right)
++\sum_{p\in \mathrm{Bad}}\log p\, b_p.
+\]
 
-$$
-\mu:\operatorname{HeightOneSpectrum}(\mathfrak o_K)\to\mathrm{Tup},
-$$
-
-every type $J$ with a finite-type instance, and every map $d:J\to\mathbb N$ satisfying $d(j)=D$ for all $j$, consider the following data:
-
-- for each $j\in J$, an $\mathfrak o_K$-submodule
-  
-
-$$
-M_j\subseteq \mathrm{Fin}(d(j))\to K;
-$$
-
-- for each $j\in J$ and $t:\mathrm{Tup}$, an $\mathfrak o_K$-submodule
-  
-
-$$
-T_j(t)\subseteq \mathrm{Fin}(d(j))\to K;
-$$
-
-- for each $j\in J$ and $t:\mathrm{Tup}$, a matrix
-  
-
-$$
-\theta_j(t)\in \mathrm{Matrix}_{d(j)\times d(j)}(K);
-$$
-
-- a finite set $S\subseteq\operatorname{HeightOneSpectrum}(\mathfrak o_K)$;
-- functions
-  
-
-$$
-e_0,r_0,\varepsilon_0,F_0,\mathrm{errl},J_x:
-  \operatorname{HeightOneSpectrum}(\mathfrak o_K)\to J\to\mathbb R;
-$$
-
-- functions
-  
-
-$$
-vU_0,g_q:\operatorname{HeightOneSpectrum}(\mathfrak o_K)\to\mathbb R;
-$$
-
-- functions
-  
-
-$$
-dK,EA,Rb,EJ:J\to\mathbb R;
-$$
-
-- real numbers $\delta_q,E_3$.
-
-Assume $0<\delta_q$. The proposition requires that the following ten hypotheses hold.
-
-1. For all $w\in S$ and $j\in J$,
-
-$$
+<!-- lean: Formalism.EigenvalueLevelCeiling.AbsorbOn -->
+**Proposition 16 (Absorption inequality).** Let \(C,\gamma_b,L,x_e,\phi,m,b,\kappa,w_s,S_e,Y,X_2,\omega\) be real numbers. Assume
+\[
+1\le C,\quad 0\le \gamma_b,\quad 1\le L,\quad L\le x_e,\quad 1\le \phi,\quad 1\le m,\quad 0<b,
+\]
+\[
+1\le \kappa,\quad \log\kappa\le L,\quad 0\le w_s,\quad w_s\le 2\phi b,\quad 0\le S_e,\quad \kappa S_e L\le mb,
+\]
+\[
+1<Y,\quad \log Y\le 2L,\quad Y\le mb,\quad \kappa\le X_2,\quad \omega\le \gamma_b(\phi m b L).
+\]
+Then
+\[
 \begin{aligned}
-&(\operatorname{idx}(w,M_j,\operatorname{matLat}(\theta_j(\mu w),T_j(\mu w))))_{\mathbb R}\\
-&\qquad\le
-(\operatorname{ramw} w)_{\mathbb R}
-\left(
-(e_0(w,j)+vU_0(w))(d(j))_{\mathbb R}
-+\frac{r_0(w,j)+dK(j)vU_0(w)}{\delta_q}
-+\varepsilon_0(w,j)
-\right).
+&2\Big(C(\log\kappa\cdot m w_s+\phi\kappa S_e)\log Y
++C\kappa w_s(C/\kappa)+Cmb
++\frac{2.04C\kappa w_s}{X_2}+1.02Y\Big)\\
+&\qquad+\omega+12\phi mb
+\le
+(4C^2+25C+\gamma_b+12)x_e(\phi m b L).
 \end{aligned}
-$$
+\]
 
-2. For all $w\in S$ and $j\in J$,
+<!-- lean: Formalism.EigenvalueLevelCeiling.UnitChange -->
+**Proposition 17 (Unit scaling identity).** Let \(\rho,x,y,d,r,\zeta,\delta,\epsilon\) be real numbers with \(\rho>0\) and \(\delta>0\). Then
+\[
+(x+y)d+\frac{r+\zeta y}{\delta}+\epsilon
+=
+\rho\left(\left(\frac{x}{\rho}+\frac{y}{\rho}\right)d
++\frac{r/\rho+\zeta(y/\rho)}{\delta}
++\frac{\epsilon}{\rho}\right).
+\]
 
-$$
-\begin{aligned}
-&(\operatorname{idx}(\operatorname{conjPl} w,M_j,\operatorname{matLat}(\theta_j(\mu w),T_j(\mu w))))_{\mathbb R}\\
-&\qquad\le
-(\operatorname{ramw}(\operatorname{conjPl} w))_{\mathbb R}
-\Bigl(
-(e_0(\operatorname{conjPl} w,j)+vU_0(\operatorname{conjPl} w))(d(j))_{\mathbb R}\\
-&\qquad\qquad
-+\frac{r_0(\operatorname{conjPl} w,j)+dK(j)vU_0(\operatorname{conjPl} w)}{\delta_q}
-+\varepsilon_0(\operatorname{conjPl} w,j)
-\Bigr).
-\end{aligned}
-$$
+<!-- lean: Formalism.EigenvalueLevelCeiling.OnExport -->
+**Proposition 18 (Export inequality for lattice indices).** Let \(K\) be as above and let \(D\) be a positive natural number. Let \(\mathcal T\) be a set of parameters and let \(\mu_w\in\mathcal T\) be given for each height-one prime \(w\) of \(\mathcal O_K\). Let \(J\) be a finite index set and let \(d_j\in\mathbb N\) satisfy \(d_j=D\) for all \(j\in J\). For each \(j\in J\), let \(M_j\subseteq K^{d_j}\) be an \(\mathcal O_K\)-submodule; for each \(j\in J\) and \(t\in\mathcal T\), let \(T_j(t)\subseteq K^{d_j}\) be an \(\mathcal O_K\)-submodule and let \(\theta_j(t)\) be a \(d_j\times d_j\) matrix over \(K\). For each height-one prime \(w\) and \(j\in J\), put
+\[
+L_{j,w}=\theta_j(\mu_w)\,T_j(\mu_w).
+\]
+Let \(S\) be a finite set of height-one primes. Let
+\[
+e_{w,j},\quad r_{w,j},\quad \epsilon_{w,j},\quad F_{w,j},\quad \mathcal E_{w,j},\quad \mathcal J_{w,j}
+\]
+be real numbers defined for all height-one primes \(w\) and all \(j\in J\), let \(U_w,G_w\) be real numbers defined for all height-one primes \(w\), let \(\Delta_j,A_j,B_j,\mathsf E_j\) be real numbers for \(j\in J\), and let \(\delta,E_3\) be real with \(\delta>0\).
 
-3. For every $j\in J$,
+Assume the following ten conditions.
 
-$$
-\frac{dK(j)}{\delta_q}\le 3\,D_{\mathbb R}.
-$$
-
-4. For every $w\in S$,
-
-$$
-0\le vU_0(w),\qquad
-vU_0(\operatorname{conjPl} w)=vU_0(w),\qquad
-4vU_0(w)\le g_q(w).
-$$
-
-5. For every $w\in S$ and $j\in J$,
-
-$$
-e_0(w,j)+e_0(\operatorname{conjPl} w,j)-2F_0(w,j)+2g_q(w)
-\le \mathrm{errl}(w,j).
-$$
-
-6. For every $w\in S$,
-
-$$
-\sum_{j\in J}\bigl(\varepsilon_0(w,j)+\varepsilon_0(\operatorname{conjPl} w,j)\bigr)
-\le \frac{1}{(\operatorname{plc} w)_{\mathbb R}^{\,2}}.
-$$
-
-7. For every $j\in J$,
-
-$$
-\sum_{w\in S}\operatorname{lw}(w)\,
-\bigl((\operatorname{ramw} w)_{\mathbb R}\,\mathrm{errl}(w,j)\bigr)
-\le EA(j).
-$$
-
-8. For every $j\in J$ and every finite set $S'\subseteq\operatorname{HeightOneSpectrum}(\mathfrak o_K)$,
-
-$$
-\sum_{w\in S'}\operatorname{lw}(w)\,
-\bigl((\operatorname{ramw} w)_{\mathbb R}\,r_0(w,j)\bigr)
-\le Rb(j).
-$$
-
-9. For every $j\in J$,
-
-$$
-\sum_{w\in S}\operatorname{lw}(w)\,J_x(w,j)\le EJ(j).
-$$
-
+1. For every \(w\in S\) and \(j\in J\),
+\[
+\operatorname{ind}_w(M_j,L_{j,w})
+\le
+\varrho_w\left((e_{w,j}+U_w)d_j+\frac{r_{w,j}+\Delta_j U_w}{\delta}+\epsilon_{w,j}\right).
+\]
+2. For every \(w\in S\) and \(j\in J\),
+\[
+\operatorname{ind}_{\overline w}(M_j,L_{j,w})
+\le
+\varrho_{\overline w}\left((e_{\overline w,j}+U_{\overline w})d_j
++\frac{r_{\overline w,j}+\Delta_j U_{\overline w}}{\delta}
++\epsilon_{\overline w,j}\right).
+\]
+3. For every \(j\in J\),
+\[
+\frac{\Delta_j}{\delta}\le 3D.
+\]
+4. For every \(w\in S\),
+\[
+0\le U_w,\qquad U_{\overline w}=U_w,\qquad 4U_w\le G_w.
+\]
+5. For every \(w\in S\) and \(j\in J\),
+\[
+e_{w,j}+e_{\overline w,j}-2F_{w,j}+2G_w\le \mathcal E_{w,j}.
+\]
+6. For every \(w\in S\),
+\[
+\sum_{j\in J}\left(\epsilon_{w,j}+\epsilon_{\overline w,j}\right)\le \frac{1}{\chi_w^2}.
+\]
+7. For every \(j\in J\),
+\[
+\sum_{w\in S}\lambda_w\varrho_w\mathcal E_{w,j}\le A_j.
+\]
+8. For every \(j\in J\) and every finite set \(S'\) of height-one primes,
+\[
+\sum_{w\in S'}\lambda_w\varrho_w r_{w,j}\le B_j.
+\]
+9. For every \(j\in J\),
+\[
+\sum_{w\in S}\lambda_w\mathcal J_{w,j}\le \mathsf E_j.
+\]
 10.
+\[
+\sum_{w\in S}\lambda_w\varrho_w\frac{2}{\chi_w^2}\le E_3.
+\]
 
-$$
-\sum_{w\in S}\operatorname{lw}(w)\,
-\left((\operatorname{ramw} w)_{\mathbb R}\,
-\frac{2}{(\operatorname{plc} w)_{\mathbb R}^{\,2}}\right)
-\le E_3.
-$$
+Then the following three conclusions hold.
 
-Under these hypotheses, the conclusion is the conjunction of the following three statements.
-
-(A) For every $w\in S$,
-
-$$
+(A) For every \(w\in S\),
+\[
 \begin{aligned}
-&\sum_{j\in J}\Bigl(
-(\operatorname{idx}(w,M_j,\operatorname{matLat}(\theta_j(\mu w),T_j(\mu w))))_{\mathbb R}\\
-&\qquad\qquad
-+(\operatorname{idx}(\operatorname{conjPl} w,M_j,\operatorname{matLat}(\theta_j(\mu w),T_j(\mu w))))_{\mathbb R}
-\Bigr)\\
+&\sum_{j\in J}\left(\operatorname{ind}_w(M_j,L_{j,w})
++\operatorname{ind}_{\overline w}(M_j,L_{j,w})\right)\\
 &\qquad\le
 \left(
-\left(
-\sum_{j\in J}
-\Bigl[
-2\,(\operatorname{ramw} w)_{\mathbb R}\,F_0(w,j)
-+(\operatorname{ramw} w)_{\mathbb R}
-\left(
-\mathrm{errl}(w,j)
-+\frac{r_0(w,j)+r_0(\operatorname{conjPl} w,j)}{\delta_q\,D_{\mathbb R}}
-\right)
-\Bigr]
-\right)
-+\frac{2}{(\operatorname{ellw} w)^2}
-\right)
-D_{\mathbb R}.
+\sum_{j\in J}\left(2\varrho_w F_{w,j}
++\varrho_w\left(\mathcal E_{w,j}
++\frac{r_{w,j}+r_{\overline w,j}}{\delta D}\right)\right)
++\frac{2}{\eta_w^2}
+\right)D.
 \end{aligned}
-$$
+\]
 
-(B) For every $j\in J$,
-
-$$
-\begin{aligned}
-&\sum_{w\in S}\operatorname{lw}(w)\,
-\left(
-(\operatorname{ramw} w)_{\mathbb R}
-\left(
-\mathrm{errl}(w,j)
-+\frac{r_0(w,j)+r_0(\operatorname{conjPl} w,j)}{\delta_q\,D_{\mathbb R}}
+(B) For every \(j\in J\),
+\[
+\sum_{w\in S}\lambda_w\left(
+\varrho_w\left(\mathcal E_{w,j}
++\frac{r_{w,j}+r_{\overline w,j}}{\delta D}\right)
++\mathcal J_{w,j}
 \right)
-+J_x(w,j)
-\right)\\
-&\qquad\le
-EA(j)+\frac{2\,Rb(j)}{\delta_q\,D_{\mathbb R}}+EJ(j).
-\end{aligned}
-$$
+\le
+A_j+\frac{2B_j}{\delta D}+\mathsf E_j.
+\]
 
 (C)
-
-$$
-\sum_{w\in S}\operatorname{lw}(w)\,
-\frac{2}{(\operatorname{ellw} w)^2}
-\le E_3.
-$$
+\[
+\sum_{w\in S}\lambda_w\frac{2}{\eta_w^2}\le E_3.
+\]

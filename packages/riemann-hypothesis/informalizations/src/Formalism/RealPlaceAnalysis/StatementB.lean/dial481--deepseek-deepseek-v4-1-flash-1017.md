@@ -1,298 +1,164 @@
 ---
 module: "src/Formalism/RealPlaceAnalysis/StatementB.lean"
-declarations: ["Formalism.REAL.epow", "Formalism.REAL.etr", "Formalism.REAL.IsHW", "Formalism.REAL.lsh", "Formalism.REAL.EpowCov", "Formalism.REAL.EtrCentral", "Formalism.REAL.UpperKill"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "35967e711b98005fd464e7a6e67783e7abc38ad0f298df6552436a0a69a93a9d", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 16, "undecided": 5, "verified": 7, "wrong": 4}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `Formalism.REAL`, opens `Finset`, and lies inside a noncomputable section. There are no ambient variables declared once for all; each declaration introduces its own parameters. Finite sums and products use the universal finite set of the indicated finite type unless another finite set is specified. When a type parameter is written `Type*`, it is universe-polymorphic. When a type parameter is written `Type` inside a proposition below, it is a type in `Type` (that is, Type 0), not an arbitrary universe. Typeclass assumptions such as ring structure, additive commutative group structure, and complex module structure are implicit instance arguments. There are no theorem or instance declarations in this module; D8–D16 are nullary definitions whose values are propositions.
+This module sets up a small algebraic and combinatorial framework around an array of coefficients satisfying the \(gl\) commutation relation, together with powers and traces of that array, Hessenberg vectors, shifted spectral parameters, an upper triangular matrix, divided-difference coefficients, and a Vandermonde product. It then introduces nine named propositions—not proved in the module—asserting power covariance, centrality of traces, annihilation of upper entries on Hessenberg vectors, a diagonal recurrence, a characteristic-polynomial annihilation proposition, a proposition on a sum of entries of an inverse matrix, two divided-difference propositions, and a trace formula proposition on Hessenberg vectors. The central idea encoded by these propositions is that the \(gl\) relation makes powers of the coefficient array behave like matrix units, while the Hessenberg condition forces strict upper entries to vanish and controls the diagonal action through shifted parameters.
 
-## D1. `Formalism.REAL.epow`
+Throughout, indices run over \(\{0,\ldots,n-1\}\), and all sums and products over indices are finite.
 
-The definition has implicit parameters $A$ (a universe-polymorphic type), a ring structure on $A$, and $n:\mathbb N$. Its explicit parameter is
-
-$$
-E:\mathrm{Fin}(n)\to \mathrm{Fin}(n)\to A.
-$$
-
-It defines a recursively specified function from $\mathbb N$ to $n\times n$ matrices over $A$. For $k=0$, the $(a,b)$-entry is $1$ if $a=b$ and $0$ otherwise. For $k+1$, the $(a,b)$-entry is
-
-$$
-\sum_{c\in \mathrm{Fin}(n)} \operatorname{epow}(E,k,a,c)\cdot E_{c b},
-$$
-
-with multiplication in the ring $A$. Thus the recursion multiplies on the right by $E$. The natural number and the two indices are explicit arguments of the resulting function.
-
-## D2. `Formalism.REAL.etr`
-
-The definition has implicit parameters $A$ (universe-polymorphic), a ring structure on $A$, and $n:\mathbb N$. Its explicit parameters are $E:\mathrm{Fin}(n)\to\mathrm{Fin}(n)\to A$ and $k:\mathbb N$. It defines
-
-$$
-\operatorname{etr}(E,k)=\sum_{a\in \mathrm{Fin}(n)} \operatorname{epow}(E,k,a,a),
-$$
-
-the sum of the diagonal entries of the $k$-th power of $E$, as an element of $A$.
-
-## D3. `Formalism.REAL.IsHW`
-
-The definition has implicit parameters $V$ (universe-polymorphic), an additive commutative group structure on $V$, a complex module structure on $V$, and $n:\mathbb N$. Its explicit parameters are
-
-$$
-E:\mathrm{Fin}(n)\to\mathrm{Fin}(n)\to \operatorname{End}_{\mathbb C}(V),
-\quad
-\nu:\mathrm{Fin}(n)\to\mathbb C,
-\quad
-v:V.
-$$
-
-It defines the proposition $\operatorname{IsHW}(E,\nu,v)$ to mean the conjunction of:
-1. for every $a\in\mathrm{Fin}(n)$,
-   
-
-$$
-E_{a a} v = \nu(a)\bullet v;
-$$
-
-2. for every $a,b\in\mathrm{Fin}(n)$, if $a<b$, then
-   
-
-$$
-E_{a b} v = 0.
-$$
-
-Here $\bullet$ is the complex scalar action on $V$, and $a<b$ is the order on $\mathrm{Fin}(n)$.
-
-## D4. `Formalism.REAL.lsh`
-
-The definition has implicit parameter $n:\mathbb N$ and explicit parameter $\nu:\mathrm{Fin}(n)\to\mathbb C$. It defines the function
-
-$$
-\operatorname{lsh}(\nu):\mathrm{Fin}(n)\to\mathbb C
-$$
-
-by
-
-$$
-\operatorname{lsh}(\nu)(a)
-=
-\nu(a)+\bigl((n:\mathbb C)-1-(a:\mathbb C)\bigr).
-$$
-
-The natural numbers $n$ and $a$ are coerced to complex numbers in the displayed expression.
-
-## D5. `Formalism.REAL.Amat`
-
-The definition has implicit parameter $n:\mathbb N$ and explicit parameter $l:\mathrm{Fin}(n)\to\mathbb C$. It defines the complex $n\times n$ matrix $\operatorname{Amat}(l)$ whose $(a,b)$-entry is
-
-$$
+<!-- lean: Formalism.REAL.epow -->
+**Definition 1 (Powers of a coefficient array).** Let \(R\) be a unital ring, let \(n\) be a natural number, and let \(E=(E_{ab})\) be an \(n\times n\) array with entries in \(R\). Define elements \(P^{(k)}_{ab}\in R\) for \(k\ge 0\) by
+\[
+P^{(0)}_{ab}=
 \begin{cases}
-l(a), & a=b,\\
--1, & a\ne b \text{ and } a<b,\\
-0, & \text{otherwise}.
+1,& a=b,\\
+0,& a\ne b,
 \end{cases}
-$$
+\qquad
+P^{(k+1)}_{ab}=\sum_{c=0}^{n-1} P^{(k)}_{ac}E_{cb}.
+\]
+This is the \(k\)-th power of the array \(E\) under matrix multiplication. When \(R\) is an endomorphism ring, multiplication is composition; in the product \(P^{(k)}_{ac}E_{cb}\), the right factor \(E_{cb}\) is applied first, then \(P^{(k)}_{ac}\).
 
-Equivalently, the diagonal entries are $l(a)$, every entry strictly above the diagonal is $-1$, and every entry strictly below the diagonal is $0$.
+<!-- lean: Formalism.REAL.etr -->
+**Definition 2 (Trace of powers).** For \(R,n,E\) as above and \(k\ge 0\), define
+\[
+\tau_k(E)=\sum_{a=0}^{n-1}P^{(k)}_{aa}.
+\]
+This is the trace of the \(k\)-th power of \(E\).
 
-## D6. `Formalism.REAL.Dfac`
+<!-- lean: Formalism.REAL.IsHW -->
+**Definition 3 (Hessenberg vector).** Let \(V\) be a complex vector space, let \(n\) be a natural number, let \(E=(E_{ab})\) be an \(n\times n\) array of complex-linear endomorphisms of \(V\), let \(\nu=(\nu_a)\in\mathbb C^n\), and let \(v\in V\). We call \(v\) a Hessenberg vector for \(E\) with parameters \(\nu\) if
+\[
+E_{aa}v=\nu_a v\quad(a=0,\ldots,n-1),
+\qquad
+E_{ab}v=0\quad(a<b).
+\]
 
-The definition has implicit parameter $n:\mathbb N$ and explicit parameters $l:\mathrm{Fin}(n)\to\mathbb C$ and $s:\mathrm{Fin}(n)$. It defines
+<!-- lean: Formalism.REAL.lsh -->
+**Definition 4 (Shifted parameters).** For \(n\) and \(\nu=(\nu_a)\in\mathbb C^n\), define the shifted parameter vector \(\sigma(\nu)\in\mathbb C^n\) by
+\[
+\sigma(\nu)_a=\nu_a+n-1-a,
+\]
+where \(n\) and \(a\) are viewed as complex numbers.
 
-$$
-\operatorname{Dfac}(l,s)
-=
-\prod_{a\in \mathrm{Fin}(n)\setminus\{s\}}
-\frac{l(s)-l(a)-1}{l(s)-l(a)}.
-$$
-
-The product is over all indices except $s$, and division is in $\mathbb C$. No injectivity or nonzero-denominator hypothesis is part of the definition.
-
-## D7. `Formalism.REAL.vand`
-
-The definition has implicit parameter $n:\mathbb N$ and explicit parameter $l:\mathrm{Fin}(n)\to\mathbb C$. It defines
-
-$$
-\operatorname{vand}(l)
-=
-\prod_{a\in\mathrm{Fin}(n)}
-\prod_{\substack{b\in\mathrm{Fin}(n)\\ a<b}}
-\bigl(l(a)-l(b)\bigr).
-$$
-
-This is the product over all ordered pairs $a<b$ of the differences $l(a)-l(b)$, as a complex number.
-
-## D8. `Formalism.REAL.EpowCov`
-
-This is a nullary definition whose value is the following proposition. For every type $A$ in `Type`, every ring structure on $A$, every $n:\mathbb N$, and every
-
-$$
-E:\mathrm{Fin}(n)\to\mathrm{Fin}(n)\to A,
-$$
-
-if $\operatorname{GlRel}(E)$ holds, then for every $k:\mathbb N$ and every $a,b,c,d\in\mathrm{Fin}(n)$,
-
-$$
-E_{c d}\operatorname{epow}(E,k,a,b)
--
-\operatorname{epow}(E,k,a,b)E_{c d}
-=
+<!-- lean: Formalism.REAL.Amat -->
+**Definition 5 (Upper triangular matrix).** For \(l=(l_a)\in\mathbb C^n\), let \(A(l)\) be the \(n\times n\) complex matrix whose entries are
+\[
+A(l)_{ab}=
 \begin{cases}
-\operatorname{epow}(E,k,c,b), & d=a,\\
-0, & d\ne a,
+l_a,& a=b,\\
+-1,& a<b,\\
+0,& a>b.
 \end{cases}
+\]
+Thus \(A(l)\) has diagonal entries \(l_a\), every strictly upper-triangular entry (\(a<b\)) equal to \(-1\), and all entries below the diagonal equal to \(0\).
+
+<!-- lean: Formalism.REAL.Dfac -->
+**Definition 6 (Divided-difference coefficients).** For \(l=(l_a)\in\mathbb C^n\) and \(s\in\{0,\ldots,n-1\}\), define
+\[
+D_s(l)=\prod_{a\ne s}\frac{l_s-l_a-1}{l_s-l_a},
+\]
+where the product is over all indices \(a\) different from \(s\). In the statements below where \(l\) is injective, all denominators are nonzero.
+
+<!-- lean: Formalism.REAL.vand -->
+**Definition 7 (Vandermonde product).** For \(l=(l_a)\in\mathbb C^n\), define
+\[
+\operatorname{Vand}(l)=\prod_{a=0}^{n-1}\prod_{b:\,a<b}(l_a-l_b).
+\]
+This is the Vandermonde product over all pairs \(a<b\).
+
+We say that an array \(E\) with entries in a unital ring \(R\) is a \(gl\)-array if it satisfies the \(gl\) commutation relation
+\[
+E_{ab}E_{cd}-E_{cd}E_{ab}
+=
+\delta_{bc}E_{ad}-\delta_{da}E_{cb}
+\qquad(a,b,c,d),
+\]
+where \(\delta_{pq}=1\) if \(p=q\) and \(0\) otherwise.
+
+<!-- lean: Formalism.REAL.EpowCov -->
+**Definition 8 (Power covariance proposition).** The proposition \(\mathrm{EpowCov}\) asserts the following: for every unital ring \(R\), every \(n\), every \(n\times n\) \(gl\)-array \(E\) over \(R\), every \(k\ge 0\), and all indices \(a,b,c,d\),
+\[
+E_{cd}P^{(k)}_{ab}-P^{(k)}_{ab}E_{cd}
+=
+\delta_{da}P^{(k)}_{cb}-\delta_{bc}P^{(k)}_{ad},
+\]
+where \(P^{(k)}\) is built from \(E\) as in Definition 1.
+
+<!-- lean: Formalism.REAL.EtrCentral -->
+**Definition 9 (Trace centrality proposition).** The proposition \(\mathrm{EtrCentral}\) asserts the following: for every unital ring \(R\), every \(n\), every \(n\times n\) \(gl\)-array \(E\) over \(R\), every \(k\ge 0\), and all indices \(c,d\),
+\[
+\tau_k(E)E_{cd}=E_{cd}\tau_k(E),
+\]
+where \(\tau_k(E)\) is defined as in Definition 2.
+
+<!-- lean: Formalism.REAL.UpperKill -->
+**Definition 10 (Upper annihilation proposition).** The proposition \(\mathrm{UpperKill}\) asserts the following: for every complex vector space \(V\), every \(n\), every \(n\times n\) \(gl\)-array \(E\) of complex-linear endomorphisms of \(V\), every \(\nu\in\mathbb C^n\), every Hessenberg vector \(v\) for \(E\) and \(\nu\), every \(k\ge 0\), and all indices \(a<b\),
+\[
+P^{(k)}_{ab}v=0,
+\]
+where \(P^{(k)}\) is built from \(E\) with endomorphism multiplication as in Definition 1.
+
+<!-- lean: Formalism.REAL.HWDiag -->
+**Definition 11 (Diagonal recurrence proposition).** The proposition \(\mathrm{HWDiag}\) asserts the following: for every complex vector space \(V\), every \(n\), every \(n\times n\) \(gl\)-array \(E\) of complex-linear endomorphisms of \(V\), every \(\nu\in\mathbb C^n\), and every Hessenberg vector \(v\) for \(E\) and \(\nu\), for all \(k\ge 0\) and all \(a\),
+\[
+P^{(k+1)}_{aa}v
+=
+\sigma(\nu)_a\,P^{(k)}_{aa}v
 -
-\begin{cases}
-\operatorname{epow}(E,k,a,d), & b=c,\\
-0, & b\ne c.
-\end{cases}
-$$
+\sum_{b:\,a<b}P^{(k)}_{bb}v,
+\]
+where \(\sigma(\nu)\) is the shifted parameter vector from Definition 4.
 
-All operations are in the ring $A$. In the quantified proposition, $A,n,E,k,a,b,c,d$ are explicit universal binders, while the ring structure is an implicit instance.
+<!-- lean: Formalism.REAL.DiagChar -->
+**Definition 12 (Characteristic-polynomial annihilation proposition).** The proposition \(\mathrm{DiagChar}\) asserts the following: for every complex vector space \(V\), every \(n\), every \(n\times n\) \(gl\)-array \(E\) of complex-linear endomorphisms of \(V\), every \(\nu\in\mathbb C^n\), and every Hessenberg vector \(v\) for \(E\) and \(\nu\), let
+\[
+Q_\nu(X)=\prod_{s=0}^{n-1}\bigl(X-\sigma(\nu)_s\bigr).
+\]
+Then for every \(a\),
+\[
+\sum_{i=0}^{n}[X^i]Q_\nu\,P^{(i)}_{aa}v=0,
+\]
+where \([X^i]Q_\nu\) denotes the coefficient of \(X^i\) in \(Q_\nu\).
 
-## D9. `Formalism.REAL.EtrCentral`
-
-This is a nullary definition whose value is the following proposition. For every type $A$ in `Type`, every ring structure on $A$, every $n:\mathbb N$, and every
-
-$$
-E:\mathrm{Fin}(n)\to\mathrm{Fin}(n)\to A,
-$$
-
-if $\operatorname{GlRel}(E)$ holds, then for every $k:\mathbb N$ and every $c,d\in\mathrm{Fin}(n)$,
-
-$$
-\operatorname{etr}(E,k)\cdot E_{c d}
+<!-- lean: Formalism.REAL.PPGen -->
+**Definition 13 (Proposition on a sum of inverse-matrix entries).** The proposition \(\mathrm{PPGen}\) asserts the following: for every \(n\), every \(l\in\mathbb C^n\), and every \(u\in\mathbb C\) such that \(u\ne l_a\) for all \(a\),
+\[
+\sum_{a=0}^{n-1}\sum_{b=0}^{n-1}
+\bigl((uI-A(l))^{-1}\bigr)_{ab}
 =
-E_{c d}\cdot \operatorname{etr}(E,k).
-$$
+1-\prod_{a=0}^{n-1}\frac{u-l_a-1}{u-l_a},
+\]
+where \(I\) is the \(n\times n\) identity matrix and \(A(l)\) is the upper triangular matrix from Definition 5.
 
-Thus the trace of every power of $E$ commutes with every entry of $E$. All variables in the quantifier are explicit except the ring instance.
+<!-- lean: Formalism.REAL.DsVand -->
+**Definition 14 (Divided differences via Vandermonde proposition).** The proposition \(\mathrm{DsVand}\) asserts the following: for every \(n\) and every injective \(l\in\mathbb C^n\), for every \(s\),
+\[
+D_s(l)=\frac{\operatorname{Vand}(l-\varepsilon^{(s)})}{\operatorname{Vand}(l)},
+\]
+where \(\varepsilon^{(s)}\) is the vector with \(1\) in coordinate \(s\) and \(0\) in all other coordinates, and \(l-\varepsilon^{(s)}\) is formed coordinatewise.
 
-## D10. `Formalism.REAL.UpperKill`
+<!-- lean: Formalism.REAL.DsSum -->
+**Definition 15 (Sum of divided-difference coefficients proposition).** The proposition \(\mathrm{DsSum}\) asserts the following: for every \(n\) and every injective \(l\in\mathbb C^n\),
+\[
+\sum_{s=0}^{n-1}D_s(l)=n,
+\]
+where \(n\) on the right is viewed as a complex number.
 
-This is a nullary definition whose value is the following proposition. For every type $V$ in `Type`, every additive commutative group structure and complex module structure on $V$, every $n:\mathbb N$, every
-
-$$
-E:\mathrm{Fin}(n)\to\mathrm{Fin}(n)\to\operatorname{End}_{\mathbb C}(V),
-$$
-
-every $\nu:\mathrm{Fin}(n)\to\mathbb C$, and every $v:V$, if $\operatorname{GlRel}(E)$ and $\operatorname{IsHW}(E,\nu,v)$ hold, then for every $k:\mathbb N$ and every $a,b\in\mathrm{Fin}(n)$, if $a<b$, then
-
-$$
-\operatorname{epow}(E,k,a,b)\,v = 0.
-$$
-
-The equality is in $V$. The variables $V,n,E,\nu,v,k,a,b$ are explicit universal binders, while the additive group and module structures are implicit instances.
-
-## D11. `Formalism.REAL.HWDiag`
-
-This is a nullary definition whose value is the following proposition. For every type $V$ in `Type`, every additive commutative group structure and complex module structure on $V$, every $n:\mathbb N$, every
-
-$$
-E:\mathrm{Fin}(n)\to\mathrm{Fin}(n)\to\operatorname{End}_{\mathbb C}(V),
-$$
-
-every $\nu:\mathrm{Fin}(n)\to\mathbb C$, and every $v:V$, if $\operatorname{GlRel}(E)$ and $\operatorname{IsHW}(E,\nu,v)$ hold, then for every $k:\mathbb N$ and every $a\in\mathrm{Fin}(n)$,
-
-$$
-\operatorname{epow}(E,k+1,a,a)\,v
+<!-- lean: Formalism.REAL.TrPowHW -->
+**Definition 16 (Trace formula on Hessenberg vectors proposition).** The proposition \(\mathrm{TrPowHW}\) asserts the following: for every complex vector space \(V\), every \(n\), every \(n\times n\) \(gl\)-array \(E\) of complex-linear endomorphisms of \(V\), every \(\nu\in\mathbb C^n\), and every Hessenberg vector \(v\) for \(E\) and \(\nu\), if the shifted parameter vector \(\sigma(\nu)\) is injective, then for every \(k\ge 0\),
+\[
+\tau_k(E)v
 =
-\operatorname{lsh}(\nu)(a)\bullet \operatorname{epow}(E,k,a,a)\,v
--
-\sum_{\substack{b\in\mathrm{Fin}(n)\\ a<b}}
-\operatorname{epow}(E,k,b,b)\,v.
-$$
-
-The sum is over all $b$ with $a<b$, and the equality is in $V$. All displayed variables are explicit universal binders except the group and module instances.
-
-## D12. `Formalism.REAL.DiagChar`
-
-This is a nullary definition whose value is the following proposition. For every type $V$ in `Type`, every additive commutative group structure and complex module structure on $V$, every $n:\mathbb N$, every
-
-$$
-E:\mathrm{Fin}(n)\to\mathrm{Fin}(n)\to\operatorname{End}_{\mathbb C}(V),
-$$
-
-every $\nu:\mathrm{Fin}(n)\to\mathbb C$, and every $v:V$, if $\operatorname{GlRel}(E)$ and $\operatorname{IsHW}(E,\nu,v)$ hold, then for every $a\in\mathrm{Fin}(n)$,
-
-$$
-\sum_{i=0}^{n}
-c_i\bullet \operatorname{epow}(E,i,a,a)\,v
-=
-0,
-$$
-
-where
-
-$$
-P(X)=\prod_{s\in\mathrm{Fin}(n)}\bigl(X-\operatorname{lsh}(\nu)(s)\bigr)
-\in \mathbb C[X],
-$$
-
-and $c_i$ is the coefficient of $X^i$ in $P(X)$. The sum is over $i\in\{0,1,\dots,n\}$, the scalar action is the complex action on $V$, and the equality is in $V$. All displayed variables are explicit universal binders except the group and module instances.
-
-## D13. `Formalism.REAL.PPGen`
-
-This is a nullary definition whose value is the following proposition. For every $n:\mathbb N$, every $l:\mathrm{Fin}(n)\to\mathbb C$, and every $u:\mathbb C$, if for every $a\in\mathrm{Fin}(n)$ one has $u\ne l(a)$, then
-
-$$
-\sum_{a,b\in\mathrm{Fin}(n)}
-\bigl((uI-\operatorname{Amat}(l))^{-1}\bigr)_{a b}
-=
-1-\prod_{a\in\mathrm{Fin}(n)}
-\frac{u-l(a)-1}{u-l(a)}.
-$$
-
-Here $I$ is the identity $n\times n$ complex matrix, $uI$ is the scalar multiple of $I$ by $u$, the inverse is the matrix inverse over $\mathbb C$, and the left sum is over all entries of that inverse matrix. The equality is in $\mathbb C$. All displayed variables are explicit universal binders.
-
-## D14. `Formalism.REAL.DsVand`
-
-This is a nullary definition whose value is the following proposition. For every $n:\mathbb N$ and every $l:\mathrm{Fin}(n)\to\mathbb C$, if $l$ is injective, then for every $s\in\mathrm{Fin}(n)$,
-
-$$
-\operatorname{Dfac}(l,s)
-=
-\frac{\operatorname{vand}(l-e_s)}{\operatorname{vand}(l)},
-$$
-
-where $e_s:\mathrm{Fin}(n)\to\mathbb C$ is the function with $e_s(s)=1$ and $e_s(a)=0$ for $a\ne s$, and $l-e_s$ is pointwise subtraction. The equality is in $\mathbb C$. All displayed variables are explicit universal binders.
-
-## D15. `Formalism.REAL.DsSum`
-
-This is a nullary definition whose value is the following proposition. For every $n:\mathbb N$ and every $l:\mathrm{Fin}(n)\to\mathbb C$, if $l$ is injective, then
-
-$$
-\sum_{s\in\mathrm{Fin}(n)} \operatorname{Dfac}(l,s)
-=
-(n:\mathbb C).
-$$
-
-The sum is over all indices $s$, and the equality is in $\mathbb C$. All displayed variables are explicit universal binders.
-
-## D16. `Formalism.REAL.TrPowHW`
-
-This is a nullary definition whose value is the following proposition. For every type $V$ in `Type`, every additive commutative group structure and complex module structure on $V$, every $n:\mathbb N$, every
-
-$$
-E:\mathrm{Fin}(n)\to\mathrm{Fin}(n)\to\operatorname{End}_{\mathbb C}(V),
-$$
-
-every $\nu:\mathrm{Fin}(n)\to\mathbb C$, and every $v:V$, if $\operatorname{GlRel}(E)$, $\operatorname{IsHW}(E,\nu,v)$, and the function $\operatorname{lsh}(\nu)$ is injective, then for every $k:\mathbb N$,
-
-$$
-\operatorname{etr}(E,k)\bullet v
-=
-\left(
-\sum_{s\in\mathrm{Fin}(n)}
-\operatorname{Dfac}(\operatorname{lsh}(\nu),s)\,
-\bigl(\operatorname{lsh}(\nu)(s)\bigr)^k
-\right)\bullet v.
-$$
-
-On the left, the scalar $\operatorname{etr}(E,k)\in\mathbb C$ acts on $v$; on the right, the complex sum is the scalar acting on $v$. The equality is in $V$. All displayed variables are explicit universal binders except the group and module instances.
+\left(\sum_{s=0}^{n-1}D_s(\sigma(\nu))\,\sigma(\nu)_s^k\right)v.
+\]
+Here \(\tau_k(E)\) is the trace of the \(k\)-th power of \(E\) from Definition 2, applied as an endomorphism to \(v\).

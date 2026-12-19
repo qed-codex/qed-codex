@@ -1,290 +1,141 @@
 ---
 module: "src/Formalism/ThetaLiftIndependence/ThetaOrbitSums/ClassRepsDefinite.lean"
-declarations: ["Formalism.ThetaLiftIndependence.DefiniteClassRepresentatives.isoSetoid", "Formalism.ThetaLiftIndependence.DefiniteClassRepresentatives.exists_reps", "Formalism.ThetaLiftIndependence.classRepsDefinite"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "33c64c4d60b16557babe5ee8deb23360cb5c90edec4b95e27fcce317af5dc19d", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 5, "undecided": 1, "verified": 3, "wrong": 1}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a `noncomputable section` in the outer namespace `Formalism.ThetaLiftIndependence`. The declarations D1–D4 live in the inner namespace `Formalism.ThetaLiftIndependence.DefiniteClassRepresentatives`; D5 is in the outer namespace. The module opens `Formalism.HermitianLatticesTheory` and `Formalism.ThetaLiftIndependence.LatticeLiftIndependence`; D5 also opens `Formalism.ThetaLiftIndependence.DefiniteClassRepresentatives`.
+The main result is the definiteness of class representatives for Hermitian lattices over the ring of integers of a number field. The central construction is a choice function on isometry classes of integral lattices: from any finite set that covers the genus up to isometry, one selects one representative in each class and then proves that the selected finite set is an exact set of class representatives. This yields finiteness of the genus up to isometry, positive reciprocal weights for all genus members, and a common positive denominator for those weights.
 
-For D1–D4, the ambient types are universe-polymorphic $K$ and $V$ (not required to lie in `Type`). The assumptions are: $K$ is a field, a number field, and has a star-ring structure; $V$ is an additive commutative group and a module over both $K$ and the ring of integers $\mathcal O_K=\texttt{NumberField.RingOfIntegers }K$; and there is a scalar tower $\mathcal O_K\to K\to V$. No finite-dimensionality or lattice assumption is global. The parameter $h$ has type $V \to_{\star K} (V \to_K K)$: it is star-linear in the first variable and $K$-linear in the second. The module is noncomputable; D2 uses classical choice, and D5 uses classical logic.
-
-Notation used below: $\operatorname{gmap} g N$ is the image of the $\mathcal O_K$-submodule $N$ under the $K$-linear automorphism $g$; $\operatorname{isom} h$ is the subgroup of $K$-linear automorphisms preserving $h$; $[N]$ denotes the class of $N$ under the setoid from D1 when $h$ is understood. The definitions `genus`, `IsClassReps`, `latWt`, `autL`, and `ClassRepsDefinite` are those from the reference material.
-
-## D1. `Formalism.ThetaLiftIndependence.DefiniteClassRepresentatives.isoSetoid`
-
-This is a definition. Its implicit parameters are the universe-polymorphic types $K,V$ with the instances listed in the Setting. Its explicit parameter is
-
-$$
-h:V \to_{\star K} (V \to_K K).
-$$
-
-It defines a `Setoid` on the type $\operatorname{Submodule}_{\mathcal O_K} V$ of $\mathcal O_K$-submodules of $V$. The underlying relation is
-
-$$
-N \sim M \quad\Longleftrightarrow\quad \exists g\in \operatorname{isom} h,\ \operatorname{gmap} g N = M.
-$$
-
-Thus two submodules are related exactly when one is carried to the other by an element of $\operatorname{isom} h$.
-
-The equivalence proof is as follows.
-
-- Reflexivity: use the identity automorphism $1$. It lies in $\operatorname{isom} h$, and `gmap_one` gives $\operatorname{gmap} 1 N=N$.
-- Symmetry: if $N\sim M$ via $g\in\operatorname{isom} h$, then $M\sim N$ via $g^{-1}$. The inverse belongs to $\operatorname{isom} h$ by subgroup closure, and `gmap_inv_gmap` gives $\operatorname{gmap} g^{-1}(\operatorname{gmap} g N)=N$.
-- Transitivity: if $N\sim M$ via $g$ and $M\sim P$ via $g'$, then $N\sim P$ via $g' * g$. The product lies in $\operatorname{isom} h$ by subgroup closure, and `gmap_mul` gives
-  
-
-$$
-\operatorname{gmap}(g' * g)N
-  =\operatorname{gmap}g'(\operatorname{gmap}g N)
-  =\operatorname{gmap}g'M=P.
-$$
-
-## D2. `Formalism.ThetaLiftIndependence.DefiniteClassRepresentatives.pick`
-
-This is a noncomputable definition using classical choice. Its implicit parameters are $K,V$ with the Setting instances. Its explicit parameters are:
-
-$$
-h:V \to_{\star K} (V \to_K K),\qquad
-s_0:\operatorname{Finset}\bigl(\operatorname{Submodule}_{\mathcal O_K} V\bigr),\qquad
-q:\operatorname{Quotient}(\operatorname{isoSetoid} h).
-$$
-
-It returns an $\mathcal O_K$-submodule of $V$, defined as follows. If there exists $N\in s_0$ whose quotient class $[N]$ equals $q$, then `pick h s₀ q` is a classical choice of such an $N$. If no such $N$ exists in $s_0$, then it returns the bottom submodule $\bot$ (the zero submodule).
-
-## D3. `Formalism.ThetaLiftIndependence.DefiniteClassRepresentatives.pick_spec`
-
-This theorem has implicit parameters $K,V$ with the Setting instances. Its explicit parameters are
-
-$$
-h:V \to_{\star K} (V \to_K K),\qquad
-s_0:\operatorname{Finset}\bigl(\operatorname{Submodule}_{\mathcal O_K} V\bigr),
-$$
-
-and an implicit parameter $M:\operatorname{Submodule}_{\mathcal O_K} V$. It assumes
-
-$$
-hM:M\in s_0.
-$$
-
-The conclusion is the conjunction
-
-$$
-\operatorname{pick} h s_0 [M]\in s_0
-$$
-
-and
-
-$$
-\bigl[\operatorname{pick} h s_0 [M]\bigr]=[M].
-$$
-
-Here $[N]$ is the class of $N$ in the quotient by `isoSetoid h`.
-
-Proof: the class $q=[M]$ certainly has a representative in $s_0$, namely $M$ itself, so the existential condition in the definition of `pick` is true. Hence the definition reduces to the classical choice of such a representative. Applying `Classical.choose_spec` to that choice gives both that the chosen submodule lies in $s_0$ and that its quotient class is $q=[M]$.
-
-## D4. `Formalism.ThetaLiftIndependence.DefiniteClassRepresentatives.exists_reps`
-
-This theorem has implicit parameters $K,V$ with the Setting instances. Its explicit parameters are
-
-$$
-h:V \to_{\star K} (V \to_K K),\qquad
-L:\operatorname{Submodule}_{\mathcal O_K} V,\qquad
-s_0:\operatorname{Finset}\bigl(\operatorname{Submodule}_{\mathcal O_K} V\bigr),
-$$
-
-together with two hypotheses:
-
-$$
-h_1:\forall M\in s_0,\ M\in \operatorname{genus} h L,
-$$
-
-and
-
+Throughout, let $K$ be a number field equipped with an involution $\star$, let $O_K$ denote its ring of integers, and let $V$ be a $K$-vector space (viewed also as an $O_K$-module via the inclusion $\iota\colon O_K\hookrightarrow K$). In the main theorem $V$ is finite-dimensional over $K$. A Hermitian (star-linear) form on $V$ is a map
 $$
-h_2:\forall M\in \operatorname{genus} h L,\ 
-\exists N\in s_0,\ \exists g\in\operatorname{isom} h,\ 
-\operatorname{gmap} g N=M.
+h\colon V\longrightarrow \operatorname{Hom}_K(V,K)
 $$
-
-The conclusion is
-
+that is conjugate-linear in the first variable and linear in the second. For a $K$-linear automorphism $g$ of $V$ and an $O_K$-submodule $N\subseteq V$, the image $g(N)$ is again an $O_K$-submodule of $V$. Let $U(h)$ be the subgroup of $K$-linear automorphisms $g$ of $V$ satisfying
 $$
-\exists s:\operatorname{Finset}\bigl(\operatorname{Submodule}_{\mathcal O_K} V\bigr),\ 
-\operatorname{IsClassReps} h L s.
+h(gx)(gy)=h(x)(y)
 $$
-
-Proof outline. Work classically. For submodules $A,B$, quotient soundness gives that if some $g\in\operatorname{isom} h$ satisfies $\operatorname{gmap} g A=B$, then $[A]=[B]$; quotient exactness gives the converse.
-
-Define
+for all $x,y\in V$.
 
+For a maximal ideal $\mathfrak p$ of $O_K$, define the submonoid $S_{\mathfrak p}\subseteq O_K$ to be generated by those $s\in O_K$ such that $s\notin\mathfrak p$ and no $t\in\mathfrak p$ satisfies $\iota(t)=\star(\iota(s))$. For a submonoid $S\subseteq O_K$ and an $O_K$-submodule $N\subseteq V$, set
 $$
-s=\{\operatorname{pick} h s_0 [N]\mid N\in s_0\},
+S^{-1}N=\{x\in V:\exists s\in S,\ sx\in N\},
 $$
-
-the image of $s_0$ under the map $N\mapsto \operatorname{pick} h s_0 [N]$.
-
-First, every member of $s$ lies in $\operatorname{genus} h L$. Indeed, if $P=\operatorname{pick} h s_0[N]$ with $N\in s_0$, then D3 gives $P\in s_0$, and $h_1$ gives $P\in\operatorname{genus} h L$.
-
-Second, every $M\in\operatorname{genus} h L$ is represented by some member of $s$. By $h_2$, choose $N\in s_0$ and $g\in\operatorname{isom} h$ with $\operatorname{gmap} g N=M$. Put $P=\operatorname{pick} h s_0[N]$. D3 gives $[P]=[N]$. By quotient exactness, choose $g'\in\operatorname{isom} h$ with $\operatorname{gmap} g' P=N$. Then $g*g'\in\operatorname{isom} h$, and `gmap_mul` gives
-
+and define the localization at $\mathfrak p$ by
 $$
-\operatorname{gmap}(g*g')P
-=\operatorname{gmap}g(\operatorname{gmap}g'P)
-=\operatorname{gmap}gN=M.
+N_{(\mathfrak p)}=S_{\mathfrak p}^{-1}N.
 $$
-
-Also $P\in s$ by construction.
-
-Third, the representative is unique. Suppose $P\in s$ and $g_1\in\operatorname{isom} h$ satisfy $\operatorname{gmap} g_1 P=M$. Write $P=\operatorname{pick} h s_0[N_1]$ with $N_1\in s_0$. Let $P_0$ be the representative from the previous paragraph, with automorphism $g*g'$ mapping $P_0$ to $M$. Then $(g*g')^{-1}*g_1\in\operatorname{isom} h$ maps $P$ to $P_0$: using `gmap_mul` and `gmap_inv_gmap`,
-
+We say that two $O_K$-submodules $L$ and $N$ lie in the same genus with respect to $h$ when for every maximal ideal $\mathfrak p$ of $O_K$ there is some $g\in U(h)$ such that
 $$
-\operatorname{gmap}\bigl((g*g')^{-1}*g_1\bigr)P
-=\operatorname{gmap}((g*g')^{-1})M
-=\operatorname{gmap}((g*g')^{-1})(\operatorname{gmap}(g*g')P_0)
-=P_0.
+g\bigl(L_{(\mathfrak p)}\bigr)=N_{(\mathfrak p)}.
 $$
+The genus $\mathcal G_h(L)$ is the set of all $K$-lattices $N\subseteq V$ (that is, $O_K$-submodules $N\subseteq V$ that are $K$-lattices in $V$) lying in the same genus as $L$ with respect to $h$.
 
-By quotient soundness, $[P]=[P_0]$. D3 gives $[P]=[N_1]$ and $[P_0]=[N]$. Hence $[N_1]=[N]$, so
-
+For an $O_K$-submodule $L\subseteq V$, let
 $$
-P=\operatorname{pick} h s_0[N_1]
-=\operatorname{pick} h s_0[N]
-=P_0.
+\operatorname{Aut}_h(L)=\{g\in U(h):g(L)=L\}.
 $$
-
-Thus the representative in $s$ is unique. Therefore $\operatorname{IsClassReps} h L s$, as required.
-
-## D5. `Formalism.ThetaLiftIndependence.classRepsDefinite`
-
-This is a closed theorem with no explicit parameters. Its conclusion is the proposition `ClassRepsDefinite` from the reference material. Unfolding that definition, the theorem states:
-
-For every universe-polymorphic $K,V$ with instances
-
+The weight of $L$ is the complex number
 $$
-[\operatorname{Field} K],\ [\operatorname{NumberField} K],\ [\operatorname{StarRing} K],\
-[\operatorname{AddCommGroup} V],\ [\operatorname{Module} K V],\
-[\operatorname{FiniteDimensional} K V],\
-[\operatorname{Module} \mathcal O_K V],\
-[\operatorname{IsScalarTower} \mathcal O_K K V],
+w_h(L)=\frac{1}{\lvert \operatorname{Aut}_h(L)\rvert},
 $$
+where $\lvert \operatorname{Aut}_h(L)\rvert$ is the cardinality of $\operatorname{Aut}_h(L)$, viewed in $\mathbb C$.
 
-for every $h:V \to_{\star K}(V\to_K K)$ that is symmetric and satisfies
-
+A finite set $s$ of $O_K$-submodules is a set of class representatives for $\mathcal G_h(L)$ if every member of $s$ lies in $\mathcal G_h(L)$, and for every $U\in\mathcal G_h(L)$ there is a unique $N\in s$ for which there exists $g\in U(h)$ with
 $$
-\forall x\in V,\ x\ne 0\Longrightarrow
-0<\operatorname{Algebra.trace}_{\mathbb Q}^{K}(h x x),
+g(N)=U.
 $$
-
-and for every $\mathcal O_K$-submodule $L$ of $V$ that is a $K$-lattice,
 
+<!-- lean: Formalism.ThetaLiftIndependence.DefiniteClassRepresentatives.isoSetoid -->
+**Definition 1 (Isometry equivalence relation).** For a star-linear form $h$, define a relation $\sim_h$ on the $O_K$-submodules of $V$ by
 $$
-\operatorname{Submodule.IsLattice} K L,
+A\sim_h B
+\quad\Longleftrightarrow\quad
+\exists g\in U(h),\ g(A)=B.
 $$
+Then $\sim_h$ is an equivalence relation.
 
-the following three assertions hold:
+Indeed, reflexivity holds because the identity automorphism lies in $U(h)$ and maps every $A$ to itself. If $g$ maps $A$ to $B$, then $g^{-1}$ lies in $U(h)$ and maps $B$ back to $A$. If $g$ maps $A$ to $B$ and $g'$ maps $B$ to $C$, then the composition $g'\circ g$ lies in $U(h)$ and maps $A$ to $C$.
 
-1. There exists a finite set $s$ of $\mathcal O_K$-submodules of $V$ such that
-   
+<!-- lean: Formalism.ThetaLiftIndependence.DefiniteClassRepresentatives.pick -->
+**Definition 2 (Choice of representatives from a finite set).** Let $s_0$ be a finite set of $O_K$-submodules of $V$, and let $q$ be an equivalence class for $\sim_h$. Define $\rho_{h,s_0}(q)$ as follows: if there exists $N\in s_0$ with $[N]=q$, choose one such $N$ by classical choice; otherwise choose the zero submodule.
 
+<!-- lean: Formalism.ThetaLiftIndependence.DefiniteClassRepresentatives.pick_spec -->
+**Lemma 3 (Chosen representative lies in the finite set and in the same class).** Let $h$ be a star-linear form, let $s_0$ be a finite set of $O_K$-submodules, and let $M\in s_0$. Then
 $$
-\operatorname{IsClassReps} h L s.
+\rho_{h,s_0}([M])\in s_0
+\qquad\text{and}\qquad
+\bigl[\rho_{h,s_0}([M])\bigr]=[M].
 $$
 
-2. For every $M\in\operatorname{genus} h L$, there exists a positive natural number $n$ such that
-   
+*Proof.* The class $[M]$ has the representative $M$ in $s_0$, so the choice condition in the definition of $\rho_{h,s_0}$ is satisfied. The chosen element therefore lies in $s_0$ and has the same equivalence class as $M$. \(\square\)
 
-$$
-\operatorname{latWt} h M=(n:\mathbb C)^{-1}.
-$$
-
-3. There exists a positive natural number $D$ such that for every $M\in\operatorname{genus} h L$, there exists an integer $z$ with
-   
-
-$$
-(D:\mathbb C)\operatorname{latWt} h M=(z:\mathbb C).
-$$
+<!-- lean: Formalism.ThetaLiftIndependence.DefiniteClassRepresentatives.exists_reps -->
+**Theorem 4 (Existence of finite class representatives from a covering set).** Let $h$ be a star-linear form, let $L$ be an $O_K$-submodule of $V$, and let $s_0$ be a finite set of $O_K$-submodules. Suppose:
 
-Proof. Introduce arbitrary $K,V$, the instances, $h$, the symmetry hypothesis, the positivity hypothesis, $L$, and the lattice hypothesis. Work classically.
+1. every $N\in s_0$ lies in $\mathcal G_h(L)$;
+2. every $U\in\mathcal G_h(L)$ is isometric to some member of $s_0$, that is, there exist $N\in s_0$ and $g\in U(h)$ with $g(N)=U$.
 
-First prove a cardinality claim: for every $M\in\operatorname{genus} h L$,
+Then there exists a finite set $s$ of $O_K$-submodules that is a set of class representatives for $\mathcal G_h(L)$.
 
+*Proof.* Define
 $$
-0<\operatorname{Nat.card}(\operatorname{autL} h M).
+s=\{\rho_{h,s_0}([N]):N\in s_0\}.
 $$
+This is a finite set. If $U\in s$, then $U=\rho_{h,s_0}([N])$ for some $N\in s_0$. By Lemma 3, $\rho_{h,s_0}([N])\in s_0$, and by hypothesis 1 it lies in $\mathcal G_h(L)$. Hence every member of $s$ lies in the genus.
 
-Indeed, $M\in\operatorname{genus} h L$ includes the lattice condition on $M$. The reference theorem `final_autFinite` applied to $h$, the symmetry and positivity hypotheses, and $M$ gives that the set $\operatorname{autL} h M$ is finite. It is nonempty because the identity automorphism belongs to $\operatorname{isom} h$ and fixes $M$ by `gmap_one`. Hence its cardinality is positive.
-
-Next apply the reference theorem `final_classSetFinite` to $h$, the symmetry and positivity hypotheses, $L$, and the lattice hypothesis. This gives a finite set $s_0$ of $\mathcal O_K$-submodules satisfying exactly the two hypotheses $h_1,h_2$ of D4: every member of $s_0$ lies in $\operatorname{genus} h L$, and every member of $\operatorname{genus} h L$ is obtained as $\operatorname{gmap} g N$ for some $N\in s_0$ and $g\in\operatorname{isom} h$. Applying D4 `exists_reps` yields a finite set $s$ with $\operatorname{IsClassReps} h L s$. This proves the first assertion.
-
-For the second assertion, let $M\in\operatorname{genus} h L$ and set
-
+Now let $U\in\mathcal G_h(L)$. By hypothesis 2, there exist $N\in s_0$ and $g\in U(h)$ with $g(N)=U$. Put
 $$
-n=\operatorname{Nat.card}(\operatorname{autL} h M).
+N^\sharp=\rho_{h,s_0}([N]).
 $$
+By Lemma 3, $N^\sharp\in s_0$ and $[N^\sharp]=[N]$. Thus there exists $g'\in U(h)$ with $g'(N^\sharp)=N$. The composition $g\circ g'$ lies in $U(h)$ and sends $N^\sharp$ to $U$. Therefore $N^\sharp\in s$ represents $U$.
 
-The cardinality claim gives $0<n$. By the definition of `latWt`,
-
+For uniqueness, suppose $P\in s$ and $g_1\in U(h)$ satisfy $g_1(P)=U$. Since $P\in s$, there is $N_1\in s_0$ with $P=\rho_{h,s_0}([N_1])$. We have
 $$
-\operatorname{latWt} h M=((n:\mathbb N):\mathbb C)^{-1}.
+g_1(P)=U=(g\circ g')(N^\sharp).
 $$
-
-This proves the second assertion.
-
-For the third assertion, set
-
+Applying $(g\circ g')^{-1}$ after $g_1$ gives an automorphism $(g\circ g')^{-1}\circ g_1\in U(h)$ sending $P$ to $N^\sharp$. Hence $[P]=[N^\sharp]$. By Lemma 3, $[P]=[N_1]$ and $[N^\sharp]=[N]$, so $[N_1]=[N]$. Therefore
 $$
-D=\prod_{N\in s}\operatorname{Nat.card}(\operatorname{autL} h N).
+P=\rho_{h,s_0}([N_1])=\rho_{h,s_0}([N])=N^\sharp.
 $$
-
-For each $N\in s$, the first component of $\operatorname{IsClassReps} h L s$ gives $N\in\operatorname{genus} h L$, so the cardinality claim gives $\operatorname{Nat.card}(\operatorname{autL} h N)>0$. Hence $D>0$.
-
-Now take $M\in\operatorname{genus} h L$. By the second component of $\operatorname{IsClassReps} h L s$, choose $N\in s$ and $g\in\operatorname{isom} h$ with
+Thus $N^\sharp$ is the unique representative of $U$ in $s$. \(\square\)
 
+<!-- lean: Formalism.ThetaLiftIndependence.classRepsDefinite -->
+**Theorem 5 (Definiteness of class representatives).** Let $K$ be a number field with involution $\star$, let $O_K$ be its ring of integers, and let $V$ be a finite-dimensional $K$-vector space. Let $h\colon V\to\operatorname{Hom}_K(V,K)$ be a star-linear form that is symmetric and positive definite, meaning that for every nonzero $x\in V$,
 $$
-\operatorname{gmap} g N=M.
+\operatorname{tr}_{K/\mathbb Q}\bigl(h(x)(x)\bigr)>0
 $$
+in $\mathbb Q$. Let $L\subseteq V$ be a $K$-lattice in $V$. Then:
 
-The reference theorem `latWt_gmap` gives
-
+1. there exists a finite set $s$ of $O_K$-submodules that is a set of class representatives for $\mathcal G_h(L)$;
+2. for every $U\in\mathcal G_h(L)$ there exists a positive integer $n$ such that
 $$
-\operatorname{latWt} h M=\operatorname{latWt} h N.
+w_h(U)=\frac{1}{n};
 $$
+3. there exists a positive integer $D$ such that for every $U\in\mathcal G_h(L)$ the product $D w_h(U)$ is an integer.
 
-Let
-
-$$
-z=\prod_{N'\in s\setminus\{N\}}\operatorname{Nat.card}(\operatorname{autL} h N')\in\mathbb N\subseteq\mathbb Z.
-$$
+*Proof.* The proof uses two finiteness facts from the ambient theory. First, under the symmetry and positive definiteness of $h$ and the finite-dimensionality of $V$, the automorphism group $\operatorname{Aut}_h(U)$ is finite for every $U\in\mathcal G_h(L)$. Second, again under these hypotheses and the $K$-lattice condition on $L$, there exists a finite set $s_0$ of $O_K$-submodules such that every member of $s_0$ lies in $\mathcal G_h(L)$, and every member of $\mathcal G_h(L)$ is isometric to some member of $s_0$.
 
-The product $D$ factors as
+For each $U\in\mathcal G_h(L)$, the group $\operatorname{Aut}_h(U)$ is finite and nonempty, because the identity automorphism lies in it. Hence its cardinality is a positive integer. Applying Theorem 4 to the finite covering set $s_0$ gives a finite set $s$ of class representatives for $\mathcal G_h(L)$, proving the first assertion. For the second assertion, take $n=\lvert \operatorname{Aut}_h(U)\rvert$; by definition $w_h(U)=1/n$.
 
+For the third assertion, let
 $$
-D=\operatorname{Nat.card}(\operatorname{autL} h N)\cdot
-\prod_{N'\in s\setminus\{N\}}\operatorname{Nat.card}(\operatorname{autL} h N').
+D=\prod_{N\in s}\lvert \operatorname{Aut}_h(N)\rvert.
 $$
-
-Since the first factor is nonzero, in $\mathbb C$,
-
+Each factor is positive, so $D$ is a positive integer. Let $U\in\mathcal G_h(L)$. By the class-representative property, there is a unique $N\in s$ and some $g\in U(h)$ with $g(N)=U$. The ambient invariance of the weight under isometries gives
 $$
-(D:\mathbb C)\operatorname{latWt} h M
-=(D:\mathbb C)\operatorname{latWt} h N
-=\left(\operatorname{Nat.card}(\operatorname{autL} h N)\cdot z\right)
-  \left(\operatorname{Nat.card}(\operatorname{autL} h N)\right)^{-1}
-=z.
+w_h(U)=w_h(N)=\frac{1}{\lvert \operatorname{Aut}_h(N)\rvert}.
 $$
-
-Thus
-
+Therefore
 $$
-(D:\mathbb C)\operatorname{latWt} h M=(z:\mathbb C).
+D w_h(U)
+=
+\prod_{N'\in s,\ N'\neq N}\lvert \operatorname{Aut}_h(N')\rvert,
 $$
-
-This proves the third assertion and completes the proof of `ClassRepsDefinite`.
+which is an integer. This proves the existence of the common positive denominator $D$. \(\square\)

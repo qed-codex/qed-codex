@@ -1,208 +1,98 @@
 ---
 module: "src/Formalism/SuccessiveMinima/DefsMink.lean"
-declarations: ["Formalism.FN.latJ", "Formalism.FN.boxJ", "Formalism.FN.Gj", "Formalism.FN.GjTop", "Formalism.FN.GjLevel"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "8052c351a0a160e8a9b9fc1a922a54930fef102bad84a2c3375961dff4dcea2d", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 9, "undecided": 4, "verified": 5, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-This module is a noncomputable section in the namespace `Formalism.FN`. It opens the namespaces `MeasureTheory`, `Module`, `Metric`, and `Set`, and uses scoped notation from `Pointwise` and `ENNReal`.
+This module sets up the geometric and measure-theoretic objects used in a Minkowski-type successive-minima formalism. It defines a truncated integer lattice in $\mathbb R^n$, a half-open box depending on a level $j$, and the Lebesgue measure of the intersection of that box with integer translates of a set. The main formal statements are six named propositions: a unit-cube bound, a level-monotonicity inequality, a scaling inequality, a Minkowski core volume bound, a collection of successive-minima facts, and the existence of an integral basis adapted to a given real linearly independent tuple. The module contains no proofs; the six proposition-valued definitions are statements only, not established theorems.
 
-In the account below:
+For $n,j\in\mathbb N$, identify the index set with $\{0,\dots,n-1\}$, and write $x_i$ for the $i$-th coordinate of $x\in\mathbb R^n$.
 
-- `volume` means the ambient volume measure on the relevant coordinate space $\mathbb R^n$, identified with functions $\mathrm{Fin}(n)\to\mathbb R$.
-- $\mathbb R_{\ge0}^{\infty}$ denotes the extended nonnegative reals. The notation “conversion of a real $x$ to $\mathbb R_{\ge0}^{\infty}$” refers to the usual coercion of a real number into this type.
-- Set addition is Minkowski sum, and scalar multiplication of a set by a real number is pointwise.
-- For $n:\mathbb N$, $\mathrm{Fin}(n)$ is the finite index set $\{0,\dots,n-1\}$. If $i:\mathrm{Fin}(n)$, then $i_{\mathbb N}$ denotes its underlying natural number.
-- There are no global variables or assumptions; every parameter is introduced in its declaration.
-- All declarations are definitions. The declarations D4–D9 define propositions, not theorems. There are no instances.
-- In D8 and D9 the type $E$ lies in `Type` (Type 0), not in an arbitrary universe. All other types appearing are concrete: $\mathbb N$, $\mathbb Z$, $\mathbb R$, $\mathbb R_{\ge0}^{\infty}$, $\mathrm{Fin}(n)$, and function spaces.
-
-## D1. `Formalism.FN.latJ`
-
-This is a definition with explicit parameters $n:\mathbb N$ and $j:\mathbb N$. It defines a subset of the function space $\mathrm{Fin}(n)\to\mathbb R$, consisting of all functions $k$ such that:
-
-1. for every $i:\mathrm{Fin}(n)$, the value $k(i)$ is an integer, i.e. there exists $m:\mathbb Z$ with $k(i)=m$;
-2. for every $i:\mathrm{Fin}(n)$, if $j\le i_{\mathbb N}$, then $k(i)=0$.
-
-Thus `latJ(n,j)` is the set of integer vectors whose coordinates with index at least $j$ vanish.
-
-## D2. `Formalism.FN.boxJ`
-
-This is a definition with explicit parameters $n:\mathbb N$ and $j:\mathbb N$. It defines a subset of $\mathrm{Fin}(n)\to\mathbb R$, consisting of all functions $u$ such that for every $i:\mathrm{Fin}(n)$, if $i_{\mathbb N}<j$, then
-
+<!-- lean: Formalism.FN.latJ -->
+**Definition 1 (Truncated integer lattice).** For $n,j\in\mathbb N$, let
 $$
-0\le u(i) \quad\text{and}\quad u(i)<1.
-$$
-
-Coordinates with index at least $j$ are unrestricted. If $j>n$, all coordinates are restricted to the half-open interval $[0,1)$. If $j=0$, there is no restriction.
-
-## D3. `Formalism.FN.Gj`
-
-This is a definition with explicit parameters $n:\mathbb N$, $j:\mathbb N$, and $A$, where $A$ is a subset of $\mathrm{Fin}(n)\to\mathbb R$. It returns an element of $\mathbb R_{\ge0}^{\infty}$, namely
-
-$$
-\operatorname{volume}\bigl(\operatorname{boxJ}(n,j)\cap (A+\operatorname{latJ}(n,j))\bigr),
-$$
-
-where $A+\operatorname{latJ}(n,j)$ is the Minkowski sum of $A$ and $\operatorname{latJ}(n,j)$.
-
-## D4. `Formalism.FN.GjTop`
-
-This proposition has no explicit parameters. It asserts that for every natural number $n$ and every subset $A\subseteq \mathrm{Fin}(n)\to\mathbb R$,
-
-$$
-\operatorname{Gj}(n,n,A)\le 1,
-$$
-
-where the inequality is in $\mathbb R_{\ge0}^{\infty}$.
-
-## D5. `Formalism.FN.GjLevel`
-
-This proposition has no explicit parameters. It asserts that for all natural numbers $n,j$ and every subset $A\subseteq \mathrm{Fin}(n)\to\mathbb R$, if
-
-1. $j<n$;
-2. $A$ is open;
-3. for all $x,y\in A$, if every coordinate difference $x(i)-y(i)$ is an integer, then for every $i:\mathrm{Fin}(n)$ with $j\le i_{\mathbb N}$, one has $x(i)=y(i)$,
-
-then
-
-$$
-\operatorname{Gj}(n,j,A)\le \operatorname{Gj}(n,j+1,A)
-$$
-
-in $\mathbb R_{\ge0}^{\infty}$.
-
-## D6. `Formalism.FN.GjScale`
-
-This proposition has no explicit parameters. It asserts that for all natural numbers $n,j$, every subset $C\subseteq \mathrm{Fin}(n)\to\mathbb R$, and all real numbers $t,t'$, if
-
-1. $j\le n$;
-2. $C$ is open;
-3. $C$ is convex over $\mathbb R$;
-4. $C$ is symmetric under negation: for every $x\in C$, one has $-x\in C$;
-5. $C$ is bounded;
-6. $0<t$;
-7. $t\le t'$,
-
-then
-
-$$
-\operatorname{toENN}\left(\left(\frac{t'}{t}\right)^{n-j}\right)
-\cdot \operatorname{Gj}(n,j,t\cdot C)
-\le
-\operatorname{Gj}(n,j,t'\cdot C),
-$$
-
-where the product and inequality are in $\mathbb R_{\ge0}^{\infty}$, the exponent $n-j$ is a natural number, and $t\cdot C$, $t'\cdot C$ are scalar multiples of the set $C$.
-
-## D7. `Formalism.FN.MinkCore`
-
-This proposition has no explicit parameters. It asserts that for every natural number $n$, every subset $C\subseteq \mathrm{Fin}(n)\to\mathbb R$, and every function $\lambda:\mathrm{Fin}(n)\to\mathbb R$, if
-
-1. $C$ is open;
-2. $C$ is convex over $\mathbb R$;
-3. $C$ is symmetric under negation: for every $x\in C$, one has $-x\in C$;
-4. $C$ is bounded;
-5. $\lambda(i)>0$ for every $i:\mathrm{Fin}(n)$;
-6. $\lambda$ is monotone with respect to the order on $\mathrm{Fin}(n)$ and the usual order on $\mathbb R$;
-7. for every $j:\mathrm{Fin}(n)$, for all $x,y\in \lambda(j)\cdot C$, if every coordinate difference $x(i)-y(i)$ is an integer, then for every $i:\mathrm{Fin}(n)$ with $j\le i$, one has $x(i)=y(i)$,
-
-then
-
-$$
-\bigl(\operatorname{volume}(C)\bigr)_{\mathrm{toReal}}
-\cdot
-\prod_{i:\mathrm{Fin}(n)}\lambda(i)
-\le 1.
-$$
-
-Here the volume of $C$ is first taken in $\mathbb R_{\ge0}^{\infty}$ and then converted to a real number. The product is over all indices $i:\mathrm{Fin}(n)$; when $n=0$, it is the empty product, equal to $1$.
-
-## D8. `Formalism.FN.SuccMinFacts`
-
-This proposition has no explicit parameters. It asserts the following universally quantified statement.
-
-Let $E$ be a type in `Type` (Type 0), equipped with a normed additive commutative group structure, a real normed vector space structure, and finite-dimensionality over $\mathbb R$. Let $L$ be a $\mathbb Z$-submodule of $E$, with the discrete topology on $L$ and with the property named `IsZLattice` for the real field and $L$. Let $K\subseteq E$.
-
-Assume:
-
-1. $K$ is compact;
-2. $K$ is convex over $\mathbb R$;
-3. $K$ is symmetric under negation: for every $x\in K$, one has $-x\in K$;
-4. $0$ belongs to the interior of $K$.
-
-Then there exists a function
-
-$$
-v:\mathrm{Fin}(\operatorname{finrank}_{\mathbb R}E)\to E
-$$
-
-such that all of the following hold:
-
-1. $v$ is linearly independent over $\mathbb R$;
-2. $v(i)\in L$ for every $i:\mathrm{Fin}(\operatorname{finrank}_{\mathbb R}E)$;
-3. $v(i)\in s_i\cdot K$ for every $i$, where
-   
-
-$$
-s_i=\operatorname{succMin}\bigl(L,K,i_{\mathbb N}+1\bigr)
-$$
-
-   using the reference definition `Formalism.FN.succMin`;
-4. $0<s_i$ for every $i$;
-5. the function $i\mapsto s_i$ on $\mathrm{Fin}(\operatorname{finrank}_{\mathbb R}E)$ is monotone;
-6. for every $i:\mathrm{Fin}(\operatorname{finrank}_{\mathbb R}E)$ and every $u\in E$, if
-   
-
-$$
-u\in L
-   \quad\text{and}\quad
-   u\in s_i\cdot \operatorname{interior}(K),
-$$
-
-   then
-   
-
-$$
-u\in \operatorname{span}_{\mathbb R}\{v(k)\mid k:\mathrm{Fin}(\operatorname{finrank}_{\mathbb R}E),\ k<i\}.
-$$
-
-   The span is the real span in $E$, and $k<i$ is taken in the order on $\mathrm{Fin}(\operatorname{finrank}_{\mathbb R}E)$.
-
-## D9. `Formalism.FN.AdaptedBasis`
-
-This proposition has no explicit parameters. It asserts the following universally quantified statement.
-
-Let $E$ be a type in `Type` (Type 0), equipped with a normed additive commutative group structure, a real normed vector space structure, and finite-dimensionality over $\mathbb R$. Let $L$ be a $\mathbb Z$-submodule of $E$, with the discrete topology on $L$ and with the property named `IsZLattice` for the real field and $L$. Let
-
-$$
-v:\mathrm{Fin}(\operatorname{finrank}_{\mathbb R}E)\to E.
-$$
-
-Assume:
-
-1. $v$ is linearly independent over $\mathbb R$;
-2. $v(i)\in L$ for every $i:\mathrm{Fin}(\operatorname{finrank}_{\mathbb R}E)$.
-
-Then there exists a $\mathbb Z$-basis
-
-$$
-b:\operatorname{Basis}\bigl(\mathrm{Fin}(\operatorname{finrank}_{\mathbb R}E),\mathbb Z,L\bigr)
-$$
-
-of $L$, indexed by $\mathrm{Fin}(\operatorname{finrank}_{\mathbb R}E)$, such that for every $j:\mathrm{Fin}(\operatorname{finrank}_{\mathbb R}E)$,
-
-$$
-\operatorname{span}_{\mathbb R}\{b(i)\mid i:\mathrm{Fin}(\operatorname{finrank}_{\mathbb R}E),\ i\le j\}
+\Lambda_{n,j}
 =
-\operatorname{span}_{\mathbb R}\{v(i)\mid i:\mathrm{Fin}(\operatorname{finrank}_{\mathbb R}E),\ i\le j\}.
+\{k\in\mathbb R^n : \text{every }k_i\in\mathbb Z,\ \text{and }k_i=0\text{ whenever }j\le i\}.
+$$
+Thus $\Lambda_{n,j}$ consists of integer vectors supported only in the coordinates $i<j$.
+
+<!-- lean: Formalism.FN.boxJ -->
+**Definition 2 (Half-open box with unrestricted tail).** For $n,j\in\mathbb N$, let
+$$
+B_{n,j}
+=
+\{u\in\mathbb R^n : 0\le u_i<1\text{ for every }i<j\}.
+$$
+Coordinates with $i\ge j$ are unrestricted.
+
+<!-- lean: Formalism.FN.Gj -->
+**Definition 3 (Box-lattice intersection measure).** For $n,j\in\mathbb N$ and $A\subseteq\mathbb R^n$, let
+$$
+G_{n,j}(A)
+=
+\operatorname{vol}_n\bigl(B_{n,j}\cap(A+\Lambda_{n,j})\bigr),
+$$
+where $\operatorname{vol}_n$ is Lebesgue measure on $\mathbb R^n$, taking values in the extended nonnegative reals, and $A+\Lambda_{n,j}$ is the pointwise sum.
+
+<!-- lean: Formalism.FN.GjTop -->
+**Named Proposition 4 (Unit-cube bound).** For every $n\in\mathbb N$ and every $A\subseteq\mathbb R^n$,
+$$
+G_{n,n}(A)\le 1.
 $$
 
-Here each $b(i)$ is an element of $L$ and is coerced to an element of $E$, and both spans are real submodules of $E$.
+<!-- lean: Formalism.FN.GjLevel -->
+**Named Proposition 5 (Level monotonicity).** Let $n,j\in\mathbb N$ with $j<n$, and let $A\subseteq\mathbb R^n$ be open. Suppose that whenever $x,y\in A$ and every coordinate difference $x_i-y_i$ is an integer, then $x_i=y_i$ for all $i\ge j$. Then
+$$
+G_{n,j}(A)\le G_{n,j+1}(A).
+$$
+
+<!-- lean: Formalism.FN.GjScale -->
+**Named Proposition 6 (Scaling inequality).** Let $n,j\in\mathbb N$ with $j\le n$. Let $C\subseteq\mathbb R^n$ be open, convex, symmetric in the sense that $x\in C$ implies $-x\in C$, and bounded. Let $t,t'\in\mathbb R$ with $0<t\le t'$. Then
+$$
+\left(\frac{t'}{t}\right)^{n-j}G_{n,j}(tC)\le G_{n,j}(t'C),
+$$
+where the factor is interpreted as a nonnegative extended-real multiplier and $tC=\{tc:c\in C\}$.
+
+<!-- lean: Formalism.FN.MinkCore -->
+**Named Proposition 7 (Minkowski core volume bound).** Let $n\in\mathbb N$, let $C\subseteq\mathbb R^n$ be open, convex, symmetric, and bounded, and let $\lambda_0,\dots,\lambda_{n-1}$ be positive real numbers with $\lambda_0\le\cdots\le\lambda_{n-1}$. Suppose that for every $r\in\{0,\dots,n-1\}$, any two points $x,y\in\lambda_r C$ whose coordinate differences $x_i-y_i$ are all integers satisfy $x_i=y_i$ for every $i\ge r$. Then
+$$
+\operatorname{vol}_n(C)\prod_{i=0}^{n-1}\lambda_i\le 1,
+$$
+where $\operatorname{vol}_n(C)$ denotes the real-valued Lebesgue volume of $C$.
+
+For the successive-minima statement, recall the imported quantity
+$$
+\operatorname{succMin}(L,K,i)
+=
+\inf\{t\ge 0 : i\le \dim_{\mathbb R}\operatorname{span}_{\mathbb R}(L\cap tK)\},
+$$
+where $E$ is a real normed vector space, $L\subseteq E$ is a $\mathbb Z$-submodule, $K\subseteq E$, $i\in\mathbb N$, and $tK=\{tk:k\in K\}$.
+
+<!-- lean: Formalism.FN.SuccMinFacts -->
+**Named Proposition 8 (Successive-minima facts).** Let $E$ be a finite-dimensional real normed vector space, let $L\subseteq E$ be a discrete $\mathbb Z$-submodule whose $\mathbb R$-span is all of $E$ (a full $\mathbb Z$-lattice in $E$), and let $K\subseteq E$ be compact, convex, symmetric, and satisfy $0\in K^\circ$. Put $d=\dim_{\mathbb R}E$ and $\mu_i=\operatorname{succMin}(L,K,i+1)$ for $i=0,\dots,d-1$. Then there exist $v_0,\dots,v_{d-1}\in E$ such that:
+- $v_0,\dots,v_{d-1}$ are linearly independent over $\mathbb R$;
+- $v_i\in L$ for every $i$;
+- $v_i\in \mu_i K$ for every $i$;
+- $\mu_i>0$ for every $i$;
+- $\mu_0\le\mu_1\le\cdots\le\mu_{d-1}$;
+- for every $i$ and every $u\in L$ with $u\in \mu_i K^\circ$, one has
+$$
+u\in\operatorname{span}_{\mathbb R}\{v_0,\dots,v_{i-1}\}.
+$$
+
+<!-- lean: Formalism.FN.AdaptedBasis -->
+**Named Proposition 9 (Adapted integral basis).** Let $E$ be a finite-dimensional real normed vector space, let $L\subseteq E$ be a discrete $\mathbb Z$-submodule whose $\mathbb R$-span is all of $E$ (a full $\mathbb Z$-lattice in $E$), and put $d=\dim_{\mathbb R}E$. Let $v_0,\dots,v_{d-1}\in L$ be linearly independent over $\mathbb R$. Then there exists a $\mathbb Z$-basis $b_0,\dots,b_{d-1}$ of $L$ such that, for every $s\in\{0,\dots,d-1\}$,
+$$
+\operatorname{span}_{\mathbb R}\{b_i:i\le s\}
+=
+\operatorname{span}_{\mathbb R}\{v_i:i\le s\},
+$$
+where each $b_i$ is viewed as an element of $E$ via the inclusion $L\subseteq E$.

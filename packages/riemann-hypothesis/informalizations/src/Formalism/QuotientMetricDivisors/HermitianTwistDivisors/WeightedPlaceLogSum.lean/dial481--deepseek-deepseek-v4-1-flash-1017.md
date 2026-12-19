@@ -1,120 +1,132 @@
 ---
 module: "src/Formalism/QuotientMetricDivisors/HermitianTwistDivisors/WeightedPlaceLogSum.lean"
-declarations: ["Formalism.DivisionValues.WeightedPlaceLogSum", "Formalism.DivisionValues.prime_log_sum_bound"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "9f4bccb2a42554fb38e7b73641b4bd6df56f0fb653f5ad48fc7475b8faad13c8", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 5, "undecided": 1, "verified": 2, "wrong": 2}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a noncomputable section. It opens the namespaces `Finset`, `NumberField`, and `IsDedekindDomain`. All declarations live under the namespace `Formalism.DivisionValues`; the declarations `mean_le`, `lw_nonneg`, and `vw_nat_nonneg` live further inside the nested namespace `place_log_sum`. There are no ambient variables or global assumptions. The module introduces no new definitions, structures, or classes; it only proves the five statements below. Standard notation is used: `𝓞 K` denotes the ring of integers of a number field `K`, and `HeightOneSpectrum (𝓞 K)` denotes its height-one prime spectrum.
+This module proves five results. The main scalar estimate is the proposition \(\mathrm{LPrimeBound}\), proved by the theorem \(\operatorname{WeightedPlaceLogSum}\). The second main result proves the proposition \(\mathrm{PrimeLogSum}\). The module also proves a finite averaging lemma and nonnegativity of the place weight \(\operatorname{lw}\) and of the valuation \(\operatorname{vw}\) at all natural integers.
 
-## D1. `Formalism.DivisionValues.place_log_sum.mean_le`
+All logarithms below are real logarithms. For a number field \(K\), let \(\mathcal O_K\) be its ring of integers, and let a height-one prime \(w\) of \(\mathcal O_K\) correspond to a nonzero prime ideal \(\mathfrak p_w\subset\mathcal O_K\) with absolute norm \(N(\mathfrak p_w)=\#(\mathcal O_K/\mathfrak p_w)\). Define
+\[
+\operatorname{lw}(w)
+=
+\frac{\log N(\mathfrak p_w)}{[K:\mathbb Q]},
+\]
+where \([K:\mathbb Q]\) is the \(\mathbb Q\)-dimension of \(K\). For \(a\in K\), define \(\operatorname{vw}(w,a)\in\mathbb Z\) to be the exponent of \(\mathfrak p_w\) in the unique prime-ideal factorization of the principal fractional ideal \(a\mathcal O_K\) when \(a\neq 0\), and set \(\operatorname{vw}(w,0)=0\).
 
-Let `E` be a type with a finite-type instance and a nonempty instance. Let `u : E → ℝ` be a real-valued function and let `B : ℝ`. If for every `s : E` one has `u s ≤ B`, then
+The proposition \(\mathrm{PrimeLogSum}\) asserts that for every real \(Y\ge 1\) and every finite set \(S\) of natural numbers such that each \(p\in S\) is prime and \(p\le Y\),
+\[
+\sum_{p\in S}\frac{\log p}{p}\le \log Y+\log 4.
+\]
 
-$$
-\frac{\sum_{s\in E} u(s)}{|E|} \le B,
-$$
+The proposition \(\mathrm{LPrimeBound}\) asserts the following. For all real numbers
+\[
+x,\ell,\beta,\alpha,\rho,\Lambda,\gamma,\eta,\Lambda',C_\gamma,C_\eta,
+\]
+if
+\[
+1\le x,\quad 0\le \ell,\quad \beta=e^\ell,\quad \alpha=x\beta,\quad
+1\le \rho,\quad \Lambda=\log(\alpha\rho),
+\]
+\[
+0<\gamma,\quad \log\gamma\le C_\gamma\ell,\quad
+0<\eta,\quad \log\eta\le C_\eta\log x,
+\]
+\[
+0\le C_\gamma,\quad 0\le C_\eta,\quad
+\Lambda'=\log(((\beta\rho)\gamma)\eta),
+\]
+then
+\[
+\Lambda'\le ((1+C_\gamma)+C_\eta)\Lambda
+\qquad\text{and}\qquad
+\ell\le \Lambda.
+\]
 
-where `|E|` is the cardinality of `E`, coerced to a real number.
+<!-- lean: Formalism.DivisionValues.place_log_sum.mean_le -->
+**Lemma 1 (Finite average bound).** Let \(X\) be a finite nonempty set, let \(f:X\to\mathbb R\), and let \(M\in\mathbb R\). If \(f(x)\le M\) for every \(x\in X\), then
+\[
+\frac{\sum_{x\in X} f(x)}{|X|}\le M.
+\]
 
-The proof first notes that `|E|` is positive as a real number, since `E` is nonempty and finite. It rewrites the desired inequality as a multiplication by this positive denominator. Then it bounds the sum termwise using the hypothesis `u s ≤ B`; the sum of the constant `B` over all elements of `E` is `B · |E|`. The final equality is obtained by rewriting `Finset.sum_const`, `Finset.card_univ`, and `nsmul_eq_mul`, followed by ring simplification.
+Proof. Since \(X\) is nonempty, \(|X|>0\). Multiplying the desired inequality by the positive number \(|X|\) reduces it to
+\[
+\sum_{x\in X} f(x)\le M|X|.
+\]
+This follows termwise from \(f(x)\le M\), because \(\sum_{x\in X} M=M|X|\).
 
-## D2. `Formalism.DivisionValues.WeightedPlaceLogSum`
+<!-- lean: Formalism.DivisionValues.WeightedPlaceLogSum -->
+**Theorem 2 (Weighted logarithmic bound for a product of parameters).** The proposition \(\mathrm{LPrimeBound}\) holds.
 
-This theorem is a proof of the reference proposition `Formalism.DivisionValues.LPrimeBound`. Unfolding that proposition, the theorem asserts the following universal statement.
+Proof. Assume the hypotheses listed in the definition of \(\mathrm{LPrimeBound}\). From \(1\le x\) and \(1\le \rho\) we get \(x>0\), \(\rho>0\), \(\log x\ge0\), and \(\log\rho\ge0\). From \(\beta=e^\ell\) we get \(\beta>0\) and \(\log\beta=\ell\). Hence
+\[
+\Lambda=\log(\alpha\rho)=\log x+\ell+\log\rho,
+\]
+and, using \(0<\gamma\) and \(0<\eta\),
+\[
+\Lambda'=\log(((\beta\rho)\gamma)\eta)
+=\ell+\log\rho+\log\gamma+\log\eta.
+\]
+The inequality \(\ell\le\Lambda\) follows immediately from \(\log x\ge0\) and \(\log\rho\ge0\).
 
-For all real numbers `x`, `L`, `b`, `a`, `rd`, `La`, `g`, `nV`, `L'`, `Cg`, `Cn`, suppose:
-- `1 ≤ x`;
-- `0 ≤ L`;
-- `b = exp L`;
-- `a = x b`;
-- `1 ≤ rd`;
-- `La = log(a rd)`;
-- `0 < g`;
-- `log g ≤ Cg L`;
-- `0 < nV`;
-- `log nV ≤ Cn log x`;
-- `0 ≤ Cg`;
-- `0 ≤ Cn`;
-- `L' = log(b rd g nV)`.
+For the first inequality, subtract \(\Lambda'\) from \(((1+C_\gamma)+C_\eta)\Lambda\). Using the two displayed identities, this difference equals
+\[
+\log x+(C_\gamma\ell-\log\gamma)+C_\gamma\log x+C_\gamma\log\rho
++(C_\eta\log x-\log\eta)+C_\eta\ell+C_\eta\log\rho.
+\]
+The hypotheses \(\log\gamma\le C_\gamma\ell\) and \(\log\eta\le C_\eta\log x\), together with \(C_\gamma\ge0\), \(C_\eta\ge0\), \(\ell\ge0\), \(\log x\ge0\), and \(\log\rho\ge0\), show that every term is nonnegative: \(C_\gamma\ell-\log\gamma\ge0\) and \(C_\eta\log x-\log\eta\ge0\), and all other summands are nonnegative. Therefore
+\[
+\Lambda'\le ((1+C_\gamma)+C_\eta)\Lambda.
+\]
+This proves \(\mathrm{LPrimeBound}\).
 
-Then
+<!-- lean: Formalism.DivisionValues.prime_log_sum_bound -->
+**Theorem 3 (Bound for the sum of logarithms of primes divided by the primes).** The proposition \(\mathrm{PrimeLogSum}\) holds.
 
-$$
-L' \le (1+Cg+Cn)\,La
-$$
+Proof. Let \(Y\ge1\), and let \(S\) be a finite set of natural numbers such that each \(p\in S\) is prime and \(p\le Y\). Put \(N=\lfloor Y\rfloor\), and for each natural number \(m\) let \(\mathcal P_{\le m}=\{p\in\mathbb N : p\text{ is prime and } p\le m\}\). Since \(Y\ge1\), we have \(N\ge1\). For \(p\in S\), primality and \(p\le Y\) imply \(p\le N\), so \(p\in\mathcal P_{\le N}\) and hence \(S\subseteq\mathcal P_{\le N}\). For every \(p\in\mathcal P_{\le N}\), \(p\) is prime, so \(p>0\) and \(\log p\ge0\); therefore the summand \(\log p/p\) is nonnegative. Hence
+\[
+\sum_{p\in S}\frac{\log p}{p}
+\le
+\sum_{p\in\mathcal P_{\le N}}\frac{\log p}{p}.
+\]
+By the prime-sum bound for natural numbers \(m\ge1\),
+\[
+\sum_{p\in\mathcal P_{\le m}}\frac{\log p}{p}
+\le
+\log m+\log 4.
+\]
+Applying this estimate to \(N\) gives
+\[
+\sum_{p\in\mathcal P_{\le N}}\frac{\log p}{p}
+\le
+\log N+\log 4.
+\]
+Thus our sum is at most \(\log N+\log4\). Since \(N\le Y\) and \(N>0\), monotonicity of the logarithm gives \(\log N\le\log Y\). Therefore
+\[
+\sum_{p\in S}\frac{\log p}{p}\le \log Y+\log4,
+\]
+as required.
 
-and
+<!-- lean: Formalism.DivisionValues.place_log_sum.lw_nonneg -->
+**Lemma 4 (Nonnegativity of the place logarithmic weight).** For every number field \(K\) and every height-one prime \(w\) of \(\mathcal O_K\),
+\[
+0\le \operatorname{lw}(w).
+\]
 
-$$
-L \le La.
-$$
+Proof. The numerator \(\log N(\mathfrak p_w)\) is nonnegative because \(N(\mathfrak p_w)\) is a positive natural number and the real logarithm is nonnegative on positive natural numbers. The denominator \([K:\mathbb Q]\) is a positive natural number regarded as a real number, hence is positive. Therefore the quotient \(\operatorname{lw}(w)\) is nonnegative.
 
-The proof introduces all the quantified real variables and hypotheses. From `1 ≤ x` and `1 ≤ rd` it gets `x > 0` and `rd > 0`. From `b = exp L` it gets `b > 0` and `log b = L`. It also obtains `log x ≥ 0` and `log rd ≥ 0`. Using multiplicativity of the real logarithm, it rewrites
+<!-- lean: Formalism.DivisionValues.place_log_sum.vw_nat_nonneg -->
+**Lemma 5 (Nonnegativity of valuations of natural integers).** For every number field \(K\), every height-one prime \(w\) of \(\mathcal O_K\), and every \(n\in\mathbb N\),
+\[
+0\le \operatorname{vw}(w,n),
+\]
+where \(n\) is viewed as an element of \(K\).
 
-$$
-La = \log x + L + \log rd
-$$
-
-and
-
-$$
-L' = L + \log rd + \log g + \log nV.
-$$
-
-The second required inequality `L ≤ La` follows immediately from these expressions and the nonnegativity of `log x` and `log rd`. For the first inequality, the proof substitutes these expressions and uses the bounds `log g ≤ Cg L` and `log nV ≤ Cn log x`, together with the nonnegativity of `Cg`, `Cn`, `log x`, `log rd`, and `L`. A final linear arithmetic step with the nonnegative products `Cg log x`, `Cg log rd`, `Cn L`, and `Cn log rd` gives the claim.
-
-## D3. `Formalism.DivisionValues.prime_log_sum_bound`
-
-This theorem is a proof of the reference proposition `Formalism.DivisionValues.PrimeLogSum`. Unfolding that proposition, it states:
-
-For every real number `Y` with `1 ≤ Y`, and for every finite set `s` of natural numbers such that every `p ∈ s` is prime and satisfies `(p : ℝ) ≤ Y`, one has
-
-$$
-\sum_{p\in s} \frac{\log p}{p} \le \log Y + \log 4.
-$$
-
-The proof sets `n = ⌊Y⌋₊`. Since `1 ≤ Y`, it obtains `1 ≤ n`; also `0 < (n : ℝ)` and `(n : ℝ) ≤ Y`. Every `p ∈ s` is prime and satisfies `p ≤ Y`, hence `p ≤ n`, so `s` is contained in the finite set of primes at most `n`. Extending the sum from `s` to all primes at most `n` is valid because each term `log p / p` is nonnegative. The reference result `Formalism.LogFactorialBounds.sum_primesLE_log_div_le` applied to `n` and the inequality `1 ≤ n` gives
-
-$$
-\sum_{p\in \mathrm{primesLE}(n)} \frac{\log p}{p} \le \log n + \log 4.
-$$
-
-Finally, since `n ≤ Y` and `n > 0`, monotonicity of the real logarithm gives `log n ≤ log Y`, so the desired bound follows.
-
-## D4. `Formalism.DivisionValues.place_log_sum.lw_nonneg`
-
-Let `K` be a type with a field structure and a number-field structure. For every height-one prime `w` of `𝓞 K`, one has
-
-$$
-0 \le lw(w),
-$$
-
-where `lw(w)` is the reference function
-
-$$
-lw(w) = \frac{\log(\operatorname{absNorm}(w.\mathrm{asIdeal}))}{\operatorname{finrank}_{\mathbb Q} K}.
-$$
-
-Here the absolute norm is a natural number coerced to `ℝ`, and the denominator is the natural number `finrank ℚ K` coerced to `ℝ`.
-
-The proof applies nonnegativity of division. The numerator is nonnegative because it is the logarithm of a natural-number cast, using `Real.log_natCast_nonneg`. The denominator is nonnegative because it is a natural-number cast, using `Nat.cast_nonneg`. Thus the quotient is nonnegative.
-
-## D5. `Formalism.DivisionValues.place_log_sum.vw_nat_nonneg`
-
-Let `K` be a type with a field structure and a number-field structure. For every height-one prime `w` of `𝓞 K` and every natural number `n`, one has
-
-$$
-0 \le vw\bigl(w, (n : K)\bigr),
-$$
-
-where the inequality is taken in `ℤ`. The function `vw(w, a)` is the reference function assigning to `a : K` the integer count of the height-one prime `w` in the principal fractional ideal generated by `a`.
-
-The proof first identifies the natural number `n` viewed in `K` with the image in `K` of the natural number `n` viewed in `𝓞 K`, using `map_natCast`. It unfolds the definition of `vw`. Then it rewrites the principal fractional ideal generated by this integral element as the coercion of the ordinary ideal of `𝓞 K` generated by that element, using `FractionalIdeal.coeIdeal_span_singleton`. Finally, it applies `FractionalIdeal.count_coe_nonneg`, which says that the count of a height-one prime in a fractional ideal coming from an ordinary integral ideal is nonnegative.
+Proof. Let \(n\in\mathbb N\). The natural number \(n\), viewed in \(K\), equals the image in \(K\) of the element \(n\in\mathcal O_K\). Consequently, the principal fractional ideal \(n\mathcal O_K\) is the integral ideal \((n)\) of \(\mathcal O_K\) viewed as a fractional ideal. Since the \(\mathfrak p_w\)-adic valuation of any integral ideal is nonnegative (with the convention \(\operatorname{vw}(w,0)=0\)), it follows that \(\operatorname{vw}(w,n)\ge0\).

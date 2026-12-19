@@ -1,249 +1,289 @@
 ---
 module: "src/Formalism/LogVandermondeBounds/LogVandermondeProofs/VandNSuccRight.lean"
-declarations: ["Formalism.LogVandermondeBounds.StandardLattice.anti_of_step", "Formalism.LogVandermondeBounds.StandardLattice.gap_of_step", "Formalism.LogVandermondeBounds.StandardLattice.vandN_pos", "Formalism.LogVandermondeBounds.StandardLattice.vandN_congr", "Formalism.LogVandermondeBounds.StandardLattice.vandN_succ_right", "Formalism.LogVandermondeBounds.StandardLattice.vandN_succ_left", "Formalism.LogVandermondeBounds.StandardLattice.VandPlace_holds"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "578d4d4184a69403aacfe015b1e17480c0de2949702524cb1afbce475bfc1553", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 7, "undecided": 0, "verified": 7, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module lives in the namespace `Formalism.LogVandermondeBounds.StandardLattice` and opens the finite-set namespace `Finset`. It introduces no global variables or global hypotheses: every theorem quantifies all of its parameters. All declarations in the module are theorems; no definitions, structures, classes, or instances are introduced. The referenced notions `vandN`, `rowPar`, `PlaceData`, and `VandPlace` are used as defined in the reference material. Finite products indexed by `range N` mean products over $0,\dots,N-1$, and those indexed by `Ico a b` mean products over integers $j$ with $a\le j<b$.
-
-## D1. `Formalism.LogVandermondeBounds.StandardLattice.anti_of_step`
-
-For an explicit parameter $f:\mathbb N\to\mathbb R$, an explicit natural number $N$, and an explicit hypothesis
-
+Throughout, all sequences are real-valued functions on the natural numbers, and empty products are equal to \(1\). For a sequence \(s\) and a natural number \(n\), define the Vandermonde-type product
 $$
-h:\quad \forall i\in\mathbb N,\quad i+1<N\implies f(i+1)<f(i),
+\mathcal V_n(s)=\prod_{i=0}^{n-1}\prod_{j=i+1}^{n-1}(s_i-s_j).
 $$
-
-the theorem proves
-
+For a natural number \(k\), real sequences \(v,b\), and \(i\in\mathbb N\), define the row-parity sequence
 $$
-\forall i\,j\in\mathbb N,\quad i<j\implies j<N\implies f(j)<f(i).
+\rho_{k,v,b}(i)=
+\begin{cases}
+v_i, & i<k-1,\\
+-b_{i-(k-1)}, & i\ge k-1.
+\end{cases}
 $$
 
-Proof: fix $i$ and induct on $j$. The case $j=0$ is impossible because $i<0$. In the successor case $j+1$, split $i<j+1$ into $i<j$ or $i=j$. If $i<j$, apply $h$ at $j$ to get $f(j+1)<f(j)$, apply the induction hypothesis to get $f(j)<f(i)$, and use transitivity. If $i=j$, the conclusion is exactly $h(i)$, using $i+1<N$.
+The main result of the module is the place inequality: under the combinatorial hypotheses collected in the predicate \(\operatorname{PlaceData}\), two Vandermonde-type products are positive and their logarithmic ratio satisfies an explicit lower bound. The central idea is to combine monotonicity of the interlacing sequences with two elementary Vandermonde estimates: one inserts the negative \(b\)-terms as new rows, and the other compares two interlaced decreasing sequences.
 
-## D2. `Formalism.LogVandermondeBounds.StandardLattice.gap_of_step`
-
-For an explicit parameter $f:\mathbb N\to\mathbb R$, an explicit natural number $N$, and an explicit hypothesis
-
+We shall use the following predicate. For real numbers \(x,\Delta,a,B\), natural numbers \(k,m\), and real sequences \(u,v,b,w\), the statement
 $$
-h:\quad \forall i\in\mathbb N,\quad i+1<N\implies 1\le f(i+1)-f(i),
+\operatorname{PlaceData}(x,\Delta,a,B,k,m,u,v,b,w)
 $$
+means that all of the following hold:
 
-the theorem proves
-
+1. For every \(i<k-1\),
 $$
-\forall i\,j\in\mathbb N,\quad i<j\implies j<N\implies 1\le f(j)-f(i).
+0\le v_i\le 4k\Delta.
 $$
 
-Proof: fix $i$ and induct on $j$. The case $j=0$ is impossible because $i<0$. In the successor case $j+1$, split $i<j+1$ into $i<j$ or $i=j$. If $i<j$, use $h(j)$, giving $1\le f(j+1)-f(j)$, and the induction hypothesis, giving $1\le f(j)-f(i)$, then combine by linear arithmetic. If $i=j$, the conclusion is exactly $h(i)$, using $i+1<N$.
-
-## D3. `Formalism.LogVandermondeBounds.StandardLattice.vandN_pos`
-
-For explicit parameters $x:\mathbb N\to\mathbb R$, $N:\mathbb N$, and an explicit hypothesis
-
+2. For every \(i\) with \(i+1<k-1\),
 $$
-h:\quad \forall i\,j\in\mathbb N,\quad i<j\implies j<N\implies x(j)<x(i),
+v_i-v_{i+1}=4\Delta.
 $$
 
-the theorem proves
-
+3. For every \(i<k-1\),
 $$
-0<\operatorname{vandN}(x,N).
-$$
-
-Proof: unfold `vandN` as the double product
-
-$$
-\prod_{i=0}^{N-1}\prod_{j=i+1}^{N-1}(x(i)-x(j)).
+v_i<u_i
+\quad\text{and}\quad
+u_{i+1}<v_i.
 $$
 
-Apply positivity of finite products twice. For each $i<N$, every factor $x(i)-x(j)$ with $i+1\le j<N$ is positive because $i<j$ and $j<N$, so $x(j)<x(i)$.
-
-## D4. `Formalism.LogVandermondeBounds.StandardLattice.vandN_congr`
-
-For explicit parameters $x,y:\mathbb N\to\mathbb R$, $N:\mathbb N$, and an explicit hypothesis
-
+4. One has
 $$
-h:\quad \forall i\in\mathbb N,\quad i<N\implies x(i)=y(i),
+-b_0<u_{k-1}.
 $$
 
-the theorem proves
-
+5. Either
 $$
-\operatorname{vandN}(x,N)=\operatorname{vandN}(y,N).
+u_0\le 2a
+\quad\text{and}\quad
+-a\le u_{k-1},
+$$
+or
+$$
+4k\Delta\le u_0-v_0,\qquad
+u_0-v_0\le 8k\Delta,\qquad
+u_{k-1}=v_{k-2}-\frac12.
 $$
 
-Proof: unfold both sides as double products and apply product congruence. For an index $i<N$, use $h(i)$. For an inner index $j$ with $i+1\le j<N$, use $h(j)$, since then $j<N$. Thus every factor $x(i)-x(j)$ is replaced by $y(i)-y(j)$.
-
-## D5. `Formalism.LogVandermondeBounds.StandardLattice.vandN_succ_right`
-
-For explicit parameters $x:\mathbb N\to\mathbb R$ and $N:\mathbb N$, the theorem proves
-
+6. For every \(j<m\),
 $$
-\operatorname{vandN}(x,N+1)
+b_j<w_j
+\quad\text{and}\quad
+|w_j-b_j|\le \frac{b_j}{x}.
+$$
+
+7. For every \(j\) with \(j+1<m\),
+$$
+w_j<b_{j+1}
+\quad\text{and}\quad
+1\le b_{j+1}-b_j.
+$$
+
+8. One has
+$$
+4k\Delta\le \frac{b_0}{x}.
+$$
+
+9. One has
+$$
+w_{m-1}\le 2B.
+$$
+
+<!-- lean: Formalism.LogVandermondeBounds.StandardLattice.anti_of_step -->
+**Lemma 1 (Strictly decreasing sequence has all earlier values larger).** Let \(g\) be a real sequence, let \(M\) be a natural number, and suppose that
+$$
+g_{i+1}<g_i
+$$
+whenever \(i+1<M\). Then for all natural numbers \(i<j<M\), one has \(g_j<g_i\).
+
+*Proof.* Induct on \(j\). For \(j=0\) there is nothing to prove. For \(j+1\), if \(i<j\), then \(g_j<g_i\) by the induction hypothesis and \(g_{j+1}<g_j\) by the step hypothesis, so \(g_{j+1}<g_i\). If \(i=j\), the step hypothesis gives \(g_{j+1}<g_j=g_i\) directly. \(\square\)
+
+<!-- lean: Formalism.LogVandermondeBounds.StandardLattice.gap_of_step -->
+**Lemma 2 (Uniform positive gaps accumulate).** Let \(\phi\) be a real sequence, let \(Q\) be a natural number, and suppose that
+$$
+1\le \phi_{i+1}-\phi_i
+$$
+whenever \(i+1<Q\). Then for all natural numbers \(i<j<Q\), one has
+$$
+1\le \phi_j-\phi_i.
+$$
+
+*Proof.* Induct on \(j\). The case \(j=0\) is impossible. For \(j+1\), if \(i<j\), then the induction hypothesis gives \(1\le \phi_j-\phi_i\) and the step hypothesis gives \(1\le \phi_{j+1}-\phi_j\); adding these inequalities yields \(1\le \phi_{j+1}-\phi_i\). If \(i=j\), the step hypothesis gives the claim directly. \(\square\)
+
+<!-- lean: Formalism.LogVandermondeBounds.StandardLattice.vandN_pos -->
+**Lemma 3 (Positivity of the Vandermonde product for a strictly decreasing sequence).** Let \(s\) be a real sequence and let \(R\) be a natural number. If
+$$
+s_j<s_i
+$$
+whenever \(i<j<R\), then
+$$
+\mathcal V_R(s)>0.
+$$
+
+*Proof.* Every factor \(s_i-s_j\) occurring in the product with \(i<j<R\) is strictly positive by the hypothesis. Hence the product of all such factors is positive. \(\square\)
+
+<!-- lean: Formalism.LogVandermondeBounds.StandardLattice.vandN_congr -->
+**Lemma 4 (Congruence of the Vandermonde product on initial segments).** Let \(s,t\) be real sequences and let \(S\) be a natural number. If \(s_i=t_i\) for every \(i<S\), then
+$$
+\mathcal V_S(s)=\mathcal V_S(t).
+$$
+
+*Proof.* The two products have exactly the same factors after substituting the equalities \(s_i=t_i\) and \(s_j=t_j\) for all indices \(i,j<S\) appearing in the product. \(\square\)
+
+<!-- lean: Formalism.LogVandermondeBounds.StandardLattice.vandN_succ_right -->
+**Lemma 5 (Appending a final index).** For every real sequence \(s\) and every natural number \(N\),
+$$
+\mathcal V_{N+1}(s)
 =
-\operatorname{vandN}(x,N)\cdot
-\prod_{i=0}^{N-1}(x(i)-x(N)).
+\mathcal V_N(s)\prod_{i=0}^{N-1}(s_i-s_N).
 $$
 
-Proof: unfold `vandN`. Split the outer product over $0,\dots,N$ into the product over $0,\dots,N-1$ and the final index $N$. The inner product at index $N$ is empty and equals $1$. For each $i<N$, split the inner product over $j=i+1,\dots,N$ into the product over $j=i+1,\dots,N-1$ and the final factor $x(i)-x(N)$. Factoring the common products gives the stated formula.
+*Proof.* The pairs \(i<j<N+1\) split into those with \(j<N\), which contribute exactly \(\mathcal V_N(s)\), and those with \(j=N\), whose product is \(\prod_{i=0}^{N-1}(s_i-s_N)\). \(\square\)
 
-## D6. `Formalism.LogVandermondeBounds.StandardLattice.vandN_succ_left`
-
-For explicit parameters $x:\mathbb N\to\mathbb R$ and $N:\mathbb N$, the theorem proves
-
+<!-- lean: Formalism.LogVandermondeBounds.StandardLattice.vandN_succ_left -->
+**Lemma 6 (Removing the first row).** For every real sequence \(s\) and every natural number \(N\),
 $$
-\operatorname{vandN}(x,N+1)
+\mathcal V_{N+1}(s)
 =
-\left(\prod_{j=1}^{N}(x(0)-x(j))\right)
-\cdot
-\operatorname{vandN}\bigl(i\mapsto x(i+1),N\bigr).
+\left(\prod_{j=1}^{N}(s_0-s_j)\right)\mathcal V_N(s_{\bullet+1}),
 $$
+where \(s_{\bullet+1}\) is the shifted sequence \(i\mapsto s_{i+1}\).
 
-Proof: unfold `vandN`. Split the outer product over $0,\dots,N$ into the $i=0$ term and the shifted indices $i=1,\dots,N$. The $i=0$ term is exactly the product $\prod_{j=1}^{N}(x(0)-x(j))$. For the shifted part, reindex $i$ as $s+1$, and rewrite each inner product
+*Proof.* The factors in \(\mathcal V_{N+1}(s)\) split into those with \(i=0\), namely \(\prod_{j=1}^{N}(s_0-s_j)\), and those with \(1\le i<j\le N\). After subtracting \(1\) from all indices in the second group, the latter product becomes exactly \(\mathcal V_N(s_{\bullet+1})\). \(\square\)
 
+The proof of the main theorem uses two elementary estimates. For the first, let \(K,M\in\mathbb N\), let \(\alpha,\beta\) be real sequences, and assume that \(\alpha_i\ge0\) for \(i<K-1\), that \(\beta_j>0\) for \(j<M\), that \(\beta_j-\beta_i\ge1\) whenever \(i<j<M\), and that \(\mathcal V_{K-1}(\alpha)>0\). Then for every \(r\le M\),
 $$
-\prod_{j=s+2}^{N}(x(s+1)-x(j))
+\mathcal V_{K-1}(\alpha)\prod_{j=0}^{r-1}\beta_j^{K-1}
+\le
+\mathcal V_{K-1+r}(\rho_{K,\alpha,\beta}).
 $$
+This follows by induction on \(r\), using Lemma 5 to append the next negative \(\beta\)-term; the new factors with the earlier rows are at least \(\beta_r\), and the new factors among the appended block are at least \(1\) by the gap hypothesis.
 
-as a product over the shifted sequence $y(s)=x(s+1)$ with indices $j'=s+1,\dots,N-1$. The resulting double product is precisely $\operatorname{vandN}(y,N)$.
-
-## D7. `Formalism.LogVandermondeBounds.StandardLattice.VandPlace_holds`
-
-The theorem has no explicit parameters. It asserts the proposition
-
+For the second estimate, let \(p\in\mathbb N\), let \(\alpha,\beta\) be real sequences, and let \(D\in\mathbb R\). Suppose that \(\alpha_j<\alpha_i\) whenever \(i<j<p+2\), that \(\beta_i<\alpha_i\) and \(\alpha_{i+1}<\beta_i\) for every \(i<p+1\), that \(\beta_i-\beta_{i+1}\ge1\) whenever \(i+1<p+1\), and that \(\alpha_i-\alpha_j\le D\) whenever \(i<j\le p+1\). Then
 $$
-\operatorname{VandPlace}
+\mathcal V_{p+2}(\alpha)
+\le
+D^{p+1}D^p\mathcal V_{p+1}(\beta).
 $$
+This is proved by expanding both Vandermonde products: the first-row and last-column factors for \(\alpha\) are bounded by \(D\), while the remaining \(\alpha\)-factors are bounded term-by-term by the corresponding \(\beta\)-factors because of the interlacing inequalities; the adjacent \(\beta\)-gaps are at least \(1\).
 
-from the reference material. Thus it proves that for all real $\varepsilon,x$ with $0<\varepsilon$ and $1\le x$, for all natural $k,m$, real $\Delta$, and sequences $u,v,b,w:\mathbb N\to\mathbb R$, if $2\le k$, $1\le m$, $1\le\Delta$, and
-
+<!-- lean: Formalism.LogVandermondeBounds.StandardLattice.VandPlace_holds -->
+**Theorem 7 (The place inequality).** Let \(\epsilon>0\) and \(x\ge1\) be real numbers, let \(k,m\) be natural numbers with \(k\ge2\) and \(m\ge1\), let \(\Delta\ge1\) be real, and let \(u,v,b,w\) be real sequences. Put
 $$
-\operatorname{PlaceData}\bigl(x,\Delta,x\exp(x^\varepsilon),\exp(x^\varepsilon),k,m,u,v,b,w\bigr),
+a=x\exp(x^\epsilon),\qquad B=\exp(x^\epsilon).
 $$
-
-then
-
+If
 $$
-0<\operatorname{vandN}(u,k),
+\operatorname{PlaceData}(x,\Delta,a,B,k,m,u,v,b,w)
 $$
-
+holds, then
 $$
-0<\operatorname{vandN}\bigl(\operatorname{rowPar}(k,v,b),k-1+m\bigr),
+\mathcal V_k(u)>0,\qquad
+\mathcal V_{k-1+m}(\rho_{k,v,b})>0,
 $$
-
 and
-
 $$
 \begin{aligned}
-&(k-1)\sum_{j=0}^{m-1}\log(b(j))
--2k\log\bigl(8x\exp(x^\varepsilon)\bigr)
+&(k-1)\sum_{j=0}^{m-1}\log b_j
+-2k\log\!\bigl(8x\exp(x^\epsilon)\bigr)
 -2k\bigl(1+\log k\bigr)\\
 &\qquad\le
-\log\operatorname{vandN}\bigl(\operatorname{rowPar}(k,v,b),k-1+m\bigr)
--\log\operatorname{vandN}(u,k).
+\log \mathcal V_{k-1+m}(\rho_{k,v,b})
+-\log \mathcal V_k(u).
 \end{aligned}
 $$
 
-Proof outline. Unfold `PlaceData` and write its components as the nonnegativity and upper bounds on $v$, the step relation $v(i)-v(i+1)=4\Delta$, the interlacing inequalities $v(i)<u(i)$ and $u(i+1)<v(i)$, the alternatives bounding $u(0)$ and $u(k-1)$, the bounds involving $b,w,x$, the gap condition $1\le b(j+1)-b(j)$, and the final bounds $k(4\Delta)\le b(0)/x$ and $w(m-1)\le 2\exp(x^\varepsilon)$. Since $2\le k$ and $1\le m$, write $k=p+2$ and $m=q+1$.
-
-First establish the order and positivity facts. From $x\ge1$ get $x>0$. Let $B=\exp(x^\varepsilon)$ and $a=xB$. Then $B\ge1$ and $a\ge1$. The step condition on $b$, together with `gap_of_step`, gives
-
+*Proof.* Write
 $$
-1\le b(j)-b(i)\qquad(i<j<q+1).
+p=k-2,\qquad q=m-1,
 $$
-
-The bound $k(4\Delta)\le b(0)/x$, with $x>0$ and $k(4\Delta)>0$, gives $b(0)>0$; hence all $b(j)$ with $j<q+1$ are positive. The interlacing inequalities imply $u(i+1)<u(i)$, so `anti_of_step` gives that $u$ is strictly decreasing on indices below $p+2$. The step relation for $v$, together with $\Delta\ge1$, gives $v(i+1)<v(i)$, so `anti_of_step` also gives that $v$ is strictly decreasing on indices below $p+1$. Consequently `vandN_pos` gives
-
+so that \(k=p+2\), \(m=q+1\), and \(k-1=p+1\). Let
 $$
-0<\operatorname{vandN}(v,p+1),
-\qquad
-0<\operatorname{vandN}(u,p+2).
+B=\exp(x^\epsilon),\qquad a=xB,\qquad D=8xB=8x\exp(x^\epsilon).
 $$
+Since \(x\ge1\), we have \(x>0\), \(B\ge1\), and \(a=xB\ge1\).
 
-Next prove the diameter bound
-
+From the first two PlaceData conditions, \(v_i\ge0\) for \(i<p+1\) and \(v_i-v_{i+1}=4\Delta\) for \(i+1<p+1\). Because \(\Delta\ge1\), the sequence \(v\) is strictly decreasing on the indices \(0,\dots,p\). Lemma 1 gives \(v_j<v_i\) whenever \(i<j<p+1\), and Lemma 3 gives
 $$
-u(0)-u(p+1)\le 8xB.
+\mathcal V_{p+1}(v)>0.
+$$
+The interlacing inequalities \(v_i<u_i\) and \(u_{i+1}<v_i\) for \(i<p+1\) imply \(u_{i+1}<u_i\). Hence Lemma 1 shows that \(u\) is strictly decreasing on the indices \(0,\dots,p+1\), and Lemma 3 gives
+$$
+\mathcal V_{p+2}(u)>0.
 $$
 
-This is done by cases using the two alternatives in `PlaceData`. In the first case, $u(0)\le2xB$ and $-xB\le u(p+1)$, so the bound follows. In the second case, use the bounds $u(0)-v(0)\le2k(4\Delta)$, $v(0)\le k(4\Delta)$, $0\le v(p)$, and $u(p+1)=v(p)-1/2$. Also use the inequalities $b(0)\le b(q)<w(q)$, $w(q)\le2B$, and $k(4\Delta)\le b(0)/x\le b(0)$ to bound $k(4\Delta)$ by $2B$. Combining these gives $u(0)-u(p+1)\le8xB$. Since $u$ is decreasing, it follows that for all $i<j\le p+1$,
-
+The gap condition \(1\le b_{j+1}-b_j\) for \(j+1<q+1\), together with Lemma 2, yields
 $$
-u(i)-u(j)\le 8xB.
+1\le b_j-b_i
 $$
+whenever \(i<j<q+1\). Also \(4k\Delta\le b_0/x\) and \(4k\Delta>0\), so \(b_0>0\). The preceding gap inequality then gives \(b_j>0\) for every \(j<q+1\).
 
-At this point the proof uses two private product estimates established earlier in the file. The first is an interlacing estimate: if $u$ is strictly decreasing on $p+2$ indices, $v(i)<u(i)$ and $u(i+1)<v(i)$ for $i<p+1$, the gaps of $v$ are at least $1$, and $u(i)-u(j)\le D$ whenever $i<j\le p+1$, then
-
+We next bound \(u_0-u_{p+1}\). In the first alternative of PlaceData, \(u_0\le2a=2xB\) and \(-a=-xB\le u_{p+1}\), so
 $$
-\operatorname{vandN}(u,p+2)
+u_0-u_{p+1}\le 3xB\le 8xB=D.
+$$
+In the second alternative, \(4k\Delta\le u_0-v_0\le8k\Delta\), \(u_{p+1}=v_p-\frac12\), \(v_0\le4k\Delta\), and \(v_p\ge0\). Moreover
+$$
+4k\Delta\le \frac{b_0}{x}\le b_0\le b_q<w_q\le2B,
+$$
+where the inequality \(b_0\le b_q\) comes from the gap property and \(w_q\le2B\) is the final PlaceData condition. Thus \(4k\Delta\le2B\), and
+$$
+u_0-u_{p+1}
+=
+(u_0-v_0)+v_0-v_p+\frac12
 \le
-D^{p+1}D^p\,\operatorname{vandN}(v,p+1).
-$$
-
-Applying this with $D=8xB$ gives
-
-$$
-\operatorname{vandN}(u,p+2)
+8k\Delta+4k\Delta+\frac12
 \le
-(8xB)^{p+1}(8xB)^p\,\operatorname{vandN}(v,p+1).
-$$
-
-The second private estimate is a row-parameter estimate: for natural $k,M$, sequences $v,b$, if $0\le v(i)$ for $i<k-1$, $0<b(j)$ for $j<M$, the gaps of $b$ are at least $1$, and $0<\operatorname{vandN}(v,k-1)$, then for every $m\le M$,
-
-$$
-\operatorname{vandN}(v,k-1)\prod_{j=0}^{m-1}b(j)^{k-1}
+4B+2B+\frac12
 \le
-\operatorname{vandN}\bigl(\operatorname{rowPar}(k,v,b),k-1+m\bigr).
+8xB=D.
+$$
+Since \(u\) is decreasing, for all \(i<j\le p+1\) we have
+$$
+u_i-u_j\le u_0-u_{p+1}\le D.
 $$
 
-Applying this with $k=p+2$, $M=m=q+1$, and $m=q+1$ gives
-
+We may therefore apply the second auxiliary estimate with \(\alpha=u\), \(\beta=v\), and this \(D\). It gives
 $$
-\operatorname{vandN}(v,p+1)\prod_{j=0}^{q}b(j)^{p+1}
+\mathcal V_{p+2}(u)
 \le
-\operatorname{vandN}\bigl(\operatorname{rowPar}(p+2,v,b),p+1+q+1\bigr).
+D^{p+1}D^p\mathcal V_{p+1}(v).
 $$
-
-The left factor $\operatorname{vandN}(v,p+1)$ and the product of positive powers are positive, so the right-hand `vandN` is positive. Together with $0<\operatorname{vandN}(u,p+2)$, this proves the two positivity conjuncts.
-
-For the logarithmic inequality, take logarithms of the two product estimates. From the row-parameter estimate and positivity, use `Real.log_mul`, `Real.log_prod`, and `Real.log_pow` to obtain
-
+We may also apply the first auxiliary estimate with \(K=p+2\), \(\alpha=v\), \(\beta=b\), and \(r=q+1\). It gives
 $$
-\log\operatorname{vandN}(v,p+1)
-+(p+1)\sum_{j=0}^{q}\log b(j)
+\mathcal V_{p+1}(v)\prod_{j=0}^{q}b_j^{p+1}
 \le
-\log\operatorname{vandN}\bigl(\operatorname{rowPar}(p+2,v,b),p+1+q+1\bigr).
+\mathcal V_{p+1+q+1}(\rho_{p+2,v,b}).
 $$
+The left-hand side is positive, so the row-parity Vandermonde product is positive. Together with \(\mathcal V_{p+2}(u)>0\), this proves the two positivity assertions.
 
-From the interlacing estimate, taking logarithms gives
-
+It remains to take logarithms. All quantities under logarithms are positive. From the first auxiliary estimate,
 $$
-\log\operatorname{vandN}(u,p+2)
+\log\mathcal V_{p+1+q+1}(\rho_{p+2,v,b})
+\ge
+\log\mathcal V_{p+1}(v)
++(p+1)\sum_{j=0}^{q}\log b_j.
+$$
+From the second auxiliary estimate,
+$$
+\log\mathcal V_{p+2}(u)
 \le
-(2p+1)\log(8xB)+\log\operatorname{vandN}(v,p+1).
+(2p+1)\log D+\log\mathcal V_{p+1}(v).
 $$
-
-Also $8xB\ge1$, so $\log(8xB)\ge0$, and $p+2\ge1$, so $\log(p+2)\ge0$. Combining the two logarithmic inequalities with these nonnegativity facts gives exactly
-
+Subtracting gives
 $$
-\begin{aligned}
-&(p+1)\sum_{j=0}^{q}\log b(j)
--2(p+2)\log(8xB)
--2(p+2)\bigl(1+\log(p+2)\bigr)\\
-&\qquad\le
-\log\operatorname{vandN}\bigl(\operatorname{rowPar}(p+2,v,b),p+1+q+1\bigr)
--\log\operatorname{vandN}(u,p+2).
-\end{aligned}
+\log\mathcal V_{p+1+q+1}(\rho_{p+2,v,b})
+-\log\mathcal V_{p+2}(u)
+\ge
+(p+1)\sum_{j=0}^{q}\log b_j
+-(2p+1)\log D.
 $$
-
-Since $p+2=k$ and $q+1=m$, this is the required final inequality.
+Since \(D\ge1\) and \(p+2=k\ge2\), both \(\log D\) and \(\log(p+2)\) are nonnegative. Hence the right-hand side is at least
+$$
+(p+1)\sum_{j=0}^{q}\log b_j
+-(2p+4)\log D
+-(2p+4)\bigl(1+\log(p+2)\bigr).
+$$
+Substituting \(p+1=k-1\), \(2p+4=2k\), \(p+2=k\), \(q=m-1\), and \(D=8x\exp(x^\epsilon)\) yields exactly the claimed logarithmic lower bound. \(\square\)

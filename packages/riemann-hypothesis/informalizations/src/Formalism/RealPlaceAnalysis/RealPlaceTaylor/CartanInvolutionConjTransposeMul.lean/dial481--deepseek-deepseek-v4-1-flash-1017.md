@@ -1,247 +1,283 @@
 ---
 module: "src/Formalism/RealPlaceAnalysis/RealPlaceTaylor/CartanInvolutionConjTransposeMul.lean"
-declarations: ["Formalism.REAL.hasDerivAt_matrix_exp_smul_at_zero", "Formalism.REAL.hasDerivAt_mul_exp_smul_zero", "Formalism.REAL.indefinite_unitary_mul_mem", "Formalism.REAL.lie_algebra_add_mem", "Formalism.REAL.right_derivative_extends", "Formalism.REAL.right_derivative_left_invariant", "Formalism.REAL.rdLin_of", "Formalism.REAL.right_derivative_linear", "Formalism.REAL.signature_mul_signature_mul", "Formalism.REAL.cartan_involution_conjTranspose_mul", "Formalism.REAL.signature_mul_cartan_involution", "Formalism.REAL.star_one_half", "Formalism.REAL.star_one_div_two_I", "Formalism.REAL.complex_parts_mem_lie_algebra_holds"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "caae2808ea4ebec1f8ffffcd5cf23840d117363776bb3ef824554435b32b2ba4", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 17, "undecided": 3, "verified": 14, "wrong": 0}
 ---
 
-# Setting
-
-The module is a noncomputable section in the namespace `Formalism.REAL`. It opens `Matrix`, `Filter`, and `Topology`, and uses the scoped `ContDiff` notation. All declarations D1–D17 are theorems; no new definitions, structures, or classes are introduced.
-
-Every theorem quantifies its own natural number $n$ and its own square complex matrix objects. The index set is $\operatorname{Fin}(n)$, and the matrix space is $M_n(\mathbb C)=\operatorname{Matrix}(\operatorname{Fin}(n),\operatorname{Fin}(n),\mathbb C)$. This matrix type and all sets/functions built from it lie in `Type`; there are no universe parameters. The scalar fields are $\mathbb R$ and $\mathbb C$, also in `Type`. A function $\varepsilon:\operatorname{Fin}(n)\to\mathrm{Bool}$ is a signature; write $J_\varepsilon$ for `Formalism.REAL.Jm ε`. Write $A^*$ for the conjugate transpose of a matrix $A$, and use the predicates `inUJ`, `inG`, `inK`, `inP`, `SmoothOnG`, etc. exactly as in the reference material.
-
-The notation $\exp(tX)$ means `NormedSpace.exp ((t : ℂ) • X)`, where $t\in\mathbb R$ is first coerced to $\mathbb C$. The notation $\operatorname{slope}(f,0)$ means the difference quotient of a real-parameter function $f$ at $0$. The filter $\mathcal N^\times(0)$ is the punctured neighbourhood filter of $0$ in $\mathbb R$.
-
-There are local analytic instances in force. In the section `F3ALinfty`, the instances `Matrix.linftyOpNormedRing`, `Matrix.linftyOpNormedAlgebra`, and `Matrix.linftyOpNormedSpace` equip the matrix space with the $\ell^\infty$ operator norm for D1. In the proof of D2, the same local instances are installed again. From D4 onward, the local instances `Matrix.normedAddCommGroup` and `Matrix.normedSpace` are in force, supplying the normed additive group and real normed-space structures used by derivatives and Fréchet derivatives.
-
-## D1. `Formalism.REAL.hasDerivAt_matrix_exp_smul_at_zero`
-
-For an implicit natural number $n$ and an explicit matrix $X\in M_n(\mathbb C)$, the function
-
-$$
-t\in\mathbb R\longmapsto \exp(tX)
-$$
-
-has derivative $X$ at $t=0$. Thus the derivative is taken with respect to the real variable $t$, not the complex scalar.
-
-The proof uses `hasDerivAt_exp_smul_const` with scalar field $\mathbb C$, matrix $X$, and scalar $0$. It composes this with the derivative of the real-coercion map $\mathbb R\to\mathbb C$ at $0$, using `Complex.ofRealCLM.hasDerivAt`, and then simplifies the resulting derivative to $X$. The $\ell^\infty$ operator-norm instances mentioned in the Setting are the analytic structures used here.
-
-## D2. `Formalism.REAL.tendsto_slope_exp_smul`
-
-For an implicit natural number $n$ and an explicit matrix $X\in M_n(\mathbb C)$,
-
-$$
-\operatorname{slope}\bigl(t\mapsto \exp(tX),0\bigr)
-$$
-
-tends to $X$ along the punctured neighbourhood filter $\mathcal N^\times(0)$ of $0$ in $\mathbb R$. Equivalently, as $t\to 0$ with $t\neq 0$, the difference quotient $(\exp(tX)-1)/t$ tends to $X$.
-
-The proof locally reinstates the $\ell^\infty$ normed-ring, normed-algebra, and normed-space instances, then applies the theorem `HasDerivAt.tendsto_slope` to D1.
-
-## D3. `Formalism.REAL.tendsto_slope_mul_exp_smul`
-
-For an implicit natural number $n$ and explicit matrices $g,X\in M_n(\mathbb C)$,
-
-$$
-\operatorname{slope}\bigl(t\mapsto g\exp(tX),0\bigr)
-$$
-
-tends to $gX$ along $\mathcal N^\times(0)$. Equivalently, as $t\to 0$ with $t\neq 0$, the difference quotient $(g\exp(tX)-g)/t$ tends to $gX$.
-
-The proof takes D2 and multiplies the limit by the constant matrix $g$ on the left, using continuity of left multiplication by $g$. It then rewrites the slope of $t\mapsto g\exp(tX)$ as $g$ times the slope of $t\mapsto \exp(tX)$, using distributivity of matrix multiplication over subtraction and scalar multiplication.
-
-## D4. `Formalism.REAL.hasDerivAt_mul_exp_smul_zero`
-
-For an implicit natural number $n$ and explicit matrices $g,X\in M_n(\mathbb C)$, the function
-
-$$
-t\in\mathbb R\longmapsto g\exp(tX)
-$$
-
-has derivative $gX$ at $t=0$.
-
-Before the proof, the local instances `Matrix.normedAddCommGroup` and `Matrix.normedSpace` are installed. The proof applies the equivalence between having a derivative at a point and having the slope tend to the derivative, using D3 as the slope limit.
-
-## D5. `Formalism.REAL.indefinite_unitary_mul_mem`
-
-For an implicit natural number $n$, an explicit signature $\varepsilon:\operatorname{Fin}(n)\to\mathrm{Bool}$, and implicit matrices $a,b\in M_n(\mathbb C)$, if `inUJ ε a` and `inUJ ε b`, then `inUJ ε (a*b)`. Thus the indefinite-unitary condition is closed under matrix multiplication.
-
-The proof unfolds `inUJ`. It computes
-
-$$
-(ab)^*J_\varepsilon(ab)=b^*\bigl(a^*J_\varepsilon a\bigr)b
-$$
-
-using the conjugate-transpose identity $(ab)^*=b^*a^*$ and associativity of matrix multiplication. Rewriting with the two hypotheses `inUJ ε a` and `inUJ ε b` gives $J_\varepsilon$.
-
-## D6. `Formalism.REAL.lie_algebra_add_mem`
-
-For an implicit natural number $n$, an explicit signature $\varepsilon$, and implicit matrices $X,Y\in M_n(\mathbb C)$, if `inG ε X` and `inG ε Y`, then `inG ε (X+Y)`. Thus the condition `inG` is closed under addition.
-
-The proof unfolds `inG`, expands the conjugate transpose of the sum and distributivity of matrix multiplication over addition, uses commutativity of addition in the middle, rewrites with the two hypotheses, and simplifies the zero terms.
-
-## D7. `Formalism.REAL.lie_algebra_real_smul_mem`
-
-For an implicit natural number $n$, an explicit signature $\varepsilon$, an implicit matrix $X\in M_n(\mathbb C)$, and an explicit real number $r$, if `inG ε X`, then `inG ε ((r:\mathbb C)\bullet X)`. Here the real scalar $r$ is viewed as a complex scalar and used to scale $X$ over $\mathbb C$.
-
-The proof unfolds `inG`, applies the conjugate transpose to the scalar multiple, uses that complex conjugation fixes real numbers, distributes scalar multiplication over multiplication, rewrites with the hypothesis `inG ε X`, and simplifies the zero scalar multiple.
-
-## D8. `Formalism.REAL.right_derivative_extends`
-
-The theorem is exactly the proposition `Formalism.REAL.RdExt`.
-
-To prove it, take all data appearing in `RdExt`: natural $n$, signature $\varepsilon$, functions $f,F:M_n(\mathbb C)\to\mathbb C$, an open set $U$, a point $g$, and a direction $X$, with the hypotheses that $U$ is open, $g\in U$, `inUJ ε g`, $F$ is $C^\infty$ on $U$ over $\mathbb R$, $f=F$ on $U\cap\{h:\text{inUJ ε h}\}$, and `inG ε X`. The goal is
-
-$$
-\operatorname{Rd}_X f(g)=\mathrm D F(g)(gX),
-$$
-
-where $\mathrm D F(g)$ is the real Fréchet derivative of $F$ at $g$.
-
-The proof unfolds `Rd`. Let $\gamma(t)=g\exp(tX)$. By D4, $\gamma'(0)=gX$, and $\gamma(0)=g$. Since $F$ is smooth on the open neighbourhood $U$ of $g$, it is differentiable at $g$; the chain rule then gives that $F\circ\gamma$ has derivative $\mathrm D F(g)(gX)$ at $0$. Near $0$, $\gamma(t)$ remains in $U$ by continuity. Also $\gamma(t)$ satisfies `inUJ` at each nearby $t$: $g$ satisfies `inUJ`, $\exp(tX)$ satisfies `inUJ` by the reference theorem `exp_indefinite_unitary_holds` applied to `inG ε X`, and the product is `inUJ` by D5. Therefore $f\circ\gamma$ agrees eventually near $0$ with $F\circ\gamma$. Their derivatives at $0$ agree, giving the desired formula.
-
-## D9. `Formalism.REAL.right_derivative_left_invariant`
-
-The theorem is exactly the proposition `Formalism.REAL.RdLeft`.
-
-For arbitrary $n$, $f$, $X$, $h$, and $g$, the two sides are
-
-$$
-\operatorname{Rd}_X\bigl(x\mapsto f(hx)\bigr)(g)
-$$
-
-and
-
-$$
-\operatorname{Rd}_X f(hg).
-$$
-
-After unfolding `Rd`, both are derivatives at $0$ of the same function, because
-
-$$
-h\bigl(g\exp(tX)\bigr)=(hg)\exp(tX)
-$$
-
-by associativity of matrix multiplication. Hence the two derivatives are equal.
-
-## D10. `Formalism.REAL.rdLin_of`
-
-For an explicit hypothesis $h$ of type `Formalism.REAL.RdExt`, the theorem concludes `Formalism.REAL.RdLin`.
-
-The proof fixes all data in `RdLin`: $n$, $\varepsilon$, functions $f,f'$, matrices $X,Y,g$, a real scalar $r$, and a complex scalar $c$, with `SmoothOnG ε f`, `SmoothOnG ε f'`, `inG ε X`, `inG ε Y`, and `inUJ ε g`. Using the smoothness hypotheses, choose local smooth extensions $F$ on an open neighbourhood $U$ of $g$ and $F'$ on an open neighbourhood $U'$ of $g$, agreeing with $f$ and $f'$ on the respective indefinite-unitary parts.
-
-The proof establishes the three identities required by `RdLin`.
-
-1. Additivity in the direction: by D6, $X+Y$ is `inG`. Apply the extension property $h$ to $X+Y$. Use the already obtained formula for $X$ and the analogous formula for $Y$, then use distributivity $g(X+Y)=gX+gY$ and additivity of the Fréchet derivative.
-
-2. Real homogeneity in the direction: by D7, $(r:\mathbb C)X$ is `inG`. Apply $h$ to this scaled direction. The matrix identity $g((r:\mathbb C)X)=(r:\mathbb C)(gX)$ and real-linear homogeneity of the Fréchet derivative give the required equality with complex multiplication by $r$.
-
-3. Additivity and scalar multiplication in the function variable: the function $x\mapsto F(x)+cF'(x)$ is smooth on $U\cap U'$ and agrees with $x\mapsto f(x)+c f'(x)$ on the indefinite-unitary part. Apply $h$ to this combined function. The Fréchet derivative of $F+cF'$ at $g$ is $\mathrm D F(g)+c\,\mathrm D F'(g)$; evaluating on $gX$ and using the formulas for $f$ and $f'$ gives the third identity.
-
-Thus all three clauses of `RdLin` hold.
-
-## D11. `Formalism.REAL.right_derivative_linear`
-
-The theorem is exactly the proposition `Formalism.REAL.RdLin`.
-
-The proof applies D10, `rdLin_of`, to D8, `right_derivative_extends`. Hence linearity of the right derivative follows from the extension formula.
-
-## D12. `Formalism.REAL.signature_mul_signature_mul`
-
-For an implicit natural number $n$, an explicit signature $\varepsilon$, and an explicit matrix $A\in M_n(\mathbb C)$,
-
-$$
-J_\varepsilon (J_\varepsilon A)=A.
-$$
-
-Equivalently, two left multiplications by $J_\varepsilon$ cancel.
-
-The proof uses associativity to rewrite the left side as $(J_\varepsilon J_\varepsilon)A$, then uses the reference identity `Jm_mul_self` that $J_\varepsilon^2=1$, and finally simplifies the identity matrix multiplication.
-
-## D13. `Formalism.REAL.cartan_involution_conjTranspose_mul`
-
-For an implicit natural number $n$, an explicit signature $\varepsilon$, and an explicit matrix $Z\in M_n(\mathbb C)$,
-
-$$
-\bigl(J_\varepsilon Z^* J_\varepsilon\bigr)^*J_\varepsilon
-=
-J_\varepsilon Z.
-$$
-
-The proof expands the conjugate transpose of the product $J_\varepsilon Z^* J_\varepsilon$, uses the reference identity `Jm_conjTranspose` that $J_\varepsilon^*=J_\varepsilon$, uses involution $Z^{**}=Z$, and then uses associativity and $J_\varepsilon^2=1$ to cancel the two rightmost $J_\varepsilon$'s.
-
-## D14. `Formalism.REAL.signature_mul_cartan_involution`
-
-For an implicit natural number $n$, an explicit signature $\varepsilon$, and an explicit matrix $Z\in M_n(\mathbb C)$,
-
-$$
-J_\varepsilon\bigl(J_\varepsilon Z^* J_\varepsilon\bigr)
-=
-Z^* J_\varepsilon.
-$$
-
-The proof reassociates the left side as $(J_\varepsilon J_\varepsilon)Z^*J_\varepsilon$ and applies D12, `signature_mul_signature_mul`, to cancel the first two $J_\varepsilon$'s.
-
-## D15. `Formalism.REAL.star_one_half`
-
-In the complex numbers, the star operation is complex conjugation, and
-
-$$
-\operatorname{star}\left(\frac12\right)=\frac12.
-$$
-
-The proof is a direct simplification of the complex conjugate of the real number $1/2$.
-
-## D16. `Formalism.REAL.star_one_div_two_I`
-
-In the complex numbers,
-
-$$
-\operatorname{star}\left(\frac{1}{2i}\right)
-=
--\frac{1}{2i}.
-$$
-
-The proof uses the fact that complex conjugation sends $i$ to $-i$, together with elementary simplification.
-
-## D17. `Formalism.REAL.complex_parts_mem_lie_algebra_holds`
-
-The theorem is exactly the proposition `Formalism.REAL.CpartMem`.
-
-The proof fixes $n$, $\varepsilon$, and $Z\in M_n(\mathbb C)$, and proves the four assertions of `CpartMem` in order.
-
-1. First, `inG ε (cpart1 ε Z)`. The proof unfolds `inG` and the definition of `cpart1`. It applies conjugate transpose to the scalar multiple and to the subtraction, distributes multiplication, and uses D13 in the form $(J_\varepsilon Z^*J_\varepsilon)^*J_\varepsilon=J_\varepsilon Z$, and D14 in the form $J_\varepsilon(J_\varepsilon Z^*J_\varepsilon)=Z^*J_\varepsilon$. The scalar coefficient $1/2$ is fixed by conjugation by D15. The resulting sum cancels.
-
-2. Second, `inG ε (cpart2 ε Z)`. The proof unfolds `inG` and the definition of `cpart2`. It applies conjugate transpose to the scalar multiple and to the addition, distributes multiplication, and again uses D13 and D14. The scalar coefficient $1/(2i)$ changes sign under conjugation by D16. The resulting terms cancel by commutativity and addition of opposites.
-
-3. Third, the decomposition
-
-$$
-Z=\operatorname{cpart1}_\varepsilon(Z)+i\,\operatorname{cpart2}_\varepsilon(Z).
-$$
-
-The proof substitutes the defining formulas for the two complex parts, uses the scalar identity $i\cdot\frac{1}{2i}=\frac12$, combines the scalar multiples, and cancels the two $J_\varepsilon Z^*J_\varepsilon$ terms. Elementary scalar arithmetic then gives $Z$.
-
-4. Fourth, if `inG ε Z`, then
-
-$$
-\operatorname{cpart1}_\varepsilon(Z)=Z
-\quad\text{and}\quad
-\operatorname{cpart2}_\varepsilon(Z)=0.
-$$
-
-From `inG ε Z`, the proof derives
-
-$$
-J_\varepsilon Z^* J_\varepsilon=-Z
-$$
-
-using associativity and D12. Substituting this into the definitions of `cpart1` and `cpart2`, the first becomes $\frac12(Z-(-Z))=Z$, and the second becomes $\frac{1}{2i}(Z+(-Z))=0$, using elementary scalar arithmetic.
-
-Thus all clauses of `CpartMem` hold.
+# Mathematical Exposition
+
+The main results compute the first-order behavior of the matrix exponential and use it to prove that the right derivative \(f\mapsto \frac{d}{dt}\big|_{t=0}f(g\exp(tX))\) is linear on the indefinite unitary Lie algebra. The central idea is that local smooth extensions of functions on the indefinite unitary group may be differentiated along the curve \(g\exp(tX)\), because exponentials of Lie algebra elements remain in the group. The final theorem uses the Cartan transform \(Z\mapsto J_\varepsilon Z^*J_\varepsilon\) to write every complex matrix as \(P+iQ\) with \(P,Q\) in the indefinite Lie algebra, and shows that for a matrix already in the Lie algebra the second part is zero.
+
+Throughout, \(n\) is a nonnegative integer, all matrices are \(n\times n\) over \(\mathbb C\), and \(\varepsilon\) is a sign vector on the index set. We write \(J_\varepsilon\) for the diagonal matrix whose diagonal entry is \(1\) where \(\varepsilon\) is true and \(-1\) where \(\varepsilon\) is false. For a complex matrix \(A\), \(A^*\) denotes the conjugate transpose, and \(I\) denotes the identity matrix. The matrix exponential is taken in the complete normed complex algebra of matrices with the operator norm, also regarded as a real normed space. We write \(i\) for the imaginary unit and \(\overline{z}\) for complex conjugation.
+
+Define
+\[
+\mathcal U_\varepsilon=\{g:g^*J_\varepsilon g=J_\varepsilon\},
+\qquad
+\mathfrak g_\varepsilon=\{X:X^*J_\varepsilon+J_\varepsilon X=0\}.
+\]
+For a complex matrix \(Z\), define
+\[
+c_{1,\varepsilon}(Z)=\frac12\bigl(Z-J_\varepsilon Z^*J_\varepsilon\bigr),
+\qquad
+c_{2,\varepsilon}(Z)=\frac1{2i}\bigl(Z+J_\varepsilon Z^*J_\varepsilon\bigr).
+\]
+A function \(f\) on matrices satisfies \(\mathcal S_\varepsilon(f)\) if for every \(g_0\in\mathcal U_\varepsilon\) there are an open neighborhood \(O\) of \(g_0\) and a real-\(C^\infty\) function \(F\) on \(O\) such that \(f=F\) on \(O\cap\mathcal U_\varepsilon\). For a complex matrix \(M\), a function \(f\), and a matrix \(g\), define
+\[
+\mathcal D(M,f,g)=\left.\frac{d}{dt}\right|_{t=0}f\bigl(g\exp(tM)\bigr),
+\]
+where \(t\) is real and \(tM\) means multiplication by the real scalar \(t\) embedded in \(\mathbb C\). We use the following four properties.
+
+- The extension property (E): if \(O\) is open, \(g\in O\cap\mathcal U_\varepsilon\), \(F\) is real-\(C^\infty\) on \(O\), \(f=F\) on \(O\cap\mathcal U_\varepsilon\), and \(X\in\mathfrak g_\varepsilon\), then
+  \[
+  \mathcal D(X,f,g)=DF(g)(gX),
+  \]
+  where \(DF(g)\) is the real Fréchet derivative of \(F\) at \(g\).
+- The left-invariance property (L): for all functions \(f\) and complex matrices \(M,h,g\),
+  \[
+  \mathcal D\bigl(M,x\mapsto f(hx),g\bigr)=\mathcal D(M,f,hg).
+  \]
+- The linearity property (Lin): for all \(n,\varepsilon\), functions \(f,f'\), matrices \(X,Y\in\mathfrak g_\varepsilon\), real \(r\), complex \(c\), and \(g\in\mathcal U_\varepsilon\), if \(\mathcal S_\varepsilon(f)\) and \(\mathcal S_\varepsilon(f')\) hold, then
+  \[
+  \mathcal D(X+Y,f,g)=\mathcal D(X,f,g)+\mathcal D(Y,f,g),
+  \]
+  \[
+  \mathcal D(rX,f,g)=r\,\mathcal D(X,f,g),
+  \]
+  and
+  \[
+  \mathcal D\bigl(X,x\mapsto f(x)+cf'(x),g\bigr)
+  =\mathcal D(X,f,g)+c\,\mathcal D(X,f',g).
+  \]
+- The complex-parts property (C): for every \(n,\varepsilon,Z\), with \(P=c_{1,\varepsilon}(Z)\) and \(Q=c_{2,\varepsilon}(Z)\), one has \(P,Q\in\mathfrak g_\varepsilon\), \(Z=P+iQ\), and if \(Z\in\mathfrak g_\varepsilon\) then \(P=Z\) and \(Q=0\).
+
+<!-- lean: Formalism.REAL.hasDerivAt_matrix_exp_smul_at_zero -->
+**Lemma 1 (Derivative of the matrix exponential at the origin).** Let \(n\) be a nonnegative integer and let \(A\) be a complex \(n\times n\) matrix. With the operator norm on matrices, the map
+\[
+t\mapsto \exp(tA),\qquad t\in\mathbb R,
+\]
+is differentiable at \(0\), and its derivative there is \(A\).
+
+Indeed, the exponential on the complete normed complex algebra of matrices has derivative \(A\) in the direction \(A\) at the origin. Composing the real parameter \(t\mapsto t+i0\) with the complex exponential gives the stated real derivative.
+
+<!-- lean: Formalism.REAL.tendsto_slope_exp_smul -->
+**Lemma 2 (Slope limit of the matrix exponential).** For every \(n\) and every complex \(n\times n\) matrix \(A\),
+\[
+\lim_{\substack{t\to0\\ t\ne0}}
+\frac{\exp(tA)-I}{t}=A.
+\]
+This is the slope form of Lemma 1: differentiability at \(0\) with derivative \(A\) is equivalent to convergence of the difference quotients to \(A\).
+
+<!-- lean: Formalism.REAL.tendsto_slope_mul_exp_smul -->
+**Lemma 3 (Left multiplication preserves the exponential slope).** For every \(n\) and complex \(n\times n\) matrices \(B,A\),
+\[
+\lim_{\substack{t\to0\\ t\ne0}}
+\frac{B\exp(tA)-B}{t}=BA.
+\]
+Left multiplication by \(B\) is continuous and linear, so it commutes with the limit in Lemma 2. More explicitly,
+\[
+\frac{B\exp(tA)-B}{t}
+=B\left(\frac{\exp(tA)-I}{t}\right),
+\]
+whose limit is \(BA\).
+
+<!-- lean: Formalism.REAL.hasDerivAt_mul_exp_smul_zero -->
+**Lemma 4 (Derivative of a left-translated matrix exponential).** For every \(n\) and complex \(n\times n\) matrices \(B,A\), the map
+\[
+t\mapsto B\exp(tA)
+\]
+has derivative \(BA\) at \(0\).
+
+This follows from Lemma 3 and the slope criterion for differentiability.
+
+<!-- lean: Formalism.REAL.indefinite_unitary_mul_mem -->
+**Lemma 5 (Multiplication in the indefinite unitary group).** Let \(a,b\in\mathcal U_\varepsilon\). Then \(ab\in\mathcal U_\varepsilon\).
+
+By definition \(a^*J_\varepsilon a=J_\varepsilon\) and \(b^*J_\varepsilon b=J_\varepsilon\). Hence
+\[
+(ab)^*J_\varepsilon(ab)
+=b^*(a^*J_\varepsilon a)b
+=b^*J_\varepsilon b
+=J_\varepsilon.
+\]
+
+<!-- lean: Formalism.REAL.lie_algebra_add_mem -->
+**Lemma 6 (The indefinite Lie algebra is closed under addition).** If \(X,Y\in\mathfrak g_\varepsilon\), then \(X+Y\in\mathfrak g_\varepsilon\).
+
+Using the defining equations for \(X\) and \(Y\),
+\[
+(X+Y)^*J_\varepsilon+J_\varepsilon(X+Y)
+=(X^*J_\varepsilon+J_\varepsilon X)+(Y^*J_\varepsilon+J_\varepsilon Y)=0.
+\]
+
+<!-- lean: Formalism.REAL.lie_algebra_real_smul_mem -->
+**Lemma 7 (The indefinite Lie algebra is closed under real scalar multiplication).** If \(X\in\mathfrak g_\varepsilon\) and \(r\in\mathbb R\), then \(rX\in\mathfrak g_\varepsilon\), where \(rX\) means multiplication of \(X\) by the real scalar \(r\) embedded in \(\mathbb C\).
+
+Since \(r\) is real, it is fixed by complex conjugation. Thus
+\[
+(rX)^*J_\varepsilon+J_\varepsilon(rX)
+=r(X^*J_\varepsilon+J_\varepsilon X)=0.
+\]
+
+<!-- lean: Formalism.REAL.right_derivative_extends -->
+**Theorem 8 (Local smooth extensions compute the right derivative).** Let \(O\) be open, let \(g\in O\cap\mathcal U_\varepsilon\), let \(F\) be real-\(C^\infty\) on \(O\), let \(f\) agree with \(F\) on \(O\cap\mathcal U_\varepsilon\), and let \(X\in\mathfrak g_\varepsilon\). Then
+\[
+\mathcal D(X,f,g)=DF(g)(gX).
+\]
+
+Set \(\gamma(t)=g\exp(tX)\). By Lemma 4, \(\gamma'(0)=gX\), and clearly \(\gamma(0)=g\). Since \(O\) is open and \(g\in O\), continuity of \(\gamma\) gives \(\gamma(t)\in O\) for all sufficiently small \(t\). Since \(g\in\mathcal U_\varepsilon\) and \(X\in\mathfrak g_\varepsilon\), the standard exponential property gives \(\exp(tX)\in\mathcal U_\varepsilon\) for real \(t\); hence Lemma 5 gives \(\gamma(t)\in\mathcal U_\varepsilon\) for all sufficiently small \(t\). Therefore, near \(0\),
+\[
+f(\gamma(t))=F(\gamma(t)).
+\]
+The smoothness of \(F\) on the open set \(O\) and \(g\in O\) imply that \(F\) is differentiable at \(g\). The chain rule gives
+\[
+\left.\frac{d}{dt}\right|_{t=0}F(\gamma(t))=DF(g)(gX).
+\]
+Replacing \(F\) by \(f\) near \(0\) does not change the derivative, so the displayed identity holds.
+
+<!-- lean: Formalism.REAL.right_derivative_left_invariant -->
+**Lemma 9 (Left invariance of the right derivative).** For every function \(f\) and complex matrices \(M,h,g\),
+\[
+\mathcal D\bigl(M,x\mapsto f(hx),g\bigr)=\mathcal D(M,f,hg).
+\]
+Indeed,
+\[
+h\bigl(g\exp(tM)\bigr)=(hg)\exp(tM)
+\]
+by associativity of matrix multiplication, so the two functions of \(t\) whose derivatives are being taken are identical.
+
+<!-- lean: Formalism.REAL.rdLin_of -->
+**Theorem 10 (Extension property implies linearity).** If the extension property (E) holds, then the linearity property (Lin) holds.
+
+Let \(f,f'\) satisfy \(\mathcal S_\varepsilon(f)\) and \(\mathcal S_\varepsilon(f')\), let \(X,Y\in\mathfrak g_\varepsilon\), and let \(g\in\mathcal U_\varepsilon\). Choose local smooth extensions \(F\) of \(f\) and \(F'\) of \(f'\) around \(g\).
+
+For additivity, Lemma 6 gives \(X+Y\in\mathfrak g_\varepsilon\). The extension property applied to \(X+Y\) gives
+\[
+\mathcal D(X+Y,f,g)=DF(g)(gX+gY).
+\]
+The real derivative \(DF(g)\) is linear, so this equals \(DF(g)(gX)+DF(g)(gY)\), which by the extension property applied to \(X\) and \(Y\) is \(\mathcal D(X,f,g)+\mathcal D(Y,f,g)\).
+
+For real scalar multiplication, Lemma 7 gives \(rX\in\mathfrak g_\varepsilon\). The extension property gives
+\[
+\mathcal D(rX,f,g)=DF(g)(g(rX))=r\,DF(g)(gX),
+\]
+because \(DF(g)\) is real-linear and \(r\in\mathbb R\). The last term is \(r\,\mathcal D(X,f,g)\).
+
+For the complex linear combination \(x\mapsto f(x)+cf'(x)\), the function \(F+cF'\) on the intersection of the two neighborhoods is real-\(C^\infty\) and agrees with \(f+cf'\) on the corresponding intersection with \(\mathcal U_\varepsilon\). Applying the extension property to this combined function gives
+\[
+DF(g)(gX)+c\,DF'(g)(gX),
+\]
+which by the extension property applied separately to \(f\) and \(f'\) is
+\[
+\mathcal D(X,f,g)+c\,\mathcal D(X,f',g).
+\]
+
+<!-- lean: Formalism.REAL.right_derivative_linear -->
+**Corollary 11 (Linearity of the right derivative).** The linearity property (Lin) holds.
+
+This follows from Theorem 8, which gives the extension property (E), and Theorem 10, which derives (Lin) from (E).
+
+<!-- lean: Formalism.REAL.signature_mul_signature_mul -->
+**Lemma 12 (The signature matrix squares to the identity).** For every \(n\), sign vector \(\varepsilon\), and complex \(n\times n\) matrix \(N\),
+\[
+J_\varepsilon(J_\varepsilon N)=N.
+\]
+Equivalently, \(J_\varepsilon^2=I\). This is immediate because \(J_\varepsilon\) is diagonal with every diagonal entry equal to \(1\) or \(-1\).
+
+<!-- lean: Formalism.REAL.cartan_involution_conjTranspose_mul -->
+**Lemma 13 (Conjugate transpose of the Cartan transform).** For every \(n\), sign vector \(\varepsilon\), and complex \(n\times n\) matrix \(Z\),
+\[
+\bigl(J_\varepsilon Z^*J_\varepsilon\bigr)^*J_\varepsilon
+=J_\varepsilon Z.
+\]
+Since \(J_\varepsilon\) is self-adjoint and \(J_\varepsilon^2=I\),
+\[
+\bigl(J_\varepsilon Z^*J_\varepsilon\bigr)^*
+=J_\varepsilon ZJ_\varepsilon.
+\]
+Multiplying on the right by \(J_\varepsilon\) and using Lemma 12 gives \(J_\varepsilon Z\).
+
+<!-- lean: Formalism.REAL.signature_mul_cartan_involution -->
+**Lemma 14 (Left multiplication by the signature after the Cartan transform).** For every \(n\), sign vector \(\varepsilon\), and complex \(n\times n\) matrix \(Z\),
+\[
+J_\varepsilon\bigl(J_\varepsilon Z^*J_\varepsilon\bigr)
+=Z^*J_\varepsilon.
+\]
+Indeed,
+\[
+J_\varepsilon\bigl(J_\varepsilon Z^*J_\varepsilon\bigr)
+=(J_\varepsilon J_\varepsilon)Z^*J_\varepsilon
+=Z^*J_\varepsilon
+\]
+by Lemma 12.
+
+<!-- lean: Formalism.REAL.star_one_half -->
+**Lemma 15 (The scalar one half is real).** In the complex numbers,
+\[
+\overline{\frac12}=\frac12.
+\]
+The real number \(1/2\) is fixed by complex conjugation.
+
+<!-- lean: Formalism.REAL.star_one_div_two_I -->
+**Lemma 16 (Conjugate of one over twice the imaginary unit).** In the complex numbers,
+\[
+\overline{\frac{1}{2i}}=-\frac{1}{2i}.
+\]
+Since \(\overline{i}=-i\),
+\[
+\overline{\frac{1}{2i}}
+=\frac{1}{2\overline{i}}
+=-\frac{1}{2i}.
+\]
+
+<!-- lean: Formalism.REAL.complex_parts_mem_lie_algebra_holds -->
+**Theorem 17 (The complex parts lie in the indefinite Lie algebra).** The complex-parts property (C) holds. Thus for every \(n\), sign vector \(\varepsilon\), and complex \(n\times n\) matrix \(Z\), if
+\[
+P=c_{1,\varepsilon}(Z),\qquad Q=c_{2,\varepsilon}(Z),
+\]
+then \(P,Q\in\mathfrak g_\varepsilon\), \(Z=P+iQ\), and if \(Z\in\mathfrak g_\varepsilon\), then \(P=Z\) and \(Q=0\).
+
+Let \(T=J_\varepsilon Z^*J_\varepsilon\). By Lemma 13,
+\[
+T^*J_\varepsilon=J_\varepsilon Z,
+\]
+and by Lemma 14,
+\[
+J_\varepsilon T=Z^*J_\varepsilon.
+\]
+Using Lemma 15 to move the scalar \(1/2\) through conjugation,
+\[
+P^*J_\varepsilon+J_\varepsilon P
+=\frac12\bigl(Z^*J_\varepsilon-T^*J_\varepsilon+J_\varepsilon Z-J_\varepsilon T\bigr)
+=\frac12\bigl(Z^*J_\varepsilon-J_\varepsilon Z+J_\varepsilon Z-Z^*J_\varepsilon\bigr)
+=0.
+\]
+Thus \(P\in\mathfrak g_\varepsilon\). Using Lemma 16,
+\[
+Q^*J_\varepsilon+J_\varepsilon Q
+=-\frac{1}{2i}\bigl(Z^*J_\varepsilon+T^*J_\varepsilon\bigr)
++\frac{1}{2i}\bigl(J_\varepsilon Z+J_\varepsilon T\bigr)
+=0,
+\]
+so \(Q\in\mathfrak g_\varepsilon\). For the decomposition,
+\[
+P+iQ
+=\frac12(Z-T)+\frac{i}{2i}(Z+T)
+=\frac12(Z-T)+\frac12(Z+T)
+=Z.
+\]
+Finally, if \(Z\in\mathfrak g_\varepsilon\), then \(Z^*J_\varepsilon+J_\varepsilon Z=0\). Multiplying on the left by \(J_\varepsilon\) and using Lemma 12 gives
+\[
+T=J_\varepsilon Z^*J_\varepsilon=-Z.
+\]
+Hence
+\[
+P=\frac12(Z-(-Z))=Z,
+\qquad
+Q=\frac{1}{2i}(Z+(-Z))=0.
+\]

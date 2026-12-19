@@ -1,223 +1,166 @@
 ---
 module: "src/Formalism/RealPlaceAnalysis/RealPlaceTaylor/GeneratorPowUpperVanishHolds.lean"
-declarations: ["Formalism.REAL.generatorPowCovariance_holds", "Formalism.REAL.generatorTraceCentral_holds", "Formalism.REAL.generatorPowUpperVanish_holds"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "3f9b5db5027655507ba5f120f9a01252d42eaa5184d5c124ed7ae0faa1a2991f", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 3, "undecided": 0, "verified": 3, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is in the namespace `Formalism.REAL`, opens `Finset`, and is contained in a `noncomputable section`. It introduces no ambient variables, assumptions, structures, classes, instances, notations, or new definitions; it contains only the three theorems below. Each theorem is a closed proof of a proposition from the reference material. All finite sums are `Finset` sums. In the expanded statements, the carrier type $A$ in D1–D2 and the vector-space carrier $V$ in D3 are required to lie in `Type` (universe $0$), not in an arbitrary universe.
+**Overview.** This note proves three purely algebraic facts for a matrix \(M=(M_{ab})_{a,b\in I}\) over a possibly noncommutative ring \(A\) whose entries satisfy the matrix-unit commutation relation. The central result is a commutator formula for every power \(M^{(k)}\) against an entry \(M_{cd}\). From it, summing diagonal entries gives centrality of the trace of each power. Finally, over a complex vector space, if a matrix of endomorphisms has a vector on which diagonal entries act by weights and entries above the diagonal annihilate that vector, then every entry above the diagonal of every power annihilates the vector. The main tool is the power covariance formula, proved by induction from the defining commutation relation; trace centrality follows by summation, and upper vanishing follows by a second induction using covariance.
 
-For a matrix-like family $E$, write $E_{ab}$ for $E(a,b)$. The reference definition `Formalism.REAL.epow` is the usual power of such a family with multiplication-composition convention, and `Formalism.REAL.etr E k` is $\sum_a \operatorname{epow}(E,k,a,a)$. The proposition `Formalism.REAL.GlRel E` means that for all $a,b,c,d$,
-
-$$
-E_{ab}E_{cd}-E_{cd}E_{ab}
+Let \(I\) be a finite ordered set of indices, and let \(\delta_{xy}\) denote \(1\) if \(x=y\) and \(0\) otherwise. Let \(A\) be a ring with identity \(1_A\), not assumed commutative. For a matrix \(M=(M_{ab})_{a,b\in I}\) with entries in \(A\), define the \(k\)-th power \(M^{(k)}\) by
+\[
+M^{(0)}_{ab}=\delta_{ab}1_A,
+\qquad
+M^{(k+1)}_{ab}=\sum_{e\in I} M^{(k)}_{ae}M_{eb}.
+\]
+Thus \(M^{(1)}=M\), and the order of factors is the ring multiplication in \(A\). The trace of the \(k\)-th power is
+\[
+\tau_k(M)=\sum_{a\in I} M^{(k)}_{aa}\in A.
+\]
+Say that \(M\) satisfies the matrix-unit commutation relation if, for all \(a,b,c,d\in I\),
+\[
+M_{ab}M_{cd}-M_{cd}M_{ab}
 =
-\begin{cases}
-E_{ad} & \text{if } b=c,\\
-0 & \text{otherwise}
-\end{cases}
--
-\begin{cases}
-E_{cb} & \text{if } d=a,\\
-0 & \text{otherwise.}
-\end{cases}
-$$
+\delta_{bc}M_{ad}-\delta_{da}M_{cb}.
+\]
 
----
-
-## D1. `Formalism.REAL.generatorPowCovariance_holds`
-
-This theorem has no explicit arguments. It proves the proposition `Formalism.REAL.EpowCov`.
-
-Expanded, it says: for every type $A$ in `Type` with `Ring A`, every natural number $n$, every family
-
-$$
-E:\operatorname{Fin} n\to \operatorname{Fin} n\to A
-$$
-
-satisfying `GlRel E`, every $k:\mathbb N$, and every $a,b,c,d:\operatorname{Fin} n$,
-
-$$
-E_{cd}\,\operatorname{epow}(E,k,a,b)
--
-\operatorname{epow}(E,k,a,b)\,E_{cd}
+<!-- lean: Formalism.REAL.generatorPowCovariance_holds -->
+**Theorem 1 (Power covariance).** Let \(A\) be a ring and let \(M=(M_{ab})_{a,b\in I}\) be a matrix over \(A\) satisfying the matrix-unit commutation relation. Then for every \(k\ge 0\) and all \(a,b,c,d\in I\),
+\[
+M_{cd}M^{(k)}_{ab}-M^{(k)}_{ab}M_{cd}
 =
-\begin{cases}
-\operatorname{epow}(E,k,c,b) & \text{if } d=a,\\
-0 & \text{otherwise}
-\end{cases}
--
-\begin{cases}
-\operatorname{epow}(E,k,a,d) & \text{if } b=c,\\
-0 & \text{otherwise.}
-\end{cases}
-$$
+\delta_{da}M^{(k)}_{cb}-\delta_{bc}M^{(k)}_{ad}.
+\]
 
-Proof: the proof is by induction on $k$. For $k=0$, $\operatorname{epow}(E,0,a,b)$ is $1$ if $a=b$ and $0$ otherwise. The left-hand side is therefore $0$. The right-hand side is also $0$, because its two indicator terms are the same product of equality conditions; the proof checks this by cases on $d=a$ and $c=b$.
+*Proof.* Induct on \(k\). For \(k=0\), the left side is \(\delta_{ab}(M_{cd}-M_{cd})=0\). The right side is \(\delta_{da}\delta_{cb}-\delta_{bc}\delta_{ad}\), which also vanishes: it is nonzero only when simultaneously \(d=a\) and \(b=c\), in which case both terms are \(1\).
 
-For the successor step, assume the statement for $k$. By the defining recurrence,
-
-$$
-\operatorname{epow}(E,k+1,a,b)
+Assume the formula for \(k\). Using the recursion,
+\[
+M^{(k+1)}_{ab}=\sum_{e\in I}M^{(k)}_{ae}M_{eb},
+\]
+we need to sum over \(e\) the expression
+\[
+M_{cd}M^{(k)}_{ae}M_{eb}-M^{(k)}_{ae}M_{eb}M_{cd}.
+\]
+For each \(e\), insert the two commutators:
+\[
+M_{cd}M^{(k)}_{ae}M_{eb}-M^{(k)}_{ae}M_{eb}M_{cd}
 =
-\sum_e \operatorname{epow}(E,k,a,e)E_{eb}.
-$$
-
-The proof expands the left-hand side as a sum over $e$ and writes each summand as
-
-$$
-\bigl(E_{cd}P_e-P_eE_{cd}\bigr)E_{eb}
+\bigl(M_{cd}M^{(k)}_{ae}-M^{(k)}_{ae}M_{cd}\bigr)M_{eb}
 +
-P_e\bigl(E_{cd}E_{eb}-E_{eb}E_{cd}\bigr),
-$$
-
-where $P_e=\operatorname{epow}(E,k,a,e)$. It applies the induction hypothesis to $P_e$ with indices $(a,e,c,d)$, and applies `GlRel E` to the product $E_{cd}E_{eb}$. After summing over $e$, the terms involving $\operatorname{epow}(E,k,a,d)E_{cb}$ cancel. Finally, splitting into the cases $d=a$ and $b=c$, distributivity of finite sums and abelian-group normalization show that the remaining expression is exactly the desired right-hand side.
-
----
-
-## D2. `Formalism.REAL.generatorTraceCentral_holds`
-
-This theorem has no explicit arguments. It proves the proposition `Formalism.REAL.EtrCentral`.
-
-Expanded, it says: for every type $A$ in `Type` with `Ring A`, every natural number $n$, every family
-
-$$
-E:\operatorname{Fin} n\to \operatorname{Fin} n\to A
-$$
-
-satisfying `GlRel E`, every $k:\mathbb N$, and every $c,d:\operatorname{Fin} n$,
-
-$$
-\operatorname{etr}(E,k)\,E_{cd}
-=
-E_{cd}\,\operatorname{etr}(E,k),
-$$
-
-where
-
-$$
-\operatorname{etr}(E,k)=\sum_a \operatorname{epow}(E,k,a,a).
-$$
-
-Proof: fix the data and invoke D1, `Formalism.REAL.generatorPowCovariance_holds`, for the same $A,n,E$, `GlRel E`, and $k$. For each $a$, D1 applied with indices $(a,a,c,d)$ gives
-
-$$
-E_{cd}\operatorname{epow}(E,k,a,a)
+M^{(k)}_{ae}\bigl(M_{cd}M_{eb}-M_{eb}M_{cd}\bigr).
+\]
+By the induction hypothesis, the first commutator is
+\[
+\delta_{da}M^{(k)}_{ce}-\delta_{ec}M^{(k)}_{ad}.
+\]
+By the matrix-unit commutation relation, the second commutator is
+\[
+\delta_{de}M_{cb}-\delta_{bc}M_{ed}.
+\]
+Summing over \(e\), the two middle terms cancel: the term with \(e=c\) contributes \(-M^{(k)}_{ad}M_{cb}\), and the term with \(e=d\) contributes \(+M^{(k)}_{ad}M_{cb}\). The remaining terms are
+\[
+\delta_{da}\sum_{e\in I}M^{(k)}_{ce}M_{eb}
 -
-\operatorname{epow}(E,k,a,a)E_{cd}
+\delta_{bc}\sum_{e\in I}M^{(k)}_{ae}M_{ed}
 =
-\begin{cases}
-\operatorname{epow}(E,k,c,a) & \text{if } d=a,\\
-0 & \text{otherwise}
-\end{cases}
+\delta_{da}M^{(k+1)}_{cb}
 -
-\begin{cases}
-\operatorname{epow}(E,k,a,d) & \text{if } a=c,\\
-0 & \text{otherwise.}
-\end{cases}
-$$
+\delta_{bc}M^{(k+1)}_{ad}.
+\]
+This is the desired formula for \(k+1\). \(\square\)
 
-The proof unfolds $\operatorname{etr}$, expands
+<!-- lean: Formalism.REAL.generatorTraceCentral_holds -->
+**Theorem 2 (Centrality of the trace of powers).** Let \(A\) be a ring and let \(M=(M_{ab})_{a,b\in I}\) satisfy the matrix-unit commutation relation. Then for every \(k\ge 0\) and all \(c,d\in I\),
+\[
+\tau_k(M)M_{cd}=M_{cd}\tau_k(M).
+\]
 
-$$
-\operatorname{etr}(E,k)E_{cd}-E_{cd}\operatorname{etr}(E,k)
-$$
-
-as the sum over $a$ of the corresponding summands, and uses the displayed identity to replace each summand by the negative of the right-hand side above. Summing over $a$, the first indicator sum collapses to $\operatorname{epow}(E,k,c,d)$ using $a=d$, and the second also collapses to $\operatorname{epow}(E,k,c,d)$ using $a=c$. These two contributions cancel, so the total difference is $0$. Hence the two products are equal.
-
----
-
-## D3. `Formalism.REAL.generatorPowUpperVanish_holds`
-
-This theorem has no explicit arguments. It proves the proposition `Formalism.REAL.UpperKill`.
-
-Expanded, it says: for every type $V$ in `Type` with `AddCommGroup V` and `Module ℂ V`, every natural number $n$, every family
-
-$$
-E:\operatorname{Fin} n\to \operatorname{Fin} n\to \operatorname{Module.End}_{\mathbb C} V
-$$
-
-satisfying `GlRel E`, every $\nu:\operatorname{Fin} n\to\mathbb C$, and every $v:V$, if `IsHW E ν v` holds, then for every $k:\mathbb N$ and every $a,b:\operatorname{Fin} n$ with $a<b$,
-
-$$
-\operatorname{epow}(E,k,a,b)(v)=0.
-$$
-
-Here `IsHW E ν v` means precisely
-
-$$
-(\forall a,\ E_{aa}v=\nu_a\cdot v)
-\quad\text{and}\quad
-(\forall a,b,\ a<b\Rightarrow E_{ab}v=0).
-$$
-
-Proof: the proof is by induction on $k$. For $k=0$, $\operatorname{epow}(E,0,a,b)$ is the identity endomorphism when $a=b$ and the zero endomorphism otherwise. Since $a<b$, we have $a\ne b$, so $\operatorname{epow}(E,0,a,b)(v)=0$.
-
-For the successor step, assume the statement for $k$. For fixed $a<b$, the defining recurrence gives
-
-$$
-\operatorname{epow}(E,k+1,a,b)
+*Proof.* Apply Theorem 1 with \(b=a\):
+\[
+M_{cd}M^{(k)}_{aa}-M^{(k)}_{aa}M_{cd}
 =
-\sum_c \operatorname{epow}(E,k,a,c)E_{cb}.
-$$
+\delta_{da}M^{(k)}_{ca}-\delta_{ac}M^{(k)}_{ad}.
+\]
+Equivalently,
+\[
+M^{(k)}_{aa}M_{cd}-M_{cd}M^{(k)}_{aa}
+=
+-\bigl(\delta_{da}M^{(k)}_{ca}-\delta_{ac}M^{(k)}_{ad}\bigr).
+\]
+Summing over \(a\in I\) gives
+\[
+\tau_k(M)M_{cd}-M_{cd}\tau_k(M)
+=
+-\sum_{a\in I}\bigl(\delta_{da}M^{(k)}_{ca}-\delta_{ac}M^{(k)}_{ad}\bigr).
+\]
+The first sum collapses to \(M^{(k)}_{cd}\), and the second also collapses to \(M^{(k)}_{cd}\). Hence the right side is zero, so \(\tau_k(M)\) commutes with \(M_{cd}\). \(\square\)
 
-Applying both sides to $v$, it suffices to show that each summand
+Now let \(V\) be a complex vector space, and let \(\mathrm{End}_{\mathbb C}(V)\) be the ring of complex-linear endomorphisms of \(V\). For \(S,R\in\mathrm{End}_{\mathbb C}(V)\), the product \(SR\) means \(S\circ R\), so \((SR)(w)=S(R(w))\). Let \(T=(T_{ab})_{a,b\in I}\) be a matrix of complex-linear endomorphisms satisfying the same matrix-unit commutation relation in the ring \(\mathrm{End}_{\mathbb C}(V)\). Let \(\lambda:I\to\mathbb C\) and \(w\in V\). Say that \(w\) is an upper-weight vector for \(T\) with weights \(\lambda\) if
+\[
+T_{aa}(w)=\lambda_a w\quad\text{for all }a\in I,
+\qquad
+T_{ab}(w)=0\quad\text{whenever }a<b.
+\]
+The powers \(T^{(k)}\) are defined by the same recursion as above, with multiplication in \(\mathrm{End}_{\mathbb C}(V)\); explicitly,
+\[
+T^{(k+1)}_{ab}(w)=\sum_{c\in I}T^{(k)}_{ac}\bigl(T_{cb}(w)\bigr).
+\]
 
-$$
-\operatorname{epow}(E,k,a,c)\bigl(E_{cb}v\bigr)
-$$
+<!-- lean: Formalism.REAL.generatorPowUpperVanish_holds -->
+**Theorem 3 (Upper vanishing of powers on an upper-weight vector).** Let \(V\) be a complex vector space, let \(T=(T_{ab})_{a,b\in I}\) be a matrix of complex-linear endomorphisms satisfying the matrix-unit commutation relation, let \(\lambda:I\to\mathbb C\), and let \(w\in V\). If \(w\) is an upper-weight vector for \(T\) with weights \(\lambda\), then for every \(k\ge 0\) and all \(a,b\in I\) with \(a<b\),
+\[
+T^{(k)}_{ab}(w)=0.
+\]
 
-is zero. The proof splits into the three comparisons of $c$ with $b$.
+*Proof.* Induct on \(k\). For \(k=0\), \(T^{(0)}_{ab}=\delta_{ab}\mathrm{id}_V\). Since \(a<b\), we have \(a\ne b\), so \(T^{(0)}_{ab}(w)=0\).
 
-- If $c<b$, then `IsHW` gives $E_{cb}v=0$, so the summand is zero.
-- If $c=b$, then `IsHW` gives $E_{bb}v=\nu_b\cdot v$. By linearity,
-  
+Assume the claim for \(k\). Fix \(a<b\). Using the recursion and the composition order,
+\[
+T^{(k+1)}_{ab}(w)
+=
+\sum_{c\in I}T^{(k)}_{ac}\bigl(T_{cb}(w)\bigr).
+\]
+We show that every summand is zero. There are three cases.
 
-$$
-\operatorname{epow}(E,k,a,b)(\nu_b\cdot v)
-  =
-  \nu_b\cdot \operatorname{epow}(E,k,a,b)(v),
-$$
+If \(c<b\), the upper-weight condition gives \(T_{cb}(w)=0\), so \(T^{(k)}_{ac}(T_{cb}(w))=0\).
 
-  and the induction hypothesis with $a<b$ makes this zero.
-- If $b<c$, then $a<c$. Let $P=\operatorname{epow}(E,k,a,c)$ and $Q=\operatorname{epow}(E,k,a,b)$. D1 applied to $(a,c,c,b)$ gives
-  
+If \(c=b\), then \(T_{bb}(w)=\lambda_b w\). By complex linearity,
+\[
+T^{(k)}_{ab}\bigl(T_{bb}(w)\bigr)
+=
+\lambda_b T^{(k)}_{ab}(w)
+=
+0
+\]
+by the induction hypothesis applied to \(a<b\).
 
-$$
-E_{cb}P-PE_{cb}
-  =
-  \begin{cases}
-  \operatorname{epow}(E,k,c,c) & \text{if } b=a,\\
-  0 & \text{otherwise}
-  \end{cases}
-  -
-  \begin{cases}
-  \operatorname{epow}(E,k,a,b) & \text{if } c=c,\\
-  0 & \text{otherwise.}
-  \end{cases}
-$$
+If \(c>b\), then \(a<b<c\), so in particular \(a<c\). Apply Theorem 1 to the matrix \(T\) with indices \((a,c,c,b)\). Since \(a\ne b\) and \(\delta_{cc}=1\), we get
+\[
+T_{cb}T^{(k)}_{ac}-T^{(k)}_{ac}T_{cb}
+=
+\delta_{ba}T^{(k)}_{cc}-\delta_{cc}T^{(k)}_{ab}
+=
+-T^{(k)}_{ab}.
+\]
+Hence
+\[
+T^{(k)}_{ac}T_{cb}
+=
+T_{cb}T^{(k)}_{ac}+T^{(k)}_{ab}.
+\]
+Applying both sides to \(w\),
+\[
+T^{(k)}_{ac}\bigl(T_{cb}(w)\bigr)
+=
+T_{cb}\bigl(T^{(k)}_{ac}(w)\bigr)+T^{(k)}_{ab}(w).
+\]
+The induction hypothesis gives \(T^{(k)}_{ac}(w)=0\) because \(a<c\), and gives \(T^{(k)}_{ab}(w)=0\) because \(a<b\). Therefore the summand is zero.
 
-  Since $a<b$, the first indicator is $0$, and the second is $Q$. Hence, as endomorphisms,
-  
-
-$$
-PE_{cb}=E_{cb}P+Q.
-$$
-
-  Evaluating at $v$,
-  
-
-$$
-P(E_{cb}v)=E_{cb}(Pv)+Qv.
-$$
-
-  The induction hypothesis for $a<c$ gives $Pv=0$, and the induction hypothesis for $a<b$ gives $Qv=0$. Thus this summand is also zero.
-
-All summands vanish, so the finite sum is zero, proving the successor case.
+All summands vanish, so \(T^{(k+1)}_{ab}(w)=0\). This completes the induction. \(\square\)

@@ -1,179 +1,79 @@
 ---
 module: "src/Formalism/PeriodIntegrals/UnitaryGroupMassFormula/PrimeLogarithmTail/SumLogDivSqLeDiv.lean"
-declarations: ["PI.TailWork.log_three_le", "PI.TailWork.log_five_le", "PI.TailWork.small_split", "PI.TailWork.sum_log_div_sq_le_div"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "2b5386c5d4bd51b382fb528bb6511fea73b32f05b6e711eadfa38bf5750ea0eb", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 4, "undecided": 0, "verified": 4, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is contained in the namespace `PI.TailWork` and opens `Finset`. There are no ambient variables, no definitions, structures, or classes, and no noncomputable declarations. All listed declarations are theorems. All types are concrete: natural numbers, real numbers, and finite sets of natural numbers, so they live in `Type` rather than in universe variables. Finite sums are written with `Finset` notation $\sum_{p\in Q}$. The function `Real.log` denotes the real natural logarithm. Numerals and natural numbers are coerced to real numbers where they occur inside logarithms, denominators, and inequalities. The constants $1.11$, $1.62$, $2.04$, and $7$ are real numerals in the inequalities. The proofs use classical reasoning in the finite-set arguments.
+This module proves a uniform tail bound for the sum of $\log p/p^2$ over primes exceeding a positive real parameter $X$: the sum is at most $2.04/X$. The central idea is to treat the primes $2,3,5$ separately, bound their contribution explicitly using estimates for $\log 3$ and $\log 5$, and handle all remaining primes by a previously established odd-cutoff tail bound: for every natural number $\ell\ge 3$ and every finite set $R$ of primes satisfying $p\ge 2\ell+1$ for all $p\in R$,
+$$ \sum_{p\in R}\frac{\log p}{p^2}\le \frac{2.04}{2\ell+1}. $$
+The general real bound is then reduced by taking the integer part of $X$ and splitting into the cases $X<5$ and $X\ge5$.
 
-D1. `PI.TailWork.log_three_le`
+All logarithms below are natural logarithms.
 
-The theorem states
+<!-- lean: PI.TailWork.log_three_le -->
+**Lemma 1 (The logarithm of three is at most 1.11).** One has
+$$ \log 3 \le 1.11. $$
 
-$$
-\log 3 \le 1.11,
-$$
+Proof. Since the logarithm is inverse to the exponential and the exponential is strictly increasing, it suffices to show $3\le e^{1.11}$. We use the standard estimates $e^1>2.718$ and $e^t\ge1+t$ for real $t$. Thus
+$$ e^{1.11}=e^1e^{0.11}>2.718\cdot 1.11>3. $$
+Hence $\log3\le1.11$. ∎
 
-where $\log$ is `Real.log` and $3$ is viewed as a real number.
+<!-- lean: PI.TailWork.log_five_le -->
+**Lemma 2 (The logarithm of five is at most 1.62).** One has
+$$ \log 5 \le 1.62. $$
 
-The proof first rewrites the desired inequality using `Real.log_le_iff_le_exp`, reducing it to
+Proof. Apply the standard inequality $\log x\le x-1$ for $x>0$ to $x=25/24$. Since $25/24>0$, this gives
+$$ \log 25-\log 24=\log\frac{25}{24}\le \frac{25}{24}-1=\frac1{24}. $$
+Now $\log25=2\log5$ and $\log24=3\log2+\log3$. Therefore
+$$ 2\log5-\bigl(3\log2+\log3\bigr)\le \frac1{24}. $$
+Using the standard estimate $\log2<0.6932$ and Lemma 1, we obtain
+$$ 2\log5\le \frac1{24}+3\cdot0.6932+1.11<3.24, $$
+so $\log5<1.62$. ∎
 
-$$
-3 \le \exp(1.11).
-$$
-
-It writes $\exp(1.11)=\exp(1)\exp(0.11)$ using the addition formula for `Real.exp`. It then uses the decimal lower bound `Real.exp_one_gt_d9` for $\exp(1)$ and the inequality `Real.add_one_le_exp` at $0.11$, which gives
-
-$$
-1.11 \le \exp(0.11).
-$$
-
-Multiplying the two nonnegative lower bounds gives a lower bound for $\exp(1)\exp(0.11)$, and linear arithmetic finishes the proof.
-
-D2. `PI.TailWork.log_five_le`
-
-The theorem states
-
-$$
-\log 5 \le 1.62.
-$$
-
-The proof sets up two logarithm identities. First, from $25=5^2$ it obtains
-
-$$
-\log 25 = 2\log 5.
-$$
-
-Second, from $24=2^3\cdot 3$ it obtains
-
-$$
-\log 24 = 3\log 2+\log 3.
-$$
-
-It then proves
-
-$$
-\log 25-\log 24 \le \frac{25}{24}-1
-$$
-
-by rewriting the left side as $\log(25/24)$ and applying `Real.log_le_sub_one_of_pos` to the positive number $25/24$. Combining these identities with the upper bound `Real.log_two_lt_d9` for $\log 2$ and with D1, namely $\log 3\le 1.11$, linear arithmetic gives $\log 5\le 1.62$.
-
-D3. `PI.TailWork.small_split`
-
-For every natural number $a$, every finite set $Q\subseteq\mathbb N$, and every hypothesis
-
-$$
-\forall p\in Q,\quad p \text{ is prime and } a<p,
-$$
-
-the theorem states
-
-$$
-\sum_{p\in Q}\frac{\log p}{p^2}
+<!-- lean: PI.TailWork.small_split -->
+**Theorem 3 (Splitting off the small primes).** Let $a$ be a natural number and let $S$ be a finite set of natural numbers such that every $p\in S$ is prime and $a<p$. Then
+$$ \sum_{p\in S}\frac{\log p}{p^2}
 \le
-\sum_{\substack{p\in\{2,3,5\}\\ a<p}}\frac{\log p}{p^2}
-+\frac{2.04}{7}.
-$$
+\sum_{\substack{p\in\{2,3,5\}\\ p>a}}\frac{\log p}{p^2}
++\frac{2.04}{7}. $$
 
-Here the summands are real-valued, with $p$ coerced to $\mathbb R$.
+Proof. Split $S$ into the part lying in $\{2,3,5\}$ and the part lying outside it. For the first part, every element is a prime in $\{2,3,5\}$ which is greater than $a$, and the summands are nonnegative, so the sum over this part is at most the displayed sum over $\{2,3,5\}$ with $p>a$.
 
-The proof splits the sum over $Q$ according to whether $p$ belongs to the finite set $\{2,3,5\}$. The part with $p\in\{2,3,5\}$ is bounded by the displayed sum over all elements of $\{2,3,5\}$ that are greater than $a$, using `Finset.sum_le_sum_of_subset_of_nonneg`; the subset condition follows from the hypothesis on $Q$, and the omitted summands are nonnegative because $\log p\ge 0$ for natural $p$. For the complementary part, every $p\in Q$ that is not in $\{2,3,5\}$ is prime and hence at least $7$. Therefore `tail_odd` applies with parameter $k=3$ to this filtered set, giving the bound
+For the second part, every prime $p\in S$ outside $\{2,3,5\}$ satisfies $p\ge7=2\cdot3+1$. Applying the odd-cutoff tail bound stated above with $\ell=3$ and with $R=\{p\in S : p\notin\{2,3,5\}\}$, the sum over this set is at most $2.04/7$. Adding the two parts proves the claim. ∎
 
-$$
-\sum_{p\in Q,\ p\notin\{2,3,5\}}\frac{\log p}{p^2}
-\le \frac{2.04}{2\cdot 3+1}
-=\frac{2.04}{7}.
-$$
+<!-- lean: PI.TailWork.sum_log_div_sq_le_div -->
+**Theorem 4 (Logarithmic prime reciprocal-square tail bound).** Let $X$ be a positive real number and let $T$ be a finite set of natural numbers such that every $p\in T$ is prime and $X<p$. Then
+$$ \sum_{p\in T}\frac{\log p}{p^2}\le \frac{2.04}{X}. $$
 
-Adding the two estimates proves the theorem.
+Proof. Let $m=\lfloor X\rfloor$ be the integer part of $X$. Then
+$$ m\le X<m+1. $$
+For every $p\in T$, the hypothesis $X<p$ implies $m<p$, because $m\le X<p$.
 
-D4. `PI.TailWork.sum_log_div_sq_le_div`
-
-For every real number $X$, every hypothesis $0<X$, every finite set $Q\subseteq\mathbb N$, and every hypothesis
-
-$$
-\forall p\in Q,\quad p \text{ is prime and } X<p,
-$$
-
-the theorem states
-
-$$
-\sum_{p\in Q}\frac{\log p}{p^2}
-\le \frac{2.04}{X}.
-$$
-
-Again $p$ is coerced to $\mathbb R$ in the summand.
-
-The proof lets $m$ be the natural floor of $X$, so $m\le X<m+1$. From $X<p$ for $p\in Q$, it obtains $m<p$ for every $p\in Q$. It then splits into two cases.
-
-If $X<5$, then $m<5$. Applying D3 with parameter $a=m$ gives
-
-$$
-\sum_{p\in Q}\frac{\log p}{p^2}
+First suppose $X<5$. Then $m<5$. Applying Theorem 3 with $a=m$ and with the finite set $T$ gives
+$$ \sum_{p\in T}\frac{\log p}{p^2}
 \le
-\sum_{\substack{p\in\{2,3,5\}\\ m<p}}\frac{\log p}{p^2}
-+\frac{2.04}{7}.
-$$
-
-The proof uses an auxiliary private lemma, not listed among the declarations above, which states that for every natural $a<5$,
-
-$$
-\sum_{\substack{p\in\{2,3,5\}\\ a<p}}\frac{\log p}{p^2}
+\sum_{\substack{p\in\{2,3,5\}\\ p>m}}\frac{\log p}{p^2}
++\frac{2.04}{7}. $$
+For $m=0,1,2,3,4$, a direct check using $\log2<0.6932$, Lemma 1, and Lemma 2 gives
+$$ \sum_{\substack{p\in\{2,3,5\}\\ p>m}}\frac{\log p}{p^2}
 +\frac{2.04}{7}
-\le \frac{2.04}{a+1}.
-$$
+\le \frac{2.04}{m+1}. $$
+Since $X<m+1$ and $X>0$, reciprocals reverse the inequality: $1/(m+1)\le1/X$. Hence
+$$ \sum_{p\in T}\frac{\log p}{p^2}\le \frac{2.04}{m+1}\le \frac{2.04}{X}. $$
 
-That auxiliary lemma is proved by using `Real.log_two_lt_d9`, D1, and D2, then checking the finitely many cases $a=0,1,2,3,4$. Since $X<m+1$, one has
-
-$$
-\frac{1}{m+1}\le \frac1X,
-$$
-
-hence
-
-$$
-\frac{2.04}{m+1}\le \frac{2.04}{X}.
-$$
-
-Combining these inequalities gives the desired bound in this case.
-
-If $5\le X$, then $m\ge 5$. Put
-
-$$
-k=\frac{m+1}{2}
-$$
-
-using natural-number division. Then $3\le k$. For every $p\in Q$, the hypotheses give that $p$ is prime and $m<p$. Since $m\ge 5$, $p\neq 2$, and primality forces $p$ to be odd. With $k=(m+1)/2$, this implies
-
-$$
-2k+1\le p.
-$$
-
-Thus `tail_odd` applies with parameter $k$ to the whole set $Q$, yielding
-
-$$
-\sum_{p\in Q}\frac{\log p}{p^2}
-\le \frac{2.04}{2k+1}.
-$$
-
-Also $X<m+1\le 2k+1$, so
-
-$$
-\frac{1}{2k+1}\le \frac1X.
-$$
-
-Therefore
-
-$$
-\frac{2.04}{2k+1}\le \frac{2.04}{X},
-$$
-
-which completes the proof in the second case.
+Now suppose $X\ge5$. Then $m\ge5$. Set
+$$ k=\left\lfloor\frac{m+1}{2}\right\rfloor. $$
+Then $k\ge3$. For $p\in T$, we have $p>m\ge5$, so $p$ is odd. We claim that $2k+1\le p$. Indeed, if $m+1$ is odd, then $k=(m+1-1)/2$ and $2k+1=m+1\le p$ because $p>m$. If $m+1$ is even, then $k=(m+1)/2$ and $2k+1=m+2$; since $p>m$ and $p$ is odd while $m+1$ is even, $p\neq m+1$, so $p\ge m+2=2k+1$. Also
+$$ X<m+1\le 2k+1. $$
+Applying the odd-cutoff tail bound stated above with $\ell=k$ (noting $k\ge 3$) and with $R=T$, all primes in $T$ being at least $2k+1$, we get
+$$ \sum_{p\in T}\frac{\log p}{p^2}\le \frac{2.04}{2k+1}. $$
+Since $X>0$ and $X\le2k+1$, we have $1/(2k+1)\le1/X$, and therefore
+$$ \sum_{p\in T}\frac{\log p}{p^2}\le \frac{2.04}{2k+1}\le \frac{2.04}{X}. $$
+This completes both cases. ∎

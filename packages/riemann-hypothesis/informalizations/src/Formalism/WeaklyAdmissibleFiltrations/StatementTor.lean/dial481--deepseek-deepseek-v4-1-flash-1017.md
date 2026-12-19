@@ -1,165 +1,124 @@
 ---
 module: "src/Formalism/WeaklyAdmissibleFiltrations/StatementTor.lean"
-declarations: ["Formalism.WeaklyAdmissibleFiltrations.actT", "Formalism.WeaklyAdmissibleFiltrations.StableSub", "Formalism.WeaklyAdmissibleFiltrations.actQ", "Formalism.WeaklyAdmissibleFiltrations.BQ", "Formalism.WeaklyAdmissibleFiltrations.actD", "Formalism.WeaklyAdmissibleFiltrations.BD"]
+declarations: []
 author: "dial481"
 writer: "deepseek/deepseek-v4.1-flash-1017"
-origin: "dragoman-roundtrip"
+origin: "generated"
 kind: "ai"
 source_commit: "40e56bab026552e089d7afcfeff08d2defb9c005"
 license: "CC-BY-4.0"
-roundtrip: {"grader_revision": "4193f440a716e6c6", "rebuild_sha256": "f6cc3d2af2f6e70e7d3e737316eeb33802234906f60721c3b9bd18c5f2d1fb8c", "reformalizer": "deepseek/deepseek-v4.1-flash-1017", "total": 18, "undecided": 12, "verified": 6, "wrong": 0}
 ---
 
-# Setting
+# Mathematical Exposition
 
-The module is a noncomputable section in the namespace `Formalism.WeaklyAdmissibleFiltrations`, with `Module` and `TensorProduct` opened. All named types are in `Type` (universe 0). The account uses the reference structures `PeriodData` and `Lattice`, and the reference submodules `latticeCocycles`, `latticeFiniteCocycles`, and `finiteCocycles`, without expanding them.
+This module is a definitional setup: it introduces two parallel first-cohomology constructions for a group representation and then cuts out finite-cocycle submodules. The first construction uses the quotient \(T/I\) of the underlying submodule \(T\) of a lattice by a stable submodule \(I\), and the second uses the quotient \(V/T\) of the ambient representation by the underlying submodule \(T\). In each case one forms locally constant crossed homomorphisms, their coboundaries, the resulting cohomology, and a finite part determined by the period datum. The final invariant is the length of the finite divisible cohomology.
 
-The first variable block (Tor) has the following ambient data. All typeclass arguments are implicit.  
-- `G : Type`, with `[Group G]`.  
-- `Qp, K₀, K : Type`, with `[Field Qp]`, `[Field K₀]`, `[Field K]`, algebra structures `[Algebra Qp K₀]`, `[Algebra Qp K]`, `[Algebra K₀ K]`, and `[IsScalarTower Qp K₀ K]`.  
-- `B, BdR : Type`, with `[CommRing B]`, `[CommRing BdR]`, algebra structures `[Algebra Qp B]`, `[Algebra K₀ B]`, `[IsScalarTower Qp K₀ B]`, `[Algebra Qp BdR]`, `[Algebra K₀ BdR]`, `[Algebra K BdR]`, `[IsScalarTower Qp K BdR]`, `[IsScalarTower K₀ K BdR]`, and `[IsScalarTower Qp K₀ BdR]`.  
-- `PD : PeriodData G Qp K₀ K B BdR`; this is an explicit section parameter exactly when a declaration uses it.  
-- `LL : Type`, with `[Field LL]` and `[Algebra Qp LL]`.  
-- `O : Type`, with `[CommRing O]` and `[Algebra O LL]`.  
-- `V : Type`, with `[AddCommGroup V]`, `[Module LL V]`, `[Module Qp V]`, `[IsScalarTower Qp LL V]`, `[Module O V]`, and `[IsScalarTower O LL V]`.  
-- `ρ : Representation LL G V`.
+We work throughout with the following lattice context. Let \(G\) be a group. Let \(\mathbb{L}\) be a field, let \(O\) be a commutative ring, and let \(O\to \mathbb{L}\) be an algebra structure. Let \(V\) be an additive commutative group equipped with an \(\mathbb{L}\)-module structure and an \(O\)-module structure such that the scalar actions satisfy the tower condition \(O\to \mathbb{L}\to V\). Let \(\rho\) be a representation of \(G\) on \(V\) over \(\mathbb{L}\). A lattice \(\mathcal L\) for \(\rho\) consists of an \(O\)-submodule \(T\subseteq V\) which is stable under every \(\rho(g)\), is finitely generated over \(O\), is free as an \(O\)-module, and whose \(\mathbb{L}\)-span is all of \(V\). We write \(T\) for this underlying submodule.
 
-The second variable block (TorMore) has the same ambient data, with an additional `[TopologicalSpace G]`. For the last three declarations below, one also has `[TopologicalSpace V]`, `[ContinuousAdd V]`, and `[ContinuousConstSMul LL V]`. Unused section variables are not parameters of a declaration.
+For the finite-part definitions involving the period datum, we also fix fields \(Q_p,K_0,K\) with algebra structures \(Q_p\to K_0\), \(Q_p\to K\), and \(K_0\to K\) forming a tower \(Q_p\to K_0\to K\). We fix commutative rings \(B,B_{\mathrm{dR}}\) with algebra structures \(Q_p\to B\), \(K_0\to B\) satisfying the tower \(Q_p\to K_0\to B\), and with algebra structures \(Q_p\to B_{\mathrm{dR}}\), \(K_0\to B_{\mathrm{dR}}\), \(K\to B_{\mathrm{dR}}\) satisfying the towers \(Q_p\to K\to B_{\mathrm{dR}}\), \(K_0\to K\to B_{\mathrm{dR}}\), and \(Q_p\to K_0\to B_{\mathrm{dR}}\). We also assume that \(\mathbb{L}\) is a \(Q_p\)-algebra and that \(V\) is a \(Q_p\)-module such that the \(Q_p\)-, \(\mathbb{L}\)-, and \(O\)-actions satisfy the towers \(Q_p\to\mathbb{L}\to V\) and \(O\to\mathbb{L}\to V\). These hypotheses make \(V\otimes_{Q_p}B\) an \(\mathbb{L}\)-module and make the diagonal action well-defined.
 
-D1. `Formalism.WeaklyAdmissibleFiltrations.actT`  
-This is a definition. It uses the Tor-section data relevant to `G`, `LL`, `O`, `V`, and `ρ`; it does not use `PD`, `Qp`, `K₀`, `K`, `B`, or `BdR`. The explicit arguments are `L : Lattice (O := O) ρ` and `g : G`. It defines an `O`-linear endomorphism of the subtype `L.T` (the `O`-submodule `L.T` of `V`, regarded as a type). It is the restriction to `L.T` of the `O`-linear map obtained from `ρ g` by restricting scalars from `LL` to `O`; the required stability of `L.T` is `L.stable g`. Thus, for `x ∈ L.T`, it sends `x` to `ρ g x` inside `L.T`.
+A *period datum* \(PD\) for \((G,Q_p,K_0,K,B,B_{\mathrm{dR}})\) consists of: a prime \(p\) with \(K_0\) and \(K\) finite-dimensional over \(Q_p\), and a \(Q_p\)-algebra automorphism \(\sigma:K_0\to K_0\); a group homomorphism \(\mathrm{act}_B:G\to \operatorname{Aut}_{K_0\text{-alg}}(B)\) into \(K_0\)-algebra automorphisms of \(B\) whose fixed subring is the image of \(K_0\to B\), together with an injective \(Q_p\)-algebra endomorphism \(\varphi:B\to B\) commuting with \(\mathrm{act}_B(g)\) for all \(g\in G\) and extending \(\sigma\) on \(K_0\); a group homomorphism \(\mathrm{act}_{\mathrm{dR}}:G\to \operatorname{Aut}_{K\text{-alg}}(B_{\mathrm{dR}})\) whose fixed subring is the image of \(K\to B_{\mathrm{dR}}\), together with an injective \(K_0\)-algebra homomorphism \(\iota:B\to B_{\mathrm{dR}}\) intertwining \(\mathrm{act}_B\) and \(\mathrm{act}_{\mathrm{dR}}\); a decreasing, exhaustive, separated, \(G\)-stable, multiplicative \(\mathbb Z\)-indexed filtration \(\{\operatorname{Fil}^a B_{\mathrm{dR}}\}_{a\in\mathbb Z}\) by \(K\)-submodules with \(1\in\operatorname{Fil}^0 B_{\mathrm{dR}}\); and a homomorphism \(\chi:G\to Q_p^\times\) with a unit \(t\in B^\times\) satisfying \(\mathrm{act}_B(g)(t)=\chi(g)\cdot t\), \(\varphi(t)=p\cdot t\), \(\iota(t)\in\operatorname{Fil}^1 B_{\mathrm{dR}}\setminus\operatorname{Fil}^2 B_{\mathrm{dR}}\), and the condition that every \(b\in B\) with \(\varphi(b)=b\) and \(\iota(b)\in\operatorname{Fil}^0 B_{\mathrm{dR}}\) lies in the image of \(Q_p\to B\). For \(g\in G\), the diagonal action \(\rho_{V\otimes B}(g)\) is the \(\mathbb{L}\)-linear map \(V\otimes_{Q_p}B\to V\otimes_{Q_p}B\) defined on simple tensors by
+\[
+ \rho_{V\otimes B}(g)(v\otimes b)=\rho(g)v\otimes \mathrm{act}_B(g)b .
+\]
+It is well-defined because \(\rho(g)\) is \(Q_p\)-linear by the tower \(Q_p\to\mathbb{L}\to V\), and \(\mathrm{act}_B(g)\) is \(Q_p\)-linear by the tower \(Q_p\to K_0\to B\).
 
-D2. `Formalism.WeaklyAdmissibleFiltrations.StableSub`  
-This is a definition. It has the same ambient data as D1. The explicit arguments are `L : Lattice (O := O) ρ` and `I : Submodule O L.T`. It defines the proposition that for every `g : G` and every `x ∈ I`, the element `actT L g x` again lies in `I`. In other words, `I` is stable under the action of `G` on `L.T`.
+A continuous cocycle for \(\rho\) is a continuous function \(\varepsilon:G\to V\) satisfying \(\varepsilon(gh)=\varepsilon(g)+\rho(g)\varepsilon(h)\) for all \(g,h\in G\). The lattice cocycles are the continuous cocycles whose values lie in \(T\). A continuous cocycle \(\varepsilon\) is finite if there exists \(x\in V\otimes_{Q_p}B\) such that
+\[
+ \varepsilon(g)\otimes 1=\rho_{V\otimes B}(g)(x)-x
+\]
+for every \(g\in G\). The finite cocycles form an \(\mathbb{L}\)-submodule of the continuous cocycles; when needed over \(O\), we restrict scalars along \(O\to\mathbb{L}\). The finite lattice cocycles are the lattice cocycles that are finite; equivalently, they are the intersection of the lattice cocycles with the finite cocycles, regarded as an \(O\)-submodule.
 
-D3. `Formalism.WeaklyAdmissibleFiltrations.actQ`  
-This is a definition. It has the same ambient data as D1. The explicit arguments are `L : Lattice (O := O) ρ`, `I : Submodule O L.T`, a proof `hI : StableSub L I`, and `g : G`. It defines the `O`-linear map on the quotient `L.T / I` induced by `actT L g`; the stability `hI g` is used to show that `actT L g` maps `I` into itself. On classes it sends the class of `x` to the class of `actT L g x`.
+<!-- lean: Formalism.WeaklyAdmissibleFiltrations.actT -->
+**Definition 1 (Action on the lattice).** Let \(\mathcal L\) be a lattice with underlying submodule \(T\), and let \(g\in G\). The action of \(g\) on \(T\) is the \(O\)-linear map \(T\to T\) obtained by restricting \(\rho(g):V\to V\) to \(T\). It sends \(t\in T\) to \(\rho(g)t\). This map takes values in \(T\) because \(T\) is stable under \(\rho(g)\).
 
-D4. `Formalism.WeaklyAdmissibleFiltrations.quotientCocycles`  
-This is a definition. It additionally assumes `[TopologicalSpace G]`. The explicit arguments are `L : Lattice (O := O) ρ`, `I : Submodule O L.T`, and `hI : StableSub L I`. It defines an `O`-submodule of the function space `G → (L.T / I)`. Its elements are locally constant functions `c` satisfying, for all `g h : G`,
+<!-- lean: Formalism.WeaklyAdmissibleFiltrations.StableSub -->
+**Definition 2 (Stable submodule).** An \(O\)-submodule \(I\subseteq T\) is stable if for every \(g\in G\) and every \(y\in I\), one has \(\rho(g)y\in I\). Equivalently, the action of every \(g\in G\) on \(T\) sends \(I\) into itself.
 
-$$
-c(g h) = c(g) + \operatorname{actQ}(L,I,hI,g)(c(h)).
-$$
+<!-- lean: Formalism.WeaklyAdmissibleFiltrations.actQ -->
+**Definition 3 (Action on the quotient by a stable submodule).** Let \(I\subseteq T\) be a stable \(O\)-submodule. For \(g\in G\), the induced action on \(T/I\) is the \(O\)-linear map \(\rho_{T/I}(g):T/I\to T/I\) defined by
+\[
+ \rho_{T/I}(g)(t+I)=\rho(g)t+I .
+\]
+This is well defined precisely because \(I\) is stable under \(\rho(g)\).
 
-Thus it is the submodule of locally constant 1-cocycles for the quotient action `actQ`.
+<!-- lean: Formalism.WeaklyAdmissibleFiltrations.quotientCocycles -->
+**Definition 4 (Quotient cocycles).** Assume \(G\) is a topological space, let \(I\subseteq T\) be a stable \(O\)-submodule, and consider functions \(\alpha:G\to T/I\). The quotient cocycles are the \(O\)-submodule of all such functions that are locally constant and satisfy
+\[
+ \alpha(gh)=\alpha(g)+\rho_{T/I}(g)\bigl(\alpha(h)\bigr)
+\]
+for all \(g,h\in G\).
 
-D5. `Formalism.WeaklyAdmissibleFiltrations.BQ`  
-This is a definition. It has the same ambient data as D1. The explicit arguments are `L : Lattice (O := O) ρ`, `I : Submodule O L.T`, and `hI : StableSub L I`. It defines the `O`-submodule of `G → (L.T / I)` consisting of the range of the product map whose `g`-component is `actQ L I hI g - id`. Equivalently, these are the coboundaries `g ↦ actQ(L,I,hI,g)(x) - x` for some `x : L.T / I`.
+<!-- lean: Formalism.WeaklyAdmissibleFiltrations.BQ -->
+**Definition 5 (Quotient coboundaries).** Let \(I\subseteq T\) be a stable \(O\)-submodule. The quotient coboundaries are the \(O\)-submodule of functions \(G\to T/I\) of the form
+\[
+ g\mapsto \rho_{T/I}(g)(u)-u
+\]
+for some \(u\in T/I\). Equivalently, this is the image of the \(O\)-linear map \(T/I\to (G\to T/I)\) sending \(u\) to the function \(g\mapsto \rho_{T/I}(g)(u)-u\).
 
-D6. `Formalism.WeaklyAdmissibleFiltrations.QuotientCohomology`  
-This is a type abbreviation. It assumes `[TopologicalSpace G]`. The explicit arguments are `L : Lattice (O := O) ρ`, `I : Submodule O L.T`, and `hI : StableSub L I`. It defines the type
+<!-- lean: Formalism.WeaklyAdmissibleFiltrations.QuotientCohomology -->
+**Definition 6 (Quotient cohomology).** Assume \(G\) is a topological space and let \(I\subseteq T\) be a stable \(O\)-submodule. The quotient cohomology is the quotient of the quotient cocycles by the submodule of those quotient cocycles whose underlying function is a quotient coboundary. This is the first cohomology of \(G\) with coefficients in \(T/I\) for the induced action.
 
-$$
-\left(\operatorname{quotientCocycles} L I hI\right)
-\big/
-\left(\operatorname{BQ} L I hI \text{ pulled back along the subtype inclusion}\right).
-$$
+<!-- lean: Formalism.WeaklyAdmissibleFiltrations.evT -->
+**Definition 7 (Evaluation of lattice cocycles).** Assume \(G\) and \(V\) are topological spaces, addition in \(V\) is continuous, and scalar multiplication by each element of \(\mathbb{L}\) is continuous. For \(g\in G\), evaluation at \(g\) is the \(O\)-linear map from the lattice cocycles to \(T\) sending a lattice cocycle \(\alpha\) to \(\alpha(g)\). It takes values in \(T\) because lattice cocycles are defined to have values in \(T\).
 
-More precisely, it is the quotient of the subtype of `quotientCocycles L I hI` by the preimage of `BQ L I hI` under the subtype map into `G → (L.T / I)`. This is the first cohomology of the quotient action with locally constant cocycles.
+<!-- lean: Formalism.WeaklyAdmissibleFiltrations.redT -->
+**Definition 8 (Reduction of lattice cocycles modulo a submodule).** Under the same topological assumptions on \(G\) and \(V\), let \(I\subseteq T\) be an \(O\)-submodule. The reduction map sends a lattice cocycle \(\alpha\) to the function \(G\to T/I\) given by
+\[
+ g\mapsto \alpha(g)+I .
+\]
+Thus its value at \(g\) is obtained by first evaluating \(\alpha\) at \(g\) and then applying the quotient map \(T\to T/I\). This map is \(O\)-linear. We write \(\mathrm{red}_I\) for it.
 
-D7. `Formalism.WeaklyAdmissibleFiltrations.evT`  
-This is a definition. It assumes `[TopologicalSpace G]`, `[TopologicalSpace V]`, `[ContinuousAdd V]`, and `[ContinuousConstSMul LL V]`. It does not use `PD`. The explicit arguments are `L : Lattice (O := O) ρ` and `g : G`. It defines an `O`-linear map
+<!-- lean: Formalism.WeaklyAdmissibleFiltrations.HfQ -->
+**Definition 9 (Finite quotient-cocycle envelope).** Fix a period datum \(PD\), assume \(G\) and \(V\) satisfy the topological hypotheses above, and let \(I\subseteq T\) be a stable \(O\)-submodule. The finite quotient-cocycle envelope \(\mathrm{Hf}_Q(I)\) is the \(O\)-submodule of functions \(G\to T/I\) equal to the sum
+\[
+ \mathrm{red}_I(\text{finite lattice cocycles})+\mathrm{BQ}(I),
+\]
+where \(\mathrm{BQ}(I)\) is the submodule of quotient coboundaries from Definition 5. Equivalently, one takes the image under reduction modulo \(I\) of those lattice cocycles that are finite, and adds all quotient coboundaries.
 
-$$
-\operatorname{latticeCocycles} L \longrightarrow L.T,
-$$
+<!-- lean: Formalism.WeaklyAdmissibleFiltrations.quotientFiniteCohomology -->
+**Definition 10 (Finite quotient cohomology).** With \(PD\), the topological hypotheses, and a stable \(O\)-submodule \(I\subseteq T\) as above, the finite quotient cohomology is the \(O\)-submodule of the quotient cohomology obtained as follows. Take the intersection of the quotient cocycles with the finite quotient-cocycle envelope \(\mathrm{Hf}_Q(I)\), i.e. the preimage of \(\mathrm{Hf}_Q(I)\) under the inclusion of the quotient cocycles into all functions \(G\to T/I\), and then map it to the quotient by the quotient coboundaries.
 
-namely evaluation at `g`: a lattice cocycle `c` is sent to `c(g)`, regarded as an element of `L.T`. The fact that `c(g)` lies in `L.T` comes from membership in `latticeCocycles L`.
+<!-- lean: Formalism.WeaklyAdmissibleFiltrations.Z1urQ -->
+**Definition 11 (Quotient cocycles principal on a subgroup).** Assume \(G\) is a topological space, let \(I\subseteq T\) be a stable \(O\)-submodule, and let \(J\subseteq G\) be a subgroup. The \(O\)-submodule of quotient cocycles principal on \(J\) consists of those quotient cocycles \(\gamma:G\to T/I\) for which there exists \(w\in T/I\) such that
+\[
+ \gamma(j)=\rho_{T/I}(j)(w)-w
+\]
+for every \(j\in J\). Thus, on the subgroup \(J\), the cocycle is a coboundary determined by the single element \(w\).
 
-D8. `Formalism.WeaklyAdmissibleFiltrations.redT`  
-This is a definition. It assumes the same topology and continuity conditions as D7. It does not use `PD` or `hI`. The explicit arguments are `L : Lattice (O := O) ρ` and `I : Submodule O L.T`. It defines an `O`-linear map
+<!-- lean: Formalism.WeaklyAdmissibleFiltrations.actD -->
+**Definition 12 (Action on the quotient by the lattice).** Let \(\mathcal L\) be a lattice with underlying submodule \(T\), and let \(g\in G\). The induced action on \(V/T\) is the \(O\)-linear map \(\rho_{V/T}(g):V/T\to V/T\) defined by
+\[
+ \rho_{V/T}(g)(v+T)=\rho(g)v+T .
+\]
+This is well defined because \(T\) is stable under \(\rho(g)\).
 
-$$
-\operatorname{latticeCocycles} L \longrightarrow \bigl(G \to (L.T / I)\bigr),
-$$
+<!-- lean: Formalism.WeaklyAdmissibleFiltrations.divisibleCocycles -->
+**Definition 13 (Divisible cocycles).** Assume \(G\) is a topological space and let \(\mathcal L\) be a lattice with underlying submodule \(T\). The divisible cocycles are the \(O\)-submodule of functions \(\beta:G\to V/T\) that are locally constant and satisfy
+\[
+ \beta(gh)=\beta(g)+\rho_{V/T}(g)\bigl(\beta(h)\bigr)
+\]
+for all \(g,h\in G\).
 
-sending a lattice cocycle `c` to the function `g ↦ (c(g) mod I)`. Equivalently, it is the product over `g : G` of the quotient map `I.mkQ` composed with `evT L g`.
+<!-- lean: Formalism.WeaklyAdmissibleFiltrations.BD -->
+**Definition 14 (Divisible coboundaries).** Let \(\mathcal L\) be a lattice with underlying submodule \(T\). The divisible coboundaries are the \(O\)-submodule of functions \(G\to V/T\) of the form
+\[
+ g\mapsto \rho_{V/T}(g)(z)-z
+\]
+for some \(z\in V/T\). Equivalently, this is the image of the \(O\)-linear map \(V/T\to (G\to V/T)\) sending \(z\) to the function \(g\mapsto \rho_{V/T}(g)(z)-z\).
 
-D9. `Formalism.WeaklyAdmissibleFiltrations.HfQ`  
-This is a definition. It uses the explicit section parameter `PD` and assumes the same topology and continuity conditions as D7. The explicit arguments are `L : Lattice (O := O) ρ`, `I : Submodule O L.T`, and `hI : StableSub L I`. It defines the `O`-submodule of `G → (L.T / I)`
+<!-- lean: Formalism.WeaklyAdmissibleFiltrations.DivisibleCohomology -->
+**Definition 15 (Divisible cohomology).** Assume \(G\) is a topological space and let \(\mathcal L\) be a lattice with underlying submodule \(T\). The divisible cohomology is the quotient of the divisible cocycles by the submodule of those divisible cocycles whose underlying function is a divisible coboundary. This is the first cohomology of \(G\) with coefficients in \(V/T\) for the induced action.
 
-$$
-\left(\left(\operatorname{latticeFiniteCocycles} PD L\right)
-\text{ pulled back along } \operatorname{latticeCocycles} L \subseteq G \to V\right)
-\text{ mapped by } \operatorname{redT} L I
-\;\; \vee \;\;
-\operatorname{BQ} L I hI .
-$$
+<!-- lean: Formalism.WeaklyAdmissibleFiltrations.HfD -->
+**Definition 16 (Finite divisible-cocycle envelope).** Fix a period datum \(PD\). Assume \(G\) and \(V\) are topological spaces, addition in \(V\) is continuous, and scalar multiplication by each element of \(\mathbb{L}\) is continuous. Let \(\mathcal L\) be a lattice with underlying submodule \(T\). The finite divisible-cocycle envelope \(\mathrm{Hf}_D\) is the \(O\)-submodule of functions \(G\to V/T\) equal to the sum
+\[
+ \mathrm{image}\bigl(\text{finite cocycles under }V\to V/T\bigr)+\mathrm{BD},
+\]
+where the finite cocycles are restricted from \(\mathbb{L}\)-scalars to \(O\)-scalars and then composed with the quotient map \(V\to V/T\) valuewise, and \(\mathrm{BD}\) is the submodule of divisible coboundaries from Definition 14.
 
-Here `∨` is the join (supremum) of submodules. Thus `HfQ` consists of reductions modulo `I` of finite lattice cocycles, together with the coboundaries `BQ`.
+<!-- lean: Formalism.WeaklyAdmissibleFiltrations.divisibleFiniteCohomology -->
+**Definition 17 (Finite divisible cohomology).** With the same period datum, topological hypotheses, and lattice \(\mathcal L\), the finite divisible cohomology is the \(O\)-submodule of the divisible cohomology obtained as follows. Take the intersection of the divisible cocycles with the finite divisible-cocycle envelope \(\mathrm{Hf}_D\), i.e. the preimage of \(\mathrm{Hf}_D\) under the inclusion of the divisible cocycles into all functions \(G\to V/T\), and then map it to the quotient by the divisible coboundaries.
 
-D10. `Formalism.WeaklyAdmissibleFiltrations.quotientFiniteCohomology`  
-This is a definition. It uses `PD` and assumes the same topology and continuity conditions as D7. The explicit arguments are `L : Lattice (O := O) ρ`, `I : Submodule O L.T`, and `hI : StableSub L I`. It defines an `O`-submodule of `QuotientCohomology L I hI`. It is the image under the quotient map from `quotientCocycles L I hI` to `QuotientCohomology L I hI` of the preimage of `HfQ PD L I hI` under the subtype inclusion
-
-$$
-\operatorname{quotientCocycles} L I hI \hookrightarrow G \to (L.T / I).
-$$
-
-Equivalently, it is the finite part of the quotient cohomology, represented by cocycles lying in `HfQ`.
-
-D11. `Formalism.WeaklyAdmissibleFiltrations.Z1urQ`  
-This is a definition in the TorMore block, so it assumes `[TopologicalSpace G]` but not a topology on `V`. It does not use `PD`. The explicit arguments are `L : Lattice (O := O) ρ`, `I : Submodule O L.T`, `hI : StableSub L I`, and `J : Subgroup G`. It defines an `O`-submodule of `G → (L.T / I)`. Its elements are functions `c` such that `c` lies in `quotientCocycles L I hI` and there exists `x : L.T / I` satisfying, for every `g ∈ J`,
-
-$$
-c(g) = \operatorname{actQ}(L,I,hI,g)(x) - x.
-$$
-
-Thus it is the submodule of quotient cocycles whose restriction to `J` is a coboundary.
-
-D12. `Formalism.WeaklyAdmissibleFiltrations.actD`  
-This is a definition. It does not use `PD` or any topology. The explicit arguments are `L : Lattice (O := O) ρ` and `g : G`. It defines an `O`-linear endomorphism of the quotient `V / L.T` induced by the `O`-linear map obtained from `ρ g` by restricting scalars from `LL` to `O`. The stability `L.stable g` shows that `L.T` is mapped into itself. On classes it sends the class of `v` to the class of `ρ g v`.
-
-D13. `Formalism.WeaklyAdmissibleFiltrations.divisibleCocycles`  
-This is a definition. It assumes `[TopologicalSpace G]` but not a topology on `V`, and it does not use `PD`. The explicit argument is `L : Lattice (O := O) ρ`. It defines an `O`-submodule of `G → (V / L.T)`. Its elements are locally constant functions `c` satisfying, for all `g h : G`,
-
-$$
-c(g h) = c(g) + \operatorname{actD}(L,g)(c(h)).
-$$
-
-Thus it is the submodule of locally constant 1-cocycles for the action `actD` on the divisible quotient.
-
-D14. `Formalism.WeaklyAdmissibleFiltrations.BD`  
-This is a definition. It does not use `PD` or any topology. The explicit argument is `L : Lattice (O := O) ρ`. It defines the `O`-submodule of `G → (V / L.T)` consisting of the range of the product map whose `g`-component is `actD L g - id`. Equivalently, these are the coboundaries `g ↦ actD(L,g)(x) - x` for some `x : V / L.T`.
-
-D15. `Formalism.WeaklyAdmissibleFiltrations.DivisibleCohomology`  
-This is a type abbreviation. It assumes `[TopologicalSpace G]` and does not use `PD`. The explicit argument is `L : Lattice (O := O) ρ`. It defines the type
-
-$$
-\left(\operatorname{divisibleCocycles} L\right)
-\big/
-\left(\operatorname{BD} L \text{ pulled back along the subtype inclusion}\right).
-$$
-
-More precisely, it is the quotient of the subtype of `divisibleCocycles L` by the preimage of `BD L` under the subtype map into `G → (V / L.T)`. This is the first cohomology of the divisible quotient with locally constant cocycles.
-
-D16. `Formalism.WeaklyAdmissibleFiltrations.HfD`  
-This is a definition. It uses `PD` and assumes `[TopologicalSpace G]`, `[TopologicalSpace V]`, `[ContinuousAdd V]`, and `[ContinuousConstSMul LL V]`. The explicit arguments are `PD` (as a section parameter) and `L : Lattice (O := O) ρ`. It defines the `O`-submodule of `G → (V / L.T)`
-
-$$
-\left(\left(\operatorname{finiteCocycles} PD \rho\right)
-\text{ restricted in scalars to } O\right)
-\text{ mapped by postcomposition with } V \to V/L.T
-\;\; \vee \;\;
-\operatorname{BD} L .
-$$
-
-Here the map postcomposes a function `G → V` with the quotient map `V → V/L.T`, and `∨` is the join of submodules. Thus `HfD` consists of reductions modulo `L.T` of finite cocycles, together with the coboundaries `BD`.
-
-D17. `Formalism.WeaklyAdmissibleFiltrations.divisibleFiniteCohomology`  
-This is a definition. It uses `PD` and assumes the same topology and continuity conditions as D16. The explicit arguments are `PD` and `L : Lattice (O := O) ρ`. It defines an `O`-submodule of `DivisibleCohomology L`. It is the image under the quotient map from `divisibleCocycles L` to `DivisibleCohomology L` of the preimage of `HfD PD L` under the subtype inclusion
-
-$$
-\operatorname{divisibleCocycles} L \hookrightarrow G \to (V / L.T).
-$$
-
-Equivalently, it is the finite part of the divisible cohomology, represented by cocycles lying in `HfD`.
-
-D18. `Formalism.WeaklyAdmissibleFiltrations.divisibleFiniteCohomologyLength`  
-This is a definition. It uses `PD` and assumes the same topology and continuity conditions as D16. The explicit arguments are `PD` and `L : Lattice (O := O) ρ`. It defines an element of `ℕ∞` (the extended natural numbers), namely
-
-$$
-\operatorname{Module.length}_O \bigl(\operatorname{divisibleFiniteCohomology} PD L\bigr),
-$$
-
-the length of the `O`-module underlying the submodule `divisibleFiniteCohomology PD L`. No finiteness hypothesis is imposed; the value may be infinite.
+<!-- lean: Formalism.WeaklyAdmissibleFiltrations.divisibleFiniteCohomologyLength -->
+**Definition 18 (Length of finite divisible cohomology).** With the same period datum, topological hypotheses, and lattice \(\mathcal L\), the length of the finite divisible cohomology is the extended natural number given by the \(O\)-module length \(\operatorname{length}_O\) (the supremum of lengths of strictly increasing chains of \(O\)-submodules, valued in \(\mathbb N\cup\{\infty\}\)) of the finite divisible cohomology submodule from Definition 17.
