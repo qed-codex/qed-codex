@@ -23,7 +23,7 @@ The host part supplies natural numbers \(Q_S,q,d\), a finite set \(H_{\mathrm{TT
 \[
 r_E=|\operatorname{disc}(E_{\mathrm{host}})|^{1/[E_{\mathrm{host}}:\mathbb Q]},\qquad v_E=\frac{r_E}{2}.
 \]
-There is a finite type \(\mathrm{Tau}\) of parameters \(\tau\). For each \(\tau\), let \(\beta_j(\tau)\) and \(\zeta_j(\tau)\) be the rational components \(b_j\) and \(e_j\) of the parameter \(\tau\). For \(1\le j\le m\) put \(w_j(\tau)=\zeta_{j-1}(\tau)\), and put \(w_j(\tau)=0\) otherwise. There is a finite type \(W\) of words \(u\). For each \(u\in W\), let \(T_u\) be the prime \(T\) attached to the column data of \(u\). There is a positive rational \(D_{\mathrm{del}}\).
+There is a finite type \(\mathrm{Tau}\) of parameters \(\tau\). For each \(\tau\), let \(\beta_j(\tau)\) and \(\zeta_j(\tau)\) be the rational components \(b_j\) and \(e_j\) of the parameter \(\tau\). For \(0\le j\le m\) put \(w_j(\tau)=\zeta_{\max(j-1,0)}(\tau)\) (in particular, \(w_j(\tau)=\zeta_{j-1}(\tau)\) for \(1\le j\le m\), and \(w_0(\tau)=\zeta_0(\tau)\)), and for \(j>m\) put \(w_j(\tau)=0\). There is a finite type \(W\) of words \(u\). For each \(u\in W\), let \(T_u\) be the prime \(T\) attached to the column data of \(u\). There is a positive rational \(D_{\mathrm{del}}\).
 
 The scale part of \(L\) consists of reals \(x>1\), \(0<\epsilon<1/52\), and \(J\ge1\). Set
 \[

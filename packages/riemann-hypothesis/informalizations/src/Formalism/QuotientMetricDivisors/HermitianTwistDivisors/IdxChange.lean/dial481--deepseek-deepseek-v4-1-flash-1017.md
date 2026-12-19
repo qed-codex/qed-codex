@@ -140,7 +140,7 @@ which is the claimed additivity.
 <!-- lean: Formalism.DivisionValues.idxChange_locS_of_le -->
 **Lemma 23 (Further localization preserves an equality).** Let $S,T$ be submonoids of $R$ with $T\subseteq S$. If $T^{-1}N=T^{-1}M$, then
 $$S^{-1}N=S^{-1}M.$$
-For every submodule $N$, one has $S^{-1}N=S^{-1}(T^{-1}N)$: an element of $S^{-1}N$ is scaled by some $s\in S$ into $N$, and then by some $t\in T\subseteq S$ into the $T$-localization; conversely, products of denominators lie in $S$. Applying this identity to $N$ and $M$ and using the assumed equality gives the result.
+For every submodule $N$, one has $S^{-1}N=S^{-1}(T^{-1}N)$: since $N\subseteq T^{-1}N$, monotonicity gives $S^{-1}N\subseteq S^{-1}(T^{-1}N)$; conversely, an element of $S^{-1}(T^{-1}N)$ is scaled by some $s\in S$ into $T^{-1}N$, and then by some $t\in T\subseteq S$ into $N$, so $ts\in S$ scales it into $N$. Applying this identity to $N$ and $M$ and using the assumed equality gives the result.
 
 <!-- lean: Formalism.DivisionValues.IdxChangeP -->
 **Definition 24 (Local index-change property).** For a height-one prime $v$ and a matrix $\gamma$, let $\mathcal P_v(\gamma)$ be the assertion that for every $K$-linearly independent family $e$,
@@ -179,7 +179,7 @@ where $a\cdot e_i$ is the $R$-scalar action via $\iota$. The $i$-th vector is mu
 <!-- lean: Formalism.DivisionValues.indexChange_cancel -->
 **Lemma 31 (Cancellation for the index-change property).** Let $x,y\in K$ be nonzero. If $\mathcal P_v(D_i(x))$ and $\mathcal P_v(D_i(xy))$, then
 $$\mathcal P_v(D_i(y)).$$
-Apply the additivity of Lemma 22 to the independent families $e$, $\operatorname{act}_e(D_i(y))$, and $\operatorname{act}_e(D_i(y)D_i(x))$. The first and third hypotheses identify two of the local indices with the counts of $x$ and $xy$, and Lemma 1 rewrites the latter as the sum of the counts of $x$ and $y$; subtracting the common term leaves the count of $y$.
+Apply the additivity of Lemma 22 to the independent families $e$, $\operatorname{act}_e(D_i(y))$, and $\operatorname{act}_e(D_i(y)D_i(x))$. The hypotheses $\mathcal P_v(D_i(x))$ and $\mathcal P_v(D_i(xy))$ identify $\operatorname{lidx}_v(\operatorname{span}_R(\operatorname{act}_e(D_i(y))),\operatorname{span}_R(\operatorname{act}_e(D_i(y)D_i(x))))$ and $\operatorname{lidx}_v(\operatorname{span}_R(e),\operatorname{span}_R(\operatorname{act}_e(D_i(y)D_i(x))))$ with the counts of $xR$ and $(xy)R$ (using $D_i(y)D_i(x)=D_i(xy)$ by Lemma 29 and commutativity of $K$), and Lemma 1 rewrites the latter as the sum of the counts of $xR$ and $yR$; subtracting the common term leaves the count of $yR$.
 
 <!-- lean: Formalism.DivisionValues.indexChange_unit -->
 **Lemma 32 (Integral units satisfy the index-change property).** If $s\in R$ and $s\notin v$, then

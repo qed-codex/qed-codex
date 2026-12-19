@@ -11,7 +11,7 @@ license: "CC-BY-4.0"
 
 # Mathematical Exposition
 
-This module records a single named proposition, the index upper bound. It is not proved here; the declaration only states the proposition. The bound controls, from below, a product of powers of the values $g(v)$ by a product of the factors $g(v)^i-1$, with the loss factor $1-y$ governed by the reciprocal sum $\sum_{v\in S}1/(g(v)-1)$.
+This module records a single named proposition, the index upper bound. It is not proved here; the declaration only states the proposition. The bound controls, from below, the product of the factors $g(v)^i-1$ by $(1-y)$ times the product of powers of the values $g(v)$, with the loss factor $1-y$ governed by the reciprocal sum $\sum_{v\in S}1/(g(v)-1)$.
 
 <!-- lean: PI.IndexUBound.IndexUBound -->
 **Definition 1 (Index upper bound proposition).** For every set $\iota$, every finite subset $S\subseteq\iota$, every function $g:\iota\to\mathbb N$, every natural number $r$, and every real number $y$, if

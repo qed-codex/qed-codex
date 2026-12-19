@@ -178,7 +178,7 @@ Q^{-c}
 \[
 E(\theta,\beta;X)=\operatorname{Li}(X)-\theta\operatorname{Li}(X^\beta).
 \]
-For positive \(C,c,B\) and real \(X\), set
+For real \(C,c,B,X\), set
 \[
 \varrho_{C,c}(B;X)
 =

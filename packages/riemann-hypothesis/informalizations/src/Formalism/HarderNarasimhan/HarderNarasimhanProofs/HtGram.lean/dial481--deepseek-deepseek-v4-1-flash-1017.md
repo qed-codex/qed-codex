@@ -215,7 +215,7 @@ A totally complex number field is one for which every infinite place is complex.
 
 Indeed, total complex means every infinite place is complex. A real place and a complex place are mutually exclusive, so the subtype of real infinite places is empty.
 
-Let \(\mathrm{Ind}_K\) denote the index set of the mixed embedding of \(K\). For a general number field it decomposes into real places and complex places. When \(K\) is totally complex, there are no real places, and each complex place contributes two conjugate embeddings.
+Let \(\mathrm{Ind}_K\) denote the index set of the mixed embedding of \(K\). For a general number field it decomposes into real places and complex places. When \(K\) is totally complex, there are no real places, and each complex place contributes two real coordinates (the real and imaginary parts of its chosen complex embedding).
 
 <!-- lean: Formalism.HN.HeightGram.idxE -->
 **Definition 16 (Index equivalence for a totally complex field).** For a totally complex number field \(K\), define the bijection
@@ -257,16 +257,16 @@ regarded as a \(\mathbb Z\)-submodule. Also define
 where \(KL\) is the \(K\)-linear span of \(L\) in \(V\).
 
 <!-- lean: Formalism.HN.HeightGram.zl_span_eq -->
-**Theorem 19 (Integral span of a rational span).** Let \(K\) be a number field, let \(V\) be a \(K\)-vector space with a compatible \(\mathcal O_K\)-module structure, let \(E\) be a finite-dimensional real inner product space, and let \(\rho:V\to E\) be an additive homomorphism. For a finite family \(e_i\in V\),
+**Theorem 19 (Integral span of a rational span).** Let \(K\) be a number field, let \(V\) be a \(K\)-vector space with a compatible \(\mathcal O_K\)-module structure, let \(E\) be a finite-dimensional real inner product space, and let \(\rho:V\to E\) be an additive homomorphism. For a finite index set \(I'\) and a family \((e_i)_{i\in I'}\) of elements of \(V\),
 \[
-\mathrm{zl}_\rho\!\left(\operatorname{span}_{\mathcal O_K}\{e_i\}\right)
+\mathrm{zl}_\rho\!\left(\operatorname{span}_{\mathcal O_K}\{e_i:i\in I'\}\right)
 =
 \operatorname{span}_{\mathbb Z}\bigl\{\rho(\omega_m e_i):m\in M_K,\ i\in I'\bigr\}.
 \]
 Since \((\omega_m)\) is a \(\mathbb Z\)-basis of \(\mathcal O_K\), the \(\mathcal O_K\)-span of the \(e_i\) is the \(\mathbb Z\)-span of the products \(\omega_m e_i\). Applying the additive map \(\rho\) commutes with taking spans, giving the equality.
 
 <!-- lean: Formalism.HN.HeightGram.linIndep_int -->
-**Theorem 20 (Integral linear independence).** In the setting of Theorem 19, assume \(\rho\) is injective and the finite family \(e_i\) is \(K\)-linearly independent. Then the family
+**Theorem 20 (Integral linear independence).** In the setting of Theorem 19, assume \(\rho\) is injective and the family \((e_i)_{i\in I'}\) is \(K\)-linearly independent. Then the family
 \[
 \bigl(\rho(\omega_m e_i)\bigr)_{m\in M_K,\ i\in I'}
 \]
@@ -367,7 +367,7 @@ which is exactly the defining formula for \(M_{\lambda_K,\Gamma}\). Therefore th
 (\det A_{\lambda_K,\eta})^{2j}
 \prod_{v}\operatorname{ns}(\det\Gamma_v(e)),
 \]
-where \(\eta\) is any bijection between the integral basis index set and \(\mathrm{InfPlace}(K)\times\{0,1\}\). Hence
+where \(\eta\) is any bijection between the integral basis index set \(M_K\) and \(\mathrm{InfPlace}(K)\times\{0,1\}\); such a bijection exists because \(K\) is totally complex, so \(|M_K|=\operatorname{rk}_{\mathbb Z}(\mathcal O_K)=[K:\mathbb Q]=2r_{2,K}=2|\mathrm{InfPlace}(K)|\). Hence
 \[
 \operatorname{covol}(\mathrm{zl}(N))
 =

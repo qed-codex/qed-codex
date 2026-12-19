@@ -39,7 +39,7 @@ where \(f_m\) and \(g_m\) are the coefficients of the monomial \(x^m\). We use t
   \]
   for all \(f,g\).
 
-A submodule \(M\subseteq V_\nu\) is row-division closed if \(\operatorname{rd}_{a,b,k}f\in M\) whenever \(f\in M\). For \(n\le r\) and \(\nu:\{1,\dots,n\}\to\mathbb N\), let \(h_\nu=\prod_{s=1}^n \bigl(\det(x_{i,j})_{1\le i,j\le s}\bigr)^{\nu_s-\nu_{s+1}}\) (with \(\nu_{n+1}=0\)) denote the distinguished nonzero highest-weight vector in \(V_\nu\).
+A submodule \(M\subseteq V_\nu\) is row-division closed if \(\operatorname{rd}_{a,b,k}f\in M\) whenever \(f\in M\). For \(n\le r\) and a nonincreasing \(\nu:\{1,\dots,n\}\to\mathbb N\), let \(h_\nu=\prod_{s=1}^n \bigl(\det(x_{i,j})_{1\le i,j\le s}\bigr)^{\nu_s-\nu_{s+1}}\) (with \(\nu_{n+1}=0\)) denote the distinguished nonzero highest-weight vector in \(V_\nu\).
 
 <!-- lean: Formalism.GradedWeylDivisibility.lclosedeq_weight_sum -->
 **Lemma 1 (Sum of column weights).** For every \(r,n\) and every finitely supported \(m:P_{r,n}\to\mathbb N\),

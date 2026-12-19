@@ -45,7 +45,7 @@ where the last inequality is the standard estimate \(\pi^2\le 12\). \(\square\)
 \log \zeta_R(M)\le 2.
 \]
 
-**Proof.** Since every term of the defining series is nonnegative, \(\zeta_R(M)\ge 0\). For every real \(y\ge 0\), one has \(\log y\le y\). Hence
+**Proof.** Since the defining series converges for \(M\ge 2\), has nonnegative terms, and has \(n=0\) term equal to \(1\), we have \(\zeta_R(M)\ge 1>0\). For every real \(y>0\), one has \(\log y\le y\) (indeed \(\log y\le y-1<y\)). Hence
 \[
 \log \zeta_R(M)\le \zeta_R(M)\le 2
 \]

@@ -70,7 +70,7 @@ z\,(\text{if }P\text{ then }1_{\mathbb C}\text{ else }0).
 \end{aligned}
 \]
 
-*Proof.* Expand each shifted generator using Lemma 1. The hypothesis \(x-y=1\) cancels the constant diagonal contributions, and the general linear commutation relation cancels the quadratic commutator contributions. No commutativity of \(A\) is assumed; the displayed products are kept in their given order. \(\square\)
+*Proof.* Expand each shifted generator using Lemma 1 as \(T_E(z;i,j)=(z\delta_{ij})\star 1_A+E_{ij}\), where \(\delta_{ij}\) is the Kronecker delta. The scalar terms cancel identically without using \(x-y=1\). The terms linear in \(E\) collect to \((x-y)\star(\delta_{pc}E_{qd}-\delta_{qd}E_{pc}-\delta_{qc}E_{pd}+\delta_{pd}E_{qc})\). The quadratic terms pair into commutators \((E_{pc}E_{qd}-E_{qd}E_{pc})+(E_{pd}E_{qc}-E_{qc}E_{pd})\), which by the general linear commutation relation simplify to \(\delta_{qc}E_{pd}-\delta_{pd}E_{qc}+\delta_{qd}E_{pc}-\delta_{pc}E_{qd}\). Because \(x-y=1\), this cancels the linear part exactly. No commutativity of \(A\) is assumed; the displayed products are kept in their given order. \(\square\)
 
 <!-- lean: Formalism.REAL.prod_ofFn_split_pair -->
 **Lemma 5 (Splitting a product around a pair).** Let \(M\) be a monoid, let \(t\ge 0\), and let \(f:[t]\to M\). If \(i+1<t\), then

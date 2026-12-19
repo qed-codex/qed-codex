@@ -199,7 +199,7 @@ Proof. By Lemma 7, choose \(A\in O_L\) mapping to \(x\) in \(L\) with \(A^2=-r\)
 \[
 r=-A^2\in P^2.
 \]
-If \(e(P\mid r)=1\), then the rational prime \(r\) would occur in the factorization of \(r O_L\) with exponent \(1\), so \(r\notin P^2\). This contradiction gives \(e(P\mid r)\neq1\).
+If \(e(P\mid r)=1\), then the prime ideal \(P\) would occur in the factorization of \(r O_L\) with exponent \(1\), so \(r\notin P^2\). This contradiction gives \(e(P\mid r)\neq1\).
 
 <!-- lean: Formalism.TwoAdicCyclotomicDecomposition.odd_inertia_back -->
 **Theorem 17 (Recognizing inertia from a two-valued map).** Let \(L/\mathbb Q\) be finite Galois. Let \(G\) be a set with a distinguished element \(1\in G\), let \(f:\operatorname{Gal}(L/\mathbb Q)\to G\) be injective, and suppose \(f(1)=1\). Let \(t\in G\), let \(r\) be a prime, and let \(P\) be a prime ideal of \(O_L\) lying over \(r\). Assume that every inertia element \(\tau\in I_P\) satisfies \(f(\tau)=1\) or \(f(\tau)=t\). If \(e(P\mid r)\neq1\) and \(\sigma\in\operatorname{Gal}(L/\mathbb Q)\) satisfies \(f(\sigma)=t\), then \(\sigma\in I_P\).

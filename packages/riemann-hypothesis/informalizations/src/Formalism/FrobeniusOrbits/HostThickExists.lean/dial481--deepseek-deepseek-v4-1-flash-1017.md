@@ -102,8 +102,9 @@ The property is the assertion that this holds for all such data.
 3. 
 \[
 \frac{N_{\mathrm{ex}}}{L_{\mathrm{ex}}}\exp\!\left(-C_{\mathrm{ex}}\sqrt{\log N_{\mathrm{ex}}\,\log L_{\mathrm{ex}}}\right)
-\le \#\mathcal T_{\mathrm{ex}}.
+\le \#\mathcal T_{\mathrm{ex}},
 \]
+with the convention \(\log 0 = 0\) (so that the left-hand side equals \(0\) when \(N_{\mathrm{ex}}=0\)).
 
 <!-- lean: Formalism.FrobeniusOrbits.bern -->
 **Definition 5 (Bernoulli weight).** Let \(\alpha_{\mathrm{bern}}\) be a finite set, let \(\delta_{\mathrm{bern}}\in\mathbb R\), and let \(\mathcal S_{\mathrm{bern}}\subseteq\alpha_{\mathrm{bern}}\). The Bernoulli weight of \(\mathcal S_{\mathrm{bern}}\) is

@@ -135,7 +135,7 @@ Proof. Since \(K\) is the fraction field, \(\iota\) is injective. The star-closu
 \]
 It is an involution, and the conjugate ideal is \(\overline P=\sigma(P)\). Consequently \(\overline P\) is maximal, \(t\in\overline P\) iff \(\sigma(t)\in P\), and \(\overline{\overline P}=P\).
 
-Unimodularity of \(L\) means \(L^\vee=L\). Thus for \(y\in L\),
+Unimodularity of \(L\) means \(L^\vee=L\). Thus for \(y\in V\),
 \[
 y\in L\iff \forall z\in L,\ h(z,y)\in\iota(R).
 \]
@@ -209,7 +209,7 @@ To prove surjectivity, find \(y_0\in L\) with \(\phi(y_0)\notin\overline P\). If
 h(z,a x)=a h(z,x)=a h(x,z)^\ast
 =a\,\iota(\phi(z))^\ast.
 \]
-Since \(\phi(z)\in\overline P\), we have \(\sigma(\phi(z))\in P\), so the inverse-ideal property gives \(\iota(\sigma(\phi(z)))a\in\iota(R)\). This equals \(a\,\iota(\phi(z))^\ast\). Hence \(h(z,a x)\in\iota(R)\) for all \(z\in L\), so \(a x\in L\). Lemma 5 then gives \(x\in P\cdot L\), contradiction. Thus \(y_0\) exists. Since \(\overline P\) is maximal and \(\phi(y_0)\notin\overline P\), there exist \(b,i\in R\) with \(b\phi(y_0)+i=1\). For any \(r\in R\), the class of \(r\) modulo \(\overline P\) is hit by \((r b)y_0\). Therefore the quotient map is surjective, and the first isomorphism theorem gives the desired \(R\)-linear isomorphism.
+Since \(\phi(z)\in\overline P\), we have \(\sigma(\phi(z))\in P\), so the inverse-ideal property gives \(\iota(\sigma(\phi(z)))a\in\iota(R)\). This equals \(a\,\iota(\phi(z))^\ast\). Hence \(h(z,a x)\in\iota(R)\) for all \(z\in L\), so \(a x\in L\). Lemma 5 then gives \(x\in P\cdot L\), contradiction. Thus \(y_0\) exists. Since \(\overline P\) is maximal and \(\phi(y_0)\notin\overline P\), there exist \(b\in R\) and \(i\in\overline P\) with \(b\phi(y_0)+i=1\). For any \(r\in R\), the class of \(r\) modulo \(\overline P\) is hit by \((r b)y_0\). Therefore the quotient map is surjective, and the first isomorphism theorem gives the desired \(R\)-linear isomorphism.
 
 Next construct
 \[
@@ -219,9 +219,9 @@ Let \(m_0=c'x\in M\). Define an \(R\)-linear map \(R\to M/(L\cap M)\) by \(r\map
 \[
 z=b(c'x)+(u x+y),
 \]
-and \(u x+y\in L_x\subseteq L\cap M\). Thus \(z\) is congruent to \(b m_0\) modulo \(L\cap M\). Its kernel is \(P\). Indeed, \(b m_0\in L\cap M=L_x\) iff \(b c'x\in L_x\), hence in particular \((b c')x\in L\). The separation fact gives \(\iota(b)c'\in\iota(R)\). If \(b\notin P\), maximality of \(P\) gives \(e',i\in R\) with \(e'b+i=1\). Writing \(\iota(b)c'=\iota(v)\), we get
+and \(u x+y\in L_x\subseteq L\cap M\). Thus \(z\) is congruent to \(b m_0\) modulo \(L\cap M\). Its kernel is \(P\). Indeed, \(b m_0\in L\cap M=L_x\) iff \(b c'x\in L_x\), hence in particular \((b c')x\in L\). The separation fact gives \(\iota(b)c'\in\iota(R)\). If \(b\notin P\), maximality of \(P\) gives \(e'\in R\) and \(i\in P\) with \(e'b+i=1\). Writing \(\iota(b)c'=\iota(v)\), we get
 \[
-c'=e'b c'+i c'=\iota(e'v)+\iota(i)c'.
+c'=\iota(e'b)c'+\iota(i)c'=\iota(e'v)+\iota(i)c'.
 \]
 The first term lies in \(\iota(R)\), and the second lies in \(\iota(R)\) because \(i\in P\) and \(c'\in P^{-1}\). Hence \(c'\in\iota(R)\), contradiction. Thus \(b\in P\). Conversely, if \(b\in P\), the inverse-ideal property gives \(\iota(b)c'=\iota(v)\) for some \(v\in R\), and then \(b c'x=v x\in L_x\). Hence the kernel is exactly \(P\), and the first isomorphism theorem gives the second quotient isomorphism.
 

@@ -25,7 +25,7 @@ Applying the induction hypothesis with subspace index $i+1$ to the vector $Tv$ g
 $$\lVert T^n(Tv)\rVert \le C^n(B+i+1+n)^n\lVert Tv\rVert.$$
 Since $B+i+1+n=B+i+(n+1)$ and $T^{n+1}v=T^n(Tv)$, we obtain
 $$\lVert T^{n+1}v\rVert \le C^n(B+i+(n+1))^n C(B+i)\lVert v\rVert.$$
-Because $B\ge 0$ and $i\ge 0$, we have $B+i\ge 0$, hence $B+i\le B+i+(n+1)$. Since $C\ge 0$, it follows that $C(B+i)\le C(B+i+(n+1))$. Also $C^n(B+i+(n+1))^n\ge 0$ because $C\ge 0$ and $B+i+(n+1)\ge 0$. Therefore
+Because $B\ge 0$ and $i\ge 0$, we have $B+i\ge 0$; because $n\ge 0$, we have $n+1\ge 0$, so $B+i\le B+i+(n+1)$ (and in particular $B+i+(n+1)\ge 0$). Since $C\ge 0$, it follows that $C(B+i)\le C(B+i+(n+1))$. Also $C^n(B+i+(n+1))^n\ge 0$ because $C\ge 0$ and $B+i+(n+1)\ge 0$. Therefore
 $$\lVert T^{n+1}v\rVert \le C^n(B+i+(n+1))^n C(B+i+(n+1))\lVert v\rVert
 = C^{n+1}(B+i+(n+1))^{n+1}\lVert v\rVert.$$
 This completes the induction.

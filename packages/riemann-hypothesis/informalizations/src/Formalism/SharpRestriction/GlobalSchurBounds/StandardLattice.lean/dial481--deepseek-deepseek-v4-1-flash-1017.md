@@ -138,7 +138,7 @@ The scale tie $\mathrm{cdScaleTie}(\mathcal D)$ asserts that for every $n$, sign
 where $\mathrm{ratTup}$ maps an $n$-tuple of $M$-dimensional vectors over $E$ into the corresponding tuple over $A_F\otimes_F E$.
 
 <!-- lean: Formalism.MainNotions.StandardLattice.OnSD -->
-**Definition (self-dual measure package).** Let $\psi$ be an additive character of $A_F$. Given test spaces $Y_i$ and local spaces $Y_v$, kernels $\chi_i$ and $\chi_v$, and a property $Q$ of measure families, the statement $\mathrm{OnSD}(Q)$ says that there are self-dual measures on the global infinite tuple space, on $Y_i$, on each finite local tuple space, and on each $Y_v$, and that every such self-dual family satisfies $Q$. The self-duality is taken with respect to the character-twisted trace pairings induced by the Hermitian form.
+**Definition (self-dual measure package).** Let $\psi$ be an additive character of $A_F$, with infinite component $\psi_\infty:A_{F,\infty}\to\mathbb C$ and local components $\psi_v:F_v\to\mathbb C$, and write $B_R(X,Y)=\sum_{a=0}^{n-1}\operatorname{Tr}_{R\otimes_F E/R}\bigl(h_R(X_a,Y_a)\bigr)$ for the trace pairing on $(R\otimes_F E)^{n\times M}$ induced by the Hermitian form. Given a tuple length $n\in\mathbb N$, topological measurable additive abelian groups $Y_i$ and $(Y_v)_v$, kernels $\chi_i:Y_i\times Y_i\to\mathbb C$ and $\chi_v:Y_v\times Y_v\to\mathbb C$, and a property $Q$ of measure families, the statement $\mathrm{OnSD}(Q)$ says that there exist self-dual measures $\mu_i$ on $(A_{F,\infty}\otimes_F E)^{n\times M}$ (with respect to $(X,Y)\mapsto\psi_\infty(B_{A_{F,\infty}}(X,Y))$), $\nu_i$ on $Y_i$ (with respect to $\chi_i$), $\mu_v$ on $(F_v\otimes_F E)^{n\times M}$ for each $v$ (with respect to $(X,Y)\mapsto\psi_v(B_{F_v}(X,Y))$), and $\nu_v$ on $Y_v$ for each $v$ (with respect to $\chi_v$), and that every such self-dual family satisfies $Q$.
 
 <!-- lean: Formalism.MainNotions.StandardLattice.SW1a1 -->
 **Definition (finite Haar volume).** The statement $\mathrm{SW1a1}$ is the specialization of the Haar/fundamental-domain statement to the condition that the Haar measure of the chosen fundamental domain is finite.
@@ -187,7 +187,7 @@ g_i(B)\prod_v g_v(B).
 \]
 
 <!-- lean: Formalism.MainNotions.StandardLattice.IsDxDq -->
-**Definition (measure on a quadratic fibre).** For an additive character $\psi$, $\beta\in F$, and a measure $\nu$ on global tuples, the statement $\mathrm{IsDxDq}$ says that $\nu$ is supported on the fibre $q_R(y_0)=\beta$, that the self-dual measure package holds, that fibre families exist on the infinite and finite sides, and that for every test function and every choice of fibre families the integral over $\nu$ factors as the product of the infinite integral and the local finite integrals. It also includes integrability and multiplicability of the local factors.
+**Definition (measure on a quadratic fibre).** For an additive character $\psi$ of $A_F$, $\beta\in F$, and a measure $\nu$ on $(A_F\otimes_F E)^{1\times M}$, the statement $\mathrm{IsDxDq}(\psi,\beta,\nu)$ says that $\nu(\{y:q_{A_F}(y_0)\ne\beta\})=0$, that $\mathrm{OnSD}$ holds for $n=1$, $Y_i=A_{F,\infty}$, $Y_v=F_v$, and the multiplication pairings $(s,t)\mapsto\psi_\infty(st)$ and $(s,t)\mapsto\psi_v(st)$, and that for every self-dual family $(\mu_i,\nu_i,\mu_v,\nu_v)$: fibre families $f_i$ (along $X\mapsto q_{A_{F,\infty}}(X_0)$ on the full space, continuous on $\{c\in A_{F,\infty}:\forall w,\,c_w\ne 0\}$) and $f_v$ (along $X\mapsto q_{F_v}(X_0)$ on the full space, continuous on $F_v\setminus\{0\}$) exist; and for every choice of such fibre families $(f_i,f_v)$, every $F$-basis $b$ of $E$, and all test data $\Phi,\Phi_i,\Phi_f,(\Phi_v)_v$ with $\Phi_i$ continuous and compactly supported, $\mathrm{IsPureFin}_b(\Phi_f,(\Phi_v)_v)$, and $\Phi=(\Phi_i\circ\mathrm{proj}_\infty)\cdot(\Phi_f\circ\mathrm{proj}_{\mathrm{fin}})$, the function $\Phi$ is $\nu$-integrable, $v\mapsto\int \Phi_v\,df_v(\beta)$ is multipliable, and $\int \Phi\,d\nu = (\int \Phi_i\,df_i(\beta))\prod_v\int \Phi_v\,df_v(\beta)$.
 
 <!-- lean: Formalism.MainNotions.StandardLattice.Carries -->
 **Definition (disintegration along an orbit map).** For a tuple $x$, a Haar measure $\mu$ on $G_J$, a measure $\mu'$ on the stabiliser $G_{J,x}$, and a measure $\nu$ on global tuples, the statement $\mathrm{Carries}(x,\mu,\mu',\nu)$ says that for every measurable $f$ and every section $s$ of the orbit map through $x$,
@@ -451,7 +451,7 @@ g-1\le 2fk.
 \]
 
 <!-- lean: Formalism.MainNotions.StandardLattice.SplitsF -->
-**Definition (complete splitting condition).** A prime $p$ splits completely in the host field if the number of finite places over $p$ equals $f$, and every such residue field has cardinality $p$.
+**Definition (complete splitting condition).** For a natural number $p$, $\mathrm{SplitsF}(\mathcal D,p)$ holds if the number of finite places $v$ of the maximal totally real subfield $F_{\mathcal D}$ containing $p$ equals $f$, and for every such place $v$ the residue field $\mathcal O_{F_{\mathcal D}}/v$ has cardinality $p$.
 
 <!-- lean: Formalism.MainNotions.StandardLattice.adm17 -->
 **Definition (admissibility condition at level).** For a parameter package $\mathcal D$ and level datum $\mathcal L$, if the large-prime condition $\mathrm{GBig}(\mathcal D)$ holds, then for every word $u\in\mathcal W_{\mathcal D}$ satisfying the pro-group property $\mathrm{ProG}(\mathcal L,u)$ and every class $c\in\mathrm{Cl}_0(u)$, the intersection of the rational-points unitary subgroup over $A_{F_{\mathcal D},\mathrm{fin}}$ with the conjugate $y_u(c)U_u y_u(c)^{-1}$ of the level subgroup $U_u$ is trivial.
@@ -463,7 +463,7 @@ g-1\le 2fk.
 **Definition (small-order prime stabiliser condition).** For a parameter package $\mathcal D$ and level datum $\mathcal L$, if the large-prime condition $\mathrm{GBig}(\mathcal D)$ holds, then every word $u\in\mathcal W_{\mathcal D}$ satisfies $\mathrm{StabZero}(u)$.
 
 <!-- lean: Formalism.MainNotions.StandardLattice.LevelIndexAtPlace -->
-**Definition (level index at a place).** For every word $u$, every finite place $v$, and every nonzero vector $\varphi$, the cardinality of $\mathrm{GL}_k(F_v)$ equals the cardinality of the stabiliser of $\varphi$ under the right action times
+**Definition (level index at a place).** For every word $u$, every place $v$ in the place-index set $v_T(u)$ above $T_u$ with associated finite residue field $\mathbb F_v$ of cardinality $T_u$, and every nonzero vector $\varphi\in \mathbb F_v^k$, the cardinality of $\mathrm{GL}_k(\mathbb F_v)$ equals the cardinality of the stabiliser of $\varphi$ under the right action $\varphi\mapsto\varphi A$ times
 \[
 T_u^k-1,
 \]

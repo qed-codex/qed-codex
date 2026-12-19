@@ -51,7 +51,7 @@ s_\alpha(z)=\theta(z)\,t_{\alpha_0}(z)^n,
 \]
 where \(\alpha_0\) is the corresponding chart of the original line-bundle datum. This is the local expression of a theta section of level \(n\).
 
-Given a Hermitian matrix \(H\), a function \(\chi:\Lambda\to\mathbb C\), and a level \(n\), a differentiable function \(\theta\) is a theta function of level \(n\) if for every \(\lambda\in\Lambda\) and every \(z\in\mathbb C^d\),
+Given a Hermitian matrix \(H\), a function \(\chi:\Lambda\to\mathbb C\), and a level \(n\), a holomorphic (complex-differentiable) function \(\theta:\mathbb C^d\to\mathbb C\) is a theta function of level \(n\) if for every \(\lambda\in\Lambda\) and every \(z\in\mathbb C^d\),
 \[
 \theta(z+\lambda)
 =
@@ -103,7 +103,7 @@ p(Fz)=f(p(z))
 \]
 for every \(z\in\mathbb C^d\). Here one applies \(p\) first, then \(f\).
 
-4. For every \(n\ge 0\), the correspondence between sections of \(\mathcal L^{\otimes n}\) and theta functions of level \(n\) is bijective. Every section has a unique representing theta function satisfying the functional equation, and every differentiable function satisfying the functional equation represents a unique section.
+4. For every \(n\ge 0\), the correspondence between sections of \(\mathcal L^{\otimes n}\) and theta functions of level \(n\) is bijective. Every section has a unique representing theta function satisfying the functional equation, and every holomorphic function satisfying the functional equation represents a unique section.
 
 5. For all \(\lambda,\mu\in\Lambda\),
 \[

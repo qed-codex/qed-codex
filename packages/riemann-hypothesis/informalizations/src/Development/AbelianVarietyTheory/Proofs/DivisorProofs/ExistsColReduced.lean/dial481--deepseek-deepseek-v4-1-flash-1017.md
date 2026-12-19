@@ -126,7 +126,7 @@ where $H=gv$. Such pairs exist: for example, take $v$ to be the identity and $f(
 
 Since $H$ is invertible, no column of $H$ is zero. Therefore $f(c)>0$ for every $c$; if $f(c)=0$, then every entry of column $c$ would vanish.
 
-We claim that for this minimizing $v$, in every column $c$ the row $f(c)-1$ must contain a nonzero entry. If not, then column $c$ would also vanish in row $f(c)-1$. Replacing $f(c)$ by $f(c)-1$ and leaving all other values unchanged would still satisfy the zero condition, but would strictly decrease the sum, contradicting minimality. Hence there is a unique row $s(c)$ with
+We claim that for any $v'\in U_n(F)$ such that $H'=gv'$ satisfies $H'_{a,c}=0$ whenever $f(c)\le a$, and for every column $c$, there exists a (necessarily unique) row $a\in\{0,\dots,n-1\}$ with $a+1=f(c)$ and $H'_{a,c}\ne 0$. Indeed, if no such row existed, then replacing $f(c)$ by $f(c)-1$ and leaving all other values unchanged would still satisfy the zero condition for $H'$ (using $f(c)>0$; note that if $f(c)>n$, no row $a\in\{0,\dots,n-1\}$ equals $f(c)-1$, so the condition remains satisfied), while strictly decreasing $\sum_k f(k)$, contradicting minimality. Applying this to $H=gv$, there is a unique row $s(c)\in\{0,\dots,n-1\}$ with
 
 $$
 s(c)+1=f(c)

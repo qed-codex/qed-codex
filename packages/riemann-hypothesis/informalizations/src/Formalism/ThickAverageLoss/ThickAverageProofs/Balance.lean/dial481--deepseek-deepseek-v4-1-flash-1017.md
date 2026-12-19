@@ -128,10 +128,10 @@ $$ \sum_{x\in G}(\psi\chi_C)(-x)=\sum_{x\in G}(\psi\chi_C)(x). $$
 If $\psi\ne\chi_C$, then Lemma 10 shows that $\psi\chi_C$ is nontrivial, so this sum is $0$. If $\psi=\chi_C$, then $\psi\chi_C=\mathbf 1$, and the sum is $|G|=2N$ by Lemma 5. Thus the original sum is $-N$ in this case and $0$ otherwise.
 
 <!-- lean: Formalism.D5.Bal.term_real -->
-**Lemma 14 (Algebraic rewriting of a term).** Let $a,w\in\mathbb R$ with $w\ne0$, and let $n$ be a natural number, viewed as a real number. Then
+**Lemma 14 (Algebraic rewriting of a term).** Let $a,w\in\mathbb R$ with $w\ne0$, and let $n$ be a natural number, viewed as a real number (under the convention $x/0=0$ when $n=0$). Then
 $$ \frac{a}{n}-w=w\left(\frac{a/w}{n}-1\right). $$
 
-Indeed, $\frac{a}{n}=w\cdot\frac{a/w}{n}$, so subtracting $w$ gives the stated identity.
+For $n=0$, both sides equal $-w$. For $n\ge 1$, $\frac{a}{n}=w\cdot\frac{a/w}{n}$, so subtracting $w$ gives the stated identity.
 
 <!-- lean: Formalism.D5.Bal.askC_eq -->
 **Lemma 15 (Characterwise expansion of the truncated von Mangoldt sum).** Let $\psi\in\widehat G$, let $a,w\in\mathbb R$ with $a>0$ and $w>0$. Then, in $\mathbb C$,

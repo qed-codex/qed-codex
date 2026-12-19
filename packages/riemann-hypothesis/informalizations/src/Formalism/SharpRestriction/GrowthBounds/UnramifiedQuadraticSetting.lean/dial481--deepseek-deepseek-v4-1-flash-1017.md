@@ -86,9 +86,9 @@ For any commutative ring \(R\) and nonincreasing tuple \(\nu:I\to\mathbb N\), th
 =
 \bigl\{F\in K[X_{a,b}] : (\det G)^{\lambda(m)}\,\operatorname{rowAct}_G(F)\in \operatorname{im}\bigl(\operatorname{dualWeyl}_O(m+1,m+1,\nu(\lambda))\to K[X_{a,b}]\bigr)\bigr\}.
 \]
-Given a weight \(\lambda:I\to\mathbb Z\) and an \(O\)-lattice \(\Lambda\le K^{m+1}\), the module \(H_0(\lambda,\Lambda)\) is defined as follows. If \(\lambda\) is antitone, \(H_0(\lambda,\Lambda)\) is the intersection, over all invertible matrices \(G\) with \(\Lambda=\operatorname{colspan}_O(G)\), of \(\nabla_{L,\mathrm{tw}}(O,K,m,\lambda,G)\). If \(\lambda\) is not antitone, \(H_0(\lambda,\Lambda)\) is the zero submodule. It is an \(O\)-submodule of \(K[X_{a,b} : a,b\in I]\).
+Given a weight \(\lambda:I\to\mathbb Z\) and an \(O\)-submodule \(\Lambda\le K^{m+1}\), the module \(H_0(\lambda,\Lambda)\) is defined as follows. If \(\lambda\) is antitone, \(H_0(\lambda,\Lambda)\) is the intersection, over all invertible matrices \(G\) with \(\Lambda=\operatorname{colspan}_O(G)\), of \(\nabla_{L,\mathrm{tw}}(O,K,m,\lambda,G)\). If \(\lambda\) is not antitone, \(H_0(\lambda,\Lambda)\) is the zero submodule. It is an \(O\)-submodule of \(K[X_{a,b} : a,b\in I]\).
 
-Given a base-weight matrix \(\lambda_0\) and a family of \(O\)-lattices \(\Lambda_s\le K^{m+1}\), the tensor module \(H_{\mathrm{ten}}\) is the \(O\)-submodule of \(K[X_{s,a,b} : s\in S,\ a,b\in I]\) spanned by products \(\prod_{s\in S} F_s(X_{s,\cdot,\cdot})\) with \(F_s\in H_0(\lambda_s,\Lambda_s)\).
+Given a base-weight matrix \(\lambda_0\) and a family of \(O\)-submodules \(\Lambda_s\le K^{m+1}\), the tensor module \(H_{\mathrm{ten}}\) is the \(O\)-submodule of \(K[X_{s,a,b} : s\in S,\ a,b\in I]\) spanned by products \(\prod_{s\in S} F_s(X_{s,\cdot,\cdot})\) with \(F_s\in H_0(\lambda_s,\Lambda_s)\).
 
 For a weight \(\lambda:I\to\mathbb Z\), recall
 \[
@@ -96,7 +96,7 @@ For a weight \(\lambda:I\to\mathbb Z\), recall
 \]
 Given \(\lambda_0\), the space \(V_{\mathrm{sp}}\) is the \(K\)-subspace of \(K[X_{s,a,b}]\) spanned by products \(\prod_{s\in S} F_s(X_{s,\cdot,\cdot})\) where each \(F_s\) lies in \(\operatorname{dualWeyl}_K(m+1,m+1,\nu(\lambda_s))\) when \(\lambda_s\) is antitone, and \(0\) otherwise. Its \(K\)-dimension is denoted \(\dim V\).
 
-If \(M\) is an \(O\)-submodule of the ambient polynomial ring, then its image in \(V_{\mathrm{sp}}\), or equivalently its intersection with \(V_{\mathrm{sp}}\), is denoted by the pullback along the inclusion \(V_{\mathrm{sp}}\hookrightarrow\) the ambient ring. For a Hida setting, a base-weight matrix \(\lambda_0\), and a \(W\)-lattice \(L\le Q^{m+1}\), the module \(H_L\) is obtained by applying this pullback to \(H_{\mathrm{ten}}\) with each \(\Lambda_s\) equal to the \(s\)-th extension of \(L\) by the twist.
+If \(M\) is an \(O\)-submodule of the ambient polynomial ring, then its image in \(V_{\mathrm{sp}}\), or equivalently its intersection with \(V_{\mathrm{sp}}\), is denoted by the pullback along the inclusion \(V_{\mathrm{sp}}\hookrightarrow\) the ambient ring. For a Hida setting, a base-weight matrix \(\lambda_0\), and a \(W\)-submodule \(L\le Q^{m+1}\), the module \(H_L\) is obtained by applying this pullback to \(H_{\mathrm{ten}}\) with each \(\Lambda_s\) equal to the \(s\)-th extension of \(L\) by the twist.
 
 ## Edges
 
@@ -127,7 +127,7 @@ w^{-1}\cdot \operatorname{twist}_s(p\cdot v),\qquad v\in T_e.
 \]
 Here \(w^{-1}\) is taken in \(K\), and \(p\cdot v\) is the \(W\)-scalar action on \(Q^k\).
 
-For a base-weight matrix \(\lambda_0\) and an edge \(e\) of width \(m+1\), define \(H_{L,e}\) by applying the pullback to \(V_{\mathrm{sp}}\) to the tensor module \(H_{\mathrm{ten}}\) whose \(s\)-th lattice is \(L_e(s)\).
+For a base-weight matrix \(\lambda_0\) and an edge \(e\) of width \(m+1\), define \(H_{L,e}\) by applying the pullback to \(V_{\mathrm{sp}}\) to the tensor module \(H_{\mathrm{ten}}\) whose \(s\)-th submodule is \(L_e(s)\).
 
 For a natural number \(r\) and a base-weight matrix \(\lambda_0\), set
 \[
@@ -178,7 +178,7 @@ so the source and target are interchanged and each is replaced by its lattice du
 
 ## Nsrc, Ntgt, and GoodRankK
 
-For a Hida setting, natural numbers \(p,N,r,t\), a base-weight matrix \(\lambda_0\), and a \(W\)-lattice \(L_0\le Q^{m+1}\), define
+For a Hida setting, natural numbers \(p,N,r,t\), a base-weight matrix \(\lambda_0\), and a \(W\)-submodule \(L_0\le Q^{m+1}\), define
 \[
 \operatorname{Nsrc}
 =
@@ -189,7 +189,7 @@ w^{-t}H_L(L_0)
 \]
 Thus one scales the twisted highest-weight module for \(L_0\) by \(w^{-t}\) and intersects over all edges with source \(L_0\).
 
-Similarly, for a \(W\)-lattice \(L_1\le Q^{m+1}\), define
+Similarly, for a \(W\)-submodule \(L_1\le Q^{m+1}\), define
 \[
 \operatorname{Ntgt}
 =
@@ -240,10 +240,11 @@ for all \(x\in O\), and assume \(\varphi\) is finite. If the original data form 
 
 ## Orbit-counting functions
 
-For a positive real parameter \(\delta\), define
+For a real parameter \(\delta\), define
 \[
-\operatorname{goodU}(\delta)=\left\lceil \frac1\delta\right\rceil_{\ge0}.
+\operatorname{goodU}(\delta)=\left\lceil \frac1\delta\right\rceil_{\ge0}
 \]
+(with the convention \(1/0=0\), so \(\operatorname{goodU}(\delta)=0\) for \(\delta\le 0\)).
 For a natural number \(\rho\) and real \(\delta\), define
 \[
 \operatorname{goodEll}(\rho,\delta)=(6\rho+1)\operatorname{goodU}(\delta).

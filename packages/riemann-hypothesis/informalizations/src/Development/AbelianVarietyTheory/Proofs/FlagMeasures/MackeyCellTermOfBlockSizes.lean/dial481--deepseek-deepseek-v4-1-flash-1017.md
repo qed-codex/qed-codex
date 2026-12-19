@@ -27,13 +27,13 @@ $$
 
 Thus $\operatorname{en}_N$ reads an entry when the indices lie in the matrix and gives zero outside the matrix.
 
-For $0\le a\le N$, a matrix $M\in M_N$ is **parabolic at $a$**, written $\operatorname{Par}_a(M)$, if
+For any natural number $a\in\mathbb N$, a matrix $M\in M_N$ is **parabolic at $a$**, written $\operatorname{Par}_a(M)$, if
 
 $$
-M_{i,j}=0 \qquad\text{whenever } j<a\le i.
+M_{i,j}=0 \qquad\text{whenever } j<a\le i
 $$
 
-Equivalently, after splitting the index set into the first $a$ and last $N-a$ indices, $M$ has block form
+(vacuously true if $a\ge N$). When $a\le N$, equivalently, after splitting the index set into the first $a$ and last $N-a$ indices, $M$ has block form
 
 $$
 \begin{pmatrix}
@@ -42,7 +42,7 @@ $$
 \end{pmatrix}.
 $$
 
-For $a,b$ with $a+b\le N$, define the top-left truncation $\operatorname{TL}_a(M)\in M_a$ by
+For any natural numbers $a,b\in\mathbb N$, define the top-left truncation $\operatorname{TL}_a(M)\in M_a$ by
 
 $$
 (\operatorname{TL}_a M)_{i,j}=\operatorname{en}_N(M;i,j),
@@ -105,8 +105,8 @@ $$
 \begin{cases}
 j, & j<i,\\
 c+(j-i), & i\le j<a,\\
-i+(j-a), & a\le j<a+(c-i),\\
-j, & a+(c-i)\le j.
+i+(j-a), & \max(i,a)\le j<a+(c-i),\\
+j, & \text{otherwise.}
 \end{cases}
 $$
 
@@ -151,7 +151,7 @@ $$
 \sum_{r,s} W_{r,u}M_{r,s}W_{s,v}.
 $$
 
-The only nonzero terms are $r=\sigma_{a,c,i}(u)$ and $s=\sigma_{a,c,i}(v)$, so this equals $M_{\sigma_{a,c,i}(u),\sigma_{a,c,i}(v)}$, which is exactly the twisted entry. The three inequalities $i\le a$, $i\le c$, and $a+c\le N+i$ are precisely what makes $\sigma_{a,c,i}$ well defined on all $N$ indices.
+The only nonzero terms are $r=\sigma_{a,c,i}(u)$ and $s=\sigma_{a,c,i}(v)$, so this equals $M_{\sigma_{a,c,i}(u),\sigma_{a,c,i}(v)}$, which is exactly the twisted entry. The three inequalities $i\le a$, $i\le c$, and $a+c\le N+i$ suffice to ensure that $\sigma_{a,c,i}$ maps $\{0,\dots,N-1\}$ injectively into itself (so $W$ is a permutation matrix).
 
 ## 4. The overlap relation
 
@@ -603,7 +603,7 @@ $$
 
 Here the average means division by $|GL_I|\,|GL_R|\,|GL_Q|\,|GL_S|$.
 
-**Proof.** Apply the tuple sum identity with block sizes $\alpha=I$, $\beta=Q$, $\gamma=R$, $\delta=S$. The equalities $A=I+R$, $B=Q+S$, $C=I+Q$, $D=R+S$, and $N=C+D$ identify the four blocks. Lemma 7.1 computes the cardinality of $\mathcal X$ as the constant term in the tuple sum with $\Lambda=\Phi=1$. Dividing the tuple sum identity by this cardinality gives the displayed average. The primality of $\ell$ is used so that $\mathbb F_\ell$ is a field and the cardinalities are nonzero in $\mathbb C$.
+**Proof.** Substitute $A=I+R$, $B=Q+S$, $C=I+Q$, $D=R+S$, and $N=C+D$. Since $I\le A$, $I\le C$, and $A+C\le N+I$, Lemma 3.2 identifies the underlying matrix of $\omega^{-1}U\omega$ with $\operatorname{Tw}_{A,C,I}(\operatorname{Mat}(U))$ for every $U\in GL_N$. Applying the cell sum identity followed by the tuple sum identity with block sizes $\alpha=I$, $\beta=Q$, $\gamma=R$, $\delta=S$ expresses the sum over $\mathcal X$ as $\ell^{IS+IQ+RS+IR+QS}$ times the sum of products of nested restrictions over $(Y_1,Y_2,Y_3,Y_4)\in GL_I\times GL_R\times GL_Q\times GL_S$. Taking $\Lambda=\Phi=1$ and applying Lemma 7.1 gives $|\mathcal X|=\ell^{IS+IQ+RS+IR+QS}|GL_I|\,|GL_R|\,|GL_Q|\,|GL_S|$. Dividing the first identity by $|\mathcal X|$ cancels the nonzero factor $\ell^{IS+IQ+RS+IR+QS}$ (using that $\ell$ is prime, so $\ell\ne 0$ in $\mathbb C$ and $\mathbb F_\ell$ is a field) and yields the displayed average.
 
 <!-- lean: GlobalTheory.GLm.mackey_cell_term -->
 Finally, the **general Mackey cell term identity** removes the auxiliary block-size parameters. Let $A,B,C,D,N,I$ be natural numbers such that

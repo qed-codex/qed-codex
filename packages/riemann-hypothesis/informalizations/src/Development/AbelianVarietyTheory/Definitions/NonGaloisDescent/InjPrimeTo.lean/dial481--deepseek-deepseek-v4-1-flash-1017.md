@@ -99,10 +99,10 @@ $$
 does not annihilate $F$, then necessarily
 
 $$
-f=\operatorname{lab}_k(\sigma',v).
+f=\operatorname{labPar}_k(\sigma',v).
 $$
 
-Here $\operatorname{eSer}(k,f)$ is the local group-algebra element for $f$, $\operatorname{atPlace}(k,v,\cdot)$ places it at the component $(k,v)$, and $\operatorname{onMt}(\mu_i,j_i,\cdot)$ is the resulting endomorphism of the complex module $M_{\mu_i,j_i}$.
+Here $\operatorname{eSer}(k,f)$ is the local group-algebra element for $f$, $\operatorname{atPlace}(k,v,\cdot)$ places it at the component $(k,v)$, $\operatorname{onMt}(\mu_i,j_i,\cdot)$ is the resulting endomorphism of the complex module $M_{\mu_i,j_i}$, and $\operatorname{labPar}_k(\sigma',v)\in\mathbb F_{g_k}[X]$ is the label polynomial assigned to the automorphic parameter $\sigma'$ at $(k,v)$.
 
 <!-- lean: GlobalTheory.TypeLeaf.TameFixed -->
 **Tame fixed data.** Fix a local index $i$, a signature $\Sigma$, a representation
@@ -197,7 +197,7 @@ $$
 \rho:\Gamma_{\mathcal D}\to \operatorname{GL}_r(O_i)
 $$
 
-be a representation of $\Sigma$ in the sense of the imported predicate $\operatorname{IsRepOfSig}$. This means that $\rho$ is continuous, becomes semisimple after extending scalars to the fraction field of $O_i$, and at all but finitely many finite places $w$, for every valuation subring $B\subseteq\Omega$ lying over $w$ and every Frobenius $\sigma$ at $B$, the characteristic polynomial of $\rho(\sigma)$ after applying the complex embedding $\operatorname{emb}_i$ agrees with the Galois polynomial of the twisted local packet $\operatorname{isoLoc}(\Sigma,w)$ twisted by $(1-r)/2$. Then for every $k$ with $l_i\neq g_k$, *TameFixed* holds, and for every finite place $w$ over $g_k$ satisfying the tame-generator condition at $w$, *TameAnyAt* holds.
+be a representation of $\Sigma$ in the sense of the imported predicate $\operatorname{IsRepOfSig}$. This means that $\rho$ is continuous, becomes semisimple after extending scalars to the fraction field of $O_i$, and at all but finitely many finite places $w$, for every valuation subring $B\subseteq\Omega$ lying over $w$ and every Frobenius $\sigma$ at $B$, the characteristic polynomial of $\rho(\sigma)$ after applying the chosen complex embedding $\operatorname{emb}_i:O_i\to\mathbb C$ agrees with the Galois polynomial of the local packet $\operatorname{isoLoc}(\Sigma,w)$ twisted by $(1-r)/2$. Then for every $k$ with $l_i\neq g_k$, *TameFixed* holds, and for every finite place $w$ over $g_k$ satisfying the tame-generator condition at $w$, *TameAnyAt* holds.
 
 <!-- lean: GlobalTheory.TypeLeaf.WildOne -->
 **Wild triviality.** The condition *WildOne* says that on a full-dimensional local packet, inertia elements in the residue-trivial set act trivially. More precisely, for every $k$, every $v\in\mathcal P_k$, and every local packet $L\in \operatorname{LP}(\operatorname{pl}_{k,v})$, if
@@ -235,14 +235,14 @@ $$
 Here $\operatorname{locG}(\pi,w)$ is the local component of $\pi$ at $w$, $\operatorname{wdOf}(i,r,w)$ is the local Weil–Deligne packet of $r$ at $i$ and $w$, and $\operatorname{lpTw}$ is the twisting operation on local packets.
 
 <!-- lean: GlobalTheory.TypeLeaf.FrobDense -->
-**Density of Frobenius elements.** The condition *FrobDense* says that Frobenius elements at split places outside any prescribed finite set are dense. For a finite set $T$ of finite places of $E$, let $S_T$ be the set of all $s\in\Gamma_{\mathcal D}$ for which there exist a finite place $w\notin T$ that is split in the host sense, a valuation subring $B$ of $\Omega$ lying over $w$, and such that $s$ is a Frobenius at $B$ of residue degree $q_w=\operatorname{normV}(w)$. Then $S_T$ is dense in $\Gamma_{\mathcal D}$. Here splitness means that there is an integral element in the prime ideal $w$ whose host conjugate is not in $w$. The condition that $s$ is a Frobenius at $B$ means that $s$ lies in the decomposition subgroup of $B$ over $E$ and, for every $x$ with $v_B(x)\le 1$,
+**Density of Frobenius elements.** The condition *FrobDense* says that Frobenius elements at split places outside any prescribed finite set are dense. For a finite set $T$ of finite places of $E$, let $S_T$ be the set of all $s\in\Gamma_{\mathcal D}$ for which there exist a finite place $w\notin T$ that is split in the host sense, a valuation subring $B$ of $\Omega$ lying over $w$, and such that $s$ is a Frobenius at $B$ of residue field cardinality (absolute norm) $q_w=\operatorname{normV}(w)$. Then $S_T$ is dense in $\Gamma_{\mathcal D}$. Here splitness means that there is an integral element in the prime ideal $w$ whose host conjugate is not in $w$. The condition that $s$ is a Frobenius at $B$ means that $s$ lies in the decomposition subgroup of $B$ over $E$ and, for every $x$ with $v_B(x)\le 1$,
 
 $$
 v_B(s x-x^{q_w})<1.
 $$
 
 <!-- lean: GlobalTheory.TypeLeaf.PointPar -->
-**Point parametrization.** The condition *PointPar* says that every point parameter is automorphic and admissible. For every local index $i$, every vector $x$ at $i$, and every parameter $\pi$ of level $r$, if $x$ has the one-part parameter
+**Point parametrization.** The condition *PointPar* says that every point parameter is automorphic and admissible. For every local index $i$, every point $x$ of the finite Hecke-algebra indexing set $X_i$ at $i$, and every parameter $\pi$ of level $r$, if $x$ has the one-part parameter
 
 $$
 \bigl[(r,\pi,1)\bigr],
@@ -305,7 +305,7 @@ $$
 Here $\operatorname{tw}$ is the twisting operation of level-$a$ parameters by a level-one parameter.
 
 <!-- lean: GlobalTheory.TypeLeaf.CharLaws -->
-**Character laws.** The condition *CharLaws* records the associativity of the local character product and the triviality of the unramified character. For every finite place $w$, every $a$, and all local packets $\chi,\chi'$ at $w$ with $\mathrm{lpDim}(\chi)=\mathrm{lpDim}(\chi')=1$, one has
+**Character laws.** The condition *CharLaws* records the associativity of the local character product and the triviality of the unramified character. For every finite place $w$ and all local packets $a,\chi,\chi'\in\operatorname{LP}(w)$ with $\mathrm{lpDim}(\chi)=\mathrm{lpDim}(\chi')=1$, one has
 
 $$
 \operatorname{lpChar}\!\left(\operatorname{lpChar}(a,\chi),\chi'\right)

@@ -151,7 +151,7 @@ Its Gram matrix in the standard frame is the identity matrix.
 \[
 M_{\mathrm{Lor}}=\operatorname{diag}\bigl(\varepsilon_{\mathbb C}(\nu_{\mathrm{last}}(0)),\dots,\varepsilon_{\mathbb C}(\nu_{\mathrm{last}}(8))\bigr)
 \]
-has signature \((8,1)\). Reindex \(\{0,\dots,8\}\) as the disjoint union of the first eight indices and the last index; the first eight diagonal entries are \(1\), the last is \(-1\). Taking \(P=1\) gives \(G_{8,1}\). The disjointness of the first eight and last indices ensures that the reindexing is well defined.
+has signature \((8,1)\). Reindex \(\{0,\dots,8\}\) as the disjoint union of the first eight indices and the last index; the first eight diagonal entries are \(1\), the last is \(-1\). Taking \(P=1\) gives \(G_{8,1}\). The disjointness of the first eight and last indices ensures that the off-diagonal blocks of the reindexed diagonal matrix vanish.
 
 <!-- lean: Formalism.BasicNotions.Examples₂.lorentzSpace -->
 **Definition (Lorentz space).** Define
@@ -215,8 +215,9 @@ r_0=9,\qquad m_0=2,\qquad r_{S,0}=0,\qquad N_0(j)=8+16j,
 Its signature function is
 \[
 \operatorname{sigYD}_{\mathcal R_0}(j)
-=\left(\operatorname{rankY}_0(j)-\left\lfloor\frac{2-j}{2}\right\rfloor,\left\lfloor\frac{2-j}{2}\right\rfloor\right).
+=\left(\operatorname{rankY}_0(j)-\left\lfloor\frac{\max(2-j,0)}{2}\right\rfloor,\left\lfloor\frac{\max(2-j,0)}{2}\right\rfloor\right)
 \]
+(using truncated natural-number subtraction; for \(j\le 2\), \(\max(2-j,0)=2-j\)).
 
 <!-- lean: Formalism.BasicNotions.Examples₂.toyX -->
 **Definition (Toy spaces \(X_j\)).** For \(j\ge 0\), define

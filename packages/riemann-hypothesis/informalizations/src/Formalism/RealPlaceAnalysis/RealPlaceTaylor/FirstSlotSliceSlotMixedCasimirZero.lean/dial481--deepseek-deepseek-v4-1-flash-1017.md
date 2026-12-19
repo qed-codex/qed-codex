@@ -295,7 +295,7 @@ for all \(a,b,c,d\). Then
 +2\sum_{a,b:\ \varepsilon(a)=\varepsilon(b)}S_{a,b}R_{b,a}.
 \]
 
-Expand the square \((S_{a,b}+R_{a,b})(S_{b,a}+R_{b,a})\), use the commutation hypothesis to combine the two cross terms, and sum over the allowed pairs.
+Expand \((S_{a,b}+R_{a,b})(S_{b,a}+R_{b,a})\) and sum over all pairs \((a,b)\) with \(\varepsilon(a)=\varepsilon(b)\). Reindexing the cross sum \(\sum_{\varepsilon(a)=\varepsilon(b)} R_{a,b}S_{b,a}\) by swapping \(a\) and \(b\) (which preserves \(\varepsilon(a)=\varepsilon(b)\)) gives \(\sum_{\varepsilon(a)=\varepsilon(b)} R_{b,a}S_{a,b}\), which equals \(\sum_{\varepsilon(a)=\varepsilon(b)} S_{a,b}R_{b,a}\) by the commutation hypothesis; combining the two cross sums yields the factor of \(2\).
 
 <!-- lean: Formalism.REAL.factorAction_mul_pointwiseAction -->
 **Lemma 14 (Factor and pointwise actions commute).** For all \(i,a,b,c,d\),
@@ -540,7 +540,7 @@ The submodule \(V^{+}_{\varepsilon,E,\Lambda,u}\) is the supremum of the invaria
 \operatorname{fact}_{i,a,b}F\in\mathcal{V}^{(j)}_{\varepsilon,E,u}.
 \]
 
-Use Lemma 7. If the \(\varepsilon\)-condition holds at \(\alpha\), the factor-action formula is a difference of two vectors in \(\mathcal{K}_{\varepsilon,E}(u)\), using Lemma 18 and stability of the span. If the condition fails, Lemma 19 shows both relevant values vanish, so the result is zero.
+Use Lemma 7. If the \(\varepsilon\)-condition holds at \(\alpha\), each term in the factor-action formula is either \(0\) or a value of \(F\) lying in \(\mathcal{K}_{\varepsilon,E}(u)\) by Lemma 18, so their difference belongs to \(\mathcal{K}_{\varepsilon,E}(u)\). If the condition fails at some index \(k\), so \(\varepsilon((\alpha k)_1)=\varepsilon((\alpha k)_2)\), then whenever \((\alpha i)_1=a\) the updated index function \(\alpha'=\alpha[i\mapsto(b,(\alpha i)_2)]\) still satisfies \(\varepsilon((\alpha' k)_1)=\varepsilon((\alpha' k)_2)\) (immediately if \(k\ne i\), and via \(\varepsilon(b)=\varepsilon(a)=\varepsilon((\alpha i)_1)=\varepsilon((\alpha i)_2)\) if \(k=i\)), so \(F(\alpha')=0\) by Lemma 19. Symmetrically, whenever \((\alpha i)_2=b\), we have \(F(\alpha[i\mapsto((\alpha i)_1,a)])=0\) using \(\varepsilon(a)=\varepsilon(b)\). Thus both terms vanish and the result is \(0\).
 
 <!-- lean: Formalism.REAL.pointwiseAction_mem_admissibleArrays -->
 **Lemma 37 (Pointwise action preserves admissible arrays).** If \(F\in\mathcal{V}^{(j)}_{\varepsilon,E,u}\) and \(\varepsilon(a)=\varepsilon(b)\), then

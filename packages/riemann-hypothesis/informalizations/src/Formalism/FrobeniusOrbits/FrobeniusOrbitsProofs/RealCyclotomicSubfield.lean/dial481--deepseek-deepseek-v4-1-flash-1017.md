@@ -138,7 +138,7 @@ has \(z\) as a root, so \([M:\mathbb Q(\theta)]\leq 2\). By Lemma 8 applied insi
 \[
 [\mathbb Q(\theta):\mathbb Q]=\frac{2^{e+1}}{2}=2^e.
 \]
-The fields \(\mathbb Q(\theta)\) and \(\mathcal R(\zeta)\) have the same minimal polynomial over \(\mathbb Q\), because \(z\) maps to \(\zeta\) under the inclusion \(M\to L\). Therefore their degrees over \(\mathbb Q\) are equal, and \([\mathcal R(\zeta):\mathbb Q]=2^e\).
+The generators \(\theta=z+z^{-1}\) and \(\zeta+\zeta^{-1}\) have the same minimal polynomial over \(\mathbb Q\), because the inclusion \(M\hookrightarrow L\) is an injective \(\mathbb Q\)-algebra homomorphism sending \(\theta\) to \(\zeta+\zeta^{-1}\). Therefore their degrees over \(\mathbb Q\) are equal, and \([\mathcal R(\zeta):\mathbb Q]=2^e\).
 
 <!-- lean: Formalism.FrobeniusOrbits.RealCyclotomicSubfield.maxReal_iff -->
 **Lemma 13.** Let \(L\) be a number field, let \(e\) be a natural number, and let \(\zeta\in L\) be a primitive \(2^{e+2}\)-th root of unity. For every \(x\in\mathbb Q(\zeta)\), the element \(x\) lies in the maximal real subfield of \(\mathbb Q(\zeta)\) if and only if the corresponding element of \(L\) lies in \(\mathcal R(\zeta)\).
@@ -161,7 +161,7 @@ that for every unit \(u\in(\mathbb Z/2^{e+2}\mathbb Z)^\times\), \(\eta(\sigma)=
 <!-- lean: Formalism.FrobeniusOrbits.real_subfield_of_galois_spec -->
 **Theorem 14.** Assume the host Galois specification. Then the two-power cyclotomic layer real-subfield characterization holds.
 
-Proof. Fix an admissible layer. The element \(\zeta\) is primitive of order \(2^{e+2}\), so \(\mathbb Q(\zeta)\) is the cyclotomic extension of that conductor. The identification of the maximal real subfield with \(\mathcal R(\zeta)\) is Lemma 13, and the degree is Lemma 12. Every element of \(\mathcal R(\zeta)\) is real under every complex embedding by Lemma 7. For the fixed-field statement, use the host Galois specification with \(u=1\) and \(\mathrm{hcl}_e(1)=1\): the component \(\eta(\sigma)\) is \(1\) if and only if \(\sigma(\theta_H)=\theta_H\). Since \(\mathcal R(\zeta)=\mathbb Q(\theta_H)\) is contained in the host field \(H\), Lemma 5 shows that \(\sigma(\theta_H)=\theta_H\) if and only if \(\sigma\) fixes every element of \(H\) whose image in \(L\) lies in \(\mathcal R(\zeta)\). This is exactly the last clause of the characterization.
+Proof. Fix an admissible layer. The element \(\zeta\) is primitive of order \(2^{e+2}\), so \(\mathbb Q(\zeta)\) is the cyclotomic extension of that conductor. The identification of the maximal real subfield with \(\mathcal R(\zeta)\) is Lemma 13, and the degree is Lemma 12. Every element of \(\mathcal R(\zeta)\) is real under every complex embedding by Lemma 7. For the fixed-field statement, use the host Galois specification with \(u=1\) and \(\mathrm{hcl}_e(1)=1\): the component \(\eta(\sigma)\) is \(1\) if and only if \(\sigma(\theta_H)=\theta_H\). Since \(\mathcal R(\zeta)=\mathbb Q(\theta_H)\) is contained in the host field \(H\), Lemma 5 shows that if \(\sigma(\theta_H)=\theta_H\) then \(\sigma\) fixes every element of \(H\) whose image in \(L\) lies in \(\mathcal R(\zeta)\); conversely, specializing that condition to \(x=\theta_H\) yields \(\sigma(\theta_H)=\theta_H\). This is exactly the last clause of the characterization.
 
 <!-- lean: Formalism.FrobeniusOrbits.hostCMType_of -->
 **Theorem 15.** Assume the host Galois property and the host Galois specification. Then the host CM-type property holds.

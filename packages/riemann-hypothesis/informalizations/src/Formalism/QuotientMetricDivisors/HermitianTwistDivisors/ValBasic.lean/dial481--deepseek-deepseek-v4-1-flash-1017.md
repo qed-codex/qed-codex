@@ -46,7 +46,7 @@ In particular, $v_{\mathfrak p}(x)\ge 0$ for every $x\in\mathcal O_K$, since an 
 
 Conjugation acts on these valuations as follows. For $x\in\mathcal O_K$,
 $$ v_{\mathfrak p}(\tau(x))=v_{\bar{\mathfrak p}}(x). $$
-Indeed, if $x=0$ both sides vanish; otherwise $(x)$ is nonzero, and the exponent comparison for conjugated ideals gives the result. For arbitrary $a\in K$, write $a=x/y$ with $x\in\mathcal O_K$ and nonzero $y\in\mathcal O_K$. Using the quotient formula and the integral case, one obtains
+Indeed, if $x=0$ both sides vanish; otherwise $(x)$ is nonzero, and the exponent comparison for conjugated ideals gives the result. For arbitrary $a\in K$, write $a=x/y$ with $x\in\mathcal O_K$ and nonzero $y\in\mathcal O_K$. If $x=0$, then $a=0$ and both sides equal $0$. Otherwise $x$ and $y$ are both nonzero, so applying the quotient formula and the integral case gives
 $$ v_{\mathfrak p}(\tau(a))=v_{\bar{\mathfrak p}}(a). $$
 The field structure of $K$ and the injectivity of $\tau$ ensure that the relevant denominators remain nonzero.
 
@@ -58,7 +58,7 @@ where $N(\mathfrak p)$ is the absolute ideal norm.
 
 A general norm-invariance fact is used here. Let $S$ be a commutative Dedekind domain which is a finite free $\mathbb Z$-module, and let $g$ be a ring automorphism of $S$. Then for every ideal $I\subseteq S$,
 $$ N(g(I))=N(I). $$
-The proof is that $g$ induces an isomorphism of quotient rings $S/I\cong S/g(I)$, so the quotients have the same cardinality; the finite-free hypothesis ensures that these quotients are finite and that the absolute norm is the cardinality of the quotient.
+The proof is that $g$ induces an isomorphism of quotient rings $S/I\cong S/g(I)$, so the two quotients have the same cardinality (interpreting the cardinality of an infinite set as $0$). For nonzero ideals $I$, the finite-free hypothesis ensures that these quotients are finite and that the absolute norm equals the quotient cardinality; for $I=(0)$, both quotients are infinite and the absolute norm is $0$ on both sides.
 
 Applying this to $S=\mathcal O_K$ and $g=C$ gives
 $$ \ell(\bar{\mathfrak p})=\ell(\mathfrak p). $$

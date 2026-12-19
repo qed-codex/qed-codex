@@ -111,7 +111,7 @@ The inverses \(K_1^{-1}\) and \(K_2^{-1}\) are again integral because \(\mathcal
 \operatorname{diag}(d\circ\sigma)\,
 \Pi_{\sigma},
 \]
-where \(\Pi_\tau\) denotes the permutation matrix of \(\tau\). This is checked entrywise after multiplying the permutation matrices.
+where \(\Pi_\tau\) denotes the permutation matrix of \(\tau\), defined entrywise by \((\Pi_\tau)_{i,j}=1\) if \(\tau(i)=j\) and \(0\) otherwise. This is checked entrywise after multiplying the permutation matrices.
 
 **Lemma (Sorting exponents).** For any \(\varpi\in L\) and any integer vector \(\alpha:I_m\to\mathbb Z\), there exist an antitone vector \(\alpha':I_m\to\mathbb Z\) and matrices \(S_1,S_2\in\mathcal G_m(O)\) such that
 \[

@@ -22,7 +22,7 @@ Fix \(n\in\mathbb N\) and a sign function \(\varepsilon:\{1,\dots,n\}\to\{\pm1\}
 \mathfrak k_\varepsilon=\{X\in\mathfrak g_\varepsilon:XJ=JX\},\qquad
 \mathfrak p_\varepsilon=\{X\in\mathfrak g_\varepsilon:XJ=-JX\}.
 \]
-Let \(K_\varepsilon\) be the compact group of unitary matrices commuting with \(J\), and let \(\mu_\varepsilon\) be the normalized Haar measure on \(K_\varepsilon\). For \(M\in M_n(\mathbb C)\), write \(\operatorname{hs}(M)=\sum_{a,b}|M_{ab}|^2\). For a complex normed space \(W\), a function \(f:M_n(\mathbb C)\to W\) is smooth on \(\mathcal U_\varepsilon\) if near each point of \(\mathcal U_\varepsilon\) it agrees with a \(C^\infty\) function on an open subset of \(M_n(\mathbb C)\). For \(X\in M_n(\mathbb C)\) and \(g\in M_n(\mathbb C)\), set
+Let \(K_\varepsilon\) be the compact group of unitary matrices commuting with \(J\), and let \(\mu_\varepsilon\) be the normalized Haar measure on \(K_\varepsilon\). For \(M\in M_n(\mathbb C)\), write \(\operatorname{hs}(M)=\sum_{a,b}|M_{ab}|^2\). For a complex normed space \(W\), a function \(f:M_n(\mathbb C)\to W\) is smooth on \(\mathcal U_\varepsilon\) if for every \(g_0\in\mathcal U_\varepsilon\) there exist an open neighborhood \(U\subset M_n(\mathbb C)\) of \(g_0\) and a real \(C^\infty\) function \(F:U\to W\) such that \(f(g)=F(g)\) for all \(g\in U\cap\mathcal U_\varepsilon\). For \(X\in M_n(\mathbb C)\) and \(g\in M_n(\mathbb C)\), set
 \[
 D_Xf(g)=\left.\frac{d}{dt}\right|_{t=0} f\bigl(g\exp(tX)\bigr).
 \]

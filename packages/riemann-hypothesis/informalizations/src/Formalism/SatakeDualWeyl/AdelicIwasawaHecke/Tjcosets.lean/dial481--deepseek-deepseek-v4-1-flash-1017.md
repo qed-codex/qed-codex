@@ -17,7 +17,7 @@ The main result is a double-coset counting theorem for the general linear group 
 =
 \prod_{i=0}^{j-1}\bigl(q_v^{n-i}-1\bigr),
 \]
-where $q_v$ is the absolute norm of the place $v$. The proof combines an elementary double-coset criterion with the standard identification of the relevant double cosets with $j$-dimensional subspaces of the residue field, together with three arithmetic product identities.
+where $q_v$ is the absolute norm of the place $v$. The proof combines an elementary double-coset criterion with the standard identification of the relevant double cosets with $(n-j)$-dimensional subspaces of $\kappa_v^n$ (equivalently, by duality, $j$-dimensional subspaces), together with three arithmetic product identities.
 
 We use the following notation. Let $\mathbb M$ be the ordered monoid obtained by adjoining a least element $0$ to the multiplicative copy of $\mathbb Z$; its identity is $1$, and $\tau\in\mathbb M$ denotes the element corresponding to $-1\in\mathbb Z$. For a number field $F$ and a height-one prime $v$ of its ring of integers, let $F_v$ be the $v$-adic completion, let $w_v\colon F_v\to\mathbb M$ be the normalized $v$-adic valuation, and let
 \[
@@ -161,7 +161,7 @@ with the equality taken in $\mathbb Z$.
 \[
 \Gamma_{O_v,n}\,\Delta_{n,j}(\varpi)\,\Gamma_{O_v,n}.
 \]
-The standard local double-coset description identifies these cosets with the $j$-dimensional subspaces of $\kappa_v^n$. Equivalently, if $C=\lvert\mathcal C_{n,j,v}\rvert$, then counting ordered linearly independent $(n-j)$-tuples in $\kappa_v^n$ by their span gives
+The standard local double-coset description identifies these cosets with $GL_n(\kappa_v)/P_{n,j}$, where $P_{n,j}$ is the parabolic subgroup of matrices whose upper-right $j\times (n-j)$ block vanishes, and hence with the $(n-j)$-dimensional subspaces of $\kappa_v^n$ (equivalently, by duality, with the $j$-dimensional subspaces). If $C=\lvert\mathcal C_{n,j,v}\rvert$, then counting ordered linearly independent $(n-j)$-tuples in $\kappa_v^n$ by their $(n-j)$-dimensional span gives
 \[
 C\prod_{i=0}^{n-j-1}\bigl(q_v^{n-j}-q_v^i\bigr)
 =

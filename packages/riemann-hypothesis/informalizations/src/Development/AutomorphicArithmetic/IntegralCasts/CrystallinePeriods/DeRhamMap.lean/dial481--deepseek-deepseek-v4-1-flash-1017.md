@@ -59,7 +59,7 @@ $$
 \Phi_h:\mathrm{BdR}^{+}(R)\longrightarrow \mathrm{BdR}^{+}(S)
 $$
 
-is the continuous ring homomorphism on kernel-adic completions determined by $\alpha_h:\mathrm{AinfInv}(R)\to\mathrm{AinfInv}(S)$. On compatible systems of reductions modulo $I_R^n$, it sends a class $x$ to the compatible system of reductions of $\alpha_h(x)$ modulo $I_S^n$. This is well defined by Lemma 1. The construction uses the standing $p$-adic completeness hypotheses through the completion functor.
+is the continuous ring homomorphism on kernel-adic completions determined by $\alpha_h:\mathrm{AinfInv}(R)\to\mathrm{AinfInv}(S)$. On compatible systems $(x_n)_{n\ge 0}$ of reductions $x_n\in\mathrm{AinfInv}(R)/I_R^n$, it applies the induced quotient homomorphism $\overline{\alpha_h}_n:\mathrm{AinfInv}(R)/I_R^n\to\mathrm{AinfInv}(S)/I_S^n$ coordinatewise, sending $(x_n)_{n\ge 0}$ to $(\overline{\alpha_h}_n(x_n))_{n\ge 0}$ (and in particular sending the canonical image of $x\in\mathrm{AinfInv}(R)$ to the compatible system of reductions of $\alpha_h(x)$ modulo $I_S^n$). This is well defined by Lemma 1. The construction uses the standing $p$-adic completeness hypotheses through the completion functor.
 
 <!-- lean: Reformulated.AutPerF.AinfInv.map_algebraMap_padic -->
 **Lemma 3 ($\mathbb{Q}_p$-linearity on localized Witt vectors).** For every $a\in\mathbb{Q}_p$, one has
@@ -81,18 +81,16 @@ $$
 
 where $\iota_R$ and $\iota_S$ are the canonical maps into the completions.
 
-*Proof.* This is the defining property of the completion map: on the dense localized Witt-vector subring, the completion map is exactly $\alpha_h$. The kernel-adic completeness hypotheses ensure that the completion is the one used in the construction. $\square$
+*Proof.* This is the defining compatibility of the completion map with the canonical homomorphisms from the localized Witt-vector rings: for every $n\ge 0$, reducing both sides modulo $I_S^n$ gives the class of $\alpha_h(x)$ modulo $I_S^n$, so the two elements agree in the inverse limit $\mathrm{BdR}^{+}(S)$. The kernel-adic completeness hypotheses ensure that the completion is the one used in the construction. $\square$
 
 <!-- lean: Reformulated.AutPerF.BdRPlus.map_algebraMap_ainf -->
-**Lemma 5 (Naturality on Witt vectors).** For every $x\in\mathrm{Ainf}(R)$, embedded into $\mathrm{BdR}^{+}(R)$ through $\mathrm{Ainf}(R)\to\mathrm{AinfInv}(R)\to\mathrm{BdR}^{+}(R)$, one has
+**Lemma 5 (Naturality on Witt vectors).** Let $c_R:\mathrm{Ainf}(R)\to\mathrm{BdR}^{+}(R)$ and $c_S:\mathrm{Ainf}(S)\to\mathrm{BdR}^{+}(S)$ denote the canonical composite ring homomorphisms $\mathrm{Ainf}(-)\to\mathrm{AinfInv}(-)\to\mathrm{BdR}^{+}(-)$. For every $x\in\mathrm{Ainf}(R)$, one has
 
 $$
-\Phi_h(x)=\beta_h(x)
+\Phi_h(c_R(x))=c_S(\beta_h(x)).
 $$
 
-after embedding $\beta_h(x)\in\mathrm{Ainf}(S)$ into $\mathrm{BdR}^{+}(S)$.
-
-*Proof.* Apply Lemma 4 to the image of $x$ in $\mathrm{AinfInv}(R)$. The induced map on localized Witt vectors extends the induced map $\beta_h$ on $\mathrm{Ainf}$, so the two scalar embeddings agree. The localization at $p$ and the standing completeness hypotheses make the embeddings and completions available. $\square$
+*Proof.* Apply Lemma 4 to the canonical image of $x$ in $\mathrm{AinfInv}(R)$. The induced map $\alpha_h$ on localized Witt vectors is compatible with $\beta_h$ along the canonical homomorphisms $\mathrm{Ainf}(-)\to\mathrm{AinfInv}(-)$, so composing with $\iota_R$ and $\iota_S$ yields $\Phi_h(c_R(x))=c_S(\beta_h(x))$. The localization at $p$ and the standing completeness hypotheses make these canonical homomorphisms and completions available. $\square$
 
 <!-- lean: Reformulated.AutPerF.BdRPlus.map_algebraMap_padic -->
 **Lemma 6 ($\mathbb{Q}_p$-linearity on the completed period ring).** For every $a\in\mathbb{Q}_p$, the induced map $\Phi_h$ fixes the scalar $a$:
@@ -172,7 +170,7 @@ $$
 \Phi_{\mathrm{id}_R}(x)=x.
 $$
 
-*Proof.* The induced map on localized Witt vectors for the identity is the identity, and the completion map induced by the identity on the dense subring is the identity on the completion. The $p$-adic completeness hypothesis identifies the completion with the one on which the identity is taken. $\square$
+*Proof.* The induced map $\alpha_{\mathrm{id}_R}$ on localized Witt vectors is the identity, so for every $n\ge 0$ the induced quotient map $\overline{\alpha_{\mathrm{id}_R}}_n$ on $\mathrm{AinfInv}(R)/I_R^n$ is the identity. Hence $\Phi_{\mathrm{id}_R}(x)$ and $x$ have the same reduction modulo $I_R^n$ for all $n$, and therefore agree in the inverse limit $\mathrm{BdR}^{+}(R)$. The $p$-adic completeness hypothesis identifies the completion with the one on which the identity is taken. $\square$
 
 <!-- lean: Reformulated.AutPerF.BdRPlus.map_map -->
 **Lemma 11 (Composition).** For ring homomorphisms $h:R\to S$ and $g:S\to U$, and for every $x\in\mathrm{BdR}^{+}(R)$,

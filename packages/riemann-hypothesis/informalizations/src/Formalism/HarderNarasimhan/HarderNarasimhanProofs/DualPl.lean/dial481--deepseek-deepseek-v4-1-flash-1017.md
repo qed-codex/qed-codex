@@ -277,7 +277,7 @@ This is the standard relation between the different ideal and the inverse of the
 \mathfrak D_K\cdot
 \bigl(A^{\mathrm{tr}}\cap\operatorname{Ann}(N)\bigr).
 \]
-The proof uses Lemma 17 and Lemma 18: the trace dual of \(\mathcal O_K\) is the inverse different \(\mathfrak D_K^{-1}\), so multiplying by the different ideal \(\mathfrak D_K\) converts trace-integrality into integrality. Thus membership in the integral dual is obtained from membership in the trace dual by multiplication by an element of \(\mathfrak D_K\). The annihilator condition is unchanged under this scaling.
+The proof uses Lemma 17 and Lemma 18: the trace dual of \(\mathcal O_K\) is the inverse different \(\mathfrak D_K^{-1}\), so \(\mathfrak D_K\cdot\mathfrak D_K^{-1}=\mathcal O_K\). Writing \(1=\sum_i r_i\eta_i\) with \(r_i\in\mathfrak D_K\) and \(\eta_i\in\mathfrak D_K^{-1}\), any \(f\in\operatorname{dualLat}(A)\cap\operatorname{Ann}(N)\) decomposes as \(f=\sum_i r_i(\eta_i f)\) with each \(\eta_i f\in A^{\mathrm{tr}}\cap\operatorname{Ann}(N)\), giving \(f\in\mathfrak D_K\cdot(A^{\mathrm{tr}}\cap\operatorname{Ann}(N))\). Conversely, any finite sum \(\sum_i r_i g_i\) with \(r_i\in\mathfrak D_K\) and \(g_i\in A^{\mathrm{tr}}\cap\operatorname{Ann}(N)\) lies in \(\operatorname{dualLat}(A)\cap\operatorname{Ann}(N)\) because \(\mathfrak D_K\cdot\mathfrak D_K^{-1}=\mathcal O_K\) and \(\operatorname{Ann}(N)\) is an \(\mathcal O_K\)-submodule.
 
 ## Twisting by ideals and index formulas
 

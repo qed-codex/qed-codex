@@ -19,7 +19,7 @@ the \(n\)-th roots of unity (for \(n>0\)), and let \(C_n=\mathbb Q(\mu_n)\) be t
 \[
 C_n^+=\mathbb Q\bigl(\{z+z^{-1}:z\in\mu_n\}\bigr),
 \]
-the plus-cyclotomic field; for \(n>0\) this is the usual maximal real subfield of \(C_n\). For \(\ell\in\mathbb Z\), set
+the plus-cyclotomic field (using the totalized convention \(0^{-1}=0\) when \(n=0\), where \(0\in\mu_0\)); for \(n>0\) this is the usual maximal real subfield of \(C_n\). For \(\ell\in\mathbb Z\), set
 \[
 S_\ell=\{z\in K:z^2=\ell\},\qquad R_\ell=\mathbb Q(S_\ell),
 \]
@@ -58,9 +58,9 @@ so \(z\in\mu_n\). ∎
 *Proof.* By Lemma 1, \(\mu_m\subseteq \mu_n\). The field \(C_m\) is the smallest subfield of \(K\) containing \(\mathbb Q\) and \(\mu_m\), while \(C_n\) is the smallest such field containing \(\mathbb Q\) and \(\mu_n\). Hence the inclusion of generating sets gives \(C_m\le C_n\). ∎
 
 <!-- lean: Formalism.L2.Host.cycQplus_le -->
-**Lemma 3 (Plus-cyclotomic containment).** For every \(n\in\mathbb N\), \(C_n^+\le C_n\).
+**Lemma 3 (Plus-cyclotomic containment).** For every \(n\in\mathbb N\), \(C_n^+\le C_n\) (using the convention \(0^{-1}=0\) when \(n=0\)).
 
-*Proof.* For each \(z\in\mu_n\), we have \(z\in C_n\). Since \(C_n\) is a field, it is closed under inversion and addition, so \(z+z^{-1}\in C_n\). Thus every generator of \(C_n^+\) lies in \(C_n\), and by minimality of the generated subfield, \(C_n^+\le C_n\). ∎
+*Proof.* For each \(z\in\mu_n\), we have \(z\in C_n\). If \(z\neq 0\) (which holds automatically for all \(z\in\mu_n\) when \(n>0\)), then \(z^{-1}\in C_n\) because \(C_n\) is a field; if \(n=0\) and \(z=0\), then \(z^{-1}=0\in C_n\) under the convention \(0^{-1}=0\). In either case, \(z+z^{-1}\in C_n\) by additive closure. Thus every generator of \(C_n^+\) lies in \(C_n\), and by minimality of the generated subfield, \(C_n^+\le C_n\). ∎
 
 <!-- lean: Formalism.L2.Host.chiQb -->
 **Definition 1 (Quadratic character modulo a prime).** Let \(q\) be a prime. The multiplicative character

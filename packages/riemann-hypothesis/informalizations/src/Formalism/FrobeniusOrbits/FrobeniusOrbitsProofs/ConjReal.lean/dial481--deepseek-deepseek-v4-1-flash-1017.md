@@ -58,7 +58,7 @@ $$
 \{\pm1\}^2\times H_e.
 $$
 
-This is well defined because replacing $u$ by $-u$ does not change $\theta$ or the class in $H_e$. Let
+This is well defined because if $\zeta^u+\zeta^{-u}=\zeta^v+\zeta^{-v}$ for units $u,v$ modulo $2^{e+2}$, then $\zeta^{-u}(\zeta^u-\zeta^v)(\zeta^u-\zeta^{-v})=0$, so (as $\zeta$ is a primitive $2^{e+2}$-th root of unity) $u\equiv\pm v\pmod{2^{e+2}}$ and therefore $\operatorname{cl}_e(u)=\operatorname{cl}_e(v)$ in $H_e$. Let
 
 $$
 \operatorname{cc}_e=\bigl((-1,-1),1\bigr)

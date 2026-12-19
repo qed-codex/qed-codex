@@ -17,7 +17,7 @@ $$
 P_a^{(n)}=\{M\in G_n:\operatorname{InPar}_a(M)\}.
 $$
 
-This is the standard upper parabolic subgroup with Levi factor $G_a\times G_{n-a}$. For a matrix $M$, let $\operatorname{tl}_a(M)$ denote its top-left $a\times a$ block and let $\operatorname{br}_{a,b}(M)$ denote its bottom-right $b\times b$ block beginning at row and column $a+1$. The notation $\operatorname{toG}$ sends an invertible matrix to the corresponding group element (and a noninvertible matrix to the identity); in all formulas below the matrix is an invertible block, so it may be read as that block itself.
+This is the standard upper parabolic subgroup with Levi factor $G_a\times G_{n-a}$. For a matrix $M$, let $\operatorname{tl}_a(M)$ denote its $a\times a$ top-left block ($0$-indexed rows and columns $0,\dots,a-1$) and let $\operatorname{br}_{a,b}(M)$ denote the $b\times b$ block beginning at $0$-indexed row and column $a$ (i.e., entries $M_{a+i,a+j}$ for $0\le i,j<b$, extended by zero outside the matrix bounds; when $n=a+b$, this is the bottom-right $b\times b$ block). The notation $\operatorname{toG}$ sends an invertible matrix to the corresponding group element (and a noninvertible matrix to the identity); in all formulas below the matrix is an invertible block, so it may be read as that block itself.
 
 A function $\chi:G_n\to\mathbb C$ is a class function if $\chi(yxy^{-1})=\chi(x)$ for all $x,y\in G_n$. A function on $G_a\times G_b$ is bi-class if it is a class function in each variable separately.
 

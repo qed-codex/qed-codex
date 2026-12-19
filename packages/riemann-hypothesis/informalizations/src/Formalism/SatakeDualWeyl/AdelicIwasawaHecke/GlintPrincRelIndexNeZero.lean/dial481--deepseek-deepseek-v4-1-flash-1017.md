@@ -47,11 +47,11 @@ g^{-1}\operatorname{GL}_N(\iota_O)(h)g
 \]
 has all entries in \(O\).
 
-Proof. The congruence \(h\equiv 1\pmod{J_\alpha}\) means \(h=1+\alpha^2 E\) for some matrix \(E\) over \(O\). Let \(M=\operatorname{GL}_N(\iota_O)(h)\). Then \(M=1+\alpha^2\operatorname{GL}_N(\iota_O)(E)\). Since the scalar \(\alpha\) commutes with matrix entries,
+Proof. The congruence \(h\equiv 1\pmod{J_\alpha}\) means \(h=1+\alpha^2 E\) for some matrix \(E\) over \(O\). Let \(M=\operatorname{GL}_N(\iota_O)(h)\). Let \(\widetilde{\iota}_O:M_N(O)\to M_N(L)\) denote entrywise inclusion of matrices. Then \(M=1+\alpha^2\widetilde{\iota}_O(E)\). Since the scalar \(\alpha\) commutes with matrix entries,
 \[
-g^{-1}Mg=1+(\alpha g^{-1})\operatorname{GL}_N(\iota_O)(E)(\alpha g).
+g^{-1}Mg=1+(\alpha g^{-1})\widetilde{\iota}_O(E)(\alpha g).
 \]
-By hypothesis, \(\alpha g^{-1}\) and \(\alpha g\) have entries in \(O\), and \(\operatorname{GL}_N(\iota_O)(E)\) has entries in \(O\). Hence the right-hand side has entries in \(O\). \(\square\)
+By hypothesis, \(\alpha g^{-1}\) and \(\alpha g\) have entries in \(O\), and \(\widetilde{\iota}_O(E)\) has entries in \(O\). Hence the right-hand side has entries in \(O\). \(\square\)
 
 <!-- lean: Formalism.UG.P.glint_princ_le_map_conj -->
 **Proposition 3 (Principal congruence subgroup lies in a conjugate of the integral group).** Under the hypotheses of Lemma 2,

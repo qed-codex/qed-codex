@@ -18,7 +18,7 @@ The central object is the real function \(u\mapsto u\log u-u\). The note records
 \[
 \varphi(u)=u\log u-u.
 \]
-Here \(\log\) denotes the natural logarithm.
+Here \(\log:\mathbb R\to\mathbb R\) denotes the natural logarithm extended to all of \(\mathbb R\) by \(\log 0=0\) and \(\log x=\log|x|\) for \(x<0\) (in particular, \(\varphi(0)=0\)).
 
 <!-- lean: Formalism.LatticeIndexTer.PhIncr -->
 **Definition 2 (Increment-estimate proposition).** The increment-estimate proposition is the assertion that for all real \(u,v\),
@@ -97,4 +97,4 @@ where \(r_i!\) denotes the usual factorial of the row length \(r_i\).
 \sum_{i=0}^{q_0-1}\log(r_i!) - q_0^2\log(r_0+q_0)
 \le \log(P(\mu)),
 \]
-where \(q_0\) is the length of column \(0\), \(r_0\) is the length of row \(0\), and the logarithms are taken after regarding the natural numbers \(r_i!\), \(q_0\), \(r_0\), and \(P(\mu)\) as real numbers.
+where \(q_0\) is the length of column \(0\), \(r_0\) is the length of row \(0\), and the logarithms are taken after regarding the natural numbers \(r_i!\), \(q_0\), \(r_0\), and \(P(\mu)\) as real numbers (with \(\log 0=0\), so that the term \(q_0^2\log(r_0+q_0)\) vanishes for the empty Young diagram).

@@ -79,7 +79,7 @@ By the standard decomposition theorem for characters of finite groups, every cha
 
 We now fix a prime $g$ and write $F=\mathbb F_g=\mathbb Z/g\mathbb Z$. For $d\ge0$, write $G_d=\operatorname{GL}_d(F)$. A cusp parameter is a pair $c=(d,\xi)$ where $\xi:G_d\to\mathbb C$; its degree is $d$. For a finite list $\mathcal C$ of cusp parameters, the total degree is the sum of the degrees of its entries.
 
-An irreducible character on $G_d$ is cuspidal if $d>0$, it is irreducible, and its proper two-block Harish-Chandra restrictions vanish at the identity pair $(1,1)$ for every $1\le a<d$, where for $a,b,n\ge 0$ we let $P_{a,n}\subset G_n$ be the parabolic subgroup of matrices $x$ with $x_{ij}=0$ whenever $j<a\le i$, write $\operatorname{tl}_a(x)$ and $\operatorname{br}_{a,b}(x)$ for the $a\times a$ top-left and $b\times b$ bottom-right blocks of $x$, and define
+An irreducible character on $G_d$ is cuspidal if $d>0$, it is irreducible, and its proper two-block Harish-Chandra restrictions vanish at the identity pair $(1,1)$ for every $1\le a<d$, where for $a,b,n\ge 0$ (using $0$-based matrix indices $0\le i,j<n$) we let $P_{a,n}\subset G_n$ be the parabolic subgroup of matrices $x$ with $x_{ij}=0$ whenever $j<a\le i$, write $\operatorname{tl}_a(x)$ for the $a\times a$ matrix $(x_{ij})_{0\le i,j<a}$ and $\operatorname{br}_{a,b}(x)$ for the $b\times b$ matrix $(x_{a+i,a+j})_{0\le i,j<b}$ (with out-of-range entries set to $0$; when $a+b=n$ these are the $a\times a$ top-left and $b\times b$ bottom-right blocks of $x$), and define
 
 $$
 \operatorname{res}_{a,b}\chi(h_1,h_2)
@@ -125,7 +125,7 @@ $$
 |P_{a,n}|^{-1}\sum_{\substack{y\in G_n\\ y^{-1}xy\in P_{a,n}}}\alpha\bigl(\widetilde{\operatorname{tl}}_a(y^{-1}xy)\bigr)\,\beta\bigl(\widetilde{\operatorname{br}}_{a,b}(y^{-1}xy)\bigr),
 $$
 
-where $\widetilde{M}\in G_m$ equals $M$ when $M$ is invertible and $1$ otherwise. For a finite list $C=((d_1,\xi_1),\dots,(d_r,\xi_r))$ of cusp parameters, define the iterated Harish-Chandra product $H_C:G_n\to\mathbb C$ recursively by $H_\varnothing(x)=1$ and $H_{(d,\xi)::C'}=\operatorname{hc}_{d,\deg(C')}(\xi,H_{C'})$ (at level $n$, with $H_{C'}$ evaluated at level $\deg(C')$). Given a finite list $\mathcal Q=((P_1,c_1),\dots,(P_r,c_r))$ of pairs with $c_i=(d_i,\xi_i)$, write $H_{\mathcal Q}=H_{(c_1,\dots,c_r)}$ on $G_D$ where $D=\sum_i d_i$. The resulting character is invariant under permutations of the list.
+where $\widetilde{M}\in G_m$ equals $M$ when $M$ is invertible and $1$ otherwise. For a finite list $C=((d_1,\xi_1),\dots,(d_r,\xi_r))$ of cusp parameters, define the iterated Harish-Chandra product $H_C:G_n\to\mathbb C$ recursively by $H_\varnothing(x)=1$ and $H_{(d,\xi)::C'}=\operatorname{hc}_{d,\deg(C')}(\xi,H_{C'})$ (at level $n$, with $H_{C'}$ evaluated at level $\deg(C')$). Given a finite list $\mathcal Q=((P_1,c_1),\dots,(P_r,c_r))$ of pairs with $c_i=(d_i,\xi_i)$, write $H_{\mathcal Q}=H_{(c_1,\dots,c_r)}$ on $G_D$ where $D=\sum_i d_i$. When each $\xi_i$ is a character (in particular, when each $P_i$ is a cusp polynomial for $c_i$), the resulting function $H_{\mathcal Q}$ is a character and is invariant under permutations of the list.
 
 For $n\ge0$ and a function $\chi:G_n\to\mathbb C$, a polynomial $f\in F[X]$ is a label for $\chi$ if there exists a finite list $\mathcal Q=((P_1,c_1),\dots,(P_r,c_r))$ such that each $P_i$ is a cusp polynomial for $c_i$, the total degree of the cusp parameters is $n$, the product of the $P_i$ is $f$, and
 

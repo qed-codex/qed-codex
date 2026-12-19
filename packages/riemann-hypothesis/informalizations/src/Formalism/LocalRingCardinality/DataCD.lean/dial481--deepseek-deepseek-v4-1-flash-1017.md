@@ -37,7 +37,7 @@ Thus \(E\) identifies a matrix with a complex-valued function on pairs of indice
 
 An additive Haar measure \(\lambda\) on \(\mathfrak g_{P,Q}\) is called Ω-Lebesgue if the map
 $$
-\Phi(X,Y)=E(X+iY),\qquad \Phi(X,Y)(i,j)=X_{ij}+iY_{ij},
+\Phi(X,Y)=E(X+iY),\qquad \Phi(X,Y)(a,b)=X_{ab}+iY_{ab},
 $$
 from \(\mathfrak g_{P,Q}\times\mathfrak g_{P,Q}\) to the complex vector space of all matrix entries pushes the product measure \(\lambda\otimes\lambda\) to the standard volume measure:
 $$

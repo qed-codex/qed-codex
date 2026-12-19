@@ -21,7 +21,7 @@ $$
 
 for all positive integers $r,s$.
 
-For a prime $p$ and $d\ge 0$, write $G_{p,d}=\mathrm{GL}_d(\mathbb F_p)$. For $a,b,m\ge 0$, let $P_{a,m}\subset G_{p,m}$ be the parabolic subgroup of matrices $y$ with $y_{ij}=0$ whenever $j<a\le i$, write $\operatorname{tl}_a(y)$ and $\operatorname{br}_{a,b}(y)$ for the $a\times a$ top-left and $b\times b$ bottom-right blocks of $y$, and write $\widetilde{M}\in G_{p,k}$ for $M$ if $M$ is invertible and $1$ otherwise. Define the two-block Harish-Chandra restriction of $\chi:G_{p,m}\to\mathbb C$ by
+For a prime $p$ and $d\ge 0$, write $G_{p,d}=\mathrm{GL}_d(\mathbb F_p)$. For $a,b,m\ge 0$ (using $0$-based matrix indices), let $P_{a,m}\subset G_{p,m}$ be the parabolic subgroup of matrices $y$ with $y_{ij}=0$ whenever $j<a\le i$, write $\operatorname{tl}_a(y)=(y_{i,j})_{0\le i,j<a}$ for the $a\times a$ top-left block and $\operatorname{br}_{a,b}(y)=(y_{a+i,a+j})_{0\le i,j<b}$ for the $b\times b$ block starting at $(a,a)$ (both extended by zero outside the matrix bounds; when $a+b=m$, $\operatorname{br}_{a,b}(y)$ is the bottom-right $b\times b$ block), and write $\widetilde{M}\in G_{p,k}$ for $M$ if $M$ is invertible and $1$ otherwise. Define the two-block Harish-Chandra restriction of $\chi:G_{p,m}\to\mathbb C$ by
 
 $$
 \operatorname{res}_{a,b}\chi(h_1,h_2)

@@ -21,10 +21,11 @@ For \(X\in M_n\), say that \(X\) satisfies the lower-left vanishing condition at
 \[
 X=\begin{pmatrix} A & C\\ 0 & D\end{pmatrix},
 \]
-with \(A\in M_a\), \(C\in M_{a\times b}\), and \(D\in M_b\). Let \(T_a(X)\in M_a\) be the top-left \(a\times a\) block and let \(E_{a,b}(X)\in M_b\) be the bottom-right \(b\times b\) block:
+with \(A\in M_a\), \(C\in M_{a\times b}\), and \(D\in M_b\). Let \(T_a(X)\in M_a\) and \(E_{a,b}(X)\in M_b\) be defined (in \(0\)-based indexing) by
 \[
-(T_a(X))_{i,j}=X_{i,j},\qquad (E_{a,b}(X))_{i,j}=X_{a+i,a+j}.
+(T_a(X))_{i,j}=X_{i,j},\qquad (E_{a,b}(X))_{i,j}=X_{a+i,a+j},
 \]
+with the convention that an entry is \(0\) whenever either index is at least \(n\) (so when \(n=a+b\), these are the top-left \(a\times a\) and bottom-right \(b\times b\) blocks of \(X\)).
 For any \(m\), let \(\gamma_m\colon M_m\to G_m\) be the map which sends an invertible matrix to the corresponding general-linear element and sends a noninvertible matrix to the identity.
 
 **Lemma (canonical general-linear element).** If \(Y\in M_m\) is invertible, then the underlying matrix of \(\gamma_m(Y)\) is \(Y\). This is immediate from the definition and is used below to compare products of invertible block matrices with products in \(G_a\) and \(G_b\).
@@ -58,7 +59,7 @@ Then the map
 \pi\colon P\to G_a\times G_b,\qquad
 \pi(p)=\bigl(\gamma_a(T_a(p)),\,\gamma_b(E_{a,b}(p))\bigr)
 \]
-is a group homomorphism. For \(p,p'\in P\), the elements \(p,p',pp'\) all satisfy the lower-left vanishing condition. The multiplicativity assumptions give the corresponding identities for the top-left and bottom-right blocks, and the invertibility assumptions together with the canonical-element lemma identify \(\gamma\) of a product with the product of the corresponding \(\gamma\)'s. Comparing underlying matrices in each factor proves \(\pi(pp')=\pi(p)\pi(p')\).
+is a group homomorphism. For \(p,p'\in P\), the elements \(p,p',pp'\) all satisfy the lower-left vanishing condition. The multiplicativity assumptions give the corresponding identities for \(T_a\) and \(E_{a,b}\), and the invertibility assumptions together with the canonical-element lemma identify \(\gamma\) of a product with the product of the corresponding \(\gamma\)'s. Comparing underlying matrices in each factor proves \(\pi(pp')=\pi(p)\pi(p')\).
 
 Now assume \(n=a+b\). Let
 \[

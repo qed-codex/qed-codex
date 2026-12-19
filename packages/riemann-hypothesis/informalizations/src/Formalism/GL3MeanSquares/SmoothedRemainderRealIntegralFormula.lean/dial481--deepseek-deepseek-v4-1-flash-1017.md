@@ -204,8 +204,9 @@ q+1\le Q,
 \[
 \#\mathcal Z_{\sigma,Q}
 \le
-10^{88}\left(10^{421}Q^{99}\right)^{1-\sigma}.
+\max\!\left(0,\,10^{88}\left(10^{421}Q^{99}\right)^{1-\sigma}\right),
 \]
+where the real power is interpreted via the totalized real power function clamped to \([0,\infty]\) (so that for \(Q<1\), where \(\mathcal Z_{\sigma,Q}=\varnothing\), the inequality holds vacuously, while for \(Q>0\) it reads \(\#\mathcal Z_{\sigma,Q}\le 10^{88}(10^{421}Q^{99})^{1-\sigma}\)).
 
 <!-- lean: Formalism.HermitianLattices.GL2PrimeSums.BadChars -->
 **Definition 16 (Exceptional characters).** For a real number \(Q\), define \(\mathcal B_Q\) to be the set of pairs \((q,\chi)\), where \(q\in\mathbb N\), \(\chi\) is a primitive complex Dirichlet character modulo \(q+1\), and

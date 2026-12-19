@@ -85,13 +85,13 @@ For the first identity, compute
 \[
 (e_1\star_K f)(g)=\sum_{x\in G/K} e_1(\dot x)\,f(\dot x^{-1}g).
 \]
-By Lemmas 8 and 9, \(e_1(\dot x)=1\) exactly when \(x\) is the identity coset, and is \(0\) otherwise. Thus only the identity term remains. Its representative \(\dot 1\) lies in \(K\). Since \(\dot 1\in K\), also \(\dot 1^{-1}\in K\), so bi-\(K\)-invariance applied with left factor \(\dot 1^{-1}\) and right factor \(1\) gives \(f(\dot 1^{-1}\cdot g\cdot 1)=f(g)\), that is, \(f(\dot 1^{-1}g)=f(g)\). Hence \(e_1\star_K f=f\).
+By Lemmas 8 and 9, \(e_1(\dot x)=1\) when \(x\) is the identity coset, and \(e_1(\dot x)=0\) when \(x\) is not the identity coset. Thus all terms with \(x\ne 1K\) vanish, leaving only the identity term, where \(e_1(\dot 1)=1\). Its representative \(\dot 1\) lies in \(K\). Since \(\dot 1\in K\), also \(\dot 1^{-1}\in K\), so bi-\(K\)-invariance applied with left factor \(\dot 1^{-1}\) and right factor \(1\) gives \(f(\dot 1^{-1}\cdot g\cdot 1)=f(g)\), that is, \(f(\dot 1^{-1}g)=f(g)\). Hence \(e_1\star_K f=f\).
 
 For the second identity,
 \[
 (f\star_K e_1)(g)=\sum_{x\in G/K} f(\dot x)\,e_1(\dot x^{-1}g).
 \]
-The factor \(e_1(\dot x^{-1}g)\) is nonzero exactly when \(\dot x^{-1}g\in K\), equivalently when \(x\) is the left coset of \(g\). At that term, \(\dot x^{-1}g\in K\), so \(g=\dot x k\) for some \(k\in K\), and right bi-invariance of \(f\) gives \(f(g)=f(\dot x\cdot 1\cdot k)=f(\dot x)\). Thus the whole sum equals \(f(g)\), proving \(f\star_K e_1=f\).
+For \(x\ne gK\), we have \(\dot x^{-1}g\notin K\), so \(e_1(\dot x^{-1}g)=0\) and that term vanishes. Only the term \(x=gK\) remains; there \(\dot x^{-1}g\in K\), so \(e_1(\dot x^{-1}g)=1\), and writing \(g=\dot x k\) for some \(k\in K\), right bi-invariance of \(f\) gives \(f(g)=f(\dot x\cdot 1\cdot k)=f(\dot x)\). Thus the whole sum equals \(f(g)\), proving \(f\star_K e_1=f\).
 
 Let \(\Gamma\le G\) be a subgroup, let \(W\) be an \(R\)-module, and let \(\rho\) be a representation of \(\Gamma\) on \(W\) over \(R\). Let \(\mathcal A_R(\Gamma,K,\rho)\) be the space of functions \(\varphi:G\to W\) satisfying
 \[

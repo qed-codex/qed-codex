@@ -241,7 +241,7 @@ $$
 
 On the other hand, the section-action lemma for $\rho_{2,T_\chi}$ gives $\rho_{2,T_\chi}(S_2(\mathrm{blk}(1,1,2,1,y)))v = \chi(\det \mathrm{blk}(1,1,2,1,y))v = \chi(1\cdot\det y)v = \chi(u)v$. Since $v\ne0$, we get $\chi'(u)=\chi(u)$. Conversely, if $\chi'=\chi$, the fixed-vector condition follows from the principal-congruence lemma, the unipotent condition follows because such unipotent matrices have determinant $1$, and the block condition follows from the determinant formula for block-diagonal matrices.
 
-Next, let $\pi$ be a representation of $\operatorname{GL}_n(K)$ on $V$, let $\sigma$ be a representation of $\operatorname{GL}_a(K)$ on $W$, and let $\nu_1,\nu_2:K^\times\to\mathbb C^\times$. We say that $\pi$ maps to the induced representation with parameters $(\nu_1,\nu_2)$ if there exists a nonzero complex-linear map $\Lambda:V\to W$ such that for every $s\in\operatorname{GL}_n(K)$ whose lower-left $(n-a)\times a$ block is zero, with upper-left block $x\in\operatorname{GL}_a(K)$ and lower-right block $y\in\operatorname{GL}_b(K)$, one has
+Next, for integers $a,b\ge 0$, let $\pi$ be a representation of $\operatorname{GL}_n(K)$ on $V$, let $\sigma$ be a representation of $\operatorname{GL}_a(K)$ on $W$, and let $\nu_1,\nu_2:K^\times\to\mathbb C^\times$. For an $n\times n$ matrix $M$ over $K$, write $\operatorname{entN}(M,r,c)=M_{rc}$ if $0\le r,c<n$ and $0$ otherwise (zero-padding outside the matrix bounds). We say that $\pi$ maps to the induced representation of type $(a,b)$ with target $\sigma$ and parameters $(\nu_1,\nu_2)$ if there exists a nonzero complex-linear map $\Lambda:V\to W$ such that for all $s\in\operatorname{GL}_n(K)$, $x\in\operatorname{GL}_a(K)$, and $y\in\operatorname{GL}_b(K)$ satisfying $s_{ij}=0$ whenever $j<a\le i$, $x_{ij}=\operatorname{entN}(s,i,j)$ for all $0\le i,j<a$, and $y_{ij}=\operatorname{entN}(s,a+i,a+j)$ for all $0\le i,j<b$, one has
 
 $$
 \Lambda(\pi(s)v)
@@ -252,7 +252,7 @@ $$
 for all $v\in V$.
 
 <!-- lean: GlobalTheory.GLp.Model.mapsToInd_det -->
-**Theorem (maps to induced for the two-dimensional determinant representation).** For characters $\mu,\nu_1,\nu_2:K^\times\to\mathbb C^\times$, the representation $\rho_{2,\mu}$ maps to the induced representation with parameters $(\nu_1,\nu_2)$ and trivial target character $\rho_{1,1}$ if and only if
+**Theorem (maps to induced for the two-dimensional determinant representation).** For characters $\mu,\nu_1,\nu_2:K^\times\to\mathbb C^\times$, the representation $\rho_{2,\mu}$ maps to the induced representation of type $(1,1)$ with target $\rho_{1,1}$ and parameters $(\nu_1,\nu_2)$ if and only if
 
 $$
 \nu_1=\mu\quad\text{and}\quad\nu_2=\mu.
@@ -273,7 +273,7 @@ $$
 Cancelling $\Lambda(1)$, and then setting $d=1$ and $a=1$, yields $\nu_1(a)=\mu(a)$ and $\nu_2(d)=\mu(d)$. Conversely, if $\nu_1=\nu_2=\mu$, take $\Lambda$ to be the identity map on $\mathbb C$. For an upper-triangular $2\times 2$ matrix with diagonal blocks $x$ and $y$, the determinant is $\det x\det y$, so both sides agree.
 
 <!-- lean: GlobalTheory.GLp.Model.mapsToInd_of_too_large -->
-**Theorem (vacuous maps-to-induced case).** For arbitrary characters $\mu,\mu',\nu_1,\nu_2:K^\times\to\mathbb C^\times$, the representation $\rho_{1,\mu}$ maps to the induced representation with parameters $(\nu_1,\nu_2)$ and target $\rho_{1,\mu'}$. Indeed, here $n=a=b=1$, and the block-extraction condition would force the lower-right $1\times 1$ block of a $1\times 1$ matrix to be zero, contradicting invertibility. Thus the defining condition is vacuous, and the identity map works.
+**Theorem (vacuous maps-to-induced case).** For arbitrary characters $\mu,\mu',\nu_1,\nu_2:K^\times\to\mathbb C^\times$, the representation $\rho_{1,\mu}$ maps to the induced representation of type $(1,1)$ with target $\rho_{1,\mu'}$ and parameters $(\nu_1,\nu_2)$. Indeed, here $n=a=b=1$, so the offset extraction condition requires $y_{00}=\operatorname{entN}(s,1,1)=0$ (because index $1$ is out of bounds for a $1\times 1$ matrix), contradicting the invertibility of $y\in\operatorname{GL}_1(K)$. Thus the defining condition is vacuous, and the identity map works.
 
 For an element $e=\sum_x c_x[x]$ in the complex group algebra of $G_a$, define
 
@@ -382,7 +382,7 @@ $$
 \end{cases}
 $$
 
-where an exponent $m$ witnessing $z=\gamma_d^m$ is chosen in the definition. In the applications below, $x$ is a root of unity, so the value is independent of the choice.
+where an exponent $m$ witnessing $z=\gamma_d^m$ is chosen in the definition. In the applications below, $x^{p^d-1}=1$, so $\tau_L(x)^{p^d-1}=1$, and since $\operatorname{ord}(\gamma_d)=p^d-1$, the value $\tau_L(x)^m$ is independent of the choice of $m$.
 
 <!-- lean: GlobalTheory.GLp.Model.theta_eq -->
 **Theorem (theta identity).** Let $(L,\chi,c)$ be a character label. For $y\in G_1$ and any root $z\in E$ of the characteristic polynomial of $y$,
@@ -399,7 +399,7 @@ $$
 z=\operatorname{emb}(\omega^m)=\gamma_1^m.
 $$
 
-By the character-label condition, $\chi(\omega)=\tau_L(\operatorname{emb}(c))$. Therefore
+By the character-label condition, $\chi(\omega)=\tau_L(\operatorname{emb}(c))$. Moreover, since $c\in k^\times$, we have $c^{p-1}=1$ and thus $\operatorname{emb}(c)^{p-1}=1$, so $\theta_L(1,\operatorname{emb}(c),\gamma_1^m)=\tau_L(\operatorname{emb}(c))^m$ regardless of the chosen witness for $z=\gamma_1^m$. Therefore
 
 $$
 D_\chi(y)=\chi(\omega^m)=\tau_L(\operatorname{emb}(c))^m
@@ -441,7 +441,7 @@ Z(\alpha)=\sum_{s\in G}[s]\,\frac{\alpha(1)}{|G|}\alpha(s^{-1})
 \in \mathbb C[G].
 $$
 
-For $a,b,n\ge0$ and an $n\times n$ matrix $A$ over $k$, let $\operatorname{TL}_a(A)\in M_a(k)$ be its upper-left $a\times a$ block, let $\operatorname{BR}_{a,b}(A)\in M_b(k)$ be its $b\times b$ block starting at offset $(a,a)$ (zero-padded when indices exceed $n$), and for $B\in M_m(k)$ let $\operatorname{toG}(B)\in G_m$ be $B$ if $B$ is invertible and $1$ otherwise. For functions $\alpha:G_a\to\mathbb C$, $\beta:G_b\to\mathbb C$, the Harish-Chandra induction $\operatorname{hc}_{a,b}^{(n)}(\alpha,\beta):G_n\to\mathbb C$ is the normalized parabolic average $|\mathcal P_{a,n}|^{-1}\sum_{w\in G_n, w^{-1}xw\in\mathcal P_{a,n}}\alpha(\operatorname{toG}(\operatorname{TL}_a(w^{-1}xw)))\beta(\operatorname{toG}(\operatorname{BR}_{a,b}(w^{-1}xw)))$, where $\mathcal P_{a,n}=\{g\in G_n : g_{ij}=0\text{ whenever }j<a\le i\}$ is the upper block-triangular subgroup for $(a,n-a)$; for a list $(\sigma_1,\dots,\sigma_k)$ of functions on $G_{d_1},\dots,G_{d_k}$, the iterated Harish-Chandra induction $\operatorname{hcL}(\sigma_1,\dots,\sigma_k):G_n\to\mathbb C$ is defined recursively by $\operatorname{hcL}(\varnothing)=1$ and $\operatorname{hcL}(\sigma_1,\sigma_2,\dots,\sigma_k)=\operatorname{hc}_{d_1,e}^{(n)}(\sigma_1,\operatorname{hcL}(\sigma_2,\dots,\sigma_k))$ with $e=\sum_{j\ge2}d_j$. For a label datum $L$, an integer $n$, and a polynomial $f\in k[X]$, we say that a function $\alpha:G_n\to\mathbb C$ satisfies the label condition for $L$ and $f$ if there exists a finite list of pairs $(P_j,\sigma_j)$ such that each $\sigma_j:G_{d_j}\to\mathbb C$ is $L$-cuspidal of type $P_j$, $\sum_j d_j=n$, $f=\prod_j P_j$, and $\langle \alpha,\operatorname{hcL}(\sigma_1,\dots,\sigma_k)\rangle\ne0$. Define
+For $a,b,n\ge0$ and an $n\times n$ matrix $A$ over $k$, let $\operatorname{TL}_a(A)\in M_a(k)$ be its upper-left $a\times a$ block and let $\operatorname{BR}_{a,b}(A)\in M_b(k)$ be its $b\times b$ block starting at offset $(a,a)$ (both zero-padded via $\operatorname{entN}$ when indices exceed $n$), and for $B\in M_m(k)$ let $\operatorname{toG}(B)\in G_m$ be $B$ if $B$ is invertible and $1$ otherwise. For functions $\alpha:G_a\to\mathbb C$, $\beta:G_b\to\mathbb C$, the Harish-Chandra induction $\operatorname{hc}_{a,b}^{(n)}(\alpha,\beta):G_n\to\mathbb C$ is the normalized parabolic average $|\mathcal P_{a,n}|^{-1}\sum_{w\in G_n, w^{-1}xw\in\mathcal P_{a,n}}\alpha(\operatorname{toG}(\operatorname{TL}_a(w^{-1}xw)))\beta(\operatorname{toG}(\operatorname{BR}_{a,b}(w^{-1}xw)))$, where $\mathcal P_{a,n}=\{g\in G_n : g_{ij}=0\text{ whenever }j<a\le i\}$ is the upper block-triangular subgroup for $(a,n-a)$; for a list $(\sigma_1,\dots,\sigma_m)$ of functions on $G_{d_1},\dots,G_{d_m}$, the iterated Harish-Chandra induction $\operatorname{hcL}^{(n)}(\sigma_1,\dots,\sigma_m):G_n\to\mathbb C$ is defined recursively by $\operatorname{hcL}^{(n)}(\varnothing)=1$ and $\operatorname{hcL}^{(n)}(\sigma_1,\sigma_2,\dots,\sigma_m)=\operatorname{hc}_{d_1,e}^{(n)}\bigl(\sigma_1,\operatorname{hcL}^{(e)}(\sigma_2,\dots,\sigma_m)\bigr)$ with $e=\sum_{j\ge2}d_j$. For a label datum $L$, an integer $n$, and a polynomial $f\in k[X]$, we say that a function $\alpha:G_n\to\mathbb C$ satisfies the label condition for $L$ and $f$ if there exists a finite list of pairs $(P_j,\sigma_j)$ ($1\le j\le m$) such that each $\sigma_j:G_{d_j}\to\mathbb C$ is $L$-cuspidal of type $P_j$, $\sum_j d_j=n$, $f=\prod_j P_j$, and $\langle \alpha,\operatorname{hcL}^{(n)}(\sigma_1,\dots,\sigma_m)\rangle\ne0$. Define
 
 $$
 e_L(n,f)=\sum_{\alpha} Z(\alpha),

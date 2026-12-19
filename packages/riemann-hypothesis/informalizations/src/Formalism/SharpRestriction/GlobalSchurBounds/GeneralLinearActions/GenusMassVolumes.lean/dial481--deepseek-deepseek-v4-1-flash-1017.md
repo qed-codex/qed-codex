@@ -74,7 +74,7 @@ be the ring homomorphism induced by \(\operatorname{id}_R\otimes\sigma\), so tha
 <!-- lean: Formalism.MainNotions.GlobalTheoryTheory.GenusMassVolumes.JR -->
 **Definition (Matrix after coefficient extension).** For \(J\in M_M(E)\), let
 \[
-J_R=J\otimes 1\in M_M(R\otimes_F E),
+J_R=1\otimes J\in M_M(R\otimes_F E),
 \]
 meaning \( (J_R)_{ij}=\operatorname{incl}_R(J_{ij})\).
 
@@ -362,13 +362,13 @@ is the finite adele supported at \(v\), with value \(y\) at \(v\) and zero at al
 \]
 
 <!-- lean: Formalism.MainNotions.GlobalTheoryTheory.GenusMassVolumes.psiInf -->
-**Definition (Infinite component of an adelic character).** For an adelic character \(\psi\) and \(x\in\mathbb A_{F,\infty}\),
+**Definition (Infinite component of an additive character).** For an additive character \(\psi:\mathbb A_F\to\mathbb C\) and \(x\in\mathbb A_{F,\infty}\),
 \[
 \psi_\infty(x)=\psi(\operatorname{pairA}(x,0)).
 \]
 
 <!-- lean: Formalism.MainNotions.GlobalTheoryTheory.GenusMassVolumes.psiV -->
-**Definition (Local component of an adelic character).** For a height-one prime \(v\), \(y\in F_v\), and an adelic character \(\psi\),
+**Definition (Local component of an additive character).** For a height-one prime \(v\), \(y\in F_v\), and an additive character \(\psi:\mathbb A_F\to\mathbb C\),
 \[
 \psi_v(y)=\psi\bigl(\operatorname{pairA}(0,\operatorname{single}_v(y))\bigr).
 \]
@@ -444,7 +444,7 @@ where \(w\) runs over the infinite places, define
 \[
 \Phi_f(X)=\prod_v{}'\Phi_v(\operatorname{projV}_v X),
 \]
-where the product is the restricted product over the places \(v\).
+where \(\prod_v{}'\) denotes the finite-support product (\(\operatorname{finprod}\)): the product over all height-one primes \(v\) where the factor differs from \(1\) if there are finitely many such \(v\), and \(1\) otherwise.
 
 <!-- lean: Formalism.MainNotions.GlobalTheoryTheory.GenusMassVolumes.map_mem_HermR -->
 **Theorem (Entrywise extension of Hermitian matrices).** Let \(F,E\) be fields with an \(F\)-algebra structure, let \(R\) be a commutative \(F\)-algebra, let \(\sigma:E\to E\) be an \(F\)-algebra endomorphism, let \(T\in M_n(E)\), and suppose

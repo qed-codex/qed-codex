@@ -68,7 +68,7 @@ $$
 $$
 is finite.
 
-Since \(X\) is finitely generated and each generator lies in the saturation of \(Y\) by \(R^\circ\), one can choose a common nonzero divisor \(d\) with \(dX\subseteq Y\). Then \(d(X_p)\subseteq Y_p\), so the quotient \(X_p/(X_p\cap Y_p)\) is annihilated by the nonzero element \(d\). The localized quotient is a finitely generated module over the discrete valuation ring \(R_p\) and is annihilated by a nonzero element, hence it has finite length.
+Since \(X\) is finitely generated and each generator lies in the saturation of \(Y\) by \(R^\circ\), one can choose a common nonzero divisor \(d\) with \(dX\subseteq Y\). Then \(d(X_p)\subseteq Y_p\), so the quotient \(X_p/(X_p\cap Y_p)\) is annihilated by the nonzero element \(d\). If \(p=(0)\), then \(R_p=K\) is a field, so the nonzero divisor \(d\) is a unit and the localized quotient vanishes, hence has finite length. Otherwise \(R_p\) is a discrete valuation ring, and the localized quotient is a finitely generated \(R_p\)-module annihilated by the nonzero element \(d\), hence has finite length (equivalently, if \(X\) is generated over \(R\) by \(n\) elements, then directly over \(R\) it is a quotient of \((R/(d))^n\), which has finite length over the Dedekind domain \(R\)).
 
 <!-- lean: Formalism.EigenvalueLevelCeiling.idxRules_le_locS -->
 **Lemma 4 (Two lattices in the same rational space are mutually saturated).** Let \(W\) be a \(K\)-subspace of \(V\), and let \(X,Y\subseteq V\) be \(R\)-submodules. If the \(K\)-span of \(X\) equals \(W\) and the \(K\)-span of \(Y\) equals \(W\), then \(X\subseteq (R^\circ)^{-1}Y\).

@@ -122,7 +122,7 @@ For the proof, fix \(x\in\Lambda_I(\mathcal N)\). By the dual criterion it suffi
 Since \(y\in\Lambda_I(\mathcal D)\), the vector \(I(y)(c)\) lies in \(D_c\); hence \(sI(y)(c)\in N_c^{\vee_\Phi}\). Because \(I(x)(c)\in N_c\), the integrality of the dual gives \(\Phi(I(x)(c),sI(y)(c))\in\mathcal O_K\). Writing \(DG=g(c)k_c\), each summand equals \(k_c\Phi(I(x)(c),sI(y)(c))\), and the sum is therefore integral.
 
 <!-- lean: Formalism.DivisionValues.class_sum_dual_le_fixed -->
-**Theorem 4 (Class-sum dual containment for invariant lattices).** Let \(H\in M_n(K)\), let \(Cl\) be finite, and let \(V\) be finite-dimensional over \(K\). Let \(\Phi\) be a symmetric nondegenerate sesquilinear form on \(V\). For each \(c\in Cl\), let \(\Gamma_c\) be a finite group with a unitary representation \(\rho_c\colon\Gamma_c\to \mathrm{GL}_K(V)\), so that
+**Theorem 4 (Class-sum dual containment for invariant lattices).** Let \(H\in M_n(K)\), let \(Cl\) be finite, and let \(V\) be finite-dimensional over \(K\). Let \(\Phi\) be a Hermitian (i.e., conjugate-symmetric: \(\sigma(\Phi(x,y))=\Phi(y,x)\)) nondegenerate sesquilinear form on \(V\). For each \(c\in Cl\), let \(\Gamma_c\) be a finite group with a unitary representation \(\rho_c\colon\Gamma_c\to \mathrm{GL}_K(V)\), so that
 \[
 \Phi(\rho_c(\gamma)x,\rho_c(\gamma)y)=\Phi(x,y)
 \]
@@ -177,7 +177,7 @@ P'E'=I_n,
 \qquad
 (E')^*H'(I_{n'}-E'P')=0.
 \]
-Let \(Cl\) be finite, let \(V\) be finite-dimensional over \(K\), and let \(\Phi\) be a symmetric nondegenerate sesquilinear form on \(V\). For each \(c\), let \(\Gamma_c\) be a finite group with a unitary representation \(\rho_c\). Let \(I\colon K^{n'}\to(Cl\to V)\) be injective, and assume that its image is exactly the space of functions fixed by all \(\rho_c(\Gamma_c)\). Assume \(B_{H'}\) has the class-sum decomposition with weights \(g(c)=|\Gamma_c|\). Let \(\mathcal N=(N_c)\) and \(\mathcal D=(D_c)\) be families of \(\mathcal O_K\)-submodules of \(V\), with each \(N_c\) a \(K\)-lattice, and let \(s\in\mathbb N\). Assume:
+Let \(Cl\) be finite, let \(V\) be finite-dimensional over \(K\), and let \(\Phi\) be a Hermitian (i.e., conjugate-symmetric: \(\sigma(\Phi(x,y))=\Phi(y,x)\)) nondegenerate sesquilinear form on \(V\). For each \(c\), let \(\Gamma_c\) be a finite group with a unitary representation \(\rho_c\). Let \(I\colon K^{n'}\to(Cl\to V)\) be injective, and assume that its image is exactly the space of functions fixed by all \(\rho_c(\Gamma_c)\). Assume \(B_{H'}\) has the class-sum decomposition with weights \(g(c)=|\Gamma_c|\). Let \(\mathcal N=(N_c)\) and \(\mathcal D=(D_c)\) be families of \(\mathcal O_K\)-submodules of \(V\), with each \(N_c\) a \(K\)-lattice, and let \(s\in\mathbb N\). Assume:
 \[
 y\in N_c^{\vee_\Phi}\Longrightarrow s y\in D_c,
 \qquad

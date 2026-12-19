@@ -107,7 +107,7 @@ $$
 Thus $N^\sharp$ is the unique representative of $U$ in $s$. \(\square\)
 
 <!-- lean: Formalism.ThetaLiftIndependence.classRepsDefinite -->
-**Theorem 5 (Definiteness of class representatives).** Let $K$ be a number field with involution $\star$, let $O_K$ be its ring of integers, and let $V$ be a finite-dimensional $K$-vector space. Let $h\colon V\to\operatorname{Hom}_K(V,K)$ be a star-linear form that is symmetric and positive definite, meaning that for every nonzero $x\in V$,
+**Theorem 5 (Definiteness of class representatives).** Let $K$ be a number field with involution $\star$, let $O_K$ be its ring of integers, and let $V$ be a finite-dimensional $K$-vector space. Let $h\colon V\to\operatorname{Hom}_K(V,K)$ be a star-linear form that is Hermitian-symmetric (meaning $\star(h(x)(y))=h(y)(x)$ for all $x,y\in V$) and positive definite, meaning that for every nonzero $x\in V$,
 $$
 \operatorname{tr}_{K/\mathbb Q}\bigl(h(x)(x)\bigr)>0
 $$
@@ -120,7 +120,7 @@ w_h(U)=\frac{1}{n};
 $$
 3. there exists a positive integer $D$ such that for every $U\in\mathcal G_h(L)$ the product $D w_h(U)$ is an integer.
 
-*Proof.* The proof uses two finiteness facts from the ambient theory. First, under the symmetry and positive definiteness of $h$ and the finite-dimensionality of $V$, the automorphism group $\operatorname{Aut}_h(U)$ is finite for every $U\in\mathcal G_h(L)$. Second, again under these hypotheses and the $K$-lattice condition on $L$, there exists a finite set $s_0$ of $O_K$-submodules such that every member of $s_0$ lies in $\mathcal G_h(L)$, and every member of $\mathcal G_h(L)$ is isometric to some member of $s_0$.
+*Proof.* The proof uses two finiteness facts from the ambient theory. First, under the Hermitian symmetry and positive definiteness of $h$ and the finite-dimensionality of $V$, the automorphism group $\operatorname{Aut}_h(U)$ is finite for every $U\in\mathcal G_h(L)$. Second, again under these hypotheses and the $K$-lattice condition on $L$, there exists a finite set $s_0$ of $O_K$-submodules such that every member of $s_0$ lies in $\mathcal G_h(L)$, and every member of $\mathcal G_h(L)$ is isometric to some member of $s_0$.
 
 For each $U\in\mathcal G_h(L)$, the group $\operatorname{Aut}_h(U)$ is finite and nonempty, because the identity automorphism lies in it. Hence its cardinality is a positive integer. Applying Theorem 4 to the finite covering set $s_0$ gives a finite set $s$ of class representatives for $\mathcal G_h(L)$, proving the first assertion. For the second assertion, take $n=\lvert \operatorname{Aut}_h(U)\rvert$; by definition $w_h(U)=1/n$.
 

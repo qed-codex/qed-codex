@@ -123,7 +123,7 @@ such that \(T_u\in \mathfrak p_{u,v}\) for every \(v\in V_u\).
 \[
 \mathrm{split}_{u,i,\mathfrak q}\bigl(\overline{\Pi_{G,i}}\otimes 1\bigr)
 \]
-has \(\mathfrak q\)-adic valuation \(<1\).
+has multiplicative \(\mathfrak q\)-adic valuation \(<1\) (equivalently, lies in the maximal ideal of \(\mathcal O_{F_{\mathfrak q}}\), i.e., has positive additive \(\mathfrak q\)-adic valuation).
 
 <!-- lean: Formalism.BasicNotions.PiTLevel -->
 **Definition 6 (Prime \(T\) level condition).** The datum \(X\) satisfies the \(T\)-level condition for \(lev\) if for every \(u\in\mathcal W\), every \(v\in V_u\), and every

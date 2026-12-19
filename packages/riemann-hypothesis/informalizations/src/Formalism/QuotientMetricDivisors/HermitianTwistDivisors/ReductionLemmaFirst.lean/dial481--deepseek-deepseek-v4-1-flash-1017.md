@@ -143,4 +143,4 @@ v_{\mathfrak p}\!\left(\operatorname{Gram}_{\Gamma_{P,H}}(e)\right)
 with \(l\) on the right-hand side viewed in \(K\).
 
 <!-- lean: Formalism.DivisionValues.reduction_lemma_first -->
-**Theorem (First reduction lemma).** The first reduction proposition stated above holds. To prove it, apply the local bound for quotient Gram determinants to the given data. The \(\mathcal O_K\)-lattice condition on \(M\) supplies the required finite generation, and all remaining hypotheses of the local bound are exactly those of the reduction proposition; the conclusions are identical.
+**Theorem (First reduction lemma).** The first reduction proposition stated above holds. To prove it, apply the local bound for quotient Gram determinants to the given data. The \(\mathcal O_K\)-lattice condition on \(M\) supplies the required finite generation, all remaining hypotheses of the local bound are included among those of the reduction proposition (the additional assumptions on total complexity, \(K_0\), \(\nu_0\), \(H\), \(P\), and the \(K\)-span of \(M\) are unused), and the conclusions are identical.

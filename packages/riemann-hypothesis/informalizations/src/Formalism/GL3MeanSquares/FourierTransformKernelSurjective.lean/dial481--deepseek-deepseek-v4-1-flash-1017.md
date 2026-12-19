@@ -381,8 +381,9 @@ where \(K\circ D\circ G\) means first apply \(G\), then \(D\), then \(K\), and \
 \]
 and let \(\mathcal F_\chi\) be the additive Fourier transform
 \[
-(\mathcal F_\chi\phi)(x)=\sum_{f\in k^r,\ f\ne0}\chi(\langle f,x\rangle)\phi(f).
+(\mathcal F_\chi\phi)(x)=\sum_{f\in k^r,\ f\ne0}\chi(\langle f,x\rangle)\phi(f),
 \]
+where \(\langle f,x\rangle=\sum_{i=1}^{r} f_i x_i\) is the standard bilinear pairing on \(k^r\).
 For every function \(\psi_v:k^r\to\mathbb C\) satisfying \((V\psi_v)(x)=0\) for all nonzero \(x\), there exists \(\phi:k^r\to\mathbb C\) such that \((\mathcal P\phi)(f)=0\) for all nonzero \(f\) and
 \[
 (\mathcal F_\chi\phi)(x)=\psi_v(x)

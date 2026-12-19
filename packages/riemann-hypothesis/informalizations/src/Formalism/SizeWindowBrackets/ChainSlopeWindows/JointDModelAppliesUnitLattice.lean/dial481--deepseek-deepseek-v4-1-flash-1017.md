@@ -366,7 +366,7 @@ and
 \iff
 \forall i,\ U_i^{\mathsf H}U_i=1.
 \]
-Here \(\operatorname{Bram}(C,U)_i=C_iU_i\), and \(\operatorname{Isom}(U)\) means \(\forall i,\ U_i^{\mathsf H}U_i=1\). The first equality follows because reindexing commutes with matrix multiplication. The second follows because reindexing is a ring isomorphism, preserves conjugate transpose, and fixes the identity matrix.
+Here \(\operatorname{Bram}(C,U)_i=C_iU_i\), and \(\operatorname{Isom}(U)\) means \(\forall i,\ U_i^{\mathsf H}U_i=1\). The first equality follows because reindexing commutes with matrix multiplication. The second follows because reindexing commutes with conjugate transpose and matrix multiplication (canceling the inner bijection \(e^{\mathrm f}_i\)), and the square reindexing on \(M_{\iota_i,\iota_i}(\mathbb C)\) along \((e_i,e_i)\) is bijective and fixes the identity matrix.
 
 <!-- lean: Formalism.LFunctionChainParameters.MatrixLatticeEstimates.first_family_transfer_holds -->
 **Theorem 19 (First-family transfer).** Let \(I\) be a finite type, let \(\alpha\) be a finite type, and for each \(i\in I\) let \(\iota_i\) be a finite type with decidable equality. Let \(C_i\in M_{\alpha,\iota_i}\), let \(\gamma\colon I\to\mathbb R\), and let \(\eta\in\mathbb R\). Then

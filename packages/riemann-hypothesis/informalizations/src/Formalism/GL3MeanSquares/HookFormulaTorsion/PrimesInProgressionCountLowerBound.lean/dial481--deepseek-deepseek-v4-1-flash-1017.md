@@ -19,7 +19,7 @@ We write
 \qquad
 E_{\theta,\beta}(x)=\operatorname{Li}(x)-\theta\,\operatorname{Li}(x^\beta)
 \]
-for \(\theta\in\{-1,0,1\}\) and \(\beta>0\). We also write
+for \(\theta\in\{-1,0,1\}\) and \(\beta\in\mathbb R\) (with \(0\cdot\operatorname{Li}(x^\beta)=0\) regardless of \(\beta\)). We also write
 \[
 \rho_{A,\alpha;B}(x)
 =
@@ -81,7 +81,7 @@ W\frac{X-u^6}{\log X}
 \]
 when \(X=u^{12}\) is large. The condition \(B^{60}\le X\) allows one to choose \(u\ge1024\) with \(X=u^{12}\); then \(\sqrt X=u^6\), \(X^{1/3}=u^4\), and \(u^6\le X/2\). Since \(E_{\theta,\beta}\) is nonnegative at \(u^6\), this yields the asserted lower bound for \(E_{\theta,\beta}(X)\).
 
-For the interval bound, set \(X'=X(1+h)\). The condition \(B^7\le hX^{1/3}=hu^4\) implies \(h>0\), and the approximation hypothesis is applied at both \(X\) and \(X'\). Subtracting the two error inequalities and using \(X'\le2X\) gives
+For the interval bound, set \(X'=X(1+h)\). The condition \(B^7\le hX^{1/3}=hu^4\) implies \(h>0\), and the approximation hypothesis is applied at both \(X\) and \(X'\). Applying the derivative lower bound on \([X,X']\) with auxiliary scale \(Z=u^8\) (so \(Z\le X\le X'\le Z^2\)) and using \(X'\le 2X\le X^2\) (since \(X\ge 1296\)) to obtain \(\log X'\le 2\log X\) gives
 \[
 E_{\theta,\beta}(X')-E_{\theta,\beta}(X)
 \ge
@@ -89,7 +89,7 @@ E_{\theta,\beta}(X')-E_{\theta,\beta}(X)
 \ge
 \frac{W h X}{2\log X}.
 \]
-The error terms are bounded by \(\rho_{C_r,c_r;B}(X)\le h/100\). The crude upper bounds for \(E_{\theta,\beta}(X)\) and \(E_{\theta,\beta}(X')\) follow from \(E_{\theta,\beta}(4)\le6\) and from \(\operatorname{Li}(Y)\le3Y/\log Y\) for \(Y\ge1296\). The second counting component is controlled by
+Subtracting the two approximation inequalities at \(X\) and \(X'\) then bounds \(G(N_1(X')-N_1(X))\) from below by \(E_{\theta,\beta}(X')-E_{\theta,\beta}(X)\) minus the error terms and \(GN_2(X')\). The error terms are bounded by \(\rho_{C_r,c_r;B}(X)\le h/100\). The crude upper bounds for \(E_{\theta,\beta}(X)\) and \(E_{\theta,\beta}(X')\) follow from \(E_{\theta,\beta}(4)\le6\) and from \(\operatorname{Li}(Y)\le3Y/\log Y\) for \(Y\ge1296\). The second counting component is controlled by
 \[
 N_2(X')\le2\sqrt{X'}\le4u^6,
 \]

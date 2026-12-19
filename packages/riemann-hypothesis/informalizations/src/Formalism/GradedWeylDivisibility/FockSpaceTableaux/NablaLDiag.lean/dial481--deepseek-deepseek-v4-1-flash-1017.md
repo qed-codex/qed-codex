@@ -27,7 +27,7 @@ Second, diagonal row action scales row-weighted homogeneous polynomials: for eve
 \[
 \rho_{\Delta_u}(f)=\left(\prod_{r=1}^k u_r^{\lambda_r}\right)f.
 \]
-Third, for a commutative domain \(R\), field \(K\), injective algebra homomorphism \(\alpha:R\to K\), natural numbers \(k,n\), and vector \(\nu\in\mathbb N^n\), a polynomial in \(R[x_{r,c}]\) is weighted homogeneous of column degree \(\nu\) if each monomial occurring with nonzero coefficient has total degree \(\nu_c\) in the variables \(x_{1,c},\dots,x_{k,c}\) for every \(c\in\{1,\dots,n\}\). Adjoining one extra variable \(z\), let \(\iota:R[x_{r,c}]\to R[x_{r,c},z]\) be the inclusion fixing each \(x_{r,c}\), and for \(1\le l,j\le n\) let \(C_{l,j}:R[x_{r,c}]\to R[x_{r,c},z]\) be the \(R\)-algebra homomorphism sending \(x_{r,j}\mapsto x_{r,j}+z\,x_{r,l}\) and \(x_{r,c}\mapsto x_{r,c}\) for \(c\ne j\). Define the dual Weyl submodule \(D_R(\nu)\subseteq R[x_{r,c}]\) to be the \(R\)-submodule of all polynomials that are weighted homogeneous of column degree \(\nu\) and satisfy \(C_{l,j}(f)=\iota(f)\) for all \(1\le l<j\le n\). A weight basis \(b=(b_i)_{i\in I}\) in \(R[x_{r,c}]\) with row weights \(\mu_i\in\mathbb N^k\) is an \(R\)-linearly independent family spanning \(D_R(\nu)\) such that each \(b_i\) is row-weighted homogeneous of weight \(\mu_i\). For \(C\in M_k(K)\), let \(\mathcal N_C=\{F\in K[x_{r,c}] : \rho_C(F)\in\alpha_*(D_R(\nu))\}\), where \(\alpha_*\) denotes coefficient extension along \(\alpha\). The third hypothesis states that whenever \(C\in M_k(K)\) has nonzero determinant, the family
+Third, for a commutative domain \(R\), field \(K\), injective algebra homomorphism \(\alpha:R\to K\), natural numbers \(k,n\), and vector \(\nu\in\mathbb N^n\), a polynomial in \(R[x_{r,c}]\) is weighted homogeneous of column degree \(\nu\) if each monomial occurring with nonzero coefficient has total degree \(\nu_c\) in the variables \(x_{1,c},\dots,x_{k,c}\) for every \(c\in\{1,\dots,n\}\). Adjoining one extra variable \(z\), let \(\iota:R[x_{r,c}]\to R[x_{r,c},z]\) be the inclusion fixing each \(x_{r,c}\), and for \(1\le l,j\le n\) let \(C_{l,j}:R[x_{r,c}]\to R[x_{r,c},z]\) be the \(R\)-algebra homomorphism sending \(x_{r,j}\mapsto x_{r,j}+z\,x_{r,l}\) and \(x_{r,c}\mapsto x_{r,c}\) for \(c\ne j\). Define the dual Weyl submodule \(D_R(\nu)\subseteq R[x_{r,c}]\) to be the \(R\)-submodule of all polynomials that are weighted homogeneous of column degree \(\nu\) and satisfy \(C_{l,j}(f)=\iota(f)\) for all \(1\le l<j\le n\). A weight basis \(b=(b_i)_{i\in I}\) in \(R[x_{r,c}]\) with row weights \(\mu_i\in\mathbb N^k\) is an \(R\)-linearly independent family spanning \(D_R(\nu)\) such that each \(b_i\) is row-weighted homogeneous of weight \(\mu_i\). Let \(\alpha_*:R[x_{r,c}]\to K[x_{r,c}]\) be the ring homomorphism applying \(\alpha\) to each coefficient. For \(C\in M_k(K)\), let \(\mathcal N_C=\{F\in K[x_{r,c}] : \rho_C(F)\in\alpha_*(D_R(\nu))\}\), where \(\alpha_*(D_R(\nu))\) denotes the image of \(D_R(\nu)\) under \(\alpha_*\) (an \(R\)-submodule of \(K[x_{r,c}]\), not its \(K\)-span). The third hypothesis states that whenever \(C\in M_k(K)\) has nonzero determinant, the family
 \[
 \left(\rho_{C^{-1}}(\alpha_*(b_i))\right)_{i\in I}
 \]
@@ -43,7 +43,7 @@ Then the family
 \[
 \left(\pi_i^{-1}\,\rho_{G^{-1}}(\alpha_*(b_i))\right)_{i\in I}
 \]
-is \(R\)-linearly independent in \(K[x_{r,c}]\), and its \(R\)-span is the subspace \(\mathcal N_{G\Delta_t}\).
+is \(R\)-linearly independent in \(K[x_{r,c}]\), and its \(R\)-span is the \(R\)-submodule \(\mathcal N_{G\Delta_t}\).
 
 **Proof.** Since \(K\) is a field and each \(t_r\ne0\), the diagonal matrix \(\Delta_t\) is invertible, with inverse \(\Delta_t^{-1}=\Delta_{t^{-1}}\), where \(t^{-1}_r=t_r^{-1}\). Its determinant is \(\prod_r t_r\), which is nonzero, hence a unit in \(K\). Therefore
 \[
@@ -57,7 +57,7 @@ By contravariant multiplicativity of row action, applied to \(G^{-1}\) and \(\De
 =\rho_{\Delta_t^{-1}G^{-1}}
 =\rho_{G^{-1}}\circ \rho_{\Delta_t^{-1}}.
 \]
-Now each \(b_i\) is row-weighted homogeneous of weight \(\mu_i\), and coefficient extension along \(\alpha\) preserves row weights. Hence the diagonal scaling hypothesis, applied with \(u=t^{-1}\) and \(\lambda=\mu_i\), gives
+Now each \(b_i\) is row-weighted homogeneous of weight \(\mu_i\), and applying \(\alpha_*\) preserves row weights. Hence the diagonal scaling hypothesis, applied with \(u=t^{-1}\) and \(\lambda=\mu_i\), gives
 \[
 \rho_{\Delta_t^{-1}}(\alpha_*(b_i))
 =\left(\prod_{r=1}^k (t_r^{-1})^{\mu_i(r)}\right)\alpha_*(b_i)

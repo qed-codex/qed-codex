@@ -30,10 +30,10 @@ The refined index function \(B^{(\mathrm{ref})}_{r_{\mathrm{blk}},t_{\mathrm{blk
 B^{(\mathrm{ref})}_{r_{\mathrm{blk}},t_{\mathrm{blk}}}(i)=
 \begin{cases}
 0,& \mathrm{val}(i)<r_{\mathrm{blk}},\\
-\left\lfloor (\mathrm{val}(i)-r_{\mathrm{blk}})/t_{\mathrm{blk}}\right\rfloor+1,& \mathrm{val}(i)\ge r_{\mathrm{blk}}.
+\left\lfloor (\mathrm{val}(i)-r_{\mathrm{blk}})/t_{\mathrm{blk}}\right\rfloor+1,& \mathrm{val}(i)\ge r_{\mathrm{blk}},
 \end{cases}
 \]
-Thus the first \(r_{\mathrm{blk}}\) indices form one block and the remaining indices are divided into consecutive blocks of size \(t_{\mathrm{blk}}\).
+where division is natural-number division (with the convention \(q/0=0\)). When \(t_{\mathrm{blk}}>0\), the first \(r_{\mathrm{blk}}\) indices (if any) form block \(0\) and the remaining indices are divided into consecutive blocks of size \(t_{\mathrm{blk}}\) (with the last block possibly smaller); when \(t_{\mathrm{blk}}=0\), this agrees with \(B^{(2)}_{r_{\mathrm{blk}}}\).
 
 <!-- lean: Formalism.L2.DIV.blockTri -->
 **Definition (Block-triangular subgroup).** Let \(\mathcal{R}_{\mathrm{mat}}\) be a commutative ring, let \(N_{\mathrm{mat}}\) be a natural number, and let \(B_{\mathrm{blk}}:\mathrm{Fin}(N_{\mathrm{mat}})\to\mathbb{N}\) be a block index. The block-triangular subgroup \(G_{\mathrm{tri}}(B_{\mathrm{blk}})\) is the subgroup of \(\mathrm{GL}_{N_{\mathrm{mat}}}(\mathcal{R}_{\mathrm{mat}})\) consisting of matrices \(g\) such that
@@ -220,7 +220,7 @@ or
 \[
 \mathrm{val}(i)+1=\rho_{\mathrm{sym}},\quad \mathrm{val}(j)=\rho_{\mathrm{sym}}+k_{\mathrm{sym}}.
 \]
-Thus one removes the two superdiagonal edges whose targets are \(\rho_{\mathrm{sym}}\) and \(\rho_{\mathrm{sym}}+k_{\mathrm{sym}}\), and inserts the long edge from \(\rho_{\mathrm{sym}}-1\) to \(\rho_{\mathrm{sym}}+k_{\mathrm{sym}}\).
+Thus, when \(0<\rho_{\mathrm{sym}}\), \(0<k_{\mathrm{sym}}\), and \(\rho_{\mathrm{sym}}+k_{\mathrm{sym}}<r_{\mathrm{uni}}\), one removes the two superdiagonal edges whose targets are \(\rho_{\mathrm{sym}}\) and \(\rho_{\mathrm{sym}}+k_{\mathrm{sym}}\), and inserts the long edge from \(\rho_{\mathrm{sym}}-1\) to \(\rho_{\mathrm{sym}}+k_{\mathrm{sym}}\) (with the corresponding boundary degeneracies when \(\rho_{\mathrm{sym}}=0\), \(k_{\mathrm{sym}}=0\), or \(\rho_{\mathrm{sym}}+k_{\mathrm{sym}}\ge r_{\mathrm{uni}}\)).
 
 <!-- lean: Formalism.L2.DIV.edgeHom -->
 **Definition (Edge-sum character).** Let \(H\le \mathrm{GL}_{r_{\mathrm{uni}}}(\mathcal{R}_{\mathrm{uni}})\), let \(E_{\mathrm{edge}}\) be a decidable edge relation, and suppose:
@@ -945,7 +945,7 @@ Equivalently, \(\mathrm{Gam}(c)\) is the preimage of \(K\) under \(\mathrm{conjI
 \[
 \mathrm{minkExp}(N,p)=\sum_{i=0}^{N}\left\lfloor\frac{N}{p^i(p-1)}\right\rfloor,
 \]
-where the quotient is natural-number division, so it is the floor of the rational quotient and the result is a natural number; \(p-1\) is natural subtraction.
+where the quotient is natural-number division (so it equals the floor of the rational quotient when \(p\ge 2\), and evaluates to \(0\) when \(p\le 1\) under the convention \(N/0=0\)) and \(p-1\) is natural subtraction.
 
 <!-- lean: Formalism.L2.DIV.minkNum -->
 **Definition (Minkowski number).** For a natural number \(N\),

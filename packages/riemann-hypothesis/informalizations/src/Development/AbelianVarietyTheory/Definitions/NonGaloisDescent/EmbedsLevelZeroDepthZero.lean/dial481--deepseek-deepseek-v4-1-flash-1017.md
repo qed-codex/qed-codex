@@ -452,22 +452,24 @@ and is intertwining for $I^{(2)}_e(\pi)$ and the corresponding level-zero Jacque
 
 ## 7. Finite standard block identifications
 
-Let $F$ be a field, $N,h$ natural numbers, and $d:\{0,\dots,h-1\}\to\mathbb N$. Let
+Let $F$ be a field and $N$ a natural number. For any finite linearly ordered set $A$, any family of finite sets $(M_a)_{a\in A}$, and any bijection
 
 $$
-e:\coprod_{a<h}\operatorname{Fin}(d(a))\longrightarrow \operatorname{Fin}(N)
+e:\coprod_{a\in A}M_a\longrightarrow \operatorname{Fin}(N),
 $$
 
-be a bijection. Let $\beta_e(j)=a$ when $e^{-1}(j)=(a,i)$.
+let $\beta_e(j)=a$ when $e^{-1}(j)=(a,i)$.
 
 <!-- lean: GlobalTheory.LocGL.unipRad_eq_of_le -->
-Let $\operatorname{unipRad}(e)\subseteq\operatorname{GL}_N(F)$ be the unipotent radical of the standard block upper-triangular parabolic for $e$, consisting of all $g\in\operatorname{GL}_N(F)$ such that $g_{e(a,i),e(b,j)}=0$ whenever $b<a$ and $g_{e(a,i),e(a,j)}=\delta_{ij}$ for all $a<h$ and $i,j<d(a)$. For a block-labeling $c:\operatorname{Fin}(N)\to\mathbb N$, define the strict unipotent radical $\operatorname{unipRadical}(c)=\{g\in\operatorname{GL}_N(F) : g_{ij}=\delta_{ij}\text{ whenever }c_j\le c_i\}$. If
+Let $\operatorname{unipRad}(e)\subseteq\operatorname{GL}_N(F)$ be the unipotent radical of the standard block upper-triangular parabolic for $e$, consisting of all $g\in\operatorname{GL}_N(F)$ such that $g_{e(a,i),e(b,j)}=0$ whenever $b<a$ and $g_{e(a,i),e(a,j)}=\delta_{ij}$ for all $a\in A$ and $i,j\in M_a$. For a block-labeling $c:\operatorname{Fin}(N)\to\mathbb N$, define the strict unipotent radical $\operatorname{unipRadical}(c)=\{g\in\operatorname{GL}_N(F) : g_{ij}=\delta_{ij}\text{ whenever }c_j\le c_i\}$. If
 
 $$
 c_j\le c_i\quad\Longleftrightarrow\quad \beta_e(j)\le \beta_e(i)
 $$
 
-for all $i,j$, then the unipotent radical $\operatorname{unipRad}(e)$ equals $\operatorname{unipRadical}(c)$.
+for all $i,j\in\operatorname{Fin}(N)$, then the unipotent radical $\operatorname{unipRad}(e)$ equals $\operatorname{unipRadical}(c)$.
+
+Now specialize to $A=\{0,\dots,h-1\}$, a tuple $d:\{0,\dots,h-1\}\to\mathbb N$ with $M_a=\operatorname{Fin}(d(a))$, and a bijection $e:\coprod_{a<h}\operatorname{Fin}(d(a))\to\operatorname{Fin}(N)$.
 
 <!-- lean: GlobalTheory.LocGL.unipRad_eq_unipRadical -->
 Taking $c=\beta_e$ gives
@@ -495,11 +497,13 @@ $$
 $$
 
 <!-- lean: GlobalTheory.LocGL.coe_leviTwo_symm -->
-Likewise, for the two-block Levi equivalence,
+Likewise, for $r,t\in\mathbb N$ with $h_N:r+t=N$ and any two-block labeling $c:\operatorname{Fin}(N)\to\mathbb N$ satisfying $c_i=c_j \iff (i<r \iff j<r)$ for all $i,j$ (a proof term $h_c$ of $\operatorname{Parabolic.IsTwoBlock}(r,c)$), the inverse of the finite two-block Levi equivalence $\operatorname{Parabolic.leviTwo}(h_N,h_c):\operatorname{levi}_F(c)\xrightarrow{\sim}\operatorname{GL}_r(F)\times\operatorname{GL}_t(F)$ (as distinct from the opposite-direction Levi identification used in Section 6) satisfies
 
 $$
-(\operatorname{leviTwo})^{-1}(x)=\operatorname{emb}_2(\operatorname{stdSum})(x).
+(\operatorname{Parabolic.leviTwo}(h_N,h_c))^{-1}(x)=\operatorname{emb}_2(\operatorname{stdSum}(h_N))(x)
 $$
+
+in $\operatorname{GL}_N(F)$ for all $x\in\operatorname{GL}_r(F)\times\operatorname{GL}_t(F)$.
 
 <!-- lean: GlobalTheory.LocGL.finInd -->
 For the finite block data, the induced representation from the Levi subgroup through the parabolic determined by $e$ is the parabolic induction obtained by composing the Levi representation with the standard Levi equivalence.
@@ -514,7 +518,7 @@ If $U=U'$ are subgroups of $G_S(\kappa)$, the fixed-vector space under $\Lambda(
 Hence, for finite block data, the parahoric representation $I_e(\pi)$ is equivalent to the restricted representation obtained from $L_0(\pi)$.
 
 <!-- lean: GlobalTheory.LocGL.parahoricInv₂Equiv -->
-In the two-block case, $I^{(2)}_e(\pi)$ is equivalent to the corresponding two-block restriction of $L_0(\pi)$.
+For the standard two-block decomposition $h_N:r+t=N$ and bijection $\operatorname{stdSum}(h_N):\operatorname{Fin}(r)\sqcup\operatorname{Fin}(t)\to\operatorname{Fin}(N)$, the representation $I^{(2)}_{\operatorname{stdSum}(h_N)}(\pi)$ is equivalent to the two-block restriction $\operatorname{Parabolic.twoRes}(h_N,\operatorname{isTwoBlock\_twoBlocks}(N,r))(L_0(\pi))$.
 
 ## 8. Characters, tame lifts, and determinant characters
 
@@ -576,7 +580,19 @@ Given any character $\chi$ of $\kappa^\times$, any uniformizer $\varpi$, and any
 If $\nu$ is unramified, meaning that $\nu(x)=1$ whenever $v(x)=1$, then $\det_\nu$ is trivial on $\mathcal K_S$.
 
 <!-- lean: GlobalTheory.LocGL.deltaHalf_of_mem_leviK -->
-The product over blocks of the half-modulus determinant character is trivial on the integral Levi subgroup $\operatorname{Lev}_e$.
+Let $|\cdot|_k:k^\times\to\mathbb R_{>0}$ be the normalized absolute value of $k$ (the distributive Haar character of multiplication on $k$), and for $s\in\mathbb C$ write $|\cdot|_k^s:k^\times\to\mathbb C^\times$ for the unramified character $x\mapsto |x|_k^s$. For the ordered block decomposition indexed by $A$ with block-set family $m=(M_a)_{a\in A}$, define the block modulus exponents
+
+$$
+\operatorname{modExp}_m(a)=\sum_{b>a}|M_b|-\sum_{b<a}|M_b|
+$$
+
+and the half-modulus character $\delta^{1/2}_m:\prod_{a\in A}G_{M_a}\to\mathbb C^\times$ by
+
+$$
+\delta^{1/2}_m(g)=\prod_{a\in A}|\det(g_a)|_k^{\operatorname{modExp}_m(a)/2}.
+$$
+
+Then $\delta^{1/2}_m(g)=1$ for every $g\in\operatorname{Lev}_e$.
 
 <!-- lean: GlobalTheory.LocGL.isUnram_mul -->
 The unramified characters are closed under multiplication
@@ -732,5 +748,3 @@ Two representations $\pi$ and $\sigma$ of $G_S$ are inertially equivalent if the
 - If $\nu$ is unramified, then twisting by $\det_\nu$ does not change the level-zero representation: $L_0(\pi\otimes\det_\nu)\cong L_0(\pi)$.
 <!-- lean: GlobalTheory.LocGL.InertEquiv.levelZero -->
 - If $\pi$ and $\sigma$ are inertially equivalent, then their level-zero representations are equivalent.
-
-Finally, the extension construction is natural: equal representation data give equal extended representations. The standard two-block equivalence depends only on the given equality $r+t=N$, not on the particular proof term.

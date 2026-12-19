@@ -102,7 +102,7 @@ $$
 
 Equivalently, $M$ is a permutation of the list obtained by concatenating $N$ with $t$ copies of $T_{\chi_1}$, then $t$ copies of $T_{\chi_2}$, and so on through $T_{\chi_s}$.
 
-Now let $\pi$ be a complex representation of $\mathrm{GL}_n(\mathbb{Q}_p)$ on a complex vector space $V$. Let $r,t\ge 0$, and let $\chi_1,\ldots,\chi_s:\mathbb{F}_p^\times\to\mathbb{C}^\times$. For a matrix $M$ over $\mathbb{F}_p$ and an integer $c$, say that $M$ is block upper triangular at the cut $c$ if $M_{uv}=0$ whenever $v<c\le u$. Also, the $t\times t$ diagonal block beginning at row and column $c$ means the submatrix $M_{c+i,c+j}$ for $0\le i,j<t$.
+Now let $\pi$ be a complex representation of $\mathrm{GL}_n(\mathbb{Q}_p)$ on a complex vector space $V$. Let $r,t\ge 0$, and let $\chi_1,\ldots,\chi_s:\mathbb{F}_p^\times\to\mathbb{C}^\times$. For a matrix $M$ over $\mathbb{F}_p$ and an integer $c$, say that $M$ is block upper triangular at the cut $c$ if $M_{uv}=0$ whenever $v<c\le u$. Also, extend an $n\times n$ matrix $M$ over $\mathbb{F}_p$ by setting $M_{uv}=0$ whenever $u\ge n$ or $v\ge n$, so that the top-left $r\times r$ block $(M_{i,j})_{0\le i,j<r}$ and the $t\times t$ diagonal block $(M_{c+i,c+j})_{0\le i,j<t}$ beginning at row and column $c$ are defined for all $r,c,t\ge 0$ (even when $r>n$ or $c+t>n$).
 
 <!-- lean: GlobalTheory.GLp.Supp.chainVecs -->
 Define the chain-vector subspace

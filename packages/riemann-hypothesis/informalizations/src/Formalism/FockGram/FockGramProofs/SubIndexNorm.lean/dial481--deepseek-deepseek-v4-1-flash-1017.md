@@ -11,7 +11,7 @@ license: "CC-BY-4.0"
 
 # Mathematical Exposition
 
-The main result is the submodule index formula: for a finite free module over a commutative ring that is itself finite free over the integers, a submodule free of the same rank has index equal to the absolute algebra norm of the determinant of its basis relative to a basis of the ambient module. The proof matches the two bases by an isomorphism, views the inclusion followed by this isomorphism as an endomorphism, and compares determinants before and after forgetting scalars to the integers.
+The main result is the submodule index formula: for a finite free module over a commutative ring that is itself finite free over the integers, a submodule free of the same rank has index equal to the absolute algebra norm of the determinant of its basis relative to a basis of the ambient module. The proof matches the two bases by an isomorphism, views this isomorphism followed by the inclusion as an endomorphism, and compares determinants before and after forgetting scalars to the integers.
 
 <!-- lean: Formalism.E.indexEqNormDet -->
 **Theorem 1 (Submodule index formula).** Let $R$ be a commutative ring and let $M$ be an additive abelian group with an $R$-module structure. Assume $R$ is free and finite as a $\mathbb Z$-module. Let $I$ be a finite set, let $B=(b_i)_{i\in I}$ be an $R$-basis of $M$, let $P\subseteq M$ be an $R$-submodule, and let $C=(c_i)_{i\in I}$ be an $R$-basis of $P$. Write

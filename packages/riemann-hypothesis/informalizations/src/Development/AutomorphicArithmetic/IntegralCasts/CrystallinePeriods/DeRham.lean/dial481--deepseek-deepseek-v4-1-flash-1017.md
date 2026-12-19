@@ -273,7 +273,7 @@ $$
 
 is injective.
 
-**Proof.** Let $x$ be in the kernel. By definition of $B_{\mathrm{dR}}^+$ as the $K$-adic completion, the kernel of the completion map is exactly the intersection $\bigcap_n K^n$. Thus $x\in K^n$ for every $n$. The $K$-adic topology on $A_{\inf}[1/p]$ is separated, so this intersection is zero. Hence $x=0$.
+**Proof.** Let $x$ be in the kernel. By definition of $B_{\mathrm{dR}}^+$ as the $K$-adic completion, the kernel of the completion map is exactly the intersection $\bigcap_n K^n$. Thus $x\in K^n$ for every $n$. Choose $\varpi\in \operatorname{PFlat}$ (which exists since the fraction field of $R$ is algebraically closed). By the imported $K$-adic separatedness theorem for $A_{\inf}[1/p]$ (which clears $p$-power denominators and reduces to the vanishing of elements of $A_{\inf}$ divisible by every power of $\xi(\varpi)$), any element lying in $K^n$ for every $n\ge 0$ must vanish, so this intersection is zero. Hence $x=0$.
 
 <!-- lean: Reformulated.AutPerF.BdRPlus.algebraMap_ainf_injective -->
 **Theorem 30.** Under the hypotheses of Theorem 16, the natural map

@@ -11,7 +11,7 @@ license: "CC-BY-4.0"
 
 # Mathematical Exposition
 
-The main result is the rational row-divided adjointness theorem: for every choice of row indices \(a,b\), every nonnegative integer \(k\), and all rational multivariate polynomials \(f,g\), the coefficient operator extracting the \(z^k\)-coefficient of the row substitution \(a\leftarrow b\) is adjoint to the corresponding operator with \(a\) and \(b\) interchanged, with respect to the rational Fock pairing. The central idea is to prove the complex analogue first by reducing the row substitution to a row action and using the conjugate-transpose identity for the row matrix \(M_{a,b}(t)=I+t E_{b,a}\); the rational statement then follows by scalar extension from \(\mathbb Q\) to \(\mathbb C\) and injectivity of the inclusion \(\mathbb Q\hookrightarrow\mathbb C\).
+The main result is the rational row-divided adjointness theorem: for every choice of row indices \(a,b\), every nonnegative integer \(k\), and all rational multivariate polynomials \(f,g\), the coefficient operator extracting the \(z^k\)-coefficient of the row substitution \(b\leftarrow b+za\) is adjoint to the corresponding operator with \(a\) and \(b\) interchanged, with respect to the rational Fock pairing. The central idea is to prove the complex analogue first by reducing the row substitution to a row action and using the conjugate-transpose identity for the row matrix \(M_{a,b}(t)=I+t E_{b,a}\); the rational statement then follows by scalar extension from \(\mathbb Q\) to \(\mathbb C\) and injectivity of the inclusion \(\mathbb Q\hookrightarrow\mathbb C\).
 
 Throughout, let \(r,n\) be natural numbers. Row indices \(a,b,i,j\) range over a set of size \(r\), and column indices \(s\) range over a set of size \(n\). For a commutative ring \(R\), write \(R[x]\) for the polynomial ring in the variables \(x_{i,s}\), and write \(R[x][z]\) for the polynomial ring in one additional variable \(z\) with coefficients in \(R[x]\). Let \(\delta_{i,b}\) denote the Kronecker delta. For \(a,b\), define the row substitution
 \[
@@ -47,7 +47,7 @@ It is complex-linear in the first argument and conjugate-linear in the second. F
 \[
 \mathcal Q(f,g)=\sum_{m\in\operatorname{supp} f} f_m\,g_m\,w(m),
 \]
-which is symmetric and \(\mathbb Q\)-bilinear. Let \(\iota:\mathbb Q\hookrightarrow\mathbb C\) be the inclusion. Denote by \(\iota_*:\mathbb Q[x]\to\mathbb C[x]\) the coefficientwise extension, and by \(\widehat{\iota}:\mathbb Q[x][z]\to\mathbb C[x][z]\) its coefficientwise extension on polynomials in \(z\).
+which is symmetric and \(\mathbb Q\)-bilinear. Let \(\iota:\mathbb Q\hookrightarrow\mathbb C\) be the inclusion. For any variable index set \(S\), denote by \(\iota_*:\mathbb Q[x_s]\to\mathbb C[x_s]\) the coefficientwise extension (in particular \(\iota_*:\mathbb Q[x]\to\mathbb C[x]\)), and by \(\widehat{\iota}:\mathbb Q[x][z]\to\mathbb C[x][z]\) its coefficientwise extension on polynomials in \(z\).
 
 <!-- lean: Formalism.GradedWeylDivisibility.lfockq_mat -->
 **Definition 1 (Row matrix).** For \(r\), indices \(a,b\), and \(t\in\mathbb C\), let \(M_{a,b}(t)\) be the \(r\times r\) complex matrix with entries
@@ -91,7 +91,7 @@ A_{M_{a,b}(t)}(x_{i,s})
 Thus the two algebra homomorphisms agree on generators. \(\square\)
 
 <!-- lean: Formalism.GradedWeylDivisibility.lfockq_eval_C -->
-**Lemma 4 (Evaluation of a polynomial of bounded degree).** Let \(P\in\mathbb C[x][z]\), let \(N\) be a natural number with \(\deg P<N\), and let \(t\in\mathbb C\). If \(P_i\) denotes the coefficient of \(z^i\) in \(P\), then
+**Lemma 4 (Evaluation of a polynomial of bounded degree).** For an arbitrary variable index set \(S\), let \(P\in\mathbb C[x_s][z]\), let \(N\) be a natural number with \(\deg P<N\), and let \(t\in\mathbb C\). If \(P_i\) denotes the coefficient of \(z^i\) in \(P\), then
 \[
 P(t)=\sum_{i=0}^{N-1} \mathbb C(t^i)\,P_i,
 \]
@@ -104,7 +104,7 @@ P(t)=\sum_{i=0}^{\deg P} \mathbb C(t^i)P_i.
 Since \(\deg P<N\), we have \(\deg P\le N-1\), and every term with \(\deg P<i\le N-1\) vanishes because \(P_i=0\) for \(i>\deg P\). Hence the sum may be extended to \(i=0,\dots,N-1\) without changing its value. \(\square\)
 
 <!-- lean: Formalism.GradedWeylDivisibility.lfockq_fockF_eval_left -->
-**Lemma 5 (Fock pairing with an evaluated polynomial, first argument).** Let \(P\in\mathbb C[x][z]\), let \(N\) be a natural number with \(\deg P<N\), let \(t\in\mathbb C\), and let \(G\in\mathbb C[x]\). Then
+**Lemma 5 (Fock pairing with an evaluated polynomial, first argument).** For an arbitrary variable index set \(S\), let \(P\in\mathbb C[x_s][z]\), let \(N\) be a natural number with \(\deg P<N\), let \(t\in\mathbb C\), and let \(G\in\mathbb C[x_s]\). Then
 \[
 \mathcal F\bigl(P(t),G\bigr)
 =\sum_{i=0}^{N-1} t^i\,\mathcal F(P_i,G).
@@ -123,7 +123,7 @@ The complex Fock pairing is additive and complex-linear in its first argument, s
 \(\square\)
 
 <!-- lean: Formalism.GradedWeylDivisibility.lfockq_fockF_eval_right -->
-**Lemma 6 (Fock pairing with an evaluated polynomial, second argument).** Let \(P\in\mathbb C[x][z]\), let \(N\) be a natural number with \(\deg P<N\), let \(t\in\mathbb C\), and let \(F\in\mathbb C[x]\). Then
+**Lemma 6 (Fock pairing with an evaluated polynomial, second argument).** For an arbitrary variable index set \(S\), let \(P\in\mathbb C[x_s][z]\), let \(N\) be a natural number with \(\deg P<N\), let \(t\in\mathbb C\), and let \(F\in\mathbb C[x_s]\). Then
 \[
 \mathcal F\bigl(F,P(t)\bigr)
 =\sum_{i=0}^{N-1}\overline{t^i}\,\mathcal F(F,P_i).
@@ -183,7 +183,7 @@ By the definition of \(D^{\mathbb C}\), this is precisely
 \(\square\)
 
 <!-- lean: Formalism.GradedWeylDivisibility.lfockq_cast -->
-**Lemma 8 (Scalar extension of the rational Fock pairing).** For all \(f,g\in\mathbb Q[x]\),
+**Lemma 8 (Scalar extension of the rational Fock pairing).** For an arbitrary variable index set \(S\) and all \(f,g\in\mathbb Q[x_s]\),
 \[
 \iota\bigl(\mathcal Q(f,g)\bigr)
 =

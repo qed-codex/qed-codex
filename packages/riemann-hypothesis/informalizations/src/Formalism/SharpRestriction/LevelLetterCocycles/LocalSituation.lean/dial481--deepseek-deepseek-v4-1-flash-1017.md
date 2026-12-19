@@ -16,7 +16,7 @@ This module sets up a local situation for the $p$-adic local lifting problem and
 ## Numerical constants
 
 <!-- lean: Formalism.MainNotions.LocalSituation.vZ -->
-**Definition 1 (Integer $\lambda$-adic valuation).** For a prime $\lambda$ and an integer $z$, let $v_{\lambda}^{\mathbb Z}(z)$ be the $\lambda$-adic valuation of $z$.
+**Definition 1 (Integer $\lambda$-adic valuation).** For a natural number $\lambda$ and an integer $z$, let $v_{\lambda}^{\mathbb Z}(z)$ be the $\lambda$-adic valuation of $z$ (taken to be $0$ if $\lambda$ is not prime or $z=0$).
 
 <!-- lean: Formalism.MainNotions.LocalSituation.n0 -->
 **Definition 2 (Auxiliary $n_0$).** For natural numbers $\lambda$ and $H$, put
@@ -31,8 +31,9 @@ $$m_N(\lambda,s,H)=2s+n_0(\lambda,H)+1.$$
 $$r_I(\lambda,m,U,i)=\sum^{\mathrm{fin}}_{u\in U,\ u\ne i}\bigl(m+v_{\lambda}^{\mathbb Z}(u-i)\bigr).$$
 
 <!-- lean: Formalism.MainNotions.LocalSituation.cLL -->
-**Definition 5 (Level-letter constant $c_{LL}$).** For natural numbers $\lambda,m,vdeg$, a set $U\subseteq\mathbb Z$, and integers $a<b$, put
-$$c_{LL}(\lambda,m,vdeg,U,a,b)=vdeg+\sum_{i=a}^{b-1}\bigl(2+\max\{1,r_I(\lambda,m,U,i)\}\bigr).$$
+**Definition 5 (Level-letter constant $c_{LL}$).** For natural numbers $\lambda,m,vdeg$, a set $U\subseteq\mathbb Z$, and integers $a,b\in\mathbb Z$, put
+$$c_{LL}(\lambda,m,vdeg,U,a,b)=vdeg+\sum_{i=a}^{b-1}\bigl(2+\max\{1,r_I(\lambda,m,U,i)\}\bigr),$$
+with the empty sum equal to $0$ when $b\le a$.
 
 <!-- lean: Formalism.MainNotions.LocalSituation.cTB -->
 **Definition 6 (Tate–Bockstein constant $c_{TB}$).** For natural numbers $\lambda,s,e,g_K,c$, put
@@ -125,7 +126,7 @@ vdeg_{\mathcal S}(m_N(\ell_{\mathcal S},s_{W,\mathcal S},M_0+h_0)),
 J_{\mathcal S}(Y),0,e+1)\bigr).$$
 
 <!-- lean: Formalism.MainNotions.LocalSituation.TBat -->
-**Definition 22 (Tate–Bockstein statement $TBat$).** For a local situation $\mathcal S$ and comparison datum $\mathsf E$, the proposition $TBat_{\mathcal S,\mathsf E}$ asserts the following. For all natural numbers $e,M_0,h_0$, all lattices $Y_t,Y,Z,V_e$, all lattice maps $\iota:Y\to Y_t$ and $\pi:Y_t\to Z$ forming a short exact sequence of lattices, if $\operatorname{finrank}_{\Lambda_{\mathcal S}}Z=1$, if $Z$ has trivial action, if $\operatorname{finrank}_{\Lambda_{\mathcal S}}V_e=1$, if the action on $V_e$ is the inverse cyclotomic character to the power $e$, if $Y_t$ is crystalline on $GKs_{\mathcal S}$, if $HypW_{\mathcal S,\mathsf E}(Y,M_0,h_0)$ holds, if $y_t\in T_{Y_t}$ is such that its image under $\pi$ generates $T_Z$, if $\varphi:T_Y\to V_e/T_{V_e}$ is $G_{\mathcal S}$-equivariant, and if $f:G_{\mathcal S}\to T_Y$ satisfies $\iota(f(g))=\rho_{Y_t}(g)y_t-y_t$, then the function
+**Definition 22 (Tate–Bockstein statement $TBat$).** For a local situation $\mathcal S$ and comparison datum $\mathsf E$, the proposition $TBat_{\mathcal S,\mathsf E}$ asserts the following. For all natural numbers $e,M_0,h_0$, all lattices $Y_t,Y,Z,V_e$, all lattice maps $\iota:Y\to Y_t$ and $\pi:Y_t\to Z$ forming a short exact sequence of lattices, if $\operatorname{finrank}_{\Lambda_{\mathcal S}}Z=1$, if $Z$ has trivial action, if $\operatorname{finrank}_{\Lambda_{\mathcal S}}V_e=1$, if the action on $V_e$ is the inverse cyclotomic character to the power $e$, if $Y_t$ is crystalline on $GKs_{\mathcal S}$, if $HypW_{\mathcal S,\mathsf E}(Y,M_0,h_0)$ holds, if $y_t\in T_{Y_t}$ is such that its image under $\pi$ generates $T_Z$, if $\varphi:T_Y\to V_e/T_{V_e}$ is an $O_{\mathcal S}$-linear $G_{\mathcal S}$-equivariant map, and if $f:G_{\mathcal S}\to T_Y$ satisfies $\iota(f(g))=\rho_{Y_t}(g)y_t-y_t$, then the function
 $$g\longmapsto \ell_{\mathcal S}^{c_{TBY,\mathcal S}(Y,M_0,h_0,e)}\cdot \varphi(f(g))$$
 belongs to the finite part $\mathrm{HfD}_{\mathcal S}(V_e)$ of the divisible cohomology.
 
@@ -158,16 +159,16 @@ $$\ell_{\mathcal S}^{c_{0,\mathcal S}(T,\tau,M_0,h_0)}\cdot x=0.$$
 **Definition 27 (Herr-A statement $HerrAat$).** For a local situation $\mathcal S$, let $DelF_{\mathcal S}$ be the finite torsion subgroup of the cyclotomic group $\Gamma_{\mathcal S}$ in $W_{\mathcal S}$, let $\mathrm{gam}K_{\mathcal S}\in\Gamma_{\mathcal S}$ be the distinguished generator of $\Gamma_{\mathcal S}/DelF_{\mathcal S}$ in $W_{\mathcal S}$ (minimizing $v_{\mathcal S}(\chi_\Gamma(\cdot)^{\#DelF_{\mathcal S}}-1)$), let $clK_{\mathcal S}(T)$ be the $O_{\mathcal S}$-linear Herr comparison map from Wach $\Delta$-cocycles of $T$ to the lattice cohomology $H^1(G_{\mathcal S},T_T)$ supplied by $W_{\mathcal S}$, and for a lattice homomorphism $f:T\to T'$ let $\mathrm{H1map}(f)$ be the induced $O_{\mathcal S}$-linear map on lattice cohomology given by post-composition with $f$. The proposition $HerrAat_{\mathcal S}$ asserts: if $\ell_{\mathcal S}=2$ implies the existence of $i\in K_{\mathcal S}$ with $i^2=-1$, then for every lattice $T$:
 1. the map $clK_{\mathcal S}(T)$ is surjective;
 2. for every Wach $\Delta$-cocycle $pr$, $clK_{\mathcal S}(T)(pr)=0$ if and only if there exists $m$ fixed by every $\gamma_{D,\mathcal S}(T,\delta)$ for $\delta\in DelF_{\mathcal S}$ and such that $pr=(\varphi_{D,\mathcal S}(T)m-m,\ \gamma_{D,\mathcal S}(T,\mathrm{gam}K_{\mathcal S})m-m)$;
-3. for every lattice map $f:T\to T'$ and compatible cocycles $pr,pr'$, one has $clK_{\mathcal S}(T')(pr')=\mathrm{H1map}(f)(clK_{\mathcal S}(T)(pr))$.
+3. for every lattice map $f:T\to T'$ and Wach $\Delta$-cocycles $pr=(pr_1,pr_2)$ for $T$ and $pr'$ for $T'$ satisfying $pr'=(\mathrm{map}_{W,\mathcal S}(f)(pr_1),\,\mathrm{map}_{W,\mathcal S}(f)(pr_2))$, one has $clK_{\mathcal S}(T')(pr')=\mathrm{H1map}(f)(clK_{\mathcal S}(T)(pr))$.
 
 <!-- lean: Formalism.MainNotions.LocalSituation.HerrAsat -->
-**Definition 28 (Herr-A saturated statement $HerrAsat$).** For a local situation $\mathcal S$, write $\gamma_{W,\mathcal S}(T)=\gamma_{D,\mathcal S}(T,\mathrm{gam}_{\mathcal S})$ for the action of the topological generator $\mathrm{gam}_{\mathcal S}$ in $W_{\mathcal S}$, and write $cl_{\mathcal S}(T)$ for the $O_{\mathcal S}$-linear Herr comparison map supplied by $W_{\mathcal S}$ from Herr $(\varphi,\gamma)$-cocycles of $\mathrm{DD}_{\mathcal S}(T)$ to the lattice cohomology of $T$ restricted to $GKs_{\mathcal S}$. The proposition $HerrAsat_{\mathcal S}$ asserts that for every lattice $T$, the map $cl_{\mathcal S}(T)$ is surjective, and for every divisible cocycle $w$, $cl_{\mathcal S}(T)(w)=0$ if and only if there exists $m\in \mathrm{DD}_{\mathcal S}(T)$ with
+**Definition 28 (Herr-A saturated statement $HerrAsat$).** For a local situation $\mathcal S$, write $\gamma_{W,\mathcal S}(T)=\gamma_{D,\mathcal S}(T,\mathrm{gam}_{\mathcal S})$ for the action of the topological generator $\mathrm{gam}_{\mathcal S}$ in $W_{\mathcal S}$, and write $cl_{\mathcal S}(T)$ for the $O_{\mathcal S}$-linear Herr comparison map supplied by $W_{\mathcal S}$ from Herr $(\varphi,\gamma)$-cocycles of $\mathrm{DD}_{\mathcal S}(T)$ to the lattice cohomology of $T$ restricted to $GKs_{\mathcal S}$. The proposition $HerrAsat_{\mathcal S}$ asserts that for every lattice $T$, the map $cl_{\mathcal S}(T)$ is surjective, and for every Herr $(\varphi,\gamma)$-cocycle $w=(w_1,w_2)\in \mathrm{DD}_{\mathcal S}(T)\times \mathrm{DD}_{\mathcal S}(T)$ (satisfying $(\gamma_{W,\mathcal S}(T)-1)w_1=(\varphi_{D,\mathcal S}(T)-1)w_2$), $cl_{\mathcal S}(T)(w)=0$ if and only if there exists $m\in \mathrm{DD}_{\mathcal S}(T)$ with
 $$w=(\varphi_{D,\mathcal S}(T)m-m,\ \gamma_{W,\mathcal S}(T)m-m).$$
 
 <!-- lean: Formalism.MainNotions.LocalSituation.HerrBat -->
 **Definition 29 (Herr-B statement $HerrBat$).** For a local situation $\mathcal S$ and comparison datum $\mathsf E$, the proposition $HerrBat_{\mathcal S,\mathsf E}$ asserts that for all $M_0,h_0,T$, if \(NBasis_{\mathcal S,\mathsf E}(T,N_{\mathcal S}(T))\), if \(Q_{W,\mathcal S}^{M_0}\varphi_{D,\mathcal S}(T)(N_{\mathcal S}(T))\subseteq N_{\mathcal S}(T)\), if \(Q_{W,\mathcal S}^{h_0}N_{\mathcal S}(T)\subseteq \varphi pull_{\mathcal S}(T)\), and if for every \(x\in N_{\mathcal S}(T)\) there exists \(x'\in N_{\mathcal S}(T)\) with \(\gamma_{W,\mathcal S}(T)x-x=\mathrm{let}\pi_{\mathcal S}\cdot x'\), then:
 1. for every \(x\in N_{\mathcal S}(T)\) there exists \(x'\in N_{\mathcal S}(T)\) with \(\gamma_{W,\mathcal S}(T)x-x=X_{W,\mathcal S}\cdot x'\), where \(X_{W,\mathcal S}\) is the variable element of \(W_{\mathcal S}\);
-2. for every divisible cocycle \(pr\) for \(T\), if \(Q_{W,\mathcal S}^{M_0}\cdot pr_1\in N_{\mathcal S}(T)\), if there exists \(n'\in N_{\mathcal S}(T)\) with \(pr_2=X_{W,\mathcal S}\cdot n'\), and if \(cl_{\mathcal S}(T)(pr)=0\), then there exists \(m\in N_{\mathcal S}(T)\) such that
+2. for every Herr \((\varphi,\gamma)\)-cocycle \(pr=(pr_1,pr_2)\in \mathrm{DD}_{\mathcal S}(T)\times \mathrm{DD}_{\mathcal S}(T)\) for \(T\), if \(Q_{W,\mathcal S}^{M_0}\cdot pr_1\in N_{\mathcal S}(T)\), if there exists \(n'\in N_{\mathcal S}(T)\) with \(pr_2=X_{W,\mathcal S}\cdot n'\), and if \(cl_{\mathcal S}(T)(pr)=0\), then there exists \(m\in N_{\mathcal S}(T)\) such that
 $$pr=(\varphi_{D,\mathcal S}(T)m-m,\ \gamma_{W,\mathcal S}(T)m-m).$$
 
 <!-- lean: Formalism.MainNotions.LocalSituation.Hker -->
@@ -182,7 +183,7 @@ $$\operatorname{range}(j_{D,\mathcal S}(T))=
 **Definition 32 (Naturality condition $FNat$).** For a local situation $\mathcal S$ and a family $AT(T)$, the proposition $FNat_{\mathcal S}(AT)$ asserts that for every lattice $T$:
 1. for every $x\in AT(T)$ there exists $b\in AT(T)$ with $\mathrm{TWmap}_{\mathcal S}(\varphi_{R,\mathcal S},T)b-b=x$;
 2. if $b\in R_{W,\mathcal S}\otimes_{O_{\mathcal S}}T_T$ is fixed by $\mathrm{TWmap}_{\mathcal S}(\varphi_{R,\mathcal S},T)$, then $b=1\otimes t$ for some $t\in T_T$;
-3. for every cocycle $c$ for the restricted representation on $Hker_{\mathcal S}$, there exists $b\in AT(T)$ such that for all $\sigma\in Hker_{\mathcal S}$ and $t\in T_T$ with $t=c(\sigma)$, one has $1\otimes t=\mathrm{TWact}_{\mathcal S}(g_{R,\mathcal S}(\sigma),T,\sigma)b-b$.
+3. for every continuous $T_T$-valued lattice $1$-cocycle $c$ for the restricted representation on $Hker_{\mathcal S}$, there exists $b\in AT(T)$ such that for all $\sigma\in Hker_{\mathcal S}$ and $t\in T_T$ with $t=c(\sigma)$, one has $1\otimes t=\mathrm{TWact}_{\mathcal S}(g_{R,\mathcal S}(\sigma),T,\sigma)b-b$.
 
 <!-- lean: Formalism.MainNotions.LocalSituation.Htl -->
 **Definition 33 (Fixed-point submodule $Htl$).** For a local situation $\mathcal S$ and a lattice $T$, let $Htl_{\mathcal S}(T)$ be the $O_{\mathcal S}$-submodule of $R_{W,\mathcal S}\otimes_{O_{\mathcal S}}T_T$ consisting of elements fixed by $\mathrm{TWact}_{\mathcal S}(g_{R,\mathcal S}(g),T,g)$ for every $g\in Hker_{\mathcal S}$.
@@ -196,6 +197,8 @@ $$\operatorname{range}(j_{D,\mathcal S}(T))=
 2. if $z\in Htl_{\mathcal S}(T)$ and $\mathrm{TWmap}_{\mathcal S}(\varphi_{R,\mathcal S},T)z-z$ lies in the range of $j_{D,\mathcal S}(T)$, then $z$ lies in the range of $j_{D,\mathcal S}(T)$.
 
 ## Period and cohomological core conditions
+
+Throughout this section, for a topological field $Q_p$, a *good open pair* $(LL,O)$ consists of a finite-dimensional $Q_p$-vector space $LL$ that is a field equipped with its $Q_p$-module topology making $LL$ a topological ring, together with a commutative ring $O$ and an algebra map $O\to LL$ such that $O$ is a discrete valuation ring with fraction field $LL$ and the image of $O$ in $LL$ is open.
 
 <!-- lean: Formalism.MainNotions.LocalSituation.bkADim -->
 **Definition 36 (Dimension formula $bkADim$).** For period data $\mathrm{PD}$, the proposition $bkADim$ asserts that for every good open pair $(LL,O)$ and every de Rham representation $A$ (with underlying $LL$-vector space $V_A$ and action $\rho_A$), the following equality holds in \(\mathbb Z\):
@@ -213,7 +216,7 @@ $$\operatorname{finrank}_{LL}\mathrm{FiniteCohomology}(\mathrm{PD},\rho_A)
 For period data $\mathrm{PD}$, a good open pair $(LL,O)$, representations $A,A'$, and a bilinear pairing $P:V_A\to_{LL} V_{A'}\to_{LL} LL$, we write $\mathrm{IsDual1}(\mathrm{PD},\rho_A,\rho_{A'},P)$ to mean that $P$ is cyclotomically equivariant ($P(\rho_A(g)x)(\rho_{A'}(g)y)=\chi_{\mathrm{PD},LL}(g)\,P(x)(y)$ for all $g,x,y$), nondegenerate in both arguments, and satisfies $\operatorname{finrank}_{LL}V_A=\operatorname{finrank}_{LL}V_{A'}$. For lattices $LA$ in $A$ and $LA'$ in $A'$, we write $\mathrm{IsDualLat1}(\mathrm{PD},LA,LA',P)$ to mean that $\mathrm{IsDual1}(\mathrm{PD},\rho_A,\rho_{A'},P)$ holds and $T_{LA'}=\{y\in V_{A'}:\forall x\in T_{LA},\ P(x)(y)\in\operatorname{range}(\mathrm{algebraMap}_{O\to LL})\}$. For a lattice $L$ and a stable $O$-submodule $I\subseteq T_L$, we write $\mathrm{HfQ}(\mathrm{PD},L,I)$ for the $O$-submodule of quotient $1$-cocycles $G\to T_L/I$ generated by reductions modulo $I$ of lattice finite cocycles for $L$ together with quotient $1$-coboundaries.
 
 <!-- lean: Formalism.MainNotions.LocalSituation.bkC -->
-**Definition 39 (Quotient-lattice cup-product condition $bkC$).** For period data $\mathrm{PD}$, the proposition $bkC$ asserts the following. Let $(LL,O)$ be good, let $L_1$ be a lattice over $O$ in the cyclotomic representation $LL(1)$ with $T_{L_1}=\operatorname{range}(\mathrm{algebraMap}_{O\to LL})$, let $A,A'$ be representations with lattices $LA,LA'$, and let $P:V_A\to_{LL} V_{A'}\to_{LL} LL$. Assume $A$ is de Rham and $P$ satisfies $\mathrm{IsDualLat1}(\mathrm{PD},LA,LA',P)$. Let $\varpi\in O$ be irreducible, let $r\in\mathbb N$, and assume the submodules $I=\varpi^r T_{LA}\subseteq T_{LA}$ and $I'=\varpi^r T_{LA'}\subseteq T_{LA'}$ are stable in $LA$ and $LA'$. Define the cup product
+**Definition 39 (Quotient-lattice cup-product condition $bkC$).** For period data $\mathrm{PD}$, the proposition $bkC$ asserts the following. Let $(LL,O)$ be a good open pair, let $L_1$ be a lattice over $O$ in the cyclotomic representation $LL(1)$ with $T_{L_1}=\operatorname{range}(\mathrm{algebraMap}_{O\to LL})$, let $A,A'$ be representations with lattices $LA,LA'$, and let $P:V_A\to_{LL} V_{A'}\to_{LL} LL$. Assume $A$ is de Rham and $P$ satisfies $\mathrm{IsDualLat1}(\mathrm{PD},LA,LA',P)$. Let $\varpi\in O$ be irreducible, let $r\in\mathbb N$, and assume the submodules $I=\varpi^r T_{LA}\subseteq T_{LA}$ and $I'=\varpi^r T_{LA'}\subseteq T_{LA'}$ are stable in $LA$ and $LA'$. Define the cup product
 $$\mathrm{cup}(c,c')(x)
 =(\mathrm{algebraMap}_{O\to LL}(\varpi))^{-r}\cdot
 P(\mathrm{liftQ}(LA,I,c(x_1)))\bigl(\rho_{A'}(x_1)(\mathrm{liftQ}(LA',I',c'(x_2)))\bigr)$$
@@ -430,7 +433,7 @@ $$c\le m+(b-a)\left(3+\#J_{\mathcal S}(T)\left(m+\log_\lambda(2hh)\right)\right)
 m\le 2s+\log_\lambda(2hh)+2;$$
 3. for every continuous cocycle $y:G_{\mathcal S}\to T_T\otimes_{\mathbb Z_\lambda}\mathcal Q_{a,b}$, there exist an element $z$ fixed by $\rho_X$ and an integer $k\in\mathbb N$ such that the function
 $$g\longmapsto \lambda^k\cdot\left(
-\lambda^{\lceil C c\log(2(b-a))\rceil}\cdot y(g)
+\lambda^{\max\{0,\,\lceil C c\log(2(b-a))\rceil\}}\cdot y(g)
 -\log\chi(g)\cdot z
 \right)$$
 is a coboundary for $\rho_X$.

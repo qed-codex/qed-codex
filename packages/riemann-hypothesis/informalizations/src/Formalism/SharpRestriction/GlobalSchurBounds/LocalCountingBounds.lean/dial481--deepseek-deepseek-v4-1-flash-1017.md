@@ -23,7 +23,7 @@ and the quadratic form
 \[
 q_R(x)=\frac12\operatorname{tr}_{R\otimes_F E/R}\bigl(h_R(x,x)\bigr)\in R.
 \]
-For \(R=E\) (identifying \(E\otimes_F E\) via \(E\)), write \(h_E(x,y)=\sum_{i,j}\sigma(x_i)J_{ij}y_j\) for \(x,y\in E^M\). For an \(n\)-tuple of vectors \(X=(X_1,\dots,X_n)\in (R\otimes_F E)^{n\times M}\) (respectively \(E^{n\times M}\)), define the \(n\times n\) Gram matrix \(\operatorname{Gram}_R(X)_{ab}=h_R(X_a,X_b)\) (respectively \(\operatorname{Gram}_E(X)_{ab}=h_E(X_a,X_b)\)). Let
+Directly over \(E\), define \(h_E(x,y)=\sum_{i,j}\sigma(x_i)J_{ij}y_j\) for \(x,y\in E^M\). For an \(n\)-tuple of vectors \(X=(X_1,\dots,X_n)\in (R\otimes_F E)^{n\times M}\) (respectively \(E^{n\times M}\)), define the \(n\times n\) Gram matrix \(\operatorname{Gram}_R(X)_{ab}=h_R(X_a,X_b)\) (respectively \(\operatorname{Gram}_E(X)_{ab}=h_E(X_a,X_b)\)). Let
 \[
 \mathrm{Herm}_n(R\otimes_F E)=\{S\in M_n(R\otimes_F E):\sigma_R(S_{ba})=S_{ab}\text{ for all }a,b\}
 \]
@@ -33,7 +33,7 @@ Let
 \[
 \mathrm{HA}(R,\sigma,J)=\bigl\{g\in \mathrm{GL}_M(R\otimes_F E):\sigma_R(g)^T J_R g=J_R\bigr\}
 \]
-be the unitary group over \(R\). For \(R=\mathbb A_F\), this is the adelic unitary group \(\mathrm{HA}(\mathbb A_F,\sigma,J)\), equipped with the subspace topology from \(M_M(\mathbb A_F\otimes_F E)\) and its Borel \(\sigma\)-algebra. Let \(H_{\mathrm{fin}}\) be the subgroup of \(\mathrm{HA}(\mathbb A_F,\sigma,J)\) consisting of matrices in the image of \(\mathrm{HA}(E,\sigma,J)\) under the diagonal inclusion \(\iota_{\mathbb A_F}\). For \(X\in E^{n\times M}\), write \(\iota_{\mathbb A_F}(X)\in (\mathbb A_F\otimes_F E)^{n\times M}\) for the entrywise image under \(\iota_{\mathbb A_F}\), and for \(g\in\mathrm{HA}(R,\sigma,J)\) and \(Y\in (R\otimes_F E)^{n\times M}\), write \(g\cdot Y\) for the tuple obtained by multiplying each row of \(Y\) on the left by the matrix of \(g\). For \(x\in E^{1\times M}\), let
+be the unitary group over \(R\). For \(R=\mathbb A_F\), this is the adelic unitary group \(\mathrm{HA}(\mathbb A_F,\sigma,J)\), equipped with the subspace topology from \(M_M(\mathbb A_F\otimes_F E)\) and its Borel \(\sigma\)-algebra. Let \(H_{\mathrm{fin}}\) be the subgroup of \(\mathrm{HA}(\mathbb A_F,\sigma,J)\) consisting of matrices in the image of the rational unitary group \(\{g\in\mathrm{GL}_M(E):\sigma(g)^T J g=J\}\) under the diagonal inclusion \(\iota_{\mathbb A_F}\). For \(X\in E^{n\times M}\), write \(\iota_{\mathbb A_F}(X)\in (\mathbb A_F\otimes_F E)^{n\times M}\) for the entrywise image under \(\iota_{\mathbb A_F}\), and for \(g\in\mathrm{HA}(R,\sigma,J)\) and \(Y\in (R\otimes_F E)^{n\times M}\), write \(g\cdot Y\) for the tuple obtained by multiplying each row of \(Y\) on the left by the matrix of \(g\). For \(x\in E^{1\times M}\), let
 \[
 H_x(\mathbb A_F)=\{g\in\mathrm{HA}(\mathbb A_F,\sigma,J):g\cdot \iota_{\mathbb A_F}(x)=\iota_{\mathbb A_F}(x)\}
 \]

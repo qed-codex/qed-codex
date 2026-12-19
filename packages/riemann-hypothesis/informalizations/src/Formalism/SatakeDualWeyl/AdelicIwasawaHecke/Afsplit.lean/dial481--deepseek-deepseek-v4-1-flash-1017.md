@@ -80,7 +80,7 @@ Each product \(M_{ij}x_j\) lies in \(S\) by closure under multiplication, and th
 
 *Proof.* If \(g\) stabilizes \(\Lambda_S\), then for each standard basis vector \(e_j\), the vector \(e_j\) lies in \(\Lambda_S\), hence \(g e_j\), which is the \(j\)-th column of \(g\), also lies in \(\Lambda_S\). By Lemma 1, every entry of \(g\) lies in \(S\). Since the stabilizer is a subgroup, \(g^{-1}\) also stabilizes \(\Lambda_S\), and the same argument gives that every entry of \(g^{-1}\) lies in \(S\).
 
-Conversely, suppose all entries of \(g\) and \(g^{-1}\) lie in \(S\). If \(x\in\Lambda_S\), Lemma 1 gives \(x_j\in S\) for all \(j\), and Lemma 2 gives \(gx\in\Lambda_S\). Similarly, Lemma 2 applied to \(g^{-1}\) gives that \(g^{-1}y\in\Lambda_S\) whenever \(y\in\Lambda_S\). Applying \(g\) to both sides shows \(y\in\Lambda_S\) whenever \(gy\in\Lambda_S\). Hence \(g\) stabilizes \(\Lambda_S\). \(\square\)
+Conversely, suppose all entries of \(g\) and \(g^{-1}\) lie in \(S\). If \(x\in\Lambda_S\), Lemma 1 gives \(x_j\in S\) for all \(j\), and Lemma 2 gives \(gx\in\Lambda_S\). Similarly, Lemma 2 applied to \(g^{-1}\) gives that \(g^{-1}y\in\Lambda_S\) whenever \(y\in\Lambda_S\). Taking \(y=gx\) and using \(g^{-1}(gx)=x\) shows that \(x\in\Lambda_S\) whenever \(gx\in\Lambda_S\). Hence \(g\) stabilizes \(\Lambda_S\). \(\square\)
 
 <!-- lean: Formalism.UG.P.afsplit_one_mem -->
 **Lemma 4 (Identity matrix entries lie in a subring).** Let \(A\) be a commutative ring, \(n\) a finite set, and \(S\subseteq A\) a subring. Then every entry of the identity matrix \(1\in M_n(A)\) lies in \(S\).

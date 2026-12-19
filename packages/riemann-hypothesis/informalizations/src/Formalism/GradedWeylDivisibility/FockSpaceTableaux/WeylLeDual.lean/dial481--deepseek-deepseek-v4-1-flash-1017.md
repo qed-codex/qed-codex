@@ -15,8 +15,9 @@ This module proves a conditional containment theorem for graded Weyl modules. Th
 
 Fix a commutative ring \(R\), natural numbers \(r,n\), and a weight \(\nu:\operatorname{Fin} n\to\mathbb N\). Write \(R[x_{i,j}: i\in\operatorname{Fin} r,\ j\in\operatorname{Fin} n]\) for the polynomial ring in the displayed variables. When \(n\le r\), let \(L_{s+1}=\det(x_{p,q})_{0\le p,q\le s}\) be the leading principal \((s+1)\times(s+1)\) minor for \(s\in\operatorname{Fin} n\), and set \(\nu^+(s)=\nu(s+1)\) if \(s+1<n\) and \(0\) otherwise; the highest-weight polynomial is
 \[
-h_{R,r,n,\nu}=\prod_{s\in\operatorname{Fin} n} L_{s+1}^{\nu(s)-\nu^+(s)}.
+h_{R,r,n,\nu}=\prod_{s\in\operatorname{Fin} n} L_{s+1}^{\max(\nu(s)-\nu^+(s),\,0)}
 \]
+(where the exponent equals \(\nu(s)-\nu^+(s)\) whenever \(\nu\) is antitone).
 For \(l,j\in\operatorname{Fin} n\) with \(l<j\), let \(\Phi_{l,j}:R[x_{i,j}]\to R[x_{i,j},t]\) be the \(R\)-algebra homomorphism sending \(x_{i,j}\mapsto x_{i,j}+t x_{i,l}\) and fixing \(x_{i,c}\) for \(c\ne j\), and let \(\rho:R[x_{i,j}]\to R[x_{i,j},t]\) be the canonical inclusion. The dual Weyl module \(D_{R,r,n,\nu}\) is the \(R\)-submodule of \(R[x_{i,j}]\) consisting of polynomials that are column-weighted homogeneous of weight \(\nu\) and satisfy \(\Phi_{l,j}(f)=\rho(f)\) for all \(l<j\). For \(a,b\in\operatorname{Fin} r\) and \(k\in\mathbb N\), let \(\Psi_{a,b}:R[x_{i,j}]\to R[x_{i,j}][T]\) be the \(R\)-algebra homomorphism sending \(x_{i,j}\mapsto x_{i,j}+T x_{a,j}\) if \(i=b\) and \(x_{i,j}\mapsto x_{i,j}\) if \(i\ne b\); the row divided-power operator \(T^{R,r,n}_{a,b,k}\) sends \(f\in R[x_{i,j}]\) to the coefficient of \(T^k\) in \(\Psi_{a,b}(f)\). Let \(\mathcal W_r\) be the set of all finite words with letters in \(\operatorname{Fin} r\times\operatorname{Fin} r\times\mathbb N\). For a word \(w\in\mathcal W_r\), define the word action \(A_w\) on polynomials by
 \[
 A_{\varnothing}(p)=p,\qquad

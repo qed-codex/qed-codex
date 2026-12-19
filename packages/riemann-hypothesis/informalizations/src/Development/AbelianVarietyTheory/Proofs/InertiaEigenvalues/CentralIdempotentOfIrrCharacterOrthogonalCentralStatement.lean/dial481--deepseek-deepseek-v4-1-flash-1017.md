@@ -19,7 +19,7 @@ $$
 e_g e_h=e_{gh}.
 $$
 
-A finite-dimensional complex representation of $G$ is simple if it has no nonzero proper invariant subspace. Its character is the trace function $g\mapsto \operatorname{tr}(\rho(g))$. An irreducible character is a character arising from such a simple representation.
+A finite-dimensional complex representation of $G$ is simple if it is nonzero and has no nonzero proper invariant subspace. Its character is the trace function $g\mapsto \operatorname{tr}(\rho(g))$. An irreducible character is a character arising from such a simple representation.
 
 For complex-valued functions $\alpha,\beta$ on $G$, define
 
@@ -47,13 +47,15 @@ $$
 \langle \chi,\psi\rangle=\delta_{\chi,\psi},
 $$
 
-where $\delta_{\chi,\psi}=1$ if $\chi=\psi$ and $0$ otherwise. Equivalently, for every $g\in G$,
+where $\delta_{\chi,\psi}=1$ if $\chi=\psi$ and $0$ otherwise. Moreover, for every $g\in G$,
 
 $$
 \sum_{x\in G}\chi(x^{-1})\psi(g^{-1}x)
 =
-\delta_{\chi,\psi}\,\frac{n}{\chi(1_G)}\,\chi(g^{-1}).
+\delta_{\chi,\psi}\,\frac{n}{\chi(1_G)}\,\chi(g^{-1}),
 $$
+
+which follows from Schur's lemma (or Schur orthogonality for matrix entries) and specializes at $g=1_G$ to $\langle \chi,\psi\rangle=\delta_{\chi,\psi}$.
 
 These are the usual orthogonality relations for finite-group characters, expressed respectively in normalized inner-product form and in convolution form.
 

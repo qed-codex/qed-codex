@@ -223,7 +223,7 @@ $$
 be the image of the entrywise inclusion $\operatorname{GL}_n(O)\to\operatorname{GL}_n(L)$.
 
 <!-- lean: Formalism.UG.diagJ -->
-**Definition (Diagonal model matrix).** For $n$, $\varpi\in L$, and $j\in\mathbb{N}$, let $\operatorname{diagJ}(n,\varpi,j)$ be the diagonal $n\times n$ matrix whose $i$-th entry is $\varpi$ if $i<j$ and $1$ otherwise.
+**Definition (Diagonal model matrix).** For $n,j\in\mathbb{N}$ and $\varpi\in L$, let $\operatorname{diagJ}(n,\varpi,j)$ be the diagonal $n\times n$ matrix indexed by $i\in\{0,\dots,n-1\}$ whose $(i,i)$-entry is $\varpi$ if $i<j$ and $1$ otherwise (so the first $\min(j,n)$ diagonal entries are $\varpi$ and the remaining entries are $1$).
 
 <!-- lean: Formalism.UG.Tj -->
 **Definition (Theta double-coset function).** For a coefficient ring $k$, the function
@@ -460,7 +460,7 @@ $$
 $$
 
 <!-- lean: Formalism.UG.ipAMF -->
-**Definition (Section-dependent pairing).** Let $k$ be a field, assume that the double-coset set $\Gamma\backslash G/K$ is finite, let $B:W\times W\to k$ be a $k$-bilinear form, let $s:\Gamma\backslash G/K\to G$ be a section of the double-coset projection $G\to\Gamma\backslash G/K$, and let $f,f':G\to W$. Define
+**Definition (Section-dependent pairing).** Let $k$ be a field, assume that the double-coset set $\Gamma\backslash G/K$ is finite, let $B:W\times W\to k$ be a $k$-bilinear form, let $s:\Gamma\backslash G/K\to G$ be any function (in applications such as the propositions below, a section of the double-coset projection $G\to\Gamma\backslash G/K$), and let $f,f':G\to W$. Define
 $$
 \langle f,f'\rangle_{B,s}
 =

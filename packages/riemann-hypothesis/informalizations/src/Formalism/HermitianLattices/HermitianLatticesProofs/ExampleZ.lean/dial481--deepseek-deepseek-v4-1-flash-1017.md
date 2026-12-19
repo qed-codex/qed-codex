@@ -88,12 +88,11 @@ $$
 $$
 so \(x\in E_{\mathfrak p}\). Hence every element of \(U_{\mathfrak p}\) lies in the localized even lattice.
 
-**Lemma 10 (local length of equal lattices).** For a prime \(\mathfrak p\), submodules \(A,B\subseteq\mathbb Q\), define
+**Lemma 10 (local length of equal lattices).** For a prime \(\mathfrak p\) and submodules \(A,B\subseteq\mathbb Q\), define \(\ell_{\mathfrak p}(A,B)\in\mathbb N\) to be
 $$
-\ell_{\mathfrak p}(A,B)
-=
-\operatorname{length}_{\mathbb Z}\!\left(A_{\mathfrak p}/(A_{\mathfrak p}\cap B_{\mathfrak p})\right).
+\operatorname{length}_{\mathbb Z}\!\left(A_{\mathfrak p}/(A_{\mathfrak p}\cap B_{\mathfrak p})\right)
 $$
+when this length is finite, and \(0\) if the length is infinite.
 Then
 $$
 \ell_{\mathfrak p}(B,B)=0

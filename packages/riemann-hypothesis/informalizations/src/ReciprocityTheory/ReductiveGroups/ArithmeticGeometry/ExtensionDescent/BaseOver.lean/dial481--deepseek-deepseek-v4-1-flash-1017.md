@@ -25,7 +25,7 @@ $$
 0, & \text{otherwise}.
 \end{cases}
 $$
-This is the matrix of the standard symplectic pairing in the basis $e_0,\dots,e_{2g-1}$, where $e_{i+g}$ is paired with $e_i$ by $1$ for $0\le i<g$.
+This is the matrix of the standard symplectic pairing in the basis $e_0,\dots,e_{2g-1}$, where $e_i$ is paired with $e_{i+g}$ by $1$ (and $e_{i+g}$ with $e_i$ by $-1$) for $0\le i<g$.
 
 <!-- lean: ReciprocityTheory.ChartRestriction.G.Out.baseOver -->
 **Definition 2 (Identity object over a scheme).** For a scheme $S$, let $\operatorname{baseOver}(S)$ be the object of $\operatorname{Over}(S)$ consisting of $S$ with structure morphism the identity $\operatorname{id}_S:S\to S$. The structure morphism of any object $T$ over $S$ is its unique morphism to $\operatorname{baseOver}(S)$.

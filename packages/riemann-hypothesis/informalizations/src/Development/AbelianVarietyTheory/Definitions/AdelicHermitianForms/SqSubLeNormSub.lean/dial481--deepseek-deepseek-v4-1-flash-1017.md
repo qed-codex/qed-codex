@@ -200,15 +200,18 @@ $$
 This is the number of finite primes in $S$ at which $\eta$ fails to be a square locally.
 
 <!-- lean: GlobalTheory.QNorm.tReal -->
-Second, for any field $H$ and element $\eta\in H$, define
+Second, for any field $H$ and element $\eta\in H$, define $t_{\mathrm{real}}(\eta)\in\mathbb N$ to be
 
 $$
 t_{\mathrm{real}}(\eta)
 =
-\#\{\sigma\colon H\to\mathbb R:\sigma(\eta)<0\}.
+\begin{cases}
+\#\{\sigma\colon H\to\mathbb R:\sigma(\eta)<0\}, & \text{if this set is finite,}\\
+0, & \text{if this set is infinite.}
+\end{cases}
 $$
 
-In the number-field case this counts the real embeddings at which $\eta$ is negative.
+In the number-field case the set of real embeddings is finite, so this always counts the real embeddings at which $\eta$ is negative.
 
 <!-- lean: GlobalTheory.QNorm.admitted -->
 The module also defines an “admitted” condition on a finite set of primes. A finite set $S$ is admitted if for every prime $\mathfrak p\notin S$ the following two conditions hold:

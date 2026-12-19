@@ -202,7 +202,7 @@ $$
 \qquad (s\in\mathbb C,\ x\in K^\times).
 $$
 
-Indeed, by the previous theorem, the Jacquet module of $\Delta_{M,\chi}$ along any parabolic is the one-dimensional character $\operatorname{detLevi}_{\varepsilon,\chi}$. An irreducible subquotient of it is either zero or the whole line. If a one-dimensional block occurs at position $a$, with $j=\sum_{b<a}\lvert B_b\rvert$, the restriction of $\operatorname{detLevi}_{\varepsilon,\chi}$ to that block is
+Indeed, by the previous theorem, the Jacquet module of $\Delta_{M,\chi}$ along any parabolic is the one-dimensional character $\operatorname{detLevi}_{\varepsilon,\chi}$. Any subquotient of it is isomorphic to either zero or the whole line, and an irreducible subquotient must be nonzero (hence isomorphic to the whole line). If a one-dimensional block occurs at position $a$, with $j=\sum_{b<a}\lvert B_b\rvert$, the restriction of $\operatorname{detLevi}_{\varepsilon,\chi}$ to that block is
 
 $$
 g\longmapsto \chi(g)\lvert g\rvert_K^{\,j-(M-1)/2}.

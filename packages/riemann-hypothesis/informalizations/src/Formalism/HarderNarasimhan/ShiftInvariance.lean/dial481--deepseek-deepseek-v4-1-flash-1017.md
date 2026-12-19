@@ -353,7 +353,7 @@ then equality holds.
 \[
 \tau=\frac{1}{n_\infty(K)}\sum_v \log c_v.
 \]
-For every finitely generated \(\mathcal O_K\)-submodule \(L\le V\) with \(L\neq 0\),
+For every finitely generated \(\mathcal O_K\)-submodule \(L\le V\), if \(L\neq 0\) then
 \[
 \operatorname{sl}_{X'}(L)=\operatorname{sl}_X(L)+\tau,
 \]
@@ -361,13 +361,13 @@ and
 \[
 \mu_{\max}^{X'}(L)=\mu_{\max}^{X}(L)+\tau,
 \qquad
-\mu_{\min}^{X'}(L)=\mu_{\min}^{X}(L)+\tau.
+\mu_{\min}^{X'}(L)=\mu_{\min}^{X}(L)+\tau,
 \]
-The defect invariants satisfy
+while the defect invariants satisfy
 \[
 \operatorname{muDef}_{X'}(L)=\operatorname{muDef}_X(L)+2\tau,
 \]
-and the same shift by \(2\tau\) holds for the maximal and minimal defect invariants. For every real \(\theta\),
+with the same shift by \(2\tau\) holding for the maximal and minimal defect invariants. Moreover, for every finitely generated \(\mathcal O_K\)-submodule \(L\le V\) (including \(L=0\)) and every real \(\theta\),
 \[
 \operatorname{HN}_{X'}(L,\theta+\tau)
 =
