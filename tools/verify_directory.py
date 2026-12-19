@@ -9,7 +9,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urljoin, urlsplit
 from xml.etree import ElementTree
-from informalizations import check_marker_completeness
+from informalizations import check_marker_completeness, check_no_unrendered_math
 from statement_links import unlinked_cards, card_label
 
 
@@ -94,7 +94,19 @@ def check_agent_entry_points(db, site):
             assert urlsplit(entry["markdown"]).hostname == "raw.githubusercontent.com", entry["page"]
         address = urlsplit(entry["page"])
         page = site / unquote(address.path).lstrip("/") / "index.html"
-        assert f'id="{unquote(address.fragment)}"' in page.read_text(encoding="utf-8"), entry["page"]
+        anchor = unquote(address.fragment)
+        page_html = page.read_text(encoding="utf-8")
+        assert f'id="{anchor}"' in page_html, entry["page"]
+        if entry.get("origin") == "generated":
+            art_match = re.search(
+                rf'<article\b[^>]*id="{re.escape(anchor)}"[^>]*>[\s\S]*?</article>',
+                page_html,
+            )
+            assert art_match is not None, f"Missing article element for {entry['page']}"
+            check_no_unrendered_math(
+                art_match.group(0),
+                location=f"{entry['package']}/{entry['module']} ({anchor})",
+            )
     return len(entries)
 
 
