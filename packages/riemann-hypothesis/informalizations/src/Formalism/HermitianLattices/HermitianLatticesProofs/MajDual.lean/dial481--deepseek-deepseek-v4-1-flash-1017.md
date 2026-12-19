@@ -33,7 +33,7 @@ be conjugate-linear in the first variable and \(K\)-linear in the second. When r
 
 For \(x\in V\), let \(c_v(x)\in\mathbb C^I\) be the coordinate vector of \(x\) in the basis \(e_i\), embedded at \(v\):
 \[
-c_v(x)_i=\sigma_v\bigl(\text{\(i\)-th coordinate of \(x\)}\bigr).
+c_v(x)_i=\sigma_v\bigl(i\text{-th coordinate of }x\bigr).
 \]
 Define the Gram matrix
 \[

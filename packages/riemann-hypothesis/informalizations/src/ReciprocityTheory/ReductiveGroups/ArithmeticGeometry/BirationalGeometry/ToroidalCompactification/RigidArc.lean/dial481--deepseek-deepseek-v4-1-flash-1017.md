@@ -91,23 +91,23 @@ and there exists a line-bundle isomorphism $w_L : L_W^{\mathrm{unif}} \to \psi^*
 
    (b) For every $n \ge 0$, the following two thickening compatibilities hold:
 
-       (i) On abelian schemes,
-       \[
-       \phi_W \circ p_{W,n} = \phi_{W'} \circ p_{W',n} \circ \psi_n.
-       \]
+   (i) On abelian schemes,
+   \[
+   \phi_W \circ p_{W,n} = \phi_{W'} \circ p_{W',n} \circ \psi_n.
+   \]
 
-       (ii) For every commutative local ring $A$ and every morphism $v : \operatorname{Spec} A \to G_W^{(n)}$:
+   (ii) For every commutative local ring $A$ and every morphism $v : \operatorname{Spec} A \to G_W^{(n)}$:
 
-       - For every $x \in X_0$, every $4$-tuple of points $\mathrm{pt}_0 = (\mathrm{pt}_{0,1}, \dots, \mathrm{pt}_{0,4})$ with $\mathrm{pt}_{0,r} : \operatorname{Spec} A \to A_0$, and every generating section $t_0 \in \operatorname{Sec}(\operatorname{LC}(L_0; \mathrm{pt}_0, \varepsilon_{\mathrm{inv}}))$, if
-       \[
-       \operatorname{CoordRel}\bigl(w_W,\ v^* \tau_{W,n}(\lambda_W(x)),\ t_0\bigr),
-       \]
-       then
-       \[
-       \operatorname{CoordRel}\bigl(w_{W'},\ (\psi_n \circ v)^* \tau_{W',n}(\lambda_{W'}(x)),\ t_0\bigr).
-       \]
+   - For every $x \in X_0$, every $4$-tuple of points $\mathrm{pt}_0 = (\mathrm{pt}_{0,1}, \dots, \mathrm{pt}_{0,4})$ with $\mathrm{pt}_{0,r} : \operatorname{Spec} A \to A_0$, and every generating section $t_0 \in \operatorname{Sec}(\operatorname{LC}(L_0; \mathrm{pt}_0, \varepsilon_{\mathrm{inv}}))$, if
+   \[
+   \operatorname{CoordRel}\bigl(w_W,\ v^* \tau_{W,n}(\lambda_W(x)),\ t_0\bigr),
+   \]
+   then
+   \[
+   \operatorname{CoordRel}\bigl(w_{W'},\ (\psi_n \circ v)^* \tau_{W',n}(\lambda_{W'}(x)),\ t_0\bigr).
+   \]
 
-       - For all indices
+   - For all indices
    \[
    j_0 \in I(L_0), \quad j_M \in I(L_W^{\mathrm{deg}}), \quad j'_M \in I(L_{W'}^{\mathrm{deg}}), \quad j_L \in I(L_W^{\mathrm{unif}}), \quad j'_L \in I(L_{W'}^{\mathrm{unif}}),
    \]
