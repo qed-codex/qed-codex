@@ -1,8 +1,11 @@
 name: Check live outside links
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '31 6 * * 1'
+  # Weekly schedule paused while the project is on ice (third-party theorem URLs
+  # drift against the pinned Nov 26 statement snapshot; run manually via workflow_dispatch
+  # or refresh via tools/refresh_statements.py when resuming active maintenance).
+  # schedule:
+  #   - cron: '31 6 * * 1'
 
 permissions:
   contents: read
@@ -12,10 +15,10 @@ jobs:
     if: github.repository == 'qed-codex/qed-codex'
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.14.4'
       - name: Crawl the ledger and fail on dead destinations
